@@ -8,6 +8,10 @@ import {
 } from "@/lib/examStudy/families/high";
 import { cubicLessons } from "@/lib/examStudy/families/high/common1/cubics";
 import { placed, quadRoots } from "@/lib/examStudy/families/high/common1/cubics/kit";
+import { SLIPS, top18 } from "@/lib/examStudy/families/high/common1/cubics/c18c";
+import { rootOf } from "@/lib/examStudy/families/high/common1/cubics/c18a";
+import { conj, div, mul, powerOf, same } from "@/lib/examStudy/families/high/common1/cubics/check";
+import { n, plus } from "@/lib/examStudy/families/high/check";
 import {
   givenAnswer,
   needlessParens,
@@ -67,6 +71,28 @@ describe("삼차방정식 차시의 저작 도구", () => {
     expect(placed(3, list, 2).map(([w]) => w)).toEqual([1, 2, 4, 5]);
     expect(placed(3, list, 0).map(([w]) => w)).toEqual([2, 4, 5, 6]);
     expect(() => placed(3, list.slice(0, 3), 2)).toThrow();
+  });
+  it("<보기> 판정의 오답은 그 설명대로 잘못 판단했을 때 실제로 고르게 되는 것이다", () => {
+    // 저작 쪽은 부호 · 지수의 쌍으로 따진다. 여기서는 허근을 실제로 거듭제곱해 잘못을 넣고 다시 따진다.
+    const spec = top18.find((s) => s.key === "judge-power-statements-for-cube-root-of-one")!;
+    const w = rootOf("x^3=1");
+    for (const a of spec.args) {
+      const [x, y, p, q, c, r] = a as number[];
+      for (const [set, why] of spec.make(...a).wrong ?? []) {
+        const slip = SLIPS.find((s) => s.text === why);
+        expect(slip, why).toBeDefined();
+        const f = slip!.flags;
+        const wb = f.conj ? w : conj(w);
+        // 1+z: 바르게는 그대로, 부호를 빠뜨리면 z², 1+ω=-ω로 보면 -z
+        const onePlus = (z: typeof w) => (f.sum ? mul(n(-1), z) : f.sign ? mul(z, z) : plus(n(1), z));
+        const ok = [
+          same(powerOf(w, x), powerOf(wb, y)),
+          same(powerOf(onePlus(wb), p), powerOf(w, q)),
+          same(powerOf(div(onePlus(w), wb), c), n(r)),
+        ];
+        expect(["ㄱ", "ㄴ", "ㄷ"].filter((_, i) => ok[i]).join(", "), `${a} ${why}`).toBe(set);
+      }
+    }
   });
 });
 

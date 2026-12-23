@@ -95,7 +95,7 @@ export const deeper: readonly HighSpec[] = [
         steps: [
           CUBE_ONE,
           "$n$이 $3$의 배수이면 $\\omega^{n}=1$, $\\omega^{2n}=1$이므로 $f(n)=\\dfrac{1}{2}$이다.",
-          "$n=3m+1$이면 $\\omega^{n}=\\omega$, $\\omega^{2n}=\\omega^2$이고 $1+\\omega^2=-\\omega$이므로 $f(n)=\\dfrac{\\omega}{-\\omega}=-1$이다.",
+          "$m$이 $0$ 이상의 정수일 때 $n=3m+1$이면 $\\omega^{n}=\\omega$, $\\omega^{2n}=\\omega^2$이고 $1+\\omega^2=-\\omega$이므로 $f(n)=\\dfrac{\\omega}{-\\omega}=-1$이다.",
           "$n=3m+2$이면 $\\omega^{n}=\\omega^2$, $\\omega^{2n}=\\omega^{6m+4}=\\omega$이고 $1+\\omega=-\\omega^2$이므로 $f(n)=\\dfrac{\\omega^2}{-\\omega^2}=-1$이다.",
           `$${N}$ 이하에서 $3$의 배수는 $${k}$개, $3$의 배수가 아닌 수는 $${N - k}$개이므로 구하는 값은 $\\dfrac{1}{2}\\times ${k}-${N - k}=${fx(v)}$이다.`,
         ],
@@ -155,7 +155,7 @@ export const deeper: readonly HighSpec[] = [
         ),
         steps: [
           `${CUBE_ONE} 계수가 실수이므로 $\\overline{\\omega}$도 $x^2+x+1=0$의 근이고, $\\omega\\overline{\\omega}=1$이므로 $\\overline{\\omega}=\\dfrac{1}{\\omega}=\\dfrac{\\omega^3}{\\omega}=\\omega^2$이다.`,
-          "따라서 $\\omega^{m}\\overline{\\omega}^{n}=\\omega^{m+2n}$이고, 이 값이 $1$인 것은 $m+2n$이 $3$의 배수일 때뿐이다.",
+          "따라서 $\\omega^{m}\\overline{\\omega}^{n}=\\omega^{m+2n}$이다. $\\omega^3=1$이고 $\\omega$, $\\omega^2$은 허수라서 $1$이 아니므로, $\\omega^{k}$의 값은 $k$를 $3$으로 나눈 나머지가 $0$일 때만 $1$이다. 곧 $\\omega^{m+2n}=1$인 것은 $m+2n$이 $3$의 배수일 때뿐이다.",
           "$m+2n=(m-n)+3n$이므로 $m+2n$이 $3$의 배수인 것은 $m$, $n$을 $3$으로 나눈 나머지가 같을 때이다.",
           `$${N}$ 이하에서 $3$으로 나눈 나머지가 $0$, $1$, $2$인 수는 차례로 $${c[0]}$개, $${c[1]}$개, $${c[2]}$개이다.`,
           `따라서 구하는 개수는 $${c[0]}^2+${c[1]}^2+${c[2]}^2=${v}$이다.`,
@@ -286,20 +286,20 @@ export const deeper: readonly HighSpec[] = [
             "$x^3-1=(x-1)(x^2+x+1)$에서 $\\omega^3=1$을 얻어도 된다.",
             "$\\omega^3=-1$로 보았다.",
           ],
-          "$P(x)=x^{n}+x+1$이 $(x-\\omega)(x-\\overline{\\omega})$로 나누어떨어지는 것은 $P(\\omega)=0$, $P(\\overline{\\omega})=0$일 때이다. $P(x)$의 계수가 실수이므로 $P(\\overline{\\omega})$는 $P(\\omega)$의 켤레복소수이고, $P(\\omega)=0$이면 $P(\\overline{\\omega})=0$이다. 또 $P(\\omega)=0$은 $\\omega^{n}=-\\omega-1=\\omega^2$과 같다.",
+          "$P(x)=x^{n}+x+1$이 $(x-\\omega)(x-\\overline{\\omega})$로 나누어떨어지는 것은 $P(\\omega)=0$, $P(\\overline{\\omega})=0$일 때이다. $P(x)$의 계수가 실수이므로 $P(\\overline{\\omega})$는 $P(\\omega)$의 켤레복소수이고, $P(\\omega)=0$이면 $P(\\overline{\\omega})=0$이다.",
           [
-            "$n$을 $3$으로 나눈 나머지가 $0$, $1$, $2$이면 $\\omega^{n}$은 차례로 $1$, $\\omega$, $\\omega^2$이고 이 셋은 서로 다르므로, $\\omega^{n}=\\omega^2$인 것은 나머지가 $2$일 때뿐이다.",
-            "나머지로 경우를 나누었으나 세 값이 서로 다름을 밝히지 않았다.",
+            "인수정리에서 $P(\\omega)=\\omega^{n}+\\omega+1=0$이어야 하고, 이는 $\\omega^{n}=-\\omega-1=\\omega^2$과 같다. $n$을 $3$으로 나눈 나머지가 $0$, $1$, $2$이면 $\\omega^{n}$은 차례로 $1$, $\\omega$, $\\omega^2$이다. $\\omega$는 허수라서 $1$이 아니고, $\\omega^2=1$이면 $\\omega^3=\\omega$에서 $\\omega=1$이 되며, $\\omega^2=\\omega$이면 $\\omega=1$이 되므로 이 셋은 서로 다르다. 따라서 $\\omega^{n}=\\omega^2$인 것은 나머지가 $2$일 때뿐이다.",
+            "인수정리로 $\\omega^{n}=\\omega^2$을 세웠으나 세 값이 서로 다름을 밝히지 않았다.",
             "$\\omega^{n}=\\omega^2$의 양변에 $\\omega$를 곱해 $\\omega^{n+1}=1$로 바꾸어 $n+1$이 $3$의 배수임을 써도 된다.",
             "$\\omega^{n}=\\omega$로 세워 나머지가 $1$인 $n$을 셌다.",
           ],
-          `$${N}$ 이하에서 $3$으로 나눈 나머지가 $2$인 자연수는 $2$, $5$, $\\cdots$, $${last}$이다.`,
           [
-            `따라서 구하는 개수는 $${v}$이다.`,
+            `$${N}$ 이하에서 $3$으로 나눈 나머지가 $2$인 자연수는 $2$부터 $3$씩 커지는 수로 가장 큰 것이 $${last}=3\\times ${v - 1}+2$이므로, 그 개수는 $${v}$이다.`,
             "조건에 맞는 $n$을 찾았으나 개수를 잘못 셌다.",
-            `$${last}=3\\times ${v - 1}+2$에서 개수를 세어도 된다.`,
+            `$n=3k+2$로 놓고 $3k+2\\le ${N}$을 만족시키는 $0$ 이상의 정수 $k$를 세어도 된다.`,
             "$3$의 배수인 $n$까지 넣어 셌다.",
           ],
+          `따라서 구하는 개수는 $${v}$이다.`,
         ],
       };
     },
@@ -317,6 +317,15 @@ export const deeper: readonly HighSpec[] = [
         [eq("\\omega^3", powerOf(w, 3))],
         [n(residue ?? -1)],
         [
+          n(
+            (() => {
+              let last = 0;
+              each(w, Number(N), (p, k) => {
+                if (zero(plus(plus(p, w), n(1)))) last = k;
+              });
+              return last;
+            })(),
+          ),
           n(
             (() => {
               let c = 0;
@@ -357,25 +366,25 @@ export const deeper: readonly HighSpec[] = [
         answer: `$a=${a}$, $b=${b}$`,
         steps: [
           [
-            `${conjText(1)} 따라서 $\\dfrac{1}{\\omega}=\\overline{\\omega}$, $\\dfrac{1}{\\overline{\\omega}}=\\omega$이다.`,
-            "켤레복소수가 근임은 밝혔으나 역수를 켤레복소수로 바꾸지 못했다.",
-            "분모를 $\\omega\\overline{\\omega}$로 통분해도 된다.",
-            "$\\dfrac{1}{\\omega}=\\omega$로 보았다.",
+            conjText(1),
+            "켤레복소수가 근임은 밝혔으나 두 근의 합과 곱을 구하지 않았다.",
+            "$\\overline{\\omega}=-1-\\omega$를 두 근의 합에서 바로 얻어도 된다.",
+            "$\\omega\\overline{\\omega}=-1$로 보았다.",
           ],
-          "좌변은 $a\\overline{\\omega}+b\\omega$이고, $\\overline{\\omega}=-1-\\omega$를 넣으면 $-a+(b-a)\\omega$이다.",
+          "$\\omega\\overline{\\omega}=1$이므로 $\\dfrac{1}{\\omega}=\\overline{\\omega}$, $\\dfrac{1}{\\overline{\\omega}}=\\omega$이고, 좌변은 $a\\overline{\\omega}+b\\omega$이다.",
           [
-            `$a$, $b$가 실수이고 $\\omega$가 허수이므로 $-a=${p}$, $b-a=${qq}$이다. 따라서 $a=${a}$이다.`,
-            "식을 정리했으나 계수를 비교하지 않았다.",
-            "켤레복소수를 넣은 식과 연립해도 된다.",
-            "$\\omega$의 계수를 $b$로 보았다.",
+            `$\\overline{\\omega}=-1-\\omega$를 넣으면 좌변은 $-a+(b-a)\\omega$이다. $a$, $b$가 실수이고 $\\omega$가 허수이므로 $-a=${p}$, $b-a=${qq}$이다. 따라서 $a=${a}$이다.`,
+            "좌변을 $\\omega$에 대하여 정리했으나 계수를 비교하지 않았다.",
+            "켤레복소수 $\\overline{\\omega}$에 대해서도 같은 식을 세워 연립해도 된다.",
+            "$\\overline{\\omega}=1-\\omega$로 넣어 상수항의 부호가 틀렸다.",
           ],
-          `$b=${qq}+${wrap(a)}=${b}$이다.`,
           [
-            `따라서 $a=${a}$, $b=${b}$이다.`,
+            `$b-a=${qq}$에서 $b=${qq}+${wrap(a)}=${b}$이다.`,
             "$a$는 구했으나 $b$를 구하지 못했다.",
-            "구한 값을 넣어 처음 식이 성립하는지 확인해도 된다.",
+            `두 식 $-a=${p}$, $b-a=${qq}$을 한꺼번에 연립하여 풀어도 된다.`,
             "$b-a$의 값을 $b$로 답했다.",
           ],
+          `따라서 $a=${a}$, $b=${b}$이다.`,
         ],
       };
     },
@@ -462,45 +471,49 @@ export const middle18: readonly HighSpec[] = [
     key: "product-of-two-real-numbers-from-norm-and-sum",
     format: "객관식",
     difficulty: "심화중",
-    title: "두 실수의 합과 켤레복소수로 만든 곱이 주어질 때 두 실수의 곱",
+    title: "두 실수의 합과 켤레복소수로 만든 곱이 주어질 때 두 실수의 세제곱의 합",
     ability: "problem_solving",
-    plan: "켤레복소수도 근임을 써서 $(a+b\\omega)(a+b\\overline{\\omega})$를 $a^2-ab+b^2$으로 바꾸고, $(a+b)^2-3ab$로 고쳐 주어진 합을 넣는다.",
-    why: "켤레복소수 쌍의 곱을 두 근의 합 · 곱으로 바꾸는 판단과, 대칭식을 합과 곱으로 고치는 판단이 함께 든다.",
+    plan: "켤레복소수도 근임을 써서 $(a+b\\omega)(a+b\\overline{\\omega})$를 $a^2-ab+b^2$으로 바꾸고, $(a+b)^2-3ab$로 고쳐 $ab$를 구한 뒤, $a^3+b^3=(a+b)^3-3ab(a+b)$에 넣는다.",
+    why: "켤레복소수 쌍의 곱을 두 근의 합 · 곱으로 바꾸는 판단, 대칭식을 합과 곱으로 고쳐 $ab$를 구하는 판단, 세제곱의 합을 다시 합과 곱으로 나타내는 판단이 이어진다.",
     concepts: [3, 4],
     pre: [PRE.conjRule, PRE.vieta, PRE.vietaValue],
-    prompt: `방정식 $x^2+x+1=0$의 한 근을 $\\omega$라 할 때, 두 실수 $a$, $b$가 $a+b=@$, $(a+b\\omega)(a+b\\overline{\\omega})=@$를 만족시킨다. $ab$의 값은?`,
+    prompt: `방정식 $x^2+x+1=0$의 한 근을 $\\omega$라 할 때, 두 실수 $a$, $b$가 $a+b=@$, $(a+b\\omega)(a+b\\overline{\\omega})=@$를 만족시킨다. $a^3+b^3$의 값은?`,
     args: [
-      [4, 7, 2],
-      [5, 13, 1],
-      [6, 12, 0],
-      [2, 7, 2],
-      [7, 19, 1],
+      [4, 7, 0],
+      [5, 13, 4],
+      [6, 12, 3],
+      [2, 7, 1],
+      [7, 19, 2],
     ] as [s: number, k: number, place: number][],
     make(s: number, k: number, place: number) {
-      const v = (s * s - k) / 3;
-      need(Number.isInteger(v) && s * s - 4 * v >= 0, "두 실수가 없습니다.");
+      const ab = (s * s - k) / 3;
+      need(Number.isInteger(ab) && s * s - 4 * ab >= 0, "두 실수가 없습니다.");
+      /** ab의 값에서 a³+b³ */
+      const cube = (x: number) => s ** 3 - 3 * x * s;
+      const v = cube(ab);
       return {
-        branch: v > 0 ? "곱이 양수" : "곱이 음수",
+        branch: ab > 0 ? "곱이 양수" : "곱이 음수",
         slots: [s, k],
         answer: `$${v}$`,
         wrong: placed(
           v,
           writable([
-            [s * s - k, "$\\omega+\\overline{\\omega}=1$로 보아 $a^2+ab+b^2=k$로 세웠다."],
-            [(s * s - k) / 2, "가운데 항을 빠뜨려 $a^2+b^2$이 주어진 값과 같다고 보았다."],
-            [(k - s * s) / 3, "$(a+b)^2-3ab$에서 부호를 거꾸로 옮겼다."],
-            [s * s - 2 * v, "$ab$ 대신 $a^2+b^2$의 값을 구했다."],
-            [(s * s + k) / 3, "$a^2-ab+b^2=(a+b)^2+3ab$로 고쳤다."],
-            [k - s * s, "$a^2-ab+b^2=(a+b)^2+ab$로 고쳤다."],
+            [cube(s * s - k), `$\\omega+\\overline{\\omega}=1$로 보아 $a^2+ab+b^2=${k}$로 세웠다.`],
+            [cube((s * s - k) / 2), `가운데 항을 빠뜨려 $a^2+b^2=${k}$로 보았다.`],
+            [s ** 3 - 3 * ab, "$a^3+b^3=(a+b)^3-3ab$로 고쳤다."],
+            [cube((k - s * s) / 3), "$a^2-ab+b^2=(a+b)^2+3ab$로 고쳤다."],
+            [cube((s * s + k) / 3), `$${s * s}-3ab=${k}$에서 $${k}$를 옮길 때 부호를 바꾸지 않아 $3ab=${s * s}+${k}$로 계산했다.`],
+            [s ** 3 + 3 * ab * s, "$a^3+b^3=(a+b)^3+3ab(a+b)$로 고쳤다."],
+            [cube(k - s * s), "$a^2-ab+b^2=(a+b)^2+ab$로 고쳤다."],
           ]),
           place,
         ),
         steps: [
           conjText(1),
           "$(a+b\\omega)(a+b\\overline{\\omega})=a^2+ab(\\omega+\\overline{\\omega})+b^2\\omega\\overline{\\omega}=a^2-ab+b^2$이다.",
-          "$a^2-ab+b^2=(a+b)^2-3ab$이다.",
-          `주어진 값을 넣으면 $${s * s}-3ab=${k}$이다.`,
-          `따라서 $ab=${v}$이다.`,
+          `$a^2-ab+b^2=(a+b)^2-3ab$이므로 주어진 값을 넣으면 $${s * s}-3ab=${k}$이고, $ab=${ab}$이다.`,
+          "$a^3+b^3=(a+b)^3-3ab(a+b)$이다.",
+          `따라서 $a^3+b^3=${s ** 3}${sgn(-3 * ab * s)}=${v}$이다.`,
         ],
       };
     },
@@ -518,9 +531,12 @@ export const middle18: readonly HighSpec[] = [
       need(c2 !== 0 && disc >= 0, "실수인 a가 없습니다.");
       // 실수 a를 실제로 구해 b=s-a와 곱한다.
       const root = (-c1 + Math.sqrt(disc)) / (2 * c2);
-      const ab = root * (Number(s) - root);
+      const other = Number(s) - root;
+      const ab = root * other;
+      const cubes = root ** 3 + other ** 3;
       need(Math.abs(ab * 3 - Math.round(ab * 3)) < 1e-6, "곱이 유리수가 아닙니다.");
-      return res(rat(q(Math.round(ab * 3), 3)));
+      need(Math.abs(cubes - Math.round(cubes)) < 1e-6, "세제곱의 합이 정수가 아닙니다.");
+      return res(n(Math.round(cubes)), [rat(q(Math.round(ab * 3), 3))]);
     },
   }),
   spec({
@@ -529,34 +545,37 @@ export const middle18: readonly HighSpec[] = [
     difficulty: "심화중",
     title: "x²-x+1로 나눈 나머지의 값",
     ability: "calculation",
-    plan: "나눗셈의 항등식에 $x^2-x+1=0$의 한 허근 $\\omega$를 넣고, $\\omega^3=-1$로 지수를 줄이되 몫의 홀짝으로 부호를 정한 뒤 $\\omega^2=\\omega-1$로 정리해 계수를 비교한다.",
-    why: "$\\omega^3=-1$이라 부호가 바뀌는 것을 가리는 판단과, 허수 $\\omega$의 계수를 비교해 나머지를 정하는 판단이 함께 든다.",
+    plan: "나눗셈의 항등식에 $x^2-x+1=0$의 한 허근 $\\omega$를 넣고, $\\omega-1=\\omega^2$으로 밑을 바꾼 뒤 $\\omega^3=-1$로 지수를 줄이되 몫의 홀짝으로 부호를 정하고, $\\omega^2=\\omega-1$로 정리해 계수를 비교한다.",
+    why: "밑 $\\omega-1$을 $\\omega^2$으로 바꾸는 판단, $\\omega^3=-1$이라 부호가 바뀌는 것을 가리는 판단, 허수 $\\omega$의 계수를 비교해 나머지를 정하는 판단이 이어진다.",
     concepts: [1, 4],
     pre: [PRE.divisionIdentity, PRE.complexEqual, PRE.factor],
     prompt: `다항식 $P(x)=@$에 대하여 $P(x)$를 $x^2-x+1$로 나눈 나머지를 $R(x)$라 할 때, $R(@)$의 값을 구하시오.`,
     args: [
-      [10, 5, 2, 2],
-      [8, 7, -4, 3],
-      [14, 6, -3, -2],
-      [16, 3, 5, -3],
-      [20, 1, 3, 4],
+      [5, 5, 2, 2],
+      [4, 7, -4, 3],
+      [7, 6, -3, -2],
+      [8, 3, 5, -3],
+      [10, 1, 3, 4],
     ] as [a: number, b: number, c: number, p: number][],
     make(a: number, b: number, c: number, p: number) {
-      const [x, y] = [basis(a, true), basis(b, true)];
+      // (ω-1)^a = ω^{2a}
+      const [x, y] = [basis(2 * a, true), basis(b, true)];
       const [nn, m] = [x[0] + y[0] + c, x[1] + y[1]];
       need(m !== 0, "나머지가 상수입니다.");
       const v = m * p + nn;
-      const [A, B] = [cyc(a, true), cyc(b, true)];
+      const [A, B] = [cyc(2 * a, true), cyc(b, true)];
       const term = (k: number) => (k === 1 ? "x" : `x^{${k}}`);
       const wt = (k: number) => (k === 1 ? "\\omega" : `\\omega^{${k}}`);
+      const said = (k: number, C: ReturnType<typeof cyc>) => (k === 3 ? "\\omega^3=-1" : C.text);
+      const uses = [A.r, B.r].includes(2);
       return {
         branch: m > 0 ? "일차항의 계수가 양수" : "일차항의 계수가 음수",
-        slots: [`${term(a)}+${term(b)}${sgn(c)}`, p],
+        slots: [`(x-1)^{${a}}+${term(b)}${sgn(c)}`, p],
         answer: `$${v}$`,
         steps: [
           `몫을 $Q(x)$, 나머지를 $R(x)=mx+n$($m$, $n$은 실수)이라 하면 $P(x)=(x^2-x+1)Q(x)+mx+n$이다. $x^2-x+1=0$의 한 허근을 $\\omega$라 할 때, ${QUAD_MINUS}`,
-          `$x=\\omega$를 넣으면 $${wt(a)}+${wt(b)}${sgn(c)}=m\\omega+n$이다.`,
-          `$${A.text}$${b >= 3 ? `, $${B.text}$` : ""}이고 $\\omega^2=\\omega-1$이므로 좌변은 $${poly([m, nn], "\\omega")}$이다.`,
+          `$x=\\omega$를 넣으면 $(\\omega-1)^{${a}}+${wt(b)}${sgn(c)}=m\\omega+n$이고, $\\omega^2-\\omega+1=0$에서 $\\omega-1=\\omega^2$이므로 $(\\omega-1)^{${a}}=\\omega^{${2 * a}}$이다.`,
+          `$${said(2 * a, A)}$${b >= 3 ? `, $${said(b, B)}$` : ""}${uses ? "이고 $\\omega^2=\\omega-1$이므로" : "이므로"} 좌변은 $${poly([m, nn], "\\omega")}$이다.`,
           `$\\omega$는 허수이고 $m$, $n$은 실수이므로 $m=${m}$, $n=${nn}$이고 $R(x)=${poly([m, nn])}$이다.`,
           `따라서 $R(${p})=${m === 1 ? "" : m === -1 ? "-" : `${m}\\times `}${wrap(p)}${sgn(nn)}=${v}$이다.`,
         ],
@@ -564,7 +583,7 @@ export const middle18: readonly HighSpec[] = [
     },
     check([P, p]) {
       const w = rootOf("x^2-x+1=0");
-      const z = reduce(put(E(P), "x", w));
+      const z = reduce(put(reduce(E(P)), "x", w));
       const m = reduce(div(im(z), im(w)));
       const nn = reduce(plus(re(z), mul(m, mul(n(-1), re(w)))));
       need(isReal(m) && isReal(nn), "나머지의 계수가 실수가 아닙니다.");
@@ -572,32 +591,34 @@ export const middle18: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "sum-of-exponents-giving-one-for-minus-one",
+    key: "sum-of-exponents-where-power-and-conjugate-power-sum-is-minus-one",
     format: "단답형",
     difficulty: "심화중",
-    title: "x²-x+1=0의 근의 거듭제곱이 1이 되는 지수의 합",
+    title: "x²-x+1=0의 근과 켤레복소수의 거듭제곱의 합이 -1이 되는 지수의 합",
     ability: "reasoning",
-    plan: "$\\omega^3=-1$에서 $\\omega^6=1$을 얻고, $\\omega$부터 $\\omega^5$까지가 $1$이 아님을 밝혀 $\\omega^{n}=1$인 것이 $n$이 $6$의 배수일 때뿐임을 보인 뒤 그 합을 구한다.",
-    why: "주기가 $3$이 아니라 $6$이라는 판단과, 조건에 맞는 수의 합을 등차인 수의 합으로 구하는 판단이 함께 든다.",
-    concepts: [1, 2],
-    pre: [PRE.factor, PRE.iCycle],
-    prompt: `방정식 $x^2-x+1=0$의 한 근을 $\\omega$라 할 때, $\\omega^{n}=1$을 만족시키는 $@$ 이하의 모든 자연수 $n$의 합을 구하시오.`,
-    args: [[23], [35], [41], [53], [29]] as [N: number][],
+    plan: "켤레복소수도 근임을 써서 $\\omega^{n}+\\overline{\\omega}^{n}$의 값을 $n=1$, $2$, $3$에서 구하고, $\\omega^3=\\overline{\\omega}^3=-1$에서 $n$이 $3$ 늘 때마다 부호가 바뀌어 $6$개마다 되풀이됨을 밝혀 조건에 맞는 나머지를 고른 뒤, 그 수들을 둘씩 묶어 더한다.",
+    why: "켤레복소수 쌍의 거듭제곱의 합을 두 근의 합과 곱으로 구하는 판단, 부호 때문에 주기가 $6$이라는 판단, 조건에 맞는 수를 짝지어 더하는 판단이 이어진다.",
+    concepts: [2, 3],
+    pre: [PRE.conjRule, PRE.vieta, PRE.iCycle],
+    prompt: `방정식 $x^2-x+1=0$의 한 근을 $\\omega$라 할 때, $\\omega^{n}+\\overline{\\omega}^{n}=-1$을 만족시키는 $@$ 이하의 모든 자연수 $n$의 합을 구하시오.`,
+    args: [[23], [35], [27], [50], [47]] as [N: number][],
     make(N: number) {
-      const m = Math.floor(N / 6);
-      const v = 3 * m * (m + 1);
+      // 나머지가 2, 4인 수를 (6j+2, 6j+4)로 짝짓는다.
+      const J = Math.floor((N - 4) / 6);
+      const pairs = Array.from({ length: J + 1 }, (_, j) => 12 * j + 6);
+      const extra = 6 * (J + 1) + 2 <= N ? 6 * (J + 1) + 2 : 0;
+      const v = pairs.reduce((s, x) => s + x, 0) + extra;
+      const lastPair = 6 * J + 4;
       return {
-        branch: m % 2 ? "6의 배수가 홀수 개" : "6의 배수가 짝수 개",
+        branch: extra ? "짝이 없는 수가 남음" : "모두 짝지어짐",
         slots: [N],
         answer: `$${v}$`,
         steps: [
-          `${QUAD_MINUS} 따라서 $\\omega^6=(\\omega^3)^2=1$이다.`,
-          "$\\omega$, $\\omega^2=\\omega-1$은 허수이고, $\\omega^3=-1$, $\\omega^4=-\\omega$, $\\omega^5=-\\omega^2$이므로 $\\omega$부터 $\\omega^5$까지는 $1$이 아니다.",
-          "$n$을 $6$으로 나눈 나머지를 $r$라 하면 $\\omega^{n}=\\omega^{r}$이므로, $\\omega^{n}=1$인 것은 $n$이 $6$의 배수일 때뿐이다.",
-          `$${N}$ 이하의 $6$의 배수는 $6$, $12$, $\\cdots$, $${6 * m}$의 $${m}$개이다.`,
-          m <= 4
-            ? `따라서 구하는 합은 $${Array.from({ length: m }, (_, i) => 6 * (i + 1)).join("+")}=${v}$이다.`
-            : `따라서 구하는 합은 $6\\times (1+2+\\cdots+${m})=6\\times ${(m * (m + 1)) / 2}=${v}$이다.`,
+          `${QUAD_MINUS} ${conjText(-1)} $\\overline{\\omega}$도 같은 이차방정식의 근이므로 $\\overline{\\omega}^3=-1$이다.`,
+          "$g(n)=\\omega^{n}+\\overline{\\omega}^{n}$이라 하면 $g(1)=1$, $g(2)=(\\omega+\\overline{\\omega})^2-2\\omega\\overline{\\omega}=-1$, $g(3)=-1-1=-2$이다.",
+          "$\\omega^{n+3}=-\\omega^{n}$, $\\overline{\\omega}^{n+3}=-\\overline{\\omega}^{n}$이므로 $g(n+3)=-g(n)$이고, $g(1)$부터 $g(6)$까지는 차례로 $1$, $-1$, $-2$, $-1$, $1$, $2$이며 $g(n+6)=g(n)$이다.",
+          "따라서 $g(n)=-1$인 것은 $n$을 $6$으로 나눈 나머지가 $2$ 또는 $4$일 때이다.",
+          `$${N}$ 이하에서 그런 수를 $(2, 4)$, $(8, 10)$처럼 둘씩 묶으면 $${lastPair}$까지 $${J + 1}$묶음이고 묶음의 합은 차례로 ${pairs.map((x) => `$${x}$`).join(", ")}이다.${extra ? ` 짝이 없는 수 $${extra}$가 하나 더 있다.` : ""} 따라서 구하는 합은 $${[...pairs, ...(extra ? [extra] : [])].join("+")}=${v}$이다.`,
         ],
       };
     },
@@ -605,11 +626,15 @@ export const middle18: readonly HighSpec[] = [
       return res(
         bothOmega("x^2-x+1=0", (w) => {
           let s = 0;
+          const bars: Sum[] = [];
+          each(conj(w), Number(N), (p) => bars.push(p));
           each(w, Number(N), (p, k) => {
-            if (same(p, n(1))) s += k;
+            if (same(reduce(plus(p, bars[k - 1])), n(-1))) s += k;
           });
           return n(s);
         }),
+        // 끝 수가 조건에 맞지 않으면 하나 늘려도 합이 같으므로, 풀이가 인쇄된 끝 수까지 보았는지 본다.
+        [n(Number(N))],
       );
     },
   }),
@@ -647,20 +672,25 @@ export const middle18: readonly HighSpec[] = [
             `나머지를 $a(x^2+x+1)${m < 0 ? "" : "+"}${poly([m, nn])}$로 놓고 $x=1$만 넣어도 된다.`,
             "나머지를 일차식으로 놓았다.",
           ],
-          `나머지 정리에서 $P(1)=${r}$이고, $x=1$을 넣으면 $a+b+c=${r}$이다.`,
+          [
+            `나머지 정리에서 $P(1)=${r}$이고, 항등식에 $x=1$을 넣으면 $x^3-1$이 $0$이 되어 $a+b+c=${r}$이다.`,
+            "$x=1$을 넣었으나 나머지 정리로 $P(1)$의 값을 정하지 못했다.",
+            `$x-1$로 나눈 나머지가 $${r}$이므로 $P(1)=${r}$임을 먼저 밝히고 넣어도 된다.`,
+            "$x=1$에서 $P(1)=0$으로 보아 $a+b+c=0$으로 세웠다.",
+          ],
           [
             `$P(x)$를 $x^2+x+1$로 나눈 나머지가 $${poly([m, nn])}$이므로 $P(\\omega)=${poly([m, nn], "\\omega")}$이다. 한편 $x=\\omega$를 넣으면 $P(\\omega)=a\\omega^2+b\\omega+c=(c-a)+(b-a)\\omega$이므로, 실수 계수를 비교하면 $c-a=${nn}$, $b-a=${m}$이다.`,
             "$\\omega$를 넣었으나 계수를 비교하지 못했다.",
             "켤레복소수 $\\overline{\\omega}$를 넣은 식과 함께 풀어도 된다.",
             "$\\omega^2$을 $\\omega+1$로 바꾸어 부호가 틀렸다.",
           ],
-          `$a+b+c=3a+(b-a)+(c-a)$이므로 $3a${sgn(m + nn)}=${r}$에서 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
           [
-            `따라서 구하는 나머지는 $${rest}$이다.`,
+            `$a+b+c=3a+(b-a)+(c-a)$이므로 $3a${sgn(m + nn)}=${r}$에서 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
             "세 식은 세웠으나 연립하여 풀지 못했다.",
-            "구한 나머지를 $x^2+x+1$로 나누어 나머지가 맞는지 확인해도 된다.",
-            "$b-a$, $c-a$의 값을 $b$, $c$로 답했다.",
+            `$b=a${sgn(m)}$, $c=a${nn ? sgn(nn) : ""}$을 $a+b+c=${r}$에 넣어 풀어도 된다.`,
+            `$b-a$, $c-a$를 빼지 않고 $3a=${r}$로 풀었다.`,
           ],
+          `따라서 구하는 나머지는 $${rest}$이다.`,
         ],
       };
     },
@@ -682,8 +712,9 @@ export const middle18: readonly HighSpec[] = [
       return res(
         reduce(plus(plus(mul(A, E("x^2")), mul(B, E("x"))), C)),
         [eq("\\omega^3", powerOf(w, 3))],
+        [eq("a+b+c", reduce(plus(plus(A, B), C)))],
         [eq("c-a", reduce(plus(C, mul(n(-1), A)))), eq("b-a", reduce(plus(B, mul(n(-1), A))))],
-        [reduce(plus(plus(mul(A, E("x^2")), mul(B, E("x"))), C))],
+        [eq("a", A), eq("b", B), eq("c", C)],
       );
     },
   }),
@@ -703,6 +734,16 @@ export const middle18: readonly HighSpec[] = [
       const count = (r: number) => (N >= r ? Math.floor((N - r) / 6) + 1 : 0);
       const [c1, c5] = [count(1), count(5)];
       const v = c1 + c5;
+      // 켤레복소수를 잘못 바꾼 풀이가 세는 개수: 정답과 같으면 그 잘못은 쓰지 않는다.
+      const conjSlip = (
+        [
+          [c1 + count(2), "$\\overline{\\omega}=\\omega^2$으로 보았다."],
+          [c1 + count(4), "$\\overline{\\omega}=-\\omega$로 보았다."],
+          [c1 + count(3), "$\\overline{\\omega}=-1$로 보아 나머지가 $3$인 수를 셌다."],
+          [c1, "$\\overline{\\omega}$를 $\\omega$와 같은 근으로 보아 나머지가 $1$인 경우만 남겼다."],
+        ] as [number, string][]
+      ).find(([x]) => x !== v);
+      need(!!conjSlip, "정답과 다른 값을 내는 잘못이 없습니다.");
       return {
         branch: N % 6 ? "끝이 6의 배수가 아님" : "끝이 6의 배수",
         slots: [N],
@@ -714,18 +755,28 @@ export const middle18: readonly HighSpec[] = [
             "$\\omega^{n}$의 값을 $n=1$부터 $6$까지 차례로 구해도 된다.",
             "$\\omega^3=1$로 보았다.",
           ],
-          "$\\omega^{n}$은 $n$을 $6$으로 나눈 나머지가 $0$, $1$, $2$, $3$, $4$, $5$일 때 차례로 $1$, $\\omega$, $\\omega^2$, $-1$, $-\\omega$, $-\\omega^2$이고, 이 여섯 값은 서로 다르다.",
+          [
+            "$\\omega^{n}$은 $n$을 $6$으로 나눈 나머지가 $0$, $1$, $2$, $3$, $4$, $5$일 때 차례로 $1$, $\\omega$, $\\omega^2$, $-1$, $-\\omega$, $-\\omega^2$이다. 근의 공식에서 $\\omega=\\dfrac{1\\pm\\sqrt{3}i}{2}$이고 $\\omega^2=\\omega-1$이므로, $\\omega$, $-\\omega^2$의 실수부분은 $\\dfrac{1}{2}$, $\\omega^2$, $-\\omega$의 실수부분은 $-\\dfrac{1}{2}$이며, 실수부분이 같은 두 수끼리는 허수부분의 부호가 다르다. 이 넷은 허수라서 $1$, $-1$과도 다르므로 여섯 값은 서로 다르다.",
+            "나머지마다 $\\omega^{n}$의 값을 구했으나 여섯 값이 서로 다름을 밝히지 않았다.",
+            "$\\omega=\\dfrac{1\\pm\\sqrt{3}i}{2}$를 직접 써서 여섯 값을 견주어도 된다.",
+            "$\\omega^{n}$이 $3$개마다 되풀이된다고 보아 $\\omega^3=1$로 지수를 줄였다.",
+          ],
           [
             "$t=\\omega^{n}$으로 놓으면 $t^2-t+1=0$이므로 $\\omega^{n}$은 $x^2-x+1=0$의 근 $\\omega$ 또는 $\\overline{\\omega}$이다. 계수가 실수이므로 $\\overline{\\omega}$도 근이고 $\\omega\\overline{\\omega}=1$이므로 $\\overline{\\omega}=\\dfrac{1}{\\omega}=\\dfrac{\\omega^6}{\\omega}=\\omega^5$이다.",
             "$\\omega^{n}=\\omega$인 경우 하나만 찾고 켤레복소수인 경우를 빠뜨렸다.",
             "나머지가 $0$부터 $5$까지인 여섯 경우에 $\\omega^{2n}-\\omega^{n}+1$의 값을 하나하나 구해도 된다.",
-            "$\\overline{\\omega}=\\omega^2$으로 보았다.",
+            conjSlip![1],
           ],
-          "따라서 $n$을 $6$으로 나눈 나머지가 $1$ 또는 $5$이다.",
+          [
+            "따라서 $n$을 $6$으로 나눈 나머지가 $1$ 또는 $5$이다.",
+            "$\\omega^{n}$이 될 수 있는 값은 찾았으나 그에 맞는 나머지를 하나만 정했다.",
+            "$\\omega^{n}=\\omega$에서 $\\omega^{n-1}=1$, $\\omega^{n}=\\omega^5$에서 $\\omega^{n-5}=1$로 바꾸어 정해도 된다.",
+            "$6$이 아니라 $3$으로 나눈 나머지가 $1$ 또는 $2$인 수를 골랐다.",
+          ],
           [
             `$${N}$ 이하에서 나머지가 $1$인 수는 $${c1}$개, $5$인 수는 $${c5}$개이므로 구하는 개수는 $${c1}+${c5}=${v}$이다.`,
             "나머지는 바르게 찾았으나 개수를 잘못 셌다.",
-            "$6$개씩 묶을 때마다 두 개씩 들어 있음을 써서 세어도 된다.",
+            "$6$개씩 묶을 때마다 두 개씩 들어 있음을 써서 세고, 묶고 남는 수 가운데 나머지가 $1$ 또는 $5$인 것을 더해도 된다.",
             "나머지가 $1$인 수만 셌다.",
           ],
         ],
@@ -737,6 +788,11 @@ export const middle18: readonly HighSpec[] = [
       each(w, Number(N), (p) => {
         if (zero(plus(plus(mul(p, p), mul(n(-1), p)), n(1)))) c++;
       });
+      // 조건을 만족시키는 n을 6으로 나눈 나머지
+      const residues: number[] = [];
+      each(w, 6, (p, k) => {
+        if (zero(plus(plus(mul(p, p), mul(n(-1), p)), n(1)))) residues.push(k % 6);
+      });
       return res(
         bothOmega("x^3=-1", (z) => {
           let k = 0;
@@ -746,7 +802,9 @@ export const middle18: readonly HighSpec[] = [
           return n(k);
         }),
         [eq("\\omega^3", powerOf(w, 3))],
+        [powerOf(w, 3)],
         [eq("\\omega\\overline{\\omega}", mul(w, conj(w)))],
+        residues.map((r) => n(r)),
         [n(c)],
       );
     },

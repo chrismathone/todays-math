@@ -329,13 +329,13 @@ export const basics: readonly HighSpec[] = [
             "$\\omega^2=-\\omega-1$을 넣어 $\\omega$에 대하여 정리해도 된다.",
             "$\\omega^4$을 $1$로 줄였다.",
           ],
-          `$${wrap(a)}^2+${wrap(b)}^2+${wrap(c)}^2=${S}$, $${wrap(a)}\\times ${wrap(b)}+${wrap(b)}\\times ${wrap(c)}+${wrap(c)}\\times ${wrap(a)}=${P}$이다.`,
           [
-            `따라서 구하는 값은 $${S}${sgn(-P)}=${v}$이다.`,
-            "$\\omega^2+\\omega=-1$을 넣었으나 마지막 계산이 틀렸다.",
-            "$a^2+b^2+c^2-ab-bc-ca$ 꼴로 바로 계산해도 된다.",
-            `$\\omega^2+\\omega$에 $1$을 넣어 $${S + P}$로 답했다.`,
+            `$${wrap(a)}^2+${wrap(b)}^2+${wrap(c)}^2=${S}$, $${wrap(a)}\\times ${wrap(b)}+${wrap(b)}\\times ${wrap(c)}+${wrap(c)}\\times ${wrap(a)}=${P}$이고, $\\omega^2+\\omega=-1$을 넣으면 위 식은 $${S}${sgn(-P)}$이다.`,
+            "두 수의 합은 구했으나 $\\omega^2+\\omega=-1$을 넣어 하나의 수로 정리하지 못했다.",
+            "세 수 가운데 두 수씩 곱한 것을 따로 구해 더해도 된다.",
+            `$\\omega^2+\\omega$에 $1$을 넣어 $${S}${sgn(P)}$으로 정리했다.`,
           ],
+          `따라서 구하는 값은 $${v}$이다.`,
         ],
       };
     },
@@ -350,7 +350,7 @@ export const basics: readonly HighSpec[] = [
         realOf(value),
         [eq("\\omega^3", powerOf(w, 3)), eq("\\omega^2+\\omega", reduce(plus(mul(w, w), w)))],
         [eq("\\omega^3", powerOf(w, 3))],
-        [value],
+        [S, P],
       );
     },
   }),
@@ -386,6 +386,30 @@ export const basics: readonly HighSpec[] = [
         return `$${cyc(k).split}$이므로 $\\omega^{${k}}+\\overline{\\omega}^{${k}}=${cube}${r ? pw(r) : ""}+${cube.replaceAll("\\omega", "\\overline{\\omega}")}${r ? pw(r, V) : ""}${pair}=${f(k)}$이다.`;
       };
       const v = f(a) + f(b);
+      // 잘못된 풀이가 내는 값: 그 값이 정답과 같으면 그 잘못은 채점 기준에 쓰지 않는다.
+      const sum = (g: (k: number) => number) => g(a) + g(b);
+      const noSign = sum((k) => [2, 1, -1][k % 3]);
+      const sumSign = sum((k) => cyc(k, true).s * [2, -1, -1][k % 3]);
+      const noTwo = sum((k) => cyc(k, true).s * [2, 1, 1][k % 3]);
+      const pick = (list: [number, string][]) => {
+        const hit = list.find(([x]) => x !== v);
+        need(!!hit, "정답과 다른 값을 내는 잘못이 없습니다.");
+        return hit![1];
+      };
+      const rs = [a % 3, b % 3];
+      const needSum = rs.some((r) => r !== 0);
+      const needSquare = rs.includes(2);
+      const termStep = (k: number): [string, string, string, string] => [
+        term(k),
+        cyc(k).q % 2
+          ? `$(\\omega^3)^{${cyc(k).q}}$으로 지수를 줄였으나 몫이 홀수일 때의 부호 $-1$을 붙이지 못했다.`
+          : "지수를 줄였으나 남은 거듭제곱의 합을 바르게 구하지 못했다.",
+        "$\\omega^6=(\\omega^3)^2=1$을 써서 지수를 $6$으로 나눈 나머지로 줄여도 된다.",
+        pick([
+          [v - f(k) + (k >= 3 ? -1 : 1) * [2, 1, -1][k % 3], `$(\\omega^3)^{${cyc(k).q}}$을 $-1$로 보았다.`],
+          [v - f(k) + [2, 1, -1][k % 3], `$(\\omega^3)^{${cyc(k).q}}$을 $1$로 보아 부호를 빠뜨렸다.`],
+        ]),
+      ];
       return {
         branch: f(a) * f(b) > 0 ? "두 묶음의 부호가 같음" : "두 묶음의 부호가 다름",
         slots: [a, a, b, b],
@@ -395,35 +419,53 @@ export const basics: readonly HighSpec[] = [
             `${CUBE_MINUS} 계수가 모두 실수이므로 켤레복소수 $\\overline{\\omega}$도 $x^2-x+1=0$의 근이고 $\\overline{\\omega}^3=-1$이다.`,
             "$\\omega^3=-1$은 구했으나 $\\overline{\\omega}$도 근임을 밝히지 않았다.",
             "$\\overline{\\omega}^3=\\overline{\\omega^3}=-1$로 밝혀도 된다.",
-            "$\\omega^3=1$로 보았다.",
+            pick([
+              [noSign, "$\\omega^3=1$로 보았다."],
+              [sumSign, "$x^2-x+1=0$ 대신 $x^2+x+1=0$의 근으로 보았다."],
+            ]),
           ],
-          [
-            "근과 계수의 관계에서 $\\omega+\\overline{\\omega}=1$, $\\omega\\overline{\\omega}=1$이고, $\\omega^2+\\overline{\\omega}^2=(\\omega+\\overline{\\omega})^2-2\\omega\\overline{\\omega}=-1$이다.",
-            "두 근의 합과 곱은 구했으나 $\\omega^2+\\overline{\\omega}^2$을 구하지 못했다.",
-            "$\\omega^2=\\omega-1$, $\\overline{\\omega}^2=\\overline{\\omega}-1$을 더해 구해도 된다.",
-            "$\\omega+\\overline{\\omega}=-1$로 부호를 잘못 썼다.",
-          ],
-          term(a),
-          term(b),
-          [
-            `따라서 구하는 값은 $${sumT([f(a), f(b)])}$이다.`,
-            "두 묶음의 값은 구했으나 몫이 홀수일 때의 부호를 빠뜨렸다.",
-            "지수를 $6$으로 나눈 나머지로 한꺼번에 줄여도 된다.",
-            "$(\\omega^3)^{q}$을 $q$에 관계없이 $-1$로 보았다.",
-          ],
+          ...(needSum
+            ? [
+                [
+                  `근과 계수의 관계에서 $\\omega+\\overline{\\omega}=1$, $\\omega\\overline{\\omega}=1$이다.${needSquare ? " 또 $\\omega^2+\\overline{\\omega}^2=(\\omega+\\overline{\\omega})^2-2\\omega\\overline{\\omega}=-1$이다." : ""}`,
+                  needSquare
+                    ? "두 근의 합과 곱은 구했으나 $\\omega^2+\\overline{\\omega}^2$을 구하지 못했다."
+                    : "두 근의 합과 곱 가운데 하나만 바르게 구했다.",
+                  needSquare
+                    ? "$\\omega^2=\\omega-1$, $\\overline{\\omega}^2=\\overline{\\omega}-1$을 더해 구해도 된다."
+                    : "$\\omega=\\dfrac{1\\pm\\sqrt{3}i}{2}$로 두 근을 직접 구해 더해도 된다.",
+                  pick([
+                    [sumSign, "$\\omega+\\overline{\\omega}=-1$로 부호를 잘못 썼다."],
+                    [noTwo, "$\\omega^2+\\overline{\\omega}^2$을 $(\\omega+\\overline{\\omega})^2$으로 보아 $2\\omega\\overline{\\omega}$를 빼지 않았다."],
+                  ]),
+                ] as [string, string, string, string],
+              ]
+            : [
+                `지수 $${a}$, $${b}$는 모두 $3$의 배수이므로 각 거듭제곱은 $\\omega^3$, $\\overline{\\omega}^3$의 거듭제곱으로 바로 줄어든다.`,
+              ]),
+          termStep(a),
+          termStep(b),
+          `따라서 구하는 값은 $${sumT([f(a), f(b)])}$이다.`,
         ],
       };
     },
     check([a, a2, b, b2]) {
       const w = rootOf("x^3=-1");
+      const one = (k: string | number, k2: string | number) =>
+        bothOmega("x^3=-1", (z) => omegaValue(`\\omega^{${k}}+\\overline{\\omega}^{${k2}}`, z));
       const value = bothOmega("x^3=-1", (z) =>
         omegaValue(`\\omega^{${a}}+\\overline{\\omega}^{${a2}}+\\omega^{${b}}+\\overline{\\omega}^{${b2}}`, z),
       );
+      // 지수가 모두 3의 배수이면 두 근의 합과 곱을 쓰지 않는다.
+      const needSum = [a, b].some((k) => Number(k) % 3 !== 0);
       return res(
         realOf(value),
         [eq("\\omega^3", powerOf(w, 3))],
-        [eq("\\omega+\\overline{\\omega}", reduce(plus(w, conj(w)))), eq("\\omega\\overline{\\omega}", mul(w, conj(w)))],
-        [value],
+        ...(needSum
+          ? [[eq("\\omega+\\overline{\\omega}", reduce(plus(w, conj(w)))), eq("\\omega\\overline{\\omega}", mul(w, conj(w)))]]
+          : []),
+        [one(a, a2)],
+        [one(b, b2)],
       );
     },
   }),
@@ -473,7 +515,7 @@ export const basics: readonly HighSpec[] = [
             [wrongBasis([1, 1]), "$\\omega^2=\\omega+1$로 두 부호를 모두 잘못 바꾸었다."],
             [m, "$m$의 값만 구했다."],
             [nn, "$n$의 값만 구했다."],
-            [xm[0] + p * ym[0] + xm[1] + p * ym[1], "$\\omega^3=-1$로 보고 지수를 줄였다."],
+            [xm[0] + p * ym[0] + xm[1] + p * ym[1], "$x^3=-1$의 허근으로 보아 $\\omega^3=-1$, $\\omega^2=\\omega-1$로 지수를 줄이고 정리했다."],
             [m - nn, "$m-n$의 값을 구했다."],
           ],
           place,
@@ -621,7 +663,7 @@ export const basics: readonly HighSpec[] = [
         steps: [
           CUBE_ONE,
           "$n$이 $3$의 배수이면 $\\omega^{n}=1$, $\\omega^{2n}=1$이므로 $\\omega^{2n}+\\omega^{n}+1=3$이 되어 $0$이 아니다.",
-          "$n=3k+1$이면 $\\omega^{n}=\\omega$, $\\omega^{2n}=\\omega^{6k+2}=\\omega^2$이므로 $\\omega^{2n}+\\omega^{n}+1=\\omega^2+\\omega+1=0$이다.",
+          "$k$가 $0$ 이상의 정수일 때 $n=3k+1$이면 $\\omega^{n}=\\omega$, $\\omega^{2n}=\\omega^{6k+2}=\\omega^2$이므로 $\\omega^{2n}+\\omega^{n}+1=\\omega^2+\\omega+1=0$이다.",
           "$n=3k+2$이면 $\\omega^{n}=\\omega^2$, $\\omega^{2n}=\\omega^{6k+4}=\\omega$이므로 $\\omega^{2n}+\\omega^{n}+1=0$이다.",
           `따라서 $n$은 $3$의 배수가 아닌 자연수이고, $${N}$ 이하의 $3$의 배수가 $${q}$개이므로 구하는 개수는 $${N}-${q}=${v}$이다.`,
         ],
@@ -741,7 +783,9 @@ export const basics: readonly HighSpec[] = [
             "나머지를 상수로 놓았다.",
           ],
           `$x=\\omega$를 넣으면 $\\omega^2+\\omega+1=0$이므로 몫의 항이 지워져 $\\omega^{${a}}+\\omega^{${b}}${sgn(c)}=m\\omega+n$이다.`,
-          `$${A.text}$, $${B.text}$이고 $\\omega^2=-\\omega-1$이므로 좌변은 $${poly([m, nn], "\\omega")}$이다.`,
+          A.r === 2 || B.r === 2
+            ? `$${A.text}$, $${B.text}$이고 $\\omega^2=-\\omega-1$이므로 좌변은 $${poly([m, nn], "\\omega")}$이다.`
+            : `$${A.text}$, $${B.text}$이므로 좌변은 $${poly([m, nn], "\\omega")}$이다.`,
           [
             `$\\omega$는 허수이고 $m$, $n$은 실수이므로 $m=${m}$, $n=${nn}$이다.`,
             "좌변을 정리했으나 계수를 비교하지 않았다.",

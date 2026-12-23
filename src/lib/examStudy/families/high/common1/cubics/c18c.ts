@@ -7,7 +7,6 @@
 import { E, eq, n, need, plus, res, val, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { im, re } from "../equations/check";
-import { boxed } from "../kit";
 import { bothOmega, conj, div, isReal, mul, powerOf, reduce, same } from "./check";
 import { PRE, placed, poly } from "./kit";
 import { CUBE_ONE, QUAD_MINUS, QUAD_ONE, conjText, cyc, rootOf } from "./c18a";
@@ -36,64 +35,94 @@ const said = (ok: boolean) => (ok ? "옳다" : "옳지 않다");
 /** \omega의 0, 1, 2제곱 */
 const POW = ["1", "\\omega", "\\omega^2"];
 
+/** <보기> 판단에서 학생이 실제로 저지르는 잘못: conj는 ω̄를 ω로, sign은 1+ω=ω²(부호 빠뜨림), sum은 1+ω=-ω */
+export type Slip = { conj?: boolean; sign?: boolean; sum?: boolean };
+export const SLIPS: readonly { flags: Slip; text: string }[] = [
+  { flags: { conj: true }, text: "$\\overline{\\omega}$를 $\\omega$로 보아 $\\overline{\\omega}$의 거듭제곱과 $1+\\overline{\\omega}$를 $\\omega$의 것으로 계산했다." },
+  { flags: { sign: true }, text: "$1+\\omega=\\omega^2$, $1+\\overline{\\omega}=\\omega$로 보아 $-1$의 부호를 빠뜨렸다." },
+  { flags: { sum: true }, text: "$\\omega^2+\\omega+1=0$에서 $1+\\omega=-\\omega$, $1+\\overline{\\omega}=-\\overline{\\omega}$로 잘못 바꾸었다." },
+  { flags: { conj: true, sign: true }, text: "$\\overline{\\omega}$를 $\\omega$로 보고, $1+\\omega=\\omega^2$으로 보아 $-1$의 부호까지 빠뜨렸다." },
+  { flags: { conj: true, sum: true }, text: "$\\overline{\\omega}$를 $\\omega$로 보고, $1+\\omega=-\\omega$로 잘못 바꾸었다." },
+];
+/** 부호와 ω의 지수(3으로 나눈 나머지)의 쌍으로 세 명제를 따진다. 잘못(slip)을 넣으면 그 풀이가 내리는 판단이 나온다. */
+export function judge(a: number, b: number, p: number, q: number, c: number, r: number, slip: Slip) {
+  type V = [number, number];
+  const m3 = (x: number) => ((x % 3) + 3) % 3;
+  const pw = ([s, e]: V, k: number): V => [s ** k, m3(e * k)];
+  const same3 = (x: V, y: V) => x[0] === y[0] && x[1] === y[1];
+  // 1+ω^e: 바르게는 -ω^{2e}
+  const onePlus = (e: number): V => [slip.sign ? 1 : -1, slip.sum ? e : m3(2 * e)];
+  const W: V = [1, 1];
+  const Wb: V = slip.conj ? [1, 1] : [1, 2];
+  const o = onePlus(1);
+  return [
+    same3(pw(W, a), pw(Wb, b)),
+    same3(pw(onePlus(Wb[1]), p), pw(W, q)),
+    same3(pw([o[0], m3(o[1] - Wb[1])], c), [r, 0]),
+  ];
+}
+
 export const top18: readonly HighSpec[] = [
   spec({
     key: "judge-power-statements-for-cube-root-of-one",
     format: "객관식",
     difficulty: "심화상",
-    title: "ω의 거듭제곱에 대한 세 명제의 참과 거짓",
+    title: "ω와 그 켤레복소수의 거듭제곱에 대한 세 명제의 참과 거짓",
     ability: "understanding",
-    plan: "$\\overline{\\omega}=\\omega^2$, $1+\\omega=-\\omega^2$을 먼저 밝히고, 세 명제를 지수를 $3$으로 나눈 나머지와 지수의 홀짝으로 바꾸어 하나씩 따진다.",
-    why: "켤레복소수를 거듭제곱으로 바꾸는 판단, 지수가 $3$의 배수인지 가리는 판단, 부호 때문에 지수의 홀짝까지 보아야 한다는 판단이 모두 든다.",
+    plan: "$\\overline{\\omega}=\\omega^2$, $1+\\omega=-\\omega^2$, $1+\\overline{\\omega}=-\\omega$를 먼저 밝히고, 세 명제를 부호와 지수를 $3$으로 나눈 나머지로 바꾸어 하나씩 따진다.",
+    why: "켤레복소수를 거듭제곱으로 바꾸는 판단, $1+\\omega$와 $1+\\overline{\\omega}$를 부호까지 바르게 바꾸는 판단, 부호는 지수의 홀짝으로 · 거듭제곱은 지수를 $3$으로 나눈 나머지로 따로 정하는 판단이 명제마다 겹쳐 든다.",
     concepts: [2, 3],
     pre: [PRE.factor, PRE.conjRule, PRE.iCycle],
-    prompt: `방정식 $x^3=1$의 한 허근을 $\\omega$라 할 때, <보기>에서 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $\\omega^{@}=\\overline{\\omega}$\nㄴ. $\\omega^{@}+\\omega^{@}=-1$\nㄷ. $(1+\\omega)^{@}=1$`,
+    prompt: `방정식 $x^3=1$의 한 허근을 $\\omega$라 할 때, <보기>에서 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $\\omega^{@}=\\overline{\\omega}^{\\,@}$\nㄴ. $(1+\\overline{\\omega})^{@}=\\omega^{@}$\nㄷ. $\\left(\\dfrac{1+\\omega}{\\overline{\\omega}}\\right)^{@}=@$`,
     args: [
-      [5, 6, 3],
-      [4, 7, 4],
-      [8, 5, 9],
-      [12, 10, 12],
-      [11, 4, 6],
-    ] as [a: number, b: number, c: number][],
-    make(a: number, b: number, c: number) {
-      const ok = [a % 3 === 2, b % 3 !== 0, c % 6 === 0];
-      const { answer, wrong } = boxed(ok, [
-        "$\\overline{\\omega}$를 $\\omega$로 보아 지수가 $3$으로 나누어 나머지가 $1$일 때 옳다고 판단했다.",
-        "두 거듭제곱의 지수 가운데 하나만 보고 판단했다.",
-        "$(1+\\omega)^{n}=(-1)^{n}\\omega^{2n}$에서 $(-1)^{n}$의 부호를 빠뜨렸다.",
-      ]);
-      const [A, B, B2, C2] = [cyc(a), cyc(b), cyc(2 * b), cyc(2 * c)];
-      const sign = c % 2 ? "-" : "";
-      const valC = C2.r === 0 ? `${sign}1` : `${sign}${POW[C2.r]}`;
+      [7, 8, 8, 10, 7, -1],
+      [13, 5, 8, 13, 9, 1],
+      [10, 5, 4, 13, 9, 1],
+      [5, 14, 4, 7, 9, -1],
+      [7, 10, 10, 8, 9, -1],
+    ] as [a: number, b: number, p: number, q: number, c: number, r: number][],
+    make(a: number, b: number, p: number, q: number, c: number, r: number) {
+      const ok = judge(a, b, p, q, c, r, {});
+      const answer = L.filter((_, i) => ok[i]).join(", ");
+      need(answer !== "", "옳은 것이 없습니다.");
+      // 오답은 실제로 잘못 판단한 풀이가 고르게 되는 것만 둔다.
+      const wrong = SLIPS.map(({ flags, text }): [string, string] => [
+        L.filter((_, i) => judge(a, b, p, q, c, r, flags)[i]).join(", "),
+        text,
+      ]).filter(([w]) => w !== "" && w !== answer);
+      const [A, B2, P, Q] = [cyc(a), cyc(2 * b), cyc(p), cyc(q)];
+      const sp = p % 2 ? -1 : 1;
+      const valP = `${sp < 0 ? "-" : ""}${POW[P.r]}`;
       return {
         branch: ok[2] ? "ㄷ이 옳음" : "ㄷ이 옳지 않음",
-        slots: [a, b, 2 * b, c],
+        slots: [a, b, p, q, c, r],
         answer,
         wrong,
         steps: [
-          `${CUBE_ONE} 계수가 실수이므로 $\\overline{\\omega}$도 $x^2+x+1=0$의 근이고, $\\omega\\overline{\\omega}=1$이므로 $\\overline{\\omega}=\\omega^2$이다.`,
-          `ㄱ. $${A.split}$이므로 $\\omega^{${a}}=${POW[A.r]}$이다. 그러므로 ㄱ은 ${said(ok[0])}.`,
-          B.r
-            ? `ㄴ. $${B.split}$, $${B2.split}$이므로 $\\omega^{${b}}=${POW[B.r]}$, $\\omega^{${2 * b}}=${POW[B2.r]}$이고, 그 합은 $\\omega+\\omega^2=-1$이다. 그러므로 ㄴ은 ${said(ok[1])}.`
-            : `ㄴ. $${B.split}$, $${B2.split}$이므로 $\\omega^{${b}}=1$, $\\omega^{${2 * b}}=1$이고 그 합은 $2$이다. 그러므로 ㄴ은 ${said(ok[1])}.`,
-          `ㄷ. $1+\\omega=-\\omega^2$이므로 $(1+\\omega)^{${c}}=(-1)^{${c}}\\omega^{${2 * c}}$이고, $${C2.split}$이므로 그 값은 $${valC}$이다. 그러므로 ㄷ은 ${said(ok[2])}.`,
+          `${CUBE_ONE} 계수가 실수이므로 $\\overline{\\omega}$도 $x^2+x+1=0$의 근이고, $\\omega\\overline{\\omega}=1$이므로 $\\overline{\\omega}=\\omega^2$이다. 또 $1+\\omega=-\\omega^2$, $1+\\overline{\\omega}=1+\\omega^2=-\\omega$이다.`,
+          `ㄱ. $\\overline{\\omega}^{\\,${b}}=\\omega^{${2 * b}}$이다. $${A.split}$, $${B2.split}$이므로 $\\omega^{${a}}=${POW[A.r]}$, $\\omega^{${2 * b}}=${POW[B2.r]}$이다. 그러므로 ㄱ은 ${said(ok[0])}.`,
+          `ㄴ. $(1+\\overline{\\omega})^{${p}}=(-\\omega)^{${p}}=(-1)^{${p}}\\omega^{${p}}$이고, $(-1)^{${p}}=${sp}$, $${P.split}$이므로 그 값은 $${valP}$이다. $${Q.split}$이므로 $\\omega^{${q}}=${POW[Q.r]}$이다. 그러므로 ㄴ은 ${said(ok[1])}.`,
+          `ㄷ. $\\dfrac{1+\\omega}{\\overline{\\omega}}=\\dfrac{-\\omega^2}{\\omega^2}=-1$이므로 $\\left(\\dfrac{1+\\omega}{\\overline{\\omega}}\\right)^{${c}}=(-1)^{${c}}=${(-1) ** c}$이고, 이 값을 $${r}$와 견주면 ㄷ은 ${said(ok[2])}.`,
           `옳은 것은 ${answer}이다.`,
         ],
       };
     },
-    check([a, b, b2, c]) {
+    check([a, b, p, q, c, r]) {
+      need(Math.abs(Number(r)) === 1, "ㄷ의 우변이 1이나 -1이 아닙니다.");
       const w = rootOf("x^3=1");
+      const wb = conj(w);
       const ok = [
-        same(powerOf(w, Number(a)), conj(w)),
-        same(reduce(plus(powerOf(w, Number(b)), powerOf(w, Number(b2)))), n(-1)),
-        same(powerOf(plus(n(1), w), Number(c)), n(1)),
+        same(powerOf(w, Number(a)), powerOf(wb, Number(b))),
+        same(powerOf(plus(n(1), wb), Number(p)), powerOf(w, Number(q))),
+        same(powerOf(div(plus(n(1), w), wb), Number(c)), n(Number(r))),
       ];
-      // 풀이가 인쇄된 네 지수를 그대로 나누어 따졌는지 본다.
+      // 풀이가 인쇄된 지수를 그대로 나누어 따졌는지 본다.
       return res(L.filter((_, i) => ok[i]).join(", "), [
         n(Number(a)),
-        n(Number(b)),
-        n(Number(b2)),
-        n(2 * Number(c)),
+        n(2 * Number(b)),
+        n(Number(p)),
+        n(Number(q)),
+        n(Number(r)),
       ]);
     },
   }),
@@ -113,7 +142,7 @@ export const top18: readonly HighSpec[] = [
       [9, 46, 0],
       [8, 40, 0],
       [7, 33, 1],
-      [10, 52, 1],
+      [11, 47, 1],
     ] as [M: number, N: number, place: number][],
     make(M: number, N: number, place: number) {
       const one = [1, -1, -2, -1, 1, 2];
@@ -121,6 +150,9 @@ export const top18: readonly HighSpec[] = [
       const S = (t: number) => one.slice(0, t % 6).reduce((s, x) => s + x, 0);
       const f = (t: number) => one[(t - 1) % 6];
       const noSign = (t: number) => [0, -1, -2][t % 3];
+      /** ω^{2n}+ω^n의 값을 거꾸로(3의 배수일 때 -1, 아닐 때 2) 본 f(M)+⋯+f(N) */
+      let swapped = 0;
+      for (let t = M; t <= N; t++) swapped += (-1) ** t * (t % 3 ? 2 : -1);
       const v = S(N) - S(M - 1);
       const split = (t: number) =>
         `${t}=6\\times ${Math.floor(t / 6)}${t % 6 ? `+${t % 6}` : ""}`;
@@ -132,7 +164,10 @@ export const top18: readonly HighSpec[] = [
           v,
           [
             [noSign(N) - noSign(M - 1), "$(-1)^{n}$을 빠뜨려 값이 $-1$, $-1$, $2$로 $3$개마다 되풀이된다고 보았다."],
-            [-v, "$1+\\omega=\\omega^2$으로 보아 모든 항의 부호를 거꾸로 했다."],
+            [
+              swapped,
+              "$\\omega^{2n}+\\omega^{n}$의 값을 $n$이 $3$의 배수일 때 $-1$, 아닐 때 $2$로 거꾸로 보았다.",
+            ],
             [
               v + 2 * (Math.floor(N / 6) - Math.floor((M - 1) / 6)),
               "한 묶음의 합을 $0$이 아니라 $f(6)$의 값 $2$로 보았다.",
@@ -194,7 +229,9 @@ export const top18: readonly HighSpec[] = [
           "$\\omega^{n}$이 허수이면 계수가 실수이므로 그 켤레복소수 $\\overline{\\omega}^{n}$도 근이다. 두 근이 정해지므로 $a_n=-(\\omega^{n}+\\overline{\\omega}^{n})$, $b_n=\\omega^{n}\\overline{\\omega}^{n}=1$이다.",
           `${conjText(-1)} 또 $\\omega^2+\\overline{\\omega}^2=(\\omega+\\overline{\\omega})^2-2\\omega\\overline{\\omega}=-1$이다.`,
           "나머지가 $1$, $2$, $4$, $5$일 때 $\\omega^{n}+\\overline{\\omega}^{n}$은 차례로 $1$, $-1$, $-1$, $1$이므로 $a_n+b_n$은 차례로 $0$, $2$, $2$, $0$이고, $6$개마다 합이 $4$이다.",
-          `$${N}=6\\times ${k}${r ? `+${r}` : ""}$이므로 구하는 값은 $4\\times ${k}${tail ? `+${tail}` : ""}=${v}$이다.`,
+          r
+            ? `$${N}=6\\times ${k}+${r}$이므로 $6$개씩 묶은 $${k}$개의 묶음의 합은 $4\\times ${k}$이고, 남는 $${r}$개의 항은 $n$을 $6$으로 나눈 나머지가 ${Array.from({ length: r }, (_, i) => `$${i + 1}$`).join(", ")}인 것이므로 그 $a_n+b_n$의 합은 $${tail}$이다. 따라서 구하는 값은 $4\\times ${k}${tail ? `+${tail}` : ""}=${v}$이다.`
+            : `$${N}=6\\times ${k}$이므로 구하는 값은 $4\\times ${k}=${v}$이다.`,
         ],
       };
     },
@@ -293,10 +330,15 @@ export const top18: readonly HighSpec[] = [
             "$\\omega^2=-\\omega-1$을 바로 넣어 정리해도 된다.",
             "$\\omega^3=-1$로 보았다.",
           ],
-          "$j$가 $0$ 이상의 정수일 때 $(3j+1)\\omega^{3j+1}+(3j+2)\\omega^{3j+2}+(3j+3)\\omega^{3j+3}=(3j+1)\\omega+(3j+2)\\omega^2+(3j+3)=3j(\\omega^2+\\omega+1)+\\omega+2\\omega^2+3$이고, $\\omega+2\\omega^2+3=\\omega-2\\omega-2+3=1-\\omega$이다.",
+          [
+            "$j$가 $0$ 이상의 정수일 때 $(3j+1)\\omega^{3j+1}+(3j+2)\\omega^{3j+2}+(3j+3)\\omega^{3j+3}=(3j+1)\\omega+(3j+2)\\omega^2+(3j+3)=3j(\\omega^2+\\omega+1)+\\omega+2\\omega^2+3$이고, $\\omega+2\\omega^2+3=\\omega-2\\omega-2+3=1-\\omega$이다. 곧 묶음마다 $\\omega$의 계수는 $-1$, 상수항은 $1$이다.",
+            "세 항씩 묶었으나 묶음의 합이 $j$에 관계없이 같음을 보이지 못했다.",
+            "첫 묶음과 둘째 묶음을 직접 계산해 보고, 묶음마다 늘어나는 $3(\\omega^2+\\omega+1)$이 $0$임을 밝혀도 된다.",
+            "$\\omega^2=-\\omega-1$ 대신 부호를 잘못 써서 $\\omega^2=\\omega+1$로 써서 묶음의 합을 $3\\omega+5$로 구했다.",
+          ],
           [
             `$${N}=3\\times ${k}${r ? `+${r}` : ""}$이므로 세 항씩 묶은 것이 $${k}$개이고 그 합은 $${k}(1-\\omega)$이다.${r ? ` 남는 항은 $${restT}$이다.` : ""}`,
-            "세 항씩 묶었으나 묶음의 합을 바르게 구하지 못했다.",
+            "세 항씩 묶었으나 묶음의 개수나 남는 항을 바르게 정하지 못했다.",
             "$\\omega$, $\\omega^2$, $1$의 계수를 따로 모아 더해도 된다.",
             "묶음마다 합이 $0$이라고 보았다.",
           ],
@@ -323,9 +365,12 @@ export const top18: readonly HighSpec[] = [
       });
       sum = plus(sum, mul(n(Number(last)), powerOf(w, Number(N))));
       const [Q, P] = inBasis(reduce(sum), w);
+      // 첫 묶음 ω+2ω²+3ω³을 u+vω 꼴로 나눈 값
+      const first = inBasis(reduce(plus(plus(w, mul(n(2), powerOf(w, 2))), mul(n(3), powerOf(w, 3)))), w);
       return res(
         `$p=${num(P)}$, $q=${num(Q)}$`,
         [eq("\\omega^3", powerOf(w, 3))],
+        [first[1], first[0]],
         [n(Math.floor(Number(N) / 3))],
         [eq("p", P), eq("q", Q)],
       );
@@ -360,21 +405,34 @@ export const top18: readonly HighSpec[] = [
             `몫을 $Q(x)$, 나머지를 $mx+n$($m$, $n$은 실수)이라 하면 $(x+1)^{${N}}=(x^2+x+1)Q(x)+mx+n$이다. $x^2+x+1=0$의 한 허근을 $\\omega$라 할 때, ${QUAD_ONE}`,
             "나눗셈의 항등식은 세웠으나 넣을 수를 정하지 못했다.",
             "$x^3-1=(x-1)(x^2+x+1)$에서 $\\omega^3=1$을 얻어도 된다.",
-            "나머지를 상수로 놓았다.",
+            m === 0
+              ? `나눗셈의 항등식에서 $(x^2+x+1)Q(x)$를 빠뜨리고 $x=0$, $x=-1$을 넣어 나머지를 $x+1$로 정했다.`
+              : "나머지를 상수로 놓았다.",
           ],
           `$x=\\omega$를 넣으면 $\\omega^2+\\omega+1=0$이므로 $(1+\\omega)^{${N}}=m\\omega+n$이다.`,
           [
             `$1+\\omega=-\\omega^2$이므로 $(1+\\omega)^{${N}}=(-1)^{${N}}\\omega^{${2 * N}}$이고, $(-1)^{${N}}=${sign}$이다.`,
             "$-\\omega^2$으로 바꾸었으나 부호를 정하지 못했다.",
             "$(1+\\omega)^3=(-\\omega^2)^3=-1$을 먼저 구해 지수를 $3$씩 줄여도 된다.",
-            "$1+\\omega=\\omega^2$으로 보아 부호를 빠뜨렸다.",
+            N % 2
+              ? "$1+\\omega=\\omega^2$으로 보아 부호를 빠뜨렸다."
+              : `$1+\\omega=-\\omega$로 잘못 바꾸어 $(1+\\omega)^{${N}}=\\omega^{${N}}$으로 계산했다.`,
           ],
-          `$${T.split}$이므로 $\\omega^{${2 * N}}=${POW[T.r]}$이고, $(1+\\omega)^{${N}}=${signed}${T.r === 2 ? `=${poly([m, nn], "\\omega")}` : ""}$이다.`,
+          [
+            `$${T.split}$이므로 $\\omega^{${2 * N}}=${POW[T.r]}$이고, $(1+\\omega)^{${N}}=${signed}${T.r === 2 ? `=${poly([m, nn], "\\omega")}` : ""}$이다.`,
+            "지수를 $3$으로 나누었으나 남은 거듭제곱의 값을 바르게 정하지 못했다.",
+            "$\\omega^3=1$을 써서 지수를 $3$씩 줄여 가도 된다.",
+            T.r
+              ? `남은 $\\omega^{${T.r}}$을 $\\omega^{${3 - T.r}}$로 잘못 읽었다.`
+              : `나머지가 $0$이라서 $\\omega^{${2 * N}}$의 값을 $0$으로 보았다.`,
+          ],
           [
             `$\\omega$는 허수이고 $m$, $n$은 실수이므로 $m=${m}$, $n=${nn}$이고, 구하는 나머지는 $${rest}$이다.`,
             "좌변을 정리했으나 계수를 비교하지 않았다.",
             "켤레복소수 $\\overline{\\omega}$를 넣은 식과 함께 풀어도 된다.",
-            "$\\omega$의 계수와 상수항을 바꾸어 썼다.",
+            m === nn
+              ? "계수를 비교할 때 $\\omega$의 계수의 부호를 바꾸어 썼다."
+              : "$\\omega$의 계수와 상수항을 바꾸어 썼다.",
           ],
         ],
       };
@@ -388,6 +446,7 @@ export const top18: readonly HighSpec[] = [
         reduce(plus(mul(m, E("x")), nn)),
         [eq("\\omega^3", powerOf(w, 3))],
         [eq(`(-1)^{${N}}`, sign)],
+        [n(2 * Number(N))],
         [eq("m", m), eq("n", nn)],
       );
     },
