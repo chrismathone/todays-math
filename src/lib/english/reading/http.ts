@@ -39,6 +39,8 @@ export interface ReadingHttpDeps {
   teacher: (userId: string) => Promise<ReadingTeacherAccess>;
   /** 학생 계정이 지금도 살아 있는지 본 뒤의 학생 — 막혔으면 `ReadingError` 를 던진다 */
   student: (session: StudentSession) => Promise<ReadingStudentSession>;
+  /** 이 학생의 점수가 바뀌었다(제출 · 판정 저장이 끝난 뒤) — 에이와에 «가져가라» 신호. 기다리지 않고 던지지 않는다 */
+  graded: (studentId: string) => void;
 }
 
 /**
@@ -93,6 +95,7 @@ interface Context {
   request: Request;
   /** 경로의 `{id}` 자리 값(차례대로 · uuid 로 거른 것) */
   ids: string[];
+  graded: ReadingHttpDeps["graded"];
 }
 type Handler<Who> = (context: Context & Who) => Promise<Response>;
 
@@ -117,15 +120,16 @@ const TEACHER_HANDLERS: Record<
   },
   "GET tasks/{id}/students/{id}": async (c) =>
     ok(await c.service.studentRecord(c.access, c.ids[0]!, c.ids[1]!)),
-  "POST tasks/{id}/students/{id}/verdicts": async (c) =>
-    ok(
-      await c.service.judge(
-        c.access,
-        c.ids[0]!,
-        c.ids[1]!,
-        await body(c.request),
-      ),
-    ),
+  "POST tasks/{id}/students/{id}/verdicts": async (c) => {
+    const record = await c.service.judge(
+      c.access,
+      c.ids[0]!,
+      c.ids[1]!,
+      await body(c.request),
+    );
+    c.graded(record.studentId);
+    return ok(record);
+  },
   "POST tasks/{id}/students/{id}/attempts": async (c) => {
     const input = grantSchema.safeParse(await body(c.request));
     if (!input.success)
@@ -159,8 +163,15 @@ const STUDENT_HANDLERS: Record<
     ok(await c.service.start(c.session, c.ids[0]!)),
   "POST tasks/{id}/answers": async (c) =>
     ok(await c.service.save(c.session, c.ids[0]!, await body(c.request))),
-  "POST tasks/{id}/submit": async (c) =>
-    ok(await c.service.submit(c.session, c.ids[0]!, await body(c.request))),
+  "POST tasks/{id}/submit": async (c) => {
+    const view = await c.service.submit(
+      c.session,
+      c.ids[0]!,
+      await body(c.request),
+    );
+    c.graded(c.session.studentId);
+    return ok(view);
+  },
   "POST tasks/{id}/review": async (c) =>
     ok(await c.service.review(c.session, c.ids[0]!)),
 };
@@ -202,7 +213,12 @@ export async function handleReadingHttp(
   if (!found) return notFound();
   if (method !== "GET" && method !== "HEAD" && !deps.sameOrigin(request))
     return fail(403, "FORBIDDEN", "같은 사이트에서 요청해 주세요.");
-  const context = { service: deps.service, request, ids: found.ids };
+  const context = {
+    service: deps.service,
+    request,
+    ids: found.ids,
+    graded: deps.graded,
+  };
   try {
     if (actor.kind === "student")
       return await STUDENT_HANDLERS[found.key as ReadingStudentRouteKey]({

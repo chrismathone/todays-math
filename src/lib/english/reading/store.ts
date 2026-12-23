@@ -420,6 +420,46 @@ export async function taskAttempts(
   return rows.map(readAttempt);
 }
 
+export interface BranchResultRow {
+  task_id: string;
+  title: string;
+  student_id: string;
+  class_id: string | null;
+  attempt_id: string;
+  ordinal: number;
+  revision: number;
+  score: number;
+  correct: number;
+  pending: number;
+  total: number;
+  submitted_at: string;
+}
+
+/**
+ * 한 지점이 낸 과제의 결과 — 학생 · 과제마다 **가장 최근 제출 차수** 한 줄, 그 제출 시각이 [from, before) 인 것(에이와 통로가 읽는다).
+ * 취소한 과제 · 대상에서 뺀 학생은 없다. 🔴 최근 차수를 고른 **뒤에** 기간으로 거른다 — 먼저 거르면 다시 푼 학생의 앞 차수가
+ * 그 앞 날에 되살아나 한 과제의 점수가 둘이 된다.
+ */
+export function branchLatestResults(
+  tx: ReadingSql,
+  input: { branchId: string; from: string; before: string },
+): Promise<BranchResultRow[]> {
+  return tx.query<BranchResultRow>(
+    `SELECT t.id::text AS task_id, t.title, g.student_id::text AS student_id, g.class_id::text AS class_id,
+       last.id::text AS attempt_id, last.ordinal, last.revision, last.score, last.correct, last.pending, last.total,
+       ${TS("last.submitted_at")} AS submitted_at
+     FROM english_reading_task t
+     JOIN english_reading_target g ON g.task_id = t.id AND g.revoked_at IS NULL
+     CROSS JOIN LATERAL (
+       SELECT a.* FROM english_reading_attempt a
+       WHERE a.task_id = g.task_id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL
+       ORDER BY a.ordinal DESC LIMIT 1) AS last
+     WHERE t.branch_id = $1::uuid AND t.cancelled_at IS NULL
+       AND last.submitted_at >= $2::timestamptz AND last.submitted_at < $3::timestamptz`,
+    [input.branchId, input.from, input.before],
+  );
+}
+
 /** 새 차수 — 같은 차수 번호나 푸는 중인 차수가 이미 있으면 넣지 않고 false(두 탭의 동시 «시작») */
 export async function insertAttempt(
   tx: ReadingSql,

@@ -13,15 +13,7 @@ export const RESULTS_WAKE_PATH =
  *    에이와의 1시간 안전망 cron 이 같은 결과를 가져간다. 연결 없는 반 · 예측 문제지는 보내지 않는다.
  */
 export function wakeEywaResults(testId: string): void {
-  try {
-    after(() => send(testId));
-  } catch {
-    // 요청 밖(시험 · 스크립트)에서 불리면 `after` 가 던진다 — 신호는 덤이라 조용히 건너뛴다.
-  }
-}
-
-async function send(testId: string): Promise<void> {
-  try {
+  wake(async () => {
     const test = await db.test.findUnique({
       where: { id: testId },
       select: {
@@ -29,8 +21,41 @@ async function send(testId: string): Promise<void> {
         class: { select: { eywaBindingId: true } },
       },
     });
-    const bindingId = test?.class?.eywaBindingId;
-    if (!test || test.predictionRunId || !bindingId) return;
+    return test && !test.predictionRunId ? test.class?.eywaBindingId : null;
+  });
+}
+
+/**
+ * 영어 지문 과제를 학생이 냈거나 교사가 판정을 저장한 뒤 — 같은 신호를 그 학생의 연결로 보낸다. 신호에는 연결 번호뿐이라
+ * 무엇이 바뀌었는지는 에이와가 결과 피드(`/v2/results` · `/v2/english-results`)의 지문을 견줘서 안다.
+ * 🔴 여기서 영어 모듈을 부르지 않는다 — 수학 채점 라우트가 이 파일을 읽는다(영어 울타리).
+ */
+export function wakeEywaStudentResults(studentId: string): void {
+  wake(
+    async () =>
+      (
+        await db.student.findUnique({
+          where: { id: studentId },
+          select: { eywaBindingId: true },
+        })
+      )?.eywaBindingId,
+  );
+}
+
+type FindBinding = () => Promise<string | null | undefined>;
+
+function wake(find: FindBinding): void {
+  try {
+    after(() => send(find));
+  } catch {
+    // 요청 밖(시험 · 스크립트)에서 불리면 `after` 가 던진다 — 신호는 덤이라 조용히 건너뛴다.
+  }
+}
+
+async function send(find: FindBinding): Promise<void> {
+  try {
+    const bindingId = await find();
+    if (!bindingId) return;
     const config = bindingConfigs(bindingId).find(
       (c) => c.bindingId === bindingId,
     );

@@ -24,6 +24,7 @@ import {
   studentsInClassWhere,
 } from "@/lib/classAccess";
 import { db } from "@/lib/db";
+import { wakeEywaStudentResults } from "@/lib/eywa/resultsWake";
 import { ownedRowsWhere } from "@/lib/ownerScope";
 import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 import { effectiveWorkspaceMenuPolicy } from "@/lib/workspaceMenuPolicy.server";
@@ -170,6 +171,7 @@ export const readingHttpDeps: ReadingHttpDeps = {
   enabled: readingTaskEnabled,
   sameOrigin: sameOriginMutation,
   teacher: teacherAccess,
+  graded: wakeEywaStudentResults,
   async student(session) {
     try {
       const account = await db.$transaction((tx) =>

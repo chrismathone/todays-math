@@ -50,7 +50,10 @@ async function world(enabled = true) {
     students: [KIM],
   });
   let seq = 1000;
+  /** «가져가라» 신호를 부른 학생 */
+  const graded: string[] = [];
   const deps: ReadingHttpDeps = {
+    graded: (studentId) => void graded.push(studentId),
     service: createReadingService({
       db,
       now: () => new Date("2026-12-23T01:00:00.000Z"),
@@ -103,7 +106,7 @@ async function world(enabled = true) {
           },
       deps,
     );
-  return { call };
+  return { call, graded };
 }
 
 let w: Awaited<ReturnType<typeof world>>;
@@ -298,12 +301,20 @@ describe("지문 과제 API — 라우터", () => {
       const text = JSON.stringify(payload);
       for (const secret of READING_SECRETS) expect(text).not.toContain(secret);
     }
+    // 판 번호가 어긋난 제출은 거절된다 — 에이와에 «가져가라» 신호도 없다(내기 · 시작 · 답 저장에도 없다)
+    const stale = await w.call("student", "POST", `tasks/${task.id}/submit`, {
+      revision: saved.data.attempt.revision + 5,
+      answers: {},
+    });
+    expect(stale.status).toBe(409);
+    expect(w.graded).toEqual([]);
     await read(
       await w.call("student", "POST", `tasks/${task.id}/submit`, {
         revision: saved.data.attempt.revision,
         answers: { s1q2: "2" },
       }),
     );
+    expect(w.graded).toEqual([KIM]);
     await read(await w.call("student", "GET", `tasks/${task.id}`));
 
     const record = await w.call(
@@ -312,10 +323,22 @@ describe("지문 과제 API — 라우터", () => {
       `tasks/${task.id}/students/${KIM}`,
     );
     expect(record.status).toBe(200);
-    expect(
-      ((await record.json()) as { data: { attempts: unknown[] } }).data
-        .attempts,
-    ).toHaveLength(1);
+    const { data: kept } = (await record.json()) as {
+      data: { attempts: unknown[]; revision: number };
+    };
+    expect(kept.attempts).toHaveLength(1);
+    expect(w.graded).toHaveLength(1);
+
+    // 교사가 판정을 저장하면 그 학생으로 신호를 한 번 더 — 거절된 저장에는 없다
+    const judge = (revision: number) =>
+      w.call("teacher", "POST", `tasks/${task.id}/students/${KIM}/verdicts`, {
+        revision,
+        verdicts: { s1q4: "correct" },
+      });
+    expect((await judge(kept.revision + 5)).status).toBe(409);
+    expect(w.graded).toHaveLength(1);
+    expect((await judge(kept.revision)).status).toBe(200);
+    expect(w.graded).toEqual([KIM, KIM]);
   });
 
   it("서비스의 거절은 상태 · 까닭 코드 · 덧붙임 그대로 나간다", async () => {
