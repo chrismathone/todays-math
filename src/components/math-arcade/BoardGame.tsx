@@ -85,6 +85,7 @@ function BoardTileName({ name }: { name: string }) {
 
 export function BoardGame({
   cards,
+  lead = 0,
   difficulty,
   seed,
   theme,
@@ -93,6 +94,8 @@ export function BoardGame({
   onDone,
 }: {
   cards: ArcadeBoardCard[];
+  /** 앞에서부터 이 단원의 카드 수 — 첫 판에 먼저 나온다. */
+  lead?: number;
   difficulty: BoardDifficulty;
   seed: number;
   theme: JourneyTheme;
@@ -101,7 +104,7 @@ export function BoardGame({
   onDone: (summary: ArcadeSummary) => void;
 }) {
   const [state, commit] = useArcadeState(() =>
-    boardStart(pickBoardCards(cards, seed), seed, difficulty),
+    boardStart(pickBoardCards(cards, seed, lead), seed, difficulty),
   );
   const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
   const { reduceMotion } = useLearningMotion();

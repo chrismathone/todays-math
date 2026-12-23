@@ -43,6 +43,7 @@ const mount = (
   start: ArcadeGameId | "lobby" = "lobby",
   startRainMode: "choice" | "input" = "choice",
   seed = 20261211,
+  studentId?: string,
 ) =>
   render(
     <StrictMode>
@@ -56,6 +57,7 @@ const mount = (
           seed={seed}
           start={start}
           startRainMode={startRainMode}
+          studentId={studentId}
         />
       </LearningSoundsProvider>
     </StrictMode>,
@@ -153,6 +155,34 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     }
     fireEvent.click(button("틀린 것만 다시"));
     expect(ready()).toHaveTextContent("준비");
+  });
+
+  it.each([
+    ["로그인한 학생이면 한 판을 한 번만 계정에 보낸다", "학생-1", 1],
+    ["학생이 없는 시연 화면은 보내지 않는다", undefined, 0],
+  ])("%s", (_, studentId, times) => {
+    const saves: { body: Record<string, unknown> }[] = [];
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/math-arcade/rounds"))
+        saves.push({ body: JSON.parse(String(init!.body)) });
+      return Promise.resolve(new Response(null, { status: 200 }));
+    });
+    mount("truth", "choice", 20261211, studentId);
+    fireEvent.click(ready());
+    for (let index = 0; index < 4; index++) {
+      fireEvent.click(button("아직 모르겠어요"));
+      fireEvent.click(button(/다음 문장|결과 보기/));
+    }
+    expect(screen.getByRole("heading", { name: "한 판 끝" })).toBeVisible();
+    expect(saves).toHaveLength(times);
+    if (times)
+      expect(saves[0]!.body).toMatchObject({
+        game: "truth",
+        scope: pool.chapterKey,
+        level: null,
+        score: 0,
+        total: 4,
+      });
   });
 
   it("60초와 첫 방울은 준비가 끝나거나 건너뛴 뒤부터 센다", () => {

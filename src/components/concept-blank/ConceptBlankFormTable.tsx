@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import {
   CONCEPT_BLANK_LEVELS,
   type ConceptBlankForm,
@@ -32,6 +32,7 @@ export default function ConceptBlankFormTable({
   onPick,
   pickStatus = "ready",
   onRetry,
+  footer,
 }: {
   columns: FormColumn[];
   onToggle: (form: ConceptBlankForm) => void;
@@ -44,6 +45,8 @@ export default function ConceptBlankFormTable({
   pickStatus?:
     "ready" | "loading" | "error" | "document-loading" | "document-error";
   onRetry?: () => void;
+  /** 표 바로 아래 — 회차. */
+  footer?: ReactNode;
   onCount: (
     form: ConceptBlankForm,
     row: "main" | "extra",
@@ -228,6 +231,7 @@ export default function ConceptBlankFormTable({
           </tbody>
         </table>
       </div>
+      {footer}
       {columns.some((column) => column.reason) && (
         <div className={s.tableReasons}>
           {columns.map((column) =>

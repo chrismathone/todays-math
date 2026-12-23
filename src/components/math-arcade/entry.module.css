@@ -1,0 +1,190 @@
+/* 유형 계산 · 예·반례 쓰기 — 답을 직접 쓰는 두 게임의 자리. 공통 모양은 `arcade.module.css`. */
+.body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 14px 12px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+}
+.problem {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.line,
+.formula {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.formula {
+  padding: 6px 0;
+  overflow-x: auto;
+  font-size: 22px;
+}
+.figure {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin: 4px auto 8px;
+  /* 문제은행 그림은 종이용이라 흰 바탕이 깔려 있다 — 흰색만 판 색에 녹인다 */
+  mix-blend-mode: multiply;
+}
+/* 풀이가 뜨면 남는 자리가 준다 — 그림이 잘리지 않고 통째로 보이게 줄인다 */
+.body[data-missed] .figure {
+  max-height: 170px;
+}
+/* 풀이가 길면 문제 칸을 짓누르지 않고 판째 넘겨 본다. «다음 문제»는 늘 아래에 붙어 있다 */
+.body[data-missed] {
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.body[data-missed] .problem {
+  overflow: visible;
+}
+.feedback > :last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+.deck {
+  min-width: 0;
+}
+.hintRow {
+  /* 보기의 수식 상자(보이지 않는 높이)가 위로 넘쳐 «아직 모르겠어요»를 덮는다 */
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.hintRow [data-notice] {
+  color: #a94247;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.choices .choice {
+  min-height: 60px;
+  padding: 6px;
+  font-size: 15px;
+}
+.choices[data-wide] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.choices[data-wide] .choice {
+  min-height: 52px;
+  padding-block: 2px;
+}
+.body[data-missed] .choice[data-state="rest"] {
+  display: none;
+}
+/* 이 문항이 묻는 개념의 뜻 문장(개념 은행) */
+.concept {
+  display: block;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--learn-track, #dde3ec);
+}
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.field {
+  display: flex;
+  flex: 1 1 88px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.input {
+  flex: 1 1 56px;
+  width: 56px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 10px;
+  border: 2px solid var(--learn-control, #b8c4d6);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+}
+.input:focus {
+  border-color: var(--learn-accent, #3b82f6);
+  outline: none;
+}
+.input[data-mark="right"] {
+  border-color: #20845f;
+  background: #e7f7ee;
+}
+.input[data-mark="wrong"] {
+  border-color: #d26163;
+  background: #fff0ef;
+}
+.entry .submit {
+  flex: 1 0 110px;
+  width: auto;
+}
+.correct {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1.1em;
+}
+
+@media (min-width: 768px) {
+  .body {
+    padding: 14px 32px 20px;
+  }
+  .line {
+    font-size: 20px;
+  }
+  .formula {
+    font-size: 28px;
+  }
+  .figure {
+    max-height: 340px;
+  }
+  .body[data-missed] .figure {
+    max-height: 340px;
+  }
+  .choices {
+    gap: 12px;
+  }
+  .choices[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .body[data-missed] .choice[data-state="rest"] {
+    display: flex;
+  }
+  .choices .choice,
+  .choices[data-wide] .choice {
+    min-height: 72px;
+    font-size: 19px;
+  }
+  .entry .submit {
+    flex: 0 0 150px;
+  }
+}

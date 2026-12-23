@@ -37,7 +37,6 @@ const CHAPTER_BY_UNIT: Readonly<Record<string, string>> = {
   "중2|1|일차함수의 그래프": "4. 함수",
   "중2|1|일차함수와 일차방정식의 관계": "4. 함수",
   "중2|2|삼각형과 사각형의 성질": "5. 도형의 성질",
-  "중2|2|도형의 닮음": "6. 도형의 닮음",
   "중2|2|피타고라스 정리": "8. 피타고라스 정리",
   "중2|2|확률과 그 기본 성질": "9. 확률",
   "중3|1|제곱근과 실수": "1. 실수와 그 계산",
@@ -48,6 +47,18 @@ const CHAPTER_BY_UNIT: Readonly<Record<string, string>> = {
   "중3|2|원의 성질": "6. 원의 성질",
   "중3|2|통계": "7. 통계",
 };
+
+/**
+ * 연산대장은 중2 닮음을 한 단원으로 묶지만 시드 · 개념 은행은 «도형의 닮음»(닮은 도형 · 닮음 조건)과
+ * «닮음의 활용»(평행선 · 이등분선 · 중점 연결 · 무게중심 · 넓이비와 부피비)으로 나눈다 — 유형 id 로 가른다.
+ */
+const CHAPTER_BY_TYPE: readonly (readonly [RegExp, string])[] = [
+  [/^m2-same-height-area-ratio$/, "5. 도형의 성질"],
+  [
+    /^m2-(?:similarity-(?:ratio-power-1|length-(?:enlarge|reduce)|perimeter)|right-altitude-product)$/,
+    "6. 도형의 닮음",
+  ],
+];
 
 const chapterTitles = new Map(
   BLANK_TREE.map((node) => [
@@ -60,7 +71,11 @@ const chapterTitles = new Map(
 export function calcChapterKey(type: ArithmeticV2Definition): string | null {
   const { semester, unit } = arithmeticCurriculum(type);
   const titles = chapterTitles.get(type.grade) ?? [];
-  const named = CHAPTER_BY_UNIT[`${type.grade}|${semester}|${unit}`];
+  const named =
+    type.grade === "중2" && unit === "도형의 닮음"
+      ? (CHAPTER_BY_TYPE.find(([pattern]) => pattern.test(type.id))?.[1] ??
+        "7. 닮음의 활용")
+      : CHAPTER_BY_UNIT[`${type.grade}|${semester}|${unit}`];
   const title = titles.find((each) =>
     named
       ? each === named
@@ -139,7 +154,7 @@ export const ARCADE_CALC_MIN_ANSWERS = 70;
 const PER_TYPE = 80;
 const TRIES = 3_000;
 
-const seedOf = (text: string) =>
+export const seedOf = (text: string) =>
   [...text].reduce(
     (hash, char) => Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0,
     0x811c9dc5,
