@@ -57,6 +57,10 @@ import type { Db } from "../helpers/textbookPglite";
 const itemsJson = readItemManifest();
 const manifest = JSON.parse(itemsJson) as ItemManifest;
 const { batches } = manifest;
+/** 명부가 커져도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 돈다. */
+const lessons = [...new Set(batches.map((b) => b.lesson))];
+const batchesOf = (lesson: string) =>
+  batches.filter((b) => b.lesson === lesson);
 const recovery = wantedOf(
   "recovery",
   gunzipSync(
@@ -97,21 +101,30 @@ beforeAll(async () => {
      ON CONFLICT (id) DO UPDATE SET format_version = $1`,
     [manifest.formatVersion],
   );
-  for (const b of batches)
-    await writeBatch(
-      client as unknown as Host,
-      manifest,
-      b,
-      await replayBatch(b),
-      (l) => {
-        ledger.push(...l);
-      },
-    );
-}, 900_000);
+}, 240_000);
 afterAll(async () => {
   await client?.$disconnect();
   await pg?.close();
 });
+
+it.each(lessons)(
+  "%s: 명부의 묶음이 검수 대기로 들어간다",
+  async (lesson) => {
+    for (const b of batchesOf(lesson))
+      expect(
+        await writeBatch(
+          client as unknown as Host,
+          manifest,
+          b,
+          await replayBatch(b),
+          (l) => {
+            ledger.push(...l);
+          },
+        ),
+      ).toEqual({ created: b.rows.length, existing: 0 });
+  },
+  120_000,
+);
 
 it("승인 전에는 표가 아무 고등 문항도 내지 않고, 차이를 전부 짚는다", async () => {
   const report = await compare(host);

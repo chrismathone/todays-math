@@ -180,6 +180,7 @@
 }
 .root .field {
   display: grid;
+  align-content: start; /* 옆 칸이 더 높아도 이름과 입력 칸 사이가 벌어지지 않는다 */
   gap: 6px;
   min-width: 0;
 }
@@ -482,6 +483,9 @@
 .root button.switch[aria-checked="true"],
 .root button.switch[aria-checked="true"]:enabled:hover {
   background: var(--pt-accent);
+}
+.root button.switch:disabled {
+  opacity: 0.42;
 }
 .root .switch::after {
   content: "";

@@ -18,6 +18,11 @@
  */
 import { CLIENT_LOG_ENDPOINT } from "@/contracts/errorLogValues";
 import { STUDENT_SELF_PASSWORD_CHANGE } from "@/lib/learn/studentPasswordPolicy";
+import {
+  READING_STUDENT_BASE,
+  READING_STUDENT_PAGE,
+  READING_STUDENT_ROUTES,
+} from "@/lib/readingTaskRoutes";
 import { compileRoutePattern, normalizeRoutePathname } from "@/lib/routeAccess";
 
 export type LearnGate =
@@ -309,6 +314,23 @@ const ACTIVE_RULES: readonly Rule[] = [
     path: "/api/english/learn/listening/practice/media/sets/{id}/images/**",
     why: "보이는 연습 회차의 그림 — 실전 중이면 지금 문항의 것만",
   },
+  // 지문 과제(2026-12-23) — 서버 스위치(`ENGLISH_READING_TASK`)가 꺼져 있으면 화면도 라우트도 404 로 답한다.
+  // API 줄은 경로 표(`readingTaskRoutes.ts`)에서 그대로 편다 — 라우터와 관문이 같은 표를 읽는다.
+  {
+    methods: PAGE,
+    path: READING_STUDENT_PAGE,
+    why: "받은 지문 과제 목록",
+  },
+  {
+    methods: PAGE,
+    path: `${READING_STUDENT_PAGE}/{id}`,
+    why: "본인의 지문 과제 풀이 · 결과",
+  },
+  ...READING_STUDENT_ROUTES.map((route) => ({
+    methods: [route.method],
+    path: `${READING_STUDENT_BASE}/${route.path}`,
+    why: route.why,
+  })),
   {
     methods: PAGE,
     path: "/learn/math-explorers",

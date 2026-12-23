@@ -25,6 +25,9 @@ const SHAPE: Record<string, string> = {
   "42": "835f2179", // B
   "43": "f81e74bc", // C
   "44": "afaa126f", // D
+  "45": "a8de491b", // E
+  "46": "4f306c7d", // F
+  "47": "4219c779", // G
   "4F": "8cfce929", // O
   "50": "db2fb34c", // P
   "51": "13d9f417", // Q

@@ -18,13 +18,15 @@ import { aim, remark, retext, seat } from "../more";
 import { P, p } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
-import { division, remainders } from "./same";
+import { division, frac, remainders } from "./same";
 import { x05Extra } from "./x05extra";
+import { reviewedOnly } from "./x05reviewed";
 
 const X = P.v("x");
 /** 계수가 모두 정수인 식 */
 const whole = (f: P) => span(0, f.deg()).every((e) => f.at("x", e).frac.d === 1);
 const ORDINAL = ["첫째", "둘째", "셋째", "넷째"];
+const gcdOf = (a: number, b: number): number => (b ? gcdOf(b, a % b) : a);
 const termName = (e: number) => (e === 0 ? "상수항" : e === 1 ? "$x$의 항" : `$x^${e}$의 항`);
 /**
  * 긴 나눗셈을 하되 `step`째 뺄셈(0부터)에서 x^e의 항만 빼지 않고 더한다 — 실제로 가장 흔한 부호 실수이다. 그 뒤는
@@ -95,7 +97,8 @@ const missing = (A: P) =>
     ? "나누어지는 식에 빠진 항이 있음"
     : "나누어지는 식에 빠진 항이 없음";
 
-export const x05: HighExpansion = {
+/** 검토(0c11f377d) 뒤에는 검토받은 조건 안에서만 고른다(`x05reviewed.ts`). */
+export const x05: HighExpansion = reviewedOnly({
   lesson: "HC10105",
   more: {
     "remainder-by-quadratic": more<[string, string, string]>({
@@ -144,7 +147,7 @@ export const x05: HighExpansion = {
         const d = p(b).times(p(q)).deg();
         return { ...item, wrong: (item.wrong ?? []).filter(([v]) => p(String(v)).deg() === d) };
       },
-      count: 9,
+      count: 5,
     }),
     "quotient-by-linear": more<[string, string, string]>({
       domain: "몫은 ax²+bx+c(a는 1, 2), 나누는 식은 x+c 또는 2x±1, 나머지는 0 또는 ±1~7",
@@ -162,7 +165,7 @@ export const x05: HighExpansion = {
         ),
       test: (q, b, r) => !small(p(q).times(p(b)).plus(p(r)), 20) && "계수가 큼",
       same: (q, b, r) => [division(p(b), p(q), p(r))],
-      count: 9,
+      count: 5,
     }),
     "values-of-quotient-and-remainder": more<[string, string, string, number]>({
       domain: "몫은 일차식, 나누는 식은 x²+bx+c, 나머지는 일차식 또는 상수, 대입하는 수는 ±1~3",
@@ -215,7 +218,25 @@ export const x05: HighExpansion = {
         return (low <= 0 && "밑넓이가 양수가 아님") || (!small(p(h).times(B), 20) && "계수가 큼");
       },
       same: (h, b) => [division(p(b), p(h), P.num(0))],
-      count: 9,
+      // 0c11f377d 검토: 기준 1의 부분 점수가 만점과 같고, 기준 2가 기준 1(나눈 몫)과 겹친다. 기준 2는 «나눈 몫이 높이인
+      // 까닭»으로 바꾼다. 기준 1의 대안 «높이를 ax+b로 놓고 견준다»는 뒤 차시(미정계수법)라 걷는다.
+      patch: (item: HighCase, h: string) =>
+        retext(
+          retext(
+            retext(
+              retext(item, "부피의 식을 밑넓이의 식으로 나누었다.", "첫째 뺄셈까지만 바르게 하였다."),
+              "높이를 $ax+b$로 놓고 밑넓이와의 곱을 부피와 견주어도 된다.",
+              "세로셈으로 내림차순에 맞추어 나누어도 된다.",
+            ),
+            `나누는 식에 차례로 곱한 식을 모으면 높이는 $${h}$이다.`,
+            `부피는 (밑넓이)$\\times$(높이)이고 나머지가 $0$이므로 나눈 몫 $${h}$가 높이이다.`,
+          ),
+          "몫의 일차항을 바르게 구하였다.",
+          "나눈 몫은 바르게 구했으나 그것이 높이인 까닭을 밝히지 않았다.",
+        ),
+      // 검토 뒤: ["2x+4","x^2+2x-4"]는 공개한 coefficients-by-exact-division ["x^2+4x-1",3]을 x만큼 옮긴 것이라
+      // 빠지고, 갈래의 상한(절반)으로 일곱이다.
+      count: 7,
     }),
     "divisor-from-quotient": more<[string, string, string]>({
       domain: "나누는 식 B는 x²+bx+c, 몫은 일차식, 나머지는 일차식 또는 상수",
@@ -225,7 +246,12 @@ export const x05: HighExpansion = {
       each: () =>
         pick(grid(MONIC, LIN, [...REM, ...nonzero(9).map(String)]), "divisor-from-quotient"),
       test: (b, q, r) => !small(p(b).times(p(q)).plus(p(r)), 20) && "계수가 큼",
-      same: (b, q, r) => [division(p(b), p(q), p(r))],
+      // e440649a5 재검토: 답 B가 같고 몫만 상수배인 짝(나머지만 다름)을 `dq:` 열쇠로 막는다.
+      same: (b, q, r) => {
+        const Q = p(q);
+        const g = span(0, Q.deg()).map((e) => Math.abs(Q.at("x", e).n)).reduce(gcdOf, 0) || 1;
+        return [division(p(b), Q, p(r)), `dq:${p(b).tex}|${Q.over(g).tex}`];
+      },
       // 공개한 판의 «나머지를 빼지 않고 몫에 더했다 · 나눗셈이 끝난 뒤에 뺐다»는 나머지가 일차식이면 그 값에 이르지
       // 않고, «상수항 · 일차항의 부호를 잘못 정했다»는 계산한 값이 아니다. 실제로 그렇게 풀어 본 값으로 바꾼다.
       patch: (item: HighCase, b: string, q: string, r: string) => {
@@ -242,7 +268,7 @@ export const x05: HighExpansion = {
         ];
         return { ...item, wrong: distinct(B.tex, list.filter(([v]) => whole(p(String(v))))) };
       },
-      count: 9,
+      count: 5,
     }),
     "scaled-divisor": more<[number, number, string, number]>({
       domain: "묶어 낸 수 k는 ±2~4, x-a의 a는 ±1~4, 몫은 x²+bx+c, 나머지는 ±1~9",
@@ -253,7 +279,7 @@ export const x05: HighExpansion = {
         pick(grid([2, 3, 4, -2, -3, -4], nonzero(4), MONIC, nonzero(9)), "scaled-divisor"),
       test: (k, _a, q, r) => !small(p(q).times(k).plus(r), 20) && "계수가 큼",
       same: (k, a, q, r) => [division(X.minus(a).times(k), p(q), P.num(r))],
-      count: 9,
+      count: 5,
     }),
     "coefficients-by-exact-division": more<[string, number]>({
       domain: "나누는 식은 x²+bx+c, 몫은 x+c(c는 ±1~5)",
@@ -267,7 +293,7 @@ export const x05: HighExpansion = {
         return (s * t === 0 && "ab가 0") || (Math.abs(s * t) > 200 && "값이 큼");
       },
       same: (b, c) => [division(p(b), X.plus(c), P.num(0))],
-      count: 9,
+      count: 5,
     }),
     "value-at-a-root": more<[number, number, number, string, string, number]>({
       domain:
@@ -302,7 +328,28 @@ export const x05: HighExpansion = {
       test: (_b, r, l) => !small(p(l).times(p(r)), 30) && "계수가 큼",
       // 일차식을 곱한 f(x)의 나머지는 두 식 f(x), (일차식)의 나머지의 곱의 나머지이다(remainder-of-a-product와 같은 계산).
       same: (b, r, l) => [remainders(p(b), p(r), p(l))],
-      count: 9,
+      // 0c11f377d 검토: 기준 2의 대안 «이차항을 -4로 바꾸어»는 x²을 바꾸는 것이다. 기준 1의 만점에 «앞의 항은
+      // 나누어떨어지므로 남은 곱만 나누면 된다»는 판단을 넣는다.
+      // e440649a5 재검토 4 · 5: 기준 2의 부분 점수가 만점과 같고, 기준 1의 대안이 새 만점의 근거 없이도 만점을 준다.
+      patch: (item: HighCase, b: string) =>
+        retext(
+          retext(
+            retext(
+              retext(
+                retext(item, "이차항을 $", "$x^2$을 $"),
+                "남은 곱을 전개하면 $(",
+                `앞의 항은 $${b}$로 나누어떨어지므로 남은 곱만 나누면 된다. 남은 곱을 전개하면 $(`,
+              ),
+              `$이고, 앞의 항은 $${b}$로 나누어떨어진다.`,
+              "$이다.",
+            ),
+            "남은 이차식을 나누는 식으로 다시 나누었다.",
+            "남은 이차식을 다시 나눌 때 몫은 바르게 정했으나 나머지의 한 항이 틀렸다.",
+          ),
+          "$f(x)$의 자리에 나머지를 바로 넣어 생각해도 된다.",
+          "$f(x)$의 자리에 나머지를 바로 넣어 생각해도 된다. 이때 나누어떨어지는 부분은 나머지에 영향을 주지 않음을 밝힌다.",
+        ),
+      count: 5,
     }),
     "repair-of-wrong-divisor": more<[string, string, string, string]>({
       domain:
@@ -325,13 +372,32 @@ export const x05: HighExpansion = {
           "repair-of-wrong-divisor",
         );
       },
-      test: (_c, b, q, r) => !small(p(b).times(p(q)).plus(p(r)), 20) && "계수가 큼",
+      test: (c, b, q, r) =>
+        (!small(p(b).times(p(q)).plus(p(r)), 20) && "계수가 큼") ||
+        // 잘못 나눈 나머지가 바른 나머지와 같으면 고칠 것이 몫뿐이라 묻는 뜻이 약하다(0c11f377d 검토의 3x-6).
+        (p(b).times(p(q)).plus(p(r)).div(p(c))[1].tex === p(r).tex && "두 나머지가 같음"),
       same: (c, b, q, r) => {
         const A = p(b).times(p(q)).plus(p(r));
         const [u, v] = A.div(p(c));
         return [division(p(b), p(q), p(r)), division(p(c), u, v)];
       },
-      count: 9,
+      // 0c11f377d 검토: 기준 2의 부분 점수가 만점과 같고, 대안 «몫의 계수를 미지수로 놓고 전개해 견준다»는 뒤 차시
+      // (미정계수법)이다. 기준 1이 허용한 «나누는 식의 차» 길을 기준 2에서도 허용한다.
+      // e440649a5 재검토 6: 관계식을 고친 뒤 남은 식이 이미 바른 식보다 차수가 낮으면 다시 나눌 것이 없다.
+      patch: (item: HighCase, c: string, b: string, q: string, r: string) => {
+        const [C, B, Q, R] = [p(c), p(b), p(q), p(r)];
+        const rest = B.minus(C).times(Q).plus(R);
+        const d = C.minus(B).tex;
+        return retext(
+          retext(item, "바른 식으로 나누는 첫째 뺄셈을 하였다.", "몫의 첫 항만 바르게 정했다."),
+          "몫의 계수를 미지수로 놓고 전개한 식과 견주어도 된다.",
+          rest.deg() < C.deg()
+            ? `나누는 식의 차 $${d}$을 써서 관계식을 고친 뒤, 남은 식 $${rest.tex}$이 $${c}$보다 차수가 낮으므로 그대로 나머지로 삼아도 된다.`
+            : `나누는 식의 차 $${d}$을 써서 관계식을 고친 뒤, 남은 식을 $${c}$로 다시 나누어 몫에 더해도 된다.`,
+        );
+      },
+      // 검토 뒤: 두 나머지가 같은 하나가 빠지고, 갈래의 상한(절반)으로 일곱이다.
+      count: 7,
     }),
     "swapped-divisor-and-quotient": more<[string, string, string]>({
       domain: "몫이었던 이차식 x²+bx+c, 나누는 일차식 x+c, 나머지 ux+v(u는 0이 아님)",
@@ -341,7 +407,7 @@ export const x05: HighExpansion = {
       each: () => pick(grid(MONIC, MONO, REM), "swapped-divisor-and-quotient"),
       test: (b, l, r) => !small(p(b).times(p(l)).plus(p(r)), 20) && "계수가 큼",
       same: (b, l, r) => [division(p(l), p(b), p(r))],
-      count: 9,
+      count: 5,
     }),
     "remainder-of-a-product": more<[string, string, string]>({
       domain: "나누는 식은 x²+bx+c, 두 나머지는 일차식 ux+v",
@@ -351,7 +417,7 @@ export const x05: HighExpansion = {
       each: () => pick(grid(MONIC, REM, REM), "remainder-of-a-product"),
       test: (_b, r, s) => (r === s && "같은 두 나머지") || (!small(p(r).times(p(s)), 30) && "계수가 큼"),
       same: (b, r, s) => [remainders(p(b), p(r), p(s))],
-      count: 9,
+      count: 5,
     }),
     "constant-remainder-with-sign": more<[number, number, number]>({
       domain: "나누는 식의 상수항 b는 ±1~6, a의 값 t는 ±2~5, 나누어지는 식의 상수항 q는 ±1~12",
@@ -363,9 +429,10 @@ export const x05: HighExpansion = {
         (b - t * t === 0 && "x의 항이 없음") ||
         (!(q + t * b > 0 && q - t * b <= 0) && "부호 조건") ||
         (Math.abs(q + t * b) > 40 && "값이 큼"),
-      // 나누는 식 x²+tx+b, 몫 x-t, 나머지 q+tb
-      same: (b, t, q) => [division(p(quad(1, t, b)), X.minus(t), P.num(q + t * b))],
-      count: 9,
+      // 나누는 식 x²+tx+b, 몫 x-t, 나머지 q+tb. e440649a5 재검토: 나누는 식(b, t)이 같고 나누어지는 식의 상수항 q만
+      // 다르면 후보 ±t와 답이 같다 — `cr:` 열쇠로 막는다.
+      same: (b, t, q) => [division(p(quad(1, t, b)), X.minus(t), P.num(q + t * b)), `cr:${b}|${t}`],
+      count: 3,
     }),
     "two-divisions-in-a-row": more<[string, number, string, number]>({
       domain: "두 일차식 x+c(c는 ±1~6, 서로 다름), 두 나머지는 ±1~7",
@@ -384,9 +451,15 @@ export const x05: HighExpansion = {
         return [[`t:${l}|${r}|${m}|${s}`, `t:${neg(l)}|${r}|${neg(m)}|${-s}`].sort()[0]];
       },
       // 공개한 판의 둘째 기준 오류 «나머지의 차수를 확인하지 않았다»는 확인하지 않아도 정답이 나온다.
+      // 0c11f377d 검토: 둘째 기준의 부분 점수가 만점과 같았다.
       patch: (item: HighCase, _l: string, _r: number, _m: string, s: number) =>
-        remark(item, 3, 3, `두 일차식의 곱으로 나눈 나머지도 상수라고 보아 $${s}$를 나머지로 하였다.`),
-      count: 9,
+        remark(
+          remark(item, 3, 3, `두 일차식의 곱으로 나눈 나머지도 상수라고 보아 $${s}$를 나머지로 하였다.`),
+          3,
+          1,
+          "나머지가 일차식임만 쓰고 나누는 식의 차수와 견주지 않았다.",
+        ),
+      count: 5,
     }),
     "unfinished-division": more<[string, string, string]>({
       domain: "나누는 식은 x²+bx+c, 처음의 몫은 일차식, 남은 식은 kx²+ux+v(k는 ±1~3)",
@@ -407,7 +480,37 @@ export const x05: HighExpansion = {
         const [k, last] = p(r).div(p(b));
         return [division(p(b), p(q).plus(k), last)];
       },
-      count: 9,
+      // 0c11f377d 검토: 발문이 묻는 «옳지 않은 이유»에 채점 기준이 없었다. 그 줄을 첫 기준으로 세운다. 기준의 수는
+      // 공개한 판이 다시 구하는 중간값의 수(남은 식 · 처음의 식, 둘)로 정해져 셋으로 늘릴 수 없다. 그래서 «한 번 더
+      // 나누기»와 «몫 고치기»를 둘째 기준 하나로 묶고(몫을 고치지 않은 것은 부분 점수), 묶는 줄은 기준이 아닌 줄로 둔다.
+      patch: (item: HighCase, b: string, q: string, r: string) => {
+        const [B, Q, R] = [p(b), p(q), p(r)];
+        const [k, last] = R.div(B);
+        const plus = (t: string) => (t.startsWith("-") ? t : `+${t}`);
+        const head = k.n === 1 ? "+" : k.n === -1 ? "-" : plus(String(k.n));
+        const steps = item.steps.map((l): HighCase["steps"][number] => {
+          if (typeof l === "string")
+            return l.includes("나머지가 될 수 없다")
+              ? [
+                  l,
+                  `남은 식이 이차식임만 쓰고 나누는 식의 차수와 견주지 않았다.`,
+                  `남은 식의 최고차항이 나누는 식의 최고차항으로 나누어지므로 나눗셈이 끝나지 않았다고 써도 된다.`,
+                  `등식이 성립하므로 수아의 답이 옳다고 보았다.`,
+                ]
+              : l;
+          if (l[0].startsWith("남은 식을 한 번 더 나누면"))
+            return [
+              `${l[0].replace(/이다\.$/, "")}이므로 좌변의 식은 $(${b})(${Q.tex})${head}(${b})${plus(last.tex)}$이다.`,
+              `남은 식을 한 번 더 나누었으나 새로 나온 몫을 처음의 몫에 더하지 않았다.`,
+              l[2],
+              l[3],
+            ];
+          if (l[0].startsWith("이를 대입하여 ")) return l[0].replace("이를 대입하여 ", "");
+          return l;
+        });
+        return { ...item, steps };
+      },
+      count: 5,
     }),
     "quadratic-divisors-of-quartic": more<[number, number]>({
       domain: "x⁴+ax²+c²에서 a는 -30~10, c는 1~9",
@@ -437,7 +540,7 @@ export const x05: HighExpansion = {
           ? [
               [good[0].t, "상수항이 양수인 경우만 조사했다."],
               [good[1].t, "상수항이 음수인 경우만 조사했다."],
-              [c, "상수항의 제곱근을 답으로 썼다."],
+              [c, "상수항의 양의 제곱근을 답으로 썼다."],
               [good[0].t ** 2 + good[1].t ** 2, "$p$의 값이 아니라 $p^2$의 값을 모두 더했다."],
               [r + c, "$p$의 값의 합에 양수인 $q$의 값을 더했다."],
               [2 * r, "몫 $x^2-px+r$의 $x$의 계수의 절댓값도 $p$의 값으로 보아 두 번씩 더했다."],
@@ -446,7 +549,7 @@ export const x05: HighExpansion = {
               [r + good[0].q, "$p$의 값에 $q$의 값을 더했다."],
               [2 * r, "몫 $x^2-px+r$의 $x$의 계수의 절댓값도 $p$의 값으로 보아 두 번 더했다."],
               [r * r, "$p^2$의 값을 답으로 썼다."],
-              [c, "상수항의 제곱근을 답으로 썼다."],
+              [c, "상수항의 양의 제곱근을 답으로 썼다."],
             ];
         return aim({ ...item, wrong: distinct(String(r), list.filter(([v]) => Number(v) > 0)) }, seat([a, c]));
       },
@@ -469,7 +572,7 @@ export const x05: HighExpansion = {
         const f = p(quad(1, 0, m)).times(X.plus(a)).plus(p(r));
         return [`u:${f.tex}|${m}|${q}`];
       },
-      count: 9,
+      count: 5,
     }),
     "common-remainder": more<[string, string, number, string]>({
       domain: "B는 x²+bx+c, 앞 식의 몫은 일차식, 두 몫의 차 k는 ±1~4, 나머지는 일차식",
@@ -485,7 +588,10 @@ export const x05: HighExpansion = {
         );
       },
       same: (b, q, k, r) => [division(p(b), p(q), p(r)), division(p(b), p(q).minus(k), p(r))],
-      count: 9,
+      // 0c11f377d 검토: 두 몫의 차가 1이면 «차=(B)»가 같은 식을 되풀이한다. 등호 뒤를 지운다.
+      // (계수 1은 지면에서 지워지므로 저작 글에는 «=1(B)»로 남아 있다.)
+      patch: (item: HighCase, b: string) => retext(item, `=1(${b})$이다.`, "$이다."),
+      count: 5,
     }),
     "all-exact-quadratic-divisors": more<[number, number]>({
       domain: "x³+mx+q = (x-a)(x²+ax+b)인 정수 a(±1~4), b(±1~9)",
@@ -500,10 +606,42 @@ export const x05: HighExpansion = {
           "all-exact-quadratic-divisors",
         ),
       test: (m, q) => (m === 0 && "x의 항이 없음") || (Math.abs(q) > 36 && "값이 큼"),
-      // x를 -x로 바꾸고 -1을 곱하면 x³+mx-q이다.
-      same: (m, q) => [`ae:${m}|${Math.abs(q)}`],
-      // 갈래와 답의 상한을 맞추는 것이 다섯이다.
-      count: 5,
+      // x를 kx로 바꾸고 k³으로 나누면 x³+(m/k²)x+q/k³이다(k=-1이면 x를 -x로 바꾼 것). q²/m³은 바뀌지 않는다
+      // (0c11f377d 검토: 늘린 x³-12x-16은 공개한 x³-3x+2의 x를 -x/2로 바꾸고 -8을 곱한 식이었다).
+      same: (m, q) => [`ae:${frac(q * q, m * m * m)}`],
+      // 0c11f377d 검토: 기준 1의 부분 점수가 만점과 같다. 맞는 a가 하나뿐이면 «하나만 찾고 멈추었다»가, 맞는 a가
+      // 모두 양수이면 «음의 정수를 조사하지 않았다»가 정답에 이르러 오류가 아니다.
+      patch: (item: HighCase, m: number, q: number) => {
+        const good = divisors(q)
+          .flatMap((d) => [d, -d])
+          .filter((a) => a ** 3 + m * a + q === 0);
+        let out = retext(
+          retext(item, "나누는 식과 몫의 곱을 전개하여 계수를 견주었다.", "몫을 $x-a$로 놓았으나 전개한 식의 계수 하나가 틀렸다."),
+          "한 문자를 없애 $a$에 대한 식을 얻었다.",
+          "$a$에 대한 식까지만 얻고 약수로 후보를 줄이지 않았다.",
+        );
+        if (good.every((a) => a > 0))
+          out = retext(out, "음의 정수를 조사하지 않았다.", `$b-a^2=${m}$에서 $b$를 구할 때 $a^2$의 부호를 잘못 옮겼다.`);
+        if (good.length === 1)
+          out = retext(
+            retext(
+              out,
+              "조건을 만족하는 값을 하나만 찾고 조사를 멈추었다.",
+              "처음 찾은 값에서 멈추어 나머지 후보가 안 됨을 확인하지 않았다.",
+            ),
+            "조건을 만족하는 $a$의 값을 하나 찾았다.",
+            "등식이 성립하는 $a$를 찾았으나 $b$를 구하지 않았다.",
+          );
+        // e440649a5 재검토 7: 맞는 값이 여럿이면 «하나 찾았다»는 둘을 찾은 답안을 가르지 못한다.
+        if (good.length === 3)
+          out = retext(out, "조건을 만족하는 $a$의 값을 하나 찾았다.", "세 값 가운데 하나나 둘만 찾았다.");
+        if (good.length === 2)
+          out = retext(out, "조건을 만족하는 $a$의 값을 하나 찾았다.", "두 값 가운데 하나만 찾았다.");
+        return out;
+      },
+      // 검토(0c11f377d) 뒤: 넷 가운데 하나([-12,-16])가 공개한 문항과 겹쳐 빠지면, 순서쌍이 하나인 갈래가 상한(절반)에
+      // 닿아 셋이다(`x05reviewed.ts`).
+      count: 3,
     }),
     "remainder-by-product-of-quadratics": more<[number, string, string, number]>({
       domain: "x²+c와 x²-d(c, d는 1~4), 첫째 나머지 r=ux+v, 둘째 나머지 s=r+(c+d)L(L=ex+f, e는 0이 아님)",
@@ -523,7 +661,23 @@ export const x05: HighExpansion = {
         return (p(s).deg() < 1 && "둘째 나머지가 상수") || (!(small(p(s), 20) && small(last, 20)) && "계수가 큼");
       },
       same: (c, r, s, d) => [`rq:${c}|${d}|${r}|${s}`],
-      count: 9,
+      // 0c11f377d 검토: 구하는 나머지를 삼차 이하의 식으로 놓고 직접 나누는 길도 기준 1에서 허용한다.
+      // e440649a5 재검토 3: 기준 1의 대안 길(네 계수로 놓고 직접 나누기)을 기준 2 · 3에서도 이어 받는다.
+      patch: (item: HighCase) =>
+        retext(
+          retext(
+            retext(
+              item,
+              "$L$을 $ax+b$로 놓고 전개하여 나누어도 된다.",
+              "구하는 나머지를 $ax^3+bx^2+cx+d$로 놓고 두 이차식으로 직접 나누어 나온 나머지를 주어진 것과 견주어도 된다.",
+            ),
+            "$x$의 계수와 상수항을 따로 견주어도 된다.",
+            "$x$의 계수와 상수항을 따로 견주어도 된다. 두 나머지를 견준 네 식을 세워 $a$, $b$를 구해도 된다.",
+          ),
+          "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다.",
+          "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다. $c$, $d$까지 구해 삼차식을 완성해도 된다.",
+        ),
+      count: 5,
     }),
     "possible-common-divisors": more<[number, number, number]>({
       domain: "두 수 (n+k)(n+j)+r과 n+k에서 k는 1~5, j는 1~6, r은 약수가 셋 이상인 ±4~30",
@@ -540,9 +694,11 @@ export const x05: HighExpansion = {
         // 약수 1이 d가 되게 하는 n=|r|+1-k가 자연수여야 한다(풀이의 «n+k=|r|+e»).
         (k >= Math.abs(r) && "n이 자연수가 아님") ||
         (Math.abs(k * j + r) > 60 && "값이 큼") ||
-        (k * j + r === 0 && "상수항이 0"),
+        (k * j + r === 0 && "상수항이 0") ||
+        // n=1에서 앞의 수가 자연수가 아니면 «두 수의 최대공약수»가 뜻이 없다(0c11f377d 검토 [2,6,-30] · [4,2,-20]).
+        ((1 + k) * (1 + j) + r <= 0 && "n=1에서 앞의 수가 자연수가 아님"),
       same: (_k, _j, r) => [`pc:${Math.abs(r)}`],
-      count: 9,
+      count: 5,
     }),
     "uniqueness-of-division": more<[string, string, string]>({
       domain: "몫은 일차식, 나누는 식은 x²+bx+c, 나머지는 ux+v",
@@ -552,7 +708,23 @@ export const x05: HighExpansion = {
       each: () => pick(grid(LIN, MONIC, REM), "uniqueness-of-division"),
       test: (q, b, r) => !small(p(q).times(p(b)).plus(p(r)), 20) && "계수가 큼",
       same: (q, b, r) => [division(p(b), p(q), p(r))],
-      count: 9,
+      // 0c11f377d 검토: 기준 1의 대안은 증명이 아니고, 기준 3의 대안 «우변을 전개해 계수를 견준다»는 뒤 차시
+      // (항등식)이다. 풀이에 «하나뿐이므로 직접 나누어 얻은 것과 같다»를 넣는다.
+      patch: (item: HighCase) =>
+        retext(
+          retext(
+            retext(
+              item,
+              "몫의 최고차항이 다르면 곱의 최고차항도 다름을 써서 보여도 된다.",
+              "두 몫의 차가 $0$이 아니면 그 최고차항과 $B$의 최고차항의 곱이 좌변에 남아 이차 이상이 됨을 써서 보여도 된다.",
+            ),
+            "우변을 전개하여 양변의 계수를 견주어도 된다.",
+            "세로셈으로 직접 나누어 몫과 나머지를 구해도 된다.",
+          ),
+          "나눗셈의 몫과 나머지이다. 실제로 나누면",
+          "나눗셈의 몫과 나머지이다. 몫과 나머지는 하나뿐이므로 직접 나누어 얻은 것과 같다. 실제로 나누면",
+        ),
+      count: 5,
     }),
     "square-values-of-quartic": more<[string, string]>({
       domain: "G=n²+hn+k(h는 0~4, k는 -2~5), R=un+v(u는 ±1~4, v는 -12~12)",
@@ -611,4 +783,4 @@ export const x05: HighExpansion = {
     "remainder-of-a-power": (_r: string, m: number) => [`rp:${(m / 2) % 4}`],
   },
   extra: x05Extra,
-};
+});

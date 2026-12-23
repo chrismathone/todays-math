@@ -516,6 +516,7 @@ export default function UnifiedWorkspace({
   allowedMenus,
   fadingGate = "off",
   listeningPractice = false,
+  readingTask = false,
   assignedPrint = false,
   examReportTestId,
   examPracticeAllowed = false,
@@ -529,6 +530,8 @@ export default function UnifiedWorkspace({
   fadingGate?: FadingGate;
   /** 듣기평가 연습 탭 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(기본 꺼짐) */
   listeningPractice?: boolean;
+  /** 영어 «내 시험지»의 «지문 과제» — 서버 스위치 `ENGLISH_READING_TASK`(기본 꺼짐) */
+  readingTask?: boolean;
   assignedPrint?: boolean;
   examReportTestId?: string;
   examPracticeAllowed?: boolean;
@@ -555,6 +558,7 @@ export default function UnifiedWorkspace({
         allowedMenus={access.allowedMenus}
         fadingGate={fadingGate}
         listeningPractice={listeningPractice}
+        readingTask={readingTask}
         assignedPrint={assignedPrint}
         examReportTestId={examReportTestId}
         examPracticeAllowed={examPracticeAllowed}
@@ -571,6 +575,7 @@ function UnifiedWorkspaceContent({
   allowedMenus,
   fadingGate,
   listeningPractice,
+  readingTask,
   assignedPrint,
   examReportTestId,
   examPracticeAllowed,
@@ -583,6 +588,7 @@ function UnifiedWorkspaceContent({
   allowedMenus: WorkspaceMenu[];
   fadingGate: FadingGate;
   listeningPractice: boolean;
+  readingTask: boolean;
   assignedPrint: boolean;
   examReportTestId?: string;
   examPracticeAllowed: boolean;
@@ -1624,9 +1630,13 @@ function UnifiedWorkspaceContent({
     active: view === "library" && canOutputFrom(allowedMenus),
     onOpen: (id) => router.push(`/tests/${id}`),
   });
-  const renderEnglishLibrary = (sets: LibraryExtraSource) => (
+  const renderEnglishLibrary = (
+    sets: LibraryExtraSource,
+    headerActions?: React.ReactNode,
+  ) => (
     <PrivateLibrary
       product="english"
+      headerActions={headerActions}
       storageScope={storageScope}
       branchId={branchId}
       canExport={can("english-studio")}
@@ -2797,6 +2807,7 @@ function UnifiedWorkspaceContent({
                       }
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
+                      readingTask={readingTask}
                       storageScope={storageScope}
                       openSheetRequest={openEnglishSheet}
                       forgottenSheet={forgottenEnglishSheet}

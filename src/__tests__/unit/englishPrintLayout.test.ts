@@ -10,8 +10,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   ENGLISH_BLOCK_GAP,
+  ENGLISH_CONTINUED_HEIGHT,
   ENGLISH_PAGE_SLACK,
   ENGLISH_PARAGRAPH_GAP,
+  englishLineCuts,
   englishPaperBlocks,
   packEnglishBlocks,
   splitPassageParagraphs,
@@ -172,6 +174,104 @@ describe("packEnglishBlocks — 순서대로 채우고 넘치면 다음 쪽", ()
         passageChrome: 0,
       }).pages,
     ).toEqual([[0, 1]]);
+  });
+});
+
+describe("packEnglishBlocks — 끊을 자리를 주면 한 쪽보다 긴 블록을 이어 싣는다 (주간 오답)", () => {
+  const avail = { first: 912, cont: 1012 }; // 여유 12 를 빼면 900 · 1000
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, line) => ({ at: (line + 1) * 100 }));
+
+  it("들어가는 마지막 줄까지 싣고 나머지를 다음 쪽에 — 이어진 쪽은 표시 줄의 높이도 센다", () => {
+    const { pages, cuts, oversized } = packEnglishBlocks({
+      blocks: [
+        { kind: "question", height: 2_400, cuts: lines(24) },
+        { kind: "question", height: 300 },
+      ],
+      avail,
+      passageChrome: 0,
+    });
+    // 첫 쪽 900 → 다음 쪽은 1000 − 표시 줄 22 = 978 → 900 더 → 남은 600 + 22 + 간격 14 + 300 = 936
+    expect(pages).toEqual([[0], [0], [0, 1]]);
+    expect(cuts).toEqual({ 0: [900, 1_800] });
+    expect(oversized).toEqual([]);
+    expect(ENGLISH_CONTINUED_HEIGHT).toBe(22);
+  });
+
+  it("긴 지문 문단도 같은 규칙이고, 쪽마다 지문 상자의 여분을 센다", () => {
+    const { pages, cuts } = packEnglishBlocks({
+      blocks: [
+        { kind: "passage", height: 1_200, cuts: lines(12) },
+        { kind: "question", height: 400 },
+      ],
+      avail,
+      passageChrome: 46,
+    });
+    // 첫 쪽 900 − 46 = 854 → 800 · 남은 400 + 46 + 14 + 400 = 860
+    expect(pages).toEqual([[0], [0, 1]]);
+    expect(cuts).toEqual({ 0: [800] });
+  });
+
+  it("정답 상자의 위에서 끊어 상자가 다음 쪽에 통째로 들면 거기서 끊는다", () => {
+    const cuts = [...lines(5), { at: 600, whole: true }, ...lines(11).slice(6)];
+    expect(
+      packEnglishBlocks({
+        blocks: [{ kind: "question", height: 1_100, cuts }],
+        avail,
+        passageChrome: 0,
+      }).cuts,
+    ).toEqual({ 0: [600] });
+    // 상자가 한 쪽보다 길면 상자를 옮겨도 또 끊긴다 — 실을 수 있는 데까지 싣는다
+    expect(
+      packEnglishBlocks({
+        blocks: [
+          {
+            kind: "question",
+            height: 2_000,
+            cuts: [{ at: 600, whole: true }, ...lines(19).slice(6)],
+          },
+        ],
+        avail,
+        passageChrome: 0,
+      }).cuts,
+    ).toEqual({ 0: [900, 1_800] });
+  });
+
+  it("🔴 머리가 큰 첫 쪽에만 안 드는 문항은 끊지 않고 다음 쪽에 통째로 싣는다", () => {
+    const { pages, cuts, oversized } = packEnglishBlocks({
+      blocks: [{ kind: "question", height: 950, cuts: lines(9) }],
+      avail,
+      passageChrome: 0,
+    });
+    expect(pages).toEqual([[], [0]]);
+    expect(cuts).toEqual({});
+    expect(oversized).toEqual([]);
+  });
+
+  it("끊을 자리가 하나도 안 들면 지어내지 않고 `oversized` 로 알린다", () => {
+    const { pages, cuts, oversized } = packEnglishBlocks({
+      blocks: [{ kind: "question", height: 1_500, cuts: [{ at: 1_200 }] }],
+      avail,
+      passageChrome: 0,
+    });
+    expect(pages).toEqual([[0]]);
+    expect(cuts).toEqual({});
+    expect(oversized).toEqual([0]);
+  });
+
+  it("끊을 자리는 글줄 사이다 — 겹친 줄(번호와 발문 · 이름표와 글)은 한 줄로 보고, 상자의 위가 먼저다", () => {
+    expect(
+      englishLineCuts(
+        [
+          [0, 20],
+          [2, 18],
+          [30, 50],
+          [80, 100],
+        ],
+        60,
+      ),
+    ).toEqual([{ at: 25 }, { at: 60, whole: true }]);
+    expect(englishLineCuts([[0, 20]])).toEqual([]);
   });
 });
 

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { EywaBinding } from "@prisma/client";
 import { db } from "@/lib/db";
 import { refreshManagedBinding } from "./managedAccounts";
 import { EywaAccessError } from "./managedPolicy";
@@ -41,12 +42,22 @@ export interface TestResultRow {
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-function parseDate(value: string | null): Date {
+export function parseDate(value: string | null): Date {
   if (!value || !DATE.test(value)) throw new EywaAccessError("invalid_date");
   const date = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value)
     throw new EywaAccessError("invalid_date");
   return date;
+}
+
+/** 묻는 기간 — 양 끝 날짜를 넣어 `RESULT_WINDOW_MAX_DAYS` 일까지. */
+export function parseWindow(fromText: string | null, toText: string | null) {
+  const from = parseDate(fromText);
+  const to = parseDate(toText);
+  const span = (to.getTime() - from.getTime()) / 86_400_000;
+  if (span < 0 || span >= RESULT_WINDOW_MAX_DAYS)
+    throw new EywaAccessError("invalid_window");
+  return { from, to };
 }
 
 /** 꺼짐 · 확인 실패는 던진다(빈 결과로 위장하지 않는다). */
@@ -73,6 +84,32 @@ export async function requireActiveBinding(bindingId: string) {
   return binding;
 }
 
+type BindingScope = Pick<EywaBinding, "id" | "targetBranchId">;
+
+/** 이 연결 · 이 지점의 반 — 결과를 보내는 통로(수학 · 영어 지문 과제)가 같은 조건을 쓴다. */
+export const bindingClassWhere = (binding: BindingScope) => ({
+  eywaBindingId: binding.id,
+  branchId: binding.targetBranchId,
+});
+
+/** 준 학생 가운데 이 연결 · 이 지점의 학생만(시험용 학생 제외) — 우리 학생 번호 → 에이와 학생 번호. */
+export async function linkedStudents(
+  binding: BindingScope,
+  studentIds: readonly string[],
+): Promise<Map<string, string>> {
+  const linked = await db.student.findMany({
+    where: {
+      id: { in: [...new Set(studentIds)] },
+      eywaBindingId: binding.id,
+      branchId: binding.targetBranchId,
+      isTest: false,
+      eywaStudentId: { not: null },
+    },
+    select: { id: true, eywaStudentId: true },
+  });
+  return new Map(linked.map((s) => [s.id, s.eywaStudentId!]));
+}
+
 interface LatestResult {
   id: string;
   testId: string;
@@ -90,7 +127,7 @@ async function loadLatest(bindingId: string, from: Date, to: Date) {
       predictionRunId: null,
       status: { in: ["confirmed", "printed"] },
       testDate: { gte: from, lte: to },
-      class: { eywaBindingId: bindingId, branchId: binding.targetBranchId },
+      class: bindingClassWhere(binding),
     },
     select: {
       id: true,
@@ -101,22 +138,23 @@ async function loadLatest(bindingId: string, from: Date, to: Date) {
       rangeEndUnitId: true,
     },
   });
-  if (tests.length === 0) return { tests, latest: [], students: new Map<string, string>() };
+  if (tests.length === 0)
+    return { tests, latest: [], students: new Map<string, string>() };
   const results = await db.testResult.findMany({
     where: { testId: { in: tests.map((t) => t.id) } },
-    select: { id: true, testId: true, studentId: true, absent: true, score: true, takenAt: true },
-  });
-  const linked = await db.student.findMany({
-    where: {
-      id: { in: [...new Set(results.map((r) => r.studentId))] },
-      eywaBindingId: bindingId,
-      branchId: binding.targetBranchId,
-      isTest: false,
-      eywaStudentId: { not: null },
+    select: {
+      id: true,
+      testId: true,
+      studentId: true,
+      absent: true,
+      score: true,
+      takenAt: true,
     },
-    select: { id: true, eywaStudentId: true },
   });
-  const students = new Map(linked.map((s) => [s.id, s.eywaStudentId!]));
+  const students = await linkedStudents(
+    binding,
+    results.map((r) => r.studentId),
+  );
   const byKey = new Map<string, LatestResult>();
   for (const r of results) {
     if (!students.has(r.studentId)) continue;
@@ -132,15 +170,19 @@ async function loadLatest(bindingId: string, from: Date, to: Date) {
   return { tests, latest: [...byKey.values()], students };
 }
 
-const day = (date: Date) => date.toISOString().slice(0, 10);
+export const day = (date: Date) => date.toISOString().slice(0, 10);
 
-function digest(entries: string[]): string {
+export function digest(entries: string[]): string {
   return createHash("sha256").update(entries.sort().join("\n")).digest("hex");
 }
 
 // 행 모양을 바꾸면 버전을 올린다 — 지문이 바뀌어야 에이와가 이미 받은 날을 새 모양으로 다시 받는다(v2 = maxScore).
 const DIGEST_VERSION = "v2";
-function digestEntry(r: LatestResult, eywaStudentId: string, withDiagnostics: boolean) {
+function digestEntry(
+  r: LatestResult,
+  eywaStudentId: string,
+  withDiagnostics: boolean,
+) {
   const version = withDiagnostics ? "v3-question-diagnostics" : DIGEST_VERSION;
   return `${version}:${r.testId}:${eywaStudentId}:${r.id}`;
 }
@@ -151,10 +193,7 @@ export async function resultDays(
   toText: string | null,
   withDiagnostics = false,
 ) {
-  const from = parseDate(fromText);
-  const to = parseDate(toText);
-  const span = (to.getTime() - from.getTime()) / 86_400_000;
-  if (span < 0 || span >= RESULT_WINDOW_MAX_DAYS) throw new EywaAccessError("invalid_window");
+  const { from, to } = parseWindow(fromText, toText);
   const { tests, latest, students } = await loadLatest(bindingId, from, to);
   const testDate = new Map(tests.map((t) => [t.id, day(t.testDate)]));
   const entries = new Map<string, string[]>();
@@ -170,75 +209,110 @@ export async function resultDays(
     to: day(to),
     days: [...entries.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, list]) => ({ date, count: list.length, sha256: digest(list) })),
+      .map(([date, list]) => ({
+        date,
+        count: list.length,
+        sha256: digest(list),
+      })),
   };
 }
 
-export async function resultDay(bindingId: string, dateText: string | null, withDiagnostics = false) {
+export async function resultDay(
+  bindingId: string,
+  dateText: string | null,
+  withDiagnostics = false,
+) {
   const date = parseDate(dateText);
   const { tests, latest, students } = await loadLatest(bindingId, date, date);
   if (latest.length === 0)
-    return { bindingId, date: day(date), sha256: digest([]), rows: [] as TestResultRow[] };
+    return {
+      bindingId,
+      date: day(date),
+      sha256: digest([]),
+      rows: [] as TestResultRow[],
+    };
   const usedTests = tests.filter((t) => latest.some((r) => r.testId === t.id));
   const testIds = usedTests.map((t) => t.id);
-  const publicationIds = [...new Set(usedTests.flatMap((t) => (t.publicationId ? [t.publicationId] : [])))];
+  const publicationIds = [
+    ...new Set(
+      usedTests.flatMap((t) => (t.publicationId ? [t.publicationId] : [])),
+    ),
+  ];
   const gradedIds = latest.filter((r) => !r.absent).map((r) => r.id);
-  const [classes, publications, units, problems, answers, reports] = await Promise.all([
-    db.class.findMany({
-      where: { id: { in: [...new Set(usedTests.map((t) => t.classId))] } },
-      select: { id: true, eywaClassId: true },
-    }),
-    publicationIds.length
-      ? db.examPublication.findMany({
-          where: { id: { in: publicationIds } },
-          select: { id: true, title: true, examType: true },
-        })
-      : [],
-    db.unit.findMany({
-      where: { id: { in: [...new Set(usedTests.map((t) => t.rangeEndUnitId))] } },
-      select: { id: true, section: true },
-    }),
-    db.testProblem.findMany({
-      where: { testId: { in: testIds } },
-      select: { testId: true, score: true, problem: { select: { score: true } } },
-    }),
-    gradedIds.length
-      ? db.problemAnswer.findMany({
-          where: { testResultId: { in: gradedIds } },
-          select: { testResultId: true, isCorrect: true },
-        })
-      : [],
-    withDiagnostics && gradedIds.length
-      ? db.analysisReport.findMany({
-          where: { testResultId: { in: gradedIds } },
-          select: { testResultId: true, questionDiagnostics: true },
-        })
-      : [],
-  ]);
-  const reportByResult = new Map(reports.map((row) => [row.testResultId, row.questionDiagnostics]));
+  const [classes, publications, units, problems, answers, reports] =
+    await Promise.all([
+      db.class.findMany({
+        where: { id: { in: [...new Set(usedTests.map((t) => t.classId))] } },
+        select: { id: true, eywaClassId: true },
+      }),
+      publicationIds.length
+        ? db.examPublication.findMany({
+            where: { id: { in: publicationIds } },
+            select: { id: true, title: true, examType: true },
+          })
+        : [],
+      db.unit.findMany({
+        where: {
+          id: { in: [...new Set(usedTests.map((t) => t.rangeEndUnitId))] },
+        },
+        select: { id: true, section: true },
+      }),
+      db.testProblem.findMany({
+        where: { testId: { in: testIds } },
+        select: {
+          testId: true,
+          score: true,
+          problem: { select: { score: true } },
+        },
+      }),
+      gradedIds.length
+        ? db.problemAnswer.findMany({
+            where: { testResultId: { in: gradedIds } },
+            select: { testResultId: true, isCorrect: true },
+          })
+        : [],
+      withDiagnostics && gradedIds.length
+        ? db.analysisReport.findMany({
+            where: { testResultId: { in: gradedIds } },
+            select: { testResultId: true, questionDiagnostics: true },
+          })
+        : [],
+    ]);
+  const reportByResult = new Map(
+    reports.map((row) => [row.testResultId, row.questionDiagnostics]),
+  );
   const testById = new Map(usedTests.map((t) => [t.id, t]));
   const classById = new Map(classes.map((c) => [c.id, c.eywaClassId]));
   const publicationById = new Map(publications.map((p) => [p.id, p]));
   const unitById = new Map(units.map((u) => [u.id, u.section]));
   const questionCount = new Map<string, number>();
-  for (const p of problems) questionCount.set(p.testId, (questionCount.get(p.testId) ?? 0) + 1);
+  for (const p of problems)
+    questionCount.set(p.testId, (questionCount.get(p.testId) ?? 0) + 1);
   // 만점 = 문항 배점의 합 — 채점(gradeAnswers · gradeMarks)과 같은 규칙: 조정 배점 → 원본 배점 → 균등(100 ÷ 문항 수).
   const maxPoints = new Map<string, number>();
   for (const p of problems) {
     const share = 100 / (questionCount.get(p.testId) ?? 1);
-    const pts = maxPointsOf({ adjustedScore: p.score ?? null, score: p.problem?.score ?? null }, share);
+    const pts = maxPointsOf(
+      { adjustedScore: p.score ?? null, score: p.problem?.score ?? null },
+      share,
+    );
     maxPoints.set(p.testId, (maxPoints.get(p.testId) ?? 0) + pts);
   }
   const correct = new Map<string, number>();
   const answered = new Set<string>();
   for (const a of answers) {
     answered.add(a.testResultId);
-    if (a.isCorrect) correct.set(a.testResultId, (correct.get(a.testResultId) ?? 0) + 1);
+    if (a.isCorrect)
+      correct.set(a.testResultId, (correct.get(a.testResultId) ?? 0) + 1);
   }
   const rows: TestResultRow[] = latest.map((r) => {
     const t = testById.get(r.testId)!;
-    const publication = t.publicationId ? publicationById.get(t.publicationId) : undefined;
-    const items = diagnosticItemsSchema.safeParse(reportByResult.get(r.id)).data;
+    const publication = t.publicationId
+      ? publicationById.get(t.publicationId)
+      : undefined;
+    const items = diagnosticItemsSchema.safeParse(
+      reportByResult.get(r.id),
+    ).data;
     return {
       sourceTestId: t.id,
       sourceStudentId: students.get(r.studentId)!,
@@ -248,22 +322,34 @@ export async function resultDay(bindingId: string, dateText: string | null, with
       unitName: unitById.get(t.rangeEndUnitId) ?? null,
       testDate: day(t.testDate),
       questionCount: questionCount.get(t.id) ?? 0,
-      maxScore: maxPoints.has(t.id) ? Math.round(maxPoints.get(t.id)! * 100) / 100 : null,
+      maxScore: maxPoints.has(t.id)
+        ? Math.round(maxPoints.get(t.id)! * 100) / 100
+        : null,
       absent: r.absent,
       // 🔴 결시는 점수 · 맞은 수가 없다(0 이 아니다). 응답이 없는 기록(옛 자료)은 맞은 수를 모른다.
       score: r.absent ? null : r.score,
-      correctCount: r.absent || !answered.has(r.id) ? null : (correct.get(r.id) ?? 0),
+      correctCount:
+        r.absent || !answered.has(r.id) ? null : (correct.get(r.id) ?? 0),
       takenAt: r.takenAt.toISOString(),
-      ...(!r.absent && items && {
-        diagnostics: { version: 1 as const, sourceResultId: r.id, items },
-      }),
+      ...(!r.absent &&
+        items && {
+          diagnostics: { version: 1 as const, sourceResultId: r.id, items },
+        }),
     };
   });
-  rows.sort((a, b) => a.sourceTestId.localeCompare(b.sourceTestId) || a.sourceStudentId.localeCompare(b.sourceStudentId));
+  rows.sort(
+    (a, b) =>
+      a.sourceTestId.localeCompare(b.sourceTestId) ||
+      a.sourceStudentId.localeCompare(b.sourceStudentId),
+  );
   return {
     bindingId,
     date: day(date),
-    sha256: digest(latest.map((r) => digestEntry(r, students.get(r.studentId)!, withDiagnostics))),
+    sha256: digest(
+      latest.map((r) =>
+        digestEntry(r, students.get(r.studentId)!, withDiagnostics),
+      ),
+    ),
     rows,
   };
 }

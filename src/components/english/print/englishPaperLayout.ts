@@ -68,9 +68,45 @@ export function englishPaperBlocks(
   ];
 }
 
+/** 이어진 문항 위에 서는 «3번 (이어짐)» 줄의 높이(px) — `EnglishPaper` 가 같은 값으로 그린다 */
+export const ENGLISH_CONTINUED_HEIGHT = 22;
+
+/** 블록을 끊을 수 있는 자리(블록 위에서 px) — `whole` 은 정답 상자의 위다: 그 아래가 다음 쪽에 통째로 들면 거기서 끊는다 */
+export interface EnglishBlockCut {
+  at: number;
+  whole?: boolean;
+}
+
+/**
+ * 글줄의 위 · 아래(px)에서 끊을 자리를 낸다 — 줄과 줄 사이의 가운데. 겹치는 줄(번호와 발문)은 한 줄로 본다.
+ * `box` 는 정답 상자의 위 — 그 틈은 가운데가 아니라 상자의 위에서 끊는다.
+ */
+export function englishLineCuts(
+  lines: readonly (readonly [top: number, bottom: number])[],
+  box?: number,
+): EnglishBlockCut[] {
+  const cuts: EnglishBlockCut[] = [];
+  let bottom: number | null = null;
+  for (const [top, end] of [...lines].sort((a, b) => a[0] - b[0])) {
+    if (bottom !== null && top >= bottom)
+      cuts.push(
+        box !== undefined && box >= bottom && box <= top
+          ? { at: box, whole: true }
+          : { at: (bottom + top) / 2 },
+      );
+    bottom = Math.max(bottom ?? end, end);
+  }
+  return cuts;
+}
+
 export interface EnglishPackInput {
   /** `englishPaperBlocks` 순서대로 잰 높이(px) */
-  blocks: readonly { kind: EnglishPaperBlock["kind"]; height: number }[];
+  blocks: readonly {
+    kind: EnglishPaperBlock["kind"];
+    height: number;
+    /** 끊을 수 있는 자리(위에서부터) — 주면 한 쪽보다 긴 블록을 다음 쪽으로 잇는다. 안 주면 `oversized` 로만 알린다 */
+    cuts?: readonly EnglishBlockCut[];
+  }[];
   /** 본문(머리·꼬리를 뺀 자리)의 높이 — 첫 쪽은 머리가 커서 더 작다 */
   avail: { first: number; cont: number };
   /**
@@ -85,6 +121,8 @@ export interface EnglishPackResult {
   pages: number[][];
   /** 혼자서도 한 쪽에 안 들어가는 블록 — 지면에서 잘릴 수 있어 미리보기가 알린다 */
   oversized: number[];
+  /** 끊어 이은 블록 — 블록 번호마다 끊은 자리(px). 그 블록은 `pages` 에 조각 수만큼 나온다 */
+  cuts: Record<number, number[]>;
 }
 
 /**
@@ -98,6 +136,7 @@ export function packEnglishBlocks({
 }: EnglishPackInput): EnglishPackResult {
   const pages: number[][] = [];
   const oversized: number[] = [];
+  const cuts: Record<number, number[]> = {};
   let page: number[] = [];
   let used = 0;
   let pageHasPassage = false;
@@ -134,11 +173,60 @@ export function packEnglishBlocks({
       flush();
       need = cost(block.kind, block.height);
     }
-    if (page.length === 0 && need > limit()) oversized.push(index);
+    if (page.length === 0 && need > limit()) {
+      if (!block.cuts) oversized.push(index);
+      else {
+        // 머리가 큰 첫 쪽에만 안 드는 문항은 끊지 않고 다음 쪽에 통째로
+        if (
+          block.kind === "question" &&
+          pages.length === 0 &&
+          need <= avail.cont - ENGLISH_PAGE_SLACK
+        )
+          flush();
+        need = placeInParts(index, block.kind, block.height, block.cuts);
+      }
+    }
     page.push(index);
     used += need;
     pageHasPassage ||= block.kind === "passage";
   });
   flush();
-  return { pages, oversized };
+  return { pages, oversized, cuts };
+
+  /** 한 쪽보다 긴 블록을 줄 사이에서 끊어 앞 조각들을 놓는다 — 돌려주는 것은 마지막 조각이 지금 쪽에서 쓰는 높이 */
+  function placeInParts(
+    index: number,
+    kind: EnglishPaperBlock["kind"],
+    height: number,
+    candidates: readonly EnglishBlockCut[],
+  ): number {
+    let from = 0;
+    /** 이 조각이 쓰는 높이 — 이어진 문항에는 «(이어짐)» 줄이 선다(지문은 상자의 이름표가 그 일을 한다) */
+    const partCost = (start: number, end: number) =>
+      cost(
+        kind,
+        end -
+          start +
+          (start > 0 && kind === "question" ? ENGLISH_CONTINUED_HEIGHT : 0),
+      );
+    while (partCost(from, height) > limit()) {
+      const fits = candidates.filter(
+        ({ at }) => at > from && at < height && partCost(from, at) <= limit(),
+      );
+      const cut =
+        fits.find(
+          ({ at, whole }) =>
+            whole && partCost(at, height) <= avail.cont - ENGLISH_PAGE_SLACK,
+        ) ?? fits.at(-1);
+      if (!cut) {
+        oversized.push(index);
+        break;
+      }
+      (cuts[index] ??= []).push(cut.at);
+      page.push(index);
+      flush();
+      from = cut.at;
+    }
+    return partCost(from, height);
+  }
 }

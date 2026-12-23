@@ -16,7 +16,8 @@ import {
   highItemFamilies,
   publishedSame,
 } from "@/lib/examStudy/families/high";
-import { gaps, pair, pairOf, triple, tripleFamily } from "@/lib/examStudy/families/high/common1/same";
+import { division, gaps, pair, pairOf, remainders, triple, tripleFamily } from "@/lib/examStudy/families/high/common1/same";
+import { P, p } from "@/lib/examStudy/families/high/mp";
 import { answerKey } from "@/lib/examStudy/families/high/check";
 import {
   echoes,
@@ -32,6 +33,13 @@ import {
   vague,
 } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+
+const CHOICE_MARKS = ["①", "②", "③", "④", "⑤"];
+const span2 = (lo: number, hi: number) =>
+  Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).flatMap((x) =>
+    Array.from({ length: hi - lo + 1 }, (_, j) => [x, lo + j] as [number, number]),
+  );
 
 const v1 = highItemFamilies();
 const wide = highExpansionFamilies();
@@ -353,6 +361,55 @@ describe("확장 문항", () => {
       if (f.formats[0] === "객관식")
         for (const x of f.high.notes.values()) expect(x.distractors, f.id).toHaveLength(4);
   });
+  it("fourth-power-gap-with-order 의 오답은 모두 설명대로 계산한 값이다(HC10104 89047474a 재검토 1 · 2)", () => {
+    // 설명마다 두 수 x, y로 다시 계산한다(만드는 쪽의 식을 쓰지 않는다).
+    const by: Record<string, (x: number, y: number) => number> = {
+      "$|x|<|y|$를 쓰지 않고 $x+y$를 양수로 골랐다.": (x, y) => -(x * x + y * y) * (x + y) * (x - y),
+      "$x^2+y^2$ 대신 $(x+y)^2$의 값을 곱했다.": (x, y) => (x + y) ** 3 * (x - y),
+      "$x-y$ 대신 $(x-y)^2$의 값을 곱했다.": (x, y) => (x * x + y * y) * (x + y) * (x - y) ** 2,
+      "$x+y$ 대신 $(x+y)^2$의 값을 곱했다.": (x, y) => (x * x + y * y) * (x + y) ** 2 * (x - y),
+      "$x^2+y^2$ 대신 $(x-y)^2$의 값을 곱했다.": (x, y) => (x - y) ** 3 * (x + y),
+      "$x^2+y^2$ 대신 $(x+y)^2+(x-y)^2$의 값을 곱했다.": (x, y) =>
+        ((x + y) ** 2 + (x - y) ** 2) * (x + y) * (x - y),
+      "$x^2-y^2=(x+y)(x-y)$에서 $x+y$를 빠뜨렸다.": (x, y) => (x * x + y * y) * (x - y),
+      "$x^2-y^2=(x+y)(x-y)$에서 $x-y$를 빠뜨렸다.": (x, y) => (x * x + y * y) * (x + y),
+      "$x^2-y^2=(x+y)(x-y)$에서 $x+y$와 $x-y$를 곱하지 않고 더했다.": (x, y) =>
+        (x * x + y * y) * (x + y + (x - y)),
+    };
+    const pairOfQm = (Q: number, m: number) =>
+      span2(-20, 20).filter(([x, y]) => x > y && Math.abs(x) < Math.abs(y) && x * x + y * y === Q && x * y === m);
+    const bad: string[] = [];
+    // 고를 수 있는 모든 조건에서 만든 오답(걸러 낸 뒤)
+    const s = wide.find((f) => f.high.spec.key === "fourth-power-gap-with-order")!.high.spec;
+    let seen = 0;
+    for (const a of s.more!.each()) {
+      const [Q, m] = a as [number, number];
+      const [[x, y]] = pairOfQm(Q, m);
+      for (const [w, why] of s.make(Q, m).wrong ?? []) {
+        seen++;
+        if (!by[why]) bad.push(`모르는 설명 ${why}`);
+        else if (by[why](x, y) !== Number(w)) bad.push(`${Q},${m} ${why} ${w} ≠ ${by[why](x, y)}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+    // 낸 문항의 보기와 오답 설명
+    for (const { f, items } of xDrafts) {
+      if (f.high.spec.key !== "fourth-power-gap-with-order") continue;
+      f.high.spec.args.forEach((a, i) => {
+        const [Q, m] = a as [number, number];
+        const [[x, y]] = pairOfQm(Q, m);
+        const { choices } = parseProblemContent(items[i].content);
+        const note = [...f.high.notes.values()][i];
+        for (const d of note.distractors) {
+          const k = CHOICE_MARKS.indexOf(d.slice(0, 1));
+          const why = d.slice(2);
+          const v = Number(String(choices[k]).replaceAll("$", "").trim());
+          if (!by[why] || by[why](x, y) !== v) bad.push(`${f.id} ${Q},${m} ${d} 보기 ${v}`);
+        }
+      });
+    }
+    expect(bad).toEqual([]);
+  });
   it("«같은 수» 열쇠를 쓰는 차시(HC10104부터)는 차시 전체에서 같은 수의 열쇠가 겹치지 않고 실수가 아닌 조건이 없다(HC10104 검토)", () => {
     const bad: string[] = [];
     for (const x of HIGH_EXPANSIONS) {
@@ -380,6 +437,16 @@ describe("확장 문항", () => {
     expect(pairOf(1, 1).startsWith("!")).toBe(true);
     expect(tripleFamily(1, 1).startsWith("!")).toBe(true);
     expect(triple(3, 3, 1)).toContain(tripleFamily(3, 3));
+  });
+  it("나눗셈의 «같은 수» 열쇠는 x를 a-x · x+t로 바꾼 것도 같은 것으로 본다(HC10105 0c11f377d 검토)", () => {
+    // swapped-divisor-and-quotient: x를 1-x로 바꾼 짝(나머지의 부호까지)
+    expect(division(p("x+2"), p("x^2+x+3"), p("2x-5"))).toBe(division(p("x-3"), p("x^2-3x+5"), p("2x+3")));
+    // height-from-volume ["2x+4","x^2+2x-4"]와 공개한 coefficients-by-exact-division ["x^2+4x-1",3](x를 x+1로)
+    expect(division(p("x^2+2x-4"), p("2x+4"), P.num(0))).toBe(division(p("x^2+4x-1"), p("x+3"), P.num(0)));
+    // 옮기지 않은 다른 나눗셈은 다르다.
+    expect(division(p("x+2"), p("x^2+x+3"), p("2x-5"))).not.toBe(division(p("x+2"), p("x^2+x+3"), p("2x-3")));
+    // 나머지만 다루는 열쇠도 나누는 식을 기준으로 옮긴다.
+    expect(remainders(p("x^2+1"), p("x+2"), p("x-1"))).toBe(remainders(p("x^2+2x+2"), p("x+3"), p("x")));
   });
   it("서술형 채점의 부분 점수 · 대안 · 오류가 서로 겹치지 않고, 오류가 만점 줄과 같지 않다(HC10104 검토)", () => {
     type Crit = {

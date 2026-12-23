@@ -41,6 +41,14 @@ describe("윗줄의 과목", () => {
     ["/learn/english-listening", "오늘 영어", "english"],
     ["/learn/english-listening/practice", "오늘 영어", "english"],
     ["/learn/english-listeningx", "오늘 수학", "math"],
+    // 지문 과제(2026-12-23)도 오늘 영어다 — 학생 메뉴 값이 영어듣기와 같다
+    ["/learn/english-reading", "오늘 영어", "english"],
+    [
+      "/learn/english-reading/0a0a0a0a-0000-4000-8000-000000000001",
+      "오늘 영어",
+      "english",
+    ],
+    ["/learn/english-readingx", "오늘 수학", "math"],
   ])("%s → %s", (pathname, name, product) => {
     nav.pathname = pathname;
     open();

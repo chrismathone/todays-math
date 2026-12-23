@@ -20,6 +20,10 @@ import {
   isListeningDemoViewer,
   LISTENING_DEMO_DEV_PAGES,
 } from "./listeningDemoViewer";
+import {
+  READING_TEACHER_BASE,
+  READING_TEACHER_ROUTES,
+} from "./readingTaskRoutes";
 import { compileRoutePattern } from "./routeAccess";
 
 /** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
@@ -143,6 +147,15 @@ const listeningPracticeTeacherRule = (method: string, path: string) =>
     (rule) => rule.method === method && rule.re.test(path),
   );
 
+const READING_TEACHER_COMPILED = READING_TEACHER_ROUTES.map((rule) => ({
+  method: rule.method as string,
+  re: compileRoutePattern(`${READING_TEACHER_BASE}/${rule.path}`),
+}));
+const readingTeacherRule = (method: string, path: string) =>
+  READING_TEACHER_COMPILED.some(
+    (rule) => rule.method === method && rule.re.test(path),
+  );
+
 /** 공통 목록 읽기와 각 메뉴의 전용 쓰기를 구분한다. 알 수 없는 영어 경로는 거절한다. */
 export function englishRouteAllowed(
   menus: readonly WorkspaceMenu[],
@@ -236,6 +249,9 @@ export function englishRouteAllowed(
   // 듣기평가 연습(D-166) — 이 뿌리 아래는 표 하나(`LISTENING_PRACTICE_TEACHER_RULES`)만 본다 · 영어듣기 메뉴
   if (under(path, LISTENING_PRACTICE_TEACHER_BASE))
     return listening && listeningPracticeTeacherRule(method, path);
+  // 지문 과제(2026-12-23) — 이 뿌리 아래는 경로 표 하나(`readingTaskRoutes.ts`)만 본다. 세트를 가진 메뉴(문제 보관함)의 일이다
+  if (under(path, READING_TEACHER_BASE))
+    return library && readingTeacherRule(method, path);
   if (/^\/english\/sets\/[^/]+\/print$/.test(path)) return read && library;
   if (path === "/api/english/generate") return method === "POST" && maker;
   if (path === "/api/english/exams")

@@ -11,6 +11,7 @@ import { approx } from "./common1/equations/check";
 import { coef, degree, rat, Q, type Sum } from "./check";
 import { glyphFaults } from "./glyphs";
 import { isShape, readShape, shapeFaults, shapeSvgFaults } from "./shapeCheck";
+import { isLine, lineFaults, readLine, type ReadSpan } from "./lineCheck";
 import type { Checked } from "./spec";
 
 type Pt = readonly [number, number];
@@ -44,6 +45,8 @@ export type Graph = {
   bars: number;
   /** 치수선이 있는 도형의 점. 왼쪽 아래를 원점으로 하고 적힌 길이의 단위로 잰다. */
   points: (readonly [number, number])[];
+  /** 수직선에 나타낸 해. 아래에 그은 것부터. 수직선 그림에서만 온다(`lineCheck.ts`). */
+  spans?: ReadSpan[];
 };
 type Value = number | Q | Sum;
 /** 발문과 그림에서 다시 구한, 그림에 있어야 하는 것 */
@@ -70,6 +73,8 @@ export type Drawn = {
   ])[];
   x?: readonly number[];
   y?: readonly number[];
+  /** 수직선에 있어야 하는 해. 아래에 긋는 것부터 */
+  spans?: readonly ReadSpan[];
 };
 export type CheckedFigure = Checked & { drawn: Drawn };
 export const withGraph = (c: Checked, drawn: Drawn): CheckedFigure => ({
@@ -104,6 +109,10 @@ export function readGraph(spec: unknown): Graph {
   if (isShape(spec)) {
     const { sides, names, points } = readShape(spec);
     return { ...out, sides, names, points };
+  }
+  if (isLine(spec)) {
+    const { x, spans } = readLine(spec);
+    return { ...out, x, spans };
   }
   const s = spec as Raw | null | undefined;
   if (!s || s.version !== "graph-1" || !Array.isArray(s.labels))
@@ -146,6 +155,7 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
         name: d.name ?? "",
       })),
     });
+  if (isLine(spec)) return lineFaults(spec, want);
   const out: string[] = [];
   const same = (name: string, a: readonly number[], b: readonly number[]) => {
     if (sorted(a).join() !== sorted(b).join())

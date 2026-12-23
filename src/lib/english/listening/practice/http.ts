@@ -59,7 +59,15 @@ export type PracticeSignalHandler = (
   actor: PracticeActor,
 ) => Promise<Response>;
 
-export interface PracticeHttpDeps {
+/** 과제의 결과가 바뀐 뒤 부르는 자리(에이와에 «가져가라») — 운영 연결만 넣는다. 없거나 던져도 응답은 그대로다 */
+export interface PracticeResultHooks {
+  /** 학생이 과제의 문항 · 실전을 끝냈다 */
+  graded?: (studentId: string) => void;
+  /** 교사가 과제를 취소했다 */
+  cancelled?: (homeworkId: string) => void;
+}
+
+export interface PracticeHttpDeps extends PracticeResultHooks {
   service: PracticeService;
   enabled: () => boolean;
   sameOrigin: (request: Request) => boolean;
@@ -133,7 +141,25 @@ const day = (value: string | undefined) => {
   return parsed.data;
 };
 
-interface RouteContext {
+/** 결과 신호를 부른다 — 신호는 덤이라 실패가 제출 · 취소로 새지 않는다 */
+const notify = (send: () => void) => {
+  try {
+    send();
+  } catch {
+    // 에이와의 안전망(주기로 가져가기)이 같은 결과를 가져간다
+  }
+};
+/** 끝난 과제 실전이면 신호 — 시각이 끝낸 판은 거절(409)의 `detail.exam` 으로도 온다(그때 저장됐다) */
+const examGraded = (
+  c: RouteContext & { session: StudentSession },
+  view: unknown,
+) => {
+  const exam = view as { finished?: boolean; homework?: unknown } | undefined;
+  if (exam?.finished && exam.homework)
+    notify(() => c.graded?.(c.session.studentId));
+};
+
+interface RouteContext extends PracticeResultHooks {
   service: PracticeService;
   request: Request;
   url: URL;
@@ -251,14 +277,16 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
   {
     method: "POST",
     path: "runs/{id}/events",
-    run: async (c) =>
-      ok(
-        await c.service.runCommand(
-          c.session,
-          c.ids[0]!,
-          practiceRunCommandSchema.parse(await body(c.request)),
-        ),
-      ),
+    run: async (c) => {
+      const run = await c.service.runCommand(
+        c.session,
+        c.ids[0]!,
+        practiceRunCommandSchema.parse(await body(c.request)),
+      );
+      if (run.phase === "done" && run.homeworkId)
+        notify(() => c.graded?.(c.session.studentId));
+      return ok(run);
+    },
   },
   {
     // 학습 신호 꾸러미(listen-signals) — 판 주인만 · 끝난 판도 5분 · 같은 꾸러미는 한 번
@@ -292,14 +320,17 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
   {
     method: "POST",
     path: "exams/{id}/events",
-    run: async (c) =>
-      ok(
-        await c.service.examCommand(
-          c.session,
-          c.ids[0]!,
-          practiceExamCommandSchema.parse(await body(c.request)),
-        ),
-      ),
+    run: async (c) => {
+      const command = practiceExamCommandSchema.parse(await body(c.request));
+      try {
+        const exam = await c.service.examCommand(c.session, c.ids[0]!, command);
+        examGraded(c, exam);
+        return ok(exam);
+      } catch (error) {
+        if (error instanceof PracticeError) examGraded(c, error.detail?.exam);
+        throw error;
+      }
+    },
   },
   // 세트 저장소의 음원 · 그림(`media/[...path]` — 이 라우터가 아니다 · 읽기만) — 합칠 때 더한 줄(listen-store ↔ listen-feature)
   ...(["GET", "HEAD"] as const).flatMap((method) =>
@@ -354,14 +385,15 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
   {
     method: "POST",
     path: "homeworks/{id}/cancel",
-    run: async (c) =>
-      ok(
-        await c.service.cancelHomework(
-          c.userId,
-          c.ids[0]!,
-          practiceRevisionSchema.parse(await body(c.request)).revision,
-        ),
-      ),
+    run: async (c) => {
+      const homework = await c.service.cancelHomework(
+        c.userId,
+        c.ids[0]!,
+        practiceRevisionSchema.parse(await body(c.request)).revision,
+      );
+      notify(() => c.cancelled?.(homework.homeworkId));
+      return ok(homework);
+    },
   },
   {
     method: "GET",
@@ -577,6 +609,7 @@ export async function handlePracticeHttp(
         url,
         session: actor.session,
         signals: deps.signals,
+        graded: deps.graded,
       });
     return await dispatch(PRACTICE_TEACHER_ROUTES, method, path, {
       service,
@@ -584,6 +617,7 @@ export async function handlePracticeHttp(
       url,
       userId: actor.userId,
       signals: deps.signals,
+      cancelled: deps.cancelled,
     });
   } catch (error) {
     if (error instanceof ZodError)

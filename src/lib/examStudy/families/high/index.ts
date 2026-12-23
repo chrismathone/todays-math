@@ -20,11 +20,17 @@ import { equationLessons } from "./common1/equations";
 import { rootLessons } from "./common1/roots";
 import { quadraticLessons } from "./common1/quadratics";
 import { cubicLessons } from "./common1/cubics";
+import { countingLessons } from "./common1/counting";
+import { matrixLessons } from "./common1/matrices";
+import { systemLessons } from "./common1/systems";
+import { conditionLessons } from "./common1/conditions";
+import { inequalityLessons } from "./common1/inequalities";
 import { x01 } from "./common1/x01";
 import { x02 } from "./common1/x02";
 import { x03 } from "./common1/x03";
 import { x04 } from "./common1/x04";
 import { x05 } from "./common1/x05";
+import { x06 } from "./common1/x06";
 import { x15 } from "./common1/x15";
 import { x18 } from "./common1/x18";
 import { verifyDraft } from "../../evidence";
@@ -64,9 +70,14 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...rootLessons,
   ...quadraticLessons,
   ...cubicLessons,
+  ...countingLessons,
+  ...matrixLessons,
+  ...systemLessons,
+  ...conditionLessons,
+  ...inequalityLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
-export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05, x15, x18];
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05, x06, x15, x18];
 
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
@@ -180,11 +191,13 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         // count 0: 늘릴 조건이 남지 않아 늘리지 않는 유형(설명은 그 more에 적는다).
         if (!m || m.count === 0) continue;
         const wide = widen(s, m);
+        // 고를 때만 고치기 전의 오답 · 손질로 정답 번호를 센다(`More.pickAs` — 낸 조건을 그대로 둔다).
+        const pick = m.pickAs ? widen(s, { ...m, ...m.pickAs } as typeof m) : wide;
         const args = pickMore(
-          wide,
+          pick,
           s.args,
           taken,
-          (a) => passes(lesson, wide, a),
+          (a) => passes(lesson, pick, a),
           places,
           (a) => passes(lesson, s, a),
           lessonSame,
@@ -202,11 +215,13 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
       for (const s of extra) {
         if (s.args.length || !s.more)
           throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
+        const old = s.more.pickAs?.make;
+        const pick: HighSpec = old ? { ...s, make: old as HighSpec["make"] } : s;
         const args = pickMore(
-          s,
+          pick,
           [],
           taken,
-          (a) => passes(lesson, s, a),
+          (a) => passes(lesson, pick, a),
           places,
           undefined,
           lessonSame,

@@ -5156,6 +5156,51 @@ export const ITEMS: PrintCheckItem[] = [
       "문항을 은행에 실은 뒤 세 차시의 그림 문항을 섞은 2단 시험지를 정답과 해설까지 인쇄한다. 싣기 전에는 별책 조판 PDF 로 본다.",
   },
   {
+    id: "english-reading-result-sheet",
+    changedOn: "2026-12-23",
+    title: "영어 지문 과제 — 반별 결과 A4",
+    changed:
+      "지문 과제 하나의 결과를 반마다 새 장으로 뽑는 선생님용 세로 A4 지면이 생겼다. 머리에 제출 · 평균 · 목표 도달 · 판정 대기, 학생마다 1차 · 최고 · 최근 점수와 1차에서 최근까지의 점 두 개, 상태 한 줄. " +
+      "한 장에 안 드는 반은 머리와 표 머리를 다시 싣고 «(이어서)»로 잇고, 반 평균 줄과 메모 칸은 그 반의 마지막 장에만 있다.",
+    look:
+      "(제안) ① 흑백에서 목표 도달 · 목표 미달이 낱말로, 미제출(이은 테두리)과 판정 대기(끊은 테두리)가 테두리로 갈리는가 ② 1차의 속 빈 점과 최근의 찬 점, 목표 점선과 옅은 회색 띠가 보이는가 ③ 두 줄로 접힌 긴 이름과 «잠정» 같은 작은 글자가 읽히는가 ④ 메모 칸의 줄 간격이 손으로 쓸 만한가. " +
+      "불합격: 꼬리말 잘림 · 빈 쪽 · 한 장이 두 쪽에 걸침 · 인쇄한 쪽 수가 단추의 장 수와 다름.",
+    lookFromSource: false,
+    evidence: [
+      "docs/design/mockups/english-reading-result-sheet-wire-20261223.html («가. 학생 줄»)",
+      "src/components/english/reading-task/ResultSheet.tsx",
+      "src/components/english/reading-task/ResultSheetDialog.tsx",
+      "src/components/english/reading-task/resultSheetPages.ts",
+    ],
+    scale: "반마다 한 장 — 스무 명 남짓을 넘으면 두 장부터",
+    status: "대기",
+    needs:
+      "/dev/english-reading-result-sheet → 장면 «반 셋과 개별 배정» → «반별 결과 A4» → «5장 인쇄하기». A4 100% 로 컬러 한 번 · 흑백 한 번. 메모 칸이 가장 낮은 때는 장면 «한 장에 꽉 찬 20명».",
+  },
+  {
+    id: "english-reading-weekly-sheet",
+    changedOn: "2026-12-24",
+    title: "영어 지문 과제 — 주간 오답 A4 (학생용 · 교사용)",
+    changed:
+      "학생 한 명의 한 주 오답을 영어 학생용 · 교사용 지면 그대로 뽑는 길이 생겼다. 문제 묶음마다 새 장이고 번호는 그 주의 1번부터 새로 매기며, 문항 위에 원래 자리(과제 · 세트 · 번호)를 작게 적는다. " +
+      "한 장보다 긴 문항은 글자를 줄이지 않고 줄 사이에서 나눠 다음 장에 «1번 (이어짐)»으로 잇는다. 교사용에는 정답 상자에 학생 답 줄이 더해진다. 양면 인쇄를 켜면 묶음이 앞뒤로 붙지 않게 빈 쪽을 끼운다.",
+    look:
+      "(제안) ① 문항 위의 원래 자리 글자가 읽히고 발문보다 앞에 나서지 않는가 ② 교사용 정답 상자의 정답 · 학생 답 · 해설이 흑백에서도 갈리는가 ③ 이어진 장의 첫 줄과 앞 장의 끝 줄이 반으로 잘리지 않고 이어 읽히는가 ④ 양면으로 뽑았을 때 다음 묶음이 새 종이의 앞면에서 시작하는가. " +
+      "불합격: 학생용에 정답이나 전에 낸 답이 보임 · 변형 묶음의 장에 원 지문이 실림 · 꼬리말 잘림 · 인쇄한 쪽 수가 단추의 수와 다름.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/reading-task/weeklySheetPapers.ts",
+      "src/components/english/reading-task/WeeklySheetDialog.tsx",
+      "src/components/english/print/EnglishPaper.tsx (owner · questionNotes · cuts)",
+      "src/components/english/print/englishPaperLayout.ts (이어 싣기)",
+      "src/__tests__/components/englishReadingWeeklySheet.test.tsx",
+    ],
+    scale: "학생 한 명의 한 주 — 문제 묶음마다 한 장부터",
+    status: "대기",
+    needs:
+      "/dev/english-reading-result-sheet → 장면 «주간 오답 — 긴 주» → «주간 오답 A4» → 학생용 «9장 인쇄하기» · 교사용 «12장 인쇄하기». A4 100% 로 교사용은 흑백도 한 번. 양면은 장면 «주간 오답 — 짧은 주»에서 «양면 인쇄»를 켜고 «5쪽 인쇄하기».",
+  },
+  {
     id: "arithmetic-high-common1-20261223",
     changedOn: "2026-12-23",
     title: "고등 연산대장 — 공통수학1",
