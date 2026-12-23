@@ -31,6 +31,7 @@ import { x03 } from "./common1/x03";
 import { x04 } from "./common1/x04";
 import { x05 } from "./common1/x05";
 import { x06 } from "./common1/x06";
+import { x03 as m03x } from "./common1/matrices/x03";
 import { verifyDraft } from "../../evidence";
 import {
   createHighItemFamily,
@@ -75,7 +76,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...inequalityLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
-export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05, x06];
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05, x06, m03x];
 
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
