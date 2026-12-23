@@ -641,7 +641,7 @@ export const i23: HighLessonSpecs = {
         [0, 1, 4, -5, -2],
         [1, 5, 2, 1, -3],
         [1, 2, 6, -3, 1],
-        [0, -2, 1, 4, 3],
+        [0, -2, 2, 4, 3],
       ] as [form: number, p: number, q: number, r: number, m: number][],
       make(form: number, p: number, q: number, r: number, m: number) {
         const A = p - q;

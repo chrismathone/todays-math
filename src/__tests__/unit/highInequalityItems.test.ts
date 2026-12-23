@@ -7,7 +7,15 @@ import {
   HIGH_LESSON_SPECS,
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
-import { E, answerKey } from "@/lib/examStudy/families/high/check";
+import {
+  E,
+  answerKey,
+  n,
+  plus,
+  put,
+  type Sum,
+} from "@/lib/examStudy/families/high/check";
+import { key } from "@/lib/examStudy/families/reasoning/high/equivalence";
 import { inequalityLessons } from "@/lib/examStudy/families/high/common1/inequalities";
 import {
   errorFault,
@@ -19,6 +27,8 @@ import {
   highLesson,
 } from "@/lib/examStudy/families/reasoning/high/curriculum";
 import {
+  chain,
+  type Chain,
   integers,
   regionOf,
   solve,
@@ -78,6 +88,84 @@ const shapeOf = (content: string) => {
   }, 0);
   return nums.map((v) => (g ? v / g : v)).join(",");
 };
+/** 유리수를 분자 · 분모로(분모 2000 까지) */
+const fracOf = (v: number): [number, number] => {
+  for (let d = 1; d <= 2000; d++)
+    if (Math.abs(Math.round(v * d) - v * d) < 1e-9)
+      return [Math.round(v * d), d];
+  throw Error(`분수로 못 바꿈: ${v}`);
+};
+const numOf = (v: { n: bigint; d: bigint } | undefined) =>
+  v ? Number(v.n) / Number(v.d) : 0;
+/**
+ * 발문을 x 와 a 를 함께 평행이동해도 같은 열쇠가 되게 적는다(x → x+s, a → a+t).
+ * 부등식으로 읽히는 수식은 변마다 다항식(절댓값 안쪽은 따로)으로 읽고, x · a 의 일차 계수가 수인
+ * 다항식들의 상수항이 0 이 되도록 s, t 를 골라 옮긴 뒤 적는다. 부등식이 아닌 수식과 말은 그대로 둔다.
+ * x · a 가 곱해지거나 두 번 이상 곱해진 항이 있으면 옮기지 않는다(평행이동으로 같은 꼴이 되지 않는다).
+ */
+const shiftKey = (content: string) => {
+  const stem = content.split("\n①")[0];
+  const polys: Sum[] = [];
+  const shape: string[] = [];
+  const rest = stem.replace(/\$([^$]+)\$/g, (whole, math: string) => {
+    const pieces = math
+      .replace(/\\begin\{cases\}|\\end\{cases\}/g, "")
+      .split(/\\\\/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const read = pieces.map((p) => {
+      try {
+        return chain(p);
+      } catch {
+        return null;
+      }
+    });
+    if (!read.every(Boolean)) return whole;
+    for (const c of read as Chain[]) {
+      shape.push(c.rels.join(","));
+      // 변마다 절댓값의 이름이 A 부터 다시 붙으므로 변마다 다른 이름으로 바꾼 뒤 이웃한 두 변의 차를 쓴다.
+      const bases = c.sides.map((s, j) =>
+        s.groups.reduce(
+          (b, g, i) => put(b, g.name, E("IJKLMNOP"[j * 3 + i])),
+          s.base,
+        ),
+      );
+      for (let j = 0; j + 1 < bases.length; j++)
+        polys.push(plus(bases[j + 1], bases[j], -1));
+      for (const s of c.sides) for (const g of s.groups) polys.push(g.inner);
+    }
+    return "▢";
+  });
+  const deg = (k: string) =>
+    [...k.split("|")[1]].filter((l) => l === "x" || l === "a").length;
+  const flat = polys.every((p) => [...p.keys()].every((k) => deg(k) <= 1));
+  const rows = polys
+    .map((p) => [numOf(p.get("1|x")), numOf(p.get("1|a")), numOf(p.get("1|"))])
+    .filter(([cx, ca]) => cx || ca);
+  let [s, t] = [0, 0];
+  if (flat && rows.length) {
+    const [x1, a1, c1] = rows[0];
+    const other = rows.find(([cx, ca]) => Math.abs(x1 * ca - a1 * cx) > 1e-12);
+    if (other) {
+      const [x2, a2, c2] = other;
+      const det = x1 * a2 - a1 * x2;
+      [s, t] = [(-c1 * a2 + a1 * c2) / det, (-x1 * c2 + c1 * x2) / det];
+    } else {
+      const r = x1 * x1 + a1 * a1;
+      [s, t] = [(-c1 * x1) / r, (-c1 * a1) / r];
+    }
+  }
+  const move = (p: Sum, letter: string, by: number) =>
+    by ? put(p, letter, plus(E(letter), n(...fracOf(by)))) : p;
+  return [
+    rest.replace(/\s+/g, ""),
+    shape.join(";"),
+    ...polys.map((p) => key(move(move(p, "x", s), "a", t))),
+  ].join(" ‖ ");
+};
+/** 부분 점수의 조건이 «못했다»로 끝나면 그 앞에 «무엇까지 했으나»가 있어야 한다. */
+const bareFail = (partial: string) =>
+  /못(했|하였)다/.test(partial) && !/(으나|지만|는데|고서도)/.test(partial);
 
 describe("부등식의 유형", () => {
   it("차시마다 서른 유형이고 칸마다 두 유형, 제목 · 전략 · 발문의 뼈대가 겹치지 않는다", () => {
@@ -180,6 +268,42 @@ describe("부등식의 유형", () => {
           5,
         );
     }
+  });
+  it("x 와 a 를 함께 평행이동해 같아지는 두 문항이 차시 안에 없다", () => {
+    // 열쇠가 평행이동을 실제로 지우는지 — 옮긴 쌍은 같고, 기울기가 다른 쌍은 다르다.
+    const k = (t: string) => shiftKey(`부등식 $${t}$의 해`);
+    expect(k("x+1<4x+7")).toBe(k("x+3<4x+15"));
+    expect(k("|x-a|\\le 3")).toBe(k("|x-a+2|\\le 3"));
+    expect(k("\\begin{cases}x-a<2\\\\ 2x+a\\ge 1\\end{cases}")).toBe(
+      k("\\begin{cases}x-a<1\\\\ 2x+a\\ge 5\\end{cases}"),
+    );
+    expect(k("x+1<4x+7")).not.toBe(k("x+1<3x+7"));
+    expect(k("ax>3")).not.toBe(k("ax>4"));
+    const same: string[] = [];
+    for (const lesson of codes) {
+      const seen = new Map<string, string>();
+      for (const f of families.filter((f) => f.high.lesson === lesson))
+        itemsOf(f).forEach((item, i) => {
+          const at = shiftKey(item.content);
+          const was = seen.get(at);
+          if (was) same.push(`${was} = ${f.id} #${i + 1}`);
+          seen.set(at, `${f.id} #${i + 1}`);
+        });
+    }
+    expect(same).toEqual([]);
+  });
+  it("부분 점수의 조건은 «무엇까지 했으나 무엇을 못했다»로 쓴다", () => {
+    expect(bareFail("배수 조건을 바르게 정하지 못했다.")).toBe(true);
+    expect(bareFail("두 경우의 범위는 각각 구했으나 합치지 못했다.")).toBe(
+      false,
+    );
+    const bare = new Set<string>();
+    for (const { high } of families.filter((f) => f.formats[0] === "서술형"))
+      for (const args of high.spec.args)
+        for (const s of high.spec.make(...args).steps)
+          if (typeof s !== "string" && bareFail(s[1]))
+            bare.add(`${high.spec.key}: ${s[1]}`);
+    expect([...bare]).toEqual([]);
   });
   it("객관식 쉰 문항의 정답 자리는 번호마다 7 ~ 13번이다", () => {
     for (const lesson of codes) {
