@@ -199,13 +199,14 @@ export const x10: HighExpansion = {
         (r >= s && "같은 나누는 식(순서)") ||
         (!distinct([r, s, t]) && "근이 겹침"),
       count: 5,
-      // 모든 근에 같은 수를 더한 것, x를 -x로 바꾼 것(k의 부호가 바뀜), 같은 나머지 K만 다른 것은 같은 문항이다.
+      // 모든 근에 같은 수를 더한 것, x를 -x로 바꾼 것, 식 전체의 부호를 바꾼 것(k의 부호), 같은 나머지 K만 다른 것은
+      // 같은 문항이다 — 열쇠에 k의 부호를 넣지 않는다(독립 검토 (가) 2: 65는 공개-23을 뒤집고 부호를 바꾼 것).
       twin: (k, r, s, t) =>
         least(
           ...[1, -1].map((d) => {
             const [a, b, c] = [d * r, d * s, d * t];
             const lo = Math.min(a, b, c);
-            return `${d * k}|${[a - lo, b - lo].sort((x, y) => x - y)}|${c - lo}`;
+            return `${Math.abs(k)}|${[a - lo, b - lo].sort((x, y) => x - y)}|${c - lo}`;
           }),
         ),
     }),
@@ -494,11 +495,18 @@ export const x10: HighExpansion = {
         return pairs < 2 && "부호만 다른 짝이 정답 하나";
       },
       count: 5,
-      // 더하는 상수 K는 답에 쓰이지 않는다. x를 -x로 바꾸면 세 근의 부호가 모두 바뀐다.
+      // 더하는 상수 K는 답에 쓰이지 않는다. 세 근을 함께 옮긴 것(x 대신 x+c)과 뒤집은 것은 같은 문항이다 — 세 근의
+      // 간격만 열쇠로 쓴다(독립 검토 (나) 3: 169는 공개-69를, 170은 공개-68을 옮긴 것, 171은 170을 뒤집어 옮긴 것).
       twin: (r, u, w) =>
         least(
-          `${r}|${[u, w].sort((a, b) => a - b)}`,
-          `${-r}|${[-u, -w].sort((a, b) => a - b)}`,
+          ...[1, -1].map((d) => {
+            const xs = [d * r, d * u, d * w];
+            const lo = Math.min(...xs);
+            return xs
+              .map((x) => x - lo)
+              .sort((a, b) => a - b)
+              .join(",");
+          }),
         ),
       patch: turn,
     }),
@@ -689,7 +697,29 @@ export const x10: HighExpansion = {
       },
       count: 5,
       twin: (r, s, u, v, t) => `${s - r}|${t - s}|${u}|${v}`,
-      patch: turn,
+      // 공개 유형의 오답 설명 셋은 그대로 하면 보기의 값이 나오지 않거나 어느 항인지 없다(HC10110 독립 검토 (다) 1,
+      // 2.3). 늘린 판에서는 그 보기의 값에 이르는 설명으로 덮는다. 공개한 문항의 글은 그대로 둔다.
+      patch: (item, ...args) => {
+        const [r, s, , , t] = args;
+        const d = s - r;
+        const [wr, ws] = [(t - s) / d, (t - r) / d];
+        // 계수 c를 붙인 항의 글(1, -1이면 수를 쓰지 않는다)
+        const term = (c: number, name: string) =>
+          c === 1 ? name : c === -1 ? `-${name}` : `${c}${name}`;
+        const fix: Record<string, string> = {
+          "두 함숫값의 부호를 반대로 골랐다.":
+            "두 함숫값을 모두 음수로만 보았다.",
+          "한 함숫값만 더했다.": `$${term(-wr, `f(${r})`)}$의 항을 빠뜨리고 $${term(ws, `f(${s})`)}$만 더했다.`,
+          "한 함숫값을 두 번 더했다.": `$${term(-wr, `f(${r})`)}$의 항을 두 번 더했다.`,
+        };
+        return turn(
+          {
+            ...item,
+            wrong: item.wrong?.map(([w, why]) => [w, fix[why] ?? why] as const),
+          },
+          ...args,
+        );
+      },
     }),
     "product-with-the-reflection": more<[number, number, number]>({
       domain:
@@ -841,9 +871,16 @@ export const x10: HighExpansion = {
       },
       count: 5,
       // 모든 근과 t에 같은 수를 더한 것, 세 나머지에 같은 수를 더한 것(가중치의 합이 1이어서 답도 같은 수만큼
-      // 바뀐다)은 같은 문항이다.
-      twin: (xs, t, vs, k, form) =>
-        `${xs.map((x) => x - xs[0])}|${t - xs[0]}|${vs.map((v) => v - vs[0])}|${k}|${form}`,
+      // 바뀐다)은 같은 문항이다. 같은 자료에서 최댓값을 최솟값으로만 바꾼 것, 식 전체의 부호를 바꾼 것(k와 세 나머지의
+      // 부호가 바뀌고 최대 · 최소가 바뀜)도 같은 문항으로 본다(독립 검토 (다) 2: 314는 공개-130의 나머지에 1을 더하고
+      // 최댓값을 최솟값으로 바꾼 것).
+      twin: (xs, t, vs, k) =>
+        least(
+          ...[1, -1].map((s) => {
+            const ws = vs.map((v) => s * v).sort((a, b) => a - b);
+            return `${xs.map((x) => x - xs[0])}|${t - xs[0]}|${ws.map((v) => v - ws[0])}|${s * k}`;
+          }),
+        ),
       // 공개한 판의 «배치한 수 둘을 서로 바꾸었다»(정답±2) · «일차식의 값을 잘못 계산했다»는 그 값이 나오는 계산이
       // 아니다. 바꾼 배치의 실제 값으로 바꾼다.
       wrong: (xs, t, vs, k, form) => {
@@ -917,16 +954,30 @@ export const x10: HighExpansion = {
           ],
         ];
       },
-      patch: (item, ...args) =>
-        turn(
+      // «양의 약수의 짝만 모두 세었다»는 곱이 음수이면 그대로 셀 수 없다(독립 검토 (라) 3). 보기의 값(모든 순서쌍의
+      // 절반)에 이르는 설명으로 덮는다.
+      patch: (item, ...args) => {
+        const N = args[2] as number;
+        const half =
+          N < 0
+            ? `곱의 부호를 보지 않고 $${-N}$을 두 양의 정수의 곱으로 나타낸 순서쌍을 모두 세었다.`
+            : "두 수가 모두 양수인 순서쌍만 세었다.";
+        return turn(
           {
             ...item,
-            wrong: (item.wrong ?? []).filter(
-              ([, w]) => w !== "조건에 맞지 않는 짝을 더 세었다.",
-            ),
+            wrong: (item.wrong ?? [])
+              .filter(([, w]) => w !== "조건에 맞지 않는 짝을 더 세었다.")
+              .map(
+                ([v, w]) =>
+                  [
+                    v,
+                    w === "양의 약수의 짝만 모두 세었다." ? half : w,
+                  ] as const,
+              ),
           },
           ...args,
-        ),
+        );
+      },
     }),
     "symmetry-doubles-the-factors": more<
       [number, number, number, number, number, number]
@@ -960,9 +1011,11 @@ export const x10: HighExpansion = {
         );
       },
       count: 5,
-      // 대칭축을 옮긴 것, 축에 대해 뒤집은 것, 같은 나머지 K만 다른 것은 같은 문항이다.
-      twin: (k, h, a, b, _K, t) =>
-        `${k}|${[Math.abs(2 * a - h), Math.abs(2 * b - h)].sort((x, y) => x - y)}|${Math.abs(2 * t - h)}`,
+      // 대칭축을 옮긴 것, 축에 대해 뒤집은 것, 같은 나머지 K만 다른 것, 식 전체에 수를 곱한 것(k), 묻는 곳 t만 다른
+      // 것은 같은 문항이다 — 네 근의 간격만 열쇠로 쓴다(독립 검토 (다) 2: 340은 공개-139를 옮겨 2배 한 것, 338은
+      // 공개-137과 네 근이 같고 부호 · 상수 · 묻는 곳만 다르다).
+      twin: (_k, h, a, b) =>
+        `${[Math.abs(2 * a - h), Math.abs(2 * b - h)].sort((x, y) => x - y)}`,
     }),
     "recover-the-divisor": more<[number, number, number, number]>({
       domain:
@@ -982,6 +1035,9 @@ export const x10: HighExpansion = {
         return (
           (S.at("x", 1).n === 0 && "둘째 나머지가 상수") ||
           (T.zero && "나머지가 0") ||
+          // 답이 발문에 준 나머지와 같으면 g(x)를 구하지 않고도 답이 나온다(독립 검토 (라) 334).
+          (new Set([C(a, b).tex, S.tex, T.tex]).size < 3 &&
+            "답이나 나머지가 발문의 나머지와 같음") ||
           ([S, T].some((f) =>
             [0, 1].some((e) => Math.abs(f.at("x", e).n) > 80),
           ) &&

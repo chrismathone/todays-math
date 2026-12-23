@@ -35,21 +35,22 @@ const made = (key: string) =>
 
 /** 공개한 문항과 합친 칸마다의 수. 바꾸면 보고서(high-common1-expand-e-20261224.md)의 표도 고친다. */
 const HC10110_CELLS = {
-  "기본 객관식": 36,
-  "기본 단답형": 36,
-  "기본 서술형": 36,
-  "응용 객관식": 36,
-  "응용 단답형": 31,
-  "응용 서술형": 32,
-  "심화하 객관식": 36,
-  "심화하 단답형": 36,
-  "심화하 서술형": 36,
-  "심화중 객관식": 31,
-  "심화중 단답형": 34,
-  "심화중 서술형": 36,
-  "심화상 객관식": 36,
+  // 독립 검토 뒤 판단이 같은 묶음을 다섯 이하로 줄였다(총괄 2 — 두 갈래면 갈래 상한으로 넷).
+  "기본 객관식": 28,
+  "기본 단답형": 28,
+  "기본 서술형": 28,
+  "응용 객관식": 40,
+  "응용 단답형": 27,
+  "응용 서술형": 24,
+  "심화하 객관식": 28,
+  "심화하 단답형": 32,
+  "심화하 서술형": 32,
+  "심화중 객관식": 23,
+  "심화중 단답형": 22,
+  "심화중 서술형": 24,
+  "심화상 객관식": 24,
   "심화상 단답형": 28,
-  "심화상 서술형": 23,
+  "심화상 서술형": 20,
 };
 
 describe("HC10110 확장 판", () => {
@@ -88,6 +89,8 @@ describe("HC10110 확장 판", () => {
       /\$(으로|로)(으로|로)/,
       /다다\./,
       /했다\.다/,
+      /잘못 하여/,
+      /계수이 /,
     ];
     const bad: string[] = [];
     for (const { f, items } of xDrafts)
@@ -204,6 +207,146 @@ describe("HC10110 확장 판", () => {
     ).toEqual(
       sameKeys(spec("remainder-by-a-difference-of-cubes"), k3(-1, -3, -4, 3)),
     );
+    // 독립 검토(다) 2 · (나) 3 · (가) 1·2: 부호 · 옮김 · 배수 · 상수를 더한 것도 같은 열쇠다.
+    // 대칭 사차식: 대칭축을 옮기고 k를 2배, 묻는 곳만 다른 것
+    expect(tw("symmetry-doubles-the-factors~2", 1, 2, 0, -1, 3, 4)).toEqual(
+      tw("symmetry-doubles-the-factors~2", -2, 6, 2, 1, -5, 0),
+    );
+    // 세 근이 같은 꼴이면(옮김 · 뒤집음) 같은 열쇠: (x+1)²(x+4)와 (x+4)²(x+1)
+    expect(tw("when-the-remainder-is-constant~2", -1, -1, -4, 3)).toEqual(
+      tw("when-the-remainder-is-constant~2", -4, -4, -1, 5),
+    );
+    // 공통 나머지 삼차식: 뒤집고 식 전체의 부호를 바꾼 것
+    expect(tw("equal-remainders-give-the-quotient~2", 3, -3, -1, 1)).toEqual(
+      tw("equal-remainders-give-the-quotient~2", 3, 3, 1, -1),
+    );
+  });
+
+  it("공개 문항과 겹침: 늘린 문항의 열쇠는 같은 유형의 공개 문항 열쇠와 겹치지 않는다", () => {
+    const bad: string[] = [];
+    for (const { f } of xDrafts) {
+      if (!f.high.base) continue;
+      const base = v1.find((b) => b.id === f.high.base);
+      if (!base) continue;
+      const pub = new Set(
+        base.high.spec.args.flatMap((a) => twinKeys(f.high.spec, a as never[])),
+      );
+      for (const a of f.high.spec.args)
+        for (const k of twinKeys(f.high.spec, a as never[]))
+          if (pub.has(k)) bad.push(`${f.id} ${JSON.stringify(a)}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("제곱의 나머지가 허락하는 가장 큰 값: 오답의 값은 그 설명대로 계산한 값이다", () => {
+    const rows = made("largest-value-from-a-square~2");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const { a, m } of rows) {
+      const [r, s, u, v, t] = a;
+      const d = s - r;
+      const [wr, ws] = [(t - s) / d, (t - r) / d];
+      const base = (t - r) * (t - s);
+      const out = base + ws * v + wr * u;
+      const rules: [RegExp, number][] = [
+        [/모두 양수로만/, base + ws * v - wr * u],
+        [/모두 음수로만/, base - ws * v + wr * u],
+        [/이차항이 있는 부분을 더하지/, ws * v + wr * u],
+        [/이차항이 있는 부분을 두 번/, out + base],
+        [/제곱한 값을/, base + ws * v * v - wr * u * u],
+        [/만 더했다/, base + ws * v],
+        [/의 항을 두 번/, out + wr * u],
+      ];
+      expect(m.answer).toBe(`$${out}$`);
+      for (const [w, why] of m.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(String(why)));
+        expect(rule, String(why)).toBeDefined();
+        expect(Number(w), `${a} ${why}`).toBe(rule![1]);
+      }
+    }
+  });
+
+  it("공통인 인수가 있는 두 이차식: 오답의 식은 그 설명대로 계산한 식이다", () => {
+    for (const { a, m } of made("two-quadratics-sharing-a-factor")) {
+      const [r, s, t, mm, b, n] = a;
+      const R1 = (x: number) => mm * x + b;
+      const R2 = (x: number) => n * x + (mm * s + b - n * s);
+      const left = R2(t) - R1(t);
+      const form = (k: number) => (x: number) => k * (x - r) * (x - s) + R1(x);
+      const vs = [R1(r), R1(s), R2(t)];
+      const xs = [-r, -s, -t];
+      // 세 점 (-r, vs0), (-s, vs1), (-t, vs2)를 지나는 이차 이하의 식(라그랑주)
+      const flip = (x: number) =>
+        xs.reduce(
+          (sum, xi, i) =>
+            sum +
+            vs[i] *
+              xs.reduce(
+                (p, xj, j) => (j === i ? p : (p * (x - xj)) / (xi - xj)),
+                1,
+              ),
+          0,
+        );
+      const rules: [RegExp, (x: number) => number][] = [
+        [/첫 나머지를 그대로/, R1],
+        [/둘째 나머지를 그대로/, R2],
+        [/부호를 반대로 계산/, form(-left / ((t - r) * (t - s)))],
+        [/나누는 것을 빠뜨렸다/, form(left / (t - r))],
+        [/대입하는 \$x\$의 부호를 반대로/, flip],
+      ];
+      for (const [w, why] of m.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(String(why)));
+        expect(rule, String(why)).toBeDefined();
+        for (const x of [-2, 0, 3])
+          expect(at(E(String(w)), "x", x), `${a} ${why} x=${x}`).toBeCloseTo(
+            rule![1](x),
+          );
+      }
+    }
+  });
+
+  it("보기에 두 값만 넣어서는 정답 하나만 남지 않는다(두 값은 맞고 다른 조건만 어긴 보기가 있다)", () => {
+    for (const { a, m } of made("quotient-chain-then-a-linear")) {
+      const [r, u, , s, w] = a;
+      const pass = (m.wrong ?? []).filter(([p]) => {
+        const P = E(String(p));
+        return at(P, "x", r) === u && at(P, "x", s) === w;
+      });
+      expect(pass.length, String(a)).toBeGreaterThan(0);
+    }
+    for (const { a, m } of made("powers-over-a-square-and-a-linear")) {
+      const [n, k, p] = a;
+      const F = E(`x^{${n}}${p > 0 ? "+" : ""}${p}x^{${k}}`);
+      const pass = (m.wrong ?? []).filter(([q]) => {
+        const P = E(String(q));
+        return [1, -1].every((x) => at(P, "x", x) === at(F, "x", x));
+      });
+      expect(pass.length, String(a)).toBeGreaterThan(0);
+    }
+  });
+
+  it("지면에 «xx(» 꼴이 없고, 갈래 이름의 조사가 받침에 맞는다", () => {
+    const bad: string[] = [];
+    for (const { f, items } of xDrafts)
+      for (const [v, d] of items.entries()) {
+        const note = [...f.high.notes.values()][v];
+        const text = [
+          d.content,
+          d.solution,
+          JSON.stringify(d.rubric ?? ""),
+          ...(note?.distractors ?? []),
+        ].join("\n");
+        if (/(?<![a-z\\])xx\(/.test(text)) bad.push(`${f.id} ${v + 1} xx(`);
+        // 늘린 공개 유형(~2)의 갈래 이름은 공개한 판과 같아야 갈래 상한을 함께 센다 — 공용 kit.ts의 `sign`이 지은
+        // 이름이라 여기서는 새 유형만 본다(보고서에 적음).
+        const branch = f.high.base ? "" : String(note?.branch ?? "");
+        const m = branch.match(/([가-힣])(이|가) (양수|음수)/);
+        if (m) {
+          const c = m[1].charCodeAt(0) - 0xac00;
+          if ((c % 28 !== 0) !== (m[2] === "이"))
+            bad.push(`${f.id} ${v + 1} ${branch}`);
+        }
+      }
+    expect(bad).toEqual([]);
   });
 });
 

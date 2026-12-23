@@ -36,7 +36,7 @@ import {
 import { P, lin, sgn, wrap } from "../mp";
 import { spec, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
-import { sign, tail } from "./kit";
+import { tail } from "./kit";
 import { C, L, V, X, chain, expand, run, value } from "./linear";
 import {
   distinct,
@@ -60,6 +60,23 @@ const FACTOR = "m3-02-02-c2";
 const ab = (r: number) => V("a").times(r).plus(V("b")).tex;
 /** 식에서 수 k를 뺀 식 */
 const less = (a: ReturnType<typeof E>, k: number) => plus(a, E(`${-k}`));
+/**
+ * 풀이 갈래의 이름: 어떤 값의 부호. 공용 kit.ts의 `sign`은 «계수이 음수»처럼 조사를 맞추지 않아(독립 검토 (라)),
+ * 이 차시에서는 받침을 보고 «이/가»를 고른다(공용 틀은 고치지 않는다).
+ */
+function sign(v: number, name: string): string {
+  const last = name.charCodeAt(name.length - 1);
+  const batchim =
+    last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0;
+  return `${name}${batchim ? "이" : "가"} ${v > 0 ? "양수" : "음수"}`;
+}
+/** 식 글 t를 빼는 글: 항이 하나면 괄호 없이(«-(2x)» 대신 «-2x», 독립 검토 (다) 2.3: 269) */
+const minus = (t: string) =>
+  /[+-]/.test(t.slice(1))
+    ? `-(${t})`
+    : t.startsWith("-")
+      ? `+${t.slice(1)}`
+      : `-${t}`;
 /** 오답 목록에서 정답 · 서로 겹치는 것을 걷는다(글로 견준다). */
 function clean(
   answer: string,
@@ -89,7 +106,10 @@ function twoValues(r: number, u: number, s: number, v: number) {
     ],
     [
       texOf([u - v, u - (u - v) * r]),
-      "일차항의 계수를 구할 때 두 나머지의 차를 대입한 값의 차로 나누지 않았다.",
+      // 대입한 값의 차가 ±1이면 나누지 않아도 같으므로, 그때 이 값은 빼는 순서를 어긋나게 한 것이다(독립 검토 (가) 4).
+      Math.abs(r - s) === 1
+        ? "두 나머지의 차와 대입한 값의 차를 구할 때 빼는 순서를 다르게 하여 일차항의 계수의 부호가 반대가 되었다."
+        : "일차항의 계수를 구할 때 두 나머지의 차를 대입한 값의 차로 나누지 않았다.",
     ],
     [
       texOf([m, u + m * r]),
@@ -162,7 +182,7 @@ function cube4(n: number, m: number, p: number, e: number) {
     ],
     [
       `${4 * (R[0] + R[1]) + R[2]}`,
-      "지수를 줄일 때 곱하는 $4$를 한 번 더 곱했다.",
+      `$x^${n}$과 $x^${m}$을 줄인 나머지의 계수에 모두 $4$를 한 번 더 곱했다.`,
     ],
     [`${R[0] - R[1] + R[2]}`, "$a+b+c$ 대신 $a-b+c$를 계산했다."],
     [`${R[0] + R[1]}`, "상수항을 빠뜨렸다."],
@@ -221,8 +241,10 @@ function twoSq(
   const G1 = [p, p * r + q, m, m * r + b];
   return {
     ans,
-    key: G1.join(","),
-    flip: [-G1[0], G1[1], -G1[2], G1[3]].join(","),
+    // 열쇠는 삼차항 · 이차항만 본다 — 일차 이하의 식을 더한 것은 같은 판단이다(독립 검토 (다) 2: 321을 뒤집으면
+    // 316의 답에 일차식을 더한 것).
+    key: G1.slice(0, 2).join(","),
+    flip: [-G1[0], G1[1]].join(","),
     R2,
     wrong,
   };
@@ -302,14 +324,15 @@ function twice(cs: readonly number[], a: number) {
   const r2 = value(Q1, a);
   return { Q1, r1, r2, ans: [r2, r1 - a * r2] };
 }
-/** f(y+a)의 계수와 -f(-y+a)… 가운데 작은 글(평행이동과 x를 -x로 바꾼 것을 지운 열쇠) */
+/**
+ * f(y+a)의 계수와 -f(-y+a)… 가운데 작은 글(평행이동과 x를 -x로 바꾼 것을 지운 열쇠). 상수항은 넣지 않는다 —
+ * 상수만 다른 것은 같은 문항이다(독립 검토 (나) 4: 143과 145).
+ */
 function around(cs: readonly number[], a: number): string {
   const G = P.coef(cs).put("x", X.plus(a));
-  const g = Array.from(
-    { length: G.deg() + 1 },
-    (_, i) => G.at("x", G.deg() - i).n,
-  );
-  const flip = g.map((c, i) => -c * (-1) ** (g.length - 1 - i));
+  const g = Array.from({ length: G.deg() }, (_, i) => G.at("x", G.deg() - i).n);
+  // g[i]는 y^(차수-i)의 계수다.
+  const flip = g.map((c, i) => -c * (-1) ** (G.deg() - i));
   return least(g.join(","), flip.join(","));
 }
 const power2 = (a: number) => poly([1, -2 * a, a * a]);
@@ -346,8 +369,14 @@ function shared(
       form(-a).tex,
       `$f(${t})$의 식에서 $a$의 계수 $${P1}$의 부호를 반대로 계산했다.`,
     ],
-    [bad, `$a$를 구할 때 $${t - s}$로 나누지 않았다.`],
-    [csTex(quad([-r, -s, -t], vs)), "세 근의 부호를 반대로 보았다."],
+    [
+      bad,
+      `$a$의 계수 $${wrap(t - r)}\\times ${wrap(t - s)}$에서 $${wrap(t - r)}$로만 나누고 $${wrap(t - s)}$로 나누는 것을 빠뜨렸다.`,
+    ],
+    [
+      csTex(quad([-r, -s, -t], vs)),
+      "세 함숫값은 바르게 구했으나 $R(x)$를 정할 때 대입하는 $x$의 부호를 반대로 썼다.",
+    ],
   ]);
   return { R1, R2, vs, a, ans, wrong };
 }
@@ -408,7 +437,7 @@ function cubeRest(n: number, k: number, a: number, c: number, j: number) {
           `$x^2=(${D})${j ? "+x-1" : "-x-1"}$이므로 $x^2$을 $${D}$로 나눈 나머지는 $${j ? "x-1" : "-x-1"}$이다.`,
         ]
       : []),
-    `따라서 $x^{${n}}$, $x^{${k}}$을 나눈 나머지는 각각 $${texOf(rn)}$, $${texOf(rk)}$이고, 구하는 나머지는 $${texOf(ans)}$이다.`,
+    `따라서 $x^{${n}}$, $x^{${k}}$을 나눈 나머지는 ${texOf(rn) === texOf(rk) ? `모두 $${texOf(rn)}$` : `각각 $${texOf(rn)}$, $${texOf(rk)}$`}이고, 구하는 나머지는 $${texOf(ans)}$이다.`,
   ];
   return { F, D, ans, lines };
 }
@@ -427,7 +456,20 @@ function chainExt(r: number, u: number, v: number, s: number, w: number) {
     const left = w - value(R, s);
     return left % den === 0 ? texOf(form(left / den, R)) : undefined;
   };
+  // 앞의 둘은 두 값 f(r)=u, f(s)=w는 맞고 Q(x)의 조건만 어긴 잘못이다 — 보기에 두 값을 넣기만 해서는 정답만
+  // 남지 않게 맨 앞에 둔다(독립 검토 (다) 2.1).
+  const pass = [
+    [
+      fit(C(u), d2),
+      `$Q(x)$를 나눈 나머지 조건을 쓰지 않고 $(${L(r)})^2$으로 나눈 나머지를 $${u}$로 보았다.`,
+    ],
+    [
+      fit(C(-v, u + v * r), d2),
+      `$Q(x)$를 나눈 나머지 $${v}$의 부호를 반대로 써서 $(${L(r)})^2$으로 나눈 나머지를 $${C(-v, u + v * r).tex}$로 보았다.`,
+    ],
+  ] as const;
   const wrong = clean(texOf(ans), [
+    ...pass,
     [
       fit(C(u + v), d2),
       `몫의 나머지 $${v}$를 $f(x)$의 나머지에 그대로 더해 $(${L(r)})^2$으로 나눈 나머지를 $${u + v}$로 보았다.`,
@@ -441,9 +483,15 @@ function chainExt(r: number, u: number, v: number, s: number, w: number) {
       `$a$를 구할 때 $f(${s})$와 $(${L(r)})^2$으로 나눈 나머지의 값의 차를 거꾸로 빼었다.`,
     ],
     [R1.tex, `$(${L(r)})^2$으로 나눈 나머지를 그대로 답으로 썼다.`],
-    [fit(R1, s - r), `$a$의 계수를 $${s - r}$로 계산하였다.`],
+    [
+      fit(R1, s - r),
+      `$a$의 계수를 구할 때 $${wrap(s - r)}^2$을 제곱하지 않고 $${s - r}$로 계산하였다.`,
+    ],
   ]);
-  return { k, R1, ans, wrong };
+  const passing = pass.filter(
+    ([w]) => w !== undefined && w !== texOf(ans),
+  ).length;
+  return { k, R1, ans, wrong, passing };
 }
 /** x^n+px^k를 (x-1)²(x+1)로 나눈 나머지 · 오답 */
 function powSq(n: number, k: number, p: number) {
@@ -464,7 +512,20 @@ function powSq(n: number, k: number, p: number) {
   if (!ans) return undefined;
   const a = ans[0];
   const R1 = at1(Q1);
+  // 앞의 둘은 f(1), f(-1)은 맞고 (x-1)²으로 나눈 나머지만 틀린 잘못이다 — x=-1을 보기에 넣기만 해서는 정답만
+  // 남지 않게 맨 앞에 둔다(독립 검토 (다) 2.1).
+  const pass = [
+    [
+      csTex(solve1(n - 1 + p * (k - 1), f1)),
+      "$x^m-1$을 $x-1$로 나눈 몫에 $x=1$을 대입한 값을 $m-1$로 보았다.",
+    ],
+    [csTex(solve1(1 + p, f1)), "$Q(1)$ 대신 $Q(0)$의 값을 썼다."],
+  ] as const;
+  const passing = pass.filter(
+    ([w]) => w !== undefined && w !== texOf(ans),
+  ).length;
   const wrong = clean(texOf(ans), [
+    ...pass,
     [
       csTex(solve1(Q1, -((-1) ** n) + p * (-1) ** k)),
       `$x^{${n}}$에 $x=-1$을 대입한 값의 부호를 잘못 보았다.`,
@@ -472,10 +533,6 @@ function powSq(n: number, k: number, p: number) {
     [
       csTex(solve1(Q1, (-1) ** n - p * (-1) ** k)),
       `$x^{${k}}$에 $x=-1$을 대입한 값의 부호를 잘못 보았다.`,
-    ],
-    [
-      csTex(solve1(n - 1 + p * (k - 1), f1)),
-      "$x^m-1$을 $x-1$로 나눈 몫에 $x=1$을 대입한 값을 $m-1$로 보았다.",
     ],
     [R1.tex, "$(x-1)^2$으로 나눈 나머지를 그대로 답으로 썼다."],
     [
@@ -493,7 +550,7 @@ function powSq(n: number, k: number, p: number) {
     const G = expand([1, 1]).times(b).plus(R1);
     return [2, 1, 0].map((e) => G.at("x", e).n);
   }
-  return { F, Q1, R1, f1, a, ans, wrong };
+  return { F, Q1, R1, f1, a, ans, wrong, passing };
 }
 
 const drafted: readonly HighSpec[] = [
@@ -535,7 +592,8 @@ const drafted: readonly HighSpec[] = [
           (twoValues(r, u, s, v).wrong.length < 4 && "오답이 겹침")
         );
       },
-      count: 8,
+      // 판단이 같은 묶음은 다섯까지(총괄 2). 두 갈래에 갈래 상한(절반)이 걸려 넷이다. 아래 «넷»도 같은 까닭이다.
+      count: 4,
       twin: (r, u, s, v) => shape([r, s], [u, v]),
       same: (r, u, s, v) => [points([r, s], [u, v])],
     },
@@ -617,7 +675,7 @@ const drafted: readonly HighSpec[] = [
           (!distinct([r, ...ins]) && "오답이 겹침")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, m, b, a) =>
         `${Math.abs(a)}|${m * r + b}|${Math.abs(m)}|${Math.abs(r - s)}`,
       same: (r, s, m, b) => [points([r, s], [m * r + b, m * s + b])],
@@ -713,7 +771,7 @@ const drafted: readonly HighSpec[] = [
           (Math.abs(l![0]) + Math.abs(l![1]) > 300 && "값이 큼")
         );
       },
-      count: 8,
+      count: 4,
       twin: (n, k, a, c, j) => {
         const [r, s] = PAIRS[j];
         const f = (x: number) => x ** n + a * x ** k + c;
@@ -786,10 +844,13 @@ const drafted: readonly HighSpec[] = [
           (r >= s && "같은 문항(순서)") ||
           (t === r || t === s ? "세 번째 근이 겹침" : false) ||
           (Math.abs(a) > 60 || Math.abs(b) > 60 ? "값이 큼" : false) ||
-          (a + b === 0 && "답이 0")
+          (a + b === 0 && "답이 0") ||
+          // 근 하나가 1이면 f(1)=0에서 a+b가 바로 나와 다른 근의 조건을 쓰지 않는다(독립 검토 (가) 3).
+          ((r === 1 || s === 1) && "근 1 하나로 답이 나옴")
         );
       },
-      count: 8,
+      // 판단이 같은 묶음은 다섯까지(총괄 2). 두 갈래에 갈래 상한(절반)이 걸려 넷이다.
+      count: 4,
       twin: (r, s, p) => {
         const t = -p - r - s;
         const key = (x: number, y: number, z: number) => {
@@ -887,7 +948,7 @@ const drafted: readonly HighSpec[] = [
           (Math.abs(w) > 150 || Math.abs(f(q)) > 150 ? "값이 큼" : false)
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, t, w) => points([r, s, t], [0, 0, w]),
       same: (r, s, t, w) => [points([r, s, t], [0, 0, w])],
     },
@@ -906,19 +967,20 @@ const drafted: readonly HighSpec[] = [
           [
             `$f(${r})=0$, $f(${s})=0$이므로 인수정리에 의해 $f(x)$는 $${chain([r, s])}$로 나누어떨어진다. 최고차항의 계수가 $1$인 삼차식이므로 $f(x)=${chain([r, s])}(x-c)$로 놓을 수 있다.`,
             `인수정리로 $f(x)$가 $${chain([r, s])}$로 나누어떨어짐만 밝혔다.`,
-            `$f(x)=${chain([r, s])}(x+k)$로 놓고 상수 $k$를 구해도 된다.`,
+            // 독립 검토 (가) 9: 계수를 문자로 놓고 연립하는 풀이도 같은 점수를 받는다.
+            `$f(x)=${chain([r, s])}(x+k)$로 놓고 상수 $k$를 구해도 된다. $f(x)=x^3+px^2+qx+d$로 놓고 주어진 세 값을 대입한 세 식을 세웠으면 이 기준의 점수를 준다.`,
             `$f(x)=${chain([r, s])}(ax+b)$로 놓고 최고차항의 계수가 $1$임을 쓰지 않아 미지수를 정하지 못했다.`,
           ],
           [
             `$f(${t})=${w}$에서 $${wrap(t - r)}\\times ${wrap(t - s)}\\times (${t}-c)=${w}$이므로 $${t}-c=${w / P1}$, $c=${c}$이다.`,
             `$f(${t})=${w}$을 대입한 식을 세웠으나 $c$를 구하지 않았다.`,
-            `$f(x)$를 전개한 식에 $x=${t}$를 대입하여 $c$를 구해도 된다.`,
+            `$f(x)$를 전개한 식에 $x=${t}$를 대입하여 $c$를 구해도 된다. 계수를 문자로 놓은 세 식을 연립하여 $f(x)$의 계수를 모두 구했으면 이 기준의 점수를 준다.`,
             `$${t}-c$를 $c-${wrap(t)}$로 잘못 옮겨 $c=${c2}$로 구하였다.`,
           ],
           [
             `$f(x)=${chain([r, s, c])}$이므로 나머지정리에 의해 구하는 나머지는 $f(${q})=${wrap(q - r)}\\times ${wrap(q - s)}\\times ${wrap(q - c)}=${out}$이다.`,
             `나머지정리에 의해 $f(${q})$를 구하면 됨을 썼으나 값을 구하지 않았다.`,
-            `$f(x)$를 전개한 뒤 조립제법으로 $${L(q)}$로 나누어 나머지를 구해도 된다.`,
+            `$f(x)$를 전개한 뒤 $${L(q)}$로 직접 나누거나 조립제법으로 나누어 나머지를 구해도 된다.`,
             `$${L(q)}$로 나눈 나머지를 $f(${-q})=${f(-q)}$로 계산하였다.`,
           ],
           `따라서 구하는 나머지는 $${out}$이다.`,
@@ -970,7 +1032,7 @@ const drafted: readonly HighSpec[] = [
         (r === s && "같은 근") ||
         (Math.abs(u - v * r) > 40 && "값이 큼") ||
         (u - v * r === 0 && "상수항이 0"),
-      count: 8,
+      count: 4,
       twin: (r, s, u, v) => least(`${r - s}|${u}|${v}`, `${s - r}|${u}|${-v}`),
       same: (r, s, u, v) => [points([r, s], [u, u + v * (s - r)])],
     },
@@ -995,7 +1057,8 @@ const drafted: readonly HighSpec[] = [
             `$${chain([r, s])}P(x)$는 $${expand([r, s]).tex}$로 나누어떨어지고 $${part}$는 일차식이므로 구하는 나머지는 이를 전개한 $${texOf(ans)}$이다.`,
             `나머지가 $${part}$임을 밝혔으나 전개하여 정리하지 않았다.`,
             `$f(x)$의 나머지를 $ax+b$로 놓고 $x=${r}$, $x=${s}$를 대입하여 $a$, $b$를 구해도 된다.`,
-            `전개할 때 상수항을 $${u + v * r}$로 계산하였다.`,
+            // 독립 검토 (가) 9: 값만 적지 않고 까닭(괄호 앞의 수를 상수항에 곱할 때 부호를 반대로 함)을 적는다.
+            `$${v === 1 ? "" : v === -1 ? "-" : v}${lin(r)}$을 전개할 때 $${v}$와 $${-r}$의 곱의 부호를 반대로 하여 상수항을 $${u + v * r}$로 계산하였다.`,
           ],
           `따라서 구하는 나머지는 $${texOf(ans)}$이다.`,
         ],
@@ -1065,10 +1128,12 @@ const drafted: readonly HighSpec[] = [
         );
       },
       count: 8,
+      // 세 나머지에 같은 수를 더한 것은 답의 상수항만 바뀌는 같은 문항이다(독립 검토 (가) 1: 81과 83).
       twin: (rs, cs) =>
         shape(
           rs,
           rs.map((x) => evalAt(cs, x)),
+          true,
         ),
       same: (rs, cs) => [
         points(
@@ -1158,11 +1223,13 @@ const drafted: readonly HighSpec[] = [
           (wrong.length < 4 && "오답이 겹침")
         );
       },
-      count: 8,
+      count: 4,
+      // 다시 나눌 식에 상수만 더한 것은 같은 문항이다(독립 검토 (나) 4: 87과 93).
       twin: (rs, cs) =>
         shape(
           rs.slice(0, 2),
           rs.slice(0, 2).map((x) => evalAt(cs, x)),
+          true,
         ),
       same: (rs, cs) => [
         points(
@@ -1240,7 +1307,7 @@ const drafted: readonly HighSpec[] = [
           (cs.some((c) => Math.abs(c) > 40) && "값이 큼")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, t, m, b, k) => {
         const w = k * (t - r) * (t - s) + m * t + b;
         return shape([r, s, t], [m * r + b, m * s + b, w]);
@@ -1315,7 +1382,7 @@ const drafted: readonly HighSpec[] = [
           (Math.abs(l![0]) > 40 || Math.abs(l![1]) > 40 ? "값이 큼" : false)
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, u, s, v, k) => shape([r, s], [u, v], false, [k]),
       same: (r, u, s, v) => [points([r, s], [u, v])],
     },
@@ -1414,7 +1481,7 @@ const drafted: readonly HighSpec[] = [
           (Math.abs(w) > 150 || Math.abs(f(q)) > 150 ? "값이 큼" : false)
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, m, b, t, w) => points([r, s, t], [m * r + b, m * s + b, w]),
       same: (r, s, m, b, t, w) => [
         points([r, s, t], [m * r + b, m * s + b, w]),
@@ -1436,13 +1503,14 @@ const drafted: readonly HighSpec[] = [
           [
             `삼차식을 이차식으로 나눈 몫은 일차식이고 $f(x)$의 최고차항의 계수가 $1$이므로 몫을 $x-c$로 놓으면 $f(x)=${chain([r, s])}(x-c)${tail(R)}$이다.`,
             `몫을 일차식으로 놓았으나 최고차항의 계수가 $1$임을 쓰지 않았다.`,
-            `$f(x)-(${R.tex})$가 $${chain([r, s])}$로 나누어떨어짐을 써서 $f(x)-(${R.tex})=${chain([r, s])}(x-c)$로 놓아도 된다.`,
+            // 독립 검토 (나) 6: 몫 x-c를 쓰지 않고 계수를 문자로 놓아 연립하는 풀이도 같은 점수를 받는다.
+            `$f(x)${minus(R.tex)}$가 $${chain([r, s])}$로 나누어떨어짐을 써서 $f(x)${minus(R.tex)}=${chain([r, s])}(x-c)$로 놓아도 된다. $f(x)=x^3+px^2+qx+d$로 놓고 $x=${r}$, $x=${s}$에서의 값(나머지의 값)과 $f(${t})=${w}$으로 세 식을 세웠으면 이 기준의 점수를 준다.`,
             `나머지를 빠뜨리고 $f(x)=${chain([r, s])}(x-c)$로 놓았다.`,
           ],
           [
             `$f(${t})=${w}$에서 $${wrap(t - r)}\\times ${wrap(t - s)}\\times (${t}-c)${sgn(Rt)}=${w}$이므로 $${t}-c=${(w - Rt) / P1}$, $c=${c}$이다.`,
             `$f(${t})=${w}$을 대입한 식을 세웠으나 $c$를 구하지 않았다.`,
-            `$f(x)$를 전개한 식에 $x=${t}$를 대입하여 $c$를 구해도 된다.`,
+            `$f(x)$를 전개한 식에 $x=${t}$를 대입하여 $c$를 구해도 된다. 계수를 문자로 놓은 세 식을 연립하여 $f(x)$의 계수를 모두 구했으면 이 기준의 점수를 준다.`,
             `$f(${t})$를 계산할 때 나머지에 $x=${t}$를 대입한 값 $${Rt}$를 빠뜨렸다.`,
           ],
           [
@@ -1511,7 +1579,7 @@ const drafted: readonly HighSpec[] = [
           (ans.some((v) => Math.abs(v) > 60) && "값이 큼")
         );
       },
-      count: 8,
+      count: 4,
       // f(y+a)의 계수(평행이동을 지운다). x를 -x로 바꾼 -f(-x)는 그 계수의 짝수 번째 부호를 바꾼 것이다.
       twin: (cs, a) => around(cs, a),
       same: (cs, a) => [`sq:${around(cs, a)}`],
@@ -1529,20 +1597,21 @@ const drafted: readonly HighSpec[] = [
           `$f(x)$를 $${L(a)}$로 나눈 몫을 $Q(x)$, $Q(x)$를 다시 $${L(a)}$로 나눈 몫을 $P(x)$라 한다.`,
           [
             `조립제법으로 $f(x)$를 $${L(a)}$로 나누면 몫은 $Q(x)=${Q1.tex}$, 나머지는 $f(${a})=${r1}$이다.`,
-            `조립제법으로 $f(x)$를 $${L(a)}$로 나누는 표를 세웠으나 몫과 나머지를 끝까지 구하지 않았다.`,
-            `나머지정리로 $f(${a})=${r1}$을 구하고 몫은 직접 나누어 구해도 된다.`,
+            // 조립제법은 HC10106에서 배운다. 직접 나눈 풀이도 같은 점수를 받게 짝을 맞춘다(총괄 1 · 독립 검토 (나) 6).
+            `$f(x)$를 $${L(a)}$로 나누는 계산(조립제법 또는 직접 나눗셈)을 시작했으나 몫과 나머지를 끝까지 구하지 않았다.`,
+            `조립제법 대신 $f(x)$를 $${L(a)}$로 직접 나누거나, 나머지정리로 $f(${a})=${r1}$을 구하고 몫을 직접 나누어 구해도 같은 점수를 준다. $f(x)$를 $(${L(a)})^2$을 전개한 식으로 바로 나누었으면 이 기준과 다음 두 기준의 점수를 모두 준다.`,
             `조립제법에서 $${-a}$를 써서 $f(${-a})=${evalAt(cs, -a)}$을 나머지로 구하였다.`,
           ],
           [
             `$Q(x)$를 다시 $${L(a)}$로 나누면 나머지는 $Q(${a})=${r2}$이므로 $Q(x)=${lin(a)}P(x)${sgn(r2)}$이다.`,
             `$Q(x)$를 다시 $${L(a)}$로 나누어야 함을 썼으나 나머지를 구하지 않았다.`,
-            `$f(x)$를 $(${L(a)})^2$을 전개한 식으로 직접 나누어 몫과 나머지를 구해도 된다.`,
+            `$Q(x)$를 $${L(a)}$로 조립제법 대신 직접 나누어 나머지 $${r2}$를 구해도 같은 점수를 준다. $f(x)$를 $(${L(a)})^2$을 전개한 식으로 직접 나누어 몫과 나머지를 구해도 된다.`,
             `$Q(x)$ 대신 $f(x)$를 한 번 더 $${L(a)}$로 나눈 것으로 보아 두 번째 나머지를 $${r1}$로 썼다.`,
           ],
           [
             `$f(x)=${lin(a)}Q(x)${sgn(r1)}=(${L(a)})^2P(x)${r2 > 0 ? "+" : ""}${part}$이므로 구하는 나머지는 $${part}$를 전개한 $${ansTex}$이다.`,
             `$f(x)=(${L(a)})^2P(x)${r2 > 0 ? "+" : ""}${part}$로 나타냈으나 나머지를 전개하지 않았다.`,
-            `나머지를 $px+q$로 놓고 $f(x)-(px+q)$가 $(${L(a)})^2$으로 나누어떨어지도록 $p$, $q$를 정해도 된다.`,
+            `나머지를 $px+q$로 놓고 $f(x)-(px+q)$가 $(${L(a)})^2$으로 나누어떨어지도록 $p$, $q$를 정하거나, $(${L(a)})^2$을 전개한 식으로 직접 나눈 나머지를 써도 된다.`,
             `나머지를 $${texOf([r2, r1])}$로 썼다.`,
           ],
           `따라서 구하는 나머지는 $${ansTex}$이다.`,
@@ -1569,7 +1638,8 @@ const drafted: readonly HighSpec[] = [
   spec<[number, number, number, number, number, number]>({
     key: "two-quadratics-sharing-a-factor",
     format: "객관식",
-    difficulty: "심화하",
+    // 독립 검토(나) 9: 둘째 나머지에 값 하나를 넣는 것 말고는 응용인 quadratic-remainder-then-a-linear와 같아 응용으로 둔다.
+    difficulty: "응용",
     title: "공통인 인수가 있는 두 이차식으로 나눈 나머지",
     ability: "problem_solving",
     plan: "두 나누는 식의 공통인 근에서 나머지가 같음을 보고, 세 근에서의 값으로 삼차식으로 나눈 나머지를 정한다.",
@@ -1608,7 +1678,7 @@ const drafted: readonly HighSpec[] = [
           (sh.wrong.length < 4 && "오답이 겹침")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, t, m, b, n) => {
         const sh = shared(r, s, t, m, b, n)!;
         return shape([r, s, t], sh.vs);
@@ -1631,8 +1701,8 @@ const drafted: readonly HighSpec[] = [
         answer: `$${texOf(ans)}$`,
         steps: [
           `$${expand([r, s]).tex}=${chain([r, s])}$, $${expand([s, t]).tex}=${chain([s, t])}$이므로 두 나누는 식은 $${L(s)}$를 함께 인수로 갖는다. 두 나머지에 $x=${s}$를 대입하면 모두 $${vs[1]}$이므로 $f(${s})=${vs[1]}$이고, $f(${r})=${vs[0]}$, $f(${t})=${vs[2]}$이다.`,
-          `$f(x)$를 $${chain([r, s, t])}$로 나눈 나머지를 $R(x)$라 하면, 몫의 부분은 $${chain([r, s])}$로 나누어떨어지므로 $R(x)$를 $${chain([r, s])}$로 나눈 나머지는 $${R1.tex}$이다. 따라서 $R(x)=a${chain([r, s])}${tail(R1)}$로 놓을 수 있다.`,
-          `$f(${t})=R(${t})=${vs[2]}$에서 $${(t - r) * (t - s)}a${sgn(value(R1, t))}=${vs[2]}$이므로 $a=${a}$이고, 구하는 나머지는 $${texOf(ans)}$이다.`,
+          `$f(x)$를 $${chain([r, s, t])}$로 나눈 몫을 $Q(x)$, 나머지를 $R(x)$라 하면 $f(x)=${chain([r, s, t])}Q(x)+R(x)$이다. $${chain([r, s, t])}Q(x)$는 $${chain([r, s])}$로 나누어떨어지므로 $R(x)$를 $${chain([r, s])}$로 나눈 나머지는 $f(x)$의 나머지와 같은 $${R1.tex}$이다. 따라서 $R(x)=a${chain([r, s])}${tail(R1)}$로 놓을 수 있다.`,
+          `$f(${t})=R(${t})=${vs[2]}$에서 $${wrap(t - r)}\\times ${wrap(t - s)}\\times a${sgn(value(R1, t))}=${vs[2]}$, 즉 $${(t - r) * (t - s)}a${sgn(value(R1, t))}=${vs[2]}$이므로 $a=${a}$이고, 구하는 나머지는 $${texOf(ans)}$이다.`,
         ],
         wrong,
       };
@@ -1664,11 +1734,12 @@ const drafted: readonly HighSpec[] = [
   spec<[number, number, number, number]>({
     key: "remainder-of-f-of-x-squared",
     format: "객관식",
-    difficulty: "심화하",
+    // 독립 검토(나) 9: f(x²)에 근을 넣는 판단 하나뿐이라 응용으로 둔다(총괄 4).
+    difficulty: "응용",
     title: "f(x²)을 이차식으로 나눈 나머지",
     ability: "understanding",
     plan: "f(x²)에 나누는 식의 두 근을 넣으면 f(r²), f(s²)이 되고, 이 값은 주어진 나머지에서 얻는다.",
-    why: "x² 자리에 들어가는 값을 가려 주어진 나머지와 잇고, 두 값으로 나머지를 다시 지어야 한다.",
+    why: "$x^2$ 자리에 들어가는 값을 가려 주어진 나머지와 잇고, 두 값으로 나머지를 다시 지어야 한다.",
     concepts: [1, 3],
     pre: [FACTOR, SYSTEM],
     prompt:
@@ -1694,7 +1765,7 @@ const drafted: readonly HighSpec[] = [
           (wrong.length < 4 && "오답이 겹침")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, m, b) => shape([r, s], [m * r * r + b, m * s * s + b]),
       same: (r, s, m, b) => [
         points([r * r, s * s], [m * r * r + b, m * s * s + b]),
@@ -1732,7 +1803,8 @@ const drafted: readonly HighSpec[] = [
   spec<[number, number, number, number]>({
     key: "remainder-of-the-square-of-f",
     format: "단답형",
-    difficulty: "심화하",
+    // 독립 검토(다) 2.4: 두 값을 제곱해 일차식을 정하면 끝나 응용으로 둔다(총괄 4).
+    difficulty: "응용",
     title: "{f(x)}²을 이차식으로 나눈 나머지",
     ability: "problem_solving",
     plan: "두 근에서 f의 값을 제곱한 값을 구해 나머지를 다시 정한다.",
@@ -1762,7 +1834,7 @@ const drafted: readonly HighSpec[] = [
           (l.some((x) => Math.abs(x) > 80) && "값이 큼")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, m, b) => points([r, s], [m * r + b, m * s + b]),
       same: (r, s, m, b) => [points([r, s], [m * r + b, m * s + b])],
     },
@@ -1802,7 +1874,8 @@ const drafted: readonly HighSpec[] = [
     title: "x³-1, x³+1의 인수로 나눈 나머지",
     ability: "problem_solving",
     plan: "x³-1=(x-1)(x²+x+1)(또는 x³+1=(x+1)(x²-x+1))로 x³을 나눈 나머지를 정하고, 지수를 3으로 나누어 줄인다.",
-    why: "지수를 3으로 나눈 나머지로 경우를 나누고(나누는 식이 x²-x+1이면 몫의 홀짝까지), 남은 x²을 다시 줄여야 한다.",
+    // 난도 근거는 plainMath가 맨 숫자만 수식으로 감싼다 — 식은 통째로 $…$로 쓴다(독립 검토 (라)).
+    why: "지수를 $3$으로 나눈 나머지로 경우를 나누고(나누는 식이 $x^2-x+1$이면 몫의 홀짝까지), 남은 $x^2$을 다시 줄여야 한다.",
     concepts: [1, 3],
     pre: [EXPAND, "m1-01-01-c5"],
     prompt: "다항식 $@$를 $@$로 나누었을 때의 나머지를 구하시오.",
@@ -1906,7 +1979,7 @@ const drafted: readonly HighSpec[] = [
           (fr === gr && fs === gs && "f와 g가 같은 값")
         );
       },
-      count: 8,
+      count: 4,
       // f와 g를 맞바꾸거나 g를 -g로 바꾸면(두 나머지가 서로 바뀜) 같은 문항이다.
       twin: (r, s, fr, fs, gr, gs) =>
         least(
@@ -1937,7 +2010,8 @@ const drafted: readonly HighSpec[] = [
           [
             `$f(${r})+g(${r})=${fr + gr}$, $f(${r})-g(${r})=${fr - gr}$이므로 $f(${r})=${fr}$, $g(${r})=${gr}$이고, 같은 방법으로 $f(${s})+g(${s})=${fs + gs}$, $f(${s})-g(${s})=${fs - gs}$에서 $f(${s})=${fs}$, $g(${s})=${gs}$이다.`,
             `$x=${r}$, $x=${s}$에서 $f(x)+g(x)$, $f(x)-g(x)$의 값을 구했으나 $f$, $g$의 값을 풀지 않았다.`,
-            `두 나머지를 더하고 빼어 $f(x)$, $g(x)$의 나머지 $${Rf}$, $${Rg}$를 먼저 구한 뒤 대입해도 된다.`,
+            // 독립 검토 (다) 2.2: f, g의 값을 따로 구하지 않는 풀이도 같은 점수를 받는다.
+            `두 나머지를 더하고 빼어 $f(x)$, $g(x)$의 나머지 $${Rf}$, $${Rg}$를 먼저 구한 뒤 대입해도 된다. $4f(x)g(x)=\\{f(x)+g(x)\\}^2-\\{f(x)-g(x)\\}^2$을 써서 $f(${r})g(${r})$, $f(${s})g(${s})$를 바로 구해도 이 기준과 다음 기준의 점수를 준다.`,
             `두 식을 더한 뒤 $2$로 나누지 않아 $f(${r})=${2 * fr}$로 구하였다.`,
           ],
           [
@@ -1949,8 +2023,8 @@ const drafted: readonly HighSpec[] = [
           [
             `$f(x)g(x)$를 $${D}$로 나눈 나머지를 $ax+b$라 하면 $${ab(r)}=${pr}$, $${ab(s)}=${ps}$이므로 $a=${ans[0]}$, $b=${ans[1]}$이다.`,
             `나머지를 $ax+b$로 놓고 두 식을 세웠으나 연립하지 않았다.`,
-            `$x=${r}$, $x=${s}$에서 각각 $${pr}$, $${ps}$가 되는 일차식을 바로 구해도 된다.`,
-            `두 식을 변끼리 뺄 때 부호를 잘못 하여 $a=${-ans[0]}$로 구하였다.`,
+            `$x=${r}$, $x=${s}$에서 각각 $${pr}$, $${ps}$가 되는 일차식을 바로 구하거나, $f(x)$, $g(x)$의 나머지끼리 곱한 이차식을 $${D}$로 직접 나눈 나머지를 구해도 된다.`,
+            `두 식을 변끼리 뺄 때 부호를 잘못하여 $a=${-ans[0]}$로 구하였다.`,
           ],
           `따라서 구하는 나머지는 $${texOf(ans)}$이다.`,
         ],
@@ -1992,7 +2066,7 @@ const drafted: readonly HighSpec[] = [
       "일차식의 제곱과 일차식으로 나눈 나머지로 구하는 삼차식으로 나눈 나머지",
     ability: "problem_solving",
     plan: "나머지를 a(x-r)²+R₁(x)로 놓고, x=s를 대입한 값으로 a를 구한다.",
-    why: "삼차식으로 나눈 나머지를 다시 (x-r)²으로 나눈 나머지가 R₁임을 보아 꼴을 정하고, 남은 조건으로 미지수를 정해야 한다.",
+    why: "삼차식으로 나눈 나머지를 다시 $(x-r)^2$으로 나눈 나머지가 $R_1(x)$임을 보아 꼴을 정하고, 남은 조건으로 미지수를 정해야 한다.",
     concepts: [3, 4],
     pre: [EXPAND, VALUE],
     prompt:
@@ -2032,7 +2106,7 @@ const drafted: readonly HighSpec[] = [
           [2, 1, 0].some((e) => Math.abs(ans.at("x", e).n) > 40) && "값이 큼"
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, m, b, s, w) =>
         least(
           `${m}|${m * r + b}|${s - r}|${w}`,
@@ -2069,11 +2143,12 @@ const drafted: readonly HighSpec[] = [
             `$f(${s})=${w}$이므로 $R(${s})=${w}$이고, $${(s - r) ** 2}a${sgn(Rs)}=${w}$에서 $a=${k}$이다.`,
             `$f(${s})=${w}$을 대입한 식을 세웠으나 $a$를 구하지 않았다.`,
             `$R(x)$를 전개한 식에 $x=${s}$를 대입하여 $a$를 구해도 된다.`,
-            `$(${s}-${wrap(r)})^2$을 $${s}^2-${wrap(r)}^2=${s * s - r * r}$로 계산하였다.`,
+            `$(${s}-${wrap(r)})^2$을 $${wrap(s)}^2-${wrap(r)}^2=${s * s - r * r}$로 계산하였다.`,
           ],
           [
             `따라서 $R(x)=${k === 1 ? "" : k === -1 ? "-" : k}${sq}${tail(R)}$이고, 전개하면 $${ans.tex}$이다.`,
-            `$R(x)=${k === 1 ? "" : k === -1 ? "-" : k}${sq}${tail(R)}$까지 구했으나 전개하지 않았다.`,
+            // 전개하지 않은 꼴도 만점 대안이므로 부분 점수는 전개하다 틀린 경우로 둔다(독립 검토 (다) 2.2).
+            `$a$의 값을 넣었으나 $R(x)$를 전개하는 계산에서 틀렸다.`,
             `$R(x)$를 전개하지 않은 꼴로 답해도 된다.`,
             `$${sq}$을 전개할 때 일차항의 부호를 반대로 하여 $${bad.tex}$로 썼다.`,
           ],
@@ -2102,7 +2177,7 @@ const drafted: readonly HighSpec[] = [
     title: "몫을 다시 나눈 나머지와 다른 일차식의 나머지",
     ability: "problem_solving",
     plan: "몫의 나눗셈을 대입해 (x-r)²으로 나눈 나머지 v(x-r)+u를 얻고, 나머지를 a(x-r)²+v(x-r)+u로 놓아 x=s의 값으로 a를 구한다.",
-    why: "두 나눗셈을 이어 (x-r)²으로 나눈 나머지를 만들어야 하고, 이것을 삼차식으로 나눈 나머지의 꼴로 다시 써야 한다.",
+    why: "두 나눗셈을 이어 $(x-r)^2$으로 나눈 나머지를 만들어야 하고, 이것을 삼차식으로 나눈 나머지의 꼴로 다시 써야 한다.",
     concepts: [3, 4],
     pre: [EXPAND, VALUE],
     prompt:
@@ -2132,10 +2207,11 @@ const drafted: readonly HighSpec[] = [
         const c = chainExt(r, u, v, s, w);
         return (
           (c.ans.some((x) => Math.abs(x) > 40) && "값이 큼") ||
-          (c.wrong.length < 4 && "오답이 모자람")
+          (c.wrong.length < 4 && "오답이 모자람") ||
+          (c.passing < 1 && "두 값만 맞춘 오답이 없음")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, u, v, s, w) =>
         least(`${u}|${v}|${s - r}|${w}`, `${u}|${-v}|${r - s}|${w}`),
       same: (r, u, v, s, w) => [
@@ -2152,7 +2228,10 @@ const drafted: readonly HighSpec[] = [
         steps: [
           `$Q(x)=${lin(r)}P(x)${sgn(v)}$이므로 $f(x)=${lin(r)}Q(x)${sgn(u)}=${sq}P(x)${v > 0 ? "+" : ""}${v === 1 ? "" : v === -1 ? "-" : v}${lin(r)}${sgn(u)}$이고, $f(x)$를 $${sq}$으로 나눈 나머지는 $${R1.tex}$이다.`,
           `$f(x)$를 $${cubeDiv(r, s)}$로 나눈 나머지를 $R(x)$라 하면, $R(x)$를 $${sq}$으로 나눈 나머지도 $${R1.tex}$이므로 $R(x)=a${sq}${tail(R1)}$로 놓을 수 있다.`,
-          `$f(${s})=R(${s})=${w}$에서 $${(s - r) ** 2}a${sgn(value(R1, s))}=${w}$이므로 $a=${k}$이고, 구하는 나머지는 $${texOf(ans)}$이다.`,
+          // 계수가 1이고 더하는 수가 0이면 «a=-1이므로 a=-1»로 되풀이된다(독립 검토 (다) 2.3: 242).
+          (s - r) ** 2 === 1 && value(R1, s) === 0
+            ? `$f(${s})=R(${s})=${w}$에서 $a=${k}$이고, 구하는 나머지는 $${texOf(ans)}$이다.`
+            : `$f(${s})=R(${s})=${w}$에서 $${(s - r) ** 2}a${sgn(value(R1, s))}=${w}$이므로 $a=${k}$이고, 구하는 나머지는 $${texOf(ans)}$이다.`,
         ],
         wrong,
       };
@@ -2180,7 +2259,7 @@ const drafted: readonly HighSpec[] = [
     title: "거듭제곱의 식을 (x-1)²(x+1)로 나눈 나머지",
     ability: "problem_solving",
     plan: "f(x)-f(1)=(x-1)Q(x)에서 Q(1)을 구해 (x-1)²으로 나눈 나머지를 얻고, 나머지를 a(x-1)²+…로 놓아 f(-1)로 a를 구한다.",
-    why: "(x-1)²으로 나눈 나머지에는 거듭제곱의 인수분해가, x=-1의 값에는 두 지수의 홀짝에 따른 경우 나누기가 필요하다.",
+    why: "$(x-1)^2$으로 나눈 나머지에는 거듭제곱의 인수분해가, $x=-1$에서의 값에는 두 지수의 홀짝에 따른 경우 나누기가 필요하다.",
     concepts: [1, 4],
     pre: ["m1-01-01-c5", FACTOR],
     prompt: "다항식 $@$를 $(x-1)^2(x+1)$로 나누었을 때의 나머지는?",
@@ -2201,10 +2280,11 @@ const drafted: readonly HighSpec[] = [
           (!pw && "계수가 정수가 아님") ||
           (pw!.ans[0] === 0 && "답이 일차식") ||
           (pw!.ans.some((x) => Math.abs(x) > 40) && "값이 큼") ||
-          (pw!.wrong.length < 4 && "오답이 모자람")
+          (pw!.wrong.length < 4 && "오답이 모자람") ||
+          (pw!.passing < 1 && "두 값만 맞춘 오답이 없음")
         );
       },
-      count: 8,
+      count: 4,
       twin: (n, k, p) => `${n % 2}|${k % 2}|${n + p * k}|${p}`,
       same: (n, k, p) => [`pw2:${n % 2}|${k % 2}|${n + p * k}|${p}`],
     },
@@ -2217,8 +2297,8 @@ const drafted: readonly HighSpec[] = [
         answer: `$${texOf(ans)}$`,
         steps: [
           `$f(x)=${F}$라 하면 $f(1)=${1 + p}$이고 $f(x)${sgn(-(1 + p))}=(x^{${n}}-1)${p > 0 ? "+" : "-"}${Math.abs(p) === 1 ? "" : Math.abs(p)}(x^{${k}}-1)$이다.`,
-          `자연수 $m$에 대하여 $x^m-1$을 $x-1$로 나눈 몫에 $x=1$을 대입한 값은 $m$이므로, $f(x)${sgn(-(1 + p))}=(x-1)Q(x)$로 놓으면 $Q(1)=${n}${p > 0 ? "+" : "-"}${Math.abs(p) === 1 ? "" : `${Math.abs(p)}\\times `}${k}=${Q1}$이다. 따라서 $f(x)$를 $(x-1)^2$으로 나눈 나머지는 $${Q1}(x-1)${sgn(1 + p)}$, 곧 $${R1.tex}$이다.`,
-          `구하는 나머지를 $R(x)$라 하면 $R(x)=a(x-1)^2${tail(R1)}$로 놓을 수 있다. $${n}$은 ${n % 2 ? "홀수" : "짝수"}, $${k}$는 ${k % 2 ? "홀수" : "짝수"}이므로 $f(-1)=${f1}$이고, $R(-1)=4a${sgn(value(R1, -1))}=${f1}$에서 $a=${a}$이다.`,
+          `자연수 $m$에 대하여 $x^m-1$을 $x-1$로 나눈 몫은 $x^{m-1}+x^{m-2}+\\cdots+x+1$이고 항이 $m$개이므로 이 몫에 $x=1$을 대입한 값은 $m$이다. 따라서 $f(x)${sgn(-(1 + p))}=(x-1)Q(x)$로 놓으면 $Q(1)=${n}${p > 0 ? "+" : "-"}${Math.abs(p) === 1 ? "" : `${Math.abs(p)}\\times `}${k}=${Q1}$이다. 따라서 $f(x)$를 $(x-1)^2$으로 나눈 나머지는 $${Q1}(x-1)${sgn(1 + p)}$, 곧 $${R1.tex}$이다.`,
+          `구하는 나머지를 $R(x)$라 하면 $R(x)=a(x-1)^2${tail(R1)}$로 놓을 수 있다. ${n % 2 === k % 2 ? `$${n}$과 $${k}$는 모두 ${n % 2 ? "홀수" : "짝수"}이므로` : `$${n}$은 ${n % 2 ? "홀수" : "짝수"}, $${k}$는 ${k % 2 ? "홀수" : "짝수"}이므로`} $f(-1)=${f1}$이고, $R(-1)=4a${sgn(value(R1, -1))}=${f1}$에서 $a=${a}$이다.`,
           `따라서 구하는 나머지는 $${texOf(ans)}$이다.`,
         ],
         wrong,
@@ -2303,10 +2383,16 @@ const drafted: readonly HighSpec[] = [
           (x - r) * (x - s) * (x - t) * (x - d) + c * x + e;
         return Math.abs(w) > 150 || Math.abs(f(q)) > 150 ? "값이 큼" : false;
       },
-      count: 8,
-      // 같은 사차식에서 묻는 곳만 바꾼 문항은 같은 문항으로 본다.
+      count: 4,
+      // 같은 사차식에서 묻는 곳만 바꾼 문항, 일차식만 다른 문항(f(x)-(cx+e)가 같음)은 같은 문항으로 본다 — 열쇠는
+      // 보조식의 네 근이다(독립 검토 (나) 3.1: 267의 f(x)는 266의 f(x)에 3x+2를 더한 것).
       twin: (r, s, t, c, e, w, z) =>
-        points([r, s, t, z], [c * r + e, c * s + e, c * t + e, w]),
+        zerosKey([
+          r,
+          s,
+          t,
+          z - (w - c * z - e) / ((z - r) * (z - s) * (z - t)),
+        ]),
       same: (r, s, t, c, e, w, z) => [
         points([r, s, t, z], [c * r + e, c * s + e, c * t + e, w]),
       ],
@@ -2323,7 +2409,7 @@ const drafted: readonly HighSpec[] = [
         answer: `$${f(q)}$`,
         steps: [
           `$f(${r})=${c * r + e}$, $f(${s})=${c * s + e}$, $f(${t})=${c * t + e}$은 모두 일차식 $${Lc.tex}$에 $x=${r}$, $${s}$, $${t}$를 대입한 값이다.`,
-          `$g(x)=f(x)-(${Lc.tex})$라 하면 $g(${r})=g(${s})=g(${t})=0$이고 $g(x)$는 최고차항의 계수가 $1$인 사차식이므로 $g(x)=${chain([r, s, t])}(x-d)$로 놓을 수 있다.`,
+          `$g(x)=f(x)${minus(Lc.tex)}$라 하면 $g(${r})=g(${s})=g(${t})=0$이고 $g(x)$는 최고차항의 계수가 $1$인 사차식이므로 $g(x)=${chain([r, s, t])}(x-d)$로 놓을 수 있다.`,
           `$f(${z})=${w}$에서 $g(${z})=${w - c * z - e}$이므로 $${P}(${z}-d)=${w - c * z - e}$, $d=${d}$이다.`,
           `따라서 구하는 나머지는 $f(${q})=g(${q})${sgn(c * q + e)}=${f(q) - c * q - e}${sgn(c * q + e)}=${f(q)}$이다.`,
         ],
@@ -2357,7 +2443,8 @@ const drafted: readonly HighSpec[] = [
   spec<[number, number, number, number, number]>({
     key: "remainder-by-a-difference-of-cubes",
     format: "단답형",
-    difficulty: "심화중",
+    // 독립 검토(다) 2.4: 심화하인 square-remainder-then-a-linear와 판단이 같아 심화하로 둔다(총괄 4).
+    difficulty: "심화하",
     title: "x³-k³으로 나눈 나머지",
     ability: "problem_solving",
     plan: "x³-k³=(x-k)(x²+kx+k²)이므로 나머지를 a(x²+kx+k²)+R₁(x)로 놓고 x=k의 값으로 a를 구한다.",
@@ -2390,7 +2477,7 @@ const drafted: readonly HighSpec[] = [
       test: (k, m, b, a) =>
         [a, a * k + m, a * k * k + b].some((v) => Math.abs(v) > 30) &&
         "값이 큼",
-      count: 8,
+      count: 4,
       // x를 -x로 바꾸면 k, m의 부호가 바뀐다.
       twin: (k, m, b, a, w) =>
         least(`${k}|${m}|${b}|${w}`, `${-k}|${-m}|${b}|${w}`),
@@ -2409,7 +2496,7 @@ const drafted: readonly HighSpec[] = [
         answer: `$${ans.tex}$`,
         steps: [
           `$(${L(k)})(${D2.tex})=${D3.tex}$이므로 나누는 삼차식은 주어진 두 나누는 식의 곱이다.`,
-          `$f(x)$를 $${D3.tex}$로 나눈 나머지를 $R(x)$라 하면, 몫의 부분은 $${D2.tex}$로 나누어떨어지므로 $R(x)$를 $${D2.tex}$로 나눈 나머지는 $${R.tex}$이다. 따라서 $R(x)=a(${D2.tex})${tail(R)}$로 놓을 수 있다.`,
+          `$f(x)$를 $${D3.tex}$로 나눈 몫을 $Q(x)$, 나머지를 $R(x)$라 하면 $f(x)=(${D3.tex})Q(x)+R(x)$이다. $(${D3.tex})Q(x)$는 $${D2.tex}$로 나누어떨어지므로 $R(x)$를 $${D2.tex}$로 나눈 나머지는 $f(x)$의 나머지와 같은 $${R.tex}$이다. 따라서 $R(x)=a(${D2.tex})${tail(R)}$로 놓을 수 있다.`,
           `$f(${k})=R(${k})=${w}$에서 $${3 * k * k}a${sgn(m * k + b)}=${w}$이므로 $a=${a}$이다.`,
           `따라서 구하는 나머지는 $${ans.tex}$이다.`,
         ],
@@ -2493,7 +2580,7 @@ const drafted: readonly HighSpec[] = [
           (Math.abs(f(z1)) > 150 || Math.abs(f(z2)) > 150 ? "값이 큼" : false)
         );
       },
-      count: 8,
+      count: 4,
       // 같은 f에서 값을 주는 곳만 바꾼 문항은 같은 문항이다.
       twin: (r, s, t, m, b) =>
         points([r, s, t], [m * r + b, m * s + b, m * t + b]),
@@ -2522,7 +2609,8 @@ const drafted: readonly HighSpec[] = [
             `$f(x)-R(x)$는 최고차항의 계수가 $1$인 삼차식이므로 몫은 $1$이고 $f(x)=${chain([r, s, t])}+R(x)$이다.`,
             `$f(x)-R(x)=${chain([r, s, t])}Q(x)$로 놓았으나 $Q(x)$를 정하지 않았다.`,
             `양변의 차수와 최고차항의 계수를 비교하여 몫이 $1$임을 밝혀도 된다.`,
-            `몫을 $x$로 보아 $f(x)=x${chain([r, s, t])}+R(x)$로 놓았다.`,
+            // 근 하나가 0이면 «x»와 «x(…)»가 붙어 «xx(…)»로 찍힌다 — 식을 쓰지 않고 말로 적는다(독립 검토 (라)).
+            `몫을 $x$로 보아 $f(x)-R(x)$를 $${chain([r, s, t])}$에 $x$를 곱한 사차식으로 놓았다.`,
           ],
           [
             `$R(x)=ax+b$라 하면 $f(${z1})=${Pz(z1)}${plusAb(z1)}=${w1}$, $f(${z2})=${Pz(z2)}${plusAb(z2)}=${w2}$이므로 $${ab(z1)}=${w1 - Pz(z1)}$, $${ab(z2)}=${w2 - Pz(z2)}$이고 $a=${m}$, $b=${b}$이다.`,
@@ -2560,11 +2648,12 @@ const drafted: readonly HighSpec[] = [
   spec<[number, number, number, number, number, number]>({
     key: "remainder-from-x-times-f",
     format: "서술형",
-    difficulty: "심화중",
+    // 독립 검토(라) 5: 응용인 quadratic-remainder-then-a-linear에 한 단계만 더해 심화하로 둔다(총괄 4).
+    difficulty: "심화하",
     title: "xf(x)의 나머지로 구하는 f(x)의 나머지",
     ability: "problem_solving",
     plan: "xf(x)의 나머지에 두 근을 대입해 rf(r), sf(s)를 얻고 r, s로 나누어 f의 값을 구한 뒤, 나머지를 a(x-r)(x-s)+…로 놓는다.",
-    why: "곱해진 x를 나누어 f의 값으로 바꾸어야 하고, 그 값을 삼차식으로 나눈 나머지의 꼴로 다시 써야 한다.",
+    why: "곱해진 $x$를 나누어 $f$의 값으로 바꾸어야 하고, 그 값을 삼차식으로 나눈 나머지의 꼴로 다시 써야 한다.",
     concepts: [1, 3, 5],
     pre: [SYSTEM, VALUE],
     prompt:
@@ -2602,7 +2691,7 @@ const drafted: readonly HighSpec[] = [
           (fr === r * fr && fs === s * fs ? "x로 나누지 않아도 같음" : false)
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, t, fr, fs, k) =>
         points(
           [r, s, t],
@@ -2653,7 +2742,8 @@ const drafted: readonly HighSpec[] = [
             `$x$로 나누지 않고 $f(${r})=${r * fr}$, $f(${s})=${s * fs}$로 보았다.`,
           ],
           [
-            `$f(x)$를 $${D}$로 나눈 나머지는 두 점에서 $${fr}$, $${fs}$가 되는 일차식 $${Lf.tex}$이고, $R(x)$를 $${D}$로 나눈 나머지도 같으므로 $R(x)=a${chain([r, s])}${tail(Lf)}$로 놓을 수 있다.`,
+            // 두 값이 같으면 나머지는 상수다 — «일차식»이라 쓰지 않는다(독립 검토 (라) 1).
+            `$f(x)$를 $${D}$로 나눈 나머지는 일차 이하의 식이고 $x=${r}$, $x=${s}$에서의 값이 ${fr === fs ? `모두 $${fr}$이므로 상수` : `각각 $${fr}$, $${fs}$이므로`} $${Lf.tex}$이다. $R(x)$를 $${D}$로 나눈 나머지도 이와 같으므로 $R(x)=a${chain([r, s])}${tail(Lf)}$로 놓을 수 있다.`,
             `$f(x)$를 $${D}$로 나눈 나머지 $${Lf.tex}$를 구하였다.`,
             `$R(x)=px^2+qx+c$로 놓고 세 값 $f(${r})$, $f(${s})$, $f(${t})$로 연립해도 된다.`,
             `$f(x)$를 $${D}$로 나눈 나머지를 $xf(x)$의 나머지 $${texOf(bad)}$로 보았다.`,
@@ -2697,7 +2787,8 @@ const drafted: readonly HighSpec[] = [
   spec<[number, number, number, number]>({
     key: "powers-over-x-cubed-minus-4x",
     format: "객관식",
-    difficulty: "심화상",
+    // 독립 검토(라) 5: 경우 나누기 없이 지수를 줄이는 일이라 심화하로 둔다(총괄 4).
+    difficulty: "심화하",
     title: "x³-4x로 나눈 나머지의 계수의 합",
     ability: "problem_solving",
     plan: "x^(e+2)-4x^e=x^(e-1)(x³-4x)에서 x^(e+2)과 4x^e을 나눈 나머지가 같음을 써서 지수를 줄이고, 홀짝으로 경우를 나눈다.",
@@ -2748,7 +2839,7 @@ const drafted: readonly HighSpec[] = [
           steps: [
             `자연수 $k$에 대하여 $x^{k+2}-4x^k=x^{k-1}(x^3-4x)$이므로 $x^{k+2}$을 $x^3-4x$로 나눈 나머지는 $4x^k$을 나눈 나머지와 같다. 곧 지수를 $2$ 줄일 때마다 $4$를 곱한다.`,
             `${say(n)}이고, ${say(m)}이다.`,
-            `따라서 나머지는 $${texOf(R)}$이므로 $a+b+c=${v}$이다. $x=1$은 $x^3-4x$를 $0$으로 만들지 않으므로 이 값은 주어진 식에 $x=1$을 대입한 값과 다르다.`,
+            `따라서 나머지는 $${texOf(R)}$이므로 $a+b+c=${v}$이다. $x=1$은 $x^3-4x$를 $0$으로 만들지 않으므로 이 값을 주어진 식에 $x=1$을 대입한 값과 같다고 할 수 없다.`,
           ],
           wrong,
         },
@@ -2773,7 +2864,7 @@ const drafted: readonly HighSpec[] = [
     title: "두 일차식의 제곱으로 나눈 나머지로 구하는 삼차식의 나머지",
     ability: "problem_solving",
     plan: "나머지를 (x-r)²(px+q)+R₁(x)로 놓고, x-s=y로 바꾸어 y의 일차 이하 부분이 R₂와 같도록 p, q를 정한다.",
-    why: "나머지의 꼴을 한 조건으로 정한 뒤, 다른 제곱식으로 나눈 나머지를 맞추려면 식을 y=x-s로 바꾸어 낮은 차수의 항을 비교해야 한다.",
+    why: "나머지의 꼴을 한 조건으로 정한 뒤, 다른 제곱식으로 나눈 나머지를 맞추려면 식을 $y=x-s$로 바꾸어 낮은 차수의 항을 비교해야 한다.",
     concepts: [3, 4],
     pre: [EXPAND, SYSTEM],
     prompt:
@@ -2805,7 +2896,7 @@ const drafted: readonly HighSpec[] = [
           (t.wrong.length < 4 && "오답이 모자람")
         );
       },
-      count: 8,
+      count: 4,
       twin: (r, s, p, q, m, b) => {
         const t = twoSq(r, s, p, q, m, b);
         return least(`${s - r}|${t.key}`, `${r - s}|${t.flip}`);
@@ -2928,7 +3019,7 @@ const drafted: readonly HighSpec[] = [
         slots: [w.F],
         answer: `$${w.value}$`,
         steps: [
-          `자연수 $k$에 대하여 $x^{k+2}+x^k=x^k(x^2+1)$이므로 $x^{k+2}$을 $x^2+1$로 나눈 나머지는 $-x^k$을 나눈 나머지와 같다. 곧 지수를 $2$ 줄일 때마다 부호가 바뀌고, 지수를 $4$ 줄이면 그대로이다.`,
+          `자연수 $k$에 대하여 $x^{k+2}+x^k=x^k(x^2+1)$이므로 $x^{k+2}$을 $x^2+1$로 나눈 나머지는 $-x^k$을 나눈 나머지와 같다. 곧 지수를 $2$ 줄일 때마다 부호가 바뀌고, 지수를 $4$ 줄이면 그대로이다. 또 $x^2=(x^2+1)-1$이므로 $x^2$을 $x^2+1$로 나눈 나머지는 $-1$이다.`,
           `${red(n)}이고, ${red(m)}이다. 따라서 주어진 식을 $x^2+1$로 나눈 나머지는 $${S.tex}$이다.`,
           `$R(x)$는 이차 이하의 식이고 $R(x)$를 $x^2+1$로 나눈 나머지도 $${S.tex}$이므로 $R(x)=a(x^2+1)${tail(S)}$로 놓을 수 있다. 주어진 식에 $x=1$을 대입하면 $${1 + p + e}$이므로 $2a${sgn(w.c + w.d)}=${1 + p + e}$, $a=${w.a}$이다.`,
           `따라서 $R(-1)=2\\times ${wrap(w.a)}${sgn(-w.c + w.d)}=${w.value}$이다.`,
@@ -2995,10 +3086,12 @@ const drafted: readonly HighSpec[] = [
           (B / A !== d && "d가 어긋남")
         );
       },
-      count: 8,
+      // 몫의 근 d의 부호로 세 갈래(양수 / 0 / 음수)라 다섯까지 둔다.
+      count: 5,
       // 같은 f(평행이동 · x를 -x로 바꾸어 -f(-x)로 본 것 포함)에서 묻는 곳이나 짝 (s, t)만 바꾼 것은 같은 문항으로 본다.
-      twin: (r, s, t, q, m, b, d) =>
-        least(`${d - r}|${m}|${m * r + b}`, `${r - d}|${m}|${-(m * r + b)}`),
+      // 나머지의 상수만 다른 것(f에 상수를 더한 것 — 평행이동하면 생긴다)도 같은 문항이다(독립 검토 (다) 2: 353의
+      // f(x+1)은 347의 f(x)에 6을 더한 것).
+      twin: (r, s, t, q, m, b, d) => least(`${d - r}|${m}`, `${r - d}|${m}`),
       same: (r, s, t, q, m, b, d) => [
         `mc:${least(`${d - r}|${m}|${m * r + b}`, `${r - d}|${m}|${-(m * r + b)}`)}`,
       ],
