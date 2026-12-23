@@ -79,6 +79,45 @@ export function extremes(
     .sort((s, t) => size(s.y) - size(t.y));
   return { min: values[0], max: values[values.length - 1] };
 }
+/* ── 도형 그림 ─────────────────────────────────────────────────────────── */
+
+/** 도형의 한 변 위에 놓인 점의 자리. 변의 양 끝은 빼고 작은 것부터 준다. */
+export const onEdge = (
+  points: readonly (readonly [number, number])[],
+  along: 0 | 1,
+  at: number,
+  end: number,
+) =>
+  points
+    .filter(
+      (p) =>
+        Math.abs(p[1 - along] - at) < 5e-3 &&
+        p[along] > 5e-3 &&
+        p[along] < end - 5e-3,
+    )
+    .map((p) => p[along])
+    .sort((a, b) => a - b);
+/**
+ * 그림에 그린, 움직이는 길이의 값. 발문과 그림의 조건이 정하는 범위의 안쪽이어야 하고, 최댓값이나
+ * 최솟값을 가지는 자리여서 그림이 답을 알려 주면 안 된다.
+ */
+export function shown(
+  v: number | undefined,
+  lo: Sum | number | Q,
+  hi: Sum | number | Q,
+  best: readonly (Sum | number | Q)[],
+): number {
+  const [a, b] = [size(lo), size(hi)];
+  need(
+    v !== undefined && a < v && v < b,
+    "그림의 값이 발문의 범위에 들지 않습니다.",
+  );
+  need(
+    best.every((x) => Math.abs(v! - size(x)) > (b - a) / 20),
+    "그림이 답이 되는 자리를 보입니다.",
+  );
+  return v!;
+}
 /** 정수로 떨어지는 제곱근. 떨어지지 않으면 거절한다. */
 export function wholeRoot(v: number): number {
   const r = squareRoot(v);

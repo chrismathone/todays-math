@@ -1,5 +1,6 @@
 /** 이차함수 차시(HC10211~HC10213)의 저작 파일이 함께 쓰는 표기 도구. 검산은 `check.ts`에 따로 둔다. */
 import { P, sgn, wrap } from "../../mp";
+import type { Wrong } from "../../spec";
 import { cf } from "../linear";
 
 /** 높은 차수부터의 계수 */
@@ -33,12 +34,24 @@ export const factorT = (a: number, p: number, q: number, letter = "x") => {
 };
 /** 문자 앞에 남는 부호와 계수. 계수 1은 부호만 쓴다. */
 export const lead = (c: number) => (c === 1 ? "+" : c === -1 ? "-" : sgn(c));
+/** `(-3)^2-4\times 2`처럼 판별식의 앞부분. 일차항이 없으면 `0^2`을 쓰지 않는다. */
+export const discHead = (a: number, b: number) =>
+  `${b ? `${wrap(b)}^2` : ""}-4\\times ${wrap(a)}`;
 /** 판별식에 계수를 넣어 구한 값 */
 export const discT = ([a, b, c]: Tri) =>
-  `${wrap(b)}^2-4\\times ${wrap(a)}\\times ${wrap(c)}=${b * b - 4 * a * c}`;
+  `${discHead(a, b)}\\times ${wrap(c)}=${b * b - 4 * a * c}`;
+/** 문자가 하나뿐이면 괄호를 쓰지 않는다. `(b-3)`, `b` */
+export const group = (text: string) =>
+  /^(?:[a-zA-Z]|\d+)$/.test(text) ? text : `(${text})`;
+/** 이차항 뒤에 이어 쓰는, 문자가 든 계수의 항. `+(a-3)x`, `+ax`, `-mx` */
+export const termT = (text: string, x = "") =>
+  /^-[a-zA-Z0-9]+$/.test(text) ? `${text}${x}` : `+${group(text)}${x}`;
+/** `3-m`, 앞의 수가 0이면 `-m` */
+export const less = (n: number, letter: string) => `${n || ""}-${letter}`;
 /** x에 v를 넣은 값 */
 export const valueT = (f: Tri, v: number) => {
   const [a, b, c] = f;
+  if (!v) return `${c}`;
   const square = `${a === 1 ? "" : a === -1 ? "-" : `${a}\\times `}${wrap(v)}^2`;
   const middle = !b
     ? ""
@@ -56,6 +69,63 @@ export const lineAt = (m: number, n: number, v: number) => {
   const value = m * v + n;
   return head === `${value}` ? head : `${head}${sgn(n)}=${value}`;
 };
+
+/**
+ * 실제 계산 실수에서 나온 수만으로 오답 넷을 고른다. 정답에 이웃한 수로 채우지 않으므로, 서로 다른 것이
+ * 넷보다 적으면 던진다. under는 정답보다 작은 것을 몇 개 쓸지이고, 모자라면 다른 쪽에서 더 쓴다.
+ * 승인된 차시가 쓰는 `../kit`의 split은 모자란 자리를 이웃한 수로 채운다.
+ */
+export function split(
+  v: number,
+  list: readonly (readonly [number, string])[],
+  under: number,
+  least = -Infinity,
+): Wrong[] {
+  const once = list.filter(
+    ([w], i) =>
+      w !== v &&
+      w >= least &&
+      Number.isInteger(w) &&
+      list.findIndex(([u]) => u === w) === i,
+  );
+  const [small, large] = [
+    once.filter(([w]) => w < v),
+    once.filter(([w]) => w > v),
+  ];
+  if (once.length < 4)
+    throw Error(`정답 ${v}의 오답이 ${once.map(([w]) => w).join()}뿐입니다.`);
+  const take = Math.min(small.length, Math.max(under, 4 - large.length));
+  return [...small.slice(0, take), ...large.slice(0, 4 - take)];
+}
+
+/**
+ * <보기> 셋 가운데 옳은 것을 고르는 문항의 답과 오답. 오답은 잘못 판단한 것이 적은 묶음부터 고르고,
+ * 정답은 place번째에 놓인다. 보기는 `family.ts`가 짧은 묶음부터 늘어놓는다.
+ */
+export function boxed(
+  claims: readonly (readonly [string, boolean, string, string])[],
+  place: number,
+): { answer: string; wrong: Wrong[] } {
+  const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
+  const text = (s: readonly number[]) => s.map((i) => "ㄱㄴㄷ"[i]).join(", ");
+  const missed = (s: readonly number[]) =>
+    [0, 1, 2].filter((i) => s.includes(i) !== claims[i][1]);
+  const right = sets.findIndex((s) => !missed(s).length);
+  if (right < 0) throw Error("옳은 것이 없습니다.");
+  const nearest = (list: readonly number[][], count: number) => {
+    if (list.length < count) throw Error("정답을 놓을 수 없는 자리입니다.");
+    return [...list]
+      .sort((a, b) => missed(a).length - missed(b).length)
+      .slice(0, count);
+  };
+  return {
+    answer: text(sets[right]),
+    wrong: [
+      ...nearest(sets.slice(0, right), place - 1),
+      ...nearest(sets.slice(right + 1), 5 - place),
+    ].map((s): Wrong => [text(s), claims[missed(s)[0]][3]]),
+  };
+}
 
 /* ── 제한된 범위에서의 최대와 최소 ───────────────────────────────────────── */
 

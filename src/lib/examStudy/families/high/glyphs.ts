@@ -79,9 +79,19 @@ export function glyphFaults(svg: string): string[] {
       !near(Number(move[3]) * 1000, size)
     )
       out.push(`이름표가 적힌 자리에 있지 않습니다. ${text}`);
-    const glyphs = [
+    const all = [
       ...part.matchAll(/<path data-c="([0-9A-F]+)" d="([^"]*)"([^>]*)>/g),
     ];
+    // 치수선의 수는 흰 테두리와 글자를 차례로 한 번씩 그린다. 둘이 같아야 하고 뒤의 것이 글자이다.
+    const halo = attr(tag, "data-halo") !== "";
+    const glyphs = halo ? all.slice(all.length / 2) : all;
+    if (
+      halo &&
+      (all.length % 2 ||
+        glyphs.some((g, i) => g[0] !== all[i][0]) ||
+        !/<g fill="#111111" stroke="none"/.test(part))
+    )
+      out.push(`이름표의 테두리와 글자가 다릅니다. ${text}`);
     if (
       glyphs.map((g) => letter(g[1])).join("") !==
       text.replace(/\\mathrm|[${}\s]/g, "")

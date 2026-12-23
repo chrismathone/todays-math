@@ -29,10 +29,11 @@ import {
 import { withGraph } from "../../graph";
 import { P, sgn, wrap } from "../../mp";
 import { plot, type Pt } from "../../plot";
+import { sample, shape } from "../../shape";
 import { spec, type HighLessonSpecs } from "../../spec";
 import { quadRoots } from "../equations/check";
 import { ratio } from "../equations/kit";
-import { boxed, split, tail } from "../kit";
+import { tail } from "../kit";
 import { cf } from "../linear";
 import {
   X,
@@ -40,12 +41,15 @@ import {
   extremes,
   inner,
   low,
+  onEdge,
   readings,
+  shown,
   size,
   wholeRoot,
 } from "./check";
 import {
   at,
+  boxed,
   branchOf,
   change,
   compare,
@@ -57,9 +61,9 @@ import {
   peak,
   product2,
   quadT,
+  split,
   squared,
   top,
-  vertexT,
   within,
   type Tri,
 } from "./kit";
@@ -95,6 +99,29 @@ const box = (w: number, h: number, x = 0, y = 0): Pt[] => [
   [x + w, y + h],
   [x, y + h],
 ];
+/** 왼쪽 아래 꼭짓점에서 잰 가로와 세로의 길이 */
+const sidesOf = (w: number, h: number): [Pt, Pt][] => [
+  [
+    [0, 0],
+    [w, 0],
+  ],
+  [
+    [0, 0],
+    [0, h],
+  ],
+];
+/** 검산 쪽에서 치수선이 있어야 하는 두 변 */
+const rulers = (w: number, h: number) =>
+  [
+    [
+      [0, 0],
+      [w, 0],
+    ],
+    [
+      [0, 0],
+      [0, h],
+    ],
+  ] as const;
 /** 검산 쪽의 직사각형. 저작 쪽의 `box`와 따로 둔다. */
 const corners = (
   x0: number,
@@ -114,6 +141,7 @@ const kx = (k: number, letter = "x") => `${cf(k)}${letter}`;
 
 /* ── 합이 일정한 두 실수에 대한 명제 ───────────────────────────────────────── */
 
+/** 명제, 참인지, 까닭, 잘못 판단하는 생각. 한 명제는 한 문항에만 쓴다. */
 const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
     "$xy$의 최댓값은 $a^2$이다.",
@@ -136,7 +164,7 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
     "$x$, $y$가 모두 $0$ 이상이면 $x^2+y^2$의 최댓값은 $4a^2$이다.",
     true,
-    "$0\\le x\\le 2a$에서 $2(x-a)^2+2a^2$은 양 끝 $x=0$, $x=2a$일 때 가장 크고, 그 값은 $4a^2$이다.",
+    "$x^2+y^2=x^2+(2a-x)^2=2(x-a)^2+2a^2$이고, $x$, $y$가 모두 $0$ 이상이므로 $0\\le x\\le 2a$이다. 이 값은 양 끝 $x=0$, $x=2a$일 때 가장 크고, 그때의 값은 $4a^2$이다.",
     "범위의 양 끝에서의 값을 구하지 않았다.",
   ],
   [
@@ -169,26 +197,63 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
     "$(x+1)(y+1)=xy+x+y+1=xy+2a+1$이므로 최댓값은 $a^2+2a+1$이다.",
     "전개식에서 두 수의 합을 빠뜨렸다.",
   ],
+  [
+    "$0\\le x\\le a$이면 $xy$의 최솟값은 $0$이다.",
+    true,
+    "$xy=-(x-a)^2+a^2$이고 $0\\le x\\le a$에서는 $x$의 값이 커질수록 $xy$의 값도 커진다. 따라서 $x=0$, $y=2a$일 때 최솟값 $0$을 가진다.",
+    "제한된 범위의 왼쪽 끝에서의 값을 구하지 않았다.",
+  ],
+  [
+    "$x^2-y^2$의 최댓값은 $4a^2$이다.",
+    false,
+    "$x^2-y^2=(x+y)(x-y)=2a(2x-2a)=4a(x-a)$이므로 $x$에 대한 일차식이고 최댓값이 없다. 실제로 $x=3a$, $y=-a$이면 $x^2-y^2=8a^2$이다.",
+    "$x$가 $2a$보다 클 수도 있음을 놓쳤다.",
+  ],
+  [
+    "$(x-y)^2$의 값이 커지면 $xy$의 값은 작아진다.",
+    true,
+    "$(x-y)^2=(x+y)^2-4xy$이므로 $xy=a^2-\\dfrac{(x-y)^2}{4}$이다. 따라서 $(x-y)^2$의 값이 커지면 $xy$의 값은 작아진다.",
+    "두 수의 차와 곱 사이의 관계를 식으로 나타내지 않았다.",
+  ],
+  [
+    "$x^2+xy+y^2$의 최솟값은 $3a^2$이다.",
+    true,
+    "$x^2+xy+y^2=(x+y)^2-xy=4a^2-xy$이다. $xy=-(x-a)^2+a^2$의 최댓값이 $a^2$이므로 $x=y=a$일 때 최솟값 $3a^2$을 가진다.",
+    "두 수의 곱이 가장 클 때 이 식의 값이 가장 작음을 놓쳤다.",
+  ],
+  [
+    "$x$, $y$가 모두 양수이면 $x^2+y^2$의 최댓값은 $4a^2$이다.",
+    false,
+    "$x$, $y$가 모두 양수이면 $x^2+y^2=(x+y)^2-2xy=4a^2-2xy$는 항상 $4a^2$보다 작다. $x$가 $0$에 가까워질수록 $4a^2$에 가까워지지만 $4a^2$이 되지는 않으므로 최댓값은 없다.",
+    "범위에 속하지 않는 끝에서의 값을 최댓값으로 답했다.",
+  ],
+  [
+    "$2x^2+y^2$의 최솟값은 $\\dfrac{8a^2}{3}$이다.",
+    true,
+    "$2x^2+(2a-x)^2=3x^2-4ax+4a^2=3\\left(x-\\dfrac{2a}{3}\\right)^2+\\dfrac{8a^2}{3}$이므로 $x=\\dfrac{2a}{3}$일 때 최솟값 $\\dfrac{8a^2}{3}$을 가진다.",
+    "두 수가 같을 때의 값과 견주어 잘못 판단했다.",
+  ],
 ];
-const boxes = [
-  [0, 2, 5],
-  [4, 1, 6],
-  [8, 6, 3],
-  [7, 8, 2],
-  [1, 7, 4],
+/** 문항마다의 명제 셋과 정답의 자리 */
+const boxes: readonly (readonly [keys: readonly number[], place: number])[] = [
+  [[2, 0, 10], 2],
+  [[7, 4, 1], 3],
+  [[8, 12, 3], 4],
+  [[6, 13, 5], 1],
+  [[11, 14, 9], 5],
 ];
-/** 합이 2a인 두 수를 a의 8분의 1씩 옮기며 식의 값을 모두 구한다. */
-const walk = (
+/** 합이 2a인 두 수를 a의 24분의 1씩 옮기며 식의 값을 모두 구한다. a는 24의 배수로 넣는다. */
+const walk = <V = number>(
   a: number,
-  f: (x: number, y: number) => number,
-  lo = -40,
-  hi = 56,
+  f: (x: number, y: number) => V,
+  lo = -120,
+  hi = 168,
 ) =>
   range(lo, hi).map((i) => {
-    const x = a + ((i - 8) * a) / 8;
+    const x = (a / 24) * i;
     return f(x, 2 * a - x);
   });
-const positive = [0, 16] as const;
+const positive = [0, 48] as const;
 const holds: readonly ((a: number) => boolean)[] = [
   (a) => Math.max(...walk(a, (x, y) => x * y)) === a * a,
   (a) => Math.min(...walk(a, (x, y) => x * x + y * y)) === 2 * a * a,
@@ -199,8 +264,17 @@ const holds: readonly ((a: number) => boolean)[] = [
   (a) => Math.min(...walk(a, (x, y) => x ** 3 + y ** 3)) === 2 * a ** 3,
   (a) => !walk(a, (x, y) => x * y, ...positive).some((v) => v === 0),
   (a) =>
-    walk(a, (x, y) => x * y, 9, 56).every((v, i, all) => !i || v < all[i - 1]),
+    walk(a, (x, y) => x * y, 25).every((v, i, all) => !i || v < all[i - 1]),
   (a) => Math.max(...walk(a, (x, y) => (x + 1) * (y + 1))) === a * a + 1,
+  (a) => Math.min(...walk(a, (x, y) => x * y, 0, 24)) === 0,
+  (a) => Math.max(...walk(a, (x, y) => x * x - y * y)) === 4 * a * a,
+  (a) => {
+    const list = walk(a, (x, y) => [(x - y) ** 2, x * y] as const);
+    return list.every(([d, p]) => list.every(([e, r]) => d >= e || p > r));
+  },
+  (a) => Math.min(...walk(a, (x, y) => x * x + x * y + y * y)) === 3 * a * a,
+  (a) => Math.max(...walk(a, (x, y) => x * x + y * y, 1, 47)) === 4 * a * a,
+  (a) => 3 * Math.min(...walk(a, (x, y) => 2 * x * x + y * y)) === 8 * a * a,
 ];
 
 export const q13: HighLessonSpecs = {
@@ -223,10 +297,10 @@ export const q13: HighLessonSpecs = {
       ],
       args: [
         [1, 5, 1, 1, 2, 2],
-        [2, 5, 1, 1, 0, 1],
+        [2, 5, 1, 1, 0, 2],
         [-1, 4, 1, 2, -2, 3],
-        [1, 4, -1, -1, 4, 0],
-        [-1, 3, -1, -2, 0, 4],
+        [1, 4, -1, -1, 4, 4],
+        [-1, 3, -1, -2, 0, 0],
       ] as [
         m: number,
         s: number,
@@ -267,9 +341,18 @@ export const q13: HighLessonSpecs = {
             k,
             [
               [g[2], "한 문자의 값을 0으로 놓은 값을 답했다."],
+              [
+                2 * g[2] - k,
+                "완전제곱식을 만들 때 더한 수를 빼지 않고 한 번 더 더했다.",
+              ],
               [h, "식의 값이 아니라 문자의 값을 답했다."],
-              [-k, "완전제곱식으로 고칠 때 부호를 잘못 썼다."],
+              [
+                k - C * (s - m * h),
+                "일차항을 빠뜨리고 두 제곱의 값만 더하거나 뺐다.",
+              ],
               [s, "조건식의 값을 답했다."],
+              [s - m * h, "식의 값이 아니라 다른 문자의 값을 답했다."],
+              [-k, "완전제곱식으로 고칠 때 부호를 잘못 썼다."],
             ],
             under,
           ),
@@ -300,29 +383,21 @@ export const q13: HighLessonSpecs = {
       figure: { only: "처음 직사각형의 가로와 세로의 길이" },
       prompt: `그림과 같이 주어진 직사각형의 가로의 길이를 $@x$만큼 줄이고 세로의 길이를 $@x$만큼 늘여 새 직사각형을 만들 때, 새 직사각형의 넓이의 최댓값은? (단, $x$와 새 직사각형의 두 변의 길이는 모두 양수이다.)`,
       args: [
-        [12, 2, 1, 1, 2],
-        [9, 6, 1, 2, 1],
-        [7, 3, 1, 3, 3],
-        [14, 3, 2, 1, 0],
-        [10, 3, 2, 3, 4],
+        [12, 2, 1, 1, 3],
+        [9, 6, 1, 2, 2],
+        [7, 3, 1, 3, 4],
+        [14, 3, 2, 1, 3],
+        [10, 3, 2, 3, 2],
       ] as [a: number, b: number, j: number, k: number, under: number][],
       make(a: number, b: number, j: number, k: number, under: number) {
         const f = product2(a, -j, b, k);
         const [h, v] = top(f);
         const [w, l] = [a - j * h, b + k * h];
-        const outline = box(a, b);
         return {
           branch: j === k ? "두 변이 같은 만큼 바뀜" : "두 변이 다른 만큼 바뀜",
           slots: [j, k],
           answer: `$${v}$`,
-          figure: plot({
-            axes: false,
-            polygons: [outline],
-            sides: [
-              [outline[0], outline[1], a],
-              [outline[0], outline[3], b],
-            ],
-          }),
+          figure: shape({ polygons: [box(a, b)], lengths: sidesOf(a, b) }),
           steps: [
             `그림에서 처음 직사각형의 가로의 길이는 $${a}$, 세로의 길이는 $${b}$이므로 새 직사각형의 두 변의 길이는 $${change(a, -j)}$, $${change(b, k)}$이다. 두 길이가 모두 양수이므로 $0<x<${ratio(a, j)}$이다.`,
             `새 직사각형의 넓이를 $S(x)$라 하면 $${chainS(`(${change(a, -j)})(${change(b, k)})`, f)}$이다.`,
@@ -338,9 +413,20 @@ export const q13: HighLessonSpecs = {
                 (a - h) * (b + h),
                 "두 변이 바뀌는 길이의 비를 생각하지 않았다.",
               ],
+              [w * b, "세로의 길이가 늘어난 것을 빠뜨렸다."],
+              [a * l, "가로의 길이가 줄어든 것을 빠뜨렸다."],
               [v - a * b, "넓이가 늘어난 만큼만 답했다."],
+              [
+                (a + j * h) * (b + k * h),
+                "가로의 길이도 늘어난 것으로 계산했다.",
+              ],
+              [
+                a * b + 4 * (v - a * b),
+                "완전제곱식으로 고칠 때 일차항의 계수를 반으로 나누지 않고 제곱했다.",
+              ],
             ],
             under,
+            1,
           ),
         };
       },
@@ -358,7 +444,7 @@ export const q13: HighLessonSpecs = {
             put(w, "x", best.x),
             put(l, "x", best.x),
           ]),
-          { polygons: [corners(0, 0, a, b)] },
+          { polygons: [corners(0, 0, a, b)], lengths: rulers(a, b) },
         );
       },
     }),
@@ -419,25 +505,26 @@ export const q13: HighLessonSpecs = {
         `한 개의 가격이 $@$원일 때 하루에 $@$개씩 팔리는 상품이 있다. 가격을 $@$원 내릴 때마다 하루 판매량이 $@$개씩 늘어난다고 할 때, 하루 판매 금액이 최대가 되도록 하는 한 개의 가격은 몇 원인지 구하시오.`,
       ],
       args: [
-        [1000, 200, 100, 10, 1],
-        [2000, 100, 100, 10, -1],
-        [800, 120, 50, 5, 1],
-        [1500, 80, 50, 4, -1],
-        [500, 360, 50, 20, 1],
+        [1200, 200, 100, 10, 1],
+        [2400, 120, 100, 10, -1],
+        [900, 140, 50, 5, 1],
+        [1500, 88, 50, 4, -1],
+        [600, 260, 50, 10, 1],
       ] as [p: number, c: number, d: number, e: number, way: 1 | -1][],
       make(p: number, c: number, d: number, e: number, way: 1 | -1) {
         const [price, count] = [change(p, way * d), change(c, -way * e)];
         const f = product2(p, way * d, c, -way * e);
         const [h, v] = top(f);
+        const limit = `0\\le x\\le ${way > 0 ? ratio(c, e) : ratio(p, d)}`;
         return {
           branch: way > 0 ? "가격을 올릴 때" : "가격을 내릴 때",
           form: way > 0 ? 0 : 1,
           slots: [p, c, d, e],
           answer: `$${p + way * d * h}$`,
           steps: [
-            `가격을 $${d}$원씩 $x$번 ${way > 0 ? "올리면" : "내리면"} 한 개의 가격은 $(${price})$원, 하루 판매량은 $(${count})$개이다.`,
+            `가격을 $${d}$원씩 $x$번 ${way > 0 ? "올리면" : "내리면"} 한 개의 가격은 $(${price})$원, 하루 판매량은 $(${count})$개이다. ${way > 0 ? "하루 판매량" : "가격"}은 음수가 될 수 없으므로 $${limit}$이다.`,
             `하루 판매 금액을 $S(x)$원이라 하면 $${chainS(`(${price})(${count})`, f)}$이다.`,
-            within(f, `0\\le x\\le ${way > 0 ? ratio(c, e) : ratio(p, d)}`),
+            within(f, limit),
             `따라서 구하는 가격은 $${p}${sgn(way * d)}\\times ${h}=${p + way * d * h}$이고, 이때 하루에 $${c - way * e * h}$개가 팔려 판매 금액은 $${v}$원이다.`,
           ],
         };
@@ -466,64 +553,60 @@ export const q13: HighLessonSpecs = {
       why: "두 도형의 둘레의 합이 일정하다는 조건으로 한 문자를 없애면 된다.",
       concepts: [1],
       pre: [AREA, MINIMUM],
-      prompt: `길이가 $@$인 철사를 두 도막으로 잘라 한 도막으로는 정사각형을 만들고, 다른 도막으로는 가로의 길이가 세로의 길이의 $@$배인 직사각형을 만들려고 한다. 두 도형의 넓이의 합의 최솟값을 구하고, 그 과정을 서술하시오. (단, 철사의 두께는 생각하지 않고 철사를 남김없이 쓴다.)`,
+      prompt: [
+        `길이가 $@$인 철사를 두 도막으로 잘라 한 도막으로는 정사각형을 만들고, 다른 도막으로는 가로의 길이가 세로의 길이의 $@$배인 직사각형을 만들려고 한다. 두 도형의 넓이의 합의 최솟값을 구하고, 그 과정을 서술하시오. (단, 철사의 두께는 생각하지 않고 철사를 남김없이 쓴다.)`,
+        `길이가 $@$인 철사를 세 도막으로 잘라 두 도막으로는 크기가 같은 정사각형을 하나씩 만들고, 나머지 도막으로는 가로의 길이가 세로의 길이의 $@$배인 직사각형을 만들려고 한다. 세 도형의 넓이의 합의 최솟값을 구하고, 그 과정을 서술하시오. (단, 철사의 두께는 생각하지 않고 철사를 남김없이 쓴다.)`,
+      ],
       args: [
-        [28, 3],
-        [56, 5],
-        [68, 2],
-        [56, 3],
-        [112, 5],
-      ] as [L: number, k: number][],
-      make(L: number, k: number) {
-        // 정사각형의 한 변은 (L-2(k+1)y)/4
-        const [s, d] = [L / 4, (k + 1) / 2];
+        [28, 3, 1],
+        [56, 5, 1],
+        [68, 2, 1],
+        [40, 3, 2],
+        [120, 7, 2],
+      ] as [L: number, k: number, squares: 1 | 2][],
+      make(L: number, k: number, m: 1 | 2) {
+        // 정사각형 m개의 한 변은 (L-2(k+1)y)/(4m)
+        const [s, d] = [L / (4 * m), (k + 1) / (2 * m)];
         const whole = Number.isInteger(d);
-        const f: Tri = [d * d + k, -2 * s * d, s * s];
-        const h = (s * d) / (d * d + k);
-        const v = at(f, h);
+        const f: Tri = [m * d * d + k, -2 * m * s * d, m * s * s];
+        const [h, v] = top(f);
+        const all = m === 1 ? "두" : "세";
         const side = whole ? change(s, -d, "y") : `${s}-\\dfrac{${k + 1}}{2}y`;
         const den = whole ? 1 : 4;
         const lead2 = whole ? `${f[0]}` : ratio(f[0] * den, den);
         const middle = f[1];
         const range0 = `0<y<${ratio(L, 2 * (k + 1))}`;
         return {
-          branch: whole
-            ? "정사각형의 변이 정수 계수"
-            : "정사각형의 변이 분수 계수",
+          branch: m === 1 ? "정사각형이 하나" : "정사각형이 둘",
+          form: m - 1,
           slots: [L, k],
           answer: `$${v}$`,
           steps: [
             [
-              `직사각형의 세로의 길이를 $y$라 하면 가로의 길이는 $${k}y$이고 둘레의 길이는 $${2 * (k + 1)}y$이다. 남은 철사로 만든 정사각형의 한 변의 길이는 $\\dfrac{${L}-${2 * (k + 1)}y}{4}=${side}$이다.`,
-              `두 도형의 변의 길이를 한 문자로 바르게 나타냈다.`,
+              `직사각형의 세로의 길이를 $y$라 하면 가로의 길이는 $${k}y$이고 둘레의 길이는 $${2 * (k + 1)}y$이다. 남은 철사로 만든 정사각형${m === 1 ? "" : " 하나"}의 한 변의 길이는 $\\dfrac{${L}-${2 * (k + 1)}y}{${4 * m}}=${side}$이다.`,
+              `직사각형의 둘레의 길이는 한 문자로 나타냈으나, 남은 철사로 만든 정사각형의 한 변의 길이를 나타내지 못했다.`,
               `정사각형의 한 변의 길이를 문자로 놓고 직사각형의 세로의 길이를 나타내도 된다.`,
-              `철사의 길이를 두 도형의 넓이의 합으로 생각했다.`,
+              `철사의 길이를 ${m === 1 ? "두" : "세"} 도형의 넓이의 합으로 생각했다.`,
             ],
             `두 변의 길이가 모두 양수이므로 $${range0}$이다.`,
             [
-              `두 넓이의 합을 $S(y)$라 하면 $S(y)=\\left(${side}\\right)^2+${k}y^2=${lead2}y^2${sgn(middle)}y+${s * s}=${lead2}(y-${h})^2+${v}$이다.`,
-              `넓이의 합을 이차함수로 나타내고 완전제곱식으로 고쳤다.`,
+              `${all} 도형의 넓이의 합을 $S(y)$라 하면 $S(y)=${cf(m)}\\left(${side}\\right)^2+${k}y^2=${lead2}y^2${sgn(middle)}y+${f[2]}=${lead2}(y-${h})^2+${v}$이다.`,
+              `넓이의 합을 $y$에 대한 식으로 썼으나, 전개하거나 완전제곱식으로 고치는 계산이 틀렸다.`,
               `축의 방정식을 공식으로 구한 뒤 그 값을 식에 넣어도 된다.`,
               `이차항의 계수로 묶지 않고 완전제곱식을 만들었다.`,
             ],
             `그래프가 아래로 볼록하고 축 $y=${h}$가 $${range0}$에 속하므로 $y=${h}$에서 최솟값 $S(${h})=${v}$를 가진다.`,
-            `이때 정사각형의 한 변의 길이는 $${s - d * h}$이고 직사각형의 두 변의 길이는 $${k * h}$, $${h}$이므로 넓이의 합은 $${(s - d * h) ** 2}+${k * h * h}=${v}$이다.`,
+            `이때 정사각형의 한 변의 길이는 $${s - d * h}$이고 직사각형의 두 변의 길이는 $${k * h}$, $${h}$이므로 넓이의 합은 $${m === 1 ? "" : `${m}\\times `}${(s - d * h) ** 2}+${k * h * h}=${v}$이다.`,
           ],
         };
       },
-      check([L, k]) {
+      check([L, k], form) {
+        const count = form ? 2 : 1;
         const ring = scale(plus(E(k), n(1)), 2);
-        const side = scale(minus(E(L), times(ring, Y)), 1);
-        const f = plus(
-          times(power(side, 2), n(1, 16)),
-          times(E(k), power(Y, 2)),
-        );
+        const side = times(minus(E(L), times(ring, Y)), n(1, 4 * count));
+        const f = plus(scale(power(side, 2), count), times(E(k), power(Y, 2)));
         const best = inner(f, 0, q(int(L), 2 * (int(k) + 1)), "y");
-        return res(
-          best.y,
-          [times(ring, Y), times(side, n(1, 4))],
-          [eq("S(y)", f)],
-        );
+        return res(best.y, [times(ring, Y), side], [eq("S(y)", f)]);
       },
     }),
     spec({
@@ -540,10 +623,10 @@ export const q13: HighLessonSpecs = {
       prompt: `그림과 같이 직사각형 모양의 밭의 둘레와 안쪽의 칸막이에 울타리를 치려고 한다. 칸막이는 모두 세로로 나란히 놓이고, 울타리의 전체 길이는 $@\\,\\mathrm{m}$이다. 밭 전체의 넓이의 최댓값은 몇 $\\mathrm{m}^2$인지 구하고, 그 과정을 서술하시오. (단, 울타리의 두께는 생각하지 않는다.)`,
       args: [
         [24, 1],
-        [32, 2],
-        [40, 3],
-        [36, 1],
-        [48, 2],
+        [40, 2],
+        [60, 3],
+        [48, 1],
+        [56, 2],
       ] as [L: number, walls: number][],
       make(L: number, walls: number) {
         const m = walls + 2;
@@ -575,14 +658,14 @@ export const q13: HighLessonSpecs = {
           steps: [
             [
               `그림에서 세로로 놓인 울타리는 양쪽의 둘과 칸막이 $${walls}$개를 더하여 모두 $${m}$줄이고, 가로로 놓인 울타리는 두 줄이다. 밭의 세로의 길이를 $x$라 하면 가로의 길이는 $\\dfrac{${L}-${m}x}{2}=${wide}$이다.`,
-              `세로로 놓인 울타리의 수를 바르게 세어 가로의 길이를 나타냈다.`,
+              `세로로 놓인 울타리의 수는 바르게 세었으나, 가로의 길이를 한 문자로 나타내지 못했다.`,
               `가로의 길이를 문자로 놓고 세로의 길이를 나타내도 된다.`,
               `칸막이를 빼고 둘레의 길이만으로 식을 세웠다.`,
             ],
             `두 변의 길이가 모두 양수이므로 $${range0}$이다.`,
             [
               `밭 전체의 넓이를 $S(x)$라 하면 $S(x)=x\\left(${wide}\\right)=${lead2}x^2+${f[1]}x=${lead2}(x-${h})^2+${v}$이다.`,
-              `넓이를 이차함수로 나타내고 완전제곱식으로 고쳤다.`,
+              `넓이를 $x$에 대한 식으로 썼으나, 완전제곱식으로 고치는 계산이 틀렸다.`,
               `가로와 세로의 식에서 합이 일정한 두 수의 곱으로 바꾸어 구해도 된다.`,
               `이차항의 계수로 묶을 때 일차항의 계수를 잘못 나누었다.`,
             ],
@@ -620,29 +703,31 @@ export const q13: HighLessonSpecs = {
       concepts: [1],
       pre: [AREA, MINIMUM],
       figure: { only: "직사각형의 가로와 세로의 길이" },
-      prompt: `그림과 같이 직사각형의 네 꼭짓점에서 변을 따라 시계 반대 방향으로 움직인 네 점을 이어 사각형을 만들었다. 가로로 놓인 두 변에서는 꼭짓점에서 $@x$만큼, 세로로 놓인 두 변에서는 꼭짓점에서 $@x$만큼 떨어진 점을 잡을 때, 안쪽 사각형의 넓이의 최솟값은? (단, $x$는 양수이고 네 점은 꼭짓점이 아니다.)`,
+      prompt: [
+        `그림과 같이 직사각형의 네 꼭짓점에서 변을 따라 시계 반대 방향으로 움직인 네 점을 이어 사각형을 만들었다. 가로로 놓인 두 변에서는 꼭짓점에서 $@x$만큼, 세로로 놓인 두 변에서는 꼭짓점에서 $@x$만큼 떨어진 점을 잡을 때, 안쪽 사각형의 넓이의 최솟값은? (단, $x$는 양수이고 네 점은 꼭짓점이 아니다. 그림에 적힌 수는 직사각형의 가로와 세로 전체의 길이이다.)`,
+        `그림과 같이 직사각형의 네 꼭짓점에서 변을 따라 시계 반대 방향으로 각각 $@x$만큼 움직인 네 점을 이어 사각형을 만들었다. 안쪽 사각형의 넓이의 최솟값은? (단, $x$는 양수이고 네 점은 꼭짓점이 아니다. 그림에 적힌 수는 직사각형의 가로와 세로 전체의 길이이다.)`,
+      ],
       args: [
-        [10, 6, 1, 1, 1],
-        [6, 12, 1, 2, 3],
-        [5, 9, 1, 3, 0],
-        [14, 5, 2, 1, 2],
-        [8, 12, 2, 3, 4],
+        [10, 6, 1, 1, 2],
+        [10, 12, 1, 2, 0],
+        [5, 9, 1, 3, 1],
+        [10, 11, 2, 1, 3],
+        [10, 9, 2, 3, 2],
       ] as [a: number, b: number, j: number, k: number, under: number][],
       make(a: number, b: number, j: number, k: number, under: number) {
         const f: Tri = [2 * j * k, -(a * k + b * j), a * b];
         const [h, v] = top(f);
         const cap = Math.min(a / j, b / k);
         const limit = a / j <= b / k ? ratio(a, j) : ratio(b, k);
-        const x0 = cap / 3;
-        const outline = box(a, b);
+        const x0 = sample(0, cap, [h]);
         return {
           branch: a / j <= b / k ? "가로가 범위를 정함" : "세로가 범위를 정함",
-          slots: [j, k],
+          form: j === k ? 1 : 0,
+          slots: j === k ? [j] : [j, k],
           answer: `$${v}$`,
-          figure: plot({
-            axes: false,
+          figure: shape({
             polygons: [
-              outline,
+              box(a, b),
               [
                 [j * x0, 0],
                 [a, k * x0],
@@ -650,10 +735,7 @@ export const q13: HighLessonSpecs = {
                 [0, b - k * x0],
               ],
             ],
-            sides: [
-              [outline[0], outline[1], a],
-              [outline[0], outline[3], b],
-            ],
+            lengths: sidesOf(a, b),
           }),
           steps: [
             `그림에서 직사각형의 가로의 길이는 $${a}$, 세로의 길이는 $${b}$이다. 네 점이 변의 안쪽에 있어야 하므로 $0<x<${limit}$이다.`,
@@ -674,16 +756,30 @@ export const q13: HighLessonSpecs = {
                 a * b - k * h * (a - j * h),
                 "마주 보는 두 삼각형의 넓이만 뺐다.",
               ],
+              [
+                at(f, cap),
+                "네 점 가운데 두 점이 꼭짓점에 닿을 때의 넓이를 답했다.",
+              ],
+              [
+                a * b - 2 * (a * b - v),
+                "직각삼각형의 넓이를 구할 때 절반으로 나누지 않았다.",
+              ],
+              [a * b, "바깥쪽 직사각형의 넓이를 답했다."],
+              [
+                (a - j * h) * (b - k * h),
+                "안쪽 사각형을 두 변이 그만큼 줄어든 직사각형으로 보았다.",
+              ],
               [h, "넓이가 아니라 최소가 되는 x의 값을 답했다."],
             ],
             under,
+            1,
           ),
         };
       },
-      check([j, k], _form, _choices, g) {
+      check([j, k], form, _choices, g) {
         const [a, b] = g.sides;
         need(g.sides.length === 2);
-        const [J, K] = [int(j), int(k)];
+        const [J, K] = [int(j), int(form ? j : k)];
         const [jx, ky] = [scale(X, J), scale(X, K)];
         // 네 삼각형의 넓이를 하나씩 구하여 뺀다.
         const tri = (u: Sum, v: Sum) => times(times(u, v), n(1, 2));
@@ -696,8 +792,10 @@ export const q13: HighLessonSpecs = {
         const f = minus(n(a * b), total(...cuts));
         const cap = a * K <= b * J ? q(a, J) : q(b, K);
         const best = inner(f, 0, cap);
-        const x0 = size(cap) / 3;
+        const [low0] = onEdge(g.points, 0, 0, a);
+        const x0 = shown(low0 / J, 0, cap, [best.x]);
         return withGraph(res(best.y, [eq("S(x)", f), eq("x", best.x)]), {
+          lengths: rulers(a, b),
           polygons: [
             corners(0, 0, a, b),
             [
@@ -724,9 +822,9 @@ export const q13: HighLessonSpecs = {
       args: [
         [600, 1000, 40, 50, 10, 800, 1000, 3],
         [500, 900, 60, 20, 6, 840, 900, 1],
-        [800, 1400, 50, 100, 25, 1100, 1300, 2],
-        [300, 700, 24, 40, 4, 500, 580, 4],
-        [1000, 2000, 30, 100, 5, 1700, 2000, 0],
+        [800, 1600, 50, 100, 25, 1100, 1400, 2],
+        [300, 780, 24, 40, 4, 540, 620, 0],
+        [1000, 2200, 20, 100, 5, 1600, 2200, 0],
       ] as [
         c: number,
         p: number,
@@ -874,7 +972,7 @@ export const q13: HighLessonSpecs = {
       concepts: [1, 3],
       pre: [SIMILAR, RANGE],
       figure: { only: "직각을 낀 두 변의 길이" },
-      prompt: `그림과 같이 직각삼각형의 직각을 낀 두 변 위에 두 변이 놓이고 한 꼭짓점이 빗변 위에 있는 직사각형이 있다. 직사각형의 가로의 길이가 $@$ 이하일 때, 직사각형의 넓이의 최댓값을 구하시오.`,
+      prompt: `그림과 같이 직각삼각형의 직각을 낀 두 변 위에 두 변이 놓이고 한 꼭짓점이 빗변 위에 있는 직사각형이 있다. 직사각형의 가로의 길이가 $@$ 이하일 때, 직사각형의 넓이의 최댓값을 구하시오. (단, 그림에 적힌 수는 직각삼각형의 직각을 낀 두 변 전체의 길이이다.)`,
       args: [
         [12, 9, 4],
         [10, 6, 7],
@@ -887,7 +985,7 @@ export const q13: HighLessonSpecs = {
         const inside = h <= L;
         const x = inside ? h : L;
         const y = (b * (a - x)) / a;
-        const x0 = a / 3;
+        const x0 = sample(0, L, [x]);
         const slope = ratio(b, a);
         const S = `${slope}x(${a}-x)`;
         return {
@@ -896,20 +994,16 @@ export const q13: HighLessonSpecs = {
             : "꼭짓점이 제한된 범위에 속하지 않음",
           slots: [L],
           answer: `$${x * y}$`,
-          figure: plot({
-            axes: false,
+          figure: shape({
             polygons: [
               [
                 [0, 0],
                 [a, 0],
                 [0, b],
               ],
-              box(x0, (b * 2) / 3),
+              box(x0, (b * (a - x0)) / a),
             ],
-            sides: [
-              [[0, 0], [a, 0], a],
-              [[0, 0], [0, b], b],
-            ],
+            lengths: sidesOf(a, b),
           }),
           steps: [
             `그림에서 직각을 낀 두 변의 길이는 $${a}$, $${b}$이다. 직사각형의 가로의 길이를 $x$라 하면 오른쪽에 남는 직각삼각형의 밑변의 길이는 $${a}-x$이다.`,
@@ -929,6 +1023,7 @@ export const q13: HighLessonSpecs = {
         const f = times(X, y);
         const max = extremes(f, 0, E(L)).max;
         need(int(L) < a, "가로의 길이가 밑변보다 깁니다.");
+        const x0 = shown(onEdge(g.points, 0, 0, a)[0], 0, E(L), [max.x]);
         return withGraph(
           res(max.y, [
             eq("S(x)", f),
@@ -943,8 +1038,9 @@ export const q13: HighLessonSpecs = {
                 [a, 0],
                 [0, b],
               ],
-              corners(0, 0, a / 3, (2 * b) / 3),
+              corners(0, 0, x0, b - (b * x0) / a),
             ],
+            lengths: rulers(a, b),
           },
         );
       },
@@ -987,7 +1083,7 @@ export const q13: HighLessonSpecs = {
           steps: [
             [
               `$y$는 실수이므로 $y^2$은 $0$ 이상이다. 따라서 $${lineT(a, b)}\\ge 0$에서 $x\\${sign} ${bound}$이다.`,
-              `실수의 제곱이 음이 아님을 이용하여 $x$의 값의 범위를 구했다.`,
+              `$y^2$이 $0$ 이상임은 밝혔으나, $x$의 값의 범위를 바르게 구하지 못했다.`,
               `$x$의 값에 따라 $y$가 실수로 정해지는지 확인하여 범위를 구해도 된다.`,
               `$x$가 모든 실수의 값을 가질 수 있다고 생각했다.`,
             ],
@@ -996,9 +1092,13 @@ export const q13: HighLessonSpecs = {
               inside
                 ? `그래프가 아래로 볼록하고 축 $x=${h}$가 $x\\${sign} ${bound}$에 속하므로 $x=${h}$에서 최솟값 $g(${h})=${k}$를 가진다.`
                 : `그래프가 아래로 볼록하고 축 $x=${h}$는 $x\\${sign} ${bound}$에 속하지 않는다. 축에 가장 가까운 $x=${bound}$에서 최솟값 $${got(g, bound, "g")}$를 가진다.`,
-              `축이 범위에 속하는지 확인하고 최솟값을 구했다.`,
+              inside
+                ? `축과 그때의 함숫값은 구했으나, 축이 범위에 속하는지 밝히지 않았다.`
+                : `축이 범위에 속하지 않음은 밝혔으나, 범위의 끝에서의 함숫값을 바르게 구하지 못했다.`,
               `그래프에서 범위에 해당하는 부분만 그려 가장 낮은 점을 찾아도 된다.`,
-              `범위를 살피지 않고 꼭짓점의 함숫값을 답했다.`,
+              inside
+                ? `$y^2$ 대신 넣을 식의 상수항을 빠뜨리고 정리했다.`
+                : `범위를 살피지 않고 꼭짓점의 함숫값을 답했다.`,
             ],
             `이때 $y^2=${y2}$이므로 $y=${y ? `${y}$ 또는 $y=${-y}` : 0}$이고, $y$는 실수이다.`,
             `실제로 $x=${x}$, $y^2=${y2}$를 원래의 식에 넣으면 값이 $${v}$이므로 구하는 최솟값은 $${v}$이다.`,
@@ -1032,13 +1132,13 @@ export const q13: HighLessonSpecs = {
       concepts: [1, 3],
       pre: [AREA, RANGE],
       figure: { only: "종이의 가로와 세로의 길이" },
-      prompt: `그림과 같이 직사각형 모양의 종이의 네 귀퉁이에서 크기가 같은 정사각형을 하나씩 잘라 내고, 남은 부분을 접어 뚜껑이 없는 직육면체 모양의 상자를 만들려고 한다. 상자의 높이를 $@$ 이하로 할 때, 네 옆면의 넓이의 합의 최댓값을 구하고, 그 과정을 서술하시오. (단, 종이의 두께는 생각하지 않는다.)`,
+      prompt: `그림과 같이 직사각형 모양의 종이의 네 귀퉁이에서 크기가 같은 정사각형을 하나씩 잘라 내고, 남은 부분을 접어 뚜껑이 없는 직육면체 모양의 상자를 만들려고 한다. 상자의 높이를 $@$ 이하로 할 때, 네 옆면의 넓이의 합의 최댓값을 구하고, 그 과정을 서술하시오. (단, 종이의 두께는 생각하지 않고, 그림에 적힌 수는 자르기 전 종이의 가로와 세로 전체의 길이이다.)`,
       args: [
         [14, 10, 4],
         [20, 12, 3],
-        [17, 15, 7],
-        [24, 16, 2],
-        [22, 18, 6],
+        [23, 17, 7],
+        [30, 18, 5],
+        [31, 25, 9],
       ] as [a: number, b: number, L: number][],
       make(a: number, b: number, L: number) {
         const f: Tri = [-8, 2 * (a + b), 0];
@@ -1046,7 +1146,7 @@ export const q13: HighLessonSpecs = {
         const inside = h <= L;
         const x = inside ? h : L;
         const v = at(f, x);
-        const x0 = b / 5;
+        const x0 = sample(0, L, [x]);
         const cut = (cx: number, cy: number): [Pt, Pt][] => {
           const [ix, iy] = [cx ? a - x0 : x0, cy ? b - x0 : x0];
           return [
@@ -1060,46 +1160,51 @@ export const q13: HighLessonSpecs = {
             ],
           ];
         };
-        const outline = box(a, b);
         return {
           branch: inside
             ? "꼭짓점이 높이의 범위에 속함"
             : "꼭짓점이 높이의 범위에 속하지 않음",
           slots: [L],
           answer: `$${v}$`,
-          figure: plot({
-            axes: false,
-            polygons: [outline],
+          figure: shape({
+            polygons: [box(a, b)],
             lines: [...cut(0, 0), ...cut(a, 0), ...cut(a, b), ...cut(0, b)],
-            sides: [
-              [outline[0], outline[1], a],
-              [outline[0], outline[3], b],
-            ],
+            lengths: sidesOf(a, b),
           }),
           steps: [
             [
               `그림에서 종이의 두 변의 길이는 $${a}$, $${b}$이다. 잘라 낸 정사각형의 한 변의 길이를 $x$라 하면 상자의 높이는 $x$이고, 밑면의 두 변의 길이는 $${change(a, -2)}$, $${change(b, -2)}$이다.`,
-              `상자의 높이와 밑면의 두 변의 길이를 한 문자로 나타냈다.`,
+              `상자의 높이는 문자로 나타냈으나, 밑면의 두 변 가운데 하나만 바르게 나타냈다.`,
               `밑면의 둘레의 길이를 먼저 구한 뒤 높이를 곱해도 된다.`,
               `밑면의 변에서 정사각형의 한 변을 한 번만 뺐다.`,
             ],
             `높이는 $${L}$ 이하이고 밑면의 두 변의 길이는 양수이므로 $0<x\\le ${L}$이다.`,
             [
               `$0<x\\le ${L}$일 때 네 옆면의 넓이의 합을 $S(x)$라 하면 $S(x)=2x(${change(a, -2)})+2x(${change(b, -2)})=${squared(f)}$이다.`,
-              `네 옆면의 넓이의 합을 이차함수로 바르게 나타냈다.`,
+              `네 옆면의 넓이를 식으로 썼으나, 더하여 정리하는 계산이 틀렸다.`,
               `전체 종이의 넓이에서 밑면과 잘라 낸 부분의 넓이를 빼도 된다.`,
               `마주 보는 두 옆면을 한 번씩만 더했다.`,
             ],
             inside
-              ? `그래프가 위로 볼록하고 축 $x=${h}$가 $0<x\\le ${L}$에 속하므로 $x=${h}$에서 최댓값 $S(${h})=${k}$를 가진다.`
-              : `그래프가 위로 볼록하고 축 $x=${h}$가 $0<x\\le ${L}$의 오른쪽에 있으므로 $x$의 값이 커지면 $S(x)$의 값도 커진다. 따라서 $x=${L}$에서 최댓값 $${got(f, L, "S")}$를 가진다.`,
+              ? [
+                  `그래프가 위로 볼록하고 축 $x=${h}$가 $0<x\\le ${L}$에 속하므로 $x=${h}$에서 최댓값 $S(${h})=${k}$를 가진다.`,
+                  `축은 구했으나, 축이 높이의 범위에 속하는지 밝히지 않았다.`,
+                  `축의 양쪽에서 넓이가 작아짐을 그래프로 보여도 된다.`,
+                  `높이의 범위의 끝인 $x=${L}$에서의 함숫값을 최댓값으로 답했다.`,
+                ]
+              : [
+                  `그래프가 위로 볼록하고 축 $x=${h}$가 $0<x\\le ${L}$의 오른쪽에 있으므로 $x$의 값이 커지면 $S(x)$의 값도 커진다. 따라서 $x=${L}$에서 최댓값 $${got(f, L, "S")}$를 가진다.`,
+                  `축이 범위의 오른쪽에 있음은 밝혔으나, 끝점 $x=${L}$에서의 함숫값을 바르게 구하지 못했다.`,
+                  `그래프에서 범위에 해당하는 부분만 그려 가장 높은 점이 오른쪽 끝임을 보여도 된다.`,
+                  `축이 범위에 속하지 않는데 축에서의 함숫값을 최댓값으로 답했다.`,
+                ],
             `이때 밑면의 두 변의 길이는 $${a - 2 * x}$, $${b - 2 * x}$이고, 네 옆면의 넓이의 합은 $2\\times ${x}\\times (${a - 2 * x}+${b - 2 * x})=${v}$이다.`,
           ],
         };
       },
       check([L], _form, _choices, g) {
         const [a, b] = g.sides;
-        need(g.sides.length === 2 && g.bars === 8);
+        need(g.sides.length === 2);
         const [w, l] = [a, b].map((v) => minus(n(v), scale(X, 2)));
         // 종이 전체에서 밑면과 네 귀퉁이를 뺀 것이 옆면이다.
         const f = total(
@@ -1109,7 +1214,7 @@ export const q13: HighLessonSpecs = {
         );
         need(2 * int(L) < Math.min(a, b), "밑면이 없어집니다.");
         const { max } = extremes(f, 0, E(L));
-        const c = b / 5;
+        const c = shown(onEdge(g.points, 0, 0, a)[0], 0, E(L), [max.x]);
         const mark = (cx: number, cy: number) => {
           const p = [cx ? cx - c : c, cy ? cy - c : c] as const;
           return [
@@ -1117,10 +1222,19 @@ export const q13: HighLessonSpecs = {
             [[cx, p[1]] as const, p] as const,
           ];
         };
-        return withGraph(res(max.y, [w, l], [eq("S(x)", f), E(L)]), {
-          polygons: [corners(0, 0, a, b)],
-          lines: [...mark(0, 0), ...mark(a, 0), ...mark(a, b), ...mark(0, b)],
-        });
+        return withGraph(
+          res(
+            max.y,
+            [w, l],
+            [eq("S(x)", f), E(L)],
+            [eq("x", axis(f)), eq(`S(${int(max.x)})`, max.y)],
+          ),
+          {
+            polygons: [corners(0, 0, a, b)],
+            lines: [...mark(0, 0), ...mark(a, 0), ...mark(a, b), ...mark(0, b)],
+            lengths: rulers(a, b),
+          },
+        );
       },
     }),
     /* ── 심화하 ── */
@@ -1142,8 +1256,8 @@ export const q13: HighLessonSpecs = {
         [1, 7, 0, 5, 3],
         [2, 12, 3, 5, 1],
         [-1, 5, -4, 0, 2],
-        [1, -3, -4, 1, 0],
-        [-2, -4, 0, 3, 4],
+        [1, -3, -4, 1, 4],
+        [-2, -4, 0, 3, 0],
       ] as [c: number, R: number, lo: number, hi: number, under: number][],
       make(c: number, R: number, lo: number, hi: number, under: number) {
         const B = R - c * c;
@@ -1169,7 +1283,13 @@ export const q13: HighLessonSpecs = {
               [up ? e.max : e.min, "최댓값과 최솟값을 바꾸어 답했다."],
               [e.inside ? at(f, lo) : e.k, "축이 범위에 드는지 살피지 않았다."],
               [at0 * (B + c * at0), "나머지정리로 얻은 식의 부호를 잘못 썼다."],
+              [
+                at(f, e.inside ? hi : lo),
+                "범위의 다른 쪽 끝에서의 값을 답했다.",
+              ],
+              [at0 * (R - c * at0), "나머지정리에서 이차항의 값을 빠뜨렸다."],
               [at0 + B - c * at0, "두 계수의 곱이 아니라 합을 구했다."],
+              [B - c * at0, "두 계수의 곱이 아니라 상수항만 답했다."],
             ],
             under,
           ),
@@ -1201,13 +1321,13 @@ export const q13: HighLessonSpecs = {
       concepts: [1, 3],
       pre: [AREA, RANGE],
       figure: { only: "직사각형의 두 변의 길이" },
-      prompt: `그림과 같이 직사각형 $\\mathrm{ABCD}$의 변 $\\overline{\\mathrm{AB}}$ 위에 점 $\\mathrm{P}$가 있고, 변 $\\overline{\\mathrm{BC}}$ 위에 점 $\\mathrm{Q}$가 있다. 점 $\\mathrm{P}$는 점 $\\mathrm{A}$에서 점 $\\mathrm{B}$까지 매초 $@$만큼, 점 $\\mathrm{Q}$는 점 $\\mathrm{B}$에서 점 $\\mathrm{C}$까지 매초 $@$만큼 움직인다. 두 점이 동시에 출발하여 어느 한 점이 도착하면 함께 멈출 때, 삼각형 $\\mathrm{PBQ}$의 넓이의 최댓값은?`,
+      prompt: `그림과 같이 직사각형 $\\mathrm{ABCD}$의 변 $\\overline{\\mathrm{AB}}$ 위에 점 $\\mathrm{P}$가 있고, 변 $\\overline{\\mathrm{BC}}$ 위에 점 $\\mathrm{Q}$가 있다. 점 $\\mathrm{P}$는 점 $\\mathrm{A}$에서 점 $\\mathrm{B}$까지 매초 $@$만큼, 점 $\\mathrm{Q}$는 점 $\\mathrm{B}$에서 점 $\\mathrm{C}$까지 매초 $@$만큼 움직인다. 두 점이 동시에 출발하여 어느 한 점이 도착하면 함께 멈출 때, 삼각형 $\\mathrm{PBQ}$의 넓이의 최댓값은? (단, 그림에 적힌 수는 두 변 $\\overline{\\mathrm{AB}}$, $\\overline{\\mathrm{BC}}$ 전체의 길이이다.)`,
       args: [
-        [12, 16, 1, 1, 2],
-        [12, 10, 1, 2, 1],
-        [16, 9, 2, 1, 3],
+        [12, 16, 1, 1, 0],
+        [12, 10, 1, 2, 2],
+        [16, 9, 2, 1, 1],
         [18, 14, 3, 2, 0],
-        [14, 12, 1, 3, 4],
+        [14, 12, 1, 3, 2],
       ] as [a: number, c: number, u: number, v: number, under: number][],
       make(a: number, c: number, u: number, v: number, under: number) {
         const f: Tri = [(-u * v) / 2, (a * v) / 2, 0];
@@ -1216,7 +1336,7 @@ export const q13: HighLessonSpecs = {
         const inside = h <= T0;
         const t = inside ? h : T0;
         const S = ((a - u * t) * v * t) / 2;
-        const s0 = T0 / 3;
+        const s0 = sample(0, T0, [t]);
         const outline = box(c, a);
         const [Pp, Qq]: [Pt, Pt] = [
           [0, a - u * s0],
@@ -1231,21 +1351,17 @@ export const q13: HighLessonSpecs = {
             : "멈추는 순간에 넓이가 최대",
           slots: [u, v],
           answer: `$${S}$`,
-          figure: plot({
-            axes: false,
+          figure: shape({
             polygons: [outline],
             lines: [[Pp, Qq]],
-            dots: [
-              { at: outline[3], name: "A" },
-              { at: outline[0], name: "B" },
-              { at: outline[1], name: "C" },
-              { at: outline[2], name: "D" },
-              { at: Pp, name: "P" },
-              { at: Qq, name: "Q" },
-            ],
-            sides: [
-              [outline[0], outline[3], a],
-              [outline[0], outline[1], c],
+            lengths: sidesOf(c, a).reverse(),
+            names: [
+              [outline[3], "A", "NW"],
+              [outline[0], "B", "SW"],
+              [outline[1], "C", "SE"],
+              [outline[2], "D", "NE"],
+              [Pp, "P", "NE"],
+              [Qq, "Q", "NE"],
             ],
           }),
           steps: [
@@ -1272,21 +1388,35 @@ export const q13: HighLessonSpecs = {
                 (a * c) / 4,
                 "두 점이 모두 변의 한가운데에 있을 때의 넓이를 구했다.",
               ],
+              [
+                (a * v * t) / 2,
+                "점 P가 움직인 거리를 변의 길이에서 빼지 않았다.",
+              ],
+              [(a * c) / 2, "직사각형의 넓이의 절반을 답했다."],
+              [a * c, "직사각형 전체의 넓이를 답했다."],
+              [
+                ((a - u * t) * c) / 2,
+                "점 Q가 이미 도착한 것으로 보고 밑변의 길이를 정했다.",
+              ],
               [t, "넓이가 아니라 걸린 시간을 답했다."],
             ],
             under,
+            1,
           ),
         };
       },
       check([u, v], _form, _choices, g) {
         const [a, c] = g.sides;
-        need(g.sides.length === 2 && g.names.length === 6 && g.bars === 1);
+        need(g.sides.length === 2 && g.names.length === 6);
         const [U, V] = [int(u), int(v)];
         const [pb, bq] = [minus(n(a), scale(T, U)), scale(T, V)];
         const f = times(times(pb, bq), n(1, 2));
         const stop = a * V <= c * U ? q(a, U) : q(c, V);
         const { max } = extremes(f, 0, stop, "t");
-        const s0 = size(stop) / 3;
+        // 점 P가 A에서 움직인 거리로 그림의 시각을 읽는다.
+        const s0 = shown((a - onEdge(g.points, 1, 0, a)[0]) / U, 0, stop, [
+          max.x,
+        ]);
         const [Pp, Qq] = [
           [0, a - U * s0],
           [V * s0, 0],
@@ -1296,6 +1426,7 @@ export const q13: HighLessonSpecs = {
           res(max.y, [eq("S(t)", f), eq("t", max.x), n(a, U), n(c, V)]),
           {
             polygons: [corners(0, 0, c, a)],
+            lengths: rulers(c, a),
             lines: [[Pp, Qq]],
             dots: [
               { at: A, name: "A" },
@@ -1319,7 +1450,7 @@ export const q13: HighLessonSpecs = {
       why: "모든 사람의 요금이 함께 내려간다는 뜻과 정원의 제한을 모두 식에 담아야 한다.",
       concepts: [1, 3],
       pre: [MEANING, RANGE],
-      prompt: `어느 체험관의 단체 요금은 $@$명까지는 한 명에 $@$원이고, 인원이 이보다 많으면 늘어난 인원이 한 명일 때마다 모든 사람의 요금이 $@$원씩 내려간다. 한 번에 $@$명까지 받을 수 있을 때, 요금의 총액이 최대가 되는 인원은 몇 명인지 구하시오.`,
+      prompt: `어느 체험관의 단체 요금은 $@$명까지는 한 명당 $@$원이고, 이 인원을 넘는 인원이 한 명 늘어날 때마다 모든 사람의 한 명당 요금이 $@$원씩 내려간다. 한 번에 $@$명까지 받을 수 있을 때, 요금의 총액이 최대가 되는 인원은 몇 명인지 구하시오.`,
       args: [
         [20, 1000, 20, 60],
         [30, 9000, 100, 50],
@@ -1336,10 +1467,10 @@ export const q13: HighLessonSpecs = {
           slots: [m, p, d, cap],
           answer: `$${m + e.maxAt}$`,
           steps: [
-            `$${m}$명까지는 인원이 많을수록 총액이 커지므로 $${m}$명 이상일 때를 살핀다. 늘어난 인원을 $x$명이라 하면 $0\\le x\\le ${hi}$이다.`,
-            `한 명의 요금은 $(${change(p, -d)})$원이므로 총액을 $S(x)$원이라 하면 $${chainS(`(${m}+x)(${change(p, -d)})`, f)}$이다.`,
+            `$${m}$명까지는 인원이 많을수록 총액이 커지므로 $${m}$명 이상일 때를 살핀다. $${m}$명을 넘는 인원을 $x$명이라 하면 $0\\le x\\le ${hi}$이다.`,
+            `한 명당 요금은 $(${change(p, -d)})$원이므로 총액을 $S(x)$원이라 하면 $${chainS(`(${m}+x)(${change(p, -d)})`, f)}$이다.`,
             ...compare(f, 0, hi, "S"),
-            `따라서 총액이 최대가 되는 인원은 $${m}+${e.maxAt}=${m + e.maxAt}$이고, 이때 한 명의 요금은 $${p - d * e.maxAt}$원이다.`,
+            `따라서 총액이 최대가 되는 인원은 $${m}+${e.maxAt}=${m + e.maxAt}$이고, 이때 한 명당 요금은 $${p - d * e.maxAt}$원이다.`,
           ],
         };
       },
@@ -1364,10 +1495,10 @@ export const q13: HighLessonSpecs = {
       prompt: `세 실수 $x$, $y$, $z$가 $x@=\\dfrac{y@}{@}=\\dfrac{z@}{@}$를 만족할 때, $x^2+y^2+z^2$의 최솟값을 구하시오.`,
       args: [
         [1, -1, 2, 5, 3],
-        [3, -2, 2, 5, 2],
-        [3, 1, 3, 4, 2],
-        [1, 6, 2, 2, 4],
-        [-5, -3, 2, -1, 3],
+        [4, 1, 2, 6, 2],
+        [-3, -1, 3, -4, 2],
+        [7, 10, 2, 9, 4],
+        [-7, -3, 2, -5, 3],
       ] as [a: number, b: number, p: number, c: number, r: number][],
       make(a: number, b: number, p: number, c: number, r: number) {
         const f: Tri = [
@@ -1430,26 +1561,24 @@ export const q13: HighLessonSpecs = {
         const f: Tri = [1 + m, -2 * m * L, m * L * L];
         const e = ends(f, lo, hi);
         const [where, values] = compare(f, lo, hi, "S", "x", true);
-        const x0 = 0.7 * L;
+        const x0 = sample(lo, hi, [e.maxAt, e.minAt]);
         return {
           branch: branchOf(e),
           slots: [m, lo, hi],
           answer: both(e.max, e.min),
-          figure: plot({
-            axes: false,
+          figure: shape({
             polygons: [box(x0, x0), box(L - x0, m * (L - x0), x0)],
-            lines: [
+            lengths: [
               [
                 [0, 0],
                 [L, 0],
               ],
             ],
-            sides: [[[0, 0], [L, 0], L]],
           }),
           steps: [
             [
               `그림에서 선분의 길이는 $${L}$이다. 정사각형의 한 변의 길이를 $x$라 하면 직사각형의 가로의 길이는 $${L}-x$, 세로의 길이는 $${m}(${L}-x)$이다.`,
-              `두 도형의 변의 길이를 한 문자로 바르게 나타냈다.`,
+              `직사각형의 가로의 길이는 나타냈으나, 세로의 길이를 한 문자로 나타내지 못했다.`,
               `직사각형의 가로의 길이를 문자로 놓고 범위를 바꾸어 풀어도 된다.`,
               `직사각형의 세로의 길이를 정사각형의 한 변과 같게 두었다.`,
             ],
@@ -1457,7 +1586,7 @@ export const q13: HighLessonSpecs = {
             where,
             [
               values,
-              `축의 위치를 확인하고 양 끝에서의 값을 견주어 두 값을 구했다.`,
+              `양 끝 가운데 한 곳에서의 함숫값만 바르게 구했다.`,
               `축에서 양 끝까지의 거리를 견주어 최댓값을 가지는 곳을 정해도 된다.`,
               `축이 범위에 속하는지 확인하지 않았다.`,
             ],
@@ -1472,7 +1601,7 @@ export const q13: HighLessonSpecs = {
         const [a, b] = [int(lo), int(hi)];
         need(0 < a && b < L);
         const { max, min } = extremes(f, a, b);
-        const c = 0.7 * L;
+        const c = shown(onEdge(g.points, 0, 0, L)[0], a, b, [max.x, min.x]);
         return withGraph(
           res(
             both(int(max.y), int(min.y)),
@@ -1481,7 +1610,7 @@ export const q13: HighLessonSpecs = {
           ),
           {
             polygons: [corners(0, 0, c, c), corners(c, 0, L, int(m) * (L - c))],
-            lines: [
+            lengths: [
               [
                 [0, 0],
                 [L, 0],
@@ -1524,14 +1653,14 @@ export const q13: HighLessonSpecs = {
           steps: [
             [
               `출발한 지 $t$초 후 교차점을 기준으로 $\\mathrm{A}$의 자리는 동쪽으로 $${change(a, -u, "t")}$, $\\mathrm{B}$의 자리는 북쪽으로 $${change(b, -v, "t")}$이다. 이 값이 음수이면 교차점을 지나 반대쪽에 있다는 뜻이다.`,
-              `두 자전거의 자리를 시간에 대한 일차식으로 나타냈다.`,
+              `두 자전거 가운데 하나의 자리만 시간에 대한 일차식으로 바르게 나타냈다.`,
               `교차점에 닿는 때를 기준으로 경우를 나누어 거리를 나타내도 된다.`,
               `움직인 거리를 교차점에서 떨어진 거리로 잘못 보았다.`,
             ],
             `두 도로가 수직이므로 두 자전거 사이의 거리의 제곱을 $f(t)$라 하면 $f(t)=(${change(a, -u, "t")})^2+(${change(b, -v, "t")})^2$이다.`,
             [
               `정리하면 $f(t)=${squared(f, "t")}$이므로 $t=${h}$에서 최솟값 $f(${h})=${k}$를 가진다. $t=${h}$는 $0$ 이상이므로 조건에 맞다.`,
-              `거리의 제곱을 완전제곱식으로 고쳐 최솟값을 구했다.`,
+              `거리의 제곱을 전개하여 정리했으나, 완전제곱식으로 고치는 계산이 틀렸다.`,
               `축의 방정식으로 시간을 먼저 구하고 그때의 두 자리를 구해도 된다.`,
               `두 일차식의 제곱을 전개할 때 가운데 항을 빠뜨렸다.`,
             ],
@@ -1567,19 +1696,16 @@ export const q13: HighLessonSpecs = {
       concepts: [2, 3],
       pre: [RANGE, CUBES],
       prompt: boxes.map(
-        (keys) =>
+        ([keys]) =>
           `양수 $a$에 대하여 두 실수 $x$, $y$가 $x+y=2a$를 만족한다. <보기>의 설명 가운데 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\n${keys.map((k, i) => `${"ㄱㄴㄷ"[i]}. ${claims[k][0]}`).join("\n")}`,
       ),
       args: [[0], [1], [2], [3], [4]] as [form: number][],
       make(form: number) {
-        const three = boxes[form].map((k) => claims[k]);
-        const ok = three.map((c) => c[1]);
-        const { answer, wrong } = boxed(
-          ok,
-          three.map((c) => c[3]) as [string, string, string],
-        );
+        const [keys, place] = boxes[form];
+        const three = keys.map((k) => claims[k]);
+        const { answer, wrong } = boxed(three, place);
         return {
-          branch: `옳은 것이 ${["하나", "둘", "셋"][ok.filter(Boolean).length - 1]}`,
+          branch: `옳은 것이 ${["하나", "둘", "셋"][three.filter((c) => c[1]).length - 1]}`,
           form,
           slots: [],
           answer,
@@ -1594,8 +1720,9 @@ export const q13: HighLessonSpecs = {
         };
       },
       check(_, form) {
-        const as = [1, 2, 3, 4, 8, 16];
-        const ok = boxes[form].map((k) => as.every((a) => holds[k](a)));
+        const ok = boxes[form][0].map((k) =>
+          [24, 48, 120].every((a) => holds[k](a)),
+        );
         return res(["ㄱ", "ㄴ", "ㄷ"].filter((_c, i) => ok[i]).join(", "));
       },
     }),
@@ -1611,11 +1738,11 @@ export const q13: HighLessonSpecs = {
       pre: [VIETA, FORMULA, RANGE],
       prompt: `$@\\le k\\le @$인 실수 $k$에 대하여 이차방정식 $x^2-2kx@=0$의 두 근을 $\\alpha$, $\\beta$라 할 때, $(\\alpha-\\beta)^2$의 최댓값과 최솟값의 합은?`,
       args: [
-        [2, -5, -1, 2, 2],
-        [-4, -7, -3, 0, 1],
-        [6, -12, 0, 2, 3],
-        [-2, -3, 0, 3, 4],
-        [4, -8, 0, 5, 0],
+        [2, -5, -1, 2, 3],
+        [-4, -7, -3, 0, 4],
+        [6, -12, 0, 2, 4],
+        [-2, -3, 0, 3, 3],
+        [4, -8, 0, 5, 2],
       ] as [p: number, q: number, lo: number, hi: number, under: number][],
       make(p: number, q0: number, lo: number, hi: number, under: number) {
         const c = P.coef([p, q0], "k");
@@ -1639,6 +1766,11 @@ export const q13: HighLessonSpecs = {
               [e.max - e.min, "두 값의 합이 아니라 차를 구했다."],
               [v / 4, "판별식을 4로 나눈 값을 그대로 썼다."],
               [e.max, "최댓값만 구했다."],
+              [
+                v + 8 * (p * e.maxAt + q0) + 8 * (p * e.minAt + q0),
+                "곱셈 공식의 변형에서 두 근의 곱을 빼지 않고 더했다.",
+              ],
+              [e.min, "최솟값만 구했다."],
             ],
             under,
           ),
@@ -1669,7 +1801,7 @@ export const q13: HighLessonSpecs = {
       concepts: [1, 3],
       pre: [LINE, PROFIT, RANGE],
       figure: { only: "가격과 하루 판매량의 관계를 나타내는 두 점" },
-      prompt: `어떤 상품의 한 개의 가격 $x$(백 원)와 하루 판매량 $y$(개) 사이의 관계가 그림과 같이 직선으로 나타난다. 한 개의 원가가 $@$백 원이고 하루 판매량이 $@$개를 넘지 않도록 가격을 정할 때, 하루 이익의 최댓값은 몇 백 원인지 구하시오.`,
+      prompt: `어떤 상품의 한 개의 가격 $x$(백 원)와 하루 판매량 $y$(개) 사이의 관계가 그림과 같이 직선으로 나타난다. 한 개의 원가가 $@$백 원이고 하루 판매량이 $@$개를 넘지 않도록 가격을 정할 때, 하루 이익의 최댓값을 구하시오. (단, 단위는 백 원이다.)`,
       args: [
         [2, 40, 5, 15, 6, 20],
         [3, 60, 8, 16, 4, 15],
@@ -1741,6 +1873,10 @@ export const q13: HighLessonSpecs = {
         const f = times(minus(X, E(c)), y);
         const [lo, hi] = [price(int(cap)), price(0)];
         const { max } = extremes(f, lo, hi);
+        need(
+          Number.isInteger(size(put(y, "x", max.x))),
+          "판매량이 정수가 아닙니다.",
+        );
         return withGraph(
           res(max.y, [
             eq("y", y),
@@ -1831,10 +1967,10 @@ export const q13: HighLessonSpecs = {
       ],
       args: [
         [1000, 150, 100, 10, 1],
-        [2000, 150, 100, 10, -1],
+        [2000, 90, 100, 10, -1],
         [800, 125, 50, 5, 1],
-        [1800, 55, 100, 5, -1],
-        [600, 105, 50, 5, 1],
+        [2200, 75, 100, 5, -1],
+        [900, 155, 50, 5, 1],
       ] as [p: number, c: number, d: number, e: number, way: 1 | -1][],
       make(p: number, c: number, d0: number, e0: number, way: 1 | -1) {
         const [d, e] = [way * d0, way * e0];
@@ -1852,23 +1988,23 @@ export const q13: HighLessonSpecs = {
           answer: `$${prices[0]}$원, $${prices[1]}$원`,
           steps: [
             [
-              `가격을 $x$번 ${turn} 한 장의 가격은 $(${change(p, d)})$원, 하루 판매량은 $(${change(c, -e)})$장이다. 이때 $x$는 $0$ 이상의 정수이다.`,
-              `가격과 판매량을 가격이 바뀐 횟수로 나타내고 횟수가 정수임을 밝혔다.`,
+              `가격을 $x$번 ${turn} 한 장의 가격은 $(${change(p, d)})$원, 하루 판매량은 $(${change(c, -e)})$장이다. ${way > 0 ? "하루 판매량" : "가격"}은 음수가 될 수 없으므로 $x$는 $0$ 이상 $${way > 0 ? c / e0 : p / d0}$ 이하의 정수이다.`,
+              `가격과 판매량은 횟수 $x$로 나타냈으나, $x$가 정수임을 밝히지 않았다.`,
               `바뀐 뒤의 가격을 문자로 놓고 판매량을 나타내도 된다.`,
-              `횟수가 정수라는 조건을 적지 않았다.`,
+              `가격이 바뀌는 만큼 판매량도 바뀐다는 것을 식에 넣지 않았다.`,
             ],
             `하루 판매 금액을 $S(x)$원이라 하면 $S(x)=(${change(p, d)})(${change(c, -e)})=${quadT(f)}=${lead2}\\left(x-\\dfrac{${2 * h}}{2}\\right)^2+${f[2] + (f[1] * f[1]) / (-4 * f[0])}$이다.`,
             [
               `축은 $x=\\dfrac{${2 * h}}{2}$이고 이 값은 정수가 아니다. 그래프가 위로 볼록하므로 축에 가장 가까운 정수에서 최댓값을 가지고, $${u}$와 $${v}$는 축에서 같은 거리에 있다.`,
-              `축이 정수가 아님을 확인하고 가장 가까운 두 정수를 찾았다.`,
+              `축이 정수가 아님은 밝혔으나, 축에서 같은 거리에 있는 정수가 둘임을 밝히지 않았다.`,
               `이웃한 두 횟수의 판매 금액의 차가 양수에서 음수로 바뀌는 곳을 찾아도 된다.`,
               `축의 값을 그대로 횟수로 썼다.`,
             ],
             [
               `두 값을 구하면 $S(${u})=${p + d * u}\\times ${c - e * u}=${S}$, $S(${v})=${p + d * v}\\times ${c - e * v}=${S}$로 서로 같다.`,
-              `두 정수에서의 판매 금액을 구하여 같음을 확인했다.`,
+              `두 정수 가운데 한 곳에서의 판매 금액만 바르게 구했다.`,
               `축에 대하여 대칭임을 이용하여 두 값이 같음을 설명해도 된다.`,
-              `두 정수 가운데 하나만 답했다.`,
+              `축에 가까운 두 정수를 넣지 않고 축에서의 함숫값을 판매 금액으로 답했다.`,
             ],
             `따라서 구하는 가격은 $${prices[0]}$원과 $${prices[1]}$원이다.`,
           ],
@@ -1909,16 +2045,16 @@ export const q13: HighLessonSpecs = {
       prompt: `그림과 같이 정사각형 $\\mathrm{ABCD}$의 변 $\\overline{\\mathrm{BC}}$ 위의 점 $\\mathrm{P}$와 변 $\\overline{\\mathrm{CD}}$ 위의 점 $\\mathrm{Q}$가 있다. 양수 $x$에 대하여 점 $\\mathrm{P}$는 점 $\\mathrm{B}$에서 $@x$만큼, 점 $\\mathrm{Q}$는 점 $\\mathrm{C}$에서 $@x$만큼 떨어져 있을 때, 삼각형 $\\mathrm{APQ}$의 넓이의 최솟값을 구하고, 그 과정을 서술하시오.`,
       args: [
         [8, 1, 2],
-        [16, 1, 4],
-        [12, 2, 3],
-        [8, 3, 2],
-        [12, 2, 2],
+        [32, 1, 4],
+        [18, 2, 3],
+        [12, 3, 2],
+        [20, 2, 2],
       ] as [a: number, j: number, k: number][],
       make(a: number, j: number, k: number) {
         const f: Tri = [(j * k) / 2, (-a * j) / 2, (a * a) / 2];
         const [h, v] = top(f);
         const most = Math.max(j, k);
-        const x0 = a / (3 * most);
+        const x0 = sample(0, a / most, [h]);
         const outline = box(a, a);
         const [Pp, Qq]: [Pt, Pt] = [
           [j * x0, 0],
@@ -1934,30 +2070,29 @@ export const q13: HighLessonSpecs = {
           branch: k >= j ? "점 Q가 범위를 정함" : "점 P가 범위를 정함",
           slots: [j, k],
           answer: `$${v}$`,
-          figure: plot({
-            axes: false,
+          figure: shape({
             polygons: [outline, [outline[3], Pp, Qq]],
-            dots: [
-              { at: outline[3], name: "A" },
-              { at: outline[0], name: "B" },
-              { at: outline[1], name: "C" },
-              { at: outline[2], name: "D" },
-              { at: Pp, name: "P" },
-              { at: Qq, name: "Q" },
+            lengths: [[outline[0], outline[3]]],
+            names: [
+              [outline[3], "A", "NW"],
+              [outline[0], "B", "SW"],
+              [outline[1], "C", "SE"],
+              [outline[2], "D", "NE"],
+              [Pp, "P", "S"],
+              [Qq, "Q", "E"],
             ],
-            sides: [[outline[0], outline[3], a]],
           }),
           steps: [
             `그림에서 정사각형의 한 변의 길이는 $${a}$이다. 두 점이 변 위에 있어야 하므로 $0<x\\le ${ratio(a, most)}$이다.`,
             [
               `삼각형 $\\mathrm{ABP}$의 넓이는 $${half}${a}\\times ${kx(j)}$, 삼각형 $\\mathrm{PCQ}$의 넓이는 $${half}${kx(k)}(${change(a, -j)})$, 삼각형 $\\mathrm{AQD}$의 넓이는 $${half}${a}(${change(a, -k)})$이다.`,
-              `세 직각삼각형의 넓이를 $x$로 바르게 나타냈다.`,
+              `세 직각삼각형 가운데 둘의 넓이만 $x$로 바르게 나타냈다.`,
               `사다리꼴 $\\mathrm{ABCQ}$의 넓이에서 두 직각삼각형의 넓이를 빼도 된다.`,
               `두 점이 떨어진 거리를 재는 꼭짓점을 바꾸어 썼다.`,
             ],
             [
               `정사각형의 넓이 $${a * a}$에서 세 넓이를 뺀 것을 $S(x)$라 하면 $S(x)=${squared(f)}$이다.`,
-              `삼각형의 넓이를 이차함수로 나타내고 완전제곱식으로 고쳤다.`,
+              `정사각형의 넓이에서 세 넓이를 빼는 식은 세웠으나, 정리하거나 완전제곱식으로 고치는 계산이 틀렸다.`,
               `전개한 식에서 축의 방정식을 공식으로 구해도 된다.`,
               `세 삼각형 가운데 하나를 빼지 않았다.`,
             ],
@@ -1981,7 +2116,7 @@ export const q13: HighLessonSpecs = {
         );
         const cap = q(a, Math.max(J, K));
         const { min } = extremes(f, 0, cap);
-        const x0 = a / (3 * Math.max(J, K));
+        const x0 = shown(onEdge(g.points, 0, 0, a)[0] / J, 0, cap, [min.x]);
         const [B, C, D, A] = corners(0, 0, a, a);
         const [Pp, Qq] = [
           [J * x0, 0],
@@ -1991,6 +2126,7 @@ export const q13: HighLessonSpecs = {
           res(min.y, [product(minus(n(a), bp), cq, half)], [eq("S(x)", f)]),
           {
             polygons: [corners(0, 0, a, a), [A, Pp, Qq]],
+            lengths: [[B, A]],
             dots: [
               { at: A, name: "A" },
               { at: B, name: "B" },
@@ -2016,11 +2152,11 @@ export const q13: HighLessonSpecs = {
       pre: [SQUARES, RANGE],
       prompt: `실수 $x$와 $@\\le y\\le @$인 실수 $y$에 대하여 $@$의 최솟값은?`,
       args: [
-        [1, 2, 1, 2, -3, 0, 5, 2],
-        [-1, 1, 2, 1, 4, 2, 4, 1],
-        [2, -1, 1, -1, 2, -3, 1, 3],
-        [1, -3, 3, 2, -5, -1, 1, 0],
-        [-2, 1, 1, -3, 1, -1, 2, 4],
+        [1, 2, 1, 2, -3, 0, 5, 0],
+        [-1, 1, 2, 1, 4, 2, 4, 3],
+        [2, -1, 1, -1, 2, -3, 1, 2],
+        [1, -3, 3, 2, -5, -1, 1, 1],
+        [-2, 1, 1, -3, 1, -1, 2, 0],
       ] as [
         j: number,
         e: number,
@@ -2067,7 +2203,14 @@ export const q13: HighLessonSpecs = {
               [r.inside ? at(G, lo) : k, "축이 범위에 드는지 살피지 않았다."],
               [v + e * e, "완전제곱식을 만들며 더한 수를 빼지 않았다."],
               [r.max, "최솟값이 아니라 최댓값을 구했다."],
+              [
+                at(G, r.minAt === lo ? hi : lo),
+                "범위의 다른 쪽 끝에서의 값을 답했다.",
+              ],
+              [G[2], "남은 식에서 다른 문자의 값을 0으로 놓은 값을 답했다."],
               [c, "두 문자에 모두 0을 넣은 값을 답했다."],
+              [j * y + e, "식의 값이 아니라 문자의 값을 답했다."],
+              [v - e * e, "완전제곱식을 만들며 뺄 수를 한 번 더 뺐다."],
             ],
             under,
           ),
@@ -2095,13 +2238,13 @@ export const q13: HighLessonSpecs = {
       concepts: [1, 3],
       pre: [SIMILAR, AREA, RANGE],
       figure: { only: "벽면의 세 변의 길이" },
-      prompt: `그림과 같이 직사각형 위에 이등변삼각형을 얹은 모양의 벽면에 직사각형 모양의 게시판을 붙이려고 한다. 게시판의 아랫변은 벽면의 아랫변 위에 있고, 위쪽 두 꼭짓점은 이등변삼각형의 길이가 같은 두 변 위에 하나씩 있다. 게시판의 세로의 길이가 $@$ 이상일 때, 게시판의 넓이의 최댓값은?`,
+      prompt: `그림과 같이 직사각형 위에 이등변삼각형을 얹은 모양의 벽면에 직사각형 모양의 게시판을 붙이려고 한다. 게시판의 아랫변은 벽면의 아랫변 위에 있고, 위쪽 두 꼭짓점은 이등변삼각형의 길이가 같은 두 변 위에 하나씩 있다. 게시판의 세로의 길이가 $@$ 이상일 때, 게시판의 넓이의 최댓값은? (단, 그림에 적힌 수는 벽면의 아랫변, 직사각형 부분의 세로, 이등변삼각형의 한 변 전체의 길이이다.)`,
       args: [
         [3, 4, 3, 4, 6, 2],
-        [3, 4, 4, 8, 16, 1],
-        [4, 3, 4, 6, 7, 3],
-        [3, 4, 5, 12, 20, 4],
-        [4, 3, 3, 3, 9, 0],
+        [3, 4, 6, 8, 20, 1],
+        [4, 3, 4, 6, 7, 2],
+        [3, 4, 7, 12, 16, 4],
+        [5, 12, 4, 24, 48, 1],
       ] as [
         p: number,
         r: number,
@@ -2118,14 +2261,14 @@ export const q13: HighLessonSpecs = {
         H: number,
         under: number,
       ) {
-        const [w, slant, roof] = [2 * p * N, 5 * N, r * N];
+        const [w, slant, roof] = [2 * p * N, Math.hypot(p, r) * N, r * N];
         const f = product2(w, -2 * p, wall, r);
         const [h, k] = top(f);
         const lo = (H - wall) / r;
         const inside = h >= lo;
         const t = inside ? h : lo;
         const v = at(f, t);
-        const t0 = N / 3;
+        const t0 = sample(lo, N, [t]);
         const [L, R] = [p * t0, w - p * t0];
         return {
           branch: inside
@@ -2133,8 +2276,7 @@ export const q13: HighLessonSpecs = {
             : "꼭짓점이 세로의 범위에 속하지 않음",
           slots: [H],
           answer: `$${v}$`,
-          figure: plot({
-            axes: false,
+          figure: shape({
             polygons: [
               [
                 [0, 0],
@@ -2145,14 +2287,16 @@ export const q13: HighLessonSpecs = {
               ],
               box(R - L, wall + r * t0, L),
             ],
-            sides: [
-              [[0, 0], [w, 0], w],
-              [[0, 0], [0, wall], wall],
-              [[w, wall], [w / 2, wall + roof], slant],
+            lengths: [
+              ...sidesOf(w, wall),
+              [
+                [w, wall],
+                [w / 2, wall + roof],
+              ],
             ],
           }),
           steps: [
-            `그림에서 이등변삼각형의 밑변의 길이는 $${w}$, 길이가 같은 두 변의 길이는 $${slant}$이다. 밑변의 절반이 $${w / 2}$이므로 높이는 $\\sqrt{${slant}^2-${w / 2}^2}=${roof}$이다.`,
+            `그림에서 벽면의 직사각형 부분의 세로의 길이는 $${wall}$이고, 이등변삼각형의 밑변의 길이는 $${w}$, 길이가 같은 두 변의 길이는 $${slant}$이다. 밑변의 절반이 $${w / 2}$이므로 높이는 $\\sqrt{${slant}^2-${w / 2}^2}=${roof}$이다.`,
             `$${w / 2}:${roof}=${p}:${r}$이므로 벽면의 옆에서 안쪽으로 $${kx(p, "t")}$만큼 들어가면 이등변삼각형의 변은 $${kx(r, "t")}$만큼 높아진다. 따라서 게시판의 가로의 길이는 $${change(w, -2 * p, "t")}$, 세로의 길이는 $${change(wall, r, "t")}$이다.`,
             `세로의 길이가 $${H}$ 이상이고 가로의 길이가 양수이므로 $${ratio(H - wall, r)}\\le t<${N}$이다.`,
             `게시판의 넓이를 $S(t)$라 하면 $${chainS(`(${change(w, -2 * p, "t")})(${change(wall, r, "t")})`, f, "S", "t")}$이다.`,
@@ -2176,8 +2320,19 @@ export const q13: HighLessonSpecs = {
                 (w - 2 * p * t) * r * t,
                 "세로의 길이에서 벽면의 높이를 빠뜨렸다.",
               ],
+              [
+                inside ? at(f, lo) : w * wall,
+                inside
+                  ? "세로의 길이가 가장 짧을 때의 넓이를 답했다."
+                  : "이등변삼각형 부분을 쓰지 않은 직사각형의 넓이를 구했다.",
+              ],
+              [
+                w * wall + (w * roof) / 2,
+                "게시판이 아니라 벽면 전체의 넓이를 구했다.",
+              ],
             ],
             under,
+            1,
           ),
         };
       },
@@ -2195,9 +2350,12 @@ export const q13: HighLessonSpecs = {
         const unit = range(1, roof).findLast(
           (d) => roof % d === 0 && (w / 2) % d === 0,
         )!;
-        const [x0, y0] = [w / 6, wall + roof / 3];
+        // 게시판의 왼쪽 아래 꼭짓점의 자리에서 그림의 세로의 길이를 구한다.
+        const [x0] = onEdge(g.points, 0, 0, w);
+        const y0 = shown(wall + (roof * x0) / (w / 2), lo, hi, [max.x]);
         return withGraph(
           res(max.y, [
+            n(wall),
             n(roof),
             n(lo),
             n(lo - wall, roof / unit),
@@ -2215,6 +2373,13 @@ export const q13: HighLessonSpecs = {
               ],
               corners(x0, 0, w - x0, y0),
             ],
+            lengths: [
+              ...rulers(w, wall),
+              [
+                [w, wall],
+                [w / 2, wall + roof],
+              ],
+            ],
           },
         );
       },
@@ -2223,41 +2388,62 @@ export const q13: HighLessonSpecs = {
       key: "sum-of-cubes-fixed-sum",
       format: "단답형",
       difficulty: "심화상",
-      title: "합이 정해진 두 실수의 세제곱의 합",
-      ability: "calculation",
-      plan: "곱셈 공식의 변형으로 세제곱의 합을 두 수의 곱으로 나타내어 이차함수로 낮춘다.",
-      why: "삼차식이 이차함수로 바뀌는 까닭을 찾고 제한된 범위에서 두 값을 구해야 한다.",
+      title: "합이 정해진 두 실수의 세제곱의 합과 곱으로 된 식",
+      ability: "reasoning",
+      plan: "식을 두 수의 곱에 대한 이차식으로 바꾸고, 두 수의 조건에서 곱의 값의 범위를 구한다.",
+      why: "새 문자로 무엇을 놓을지와 그 문자의 범위를 모두 스스로 정해야 한다.",
       concepts: [2, 3],
       pre: [CUBES, RANGE],
-      prompt: `두 실수 $x$, $y$가 $x+y=@$, $@\\le x\\le @$를 만족할 때, $x^3+y^3$의 최댓값과 최솟값의 합을 구하시오.`,
+      prompt: `음이 아닌 두 실수 $x$, $y$가 $x+y=@$를 만족할 때, $@$의 최댓값과 최솟값의 합을 구하시오.`,
       args: [
-        [4, 0, 5],
-        [2, -1, 2],
-        [6, 0, 2],
-        [-4, -3, 1],
-        [8, 5, 7],
-      ] as [s: number, lo: number, hi: number][],
-      make(s: number, lo: number, hi: number) {
-        const f: Tri = [3 * s, -3 * s * s, s ** 3];
-        const e = ends(f, lo, hi);
+        [4, 1, 0],
+        [6, 1, 8],
+        [4, -1, 18],
+        [2, 1, 0],
+        [8, 1, 0],
+      ] as [s: number, B: number, C: number][],
+      make(s: number, B: number, C: number) {
+        const f: Tri = [B, C - 3 * s, s ** 3];
+        const hi = (s * s) / 4;
+        const e = ends(f, 0, hi);
+        const square = `${lead(B)}x^2y^2`;
+        const other = C ? `${lead(C)}xy` : "";
+        const raw = `${s}^3-3\\times ${s}p${lead(B)}p^2${C ? `${lead(C)}p` : ""}`;
         return {
-          branch: `${opens(f[0])}, ${branchOf(e)}`,
-          slots: [s, lo, hi],
+          branch: `${opens(B)}, ${branchOf(e)}`,
+          slots: [s, `x^3+y^3${square}${other}`],
           answer: `$${e.max + e.min}$`,
           steps: [
-            `$x^3+y^3=(x+y)^3-3xy(x+y)$이고 $x+y=${s}$, $y=${s}-x$이므로 이 값을 $f(x)$라 하면 $f(x)=${wrap(s)}^3-3\\times ${wrap(s)}\\times x(${s}-x)$이다.`,
-            `세제곱인 항이 없어지므로 $f(x)=${quadT(f)}=${vertexT(f[0], ...top(f))}$으로 정리된다.`,
-            ...compare(f, lo, hi),
+            `두 수의 곱을 $p$로 놓으면 $xy=p$이다. $x^3+y^3=(x+y)^3-3xy(x+y)$이고 $x+y=${s}$이므로, 주어진 식을 $f(p)$라 하면 $f(p)=${raw}=${squared(f, "p")}$이다.`,
+            `$y=${s}-x$이고 $x$, $y$가 모두 음이 아니므로 $0\\le x\\le ${s}$이다. 이때 $p=x(${s}-x)=-(x-${s / 2})^2+${hi}$이므로 $0\\le p\\le ${hi}$이다.`,
+            ...compare(f, 0, hi, "f", "p"),
             `따라서 최댓값과 최솟값의 합은 $${e.max}+${wrap(e.min)}=${e.max + e.min}$이다.`,
           ],
         };
       },
-      check([s, lo, hi]) {
-        const y = minus(E(s), X);
-        const f = plus(power(X, 3), power(y, 3));
-        const [a, b] = [int(lo), int(hi)];
-        const { max, min } = extremes(f, a, b);
-        return res(plus(max.y, min.y), eq("f(x)", f), readings(f, a, b));
+      check([s, text]) {
+        const [sum, given] = [E(s), E(text)];
+        const y = minus(sum, X);
+        // 곱 p의 이차식 g를 계수에서 만든 뒤, y를 없앤 사차식과 모든 항이 같은지 확인한다.
+        const p = E("p");
+        const part = (d: number) => coef(coef(given, "x", d), "y", d);
+        const g = total(
+          times(part(2), power(p, 2)),
+          times(minus(part(1), scale(sum, 3)), p),
+          power(sum, 3),
+        );
+        const product0 = times(X, y);
+        need(
+          same(put(g, "p", product0), put(given, "y", y)),
+          "두 수의 곱으로 나타낼 수 없습니다.",
+        );
+        const range0 = extremes(product0, 0, sum);
+        const [lo, hi] = [int(range0.min.y), int(range0.max.y)];
+        const { max, min } = extremes(g, lo, hi, "p");
+        return res(plus(max.y, min.y), [
+          eq("f(p)", g),
+          ...readings(g, lo, hi, "f", "p"),
+        ]);
       },
     }),
     spec({
@@ -2328,8 +2514,8 @@ export const q13: HighLessonSpecs = {
       concepts: [1, 3],
       pre: [PROFIT, MOVING],
       prompt: [
-        `한 개를 만드는 데 $@$백 원이 드는 상품을 하루에 $x$개 만들어 모두 팔려면 한 개의 가격을 $(@-x)$백 원으로 정해야 한다. 상품 한 개마다 $a$백 원의 세금을 내야 하고, 판매자는 세금까지 뺀 하루 이익이 최대가 되도록 $x$의 값을 정한다. 하루에 내는 세금의 총액이 최대가 되도록 하는 $a$의 값을 구하고, 그 과정을 서술하시오. (단, $a$는 양수이다.)`,
-        `한 개를 만드는 데 $@$백 원이 드는 상품을 하루에 $x$개 만들어 모두 팔려면 한 개의 가격을 $(@-x)$백 원으로 정해야 한다. 상품 한 개마다 $a$백 원의 세금을 내야 하고, 판매자는 세금까지 뺀 하루 이익이 최대가 되도록 $x$의 값을 정한다. 하루에 내는 세금의 총액이 최대일 때의 하루 판매량은 몇 개인지 구하고, 그 과정을 서술하시오. (단, $a$는 양수이다.)`,
+        `어떤 음료는 $1\\,\\mathrm{L}$ 만드는 데 $@$백 원이 든다. 이 음료를 하루에 $x\\,\\mathrm{L}$ 만들어 모두 팔려면 $1\\,\\mathrm{L}$의 가격을 $(@-x)$백 원으로 정해야 한다. 음료 $1\\,\\mathrm{L}$마다 $a$백 원의 세금을 내야 하고, 판매자는 세금까지 뺀 하루 이익이 최대가 되도록 $x$의 값을 정한다. 하루에 내는 세금의 총액이 최대가 되도록 하는 $a$의 값을 구하고, 그 과정을 서술하시오. (단, $a$는 양수이고 $x$는 양의 실수이다.)`,
+        `어떤 음료는 $1\\,\\mathrm{L}$ 만드는 데 $@$백 원이 든다. 이 음료를 하루에 $x\\,\\mathrm{L}$ 만들어 모두 팔려면 $1\\,\\mathrm{L}$의 가격을 $(@-x)$백 원으로 정해야 한다. 음료 $1\\,\\mathrm{L}$마다 $a$백 원의 세금을 내야 하고, 판매자는 세금까지 뺀 하루 이익이 최대가 되도록 $x$의 값을 정한다. 하루에 내는 세금의 총액이 최대일 때의 하루 판매량은 몇 $\\mathrm{L}$인지 구하고, 그 과정을 서술하시오. (단, $a$는 양수이고 $x$는 양의 실수이다.)`,
       ],
       args: [
         [4, 24, 0],
@@ -2344,31 +2530,31 @@ export const q13: HighLessonSpecs = {
         const x = K / 4;
         const T0 = a * x;
         return {
-          branch: form ? "그때의 판매량을 구함" : "한 개의 세금을 구함",
+          branch: form ? "그때의 판매량을 구함" : "1 L의 세금을 구함",
           form,
           slots: [c, M],
           answer: `$${form ? x : a}$`,
           steps: [
             [
-              `한 개를 팔 때의 이익은 $(${M}-x)-${c}-a=${K}-a-x$이므로 하루 이익을 $f(x)$라 하면 $f(x)=x(${K}-a-x)=-x^2+(${K}-a)x$이다.`,
-              `세금까지 뺀 이익을 판매량의 이차함수로 나타냈다.`,
+              `음료 $1\\,\\mathrm{L}$의 이익은 $(${M}-x)-${c}-a=${K}-a-x$(백 원)이므로 하루 이익을 $f(x)$백 원이라 하면 $f(x)=x(${K}-a-x)=-x^2+(${K}-a)x$이다.`,
+              `음료 $1\\,\\mathrm{L}$의 이익은 나타냈으나, 판매량을 곱하여 하루 이익의 식으로 나타내지 못했다.`,
               `판매 금액, 만드는 비용, 세금을 따로 구한 뒤 빼도 된다.`,
               `세금을 한 번만 빼고 판매량을 곱하지 않았다.`,
             ],
             [
               `$a$를 상수로 보면 그래프가 위로 볼록하므로 축 $x=\\dfrac{${K}-a}{2}$에서 이익이 최대이다. 판매량이 양수이어야 하므로 $0<a<${K}$이다.`,
-              `세금을 상수로 보고 이익이 최대인 판매량을 구했다.`,
+              `이익이 최대인 판매량은 구했으나, 판매량이 양수일 $a$의 값의 범위를 밝히지 않았다.`,
               `완전제곱식으로 고쳐 꼭짓점에서의 판매량을 구해도 된다.`,
               `이익의 최댓값을 판매량으로 잘못 썼다.`,
             ],
             [
-              `이때 세금의 총액을 $T(a)$라 하면 $T(a)=a\\times \\dfrac{${K}-a}{2}=-\\dfrac{1}{2}(a-${a})^2+${T0}$이다.`,
-              `세금의 총액을 세금 한 개분의 이차함수로 나타냈다.`,
+              `이때 세금의 총액을 $T(a)$백 원이라 하면 $T(a)=a\\times \\dfrac{${K}-a}{2}=-\\dfrac{1}{2}(a-${a})^2+${T0}$이다.`,
+              `세금의 총액을 $a$에 대한 식으로 썼으나, 완전제곱식으로 고치는 계산이 틀렸다.`,
               `$a$와 $${K}-a$의 합이 일정함을 이용하여 곱의 최댓값을 구해도 된다.`,
               `판매량이 세금에 따라 바뀌지 않는다고 생각했다.`,
             ],
             `그래프가 위로 볼록하고 축 $a=${a}$가 $0<a<${K}$에 속하므로 $a=${a}$에서 최댓값 $T(${a})=${T0}$을 가진다.`,
-            `이때 판매량은 $${x}$개이고 세금의 총액은 $${a}\\times ${x}=${T0}$이므로 구하는 ${form ? `판매량은 $${x}$개이다` : `값은 $a=${a}$이다`}.`,
+            `이때 판매량은 $${x}\\,\\mathrm{L}$이고 세금의 총액은 $${a}\\times ${x}=${T0}$(백 원)이므로 구하는 ${form ? `판매량은 $${x}\\,\\mathrm{L}$이다` : `값은 $a=${a}$이다`}.`,
           ],
         };
       },
@@ -2421,33 +2607,25 @@ export const q13: HighLessonSpecs = {
         const one = `(k-${k})(${cf(den)}k-${num})`;
         const outside = ratio(a * num - b * den, 2 * num);
         const h = (a * k - b) / (2 * k);
-        const outline = box(a, b);
         const steps = less.map((v) => v / den);
         const front = steps[0] === 1 ? "" : `${steps[0]}`;
         return {
           branch: den === 1 ? "버리는 근이 정수" : "버리는 근이 분수",
           slots: [M],
           answer: `$${k}$`,
-          figure: plot({
-            axes: false,
-            polygons: [outline],
-            sides: [
-              [outline[0], outline[1], a],
-              [outline[0], outline[3], b],
-            ],
-          }),
+          figure: shape({ polygons: [box(a, b)], lengths: sidesOf(a, b) }),
           steps: [
             `그림에서 처음 직사각형의 두 변의 길이는 $${a}$, $${b}$이므로 새 직사각형의 두 변의 길이는 $${a}-x$, $${b}+kx$이고, $0<x<${a}$이다.`,
             [
               `새 직사각형의 넓이를 $S(x)$라 하면 $S(x)=(${a}-x)(${b}+kx)=-kx^2+(${a}k-${b})x+${a * b}$이다.`,
-              `넓이를 $x$에 대한 이차함수로 나타냈다.`,
+              `두 변의 길이의 곱으로 썼으나, $x$에 대하여 정리하는 계산이 틀렸다.`,
               `새 직사각형의 가로의 길이를 문자로 놓아도 된다.`,
               `늘어난 세로의 길이에서 $k$를 빠뜨렸다.`,
             ],
-            `축은 $x=\\dfrac{${a}k-${b}}{2k}$이고, 이때의 함숫값은 $\\dfrac{(${a}k+${b})^2}{4k}$이다.`,
+            `축은 $x=\\dfrac{${a}k-${b}}{2k}$이고, 이때의 함숫값은 $\\dfrac{(${a}k-${b})^2}{4k}+${a * b}=\\dfrac{(${a}k-${b})^2+${4 * a * b}k}{4k}=\\dfrac{(${a}k+${b})^2}{4k}$이다.`,
             [
               `이 값이 $${M}$이므로 $(${a}k+${b})^2=${4 * M}k$이다.`,
-              `넓이의 최댓값으로 $k$에 대한 방정식을 세웠다.`,
+              `축에서의 함숫값을 넓이의 최댓값과 같게 놓았으나, 분모를 없애는 계산이 틀렸다.`,
               `$S(x)=${M}$이 중근을 가질 조건을 써도 된다.`,
               `최댓값을 구할 때 이차항의 계수로 나누지 않았다.`,
             ],
@@ -2455,7 +2633,7 @@ export const q13: HighLessonSpecs = {
             `축이 $0<x<${a}$에 속해야 넓이의 최댓값이 있다. 축이 음수이면 양수 $x$의 값이 커질수록 넓이는 작아지기만 한다.`,
             [
               `$k=${other}$이면 축이 $x=${outside}$이므로 최댓값이 없고, $k=${k}$이면 축이 $x=${h}$이므로 조건에 맞다.`,
-              `축이 범위에 속하는지 확인하여 맞지 않는 값을 버렸다.`,
+              `두 근 가운데 하나에 대해서만 축이 범위에 속하는지 확인했다.`,
               `최댓값을 가지려면 $${a}k$가 $${b}$보다 커야 함을 먼저 보여도 된다.`,
               `방정식의 두 근을 모두 답으로 썼다.`,
             ],
@@ -2488,7 +2666,7 @@ export const q13: HighLessonSpecs = {
             [power(plus(scale(K, a), n(b)), 2)],
             [eq("k", bad), eq("k", k)],
           ),
-          { polygons: [corners(0, 0, a, b)] },
+          { polygons: [corners(0, 0, a, b)], lengths: rulers(a, b) },
         );
       },
     }),

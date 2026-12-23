@@ -71,6 +71,7 @@ const NO_GRAPH: Graph = {
   names: [],
   sides: [],
   bars: 0,
+  points: [],
 };
 /**
  * 발문과 그림을 함께 다시 푼다. 그림이 있는 유형은 그림이 없거나, 다시 구한 곡선 · 점 · 끝점과 그림이
@@ -356,7 +357,13 @@ export function createHighItemFamily(
     formats: [s.format],
     difficulties: [s.difficulty],
     representation: s.figure ? "figure-required" : "text",
-    figureKinds: s.figure ? ["graph-1"] : [],
+    figureKinds: [
+      ...new Set(
+        tasks.flatMap((t) =>
+          t.figureSpec ? [String(t.figureSpec.version)] : [],
+        ),
+      ),
+    ],
     paramDomain: {
       kind: "finite",
       size: tasks.length,

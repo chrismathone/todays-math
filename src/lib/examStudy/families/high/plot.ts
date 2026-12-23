@@ -26,8 +26,7 @@ export type Plot = {
   dots?: readonly Dot[];
   lines?: readonly (readonly [Pt, Pt])[];
   polygons?: readonly (readonly Pt[])[];
-  /** 좌표축이 없는 도형에서 변의 길이. 두 끝점과 길이 */
-  sides?: readonly (readonly [Pt, Pt, number])[];
+  /** 좌표축이 없는 도형. 길이를 적어야 하면 `shape.ts`로 그린다. */
   axes?: false;
   /** 더 보여야 하는 자리 */
   reach?: readonly Pt[];
@@ -149,12 +148,18 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
 
   const drawn = curves.map(({ c, on }) => {
     if (on) return on;
-    const cuts = [xr[0], xr[1], ...yr.flatMap((v) => solveFor(c, v))]
+    // y축의 이름과 붙지 않도록 그래프는 y축의 끝보다 조금 아래에서 멈춘다.
+    const [bottom, ceiling] = [yr[0], yr[1] - 0.08 * (yr[1] - yr[0])];
+    const cuts = [
+      xr[0],
+      xr[1],
+      ...[bottom, ceiling].flatMap((v) => solveFor(c, v)),
+    ]
       .filter((x) => x >= xr[0] && x <= xr[1])
       .sort((a, b) => a - b);
     const ok = cuts.filter((x) => {
       const y = value(c, x);
-      return y >= yr[0] - 1e-9 && y <= yr[1] + 1e-9;
+      return y >= bottom - 1e-9 && y <= ceiling + 1e-9;
     });
     return [ok[0], ok[ok.length - 1]] as const;
   });
@@ -179,29 +184,36 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
 
   /* 이름표가 피해야 하는 잉크 */
   const ink: Pt[] = [];
-  const stroke = (a: Pt, b: Pt) => {
+  const stroke = (a: Pt, b: Pt, into = ink) => {
     const [s, t] = [px(a), px(b)];
     const n = Math.max(2, Math.ceil(Math.hypot(s[0] - t[0], s[1] - t[1]) / 2));
     for (let i = 0; i <= n; i++)
-      ink.push([
+      into.push([
         s[0] + ((t[0] - s[0]) * i) / n,
         s[1] + ((t[1] - s[1]) * i) / n,
       ]);
   };
-  curves.forEach(({ c }, i) => {
+  const traces = curves.map(({ c }, i) => {
     const [a, b] = drawn[i];
+    const own: Pt[] = [];
     for (let k = 0; k < 160; k++) {
       const [u, v] = [k, k + 1].map((j) => a + ((b - a) * j) / 160);
-      stroke([u, value(c, u)], [v, value(c, v)]);
+      stroke([u, value(c, u)], [v, value(c, v)], own);
     }
+    return own;
   });
-  for (const [a, b] of [...(p.lines ?? []), ...dashes]) stroke(a, b);
+  ink.push(...traces.flat());
+  /** 좌표축과 점선 */
+  const others: Pt[] = [];
+  for (const [a, b] of dashes) stroke(a, b, others);
+  if (axes) {
+    stroke([xr[0], 0], [xr[1], 0], others);
+    stroke([0, yr[0]], [0, yr[1]], others);
+  }
+  ink.push(...others);
+  for (const [a, b] of p.lines ?? []) stroke(a, b);
   for (const poly of p.polygons ?? [])
     poly.forEach((a, i) => stroke(a, poly[(i + 1) % poly.length]));
-  if (axes) {
-    stroke([xr[0], 0], [xr[1], 0]);
-    stroke([0, yr[0]], [0, yr[1]]);
-  }
   const boxes: Box[] = axes
     ? [
         [
@@ -219,12 +231,18 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     )
   )
     throw Error("축의 이름이 그래프와 겹칩니다.");
+  /** y축의 가로 자리 */
+  const top = px([0, yr[1]])[0];
   for (const d of p.dots ?? []) {
     const [x, y] = px(d.at);
     boxes.push([x - 4, y - 4, x + 4, y + 4]);
   }
   const labels: Record<string, unknown>[] = [];
-  const put = (text: string, tries: readonly (readonly [Pt, Spot])[]) => {
+  const put = (
+    text: string,
+    tries: readonly (readonly [Pt, Spot])[],
+    fits: (box: Box) => boolean = () => true,
+  ) => {
     const w = wide(text);
     for (const [at, [dx, dy, anchor]] of tries) {
       const [x, y] = [px(at)[0] + dx, px(at)[1] + dy];
@@ -240,7 +258,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         boxes.some(
           (b) =>
             b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1],
-        )
+        ) ||
+        !fits(box)
       )
         continue;
       boxes.push(box);
@@ -251,7 +270,22 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   };
   const near = (at: Pt, spots: readonly Spot[]) =>
     spots.map((s) => [at, s] as const);
-  for (const x of p.x ?? []) put(`$${x}$`, near([x, 0], UNDER));
+  // 다른 곳에서 x축과 만나는 그래프가 있으면 그 점보다 제 점에 가까워야 한다.
+  const cuts = curves.flatMap(({ c }, i) =>
+    solveFor(c, 0).filter((r) => r >= drawn[i][0] && r <= drawn[i][1]),
+  );
+  for (const x of p.x ?? []) {
+    const foot = px([x, 0])[0];
+    const others = cuts.map((r) => px([r, 0])[0]);
+    put(`$${x}$`, near([x, 0], UNDER), (box) => {
+      const mid = (box[0] + box[2]) / 2;
+      return others.every(
+        (o) =>
+          Math.abs(o - foot) < 1 ||
+          Math.abs(o - mid) > Math.abs(foot - mid) + 5,
+      );
+    });
+  }
   for (const y of p.y ?? []) put(`$${y}$`, near([0, y], BESIDE));
   if (axes && !(p.dots ?? []).some((d) => d.name === "O"))
     put(
@@ -268,30 +302,76 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         ],
       ),
     );
-  for (const [a, b, length] of p.sides ?? []) {
-    const mid: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    put(
-      `$${length}$`,
-      near(mid, a[1] === b[1] ? UNDER : [...BESIDE, ...AROUND]),
-    );
-  }
   for (const d of p.dots ?? []) if (d.name) put(d.name, near(d.at, AROUND));
   curves.forEach(({ c, name }, i) => {
     if (!name) return;
     const [a, b] = drawn[i];
-    put(
-      `$${name}$`,
-      // 오른쪽 끝과 왼쪽 끝에서 가운데로 가며 찾는다.
-      Array.from({ length: 24 }, (_, i) => (i % 2 ? i : 100 - i) / 100)
-        .concat([0.74, 0.26, 0.7, 0.3, 0.66, 0.34, 0.6, 0.4])
-        .flatMap((t) => {
-          const x = a + (b - a) * t;
-          return near(
-            [x, value(c, x)],
-            [...AROUND, [-24, -10, "middle"], [24, -10, "middle"]],
-          );
-        }),
-    );
+    const own = traces[i];
+    const gap = (list: readonly Pt[], [l, t, r, d]: Box) =>
+      Math.min(
+        ...list.map(([u, v]) =>
+          Math.hypot(Math.max(l - u, 0, u - r), Math.max(t - v, 0, v - d)),
+        ),
+      );
+    /** 다른 그래프보다 제 그래프에 가깝고, y축의 이름과 이어 읽히지 않는 자리 */
+    const clear = (box: Box, more = 5) =>
+      traces.every((o, j) => j === i || gap(o, box) > gap(own, box) + more) &&
+      !(axes && box[1] < 46 && box[0] < top + 26 && box[2] > top - 48);
+    /** 포물선이 볼록한 쪽의 바깥 */
+    const outside = (box: Box) => {
+      if (c.length !== 3) return true;
+      const [u, v] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+      const up = c[0] > 0;
+      const tips = [own[0], own[own.length - 1]];
+      // 지면의 위나 아래에서 끝난 그래프는 그 끝의 바로 바깥에 이름을 적어도 된다.
+      if (!up && v > H - PAD) return true;
+      if (up && tips.some((q) => Math.abs(q[0] - u) < 30 && v < q[1]))
+        return true;
+      const x = xr[0] + ((u - PAD) / (W - 2 * PAD)) * (xr[1] - xr[0]);
+      if (x < a || x > b) return true;
+      return v > px([x, value(c, x)])[1] === up;
+    };
+    /** 축과 점선에서도 떨어진 자리 */
+    const free = (box: Box) =>
+      gap(others, box) > 5 &&
+      labels.every(({ at, dx, dy, text: t }) => {
+        const [u, v] = px(at as unknown as Pt);
+        return (
+          t === "O" ||
+          Math.abs(v + Number(dy) - 5 - (box[1] + box[3]) / 2) > 22 ||
+          Math.abs(u + Number(dx) - (box[0] + box[2]) / 2) > 50
+        );
+      });
+    // 오른쪽 끝과 왼쪽 끝에서 가운데로 가며 찾는다.
+    const tries = Array.from(
+      { length: 24 },
+      (_, i) => (i % 2 ? i : 100 - i) / 100,
+    )
+      .concat([0.74, 0.26, 0.7, 0.3, 0.66, 0.34, 0.6, 0.4])
+      .flatMap((t) => {
+        const x = a + (b - a) * t;
+        return near(
+          [x, value(c, x)],
+          [...AROUND, [-24, -10, "middle"], [24, -10, "middle"]],
+        );
+      });
+    // 다른 그래프의 끝 옆은 되도록 피한다. 자리가 없을 때만 조건을 하나씩 푼다.
+    const rules: readonly ((box: Box) => boolean)[] = [
+      (box) => clear(box, 16) && outside(box) && free(box),
+      (box) => clear(box) && outside(box) && free(box),
+      (box) => clear(box) && outside(box),
+      (box) => clear(box) && free(box),
+      (box) => clear(box),
+    ];
+    rules.some((fits, k) => {
+      try {
+        put(`$${name}$`, tries, fits);
+        return true;
+      } catch (e) {
+        if (k === rules.length - 1) throw e;
+        return false;
+      }
+    });
   });
 
   return {

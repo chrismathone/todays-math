@@ -13,7 +13,9 @@ import {
   extremes,
   inner,
   meets,
+  onEdge,
   readings,
+  shown,
 } from "@/lib/examStudy/families/high/common1/quadratics/check";
 import {
   compare,
@@ -31,6 +33,7 @@ import {
   type Drawn,
 } from "@/lib/examStudy/families/high/graph";
 import { plot } from "@/lib/examStudy/families/high/plot";
+import { shape } from "@/lib/examStudy/families/high/shape";
 import {
   HIGH_CONCEPTS,
   highLesson,
@@ -62,6 +65,48 @@ const wanted = (over: Partial<Drawn> = {}): Drawn => ({
   dots: [{ at: [-1, 2], open: true }, { at: [1, -2] }, { at: [2, -1] }],
   ...over,
 });
+
+/** 가로가 6, 세로가 4인 직사각형과 왼쪽에서 2만큼 떨어진 벽 */
+const ROOM: [number, number][] = [
+  [0, 0],
+  [6, 0],
+  [6, 4],
+  [0, 4],
+];
+const WALL: [[number, number], [number, number]] = [
+  [2, 0],
+  [2, 4],
+];
+const room = () =>
+  shape({
+    polygons: [ROOM],
+    lines: [WALL],
+    lengths: [
+      [ROOM[0], ROOM[1]],
+      [ROOM[0], ROOM[3]],
+    ],
+    names: [[[6, 4], "D", "NE"]],
+  });
+const itemsOf = (f: (typeof families)[number]) =>
+  Array.from(
+    { length: f.paramDomain.kind === "finite" ? f.paramDomain.size : 0 },
+    (_, v) => f.generate(0, v),
+  );
+/** 인쇄되면 안 되는 기계 표기. 수식 안만 본다. */
+const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
+  ["문자 하나에 괄호", /(?<![a-zA-Z])\([a-zA-Z]\)/],
+  ["0에서 뺌", /(?<![\d.])0-[a-zA-Z(\\]/],
+  ["0의 제곱", /(?<![\d.])0\^2/],
+  ["0을 더함", /[+-]0(?![\d.])/],
+  ["겹친 부호", /[+-][+-]/],
+  ["계수 1", /(?<![\d.^_{,])1(?=[a-zA-Z(])/],
+  ["괄호 없는 음수의 곱", /\\times -/],
+  ["빈 묶음", /\(\)|\{\}/],
+];
+const machine = (text: string) =>
+  [...text.matchAll(/\$([^$\n]+)\$/g)].flatMap(([, math]) =>
+    MACHINE.filter(([, at]) => at.test(math)).map(([k]) => `${k}: ${math}`),
+  );
 
 describe("이차함수의 식과 교점", () => {
   it("저작 쪽의 식과 검산 쪽의 근이 서로 맞는다", () => {
@@ -135,42 +180,97 @@ describe("그래프의 검산", () => {
     ])
       expect(graphFaults(piece(), other).length).toBeGreaterThan(0);
   });
-  it("축이 없는 도형에서는 변의 길이와 점의 이름, 안쪽 선분의 수를 읽는다", () => {
-    const room = [
-      [0, 0],
-      [6, 0],
-      [6, 4],
-      [0, 4],
-    ] as [number, number][];
-    const wall = [
-      [2, 0],
-      [2, 4],
-    ] as [[number, number], [number, number]];
-    const made = plot({
-      axes: false,
-      polygons: [room],
-      lines: [wall],
-      dots: [{ at: [6, 4], name: "D" }],
-      sides: [
-        [room[0], room[1], 6],
-        [room[0], room[3], 4],
-      ],
-    });
+  it("길이가 적힌 도형에서는 치수선의 수와 점의 이름, 점의 자리를 읽는다", async () => {
+    const made = room();
     const g = readGraph(made);
-    expect([g.sides, g.names, g.bars]).toEqual([[6, 4], ["D"], 1]);
+    expect([g.sides, g.names]).toEqual([[6, 4], ["D"]]);
+    // 적힌 길이의 단위로 되돌린 자리이다.
+    expect(onEdge(g.points, 0, 0, 6)).toEqual([expect.closeTo(2, 2)]);
     const real: Drawn = {
-      polygons: [room],
-      lines: [wall],
+      polygons: [ROOM],
+      lines: [WALL],
       dots: [{ at: [6, 4], name: "D" }],
+      lengths: [
+        [ROOM[0], ROOM[1]],
+        [ROOM[0], ROOM[3]],
+      ],
     };
     expect(graphFaults(made, real)).toEqual([]);
     for (const other of [
       { ...real, lines: [] },
       { ...real, polygons: [] },
       { ...real, dots: [] },
-      { ...real, polygons: [[...room.slice(0, 3), [0, 5]]] },
+      { ...real, lengths: real.lengths!.slice(1) },
+      // 전체가 아니라 벽까지의 길이를 재는 치수선
+      { ...real, lengths: [[ROOM[0], WALL[0]], real.lengths![1]] },
+      { ...real, polygons: [[...ROOM.slice(0, 3), [0, 5]]] },
     ] as Drawn[])
       expect(graphFaults(made, other).length).toBeGreaterThan(0);
+    for (const [name, spec] of changedFigures(made).slice(1))
+      expect(() => {
+        const faults = graphFaults(spec, real);
+        if (faults.length) throw Error(faults[0]);
+      }, name).toThrow();
+  });
+  it("치수선은 꼭짓점에서 꼭짓점까지 가는 점선이고 수는 도형 바깥의 곡선 위에 있다", async () => {
+    const spec = room();
+    const made = await renderFigureSpec(spec as never, { strict: true });
+    if (!made.ok) throw new Error(made.error);
+    const { svg } = made;
+    expect(svgFaults(spec, svg)).toEqual([]);
+    for (const other of [
+      svg.replace(' stroke-dasharray="0 2.1"', ""),
+      svg.replace(/(<path\b[^>]*)stroke-width="0\.9"/, '$1stroke-width="1.8"'),
+      svg.replace(
+        /( d="M[^"]*Q[^"]*? )([\d.]+)("[^>]*stroke-dasharray)/,
+        (_, a, y, z) => `${a}${Number(y) + 9}${z}`,
+      ),
+      svg.replace(
+        /(data-w="[^>]*translate\()([\d.]+)/,
+        (_, a, x) => `${a}${Number(x) + 12}`,
+      ),
+    ]) {
+      expect(other).not.toBe(svg);
+      expect(svgFaults(spec, other).length).toBeGreaterThan(0);
+    }
+  });
+  it("도형에 그린 변수의 값은 발문의 범위 안이고 답이 되는 자리가 아니어야 한다", () => {
+    expect(shown(2, 0, 10, [5])).toBe(2);
+    for (const v of [undefined, 0, 10, 12])
+      expect(() => shown(v, 0, 10, [5])).toThrow("범위에 들지");
+    for (const v of [5, 5.3])
+      expect(() => shown(v, 0, 10, [5])).toThrow("답이 되는 자리");
+  });
+  it("이름이 y축의 이름과 붙거나 다른 그래프에 더 가까우면 알린다", async () => {
+    const spec = plot({
+      curves: [
+        { c: [1, 0, -4], name: "y=f(x)" },
+        { c: [1, 2], name: "y=g(x)" },
+      ],
+      x: [3],
+      dots: [{ at: [-2, 0] }, { at: [3, 5], guide: "x" }],
+    });
+    const faults = async (s: typeof spec) => {
+      const made = await renderFigureSpec(s as never, { strict: true });
+      if (!made.ok) throw new Error(made.error);
+      return svgFaults(s, made.svg).join(" ");
+    };
+    expect(await faults(spec)).toBe("");
+    const move = (text: string, at: [number, number], dx: number, dy: number) =>
+      ({
+        ...spec,
+        labels: (spec.labels as { text: string }[]).map((l) =>
+          l.text === text ? { ...l, at, dx, dy, anchor: "start" } : l,
+        ),
+      }) as typeof spec;
+    const [, top] = spec.yRange as [number, number];
+    expect(await faults(move("$y=f(x)$", [0, top], 6, 4))).toContain(
+      "y축의 이름",
+    );
+    // 직선 위의 점에 달았으나 포물선의 오른쪽 가지 옆에 적힌 것
+    expect(await faults(move("$y=g(x)$", [2, 4], 32, 38))).toContain(
+      "다른 그래프에 더 가깝습니다",
+    );
   });
   it("그린 그림의 좌표를 다시 읽고, 지우거나 옮긴 것을 거절한다", async () => {
     const spec = piece();
@@ -272,6 +372,80 @@ describe("이차방정식과 이차함수의 유형", () => {
           f,
         ),
       ).toBe("필수 그림이 없습니다.");
+    }
+  });
+  it("450문항의 발문, 해설, 채점 기준에 기계 표기가 없다", () => {
+    for (const [bad, n] of [
+      ["$(b)^2-4$", 1],
+      ["$(0-m)x$", 1],
+      ["$0^2-4\\times 1$", 1],
+      ["$x^2+0x--3$", 2],
+      ["$2\\times -3$", 1],
+      ["$f(a)=10$, $x^2-(a+1)x$", 0],
+    ] as const)
+      expect(machine(bad), bad).toHaveLength(n);
+    for (const f of families)
+      for (const item of itemsOf(f))
+        expect(
+          machine(
+            [
+              item.content,
+              item.answer,
+              item.solution,
+              JSON.stringify(item.rubric ?? "").replaceAll("\\\\", "\\"),
+            ].join("\n"),
+          ),
+          f.id,
+        ).toEqual([]);
+  });
+  it("구하는 직선은 발문의 직선과 다르다", () => {
+    const f = families.find((f) =>
+      f.id.includes("parallel-line-with-root-ratio"),
+    )!;
+    for (const item of itemsOf(f)) {
+      const right = (t: string) =>
+        [...t.matchAll(/=([^$=]*x[^$=]*)\$/g)].map((m) => m[1]);
+      const mine = E(item.answer.replaceAll("$", ""));
+      // 이차식이 아닌, 발문에 적힌 직선
+      const given = right(item.content).filter((t) => !t.includes("^"));
+      expect(given.length, item.content).toBeGreaterThan(0);
+      for (const g of given) expect(same(E(g), mine), item.content).toBe(false);
+    }
+  });
+  it("객관식은 한 유형 안에서 정답의 자리와 값이 쏠리지 않는다", () => {
+    for (const f of families.filter((f) => f.formats[0] === "객관식")) {
+      const items = itemsOf(f);
+      const right = items.map(
+        (i) => i.content.split(`${i.answer} `)[1].split("\n")[0],
+      );
+      expect(new Set(right).size, `${f.id} ${right}`).toBeGreaterThanOrEqual(4);
+      expect(
+        new Set(items.map((i) => i.answer)).size,
+        f.id,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("수가 적힌 그림은 차시 안에서 서로 다르고 모든 그림의 폭이 같다", () => {
+    const seen = new Set<string>();
+    for (const f of families.filter((f) => f.representation !== "text")) {
+      const specs = itemsOf(f).map(
+        (i) =>
+          i.figureSpec as unknown as {
+            width?: number;
+            canvas?: { width: number };
+          },
+      );
+      for (const s of specs) {
+        // 밭의 칸막이처럼 수가 없는 그림은 줄의 수만 보여 준다.
+        if (!/\$-?\d+\$/.test(JSON.stringify(s))) continue;
+        const key = `${f.high.lesson} ${JSON.stringify(s)}`;
+        expect(seen.has(key), f.id).toBe(false);
+        seen.add(key);
+      }
+      expect(
+        new Set(specs.map((s) => s.width ?? s.canvas!.width)),
+        f.id,
+      ).toEqual(new Set([320]));
     }
   });
   it("그림이 없는 문항은 그림을 가리키지 않고 그림이 붙으면 저장되지 않는다", () => {

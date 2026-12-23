@@ -5062,11 +5062,13 @@ export const ITEMS: PrintCheckItem[] = [
     title: "공통수학1 이차함수 자체 문항 — 그래프와 도형 그림",
     changed:
       "이차방정식과 이차함수의 관계, 이차함수의 최대·최소(1), (2) 세 차시의 새 문항 450개 가운데 125개에 그래프나 도형 그림이 붙는다. " +
-      "그림에 적힌 수가 발문에 없는 문항이 있어, 그림의 글자를 읽지 못하면 문제를 풀 수 없다.",
-    look: "축의 눈금 수와 음의 부호, 점선이 또렷하게 읽히는지, 그래프 이름과 y축 이름이 서로 붙어 보이지 않는지, 범위를 제한한 그래프의 양 끝점이 찍혔는지, 도형의 변에 적힌 수가 선과 겹치지 않는지 본다.",
+      "그림에 적힌 수가 발문에 없는 문항이 있어, 그림의 글자를 읽지 못하면 문제를 풀 수 없다. " +
+      "도형의 길이는 꼭짓점에서 꼭짓점까지 얕게 휜 가는 점선(치수선) 위에 적는다.",
+    look: "축의 눈금 수와 음의 부호, 점선이 또렷하게 읽히는지, 그래프 이름과 y축 이름이 서로 붙어 보이지 않는지, 범위를 제한한 그래프의 양 끝점이 찍혔는지, 도형의 가는 치수선이 끊기지 않고 양 끝이 꼭짓점에 닿아 보이는지, 치수선 위의 수가 선과 겹치지 않는지 본다.",
     lookFromSource: false,
     evidence: [
       "src/lib/examStudy/families/high/plot.ts",
+      "src/lib/examStudy/families/high/shape.ts",
       "src/lib/examStudy/families/high/graph.ts",
       "src/lib/examStudy/families/high/common1/quadratics/",
       "src/__tests__/unit/highQuadraticItems.test.ts",

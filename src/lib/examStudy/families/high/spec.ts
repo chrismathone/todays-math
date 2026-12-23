@@ -11,6 +11,7 @@ import type { MethodMark } from "../reasoning/types";
 import type { Sum } from "../reasoning/high/equivalence";
 import type { Drawn, Graph } from "./graph";
 import type { GraphSpec } from "./plot";
+import type { ShapeSpec } from "./shape";
 
 export type Slot = string | number;
 /** 오답과 그 오답이 나오는 잘못된 생각 */
@@ -33,8 +34,8 @@ export type HighCase = {
   steps: readonly (string | Marked)[];
   /** 객관식만. 서로 다르고 정답과도 다른 넷이 남아야 한다. */
   wrong?: readonly Wrong[];
-  /** 그림이 필요한 유형만. `plot.ts`로 만든다. */
-  figure?: GraphSpec;
+  /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
+  figure?: GraphSpec | ShapeSpec;
 };
 export type Fact = number | Sum | { name: string; value: number | Sum };
 /** 검산이 발문에서 다시 구한 답과, 해설에 있어야 하는 중간값 */

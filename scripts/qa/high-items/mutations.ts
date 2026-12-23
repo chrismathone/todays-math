@@ -32,6 +32,57 @@ export function changed(slot: string): string[] {
   return [...numbers, ...signs];
 }
 type Row = Record<string, unknown>;
+type Shape = {
+  points: Record<string, [number, number]>;
+  segments: Record<string, [string, string]>;
+  dimensions: Record<
+    string,
+    { points: [string, string]; label: string; bow: number; side: string }
+  >;
+  labels?: Record<string, { text: string; position: string }>;
+};
+/** 치수선이 있는 도형의 변조. 치수선의 양 끝을 다른 점으로 옮긴 것까지 낸다. */
+function changedShapes(spec: unknown): [string, unknown][] {
+  const s = spec as Shape;
+  const out: [string, unknown][] = [];
+  const alter = (name: string, edit: (s: Shape) => void) => {
+    const copy = structuredClone(s);
+    edit(copy);
+    out.push([name, copy]);
+  };
+  for (const [id, d] of Object.entries(s.dimensions)) {
+    alter(`치수선 지움 ${d.label}`, (c) => delete c.dimensions[id]);
+    const v = Number(d.label.replaceAll("$", ""));
+    for (const w of [v + 1, v - 1])
+      alter(`길이 바꿈 ${d.label}`, (c) => {
+        c.dimensions[id].label = `$${w}$`;
+      });
+    for (const k of [0, 1] as const)
+      for (const p of Object.keys(s.points))
+        if (!d.points.includes(p))
+          alter(`치수선의 끝을 옮김 ${d.label}`, (c) => {
+            c.dimensions[id].points[k] = p;
+          });
+    alter("치수선을 안쪽에 둠", (c) => (c.dimensions[id].side = "in"));
+    alter("치수선을 편 것", (c) => (c.dimensions[id].bow = 0));
+  }
+  for (const id of Object.keys(s.points))
+    for (const k of [0, 1] as const)
+      alter("점 옮김", (c) => (c.points[id][k] += 9));
+  for (const id of Object.keys(s.segments))
+    alter("선분 지움", (c) => delete c.segments[id]);
+  const names = Object.keys(s.labels ?? {});
+  names.forEach((id, i) => {
+    alter("이름 지움", (c) => delete c.labels![id]);
+    const other = names[(i + 1) % names.length];
+    if (other === id) return;
+    alter("이름 바꿈", (c) => {
+      const [a, b] = [c.labels![id], c.labels![other]];
+      [a.text, b.text] = [b.text, a.text];
+    });
+  });
+  return out;
+}
 /**
  * 그림 스펙의 변조. 하나만 바꾼 것과, 적힌 수 · 점 · 점선을 함께 옮겨 그림 안에서는 앞뒤가 맞는 것을
  * 모두 낸다. 첫 변조는 그림을 빼는 것이다.
@@ -43,6 +94,7 @@ export function changedFigures(spec: unknown): [string, unknown][] {
     edit(copy);
     out.push([name, copy]);
   };
+  if ((spec as Row).version === 2) return [...out, ...changedShapes(spec)];
   const s = spec as Record<string, Row[]> & { axes?: boolean };
   const num = (l: Row) => /^\$(-?\d+)\$$/.exec(String(l.text))?.[1];
   s.labels.forEach((l, i) => {

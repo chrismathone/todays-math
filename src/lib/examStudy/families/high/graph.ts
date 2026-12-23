@@ -1,5 +1,6 @@
 /**
  * 그림의 검산. 인쇄되는 `graph-1` 스펙과 SVG 만 읽고 저작 쪽(`plot.ts`)을 가져오지 않는다.
+ * 치수선이 있는 도형(`version: 2`)은 `shapeCheck.ts`가 맡고, 부르는 쪽은 이 파일의 함수만 안다.
  *
  * `readGraph`는 학생이 그림에서 읽을 수 있는 것(축에 적힌 수, 이름이 있는 점, 변의 길이)만 돌려준다.
  * 곡선의 계수는 돌려주지 않는다. 검산이 발문과 읽은 수로 식을 다시 구하면 `graphFaults`가 그려진
@@ -9,6 +10,7 @@ import { stripLabels, svgLabels } from "@/lib/figure/svgLabels";
 import { approx } from "./common1/equations/check";
 import { coef, degree, rat, Q, type Sum } from "./check";
 import { glyphFaults } from "./glyphs";
+import { isShape, readShape, shapeFaults, shapeSvgFaults } from "./shapeCheck";
 import type { Checked } from "./spec";
 
 type Pt = readonly [number, number];
@@ -36,10 +38,12 @@ export type Graph = {
   hollow: (readonly [number, number])[];
   /** 그림에 적힌 이름 */
   names: string[];
-  /** 좌표축이 없는 도형에 적힌 길이. 적힌 차례대로 */
+  /** 도형의 치수선에 적힌 길이. 적힌 차례대로 */
   sides: number[];
   /** 도형 안에 그은 실선의 수 */
   bars: number;
+  /** 치수선이 있는 도형의 점. 왼쪽 아래를 원점으로 하고 적힌 길이의 단위로 잰다. */
+  points: (readonly [number, number])[];
 };
 type Value = number | Q | Sum;
 /** 발문과 그림에서 다시 구한, 그림에 있어야 하는 것 */
@@ -56,6 +60,11 @@ export type Drawn = {
   }[];
   polygons?: readonly (readonly (readonly [Value, Value])[])[];
   lines?: readonly (readonly [
+    readonly [Value, Value],
+    readonly [Value, Value],
+  ])[];
+  /** 치수선이 재는 두 꼭짓점 */
+  lengths?: readonly (readonly [
     readonly [Value, Value],
     readonly [Value, Value],
   ])[];
@@ -82,9 +91,6 @@ const height = (c: readonly number[], x: number) =>
 const sorted = (list: readonly number[]) => [...list].sort((a, b) => a - b);
 
 export function readGraph(spec: unknown): Graph {
-  const s = spec as Raw | null | undefined;
-  if (!s || s.version !== "graph-1" || !Array.isArray(s.labels))
-    throw Error("풀이에 필요한 그림이 없습니다.");
   const out: Graph = {
     x: [],
     y: [],
@@ -92,12 +98,22 @@ export function readGraph(spec: unknown): Graph {
     hollow: [],
     names: [],
     sides: [],
-    bars: (s.segments ?? []).filter((g) => !g.dashed).length,
+    bars: 0,
+    points: [],
   };
+  if (isShape(spec)) {
+    const { sides, names, points } = readShape(spec);
+    return { ...out, sides, names, points };
+  }
+  const s = spec as Raw | null | undefined;
+  if (!s || s.version !== "graph-1" || !Array.isArray(s.labels))
+    throw Error("풀이에 필요한 그림이 없습니다.");
+  out.bars = (s.segments ?? []).filter((g) => !g.dashed).length;
   for (const { at: p, text } of s.labels) {
     const v = numeric(text);
     if (v === null) out.names.push(text);
-    else if (s.axes === false) out.sides.push(v);
+    else if (s.axes === false)
+      throw Error("길이는 치수선으로 나타내야 합니다.");
     else if (near(p[1], 0) && near(p[0], v)) out.x.push(v);
     else if (near(p[0], 0) && near(p[1], v)) out.y.push(v);
     else throw Error(`축에 적힌 수와 자리가 다릅니다. ${text}`);
@@ -120,6 +136,16 @@ export function readGraph(spec: unknown): Graph {
 export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
   const s = spec as Raw;
   if (!want) return ["그림에 있어야 하는 것을 검산하지 않았습니다."];
+  if (isShape(spec))
+    return shapeFaults(spec, {
+      polygons: (want.polygons ?? []).map((p) => p.map(spot)),
+      lines: (want.lines ?? []).map(([a, b]) => [spot(a), spot(b)]),
+      lengths: (want.lengths ?? []).map(([a, b]) => [spot(a), spot(b)]),
+      names: (want.dots ?? []).map((d) => ({
+        at: spot(d.at),
+        name: d.name ?? "",
+      })),
+    });
   const out: string[] = [];
   const same = (name: string, a: readonly number[], b: readonly number[]) => {
     if (sorted(a).join() !== sorted(b).join())
@@ -153,9 +179,13 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
       return;
     }
     // 전체를 그린 그래프는 양쪽이 지면 끝에 닿아야 하고 축이 그 안에 있어야 한다.
+    // 위쪽에서는 y축의 이름을 비켜 y축의 끝보다 8%만큼 아래에서 멈춘다.
+    const [low, high] = s.yRange;
     const edge = (x: number) =>
       s.xRange.some((v) => near(v, x, 1e-3)) ||
-      s.yRange.some((v) => near(v, height(c.coefficients, x), 1e-3));
+      [low, high - 0.08 * (high - low)].some((v) =>
+        near(v, height(c.coefficients, x), 1e-3),
+      );
     const axis = d === 2 ? -k[1] / (2 * k[0]) : (lo + hi) / 2;
     if (!edge(lo) || !edge(hi) || !(lo < axis && axis < hi))
       out.push(`${i + 1}번째 그래프가 잘렸습니다.`);
@@ -200,26 +230,6 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
     const side = near(p[1], foot[1]) && near(foot[0], 0);
     if (!known || !(down || side)) out.push("점선이 좌표를 가리키지 않습니다.");
   }
-  if (s.axes === false) {
-    const edges = [
-      ...polygons.flatMap(({ points }) =>
-        points.map((a, i) => [a, points[(i + 1) % points.length]] as const),
-      ),
-      ...solid.map((g) => [g.from, g.to] as const),
-    ];
-    for (const l of s.labels) {
-      const v = numeric(l.text);
-      if (v === null) continue;
-      if (
-        !edges.some(
-          ([a, b]) =>
-            at(l.at, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) &&
-            near(Math.hypot(a[0] - b[0], a[1] - b[1]), v),
-        )
-      )
-        out.push(`길이와 변이 다릅니다. ${l.text}`);
-    }
-  }
   /* 글자 */
   const allowed = new Set([
     ...(s.axes === false ? [] : ["O"]),
@@ -253,6 +263,7 @@ const TOL = 0.8;
 
 /** SVG의 좌표축, 곡선, 점, 선분, 글자를 다시 읽어 스펙과 견준다. */
 export function svgFaults(spec: unknown, svg: string): string[] {
+  if (isShape(spec)) return shapeSvgFaults(spec, svg);
   const s = spec as Raw;
   const out: string[] = [];
   if (!svg || !/<\/svg>\s*$/.test(svg)) return ["그림이 비어 있습니다."];
@@ -443,5 +454,69 @@ export function svgFaults(spec: unknown, svg: string): string[] {
       )
         out.push(`이름표끼리 겹칩니다. ${text} ${o.text}`);
   });
+  if (s.axes !== false) out.push(...reading(s, px, paths, boxes));
   return [...new Set(out)];
+}
+
+type Named = { text: string; box: readonly [number, number, number, number] };
+/** 겹치지 않아도 다른 것의 이름으로 읽히는 이름표 */
+function reading(
+  s: Raw,
+  px: (p: Pt) => Pt,
+  paths: readonly Pt[][],
+  boxes: readonly Named[],
+): string[] {
+  const out: string[] = [];
+  const plain = (text: string) => text.replaceAll("$", "").replace(/\s/g, "");
+  const away = (path: readonly Pt[], [l, t, r, d]: Named["box"]) =>
+    Math.min(
+      ...path.slice(1).flatMap((b, i) =>
+        Array.from({ length: 5 }, (_, k) => {
+          const [u, v] = [0, 1].map(
+            (e) => path[i][e] + ((b[e] - path[i][e]) * k) / 4,
+          );
+          return Math.hypot(
+            Math.max(l - u, 0, u - r),
+            Math.max(t - v, 0, v - d),
+          );
+        }),
+      ),
+    );
+  const mark = boxes.find((b) => plain(b.text) === "y");
+  for (const l of s.labels) {
+    const label = boxes.find((b) => plain(b.text) === plain(l.text));
+    if (!label || !mark) continue;
+    const { box } = label;
+    const mid = (box[0] + box[2]) / 2;
+    if (plain(l.text).includes("=")) {
+      const own = (s.curves ?? []).findIndex((c) =>
+        near(height(c.coefficients, l.at[0]), l.at[1]),
+      );
+      const list = paths.map((p) => away(p, box));
+      if (own < 0 || list.some((d, i) => i !== own && d < list[own] + 3))
+        out.push(`이름이 다른 그래프에 더 가깝습니다. ${l.text}`);
+      if (list[own] > 16) out.push(`이름이 그래프에서 멉니다. ${l.text}`);
+      if (
+        box[1] < mark.box[3] &&
+        box[3] > mark.box[1] &&
+        box[0] < mark.box[2] + 20 &&
+        box[2] > mark.box[0] - 20
+      )
+        out.push(`이름이 y축의 이름과 이어 읽힙니다. ${l.text}`);
+    } else if (numeric(l.text) !== null && near(l.at[1], 0)) {
+      const foot = px(l.at);
+      for (const path of paths)
+        path.slice(1).forEach((b, i) => {
+          const a = path[i];
+          if ((a[1] - foot[1]) * (b[1] - foot[1]) > 0) return;
+          const cut = (a[0] + b[0]) / 2;
+          if (
+            Math.abs(cut - foot[0]) > 2 &&
+            Math.abs(cut - mid) < Math.abs(foot[0] - mid) + 3
+          )
+            out.push(`x축의 수가 다른 점에 더 가깝습니다. ${l.text}`);
+        });
+    }
+  }
+  return out;
 }

@@ -25,6 +25,16 @@ const broken = (svg: string): string[] =>
     svg.replace(/ y2="([\d.]+)"/, (_, y) => ` y2="${Number(y) + 9}"`),
     svg.replace("</svg>", ""),
     svg.replace("<path", '<path opacity="0"'),
+    // 치수선. 점선을 실선으로, 굵게, 끝을 꼭짓점에서 떼고, 수를 옮긴 것
+    svg.replace(' stroke-dasharray="0 2.1"', ""),
+    svg.replace(
+      /(<path\b[^>]*)stroke-width="0\.9"/,
+      (_, a) => `${a}stroke-width="1.8"`,
+    ),
+    svg.replace(
+      /( d="M[^"]*Q[^"]*? )([\d.]+)("[^>]*stroke-dasharray)/,
+      (_, a, y, z) => `${a}${Number(y) + 9}${z}`,
+    ),
     // 이름표의 글자. 곡선이 있는 그림에서도 글자에 닿게 따로 바꾼다.
     svg.replace(/<path data-c[^>]*>/, ""),
     svg.replace(
