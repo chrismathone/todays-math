@@ -424,6 +424,11 @@ const ACTIVE_RULES: readonly Rule[] = [
     path: "/api/learn/fading/daily",
     why: "오늘의 기억 — 본인의 오늘 할 일 조회(읽기뿐)",
   },
+  {
+    methods: ["POST"],
+    path: "/api/learn/math-arcade/rounds",
+    why: "수학 오락실 — 본인의 한 판 기록 남기기(보내기뿐)",
+  },
   { methods: ["GET"], path: "/api/learn/lectures", why: "강의 목록" },
   { methods: ["GET"], path: "/api/learn/lectures/{id}", why: "강의 하나" },
   {

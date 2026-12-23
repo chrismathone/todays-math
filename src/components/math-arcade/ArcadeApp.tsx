@@ -28,6 +28,11 @@ import {
 import type { EntryItem } from "@/lib/math-arcade/entry";
 import { exampleItems, pickExampleRound } from "@/lib/math-arcade/examples";
 import { readWeakKinds, saveWeakKinds } from "@/lib/math-arcade/weak";
+import {
+  arcadeRoundRecord,
+  crushRoundRecord,
+  sendArcadeRound,
+} from "@/lib/math-arcade/roundRecord";
 import { pickTruthRound } from "@/lib/math-arcade/truth";
 import { pickChosungRound } from "@/lib/math-arcade/chosung";
 import {
@@ -184,7 +189,8 @@ function preferredRainMode(): RainMode {
 
 /**
  * 수학 오락실 — 탐험 홈 카드 → 목록 → 놀이 → 한 판 끝(§8.27).
- * 게임 결과는 그 판의 기록으로만 남는다 — 장기 복습 일정 · 별 · 하루 칸을 건드리지 않는다. 기록은 그 브라우저에만.
+ * 게임 결과는 그 판의 기록으로만 남는다 — 장기 복습 일정 · 별 · 하루 칸을 건드리지 않는다.
+ * «내 최고»는 그 브라우저에, 한 판의 기록은 `studentId` 가 있을 때 학생 계정에 남는다(시연 화면에는 학생이 없다).
  */
 export function ArcadeApp({
   pool,
@@ -201,7 +207,10 @@ export function ArcadeApp({
   startRainDifficulty = "normal",
   startBoardDifficulty = "normal",
   startCrushDifficulty = "normal",
+  studentId,
 }: {
+  /** 로그인한 학생 — 있으면 한 판이 끝날 때마다 계정에 남긴다. */
+  studentId?: string;
   pool: ArcadePool;
   /** 고른 대단원의 연산대장 재료(`calcStandard.ts` — 서버가 뽑는다). 비면 계산 블록 깨기는 학년 식으로 논다. */
   calcPool?: readonly CrushItem[];
@@ -448,9 +457,22 @@ export function ArcadeApp({
         summary,
       );
       saveWeakKinds(browserArcadeStore(), pool.chapterKey, summary.results);
+      const record =
+        studentId &&
+        arcadeRoundRecord(
+          crypto.randomUUID(),
+          round.game === "board"
+            ? boardScope
+            : round.game === "rain"
+              ? rainScope
+              : conditionOf(summary.game),
+          "difficulty" in round ? round.difficulty : null,
+          summary,
+        );
+      if (record) void sendArcadeRound(studentId, record);
       setView({ kind: "end", round, summary, save, key });
     },
-    [conditionOf, boardScope, pool.chapterKey],
+    [conditionOf, boardScope, rainScope, pool.chapterKey, studentId],
   );
   const onDone = useMemo(
     () => (view.kind === "play" ? finish(view.round, view.key) : null),
@@ -816,6 +838,16 @@ export function ArcadeApp({
               condition,
               summary,
             );
+            if (studentId)
+              void sendArcadeRound(
+                studentId,
+                crushRoundRecord(
+                  crypto.randomUUID(),
+                  crushScope,
+                  round.difficulty,
+                  summary,
+                ),
+              );
             setView({ kind: "crushEnd", round, summary, save, key: view.key });
           }}
         />
