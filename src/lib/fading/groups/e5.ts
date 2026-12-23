@@ -1910,4 +1910,5 @@ export const groups: FadingGroupTable = {
     "e5-2-6-3-xc23",
     "e5-2-6-3-xc24",
   ],
+  "e5-2-6-3-xc25": ["e5-2-6-3-xc25"],
 };

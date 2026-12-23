@@ -241,6 +241,16 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["GET"],
+    path: "/api/english/learn/listening/practice/calendar",
+    why: "본인의 듣기 과제 달력 — 지난 날 한 것 · 앞으로 할 날(원장님 2026-12-23)",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/analysis",
+    why: "본인의 듣기 영역별 분석 — 내 학습(원장님 2026-12-23)",
+  },
+  {
+    methods: ["GET"],
     path: "/api/english/learn/listening/practice/records",
     why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
   },
@@ -413,6 +423,11 @@ const ACTIVE_RULES: readonly Rule[] = [
     methods: ["GET"],
     path: "/api/learn/fading/daily",
     why: "오늘의 기억 — 본인의 오늘 할 일 조회(읽기뿐)",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/learn/math-arcade/rounds",
+    why: "수학 오락실 — 본인의 한 판 기록 남기기(보내기뿐)",
   },
   { methods: ["GET"], path: "/api/learn/lectures", why: "강의 목록" },
   { methods: ["GET"], path: "/api/learn/lectures/{id}", why: "강의 하나" },

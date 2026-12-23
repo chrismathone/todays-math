@@ -392,6 +392,7 @@ describe("account approval and menu route policy", () => {
       ["GET", "/api/students/student/math-srs/course"],
       ["POST", "/api/students/student/math-srs/course"],
       ["GET", "/api/students/student/math-srs/explorers"],
+      ["GET", "/api/students/student/math-srs/arcade"],
     ];
     for (const [method, path] of paths) {
       expect(
@@ -424,6 +425,8 @@ describe("account approval and menu route policy", () => {
     for (const [method, path] of [
       ["POST", "/api/math-srs/course"],
       ["POST", "/api/students/student/math-srs/explorers"],
+      ["POST", "/api/students/student/math-srs/arcade"],
+      ["PUT", "/api/students/student/math-srs/arcade"],
       ["DELETE", "/api/students/student/math-srs/course"],
       ["GET", "/api/math-srs/unrelated"],
     ]) {

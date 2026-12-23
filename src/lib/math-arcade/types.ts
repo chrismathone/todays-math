@@ -9,6 +9,8 @@ export const ARCADE_GAME_IDS = [
   "truth",
   "chosung",
   "board",
+  "example",
+  "drill",
   "rain",
   "nextLine",
   "crush",
@@ -25,7 +27,7 @@ export type ArcadeCategoryId = (typeof ARCADE_CATEGORIES)[number]["id"];
 export type ArcadeGameInfo = {
   category: ArcadeCategoryId;
   /** 시안의 안 이름 — 문서와 맞대 볼 때만 쓴다. 화면에는 찍지 않는다. */
-  letter: "A" | "B" | "C" | "D" | "E" | "F";
+  letter: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
   name: string;
   /** 목록의 한 줄 — 한 판의 크기. */
   line: string;
@@ -59,6 +61,22 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     line: "3×3 · 4×4 · 5×5 빙고",
     mark: "▦",
     unit: "칸",
+  },
+  example: {
+    category: "concept",
+    letter: "H",
+    name: "예·반례 쓰기",
+    line: "조건에 맞는 수 쓰기",
+    mark: "예?",
+    unit: "문제",
+  },
+  drill: {
+    category: "calc",
+    letter: "G",
+    name: "유형 계산",
+    line: "단원 유형 10문제 · 시간 제한 없음",
+    mark: "½π",
+    unit: "문제",
   },
   rain: {
     category: "calc",
@@ -113,7 +131,12 @@ export type ArcadeClozeItem = {
 };
 
 /** 대단원 하나치의 재료 — 서버가 은행에서 뽑아 화면으로 보낸다(은행 전체를 브라우저에 싣지 않는다). */
+/** 예·반례 문항이 묻는 개념 — 은행의 용어와 뜻 문장. */
+export type ArcadeConcept = { term: string; text: string };
+
 export type ArcadePool = {
+  /** `ARCADE_EXAMPLES` 와 같은 차례. 초등 단원에는 없다. */
+  exampleConcepts?: (ArcadeConcept | null)[];
   /** `학년::대단원` — 예: `초5::1-2 약수와 배수`. */
   chapterKey: string;
   grade: string;
@@ -141,6 +164,9 @@ export type ArcadeBoardCard = {
 /** 한 판 끝의 «틀린 것» 한 줄. */
 export type ArcadeWrongItem = {
   id: string;
+  /** 유형 · 소단원 이름과 그림 — 있는 게임만. */
+  label?: string;
+  svg?: string;
   prompt: string;
   mine: string;
   correct: string;
@@ -163,4 +189,6 @@ export type ArcadeSummary = {
   extras: { label: string; value: string }[];
   /** 틀린 것만 다시 하는 판인가 — 기록에 넣지 않는다. */
   retryOnly: boolean;
+  /** 유형마다의 첫 답 — «다시 볼 유형»을 세는 게임만. */
+  results?: { kind: string; label: string; right: boolean }[];
 };

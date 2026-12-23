@@ -507,9 +507,33 @@ model Student {
   examReports ExamReportDraft[]
   lectureWatchSessions LectureWatchSession[]
   lectureWatchSummaries LectureWatchSummary[]
+  mathArcadeRounds MathArcadeRound[]
 
   @@index([classId])
   @@map("student")
+}
+
+/// 수학 오락실 한 판 — 필요한 것만(원장님 2026-12-23): 단원 · 난이도 · 점수 · 시간 · 유형마다의 맞음/틀림.
+/// 쓴 답의 글자는 남기지 않는다. 장기 복습 기록(`student_srs_state`)과 따로다. 계약 `mathArcade.contract.ts`.
+model MathArcadeRound {
+  /// 화면이 판마다 한 번 짓는다 — 다시 보내도 한 줄
+  id        String   @id @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  game      String   @db.VarChar(12)
+  /// `학년::대단원`, 학년 재료로 논 판은 `학년`
+  scope     String   @db.VarChar(120)
+  level     String?  @db.VarChar(8)
+  score     Int
+  /// 문항 수 — 점수제 게임은 NULL
+  total     Int?
+  elapsedMs Int?     @map("elapsed_ms")
+  /// `[{kind, label, right}]`
+  items     Json     @default("[]") @db.JsonB
+  playedAt  DateTime @default(now()) @map("played_at")
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, playedAt])
+  @@map("math_arcade_round")
 }
 
 /// One atomic practice state per real student. Revision compare-and-swap prevents lost answers.

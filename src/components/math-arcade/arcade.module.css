@@ -70,7 +70,13 @@
   --arcade-play-height: max(375px, calc(100dvh - 188px));
   width: min(100%, 1100px);
 }
-.stage:is([data-game="truth"], [data-game="chosung"]) .screen {
+.stage:is(
+    [data-game="truth"],
+    [data-game="chosung"],
+    [data-game="drill"],
+    [data-game="example"]
+  )
+  .screen {
   width: min(100%, 878px);
 }
 @media (max-width: 767px) {
@@ -1317,6 +1323,50 @@ button.choice {
   --cabinet-base: #57272c;
   --cover-wash: #ffe6d7;
   --cover-image: url("../../../public/images/arcade/crush-cover.webp");
+}
+:is(.game, .stage)[data-game="example"] {
+  --cabinet: #7c3f6b;
+  --cabinet-base: #562548;
+  --cover-wash: #f6dcee;
+  --cover-image: none;
+}
+:is(.game, .stage)[data-game="drill"] {
+  --cabinet: #3d6430;
+  --cabinet-base: #29481f;
+  --cover-wash: #dcefcf;
+  --cover-image: none;
+}
+/* 표지 그림이 아직 없는 두 게임 — 기호를 크게 */
+.game:is([data-game="example"], [data-game="drill"]) .cover {
+  align-items: center;
+  justify-content: center;
+}
+.game:is([data-game="example"], [data-game="drill"]) .thumb {
+  padding: 6px 14px;
+  font-size: clamp(24px, 7vw, 40px);
+}
+.review:has(.reviewLabel) {
+  align-content: start;
+}
+.reviewLabel {
+  margin-bottom: 4px;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  font-weight: 700;
+}
+.reviewFigure {
+  display: block;
+  max-width: 100%;
+  max-height: 190px;
+  margin-bottom: 8px;
+}
+.weakNext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 14px;
 }
 .cover {
   position: relative;

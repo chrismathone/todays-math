@@ -509,6 +509,50 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
     );
   });
 
+  it("학생 달력 — 제 기록만 · 날마다 상태 · 자료 이름표 · 남의 학생은 섞이지 않는다", async () => {
+    clock = Date.parse("2026-12-10T01:00:00.000Z");
+    const mine = await service.studentCalendar(session(S1), {
+      month: "2026-12",
+    });
+    expect(mine).toMatchObject({ month: "2026-12", today: "2026-12-10" });
+    expect(mine.days).toMatchObject([
+      {
+        date: "2026-12-07",
+        homeworks: [
+          {
+            homeworkId,
+            planned: 2,
+            done: 2,
+            firstTryCorrect: 1,
+            state: "done",
+            canDo: false,
+            year: 2026,
+            round: 2,
+            moreSets: 0,
+          },
+        ],
+      },
+      {
+        date: "2026-12-09",
+        homeworks: [{ planned: 1, done: 0, state: "missed", canDo: true }],
+      },
+    ]);
+    // 차례(3문항)가 12-09 에서 끝나 앞날이 없다
+    expect(mine.upcoming).toEqual([]);
+    const other = await service.studentCalendar(session(S2), {
+      month: "2026-12",
+    });
+    expect(other.days[0]!.homeworks[0]).toMatchObject({
+      done: 1,
+      state: "partial",
+    });
+    // 걸리지 않은 학생은 빈 달력
+    expect(
+      (await service.studentCalendar(session(STRANGER), { month: "2026-12" }))
+        .days,
+    ).toEqual([]);
+  });
+
   it("취소 — 판 번호가 맞아야 · 취소된 숙제는 오늘 목록에서 빠진다", async () => {
     const hw = await service.getHomework(TEACHER, homeworkId);
     await rejects(
@@ -519,6 +563,12 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
     await service.cancelHomework(TEACHER, homeworkId, hw.revision);
     clock = Date.parse("2026-12-09T01:00:00.000Z");
     expect((await service.today(session(S1))).homeworks).toEqual([]);
+    // 거둔 과제는 달력에 한 것이 있는 날만 남는다(12-09 는 안 했다)
+    expect(
+      (await service.studentCalendar(session(S1), { month: "2026-12" })).days.map(
+        (d) => [d.date, d.homeworks[0]!.state, d.homeworks[0]!.canDo],
+      ),
+    ).toEqual([["2026-12-07", "done", false]]);
   });
 });
 

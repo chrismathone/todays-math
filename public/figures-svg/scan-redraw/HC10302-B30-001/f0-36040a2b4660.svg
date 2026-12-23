@@ -1,0 +1,22 @@
+<svg viewBox="0 0 192 93.259" xmlns="http://www.w3.org/2000/svg">
+  <rect width="192" height="93.259" fill="#ffffff" />
+  <g>
+    <line x1="46.373" y1="12.95" x2="134.824" y2="12.95" stroke="#111111" stroke-width="1.3" />
+    <line x1="46.373" y1="35.403" x2="134.824" y2="35.403" stroke="#111111" stroke-width="1.3" />
+    <line x1="46.373" y1="57.856" x2="179.05" y2="57.856" stroke="#111111" stroke-width="1.3" />
+    <line x1="46.373" y1="80.309" x2="179.05" y2="80.309" stroke="#111111" stroke-width="1.3" />
+    <line x1="46.373" y1="12.95" x2="46.373" y2="80.309" stroke="#111111" stroke-width="1.3" />
+    <line x1="90.598" y1="12.95" x2="90.598" y2="80.309" stroke="#111111" stroke-width="1.3" />
+    <line x1="134.824" y1="12.95" x2="134.824" y2="80.309" stroke="#111111" stroke-width="1.3" />
+    <line x1="179.05" y1="57.856" x2="179.05" y2="80.309" stroke="#111111" stroke-width="1.3" />
+  </g>
+  <g>
+    
+  </g>
+  <g>
+    <text x="24.6" y="29.553" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="24.6" data-py="24.177" data-mj="1열"><tspan font-style="normal">1열</tspan></text>
+    <text x="24.6" y="52.006" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="24.6" data-py="46.63" data-mj="2열"><tspan font-style="normal">2열</tspan></text>
+    <text x="24.6" y="74.459" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="24.6" data-py="69.083" data-mj="3열"><tspan font-style="normal">3열</tspan></text>
+  </g>
+  <path d="M 46.373 13.6 45.723 13.6 45.723 12.95 45.723 12.681 46.103 12.3 46.373 12.3 47.023 12.3 47.023 12.95 Z M 47.023 80.309 47.023 80.959 46.373 80.959 46.103 80.959 45.723 80.578 45.723 80.309 45.723 79.659 46.373 79.659 Z M 134.174 12.95 134.174 12.3 134.824 12.3 135.093 12.3 135.474 12.681 135.474 12.95 135.474 13.6 134.824 13.6 Z M 178.4 57.856 178.4 57.206 179.05 57.206 179.319 57.206 179.7 57.587 179.7 57.856 179.7 58.506 179.05 58.506 Z M 179.05 79.659 179.7 79.659 179.7 80.309 179.7 80.578 179.319 80.959 179.05 80.959 178.4 80.959 178.4 80.309 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>

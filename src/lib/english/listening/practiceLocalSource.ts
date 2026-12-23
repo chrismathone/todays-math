@@ -19,6 +19,10 @@ import type {
 } from "@/contracts/listeningPractice.contract";
 import type { PracticeHomeworkMode } from "@/contracts/listeningPracticeSteps.contract";
 import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
+import type {
+  PracticeCalendarEntry,
+  PracticeStudentCalendar,
+} from "@/contracts/listeningPracticeHttp.contract";
 import { PracticeSourceError } from "@/components/learn/english-listening/practice/source";
 import type {
   PracticeDictationForm,
@@ -127,6 +131,10 @@ export function createLocalPracticeSource(
     imageUrl: (setId: string, setVersion: number, key: string) => string;
     now?: () => Date;
     newId?: () => string;
+    /**
+     * 학생 달력 — 시연 · 시험이 지어 준다. 없으면 오늘 과제 하나의 오늘 칸만(메모리 원천은 과제의 차례를 모른다)
+     */
+    calendar?: (month: string) => PracticeStudentCalendar;
     /** 음원을 못 틀었을 때의 까닭 — 시연은 음원 길에 첫 바이트를 묻는다 · 없으면 «까닭 모름»(null) */
     mediaProblem?: (url: string) => Promise<PracticeSourceError | null>;
   },
@@ -318,7 +326,7 @@ export function createLocalPracticeSource(
     };
   }
 
-  return {
+  const source: PracticeSource = {
     setAudioUrl: input.setAudioUrl,
     imageUrl: input.imageUrl,
     // 메모리 원천에는 «걸음만 든 음원»이 없다 — 회차 음원에서 지금 걸음의 구간을 튼다
@@ -457,6 +465,44 @@ export function createLocalPracticeSource(
         }),
       };
       return { date, homeworks: [homework] };
+    },
+
+    async calendar(month) {
+      if (input.calendar) return input.calendar(month);
+      const { date, homeworks } = await source.today();
+      const entries = homeworks.map((hw): PracticeCalendarEntry => {
+        const first = hw.items[0];
+        const done = hw.items.filter((i) => i.status === "done").length;
+        return {
+          homeworkId: hw.homeworkId,
+          mode: hw.mode ?? "steps",
+          grade: first?.grade ?? null,
+          year: first?.year ?? null,
+          round: first?.round ?? null,
+          kind: first?.kind ?? null,
+          moreSets: 0,
+          planned: hw.items.length,
+          done,
+          firstTryCorrect: null,
+          score: hw.exam?.finished ? hw.exam.score : null,
+          state:
+            done >= hw.items.length
+              ? "done"
+              : done || hw.items.some((i) => i.status === "doing")
+                ? "partial"
+                : "open",
+          canDo: done < hw.items.length,
+        };
+      });
+      return {
+        month,
+        today: date,
+        days:
+          entries.length && date.startsWith(month)
+            ? [{ date, homeworks: entries }]
+            : [],
+        upcoming: [],
+      };
     },
 
     async startRun(start) {
@@ -701,4 +747,5 @@ export function createLocalPracticeSource(
       return v;
     },
   };
+  return source;
 }

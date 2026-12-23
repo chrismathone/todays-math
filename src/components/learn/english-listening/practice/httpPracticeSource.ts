@@ -13,9 +13,11 @@
 import type {
   PracticeMe,
   PracticeSetOutline,
+  PracticeStudentAnalysis,
   PracticeStudentRecords,
 } from "@/contracts/listeningPracticeHttp.contract";
 import { practiceMediaPaths } from "./practiceMedia";
+import { browserSignalTransport } from "./usePracticeSignals";
 import { PracticeSourceError, type PracticeSource } from "./source";
 import type {
   PracticeExamView,
@@ -70,6 +72,11 @@ async function optional<T>(path: string): Promise<T | null> {
   }
 }
 
+/** 학생의 영역별 분석(`GET analysis`) — «내 학습» 화면(원장님 2026-12-23) */
+export function fetchStudentAnalysis(): Promise<PracticeStudentAnalysis> {
+  return call<PracticeStudentAnalysis>("analysis");
+}
+
 export function createHttpPracticeSource(): PracticeSource {
   return {
     async sets() {
@@ -120,6 +127,7 @@ export function createHttpPracticeSource(): PracticeSource {
       return record;
     },
     today: () => call("today"),
+    calendar: (month) => call(`calendar?month=${encodeURIComponent(month)}`),
     async studentGrade() {
       const me = await optional<Partial<PracticeMe>>("me").catch(() => null);
       return me?.grade ?? null;
@@ -174,5 +182,7 @@ export function createHttpPracticeSource(): PracticeSource {
         await response.json().catch(() => null),
       );
     },
+    // 학생 신호(보고서 signals.md §5) — 판 · 실전 id 가 서버의 것이라 운영 원천만 단다
+    signals: browserSignalTransport,
   };
 }

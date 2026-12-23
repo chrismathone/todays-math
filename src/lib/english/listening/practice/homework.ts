@@ -34,7 +34,16 @@ export const HOMEWORK_LATE_DAYS = 7;
 
 export type HomeworkStart =
   | { mode: "round"; grade: ListeningPracticeGrade; year: number; round: 1 | 2 }
-  | { mode: "type"; type: string; grades: ListeningPracticeGrade[] };
+  | {
+      mode: "type";
+      type: string;
+      types?: string[];
+      grades: ListeningPracticeGrade[];
+    };
+/** 유형 과제가 고른 유형 전부 — 하나면 `type` 만, 둘 이상이면 `types`(원장님 2026-12-23) */
+export const homeworkStartTypes = (
+  start: Pick<Extract<HomeworkStart, { mode: "type" }>, "type" | "types">,
+): readonly string[] => start.types ?? [start.type];
 
 export interface HomeworkPlanSettings {
   start: HomeworkStart;
@@ -119,10 +128,11 @@ export function homeworkSequence(
         : [];
     chosen = [...from, ...above];
   }
+  const types = start.mode === "type" ? homeworkStartTypes(start) : null;
   const out: PlannedItem[] = [];
   for (const set of chosen)
     for (const item of [...set.items].sort((a, b) => a.number - b.number))
-      if (start.mode === "round" || item.type === start.type)
+      if (!types || types.includes(item.type))
         out.push({ setId: set.setId, itemId: item.itemId });
   return out;
 }

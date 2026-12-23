@@ -20,7 +20,13 @@ let active = 0;
 export function studioApiStatus() {
   return Response.json(getModelApiStatus(), { headers });
 }
-export async function studioApiPost(request: Request, owner: string) {
+/** 영어 «문제 추출»만 쓰는 계정이 부를 수 있는 작업 — 그림뿐(글 읽기 · 해설은 영어 길이 따로 있다) */
+const FIGURE_ACTIONS = ["figures", "figure-redraw", "figure-edit"];
+export async function studioApiPost(
+  request: Request,
+  owner: string,
+  { figuresOnly = false }: { figuresOnly?: boolean } = {},
+) {
   if (
     request.headers.get("content-type")?.split(";")[0].trim() !==
     "application/json"
@@ -80,6 +86,11 @@ export async function studioApiPost(request: Request, owner: string) {
         { status: 400, headers },
       );
     }
+    if (figuresOnly && !FIGURE_ACTIONS.includes(input.action))
+      return Response.json(
+        { error: "이 작업을 사용할 권한이 없습니다." },
+        { status: 403, headers },
+      );
     const output = await executeStudioTask(
       input,
       { mode: "model-api", provider },

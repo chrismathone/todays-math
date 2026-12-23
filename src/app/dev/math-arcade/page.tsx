@@ -4,7 +4,7 @@ import { GUIDE_IDS, type GuideId } from "@/contracts/mathSrsGuide.contract";
 import { getConceptBlankGradeBank } from "@/lib/concept-blank/bank/runtime";
 import { devPageVisible } from "@/lib/devPageAccess";
 import { boardDifficulty } from "@/lib/math-arcade/board";
-import { arcadeBoardCards } from "@/lib/math-arcade/boardCards";
+import { arcadeBoardDeck } from "@/lib/math-arcade/boardCards";
 import {
   DEFAULT_ARCADE_CHAPTER,
   arcadeChapters,
@@ -12,6 +12,8 @@ import {
   isArcadeChapter,
 } from "@/lib/math-arcade/pool";
 import { ARCADE_GAME_IDS } from "@/lib/math-arcade/types";
+import { buildArcadeBankPool } from "@/lib/math-arcade/bankDrillPool";
+import { buildArcadeDrillPool } from "@/lib/math-arcade/drillStandard";
 import { buildArcadeCalcPool } from "@/lib/math-arcade/calcStandard";
 import { crushDifficulty } from "@/lib/math-arcade/crush";
 import {
@@ -46,7 +48,7 @@ export default async function MathArcadeDevPage({
       : DEFAULT_ARCADE_CHAPTER;
   const grade = chapterKey.split("::")[0]!;
   const pool = buildArcadePool(getConceptBlankGradeBank(grade), chapterKey);
-  const boardCards = arcadeBoardCards(grade);
+  const boardDeck = arcadeBoardDeck(chapterKey);
 
   const themeParam = one("theme");
   const themeId: JourneyThemeId = (
@@ -80,7 +82,17 @@ export default async function MathArcadeDevPage({
       chapterKey={chapterKey}
       pool={pool}
       calcPool={buildArcadeCalcPool(chapterKey)}
-      boardCards={boardCards}
+      // «유형 계산»은 중등부터 — 초등 답 꼴(대분수 · 나머지)은 아직 판정하지 않는다
+      drillPool={
+        grade.startsWith("중")
+          ? [
+              ...buildArcadeDrillPool(chapterKey, seed),
+              ...(await buildArcadeBankPool(chapterKey)),
+            ]
+          : []
+      }
+      boardCards={boardDeck.cards}
+      boardLead={boardDeck.lead}
       theme={JOURNEY_THEMES[themeId]}
       guide={guide}
       today={today}

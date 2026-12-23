@@ -1188,6 +1188,7 @@ export const groups: FadingGroupTable = {
     "e6-1-5-5-xc25",
     "e6-1-5-5-xc27",
   ],
+  "e6-1-5-5-xc28": ["e6-1-5-5-xc28", "e6-1-5-5-xc29"],
   "e6-1-6-1-xc6": [
     "e6-1-6-1-xc6",
     "e6-1-6-1-xc7",
@@ -1380,6 +1381,7 @@ export const groups: FadingGroupTable = {
     "e6-2-6-1-xc14",
     "e6-2-6-1-xc16",
   ],
+  "e6-2-6-1-xc26": ["e6-2-6-1-xc26"],
   "e6-2-6-2-xc5": [
     "e6-2-6-2-xc5",
     "e6-2-6-2-xc6",
@@ -1401,6 +1403,7 @@ export const groups: FadingGroupTable = {
     "e6-2-6-3-xc14",
   ],
   "e6-2-6-3-xc21": ["e6-2-6-3-xc21", "e6-2-6-3-xc22", "e6-2-6-3-xc23"],
+  "e6-2-6-3-xc24": ["e6-2-6-3-xc24"],
   "e6-2-6-4-xc4": [
     "e6-2-6-4-xc4",
     "e6-2-6-4-xc5",
@@ -1415,4 +1418,5 @@ export const groups: FadingGroupTable = {
     "e6-2-6-4-xc17",
   ],
   "e6-2-6-4-xc22": ["e6-2-6-4-xc22", "e6-2-6-4-xc23", "e6-2-6-4-xc25"],
+  "e6-2-6-4-xc27": ["e6-2-6-4-xc27"],
 };
