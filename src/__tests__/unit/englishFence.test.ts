@@ -348,6 +348,19 @@ const learnerDatabase = (abs: string) => {
 // Exact edges for server-side student reads. The unfiltered English/teacher-contract
 // graph above is still checked for every edge.
 const EXISTING_STUDENT_SERVER_EDGES = new Set([
+  // 수학 학습실의 학생 페이지(2026-12-23) — 본인의 세션 · 설정과, 본인의 학습 기록 · 문제은행 문항을 서버에서만 읽는다
+  "src/app/learn/page.tsx → src/lib/math-arcade/studentArcadeGrade.ts",
+  "src/app/learn/arcade/page.tsx → src/lib/learn/studentRequest.ts",
+  "src/app/learn/arcade/page.tsx → src/lib/learn/studentMathHidden.ts",
+  "src/app/learn/arcade/page.tsx → src/lib/learn/testConsoleServer.ts",
+  "src/app/learn/arcade/page.tsx → src/lib/journeyThemeStore.ts",
+  "src/app/learn/arcade/page.tsx → src/lib/math-arcade/studentArcade.ts",
+  // 학습실 과제(2026-12-23) — 본인에게 배정된 그날 몫을 서버에서만 읽고, 그날 단원의 재료를 짓는다
+  "src/app/learn/arcade/page.tsx → src/lib/math-study/studentHome.ts",
+  "src/app/learn/arcade/homeworkArcade.ts → src/lib/math-arcade/studentArcade.ts",
+  "src/app/learn/arcade/homeworkArcade.ts → src/lib/math-arcade/bankDrillPool.ts",
+  "src/app/learn/page.tsx → src/lib/math-study/studentHome.ts",
+  "src/app/learn/page.tsx → src/lib/learn/testConsoleServer.ts",
   "src/app/learn/english-listening/layout.tsx → src/lib/learn/studentRequest.ts",
   // 듣기평가 연습의 학생 페이지(2026-12-11 · 학생 화면 2차 검토 S2-4) — 위 layout 과 같은 세션 읽기 하나다(학생 번호로 이 기기의
   // «열린 실전» 표지를 학생마다 둔다 · 학원 공용 PC). 화면 부품(`src/components/learn/**`)은 그대로 막힌다.
@@ -374,7 +387,6 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/password/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/page.tsx → src/lib/learn/studentMathHidden.ts",
-  "src/app/learn/page.tsx → src/lib/journeyThemeStore.ts",
   // Textbook server page authentication and its assignment-checked bookmark.
   // Client components and every English/teacher-contract edge remain checked.
   "src/app/learn/textbook/[editionId]/concepts/[conceptKey]/page.tsx → src/lib/learn/studentRequest.ts",

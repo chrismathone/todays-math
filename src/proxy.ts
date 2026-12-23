@@ -41,6 +41,7 @@ import {
 import { ontologyMachineRoute } from "@/lib/math-ontology/access/readPolicy";
 import { recordAudit } from "@/lib/audit";
 import { isLabPath } from "@/lib/labPath";
+import { isBlockedCrawler, isHiddenDevDocPath } from "@/lib/crawlerBlock";
 import { EYWA_SSO_PATH } from "@/lib/eywaSso";
 import {
   anonymousLearnGate,
@@ -147,6 +148,21 @@ function isLabRead(method: string, pathname: string): boolean {
 
 export const proxy = auth(async (req) => {
   const { pathname } = req.nextUrl;
+  /**
+   * 외부 수집 차단(원장님 2026-12-23 — src/lib/crawlerBlock.ts). 어느 갈래보다 먼저.
+   * robots.txt 는 누구든(수집기도) 읽는다 — 거기서 «전부 막힘»을 알아야 한다.
+   */
+  if (pathname === "/robots.txt") return NextResponse.next();
+  if (isBlockedCrawler(req.headers.get("user-agent")))
+    return new NextResponse(null, {
+      status: 403,
+      headers: { "Cache-Control": "no-store" },
+    });
+  if (isHiddenDevDocPath(pathname))
+    return new NextResponse(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
   // 제작 도구의 수신 POST만 먼저 끊는다. 분할 전송과 실제 바이트 한도는 라우트에서 검사한다.
   if (
     req.method === "POST" &&

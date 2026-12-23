@@ -16,7 +16,10 @@ import UsageLabel from "@/components/usage-labels/UsageLabel";
 import { MathText } from "@/components/math/MathText";
 import { arithmeticTypeTitle } from "@/lib/arithmetic-v2/presentation/text";
 import { sortArithmeticCatalog } from "@/lib/arithmetic-v2/presentation/catalogOrder";
-import type { ArithmeticV2CatalogEntry } from "@/lib/arithmetic-v2/types";
+import {
+  isArithmeticHighSubject,
+  type ArithmeticV2CatalogEntry,
+} from "@/lib/arithmetic-v2/types";
 import {
   ArithmeticGradeSelect,
   type ArithmeticGradeControl,
@@ -233,9 +236,12 @@ function GradeArithmeticEditor({
   const dirty = Boolean(sheet && fingerprint !== saved?.fingerprint);
   // Three independent filters (owner, 2026-10-16): 학년 / 학기 / 영역. The area
   // list offers only what the chosen grade and semester contain.
+  // 고등 과목에는 학기가 없다 — 칸을 숨기고, 먼저 고른 학기로 거르지도 않는다.
+  const highSubject = isArithmeticHighSubject(grade);
+  const activeSemester = highSubject ? "전체" : semester;
   const inGradeAndSemester = (type: ArithmeticV2CatalogEntry) =>
     (grade === "전체" || type.grade === grade) &&
-    (semester === "전체" || type.curriculum.semester === semester);
+    (activeSemester === "전체" || type.curriculum.semester === activeSemester);
   const strands = [
     ...new Set(catalog.filter(inGradeAndSemester).map((type) => type.strand)),
   ];
@@ -628,7 +634,9 @@ function GradeArithmeticEditor({
               className={s.catalogToolbar}
               aria-label="유형 검색과 무작위 담기"
             >
-              <div className={s.catalogFilters + " " + s.gradeFilters}>
+              <div
+                className={`${s.catalogFilters} ${s.gradeFilters} ${highSubject ? s.subjectFilters : ""}`}
+              >
                 <ArithmeticGradeSelect
                   availableGrades={availableGrades}
                   value={grade}
@@ -641,23 +649,25 @@ function GradeArithmeticEditor({
                     gradeControl?.onChange(value);
                   }}
                 />
-                <label>
-                  학기
-                  <select
-                    value={String(semester)}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setSemester(
-                        value === "1" ? 1 : value === "2" ? 2 : "전체",
-                      );
-                      setPage(1);
-                    }}
-                  >
-                    <option value="전체">전체</option>
-                    <option value="1">1학기</option>
-                    <option value="2">2학기</option>
-                  </select>
-                </label>
+                {!highSubject && (
+                  <label>
+                    학기
+                    <select
+                      value={String(semester)}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setSemester(
+                          value === "1" ? 1 : value === "2" ? 2 : "전체",
+                        );
+                        setPage(1);
+                      }}
+                    >
+                      <option value="전체">전체</option>
+                      <option value="1">1학기</option>
+                      <option value="2">2학기</option>
+                    </select>
+                  </label>
+                )}
                 <label>
                   연산 영역
                   <select
@@ -678,7 +688,11 @@ function GradeArithmeticEditor({
                   <input
                     type="search"
                     value={query}
-                    placeholder="예: 분수, 근호, 도형"
+                    placeholder={
+                      highSubject
+                        ? "예: 인수분해, 복소수"
+                        : "예: 분수, 근호, 도형"
+                    }
                     onChange={(event) => {
                       setQuery(event.target.value);
                       setPage(1);
@@ -731,7 +745,9 @@ function GradeArithmeticEditor({
                     <span className={s.labels}>
                       {[
                         type.grade,
-                        `${type.curriculum.semester}학기`,
+                        ...(type.curriculum.semester
+                          ? [`${type.curriculum.semester}학기`]
+                          : []),
                         type.curriculum.unit,
                       ].map((label) => (
                         <span key={label}>{label}</span>

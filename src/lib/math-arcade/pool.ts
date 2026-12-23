@@ -9,10 +9,16 @@ import {
   getBlankSection,
   sectionTitleTex,
 } from "@/lib/concept-blank/sections";
-import type { ArcadeClozeItem, ArcadePool, ArcadeTruthItem } from "./types";
+import { EXAMPLE_CONCEPTS } from "./exampleConcepts";
+import type {
+  ArcadeClozeItem,
+  ArcadeConcept,
+  ArcadePool,
+  ArcadeTruthItem,
+} from "./types";
 
 /**
- * 수학 오락실의 재료 뽑기 — 개념 백지 은행의 ○× 와 빈칸 문장을 «대단원 하나치의 재료»(`ArcadePool`)로 바꾼다.
+ * 수학 학습실의 재료 뽑기 — 개념 백지 은행의 ○× 와 빈칸 문장을 «대단원 하나치의 재료»(`ArcadePool`)로 바꾼다.
  *
  * 은행은 읽기만 한다. A(참·거짓)는 ○× 줄을 그대로, B(초성 빈칸)는 빈칸 문항(`clozeQuestion`)에서 **한글 낱말 빈칸 하나**를
  * 과녁으로 골라 나머지 빈칸을 답으로 채운 문장을 낸다.
@@ -210,6 +216,24 @@ function clozeItemOf(
   return null;
 }
 
+/** 예·반례 문항이 묻는 개념의 뜻 문장 — 은행에서 빠진 개념은 null(문항은 그대로 나온다). */
+function exampleConceptsOf(
+  bank: ConceptBlankBank,
+  chapterKey: string,
+): (ArcadeConcept | null)[] {
+  return (EXAMPLE_CONCEPTS[chapterKey]?.split(" ") ?? []).map((id) => {
+    const entry = bank.concepts.find((each) => each.id === id);
+    return entry
+      ? {
+          term: entry.term,
+          text: joinPieces(
+            splitBlankSentence(entry.definition).map((piece) => piece.text),
+          ),
+        }
+      : null;
+  });
+}
+
 /**
  * 대단원 하나치의 재료. `bank` 는 그 학년의 은행(기본 + 보강을 이은 것)이고, 소단원 열쇠가 `chapterKey + "::"` 로
  * 시작하는 줄만 쓴다. 한도(기본 ○× 80 · 빈칸 60)에 걸리면 소단원마다 돌아가며 뽑는다.
@@ -251,10 +275,12 @@ export function buildArcadePool(
       return item ? [{ section: entry.section, item }] : [];
     });
 
+  const exampleConcepts = exampleConceptsOf(bank, chapterKey);
   return {
     chapterKey,
     grade,
     chapterTitle,
+    ...(exampleConcepts.some(Boolean) ? { exampleConcepts } : {}),
     truth: takeAcrossSections(
       truth,
       limitOf(limits?.truth, ARCADE_TRUTH_LIMIT),

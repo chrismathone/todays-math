@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { practiceHomeworkStartSchema } from "@/contracts/listeningPracticeHttp.contract";
 import { describe, expect, it } from "vitest";
 import {
   addDays,
@@ -157,6 +158,51 @@ describe("숙제 차례", () => {
       "m2-2025-2-1",
       "m2-2025-2-3",
     ]);
+  });
+  it("유형을 여럿 고르면 그 유형들만, 회차 · 번호 차례로(원장님 2026-12-23)", () => {
+    const every = homeworkSequence(
+      settings({
+        start: {
+          mode: "round",
+          grade: "middle2",
+          year: 2025,
+          round: 1,
+        },
+        afterRounds: "stop",
+      }),
+      catalog,
+    );
+    const of = (types: string[]) =>
+      homeworkSequence(
+        settings({
+          start: { mode: "type", type: types[0]!, types, grades: ["middle2"] },
+        }),
+        catalog,
+      );
+    const typeOf = new Map(
+      catalog.flatMap((x) => x.items.map((i) => [i.itemId, i.type] as const)),
+    );
+    const all = [...new Set(every.map((x) => typeOf.get(x.itemId)!))];
+    expect(all.length).toBeGreaterThan(1);
+    const two = of(all.slice(0, 2));
+    expect(two).toEqual(
+      every.filter((x) => all.slice(0, 2).includes(typeOf.get(x.itemId)!)),
+    );
+    expect(two.length).toBeGreaterThan(of(all.slice(0, 1)).length);
+  });
+  it("계약 — 하나면 `types` 없이 · 둘 이상만 · `type` 이 그 안에 있어야", () => {
+    const start = (extra: object) =>
+      practiceHomeworkStartSchema.safeParse({
+        mode: "type",
+        type: "reply",
+        grades: ["middle2"],
+        ...extra,
+      }).success;
+    expect(start({})).toBe(true);
+    expect(start({ types: ["reply", "purpose"] })).toBe(true);
+    expect(start({ types: ["reply"] })).toBe(false);
+    expect(start({ types: ["reply", "reply"] })).toBe(false);
+    expect(start({ types: ["purpose", "detail"] })).toBe(false);
   });
 });
 

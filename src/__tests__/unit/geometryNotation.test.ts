@@ -110,6 +110,55 @@ describe("유형 생성과 편집 후 도형 표기", () => {
     expect(repairPrintedGeometry(s)).not.toContain(raw`\overline{\mathrm`),
   );
 });
+describe("행렬 · 다항식의 곱은 도형 라벨이 아니다 (2026-12-23 고등 지면)", () => {
+  const rubric = raw`$AB=x^2-x-2$이므로 $(AB)C=x^3+2x^2-5x-6$이다.
+/ 부분: 1점 $AB$를 바르게 전개하였다.`;
+  it("배점 «1점 $AB$» 를 점 이름으로 읽어 곱에 선분 막대를 씌우지 않는다", () => {
+    expect(repairPrintedGeometry(rubric)).toBe(rubric);
+    expect(preprocessMathText(rubric)).not.toContain(raw`\overline`);
+  });
+  it("«두 점 $A$, $B$» 는 여전히 점 이름이다", () => {
+    expect(
+      repairPrintedGeometry("두 점 $A$, $B$에 대하여 $AB=5$이다."),
+    ).toContain(segment("AB"));
+  });
+  it("행렬과 다항식의 이름과 곱은 기울인다", () => {
+    const shown = preprocessMathText(
+      "두 행렬 $A$, $B$에 대하여 $AB-B$와 $A^2B$, $BA$를 구하시오.",
+    );
+    expect(shown).not.toContain(raw`\mathrm`);
+    expect(shown).toContain("{A}{B}-B");
+    expect(preprocessMathText("다항식 $A$, $B$의 곱 $AB$")).not.toContain(
+      raw`\mathrm`,
+    );
+  });
+  it("채점표의 네모칸 «□ 기준» 은 사각형 기호가 아니다", () => {
+    expect(
+      preprocessMathText("두 다항식의 곱이다.\n□ 기준 1 (2점): $AB=x^2$이다."),
+    ).toContain("{A}{B}=x^2");
+    expect(
+      preprocessMathText("넓이를 다항식으로 쓴다. □$ABCD$의 넓이"),
+    ).toContain(raw`\mathrm{ABCD}`);
+  });
+  it("도형을 함께 말하는 글은 그대로 정자다", () => {
+    expect(
+      preprocessMathText("삼각형 $ABC$의 넓이를 다항식으로 나타내시오."),
+    ).toContain(raw`\mathrm{ABC}`);
+  });
+  it("이미 정자로 적은 확률·조합 기호와 명령은 건드리지 않는다", () => {
+    expect(
+      preprocessMathText(raw`행렬의 성분은 $\mathrm{P}(X)$이다.`),
+    ).toContain(raw`\mathrm{P}(X)`);
+  });
+});
+describe("로그의 밑 (2026-12-23 고등 지면)", () => {
+  it("한글 수식이 남긴 얇은 간격이 밑을 log 에서 떼어 놓지 않는다", () => {
+    expect(preprocessMathText(raw`$\log \,_{3}\,x$`)).toContain(raw`\log _{3}`);
+  });
+  it("밑이 없는 상용로그의 간격은 그대로 둔다", () => {
+    expect(preprocessMathText(raw`$\log \,x$`)).toContain(raw`\log \,x`);
+  });
+});
 describe("풀이 문장", () => {
   it.each([
     "다른 경우가 있을까요?",

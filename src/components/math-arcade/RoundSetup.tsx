@@ -67,7 +67,7 @@ export function RoundSetup({
 
   return (
     <div className={s.screen}>
-      <ArcadeSubHeader back="오락실" onBack={onBack} crumb={crumb} />
+      <ArcadeSubHeader back="학습실" onBack={onBack} crumb={crumb} />
       <form
         className={s.setup}
         aria-labelledby={id}

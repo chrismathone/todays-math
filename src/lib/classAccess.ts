@@ -231,8 +231,10 @@ export async function activeStudentClassIds(
   client: Prisma.TransactionClient = db,
 ): Promise<string[]> {
   const student = await client.student.findUnique({ where: { id: studentId } });
-  if (!student || student.eywaWithdrawnAt || student.isTest) return [];
+  if (!student || student.eywaWithdrawnAt) return [];
+  // 에이와에 묶이지 않은 학생은 시험용이어도 제 반이 있다 — 교사 쪽 `studentsInClassWhere` 와 같은 규칙(시연 학생 2026-12-23)
   if (!student.eywaBindingId) return [student.classId];
+  if (student.isTest) return [];
   let binding = await client.eywaBinding.findUnique({
     where: { id: student.eywaBindingId },
   });

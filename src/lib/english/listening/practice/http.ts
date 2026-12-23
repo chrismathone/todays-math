@@ -2,7 +2,7 @@
  * 듣기평가 연습 API(D-166) — 경로 나누기 · 요청 계약 · 오류 꼴. 서비스와 스위치는 주입이다(시험이 그대로 부른다).
  *
  * 학생 `/api/english/learn/listening/practice/…` — 경로 표 `PRACTICE_STUDENT_ROUTES` 하나로 나눈다(아래)
- *   GET sets · GET sets/{id}(문항 차례 · 걸음) · GET me(연습 학년) · GET today · GET records[?setId=](회차 기록 · 한 번에 맞힘)
+ *   GET sets · GET sets/{id}(문항 차례 · 걸음) · GET me(연습 학년) · GET today · GET calendar?month=(학생 달력) · GET records[?setId=](회차 기록 · 한 번에 맞힘)
  *   POST runs(숙제 번호가 없으면 403 HOMEWORK_ONLY — 이미 열린 판은 그 판) · GET runs/{id} · POST runs/{id}/events
  *   POST exams(403 HOMEWORK_ONLY — 열린 실전은 그 실전 · 되돌리면 숙제 몫에 든 문항이 있는 회차는 409 HOMEWORK_FIRST)
  *   · GET exams/{id}(저장하지 않는다) · POST exams/{id}/events
@@ -20,6 +20,7 @@
 import { ZodError } from "zod";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import {
+  practiceCalendarQuerySchema,
   practiceDateSchema,
   practiceExamCommandSchema,
   practiceExamStartSchema,
@@ -198,6 +199,24 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
     method: "GET",
     path: "today",
     run: async (c) => ok(await c.service.today(c.session)),
+  },
+  {
+    method: "GET",
+    path: "calendar",
+    run: async (c) =>
+      ok(
+        await c.service.studentCalendar(
+          c.session,
+          practiceCalendarQuerySchema.parse(
+            Object.fromEntries(c.url.searchParams),
+          ),
+        ),
+      ),
+  },
+  {
+    method: "GET",
+    path: "analysis",
+    run: async (c) => ok(await c.service.studentAnalysis(c.session)),
   },
   {
     method: "GET",

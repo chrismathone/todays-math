@@ -1,0 +1,36 @@
+<svg viewBox="0 0 235.9 237.4" xmlns="http://www.w3.org/2000/svg">
+  <rect width="235.9" height="237.4" fill="#ffffff" />
+  <g>
+    <path d="M 44.522 119.194 A 17 17 0 0 0 30.543 110.96 A 17 17 0 1 0 44.522 119.194 Z" fill="#e4e4e4" stroke="none" data-region="nA" />
+    <path d="M 125.931 192.44 A 17 17 0 0 0 101.159 204.791 A 17 17 0 1 0 125.931 192.44 Z" fill="#e4e4e4" stroke="none" data-region="nB" />
+    <path d="M 202.706 111.262 A 17 17 0 0 0 190.188 134.318 A 17 17 0 1 0 202.706 111.262 Z" fill="#e4e4e4" stroke="none" data-region="nC" />
+    <path d="M 101.208 32.902 A 17 17 0 0 0 113.837 46.445 A 17 17 0 1 0 101.208 32.902 Z" fill="#e4e4e4" stroke="none" data-region="nD" />
+  </g>
+  <g>
+    <circle cx="29.95" cy="127.95" r="17" fill="none" stroke="#111111" stroke-width="1.2" />
+    <circle cx="117.95" cy="207.45" r="17" fill="none" stroke="#111111" stroke-width="1.2" />
+    <circle cx="205.95" cy="127.95" r="17" fill="none" stroke="#111111" stroke-width="1.2" />
+    <circle cx="117.95" cy="29.95" r="17" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 35.764 143.925 A 70.3 70.3 0 0 0 101.159 204.791" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 42.179 139.759 A 829.953 829.953 0 0 0 105.12 196.297" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 45.925 133.764 A 79.985 79.985 0 0 1 111.582 191.688" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 30.543 110.96 A 85.067 85.067 0 0 1 101.208 32.902" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 34.92 111.693 A 165.368 165.368 0 0 1 102.671 37.402" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 40.877 114.927 A 888.274 888.274 0 0 1 107.023 42.973" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 44.522 119.194 A 84.558 84.558 0 0 0 113.837 46.445" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 134.857 205.673 A 73.234 73.234 0 0 0 201.55 144.371" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 125.931 192.44 A 73.624 73.624 0 0 1 190.188 134.318" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 134.445 34.063 A 93.063 93.063 0 0 1 202.706 111.262" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 131.346 40.416 A 712.272 712.272 0 0 1 196.941 113.533" fill="none" stroke="#777777" stroke-width="1.9" />
+    <path d="M 123.764 45.925 A 79.698 79.698 0 0 0 191.533 118.941" fill="none" stroke="#777777" stroke-width="1.9" />
+  </g>
+  <g>
+    
+  </g>
+  <g>
+    <g data-label="$\mathrm{A}$" data-anchor="middle" data-x="29.950" data-y="133.326" data-base="133.326" data-px="29.950" data-py="127.950" data-fs="16.800" data-w="12.600" data-a="12.029" data-d="0.000" transform="translate(23.650 133.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="41" d="M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z"></path></g></g></g></g></g>
+    <g data-label="$\mathrm{B}$" data-anchor="middle" data-x="117.950" data-y="212.826" data-base="212.826" data-px="117.950" data-py="207.450" data-fs="16.800" data-w="11.894" data-a="11.474" data-d="0.000" transform="translate(112.003 212.826) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="42" d="M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z"></path></g></g></g></g></g>
+    <g data-label="$\mathrm{C}$" data-anchor="middle" data-x="205.950" data-y="133.326" data-base="133.326" data-px="205.950" data-py="127.950" data-fs="16.800" data-w="12.130" data-a="11.844" data-d="0.353" transform="translate(199.885 133.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="43" d="M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z"></path></g></g></g></g></g>
+    <g data-label="$\mathrm{D}$" data-anchor="middle" data-x="117.950" data-y="35.326" data-base="35.326" data-px="117.950" data-py="29.950" data-fs="16.800" data-w="12.835" data-a="11.474" data-d="0.000" transform="translate(111.532 35.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="44" d="M130 622Q123 629 119 631T103 634T60 637H27V683H228Q399 682 419 682T461 676Q504 667 546 641T626 573T685 470T708 336Q708 210 634 116T442 3Q429 1 228 0H27V46H60Q102 47 111 49T130 61V622ZM593 338Q593 439 571 501T493 602Q439 637 355 637H322H294Q238 637 234 628Q231 624 231 344Q231 62 232 59Q233 49 248 48T339 46H350Q456 46 515 95Q561 133 577 191T593 338Z"></path></g></g></g></g></g>
+  </g>
+</svg>

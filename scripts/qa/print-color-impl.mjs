@@ -29,7 +29,7 @@ const { INITIAL_META } = require(
   resolve(root, "src/app/dev/print-color-hifi/fixtures.ts"),
 );
 const { DEFAULT_PRINT_OPTIONS } = require(
-  resolve(root, "src/components/unified/print/types.ts"),
+  resolve(root, "src/components/unified/print/options.ts"),
 );
 const tokens = (
   await readFile(resolve(root, "src/app/globals.css"), "utf8")

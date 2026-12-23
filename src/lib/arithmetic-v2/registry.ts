@@ -9,6 +9,7 @@ import { ALGEBRA_RADICAL_SUPPLEMENT_DEFINITIONS } from "./families/middle/algebr
 import { NUMERIC_SUPPLEMENT_DEFINITIONS } from "./families/middle/numericSupplement";
 import { GEOMETRY_ARITHMETIC_DEFINITIONS } from "./families/geometry";
 import { EXTRA_GEOMETRY_DEFINITIONS } from "./extraGeometry";
+import { HIGH_DEFINITIONS } from "./families/high";
 import { arithmeticV2TypeIdSchema } from "@/contracts/arithmeticV2.contract";
 import { ArithmeticV2EngineError } from "./errors";
 import type { ArithmeticV2Definition } from "./types";
@@ -28,6 +29,7 @@ const definitions: readonly ArithmeticV2Definition[] = [
     ...definition,
     promptPresentation: "prose" as const,
   })),
+  ...HIGH_DEFINITIONS,
 ];
 const byId = new Map<string, ArithmeticV2Definition>();
 for (const definition of definitions) {

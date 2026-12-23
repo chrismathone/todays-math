@@ -3,6 +3,7 @@ import {
   STUDIO_HEADERS as headers,
 } from "@/lib/studio-ai/guard";
 import { studioApiPost, studioApiStatus } from "@/lib/studio-ai/handler";
+import { englishExtractUsable } from "@/contracts/accountAccess.contract";
 import { recordAudit } from "@/lib/audit";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 export const runtime = "nodejs";
@@ -24,7 +25,11 @@ async function handlePost(request: Request) {
     const access = await authorizeStudio(request);
     if (access.response) return access.response;
     owner = access.user!.id;
-    const response = await studioApiPost(request, owner);
+    const menus = access.user!.menus ?? [];
+    const figuresOnly =
+      !menus.includes("studio") &&
+      englishExtractUsable({ ...access.user!, menus });
+    const response = await studioApiPost(request, owner, { figuresOnly });
     await recordAudit({
       userId: owner,
       actorId: owner,

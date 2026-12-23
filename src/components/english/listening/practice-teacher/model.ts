@@ -15,11 +15,19 @@ import {
 import { defaultRelistenAdvance } from "@/lib/english/listening/practice/playback";
 import { LISTENING_QUESTION_TYPE_LABELS } from "@/contracts/englishListeningMetadata.contract";
 import {
+  isoWeekday,
+  monthNumber,
+  monthOf,
+  monthRange,
+  previousMonth,
+  weekdayChar,
+  weekdayOf,
+} from "@/lib/calendarMonth";
+import {
   addDays,
   homeworkDates,
   homeworkSequence,
-  isoWeekday,
-  monthRange,
+  homeworkStartTypes,
   planForDate,
   type CatalogSetSummary,
   type PlannedItem,
@@ -29,6 +37,8 @@ import type {
   RelistenAdvance,
   StudentReport,
 } from "./source";
+
+export * from "@/lib/calendarMonth";
 
 export const GRADES = LISTENING_PRACTICE_GRADES;
 export const KINDS = LISTENING_PRACTICE_SET_KINDS;
@@ -67,6 +77,13 @@ export const typeLabel = (type: string | null | undefined) =>
   type
     ? ((LISTENING_QUESTION_TYPE_LABELS as Record<string, string>)[type] ?? type)
     : "—";
+/** 유형 과제가 고른 유형 — 둘까지는 이름을 다, 셋부터는 «목적 외 3개 유형» */
+export const typesLabel = (start: Parameters<typeof homeworkStartTypes>[0]) => {
+  const types = homeworkStartTypes(start);
+  return types.length > 2
+    ? `${typeLabel(types[0])} 외 ${types.length - 1}개 유형`
+    : types.map(typeLabel).join(" · ");
+};
 
 export const roundLabel = (year: number, round: number) => `${year} ${round}회`;
 /** 1회 = 봄(4월 시행) · 2회 = 가을(9월 시행) */
@@ -80,14 +97,6 @@ export const ROUNDS: readonly { year: 2025 | 2026; round: 1 | 2 }[] = [
   { year: 2026, round: 2 },
 ];
 
-const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
-/** ISO 요일(1 = 월) → 글자 */
-export const weekdayChar = (iso: number) => WEEKDAYS[iso - 1] ?? "";
-export const weekdayOf = (date: string) => weekdayChar(isoWeekday(date));
-/** 11-24 */
-export const md = (date: string) => date.slice(5);
-/** 11-24(화) */
-export const mdw = (date: string) => `${md(date)}(${weekdayOf(date)})`;
 /** 2026-12-14 (월) */
 export const ymdw = (date: string) => `${date} (${weekdayOf(date)})`;
 
@@ -104,13 +113,6 @@ export function weekdaysLabel(weekdays: readonly number[]): string {
 export const homeworkLine = (
   s: Pick<HomeworkSettings, "weekdays" | "itemsPerDay">,
 ) => `${weekdaysLabel(s.weekdays)} 하루 ${s.itemsPerDay}문항`;
-
-export const monthOf = (date: string) => date.slice(0, 7);
-export function previousMonth(month: string): string {
-  const [y, m] = month.split("-").map(Number) as [number, number];
-  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
-}
-export const monthNumber = (month: string) => Number(month.slice(5));
 
 /** 리포트 기간 고르기 — 이번 달 · 지난달(기본) · 그 앞 달들. 숙제 시작 달보다 앞은 없다 */
 export interface PeriodOption {
@@ -249,7 +251,7 @@ export function homeworkHeadline(
   const start =
     settings.start.mode === "round"
       ? `${roundLabel(settings.start.year, settings.start.round)}부터`
-      : `${typeLabel(settings.start.type)}만`;
+      : `${typesLabel(settings.start)}만`;
   return `${start} ${kindsFlow(homeworkKinds(homework, sets))} · ${weekdaysLabel(
     settings.weekdays,
   )} ${settings.itemsPerDay}문항`;
@@ -368,7 +370,6 @@ export const homeworkLive = (
   today: string,
 ) => !h.cancelledAt && h.settings.endDate >= today;
 
-export const percentText = (v: number | null) => (v === null ? "—" : `${v}%`);
 export const scoreText = (v: number | null | undefined) =>
   v == null ? "—" : `${v}점`;
 

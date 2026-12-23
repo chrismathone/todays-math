@@ -17,6 +17,11 @@ import {
 } from "@/lib/fading/previewShards";
 import WorkProgress from "@/components/unified/WorkProgress";
 import tabs from "@/components/unified/TeachingView.module.css";
+import type { ArcadeCheckSource } from "@/components/math-arcade/ArcadeCheckSheet";
+import {
+  createMathStudyApiSource,
+  type MathStudyTeacherSource,
+} from "@/components/math-study/teacher/source";
 import { createTeacherFadingApiSource } from "./apiSource";
 import type { TeacherFadingSource } from "./source";
 import type { TeacherFadingPreviewSource } from "./TeacherFadingStatus";
@@ -24,6 +29,17 @@ import type { TeacherFadingPreviewSource } from "./TeacherFadingStatus";
 const TeacherFadingStatus = lazy(() =>
   import("./TeacherFadingStatus").then((module) => ({
     default: module.TeacherFadingStatus,
+  })),
+);
+const ArcadeCheckSheet = lazy(() =>
+  import("@/components/math-arcade/ArcadeCheckSheet").then((module) => ({
+    default: module.ArcadeCheckSheet,
+  })),
+);
+// 수학 학습실 탭 — 듣기처럼 «과제 · 검사표»(2026-12-23). 탭을 열 때 싣는다.
+const MathStudyTeacher = lazy(() =>
+  import("@/components/math-study/teacher/MathStudyTeacher").then((module) => ({
+    default: module.MathStudyTeacher,
   })),
 );
 // One response would exceed the 4.5 MiB function limit, so the server sends the
@@ -49,6 +65,7 @@ const loadPreview: TeacherFadingPreviewSource = async (today) => {
 const TABS = [
   { id: "legacy", label: "기존 SRS 현황" },
   { id: "fading", label: "오늘의 기억" },
+  { id: "arcade", label: "수학 학습실" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -58,6 +75,9 @@ export type SrsWorkspaceViewProps = {
   legacy: ReactNode;
   /** Dev fixtures only: production uses the scoped API readers and deferred bank loader. */
   source?: TeacherFadingSource;
+  arcade?: ArcadeCheckSource;
+  /** Dev fixtures only: the math-study homework tab reads the teacher API in production. */
+  study?: MathStudyTeacherSource;
   preview?: TeacherFadingPreviewSource;
 };
 
@@ -80,6 +100,8 @@ function EnabledSrsWorkspaceView({
   branchId,
   legacy,
   source,
+  arcade,
+  study,
   preview = loadPreview,
 }: SrsWorkspaceViewProps) {
   const id = useId();
@@ -87,6 +109,7 @@ function EnabledSrsWorkspaceView({
   const [opened, setOpened] = useState({
     legacy: true,
     fading: false,
+    arcade: false,
   });
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const readers = useMemo(
@@ -94,6 +117,10 @@ function EnabledSrsWorkspaceView({
       source ??
       createTeacherFadingApiSource({ branchId: branchId ?? undefined }),
     [source, branchId],
+  );
+  const studySource = useMemo(
+    () => study ?? createMathStudyApiSource(),
+    [study],
   );
   const select = (next: Tab) => {
     setTab(next);
@@ -104,11 +131,11 @@ function EnabledSrsWorkspaceView({
       event.key === "Home"
         ? 0
         : event.key === "End"
-          ? 1
+          ? TABS.length - 1
           : event.key === "ArrowRight"
-            ? (index + 1) % 2
+            ? (index + 1) % TABS.length
             : event.key === "ArrowLeft"
-              ? (index + 1) % 2
+              ? (index + TABS.length - 1) % TABS.length
               : null;
     if (next === null) return;
     event.preventDefault();
@@ -156,6 +183,28 @@ function EnabledSrsWorkspaceView({
             fallback={<WorkProgress label="학생 현황을 불러오는 중입니다." />}
           >
             <TeacherFadingStatus {...readers} preview={preview} />
+          </Suspense>
+        ) : null}
+      </section>
+      <section
+        role="tabpanel"
+        id={`${id}-panel-arcade`}
+        aria-labelledby={`${id}-tab-arcade`}
+        hidden={tab !== "arcade"}
+      >
+        {opened.arcade ? (
+          <Suspense
+            fallback={<WorkProgress label="수학 학습실을 불러오는 중입니다." />}
+          >
+            <MathStudyTeacher
+              source={studySource}
+              check={
+                <ArcadeCheckSheet
+                  branchId={branchId ?? undefined}
+                  source={arcade}
+                />
+              }
+            />
           </Suspense>
         ) : null}
       </section>

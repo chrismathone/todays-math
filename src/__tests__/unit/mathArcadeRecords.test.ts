@@ -31,7 +31,7 @@ const summary = (
   ...over,
 });
 
-describe("수학 오락실 — 내 기록", () => {
+describe("수학 학습실 — 내 기록", () => {
   it("열쇠는 게임과 조건(대단원 · 학년)으로 — 같은 조건끼리만 견준다", () => {
     expect(arcadeRecordKey("truth", "초5::1-2 약수와 배수")).toBe(
       "math-arcade:v1:truth:초5::1-2 약수와 배수",
