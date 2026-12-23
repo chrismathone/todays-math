@@ -36,6 +36,8 @@
   max-width: 100%;
   max-height: 240px;
   margin: 4px auto 8px;
+  /* 문제은행 그림은 종이용이라 흰 바탕이 깔려 있다 — 흰색만 판 색에 녹인다 */
+  mix-blend-mode: multiply;
 }
 /* 풀이가 뜨면 남는 자리가 준다 — 그림이 잘리지 않고 통째로 보이게 줄인다 */
 .body[data-missed] .figure {
