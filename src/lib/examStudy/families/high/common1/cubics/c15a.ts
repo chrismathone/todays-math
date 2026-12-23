@@ -252,10 +252,10 @@ export const basics: readonly HighSpec[] = [
     key: "real-times-imaginary-part-by-square-difference",
     format: "단답형",
     difficulty: "기본",
-    title: "제곱의 차로 인수분해한 사차방정식의 근의 허수부분",
+    title: "제곱의 차 꼴로 주어진 사차방정식의 근의 허수부분",
     ability: "understanding",
-    plan: "$x^4$과 상수항으로 완전제곱식을 만들고 남는 항을 제곱의 차로 묶어 두 이차식의 곱으로 인수분해한 뒤, 근의 공식으로 근을 구한다.",
-    why: "$x^2$을 한 문자로 놓으면 그 값이 실수가 아니어서 풀리지 않으므로, 완전제곱식을 만들어 제곱의 차로 고쳐야 한다.",
+    plan: "제곱의 차 꼴로 주어진 좌변을 두 이차식의 곱으로 인수분해한 뒤, 근의 공식으로 근을 구해 실수부분과 허수부분이 모두 양수인 것을 고른다.",
+    why: "$(x^2+p)^2-(qx)^2$을 제곱의 차로 알아보아 두 이차식의 곱으로 고쳐야 하고, 네 근 가운데 조건에 맞는 근을 골라야 한다.",
     concepts: [5],
     pre: [PRE.squareDiff, PRE.formula, PRE.realImag],
     prompt: `사차방정식 $@=0$의 근 가운데 실수부분과 허수부분이 모두 양수인 것을 $a+bi$라 할 때, 실수 $b$의 값을 구하시오. (단, $a$는 실수이다.)`,
@@ -274,11 +274,10 @@ export const basics: readonly HighSpec[] = [
       const b = Math.sqrt(4 * p - q * q) / 2;
       return {
         branch: mid > 0 ? "가운데 항이 양수" : mid < 0 ? "가운데 항이 음수" : "가운데 항이 없음",
-        slots: [poly([1, 0, mid, 0, p * p])],
+        slots: [`(x^2+${p})^2-${q * q}x^2`],
         answer: `$${b}$`,
         steps: [
-          `$${poly([1, 0, mid, 0, p * p])}=(x^2+${p})^2-${q * q}x^2$이다.`,
-          `제곱의 차로 묶으면 $(x^2+${p})^2-(${q}x)^2=(${poly([1, q, p])})(${poly([1, -q, p])})$이다.`,
+          `$${q * q}x^2=(${q}x)^2$이므로 제곱의 차로 묶으면 $(x^2+${p})^2-(${q}x)^2=(${poly([1, q, p])})(${poly([1, -q, p])})$이다.`,
           `$${poly([1, q, p])}=0$에서 근의 공식으로 ${orList(plus.list)}이다.`,
           `$${poly([1, -q, p])}=0$에서 근의 공식으로 ${orList(minusQ.list)}이다.`,
           `실수부분과 허수부분이 모두 양수인 근은 $${cT(a, b)}$이므로 $a=${a}$, $b=${b}$이다.`,

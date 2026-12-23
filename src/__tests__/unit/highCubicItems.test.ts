@@ -7,7 +7,7 @@ import {
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
 import { cubicLessons } from "@/lib/examStudy/families/high/common1/cubics";
-import { placed, quadRoots } from "@/lib/examStudy/families/high/common1/cubics/kit";
+import { placed, quadRoots, strictPlaced } from "@/lib/examStudy/families/high/common1/cubics/kit";
 import { SLIPS, top18 } from "@/lib/examStudy/families/high/common1/cubics/c18c";
 import { rootOf } from "@/lib/examStudy/families/high/common1/cubics/c18a";
 import { conj, div, mul, powerOf, same } from "@/lib/examStudy/families/high/common1/cubics/check";
@@ -257,5 +257,22 @@ describe("삼차방정식 차시의 유형", () => {
       for (const c of HIGH_CONCEPTS)
         if (c.id.startsWith(head)) expect(used.has(c.id), c.id).toBe(true);
     }
+  });
+});
+
+describe("오류의 결과가 정답과 같으면 생성이 멈춘다", () => {
+  const list = [
+    [1, "가"],
+    [2, "나"],
+    [7, "다"],
+    [8, "라"],
+    [9, "마"],
+  ] as const;
+  it("설명한 잘못대로 풀어 정답이 나오는 오답이 있으면 멈춘다", () => {
+    expect(() => strictPlaced(7, list, 2)).toThrow(/정답과 같습니다/);
+  });
+  it("바라는 자리에 둘 수 없으면 다른 자리로 옮기지 않고 멈춘다", () => {
+    expect(() => strictPlaced(5, list.filter(([w]) => w !== 7), 4)).toThrow(/자리/);
+    expect(placed(5, list.filter(([w]) => w !== 7), 4).length).toBe(4);
   });
 });

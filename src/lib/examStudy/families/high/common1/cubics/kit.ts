@@ -237,6 +237,23 @@ export function placed(
     ...large.slice(0, 4 - place),
   ].map(([w, why]) => [fracText(w), why] as Wrong);
 }
+/**
+ * placed 와 같되, 오류의 결과가 정답과 같거나 바라는 자리에 둘 수 없으면 생성을 멈춘다.
+ * 설명한 잘못대로 풀어도 정답이 나오면 그것은 오답이 아니기 때문이다.
+ */
+export function strictPlaced(
+  v: number,
+  list: readonly (readonly [number, string])[],
+  place: number,
+): Wrong[] {
+  for (const [w, why] of list)
+    if (w === v) throw Error(`오류의 결과가 정답과 같습니다: ${why}`);
+  const once = list.filter(([w], i) => Number.isFinite(w) && list.findIndex(([u]) => u === w) === i);
+  const small = once.filter(([w]) => w < v).length;
+  const large = once.filter(([w]) => w > v).length;
+  if (small < place || large < 4 - place) throw Error(`정답을 ${place + 1}번 자리에 둘 수 없습니다.`);
+  return placed(v, list, place);
+}
 /** 정수가 아닌 오답은 분수로 쓴다. */
 export function fracText(v: number): string | number {
   if (Number.isInteger(v)) return v;

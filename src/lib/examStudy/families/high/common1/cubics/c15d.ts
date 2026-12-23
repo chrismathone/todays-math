@@ -5,10 +5,11 @@
  * 계수가 대칭인 사차방정식의 실근, x²을 한 문자로 놓은 사차방정식이 서로 다른 네 실근을 가지는 조건,
  * 한 실근과 한 허근이 주어진 계수가 대칭인 사차방정식을 다룬다.
  */
-import { E, eq, n, need, plus, put, q, rat, res, solve, times, val, type Sum } from "../../check";
+import { E, coef, eq, n, need, plus, put, q, rat, res, solve, times, val, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { im, re } from "../equations/check";
 import {
+  ascending,
   coefsOf,
   distinct,
   distinctReals,
@@ -34,6 +35,9 @@ import {
   poly,
   quadRoots,
   sgn,
+  sqrtT,
+  strictPlaced,
+  sumT,
   tm,
   conjIdle,
 } from "./kit";
@@ -138,112 +142,150 @@ export const upper: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "real-root-product-from-imaginary-root-of-common-part-quartic",
+    key: "coefficient-sum-for-single-real-root-of-common-part-quartic-with-imaginary-root",
     format: "객관식",
     difficulty: "심화상",
-    title: "한 허근이 주어진 공통부분 꼴의 사차방정식의 실근의 곱",
+    title: "한 허근이 주어지고 서로 다른 실근이 하나뿐인 공통부분 꼴의 사차방정식의 두 계수의 합",
     ability: "problem_solving",
-    plan: "주어진 허근에서 공통부분의 값을 구해 치환한 이차방정식의 한 근으로 넣어 계수를 정하고, 다른 근에서 되돌린 이차방정식이 실근을 가지는지 판별식으로 확인한다.",
-    why: "허근을 사차식에 바로 넣지 않고 공통부분의 값으로 바꾸어야 하며, 계수를 정한 뒤 치환한 다른 값에서 실근이 나오는지 가려야 한다.",
+    plan: "주어진 허근에서 공통부분의 값을 구하고, 서로 다른 실근이 하나뿐이라는 조건을 치환한 다른 값에서 되돌린 이차방정식이 중근을 가지는 조건으로 옮겨 그 값을 정한 뒤, 치환한 이차방정식의 두 근으로 계수를 구한다.",
+    why: "허근을 공통부분의 값으로 바꾸어야 하고, «서로 다른 실근이 하나뿐»을 판별식이 $0$인 조건으로 해석해야 하며, 두 값에서 근과 계수의 관계로 두 계수를 정해야 한다.",
     concepts: [1, 2],
-    pre: [PRE.commonPart, PRE.complexMultiply, PRE.disc],
+    pre: [PRE.commonPart, PRE.complexMultiply, PRE.disc, PRE.vieta],
     idle: conjIdle(1),
-    prompt: `사차방정식 $@=0$의 한 근이 $@$일 때, 이 방정식의 실근의 곱은? (단, $a$는 실수이다.)`,
+    prompt: `사차방정식 $@=0$의 한 근이 $@$이고 서로 다른 실근이 하나뿐일 때, $a+b$의 값은? (단, $a$, $b$는 실수이다.)`,
     args: [
-      [-2, 2, 3, 2],
-      [2, 1, 4, 1],
-      [4, 3, 5, 0],
-      [-4, 1, 1, 1],
-      [6, 2, -4, 2],
-    ] as [p: number, n: number, tr: number, place: number][],
-    make(p: number, nn: number, tr: number, place: number) {
+      [2, 1, 4],
+      [2, 2, 3],
+      [-4, 1, 2],
+      [-2, 3, 4],
+      [4, 2, 3],
+    ] as [p: number, n: number, place: number][],
+    make(p: number, nn: number, place: number) {
       const m = -p / 2;
       const ti = -(nn * nn) - (p * p) / 4;
-      need(p * p + 4 * tr > 0, "되돌린 이차방정식이 실근을 가지지 않습니다.");
-      const B = ti * tr;
+      const tr = -(p * p) / 4;
       const a = -(ti + tr);
+      const b = ti * tr;
+      const v = a + b;
       const inner = `x^2${tm(p, "x")}`;
-      const v = -tr;
       const z = cT(m, nn);
       const sq = cT(m * m - nn * nn, 2 * m * nn);
       const pz = cT(p * m, p * nn);
+      // 다른 값을 잘못 정했을 때의 a+b
+      const total = (t: number) => -(ti + t) + ti * t;
+      // (m+ni)² 의 실수부분을 m²+n² 으로 잘못 본 t 의 값
+      const wrongTi = m * m + nn * nn + p * m;
       return {
-        branch: tr > 0 ? "실근이 나오는 값이 양수" : "실근이 나오는 값이 음수",
-        slots: [`(${inner})^2+a(${inner})${sgn(B)}`, z],
+        branch: p > 0 ? "공통부분의 일차항이 양수" : "공통부분의 일차항이 음수",
+        slots: [`(${inner})^2+a(${inner})+b`, z],
         answer: `$${v}$`,
-        wrong: placed(
+        wrong: strictPlaced(
           v,
           [
-            [B, "허근까지 네 근을 모두 곱했다."],
-            [tr, "두 근의 곱의 부호를 바꾸었다."],
-            [-ti, "허근이 나오는 쪽의 두 근의 곱을 골랐다."],
-            [a, "실근의 곱 대신 $a$의 값을 구했다."],
-            [ti, "치환한 값을 그대로 답으로 했다."],
-            [-p, "곱 대신 두 실근의 합을 구했다."],
+            [total(-tr), `판별식 $${p * p}+4s$를 $${p * p}-4s$로 잘못 써서 다른 값을 $${-tr}$로 정했다.`],
+            [total(0), "서로 다른 실근이 하나뿐이려면 $x=0$이 근이어야 한다고 보아 다른 값을 $0$으로 했다."],
+            [ti + tr + b, "$a$를 두 값의 합으로 보아 부호를 바꾸었다."],
+            [a - b, "$b$를 구할 때 두 값의 곱의 부호를 바꾸었다."],
+            [a, "$b$를 빠뜨리고 $a$만 구했다."],
+            [b, "$a$를 빠뜨리고 $b$만 구했다."],
+            [
+              -(wrongTi + tr) + wrongTi * tr,
+              `허근에서 $t$의 값을 구할 때 $(${z})^2$의 실수부분을 $${m * m}+${nn * nn}$으로 계산했다.`,
+            ],
+            [-2 * ti + ti * ti, `서로 다른 실근이 하나뿐이려면 $t$에 대한 이차방정식이 중근 $${ti}$를 가져야 한다고 보았다.`],
+            [v + 1, "$a+b$를 $t=1$을 넣은 값 $1+a+b$로 구하고 $1$을 빼지 않았다."],
           ],
           place,
         ),
         steps: [
-          `$${inner}=t$로 놓으면 $t^2+at${sgn(B)}=0$이다. 주어진 근 $${z}$에서 $t$의 값은 $(${z})^2${tm(p, `(${z})`)}=${sq}${pz.startsWith("-") ? pz : `+${pz}`}=${ti}$이다.`,
-          `$t=${ti}$가 $t^2+at${sgn(B)}=0$의 근이므로 $${ti * ti}${sgn(-ti)}a${sgn(B)}=0$에서 $a=${a}$이다.`,
-          `$t^2${tm(a, "t")}${sgn(B)}=0$은 $${linear([ti, tr], "t")}=0$이므로 다른 값은 $t=${tr}$이다.`,
-          `$t=${ti}$일 때 $${inner}${sgn(-ti)}=0$의 판별식은 $${discT(1, p, -ti)}$로 음수이므로 허근만 나오고, $t=${tr}$일 때 $${inner}${sgn(-tr)}=0$의 판별식은 $${discT(1, p, -tr)}$로 양수이므로 두 실근이 나온다.`,
-          `따라서 실근은 $${inner}${sgn(-tr)}=0$의 두 근이고, 그 곱은 $${v}$이다.`,
+          `$${inner}=t$로 놓으면 $t^2+at+b=0$이다. 주어진 근 $${z}$에서 $t$의 값은 $(${z})^2${tm(p, `(${z})`)}=${sq}${pz.startsWith("-") ? pz : `+${pz}`}=${ti}$이므로 $t=${ti}$는 이 이차방정식의 한 근이다.`,
+          `$t=${ti}$일 때 $${inner}${sgn(-ti)}=0$의 판별식은 $${discT(1, p, -ti)}$로 음수이므로 허근만 나온다. 따라서 실근은 이차방정식의 다른 근에서만 나온다.`,
+          `다른 근을 $t=s$라 하면 $${inner}-s=0$의 판별식은 $${p * p}+4s$이다. 이것이 양수이면 서로 다른 두 실근, $0$이면 중근 하나, 음수이면 허근이므로, 서로 다른 실근이 하나뿐이려면 $${p * p}+4s=0$, 곧 $s=${tr}$이어야 한다. 이때 실근은 $x=${-p / 2}$ 하나이다.`,
+          `$t^2+at+b=0$의 두 근이 $${ti}$, $${tr}$이므로 $a=-(${ti}${sgn(tr)})=${a}$, $b=(${ti})\\times (${tr})=${b}$이다.`,
+          `따라서 $a+b=${sumT([a, b])}$이다.`,
         ],
       };
     },
     check([s, z]) {
       const f = E(s);
       const alpha = E(z);
+      // 주어진 근을 넣으면 a, b 사이의 식이 하나 나온다. b를 a로 나타낸 뒤 a를 하나씩 넣어 본다.
       const e = put(f, "x", alpha);
-      const [a] = solve([re(e), im(e)], ["a"]);
-      const g = put(f, "a", rat(a));
-      const roots = rootsOf(g);
-      need(roots.some((w) => same(w, alpha)), "주어진 수가 근이 아닙니다.");
-      const rs = reals(roots);
-      return res(rs.reduce((x, y) => mul(x, y), n(1)), [eq("a", rat(a))]);
+      const [b0] = solve([re(put(e, "a", n(0)))], ["b"]);
+      const [b1] = solve([re(put(e, "a", n(1)))], ["b"]);
+      const bOf = (a: number) =>
+        reduce(plus(rat(b0), times(plus(rat(b1), times(rat(b0), n(-1))), n(a))));
+      let found: number | undefined;
+      for (let a = -300; a <= 300; a++) {
+        const g = put(put(f, "a", n(a)), "b", bOf(a));
+        if (distinctReals(coefsOf(g)).length !== 1) continue;
+        need(found === undefined, "조건을 만족하는 a가 둘 이상입니다.");
+        found = a;
+      }
+      need(found !== undefined, "조건을 만족하는 a가 없습니다.");
+      const bv = bOf(found!);
+      const g = put(put(f, "a", n(found!)), "b", bv);
+      need(rootsOf(g).some((w) => same(w, alpha)), "주어진 수가 근이 아닙니다.");
+      return res(reduce(plus(n(found!), bv)), [n(found!), bv]);
     },
   }),
   spec({
-    key: "cube-sum-of-real-roots-of-symmetric-quartic",
+    key: "middle-coefficient-for-single-real-root-of-symmetric-quartic",
     format: "단답형",
     difficulty: "심화상",
-    title: "계수가 대칭인 사차방정식의 두 실근의 세제곱의 합",
-    ability: "calculation",
-    plan: "$x+\\dfrac{1}{x}$로 치환한 이차방정식을 풀고 되돌린 이차방정식의 판별식으로 실근이 나오는 쪽을 고른 뒤, 그 두 근의 합과 곱으로 세제곱의 합을 나타낸다.",
-    why: "치환한 두 값 가운데 실근이 나오는 쪽을 가려야 하고, 세제곱의 합을 두 근의 합과 곱으로 바꾸는 곱셈 공식의 변형을 써야 한다.",
-    concepts: [4],
-    pre: [PRE.symmetricQuartic, PRE.disc, PRE.cubeOfSum],
-    prompt: `사차방정식 $@=0$의 실근을 각각 세제곱하여 모두 더한 값을 구하시오.`,
+    title: "서로 다른 실근이 하나뿐인 계수가 대칭인 사차방정식의 가운데 계수",
+    ability: "reasoning",
+    plan: "$x+\\dfrac{1}{x}=t$로 치환하고, $t$의 값마다 되돌린 이차방정식의 판별식으로 실근의 개수를 정리한 뒤, 서로 다른 실근이 하나뿐인 경우를 $t=2$가 근인 경우와 $t=-2$가 근인 경우로 나누어 다른 근의 자리를 따진다.",
+    why: "실근의 개수를 $t$의 범위로 옮겨야 하고, 실근이 하나뿐이려면 $t=\\pm 2$가 근이어야 한다는 것을 찾은 뒤 두 경우를 나누어 다른 근에서 실근이 더 생기는 경우를 버려야 한다.",
+    concepts: [4, 2],
+    pre: [PRE.symmetricQuartic, PRE.disc, PRE.factor],
+    prompt: `사차방정식 $@=0$의 서로 다른 실근이 하나뿐일 때, 실수 $k$의 값을 구하시오.`,
     args: [
-      [3, 0],
-      [-3, 1],
-      [4, 1],
-      [-4, 0],
-      [5, -1],
-    ] as [tr: number, ti: number][],
-    make(tr: number, ti: number) {
-      const a = -(tr + ti);
-      const b = tr * ti + 2;
-      const v = tr ** 3 - 3 * tr;
+      [3, 5],
+      [2, 5],
+      [3, -7],
+      [2, 7],
+      [3, -4],
+    ] as [c: number, A: number][],
+    make(c: number, A: number) {
+      // c t² + A t + (k-2c) = 0 에서 t=2 또는 t=-2 가 근이다.
+      const kPlus = -2 * A - 2 * c; // t=2 가 근일 때
+      const kMinus = 2 * A - 2 * c; // t=-2 가 근일 때
+      const otherPlus = -A / c - 2;
+      const otherMinus = 2 - A / c;
+      const okPlus = Math.abs(otherPlus) < 2 || otherPlus === 2;
+      const okMinus = Math.abs(otherMinus) < 2 || otherMinus === -2;
+      need(okPlus !== okMinus, "알맞은 경우가 하나가 아닙니다.");
+      const v = okPlus ? kPlus : kMinus;
+      const look = (other: number, ok: boolean, at: number) =>
+        ok
+          ? `다른 근은 $t=${fx(other)}$이고 $-2<${fx(other)}<2$이므로 이 값에서는 허근만 나온다. 따라서 서로 다른 실근은 $x=${at / 2}$ 하나뿐이다.`
+          : `다른 근은 $t=${fx(other)}$이고 그 절댓값이 $2$보다 크므로 이 값에서 서로 다른 두 실근이 더 나온다. 따라서 이 경우는 버린다.`;
       return {
-        branch: tr > 0 ? "두 실근의 합이 양수" : "두 실근의 합이 음수",
-        slots: [poly([1, a, b, a, 1])],
+        branch: okPlus ? "t=2가 근인 경우" : "t=-2가 근인 경우",
+        slots: [`${c}x^4${tm(A, "x^3")}+kx^2${tm(A, "x")}+${c}`],
         answer: `$${v}$`,
         steps: [
-          `$x=0$은 근이 아니므로 양변을 $x^2$으로 나누면 $x^2+\\dfrac{1}{x^2}${tm(a, "\\left(x+\\dfrac{1}{x}\\right)")}${sgn(b)}=0$이다.`,
-          `$x+\\dfrac{1}{x}=t$로 놓으면 $t^2-2${tm(a, "t")}${sgn(b)}=0$, 곧 $${linear([tr, ti], "t")}=0$이므로 $t=${tr}$ 또는 $t=${ti}$이다.`,
-          `$t=${ti}$일 때 $${poly([1, -ti, 1])}=0$의 판별식은 $${discT(1, -ti, 1)}$로 음수이므로 허근만 나온다.`,
-          `$t=${tr}$일 때 $${poly([1, -tr, 1])}=0$의 판별식은 $${discT(1, -tr, 1)}$로 양수이므로 실근은 이 이차방정식의 서로 다른 두 근뿐이다. 두 실근을 $\\alpha$, $\\beta$라 하면 $\\alpha+\\beta=${tr}$, $\\alpha\\beta=1$이다.`,
-          `따라서 $\\alpha^3+\\beta^3=(\\alpha+\\beta)^3-3\\alpha\\beta(\\alpha+\\beta)=${tr ** 3}${sgn(-3 * tr)}=${v}$이다.`,
+          `$x=0$은 근이 아니므로 양변을 $x^2$으로 나누면 $${c}\\left(x^2+\\dfrac{1}{x^2}\\right)${tm(A, "\\left(x+\\dfrac{1}{x}\\right)")}+k=0$이고, $x+\\dfrac{1}{x}=t$로 놓으면 $${c}t^2${tm(A, "t")}+k-${2 * c}=0$이다.`,
+          `$x+\\dfrac{1}{x}=t$는 $x^2-tx+1=0$이고 그 판별식은 $t^2-4$이다. 실수 $t$가 $t<-2$ 또는 $t>2$이면 서로 다른 두 실근, $t=2$이면 $x=1$(중근), $t=-2$이면 $x=-1$(중근), $-2<t<2$이면 허근이 나오고, $t$가 허수이면 $x$도 허수이다. 또 $t$의 값이 다르면 되돌린 근도 다르다.`,
+          `따라서 서로 다른 실근이 하나뿐이려면 $t$에 대한 이차방정식이 $t=2$ 또는 $t=-2$를 근으로 가지고, 다른 근에서는 실근이 더 나오지 않아야 한다.`,
+          `$t=2$가 근이면 $${4 * c}${sgn(2 * A)}+k-${2 * c}=0$에서 $k=${kPlus}$이다. 두 근의 합이 $${fx(-A / c)}$이므로 ${look(otherPlus, okPlus, 2)}`,
+          `$t=-2$가 근이면 $${4 * c}${sgn(-2 * A)}+k-${2 * c}=0$에서 $k=${kMinus}$이다. 두 근의 합이 $${fx(-A / c)}$이므로 ${look(otherMinus, okMinus, -2)}`,
+          `따라서 $k=${v}$이다.`,
         ],
       };
     },
     check([s]) {
-      const all = rootsOf(sideOf(`${s}=0`));
-      const rs = distinct(reals(all));
-      need(rs.length === 2, "실근이 둘이 아닙니다.");
-      return res(reduce(sumOf(rs.map((z) => mul(mul(z, z), z)))), [reduce(sumOf(rs))]);
+      const f = E(String(s));
+      let found: number | undefined;
+      for (let k = -300; k <= 300; k++) {
+        if (distinctReals(coefsOf(put(f, "k", n(k)))).length !== 1) continue;
+        need(found === undefined, "조건을 만족하는 k가 둘 이상입니다.");
+        found = k;
+      }
+      need(found !== undefined, "조건을 만족하는 k가 없습니다.");
+      const rs = distinct(reals(rootsOf(put(f, "k", n(found!)))));
+      return res(n(found!), rs);
     },
   }),
   spec({
@@ -301,82 +343,109 @@ export const upper: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "least-integer-for-four-distinct-real-roots-of-biquadratic",
+    key: "integer-count-for-exactly-two-distinct-real-roots-of-biquadratic",
     format: "서술형",
     difficulty: "심화상",
-    title: "x²을 한 문자로 놓은 사차방정식이 서로 다른 네 실근을 가지는 정수의 최솟값",
+    title: "x²을 한 문자로 놓은 사차방정식의 서로 다른 실근이 두 개가 되는 정수의 개수",
     ability: "problem_solving",
-    plan: "$x^2=t$로 놓아 $t$에 대한 이차방정식이 서로 다른 두 양수인 근을 가질 조건으로 바꾸고, 판별식 · 두 근의 합 · 두 근의 곱의 조건을 함께 만족하는 범위를 구한다.",
-    why: "서로 다른 네 실근을 $t$의 조건으로 옮겨야 하고, 세 조건을 모두 세워 공통 범위를 구해야 한다. $t=0$이 근이면 $x=0$ 하나만 나온다는 것도 가려야 한다.",
+    plan: "$x^2=t$로 놓아 서로 다른 실근이 두 개인 경우를 $t$에 대한 이차방정식이 양수인 근과 음수인 근을 하나씩 가지는 경우와 양수인 중근을 가지는 경우로 나누고, 두 근의 곱이 $0$인 경계와 중근의 부호를 따로 따진다.",
+    why: "실근의 개수를 $t$의 근의 부호로 옮겨 경우를 빠짐없이 나누어야 하고, 두 근의 곱의 조건으로 범위를 구한 뒤, 경계에서 $x=0$이 근이 되는 경우와 판별식이 $0$일 때 중근의 부호를 가려 넣고 빼야 한다.",
     concepts: [1, 2],
     pre: [PRE.evenQuartic, PRE.disc, PRE.vieta],
-    prompt: `사차방정식 $x^4@+k@=0$이 서로 다른 네 실근을 가지도록 하는 정수 $k$의 최솟값을 구하고, 그 과정을 서술하시오.`,
+    prompt: `사차방정식 $@=0$의 서로 다른 실근이 두 개가 되도록 하는 정수 $k$의 개수를 구하고, 그 과정을 서술하시오.`,
     args: [
-      [-1, 5],
-      [2, 4],
-      [-3, -1],
-      [5, 7],
-      [-5, 1],
-    ] as [h: number, c: number][],
-    make(h: number, c: number) {
-      // (k+h)²-(k+c) = k²+(2h-1)k+h²-c 의 두 근
-      const B = 2 * h - 1;
-      const C = h * h - c;
-      const D = B * B - 4 * C;
-      const r = Math.sqrt(D);
-      need(Number.isInteger(r), "판별식 조건이 인수분해되지 않습니다.");
-      const [lo, hi] = [(-B - r) / 2, (-B + r) / 2];
-      const low = Math.max(-h, -c);
-      need(hi >= low && lo <= low, "범위가 예상과 다릅니다.");
-      const v = hi + 1;
-      const kh = h ? `(k${sgn(h)})` : "k";
-      const term = h ? `-2(k${sgn(h)})x^2` : `-2kx^2`;
+      [9, 1],
+      [9, -1],
+      [16, 2],
+      [25, 1],
+      [25, -1],
+    ] as [M: number, h: number][],
+    make(M: number, h: number) {
+      const s = Math.sqrt(M);
+      need(Number.isInteger(s) && Math.abs(h) !== s, "경계가 정수가 아니거나 겹칩니다.");
+      const k0 = -(h * h + M) / (2 * h);
+      need(Number.isInteger(k0), "판별식이 0인 k가 정수가 아닙니다.");
+      const t0 = k0 + h;
+      const inc = t0 > 0;
+      const inside = 2 * s - 1;
+      const v = inside + (inc ? 1 : 0);
+      for (const w of [v + 2, inc ? v - 1 : v + 1]) need(w !== v, "오류의 결과가 정답과 같습니다.");
+      const kh = `(k${sgn(h)})`;
+      const term = `-2${kh}x^2`;
+      const last = `k^2-${M}`;
+      const [up, down] = [2 * (s + h), 2 * (h - s)];
+      const edge = (k: number, other: number) =>
+        `$k=${k}$이면 $t^2${tm(-other, "t")}=0$에서 $t=0$ 또는 $t=${other}$이므로 ${
+          other > 0 ? `$x=0$과 $x=\\pm ${sqrtT(other)}$의 세 실근이 나온다` : `실근은 $x=0$ 하나뿐이다`
+        }`;
       return {
-        branch: h > 0 ? "x²의 계수의 상수가 양수" : "x²의 계수의 상수가 음수",
-        slots: [term, sgn(c)],
+        branch: inc ? "판별식이 0인 k를 넣는다" : "판별식이 0인 k를 뺀다",
+        slots: [`x^4${term}+${last}`],
         answer: `$${v}$`,
         steps: [
           [
-            `$x^2=t$로 놓으면 $t^2-2${kh}t+k${sgn(c)}=0$이다. $x^2=t$는 $t>0$일 때 서로 다른 두 실근, $t=0$일 때 $x=0$ 하나, $t<0$일 때 실근이 없으므로, 이 이차방정식이 서로 다른 두 양수인 근을 가져야 한다.`,
-            `$x^2=t$로 놓았으나 $t$가 양수이어야 한다는 조건을 밝히지 못했다.`,
-            `두 양수인 근을 $p$, $q$로 놓고 네 실근이 $\\pm\\sqrt{p}$, $\\pm\\sqrt{q}$임을 써도 된다.`,
-            `$t$가 서로 다른 두 실근을 가지기만 하면 된다고 보았다.`,
+            `$x^2=t$로 놓으면 $t^2-2${kh}t+k^2-${M}=0$이다. $x^2=t$는 $t>0$일 때 서로 다른 두 실근, $t=0$일 때 $x=0$ 하나, $t<0$일 때 실근이 없고, $t$의 값이 다르면 $x$도 다르다. 따라서 서로 다른 실근이 두 개인 것은 이 이차방정식이 양수인 근과 음수인 근을 하나씩 가질 때와 양수인 중근을 가질 때뿐이다.`,
+            `실근이 두 개인 경우를 나누었으나 두 경우 가운데 하나만 찾았다.`,
+            `$t$에 대한 이차방정식의 두 근을 $\\alpha\\le\\beta$로 놓고 $\\alpha$, $\\beta$의 부호를 모두 나열하여 서로 다른 실근의 개수를 세어도 된다.`,
+            `두 근이 모두 양수인 경우도 서로 다른 실근이 두 개라고 보았다.`,
           ],
           [
-            `판별식을 $D$라 하면 $\\dfrac{D}{4}=${kh}^2-(k${sgn(c)})=${poly([1, B, C], "k")}=${linear([lo, hi], "k")}$이다. $k$에 대한 이차함수 $y=${linear([lo, hi], "k")}$의 그래프는 아래로 볼록하고 $k$축과 $k=${lo}$, $k=${hi}$에서 만나므로, $\\dfrac{D}{4}>0$인 것은 $k<${lo}$ 또는 $k>${hi}$일 때이다.`,
-            `판별식의 조건을 세웠으나 $k$의 범위를 바르게 구하지 못했다.`,
-            `$k$의 값 몇 개를 넣어 $\\dfrac{D}{4}$의 부호를 확인하며 그래프의 모양으로 범위를 정해도 된다.`,
-            `$\\dfrac{D}{4}\\ge 0$으로 세워 경곗값까지 넣었다.`,
+            `양수인 근과 음수인 근을 하나씩 가지려면 두 근의 곱이 음수이어야 하므로 $k^2-${M}<0$, 곧 $(k+${s})(k-${s})<0$에서 $-${s}<k<${s}$이다. 이때 두 근의 곱이 음수이므로 판별식은 저절로 양수이고, 정수 $k$는 $${inside}$개이다.`,
+            `두 근의 곱이 음수인 조건을 세웠으나 $k$의 범위를 바르게 구하지 못했다.`,
+            `$k$에 대한 이차함수 $y=k^2-${M}$의 그래프가 $k$축 아래에 있는 범위로 구해도 된다.`,
+            `두 근의 곱의 조건을 $k^2-${M}\\le 0$으로 세워 $k=\\pm ${s}$까지 넣어 $${v + 2}$개로 했다.`,
           ],
           [
-            `두 근의 합 $2${kh}>0$에서 $k>${-h}$이고, 두 근의 곱 $k${sgn(c)}>0$에서 $k>${-c}$이다.`,
-            `두 근의 합과 곱의 조건 가운데 하나만 세웠다.`,
-            `두 근이 모두 양수이려면 대칭축이 양수이고 $t=0$에서의 값이 양수이어야 한다는 것으로 세워도 된다.`,
-            `두 근의 곱의 조건을 $k${sgn(c)}\\ge 0$으로 세웠다.`,
+            `두 근의 곱이 $0$인 경계를 따로 본다. ${edge(s, up)}. ${edge(-s, down)}. 따라서 두 경계는 모두 빠진다.`,
+            `$k=${s}$, $k=-${s}$ 가운데 한쪽만 따졌다.`,
+            `$k=\\pm ${s}$를 처음 방정식에 넣고 좌변을 $x^2$으로 묶어 실근을 직접 세어도 된다.`,
+            `$k=\\pm ${s}$일 때도 서로 다른 실근이 두 개라고 보아 넣었다.`,
           ],
-          `세 조건을 함께 만족하는 범위는 $k>${hi}$이다.`,
-          `따라서 정수 $k$의 최솟값은 $${v}$이다.`,
+          [
+            `중근을 가지려면 판별식을 $D$라 할 때 $\\dfrac{D}{4}=${kh}^2-(k^2-${M})=${poly([2 * h, h * h + M], "k")}=0$이므로 $k=${k0}$이고, 이때 중근은 $t=${k0}${sgn(h)}=${t0}$이다. ${
+              inc
+                ? `이 중근은 양수이므로 $x=\\pm ${sqrtT(t0)}$의 서로 다른 두 실근이 나와 $k=${k0}$을 넣는다.`
+                : `이 중근은 음수이므로 실근이 없어 $k=${k0}$은 뺀다.`
+            }`,
+            `판별식이 $0$인 $k$를 구했으나 중근의 부호를 따지지 않았다.`,
+            `$k=${k0}$을 넣어 $t$에 대한 이차방정식을 $(t${sgn(-t0)})^2=0$ 꼴로 고쳐 중근을 확인해도 된다.`,
+            inc
+              ? `중근이 양수인데도 $k=${k0}$을 빼서 $${v - 1}$개로 했다.`
+              : `중근이 음수인데도 $k=${k0}$을 넣어 $${v + 1}$개로 했다.`,
+          ],
+          inc
+            ? `따라서 구하는 정수 $k$의 개수는 $${inside}+1=${v}$이다.`
+            : `따라서 구하는 정수 $k$의 개수는 $${v}$이다.`,
         ],
       };
     },
-    check([term, c]) {
-      const f = E(`x^4${term}+k${c}`);
-      let best: number | undefined;
-      for (let k = 1000; k >= -1000; k--)
-        if (distinctReals(coefsOf(put(f, "k", n(k)))).length === 4) best = k;
-      need(best !== undefined, "서로 다른 네 실근을 가지는 k가 없습니다.");
-      const quad = E(`t^2${term.replace("x^2", "t")}+k${c}`);
-      // x²의 계수의 -1/2배와 상수항
-      const half = reduce(times(E(term.replace("x^2", "")), rat(q(-1, 2))));
-      const last = E(`k${c}`);
+    check([eqn]) {
+      const f = E(String(eqn));
+      let count = 0;
+      for (let k = -1000; k <= 1000; k++)
+        if (distinctReals(coefsOf(put(f, "k", n(k)))).length === 2) count++;
+      const mid = coef(f, "x", 2);
+      const last = coef(f, "x", 0);
+      const quadIn = (v: string) => {
+        const T = E(v);
+        return reduce(plus(plus(times(T, T), times(mid, T)), last));
+      };
+      const quad = quadIn("t");
+      // 상수항이 0이 되는 k (두 근의 곱이 0인 경계)
+      const edges = ascending(reals(rootsOf(put(last, "k", E("x")))));
+      need(edges.length === 2, "경계가 둘이 아닙니다.");
+      const quadX = quadIn("x");
+      const others = edges.map((k) => {
+        const ts = reals(rootsOf(put(quadX, "k", k))).filter((t) => !same(t, n(0)));
+        need(ts.length === 1, "경계에서 다른 근이 하나가 아닙니다.");
+        return ts[0];
+      });
+      // x²의 계수의 -1/2배 b(k)에 대해 b²-(상수항)=0
+      const half = reduce(times(mid, rat(q(-1, 2))));
       const disc = reduce(plus(mul(half, half), times(last, n(-1))));
-      const k = E("k");
-      return res(
-        n(best!),
-        [quad],
-        [disc],
-        [reduce(plus(k, times(half, n(-1)))), reduce(plus(k, times(last, n(-1))))],
-      );
+      const [k0] = solve([disc], ["k"]);
+      const t0 = reduce(put(half, "k", rat(k0)));
+      return res(n(count), [quad], edges, others, [rat(k0), t0]);
     },
   }),
   spec({

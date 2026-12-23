@@ -7,12 +7,14 @@
  */
 import { E, eq, n, need, plus, put, rat, res, solve, times } from "../../check";
 import { spec, type HighSpec } from "../../spec";
+import { im, re } from "../equations/check";
 import {
   approx,
   ascending,
   bothOmega,
   conj,
   distinct,
+  imags,
   mul,
   omegaValue,
   reals,
@@ -35,6 +37,7 @@ import {
   placed,
   poly,
   sgn,
+  strictPlaced,
   sumT,
   tm,
   conjIdle,
@@ -49,133 +52,155 @@ const surdSum = (p: number, a: number, q: number) =>
 
 export const lower: readonly HighSpec[] = [
   spec({
-    key: "coefficient-total-from-real-and-imaginary-root",
+    key: "coefficient-total-when-real-root-equals-linear-coefficient",
     format: "객관식",
     difficulty: "심화하",
-    title: "실근 하나와 허근 하나가 주어진 실계수 삼차방정식의 세 계수의 합",
-    ability: "calculation",
-    plan: "켤레복소수도 근임을 밝혀 두 허근으로 이차식을 만들고, 주어진 실근의 일차식과 곱하여 전개한 뒤 계수를 읽는다.",
-    why: "켤레복소수도 근임을 끌어내 세 근을 모두 갖추어야 하고, 세 일차식의 곱을 전개하여 세 계수를 모두 구해야 한다.",
+    title: "한 허근이 주어지고 실근이 일차항의 계수와 같은 실계수 삼차방정식의 세 계수의 합",
+    ability: "reasoning",
+    plan: "켤레복소수도 근임을 밝혀 두 허근의 이차식과 나머지 실근 $r$의 일차식의 곱으로 놓고, 전개한 일차항의 계수가 $r$와 같다는 식을 세워 $r$를 구한다.",
+    why: "켤레복소수로 이차식을 만들어야 하고, «다른 한 근이 $b$»라는 조건을 근과 계수 사이의 식으로 옮겨 실근을 구해야 한다.",
     concepts: [3],
     pre: [PRE.conjRule, PRE.fromRoots, PRE.identity],
-    idle: conjIdle(1),
-    prompt: `삼차방정식 $x^3+ax^2+bx+c=0$의 두 근이 $@$, $@$일 때, $a+b+c$의 값은? (단, $a$, $b$, $c$는 실수이다.)`,
+    idle: conjIdle(0),
+    prompt: `삼차방정식 $x^3+ax^2+bx+c=0$의 한 근이 $@$이고 다른 한 근이 $b$일 때, $a+b+c$의 값은? (단, $a$, $b$, $c$는 실수이다.)`,
     args: [
-      [2, 1, 1, 1],
-      [-1, 2, 1, 2],
-      [3, -1, 2, 0],
-      [-2, 1, 3, 2],
-      [4, 2, 2, 0],
-    ] as [r: number, m: number, n: number, place: number][],
-    make(r: number, m: number, nn: number, place: number) {
+      [1, 1, 3],
+      [1, 2, 4],
+      [-2, 1, 2],
+      [3, 1, 3],
+      [-2, 4, 0],
+    ] as [m: number, n: number, place: number][],
+    make(m: number, nn: number, place: number) {
       const qq = m * m + nn * nn;
+      const r = qq / (1 - 2 * m);
+      need(Number.isInteger(r), "실근이 정수가 아닙니다.");
       const cs = mulc([1, -2 * m, qq], [1, -r]);
       const [, a, b, c] = cs;
+      need(b === r, "일차항의 계수가 실근과 다릅니다.");
       const v = a + b + c;
-      const p1 = 1 + v;
+      // 잘못 세운 식에서 나오는 a+b+c. 이차식 x²+ux+w 와 일차식 x-s 의 곱의 세 계수의 합이다.
+      const total = (u: number, w: number, s: number) => (1 + u + w) * (1 - s) - 1;
       return {
-        branch: r > 0 ? "실근이 양수" : "실근이 음수",
-        slots: [r, cT(m, nn)],
+        branch: m > 0 ? "허근의 실수부분이 양수" : "허근의 실수부분이 음수",
+        slots: [cT(m, nn)],
         answer: `$${v}$`,
-        wrong: placed(
+        wrong: strictPlaced(
           v,
           [
-            [p1, "$x=1$을 넣은 값을 그대로 답으로 했다."],
-            [a + b, "$c$를 빠뜨리고 $a+b$만 구했다."],
-            [(1 + r) * ((1 - m) ** 2 + nn * nn) - 1, `실근 $${r}$의 일차식을 $${lin(-r)}$로 잘못 썼다.`],
-            [(1 - r) * ((1 + m) ** 2 + nn * nn) - 1, "두 허근의 합의 부호를 바꾸어 이차식을 만들었다."],
-            [-v, "합의 부호를 바꾸어 썼다."],
+            [total(-2 * m, qq, -m), "다른 한 근을 $x^2$의 계수 $a$와 같다고 보고 식을 세웠다."],
+            [total(2 * m, qq, qq / (1 + 2 * m)), "두 허근의 합의 부호를 바꾸어 이차식을 만들었다."],
             [
-              (1 - r) * ((1 - m) ** 2 - nn * nn) - 1,
-              `두 허근 $${cT(m, nn)}$, $${cT(m, -nn)}$의 곱을 $${m * m}-${nn * nn}$으로 계산했다.`,
+              total(-2 * m, m * m - nn * nn, (m * m - nn * nn) / (1 - 2 * m)),
+              `두 허근의 곱을 $${m * m}-${nn * nn}$으로 계산했다.`,
             ],
-          ],
+            [v + 1, "$x=1$을 넣은 값을 $a+b+c$로 보았다."],
+            [a + b - c, "상수항의 부호를 바꾸어 썼다."],
+            [a + c, "$b$를 빠뜨리고 $a+c$만 구했다."],
+            [-v, "합의 부호를 바꾸어 썼다."],
+            [v + 2 * r, `$a$를 구할 때 $${-2 * m}+r$로 $r$의 부호를 바꾸었다.`],
+            [total(-2 * m, qq, qq / (1 + 2 * m)), `일차항의 계수를 전개할 때 $${2 * m}r$의 부호를 바꾸었다.`],
+          ].filter(([w]) => Number.isInteger(w)) as [number, string][],
           place,
         ),
         steps: [
           `$P(x)=x^3+ax^2+bx+c$라 하면 ${conjText(cT(m, nn), cT(m, -nn))}`,
           pairText(m, nn),
-          `세 근이 $${r}$, $${cT(m, nn)}$, $${cT(m, -nn)}$이므로 $P(x)=${lin(r)}(${poly([1, -2 * m, qq])})$이다.`,
-          `전개하면 $P(x)=${poly(cs)}$이므로 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
-          `따라서 $a+b+c=${sumT([a, b, c])}$이다.`,
+          `나머지 실근을 $r$라 하면 $P(x)=(${poly([1, -2 * m, qq])})(x-r)=x^3+(${-2 * m}-r)x^2+(${qq}${tm(2 * m, "r")})x-${qq}r$이다.`,
+          `일차항의 계수를 비교하면 $b=${qq}${tm(2 * m, "r")}$이고, 다른 한 근이 $b$이므로 $r=b$이다. 따라서 $r=${qq}${tm(2 * m, "r")}$에서 $r=${r}$이다.`,
+          `$a=${-2 * m}-${r < 0 ? `(${r})` : r}=${a}$, $b=${b}$, $c=-${qq}\\times ${r < 0 ? `(${r})` : r}=${c}$이므로 $a+b+c=${sumT([a, b, c])}$이다.`,
         ],
       };
     },
-    check([r, z]) {
+    check([z]) {
       const f = E("x^3+ax^2+bx+c");
-      const [a, b, c] = solve(
-        [...parts(put(f, "x", E(z))), put(f, "x", E(String(r)))],
-        ["a", "b", "c"],
-      );
-      return res(rat(a.add(b).add(c)), [eq("a", rat(a)), eq("b", rat(b)), eq("c", rat(c))]);
+      // b를 정하면 a, c가 하나씩 정해지므로 a, c를 b의 일차식으로 읽는다.
+      const at = (bv: number) => solve(parts(put(put(f, "b", n(bv)), "x", E(z))), ["a", "c"]);
+      const [a0, c0] = at(0);
+      const [a1, c1] = at(1);
+      const X = E("x");
+      const line = (u: Parameters<typeof rat>[0], w: Parameters<typeof rat>[0]) =>
+        plus(rat(u), times(X, plus(rat(w), times(rat(u), n(-1)))));
+      const A = line(a0, a1);
+      const C = line(c0, c1);
+      // x=b가 근이라는 식: b³+ab²+b²+c=0
+      const g = reduce(plus(plus(times(times(X, X), X), times(A, times(X, X))), plus(times(X, X), C)));
+      const bs = distinct(reals(rootsOf(g)));
+      need(bs.length === 1, "다른 한 근이 b가 되는 경우가 하나가 아닙니다.");
+      const b = bs[0];
+      const [av, cv] = [reduce(put(A, "x", b)), reduce(put(C, "x", b))];
+      return res(reduce(plus(plus(av, b), cv)), [b], [av, b, cv]);
     },
   }),
   spec({
-    key: "common-part-value-at-imaginary-root-of-four-factors",
+    key: "real-root-product-from-common-part-value-at-imaginary-root-of-four-factors",
     format: "객관식",
     difficulty: "심화하",
-    title: "네 일차식의 곱으로 된 방정식의 한 허근에서 본 공통부분의 값",
-    ability: "understanding",
-    plan: "네 일차식을 상수항의 합이 같게 짝지어 공통부분을 만들고, 치환한 이차방정식의 두 값 가운데 되돌린 이차방정식이 허근을 가지는 값을 고른다.",
-    why: "짝을 바르게 지어 공통부분을 만들어야 하고, 허근이 어느 값에서 나오는지 판별식으로 가려야 한다. 허근을 직접 구하지 않아도 된다는 것을 알아보아야 한다.",
+    title: "한 허근에서 본 공통부분의 값이 주어진 네 일차식의 곱이 상수와 같은 방정식의 실근의 곱",
+    ability: "reasoning",
+    plan: "네 일차식을 상수항의 합이 같게 짝지어 공통부분을 만들고, 주어진 값이 치환한 이차방정식의 한 근임을 알아본 뒤 두 근의 합으로 다른 근을 구하여, 그 값에서 되돌린 이차방정식이 실근을 가지는지 판별식으로 확인한다.",
+    why: "발문의 식이 짝지어 만든 공통부분과 같다는 것을 알아보아야 하고, 상수 $k$를 몰라도 두 근의 합으로 다른 근을 구한 뒤 실근이 나오는 쪽을 가려야 한다.",
     concepts: [1, 2],
-    pre: [PRE.fourFactors, PRE.disc, PRE.factor],
-    prompt: `방정식 $@=@$의 한 허근을 $\\alpha$라 할 때, $@$의 값은?`,
+    pre: [PRE.fourFactors, PRE.vieta, PRE.disc],
+    prompt: `방정식 $@=k$의 한 허근 $\\alpha$에 대하여 $@=@$일 때, 이 방정식의 실근의 곱은? (단, $k$는 실수이다.)`,
     args: [
-      [[-1, 1, 3, 5], 33, 0],
-      [[0, 3, 5, 8], 100, 0],
-      [[-2, 1, 2, 5], 13, 1],
-      [[-5, -3, -1, 1], 48, 2],
-      [[2, 3, 4, 5], 3, 1],
-    ] as [u: number[], k: number, place: number][],
-    make(u: number[], k: number, place: number) {
+      [[-1, 1, 3, 5], -5, 1],
+      [[0, 3, 5, 8], -17, 3],
+      [[-2, 1, 2, 5], -3, 0],
+      [[-5, -3, -1, 1], -6, 1],
+      [[2, 3, 4, 5], -13, 4],
+    ] as [u: number[], T: number, place: number][],
+    make(u: number[], T: number, place: number) {
       const [u1, u2, u3, u4] = u;
       need(u1 + u4 === u2 + u3, "짝의 합이 다릅니다.");
       const s = u1 + u4;
       const [P, Q] = [u1 * u4, u2 * u3];
-      const B = P * Q - k;
-      const D = (P + Q) ** 2 - 4 * B;
-      const root = Math.sqrt(D);
-      need(Number.isInteger(root), "치환한 이차방정식이 정수근을 가지지 않습니다.");
-      const ts = [(-(P + Q) + root) / 2, (-(P + Q) - root) / 2];
-      const [tr, ti] = ts;
-      need(s * s + 4 * tr > 0 && s * s + 4 * ti < 0, "실근과 허근이 갈리지 않습니다.");
-      const lhs = u.map((v) => lin(-v)).join("");
+      const tr = -(P + Q) - T;
+      need(s * s + 4 * T < 0 && s * s + 4 * tr > 0, "실근과 허근이 갈리지 않습니다.");
+      const k = (T + P) * (T + Q);
+      const v = -tr;
+      const lhs = u.map((x) => lin(-x)).join("");
       const inner = `x^2${tm(s, "x")}`;
       const pa = (c: number) => (c ? `(t${sgn(c)})` : "t");
       return {
         branch: s > 0 ? "공통부분의 일차항이 양수" : "공통부분의 일차항이 음수",
-        slots: [lhs, k, `\\alpha^2${tm(s, "\\alpha")}`],
-        answer: `$${ti}$`,
-        wrong: placed(
-          ti,
+        slots: [lhs, `\\alpha^2${tm(s, "\\alpha")}`, T],
+        answer: `$${v}$`,
+        wrong: strictPlaced(
+          v,
           [
-            [tr, "실근이 나오는 쪽의 값을 골랐다."],
-            [-ti, "치환한 값의 부호를 바꾸었다."],
-            [k, "우변의 수를 답으로 골랐다."],
-            [tr + ti, "치환한 이차방정식의 두 근을 더했다."],
-            [P + Q, "짝지은 두 이차식의 상수항을 더했다."],
-            [B, "치환한 이차방정식의 상수항을 골랐다."],
-            [-tr, "실근이 나오는 쪽의 값의 부호를 바꾸었다."],
+            [tr, "실근이 나오는 이차방정식의 두 근의 곱의 부호를 바꾸었다."],
+            [-T, "허근이 나오는 쪽의 두 근의 곱을 골랐다."],
+            [P * Q - k, "허근까지 네 근을 모두 곱했다."],
+            [k, "$k$의 값을 실근의 곱으로 보았다."],
+            [-((P + Q) - T), `두 근의 합의 부호를 바꾸어 $${P + Q}$로 놓고 다른 근을 구했다.`],
+            [-s, "곱 대신 두 실근의 합을 구했다."],
+            [s, "곱 대신 두 실근의 합을 구하며 부호를 바꾸었다."],
           ],
           place,
         ),
         steps: [
-          `$${lin(-u1)}${lin(-u4)}=${poly([1, s, P])}$, $${lin(-u2)}${lin(-u3)}=${poly([1, s, Q])}$이므로 이렇게 짝지어 곱하면 $${inner}$가 되풀이된다.`,
-          `$${inner}=t$로 놓으면 $${pa(P)}${pa(Q)}=${k}$, 곧 $t^2${tm(P + Q, "t")}${sgn(B)}=0$이므로 $${linear([tr, ti], "t")}=0$에서 $t=${tr}$ 또는 $t=${ti}$이다.`,
-          `$t=${tr}$일 때 $x^2${tm(s, "x")}${sgn(-tr)}=0$의 판별식은 $${discT(1, s, -tr)}$로 양수이므로 이 이차방정식의 근은 실근이다.`,
-          `$t=${ti}$일 때 $x^2${tm(s, "x")}${sgn(-ti)}=0$의 판별식은 $${discT(1, s, -ti)}$로 음수이므로 허근은 이 이차방정식의 근이다.`,
-          `따라서 허근 $\\alpha$는 $\\alpha^2${tm(s, "\\alpha")}=${ti}$를 만족하므로 구하는 값은 $${ti}$이다.`,
+          `$${lin(-u1)}${lin(-u4)}=${poly([1, s, P])}$, $${lin(-u2)}${lin(-u3)}=${poly([1, s, Q])}$이므로 $${inner}=t$로 놓으면 주어진 방정식은 $${pa(P)}${pa(Q)}=k$, 곧 $t^2${tm(P + Q, "t")}${sgn(P * Q)}-k=0$이다.`,
+          `허근 $\\alpha$에서 $t$의 값은 $\\alpha^2${tm(s, "\\alpha")}=${T}$이므로 $t=${T}$는 이 이차방정식의 한 근이다.`,
+          `두 근의 합이 $${-(P + Q)}$이므로 다른 근은 $t=${-(P + Q)}-(${T})=${tr}$이다.`,
+          `$t=${T}$일 때 $x^2${tm(s, "x")}${sgn(-T)}=0$의 판별식은 $${discT(1, s, -T)}$로 음수이므로 허근만 나오고, $t=${tr}$일 때 $x^2${tm(s, "x")}${sgn(-tr)}=0$의 판별식은 $${discT(1, s, -tr)}$로 양수이므로 두 실근이 나온다.`,
+          `따라서 실근은 $x^2${tm(s, "x")}${sgn(-tr)}=0$의 두 근이고, 그 곱은 $${v}$이다.`,
         ],
       };
     },
-    check([lhs, k, expr]) {
-      const text = `${lhs}=${k}`;
-      const f = sideOf(text);
-      const s = halfCubic(f);
+    check([lhs, expr, T]) {
+      // 주어진 식이 T가 되는 허수 α를 구해 방정식에 넣으면 k가 나온다.
+      const g = plus(E(String(expr).replaceAll("\\alpha", "x")), times(E(String(T)), n(-1)));
+      const zs = imags(rootsOf(g));
+      need(zs.length === 2, "주어진 식의 값에서 허근이 나오지 않습니다.");
+      const kv = reduce(put(E(lhs), "x", zs[0]));
+      need(same(im(kv), n(0)), "k가 실수가 아닙니다.");
+      const f = plus(E(lhs), times(re(kv), n(-1)));
       const all = rootsOf(f);
-      const v = bothOmega(text, (w) => omegaValue(expr, w, "\\alpha"));
-      return res(v, desc(distinct(all.map((z) => square(z, s)))));
+      need(all.some((z) => same(z, zs[0])), "주어진 허근이 방정식의 근이 아닙니다.");
+      const rs = distinct(reals(all));
+      need(rs.length === 2, "실근이 둘이 아닙니다.");
+      const h = halfCubic(f);
+      return res(mul(rs[0], rs[1]), [square(rs[0], h)]);
     },
   }),
   spec({
@@ -278,65 +303,85 @@ export const lower: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "remaining-two-roots-from-imaginary-root-and-constant",
+    key: "coefficient-sum-of-cubic-sharing-a-root-with-imaginary-quadratic",
     format: "서술형",
     difficulty: "심화하",
-    title: "한 허근과 상수항이 주어진 실계수 삼차방정식의 나머지 두 근",
-    ability: "calculation",
-    plan: "켤레복소수도 근임을 밝혀 두 허근으로 이차식을 만들고, 그 이차식과 일차식의 곱으로 놓아 상수항을 비교하여 실근을 구한다.",
-    why: "계수가 실수라는 조건에서 켤레복소수도 근임을 끌어내야 하고, 미지수가 없는 상수항을 골라 비교해야 한다.",
-    concepts: [3],
-    pre: [PRE.conjRule, PRE.fromRoots, PRE.identity],
-    prompt: `삼차방정식 $x^3+ax^2+bx@=0$의 한 근이 $@$일 때, 나머지 두 근을 구하고, 그 과정을 서술하시오. (단, $a$, $b$는 실수이다.)`,
+    title: "허근만 가지는 이차방정식과 공통인 근을 가지는 실계수 삼차방정식의 두 계수의 합",
+    ability: "reasoning",
+    plan: "이차방정식이 허근만 가지므로 공통인 근이 허근임을 밝히고, 그 켤레복소수도 삼차방정식의 근이 되어 삼차식이 그 이차식으로 나누어떨어짐을 끌어낸 뒤, 이차항의 계수를 비교하여 나머지 일차식을 정한다.",
+    why: "공통인 근이 허근이라는 것을 판별식으로 밝혀야 켤레복소수를 쓸 수 있고, 삼차식을 이차식과 일차식의 곱으로 놓아 주어진 이차항의 계수로 일차식을 정해야 한다.",
+    concepts: [3, 2],
+    pre: [PRE.disc, PRE.conjRule, PRE.identity],
+    prompt: `삼차방정식 $x^3@+ax+b=0$과 이차방정식 $@=0$이 공통인 근을 가질 때, $a+b$의 값을 구하고, 그 과정을 서술하시오. (단, $a$, $b$는 실수이다.)`,
     args: [
-      [1, 3, 2],
-      [2, 1, -3],
-      [-1, 2, -4],
-      [3, -1, -2],
-      [-2, 3, 4],
-    ] as [m: number, n: number, r: number][],
-    make(m: number, nn: number, r: number) {
+      [1, 2, 1],
+      [-1, 1, 3],
+      [2, 1, -2],
+      [1, 3, -2],
+      [-1, 2, 2],
+    ] as [m: number, n: number, k: number][],
+    make(m: number, nn: number, k: number) {
       const qq = m * m + nn * nn;
-      const c = -r * qq;
+      const quad = [1, -2 * m, qq];
+      const E2 = k - 2 * m;
+      need(E2 !== 0, "이차항이 없습니다.");
+      const a = qq - 2 * m * k;
+      const b = qq * k;
+      const v = a + b;
+      // 잘못 놓은 이차식 x²+ux+qq 와 일차식 x+j 로 계산한 a+b
+      const total = (u: number, j: number) => qq + u * j + qq * j;
+      const flipPair = total(2 * m, E2 - 2 * m);
+      const flipK = total(-2 * m, E2 - 2 * m);
+      const flipA = qq + 2 * m * k + b;
+      for (const w of [flipPair, flipK, flipA]) need(w !== v, "오류의 결과가 정답과 같습니다.");
       const [z, w] = [cT(m, nn), cT(m, -nn)];
-      const answer = orList([w, r]);
       return {
-        branch: r > 0 ? "실근이 양수" : "실근이 음수",
-        slots: [sgn(c), z],
-        answer,
+        branch: k > 0 ? "실근이 음수" : "실근이 양수",
+        slots: [tm(E2, "x^2"), poly(quad)],
+        answer: `$${v}$`,
         steps: [
           [
-            `$P(x)=x^3+ax^2+bx${sgn(c)}$라 하면 ${conjText(z, w)}`,
-            `$${w}$도 근이라고 썼으나 그 까닭을 밝히지 않았다.`,
-            `$P(${z})=0$을 전개하여 실수부분과 허수부분을 각각 $0$으로 놓아 $a$, $b$를 먼저 구해도 된다.`,
-            `실수부분의 부호까지 바꾼 $${cT(-m, -nn)}$를 다른 근으로 보았다.`,
+            `$${poly(quad)}=0$의 판별식은 $${discT(1, -2 * m, qq)}$로 음수이므로 이 이차방정식의 근은 두 허근 $${z}$, $${w}$뿐이다. 따라서 공통인 근은 허근이고, 그것을 $\\alpha$라 하면 $\\alpha$는 $${z}$, $${w}$ 가운데 하나이다.`,
+            `공통인 근을 이차방정식의 근으로 잡았으나 그것이 허근임을 밝히지 않았다.`,
+            `근의 공식으로 두 근 $${z}$, $${w}$를 구해 둘 다 허근임을 보여도 된다.`,
+            `공통인 근을 실근으로 보고 두 방정식에서 이차항을 없애려 했다.`,
           ],
           [
-            pairText(m, nn),
-            `두 허근으로 이차방정식을 세웠으나 두 근의 곱을 바르게 구하지 못했다.`,
-            `$(x-${z === "i" ? "i" : `(${z})`})(x-${`(${w})`})$를 직접 전개해도 된다.`,
-            `두 근의 곱을 $${m * m - nn * nn}$으로 계산했다.`,
+            `$P(x)=x^3${tm(E2, "x^2")}+ax+b$라 하면 $P(x)$의 계수가 모두 실수이므로 $\\overline{P(\\alpha)}=P(\\overline{\\alpha})$이고, $P(\\alpha)=0$에서 $\\overline{\\alpha}$도 $P(x)=0$의 근이다. 곧 $${z}$, $${w}$가 모두 근이므로 $P(x)$는 $${poly(quad)}$로 나누어떨어지고, $P(x)=(${poly(quad)})(x+k)$로 놓을 수 있다.`,
+            `켤레복소수도 근임을 썼으나 $P(x)$가 이차식으로 나누어떨어짐을 밝히지 않았다.`,
+            `$P(x)$를 $${poly(quad)}$로 나눈 나머지가 $0$이 되도록 $a$, $b$를 정해도 된다.`,
+            `두 허근의 합의 부호를 바꾸어 $P(x)=(${poly([1, 2 * m, qq])})(x+k)$로 놓아 $a+b=${flipPair}$을 얻었다.`,
           ],
           [
-            `따라서 $P(x)=(${poly([1, -2 * m, qq])})(x+k)$로 놓을 수 있고, 상수항을 비교하면 $${qq}k=${c}$에서 $k=${-r}$이다.`,
-            `$P(x)$를 이차식과 일차식의 곱으로 놓았으나 비교할 항을 고르지 못했다.`,
-            `$P(x)$를 $${poly([1, -2 * m, qq])}$로 나눈 나머지가 $0$이 되도록 $a$, $b$를 정해도 된다.`,
-            `상수항을 비교할 때 부호를 바꾸어 $k=${r}$로 했다.`,
+            `우변의 이차항의 계수는 $k${sgn(-2 * m)}$이므로 $k${sgn(-2 * m)}=${E2}$에서 $k=${k}$이다.`,
+            `이차항의 계수를 비교하는 식을 세웠으나 $k$의 값을 바르게 구하지 못했다.`,
+            `$x=0$을 넣은 상수항의 비교로 $b$를 $k$로 나타낸 뒤 이차항의 계수와 함께 풀어도 된다.`,
+            `$${-2 * m}$을 옮길 때 부호를 바꾸지 않아 $k=${E2 - 2 * m}$으로 했고, $a+b=${flipK}$을 얻었다.`,
           ],
-          `나머지 실근은 $x+k=0$의 근이므로 $x=${r}$이다.`,
-          `따라서 나머지 두 근은 ${answer}이다.`,
+          [
+            `$(${poly(quad)})${lin(-k)}=x^3${tm(E2, "x^2")}${tm(a, "x")}${sgn(b)}$이므로 일차항과 상수항을 비교하면 $a=${a}$, $b=${b}$이다.`,
+            `전개하여 $a$, $b$ 가운데 하나만 바르게 구했다.`,
+            `$P(x)$에 $x=${-k}$를 넣으면 $0$이므로 그 식과 이차항의 비교로 $a$, $b$를 구해도 된다.`,
+            `일차항의 계수를 $${qq}${sgn(2 * m * k)}$로 부호를 바꾸어 $a+b=${flipA}$을 얻었다.`,
+          ],
+          `따라서 $a+b=${sumT([a, b])}$이다.`,
         ],
       };
     },
-    check([c, z]) {
-      const f = E(`x^3+ax^2+bx${c}`);
-      const [a, b] = solve(parts(put(f, "x", E(z))), ["a", "b"]);
+    check([x2, quad]) {
+      const zs = imags(rootsOf(E(String(quad))));
+      need(zs.length === 2, "이차방정식이 허근을 가지지 않습니다.");
+      const f = E(`x^3${x2}+ax+b`);
+      const [a, b] = solve(parts(put(f, "x", zs[0])), ["a", "b"]);
       const g = put(put(f, "a", rat(a)), "b", rat(b));
-      const left = reals(rootsOf(g));
+      const all = rootsOf(g);
+      need(all.some((z) => same(z, zs[1])), "켤레복소수가 근이 아닙니다.");
+      const left = reals(all);
       need(left.length === 1, "실근이 하나가 아닙니다.");
-      const w = conj(E(z));
-      const pair = reduce(times(plus(E("x"), times(E(z), n(-1))), plus(E("x"), times(w, n(-1)))));
-      return res(orList([write(w), write(left[0])]), [w], [pair], [reduce(times(left[0], n(-1)))]);
+      const pair = reduce(times(plus(E("x"), times(zs[0], n(-1))), plus(E("x"), times(zs[1], n(-1)))));
+      const sum = plus(zs[0], zs[1]);
+      const disc = reduce(plus(mul(sum, sum), times(mul(zs[0], zs[1]), n(-4))));
+      return res(rat(a.add(b)), [disc], [pair], [reduce(times(left[0], n(-1)))], [rat(a), rat(b)]);
     },
   }),
   spec({

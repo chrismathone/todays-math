@@ -13,6 +13,7 @@ import {
   distinct,
   distinctReals,
   imags,
+  mul,
   numericRoots,
   reals,
   reduce,
@@ -174,54 +175,59 @@ export const middle: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "sum-of-coefficients-of-quadratic-sharing-imaginary-root",
+    key: "coefficient-when-square-of-imaginary-root-is-real",
     format: "단답형",
     difficulty: "심화중",
-    title: "삼차방정식의 한 허근을 근으로 가지는 실계수 이차방정식의 계수",
-    ability: "understanding",
-    plan: "인수정리로 삼차식의 한 일차 인수를 찾아 허근을 구하고, 이차방정식의 계수가 실수이므로 그 켤레복소수도 이차방정식의 근임을 밝혀 두 근으로 계수를 정한다.",
-    why: "삼차방정식을 인수분해하여 허근을 구해야 하고, 이차방정식이 그 허근의 켤레복소수도 근으로 가진다는 것을 끌어내야 한다.",
+    title: "한 허근의 제곱이 실수인 실계수 삼차방정식의 계수",
+    ability: "reasoning",
+    plan: "허근을 $p+qi$로 놓아 제곱이 실수라는 조건에서 순허수임을 끌어내고, 그 켤레복소수도 근이므로 삼차식을 $(x^2+q^2)(x+c)$로 놓아 이미 아는 두 계수로 $q^2$과 $c$를 정한다.",
+    why: "«제곱이 실수»라는 조건을 허근의 꼴로 옮겨야 하고, 켤레복소수와 함께 이차식 $x^2+q^2$을 만든 뒤 어느 계수를 비교해야 미지수가 정해지는지 골라야 한다.",
     concepts: [3],
-    pre: [PRE.factor, PRE.conjRule, PRE.vieta],
-    prompt: `삼차방정식 $@=0$의 한 허근이 이차방정식 $x^2+px+q=0$의 근일 때, $p+q$의 값을 구하시오. (단, $p$, $q$는 실수이다.)`,
+    pre: [PRE.realImag, PRE.conjRule, PRE.identity],
+    prompt: `삼차방정식 $@=0$의 한 허근 $\\alpha$에 대하여 $\\alpha^2$이 실수일 때, 실수 $k$의 값을 구하시오.`,
     args: [
-      [1, 1, 1],
-      [2, -1, 2],
-      [-1, 2, 1],
-      [3, 1, 3],
-      [-2, -2, 1],
-    ] as [r: number, m: number, n: number][],
-    make(r: number, m: number, nn: number) {
-      const qq = m * m + nn * nn;
-      const quad = [1, -2 * m, qq];
-      const cs = mulc(quad, [1, -r]);
-      need(deflate(cs, r).join() === quad.join(), "조립제법의 몫이 다릅니다.");
-      const [p, q] = [-2 * m, qq];
-      const v = p + q;
+      ["x", 2, 3],
+      ["x2", 3, 2],
+      ["x", -3, 2],
+      ["x2", -2, 3],
+      ["x", -2, 4],
+    ] as [unknown: "x" | "x2", c: number, n: number][],
+    make(unknown: "x" | "x2", c: number, nn: number) {
+      const sq = nn * nn;
+      const last = c * sq;
+      const v = unknown === "x" ? sq : c;
+      const shown = unknown === "x" ? `x^3${tm(c, "x^2")}+kx${sgn(last)}` : `x^3+kx^2${tm(sq, "x")}${sgn(last)}`;
       return {
-        branch: m > 0 ? "허근의 실수부분이 양수" : "허근의 실수부분이 음수",
-        slots: [poly(cs)],
+        branch: unknown === "x" ? "미지수가 일차항의 계수" : "미지수가 이차항의 계수",
+        slots: [shown],
         answer: `$${v}$`,
         steps: [
-          `$P(x)=${poly(cs)}$이라 하면 $${evalT(cs, r)}$이므로 $x=${r}$은 근이고 $${lin(r)}$는 $P(x)$의 인수이다.`,
-          `조립제법으로 나누면 $P(x)=${lin(r)}(${poly(quad)})$이다.`,
-          `$${poly(quad)}=0$의 판별식은 $${discT(1, p, q)}$로 음수이므로 근의 공식으로 두 허근은 $${cT(m, nn)}$, $${cT(m, -nn)}$이다.`,
-          `$x^2+px+q=0$의 계수가 실수이므로 한 허근이 근이면 그 켤레복소수도 근이다. 따라서 이 이차방정식의 두 근은 $${cT(m, nn)}$, $${cT(m, -nn)}$이고, 두 근의 합은 $${2 * m}$, 곱은 $${qq}$이다.`,
-          `근과 계수의 관계에서 $p=${p}$, $q=${q}$이므로 $p+q=${v}$이다.`,
+          `$\\alpha=p+qi$($p$, $q$는 실수, $q\\ne 0$)라 하면 $\\alpha^2=p^2-q^2+2pqi$이고, 이것이 실수이므로 $2pq=0$에서 $p=0$이다. 곧 $\\alpha=qi$이다.`,
+          `계수가 모두 실수이므로 $\\overline{\\alpha}=-qi$도 근이고, 두 근의 합은 $0$, 곱은 $q^2$이므로 주어진 삼차식은 $x^2+q^2$으로 나누어떨어진다.`,
+          unknown === "x"
+            ? `$${shown}=(x^2+q^2)(x+m)$으로 놓고 이차항의 계수를 비교하면 $m=${c}$이고, 상수항을 비교하면 $${c}q^2=${last}$에서 $q^2=${sq}$이다.`
+            : `$${shown}=(x^2+q^2)(x+m)$으로 놓고 일차항의 계수를 비교하면 $q^2=${sq}$이고, 상수항을 비교하면 $${sq}m=${last}$에서 $m=${c}$이다.`,
+          unknown === "x"
+            ? `일차항의 계수를 비교하면 $k=q^2=${sq}$이다.`
+            : `이차항의 계수를 비교하면 $k=m=${c}$이다.`,
         ],
       };
     },
     check([s]) {
-      const f = sideOf(`${s}=0`);
-      const all = rootsOf(f);
-      const zs = distinct(imags(all));
+      const f = E(String(s));
+      let found: number | undefined;
+      for (let k = -300; k <= 300; k++) {
+        const cs = coefsOf(put(f, "k", n(k)));
+        const hit = numericRoots(cs).some(([a, b]) => Math.abs(b) > 1e-6 && Math.abs(a * b) < 1e-7);
+        if (!hit) continue;
+        need(found === undefined, "조건을 만족하는 k가 둘 이상입니다.");
+        found = k;
+      }
+      need(found !== undefined, "조건을 만족하는 k가 없습니다.");
+      const g = put(f, "k", n(found!));
+      const zs = imags(rootsOf(g));
       need(zs.length === 2, "허근이 둘이 아닙니다.");
-      const g = E("x^2+px+q");
-      const [p, q] = solve(parts(put(g, "x", zs[0])), ["p", "q"]);
-      // 다른 허근을 넣어도 같은 p, q여야 한다.
-      const [p2, q2] = solve(parts(put(g, "x", zs[1])), ["p", "q"]);
-      need(same(rat(p), rat(p2)) && same(rat(q), rat(q2)),"두 허근이 같은 이차방정식의 근이 아닙니다.");
-      return res(rat(p.add(q)), reals(all), [eq("p", rat(p)), eq("q", rat(q))]);
+      return res(n(found!), [reduce(mul(zs[0], zs[1]))], reals(rootsOf(g)).map((z) => reduce(times(z, n(-1)))));
     },
   }),
   spec({
