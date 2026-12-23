@@ -647,12 +647,12 @@ export const m02b: readonly HighSpec[] = [
       [
         ["방송", "축구", "합창"],
         [
-          [13, 9, 7],
-          [11, 16, 18],
+          [5, 12, 8],
+          [13, 9, 10],
         ],
         [
-          [7, 22, 9],
-          ["x", 7, 10],
+          [16, 23, 15],
+          [7, 23, "x"],
         ],
       ],
       [
@@ -669,12 +669,12 @@ export const m02b: readonly HighSpec[] = [
       [
         ["영화", "수학", "바둑"],
         [
-          [8, 15, 8],
-          [11, 10, 14],
+          [12, 20, 5],
+          [8, 15, 7],
         ],
         [
-          [11, 9, 24],
-          [17, 8, "x"],
+          ["x", 14, 20],
+          [11, 21, 24],
         ],
       ],
       [
@@ -714,7 +714,12 @@ export const m02b: readonly HighSpec[] = [
       );
       const k = S.flat().indexOf(top);
       const [i, j] = [Math.floor(k / 3), k % 3];
-      need(k === k0, "가장 큰 성분이 빈 칸의 자리가 아닙니다.");
+      // 가장 큰 자리가 빈 칸이 아니면, 빈 칸의 합이 바로 다음이어야 x 를 구해야 자리가 정해진다.
+      const second = Math.max(...S.flat().filter((_, l) => l !== k));
+      need(
+        k === k0 || (S.flat()[k0] === second && top - second <= 3),
+        "빈 칸의 수가 가장 큰 자리를 정하지 않습니다.",
+      );
       // 합을 구하지 않고 한 표나 차의 행렬의 가장 큰 자리를 읽어도 같은 자리가 나오면 막는다.
       for (const Mx of [A, B, D])
         need(
@@ -737,7 +742,9 @@ export const m02b: readonly HighSpec[] = [
         steps: [
           `$2$학기에 가입한 $1$학년 학생 수의 합과 $2$학년 학생 수의 합이 같으므로 $${sumT(0)}=${sumT(1)}$에서 $x=${x}$이다.`,
           `두 표를 행이 학년, 열이 동아리인 행렬로 나타내면 $A=${mat(A)}$, $B=${mat(B)}$이다.`,
-          `$A+B=${mat(S)}$이고, 가장 큰 성분은 ${place(i + 1, j + 1)} 성분 $${top}$이다.`,
+          k === k0
+            ? `$A+B=${mat(S)}$이고, 가장 큰 성분은 ${place(i + 1, j + 1)} 성분 $${top}$이다.`
+            : `$A+B=${mat(S)}$이고, 빈 칸의 자리인 ${place(i0 + 1, (k0 % 3) + 1)} 성분 $${second}$보다 ${place(i + 1, j + 1)} 성분 $${top}$이 커서 가장 큰 성분은 $${top}$이다.`,
           `이 성분은 $${i + 1}$학년의 ${clubs[j]} 동아리에 두 학기 동안 가입한 학생 수이다.`,
           `$B-A=${mat(D)}$의 ${place(i + 1, j + 1)} 성분은 $${B[i][j]}-${A[i][j]}=${v}$이다.`,
           `따라서 구하는 수는 $${v}$이다.`,
@@ -1080,7 +1087,7 @@ export const m02b: readonly HighSpec[] = [
             `$${eqs[k1]}$, $${eqs[k2]}$를 연립하여 풀면 $s=${p}$, $t=${q}$이다.`,
             `두 등식을 연립하였으나 $s$, $t$ 가운데 하나만 바르게 구했다.`,
             [
-              `서로 같은 식이 아닌 다른 두 등식을 골라 연립해도 $s=${p}$, $t=${q}$를 얻는다.`,
+              `정리해도 서로 다른 두 등식이 되는 다른 한 쌍을 골라 연립해도 $s=${p}$, $t=${q}$를 얻는다.`,
               pairT(p, q),
             ],
             [
@@ -1123,15 +1130,15 @@ export const m02b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "반영 비율로 합한 성적의 행렬",
     ability: "problem_solving",
-    plan: "최종 성적의 행렬을 kA+(1-k)B로 놓고 주어진 성분 하나로 k를 구한 뒤 묻는 성분을 계산한다.",
-    why: "표를 행렬로 읽고 성분 하나의 조건으로 실수배의 수를 구한 뒤 다른 성분에 적용해야 한다.",
+    plan: "최종 성적의 행렬을 kA+(1-k)B로 놓고, 한 학생의 두 과목의 차의 절댓값 조건에서 k의 두 값을 구한 뒤, 다른 과목의 두 학생 비교로 한 값을 버리고 묻는 성분을 계산한다.",
+    why: "차의 절댓값 조건을 두 경우로 나누어 k의 두 값을 얻고, 다른 성분의 대소 조건에 두 값을 모두 넣어 버릴 값을 골라야 묻는 성분이 정해진다.",
     concepts: [1, 3],
-    pre: [TABLE, LINEAR],
+    pre: [TABLE, LINEAR, ABS_EQUATION],
     idle: {
       slots: [0, 1],
-      why: "주어진 학생의 과목과 묻는 학생의 과목이 아닌 칸의 점수는 답에 쓰이지 않는다.",
+      why: "조건과 묻는 성분에 쓰이지 않는 칸의 점수는 답에 쓰이지 않는다.",
     },
-    prompt: `다음 두 표는 두 학생 갑, 을의 세 과목의 중간고사 점수와 기말고사 점수를 나타낸 것이다.\n\n중간고사 $@$\n\n기말고사 $@$\n\n두 표를 각각 행렬 $A$, $B$로 나타내고, 최종 성적을 나타내는 행렬을 $kA+(1-k)B$ $(0<k<1)$로 정하였다. 학생 @의 @ 최종 성적이 $@$점일 때, 학생 @의 @ 최종 성적을 구하고, 그 과정을 서술하시오.`,
+    prompt: `다음 두 표는 두 학생 갑, 을의 세 과목의 중간고사 점수와 기말고사 점수를 나타낸 것이다.\n\n중간고사 $@$\n\n기말고사 $@$\n\n두 표를 각각 행렬 $A$, $B$로 나타내고, 최종 성적을 나타내는 행렬을 $kA+(1-k)B$로 정하였다. 학생 갑의 @ 최종 성적과 @ 최종 성적의 차가 $@$점이고, 학생 을의 @ 최종 성적이 학생 갑의 @ 최종 성적보다 @. 학생 @의 @ 최종 성적을 구하고, 그 과정을 서술하시오. (단, $k$는 실수이다.)`,
     args: [
       [
         ["국어", "수학", "영어"],
@@ -1143,9 +1150,10 @@ export const m02b: readonly HighSpec[] = [
           [90, 80, 70],
           [85, 70, 95],
         ],
-        [0, 1],
+        [0, 2],
         [2, 5],
-        [1, 2],
+        2,
+        [1, 0],
       ],
       [
         ["과학", "사회", "음악"],
@@ -1157,9 +1165,10 @@ export const m02b: readonly HighSpec[] = [
           [84, 76, 92],
           [60, 90, 85],
         ],
-        [1, 0],
-        [1, 4],
         [0, 2],
+        [3, 4],
+        1,
+        [1, 0],
       ],
       [
         ["국어", "과학", "체육"],
@@ -1171,9 +1180,10 @@ export const m02b: readonly HighSpec[] = [
           [85, 70, 70],
           [95, 80, 75],
         ],
-        [0, 0],
-        [3, 5],
         [0, 1],
+        [1, 5],
+        1,
+        [1, 0],
       ],
       [
         ["수학", "영어", "미술"],
@@ -1185,8 +1195,9 @@ export const m02b: readonly HighSpec[] = [
           [60, 90, 93],
           [94, 72, 86],
         ],
-        [1, 1],
-        [2, 3],
+        [0, 1],
+        [3, 5],
+        1,
         [0, 2],
       ],
       [
@@ -1199,77 +1210,117 @@ export const m02b: readonly HighSpec[] = [
           [80, 72, 95],
           [68, 90, 85],
         ],
-        [0, 2],
-        [1, 5],
-        [1, 1],
+        [1, 2],
+        [3, 4],
+        1,
+        [1, 0],
       ],
     ] as [
       subjects: string[],
       A: M,
       B: M,
-      g: [number, number],
+      xy: [number, number],
       k: [number, number],
+      z: number,
       t: [number, number],
     ][],
     make(
       subjects: string[],
       A: M,
       B: M,
-      [gi, gj]: [number, number],
+      [X, Y]: [number, number],
       [kn, kd]: [number, number],
+      Z: number,
       [ti, tj]: [number, number],
     ) {
       const names = ["갑", "을"];
-      const f = (i: number, j: number, a = kn, d = kd) =>
-        (a * A[i][j] + (d - a) * B[i][j]) / d;
-      const given = f(gi, gj);
-      const v = f(ti, tj);
+      const F = (i: number, j: number, k: number) =>
+        B[i][j] + k * (A[i][j] - B[i][j]);
+      const k1 = kn / kd;
+      // 갑의 두 과목의 차: c + mk
+      const c = B[0][X] - B[0][Y];
+      const m = A[0][X] - B[0][X] - (A[0][Y] - B[0][Y]);
+      need(m !== 0, "차가 k에 따라 바뀌지 않습니다.");
+      const d = c + m * k1;
+      need(Number.isInteger(d) && d > 0, "차가 양의 정수가 아닙니다.");
+      const k2 = (-d - c) / m;
+      need(k2 > 0 && k2 < 1 && k2 !== k1, "k의 둘째 값이 알맞지 않습니다.");
+      // 열 Z 에서 을과 갑의 차: e + hk
+      const e = B[1][Z] - B[0][Z];
+      const h = A[1][Z] - B[1][Z] - (A[0][Z] - B[0][Z]);
+      const G = (k: number) => e + h * k;
       need(
-        Number.isInteger(given) && Number.isInteger(v),
-        "점수가 정수가 아닙니다.",
+        G(k1) !== 0 && G(k2) !== 0 && G(k1) > 0 !== G(k2) > 0,
+        "대소 조건이 k를 가르지 않습니다.",
       );
-      need(A[gi][gj] !== B[gi][gj], "두 점수가 같으면 k가 정해지지 않습니다.");
-      const k = `\\frac{${kn}}{${kd}}`;
-      // 흔한 오류: kA+(1-k)B를 kB+(1-k)A로 읽은 것
-      const swapped = (kn * B[ti][tj] + (kd - kn) * A[ti][tj]) / kd;
-      // 흔한 오류: k로 정리할 때 B의 성분을 옮기며 부호를 바꾸지 않은 것
-      const kSlip = (given + B[gi][gj]) / (A[gi][gj] - B[gi][gj]);
+      const higher = G(k1) > 0;
+      const v = F(ti, tj, k1);
+      need(Number.isInteger(v), "점수가 정수가 아닙니다.");
+      need(A[ti][tj] !== B[ti][tj], "묻는 성분이 k에 따라 바뀌지 않습니다.");
+      need(
+        tj !== Z && !(ti === 0 && (tj === X || tj === Y)),
+        "조건과 묻는 성분이 겹칩니다.",
+      );
+      const k = frT(k1);
+      const kk = frT(k2);
+      // 흔한 오류: k를 바르게 구한 뒤 k와 1-k를 바꾸어 곱한 것
+      const swapped = F(ti, tj, 1 - k1);
       const tab = (Mx: M) =>
         table(
           "학생",
           subjects,
           Mx.map((r, i) => [names[i], r] as const),
         );
-      const [ga, gb] = [A[gi][gj], B[gi][gj]];
+      const lin = (cc: number, mm: number) => linT([mm, 0, cc], "k", "s");
+      const [sx, sy, sz] = [subjects[X], subjects[Y], subjects[Z]];
+      // 흔한 오류: c 를 옮길 때 부호를 바꾸지 않은 것
+      const slipK = [(d + c) / m, (-d + c) / m];
+      need(
+        slipK.every((s) => s !== k1 && s !== k2),
+        "흔한 오류로도 같은 k가 나옵니다.",
+      );
       return {
-        branch: ti === gi ? "같은 학생의 다른 과목" : "다른 학생의 과목",
+        branch: k1 < k2 ? "작은 k를 남김" : "큰 k를 남김",
         slots: [
           tab(A),
           tab(B),
-          names[gi],
-          subjects[gj],
-          given,
+          sx,
+          sy,
+          d,
+          sz,
+          sz,
+          higher ? "높다" : "낮다",
           names[ti],
           subjects[tj],
         ],
         answer: `$${v}$`,
         steps: [
-          `두 표를 행이 학생, 열이 과목인 행렬로 나타내면 $A=${mat(A)}$, $B=${mat(B)}$이고, 최종 성적의 $(i, j)$ 성분은 $ka_{ij}+(1-k)b_{ij}$이다.`,
+          `두 표를 행이 학생, 열이 과목인 행렬로 나타내면 $A=${mat(A)}$, $B=${mat(B)}$이고, 최종 성적의 $(i, j)$ 성분은 $ka_{ij}+(1-k)b_{ij}=b_{ij}+k(a_{ij}-b_{ij})$이다.`,
           row(
-            `학생 ${names[gi]}의 ${subjects[gj]} 최종 성적은 $${ga}k+${gb}(1-k)=${given}$이므로 $${ga - gb}k=${given - gb}$, $k=${k}$이다.`,
-            `학생 ${names[gi]}의 ${subjects[gj]} 최종 성적을 $k$에 대한 식으로 나타냈으나 $k$를 구하지 못했다.`,
+            `학생 갑의 ${sx} 최종 성적은 $${lin(B[0][X], A[0][X] - B[0][X])}$, ${sy} 최종 성적은 $${lin(B[0][Y], A[0][Y] - B[0][Y])}$이므로 두 성적의 차는 $|${lin(c, m)}|=${d}$이다. $${lin(c, m)}=${d}$ 또는 $${lin(c, m)}=${-d}$이므로 $k=${k}$ 또는 $k=${kk}$이다.`,
+            `두 성적의 차를 $k$의 식으로 나타냈으나 차가 $${d}$인 한 경우만 풀었다.`,
             [
-              `$${ga}k+${gb}(1-k)=${gb}${sgn(ga - gb)}k$로 정리하여 풀어도 $k=${k}$이다.`,
+              `${sx} 성적이 큰 경우와 ${sy} 성적이 큰 경우로 나누어 큰 쪽에서 작은 쪽을 빼서 풀어도 $k=${k}$ 또는 $k=${kk}$이다.`,
+              `k=${k}; k=${kk}`,
+            ],
+            [
+              `$${c}$를 우변으로 옮길 때 부호를 바꾸지 않아 $k=${frT(slipK[0])}$ 또는 $k=${frT(slipK[1])}$로 구했다.`,
+              `k=${frT(slipK[0])}; k=${frT(slipK[1])}`,
+            ],
+            `k=${k}; k=${kk}`,
+          ),
+          row(
+            `학생 을의 ${sz} 최종 성적에서 학생 갑의 ${sz} 최종 성적을 뺀 값은 $${lin(e, h)}$이다. $k=${k}$이면 이 값이 $${frT(G(k1))}$, $k=${kk}$이면 $${frT(G(k2))}$이므로, 을의 ${sz} 성적이 갑보다 ${higher ? "높은" : "낮은"} 것은 $k=${k}$이고 $k=${kk}$는 버린다.`,
+            `두 $k$의 값을 구했으나 ${sz} 성적의 대소 조건으로 버릴 값을 고르지 못했다.`,
+            [
+              `두 $k$의 값마다 두 학생의 ${sz} 최종 성적을 직접 구해 견주어도 남는 것은 $k=${k}$이다.`,
               `k=${k}`,
             ],
-            [
-              `$${gb}$를 우변으로 옮길 때 부호를 바꾸지 않았다.`,
-              `k=${frT(kSlip)}`,
-            ],
+            [`대소를 거꾸로 보아 $k=${kk}$를 남겼다.`, `k=${kk}`],
             `k=${k}`,
           ),
           row(
-            `학생 ${names[ti]}의 ${subjects[tj]} 최종 성적은 $${k}\\times ${A[ti][tj]}+\\frac{${kd - kn}}{${kd}}\\times ${B[ti][tj]}=${v}$이다.`,
+            `학생 ${names[ti]}의 ${subjects[tj]} 최종 성적은 $${k}\\times ${A[ti][tj]}+${frT(1 - k1)}\\times ${B[ti][tj]}=${v}$이다.`,
             `학생 ${names[ti]}의 ${subjects[tj]} 최종 성적을 $k$를 넣은 식으로 세웠으나 값을 끝까지 계산하지 못했다.`,
             [
               `$${B[ti][tj]}+k(${A[ti][tj]}-${B[ti][tj]})$로 계산해도 $${v}$이다.`,
@@ -1281,29 +1332,39 @@ export const m02b: readonly HighSpec[] = [
             ],
             v,
           ),
-          `$0<${k}<1$이므로 조건에 맞는다.`,
           `따라서 구하는 최종 성적은 $${v}$점이다.`,
         ],
       };
     },
-    check([a, b, who, subject, given, who2, subject2]) {
+    check([a, b, sx, sy, d, sz, sz2, word, who2, subject2]) {
       const [TA, TB] = [readTable(a), readTable(b)];
-      const find = (name: string, sub: string) => {
+      need(sz === sz2, "견주는 과목이 다릅니다.");
+      const F = (name: string, sub: string) => {
         const i = TA.rows.findIndex((r) => r.name === name);
         const j = TA.columns.indexOf(sub);
         need(i >= 0 && j >= 0, "표에 없는 학생이나 과목입니다.");
-        return [TA.rows[i].cells[j], TB.rows[i].cells[j]] as const;
+        const [ta, tb] = [TA.rows[i].cells[j], TB.rows[i].cells[j]];
+        return plus(times(E("k"), ta), times(E("1-k"), tb));
       };
-      const [ga, gb] = find(who, subject);
-      const k = solve(
-        [plus(plus(times(E("k"), ga), times(E("1-k"), gb)), E(given), -1)],
-        ["k"],
-      )[0];
-      const kv = num(rat(k));
-      need(kv > 0 && kv < 1, "k가 0과 1 사이에 있지 않습니다.");
-      const [ta, tb] = find(who2, subject2);
-      const v = int(plus(times(rat(k), ta), times(plus(n(1), rat(k), -1), tb)));
-      return res(v, [eq("k", k)], [eq("", v)]);
+      const L = plus(F("갑", sx), F("갑", sy), -1);
+      const ks = [1, -1].map(
+        (s) => solve([plus(L, times(E(d), n(s)), -1)], ["k"])[0],
+      );
+      const G = plus(F("을", sz), F("갑", sz), -1);
+      const up = word.startsWith("높");
+      const keep = ks.filter((k) => {
+        const g = num(put(G, "k", rat(k)));
+        return up ? g > 0 : g < 0;
+      });
+      need(keep.length === 1, "조건에 맞는 k가 하나가 아닙니다.");
+      const k = rat(keep[0]);
+      const v = int(put(F(who2, subject2), "k", k));
+      return res(
+        v,
+        ks.map((x) => eq("k", x)),
+        [eq("k", keep[0])],
+        [eq("", v)],
+      );
     },
   }),
   /* ── 심화중 ── */
@@ -1325,14 +1386,14 @@ export const m02b: readonly HighSpec[] = [
     args: [
       [
         [
-          [7, 6],
-          [-9, 1],
+          [1, -3],
+          [-4, -9],
         ],
         [
-          [4, 4],
-          [-5, -2],
+          [3, -2],
+          [1, 1],
         ],
-        3,
+        0,
       ],
       [
         [
@@ -1343,7 +1404,7 @@ export const m02b: readonly HighSpec[] = [
           [-4, 4],
           [-3, -3],
         ],
-        4,
+        3,
       ],
       [
         [
@@ -1369,14 +1430,14 @@ export const m02b: readonly HighSpec[] = [
       ],
       [
         [
-          [-1, 5],
-          [-1, -9],
+          [-6, 8],
+          [5, 3],
         ],
         [
-          [-1, -1],
-          [1, 3],
+          [-1, 2],
+          [-4, -2],
         ],
-        1,
+        4,
       ],
     ] as [A: M, B: M, under: number][],
     make(A: M, B: M, under: number) {
@@ -1409,6 +1470,40 @@ export const m02b: readonly HighSpec[] = [
       const g = linT([b12 - b21, 0, a12 - a21], "t", "s");
       const judge = (t: number) =>
         `$t=${t}$이면 이 값이 $${gap(t)}$${ok(t) ? "이므로 조건에 맞고" : "이므로 버리고"}`;
+      // 이항의 부호를 잘못한 값 w 도 크기 조건에 넣어 본다. 남는 값이 없으면 그 설명은 값을 낼 수 없으므로 쓰지 않는다.
+      const slip = (
+        w: number,
+        keep: number,
+        eqT: string,
+      ): [number, string][] => {
+        const surv = [keep, w].filter(ok);
+        if (!ok(w) || w === keep) return [];
+        return [
+          [
+            S(surv),
+            `${eqT}를 풀 때 이항에서 부호를 잘못하여 $t=${w}$로 구했고, 이 값이 크기 조건에 맞아 ${
+              surv.length === 2
+                ? `$${keep}+${wrap(w)}=${S(surv)}$로 계산했다.`
+                : `남는 값을 $t=${w}$ 하나로 보았다.`
+            }`,
+          ],
+        ];
+      };
+      const slips = [
+        ...slip(-t1, t2, `$${p}=${q}$`),
+        ...slip(-t2, t1, `$${p}=-(${q})$`),
+      ];
+      need(slips.length > 0, "부호를 잘못한 값이 크기 조건에 남지 않습니다.");
+      // 두 식을 모두 이항에서 부호를 잘못하고 크기 조건으로 거른 값
+      const both = [-t1, -t2].filter(ok);
+      const bothSlip: [number, string][] = both.length
+        ? [
+            [
+              S(both),
+              `두 등식을 모두 풀 때 이항에서 부호를 잘못하여 $t=${-t1}$, $t=${-t2}$로 구했고, 크기 조건에 맞는 ${both.map((t) => `$t=${t}$`).join(", ")}${both.length === 2 ? `의 합 $${S(both)}$` : ""}를 답했다.`,
+            ],
+          ]
+        : [];
       return {
         branch: ok(t1)
           ? "두 성분의 합이 0인 경우의 값을 버림"
@@ -1443,14 +1538,8 @@ export const m02b: readonly HighSpec[] = [
                 ? "절댓값이 같은 경우를 두 성분의 합이 $0$인 경우만 생각했다."
                 : "두 성분의 합이 $0$인 경우만 생각하고, 크기 조건을 확인하지 않았다.",
             ],
-            [
-              S([t1, -t2]),
-              `$${p}=-(${q})$를 풀 때 이항에서 부호를 잘못하여 $t=${-t2}$로 구했다.`,
-            ],
-            [
-              S([-t1, t2]),
-              `$${p}=${q}$를 풀 때 이항에서 부호를 잘못하여 $t=${-t1}$로 구했다.`,
-            ],
+            ...slips,
+            ...bothSlip,
             [
               t1 - t2,
               `$${p}=-(${q})$를 풀 때 이항에서 부호를 잘못하여 $t=${-t2}$로 구하고, 크기 조건도 확인하지 않았다.`,
@@ -2146,8 +2235,8 @@ export const m02b: readonly HighSpec[] = [
             pairT(x0, y0),
           ),
           pass.length
-            ? `$${pairT(x0, y0)}$이면 ${pass.map((c) => `${place(c.i + 1, c.j + 1)}`).join(", ")} 성분도 양변이 같다.`
-            : `$${pairT(x0, y0)}$이면 비교한 등식이 모두 성립한다.`,
+            ? `$x=${frT(x0)}$, $y=${frT(y0)}$이면 ${pass.map((c) => `${place(c.i + 1, c.j + 1)}`).join(", ")} 성분도 양변이 같다.`
+            : `$x=${frT(x0)}$, $y=${frT(y0)}$이면 비교한 등식이 모두 성립한다.`,
           `따라서 $x=${x0}$, $y=${frT(y0)}$이다.`,
         ],
       };
@@ -2208,10 +2297,7 @@ export const m02b: readonly HighSpec[] = [
       slots: [2, 3],
       why: "범위의 두 끝 가운데 답을 정하지 않는 끝은 조금 옮겨도 최댓값이나 최솟값이 그대로이다.",
     },
-    prompt: [
-      `두 행렬 $X$, $Y$가 $2X+Y=@$, $X-Y=@$를 만족시킨다. 행렬 $X$의 $(1, 1)$ 성분과 행렬 $Y$의 모든 성분의 합의 곱을 $f(k)$라 할 때, 실수 $k$에 대하여 $f(k)$의 @을 구하고, 그 과정을 서술하시오.`,
-      `두 행렬 $X$, $Y$가 $2X+Y=@$, $X-Y=@$를 만족시킨다. 행렬 $X$의 $(1, 1)$ 성분과 행렬 $Y$의 모든 성분의 합의 곱을 $f(k)$라 할 때, $@\\leq k\\leq @$에서 $f(k)$의 @을 구하고, 그 과정을 서술하시오.`,
-    ],
+    prompt: `두 행렬 $X$, $Y$가 $2X+Y=@$, $X-Y=@$를 만족시킨다. 행렬 $X$의 $(1, 1)$ 성분과 행렬 $Y$의 모든 성분의 합의 곱을 $f(k)$라 할 때, $@\\leq k\\leq @$에서 $f(k)$의 @을 구하고, 그 과정을 서술하시오.`,
     args: [
       [
         [
@@ -2228,7 +2314,7 @@ export const m02b: readonly HighSpec[] = [
             [-3, -4],
           ],
         ],
-        null,
+        [-3, 1],
         "최솟값",
       ],
       [
@@ -2246,7 +2332,7 @@ export const m02b: readonly HighSpec[] = [
             [-3, 7],
           ],
         ],
-        null,
+        [2, 4],
         "최댓값",
       ],
       [
@@ -2306,13 +2392,13 @@ export const m02b: readonly HighSpec[] = [
     ] as [
       A: M,
       B: (readonly (readonly [number, number])[])[],
-      range: [number, number] | null,
+      range: [number, number],
       kind: "최솟값" | "최댓값",
     ][],
     make(
       A: M,
       B: (readonly (readonly [number, number])[])[],
-      range: [number, number] | null,
+      range: [number, number],
       kind: "최솟값" | "최댓값",
     ) {
       const BT = B.map((r) => r.map(([a, b]) => linT([a, 0, b], "k", "s")));
@@ -2346,18 +2432,16 @@ export const m02b: readonly HighSpec[] = [
         (kind === "최솟값") === fa > 0,
         "볼록한 방향과 구하는 값이 맞지 않습니다.",
       );
-      const inside = !range || (range[0] <= h && h <= range[1]);
-      const near = range && !inside ? (h < range[0] ? range[0] : range[1]) : h;
+      const inside = range[0] <= h && h <= range[1];
+      const near = !inside ? (h < range[0] ? range[0] : range[1]) : h;
       const v = f(near);
       // 범위의 양 끝에서의 값만 비교한 값
-      const ends = range
-        ? (kind === "최솟값" ? Math.min : Math.max)(f(range[0]), f(range[1]))
-        : NaN;
-      need(!range || ends !== v || !inside, "끝값만 비교해도 답이 같습니다.");
-      need(
-        !range || inside || top !== v,
-        "범위를 확인하지 않아도 답이 같습니다.",
+      const ends = (kind === "최솟값" ? Math.min : Math.max)(
+        f(range[0]),
+        f(range[1]),
       );
+      need(!inside || ends !== v, "끝값만 비교해도 답이 같습니다.");
+      need(inside || top !== v, "범위를 확인하지 않아도 답이 같습니다.");
       // 흔한 오류: Y = B - X 로 구함
       const slipY = [-de, -ga];
       const fT = polyT([fa, fb, fc]);
@@ -2365,10 +2449,7 @@ export const m02b: readonly HighSpec[] = [
       const vT = frT(v);
       return {
         branch: inside ? "꼭짓점에서 구하는 값" : "범위의 끝에서 구하는 값",
-        form: range ? 1 : 0,
-        slots: range
-          ? [mat(A), mat(BT), range[0], range[1], kind]
-          : [mat(A), mat(BT), kind],
+        slots: [mat(A), mat(BT), range[0], range[1], kind],
         answer: `$${vT}$`,
         steps: [
           `두 등식을 변끼리 더하면 $3X=${mat(S.map((r) => r.map(([u, v]) => linT([u, 0, v], "k", "s"))))}$이므로 $X=${mat(XT)}$이다.`,
@@ -2398,57 +2479,42 @@ export const m02b: readonly HighSpec[] = [
             ],
             `${h},${top}`,
           ),
-          !range
+          inside
             ? row(
-                `이차항의 계수가 ${fa > 0 ? "양수" : "음수"}이므로 $f(k)$는 $k=${h}$일 때 ${kind} $${frT(top)}$을 가진다.`,
-                `완전제곱식을 얻었으나 ${kind}을 가지는 까닭을 이차항의 계수의 부호로 밝히지 못했다.`,
+                `$k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$에 들어 있고, 이차항의 계수가 ${fa > 0 ? "양수" : "음수"}이므로 $f(k)$는 $k=${h}$일 때 ${kind} $${frT(top)}$을 가진다.`,
+                `꼭짓점이 범위 안에 있음을 확인했으나 ${kind}을 가지는 까닭을 이차항의 계수의 부호로 밝히지 못했다.`,
                 [
-                  `$f(k)${sgn(-top)}=${sqT.replace(/[+-]\d+$/, "")}$이 ${fa > 0 ? "$0$ 이상" : "$0$ 이하"}이고 $k=${h}$일 때만 $0$이므로 ${kind}이 $${frT(top)}$임을 보여도 된다.`,
+                  `범위의 양 끝에서의 값 $f(${range[0]})=${frT(f(range[0]))}$, $f(${range[1]})=${frT(f(range[1]))}$와 꼭짓점의 값을 모두 비교해도 된다.`,
                   vT,
                 ],
                 [
-                  `이차항의 계수의 부호를 반대로 보아 ${kind}이 없다고 답했다.`,
-                  "없음",
+                  `꼭짓점이 범위 안에 있는 것을 보지 않고 범위의 양 끝에서의 값만 비교하여 $${frT(ends)}$을 답했다.`,
+                  frT(ends),
                 ],
                 vT,
               )
-            : inside
-              ? row(
-                  `$k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$에 들어 있고, 이차항의 계수가 ${fa > 0 ? "양수" : "음수"}이므로 $f(k)$는 $k=${h}$일 때 ${kind} $${frT(top)}$을 가진다.`,
-                  `꼭짓점의 $k$를 구했으나 범위 안에 있는지 확인하지 못했다.`,
-                  [
-                    `범위의 양 끝에서의 값 $f(${range[0]})=${frT(f(range[0]))}$, $f(${range[1]})=${frT(f(range[1]))}$와 꼭짓점의 값을 모두 비교해도 된다.`,
-                    vT,
-                  ],
-                  [
-                    `꼭짓점이 범위 안에 있는 것을 보지 않고 범위의 양 끝에서의 값만 비교하여 $${frT(ends)}$을 답했다.`,
-                    frT(ends),
-                  ],
+            : row(
+                `꼭짓점의 $k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$ 밖에 있으므로 이 범위에서 $f(k)$는 꼭짓점에 가까운 끝 $k=${near}$일 때 ${kind} $f(${near})=${vT}$를 가진다.`,
+                `꼭짓점이 범위 밖에 있음을 확인했으나 범위의 끝에서의 값을 구하지 못했다.`,
+                [
+                  `꼭짓점이 범위 밖에 있음을 확인한 뒤, 범위의 양 끝에서의 값 $f(${range[0]})=${frT(f(range[0]))}$, $f(${range[1]})=${frT(f(range[1]))}$를 비교하여 ${kind === "최솟값" ? "작은" : "큰"} 값을 골라도 된다.`,
                   vT,
-                )
-              : row(
-                  `꼭짓점의 $k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$ 밖에 있으므로 이 범위에서 $f(k)$는 꼭짓점에 가까운 끝 $k=${near}$일 때 ${kind} $f(${near})=${vT}$를 가진다.`,
-                  `꼭짓점이 범위 밖에 있음을 확인했으나 범위의 끝에서의 값을 구하지 못했다.`,
-                  [
-                    `범위의 양 끝에서의 값 $f(${range[0]})=${frT(f(range[0]))}$, $f(${range[1]})=${frT(f(range[1]))}$를 비교하여 ${kind === "최솟값" ? "작은" : "큰"} 값을 골라도 된다.`,
-                    vT,
-                  ],
-                  [
-                    `꼭짓점이 범위 밖인 것을 확인하지 않고 꼭짓점의 값 $${frT(top)}$을 답했다.`,
-                    frT(top),
-                  ],
-                  vT,
-                ),
+                ],
+                [
+                  `꼭짓점이 범위 밖인 것을 확인하지 않고 꼭짓점의 값 $${frT(top)}$을 답했다.`,
+                  frT(top),
+                ],
+                vT,
+              ),
           `따라서 $f(k)$의 ${kind}은 $${vT}$이다.`,
         ],
       };
     },
-    check(slots, form) {
+    check(slots) {
       const [a, b] = slots;
       const kind = slots[slots.length - 1];
-      const range =
-        form === 1 ? [slots[2], slots[3]].map((t) => int(E(t))) : null;
-      need(!range || range[0] < range[1], "범위가 비어 있습니다.");
+      const range = [slots[2], slots[3]].map((t) => int(E(t)));
+      need(range[0] < range[1], "범위가 비어 있습니다.");
       const A = readM(a);
       const B = readM(b);
       const X = A.map((r, i) =>
@@ -2460,8 +2526,8 @@ export const m02b: readonly HighSpec[] = [
       const g = (k: number) => num(put(f, "k", exact(k)));
       const [fa, fb] = [2, 1].map((d) => num(coef(f, "k", d)));
       const h = -fb / (2 * fa);
-      const cands = range ? [...range] : [];
-      if (!range || (range[0] <= h && h <= range[1])) cands.push(h);
+      const cands = [...range];
+      if (range[0] <= h && h <= range[1]) cands.push(h);
       const vals = cands.map(g);
       const v = kind === "최솟값" ? Math.min(...vals) : Math.max(...vals);
       need(Number.isFinite(v), "값이 없습니다.");
