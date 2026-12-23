@@ -47,7 +47,31 @@ import {
   WholeRelisten,
   WrongNotice,
 } from "./PracticeBlocks";
+import { usePracticeSignals } from "./usePracticeSignals";
+import {
+  eventFailStatus,
+  NO_SIGNAL_TRANSPORT,
+  playWithSignals,
+} from "./signalPlayback";
+import type { PracticeSignalStep } from "@/contracts/listeningPracticeSignals.contract";
 import s from "./practice.module.css";
+
+/**
+ * 판의 걸음(학생 신호 — 계약 `PRACTICE_SIGNAL_STEPS`) — 듣기 1 · 문제 n(= 틀린 수 + 1) · 다시 듣기 n(판의 라운드) ·
+ * 받아쓰기 n(= 낸 횟수 + 1). 문제풀이 단계의 안내 · 해설 칸(다시 듣기가 없는 칸)은 앞 걸음 그대로.
+ */
+function signalStepOf(
+  run: PracticeRunView | null,
+): [PracticeSignalStep, number] | null {
+  if (!run) return null;
+  if (run.phase === "listen") return ["listen", 1];
+  if (run.phase === "question") return ["question", run.wrongCount + 1];
+  if (run.phase === "practice" && run.practice)
+    return ["practice", Math.max(1, run.practice.round)];
+  if (run.phase === "dictation" && run.dictation)
+    return ["dictation", run.dictation.attempts + 1];
+  return null;
+}
 
 export interface SessionItem {
   setId: string;
@@ -155,6 +179,24 @@ export function PracticeItemFlow({
     runRef.current = view;
     setRun(view);
   }, []);
+  // 학생 신호(보고서 signals.md §5) — 운영 원천만(판 id 가 서버의 것). 판을 연 때 이미 사건이 든 판이면 «이어 하기»
+  const [resumed, setResumed] = useState(false);
+  const signals = usePracticeSignals(
+    source.signals && run
+      ? { kind: "run", id: run.runId, resume: resumed }
+      : null,
+    source.signals ?? NO_SIGNAL_TRANSPORT,
+  );
+  const signalStep = signalStepOf(run);
+  const signalStepKey = signalStep ? signalStep.join(":") : null;
+  useEffect(() => {
+    if (!signalStepKey) return;
+    const [step, round] = signalStepKey.split(":") as [
+      PracticeSignalStep,
+      string,
+    ];
+    signals.begin(step, Number(round));
+  }, [signalStepKey, signals]);
   const alive = useRef(true);
   // 실전에서 틀린 문항의 판은 다시 듣기부터 열린다(연습 서버 4차 · 최종 17) — 그때는 «틀렸습니다» 없이 첫 문장을 튼다
   const openAtRelisten = useRef(false);
@@ -190,6 +232,8 @@ export function PracticeItemFlow({
       .then(
         (view) => {
           if (cancelled) return;
+          // 판 번호는 1 에서 시작해 사건마다 오른다 — 1 이 아니면 앞서 연 판을 이어 연 것
+          setResumed(view.revision > 1);
           apply(view);
           const fresh =
             view.phase === "practice" &&
@@ -253,6 +297,12 @@ export function PracticeItemFlow({
           return view;
         } catch (reason) {
           if (!alive.current) return null;
+          if (transientFailure(reason))
+            signals.record({
+              type: "netFail",
+              what: "event",
+              status: eventFailStatus(reason),
+            });
           let again = false;
           if (isConflict(reason)) {
             const fresh = await source.getRun(current.runId).catch(() => null);
@@ -286,7 +336,7 @@ export function PracticeItemFlow({
         }
       }
     },
-    [apply, pause, source],
+    [apply, pause, signals, source],
   );
 
   /** 음원을 못 틀었다 — 다시 듣기 · 받아쓰기의 문장은 [다시 재생]이 다시 하는 길이라 한 줄만 */
@@ -329,7 +379,8 @@ export function PracticeItemFlow({
   );
 
   const listen = useCallback(
-    (resumeAt?: number) => {
+    /** `auto` — 화면이 저절로 틀었다(듣기 걸음에 들어온 때) · 단추로 다시 틀면 false */
+    (resumeAt?: number, auto = true) => {
       const view = runRef.current;
       if (!view) return;
       const total = view.audio.endMs - view.audio.startMs;
@@ -338,13 +389,18 @@ export function PracticeItemFlow({
       setRemaining(view.audio.endMs - from);
       setBlocked(false);
       setListenTrouble(null);
-      const playback = player.play(
+      const playback = playWithSignals(
+        signals,
+        player,
         source.setAudioUrl(view.setId, view.audio.assetId),
         from,
         view.audio.endMs,
-        (elapsed) => {
-          listenedTo.current = from + elapsed;
-          setRemaining(total - (from - view.audio.startMs) - elapsed);
+        {
+          auto,
+          onTick: (elapsed) => {
+            listenedTo.current = from + elapsed;
+            setRemaining(total - (from - view.audio.startMs) - elapsed);
+          },
         },
       );
       playback.done.then(
@@ -369,7 +425,7 @@ export function PracticeItemFlow({
         },
       );
     },
-    [player, sendListened, source],
+    [player, sendListened, signals, source],
   );
 
   const listenKey = run?.phase === "listen" ? run.runId : null;
@@ -402,7 +458,8 @@ export function PracticeItemFlow({
   );
 
   const playSentence = useCallback(
-    function play(at: number) {
+    /** `auto` — 화면이 저절로 틀었다(다시 듣기에 들어온 때 · «저절로» 다음 문장) */
+    function play(at: number, auto = false) {
       dropChain();
       const view = runRef.current;
       const time = view?.sentenceTimes[at];
@@ -412,46 +469,48 @@ export function PracticeItemFlow({
       const settle = () => {
         if (alive.current && playToken.current === token) setPlayingAt(null);
       };
-      player
-        .play(
-          source.setAudioUrl(view.setId, view.audio.assetId),
-          time.startMs,
-          time.endMs,
-        )
-        .done.then(
-          (ended) => {
-            settle();
-            if (!ended || !alive.current) return;
-            void markHeard(at);
-            const now = runRef.current;
-            const count = now?.sentenceTimes.length ?? 0;
-            // «저절로» — 다음 문장으로. 마지막 뒤에는 앞에 못 들은 문장이 남았으면 처음 못 들은 문장으로(원장님 2026-12-11 ·
-            // «누를 때만»의 마지막 [다음]과 같은 흐름), 다 들었으면 멈춘다
-            const heard = now?.practice?.heard ?? [];
-            const unheard = Array.from({ length: count }, (_, i) => i).filter(
-              (i) => i !== at && !heard.includes(i),
-            );
-            const next = !unheard.length
-              ? undefined
-              : at + 1 < count
-                ? at + 1
-                : unheard[0];
-            if (now?.relistenAdvance === "auto" && next !== undefined)
-              chain.current = clock.after(RELISTEN_GAP_MS, () => {
-                chain.current = null;
-                if (!alive.current || runRef.current?.phase !== "practice")
-                  return;
-                setCursor(next);
-                play(next);
-              });
-          },
-          (reason: unknown) => {
-            settle();
-            if (alive.current) void sentenceTrouble(reason);
-          },
-        );
+      playWithSignals(
+        signals,
+        player,
+        source.setAudioUrl(view.setId, view.audio.assetId),
+        time.startMs,
+        time.endMs,
+        // 통째로 듣는 문항(문장 시각 없음)은 문장 번호 없이 — 음원 전체
+        { s: view.whole ? undefined : at, auto },
+      ).done.then(
+        (ended) => {
+          settle();
+          if (!ended || !alive.current) return;
+          void markHeard(at);
+          const now = runRef.current;
+          const count = now?.sentenceTimes.length ?? 0;
+          // «저절로» — 다음 문장으로. 마지막 뒤에는 앞에 못 들은 문장이 남았으면 처음 못 들은 문장으로(원장님 2026-12-11 ·
+          // «누를 때만»의 마지막 [다음]과 같은 흐름), 다 들었으면 멈춘다
+          const heard = now?.practice?.heard ?? [];
+          const unheard = Array.from({ length: count }, (_, i) => i).filter(
+            (i) => i !== at && !heard.includes(i),
+          );
+          const next = !unheard.length
+            ? undefined
+            : at + 1 < count
+              ? at + 1
+              : unheard[0];
+          if (now?.relistenAdvance === "auto" && next !== undefined)
+            chain.current = clock.after(RELISTEN_GAP_MS, () => {
+              chain.current = null;
+              if (!alive.current || runRef.current?.phase !== "practice")
+                return;
+              setCursor(next);
+              play(next, true);
+            });
+        },
+        (reason: unknown) => {
+          settle();
+          if (alive.current) void sentenceTrouble(reason);
+        },
+      );
     },
-    [clock, dropChain, markHeard, player, sentenceTrouble, source],
+    [clock, dropChain, markHeard, player, sentenceTrouble, signals, source],
   );
 
   // 단계가 바뀌어 누른 단추가 사라지면 초점이 body 로 빠진다 — 새 단계의 머리로 옮긴다(검토 S7).
@@ -474,15 +533,22 @@ export function PracticeItemFlow({
   useEffect(() => {
     if (!relistening || !openAtRelisten.current) return;
     openAtRelisten.current = false;
-    playSentence(0);
+    playSentence(0, true);
   }, [relistening, playSentence]);
   // 문제풀이 단계의 다시 듣기 칸에 들어오면 첫 문장부터 튼다 — 칸이 이어져도(turn) 칸마다 한 번
   const relistenTurn = relistening ? run?.steps?.turn : undefined;
   useEffect(() => {
     if (relistenTurn === undefined) return;
     setCursor(0);
-    if (!runRef.current?.practice?.heard.length) playSentence(0);
+    if (!runRef.current?.practice?.heard.length) playSentence(0, true);
   }, [relistenTurn, playSentence]);
+  // 학생 신호 — 다시 듣기의 지금 문장(누름 · 이전 · 다음 · 저절로 — 문장마다 머문 시간의 경계). 통째로 듣는 문항은 문장이 없다
+  const relistenRound =
+    relistening && !run?.whole ? run?.practice?.round : undefined;
+  useEffect(() => {
+    if (relistenRound === undefined) return;
+    signals.record({ type: "sentence", s: cursor });
+  }, [relistenRound, cursor, signals]);
   useEffect(() => {
     if (!relistening) return;
     // Space 는 «다시 재생» — 초점이 단추에 있어도 그 단추를 누르지 않는다(단추는 keyup 에서 눌리니 그것도 막는다).
@@ -512,6 +578,7 @@ export function PracticeItemFlow({
   async function confirm(choice: number | null = selected) {
     if (choice === null || busy) return;
     setBusy(true);
+    signals.record({ type: "confirm", choice });
     try {
       const before = runRef.current?.answers.length ?? 0;
       const view = await send(
@@ -536,6 +603,10 @@ export function PracticeItemFlow({
 
   /** 보기를 고른다 — 수정안 · 문제풀이 단계는 고르면 바로 낸다(원장님 2026-12-14 «번호를 고르면 넘어가게») */
   function pick(choice: number) {
+    // 듣는 동안 고르는 판(수정안 · 함께 보기)은 고르는 때부터 문제 걸음 — 반응은 문항 소리 끝에서 잰다(이르면 음수)
+    const now = runRef.current;
+    if (now?.phase === "listen") signals.begin("question", now.wrongCount + 1);
+    signals.record({ type: "choose", choice });
     setSelected(choice);
     if (runRef.current?.revised || runRef.current?.steps) void confirm(choice);
   }
@@ -547,6 +618,10 @@ export function PracticeItemFlow({
     dropChain();
     player.stop();
     const turn = runRef.current?.steps?.turn;
+    // 다시 듣기 칸을 마치고 다시 풀기로 — «문제로 돌아가기»(둘째 답의 반응 기준)
+    const was = runRef.current?.steps;
+    if (was?.block?.kind === "relisten" && was.next === "retry")
+      signals.record({ type: "back" });
     try {
       const view = await send(
         { type: "next" },
@@ -578,6 +653,7 @@ export function PracticeItemFlow({
     setBusy(true);
     dropChain();
     player.stop();
+    signals.record({ type: "back" });
     try {
       await send({ type: "retry" }, { landed: (v) => v.phase === "question" });
       setSelected(null);
@@ -590,6 +666,7 @@ export function PracticeItemFlow({
 
   function exit() {
     player.stop();
+    signals.exit();
     onExit();
   }
 
@@ -646,6 +723,7 @@ export function PracticeItemFlow({
           checked={run.practice.translationOn}
           onChange={(event) => {
             const on = event.target.checked;
+            signals.record({ type: "translation", on });
             void send(
               { type: "translation", on },
               { landed: (v) => v.practice?.translationOn === on },
@@ -711,7 +789,7 @@ export function PracticeItemFlow({
             className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
             onClick={() => {
               player.unlock();
-              listen(blocked ? undefined : listenTrouble?.resumeAt);
+              listen(blocked ? undefined : listenTrouble?.resumeAt, false);
             }}
           >
             {blocked
@@ -741,7 +819,7 @@ export function PracticeItemFlow({
             className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
             onClick={() => {
               player.unlock();
-              listen(blocked ? undefined : listenTrouble?.resumeAt);
+              listen(blocked ? undefined : listenTrouble?.resumeAt, false);
             }}
           >
             {blocked
@@ -990,6 +1068,7 @@ export function PracticeItemFlow({
         onAudioFail={sentenceTrouble}
         onFailed={setFailed}
         clock={clock}
+        signals={signals}
       />
     );
   } else if (run.phase === "done" && run.result?.dictation) {

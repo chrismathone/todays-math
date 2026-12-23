@@ -7,6 +7,7 @@ import { ARCADE_GAMES, type ArcadeSummary } from "@/lib/math-arcade/types";
 import type { CrushSummary } from "@/lib/math-arcade/crush";
 import type { ArcadeSaveResult } from "@/lib/math-arcade/records";
 import { FadingMath } from "@/components/fading/FadingMath";
+import { svgDataUrl } from "@/lib/svgDataUrl";
 import { useLearningMotion } from "@/components/math-srs/LearningMotion";
 import { ArcadeGuide } from "./ArcadeGuide";
 import {
@@ -54,7 +55,7 @@ function EndHero({
   const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
   return (
     <>
-      <ArcadeSubHeader back="오락실" onBack={onLobby} crumb={crumb} />
+      <ArcadeSubHeader back="학습실" onBack={onLobby} crumb={crumb} />
       <div className={`${s.scene} ${s.endScene}`} style={boardStyle(theme)}>
         <h2 ref={heading} tabIndex={-1} className={s.endTitle}>
           한 판 끝
@@ -241,6 +242,17 @@ export function ArcadeEnd({
         : summary.game === "board"
           ? `틀린 ${summary.wrong.length}칸`
           : `틀린 ${summary.wrong.length}${info.unit} — 까닭과 함께`;
+  // 유형 이름이 있는 게임만 — 예·반례 쓰기의 이름은 단원이라 다시 적지 않는다
+  const weakLabels =
+    summary.game === "drill"
+      ? [
+          ...new Set(
+            (summary.results ?? [])
+              .filter((result) => !result.right)
+              .map((result) => result.label),
+          ),
+        ]
+      : [];
   const marks: BandCell[] = [...summary.marks];
   if (summary.game === "board" && marks.length > 0) {
     while (marks.length < summary.total) marks.push("todo");
@@ -275,6 +287,16 @@ export function ArcadeEnd({
           </span>
         ))}
       </div>
+      {weakLabels.length > 0 ? (
+        <div className={s.weakNext}>
+          <b>다음 판에 먼저 나와요</b>
+          {weakLabels.map((label) => (
+            <span key={label} className={s.statChip}>
+              <FadingMath text={label} />
+            </span>
+          ))}
+        </div>
+      ) : null}
       {boardCleared ? (
         <p className={s.allRight}>복습판을 클리어했어요</p>
       ) : null}
@@ -291,6 +313,19 @@ export function ArcadeEnd({
                 summary.game === "nextLine" && item.why.includes(item.correct);
               return (
                 <li key={`${item.id}-${i}`} className={s.review}>
+                  {item.label ? (
+                    <div className={s.reviewLabel}>
+                      <FadingMath text={item.label} />
+                    </div>
+                  ) : null}
+                  {item.svg ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- 문항의 그림(글 안에 든 SVG)
+                    <img
+                      className={s.reviewFigure}
+                      src={svgDataUrl(item.svg)}
+                      alt="문제의 그림"
+                    />
+                  ) : null}
                   <div className={s.reviewText}>
                     {blank >= 0 ? (
                       <>
@@ -320,7 +355,8 @@ export function ArcadeEnd({
                     </span>
                     {explainsAnswer ? null : (
                       <span className={s.right}>
-                        정답 <FadingMath text={item.correct} />
+                        {summary.game === "example" ? "맞는 예" : "정답"}{" "}
+                        <FadingMath text={item.correct} />
                       </span>
                     )}
                   </div>

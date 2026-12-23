@@ -29,6 +29,8 @@ const router = vi.hoisted(() => ({
   refresh: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+const hardNavigate = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/learn/hardNavigate", () => ({ hardNavigate }));
 
 import {
   LEARN_HIFI_LECTURE_IDS as L,
@@ -70,6 +72,7 @@ beforeEach(() => {
   router.replace.mockReset();
   router.push.mockReset();
   router.refresh.mockReset();
+  hardNavigate.mockReset();
   vi.stubGlobal(
     "fetch",
     async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -438,7 +441,7 @@ describe("첫 로그인 — 비밀번호 바꾸기 (/learn/password — 시안 s
     ).toBeTruthy();
     await user.click(within(bar).getByRole("button", { name: "로그아웃" }));
     await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith("/learn/login"),
+      expect(hardNavigate).toHaveBeenCalledWith("/learn/login"),
     );
     expect(calls.map((c) => `${c.method} ${c.url}`)).toStrictEqual([
       "POST /api/learn/logout",
@@ -461,12 +464,24 @@ describe("첫 로그인 — 비밀번호 바꾸기 (/learn/password — 시안 s
   it("🔴 윗줄에 학생 이름 — 반은 이 화면이 모른다(목록 API 가 준다) (D-128 ⑵ · 원장님 답 18 ①)", () => {
     // 다른 학생 아이디로 잘못 들어온 학생이 윗줄 이름으로 바로 안다 — 그러면 «나가기»
     render(<StudentPasswordForm studentName="이서준" />);
-    expect(screen.getByRole("banner").textContent).toBe(
-      "오늘 수학이서준·로그아웃",
-    );
+    expect(
+      screen
+        .getByRole("banner")
+        .textContent?.replace(
+          /^(오늘 (?:수학|영어))\d+월 \d+일 \([일월화수목금토]\)·/,
+          "$1",
+        ),
+    ).toBe("오늘 수학이서준·로그아웃");
     cleanup();
     render(<StudentPasswordForm studentName={null} />);
-    expect(screen.getByRole("banner").textContent).toBe("오늘 수학로그아웃");
+    expect(
+      screen
+        .getByRole("banner")
+        .textContent?.replace(
+          /^(오늘 (?:수학|영어))\d+월 \d+일 \([일월화수목금토]\)·/,
+          "$1",
+        ),
+    ).toBe("오늘 수학로그아웃");
   });
 
   it("학생 세션이 없으면(받은 번호 탓이 아닌 401) 학생 로그인으로", async () => {
@@ -605,7 +620,7 @@ describe("🔴 ③ 목록 (/learn — 시안 sList) — 수업한 날로 묶는�
     await renderList();
     await user.click(screen.getByRole("button", { name: "로그아웃" }));
     await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith("/learn/login"),
+      expect(hardNavigate).toHaveBeenCalledWith("/learn/login"),
     );
     expect(
       calls.some((c) => c.method === "POST" && c.url === "/api/learn/logout"),

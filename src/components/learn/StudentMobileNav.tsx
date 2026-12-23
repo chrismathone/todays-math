@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import s from "./StudentMobileNav.module.css";
 import { useStudentChrome } from "./StudentChromeContext";
 
+/**
+ * 학생 메뉴. 수학은 «수학 학습실» 하나다 — 탐험 · 도감은 학생 화면에서 걷었다(원장님 2026-12-23 «탐험/도감은 개발 화면으로
+ * 이동하고 연결시키지마» — 기록과 코드는 그대로 · 개발 화면 «수학 탐험 · 도감»).
+ */
 const tabs = [
-  { href: "/learn", label: "탐험", icon: "compass" },
-  { href: "/learn?view=collection", label: "도감", icon: "book" },
+  { href: "/learn", label: "수학 학습실", icon: "study" },
   { href: "/learn/lectures", label: "강의", icon: "play" },
   { href: "/learn/english-listening", label: "영어 듣기", icon: "headphones" },
+  // 내가 한 듣기의 기록(원장님 2026-12-23 «내 학습 란») — 영어 듣기가 열린 학생만
+  { href: "/learn/english-listening/me", label: "내 학습", icon: "chart" },
 ] as const;
 
 function TabIcon({ name }: { name: (typeof tabs)[number]["icon"] }) {
@@ -22,11 +27,20 @@ function TabIcon({ name }: { name: (typeof tabs)[number]["icon"] }) {
         <rect x="17" y="12" width="4" height="8" rx="2" />
       </svg>
     );
-  if (name === "compass")
+  if (name === "chart")
     return (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" />
+        <path d="M4 20h16" />
+        <rect x="5.5" y="11" width="3" height="6" rx="1" />
+        <rect x="10.5" y="7" width="3" height="10" rx="1" />
+        <rect x="15.5" y="4" width="3" height="13" rx="1" />
+      </svg>
+    );
+  if (name === "study")
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 6.5c-2.5-1.7-5.1-1.8-8-1v12c2.9-.8 5.5-.7 8 1 2.5-1.7 5.1-1.8 8-1v-12c-2.9-.8-5.5-.7-8 1Z" />
+        <path d="M12 6.5v12" />
       </svg>
     );
   if (name === "play")
@@ -34,13 +48,6 @@ function TabIcon({ name }: { name: (typeof tabs)[number]["icon"] }) {
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
         <path d="m10 9 5 3-5 3V9Z" />
-      </svg>
-    );
-  if (name === "book")
-    return (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 6.5c-2.5-1.7-5.1-1.8-8-1v12c2.9-.8 5.5-.7 8 1 2.5-1.7 5.1-1.8 8-1v-12c-2.9-.8-5.5-.7-8 1Z" />
-        <path d="M12 6.5v12" />
       </svg>
     );
   return (
@@ -62,16 +69,18 @@ export function StudentMobileNav({
 }) {
   const chrome = useStudentChrome();
   const actualPathname = usePathname();
-  const searchParams = useSearchParams();
   const pathname = previewPath ?? actualPathname;
-  const collection = !previewPath && searchParams.get("view") === "collection";
   const lectures =
     pathname === "/learn/lectures" ||
     pathname.startsWith("/learn/watch/") ||
     pathname.startsWith("/learn/l/");
+  const mine =
+    pathname === "/learn/english-listening/me" ||
+    pathname.startsWith("/learn/english-listening/me/");
   const english =
-    pathname === "/learn/english-listening" ||
-    pathname.startsWith("/learn/english-listening/");
+    !mine &&
+    (pathname === "/learn/english-listening" ||
+      pathname.startsWith("/learn/english-listening/"));
   if (
     pathname === "/learn/login" ||
     pathname === "/learn/password" ||
@@ -85,26 +94,25 @@ export function StudentMobileNav({
       className={`${s.nav} ${desktop ? s.desktop : ""}`}
       aria-label="학생 학습 메뉴"
       data-student-global-nav="true"
-      data-product={english ? "english" : "math"}
+      data-product={english || mine ? "english" : "math"}
     >
       {tabs
         .filter(
           (tab) =>
-            (chrome.math !== false ||
-              (tab.icon !== "compass" && tab.icon !== "book")) &&
+            (chrome.math !== false || tab.icon !== "study") &&
             (tab.icon !== "play" || chrome.enabled.includes("lectures")) &&
-            (tab.icon !== "headphones" ||
+            ((tab.icon !== "headphones" && tab.icon !== "chart") ||
               chrome.enabled.includes("english-listening")),
         )
         .map((tab) => {
           const current =
             tab.icon === "play"
               ? lectures
-              : tab.icon === "book"
-                ? collection
-                : tab.icon === "headphones"
-                  ? english
-                  : !lectures && !collection && !english;
+              : tab.icon === "headphones"
+                ? english
+                : tab.icon === "chart"
+                  ? mine
+                  : !lectures && !english && !mine;
           return (
             <Link
               key={tab.href}

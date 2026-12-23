@@ -114,6 +114,6 @@ describe("개념 · 연산 두 분류", () => {
     expect([...listed].sort()).toEqual([...ARCADE_GAME_IDS].sort());
     expect(
       ARCADE_GAME_IDS.filter((id) => ARCADE_GAMES[id].category === "calc"),
-    ).toEqual(["rain", "crush"]);
+    ).toEqual(["drill", "rain", "crush"]);
   });
 });

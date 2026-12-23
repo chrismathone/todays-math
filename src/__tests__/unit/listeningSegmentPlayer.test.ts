@@ -253,4 +253,38 @@ describe("createAudioSegmentPlayer", () => {
     player.unlock();
     expect(audio.playCalls).toHaveLength(calls);
   });
+
+  it("지켜보는 손(학생 신호) — 첫 재생까지의 지연 · 재생 중 버퍼링(waiting → playing)의 ms · 끝난 뒤에는 부르지 않는다", async () => {
+    const player = createAudioSegmentPlayer();
+    const playing = vi.fn();
+    const stall = vi.fn();
+    const { done } = player.play("/a.mp3", 0, 2000, undefined, {
+      playing,
+      stall,
+    });
+    const audio = FakeAudio.last!;
+    // 재생 약속이 풀리기 전의 waiting 은 «늦은 시작»이지 버퍼링이 아니다
+    audio.emit("waiting");
+    await vi.advanceTimersByTimeAsync(300);
+    audio.resolvePlays();
+    await Promise.resolve();
+    expect(playing).toHaveBeenCalledTimes(1);
+    expect(playing.mock.calls[0]![0]).toBeGreaterThanOrEqual(300);
+    audio.emit("playing");
+    expect(stall).not.toHaveBeenCalled();
+    audio.currentTime = 0.5;
+    audio.emit("waiting");
+    await vi.advanceTimersByTimeAsync(700);
+    audio.currentTime = 0.6;
+    audio.emit("playing");
+    expect(stall).toHaveBeenCalledTimes(1);
+    expect(stall.mock.calls[0]![0]).toBeGreaterThanOrEqual(700);
+    audio.currentTime = 2;
+    await vi.advanceTimersByTimeAsync(60);
+    await expect(done).resolves.toBe(true);
+    audio.emit("waiting");
+    audio.emit("playing");
+    expect(stall).toHaveBeenCalledTimes(1);
+    expect(playing).toHaveBeenCalledTimes(1);
+  });
 });

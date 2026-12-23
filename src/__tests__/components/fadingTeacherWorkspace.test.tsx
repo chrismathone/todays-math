@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StrictMode } from "react";
+import { arcadeCheckFixture } from "@/components/math-arcade/arcadeCheckFixture";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
 import { fadingCatalog } from "@/lib/fading/catalog";
 import { buildTeacherWireFixture } from "@/components/fading/teacher/fixture";
@@ -28,6 +29,7 @@ const setup = (fadingGate: "off" | "read" | "on") => {
       fadingGate={fadingGate}
       legacy={legacy}
       source={{ ...source, getDashboard }}
+      arcade={arcadeCheckFixture}
       preview={preview}
     />,
   );
@@ -135,10 +137,15 @@ describe("작업실 SRS 문과 탭", () => {
     await screen.findByRole("heading", { name: "이도윤" });
     fireEvent.keyDown(second, { key: "Home" });
     expect(first).toHaveFocus();
+    const last = screen.getByRole("tab", { name: "수학 학습실" });
     fireEvent.keyDown(first, { key: "End" });
-    expect(second).toHaveFocus();
-    fireEvent.keyDown(second, { key: "ArrowLeft" });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: "ArrowRight" });
     expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: "ArrowLeft" });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: "ArrowLeft" });
+    expect(second).toHaveFocus();
   });
   it("미리 보기 자료를 누를 때만 읽고 재진입에는 캐시를 쓴다", async () => {
     const { preview } = setup("on");

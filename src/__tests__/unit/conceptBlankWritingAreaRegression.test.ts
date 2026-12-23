@@ -18,7 +18,12 @@ describe("답란 공용화 전의 쪽 나눔 · 지면 코드", () => {
         key: plan.key.length,
       })),
       planSha256: createHash("sha256")
-        .update(JSON.stringify(plans))
+        // 회차(2026-12-23)는 머리에만 더한 칸이다 — 빼면 그 전의 쪽 나눔과 글자까지 같아야 한다.
+        .update(
+          JSON.stringify(plans, (key, value: unknown) =>
+            key === "round" ? undefined : value,
+          ),
+        )
         .digest("hex"),
       code: encodeSheetCode(writingAreaSelection, writingAreaBanks[mode]),
     }).toMatchSnapshot();

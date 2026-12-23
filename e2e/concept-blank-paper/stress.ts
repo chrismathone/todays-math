@@ -41,6 +41,8 @@ const header = (form: SheetHeader["form"]): SheetHeader => ({
   unitLabel: "초5 · 2-3 합동과 대칭 외 3단원",
   date: "2026-10-01",
   form,
+  // 회차 네모까지 붙은 가장 긴 머리(H1 · 2026-12-23)
+  ...(form === "recall" ? {} : { round: 8 }),
 });
 
 const concept = (i: number): ConceptEntry => ({
@@ -183,6 +185,7 @@ function tightHeader(form: SheetHeader["form"]): SheetHeader {
       "초6 · 1-3 소수의 나눗셈과 직육면체의 겉넓이와 부피 그리고 비와 비율 외 11단원",
     date: "2026-10-01",
     form,
+    ...(form === "recall" ? {} : { round: 8 }),
   };
 }
 

@@ -29,6 +29,7 @@ import {
   assessAnswerKeyRisk,
   estimateSolutionPx,
   quickAnswerBoxPx,
+  quickAnswerSpan,
 } from "@/lib/printOverflow";
 
 const problem = (over: Partial<TestPrintProblem> = {}): TestPrintProblem => ({
@@ -47,6 +48,35 @@ function withSolutions(solutions: (string | null)[]): TestPrintProblem[] {
   );
 }
 
+describe("「빠른 정답」의 긴 답은 옆 칸 번호를 덮지 않고 칸을 더 쓴다 (2026-12-23 고등 지면)", () => {
+  it("짧은 답은 한 칸 그대로다 — 1행 4개", () => {
+    for (const answer of [
+      "③",
+      "12",
+      "$-\\frac{13}{24}$",
+      "$2\\sqrt{3}$",
+      "③, ④",
+    ])
+      expect(quickAnswerSpan(answer)).toBe(1);
+  });
+  it("한 칸에 안 들어가는 식은 두 칸, 그보다 길면 한 줄을 다 쓴다", () => {
+    for (const answer of ["$y=-2x-8$", "$(3x+2)(x-2)$", "$3x^2-9x-30=0$"])
+      expect(quickAnswerSpan(answer)).toBe(2);
+    expect(quickAnswerSpan("$(4000+2000\\sqrt{2})\\,\\mathrm{cm}^{3}$")).toBe(
+      4,
+    );
+  });
+  it("글이 길어도 끊어 쓸 수 있으면 폭은 가장 긴 식이 정한다", () => {
+    expect(quickAnswerSpan("결합법칙을 써서 차례를 바꾼다")).toBe(1);
+    expect(quickAnswerSpan("⑴ $x=1$ ⑵ $y=-2x-8$ ⑶ $3$")).toBe(2);
+  });
+  it("칸이 모자라면 다음 줄로 넘어가므로 상자 높이 어림도 그 줄을 센다", () => {
+    const wide = "$y=-2x-8$";
+    expect(quickAnswerBoxPx(["1", "2", "3", wide])).toBeGreaterThan(
+      quickAnswerBoxPx(["1", "2", "3", "4"]),
+    );
+  });
+});
 describe("[적대③-C] 「빠른 정답」 상자가 1쪽 해설 칸을 얼마나 먹는가", () => {
   const plain = (n: number) => Array.from({ length: n }, (_, i) => `${i % 5}`);
 

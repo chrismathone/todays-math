@@ -63,7 +63,7 @@ const createEngine = (arcade: boolean) =>
     gain: LEARNING_SOUND_GAIN,
   });
 
-/** 학생 수학 경계의 context. 오락실에서만 추가 음원을 고른다. */
+/** 학생 수학 경계의 context. 학습실에서만 추가 음원을 고른다. */
 export function LearningSoundsProvider({
   children,
   arcade = false,

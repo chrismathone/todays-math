@@ -31,7 +31,7 @@ import {
   type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import paper from "./reportPaper.module.css";
 
 type Tab = "homework" | "templates" | "check" | "items";
@@ -348,7 +348,7 @@ export function PracticeTeacher({
           onClassA4={(homeworkId, students) =>
             setClassA4({ homeworkId, students })
           }
-          onPrintSheet={(sheet, title, headline) =>
+          onPrintSheet={(sheet, title, headline, startDate) =>
             print(
               [
                 <div
@@ -362,6 +362,7 @@ export function PracticeTeacher({
                   </p>
                   <CheckGrid
                     sheet={sheet}
+                    startDate={startDate}
                     withPass={sheet.dictationScope !== "none"}
                     lateRows={new Set()}
                   />

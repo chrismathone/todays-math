@@ -3,7 +3,6 @@
 import { expect, it, vi } from "vitest";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
-import { SUPPORTED_GRADES } from "@/contracts/supportedGrades";
 import {
   highReasoningAdoptionRequestSchema,
   reasoningAdoptionRequestSchema,
@@ -104,9 +103,9 @@ it("선수 개념은 중등 은행이나 고등 조회처에 실제로 있고 �
   );
 });
 
-it("고등 추론은 공개 학년 · 운영 등록부 · 요청 계약 · 출제 자격 어디에도 들어가지 않는다", () => {
+// 고등 과목은 2026-12-23 에 고르는 목록에 열렸다(원장님). 추론 유형은 따로 연다 — 아래는 그대로 닫혀 있다.
+it("고등 추론은 운영 등록부 · 요청 계약 · 출제 자격 어디에도 들어가지 않는다", () => {
   validateStudyFamilies(HIGH_REASONING_STUDY_FAMILIES);
-  expect(SUPPORTED_GRADES as readonly string[]).not.toContain("공통수학1");
   expect(
     REASONING_STUDY_FAMILIES.some((f) => f.id.startsWith("reasoning-h")),
   ).toBe(false);

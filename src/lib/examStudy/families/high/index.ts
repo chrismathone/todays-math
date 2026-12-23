@@ -19,6 +19,7 @@ import { p13 } from "./common1/p13";
 import { equationLessons } from "./common1/equations";
 import { rootLessons } from "./common1/roots";
 import { quadraticLessons } from "./common1/quadratics";
+import { cubicLessons } from "./common1/cubics";
 import { x01 } from "./common1/x01";
 import { x02 } from "./common1/x02";
 import { x03 } from "./common1/x03";
@@ -60,6 +61,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...equationLessons,
   ...rootLessons,
   ...quadraticLessons,
+  ...cubicLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
 export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05];

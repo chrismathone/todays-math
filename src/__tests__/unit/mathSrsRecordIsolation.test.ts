@@ -88,6 +88,8 @@ const ALLOWED = [
   "src/components/math-srs/",
   "src/components/math-explorers/",
   "src/lib/fading/", // «오늘의 기억» 새 앱의 학생 라우트(2026-10-06) — 본인의 기록에 새 칸만 읽고 쓴다
+  // 수학 학습실 학생 화면(2026-12-23) — 로그인한 학생 본인의 기록을 읽기만 한다(지금 배우는 단원 · 길잡이). 쓰지 않는다.
+  "src/lib/math-arcade/studentArcade.ts",
   "src/app/api/learn/",
   "src/app/api/classes/[id]/math-srs/",
   "src/app/api/math-srs/",

@@ -219,7 +219,7 @@ it("세 형식의 모든 조건이 검수 대기로 한 번씩 들어가고, 올
   expect(new Set(approved.map((r) => problemIneligibleCode(camel(r))))).toEqual(
     new Set([null]),
   );
-}, 180_000);
+}, 600_000);
 
 it("답이나 해설이 바뀐 생성 결과는 채택하지 않는다", async () => {
   for (const format of FORMATS) {

@@ -16,6 +16,17 @@ export interface SegmentPlayback {
 
 export type SegmentFailure = "blocked" | "error" | "stalled" | "paused";
 
+/**
+ * 재생을 지켜보는 손(학생 신호 — `usePracticeSignals` · 보고서 signals.md §5). 재생기는 부르기만 하고 결과를 기다리지 않는다.
+ * 끝 · 끊김 · 실패는 `done` 으로 알 수 있어 여기 없다.
+ */
+export interface SegmentWatch {
+  /** 소리가 처음 났다 — `delayMs` = 요청(`play`)에서 첫 재생까지 */
+  playing?(delayMs: number): void;
+  /** 재생 중 버퍼링이 끝났다 — 소리가 멈춰 기다린 ms(`waiting` → `playing`) */
+  stall?(ms: number): void;
+}
+
 export class SegmentPlayError extends Error {
   constructor(
     readonly kind: SegmentFailure,
@@ -37,6 +48,8 @@ export interface SegmentPlayer {
     startMs: number,
     endMs: number,
     onTick?: (elapsedMs: number) => void,
+    /** 지켜보는 손 — 없어도 된다(시험의 가짜 재생기는 부르지 않을 수 있다) */
+    watch?: SegmentWatch,
   ): SegmentPlayback;
   stop(): void;
   /** 누름 안에서 불러 소리를 깨운다 — 폰 브라우저는 누름 밖의 첫 재생을 막는다. 한 번 깨면 다시 하지 않는다. */
@@ -117,8 +130,9 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
       }
     },
     rate: () => speed,
-    play(url, startMs, endMs, onTick) {
+    play(url, startMs, endMs, onTick, watch) {
       plays++;
+      const requested = performance.now();
       const a = element();
       a.pause();
       current?.finish(false);
@@ -127,6 +141,22 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
         let timer: ReturnType<typeof setTimeout> | null = null;
         let lastAt = -1;
         let lastMoved = 0;
+        // 버퍼링이 시작된 때(지켜보는 손이 있을 때만 잰다)
+        let waitingSince: number | null = null;
+        const onWaiting = () => {
+          if (current === own && waitingSince === null)
+            waitingSince = performance.now();
+        };
+        const onPlaying = () => {
+          if (current !== own || waitingSince === null) return;
+          const ms = performance.now() - waitingSince;
+          waitingSince = null;
+          try {
+            watch?.stall?.(ms);
+          } catch {
+            // 지켜보는 손의 잘못이 재생을 멈추지 않는다
+          }
+        };
         const cleanup = () => {
           if (timer) clearTimeout(timer);
           timer = null;
@@ -135,6 +165,8 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
           a.removeEventListener("error", onError);
           a.removeEventListener("stalled", check);
           a.removeEventListener("pause", check);
+          a.removeEventListener("waiting", onWaiting);
+          a.removeEventListener("playing", onPlaying);
           if (current === own) current = null;
         };
         const own = {
@@ -192,6 +224,15 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
               a.addEventListener("timeupdate", check);
               a.addEventListener("stalled", check);
               a.addEventListener("pause", check);
+              if (watch) {
+                try {
+                  watch.playing?.(performance.now() - requested);
+                } catch {
+                  // 지켜보는 손의 잘못이 재생을 멈추지 않는다
+                }
+                a.addEventListener("waiting", onWaiting);
+                a.addEventListener("playing", onPlaying);
+              }
               check();
             },
             () => {

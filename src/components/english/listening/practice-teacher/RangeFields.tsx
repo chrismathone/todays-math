@@ -11,6 +11,7 @@ import type {
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
 import type { PracticeTemplateSettings } from "@/contracts/listeningPracticeHttp.contract";
+import { homeworkStartTypes } from "@/lib/english/listening/practice/homework";
 import {
   GRADES,
   KIND_LONG,
@@ -24,7 +25,7 @@ import {
   weekdayChar,
 } from "./model";
 import { Field, Seg } from "./parts";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export type AfterRounds = PracticeTemplateSettings["afterRounds"];
 export interface RangeValue {
@@ -32,7 +33,8 @@ export interface RangeValue {
   grade: ListeningPracticeGrade;
   /** «2025-1» */
   start: string;
-  type: string;
+  /** 하나는 늘 있다 · 이름 목록의 차례 */
+  types: readonly string[];
   kind: ListeningPracticeSetKind;
   after: AfterRounds;
 }
@@ -40,7 +42,7 @@ export const EMPTY_RANGE: RangeValue = {
   scope: "round",
   grade: "middle1",
   start: "2025-1",
-  type: "detail",
+  types: ["detail"],
   kind: "original",
   after: "nextLevel",
 };
@@ -63,7 +65,10 @@ export function rangeSettings(value: RangeValue): RangeSettings {
           ? { mode: "round", grade: value.grade, year, round }
           : {
               mode: "type",
-              type: value.type as never,
+              type: value.types[0] as never,
+              ...(value.types.length > 1
+                ? { types: [...value.types] as never }
+                : {}),
               grades: [value.grade],
             },
     kind: value.kind,
@@ -89,7 +94,7 @@ export function rangeOf(
         ...rest,
         scope: "type",
         grade: start.grades[0] ?? base.grade,
-        type: start.type,
+        types: homeworkStartTypes(start),
       };
 }
 
@@ -180,19 +185,26 @@ export function RangeFields({
               </select>
             </Field>
           ) : (
-            <Field label="유형" htmlFor={`${id}-type`}>
-              <select
-                id={`${id}-type`}
-                className={s.select}
-                value={value.type}
-                onChange={(e) => set({ type: e.target.value })}
-              >
+            <Field label="유형 · 여러 개를 고를 수 있습니다" span>
+              <div role="group" aria-label="유형" className={s.typePicks}>
                 {TYPES.map((t) => (
-                  <option key={t} value={t}>
+                  <button
+                    key={t}
+                    type="button"
+                    className={s.typePick}
+                    aria-pressed={value.types.includes(t)}
+                    // 마지막 하나는 끄지 않는다 — 유형이 없는 «유형만» 과제는 없다
+                    onClick={() => {
+                      const next = TYPES.filter(
+                        (x) => value.types.includes(x) !== (x === t),
+                      );
+                      if (next.length) set({ types: next });
+                    }}
+                  >
                     {typeLabel(t)}
-                  </option>
+                  </button>
                 ))}
-              </select>
+              </div>
             </Field>
           )}
           {allowNone ? grades : null}

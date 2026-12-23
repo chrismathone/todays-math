@@ -62,6 +62,18 @@ export function takeByLevel<
   });
 }
 
+/** `round` 회차의 몫 — 앞 회차들이 가져간 것을 빼고 같은 규칙으로 뽑는다. 1회는 `takeByLevel` 그대로. */
+function takeRound<
+  T extends { level: (typeof LEVEL_ORDER)[number]; section?: string },
+>(items: readonly T[], counts: LevelCounts, round: number): T[] {
+  let rest = items;
+  for (let r = 1; r < round; r++) {
+    const used = new Set(takeByLevel(rest, counts));
+    rest = rest.filter((x) => !used.has(x));
+  }
+  return takeByLevel(rest, counts);
+}
+
 /** A(완전 백지) 채점표에 실을 수 있는 개념 — 사례 문항(`givenCase`)이 아닌 것. */
 export const recallable = (concept: ConceptEntry) => !concept.givenCase;
 
@@ -114,11 +126,14 @@ export function composeSheets(
     figures: stock.flatMap((s) => s.figures),
   };
   const all = <K extends keyof typeof pool>(k: K) => pool[k];
+  // 회차는 형식 · 줄마다 따로 센다. A(완전 백지)는 학생 지면이 소단원 이름뿐이라 회차와 상관없다.
+  const round = selection.round ?? 1;
   const header = (form: SheetHeader["form"]): SheetHeader => ({
     title: selection.title?.trim() || defaultTitle(sections),
     unitLabel: unitLabel(sections),
     date: selection.date ?? null,
     form,
+    ...(form === "recall" ? {} : { round }),
   });
 
   return selection.forms.flatMap(
@@ -156,11 +171,12 @@ export function composeSheets(
             {
               form,
               header: header(form),
-              terms: takeByLevel(
+              terms: takeRound(
                 all("concepts").filter((c) => conceptSupportsForm(c, "term")),
                 counts,
+                round,
               ),
-              ox: takeByLevel(all("ox"), extras),
+              ox: takeRound(all("ox"), extras, round),
             },
           ];
         case "cloze":
@@ -168,19 +184,21 @@ export function composeSheets(
             {
               form,
               header: header(form),
-              sentences: takeByLevel(
+              sentences: takeRound(
                 all("concepts").filter((c) => conceptSupportsForm(c, "cloze")),
                 counts,
+                round,
               ),
-              apply: takeByLevel(all("apply"), extras),
+              apply: takeRound(all("apply"), extras, round),
             },
           ];
         case "map": {
           // 대단원마다 지도 한 장, 가지는 여섯까지 — 넘치면 같은 대단원의 다음 지도로.
           const chosen = new Set(
-            takeByLevel(
+            takeRound(
               all("concepts").filter((c) => conceptSupportsForm(c, "map")),
               counts,
+              round,
             ).map((c) => c.id),
           );
           const byChapter = new Map<string, ConceptEntry[]>();
@@ -218,7 +236,7 @@ export function composeSheets(
             : [];
         }
         case "figure": {
-          const figures = takeByLevel(all("figures"), counts);
+          const figures = takeRound(all("figures"), counts, round);
           return figures.length
             ? [{ form, header: header(form), figures }]
             : [];

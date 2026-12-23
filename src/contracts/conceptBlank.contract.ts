@@ -365,6 +365,9 @@ export const conceptBlankPickSchema = z.strictObject({
 });
 export type ConceptBlankPick = z.infer<typeof conceptBlankPickSchema>;
 
+/** 회차 상한 — 화면의 단추 수이기도 하다. */
+export const CONCEPT_BLANK_ROUND_MAX = 8;
+
 const conceptBlankSelectionBaseSchema = z.strictObject({
   sections: z.array(sectionKeySchema).min(1).max(60),
   forms: z
@@ -385,6 +388,11 @@ const conceptBlankSelectionBaseSchema = z.strictObject({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
   pick: z.array(conceptBlankPickSchema).min(1).max(2000).optional(),
+  /**
+   * 회차(원장님 2026-12-23) — 2 면 1회에 나온 문항을 빼고 이어서 뽑는다. 없으면 1회(지금까지의 주소 · 자료 그대로).
+   * 🔴 이 칸을 모르는 옛 배포판은 2회부터의 주소 · 저장 자료를 못 연다(strictObject).
+   */
+  round: z.number().int().min(1).max(CONCEPT_BLANK_ROUND_MAX).optional(),
 });
 function validateExactSelection(
   value: z.infer<typeof conceptBlankSelectionBaseSchema>,
@@ -393,6 +401,8 @@ function validateExactSelection(
   if (!value.pick) return; // Existing selection bytes and behavior remain unchanged.
   const issue = (message: string, path: (string | number)[] = ["pick"]) =>
     ctx.addIssue({ code: "custom", message, path });
+  if ((value.round ?? 1) > 1)
+    issue("직접 고른 문항은 회차를 나누지 않습니다.", ["round"]);
   const formSet = new Set(value.forms.map((f) => f.form));
   if (formSet.size !== value.forms.length)
     issue("정확한 선택의 형식을 중복 지정할 수 없습니다.", ["forms"]);
@@ -502,6 +512,8 @@ export type SheetHeader = {
   unitLabel: string;
   date: string | null;
   form: ConceptBlankForm;
+  /** 제목 옆에 찍는 회차 — 회차로 갈리지 않는 지면(직접 고른 문항 · 완전 백지)에는 없다. */
+  round?: number;
 };
 
 /** 형식 하나 = 학생지 한 벌 + 채점표 한 벌. 쪽 나누기는 지면 쪽이 한다. */

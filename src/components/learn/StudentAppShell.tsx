@@ -23,11 +23,11 @@ export function StudentAppShell({
 }: {
   student: Pick<StudentSession, "name">;
   enabled?: readonly StudentOptionalMenu[];
-  /** 수학 메뉴(탐험 · 도감)를 보이나 — 영어만 하는 학생은 `false` */
+  /** 수학 메뉴(수학 학습실)를 보이나 — 영어만 하는 학생은 `false` */
   math?: boolean;
   preview?: boolean;
   previewPath?: string;
-  /** 미리보기 전용 — 메뉴 단추(탐험 · 도감 · 영어 듣기)를 숨긴다(듣기 시연 계정 · 2026-12-14) */
+  /** 미리보기 전용 — 메뉴 단추(수학 학습실 · 영어 듣기)를 숨긴다(듣기 시연 계정 · 2026-12-14) */
   hideNav?: boolean;
   children: ReactNode;
 }) {

@@ -45,7 +45,7 @@ export const LEARNING_SOUND_FILES = {
   },
 } as const;
 
-/** 오락실을 여는 공급자에서만 받는 추가 효과음. */
+/** 학습실을 여는 공급자에서만 받는 추가 효과음. */
 export const ARCADE_SOUND_FILES = {
   "arcade-ready": {
     url: "/audio/math-learning/arcade-ready.wav",
