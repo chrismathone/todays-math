@@ -140,7 +140,13 @@ export const c28b: readonly HighSpec[] = [
           : [v - 2, "그래프가 $x$축에 접하면 부등식이 성립하지 않는다고 보고 판별식이 $0$인 두 끝을 뺐다."],
         strict ? [v + 3, `판별식이 $0$인 두 끝과 $k=${p}$를 모두 넣었다.`] : [v - 1, `판별식이 $0$인 두 끝을 빼고 $k=${p}$를 넣었다.`],
         [countBelow(h.times(h).minus(K.minus(p).times(4 * c)), strict, p),"$\\dfrac{D}{4}$를 세우면서 $4$를 곱한 항을 그대로 두었다."],
-        [countBelow(K.plus(q).times(K.plus(q)).minus(K.minus(p).times(c)), strict, p),"일차항의 계수에서 $k$의 값에 더하는 수의 부호를 바꾸었다."],
+        // 부호를 바꾼 일차항의 계수가 k=p 에서 0 이 되면, 그 풀이로는 k=p 에서 좌변이 상수 c 가 되어 c 의 부호로 k=p 를 정한다.
+        p + q === 0 && (strict ? c > 0 : c >= 0)
+          ? [
+              countBelow(K.plus(q).times(K.plus(q)).minus(K.minus(p).times(c)), strict, p) + 1,
+              `일차항의 계수에서 $k$의 값에 더하는 수의 부호를 바꾸어 일차항의 계수를 $-2${K.plus(q).par}$로 보았고, 그러면 $k=${p}$일 때 좌변이 $${c}$이 되어 성립하므로 $k=${p}$도 넣었다.`,
+            ]
+          : [countBelow(K.plus(q).times(K.plus(q)).minus(K.minus(p).times(c)), strict, p), "일차항의 계수에서 $k$의 값에 더하는 수의 부호를 바꾸었다."],
         [countBelow(K.times(K).minus(q * q).minus(K.minus(p).times(c)), strict, p),`$${h.par}^2$을 $k^2-${q * q}$로 잘못 전개하였다.`],
         [hi - lo, `정수의 개수를 $${hi}-${wrapN(lo)}$로 세어 하나를 빠뜨렸다.`],
         [countBelow(h.times(h).plus(K.minus(p).times(c)), strict, p),`$${c === 1 ? "" : c}${K.minus(p).par}$를 빼야 하는데 더하였다.`],
