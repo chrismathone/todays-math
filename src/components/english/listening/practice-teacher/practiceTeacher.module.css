@@ -830,6 +830,16 @@
 .root .grid .m b {
   font-weight: 750;
 }
+/* 화면의 검사표 — 학생 이름 칸 오른쪽 · 끝의 요약 칸 사이에 세로선, 요약 값은 가운데(원장님 2026-12-23).
+   인쇄 지면(landGrid)은 그대로 둔다. */
+.root:not(.landGrid) .grid .nmH,
+.root:not(.landGrid) .grid .nm {
+  border-right: 1px solid var(--pt-track);
+}
+.root:not(.landGrid) .grid .m {
+  border-left: 1px solid var(--pt-track);
+  text-align: center;
+}
 .root .grid .m small {
   margin-left: 4px;
   color: var(--pt-muted);
