@@ -175,8 +175,19 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 검산이 던진다(공개한 판의 검산은 그대로). 만들기의 `test`와 같은 조건을 인쇄된 글로 한 번 더 지킨다.
    */
   guard?(slots: string[]): boolean;
+  /**
+   * 고를 때만 쓰는 판(검토 뒤 보기만 고칠 때 — HC10104 89047474a 재검토). 고르는 일은 객관식 정답 번호를 세어
+   * 후보를 견주므로(`pickMore`), 보기를 고치면 이 유형과 뒤에 고르는 유형들의 조건이 함께 바뀐다. 이미 낸 조건을
+   * 그대로 두려고 고치기 전의 오답(`wrong`) · 손질(`patch`) · 만들기(`make`, 새 구조)를 여기 옮겨 두면, 고를 때만
+   * 그것으로 정답 번호를 센다. 낸 문항은 고친 판으로 나간다. 옮겨 둔 칸만 바뀐다.
+   */
+  pickAs?: {
+    wrong?(...args: A): readonly Wrong[];
+    patch?(item: HighCase, ...args: A): HighCase;
+    make?(...args: A): HighCase;
+  };
 };
-export const marked = (m: Marked): MethodMark => ({
+export const marked =(m: Marked): MethodMark => ({
   full: m[0],
   partial: m[1],
   alternative: m[2],

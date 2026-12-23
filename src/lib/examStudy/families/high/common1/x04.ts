@@ -34,6 +34,19 @@ const turn = { patch: (item: HighCase, ...args: unknown[]) => aim(item, seat(arg
 /** 답이 양수인 객관식에서 음수인 오답을 걷고 정답 자리를 돌린다(풀지 않고 지울 수 있는 보기를 두지 않는다). */
 const positive = (item: HighCase, ...args: unknown[]) =>
   aim({ ...item, wrong: (item.wrong ?? []).filter((w) => Number(w[0]) > 0) }, seat(args));
+/** product-from-gap-and-squares 의 실제 잘못(89047474a 의 오답 — 고른 조건을 그대로 두는 데에도 쓴다) */
+const gapWrong = (d: number, Q: number): Wrong[] => {
+  const m = (Q - d * d) / 2;
+  return [
+    [-2 * m, "이항할 때 부호를 바꾸지 않았고 $2$로 나누지도 않았다."],
+    ...(d % 2 === 0
+      ? [
+          [Q / 2 - d * d, "$x^2+y^2$만 $2$로 나누고 $(x-y)^2$은 나누지 않았다."] as Wrong,
+          [Q - (d * d) / 2, "$(x-y)^2$만 $2$로 나누고 $x^2+y^2$은 나누지 않았다."] as Wrong,
+        ]
+      : []),
+  ];
+};
 const evens = (a: number, b: number) => span(a, b).filter((v) => v % 2 === 0);
 /** 공개한 naturals 유형의 풀이와 같이 p²+pq+q²=N인 차 (p, q)와 그때의 a */
 const gapRows = (s: number, N: number) =>
@@ -103,16 +116,27 @@ export const x04: HighExpansion = {
       wrong: (d, Q) => {
         const m = (Q - d * d) / 2;
         return [
-          [-2 * m, "이항할 때 부호를 바꾸지 않았고 $2$로 나누지도 않았다."] as Wrong,
-          ...(d % 2 === 0
+          ...gapWrong(d, Q),
+          // 곱이 양수인 갈래는 음수 보기를 걷으므로(아래 patch) 모자라는 보기를 채울 실제 잘못 둘을 뒤에 둔다.
+          ...(m > 0
             ? [
-                [Q / 2 - d * d, "$x^2+y^2$만 $2$로 나누고 $(x-y)^2$은 나누지 않았다."] as Wrong,
-                [Q - (d * d) / 2, "$(x-y)^2$만 $2$로 나누고 $x^2+y^2$은 나누지 않았다."] as Wrong,
+                [Q + d * d, "제곱의 합에 차의 제곱을 더하고 $2$로 나누지도 않았다."] as Wrong,
+                [4 * m, "곱의 두 배를 구한 뒤 $2$로 나누지 않고 $2$를 곱했다."] as Wrong,
               ]
             : []),
         ];
       },
-      patch: (item, ...args) => signSafe(item, seat(args)),
+      // 곱의 부호는 발문의 Q와 d²을 견주면 정해진다. 곱이 양수인 문항에서 음수 보기(정답과 부호만 다른 값 · ± 짝)는
+      // 풀지 않고 지워져 걷는다(89047474a 재검토 3: 7 · 9 · 11 · 14). 곱이 음수인 문항은 그대로 둔다.
+      patch: (item, ...args) =>
+        (args[1] as number) > (args[0] as number) ** 2
+          ? positive(item, ...args)
+          : signSafe(item, seat(args)),
+      // 고른 조건은 89047474a 그대로 둔다(고칠 때 보기만 바꾼다).
+      pickAs: {
+        wrong: gapWrong,
+        patch: (item, ...args) => signSafe(item, seat(args)),
+      },
     }),
     "volume-gap-of-two-cubes": more<[number, number]>({
       domain: "두 변의 차 d는 1~7, 넓이 m은 1~30",

@@ -32,6 +32,13 @@ import {
   vague,
 } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+
+const CHOICE_MARKS = ["①", "②", "③", "④", "⑤"];
+const span2 = (lo: number, hi: number) =>
+  Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).flatMap((x) =>
+    Array.from({ length: hi - lo + 1 }, (_, j) => [x, lo + j] as [number, number]),
+  );
 
 const v1 = highItemFamilies();
 const wide = highExpansionFamilies();
@@ -352,6 +359,55 @@ describe("확장 문항", () => {
     for (const { f } of xDrafts)
       if (f.formats[0] === "객관식")
         for (const x of f.high.notes.values()) expect(x.distractors, f.id).toHaveLength(4);
+  });
+  it("fourth-power-gap-with-order 의 오답은 모두 설명대로 계산한 값이다(HC10104 89047474a 재검토 1 · 2)", () => {
+    // 설명마다 두 수 x, y로 다시 계산한다(만드는 쪽의 식을 쓰지 않는다).
+    const by: Record<string, (x: number, y: number) => number> = {
+      "$|x|<|y|$를 쓰지 않고 $x+y$를 양수로 골랐다.": (x, y) => -(x * x + y * y) * (x + y) * (x - y),
+      "$x^2+y^2$ 대신 $(x+y)^2$의 값을 곱했다.": (x, y) => (x + y) ** 3 * (x - y),
+      "$x-y$ 대신 $(x-y)^2$의 값을 곱했다.": (x, y) => (x * x + y * y) * (x + y) * (x - y) ** 2,
+      "$x+y$ 대신 $(x+y)^2$의 값을 곱했다.": (x, y) => (x * x + y * y) * (x + y) ** 2 * (x - y),
+      "$x^2+y^2$ 대신 $(x-y)^2$의 값을 곱했다.": (x, y) => (x - y) ** 3 * (x + y),
+      "$x^2+y^2$ 대신 $(x+y)^2+(x-y)^2$의 값을 곱했다.": (x, y) =>
+        ((x + y) ** 2 + (x - y) ** 2) * (x + y) * (x - y),
+      "$x^2-y^2=(x+y)(x-y)$에서 $x+y$를 빠뜨렸다.": (x, y) => (x * x + y * y) * (x - y),
+      "$x^2-y^2=(x+y)(x-y)$에서 $x-y$를 빠뜨렸다.": (x, y) => (x * x + y * y) * (x + y),
+      "$x^2-y^2=(x+y)(x-y)$에서 $x+y$와 $x-y$를 곱하지 않고 더했다.": (x, y) =>
+        (x * x + y * y) * (x + y + (x - y)),
+    };
+    const pairOfQm = (Q: number, m: number) =>
+      span2(-20, 20).filter(([x, y]) => x > y && Math.abs(x) < Math.abs(y) && x * x + y * y === Q && x * y === m);
+    const bad: string[] = [];
+    // 고를 수 있는 모든 조건에서 만든 오답(걸러 낸 뒤)
+    const s = wide.find((f) => f.high.spec.key === "fourth-power-gap-with-order")!.high.spec;
+    let seen = 0;
+    for (const a of s.more!.each()) {
+      const [Q, m] = a as [number, number];
+      const [[x, y]] = pairOfQm(Q, m);
+      for (const [w, why] of s.make(Q, m).wrong ?? []) {
+        seen++;
+        if (!by[why]) bad.push(`모르는 설명 ${why}`);
+        else if (by[why](x, y) !== Number(w)) bad.push(`${Q},${m} ${why} ${w} ≠ ${by[why](x, y)}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+    // 낸 문항의 보기와 오답 설명
+    for (const { f, items } of xDrafts) {
+      if (f.high.spec.key !== "fourth-power-gap-with-order") continue;
+      f.high.spec.args.forEach((a, i) => {
+        const [Q, m] = a as [number, number];
+        const [[x, y]] = pairOfQm(Q, m);
+        const { choices } = parseProblemContent(items[i].content);
+        const note = [...f.high.notes.values()][i];
+        for (const d of note.distractors) {
+          const k = CHOICE_MARKS.indexOf(d.slice(0, 1));
+          const why = d.slice(2);
+          const v = Number(String(choices[k]).replaceAll("$", "").trim());
+          if (!by[why] || by[why](x, y) !== v) bad.push(`${f.id} ${Q},${m} ${d} 보기 ${v}`);
+        }
+      });
+    }
+    expect(bad).toEqual([]);
   });
   it("«같은 수» 열쇠를 쓰는 차시(HC10104부터)는 차시 전체에서 같은 수의 열쇠가 겹치지 않고 실수가 아닌 조건이 없다(HC10104 검토)", () => {
     const bad: string[] = [];

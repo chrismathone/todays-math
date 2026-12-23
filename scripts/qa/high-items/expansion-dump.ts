@@ -93,13 +93,17 @@ async function main() {
         const m = x.more[s.key];
         if (!m || m.count === 0) continue;
         const wide = widen(s, m);
-        const args = run(wide, s.args, (a) => passes(x.lesson, wide, a), (a) => passes(x.lesson, s, a));
+        // index.ts 와 같게: 고를 때만 `More.pickAs`(고치기 전의 판)로 정답 번호를 센다.
+        const pick = m.pickAs ? widen(s, { ...m, ...m.pickAs } as typeof m) : wide;
+        const args = run(pick, s.args, (a) => passes(x.lesson, pick, a), (a) => passes(x.lesson, s, a));
         if (args.length) fams.push(createHighItemFamily(x.lesson, { ...wide, args }, highFamilyId(x.lesson, s)));
       }
     };
     const fresh = () => {
       for (const s of x.extra) {
-        const args = run(s, [], (a) => passes(x.lesson, s, a));
+        const old = s.more?.pickAs?.make;
+        const pick: HighSpec = old ? { ...s, make: old as HighSpec["make"] } : s;
+        const args = run(pick, [], (a) => passes(x.lesson, pick, a));
         if (args.length) fams.push(createHighItemFamily(x.lesson, { ...s, args }));
       }
     };

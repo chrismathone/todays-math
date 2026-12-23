@@ -176,11 +176,13 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         // count 0: 늘릴 조건이 남지 않아 늘리지 않는 유형(설명은 그 more에 적는다).
         if (!m || m.count === 0) continue;
         const wide = widen(s, m);
+        // 고를 때만 고치기 전의 오답 · 손질로 정답 번호를 센다(`More.pickAs` — 낸 조건을 그대로 둔다).
+        const pick = m.pickAs ? widen(s, { ...m, ...m.pickAs } as typeof m) : wide;
         const args = pickMore(
-          wide,
+          pick,
           s.args,
           taken,
-          (a) => passes(lesson, wide, a),
+          (a) => passes(lesson, pick, a),
           places,
           (a) => passes(lesson, s, a),
           lessonSame,
@@ -198,11 +200,13 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
       for (const s of extra) {
         if (s.args.length || !s.more)
           throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
+        const old = s.more.pickAs?.make;
+        const pick: HighSpec = old ? { ...s, make: old as HighSpec["make"] } : s;
         const args = pickMore(
-          s,
+          pick,
           [],
           taken,
-          (a) => passes(lesson, s, a),
+          (a) => passes(lesson, pick, a),
           places,
           undefined,
           lessonSame,
