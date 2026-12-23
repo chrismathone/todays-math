@@ -111,7 +111,7 @@ export const basics: readonly HighSpec[] = [
       const real = ts.filter((t) => p * p + 4 * t > 0);
       const v = real.reduce((s, t) => s * -t, 1);
       const imag = ts.filter((t) => p * p + 4 * t < 0);
-      const [b1, b2] = ts.map((t, i) => branch(p, t, `D_${i + 1}`));
+      const [b1, b2] = ts.map((t) => branch(p, t));
       return {
         branch: imag.length ? "한쪽이 허근" : "두 쪽 모두 실근",
         slots: [nest(inner, -(t1 + t2), t1 * t2)],
@@ -334,14 +334,20 @@ export const basics: readonly HighSpec[] = [
           [
             `$t=${t1}$일 때 ${b1.text}`,
             `$t=${t1}$을 되돌려 이차방정식을 세웠으나 그 근을 바르게 구하지 못했다.`,
-            `인수분해 대신 근의 공식을 써도 된다.`,
+            b1.z.kind === "double" || b1.z.rational ? `인수분해 대신 근의 공식을 써도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`,
             `$${inner}=${t1}$에서 이항하지 않고 $x^2${tm(p, "x")}=0$을 풀었다.`,
           ],
           [
             `$t=${t2}$일 때 ${b2.text}`,
             `$t=${t2}$을 되돌려 이차방정식을 세웠으나 그 근을 바르게 구하지 못했다.`,
-            `완전제곱식으로 고쳐 풀어도 된다.`,
-            b2.z.kind === "imaginary" ? `판별식이 음수라서 근이 없다고 했다.` : `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
+            b2.z.kind === "double" || b2.z.rational ? `근의 공식으로 풀어도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`,
+            b2.z.kind === "imaginary"
+              ? `판별식이 음수라서 근이 없다고 했다.`
+              : b2.z.kind === "double"
+                ? `중근을 서로 다른 두 근으로 보아 같은 근을 두 번 적었다.`
+                : b2.z.rational
+                  ? `인수분해한 뒤 두 근의 부호를 바꾸어 읽었다.`
+                  : `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
           ],
           `따라서 구하는 근은 ${answer}이다.`,
         ],
@@ -367,13 +373,16 @@ export const basics: readonly HighSpec[] = [
     why: "$x=0$이 근이 아님을 확인하고 $x^2$으로 나누어야 하며, $x^2+\\dfrac{1}{x^2}$을 $x+\\dfrac{1}{x}$로 나타내야 한다.",
     concepts: [4],
     pre: [PRE.symmetricQuartic, PRE.cubeOfSum, PRE.formula],
-    prompt: `사차방정식 $@=0$의 실근과 허근을 모두 구하고, 그 과정을 서술하시오.`,
+    prompt: [
+      `사차방정식 $@=0$의 실근과 허근을 모두 구하고, 그 과정을 서술하시오.`,
+      `사차방정식 $@=0$의 근을 중근까지 밝혀 모두 구하고, 그 과정을 서술하시오.`,
+    ],
     args: [
       [3, 1],
       [0, -3],
       [4, -1],
       [2, -4],
-      [5, -2],
+      [4, -2],
     ] as [t1: number, t2: number][],
     make(t1: number, t2: number) {
       const a = -(t1 + t2);
@@ -382,34 +391,48 @@ export const basics: readonly HighSpec[] = [
       const [z1, z2] = [t1, t2].map((t) => quadRoots(1, -t, 1));
       const say = (t: number, z: typeof z1) =>
         z.kind === "double"
-          ? `$${poly([1, -t, 1])}=0$에서 $${lin(Number(z.list[0]))}^2=0$이므로 $x=${z.list[0]}$(중근)이다.`
+          ? `$${poly([1, -t, 1])}=0$이고, $${lin(Number(z.list[0]))}^2=0$이므로 $x=${z.list[0]}$(중근)이다.`
           : z.kind === "imaginary"
-            ? `$${poly([1, -t, 1])}=0$의 판별식은 $${discT(1, -t, 1)}$로 음수이므로 근의 공식으로 ${orList(z.list)}이다.`
-            : `$${poly([1, -t, 1])}=0$에서 근의 공식으로 ${orList(z.list)}이다.`;
+            ? t === 0
+              ? `$${poly([1, -t, 1])}=0$이고, $x^2=-1$이므로 ${orList(z.list)}이다.`
+              : `$${poly([1, -t, 1])}=0$이고, 그 판별식은 $${discT(1, -t, 1)}$로 음수이므로 근의 공식으로 ${orList(z.list)}이다.`
+            : `$${poly([1, -t, 1])}=0$이고, 근의 공식으로 ${orList(z.list)}이다.`;
+      const alt = (t: number, z: typeof z1) =>
+        z.kind === "double" || (z.kind === "imaginary" && t === 0)
+          ? `근의 공식으로 풀어도 된다.`
+          : `완전제곱식으로 고쳐 풀어도 된다.`;
+      const slip = (t: number, z: typeof z1) =>
+        z.kind === "double"
+          ? `중근을 서로 다른 두 근으로 보아 같은 근을 두 번 적었다.`
+          : z.kind === "imaginary" && t === 0
+            ? `$x^2=-1$을 만족하는 수가 없다고 하여 허근을 빠뜨렸다.`
+            : `근의 공식에서 분모의 $2$를 빠뜨렸다.`;
       const answer = orList([...z1.list, ...z2.list]);
+      const hasImag = [z1, z2].some((z) => z.kind === "imaginary");
       return {
         branch: [z1, z2].some((z) => z.kind === "double") ? "중근이 있음" : "허근이 있음",
+        form: hasImag ? 0 : 1,
         slots: [poly(cs)],
         answer,
         steps: [
           `$x=0$을 넣으면 좌변이 $1$이므로 $x=0$은 근이 아니다. 양변을 $x^2$으로 나누면 $x^2${tm(a, "x")}${b ? sgn(b) : ""}${a ? `${a < 0 ? "-" : "+"}\\dfrac{${Math.abs(a)}}{x}` : ""}+\\dfrac{1}{x^2}=0$이다.`,
           [
-            `$x+\\dfrac{1}{x}=t$로 놓으면 $x^2+\\dfrac{1}{x^2}=t^2-2$이므로 $t^2${tm(a, "t")}${sgn(b - 2)}=0$, 곧 $${linear([t1, t2], "t")}=0$이고 $t=${t1}$ 또는 $t=${t2}$이다.`,
-            `$x+\\dfrac{1}{x}$을 한 문자로 놓았으나 $t$에 대한 이차방정식을 바르게 세우지 못했다.`,
+            `$x\\ne 0$이므로 $x^2$으로 나눈 식에서 $x+\\dfrac{1}{x}=t$로 놓으면 $x^2+\\dfrac{1}{x^2}=t^2-2$이므로 $t^2${tm(a, "t")}${sgn(b - 2)}=0$, 곧 $${linear([t1, t2], "t")}=0$이고 $t=${t1}$ 또는 $t=${t2}$이다.`,
+            `$x+\\dfrac{1}{x}$을 한 문자로 놓았으나 $t$에 대한 이차방정식을 바르게 세우지 못했거나, $x\\ne 0$을 확인하지 않고 $x^2$으로 나누었다.`,
             `좌변을 $(x^2+mx+1)(x^2+nx+1)$로 놓고 계수를 비교하여 $m$, $n$을 구해도 된다.`,
             `$x^2+\\dfrac{1}{x^2}$을 $t^2$으로 바꾸어 $2$를 빼지 않았다.`,
           ],
           [
             `$x+\\dfrac{1}{x}=${t1}$의 양변에 $x$를 곱하면 ${say(t1, z1)}`,
             `$x+\\dfrac{1}{x}=${t1}$에서 이차방정식을 세웠으나 그 근을 바르게 구하지 못했다.`,
-            `완전제곱식으로 고쳐 풀어도 된다.`,
+            alt(t1, z1),
             `양변에 $x$를 곱할 때 $\\dfrac{1}{x}$의 항을 빠뜨려 $${poly([1, -t1, 0])}=0$을 풀었다.`,
           ],
           [
             `$x+\\dfrac{1}{x}=${t2}$의 양변에 $x$를 곱하면 ${say(t2, z2)}`,
             `$x+\\dfrac{1}{x}=${t2}$에서 이차방정식을 세웠으나 그 근을 바르게 구하지 못했다.`,
-            `근의 공식 대신 완전제곱식으로 고쳐 풀어도 된다.`,
-            `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
+            alt(t2, z2),
+            slip(t2, z2),
           ],
           `따라서 구하는 근은 ${answer}이다.`,
         ],
@@ -568,7 +591,7 @@ export const basics: readonly HighSpec[] = [
         steps: [
           `$P(x)=x^3${tm(A, "x^2")}+ax+b$라 하면 ${conjText(cT(m, nn), cT(m, -nn))}`,
           pairText(m, nn),
-          `나머지 실근을 $r$로 놓으면$P(x)=(${poly([1, -2 * m, qq])})(x-r)$이다.`,
+          `나머지 실근을 $r$로 놓으면 $P(x)=(${poly([1, -2 * m, qq])})(x-r)$이다.`,
           `우변의 $x^2$의 계수는 $${-2 * m}-r$이므로 $${-2 * m}-r=${A}$이다.`,
           `따라서 나머지 한 실근은 $r=${r}$이다.`,
         ],
@@ -702,7 +725,7 @@ export const basics: readonly HighSpec[] = [
     pre: [PRE.commonPart, PRE.disc, PRE.factor],
     prompt: `방정식 $@=@$에서 서로 다른 실근을 모두 더한 값을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [2, 3, -1],
+      [-2, 3, -1],
       [-4, -4, -6],
       [4, 5, -3],
       [-6, 7, -10],
@@ -712,17 +735,22 @@ export const basics: readonly HighSpec[] = [
       const c = -(t1 + t2);
       const d = -t1 * t2;
       const inner = `x^2${tm(p, "x")}`;
-      const [b1, b2] = [t1, t2].map((t, i) => branch(p, t, `D_${i + 1}`));
+      const [b1, b2] = [t1, t2].map((t) => branch(p, t));
       const all = [b1, b2]
         .filter((b) => b.z.kind !== "imaginary")
         .flatMap((b) => b.z.list.map(Number));
       const set = [...new Set(all)].sort((u, w) => u - w);
       const v = set.reduce((s, x) => s + x, 0);
       const kinds = [b1.z.kind, b2.z.kind];
+      // 발문은 실근만 묻으므로, 허근이 나오는 쪽은 판별식으로 실근이 없음만 보인다.
       const say = (t: number, b: typeof b1) =>
         b.z.kind === "imaginary"
-          ? `$t=${t}$일 때 ${b.text} 이 근은 실근이 아니므로 뺀다.`
+          ? `$t=${t}$일 때 $${inner}${sgn(-t)}=0$의 판별식을 $D$라 하면 $D=${discT(1, p, -t)}$로 음수이므로 실근이 없다.`
           : `$t=${t}$일 때 ${b.text}`;
+      const miss = (t: number, b: typeof b1) =>
+        b.z.kind === "imaginary"
+          ? `$t=${t}$을 되돌린 이차방정식의 판별식을 세웠으나 그 값의 부호를 바르게 구하지 못했다.`
+          : `$t=${t}$을 되돌린 이차방정식의 근의 종류를 가렸으나 근을 바르게 구하지 못했다.`;
       return {
         branch: kinds.includes("double")
           ? kinds.includes("imaginary")
@@ -743,13 +771,13 @@ export const basics: readonly HighSpec[] = [
           ],
           [
             say(t1, b1),
-            `$t=${t1}$을 되돌린 이차방정식의 근의 종류를 가렸으나 근을 바르게 구하지 못했다.`,
+            miss(t1, b1),
             `판별식으로 근의 종류를 먼저 가린 뒤 풀어도 된다.`,
             b1.z.kind === "double" ? `중근을 두 개의 근으로 보아 두 번 더했다.` : `이항할 때 부호를 바꾸지 않았다.`,
           ],
           [
             say(t2, b2),
-            `$t=${t2}$을 되돌린 이차방정식의 근의 종류를 가렸으나 근을 바르게 구하지 못했다.`,
+            miss(t2, b2),
             `판별식으로 근의 종류를 먼저 가린 뒤 풀어도 된다.`,
             b2.z.kind === "imaginary" ? `허근까지 더했다.` : b2.z.kind === "double" ? `중근을 두 번 더했다.` : `이항할 때 부호를 바꾸지 않았다.`,
           ],
@@ -763,7 +791,11 @@ export const basics: readonly HighSpec[] = [
       const s = halfCubic(f);
       const ts = desc(distinct(roots.map((z) => square(z, s))));
       need(ts.length === 2, "치환한 값이 둘이 아닙니다.");
-      const rows = ts.map((t) => distinct(roots.filter((z) => same(square(z, s), t))));
+      // 실근이 나오는 쪽은 그 근을, 허근만 나오는 쪽은 되돌린 이차방정식 x²+sx-t=0의 판별식 값을 사실로 둔다.
+      const rows = ts.map((t) => {
+        const group = distinct(roots.filter((z) => same(square(z, s), t)));
+        return reals(group).length ? group : [reduce(plus(n(s * s), times(t, n(4))))];
+      });
       const set = distinct(reals(roots));
       return res(sumOf(set), ts, rows[0], rows[1]);
     },
