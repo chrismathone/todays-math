@@ -9,7 +9,6 @@ import { spec, type HighSpec } from "../../spec";
 import {
   Qn,
   atK,
-  endsOf,
   highEnd,
   intBelow,
   integersIn,
@@ -25,7 +24,7 @@ import {
   type RootSigns,
 } from "./check";
 import { DOUBLE, allBind, bothOf, intList, setChoices, zeroRows } from "./c31a";
-import { fracLine } from "./c31b";
+import { fracLine, fracT } from "./c31b";
 import {
   AB,
   DISC,
@@ -413,41 +412,28 @@ export const c31c: readonly HighSpec[] = [
         slots: [eqT(A, B, C)],
         answer: right,
         steps: [
-          `$k=${a}$이면 일차방정식이고, $k\\ne ${a}$이면 이차방정식이므로 두 경우로 나눈다.`,
+          `$k=${a}$이면 일차방정식이고, $k\\ne ${a}$이면 이차방정식이므로 두 경우로 나눈다. 이차방정식의 두 근 ${AB}가 모두 ${word(s)}이려면 $D\\ge 0$, $${SUM}${s > 0 ? ">" : "<"}0$, $${PROD}>0$이어야 한다.`,
           [
             `$k=${a}$이면 $${lin}=0$에서 $x=${x0T}$이다. 실근이 ${take ? `${word(s)}이므로 $k=${a}$는 조건에 맞는다` : `${word(-s)}이므로 $k=${a}$는 조건에 맞지 않는다`}.`,
-            "이차항의 계수가 $0$인 경우를 나누었으나 그때의 실근의 부호를 판단하지 못했다.",
-            "일차방정식의 근을 구하지 않고 일차항과 상수항의 계수의 부호로 근의 부호를 판단해도 된다.",
+            `$k=${a}$인 경우를 나누었으나 실근의 부호를 판단하지 못했다.`,
+            "일차항과 상수항의 계수의 부호로 근의 부호를 판단해도 된다.",
             `이차방정식으로만 보아 $k=${a}$인 경우를 따지지 않았다.`,
           ],
           [
-            `$k\\ne ${a}$이면 두 근을 ${AB}라 할 때 두 근이 모두 ${word(s)}이려면 판별식 $D\\ge 0$이고 $${SUM}${s > 0 ? ">" : "<"}0$, $${PROD}>0$이어야 한다. $${d.name}=${d.chain}\\ge 0$에서 ${setT(D)}이다.`,
-            "판별식의 조건을 세웠으나 $k$의 범위를 구하지 못했다.",
-            "이차항의 계수의 부호로 나누어 그래프가 $x$축과 만나거나 접할 조건을 세워도 같은 범위를 얻는다.",
+            `$k\\ne ${a}$일 때 $${d.name}=${d.chain}\\ge 0$에서 ${setT(D)}이다.`,
+            "판별식을 세웠으나 범위를 구하지 못했다.",
+            "그래프가 $x$축과 만나거나 접할 조건으로 세워도 된다.",
             `중근을 빼고 $${d.name}>0$으로 놓았다.`,
           ],
           [
-            `근과 계수의 관계에 따라 ${S.text}.`,
-            "두 근의 합을 분수 꼴로 나타냈으나 분모의 부호를 따지지 못했다.",
-            "분모가 양수인 경우와 음수인 경우로 나누어 분자의 부호를 정해도 된다.",
+            `근과 계수의 관계에서 $${SUM}=${fracT(B.times(-1), A)}${s > 0 ? ">" : "<"}0$, $${PROD}=${fracT(C, A)}>0$이다. 분수의 부호는 분모와 분자의 곱의 부호와 같으므로 $${factorK(B.times(-1).times(A))}${s > 0 ? ">" : "<"}0$에서 ${setT(S.set)}이고, $${factorK(C.times(A))}>0$에서 ${setT(M.set)}이다.`,
+            "합과 곱 가운데 하나만 분모의 부호까지 따졌다.",
+            "분모의 부호로 경우를 나누어 풀어도 된다.",
             "분모의 부호를 따지지 않고 분자의 부호만으로 범위를 세웠다.",
           ],
-          [
-            `${M.text}.`,
-            "두 근의 곱을 분수 꼴로 나타냈으나 분모의 부호를 따지지 못했다.",
-            "분모가 양수인 경우와 음수인 경우로 나누어 분자의 부호를 정해도 된다.",
-            "분모의 부호를 따지지 않고 분자의 부호만으로 범위를 세웠다.",
-          ],
-          [
-            take
-              ? `이차방정식인 경우의 범위는 세 범위의 공통부분 ${setT(quad)}이고, 여기에 $k=${a}$를 더하면 구하는 범위는 ${right}이다.`
-              : `이차방정식인 경우의 범위는 세 범위의 공통부분 ${right}이고, $k=${a}$는 조건에 맞지 않으므로 이것이 구하는 범위이다.`,
-            "두 경우의 범위를 구했으나 합치지 못했다.",
-            "수직선 위에 두 경우의 범위를 함께 나타내어 읽어도 된다.",
-            take
-              ? `$k=${a}$를 빠뜨리고 ${setT(quad)}를 답으로 적었다.`
-              : `일차방정식의 근의 부호를 거꾸로 보아 $k=${a}$를 범위에 넣었다.`,
-          ],
+          take
+            ? `따라서 세 범위의 공통부분 ${setT(quad)}에 $k=${a}$를 더하면 ${right}이다.`
+            : `따라서 $k=${a}$는 넣지 않으므로 구하는 범위는 세 범위의 공통부분 ${right}이다.`,
         ],
       };
     },
@@ -459,7 +445,7 @@ export const c31c: readonly HighSpec[] = [
       const az = zerosOf(A).exact;
       const lin = az.map((k) => eq("x", atK(C, k).neg().div(atK(B, k))));
       const Dz = zerosOf(minus(times(B, B), scale(times(A, C), 4))).exact.map(rat);
-      return res(regionText(ps), lin, Dz, [...zerosOf(B).exact.map(rat), ...az.map(rat)], [...zerosOf(C).exact.map(rat), ...az.map(rat)], endsOf(ps).map(rat));
+      return res(regionText(ps), lin, Dz, [...zerosOf(B).exact.map(rat), ...zerosOf(C).exact.map(rat), ...az.map(rat)]);
     },
   }),
   spec({
@@ -509,7 +495,7 @@ export const c31c: readonly HighSpec[] = [
             `$|\\alpha|+|\\beta|$를 $${SUM}$로 보아 $${S.tex}=${m}$으로 풀었다.`,
           ],
           [
-            `두 근의 부호가 서로 다를 조건은 $${PROD}<0$, 곧 $${M.tex}<0$에서 ${setT(Mset)}이다. 이때 판별식은 $(${SUM})^2-4${PROD}>0$이므로 두 근은 실수이다.`,
+            `두 근의 부호가 서로 다를 조건은 $${PROD}<0$, 곧 ${`$${M.tex}<0$` === setT(Mset) ? setT(Mset) : `$${M.tex}<0$에서 ${setT(Mset)}`}이다. 이때 판별식은 $(${SUM})^2-4${PROD}>0$이므로 두 근은 실수이다.`,
             "두 근의 부호 조건을 세웠으나 $k$의 범위를 구하지 못했다.",
             "구한 두 값을 방정식에 넣어 두 근을 직접 구한 뒤 부호를 확인해도 된다.",
             `두 근의 부호가 서로 다를 조건을 $${PROD}>0$으로 놓았다.`,

@@ -56,9 +56,10 @@ export function fracLine(name: string, a: P, b: P, r: ">" | "<") {
   if (a.deg("k") <= 0) {
     // 분자가 수이면 분모의 부호만 정하면 된다.
     const want = (a2.n > 0) === (r2 === ">") ? ">" : "<";
+    const line = `$${b.tex}${want}0$`;
     return {
       set,
-      text: `${head}이려면 분자 $${a2.n}$${a2.n > 0 ? "이 양수" : "이 음수"}이므로 분모가 ${want === ">" ? "양수" : "음수"}여야 한다. 곧 $${b.tex}${want}0$에서 ${setT(set)}이다`,
+      text: `${head}이려면 분자 $${a2.n}$${a2.n > 0 ? "이 양수" : "이 음수"}이므로 분모가 ${want === ">" ? "양수" : "음수"}여야 한다. 곧 ${line === setT(set) ? line : `${line}에서 ${setT(set)}`}이다`,
     };
   }
   return {
@@ -356,21 +357,15 @@ export const c31b: readonly HighSpec[] = [
             `중근을 빼고 $${d.name}>0$으로 놓았다.`,
           ],
           [
-            `근과 계수의 관계에 따라 ${S.text}.`,
-            "두 근의 합을 분수 꼴로 나타냈으나 분모의 부호를 따지지 못했다.",
+            `근과 계수의 관계에 따라 ${S.text}. ${M.text}.`,
+            "두 근의 합과 곱을 분수 꼴로 나타냈으나 둘 가운데 하나만 분모의 부호까지 따져 범위를 구했다.",
             "분모가 양수인 경우와 음수인 경우로 나누어 분자의 부호를 정해도 된다.",
             `분자가 ${s > 0 ? "양수" : "음수"}인 것만 보고 두 근의 합이 늘 ${word(s)}라고 보아 분모의 부호를 따지지 않았다.`,
           ],
           [
-            `${M.text}.`,
-            "두 근의 곱을 분수 꼴로 나타냈으나 분모의 부호를 따지지 못했다.",
-            "분모가 양수인 경우와 음수인 경우로 나누어 분자의 부호를 정해도 된다.",
-            `분모와 분자의 부호가 서로 달라야 한다고 보아 ${setT(fracSet(C, A, "<").set)}로 구했다.`,
-          ],
-          [
             `세 범위의 공통부분은 ${right}이다. 이 범위에 $k=${a}$는 들지 않는다.`,
             "세 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "수직선 위에 세 범위를 함께 나타내어 겹치는 부분을 읽어도 된다.",
+            "분모의 부호로 경우를 나누어 풀었으면 경우마다 구한 범위를 합쳐도 된다.",
             `판별식의 조건을 빠뜨리고 두 범위의 공통부분 ${setT(and(S.set, M.set))}를 답으로 적었다.`,
           ],
           `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
@@ -382,7 +377,7 @@ export const c31b: readonly HighSpec[] = [
       const ps = kSigns(g, bothOf(form ? -1 : 1), true);
       const [Dz, Bz, Cz] = zeroRows(g);
       const Az = zerosOf(tri(g)[0]).exact.map(rat);
-      return res(regionText(ps), Dz, [...Bz, ...Az], [...Cz, ...Az], endsOf(ps).map(rat));
+      return res(regionText(ps), Dz, [...Bz, ...Cz, ...Az], endsOf(ps).map(rat));
     },
   }),
   spec({
@@ -430,7 +425,7 @@ export const c31b: readonly HighSpec[] = [
             "$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-\\alpha\\beta$로 잘못 바꾸었다.",
           ],
           [
-            `두 근의 부호가 서로 다르므로 $${PROD}<0$, 곧 $${M.tex}<0$에서 ${setT(Mset)}이다. 이때 판별식은 $D=(${SUM})^2-4${PROD}>0$이므로 두 근은 실수이다.`,
+            `두 근의 부호가 서로 다르므로 $${PROD}<0$, 곧 ${`$${M.tex}<0$` === setT(Mset) ? setT(Mset) : `$${M.tex}<0$에서 ${setT(Mset)}`}이다. 이때 판별식은 $D=(${SUM})^2-4${PROD}>0$이므로 두 근은 실수이다.`,
             "두 근의 부호 조건을 세웠으나 $k$의 범위를 구하지 못했다.",
             "구한 두 값을 방정식에 넣어 두 근을 직접 구한 뒤 부호를 확인해도 된다.",
             `두 근의 부호가 서로 다를 조건을 $${PROD}>0$으로 놓았다.`,
