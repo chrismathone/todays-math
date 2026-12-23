@@ -83,6 +83,61 @@ function quadRoots(s: Sum, letter: string): number[] {
 }
 const at2 = (s: Sum, vals: Record<string, number>) =>
   num(Object.entries(vals).reduce((t, [k, v]) => put(t, k, exact(v)), s));
+/** 한 문자의 다항식(차수가 낮은 계수부터) */
+type Poly = number[];
+const pMul = (p: Poly, q: Poly): Poly =>
+  Array.from({ length: p.length + q.length - 1 }, (_, e) =>
+    p.reduce((t, u, a) => t + (q[e - a] ?? 0) * u, 0),
+  );
+const pAdd = (p: Poly, q: Poly): Poly =>
+  Array.from(
+    { length: Math.max(p.length, q.length) },
+    (_, e) => (p[e] ?? 0) + (q[e] ?? 0),
+  );
+/** 다항식 성분의 이차정사각행렬의 곱 */
+const pMatMul = (X: Poly[][], Y: Poly[][]): Poly[][] =>
+  X.map((r) =>
+    [0, 1].map((j) => pAdd(pMul(r[0], Y[0][j]), pMul(r[1], Y[1][j]))),
+  );
+/** 한 성분만 문자로 둔 행렬 */
+const polyAt = (A: M, [hi, hj]: [number, number]): Poly[][] =>
+  A.map((r, i) => r.map((v, j) => (i === hi && j === hj ? [0, 1] : [v])));
+/** 다항식의 글. 차수가 높은 항부터 쓴다. */
+const pT = (p: Poly, letter: string) => {
+  const out = p
+    .map((c, e) => [c, e] as const)
+    .filter(([c]) => c !== 0)
+    .reverse()
+    .map(([c, e], k) => {
+      const body =
+        e === 0
+          ? `${Math.abs(c)}`
+          : `${Math.abs(c) === 1 ? "" : Math.abs(c)}${letter}${e > 1 ? `^${e}` : ""}`;
+      return `${c < 0 ? "-" : k ? "+" : ""}${body}`;
+    })
+    .join("");
+  return out || "0";
+};
+/** 끝의 0 계수를 뗀다 */
+const trim = (p: Poly): Poly => {
+  const q = p.slice();
+  while (q.length > 1 && q[q.length - 1] === 0) q.pop();
+  return q;
+};
+/** 정수 근 둘을 갖는 이차식의 두 근(작은 것부터). 아니면 생성을 멈춘다. */
+const intRoots = (q: Poly): [number, number] => {
+  need(q.length === 3, "이차식이 아닙니다.");
+  const [c0, c1, c2] = q;
+  const D = Math.sqrt(c1 * c1 - 4 * c2 * c0);
+  const roots = [(-c1 - D) / (2 * c2), (-c1 + D) / (2 * c2)].sort(
+    (u, w) => u - w,
+  );
+  need(
+    roots.every((r) => Number.isInteger(r)) && roots[0] !== roots[1],
+    "서로 다른 두 정수 근이 아닙니다.",
+  );
+  return roots as [number, number];
+};
 
 export const m04b: readonly HighSpec[] = [
   /* ── 심화하 ─────────────────────────────────────────────────────────── */
@@ -246,81 +301,145 @@ export const m04b: readonly HighSpec[] = [
     key: "involution-product-power",
     format: "객관식",
     difficulty: "심화하",
-    title: "제곱이 단위행렬의 실수배인 곱의 거듭제곱",
-    ability: "calculation",
-    plan: "AB를 구하고 (AB)^2=kE임을 확인한 뒤, 지수의 홀짝에 따라 (AB)^n을 k의 거듭제곱과 AB 또는 E로 줄인다.",
-    why: "곱의 거듭제곱 (AB)^n은 A^nB^n과 다르므로 AB를 먼저 구해 되풀이를 찾고, kE의 거듭제곱의 부호와 크기와 지수의 홀짝을 함께 따져야 한다.",
+    title: "제곱이 단위행렬의 실수배가 되는 곱의 거듭제곱",
+    ability: "problem_solving",
+    plan: "AB를 x의 식으로 나타내고 (AB)^2=kE의 한 성분에서 x의 두 값을 구한 뒤, 다른 성분이 맞지 않는 값을 버리고, 지수의 홀짝에 따라 (AB)^n을 k의 거듭제곱과 AB 또는 E로 줄인다.",
+    why: "(AB)^2=kE의 한 성분만으로는 x가 두 값으로 남아 나머지 성분으로 하나를 버려야 하고, 곱의 거듭제곱 (AB)^n은 A^nB^n과 다르므로 kE의 거듭제곱의 부호와 크기와 지수의 홀짝을 함께 따져야 한다.",
     concepts: [1, 2, 4],
-    pre: [PRODUCT, MATRIX_POWER],
-    prompt: `두 행렬 $A=@$, $B=@$에 대하여 행렬 $(AB)^{@}$과 같은 행렬은?`,
+    pre: [PRODUCT, MATRIX_POWER, FACTOR],
+    prompt: `두 행렬 $A=@$, $B=@$에 대하여 $(AB)^2=@$일 때, 행렬 $(AB)^{@}$과 같은 행렬은? (단, $x$는 실수이고, $E$는 단위행렬이다.)`,
     args: [
       [
         [
-          [1, 3],
-          [0, 1],
-        ],
-        [
+          [-2, -1],
           [1, 0],
-          [0, -1],
         ],
+        -2,
+        0,
+        -1,
         15,
+        [0, 1],
       ],
       [
         [
-          [1, 0],
+          [-2, -1],
           [1, 1],
         ],
-        [
-          [1, -2],
-          [0, 1],
-        ],
+        -1,
+        0,
+        -1,
         15,
+        [0, 1],
       ],
       [
-        [
-          [1, 1],
-          [0, 1],
-        ],
         [
           [0, 2],
           [1, -1],
         ],
+        1,
+        0,
+        1,
         7,
+        [0, 0],
       ],
       [
         [
-          [1, 0],
-          [2, 1],
+          [0, -2],
+          [1, 3],
         ],
-        [
-          [1, -1],
-          [1, 1],
-        ],
+        -1,
+        1,
+        1,
         6,
+        [0, 0],
       ],
       [
         [
-          [1, 2],
-          [0, 1],
+          [-1, 1],
+          [1, 0],
         ],
-        [
-          [0, -1],
-          [1, -2],
-        ],
-        10,
+        1,
+        1,
+        2,
+        9,
+        [0, 1],
       ],
-    ] as [A: M, B: M, n: number][],
-    make(A: M, B: M, n: number) {
+    ] as [
+      A: M,
+      f: number,
+      g: number,
+      x0: number,
+      n: number,
+      by: [number, number],
+    ][],
+    make(
+      A: M,
+      f: number,
+      g: number,
+      x0: number,
+      n: number,
+      [bi, bj]: [number, number],
+    ) {
+      const Bx = (x: number): M => [
+        [x, f],
+        [g, x],
+      ];
+      const B = Bx(x0);
       const P = mul(A, B);
       const P2 = mul(P, P);
       const k = P2[0][0];
+      const kEm = (s: number) => eye().map((r) => r.map((x) => s * x));
       need(
-        k !== 0 &&
-          same(
-            P2,
-            eye().map((r) => r.map((x) => k * x)),
-          ),
-        "(AB)^2이 단위행렬의 실수배가 아닙니다.",
+        k !== 0 && same(P2, kEm(k)) && !same(P, kEm(P[0][0])),
+        "(AB)^2이 단위행렬의 실수배가 아니거나 AB가 단위행렬의 실수배입니다.",
+      );
+      // (AB)^2 의 (i, j) 성분을 x 의 다항식 [x^2, x, 1] 로. AB 의 성분은 x 의 일차식이다.
+      const lin = (i: number, j: number): [number, number] =>
+        j === 0 ? [A[i][0], A[i][1] * g] : [A[i][1], A[i][0] * f];
+      const poly = (i: number, j: number) =>
+        [0, 1].reduce(
+          (s, t) => {
+            const [a1, b1] = lin(i, t);
+            const [a2, b2] = lin(t, j);
+            return [s[0] + a1 * a2, s[1] + a1 * b2 + b1 * a2, s[2] + b1 * b2];
+          },
+          [0, 0, 0],
+        );
+      const want = (i: number, j: number) => (i === j ? k : 0);
+      // 어느 성분으로 풀어도 x가 두 값으로 나와야 다른 성분으로 하나를 버리는 일이 생긴다.
+      for (const [i, j] of [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+      ]) {
+        const [p2, p1, p0] = poly(i, j);
+        const c0 = p0 - want(i, j);
+        need(
+          (p2 === 0 && p1 === 0 && c0 === 0) ||
+            (p2 !== 0 && p1 * p1 - 4 * p2 * c0 > 0),
+          "x가 하나로 바로 정해지는 성분이 있습니다.",
+        );
+      }
+      const [q2, q1, q0] = poly(bi, bj);
+      const qc = q0 - want(bi, bj);
+      const D = Math.sqrt(q1 * q1 - 4 * q2 * qc);
+      const roots = [(-q1 - D) / (2 * q2), (-q1 + D) / (2 * q2)].sort(
+        (u, w) => u - w,
+      );
+      need(
+        roots.every((r) => Number.isInteger(r)) && roots.includes(x0),
+        "고른 성분의 두 근이 정수가 아니거나 x를 품지 않습니다.",
+      );
+      const rej = roots[0] === x0 ? roots[1] : roots[0];
+      const Pr = mul(A, Bx(rej));
+      const Pr2 = mul(Pr, Pr);
+      need(!same(Pr2, kEm(k)), "버릴 x도 조건을 만족시킵니다.");
+      const fx = (r: number) => (r === 0 ? "x" : `(x${sgn(-r)})`);
+      const PxT = mat(
+        [0, 1].map((i) =>
+          [0, 1].map((j) => linT([lin(i, j)[0], 0, lin(i, j)[1]])),
+        ),
       );
       const odd = n % 2 === 1;
       const m = Math.floor(n / 2);
@@ -334,20 +453,44 @@ export const m04b: readonly HighSpec[] = [
       const powKE = k === 1 ? `E^{${m}}` : `(${kE})^{${m}}`;
       const cT = (s: number) => (s === 1 ? "" : s === -1 ? "-" : `${s}`);
       const named = (s: number) => `${cT(s)}${odd ? "AB" : "E"}`;
+      const at = pt(bi + 1, bj + 1);
+      // 절댓값이 2000 이상인 성분이 든 행렬은 보기로 쓰지 않는다.
+      const small = (X: M, why: string): [M, string][] =>
+        X.flat().every((u) => Math.abs(u) < 2000) ? [[X, why]] : [];
       return {
         branch: odd ? "지수가 홀수" : "지수가 짝수",
-        slots: [mat(A), mat(B), n],
+        slots: [
+          mat(A),
+          mat([
+            ["x", f],
+            [g, "x"],
+          ]),
+          kE,
+          n,
+        ],
         answer: `$${mat(v)}$`,
         steps: [
-          `$AB=${mat(P)}$이다.`,
-          `단위행렬을 $E$라 하면 $(AB)^2=${mat(P)}${mat(P)}=${mat(P2)}=${kE}$이다.`,
+          `$AB=${PxT}$이다.`,
+          `$(AB)^2$의 $${at}$ 성분은 $${linT([q2, q1, q0], "x^2", "x")}$이고 이것이 $${want(bi, bj)}$와 같으므로 $${linT([q2, q1, qc], "x^2", "x")}=0$, $${co(q2)}${fx(roots[0])}${fx(roots[1])}=0$에서 $x=${roots[0]}$ 또는 $x=${roots[1]}$이다.`,
+          `$x=${rej}$이면 $AB=${mat(Pr)}$이고 $(AB)^2=${mat(Pr2)}$이므로 $(AB)^2=${kE}$를 만족시키지 않아 버린다. $x=${x0}$이면 $AB=${mat(P)}$이고 $(AB)^2=${mat(P2)}=${kE}$이므로 맞는다.`,
           odd
             ? `$${n}=2\\times ${m}+1$이므로 $(AB)^{${n}}=((AB)^2)^{${m}}AB=${powKE}AB=${named(c)}$이다.`
             : `$${n}=2\\times ${m}$이므로 $(AB)^{${n}}=((AB)^2)^{${m}}=${powKE}=${named(c)}$이다.`,
           `따라서 $(AB)^{${n}}=${mat(v)}$이다.`,
         ],
         wrong: wrongMats(v, [
-          [mul(An, Bn), `$(AB)^{${n}}$을 $A^{${n}}B^{${n}}$으로 보았다.`],
+          ...(odd
+            ? [
+                [
+                  sc(c, Pr),
+                  `버려야 할 $x=${rej}$를 택하여 $AB=${mat(Pr)}$로 놓고 $(AB)^{${n}}=${named(c)}$로 계산하였다.`,
+                ] as [M, string],
+              ]
+            : []),
+          ...small(
+            mul(An, Bn),
+            `$(AB)^{${n}}$을 $A^{${n}}B^{${n}}$으로 보았다.`,
+          ),
           ...(k < 0
             ? [
                 [
@@ -382,15 +525,48 @@ export const m04b: readonly HighSpec[] = [
                 sc(c, P),
                 `$${n}=2\\times ${m}$인데 $AB$를 한 번 더 곱하여 $(AB)^{${n}}=((AB)^2)^{${m}}AB$로 보았다.`,
               ] as [M, string]),
-          [mul(Bn, An), `$(AB)^{${n}}$을 $B^{${n}}A^{${n}}$으로 보았다.`],
+          ...small(
+            mul(Bn, An),
+            `$(AB)^{${n}}$을 $B^{${n}}A^{${n}}$으로 보았다.`,
+          ),
+          // 위의 오답이 모자랄 때만 쓰인다. 두 2×2 행렬의 BA도 (BA)^2=kE이다.
+          ...(odd
+            ? [
+                [
+                  sc(c, mul(B, A)),
+                  `곱하는 순서를 바꾸어 $BA=${mat(mul(B, A))}$를 구해 $(BA)^{${n}}$을 계산하였다.`,
+                ] as [M, string],
+              ]
+            : []),
         ]),
       };
     },
-    check([a, b, k]) {
-      let P = mMul(readM(a), readM(b));
-      const base = P;
-      for (let i = 1; i < Number(k); i++) P = mMul(P, base);
-      return res(showM(P));
+    check([a, b, kE, n]) {
+      const km = /^(-?\d*)E$/.exec(kE.trim());
+      need(!!km, "kE를 읽을 수 없습니다.");
+      const k = km![1] === "" ? 1 : km![1] === "-" ? -1 : Number(km![1]);
+      const Px = mMul(readM(a), readM(b));
+      const Q = mMul(Px, Px);
+      const eqs = [0, 1].flatMap((i) =>
+        [0, 1].map((j) => minus(Q[i][j], E(i === j ? `${k}` : "0"))),
+      );
+      // 어느 성분에서 x의 후보를 얻든 네 성분을 모두 맞추는 값만 남긴다.
+      const first = eqs.find((s) => identity(s, "x").some((v) => num(v) !== 0));
+      need(first !== undefined, "x를 정할 수 없습니다.");
+      const cs = identity(first!, "x").map((v) => num(v));
+      const cands =
+        cs[2] !== undefined && cs[2] !== 0
+          ? quadRoots(first!, "x")
+          : [-cs[0] / cs[1]];
+      const good = cands.filter((x) =>
+        eqs.every((s) => Math.abs(at2(s, { x })) < 1e-9),
+      );
+      need(good.length === 1, "x가 하나로 정해지지 않습니다.");
+      const [x] = good;
+      const base = Px.map((r) => r.map((u) => exact(at2(u, { x }))));
+      let P = base;
+      for (let i = 1; i < Number(n); i++) P = mMul(P, base);
+      return res(showM(P), [eq("x", x)]);
     },
   }),
   spec({
@@ -481,49 +657,79 @@ export const m04b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "세제곱이 단위행렬이나 그 음수인 행렬의 거듭제곱의 합",
     ability: "problem_solving",
-    plan: "A^2, A^3을 구해 A^3=E 또는 -E임을 보이고, 합이 영행렬이 되는 묶음을 찾아 남는 항만 더한다.",
-    why: "되풀이되는 거듭제곱을 묶어 합이 영행렬이 되는 덩어리를 찾아야 긴 합을 줄일 수 있다.",
+    plan: "A^2과 A^3의 한 성분을 x의 식으로 나타내 A^3=E 또는 -E에서 x의 두 값을 얻고, 세제곱이 맞지 않는 값을 버린 뒤, 합이 영행렬이 되는 묶음을 찾아 남는 항만 더한다.",
+    why: "세제곱의 한 성분만으로는 x가 두 값으로 남아 세제곱 전체를 견주어 하나를 버려야 하고, 되풀이되는 거듭제곱을 묶어 합이 영행렬이 되는 덩어리를 찾아야 긴 합을 줄일 수 있다.",
     concepts: [2, 4, 5],
-    pre: [MATRIX_POWER],
-    prompt: `행렬 $A=@$에 대하여 $A+A^2+A^3+\\cdots+A^{@}=\\begin{pmatrix}p&q\\\\r&s\\end{pmatrix}$일 때, $p+q+r+s$의 값을 구하시오.`,
+    pre: [MATRIX_POWER, FACTOR],
+    prompt: [
+      `행렬 $A=@$에 대하여 $A^3=@$이고 $A+A^2+A^3+\\cdots+A^{@}=\\begin{pmatrix}p&q\\\\r&s\\end{pmatrix}$일 때, $p+q+r+s$의 값을 구하시오. (단, $x$는 실수이고, $E$는 단위행렬이다.)`,
+      `행렬 $A=@$에 대하여 $A^3=@$이고 $A+A^3+A^5+\\cdots+A^{@}=\\begin{pmatrix}p&q\\\\r&s\\end{pmatrix}$일 때, $p+q+r+s$의 값을 구하시오. (단, $x$는 실수이고, $E$는 단위행렬이다.)`,
+    ],
     args: [
       [
         [
           [-2, -3],
           [1, 1],
         ],
+        [0, 0],
         31,
+        [0, 1],
+        1,
       ],
       [
         [
           [-1, 1],
           [-1, 0],
         ],
+        [0, 0],
         50,
+        [0, 1],
+        1,
       ],
       [
         [
           [2, 1],
           [-3, -1],
         ],
+        [0, 0],
         40,
+        [1, 0],
+        1,
       ],
       [
         [
           [3, 7],
           [-1, -2],
         ],
+        [1, 1],
         27,
+        [0, 1],
+        1,
       ],
       [
         [
-          [-3, 7],
-          [-1, 2],
+          [-2, -7],
+          [1, 3],
         ],
-        22,
+        [1, 1],
+        45,
+        [0, 1],
+        2,
       ],
-    ] as [A: M, n: number][],
-    make(A: M, n: number) {
+    ] as [
+      A: M,
+      hide: [number, number],
+      n: number,
+      by: [number, number],
+      step: number,
+    ][],
+    make(
+      A: M,
+      [hi, hj]: [number, number],
+      n: number,
+      [bi, bj]: [number, number],
+      step: number,
+    ) {
       const [A2, A3] = [mul(A, A), pow(A, 3)];
       const s = A3[0][0];
       need(
@@ -533,45 +739,106 @@ export const m04b: readonly HighSpec[] = [
         ]) && Math.abs(s) === 1,
         "세제곱이 단위행렬의 실수배가 아닙니다.",
       );
-      const T = s === 1 ? 3 : 6;
-      const [m, r] = [Math.floor(n / T), n % T];
+      const sE = s === 1 ? "E" : "-E";
+      // x 의 다항식의 행렬로 A^2, A^3 을 계산한다.
+      const x0 = A[hi][hj];
+      const Ap = polyAt(A, [hi, hj]);
+      const Ap2 = pMatMul(Ap, Ap);
+      const Ap3 = pMatMul(Ap2, Ap);
+      const xT = (p: Poly) => pT(p, "x");
+      // 대각선 밖 성분으로 풀면 x가 두 값으로 나오고, 세제곱 전체로 하나를 버린다.
+      need(bi !== bj, "대각선 밖의 성분이 아닙니다.");
+      const q = trim(Ap3[bi][bj]);
+      const roots = intRoots(q);
+      const [, , c2] = q;
+      need(roots.includes(x0), "고른 성분의 두 근이 x를 품지 않습니다.");
+      const rej = roots[0] === x0 ? roots[1] : roots[0];
+      const Ar = A.map((r, i) =>
+        r.map((v, j) => (i === hi && j === hj ? rej : v)),
+      );
+      const Ar3 = pow(Ar, 3);
+      need(!same(Ar3, A3), "버릴 x도 세제곱의 조건을 만족시킵니다.");
+      const fx = (r: number) => (r === 0 ? "x" : `(x${sgn(-r)})`);
+      const AxT = mat(Ap.map((r) => r.map(xT)));
+      const sumOf = (list: M[]) =>
+        list.reduce((x, y) => x.map((u, i) => u.map((w, j) => w + y[i][j])));
+      // 합에 드는 거듭제곱의 지수
+      const exps =
+        step === 1
+          ? Array.from({ length: n }, (_, k) => k + 1)
+          : Array.from({ length: (n + 1) / 2 }, (_, k) => 2 * k + 1);
+      need(
+        step === 1 || (n % 2 === 1 && s === -1),
+        "홀수 번째 거듭제곱의 합은 세제곱이 -E이고 끝이 홀수일 때만 씁니다.",
+      );
+      const T = step === 2 ? 3 : s === 1 ? 3 : 6;
+      const [m, r] = [Math.floor(exps.length / T), exps.length % T];
       need(r !== 0, "나머지가 0입니다.");
-      const S = Array.from({ length: r }, (_, k) => pow(A, k + 1)).reduce(
-        (x, y) => x.map((u, i) => u.map((w, j) => w + y[i][j])),
-      );
+      const S = sumOf(exps.slice(0, r).map((e) => pow(A, e)));
       const v = total(S);
-      const head = Array.from({ length: r }, (_, k) => powName(k + 1)).join(
-        "+",
-      );
-      const sum3 = [A, A2, A3].reduce((x, y) =>
-        x.map((u, i) => u.map((w, j) => w + y[i][j])),
-      );
+      const sum3 = sumOf([A, A2, A3]);
+      const odd3 = sumOf([A, A3, pow(A, 5)]);
+      const head =
+        step === 1
+          ? Array.from({ length: r }, (_, k) => powName(k + 1)).join("+")
+          : ["A", "A^3"].slice(0, r).join("+");
+      const headVal =
+        step === 1
+          ? ["A", "A^2", "-E", "-A", "-A^2"].slice(0, r)
+          : ["A", "-E"].slice(0, r);
+      const sumName =
+        step === 1 ? `A+A^2+\\cdots+A^{${n}}` : `A+A^3+\\cdots+A^{${n}}`;
       return {
-        branch: s === 1 ? "세제곱이 단위행렬" : "세제곱이 단위행렬의 음수",
-        slots: [mat(A), n],
+        branch:
+          step === 2
+            ? "세제곱이 단위행렬의 음수이고 홀수 번째 거듭제곱의 합"
+            : s === 1
+              ? "세제곱이 단위행렬"
+              : "세제곱이 단위행렬의 음수",
+        form: step - 1,
+        slots: [AxT, sE, n],
         answer: `$${v}$`,
         steps: [
-          `단위행렬을 $E$라 하면 $A^2=${mat(A2)}$, $A^3=A^2A=${mat(A3)}=${s === 1 ? "" : "-"}E$이다.`,
-          s === 1
-            ? `$A+A^2+A^3=${mat(sum3)}=O$이므로 연이은 세 거듭제곱의 합 $A^k(A+A^2+A^3)$도 $O$이다.`
-            : `$A^4=A^3A=-A$, $A^5=-A^2$, $A^6=E$이므로 $A^4+A^5+A^6=-(A+A^2+A^3)$이고, 연이은 여섯 거듭제곱의 합은 $O$이다.`,
-          `$${n}=${T}\\times ${m}+${r}$이므로 구하는 행렬은 $${head}=${mat(S)}$이다.`,
+          `$A^2=${mat(Ap2.map((u) => u.map(xT)))}$이고 $A^3=A^2A$의 $${pt(bi + 1, bj + 1)}$ 성분은 $${xT(Ap3[bi][bj])}$이다. $A^3=${sE}$이므로 이 성분은 $0$이고, $${xT(q)}=0$, $${co(c2)}${fx(roots[0])}${fx(roots[1])}=0$에서 $x=${roots[0]}$ 또는 $x=${roots[1]}$이다.`,
+          `$x=${rej}$이면 $A^3=${mat(Ar3)}$이어서 $${sE}$가 아니므로 버린다. $x=${x0}$이면 $A=${mat(A)}$, $A^2=${mat(A2)}$, $A^3=A^2A=${mat(A3)}=${sE}$이므로 맞는다.`,
+          step === 2
+            ? `$A^5=A^3A^2=-A^2$, $A^6=E$이므로 $A^7=A$이고, 홀수 번째 거듭제곱은 $A$, $-E$, $-A^2$이 이 차례로 되풀이된다. $A+A^3+A^5=A-E-A^2=${mat(odd3)}=O$이므로 연이은 세 항의 합은 $O$이다.`
+            : s === 1
+              ? `$A+A^2+A^3=${mat(sum3)}=O$이므로 연이은 세 거듭제곱의 합 $A^k(A+A^2+A^3)$도 $O$이다.`
+              : `$A^4=A^3A=-A$, $A^5=-A^2$, $A^6=E$이므로 $A^4+A^5+A^6=-(A+A^2+A^3)$이고, 연이은 여섯 거듭제곱의 합은 $O$이다.`,
+          `$${sumName}$의 항은 $${exps.length}$개이고 $${exps.length}=${T}\\times ${m}+${r}$이므로 구하는 행렬은 $${head}${r > 1 && (step === 2 || r > 2) ? `=${headVal.join("+").replace(/\+-/g, "-")}` : ""}=${mat(S)}$이다.`,
           `따라서 $p+q+r+s=${sumT(S.flat())}=${v}$이다.`,
         ],
       };
     },
-    check([a, k]) {
+    check([a, sE, k], form) {
       const A = readM(a);
-      let P = A;
-      let S = A;
-      for (let i = 2; i <= Number(k); i++) {
-        P = mMul(P, A);
-        S = S.map((u, x) => u.map((w, y) => E(`${num(w) + num(P[x][y])}`)));
-      }
+      const s = sE.trim() === "E" ? 1 : sE.trim() === "-E" ? -1 : NaN;
+      need(!Number.isNaN(s), "세제곱의 값을 읽을 수 없습니다.");
+      const A3 = mMul(mMul(A, A), A);
+      const eqs = [0, 1].flatMap((i) =>
+        [0, 1].map((j) => minus(A3[i][j], E(i === j ? `${s}` : "0"))),
+      );
+      // 이차식인 성분에서 x의 후보를 얻고, 네 성분을 모두 맞추는 값만 남긴다.
+      const quad = eqs.find((u) => identity(u, "x").length === 3);
+      need(quad !== undefined, "x의 후보를 얻을 성분이 없습니다.");
+      const good = quadRoots(quad!, "x").filter((x) =>
+        eqs.every((u) => Math.abs(at2(u, { x })) < 1e-9),
+      );
+      need(good.length === 1, "x가 하나로 정해지지 않습니다.");
+      const [x] = good;
+      const An = A.map((r) => r.map((u) => at2(u, { x })));
+      const step = form + 1;
+      need(
+        step === 1 || Number(k) % 2 === 1,
+        "홀수 번째 거듭제곱의 합의 끝 지수가 홀수가 아닙니다.",
+      );
+      let S = An.map((r) => r.map(() => 0));
+      for (let e = 1; e <= Number(k); e += step)
+        S = S.map((u, i) => u.map((w, j) => w + pow(An, e)[i][j]));
       return res(
-        nums(S)
-          .flat()
-          .reduce((x, y) => x + y, 0),
+        S.flat().reduce((p, w) => p + w, 0),
+        [eq("x", x)],
       );
     },
   }),
@@ -685,9 +952,9 @@ export const m04b: readonly HighSpec[] = [
           ),
           row(
             `결합법칙에 의하여 $B^2=BB=(BA)B=B(AB)=BA=B$이고, 이와 같이 하면 $B$의 거듭제곱은 모두 $B$이다.`,
-            `$BA=B$를 써서 $B^2=(BA)B$로 바꾸었다.`,
+            `$B^2=B$는 보였으나 $B$의 거듭제곱이 모두 $B$임을 밝히지 않았다.`,
             [
-              `$B(AB)$를 두 가지로 묶으면 $B(AB)=BA=B$이고 $B(AB)=(BA)B=BB$이므로 $B^2=B$이다.`,
+              `$B(AB)$를 두 가지로 묶으면 $B(AB)=BA=B$이고 $B(AB)=(BA)B=BB$이므로 $B^2=B$이고, 거듭제곱은 모두 $B$이다.`,
               "B",
             ],
             [`$BA=B$에서 $A=E$라고 보았다.`, "A=E"],
@@ -701,8 +968,8 @@ export const m04b: readonly HighSpec[] = [
               cT,
             ],
             [
-              `$(A+B)^2=A^2+2AB+B^2$으로 펼쳐 $(A+B)^{${p}}$을 $A+B$로 보았다.`,
-              "A+B",
+              `$(A+B)^2=A^2+AB+BA+B^2$에서 $BA$를 $A$로 바꾸어 $(A+B)^2$을 $3A+B$로 보았다.`,
+              "3A+B",
             ],
             cT,
           ),
@@ -919,41 +1186,57 @@ export const m04b: readonly HighSpec[] = [
     concepts: [2, 4],
     pre: [MATRIX_POWER, EQUAL],
     prompt: `행렬 $A=@$가 $A^3=@$를 만족시킬 때, 실수 $a$의 값과 행렬 $A^{@}$을 바르게 짝지은 것은? (단, $E$는 단위행렬이다.)`,
+    // 행렬은 a의 값을 넣은 것이고, at 은 a를 둔 대각 성분의 자리이다.
     args: [
-      [0, -1, 50],
-      [1, 1, 40],
-      [2, -1, 29],
-      [3, -1, 34],
-      [0, 1, 45],
-    ] as [form: number, s: number, n: number][],
-    make(form: number, s: number, n: number) {
-      const build = (a: number): number[][] =>
+      [
         [
-          [
-            [a, -1],
-            [1, 0],
-          ],
-          [
-            [a, 1],
-            [-1, 0],
-          ],
-          [
-            [0, -1],
-            [1, a],
-          ],
-          [
-            [0, 1],
-            [-1, a],
-          ],
-        ][form];
-      const shape = [
-        `\\begin{pmatrix}a&-1\\\\1&0\\end{pmatrix}`,
-        `\\begin{pmatrix}a&1\\\\-1&0\\end{pmatrix}`,
-        `\\begin{pmatrix}0&-1\\\\1&a\\end{pmatrix}`,
-        `\\begin{pmatrix}0&1\\\\-1&a\\end{pmatrix}`,
-      ][form];
-      const a = -s;
-      const A = build(a);
+          [-4, 3],
+          [-7, 5],
+        ],
+        [0, 0],
+        -1,
+        50,
+      ],
+      [
+        [
+          [-1, 1],
+          [-1, 0],
+        ],
+        [0, 0],
+        1,
+        40,
+      ],
+      [
+        [
+          [0, -1],
+          [1, 1],
+        ],
+        [1, 1],
+        -1,
+        29,
+      ],
+      [
+        [
+          [-1, 3],
+          [-1, 2],
+        ],
+        [1, 1],
+        -1,
+        34,
+      ],
+      [
+        [
+          [4, 7],
+          [-3, -5],
+        ],
+        [1, 1],
+        1,
+        45,
+      ],
+    ] as [A: M, at: [number, number], s: number, n: number][],
+    make(A: M, [ai, aj]: [number, number], s: number, n: number) {
+      need(ai === aj, "a는 대각 성분에 둡니다.");
+      const a = A[ai][aj];
       need(
         same(pow(A, 3), [
           [s, 0],
@@ -961,30 +1244,41 @@ export const m04b: readonly HighSpec[] = [
         ]),
         "A^3이 맞지 않습니다.",
       );
-      const other = build(-a);
-      need(
-        same(pow(other, 3), [
-          [-s, 0],
-          [0, -s],
-        ]),
-        "버린 값의 세제곱이 맞지 않습니다.",
+      // a의 다항식으로 A^2, A^3 을 쓰고, 대각선 밖 성분에서 a의 두 값을 얻는다.
+      const Ap = polyAt(A, [ai, aj]);
+      const Ap2 = pMatMul(Ap, Ap);
+      const Ap3 = pMatMul(Ap2, Ap);
+      const aT = (p: Poly) => pT(p, "a");
+      const q = trim(Ap3[0][1]);
+      const roots = intRoots(q);
+      need(roots.includes(a), "대각선 밖 성분의 두 근이 a를 품지 않습니다.");
+      const rej = roots[0] === a ? roots[1] : roots[0];
+      const Ar = A.map((r, i) =>
+        r.map((u, j) => (i === ai && j === aj ? rej : u)),
       );
+      const Ar3 = pow(Ar, 3);
+      need(!same(Ar3, pow(A, 3)), "버릴 a도 세제곱의 조건을 만족시킵니다.");
+      const fa = (r: number) => (r === 0 ? "a" : `(a${sgn(-r)})`);
+      const shape = mat(Ap.map((r) => r.map(aT)));
       const [m, r] = [Math.floor(n / 3), n % 3];
       const sign = s === -1 && m % 2 === 1 ? -1 : 1;
       const X = (sg: number, k: number) =>
         `${sg < 0 ? "-" : ""}${powName(((k % 3) + 3) % 3)}`;
-      const pair = (av: string, x: string) => `$${av}$, $A^{${n}}=${x}$`;
-      const v = pair(`a=${a}`, X(sign, r));
+      const pair = (av: string, x: string) => `${av}, $A^{${n}}=${x}$`;
+      const ar = `$a=${a}$`;
+      const v = pair(ar, X(sign, r));
       const sE = s === 1 ? "E" : "-E";
-      const diag0 = form < 2 ? "(2, 2)" : "(1, 1)";
+      const both =
+        roots[0] === -1 && roots[1] === 1
+          ? `$a=\\pm 1$`
+          : `$a=${roots[0]}$ 또는 $a=${roots[1]}$`;
       /** 실제 A^k 를 E, A, A^2 의 꼴로 */
       const powX = (k: number) =>
         X(s === -1 && Math.floor(k / 3) % 2 === 1 ? -1 : 1, k % 3);
-      const ar = `a=${a}`;
       const list: [string, string][] = [
         [
-          pair(`a=${-a}`, X(sign, r)),
-          `$a^2=1$에서 나온 $a=${-a}$를 $${diag0}$ 성분으로 확인하지 않고 골랐고, $A^{${n}}$은 주어진 조건 $A^3=${sE}$를 그대로 써서 구하였다.`,
+          pair(`$a=${rej}$`, X(sign, r)),
+          `대각선 밖의 성분에서 나온 $a=${rej}$를 $A^3$ 전체로 확인하지 않고 골랐고, $A^{${n}}$은 주어진 조건 $A^3=${sE}$를 그대로 써서 구하였다.`,
         ],
         ...(s === -1
           ? [
@@ -999,7 +1293,7 @@ export const m04b: readonly HighSpec[] = [
             ? [
                 [
                   pair(ar, X(-sign, r)),
-                  `조건을 $A^3=-E$로 잘못 읽어 $(-E)^{${m}}=-E$로 계산하였다.`,
+                  `$a=${a}$은 바르게 구했으나 거듭제곱을 계산할 때 $A^3$을 $-E$로 잘못 써서 $(-E)^{${m}}=-E$로 계산하였다.`,
                 ] as [string, string],
               ]
             : []),
@@ -1024,8 +1318,8 @@ export const m04b: readonly HighSpec[] = [
           `$${n}$을 $3$으로 나눈 몫 $${m}$을 지수로 보아 $A^{${m}}$을 구하였다.`,
         ],
         [
-          pair(`a=\\pm 1`, X(sign, r)),
-          `$a^2=1$에서 나온 두 값을 모두 답으로 하여 버려야 할 값을 버리지 않았다.`,
+          pair(both, X(sign, r)),
+          `대각선 밖의 성분에서 나온 두 값을 모두 답으로 하여 버려야 할 값을 버리지 않았다.`,
         ],
       ];
       const seen = new Set([v]);
@@ -1033,27 +1327,14 @@ export const m04b: readonly HighSpec[] = [
         .filter(([c]) => !seen.has(c) && seen.add(c))
         .slice(0, 4);
       need(wrong.length === 4, "오답이 넷이 아닙니다.");
-      const A2s = [
-        `\\begin{pmatrix}a^2-1&-a\\\\a&-1\\end{pmatrix}`,
-        `\\begin{pmatrix}a^2-1&a\\\\-a&-1\\end{pmatrix}`,
-        `\\begin{pmatrix}-1&-a\\\\a&a^2-1\\end{pmatrix}`,
-        `\\begin{pmatrix}-1&a\\\\-a&a^2-1\\end{pmatrix}`,
-      ][form];
-      const A3s = [
-        `\\begin{pmatrix}a^3-2a&1-a^2\\\\a^2-1&-a\\end{pmatrix}`,
-        `\\begin{pmatrix}a^3-2a&a^2-1\\\\1-a^2&-a\\end{pmatrix}`,
-        `\\begin{pmatrix}-a&1-a^2\\\\a^2-1&a^3-2a\\end{pmatrix}`,
-        `\\begin{pmatrix}-a&a^2-1\\\\1-a^2&a^3-2a\\end{pmatrix}`,
-      ][form];
-      const diag = form < 2 ? "(2, 2)" : "(1, 1)";
       return {
         branch: s === 1 ? "세제곱이 단위행렬" : "세제곱이 단위행렬의 음수",
-        slots: [shape, s === 1 ? "E" : "-E", n],
+        slots: [shape, sE, n],
         answer: v,
         steps: [
-          `$A^2=${A2s}$, $A^3=A^2A=${A3s}$이다.`,
-          `$A^3=${s === 1 ? "" : "-"}E$의 대각선 밖의 성분에서 $a^2-1=0$이므로 $a=1$ 또는 $a=-1$이다.`,
-          `$${diag}$ 성분에서 $-a=${s}$이므로 $a=${a}$이고, 이때 다른 대각 성분도 $a^3-2a=${a ** 3 - 2 * a}$로 맞는다. $a=${-a}$이면 $A^3=${s === 1 ? "-" : ""}E$가 되어 조건에 맞지 않는다.`,
+          `$A^2=${mat(Ap2.map((u) => u.map(aT)))}$, $A^3=A^2A=${mat(Ap3.map((u) => u.map(aT)))}$이다.`,
+          `$A^3=${sE}$의 $(1, 2)$ 성분은 $0$이므로 $${aT(q)}=0$, $${co(q[2])}${fa(roots[0])}${fa(roots[1])}=0$에서 $a=${roots[0]}$ 또는 $a=${roots[1]}$이다.`,
+          `$a=${a}$이면 $A=${mat(A)}$이고 $A^3=${mat(pow(A, 3))}=${sE}$로 맞는다. $a=${rej}$이면 $A^3=${mat(Ar3)}$이어서 $${sE}$가 아니므로 버린다.`,
           `$${n}=3\\times ${m}${r ? `+${r}` : ""}$이므로 $A^{${n}}=(A^3)^{${m}}${r ? powName(r) : ""}$이고, $${s === 1 ? "E" : "(-E)"}^{${m}}=${sign < 0 ? "-" : ""}E$이므로 $A^{${n}}=${X(sign, r)}$이다.`,
           `따라서 바르게 짝지은 것은 ${v}이다.`,
         ],
@@ -1065,7 +1346,7 @@ export const m04b: readonly HighSpec[] = [
       const s = sg.trim() === "-E" ? -1 : 1;
       need(sg.trim() === "E" || sg.trim() === "-E", "부호를 읽을 수 없습니다.");
       const A3 = mMul(mMul(A, A), A);
-      const ok = [-3, -2, -1, 0, 1, 2, 3].filter((a) =>
+      const ok = Array.from({ length: 21 }, (_, t) => t - 10).filter((a) =>
         A3.every((r, i) =>
           r.every((u, j) => at2(u, { a }) === (i === j ? s : 0)),
         ),
@@ -1478,13 +1759,15 @@ export const m04b: readonly HighSpec[] = [
     pre: [EQUAL, FACTOR, MATRIX_POWER],
     prompt: `행렬 $A=\\begin{pmatrix}a&@\\\\@&b\\end{pmatrix}$가 $A^2=@A$를 만족시키고 $a<b$일 때, 행렬 $A^{@}$의 $@$ 성분을 구하고, 그 과정을 서술하시오. (단, $a$, $b$는 실수이다.)`,
     args: [
-      [3, 2, 1, 5, [1, 0]],
+      [3, 2, 1, 5, [1, 1]],
       [-2, -1, 3, 4, [0, 0]],
-      [4, 5, -1, 4, [1, 0]],
-      [5, 3, 2, 3, [1, 0]],
-      [-3, 4, -1, 4, [0, 1]],
+      [4, 5, -1, 4, [0, 0]],
+      [5, 3, 2, 3, [1, 1]],
+      [-3, 4, -1, 4, [0, 0]],
     ] as [k: number, p: number, q: number, n: number, at: [number, number]][],
     make(k: number, p: number, q: number, n: number, [i, j]: [number, number]) {
+      // (1, 2), (2, 1) 성분은 발문에 수로 적혀 있어 a, b를 구하지 않고 kⁿ⁻¹배만 하면 답이 나온다.
+      need(i === j, "묻는 성분이 발문에 수로 적힌 자리입니다.");
       const D = k * k - 4 * p * q;
       const r = Math.sqrt(D);
       const [r1, r2] = [(k - r) / 2, (k + r) / 2];
@@ -1542,8 +1825,8 @@ export const m04b: readonly HighSpec[] = [
           `이때 $A=${mat(A)}$이고 $A^2=${mat(mul(A, A))}=${k}A$로 나머지 성분도 맞는다.`,
           row(
             n === 3
-              ? `$A^3=A^2A=${k}A^2=${k ** 2}A$이다. 그러므로 $A^3$의 $${at}$ 성분은 $${kn}\\times ${wrap(A[i][j])}=${v}$이다.`
-              : `$A^3=A^2A=${k}A^2=${k ** 2}A$이고, 이와 같이 $A$를 한 번 곱할 때마다 $${k}$배가 되므로 $A^{${n}}=${wrap(k)}^{${n - 1}}A=${kn}A$이다. 그러므로 $A^{${n}}$의 $${at}$ 성분은 $${kn}\\times ${wrap(A[i][j])}=${v}$이다.`,
+              ? `$A^3=A^2A=${k}A^2=${k ** 2}A$이다. 그러므로 $A^3$의 $${at}$ 성분은 $${kn}${i ? "b" : "a"}=${kn}\\times ${wrap(A[i][j])}=${v}$이다.`
+              : `$A^3=A^2A=${k}A^2=${k ** 2}A$이고, 이와 같이 $A$를 한 번 곱할 때마다 $${k}$배가 되므로 $A^{${n}}=${wrap(k)}^{${n - 1}}A=${kn}A$이다. 그러므로 $A^{${n}}$의 $${at}$ 성분은 $${kn}${i ? "b" : "a"}=${kn}\\times ${wrap(A[i][j])}=${v}$이다.`,
             n === 3
               ? `$A^3=${k}A^2$까지 구했다.`
               : `$A^3=${k ** 2}A$까지 구했다.`,
@@ -1563,6 +1846,7 @@ export const m04b: readonly HighSpec[] = [
     },
     check([p, q, k, n, place]) {
       const [i, j] = readPlace(place);
+      need(i === j, "묻는 성분이 발문에 수로 적힌 자리입니다.");
       const A: SM = [
         [E("a"), E(p)],
         [E(q), E("b")],

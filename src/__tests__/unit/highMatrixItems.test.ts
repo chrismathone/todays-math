@@ -115,31 +115,41 @@ const sameKey = (content: string) => {
 
 /**
  * 발문의 숫자 행렬 묶음으로 «같은 문항»을 가르는 열쇠. 모든 행렬을 함께 전치하거나 행과 열의 번호를 함께
- * 맞바꾼 것, 행렬마다 부호를 바꾸거나 같은 수를 곱한 것, 이름을 맞바꾼 것(순서를 지운다)을 같은 것으로 본다.
- * 문자가 든 행렬은 글자 그대로 둔다. 숫자 행렬이 없으면 빈 열쇠다.
+ * 맞바꾼 것(대각 성분끼리 자리를 바꾼 것도 이 둘을 함께 한 것이다), 행렬마다 부호를 바꾸거나 같은 수를 곱한 것,
+ * 이름을 맞바꾼 것(순서를 지운다)을 같은 것으로 본다. 문자가 든 행렬은 성분의 글을 그대로 두고 전치와 번호 맞바꿈만
+ * 지우며, 이때는 행렬 밖의 글(지수를 지운 것)을 열쇠에 붙인다 — 같은 꼴의 행렬에 «$A^3=E$» 와 «$A^3=-E$» 처럼
+ * 조건이 다른 문항은 다른 문항이다. 행렬이 없으면 빈 열쇠다.
  */
 const matrixKey = (content: string) => {
+  type Cells = (number | string)[][];
   const ms = [
     ...content.matchAll(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g),
-  ].map(([raw, body]) => {
+  ].map(([raw, body]): Cells | string => {
     const m = body.split("\\\\").map((r) => r.split("&").map((x) => x.trim()));
-    return m.flat().length >= 4 && m.flat().every((x) => /^-?\d+$/.test(x))
+    if (m.flat().length < 4 || m.some((r) => r.length !== m[0].length))
+      return raw;
+    return m.flat().every((x) => /^-?\d+$/.test(x))
       ? m.map((r) => r.map(Number))
-      : raw;
+      : m;
   });
   if (ms.every((m) => typeof m === "string")) return "";
-  const T = (m: number[][]) => m[0].map((_, j) => m.map((r) => r[j]));
-  const P = (m: number[][]) =>
+  const lettered = ms.some(
+    (m) => typeof m !== "string" && m.flat().some((x) => typeof x === "string"),
+  );
+  const T = (m: Cells) => m[0].map((_, j) => m.map((r) => r[j]));
+  const P = (m: Cells) =>
     m
       .slice()
       .reverse()
       .map((r) => r.slice().reverse());
-  const norm = (m: number[][]) => {
-    const g = m.flat().reduce((s, v) => gcd(s, v), 0) || 1;
-    const s = (m.flat().find((x) => x !== 0) ?? 1) < 0 ? -1 : 1;
-    return JSON.stringify(m.map((r) => r.map((x) => (s * x) / g)));
+  const norm = (m: Cells) => {
+    if (m.flat().some((x) => typeof x === "string")) return JSON.stringify(m);
+    const n = m as number[][];
+    const g = n.flat().reduce((s, v) => gcd(s, v), 0) || 1;
+    const s = (n.flat().find((x) => x !== 0) ?? 1) < 0 ? -1 : 1;
+    return JSON.stringify(n.map((r) => r.map((x) => (s * x) / g)));
   };
-  return [(m: number[][]) => m, T, P, (m: number[][]) => T(P(m))]
+  const key = [(m: Cells) => m, T, P, (m: Cells) => T(P(m))]
     .map((g) =>
       ms
         .map((m) => (typeof m === "string" ? m : norm(g(m))))
@@ -147,7 +157,21 @@ const matrixKey = (content: string) => {
         .join(";"),
     )
     .sort()[0];
+  if (!lettered) return key;
+  // 보기는 답의 꼴이라 빼고 발문만 본다.
+  const rest = content
+    .split("①")[0]
+    .replace(/\\begin\{pmatrix\}[\s\S]*?\\end\{pmatrix\}/g, "M")
+    .replace(/\^\{[^{}]*\}|\^\d/g, "^");
+  return `${key}|${rest}`;
 };
+/** 행렬을 지운 발문. 식의 계수를 바꾸어 만드는 유형에서 계수가 같은 두 문항을 잡는다. */
+const exprKey = (content: string) =>
+  content
+    .split("①")[0]
+    .replace(/\\begin\{pmatrix\}[\s\S]*?\\end\{pmatrix\}/g, "M");
+/** 문항마다 식의 계수나 묻는 식을 바꾸는 유형. 행렬만 다르고 식이 같으면 같은 문항으로 본다. */
+const EXPR_VARIES = ["unit-square-difference", "distribute-given-products"];
 const specOf = (key: string) => {
   const s = matrixLessons.flatMap((l) => l.specs).find((x) => x.key === key);
   if (!s) throw new Error(key);
@@ -399,11 +423,46 @@ describe("행렬의 유형", () => {
         ),
       ),
     ).not.toBe(base);
+    // 문자가 든 행렬: 전치 · 번호 맞바꿈 · 대각 성분의 자리 맞바꿈은 같고, 조건이 다르면 다르다.
+    const cube = (m: string, s: string, n: number) =>
+      `행렬 $A=\\begin{pmatrix}${m}\\end{pmatrix}$가 $A^3=${s}$를 만족시킬 때, 행렬 $A^{${n}}$은?`;
+    const letterBase = matrixKey(cube("0&-1\\\\1&a", "-E", 29));
+    for (const [name, other] of [
+      ["전치", cube("0&1\\\\-1&a", "-E", 34)],
+      ["번호 맞바꿈", cube("a&1\\\\-1&0", "-E", 40)],
+      ["대각 성분의 자리 맞바꿈", cube("a&-1\\\\1&0", "-E", 50)],
+    ] as const)
+      expect(matrixKey(other), name).toBe(letterBase);
+    expect(matrixKey(cube("a&-1\\\\1&0", "E", 45))).not.toBe(letterBase);
+    expect(matrixKey(cube("0&-1\\\\3&a", "-E", 29))).not.toBe(letterBase);
     for (const f of families) {
       const seen = new Map<string, number>();
       for (const [v, item] of itemsOf(f).entries()) {
         const k = matrixKey(item.content);
         if (!k) continue;
+        expect(seen.get(k), `${f.id} #${v}`).toBeUndefined();
+        seen.set(k, v);
+      }
+    }
+  });
+  it("식의 계수를 바꾸어 만드는 유형에서 식은 같고 행렬의 수만 다른 문항은 없다", () => {
+    const keyed = families.filter((f) =>
+      EXPR_VARIES.some((k) => f.id.endsWith(k)),
+    );
+    expect(keyed.length).toBe(EXPR_VARIES.length);
+    expect(
+      exprKey(
+        "행렬 $A=\\begin{pmatrix}2&-1\\\\5&3\\end{pmatrix}$와 단위행렬 $E$에 대하여 행렬 $(A+3E)^2-(A-3E)^2$의 $(2, 2)$ 성분은?",
+      ),
+    ).toBe(
+      exprKey(
+        "행렬 $A=\\begin{pmatrix}4&-2\\\\-3&1\\end{pmatrix}$와 단위행렬 $E$에 대하여 행렬 $(A+3E)^2-(A-3E)^2$의 $(2, 2)$ 성분은?",
+      ),
+    );
+    for (const f of keyed) {
+      const seen = new Map<string, number>();
+      for (const [v, item] of itemsOf(f).entries()) {
+        const k = exprKey(item.content);
         expect(seen.get(k), `${f.id} #${v}`).toBeUndefined();
         seen.set(k, v);
       }

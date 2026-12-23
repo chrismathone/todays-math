@@ -24,7 +24,6 @@ import { spec, type HighSpec } from "../../spec";
 import { mMul, readM, readTable, type SM } from "./check";
 import {
   boxed,
-  dotT,
   entryT,
   frT,
   linT,
@@ -40,7 +39,15 @@ import {
 } from "./kit";
 import { exact, num } from "./m02a";
 import { co, pt, readPlace, sizeT } from "./m03a";
-import { FACTOR, LINEAR, MATRIX, SQUARE_ROOT, SYSTEM, TABLE } from "./names";
+import {
+  FACTOR,
+  INEQUALITY,
+  LINEAR,
+  MATRIX,
+  SQUARE_ROOT,
+  SYSTEM,
+  TABLE,
+} from "./names";
 
 const tableM = (text: string): SM => readTable(text).rows.map((r) => r.cells);
 const sizeOf = (m: M) => [m.length, m[0].length] as const;
@@ -421,13 +428,13 @@ export const m03b: readonly HighSpec[] = [
     key: "unknown-prices",
     format: "단답형",
     difficulty: "심화하",
-    title: "두 사람의 금액으로 구하는 셋째 사람의 금액",
+    title: "두 사람의 금액 사이에 놓이는 셋째 사람의 금액",
     ability: "problem_solving",
-    plan: "3×2 행렬과 2×1 행렬의 곱을 성분으로 나타내고, 앞의 두 성분으로 연립방정식을 풀어 물건의 값을 구한 뒤 셋째 성분을 계산한다.",
-    why: "곱의 각 성분이 한 사람이 낸 금액임을 읽어 알려진 두 성분으로 값을 구하고, 그 값으로 모르는 성분을 다시 계산해야 한다.",
+    plan: "3×2 행렬과 2×1 행렬의 곱을 성분으로 나타내고, 앞의 두 성분으로 연립방정식을 풀어 물건의 값을 구한 뒤, 셋째 성분을 n의 식으로 나타내 두 금액 사이에 놓이는 자연수 n을 모두 찾는다.",
+    why: "곱의 각 성분이 한 사람이 낸 금액임을 읽어 물건의 값을 구해야 하고, 셋째 사람의 금액이 두 사람의 금액보다 많고 적다는 두 조건을 각각 부등식으로 바꾸어 자연수 n의 범위를 정해야 한다.",
     concepts: [1, 2, 4],
-    pre: [TABLE, SYSTEM],
-    prompt: `다음 표는 세 사람이 산 두 가지 물건의 개수를 나타낸 것이다.\n\n$@$\n\n표의 수를 차례대로 성분으로 하는 행렬을 $A$라 하고, @ 한 개의 값을 $x$원, @ 한 개의 값을 $y$원이라 할 때, $B=\\begin{pmatrix}x\\\\y\\end{pmatrix}$에 대하여 세 사람이 낸 금액을 차례로 성분으로 하는 행렬은 $AB=@$이다. 상수 $m$의 값을 구하시오.`,
+    pre: [TABLE, SYSTEM, INEQUALITY],
+    prompt: `다음 표는 세 사람이 산 두 가지 물건의 개수를 나타낸 것이다.\n\n$@$\n\n표의 수를 차례대로 성분으로 하는 행렬을 $A$라 하고, @ 한 개의 값을 $x$원, @ 한 개의 값을 $y$원이라 할 때, $B=\\begin{pmatrix}x\\\\y\\end{pmatrix}$에 대하여 세 사람이 낸 금액을 차례로 성분으로 하는 행렬은 $AB=@$이다. @ 낸 금액이 @ 낸 금액보다 많고 @ 낸 금액보다 적을 때, 가능한 모든 $m$의 값의 합을 구하시오. (단, $n$은 자연수이다.)`,
     args: [
       [
         ["민서", "준호", "하윤"],
@@ -435,10 +442,10 @@ export const m03b: readonly HighSpec[] = [
         [
           [3, 2],
           [1, 4],
-          [2, 5],
         ],
+        2,
         1500,
-        900,
+        500,
       ],
       [
         ["지우", "하린", "시우"],
@@ -446,8 +453,8 @@ export const m03b: readonly HighSpec[] = [
         [
           [2, 3],
           [4, 1],
-          [3, 4],
         ],
+        1,
         2500,
         1000,
       ],
@@ -457,10 +464,10 @@ export const m03b: readonly HighSpec[] = [
         [
           [5, 2],
           [3, 4],
-          [2, 7],
         ],
+        2,
         1200,
-        600,
+        500,
       ],
       [
         ["도윤", "수아", "이안"],
@@ -468,8 +475,8 @@ export const m03b: readonly HighSpec[] = [
         [
           [4, 6],
           [2, 9],
-          [5, 3],
         ],
+        5,
         800,
         300,
       ],
@@ -478,64 +485,108 @@ export const m03b: readonly HighSpec[] = [
         ["빵", "주스"],
         [
           [2, 5],
-          [3, 2],
-          [4, 3],
+          [4, 1],
         ],
+        3,
         2200,
-        1400,
+        600,
       ],
-    ] as [people: string[], goods: string[], A: M, x: number, y: number][],
-    make(people: string[], goods: string[], A: M, x: number, y: number) {
-      const P = mul(A, [[x], [y]]);
-      const [e1, e2, e3] = A.map((r) => linT([r[0], r[1], 0]));
-      const m = P[2][0];
-      // 셋째 행이 앞의 두 행의 합이나 차이면 값을 구하지 않고 금액만 더하거나 빼어 답이 나온다.
+    ] as [
+      people: string[],
+      goods: string[],
+      A: M,
+      c: number,
+      x: number,
+      y: number,
+    ][],
+    make(
+      people: string[],
+      goods: string[],
+      A: M,
+      c: number,
+      x: number,
+      y: number,
+    ) {
+      const P = mul(A, [[x], [y]]).map((r) => r[0]);
+      const [e1, e2] = A.map((r) => linT([r[0], r[1], 0]));
+      need(P[0] !== P[1], "두 사람의 금액이 같습니다.");
+      const [lo, hi] = P[0] < P[1] ? [0, 1] : [1, 0];
+      const ms = (n: number) => c * x + n * y;
+      const ns = Array.from({ length: 200 }, (_, k) => k + 1).filter(
+        (n) => ms(n) > P[lo] && ms(n) < P[hi],
+      );
+      // 두 조건이 모두 n을 가른다: n=1은 아래 조건에서, 큰 n은 위 조건에서 빠지고, 남는 값이 둘 이상이다.
+      need(ns.length >= 2 && ns[0] > 1, "두 조건이 모두 n을 가르지 않습니다.");
+      // 셋째 행이 앞의 두 행의 합이나 차이면 값을 구하지 않고 금액만 더하거나 빼어 금액이 나온다.
       need(
-        [1, -1].every(
-          (k) =>
-            A[2].some((u, j) => u !== A[0][j] + k * A[1][j]) &&
-            A[2].some((u, j) => u !== k * A[0][j] + A[1][j]),
+        ns.every((n) =>
+          [1, -1].every(
+            (k) =>
+              [c, n].some((u, j) => u !== A[0][j] + k * A[1][j]) &&
+              [c, n].some((u, j) => u !== k * A[0][j] + A[1][j]),
+          ),
         ),
         "셋째 사람의 개수가 앞의 두 사람의 합이나 차입니다.",
       );
+      const v = ns.reduce((s, n) => s + ms(n), 0);
+      const who = (k: number) => `${people[k]}${iga(people[k])}`;
+      const cx = c * x;
       return {
-        branch:
-          A[0][0] * A[1][1] > A[0][1] * A[1][0]
-            ? "첫 사람이 첫 물건을 더 많이"
-            : "첫 사람이 둘째 물건을 더 많이",
+        branch: `가능한 n이 ${ns.length}개`,
         slots: [
-          table(
-            "사람",
-            goods,
-            A.map((r, k) => [people[k], r] as const),
-          ),
+          table("사람", goods, [
+            [people[0], A[0]],
+            [people[1], A[1]],
+            [people[2], [c, "n"]],
+          ]),
           goods[0],
           goods[1],
-          mat([[P[0][0]], [P[1][0]], ["m"]]),
+          mat([[P[0]], [P[1]], ["m"]]),
+          who(2),
+          who(lo),
+          who(hi),
         ],
-        answer: `$${m}$`,
+        answer: `$${v}$`,
         steps: [
-          `$A=${mat(A)}$는 $3\\times 2$ 행렬, $B$는 $2\\times 1$ 행렬이므로 $AB=\\begin{pmatrix}${e1}\\\\${e2}\\\\${e3}\\end{pmatrix}$이다.`,
-          `제$1$행, 제$2$행의 성분을 비교하면 $${e1}=${P[0][0]}$, $${e2}=${P[1][0]}$이다.`,
-          `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다.`,
-          `$m$은 $AB$의 $(3, 1)$ 성분이므로 $m=${dotT(A[2], [x, y])}$이다.`,
-          `따라서 $m=${m}$이다.`,
+          `$A=\\begin{pmatrix}${A[0].join("&")}\\\\${A[1].join("&")}\\\\${c}&n\\end{pmatrix}$는 $3\\times 2$ 행렬, $B$는 $2\\times 1$ 행렬이므로 $AB=\\begin{pmatrix}${e1}\\\\${e2}\\\\${co(c)}x+ny\\end{pmatrix}$이다.`,
+          `제$1$행, 제$2$행의 성분을 비교하면 $${e1}=${P[0]}$, $${e2}=${P[1]}$이고, 두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다.`,
+          `$m$은 $AB$의 $(3, 1)$ 성분이므로 $m=${cx}+${y}n$이다.`,
+          `${people[2]}${iga(people[2])} 낸 금액은 ${people[lo]}${iga(people[lo])} 낸 금액 $${P[lo]}$원보다 많고 ${people[hi]}${iga(people[hi])} 낸 금액 $${P[hi]}$원보다 적으므로 $${P[lo]}<${cx}+${y}n<${P[hi]}$, 곧 $${frT((P[lo] - cx) / y)}<n<${frT((P[hi] - cx) / y)}$이다.`,
+          `이를 만족시키는 자연수 $n$은 ${ns.map((n) => `$${n}$`).join(", ")}이고, 이때 $m$의 값은 차례로 ${ns.map((n) => `$${ms(n)}$`).join(", ")}이다.`,
+          `따라서 가능한 모든 $m$의 값의 합은 $${ns.map(ms).join("+")}=${v}$이다.`,
         ],
       };
     },
-    check([t, , , p]) {
-      const A = tableM(t);
+    check([t, , , p, third, low, high]) {
+      const tb = readTable(t);
+      const A = tb.rows.map((r) => r.cells);
       const P = readM(p);
       const X = mMul(A, [[E("x")], [E("y")]]);
       const [x, y] = solve(
         [minus(X[0][0], P[0][0]), minus(X[1][0], P[1][0])],
         ["x", "y"],
       ).map((v) => int(rat(v)));
-      const L = minus(X[2][0], P[2][0]);
-      const m = solve([put(put(L, "x", x), "y", y)], ["m"]).map((v) =>
-        int(rat(v)),
-      )[0];
-      return res(m, [eq("x", x), eq("y", y)]);
+      // 이름 뒤에 «이», «가»가 붙어 있다.
+      const who = (s: string) => {
+        const k = tb.rows.findIndex(
+          (r) => s.startsWith(r.name) && s.length === r.name.length + 1,
+        );
+        need(k >= 0, "사람의 이름을 찾을 수 없습니다.");
+        return k;
+      };
+      need(who(third) === 2, "셋째 사람이 아닙니다.");
+      const [lo, hi] = [who(low), who(high)].map((k) => int(P[k][0]));
+      const third3 = put(put(X[2][0], "x", x), "y", y);
+      const found: number[] = [];
+      for (let n = 1; n <= 500; n++) {
+        const m = num(put(third3, "n", exact(n)));
+        if (m > lo && m < hi) found.push(m);
+      }
+      need(found.length > 0, "알맞은 n이 없습니다.");
+      return res(
+        found.reduce((s, m) => s + m, 0),
+        [eq("x", x), eq("y", y)],
+      );
     },
   }),
   spec({
@@ -670,8 +721,15 @@ export const m03b: readonly HighSpec[] = [
       const bCoef = u1 * m2 - u2 * k2;
       const bRhs = u1 * r1 + u2 * r2;
       need(bRhs / bCoef === b, "소거한 식이 맞지 않습니다.");
-      const timesT = (u: number) =>
-        u === 1 ? "" : `의 양변에 $${u}$를 곱하여`;
+      // 곱하는 수가 1인 식은 곱하지 않고 그대로 더한다.
+      const addT =
+        u1 === 1 && u2 === 1
+          ? `두 식을 더하면`
+          : u1 === 1
+            ? `둘째 식의 양변에 $${u2}$를 곱하여 첫째 식에 더하면`
+            : u2 === 1
+              ? `첫째 식의 양변에 $${u1}$을 곱하여 둘째 식에 더하면`
+              : `첫째 식의 양변에 $${u1}$을, 둘째 식의 양변에 $${u2}$를 곱하여 더하면`;
       const money = (i: number) =>
         i === 0 ? `${m1}a+${m2 * p}` : `${m1 * q}+${m2}b`;
       const kcal = (i: number) =>
@@ -729,7 +787,7 @@ export const m03b: readonly HighSpec[] = [
             `두 식을 연립하여 풀면 $a=${a}$, $b=${b}$이고, 둘 다 자연수이므로 알맞다.`,
             `연립방정식을 세웠으나 $a$, $b$ 가운데 하나만 구했다.`,
             [
-              `첫째 식${timesT(u1)}, 둘째 식${timesT(u2)} 더하면 $a$가 없어져 $${co(bCoef)}b=${bRhs}$에서 $b=${b}$이고, 이것을 첫째 식에 넣으면 $a=${a}$이다.`,
+              `${addT} $a$가 없어져 $${co(bCoef)}b=${bRhs}$에서 $b=${b}$이고, 이것을 첫째 식에 넣으면 $a=${a}$이다.`,
               `${a};${b}`,
             ],
             [
@@ -790,6 +848,21 @@ export const m03b: readonly HighSpec[] = [
       const A2 = pow(A, 2);
       const v = pow(A, 3)[0][1];
       const pos = b > 0;
+      // 기준 1의 흔한 오류대로 얻은 b. 그 b로 a와 세제곱까지 끝까지 계산해 답과 달라야 한다.
+      const slipB = pos ? V : r;
+      const slipA = U / (p + slipB);
+      need(
+        Math.abs(
+          pow(
+            [
+              [p, slipA],
+              [0, slipB],
+            ],
+            3,
+          )[0][1] - v,
+        ) > 1e-9,
+        "기준 1의 흔한 오류대로 해도 답이 나옵니다.",
+      );
       return {
         branch: pos ? "양수 b를 택함" : "음수 b를 택함",
         slots: [p, U, V],
@@ -806,10 +879,10 @@ export const m03b: readonly HighSpec[] = [
             // 양수 하나만 구하는 오류는 b 가 양수인 문항에서 답에 닿으므로 쓰지 않는다.
             pos
               ? [
-                  `$A^2$의 $(2, 2)$ 성분을 $2b$로 계산하여 $2b=${V}$, $b=${frT(V / 2)}$로 구했다.`,
-                  `${frT(V / 2)}`,
+                  `$b^2=${V}$에서 제곱근을 구하지 않고 $b=${V}$로 놓았다.`,
+                  `${slipB}`,
                 ]
-              : [`$b^2=${V}$에서 양수인 $b=${r}$만 구했다.`, `${r}`],
+              : [`$b^2=${V}$에서 양수인 $b=${r}$만 구했다.`, `${slipB}`],
             `${r};${-r}`,
           ),
           row(
@@ -927,7 +1000,10 @@ export const m03b: readonly HighSpec[] = [
             }),
             [
               E1(s, d),
-              `제곱근의 부호를 따지지 않은 값 $${s}$, $${d}$을 $a$, $b$의 값으로 보았다.`,
+              // 두 양수가 a+b, a-b 의 옳은 값이면 부호를 따지지 않은 것이 아니다.
+              posSum && gt
+                ? `$a+b$, $a-b$의 값 $${s}$, $${d}$을 $a$, $b$의 값으로 보았다.`
+                : `제곱근의 부호를 따지지 않은 값 $${s}$, $${d}$을 $a$, $b$의 값으로 보았다.`,
             ],
           ],
           under,
@@ -1361,8 +1437,10 @@ export const m03b: readonly HighSpec[] = [
         steps: [
           `$A^2=AA=\\begin{pmatrix}a^2+b&ab+bc\\\\a+c&b+c^2\\end{pmatrix}$이므로 $b(a+c)=${Q}$, $a+c=${R}$, $b+c^2=${T}$이다.`,
           row(
-            `$a+c=${R}$을 $b(a+c)=${Q}$에 넣으면 $${co(R)}b=${Q}$이므로 $b=${b}$이다.`,
-            `성분을 비교한 네 등식을 세웠으나 $b$의 값을 구하지 못했다.`,
+            R === 1
+              ? `$a+c=${R}$을 $b(a+c)=${Q}$에 넣으면 $b=${b}$이다.`
+              : `$a+c=${R}$을 $b(a+c)=${Q}$에 넣으면 $${co(R)}b=${Q}$이므로 $b=${b}$이다.`,
+            `성분을 비교한 세 등식을 세웠으나 $b$의 값을 구하지 못했다.`,
             [
               `$(1, 2)$ 성분 $ab+bc$를 $(2, 1)$ 성분 $a+c$로 나누어도 $b=${frT(Q / R)}$이다.`,
               `${b}`,
