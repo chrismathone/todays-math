@@ -22,7 +22,7 @@
  *   같은 열쇠로 본다.
  */
 import { E, int, put, range, solve, rat } from "../../check";
-import { rebox, retext } from "../../more";
+import { retext } from "../../more";
 import { P } from "../../mp";
 import {
   more,
@@ -42,15 +42,13 @@ import {
   lin2,
   mismatch,
   pairUp,
+  reboxWhy,
   rewrite,
 } from "./xkit";
 import { x01Extra } from "./x01extra";
 
 const base = baseOf(c01.specs);
 const canon = (...vs: number[]) => vs.join(",");
-/** x를 -x로 바꾼 꼴과 같은 열쇠 */
-const mirror = (vs: readonly number[], flip: readonly number[]) =>
-  least(canon(...vs), canon(...vs.map((v, i) => (flip.includes(i) ? -v : v))));
 
 /* ── read-parts ── */
 type Read = [
@@ -85,6 +83,7 @@ function pureWrong(
   const good = [r, s].filter((x) => v(x));
   const bad = [r, s].find((x) => !v(x));
   const flipped = [-r, -s].filter((x) => v(x)).reduce((a, b) => a + b, 0);
+  const kept = [-r, -s].filter((x) => v(x));
   const out: Wrong[] =
     bad === undefined
       ? [
@@ -100,11 +99,17 @@ function pureWrong(
     ...out,
     [t + u, "허수부분이 $0$이 되는 값의 합을 구했다."],
     [r * s, "실수부분이 $0$이 되는 두 값의 합 대신 곱을 구했다."],
-    [
-      flipped,
-      "실수부분을 인수분해한 식에서 두 근의 부호를 반대로 읽고, 허수부분이 $0$이 되는 값을 버렸다.",
-    ],
+    [flipped, flipText(r, s, kept)],
   ];
+}
+/** «두 근의 부호를 반대로 읽었다»의 설명. 버린 값이 없으면 버렸다고 쓰지 않고 더한 식을 적는다(HC10201 고침 요청 95). */
+function flipText(r: number, s: number, kept: readonly number[]): string {
+  const sum = (vs: readonly number[]) =>
+    vs.map((v, i) => (i && v < 0 ? `(${v})` : `${v}`)).join("+");
+  const total = kept.reduce((a, b) => a + b, 0);
+  return kept.length === 2
+    ? `실수부분을 인수분해한 식에서 두 근의 부호를 반대로 읽어 $${sum(kept)}=${total}$로 구했다.`
+    : `실수부분을 인수분해한 식에서 두 근의 부호를 반대로 읽어 $${-r}$, $${-s}$를 얻고, 그 가운데 허수부분이 $0$이 되는 값을 버렸다.`;
 }
 
 /* ── difference-of-squares-part ── */
@@ -204,7 +209,9 @@ export const x01: HighExpansion = {
           "read-parts",
         ),
       test: (_f, _t, a, b, u, v) => Math.abs(u * a + v * b) > 40 && "값이 큼",
-      count: 9,
+      // 객관식은 다섯이면 정답 번호 다섯이 모두 달라야 해 한 자리가 둘이 되기 쉽다. 한 자리 둘까지 되는 여섯으로 둔다
+      // (갈래마다 다섯 이하).
+      count: 6,
       // 쓰는 꼴만 다른 것(그대로 · 분수), b와 v의 부호를 함께 바꾼 것, 식의 두 계수를 같은 배로 늘린 것은 같은 문항이다.
       twin: (_f, _t, a, b, u, v) => {
         const g = gcd(u, Math.abs(v));
@@ -259,7 +266,8 @@ export const x01: HighExpansion = {
           .filter(([form, , , a, b]) => (form ? b !== 0 : true) && a !== 0),
       test: (_form, f, g, a, b) =>
         (Math.abs(a) > 30 || Math.abs(b) > 30) && "수가 큼",
-      count: 9,
+      // 늘린 유형은 다섯을 기준으로 한다(판단이 같은 묶음 다섯까지).
+      count: 5,
       // x, y의 값(부호를 잊음)이 같으면 계수와 더하는 상수만 다른 같은 문항이다.
       twin: (_form, f, g, a, b) =>
         `${Math.abs((a - f[1]) / f[0])}|${Math.abs((b - g[1]) / g[0])}`,
@@ -294,7 +302,8 @@ export const x01: HighExpansion = {
         if (d % q !== 0 && d > 0) return "음수 분수";
         return Math.abs(z) > 40 && "z가 큼";
       },
-      count: 9,
+      // 두 갈래(정수 · 분수에서 실수가 됨)의 풀이의 판단이 같다. 같은 판단의 묶음은 다섯까지(HC10201 고침 요청 1).
+      count: 5,
       // 더하는 상수 c만 다른 것과 허수부분을 같은 배로 늘린 것은 같은 문항이다: k와 p로 가른다.
       twin: ([p], [q, d]) => `${-d / q}|${p}`,
     }),
@@ -342,7 +351,9 @@ export const x01: HighExpansion = {
                 t2 &&
                 Math.abs(t1) <= 25 &&
                 Math.abs(t2) <= 25 &&
-                a1 * b2 - a2 * b1 !== 0,
+                a1 * b2 - a2 * b1 !== 0 &&
+                // 정리한 한 식에 문자가 하나뿐이면 공개한 기준 2(«한 문자를 없애 …»)가 풀이와 맞지 않는다(59 · 61 · 65).
+                a1 * b1 * a2 * b2 !== 0,
             )
             .map(
               ([a, b, c, d]) =>
@@ -351,7 +362,8 @@ export const x01: HighExpansion = {
           "equal-with-letters-on-both-sides",
         ).slice(0, 3000);
       },
-      count: 9,
+      // 두 갈래 모두 정리한 연립방정식을 푸는 같은 판단이다. 다섯까지.
+      count: 5,
       // 정리한 두 식(계수와 상수)이 같으면 같은 문항이다. 두 식의 차례는 정해져 있다(실수부분 · 허수부분).
       twin: (a, b, c, d) => {
         const row = (u: string, w: string) => {
@@ -361,31 +373,9 @@ export const x01: HighExpansion = {
         return JSON.stringify([row(a, c), row(b, d)]);
       },
     }),
-    "real-pure-never-zero": more<[[number, number], [number, number]]>({
-      domain:
-        "실수부분 pk+c, 허수부분 qk+d에서 p, q는 ±1~5, 0이 되는 값은 ±1~6(서로 다름)",
-      when: "실수부분과 허수부분이 0이 되는 값이 같으면 z=0이 될 수 있다.",
-      branch: "실수가 되는 값이 더 큼 / 순허수가 되는 값이 더 큼",
-      load: "상수의 절댓값 30 이하",
-      each: () =>
-        spread(
-          grid(nonzero(5), nonzero(6), nonzero(5), nonzero(6))
-            .filter(([, a, , b]) => a !== b)
-            .map(
-              ([p, a, q, b]) =>
-                [
-                  [p, -p * a],
-                  [q, -q * b],
-                ] as [[number, number], [number, number]],
-            ),
-          "real-pure-never-zero",
-        ),
-      test: ([, c], [, d]) =>
-        (Math.abs(c) > 30 || Math.abs(d) > 30) && "상수가 큼",
-      count: 9,
-      // 답에 쓰이는 두 값(실수 · 순허수가 되는 k). k를 -k로 바꾼 것도 같은 문항이다.
-      twin: ([p, c], [q, d]) => mirror([-c / p, -d / q], [0, 1]),
-    }),
+    // real-pure-never-zero는 늘리지 않는다(HC10201 고침 요청 67~75). 발문이 «z=0이 되는 k가 없는 이유»를 묻는데 공개한
+    // 판의 채점 기준에 그 기준이 없고 답에도 이유가 없다. 기준을 더하면 검산의 사실 줄 수가 공개한 판과 달라져
+    // `patch`로 고칠 수 없고, 공개한 차시 파일은 고치지 않는다. 공개한 판의 같은 흠은 보고서에 적는다.
     "pure-from-two-quadratics": more<Pure2>({
       domain: "실수부분의 두 근 r, s와 허수부분의 두 근 t, u는 ±1~6",
       when: "r, s가 다르고 t, u가 다르다. r, s가 모두 허수부분의 근이면 순허수가 되는 값이 없다.",
@@ -407,7 +397,9 @@ export const x01: HighExpansion = {
             ),
           "pure-from-two-quadratics",
         ),
-      count: 9,
+      // 객관식은 다섯이면 정답 번호 다섯이 모두 달라야 해 한 자리가 둘이 되었고, 여섯은 공개한 다섯과 합쳐 한 갈래가
+      // 절반을 넘는다. 셋으로 둔다.
+      count: 3,
       // 답에 쓰이는 것은 실수부분의 두 근과 버리는 근뿐이다(허수부분은 거르는 데만 쓰인다). x를 -x로 바꾼 것도 같다.
       twin: ([r, s], [t, u]) => {
         const bad = [r, s].find((x) => x === t || x === u) ?? 0;
@@ -440,8 +432,11 @@ export const x01: HighExpansion = {
               }),
           "허수부분이 $0$이 되는 값의 합을 구했다.": t + u,
           "실수부분이 $0$이 되는 두 값의 합 대신 곱을 구했다.": r * s,
-          "실수부분을 인수분해한 식에서 두 근의 부호를 반대로 읽고, 허수부분이 $0$이 되는 값을 버렸다.":
-            [-r, -s].filter((x) => v(x)).reduce((p, q) => p + q, 0),
+          [flipText(
+            r,
+            s,
+            [-r, -s].filter((x) => v(x)),
+          )]: [-r, -s].filter((x) => v(x)).reduce((p, q) => p + q, 0),
         });
       },
     }),
@@ -463,7 +458,8 @@ export const x01: HighExpansion = {
             nonzero(6),
             [0, 1, 2],
           )
-            .filter(([form, , , , , count]) => form || count === 1)
+            // ㄷ(둘째 틀)의 «0개이다»는 «없다»로 읽혀야 자연스러워(87) 두지 않는다.
+            .filter(([form, , , , , count]) => (form ? count > 0 : count === 1))
             .map(
               ([form, m, c, a, b, count]) =>
                 [form, m, c, a, b, form ? count : 0] as [
@@ -495,20 +491,53 @@ export const x01: HighExpansion = {
           return "개수를 바꾸어도 틀림";
         return !ok.some(Boolean) && "옳은 것이 없음";
       },
-      count: 9,
-      // k를 -k로 바꾼 것(c, a, b의 부호를 함께 바꿈)은 같은 문항이다.
-      twin: (form, m, c, a, b, count) =>
-        `${form}|${m}|${count}|${mirror([c, a, b], [0, 1, 2])}`,
-      // 공개한 판의 오답 설명은 처음으로 잘못 판단한 진술 하나만 적는다. 그 묶음이 거꾸로 읽은 진술을 모두 적는다.
+      // 객관식은 다섯이면 정답 번호 다섯이 모두 달라야 해 한 자리가 둘이 되었고, 여섯은 공개한 다섯과 합쳐 한 갈래가
+      // 절반을 넘는다. 셋으로 둔다.
+      count: 3,
+      // z가 같으면(ㄱ, ㄴ의 값과 ㄷ만 다르면) 같은 문항이다(91 · 93과 공개한 문항). k를 -k로 바꾼 것도 같다.
+      twin: (_form, m, c) => `${m}|${Math.abs(c)}`,
+      // 공개한 판의 오답 설명은 처음으로 잘못 판단한 진술 하나만 적는다. 그 묶음이 거꾸로 읽은 진술마다 까닭을 적는다.
       patch(item, form, m, c, a, b, count) {
+        const pure = [m, -m].filter((k) => k !== c);
         const ok = [
           a === c,
           b * b === m * m && b !== c,
-          form
-            ? [m, -m].filter((k) => k !== c).length === count
-            : c === m || c === -m,
+          form ? pure.length === count : c === m || c === -m,
         ];
-        return rebox(item, ok, [form, m, c, a, b, count]);
+        const why = (i: number, saidTrue: boolean): string => {
+          if (i === 0)
+            return saidTrue
+              ? a * a === m * m
+                ? `$k=${a}$이면 실수부분이 $0$인데, 실수부분이 $0$이면 실수라고 보았다.`
+                : `$k=${a}$이면 허수부분이 $0$이 아닌 $${a - c}$인데 실수라고 보았다.`
+              : a * a === m * m
+                ? `$k=${a}$이면 두 부분이 모두 $0$이어서 $z=0$이고 $0$은 실수인데, 실수가 아니라고 보았다.`
+                : `$k=${a}$이면 허수부분이 $0$이어서 실수인데, 실수부분이 $0$이 아니라 실수가 아니라고 보았다.`;
+          if (i === 1)
+            return saidTrue
+              ? b === c
+                ? `$k=${b}$이면 허수부분도 $0$이어서 $z=0$인데 순허수라고 보았다.`
+                : `$k=${b}$이면 실수부분이 $0$이 아닌 $${b * b - m * m}$인데 순허수라고 보았다.`
+              : `$k=${b}$이면 실수부분이 $0$이고 허수부분이 $0$이 아닌 $${b - c}$이므로 순허수인데 아니라고 보았다.`;
+          if (!form)
+            return saidTrue
+              ? `실수부분이 $0$이 되는 값(${[m, -m].map((k) => `$${k}$`).join(", ")})과 허수부분이 $0$이 되는 값($${c}$)이 달라 $z=0$이 될 수 없는데 있다고 보았다.`
+              : `$k=${c}$이면 두 부분이 모두 $0$이 되는 것을 빠뜨렸다.`;
+          return pure.length < count
+            ? `$k=${c}$이면 허수부분도 $0$이어서 순허수가 아닌데 세었다.`
+            : saidTrue
+              ? `순허수가 되는 값 ${pure.map((k) => `$k=${k}$`).join(", ")} 가운데 하나를 빠뜨렸다.`
+              : `순허수가 되는 값이 ${pure.map((k) => `$k=${k}$`).join(", ")}의 $${pure.length}$개인데 개수를 잘못 세었다.`;
+        };
+        const boxed = reboxWhy(item, ok, why, [form, m, c, a, b, count]);
+        // ㄷ이 «z=0이 되는 k가 있다»이면 순허수가 되는 값은 물은 것이 아니다. 결론을 z=0으로 맺는다(91 · 93).
+        return form
+          ? boxed
+          : retext(
+              boxed,
+              /고, 순허수가 되는 값은 .*?(?:하나이다|개이다)\./,
+              "다.",
+            );
       },
     }),
     "square-sum-from-equality": more<[number, number, number]>({
@@ -523,28 +552,14 @@ export const x01: HighExpansion = {
         ),
       test: (form, s, m) =>
         (form ? s * s + 4 * m : s * s - 4 * m) <= 0 && "두 실수가 없음",
-      count: 9,
+      // 늘린 유형은 다섯을 기준으로 한다(판단이 같은 묶음 다섯까지).
+      count: 5,
       // s를 -s로 바꾼 것(x, y의 부호를 함께 바꿈)은 같은 문항이다.
       twin: (form, s, m) => `${form}|${Math.abs(s)}|${m}`,
     }),
-    "absolute-value-real-part": more<[number, number, number]>({
-      domain: "|x-a|에서 a는 ±1~6, 실수부분 r은 1~8, 허수부분 s는 -6~6",
-      when: "y의 두 값의 곱이 0이면 두지 않는다.",
-      branch: "우변이 허수 / 우변이 실수",
-      load: "곱의 절댓값 100 이하",
-      each: () =>
-        spread(
-          grid(nonzero(6), span(1, 8), span(-6, 6)),
-          "absolute-value-real-part",
-        ),
-      test(a, r, s) {
-        const v = (s - a) ** 2 - r * r;
-        return (!v || Math.abs(v) > 100) && "곱이 0이거나 큼";
-      },
-      count: 9,
-      // 답은 (s-a)²-r²이다. a와 s를 함께 옮긴 것, s-a의 부호만 다른 것은 같은 문항이다.
-      twin: (a, r, s) => `${Math.abs(s - a)}|${r}`,
-    }),
+    // absolute-value-real-part는 늘리지 않는다(HC10201 고침 요청 110~118). 우변이 실수인 것은 모두 같은 풀이여서 하나만
+    // 두어야 하는데 공개한 판에 이미 하나 있고, 남는 «우변이 허수» 갈래는 공개한 다섯 가운데 넷이어서 더하면 한 갈래가
+    // 절반을 넘는다.
     "imaginary-with-positive-real-part": more<
       [number, number, [number, number]]
     >({
@@ -570,11 +585,24 @@ export const x01: HighExpansion = {
         if (!cut.length || cut.length === top) return "빼는 수";
         return Math.abs(r * s) > 30 && "계수가 큼";
       },
-      count: 9,
+      // 갈래 안은 상수만 달라 판단이 같다. 다섯까지.
+      count: 5,
       // 답(남는 자연수)과 뺀 수가 같으면 실수부분의 수와 허수부분의 범위 밖의 근만 다른 같은 문항이다.
       twin: (a, b, [r, s]) => {
         const top = Math.floor(a / b);
         return `${top}|${[r, s].filter((k) => k >= 1 && k <= top)}`;
+      },
+      // 공개한 판의 글 두 곳을 고친다(148~156): «…를 빼면»은 뺄셈으로 읽혀 «제외하면»으로, 약분되지 않은
+      // 분수(k<30/4)는 약분한다.
+      patch(item, a, b) {
+        const g = gcd(a, b);
+        const frac = `\\dfrac{${a}}{${b}}`;
+        const reduced = g === 1 ? frac : `\\dfrac{${a / g}}{${b / g}}`;
+        return retext(
+          retext(item, /([을를]) 빼면/, "$1 제외하면"),
+          frac,
+          reduced,
+        );
       },
     }),
     "ratio-and-sum-of-parts": more<[string, string, number, number]>({
@@ -619,12 +647,11 @@ export const x01: HighExpansion = {
             ),
           "ratio-and-sum-of-parts",
         ),
-      count: 9,
-      // 정해지는 z와 (x, y)가 같으면 두 식의 계수만 다른 같은 문항이다.
-      twin: (f, g, m, s) => {
-        const b = s / (m + 1);
-        return `${m * b}|${b}`;
-      },
+      // 갈래는 배수 m의 부호만 가르므로 풀이의 판단이 같다. 다섯까지.
+      count: 5,
+      // 정해지는 z와 (x, y)가 같으면 두 식의 계수만 다른 같은 문항이다. 합의 부호만 바꾼 것(z, x, y의 부호가 모두
+      // 뒤집힘 — 162 · 165)도 같다.
+      twin: (f, g, m, s) => `${m}|${Math.abs(s / (m + 1))}`,
     }),
     "difference-of-squares-part": more<[number, number, number]>({
       domain:
@@ -643,7 +670,8 @@ export const x01: HighExpansion = {
           "difference-of-squares-part",
         ),
       test: (_form, a) => Math.abs(a) > 120 && "수가 큼",
-      count: 9,
+      // 인수분해 뒤 일차 연립방정식 하나로 끝나 표시(심화하)보다 쉽다(166~174). 꼴마다 하나, 셋으로 줄인다.
+      count: 3,
       // x, y의 부호를 함께 바꾼 것(a는 그대로, b의 부호만 바뀜)은 같은 문항이다.
       twin: (form, a, b) => `${form}|${a}|${Math.abs(b)}`,
       // 공개한 판의 «합»(x+y가 곱과 같으면 곱+4)은 설명과 값이 어긋난다. 오답을 설명대로 다시 짓는다.
@@ -737,7 +765,8 @@ export const x01: HighExpansion = {
             );
           })
           .map(([f, g]) => [f, g] as [string, string]),
-      count: 9,
+      // k의 계수를 0으로 놓는 해석 하나와 일차 연립방정식뿐이라 표시(심화하)보다 쉽다(185~192). 셋으로 줄인다(공개한 다섯과 합쳐 한 갈래가 절반을 넘지 않는 데까지).
+      count: 3,
       // 정해지는 a, b와 일정한 복소수가 같으면 같은 문항이다.
       twin: (f, g) => {
         const [u, v] = [P.of(f).at("k", 1), P.of(g).at("k", 1)];
@@ -766,39 +795,16 @@ export const x01: HighExpansion = {
         const r = u * a + v * b + w;
         return (!r || Math.abs(r) > 25) && "허수부분";
       },
-      count: 9,
-      // 답에 쓰이는 값은 실수부분이 정하는 (a, b)와 허수부분의 값이다. x, y의 이름을 바꾼 것도 같다.
-      twin: (a, b, u, v, w) =>
-        `${[Math.abs(a), Math.abs(b)].sort((p, q) => p - q)}|${u * a + v * b + w}`,
+      // 갈래는 허수부분의 부호만 가르므로 풀이의 판단이 같다. 다섯까지.
+      count: 5,
+      // 실수부분이 정하는 (a, b)가 같으면 마지막 대입식만 다른 같은 문항이다(194 · 200). 부호와 x, y의 이름을 바꾼
+      // 것도 같다.
+      twin: (a, b) => `${[Math.abs(a), Math.abs(b)].sort((p, q) => p - q)}`,
     }),
-    "why-real-is-needed": more<[number, number, number]>({
-      domain: "등식의 우변 a+bi(a는 -6~6, b는 ±1~8), 대입하는 y의 값은 -3~5",
-      when: "y의 값이 b와 같으면 x=a가 실수가 되어 반례가 아니다.",
-      branch: "한 문자에 0이 아닌 실수를 넣음 / 한 문자에 0을 넣음",
-      load: "수의 절댓값 10 이하",
-      each: () =>
-        spread(
-          grid(span(-6, 6), nonzero(8), span(-3, 5)).filter(
-            ([, b, y]) => y !== b,
-          ),
-          "why-real-is-needed",
-        ),
-      count: 9,
-      // 반례의 x가 같으면 같은 문항이다(우변과 대입하는 값이 함께 옮겨진 것).
-      twin: (a, b, y) => `${a}|${b - y}`,
-      // 공개한 판은 대입한 식을 «x+(yi)»로 적어, y가 0이면 «x+0», 음수이면 «x+-»가 된다. 그 식만 고쳐 적는다.
-      patch(item, a, b, y) {
-        const z = cnum(a, b);
-        if (y === 0)
-          return retext(
-            item,
-            `$x+0=${z}$이고, 이 등식이`,
-            `$yi=0$이므로 $x=${z}$이고, 이 등식이`,
-          );
-        if (y < 0) return retext(item, `$x+${cnum(0, y)}=`, `$x${cnum(0, y)}=`);
-        return item;
-      },
-    }),
+    // why-real-is-needed는 늘리지 않는다(HC10201 고침 요청 232~240). 발문이 «항상 옳은 것은 아님을 설명»하라는데
+    // 공개한 판의 채점 기준에 반례를 설명하는 기준이 없고, 조건만 쓴 답이 1점을 잃는다. 배점과 기준의 짜임은 공개한
+    // 판이 정해 `patch`(글 고침)로 바꿀 수 없다. y=0인 갈래는 발문에 준 식이 그대로 답이기도 했다(233 · 234 · 236 ·
+    // 238 · 240).
     "prove-zero-needs-both-zero": more<[string, string]>({
       domain: "두 일차식 px+qy+c(p는 1~3, q는 ±1~4), 해 x, y는 ±1~5(서로 다름)",
       when: "상수항이 0이 아니고 해가 하나이다.",
@@ -831,7 +837,8 @@ export const x01: HighExpansion = {
             .map(([f, g]) => [f, g] as [string, string]),
           "prove-zero-needs-both-zero",
         ),
-      count: 9,
+      // 갈래는 두 값의 크기만 가르므로 풀이의 판단이 같다. 다섯까지.
+      count: 5,
       // 해가 같으면 두 식의 계수만 다른 같은 문항이다.
       twin: (f, g) => {
         const [x, y] = solve([E(f), E(g)], ["x", "y"]).map((q) => int(rat(q)));
@@ -851,26 +858,14 @@ export const x01: HighExpansion = {
           "sum-of-absolute-values",
         ),
       test: (_f, a, b) => (a * a + b * b) / 2 > 100 && "답이 큼",
-      count: 9,
-      twin: (form, a, b) => `${form}|${a}|${Math.abs(b)}`,
+      // 갈래는 두 수의 부호 관계만 가르므로 풀이의 판단이 같다. 다섯까지.
+      count: 5,
+      // y의 부호를 바꾸면 합이 차가 되므로(263과 공개한 문항) 꼴은 열쇠에 넣지 않는다.
+      twin: (_form, a, b) => `${a}|${Math.abs(b)}`,
     }),
-    "three-reals-from-one-equality": more<[number, number, number, number]>({
-      domain: "일차식 ax+by+cz의 계수는 ±1~3, 비례상수 t는 ±1, ±2",
-      when: "x의 계수 a는 양수로 둔다(전체에 -1을 곱한 것과 같은 문항). 실수부분의 값은 120 이하.",
-      branch: "계수가 모두 같음 / 계수가 다름",
-      load: "실수부분 120 이하",
-      each: () =>
-        spread(
-          grid([1, 2, 3], nonzero(3), nonzero(3), [1, -1, 2, -2]).filter(
-            ([a, b, c, t]) => (a * a + b * b + c * c) * t * t <= 120,
-          ),
-          "three-reals-from-one-equality",
-        ),
-      count: 9,
-      // 세 문자의 이름을 바꾼 것과 문자 하나의 부호를 바꾼 것(그 계수의 부호와 함께)은 같은 문항이다.
-      twin: (a, b, c, t) =>
-        `${[a, b, c].map(Math.abs).sort((p, q) => p - q)}|${Math.abs(t)}|${Math.sign(a * b * c * t)}`,
-    }),
+    // three-reals-from-one-equality는 늘리지 않는다(HC10201 고침 요청 266~274). 세 계수의 절댓값이 같은 것은 x=y=z 꼴을
+    // 넣어 보면 바로 맞아 표시(심화중)보다 쉽고 공개한 문항의 배수 · 부호 변형이다. 남는 «계수가 다름» 갈래는 공개한
+    // 다섯 가운데 넷이어서 더하면 한 갈래가 절반을 넘는다.
     "never-pure-imaginary": more<[number, number, [number, number]]>({
       domain: "실수부분 (x-a)²+q(a는 ±1~5, q는 1~9), 허수부분의 근 r≤s는 -5~6",
       when: "a가 0이면 «(x)²»가 남는다.",
@@ -888,9 +883,25 @@ export const x01: HighExpansion = {
         ),
       test: (a, q, [r, s]) =>
         Math.max((r - a) ** 2, (s - a) ** 2) + q > 100 && "값이 큼",
-      count: 9,
+      // 갈래 안은 상수만 다르고, 값이 하나인 갈래는 표시(심화중)보다 쉽다(285~287). 다섯까지.
+      count: 5,
       // x를 -x로 바꾼 것은 같은 문항이다.
       twin: (a, q, [r, s]) => least(canon(a, q, r, s), canon(-a, q, -s, -r)),
+      // 공개한 판의 글을 고친다(285~293): 기준 1의 만점 문장에 발문이 요구한 결론을 넣고, 값이 하나이면 «모두»를 뺀다.
+      patch(item, _a, _q, [r, s]) {
+        const out = retext(
+          retext(
+            item,
+            "따라서 실수부분은 항상 양수이다.",
+            "따라서 실수부분은 항상 양수이고, 실수부분이 $0$이 될 수 없으므로 $z$는 순허수가 될 수 없다.",
+          ),
+          "순허수는 실수부분이 $0$이어야 하는데 실수부분이 항상 양수이므로 $z$는 순허수가 될 수 없다.",
+          "이제 $z$가 실수가 되는 경우를 구한다.",
+        );
+        return r === s
+          ? retext(out, "구한 $z$의 값은 모두", "구한 $z$의 값은")
+          : out;
+      },
     }),
     "zero-at-a-common-root": more<[number, number]>({
       domain: "공통인 해 m은 ±1~5, a는 m과 부호가 같고 |a|<4|m|",
@@ -904,9 +915,21 @@ export const x01: HighExpansion = {
           ),
           "zero-at-a-common-root",
         ),
-      count: 9,
-      // x를 -x로 바꾼 것(m, a의 부호를 함께 바꿈)은 같은 문항이다.
-      twin: (m, a) => `${Math.abs(m)}|${Math.abs(a)}`,
+      // 갈래는 공통인 해의 부호만 가르므로 풀이의 판단이 같다. 셋까지(배수로 같아지는 것을 막고 나면 남는 수가 적다).
+      count: 3,
+      // x=λt, k=λm′으로 놓으면 (m, a)를 같은 배로 늘린 문항은 공개한 문항과 같은 식이 된다(295 · 300 · 294/296/297).
+      // 부호도 함께 지운 비 m:a로 가른다.
+      twin: (m, a) => {
+        const g = gcd(Math.abs(m), Math.abs(a));
+        return `${Math.abs(m) / g}|${Math.abs(a) / g}`;
+      },
+      // 기준 1이 허용한 «k에 대하여 풀어 대입»은 삼차식을 낳는다. 그 풀이를 기준 2의 허용 풀이에 더한다(294~302).
+      patch: (item) =>
+        retext(
+          item,
+          "근의 공식에서 근호 안의 수가 음수가 됨을 보여도 된다.",
+          "근의 공식에서 근호 안의 수가 음수가 됨을 보여도 되고, 한 식을 $k$에 대하여 풀어 대입해 얻은 삼차식을 인수분해하여 남은 이차식이 $0$이 되는 실수가 없음을 보여도 된다.",
+        ),
     }),
     "exactly-one-pure-value": more<[number, number, number]>({
       domain: "실수부분의 두 근 a<b는 ±1~6, 허수부분 x²+kx-m에서 m은 ±1~36",
@@ -926,10 +949,18 @@ export const x01: HighExpansion = {
         const im = (x: number, k: number) => x * x + k * x - m;
         return (!im(b, u) || !im(a, v)) && "두 근이 함께 버려짐";
       },
-      count: 9,
-      // x를 -x로 바꾼 것(k의 부호가 바뀜)은 같은 문항이다.
-      twin: (a, b, m) => least(canon(a, b, m), canon(-b, -a, m)),
-      patch: keep(5),
+      // 갈래는 두 근의 부호만 가르므로 풀이의 판단이 같다. 객관식은 다섯이면 정답 번호 다섯이 모두 달라야 해 한 자리가
+      // 둘이 되었고, 여섯은 공개한 다섯과 합쳐 한 갈래가 절반을 넘는다. 셋으로 둔다.
+      count: 3,
+      // 실수부분의 두 근이 같으면 허수부분의 상수만 다른 같은 문항이다(306 · 307). x를 -x로 바꾼 것도 같다.
+      twin: (a, b) => least(canon(a, b), canon(-b, -a)),
+      // 공개한 판의 «순허수가 될 수 있는 실수는»은 실수가 순허수가 된다는 말로 읽힌다(303~311).
+      patch: (item, a, b, m) =>
+        retext(
+          keep(5)(item, a, b, m),
+          "이므로 순허수가 될 수 있는 실수는",
+          "이므로 주어진 복소수가 순허수가 될 수 있는 $x$의 값은",
+        ),
       audit(a, b, m) {
         const item = keep(5)(base("exactly-one-pure-value", a, b, m), a, b, m);
         // 인쇄될 두 식에서 다시 구한다.
@@ -958,9 +989,17 @@ export const x01: HighExpansion = {
         if (4 * c - 3 * a * a <= 0 || !q) return "두 실수가 없음";
         return Math.abs(a ** 3 - 3 * a * q) > 300 && "답이 큼";
       },
-      count: 9,
-      // a를 -a로 바꾼 것(x, y의 부호를 함께 바꿈)은 같은 문항이다.
-      twin: (a, c) => `${Math.abs(a)}|${c}`,
+      // 갈래는 두 수의 곱의 부호만 가르므로 풀이의 판단이 같다. c만 다른 것을 막으면 공개한 문항과 다른 |a|가 하나뿐이다.
+      count: 1,
+      // 상수 c만 다른 것은 같은 문항이다(347~355, 공개한 문항과도). a를 -a로 바꾼 것(x, y의 부호를 함께 바꿈)도 같다.
+      twin: (a) => `${Math.abs(a)}`,
+      // 첫 줄에 두 부분을 견줄 수 있는 까닭(x, y가 실수)을 적는다(347~355).
+      patch: (item) =>
+        retext(
+          item,
+          "양변의 두 부분을 각각 견주면",
+          "$x$, $y$가 실수이므로 실수부분끼리, 허수부분끼리 견주면",
+        ),
     }),
     "count-by-remainders": more<[number, number, number, number, number]>({
       domain:
@@ -990,16 +1029,21 @@ export const x01: HighExpansion = {
           return "없음의 까닭이 홀짝이 아님";
         return false;
       },
-      count: 9,
-      // 상한 N만 다른 것은 같은 문항이다.
-      twin: (_N, u, v, r, s) => `${u}|${v}|${r}|${s}`,
+      // 뺄 것이 없는 갈래는 표시(심화상)보다 쉽다(328~336). 다섯까지 두어 그 갈래를 줄인다.
+      count: 5,
+      // 상한 N만 다른 것은 같은 문항이다. 함께 맞는 수가 없으면 나머지는 답을 세는 데만 쓰이고 판단은 두 나누는
+      // 수의 홀짝으로 끝나 (u, v)로 가른다(328 · 335, 332 · 336).
+      twin: (N, u, v, r, s) =>
+        range(1, N).some((k) => k % u === r && k % v === s)
+          ? `${u}|${v}|${r}|${s}`
+          : `${u}|${v}|없음`,
       // 함께 맞는 수가 없으면 공개한 판의 마지막 줄이 «15-0=15»가 된다. 뺄 것이 없다고 고쳐 적는다.
       patch(item, N, u, _v, r) {
         const A = range(1, N).filter((k) => k % u === r).length;
         return retext(
           item,
-          `$${A}-0=${A}$이다.`,
-          `뺄 수가 없으므로 $a=${r}$인 수의 개수와 같은 $${A}$이다.`,
+          `그러므로 순허수가 되는 $n$의 개수는 $${A}-0=${A}$이다.`,
+          `뺄 수가 없으므로 순허수가 되는 $n$의 개수는 $a=${r}$인 수의 개수와 같은 $${A}$이다.`,
         );
       },
     }),
@@ -1023,11 +1067,44 @@ export const x01: HighExpansion = {
         );
         const rows = pairs.filter((k) => (k + d / k) % 2 === 0);
         if (!pairs.length || rows.length > 4) return "짝의 수";
-        return rows.some((k) => ((d / k - k) / 2) ** 2 - a > 900) && "n이 큼";
+        // 짝이 하나뿐이고 버릴 값도 없으면 표시(심화상)보다 쉽다(357 · 359 · 363).
+        const ns = rows.map((k) => ((d / k - k) / 2) ** 2 - a);
+        if (rows.length === 1 && ns[0] > 0) return "짝이 하나";
+        return ns.some((v) => v > 900) && "n이 큼";
       },
-      count: 9,
+      // 갈래마다 판단이 다르지만 같은 갈래 안은 상수만 다르다. 다섯까지.
+      count: 5,
       // 두 근호 안의 수를 같은 만큼 옮긴 것은 약수의 짝이 같은 같은 문항이다: 차 d로 가른다.
       twin: (a, b) => `${b - a}`,
+      // 공개한 판의 글을 고친다(356~364). 버린 값을 맺음 앞에 적고, 확인 문장은 구한 값 바로 뒤에 둔다. 흔한
+      // 오류 «홀짝이 다른 짝에서 …»는 d가 홀수이면 일어날 수 없어 그 풀이에서 생기는 오류로 바꾼다.
+      patch(item, a, b) {
+        const d = b - a;
+        const rows = range(1, Math.floor(Math.sqrt(d)))
+          .filter((k) => d % k === 0 && k * k !== d && (k + d / k) % 2 === 0)
+          .map((k) => ((d / k - k) / 2) ** 2 - a);
+        const bad = rows.filter((v) => v <= 0);
+        let out = retext(
+          item,
+          /( \S+(?:, \S+)*은 자연수가 아니므로 버린다\.) (이 값을 넣으면 두 근호 안의 수가 모두 제곱수가 된다\.)/,
+          " $2$1",
+        );
+        if (rows.length && bad.length === rows.length)
+          out = retext(
+            out,
+            "그러므로 두 부분이 모두 자연수가 되는 자연수 $n$은 없다.",
+            `얻은 $n$의 값(${bad.map((v) => `$${v}$`).join(", ")})이 모두 자연수가 아니므로 버린다. 그러므로 두 부분이 모두 자연수가 되는 자연수 $n$은 없다.`,
+          );
+        if (d % 2)
+          out = retext(
+            out,
+            "홀짝이 다른 짝에서 자연수가 아닌 값을 얻고도 버리지 않았다.",
+            bad.length
+              ? `자연수가 아닌 값($n=${bad[0]}$)을 버리지 않았다.`
+              : "$t-s$와 $t+s$를 바꾸어 놓았다.",
+          );
+        return out;
+      },
     }),
     "zero-for-every-k-and-once-more": more<[number, number, number, number]>({
       domain:
@@ -1049,9 +1126,17 @@ export const x01: HighExpansion = {
           Math.abs(r * b) > 30 ||
           Math.abs(r * m) > 30) &&
         "계수가 큼",
-      count: 9,
-      // x를 -x로, k를 -k로 바꾼 것(r, a, b의 부호를 함께 바꿈)은 같은 문항이다.
-      twin: (r, a, m, b) => `${m}|${least(canon(r, a, b), canon(-r, -a, -b))}`,
+      // 갈래는 문자의 부호만 가르므로 풀이의 판단이 같다. 다섯까지.
+      count: 5,
+      // 남은 두 인수가 같으면 공통인 인수만 다른 같은 문항이다(377 · 382). x를 -x로, k를 -k로 바꾼 것도 같다.
+      twin: (_r, a, m, b) => `${m}|${least(canon(a, b), canon(-a, -b))}`,
+      // 공개한 판의 글을 고친다(375~383): 두 나머지 항이 같으면 한 번만 적고, 두 부분을 그대로 빼는 풀이를 허용한다.
+      patch: (item) =>
+        retext(
+          retext(item, /이때 \$([^$]+)=0\$, \$\1=0\$도/, "이때 $$$1=0$$도"),
+          "한 식에서 $x$를 $k$의 식으로 나타내어 다른 식에 대입해도 된다.",
+          "한 식에서 $x$를 $k$의 식으로 나타내어 다른 식에 대입해도 되고, 두 부분을 그대로 빼어 얻은 식을 인수분해하여 $k$를 먼저 구한 뒤 한 부분에 넣어 $x$를 구해도 된다.",
+        ),
     }),
   },
   extra: x01Extra,

@@ -41,7 +41,7 @@ import { grid, nonzero, span, spread } from "../grid";
 import { list } from "../kit";
 import { at, bothRoots, parts, roots, show } from "./check";
 import { cnum, either, elim, factored, quad } from "./kit";
-import { eul, evenly, fits, least, lin2, pairUp } from "./xkit";
+import { bySeat, eul, evenly, fits, least, lin2, pairUp } from "./xkit";
 
 const LINEAR = "m1-03-06-c5";
 const VALUE = "m1-03-01-c4";
@@ -132,9 +132,17 @@ const peK = ([form, p, a, q, b]: PartsEqual) =>
 const peWrong = (s: PartsEqual): Wrong[] => {
   const [form, p, a, q, b] = s;
   const k = peK(s);
+  // «상수항을 옮길 때 부호를 바꾸지 않았다»는 어느 식에서 옮겼는지에 따라 값이 달라진다. 모은 식을 밝힌다(1~29).
+  const gathered = form
+    ? K.times(p + q).plus(a + b).tex
+    : K.times(p - q).plus(a - b).tex;
+  const moved: Wrong = [
+    -k,
+    `식을 $${gathered}=0$으로 모은 뒤 상수항을 우변으로 옮길 때 부호를 바꾸지 않았다.`,
+  ];
   return form
     ? [
-        [-k, "상수항을 우변으로 옮길 때 부호를 바꾸지 않았다."],
+        moved,
         [
           (b - a) / (p - q),
           "두 부분의 합이 $0$인 것을 두 부분이 같은 것으로 보았다.",
@@ -146,7 +154,7 @@ const peWrong = (s: PartsEqual): Wrong[] => {
         [p * k + a, "$k$의 값 대신 그때의 실수부분을 답했다."],
       ]
     : [
-        [-k, "상수항을 우변으로 옮길 때 부호를 바꾸지 않았다."],
+        moved,
         [
           (b - a) / (p + q),
           `허수부분의 $k$의 항을 좌변으로 옮길 때 부호를 바꾸지 않아 $${K.times(p + q).tex}=${b - a}$로 보았다.`,
@@ -182,7 +190,7 @@ const srWrong = (t: SameReal): Wrong[] => {
     ],
     [
       -(r + s) * k + c + d,
-      `상수항을 옮길 때 부호를 바꾸지 않아 $k=${-k}$로 구했다.`,
+      `실수부분이 같다는 식을 $${K.times(p - q).plus(a - b).tex}=0$으로 모은 뒤 상수항을 옮길 때 부호를 바꾸지 않아 $k=${-k}$로 구했다.`,
     ],
     [(p + q) * k + a + b, "허수부분 대신 두 실수부분의 합을 구했다."],
     [r * k + c, "$z_2$의 허수부분을 더하지 않고 $z_1$의 허수부분만 구했다."],
@@ -255,7 +263,7 @@ function sqWrong(s: Square2): Wrong[] {
     [x2 * y2, `$${L}=${-c}$인 경우만 생각하였다.`],
     [
       x1 * y2 + x2 * y1,
-      "한 경우의 $x$의 값과 다른 경우의 $y$의 값을 짝지어 곱하였다.",
+      "두 경우의 $x$의 값과 $y$의 값을 서로 엇갈리게 짝지어 곱한 뒤 더하였다.",
     ],
     [
       (x1 + x2) * (y1 + y2),
@@ -514,7 +522,7 @@ export const x01Extra: readonly HighSpec[] = [
         if (!fourNear(k, w)) return "오답이 넷이 아님";
         return false;
       },
-      count: 10,
+      count: 4,
       // k를 -k로 바꾼 것(p, q의 부호를 함께 바꿈)과 계수만 다르고 k와 두 부분의 값이 같은 것은 같은 문항이다.
       twin: (form, p, a, _q, _b) => {
         const k = peK([form, p, a, _q, _b]);
@@ -627,7 +635,9 @@ export const x01Extra: readonly HighSpec[] = [
         if (!fourNear((r + s) * k + c + d, w)) return "오답이 넷이 아님";
         return false;
       },
-      count: 10,
+      // 넷이면 정답 번호 넷이 모두 달라야 하는데, 오답이 정답의 한쪽에 몰리는 조건이 많아 ①이나 ⑤가 둘이 된다.
+      // 한 자리 둘까지 되는 여섯으로 둔다(갈래마다 셋).
+      count: 6,
       // k와 두 허수부분의 값(차례를 잊음)이 같으면 같은 문항이다. k를 -k로 바꾼 것도 같다.
       twin: (...t) => {
         const k = srK(t);
@@ -718,7 +728,7 @@ export const x01Extra: readonly HighSpec[] = [
         if (!d) return "우변의 허수부분이 0";
         return (Math.abs(c) > 30 || Math.abs(d) > 30) && "수가 큼";
       },
-      count: 10,
+      count: 4,
       // 실수부분의 두 근이 같으면(허수부분이 어느 근을 고르든) 같은 문항이다. k를 -k로 바꾼 것도 같다.
       twin: (k0, k1) => {
         const key = (u: number, v: number) =>
@@ -788,7 +798,7 @@ export const x01Extra: readonly HighSpec[] = [
         if (!isInt(y) || !y || !x) return "해가 정수가 아니거나 0";
         return (Math.abs(x) > 9 || Math.abs(y) > 9) && "해가 큼";
       },
-      count: 10,
+      count: 4,
       // 해 x, y가 같으면 같은 문항이다.
       twin: (p, q, s, t) => {
         const y = (s - t) / (p + q);
@@ -820,12 +830,12 @@ export const x01Extra: readonly HighSpec[] = [
           [
             `$w$가 순허수이므로 $w$의 실수부분이 $0$이고 허수부분은 $0$이 아니다. 곧 $${g}=0$, $y\\ne 0$이다.`,
             "$w$의 실수부분이 $0$이어야 함은 썼으나 허수부분이 $0$이 아니어야 함을 쓰지 않았다.",
-            `$w$가 순허수 $yi$와 같다고 놓고 실수부분을 견주어 $${g}=0$을 얻고, $y\\ne 0$을 함께 써도 된다.`,
+            `$${g}=0$만 먼저 쓰고, $y\\ne 0$은 해를 구한 뒤에 확인해도 된다.`,
             "$w$가 순허수이므로 허수부분 $y$를 $0$으로 놓았다.",
           ],
           [
             `${elim(P.of(f), P.of(g))}이다.`,
-            "연립방정식은 세웠으나 해를 끝까지 구하지 못했다.",
+            "한 문자를 없애거나 한 문자의 값만 바르게 구했다.",
             "한 식을 $x$에 대하여 풀어 다른 식에 대입하여 구해도 된다.",
             "한 문자를 없앨 때 상수항을 이항하면서 부호를 바꾸지 않았다.",
           ],
@@ -1000,7 +1010,7 @@ export const x01Extra: readonly HighSpec[] = [
           ),
           "sum-product-of-parts",
         ),
-      count: 10,
+      count: 4,
       // 두 부분의 값이 같으면(어느 조건으로 고르든) 같은 문항이다.
       twin: (_form, r1, r2) => `${r1}|${r2}`,
     },
@@ -1042,7 +1052,7 @@ export const x01Extra: readonly HighSpec[] = [
    * 새로운 것: 실수 조건이 이차방정식으로 두 값을 내고, 다른 수의 순허수 조건(실수부분 0 · 허수부분 0 아님)이 그 가운데
    * 하나를 남긴다. 버려지는 값이 «실수부분이 0이 아님»으로 걸러지는 갈래와 «0이 되어 순허수가 아님»으로 걸러지는 갈래가
    * 있다. */
-  spec<[number, number, number]>({
+  spec<[number, number, number, number]>({
     key: "chain-classification",
     format: "서술형",
     difficulty: "응용",
@@ -1057,39 +1067,45 @@ export const x01Extra: readonly HighSpec[] = [
     args: [],
     more: {
       domain:
-        "z의 허수부분 (k-k₀)(k-k₁)을 전개한 식, w=(k²-k₀²)+(k-e)i. k₀은 절댓값 1~6, k₁은 -6~6, e는 절댓값 1~8",
-      when: "k₁=-k₀이면 두 값이 모두 w의 실수부분을 0으로 만들므로 e=k₁로 하나를 지운다. 그 밖에는 k₁≠±k₀, e≠k₀.",
+        "z의 허수부분 (k-k₀)(k-k₁)을 전개한 식, w=(k-k₀)(k-c)를 전개한 식+(k-e)i. k₀은 절댓값 1~6, k₁, c는 -6~6, e는 절댓값 1~8",
+      when: "c=k₁이면 두 값이 모두 w의 실수부분을 0으로 만들므로 e=k₁로 하나를 지운다. 그 밖에는 c≠k₁, e≠k₀. k₁, c는 k₀과 다르다.",
       branch: "한 값이 w의 실수부분에서 걸러짐 / w=0이 되는 값을 버림",
       load: "w의 허수부분의 절댓값 12 이하",
       each: () =>
         spread(
-          grid(nonzero(6), span(-6, 6), nonzero(8)).filter(([k0, k1, e]) =>
-            k1 === -k0 ? e === k1 : k1 !== k0 && k1 !== -k0 && e !== k0,
+          grid(nonzero(6), span(-6, 6), span(-6, 6), nonzero(8)).filter(
+            ([k0, k1, c, e]) =>
+              k1 !== k0 && c !== k0 && (c === k1 ? e === k1 : e !== k0),
           ),
           "chain-classification",
         ),
-      test: (k0, _k1, e) => Math.abs(k0 - e) > 12 && "w가 큼",
-      count: 10,
-      // k를 -k로 바꾼 것(k₀, k₁, e의 부호를 함께 바꿈)은 같은 문항이다.
-      twin: (k0, k1, e) =>
-        least(`${k0}|${k1}|${k0 - e}`, `${-k0}|${-k1}|${e - k0}`),
-      audit(k0, k1, _e) {
+      test: (k0, _k1, _c, e) => Math.abs(k0 - e) > 12 && "w가 큼",
+      count: 4,
+      // k를 k+t로 옮긴 것과 -k로 바꾼 것은 같은 문항이다: k₀에서 잰 거리로 가른다. w=0이 되는 값을 버리는 갈래는 두 근의
+      // 거리만 남는다(처음 판은 그 거리가 늘 2|k₀|여서 다섯이 모두 같은 문항이었다 — 138 · 140 · 142 · 144 · 146).
+      twin: (k0, k1, c, e) =>
+        c === k1
+          ? `w=0|${Math.abs(k1 - k0)}`
+          : least(
+              `${k1 - k0}|${c - k0}|${k0 - e}`,
+              `${k0 - k1}|${k0 - c}|${e - k0}`,
+            ),
+      audit(k0, k1, c) {
         // 오류(w=0도 순허수로 봄 · k₁도 답에 넣음)대로 하면 값이 둘이 되어 정답과 다르다.
-        const wRe = (k: number) => k * k - k0 * k0;
+        const wRe = (k: number) => (k - k0) * (k - c);
         const both = [k0, k1].filter((k) => wRe(k) === 0);
-        if (k1 === -k0 && both.length !== 2) return "w=0이 되는 갈래가 아님";
-        if (k1 !== -k0 && both.length !== 1)
+        if (c === k1 && both.length !== 2) return "w=0이 되는 갈래가 아님";
+        if (c !== k1 && both.length !== 1)
           return "한 값이 걸러지는 갈래가 아님";
         return false;
       },
     },
-    make(k0, k1, e) {
+    make(k0, k1, c, e) {
       const zIm = quad(k0, k1, "k").tex;
-      const [wRe, wIm] = [P.coef([1, 0, -k0 * k0], "k").tex, K.minus(e).tex];
-      const m = Math.abs(k0);
+      const [wRe, wIm] = [quad(k0, c, "k").tex, K.minus(e).tex];
       const [lo, hi] = [Math.min(k0, k1), Math.max(k0, k1)];
       const w = cnum(0, k0 - e);
-      const both = k1 === -k0;
+      const both = c === k1;
       return {
         branch: both
           ? "w=0이 되는 값을 버림"
@@ -1104,9 +1120,9 @@ export const x01Extra: readonly HighSpec[] = [
             "$z$가 실수이므로 실수부분 $k$를 $0$으로 놓았다.",
           ],
           [
-            `$w$가 순허수이므로 실수부분 $${wRe}=0$에서 ${either("k", [m, -m])}이고, 허수부분 $${wIm}$은 $0$이 아니어야 하므로 $k\\ne ${e}$이다.`,
+            `$w$가 순허수이므로 실수부분 $${wRe}=0$에서 $${factored(k0, c, "k")}=0$이므로 ${either("k", [Math.min(k0, c), Math.max(k0, c)])}이고, 허수부분 $${wIm}$은 $0$이 아니어야 하므로 $k\\ne ${e}$이다.`,
             "$w$의 실수부분이 $0$이어야 함은 썼으나 허수부분이 $0$이 아니어야 함을 쓰지 않았다.",
-            "$w$가 순허수 $bi$($b\\ne 0$)와 같다고 놓고 실수부분끼리 견주어 같은 조건을 얻어도 된다.",
+            "앞에서 얻은 $k$의 값을 $w$에 대입하여 실수부분이 $0$인지, 허수부분이 $0$이 아닌지 각각 확인해도 된다.",
             "$w$가 순허수이므로 허수부분을 $0$으로 놓았다.",
           ],
           both
@@ -1117,12 +1133,12 @@ export const x01Extra: readonly HighSpec[] = [
                 "$w=0$도 순허수라고 보아 두 값을 모두 답했다.",
               ]
             : [
-                `두 조건을 함께 만족하는 값은 $k=${k0}$이다. $k=${k1}$이면 $w$의 실수부분이 $${k1 * k1 - k0 * k0}$이 되어 $w$는 순허수가 아니다.`,
+                `두 조건을 함께 만족하는 값은 $k=${k0}$이다. $k=${k1}$이면 $w$의 실수부분이 $${(k1 - k0) * (k1 - c)}$이 되어 $w$는 순허수가 아니다.`,
                 `$k=${k0}$을 골랐으나 $k=${k1}$을 버린 까닭을 쓰지 않았다.`,
                 `두 값을 $w$에 대입하여 실수부분이 $0$이 되는 것을 골라도 된다.`,
                 `$w$의 실수부분을 따지지 않고 $k=${k1}$도 답에 넣었다.`,
               ],
-          `$k=${k0}$일 때 $w$의 실수부분은 $0$이고 허수부분은 $${k0}-${wrap(e)}=${k0 - e}$이다.`,
+          `$k=${k0}$일 때 $w$의 실수부분은 $0$이고 허수부분은 $${k0}${e < 0 ? `+${-e}` : `-${e}`}=${k0 - e}$이다.`,
           `그러므로 $k=${k0}$이고 $w=${w}$이다.`,
         ],
       };
@@ -1187,9 +1203,13 @@ export const x01Extra: readonly HighSpec[] = [
         if (sols.some(([x, y]) => !x || !y)) return "해에 0이 있음";
         if (sols.some(([x, y]) => Math.abs(x) > 7 || Math.abs(y) > 7))
           return "해가 큼";
+        // «가능한 모든 값의 합»인데 두 경우의 값이 같으면 값은 하나뿐이어서 합이 두 배가 된다(181).
+        const [[x1, y1], [x2, y2]] = sols;
+        if (x1 * y1 === x2 * y2) return "두 경우의 값이 같음";
         return !fourNear(ans, sqWrong(s)) && "오답이 넷이 아님";
       },
-      count: 10,
+      // 넷이면 정답 번호 넷이 모두 달라야 해 한 자리가 둘이 되었다. 한 자리 둘까지 되는 여섯으로 둔다(갈래마다 셋).
+      count: 6,
       // (x, y)를 (-x, -y)로 바꾸면 곱이 같다: 두 곱과 p로 가른다.
       twin: (...s) =>
         `${s[0]}|${sqSolutions(s)
@@ -1271,7 +1291,7 @@ export const x01Extra: readonly HighSpec[] = [
           ),
           "shifted-product-and-sum",
         ),
-      count: 10,
+      count: 4,
       // 두 해(순서쌍)가 같으면 같은 문항이다.
       twin: (a, b, r1, r2) =>
         [`${r1 - a},${r2 - b}`, `${r2 - a},${r1 - b}`].sort().join("|"),
@@ -1364,12 +1384,10 @@ export const x01Extra: readonly HighSpec[] = [
           "우변의 수"
         );
       },
-      count: 10,
-      // x를 -x로 바꾼 것(q의 부호를 바꿈) · y를 -y로 바꾼 것(p의 부호를 바꿈)은 같은 문항이다.
-      twin: (p, q, A0, B0) => {
-        const c = absCases([p, q, A0, B0])!.find((t) => t.ok)!;
-        return `${Math.abs(p)}|${Math.abs(q)}|${Math.abs(c.x[0] / c.x[1])}|${Math.abs(c.y[0] / c.y[1])}`;
-      },
+      // 등식의 꼴이 같고 우변만 다른 것은 같은 문항이다(218 · 220, 219 · 221). x를 -x로 바꾼 것(q의 부호를 바꿈) ·
+      // y를 -y로 바꾼 것(p의 부호를 바꿈)도 같으므로 꼴은 |p|, |q| 셋뿐이다.
+      count: 3,
+      twin: (p, q) => `${Math.abs(p)}|${Math.abs(q)}`,
     },
     make(p, q, A0, B0) {
       const cs = absCases([p, q, A0, B0])!;
@@ -1397,8 +1415,8 @@ export const x01Extra: readonly HighSpec[] = [
         steps: [
           [
             `실수부분끼리, 허수부분끼리 같으므로 $|x|${pAbs}=${A0}$, $${X.times(q).tex}+|y|=${B0}$이다. 절댓값 기호를 없애기 위해 $x$, $y$의 부호에 따라 네 경우로 나눈다.`,
-            "경우를 나누었으나 네 경우를 모두 따지지 않았다.",
-            "$x$의 부호로 먼저 두 경우로 나누고, 각 경우에서 $y$의 부호를 다시 나누어도 된다.",
+            "까닭 없이 일부 경우를 빠뜨렸다.",
+            "$x$의 부호로 먼저 두 경우로 나누고 각 경우에서 $y$의 부호를 다시 나누어도 되고, 등식에서 $x$나 $y$의 부호를 먼저 정할 수 있으면 그 까닭을 쓰고 경우를 줄여도 된다.",
             "$|x|=x$, $|y|=y$로만 보고 연립방정식을 풀었다.",
           ],
           ...cs.map((c) =>
@@ -1468,12 +1486,15 @@ export const x01Extra: readonly HighSpec[] = [
       when: "서로 다른 정수 오답 넷이 있을 때만 둔다.",
       branch: "두 부분이 모두 0인 쌍이 있음 / 없음",
       load: "보기 사이의 간격 12 이하",
+      // 정답 자리가 ② · ③ · ④뿐이고 ③에 서는 조건이 많아, 자리마다 돌아가며 늘어놓는다(`bySeat`).
       each: () =>
-        spread(
-          grid(span(5, 9), [1, 2, 3], span(3, 17)).filter(
-            ([N, , s]) => s <= 2 * N - 1,
-          ) as Grid[],
-          "grid-neither-count",
+        bySeat(
+          spread(
+            grid(span(5, 9), [1, 2, 3], span(3, 17)).filter(
+              ([N, , s]) => s <= 2 * N - 1,
+            ) as Grid[],
+            "grid-neither-count",
+          ),
         ),
       test: (...g) =>
         shows(gridCounts(g).answer, ...g)
@@ -1486,7 +1507,9 @@ export const x01Extra: readonly HighSpec[] = [
               ) && "오답이 넷이 아님",
       // 정답이 놓일 수 있는 자리가 ② · ③ · ④ 셋뿐이다. 한 자리가 삼분의 일을 넘지 않고 두 갈래가 반씩이려면 여섯이다.
       count: 6,
-      // 세는 개수(실수 · 순허수 · 겹침)가 같으면 같은 문항이다.
+      // 세는 개수(실수 · 순허수 · 겹침)가 같으면 같은 문항이다. 검토 244 · 246(겹침이 있는 갈래에서 범위와 합만 다름)을
+      // 한 열쇠로 묶어 보았으나, 정답이 놓일 자리가 ② · ③ · ④뿐이어서 겹침 갈래의 남는 조건이 모두 ③에 서고 한 자리가
+      // 삼분의 일을 넘었다. 갈래마다 셋(다섯 이하)이므로 처음 열쇠를 둔다.
       twin: (...g) => {
         const { R, I, both } = gridCounts(g);
         return `${g[0]}|${R}|${I}|${both}`;
@@ -1545,13 +1568,13 @@ export const x01Extra: readonly HighSpec[] = [
    * 보기 사이 간격 12 이하로 서는 문항이 부호와 차례를 묶으면 다섯뿐이었다. 한 자리가 삼분의 일을 넘지 않게 고를 수
    * 없어 걷었다(보고서의 모자란 칸). */
 
-  /* ── 심화중 · 단답형 ──
+  /* ── 심화하 · 단답형 (처음에는 심화중에 두었으나 판단이 범위 세기와 한 수 빼기 둘뿐이어서 내렸다 — 검토 248~256) ──
    * 새로운 것: 미지수가 두 자리 수의 숫자여서 범위(십의 자리 1~9, 일의 자리 0~9)가 개수를 정하고, 순허수의 두 조건 가운데
    * «허수부분이 0이 아님»으로 한 수를 뺄지 따진다. */
   spec<[number, number, number]>({
     key: "digits-pure-count",
     format: "단답형",
-    difficulty: "심화중",
+    difficulty: "심화하",
     title: "숫자로 만든 복소수가 순허수가 되는 두 자리 수",
     ability: "problem_solving",
     plan: "실수부분이 0인 조건에서 일의 자리 숫자를 십의 자리 숫자로 나타내고, 숫자의 범위로 개수를 센 뒤 허수부분이 0인 수를 뺀다.",
@@ -1580,7 +1603,7 @@ export const x01Extra: readonly HighSpec[] = [
           return "d가 답에 닿지 않음";
         return shows(keep.length, p, c, d) && "답이 발문에 보임";
       },
-      count: 10,
+      count: 4,
       // 실수부분이 0인 수들이 같으면(허수부분의 조건이 어느 하나를 빼든) 같은 문항이다.
       twin: (p, c) => `${p}|${c}`,
     },
@@ -1673,7 +1696,7 @@ export const x01Extra: readonly HighSpec[] = [
           keep.some((x) => Math.abs((x - u) * (x - v)) > 40) && "허수부분이 큼"
         );
       },
-      count: 10,
+      count: 4,
       // x를 -x로 바꾼 것(u, v의 부호를 바꿈)은 같은 문항이다.
       twin: (r1, r2, u, v) => {
         const xs = [r1, r2].filter((r) => r > 0).flatMap((r) => [-r, r]);
@@ -1798,18 +1821,21 @@ export const x01Extra: readonly HighSpec[] = [
       when: "답이 2~16개이고, 서로 다른 정수 오답 넷이 있을 때만 둔다.",
       branch: "순허수 / 0이 아닌 실수",
       load: "순서쌍 16개 이하",
+      // 정답 자리가 ② · ③ · ④뿐이어서 자리마다 돌아가며 늘어놓는다(`bySeat`).
       each: () =>
-        spread(
-          grid(
-            [0, 1],
-            [
-              5, 10, 13, 17, 20, 25, 26, 29, 34, 37, 40, 41, 45, 50, 53, 58, 61,
-              65, 68, 73, 74, 80, 82, 85, 89, 90, 97, 100, 106, 109, 113, 116,
-              117, 125,
-            ],
-            nonzero(30),
-          ) as Lattice[],
-          "lattice-circle-hyperbola",
+        bySeat(
+          spread(
+            grid(
+              [0, 1],
+              [
+                5, 10, 13, 17, 20, 25, 26, 29, 34, 37, 40, 41, 45, 50, 53, 58,
+                61, 65, 68, 73, 74, 80, 82, 85, 89, 90, 97, 100, 106, 109, 113,
+                116, 117, 125,
+              ],
+              nonzero(30),
+            ) as Lattice[],
+            "lattice-circle-hyperbola",
+          ),
         ),
       test(...t) {
         const a = latticeAnswer(t).length;
@@ -1900,13 +1926,13 @@ export const x01Extra: readonly HighSpec[] = [
     },
   }),
 
-  /* ── 심화상 · 객관식 ──
+  /* ── 심화하 · 객관식 (처음에는 심화상에 두었으나 범위 하나와 빼는 수 하나의 판단이어서 내렸다 — 검토 318~327) ──
    * 새로운 것: 실수부분이 음수인 범위를 두 인수의 부호로 구하고(이차부등식을 쓰지 않는다), 자연수라는 조건과 «허수»라는
    * 조건으로 그 범위의 수를 다시 거른다. */
   spec<Negative>({
     key: "negative-real-part-sum",
     format: "객관식",
-    difficulty: "심화상",
+    difficulty: "심화하",
     title: "실수부분이 음수인 허수가 되는 자연수의 합",
     ability: "problem_solving",
     plan: "인수분해한 실수부분이 음수가 되려면 두 인수의 부호가 달라야 함으로 범위를 정하고, 자연수 가운데 허수부분을 0으로 만드는 수를 빼고 더한다.",
@@ -1949,7 +1975,7 @@ export const x01Extra: readonly HighSpec[] = [
           "오답이 넷이 아님"
         );
       },
-      count: 10,
+      count: 4,
       // 범위의 자연수와 빼는 수가 같으면 같은 문항이다.
       twin: (...t) => {
         const { inside, drop } = negSets(t);
@@ -2011,13 +2037,13 @@ export const x01Extra: readonly HighSpec[] = [
     },
   }),
 
-  /* ── 심화상 · 단답형 ──
+  /* ── 심화중 · 단답형 (처음에는 심화상에 두었으나 이차방정식 하나와 b≠0 하나의 판단이어서 내렸다 — 검토 337~346) ──
    * 새로운 것: 복소수 z의 두 부분이 z 자신의 두 부분 a, b로 주어진 등식이다. z=a+bi와 견주면 a, b에 대한 연립방정식이
    * 되고, 한 문자를 없애면 이차방정식이 된다. «z가 허수»가 b=0인 해를 버리게 한다. */
   spec<Self>({
     key: "self-reference-parts",
     format: "단답형",
-    difficulty: "심화상",
+    difficulty: "심화중",
     title: "자기 자신의 두 부분으로 쓴 복소수",
     ability: "problem_solving",
     plan: "z=a+bi와 주어진 식을 견주어 a, b의 연립방정식을 세우고, 한 문자를 없앤 이차방정식을 푼 뒤 b≠0인 해만 남긴다.",
@@ -2044,12 +2070,9 @@ export const x01Extra: readonly HighSpec[] = [
         const { q, r } = selfQR(t);
         return (Math.abs(q) > 30 || Math.abs(r) > 30) && "계수가 큼";
       },
-      count: 10,
-      // 남는 (a, b)가 같으면 같은 문항이다.
-      twin: (_p, s, b1, b2) => {
-        const b = b1 || b2;
-        return `${b - s}|${b}`;
-      },
+      count: 4,
+      // 남는 b가 같으면 a+s만 옮겨진 같은 문항이다(341 · 345 — 실수부분에 a가 있든 없든 b에 대한 이차방정식의 근이 같다).
+      twin: (_p, _s, b1, b2) => `${b1 || b2}`,
     },
     make(p, s, b1, b2) {
       const realT = selfReal([p, s, b1, b2]);
@@ -2121,7 +2144,7 @@ export const x01Extra: readonly HighSpec[] = [
           return "m이 답에 닿지 않음";
         return false;
       },
-      count: 10,
+      count: 4,
       // k와 빼는 짝의 수가 같으면 같은 문항이다.
       twin: (k, m) =>
         `${k}|${diffPairs(k).filter(([x, y]) => x + y === m).length}`,

@@ -86,6 +86,26 @@ export function fits(
 export const evenly = (item: HighCase, args: readonly unknown[]): HighCase =>
   aim(item, seat(args));
 /**
+ * 조건을 해시가 정한 정답 자리(`seat`)마다 돌아가며 늘어놓는다. `pickMore`는 갈래마다 앞에서부터 여섯 후보만 보고 덜 쓰인
+ * 정답 번호를 고르므로, 앞쪽 후보가 한 자리에 몰리면 그 자리가 삼분의 일을 넘는다(HC10201 grid-neither-count).
+ */
+export function bySeat<T extends readonly unknown[]>(list: readonly T[]): T[] {
+  const groups = new Map<number, T[]>();
+  for (const a of list) {
+    const k = seat(a);
+    const g = groups.get(k);
+    if (g) g.push(a);
+    else groups.set(k, [a]);
+  }
+  const lanes = [...groups.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, g]) => g);
+  const out: T[] = [];
+  for (let i = 0; out.length < list.length; i++)
+    for (const g of lanes) if (i < g.length) out.push(g[i]);
+  return out;
+}
+/**
  * 정답을 놓을 수 있는 자리(0~4)의 목록. 정답과 다른 오답 가운데 정답보다 작은 것이 정답 앞에, 큰 것이 뒤에 선다.
  * 오답이 정답의 한쪽에 몰린 유형(개수를 세는 문항 따위)은 `fits`를 지나는 조건이 드물어, 놓을 수 있는 자리 가운데서
  * 해시로 고른다(HC10202).
@@ -112,6 +132,31 @@ export function aimAmong(
 ): HighCase {
   const at = seatsFor(answer, item.wrong ?? []);
   return at.length ? aim(item, at[seat(args) % at.length]) : item;
+}
+/**
+ * ㄱㄴㄷ 문항의 오답을 참인 묶음이 아닌 여섯 묶음으로 다시 짓되, 거꾸로 읽은 진술마다 «왜 그렇게 보았는가»를 적는다
+ * (`rebox`는 «옳지 않은데 옳다고 보았다»만 적는다 — HC10201 고침 요청 86~94). `why(i, saidTrue)`는 진술 i를
+ * 옳다고(saidTrue) 또는 옳지 않다고 잘못 본 까닭이다. 처음 자리는 조건의 해시로 돌린다.
+ */
+export function reboxWhy(
+  item: HighCase,
+  ok: readonly boolean[],
+  why: (i: number, saidTrue: boolean) => string,
+  args: readonly unknown[],
+): HighCase {
+  const names = ["ㄱ", "ㄴ", "ㄷ"];
+  const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
+  const say = (s: number[]) => s.map((i) => names[i]).join(", ");
+  const truth = say([0, 1, 2].filter((i) => ok[i]));
+  const others = sets.filter((s) => say(s) !== truth);
+  const reason = (s: number[]) =>
+    [0, 1, 2]
+      .filter((i) => s.includes(i) !== ok[i])
+      .map((i) => `${names[i]}: ${why(i, s.includes(i))}`)
+      .join(" ");
+  const start = seat(args) % others.length;
+  const order = others.map((_, i) => others[(start + i) % others.length]);
+  return { ...item, wrong: order.map((s) => [say(s), reason(s)] as Wrong) };
 }
 /** `evenly`처럼 쓰되, 정답이 수이면 놓을 수 있는 자리 가운데서 고른다(`aimAmong`). */
 export function spreadOut(item: HighCase, args: readonly unknown[]): HighCase {

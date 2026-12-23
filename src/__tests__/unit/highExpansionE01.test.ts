@@ -17,27 +17,28 @@ const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
 const sizeOf = (f: (typeof v1)[number]) =>
   f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
 
-/** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
+/**
+ * 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. 고침 요청(판단이 같은 묶음 다섯까지 · 새 구조 넷 ·
+ * 배수 · 부호 · 평행이동으로 같은 문항을 공개한 문항까지 막음)으로 처음 판(칸마다 29~39)보다 줄었다.
+ */
 const HC10201_CELLS = {
-  "기본 객관식": 39,
-  "기본 단답형": 38,
-  "기본 서술형": 38,
-  // 정답 번호 한 곳이 삼분의 일을 넘지 않게 sign-of-parts-sum을 여섯으로
-  "응용 객관식": 34,
-  "응용 단답형": 38,
-  "응용 서술형": 38,
-  // 같은 까닭으로 grid-neither-count를 여섯, count-neither-real-nor-pure는 늘리지 않음
-  "심화하 객관식": 29,
-  "심화하 단답형": 38,
-  "심화하 서술형": 38,
-  // natural-pairs-from-parts는 늘리지 않음(갈래 상한과 정답 자리), 새 구조 squares는 걷음(보기 간격과 정답 자리)
+  "기본 객관식": 26,
+  "기본 단답형": 24,
+  "기본 서술형": 19,
+  "응용 객관식": 22,
+  "응용 단답형": 19,
+  "응용 서술형": 24,
+  // digits-pure-count · negative-real-part-sum을 심화중 · 심화상에서 내려 받았다
+  "심화하 객관식": 23,
+  "심화하 단답형": 26,
+  "심화하 서술형": 18,
   "심화중 객관식": 16,
-  "심화중 단답형": 38,
-  "심화중 서술형": 38,
-  // lattice-circle-hyperbola를 여섯으로
-  "심화상 객관식": 35,
-  "심화상 단답형": 38,
-  "심화상 서술형": 38,
+  // self-reference-parts를 심화상에서 내려 받았다
+  "심화중 단답형": 19,
+  "심화중 서술형": 22,
+  "심화상 객관식": 19,
+  "심화상 단답형": 16,
+  "심화상 서술형": 24,
 };
 
 describe("HC10201 확장 판", () => {
@@ -49,17 +50,30 @@ describe("HC10201 확장 판", () => {
     }
     expect(Object.fromEntries(cells)).toEqual(HC10201_CELLS);
   });
-  it("새 구조는 열일곱이고 저마다 열 문항을 고른다(정답 자리를 고르게 하느라 모자란 셋은 보고)", () => {
-    const short: Record<string, number> = {
+  it("새 구조는 열일곱이고 저마다 네 문항을 고른다(정답 자리 셋뿐인 객관식은 여섯, 꼴이 셋뿐인 것은 셋)", () => {
+    const other: Record<string, number> = {
       "lattice-circle-hyperbola": 6,
       "sign-of-parts-sum": 6,
       "grid-neither-count": 6,
+      "abs-cases": 3,
+      "two-numbers-same-real-part": 6,
+      "perfect-square-two-cases": 6,
     };
     expect(x01Extra).toHaveLength(17);
     for (const s of x01Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
       expect(f, s.key).toBeDefined();
-      expect(sizeOf(f!), s.key).toBe(short[s.key] ?? 10);
+      expect(sizeOf(f!), s.key).toBe(other[s.key] ?? 4);
+    }
+  });
+  it("«가능한 모든 값의 합»을 묻는 문항은 두 경우의 값이 서로 다르다(같으면 값이 하나뿐이다)", () => {
+    const f = wide.find((g) => g.high.spec.key === "perfect-square-two-cases")!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const products = [
+        ...f.generate(0, v).solution.matchAll(/이므로 \$xy=(-?\d+)\$이다/g),
+      ].map((m) => m[1]);
+      expect(products, `${v}`).toHaveLength(2);
+      expect(products[0], `${v}`).not.toBe(products[1]);
     }
   });
   it("새 구조의 수 보기는 가장 가까운 다른 보기에서 12 넘게 떨어지지 않는다(풀지 않고 지울 수 있는 보기)", () => {
@@ -103,7 +117,10 @@ describe("HC10201 확장 판", () => {
     type Twin = (...args: readonly unknown[]) => unknown;
     for (const [key, a, b] of SAME) {
       const s = x01Extra.find((t) => t.key === key);
-      const twin = (s?.more as unknown as { twin?: Twin } | undefined)?.twin;
+      const twin = (
+        (s?.more ?? (x01.more as Record<string, unknown>)[key]) as unknown as
+          { twin?: Twin } | undefined
+      )?.twin;
       expect(twin, key).toBeDefined();
       expect(JSON.stringify(twin!(...a)), key).toBe(
         JSON.stringify(twin!(...b)),
@@ -124,7 +141,28 @@ const SAME: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
   ["one-letter-two-parts", [2, -3, 1, 1], [-2, 3, 1, 5]],
   // 묻는 조건(실수부분이 큼 · 음수)만 다르고 두 부분이 같다
   ["sum-product-of-parts", [0, 5, -2], [1, 5, -2]],
-  ["chain-classification", [3, 1, 2], [-3, -1, -2]],
+  // k를 k+1로, k를 -k로
+  ["chain-classification", [3, 1, 2, 5], [4, 2, 3, 6]],
+  ["chain-classification", [3, 1, 2, 5], [-3, -1, -2, -5]],
+  // w=0이 되는 값을 버리는 갈래는 두 근의 거리만 남는다(검토 138~146)
+  ["chain-classification", [3, -3, -3, -3], [4, -2, -2, -2]],
+  // 등식의 꼴이 같고 우변만 다르다(검토 218 · 220)
+  ["abs-cases", [1, 2, 12, -12], [1, -2, 4, -10]],
+  // 남는 b가 같다(검토 341 · 345)
+  ["self-reference-parts", [0, -6, -2, 0], [-1, 3, -2, 0]],
   // x를 -x로: 허수부분의 두 근의 부호를 바꾼다
   ["abs-quadratic-pure", [3, -2, 1, 4], [3, -2, -4, -1]],
+  // 늘린 공개 유형: y의 부호를 바꾸면 합이 차가 된다(검토 263)
+  ["sum-of-absolute-values", [0, 5, 3], [1, 5, -3]],
+  // (m, a)를 같은 배로(검토 295 · 300)
+  ["zero-at-a-common-root", [1, 2], [2, 4]],
+  ["zero-at-a-common-root", [1, 2], [-3, -6]],
+  // 실수부분이 정하는 (a, b)가 같다(검토 194 · 200)
+  ["pure-by-completing-squares", [2, 3, 1, 1, 1], [2, 3, 2, -1, 0]],
+  // 상수 c만 다르다(검토 347~355)
+  ["symmetric-pair-of-equations", [2, 10], [-2, 20]],
+  // 남은 두 인수가 같다(검토 377 · 382)
+  ["zero-for-every-k-and-once-more", [1, 2, 2, 3], [3, 2, 2, 3]],
+  // 합의 부호만 바꾼 것(검토 162 · 165)
+  ["ratio-and-sum-of-parts", ["x", "y", 2, 6], ["x+y", "y", 2, -6]],
 ];
