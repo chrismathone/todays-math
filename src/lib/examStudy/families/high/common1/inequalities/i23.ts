@@ -1929,6 +1929,14 @@ export const i23: HighLessonSpecs = {
         );
         const fb: FBox = [lo[0], lo[1], U1, U1In];
         const img = image(fb, k, k0);
+        // a=U1 에서 x<a 이면 y 에서 온 끝 U1 이 빠진다. 빠지는 식의 값 endV 가 정수가 아니어야 개수가 그대로다.
+        const dropped = U1In && !aIn;
+        const imgOpen = image([lo[0], lo[1], U1, false], k, k0);
+        const endV = fadd(fmul(k, U1), k0);
+        need(
+          !(dropped && atU1 === full && isInt(endV)),
+          "끝이 빠졌는데 개수가 같다는 판정이 어긋납니다.",
+        );
         const sy =
           s.d === 1 && Math.abs(s.n) === 1
             ? s.n < 0
@@ -1972,7 +1980,7 @@ export const i23: HighLessonSpecs = {
           steps: [
             `$${relT}=${c}$에서 $x=${poly([s, t]).replace("x", "y")}$이다. ${moveY} $${fboxT(fromY, "x")}$이다.`,
             `이것과 $${x0T}$를 견주면 $x$의 아래 끝은 ${xWins ? `$${x0}$이 $${num(fromY[0])}$보다 크므로 $${x0}$` : `$${num(fromY[0])}$이 $${x0}$보다 크므로 $${num(fromY[0])}$`}이다.`,
-            `또 $y=${yT}$이므로 $${f}=${lineT(k, k0)}$이다. ${atU1 === full ? `$a\\ge ${num(U1)}$이면` : `$a>${num(U1)}$이면`} $x$의 범위는 $${fboxT(fb, "x")}$로 $a$에 관계없이 정해지고, 이때 $${fboxT(img, f)}$의 정수는 $${full}$개로 $${count}$개보다 많다.${atU1 === full ? "" : ` $a=${num(U1)}$일 때 정수는 $${atU1}$개로 역시 많다.`} 따라서 $a<${num(U1)}$이고, $x$의 범위는 $${xaT}$이다.`,
+            `또 $y=${yT}$이므로 $${f}=${lineT(k, k0)}$이다. ${atU1 === full && !dropped ? `$a\\ge ${num(U1)}$이면` : `$a>${num(U1)}$이면`} $x$의 범위는 $${fboxT(fb, "x")}$로 $a$에 관계없이 정해지고, 이때 $${fboxT(img, f)}$의 정수는 $${full}$개로 $${count}$개보다 많다.${atU1 === full ? (dropped ? ` $a=${num(U1)}$이면 $x<${num(U1)}$이라 끝 $x=${num(U1)}$이 빠져 $${fboxT(imgOpen, f)}$가 되지만, 빠진 값 $${num(endV)}$가 정수가 아니므로 정수는 그대로 $${full}$개로 많다.` : "") : ` $a=${num(U1)}$일 때 정수는 $${atU1}$개로 역시 많다.`} 따라서 $a<${num(U1)}$이고, $x$의 범위는 $${xaT}$이다.`,
             `$${xaT}$의 각 변에 ${k.n < 0 ? `음수 $${num(k)}$를 곱하면 부등호의 방향이 바뀌고` : `$${num(k)}$를 곱하고`}${k0.n ? ` $${num(k0)}$를 더하면` : ""} $${valT}$이다.`,
             need1,
             `이를 $a$에 대하여 풀면 ${answer}이고, 이 범위는 $${num(lo[0])}<a<${num(U1)}$에 들어 있다.`,
@@ -2905,8 +2913,8 @@ export const i23: HighLessonSpecs = {
       prompt: `두 실수 $x$, $y$에 대하여 $@$, $@$일 때, $\\dfrac{x}{y}$의 값의 범위는?`,
       args: [
         [
-          [1, true, 6, false],
-          [2, false, 3, true],
+          [-9, true, -4, false],
+          [-5, false, -2, true],
         ],
         [
           [-6, true, -2, true],

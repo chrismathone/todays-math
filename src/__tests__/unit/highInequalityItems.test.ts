@@ -327,7 +327,7 @@ describe("부등식의 유형", () => {
   });
   it("객관식 한 유형의 다섯 문항은 정답 자리 ①~⑤를 한 번씩 쓴다", () => {
     // 고침이 끝난 차시부터 지킨다 — 앞 차시는 고치면서 여기에 더한다.
-    const placed = ["HC10223", "HC10224", "HC10226"];
+    const placed = ["HC10223", "HC10224", "HC10225", "HC10226"];
     for (const f of families.filter(
       (f) => placed.includes(f.high.lesson) && f.formats[0] === "객관식",
     ))
@@ -357,6 +357,26 @@ describe("부등식의 유형", () => {
       expect(at(shown), text).toBe(1);
       expect(at(shown) + at(turned), text).toBe(2);
     }
+  });
+  it("HC10224 조건을 지워도 답이 남거나 보기의 범위가 한 점 · 빈 범위인 수는 만들지 않는다", () => {
+    const lesson = inequalityLessons.find((l) => l.lesson === "HC10224")!;
+    const spec = (key: string) => lesson.specs.find((x) => x.key === key)!;
+    // 차 조건을 지워도 답이 그대로이던 옛 수(89939afeb 의 122 · 125)
+    for (const args of [
+      [800, 1500, 24, 30500, 33000, 3, 16, false],
+      [400, 900, 25, 19400, 21200, 4, 20, true],
+    ])
+      expect(() =>
+        spec("budget-ratio-purchase").make(...(args as never[])),
+      ).toThrow("지워도");
+    // 처음 소금을 빠뜨린 보기가 한 점 · 빈 범위이던 옛 수(63 · 64)
+    for (const args of [
+      [4, 200, 10, 6, 8, 500],
+      [5, 300, 15, 7, 10, 550],
+    ])
+      expect(() =>
+        spec("mixture-concentration-range").make(...(args as never[])),
+      ).toThrow("왼쪽 끝");
   });
   it("서술형 채점 기준의 오류는 서로 다르고 바른 풀이와 같지 않다", () => {
     for (const { high } of families.filter((f) => f.formats[0] === "서술형"))
