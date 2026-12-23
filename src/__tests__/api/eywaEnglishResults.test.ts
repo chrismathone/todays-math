@@ -73,7 +73,7 @@ const config: BindingConfig = {
 };
 
 async function world(options: { tables?: boolean } = {}) {
-  const { db } = await readingPglite(
+  const { db, pg } = await readingPglite(
     {
       users: [TEACHER, OUTSIDER],
       branches: [BRANCH, OTHER_BRANCH],
@@ -166,6 +166,13 @@ async function world(options: { tables?: boolean } = {}) {
     targets: readonly (readonly [string, string | null])[],
     viewer?: ReadingTeacherAccess["viewer"],
   ) {
+    // 과제를 넣는 트랜잭션은 지점을 원시 SQL 로 다시 읽는다 — 메모리 대역의 지금 지점을 그 표에도 옮긴다
+    for (const table of ["class", "student"] as const)
+      for (const row of tables[table])
+        await pg.query(`UPDATE ${table} SET branch_id = $1 WHERE id = $2`, [
+          row.branchId,
+          row.id,
+        ]);
     const { task } = await service.createTask(access(targets, viewer), {
       requestId: uuid(seq++),
       title: "개구리 과제",
@@ -183,7 +190,7 @@ async function world(options: { tables?: boolean } = {}) {
   async function solve(taskId: string, studentId: string, at = NOW) {
     clock = at;
     const session = { studentId };
-    const started = await service.start(session, taskId);
+    const started = await service.start(session, taskId, { attempt: 1 });
     const saved = await service.save(session, taskId, {
       ...attemptAt(started),
       answers: { s1q1: "4" },
@@ -194,11 +201,11 @@ async function world(options: { tables?: boolean } = {}) {
       answers: { s1q2: "1", s1q3: "found", s1q4: "They love frogs." },
     });
   }
-  /** 해설을 보고 다음 차수를 연다(틀린 문항만) */
+  /** 1차의 해설을 보고 2차를 연다(틀린 문항만) */
   async function reopen(taskId: string, studentId: string, at: Date) {
     clock = at;
-    await service.review({ studentId }, taskId);
-    return service.start({ studentId }, taskId);
+    await service.review({ studentId }, taskId, { attempt: 1 });
+    return service.start({ studentId }, taskId, { attempt: 2 });
   }
 
   const request = (relative: string, signed = true) =>
@@ -449,7 +456,7 @@ describe("영어 지문 과제 결과 — 나가면 안 되는 것", () => {
     ]);
     await w.solve(cancelled, KIM);
     await w.solve(kept, KIM);
-    await w.service.start({ studentId: LEE }, kept); // 풀기만 하고 제출하지 않았다
+    await w.service.start({ studentId: LEE }, kept, { attempt: 1 }); // 풀기만 하고 제출하지 않았다
     expect(await w.rows()).toHaveLength(2);
     await w.service.cancelTask(w.access(), cancelled);
     expect((await w.rows()).map((r) => r.sourceTestId)).toEqual([kept]);

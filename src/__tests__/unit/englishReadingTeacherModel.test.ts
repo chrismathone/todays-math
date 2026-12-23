@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  groupCountText,
   resultGroups,
   resultSummaryText,
   targetResult,
@@ -176,5 +177,14 @@ describe("반으로 묶기", () => {
       ["개별 배정", ["하늘"]],
     ]);
     expect(new Set(groups.map((group) => group.key)).size).toBe(5);
+  });
+
+  it("반의 인원은 받는 학생만 센다 — 뺀 학생은 따로 적는다", () => {
+    const removed = target({ revokedAt: at });
+    expect(groupCountText([target(), target()])).toBe("2명");
+    expect(groupCountText([target(), target(), removed])).toBe(
+      "2명 · 뺀 학생 1명",
+    );
+    expect(groupCountText([removed])).toBe("0명 · 뺀 학생 1명");
   });
 });

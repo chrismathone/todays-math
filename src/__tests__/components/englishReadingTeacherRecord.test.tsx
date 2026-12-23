@@ -129,7 +129,7 @@ describe("한 학생의 답과 판정", () => {
     await w.solve(task.id, KIM, { 1: "4", 2: "2", 4: "They do." });
     await openStudent("김하나");
     pick(4, "정답");
-    await w.service.review({ studentId: KIM }, task.id);
+    await w.service.review({ studentId: KIM }, task.id, { attempt: 1 });
     click("판정 저장");
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "그사이 기록이 바뀌어 다시 읽었습니다.",
@@ -173,7 +173,7 @@ describe("한 학생의 답과 판정", () => {
     await w.solve(task.id, KIM, { 1: "1", 2: "2", 4: "They do." });
     // 틀린 1번 · 3번만 다시 푸는 중, 4번은 1차의 답으로 판정을 기다린다
     const session = { studentId: KIM };
-    const view = await w.service.start(session, task.id);
+    const view = await w.service.start(session, task.id, { attempt: 2 });
     await w.service.save(session, task.id, {
       attempt: view.attempt!.ordinal,
       revision: view.attempt!.revision,
@@ -202,7 +202,10 @@ describe("한 학생의 답과 판정", () => {
     expect(
       await screen.findByText("응시 횟수를 2번 더 열었습니다."),
     ).toBeVisible();
-    expect(w.sent("POST", "/attempts")[0]!.body).toEqual({ count: 2 });
+    expect(w.sent("POST", "/attempts")[0]!.body).toEqual({
+      from: 0,
+      count: 2,
+    });
     expect(screen.getByText(/모두 5번까지/)).toBeVisible();
 
     click("대상에서 빼기");

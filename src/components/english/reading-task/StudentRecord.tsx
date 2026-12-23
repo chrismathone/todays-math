@@ -173,7 +173,11 @@ export function StudentRecord({
               disabled={busy}
               onClick={() =>
                 void change(
-                  () => source.grant(task.id, studentId, count),
+                  () =>
+                    source.grant(task.id, studentId, {
+                      from: record.extraAttempts,
+                      count,
+                    }),
                   `응시 횟수를 ${count}번 더 열었습니다.`,
                 )
               }

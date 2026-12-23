@@ -61,6 +61,9 @@ export const readingInvalid = (
   detail?: Record<string, unknown>,
 ) => new ReadingError(400, "VALIDATION_ERROR", message, detail);
 
+export const readingCancelled = () =>
+  new ReadingError(409, "CANCELLED", "취소한 과제입니다.");
+
 /** 표 · 칸이 없을 때만 503 — 다른 실패를 «DB 적용 안내»로 바꾸지 않는다 */
 export function readingDatabaseError(error: unknown): never {
   const e = error as { code?: string; meta?: { code?: string } };
@@ -181,6 +184,38 @@ export async function insertTask(
       row.targets.map((target) => target.classId ?? ""),
     ],
   );
+  return true;
+}
+
+/**
+ * 과제를 넣는 트랜잭션 안에서 받는 반 · 학생의 지점을 다시 읽어 과제의 지점과 견준다 — 하나라도 다르거나 줄이 사라졌으면 false.
+ * 권한과 지점은 이 트랜잭션 밖에서 먼저 읽었으므로, 그사이 명단 이동이 지점을 바꿨을 수 있다. 줄을 `FOR SHARE` 로 잡아 그 뒤의 이동은
+ * 이 과제가 들어갈 때까지 기다린다. 🔴 반 → 학생 차례는 명단 이동(`managedRelations.ts`)과 같다 — 서로 물고 기다리지 않게.
+ */
+export async function lockTargetBranch(
+  tx: ReadingSql,
+  of: {
+    branchId: string | null;
+    classIds: readonly string[];
+    studentIds: readonly string[];
+  },
+): Promise<boolean> {
+  for (const [table, ids] of [
+    ["class", of.classIds],
+    ["student", of.studentIds],
+  ] as const) {
+    if (!ids.length) continue;
+    const rows = await tx.query<{ branch_id: string | null }>(
+      `SELECT x.branch_id::text AS branch_id FROM ${table} x
+       WHERE x.id = ANY($1::text[]::uuid[]) ORDER BY x.id FOR SHARE`,
+      [ids],
+    );
+    if (
+      rows.length !== ids.length ||
+      rows.some((row) => row.branch_id !== of.branchId)
+    )
+      return false;
+  }
   return true;
 }
 

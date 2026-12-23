@@ -22,6 +22,7 @@ import {
   attemptAt,
   readingPglite,
   readingSourceSet,
+  startAt,
   uuid,
 } from "./englishReadingFixture";
 
@@ -152,6 +153,7 @@ export async function readingTeacherWorld() {
           sameOrigin: () => true,
           // 에이와 신호는 이 시험의 일이 아니다 — 판정 저장이 부르므로 빈 것을 둔다
           graded: () => {},
+          cancelled: () => {},
           teacher: async () => access,
           student: async () => {
             throw new Error("학생 길은 이 시험에 없습니다.");
@@ -169,7 +171,11 @@ export async function readingTeacherWorld() {
     answers: Partial<Record<1 | 2 | 3 | 4, string>>,
   ) {
     const session = { studentId };
-    let view = await service.start(session, taskId);
+    let view = await service.start(
+      session,
+      taskId,
+      startAt(await service.studentView(session, taskId)),
+    );
     const openBundle = () =>
       view.sets
         .flatMap((set) => set.bundles)

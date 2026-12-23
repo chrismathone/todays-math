@@ -107,6 +107,11 @@ export const englishReadingStudentViewSchema = z.strictObject({
       revision: z.number().int().min(1),
       /** 제한 시간이 끝나는 때 — 제한이 없거나 제출했으면 null */
       endsAt: z.iso.datetime().nullable(),
+      /**
+       * 푸는 중인데 받는 기간(마감 뒤 늦게 받는 날까지)이 지났다 — 답은 더 받지 않고, 저장된 답으로 제출만 할 수 있다(어느 묶음에서든).
+       * 제출한 차수는 늘 거짓이다. 제한 시간이 끝난 것은 `endsAt` 로 센다
+       */
+      closed: z.boolean(),
     })
     .nullable(),
   /** 제출한 차수들의 점수 — 1차 · 최고 · 최종을 화면이 고른다 */
@@ -161,6 +166,23 @@ const answersSchema = z
   .refine((answers) => Object.keys(answers).length <= 30, {
     message: "한 번에 보낼 수 있는 답의 수를 넘었습니다.",
   });
+
+const attemptSchema = z.strictObject({ attempt: z.number().int().min(1) });
+
+/**
+ * 차수를 연다 — `attempt` 는 열려는 차수의 번호다(처음이면 1, 다시 풀기면 보고 있던 차수 + 1). 그 번호의 차수를 이미 푸는 중이면 그것을
+ * 돌려주고, 다음에 열 번호가 아니면 409 — 늦게 도착한 앞 차수의 «시작»이 다음 차수를 열어 횟수를 쓰지 않게.
+ */
+export const englishReadingStudentStartSchema = attemptSchema;
+export type EnglishReadingStudentStart = z.infer<
+  typeof englishReadingStudentStartSchema
+>;
+
+/** 해설을 봤다 — `attempt` 는 해설을 본 차수의 번호다. 가장 최근에 제출한 차수가 아니면 409 */
+export const englishReadingStudentReviewSchema = attemptSchema;
+export type EnglishReadingStudentReview = z.infer<
+  typeof englishReadingStudentReviewSchema
+>;
 
 /**
  * 지금 묶음의 답을 저장한다 — `advance` 면 다음 묶음으로 넘어가고 지금 묶음은 잠긴다.

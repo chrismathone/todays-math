@@ -261,6 +261,14 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
 
   const notFound = () =>
     new ReadingRequestError("과제를 찾을 수 없습니다.", 404, "NOT_FOUND");
+  const cancelled = () =>
+    new ReadingRequestError("취소한 과제입니다.", 409, "CANCELLED");
+  const conflict = () =>
+    new ReadingRequestError(
+      "다른 화면에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
+      409,
+      "CONFLICT",
+    );
   function find(taskId: string): Task {
     const task = tasks.find((entry) => entry.id === taskId);
     if (!task) throw notFound();
@@ -426,6 +434,13 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
     },
     async release(taskId) {
       const task = find(taskId);
+      if (task.cancelledAt) throw cancelled();
+      if (task.rules.release !== "manual")
+        throw new ReadingRequestError(
+          "선생님이 정답을 여는 과제가 아닙니다.",
+          409,
+          "NOT_MANUAL",
+        );
       task.releasedAt ??= now();
       return detail(task);
     },
@@ -437,11 +452,7 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       const last = submitted.at(-1);
       if (!last) throw notFound();
       if (last.ordinal !== input.attempt || last.revision !== input.revision)
-        throw new ReadingRequestError(
-          "다른 화면에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
-          409,
-          "CONFLICT",
-        );
+        throw conflict();
       const judged = judgeReadingAttempts(
         submitted.map((entry) => ({
           questionIds: entry.questionIds,
@@ -462,8 +473,17 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       });
       return record(taskId, studentId);
     },
-    async grant(taskId, studentId, count) {
-      findTarget(taskId, studentId).target.extraAttempts += count;
+    async grant(taskId, studentId, { from, count }) {
+      const { task, target: entry } = findTarget(taskId, studentId);
+      if (task.cancelledAt) throw cancelled();
+      if (entry.revokedAt)
+        throw new ReadingRequestError(
+          "과제 대상에서 뺀 학생입니다.",
+          409,
+          "REVOKED",
+        );
+      if (entry.extraAttempts !== from) throw conflict();
+      entry.extraAttempts += count;
       return record(taskId, studentId);
     },
     async revoke(taskId, studentId) {

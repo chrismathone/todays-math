@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Icon } from "../listening/practice-teacher/parts";
 import s from "../listening/practice-teacher/practiceTeacher.module.css";
 import {
+  groupCountText,
   NO_NAME,
   periodText,
   resultGroups,
@@ -224,7 +225,8 @@ export function TaskDetail({
                 <tbody key={group.key}>
                   <tr>
                     <th scope="rowgroup" colSpan={7} className={t.group}>
-                      {group.title} <small>{group.targets.length}명</small>
+                      {group.title}{" "}
+                      <small>{groupCountText(group.targets)}</small>
                     </th>
                   </tr>
                   {group.targets.map((target) => (

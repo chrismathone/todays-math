@@ -5,7 +5,8 @@
  *  - 문항의 정답 · 인정 답 · 근거 · 채점 방식 · 원본 세트 번호는 어느 때에도 싣지 않는다. 정답과 해설은 정답을 연 뒤의 `review` 뿐이다.
  *  - 문항별 정오(`result`)도 정답을 연 뒤에만 싣는다 — 보기 문항의 «맞음»은 곧 정답이고, 다시 풀 수 있는 과제에서는 «틀림»도 답을 좁혀
  *    준다. 열기 전에는 점수 · 맞은 수 · 잠정 여부 · 차수 기록만 간다.
- *  - 푸는 중에는 **지금 걸음까지만** 싣는다. 뒤 묶음의 지문(특히 원 지문)이 앞 묶음의 답을 보여 주기 때문이다.
+ *  - 정답을 열기 전에는 **그 차수에서 연 걸음까지만** 싣는다 — 푸는 중에도, 제출한 뒤에도. 뒤 묶음의 지문(특히 원 지문)이 앞 묶음의 답을
+ *    보여 주고, 중간 묶음에서 시간이 끝나 제출된 차수는 아직 안 본 묶음이 있는데 다음 차수에 그 문항들을 다시 풀기 때문이다.
  *  - 답만 넣는 과제는 발문 · 보기 글 · 지문을 싣지 않는다(종이로 푼다).
  */
 import type {
@@ -128,6 +129,8 @@ export function projectReadingStudentView(input: {
   attempts: readonly ReadingAttemptView[];
   /** 가장 최근 차수의 정답을 열었나(`readingReleased`) */
   released: boolean;
+  /** 받는 기간이 지났나(`readingClosedOn`) — 푸는 중인 차수에만 뜻이 있다 */
+  closed: boolean;
   /** 응답을 짓는 때(서버 시계) */
   now: Date;
 }): EnglishReadingStudentView {
@@ -160,7 +163,7 @@ export function projectReadingStudentView(input: {
       ),
     );
     steps.forEach((step, index) => {
-      if (!submitted && index > at) return;
+      if (!released && index > at) return;
       const source = snapshot.sets.find((set) => set.id === step.setId)!;
       const questions = step.questionIds.map(
         (id): EnglishReadingStudentQuestion => {
@@ -229,6 +232,7 @@ export function projectReadingStudentView(input: {
           released,
           revision: current.revision ?? 1,
           endsAt: current.grade ? null : (current.endsAt ?? null),
+          closed: !submitted && input.closed,
         }
       : null,
     history: attempts

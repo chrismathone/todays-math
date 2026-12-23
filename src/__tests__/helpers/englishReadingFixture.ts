@@ -22,12 +22,15 @@ export const READING_TABLES_DRAFT =
 export const uuid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
+/** 반 · 학생 한 줄 — id 만 주면 지점이 없다 */
+type BranchedRow = string | { id: string; branch: string | null };
+
 export async function readingPglite(
   rows: {
     users: readonly string[];
     branches?: readonly string[];
-    classes?: readonly string[];
-    students: readonly string[];
+    classes?: readonly BranchedRow[];
+    students: readonly BranchedRow[];
   },
   options: { tables?: boolean } = {},
 ) {
@@ -36,15 +39,26 @@ export async function readingPglite(
     ids.length
       ? `INSERT INTO ${table} VALUES ${ids.map((id) => `('${id}')`).join(", ")};`
       : "";
+  const insertBranched = (table: string, list: readonly BranchedRow[] = []) =>
+    list.length
+      ? `INSERT INTO ${table}(id, branch_id) VALUES ${list
+          .map((row) =>
+            typeof row === "string"
+              ? `('${row}', NULL)`
+              : `('${row.id}', ${row.branch ? `'${row.branch}'` : "NULL"})`,
+          )
+          .join(", ")};`
+      : "";
+  // 반 · 학생의 칸 이름은 `prisma/schema.prisma` 의 `@map` 그대로다 — 과제를 넣는 트랜잭션이 지점을 다시 읽는다
   await pg.exec(`
     CREATE TABLE "user"(id uuid PRIMARY KEY);
     CREATE TABLE branch(id uuid PRIMARY KEY);
-    CREATE TABLE class(id uuid PRIMARY KEY);
-    CREATE TABLE student(id uuid PRIMARY KEY);
+    CREATE TABLE class(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id));
+    CREATE TABLE student(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id));
     ${insert('"user"', rows.users)}
     ${insert("branch", rows.branches)}
-    ${insert("class", rows.classes)}
-    ${insert("student", rows.students)}
+    ${insertBranched("class", rows.classes)}
+    ${insertBranched("student", rows.students)}
   `);
   if (options.tables !== false)
     await pg.exec(readFileSync(READING_TABLES_DRAFT, "utf8"));
@@ -96,6 +110,15 @@ export const attemptAt = (view: {
   revision: view.attempt!.revision,
 });
 
+/** «시작»에 보낼 차수 — 푸는 중이면 그 차수, 아니면 다음 차수 */
+export const startAt = (view: {
+  attempt: { ordinal: number; status: string } | null;
+}) => ({
+  attempt: view.attempt
+    ? view.attempt.ordinal + (view.attempt.status === "open" ? 0 : 1)
+    : 1,
+});
+
 /**
  * q1 어법(정답 4 — 변형 묶음, 첫 걸음) · q2 주제(정답 2) · q3 영영풀이(discovered / discover) · q4 서술형(판정 대기) — 뒤 셋은
  * 원 지문이 든 독해 묶음(둘째 걸음)이다. 지문은 세트마다 다르다 — 같은 지문의 세트 둘은 한 과제에 담을 수 없다.
@@ -109,6 +132,7 @@ export const readingSourceSet = (
   title: `개구리 지문 ${n}`,
   passage:
     n === 1 ? READING_PASSAGE : `${READING_PASSAGE} This is story number ${n}.`,
+  passageId: null,
   questions: questions ?? [
     question("어법", "4", {
       options: ["discovered", "seems", "is", "want", "its"],

@@ -375,6 +375,18 @@ describe("과제 내기", () => {
     });
     expect(screen.getByText("마감이 시작보다 앞섭니다.")).toBeVisible();
     expect(button("과제 내기")).toBeDisabled();
+    // 기간의 상한은 366일 — 계약이 거절하는 것을 내기 전에 알린다
+    fireEvent.change(screen.getByLabelText("마감 날"), {
+      target: { value: "2027-12-25" },
+    });
+    expect(
+      screen.getByText("시작부터 마감까지는 366일을 넘을 수 없습니다."),
+    ).toBeVisible();
+    expect(button("과제 내기")).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("마감 날"), {
+      target: { value: "2027-12-24" },
+    });
+    expect(button("과제 내기")).toBeEnabled();
     fireEvent.click(
       within(screen.getByRole("group", { name: "마감" })).getByRole("button", {
         name: "없음",
@@ -474,7 +486,7 @@ describe("과제 한 벌", () => {
     await w.solve(task.id, KIM, { 1: "1", 2: "2", 4: "They protect it." });
     await w.solve(task.id, KIM, { 1: "4", 3: "find" });
     await w.solve(task.id, LEE, { 1: "4" });
-    await w.service.start({ studentId: LEE }, task.id);
+    await w.service.start({ studentId: LEE }, task.id, { attempt: 2 });
     open();
     fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
 
@@ -523,7 +535,7 @@ describe("과제 한 벌", () => {
 
   it("기간 · 규칙 요약과, 처음 푸는 학생 · 뺀 학생", async () => {
     const task = await w.give({ studentIds: [PARK] });
-    await w.service.start({ studentId: LEE }, task.id);
+    await w.service.start({ studentId: LEE }, task.id, { attempt: 1 });
     await w.service.revokeTarget(w.access, task.id, PARK);
     w.readable.delete(PARK);
     open();
@@ -544,7 +556,10 @@ describe("과제 한 벌", () => {
       expect(info).toHaveTextContent(text);
     expect(cellsOf("이둘").at(-1)).toBe("푸는 중");
     expect(cellsOf("이름을 읽을 수 없음").at(-1)).toBe("대상에서 뺌");
-    // 뺀 학생은 받는 학생으로 세지 않는다
+    // 뺀 학생은 받는 학생으로 세지 않는다 — 반 머리도 요약과 같은 셈이다
+    expect(
+      screen.getAllByRole("rowheader").map((head) => head.textContent),
+    ).toEqual(["중2 A 2명", "개별 배정 0명 · 뺀 학생 1명"]);
     expect(
       screen.getByText("제출 0 / 2명 · 평균 — · 판정 대기 0"),
     ).toBeVisible();

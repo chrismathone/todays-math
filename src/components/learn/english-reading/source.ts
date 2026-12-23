@@ -20,7 +20,14 @@ export interface ReadingAttemptAt {
 export interface ReadingSource {
   tasks(): Promise<EnglishReadingStudentTask[]>;
   view(taskId: string): Promise<EnglishReadingStudentView>;
-  start(taskId: string): Promise<EnglishReadingStudentView>;
+  /**
+   * 차수를 연다 — `attempt` 는 열려는 차수의 번호(처음이면 1, 다시 풀기면 보고 있던 `attempt.ordinal` + 1). 그 차수를 이미 푸는 중이면
+   * 그대로 돌려주고, 다음에 열 번호가 아니면 409 `CONFLICT`
+   */
+  start(
+    taskId: string,
+    input: { attempt: number },
+  ): Promise<EnglishReadingStudentView>;
   /** 지금 묶음의 답을 저장한다. `advance` 면 다음 묶음으로 — 넘어간 묶음은 다시 고칠 수 없다 */
   save(
     taskId: string,
@@ -30,8 +37,11 @@ export interface ReadingSource {
     taskId: string,
     input: ReadingAttemptAt & { answers: ReadingAnswers },
   ): Promise<EnglishReadingStudentView>;
-  /** 해설을 본 것으로 적는다 — «해설을 본 뒤 재응시» 규칙이 이것을 본다 */
-  review(taskId: string): Promise<EnglishReadingStudentView>;
+  /** 해설을 본 것으로 적는다 — «해설을 본 뒤 재응시» 규칙이 이것을 본다. 보던 차수가 가장 최근 차수가 아니면 409 `CONFLICT` */
+  review(
+    taskId: string,
+    input: { attempt: number },
+  ): Promise<EnglishReadingStudentView>;
 }
 
 export class ReadingSourceError extends Error {

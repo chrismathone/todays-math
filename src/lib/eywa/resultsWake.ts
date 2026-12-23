@@ -42,6 +42,27 @@ export function wakeEywaStudentResults(studentId: string): void {
   );
 }
 
+/**
+ * 영어 지문 과제를 취소한 뒤 — 과제의 지점에 이어진 연결로 같은 신호를 보낸다(연결은 지점마다 하나다). 받은 학생 하나를 골라 보내면
+ * 그 학생이 에이와에 없는 학생일 때 신호가 가지 않는다.
+ * 끊겼거나(`retiredAt`) 꺼졌거나 아직 시험 중(`mode`)인 연결에는 보내지 않는다. 상태 확인의 만료(`leaseExpiresAt` · `healthy`)는
+ * 보지 않는다 — 에이와가 결과를 가져갈 때 `requireActiveBinding` 이 새로 확인하고, 여기서 막으면 한동안 조용했던 지점의 신호가 빠진다.
+ */
+export function wakeEywaBranchResults(branchId: string): void {
+  wake(async () => {
+    const binding = await db.eywaBinding.findUnique({
+      where: { targetBranchId: branchId },
+      select: { id: true, retiredAt: true, enabled: true, mode: true },
+    });
+    return binding &&
+      !binding.retiredAt &&
+      binding.enabled &&
+      binding.mode === "active"
+      ? binding.id
+      : null;
+  });
+}
+
 type FindBinding = () => Promise<string | null | undefined>;
 
 function wake(find: FindBinding): void {

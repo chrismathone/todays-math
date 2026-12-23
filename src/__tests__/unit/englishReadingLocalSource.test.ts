@@ -72,10 +72,10 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
   const remote: ReadingSource = {
     tasks: () => service.studentTasks(session),
     view: (id) => service.studentView(session, id),
-    start: (id) => service.start(session, id),
+    start: (id, input) => service.start(session, id, input),
     save: (id, input) => service.save(session, id, input),
     submit: (id, input) => service.submit(session, id, input),
-    review: (id) => service.review(session, id),
+    review: (id, input) => service.review(session, id, input),
   };
   const local = createLocalReadingSource({
     tasks: [
@@ -133,7 +133,7 @@ describe("지문 과제 — 제한 시간이 끝난 바로 그때", () => {
   it("시간이 끝났으면 유예 안이라도 어느 묶음에서든 제출되고, 유예 안에 보낸 답은 받는다", async () => {
     // 화면은 시계가 0 이 되는 순간 제출한다 — 그때 «아직 풀지 않은 묶음»으로 거절하면 학생이 제출하지 못한 채 선다
     const w = await pair({ timeLimitMinutes: 10 });
-    const view = value(await w.both((s) => s.start(w.id)));
+    const view = value(await w.both((s) => s.start(w.id, { attempt: 1 })));
     // 끝나기 전에는 첫 묶음에서 제출할 수 없다
     w.at("2026-12-23T01:09:59.000Z");
     const early = await w.both((s) =>
@@ -162,13 +162,13 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     await w.both((s) => s.tasks());
     await w.both((s) => s.view(w.id));
     // 시작 전에는 저장 · 제출 · 해설이 다 거절
-    await w.both((s) => s.review(w.id));
+    await w.both((s) => s.review(w.id, { attempt: 1 }));
     await w.both((s) =>
       s.submit(w.id, { attempt: 1, revision: 1, answers: {} }),
     );
-    let view = value(await w.both((s) => s.start(w.id)));
+    let view = value(await w.both((s) => s.start(w.id, { attempt: 1 })));
     // 두 번 눌러도 하나
-    await w.both((s) => s.start(w.id));
+    await w.both((s) => s.start(w.id, { attempt: 1 }));
     // 뒤 묶음의 문항 · 번호가 아닌 답 · 낡은 판 번호 · 마지막 아닌 제출
     await w.both((s) =>
       s.save(w.id, {
@@ -236,11 +236,28 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     expect(view.attempt!.status).toBe("submitted");
     await w.both((s) => s.tasks());
     // 해설을 보기 전에는 다시 못 푼다 → 본 뒤에는 틀린 문항만
-    await w.both((s) => s.start(w.id));
-    await w.both((s) => s.review(w.id));
-    await w.both((s) => s.review(w.id));
-    view = value(await w.both((s) => s.start(w.id)));
+    await w.both((s) => s.start(w.id, { attempt: 2 }));
+    await w.both((s) => s.review(w.id, { attempt: 1 }));
+    await w.both((s) => s.review(w.id, { attempt: 1 }));
+    // 다시 도착한 1차의 시작 · 아직 없는 차수의 해설 확인 · 차수를 빠뜨린 요청
+    const none = {} as { attempt: number };
+    for (const refused of [
+      await w.both((s) => s.start(w.id, { attempt: 1 })),
+      await w.both((s) => s.review(w.id, { attempt: 2 })),
+    ])
+      expect(refused).toMatchObject({ ok: false, code: "CONFLICT" });
+    for (const refused of [
+      await w.both((s) => s.start(w.id, none)),
+      await w.both((s) => s.review(w.id, none)),
+    ])
+      expect(refused).toMatchObject({ ok: false, status: 400 });
+    view = value(await w.both((s) => s.start(w.id, { attempt: 2 })));
     expect(view.attempt!.ordinal).toBe(2);
+    // 2차를 푸는 중에 도착한 1차의 «해설 봄»
+    expect(await w.both((s) => s.review(w.id, { attempt: 1 }))).toMatchObject({
+      ok: false,
+      code: "CONFLICT",
+    });
     view = value(
       await w.both((s) =>
         s.submit(w.id, {
@@ -250,7 +267,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
       ),
     );
     // 틀린 것은 없고 판정 대기만 남았다 — 막힘의 까닭까지 같다
-    await w.both((s) => s.start(w.id));
+    await w.both((s) => s.start(w.id, { attempt: 3 }));
     await w.both((s) => s.view(w.id));
     await w.both((s) => s.tasks());
   });
@@ -262,8 +279,8 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
         set.bundles.flatMap((bundle) => bundle.questions.map((x) => x.id)),
       );
     /** 첫 묶음을 넘기고 둘째 묶음의 차례를 본 뒤 제출한다 */
-    const solve = async () => {
-      let view = value(await w.both((s) => s.start(w.id)));
+    const solve = async (attempt: number) => {
+      let view = value(await w.both((s) => s.start(w.id, { attempt })));
       view = value(
         await w.both((s) =>
           s.save(w.id, {
@@ -283,16 +300,46 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
       expect(ids(done)).toEqual(["s1q1", "s1q2", "s1q3", "s1q4"]);
       return order;
     };
-    expect(await solve()).toEqual(["s1q1", "s1q3", "s1q4", "s1q2"]);
-    await w.both((s) => s.review(w.id));
-    expect(await solve()).toEqual(["s1q1", "s1q3", "s1q2", "s1q4"]);
+    expect(await solve(1)).toEqual(["s1q1", "s1q3", "s1q4", "s1q2"]);
+    await w.both((s) => s.review(w.id, { attempt: 1 }));
+    expect(await solve(2)).toEqual(["s1q1", "s1q3", "s1q2", "s1q4"]);
+  });
+
+  it("받는 기간이 지난 미완료 차수의 표지 · 정답을 열기 전 제출의 «열어 본 묶음까지»", async () => {
+    const w = await pair({
+      release: "manual",
+      retryWrongOnly: false,
+      reviewBeforeRetry: false,
+    });
+    let view = value(await w.both((s) => s.start(w.id, { attempt: 1 })));
+    expect(view.attempt!.closed).toBe(false);
+    w.at("2027-01-07T01:00:00.000Z");
+    view = value(await w.both((s) => s.view(w.id)));
+    expect(view.attempt!.closed).toBe(true);
+    // 저장된 답(없음)으로만 제출된다 — 첫 묶음에서도
+    view = value(
+      await w.both((s) =>
+        s.submit(w.id, { ...attemptAt(view), answers: { s1q1: "4" } }),
+      ),
+    );
+    expect(view.attempt).toMatchObject({
+      status: "submitted",
+      closed: false,
+      correct: 0,
+    });
+    expect(
+      view.sets.flatMap((set) =>
+        set.bundles.flatMap((bundle) => bundle.questions.map((x) => x.id)),
+      ),
+    ).toEqual(["s1q1"]);
+    await w.both((s) => s.view(w.id));
   });
 
   it("제한 시간 · 받는 기간 · 시작 날 · 없는 과제", async () => {
     const w = await pair({ timeLimitMinutes: 10, reviewBeforeRetry: false });
     // 없는 과제
     await w.both((s) => s.view(uuid(777)));
-    let view = value(await w.both((s) => s.start(w.id)));
+    let view = value(await w.both((s) => s.start(w.id, { attempt: 1 })));
     expect(view.attempt!.endsAt).toBe("2026-12-23T01:10:00.000Z");
     // 유예 안의 저장은 받고, 넘으면 막힌다
     w.at("2026-12-23T01:10:20.000Z");
@@ -325,7 +372,10 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     expect(view.attempt!.correct).toBe(1);
     // 받는 기간(마감 뒤 7일)이 지나면 새로 풀 수 없다 — 읽기는 된다
     w.at("2027-01-07T01:00:00.000Z");
-    await w.both((s) => s.start(w.id));
+    expect(await w.both((s) => s.start(w.id, { attempt: 2 }))).toMatchObject({
+      ok: false,
+      code: "CLOSED",
+    });
     await w.both((s) => s.view(w.id));
     await w.both((s) => s.tasks());
     // 시작 날 전에는 받은 과제가 아니다

@@ -9,6 +9,14 @@
  *  ⑤ 같은 지문의 세트 둘 — 앞 세트의 지문이 뒤 세트의 답을 보여 주던 것
  *  ⑥ 기간 367일이 SQL CHECK 에서 500 이던 것
  *  ⑦ 취소 · 판정이 끝나기를 기다린 뒤 옛 값으로 적던 것
+ *
+ * 두 번째 검산이 짚은 것(같은 날):
+ *  ⑧ 정답을 열기 전 제출에 안 열어 본 묶음의 발문 · 원 지문까지 실리던 것
+ *  ⑨ 늦게 도착한 «해설 봄» · «시작»이 다음 차수에 적히던 것
+ *  ⑩ 다시 보낸 «더 열기»가 두 번 더해지고, 뜻이 없는 과제에도 «정답 열기»가 찍히던 것
+ *  ⑪ 지점을 읽은 뒤 옮겨 간 학생 · 반이 앞 지점의 과제에 붙던 것 · 재요청이 지금 범위를 안 보던 것
+ *  ⑫ 한 문장만 고친 같은 원문의 세트가 지나가던 것
+ *  ⑬ 받는 기간이 지난 것을 저장이 거절된 뒤에야 알던 것
  */
 import { readFileSync } from "node:fs";
 
@@ -39,6 +47,7 @@ import {
   READING_TABLES_DRAFT,
   readingPglite,
   readingSourceSet,
+  startAt,
   uuid,
 } from "../helpers/englishReadingFixture";
 
@@ -80,8 +89,11 @@ async function world() {
   const { pg, db } = await readingPglite({
     users: [TEACHER],
     branches: [BRANCH, OTHER_BRANCH],
-    classes: Object.keys(CLASSES),
-    students: Object.keys(BRANCH_OF),
+    classes: Object.entries(CLASSES).map(([id, { branch }]) => ({
+      id,
+      branch,
+    })),
+    students: Object.entries(BRANCH_OF).map(([id, branch]) => ({ id, branch })),
   });
   /** 트랜잭션 안에서 부른 문장 */
   const statements: string[] = [];
@@ -170,6 +182,17 @@ beforeEach(async () => {
 });
 
 const kim = { studentId: KIM };
+/** 화면처럼 — 보고 있는 차수에서 «시작»(다음 차수 · 푸는 중이면 그 차수) · «해설 보기»를 누른다 */
+const start = async (session: { studentId: string }, taskId: string) =>
+  w.service.start(
+    session,
+    taskId,
+    startAt(await w.service.studentView(session, taskId)),
+  );
+const review = async (session: { studentId: string }, taskId: string) =>
+  w.service.review(session, taskId, {
+    attempt: (await w.service.studentView(session, taskId)).attempt!.ordinal,
+  });
 const questionsOf = (view: EnglishReadingStudentView) =>
   view.sets.flatMap((set) => set.bundles.flatMap((bundle) => bundle.questions));
 
@@ -202,7 +225,7 @@ async function finish(
   });
 }
 const solve = async (taskId: string, answers: Record<string, string>) =>
-  finish(await w.service.start(kim, taskId), taskId, answers);
+  finish(await start(kim, taskId), taskId, answers);
 
 /** 어법 정답 · 주제 오답 · 영영풀이 정답 · 서술형 판정 대기 → 50점 */
 const HALF = { s1q1: "4", s1q2: "1", s1q3: "discover", s1q4: "They do." };
@@ -263,7 +286,7 @@ describe("① 정답을 열기 전에는 문항별 정오가 없다", () => {
 
   it("푸는 중인 차수는 어느 공개에서든 열린 것이 아니다", async () => {
     const { task } = await w.create();
-    const started = await w.service.start(kim, task.id);
+    const started = await start(kim, task.id);
     expect(started.attempt!.released).toBe(false);
     const done = await finish(started, task.id, HALF);
     expect(done.attempt!.released).toBe(true);
@@ -302,7 +325,7 @@ describe("② 판정 · 저장 · 제출은 어느 차수인지를 같이 본다
     const seen = await w.service.studentRecord(w.access(), task.id, KIM);
     expect(seen).toMatchObject({ attempt: 1, revision: 3 });
     // 그사이 학생이 2차를 풀어 제출했다 — 한 번 저장해 판 번호까지 같다
-    const second = await w.service.start(kim, task.id);
+    const second = await start(kim, task.id);
     const saved = await w.service.save(kim, task.id, {
       ...attemptAt(second),
       answers: { s1q2: "2" },
@@ -351,9 +374,9 @@ describe("② 판정 · 저장 · 제출은 어느 차수인지를 같이 본다
     const { task } = await w.create({
       rules: w.rules({ retryWrongOnly: false, reviewBeforeRetry: false }),
     });
-    const first = await w.service.start(kim, task.id);
+    const first = await start(kim, task.id);
     await finish(first, task.id, HALF);
-    const second = await w.service.start(kim, task.id);
+    const second = await start(kim, task.id);
     expect(second.attempt).toMatchObject({ ordinal: 2, revision: 1 });
     const late = { ...attemptAt(first), answers: { s1q1: "1" } };
     expect(late).toMatchObject({ attempt: 1, revision: 1 });
@@ -665,21 +688,21 @@ describe("⑦ 학생의 쓰기는 과제 행을 잠근 뒤에 읽는다", () => 
   it("잠금을 기다리는 동안 과제가 취소됐으면 시작 · 저장 · 제출 · 해설 확인이 다 404 다", async () => {
     const answers = {};
     const cases = {
-      start: (id: string) => w.service.start(kim, id),
+      start: (id: string) => start(kim, id),
       save: (id: string, at: object) =>
         w.service.save(kim, id, { ...at, answers }),
       submit: (id: string, at: object) =>
         w.service.submit(kim, id, { ...at, answers }),
-      review: (id: string) => w.service.review(kim, id),
+      review: (id: string) => review(kim, id),
     };
     for (const [name, call] of Object.entries(cases)) {
       const { task } = await w.create();
       let at: object = {};
-      if (name === "save") at = attemptAt(await w.service.start(kim, task.id));
+      if (name === "save") at = attemptAt(await start(kim, task.id));
       if (name === "submit")
         at = attemptAt(
           await w.service.save(kim, task.id, {
-            ...attemptAt(await w.service.start(kim, task.id)),
+            ...attemptAt(await start(kim, task.id)),
             answers,
             advance: true,
           }),
@@ -717,7 +740,7 @@ describe("⑦ 학생의 쓰기는 과제 행을 잠근 뒤에 읽는다", () => 
     const order = ["과제 잠금", "대상 잠금", "차수 읽기"];
     let view!: EnglishReadingStudentView;
     const steps = [
-      async () => void (view = await w.service.start(kim, task.id)),
+      async () => void (view = await start(kim, task.id)),
       async () =>
         void (view = await w.service.save(kim, task.id, {
           ...attemptAt(view),
@@ -729,7 +752,7 @@ describe("⑦ 학생의 쓰기는 과제 행을 잠근 뒤에 읽는다", () => 
           ...attemptAt(view),
           answers: {},
         })),
-      async () => void (view = await w.service.review(kim, task.id)),
+      async () => void (view = await review(kim, task.id)),
     ];
     for (const step of steps)
       expect((await first(step)).slice(0, 3)).toEqual(order);
@@ -739,5 +762,360 @@ describe("⑦ 학생의 쓰기는 과제 행을 잠근 뒤에 읽는다", () => 
     expect(w.statements[0]).toMatch(
       /FROM english_reading_task t[\s\S]*FOR UPDATE/,
     );
+  });
+});
+
+describe("⑧ 정답을 열지 않은 제출은 그 차수에서 열어 본 묶음까지만 보인다", () => {
+  it("첫 묶음에서 시간이 끝나 제출됐으면 둘째 묶음의 문항 · 원 지문이 없다 — 정답을 열면 전부 선다", async () => {
+    const { task } = await w.create({
+      rules: w.rules({
+        release: "manual",
+        retryWrongOnly: false,
+        reviewBeforeRetry: false,
+        timeLimitMinutes: 10,
+      }),
+    });
+    const first = await start(kim, task.id);
+    w.at("2026-12-23T01:10:05.000Z");
+    const done = await w.service.submit(kim, task.id, {
+      ...attemptAt(first),
+      answers: { s1q1: "4" },
+    });
+    expect(done.next).toEqual({ allowed: true, reason: null });
+    for (const view of [done, await w.service.studentView(kim, task.id)]) {
+      expect(questionsOf(view).map((q) => q.id)).toEqual(["s1q1"]);
+      expect(JSON.stringify(view)).not.toContain("smaller than a coin");
+      // 점수의 분모와 묶음 수는 과제 전체 그대로다
+      expect(view.attempt).toMatchObject({
+        status: "submitted",
+        released: false,
+        step: 0,
+        steps: 2,
+        score: 25,
+        total: 4,
+      });
+      expect(view.sets[0]!.bundles.map((b) => b.state)).toEqual(["locked"]);
+    }
+    await w.service.releaseAnswers(w.access(), task.id);
+    const opened = await w.service.studentView(kim, task.id);
+    expect(questionsOf(opened)).toHaveLength(4);
+    expect(JSON.stringify(opened)).toContain("smaller than a coin");
+  });
+});
+
+describe("⑨ 해설 확인 · 시작도 어느 차수인지를 같이 본다", () => {
+  it("늦게 도착한 1차의 «해설 봄»은 2차의 재응시 조건을 채우지 않는다", async () => {
+    const { task } = await w.create();
+    await solve(task.id, HALF);
+    const late = { attempt: 1 };
+    await w.service.review(kim, task.id, late);
+    const second = await start(kim, task.id);
+    // 2차를 푸는 중에 와도, 제출한 뒤에 와도 받지 않는다
+    await rejects(w.service.review(kim, task.id, late), 409, "CONFLICT");
+    await finish(second, task.id, { s1q2: "1" });
+    await rejects(w.service.review(kim, task.id, late), 409, "CONFLICT");
+    expect((await w.service.studentView(kim, task.id)).next).toEqual({
+      allowed: false,
+      reason: "review",
+    });
+    const seen = await w.service.review(kim, task.id, { attempt: 2 });
+    expect(seen.next).toEqual({ allowed: true, reason: null });
+  });
+
+  it("다시 도착한 «1차 시작»은 푸는 중이면 그 차수이고, 제출한 뒤에는 2차를 열지 않는다", async () => {
+    const { task } = await w.create({
+      rules: w.rules({ reviewBeforeRetry: false }),
+    });
+    const one = { attempt: 1 };
+    // 아직 열 차례가 아닌 번호
+    await rejects(
+      w.service.start(kim, task.id, { attempt: 2 }),
+      409,
+      "CONFLICT",
+    );
+    const first = await w.service.start(kim, task.id, one);
+    expect((await w.service.start(kim, task.id, one)).attempt).toEqual(
+      first.attempt,
+    );
+    await rejects(
+      w.service.start(kim, task.id, { attempt: 2 }),
+      409,
+      "CONFLICT",
+    );
+    const done = await finish(first, task.id, HALF);
+    expect(done.next.allowed).toBe(true);
+    await rejects(w.service.start(kim, task.id, one), 409, "CONFLICT");
+    expect((await w.service.studentView(kim, task.id)).attempt).toEqual(
+      done.attempt,
+    );
+    const second = await w.service.start(kim, task.id, { attempt: 2 });
+    expect(second.attempt).toMatchObject({ ordinal: 2, status: "open" });
+  });
+
+  it("차수를 빠뜨린 요청은 400 이다", async () => {
+    const { task } = await w.create();
+    await rejects(w.service.start(kim, task.id, {}), 400, "VALIDATION_ERROR");
+    await solve(task.id, HALF);
+    await rejects(w.service.review(kim, task.id, {}), 400, "VALIDATION_ERROR");
+  });
+});
+
+describe("⑩ 교사의 «더 열기» · «정답 열기»", () => {
+  const extraOf = async (taskId: string, studentId = KIM) =>
+    (await w.service.studentRecord(w.access(), taskId, studentId))
+      .extraAttempts;
+  const grant = (taskId: string, input: unknown, studentId = KIM) =>
+    w.service.grantAttempts(w.access(), taskId, studentId, input);
+
+  it("보고 있던 횟수일 때만 더한다 — 응답을 잃고 다시 보내도 한 번이다", async () => {
+    const { task } = await w.create();
+    await grant(task.id, { from: 0, count: 2 });
+    await rejects(grant(task.id, { from: 0, count: 2 }), 409, "CONFLICT");
+    expect(await extraOf(task.id)).toBe(2);
+    await grant(task.id, { from: 2, count: 1 });
+    expect(await extraOf(task.id)).toBe(3);
+    expect(await extraOf(task.id, LEE)).toBe(0);
+  });
+
+  it("꼴이 틀린 요청은 400 · 대상이 아닌 학생은 404 다", async () => {
+    const { task } = await w.create();
+    for (const input of [
+      { count: 1 },
+      { from: 0 },
+      { from: 0, count: 0 },
+      { from: 0, count: 6 },
+      { from: -1, count: 1 },
+    ])
+      await rejects(grant(task.id, input), 400, "VALIDATION_ERROR");
+    await rejects(grant(task.id, { from: 0, count: 1 }, FAR), 404, "NOT_FOUND");
+  });
+
+  it("대상에서 뺀 학생 · 취소한 과제에는 더하지 않는다", async () => {
+    const { task } = await w.create();
+    await w.service.revokeTarget(w.access(), task.id, KIM);
+    await rejects(grant(task.id, { from: 0, count: 1 }), 409, "REVOKED");
+    await w.service.cancelTask(w.access(), task.id);
+    await rejects(grant(task.id, { from: 0, count: 1 }, LEE), 409, "CANCELLED");
+    expect([await extraOf(task.id), await extraOf(task.id, LEE)]).toEqual([
+      0, 0,
+    ]);
+  });
+
+  const manual = () =>
+    w.rules({
+      release: "manual",
+      retryWrongOnly: false,
+      reviewBeforeRetry: false,
+    });
+
+  it("정답 열기는 «선생님이 여는» 과제에만, 취소하지 않은 동안만 찍힌다", async () => {
+    const releasedAt = async (taskId: string) =>
+      (await w.service.task(w.access(), taskId)).releasedAt;
+    for (const release of ["afterSubmit", "afterDue"] as const) {
+      const { task } = await w.create({ rules: { ...manual(), release } });
+      await rejects(
+        w.service.releaseAnswers(w.access(), task.id),
+        409,
+        "NOT_MANUAL",
+      );
+      expect(await releasedAt(task.id), release).toBeNull();
+    }
+    const { task: cancelled } = await w.create({ rules: manual() });
+    await w.service.cancelTask(w.access(), cancelled.id);
+    await rejects(
+      w.service.releaseAnswers(w.access(), cancelled.id),
+      409,
+      "CANCELLED",
+    );
+    expect(await releasedAt(cancelled.id)).toBeNull();
+    // 이미 연 과제에 다시 보내면 처음 연 때 그대로다
+    const { task } = await w.create({ rules: manual() });
+    await w.service.releaseAnswers(w.access(), task.id);
+    const at = await releasedAt(task.id);
+    expect(at).not.toBeNull();
+    w.at("2026-12-24T01:00:00.000Z");
+    await w.service.releaseAnswers(w.access(), task.id);
+    expect(await releasedAt(task.id)).toBe(at);
+  });
+
+  it("교사 시연 원천도 같은 까닭으로 거절한다", async () => {
+    const source = createLocalReadingTaskSource("2026-12-23");
+    const [auto, manualTask, cancelled] = await source.tasks();
+    const detail = await source.task(auto!.id);
+    const live = detail.targets.find((t) => !t.revokedAt)!.studentId;
+    const gone = detail.targets.find((t) => t.revokedAt)!.studentId;
+    const input = { from: 0, count: 2 };
+    expect((await source.grant(auto!.id, live, input)).extraAttempts).toBe(2);
+    await expect(source.grant(auto!.id, live, input)).rejects.toMatchObject({
+      status: 409,
+      code: "CONFLICT",
+    });
+    await expect(source.grant(auto!.id, gone, input)).rejects.toMatchObject({
+      status: 409,
+      code: "REVOKED",
+    });
+    const other = (await source.task(cancelled!.id)).targets[0]!.studentId;
+    await expect(
+      source.grant(cancelled!.id, other, input),
+    ).rejects.toMatchObject({ status: 409, code: "CANCELLED" });
+    await expect(source.release(auto!.id)).rejects.toMatchObject({
+      status: 409,
+      code: "NOT_MANUAL",
+    });
+    expect((await source.release(manualTask!.id)).releasedAt).not.toBeNull();
+    await source.cancel(manualTask!.id);
+    await expect(source.release(manualTask!.id)).rejects.toMatchObject({
+      status: 409,
+      code: "CANCELLED",
+    });
+  });
+});
+
+describe("⑪ 과제를 넣는 트랜잭션이 받는 쪽의 지점을 다시 본다", () => {
+  const move = (table: "class" | "student", id: string, to: string | null) =>
+    w.pg.query(`UPDATE ${table} SET branch_id = $1 WHERE id = $2`, [to, id]);
+  const count = async () =>
+    (
+      await w.pg.query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM english_reading_task",
+      )
+    ).rows[0]!.n;
+
+  it("지점을 읽은 바로 뒤에 학생이나 반이 옮겨 갔으면 409 이고 아무것도 들어가지 않는다", async () => {
+    const MESSAGE = "반 · 학생의 소속이 바뀌었습니다. 다시 시도해 주세요.";
+    for (const [table, id, to] of [
+      ["student", LEE, OTHER_BRANCH],
+      ["student", LEE, null],
+      ["class", CLASS, OTHER_BRANCH],
+    ] as const) {
+      const access = w.access();
+      const error = await rejects(
+        w.create(
+          {},
+          {
+            ...access,
+            branches: async (of) => {
+              const found = await access.branches(of);
+              await move(table, id, to);
+              return found;
+            },
+          },
+        ),
+        409,
+        "BRANCH_CHANGED",
+      );
+      expect(error.message, table).toBe(MESSAGE);
+      expect(await count(), table).toBe(0);
+      await move(table, id, BRANCH);
+    }
+    expect((await w.create()).created).toBe(true);
+  });
+
+  it("반 → 학생 차례로 줄을 잡고 읽는다 — 명단 이동과 같은 차례이고, 이동은 과제가 들어갈 때까지 기다린다", async () => {
+    w.statements.length = 0;
+    await w.create();
+    const locks = w.statements.filter((sql) => /FOR SHARE/.test(sql));
+    expect(locks).toHaveLength(2);
+    expect(locks[0]).toMatch(/FROM class\b/);
+    expect(locks[1]).toMatch(/FROM student\b/);
+  });
+
+  it("같은 요청을 다시 보내면 지금 범위 안의 과제만 돌려준다 — 낸 뒤에 옮긴 학생은 따지지 않는다", async () => {
+    const input = { requestId: uuid(950) };
+    const { task } = await w.create(input);
+    await move("student", LEE, OTHER_BRANCH);
+    const again = await w.create(input);
+    expect(again).toMatchObject({ created: false, task: { id: task.id } });
+    // 그사이 다른 지점으로 옮긴 교사 — 과제 번호로 물을 때와 같은 404
+    const moved = w.access({ id: TEACHER, branchId: OTHER_BRANCH });
+    await rejects(w.service.task(moved, task.id), 404, "NOT_FOUND");
+    await rejects(w.create(input, moved), 404, "NOT_FOUND");
+    // 범위 밖이면 내용이 다르다는 것도 알리지 않는다
+    await rejects(
+      w.create({ ...input, title: "다른 제목" }, moved),
+      404,
+      "NOT_FOUND",
+    );
+  });
+});
+
+describe("⑫ 같은 원문에서 나온 세트는 글이 조금 달라도 같은 지문이다", () => {
+  const ORIGIN = uuid(601);
+  /** 세트 1 의 원문을 한 문장 고친 세트 */
+  const edited = (n: number, passageId: string | null) => {
+    const base = readingSourceSet(1);
+    return w.put({
+      ...base,
+      id: uuid(530 + n),
+      title: `한 문장 고친 세트 ${n}`,
+      passage: base.passage.replace("Many people", "A lot of people"),
+      passageId,
+    });
+  };
+  const first = (passageId: string | null) =>
+    w.put({ ...readingSourceSet(1), id: uuid(529), passageId });
+
+  it("지문은행의 같은 원문에 이어져 있으면 400 — 어느 세트끼리인지 알린다", async () => {
+    const error = await rejects(
+      w.create({ setIds: [first(ORIGIN), edited(1, ORIGIN)] }),
+      400,
+      "SET_INVALID",
+    );
+    expect(error.detail).toEqual({
+      issues: [
+        {
+          set: 1,
+          question: null,
+          message: "1번째 세트 «개구리 지문 1»과 원문이 같습니다.",
+        },
+      ],
+    });
+  });
+
+  it("원문이 다르거나 연결이 없으면 글로만 본다", async () => {
+    for (const [a, b] of [
+      [ORIGIN, uuid(602)],
+      [ORIGIN, null],
+      [null, null],
+    ] as const)
+      expect(
+        (await w.create({ setIds: [first(a), edited(2, b)] })).created,
+      ).toBe(true);
+    // 원문 번호는 얼린 묶음에 남지 않는다
+    const { task } = await w.create({ setIds: [first(ORIGIN)] });
+    expect(JSON.stringify(task.snapshot)).not.toContain(ORIGIN);
+  });
+});
+
+describe("⑬ 받는 기간이 지난 미완료 차수는 뷰가 먼저 알린다", () => {
+  it("`closed` 는 저장이 기간 때문에 거절되는 바로 그때 참이고, 저장된 답으로 제출하면 거짓이 된다", async () => {
+    const { task } = await w.create();
+    let view = await start(kim, task.id);
+    expect(view.attempt!.closed).toBe(false);
+    // 마감 12-30 + 7일의 앞뒤 — 학원 날짜의 자정(UTC 15시)이 경계다
+    for (const [at, closed] of [
+      ["2027-01-06T14:59:59.000Z", false],
+      ["2027-01-06T15:00:00.000Z", true],
+    ] as const) {
+      w.at(at);
+      view = await w.service.studentView(kim, task.id);
+      expect(view.attempt, at).toMatchObject({ status: "open", closed });
+      const save = w.service.save(kim, task.id, {
+        ...attemptAt(view),
+        answers: { s1q1: "4" },
+      });
+      if (closed) await rejects(save, 409, "CLOSED");
+      else view = await save;
+    }
+    const done = await w.service.submit(kim, task.id, {
+      ...attemptAt(await w.service.studentView(kim, task.id)),
+      answers: { s1q1: "1" },
+    });
+    // 기간 안에 저장한 답(④)으로 채점됐다
+    expect(done.attempt).toMatchObject({
+      status: "submitted",
+      closed: false,
+      correct: 1,
+    });
   });
 });

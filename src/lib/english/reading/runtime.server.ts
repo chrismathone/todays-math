@@ -24,7 +24,10 @@ import {
   studentsInClassWhere,
 } from "@/lib/classAccess";
 import { db } from "@/lib/db";
-import { wakeEywaStudentResults } from "@/lib/eywa/resultsWake";
+import {
+  wakeEywaBranchResults,
+  wakeEywaStudentResults,
+} from "@/lib/eywa/resultsWake";
 import { ownedRowsWhere } from "@/lib/ownerScope";
 import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 import { effectiveWorkspaceMenuPolicy } from "@/lib/workspaceMenuPolicy.server";
@@ -56,7 +59,13 @@ export const readingDatabase: ReadingDatabase = {
   ...bind(db),
   transaction: (run) =>
     db
-      .$transaction((tx) => run(bind(tx)), { maxWait: 5_000, timeout: 10_000 })
+      .$transaction((tx) => run(bind(tx)), {
+        maxWait: 5_000,
+        timeout: 10_000,
+        // 🔴 «줄을 잡고 기다린 뒤 다음 문장에서 다시 읽기»(`store.ts` 의 `findStudentTask`)는 문장마다 새 값을 읽는 이 수준에서만
+        // 뜻대로 돈다. DB 의 기본값에 맡기지 않는다
+        isolationLevel: "ReadCommitted",
+      })
       .catch(readingDatabaseError),
 };
 
@@ -100,12 +109,22 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
           title: true,
           passage: true,
           questions: true,
+          // 지문은행의 원문에서 만든 세트면 그 원문 — 세트마다 한 줄뿐이다(`english_passage_use` 의 열쇠가 세트다)
+          passageUse: { select: { passageId: true } },
         },
       });
       // 1판 문항 꼴로 읽히지 않는 세트(뒤 판 · 깨진 값)는 없는 것으로 본다 — 모르는 꼴을 얼리지 않는다
-      return rows.flatMap((row): ReadingSourceSet[] => {
+      return rows.flatMap(({ passageUse, ...row }): ReadingSourceSet[] => {
         const questions = questionsSchema.safeParse(row.questions);
-        return questions.success ? [{ ...row, questions: questions.data }] : [];
+        return questions.success
+          ? [
+              {
+                ...row,
+                passageId: passageUse?.passageId ?? null,
+                questions: questions.data,
+              },
+            ]
+          : [];
       });
     },
     async classStudentIds(classId) {
@@ -185,6 +204,7 @@ export const readingHttpDeps: ReadingHttpDeps = {
   sameOrigin: sameOriginMutation,
   teacher: teacherAccess,
   graded: wakeEywaStudentResults,
+  cancelled: wakeEywaBranchResults,
   async student(session) {
     try {
       const account = await db.$transaction((tx) =>

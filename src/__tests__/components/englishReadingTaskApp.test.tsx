@@ -194,7 +194,7 @@ describe("지문 과제 — 학생 풀이 화면", () => {
       tasks,
       now: () => new Date("2026-12-23T03:00:00.000Z"),
     });
-    let view = await from.start(manual.id);
+    let view = await from.start(manual.id, { attempt: 1 });
     const at = () => ({
       attempt: view.attempt!.ordinal,
       revision: view.attempt!.revision,
@@ -282,7 +282,7 @@ describe("지문 과제 — 학생 풀이 화면", () => {
   it("받는 기간이 지난 미완료 차수 — 넘기기가 거절되면 중간 묶음에서도 «제출»로 마친다", async () => {
     let clock = new Date("2026-12-23T01:00:00.000Z");
     const from = source({}, () => clock);
-    await from.start(TASK);
+    await from.start(TASK, { attempt: 1 });
     clock = new Date("2027-01-10T01:00:00.000Z");
     open(from);
     await screen.findByRole("group", { name: /1번/ });
@@ -304,7 +304,7 @@ describe("지문 과제 — 학생 풀이 화면", () => {
   it("받는 기간이 지난 뒤 답을 고치면 저장이 거절된 까닭을 알리고 «제출»만 남긴다", async () => {
     let clock = new Date("2026-12-23T01:00:00.000Z");
     const from = source({}, () => clock);
-    await from.start(TASK);
+    await from.start(TASK, { attempt: 1 });
     clock = new Date("2027-01-10T01:00:00.000Z");
     vi.useFakeTimers({ shouldAdvanceTime: true });
     open(from);

@@ -23,7 +23,6 @@ import {
 import type {
   ReadingService,
   ReadingStudentSession,
-  ReadingTaskDetail,
   ReadingTeacherAccess,
 } from "./service";
 import { ReadingError } from "./store";
@@ -40,11 +39,10 @@ export interface ReadingHttpDeps {
   teacher: (userId: string) => Promise<ReadingTeacherAccess>;
   /** 학생 계정이 지금도 살아 있는지 본 뒤의 학생 — 막혔으면 `ReadingError` 를 던진다 */
   student: (session: StudentSession) => Promise<ReadingStudentSession>;
-  /**
-   * 이 학생의 결과가 바뀌었다(제출 · 판정 저장 · 대상에서 빼기 · 과제 취소가 끝난 뒤) — 에이와에 «가져가라» 신호. 기다리지 않고 던지지 않는다.
-   * 에이와는 신호 하나에 그 연결의 날들을 다시 가져가므로 취소는 학생 하나면 된다(`signalStudentOf`).
-   */
+  /** 이 학생의 결과가 바뀌었다(제출 · 판정 저장 · 대상에서 빼기가 끝난 뒤) — 에이와에 «가져가라» 신호. 기다리지 않고 던지지 않는다. */
   graded: (studentId: string) => void;
+  /** 이 지점의 과제를 취소했다 — 같은 신호를 그 지점의 연결로. 지점이 없는 과제에는 부르지 않는다(에이와로 나가는 결과가 없다). */
+  cancelled: (branchId: string) => void;
 }
 
 /**
@@ -70,7 +68,7 @@ const fail = (
   );
 const notFound = () => fail(404, "NOT_FOUND", "과제를 찾을 수 없습니다.");
 
-/** 본문 — 없으면 빈 객체(시작 · 취소처럼 보낼 것이 없는 요청) */
+/** 본문 — 없으면 빈 객체(꼴이 틀린 것은 서비스의 계약이 거른다) */
 async function body(request: Request): Promise<unknown> {
   const tooLarge = () =>
     new ReadingError(413, "PAYLOAD_TOO_LARGE", "요청 본문이 너무 큽니다.");
@@ -92,7 +90,6 @@ async function body(request: Request): Promise<unknown> {
 }
 
 const uuid = z.uuid();
-const grantSchema = z.strictObject({ count: z.number().int().min(1).max(5) });
 
 interface Context {
   service: ReadingService;
@@ -100,20 +97,9 @@ interface Context {
   /** 경로의 `{id}` 자리 값(차례대로 · uuid 로 거른 것) */
   ids: string[];
   graded: ReadingHttpDeps["graded"];
+  cancelled: ReadingHttpDeps["cancelled"];
 }
 type Handler<Who> = (context: Context & Who) => Promise<Response>;
-
-/**
- * 과제를 취소한 뒤 신호를 보낼 학생 하나 — 에이와에 결과가 가 있을 학생(제출했고 빼지 않은 학생)을 먼저, 없으면 첫 대상.
- * 고른 학생이 에이와에 묶이지 않은 학생이면 신호가 가지 않는다 — 그때는 에이와가 때맞춰 다시 가져갈 때 맞는다.
- */
-const signalStudentOf = (task: ReadingTaskDetail) =>
-  (
-    task.targets.find(
-      (target) =>
-        !target.revokedAt && target.attempts.some((a) => a.submittedAt),
-    ) ?? task.targets[0]
-  )?.studentId;
 
 const TEACHER_HANDLERS: Record<
   ReadingTeacherRouteKey,
@@ -127,11 +113,9 @@ const TEACHER_HANDLERS: Record<
   },
   "GET tasks/{id}": async (c) => ok(await c.service.task(c.access, c.ids[0]!)),
   "POST tasks/{id}/cancel": async (c) => {
-    await c.service.cancelTask(c.access, c.ids[0]!);
-    const task = await c.service.task(c.access, c.ids[0]!);
-    const studentId = signalStudentOf(task);
-    if (studentId) c.graded(studentId);
-    return ok(task);
+    const { branchId } = await c.service.cancelTask(c.access, c.ids[0]!);
+    if (branchId) c.cancelled(branchId);
+    return ok(await c.service.task(c.access, c.ids[0]!));
   },
   "POST tasks/{id}/release": async (c) => {
     await c.service.releaseAnswers(c.access, c.ids[0]!);
@@ -150,18 +134,11 @@ const TEACHER_HANDLERS: Record<
     return ok(record);
   },
   "POST tasks/{id}/students/{id}/attempts": async (c) => {
-    const input = grantSchema.safeParse(await body(c.request));
-    if (!input.success)
-      throw new ReadingError(
-        400,
-        "VALIDATION_ERROR",
-        "더 열 횟수는 1 ~ 5 입니다.",
-      );
     await c.service.grantAttempts(
       c.access,
       c.ids[0]!,
       c.ids[1]!,
-      input.data.count,
+      await body(c.request),
     );
     return ok(await c.service.studentRecord(c.access, c.ids[0]!, c.ids[1]!));
   },
@@ -180,7 +157,7 @@ const STUDENT_HANDLERS: Record<
   "GET tasks/{id}": async (c) =>
     ok(await c.service.studentView(c.session, c.ids[0]!)),
   "POST tasks/{id}/start": async (c) =>
-    ok(await c.service.start(c.session, c.ids[0]!)),
+    ok(await c.service.start(c.session, c.ids[0]!, await body(c.request))),
   "POST tasks/{id}/answers": async (c) =>
     ok(await c.service.save(c.session, c.ids[0]!, await body(c.request))),
   "POST tasks/{id}/submit": async (c) => {
@@ -193,7 +170,7 @@ const STUDENT_HANDLERS: Record<
     return ok(view);
   },
   "POST tasks/{id}/review": async (c) =>
-    ok(await c.service.review(c.session, c.ids[0]!)),
+    ok(await c.service.review(c.session, c.ids[0]!, await body(c.request))),
 };
 
 /** 표의 줄 가운데 방법 · 경로가 맞는 것 — `{id}` 자리가 uuid 가 아니면 없는 것으로 본다 */
@@ -238,6 +215,7 @@ export async function handleReadingHttp(
     request,
     ids: found.ids,
     graded: deps.graded,
+    cancelled: deps.cancelled,
   };
   try {
     if (actor.kind === "student")

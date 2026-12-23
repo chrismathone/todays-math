@@ -44,8 +44,8 @@ async function source() {
     ],
     now: NOW,
   });
-  await made.start(uuid(2));
-  const started = await made.start(uuid(3));
+  await made.start(uuid(2), { attempt: 1 });
+  const started = await made.start(uuid(3), { attempt: 1 });
   await made.submit(uuid(3), {
     attempt: started.attempt!.ordinal,
     revision: started.attempt!.revision,

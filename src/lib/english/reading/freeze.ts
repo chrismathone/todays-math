@@ -12,12 +12,17 @@ import {
   ENGLISH_READING_SETS_MAX,
   ENGLISH_READING_SNAPSHOT_VERSION,
   englishReadingSnapshotSchema,
+  type EnglishReadingGrading,
   type EnglishReadingKey,
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 
 import { planEnglishBundles } from "../bundle";
-import { readingGradingOf, splitAcceptedAnswers } from "./grade";
+import {
+  hasAnswerParts,
+  readingGradingOf,
+  splitAcceptedAnswers,
+} from "./grade";
 
 /** 얼릴 세트 — 저장된 세트에서 읽은 것(저장할 때 검증기를 지났다) */
 export interface ReadingSourceSet {
@@ -25,6 +30,8 @@ export interface ReadingSourceSet {
   revision: number;
   title: string;
   passage: string;
+  /** 지문은행의 어느 원문에서 만든 세트인가(`english_passage_use`) — 연결이 없으면 null. 견주기만 하고 얼린 묶음에는 남기지 않는다 */
+  passageId: string | null;
   questions: EnglishQuestion[];
 }
 
@@ -39,8 +46,12 @@ export type ReadingFreezeResult =
   | { ok: true; snapshot: EnglishReadingSnapshot }
   | { ok: false; issues: ReadingFreezeIssue[] };
 
-function keyOf(question: EnglishQuestion): EnglishReadingKey | string {
-  if (readingGradingOf(question.type) === "choice") {
+/** 채점 방식과 정답 — 얼릴 수 없으면 까닭 */
+function keyOf(
+  question: EnglishQuestion,
+): { grading: EnglishReadingGrading; key: EnglishReadingKey } | string {
+  const grading = readingGradingOf(question.type);
+  if (grading === "choice") {
     const choice = Number(question.answer.trim());
     if (
       !Number.isInteger(choice) ||
@@ -48,11 +59,17 @@ function keyOf(question: EnglishQuestion): EnglishReadingKey | string {
       choice > question.options.length
     )
       return "정답 번호가 보기 밖입니다.";
-    return { kind: "choice", choice };
+    return { grading, key: { kind: "choice", choice } };
   }
   const accepted = splitAcceptedAnswers(question.answer);
   if (!accepted.length) return "인정 답이 비어 있습니다.";
-  return { kind: "text", accepted };
+  // 답이 여러 칸이면 나누지 않고 교사가 가린다 — 한 칸만 맞은 답을 기계가 정답으로 보지 않게
+  if (hasAnswerParts(accepted))
+    return {
+      grading: "judge",
+      key: { kind: "text", accepted: [question.answer.trim()] },
+    };
+  return { grading, key: { kind: "text", accepted } };
 }
 
 export function freezeReadingSnapshot(
@@ -79,17 +96,16 @@ export function freezeReadingSnapshot(
     const setId = `s${setIndex + 1}`;
     const idOf = (index: number) => `${setId}q${index + 1}`;
     const questions = source.questions.map((question, index) => {
-      const key = keyOf(question);
-      if (typeof key === "string")
-        issues.push({ set: setIndex, question: index, message: key });
+      const keyed = keyOf(question);
+      if (typeof keyed === "string")
+        issues.push({ set: setIndex, question: index, message: keyed });
       return {
         id: idOf(index),
         number: index + 1,
         type: question.type,
         prompt: question.prompt,
         options: [...question.options],
-        grading: readingGradingOf(question.type),
-        key: typeof key === "string" ? null : key,
+        ...(typeof keyed === "string" ? { grading: null, key: null } : keyed),
         explanation: question.explanation,
         evidence: question.evidence,
       };
@@ -145,27 +161,33 @@ const samePassage = (a: string, b: string) => {
 /**
  * 세트를 넘는 누출 — 앞 세트가 원 지문을 보이는데(독해 묶음) 뒤 세트에 같은 지문의 변형 묶음이 있으면, 학생은 뒤 세트의 어법 · 빈칸 답을
  * 이미 읽은 지문에서 본다. 세트 안에서는 묶음 차례가 막아 주지만(`bundle.ts`) 세트의 차례는 교사가 정한다.
+ *
+ * 같은 지문 = 글이 같거나(공백만 다른 것 포함), 지문은행의 같은 원문에서 만들었거나 — 교사가 한 문장만 고친 글도 나머지가 답을 보여 준다.
+ * 원문 연결이 없는 세트는 글로만 본다. `sources` 는 얼린 세트와 같은 차례다.
  */
 export function readingPassageLeaks(
   snapshot: EnglishReadingSnapshot,
+  sources: readonly Pick<ReadingSourceSet, "passageId">[],
 ): ReadingFreezeIssue[] {
   return snapshot.sets.flatMap((set, index) => {
     if (!set.bundles.some((bundle) => !bundle.passage)) return [];
+    const origin = sources[index]?.passageId ?? null;
     const shown = snapshot.sets.findIndex(
       (before, at) =>
         at < index &&
         before.bundles.some((bundle) => bundle.passage) &&
-        samePassage(before.passage, set.passage),
+        (samePassage(before.passage, set.passage) ||
+          (origin !== null && sources[at]?.passageId === origin)),
     );
-    return shown < 0
-      ? []
-      : [
-          {
-            set: index,
-            question: null,
-            message: `${shown + 1}번째 세트 «${snapshot.sets[shown]!.title}»과 지문이 같습니다.`,
-          },
-        ];
+    if (shown < 0) return [];
+    const before = snapshot.sets[shown]!;
+    return [
+      {
+        set: index,
+        question: null,
+        message: `${shown + 1}번째 세트 «${before.title}»과 ${samePassage(before.passage, set.passage) ? "지문이" : "원문이"} 같습니다.`,
+      },
+    ];
   });
 }
 
@@ -186,7 +208,9 @@ export function freezeReadingTask(
       message:
         "과제로 낼 수 없는 문항이 있습니다. 세트를 고친 뒤 다시 내 주세요.",
     };
-  const issues = rules.answerOnly ? [] : readingPassageLeaks(frozen.snapshot);
+  const issues = rules.answerOnly
+    ? []
+    : readingPassageLeaks(frozen.snapshot, sets);
   if (issues.length)
     return {
       ok: false,

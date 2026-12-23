@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   after: vi.fn(),
   find: vi.fn(),
   student: vi.fn(),
+  binding: vi.fn(),
   configs: vi.fn(),
   request: vi.fn(),
 }));
@@ -13,6 +14,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     test: { findUnique: mocks.find },
     student: { findUnique: mocks.student },
+    eywaBinding: { findUnique: mocks.binding },
   },
 }));
 vi.mock("@/lib/eywa/managedTransport", () => ({
@@ -21,6 +23,7 @@ vi.mock("@/lib/eywa/managedTransport", () => ({
 }));
 import {
   RESULTS_WAKE_PATH,
+  wakeEywaBranchResults,
   wakeEywaResults,
   wakeEywaStudentResults,
 } from "@/lib/eywa/resultsWake";
@@ -114,5 +117,58 @@ describe("지문 과제의 «가져가라» 신호 — 학생의 연결로 같�
       throw new Error("outside request scope");
     });
     expect(() => wakeEywaStudentResults("student")).not.toThrow();
+  });
+});
+
+describe("지문 과제를 취소한 뒤의 신호 — 과제의 지점에 이어진 연결로 보낸다 (2026-12-23)", () => {
+  const live = {
+    id: "binding",
+    retiredAt: null,
+    enabled: true,
+    mode: "active",
+  };
+  const runBranch = async () => {
+    wakeEywaBranchResults("branch");
+    await mocks.after.mock.calls.at(-1)?.[0]();
+  };
+
+  it("응답 뒤에 그 지점의 연결 번호만 보낸다", async () => {
+    mocks.binding.mockResolvedValue(live);
+    wakeEywaBranchResults("branch");
+    expect(mocks.binding).not.toHaveBeenCalled();
+    await mocks.after.mock.calls.at(-1)?.[0]();
+    expect(mocks.binding).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { targetBranchId: "branch" } }),
+    );
+    expect(mocks.request).toHaveBeenCalledWith(
+      config,
+      "control",
+      RESULTS_WAKE_PATH,
+      { bindingId: "binding" },
+    );
+  });
+  it("연결이 없는 지점 · 끊겼거나 꺼졌거나 시험 중인 연결 · 설정이 없는 연결은 보내지 않는다", async () => {
+    for (const binding of [
+      null,
+      { ...live, retiredAt: new Date("2026-12-01T00:00:00.000Z") },
+      { ...live, enabled: false },
+      { ...live, mode: "shadow" },
+    ]) {
+      mocks.binding.mockResolvedValueOnce(binding);
+      await runBranch();
+    }
+    expect(mocks.configs).not.toHaveBeenCalled();
+    mocks.binding.mockResolvedValueOnce(live);
+    mocks.configs.mockReturnValueOnce([]);
+    await runBranch();
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+  it("실패는 취소로 새지 않는다", async () => {
+    mocks.binding.mockRejectedValueOnce(new Error("db down"));
+    await expect(runBranch()).resolves.toBeUndefined();
+    mocks.after.mockImplementationOnce(() => {
+      throw new Error("outside request scope");
+    });
+    expect(() => wakeEywaBranchResults("branch")).not.toThrow();
   });
 });

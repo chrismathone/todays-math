@@ -48,6 +48,7 @@ export const READING_DEV_SETS: ReadingSourceSet[] = [
     revision: 1,
     title: "산속의 작은 개구리",
     passage: FROG,
+    passageId: null,
     questions: [
       q(
         "어법",
@@ -112,6 +113,7 @@ export const READING_DEV_SETS: ReadingSourceSet[] = [
     revision: 1,
     title: "늦게까지 여는 도서관",
     passage: LIBRARY,
+    passageId: null,
     questions: [
       q(
         "문장 삽입",

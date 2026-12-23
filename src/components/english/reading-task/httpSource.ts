@@ -114,9 +114,9 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
       dataOf<ReadingStudentRecord>(
         await send(`${student(taskId, studentId)}/verdicts`, input),
       ),
-    grant: async (taskId, studentId, count) =>
+    grant: async (taskId, studentId, input) =>
       dataOf<ReadingStudentRecord>(
-        await send(`${student(taskId, studentId)}/attempts`, { count }),
+        await send(`${student(taskId, studentId)}/attempts`, input),
       ),
     revoke: async (taskId, studentId) =>
       dataOf<ReadingStudentRecord>(

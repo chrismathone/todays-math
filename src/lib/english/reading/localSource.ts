@@ -10,7 +10,9 @@ import type {
   EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import {
+  englishReadingStudentReviewSchema,
   englishReadingStudentSaveSchema,
+  englishReadingStudentStartSchema,
   englishReadingStudentSubmitSchema,
 } from "@/contracts/englishReadingStudent.contract";
 import {
@@ -132,10 +134,18 @@ export function createLocalReadingSource(options: {
         const row = find(taskId, at);
         return readingFlowView(row.flow, row.attempts, at);
       }),
-    start: (taskId) =>
+    start: (taskId, raw) =>
       run((at) => {
+        const input = englishReadingStudentStartSchema.safeParse(raw);
+        if (!input.success) throw readingInvalid("요청이 올바르지 않습니다.");
         const row = find(taskId, at);
-        const next = readingFlowStart(row.flow, row.attempts, at, random);
+        const next = readingFlowStart(
+          row.flow,
+          row.attempts,
+          input.data,
+          at,
+          random,
+        );
         if (!next.open)
           row.attempts = [
             ...row.attempts,
@@ -177,10 +187,17 @@ export function createLocalReadingSource(options: {
         replaceLast(row, { state, grade });
         return readingFlowView(row.flow, row.attempts, at);
       }),
-    review: (taskId) =>
+    review: (taskId, raw) =>
       run((at) => {
+        const input = englishReadingStudentReviewSchema.safeParse(raw);
+        if (!input.success) throw readingInvalid("요청이 올바르지 않습니다.");
         const row = find(taskId, at);
-        const { state } = readingFlowReview(row.flow, row.attempts, at);
+        const { state } = readingFlowReview(
+          row.flow,
+          row.attempts,
+          input.data,
+          at,
+        );
         if (state) replaceLast(row, { state });
         return readingFlowView(row.flow, row.attempts, at);
       }),

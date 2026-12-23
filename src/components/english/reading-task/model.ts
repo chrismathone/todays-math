@@ -184,6 +184,12 @@ export function resultGroups(
     }));
 }
 
+/** «4명» · «4명 · 뺀 학생 1명» — 인원은 요약 한 줄과 같이 받는 학생만 센다 */
+export function groupCountText(targets: readonly ReadingTarget[]): string {
+  const removed = targets.filter((target) => target.revokedAt).length;
+  return `${targets.length - removed}명${removed ? ` · 뺀 학생 ${removed}명` : ""}`;
+}
+
 export const keyText = (key: EnglishReadingKey) =>
   key.kind === "choice" ? circled(key.choice) : key.accepted.join(" / ");
 

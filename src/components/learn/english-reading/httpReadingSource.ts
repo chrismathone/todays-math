@@ -66,9 +66,9 @@ export function createHttpReadingSource(): ReadingSource {
   return {
     tasks: () => request("tasks", z.array(englishReadingStudentTaskSchema)),
     view: (id) => request(task(id), view),
-    start: (id) => request(task(id, "/start"), view, {}),
+    start: (id, input) => request(task(id, "/start"), view, input),
     save: (id, input) => request(task(id, "/answers"), view, input),
     submit: (id, input) => request(task(id, "/submit"), view, input),
-    review: (id) => request(task(id, "/review"), view, {}),
+    review: (id, input) => request(task(id, "/review"), view, input),
   };
 }

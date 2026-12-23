@@ -13,7 +13,9 @@ import type {
   EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import type {
+  EnglishReadingStudentReview,
   EnglishReadingStudentSave,
+  EnglishReadingStudentStart,
   EnglishReadingStudentSubmit,
   EnglishReadingStudentTask,
   EnglishReadingStudentView,
@@ -53,7 +55,10 @@ export interface ReadingFlowAttempt {
   started_at: string;
 }
 
-/** 마감 뒤 받는 기간까지 지났나 — 지났으면 새로 풀거나 고칠 수 없다 */
+/**
+ * 마감 뒤 받는 기간까지 지났나 — 지났으면 새로 풀거나 고칠 수 없다. 시작 · 저장 · 제출의 판정과 뷰의 `closed` · 목록의 `closed` 가
+ * 모두 이 함수다.
+ */
 export function readingClosedOn(
   task: Pick<ReadingFlowTask, "end_date">,
   today: string,
@@ -127,6 +132,7 @@ export function readingFlowView(
       endsAt: readingEndsAt(task, attempt),
     })),
     released: releasedOn(task, Boolean(attempts.at(-1)?.grade), kstDateOf(now)),
+    closed: readingClosedOn(task, kstDateOf(now)),
     now,
   });
 }
@@ -220,20 +226,25 @@ function mergeAnswers(
 }
 
 /**
- * 새 차수를 여는가 — 푸는 중인 차수가 있으면 그것을 그대로 쓴다(두 번 눌러도 하나).
- * 받는 기간이 지났거나 다시 풀 수 없으면 409.
+ * 새 차수를 여는가 — 그 번호의 차수를 푸는 중이면 그것을 그대로 쓴다(두 번 눌러도 하나).
+ * 번호가 푸는 중인 차수도 다음에 열 차수도 아니면 409 — 앞 차수의 «시작»이 제출 뒤에 다시 도착해 횟수를 쓰지 않게.
+ * 받는 기간이 지났거나 다시 풀 수 없어도 409.
  * 섞는 과제면 여기서 한 번 섞어 `questionIds` 의 차례로 적는다 — 그 뒤로는 아무도 섞지 않으므로 새로 고쳐도 · 다른 기기에서도 같다.
  */
 export function readingFlowStart(
   task: ReadingFlowTask,
   attempts: readonly ReadingFlowAttempt[],
+  input: EnglishReadingStudentStart,
   now: Date,
   random: () => number,
 ):
   | { open: true }
   | { open: false; ordinal: number; state: EnglishReadingAttemptState } {
   const last = attempts.at(-1);
-  if (last && !last.grade) return { open: true };
+  const solving = last !== undefined && !last.grade;
+  if (input.attempt !== (last?.ordinal ?? 0) + (solving ? 0 : 1))
+    throw readingConflict();
+  if (solving) return { open: true };
   if (readingClosedOn(task, kstDateOf(now)))
     throw new ReadingError(409, "CLOSED", "받는 기간이 지났습니다.");
   const next = planNextReadingAttempt(
@@ -320,15 +331,18 @@ export function readingFlowSubmit<A extends ReadingFlowAttempt>(
 }
 
 /**
- * 제출한 차수의 해설을 열어 봤다 — 재응시 조건. 정답을 아직 열지 않은 과제면 409.
+ * 제출한 차수의 해설을 열어 봤다 — 재응시 조건. 화면이 보던 차수가 가장 최근 차수가 아니면 409(늦게 도착한 앞 차수의 «해설 봄»이
+ * 새 차수에 찍히지 않게), 정답을 아직 열지 않은 과제여도 409.
  * 이미 본 것으로 적혀 있으면 바꿀 것이 없다(`state: null`).
  */
 export function readingFlowReview<A extends ReadingFlowAttempt>(
   task: ReadingFlowTask,
   attempts: readonly A[],
+  input: EnglishReadingStudentReview,
   now: Date,
 ): { attempt: A; state: EnglishReadingAttemptState | null } {
   const attempt = attempts.at(-1);
+  if (attempt && attempt.ordinal !== input.attempt) throw readingConflict();
   if (!attempt?.grade)
     throw new ReadingError(409, "NOT_SUBMITTED", "제출한 뒤에 볼 수 있습니다.");
   if (!releasedOn(task, true, kstDateOf(now)))

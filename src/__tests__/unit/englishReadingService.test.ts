@@ -23,6 +23,7 @@ import {
   READING_SECRETS,
   readingPglite,
   readingSourceSet,
+  startAt,
   uuid,
 } from "../helpers/englishReadingFixture";
 
@@ -135,6 +136,18 @@ const kim = { studentId: KIM };
 const lee = { studentId: LEE };
 const park = { studentId: PARK };
 
+/** 화면처럼 — 보고 있는 차수에서 «시작»(다음 차수 · 푸는 중이면 그 차수) · «해설 보기»를 누른다 */
+const start = async (session: { studentId: string }, taskId: string) =>
+  w.service.start(
+    session,
+    taskId,
+    startAt(await w.service.studentView(session, taskId)),
+  );
+const review = async (session: { studentId: string }, taskId: string) =>
+  w.service.review(session, taskId, {
+    attempt: (await w.service.studentView(session, taskId)).attempt!.ordinal,
+  });
+
 /** 푸는 중인 차수의 번호와 판 번호 */
 async function openedAt(taskId: string, session = kim) {
   return attemptAt(await w.service.studentView(session, taskId));
@@ -146,7 +159,7 @@ async function solve(
   answers: { q1?: string; q2?: string; q3?: string; q4?: string },
   session = kim,
 ) {
-  const started = await w.service.start(session, taskId);
+  const started = await start(session, taskId);
   const ids = started.sets[0]!.bundles[0]!.questions.map((x) => x.id);
   if (ids.includes("s1q1")) {
     const moved = await w.service.save(session, taskId, {
@@ -390,7 +403,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
   it("시작하면 첫 묶음만 오고, 어느 응답에도 정답 · 해설 · 근거가 없다", async () => {
     const before = await w.service.studentView(kim, taskId);
     expect(before.sets).toEqual([]);
-    const started = await w.service.start(kim, taskId);
+    const started = await start(kim, taskId);
     expect(englishReadingStudentViewSchema.safeParse(started).success).toBe(
       true,
     );
@@ -419,10 +432,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
   });
 
   it("시작을 두 번 눌러도 차수는 하나다", async () => {
-    const [a, b] = await Promise.all([
-      w.service.start(kim, taskId),
-      w.service.start(kim, taskId),
-    ]);
+    const [a, b] = await Promise.all([start(kim, taskId), start(kim, taskId)]);
     expect(a.attempt!.ordinal).toBe(1);
     expect(b.attempt!.ordinal).toBe(1);
     const { rows } = await w.pg.query(
@@ -432,7 +442,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
   });
 
   it("지금 묶음의 답만 받고, 넘어가면 앞 묶음은 잠긴다", async () => {
-    const started = await w.service.start(kim, taskId);
+    const started = await start(kim, taskId);
     let at = attemptAt(started);
     // 뒤 묶음의 문항에는 아직 답할 수 없다
     await rejects(
@@ -491,7 +501,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
   });
 
   it("마지막 묶음이 아니면 제출할 수 없다", async () => {
-    const started = await w.service.start(kim, taskId);
+    const started = await start(kim, taskId);
     await rejects(
       w.service.submit(kim, taskId, {
         ...attemptAt(started),
@@ -556,10 +566,10 @@ describe("지문 과제 — 학생이 받는 것", () => {
   it("해설을 본 뒤에 틀린 문항만 다시 풀고, 맞힌 문항의 판정은 잇는다", async () => {
     const first = await solve(taskId, { q1: "4", q2: "1", q3: "discover" });
     expect(first.next).toEqual({ allowed: false, reason: "review" });
-    await rejects(w.service.start(kim, taskId), 409, "BLOCKED");
-    const reviewed = await w.service.review(kim, taskId);
+    await rejects(start(kim, taskId), 409, "BLOCKED");
+    const reviewed = await review(kim, taskId);
     expect(reviewed.next).toEqual({ allowed: true, reason: null });
-    const second = await w.service.start(kim, taskId);
+    const second = await start(kim, taskId);
     expect(second.attempt).toMatchObject({ ordinal: 2, status: "open" });
     // 틀린 문항(q2 · q4)은 둘 다 독해 묶음이라 한 걸음이다
     expect(second.attempt!.steps).toBe(1);
@@ -606,19 +616,22 @@ describe("지문 과제 — 학생이 받는 것", () => {
       )
     ).task.id;
     await solve(one, { q1: "1" });
-    await w.service.review(kim, one);
+    await review(kim, one);
     expect((await w.service.studentView(kim, one)).next).toEqual({
       allowed: false,
       reason: "exhausted",
     });
-    await rejects(w.service.start(kim, one), 409, "BLOCKED");
+    await rejects(start(kim, one), 409, "BLOCKED");
     await rejects(
-      w.service.grantAttempts(w.access(OTHER_TEACHER), one, KIM, 1),
+      w.service.grantAttempts(w.access(OTHER_TEACHER), one, KIM, {
+        from: 0,
+        count: 1,
+      }),
       404,
       "NOT_FOUND",
     );
-    await w.service.grantAttempts(w.access(), one, KIM, 1);
-    expect((await w.service.start(kim, one)).attempt!.ordinal).toBe(2);
+    await w.service.grantAttempts(w.access(), one, KIM, { from: 0, count: 1 });
+    expect((await start(kim, one)).attempt!.ordinal).toBe(2);
     // 다른 학생의 횟수는 그대로다
     const detail = await w.service.task(w.access(), one);
     expect(
@@ -647,7 +660,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     const result = await solve(manual, { q1: "4", q2: "1" });
     const text = JSON.stringify(result);
     for (const secret of READING_SECRETS) expect(text).not.toContain(secret);
-    await rejects(w.service.review(kim, manual), 409, "NOT_RELEASED");
+    await rejects(review(kim, manual), 409, "NOT_RELEASED");
     await rejects(
       w.service.releaseAnswers(w.access(OTHER_TEACHER), manual),
       404,
@@ -660,7 +673,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     ).find((x) => x.id === "s1q2")!;
     expect(q2.review).toEqual({ answer: "2", explanation: "해설-주제-비밀" });
     // 제출하지 않은 학생에게는 열어도 가지 않는다
-    await w.service.start(lee, manual);
+    await start(lee, manual);
     const text2 = JSON.stringify(await w.service.studentView(lee, manual));
     for (const secret of READING_SECRETS) expect(text2).not.toContain(secret);
   });
@@ -675,7 +688,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
         }),
       )
     ).task.id;
-    const started = await w.service.start(kim, timed);
+    const started = await start(kim, timed);
     expect(started.attempt!.endsAt).toBe("2026-12-23T01:10:00.000Z");
     const saved = await w.service.save(kim, timed, {
       ...attemptAt(started),
@@ -700,12 +713,12 @@ describe("지문 과제 — 학생이 받는 것", () => {
 
   it("마감 뒤 7일까지 받고, 그 뒤에는 새로 풀 수 없다", async () => {
     w.at("2027-01-06T01:00:00.000Z"); // 마감 12-30 + 7일
-    expect((await w.service.start(kim, taskId)).attempt!.ordinal).toBe(1);
+    expect((await start(kim, taskId)).attempt!.ordinal).toBe(1);
     w.at("2027-01-07T01:00:00.000Z");
     expect((await w.service.studentTasks(lee))[0]).toMatchObject({
       closed: true,
     });
-    await rejects(w.service.start(lee, taskId), 409, "CLOSED");
+    await rejects(start(lee, taskId), 409, "CLOSED");
     // 푸는 중이던 차수도 닫힌다 — 저장은 막히고 제출은 받는다
     await rejects(
       w.service.save(kim, taskId, {
@@ -725,7 +738,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     );
     await w.service.revokeTarget(w.access(), taskId, LEE);
     expect(await w.service.studentTasks(lee)).toEqual([]);
-    await rejects(w.service.start(lee, taskId), 404, "NOT_FOUND");
+    await rejects(start(lee, taskId), 404, "NOT_FOUND");
     expect(await w.service.studentTasks(kim)).toHaveLength(1);
     await w.service.cancelTask(w.access(), taskId);
     expect(await w.service.studentTasks(kim)).toEqual([]);
@@ -857,8 +870,8 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
 
   it("학생이 다시 푸는 동안에도 교사에게 보이는 답은 판정이 가리키는 제출한 답이다", async () => {
     await solve(taskId, { q1: "4", q2: "1", q3: "discover", q4: "첫 답" });
-    await w.service.review(kim, taskId);
-    const second = await w.service.start(kim, taskId);
+    await review(kim, taskId);
+    const second = await start(kim, taskId);
     // 2차에서 틀린 q2 에 새 답을 저장만 하고 제출하지 않았다
     await w.service.save(kim, taskId, {
       ...attemptAt(second),
@@ -883,7 +896,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
   });
 
   it("처음 푸는 중인 학생의 기록에는 답이 없다 — 제출 전의 답은 교사에게 가지 않는다", async () => {
-    const first = await w.service.start(kim, taskId);
+    const first = await start(kim, taskId);
     await w.service.save(kim, taskId, {
       ...attemptAt(first),
       answers: { s1q1: "4" },
@@ -906,8 +919,8 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
       q3: "discover",
       q4: "They want to keep it safe.",
     });
-    await w.service.review(kim, taskId);
-    const second = await w.service.start(kim, taskId);
+    await review(kim, taskId);
+    const second = await start(kim, taskId);
     // 판정 대기(q4)는 다시 내지 않는다 — 틀린 q2 만
     expect(
       second.sets.flatMap((set) =>
@@ -955,7 +968,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
       w.input({ rules: shuffled }),
     );
     expect(task.rules.shuffle).toBe(true);
-    const first = await w.service.start(kim, task.id);
+    const first = await start(kim, task.id);
     expect(opened(first)).toEqual(["s1q1"]);
     // 이 뒤로는 난수를 부르면 안 된다
     w.draw(() => {
@@ -969,7 +982,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     const order = ["s1q3", "s1q4", "s1q2"];
     expect(opened(moved)).toEqual(order);
     expect(opened(await w.service.studentView(kim, task.id))).toEqual(order);
-    expect(opened(await w.service.start(kim, task.id))).toEqual(order);
+    expect(opened(await start(kim, task.id))).toEqual(order);
     const saved = await w.service.save(kim, task.id, {
       ...attemptAt(moved),
       answers: { s1q3: "discover", s1q2: "1" },
@@ -1017,7 +1030,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     expect((await w.service.task(w.access(), task.id)).rules).toEqual(
       ENGLISH_READING_DEFAULT_RULES,
     );
-    const first = await w.service.start(kim, task.id);
+    const first = await start(kim, task.id);
     const moved = await w.service.save(kim, task.id, {
       ...attemptAt(first),
       answers: {},
@@ -1040,7 +1053,7 @@ describe("지문 과제 — 표", () => {
 
   it("푸는 중인 차수는 학생 · 과제마다 하나만 들어간다", async () => {
     const { task } = await w.service.createTask(w.access(), w.input());
-    await w.service.start(kim, task.id);
+    await start(kim, task.id);
     await expect(
       w.pg.query(
         `INSERT INTO english_reading_attempt (id, task_id, student_id, ordinal, state, started_at)

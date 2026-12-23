@@ -39,24 +39,28 @@ import {
 } from "../helpers/englishReadingFixture";
 
 const TEACHER = uuid(1);
+const BRANCH = uuid(5);
 const CLASS = uuid(10);
 const KIM = uuid(21);
-/** 대상 차례에서 김보다 앞에 서는 학생 — 아무것도 풀지 않는다 */
 const AHN = uuid(20);
 const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
 const fill = (route: string) => route.replaceAll("{id}", ID);
 
-async function world(enabled = true) {
+/** `branch` 는 교사 · 반 · 학생의 지점이다 */
+async function world(enabled = true, branch: string | null = BRANCH) {
   const { db } = await readingPglite({
     users: [TEACHER],
-    classes: [CLASS],
-    students: [KIM, AHN],
+    branches: [BRANCH],
+    classes: [{ id: CLASS, branch }],
+    students: [KIM, AHN].map((id) => ({ id, branch })),
   });
   let seq = 1000;
-  /** «가져가라» 신호를 부른 학생 */
+  /** «가져가라» 신호를 부른 학생 · 취소를 알린 지점 */
   const graded: string[] = [];
+  const cancelled: string[] = [];
   const deps: ReadingHttpDeps = {
     graded: (studentId) => void graded.push(studentId),
+    cancelled: (branchId) => void cancelled.push(branchId),
     service: createReadingService({
       db,
       now: () => new Date("2026-12-23T01:00:00.000Z"),
@@ -65,12 +69,12 @@ async function world(enabled = true) {
     enabled: () => enabled,
     sameOrigin: (request) => request.headers.get("origin") !== "https://evil",
     teacher: async (userId) => ({
-      viewer: { id: userId, branchId: null },
+      viewer: { id: userId, branchId: branch },
       sets: async (ids) =>
         ids.includes(readingSourceSet(1).id) ? [readingSourceSet(1)] : [],
       classStudentIds: async (classId) => (classId === CLASS ? [KIM] : null),
       students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
-      branches: async () => [null],
+      branches: async () => [branch],
       classes: async () => [
         { id: CLASS, name: "중2 A", students: [{ id: KIM, name: "김하나" }] },
       ],
@@ -110,7 +114,7 @@ async function world(enabled = true) {
           },
       deps,
     );
-  return { call, graded };
+  return { call, graded, cancelled };
 }
 
 let w: Awaited<ReturnType<typeof world>>;
@@ -292,7 +296,7 @@ describe("지문 과제 API — 라우터", () => {
     };
     const list = await read(await w.call("student", "GET", "tasks"));
     const started = await read(
-      await w.call("student", "POST", `tasks/${task.id}/start`, {}),
+      await w.call("student", "POST", `tasks/${task.id}/start`, { attempt: 1 }),
     );
     const saved = await read(
       await w.call("student", "POST", `tasks/${task.id}/answers`, {
@@ -347,6 +351,28 @@ describe("지문 과제 API — 라우터", () => {
     expect(w.graded).toHaveLength(1);
     expect((await judge(kept.revision)).status).toBe(200);
     expect(w.graded).toEqual([KIM, KIM]);
+
+    // 해설 확인 · 더 열기의 본문도 서비스까지 간다 — 낡은 차수 · 낡은 횟수는 409
+    const review = (attempt: number) =>
+      w.call("student", "POST", `tasks/${task.id}/review`, { attempt });
+    expect((await review(2)).status).toBe(409);
+    await read(await review(1));
+    const grant = (body: unknown) =>
+      w.call(
+        "teacher",
+        "POST",
+        `tasks/${task.id}/students/${KIM}/attempts`,
+        body,
+      );
+    const granted = await grant({ from: 0, count: 2 });
+    expect(granted.status).toBe(200);
+    expect(await granted.json()).toMatchObject({ data: { extraAttempts: 2 } });
+    expect((await grant({ from: 0, count: 2 })).status).toBe(409);
+    const tooMany = await grant({ from: 2, count: 6 });
+    expect(tooMany.status).toBe(400);
+    expect(await tooMany.json()).toMatchObject({
+      error: { message: "더 열 횟수는 1 ~ 5 입니다." },
+    });
   });
 
   it("서비스의 거절은 상태 · 까닭 코드 · 덧붙임 그대로 나간다", async () => {
@@ -373,80 +399,55 @@ describe("지문 과제 API — 라우터", () => {
     expect(await broken.json()).toMatchObject({
       error: { code: "VALIDATION_ERROR" },
     });
-    // 본문이 없는 시작은 그대로 받는다(없는 과제라 404)
+    // 본문이 없는 요청은 빈 객체로 읽는다 — 차수가 빠진 시작이라 400
     const empty = await w.call("student", "POST", `tasks/${ID}/start`);
-    expect(empty.status).toBe(404);
-    expect(await empty.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
+    expect(empty.status).toBe(400);
+    expect(await empty.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
   });
 
-  it("과제를 취소하거나 학생을 빼면 에이와에 신호를 한 번 보낸다 — 결과가 가 있을 학생으로", async () => {
-    let n = 910;
-    /** 안 · 김에게 과제를 낸다 — 대상의 차례는 안이 먼저다 */
-    const issue = async () => {
-      const response = await w.call("teacher", "POST", "tasks", {
+  it("학생을 빼면 그 학생으로, 과제를 취소하면 과제의 지점으로 신호를 한 번 보낸다", async () => {
+    const issue = async (from: typeof w, n: number) => {
+      const response = await from.call("teacher", "POST", "tasks", {
         ...createBody,
-        requestId: uuid(n++),
+        requestId: uuid(n),
         classIds: [],
         studentIds: [KIM, AHN],
       });
       expect(response.status).toBe(201);
       return ((await response.json()) as { data: { id: string } }).data.id;
     };
-    /** 김이 끝까지 풀어 제출한다 */
-    const solve = async (id: string) => {
-      type View = { data: { attempt: { ordinal: number; revision: number } } };
-      const post = async (route: string, body: unknown) => {
-        const response = await w.call("student", "POST", route, body);
-        expect(response.status).toBe(200);
-        return ((await response.json()) as View).data;
-      };
-      const started = await post(`tasks/${id}/start`, {});
-      const saved = await post(`tasks/${id}/answers`, {
-        ...attemptAt(started),
-        answers: {},
-        advance: true,
-      });
-      await post(`tasks/${id}/submit`, { ...attemptAt(saved), answers: {} });
-      w.graded.length = 0;
-    };
+    const cancel = (from: typeof w, id: string) =>
+      from.call("teacher", "POST", `tasks/${id}/cancel`, {});
 
-    const revoked = await issue();
-    await solve(revoked);
+    const task = await issue(w, 910);
     const out = await w.call(
       "teacher",
       "POST",
-      `tasks/${revoked}/students/${KIM}/revoke`,
+      `tasks/${task}/students/${KIM}/revoke`,
       {},
     );
     expect(out.status).toBe(200);
-    expect(w.graded).toEqual([KIM]);
+    expect([w.graded, w.cancelled]).toEqual([[KIM], []]);
 
-    // 취소는 학생 하나로 — 대상의 첫 학생(안 푼 안)이 아니라 제출한 김이다
-    const solved = await issue();
-    await solve(solved);
-    const cancel = (id: string) =>
-      w.call("teacher", "POST", `tasks/${id}/cancel`, {});
-    expect((await cancel(solved)).status).toBe(200);
-    expect(w.graded).toEqual([KIM]);
-
-    // 아무도 풀지 않은 과제는 첫 대상으로 · 없는 과제의 취소에는 신호가 없다
-    w.graded.length = 0;
-    expect((await cancel(await issue())).status).toBe(200);
-    expect(w.graded).toEqual([AHN]);
-    w.graded.length = 0;
-    expect((await cancel(ID)).status).toBe(404);
-    expect(w.graded).toEqual([]);
+    // 취소는 학생을 고르지 않는다 — 대상이 에이와에 없는 학생뿐이어도 지점의 연결로 간다
+    expect((await cancel(w, task)).status).toBe(200);
+    expect([w.graded, w.cancelled]).toEqual([[KIM], [BRANCH]]);
+    // 없는 과제의 취소 · 지점이 없는 과제의 취소에는 신호가 없다
+    expect((await cancel(w, ID)).status).toBe(404);
+    expect(w.cancelled).toEqual([BRANCH]);
+    const none = await world(true, null);
+    expect((await cancel(none, await issue(none, 911))).status).toBe(200);
+    expect([none.graded, none.cancelled]).toEqual([[], []]);
   });
 
   it("답을 가득 채운 요청도 본문 상한에 걸리지 않는다", async () => {
     const created = await w.call("teacher", "POST", "tasks", createBody);
     const { data: task } = (await created.json()) as { data: { id: string } };
-    const started = await w.call(
-      "student",
-      "POST",
-      `tasks/${task.id}/start`,
-      {},
-    );
+    const started = await w.call("student", "POST", `tasks/${task.id}/start`, {
+      attempt: 1,
+    });
     const { data } = (await started.json()) as {
       data: { attempt: { ordinal: number; revision: number } };
     };

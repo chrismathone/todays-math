@@ -44,8 +44,13 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+/* 좁은 화면에서는 표만 카드 안에서 옆으로 민다 — 자리 기준이 없으면 머리의 숨은 글자(sr-only)가 페이지까지 넓힌다 */
 .tableCard {
+  position: relative;
   overflow-x: auto;
+}
+.tableCard table {
+  min-width: 640px;
 }
 .frame .summary {
   margin: 0 0 8px;
@@ -59,11 +64,34 @@
   font-size: 13px;
   font-weight: 700;
 }
+.score {
+  white-space: nowrap;
+}
 .group small,
 .score small {
   color: var(--pt-muted);
   font-size: 12px;
   font-weight: 500;
+}
+/*
+ * 과제 내기 — 공용 두 칸(폼 · 380px 요약)은 자리가 좁으면 폼을 짓누른다(«있음 / 없음»이 잘리고 마감 단추가 사라진다).
+ * 이 화면에서만 자리의 폭으로 가른다: 폼의 한 칸이 290px 아래로 내려가면 요약을 밑으로, 그래도 좁으면 칸도 한 줄로.
+ */
+.formBox {
+  container-type: inline-size;
+}
+@container (max-width: 1060px) {
+  .formBox div.form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .formBox div.form > section {
+    position: static;
+  }
+}
+@container (max-width: 660px) {
+  .formBox div.fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .setCard {
   margin-bottom: 16px;

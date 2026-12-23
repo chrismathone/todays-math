@@ -26,11 +26,12 @@ export const ENGLISH_READING_SETS_MAX = 10;
 export const ENGLISH_READING_ANSWER_MAX = 3_000;
 
 /**
- * 채점 방식 — 유형이 정한다(`src/lib/english/reading/grade.ts` 의 `readingGradingOf`).
+ * 채점 방식 — 유형이 정하고(`src/lib/english/reading/grade.ts` 의 `readingGradingOf`), 답이 여러 칸인 주관식만 얼릴 때 judge 가 된다
+ * («(A) … / (B) …» — `hasAnswerParts`). 얼린 문항은 유형으로 짐작하지 말고 그 문항의 `grading` 을 읽는다.
  *  - choice: 번호가 같아야 정답
  *  - exact: 다듬은 글자가 인정 답 가운데 하나와 같아야 정답
  *  - exactOrJudge: 같으면 정답, 다르면 판정 대기(문장 전환)
- *  - judge: 늘 판정 대기(해석 · 서술형) — 빈 답만 바로 오답
+ *  - judge: 늘 판정 대기(해석 · 서술형 · 여러 칸) — 빈 답만 바로 오답
  */
 export const ENGLISH_READING_GRADINGS = [
   "choice",
@@ -54,7 +55,7 @@ export const englishReadingKeySchema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("text"),
-    /** 인정 답 — 세트의 `answer` 를 « / » 로 나눈 것. 첫째가 모범 답이다 */
+    /** 인정 답 — 세트의 `answer` 를 « / » 로 나눈 것. 첫째가 모범 답이다. 답이 여러 칸이면 나누지 않은 한 덩어리 */
     accepted: z.array(z.string().min(1).max(3_000)).min(1).max(12),
   }),
 ]);
@@ -378,3 +379,17 @@ export const englishReadingJudgeSchema = z.strictObject({
     ),
 });
 export type EnglishReadingJudge = z.infer<typeof englishReadingJudgeSchema>;
+
+// ─────────────────────────────────────────────
+// 응시 횟수 더 열기(교사)
+// ─────────────────────────────────────────────
+
+/**
+ * 한 학생에게 응시 횟수를 `count` 번 더 연다. `from` 은 교사가 보고 있던 «지금까지 더 연 횟수»(학생 기록의 `extraAttempts`)다 —
+ * 그 값일 때만 더한다. 응답을 잃고 다시 보낸 요청이 두 번 더해지지 않게.
+ */
+export const englishReadingGrantSchema = z.strictObject({
+  from: z.number().int().min(0),
+  count: z.number().int().min(1).max(5),
+});
+export type EnglishReadingGrant = z.infer<typeof englishReadingGrantSchema>;

@@ -27,6 +27,7 @@ const EXACT_TYPES: readonly EnglishQuestionType[] = [
   "단어 배열",
 ];
 
+/** 유형의 채점 방식. 답이 여러 칸인 주관식은 얼릴 때 판정(`judge`)으로 바뀐다 — 얼린 문항은 그 문항의 `grading` 을 읽는다 */
 export function readingGradingOf(
   type: EnglishQuestionType,
 ): EnglishReadingGrading {
@@ -63,6 +64,21 @@ export function splitAcceptedAnswers(answer: string): string[] {
     if (text && !out.includes(text)) out.push(text);
   }
   return out;
+}
+
+/** 칸 이름 — «(A) because» · «① went» · «1) …» */
+const PART_LABEL = /^(\([A-Za-z0-9가-힣]\)|[①-⑳ⓐ-ⓩ]|\d+[.)])/;
+
+/**
+ * 답이 여러 칸인가 — 빗금으로 나뉜 조각의 칸 이름이 서로 다르면 «같은 답의 다른 표현»이 아니라 «다른 칸의 답»이다
+ * («(A) because / (B) went»). 조각 하나와 견주면 한 칸만 맞아도 정답이 되므로, 얼릴 때 나누지 않고 판정으로 남긴다(`freeze.ts`).
+ * 칸 이름이 없거나 하나뿐이면 다른 표현으로 본다. 나눈 답이든 한 덩어리 답이든 받는다.
+ */
+export function hasAnswerParts(answers: readonly string[]): boolean {
+  const labels = answers
+    .flatMap(splitAcceptedAnswers)
+    .flatMap((text) => PART_LABEL.exec(text)?.[1] ?? []);
+  return new Set(labels).size > 1;
 }
 
 /** 한 문항의 판정 — 빈 답은 어느 유형이든 오답이다 */

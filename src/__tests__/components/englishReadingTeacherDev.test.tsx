@@ -36,7 +36,11 @@ it("낸 과제 셋 → 한 벌 → 푸는 중인 학생의 답 → 판정을 저
     within(results)
       .getAllByRole("rowheader")
       .map((head) => head.textContent),
-  ).toEqual(["중2 화목반 4명", "중3 월수반 2명", "개별 배정 1명"]);
+  ).toEqual([
+    "중2 화목반 4명",
+    "중3 월수반 2명",
+    "개별 배정 0명 · 뺀 학생 1명",
+  ]);
   for (const state of [
     "미제출",
     "푸는 중",

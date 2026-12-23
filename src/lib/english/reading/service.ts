@@ -12,6 +12,7 @@
 import { createHash } from "node:crypto";
 
 import {
+  englishReadingGrantSchema,
   englishReadingJudgeSchema,
   englishReadingTaskCreateSchema,
   type EnglishReadingQuestion,
@@ -20,7 +21,9 @@ import {
   type EnglishReadingVerdict,
 } from "@/contracts/englishReading.contract";
 import {
+  englishReadingStudentReviewSchema,
   englishReadingStudentSaveSchema,
+  englishReadingStudentStartSchema,
   englishReadingStudentSubmitSchema,
   type EnglishReadingStudentTask,
   type EnglishReadingStudentView,
@@ -44,6 +47,8 @@ import {
   insertAttempt,
   insertTask,
   listTasks,
+  lockTargetBranch,
+  readingCancelled,
   ReadingError,
   readingConflict,
   readingInvalid,
@@ -385,7 +390,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
 
     /**
      * 과제를 낸다. 같은 열쇠 · 같은 내용의 두 번째 요청은 처음 과제를 돌려준다(`created: false`).
-     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기.
+     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기(지점을 다시 본다).
      */
     async createTask(
       access: ReadingTeacherAccess,
@@ -462,6 +467,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
       const requestDigest = readingRequestDigest(input);
       const id = deps.newId();
       const result = await db.transaction(async (tx) => {
+        // 같은 요청이 이미 들어가 있으면 아무것도 넣지 않는다 — 그때는 받는 쪽의 지점을 다시 따지지 않는다(낸 과제의 지점은 얼린 것이다)
         const created = await insertTask(tx, {
           id,
           ownerId: access.viewer.id,
@@ -479,12 +485,27 @@ export function createReadingService(deps: ReadingServiceDeps) {
             classId,
           })),
         });
+        if (
+          created &&
+          !(await lockTargetBranch(tx, {
+            branchId,
+            classIds: [...new Set(input.classIds)],
+            studentIds: [...targets.keys()],
+          }))
+        )
+          throw new ReadingError(
+            409,
+            "BRANCH_CHANGED",
+            "반 · 학생의 소속이 바뀌었습니다. 다시 시도해 주세요.",
+          );
         const task = await findTaskByRequest(
           tx,
           access.viewer.id,
           input.requestId,
         );
         if (!task) throw readingNotFound();
+        // 앞 요청의 과제는 과제 번호로 묻는 것과 같은 범위에서만 돌려준다 — 그사이 지점을 옮긴 교사에게는 없는 것이다
+        if (!created) await ownTask(tx, access, task.id);
         if (!created && task.request_digest !== requestDigest)
           throw new ReadingError(
             409,
@@ -512,44 +533,73 @@ export function createReadingService(deps: ReadingServiceDeps) {
       return access.classes();
     },
 
-    /** 정답 · 해설을 연다(공개 시점이 «교사가 열 때»인 과제) — 이미 열었으면 그대로 */
+    /** 정답 · 해설을 연다 — 공개 시점이 «교사가 열 때»이고 취소하지 않은 과제만(아니면 409). 이미 열었으면 그대로 */
     async releaseAnswers(
       access: ReadingTeacherAccess,
       taskId: string,
     ): Promise<void> {
       await db.transaction(async (tx) => {
         const task = await ownTask(tx, access, taskId, true);
+        if (task.cancelled_at) throw readingCancelled();
+        if (task.rules.release !== "manual")
+          throw new ReadingError(
+            409,
+            "NOT_MANUAL",
+            "선생님이 정답을 여는 과제가 아닙니다.",
+          );
         await updateTask(tx, task.id, {
           releasedAt: deps.now().toISOString(),
         });
       });
     },
 
+    /** 과제를 취소한다 — 돌려주는 것은 과제의 지점(없으면 null)이다. 결과를 가져가는 에이와에 그 지점으로 알린다 */
     async cancelTask(
       access: ReadingTeacherAccess,
       taskId: string,
-    ): Promise<void> {
-      await db.transaction(async (tx) => {
+    ): Promise<{ branchId: string | null }> {
+      return db.transaction(async (tx) => {
         const task = await ownTask(tx, access, taskId, true);
         await updateTask(tx, task.id, {
           cancelledAt: deps.now().toISOString(),
         });
+        return { branchId: task.branch_id };
       });
     },
 
-    /** 한 학생에게 응시 횟수를 더 연다 */
+    /**
+     * 한 학생에게 응시 횟수를 더 연다 — 교사가 보고 있던 횟수(`from`)가 지금 값일 때만. 취소한 과제 · 대상에서 뺀 학생이면 409.
+     * 대상 줄을 읽고 고치는 사이에 다른 교사가 끼어들지 못한다 — 교사의 쓰기는 모두 과제 줄을 먼저 잠근다.
+     */
     async grantAttempts(
       access: ReadingTeacherAccess,
       taskId: string,
       studentId: string,
-      count: number,
+      raw: unknown,
     ): Promise<void> {
-      if (!Number.isInteger(count) || count < 1 || count > 5)
-        throw readingInvalid("더 열 횟수는 1 ~ 5 입니다.");
+      const parsed = englishReadingGrantSchema.safeParse(raw);
+      if (!parsed.success)
+        throw readingInvalid(
+          parsed.error.issues[0]?.path[0] === "count"
+            ? "더 열 횟수는 1 ~ 5 입니다."
+            : "요청이 올바르지 않습니다.",
+        );
+      const { from, count } = parsed.data;
       await db.transaction(async (tx) => {
         const task = await ownTask(tx, access, taskId, true);
-        if (!(await updateTarget(tx, task.id, studentId, { extra: count })))
-          throw readingNotFound();
+        if (task.cancelled_at) throw readingCancelled();
+        const target = (await taskTargets(tx, task.id)).find(
+          (entry) => entry.student_id === studentId,
+        );
+        if (!target) throw readingNotFound();
+        if (target.revoked_at)
+          throw new ReadingError(
+            409,
+            "REVOKED",
+            "과제 대상에서 뺀 학생입니다.",
+          );
+        if (target.extra_attempts !== from) throw readingConflict();
+        await updateTarget(tx, task.id, studentId, { extra: count });
       });
     },
 
@@ -691,11 +741,14 @@ export function createReadingService(deps: ReadingServiceDeps) {
       return readingFlowView(task, attempts, now);
     },
 
-    /** 새 차수를 연다 — 푸는 중인 차수가 있으면 그것을 돌려준다(두 번 눌러도 하나) */
+    /** 새 차수를 연다 — 그 번호의 차수를 푸는 중이면 그것을 돌려준다(두 번 눌러도 하나) */
     async start(
       session: ReadingStudentSession,
       taskId: string,
+      raw: unknown,
     ): Promise<EnglishReadingStudentView> {
+      const parsed = englishReadingStudentStartSchema.safeParse(raw);
+      if (!parsed.success) throw readingInvalid("요청이 올바르지 않습니다.");
       const now = deps.now();
       const today = kstDateOf(now);
       return db.transaction(async (tx) => {
@@ -709,6 +762,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
         const next = readingFlowStart(
           task,
           attempts,
+          parsed.data,
           now,
           deps.random ?? Math.random,
         );
@@ -812,11 +866,14 @@ export function createReadingService(deps: ReadingServiceDeps) {
       });
     },
 
-    /** 제출한 차수의 해설을 열어 봤다 — 재응시 조건. 정답을 아직 열지 않은 과제면 409 */
+    /** 제출한 차수의 해설을 열어 봤다 — 재응시 조건. 보던 차수가 가장 최근 차수가 아니거나 정답을 아직 열지 않은 과제면 409 */
     async review(
       session: ReadingStudentSession,
       taskId: string,
+      raw: unknown,
     ): Promise<EnglishReadingStudentView> {
+      const parsed = englishReadingStudentReviewSchema.safeParse(raw);
+      if (!parsed.success) throw readingInvalid("요청이 올바르지 않습니다.");
       const now = deps.now();
       const today = kstDateOf(now);
       return db.transaction(async (tx) => {
@@ -827,7 +884,12 @@ export function createReadingService(deps: ReadingServiceDeps) {
           today,
           true,
         );
-        const { attempt, state } = readingFlowReview(task, attempts, now);
+        const { attempt, state } = readingFlowReview(
+          task,
+          attempts,
+          parsed.data,
+          now,
+        );
         if (!state) return readingFlowView(task, attempts, now);
         if (
           !(await updateAttempt(tx, {

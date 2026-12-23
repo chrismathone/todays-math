@@ -10,11 +10,13 @@ import { useRef, useState } from "react";
 import {
   ENGLISH_READING_CLASSES_MAX,
   ENGLISH_READING_DEFAULT_RULES,
+  ENGLISH_READING_PERIOD_DAYS_MAX,
   ENGLISH_READING_SETS_MAX,
   ENGLISH_READING_STUDENTS_MAX,
 } from "@/contracts/englishReading.contract";
 import {
   addDays,
+  daysBetween,
   HOMEWORK_LATE_DAYS,
 } from "@/lib/english/listening/practice/homework";
 
@@ -90,7 +92,13 @@ export function TaskForm({
       .flatMap((cls) => cls.students.map((student) => student.id)),
   ]).size;
   const questions = chosen.reduce((sum, set) => sum + set.questions, 0);
-  const badPeriod = endDate !== null && endDate < startDate;
+  const periodDays = endDate === null ? 0 : daysBetween(startDate, endDate);
+  const badPeriod =
+    periodDays < 0
+      ? "마감이 시작보다 앞섭니다."
+      : periodDays > ENGLISH_READING_PERIOD_DAYS_MAX
+        ? `시작부터 마감까지는 ${ENGLISH_READING_PERIOD_DAYS_MAX}일을 넘을 수 없습니다.`
+        : "";
   const tooMany =
     target.classIds.length > ENGLISH_READING_CLASSES_MAX
       ? `반은 한 번에 ${ENGLISH_READING_CLASSES_MAX}개까지 고를 수 있습니다.`
@@ -174,209 +182,215 @@ export function TaskForm({
           </button>
         </p>
       ) : null}
-      <div className={s.assign}>
-        <div className={`${s.card} ${s.pad}`}>
-          <p className={s.secH}>무엇을</p>
-          <div className={s.g2}>
-            <Field label="문제 세트" span>
-              <div className={`${s.pick} ${chosen.length ? "" : s.pickEmpty}`}>
+      <div className={t.formBox}>
+        <div className={`${s.assign} ${t.form}`}>
+          <div className={`${s.card} ${s.pad}`}>
+            <p className={s.secH}>무엇을</p>
+            <div className={`${s.g2} ${t.fields}`}>
+              <Field label="문제 세트" span>
+                <div
+                  className={`${s.pick} ${chosen.length ? "" : s.pickEmpty}`}
+                >
+                  {chosen.length ? (
+                    <>
+                      <b>{chosen.length}세트</b>
+                      <em>{questions}문항 · 적힌 차례대로 풉니다</em>
+                    </>
+                  ) : (
+                    <em>아직 고르지 않음</em>
+                  )}
+                  <button
+                    ref={setsRef}
+                    type="button"
+                    className={`${s.btn} ${s.sm}`}
+                    onClick={() => setDialog("sets")}
+                  >
+                    세트 고르기
+                  </button>
+                </div>
                 {chosen.length ? (
+                  <ol className={s.sent} aria-label="고른 세트">
+                    {chosen.map((set, index) => (
+                      <li key={set.id}>
+                        <em>{index + 1}</em>
+                        <p>
+                          {set.title}
+                          <small>
+                            {set.exam} · {set.questions}문항
+                          </small>
+                        </p>
+                        <button
+                          type="button"
+                          className={`${s.btn} ${s.xs}`}
+                          aria-label={`${set.title} 빼기`}
+                          onClick={() =>
+                            setSetIds((now) =>
+                              now.filter((id) => id !== set.id),
+                            )
+                          }
+                        >
+                          빼기
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+              </Field>
+              <Field label="제목" htmlFor="reading-task-title" span>
+                <input
+                  id="reading-task-title"
+                  className={s.input}
+                  maxLength={TITLE_MAX}
+                  value={title}
+                  placeholder={chosen[0]?.title ?? "비우면 첫 세트의 제목"}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </Field>
+            </div>
+
+            <div className={s.sep} />
+            <p className={s.secH}>대상</p>
+            <Field label="반 · 학생">
+              <div className={`${s.pick} ${students ? "" : s.pickEmpty}`}>
+                {students ? (
                   <>
-                    <b>{chosen.length}세트</b>
-                    <em>{questions}문항 · 적힌 차례대로 풉니다</em>
+                    <b>{students}명</b>
+                    <em>{targetText(target, classList)}</em>
                   </>
                 ) : (
-                  <em>아직 고르지 않음</em>
+                  <em>
+                    {classes.value ? "아직 고르지 않음" : "반을 읽는 중입니다."}
+                  </em>
                 )}
                 <button
-                  ref={setsRef}
+                  ref={targetRef}
                   type="button"
                   className={`${s.btn} ${s.sm}`}
-                  onClick={() => setDialog("sets")}
+                  disabled={!classes.value}
+                  onClick={() => setDialog("target")}
                 >
-                  세트 고르기
+                  대상 고르기
                 </button>
               </div>
-              {chosen.length ? (
-                <ol className={s.sent} aria-label="고른 세트">
-                  {chosen.map((set, index) => (
-                    <li key={set.id}>
-                      <em>{index + 1}</em>
-                      <p>
-                        {set.title}
-                        <small>
-                          {set.exam} · {set.questions}문항
-                        </small>
-                      </p>
-                      <button
-                        type="button"
-                        className={`${s.btn} ${s.xs}`}
-                        aria-label={`${set.title} 빼기`}
-                        onClick={() =>
-                          setSetIds((now) => now.filter((id) => id !== set.id))
-                        }
-                      >
-                        빼기
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
             </Field>
-            <Field label="제목" htmlFor="reading-task-title" span>
-              <input
-                id="reading-task-title"
-                className={s.input}
-                maxLength={TITLE_MAX}
-                value={title}
-                placeholder={chosen[0]?.title ?? "비우면 첫 세트의 제목"}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </Field>
-          </div>
 
-          <div className={s.sep} />
-          <p className={s.secH}>대상</p>
-          <Field label="반 · 학생">
-            <div className={`${s.pick} ${students ? "" : s.pickEmpty}`}>
-              {students ? (
-                <>
-                  <b>{students}명</b>
-                  <em>{targetText(target, classList)}</em>
-                </>
-              ) : (
-                <em>
-                  {classes.value ? "아직 고르지 않음" : "반을 읽는 중입니다."}
-                </em>
-              )}
-              <button
-                ref={targetRef}
-                type="button"
-                className={`${s.btn} ${s.sm}`}
-                disabled={!classes.value}
-                onClick={() => setDialog("target")}
-              >
-                대상 고르기
-              </button>
-            </div>
-          </Field>
-
-          <div className={s.sep} />
-          <p className={s.secH}>언제</p>
-          <div className={s.g2}>
-            <Field label="시작">
-              <span className={s.row}>
-                <span className={s.dateBox}>
-                  <input
-                    type="date"
-                    aria-label="시작 날"
-                    value={startDate}
-                    onChange={(e) =>
-                      e.target.value && setStartDate(e.target.value)
-                    }
-                  />
-                </span>
-              </span>
-            </Field>
-            <Field label="마감">
-              <span className={s.row}>
-                <Seg
-                  label="마감"
-                  value={due}
-                  options={[
-                    ["on", "있음"],
-                    ["off", "없음"],
-                  ]}
-                  onChange={setDue}
-                />
-                {due === "on" ? (
+            <div className={s.sep} />
+            <p className={s.secH}>언제</p>
+            <div className={`${s.g2} ${t.fields}`}>
+              <Field label="시작">
+                <span className={s.row}>
                   <span className={s.dateBox}>
                     <input
                       type="date"
-                      aria-label="마감 날"
-                      min={startDate}
-                      value={dueDate}
+                      aria-label="시작 날"
+                      value={startDate}
                       onChange={(e) =>
-                        e.target.value && setDueDate(e.target.value)
+                        e.target.value && setStartDate(e.target.value)
                       }
                     />
                   </span>
-                ) : null}
-              </span>
-              <p className={s.pathRule}>
-                {badPeriod
-                  ? "마감이 시작보다 앞섭니다."
-                  : due === "on"
-                    ? `마감 뒤 ${HOMEWORK_LATE_DAYS}일까지는 늦게 낼 수 있습니다.`
-                    : "언제든 낼 수 있습니다."}
-              </p>
-            </Field>
-          </div>
-
-          <div className={s.sep} />
-          <p className={s.secH}>규칙</p>
-          <RulesFields
-            rules={picked}
-            noDue={endDate === null}
-            onChange={setPicked}
-          />
-        </div>
-
-        <section
-          className={`${s.card} ${s.side} ${s.stickySide}`}
-          aria-label="이렇게 나갑니다"
-        >
-          <header>
-            <h3>이렇게 나갑니다</h3>
-          </header>
-          <div className={s.sideBody}>
-            <ul>
-              <li>
-                {chosen.length ? (
-                  <>
-                    <b>{title.trim() || chosen[0]!.title}</b> · {questions}문항
-                  </>
-                ) : (
-                  <>
-                    세트 <b>아직 고르지 않음</b>
-                  </>
-                )}
-              </li>
-              <li>
-                {students ? (
-                  <>
-                    {targetText(target, classList)} — <b>{students}명</b>
-                  </>
-                ) : (
-                  <>
-                    대상 <b>아직 고르지 않음</b>
-                  </>
-                )}
-              </li>
-              <li>{periodText({ startDate, endDate })}</li>
-              {rulesText(rules).map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <p className={s.note}>
-              {tooMany ||
-                "낸 뒤에 세트를 고쳐도 이 과제의 문항과 정답은 바뀌지 않습니다."}
-            </p>
-            <div className={`${s.row} ${s.end}`}>
-              <button type="button" className={s.btn} onClick={onBack}>
-                취소
-              </button>
-              <button
-                type="button"
-                className={`${s.btn} ${s.pri}`}
-                disabled={!ready || busy}
-                onClick={() => void submit()}
-              >
-                {fresh ? "이 설정으로 새로 내기" : "과제 내기"}
-              </button>
+                </span>
+              </Field>
+              <Field label="마감">
+                <span className={s.row}>
+                  <Seg
+                    label="마감"
+                    value={due}
+                    options={[
+                      ["on", "있음"],
+                      ["off", "없음"],
+                    ]}
+                    onChange={setDue}
+                  />
+                  {due === "on" ? (
+                    <span className={s.dateBox}>
+                      <input
+                        type="date"
+                        aria-label="마감 날"
+                        min={startDate}
+                        value={dueDate}
+                        onChange={(e) =>
+                          e.target.value && setDueDate(e.target.value)
+                        }
+                      />
+                    </span>
+                  ) : null}
+                </span>
+                <p className={s.pathRule}>
+                  {badPeriod ||
+                    (due === "on"
+                      ? `마감 뒤 ${HOMEWORK_LATE_DAYS}일까지는 늦게 낼 수 있습니다.`
+                      : "언제든 낼 수 있습니다.")}
+                </p>
+              </Field>
             </div>
+
+            <div className={s.sep} />
+            <p className={s.secH}>규칙</p>
+            <RulesFields
+              rules={picked}
+              noDue={endDate === null}
+              onChange={setPicked}
+            />
           </div>
-        </section>
+
+          <section
+            className={`${s.card} ${s.side} ${s.stickySide}`}
+            aria-label="이렇게 나갑니다"
+          >
+            <header>
+              <h3>이렇게 나갑니다</h3>
+            </header>
+            <div className={s.sideBody}>
+              <ul>
+                <li>
+                  {chosen.length ? (
+                    <>
+                      <b>{title.trim() || chosen[0]!.title}</b> · {questions}
+                      문항
+                    </>
+                  ) : (
+                    <>
+                      세트 <b>아직 고르지 않음</b>
+                    </>
+                  )}
+                </li>
+                <li>
+                  {students ? (
+                    <>
+                      {targetText(target, classList)} — <b>{students}명</b>
+                    </>
+                  ) : (
+                    <>
+                      대상 <b>아직 고르지 않음</b>
+                    </>
+                  )}
+                </li>
+                <li>{periodText({ startDate, endDate })}</li>
+                {rulesText(rules).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className={s.note}>
+                {tooMany ||
+                  "낸 뒤에 세트를 고쳐도 이 과제의 문항과 정답은 바뀌지 않습니다."}
+              </p>
+              <div className={`${s.row} ${s.end}`}>
+                <button type="button" className={s.btn} onClick={onBack}>
+                  취소
+                </button>
+                <button
+                  type="button"
+                  className={`${s.btn} ${s.pri}`}
+                  disabled={!ready || busy}
+                  onClick={() => void submit()}
+                >
+                  {fresh ? "이 설정으로 새로 내기" : "과제 내기"}
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
       {dialog === "sets" ? (
         <SetPicker

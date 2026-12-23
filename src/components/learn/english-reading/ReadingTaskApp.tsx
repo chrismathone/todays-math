@@ -673,7 +673,9 @@ export function ReadingTaskApp({
               type="button"
               className={`${s.btn} ${s.pri} ${s.big}`}
               disabled={busy}
-              onClick={() => void act(() => source.start(taskId))}
+              onClick={() =>
+                void act(() => source.start(taskId, { attempt: 1 }))
+              }
             >
               시작
             </button>
@@ -817,9 +819,9 @@ export function ReadingTaskApp({
               className={s.btn}
               disabled={busy}
               onClick={() =>
-                void act(() => source.review(taskId)).then(
-                  (done) => done && setReviewing(true),
-                )
+                void act(() =>
+                  source.review(taskId, { attempt: attempt.ordinal }),
+                ).then((done) => done && setReviewing(true))
               }
             >
               해설 보기
@@ -830,7 +832,11 @@ export function ReadingTaskApp({
               type="button"
               className={`${s.btn} ${s.pri}`}
               disabled={busy}
-              onClick={() => void act(() => source.start(taskId))}
+              onClick={() =>
+                void act(() =>
+                  source.start(taskId, { attempt: attempt.ordinal + 1 }),
+                )
+              }
             >
               다시 풀기
             </button>

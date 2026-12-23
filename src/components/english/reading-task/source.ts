@@ -3,6 +3,7 @@
  * 지어낸 원천이다. 응답의 꼴은 서비스(`src/lib/english/reading/service.ts`)의 것을 형으로만 가져온다 — 여기서 다시 적지 않는다.
  */
 import type {
+  EnglishReadingGrant,
   EnglishReadingJudge,
   EnglishReadingTaskCreateInput,
 } from "@/contracts/englishReading.contract";
@@ -48,6 +49,7 @@ export interface ReadingTaskSource {
     input: EnglishReadingTaskCreateInput,
   ): Promise<{ task: ReadingTaskDetail; created: boolean }>;
   cancel(taskId: string): Promise<ReadingTaskDetail>;
+  /** 정답 · 해설 열기 — 공개 시점이 «선생님이 열 때»이고 취소하지 않은 과제에만(아니면 409) */
   release(taskId: string): Promise<ReadingTaskDetail>;
   record(
     taskId: string,
@@ -59,10 +61,11 @@ export interface ReadingTaskSource {
     studentId: string,
     input: EnglishReadingJudge,
   ): Promise<ReadingStudentRecord>;
+  /** 응시 횟수 더 열기 — `from` 은 보고 있던 기록의 `extraAttempts`. 그 값이 아니면 409(다시 보낸 요청이 두 번 더해지지 않는다) */
   grant(
     taskId: string,
     studentId: string,
-    count: number,
+    input: EnglishReadingGrant,
   ): Promise<ReadingStudentRecord>;
   revoke(taskId: string, studentId: string): Promise<ReadingStudentRecord>;
 }

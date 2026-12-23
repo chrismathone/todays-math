@@ -71,6 +71,7 @@ const SOURCE: ReadingSourceSet = {
   revision: 3,
   title: "개구리 지문",
   passage: PASSAGE,
+  passageId: null,
   questions: [
     q("주제", "2", { options: FIVE }),
     q("어법", "4", {
@@ -306,6 +307,49 @@ describe("지문 과제 — 한 문항 판정", () => {
     expect(judgeReadingAnswer(question("서술형"), "They protect it.")).toBe(
       "pending",
     );
+  });
+
+  it("답이 여러 칸이면(칸 이름이 서로 다르면) 기계가 가리지 않는다 — 한 칸만 써도, 전부 써도 판정 대기다", () => {
+    for (const [answer, one] of [
+      ["(A) because / (B) went", "(A) because"],
+      ["① went / ② gone", "② gone"],
+      ["(1) discovered / (2) seems", "(1) discovered"],
+      ["1) went / 2) gone", "1) went"],
+      // 한 칸에 다른 표현이 있어도 칸은 둘이다
+      ["(가) went / gone / (나) because", "gone"],
+    ] as const)
+      for (const type of ["영영풀이", "공통 빈칸", "문장 전환"] as const) {
+        const [frozenOne] = frozen([
+          { ...SOURCE, questions: [q(type, answer)] },
+        ]).sets[0]!.questions;
+        const what = `${type} ${answer}`;
+        expect(frozenOne, what).toMatchObject({
+          grading: "judge",
+          key: { kind: "text", accepted: [answer] },
+        });
+        for (const typed of [one, answer, "모르겠다"])
+          expect(judgeReadingAnswer(frozenOne!, typed), what).toBe("pending");
+        expect(judgeReadingAnswer(frozenOne!, " "), what).toBe("wrong");
+      }
+  });
+
+  it("칸 이름이 없거나 하나뿐이면 빗금은 같은 답의 다른 표현이다", () => {
+    for (const [answer, accepted] of [
+      ["discovered / discover", ["discovered", "discover"]],
+      ["(A) because / (A) since", ["(A) because", "(A) since"]],
+      ["(A) because / since", ["(A) because", "since"]],
+    ] as const) {
+      const [frozenOne] = frozen([
+        { ...SOURCE, questions: [q("영영풀이", answer)] },
+      ]).sets[0]!.questions;
+      expect(frozenOne, answer).toMatchObject({
+        grading: "exact",
+        key: { kind: "text", accepted },
+      });
+      for (const typed of accepted)
+        expect(judgeReadingAnswer(frozenOne!, typed), typed).toBe("correct");
+      expect(judgeReadingAnswer(frozenOne!, "found"), answer).toBe("wrong");
+    }
   });
 
   it("빈 답은 어느 유형이든 오답이다", () => {
@@ -549,7 +593,13 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     random: () => number,
     before: readonly ReadingFlowAttempt[] = [],
   ): ReadingFlowAttempt => {
-    const next = readingFlowStart(task, before, NOW, random);
+    const next = readingFlowStart(
+      task,
+      before,
+      { attempt: before.length + 1 },
+      NOW,
+      random,
+    );
     if (next.open) throw new Error("이미 푸는 중");
     return {
       ordinal: next.ordinal,
@@ -683,6 +733,7 @@ describe("지문 과제 — 학생에게 가는 것", () => {
     dueDate: "2026-12-31",
     snapshot,
     rules: ENGLISH_READING_DEFAULT_RULES,
+    closed: false,
     now: new Date("2026-12-20T03:00:00.000Z"),
   };
   const SECRETS = [
@@ -763,7 +814,9 @@ describe("지문 과제 — 학생에게 가는 것", () => {
   });
 
   it("제출 뒤 정답을 열지 않았으면 점수와 맞은 수만 보인다 — 문항별 정오는 없다", () => {
-    const state = stateOf(snapshot, machineRight(snapshot));
+    const state = stateOf(snapshot, machineRight(snapshot), {
+      step: readingSteps(snapshot, allIds(snapshot)).length - 1,
+    });
     const grade = gradeReadingAttempt(snapshot, state);
     const view = projectReadingStudentView({
       ...base,
@@ -874,7 +927,7 @@ describe("지문 과제 — 학생에게 가는 것", () => {
     const frozen = freezeReadingSnapshot([source]);
     if (!frozen.ok) throw new Error("얼리기 실패");
     const state = stateOf(frozen.snapshot, {});
-    // 제출한 차수 — 모든 묶음이 실린다
+    // 제출하고 정답을 연 차수 — 모든 묶음이 실린다
     const view = projectReadingStudentView({
       ...base,
       snapshot: frozen.snapshot,
@@ -885,7 +938,7 @@ describe("지문 과제 — 학생에게 가는 것", () => {
           grade: gradeReadingAttempt(frozen.snapshot, state),
         },
       ],
-      released: false,
+      released: true,
     });
     const byLabel = (label: string) =>
       view.sets

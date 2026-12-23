@@ -15,6 +15,7 @@ import {
 } from "../listening/practice-teacher/parts";
 import s from "../listening/practice-teacher/practiceTeacher.module.css";
 import { RELEASE_OPTIONS } from "./model";
+import t from "./readingTask.module.css";
 
 /** 계약이 거절하는 조합을 걷어 낸 보낼 규칙 */
 export const effectiveRules = (
@@ -45,7 +46,7 @@ export function RulesFields({
     onChange({ ...rules, ...patch });
   const afterSubmit = rules.release === "afterSubmit";
   return (
-    <div className={s.g2}>
+    <div className={`${s.g2} ${t.fields}`}>
       <Field label="목표 점수">
         <span className={s.row}>
           <Seg
