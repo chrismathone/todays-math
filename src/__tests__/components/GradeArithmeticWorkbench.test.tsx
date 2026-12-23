@@ -18,6 +18,7 @@ import {
   listArithmeticV2Types,
   buildArithmeticV2Sheet,
 } from "@/lib/arithmetic-v2";
+import { ARITHMETIC_GRADES } from "@/lib/arithmetic-v2/types";
 import type { PrivateDocument } from "@/contracts/privateWorkspace.contract";
 import { previewFetch } from "@/app/dev/workspace-alignment/previewData";
 
@@ -111,10 +112,27 @@ describe("grade arithmetic user flow", () => {
     ).toEqual([
       "전체",
       "기초 연산",
-      ...["초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3"].filter(
-        (grade) => types.some((type) => type.grade === grade),
+      ...ARITHMETIC_GRADES.filter((grade) =>
+        types.some((type) => type.grade === grade),
       ),
     ]);
+  });
+
+  it("고등 과목을 고르면 학기 칸이 없고, 앞서 고른 학기로 거르지 않는다", async () => {
+    render(<GradeArithmeticWorkbench canOutput storageScope="teacher" />);
+    await ready();
+    fireEvent.change(screen.getByLabelText("학기"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("학년"), {
+      target: { value: "공통수학1" },
+    });
+    expect(screen.queryByLabelText("학기")).toBeNull();
+    const count = types.filter((type) => type.grade === "공통수학1").length;
+    expect(
+      screen.getByRole("heading", { name: `연산 유형 ${count}개` }),
+    ).toBeTruthy();
+    const cards = within(screen.getByLabelText("학년별 연산 유형"));
+    expect(cards.getAllByText("공통수학1").length).toBeGreaterThan(0);
+    expect(cards.queryByText(/학기/)).toBeNull();
   });
 
   it("uses the returned catalog instead of rebuilding the browser's full catalog", async () => {
@@ -347,8 +365,8 @@ describe("grade arithmetic user flow", () => {
     const grade = screen.getByLabelText("학년") as HTMLSelectElement;
     expect([...grade.options].map((option) => option.value)).toEqual([
       "전체",
-      ...["초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3"].filter(
-        (value) => types.some((type) => type.grade === value),
+      ...ARITHMETIC_GRADES.filter((value) =>
+        types.some((type) => type.grade === value),
       ),
     ]);
     make();
