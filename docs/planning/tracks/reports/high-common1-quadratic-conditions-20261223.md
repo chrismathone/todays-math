@@ -26,54 +26,73 @@
 
 파일: `conditions/c28a.ts`(기본) · `c28b.ts`(응용) · `c28c.ts`(심화하) · `c28d.ts`(심화중) · `c28e.ts`(심화상), 검산 `check.ts`, 표기 `kit.ts`.
 그림이 꼭 필요한 유형은 없어서 그림은 0장이다(억지로 넣지 않음). 연립이차부등식을 쓰는 유형은 없다 — 이차항의 계수의 부호와 판별식을 함께 볼 때는 판별식에서 나온 범위가 부호 조건을 이미 만족시키게 골랐다.
+아래 표는 리드 검토(86ebbdb9e)를 반영한 뒤의 것이다(§2.2).
 
 | 난도 | 형식 | 유형 키 | 제목 | 능력 | 정답(5문항) |
 |---|---|---|---|---|---|
 | 기본 | 객관식 | `all-real-range-end-sum` | 모든 실수에서 성립하는 이차부등식과 k의 최댓값과 최솟값의 합 | calculation | $4$ · $-2$ · $-3$ · $7$ · $-1$ |
 | 기본 | 객관식 | `reciprocal-solution-set` | 해가 주어진 이차부등식에서 계수를 바꾸어 놓은 이차부등식의 해 | understanding | $x<\dfrac{1}{4}$ 또는 $x>1$ · $-\dfrac{1}{2}<x<\dfrac{1}{3}$ · $x<-1$ 또는 $x>-\dfrac{1}{3}$ · $-1<x<\dfrac{1}{4}$ · $x<\dfrac{1}{3}$ 또는 $x>\dfrac{1}{2}$ |
-| 기본 | 단답형 | `single-solution-with-sign-of-k` | 해가 오직 하나인 이차부등식과 부호가 정해진 k에서의 해 | calculation | $x=2$ · $x=3$ · $x=-2$ · $x=-4$ · $x=5$ |
-| 기본 | 단답형 | `no-solution-integer-count` | 해가 없는 이차부등식이 되는 정수 k의 개수 | calculation | $6$ · $4$ · $5$ · $8$ · $9$ |
-| 기본 | 서술형 | `all-real-strict-range-written` | 등호가 없는 이차부등식이 모든 실수에서 성립하는 k의 범위 | reasoning | $-1<k<2$ · $2<k<8$ · $-6<k<3$ · $-3<k<0$ · $-5<k<1$ |
+| 기본 | 단답형 | `single-solution-with-sign-of-k` | 해가 오직 하나인 이차부등식과 부호가 정해진 k에서의 해 | calculation | $x=2$ · $x=1$ · $x=-4$ · $x=-5$ · $x=6$ |
+| 기본 | 단답형 | `no-solution-integer-count` | 해가 없는 이차부등식이 되는 정수 k의 개수 | calculation | $13$ · $4$ · $14$ · $15$ · $9$ |
+| 기본 | 서술형 | `all-real-strict-range-written` | 등호가 없는 이차부등식이 모든 실수에서 성립하는 k의 범위 | reasoning | $-1<k<2$ · $2<k<8$ · $-6<k<3$ · $-7<k<5$ · $-4<k<11$ |
 | 기본 | 서술형 | `coefficients-from-outside-solution-written` | 두 근의 바깥이 해인 이차부등식의 계수 | understanding | $a=2$, $b=4$ · $a=-2$, $b=10$ · $a=2$, $b=-2$ · $a=-3$, $b=12$ · $a=3$, $b=12$ |
-| 응용 | 객관식 | `letter-leading-excluded-integer-count` | 이차항의 계수가 문자인 부등식이 모든 실수에서 성립하는 정수 k의 개수 | understanding | $2$ · $5$ · $6$ · $7$ · $9$ |
+| 응용 | 객관식 | `letter-leading-excluded-integer-count` | 이차항의 계수가 문자인 부등식이 모든 실수에서 성립하는 정수 k의 개수 | understanding | $2$ · $4$ · $6$ · $8$ · $9$ |
 | 응용 | 객관식 | `solution-set-then-linear-substitution-sum` | 해가 주어진 이차부등식에 일차식을 넣은 부등식의 정수인 해의 합 | problem_solving | $-6$ · $3$ · $7$ · $-2$ · $1$ |
-| 응용 | 단답형 | `letter-leading-single-solution-value` | 이차항의 계수가 k인 이차부등식의 해가 오직 하나일 때의 해 | calculation | $x=-\dfrac{1}{2}$ · $x=2$ · $x=-3$ · $x=1$ · $x=-4$ |
+| 응용 | 단답형 | `letter-leading-single-solution-value` | 이차항의 계수가 k인 이차부등식의 해가 오직 하나일 때의 해 | calculation | $x=-\dfrac{1}{2}$ · $x=2$ · $x=1$ · $x=-2$ · $x=3$ |
 | 응용 | 단답형 | `graph-above-another-parabola-count` | 한 포물선이 다른 포물선보다 항상 위쪽에 있도록 하는 정수 k의 개수 | understanding | $7$ · $3$ · $11$ · $15$ · $23$ |
-| 응용 | 서술형 | `letter-leading-all-real-range-written` | 이차항의 계수가 문자인 부등식이 모든 실수에서 성립하는 k의 범위 | reasoning | $k\ge 3$ · $k\ge -1$ · $k\ge 2$ · $k>1$ · $k\ge 6$ |
-| 응용 | 서술형 | `no-solution-letter-leading-range-written` | 이차항의 계수가 k인 부등식의 해가 없을 k의 범위 | problem_solving | $k\ge 4$ · $k\le -9$ · $k\ge 2$ · $k\le -4$ · $k\ge 9$ |
+| 응용 | 서술형 | `letter-leading-all-real-range-written` | 이차항의 계수가 문자인 부등식이 모든 실수에서 성립하는 k의 범위 | reasoning | $k\ge 3$ · $k\ge -1$ · $k\ge 2$ · $k>1$ · $k\ge 8$ |
+| 응용 | 서술형 | `no-solution-letter-leading-range-written` | 이차항의 계수가 k인 부등식의 해가 없을 k의 범위 | problem_solving | $k\ge 4$ · $k\le -9$ · $k\ge 2$ · $k\le -4$ · $k\ge 1$ |
 | 심화하 | 객관식 | `judge-discriminant-range-statements` | 모든 실수에서 성립할 조건과 해가 하나뿐일 조건에 대한 설명의 참과 거짓 | reasoning | ㄱ, ㄴ, ㄷ · ㄴ, ㄷ · ㄱ, ㄷ · ㄱ, ㄴ · ㄱ |
-| 심화하 | 객관식 | `reciprocal-coefficients-integer-sum` | 해가 주어진 이차부등식의 계수를 바꾸어 놓은 부등식의 정수인 해의 합 | understanding | $3$ · $-14$ · $-9$ · $18$ · $2$ |
-| 심화하 | 단답형 | `no-solution-letter-leading-extreme-value` | 이차항의 계수와 상수항에 같은 문자가 든 부등식의 해가 없을 때의 최댓값 또는 최솟값 | problem_solving | $-1$ · $1$ · $-8$ · $9$ · $16$ |
-| 심화하 | 단답형 | `single-solution-then-function-value` | 해가 하나뿐인 이차부등식에서 이차함수의 식을 정해 함숫값 구하기 | understanding | $18$ · $-16$ · $27$ · $-8$ · $48$ |
-| 심화하 | 서술형 | `all-k-holds-x-range-written` | 모든 실수 k에 대하여 성립하는 부등식에서 x의 범위 | reasoning | $x<-1$ 또는 $x>3$ · $x\le 1$ 또는 $x\ge 4$ · $x<-3$ 또는 $x>1$ · $x\le -4$ 또는 $x\ge 1$ · $x<0$ 또는 $x>5$ |
-| 심화하 | 서술형 | `has-solution-letter-leading-range-written` | 이차항의 계수가 k인 부등식이 해를 가지도록 하는 k의 범위 | problem_solving | $k<0$ 또는 $k>3$ · $k<-5$ 또는 $k>0$ · $k<0$ 또는 $k>1$ · $k<-3$ 또는 $k>0$ · $k<0$ 또는 $k>2$ |
-| 심화중 | 객관식 | `integer-pairs-for-all-real` | 모든 실수에서 성립하는 이차부등식의 두 계수의 정수 순서쌍의 개수 | problem_solving | $42$ · $34$ · $60$ · $62$ · $49$ |
+| 심화하 | 객관식 | `reciprocal-coefficients-integer-sum` | 해가 주어진 이차부등식의 계수를 바꾸어 놓은 부등식의 정수인 해의 합 | understanding | $3$ · $-14$ · $-9$ · $18$ · $4$ |
+| 심화하 | 단답형 | `no-solution-letter-leading-extreme-value` | 이차항의 계수와 상수항에 같은 문자가 든 부등식의 해가 없을 때의 최댓값 또는 최솟값 | problem_solving | $-3$ · $5$ · $-8$ · $-6$ · $16$ |
+| 심화하 | 단답형 | `single-solution-then-function-value` | 해가 하나뿐인 이차부등식에서 이차함수의 식을 정해 함숫값 구하기 | understanding | $9$ · $-4$ · $32$ · $-8$ · $12$ |
+| 심화하 | 서술형 | `all-k-holds-x-range-written` | 모든 실수 k에 대하여 성립하는 부등식에서 x의 범위 | reasoning | $x<-1$ 또는 $x>3$ · $x\le 1$ 또는 $x\ge 4$ · $x<-3$ 또는 $x>3$ · $x\le -4$ 또는 $x\ge 1$ · $x<-2$ 또는 $x>5$ |
+| 심화하 | 서술형 | `has-solution-letter-leading-range-written` | 이차항의 계수가 k인 부등식이 해를 가지도록 하는 k의 범위 | problem_solving | $k<0$ 또는 $k>3$ · $k<-5$ 또는 $k>0$ · $k<2$ · $k<-3$ 또는 $k>0$ · $k>-3$ |
+| 심화중 | 객관식 | `integer-pairs-for-all-real` | 모든 실수에서 성립하는 이차부등식의 두 계수의 정수 순서쌍의 개수 | problem_solving | $42$ · $34$ · $60$ · $44$ · $49$ |
 | 심화중 | 객관식 | `above-line-slope-sum-from-solution-set` | 해가 주어진 이차부등식의 이차함수가 직선보다 늘 위에 있을 정수 기울기의 합 | reasoning | $-26$ · $-28$ · $18$ · $-77$ · $85$ |
-| 심화중 | 단답형 | `minimum-of-linear-expression-under-all-real` | 모든 실수에서 성립하는 이차부등식의 두 계수로 만든 식의 최솟값 | problem_solving | $-9$ · $-1$ · $-2$ · $-14$ · $-8$ |
+| 심화중 | 단답형 | `minimum-of-linear-expression-under-all-real` | 모든 실수에서 성립하는 이차부등식의 두 계수로 만든 식의 최솟값 | problem_solving | $-9$ · $-1$ · $-2$ · $-7$ · $-5$ |
 | 심화중 | 단답형 | `solution-set-then-all-real-integer-bound` | 해에서 읽은 계수로 만든 이차부등식이 모든 실수에서 성립할 정수 k의 끝값 | understanding | $2$ · $-2$ · $3$ · $-10$ · $5$ |
 | 심화중 | 서술형 | `two-zero-leading-cases-range-written` | 이차항의 계수가 두 k에서 0이 되는 부등식이 모든 실수에서 성립할 k의 범위 | reasoning | $k\ge 1$ · $k\ge 2$ · $k\le -1$ · $k\ge 3$ · $k\le -2$ |
-| 심화중 | 서술형 | `single-solution-three-cases-written` | 이차항의 계수가 문자인 부등식의 해가 오직 하나일 때의 해 | problem_solving | $x=-1$ · $x=4$ · $x=3$ · $x=\dfrac{2}{3}$ · $x=\dfrac{3}{2}$ |
+| 심화중 | 서술형 | `single-solution-three-cases-written` | 이차항의 계수가 문자인 부등식의 해가 오직 하나일 때의 해 | problem_solving | $x=2$ · $x=-1$ · $x=\dfrac{5}{2}$ · $x=\dfrac{1}{3}$ · $x=-3$ |
 | 심화상 | 객관식 | `judge-reflected-and-shifted-solution-sets` | 해가 주어진 이차부등식을 뒤집고 옮긴 부등식의 해와 최댓값에 대한 설명의 참과 거짓 | reasoning | ㄱ, ㄴ, ㄷ · ㄴ, ㄷ · ㄱ, ㄷ · ㄱ, ㄴ · ㄱ |
 | 심화상 | 객관식 | `absolute-value-substitution-integer-count` | 해가 주어진 이차부등식에 절댓값이 든 식을 넣은 부등식의 정수인 해의 개수 | problem_solving | $5$ · $11$ · $14$ · $10$ · $13$ |
 | 심화상 | 단답형 | `double-root-solution-then-new-integer-count` | 해가 한 점을 뺀 모든 실수인 이차부등식의 계수로 만든 부등식의 정수인 해의 개수 | understanding | $5$ · $6$ · $4$ · $7$ · $8$ |
-| 심화상 | 단답형 | `solution-and-value-then-above-line-minimum` | 해와 함숫값으로 정한 이차함수가 직선보다 늘 위에 있도록 하는 k의 최솟값 | problem_solving | $14$ · $10$ · $9$ · $-\dfrac{3}{4}$ · $-9$ |
-| 심화상 | 서술형 | `product-of-coefficients-maximum-written` | 모든 실수에서 0 이상인 이차함수의 두 계수의 곱의 최댓값 | reasoning | $\dfrac{9}{4}$ · $\dfrac{49}{12}$ · $-2$ · $-16$ · $\dfrac{25}{8}$ |
+| 심화상 | 단답형 | `solution-and-value-then-above-line-minimum` | 해와 함숫값으로 정한 이차함수가 직선보다 늘 위에 있도록 하는 정수 k의 최솟값 | problem_solving | $15$ · $11$ · $10$ · $0$ · $-8$ |
+| 심화상 | 서술형 | `product-of-coefficients-maximum-written` | 모든 실수에서 0 이상인 이차함수의 두 계수의 곱의 최댓값 | reasoning | $54$ · $-2$ · $-16$ · $250$ · $-54$ |
 | 심화상 | 서술형 | `coefficients-from-k-range-written` | 모든 실수에서 성립할 k의 범위가 주어진 이차부등식의 두 상수 | problem_solving | $2$ · $17$ · $-5$ · $4$ · $-2$ |
 
-### 2.1 HC10228 검사 결과 (2026-12-24)
+### 2.1 HC10228 검사 결과 (2026-12-24, 검토 반영 뒤)
 
 | 검사 | 결과 |
 |---|---|
 | `audit.ts HC10228` | 15칸 · 150문항 · 걸린 것 0 · 객관식 정답 번호 ①~⑤ 각 10 |
-| 변조(`mutations.ts`, audit 안) | 857 / 857 거절 · 그대로 통과 0 |
+| 변조(`mutations.ts`, audit 안) | 872 / 872 거절 · 그대로 통과 0 |
 | 운영 대조(`compare-live.ts`, 읽기 전용) | HC10228 의 같은 글 0 · 같은 뼈대 0 · 이름만 바꾼 것 0 · 같은 문구 0 |
 | 지면(`lesson-rows.ts` → `textbook_sheet.ts`) | 150행 모두 배치 · 학생용 52쪽 · 해설 77쪽 · 문제 0 |
-| 시험 | `highConditionItems`(새 파일 13개) · `highItems` · `highSystemItems` · `highEngineEntries` · `highReasoningRegistry` · `highRegistry` · `highTypeCatalog` · `highJosa` — 8파일 131 / 131 통과 |
+| 시험 | `highConditionItems`(15개) · `highItems` · `highSystemItems` · `highEngineEntries` · `highReasoningRegistry` · `highRegistry` · `highTypeCatalog` · `highJosa` — 8파일 133 / 133 통과 |
 | `npm run type-check` · eslint(바꾼 파일) | 오류 0 · 경고 0 |
 
 저작 중에 고친 것 가운데 다시 볼 만한 것
 
-- 서술형 채점 기준의 «흔한 오류»가 정답을 내던 줄 둘을 고쳤다 — 두 이차항 계수 유형의 «D≤0 으로 등호를 넣었다»(끝 k=m 을 다시 합치면 정답과 같아짐 → «D>0 으로 거꾸로»), 문자 계수 유형의 «계수가 음수인 경우까지 넣었다»(판별식의 범위가 이미 k>p 안에 있을 때 정답과 같음 → 그 문항에서는 «부등호를 거꾸로 푼 범위»). 두 계수의 곱 유형은 꼭짓점이 범위 안이면 «D<0» 오류가 같은 답을 내므로 «D≥0 으로 거꾸로» 를 쓴다. 단위 시험이 이 셋을 계산으로 지킨다.
-- 해설 별책에서 한 쪽을 넘는 항목이 있었다(해가 하나뿐인 세 경우 유형의 x=−1/2 문항 — 분수가 많은 완전제곱식) → 그 문항을 정수 답으로 바꾸고, 판별식을 세우는 문장을 채점 줄 밖의 풀이 줄로 옮겨 채점 기준의 길이를 줄였다.
+- 서술형 채점 기준의 «흔한 오류»가 정답을 내던 줄 둘을 고쳤다 — 두 이차항 계수 유형의 «D≤0 으로 등호를 넣었다»(끝 k=m 을 다시 합치면 정답과 같아짐 → «D>0 으로 거꾸로»), 문자 계수 유형의 «계수가 음수인 경우까지 넣었다»(판별식의 범위가 이미 k>p 안에 있을 때 정답과 같음 → 그 문항에서는 «부등호를 거꾸로 푼 범위»). 단위 시험이 이것을 계산으로 지킨다.
 - 변조가 통과하던 자리: 일차항의 부호만 바꾼 이차식은 판별식이 같아 답이 그대로이므로, 해설에 x 쪽 중간값(접하는 점, 축, 전체 이차식)을 사실로 묶었다. «범위가 주어진 이차부등식의 두 상수» 유형은 발문의 이차식 뼈대를 글로 고정하고 k+h 만 빈칸으로 두었다.
 - 수 뒤의 조사: 분수는 분자를 끝에 읽어 고른다(`kit.ts` 의 `after` — «이분의 삼이», «사분의 오가»).
+
+### 2.2 리드 검토(86ebbdb9e)의 반영 — 17건
+
+| 지적 | 고친 것 |
+|---|---|
+| 1 순서쌍(96~100) | b 는 자연수이므로 a=0 이면 b=1 부터 센다. 해설에 적은 개수의 합이 정답과 같은지 코드가 확인한다(`need`). 문항을 다시 골랐다. |
+| 2 · 12 오답 해설 | 역수 계수 유형(66~70)의 오답을 실제 잘못 푼 범위로 다시 만들고, 그 범위에 정수가 없으면 «합을 0으로 보았다»를 적는다. 해설대로 다시 풀어 그 오답이 나오는지 보는 시험을 더했다. 기울기의 합(91~95) · 순서쌍(96~100)에서 까닭 없이 끝을 넣고 빼던 오답을 실제 계산 실수(상수항에 4를 곱하지 않음, 제곱근을 구하지 않음, 상수항을 잘못 옮김, a=0 을 두 번 셈 등)로 바꿨다. |
+| 3 · 9 계수를 거꾸로(141~146) | 오류를 식으로 적는다(«f(s)에서 s²을 빠뜨려 …», «좌변을 (k−p)(k−q) 의 부호를 바꾼 식으로 놓았다», «일차항의 계수를 견줄 때 …로 놓았다»). |
+| 4 · 17 두 계수의 곱(146~150) | 다섯 문항 모두 꼭짓점이 범위 밖이 되게 다시 골랐다(«모든 실수에서 f≥0» 이 놀지 않음). 대안은 «꼭짓점이 범위 밖임을 확인하고 두 끝의 값만 견주어도 된다». 꼭짓점이 범위 안이면 실패하는 시험을 더했다. |
+| 5 · 14 해를 가질 조건(86~90) | 오류는 «한쪽 부호의 k만 보고 다른 쪽을 빠뜨렸다», 대안은 «k=0이면 x가 없어져 거짓인 부등식이 된다». 일차항의 계수가 k의 배수가 아닌 문항 둘(kx²+4x+2<0, kx²+6x−3>0 — k=0 이 일차부등식이 되어 답에 든다)을 섞었다. |
+| 6 오류가 답을 냄 | 51~55 기준 2 · 141~145 기준 1 의 오류를 바꿨다. 111~115 기준 1 에는 «답은 같아도 이 기준만 깎는다»를 붙였다. |
+| 7 겹친 기준 | 21~25 기준 3 에 «첫째 기준에서 밝혔으면 인정한다», 81~85 기준 3 에 «처음에 D<0(D≤0)을 바르게 세웠으면 이 기준을 채운 것으로 본다». |
+| 8 대안 | 26~30 기준 1 의 연립 대안에 a 의 부호 확인을 붙였다. 51~55 · 141~145 기준 1 의 대안을 만점 풀이와 다른 길로 바꿨다. |
+| 10 두 이차항 계수(116~120) | 기준 3 대안: «판별식의 조건에서 A>(k−m)²≥0 이므로 계수가 양수», 값을 넣어 확인하면 계수가 0 이 아님도 밝힌다. |
+| 11 해설 문구 | 76~80 은 유형을 새로 지어 f(0)=m=3 문장이 없어졌다. 97④ «(2a)² 을 2a² 으로 계산하였다». 121~125 오답은 한 일을 적는다(«각 변에서 4를 빼야 하는데 더하여 …», «절댓값 기호를 그냥 떼어 …»). |
+| 13 같은 문항 | 리드의 열쇠(x · 문자의 평행이동, x→−x, 문자의 부호, 양변의 배수)로 같은 쌍을 모두 바꿨다: 1~5 · 11~15 · 16~20 · 21~25 · 32/35 · 46~50 · 51~55 · 56~60 · 61~65 · 71~75 · 81~85 · 101~105 · 111~115 · 116~120. 같은 물음(«해가 하나뿐» / «모든 실수에서 · 해가 없음»)을 하는 유형끼리는 유형 사이도 견준다. 이 열쇠를 시험으로 옮겼다(이차항의 계수가 문자의 일차식인 식까지). |
+| 15 계수 0 이 답을 가름 | 31~35 에 «k=p 이면 좌변이 양수인 상수» 인 문항 둘(개수에 k=p 가 든다), 71~75 에 «a=p 이면 좌변이 상수» 인 문항 둘(그 a 가 답 — 판별식 쪽 끝은 열려 있음)을 넣었다. 해설에 꼭짓점 꼴(축)을 함께 적어 부호만 바꾼 식과 갈린다. |
+| 16 결정이 하나뿐 | 76~80 을 «해가 오직 하나이고 그 해는 정수, f(u₁) · f(u₂) 가 주어짐» 으로 바꿔, 접점의 후보 둘(두 함숫값의 비의 ± 제곱근)에서 정수인 것을 고르게 했다(비 2 · 3 · 3/2 · −4 · 4 로 문항마다 다름). 136~140 은 «f(x)>mx−k 가 성립하는 정수 k의 최솟값» 으로 바꿔 판별식이 0 인 끝을 빼는 판단을 더했다. 71~75 는 15번으로 계수 0 의 판단이 답을 가르는 문항이 생겼다. |
+| 지면 | 해가 하나뿐인 세 경우(111~115)의 한 문항이 별책 한 쪽을 넘어 정수 답의 문항으로 바꾸고 채점 줄을 줄였다. |

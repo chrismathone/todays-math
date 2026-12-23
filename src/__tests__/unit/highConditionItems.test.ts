@@ -12,7 +12,9 @@ import {
   looseDiscriminant,
   needlessParens,
 } from "@/lib/examStudy/families/high/common1/roots/wording";
+import { E, put, rat, val, type Q } from "@/lib/examStudy/families/high/check";
 import { conditionLessons } from "@/lib/examStudy/families/high/common1/conditions";
+import { Qn, readIneq, tri } from "@/lib/examStudy/families/high/common1/conditions/check";
 import { after } from "@/lib/examStudy/families/high/common1/conditions/kit";
 import {
   HIGH_CONCEPTS,
@@ -237,6 +239,72 @@ describe("이차부등식의 조건의 유형", () => {
         break;
       }
   });
+  it("x와 문자를 평행이동하고 양변에 배수를 곱해 같아지는 이차식을 두 문항이 쓰지 않는다", () => {
+    // 열쇠: 이차항의 계수 A 가 문자에 따르지 않으면 D/A^2 을 문자의 이차식으로 보아 그 최고차 계수와 판별식,
+    // A=αk+β 이면 k 를 옮겨 A=αk 로 놓은 D/α^2 의 세 계수(일차항은 부호를 뗀다 — k→-k 와 양변에 -1).
+    // 둘 다 x · 문자의 평행이동, x→-x, 문자의 부호, 양변의 배수에 변하지 않는다.
+    // 같은 물음을 하는 유형끼리 견준다. «해가 없다»와 «모든 실수에서 성립한다»는 같은 물음이다. 나머지는 유형마다.
+    const ASKS: Record<string, string> = {
+      "letter-leading-single-solution-value": "one",
+      "single-solution-three-cases-written": "one",
+      "single-solution-with-sign-of-k": "one",
+      "all-real-range-end-sum": "all",
+      "all-real-strict-range-written": "all",
+      "no-solution-integer-count": "all",
+      "letter-leading-excluded-integer-count": "all",
+      "letter-leading-all-real-range-written": "all",
+      "no-solution-letter-leading-range-written": "all",
+      "no-solution-letter-leading-extreme-value": "all",
+    };
+    const four = val(E("4"));
+    const owner = new Map<string, string>();
+    const clash: string[] = [];
+    for (const f of families)
+      for (const [v, item] of itemsOf(f).entries()) {
+        const body = item.content.split("①")[0];
+        for (const [, whole] of body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)) {
+          const math = whole.replace(/^(?:y|[fg]\(x\))=/, "");
+          const vars = new Set(math.replace(/\\[a-zA-Z]+/g, "").match(/[a-z]/g) ?? []);
+          const letter = [...vars].find((c) => c !== "x");
+          if (!letter || [...vars].some((c) => c !== "x" && c !== letter)) continue;
+          let key: string | null = null;
+          try {
+            const poly = /[<>]|\\le|\\ge/.test(math) ? readIneq(math).f : E(math.replace(/^.*=/, ""));
+            const [A, B, C] = tri(poly);
+            const at = (s: typeof A, k: Q) => val(put(s, letter, rat(k)));
+            const fit = (d: (t: Q) => Q) => {
+              const [d0, d1, d2] = [d(Qn(0)), d(Qn(1)), d(Qn(2))];
+              const c2 = d2.sub(d1.mul(Qn(2))).add(d0).div(Qn(2));
+              return [c2, d1.sub(d0).sub(c2), d0] as const;
+            };
+            const a0 = at(A, Qn(0));
+            const alpha = at(A, Qn(1)).sub(a0);
+            if (!at(A, Qn(2)).sub(at(A, Qn(1))).eq(alpha)) continue;
+            if (alpha.eq(Qn(0))) {
+              const D = (k: Q) => at(B, k).mul(at(B, k)).sub(four.mul(a0).mul(at(C, k))).div(a0.mul(a0));
+              const [c2, c1, c0] = fit(D);
+              key = !c2.eq(Qn(0)) ? `q ${c2} ${c1.mul(c1).sub(four.mul(c2).mul(c0)).div(c2.mul(c2))}` : `l ${c1}`;
+            } else {
+              // s=αk+β 일 때 A=s. D(s)/α^2 의 계수
+              const kOf = (s: Q) => s.sub(a0).div(alpha);
+              const D = (s: Q) =>
+                at(B, kOf(s)).mul(at(B, kOf(s))).sub(four.mul(s).mul(at(C, kOf(s)))).div(alpha.mul(alpha));
+              const [d2, d1, d0] = fit((u: Q) => D(u.mul(alpha)));
+              const abs1 = d1.cmp(Qn(0)) < 0 ? d1.neg() : d1;
+              key = `t ${d2} ${abs1} ${d0}`;
+            }
+          } catch {
+            continue;
+          }
+          const who = `${f.high.spec.key}#${v + 1} ${math}`;
+          key = `${f.high.lesson} ${ASKS[f.high.spec.key] ?? f.high.spec.key} ${key}`;
+          const seen = owner.get(key);
+          if (seen && !seen.startsWith(`${f.high.spec.key}#${v + 1} `)) clash.push(`${seen} = ${who}`);
+          else owner.set(key, who);
+        }
+      }
+    expect(clash).toEqual([]);
+  });
   it("다른 유형과 같은 이차식을 발문에 쓰지 않는다", () => {
     const owner = new Map<string, string>();
     for (const f of families)
@@ -271,7 +339,7 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
       const wrong = 2 * h + p + q + (p * q + h * h);
       expect(wrong, `${h} ${p} ${q}`).not.toBe(right);
     }
-    // 두 계수의 곱: 꼭짓점이 범위 안이면 끝값, 범위 밖이면 꼭짓점의 값이 정답과 다르다.
+    // 두 계수의 곱: 꼭짓점이 늘 범위 밖이다(안이면 «모든 실수에서 0 이상»이 놀게 된다). 꼭짓점의 값은 정답과 다르다.
     const prod = specOf("product-of-coefficients-maximum-written");
     for (const [s, t] of prod.args as [number, number][]) {
       // b = t - s^2 - s a, ab = -s a^2 + (t - s^2) a, D = a^2 + 4 s a - 4 (t - s^2) <= 0
@@ -280,12 +348,49 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
       const ab = (a: number) => -s * a * a + (t - s * s) * a;
       const top = (t - s * s) / (2 * s);
       const inside = top > lo && top < hi;
+      expect(inside, `꼭짓점이 범위 안: ${s} ${t}`).toBe(false);
       const best = inside ? ab(top) : Math.max(ab(lo), ab(hi));
       expect(prod.make(s, t).answer, `${s} ${t}`).toContain(
         Number.isInteger(best) ? String(best) : "dfrac",
       );
       const error = inside ? Math.max(ab(lo), ab(hi)) : ab(top);
       expect(Math.abs(error - best), `${s} ${t}`).toBeGreaterThan(1e-9);
+    }
+  });
+  it("HC10228 역수 계수 유형: 오답의 해설대로 다시 풀면 그 오답이 나온다", () => {
+    // 해가 p ≤ x ≤ q 인 ax^2+bx+c ≥ 0 에서 a=-1 로 두면 b=p+q, c=-pq. 정수 x 마다 부호만 정확히 본다(p=pn/pd, pd>0).
+    const s = specOf("reciprocal-coefficients-integer-sum");
+    const xs = Array.from({ length: 121 }, (_, i) => i - 60);
+    const sign = (v: number) => Math.sign(v);
+    for (const a of s.args as number[][]) {
+      const [form, pn, pd, qn, qd] = a;
+      const strict = form === 0;
+      // 바른 식 cx^2-bx+a = -(px+1)(qx+1)
+      const right = (x: number) => -sign((pn * x + pd) * (qn * x + qd));
+      const holds = (g: (x: number) => number, rel: "<" | "<=" | ">=" | ">") => (x: number) =>
+        rel === "<" ? g(x) < 0 : rel === "<=" ? g(x) <= 0 : rel === ">=" ? g(x) >= 0 : g(x) > 0;
+      const relOf = (flip: boolean) => (strict !== flip ? "<" : ">=") as "<" | ">=";
+      const flipped = (flip: boolean) => (strict ? (flip ? "<=" : "<") : flip ? ">" : ">=") as "<" | "<=" | ">=" | ">";
+      const sumBy = (ok: (x: number) => boolean) => xs.filter(ok).reduce((t, x) => t + x, 0);
+      const mirror = (x: number) => right(-x);
+      const cases: readonly (readonly [RegExp, () => number])[] = [
+        [/대신 \$bx\$로 계산하여/, () => sumBy(holds(mirror, relOf(false)))],
+        [/대신 \$bx\$로 계산하고/, () => sumBy(holds(mirror, flipped(true)))],
+        [/^등호가/, () => sumBy(holds(right, flipped(true)))],
+        [/처음 해/, () => sumBy((x) => (pd * x - pn) * (qd * x - qn) <= 0)],
+        [/역수를 구하면서/, () => sumBy(holds(mirror, relOf(false)))],
+        [/역수를 취하지 않고/, () => sumBy((x) => (pd * x + pn) * (qd * x + qn) <= 0)],
+        [/개수를/, () => xs.filter(holds(right, relOf(false))).length],
+      ];
+      const made = s.make(...a);
+      expect(made.answer, `${a}`).toBe(`$${sumBy(holds(right, relOf(false)))}$`);
+      for (const [shown, why] of made.wrong as [string, string][]) {
+        const hit = cases.find(([re]) => re.test(why));
+        expect(hit, `${a} ${why}`).toBeTruthy();
+        expect(String(hit![1]()), `${a} ${why}`).toBe(String(shown));
+        const empty = /합을 \$0\$으로/.test(why);
+        if (empty) expect(String(shown), `${a} ${why}`).toBe("0");
+      }
     }
   });
   it("HC10228 응용: 꼭짓점이 범위의 끝보다 위이면 오류는 거꾸로 푼 범위로 적는다", () => {

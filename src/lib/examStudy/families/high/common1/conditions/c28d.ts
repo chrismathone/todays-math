@@ -28,6 +28,20 @@ function monicFrom(p: string, q: string): [Q, Q] {
   return [a, b];
 }
 
+/** 상수항을 c0 으로 잘못 정리했을 때 (m+S)^2 < 4c0 (또는 ≤) 인 정수 m 의 합. 없으면 NaN */
+function badConst(c0: number, S: number, strict: boolean) {
+  let s = 0;
+  let count = 0;
+  for (let m = -200; m <= 200; m++) {
+    const d = (m + S) ** 2 - 4 * c0;
+    if (strict ? d < 0 : d <= 0) {
+      s += m;
+      count++;
+    }
+  }
+  return count ? s : NaN;
+}
+
 /* ── 심화중 1: 순서쌍 세기 ── */
 
 /** 일차항의 계수 2m, 부등호가 등호를 포함하는가 */
@@ -36,6 +50,7 @@ const PAIRS: readonly (readonly [m: number, strict: boolean])[] = [
   [1, false],
   [2, true],
   [-2, false],
+  [3, false],
 ];
 const pairsPoly = (m: number) => `x^2${m > 0 ? "+" : "-"}${abs(2 * m) === 1 ? "" : abs(2 * m)}ax+b`;
 /** b > c a^2 (또는 b ≥ c a^2) 인 정수 a, N 이하의 자연수 b 의 순서쌍의 개수. aFrom 보다 작은 a 는 세지 않는다. */
@@ -68,7 +83,7 @@ export const c28d: readonly HighSpec[] = [
       [0, 10, 1],
       [1, 8, 2],
       [2, 20, 0],
-      [1, 12, 3],
+      [4, 20, 3],
       [3, 17, 4],
     ] as [form: number, N: number, under: number][],
     make(form: number, N: number, under: number) {
@@ -76,8 +91,10 @@ export const c28d: readonly HighSpec[] = [
       const c = m * m;
       const v = pairsCount(c, strict, N);
       const top = Math.floor(Math.sqrt((N - (strict ? 1 : 0)) / c) + 1e-9);
-      const per = (a: number) => (strict ? N - c * a * a : N - c * a * a + 1);
+      // b 는 자연수이므로 a=0 이면 등호가 있어도 b=1 부터 센다.
+      const per = (a: number) => (a === 0 ? N : strict ? N - c * a * a : N - c * a * a + 1);
       const rows = Array.from({ length: top + 1 }, (_, a) => a);
+      need(rows.reduce((s, a) => s + (a ? 2 : 1) * per(a), 0) === v, "해설에 적은 개수의 합이 정답과 다릅니다.");
       const listed = rows
         .map((a) => (a ? `$a=\\pm ${a}$이면 $${per(a)}\\times 2=${2 * per(a)}$개` : `$a=0$이면 $${per(0)}$개`))
         .join(", ");
@@ -85,12 +102,13 @@ export const c28d: readonly HighSpec[] = [
         [pairsCount(c, !strict, N), strict ? "판별식이 $0$인 경우까지 넣어 $b\\ge " + (c === 1 ? "" : c) + "a^2$으로 세었다." : "판별식이 $0$인 경우를 빼고 $b>" + (c === 1 ? "" : c) + "a^2$으로 세었다."],
         [pairsCount(c, strict, N, 0), "$a$가 음수인 경우를 빠뜨렸다."],
         [pairsCount(c, strict, N, 1) * 2, "$a=0$인 경우를 빠뜨렸다."],
-        [pairsCount(abs(m), strict, N), "판별식을 세울 때 일차항의 계수의 절반을 제곱하지 않았다."],
+        [pairsCount(abs(m), strict, N), `$\\dfrac{D}{4}$를 세울 때 $(${abs(m)}a)^2$을 $${abs(m)}a^2$으로 계산하였다.`],
         [pairsCount(4 * c, strict, N), "판별식 $D$를 $4$로 나누지 않고 $b$와 비교하였다."],
         [pairsCount(c, strict, N, 1), "$a$를 자연수로만 보았다."],
-        [strict ? NaN : v + 1, "자연수 $b$에 $0$까지 넣어 세었다."],
-        [pairsCount(c, strict, N + 1), `$b$를 $${N}$ 이하가 아니라 $${N + 1}$ 이하로 세었다.`],
         [(2 * top + 1) * N, "$a$의 범위만 구하고 그 $a$마다 $b$는 모두 된다고 보았다."],
+        [2 * top + 1, "$b$의 값마다 개수를 세지 않고 정수 $a$의 개수만 구하였다."],
+        [v + per(0), "$a=0$인 경우도 $a=\\pm 0$으로 보아 두 번 세었다."],
+        [strict ? NaN : v + 1, "$a=0$일 때 $b\\ge 0$에서 자연수가 아닌 $b=0$까지 세었다."],
       ].map(([w, why]) => [w === v || w === 0 ? NaN : (w as number), why as string]);
       return {
         branch: strict ? "0보다 크다, 등호 없음" : "0 이상, 등호 포함",
@@ -135,8 +153,8 @@ export const c28d: readonly HighSpec[] = [
       "이차항의 계수가 $1$인 이차함수 $f(x)$에 대하여 이차부등식 $f(x)<0$의 해가 $@<x<@$이다. 모든 실수 $x$에 대하여 부등식 $f(x)>@$이 성립하도록 하는 모든 정수 $m$의 값의 합은?",
     ],
     args: [
-      [0, -2, 4, -17, 0],
-      [1, 1, 3, -1, 1],
+      [0, -2, 4, -17, 1],
+      [1, 1, 3, -1, 0],
       [0, -3, 1, -7, 3],
       [1, 2, 5, 1, 2],
       [0, -4, -1, -12, 4],
@@ -161,8 +179,12 @@ export const c28d: readonly HighSpec[] = [
         [cnt, "정수 $m$의 값의 합 대신 개수를 구하였다."],
         [lo + hi, "정수 $m$의 값을 모두 더하지 않고 범위의 두 끝만 더하였다."],
         [(4 * t + (strict ? 1 : -1)) * S, "일차항의 계수의 부호를 바꾸고 판별식이 $0$인 끝의 판단도 거꾸로 하였다."],
-        strict ? [v + lo, `판별식이 $0$인 끝 가운데 $m=${lo}$를 넣었다.`] : [v - lo, `범위의 왼쪽 끝 $m=${lo}$를 빠뜨리고 더하였다.`],
-        strict ? [v + hi, `판별식이 $0$인 끝 가운데 $m=${hi}$를 넣었다.`] : [v - hi, `범위의 오른쪽 끝 $m=${hi}$를 빠뜨리고 더하였다.`],
+        [(2 * t + (strict ? 1 : -1)) * -S, `판별식 $D$를 세울 때 상수항에 $4$를 곱하지 않았고, 판별식이 $0$인 끝의 판단도 거꾸로 하였다.`],
+        [
+          (8 * t * t + (strict ? -1 : 1)) * -S,
+          `$(m${S >= 0 ? "+" : "-"}${abs(S)})^2${strict ? "<" : "\\le "}${4 * t * t}$에서 제곱근을 구하지 않고 $-${4 * t * t}${strict ? "<" : "\\le "}m${S >= 0 ? "+" : "-"}${abs(S)}${strict ? "<" : "\\le "}${4 * t * t}$로 보았다.`,
+        ],
+        [badConst(Pq + nn, S, strict),`$f(x)-(${line})$의 상수항을 $${Pq}+${nn < 0 ? `(${nn})` : nn}=${Pq + nn}$로 잘못 정리하였다.`],
       ];
       return {
         branch: strict ? "0보다 크다, 끝을 뺌" : "0 이상, 끝을 넣음",
@@ -217,8 +239,8 @@ export const c28d: readonly HighSpec[] = [
       [0, 1, 6, 0],
       [1, 1, -8, 3],
       [0, 2, -4, 0],
-      [1, 1, 12, -5],
-      [0, 3, -12, 4],
+      [1, 1, -16, 9],
+      [0, 4, -12, 4],
     ] as [form: number, cb: number, ca: number, c0: number][],
     make(form: number, cb: number, ca: number, c0: number) {
       const s = form ? 4 : 1;
@@ -329,8 +351,8 @@ export const c28d: readonly HighSpec[] = [
       [1, -1],
       [2, -3],
       [-1, 2],
-      [3, 1],
-      [-2, 1],
+      [3, -1],
+      [-2, -1],
     ] as [m: number, nn: number][],
     make(m: number, nn: number) {
       const K = P.v("k");
@@ -364,7 +386,7 @@ export const c28d: readonly HighSpec[] = [
           [
             `$${d4.tex}<0$에서 $${keep}$이고, 이 범위에서 $${A.tex}=(${lin})(${linK(1, -nn)})>0$이므로 이차항의 계수도 양수이다. 곧 $${keep}$이다.`,
             "판별식의 조건은 풀었으나 이차항의 계수가 양수인지 확인하지 못했다.",
-            `$${keep}$인 $k$의 값을 하나 넣어 이차항의 계수의 부호를 확인해도 된다.`,
+            `판별식의 조건에서 $${A.tex}>${sqT(m, "k")}\\ge 0$이므로 이차항의 계수가 양수라고 해도 된다. 값을 넣어 확인하면 그 범위에서 계수가 $0$이 아님도 밝힌다.`,
             `$${A.tex}>0$의 범위만 답으로 하였다.`,
           ],
           `이 범위에 조건에 맞는 $k=${m}$를 합하면 구하는 범위는 ${ans}이다.`,
@@ -401,15 +423,17 @@ export const c28d: readonly HighSpec[] = [
       "$x$에 대한 부등식 $@\\le 0$의 해가 오직 하나일 때, 그 해를 구하고 그 과정을 서술하시오.",
       "$x$에 대한 부등식 $@\\ge 0$의 해가 오직 하나일 때, 그 해를 구하고 그 과정을 서술하시오.",
     ],
+    // 다섯째 값은 상수항의 k의 계수(없으면 2). 이차항의 계수를 t 로 놓은 판별식의 꼴이 문항마다,
+    // 그리고 letter-leading-single-solution-value 의 다섯 문항과도 다르다.
     args: [
-      [0, -1, -3, -3],
-      [1, 1, -2, -12],
-      [0, -1, 1, 5],
-      [1, -2, 1, 10],
-      [0, -3, 1, -4],
-    ] as [form: number, u: number, v: number, w: number][],
-    make(form: number, u: number, v: number, w: number) {
-      const [A, B, C]: Co[] = [[1, 1, u], [-2, 1, v], [1, 2, w]];
+      [0, 1, 5, 1, 5],
+      [1, -2, 0, -6, 5],
+      [0, -2, 4, 1, 4],
+      [1, -3, 3, 17, 3],
+      [0, -2, -6, 3],
+    ] as [form: number, u: number, v: number, w: number, g?: number][],
+    make(form: number, u: number, v: number, w: number, g = 2) {
+      const [A, B, C]: Co[] = [[1, 1, u], [-2, 1, v], [1, g, w]];
       const up = form === 0;
       need(v !== u, "이차항의 계수가 0일 때 일차식이 아닙니다.");
       const d = discOf(A, B, C);
@@ -439,21 +463,21 @@ export const c28d: readonly HighSpec[] = [
         steps: [
           `이차항의 계수 $${linK(1, u)}$가 $0$인 경우와 아닌 경우로 나눈다.`,
           [
-            `$k=${-u}$이면 부등식은 $${polyT([s0, c0])}${rel}0$, 곧 $x${solves ? "\\le " : "\\ge "}${ft(root)}$이 되어 해가 무수히 많으므로 조건에 맞지 않는다.`,
-            "이차항의 계수가 $0$인 경우를 따로 살폈으나 그때 해가 몇 개인지 판단하지 못했다.",
-            `$k=${-u}$일 때의 일차부등식의 해에 $x=${ft(root + (solves ? -1 : 1))}$, $x=${ft(root + (solves ? -2 : 2))}$가 모두 들어감을 보여도 된다.`,
-            `$k=${-u}$이면 이차부등식이 아니라는 까닭만으로 빼고 해의 개수를 따지지 않았다.`,
+            `$k=${-u}$이면 $${polyT([s0, c0])}${rel}0$, 곧 $x${solves ? "\\le " : "\\ge "}${ft(root)}$이어서 해가 무수히 많으므로 맞지 않는다.`,
+            "이차항의 계수가 $0$인 경우를 살폈으나 해의 개수를 판단하지 못했다.",
+            `$k=${-u}$일 때 $x=${ft(root + (solves ? -1 : 1))}$, $x=${ft(root + (solves ? -2 : 2))}$에서 모두 성립함을 보여도 된다.`,
+            `$k=${-u}$을 이차부등식이 아니라는 까닭만으로 뺐다(답은 같아도 이 기준만 깎는다).`,
           ],
           `$k\\ne ${-u}$이면 해가 오직 하나이려면 그래프가 $x$축에 접해야 하므로 판별식 $D$가 $D=0$이어야 한다.`,
           [
             `$${d.name}=${d.raw}=${d.tex}=0$, 곧 $${factorK(d.poly)}=0$이므로 $k=${rs[0]}$ 또는 $k=${rs[1]}$이다.`,
-            "그래프가 $x$축에 접해야 함은 밝혔으나 판별식으로 $k$의 값을 구하지 못했다.",
+            "접해야 함은 밝혔으나 판별식으로 $k$의 값을 구하지 못했다.",
             "좌변을 완전제곱식으로 고쳐 꼭짓점의 $y$좌표가 $0$일 조건으로 구해도 된다.",
             "해가 하나뿐일 조건을 판별식이 음수일 때로 보았다.",
           ],
           [
-            `$k=${bad}$이면 좌변이 $${lead(ba)}${sqT(hb)}$이 되어 모든 실수 $x$에서 성립하고, $k=${k}$이면 좌변이 $${lead(ga)}${sqT(h)}$이 되어 $x=${ft(h)}$일 때만 성립한다.`,
-            "판별식이 $0$인 $k$ 두 개를 구했으나 어느 것이 조건에 맞는지 가리지 못했다.",
+            `$k=${bad}$이면 좌변이 $${lead(ba)}${sqT(hb)}$이어서 모든 실수 $x$에서, $k=${k}$이면 $${lead(ga)}${sqT(h)}$이어서 $x=${ft(h)}$에서만 성립한다.`,
+            "판별식이 $0$인 두 $k$를 구했으나 맞는 것을 가리지 못했다.",
             `이차항의 계수의 부호로 그래프가 ${up ? "아래로" : "위로"} 볼록한 $k=${k}$를 먼저 골라도 된다.`,
             `$k=${bad}$일 때도 해가 하나뿐이라고 보아 $x=${ft(hb)}$도 답에 넣었다.`,
           ],

@@ -136,15 +136,15 @@ export const c28e: readonly HighSpec[] = [
       const arg = c > 0 ? `|x|+${c}` : `|x|-${-c}`;
       const one = lo < 0;
       const wrongs: [number, string][] = [
-        [countIn((x) => x >= 0 && inside(x)), "$x$가 음수인 경우를 빠뜨렸다."],
-        [countIn((x) => inside(x)), "$|x|$를 $x$로 보고 풀었다."],
-        [countIn((x) => abs(x) > p + c && abs(x) < q + c), `$|x|$에 $${abs(c)}$를 ${c > 0 ? "빼야" : "더해야"} 하는데 거꾸로 하였다.`],
-        [countIn((x) => abs(x) >= lo && abs(x) <= hi), "범위의 끝까지 넣었다."],
+        [countIn((x) => x >= 0 && inside(x)), `$${lo}<|x|<${hi}$를 $x$의 범위로 바꿀 때 $x\\ge 0$인 쪽만 세고 $x$가 음수인 쪽을 빠뜨렸다.`],
+        [countIn((x) => inside(x)), `$${lo}<|x|<${hi}$에서 절댓값 기호를 그냥 떼어 $${lo}<x<${hi}$로 풀었다.`],
+        [countIn((x) => abs(x) > p + c && abs(x) < q + c), `$${p}<${arg}<${q}$의 각 변에서 $${abs(c)}$를 ${c > 0 ? "빼야 하는데 더하여" : "더해야 하는데 빼어"} $${p + c}<|x|<${q + c}$로 풀었다.`],
+        [countIn((x) => abs(x) >= lo && abs(x) <= hi), `$f(x)<0$의 범위에 등호를 붙여 $${lo}\\le |x|\\le ${hi}$로 풀었다.`],
         one
-          ? [2 * countIn((x) => x >= 0 && inside(x)), "$x=0$을 양수 쪽과 음수 쪽에서 두 번 세었다."]
+          ? [2 * countIn((x) => x >= 0 && inside(x)), `$x\\ge 0$인 쪽에서 센 정수를 두 배 하여 $x=0$을 두 번 세었다.`]
           : [countIn((x) => abs(x) < hi), `$|x|>${lo}$를 빠뜨리고 $|x|<${hi}$만 풀었다.`],
         [countIn((x) => abs(x) > p && abs(x) < q), `$${arg}$ 대신 $|x|$를 넣어 $${p}<|x|<${q}$로 풀었다.`],
-        [countIn((x) => abs(x) > lo && abs(x) <= hi), `범위의 오른쪽 끝 $|x|=${hi}$까지 넣었다.`],
+        [countIn((x) => abs(x) > lo && abs(x) <= hi), `오른쪽 부등호에만 등호를 붙여 $${lo}<|x|\\le ${hi}$로 풀었다.`],
       ];
       need(wrongs.every(([w]) => w !== v), "틀린 풀이가 우연히 답을 냅니다.");
       return {
@@ -236,14 +236,14 @@ export const c28e: readonly HighSpec[] = [
     key: "solution-and-value-then-above-line-minimum",
     format: "단답형",
     difficulty: "심화상",
-    title: "해와 함숫값으로 정한 이차함수가 직선보다 늘 위에 있도록 하는 k의 최솟값",
+    title: "해와 함숫값으로 정한 이차함수가 직선보다 늘 위에 있도록 하는 정수 k의 최솟값",
     ability: "problem_solving",
-    plan: "주어진 해로 이차함수를 두 근의 꼴로 놓고 함숫값으로 이차항의 계수를 정한 뒤, 직선과의 차가 모든 실수에서 0 이상일 조건을 판별식으로 세운다.",
-    why: "해에서 식의 꼴을, 함숫값에서 계수를 정하는 두 단계 뒤에 다시 판별식으로 조건을 세워야 한다.",
+    plan: "주어진 해로 이차함수를 두 근의 꼴로 놓고 함숫값으로 이차항의 계수를 정한 뒤, 직선과의 차가 모든 실수에서 양수일 조건을 판별식으로 세우고 판별식이 0인 끝을 넣을지 따져 정수를 고른다.",
+    why: "해에서 식의 꼴을, 함숫값에서 계수를 정한 뒤 판별식으로 조건을 세우고, 접하는 끝에서 부등식이 성립하지 않음을 따져 정수의 최솟값을 정해야 한다.",
     concepts: [3, 1],
     pre: [SOLVE_QUAD, DISCRIMINANT],
     prompt:
-      "이차함수 $f(x)$에 대하여 이차부등식 $f(x)<0$의 해가 $@<x<@$이고 $f(0)=@$이다. 모든 실수 $x$에 대하여 부등식 $f(x)\\ge @$이 성립하도록 하는 실수 $k$의 최솟값을 구하시오.",
+      "이차함수 $f(x)$에 대하여 이차부등식 $f(x)<0$의 해가 $@<x<@$이고 $f(0)=@$이다. 모든 실수 $x$에 대하여 부등식 $f(x)>@$이 성립하도록 하는 정수 $k$의 최솟값을 구하시오.",
     args: [
       [-1, 3, -6, 4],
       [1, 4, 8, 2],
@@ -258,20 +258,23 @@ export const c28e: readonly HighSpec[] = [
       const F = P.coef([a, -a * (p + q), a * p * q]);
       const B = -a * (p + q) - m;
       const C0 = a * p * q;
-      // a x^2 + B x + C0 + k ≥ 0, D = B^2 - 4a(C0 + k) ≤ 0
+      // a x^2 + B x + C0 + k > 0, D = B^2 - 4a(C0 + k) < 0
       const v = (B * B) / (4 * a) - C0;
+      const ans = Number.isInteger(v) ? v + 1 : Math.ceil(v);
       const aT = ft(a);
       const diff = `${a === 1 ? "" : aT}x^2${B ? polyT([B, 0]).startsWith("-") ? polyT([B, 0]) : `+${polyT([B, 0])}` : ""}${C0 > 0 ? "+" : C0 < 0 ? "-" : ""}${C0 ? abs(C0) : ""}+k`;
       return {
-        branch: Number.isInteger(v) ? "끝값이 정수" : "끝값이 분수",
+        branch: Number.isInteger(v) ? "끝값이 정수, 끝을 뺌" : "끝값이 분수",
         slots: [p, q, f0, line],
-        answer: `$${ft(v)}$`,
+        answer: `$${ans}$`,
         steps: [
-          `$f(x)<0$의 해가 $${p}<x<${q}$이므로 $f(x)=a${pairX(p, q)}$ $(a>0)$로 놓을 수 있다.`,
+          `$f(x)<0$의 해가 $${p}<x<${q}$이므로 $a>0$인 $a$에 대하여 $f(x)=a${pairX(p, q)}$로 놓을 수 있다.`,
           `$f(0)=${p * q}a=${f0}$에서 $a=${aT}$이므로 $f(x)=${F.tex}$이다.`,
-          `$f(x)-(${line})=${diff}$가 모든 실수 $x$에 대하여 $0$ 이상이려면 이차항의 계수가 양수이므로 판별식 $D$가 $D\\le 0$이어야 한다.`,
-          `$D=${B < 0 ? `(${B})` : B}^2-4\\times ${a === 1 ? "" : `${aT}\\times `}(${C0}+k)\\le 0$에서 $k\\ge ${ft(v)}$이다.`.replace("4\\times (", "4(").replace("(0+k)", "k"),
-          `따라서 $k$의 최솟값은 $${ft(v)}$이다.`,
+          `$f(x)-(${line})=${diff}$가 모든 실수 $x$에 대하여 양수이려면 이차항의 계수가 양수이므로 판별식 $D$가 $D<0$이어야 한다.`,
+          `$D=${B < 0 ? `(${B})` : B}^2-4\\times ${a === 1 ? "" : `${aT}\\times `}(${C0}+k)<0$에서 $k>${ft(v)}$이다.`.replace("4\\times (", "4(").replace("(0+k)", "k"),
+          Number.isInteger(v)
+            ? `$k=${v}$이면 판별식이 $0$이 되어 $y=f(x)$의 그래프가 직선에 접하고, 접하는 점에서 두 값이 같아 부등식이 성립하지 않는다. 따라서 정수 $k$의 최솟값은 $${ans}$이다.`
+            : `$k>${ft(v)}$인 정수 가운데 가장 작은 것은 $${ans}$이므로 정수 $k$의 최솟값은 $${ans}$이다.`,
         ],
       };
     },
@@ -281,9 +284,12 @@ export const c28e: readonly HighSpec[] = [
       const f = times(base, rat(a));
       need(regionText(xSet(`${polyText(f)}<0`), "x") === `$${p}<x<${q}$`, "주어진 해와 다릅니다.");
       const g = minus(f, E(String(line)));
-      const ps = kRegionOf(g, "\\ge", (s) => s === "all", true, "k");
-      need(ps.length === 1 && ps[0].lo !== null && ps[0].hi === null && ps[0].loIn, "최솟값이 없습니다.");
-      return res(rat(ps[0].lo!), [f]);
+      const ps = kRegionOf(g, ">", (s) => s === "all", true, "k");
+      need(ps.length === 1 && ps[0].lo !== null && ps[0].hi === null && !ps[0].loIn, "끝이 열린 반직선이 아닙니다.");
+      const lo = ps[0].lo!;
+      // lo 보다 큰 가장 작은 정수
+      const fl = lo.n / lo.d - (lo.n % lo.d < BigInt(0) ? BigInt(1) : BigInt(0));
+      return res(n(Number(fl) + 1), [f], [rat(lo)]);
     },
   }),
   spec({
@@ -298,12 +304,13 @@ export const c28e: readonly HighSpec[] = [
     pre: [DISCRIMINANT, MINIMUM],
     prompt:
       "이차함수 $f(x)=x^2+ax+b$가 모든 실수 $x$에 대하여 $f(x)\\ge 0$을 만족시키고 $f(@)=@$일 때, $ab$의 최댓값을 구하고, 그 과정을 서술하시오. (단, $a$, $b$는 실수이다.)",
+    // 꼭짓점이 늘 범위 밖에 오게 고른다. 안에 있으면 판별식의 조건 없이 꼭짓점의 값이 답이 된다.
     args: [
-      [1, 4],
-      [3, 16],
+      [1, 16],
       [2, 1],
       [3, 1],
-      [2, 9],
+      [2, 49],
+      [5, 4],
     ] as [s: number, t: number][],
     make(s: number, t: number) {
       const A = P.v("a");
@@ -314,12 +321,13 @@ export const c28e: readonly HighSpec[] = [
       const [g2, g1] = [g.at("a", 2).n, g.at("a", 1).n];
       const a0 = -g1 / (2 * g2);
       const inside = a0 >= r1 - 1e-9 && a0 <= r2 + 1e-9;
-      const best = inside ? a0 : abs(a0 - r1) < abs(a0 - r2) ? r1 : r2;
+      need(!inside, "꼭짓점이 범위 안에 있으면 판별식의 조건을 쓰지 않아도 답이 나옵니다.");
+      const best = abs(a0 - r1) < abs(a0 - r2) ? r1 : r2;
       const v = g2 * best * best + g1 * best;
       const top = g2 * a0 * a0 + g1 * a0;
       const sq = `${g2 === -1 ? "-" : g2}${sqT(a0, "a")}`;
       return {
-        branch: inside ? "꼭짓점이 범위 안" : "꼭짓점이 범위 밖",
+        branch: best < 0 ? "꼭짓점이 범위 밖, 음수인 끝" : "꼭짓점이 범위 밖, 양수인 끝",
         slots: [s, t],
         answer: `$${ft(v)}$`,
         steps: [
@@ -327,20 +335,20 @@ export const c28e: readonly HighSpec[] = [
             `$f(${s})=${s * s}${s === 1 ? "+a" : `+${s}a`}+b=${t}$이므로 $b=${bA.tex}$이다.`,
             "$f(" + s + ")$의 값을 식으로 세웠으나 $b$를 $a$의 식으로 나타내지 못했다.",
             `$b$ 대신 $a$를 $b$의 식으로 나타내어 풀어도 된다.`,
-            `$f(${s})$를 $${s}+a+b$로 계산하여 $b$를 잘못 나타냈다.`,
+            `$f(${s})$에서 $${s * s}$을 빠뜨려 $${s === 1 ? "" : s}a+b=${t}$로 놓았다.`,
           ],
           `$f(x)$의 이차항의 계수가 $1$로 양수이므로, 모든 실수 $x$에 대하여 $f(x)\\ge 0$이려면 $y=f(x)$의 그래프가 $x$축과 만나지 않거나 접해야 한다.`,
           [
             `곧 판별식 $D$가 $D\\le 0$이어야 하므로 $D=a^2-4b=${disc.tex}\\le 0$이고, 좌변을 인수분해하면 $${factorK(disc, "a")}\\le 0$이므로 $${rangeT([r1, true], [r2, true], "a")}$이다.`,
             "판별식의 조건은 세웠으나 $a$의 범위를 구하지 못했다.",
             "$f(x)$를 완전제곱식으로 고쳐 꼭짓점의 $y$좌표가 $0$ 이상일 조건으로 세워도 된다.",
-            inside ? "판별식의 조건을 $D\\ge 0$으로 거꾸로 세웠다." : "판별식의 조건을 $D<0$으로 세워 범위의 끝을 뺐다.",
+            "판별식의 조건을 $D<0$으로 세워 범위의 끝을 뺐다.",
           ],
           [
-            `$ab=a(${bA.tex})=${g.tex}=${sq}${top < 0 ? "" : "+"}${ft(top)}$이므로 $ab$는 $a=${ft(a0)}$에서 멀어질수록 작아진다. ${inside ? `$a=${ft(a0)}$${after(a0)} $${rangeT([r1, true], [r2, true], "a")}$에 들어 있으므로 $a=${ft(a0)}$일 때 가장 크다.` : `$a=${ft(a0)}$${after(a0)} $${rangeT([r1, true], [r2, true], "a")}$의 ${a0 > r2 ? "오른쪽" : "왼쪽"} 밖에 있으므로 범위의 ${a0 > r2 ? "오른쪽" : "왼쪽"} 끝 $a=${best}$일 때 가장 크다.`}`,
+            `$ab=a(${bA.tex})=${g.tex}=${sq}${top < 0 ? "" : "+"}${ft(top)}$이므로 $ab$는 $a=${ft(a0)}$에서 멀어질수록 작아진다. $a=${ft(a0)}$${after(a0)} $${rangeT([r1, true], [r2, true], "a")}$의 ${a0 > r2 ? "오른쪽" : "왼쪽"} 밖에 있으므로 범위의 ${a0 > r2 ? "오른쪽" : "왼쪽"} 끝 $a=${best}$일 때 가장 크다.`,
             "$ab$를 $a$의 이차식으로 나타냈으나 범위 안에서 가장 큰 값을 찾지 못했다.",
-            `범위의 두 끝과 꼭짓점에서 $ab$의 값을 모두 구해 견주어도 된다.`,
-            inside ? "범위의 끝에서 가장 크다고 보았다." : `범위를 생각하지 않고 꼭짓점의 값 $${ft(top)}$${after(top, "을를")} 답으로 하였다.`,
+            "꼭짓점이 범위 밖임을 확인하고 범위의 두 끝에서의 $ab$의 값만 견주어도 된다.",
+            `범위를 생각하지 않고 꼭짓점의 값 $${ft(top)}$${after(top, "을를")} 답으로 하였다.`,
           ],
           `따라서 $ab$의 최댓값은 $${ft(v)}$이다.`,
         ],
@@ -399,6 +407,7 @@ export const c28e: readonly HighSpec[] = [
       const quad = `k^2+(${lin})k+${con}`;
       const target = P.v("k").minus(p).times(P.v("k").minus(q));
       const pairK = `(k${p > 0 ? "-" : "+"}${abs(p)})(k${q > 0 ? "-" : "+"}${abs(q)})`.replace("(k+0)", "k").replace("(k-0)", "k");
+      const pairFlip = `(k${p < 0 ? "-" : "+"}${abs(p)})(k${q < 0 ? "-" : "+"}${abs(q)})`.replace("(k+0)", "k").replace("(k-0)", "k");
       const wa = p * q !== 0 && after(p * q) === "이" ? "과" : "와";
       return {
         branch: strict ? "0보다 크다, 끝을 뺀 범위" : "0 이상, 끝을 넣은 범위",
@@ -410,20 +419,20 @@ export const c28e: readonly HighSpec[] = [
           [
             `$\\dfrac{D}{4}=(${kh.tex})^2-(2k^2+ak+b)=${d4}${rel}0$이므로 양변에 $-1$을 곱하면 $${quad}${flip}0$이다.`,
             "판별식의 조건은 세웠으나 $k$에 대한 이차부등식으로 정리하지 못했다.",
-            "$\\dfrac{D}{4}$를 $k$의 이차식으로 쓰고 그 그래프가 아래로 볼록하도록 양변에 $-1$을 곱해도 된다.",
-            "양변에 $-1$을 곱하면서 부등호의 방향을 바꾸지 않았다.",
+            `$4$로 나누지 않은 판별식 $D=4(${kh.tex})^2-4(2k^2+ak+b)$에서 시작하여 양변을 $-4$로 나누어 정리해도 된다.`,
+            `$\\dfrac{D}{4}$의 괄호를 풀면서 $b$의 부호를 바꾸지 않아 $k^2+(${lin})k-b-${h * h}${flip}0$으로 놓았다.`,
           ],
           [
             `이차항의 계수가 $1$인 이 부등식의 해가 ${strict ? `$k<${p}$ 또는 $k>${q}$` : `$k\\le ${p}$ 또는 $k\\ge ${q}$`}이므로 좌변은 $${pairK}=${target.tex}$${wa} 같아야 한다.`,
             "해의 범위를 보고 이차식이 두 끝을 근으로 가져야 함은 밝혔으나 식으로 나타내지 못했다.",
             `$k=${p}$, $k=${q}$를 $k$에 대한 이차방정식 $${quad}=0$에 넣은 두 식을 연립해도 된다.`,
-            `범위의 끝 $k=${p}$, $k=${q}$를 두 근의 부호를 바꾸어 읽었다.`,
+            `좌변을 $${pairFlip}$로 놓았다.`,
           ],
           [
             `계수를 견주면 $${lin}=${-(p + q)}$, $${con}=${p * q}$이므로 $a=${a}$, $b=${b}$이다.`,
             "계수를 견주는 식을 세웠으나 $a$, $b$의 값을 구하지 못했다.",
             "두 식에서 $a$, $b$를 차례로 구해도 된다.",
-            "일차항의 계수를 견줄 때 부호를 바꾸지 않았다.",
+            `일차항의 계수를 견줄 때 $${lin}=${p + q}$로 놓았다.`,
           ],
           `따라서 $a+b=${a + b}$이다.`,
         ],

@@ -334,3 +334,71 @@ export const chosenOf = (truths: readonly boolean[]) => {
 /** 범위 조각들이 같은가 */
 export const samePieces = (a: readonly Piece[], b: readonly Piece[]) =>
   regionText(a, "t") === regionText(b, "t");
+
+/* ── 정해진 범위의 x (HC10229) ─────────────────────────────────────────── */
+
+/** 발문의 x 의 범위. 끝이 null 이면 그쪽으로 끝없다. */
+export type Span = Piece;
+/** «$0\le x\le 3$», «$-1<x<2$», «$x\ge 1$» 를 읽는다. */
+export function spanOf(text: string, x = "x"): Span {
+  const t = text.replace(/\$/g, "").replace(/\s/g, "").replace(/\\le/g, "≤").replace(/\\ge/g, "≥");
+  const num = (s: string) => {
+    const f = /^(-?)\\dfrac\{(\d+)\}\{(\d+)\}$/.exec(s);
+    if (f) return q((f[1] ? -1 : 1) * Number(f[2]), Number(f[3]));
+    need(/^-?\d+$/.test(s), `범위의 수를 읽을 수 없습니다: ${s}`);
+    return q(Number(s));
+  };
+  const both = new RegExp(`^(.+?)(<|≤)${x}(<|≤)(.+)$`).exec(t);
+  if (both) return { lo: num(both[1]), loIn: both[2] === "≤", hi: num(both[4]), hiIn: both[3] === "≤" };
+  const one = new RegExp(`^${x}(<|≤|>|≥)(.+)$`).exec(t);
+  need(Boolean(one), `범위를 읽을 수 없습니다: ${text}`);
+  const [, r, v] = one!;
+  return r === "<" || r === "≤"
+    ? { lo: null, loIn: false, hi: num(v), hiIn: r === "≤" }
+    : { lo: num(v), loIn: r === "≥", hi: null, hiIn: false };
+}
+const TINY = q(1, 1_000_000);
+/**
+ * 범위 안에서 넣어 볼 x: 닫힌 끝, 열린 끝의 바로 안쪽, 범위 안의 꼭짓점, 범위를 고르게 나눈 점, 끝없는 쪽의 먼 점.
+ * 이차식의 값은 이 점들 사이에서 꼭짓점을 지나지 않으면 한쪽으로만 움직이므로, 이 점들로 범위 전체를 대신한다.
+ */
+function probes(c: Coefs, s: Span): Q[] {
+  const xs: Q[] = [];
+  const lo = s.lo ?? (s.hi ? s.hi.sub(q(1000)) : q(-1000));
+  const hi = s.hi ?? (s.lo ? s.lo.add(q(1000)) : q(1000));
+  xs.push(s.lo && !s.loIn ? lo.add(TINY) : lo, s.hi && !s.hiIn ? hi.sub(TINY) : hi);
+  for (let i = 1; i < 40; i++) xs.push(lo.add(hi.sub(lo).mul(q(i, 40))));
+  if (!c[0].eq(zero)) {
+    const [h] = vertex(c);
+    if (h.cmp(lo) > 0 && h.cmp(hi) < 0) xs.push(h);
+  }
+  return xs;
+}
+/** 범위의 모든 x 에서 c(x) rel 0 인가 */
+export const allOn = (c: Coefs, rel: Rel, s: Span) => probes(c, s).every((x) => holds(valueAt(c, x), rel));
+/** 범위의 어떤 x 에서 c(x) rel 0 인가 */
+export const someOn = (c: Coefs, rel: Rel, s: Span) => probes(c, s).some((x) => holds(valueAt(c, x), rel));
+/**
+ * 범위의 모든 x(또는 어떤 x)에서 f rel 0 이 되는 문자의 범위. 값이 바뀔 수 있는 자리는 이차항의 계수가 0, 범위의 끝에서의 값이 0,
+ * 꼭짓점의 값이 0, 축이 범위의 끝인 곳이다. quad 이면 이차항의 계수가 0 인 값은 뺀다.
+ */
+export function kOnSpan(f: Sum, rel: Rel, s: Span, mode: "all" | "some", quad: boolean, k = "k"): Piece[] {
+  const [A, B, C] = tri(f);
+  const ends = [s.lo, s.hi].filter((v): v is Q => v !== null);
+  const events = [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ends.map((e) => put(f, "x", rat(e))),
+    ...ends.map((e) => plusSum(B, times(scale(A, 2), rat(e)))),
+  ];
+  return region(
+    (v) => {
+      const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+      if (quad && c[0].eq(zero)) return false;
+      return mode === "all" ? allOn(c, rel, s) : someOn(c, rel, s);
+    },
+    events,
+    k,
+  );
+}
+const plusSum = (a: Sum, b: Sum) => minus(a, times(b, n(-1)));

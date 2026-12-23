@@ -1,6 +1,6 @@
 /** HC10228 이차부등식의 해의 조건 — 심화하. 판별식의 범위에 대한 설명, 해에서 계수를 거꾸로 읽기, 문자의 자리를 바꾸어 보기. */
 import { E, eq, minus, n, need, put, rat, res, scale, times, val, type Sum } from "../../check";
-import { spec, type HighSpec } from "../../spec";
+import { spec, type HighCase, type HighSpec } from "../../spec";
 import {
   Qn,
   chosenOf,
@@ -42,10 +42,100 @@ const sumIn = (lo: number, hi: number, inc: boolean) => {
     if (inc ? v >= lo - 1e-9 && v <= hi + 1e-9 : v > lo + 1e-9 && v < hi - 1e-9) s += v;
   return s;
 };
+/** 범위 안의 정수의 개수 */
+const countIn = (lo: number, hi: number, inc: boolean) => {
+  let s = 0;
+  for (let v = Math.ceil(lo - 1); v <= Math.floor(hi + 1); v++)
+    if (inc ? v >= lo - 1e-9 && v <= hi + 1e-9 : v > lo + 1e-9 && v < hi - 1e-9) s++;
+  return s;
+};
+const integerIn = (lo: number, hi: number, inc: boolean) => countIn(lo, hi, inc) > 0;
 /** 분수의 글 */
 const fracT = (a: number, b: number) => ft(a / b);
 /** k와 x를 바꾼 식(k의 부등식으로 읽으려고) */
 const swapKX = (f: Sum) => put(put(put(f, "x", E("t")), "k", E("x")), "t", E("k"));
+
+/**
+ * kx^2+2hx+c 가 0보다 작은(lt) 또는 큰 해를 가지는 k 의 범위. k=0 이면 일차부등식이 되어 해가 있고, 늘 해가 있는 쪽의 k 와
+ * 판별식이 양수인 쪽의 k 를 합한다.
+ */
+function linearAtZero(lt: boolean, h: number, c: number): HighCase {
+  const t = (h * h) / c;
+  const rel = lt ? "<" : ">";
+  const root = -c / (2 * h);
+  // 2hx+c rel 0 의 해의 방향
+  const right = lt ? h < 0 : h > 0;
+  const x0 = right ? Math.floor(root) + 1 : Math.ceil(root) - 1;
+  const f = `kx^2${h > 0 ? "+" : "-"}${Math.abs(2 * h)}x${c > 0 ? "+" : "-"}${Math.abs(c)}`;
+  const q4 = `${h * h}${c > 0 ? "-" : "+"}${Math.abs(c) === 1 ? "" : Math.abs(c)}k`;
+  const [always, cond] = lt ? ["<", ">"] : [">", "<"];
+  const ans = `$k${lt ? "<" : ">"}${ft(t)}$`;
+  return {
+    branch: lt ? "k=0이면 일차부등식, 0보다 작은 해" : "k=0이면 일차부등식, 0보다 큰 해",
+    form: lt ? 0 : 1,
+    slots: [f],
+    answer: ans,
+    steps: [
+      "이차항의 계수 $k$의 부호에 따라 그래프의 모양이 바뀌므로 $k=0$, $k>0$, $k<0$인 경우로 나눈다.",
+      [
+        `$k=0$이면 부등식은 일차부등식 $${polyT([2 * h, c])}${rel}0$이 되어 $x${right ? ">" : "<"}${ft(root)}$인 $x$에서 성립하므로 해가 있다. 곧 $k=0$은 조건에 맞는다.`,
+        "$k=0$인 경우를 따로 살폈으나 해가 있는지 판단하지 못했다.",
+        `$k=0$을 넣은 일차부등식에 $x=${x0}$을 넣어 성립함을 보여도 된다.`,
+        "$k=0$이면 이차부등식이 아니라고 보아 $k=0$을 뺐다.",
+      ],
+      [
+        `$k${always}0$이면 판별식 $\\dfrac{D}{4}=${q4}$가 늘 양수이므로 그래프가 $x$축과 서로 다른 두 점에서 만나고, ${lt ? "위로" : "아래로"} 볼록하므로 두 점의 바깥에서 부등식이 성립한다. 곧 해가 있다.`,
+        `$k${always}0$인 경우를 살폈으나 해가 늘 있는 까닭을 밝히지 못했다.`,
+        `$k${always}0$이면 그래프가 ${lt ? "위로" : "아래로"} 볼록하여 $x$의 값이 한없이 커지면 함숫값이 한없이 ${lt ? "작아짐" : "커짐"}을 들어도 된다.`,
+        `$k${cond}0$인 경우만 보고 $k${always}0$인 경우를 빠뜨렸다.`,
+      ],
+      [
+        `$k${cond}0$이면 그래프가 ${lt ? "아래로" : "위로"} 볼록하므로, 해가 있으려면 그래프가 $x$축과 서로 다른 두 점에서 만나야 한다. 곧 $\\dfrac{D}{4}=${q4}>0$에서 $k${lt ? "<" : ">"}${ft(t)}$이다.`,
+        "볼록한 방향은 밝혔으나 판별식의 조건을 세우지 못했다.",
+        `완전제곱식으로 고쳐 꼭짓점의 $y$좌표가 $0$보다 ${lt ? "작을" : "클"} 조건으로 세워 풀어도 된다.`,
+        `그래프가 $x$축에 접할 때도 해가 있다고 보아 $k=${ft(t)}$를 넣었다.`,
+      ],
+      `$k${always}0$, $k=0$, $${lt ? `0<k<${ft(t)}` : `${ft(t)}<k<0`}$를 합하면 구하는 $k$의 값의 범위는 ${ans}이다.`,
+    ],
+  };
+}
+
+/**
+ * (ma-n)(x^2+2hx)+c 의 해가 없도록 하는 a 의 최댓값(form 2, 부등호 ≥) 또는 최솟값(form 3, 부등호 ≤). 이차항의 계수가
+ * 0이면 좌변이 상수 c 로 늘 성립하고, 그 a 가 범위의 닫힌 끝이 되어 답이 된다. 판별식 쪽 끝은 열려 있다.
+ */
+function zeroGivesEnd(form: number, h: number, c: number, m: number, nn: number) {
+  const down = form === 2;
+  need(down ? c < 0 : c > 0, "이차항의 계수가 0일 때 부등식이 성립하지 않습니다.");
+  const z = nn / m;
+  const t = c / (h * h);
+  const other = (t + nn) / m;
+  need(Number.isInteger(z) && Number.isInteger(other), "끝이 정수가 아닙니다.");
+  const A: Co = [1, m, -nn];
+  const B: Co = [2 * h, m, -nn];
+  const C: Co = [c, 0, 1];
+  const f = pquad(A, B, C, "x", "a");
+  const d = discOf(A, B, C, "a");
+  const L = P.v("a").times(m).minus(nn);
+  const top = L.times(-h * h).plus(c);
+  const [lo, hi] = down ? [other, z] : [z, other];
+  const rel = down ? "\\ge " : "\\le ";
+  const opp = down ? "<" : ">";
+  const whole = rangeT([lo, !down], [hi, down], "a");
+  return {
+    branch: down ? "계수가 0일 때 성립, 최댓값" : "계수가 0일 때 성립, 최솟값",
+    form,
+    slots: [f],
+    answer: `$${z}$`,
+    steps: [
+      `부등식 $${f}${rel}0$의 해가 없으려면 모든 실수 $x$에 대하여 $${f}${opp}0$이 성립해야 한다.`,
+      `$a=${z}$이면 좌변은 $x$에 관계없이 $${c}$이고 $${c}${opp}0$이므로 모든 실수 $x$에 대하여 성립한다. 곧 $a=${z}$는 조건에 맞는다.`,
+      `$a\\ne ${z}$이면 이차부등식이므로 그래프가 ${down ? "위로" : "아래로"} 볼록해야 한다. 곧 $${L.tex}${down ? "<" : ">"}0$에서 $a${down ? "<" : ">"}${z}$이고, 그래프가 $x$축과 만나지 않아야 하므로 판별식 $D$가 $D<0$이어야 한다.`,
+      `$${d.name}=${d.raw}=${d.tex}<0$, 곧 $${factorK(d.poly, "a")}<0$이므로 $${rangeT([lo, false], [hi, false], "a")}$이고, 이 범위의 $a$는 모두 $a${down ? "<" : ">"}${z}$를 만족시킨다. 좌변을 $${L.par}${sqT(-h)}${top.tex.startsWith("-") ? "" : "+"}${top.tex}$로 고쳐 축 $x=${-h}$에서의 값 $${top.tex}$이 $0$보다 ${down ? "작을" : "클"} 조건으로 보아도 같다.`,
+      `여기에 $a=${z}$를 더하면 $${whole}$이므로 구하는 ${down ? "최댓값" : "최솟값"}은 $${z}$이다. 판별식 쪽의 끝 $a=${other}$에서는 그래프가 $x$축에 접하여 접하는 점에서 좌변이 $0$이 되므로 넣지 않는다.`,
+    ],
+  };
+}
 
 /* ── 심화하 1: <보기> ── */
 
@@ -54,8 +144,8 @@ type Judge28 = readonly [a: number, r1: number, r2: number, v: number, count: nu
 const JUDGE28: readonly Judge28[] = [
   [1, -1, 3, 1, 5, 2, 5],
   [-2, -3, 2, 2, 6, -1, 4],
-  [2, 1, 5, 3, 3, 6, 3],
-  [-1, -4, 1, -2, 6, 3, 2],
+  [2, 1, 8, 3, 6, 9, 3],
+  [-2, -2, 1, 0, 4, 1, 2],
   [3, -1, 5, 2, 5, -4, 1],
 ];
 /** f(x)=x^2-2(k+a)x+bk+c, 판별식의 4분의 1이 (k-r1)(k-r2) */
@@ -165,7 +255,7 @@ export const c28c: readonly HighSpec[] = [
       [1, 1, 5, 1, 2, 0],
       [0, -1, 2, 1, 5, 1],
       [1, -1, 3, -1, 6, 4],
-      [0, -2, 5, 1, 2, 2],
+      [0, -1, 5, 1, 4, 2],
     ] as [form: number, pn: number, pd: number, qn: number, qd: number, under: number][],
     make(form: number, pn: number, pd: number, qn: number, qd: number, under: number) {
       const [p, q] = [pn / pd, qn / qd];
@@ -185,15 +275,20 @@ export const c28c: readonly HighSpec[] = [
       const [m1, m2] = [-1 / s1, -1 / s2];
       void m1;
       void m2;
+      // 잘못 구한 해의 범위마다 정수의 합. 범위에 정수가 없으면 합을 0으로 본 것까지 적는다.
+      const sumOf = (lo: number, hi: number, inc: boolean, why: string): [number, string] => {
+        const w = sumIn(lo, hi, inc);
+        const none = !integerIn(lo, hi, inc);
+        return [w, none ? `${why} 그 범위에 정수가 없으므로 합을 $0$으로 보았다.` : why];
+      };
       const wrongs: [number, string][] = [
-        [sumIn(-s2, -s1, !strict), "$-bx$ 대신 $bx$로 계산하여 두 근의 부호를 모두 바꾸었다."],
-        [sumIn(s1, s2, strict), strict ? "등호가 없는데도 범위의 끝을 넣었다." : "등호가 있는데도 범위의 끝을 뺐다."],
-        [sumIn(Math.min(p, q), Math.max(p, q), true), "새 부등식의 해가 처음 해와 같다고 보았다."],
-        [sumIn(Math.min(1 / p, 1 / q), Math.max(1 / p, 1 / q), !strict), "두 근의 역수를 구하면서 부호를 바꾸지 않았다."],
-        [sumIn(s1, s2, !strict) - Math.ceil(s1 - 1e-9), "범위의 왼쪽 끝의 정수를 빠뜨리고 더하였다."],
-        [sumIn(s1, s2, !strict) + Math.floor(s2 + 1e-9) + 1, "범위의 오른쪽 끝 바로 다음 정수까지 더하였다."],
-        [sumIn(Math.min(-p, -q), Math.max(-p, -q), true), "두 근의 역수를 취하지 않고 부호만 바꾸었다."],
-        [sumIn(-s2, -s1, strict), "$-bx$ 대신 $bx$로 계산하고 범위의 끝을 넣고 빼는 것도 거꾸로 하였다."],
+        sumOf(-s2, -s1, !strict, "$-bx$ 대신 $bx$로 계산하여 두 근의 부호를 모두 바꾸었다."),
+        sumOf(s1, s2, strict, strict ? "등호가 없는데도 범위의 끝을 넣었다." : "등호가 있는데도 범위의 끝을 뺐다."),
+        sumOf(Math.min(p, q), Math.max(p, q), true, `새 부등식의 해가 처음 해 $${pT}\\le x\\le ${qT}$와 같다고 보았다.`),
+        sumOf(Math.min(1 / p, 1 / q), Math.max(1 / p, 1 / q), !strict, "두 근의 역수를 구하면서 부호를 바꾸지 않았다."),
+        sumOf(Math.min(-p, -q), Math.max(-p, -q), true, "두 근의 역수를 취하지 않고 부호만 바꾸었다."),
+        sumOf(-s2, -s1, strict, "$-bx$ 대신 $bx$로 계산하고 범위의 끝을 넣고 빼는 것도 거꾸로 하였다."),
+        [countIn(s1, s2, !strict), "해는 바르게 구하였으나 정수 $x$의 값의 합 대신 개수를 구하였다."],
       ];
       return {
         branch: strict ? "두 근의 부호가 다름" : "두 근의 부호가 같음",
@@ -232,15 +327,19 @@ export const c28c: readonly HighSpec[] = [
     prompt: [
       "$x$에 대한 부등식 $@>0$의 해가 없도록 하는 실수 $a$의 최댓값을 구하시오.",
       "$x$에 대한 부등식 $@<0$의 해가 없도록 하는 실수 $a$의 최솟값을 구하시오.",
+      "$x$에 대한 부등식 $@\\ge 0$의 해가 없도록 하는 실수 $a$의 최댓값을 구하시오.",
+      "$x$에 대한 부등식 $@\\le 0$의 해가 없도록 하는 실수 $a$의 최솟값을 구하시오.",
     ],
+    // form 2, 3 은 (ma-n)(x^2+2hx)+c 꼴: 이차항의 계수가 0이면 상수 c 만 남아 부등식이 성립하고, 그 값이 답이 된다.
     args: [
-      [0, 2, -3],
-      [1, 3, 8],
+      [0, 6, -9],
+      [3, 2, 12, 1, 5],
       [0, 4, 6],
-      [1, 6, -5],
+      [2, 3, -18, 1, -6],
       [1, 4, -15],
-    ] as [form: number, b: number, c: number][],
-    make(form: number, b: number, c: number) {
+    ] as [form: number, b: number, c: number, m?: number, n?: number][],
+    make(form: number, b: number, c: number, m = 0, n = 0) {
+      if (form >= 2) return zeroGivesEnd(form, b, c, m, n);
       const [A, B, C]: Co[] = [[1, 1, 0], [2 * b, 0, 1], [1, 1, c]];
       const down = form === 0;
       const d = discOf(A, B, C, "a");
@@ -267,18 +366,26 @@ export const c28c: readonly HighSpec[] = [
       };
     },
     check([f], form) {
-      const text = ineq(f, form ? "<" : ">");
+      const text = ineq(f, [">", "<", "\\ge ", "\\le "][form]);
+      const min = form % 2 === 1;
       const ps = kRegion(text, (s) => s === "none", false, "a");
       need(ps.length === 1, "범위가 한 조각이 아닙니다.");
-      const end = form ? ps[0].lo : ps[0].hi;
-      need(!!end && (form ? ps[0].loIn : ps[0].hiIn), "최댓값 또는 최솟값이 없습니다.");
+      const end = min ? ps[0].lo : ps[0].hi;
+      need(!!end && (min ? ps[0].loIn : ps[0].hiIn), "최댓값 또는 최솟값이 없습니다.");
       const { f: g } = readIneq(text);
       const [A, B, C] = tri(g);
-      const at = (s: Sum) => val(put(s, "a", 0));
-      void A;
-      const root = at(C).neg().div(at(B));
       const q4 = times(minus(times(B, B), times(scale(A, 4), C)), n(1, 4));
-      return res(rat(end!), [rat(root), ...zerosOf(q4, "a").exact.map(rat)]);
+      const zeros = zerosOf(q4, "a").exact.map(rat);
+      if (form >= 2) {
+        // 이차항의 계수가 0인 a 에서는 좌변이 상수만 남는다.
+        const [p] = zerosOf(A, "a").exact;
+        const a1 = rat(p.add(Qn(1)));
+        const axis = val(put(B, "a", a1)).neg().div(val(put(A, "a", a1)).add(val(put(A, "a", a1))));
+        return res(rat(end!), [rat(val(put(C, "a", rat(p))))], zeros, [eq("x", axis)]);
+      }
+      const at = (s: Sum) => val(put(s, "a", 0));
+      const root = at(C).neg().div(at(B));
+      return res(rat(end!), [rat(root), ...zeros]);
     },
   }),
   spec({
@@ -287,47 +394,73 @@ export const c28c: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "해가 하나뿐인 이차부등식에서 이차함수의 식을 정해 함숫값 구하기",
     ability: "understanding",
-    plan: "해가 하나뿐이라는 조건에서 그래프가 그 점에서 x축에 접하고 볼록한 방향이 정해짐을 읽어 이차함수를 완전제곱식으로 놓는다.",
-    why: "해가 하나뿐인 까닭이 그래프가 x축에 접하는 것임을 읽고, 부등호의 방향으로 이차항의 계수의 부호를 정해야 한다.",
+    plan: "해가 하나뿐이라는 조건에서 이차함수를 완전제곱식으로 놓고, 두 함숫값의 비로 접하는 점의 후보 둘을 구한 뒤 정수인 것을 고른다.",
+    why: "해가 하나뿐인 까닭이 그래프가 x축에 접하는 것임을 읽어 식을 놓고, 두 함숫값에서 나오는 접점의 후보 둘 가운데 조건에 맞는 것을 골라야 한다.",
     concepts: [2],
     pre: [VERTEX, SOLVE_QUAD],
     prompt: [
-      "이차함수 $f(x)$에 대하여 이차부등식 $f(x)\\le 0$의 해가 $x=@$뿐이고 $f(0)=@$일 때, $f(@)$의 값을 구하시오.",
-      "이차함수 $f(x)$에 대하여 이차부등식 $f(x)\\ge 0$의 해가 $x=@$뿐이고 $f(0)=@$일 때, $f(@)$의 값을 구하시오.",
+      "이차함수 $f(x)$에 대하여 이차부등식 $f(x)\\le 0$의 해가 오직 하나이고 그 해는 정수이다. $f(@)=@$, $f(@)=@$일 때, $f(@)$의 값을 구하시오.",
+      "이차함수 $f(x)$에 대하여 이차부등식 $f(x)\\ge 0$의 해가 오직 하나이고 그 해는 정수이다. $f(@)=@$, $f(@)=@$일 때, $f(@)$의 값을 구하시오.",
     ],
+    // f(x)=m(x-p)^2. 두 함숫값의 비 (u2-p)^2:(u1-p)^2 의 제곱근 R 이 문항마다 다르다(2, 3, 3/2, -4, 4).
     args: [
-      [0, 2, 8, 5],
-      [1, -3, -9, 1],
-      [0, 1, 3, -2],
-      [1, 4, -32, 2],
-      [0, -2, 12, 2],
-    ] as [form: number, p: number, s: number, r: number][],
-    make(form: number, p: number, s: number, r: number) {
-      const m = s / (p * p);
+      [0, -1, 1, 1, 3, 2],
+      [1, 2, -1, 1, -1, 4],
+      [0, 1, 2, 3, 4, 5],
+      [1, 1, -2, 2, -3, 3],
+      [0, -2, 3, -1, 2, 0],
+    ] as [form: number, p: number, m: number, u1: number, u2: number, ask: number][],
+    make(form: number, p: number, m: number, u1: number, u2: number, ask: number) {
       const up = form === 0;
-      need(Number.isInteger(m) && (up ? m > 0 : m < 0), "이차항의 계수가 맞지 않습니다.");
-      const v = m * (r - p) * (r - p);
-      const sq = sqT(p);
+      need(up ? m > 0 : m < 0, "이차항의 계수의 부호가 맞지 않습니다.");
+      const at = (x: number) => m * (x - p) * (x - p);
+      const [y1, y2, v] = [at(u1), at(u2), at(ask)];
+      need(y1 !== 0 && y2 !== 0 && ![y1, y2].includes(v), "주어진 값이 답과 겹칩니다.");
+      const rho = Math.abs((u2 - p) / (u1 - p));
+      need(rho !== 1 && u1 !== 0 && u2 !== 0, "두 점이 알맞지 않습니다.");
+      const pPlus = (rho * u1 - u2) / (rho - 1);
+      const pMinus = (u2 + rho * u1) / (1 + rho);
+      const other = Math.abs(pPlus - p) < 1e-9 ? pMinus : pPlus;
+      need(!Number.isInteger(Math.round(other * 1e9) / 1e9), "다른 후보도 정수입니다.");
+      const lin = (u: number) => `${u}-p`;
+      const sq = (u: number) => `(${u}-p)^2`;
+      const fr = (q: number) => {
+        const d = [1, 2, 3, 4, 5, 6, 8, 9].find((k) => Number.isInteger(Math.round(q * k * 1e9) / 1e9))!;
+        const nn = Math.round(q * d);
+        return d === 1 ? `${nn}` : `${nn < 0 ? "-" : ""}\\dfrac{${Math.abs(nn)}}{${d}}`;
+      };
+      const rhoT = fr(rho);
+      const d1 = (u1 - p) * (u1 - p);
+      const mt = m < 0 ? `(${m})` : `${m}`;
       return {
         branch: up ? "작거나 같다, 아래로 볼록" : "크거나 같다, 위로 볼록",
         form,
-        slots: [p, s, r],
+        slots: [u1, y1, u2, y2, ask],
         answer: `$${v}$`,
         steps: [
-          `이차부등식 $f(x)${up ? "\\le " : "\\ge "}0$의 해가 $x=${p}$뿐이려면 $y=f(x)$의 그래프가 $x$축에 점 $(${p}, 0)$에서 접하고 ${up ? "아래로" : "위로"} 볼록해야 한다. ${up ? "위로" : "아래로"} 볼록하면 접하는 점 밖에서도 부등식이 성립한다.`,
-          `따라서 $f(x)=m${sq}$ $(m${up ? ">" : "<"}0)$으로 놓을 수 있다.`,
-          `$f(0)=${p * p === 1 ? "" : p * p}m$이므로 $${p * p === 1 ? "" : p * p}m=${s}$에서 $m=${m}$이고, $m${up ? ">" : "<"}0$이므로 조건에 맞는다.`,
-          `따라서 $f(${r})=${m < 0 ? `(${m})` : m}\\times ${(r - p) * (r - p)}=${v}$이다.`,
+          `이차부등식 $f(x)${up ? "\\le " : "\\ge "}0$의 해가 오직 하나이려면 $y=f(x)$의 그래프가 $x$축에 접하고 ${up ? "아래로" : "위로"} 볼록해야 한다. ${up ? "위로" : "아래로"} 볼록하면 접하는 점 밖에서도 부등식이 성립한다. 그러므로 해를 $x=p$라 하면 $m${up ? ">" : "<"}0$인 $m$에 대하여 $f(x)=m(x-p)^2$으로 놓을 수 있다.`,
+          `$f(${u1})=m${sq(u1)}=${y1}$, $f(${u2})=m${sq(u2)}=${y2}$이다. 아래 식을 위 식으로 나누면 $${sq(u2)}=${fr(rho * rho)}${sq(u1)}$이므로 $${lin(u2)}=${rhoT}(${lin(u1)})$ 또는 $${lin(u2)}=-${rhoT}(${lin(u1)})$이다.`,
+          `앞의 식에서 $p=${fr(pPlus)}$, 뒤의 식에서 $p=${fr(pMinus)}$이고, 해는 정수이므로 $p=${p}$이다. $p=${fr(other)}$는 정수가 아니어서 버린다.`,
+          d1 === 1
+            ? `$p=${p}$를 $f(${u1})=${y1}$에 넣으면 $m=${m}$이고, $m${up ? ">" : "<"}0$이므로 조건에 맞는다.`
+            : `$p=${p}$를 $f(${u1})=${y1}$에 넣으면 $${d1}m=${y1}$에서 $m=${m}$이고, $m${up ? ">" : "<"}0$이므로 조건에 맞는다.`,
+          `따라서 $f(${ask})=${mt}\\times ${(ask - p) * (ask - p)}=${v}$이다.`,
         ],
       };
     },
-    check([p, s, r], form) {
-      const pv = Number(p);
-      const m = Qn(Number(s), pv * pv);
-      const f = E(`(${polyText(rat(m))})(x-(${p}))^2`);
+    check([u1, y1, u2, y2, ask], form) {
+      // 접하는 점 p 는 y2(u1-p)^2 = y1(u2-p)^2 의 근. 정수인 것 하나만 남아야 한다.
+      const poly = E(`(${y2})(${u1}-x)^2-(${y1})(${u2}-x)^2`);
+      const cands = zerosOf(poly, "x").exact;
+      const whole = cands.filter((c) => c.d === BigInt(1));
+      need(cands.length === 2 && whole.length === 1, "정수인 접점이 하나로 정해지지 않습니다.");
+      const p = whole[0];
+      const d = Qn(Number(u1)).sub(p);
+      const m = Qn(Number(y1)).div(d.mul(d));
+      const f = E(`(${polyText(rat(m))})(x-(${String(p)}))^2`);
       const one = xSet(`${polyText(f)}${form ? "\\ge " : "\\le "}0`);
-      need(regionText(one, "x") === `$x=${p}$`, "해가 하나뿐이 아닙니다.");
-      return res(rat(val(put(f, "x", Number(r)))), [rat(m)]);
+      need(regionText(one, "x") === `$x=${String(p)}$`, "해가 하나뿐이 아닙니다.");
+      return res(rat(val(put(f, "x", Number(ask)))), cands.map(rat), [eq("m", m)]);
     },
   }),
   spec({
@@ -347,9 +480,9 @@ export const c28c: readonly HighSpec[] = [
     args: [
       [0, 1, -1, 3],
       [1, -1, 1, 4],
-      [0, 2, -3, 1],
+      [0, 2, -3, 3],
       [1, 0, -4, 1],
-      [0, -2, 0, 5],
+      [0, -2, -2, 5],
     ] as [form: number, a: number, r1: number, r2: number][],
     make(form: number, a: number, r1: number, r2: number) {
       const strict = form === 0;
@@ -386,7 +519,7 @@ export const c28c: readonly HighSpec[] = [
               ? `$x=${r1}$이면 좌변은 $${sqT(fx(r1), "k")}$이 되어 $k=${fx(r1)}$일 때 $0$이므로 성립하지 않는다. $x=${r2}$이면 $k=${fx(r2)}$일 때 좌변이 $0$이 되어 성립하지 않는다. 그러므로 두 끝은 뺀다.`
               : `$x=${r1}$이면 좌변은 $${sqT(fx(r1), "k")}$이 되어 $k=${fx(r1)}$일 때도 $0$이므로 성립한다. $x=${r2}$이면 $k=${fx(r2)}$일 때 좌변이 $0$이 되어 성립한다. 그러므로 두 끝은 넣는다.`,
             "판별식에서 범위는 구했으나 끝에서 부등식이 성립하는지 판단하지 못했다.",
-            `판별식이 $0$인 $x$에서 좌변이 $k$에 대한 완전제곱식이 됨을 보여 판단해도 된다.`,
+            `처음에 판별식의 조건을 $D${strict ? "<" : "\\le "}0$으로 바르게 세워 풀었으면 끝의 판단이 그 안에 들어 있으므로 이 기준을 채운 것으로 본다.`,
             strict ? "판별식이 $0$인 끝에서도 부등식이 성립한다고 보아 끝을 넣었다." : "판별식이 $0$인 끝에서는 부등식이 성립하지 않는다고 보아 끝을 뺐다.",
           ],
           `따라서 구하는 $x$의 값의 범위는 ${out}이다.`,
@@ -422,16 +555,18 @@ export const c28c: readonly HighSpec[] = [
       "$x$에 대한 부등식 $@<0$이 해를 가지도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
       "$x$에 대한 부등식 $@>0$이 해를 가지도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
     ],
+    // 셋째 값이 1이면 일차항의 계수가 k의 배수가 아닌 식 kx^2+2hx+c 이다. 이때는 k=0 이 일차부등식이 되어 답에 든다.
     args: [
-      [0, 1, 3],
-      [1, 1, -5],
-      [0, 2, 4],
-      [1, -2, -12],
-      [0, -3, 18],
-    ] as [form: number, h: number, c: number][],
-    make(form: number, h: number, c: number) {
+      [0, 1, 3, 0],
+      [1, 1, -5, 0],
+      [0, 2, 2, 1],
+      [1, -2, -12, 0],
+      [1, 3, -3, 1],
+    ] as [form: number, h: number, c: number, kind: number][],
+    make(form: number, h: number, c: number, kind: number) {
       const lt = form === 0;
-      need(lt ? c > 0 : c < 0, "k=0일 때 해가 있습니다.");
+      need(lt ? c > 0 : c < 0, "k=0일 때 좌변이 상수인 경우가 맞지 않습니다.");
+      if (kind === 1) return linearAtZero(lt, h, c);
       const t = c / (h * h);
       need(Number.isInteger(t), "끝이 정수가 아닙니다.");
       const [A, B, C]: Co[] = [[1, 1, 0], [2 * h, 1, 0], [c, 0, 1]];
@@ -449,14 +584,14 @@ export const c28c: readonly HighSpec[] = [
           [
             `$k=0$이면 좌변은 $x$에 관계없이 $${c}$이고 $0$보다 ${lt ? "크므로" : "작으므로"} 부등식을 만족시키는 $x$가 없다. 곧 $k=0$은 조건에 맞지 않는다.`,
             "$k=0$인 경우를 따로 살폈으나 해가 있는지 판단하지 못했다.",
-            `$k=0$을 넣은 부등식에 $x=0$, $x=1$ 등을 넣어 늘 성립하지 않음을 보여도 된다.`,
+            `$k=0$이면 $x$가 없어져 수 $${c}$와 $0$의 크기를 견주는 거짓인 부등식이 됨을 밝혀도 된다.`,
             "$k=0$이면 해가 있다고 보아 $k=0$을 넣었다.",
           ],
           [
             `$k${lt ? "<" : ">"}0$이면 그래프가 ${lt ? "위로" : "아래로"} 볼록하고 축이 직선 $x=${-h}$이므로, 축에서 멀어질수록 함숫값이 한없이 ${lt ? "작아져" : "커져"} 부등식을 만족시키는 $x$가 있다.`,
             `$k${lt ? "<" : ">"}0$인 경우를 살폈으나 해가 늘 있는 까닭을 밝히지 못했다.`,
             `$k${lt ? "<" : ">"}0$이면 판별식 $\\dfrac{D}{4}=${h * h === 1 ? "" : h * h}k^2-${c}k$가 양수임을 보여도 된다.`.replace("-" + "-", "+"),
-            `$k${lt ? "<" : ">"}0$일 때도 판별식의 조건이 필요하다고 보아 일부만 답에 넣었다.`,
+            `$k${lt ? ">" : "<"}0$인 경우만 보고 $k${lt ? "<" : ">"}0$인 경우를 빠뜨렸다.`,
           ],
           [
             `$k${lt ? ">" : "<"}0$이면 $${f}=k${sqT(-h)}${top.tex.startsWith("-") ? "" : "+"}${top.tex}$이므로 ${lt ? "최솟값" : "최댓값"} $${top.tex}$이 $0$${lt ? "보다 작아야" : "보다 커야"} 한다. 곧 $k${lt ? ">" : "<"}${t}$이다.`,
@@ -472,7 +607,14 @@ export const c28c: readonly HighSpec[] = [
       const text = ineq(f, form ? ">" : "<");
       const ps = kRegion(text, (s) => s !== "none", false);
       const { f: g } = readIneq(text);
-      const [, , C] = tri(g);
+      const [A, B, C] = tri(g);
+      const b0 = val(put(B, "k", 0));
+      if (!b0.eq(Qn(0))) {
+        // 일차항의 계수가 k의 배수가 아니면 k=0 에서 일차부등식이 된다.
+        const root = val(put(C, "k", 0)).neg().div(b0);
+        const q4 = minus(times(times(B, B), n(1, 4)), times(A, C));
+        return res(regionText(ps), [rat(root)], [eq("\\dfrac{D}{4}", q4)], zerosOf(q4).exact.map(rat));
+      }
       const axis = touchX(text, Qn(1));
       const top = put(g, "x", rat(axis));
       return res(regionText(ps), [rat(val(put(C, "k", 0)))], [eq("x", axis)], [top, ...zerosOf(top).exact.filter((z) => !z.eq(Qn(0))).map(rat)]);

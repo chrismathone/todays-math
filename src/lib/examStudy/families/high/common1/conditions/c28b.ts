@@ -44,6 +44,54 @@ const quarterOf = (f: Sum) => {
   return times(minus(times(B, B), times(scale(A, 4), C)), n(1, 4));
 };
 
+/**
+ * (k-p)x^2-2(k-p)x+c 가 모든 실수 x 에서 성립하는 정수 k 의 개수. k=p 이면 좌변이 양수 c 로 늘 성립하고, k>p 이면
+ * 판별식의 조건이 (k-p)(k-p-c) 가 음수(또는 0 이하)이다.
+ */
+function zeroHolds(form: number, p: number, c: number, under: number) {
+  const [A, B, C]: Co[] = [[1, 1, -p], [-2, 1, -p], [1, 0, c]];
+  const strict = form === 0;
+  const rel = strict ? "<" : "\\le ";
+  const d = discOf(A, B, C);
+  const top = p + c;
+  const v = strict ? c : c + 1;
+  const K = P.v("k");
+  const kp = K.minus(p);
+  // 잘못 세운 판별식(k 의 이차식)마다, k>p 에서 그 조건을 만족시키는 정수에 k=p 를 더한 개수. 끝없이 많으면 NaN
+  const counted = (f: P, withP = true) => {
+    const [a2, a1, a0] = [f.at("k", 2).n, f.at("k", 1).n, f.at("k", 0).n];
+    let s = 0;
+    for (let k = p + 1; k <= p + 400; k++) {
+      const w = a2 * k * k + a1 * k + a0;
+      if (strict ? w < 0 : w <= 0) s++;
+    }
+    return s >= 399 ? NaN : s + (withP ? 1 : 0);
+  };
+  const wrongs: [number, string][] = [
+    [v - 1, `$k=${p}$이면 이차부등식이 아니라고 보아 $k=${p}$를 뺐다.`],
+    strict
+      ? [v + 1, `그래프가 $x$축에 접할 때도 부등식이 성립한다고 보아 판별식이 $0$인 끝 $k=${top}$를 넣었다.`]
+      : [v - 2, `$k=${p}$를 빼고, 그래프가 $x$축에 접하면 부등식이 성립하지 않는다고 보아 $k=${top}$도 뺐다.`],
+    [counted(kp.times(kp).minus(kp.times(4 * c))), `$\\dfrac{D}{4}$를 세우면서 $${c}${kp.par}$에 $4$를 곱한 채로 두었다.`],
+    [counted(K.times(K).minus(p * p).minus(kp.times(c))), `$${kp.par}^2$을 $k^2-${p * p}$로 잘못 전개하였다.`],
+    [counted(kp.times(kp).minus(K.times(c)).minus(p)), `$${c}${kp.par}$를 $${K.times(c).tex}${p > 0 ? "-" : "+"}${Math.abs(p)}$로 잘못 전개하였다.`],
+    [1, `그래프가 위로 볼록해야 한다고 보아 $k<${p}$에서 찾았으나 그런 $k$가 없어 $k=${p}$만 세었다.`],
+  ];
+  return {
+    branch: strict ? "계수가 0일 때 성립, 접하는 끝을 뺌" : "계수가 0일 때 성립, 접하는 끝을 넣음",
+    form,
+    slots: [pquad(A, B, C)],
+    answer: `$${v}$`,
+    steps: [
+      `$k=${p}$이면 좌변은 $x$에 관계없이 $${c}$이므로 부등식은 모든 실수 $x$에 대하여 성립한다. 곧 $k=${p}$는 조건에 맞는다.`,
+      `$k\\ne ${p}$이면 이차부등식이므로 모든 실수 $x$에 대하여 성립하려면 이차함수의 그래프가 아래로 볼록하고 ${strict ? "$x$축과 만나지 않아야" : "$x$축과 만나지 않거나 접해야"} 한다. 곧 $${kp.tex}>0$이고 판별식 $D$가 $D${rel}0$이어야 한다.`,
+      `$${d.name}=${d.raw}=${d.tex}${rel}0$, 곧 $${factorK(d.poly)}${rel}0$이므로 $${rangeT([p, !strict], [top, !strict])}$이고, ${strict ? `이 범위의 $k$는 모두 $${p}$보다 크므로 이차항의 계수도 양수이다` : `이 가운데 $k\\ne ${p}$인 것은 $${rangeT([p, false], [top, true])}$이고 이차항의 계수도 양수이다`}. 좌변을 $${kp.par}(x-1)^2${K.times(-1).plus(top).tex}$로 고쳐 축 $x=1$에서의 값 $${K.times(-1).plus(top).tex}$이 ${strict ? "양수" : "$0$ 이상"}일 조건으로 보아도 같다.`,
+      `여기에 $k=${p}$를 더하면 $${rangeT([p, true], [top, !strict])}$이므로 정수 $k$는 $${p}$부터 $${strict ? top - 1 : top}$까지 $${v}$개이다.`,
+    ],
+    wrong: pick(v, wrongs.map(([w, why]) => [w > 0 ? w : NaN, why]), under),
+  };
+}
+
 export const c28b: readonly HighSpec[] = [
   /* ── 응용 ── */
   spec({
@@ -60,14 +108,16 @@ export const c28b: readonly HighSpec[] = [
       "모든 실수 $x$에 대하여 부등식 $@>0$이 성립하도록 하는 정수 $k$의 개수는?",
       "모든 실수 $x$에 대하여 부등식 $@\\ge 0$이 성립하도록 하는 정수 $k$의 개수는?",
     ],
+    // p=q 이면 k=p 일 때 좌변이 양수인 상수가 되어 k=p 가 답에 든다. k 를 평행이동해도 남는 q-p 와 c 가 문항마다 다르다.
     args: [
       [0, -2, 0, 1, 0],
-      [0, -3, 1, 2, 1],
+      [0, -3, -3, 4, 1],
       [1, -3, 3, 1, 2],
-      [1, -2, 2, 2, 3],
+      [1, -2, -2, 7, 3],
       [1, -1, 2, 4, 4],
     ] as [form: number, p: number, q: number, c: number, under: number][],
     make(form: number, p: number, q: number, c: number, under: number) {
+      if (p === q) return zeroHolds(form, p, c, under);
       const [A, B, C]: Co[] = [[1, 1, -p], [-2, 1, -q], [1, 0, c]];
       const strict = form === 0;
       const d = discOf(A, B, C);
@@ -115,10 +165,18 @@ export const c28b: readonly HighSpec[] = [
       const ps = kRegion(text, (s) => s === "all", false);
       const { f: g } = readIneq(text);
       const [A, B, C] = tri(g);
-      // 이차항의 계수가 0인 k 에서 부등식이 성립하는 x 의 경계
+      // 이차항의 계수가 0인 k 에서 부등식이 성립하는 x 의 경계(일차항도 0이면 그때의 상수항)
       const [p] = zerosOf(A).exact;
       const at = (s: Sum) => put(s, "k", rat(p));
-      const root = val(at(C)).neg().div(val(at(B)));
+      const slope = val(at(B));
+      if (slope.eq(Qn(0))) {
+        const q4 = times(minus(times(B, B), times(scale(A, 4), C)), n(1, 4));
+        // 축은 k 에 관계없다(이차항과 일차항이 같은 인수를 가진다).
+        const k1 = rat(p.add(Qn(1)));
+        const axis = val(put(B, "k", k1)).neg().div(val(put(A, "k", k1)).add(val(put(A, "k", k1))));
+        return res(n(integersIn(ps).length), [rat(val(at(C))), ...zerosOf(q4).exact.map(rat), eq("x", axis)]);
+      }
+      const root = val(at(C)).neg().div(slope);
       return res(n(integersIn(ps).length), [...endsOf(ps).map(rat), rat(root)]);
     },
   }),
@@ -204,15 +262,17 @@ export const c28b: readonly HighSpec[] = [
       "$x$에 대한 이차부등식 $@\\le 0$의 해가 오직 하나일 때, 그 해를 구하시오.",
       "$x$에 대한 이차부등식 $@\\ge 0$의 해가 오직 하나일 때, 그 해를 구하시오.",
     ],
+    // 넷째 값은 상수항의 k의 계수(없으면 2). 이차항의 계수를 t 로 놓은 판별식 (1-g)t^2+et+a^2 의 꼴이 문항마다,
+    // 그리고 single-solution-three-cases-written 의 다섯 문항과도 다르다(평행이동 · 배수로 같아지지 않는다).
     args: [
       [1, 2, -7],
       [-1, 3, 2],
-      [1, -2, 7],
-      [-1, 4, -2],
-      [1, -3, 14],
-    ] as [s: number, a: number, d: number][],
-    make(s: number, a: number, d: number) {
-      const base: Co[] = [[1, 1, 0], [2, 1, -a], [1, 2, d]];
+      [-1, 2, -2, 3],
+      [1, -3, 0, 4],
+      [1, 4, 6, 3],
+    ] as [s: number, a: number, d: number, g?: number][],
+    make(s: number, a: number, d: number, g = 2) {
+      const base: Co[] = [[1, 1, 0], [2, 1, -a], [1, g, d]];
       const [A, B, C] = s > 0 ? base : (base.map(([t, u, v]) => [-t, u, v]) as Co[]);
       const dd = discOf(A, B, C);
       const [r1, r2] = kroots(dd.poly);
@@ -313,11 +373,12 @@ export const c28b: readonly HighSpec[] = [
       "모든 실수 $x$에 대하여 부등식 $@>0$이 성립하도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
     ],
     args: [
+      // k 를 평행이동해도 남는 것은 k=p 일 때의 상수항 2p+v 하나이므로, 문항마다 이 값을 다르게 둔다.
       [0, 1, -4],
       [1, -1, 5],
-      [0, 2, -1],
-      [1, -2, 1],
-      [0, 3, -9],
+      [0, 2, -3],
+      [1, -3, 2],
+      [0, 3, -11],
     ] as [form: number, p: number, v: number][],
     make(form: number, p: number, v: number) {
       const [A, B, C]: Co[] = [[1, 1, -p], [2, 1, -p], [1, 2, v]];
@@ -342,7 +403,7 @@ export const c28b: readonly HighSpec[] = [
           [
             `$k=${p}$이면 좌변은 $x$에 관계없이 $${Cp}$이므로 ${holdsAtP ? "부등식은 모든 실수 $x$에 대하여 성립한다. 곧 $k=" + p + "$는 조건에 맞는다." : "부등식은 성립하지 않는다. 곧 $k=" + p + "$는 조건에 맞지 않는다."}`,
             "이차항의 계수가 $0$인 경우를 따로 살폈으나 그때 부등식이 성립하는지 판단하지 못했다.",
-            `$k=${p}$를 넣으면 좌변이 $x$에 관계없이 $${Cp}$임을 밝혀 판단해도 된다.`,
+            `$x^2$의 계수와 $x$의 계수에 $k=${p}$를 넣어 둘 다 $0$임을 보이고, 상수항 $${Cp}$의 부호로 판단해도 된다.`,
             holdsAtP
               ? `$k=${p}$이면 이차부등식이 아니라고 보고 이 경우를 빼었다.`
               : `$k=${p}$일 때 좌변이 $${Cp}$인데도 부등식이 성립한다고 잘못 판단하여 $k=${p}$를 넣었다.`,
@@ -352,7 +413,10 @@ export const c28b: readonly HighSpec[] = [
             `좌변을 완전제곱식으로 고치면 $${pquad(A, B, C)}=${kp.par}(x+1)^2${vy.tex.startsWith("-") ? "" : "+"}${vy.tex}$이므로, 그래프의 축은 직선 $x=-1$이고 꼭짓점의 $y$좌표 $${vy.tex}$가 $0$${strict ? "보다 커야" : " 이상이어야"} 한다.`,
             "그래프가 아래로 볼록해야 함은 밝혔으나 꼭짓점의 $y$좌표에 대한 조건을 세우지 못했다.",
             `판별식을 써서 $${d.name}=${d.raw}=${factorK(d.poly)}${strict ? "<" : "\\le "}0$으로 세워도 된다.`,
-            `꼭짓점의 $y$좌표가 $0$${strict ? " 이상이면" : "보다 크면"} 된다고 보아 등호를 ${strict ? "넣었다" : "뺐다"}.`,
+            // 끝 t 가 k>p 밖이면 등호의 판단은 답을 바꾸지 않으므로, 그때는 조건을 거꾸로 세운 오류를 적는다.
+            lowerOk
+              ? `꼭짓점의 $y$좌표에 대한 조건을 거꾸로 세워 $${vy.tex}${strict ? "\\le " : "<"}0$으로 놓았다.`
+              : `꼭짓점의 $y$좌표가 $0$${strict ? " 이상이면" : "보다 크면"} 된다고 보아 등호를 ${strict ? "넣었다" : "뺐다"}.`,
           ],
           [
             `$${vy.tex}${rel}0$에서 $${rangeT([t, !strict], null)}$이고, $k>${p}$와 함께 생각하면 ${lowerOk ? `$k>${p}$인 모든 $k$가 조건에 맞는다` : `$${rangeT([t, !strict], null)}$이다`}.`,
@@ -395,15 +459,16 @@ export const c28b: readonly HighSpec[] = [
       "$x$에 대한 부등식 $@<0$의 해가 없도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
       "$x$에 대한 부등식 $@>0$의 해가 없도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
     ],
+    // 넷째 값은 상수항의 k의 계수(없으면 2). 판별식 (1-g)k^2+(2a-d)k+a^2 의 꼴이 문항마다 다르다.
     args: [
       [0, 2, 1],
       [1, -3, 2],
       [0, -2, -4],
-      [1, 2, 7],
-      [0, 3, -2],
-    ] as [form: number, a: number, d: number][],
-    make(form: number, a: number, d: number) {
-      const [A, B, C]: Co[] = [[1, 1, 0], [-2, 1, a], [1, 2, d]];
+      [1, 6, 7],
+      [0, 2, 6, 3],
+    ] as [form: number, a: number, d: number, g?: number][],
+    make(form: number, a: number, d: number, g = 2) {
+      const [A, B, C]: Co[] = [[1, 1, 0], [-2, 1, a], [1, g, d]];
       const up = form === 0;
       const rel = up ? "<" : ">";
       const d4 = discOf(A, B, C);
