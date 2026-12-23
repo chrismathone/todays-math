@@ -5,12 +5,16 @@ import type {
   EnglishReadingRules,
 } from "@/contracts/englishReading.contract";
 
+import { planNextReadingAttempt } from "@/lib/english/reading/attempt";
+import { readingClosedOn } from "@/lib/english/reading/studentFlow";
+
 import { md } from "../listening/practice-teacher/model";
 import { circled } from "../listening/practice-teacher/parts";
 import type {
   ReadingRecordQuestion,
   ReadingStudentRecord,
   ReadingTarget,
+  ReadingTaskDetail,
 } from "./source";
 
 export const NO_NAME = "이름을 읽을 수 없음";
@@ -211,6 +215,90 @@ export const JUDGE_TEXT = {
   ai: "AI",
   teacher: "선생님",
 } as const;
+
+type PickedVerdict = "correct" | "wrong";
+/** 고른 판정 하나 — `seen` 은 고를 때 보던 그 문항의 차수 · 답 · 판정이다 */
+export interface ReadingPick {
+  verdict: PickedVerdict;
+  seen: string;
+}
+
+const seenOf = ({ askedIn, answer, verdict, by }: ReadingRecordQuestion) =>
+  JSON.stringify([askedIn, answer, verdict, by]);
+export const pickOf = (
+  question: ReadingRecordQuestion,
+  verdict: PickedVerdict,
+): ReadingPick => ({ verdict, seen: seenOf(question) });
+
+/**
+ * 고른 판정 가운데 지금 기록에서도 유효한 것 — 고를 때 보던 답과 판정이 그대로인 문항의 것만이다. 답을 보고 고른 판정이 다른 차수의
+ * 답에 적히지 않게 고른 것을 답에 묶어 두므로, 기록이 어느 길로 새로 들어오든 이 셈 하나로 갈린다. 판 번호로는 가리지 않는다 —
+ * 학생이 해설을 열어 보기만 해도 오른다. `dropped` 는 바뀌어 버린 문항의 수다.
+ */
+export function keptPicks(
+  picks: Readonly<Record<string, ReadingPick>>,
+  record: ReadingStudentRecord | null,
+): { verdicts: Record<string, PickedVerdict>; dropped: number } {
+  const all = Object.entries(picks);
+  const kept = all.filter(([id, { seen }]) =>
+    record?.questions.some(
+      (question) => question.id === id && seenOf(question) === seen,
+    ),
+  );
+  return {
+    verdicts: Object.fromEntries(kept.map(([id, pick]) => [id, pick.verdict])),
+    dropped: all.length - kept.length,
+  };
+}
+
+/**
+ * 마지막 응시에 나오지 않은 오답의 수 — **횟수를 더 열면 다시 풀 수 있을 때만** 센다(아니면 0). 판정이 늦어 그 전에 시작한 재응시에서
+ * 빠진 문항이다(`judgeReadingAttempts` 의 «남는 한계»). 다시 풀 수 있는지는 학생 쪽과 같은 함수에 «횟수가 하나 더 있다면»으로 묻는다.
+ *  - 마지막 차수를 아직 푸는 중이면 0 이다 — 그 차수의 점수로 목표에 닿을 수 있어, 더 열어도 다시 풀 수 있는지 아직 모른다.
+ *  - 해설을 보았는지는 교사의 기록에 없다. 학생이 스스로 볼 수 있으므로(그 규칙은 정답을 제출 직후에 여는 과제에만 있다) 본 것으로 둔다.
+ */
+export function wrongsLeftOut(
+  task: ReadingTaskDetail,
+  record: ReadingStudentRecord,
+  /** 학원 날짜 오늘 */
+  today: string,
+): number {
+  const { attempts, questions } = record;
+  const last = attempts.at(-1);
+  if (
+    !last ||
+    last.score === null ||
+    attempts.length < task.rules.maxAttempts + record.extraAttempts ||
+    !task.rules.retryWrongOnly ||
+    task.cancelledAt ||
+    record.revokedAt ||
+    readingClosedOn({ end_date: task.endDate }, today)
+  )
+    return 0;
+  const grade = {
+    verdicts: Object.fromEntries(
+      questions.map(({ id, verdict, by }) => [
+        id,
+        { verdict: verdict!, by: by! },
+      ]),
+    ),
+    score: last.score,
+    correct: last.correct!,
+    pending: last.pending!,
+    total: last.total!,
+    provisional: last.pending! > 0,
+  };
+  const next = planNextReadingAttempt(
+    task.snapshot,
+    { ...task.rules, maxAttempts: attempts.length + 1 },
+    attempts.map(() => ({ grade, reviewed: true })),
+  );
+  if (!next.allowed) return 0;
+  return questions.filter(
+    ({ id, askedIn }) =>
+      askedIn !== last.ordinal && next.questionIds.includes(id),
+  ).length;
+}
 
 /**
  * 학생이 이 문항을 지금 푸는 중이면 그 차수. 보이는 답과 판정은 늘 **제출한** 차수의 것이라(서버가 그렇게 준다) 푸는 중에도

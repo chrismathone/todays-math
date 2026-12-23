@@ -1,7 +1,8 @@
 /**
- * `/dev/english-reading` 의 지어낸 과제 — 운영 자료가 아니다. 세트 둘을 제품 함수(`freezeReadingSnapshot`)로 얼려 과제 넷을 세운다:
- * 기본 규칙 · 제한 시간 10분 · 선생님이 정답을 여는 과제 · 답만 넣는 과제(종이로 풀고 답만).
+ * `/dev/english-reading` 의 지어낸 과제 — 운영 자료가 아니다. 세트 둘을 제품 함수(`freezeReadingSnapshot`)로 얼려 과제 다섯을 세운다:
+ * 기본 규칙 · 제한 시간 10분 · 선생님이 정답을 여는 과제 · 답만 넣는 과제(종이로 풀고 답만) · 풀다 만 채 받는 기간이 지난 과제.
  */
+import type { ReadingSource } from "@/components/learn/english-reading/source";
 import {
   ENGLISH_READING_DEFAULT_RULES,
   type EnglishReadingRules,
@@ -11,7 +12,10 @@ import {
   freezeReadingSnapshot,
   type ReadingSourceSet,
 } from "@/lib/english/reading/freeze";
-import type { LocalReadingTask } from "@/lib/english/reading/localSource";
+import {
+  createLocalReadingSource,
+  type LocalReadingTask,
+} from "@/lib/english/reading/localSource";
 
 const FROG =
   "Scientists discovered a new kind of frog in the mountains last spring. " +
@@ -163,12 +167,17 @@ const rules = (patch: Partial<EnglishReadingRules>): EnglishReadingRules => ({
 
 const SETS = READING_DEV_SETS;
 
+const dayFrom = (today: string, days: number) => {
+  const date = new Date(`${today}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+/** 마감이 여드레 전 — 늦게 받는 날(마감 뒤 7일)까지 지났다 */
+const LATE_TASK = "7a000000-0000-4000-8000-000000000005";
+
 export function readingDevTasks(today: string): LocalReadingTask[] {
-  const due = (days: number) => {
-    const date = new Date(`${today}T00:00:00.000Z`);
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.toISOString().slice(0, 10);
-  };
+  const due = (days: number) => dayFrom(today, days);
   return [
     {
       id: "7a000000-0000-4000-8000-000000000001",
@@ -206,5 +215,42 @@ export function readingDevTasks(today: string): LocalReadingTask[] {
       snapshot: freeze([SETS[0]!]),
       rules: rules({ answerOnly: true }),
     },
+    {
+      id: LATE_TASK,
+      title: "받는 기간이 지난 과제 — 풀다 만 개구리 · 도서관",
+      startDate: due(-12),
+      dueDate: due(-8),
+      snapshot: freeze(SETS),
+      rules: rules({}),
+    },
   ];
+}
+
+/**
+ * 시연 원천 — 화면을 연 때를 그 날 낮 12시(학원 시각)로 놓고, 거기서부터 실제 시간이 흐른다(제한 시간이 실제로 준다).
+ * 받는 기간이 지난 과제는 마감 전날로 시계를 돌려 둘째 묶음까지 풀다 만 것으로 세운다 — 메모리 원천은 부른 자리에서 바로 적는다.
+ */
+export function readingDevSource(today: string): ReadingSource {
+  const noonOf = (date: string) =>
+    Date.parse(`${date}T03:00:00.000Z`) - Date.now();
+  let offset = noonOf(dayFrom(today, -9));
+  const source = createLocalReadingSource({
+    tasks: readingDevTasks(today),
+    now: () => new Date(Date.now() + offset),
+  });
+  void source.start(LATE_TASK, { attempt: 1 });
+  void source.save(LATE_TASK, {
+    attempt: 1,
+    revision: 1,
+    answers: { s1q1: "4" },
+    advance: true,
+  });
+  void source.save(LATE_TASK, {
+    attempt: 1,
+    revision: 2,
+    answers: { s1q2: "2", s1q5: "시냇물이 말라 가고 있기 때문이다." },
+    advance: false,
+  });
+  offset = noonOf(today);
+  return source;
 }

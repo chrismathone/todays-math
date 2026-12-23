@@ -151,6 +151,26 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
           ),
     };
   }
+  /** 판정을 제출한 차수들에 적는다 — 바뀐 차수의 판 번호가 오른다. 과제에 없는 문항이면 거짓 */
+  function judgeAll(
+    submitted: Attempt[],
+    verdicts: Record<string, "correct" | "wrong">,
+  ): boolean {
+    const judged = judgeReadingAttempts(
+      submitted.map((entry) => ({
+        questionIds: entry.questionIds,
+        grade: entry.grade!,
+      })),
+      verdicts,
+    );
+    if ("unknown" in judged) return false;
+    judged.grades.forEach((grade, index) => {
+      if (!grade) return;
+      submitted[index]!.grade = grade;
+      submitted[index]!.revision += 1;
+    });
+    return true;
+  }
   const target = (studentId: string, attempts: Attempt[] = []): Target => ({
     studentId,
     classId:
@@ -180,6 +200,16 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
     s2q1: "2",
     s2q2: "1",
   });
+  // 응시 세 번을 다 쓴 뒤에 1차의 해석이 오답으로 가려진 학생 — 그 문항은 2차 · 3차에 나오지 않았다
+  const late: Attempt[] = [];
+  const lateAnswers: Record<string, string>[] = [
+    { s1q1: "4", s1q3: "3", s2q1: "2", s2q3: "방문자가 두 명이 되었다." },
+    { s1q2: "4", s2q2: "3" },
+    { s1q2: "5", s1q4: "find" },
+  ];
+  for (const answers of lateAnswers)
+    late.push(attempt(both, answers, { previous: late.at(-1) }));
+  judgeAll(late, { s2q3: "wrong" });
   const tasks: Task[] = [
     {
       id: id(1),
@@ -211,12 +241,12 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         ]),
         target(id(23), [attempt(both, { s1q1: "4" }, { open: true })]),
         target(id(24)),
-        // 다른 반 — 다시 풀어 목표에 도달한 학생 · 못 미친 학생(서술형은 비워 판정 대기가 없다)
+        // 다른 반 — 다시 풀어 목표에 도달한 학생 · 못 미친 채 횟수를 다 쓴 학생(판정 대기는 없다)
         target(id(25), [
           short,
           attempt(both, { s1q2: "2", s1q4: "discovered" }, { previous: short }),
         ]),
-        target(id(26), [attempt(both, { s1q1: "4", s1q3: "3", s2q1: "2" })]),
+        target(id(26), late),
         // 이 교사가 지금 읽을 수 없는 학생(반을 떠남) — 이름이 없다
         { ...target(id(99)), revokedAt: now() },
       ],
@@ -453,24 +483,12 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       if (!last) throw notFound();
       if (last.ordinal !== input.attempt || last.revision !== input.revision)
         throw conflict();
-      const judged = judgeReadingAttempts(
-        submitted.map((entry) => ({
-          questionIds: entry.questionIds,
-          grade: entry.grade!,
-        })),
-        input.verdicts,
-      );
-      if ("unknown" in judged)
+      if (!judgeAll(submitted, input.verdicts))
         throw new ReadingRequestError(
           "과제에 없는 문항입니다.",
           400,
           "VALIDATION_ERROR",
         );
-      judged.grades.forEach((grade, index) => {
-        if (!grade) return;
-        submitted[index]!.grade = grade;
-        submitted[index]!.revision += 1;
-      });
       return record(taskId, studentId);
     },
     async grant(taskId, studentId, { from, count }) {

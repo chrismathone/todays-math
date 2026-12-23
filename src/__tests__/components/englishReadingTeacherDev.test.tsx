@@ -72,6 +72,22 @@ it("낸 과제 셋 → 한 벌 → 푸는 중인 학생의 답 → 판정을 저
   expect(within(after).queryByText(/^판정 대기/)?.textContent).not.toBe(before);
 });
 
+it("늦은 판정으로 마지막 응시에 빠진 오답이 있는 학생 — 알림이 서고, 횟수를 더 열면 걷힌다", async () => {
+  await screen.findByRole("table", { name: "낸 과제" });
+  click("3주차 지문 — 개구리 · 도서관 열기");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "한바다 답 보기" }),
+  );
+  expect(
+    await screen.findByText(
+      "마지막 응시에 나오지 않은 오답이 1개 있습니다. 응시 횟수를 더 열면 다시 풀 수 있습니다.",
+    ),
+  ).toBeVisible();
+  click("응시 횟수 더 열기");
+  await screen.findByText("응시 횟수를 1번 더 열었습니다.");
+  expect(screen.queryByText(/마지막 응시에 나오지 않은/)).toBeNull();
+});
+
 it("새 과제를 낸다 — 얼릴 수 없는 세트는 고칠 자리를 알린다", async () => {
   await screen.findByRole("table", { name: "낸 과제" });
   click("과제 내기");

@@ -21,6 +21,7 @@ import {
 import t from "./readingTask.module.css";
 import {
   readingErrorText,
+  ReadingRequestError,
   type ReadingTarget,
   type ReadingTaskDetail,
   type ReadingTaskSource,
@@ -124,6 +125,9 @@ export function TaskDetail({
       setStatus(done);
     } catch (e) {
       setError(readingErrorText(e));
+      // 거절(409)이면 보던 것이 낡은 것이다(그사이 취소됨 등) — 까닭은 남기고 지금 상태로 다시 읽는다
+      if (e instanceof ReadingRequestError && e.status === 409)
+        reading.reload();
     } finally {
       setBusy(false);
     }

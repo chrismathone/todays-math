@@ -105,6 +105,28 @@ describe("지문 과제 — 받은 과제 목록", () => {
       expect(row).not.toHaveAttribute("role");
   });
 
+  it("풀다 만 채 받는 기간이 지난 과제 — 더 풀 수 없으니 «이어서 풀기»라 하지 않지만, 열어서 제출할 수는 있다", async () => {
+    let clock = new Date("2026-12-02T01:00:00.000Z");
+    const made = createLocalReadingSource({
+      tasks: [task(1, "풀다 만 과제", "2026-12-02")],
+      now: () => clock,
+    });
+    await made.start(uuid(1), { attempt: 1 });
+    clock = NOW();
+    open(made);
+    const past = (
+      await screen.findByRole("heading", { name: "지난 과제" })
+    ).closest("section")!;
+    expect(past).toHaveTextContent("받는 기간이 지났습니다");
+    expect(
+      within(past).queryByRole("link", { name: "이어서 풀기" }),
+    ).toBeNull();
+    expect(within(past).getByRole("link", { name: "열기" })).toHaveAttribute(
+      "href",
+      `/t/${uuid(1)}`,
+    );
+  });
+
   it("받은 과제가 없으면 그렇게 적는다", async () => {
     open(createLocalReadingSource({ tasks: [], now: NOW }));
     expect(

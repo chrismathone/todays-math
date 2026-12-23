@@ -16,7 +16,10 @@ import {
   ReadingSourceError,
   type ReadingSource,
 } from "@/components/learn/english-reading/source";
-import { readingDevTasks } from "@/app/dev/english-reading/fixture";
+import {
+  readingDevSource,
+  readingDevTasks,
+} from "@/app/dev/english-reading/fixture";
 import {
   ENGLISH_READING_DEFAULT_RULES,
   englishReadingRulesSchema,
@@ -28,6 +31,8 @@ import { createLocalReadingSource } from "@/lib/english/reading/localSource";
 import { readingSourceSet, uuid } from "../helpers/englishReadingFixture";
 
 const TASK = uuid(1);
+/** 마감(12월 30일) 뒤 늦게 받는 날까지 지난 때 */
+const LATE = new Date("2027-01-10T01:00:00.000Z");
 
 function source(
   rules: Partial<EnglishReadingRules> = {},
@@ -279,13 +284,13 @@ describe("지문 과제 — 학생 풀이 화면", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("받는 기간이 지난 미완료 차수 — 넘기기가 거절되면 중간 묶음에서도 «제출»로 마친다", async () => {
+  it("화면이 열려 있는 동안 받는 기간이 지났다 — 넘기기가 거절되면 중간 묶음에서도 «제출»로 마친다", async () => {
     let clock = new Date("2026-12-23T01:00:00.000Z");
     const from = source({}, () => clock);
     await from.start(TASK, { attempt: 1 });
-    clock = new Date("2027-01-10T01:00:00.000Z");
     open(from);
     await screen.findByRole("group", { name: /1번/ });
+    clock = LATE;
     click("다음 묶음");
     click("넘어가기");
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -301,21 +306,126 @@ describe("지문 과제 — 학생 풀이 화면", () => {
     expect(await screen.findByText(/맞은 문항/)).toBeInTheDocument();
   });
 
-  it("받는 기간이 지난 뒤 답을 고치면 저장이 거절된 까닭을 알리고 «제출»만 남긴다", async () => {
+  it("화면이 열려 있는 동안 받는 기간이 지났다 — 저장하지 못한 답은 들어가지 않는다고 제출 전에 알린다", async () => {
     let clock = new Date("2026-12-23T01:00:00.000Z");
     const from = source({}, () => clock);
     await from.start(TASK, { attempt: 1 });
-    clock = new Date("2027-01-10T01:00:00.000Z");
     vi.useFakeTimers({ shouldAdvanceTime: true });
     open(from);
     const first = await screen.findByRole("group", { name: /1번/ });
+    clock = LATE;
+    // 정답(④)을 골랐지만 저장이 거절됐다
     fireEvent.click(within(first).getByRole("radio", { name: /④/ }));
     await vi.advanceTimersByTimeAsync(2_000);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("받는 기간이 지났습니다.");
+    expect(alert).toHaveTextContent(
+      "저장되지 않은 답 1개는 들어가지 않습니다.",
+    );
+    // 고른 것은 화면에 남고(무엇이 빠지는지 보인다) 더 고칠 수 없다
+    expect(within(first).getByRole("radio", { name: /④/ })).toBeChecked();
+    for (const radio of within(first).getAllByRole("radio"))
+      expect(radio).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "다음 묶음" })).toBeNull();
+    click("제출");
+    expect(
+      screen.getByText(
+        "저장되지 않은 답 1개는 들어가지 않습니다. 저장된 답으로 제출합니다. 제출하면 고칠 수 없습니다.",
+      ),
+    ).toBeVisible();
+    click("제출하기");
+    // 알린 대로 채점된다
+    expect(await screen.findByText("맞은 문항 0 / 4")).toBeVisible();
+  });
+
+  it("저장되지 않은 답을 두고 «제출»을 누른 순간 이미 기간이 지났으면 — 바로 내지 않고 먼저 알린다", async () => {
+    let clock = new Date("2026-12-23T01:00:00.000Z");
+    const from = source({ answerOnly: true }, () => clock);
+    await from.start(TASK, { attempt: 1 });
+    const submit = vi.spyOn(from, "submit");
+    open(from);
+    const first = await screen.findByRole("group", { name: /1번/ });
+    clock = LATE;
+    fireEvent.click(within(first).getByRole("radio", { name: /④/ }));
+    click("제출");
+    click("그대로 제출");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "저장되지 않은 답 1개는 들어가지 않습니다.",
+    );
+    expect(submit).not.toHaveBeenCalled();
+    click("제출");
+    click("제출하기");
+    expect(await screen.findByText("맞은 문항 0 / 4")).toBeVisible();
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("받는 기간이 지난 차수를 열면 처음부터 — 답 칸이 잠기고, 어느 묶음에서든 «제출»이고, 저장된 답으로 채점한다고 알린다", async () => {
+    let clock = new Date("2026-12-23T01:00:00.000Z");
+    const from = source({}, () => clock);
+    await from.start(TASK, { attempt: 1 });
+    await from.save(TASK, {
+      attempt: 1,
+      revision: 1,
+      answers: { s1q1: "4" },
+      advance: false,
+    });
+    clock = LATE;
+    const save = vi.spyOn(from, "save");
+    open(from);
+    const first = await screen.findByRole("group", { name: /1번/ });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "받는 기간이 지났습니다. 답은 더 고칠 수 없습니다. 제출하면 저장된 답으로 채점합니다.",
+    );
+    // 저장된 답이 보이고, 저장되지 않은 답은 없으니 그 말은 없다
+    expect(within(first).getByRole("radio", { name: /④/ })).toBeChecked();
+    expect(screen.queryByText(/저장되지 않은 답/)).toBeNull();
+    for (const radio of within(first).getAllByRole("radio"))
+      expect(radio).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "다음 묶음" })).toBeNull();
+    click("제출");
+    click("제출하기");
+    expect(await screen.findByText("맞은 문항 1 / 4")).toBeVisible();
+    expect(save).not.toHaveBeenCalled();
+    // 받는 기간이 지났으니 «해설을 본 뒤에 다시 풀 수 있습니다»라고 하지 않는다
+    expect(
+      screen.getByText("받는 기간이 지나 더 풀 수 없습니다."),
+    ).toBeVisible();
+    expect(screen.queryByText(/다시 풀 수 있습니다/)).toBeNull();
+  });
+
+  it("받는 기간이 지난 과제의 «시작» — 거절되면 단추 대신 까닭이 선다", async () => {
+    open(source({}, () => LATE));
+    fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+    expect(
+      await screen.findByText("받는 기간이 지나 더 풀 수 없습니다."),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "시작" })).toBeNull();
+  });
+
+  it("시연에 «받는 기간이 지난, 풀다 만 과제»가 하나 있다 — 저장된 답이 들어 있고 제출만 된다", async () => {
+    const from = readingDevSource("2026-12-23");
+    const late = (await from.tasks()).filter(
+      (task) => task.closed && task.status === "open",
+    );
+    expect(late).toHaveLength(1);
+    const id = late[0]!.taskId;
+    const view = await from.view(id);
+    expect(view.attempt).toMatchObject({ status: "open", closed: true });
+    render(<ReadingTaskApp taskId={id} source={from} listHref="/l" />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "받는 기간이 지났습니다.",
     );
-    expect(screen.getByRole("button", { name: "제출" })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "다음 묶음" })).toBeNull();
+    // 고르는 문항과 쓰는 문항의 저장된 답이 잠긴 채 보인다
+    const saved = screen
+      .getAllByRole("textbox")
+      .filter((box) => (box as HTMLTextAreaElement).value !== "");
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toBeDisabled();
+    expect(
+      screen
+        .getAllByRole("radio")
+        .filter((radio) => (radio as HTMLInputElement).checked),
+    ).not.toHaveLength(0);
   });
 
   it("없는 과제는 까닭을 한 줄로 알린다", async () => {
@@ -328,6 +438,241 @@ describe("지문 과제 — 학생 풀이 화면", () => {
     expect(screen.getByRole("link", { name: "과제 목록" })).toHaveAttribute(
       "href",
       "/list",
+    );
+  });
+});
+
+/** 원천(`real`)을 바로 부르는 것이 다른 창 · 다른 기기다 — 화면은 그것을 모른다 */
+describe("그사이 과제가 바뀌었다", () => {
+  const RELOADED = "그사이 과제 상태가 바뀌어 다시 불러왔습니다.";
+
+  /** 저장을 붙잡아 두는 원천 — `release` 를 부르면 그때의 서버로 간다 */
+  function held(real: ReadingSource) {
+    let release = () => {};
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const from = {
+      ...real,
+      save: vi.fn(async (...args: Parameters<ReadingSource["save"]>) => {
+        await gate;
+        return real.save(...args);
+      }),
+      submit: vi.fn(real.submit),
+    };
+    return { from, release: () => release() };
+  }
+  /** 1번에 답을 고르고, 그 자동 저장이 길에 있는 데까지 */
+  async function pickAndHang(from: ReturnType<typeof held>["from"]) {
+    open(from);
+    const first = await screen.findByRole("group", { name: /1번/ });
+    fireEvent.click(within(first).getByRole("radio", { name: /④/ }));
+    await vi.advanceTimersByTimeAsync(1_600);
+    expect(from.save).toHaveBeenCalledTimes(1);
+  }
+  const at = (attempt: number, revision: number) => ({
+    attempt,
+    revision,
+    answers: {},
+  });
+
+  it("누른 «제출»을 다음 차수에 보내지 않는다 — 한 묶음짜리 과제", async () => {
+    const real = source({ answerOnly: true, reviewBeforeRetry: false });
+    await real.start(TASK, { attempt: 1 });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { from, release } = held(real);
+    await pickAndHang(from);
+    click("제출");
+    click("그대로 제출");
+    // 기다리는 동안 다른 기기에서 1차를 제출하고 2차를 열었다
+    await real.submit(TASK, at(1, 1));
+    await real.start(TASK, { attempt: 2 });
+    release();
+    expect(await screen.findByText("2차")).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `${RELOADED} 방금 고친 답은 저장되지 않았고, 누른 것도 보내지 않았습니다.`,
+    );
+    expect(from.submit).not.toHaveBeenCalled();
+    expect((await real.view(TASK)).attempt).toMatchObject({
+      ordinal: 2,
+      status: "open",
+    });
+    expect(screen.getByRole("button", { name: "제출" })).toBeEnabled();
+  });
+
+  it("누른 «넘어가기»를 다음 묶음에 보내지 않는다", async () => {
+    const real = source();
+    await real.start(TASK, { attempt: 1 });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { from, release } = held(real);
+    await pickAndHang(from);
+    click("다음 묶음");
+    click("넘어가기");
+    await real.save(TASK, { ...at(1, 1), advance: true });
+    release();
+    expect(await screen.findByRole("group", { name: /2번/ })).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /누른 것도 보내지 않았습니다/,
+    );
+    expect(from.save.mock.calls.map(([, input]) => input.advance)).toEqual([
+      false,
+    ]);
+    expect((await real.view(TASK)).attempt!.step).toBe(1);
+  });
+
+  it("같은 묶음의 판만 앞섰으면 누른 것을 그대로 보낸다 — 화면의 답이 실려 간다", async () => {
+    const real = source();
+    await real.start(TASK, { attempt: 1 });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { from, release } = held(real);
+    await pickAndHang(from);
+    click("다음 묶음");
+    click("넘어가기");
+    await real.save(TASK, {
+      ...at(1, 1),
+      answers: { s1q1: "1" },
+      advance: false,
+    });
+    release();
+    expect(await screen.findByRole("group", { name: /2번/ })).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    const { sets } = await real.view(TASK);
+    expect(sets[0]!.bundles[0]!.questions[0]!.answer).toBe("4");
+  });
+
+  it("시간이 끝나 스스로 내는 제출은 묶음이 바뀌어도 그 차수에 낸다", async () => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      now: new Date("2026-12-23T01:00:00.000Z"),
+    });
+    const real = source({ timeLimitMinutes: 10 }, () => new Date());
+    await real.start(TASK, { attempt: 1 });
+    await vi.advanceTimersByTimeAsync(9 * 60_000 + 57_000);
+    const { from, release } = held(real);
+    await pickAndHang(from);
+    await real.save(TASK, { ...at(1, 1), advance: true });
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(screen.getByRole("timer")).toHaveTextContent("0:00");
+    expect(from.submit).not.toHaveBeenCalled();
+    release();
+    await waitFor(async () =>
+      expect((await real.view(TASK)).attempt!.status).toBe("submitted"),
+    );
+    expect(from.submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("자동 저장이 거절돼 다른 묶음으로 바뀌면 까닭과 저장되지 않은 것을 알린다", async () => {
+    const real = source();
+    await real.start(TASK, { attempt: 1 });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { from, release } = held(real);
+    await pickAndHang(from);
+    await real.save(TASK, { ...at(1, 1), advance: true });
+    release();
+    expect(await screen.findByRole("group", { name: /2번/ })).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `${RELOADED} 방금 고친 답은 저장되지 않았습니다.`,
+    );
+  });
+
+  it("보내는 동안에는 단추를 다시 누를 수 없다", async () => {
+    const real = source();
+    await real.start(TASK, { attempt: 1 });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { from, release } = held(real);
+    await pickAndHang(from);
+    click("다음 묶음");
+    click("넘어가기");
+    expect(screen.getByRole("button", { name: "다음 묶음" })).toBeDisabled();
+    release();
+    expect(await screen.findByRole("group", { name: /2번/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "제출" })).toBeEnabled();
+  });
+
+  it("«시작» — 다른 기기에서 이미 시작했으면 그 차수를 이어 풀고, 제출까지 했으면 결과를 보이고 알린다", async () => {
+    const real = source();
+    const one = open(real);
+    await screen.findByRole("button", { name: "시작" });
+    await real.start(TASK, { attempt: 1 });
+    click("시작");
+    expect(await screen.findByRole("group", { name: /1번/ })).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    one.unmount();
+
+    const other = source({ answerOnly: true });
+    open(other);
+    await screen.findByRole("button", { name: "시작" });
+    await other.start(TASK, { attempt: 1 });
+    await other.submit(TASK, at(1, 1));
+    click("시작");
+    expect(await screen.findByText("맞은 문항 0 / 4")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      `${RELOADED} 지금 화면을 확인해 주세요.`,
+    );
+  });
+
+  it("«해설 보기» — 다른 기기에서 다음 차수를 열었으면 그 차수를 보이고 알린다", async () => {
+    const real = source({ answerOnly: true, reviewBeforeRetry: false });
+    await real.start(TASK, { attempt: 1 });
+    await real.submit(TASK, at(1, 1));
+    open(real);
+    await screen.findByRole("button", { name: "해설 보기" });
+    await real.start(TASK, { attempt: 2 });
+    click("해설 보기");
+    expect(await screen.findByText("2차")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(RELOADED);
+    expect(screen.getByRole("button", { name: "제출" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "결과로" })).toBeNull();
+  });
+
+  it("«다시 풀기» — 그사이 선생님 판정으로 목표를 채웠으면 단추 대신 까닭이 선다", async () => {
+    const real = source({ answerOnly: true, reviewBeforeRetry: false });
+    await real.start(TASK, { attempt: 1 });
+    await real.submit(TASK, at(1, 1));
+    let judged = false;
+    open({
+      ...real,
+      start: async () => {
+        judged = true;
+        throw new ReadingSourceError(
+          "지금은 다시 풀 수 없습니다.",
+          409,
+          "BLOCKED",
+        );
+      },
+      view: async (id) => {
+        const view = await real.view(id);
+        return judged
+          ? { ...view, next: { allowed: false, reason: "passed" } }
+          : view;
+      },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "다시 풀기" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "지금은 다시 풀 수 없습니다.",
+    );
+    expect(screen.getByText(/목표를 채웠습니다/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "다시 풀기" })).toBeNull();
+  });
+
+  it("다시 불러오지도 못하면 서버의 말을 그대로 둔다", async () => {
+    const real = source({ answerOnly: true });
+    let gone = false;
+    open({
+      ...real,
+      view: async (id) => {
+        if (gone)
+          throw new ReadingSourceError("연결이 끊겼습니다.", 0, "NETWORK");
+        return real.view(id);
+      },
+    });
+    await screen.findByRole("button", { name: "시작" });
+    await real.start(TASK, { attempt: 1 });
+    await real.submit(TASK, at(1, 1));
+    gone = true;
+    click("시작");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "다른 화면에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
     );
   });
 });

@@ -1,5 +1,5 @@
 /**
- * `/dev/english-reading` — 학생 «지문 과제» 화면 미리보기. 지어낸 과제 넷을 서버 없는 원천(`createLocalReadingSource` —
+ * `/dev/english-reading` — 학생 «지문 과제» 화면 미리보기. 지어낸 과제 다섯을 서버 없는 원천(`createLocalReadingSource` —
  * 운영 서비스와 같은 순수 함수)에 붙여 받은 과제 목록 · 풀이 · 결과 · 해설을 직접 해 본다. 개발 서버에만 선다(`page.dev.tsx`).
  * 새로 고치면 처음으로 돌아간다(메모리).
  *

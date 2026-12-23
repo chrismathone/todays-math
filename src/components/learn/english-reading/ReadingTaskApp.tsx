@@ -7,8 +7,10 @@
  *  - 묶음은 종이의 차례다. 넘어간 묶음은 다시 그리지 않는다(뒤 묶음의 원 지문이 앞 묶음의 답을 보여 준다) — 서버도 막는다.
  *  - 정답 · 해설은 서버가 실어 준 때에만 있다(`review`). 화면은 정답을 모른다.
  *  - 답은 고칠 때마다 잠깐 뒤 저장하고, 넘기기 · 제출은 그 답을 실어 보낸다. 저장이 실패하면 화면의 답은 그대로 둔다.
+ *  - 넘기기 · 제출은 누른 때의 차수 · 묶음에만 보낸다. 기다리는 사이 다른 기기에서 바뀌었으면 보내지 않고 알린다.
  *  - 제한 시간은 서버 시계로 센다(`serverNow` 와 기기 시계의 차를 뺀다). 0 이 되면 제출한다.
  *  - 시간이 끝났거나 받는 기간이 지났으면 아래 단추는 어느 묶음에서든 «제출»이다 — 다음 묶음으로 갈 수 없기 때문이다.
+ *  - 받는 기간이 지났으면(뷰의 `closed` · 저장이 `CLOSED` 로 거절) 답 칸을 잠근다 — 서버가 저장된 답으로만 채점한다.
  *
  * 원천은 주입이다 — 운영은 학생 API, `/dev/english-reading` 과 시험은 서버 없는 원천(같은 순수 함수).
  */
@@ -29,14 +31,19 @@ import {
   BLOCK_LINE,
   CIRCLED,
   clockLabel,
+  CLOSED_LINE,
+  closedSolvingLine,
   dueLabel,
   RESULT_TEXT,
   ruleLines,
+  STALE_LINE,
+  unsavedLine,
 } from "./labels";
 import s from "./reading.module.css";
 import {
   readingClosed,
   readingErrorLine,
+  readingMoved,
   readingStale,
   type ReadingAnswers,
   type ReadingSource,
@@ -67,10 +74,11 @@ const openBundleOf = (view: View): Bundle | null =>
     .flatMap((set) => set.bundles)
     .find((bundle) => bundle.state === "open") ?? null;
 
+const stepKey = (ordinal: number, step: number) => `${ordinal}:${step}`;
 /** 푸는 중인 걸음의 열쇠 — 바뀌면 화면의 답을 서버의 답으로 다시 읽는다 */
 const stepKeyOf = (view: View) =>
   view.attempt?.status === "open"
-    ? `${view.attempt.ordinal}:${view.attempt.step}`
+    ? stepKey(view.attempt.ordinal, view.attempt.step)
     : null;
 
 const blank = (value: string | null | undefined) => !value || !value.trim();
@@ -174,15 +182,19 @@ const choiceMark = (value: string | null) =>
 function QuestionCard({
   question,
   value,
+  locked,
   onChange,
 }: {
   question: Question;
   value: string;
+  /** 답을 더 받지 않는다 — 보이기만 한다 */
+  locked: boolean;
   onChange: (value: string) => void;
 }) {
   return (
     <fieldset
       className={s.q}
+      disabled={locked}
       aria-label={`${question.number}번 ${question.label}`}
     >
       <div className={s.qHead}>
@@ -313,8 +325,12 @@ export function ReadingTaskApp({
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  /** 받는 기간이 지났다 — 뷰에는 그 칸이 없어 서버가 저장을 거절할 때 안다 */
+  /**
+   * 받는 기간이 지났다 — 열 때 이미 지난 것은 뷰의 `attempt.closed` 가, 화면이 열려 있는 동안 지난 것은 서버의 거절(`CLOSED`)이 알린다.
+   * 한 번 지난 기간은 되돌아오지 않으므로 켜기만 한다(제출한 뒤의 뷰에는 그 표지가 없다)
+   */
   const [closed, setClosed] = useState(false);
+  const closedRef = useRef(false);
   /** 서버 시계 − 기기 시계 */
   const [skew, setSkew] = useState(0);
   const [nowMs, setNowMs] = useState(0);
@@ -330,28 +346,37 @@ export function ReadingTaskApp({
   const expiredRef = useRef<string | null>(null);
   const headId = useId();
 
-  /** 서버의 답을 화면에 얹는다. 같은 걸음이면 화면에서 고치던 답은 그대로 둔다 */
-  const apply = useCallback((next: View) => {
-    const key = stepKeyOf(next);
-    attemptRef.current = next.attempt?.ordinal ?? 0;
-    revisionRef.current = next.attempt?.revision ?? 0;
-    if (key === null || key !== stepKeyRef.current) {
-      const answers: ReadingAnswers = {};
-      for (const question of openBundleOf(next)?.questions ?? [])
-        if (question.answer !== null) answers[question.id] = question.answer;
-      draftRef.current = answers;
-      dirtyRef.current = false;
-      setDraft(answers);
-      setSaveState("idle");
-      setConfirm(false);
-      setSheet(false);
-    }
-    stepKeyRef.current = key;
-    const device = Date.now();
-    setSkew(Date.parse(next.serverNow) - device);
-    setNowMs(device);
-    setView(next);
+  const close = useCallback(() => {
+    closedRef.current = true;
+    setClosed(true);
   }, []);
+
+  /** 서버의 답을 화면에 얹는다. 같은 걸음이면 화면에서 고치던 답은 그대로 둔다 */
+  const apply = useCallback(
+    (next: View) => {
+      const key = stepKeyOf(next);
+      attemptRef.current = next.attempt?.ordinal ?? 0;
+      revisionRef.current = next.attempt?.revision ?? 0;
+      if (key === null || key !== stepKeyRef.current) {
+        const answers: ReadingAnswers = {};
+        for (const question of openBundleOf(next)?.questions ?? [])
+          if (question.answer !== null) answers[question.id] = question.answer;
+        draftRef.current = answers;
+        dirtyRef.current = false;
+        setDraft(answers);
+        setSaveState("idle");
+        setConfirm(false);
+        setSheet(false);
+      }
+      stepKeyRef.current = key;
+      const device = Date.now();
+      setSkew(Date.parse(next.serverNow) - device);
+      setNowMs(device);
+      if (next.attempt?.closed) close();
+      setView(next);
+    },
+    [close],
+  );
 
   useEffect(() => {
     let live = true;
@@ -365,12 +390,14 @@ export function ReadingTaskApp({
     };
   }, [apply, source, taskId]);
 
-  /** 다른 창 · 다른 기기에서 먼저 바뀌었으면 다시 읽어 맞춘다 */
+  /** 다른 창 · 다른 기기에서 먼저 바뀌었으면 다시 읽어 맞춘다 — 다시 읽었으면 참 */
   const resync = useCallback(async () => {
     try {
       apply(await source.view(taskId));
+      return true;
     } catch {
       // 다시 읽기도 실패하면 알림만 남는다 — 다음 요청이 다시 맞춘다
+      return false;
     }
   }, [apply, source, taskId]);
 
@@ -400,15 +427,19 @@ export function ReadingTaskApp({
       } catch (reason) {
         dirtyRef.current = true;
         setSaveState("failed");
-        if (readingClosed(reason)) {
-          setClosed(true);
-          setAlert(readingErrorLine(reason));
-        }
-        if (readingStale(reason)) await resync();
+        if (readingClosed(reason)) close();
+        const before = stepKeyRef.current;
+        // 다른 묶음 · 다른 차수로 바뀌면 고치던 답이 화면에서 사라진다 — 말없이 바꾸지 않는다
+        if (
+          readingStale(reason) &&
+          (await resync()) &&
+          stepKeyRef.current !== before
+        )
+          setAlert(STALE_LINE.unsaved);
       }
     });
     return chainRef.current;
-  }, [apply, resync, source, taskId]);
+  }, [apply, close, resync, source, taskId]);
 
   const setAnswer = (id: string, value: string) => {
     const next = { ...draftRef.current, [id]: value };
@@ -421,7 +452,7 @@ export function ReadingTaskApp({
     timerRef.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
   };
 
-  /** 화면을 바꾸는 요청 하나 — 실패하면 까닭을 알리고 화면은 그대로 둔다 */
+  /** 화면을 바꾸는 요청 하나 — 실패하면 까닭을 알린다. 화면이 낡아 거절됐으면 다시 읽어 맞춘다 */
   const act = useCallback(
     async (work: () => Promise<View>) => {
       setBusy(true);
@@ -430,45 +461,73 @@ export function ReadingTaskApp({
         apply(await work());
         return true;
       } catch (reason) {
-        setAlert(readingErrorLine(reason));
-        if (readingClosed(reason)) setClosed(true);
-        if (readingStale(reason)) await resync();
+        // 받는 기간이 지난 것은 화면마다 제 자리에 적는다(풀이 화면의 알림 · 단추가 서던 자리)
+        if (readingClosed(reason)) close();
+        else {
+          const reloaded = readingStale(reason) && (await resync());
+          setAlert(
+            reloaded && readingMoved(reason)
+              ? STALE_LINE.refused
+              : readingErrorLine(reason),
+          );
+        }
         return false;
       } finally {
         setBusy(false);
       }
     },
-    [apply, resync],
+    [apply, close, resync],
   );
 
-  /** 넘기기 · 제출 — 기다리던 저장을 걷고(답은 이 요청이 실어 간다) 가던 저장이 끝난 뒤 보낸다 */
+  /**
+   * 넘기기 · 제출 — 기다리던 저장을 걷고(답은 이 요청이 실어 간다) 가던 저장이 끝난 뒤, 저장과 같은 줄에 세워 보낸다.
+   * `pressed` 는 누른 화면의 것이다. 보내기 직전에 지금 것과 견줘 다르면 보내지 않는다:
+   *  - 차수 · 묶음이 바뀌었다 — 앞에서 누른 «제출»이 새 차수를 제출하지 않게.
+   *  - 받는 기간이 지난 것을 그사이 알았다 — 서버는 저장되지 않은 답을 말없이 버린다. 그것을 알리고 다시 누르게 한다. 그래서 고친 답을
+   *    둔 채 제출하면 먼저 저장해 본다.
+   * 시간이 끝나 스스로 내는 제출은 그 차수의 것이라 `at` 이 없다(어느 묶음에서든 낸다).
+   */
   const send = useCallback(
-    async (kind: "advance" | "submit") => {
+    (
+      kind: "advance" | "submit",
+      pressed: { ordinal: number; at?: { step: number; closed: boolean } },
+    ) => {
+      const { ordinal, at } = pressed;
       cancelTimer();
       setConfirm(false);
-      await chainRef.current;
-      const done = await act(() =>
-        kind === "advance"
-          ? source.save(taskId, {
-              attempt: attemptRef.current,
-              revision: revisionRef.current,
-              answers: draftRef.current,
-              advance: true,
-            })
-          : source.submit(taskId, {
-              attempt: attemptRef.current,
-              revision: revisionRef.current,
-              answers: draftRef.current,
-            }),
-      );
-      if (!done) dirtyRef.current = true;
-      else if (kind === "submit") setReviewing(false);
+      setBusy(true);
+      if (kind === "submit" && at && !at.closed) void flush();
+      chainRef.current = chainRef.current.then(async () => {
+        const here = stepKeyRef.current;
+        const same = at
+          ? here === stepKey(ordinal, at.step)
+          : here !== null && attemptRef.current === ordinal;
+        if (!same || (at && at.closed !== closedRef.current)) {
+          setBusy(false);
+          // 나머지는 이미 알렸다 — 스스로 내려던 것은 저장이 거절될 때, 받는 기간은 풀이 화면의 줄이
+          if (!same && at) setAlert(STALE_LINE.unsent);
+          return;
+        }
+        const input = {
+          attempt: attemptRef.current,
+          revision: revisionRef.current,
+          answers: draftRef.current,
+        };
+        const done = await act(() =>
+          kind === "advance"
+            ? source.save(taskId, { ...input, advance: true })
+            : source.submit(taskId, input),
+        );
+        if (done && kind === "submit") setReviewing(false);
+        if (!done && stepKeyRef.current === here) dirtyRef.current = true;
+      });
     },
-    [act, source, taskId],
+    [act, flush, source, taskId],
   );
 
   const attempt = view?.attempt ?? null;
   const solving = attempt?.status === "open";
+  const ordinal = attempt?.ordinal ?? 0;
   const endsAt = solving ? attempt.endsAt : null;
   const remaining =
     endsAt === null ? null : Date.parse(endsAt) - (nowMs + skew);
@@ -484,8 +543,8 @@ export function ReadingTaskApp({
   useEffect(() => {
     if (!timeUp || endsAt === null || expiredRef.current === endsAt) return;
     expiredRef.current = endsAt;
-    void send("submit");
-  }, [endsAt, send, timeUp]);
+    send("submit", { ordinal });
+  }, [endsAt, ordinal, send, timeUp]);
 
   const bundle = useMemo(() => (view ? openBundleOf(view) : null), [view]);
 
@@ -524,18 +583,30 @@ export function ReadingTaskApp({
   // ── 푸는 중 ──────────────────────────────────────────────
   if (solving && bundle) {
     const last = attempt.step >= attempt.steps - 1 || timeUp || closed;
-    // 받는 기간이 지나면 서버는 지금 화면의 답을 버리고 저장된 답으로 채점한다 — 안 푼 문항을 세어 알릴 것이 없다
+    // 받는 기간이 지나면 서버는 지금 화면의 답을 버리고 저장된 답으로 채점한다 — 안 푼 문항이 아니라 저장되지 않은 답을 세어 알린다
+    const unsaved = closed
+      ? bundle.questions.filter(
+          (question) =>
+            (draft[question.id] ?? "").trim() !==
+            (question.answer ?? "").trim(),
+        ).length
+      : 0;
     const unanswered = closed
       ? 0
       : bundle.questions.filter((question) => blank(draft[question.id])).length;
     const missing = closed
-      ? "저장된 답으로 제출합니다. "
+      ? `${unsaved ? `${unsavedLine(unsaved)} ` : ""}저장된 답으로 제출합니다. `
       : unanswered
         ? `안 푼 문항 ${unanswered}개. `
         : "";
     return (
       <div className={s.page} data-student-practice="true">
         {head}
+        {closed ? (
+          <p className={s.alert} role="alert">
+            {closedSolvingLine(unsaved)}
+          </p>
+        ) : null}
         {alertLine}
         <div className={s.bar}>
           <b>{`묶음 ${attempt.step + 1} / ${attempt.steps}`}</b>
@@ -588,6 +659,7 @@ export function ReadingTaskApp({
                 key={question.id}
                 question={question}
                 value={draft[question.id] ?? ""}
+                locked={closed}
                 onChange={(value) => setAnswer(question.id, value)}
               />
             ))}
@@ -612,7 +684,12 @@ export function ReadingTaskApp({
                 type="button"
                 className={`${s.btn} ${s.pri}`}
                 disabled={busy}
-                onClick={() => void send(last ? "submit" : "advance")}
+                onClick={() =>
+                  send(last ? "submit" : "advance", {
+                    ordinal,
+                    at: { step: attempt.step, closed },
+                  })
+                }
               >
                 {last ? (unanswered ? "그대로 제출" : "제출하기") : "넘어가기"}
               </button>
@@ -668,7 +745,9 @@ export function ReadingTaskApp({
               <li key={line}>{line}</li>
             ))}
           </ul>
-          {view.next.allowed ? (
+          {closed ? (
+            <p className={s.note}>{CLOSED_LINE}</p>
+          ) : view.next.allowed ? (
             <button
               type="button"
               className={`${s.btn} ${s.pri} ${s.big}`}
@@ -827,7 +906,10 @@ export function ReadingTaskApp({
               해설 보기
             </button>
           ) : null}
-          {view.next.allowed ? (
+          {/* 목표를 채운 학생에게는 기간이 지난 것이 까닭이 아니다 */}
+          {closed && view.next.reason !== "passed" ? (
+            <span className={s.note}>{CLOSED_LINE}</span>
+          ) : view.next.allowed ? (
             <button
               type="button"
               className={`${s.btn} ${s.pri}`}

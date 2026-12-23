@@ -5,7 +5,9 @@
  *
  * 판정은 서버에서 **가장 최근에 제출한 차수**에 적히고, 보이는 답도 제출한 차수의 것이다(푸는 중인 차수의 답은 서버가 주지 않는다).
  * 학생이 그 문항을 다시 푸는 중이면 «n차 푸는 중»만 덧붙인다 — 그 차수를 제출하면 새 답으로 다시 채점된다.
- * 고르던 판정을 잃지 않게 창에 돌아와도 저절로 다시 읽지 않는다. 바뀌었으면 저장이 409 로 알려 준다.
+ * 보던 답이 말없이 바뀌지 않게 창에 돌아와도 저절로 다시 읽지 않는다. 바뀌었으면 저장이 409 로 알려 준다.
+ * 고른 판정은 보고 고른 답에 묶여 있다(`keptPicks`) — 기록이 어느 길로 새로 들어오든(더 열기 · 빼기 · 다시 읽기 · 409 뒤)
+ * 답이나 판정이 바뀐 문항에 고른 것은 버려지고, 한 줄로 알린다.
  */
 import { useState } from "react";
 
@@ -15,10 +17,14 @@ import {
   answerText,
   attemptText,
   JUDGE_TEXT,
+  keptPicks,
   keyText,
   NO_NAME,
   openOrdinal,
+  pickOf,
   VERDICT_TEXT,
+  wrongsLeftOut,
+  type ReadingPick,
 } from "./model";
 import t from "./readingTask.module.css";
 import {
@@ -32,32 +38,10 @@ import {
 } from "./source";
 import { useReading } from "./useReading";
 
-type Picks = Record<string, "correct" | "wrong">;
-
 const VERDICT_OPTIONS = [
   ["correct", "정답"],
   ["wrong", "오답"],
 ] as const;
-
-/**
- * 다시 읽은 뒤에도 그대로인 문항에 고른 것만 남긴다. 판 번호는 학생이 해설을 열어 보기만 해도 오르므로 다 비우면 억울하고,
- * 답이나 판정이 바뀐 문항에 고른 것을 남기면 못 본 답을 판정하게 된다.
- */
-function stillValid(
-  picks: Picks,
-  before: ReadingStudentRecord | null,
-  after: ReadingStudentRecord,
-): Picks {
-  const seen = (record: ReadingStudentRecord | null, id: string) => {
-    const row = record?.questions.find((question) => question.id === id);
-    return row && [row.askedIn, row.answer, row.verdict, row.by].join("|");
-  };
-  return Object.fromEntries(
-    Object.entries(picks).filter(
-      ([id]) => seen(before, id) === seen(after, id),
-    ),
-  );
-}
 
 export function StudentRecord({
   source,
@@ -74,18 +58,31 @@ export function StudentRecord({
   const reading = useReading(`${task.id}|${studentId}`, (signal) =>
     source.record(task.id, studentId, signal),
   );
-  const [picks, setPicks] = useState<Picks>({});
+  const [picks, setPicks] = useState<Record<string, ReadingPick>>({});
   const [count, setCount] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  /** 이 화면을 연 뒤에 취소된 과제 — `task` 는 화면을 열 때의 것이다 */
+  const [cancelled, setCancelled] = useState(Boolean(task.cancelledAt));
   const record = reading.value;
-  const picked = Object.keys(picks).length;
+  const { verdicts, dropped } = keptPicks(picks, record);
+  const picked = Object.keys(verdicts).length;
+  const leftOut =
+    record && !cancelled ? wrongsLeftOut(task, record, source.today()) : 0;
 
-  /** 바꾸고 돌려받은 기록을 그 자리에 놓는다 */
+  /** 바꾸고 돌려받은 기록을 그 자리에 놓는다. 거절(409)이면 보던 것이 낡은 것이다 — 다시 읽어 지금 것을 보이고 까닭을 적는다 */
   async function change(
     run: () => Promise<ReadingStudentRecord>,
     done: string,
+    {
+      conflict,
+      onDone,
+    }: {
+      /** 다시 읽은 뒤의 말(`CONFLICT`) — 다른 까닭의 거절은 서버의 말을 그대로 쓴다 */
+      conflict?: (now: ReadingStudentRecord) => string;
+      onDone?: () => void;
+    } = {},
   ) {
     if (busy) return;
     setBusy(true);
@@ -93,40 +90,52 @@ export function StudentRecord({
     setStatus("");
     try {
       reading.put(await run());
+      onDone?.();
       setStatus(done);
-      return true;
     } catch (e) {
-      if (e instanceof ReadingRequestError && e.status === 409) {
-        await source.record(task.id, studentId).then(
-          (value) => {
-            setPicks((now) => stillValid(now, record, value));
-            reading.put(value);
-            setError(
-              "그사이 기록이 바뀌어 다시 읽었습니다. 고른 판정을 확인하고 다시 저장해 주세요.",
-            );
-          },
-          (failed: unknown) => setError(readingErrorText(failed)),
-        );
-      } else setError(readingErrorText(e));
-      return false;
+      const refused =
+        e instanceof ReadingRequestError && e.status === 409 ? e.code : null;
+      const now = refused
+        ? await source.record(task.id, studentId).catch(() => null)
+        : null;
+      if (now) reading.put(now);
+      if (refused === "CANCELLED") setCancelled(true);
+      setError(
+        refused === "CONFLICT" && now && conflict
+          ? conflict(now)
+          : readingErrorText(e),
+      );
     } finally {
       setBusy(false);
     }
   }
-  async function judge(revision: number) {
-    if (
-      await change(
-        () =>
-          source.judge(task.id, studentId, {
-            attempt: record!.attempt!,
-            revision,
-            verdicts: picks,
-          }),
-        `판정 ${picked}개를 저장했습니다.`,
-      )
-    )
-      setPicks({});
-  }
+  const judge = (now: ReadingStudentRecord) =>
+    change(
+      () =>
+        source.judge(task.id, studentId, {
+          attempt: now.attempt!,
+          revision: now.revision!,
+          verdicts,
+        }),
+      `판정 ${picked}개를 저장했습니다.`,
+      {
+        conflict: () =>
+          "그사이 기록이 바뀌어 다시 읽었습니다. 고른 판정을 확인하고 다시 저장해 주세요.",
+        onDone: () => setPicks({}),
+      },
+    );
+  const limitOf = (now: ReadingStudentRecord) =>
+    task.rules.maxAttempts + now.extraAttempts;
+  const grant = (now: ReadingStudentRecord) =>
+    change(
+      () =>
+        source.grant(task.id, studentId, { from: now.extraAttempts, count }),
+      `응시 횟수를 ${count}번 더 열었습니다.`,
+      {
+        conflict: (fresh) =>
+          `그사이 응시 횟수가 바뀌었습니다. 지금은 모두 ${limitOf(fresh)}번까지입니다. 더 열려면 다시 눌러 주세요.`,
+      },
+    );
   function revoke() {
     if (
       window.confirm(
@@ -138,10 +147,14 @@ export function StudentRecord({
         "과제 대상에서 뺐습니다.",
       );
   }
-  const toggle = (id: string, verdict: "correct" | "wrong") =>
-    setPicks(({ [id]: now, ...rest }) =>
-      now === verdict ? rest : { ...rest, [id]: verdict },
-    );
+  /** 고르거나, 같은 것을 한 번 더 누르면 물린다 — 답이 바뀐 뒤의 누름은 새로 고르는 것이다 */
+  const toggle = (row: ReadingRecordQuestion, verdict: "correct" | "wrong") =>
+    setPicks(({ [row.id]: before, ...rest }) => {
+      const pick = pickOf(row, verdict);
+      return before?.verdict === verdict && before.seen === pick.seen
+        ? rest
+        : { ...rest, [row.id]: pick };
+    });
 
   return (
     <>
@@ -157,7 +170,7 @@ export function StudentRecord({
           ) : null}
           {record?.revokedAt ? <span className={s.pill}>뺌</span> : null}
         </span>
-        {record && !record.revokedAt && !task.cancelledAt ? (
+        {record && !record.revokedAt && !cancelled ? (
           <div className={t.actions}>
             <Stepper
               label="더 열 횟수"
@@ -171,16 +184,7 @@ export function StudentRecord({
               type="button"
               className={s.btn}
               disabled={busy}
-              onClick={() =>
-                void change(
-                  () =>
-                    source.grant(task.id, studentId, {
-                      from: record.extraAttempts,
-                      count,
-                    }),
-                  `응시 횟수를 ${count}번 더 열었습니다.`,
-                )
-              }
+              onClick={() => void grant(record)}
             >
               응시 횟수 더 열기
             </button>
@@ -205,6 +209,12 @@ export function StudentRecord({
           {status}
         </p>
       ) : null}
+      {dropped ? (
+        <p role="status" className={s.note} style={{ marginBottom: 14 }}>
+          답이나 판정이 바뀐 문항 {dropped}개는 고른 판정을 비웠습니다. 확인하고
+          다시 골라 주세요.
+        </p>
+      ) : null}
       {record ? (
         <>
           <ul className={t.facts} aria-label="응시">
@@ -212,10 +222,15 @@ export function StudentRecord({
               <li key={attempt.ordinal}>{attemptText(attempt)}</li>
             ))}
             <li>
-              응시 {record.attempts.length}번 · 모두{" "}
-              {task.rules.maxAttempts + record.extraAttempts}번까지
+              응시 {record.attempts.length}번 · 모두 {limitOf(record)}번까지
             </li>
           </ul>
+          {leftOut ? (
+            <p className={s.note} style={{ marginBottom: 16 }}>
+              마지막 응시에 나오지 않은 오답이 {leftOut}개 있습니다. 응시 횟수를
+              더 열면 다시 풀 수 있습니다.
+            </p>
+          ) : null}
           {record.revision === null ? (
             <p className={s.note} style={{ marginBottom: 16 }}>
               아직 제출한 답이 없습니다. 제출한 뒤에 판정할 수 있습니다.
@@ -285,12 +300,10 @@ export function StudentRecord({
                             {row.askedIn !== null ? (
                               <Seg
                                 label={`${set.title} ${question.number}번 판정`}
-                                value={picks[question.id] ?? null}
+                                value={verdicts[question.id] ?? null}
                                 options={VERDICT_OPTIONS}
                                 disabled={busy}
-                                onChange={(verdict) =>
-                                  toggle(question.id, verdict)
-                                }
+                                onChange={(verdict) => toggle(row, verdict)}
                               />
                             ) : (
                               <span className={s.mut}>제출한 뒤에 판정</span>
@@ -315,7 +328,7 @@ export function StudentRecord({
                 type="button"
                 className={`${s.btn} ${s.pri}`}
                 disabled={!picked || busy}
-                onClick={() => void judge(record.revision!)}
+                onClick={() => void judge(record)}
               >
                 판정 저장
               </button>

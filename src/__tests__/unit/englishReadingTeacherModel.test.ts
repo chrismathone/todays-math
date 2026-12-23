@@ -6,11 +6,23 @@ import { describe, expect, it } from "vitest";
 
 import {
   groupCountText,
+  keptPicks,
+  pickOf,
   resultGroups,
   resultSummaryText,
   targetResult,
+  wrongsLeftOut,
 } from "@/components/english/reading-task/model";
-import type { ReadingTarget } from "@/components/english/reading-task/source";
+import type {
+  ReadingRecordQuestion,
+  ReadingStudentRecord,
+  ReadingTarget,
+  ReadingTaskDetail,
+} from "@/components/english/reading-task/source";
+import { ENGLISH_READING_DEFAULT_RULES } from "@/contracts/englishReading.contract";
+import { freezeReadingSnapshot } from "@/lib/english/reading/freeze";
+
+import { readingSourceSet } from "../helpers/englishReadingFixture";
 
 type Attempt = ReadingTarget["attempts"][number];
 
@@ -113,6 +125,158 @@ describe("상태", () => {
       last: waiting(40),
       pending: 0,
     });
+  });
+});
+
+/** 문항 넷 — [낸 차수, 판정]. 답은 차수마다 다르다 */
+type Verdict = NonNullable<ReadingRecordQuestion["verdict"]>;
+const record = (
+  rows: readonly [askedIn: number, verdict: Verdict][],
+  patch: Partial<ReadingStudentRecord> = {},
+): ReadingStudentRecord => ({
+  taskId: "t",
+  studentId: "s",
+  extraAttempts: 0,
+  revokedAt: null,
+  attempt: 2,
+  revision: 1,
+  attempts: attempts(25, 50),
+  questions: rows.map(([askedIn, verdict], index) => ({
+    id: `s1q${index + 1}`,
+    setId: "s1",
+    number: index + 1,
+    type: "서술형",
+    grading: "judge",
+    askedIn,
+    solvingIn: null,
+    answer: `${askedIn}차의 답`,
+    verdict,
+    by: "machine",
+  })),
+  ...patch,
+});
+
+describe("고른 판정은 보고 고른 답에 묶인다", () => {
+  const before = record([
+    [1, "pending"],
+    [1, "wrong"],
+  ]);
+  const picks = {
+    s1q1: pickOf(before.questions[0]!, "correct"),
+    s1q2: pickOf(before.questions[1]!, "correct"),
+  };
+  const after = (patch: Partial<ReadingRecordQuestion>) => ({
+    ...before,
+    questions: before.questions.map((question, index) =>
+      index ? question : { ...question, ...patch },
+    ),
+  });
+
+  it.each([
+    ["답은 같아도 다른 차수에 낸 것", { askedIn: 2 }],
+    ["답이 바뀜", { answer: "다른 답" }],
+    ["판정이 바뀜", { verdict: "wrong" }],
+    ["같은 판정을 선생님이 적음", { by: "teacher" }],
+  ] as const)("%s — 그 문항에 고른 것만 비운다", (_scene, patch) => {
+    expect(keptPicks(picks, after(patch))).toEqual({
+      verdicts: { s1q2: "correct" },
+      dropped: 1,
+    });
+  });
+
+  it("판 번호 · 더 연 횟수 · 다시 푸는 중인 것만 바뀌었으면 그대로 둔다", () => {
+    expect(
+      keptPicks(picks, {
+        ...after({ solvingIn: 3 }),
+        revision: 7,
+        extraAttempts: 2,
+      }),
+    ).toEqual({ verdicts: { s1q1: "correct", s1q2: "correct" }, dropped: 0 });
+  });
+
+  it("기록이 없으면(읽는 중) 고른 것도 없다", () => {
+    expect(keptPicks({}, null)).toEqual({ verdicts: {}, dropped: 0 });
+  });
+});
+
+describe("마지막 응시에 나오지 않은 오답 — 횟수를 더 열면 다시 풀 수 있을 때만", () => {
+  const frozen = freezeReadingSnapshot([readingSourceSet(1)]);
+  if (!frozen.ok) throw new Error("얼리기 실패");
+  const task = (
+    rules: Partial<ReadingTaskDetail["rules"]> = {},
+    patch: Partial<ReadingTaskDetail> = {},
+  ): ReadingTaskDetail => ({
+    id: "t",
+    revision: 1,
+    title: "개구리 과제",
+    startDate: "2026-12-23",
+    endDate: "2026-12-30",
+    createdAt: at,
+    cancelledAt: null,
+    releasedAt: null,
+    rules: { ...ENGLISH_READING_DEFAULT_RULES, maxAttempts: 2, ...rules },
+    snapshot: frozen.snapshot,
+    targets: [],
+    ...patch,
+  });
+  const today = "2026-12-24";
+  /** 1번은 2차에도 틀렸고, 4번은 1차의 답이 나중에 오답으로 가려졌다 */
+  const late = record([
+    [2, "wrong"],
+    [1, "correct"],
+    [2, "correct"],
+    [1, "wrong"],
+  ]);
+
+  it("응시를 다 쓴 학생 — 마지막 응시에 나온 오답은 세지 않는다", () => {
+    expect(wrongsLeftOut(task(), late, today)).toBe(1);
+    expect(wrongsLeftOut(task({}, { endDate: null }), late, today)).toBe(1);
+    // 늦게 받는 마지막 날(마감 뒤 7일)까지
+    expect(wrongsLeftOut(task(), late, "2027-01-06")).toBe(1);
+  });
+
+  it.each([
+    [
+      "남은 횟수가 있다 — 학생이 스스로 다시 푼다",
+      {},
+      {},
+      { extraAttempts: 1 },
+      today,
+    ],
+    ["목표에 이미 닿았다", { passMark: 50 }, {}, {}, today],
+    ["받는 기간이 지났다", {}, {}, {}, "2027-01-07"],
+    ["취소한 과제", {}, { cancelledAt: at }, {}, today],
+    ["대상에서 뺀 학생", {}, {}, { revokedAt: at }, today],
+    ["모든 문항을 다시 내는 과제", { retryWrongOnly: false }, {}, {}, today],
+    // 그 차수의 점수로 목표에 닿을 수 있어, 더 열어도 다시 풀 수 있는지 아직 모른다
+    [
+      "마지막 차수를 아직 푸는 중",
+      { maxAttempts: 3 },
+      {},
+      { attempts: attempts(25, 50, null) },
+      today,
+    ],
+  ] as const)("%s — 말하지 않는다", (_scene, rules, patch, over, day) => {
+    expect(wrongsLeftOut(task(rules, patch), { ...late, ...over }, day)).toBe(
+      0,
+    );
+  });
+
+  it("판정 대기는 세지 않는다 · 제출한 적이 없으면 0", () => {
+    const waitingRecord = record([
+      [2, "wrong"],
+      [1, "correct"],
+      [2, "correct"],
+      [1, "pending"],
+    ]);
+    expect(wrongsLeftOut(task(), waitingRecord, today)).toBe(0);
+    expect(
+      wrongsLeftOut(
+        task(),
+        record([], { attempt: null, revision: null, attempts: [] }),
+        today,
+      ),
+    ).toBe(0);
   });
 });
 

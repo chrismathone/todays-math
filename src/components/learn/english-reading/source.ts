@@ -65,11 +65,19 @@ export function readingClosed(reason: unknown): boolean {
   return reason instanceof ReadingSourceError && reason.code === "CLOSED";
 }
 
-/** 다른 기기 · 다른 창에서 먼저 바뀐 경우 — 화면을 다시 읽어 맞춘다 */
+/** 보고 있던 화면이 낡아 거절된 경우(받는 기간이 지난 것 말고는 409 전부) — 화면을 다시 읽어 맞춘다 */
 export function readingStale(reason: unknown): boolean {
   return (
     reason instanceof ReadingSourceError &&
     reason.status === 409 &&
-    ["CONFLICT", "NOT_OPEN", "NOT_LAST", "TIME_OVER"].includes(reason.code)
+    !readingClosed(reason)
+  );
+}
+
+/** 그 가운데 차수나 판이 어긋난 것 — 다른 창 · 다른 기기에서 먼저 바뀌었거나, 앞 요청이 들어갔는데 응답만 잃었다 */
+export function readingMoved(reason: unknown): boolean {
+  return (
+    reason instanceof ReadingSourceError &&
+    ["CONFLICT", "NOT_OPEN"].includes(reason.code)
   );
 }

@@ -33,6 +33,25 @@ export const BLOCK_LINE: Record<BlockReason, string> = {
   pending: "선생님 확인을 기다리는 문항이 있습니다.",
 };
 
+/** 받는 기간이 지났다 — 새 차수를 열 수 없는 자리에 */
+export const CLOSED_LINE = "받는 기간이 지나 더 풀 수 없습니다.";
+
+/** 받는 기간이 지난 풀이 화면의 알림 — `unsaved` 는 화면에는 있지만 저장되지 않은 답의 수 */
+export const closedSolvingLine = (unsaved: number) =>
+  `받는 기간이 지났습니다. 답은 더 고칠 수 없습니다. 제출하면 저장된 답으로 채점합니다.${
+    unsaved ? ` ${unsavedLine(unsaved)}` : ""
+  }`;
+export const unsavedLine = (count: number) =>
+  `저장되지 않은 답 ${count}개는 들어가지 않습니다.`;
+
+const RELOADED = "그사이 과제 상태가 바뀌어 다시 불러왔습니다.";
+/** 보고 있던 화면이 낡아 요청이 거절되고 다시 불러왔을 때 — 요청 · 자동 저장 · 보내기 직전에 멈춘 것 */
+export const STALE_LINE = {
+  refused: `${RELOADED} 지금 화면을 확인해 주세요.`,
+  unsaved: `${RELOADED} 방금 고친 답은 저장되지 않았습니다.`,
+  unsent: `${RELOADED} 방금 고친 답은 저장되지 않았고, 누른 것도 보내지 않았습니다.`,
+} as const;
+
 /** 규칙 한 줄들 — 시작 전에 보인다 */
 export function ruleLines(view: EnglishReadingStudentView): string[] {
   const { rules } = view;
@@ -69,7 +88,9 @@ export const taskAction = (task: EnglishReadingStudentTask) =>
   task.status === "submitted"
     ? "결과 보기"
     : task.status === "open"
-      ? "이어서 풀기"
+      ? task.closed
+        ? "열기" // 더 풀 수 없다 — 열어서 저장된 답으로 제출만 한다
+        : "이어서 풀기"
       : "시작";
 
 /** 서술 답 칸의 줄 수 — 길게 쓰는 유형만 넓다 */

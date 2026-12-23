@@ -596,6 +596,30 @@ describe("과제 한 벌", () => {
     );
   });
 
+  it("그사이 취소한 과제의 정답은 열리지 않는다 — 까닭을 보이고 지금 상태로 다시 읽는다", async () => {
+    const task = await w.give({
+      rules: {
+        ...ENGLISH_READING_DEFAULT_RULES,
+        release: "manual",
+        retryWrongOnly: false,
+        reviewBeforeRetry: false,
+      },
+    });
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+    await screen.findByRole("button", { name: "정답 · 해설 열기" });
+    await w.service.cancelTask(w.access, task.id);
+    click("정답 · 해설 열기");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "취소한 과제입니다.",
+    );
+    expect(await screen.findByText("취소됨")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "정답 · 해설 열기" }),
+    ).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("취소한 과제입니다.");
+  });
+
   it("과제 취소는 한 번 되묻는다", async () => {
     const task = await w.give();
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);

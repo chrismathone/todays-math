@@ -409,6 +409,13 @@ label.choice:has(input:enabled) {
   border-color: var(--learn-accent);
 }
 
+/* 받는 기간이 지나 잠긴 답 칸 — 쓴 글은 읽혀야 한다(iOS 는 못 쓰는 칸의 글자를 흐리게 그린다) */
+.answer:disabled {
+  background: var(--learn-neutral);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
 /* 아래 줄 — 저장 상태 · 넘기기 · 제출. 폰에서는 화면 아래에 붙는다 */
 .actions {
   display: flex;
