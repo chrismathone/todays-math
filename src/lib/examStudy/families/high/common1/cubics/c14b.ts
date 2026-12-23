@@ -155,8 +155,10 @@ export const lower: readonly HighSpec[] = [
             [s, "두 근의 합을 답으로 골랐다."],
             [-s, "두 근의 합의 부호를 바꾸어 골랐다."],
             [p, "두 근의 곱을 답으로 골랐다."],
-            [-sign * m * k, "최고차항의 계수로 나누지 않고 계산했다."],
-            [sign * m * k, "최고차항의 계수로 나누지 않고 부호도 바꾸었다."],
+            [-sign * m * k, "이차식의 일차항의 계수를 그대로 답으로 골랐다."],
+            [sign * m * k, "이차식의 일차항의 계수의 부호를 바꾸어 답으로 골랐다."],
+            [(sign * k ** 3) / m, "두 근의 곱은 최고차항의 계수로 나누었으나 두 근의 합은 나누지 않았다."],
+            [sign / (m * k), "두 근의 합은 최고차항의 계수로 나누었으나 두 근의 곱은 나누지 않았다."],
           ],
           place,
         ),
@@ -231,17 +233,17 @@ export const lower: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "정사각형 종이로 만든 상자의 부피에서 구하는 잘라 낸 정사각형의 한 변",
     ability: "problem_solving",
-    plan: "잘라 낸 길이를 미지수로 두어 부피에 대한 삼차방정식을 세우고, 인수정리로 자연수인 근을 찾은 뒤 나머지 근이 조건에 맞지 않음을 보인다.",
-    why: "식을 세우는 일, 최고차항의 계수가 1이 아닌 삼차식을 인수정리로 나누는 일, 나머지 두 근을 길이의 범위와 자연수의 조건으로 가리는 일을 함께 해야 한다.",
+    plan: "잘라 낸 길이를 미지수로 두어 부피에 대한 삼차방정식을 세우고, 길이의 범위와 «높이가 밑면의 한 변보다 길다»는 조건을 부등식으로 적은 뒤, 인수정리로 찾은 근과 나머지 두 근을 그 조건으로 가린다.",
+    why: "식을 세우는 일, 최고차항의 계수가 1이 아닌 삼차식을 인수정리로 나누는 일, 무리수인 나머지 두 근을 길이의 범위와 높이의 조건으로 하나씩 버리는 일을 함께 해야 한다.",
     concepts: [1, 5],
     pre: [PRE.volume, PRE.factorTheorem, PRE.formula],
-    prompt: `한 변의 길이가 $@\\,\\mathrm{cm}$인 정사각형 모양의 종이의 네 귀퉁이에서 한 변의 길이가 $x\\,\\mathrm{cm}$인 정사각형을 잘라 내고, 남은 부분을 접어서 뚜껑이 없는 직육면체 모양의 상자를 만들었다. 상자의 부피가 $@\\,\\mathrm{cm}^3$이고 $x$가 자연수일 때, $x$의 값을 구하시오.`,
+    prompt: `한 변의 길이가 $@\\,\\mathrm{cm}$인 정사각형 모양의 종이의 네 귀퉁이에서 한 변의 길이가 $x\\,\\mathrm{cm}$인 정사각형을 잘라 내고, 남은 부분을 접어서 뚜껑이 없는 직육면체 모양의 상자를 만들었다. 상자의 부피가 $@\\,\\mathrm{cm}^3$이고 상자의 높이가 밑면의 한 변의 길이보다 길 때, $x$의 값을 구하시오.`,
     args: [
-      [10, 2],
-      [12, 1],
-      [14, 3],
-      [18, 4],
-      [20, 5],
+      [10, 4],
+      [12, 5],
+      [14, 6],
+      [18, 8],
+      [20, 9],
     ] as [L: number, x: number][],
     make(L: number, x: number) {
       const V = x * (L - 2 * x) ** 2;
@@ -249,20 +251,23 @@ export const lower: readonly HighSpec[] = [
       const one = byTheorem(cs, x);
       const z = quadRoots(one.rest[0], one.rest[1], one.rest[2]);
       const half = L / 2;
+      const third = L / 3;
+      need(x > third && x < half, "높이의 조건에 맞지 않습니다.");
       const D = one.rest[1] ** 2 - 4 * one.rest[0] * one.rest[2];
       const [big, small] = z.list;
       const lowRoot = (-one.rest[1] - Math.sqrt(D)) / (2 * one.rest[0]);
       const f = Math.floor(lowRoot);
+      need(f + 1 <= third, "작은 근이 높이의 조건으로 걸러지지 않습니다.");
       return {
-        branch: lowRoot < x ? "나머지 근이 x보다 작음" : "나머지 근이 x보다 큼",
+        branch: Number.isInteger(third) ? "높이의 하한이 정수" : "높이의 하한이 분수",
         slots: [L, V],
         answer: `$${x}$`,
         steps: [
-          `상자의 밑면은 한 변의 길이가 $(${L}-2x)\\,\\mathrm{cm}$인 정사각형이고 높이는 $x\\,\\mathrm{cm}$이므로, $0<x<${half}$이다.`,
+          `상자의 밑면은 한 변의 길이가 $(${L}-2x)\\,\\mathrm{cm}$인 정사각형이고 높이는 $x\\,\\mathrm{cm}$이므로, $0<x<${half}$이다. 또 높이가 밑면의 한 변의 길이보다 길므로 $x>${L}-2x$, 곧 $x>${fx(third)}$이다.`,
           `부피에서 $x(${L}-2x)^2=${V}$이고, 전개하여 정리하면 $${poly(cs)}=0$이다.`,
           one.text,
           `$${poly(one.rest)}=0$의 근은 $x=${big}$ 또는 $x=${small}$이다.`,
-          `$${big}>${half}$이므로 앞의 근은 길이의 범위에 맞지 않고, $${f}<${small}<${f + 1}$이므로 뒤의 근은 자연수가 아니다.`,
+          `$${big}>${half}$이므로 앞의 근은 길이의 범위에 맞지 않고, $${f}<${small}<${f + 1}$이므로 뒤의 근은 $${fx(third)}$보다 작아 높이의 조건에 맞지 않는다. $x=${x}$는 $${fx(third)}<${x}<${half}$이므로 두 조건에 맞는다.`,
           `따라서 구하는 $x$의 값은 $${x}$이다.`,
         ],
       };
@@ -273,15 +278,12 @@ export const lower: readonly HighSpec[] = [
         prodOf([E("x"), E(`${side}-2x`), E(`${side}-2x`)]),
         n(Number(V)),
       );
+      // 길이의 범위와 «높이가 밑면의 한 변보다 길다»를 모두 만족하는 실근
       const good = reals(rootsOf(f)).filter(
-        (z) => rational(z) && size(z) > 0 && size(z) < side / 2,
+        (z) => size(z) > side / 3 && size(z) < side / 2,
       );
-      const natural = good.filter((z) => {
-        const v = val(reduce(z));
-        return v.d === BigInt(1);
-      });
-      need(natural.length === 1);
-      return res(whole(natural[0]), [f]);
+      need(good.length === 1);
+      return res(good[0], [f]);
     },
   }),
   spec({
@@ -355,75 +357,70 @@ export const lower: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "distinct-real-product-of-cube-difference-equation",
+    key: "k-for-exactly-two-distinct-real-roots-of-cube-difference-equation",
     format: "서술형",
     difficulty: "심화하",
-    title: "세제곱의 합과 차가 들어 있는 방정식의 서로 다른 실근의 곱",
+    title: "세제곱의 합이나 차가 든 방정식이 서로 다른 두 실근만 갖게 하는 상수",
     ability: "reasoning",
-    plan: "좌변을 세제곱의 합이나 차의 공식으로 인수분해하여 우변과 공통인 일차식을 찾고, 묶어 낸 뒤 겹치는 근을 가린다.",
-    why: "인수분해 공식을 써서 공통인수를 드러내야 하고, 남은 이차방정식의 근이 이미 찾은 근과 같은지 살펴 서로 다른 실근만 곱해야 한다.",
+    plan: "좌변을 세제곱의 합이나 차의 공식으로 인수분해하여 공통인 일차식으로 묶고, 남은 이차방정식이 그 일차식의 근이 아닌 중근을 갖는 경우와 그 근을 근으로 갖는 경우로 나누어 상수를 구한다.",
+    why: "공통인수를 드러내는 일에 더해, «서로 다른 실근이 둘뿐»이 되는 경우가 둘임을 가려 내고 경우마다 조건을 세워야 한다.",
     concepts: [2, 4],
-    pre: [PRE.cubeFormula, PRE.commonPart, PRE.factor],
-    prompt: `방정식 $x^3@=@$의 서로 다른 실근의 곱을 구하고, 그 과정을 서술하시오.`,
-    args: [
-      [2, 7],
-      [-3, 13],
-      [1, 3],
-      [-2, 12],
-      [3, 7],
-    ] as [a: number, k: number][],
-    make(a: number, k: number) {
-      const quad = [1, a, a * a - k];
-      const z = quadRoots(1, a, a * a - k);
-      const nums = z.list.map(Number);
-      const list = [...new Set([a, ...nums])].sort((u, w) => u - w);
-      const overlap = nums.includes(a);
-      const v = list.reduce((s, x) => s * x, 1);
+    pre: [PRE.cubeFormula, PRE.commonPart, PRE.disc],
+    prompt: `방정식 $x^3@=k@$가 서로 다른 두 실근만을 갖도록 하는 실수 $k$의 값을 모두 구하고, 그 과정을 서술하시오.`,
+    args: [[2], [-3], [4], [-1], [5]] as [a: number][],
+    make(a: number) {
+      const [k1, k2] = [(3 * a * a) / 4, 3 * a * a];
+      const Q = `${poly([1, a, a * a])}-k`;
+      const answer = `$k=${fx(k1)}$ 또는 $k=${k2}$`;
+      const half = fx(Math.abs(a) / 2);
       return {
-        branch: overlap ? "남은 근과 겹침" : "세 근이 모두 다름",
-        slots: [sgn(-(a ** 3)), `${k}${lin(a)}`],
-        answer: `$${v}$`,
+        branch: a > 0 ? "세제곱의 차" : "세제곱의 합",
+        slots: [sgn(-(a ** 3)), lin(a)],
+        answer,
         steps: [
           [
-            `좌변을 인수분해하면 $x^3${sgn(-(a ** 3))}=${lin(a)}(${poly([1, a, a * a])})$이다. 우변을 옮겨 공통인수 $${lin(a)}$로 묶으면 $${lin(a)}(${poly([1, a, a * a])}${sgn(-k)})=0$, 곧 $${lin(a)}(${poly(quad)})=0$이다.`,
-            `세제곱의 ${a > 0 ? "차" : "합"}의 공식을 바르게 썼으나 공통인수로 묶은 식을 바르게 정리하지 못했다.`,
+            `좌변을 인수분해하면 $x^3${sgn(-(a ** 3))}=${lin(a)}(${poly([1, a, a * a])})$이다. 우변을 옮겨 공통인수로 묶으면 $${lin(a)}(${Q})=0$이므로 $x=${a}$는 근이고, 나머지 근은 $Q(x)=${Q}$라 할 때 $Q(x)=0$의 근이다.`,
+            `공통인수로 묶었으나 $Q(x)$를 바르게 정리하지 못했다.`,
             `우변을 전개하여 삼차방정식으로 정리한 뒤 $x=${a}$를 넣어 인수정리를 써도 된다.`,
             `양변을 $${lin(a)}$로 나누어 $x=${a}$를 빠뜨렸다.`,
           ],
+          `$Q(x)=0$이 허근을 가지면 실근은 $x=${a}$ 하나뿐이고, $x=${a}$가 아닌 서로 다른 두 실근을 가지면 실근은 셋이다. 따라서 서로 다른 실근이 둘뿐인 것은 $Q(x)=0$이 $x=${a}$가 아닌 중근을 가질 때이거나, $x=${a}$와 그와 다른 실근을 근으로 가질 때이다.`,
           [
-            `$${poly(quad)}=${linear(nums)}$이므로 근은 $x=${a}$ 또는 ${orList(z.list)}이다.`,
-            `이차식을 인수분해했으나 그 근 가운데 하나만 바르게 구했다.`,
-            `근의 공식으로 이차방정식을 풀어도 된다.`,
-            `이차식의 상수항을 $${a * a}${sgn(k)}$로 잘못 정리했다.`,
+            `$Q(x)=0$이 중근을 가지면 판별식을 $D$라 할 때 $D=${a * a}-4(${a * a}-k)=4k-${3 * a * a}=0$이므로 $k=${fx(k1)}$이다. 이때 중근은 $x=${fx(-a / 2)}$로 $${a}$와 다르다.`,
+            `중근을 가질 조건을 세웠으나 $k$의 값을 바르게 구하지 못했다.`,
+            `$Q(x)=\\left(x${a > 0 ? "+" : "-"}${half}\\right)^2+${fx(k1)}-k$로 고쳐 중근을 가질 조건을 구해도 된다.`,
+            `판별식을 $${a * a}-4(${a * a}+k)$로 써서 $k$의 부호를 잘못 정했다.`,
           ],
           [
-            overlap
-              ? `$x=${a}$가 두 번 나오므로 서로 다른 실근은 ${orList(list)}이고, 그 곱은 $${prodT(list)}$이다.`
-              : `세 근이 모두 다른 실수이므로 서로 다른 실근은 ${orList(list)}이고, 그 곱은 $${prodT(list)}$이다.`,
-            `서로 다른 실근을 모두 찾았으나 곱을 바르게 계산하지 못했다.`,
-            `같은 근을 먼저 지우고 남은 수를 곱해도 된다.`,
-            overlap
-              ? `겹치는 근 $x=${a}$를 두 번 곱했다.`
-              : `$x=${a}$를 빠뜨리고 이차방정식의 두 근만 곱했다.`,
+            `$Q(${a})=0$이면 $${3 * a * a}-k=0$이므로 $k=${k2}$이다. 이때 $Q(x)=${poly([1, a, -2 * a * a])}=${linear([a, -2 * a])}$이므로 다른 근은 $x=${-2 * a}$로 $${a}$와 다르다.`,
+            `$Q(${a})=0$인 경우를 세웠으나 다른 근이 $${a}$와 다른지 확인하지 못했다.`,
+            `$Q(x)$를 조립제법으로 $${lin(a)}$로 나눈 나머지가 $0$일 조건으로 구해도 된다.`,
+            `$x=${a}$가 $Q(x)=0$의 근인 경우를 빠뜨려 $k$의 값을 하나만 구했다.`,
           ],
-          `양변을 $${lin(a)}$로 나누지 않고 묶었으므로 $x=${a}$인 근을 잃지 않았다.`,
-          `따라서 구하는 서로 다른 실근의 곱은 $${v}$이다.`,
+          `따라서 구하는 $k$의 값은 ${answer}이다.`,
         ],
       };
     },
     check([c, right]) {
-      const f = minus(E(`x^3${c}`), sideOf(right));
-      const roots = rootsOf(f);
-      need(reals(roots).length === 3);
-      const [a] = rootsOf(sideOf(right));
-      const at = roots.findIndex((z) => !minus(z, a).size);
-      need(at >= 0);
-      const real = distinct(roots);
+      const g = sideOf(right);
+      const [a] = rootsOf(g);
+      const A = whole(a);
+      const cube = E(`x^3${c}`);
+      // 실근의 개수가 바뀌는 k의 후보(검산 전용): x=ay, k=a^2t로 놓으면 y^3-ty+(t-1)=0이고,
+      // 그 판별식 4t^3-27(t-1)^2이 0인 t에 a^2을 곱한다.
+      const disc = minus(prodOf([n(4), E("x^3")]), prodOf([n(27), E("x-1"), E("x-1")]));
+      const ks = distinct(reals(rootsOf(disc))).map((t) => prodOf([n(A * A), t])).filter((k) => {
+        const f = minus(cube, prodOf([k, g]));
+        return distinct(reals(rootsOf(f))).length === 2;
+      });
+      need(ks.length === 2);
+      const [k1, k2] = ascending(ks);
+      const Q = minus(sumOf([E("x^2"), prodOf([n(A), E("x")]), n(A * A)]), E("k"));
       return res(
-        prodOf(real),
-        [f],
-        roots.filter((_, i) => i !== at),
-        [prodOf(real)],
+        `$k=${write(k1)}$ 또는 $k=${write(k2)}$`,
+        [Q],
+        [eq("k", k1)],
+        [eq("k", k2)],
       );
     },
   }),

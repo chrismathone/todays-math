@@ -175,10 +175,14 @@ export const upper: readonly HighSpec[] = [
           place,
         ),
         steps: [
-          one.text,
-          z.kind === "imaginary"
-            ? `$${poly([1, s, t])}=0$의 판별식을 $D$라 하면 $D=${discT(1, s, t)}$로 음수이므로, $P(x)=0$의 실근은 $x=${r}$ 하나뿐이다.`
-            : `$${poly(one.rest)}=${linear(own.filter((x) => x !== r0))}$이므로 $P(x)=0$의 실근은 ${orList(own)}이다.`,
+          r === 0
+            ? `$P(x)$는 상수항이 없으므로 $x$로 묶으면 $P(x)=x(${poly([1, s, t])})$이다.`
+            : one.text,
+          r === 0 && z.kind !== "imaginary"
+            ? `$${poly([1, s, t])}=${linear(own.filter((x) => x !== 0))}$이므로 $P(x)=0$의 실근은 ${orList(own)}이다.`
+            : z.kind === "imaginary"
+              ? `$${poly([1, s, t])}=0$의 판별식을 $D$라 하면 $D=${discT(1, s, t)}$로 음수이므로, $P(x)=0$의 실근은 $x=${r}$ 하나뿐이다.`
+              : `$${poly(one.rest)}=${linear(own.filter((x) => x !== r0))}$이므로 $P(x)=0$의 실근은 ${orList(own)}이다.`,
           `$P(${inner})=0$이려면 $${inner}$가 $P(x)=0$의 근이어야 하므로, 이 방정식의 실근은 ${orList(moved)}이다.`,
           `$P(x)P(${inner})=0$은 $P(x)=0$ 또는 $P(${inner})=0$이므로, 두 묶음을 모아 같은 근을 한 번씩 쓰면 서로 다른 실근은 ${orList(all)}이다.`,
           `따라서 구하는 합은 $${sumT(all.filter((x) => x !== 0))}$이다.`,
@@ -301,29 +305,37 @@ export const upper: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "직사각형 종이로 만든 상자의 부피에서 구하는 잘라 낸 정사각형의 한 변의 길이",
     ability: "problem_solving",
-    plan: "잘라 낸 길이를 미지수로 두어 부피의 삼차방정식을 세우고, 인수정리로 근을 모두 구한 뒤 종이의 짧은 변으로 정해지는 범위에 맞는 근을 모두 고른다.",
-    why: "길이의 범위를 짧은 변으로 정해야 하고, 최고차항의 계수가 4인 삼차방정식을 인수정리로 풀어야 하며, 범위에 맞는 근이 둘이라 하나로 끝내지 않아야 한다.",
+    plan: "잘라 낸 길이를 미지수로 두어 부피의 삼차방정식을 세우고, 인수정리로 정수인 근을 찾은 뒤 몫의 이차방정식에서 무리수인 근을 구하고, 종이의 짧은 변으로 정해지는 범위에 맞는 근을 모두 고른다.",
+    why: "길이의 범위를 짧은 변으로 정해야 하고, 최고차항의 계수가 4인 삼차방정식을 인수정리와 근의 공식으로 풀어야 하며, 무리수인 두 근을 범위의 양 끝과 견주어 하나는 남기고 하나는 버려야 한다.",
     concepts: [1, 5],
-    pre: [PRE.volume, PRE.factorTheorem, PRE.factor],
+    pre: [PRE.volume, PRE.factorTheorem, PRE.formula],
     prompt: `가로의 길이가 $@\\,\\mathrm{cm}$, 세로의 길이가 $@\\,\\mathrm{cm}$인 직사각형 모양의 종이의 네 귀퉁이에서 한 변의 길이가 $x\\,\\mathrm{cm}$인 정사각형을 잘라 내고, 남은 부분을 접어서 뚜껑이 없는 직육면체 모양의 상자를 만들었다. 상자의 부피가 $@\\,\\mathrm{cm}^3$일 때, 가능한 $x$의 값을 모두 구하고, 그 과정을 서술하시오.`,
     args: [
-      [8, 10, 1, 2],
-      [10, 14, 1, 3],
-      [16, 17, 1, 5],
-      [13, 18, 2, 3],
-      [16, 20, 2, 4],
-    ] as [W: number, H: number, x1: number, x2: number][],
-    make(W: number, H: number, x1: number, x2: number) {
+      [8, 10, 3],
+      [10, 12, 1],
+      [10, 14, 4],
+      [10, 16, 3],
+      [12, 14, 1],
+    ] as [W: number, H: number, x1: number][],
+    make(W: number, H: number, x1: number) {
       const V = x1 * (W - 2 * x1) * (H - 2 * x1);
       const cs = [4, -2 * (W + H), W * H, -V];
-      const r0 = firstRoot(cs);
-      const one = byTheorem(cs, r0);
-      const z = quadRoots(one.rest[0], one.rest[1], one.rest[2]);
-      const third = (W + H) / 2 - x1 - x2;
+      const one = byTheorem(cs, x1, "P", true);
+      const [, B, C] = one.rest;
+      need(B % 8 === 0 && C % 4 === 0, "몫을 4로 묶을 수 없습니다.");
+      const m = -B / 8;
+      const k = m * m - C / 4;
       const half = W / 2;
-      const answer = orList([x1, x2]);
+      const gap = half - m;
+      need(k > 0 && k < m * m && gap >= 0 && k > gap * gap, "무리수인 근을 범위로 가를 수 없습니다.");
+      const lo = `${m}-\\sqrt{${k}}`;
+      const hi = `${m}+\\sqrt{${k}}`;
+      const loV = m - Math.sqrt(k);
+      const list = loV < x1 ? [lo, String(x1)] : [String(x1), lo];
+      const answer = orList(list);
+      const quad = [1, -2 * m, m * m - k];
       return {
-        branch: Number.isInteger(third) ? "버리는 근이 정수" : "버리는 근이 분수",
+        branch: loV < x1 ? "무리수인 근이 정수인 근보다 작음" : "무리수인 근이 정수인 근보다 큼",
         slots: [W, H, V],
         answer,
         steps: [
@@ -331,24 +343,24 @@ export const upper: readonly HighSpec[] = [
             `상자의 밑면의 가로와 세로는 $(${W}-2x)\\,\\mathrm{cm}$, $(${H}-2x)\\,\\mathrm{cm}$이고 높이는 $x\\,\\mathrm{cm}$이다. 길이는 모두 양수이므로 $0<x<${fx(half)}$이다.`,
             `밑면의 가로와 세로를 바르게 나타냈으나 $x$의 범위를 짧은 변으로 정하지 못했다.`,
             `$x>0$, $${W}-2x>0$, $${H}-2x>0$을 함께 만족하는 범위를 구해도 된다.`,
-            `$x$의 범위를 긴 변으로 정하여 $0<x<${fx(H / 2)}$이라 했다.`,
+            `$x$의 범위를 긴 변으로 정하여 $0<x<${fx(H / 2)}$라 했다.`,
           ],
           [
-            `부피에서 $x(${W}-2x)(${H}-2x)=${V}$이고, 전개하여 정리하면 $${poly(cs)}=0$이다. ${one.text}`,
+            `부피에서 $x(${W}-2x)(${H}-2x)=${V}$이고, 전개하여 정리하면 $${poly(cs)}=0$이다. $P(x)=${poly(cs)}$라 하면 ${one.text}`,
             `방정식을 바르게 세웠으나 인수정리로 근을 찾지 못했다.`,
             `양변을 $2$로 나눈 식에 인수정리를 써도 된다.`,
             `전개할 때 $x^2$의 계수를 잘못 구했다.`,
           ],
           [
-            `$${poly(one.rest)}=0$의 근은 ${z.text}이므로, 주어진 방정식의 근은 ${orList([x1, x2, fx(third)])}이다.`,
-            `몫의 이차방정식을 풀었으나 그 근 가운데 하나만 바르게 구했다.`,
-            `몫을 인수분해하여 근을 구해도 된다.`,
-            `몫의 이차식에서 최고차항의 계수 $4$를 빠뜨렸다.`,
+            `$${poly(one.rest)}=4(${poly(quad)})$이므로 $${poly(quad)}=0$에서 근의 공식으로 $x=${lo}$ 또는 $x=${hi}$이다. 따라서 주어진 방정식의 근은 $x=${lo}$ 또는 $x=${x1}$ 또는 $x=${hi}$이다.`,
+            `몫의 이차방정식을 세웠으나 두 근 가운데 하나만 바르게 구했다.`,
+            `$(x-${m})^2=${k}$로 고쳐 구해도 된다.`,
+            `몫을 $4$로 묶지 않고 근의 공식에 넣으면서 분모를 $2$로 썼다.`,
           ],
           [
-            `$x=${fx(third)}$는 $${fx(half)}$보다 커서 밑면의 가로가 음수가 되므로 버리고, $x=${x1}$, $x=${x2}$는 모두 $0<x<${fx(half)}$를 만족한다.`,
+            `$${k}<${m * m}$이므로 $\\sqrt{${k}}<${m}$이고, ${gap === 0 ? `$0<${lo}<${fx(half)}$` : `$0<${lo}<${m}<${fx(half)}$`}이므로 $x=${lo}$는 범위에 맞는다. ${gap === 0 ? `$${hi}>${fx(half)}$` : `$${k}>${gap * gap}$이므로 $\\sqrt{${k}}>${fx(gap)}$이고, $${hi}>${m}+${fx(gap)}=${fx(half)}$`}이므로 $x=${hi}$이면 밑면의 가로가 음수가 되어 버린다. $x=${x1}$은 $0<${x1}<${fx(half)}$이므로 범위에 맞는다.`,
             `범위에 맞는 근을 하나만 골랐다.`,
-            `세 근을 각각 넣어 밑면의 가로와 세로가 양수인지 확인해도 된다.`,
+            `$\\sqrt{${k}}$의 값을 이웃한 두 정수 사이로 어림하여 범위와 견주어도 된다.`,
             `범위를 살피지 않고 세 근을 모두 답으로 썼다.`,
           ],
           `따라서 가능한 $x$의 값은 ${answer}이다.`,
@@ -387,7 +399,7 @@ export const upper: readonly HighSpec[] = [
       const base = mulc(mulc([1, -a], [1, -b]), [1, -c]);
       const cs = base.map((x, i) => x + (i === 2 ? m : i === 3 ? k : 0));
       const t = firstRoot(cs);
-      const one = byTheorem(cs, t);
+      const one = byTheorem(cs, t, "P", true);
       const quad = one.rest;
       const z = quadRoots(1, quad[1], quad[2]);
       const ys = [a, b, c].map((x) => m * x + k);
@@ -414,17 +426,25 @@ export const upper: readonly HighSpec[] = [
             `${one.text}`,
             `근 $x=${t}$를 찾았으나 조립제법의 몫을 바르게 구하지 못했다.`,
             `상수항의 약수를 차례로 넣어 근을 찾아도 된다.`,
-            `상수항의 약수가 아닌 수만 넣어 근이 없다고 했다.`,
+            `조립제법에서 몫의 계수를 잘못 구해 나머지 이차식을 틀리게 썼다.`,
           ],
           [
             z.kind === "imaginary"
-              ? `$${poly(quad)}=0$의 판별식을 $D$라 하면 $D=${discT(1, quad[1], quad[2])}$로 음수이므로 두 허근 ${orList(z.list)}를 가진다.`
+              ? quad[1] === 0
+                ? `$${poly(quad)}=0$에서 $x^2=${-quad[2]}$이므로 두 허근 ${orList(z.list)}를 가진다.`
+                : `$${poly(quad)}=0$의 판별식을 $D$라 하면 $D=${discT(1, quad[1], quad[2])}$로 음수이므로 두 허근 ${orList(z.list)}를 가진다.`
               : quad[1] === 0
                 ? `$${poly(quad)}=0$에서 $x^2=${-quad[2]}$이므로 ${orList(z.list)}이다.`
                 : `$${poly(quad)}=0$에서 근의 공식으로 ${orList(z.list)}이다.`,
             `이차방정식을 풀었으나 두 근 가운데 하나만 바르게 구했다.`,
-            `완전제곱식으로 고쳐 풀어도 된다.`,
-            z.kind === "imaginary" ? `판별식이 음수라서 근이 없다고 했다.` : `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
+            quad[1] === 0 ? `근의 공식으로 풀어도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`,
+            quad[1] === 0
+              ? z.kind === "imaginary"
+                ? `$x^2=${-quad[2]}$을 만족하는 수가 없다고 하여 허근을 빠뜨렸다.`
+                : `$x^2=${-quad[2]}$에서 양의 제곱근만 구했다.`
+              : z.kind === "imaginary"
+                ? `판별식이 음수라서 근이 없다고 했다.`
+                : `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
           ],
           `따라서 방정식 $P(x)=0$의 근은 ${answer}이다.`,
         ],

@@ -58,11 +58,11 @@ export const middle: readonly HighSpec[] = [
     pre: [PRE.factorTheorem, PRE.synthetic, PRE.discSign],
     prompt: `최고차항의 계수가 $1$인 삼차식 $P(x)$에 대하여 $P(@)=P(@)=P(@)=@$일 때, 방정식 $P(x)=@$의 실근은?`,
     args: [
-      [0, 1, 2, 3, 3, 2],
-      [-1, 1, 2, -2, -2, 1],
-      [1, 2, 4, 5, -1, 1],
-      [-2, 0, 1, 1, 2, 2],
-      [0, 2, 3, -4, 4, 3],
+      [0, 1, 2, 3, 4, 3],
+      [-1, 1, 2, -2, -3, 1],
+      [1, 2, 4, 5, -2, 2],
+      [-2, 0, 1, 1, -4, 0],
+      [0, 2, 3, -4, 5, 1],
     ] as [a: number, b: number, c: number, k: number, t: number, place: number][],
     make(a: number, b: number, c: number, k: number, t: number, place: number) {
       const base = fromRoots([a, b, c]);
@@ -77,22 +77,31 @@ export const middle: readonly HighSpec[] = [
         branch: t > Math.max(a, b, c) ? "실근이 세 수보다 큼" : "실근이 세 수보다 작음",
         slots: [a, b, c, k, m],
         answer: `$${t}$`,
-        wrong: placed(
-          t,
-          [
+        // 발문에서 값이 이미 주어진 a, b, c는 방정식의 우변과 견주기만 해도 지워지므로, 다른 오답이 모자랄 때만 쓴다.
+        wrong: (() => {
+          const core: [number, string][] = [
             [shift(m), "같은 값을 빼지 않고 $P(x)$를 세 일차식의 곱으로 보았다."],
             [shift(-d), "$P(x)$에서 뺀 값과 우변을 옮기면서 부호를 바꾸지 않았다."],
             [flip, "인수정리에서 $x-a$ 대신 $x+a$를 인수로 썼다."],
-            [a, `$P(x)=${k}$의 근을 답으로 골랐다.`],
-            [b, `$P(x)=${k}$의 근을 답으로 골랐다.`],
-            [c, `$P(x)=${k}$의 근을 답으로 골랐다.`],
             [-t, "구한 실근의 부호를 바꾸어 읽었다."],
             [-quad[1] / 2, "남은 이차방정식의 허근의 실수부분을 실근으로 보았다."],
             [m, "방정식의 우변의 수를 근으로 골랐다."],
             [d, "세 일차식의 곱과 같아야 하는 수를 근으로 골랐다."],
-          ],
-          place,
-        ),
+          ];
+          const known = [a, b, c];
+          const fresh = core.filter(([w]) => !known.includes(w));
+          const vals = [...new Set(fresh.map(([w]) => w).filter((w) => Number.isFinite(w) && w !== t))];
+          const fits = vals.filter((w) => w < t).length >= place && vals.filter((w) => w > t).length >= 4 - place;
+          // 모자랄 때도 정답에서 먼 쪽부터 쓰도록 작은 것은 앞에, 큰 것은 뒤에 붙인다(placed는 작은 쪽을 끝에서, 큰 쪽을 앞에서 고른다).
+          const as = (r: number) => [r, `$P(x)=${k}$의 근을 답으로 골랐다.`] as [number, string];
+          return placed(
+            t,
+            fits
+              ? fresh
+              : [...known.filter((r) => r < t).map(as), ...fresh, ...known.filter((r) => r > t).map(as)],
+            place,
+          );
+        })(),
         steps: [
           `$P(x)${sgn(-k)}$는 최고차항의 계수가 $1$인 삼차식이고 $x=${a}$, $x=${b}$, $x=${c}$에서 값이 $0$이므로, 인수정리에 의하여 $P(x)${sgn(-k)}=${linear([a, b, c])}$이다.`,
           `방정식 $P(x)=${m}$은 $${linear([a, b, c])}=${d}$이고, 전개하여 정리하면 $${poly(cs)}=0$이다.`,
@@ -126,13 +135,13 @@ export const middle: readonly HighSpec[] = [
       [[-1, 2, 3], 2, 1, 0],
       [[-3, 1, 5], -2, 1, 1],
       [[-2, 1, 4], 2, -2, 1],
-      [[-11, 1, 4], -3, 1, 2],
+      [[-11, 1, 4], -3, 2, 2],
       [[-4, 2, 6], 3, -1, 2],
     ] as [roots: number[], al: number, be: number, place: number][],
     make(roots: number[], al: number, be: number, place: number) {
       const cs = fromRoots(roots);
       const r0 = firstRoot(cs);
-      const one = byTheorem(cs, r0);
+      const one = byTheorem(cs, r0, "P", true);
       const others = roots.filter((r) => r !== r0).sort((u, w) => u - w);
       const sorted = [...roots].sort((u, w) => u - w);
       const inner = `${al === 1 ? "" : al === -1 ? "-" : al}x${sgn(be)}`;
@@ -177,17 +186,20 @@ export const middle: readonly HighSpec[] = [
     difficulty: "심화중",
     title: "부피와 겉넓이가 주어진 밑면이 정사각형인 상자의 높이",
     ability: "problem_solving",
-    plan: "높이를 밑면의 한 변으로 나타내 겉넓이의 식에 넣어 한 문자의 삼차방정식을 만들고, 인수정리로 자연수인 근을 찾은 뒤 나머지 근을 가린다.",
-    why: "문자 둘의 관계에서 하나를 없애 삼차방정식을 세워야 하고, 근 가운데 음수와 자연수가 아닌 양수를 가려야 하며, 마지막에 높이로 되돌려야 한다.",
+    plan: "높이를 밑면의 한 변으로 나타내 겉넓이의 식에 넣어 한 문자의 삼차방정식을 만들고, 인수정리로 푼 뒤 음수인 근을 버리고, 남은 두 양수인 근 가운데 높이와 한 변의 크기 조건에 맞는 것을 고른다.",
+    why: "문자 둘의 관계에서 하나를 없애 삼차방정식을 세워야 하고, 높이와 한 변의 크기 조건을 한 변에 대한 부등식으로 바꾸어 무리수인 근까지 가려야 하며, 마지막에 높이로 되돌려야 한다.",
     concepts: [1, 5],
     pre: [PRE.volume, PRE.surface, PRE.factorTheorem],
-    prompt: `밑면이 정사각형인 직육면체 모양의 상자의 부피는 $@\\,\\mathrm{cm}^3$, 겉넓이는 $@\\,\\mathrm{cm}^2$이고, 밑면의 한 변의 길이는 자연수이다. 이 상자의 높이는 몇 $\\mathrm{cm}$인지 구하시오.`,
+    prompt: [
+      `밑면이 정사각형인 직육면체 모양의 상자의 부피는 $@\\,\\mathrm{cm}^3$, 겉넓이는 $@\\,\\mathrm{cm}^2$이고, 높이가 밑면의 한 변의 길이보다 길다. 이 상자의 높이는 몇 $\\mathrm{cm}$인지 구하시오.`,
+      `밑면이 정사각형인 직육면체 모양의 상자의 부피는 $@\\,\\mathrm{cm}^3$, 겉넓이는 $@\\,\\mathrm{cm}^2$이고, 높이가 밑면의 한 변의 길이보다 짧다. 이 상자의 높이는 몇 $\\mathrm{cm}$인지 구하시오.`,
+    ],
     args: [
-      [2, 3],
-      [3, 1],
+      [2, 5],
       [4, 2],
-      [1, 5],
-      [3, 4],
+      [3, 6],
+      [5, 3],
+      [3, 7],
     ] as [x: number, h: number][],
     make(x: number, h: number) {
       const V = x * x * h;
@@ -199,27 +211,39 @@ export const middle: readonly HighSpec[] = [
       const D = one.rest[1] ** 2 - 4 * one.rest[0] * one.rest[2];
       const pos = (-one.rest[1] + Math.sqrt(D)) / (2 * one.rest[0]);
       const f = Math.floor(pos);
+      const longer = h > x;
+      const edge = longer ? f : f + 1;
+      need(longer ? 6 * f * f >= S : 6 * edge * edge <= S, "다른 양수인 근을 정수 범위로 가를 수 없습니다.");
+      const sixE = 6 * edge * edge;
+      const tail = sixE === S ? "" : longer ? `>${S}` : `<${S}`;
       return {
-        branch: pos > x ? "다른 양수인 근이 더 큼" : "다른 양수인 근이 더 작음",
+        branch: longer ? "높이가 더 긺" : "높이가 더 짧음",
+        form: longer ? 0 : 1,
         slots: [V, S],
         answer: `$${h}$`,
         steps: [
-          `밑면의 한 변의 길이를 $x\\,\\mathrm{cm}$, 높이를 $h\\,\\mathrm{cm}$라 하면 부피에서 $x^2h=${V}$, 겉넓이에서 $2x^2+4xh=${S}$이다.`,
+          `길이를 모두 센티미터 단위로 나타내어 밑면의 한 변의 길이를 $x$, 높이를 $h$라 하면 부피에서 $x^2h=${V}$, 겉넓이에서 $2x^2+4xh=${S}$이다.`,
           `$x^2h=${V}$에서 $xh=\\dfrac{${V}}{x}$이므로 $2x^2+\\dfrac{${4 * V}}{x}=${S}$이고, 양변에 $x$를 곱하여 정리하면 $${poly(cs)}=0$이다.`,
           one.text,
-          `$${poly(one.rest)}=0$의 근은 $x=${plusRoot}$ 또는 $x=${minusRoot}$이다. $${minusRoot}<0$이므로 뒤의 근은 길이가 될 수 없고, $${f}<${plusRoot}<${f + 1}$이므로 앞의 근은 자연수가 아니다.`,
+          `$${poly(one.rest)}=0$의 근은 $x=${plusRoot}$ 또는 $x=${minusRoot}$이고, $${minusRoot}<0$이므로 뒤의 근은 길이가 될 수 없다.`,
+          `겉넓이의 식에서 $4xh=${S}-2x^2$이므로 $h${longer ? ">" : "<"}x$는 $${S}-2x^2${longer ? ">" : "<"}4x^2$, 곧 $6x^2${longer ? "<" : ">"}${S}$와 같다.`,
+          `$x=${x}$이면 $6x^2=${6 * x * x}${longer ? "<" : ">"}${S}$이므로 조건에 맞는다. $x=${plusRoot}$이면 $${f}<x<${f + 1}$이므로 $6x^2${longer ? ">" : "<"}6\\times ${edge}^2=${sixE}${tail}$이 되어 조건에 맞지 않는다.`,
           `따라서 밑면의 한 변의 길이는 $${x}\\,\\mathrm{cm}$이고, 높이는 $h=\\dfrac{${V}}{${x * x}}=${h}$이므로 $${h}\\,\\mathrm{cm}$이다.`,
         ],
       };
     },
-    check([V, S]) {
+    check([V, S], form) {
       const [vol, area] = [Number(V), Number(S)];
       const f = minus(sumOf([E(`2x^3`), E(`${-area}x`)]), n(-4 * vol));
-      const natural = reals(rootsOf(f)).filter(
-        (z) => rational(z) && size(z) > 0 && val(reduce(z)).d === BigInt(1),
-      );
-      need(natural.length === 1);
-      const x = whole(natural[0]);
+      // 높이 = 부피 / 한 변의 제곱을 직접 견주어 조건에 맞는 양수인 근을 고른다(검산 전용 수치 비교).
+      const good = reals(rootsOf(f)).filter((z) => {
+        const s = size(z);
+        if (s <= 0) return false;
+        const height = vol / (s * s);
+        return form === 0 ? height > s : height < s;
+      });
+      need(good.length === 1);
+      const x = whole(good[0]);
       need(vol % (x * x) === 0);
       return res(vol / (x * x), [f], [eq("x", x)]);
     },
@@ -330,10 +354,20 @@ export const middle: readonly HighSpec[] = [
               ? `$${poly(quad)}=0$의 판별식을 $D$라 하면 $D=${discT(1, quad[1], quad[2])}$로 음수이므로 두 허근 ${orList(z.list)}를 가진다.`
               : z.rational
                 ? `$${poly(quad)}=${linear(nums)}$이므로 이 이차방정식의 근은 ${orList(z.list)}이다.`
-                : `$${poly(quad)}=0$에서 근의 공식으로 ${orList([...z.list].reverse())}이다.`,
+                : quad[1] === 0
+                  ? `$${poly(quad)}=0$에서 $x^2=${-quad[2]}$이므로 ${orList([...z.list].reverse())}이다.`
+                  : `$${poly(quad)}=0$에서 근의 공식으로 ${orList([...z.list].reverse())}이다.`,
             `이차방정식을 풀었으나 두 근 가운데 하나만 바르게 구했다.`,
-            `완전제곱식으로 고쳐 풀어도 된다.`,
-            z.kind === "imaginary" ? `판별식이 음수라서 근이 없다고 했다.` : `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
+            z.kind !== "imaginary" && !z.rational && quad[1] === 0
+              ? `근의 공식으로 풀어도 된다.`
+              : `완전제곱식으로 고쳐 풀어도 된다.`,
+            z.kind === "imaginary"
+              ? `판별식이 음수라서 근이 없다고 했다.`
+              : !z.rational && quad[1] === 0
+                ? `$x^2=${-quad[2]}$에서 양의 제곱근만 구했다.`
+                : z.rational
+                  ? `이차식을 인수분해한 뒤 두 근의 부호를 바꾸어 읽었다.`
+                  : `근의 공식에서 분모의 $2$를 빠뜨렸다.`,
           ],
           nums.includes(c)
             ? `이차방정식의 근 가운데 $x=${c}$는 앞에서 찾은 근과 같으므로 한 번만 쓴다.`
@@ -373,7 +407,7 @@ export const middle: readonly HighSpec[] = [
       `가로, 세로, 높이의 길이가 각각 $x\\,\\mathrm{cm}$, $(x+@)\\,\\mathrm{cm}$, $(x+@)\\,\\mathrm{cm}$인 직육면체에서 부피를 나타내는 수가 겉넓이를 나타내는 수보다 $@$만큼 작다. 이 직육면체의 가장 긴 모서리의 길이는 몇 $\\mathrm{cm}$인지 구하고, 그 과정을 서술하시오.`,
     ],
     args: [
-      [1, 2, 5],
+      [1, 2, 10],
       [1, 3, 5],
       [2, 3, 6],
       [1, 2, 8],
@@ -412,7 +446,7 @@ export const middle: readonly HighSpec[] = [
             kind === "imag"
               ? `$${poly(quad)}=0$의 판별식을 $D$라 하면 $D=${discT(1, quad[1], quad[2])}$로 음수이므로 이 방정식은 실근이 없다.`
               : `$${poly(quad)}=0$의 근은 ${orList(z.list)}이고, 길이는 양수이므로 이 근들은 버린다.`,
-            `$x=${t}$를 답으로 썼으나 나머지 근을 버리는 까닭을 밝히지 않았다.`,
+            `$x=${t}$를 택했으나 나머지 근을 버리는 까닭을 밝히지 않았다.`,
             kind === "imag"
               ? `$x>0$일 때 $${poly(quad)}>0$임을 보여도 된다.`
               : `나머지 근이 양수가 아님을 근의 부호로 보여도 된다.`,
