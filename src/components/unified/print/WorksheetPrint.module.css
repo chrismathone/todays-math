@@ -16,6 +16,13 @@
 .document :global(.katex-display) {
   max-width: 100%;
 }
+/* 연산 문항의 지시문과 식 줄에 둘 다 분수나 극한 · 합 기호가 있으면 분모와 아랫줄 분자가 닿는다. */
+.document
+  [data-arithmetic]
+  p:has(:global(.mfrac), :global(.op-limits))
+  + p:has(:global(.mfrac), :global(.op-limits)) {
+  margin-top: 0.5em;
+}
 .document [data-box-card] {
   margin: 8px 0;
   padding: 6px 10px;

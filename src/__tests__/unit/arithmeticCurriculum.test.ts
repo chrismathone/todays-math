@@ -1,13 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { listArithmeticV2Types } from "@/lib/arithmetic-v2";
+import { isArithmeticHighSubject } from "@/lib/arithmetic-v2/types";
 
 describe("arithmetic school-unit placement", () => {
   const catalog = listArithmeticV2Types();
   const find = (id: string) => catalog.find((entry) => entry.id === id)!;
   it("gives every available type an explicit semester and unit", () => {
     for (const entry of catalog) {
-      expect([1, 2]).toContain(entry.curriculum.semester);
+      // 고등 과목만 학기가 없다.
+      expect(isArithmeticHighSubject(entry.grade) ? [null] : [1, 2]).toContain(
+        entry.curriculum.semester,
+      );
       expect(entry.curriculum.unit.trim().length).toBeGreaterThan(0);
     }
   });

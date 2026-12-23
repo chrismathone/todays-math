@@ -21,7 +21,7 @@ export type BankDrillRow = {
   figureUrls: string[];
 };
 
-/** 오락실은 하루 공부 뒤의 연습이다 — 심화는 학습지에서 푼다. */
+/** 학습실은 하루 공부 뒤의 연습이다 — 심화는 학습지에서 푼다. */
 const LEVELS: ReadonlySet<string> = new Set(["연산", "기본", "응용"]);
 const MAX_TEXT = 170;
 const MAX_WHY = 200;

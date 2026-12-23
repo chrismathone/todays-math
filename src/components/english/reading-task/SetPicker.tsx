@@ -10,7 +10,7 @@ import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { ENGLISH_READING_SETS_MAX } from "@/contracts/englishReading.contract";
 
 import { Icon } from "../listening/practice-teacher/parts";
-import s from "../listening/practice-teacher/practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import type { ReadingSetOption } from "./source";
 import type { Reading } from "./useReading";
 

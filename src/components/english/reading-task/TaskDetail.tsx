@@ -7,7 +7,7 @@
 import { useRef, useState } from "react";
 
 import { Icon } from "../listening/practice-teacher/parts";
-import s from "../listening/practice-teacher/practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import {
   groupCountText,
   NO_NAME,

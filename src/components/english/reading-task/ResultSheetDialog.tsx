@@ -11,7 +11,7 @@ import { PaperStrip } from "@/components/paper-strip/PaperStrip";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 
 import { Icon } from "../listening/practice-teacher/parts";
-import s from "../listening/practice-teacher/practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import { usePrinter } from "../listening/practice-teacher/print";
 import { ResultSheet } from "./ResultSheet";
 import r from "./resultSheet.module.css";

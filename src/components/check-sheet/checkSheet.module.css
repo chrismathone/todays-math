@@ -787,17 +787,40 @@
 .root .grid button.nmBtn:enabled:hover {
   background: var(--pt-soft);
 }
-/* 숙제가 없는 날은 옅게, 있는 날은 머리를 칠해 앞으로 올 숙제도 보인다 */
+/* 날마다 세로선(원장님 2026-12-23 «요일별 세로선») */
+.root .grid .dc + .dc {
+  border-left: 1px solid var(--pt-track);
+}
+/* 주말 · 없는 날은 차가운 회색, 과제 날은 머리를 진하게 칠하고 칸도 옅게 — 둘이 한눈에 갈린다(원장님 2026-12-23) */
 .root .grid .we,
 .root .grid .noDay {
-  background: var(--pt-we);
+  background: var(--pt-neutral);
 }
 .root .grid thead .dc:not(.hwDay) b {
   color: var(--pt-muted);
   font-weight: 500;
 }
 .root .grid thead .hwDay {
-  background: var(--pt-soft);
+  background: var(--pt-accent);
+  color: #fff;
+}
+.root .grid thead .hwDay b {
+  color: #fff;
+}
+.root .grid tbody .hwDay {
+  background: var(--pt-wash);
+}
+/* 배정 전 — 날짜 없이 한 덩어리 · 가운데 «배정 전»(원장님 2026-12-23 «없는 것처럼») */
+.root .grid .preHead,
+.root .grid .preBlock {
+  border-right: 1px solid var(--pt-track);
+  border-bottom: 0;
+  background: transparent;
+}
+.root .grid .preBlock {
+  color: var(--pt-muted);
+  font-size: 13px;
+  vertical-align: middle;
 }
 .root .grid .m {
   padding: 0 14px;
@@ -809,6 +832,16 @@
 }
 .root .grid .m b {
   font-weight: 750;
+}
+/* 화면의 검사표 — 학생 이름 칸 오른쪽 · 끝의 요약 칸 사이에 세로선, 요약 값은 가운데(원장님 2026-12-23).
+   인쇄 지면(landGrid)은 그대로 둔다. */
+.root:not(.landGrid) .grid .nmH,
+.root:not(.landGrid) .grid .nm {
+  border-right: 1px solid var(--pt-track);
+}
+.root:not(.landGrid) .grid .m {
+  border-left: 1px solid var(--pt-track);
+  text-align: center;
 }
 .root .grid .m small {
   margin-left: 4px;
@@ -956,6 +989,26 @@
 .root.landGrid .grid tr.sum td,
 .root.landGrid .grid tr.sum th {
   font-size: 9.5px;
+}
+/* 범례와 셈 설명을 한 줄로(원장님 2026-12-23 «행 하나로») — 좁으면 내려간다 */
+.root .sheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 12px;
+}
+.root .sheetFoot .legend,
+.root .sheetFoot .formula {
+  margin: 0;
+}
+.root .sheetFoot .legend {
+  gap: 6px 12px;
+  font-size: 12.5px;
+}
+.root .sheetFoot .formula {
+  font-size: 11.5px;
 }
 .root .legend {
   display: flex;

@@ -1,4 +1,4 @@
-// 오락실 한 판 → 학생 계정의 한 줄 — 필요한 것만 남는가 · 다시 볼 유형의 셈 · 다시 보내기.
+// 학습실 한 판 → 학생 계정의 한 줄 — 필요한 것만 남는가 · 다시 볼 유형의 셈 · 다시 보내기.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { arcadeRoundInputSchema } from "@/contracts/mathArcade.contract";
 import {

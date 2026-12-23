@@ -666,6 +666,46 @@ describe("Explorer concept memory inside the old shell", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("학습실 카드는 중등 과정 학생에게만, 오늘 공부를 마친 뒤에 열린다", async () => {
+    const show = async (courseGrade: number, done: boolean, student = true) => {
+      const plan = suppliedPlan();
+      if (done) {
+        plan.status = "done";
+        plan.next = null;
+      }
+      const source = { ...local(), dailyPlan: vi.fn(async () => plan) };
+      const state = explorer();
+      state.profile.courseGrade = courseGrade;
+      const shown = render(
+        <StudentMathExplorers
+          student={student}
+          conceptMemoryEnabled
+          fadingSource={source}
+          initialState={state}
+        />,
+      );
+      await waitFor(() => expect(source.dailyPlan).toHaveBeenCalled());
+      return shown;
+    };
+    const card = () => screen.findByRole("region", { name: "수학 학습실" });
+
+    const closed = await show(8, false);
+    expect(await card()).toHaveTextContent("오늘 학습을 마치면 열려요");
+    expect(within(await card()).queryByRole("button")).toBeNull();
+    closed.unmount();
+
+    const opened = await show(8, true);
+    expect(
+      within(await card()).getByRole("button", { name: "들어가기" }),
+    ).toBeEnabled();
+    opened.unmount();
+
+    const elementary = await show(5, true);
+    await screen.findByText("오늘 공부를 마쳤어요");
+    expect(screen.queryByRole("region", { name: "수학 학습실" })).toBeNull();
+    elementary.unmount();
+  });
+
   it.each([
     ["bank", "expedition-start"],
     ["repair", "retry-unresolved"],

@@ -13,7 +13,7 @@ import {
   Stepper,
   Switch,
 } from "../listening/practice-teacher/parts";
-import s from "../listening/practice-teacher/practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import { RELEASE_OPTIONS } from "./model";
 import t from "./readingTask.module.css";
 

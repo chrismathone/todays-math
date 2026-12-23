@@ -14,7 +14,7 @@ import { useState } from "react";
 import { ENGLISH_READING_GRANT_MAX } from "@/contracts/englishReading.contract";
 
 import { Icon, Seg, Stepper } from "../listening/practice-teacher/parts";
-import s from "../listening/practice-teacher/practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import {
   answerText,
   attemptText,

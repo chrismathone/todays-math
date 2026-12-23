@@ -55,7 +55,7 @@ function EndHero({
   const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
   return (
     <>
-      <ArcadeSubHeader back="오락실" onBack={onLobby} crumb={crumb} />
+      <ArcadeSubHeader back="학습실" onBack={onLobby} crumb={crumb} />
       <div className={`${s.scene} ${s.endScene}`} style={boardStyle(theme)}>
         <h2 ref={heading} tabIndex={-1} className={s.endTitle}>
           한 판 끝

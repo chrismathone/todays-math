@@ -3,8 +3,47 @@
  * domains of direct calculation practice. Unit coverage includes equation solving
  * and function calculations (owner direction, 2026-10-15).
  */
-export type ArithmeticGrade =
-  "초1" | "초2" | "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3";
+export const ARITHMETIC_SCHOOL_GRADES = [
+  "초1",
+  "초2",
+  "초3",
+  "초4",
+  "초5",
+  "초6",
+  "중1",
+  "중2",
+  "중3",
+] as const;
+/** 고등은 학년이 아니라 과목으로 고른다. 이름은 단원 시드(`units.ts`)의 과목명과 같다. */
+export const ARITHMETIC_HIGH_SUBJECTS = [
+  "공통수학1",
+  "공통수학2",
+  "대수",
+  "미적분1",
+  "미적분2",
+  "확률과 통계",
+  "기하",
+] as const;
+/** 화면에서 고르는 차례이자 목록의 차례. */
+export const ARITHMETIC_GRADES = [
+  ...ARITHMETIC_SCHOOL_GRADES,
+  ...ARITHMETIC_HIGH_SUBJECTS,
+] as const;
+export type ArithmeticGrade = (typeof ARITHMETIC_GRADES)[number];
+/**
+ * 유형이 있는 학년 · 과목. 카탈로그를 받지 않는 화면(기초 연산)이 고르는 목록이다.
+ * 과목을 열 때 여기에 더한다 — 카탈로그와 다르면 `arithmeticHighDefinitions.test.ts` 가 운다.
+ */
+export const ARITHMETIC_OPEN_GRADES: readonly ArithmeticGrade[] = [
+  ...ARITHMETIC_SCHOOL_GRADES,
+  "공통수학1",
+  "대수",
+  "미적분1",
+  "미적분2",
+];
+export function isArithmeticHighSubject(grade: string): boolean {
+  return (ARITHMETIC_HIGH_SUBJECTS as readonly string[]).includes(grade);
+}
 export type ArithmeticStrand =
   | "자연수"
   | "분수"
@@ -17,9 +56,18 @@ export type ArithmeticStrand =
   | "비와 비율"
   | "방정식·부등식"
   | "함수"
-  | "자료·확률";
+  | "자료·확률"
+  | "복소수"
+  | "행렬"
+  | "지수·로그"
+  | "삼각함수"
+  | "수열"
+  | "극한"
+  | "미분"
+  | "적분";
 export type ArithmeticCurriculum = {
-  semester: 1 | 2;
+  /** 고등 과목은 학교마다 여는 학기가 달라 `null` 이다. */
+  semester: 1 | 2 | null;
   unit: string;
   prerequisite?: string;
 };
@@ -45,11 +93,23 @@ export type ArithmeticV2Prompt =
  * integer=[value]; rational=[numerator,positiveDenominator] reduced;
  * decimal=[coefficient,scale]; remainder=[quotient,remainder];
  * polynomial/surd use the defining family's documented ordered normal form.
+ * complex=[reN,reD,imN,imD], both reduced (고등);
+ * matrix=[rows,columns,...n,d]; interval and expression use the defining
+ * family's documented normal form.
  * text/latex are answer-only display, with no solution or worked steps.
  */
 export type ArithmeticV2Answer = {
   kind:
-    "integer" | "rational" | "decimal" | "remainder" | "polynomial" | "surd";
+    | "integer"
+    | "rational"
+    | "decimal"
+    | "remainder"
+    | "polynomial"
+    | "surd"
+    | "complex"
+    | "matrix"
+    | "interval"
+    | "expression";
   exact: string[];
   text: string;
   latex: string;

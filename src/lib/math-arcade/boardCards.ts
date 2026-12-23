@@ -7,7 +7,7 @@ import {
 } from "@/lib/math-explorers/definition-cards";
 import type { ArcadeBoardCard } from "./types";
 
-/** 수학 오락실 C «복습판 뒤집기»의 재료 — 그 학년의 탐험 카드를 판이 쓰는 꼴로(서버가 읽어 화면에 넘긴다). */
+/** 수학 학습실 C «복습판 뒤집기»의 재료 — 그 학년의 탐험 카드를 판이 쓰는 꼴로(서버가 읽어 화면에 넘긴다). */
 
 /**
  * 탐험 카드 한 장에서 판이 쓰는 칸만. 조각 셋 · 서로 다른 낱말 넷이 아닌 카드는 빈칸 물음이 서지 않으므로 뺀다 —
@@ -78,6 +78,10 @@ const CHAPTER_OF: Readonly<Record<string, string>> = {
   "g9-circle": "중3::6. 원의 성질",
   "g9-statistics": "중3::7. 통계",
 };
+/** 탐험 단원의 대단원 열쇠 — 초등 단원이면 null. */
+export const arcadeChapterOfUnit = (unitId: string): string | null =>
+  CHAPTER_OF[unitId] ?? null;
+
 /** 카드 id 가 단원 id 와 같은 글자인 것(`g8-inequality` · `g8-similarity` …)도 같은 대단원이라 먼저 봐도 된다. */
 const SPLIT_CARDS: ReadonlySet<string> = new Set([
   "g7-polyhedron",

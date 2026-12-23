@@ -1,4 +1,8 @@
-import type { ArithmeticGrade, ArithmeticV2CatalogEntry } from "../types";
+import {
+  ARITHMETIC_GRADES,
+  type ArithmeticGrade,
+  type ArithmeticV2CatalogEntry,
+} from "../types";
 
 /** Textbook table-of-contents order (owner request, 2026-10-16: the catalog
  * listed types in registration order, so 삼각비 sat on three different pages).
@@ -6,7 +10,9 @@ import type { ArithmeticGrade, ArithmeticV2CatalogEntry } from "../types";
  * ones of its semester, in first-appearance order, so nothing disappears.
  */
 const UNIT_ORDER: Readonly<
-  Record<ArithmeticGrade, readonly [readonly string[], readonly string[]]>
+  Partial<
+    Record<ArithmeticGrade, readonly [readonly string[], readonly string[]]>
+  >
 > = {
   초1: [
     ["9까지의 수", "여러 가지 모양", "덧셈과 뺄셈", "비교하기", "50까지의 수"],
@@ -138,17 +144,63 @@ const UNIT_ORDER: Readonly<
   ],
 };
 
-const GRADES: readonly ArithmeticGrade[] = [
-  "초1",
-  "초2",
-  "초3",
-  "초4",
-  "초5",
-  "초6",
-  "중1",
-  "중2",
-  "중3",
-];
+/** 고등은 학기가 없다 — 과목 안의 단원 차례만 있다. */
+const HIGH_UNIT_ORDER: Readonly<
+  Partial<Record<ArithmeticGrade, readonly string[]>>
+> = {
+  공통수학1: [
+    "다항식의 연산",
+    "항등식과 나머지정리",
+    "인수분해",
+    "복소수",
+    "이차방정식",
+    "이차방정식과 이차함수",
+    "여러 가지 방정식",
+    "여러 가지 부등식",
+    "순열과 조합",
+    "행렬",
+  ],
+  대수: [
+    "지수",
+    "로그",
+    "지수함수와 로그함수",
+    "지수방정식과 지수부등식",
+    "로그방정식과 로그부등식",
+    "삼각함수",
+    "삼각함수의 그래프",
+    "사인법칙과 코사인법칙",
+    "등차수열과 등비수열",
+    "수열의 합",
+    "수열의 귀납적 정의",
+  ],
+  미적분1: [
+    "함수의 극한",
+    "함수의 연속",
+    "미분계수와 도함수",
+    "접선의 방정식과 평균값 정리",
+    "함수의 증가와 감소, 극대와 극소",
+    "방정식과 부등식에의 활용",
+    "속도와 가속도",
+    "부정적분",
+    "정적분",
+    "정적분의 활용",
+  ],
+  미적분2: [
+    "수열의 극한",
+    "급수",
+    "지수함수와 로그함수의 미분",
+    "삼각함수의 덧셈정리",
+    "삼각함수의 미분",
+    "여러 가지 미분법",
+    "접선의 방정식",
+    "함수의 극대와 극소",
+    "방정식과 부등식에의 활용",
+    "속도와 가속도",
+    "여러 가지 적분법",
+    "정적분",
+    "정적분의 활용",
+  ],
+};
 
 type Placed = Pick<ArithmeticV2CatalogEntry, "grade" | "curriculum">;
 
@@ -163,11 +215,14 @@ export function sortArithmeticCatalog<T extends Placed>(
   });
   const rank = (type: T): [number, number, number, number] => {
     const { semester, unit } = type.curriculum;
-    const known = UNIT_ORDER[type.grade]?.[semester - 1] ?? [];
+    const known =
+      (semester === null
+        ? HIGH_UNIT_ORDER[type.grade]
+        : UNIT_ORDER[type.grade]?.[semester - 1]) ?? [];
     const position = known.indexOf(unit);
     return [
-      GRADES.indexOf(type.grade),
-      semester,
+      ARITHMETIC_GRADES.indexOf(type.grade),
+      semester ?? 0,
       position >= 0 ? position : known.length,
       position >= 0 ? 0 : firstSeen.get(`${type.grade}:${semester}:${unit}`)!,
     ];

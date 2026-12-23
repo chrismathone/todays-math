@@ -1,5 +1,5 @@
 /*
- * 지문 과제 교사 화면 — 모양은 듣기평가 연습 교사 화면(`practiceTeacher.module.css` 의 `.root`)의 것을 그대로 쓴다.
+ * 지문 과제 교사 화면 — 모양은 듣기평가 연습 교사 화면(`check-sheet/checkSheet.module.css` 의 `.root`)의 것을 그대로 쓴다.
  * 여기는 그 화면에 없던 자리(과제 머리의 규칙 줄 · 답과 판정 표)만 둔다. 색은 `.root` 의 `--pt-*` 토큰만.
  */
 .frame {

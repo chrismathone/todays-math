@@ -9,7 +9,7 @@ import { useMemo, useRef, useState, type RefObject } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { Icon, Switch } from "./parts";
 import type { ClassOption, HomeworkDetail } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export interface Target {
   /** 반 전원 */

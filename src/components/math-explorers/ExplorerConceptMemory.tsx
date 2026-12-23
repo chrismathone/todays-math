@@ -24,6 +24,7 @@ import {
 } from "@/lib/fading/source";
 import { createApiFadingSource } from "@/components/fading/apiSource";
 import { createApiFadingRelearnSource } from "@/components/fading/apiRelearnSource";
+import { arcadeTodayOf, type ArcadeToday } from "@/lib/math-arcade/today";
 import type { FadingRelearnSource } from "@/lib/fading/relearnSource";
 import {
   useFadingRelearn,
@@ -62,6 +63,8 @@ export type ExplorerMemoryHomeOptions = {
   studyBook?: boolean;
   separateExpedition?: boolean;
   dailyUnit?: string;
+  /** 학습실이 열리는 때 — 오늘 계획을 읽은 뒤에만 있다. */
+  arcadeToday?: ArcadeToday;
 };
 const bucketNames = {
   review: "복습",
@@ -733,6 +736,10 @@ export default function ExplorerConceptMemory({
               activity.source.kind !== "explorers",
           )?.source.title,
         dailyExplorerAllowed: !dailyBusy && !dailyFailure,
+        arcadeToday:
+          dailyPlan && !dailyFailure
+            ? arcadeTodayOf(dailyPlan.status)
+            : undefined,
       },
     );
 

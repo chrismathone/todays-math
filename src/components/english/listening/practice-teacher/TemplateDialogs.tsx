@@ -25,7 +25,7 @@ import {
   type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export function TemplatePicker({
   templates,

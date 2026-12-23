@@ -311,7 +311,13 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 206: listening-practice-a4-steps — 듣기 과제 리포트의 «받아쓰기 · 다시 듣기 없는 과제».
     // 207: listening-practice-exam-homework — «실전처럼» 낸 과제의 학생 A4 · 검사표(2026-12-23).
     // 208: high-common1-quadratic-graphs-20261223 — 공통수학1 이차함수 자체 문항의 그래프 · 도형 그림.
-    expect(ITEMS.length).toBe(210);
+    // 210: high-paper-20261223 — 고등 여섯 과목의 시험지 · 빠른 정답의 긴 답(원장님 2026-12-23).
+    // 211: arithmetic-high-common1-20261223 — 고등 연산대장 공통수학1 다항식 · 복소수.
+    // 212: arithmetic-high-algebra-20261223 — 고등 연산대장 대수 열한 단원.
+    // 213: arithmetic-high-calculus1-20261223 — 고등 연산대장 미적분1 열 단원.
+    // 214: arithmetic-high-calculus2-20261223 — 고등 연산대장 미적분2 열세 단원.
+    // 215: english-reading-result-sheet — 영어 지문 과제의 반별 결과 A4.
+    expect(ITEMS.length).toBe(215);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

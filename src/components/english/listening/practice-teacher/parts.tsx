@@ -5,11 +5,16 @@
  * 지금 폼의 부품 그대로(Hi-fi H1 `.seg` · `.sw` · `.stepper` · `.s`)이고, 영어 지문 과제의 교사 화면
  * (`src/components/english/reading-task/`)이 같은 디자인으로 같이 쓴다.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
+import { useRef, type ReactNode } from "react";
+import {
+  useLoaded as useLoadedValue,
+  type CheckMark,
+} from "@/components/check-sheet/CheckSheet";
 import type { PracticeHomeworkExamDay } from "@/contracts/listeningPracticeHttp.contract";
 import { practiceErrorText, type DayMark } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
+
+export { GLYPH, Icon } from "@/components/check-sheet/CheckSheet";
 
 export function Seg<T extends string | number>({
   label,
@@ -153,15 +158,7 @@ export function Field({
 }
 
 /** 검사표 · 작은 창 · A4 가 같이 쓰는 기호 — 늦게 다 한 날은 «늦» · «실전처럼»을 풀고 있는 날은 «중» */
-export type GlyphMark = DayMark | "late" | "doing";
-export const GLYPH: Record<GlyphMark, string> = {
-  done: "○",
-  partial: "△",
-  missed: "X",
-  late: "늦",
-  doing: "중",
-  open: "·",
-};
+export type GlyphMark = CheckMark;
 export const MARK_TEXT: Record<GlyphMark, string> = {
   done: "다 함",
   partial: "일부",
@@ -177,28 +174,6 @@ export const glyphOf = (
   exam?: Pick<PracticeHomeworkExamDay, "finished"> | null,
 ): GlyphMark =>
   mark === "done" ? (late ? "late" : mark) : exam ? "doing" : mark;
-
-export function Icon({
-  name,
-  size = 16,
-  flip = false,
-}: {
-  name: "print" | "close" | "chevron" | "search";
-  size?: number;
-  flip?: boolean;
-}) {
-  return (
-    <span
-      className={s.icon}
-      style={{
-        display: "inline-flex",
-        transform: flip ? "rotate(180deg)" : undefined,
-      }}
-    >
-      <WorkspaceIcon name={name} size={size} />
-    </span>
-  );
-}
 
 /** 결정적이지 않은 새 열쇠(만들기 창마다 하나) — `crypto.randomUUID` 가 없는 http 개발 주소에서도 */
 export function newRequestId(): string {
@@ -231,40 +206,9 @@ export const CIRCLED = ["①", "②", "③", "④", "⑤"];
 export const circled = (n: number | null | undefined) =>
   n ? (CIRCLED[n - 1] ?? String(n)) : "—";
 
-/**
- * 열쇠로 읽는 값 — 열쇠가 바뀌면 옛 값은 바로 «읽는 중»이 되고(효과 안에서 비우지 않는다), 다 읽으면 그 열쇠의 값만 보인다.
- * 열쇠는 읽을 것을 다 담는다(`null` 이면 읽지 않는다). 늦게 온 옛 응답은 버린다.
- */
-export function useLoaded<T>(
+/** 공용 `useLoaded` — 못 읽은 까닭만 듣기 과제의 말로 적는다 */
+export const useLoaded = <T,>(
   key: string | null,
   load: (signal: AbortSignal) => Promise<T>,
-  /** 같은 열쇠를 다시 읽는다(창에 돌아옴 · 탭 다시 열기) — 새 값이 올 때까지 지금 값을 둔다 */
   refresh = 0,
-): { value: T | null; error: string; loading: boolean } {
-  const [state, setState] = useState<{
-    key: string;
-    value: T | null;
-    error: string;
-  } | null>(null);
-  useEffect(() => {
-    if (key === null) return;
-    const abort = new AbortController();
-    load(abort.signal).then(
-      (value) => {
-        if (!abort.signal.aborted) setState({ key, value, error: "" });
-      },
-      (e: unknown) => {
-        if (!abort.signal.aborted)
-          setState({ key, value: null, error: practiceErrorText(e) });
-      },
-    );
-    return () => abort.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 열쇠가 읽을 것을 다 담는다
-  }, [key, refresh]);
-  const mine = key !== null && state?.key === key;
-  return {
-    value: mine ? state.value : null,
-    error: mine ? state.error : "",
-    loading: key !== null && !mine,
-  };
-}
+) => useLoadedValue(key, load, refresh, practiceErrorText);

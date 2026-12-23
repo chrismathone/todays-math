@@ -2130,6 +2130,32 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-08-26",
   },
   {
+    id: "high-paper-20261223",
+    title: "고등 여섯 과목의 시험지와 정답지 · 빠른 정답의 긴 답",
+    changed:
+      "고등 과목(공통수학1 · 공통수학2 · 대수 · 미적분1 · 확률과 통계 · 기하)을 출제 범위에 열면서 지면을 맞췄다. " +
+      "빠른 정답에서 한 칸보다 긴 식은 두 칸이나 한 줄을 다 쓴다(짧은 답은 1행 4개 그대로 · 중등 시험지도 같다). " +
+      "행렬과 다항식의 이름은 기울인 글자로, 로그의 밑은 log 에 붙여 찍는다.",
+    look:
+      "① 정답지 첫 장의 빠른 정답에서 긴 답이 옆 칸의 번호를 덮지 않는가. " +
+      "② 짧은 답만 있는 행은 전처럼 네 칸인가. " +
+      "③ 행렬 문항의 A · B · AB 가 기울어져 있고, 도형 문항의 점 이름은 곧은가. " +
+      "④ 로그의 밑이 log 바로 아래에 붙어 있는가. " +
+      "⑤ 분수와 적분이 이어지는 줄이 위아래로 겹치지 않는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/print/PrintAnswerKeyPage.tsx",
+      "src/lib/printOverflow.ts (quickAnswerSpan)",
+      "src/lib/math/textPreprocess.ts (italicizeAlgebraNames)",
+      "src/contracts/supportedGrades.ts",
+    ],
+    scale: "고등 출제 문항 18,855개 · 빠른 정답은 모든 학년의 정답지",
+    needs:
+      "대수나 미적분1 한 단원으로 20문항 시험지와 정답지, 중3 시험지의 정답지 한 장",
+    status: "대기",
+    changedOn: "2026-12-23",
+  },
+  {
     id: "print-quick-answer-1col",
     title: "정답지: 빠른 정답 상자 1단 내 유연 격자(flex-wrap) 압축",
     changed:
@@ -4951,7 +4977,7 @@ export const ITEMS: PrintCheckItem[] = [
       "src/components/english/listening/practice-teacher/CheckSheetTab.tsx(CheckGrid)",
       "src/components/english/listening/practice-teacher/PracticeTeacher.tsx(onPrintSheet)",
       "src/components/english/listening/practice-teacher/reportPaper.module.css(.landSheet)",
-      "src/components/english/listening/practice-teacher/practiceTeacher.module.css(.landGrid)",
+      "src/components/check-sheet/checkSheet.module.css(.landGrid)",
     ],
     scale: "숙제 하나 · 한 달마다 한 장",
     status: "대기",
@@ -5150,6 +5176,79 @@ export const ITEMS: PrintCheckItem[] = [
     status: "대기",
     needs:
       "/dev/english-reading-result-sheet → 장면 «반 셋과 개별 배정» → «반별 결과 A4» → «5장 인쇄하기». A4 100% 로 컬러 한 번 · 흑백 한 번. 메모 칸이 가장 낮은 때는 장면 «한 장에 꽉 찬 20명».",
+  },
+  {
+    id: "arithmetic-high-common1-20261223",
+    changedOn: "2026-12-23",
+    title: "고등 연산대장 — 공통수학1",
+    changed:
+      "연산대장에 고등 과목이 처음 생겼다. 공통수학1의 다항식부터 행렬까지 98유형이다. " +
+      "긴 식은 괄호 안이 아니라 주어진 값과 구할 식 사이, 인수와 인수 사이에서 줄이 바뀐다.",
+    look: "지수와 근호 안의 음의 부호, 켤레복소수의 윗줄이 또렷한지, 긴 식이 단 밖으로 나가거나 괄호 안에서 끊기지 않는지, 문항 사이에 풀이를 쓸 자리가 넉넉한지, 행렬의 괄호와 성분이 뭉개지지 않는지, 연립식의 두 줄이 붙지 않는지, «역수와의 합·차로 식의 값 구하기»에서 지시문의 분모와 아랫줄의 분자가 떨어져 있는지, 정답지의 긴 답(인수분해 · 근 · 범위 · 행렬)이 옆 칸에 붙지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/arithmetic-v2/families/high/",
+      "src/components/unified/print/WorksheetPrint.module.css",
+      "src/__tests__/unit/arithmeticHighDefinitions.test.ts",
+    ],
+    scale: "공통수학1 98유형 — 2단 A4, 정답지는 답만",
+    status: "대기",
+    needs:
+      "연산대장에서 공통수학1을 고르고 단원마다 두세 유형씩(행렬은 꼭) 담아 «유형» 템플릿 2단으로 문제지와 정답지를 인쇄한다.",
+  },
+  {
+    id: "arithmetic-high-algebra-20261223",
+    changedOn: "2026-12-23",
+    title: "고등 연산대장 — 대수",
+    changed:
+      "연산대장에 대수 과목이 생겼다. 지수 · 로그 · 삼각함수 · 수열 열한 단원 111유형이다. " +
+      "분수 지수, 로그의 밑, 합의 기호처럼 작은 글자가 많다.",
+    look: "분수 지수와 로그의 작은 밑(특히 분수로 된 밑)이 읽히는지, 거듭제곱근의 차수가 뭉개지지 않는지, 합의 기호 위아래의 수와 윗줄 지시문이 붙지 않는지, 파이가 붙은 분수와 도 표시가 또렷한지, 정답지의 긴 답(삼각부등식의 범위 · 주기와 최댓값)이 옆 칸에 붙지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/arithmetic-v2/families/high/",
+      "src/__tests__/unit/arithmeticHighDefinitions.test.ts",
+    ],
+    scale: "대수 111유형 — 2단 A4, 정답지는 답만",
+    status: "대기",
+    needs:
+      "연산대장에서 대수를 고르고 단원마다 두세 유형씩(유리수 지수 · 로그부등식 · 삼각부등식 · 수열의 합은 꼭) 담아 «유형» 템플릿 2단으로 문제지와 정답지를 인쇄한다.",
+  },
+  {
+    id: "arithmetic-high-calculus1-20261223",
+    changedOn: "2026-12-23",
+    title: "고등 연산대장 — 미적분1",
+    changed:
+      "연산대장에 미적분1 과목이 생겼다. 극한 · 연속 · 미분 · 적분 열 단원 102유형이다. " +
+      "극한 기호 아래의 글자와 적분 기호의 위끝 · 아래끝이 처음 찍힌다.",
+    look: "극한 기호 아래의 작은 글자(특히 음의 무한대와 좌극한 · 우극한의 부호)가 읽히는지, 적분 기호의 위끝 · 아래끝이 윗줄 지시문이나 아랫줄에 붙지 않는지, 구간별로 나뉜 함수의 묶음 괄호와 분수가 겹치지 않는지, 도함수의 프라임 표시가 또렷한지, 정답지의 긴 답(접선 두 개 · 극댓값과 극솟값)이 옆 칸에 붙지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/arithmetic-v2/families/high/",
+      "src/__tests__/unit/arithmeticHighDefinitions.test.ts",
+    ],
+    scale: "미적분1 102유형 — 2단 A4, 정답지는 답만",
+    status: "대기",
+    needs:
+      "연산대장에서 미적분1을 고르고 단원마다 두세 유형씩(좌극한과 우극한 · 연속이 되도록 하는 미지수 · 정적분의 성질은 꼭) 담아 «유형» 템플릿 2단으로 문제지와 정답지를 인쇄한다.",
+  },
+  {
+    id: "arithmetic-high-calculus2-20261223",
+    changedOn: "2026-12-23",
+    title: "고등 연산대장 — 미적분2",
+    changed:
+      "연산대장에 미적분2 과목이 생겼다. 수열의 극한 · 급수 · 여러 가지 미분법 · 적분법 · 정적분의 활용까지 열세 단원 157유형이다. " +
+      "합의 기호의 위아래 글자, 지수 자리의 분수, 삼각함수의 거듭제곱이 처음 찍힌다.",
+    look: "합의 기호 위아래의 작은 글자와 지수 자리의 분수가 읽히는지, 정적분의 위끝 · 아래끝에 든 원주율 분수가 윗줄 지시문에 붙지 않는지, 입체도형 부피처럼 긴 지시문이 두세 줄로 접혀도 식과 겹치지 않는지, 정답지의 긴 답(극댓값과 극솟값 · 위치의 변화량과 움직인 거리)이 옆 칸에 붙지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/arithmetic-v2/families/high/",
+      "src/__tests__/unit/arithmeticHighDefinitions.test.ts",
+    ],
+    scale: "미적분2 157유형 — 2단 A4, 정답지는 답만",
+    status: "대기",
+    needs:
+      "연산대장에서 미적분2를 고르고 단원마다 두세 유형씩(급수의 합 · 삼각함수의 정적분 · 단면의 넓이로 구하는 부피는 꼭) 담아 «유형» 템플릿 2단으로 문제지와 정답지를 인쇄한다.",
   },
 ];
 

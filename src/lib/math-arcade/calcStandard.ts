@@ -10,7 +10,7 @@ import { fitsCrushBlock, type CrushItem } from "./crushItems";
 import { arcadeRng } from "./rng";
 
 /**
- * 오락실 연산의 «같은 기준» — 연산대장(`arithmetic-v2`)의 유형 · 식 · 답을 그대로 쓰고, 문제은행 `Unit` · 개념 은행과
+ * 학습실 연산의 «같은 기준» — 연산대장(`arithmetic-v2`)의 유형 · 식 · 답을 그대로 쓰고, 문제은행 `Unit` · 개념 은행과
  * 같은 대단원 열쇠(`학년::대단원`)로 묶는다(원장님 2026-12-23 «내부의 문제은행이나 개념을 활용해서 같은 기준»).
  * 게임이 따로 유형을 만들거나 단원 이름을 짓지 않는다 — `kind` 는 연산대장의 유형 id 다.
  *

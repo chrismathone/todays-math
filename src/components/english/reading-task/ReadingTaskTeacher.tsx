@@ -9,7 +9,7 @@ import { useState } from "react";
 
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 
-import s from "../listening/practice-teacher/practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import { periodText } from "./model";
 import t from "./readingTask.module.css";
 import type {

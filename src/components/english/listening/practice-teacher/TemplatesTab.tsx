@@ -39,7 +39,7 @@ import {
   type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 interface Draft {
   /** 고치는 틀 — 새로 만드는 것이면 null */

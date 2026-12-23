@@ -5,19 +5,12 @@
  * 받아쓰기 점수. 첫 답이 숙제보다 앞선 판(혼자 연습 · 실전 · 다른 숙제 날)에서 났으면 작은 글씨로 그 판을 적는다.
  * 🔴 운영에는 «처음 고른 답 · 다시 들음 · 낸 날» 길이 아직 없다 — 그 칸은 «—»로 보인다(teacher-ui.md §5).
  */
-import { useEffect, useRef } from "react";
+import { CheckPopover } from "@/components/check-sheet/CheckSheet";
 import { practiceExamPassLine } from "@/contracts/listeningPracticeSteps.contract";
 import { KIND_REPORT, lateWindow, mdw, roundLabel, typeLabel } from "./model";
-import {
-  GLYPH,
-  Icon,
-  MARK_TEXT,
-  circled,
-  glyphOf,
-  type GlyphMark,
-} from "./parts";
+import { GLYPH, MARK_TEXT, circled, glyphOf, type GlyphMark } from "./parts";
 import type { DayRecord, PreviewSetSummary } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 const FIRST_KIND = {
   self: "혼자 연습",
@@ -56,10 +49,6 @@ export function DayPopover({
   position: { left: number; top: number };
   onClose: () => void;
 }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true });
-  }, []);
   const title = `${name} · ${mdw(date)}`;
   // 문항을 회차(세트)마다 묶는다 — «유형만» 숙제의 하루는 회차 여럿에 걸친다(리드 2026-12-11 · 고1 토요반 12-05)
   type DayItem = DayRecord["items"][number];
@@ -151,142 +140,117 @@ export function DayPopover({
   const exam = record?.exam?.finished ? record.exam : null;
 
   return (
-    <section
-      role="dialog"
-      aria-label={title}
-      className={s.pop}
-      style={{ left: position.left, top: position.top }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onClose();
-        }
-      }}
+    <CheckPopover
+      title={title}
+      position={position}
+      loading={loading}
+      error={error}
+      onClose={onClose}
     >
-      <header>
-        <h3>{title}</h3>
-        <button
-          ref={closeRef}
-          type="button"
-          className={`${s.btn} ${s.xs}`}
-          aria-label="닫기"
-          onClick={onClose}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </header>
-      <div className={s.popBody}>
-        {loading ? (
-          <p className={s.popLine}>그날 기록을 읽는 중입니다.</p>
-        ) : error ? (
-          <p className={s.popLine} role="alert">
-            {error}
-          </p>
-        ) : record ? (
-          <>
-            <p className={s.popLine}>
-              {glyph ? (
-                <span className={s.s} data-mark={glyph} aria-hidden="true">
-                  {GLYPH[glyph]}
-                </span>
-              ) : null}
-              <span>
-                {lead}
-                {where ? ` · ${where}` : ""}
+      {record ? (
+        <>
+          <p className={s.popLine}>
+            {glyph ? (
+              <span className={s.s} data-mark={glyph} aria-hidden="true">
+                {GLYPH[glyph]}
               </span>
-            </p>
-            <table className={`${s.tb} ${s.dayt}`}>
-              <colgroup>
-                <col style={{ width: 58 }} />
-                <col />
-                <col style={{ width: 62 }} />
-                <col style={{ width: 96 }} />
-                <col style={{ width: 58 }} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>문항</th>
-                  <th>유형</th>
-                  <th className={s.c}>처음 답</th>
-                  <th className={s.c}>맞음</th>
-                  <th className={s.r}>다시 들음</th>
-                </tr>
-              </thead>
-              {groups.map((g) => (
-                <tbody key={g.setId ?? "none"}>
-                  {multi ? (
-                    <tr>
-                      <th scope="rowgroup" colSpan={5} className={s.dayGrp}>
-                        {roundOf(g.setId) ?? "회차 모름"} · {span(g.items)}
-                      </th>
-                    </tr>
-                  ) : null}
-                  {g.items.map((item) => (
-                    <tr key={item.itemId} className={item.done ? "" : s.un}>
-                      <td className={s.num}>{item.number ?? "—"}번</td>
-                      <td>{typeLabel(item.type)}</td>
-                      {item.done ? (
-                        <>
-                          <td className={s.c}>
-                            <span className={s.cn}>
-                              {circled(item.firstChoice)}
-                            </span>
-                            {item.earlier ? (
-                              <small>
-                                먼저 {FIRST_KIND[item.earlier.kind]} ·{" "}
-                                {mdw(item.earlier.date)}
-                              </small>
-                            ) : null}
-                          </td>
-                          <td className={s.c}>
-                            {item.correct === null ? (
-                              "—"
-                            ) : item.correct ? (
-                              "○"
-                            ) : (
-                              <>
-                                <span className={s.no}>X</span>
-                                {item.answer ? (
-                                  <small>정답 {circled(item.answer)}</small>
-                                ) : null}
-                              </>
-                            )}
-                          </td>
-                          <td className={`${s.r} ${s.num}`}>
-                            {item.replays === null || !relisten
-                              ? "—"
-                              : `${item.replays}회`}
-                          </td>
-                        </>
-                      ) : (
-                        <td colSpan={3}>
-                          {MARK_TEXT[mark === "open" ? "open" : "missed"]}
+            ) : null}
+            <span>
+              {lead}
+              {where ? ` · ${where}` : ""}
+            </span>
+          </p>
+          <table className={`${s.tb} ${s.dayt}`}>
+            <colgroup>
+              <col style={{ width: 58 }} />
+              <col />
+              <col style={{ width: 62 }} />
+              <col style={{ width: 96 }} />
+              <col style={{ width: 58 }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>문항</th>
+                <th>유형</th>
+                <th className={s.c}>처음 답</th>
+                <th className={s.c}>맞음</th>
+                <th className={s.r}>다시 들음</th>
+              </tr>
+            </thead>
+            {groups.map((g) => (
+              <tbody key={g.setId ?? "none"}>
+                {multi ? (
+                  <tr>
+                    <th scope="rowgroup" colSpan={5} className={s.dayGrp}>
+                      {roundOf(g.setId) ?? "회차 모름"} · {span(g.items)}
+                    </th>
+                  </tr>
+                ) : null}
+                {g.items.map((item) => (
+                  <tr key={item.itemId} className={item.done ? "" : s.un}>
+                    <td className={s.num}>{item.number ?? "—"}번</td>
+                    <td>{typeLabel(item.type)}</td>
+                    {item.done ? (
+                      <>
+                        <td className={s.c}>
+                          <span className={s.cn}>
+                            {circled(item.firstChoice)}
+                          </span>
+                          {item.earlier ? (
+                            <small>
+                              먼저 {FIRST_KIND[item.earlier.kind]} ·{" "}
+                              {mdw(item.earlier.date)}
+                            </small>
+                          ) : null}
                         </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
-            {exam ? (
-              <p className={s.popFoot}>
-                <b>실전처럼</b> {exam.total}문항 중 {exam.correct}문항 ·{" "}
-                <b>{exam.score}점</b> ·{" "}
-                {practiceExamPassLine(exam.passed === true, passMark)}
-              </p>
-            ) : null}
-            {dictText ? (
-              <p className={s.popFoot}>
-                <b>받아쓰기</b>
-                {dictText
-                  .replace(/^받아쓰기 ?/, "")
-                  .split(/(\d+점)/)
-                  .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
-              </p>
-            ) : null}
-          </>
-        ) : null}
-      </div>
-    </section>
+                        <td className={s.c}>
+                          {item.correct === null ? (
+                            "—"
+                          ) : item.correct ? (
+                            "○"
+                          ) : (
+                            <>
+                              <span className={s.no}>X</span>
+                              {item.answer ? (
+                                <small>정답 {circled(item.answer)}</small>
+                              ) : null}
+                            </>
+                          )}
+                        </td>
+                        <td className={`${s.r} ${s.num}`}>
+                          {item.replays === null || !relisten
+                            ? "—"
+                            : `${item.replays}회`}
+                        </td>
+                      </>
+                    ) : (
+                      <td colSpan={3}>
+                        {MARK_TEXT[mark === "open" ? "open" : "missed"]}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+          {exam ? (
+            <p className={s.popFoot}>
+              <b>실전처럼</b> {exam.total}문항 중 {exam.correct}문항 ·{" "}
+              <b>{exam.score}점</b> ·{" "}
+              {practiceExamPassLine(exam.passed === true, passMark)}
+            </p>
+          ) : null}
+          {dictText ? (
+            <p className={s.popFoot}>
+              <b>받아쓰기</b>
+              {dictText
+                .replace(/^받아쓰기 ?/, "")
+                .split(/(\d+점)/)
+                .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+    </CheckPopover>
   );
 }

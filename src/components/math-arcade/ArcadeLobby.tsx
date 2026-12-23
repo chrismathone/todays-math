@@ -1,7 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
+import type { ArcadeToday } from "@/lib/math-arcade/today";
 import {
   ARCADE_CATEGORIES,
   ARCADE_GAMES,
@@ -17,8 +19,7 @@ import {
 } from "./ArcadeParts";
 import s from "./arcade.module.css";
 
-/** 오늘 학습의 상태 — 마치면 그날 내내 열리고, 할 공부가 없는 날도 열린다(§8.27 «열리는 때»). */
-export type ArcadeToday = "done" | "pending" | "nothing";
+export type { ArcadeToday };
 
 export const arcadeOpen = (today: ArcadeToday) => today !== "pending";
 const CLOSED_MESSAGE = "오늘 학습을 마치면 열려요";
@@ -36,14 +37,14 @@ export function ArcadeHomeCard({
 }) {
   const open = arcadeOpen(today);
   return (
-    <section className={s.homeCard} aria-label="오락실">
+    <section className={s.homeCard} aria-label="수학 학습실">
       <div className={s.homeMarks} aria-hidden="true">
         {ARCADE_GAME_IDS.map((id) => (
           <span key={id}>{ARCADE_GAMES[id].mark}</span>
         ))}
       </div>
       <div className={s.gameText}>
-        <div className={s.gameName}>오락실</div>
+        <div className={s.gameName}>수학 학습실</div>
         <div className={s.gameLine}>
           {open ? "배운 개념으로 한 판" : CLOSED_MESSAGE}
         </div>
@@ -60,7 +61,7 @@ export function ArcadeHomeCard({
 }
 
 /**
- * 오락실 목록(H3) — 테마 머리 · 탈것 · 길잡이 `guide` 자세.
+ * 학습실 목록(H3) — 테마 머리 · 탈것 · 길잡이 `guide` 자세.
  * 표지 그림과 진한 기호는 테마 공용이다. 내 최고 기록은 첫 판 뒤에 보인다.
  */
 export function ArcadeLobby({
@@ -74,6 +75,7 @@ export function ArcadeLobby({
   closed = [],
   onBack,
   onStart,
+  action,
 }: {
   theme: JourneyTheme;
   guide: GuideId | null;
@@ -88,14 +90,20 @@ export function ArcadeLobby({
   closed?: readonly ArcadeGameId[];
   onBack?: () => void;
   onStart: (game: ArcadeGameId) => void;
+  action?: ReactNode;
 }) {
   const open = arcadeOpen(today);
   const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
   return (
     <div className={s.screen}>
-      <ArcadeSubHeader back="학습 홈" onBack={onBack} crumb={crumb} />
+      <ArcadeSubHeader
+        back="학습 홈"
+        onBack={onBack}
+        crumb={crumb}
+        trailing={action}
+      />
       <div className={`${s.scene} ${s.lobbyScene}`} style={boardStyle(theme)}>
-        <h1 className={s.lobbyTitle}>수학 오락실</h1>
+        <h1 className={s.lobbyTitle}>수학 학습실</h1>
         <ArcadeSoundToggle className={s.lobbySound} />
         {rider ? (
           // eslint-disable-next-line @next/next/no-img-element -- 진도판의 탈것(공개 그림)
@@ -110,8 +118,8 @@ export function ArcadeLobby({
           {today === "pending"
             ? CLOSED_MESSAGE
             : today === "nothing"
-              ? "오늘 할 공부가 없어서 오락실이 열려 있어요"
-              : "오늘 학습을 마쳐서 오락실이 열렸어요"}
+              ? "오늘 할 공부가 없어서 학습실이 열려 있어요"
+              : "오늘 학습을 마쳐서 학습실이 열렸어요"}
         </span>
       </div>
       {ARCADE_CATEGORIES.map((category) => (

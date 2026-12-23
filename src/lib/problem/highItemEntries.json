@@ -2,8 +2,8 @@
   "course": "공통수학1",
   "source": {
     "version": "high-common1-items-v1",
-    "sha256": "b24267554061c2b7872c704ecd0fae4aa1d03b027c71444aaafaa3585c821046",
-    "rows": 3900
+    "sha256": "3f0406ce26cb9e651e1cc8572a75b2cf1e4fcdc20fa3ab7b4baa5aae0c26eab4",
+    "rows": 4350
   },
   "groups": [
     {
@@ -10144,6 +10144,1176 @@
         "reasoning:9bd9cb0a10311e99f203e13df0744d884aef1ca7182fc9521dfa9f2baa9c3652",
         "reasoning:b72b196a224a36dae490fcb1b6efe341d1a44f7e950b5713a2e900219f48f1aa",
         "reasoning:dfe2dacaab0996c659b6f823bab96643748cf2e2bba63bf879e1de66bf209a12"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-shifted-product-of-cube-imaginary-roots",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:1039576308ef96fe762af118d220a6348ca745e96b78f24dcd8da3fd2e2e3389",
+        "high:1a430805c38271764b371081440e6d69e10e2c338ec23ae26e1d8cb16bd9a566",
+        "high:806fbaca5c8dac090444633855ecda76812011cc6ee2ad83d9f3619733ca6095",
+        "high:ae088b3917e5012fe6bb5f864db21ba13e88c06c5ca2dedffedf0823aed2868a",
+        "high:d2126ea83cccdc0ff33aead694be8c290496c6a4de4edc322ae9b0df5386abb0"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-gap-of-extreme-roots-by-grouping",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:637aaba58615cbfd78bf47dbb42a676f21d4c975ccbc3db88209937799deed88",
+        "high:82514f9b21b3ac46c84d54429762059236fbbd1fb3a796e87d608577b193e191",
+        "high:abb6c117b8e3edd13b0ab10147db44ba9ef9883df7da7c42771c45c89e0d86fd",
+        "high:adcbdafe325f089e87bf9a8d9b3eee90bb326610ddd51bd54dc9e38595b23393",
+        "high:f1cf6080df13d68e9fd913fdb7f03c4f6cc96781c8c8c355a532aec492cb24ae"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-non-integer-root-by-candidates",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0434a717397a641b4ed2609a923121c0023e596561524aa33bdf98b064157cec",
+        "high:3b160c3d4f9d314344b0afbe42d9455c95d031664972afbb49f7804e61990189",
+        "high:8074a8479728c966634d516f691c5d337d54edc47446757819d4f11c7da88e5e",
+        "high:8b5646e78aa9a868c74d71681930c2edd64fa52266ed99556bb5b41178023518",
+        "high:a78fe8632267a66a89b862663c5b85e819e51ea6ad757a258bb901b3389400d5"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-constant-from-root-then-product-of-others",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:49a228f229199717c0e712ad90d406084e9dd4d5d941c1b2b503d19fc1afc522",
+        "high:5d949681ac346999d19555d374299f7f1e6b1dc264699357ddf30d21a1a6d607",
+        "high:6f75b8822fd5193ae4d3bd7b1715248116fc500b4f6615bc719f4b61e773df16",
+        "high:af0c3bdc1eabe313ba7e0f106979c5ba6bbd3a10ae17af3e52301e44d5edddc8",
+        "high:b8d9e338aa9cfba302722db4ef67ad6d3ff96a80710405dc56c4bac09e2501f7"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-reciprocal-sum-of-imaginary-roots-of-scaled-cube",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:259f6675b6e62f434b8011942b7fafa6c2759cea80db1df1c82011940dcdeb44",
+        "high:332dfd555cd980badf30180941b644e6e5aa0d196af90136f4c113b42739c932",
+        "high:3e1fa71ef75206db5a673c255c083ba79bccefc6cecd57069ff33393353e72ec",
+        "high:7bcf6e3608244b35cc2acfb6520065b4d7863ace80c5903dad171450cbdcb147",
+        "high:e7a0d107de3d07787184242c78f28b573927fd284507abc1e6baf55595375c9c"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-conjugate-sum-plus-product-in-quartic",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:4caa74c7a76d0cf21409ea652edacbb19fa4f54d2fc85983e460593cbc6f434f",
+        "high:54f3504eb633f066d96e9a345de1c19cc26b556010ddde1d4743834b744e6ce6",
+        "high:78d14aad0eff90f67ed23558f7e0790ead0e907f6bf37efca8793981ca55e78d",
+        "high:c9f16e367a8b22aff3b3e470a3e312378f2c6d1e84c282701bf010cd15e9e0c4",
+        "high:e9a0fe4f621135869522794672e759ae4f11dd7553b4b0b249b7854e6325b6c1"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-largest-root-after-linear-substitution",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:2726b2e8842fb9f58cbb279df50f4e73ec29cf89a603ae3ed4a08606f083f746",
+        "high:4bef9dd48fae57af25a5d6bc554fe2140533a06a8aa0388e80ceae62e3cf0df1",
+        "high:7d8e336554713670a65874ca7ad8d857d5cea5932cfd9fb6e24fd5947c05fa4b",
+        "high:8d61a2fad7e8b92eb3d5235915075d08edbfbeaa2502457d8162334a4b8df886",
+        "high:fd01d3038986d38d460d5a8c6d8cfa851ae01f0eae6456553cef971124607e7f"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-equal-values-then-shifted-equation",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:507930e94cec32cf3265739d85b262996705d8e2f7114e4931d2aaa9e1ee6c79",
+        "high:910877dd169605315c3a1bdce942749891b6de601c4c3b26767b360ebe0281d0",
+        "high:ed596024715f5417ad49a2860f7f15707d1f1a23568847d1278529203ab78e8f",
+        "high:fd373ea23d4eedf1a605e67a1b2944457c813e5f02b52e44c079ee2f3180c9dc",
+        "high:ff648bc701fbfc034a74aceafb5c27ed411927cc7869268b049429bcfefa3da0"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-distinct-real-sum-of-product-with-shifted-copy",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:4a8706ec5551978915601973b33ac1ee79858745d45d2b01237705184bef2b13",
+        "high:4f001617d991e68bd499a11bee137c54092fe28560c3e92890ded82d76260129",
+        "high:525a3d0ea5ebd676faec13058f5192776e531eaa07295fdc565a2f788fea6ab0",
+        "high:ae751f09a416f7f6db027d247ff673ec0ede714219a050cb4faeb87cd0424fb1",
+        "high:d2f6bdfacdf0724cbb584dc3d15be0d0bed125bc469bf2d4669214afc0f66abd"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0214-double-root-quartic-by-coefficient-comparison",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:10de6f7944a6337bfa04471fb24c6aefbb17b07e4414609d6cd482cb84e87446",
+        "high:38dc99bf64f9aea10dbc28ce0875dcc2be84e2a9748fae88c195daae01d50b07",
+        "high:66dee4e827fae580f4ec28da0ef5b0a0d034786b2f010709f023947aa168cb1d",
+        "high:6d34952a21d8190a6b2dbca5ba65af718052ef4ee8b2ac163bfbed1e43d0ff76",
+        "high:82d83dc5303e5f40286b7a5d8bfec55fea490e74dc4fb6f7745c65b99faace0c"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-sum-of-imaginary-roots-of-shifted-cube",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0d6d804676bb8cca0961a13f494752ab4e097ae3bd8b74813fb5d629727454e3",
+        "high:306ca849d099f2a9b19bf912ea0c2e17e92370bedc752273b9018dbc370aefe8",
+        "high:3dae99c435fbba531c53039eff87c89d2c8db49921db2c980809046ea16ba3c5",
+        "high:93b5e0b6c3ce58c0fd320a91bb4f33a350235c13ab7ff4c09081df292aa49c03",
+        "high:af604a6b11509d39858271664186f66c9f4dd5d34eccb466504aba3634dee11a"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-three-integer-roots-by-factor-theorem",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:6fdb5ef7ed37a5a32df18b0a223f76540c577512ed823ea9a52512e791ec9ded",
+        "high:89f82410781e3120204b2bfccace71476424fceba6ff41cbcedabb7df7c4adca",
+        "high:bd3727406a9f7d371d2d1eee4adbaa8165ec7de56ed2a4807d2471f9a050cbbf",
+        "high:c766fca788f583ef5e0850fd6959edc9b0691f909b5c17b38a90cb5d72882379",
+        "high:fc93d3f33df3d7159600ea4c1a5325c072db8da61ae889686f09f116eb6bfb43"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-box-length-from-volume",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:20f6a8be7531063e61a7aa5d72d39d66db03608833a5db99a38c71820a66e5a3",
+        "high:543eb9ffbe672e01ccdcfc6ca09560ffc79714413e3b0ece4592587229a4f679",
+        "high:63628404c5bb3d2162c41018058916b183ce34154fe5fbb44af99e104679b91a",
+        "high:890f94b8674147a2e0d8f24624a5ae57e6f5a1fab7569b06c921287ebb2953c1",
+        "high:d5a10c4295b5814c08f8baf214ff8609be9ade791f517b51bdce66c378fc55be"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-two-roots-of-quartic-then-product-of-others",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1343fbd5612ce80487bca8f8b63e95a14a94a8fe4cd38c185535b35816d646e7",
+        "high:706015e76c601c8e3898ae0835e0f7f86b999e74b68bf7cdcd8953aa3e713aea",
+        "high:846817bc084d9d9b1906219956ce79078c3e2b1f2740ab6c6c5ff7bf0fc7ec43",
+        "high:8a39e2ea79aa673c3a52111550a9007d977d59bd1ec799028964a1ca687b72f0",
+        "high:96893bb60da765bea58533b5448fe9ab9a724ba259e777899ace952cb8c0d073"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-natural-cut-side-of-square-sheet-box",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1ca0bbdf611ed00f47cd71f75d8ab0abc84cded4e3e55d7835889006b654676b",
+        "high:4b3e3a0b85825fb9bf49c1a15113f54b951cb3d8348d5fe72f2d530437139995",
+        "high:737b29f2d126f7ea489253fd217d70cb7e408b3c026baba40c6b8e3d2407e4d7",
+        "high:be463c2b2ad87794c50d98199fe63f32fe454bb29e1b8435c7b0ce155bbf2d1f",
+        "high:d70631c4f89919df4df359aef58233b062b48a983d010bb9c6fbed0507f41dac"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-distinct-real-sum-with-double-root",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3ee4e6508c8eb2efa556f1eb9f6d2e072e9a2d3fb566e2118e91e79ebae5c6ed",
+        "high:95078310d1948e5e742bbe563dea24a6b303fbaec69556de20c18f608ae2dd9f",
+        "high:a63f2b6e5dca8fe16674d4ec0c120034f0c84a0aae667d190714b954d67cb4a9",
+        "high:ab6b66bfaebcbb040865736e56b3f3fa8e2a857a7e65b3363482e542e7d252a0",
+        "high:accb28fe2b77291f047d53f0e7fcdd48a96ae8bcfafce16e76fedc352f402409"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-square-base-box-height-from-volume-and-surface",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:20ded76d93d0fe311ba611545dfd9c41c3a776d95434be54ef563967232e9aa7",
+        "high:59f3b5e324d4a1a73206245795d48aface7308d4a7bfdd52bc58852479829951",
+        "high:5ed165ce9ab05f9b8abfcc1a2c587ff3dfa119b1946c0cab6578b82ce2944276",
+        "high:6aa8f638aa3e7df2b7a287e39bc36f17e799c83c283c2899d5cf9763626dad1c",
+        "high:f2a5c60ab861b470f915fedbeeebf4c5d827c98c7d2defb47db8fdd1e2c39d07"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-sum-of-k-for-common-root",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3eeabe8bbb120b7be5257ef8a7c4a7b6072901252cddc5df614ad9b26cbdf84c",
+        "high:7a017c52d0eda25fe9cc842c778678753dbeb34209926a9c5e658cde741c3c8f",
+        "high:86085f9f0468daf20af12ac4bcd373ca9521710e4531f21b8e5d23abe111e9c9",
+        "high:a954dd346b9f72e7f56fd0bfd2209f266c27c60b45629c74884d3c5996a886ea",
+        "high:f33db5728b3055807995cce7971438bcfd040ed4c900fbe739d37142a503dc51"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-extreme-real-roots-product-of-non-monic-quartic",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1daee78ca3d39a883ec57e3616500dde6419784140248ae4ac8db20fdb557eb7",
+        "high:37180f4288216c62d715bb56e9612e459d0fe7945f1bf7ca6914b32fb4878808",
+        "high:380bafa79f8a73f3bb1dfd5cdd4b3f633b67679790e141e4b12c6f4046d0d346",
+        "high:56b023c41ca4b67d8e1efaa21073c7b5be06bc107573ff5a0722b6a8fba91278",
+        "high:c72c20243c324a7968416ef69f8921a02cfb6693c49c3224e17be5e90371d1ff"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0214-reduce-cubic-expression-at-irrational-root",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:100f5e9ab19b529009d4ce5c37957b90112adf5e966cfcb18ebd86c616558e8f",
+        "high:25d5753d5de89643dd48c36b851fe4f6b9b9bd21338ae764cc74b50c151c19ce",
+        "high:50814c3b3542029f165fdc07298388764a468e93e6f8cf5a7b58191f041a681e",
+        "high:b1e3ffeca9e7254c72e85d6f36a11a61821277628100dcd7c1416dbff8444fbe",
+        "high:c71964f09413a25185120f48fcd30670a0f4e304a71063f270eaa1ef34bf265b"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-real-and-pure-imaginary-roots-by-grouping",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1ff3490435560b90d80d2e7f4d9525f2d9025fce362230622a08e3b94e7c7f81",
+        "reasoning:2a98e8b050f2656e064532c7cde77f1bbdcfec238610802a1565310446e58815",
+        "reasoning:4300e0cab1497ee8938329ced52b9b9ff6ce9205452c1aac8c2f8863c55d87d2",
+        "reasoning:7d27acdba5e8aa90e6b9eb0b32bbdbcb6965a4a2562e46281acfe91b9a5e0fbc",
+        "reasoning:c2f7018abbb9dccc5c50a53fbce7df00ff0dae62c556e1681805f26832a993d0"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-all-roots-of-quartic-by-two-factors",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:08b71e0e8efc7de46de4396a5c39f16b504363e36e88137c76c998fca6bc3107",
+        "reasoning:08e6f1c64d8e99e17385205258c654b311866c1ea1b509f08222c16b79f219bd",
+        "reasoning:476b30bde546fade3a6d8795a0f133ad49246b0dec64e2a477be138fe28bf9bf",
+        "reasoning:7f70813a57e093b2f72bf33e1e9c94d068306317a85cf564bf980f44078f8ce6",
+        "reasoning:cb85cfcd61b9a927700e101cc3b89b8bdfc8d01a5a9e2717fef31cc837c3f0ca"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-keep-common-factor-instead-of-dividing",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:54f717ae90b4ce84658e9ecbdc4217e72130c1113ec573b6a8bfc08aaa7293e1",
+        "reasoning:57b2f32d04d4ca91bfec443f229abfc9a0cb2ac709f2839f8ad09de3025cc4bb",
+        "reasoning:60762b4ab8d90461f699d04bb6a4fddd970acd5b8d29867daf6b254cd69cfe2f",
+        "reasoning:e1f916a2fdbed442b0cc476bf9f38954f346caea25f0c22b559a985dce06c13d",
+        "reasoning:eac946c4680a5f69f92279606d687a3c140db6799d4bac26dc806415d1d6e34c"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-consecutive-naturals-product-and-sum",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:156d08deb5e2565a50aeafa7581e1c6baf3d4b1f708c624a2f3db692627cee6f",
+        "reasoning:184b6669d422bf608f005e5ebe17af25a834afbc833f29ca2515f8fe948d4f9e",
+        "reasoning:30926f91d8b38c727650cd147bcbb36239691af248aaed5147f02c3e1f6e1378",
+        "reasoning:966c6080bbcabc2d7836faf0d71b8230b4e16dbf8259d2c1bfd7e8a2019a6242",
+        "reasoning:fa612d242b4094ebb5bc65712af484c431a793fbcc341c97a0c51d6086959833"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-rational-and-irrational-roots-of-non-monic-cubic",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0e41e60667757baafe0c3b05f2bcb6ca6b2dffa467fcf3d576406675bb6f62c7",
+        "reasoning:c22a96c5d6da296174e3194b4c3744417f35ad6c8fa25d75774dc5ab5b1c7eb1",
+        "reasoning:d67597c811f25687a377ae900c70cfc62f00d2518cb1cc942ea33ecf489427b5",
+        "reasoning:ea9050a9c02d457c3e0f6f03c9c6081b2111f37067f507c3b49786dacedbc296",
+        "reasoning:f1532a03a0fdf02a65b72e215bd1e23f2ef5d40726bde127e7e80eff44eed06e"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-k-for-exactly-two-distinct-real-roots-of-cube-difference-equation",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:14b2aa305b7dfa341d6d766eb574ad85941132e76fd469b7b5864ffe363d388a",
+        "reasoning:2dba106cf47c61721988c5b0f625318ef9c20e1680cdec5cae10bee4910cad4d",
+        "reasoning:356101a72bf61aeab4554288bed1d16afb22861bfa689416e48a750b6121e747",
+        "reasoning:a57ff3bdb7d84de9d5880392e7cc5405ccd8919fbd271a7fef8b1af0b6d4d841",
+        "reasoning:a973db250ff0060cb4faaddc22b900d41feda0546f4dcff4c88efb0bf09bcd2f"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-box-whose-volume-differs-from-surface",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1099c355d012fbf2a53fef7b431ade386d5dea51d5660841dd620b8f9eff54b8",
+        "reasoning:4b67fb5c681ae5a85c8cc4b530c3d1592fc2a5fdedbef49a018a65017ed0627c",
+        "reasoning:7b409f7f13355fe3887c2f4e0e49d1fb4aa7ed4792a51da5e77e979483ecf875",
+        "reasoning:bb5a9a0bb2c20087ab325a91aadf4dd5d040d3559425b24230a7ec90a6e1a7e5",
+        "reasoning:bd8ed309e72b751b97b8991336df6ca4aecc07919fb416bec9987bf4313ce1fe"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-roots-of-equation-at-equal-value",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0dcb1b23b8600deeb545478d3daad50a53abb1d44416dd5bec3161eacf037751",
+        "reasoning:28cd54bd28010dfa282c53186f4f4e01508e997f93d84c1249b7f6ea60215fce",
+        "reasoning:7e622bc0515bc9ecca1094afc161d263df4e83c03e49b0525b49d1acaef600f1",
+        "reasoning:9dac964766da11bec723e6e973370f1814c7d582caa68883a3035a90e386ddef",
+        "reasoning:ebc97f055695486283bf28763f8cbc73b8ce3d076114bc4b546726b327f40a91"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-cubic-from-values-on-a-line",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:33df0a8c6139546ffdf865cfa585f3922539a31b52037c7e618f0079fb7b43bb",
+        "reasoning:523a12a92d894c0de4391dddb3e8fb414c3e5b3b0e5aa8d0eaa517da8a489c20",
+        "reasoning:c46be2030a02f39d9ff9a4bc5332e83869693bb153bb663ee8d1f8269febb925",
+        "reasoning:ca148f4ff8b7ef0d9318c313d3530d3007c58cd32c2732e66703ce95987f9624",
+        "reasoning:ea03793c427274ad97f306d37671a6055b6d166935698bcacff9ad77b15cf975"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0214-two-valid-cut-sides-of-rectangle-sheet-box",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:057c4d9c34b8b9925afee6c73162b42646b2e12600aecee7c204bf4b72338fa7",
+        "reasoning:408cf8c7d72608fe3ac0d40c03a1e9d44465967019bbf420a3766593d5983872",
+        "reasoning:46341c2d06c23f98713903e1c56184c4c9e655b6bc45230cb527f285b6e3d258",
+        "reasoning:a08e6fb47e3962785317a6a032fe04a1463e88b86131c494774f54569cbb13d7",
+        "reasoning:b24a5217ba290cb9d34c390c4660d53ed5dd064449852967723f802de799c725"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-real-root-product-by-common-part",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:45fc9f79b8101e0b63e83c82a6c47ab294c6048c1e08f46b86b98a6c5893a4d8",
+        "high:8cd8da4ef37655a64087c76d0afacb1751079d7b2a2f0b9e3e3cd01fe2d73295",
+        "high:b44693ced1847f7142da5a54ce38161e76eac4c1cbf688cfd4a5ea1cfd9141ab",
+        "high:cccadc5a966feb5ad0ee3485aec15aa66cea5e5dd14bd3a5ae167b528f12c937",
+        "high:f026fcd7a2629be49295491353c92128749b175a2ef076c9846a65dfad4f4888"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-imaginary-product-by-pairing-four-factors",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:2c479c987d755db2a9b3023215f2b1904f69b95cc3b7b6984b3d0050ab390fc6",
+        "high:56a35aad78d5c6534e49b489aadcd76e89a54f531ef56ee5a82278237410300a",
+        "high:637e97f99185c160db4f1d77db000d0e90ebc84d5adb691ae54a4e7b6e311b1c",
+        "high:6d50cf4a43e2a52328a4dfd38a3e5647262924f6640d94014013bbe1d89cd12c",
+        "high:e7e14ba89db761512b7e5f9bc11f8267804b1034a19fed250684f8a1c6e50eef"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-real-root-sum-of-symmetric-quartic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0de5cc9403874ca052b2299acb72df8752d7ce852da295fac2245ea68026ca1c",
+        "high:191332ef4c375ae71dd7edfc6c262b4aac2c297e0404ae1f7ea51c2eeadd9feb",
+        "high:3a52406846b703918a678ff3eb5af344bec6f101ba29bfbba935e258776888ca",
+        "high:ad4e8b4189436233f00b106061e9fea8e51b98f04654351c8f57a426d93ac699",
+        "high:f65a207c7cfe02eefbe83045aea3f2fbcdf4d8c66a848267ced878ac09479e67"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-coefficient-sum-from-given-imaginary-root",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0607c25063050636154a210f6dedfa23d8a2044866c1cf6526c9c2733331ca5a",
+        "high:420aaea7f5b4c621ce60a3af28a2b44aa0826fa7bbcdaa0a3a7797b92d508e42",
+        "high:48abdc97afab7963d928026d1ea7793a97350841b0e3079fd1e23123c448b9dc",
+        "high:4bd8a06dee70696190fb1b67e98ec93017eb24c4e5c913c14f4e356f94d28b77",
+        "high:e4e997d268f3ba4d72dd4d4bdebc284fdcf8f3d40841d0fafc49cc6e78cd564f"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-real-root-product-from-imaginary-root-product-of-four-factors",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:14ada3b35ef8d128f60840d211c53cc79fb0a652e8ee676e9ac400fc1e1f37e6",
+        "high:225d3711242a7b27caa86197573f6ef3430aee75deca8cfbc7373a8399bb76d1",
+        "high:842d82e80f347c5ff862c6aa8440a0e5c010c9de64e8a3a2ccc9cd8356887e10",
+        "high:985c0eb43ea29b38e232b8cbd52f1bca641227f339e949f3a82b1cc39452e6e2",
+        "high:e47276c1ab2c81227abb72abd86c2e129072e9f5dd1377898af6a424f10e3b27"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-coefficient-total-when-real-root-equals-linear-coefficient",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:3bff98864bb967b1f5ba3af00d2135bc299dfeda819225eed73a8ff59ae0a256",
+        "high:5fbe62d47efcd020a6a596eec6eb24237e54f927d3cdcb1e4b95285f893f2284",
+        "high:70cfa56bf89bff94aa4f94c9a57a79404872a280a0eabe1077de33e8badd43ed",
+        "high:ca60754dbfea33a932336dfaffcdd3ae1849a2074612416edee061437b6eeb1b",
+        "high:d3b160d5f46fa2732b2b1025113658c94c460df08272721a6a84091b7f4abb26"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-integer-count-for-all-imaginary-roots-of-biquadratic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:27fa34b443bba612cbecfc929e3b42b8963a3c7f62925b0041cfcdff4849d6de",
+        "high:2eb16b38f6ea4976df6fc9b0e8f35fb9bbb323dc543975e12749e4467a5393b9",
+        "high:955e5917aaa9b4c4ddbd7a861658f196cb8742c058e63d2a8b08dd56c714ad39",
+        "high:f4e56873bf5c54dd7e3432c5283027f6ec59223b9f817052efbb5020fb02828e",
+        "high:fabf77fa86f744be7f96487cfd21edc848bff8885ccf513662582e7bbf9fd0ba"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-constant-from-imaginary-root-and-coefficient-total",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0ec5844d7a8e664f505c4de7045f1f9658b388a7ac39617ca86259d3d524bd1c",
+        "high:576954af89fe4dab4f7a4372c7c2ce62c345fb1fadfc0a6411bcedadf57dac2e",
+        "high:844f1b0aee4b2727a63d130d2f29757717bbca1d352a8e8e8ad8a3684333fa1f",
+        "high:9e13c0ad88dfdf2da1be1a106152b3adbef48c461bc88405ddda6d4209517fca",
+        "high:a74a15af32a1f2195bce908bb38f7bdaf92c13871eccbc88b4ea0fd6525c7537"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-coefficient-sum-for-odd-count-of-real-roots-of-common-part-quartic-with-imaginary-root",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:1e73a06fb1718c0f08cec18c800778e2296036f44d468826266ab5604d099a42",
+        "high:236c54d7dd00e2820822728e43e047797d2771e4ba1a1a3334dbac3b6007500f",
+        "high:82eb54f729521c13b39edd08c4e2f2e26a69dbc53b7f4336bfb191ccb2ba6dad",
+        "high:b00b1e0444d3cb9f608b5cfb84ad7b0bc55dfd59537ff3e676fc54146710c049",
+        "high:f0f5d9f702901d72564fbf2c26f98734664e375a9cd5ac2aa5e670b3989c7b14"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0215-integer-count-for-four-distinct-real-roots-of-four-factor-product",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:5c4a6171bc98a16a7982dac9eb22ee066dc61b5ea57409d8aec166fee8055976",
+        "high:7edd47e564e6250ff55bf78ec4cfe358a2d760d669d91c3b000a1f426694e6f1",
+        "high:99790ba7ccbf601f5e8fb57cf1ca677fda19d2aab15414bac2f98481afe25811",
+        "high:a3406d5b45befd6d55547d93a1ea46c31a98a7b5af28431e84a409e1db413bea",
+        "high:cdf18d9a48c099ebbaa7fc0c528ba95e918c9628c30d4fe2deb7340752e3879c"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-imaginary-product-of-biquadratic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:03e33890040e70ce3a184c7db2d06e726cfa5be916170db143f0b29b818225bd",
+        "high:3b3b9850fa2e7812c288614e9c71308c0e8c29bba6788bcd800736ffa1f11d95",
+        "high:546f533b4f06cfbf71dc856cabab87d99c4d45839eeb87f1bb2d87cd90a9c5e5",
+        "high:5c43ea372acd7fde5a2f0e9f0c572fd9210da69568770f62c241746dc8738329",
+        "high:60de67116e49b673be4149ec3d7a0054c28d0d92e68c9e7974b6e5f002ec5976"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-imaginary-part-of-root-by-square-difference",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:24419b7135016122a8b96622ba3a4b3457a34712906004ccd88650ae2da024dc",
+        "high:38cf2d7a7d6c4a8388bb2051de6f377dbc3055ccf11f9cfaf5d42ed1522afa55",
+        "high:89594618fcdfdd1a357ec1327960b2c4fa2e04f809f775ab13f5986f51540809",
+        "high:900fe63dfb9ada8a3d70a956cb1a3cfdb3fe52b8a4c580353d76818263fc8e14",
+        "high:f7e6b88d6d19bea242fb37494e8b44b192e372891942e3e5190b03006401ae00"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-four-consecutive-naturals-from-product",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:222acd0627110395d1bbd5e5ddeccb19a3dfd72fdd8bdd176351caa43a055dbe",
+        "high:8f4e06993fe738e05a4d0531b828cd18610629a11b975e999199b9da377da087",
+        "high:94eb5d11b1e7049ac7b2f279bf3f232a46701dbc84cdb6d9952f978460240fe1",
+        "high:9e1b201c078b3af2a4fb37ea0e126d039eba17d66ae7681ba4aac634bc7d0599",
+        "high:d663a4dbb4e8ef8d6f836ff4c0a4ad8c4f25a50f5c37cc3765b14efd09fc5e36"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-remaining-real-root-from-imaginary-root",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:18a796c78d759c4a56eb9480f86421e237391803a09c2f23e45218ae96129278",
+        "high:55a6136aaf317b17106a3b4171414179f589042b15c0871bf4c72791d0fddbef",
+        "high:6763311c3cd9978fe1b8962b1d3416ef1220d06fd815fe658403e46c39d69d7d",
+        "high:796975920d0aad9694c1962410a678beedc1f56494415e9a31803fbaa4bdb4a5",
+        "high:dc623a7c27dc0c579128ab2f78546a89a62f8128d1ac3a71d8e74cc4f9060ade"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-square-sum-of-real-roots-with-hidden-common-part",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:19058a484575ebddfd77d95c7b99b79928afcff5cc1573ed493d48e32cab8f16",
+        "high:28a3be69621c501064e0577853ef870a63d32dee9a3c7675401bae1de74f904d",
+        "high:46aafb70cd860f56ba0b39a05a8ec1346099ef6894636d1e48c74d631613f381",
+        "high:6d72755365c1e7eb4b6fc5b13ccc15934d3ea65c782fb9b854a905c671deb97d",
+        "high:b345aec97957babc9d5af0c9dc0fbfda911f91987bef14f79404f74fd054e03f"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-middle-coefficient-of-symmetric-quartic-from-irrational-root",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1081adb35af2e6256159746803af5fe24719456a876912e702dc675b2c6ceb3c",
+        "high:1ba270ac6675a28eaeeb82f69dbc85869b056156d5fd4991e204dca04d29b329",
+        "high:23234e5aab39baa0aac445eac3db4f88e91920e1801c1eb04d2ab83dd9692f78",
+        "high:93264aac7539267f0a365901597284a28c5e7edafe5aef519940e3d2ef890e72",
+        "high:ebc19cee74a5dfd6a13239f415181b8c14f298ef4b706115f031c3f547e4b2d0"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-constant-for-exactly-three-distinct-real-roots",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:07f2bd3c4a37c616c8127ff13d2dff2925b8efd40e7677faf791746c8d42d16d",
+        "high:26ac9f5ad088aaccbed7ba027e97fce6772266c92281cb749d798d77daf1bfc4",
+        "high:32cf84a9429f6c384aa00acff6d5c50e2d72ab391da9010eb7f61283d526f56c",
+        "high:5011b88bdf24431ec6da9af7b05cb917dbf3d536a5c673c926a3f09fb33767ee",
+        "high:e21a2fcae8be05d72589e4931327691a29ee64fa863842885f4e7e935d35b898"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-coefficient-when-cube-of-imaginary-root-is-real",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:2147bef37e17135f45dd36bb6b292aca28abf9d19d757a5d77cc143b3b64f1c2",
+        "high:adbce5c12c79624f1c151bcba4eedfb4b9357f6a546c688f486ea990eaff8325",
+        "high:cd70725cb2cb749027fb70b9a2fa01b07675f04800dc20c11b1d12f81cf6ecc3",
+        "high:d556b0af51ba413024b846d297f1198468eda1f9db65bc6df75d866ef6a5217c",
+        "high:d865c3b8c273d9a7088b4ceda4177a25ea8be25c5051f57e3411451ca67be5af"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-middle-coefficient-for-single-real-root-of-symmetric-quartic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0bf7d72c482e40eca3e24d8f9f5df6b8a1eb3db7fadbf07a534358854a3b0871",
+        "high:1a6ef94f8fdffb4cef52b42f36571ab3a925d6ad5a381b75036c22b4efa7da0b",
+        "high:84ea245c7b87fe64e49d185692866a3bc961749b2593c6f5111e4b43d670127e",
+        "high:c04037378f12d6c78920eaa55006923c817d091295c5b662f04aa04fbb86322c",
+        "high:cc7061b544a0c1099a453c375188ccf297eb703d6d12a3d33fd4773af140e6f4"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0215-sum-of-constants-giving-real-double-root-of-four-factor-product",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:49d016f2831000e246b5e74db7c16ea8fc279dcd51d43a5955be9b1607d241ee",
+        "high:51bf6bdaffc97894685a60f18c0b85a548a765faf49ba5cfeb890deb22d9f9b0",
+        "high:720397d1e598adf8c684b554b7b72237c3d6f86fb053de27e3a37a235c7205f8",
+        "high:85b950d4e2709e0a96daba712bbaaa87b6930fd54fb694cfd1244a25a7d7752f",
+        "high:9f78e00bfda110d6cd585d7390b0a578a1b8065f19c685828a8e4695b145a173"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-all-roots-of-symmetric-quartic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:018d0d6c9907d465f446ff5c8073b7b1fb529cad044f65cb1b90b7420aa901a2",
+        "reasoning:35cb472823b41d5bd9a8577089477fb17c81d6f366e8e472edd9ed398fa1d22a",
+        "reasoning:81c9f808377dc69c7cf31e05777592143afc0cd7fd8c11381a57116c8c4abc4a",
+        "reasoning:ba8f2ff0af5ae74131021ed984a3c1ce5721b36ad3b7347dd79768373e4d1af5",
+        "reasoning:ce089875f65a6e23737a6eb9c8134499198f21514cfc389e7259fab5047b16bb"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-all-roots-by-common-part-product",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:3996fa2541e96c312ab2254c7c6158b1c531c216f4a2113defff5d9eecf1b5f5",
+        "reasoning:a0fda642244c35b457c4207c451122085e43397de48555423a8660dcd6b411e4",
+        "reasoning:b68f41ad2b8efa5ca5b93e591a3f51e38804cc01258352df5e18d9370ccc6c24",
+        "reasoning:e5a59665453170e1e7663944d136c9ecc18e739b3096ccb87147d9e7b216ca8e",
+        "reasoning:ff52dc6b1481ec34d7c2ab5d7ad39330a0322b563cd4fa268519db821ce914d6"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-solve-quartic-by-difference-of-squares",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0b9351d8fc520ca4965a41cf7360af291e6b75f408456fb736d5daf070012895",
+        "reasoning:791d949e508b82005485ec7398d00ab5207e3905c105218ff1565f40288166e1",
+        "reasoning:e5f8c16089c847d076d639b360c1c9a7e12d6774416a121f1c35bab3d53d4806",
+        "reasoning:f0dd1705047d43f3fbd36abd0b5741d91cdc4f509cd1c21ca2f076dfbd45a72f",
+        "reasoning:f535e43d68a132472bb5c23fe7d9f57dbc62d59454c49ea36063faeb9ae4f564"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-distinct-real-sum-of-common-part-equation",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1e874d0273e3d69c5dc83a6ab2526f1ba47c51f1c12a98fe8cdabad3e4c4ff3b",
+        "reasoning:25a2ecbe55240435c92cdf6f3bed83a85b12374eee9358590a0280ecb14b4e0e",
+        "reasoning:4da2389f827a8942fab57d68ecb077bd12709aa8e7756d2e583aa41960103017",
+        "reasoning:5e5b37e5930322241a5c7f3ed7cc664ce08a73855447c624373704ea84e7f1bc",
+        "reasoning:a50319a76fc9baac12280e136fd5fd3f6ad5cb54146222f394a384d401148952"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-coefficients-of-two-cubics-with-swapped-coefficients-sharing-an-imaginary-root",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:080ac59935cbabac9e1d41c28fbf05bf40b46f7e26b8d8d002fb0e3d531d4936",
+        "reasoning:3f6e804b21b187052955ec28704a460a4688e3be74ff2a5e0ec3906b80ffd8fc",
+        "reasoning:55c20b8ee31e8194f1d3035884ee5a1a6671d79f35f6e07b611c916568bfa86e",
+        "reasoning:98039b441956399cd737ba852e4f337c1f7bb6d1cd9baf773714aaf321b8da10",
+        "reasoning:9cd918f9107f14a3ec4bdffabfc7e7300fae60448db5e5291ac1d5fe8378b772"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-shortest-side-of-right-triangle-from-hypotenuse-and-area",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:305e14fd72922a1a4e85549afc85f6f270350c363dd8b8ad984f8fb0f6fe96cf",
+        "reasoning:65635fc21471a705e5315e04bb32806ba50efdbc7c4455f94dc403ba2a621375",
+        "reasoning:7155b3033f160a4cf11faae7d94ad83537f8536cce7a944a37ecd40166ff3d4b",
+        "reasoning:83721b7ddc2173955214a12e38f64d966c0dd50485c1db2f728d3b4d62d3dd63",
+        "reasoning:891938b2d7c5928e6376f8fa3adf7ecf63e3446fd316942155267cc8aaecd022"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-largest-integer-for-four-distinct-real-roots-of-symmetric-quartic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:02fa588630c8c0a595cd7c34a44f5b1a1104478a38e2ac8c21bfc0ba8e9ef07a",
+        "reasoning:6799d70156bd1d4f6c9a8c858860d8194473f25bd4414e861e2eb4091becf1dc",
+        "reasoning:e0a7231709957e5446ad18b3f4fb394eae5ccaac20366b4a1dd3fe461b677f0a",
+        "reasoning:e971eb1e8b2be6ec3eeb11ec3729d5362aa45288217d63780ba2b2e036bb9f61",
+        "reasoning:f11945cca67f8615e89c77c05c57f31aef18ca82171edf3746bcfc00fc87a7ec"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-positive-root-sum-of-quartic-by-difference-of-squares",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:118db5c5adae8e5cb6b48ffd14485d132438e5a85d2fc4fcc7eddd24ed5e1e06",
+        "reasoning:3c8e02e395537f75e9c640a75a0080beecf18a8443a4345fea18f54d3e41fd31",
+        "reasoning:58bedfb28b8a3da7992d2f5b3f4235a072cad465de0302630f6b52f88e6368bf",
+        "reasoning:73ef0fc7d4a8333e0f9f956cc41f3b4662700bcde3e9b2ab027d1ae10f8a3fd9",
+        "reasoning:cd5bd50cbbfa71bf0da4234c7e52d3ed89b1dc0fe76da8eb5e639d097216f397"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-integer-count-for-exactly-two-distinct-real-roots-of-biquadratic",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:684e1127f644b3de3c26da4d858deef71c4ea752899e7cf580159be389e8e1bd",
+        "reasoning:c8dccfb1e7b7226e3e88ab2980186ac6d138a78824d43d58da362dedc9205f1f",
+        "reasoning:ccefddc197057e4d04fbb1e1b904f4b41eca59d7e1e3aa20b53774dad0599670",
+        "reasoning:da6426bb4bc4a96f164aabd3600d044c4376fd9853400f472d70c1610f7e5841",
+        "reasoning:f834cf7f97321d2c57987a6caee3c48d2e44dfe342ed9a662bea30a9a64379cb"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0215-coefficients-of-symmetric-quartic-from-real-and-imaginary-roots",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2850f78561c56af40daf3861c96f05f19590176af615ec4f1616d25942a8d156",
+        "reasoning:5664f32b996b21681459cee5ac2a4d337d4009f018b47ddcd150cd3b67eeb627",
+        "reasoning:70d455d3830816a225cc84596704933531036546adbbc4bc15a084fb29e69c22",
+        "reasoning:79c9dafd9b464d6fdf22f9b0b4e8b912e690c829f84eede32a538f42a825bafc",
+        "reasoning:81583019165daa53164a2cf7ede4a85d58bb30a6e1c0ff0dcd11dc887d9111b3"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-product-with-conjugate-shifted",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:01f0243df5aac785c25529de021f32b344beca22a8005268b491ae61968819e9",
+        "high:58db3548a717d677abcd53217cf05c620f6a197964e0ddb4cfb17d59d992c31a",
+        "high:84938f241c21caceb28f7eed770b9d8347df078183b612db669ac49512db9eed",
+        "high:8c8841880ec0c9af9bd5e9fc429e249f1d0f89f3d01469605d44231dc4bae052",
+        "high:9ebe3691fc645617fa3cab1c8882d5e82378648e254f457ca86613e920ba0a8c"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-power-sum-plus-constant-by-cycle",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:18190c066b7da5c9ac49e6742daecf8e118cb7200661f558edb223774fe11a7f",
+        "high:2a265befc2e4e43a24dfa3ca64e507d26e4fed9622a159e00b610fb8bc240af4",
+        "high:5f27b89ca156f9b62eead4be9a727050db6ff09bbfe8614819d02548a733a239",
+        "high:78168fd201e9469ee94585255ab1546393f1535e5eff52f1e7a31b5f0e02ee33",
+        "high:e20eae615be7342c1bdd441cec639a68c1798d2f528a2e2f555104aad0022a04"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-sum-of-reciprocals-of-shifted-root-and-conjugate",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:4da12eb1dbbc8562a34f4b2e5a8d294f62f1157ea1f439aad50a41c1277ed28b",
+        "high:6c360a2f75793f4c9c8c94c8ce5a9e3a56df2b6e8eb7e0e7f8fab4d5ee830d17",
+        "high:a40732aa8a1265d9deb4af70ad73b76f66acc1502243cf392a8eb809827bcd48",
+        "high:fd9ca407a0ad01ebf2bd3bb57c37c1ebaeaa256e8bb05179f95fde5185c08fbf",
+        "high:ff3923cf649c8b67a0c1d010c7c8a4e1728314ce0afe890e0c2081acb8ed9a0a"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-real-coefficients-of-reduced-power-expression",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:2843b28458cac6ce70d311d5d3b712e2d5c25bbf9f6749e3a34a1bdaea45a9c0",
+        "high:46eb3ab94e450ecf53aae39c8ab6f088faf7dd598d8b94555f3a7ae5b08e9b86",
+        "high:b95519438591bb7cd0dc31c51072c8eaa23f62bf040b67cdbef868fafd25c918",
+        "high:c6d0df9cf051ea2c932aa09a7e2319e0795bea4ff3dce8421fc37cd2d364e741",
+        "high:ce77bc3b7159883d50eb2a14797df3f65270e77ad79be0d07669e9f20987bd2c"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-ordered-pairs-with-power-times-conjugate-power-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:2c34089a52103d3dbbaa404399258b73e91246dda24171b92558239d9e8e457b",
+        "high:674765763dd6cf24bc9dafbc0f5496d2327aa1eb33d6a0840019f2169618bda2",
+        "high:d7d83ab128beb8255706711b6fd0637f12fbcadd74942620c195bdd66ad09434",
+        "high:e78d09019872b2a96822019b6401e14df28d92faaa42a5fb9e7a6939e334a678",
+        "high:f13838964c252ec5524b0e7019f2e65ebb21742535a6b0802c0823f534bba89c"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-sum-of-power-over-one-plus-double-power",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0d2f99c35c8ec82f0b761f571a1949657a5fc2f2f7977fabc87be65dc61688c3",
+        "high:3d0293c7c5f2af267b7e50693644753f3156fe15b29ee29554f1a45c66044396",
+        "high:8127e5a4b417387c422764ca9d159f80ee3e1f32815ed833864780ca9a156fe1",
+        "high:d23775df295b7b6ca991bd3190b255c00b8b4badd051e35a84fdb855c74ee042",
+        "high:d91220fd445da824151c7708cd8c44c6a0b13959aa837e22aa0e44c5376d5e0e"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-count-where-one-plus-root-power-is-real",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:1c0f69182c32dbe4125bcbacaaba56a60c71893601cd3ffba5349893ef56bbf9",
+        "high:1df6ca240cf55262bd64a9003d437b7b7740b1945d5bf7b013e9d5c491585f29",
+        "high:25d285ccfe4a1f8c47f85b8647f1a48892788446473cafc2aeb6214d8a03dd19",
+        "high:5acda2cc88d995ef9545505d13a095dac7ac72ff0cc3be81822e864321cf115d",
+        "high:fdb8f395d0d1886bab782a99d7999b8a617563aab8381090937fefcc610c874b"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-fourth-power-sum-of-two-real-numbers-from-norm-and-sum",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0288ab6e3ba0bddcd669a89a477faf70cb485bcfc1b8945e25aa9d5e5b6293c5",
+        "high:40cd55c9d85825d4ac00d872a55b2bcb9abb0995261ec9e04ac3025c5d5f44fa",
+        "high:83a46de6d384c4a5ef66b0d6f8d4d57f50a518e18dddf8c80373fd6f02a1dff9",
+        "high:a7309e12f921d76828185297f554e32394299b21ca072772b83df3366d2c0240",
+        "high:e6bd33100b2b4cb4c2c696383fa0a4beba9ef2680f1488bde2ff8ce6c7e3707f"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-sum-of-shifted-root-powers-with-conjugate",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:04d9812409c2f05da5a960c9c968c4d922e546eb2a2085ecf62d243e94400c45",
+        "high:28d40c38a3ef009741811fe99d15e18efc23ae7de06a97ff404ca762f3fc0afe",
+        "high:2e180859b0796c3404646f887241db36386111a8efbd2e4373050e9f1957f171",
+        "high:3ecb05eca54082e447ede793b1f280aea75781be21a42126c538c07864b52970",
+        "high:a5d5689e46a325c18f8222b0aecbc9d35054ffcdc836aeaa9c585f98012409c4"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0218-judge-signed-power-statements-and-identity-for-all-naturals",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:18580c74b2f8c66f61c6ec87f86beba06e22bdb61440308e4b007c6bf0890f2a",
+        "high:1aba8e5240d5ad193574ace483fe485a7d9737bf742a2686f960a79074be5a62",
+        "high:6a21fec5bb311d0c99b9f52291f51a54a2393c9df5f15d9d9f2d13a9b86a0695",
+        "high:7f08e172dc0e8fdd8262652dc49a376737b6606cdfd8d205616e4310951e388a",
+        "high:c516d4dac799014cb156e348e31f7dc748e2006f6c623533a18e74162f40c324"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-sum-of-two-powers-for-cube-root-of-minus-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:07a38fd698c74ac30c0ea427cb97495e9ff5f93e7f733af0097bed733f1509e6",
+        "high:1d43fe44eb8cdf1900dbe8cce58ad0e8eb792c7caa15dc8aea23641c613bc228",
+        "high:6177349cff63e8cc32b31da2384708b6670cdb2423e454deb6d5c25808b36b2f",
+        "high:81f6aa0c8f2e96411c1550136ed6e773066f099f1a5ff12a874e8d97e040d2b3",
+        "high:bd1397b5268cf6e6eb47ee0aff1ca3b1e0ca46d945646865d45aaf5274b4e22f"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-count-of-exponents-giving-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0761c3a1c7af6d47cf05c3b487b1487ff690dacfb73277b6071d6ce0fccc54f8",
+        "high:8d00dcd272e986eea47664edc44d39690c3aa91a0199a0ad636144fe8f73d9eb",
+        "high:9462020dcdfaf9566cf586dad30beecf57a8a411072f83d5e91ad1a3d2e6ef3d",
+        "high:c0af7eaf795776445f1e8ef018e5244d50cf5787ea35f5446a4008210fa5602d",
+        "high:ce20ba3a0dd78a8640e37d35c9d03a2166e3732b01d1fe92e34a1aa6428c3a74"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-count-of-exponents-making-three-term-zero",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0736e2d42fdc96e2d768cba5e93a2538e1a6e72b09d9f169db1f3d3eed28d471",
+        "high:86e277297f6146867abe10564db65341a8de2a7d31f56fd1bfb51211e19a177d",
+        "high:8c49cc04b8d064fee4ff9a2bca72085c2ffd815620bbe2339431f65c7d1c9298",
+        "high:c05ba237a6d2476197aa552413befac4fba4332d329ac8f2e8dcf1ff49ad4faa",
+        "high:c9699ebf19e861670877c4b5f4c0544504b85184653756568caa790cb7d37e00"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-product-of-one-plus-consecutive-powers",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1d5f49737d7b25db0e3fe05ced44bd4eb59747e70744da853f98b9dfb9ab7fd1",
+        "high:497df29e2f0c121ffb4d89575ad7e17d73277766756a0d6f9841a43e86655ee9",
+        "high:993995aca6888a8a517815478a824596066290877725d9f85034e91f4d0ba424",
+        "high:cacb0abd13df4ac44138b391bedad3a173089e0dad7454560c9398b2bb9b0545",
+        "high:e2a1df28ca5e45d67227e575e7595c5379a4a54afd616257c9ac83e9436622f1"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-sum-of-squared-power-pairs-for-minus-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:4317dce5fc90f8bb89e7206fd7a3dbc8e2c89a4437b1371e62e6d722af093e2f",
+        "high:671d760d408fd48c8974fac2cad40be784519b99ed71cf0c0c85dc9a2637bf85",
+        "high:7857e0446fa29997d354a05aa0ae287bf0c4dfb68887d5f7c15763f0ae825a9a",
+        "high:81ffb1ff43c83e805cd699e04cdd8c7cbce0daa5774712bda333e90d28ce474b",
+        "high:a91f910bf689045782d7dfa91a4992f33d6e833be29145c7854ee0004b0e5fcc"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-conjugate-weighted-reciprocal-sum-for-minus-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0d9774be5f79fd9e5a81e8dd1c8314789ccf652b941e385f637d5f97dd6b2814",
+        "high:2c03255da7f82cde10b575d91c5a77aa5710e2df83996cfd0f3830ea82d4e15c",
+        "high:8a59ef80d14ee96cebf4b2f381d851713f175ddd4dd30801c566687f61a03b1f",
+        "high:c7a3bb5b905c9c0e80e52edb9f724cc9f49763982470764418521da278ba886b",
+        "high:e89d5f14869404c65a4f6f345c302d6544d3713aeb8d4835b48f13b83e315e22"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-sum-of-exponents-where-power-and-conjugate-power-sum-is-minus-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3d39ccc150b058baf58832aeefc2393ffe3f584ec8a594696e75d2d6e5f8163f",
+        "high:6c6576fccc6a77f655bd338333c6cf9a0688fd5c63fb51732a0a5213acbf5000",
+        "high:87cf28a31a0a52e8ca96516c1539d53a7b51f74c48d8534c8f3814e43b3fc071",
+        "high:8e548a024304ffd139117d2c040b4ea16a879c2b78efed4ed73aab8a9c92c85b",
+        "high:9784a33b1125c25d71172876f6c72086e368438d43a3e2f9a852dd5175d1aef2"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-remainder-by-quadratic-for-minus-one-evaluated",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:188f850b4ef7a40b4f33b0299548b9d81368fa4b047e1bea2923ef3141ad09e5",
+        "high:2242a5a702e28b0fcb1b671d05e1afa325c398a7f734b02cb7e4b63e02ae29e9",
+        "high:95fed93636c867e31905773287bb907dce100553b84af2ae7e77b8ea53a85d6e",
+        "high:b4a84bce5f24a4734a5d010173aaa00dfd2484603d056e5cae1e32c858029888",
+        "high:e7336ea1c8a67c99948bf2417f820d007dcc14b57e6027e4efc2053fc71a7ebb"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-sum-of-even-powers-of-one-minus-root-and-conjugate",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3c5c13aa9b48999ed1e7292ba1389f29d832165dfbeaac31b7e0a711fb95ef85",
+        "high:3dd2954b438a0e07a95307adc40c6f7a8d0d363aeef04673ba67323c53a6fa17",
+        "high:58f7557ab5835fcc13c586955acb65cae1abf4da9a87c210749b67b2538faf84",
+        "high:ee281af5a048770223dbdc99154a35ca1688523f7c7db877db1d54686bbd825c",
+        "high:ef8d8d5564b67a88fcfefcd00b56ad0e6d34fb1c5e7e359dfec3a741d6afd7c2"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0218-sum-of-coefficients-of-quadratics-with-power-roots",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0b10c3eb59b1396393cf9ec277973f942a3b7f165388bc66d3f8ca08cf240226",
+        "high:421bad52e4f7dfbc84927f4d86f5bc3c517d281c9347865c51229b7d893a68e4",
+        "high:5bbba65c4792fb43d242534baef1e05ea73999f9c37a538e15301d7bccba1360",
+        "high:653a95637d9d236abcae6e8fd9ae2a85380928cdddcc42db590fe1af3af3d675",
+        "high:d8ed4274f9877e151812f151b3d1db9a28a03a20fe6ad72e22b6ce7347ea43f3"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-sum-of-powers-and-conjugate-powers-for-minus-one",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:19f33e19efd37a8818d9dd28faba27bc4b8e59bb3d038978c6b0cfa1e8d625b9",
+        "reasoning:6395cb33a4bdd7ff7fe7f9205a745f9eb9ad087921a3bb06bc77ac4240ef2f5e",
+        "reasoning:916f4c1fe0697b57c989219a9177923eec1aa489e2de6f2c0e56437387a52e5d",
+        "reasoning:96f6ee27cc2007910b0f1380f8e08f75d6e0105610255abb96575a70f5de031a",
+        "reasoning:e95107e3315c9e2fbade2da3846d948f9100140893f203bcaeb7c1e60b5fc656"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-product-of-three-term-and-its-conjugate-form",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:12a0ee0f37498bf842fe0c166b9b7a33053798ea92c4b75054997d649911364b",
+        "reasoning:42b503b49a3ff0204740bb1ab5bbcca3ba1b69bcaeffce83f74116d7461ea2ea",
+        "reasoning:43309bad6a9717d3191065f9f741fbe27be51fdc46f696dc894a9006f1b95776",
+        "reasoning:9f78fa66bb570c6537587f09db2834b15be2adf259ab1616d6d179ae3ec347d2",
+        "reasoning:bae8cea6e78bf55a26d352cb00c7d1807ee7a039486fae94855ab1d9461413d8"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-quadratic-with-shifted-root-and-conjugate",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:91b2f6e1c2f1e7acac731a5c8c10d48574b5a8131ad44ec50d289934f5bb705c",
+        "reasoning:98fa70920fbabd9bfb73b06066f8052f88fac70bae115b9ee1254ecf32e031dd",
+        "reasoning:9d7af434527527fba4789164f9ef39ba06be146ef429d4d8844d48f1631f1288",
+        "reasoning:d73253e649bea07d7dc9b374e94c3e0ea2cff23809d4850d7fb70ba8d657e9af",
+        "reasoning:fe55d14d4e01337e1a549314238db3accc9783ba16ab451f21186a1436a750b0"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-remainder-of-power-polynomial-by-quadratic-factor",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:3a2ae6481e20b90fe041dc696349eb33c156783a0c8aba65cc77798da5b44de5",
+        "reasoning:403e89cbea9f770cf3fe13bb009a60c0c5801ba8aac2aa4f2fe216a60309d766",
+        "reasoning:59182346c74cab71ba1531f974f4394f39a3574159433692ee995a86d3ec43c6",
+        "reasoning:6e11b8af32a0f7c4168afe360a0472beb344cda5bedf977a8b687395c1d699d5",
+        "reasoning:795ec2be25937eaf465217696214cf262fafbd1bcd0958dbafa57afd955ebda7"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-real-pair-from-reciprocals-of-root-and-conjugate",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:16ac1a95028dac0f327fb49f61dd9c98fa8ab730e294036310d03be3f4c66892",
+        "reasoning:27393b51fa72b65280955c18c791a4bf0e52135d0a9cde0c82fa13b66eda55d9",
+        "reasoning:7181b67f6edf8c1cca3fdfe2cf65d10316f3755889bb01583a57728a12e3b52b",
+        "reasoning:7a891eb87e931a6b9429607cecfd29a2af309d96c79d7c797d60d9ab277b3662",
+        "reasoning:9222aee8532b232e01c04b9c4ae99efcfdbc7c576136067a51041aff7ee138bb"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-exponents-for-divisibility-by-quadratic-factor",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1efac065164464ba6e6e5c9bc4d6e533c0871f1e0209ec43d3dc598e354c9e14",
+        "reasoning:9e706886d477756ac18412efadb9682f146f26a9d3d76628ea35675d2965bed8",
+        "reasoning:e46aefc0cc74ac308ea0c1b2c8954712c38d7d751e529d740ce813287d637bba",
+        "reasoning:f43569a0f892e2784fdfec00394b94125af5474845ae84e836f776f55bff0684",
+        "reasoning:fd66f7360127c9a0ce8b5e5224200fe4ea84b8c32b9990390b67c1518023e935"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-remainder-by-cube-minus-one-from-two-remainders",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2f7a4fb04d145595fcc046753f7589016a6b367f12a0957b6dc7a528237e50e4",
+        "reasoning:35cac0e9d671b5d0f8bc83a462321df25a4bfffc8b5025441d50c75e968ff5f7",
+        "reasoning:5080f97f8c18e4523b643d0ee692b89c05919d7b332a8e5bc9452f3861f294c8",
+        "reasoning:e4b1be95d96f51ffc30cb1856a8156858ab5204b9bcac06265381f6d8093df67",
+        "reasoning:ef73f5a1b2c17aa9b1142cd0e26ab547f70d7e98fdcc33c54dcf1413ffaf9aab"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-count-of-exponents-making-minus-one-quadratic-zero",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:027f4ed48a999b10ecba20f4873b796c397aa66b7efef850476c74bbdb9aef87",
+        "reasoning:146639fa2c2f6329840a8600d55fc351e951ee16380e0c51c712055eacd6b2f8",
+        "reasoning:1d6ccf2b4e661c5e5caf9a70111dc6dc086a9b84f7917e762863ed33e9794cfd",
+        "reasoning:73d55488462c33bf4aaeba788d0a6f8fd47d580e1e06ac00e04040859ba015f3",
+        "reasoning:f5de4c2b067e25cd1523fb89b064fc29b4fde05762fecc4cb66e9c0f0324d05f"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-weighted-sum-of-powers-in-linear-form",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0663c9e30d543b8c7418fffb8eeaf7e9b52aa9356c3a908a5d81801c80c5df49",
+        "reasoning:0e70cc748b317a5d83f6fc27d7d821e5c8efd0cbb53f10d08c1a69386531f370",
+        "reasoning:63de3b16f10489308554c47e257b4cbb39093bfe1bb472eb4b5a4ea0999f99d3",
+        "reasoning:deb962f28a144dfd1e365d44e43ef537e9675c958615ced037fdb92660773b27",
+        "reasoning:e2322248548ac1853cb6fb4a948e766d5a474780163278bb14b2818c508565e5"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0218-remainder-of-shifted-power-by-quadratic-factor",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:3d58dbc817bcfcd562c6427b5c8db4d58310e0a9196abfba3740cbddc670e6cc",
+        "reasoning:942039ccc35e519edae94f11862b52d013e96a26971235c143dc8d423d23de7a",
+        "reasoning:96704f815a9ccd8d7c6673a63fa307337cafd68fd76387aa206a9a49bb3648bb",
+        "reasoning:9b055042715d923a616ebc9f15d86186d4aae3521981c62509b380cd5f981222",
+        "reasoning:e8240753a802b0371256a39e94820b2747632fdd7108b6d9b74b3efd8421adac"
       ]
     }
   ]

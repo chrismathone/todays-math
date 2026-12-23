@@ -7,7 +7,7 @@ import {
 import {
   DEFAULT_PRINT_META,
   DEFAULT_PRINT_OPTIONS,
-} from "@/components/unified/print/types";
+} from "@/components/unified/print/options";
 
 /** Optional UI state only. It never participates in generation or arithmetic verification. */
 export const arithmeticPresentationSchema = z.strictObject({
