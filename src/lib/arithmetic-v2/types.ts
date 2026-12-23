@@ -37,9 +37,12 @@ export type ArithmeticGrade = (typeof ARITHMETIC_GRADES)[number];
 export const ARITHMETIC_OPEN_GRADES: readonly ArithmeticGrade[] = [
   ...ARITHMETIC_SCHOOL_GRADES,
   "공통수학1",
+  "공통수학2",
   "대수",
   "미적분1",
   "미적분2",
+  "기하",
+  "확률과 통계",
 ];
 export function isArithmeticHighSubject(grade: string): boolean {
   return (ARITHMETIC_HIGH_SUBJECTS as readonly string[]).includes(grade);
@@ -64,7 +67,12 @@ export type ArithmeticStrand =
   | "수열"
   | "극한"
   | "미분"
-  | "적분";
+  | "적분"
+  | "도형의 방정식"
+  | "집합·명제"
+  | "이차곡선"
+  | "공간도형"
+  | "벡터";
 export type ArithmeticCurriculum = {
   /** 고등 과목은 학교마다 여는 학기가 달라 `null` 이다. */
   semester: 1 | 2 | null;
