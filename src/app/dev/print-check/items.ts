@@ -5327,6 +5327,25 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "연산대장에서 확률과 통계를 고르고 단원마다 두세 유형씩(확률분포표에서 분산 · 조건부확률의 표 · 정규분포에서 확률 · 모평균의 신뢰구간은 꼭) 담아 «유형» 템플릿 2단으로 문제지와 정답지를 인쇄한다.",
   },
+  {
+    id: "high-common1-second-half-20261224",
+    changedOn: "2026-12-24",
+    title: "공통수학1 자체 문항 — 연립방정식 · 부등식 · 경우의 수 · 행렬",
+    changed:
+      "공통수학1 자체 문항이 열여섯 차시 2,400문항 늘었다. 연립이차방정식, 절댓값 부등식과 이차부등식의 그래프, 순열과 조합의 기호, 행렬이 든 발문과 풀이가 새로 찍힌다.",
+    look: "행렬의 괄호와 성분이 줄 간격에 눌리지 않는지, 순열 · 조합 기호의 앞뒤 작은 숫자가 읽히는지, 연립식의 중괄호가 끊기지 않는지, 그래프의 축 값과 이름이 선과 겹치지 않는지, 긴 분수식 풀이가 단 폭을 넘지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/examStudy/families/high/common1/systems/",
+      "src/lib/examStudy/families/high/common1/inequalities/",
+      "src/lib/examStudy/families/high/common1/counting/",
+      "src/lib/examStudy/families/high/common1/matrices/",
+    ],
+    scale: "공통수학1 16개 차시 2,400문항 — 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "공통수학1에서 연립이차방정식 · 이차부등식 · 조합 · 행렬의 곱셈을 고르고 난도와 형식을 섞어 열두 문항쯤 담아 문제지와 정답지를 인쇄한다. 그래프가 있는 이차부등식 문항을 꼭 넣는다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

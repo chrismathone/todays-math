@@ -1566,6 +1566,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: `arithmeticHighDefinitions.test.ts` 가 108유형의 검산 · 변조 거절 · 중복 없음 · KaTeX 조판을 본다. 종이에만 남는 것: 표 속의 분수와 아래첨자가 읽히는가 · 표를 보며 계산할 자리가 모자라지 않는가.",
     hold: "여섯 줄의 견본에 고등 연산 학습지가 없다 — 한 벌을 따로 뽑아 본다.",
   },
+  "high-common1-second-half-20261224": {
+    verdict: "실물",
+    sheet: "math-sheet",
+    line: "행렬의 성분 · 조합 기호의 작은 숫자 · 부등식 그래프의 라벨이 또렷하게 읽힌다",
+    prep: "공통수학1에서 연립이차방정식 · 이차부등식(그래프 문항은 꼭) · 조합 · 행렬의 곱셈을 섞어 2단 시험지를 정답과 해설까지 출력",
+    how: "코드로 끝낸 것: `highSystemItems` · `highInequalityItems` · `highCountingItems` · `highMatrixItems` 시험이 답의 검산 · 변조 거절 · 그림과 발문의 일치를 본다. 종이에만 남는 것: 작은 첨자와 그래프 라벨이 프린터에서 읽히는가 · 행렬이 줄 간격에 눌리지 않는가.",
+    hold: "여섯 줄의 견본에 이 차시들이 없다 — 한 벌을 따로 뽑아 본다.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */
