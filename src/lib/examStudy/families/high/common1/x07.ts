@@ -14,7 +14,7 @@
  * 객관식의 오답은 `audit`이 설명대로 다시 계산한 값과 견준다. 검산 쪽 도구(`check.ts`)로 따로 계산한다.
  */
 import { E, coef, identity, int, ints, minus, plus, power, put, scale, times, x as X0 } from "../check";
-import { aim, rebox, remark, rewrong, seat } from "../more";
+import { aim, rebox, remark, retext, rewrong, seat } from "../more";
 import { P, p, sgn } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -135,13 +135,14 @@ export const x07: HighExpansion = {
   more: {
     "fill-the-blank": more<[number, number, number]>({
       domain: "(x+a)(x+b)+mx에서 a, b는 ±1~6, m은 ±1~5",
-      when: "빈칸의 식 x+(a+b+m)의 상수가 0이 아니다. 두 수의 차례만 바꾼 것은 같은 문항이다.",
+      when:
+        "빈칸의 식 x+(a+b+m)의 상수가 0이 아니다. 두 수의 차례만 바꾼 것은 같은 문항이다. 빈칸의 식이 발문의 괄호 x+a, x+b와 같으면(m=-a 또는 m=-b) 발문에 준 식이 정답이라 뺀다.",
       branch: "완전제곱식의 전개 / 두 일차식의 곱의 전개",
       load: "계수의 절댓값 40 이하",
       each: () =>
         spread(
           grid(nonzero(6), nonzero(6), nonzero(5)).filter(
-            ([a, b, m]) => a <= b && a + b + m !== 0,
+            ([a, b, m]) => a <= b && a + b + m !== 0 && m !== -a && m !== -b,
           ),
           "fill-the-blank",
         ),
@@ -191,11 +192,17 @@ export const x07: HighExpansion = {
         }
       },
       count: 9,
-      // 오답 설명이 그 묶음이 거꾸로 읽은 진술을 모두 적게 한다(`rebox`).
-      patch: (item, ...rows) =>
-        rebox(item, rows.map(([, a, b]) => p(a).eq(p(b))), rows),
+      // 오답 설명이 그 묶음이 거꾸로 읽은 진술을 모두 적고, 옳지 않은 줄을 옳다고 본 까닭(그 줄의 잘못된 전개)을
+      // 함께 적는다. 해설 끝에 결론 줄을 더한다.
+      patch: (item, ...rows) => boxWithWhy(item, rows),
       audit(...rows) {
         for (const [l, a] of rows) if (!p(a).eq(P.of(expand(l)))) return `정리한 식이 틀림 ${l}`;
+        // 옳지 않은 줄은 오답 설명이 적은 잘못대로 펼치면 그 우변이 나와야 한다.
+        for (const row of rows) {
+          const [l, a, b] = row;
+          if (p(a).eq(p(b))) continue;
+          if (mistaken(l, badWhy(row)) !== p(b).tex) return `잘못된 전개의 설명과 우변이 다름 ${l}`;
+        }
         // 옳지 않은 줄의 우변에서 수 하나를 바꾼 식이 다른 줄의 식과 같으면, 그 수를 바꾸어도 해설의 식이 맞아
         // 보여 변조 시험이 그 수를 «답에 닿지 않는 수»로 읽는다.
         const all = new Set(rows.flatMap(([, a, b]) => [p(a).tex, p(b).tex]));
@@ -218,7 +225,8 @@ export const x07: HighExpansion = {
       load: "답의 절댓값 81 이하",
       each: () => spread(grid(nonzero(9), nonzero(9)).filter(([s, t]) => Math.abs(s) > 1 && Math.abs(t) > 1), "all-coefficients-zero"),
       count: 9,
-      twin: (s, t) => `${Math.min(s, t)},${Math.max(s, t)}`,
+      // 두 수의 부호를 함께 바꾼 것(답 st가 같다)도 같은 문항으로 본다(검토 31/36).
+      twin: (s, t) => `${[Math.abs(s), Math.abs(t)].sort((u, v) => u - v)}|${Math.sign(s * t)}`,
     }),
     "value-does-not-change": more<[number, number, number]>({
       domain: "m, c는 ±1~9, a는 2~7",
@@ -227,6 +235,8 @@ export const x07: HighExpansion = {
       load: "답의 절댓값 25 이하",
       each: () => spread(grid(nonzero(9), nonzero(9), span(2, 7)), "value-does-not-change"),
       count: 9,
+      // 일차항의 부호만 바꾼 것은 같은 문항이다(검토 48/49).
+      twin: (m, c, a) => `${Math.abs(m)},${c},${a}`,
     }),
     "two-ways-to-find-constants": more<[number, number, number]>({
       domain: "f(x)=mx+c에서 m은 ±2~6, c는 ±1~9, 일차식 x-h에서 h는 ±1~5",
@@ -241,6 +251,10 @@ export const x07: HighExpansion = {
           "two-ways-to-find-constants",
         ),
       count: 9,
+      // 일차식 x-h의 부호만 바꾼 것(평행이동)은 같은 문항이다(검토 77/80).
+      twin: (m, c, h) => `${m}|${c}|${Math.abs(h)}`,
+      // 기준 3의 «앞에서 구한 b의 값을 쓰지 않았다»는 무엇이 틀리는지 말하지 않는다. 실제로 틀리는 일로 적는다.
+      patch: (item) => remark(item, 3, 3, "$a+b$의 값을 그대로 $a$의 값으로 썼다."),
     }),
     "holds-at-two-values-only": more<[number, number, number, number, number]>({
       domain: "두 값 u<v는 -3~4, 우변 mx+c에서 m은 ±1~4, c는 -5~5, 묻는 값 w는 -3~4",
@@ -250,23 +264,31 @@ export const x07: HighExpansion = {
       each: () =>
         spread(
           grid(span(-3, 4), span(-3, 4), nonzero(4), span(-5, 5), span(-3, 4)).filter(
-            // u, v가 0이면 해설에 «(x)»가 남는다.
-            ([u, v, , , w]) => u < v && u && v && w !== u && w !== v,
+            // u, v가 0이면 해설에 «(x)»가 남는다. w가 0이면 묻는 값이 발문의 두 상수항 그대로다(검토 67 · 69 · 70 · 73).
+            ([u, v, , , w]) => u < v && u && v && w && w !== u && w !== v,
           ),
           "holds-at-two-values-only",
         ),
       count: 9,
-      // 공개한 판의 대안(«x²의 계수가 다름»)은 묻는 값을 구하지 않는다. 묻는 값에 이르는 대안으로 바꾼다.
       patch(item, u, v, m, c, w) {
         const d = (w - u) * (w - v);
-        return remark(
+        // 공개한 판의 대안(«x²의 계수가 다름»)은 묻는 값을 구하지 않는다. 묻는 값에 이르는 대안으로 바꾼다.
+        const alt = remark(
           item,
           2,
           2,
           `두 변의 차가 $(x${sgn(-u)})(x${sgn(-v)})$임을 이용하여 $x=${w}$에서 그 값 $${d}$를 구하고, 우변의 값에 더하여 좌변의 값을 구해도 된다.`,
         );
+        // 기준 1의 부분 점수(«두 값을 대입하여 성립함을 확인»)가 만점과 같았다. 만점에 «두 값만으로는 알 수 없다»는
+        // 판단을 넣고, 부분 점수는 덜 한 상태(두 값 가운데 하나만 확인)로 둔다.
+        const first = alt.steps[1];
+        if (typeof first === "string") throw Error("holds-at-two-values-only 기준 1");
+        const full = `${first[0]} 이처럼 두 값에서 성립하더라도, 항등식은 모든 $x$에서 성립해야 하므로 이것만으로는 항등식인지 알 수 없다.`;
+        return remark(remark(alt, 1, 0, full), 1, 1, "주어진 두 값 가운데 하나만 양변에 대입하여 확인하였다.");
       },
-      twin: (u, v, m, c, w) => `${u},${v},${m},${c},${w}`,
+      // 두 변에 같은 상수를 더한 것(c)과 묻는 값(w)만 다른 것은 같은 문항이다(검토 67/68 · 74/75). 차의 두 근과
+      // 일차항의 계수로 가른다.
+      twin: (u, v, m) => `${Math.min(u, v)},${Math.max(u, v)},${m}`,
     }),
     "undo-a-substitution": more<[number, number, number, number]>({
       domain: "f(x+h)=ax²+bx+c에서 h는 ±1~4, a는 1~3과 -2, -3, b는 ±2~6, c는 ±1~7",
@@ -279,18 +301,20 @@ export const x07: HighExpansion = {
           "undo-a-substitution",
         ),
       count: 9,
-      // «상수항을 잘못 정리했다»는 어떤 잘못인지 말하지 않는다.
-      patch: (item, h, a, b, c) => aim(drop(item, "상수항을 잘못 정리했다."), seat([h, a, b, c])),
+      // «상수항을 잘못 정리했다»는 어떤 잘못인지 말하지 않는다. «식 전체에서 수를 빼면»은 f(x-k) 꼴(h<0)에서는
+      // 실제로 k를 더한 값이라 말과 값이 어긋났다(검토 95④ 등). 그 수와 더하기 · 빼기를 h의 부호로 적는다.
+      patch: (item, h, a, b, c) => aim(shiftWhy(drop(item, "상수항을 잘못 정리했다."), h), seat([h, a, b, c])),
       audit(h, a, b, c) {
         const g = E(`(${a})x^2+(${b})x+(${c})`);
         const T = E(`x-(${h})`);
         const tx = (s: ReturnType<typeof E>) => P.coef([2, 1, 0].map((e) => int(coef(s, "x", e)))).tex;
-        const item = drop(x07Spec("undo-a-substitution", h, a, b, c), "상수항을 잘못 정리했다.");
+        const item = shiftWhy(drop(x07Spec("undo-a-substitution", h, a, b, c), "상수항을 잘못 정리했다."), h);
         return mismatch(item, {
           "대입할 식의 부호를 반대로 하였다.": tx(put(g, "x", E(`x+(${h})`))),
           "이차항에만 대입하고 일차항은 그대로 두었다.": tx(plus(scale(power(T, 2), a), E(`(${b})x+(${c})`))),
           "일차항에만 대입하고 이차항은 그대로 두었다.": tx(plus(E(`(${a})x^2+(${c})`), scale(T, b))),
-          "식 전체에서 수를 빼면 된다고 보았다.": tx(minus(g, E(`${h}`))),
+          // f(x+h)의 h가 양수이면 h를 빼고, 음수이면 -h를 더한 식
+          [shiftSay(h)]: tx(h > 0 ? minus(g, E(`${h}`)) : plus(g, E(`${-h}`))),
         });
       },
     }),
@@ -301,6 +325,9 @@ export const x07: HighExpansion = {
       load: "a의 절댓값 30 이하",
       each: () => spread(grid(span(2, 6), nonzero(6), nonzero(5)).filter(([, , k]) => Math.abs(k) > 1), "constant-ratio"),
       count: 9,
+      // 일정한 값의 부호만 바꾼 것(분자의 상수항 부호가 함께 바뀜)과 분모의 상수항 부호를 함께 바꾼 것은 같은
+      // 문항이다(검토 86/93).
+      twin: (m, c, k) => `${m}|${Math.abs(c)}|${Math.abs(k)}`,
       // «분자의 상수항과 계수가 같다고 보았다»는 무엇이 같은지 말하지 않는다. 그 값(ck)이 나오는 생각으로 적는다.
       patch: (item, m, c, k) =>
         own(4).patch(rewrong(item, "분자의 상수항과 계수가 같다고 보았다.", "분자의 상수항을 $a$의 값으로 보았다."), m, c, k),
@@ -336,7 +363,9 @@ export const x07: HighExpansion = {
       load: "우변의 계수의 절댓값 60 이하",
       each: () => spread(grid([2, 3, 4], nonzero(3), nonzero(4), nonzero(5), nonzero(3)), "replace-x-by-minus-x"),
       count: 9,
-      twin: (k, a, b, c) => `${k},${a},${b},${c}`,
+      // 상수항 c(답을 c만큼 옮길 뿐)와 묻는 값, x를 -x로 바꾼 것(b의 부호)만 다른 것은 같은 문항이다
+      // (검토 125/130 · 128/공개-50).
+      twin: (k, a, b) => `${k},${a},${Math.abs(b)}`,
     }),
     "from-three-values": more<[number, number, number, number, number, number]>({
       domain: "세 값 u, v, w는 -3~4에서 서로 다르게, a는 ±1~3, b는 ±1~4, c는 ±1~5",
@@ -370,7 +399,8 @@ export const x07: HighExpansion = {
       branch: "이차식의 상수항이 양수 / 음수",
       load: "답의 절댓값 75 이하",
       each: () => spread(grid(nonzero(5), nonzero(5)), "square-of-a-quadratic"),
-      count: 9,
+      // 검토: 심화하 표시보다 쉽다. 늘린 판은 공개한 판과 표시가 같아야 하므로 표시는 두고 늘린 수를 9에서 줄인다.
+      count: 3,
       // 공개한 네 오답은 모두 정답보다 작거나(셋) 부호에 따라 갈려(하나) 정답이 ④ · ⑤에만 놓였다. 정답보다 클 수
       // 있는 잘못 하나(x²의 계수에서 2b를 b로 봄)를 더해 다섯 가운데 넷을 고른다.
       patch: (item, a, b) =>
@@ -407,7 +437,8 @@ export const x07: HighExpansion = {
           grid(nonzero(5), nonzero(5), nonzero(5)).filter(([a, b, c]) => a + b && b + c && c + a),
           "cyclic-coefficients",
         ),
-      count: 9,
+      // 검토: 심화하 표시보다 쉽다. 표시는 두고 늘린 수를 9에서 줄인다.
+      count: 3,
       // «한 상수의 부호를 잘못 구했다»는 어떤 잘못인지 말하지 않는다. -abc가 나오는 한 단계로 적는다.
       patch: (item, a, b, c) =>
         own(4).patch(rewrong(item, "한 상수의 부호를 잘못 구했다.", CYCLIC), a, b, c),
@@ -432,7 +463,8 @@ export const x07: HighExpansion = {
           grid(nonzero(3), nonzero(3), nonzero(6), nonzero(6)).filter(([s, t]) => s !== t),
           "product-of-two-letter-factors",
         ),
-      count: 9,
+      // 검토: 심화하 표시보다 쉽다(207~215). 표시는 두고 늘린 수를 9에서 줄인다.
+      count: 3,
       twin: (s, t, a, b) => [`${s}:${a}`, `${t}:${b}`].sort().join("|"),
     }),
     "remove-the-unknown-polynomial": more<[number, number, number, number, number, number]>({
@@ -446,6 +478,8 @@ export const x07: HighExpansion = {
           "remove-the-unknown-polynomial",
         ),
       count: 9,
+      // u-w가 ±1이면 «-c=-4이고, c=4이다»가 «c=-4이고, c=-4이다»처럼 같은 말을 되풀이한다(검토 221).
+      patch: (item) => retext(item, /\$c=(-?\d+)\$이고, \$c=\1\$이다\./, "$c=$1$이다."),
     }),
     "unchanged-by-minus-x": more<[number, number, number, number, number]>({
       domain: "s는 ±1~5, m은 ±1~6, t는 ±1~6, r은 ±1~9, 묻는 값 v는 1~3",
@@ -453,7 +487,8 @@ export const x07: HighExpansion = {
       branch: "첫째 상수가 양수 / 음수",
       load: "f(v)의 절댓값 200 이하",
       each: () => spread(grid(nonzero(5), nonzero(6), nonzero(6), nonzero(9), [1, 2, 3]), "unchanged-by-minus-x"),
-      count: 9,
+      // 검토: 심화하 표시보다 쉽다(244~252). 표시는 두고 늘린 수를 9에서 줄인다.
+      count: 3,
       twin: (s, m, t) => `${s},${t}`,
     }),
     "natural-number-coefficients": more<[number, number]>({
@@ -467,14 +502,34 @@ export const x07: HighExpansion = {
         return (n < 2 || n > 7) && "경우의 수가 맞지 않음";
       },
       count: 9,
+      patch: (item, m, s) => naturalCases(item, m, s),
+      audit(m, s) {
+        // 기준 3의 «오류»대로 하면 답이 달라지는가.
+        const pairs = span(1, s).map((b) => [s - m * b, b]).filter(([a]) => a > 0);
+        const set = (v: number[]) => [...new Set(v)].sort((u, w) => u - w).join(",");
+        const right = set(pairs.map(([a, b]) => a * b));
+        const line = naturalCases(x07Spec("natural-number-coefficients", m, s), m, s).steps[3];
+        if (typeof line === "string") return "기준 3이 채점 줄이 아님";
+        const why = line[3];
+        const miss = /\$b=(\d+)\$인 경우를 빠뜨렸다/.exec(why);
+        const wrong = miss
+          ? set(pairs.filter(([, b]) => b !== Number(miss[1])).map(([a, b]) => a * b))
+          : set(pairs.map(([a, b]) => a + b));
+        return wrong === right && "기준 3의 오류대로 해도 정답";
+      },
     }),
     "constant-under-a-condition": more<[number, number, number]>({
-      domain: "x+my=s에서 m은 ±1~3, s는 ±1~4, a는 ±1~3",
-      when: "오답은 잘못된 한 단계를 끝까지 이어 계산한 값이다.",
+      // 답 a+b+c=a(1+m)²는 s와 관계없고 a의 배수이다. 그래서 서로 다른 문항은 m마다 하나뿐이다(검토 259/261 ·
+      // 257/공개-93). 공개한 판이 m=1, ±2, ±3을 썼으므로 m을 ±4~6으로 넓힌다. m=-1이면 답이 늘 0이다(검토 253 · 258).
+      domain: "x+my=s에서 m은 ±4~6, s는 ±1~4, a는 ±1~3",
+      when: "오답은 잘못된 한 단계를 끝까지 이어 계산한 값이다. m=-1이면 답이 수와 관계없이 0이라 두지 않는다.",
       branch: "조건식의 y의 계수가 양수 / 음수",
       load: "일정한 값의 절댓값 50 이하",
-      each: () => spread(grid(nonzero(3), nonzero(4), nonzero(3)), "constant-under-a-condition"),
-      count: 9,
+      each: () => spread(grid([4, -4, 5, -5, 6, -6], nonzero(4), nonzero(3)), "constant-under-a-condition"),
+      test: (m, s, a) => Math.abs(a * s * s) > 50 && "일정한 값이 큼",
+      // 공개한 판이 y의 계수가 양수 셋 · 음수 둘이라, 한 갈래 절반(11의 절반 5) 이하를 지키면 양수 둘 · 음수 셋이다.
+      count: 5,
+      twin: (m) => `${m}`,
       // 공개한 판의 «2배를 빠뜨렸다», «부호를 잘못 옮겼다»는 그 잘못으로 구한 b로 c를 다시 구하면 보기의 값이
       // 나오지 않는다. 잘못된 한 단계를 끝까지 이어 계산한 값으로 오답을 다시 짓는다.
       patch: (item, m, s, a) => aim({ ...item, wrong: underWrongs(m, s, a) }, seat([m, s, a])),
@@ -536,7 +591,8 @@ export const x07: HighExpansion = {
       branch: "두 문자의 곱의 계수가 양수 / 음수",
       load: "f(N)의 절댓값 150 이하",
       each: () => spread(grid([2, 4, 6, -2, -4, -6], nonzero(5), nonzero(6), [3, 4, 5]), "sum-rule-with-cross-term"),
-      count: 9,
+      // 검토: 심화중 표시보다 쉽다(291~299). 표시는 두고 늘린 수를 9에서 줄인다.
+      count: 3,
     }),
     "two-quadratics-in-one-identity": more<[number, number, number, number]>({
       domain: "u, w는 ±1~5(서로 다름), h는 ±1~5, 묻는 값 v는 ±1~4",
@@ -557,6 +613,8 @@ export const x07: HighExpansion = {
       load: "상수의 절댓값 80 이하",
       each: () => spread(grid(nonzero(4), [2, 4, 6, -2, -4, -6], nonzero(9)), "root-that-ignores-the-parameter"),
       count: 9,
+      // 완전제곱식과 최솟값은 채점 줄 밖에 있었다(검토 329~337). 셋째 채점 줄이 나머지 한 근부터 최솟값까지를 보게 한다.
+      patch: (item, r, g, s) => leastStep(item, r, g, s),
     }),
     "values-linked-by-an-identity": more<[number, number, number]>({
       domain: "0이 되는 값의 개수 m은 2~4, f(m)=K는 ±1~6, 끝 N은 m+2~m+4",
@@ -573,17 +631,25 @@ export const x07: HighExpansion = {
         for (let i = 0; i <= m; i++) c = (c * (N + 1 - i)) / (i + 1);
         return Math.abs(K * c) > 400 && "합이 크다";
       },
-      count: 9,
+      // 합은 K의 배수일 뿐이라 서로 다른 문항은 (m, N)마다 하나다(검토 348~356). 공개한 판이 다섯을 썼으므로 남은
+      // (2, 4), (3, 7), (4, 6), (4, 8) 넷만 둔다.
+      // 갈래(K의 부호)마다 절반(9의 절반 4) 이하를 지키면 공개한 판(양수 셋 · 음수 둘)에 양수 하나 · 음수 둘을 더한다.
+      count: 3,
+      twin: (m, _K, N) => `${m}|${N}`,
       // 공개한 네 오답 가운데 정답보다 큰 쪽(K>0일 때)이 하나뿐이라 정답이 ② · ④에만 놓였다. 끝을 하나 더 간
-      // 잘못(f(N+1)까지 더함)을 더해 다섯 가운데 넷을 고른다.
+      // 잘못(f(N+1)까지 더함)을 더해 다섯 가운데 넷을 고른다. «모든 값이 주어진 값과 같다고 보았다»는 0이 되는
+      // 값까지 같다고 본 것인지 알 수 없다. 그 값이 나오는 범위를 적는다(검토 349① 등).
       patch: (item, m, K, N) => {
         let c = 1;
         for (let j = 0; j < m; j++) c = (c * (N + 1 - j)) / (j + 1);
         const r = Number(String(item.answer).replace(/\$/g, ""));
         return aim(
           {
-            ...item,
-            wrong: [...(item.wrong ?? []).slice(0, 4), [r + K * c, `$f(${N})$ 다음의 $f(${N + 1})$까지 더했다.`]],
+            ...rewrong(item, "모든 값이 주어진 값과 같다고 보았다.", allSame(m, N)),
+            wrong: [
+              ...rewrong(item, "모든 값이 주어진 값과 같다고 보았다.", allSame(m, N)).wrong!.slice(0, 4),
+              [r + K * c, `$f(${N})$ 다음의 $f(${N + 1})$까지 더했다.`],
+            ],
           },
           seat([m, K, N]),
         );
@@ -596,11 +662,11 @@ export const x07: HighExpansion = {
         });
         const next = vals.pop()!;
         const r = vals.reduce((u, v) => u + v, 0);
-        return mismatch(x07Spec("values-linked-by-an-identity", m, K, N), {
+        return mismatch(rewrong(x07Spec("values-linked-by-an-identity", m, K, N), "모든 값이 주어진 값과 같다고 보았다.", allSame(m, N)), {
           "마지막 값만 답했다.": vals[vals.length - 1],
           [`주어진 $f(${m})$의 값을 더하지 않았다.`]: r - K,
           "$0$이 되는 값들을 주어진 값과 같다고 보았다.": r + m * K,
-          "모든 값이 주어진 값과 같다고 보았다.": K * (N - m + 1),
+          [allSame(m, N)]: K * (N - m + 1),
           [`$f(${N})$ 다음의 $f(${N + 1})$까지 더했다.`]: r + next,
         });
       },
@@ -612,6 +678,8 @@ export const x07: HighExpansion = {
       load: "f(v)의 절댓값 60 이하",
       each: () => spread(grid(nonzero(4), nonzero(3), nonzero(4), nonzero(3)), "square-equals-multiple-plus-quartic"),
       count: 9,
+      // x를 -x로 바꾼 것(a의 부호)과 묻는 값만 다른 것은 같은 문항이다(검토 390↔393 · 389/394).
+      twin: (m, a, b) => `${m}|${Math.abs(a)}|${b}`,
     }),
     "reversed-coefficients": more<[number, number, number, number]>({
       domain: "a는 ±1~3, b는 ±1~3, c는 ±1~5, 묻는 값 v는 -2, ±3",
@@ -620,6 +688,12 @@ export const x07: HighExpansion = {
       load: "f(v)의 절댓값 300 이하",
       each: () => spread(grid(nonzero(3), nonzero(3), nonzero(5), [-2, 3, -3]), "reversed-coefficients"),
       count: 9,
+      // 묻는 값만 다른 것(검토 378=공개-131), x를 -x로 바꾼 것(b의 부호), 상수배인 것은 같은 문항이다.
+      twin: (a, b, c) => {
+        const g = gcd(gcd(Math.abs(a), Math.abs(b)), Math.abs(c));
+        const s = Math.sign(a) * g;
+        return `${a / s}|${Math.abs(b / s)}|${c / s}`;
+      },
     }),
     "unchanged-by-reflection": more<[number, number, number]>({
       domain: "s는 ±1~5(1 제외), b는 ±1~4, d는 ±1~6",
@@ -628,6 +702,10 @@ export const x07: HighExpansion = {
       load: "f(1)의 절댓값 40 이하",
       each: () => spread(grid(nonzero(5).filter((s) => s !== 1), nonzero(4), nonzero(6)), "unchanged-by-reflection"),
       count: 9,
+      // 상수항 d만 다른 것(검토 405/407)과 대칭축을 0에 대하여 뒤집은 것(s의 부호)은 같은 문항이다.
+      twin: (s, b) => `${Math.abs(s)}|${b}`,
+      // 기준 3의 «c를 b로 나타낸 식을 쓰지 않았다»는 무엇이 틀리는지 말하지 않는다(검토 405~413).
+      patch: (item) => remark(item, 2, 3, "$c$와 $b$의 관계를 잘못 대입하여 $b$를 틀리게 구했다."),
     }),
   },
   extra: x07Extra,
@@ -658,6 +736,115 @@ function underWrongs(m: number, s: number, a: number): Wrong[] {
   ];
 }
 
+
+/* ── HC10107 독립 검토를 반영하며 더한 것 ── */
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+/** 수 뒤의 목적격 조사(1, 3, 6, 7, 8, 0으로 끝나면 «을») */
+const eul = (k: number) => ([0, 1, 3, 6, 7, 8].includes(Math.abs(k) % 10) ? "을" : "를");
+
+/** undo-a-substitution: f(x+h)의 h를 «빼면», f(x-k)의 k를 «더하면» */
+const shiftSay = (h: number) =>
+  h > 0 ? `식 전체에서 $${h}$${eul(h)} 빼면 된다고 보았다.` : `식 전체에 $${-h}$${eul(-h)} 더하면 된다고 보았다.`;
+const shiftWhy = (item: HighCase, h: number) => rewrong(item, "식 전체에서 수를 빼면 된다고 보았다.", shiftSay(h));
+
+/** values-linked-by-an-identity: «모든 값이 주어진 값과 같다고 보았다»의 범위를 드러낸 말 */
+const allSame = (m: number, N: number) =>
+  `$0$이 되는 값들은 바르게 구했으나 $f(${m})$부터 $f(${N})$까지 모두 주어진 값과 같다고 보았다.`;
+
+/** which-identities: 옳지 않은 줄을 옳다고 볼 때 그 줄에서 저지른 잘못 */
+function badWhy([l]: Row): string {
+  if (/^\(x-\d\)\^2$/.test(l)) return "제곱을 전개할 때 가운데 항을 빠뜨리고 상수항의 부호를 바꾸어";
+  if (/\)\^2$/.test(l)) return "제곱을 전개할 때 가운데 항을 빠뜨려";
+  if (/^\(x\+(\d)\)\(x-\1\)$/.test(l)) return "상수항인 두 수의 곱의 부호를 잘못 보아";
+  if (/^\d\(x/.test(l)) return "괄호 앞의 수를 상수항에 곱하지 않아";
+  if (/^x\(x/.test(l)) return "일차항의 계수를 두 수의 합 대신 곱으로 보아";
+  return "일차항의 계수와 상수항에서 두 수의 합과 곱을 맞바꾸어";
+}
+/** which-identities: 좌변 `l`을 설명 `why`의 잘못대로 펼친 식(검산용 — 좌변의 수를 다시 읽어 따로 계산한다) */
+function mistaken(l: string, why: string): string {
+  const ns = [...l.matchAll(/([+-]?)(\d+)/g)].map((m) => (m[1] === "-" ? -1 : 1) * Number(m[2]));
+  if (why.includes("가운데 항을 빠뜨리고")) return C(1, 0, -(ns[0] * ns[0])).tex; // (x-a)²에서 2ax를 빼고 a²의 부호를 바꿈
+  if (why.includes("가운데 항을")) return C(1, 0, ns[0] * ns[0]).tex; // (x+a)²에서 2ax를 뺌
+  if (why.includes("곱의 부호")) return C(1, 0, -ns[0] * ns[1]).tex; // (x+a)(x-a)의 상수항 -a²의 부호를 바꿈
+  if (why.includes("괄호 앞의 수")) return C(ns[0], ns[1] + ns[2]).tex; // k(x+a)+b에서 a에 k를 곱하지 않음
+  if (why.includes("곱으로")) return C(1, ns[0] * ns[1], 0).tex; // x(x+a)+bx의 일차항을 ab로 봄
+  return C(1, ns[0] * ns[1], ns[0] + ns[1]).tex; // (x+a)(x+b)의 합과 곱을 맞바꿈
+}
+/**
+ * which-identities: `rebox`로 오답 묶음과 차례를 정한 뒤, 옳지 않은 줄을 옳다고 본 까닭을 그 줄의 잘못된 전개로
+ * 적는다. 해설 끝에 결론 줄을 더한다.
+ */
+function boxWithWhy(item: HighCase, rows: readonly Row[]): HighCase {
+  const names = ["ㄱ", "ㄴ", "ㄷ"];
+  const ok = rows.map(([, a, b]) => p(a).eq(p(b)));
+  const boxed = rebox(item, ok, rows);
+  const why = (label: string) => {
+    const s = label.split(", ").map((t) => names.indexOf(t));
+    const yes = [0, 1, 2].filter((i) => s.includes(i) && !ok[i]);
+    const no = [0, 1, 2].filter((i) => !s.includes(i) && ok[i]);
+    const part = [
+      ...yes.map((i) => `${names[i]}은 ${badWhy(rows[i])} 옳다고 보았`),
+      no.length ? `${no.map((i) => names[i]).join(", ")}이 옳은데 옳지 않다고 보았` : "",
+    ].filter(Boolean);
+    return `${part.join("고, ")}다.`;
+  };
+  const truth = names.filter((_, i) => ok[i]).join(", ");
+  return {
+    ...boxed,
+    wrong: (boxed.wrong ?? []).map(([label]) => [label, why(String(label))] as Wrong),
+    steps: [...boxed.steps, `따라서 $x$에 대한 항등식인 것은 ${truth}이다.`],
+  };
+}
+
+/**
+ * natural-number-coefficients: 기준 2 · 3의 부분 점수를 덜 한 상태로, 기준 3의 «오류»를 빠뜨리면 답이 달라지는
+ * 경우(그 c가 한 번만 나오는 b)로 못 박는다. 그런 경우가 없으면(모든 c가 둘씩) c를 a+b로 구한 잘못으로 적는다.
+ * 경우마다 c가 모두 같으면 «두 경우 모두»로 쓴다.
+ */
+function naturalCases(item: HighCase, m: number, s: number): HighCase {
+  const pairs = span(1, s).map((b) => [s - m * b, b]).filter(([a]) => a > 0);
+  const products = pairs.map(([a, b]) => a * b);
+  const once = pairs.find(([a, b]) => products.filter((v) => v === a * b).length === 1);
+  const error = once ? `$b=${once[1]}$인 경우를 빠뜨렸다.` : "$c$를 $ab$ 대신 $a+b$로 구하였다.";
+  let next = remark(remark(item, 2, 1, "일부 경우만 구하였다."), 3, 1, "일부 순서쌍의 곱만 구하였다.");
+  next = remark(next, 3, 3, error);
+  if (new Set(products).size === 1) {
+    const all = pairs.length === 2 ? "두" : `${pairs.length}`;
+    next = remark(next, 3, 0, `${all} 경우 모두 $c=ab=${products[0]}$이다.`);
+  }
+  return next;
+}
+
+/**
+ * root-that-ignores-the-parameter: 셋째 채점 줄이 나머지 한 근을 구한 뒤 완전제곱식으로 고쳐 최솟값까지 이르게
+ * 하고, 채점 줄 밖에 있던 두 줄을 결론 한 줄로 바꾼다.
+ */
+function leastStep(item: HighCase, r: number, g: number, s: number): HighCase {
+  const other = P.coef([1, g, s - r], "k");
+  const h = g / 2;
+  const least = s - r - h * h;
+  const third = item.steps[2];
+  if (typeof third === "string") throw Error("root-that-ignores-the-parameter 기준 3");
+  const square = `(k${sgn(h)})^2${least ? sgn(least) : ""}`;
+  const next: [string, string, string, string] = [
+    `${third[0]} 완전제곱식을 이용하여 고치면 $${other.tex}=${square}$이고, $(k${sgn(h)})^2$은 $0$ 이상이므로 나머지 한 근은 $k=${-h}$일 때 최소이고, 최솟값은 $${least}$이다.`,
+    "나머지 한 근을 $k$의 식으로 나타내었으나 최솟값을 구하지 않았다.",
+    `좌변을 $x${sgn(-r)}$로 직접 나누어 몫에서 나머지 한 근을 구한 뒤 완전제곱식으로 고쳐도 된다.`,
+    `완전제곱식으로 고칠 때 $${h * h}$${eul(h * h)} 빼지 않아 최솟값을 $${s - r}$로 구하였다.`,
+  ];
+  const [p0, p1] = item.steps;
+  return {
+    ...item,
+    steps: [
+      "$x=p$가 실수 $k$의 값에 관계없이 근이므로, $x=p$를 대입한 등식은 $k$에 대한 항등식이다.",
+      p0,
+      p1,
+      next,
+      `따라서 나머지 한 근의 최솟값은 $${least}$이다.`,
+    ],
+  };
+}
 
 /** which-identities의 좌변을 펼친 글(검산 쪽 도구로) */
 function expand(l: string): string {

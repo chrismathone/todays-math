@@ -63,6 +63,25 @@ const tail = (k: number, letter: string) => {
   return t.startsWith("-") ? t : `+${t}`;
 };
 const isInt = (v: number) => Number.isInteger(v) && Number.isFinite(v);
+/**
+ * fixed-point-for-all-k: 두 식 ax+cy+e=0, bx+dy+f=0에서 x를 없애는 과정의 글. 첫째 식에 |b|를, 둘째 식에 a를
+ * 곱하여(b가 음수이면 더하고, 양수이면 빼어) x를 없앤 뒤 y를 구한다. 1을 곱하는 말은 적지 않는다.
+ */
+function eliminate(a: number, c: number, e: number, b: number, d: number, f: number, y: number): string {
+  const gcd = (s: number, t: number): number => (t ? gcd(t, s % t) : Math.abs(s));
+  const g = gcd(a, Math.abs(b));
+  const [m, n1] = [Math.abs(b) / g, a / g];
+  const sign = b > 0 ? -1 : 1;
+  const ys = m * c + sign * n1 * d;
+  const cs = m * e + sign * n1 * f;
+  const josa = (k: number) => ([0, 1, 3, 6, 7, 8].includes(k % 10) ? "을" : "를");
+  const muls = [
+    m !== 1 ? `첫째 식의 양변에 $${m}$${josa(m)}` : "",
+    n1 !== 1 ? `둘째 식의 양변에 $${n1}$${josa(n1)}` : "",
+  ].filter(Boolean);
+  const how = muls.length ? `${muls.join(", ")} 곱하여 두 식을 변끼리 ${b > 0 ? "빼면" : "더하면"}` : `두 식을 변끼리 ${b > 0 ? "빼면" : "더하면"}`;
+  return `${how} $x$가 없어져 $${Y.times(ys).plus(cs).tex}=0$이므로 $y=${y}$이다.`;
+}
 /** 앞의 서로 다른 네 오답이 모두 정수이고 정답과 다른가 */
 function fourDistinct(answer: number, wrong: readonly Wrong[]): boolean {
   const seen = new Set<number>([answer]);
@@ -276,23 +295,24 @@ export const x07Extra: readonly HighSpec[] = [
   }),
 
   /* ── 기본 · 단답형 ──
-   * 새로운 것: 전개하지 않고 x=1, x=-1을 대입한 두 값으로 홀수 차수의 계수의 합을 구한다. 공개한 기본 단답형은
-   * 계수가 모두 0인 항등식(all-coefficients-zero)과 값이 일정한 식(value-does-not-change)이다. */
+   * 새로운 것: 전개하지 않고 x=1, x=0을 대입한 두 값으로 상수항을 뺀 계수의 합을 구한다. 공개한 기본 단답형은
+   * 계수가 모두 0인 항등식(all-coefficients-zero)과 값이 일정한 식(value-does-not-change)이다.
+   * (검토 반영: 처음 판의 «홀수 차수의 계수의 합»(x=1, x=-1을 대입해 두 식을 뺌)은 기본보다 어려웠다.) */
   spec<[number, number, number]>({
     key: "odd-coefficient-sum",
     format: "단답형",
     difficulty: "기본",
-    title: "홀수 차수의 항의 계수의 합",
+    title: "상수항을 뺀 계수의 합",
     ability: "understanding",
-    plan: "전개한 식을 계수 문자로 놓은 항등식에 x=1, x=-1을 대입하여 두 식을 뺀다.",
-    why: "모든 계수의 합과 부호가 번갈아 바뀐 합이 무엇을 나타내는지 알아야 한다.",
+    plan: "전개한 식을 계수 문자로 놓은 항등식에 x=1, x=0을 대입하여 모든 계수의 합과 상수항을 구한다.",
+    why: "x=1을 대입한 값이 모든 계수의 합이고 x=0을 대입한 값이 상수항임을 알아야 한다.",
     concepts: [1, 2],
     pre: [VALUE, EXPAND],
-    prompt: "다항식 $(@)^@$을 전개한 식에서 홀수 차수의 항의 계수의 합을 구하시오.",
+    prompt: "다항식 $(@)^@$을 전개한 식에서 상수항을 제외한 모든 항의 계수의 합을 구하시오.",
     args: [],
     more: {
       domain: "(x²+px+q)ⁿ에서 p, q는 절댓값 1~3, n은 3~5",
-      when: "x=1, x=-1에서의 값이 같으면 답이 0이 되어 뺀다.",
+      when: "x=1에서의 값이 상수항과 같으면 답이 0이 되어 뺀다. x=1에서의 값이 0이면 «0-…»가 생겨 뺀다.",
       branch: "상수항이 양수 / 음수",
       load: "대입한 값의 절댓값 256 이하",
       each: () =>
@@ -302,37 +322,35 @@ export const x07Extra: readonly HighSpec[] = [
           number,
         ][],
       test(p, q, e) {
-        const [f1, f2] = [(1 + p + q) ** e, (1 - p + q) ** e];
-        if (Math.abs(f1) > 256 || Math.abs(f2) > 256) return "값이 큼";
-        if (f1 === f2) return "답이 0";
-        if (!f1 || !f2) return "대입한 값이 0(«256-0»이 생김)";
+        const [f1, f0] = [(1 + p + q) ** e, q ** e];
+        if (Math.abs(f1) > 256 || Math.abs(f0) > 256) return "값이 큼";
+        if (f1 === f0) return "답이 0";
+        if (!f1) return "x=1에서의 값이 0";
         return false;
       },
       count: 10,
-      // x를 -x로 바꾸면 두 대입값이 서로 바뀐다.
-      twin: (p, q, e) =>
-        `${e}|${[(1 + p + q) ** e, (1 - p + q) ** e].sort((s, t) => s - t)}`,
+      twin: (p, q, e) => `${e}|${1 + p + q}|${q}`,
     },
     make(p, q, e) {
       const base = X.pow(2).plus(X.times(p)).plus(q);
-      const [f1, f2] = [(1 + p + q) ** e, (1 - p + q) ** e];
+      const [f1, f0] = [(1 + p + q) ** e, q ** e];
       const top = 2 * e;
       return {
         branch: q > 0 ? "상수항이 양수" : "상수항이 음수",
         slots: [base.tex, e],
-        answer: `$${(f1 - f2) / 2}$`,
+        answer: `$${f1 - f0}$`,
         steps: [
           `$(${base.tex})^${e}=a_{${top}}x^{${top}}+a_{${top - 1}}x^{${top - 1}}+\\cdots+a_1x+a_0$으로 놓으면 이 등식은 $x$에 대한 항등식이다.`,
-          `$x=1$을 대입하면 $a_{${top}}+a_{${top - 1}}+\\cdots+a_1+a_0=(1${sgn(p)}${sgn(q)})^${e}=${f1}$이다.`,
-          `$x=-1$을 대입하면 $a_{${top}}-a_{${top - 1}}+\\cdots-a_1+a_0=(1${sgn(-p)}${sgn(q)})^${e}=${f2}$이다.`,
-          `두 식을 변끼리 빼면 홀수 차수의 항의 계수의 합의 $2$배가 $${f1}-${wrap(f2)}=${f1 - f2}$이므로 구하는 값은 $${(f1 - f2) / 2}$이다.`,
+          `$x=1$을 대입하면 모든 계수의 합은 $a_{${top}}+a_{${top - 1}}+\\cdots+a_1+a_0=(1${sgn(p)}${sgn(q)})^${e}=${f1}$이다.`,
+          `$x=0$을 대입하면 상수항은 $a_0=${wrap(q)}^${e}=${f0}$이다.`,
+          `따라서 상수항을 제외한 모든 항의 계수의 합은 $${f1}-${wrap(f0)}=${f1 - f0}$이다.`,
         ],
       };
     },
     check([b, e]) {
       const f = power(E(b), Number(e));
-      const [f1, f2] = [at(f, "x", 1), at(f, "x", -1)];
-      return res((f1 - f2) / 2, [f1, f2]);
+      const [f1, f0] = [at(f, "x", 1), at(f, "x", 0)];
+      return res(f1 - f0, [f1, f0]);
     },
   }),
 
@@ -406,7 +424,7 @@ export const x07Extra: readonly HighSpec[] = [
             `$k$의 계수만 $0$으로 놓았다.`,
           ],
           [
-            `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다.`,
+            `두 식을 연립한다. ${eliminate(a, c, e, b, d, f, y)} 이를 첫째 식에 대입하면 $${X.times(a).plus(c * y + e).tex}=0$이므로 $x=${x}$이다.`,
             `$x$, $y$ 가운데 하나만 구하였다.`,
             `한 식을 한 문자에 대하여 풀어 다른 식에 대입해도 된다.`,
             `연립할 때 한 식의 상수항을 이항하면서 부호를 바꾸지 않았다.`,
@@ -581,6 +599,8 @@ export const x07Extra: readonly HighSpec[] = [
         const [b, c] = [2 * m * h + p, m * h * h + p * h + q];
         if (!b || !c) return "계수가 0";
         if (Math.abs(c) > 60) return "값이 큼";
+        // 답의 수가 발문에 이미 적힌 수(좌변의 상수항 · x²의 계수)와 같으면 풀지 않고 맞힐 수 있다.
+        if (c === q || b === m) return "답이 발문의 수와 같음";
         return false;
       },
       count: 10,
@@ -596,8 +616,10 @@ export const x07Extra: readonly HighSpec[] = [
         if (!right.eq(T.pow(2).times(m).plus(T.times(b)).plus(c))) return "t로 바꾼 식이 다름";
         // 오류(x=t-h를 대입)는 다른 b, c를 낸다.
         if (wrong.at("t", 1).n === b && wrong.at("t", 0).n === c) return "오류가 정답을 냄";
-        // 대안(x=h를 대입)은 c를 준다.
-        if (lhs.put("x", h).n !== c) return "대안의 c가 다름";
+        // 대안(우변을 x로 전개해 비교)도 같은 b, c를 준다: b-2mh=p, mh²-bh+c=q
+        if (b - 2 * m * h !== p || m * h * h - b * h + c !== q) return "대안의 b, c가 다름";
+        // 오류(b를 처음 식의 x의 계수 p로 봄)는 정답이 아니다(b≠p는 h≠0에서 성립).
+        if (p === b) return "오류가 정답을 냄";
         return false;
       },
     },
@@ -606,6 +628,13 @@ export const x07Extra: readonly HighSpec[] = [
       const [b, c] = [2 * m * h + p, m * h * h + p * h + q];
       const shifted = lhs.put("x", T.plus(h));
       const xh = X.minus(h).tex;
+      // 좌변에 x=t+h를 대입한 그대로의 식(전개하기 전)
+      const th = `(t${sgn(h)})`;
+      const pTerm = p === 1 ? `+${th}` : p === -1 ? `-${th}` : `${sgn(p)}${th}`;
+      const put0 = `${lead(m)}${th}^2${pTerm}${sgn(q)}`;
+      // 우변을 x에 대하여 전개했을 때 x의 계수와 상수항(b, c를 문자로 둔 채)
+      const xCoef = `b${sgn(-2 * m * h)}`;
+      const xConst = `${m * h * h}${tail(-h, "b")}+c`;
       return {
         branch: h > 0 ? "옮기는 수 h가 양수" : "옮기는 수 h가 음수",
         slots: [lhs.tex, m, xh, xh],
@@ -613,7 +642,7 @@ export const x07Extra: readonly HighSpec[] = [
         steps: [
           `두 변의 꼴을 같게 하려고 좌변을 $${xh}$에 대한 식으로 고친다.`,
           [
-            `$${xh}=t$로 놓으면 $x=t${sgn(h)}$이므로 좌변은 $${shifted.tex}$가 된다.`,
+            `$${xh}=t$로 놓으면 $x=t${sgn(h)}$이므로 좌변에 대입하면 $${put0}$이고, 이를 전개하면 $${shifted.tex}$가 된다.`,
             `$x=t${sgn(h)}$를 좌변에 대입하였으나 전개하지 않았다.`,
             `우변을 $x$에 대하여 전개하여 양변의 계수를 차례로 비교해도 된다.`,
             `$x=t${sgn(-h)}$를 대입하였다.`,
@@ -621,7 +650,7 @@ export const x07Extra: readonly HighSpec[] = [
           [
             `우변은 $${m}t^2+bt+c$이므로 양변의 $t$의 계수와 상수항을 비교하면 $b=${b}$, $c=${c}$이다.`,
             `$b$, $c$ 가운데 하나만 바르게 비교하였다.`,
-            `$x=${h}$를 대입하여 $c=${c}$를 먼저 구한 뒤 $t$의 계수를 비교해도 된다.`,
+            `우변을 $x$에 대하여 전개하여 양변의 $x$의 계수와 상수항을 비교한 $${xCoef}=${p}$, $${xConst}=${q}$에서 $b=${b}$, $c=${c}$를 구해도 된다.`,
             `$b$를 $t$의 계수가 아니라 처음 식의 $x$의 계수 $${p}$로 보았다.`,
           ],
           `이때 $t^2$의 계수는 양변 모두 $${m}$으로 같다.`,
@@ -870,7 +899,10 @@ export const x07Extra: readonly HighSpec[] = [
             `$f(x)$의 차수를 $n$, 최고차항을 $px^n$이라 할 때 $n\\geq 3$이면 양변의 $x^n$의 계수는 $${r}^np$와 $${re}p$인데 $${r}^n\\neq ${re}$이므로 $p=0$이 되어 모순이다. 따라서 $f(x)$의 차수는 $2$ 이하이다.`,
             `최고차항의 계수를 비교하려 하였으나 차수를 정하지 못했다.`,
             `$3$차 이상인 항 $px^n$마다 양변의 계수를 비교하여 $(${r}^n-${re})p=0$, 곧 $p=0$임을 보여도 된다.`,
-            `우변이 이차식이 아니라고 보아 $f(x)$를 일차식으로 놓았다.`,
+            // 일차항이 정해지지 않는 갈래는 우변에 이차항이 있어 «일차식으로 놓음»이 일어나지 않는다(검토 235 · 237 …).
+            linear
+              ? `차수를 따지지 않고 우변에 이차항이 있다는 것만으로 $f(x)$를 이차식으로 놓았다.`
+              : `우변이 이차식이 아니라고 보아 $f(x)$를 일차식으로 놓았다.`,
           ],
           [
             `$f(x)=ax^2+bx+c$로 놓으면 $f(${r}x)-${re}f(x)=${diff.tex}$이다.`,
@@ -1023,7 +1055,7 @@ export const x07Extra: readonly HighSpec[] = [
         slots: [r.tex, d, k],
         answer: `$${v}$`,
         steps: [
-          `$f(x)$의 차수를 $n$이라 하면 $f(x+1)-f(x-1)$에서 $x^n$의 항은 지워지고 $x^{n-1}$의 항은 남으므로 $n-1=2$, 곧 $n=3$이다.`,
+          `$f(x)$의 차수를 $n$, 최고차항을 $px^n$이라 하면 $f(x+1)-f(x-1)$에서 $x^n$의 항은 지워지고 $x^{n-1}$의 계수는 $2np\\neq 0$이어서 남으므로 $n-1=2$, 곧 $n=3$이다.`,
           `$f(0)=${d}$이므로 $f(x)=ax^3+bx^2+cx${sgn(d)}$로 놓으면 $f(x+1)-f(x-1)=6ax^2+4bx+2a+2c$이다.`,
           `계수를 비교하면 $6a=${6 * a}$, $4b=${4 * b}$, $2a+2c=${2 * a + 2 * c}$이므로 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
           `따라서 $f(x)=${f.tex}$이고 $f(${k})=${v}$이다.`,
@@ -1043,7 +1075,9 @@ export const x07Extra: readonly HighSpec[] = [
   /* ── 심화중 · 서술형 ──
    * 새로운 것: k의 이차식이라 조건이 셋이고 미지수 x, y는 둘이다. 두 조건으로 x, y를 구한 뒤 남은 조건이 성립하도록
    * 상수 a를 정한다(조건 해석 둘: k에 대한 항등식 · 해가 존재할 조건). 공개한 심화중 서술형은 세 값이면 충분함과 매개변수에
-   * 관계없는 근이다. */
+   * 관계없는 근이다.
+   * 검토 반영: 처음 판은 발문이 이미 k에 대하여 정리되어 있어 심화중보다 쉬웠다. 발문을 x, y에 대하여 묶은 꼴로 주어
+   * k에 대하여 다시 정리하는 단계를 더한다. */
   spec<[number, number, number, number, number, number, number]>({
     key: "consistent-fixed-point",
     format: "서술형",
@@ -1055,7 +1089,7 @@ export const x07Extra: readonly HighSpec[] = [
     concepts: [1, 4],
     pre: [SYSTEM],
     prompt:
-      "등식 $k^2(@)+k(@)+(@)=0$이 실수 $k$의 값에 관계없이 항상 성립하도록 하는 실수 $x$, $y$가 존재할 때, 상수 $a$의 값과 그때의 $x$, $y$의 값을 구하고, 그 과정을 서술하시오.",
+      "등식 $(@)x+(@)y+@=0$이 실수 $k$의 값에 관계없이 항상 성립하도록 하는 실수 $x$, $y$가 존재할 때, 상수 $a$의 값과 그때의 $x$, $y$의 값을 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
       domain: "k²의 계수 px+qy+a(p는 1, 2), k의 계수 x+sy+u, 상수항 vx+wy+z(q, s, w는 절댓값 1~3, v는 ±1, ±2, 해 x, y는 절댓값 1~3)",
@@ -1098,15 +1132,20 @@ export const x07Extra: readonly HighSpec[] = [
       const l1 = `${X.times(p).plus(Y.times(q)).tex}+a`;
       const l2 = X.plus(Y.times(s)).plus(u);
       const l3 = X.times(v).plus(Y.times(w)).plus(z);
+      // 발문은 x, y에 대하여 묶은 꼴: x의 계수 pk²+k+v, y의 계수 qk²+sk+w, 상수항 ak²+uk+z
+      const K = L("k");
+      const xs = K.pow(2).times(p).plus(K).plus(v).tex;
+      const ys = K.pow(2).times(q).plus(K.times(s)).plus(w).tex;
+      const cs = `ak^2${tail(u, "k")}${sgn(z)}`;
       return {
         branch: a > 0 ? "a가 양수" : "a가 음수",
-        slots: [l1, l2.tex, l3.tex],
+        slots: [xs, ys, cs],
         answer: `$a=${a}$, $x=${x}$, $y=${y}$`,
         steps: [
           `$x$, $y$를 상수처럼 보면 주어진 등식은 $k$에 대한 항등식이다.`,
           [
-            `좌변은 $k$에 대한 이차식이고 모든 실수 $k$에 대하여 값이 $0$이므로 $${l1}=0$, $${l2.tex}=0$, $${l3.tex}=0$이다.`,
-            `세 식 가운데 일부만 세웠다.`,
+            `좌변을 $k$에 대하여 정리하면 $(${l1})k^2+(${l2.tex})k+(${l3.tex})=0$이다. 이 식이 $k$에 대한 항등식이므로 $k^2$, $k$의 계수와 상수항이 모두 $0$이다. 곧 $${l1}=0$, $${l2.tex}=0$, $${l3.tex}=0$이다.`,
+            `좌변을 $k$에 대하여 정리하였으나 세 식 가운데 일부만 세웠다.`,
             `$k$에 서로 다른 세 수를 대입하여 얻은 세 식을 써도 된다.`,
             `$k$에 대한 항등식이 아니라 $x$에 대한 항등식으로 보고 $x$의 계수를 $0$으로 놓았다.`,
           ],
@@ -1127,7 +1166,8 @@ export const x07Extra: readonly HighSpec[] = [
       };
     },
     check([s1, s2, s3]) {
-      const sum = plus(plus(times(E("k^2"), E(s1)), times(E("k"), E(s2))), E(s3));
+      const sum = plus(plus(times(E(s1), E("x")), times(E(s2), E("y"))), E(s3));
+      need(degree(sum, "k") === 2, "k에 대한 이차식이 아님");
       const [c0, c1, c2] = identity(sum, "k");
       const [x, y] = ints([c1, c0], ["x", "y"]);
       const [a] = ints([put(put(c2, "x", x), "y", y)], ["a"]);
@@ -1298,19 +1338,21 @@ export const x07Extra: readonly HighSpec[] = [
 
   /* ── 심화상 · 객관식 ──
    * 새로운 것: f(x)와 f(1-x)가 짝을 이루어, x=k와 x=1-k를 함께 대입한 두 식에서 f(1-k)를 없앤다. 없앨 때 곱하는
-   * 수가 x의 값이다. 공개한 x를 -x로 바꾸는 단답형(replace-x-by-minus-x)은 짝이 -x이고 계수가 상수이다. */
+   * 수가 x의 값이다. 공개한 x를 -x로 바꾸는 단답형(replace-x-by-minus-x)은 짝이 -x이고 계수가 상수이다.
+   * 검토 반영: 처음 판은 짝 대입 하나로 끝나 심화상보다 쉬웠다. 우변의 최고차항의 계수를 상수 a로 두고 f(1)의 값을
+   * 주어, x=0과 x=1을 대입하여 a를 먼저 정하게 한다(조건 해석 둘: a를 정하는 짝 · f(2)를 정하는 짝). */
   spec<Mirror>({
     key: "x-and-one-minus-x",
     format: "객관식",
     difficulty: "심화상",
     title: "f(x)와 xf(1-x)가 엮인 항등식",
     ability: "problem_solving",
-    plan: "x=k와 x=1-k를 대입한 두 식을 세우고, 둘째 식에 k를 곱해 빼서 f(1-k)를 없앤다.",
-    why: "짝이 되는 두 값을 찾아야 하고, 없앨 때 곱하는 수가 상수가 아니라 대입한 값이라 계수가 1-k+k²이 된다.",
+    plan: "x=0, x=1을 대입하여 상수 a를 정하고, x=k와 x=1-k를 대입한 두 식에서 둘째 식에 k를 곱해 빼서 f(1-k)를 없앤다.",
+    why: "짝이 되는 두 값을 두 번 찾아야 하고, 없앨 때 곱하는 수가 상수가 아니라 대입한 값이라 계수가 1-k+k²이 된다.",
     concepts: [1, 2],
     pre: [VALUE, SYSTEM],
     prompt:
-      "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(x)+xf(1-x)=@$를 만족시킬 때, $f(@)$의 값은?",
+      "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(x)+xf(1-x)=@$를 만족시키고 $f(1)=@$일 때, $f(@)$의 값은? (단, $a$는 상수이다.)",
     args: [],
     more: {
       domain:
@@ -1322,6 +1364,10 @@ export const x07Extra: readonly HighSpec[] = [
       test(al, be, ga, k) {
         const f = X.pow(2).times(al).plus(X.times(be)).plus(ga);
         if (!fourDistinct(f.put("x", k).n, mirrorWrong([al, be, ga, k]))) return "오답이 넷이 아님";
+        // f(1)이 발문의 다른 수(묻는 자리 · 우변의 수)와 같으면 a를 정하는 식이 그 수를 되풀이한다.
+        if (f.put("x", 1).n === f.put("x", k).n) return "f(1)이 정답과 같음";
+        // x=1을 대입한 우변 a+(β+2γ)에서 더하는 수가 0이면 «a+0»이 생긴다.
+        if (be + 2 * ga === 0) return "a에 더하는 수가 0";
         return false;
       },
       count: 10,
@@ -1340,11 +1386,18 @@ export const x07Extra: readonly HighSpec[] = [
       const v = al * k * k + be * k + ga;
       const j = 1 - k;
       const mul = (m: number) => (m === 1 ? "+" : m === -1 ? "-" : sgn(m));
+      // 우변의 최고차항의 계수(= f의 최고차항의 계수 α)를 a로 둔다.
+      const rest = r.minus(X.pow(3).times(al));
+      const shown = `ax^3${rest.tex.startsWith("-") ? "" : "+"}${rest.tex}`;
+      const [r0, rest1, f1] = [r.put("x", 0).n, rest.put("x", 1).n, al + be + ga];
       return {
         branch: al > 0 ? "f(x)의 최고차항의 계수가 양수" : "f(x)의 최고차항의 계수가 음수",
-        slots: [r.tex, k],
+        slots: [shown, f1, k],
         answer: `$${v}$`,
         steps: [
+          `$x=0$을 대입하면 $f(0)=${r0}$이다.`,
+          `$x=1$을 대입하면 $f(1)+f(0)=a${sgn(rest1)}$이고, $f(1)=${f1}$이므로 $${f1 + r0}=a${sgn(rest1)}$에서 $a=${al}$이다.`,
+          `따라서 주어진 등식의 우변은 $${r.tex}$이다.`,
           `$x=${k}$를 대입하면 $f(${k})${mul(k)}f(${j})=${rk}$이다.`,
           `$x=${j}$을 대입하면 $f(${j})${mul(j)}f(${k})=${rj}$이다.`,
           `둘째 식의 양변에 $${k}$를 곱하여 첫째 식에서 빼면 $f(${j})$가 없어져 $${co(1 - k + k * k, "f")}(${k})=${rk}-${wrap(k * rj)}$이다.`,
@@ -1353,15 +1406,17 @@ export const x07Extra: readonly HighSpec[] = [
         wrong: mirrorWrong([al, be, ga, k]),
       };
     },
-    check([r, k]) {
-      const g = E(r);
-      need(degree(g) === 3, "삼차식이 아님");
-      // 차수로 f(x)가 이차식임을 정하고 계수를 비교하는 다른 길로 푼다.
+    check([r, f1, k]) {
+      const g0 = E(r);
+      need(degree(g0, "x") === 3, "삼차식이 아님");
+      // 차수로 f(x)가 이차식임을 정하고 계수를 비교하는 다른 길로 푼다. a도 함께 미지수로 둔다.
       const f = E("px^2+qx+s");
       const lhs = plus(f, times(E("x"), put(f, "x", E("1-x"))));
-      const [p, q, s] = ints(identity(minus(lhs, g)).filter((t) => !isNil(t)), ["p", "q", "s"]);
+      const rows = [...identity(minus(lhs, g0), "x").filter((t) => !isNil(t)), minus(put(f, "x", 1), E(f1))];
+      const [p, q, s, a] = ints(rows, ["p", "q", "s", "a"]);
+      const g = put(g0, "a", a);
       const kk = Number(k);
-      return res(p * kk * kk + q * kk + s, [at(g, "x", kk), at(g, "x", 1 - kk)]);
+      return res(p * kk * kk + q * kk + s, [eq("a", a)], [at(g, "x", kk), at(g, "x", 1 - kk)]);
     },
   }),
 
@@ -1463,12 +1518,17 @@ export const x07Extra: readonly HighSpec[] = [
         number,
       ][],
       test(a, b, _c, t) {
-        return !(a * t * t + b * t) && "«0+f(0)»이 생김";
+        const g = (z: number) => a * z * z + b * z;
+        if (!g(t)) return "«0+f(0)»이 생김";
+        // 함숫값의 자리를 옮겨도 ax²+bx의 값이 같으면 그 자리가 답에 닿지 않는다(변조 시험).
+        if ([t + 1, t - 1, -t].some((z) => z && g(z) === g(t))) return "자리를 옮겨도 같은 값";
+        return false;
       },
       count: 10,
-      // x를 -x로 바꾸면 (b, t)가 (-b, -t)가 된다.
-      // f를 -f로 바꾸면 (a, b, c)의 부호가 함께 바뀐다.
-      twin: (a, b, c) => `${Math.abs(a)}|${Math.abs(b)}|${Math.sign(a) * c}`,
+      // x를 -x로 바꾸면 (b, t)가 (-b, -t)가 된다. f를 -f로 바꾸면 (a, b, c)의 부호가 함께 바뀐다.
+      // c는 우변에 나타나지 않고 함숫값으로만 정해지므로, 우변의 부호만 다른 짝(검토 395/397 · 401/402)이 c만 다른
+      // 같은 문항이 된다. 우변을 정하는 |a|, |b|로 가른다.
+      twin: (a, b) => `${Math.abs(a)}|${Math.abs(b)}`,
       audit(a, b, c) {
         const f = X.pow(2).times(a).plus(X.times(b)).plus(c);
         const rhs = f.put("x", X.plus(Y)).minus(f.put("x", X.minus(Y)));

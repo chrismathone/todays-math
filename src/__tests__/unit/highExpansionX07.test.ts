@@ -5,12 +5,17 @@
  */
 import { describe, expect, it } from "vitest";
 import { highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
+import { x07 } from "@/lib/examStudy/families/high/common1/x07";
 import { x07Extra } from "@/lib/examStudy/families/high/common1/x07extra";
 
 const LESSON = "HC10107";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
 const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
 const sizeOf = (f: (typeof v1)[number]) => (f.paramDomain.kind === "finite" ? f.paramDomain.size : 0);
+const items = (part: string) =>
+  wide
+    .filter((f) => f.id.includes(part))
+    .flatMap((f) => Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v)));
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const HC10107_CELLS = {
@@ -20,18 +25,41 @@ const HC10107_CELLS = {
   "응용 객관식": 38,
   "응용 단답형": 38,
   "응용 서술형": 38,
-  "심화하 객관식": 38,
-  "심화하 단답형": 38,
-  "심화하 서술형": 38,
-  "심화중 객관식": 38,
-  "심화중 단답형": 38,
+  // 검토: 늘린 cyclic-coefficients · square-of-a-quadratic이 표시보다 쉬워 9에서 3으로 줄였다.
+  "심화하 객관식": 26,
+  // 검토: 늘린 product-of-two-letter-factors가 표시보다 쉬워 9에서 3으로 줄였다.
+  "심화하 단답형": 32,
+  // 검토: 늘린 unchanged-by-minus-x가 표시보다 쉬워 9에서 3으로 줄였다.
+  "심화하 서술형": 32,
+  // 검토: constant-under-a-condition은 서로 다른 문항이 m마다 하나뿐이라 9에서 5로 줄였다.
+  "심화중 객관식": 34,
+  // 검토: 늘린 sum-rule-with-cross-term이 표시보다 쉬워 9에서 3으로 줄였다.
+  "심화중 단답형": 32,
   // 새 구조 둘(consistent-fixed-point · product-with-reflection) + 공개 유형 하나
   "심화중 서술형": 39,
-  "심화상 객관식": 39,
+  // 검토: values-linked-by-an-identity는 합이 K의 배수라 서로 다른 문항이 (m, N)마다 하나뿐이어서 9에서 3으로 줄였다.
+  "심화상 객관식": 33,
   "심화상 단답형": 38,
   // 공개 유형 하나(unchanged-by-reflection)만 늘릴 수 있고 새 구조는 하나 — 둘째 후보는 다른 칸과 판단이 같아 뺐다
   "심화상 서술형": 29,
 };
+
+/** 검토가 «사실상 같은 문항»이라 한 짝(배수 · 평행이동 · x의 부호 · 더하는 상수 · 묻는 값만 다름) */
+const SAME: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
+  ["all-coefficients-zero", [2, 3], [-2, -3]],
+  ["value-does-not-change", [3, 2, 4], [-3, 2, 4]],
+  ["holds-at-two-values-only", [1, 2, 3, -1, 4], [1, 2, 3, 5, 3]],
+  ["two-ways-to-find-constants", [2, -8, -1], [2, -8, 1]],
+  ["constant-ratio", [3, 2, 4], [3, -2, -4]],
+  ["replace-x-by-minus-x", [2, 1, 2, 3, 2], [2, 1, -2, 5, 3]],
+  ["constant-under-a-condition", [4, 1, 2], [4, -3, -1]],
+  ["values-linked-by-an-identity", [3, 2, 7], [3, -4, 7]],
+  ["square-equals-multiple-plus-quartic", [2, 1, 3, 1], [2, -1, 3, 2]],
+  ["reversed-coefficients", [1, 2, 3, -2], [2, 4, 6, 3]],
+  ["reversed-coefficients", [1, 2, 3, -2], [1, -2, 3, 3]],
+  ["unchanged-by-reflection", [2, 3, 1], [2, 3, 5]],
+  ["unchanged-by-reflection", [2, 3, 1], [-2, 3, 1]],
+];
 
 describe("HC10107 확장 판", () => {
   it("칸마다의 문항 수는 보고서의 표와 같다", () => {
@@ -62,6 +90,49 @@ describe("HC10107 확장 판", () => {
           expect(gap, `${f.id} ${v} ${values}`).toBeLessThanOrEqual(12);
         }
       }
+    }
+  });
+  it("검토가 같은 문항이라 한 짝은 twin 열쇠가 같다(늘린 문항끼리 · 공개 문항과의 사이 모두에 쓰인다)", () => {
+    type Twin = (...args: readonly unknown[]) => unknown;
+    for (const [key, a, b] of SAME) {
+      const twin = (x07.more as unknown as Record<string, { twin?: Twin }>)[key]?.twin;
+      expect(twin, key).toBeDefined();
+      expect(JSON.stringify(twin!(...a)), key).toBe(JSON.stringify(twin!(...b)));
+    }
+    const eq = (x07Extra.find((s) => s.key === "equal-arguments")!.more as unknown as { twin: Twin }).twin;
+    expect(eq(3, -1, 3, 2)).toEqual(eq(-3, 1, 3, 2));
+  });
+  it("발문에 준 식이 정답이거나 답이 수와 관계없이 같은 문항은 만들지 않는다", () => {
+    // 빈칸의 식이 발문의 괄호와 같다(검토 1 · 7).
+    for (const d of items("fill-the-blank~2")) {
+      const blank = String(d.answer).match(/\$(x[+-]\d+)\$/)?.[1] ?? "";
+      expect(d.content.includes(`(${blank})`), d.content).toBe(false);
+    }
+    // 묻는 값이 x=0이면 두 상수항이 그대로 답이다(검토 67 · 69 · 70 · 73).
+    for (const d of items("holds-at-two-values-only~2")) expect(d.content).not.toContain("$x=0$일 때의 좌변");
+    // m=-1이면 답이 늘 0이다(검토 253 · 258). 답이 모두 서로 다르다.
+    const under = items("constant-under-a-condition~2").map((d) => String(d.answer));
+    expect(under.length).toBeGreaterThan(0);
+    for (const d of items("constant-under-a-condition~2")) expect(d.content).not.toMatch(/x-y=/);
+  });
+  it("f(x-k)의 오답 설명은 «k를 더하면», f(x+k)는 «k를 빼면»이다(검토 95④ 등)", () => {
+    const f = wide.find((g) => g.id.includes("undo-a-substitution~2"))!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const d = f.generate(0, v);
+      const minus = /f\(x-(\d+)\)/.exec(d.content);
+      const note = JSON.stringify([...f.high.notes.values()][v]?.distractors);
+      if (minus) {
+        expect(note, d.content).toContain(`식 전체에 $${minus[1]}$`);
+        expect(note, d.content).not.toContain("빼면 된다고");
+      } else {
+        expect(note, d.content).not.toContain("더하면 된다고");
+      }
+    }
+  });
+  it("consistent-fixed-point의 첫 기준은 «k에 대한 항등식이므로 계수와 상수항이 모두 0»이다(검토 309~318)", () => {
+    for (const d of items("consistent-fixed-point")) {
+      expect(d.solution).toContain("$k$에 대한 항등식이므로 $k^2$, $k$의 계수와 상수항이 모두 $0$이다");
+      expect(d.solution).not.toContain("$k$에 대한 이차식이고");
     }
   });
 });
