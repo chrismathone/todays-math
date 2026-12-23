@@ -62,7 +62,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = vi.fn();
 });
 
-describe("오락실 검사표", () => {
+describe("학습실 검사표", () => {
   it("한 날만 ○ 이고, 안 한 날은 빈 칸이다", async () => {
     render(<ArcadeCheckSheet source={source} />);
     const table = await screen.findByRole("table", { name: "검사표" });

@@ -93,7 +93,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => {
+describe("학습실의 준비, 확정 전이와 이 기기의 효과음", () => {
   it("덮개에서 답 키를 무시하고 첫 문제의 포커스와 연속 판정을 시작 순간에 맞춘다", () => {
     mount();
     fireEvent.click(button("참·거짓 가리기 시작"));

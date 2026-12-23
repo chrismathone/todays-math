@@ -70,7 +70,7 @@ const roundsOf = (days: readonly { rounds: number }[]) =>
 const scopeLabel = (scope: string) => scope.replace(/::(\d+\. )?/, " ");
 const unique = (values: readonly string[]) => [...new Set(values)];
 
-/** 오락실 검사표 — 영어 듣기 «검사표»와 같은 표(`check-sheet`). 숙제가 아니므로 «안 함»(X)은 없다. */
+/** 학습실 검사표 — 영어 듣기 «검사표»와 같은 표(`check-sheet`). 숙제가 아니므로 «안 함»(X)은 없다. */
 export function ArcadeCheckSheet({
   branchId,
   source: given,

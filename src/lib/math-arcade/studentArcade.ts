@@ -28,7 +28,7 @@ import type { WeakKinds } from "./weak";
 /** 다시 볼 유형을 세는 데 읽는 그 단원의 최근 판 수. */
 const WEAK_ROUNDS = 60;
 
-/** 학생이 고를 수 있는 대단원 — 중1 부터 제 학년까지. 중등이 아니면 빈 목록(오락실을 열지 않는다). */
+/** 학생이 고를 수 있는 대단원 — 중1 부터 제 학년까지. 중등이 아니면 빈 목록(학습실을 열지 않는다). */
 export function studentArcadeChapters(
   state: StoredSrsState,
   studentId: string,
@@ -104,7 +104,7 @@ async function readWeak(
 }
 
 /**
- * 학생의 오락실 화면 하나치 재료 — 읽기뿐이다. 살아 있는 계정이 아니거나 중등 과정이 아니면 null.
+ * 학생의 학습실 화면 하나치 재료 — 읽기뿐이다. 살아 있는 계정이 아니거나 중등 과정이 아니면 null.
  * 열리는 때는 «오늘 할 일» 계획이 정한다(`handleFadingDailyRequest` 와 같은 입력).
  */
 export async function loadStudentArcade(

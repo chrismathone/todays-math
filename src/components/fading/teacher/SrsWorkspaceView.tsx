@@ -55,7 +55,7 @@ const loadPreview: TeacherFadingPreviewSource = async (today) => {
 const TABS = [
   { id: "legacy", label: "기존 SRS 현황" },
   { id: "fading", label: "오늘의 기억" },
-  { id: "arcade", label: "오락실" },
+  { id: "arcade", label: "수학 학습실" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 

@@ -39,7 +39,7 @@ function vertical(left: number, right: number, operator: string) {
 
 /**
  * `StudioProblem` 가운데 연산 학습지가 내는 칸만. 그 형을 빌려 쓰지 않는 까닭: 영어 문항 칸이 들어 있어,
- * 이 투영을 쓰는 학생 화면(수학 오락실)이 교사 영어 계약에 이어진다(`englishFence.test.ts`).
+ * 이 투영을 쓰는 학생 화면(수학 학습실)이 교사 영어 계약에 이어진다(`englishFence.test.ts`).
  */
 type ArithmeticStudioProblem = {
   id: string;

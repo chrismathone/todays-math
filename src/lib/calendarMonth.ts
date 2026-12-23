@@ -1,4 +1,4 @@
-/** 달력 셈과 날짜 글자 — 날짜는 전부 `YYYY-MM-DD`, 달은 `YYYY-MM`. 듣기 검사표와 오락실 검사표가 같이 쓴다. */
+/** 달력 셈과 날짜 글자 — 날짜는 전부 `YYYY-MM-DD`, 달은 `YYYY-MM`. 듣기 검사표와 학습실 검사표가 같이 쓴다. */
 
 /** ISO 요일(1 = 월 … 7 = 일) */
 export function isoWeekday(date: string): number {

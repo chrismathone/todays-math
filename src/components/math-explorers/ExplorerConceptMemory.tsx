@@ -63,7 +63,7 @@ export type ExplorerMemoryHomeOptions = {
   studyBook?: boolean;
   separateExpedition?: boolean;
   dailyUnit?: string;
-  /** 오락실이 열리는 때 — 오늘 계획을 읽은 뒤에만 있다. */
+  /** 학습실이 열리는 때 — 오늘 계획을 읽은 뒤에만 있다. */
   arcadeToday?: ArcadeToday;
 };
 const bucketNames = {

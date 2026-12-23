@@ -53,7 +53,7 @@ const playedIn = (month: string) => ({
 });
 
 /**
- * POST /api/learn/math-arcade/rounds — 로그인한 학생의 오락실 한 판을 남긴다.
+ * POST /api/learn/math-arcade/rounds — 로그인한 학생의 학습실 한 판을 남긴다.
  * 학생은 세션에서만 정한다. 장기 복습 기록(`student_srs_state`) · 별은 읽지도 쓰지도 않는다.
  */
 export async function handleArcadeRoundSave(

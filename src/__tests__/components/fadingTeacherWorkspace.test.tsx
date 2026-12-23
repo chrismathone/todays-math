@@ -137,7 +137,7 @@ describe("작업실 SRS 문과 탭", () => {
     await screen.findByRole("heading", { name: "이도윤" });
     fireEvent.keyDown(second, { key: "Home" });
     expect(first).toHaveFocus();
-    const last = screen.getByRole("tab", { name: "오락실" });
+    const last = screen.getByRole("tab", { name: "수학 학습실" });
     fireEvent.keyDown(first, { key: "End" });
     expect(last).toHaveFocus();
     fireEvent.keyDown(last, { key: "ArrowRight" });

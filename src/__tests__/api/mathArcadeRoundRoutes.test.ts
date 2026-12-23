@@ -1,5 +1,5 @@
 // @vitest-environment node
-// 오락실 기록의 두 끝점 — 학생은 자기 것만 남기고, 교사는 자기 범위의 학생만 읽는다. DB 는 메모리의 대역이다.
+// 학습실 기록의 두 끝점 — 학생은 자기 것만 남기고, 교사는 자기 범위의 학생만 읽는다. DB 는 메모리의 대역이다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const f = vi.hoisted(() => ({

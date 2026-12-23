@@ -1,5 +1,5 @@
 /**
- * 수학 오락실 한 판의 기록 — 저장(`POST /api/learn/math-arcade/rounds`)과 교사 읽기(`GET /api/students/{id}/math-srs/arcade`).
+ * 수학 학습실 한 판의 기록 — 저장(`POST /api/learn/math-arcade/rounds`)과 교사 읽기(`GET /api/students/{id}/math-srs/arcade`).
  *
  * 필요한 것만 남긴다(원장님 2026-12-23): 게임 · 단원 · 난이도 · 점수 · 걸린 시간 · 유형마다의 맞음/틀림.
  * 🔴 학생이 쓴 답의 글자 · 누른 과정은 칸이 없다(`strictObject` — 보내면 거절한다).
@@ -85,12 +85,12 @@ export type ArcadeTeacherData = z.infer<
 /** 검사표가 보는 달 — `YYYY-MM` */
 export const arcadeMonthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 
-/** 오락실 검사표(`GET /api/math-srs/arcade`) — 반 하나의 한 달. 날마다의 판 수와 맞힌 수만 싣는다. */
+/** 학습실 검사표(`GET /api/math-srs/arcade`) — 반 하나의 한 달. 날마다의 판 수와 맞힌 수만 싣는다. */
 export const arcadeCheckResponseSchema = z.strictObject({
   data: z.strictObject({
     today: isoDateSchema,
     month: arcadeMonthSchema,
-    /** 오락실을 여는 반(중1 ~ 중3) */
+    /** 학습실을 여는 반(중1 ~ 중3) */
     classes: z.array(z.strictObject({ id: uuidSchema, name: z.string() })),
     /** 고른 반 — 볼 수 있는 반이 없으면 null */
     classId: uuidSchema.nullable(),

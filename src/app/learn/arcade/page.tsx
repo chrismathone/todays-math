@@ -10,9 +10,9 @@ import { learnNow } from "@/lib/learn/testConsoleServer";
 import { loadStudentArcade } from "@/lib/math-arcade/studentArcade";
 import { JOURNEY_THEMES } from "@/lib/math-explorers/journeyThemes";
 
-export const metadata: Metadata = { title: "수학 오락실 · 오늘 수학" };
+export const metadata: Metadata = { title: "수학 학습실 · 오늘 수학" };
 
-/** 학생의 수학 오락실(§8.27) — 그날 공부를 마친 뒤 열린다. 중등 과정이 아니면 학습 홈으로 보낸다. */
+/** 학생의 수학 학습실(§8.27) — 그날 공부를 마친 뒤 열린다. 중등 과정이 아니면 학습 홈으로 보낸다. */
 export default async function StudentArcadePage({
   searchParams,
 }: {
