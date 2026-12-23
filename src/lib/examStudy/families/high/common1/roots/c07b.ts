@@ -1175,12 +1175,7 @@ export const advanced: readonly HighSpec[] = [
             `$x${sgn(-p)}=t$라 하고 $t$에 대한 방정식으로 바꾸어 풀어도 된다.`,
             `괄호를 풀 때 상수항에 $${M}$을 곱하지 않았다.`,
           ],
-          [
-            `이 값이 $${p}$ 이상이려면 $k+${Mp}\\geq ${(M - N) * p}$, 즉 $k\\geq ${-Np}$이어야 한다.`,
-            `구한 해가 놓여야 하는 범위는 부등식으로 옮겼으나 $k$의 범위를 잘못 구했다.`,
-            `$x=${p}$를 넣은 양변의 값을 견주어 설명해도 된다.`,
-            `구한 해가 $x\\geq ${p}$를 만족하는지 살피지 않았다.`,
-          ],
+          `이 값이 $${p}$ 이상이려면 $k+${Mp}\\geq ${(M - N) * p}$, 즉 $k\\geq ${-Np}$이어야 한다.`,
           [
             `$x<${p}$일 때 $${line(-M, Mp)}=${g}+k$에서 $x=${lo}$이다.`,
             `$x<${p}$일 때의 일차방정식은 세웠으나 해를 $k$의 식으로 바르게 나타내지 못했다.`,
@@ -1219,14 +1214,7 @@ export const advanced: readonly HighSpec[] = [
         const a = val(coef(f, "x", 1));
         return mult(put(f, "x", 0), rat(frac(-1).div(a)));
       });
-      return res(
-        `$${lo}<k<${hi}$`,
-        eq("x", one),
-        n(lo),
-        eq("x", two),
-        n(lo),
-        n(hi),
-      );
+      return res(`$${lo}<k<${hi}$`, eq("x", one), eq("x", two), n(lo), n(hi));
     },
   }),
   spec({

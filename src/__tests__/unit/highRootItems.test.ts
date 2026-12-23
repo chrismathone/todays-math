@@ -142,6 +142,50 @@ describe("값은 맞아도 지면에 남는 흠", () => {
     // 문항마다 채점 줄이 둘 이상이다.
     expect(count).toBeGreaterThanOrEqual(2 * 50 * codes.length);
   });
+  it("해설과 채점 기준의 다른 풀이에 뒤 차시의 도구를 쓰지 않는다", () => {
+    const always = ["이차함수", "그래프", "꼭짓점", "이차부등식", "연립부등식"];
+    const later: Record<string, readonly string[]> = {
+      HC10207: ["판별식", "근과 계수의 관계"],
+      HC10208: ["근과 계수의 관계"],
+    };
+    for (const { lesson, specs } of rootLessons)
+      for (const s of specs)
+        for (const a of s.args) {
+          const text = s
+            .make(...a)
+            .steps.flat()
+            .join("\n");
+          for (const word of [...always, ...(later[lesson] ?? [])])
+            expect(text, `${s.key} ${word}`).not.toContain(word);
+        }
+  });
+  it("절댓값 차시의 유형 사이에서 같은 방정식을 수만 옮겨 되풀이하지 않는다", () => {
+    const seen = new Map<string, string>();
+    const once = (key: string, id: string) => {
+      expect(seen.get(key), `${id} ${key}`).toBeUndefined();
+      seen.set(key, id);
+    };
+    for (const f of families.filter((g) => g.high.lesson === "HC10207"))
+      for (const [v] of f.high.spec.args.entries()) {
+        const { content } = f.generate(0, v);
+        const id = `${f.id} ${v + 1}`;
+        for (const m of content.matchAll(/x\^2([+-]\d*)\|x\|([+-]\d+)/g))
+          once(`|x| ${m[1]} ${m[2]}`, id);
+        // x^2=|bx+c|와 x|x|+bx+c=0은 푸는 두 이차방정식이 같다.
+        for (const m of content.matchAll(
+          /\$(?:x\^2=\||x\|x\|)[+-]?(\d*)x[+-](\d+)(?:\||=0)\$/g,
+        ))
+          once(`쌍 ${m[1]} ${m[2]}`, id);
+        for (const m of content.matchAll(/\|(x\^2[^|$]+)\|=k\$/g))
+          once(`상수 k ${m[1]}`, id);
+      }
+    // 세 규칙이 실제로 문항을 보고 있어야 한다.
+    for (const head of ["|x| ", "쌍 ", "상수 k "])
+      expect(
+        [...seen.keys()].filter((k) => k.startsWith(head)).length,
+        head,
+      ).toBeGreaterThanOrEqual(10);
+  });
   it("네 차시의 발문 · 보기 · 해설에 그런 흠이 없다", () => {
     let count = 0;
     for (const f of families)
