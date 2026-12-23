@@ -9,6 +9,7 @@ import {
   Q,
   coef,
   degree,
+  eq,
   int,
   minus,
   need,
@@ -21,6 +22,7 @@ import {
   val,
   type Sum,
 } from "../../check";
+import type { Fact } from "../../spec";
 import { approx, isReal, quadRoots } from "../equations/check";
 
 export const X = E("x");
@@ -75,4 +77,19 @@ export function extremes(
     .map((x) => ({ x, y: put(f, letter, x) }))
     .sort((s, t) => size(s.y) - size(t.y));
   return { min: values[0], max: values[values.length - 1] };
+}
+/** 해설에 `f(3)=…=5`처럼 쓰여 있어야 하는, 양 끝과 범위 안의 꼭짓점에서의 함숫값 */
+export function readings(
+  f: Sum,
+  lo: number,
+  hi: number,
+  name = "f",
+  letter = "x",
+): Fact[] {
+  const list = [num(lo), num(hi)];
+  if (degree(f, letter) === 2) {
+    const m = axis(f, letter);
+    if (size(m) > lo && size(m) < hi) list.push(m);
+  }
+  return list.map((v) => eq(`${name}(${int(v)})`, put(f, letter, v)));
 }

@@ -9,8 +9,14 @@ import {
 } from "@/lib/examStudy/families/high";
 import { E, same } from "@/lib/examStudy/families/high/check";
 import { quadraticLessons } from "@/lib/examStudy/families/high/common1/quadratics";
-import { meets } from "@/lib/examStudy/families/high/common1/quadratics/check";
 import {
+  extremes,
+  meets,
+  readings,
+} from "@/lib/examStudy/families/high/common1/quadratics/check";
+import {
+  compare,
+  ends,
   factorT,
   meeting,
   peak,
@@ -67,6 +73,24 @@ describe("이차함수의 식과 교점", () => {
     const [z, w] = meets(E("x^2"), E("2x-1"));
     expect(same(z, w)).toBe(true);
   });
+  it("제한된 범위의 최댓값과 최솟값이 저작 쪽과 검산 쪽에서 같다", () => {
+    // 꼭짓점이 범위의 안, 끝, 밖에 있을 때와 두 끝 값이 같을 때
+    for (const [f, lo, hi] of [
+      [peak(1, 2, -3), 0, 5],
+      [peak(-1, 1, 4), 1, 3],
+      [peak(2, -1, 0), 0, 2],
+      [peak(-2, 5, 1), 0, 3],
+      [peak(1, 1, 0), -1, 3],
+    ] as const) {
+      const a = ends(f, lo, hi);
+      const b = extremes(E(quadT(f)), lo, hi);
+      expect(same(b.max.y, E(`${a.max}`)), quadT(f)).toBe(true);
+      expect(same(b.min.y, E(`${a.min}`)), quadT(f)).toBe(true);
+      expect(readings(E(quadT(f)), lo, hi)).toHaveLength(a.inside ? 3 : 2);
+      expect(compare(f, lo, hi).join(" ")).toContain(`$f(${lo})=`);
+    }
+    expect(() => extremes(E("x^2"), 3, 1)).toThrow("범위");
+  });
 });
 
 describe("그래프의 검산", () => {
@@ -81,6 +105,7 @@ describe("그래프의 검산", () => {
       [-1, 2],
       [1, -2],
     ]);
+    expect(g.hollow).toEqual([[-1, 2]]);
     expect(() => readGraph(null)).toThrow("그림");
     expect(() => readGraph({ version: 2, labels: [] })).toThrow("그림");
   });

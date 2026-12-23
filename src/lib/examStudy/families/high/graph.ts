@@ -31,6 +31,8 @@ export type Graph = {
   y: number[];
   /** 두 좌표를 모두 읽을 수 있는 점. 점선이 두 축의 적힌 수에 닿는 것만 넣는다. 왼쪽부터 */
   marks: (readonly [number, number])[];
+  /** 그 가운데 속이 빈 점 */
+  hollow: (readonly [number, number])[];
   /** 그림에 적힌 이름 */
   names: string[];
   /** 좌표축이 없는 도형에 적힌 길이. 적힌 차례대로 */
@@ -80,7 +82,14 @@ export function readGraph(spec: unknown): Graph {
   const s = spec as Raw | null | undefined;
   if (!s || s.version !== "graph-1" || !Array.isArray(s.labels))
     throw Error("풀이에 필요한 그림이 없습니다.");
-  const out: Graph = { x: [], y: [], marks: [], names: [], sides: [] };
+  const out: Graph = {
+    x: [],
+    y: [],
+    marks: [],
+    hollow: [],
+    names: [],
+    sides: [],
+  };
   for (const { at: p, text } of s.labels) {
     const v = numeric(text);
     if (v === null) out.names.push(text);
@@ -92,11 +101,13 @@ export function readGraph(spec: unknown): Graph {
   const touches = (p: Pt, foot: Pt) =>
     at(p, foot) ||
     !!s.segments?.some((g) => g.dashed && at(g.from, p) && at(g.to, foot));
-  for (const { at: p } of s.points ?? []) {
+  for (const { at: p, open } of s.points ?? []) {
     const x = out.x.find((v) => near(v, p[0]));
     const y = out.y.find((v) => near(v, p[1]));
     if (x === undefined || y === undefined) continue;
-    if (touches(p, [x, 0]) && touches(p, [0, y])) out.marks.push([x, y]);
+    if (!touches(p, [x, 0]) || !touches(p, [0, y])) continue;
+    out.marks.push([x, y]);
+    if (open) out.hollow.push([x, y]);
   }
   out.marks.sort((a, b) => a[0] - b[0]);
   return { ...out, x: sorted(out.x), y: sorted(out.y) };
