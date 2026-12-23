@@ -27,10 +27,12 @@ import { fitJosa } from "@/lib/examStudy/families/high/spec";
 
 const v1 = highItemFamilies();
 const wide = highExpansionFamilies();
+const sizeOf = (f: (typeof v1)[number]) =>
+  f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
 const all = (fs: typeof v1) =>
   fs.map((f) => ({
     f,
-    items: Array.from({ length: f.paramDomain.size }, (_, v) => f.generate(0, v)),
+    items: Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v)),
   }));
 const v1Drafts = all(v1);
 const xDrafts = all(wide);
@@ -42,7 +44,7 @@ describe("확장 판의 틀", () => {
       for (const s of specs) {
         const f = v1.find((g) => g.high.spec === s);
         expect(f, `${lesson} ${s.key}`).toBeDefined();
-        expect(f!.paramDomain.size).toBe(s.args.length);
+        expect(sizeOf(f!)).toBe(s.args.length);
       }
     expect(v1.some((f) => f.id.includes("~2"))).toBe(false);
   });

@@ -23,7 +23,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const pool = x1 ? highExpansionFamilies() : highItemFamilies();
   for (const lesson of lessons) {
-    const rows = [];
+    const rows: ReturnType<typeof storedOf>[] = [];
     const mine = pool.filter((f) => f.high.lesson === lesson);
     for (const [format, list] of Map.groupBy(mine, (f) => f.formats[0]!)) {
       const ids = list.map((f) => f.id);
