@@ -14,6 +14,7 @@ import {
   plus,
   put,
   type Sum,
+  val,
 } from "@/lib/examStudy/families/high/check";
 import { key } from "@/lib/examStudy/families/reasoning/high/equivalence";
 import { inequalityLessons } from "@/lib/examStudy/families/high/common1/inequalities";
@@ -259,10 +260,15 @@ describe("부등식의 유형", () => {
       const items = itemsOf(f);
       expect(items, f.id).toHaveLength(5);
       expect(new Set(items.map((i) => i.content)).size, f.id).toBe(5);
+      // HC10226 판별식 유형만은 «판별식의 부호와 답의 짝»이 다르면 된다(총괄 결정 msg_7c99aa0eebc4):
+      // 판별식이 0 이고 등호가 있어 모든 실수인 판단과 판별식이 음수여서 모든 실수인 판단은 다르다.
+      const discriminant = f.id.includes("0226-discriminant-reason");
+      const keyOf = (i: (typeof items)[number]) =>
+        discriminant
+          ? `${answerKey(i.answer)} ${i.solution.includes("$D=0$이므로") ? "D=0" : "D<0"}`
+          : answerKey(i.answer);
       if (f.formats[0] !== "객관식")
-        expect(new Set(items.map((i) => answerKey(i.answer))).size, f.id).toBe(
-          5,
-        );
+        expect(new Set(items.map(keyOf)).size, f.id).toBe(5);
       else {
         const right = items.map(
           (i) => i.content.split(`${i.answer} `)[1].split("\n")[0],
@@ -298,6 +304,30 @@ describe("부등식의 유형", () => {
         });
     }
     expect(same).toEqual([]);
+  });
+  it("HC10226 세 점으로 부호가 갈리는 곱의 유형은 좌우로 뒤집어 옮겨 같아지는 두 문항이 없다", () => {
+    // 검토 122·124: f 를 옮기고 위아래로 뒤집으면 곱이 같아져 세 점의 간격 짝만 남는다.
+    // 간격의 짝을 뒤집은 것과 견주어 작은 쪽으로 적어 좌우 뒤집기를 지운다.
+    const gapKey = (pts: number[]) => {
+      const s = [...new Set(pts)].sort((a, b) => a - b);
+      const g = s.slice(1).map((v, i) => v - s[i]);
+      const r = [...g].reverse();
+      return String(g.join() < r.join() ? g : r);
+    };
+    expect(gapKey([-1, 1, 5])).toBe(gapKey([-3, 1, 3]));
+    for (const key of ["0226-difference-times-graph"]) {
+      const f = families.find((f) => f.id.includes(key))!;
+      // 객관식이라 답은 번호다 — 정답 보기의 글에서 세 점을 읽는다.
+      const keys = itemsOf(f).map((i) =>
+        gapKey(
+          (
+            i.content.split(`${i.answer} `)[1].split("\n")[0].match(/-?\d+/g) ??
+            []
+          ).map(Number),
+        ),
+      );
+      expect(new Set(keys).size, `${f.id} ${keys.join(" | ")}`).toBe(5);
+    }
   });
   it("부분 점수의 조건은 «무엇까지 했으나 무엇을 못했다»로 쓴다", () => {
     expect(bareFail("배수 조건을 바르게 정하지 못했다.")).toBe(true);
@@ -436,6 +466,53 @@ describe("오답의 까닭과 채점 기준을 계산으로 본다", () => {
               `${lesson} ${s.key} ${v} :: ${why}`,
             ).toBeUndefined();
         }
+  });
+  it("HC10225 해의 길이로 k 를 정하는 유형의 «대칭» 오답은 적힌 쪽 끝까지의 거리를 두 배로 하면 그 보기가 나온다", () => {
+    const s = inequalityLessons
+      .find((l) => l.lesson === "HC10225")!
+      .specs.find((x) => x.key === "weighted-abs-length-k")!;
+    /** 좌변 w|x-p|+|x-q| 의 값. 인쇄된 글에서 읽는다. */
+    const valueAt = (text: string, x: number) =>
+      [...text.matchAll(/(\d*)\|x([+-]\d+)?\|/g)].reduce(
+        (sum, [, w, c]) => sum + (w ? +w : 1) * Math.abs(x + (c ? +c : 0)),
+        0,
+      );
+    const num = (s: Sum) => {
+      const r = val(s);
+      return Number(r.n) / Number(r.d);
+    };
+    const at = (tex: string, letter: string, v: number | Sum) =>
+      num(put(E(tex), letter, v));
+    let seen = 0;
+    for (const args of s.args) {
+      const c = s.make(...(args as never[]));
+      const [text, L] = c.slots.map(String);
+      for (const [v, why] of c.wrong ?? []) {
+        if (!why.includes("대칭이라고 보아")) continue;
+        seen++;
+        const m = why.match(
+          /\$x=(-?\d+)\$에 대하여 .*?(왼쪽|오른쪽) 끝까지의 거리 \$([^$]+)\$의 \$2\$배를 해의 길이로 보고 \$([^$]+)=(\d+)\$에서 \$k=(-?\d+)\$/,
+        );
+        expect(m, why).not.toBeNull();
+        const [, p, side, dist, twice, len, k] = m!;
+        expect(+len, why).toBe(+L);
+        expect(String(v).replace(/\$/g, ""), why).toBe(k);
+        expect(at(twice, "k", +k), why).toBeCloseTo(+L, 9);
+        expect(at(dist, "k", +k) * 2, why).toBeCloseTo(+L, 9);
+        // 적힌 거리만큼 그 쪽으로 간 점에서, 적힌 범위의 식(없으면 좌변)의 값이 k 이다.
+        const x = plus(
+          n(+p),
+          put(E(dist), "k", +k),
+          side === "오른쪽" ? 1 : -1,
+        );
+        const piece = why.match(/범위의 식 \$([^$=]+)=k\$/)?.[1];
+        expect(
+          piece ? at(piece, "x", x) : valueAt(text, num(x)),
+          why,
+        ).toBeCloseTo(+k, 9);
+      }
+    }
+    expect(seen).toBeGreaterThanOrEqual(5);
   });
   it("서술형 채점 기준의 오류는 정답을 내지 않는다", () => {
     for (const { lesson, specs } of inequalityLessons)
