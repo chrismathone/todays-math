@@ -12,6 +12,7 @@
 import { createHash } from "node:crypto";
 
 import {
+  ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
   englishReadingGrantSchema,
   englishReadingJudgeSchema,
   englishReadingTaskCreateSchema,
@@ -45,6 +46,7 @@ import {
   findTask,
   findTaskByRequest,
   insertAttempt,
+  insertTargets,
   insertTask,
   listTasks,
   lockTargetBranch,
@@ -72,10 +74,17 @@ export interface ReadingTeacherAccess {
   viewer: ReadingViewer;
   /** 이 교사가 쓸 수 있는 세트 — 범위 밖이거나 없는 것은 빠진다 */
   sets(ids: readonly string[]): Promise<ReadingSourceSet[]>;
-  /** 과제를 걸 수 있는 반이면 그 반의 지금 학생 id, 아니면 null */
-  classStudentIds(classId: string): Promise<string[] | null>;
+  /**
+   * 과제를 걸 수 있는 반이면 그 반의 지금 학생 id, 아니면 null.
+   * `tx` 를 주면 **그 트랜잭션의 연결로만** 지금 권한 · 지금 명단을 다시 읽는다 — 줄을 잠근 뒤의 재확인이다(아래 `students` 도 같다).
+   * 🔴 트랜잭션을 쥔 채 다른 연결을 빌리면 풀이 작은 운영에서 서로 기다린다.
+   */
+  classStudentIds(classId: string, tx?: ReadingSql): Promise<string[] | null>;
   /** 이 교사가 과제를 걸 수 있는 학생만 */
-  students(ids: readonly string[]): Promise<{ id: string; name: string }[]>;
+  students(
+    ids: readonly string[],
+    tx?: ReadingSql,
+  ): Promise<{ id: string; name: string }[]>;
   /** 이 반들과 학생들이 속한 지점(지점이 없으면 null) — 과제의 지점을 정한다. 겹쳐도 되고 차례는 뜻이 없다 */
   branches(of: {
     classIds: readonly string[];
@@ -216,6 +225,39 @@ export function readingRequestDigest(input: {
       }),
     )
     .digest("hex");
+}
+
+/**
+ * 받는 학생 → 그 학생을 고른 반(따로 고른 학생은 null). 낼 수 없는 반 · 학생이 있으면 403, 아무도 없으면 400.
+ * `tx` 를 주면 그 트랜잭션에서 본 지금 권한 · 지금 명단이다.
+ */
+async function resolveTargets(
+  access: ReadingTeacherAccess,
+  input: { classIds: readonly string[]; studentIds: readonly string[] },
+  tx?: ReadingSql,
+): Promise<Map<string, string | null>> {
+  const targets = new Map<string, string | null>();
+  for (const classId of new Set(input.classIds)) {
+    const students = await access.classStudentIds(classId, tx);
+    if (!students)
+      throw new ReadingError(403, "FORBIDDEN", "과제를 낼 수 없는 반입니다.");
+    for (const studentId of students)
+      if (!targets.has(studentId)) targets.set(studentId, classId);
+  }
+  const picked = [...new Set(input.studentIds)];
+  if (picked.length) {
+    const allowed = await access.students(picked, tx);
+    if (allowed.length !== picked.length)
+      throw new ReadingError(
+        403,
+        "FORBIDDEN",
+        "과제를 낼 수 없는 학생이 있습니다.",
+      );
+    for (const studentId of picked)
+      if (!targets.has(studentId)) targets.set(studentId, null);
+  }
+  if (!targets.size) throw readingInvalid("받을 학생이 없습니다.");
+  return targets;
 }
 
 export function createReadingService(deps: ReadingServiceDeps) {
@@ -390,7 +432,8 @@ export function createReadingService(deps: ReadingServiceDeps) {
 
     /**
      * 과제를 낸다. 같은 열쇠 · 같은 내용의 두 번째 요청은 처음 과제를 돌려준다(`created: false`).
-     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기(지점을 다시 본다).
+     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기.
+     * 넣는 트랜잭션의 차례: 과제 → 반 · 학생 잠금(지점 대조) → 지금 권한 · 명단 → 대상.
      */
     async createTask(
       access: ReadingTeacherAccess,
@@ -418,39 +461,13 @@ export function createReadingService(deps: ReadingServiceDeps) {
           "담은 세트를 찾을 수 없습니다.",
         );
 
-      const targets = new Map<string, string | null>();
-      for (const classId of new Set(input.classIds)) {
-        const students = await access.classStudentIds(classId);
-        if (!students)
-          throw new ReadingError(
-            403,
-            "FORBIDDEN",
-            "과제를 낼 수 없는 반입니다.",
-          );
-        for (const studentId of students)
-          if (!targets.has(studentId)) targets.set(studentId, classId);
-      }
-      const picked = [...new Set(input.studentIds)];
-      if (picked.length) {
-        const allowed = await access.students(picked);
-        if (allowed.length !== picked.length)
-          throw new ReadingError(
-            403,
-            "FORBIDDEN",
-            "과제를 낼 수 없는 학생이 있습니다.",
-          );
-        for (const studentId of picked)
-          if (!targets.has(studentId)) targets.set(studentId, null);
-      }
-      if (!targets.size) throw readingInvalid("받을 학생이 없습니다.");
+      const targets = await resolveTargets(access, input);
+      const classIds = [...new Set(input.classIds)];
 
       // 과제의 지점은 만든 사람이 아니라 받는 쪽이 정한다 — 지점 관리자의 범위와 에이와로 나가는 결과가 이 값을 따른다.
       // 서비스 관리자가 다른 지점의 반에 내도 그 반의 지점이 된다. 지점이 있는 학생과 없는 학생이 섞인 것도 섞인 것이다.
       const branches = new Set(
-        await access.branches({
-          classIds: [...new Set(input.classIds)],
-          studentIds: [...targets.keys()],
-        }),
+        await access.branches({ classIds, studentIds: [...targets.keys()] }),
       );
       if (branches.size > 1)
         throw readingInvalid(
@@ -480,24 +497,27 @@ export function createReadingService(deps: ReadingServiceDeps) {
           startDate: input.startDate,
           endDate: input.endDate,
           now: deps.now().toISOString(),
-          targets: [...targets].map(([studentId, classId]) => ({
-            studentId,
-            classId,
-          })),
         });
-        if (
-          created &&
-          !(await lockTargetBranch(tx, {
-            branchId,
-            classIds: [...new Set(input.classIds)],
-            studentIds: [...targets.keys()],
-          }))
-        )
-          throw new ReadingError(
-            409,
-            "BRANCH_CHANGED",
-            "반 · 학생의 소속이 바뀌었습니다. 다시 시도해 주세요.",
-          );
+        if (created) {
+          const hold = async (of: {
+            classIds: string[];
+            studentIds: string[];
+          }) => {
+            if (!(await lockTargetBranch(tx, { branchId, ...of })))
+              throw new ReadingError(
+                409,
+                "BRANCH_CHANGED",
+                "반 · 학생의 소속이 바뀌었습니다. 다시 시도해 주세요.",
+              );
+          };
+          // 위에서 읽은 권한 · 지점은 이미 낡았을 수 있다 — 줄을 잡은 뒤에 지금 권한 · 지금 명단을 다시 보고 그 값으로 넣는다.
+          // 🔴 대상은 맨 끝에 넣는다 — 외래 열쇠 검사가 학생 줄을 먼저 잡으면 명단 이동(반 → 학생)과 서로 물고 기다린다
+          await hold({ classIds, studentIds: [...targets.keys()] });
+          const current = await resolveTargets(access, input, tx);
+          const joined = [...current.keys()].filter((id) => !targets.has(id));
+          if (joined.length) await hold({ classIds: [], studentIds: joined });
+          await insertTargets(tx, id, current);
+        }
         const task = await findTaskByRequest(
           tx,
           access.viewer.id,
@@ -568,7 +588,8 @@ export function createReadingService(deps: ReadingServiceDeps) {
     },
 
     /**
-     * 한 학생에게 응시 횟수를 더 연다 — 교사가 보고 있던 횟수(`from`)가 지금 값일 때만. 취소한 과제 · 대상에서 뺀 학생이면 409.
+     * 한 학생에게 응시 횟수를 더 연다 — 교사가 보고 있던 횟수(`from`)가 지금 값일 때만. 취소한 과제 · 대상에서 뺀 학생이면 409,
+     * 상한을 넘으면 400.
      * 대상 줄을 읽고 고치는 사이에 다른 교사가 끼어들지 못한다 — 교사의 쓰기는 모두 과제 줄을 먼저 잠근다.
      */
     async grantAttempts(
@@ -599,6 +620,11 @@ export function createReadingService(deps: ReadingServiceDeps) {
             "과제 대상에서 뺀 학생입니다.",
           );
         if (target.extra_attempts !== from) throw readingConflict();
+        // 깎아서 열지 않는다 — 화면은 청한 횟수를 그대로 «더 열었습니다»라고 알린다
+        if (from + count > ENGLISH_READING_EXTRA_ATTEMPTS_MAX)
+          throw readingInvalid(
+            `한 학생에게 더 열 수 있는 횟수는 모두 ${ENGLISH_READING_EXTRA_ATTEMPTS_MAX}번까지입니다.`,
+          );
         await updateTarget(tx, task.id, studentId, { extra: count });
       });
     },

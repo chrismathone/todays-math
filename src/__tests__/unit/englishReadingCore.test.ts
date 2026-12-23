@@ -26,6 +26,7 @@ import {
 } from "@/lib/english/reading/freeze";
 import {
   gradeReadingAttempt,
+  hasAnswerParts,
   judgeReadingAnswer,
   normalizeReadingAnswer,
   readingGradingOf,
@@ -331,6 +332,153 @@ describe("지문 과제 — 한 문항 판정", () => {
           expect(judgeReadingAnswer(frozenOne!, typed), what).toBe("pending");
         expect(judgeReadingAnswer(frozenOne!, " "), what).toBe("wrong");
       }
+  });
+
+  /** 한 문항만 얼린다 */
+  const freezeOne = (question: EnglishQuestion, passage = PASSAGE) =>
+    frozen([{ ...SOURCE, passage, questions: [question] }]).sets[0]!
+      .questions[0]!;
+
+  it("칸 이름은 괄호 · 마침표 · 쌍점 · 동그라미 어느 꼴이든 알아본다", () => {
+    for (const answer of [
+      "A) because / B) went",
+      "A. because / B. went",
+      "A: because / B: went",
+      "[A] because / [B] went",
+      "(a) because / (b) went",
+      "가) because / 나) went",
+      "㉠ because / ㉡ went",
+      "ⓐ because / ⓑ went",
+      "1. because / 2. went",
+      "（A） because / （B） went",
+      // 꼴이 섞여도 이름이 다르면 다른 칸이다
+      "(A) because / B) went",
+      // 빗금이 아니라 쉼표 · 줄바꿈으로 늘어놓은 칸
+      "(A) because, (B) went",
+      "A) because\nB) went",
+    ])
+      for (const type of ["영영풀이", "단어 배열", "문장 전환"] as const) {
+        const one = freezeOne(
+          q(type, answer, { prompt: "( go / went / gone )" }),
+        );
+        expect(one, `${type} ${answer}`).toMatchObject({
+          grading: "judge",
+          key: { kind: "text", accepted: [answer] },
+        });
+        expect(judgeReadingAnswer(one, "went"), answer).toBe("pending");
+      }
+  });
+
+  it("같은 이름의 다른 꼴 · 이름처럼 생긴 수와 약어 · 문장 첫머리의 관사는 여러 칸이 아니다", () => {
+    for (const answer of [
+      "(A) because / A) since",
+      "(A) because / (a) since",
+      "1.5 / 2.5",
+      "7:30 / 8:30",
+      "A.M. / P.M.",
+      "A frog sleeps. / I saw a frog.",
+      "(a) frog / frog(s)",
+    ])
+      expect(freezeOne(q("영영풀이", answer)), answer).toMatchObject({
+        grading: "exact",
+        key: { accepted: answer.split(" / ") },
+      });
+  });
+
+  it("칸 이름이 없어도 문항이 여러 빈칸을 물으면 기계가 가리지 않는다", () => {
+    const answer = "because / went";
+    for (const prompt of [
+      "빈칸에 알맞은 말을 쓰시오.\nI ________ home ________ it rained.",
+      "빈칸에 알맞은 말을 쓰시오.\nI (    ) home (    ) it rained.",
+      "첫 글자로 시작하는 말을 쓰시오.\nI w____ home b____ it rained.",
+      "빈칸 (A), (B)에 들어갈 말을 쓰시오.",
+      "㉠과 ㉡에 들어갈 말을 쓰시오.",
+      "밑줄 친 우리말을 각각 영어로 쓰시오.",
+      "윗글에서 두 단어를 모두 찾아 쓰시오.",
+      "어법에 어긋난 두 곳을 고쳐 쓰시오.",
+      // 이름 붙은 두 빈칸에 저마다 공통인 말 — 칸은 여전히 둘이다
+      "빈칸 (A)와 (B)에 각각 공통으로 들어갈 말을 쓰시오.",
+    ])
+      for (const type of ["영영풀이", "단어 배열", "문장 전환"] as const) {
+        const one = freezeOne(q(type, answer, { prompt }));
+        const what = `${type} ${prompt}`;
+        expect(one, what).toMatchObject({
+          grading: "judge",
+          key: { kind: "text", accepted: [answer] },
+        });
+        for (const typed of ["because", "went", "because went"])
+          expect(judgeReadingAnswer(one, typed), what).toBe("pending");
+      }
+    // 두 칸의 답이 같은 말이어도 칸은 둘이다
+    expect(
+      freezeOne(
+        q("영영풀이", "to / to", { prompt: "I want ____ go ____ it." }),
+      ),
+    ).toMatchObject({ grading: "judge", key: { accepted: ["to / to"] } });
+    // 빈칸이 발문이 아니라 지문에 있을 때 — 발문이 빈칸을 물을 때만 본다
+    const holes = "I ____ home ____ it rained. Scientists slept.";
+    const ask = (prompt: string) =>
+      freezeOne(q("영영풀이", answer, { prompt }), holes).grading;
+    expect(ask("윗글의 빈칸에 들어갈 말을 쓰시오.")).toBe("judge");
+    expect(ask("다음 영영풀이에 해당하는 단어를 쓰시오.")).toBe("exact");
+  });
+
+  it("공통 빈칸은 빈칸이 여럿이어도 답은 한 낱말이다 — 빗금은 다른 표현이다", () => {
+    const prompt =
+      "빈칸에 공통으로 들어갈 말을 쓰시오.\n① I know ________ he left.\n② The frog ________ sleeps is small.\n③ It seems ________ it rained.";
+    for (const type of ["공통 빈칸", "영영풀이"] as const) {
+      const one = freezeOne(q(type, "that / which", { prompt }));
+      expect(one, type).toMatchObject({
+        grading: "exact",
+        key: { kind: "text", accepted: ["that", "which"] },
+      });
+      expect(judgeReadingAnswer(one, "That"), type).toBe("correct");
+      expect(judgeReadingAnswer(one, "what"), type).toBe("wrong");
+    }
+    // 발문에 «공통»이 없어도 유형이 말해 준다
+    expect(
+      freezeOne(
+        q("공통 빈칸", "that / which", {
+          prompt: "알맞은 말은?\nI know ____ .\nIt seems ____ .",
+        }),
+      ).grading,
+    ).toBe("exact");
+  });
+
+  it("빈칸이 하나인 틀 · 답이 하나인 문항은 지금처럼 기계가 먼저 견준다", () => {
+    const alternates = "The frog seems to sleep. / The frog appears to sleep.";
+    expect(
+      freezeOne(
+        q("문장 전환", alternates, {
+          prompt:
+            "두 문장을 한 문장으로 바꿔 쓰시오.\nIt seems that the frog sleeps.\n→ The frog ________.",
+        }),
+      ),
+    ).toMatchObject({
+      grading: "exactOrJudge",
+      key: { accepted: alternates.split(" / ") },
+    });
+    const word = q("원문 복원", "discovered", {
+      prompt:
+        "원문에 쓰인 단어를 넣어 문장을 완성하시오.\nScientists ________ a new kind of frog.\n(첫 글자: d, 10글자)",
+    });
+    expect(freezeOne(word).grading).toBe("exact");
+    // 빈칸이 여럿이어도 인정 답이 하나면 한 조각으로 정답이 될 수 없다
+    expect(
+      freezeOne(
+        q("단어 배열", "Many people want to protect its home.", {
+          prompt:
+            "Many people ____ ____ ____ its home.\n( protect / want / to )",
+        }),
+      ).grading,
+    ).toBe("exact");
+  });
+
+  it("얼린 여러 칸 답은 나중에 다시 보아도 여러 칸이다 — AI 판정 앞의 거름이 이것을 본다", () => {
+    expect(hasAnswerParts(["because / went"])).toBe(true);
+    expect(hasAnswerParts(["(A) because / (B) went"])).toBe(true);
+    expect(hasAnswerParts(["because", "since"])).toBe(false);
+    expect(hasAnswerParts(["and/or"])).toBe(false);
   });
 
   it("칸 이름이 없거나 하나뿐이면 빗금은 같은 답의 다른 표현이다", () => {
@@ -723,6 +871,44 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     expect(started(task, zero, before).state.questionIds).toEqual(
       paperBundles.flatMap(rotated),
     );
+  });
+});
+
+describe("지문 과제 — 제한 시간이 끝나는 바로 그 순간", () => {
+  it("시계가 0 이 된 같은 밀리초부터 중간 묶음의 제출을 받는다 — 1ms 전에는 받지 않는다", () => {
+    const task: ReadingFlowTask = {
+      title: "시간 과제",
+      snapshot: frozen(),
+      rules: englishReadingRulesSchema.parse({
+        ...ENGLISH_READING_DEFAULT_RULES,
+        timeLimitMinutes: 10,
+      }),
+      end_date: "2026-12-31",
+      released_at: null,
+      extra_attempts: 0,
+    };
+    const began = new Date("2026-12-20T03:00:00.000Z");
+    const next = readingFlowStart(task, [], { attempt: 1 }, began, () => 0);
+    if (next.open) throw new Error("이미 푸는 중");
+    const attempt: ReadingFlowAttempt = {
+      ordinal: 1,
+      revision: 1,
+      state: next.state,
+      grade: null,
+      started_at: began.toISOString(),
+    };
+    const view = readingFlowView(task, [attempt], began);
+    expect(view.attempt!.steps).toBeGreaterThan(1);
+    const ends = Date.parse(view.attempt!.endsAt!);
+    const submitAt = (ms: number) =>
+      readingFlowSubmit(
+        task,
+        [attempt],
+        { attempt: 1, revision: 1, answers: {} },
+        new Date(ms),
+      );
+    expect(() => submitAt(ends - 1)).toThrow("아직 풀지 않은 묶음이 있습니다.");
+    expect(submitAt(ends).grade.total).toBe(7);
   });
 });
 

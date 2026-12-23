@@ -5,7 +5,7 @@
  * 권한:
  *  - 교사는 «문제 보관함»(`english-library`) 메뉴가 켜진 계정 — 세트를 읽는 권한과 같다. 세트는 부모 시험의 소유 범위로 거른다
  *    (`ownedRowsWhere` — 세트 API 와 같은 판정). 과제를 거는 반은 `assertClassWrite(…, "test:write")`, 학생은
- *    `accessibleStudentsWhere(…, "test:write")` — 듣기 과제와 같다.
+ *    `accessibleStudentsWhere(…, "test:write")` — 듣기 과제와 같다. 과제를 넣는 트랜잭션 안에서 한 번 더 본다(`writableClassesIn`).
  *  - 학생은 기존 학생 듣기와 같은 계정 판정(`listening/runtime/database.ts` 의 `student`)을 지난다. 학생 메뉴 값이 같기 때문이다.
  */
 import "server-only";
@@ -21,14 +21,21 @@ import {
   accessibleStudentsWhere,
   assertClassWrite,
   ClassAccessDenied,
+  studentsInClassScopeWhere,
   studentsInClassWhere,
 } from "@/lib/classAccess";
 import { db } from "@/lib/db";
+import { accountUsable } from "@/lib/eywa/managedPolicy";
+import {
+  currentClassGrantAllows,
+  membershipAllows,
+} from "@/lib/eywa/relationPolicy";
 import {
   wakeEywaBranchResults,
   wakeEywaStudentResults,
 } from "@/lib/eywa/resultsWake";
-import { ownedRowsWhere } from "@/lib/ownerScope";
+import { controlUserSchema } from "@/lib/eywa/sync-contract";
+import { crossesOwnerFence, ownedRowsWhere } from "@/lib/ownerScope";
 import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 import { effectiveWorkspaceMenuPolicy } from "@/lib/workspaceMenuPolicy.server";
 
@@ -55,17 +62,27 @@ function bind(
   };
 }
 
+/** 서비스가 쥔 트랜잭션(`ReadingSql`)의 Prisma 연결 — 권한 판정은 Prisma 로 적혀 있어, 재확인을 같은 연결에서 하려면 이 이음이 있어야 한다 */
+const prismaOf = new WeakMap<ReadingSql, Prisma.TransactionClient>();
+
 export const readingDatabase: ReadingDatabase = {
   ...bind(db),
   transaction: (run) =>
     db
-      .$transaction((tx) => run(bind(tx)), {
-        maxWait: 5_000,
-        timeout: 10_000,
-        // 🔴 «줄을 잡고 기다린 뒤 다음 문장에서 다시 읽기»(`store.ts` 의 `findStudentTask`)는 문장마다 새 값을 읽는 이 수준에서만
-        // 뜻대로 돈다. DB 의 기본값에 맡기지 않는다
-        isolationLevel: "ReadCommitted",
-      })
+      .$transaction(
+        (tx) => {
+          const sql = bind(tx);
+          prismaOf.set(sql, tx);
+          return run(sql);
+        },
+        {
+          maxWait: 5_000,
+          timeout: 10_000,
+          // 🔴 «줄을 잡고 기다린 뒤 다음 문장에서 다시 읽기»(`store.ts` 의 `findStudentTask` · `service.ts` 의 `createTask`)는 문장마다
+          // 새 값을 읽는 이 수준에서만 뜻대로 돈다. DB 의 기본값에 맡기지 않는다
+          isolationLevel: "ReadCommitted",
+        },
+      )
       .catch(readingDatabaseError),
 };
 
@@ -74,8 +91,12 @@ const forbidden = () =>
 
 const questionsSchema = z.array(englishQuestionSchema).min(1).max(30);
 
-async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
-  const user = await db.user.findUnique({
+/** 지금 이 메뉴를 쓸 수 있는 계정 — 아니면 403 */
+async function teacherAccount(
+  client: Pick<Prisma.TransactionClient, "user">,
+  userId: string,
+) {
+  const user = await client.user.findUnique({
     where: { id: userId },
     include: {
       branch: {
@@ -96,7 +117,105 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
     throw forbidden();
   const { menus } = effectiveWorkspaceMenuPolicy(user);
   if (!menus.includes("english-library")) throw forbidden();
-  const account = { ...user, menus };
+  return { ...user, menus };
+}
+
+const NO_CLASS: Prisma.ClassWhereInput = { id: { in: [] } };
+
+/**
+ * 과제를 걸 수 있는 반 — `accessibleClassesWhere(account, "test:write")` 와 같은 판정을 **이 연결로만** 한다.
+ * 🔴 그 함수는 `client` 를 줘도 관리형 계정의 권한(`getManagedClassGrants`)을 전역 `db` 로 읽고, 임대가 지났으면 에이와에 다시 묻는다 —
+ *    트랜잭션 안에서 부르면 연결을 하나 더 빌린다. 다시 묻기는 트랜잭션 전의 확인이 이미 했으므로 여기서는 지금 적힌 값만 본다.
+ * 두 판정이 갈라지지 않는지는 `englishReadingRuntime.test.ts` 가 경우마다 견준다.
+ */
+async function writableClassesIn(
+  tx: Prisma.TransactionClient,
+  account: Awaited<ReturnType<typeof teacherAccount>>,
+): Promise<Prisma.ClassWhereInput> {
+  const managed = await tx.eywaManagedAccount.findUnique({
+    where: { currentUserId: account.id },
+    include: { binding: true },
+  });
+  if (!managed) {
+    if (account.authSource === "eywa") return NO_CLASS;
+    const scope = ownedRowsWhere(account);
+    return crossesOwnerFence(account)
+      ? scope
+      : { ...scope, eywaBindingId: null };
+  }
+  const source = controlUserSchema.shape.classes.safeParse(
+    managed.sourceClasses,
+  );
+  if (!source.success || !accountUsable(account, managed, managed.binding))
+    return NO_CLASS;
+  if (account.isAdmin) return { branchId: managed.binding.targetBranchId };
+  const now = new Date();
+  const grants = new Map(source.data.map((grant) => [grant.id, grant]));
+  const rows = await tx.classMembership.findMany({
+    where: {
+      userId: account.id,
+      bindingId: managed.bindingId,
+      revokedAt: null,
+    },
+    include: { class: true },
+  });
+  const ids = rows
+    .filter(
+      (row) =>
+        row.class.eywaBindingId === managed.bindingId &&
+        row.class.branchId === account.branchId &&
+        row.class.active &&
+        (!row.class.closedAt || row.class.closedAt > now) &&
+        membershipAllows(row, "test:write", now) &&
+        currentClassGrantAllows(
+          grants.get(row.class.eywaClassId ?? ""),
+          row.class.eywaClassId,
+          row.class.permissionRevision,
+          "test:write",
+          now,
+        ),
+    )
+    .map((row) => row.classId);
+  return {
+    OR: [
+      { id: { in: [...new Set(ids)] } },
+      { userId: account.id, branchId: account.branchId, eywaBindingId: null },
+    ],
+  };
+}
+
+async function studentIdsIn(
+  client: Pick<Prisma.TransactionClient, "student">,
+  classId: string,
+) {
+  const rows = await client.student.findMany({
+    where: studentsInClassWhere(classId, false),
+    select: { id: true },
+    orderBy: { id: "asc" },
+  });
+  return rows.map((row) => row.id);
+}
+
+async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
+  const account = await teacherAccount(db, userId);
+  /** 트랜잭션마다 한 번 읽은 지금 권한 — 서비스가 반 · 학생 줄을 잠근 뒤에 처음 부른다 */
+  const rechecks = new WeakMap<
+    ReadingSql,
+    Promise<{ client: Prisma.TransactionClient; scope: Prisma.ClassWhereInput }>
+  >();
+  const recheck = (tx: ReadingSql) => {
+    const client = prismaOf.get(tx);
+    // 전역 연결로 물러나지 않는다 — 트랜잭션을 쥔 채 연결을 하나 더 빌리게 된다
+    if (!client) throw new Error("지문 과제의 트랜잭션이 아닙니다.");
+    const found =
+      rechecks.get(tx) ??
+      teacherAccount(client, userId).then(async (now) => ({
+        client,
+        scope: await writableClassesIn(client, now),
+      }));
+    rechecks.set(tx, found);
+    return found;
+  };
   return {
     viewer: account,
     async sets(ids) {
@@ -127,26 +246,31 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
           : [];
       });
     },
-    async classStudentIds(classId) {
-      try {
-        return await db.$transaction(async (tx) => {
-          await assertClassWrite(tx, account, classId, "test:write");
-          const rows = await tx.student.findMany({
-            where: studentsInClassWhere(classId, false),
-            select: { id: true },
-            orderBy: { id: "asc" },
-          });
-          return rows.map((row) => row.id);
+    async classStudentIds(classId, tx) {
+      if (tx) {
+        const { client, scope } = await recheck(tx);
+        const cls = await client.class.findFirst({
+          where: { AND: [{ id: classId }, scope] },
+          select: { id: true },
         });
+        return cls && studentIdsIn(client, classId);
+      }
+      // 트랜잭션으로 감싸지 않는다 — `assertClassWrite` 의 권한 판정이 전역 연결을 따로 쓴다. 마지막 판정은 과제를 넣는 트랜잭션이 한다
+      try {
+        await assertClassWrite(db, account, classId, "test:write");
       } catch (error) {
         if (error instanceof ClassAccessDenied) return null;
         throw error;
       }
+      return studentIdsIn(db, classId);
     },
-    async students(ids) {
+    async students(ids, tx) {
       if (!ids.length) return [];
-      const scope = await accessibleStudentsWhere(account, "test:write");
-      return db.student.findMany({
+      const now = tx && (await recheck(tx));
+      const scope = now
+        ? studentsInClassScopeWhere(now.scope, "test:write")
+        : await accessibleStudentsWhere(account, "test:write");
+      return (now?.client ?? db).student.findMany({
         where: { AND: [{ id: { in: [...ids] } }, scope] },
         select: { id: true, name: true },
         orderBy: { id: "asc" },

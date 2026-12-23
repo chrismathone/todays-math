@@ -19,6 +19,7 @@ import {
 
 import { planEnglishBundles } from "../bundle";
 import {
+  asksSeveralAnswers,
   hasAnswerParts,
   readingGradingOf,
   splitAcceptedAnswers,
@@ -46,9 +47,10 @@ export type ReadingFreezeResult =
   | { ok: true; snapshot: EnglishReadingSnapshot }
   | { ok: false; issues: ReadingFreezeIssue[] };
 
-/** 채점 방식과 정답 — 얼릴 수 없으면 까닭 */
+/** 채점 방식과 정답 — 얼릴 수 없으면 까닭. `passage` 는 문항이 묻는 빈칸이 지문에 있을 때를 위해서다 */
 function keyOf(
   question: EnglishQuestion,
+  passage: string,
 ): { grading: EnglishReadingGrading; key: EnglishReadingKey } | string {
   const grading = readingGradingOf(question.type);
   if (grading === "choice") {
@@ -63,8 +65,13 @@ function keyOf(
   }
   const accepted = splitAcceptedAnswers(question.answer);
   if (!accepted.length) return "인정 답이 비어 있습니다.";
-  // 답이 여러 칸이면 나누지 않고 교사가 가린다 — 한 칸만 맞은 답을 기계가 정답으로 보지 않게
-  if (hasAnswerParts(accepted))
+  // 답이 여러 칸이면 나누지 않고 교사가 가린다 — 한 칸만 맞은 답을 기계가 정답으로 보지 않게.
+  // 나눈 수가 아니라 빗금을 본다 — 두 칸의 답이 같은 말이면(«to / to») 나눈 답은 하나다
+  if (
+    hasAnswerParts(accepted) ||
+    (/\s\/\s/.test(question.answer.trim()) &&
+      asksSeveralAnswers(question, passage))
+  )
     return {
       grading: "judge",
       key: { kind: "text", accepted: [question.answer.trim()] },
@@ -96,7 +103,7 @@ export function freezeReadingSnapshot(
     const setId = `s${setIndex + 1}`;
     const idOf = (index: number) => `${setId}q${index + 1}`;
     const questions = source.questions.map((question, index) => {
-      const keyed = keyOf(question);
+      const keyed = keyOf(question, source.passage);
       if (typeof keyed === "string")
         issues.push({ set: setIndex, question: index, message: keyed });
       return {

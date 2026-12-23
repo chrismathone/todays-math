@@ -315,7 +315,7 @@ export function readingFlowSubmit<A extends ReadingFlowAttempt>(
   const closed = readingClosedOn(task, kstDateOf(now));
   const endsAt = readingEndsAt(task, attempt);
   // 시간이 끝났으면 어느 묶음에서든 받는다 — 화면은 시계가 0 이 되는 순간 제출한다(유예를 기다리지 않는다)
-  const expired = endsAt !== null && now.getTime() > Date.parse(endsAt);
+  const expired = endsAt !== null && now.getTime() >= Date.parse(endsAt);
   // 유예까지 지났으면 그때 보낸 답은 받지 않는다
   const tooLate = closed || timeOver(task, attempt, now);
   const merged = mergeAnswers(task, attempt, tooLate ? {} : input.answers);

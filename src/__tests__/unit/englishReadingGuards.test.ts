@@ -17,6 +17,9 @@
  *  ⑪ 지점을 읽은 뒤 옮겨 간 학생 · 반이 앞 지점의 과제에 붙던 것 · 재요청이 지금 범위를 안 보던 것
  *  ⑫ 한 문장만 고친 같은 원문의 세트가 지나가던 것
  *  ⑬ 받는 기간이 지난 것을 저장이 거절된 뒤에야 알던 것
+ *
+ * 세 번째 검산이 짚은 것(같은 날) — ⑩ 에 상한을 넘는 «더 열기», 그리고
+ *  ⑭ 권한과 지점을 트랜잭션 밖에서 따로 읽어, 명단이 통째로 옮겨 가면 옛 지점의 관리자가 새 지점 학생에게 과제를 내던 것
  */
 import { readFileSync } from "node:fs";
 
@@ -25,6 +28,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createLocalReadingTaskSource } from "@/app/dev/english-reading-teacher/localSource";
 import {
   ENGLISH_READING_DEFAULT_RULES,
+  ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
+  ENGLISH_READING_GRANT_MAX,
   ENGLISH_READING_PERIOD_DAYS_MAX,
   englishReadingRulesSchema,
   englishReadingTaskCreateSchema,
@@ -93,7 +98,9 @@ async function world() {
       id,
       branch,
     })),
-    students: Object.entries(BRANCH_OF).map(([id, branch]) => ({ id, branch })),
+    students: Object.entries(CLASSES).flatMap(([cls, { students }]) =>
+      students.map((id) => ({ id, branch: BRANCH_OF[id]!, cls })),
+    ),
   });
   /** 트랜잭션 안에서 부른 문장 */
   const statements: string[] = [];
@@ -877,6 +884,35 @@ describe("⑩ 교사의 «더 열기» · «정답 열기»", () => {
     expect(await extraOf(task.id, LEE)).toBe(0);
   });
 
+  it("모두 20번을 넘기면 깎아서 열지 않고 400 이다 — 낡은 화면의 409 가 먼저다", async () => {
+    const { task } = await w.create();
+    for (const from of [0, 5, 10])
+      await grant(task.id, { from, count: ENGLISH_READING_GRANT_MAX });
+    await grant(task.id, { from: 15, count: 4 });
+    // 19 에서 5 를 열면 1 만 늘리지 않는다
+    const error = await rejects(
+      grant(task.id, { from: 19, count: 5 }),
+      400,
+      "VALIDATION_ERROR",
+    );
+    expect(error.message).toBe(
+      "한 학생에게 더 열 수 있는 횟수는 모두 20번까지입니다.",
+    );
+    expect(await extraOf(task.id)).toBe(19);
+    await rejects(grant(task.id, { from: 18, count: 5 }), 409, "CONFLICT");
+    await grant(task.id, { from: 19, count: 1 });
+    expect(await extraOf(task.id)).toBe(ENGLISH_READING_EXTRA_ATTEMPTS_MAX);
+    await rejects(
+      grant(task.id, { from: 20, count: 1 }),
+      400,
+      "VALIDATION_ERROR",
+    );
+    // 표의 CHECK 와 같은 수다
+    expect(readFileSync(READING_TABLES_DRAFT, "utf8")).toContain(
+      `extra_attempts BETWEEN 0 AND ${ENGLISH_READING_EXTRA_ATTEMPTS_MAX}`,
+    );
+  });
+
   it("꼴이 틀린 요청은 400 · 대상이 아닌 학생은 404 다", async () => {
     const { task } = await w.create();
     for (const input of [
@@ -1008,16 +1044,24 @@ describe("⑪ 과제를 넣는 트랜잭션이 받는 쪽의 지점을 다시 �
       expect(await count(), table).toBe(0);
       await move(table, id, BRANCH);
     }
+    // 사라진 줄을 «지점 없음»으로 읽지 않는다
+    const access = w.access();
+    await rejects(
+      w.create(
+        { classIds: [LOOSE_CLASS] },
+        {
+          ...access,
+          branches: async () => {
+            await w.pg.query("DELETE FROM student WHERE id = $1", [LOOSE]);
+            return [null];
+          },
+        },
+      ),
+      409,
+      "BRANCH_CHANGED",
+    );
+    expect(await count()).toBe(0);
     expect((await w.create()).created).toBe(true);
-  });
-
-  it("반 → 학생 차례로 줄을 잡고 읽는다 — 명단 이동과 같은 차례이고, 이동은 과제가 들어갈 때까지 기다린다", async () => {
-    w.statements.length = 0;
-    await w.create();
-    const locks = w.statements.filter((sql) => /FOR SHARE/.test(sql));
-    expect(locks).toHaveLength(2);
-    expect(locks[0]).toMatch(/FROM class\b/);
-    expect(locks[1]).toMatch(/FROM student\b/);
   });
 
   it("같은 요청을 다시 보내면 지금 범위 안의 과제만 돌려준다 — 낸 뒤에 옮긴 학생은 따지지 않는다", async () => {
@@ -1036,6 +1080,170 @@ describe("⑪ 과제를 넣는 트랜잭션이 받는 쪽의 지점을 다시 �
       404,
       "NOT_FOUND",
     );
+  });
+});
+
+describe("⑭ 권한과 명단은 과제를 넣는 트랜잭션 안에서, 줄을 잠근 뒤에 다시 본다", () => {
+  const rows = async (table: "task" | "target") =>
+    (
+      await w.pg.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM english_reading_${table}`,
+      )
+    ).rows[0]!.n;
+  const nothingLeft = async (what: string) =>
+    expect([await rows("task"), await rows("target")], what).toEqual([0, 0]);
+  const targetsOf = (task: { targets: { studentId: string }[] }) =>
+    task.targets.map((target) => target.studentId).sort();
+
+  it("명단이 통째로 다른 지점으로 옮겨 가 반 · 학생 · 과제의 지점이 서로 맞아도, 지금 권한이 없으면 403 이다", async () => {
+    // 지점을 읽기 바로 앞에 옮겨 갔다 — 지점만 견주는 것으로는 걸리지 않는다
+    const access = w.access();
+    /** 이 교사(옛 지점)의 권한 — 지금 이 지점의 반 · 학생만 */
+    const inBranch = async (table: string, tx: ReadingSql, ids: string[]) =>
+      (
+        await tx.query<{ id: string }>(
+          `SELECT id::text AS id FROM ${table} WHERE id = ANY($1::text[]::uuid[]) AND branch_id = $2::uuid`,
+          [ids, BRANCH],
+        )
+      ).map((row) => row.id);
+    for (const pick of [
+      { classIds: [CLASS] },
+      { classIds: [], studentIds: [KIM, LEE] },
+    ]) {
+      const error = await rejects(
+        w.create(pick, {
+          ...access,
+          classStudentIds: async (id, tx) =>
+            tx && !(await inBranch("class", tx, [id])).length
+              ? null
+              : CLASSES[id]!.students,
+          students: async (ids, tx) =>
+            (tx ? await inBranch("student", tx, [...ids]) : ids).map((id) => ({
+              id,
+              name: "학생",
+            })),
+          branches: async () => {
+            await w.pg.query(`UPDATE class SET branch_id = $1 WHERE id = $2`, [
+              OTHER_BRANCH,
+              CLASS,
+            ]);
+            await w.pg.query(
+              `UPDATE student SET branch_id = $1 WHERE class_id = $2`,
+              [OTHER_BRANCH, CLASS],
+            );
+            return [OTHER_BRANCH];
+          },
+        }),
+        403,
+        "FORBIDDEN",
+      );
+      expect(error.message).toMatch(/^과제를 낼 수 없는 (반입니다|학생이)/);
+      await nothingLeft(JSON.stringify(pick));
+      await w.pg.query(`UPDATE class SET branch_id = $1 WHERE id = $2`, [
+        BRANCH,
+        CLASS,
+      ]);
+      await w.pg.query(
+        `UPDATE student SET branch_id = $1 WHERE class_id = $2`,
+        [BRANCH, CLASS],
+      );
+    }
+  });
+
+  it("같은 지점 안에서 담당 · 수강만 거둬져도 403 이고 아무것도 들어가지 않는다", async () => {
+    const access = w.access();
+    const taken: ReadingTeacherAccess = {
+      ...access,
+      classStudentIds: async (id, tx) =>
+        tx ? null : access.classStudentIds(id),
+      // 둘을 골랐는데 하나만 남았다
+      students: async (ids, tx) => access.students(tx ? ids.slice(1) : ids),
+    };
+    for (const pick of [
+      { classIds: [CLASS] },
+      { classIds: [], studentIds: [KIM, LEE] },
+    ]) {
+      await rejects(w.create(pick, taken), 403, "FORBIDDEN");
+      await nothingLeft(JSON.stringify(pick));
+    }
+  });
+
+  it("그사이 명단이 바뀌었으면 지금 명단으로 넣는다 — 들어온 학생의 지점이 다르면 409, 아무도 없으면 400", async () => {
+    const access = w.access();
+    const publish = (before: string[], now: string[]) =>
+      w.create(
+        {},
+        {
+          ...access,
+          classStudentIds: async (_id, tx) => (tx ? now : before),
+        },
+      );
+    expect(targetsOf((await publish([KIM], [KIM, LEE])).task)).toEqual([
+      KIM,
+      LEE,
+    ]);
+    expect(targetsOf((await publish([KIM, LEE], [LEE])).task)).toEqual([LEE]);
+    const count = await rows("task");
+    await rejects(publish([KIM], [KIM, FAR]), 409, "BRANCH_CHANGED");
+    await rejects(publish([KIM], []), 400, "VALIDATION_ERROR");
+    expect(await rows("task")).toBe(count);
+  });
+
+  /** 트랜잭션 안의 문장과 재확인을 부른 차례 */
+  const stepsOf = async (run: (access: ReadingTeacherAccess) => unknown) => {
+    const access = w.access();
+    w.statements.length = 0;
+    await run({
+      ...access,
+      classStudentIds: async (id, tx) => {
+        if (tx) w.statements.push("재확인");
+        return access.classStudentIds(id, tx);
+      },
+      students: async (ids, tx) => {
+        if (tx) w.statements.push("재확인");
+        return access.students(ids, tx);
+      },
+    });
+    return w.statements.map((sql) =>
+      sql === "재확인"
+        ? sql
+        : /INSERT INTO english_reading_task\b/.test(sql)
+          ? "과제 넣기"
+          : /INSERT INTO english_reading_target\b/.test(sql)
+            ? "대상 넣기"
+            : /FROM class x[\s\S]*FOR KEY SHARE/.test(sql)
+              ? "반 잠금"
+              : /FROM student x[\s\S]*FOR KEY SHARE/.test(sql)
+                ? "학생 잠금"
+                : "읽기",
+    );
+  };
+
+  it("과제 → 반 → 학생 → 재확인 → 대상 차례다 — 대상 줄의 외래 열쇠 검사가 반보다 학생을 먼저 잡지 않게", async () => {
+    expect(
+      (await stepsOf((access) => w.create({}, access))).slice(0, 5),
+    ).toEqual(["과제 넣기", "반 잠금", "학생 잠금", "재확인", "대상 넣기"]);
+    // 따로 고른 학생만 있어도 그 학생들의 반부터 잡는다 — 명단 이동이 반마다 그 반의 학생을 잡기 때문이다
+    expect(
+      (
+        await stepsOf((access) =>
+          w.create({ classIds: [], studentIds: [KIM] }, access),
+        )
+      ).slice(0, 5),
+    ).toEqual(["과제 넣기", "반 잠금", "학생 잠금", "재확인", "대상 넣기"]);
+    expect(w.statements[1]).toMatch(/SELECT s\.class_id FROM student s/);
+  });
+
+  it("다시 보낸 같은 요청은 잠그지도 재확인하지도 않는다", async () => {
+    const input = { requestId: uuid(951) };
+    const { task } = await w.create(input);
+    const steps = await stepsOf(async (access) =>
+      expect(await w.create(input, access)).toMatchObject({
+        created: false,
+        task: { id: task.id },
+      }),
+    );
+    expect(new Set(steps)).toEqual(new Set(["과제 넣기", "읽기"]));
   });
 });
 

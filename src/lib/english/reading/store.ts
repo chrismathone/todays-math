@@ -130,10 +130,7 @@ function readTask(row: TaskRow | undefined): TaskRow | null {
   return { ...row, snapshot: snapshot.data, rules: rules.data };
 }
 
-/**
- * 과제 한 벌과 받는 학생을 넣는다. 같은 교사 · 같은 멱등 열쇠가 이미 있으면 아무것도 넣지 않고 false.
- * 대상 행은 한 번에(`unnest`). 🔴 배열은 글자 배열로 보낸다 — Prisma 6 은 null 만 든 배열을 int4 배열로 보낸다. 반 없음 = 빈 글자.
- */
+/** 과제 한 줄을 넣는다 — 받는 학생은 `insertTargets`. 같은 교사 · 같은 멱등 열쇠가 이미 있으면 아무것도 넣지 않고 false. */
 export async function insertTask(
   tx: ReadingSql,
   row: {
@@ -148,7 +145,6 @@ export async function insertTask(
     startDate: string;
     endDate: string | null;
     now: string;
-    targets: { studentId: string; classId: string | null }[];
   },
 ): Promise<boolean> {
   const inserted = await tx.query<{ id: string }>(
@@ -172,25 +168,38 @@ export async function insertTask(
       row.now,
     ],
   );
-  if (!inserted.length) return false;
+  return inserted.length > 0;
+}
+
+/**
+ * 과제의 받는 학생(학생 → 고른 반, 따로 고른 학생은 null)을 한 번에(`unnest`) 넣는다.
+ * 🔴 배열은 글자 배열로 보낸다 — Prisma 6 은 null 만 든 배열을 int4 배열로 보낸다. 반 없음 = 빈 글자.
+ */
+export async function insertTargets(
+  tx: ReadingSql,
+  taskId: string,
+  targets: ReadonlyMap<string, string | null>,
+): Promise<void> {
   await tx.query(
     `INSERT INTO english_reading_target (task_id, student_id, class_id)
      SELECT $1::uuid, x.student_id::uuid, NULLIF(x.class_id, '')::uuid
      FROM unnest($2::text[], $3::text[]) AS x(student_id, class_id)
      RETURNING student_id::text AS student_id`,
     [
-      row.id,
-      row.targets.map((target) => target.studentId),
-      row.targets.map((target) => target.classId ?? ""),
+      taskId,
+      [...targets.keys()],
+      [...targets.values()].map((classId) => classId ?? ""),
     ],
   );
-  return true;
 }
 
 /**
- * 과제를 넣는 트랜잭션 안에서 받는 반 · 학생의 지점을 다시 읽어 과제의 지점과 견준다 — 하나라도 다르거나 줄이 사라졌으면 false.
- * 권한과 지점은 이 트랜잭션 밖에서 먼저 읽었으므로, 그사이 명단 이동이 지점을 바꿨을 수 있다. 줄을 `FOR SHARE` 로 잡아 그 뒤의 이동은
- * 이 과제가 들어갈 때까지 기다린다. 🔴 반 → 학생 차례는 명단 이동(`managedRelations.ts`)과 같다 — 서로 물고 기다리지 않게.
+ * 받는 반 · 학생의 줄을 잡고 지금 지점을 과제의 지점과 견준다 — 하나라도 다르거나 줄이 사라졌으면 false. `studentIds` 는 비지 않는다.
+ *
+ * 🔴 차례는 반 → 학생, 저마다 id 차례 — 명단 이동(`eywa_transfer_owned_roster`)과 같다. 이동은 반마다 그 반의 학생을 잡으므로, 따로
+ *    고른 학생도 그 학생의 반부터 잡는다(아니면 학생 차례가 어긋나 서로 물고 기다린다).
+ * 🔴 세기는 KEY SHARE — 이동의 FOR UPDATE 와는 서로 기다리고, 관계 반영(`managedRelations.ts`)의 보통 UPDATE 와는 부딪히지 않는다.
+ *    반영은 원천의 차례로 여러 줄을 고쳐서, SHARE 로 잡으면 물릴 수 있다. 지점은 이동 함수만 바꾼다(`eywa_class_branch_guard`).
  */
 export async function lockTargetBranch(
   tx: ReadingSql,
@@ -200,23 +209,25 @@ export async function lockTargetBranch(
     studentIds: readonly string[];
   },
 ): Promise<boolean> {
-  for (const [table, ids] of [
-    ["class", of.classIds],
-    ["student", of.studentIds],
-  ] as const) {
-    if (!ids.length) continue;
-    const rows = await tx.query<{ branch_id: string | null }>(
-      `SELECT x.branch_id::text AS branch_id FROM ${table} x
-       WHERE x.id = ANY($1::text[]::uuid[]) ORDER BY x.id FOR SHARE`,
-      [ids],
-    );
-    if (
-      rows.length !== ids.length ||
-      rows.some((row) => row.branch_id !== of.branchId)
-    )
-      return false;
-  }
-  return true;
+  type Row = { id: string; branch_id: string | null };
+  const same = (rows: Row[], ids: readonly string[]) => {
+    const branches = new Map(rows.map((row) => [row.id, row.branch_id]));
+    return ids.every((id) => branches.get(id.toLowerCase()) === of.branchId);
+  };
+  const classes = await tx.query<Row>(
+    `SELECT x.id::text AS id, x.branch_id::text AS branch_id FROM class x
+     WHERE x.id = ANY($1::text[]::uuid[])
+       OR x.id IN (SELECT s.class_id FROM student s WHERE s.id = ANY($2::text[]::uuid[]))
+     ORDER BY x.id FOR KEY SHARE`,
+    [of.classIds, of.studentIds],
+  );
+  if (!same(classes, of.classIds)) return false;
+  const students = await tx.query<Row>(
+    `SELECT x.id::text AS id, x.branch_id::text AS branch_id FROM student x
+     WHERE x.id = ANY($1::text[]::uuid[]) ORDER BY x.id FOR KEY SHARE`,
+    [of.studentIds],
+  );
+  return same(students, of.studentIds);
 }
 
 export async function findTaskByRequest(
@@ -332,7 +343,7 @@ export function taskTargets(
   );
 }
 
-/** 대상 한 줄을 고친다 — 없으면 false. `extra` 는 더할 횟수(표의 상한 20 을 넘기지 않는다) */
+/** 대상 한 줄을 고친다 — 없으면 false. `extra` 는 더할 횟수 — 상한은 부르는 쪽이 본다(넘기면 표의 CHECK 에 걸린다) */
 export async function updateTarget(
   tx: ReadingSql,
   taskId: string,
@@ -341,7 +352,7 @@ export async function updateTarget(
 ): Promise<boolean> {
   const rows = await tx.query<{ student_id: string }>(
     `UPDATE english_reading_target
-     SET extra_attempts = LEAST(20, extra_attempts + $3::int),
+     SET extra_attempts = extra_attempts + $3::int,
          revoked_at = COALESCE(revoked_at, $4::timestamptz)
      WHERE task_id = $1::uuid AND student_id = $2::uuid
      RETURNING student_id::text AS student_id`,

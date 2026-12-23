@@ -66,19 +66,67 @@ export function splitAcceptedAnswers(answer: string): string[] {
   return out;
 }
 
-/** 칸 이름 — «(A) because» · «① went» · «1) …» */
-const PART_LABEL = /^(\([A-Za-z0-9가-힣]\)|[①-⑳ⓐ-ⓩ]|\d+[.)])/;
+/** 어디에 있든 칸 이름인 것 — «(A)» · «[a]» · «①» · «㉠». 낱말에 붙은 괄호(«frog(s)»)는 아니다 */
+const BOXED_LABEL =
+  /(?<![A-Za-z])[([（［]\s*(?:[A-Za-z가-힣ㄱ-ㅎ]|\d{1,2})\s*[)\]）］]|[\u2460-\u24FF\u3200-\u321E\u3260-\u327B]/gu;
+/** 줄 첫머리에서만 칸 이름인 것 — «A)» · «A.» · «A:». 마침표 · 쌍점은 띄어 쓴 것만 본다(1.5 · 7:30 · A.M.) */
+const LEADING_LABEL =
+  /^\s*(?:[A-Za-z가-힣ㄱ-ㅎ]|\d{1,2})(?:[)）]|[.:．：](?=\s))/gmu;
+
+/** 서로 다른 칸 이름이 둘 이상인가 — «(A)» 와 «A)» 는 같은 이름이다 */
+function hasLabels(texts: readonly string[], patterns: readonly RegExp[]) {
+  const names = texts.flatMap((text) =>
+    patterns.flatMap((pattern) => text.match(pattern) ?? []),
+  );
+  return (
+    new Set(
+      names.map((name) =>
+        name
+          .normalize("NFKC")
+          .replace(/[^\p{L}\p{N}]/gu, "")
+          .toLowerCase(),
+      ),
+    ).size > 1
+  );
+}
 
 /**
- * 답이 여러 칸인가 — 빗금으로 나뉜 조각의 칸 이름이 서로 다르면 «같은 답의 다른 표현»이 아니라 «다른 칸의 답»이다
- * («(A) because / (B) went»). 조각 하나와 견주면 한 칸만 맞아도 정답이 되므로, 얼릴 때 나누지 않고 판정으로 남긴다(`freeze.ts`).
- * 칸 이름이 없거나 하나뿐이면 다른 표현으로 본다. 나눈 답이든 한 덩어리 답이든 받는다.
+ * 답이 여러 칸인가 — 칸 이름이 서로 다르면 «같은 답의 다른 표현»이 아니라 «다른 칸의 답»이다(«(A) because / (B) went»).
+ * 조각 하나와 견주면 한 칸만 맞아도 정답이 되므로, 얼릴 때 나누지 않고 판정으로 남긴다(`freeze.ts`). 이름이 없거나 하나뿐이면 다른
+ * 표현으로 본다. 받는 것은 **나눈** 인정 답이다 — 그 안에 빗금이 남아 있으면 얼릴 때 여러 칸으로 보아 나누지 않은 것이다.
  */
-export function hasAnswerParts(answers: readonly string[]): boolean {
-  const labels = answers
-    .flatMap(splitAcceptedAnswers)
-    .flatMap((text) => PART_LABEL.exec(text)?.[1] ?? []);
-  return new Set(labels).size > 1;
+export function hasAnswerParts(accepted: readonly string[]): boolean {
+  return (
+    accepted.some((text) => splitAcceptedAnswers(text).length > 1) ||
+    hasLabels(accepted, [BOXED_LABEL, LEADING_LABEL])
+  );
+}
+
+/** 발문이 답을 여럿 달라고 하는 말 */
+const PLURAL =
+  /각각|모두 ?(?:찾|쓰|고르|고쳐)|(?:[두세네]|[2-5]) ?(?:가지|개|곳|군데|칸|빈칸)/;
+const blanksIn = (text: string) =>
+  text.match(/_{3,}|[([（［]\s*[)\]）］]/g)?.length ?? 0;
+
+/**
+ * 문항이 여러 칸을 묻는가 — 칸 이름 없이 적은 답(«because / went»)의 빗금이 칸을 가른 것인지 다른 표현인지는 답만 보아서는 모른다.
+ * 발문의 빈칸이나 이름 붙은 자리가 둘 이상이거나, 발문이 여럿을 달라고 하거나, 발문이 가리키는 지문의 빈칸이 둘 이상이면 여러 칸으로 본다 —
+ * 애매하면 교사가 가린다.
+ * 🔴 «공통 빈칸»은 빈칸이 여럿이고 답은 하나다. 그 유형과 «공통으로»를 묻는 발문은 «각각»이 있을 때만 여러 칸이다.
+ */
+export function asksSeveralAnswers(
+  question: { type: EnglishQuestionType; prompt: string },
+  passage: string,
+): boolean {
+  const { type, prompt } = question;
+  if (type === "공통 빈칸" || /공통으로/.test(prompt))
+    return prompt.includes("각각");
+  return (
+    PLURAL.test(prompt) ||
+    blanksIn(prompt) > 1 ||
+    hasLabels([prompt], [BOXED_LABEL]) ||
+    (prompt.includes("빈칸") && blanksIn(passage) > 1)
+  );
 }
 
 /** 한 문항의 판정 — 빈 답은 어느 유형이든 오답이다 */

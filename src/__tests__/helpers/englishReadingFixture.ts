@@ -22,8 +22,8 @@ export const READING_TABLES_DRAFT =
 export const uuid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
-/** 반 · 학생 한 줄 — id 만 주면 지점이 없다 */
-type BranchedRow = string | { id: string; branch: string | null };
+/** 반 · 학생 한 줄 — id 만 주면 지점이 없다. `cls` 는 학생의 반(`student.class_id`)이다 */
+type BranchedRow = string | { id: string; branch: string | null; cls?: string };
 
 export async function readingPglite(
   rows: {
@@ -40,21 +40,22 @@ export async function readingPglite(
       ? `INSERT INTO ${table} VALUES ${ids.map((id) => `('${id}')`).join(", ")};`
       : "";
   const insertBranched = (table: string, list: readonly BranchedRow[] = []) =>
-    list.length
-      ? `INSERT INTO ${table}(id, branch_id) VALUES ${list
-          .map((row) =>
-            typeof row === "string"
-              ? `('${row}', NULL)`
-              : `('${row.id}', ${row.branch ? `'${row.branch}'` : "NULL"})`,
-          )
-          .join(", ")};`
-      : "";
+    list
+      .map((row) => {
+        const { id, branch, cls } =
+          typeof row === "string" ? { id: row, branch: null } : row;
+        const value = (text: string | null) => (text ? `'${text}'` : "NULL");
+        return cls
+          ? `INSERT INTO ${table}(id, branch_id, class_id) VALUES ('${id}', ${value(branch)}, '${cls}');`
+          : `INSERT INTO ${table}(id, branch_id) VALUES ('${id}', ${value(branch)});`;
+      })
+      .join("\n");
   // 반 · 학생의 칸 이름은 `prisma/schema.prisma` 의 `@map` 그대로다 — 과제를 넣는 트랜잭션이 지점을 다시 읽는다
   await pg.exec(`
     CREATE TABLE "user"(id uuid PRIMARY KEY);
     CREATE TABLE branch(id uuid PRIMARY KEY);
     CREATE TABLE class(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id));
-    CREATE TABLE student(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id));
+    CREATE TABLE student(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id), class_id uuid NULL REFERENCES class(id));
     ${insert('"user"', rows.users)}
     ${insert("branch", rows.branches)}
     ${insertBranched("class", rows.classes)}
