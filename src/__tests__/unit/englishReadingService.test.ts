@@ -638,6 +638,164 @@ describe("지문 과제 — 학생이 받는 것", () => {
   });
 });
 
+describe("지문 과제 — 교사가 보는 것과 판정", () => {
+  let taskId: string;
+  beforeEach(async () => {
+    taskId = (await w.service.createTask(w.access(), w.input())).task.id;
+  });
+
+  it("낸 과제 목록에 받은 학생 · 제출한 학생 · 판정 대기 수가 선다", async () => {
+    expect(await w.service.listTasks(w.access())).toEqual([
+      expect.objectContaining({
+        id: taskId,
+        title: "개구리 과제",
+        total: 4,
+        targets: 2,
+        submitted: 0,
+        pending: 0,
+      }),
+    ]);
+    await solve(taskId, { q1: "4", q4: "They want to keep it safe." });
+    await w.service.revokeTarget(w.access(), taskId, LEE);
+    expect(await w.service.listTasks(w.access())).toEqual([
+      expect.objectContaining({ targets: 1, submitted: 1, pending: 1 }),
+    ]);
+    // 목록에는 문항이 실리지 않는다
+    expect(JSON.stringify(await w.service.listTasks(w.access()))).not.toContain(
+      "snapshot",
+    );
+    expect(await w.service.listTasks(w.access(OTHER_TEACHER))).toEqual([]);
+  });
+
+  it("한 학생의 답과 판정을 읽는다", async () => {
+    await solve(taskId, {
+      q1: "4",
+      q2: "1",
+      q3: "discover",
+      q4: "They want to keep it safe.",
+    });
+    const record = await w.service.studentRecord(w.access(), taskId, KIM);
+    expect(record.attempts).toEqual([
+      expect.objectContaining({ ordinal: 1, score: 50, pending: 1 }),
+    ]);
+    expect(
+      record.questions.map((x) => [x.id, x.answer, x.verdict, x.by]),
+    ).toEqual([
+      ["s1q1", "4", "correct", "machine"],
+      ["s1q2", "1", "wrong", "machine"],
+      ["s1q3", "discover", "correct", "machine"],
+      ["s1q4", "They want to keep it safe.", "pending", "machine"],
+    ]);
+    // 아직 안 푼 학생 — 답도 판정도 없다
+    const empty = await w.service.studentRecord(w.access(), taskId, LEE);
+    expect(empty.revision).toBeNull();
+    expect(empty.questions.every((x) => x.answer === null && !x.verdict)).toBe(
+      true,
+    );
+    await rejects(
+      w.service.studentRecord(w.access(OTHER_TEACHER), taskId, KIM),
+      404,
+      "NOT_FOUND",
+    );
+    await rejects(
+      w.service.studentRecord(w.access(), taskId, PARK),
+      404,
+      "NOT_FOUND",
+    );
+  });
+
+  it("교사가 판정 대기를 가리면 점수가 다시 서고, 학생 화면에도 반영된다", async () => {
+    await solve(taskId, {
+      q1: "4",
+      q2: "2",
+      q4: "They want to keep it safe.",
+    });
+    const before = await w.service.studentRecord(w.access(), taskId, KIM);
+    expect(before.attempts[0]).toMatchObject({ score: 50, pending: 1 });
+    // 모르는 문항 · 낡은 판 번호 · 다른 교사
+    await rejects(
+      w.service.judge(w.access(), taskId, KIM, {
+        revision: before.revision,
+        verdicts: { s1q9: "correct" },
+      }),
+      400,
+      "VALIDATION_ERROR",
+    );
+    await rejects(
+      w.service.judge(w.access(), taskId, KIM, {
+        revision: before.revision! + 5,
+        verdicts: { s1q4: "correct" },
+      }),
+      409,
+      "CONFLICT",
+    );
+    await rejects(
+      w.service.judge(w.access(OTHER_TEACHER), taskId, KIM, {
+        revision: before.revision,
+        verdicts: { s1q4: "correct" },
+      }),
+      404,
+      "NOT_FOUND",
+    );
+    // 서술형을 맞음으로, 기계가 틀렸다고 한 영영풀이(빈 답)는 그대로
+    const after = await w.service.judge(w.access(), taskId, KIM, {
+      revision: before.revision,
+      verdicts: { s1q4: "correct" },
+    });
+    expect(after.attempts[0]).toMatchObject({
+      score: 75,
+      correct: 3,
+      pending: 0,
+    });
+    expect(after.questions.find((x) => x.id === "s1q4")).toMatchObject({
+      verdict: "correct",
+      by: "teacher",
+    });
+    const view = await w.service.studentView(kim, taskId);
+    expect(view.attempt).toMatchObject({ score: 75, provisional: false });
+    expect(view.next).toEqual({ allowed: false, reason: "passed" });
+  });
+
+  it("앞 차수의 판정 대기를 교사가 가리면 다음 차수가 그 판정을 잇는다", async () => {
+    await solve(taskId, {
+      q1: "4",
+      q2: "1",
+      q3: "discover",
+      q4: "They want to keep it safe.",
+    });
+    await w.service.review(kim, taskId);
+    const second = await w.service.start(kim, taskId);
+    // 판정 대기(q4)는 다시 내지 않는다 — 틀린 q2 만
+    expect(
+      second.sets.flatMap((set) =>
+        set.bundles.flatMap((bundle) => bundle.questions.map((x) => x.id)),
+      ),
+    ).toEqual(["s1q2"]);
+    const record = await w.service.studentRecord(w.access(), taskId, KIM);
+    await w.service.judge(w.access(), taskId, KIM, {
+      revision: record.revision,
+      verdicts: { s1q4: "correct" },
+    });
+    const done = await w.service.submit(kim, taskId, {
+      revision: await revisionOf(taskId),
+      answers: { s1q2: "2" },
+    });
+    expect(done.attempt).toMatchObject({
+      ordinal: 2,
+      score: 100,
+      correct: 4,
+      provisional: false,
+    });
+    const final = await w.service.studentRecord(w.access(), taskId, KIM);
+    expect(final.questions.map((x) => [x.id, x.answer, x.by])).toEqual([
+      ["s1q1", "4", "machine"],
+      ["s1q2", "2", "machine"],
+      ["s1q3", "discover", "machine"],
+      ["s1q4", "They want to keep it safe.", "teacher"],
+    ]);
+  });
+});
+
 describe("지문 과제 — 표", () => {
   it("표가 없으면 503 이다 — DB 먼저 · 코드 나중을 어긴 배포가 500 이 되지 않게", async () => {
     const bare = await world({ tables: false });

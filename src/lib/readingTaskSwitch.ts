@@ -8,6 +8,17 @@
  */
 export const READING_TASK_ENV = "ENGLISH_READING_TASK";
 
+/**
+ * 스위치가 꺼졌을 때의 API 응답 — 없는 주소와 같은 404. 꺼져 있는 동안 화면이 이 주소를 부르지 않으므로 오류 기록에서
+ * 따로 빼지 않는다(라우트 틀의 `unlogged` 는 들인 판정 하나만 받는다 — `errorLogUnlogged.test.ts`).
+ */
+export function readingTaskOffResponse(): Response {
+  return Response.json(
+    { error: { code: "NOT_FOUND", message: "과제를 찾을 수 없습니다." } },
+    { status: 404, headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+
 export function readingTaskEnabled(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {

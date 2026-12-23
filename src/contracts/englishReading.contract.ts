@@ -311,3 +311,25 @@ export type EnglishReadingTaskCreate = z.infer<
 export type EnglishReadingTaskCreateInput = z.input<
   typeof englishReadingTaskCreateSchema
 >;
+
+// ─────────────────────────────────────────────
+// 판정 확정 · 고치기(교사)
+// ─────────────────────────────────────────────
+
+/**
+ * 한 학생의 가장 최근 제출 차수에 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다.
+ * `revision` 은 그 차수의 판 번호다(읽은 뒤 학생이 다시 제출했으면 409).
+ */
+export const englishReadingJudgeSchema = z.strictObject({
+  revision: z.number().int().min(1),
+  verdicts: z
+    .record(englishReadingQuestionIdSchema, z.enum(["correct", "wrong"]))
+    .refine(
+      (verdicts) => {
+        const count = Object.keys(verdicts).length;
+        return count >= 1 && count <= 300;
+      },
+      { message: "판정할 문항을 고르세요." },
+    ),
+});
+export type EnglishReadingJudge = z.infer<typeof englishReadingJudgeSchema>;

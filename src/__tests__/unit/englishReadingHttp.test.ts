@@ -1,0 +1,369 @@
+// @vitest-environment node
+/**
+ * 지문 과제 API — 경로 나누기 · 관문과의 짝 · 스위치 · 오류 꼴(보강 계획 단계 1 의 서버 쪽).
+ *
+ * 경로 표는 한 곳(`src/lib/readingTaskRoutes.ts`)이고 라우터와 두 관문이 그것을 읽는다. 여기서는 그 표의 줄 하나하나를
+ * **실제 관문 함수**에 묻고(교훈 2026-10-20 «학생의 알겠어요가 운영에서 403»), 라우트 파일을 파일 시스템에서 세어
+ * 표의 뿌리 아래에 다른 라우트 파일이 없는지 본다.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { englishRouteAllowed } from "@/lib/accountRouteAccess";
+import {
+  handleReadingHttp,
+  type ReadingHttpDeps,
+} from "@/lib/english/reading/http";
+import { createReadingService } from "@/lib/english/reading/service";
+import {
+  studentOptionalMenuAllowed,
+  studentOptionalMenuForPath,
+} from "@/lib/learn/studentLearningMenuPolicy";
+import {
+  READING_STUDENT_BASE,
+  READING_STUDENT_PAGE,
+  READING_STUDENT_ROUTES,
+  READING_TEACHER_BASE,
+  READING_TEACHER_ROUTES,
+} from "@/lib/readingTaskRoutes";
+import { studentGateFor } from "@/lib/studentRouteAccess";
+
+import {
+  READING_SECRETS,
+  readingPglite,
+  readingSourceSet,
+  uuid,
+} from "../helpers/englishReadingFixture";
+
+const TEACHER = uuid(1);
+const CLASS = uuid(10);
+const KIM = uuid(21);
+const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
+const fill = (route: string) => route.replaceAll("{id}", ID);
+
+async function world(enabled = true) {
+  const { db } = await readingPglite({
+    users: [TEACHER],
+    classes: [CLASS],
+    students: [KIM],
+  });
+  let seq = 1000;
+  const deps: ReadingHttpDeps = {
+    service: createReadingService({
+      db,
+      now: () => new Date("2026-12-23T01:00:00.000Z"),
+      newId: () => uuid(seq++),
+    }),
+    enabled: () => enabled,
+    sameOrigin: (request) => request.headers.get("origin") !== "https://evil",
+    teacher: async (userId) => ({
+      viewer: { id: userId, branchId: null },
+      sets: async (ids) =>
+        ids.includes(readingSourceSet(1).id) ? [readingSourceSet(1)] : [],
+      classStudentIds: async (classId) => (classId === CLASS ? [KIM] : null),
+      students: async () => [],
+    }),
+    student: async (session) => ({ studentId: session.studentId }),
+  };
+  const call = (
+    who: "teacher" | "student",
+    method: string,
+    route: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ) =>
+    handleReadingHttp(
+      new Request(
+        `https://app.test${who === "teacher" ? READING_TEACHER_BASE : READING_STUDENT_BASE}/${route}`,
+        {
+          method,
+          headers: { "content-type": "application/json", ...headers },
+          // 글자를 주면 그대로 보낸다(깨진 본문 흉내)
+          ...(body === undefined
+            ? {}
+            : { body: typeof body === "string" ? body : JSON.stringify(body) }),
+        },
+      ),
+      route.split("/").filter(Boolean),
+      who === "teacher"
+        ? { kind: "teacher", userId: TEACHER }
+        : {
+            kind: "student",
+            session: {
+              studentId: KIM,
+              accountId: uuid(900),
+              name: "학생",
+              mustChangePassword: false,
+            },
+          },
+      deps,
+    );
+  return { call };
+}
+
+let w: Awaited<ReturnType<typeof world>>;
+beforeEach(async () => {
+  w = await world();
+});
+
+const createBody = {
+  requestId: uuid(900),
+  title: "개구리 과제",
+  setIds: [readingSourceSet(1).id],
+  classIds: [CLASS],
+  startDate: "2026-12-23",
+  endDate: "2026-12-30",
+};
+
+describe("지문 과제 API — 관문과의 짝", () => {
+  it("교사 경로는 문제 보관함 메뉴가 있을 때만 열린다", () => {
+    for (const route of READING_TEACHER_ROUTES) {
+      const url = `${READING_TEACHER_BASE}/${fill(route.path)}`;
+      const what = `${route.method} ${url}`;
+      expect(
+        englishRouteAllowed(["english-library"], route.method, url),
+        what,
+      ).toBe(true);
+      expect(
+        englishRouteAllowed(
+          ["english-school", "english-maker", "english-listening"],
+          route.method,
+          url,
+        ),
+        what,
+      ).toBe(false);
+      // 학생 세션은 교사 경로를 못 연다
+      expect(studentGateFor(false, route.method, url).kind, what).toBe(
+        "forbidden",
+      );
+    }
+    // 표에 없는 경로 · 방법은 닫힌다
+    expect(
+      englishRouteAllowed(
+        ["english-library"],
+        "DELETE",
+        `${READING_TEACHER_BASE}/tasks/${ID}`,
+      ),
+    ).toBe(false);
+    expect(
+      englishRouteAllowed(
+        ["english-library"],
+        "GET",
+        `${READING_TEACHER_BASE}/tasks/${ID}/snapshot`,
+      ),
+    ).toBe(false);
+  });
+
+  it("학생 경로는 학생 관문에 적혀 있고, 영어 메뉴가 꺼진 학생에게는 닫힌다", () => {
+    for (const route of READING_STUDENT_ROUTES) {
+      const url = `${READING_STUDENT_BASE}/${fill(route.path)}`;
+      const what = `${route.method} ${url}`;
+      expect(studentGateFor(false, route.method, url).kind, what).toBe("allow");
+      expect(studentGateFor(true, route.method, url).kind, what).toBe(
+        "forbidden",
+      );
+      expect(studentOptionalMenuForPath(url), what).toBe("english-listening");
+      expect(studentOptionalMenuAllowed([], url), what).toBe(false);
+    }
+    for (const page of [
+      READING_STUDENT_PAGE,
+      `${READING_STUDENT_PAGE}/${ID}`,
+    ]) {
+      expect(studentGateFor(false, "GET", page).kind, page).toBe("allow");
+      expect(studentOptionalMenuForPath(page), page).toBe("english-listening");
+    }
+    expect(
+      studentGateFor(false, "DELETE", `${READING_STUDENT_BASE}/tasks/${ID}`)
+        .kind,
+    ).toBe("forbidden");
+    expect(
+      studentGateFor(false, "POST", `${READING_STUDENT_BASE}/tasks`).kind,
+    ).toBe("forbidden");
+  });
+
+  it("뿌리 아래의 라우트 파일은 라우터 하나씩이고, 표가 쓰는 방법을 다 내보낸다", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const full = path.join(dir, name);
+        return statSync(full).isDirectory() ? walk(full) : [full];
+      });
+    for (const [base, routes, kind] of [
+      [READING_TEACHER_BASE, READING_TEACHER_ROUTES, "teacher"],
+      [READING_STUDENT_BASE, READING_STUDENT_ROUTES, "student"],
+    ] as const) {
+      const folder = path.join(process.cwd(), "src", "app", ...base.split("/"));
+      const files = walk(folder).filter((file) => /route\.ts$/.test(file));
+      expect(files.map((file) => path.relative(folder, file))).toEqual([
+        path.join("[[...path]]", "route.ts"),
+      ]);
+      const text = readFileSync(files[0]!, "utf8");
+      expect(text).toContain("handleReadingHttp");
+      expect(text).toMatch(new RegExp(`kind:\\s*"${kind}"`));
+      expect(text).toContain("readingTaskEnabled");
+      const exported = [
+        ...text.matchAll(
+          /export\s+const\s+(GET|HEAD|POST|PUT|PATCH|DELETE)\b/g,
+        ),
+      ].map((m) => m[1]);
+      expect(exported.sort()).toEqual(
+        [...new Set(routes.map((route) => route.method as string))].sort(),
+      );
+    }
+  });
+});
+
+describe("지문 과제 API — 라우터", () => {
+  it("스위치가 꺼져 있으면 전부 404 다", async () => {
+    const off = await world(false);
+    for (const route of READING_TEACHER_ROUTES)
+      expect(
+        (await off.call("teacher", route.method, fill(route.path))).status,
+      ).toBe(404);
+    for (const route of READING_STUDENT_ROUTES)
+      expect(
+        (await off.call("student", route.method, fill(route.path))).status,
+      ).toBe(404);
+  });
+
+  it("표에 없는 경로 · uuid 가 아닌 번호 · 남의 표의 경로는 404 다", async () => {
+    expect((await w.call("teacher", "GET", "nothing")).status).toBe(404);
+    expect((await w.call("teacher", "GET", "tasks/abc")).status).toBe(404);
+    expect((await w.call("teacher", "DELETE", `tasks/${ID}`)).status).toBe(404);
+    // 학생은 교사의 줄을 못 탄다(같은 뿌리로 들어와도)
+    expect(
+      (await w.call("student", "POST", `tasks/${ID}/release`, {})).status,
+    ).toBe(404);
+    expect((await w.call("student", "POST", "tasks", createBody)).status).toBe(
+      404,
+    );
+  });
+
+  it("쓰기는 같은 사이트 요청만 받는다", async () => {
+    const response = await w.call("teacher", "POST", "tasks", createBody, {
+      origin: "https://evil",
+    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: { code: "FORBIDDEN" },
+    });
+  });
+
+  it("과제를 내고, 학생이 풀어 제출하는 길이 주소로 이어진다", async () => {
+    const created = await w.call("teacher", "POST", "tasks", createBody);
+    expect(created.status).toBe(201);
+    expect(created.headers.get("cache-control")).toBe("private, no-store");
+    const { data: task } = (await created.json()) as { data: { id: string } };
+    // 같은 요청을 다시 보내면 처음 과제 — 200
+    const again = await w.call("teacher", "POST", "tasks", createBody);
+    expect(again.status).toBe(200);
+    expect(((await again.json()) as { data: { id: string } }).data.id).toBe(
+      task.id,
+    );
+
+    type View = { data: { attempt: { revision: number; step: number } } };
+    /** 200 인지 보고 본문을 한 번 읽는다 */
+    const read = async (response: Response) => {
+      expect(response.status).toBe(200);
+      return (await response.json()) as View;
+    };
+    const list = await read(await w.call("student", "GET", "tasks"));
+    const started = await read(
+      await w.call("student", "POST", `tasks/${task.id}/start`, {}),
+    );
+    const saved = await read(
+      await w.call("student", "POST", `tasks/${task.id}/answers`, {
+        revision: started.data.attempt.revision,
+        answers: { s1q1: "4" },
+        advance: true,
+      }),
+    );
+    expect(saved.data.attempt.step).toBe(1);
+    // 정답을 열기 전 응답(목록 · 시작 · 저장)에는 정답 · 해설 · 근거가 없다
+    for (const payload of [list, started, saved]) {
+      const text = JSON.stringify(payload);
+      for (const secret of READING_SECRETS) expect(text).not.toContain(secret);
+    }
+    await read(
+      await w.call("student", "POST", `tasks/${task.id}/submit`, {
+        revision: saved.data.attempt.revision,
+        answers: { s1q2: "2" },
+      }),
+    );
+    await read(await w.call("student", "GET", `tasks/${task.id}`));
+
+    const record = await w.call(
+      "teacher",
+      "GET",
+      `tasks/${task.id}/students/${KIM}`,
+    );
+    expect(record.status).toBe(200);
+    expect(
+      ((await record.json()) as { data: { attempts: unknown[] } }).data
+        .attempts,
+    ).toHaveLength(1);
+  });
+
+  it("서비스의 거절은 상태 · 까닭 코드 · 덧붙임 그대로 나간다", async () => {
+    const missing = await w.call("teacher", "POST", "tasks", {
+      ...createBody,
+      setIds: [uuid(777)],
+    });
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({
+      error: { code: "SET_NOT_FOUND" },
+    });
+    const invalid = await w.call("teacher", "POST", "tasks", {
+      ...createBody,
+      classIds: [],
+    });
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+      fields: [{ path: "classIds" }],
+    });
+    // 깨진 JSON 은 400 — 500 이 아니다
+    const broken = await w.call("teacher", "POST", "tasks", "{not json");
+    expect(broken.status).toBe(400);
+    expect(await broken.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+    // 본문이 없는 시작은 그대로 받는다(없는 과제라 404)
+    const empty = await w.call("student", "POST", `tasks/${ID}/start`);
+    expect(empty.status).toBe(404);
+    expect(await empty.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
+  });
+
+  it("답을 가득 채운 요청도 본문 상한에 걸리지 않는다", async () => {
+    const created = await w.call("teacher", "POST", "tasks", createBody);
+    const { data: task } = (await created.json()) as { data: { id: string } };
+    const started = await w.call(
+      "student",
+      "POST",
+      `tasks/${task.id}/start`,
+      {},
+    );
+    const { data } = (await started.json()) as {
+      data: { attempt: { revision: number } };
+    };
+    // 한 번에 보낼 수 있는 답 30개 × 3,000자(한글 — 글자마다 3바이트)
+    const answers = Object.fromEntries(
+      Array.from({ length: 30 }, (_, i) => [`s1q${i + 1}`, "가".repeat(3_000)]),
+    );
+    const response = await w.call(
+      "student",
+      "POST",
+      `tasks/${task.id}/answers`,
+      {
+        revision: data.attempt.revision,
+        answers,
+      },
+    );
+    // 상한(413)이 아니라 «지금 묶음의 문항이 아니다»(400)로 떨어져야 한다
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+  });
+});

@@ -12,10 +12,13 @@
 import { createHash } from "node:crypto";
 
 import {
+  englishReadingJudgeSchema,
   englishReadingTaskCreateSchema,
   type EnglishReadingAttemptState,
+  type EnglishReadingQuestion,
   type EnglishReadingRules,
   type EnglishReadingSnapshot,
+  type EnglishReadingVerdict,
 } from "@/contracts/englishReading.contract";
 import {
   englishReadingStudentSaveSchema,
@@ -28,7 +31,7 @@ import { kstDateOf } from "@/lib/kstDate";
 import { addDays, HOMEWORK_LATE_DAYS } from "../listening/practice/homework";
 import { planNextReadingAttempt, readingSteps } from "./attempt";
 import { freezeReadingSnapshot, type ReadingSourceSet } from "./freeze";
-import { gradeReadingAttempt } from "./grade";
+import { gradeReadingAttempt, tallyReadingGrade } from "./grade";
 import { projectReadingStudentView, readingReleased } from "./projection";
 import {
   findStudentTask,
@@ -36,6 +39,7 @@ import {
   findTaskByRequest,
   insertAttempt,
   insertTask,
+  listTasks,
   ReadingError,
   readingConflict,
   readingInvalid,
@@ -101,6 +105,47 @@ export interface ReadingTaskDetail {
       pending: number | null;
       total: number | null;
     }[];
+  }[];
+}
+
+export interface ReadingTaskSummary {
+  id: string;
+  title: string;
+  startDate: string;
+  endDate: string | null;
+  createdAt: string;
+  cancelledAt: string | null;
+  releasedAt: string | null;
+  /** 문항 수 */
+  total: number;
+  /** 받는 학생(뺀 학생 제외) · 그 가운데 한 번이라도 제출한 학생 */
+  targets: number;
+  submitted: number;
+  /** 판정 대기 문항 수 — 학생마다 가장 최근 제출 차수의 것 */
+  pending: number;
+}
+
+type AttemptSummary = ReadingTaskDetail["targets"][number]["attempts"][number];
+
+export interface ReadingStudentRecord {
+  taskId: string;
+  studentId: string;
+  extraAttempts: number;
+  revokedAt: string | null;
+  /** 가장 최근 제출 차수의 판 번호 — 판정을 적을 때 같이 보낸다. 제출한 차수가 없으면 null */
+  revision: number | null;
+  attempts: AttemptSummary[];
+  questions: {
+    id: string;
+    setId: string;
+    number: number;
+    type: EnglishReadingQuestion["type"];
+    grading: EnglishReadingQuestion["grading"];
+    /** 이 문항을 낸 가장 최근 차수 — 낸 적이 없으면 null */
+    askedIn: number | null;
+    answer: string | null;
+    verdict: EnglishReadingVerdict | null;
+    by: "machine" | "ai" | "teacher" | null;
   }[];
 }
 
@@ -209,6 +254,57 @@ export function createReadingService(deps: ReadingServiceDeps) {
       await taskTargets(tx, task.id),
       await taskAttempts(tx, task.id),
     );
+  }
+
+  /** 한 학생의 답과 판정 — 답은 그 문항을 낸 가장 최근 차수의 것, 판정은 가장 최근 제출 차수의 것 */
+  async function readRecord(
+    tx: ReadingSql,
+    task: TaskRow,
+    studentId: string,
+  ): Promise<ReadingStudentRecord> {
+    const target = (await taskTargets(tx, task.id)).find(
+      (entry) => entry.student_id === studentId,
+    );
+    if (!target) throw readingNotFound();
+    const attempts = await taskAttempts(tx, task.id, studentId);
+    const graded = attempts.filter((attempt) => attempt.grade).at(-1) ?? null;
+    return {
+      taskId: task.id,
+      studentId,
+      extraAttempts: target.extra_attempts,
+      revokedAt: target.revoked_at,
+      revision: graded?.revision ?? null,
+      attempts: attempts.map((attempt) => ({
+        ordinal: attempt.ordinal,
+        startedAt: attempt.started_at,
+        submittedAt: attempt.submitted_at,
+        score: attempt.grade?.score ?? null,
+        correct: attempt.grade?.correct ?? null,
+        pending: attempt.grade?.pending ?? null,
+        total: attempt.grade?.total ?? null,
+      })),
+      questions: task.snapshot.sets.flatMap((set) =>
+        set.questions.map((question) => {
+          const asked = attempts
+            .filter((attempt) =>
+              attempt.state.questionIds.includes(question.id),
+            )
+            .at(-1);
+          const verdict = graded?.grade?.verdicts[question.id] ?? null;
+          return {
+            id: question.id,
+            setId: set.id,
+            number: question.number,
+            type: question.type,
+            grading: question.grading,
+            askedIn: asked?.ordinal ?? null,
+            answer: asked?.state.answers[question.id] ?? null,
+            verdict: verdict?.verdict ?? null,
+            by: verdict?.by ?? null,
+          };
+        }),
+      ),
+    };
   }
 
   /** 교사의 과제 — 범위 밖이면 404 */
@@ -494,6 +590,78 @@ export function createReadingService(deps: ReadingServiceDeps) {
           }))
         )
           throw readingNotFound();
+      });
+    },
+
+    /** 낸 과제 목록 — 문항은 없다 */
+    async listTasks(
+      access: ReadingTeacherAccess,
+    ): Promise<ReadingTaskSummary[]> {
+      const rows = await listTasks(db, access.viewer);
+      return rows.map((row) => ({
+        id: row.id,
+        title: row.title,
+        startDate: row.start_date,
+        endDate: row.end_date,
+        createdAt: row.created_at,
+        cancelledAt: row.cancelled_at,
+        releasedAt: row.released_at,
+        total: Number(row.total),
+        targets: Number(row.targets),
+        submitted: Number(row.submitted),
+        pending: Number(row.pending),
+      }));
+    },
+
+    /** 한 학생의 답과 판정 — 대상이 아니면 404(뺀 학생의 기록은 읽을 수 있다) */
+    async studentRecord(
+      access: ReadingTeacherAccess,
+      taskId: string,
+      studentId: string,
+    ): Promise<ReadingStudentRecord> {
+      return readRecord(db, await ownTask(db, access, taskId), studentId);
+    },
+
+    /**
+     * 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다. 그 학생이 가장 최근에 제출한 차수의 채점에 적고 합계를 다시 센다.
+     * 푸는 중인 다음 차수가 있어도 된다 — 그 차수는 제출할 때 이 판정을 잇는다.
+     */
+    async judge(
+      access: ReadingTeacherAccess,
+      taskId: string,
+      studentId: string,
+      raw: unknown,
+    ): Promise<ReadingStudentRecord> {
+      const parsed = englishReadingJudgeSchema.safeParse(raw);
+      if (!parsed.success)
+        throw readingInvalid(
+          parsed.error.issues[0]?.message ?? "요청이 올바르지 않습니다.",
+        );
+      const input = parsed.data;
+      return db.transaction(async (tx) => {
+        const task = await ownTask(tx, access, taskId, true);
+        const attempt = (await taskAttempts(tx, taskId, studentId))
+          .filter((entry) => entry.grade)
+          .at(-1);
+        if (!attempt?.grade) throw readingNotFound();
+        if (attempt.revision !== input.revision) throw readingConflict();
+        const verdicts = { ...attempt.grade.verdicts };
+        for (const [id, verdict] of Object.entries(input.verdicts)) {
+          if (!verdicts[id])
+            throw readingInvalid("과제에 없는 문항입니다.", { question: id });
+          verdicts[id] = { verdict, by: "teacher" };
+        }
+        if (
+          !(await updateAttempt(tx, {
+            id: attempt.id,
+            revision: attempt.revision,
+            state: attempt.state,
+            grade: tallyReadingGrade(verdicts),
+            now: deps.now().toISOString(),
+          }))
+        )
+          throw readingConflict();
+        return readRecord(tx, task, studentId);
       });
     },
 

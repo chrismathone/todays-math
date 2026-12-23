@@ -213,6 +213,54 @@ export async function findTask(
   return readTask(rows[0]);
 }
 
+export interface TaskSummaryRow {
+  id: string;
+  title: string;
+  start_date: string;
+  end_date: string | null;
+  created_at: string;
+  cancelled_at: string | null;
+  released_at: string | null;
+  total: number;
+  targets: number;
+  submitted: number;
+  pending: number;
+}
+
+/**
+ * 교사의 과제 목록 — 얼린 묶음은 읽지 않는다(문항 수만 센다). 받는 학생 · 제출한 학생은 대상에서 빼지 않은 학생만,
+ * 판정 대기는 학생마다 가장 최근 제출 차수의 것을 더한다. 🔴 count · sum 은 int 로 바꿔 꺼낸다.
+ */
+export function listTasks(
+  tx: ReadingSql,
+  viewer: ReadingViewer,
+): Promise<TaskSummaryRow[]> {
+  const scope = taskScope(viewer, 1);
+  return tx.query<TaskSummaryRow>(
+    `SELECT t.id::text AS id, t.title, ${DAY("t.start_date")} AS start_date, ${DAY("t.end_date")} AS end_date,
+       ${TS("t.created_at")} AS created_at, ${TS("t.cancelled_at")} AS cancelled_at, ${TS("t.released_at")} AS released_at,
+       (SELECT COALESCE(sum(jsonb_array_length(s->'questions')), 0)::int
+          FROM jsonb_array_elements(t.snapshot->'sets') AS s) AS total,
+       (SELECT count(*)::int FROM english_reading_target g
+          WHERE g.task_id = t.id AND g.revoked_at IS NULL) AS targets,
+       (SELECT count(*)::int FROM english_reading_target g
+          WHERE g.task_id = t.id AND g.revoked_at IS NULL AND EXISTS (
+            SELECT 1 FROM english_reading_attempt a
+            WHERE a.task_id = g.task_id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL)) AS submitted,
+       (SELECT COALESCE(sum(last.pending), 0)::int FROM english_reading_target g
+          CROSS JOIN LATERAL (
+            SELECT a.pending FROM english_reading_attempt a
+            WHERE a.task_id = g.task_id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL
+            ORDER BY a.ordinal DESC LIMIT 1) AS last
+          WHERE g.task_id = t.id AND g.revoked_at IS NULL) AS pending
+     FROM english_reading_task t
+     WHERE ${scope.sql}
+     ORDER BY t.created_at DESC
+     LIMIT 200`,
+    scope.values,
+  );
+}
+
 export async function updateTask(
   tx: ReadingSql,
   taskId: string,
