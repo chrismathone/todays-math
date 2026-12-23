@@ -4,7 +4,7 @@
  * 이차항의 계수가 문자인 이차방정식(분수 꼴의 합과 곱은 분모와 분자의 부호로 가른다), 한 근이 0 인 경우, 두 근의 부호가
  * 같을 조건(합은 따지지 않는다), 절댓값이 같은 두 근, 근과 계수의 관계로 구한 k 를 부호 조건으로 거르는 문항을 다룬다.
  */
-import { E, eq, minus, n, need, plus, put, rat, res, scale, times, val, type Sum } from "../../check";
+import { E, eq, minus, n, need, plus, rat, res, scale, times } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { Qn, atK, endsOf, integersIn, kSigns, qTex, readEq, regionText, rootSigns, tri, twoSigns, zerosOf } from "./check";
 import { DOUBLE, allBind, bothOf, intList, setChoices, zeroRows } from "./c31a";
@@ -26,17 +26,13 @@ import {
   lineK,
   minusSet,
   point,
-  sameSet,
   setT,
   solveK,
   vieta,
-  type KSet,
 } from "./c31kit";
 import { P, coP, factorK, kroots, pick, relT, texts, type Co, type Sign } from "./kit";
 
 const word = (s: number) => (s > 0 ? "양수" : "음수");
-/** 범위 안의 정수의 개수(끝없으면 NaN) */
-const cnt = (s: KSet) => (bounded(s) ? intsIn(s).length : NaN);
 /** 분수 a/b 의 글 */
 export const fracT = (a: P, b: P) => {
   if (b.eq(1)) return a.tex;
@@ -428,7 +424,7 @@ export const c31b: readonly HighSpec[] = [
         steps: [
           `두 근을 ${AB}라 하면 두 근의 부호가 서로 다르므로 $${PROD}<0$이어야 한다. 먼저 제곱의 합의 조건으로 $k$의 후보를 구한 뒤 이 조건으로 거른다.`,
           [
-            `근과 계수의 관계에 따라 $${SUM}=${S.tex}$, $${PROD}=${M.tex}$이므로 $\\alpha^2+\\beta^2=(${SUM})^2-2${PROD}=(${S.tex})^2-2(${M.tex})=${K.tex}$이다. $${K.tex}=${m}$, 곧 $${factorK(poly)}=0$에서 $k=${r1}$ 또는 $k=${r2}$이다.`,
+            `근과 계수의 관계에 따라 $${SUM}=${S.tex}$, $${PROD}=${M.tex}$이므로 $\\alpha^2+\\beta^2=(${SUM})^2-2${PROD}=(${S.tex})^2-2${M.tex === "k" ? "k" : `(${M.tex})`}=${K.tex}$이다. $${K.tex}=${m}$, 곧 $${factorK(poly)}=0$에서 $k=${r1}$ 또는 $k=${r2}$이다.`,
             "두 근의 제곱의 합을 두 근의 합과 곱으로 나타냈으나 $k$의 값을 구하지 못했다.",
             "근의 공식으로 두 근을 나타내어 제곱의 합을 직접 계산해도 같은 식을 얻는다.",
             "$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-\\alpha\\beta$로 잘못 바꾸었다.",
@@ -475,4 +471,3 @@ export const c31b: readonly HighSpec[] = [
     },
   }),
 ];
-export { E, minus, put, scale, times, val, type Sum, Qn, endsOf, regionText, twoSigns, DOUBLE, bothOf, setChoices, DISC, DISC_K, andAll, discP, lineK, vieta, texts, type Co };

@@ -21,11 +21,10 @@ import {
   rootSigns,
   signsOf,
   tri,
-  twoSigns,
   zerosOf,
   type RootSigns,
 } from "./check";
-import { DOUBLE, allBind, bothOf, edges, intList, setChoices, zeroRows } from "./c31a";
+import { DOUBLE, allBind, bothOf, intList, setChoices, zeroRows } from "./c31a";
 import { fracLine } from "./c31b";
 import {
   AB,
@@ -547,6 +546,3 @@ const PROD2 = "\\gamma\\delta";
 function g2(a: number, b: number): number {
   return b === 0 ? Math.abs(a) : g2(b, a % b);
 }
-
-void [DISC_K, VIETA_K, QUARTIC, QUARTIC_COUNT, coP, factorK, kroots, texts, discP, minusSet, or, point, sameSet, region, regionText, endsOf, qTex, twoSigns, edges, setChoices, allBind, fracLine, word, quartT, asT, xCount, T_SUB, type0];
-function type0(_: KSet, __: Co) {}

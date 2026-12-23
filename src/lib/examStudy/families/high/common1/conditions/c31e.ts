@@ -64,11 +64,11 @@ export const c31e: readonly HighSpec[] = [
     pre: [DISC_K, VIETA_K, SOLVE_QUAD],
     prompt: "$x$에 대한 방정식 $@=0$의 서로 다른 실근 가운데 양수인 것이 하나뿐이도록 하는 실수 $k$의 값의 범위는?",
     args: [
-      [4, 2, 1],
-      [4, 2, 1],
-      [4, 2, 1],
-      [4, 2, 1],
-      [4, 2, 1],
+      [3, 2, 6],
+      [-2, -3, 6],
+      [-1, -6, 4],
+      [-5, 4, 10],
+      [2, -4, -4],
     ] as [a: number, b: number, c: number][],
     make(a: number, b: number, c: number) {
       // (k-a)x^2-2bx+k-c=0. k=a 이면 -2bx+a-c=0
@@ -146,11 +146,11 @@ export const c31e: readonly HighSpec[] = [
     prompt:
       "$x$에 대한 사차방정식 $@=0$에 대하여 <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이다.)\n\n<보기>\nㄱ. $k=@$이면 서로 다른 실근이 네 개이다.\nㄴ. 서로 다른 실근이 세 개가 되도록 하는 $k$가 있다.\nㄷ. 서로 다른 실근이 두 개가 되도록 하는 정수 $k$의 최댓값은 $@$이다.",
     args: [
-      [1, 3, 2, 6, true, 1],
-      [1, 3, 2, 6, true, 2],
-      [1, 3, 2, 6, true, 3],
-      [1, 3, 2, 6, true, 4],
-      [1, 3, 2, 6, true, 5],
+      [0, -2, 1, 4, false, 1],
+      [1, -2, 4, -4, true, 2],
+      [1, 3, 9, 8, false, 3],
+      [-1, 2, 16, 3, true, 4],
+      [2, -4, 3, 9, true, 5],
     ] as [a: number, c: number, m: number, K1: number, t3: boolean, place: number][],
     make(a: number, c: number, m: number, K1: number, t3: boolean, place: number) {
       // x^4-2(k-a)x^2+m(k-c)=0, t 의 두 근의 합 2(k-a), 곱 m(k-c)
@@ -212,7 +212,7 @@ export const c31e: readonly HighSpec[] = [
           }`,
           `ㄷ. 서로 다른 실근이 두 개이려면 $t$의 두 근의 부호가 서로 다르거나 $t$가 양수인 중근을 가져야 한다. $${PROD}<0$에서 $k<${c}$이다. $${v.d.name}=0$, 곧 $${factorK(v.d.poly)}=0$에서 $k=${dz[0]}$ 또는 $k=${dz[1]}$이고, 중근은 $t=${v.S.over(2).tex}$이므로 ${dz
             .map((k) => `$k=${k}$이면 $t=${k - a}$`)
-            .join(", ")}이다. 양수인 중근을 갖는 것은 ${listT(good)}이므로 정수 $k$의 최댓값은 $${top}$이다. ${t3 ? "ㄷ은 옳다." : `최댓값은 $${V}$가 아니므로 ㄷ은 옳지 않다.`}`,
+            .join(", ")}이다. 양수인 중근을 갖는 것은 ${good.map((k) => `$k=${k}$`).join(", ")}일 때이고, $k<${c}$인 정수의 최댓값 $${c - 1}$과 견주면 정수 $k$의 최댓값은 $${top}$이다. ${t3 ? "ㄷ은 옳다." : `최댓값은 $${V}$가 아니므로 ㄷ은 옳지 않다.`}`,
           `따라서 옳은 것은 ${answer}이다.`,
         ],
         wrong,
@@ -247,7 +247,7 @@ export const c31e: readonly HighSpec[] = [
     format: "단답형",
     difficulty: "심화상",
     title: "k마다 음수인 실근의 개수를 구해 더한 값",
-    ability: "reasoning",
+    ability: "problem_solving",
     plan: "두 근의 곱이 음수 · 0 · 양수인 k로 나누고, 곱이 양수인 k에서는 판별식과 두 근의 합으로 음수인 근의 개수를 정해 더한다.",
     why: "곱의 부호만으로 개수가 정해지는 k와, 판별식이 음수 · 0 · 양수인지와 합의 부호까지 보아야 하는 k를 갈라야 하고, 중근과 한 근이 0인 경우의 개수를 따로 세어야 한다.",
     concepts: [1, 2],
@@ -255,11 +255,11 @@ export const c31e: readonly HighSpec[] = [
     prompt:
       "정수 $k$에 대하여 $x$에 대한 이차방정식 $@=0$의 서로 다른 실근 가운데 음수인 것의 개수를 $N(k)$라 할 때, $N(@)+N(@)+\\cdots+N(@)$의 값을 구하시오.",
     args: [
-      [[-2, 1, -1], 1, 4, 1, 0, 6],
-      [[-2, 1, -1], 1, 4, 1, 0, 6],
-      [[-2, 1, -1], 1, 4, 1, 0, 6],
-      [[-2, 1, -1], 1, 4, 1, 0, 6],
-      [[-2, 1, -1], 1, 4, 1, 0, 6],
+      [[-2, -1, -1], -2, 2, -1, -2, 6],
+      [[-4, 1, -2], 0, 4, -1, -3, 4],
+      [[-4, 1, -3], 2, 5, 1, -1, 6],
+      [[-2, -1, 0], -1, 3, 1, -2, 6],
+      [[-4, 1, -3], -1, 4, -1, -1, 7],
     ] as [B: Co, p: number, q: number, m: number, lo: number, hi: number][],
     make(B0: Co, p: number, q: number, m: number, lo: number, hi: number) {
       const B = coP(B0);
@@ -267,7 +267,7 @@ export const c31e: readonly HighSpec[] = [
       const v = vieta(1, B, C);
       const at = (f: P, k: number) => f.put("k", k).n;
       const ks = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
-      const count = (k: number) => {
+      const count = (k: number): number => {
         const [s, mm, dd] = [at(v.S, k), at(v.M, k), at(v.d.poly, k)];
         if (mm < 0) return 1;
         if (mm === 0) return s < 0 ? 1 : 0;
@@ -283,6 +283,7 @@ export const c31e: readonly HighSpec[] = [
       need(neg.length >= 2 && zero.length === 2 && rest.length >= 2 && rest.length <= 5, "경우가 고루 있어야 합니다.");
       need(rest.some((k) => count(k) === 2) && rest.some((k) => count(k) === 0), "곱이 양수인 쪽에 두 개와 없음이 함께 있어야 합니다.");
       need(new Set(zero.map(count)).size === 2, "곱이 0 인 두 k 의 개수가 달라야 합니다.");
+      need(zero.every((k) => at(v.S, k) !== 0), "곱이 0 인 k 에서 0 이 중근이면 안 됩니다.");
       const Mneg = lineK(v.M, "<", PROD);
       const restT = rest
         .map((k) => {
@@ -302,11 +303,12 @@ export const c31e: readonly HighSpec[] = [
             .map((k) => `$k=${k}$이면 다른 근이 $${at(v.S, k)}$이므로 $N(${k})=${count(k)}$`)
             .join(", ")}이다.`,
           `$${PROD}>0$이면 두 근의 부호가 같으므로 판별식과 두 근의 합을 함께 본다. ${restT}. 곧 ${rest.map((k) => `$N(${k})=${count(k)}$`).join(", ")}이다.`,
-          `따라서 $${ks.map((k) => `N(${k})`).join("+")}=${Ns.join("+")}=${total}$이다.`,
+          `따라서 $N(${lo})+N(${lo + 1})+\\cdots+N(${hi})$의 값은 $N(k)$가 $0$이 아닌 것만 더한 $${Ns.filter((v) => v > 0).join("+")}=${total}$이다.`,
         ],
       };
     },
-    check([f, lo, , hi]) {
+    check([f, lo, next, hi]) {
+      need(Number(next) === Number(lo) + 1, "더하는 차례가 이어지지 않습니다.");
       const g = readEq(`${f}=0`);
       const [A, B, C] = tri(g);
       let total = 0;
@@ -314,7 +316,7 @@ export const c31e: readonly HighSpec[] = [
         const q = Qn(k);
         total += signsOf(rootSigns([atK(A, q), atK(B, q), atK(C, q)])).filter((s) => s < 0).length;
       }
-      return res(n(total), [`N(${lo})`, `N(${hi})`, ...zerosOf(C).exact.map(rat), eq(SUM, scale(B, -1)), eq(PROD, C)]);
+      return res(n(total), [eq("k", Number(lo)), eq("k", Number(hi)), ...zerosOf(C).exact.map(rat), eq(SUM, scale(B, -1)), eq(PROD, C)]);
     },
   }),
   spec({
@@ -322,18 +324,18 @@ export const c31e: readonly HighSpec[] = [
     format: "단답형",
     difficulty: "심화상",
     title: "두 이차방정식 가운데 하나만 양수인 두 근을 가질 조건과 정수 k의 개수",
-    ability: "reasoning",
+    ability: "problem_solving",
     plan: "두 방정식 각각의 «두 근이 모두 양수일» 범위를 구한 뒤, 한쪽에만 드는 정수를 센다.",
     why: "«하나만»이므로 두 범위의 합에서 공통부분을 빼야 하고, 두 범위의 끝에 등호가 있는지를 판별식과 곱의 조건으로 정확히 갈라야 공통부분의 끝 정수를 바르게 뺀다.",
     concepts: [1],
     pre: [DISC, VIETA, SOLVE_QUAD],
     prompt: `두 이차방정식 $@=0$, $@=0$ 가운데 하나만 양수인 두 근을 갖도록 하는 정수 $k$의 개수를 구하시오. ${DOUBLE}`,
     args: [
-      [[-2, 1, -3], [-1, 1, -9], [-2, 1, -2], [-1, 1, -12]],
-      [[-2, 1, -3], [-1, 1, -9], [-2, 1, -2], [-1, 1, -12]],
-      [[-2, 1, -3], [-1, 1, -9], [-2, 1, -2], [-1, 1, -12]],
-      [[-2, 1, -3], [-1, 1, -9], [-2, 1, -2], [-1, 1, -12]],
-      [[-2, 1, -3], [-1, 1, -9], [-2, 1, -2], [-1, 1, -12]],
+      [[-2, 1, -5], [-1, 1, -11], [-2, 1, -3], [-3, 1, -9]],
+      [[-2, 1, 2], [-1, 1, -4], [-2, 1, 0], [-1, 1, -6]],
+      [[-2, 1, -1], [-3, 1, -7], [-2, 1, -4], [-1, 1, -10]],
+      [[-2, 1, 4], [-2, 1, -8], [-2, 1, -3], [-1, 1, -9]],
+      [[-2, 1, 1], [-2, 1, -11], [-2, 1, 0], [-2, 1, -4]],
     ] as [B1: Co, C1: Co, B2: Co, C2: Co][],
     make(B1: Co, C1: Co, B2: Co, C2: Co) {
       const parts = [
@@ -399,11 +401,11 @@ export const c31e: readonly HighSpec[] = [
     pre: [DISC, VIETA, SOLVE_QUAD],
     prompt: `$x$에 대한 이차방정식 $@=0$의 두 근 $\\alpha$, $\\beta$가 모두 양수이고 $\\sqrt{\\alpha}+\\sqrt{\\beta}=@$일 때, 실수 $k$의 값을 구하고, 그 과정을 서술하시오. ${DOUBLE}`,
     args: [
-      [1, 2, 4, 3],
-      [1, 2, 4, 3],
-      [1, 2, 4, 3],
-      [1, 2, 4, 3],
-      [1, 2, 4, 3],
+      [0, 2, 1, 4],
+      [0, 6, -9, 4],
+      [-8, -8, 3, 6],
+      [-3, -9, 4, 6],
+      [-5, 3, 5, 6],
     ] as [a: number, c: number, m: number, w: number][],
     make(a: number, c: number, m: number, w: number) {
       // x^2-2(k-a)x+m(k-c)=0: α+β=2(k-a), αβ=m(k-c). (√α+√β)^2=α+β+2√(αβ)=w^2
@@ -483,7 +485,7 @@ export const c31e: readonly HighSpec[] = [
       const D = minus(times(B, B), scale(times(A, C), 4));
       return res(
         `$k=${qTex(ks[0])}$`,
-        [eq(SUM, S), eq(PROD, C), `=${W * W}`],
+        [eq(SUM, S), eq(PROD, C), rat(Qn(W * W))],
         zerosOf(poly).exact.map(rat),
         [rat(ks[0]), eq("\\dfrac{D}{4}", atK(D, ks[0]).div(Qn(4)))],
         [rat(ks[0])],
@@ -502,16 +504,17 @@ export const c31e: readonly HighSpec[] = [
     pre: [QUARTIC, QUARTIC_COUNT, DISC, VIETA, SOLVE_QUAD],
     prompt: "$x$에 대한 사차방정식 $@=0$이 서로 다른 네 실근을 갖고 네 실근의 곱이 $@$일 때, 실수 $k$의 값을 구하고, 그 과정을 서술하시오.",
     args: [
-      [1, 2, 6, 4],
-      [1, 2, 6, 4],
-      [1, 2, 6, 4],
-      [1, 2, 6, 4],
-      [1, 2, 6, 4],
-    ] as [a: number, p: number, q: number, m: number][],
-    make(a: number, p: number, q: number, m: number) {
-      // x^4-2(k-a)x^2+(k-p)(k-q)+m=0: t 의 두 근의 합 2(k-a), 곱 (k-p)(k-q)+m
-      need(m > 0 && p !== q, "모양이 맞지 않습니다.");
-      const B = P.v("k").minus(a).times(-2);
+      [-4, -3, 0, 4, 1],
+      [2, -1, 0, 7, -1],
+      [0, -5, 3, 8, 1],
+      [1, -3, 6, 9, -1],
+      [-2, -1, 1, 6, 1],
+    ] as [a: number, p: number, q: number, m: number, sg: number][],
+    make(a: number, p: number, q: number, m: number, sg: number) {
+      // x^4-2sg(k-a)x^2+(k-p)(k-q)+m=0: t 의 두 근의 합 2sg(k-a), 곱 (k-p)(k-q)+m.
+      // sg=1 이면 남는 후보가 큰 쪽, sg=-1 이면 작은 쪽이다(합과 판별식이 k 에 대해 같은 쪽으로 움직인다).
+      need(m > 0 && p !== q && Math.abs(sg) === 1, "모양이 맞지 않습니다.");
+      const B = P.v("k").minus(a).times(-2 * sg);
       const C = P.v("k").minus(p).times(P.v("k").minus(q)).plus(m);
       const v = vieta(1, B, C);
       const at = (f: P, k: number) => f.put("k", k).n;
@@ -577,7 +580,7 @@ export const c31e: readonly HighSpec[] = [
       return res(
         `$k=${qTex(ks[0])}$`,
         [eq(SUM, scale(B, -1)), eq(PROD, C)],
-        [`=${m}`],
+        [rat(Qn(Number(m)))],
         zerosOf(poly).exact.map(rat),
         [eq("\\dfrac{D}{4}", atK(D, ks[0]).div(Qn(4))), rat(ks[0])],
         [rat(ks[0])],
