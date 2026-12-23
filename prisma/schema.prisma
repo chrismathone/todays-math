@@ -189,6 +189,7 @@ model Branch {
 // ─────────────────────────────────────────────
 
 model User {
+  mathStudyHomeworks MathStudyHomework[]
   mathlabExamPapersTeacher MathlabExamPaper[] @relation("MathlabExamPaperTeacher")
   mathlabAnalyses MathlabExamAnalysis[] @relation("MathlabExamAnalysisAnalyzedBy")
   mathlabExtensions MathlabExamAnalysisExtension[] @relation("MathlabExamAnalysisExtensionLastRunBy")
@@ -508,6 +509,7 @@ model Student {
   lectureWatchSessions LectureWatchSession[]
   lectureWatchSummaries LectureWatchSummary[]
   mathArcadeRounds MathArcadeRound[]
+  mathStudyHomeworkTargets MathStudyHomeworkTarget[]
 
   @@index([classId])
   @@map("student")
@@ -530,10 +532,51 @@ model MathArcadeRound {
   /// `[{kind, label, right}]`
   items     Json     @default("[]") @db.JsonB
   playedAt  DateTime @default(now()) @map("played_at")
+  /// 과제의 몫으로 논 판 — 둘 다 있거나 둘 다 NULL(자유 연습). 외래 키는 걸지 않는다(과제를 지워도 판은 남는다).
+  homeworkId   String?   @map("homework_id") @db.Uuid
+  homeworkDate DateTime? @map("homework_date") @db.Date
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId, playedAt])
+  @@index([homeworkId, homeworkDate])
   @@map("math_arcade_round")
+}
+
+/// 수학 학습실 과제(2026-12-23 원장님 «영어듣기처럼 사전에 원하는 세팅으로 학생들에게 배정»).
+/// 설정은 `settings`(계약 `mathStudyHomeworkSettingsSchema`) — 단원 · 게임 · 하루 판 수 · 요일.
+model MathStudyHomework {
+  id          String                    @id @default(uuid()) @db.Uuid
+  userId      String                    @map("user_id") @db.Uuid
+  branchId    String?                   @map("branch_id") @db.Uuid
+  settings    Json                      @db.JsonB
+  startDate   DateTime                  @map("start_date") @db.Date
+  endDate     DateTime                  @map("end_date") @db.Date
+  /// 같은 «출제» 요청이 두 번 들어가지 않게
+  requestId   String                    @unique @map("request_id") @db.Uuid
+  cancelledAt DateTime?                 @map("cancelled_at")
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  updatedAt   DateTime                  @updatedAt @map("updated_at")
+  user        User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  targets     MathStudyHomeworkTarget[]
+
+  @@index([userId, createdAt])
+  @@map("math_study_homework")
+}
+
+/// 과제 × 학생. 반으로 낸 학생은 `classId` 가 붙는다. 빠진 학생은 `revokedAt`.
+model MathStudyHomeworkTarget {
+  id         String            @id @default(uuid()) @db.Uuid
+  homeworkId String            @map("homework_id") @db.Uuid
+  studentId  String            @map("student_id") @db.Uuid
+  classId    String?           @map("class_id") @db.Uuid
+  revokedAt  DateTime?         @map("revoked_at")
+  createdAt  DateTime          @default(now()) @map("created_at")
+  homework   MathStudyHomework @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  student    Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([homeworkId, studentId])
+  @@index([studentId])
+  @@map("math_study_homework_target")
 }
 
 /// One atomic practice state per real student. Revision compare-and-swap prevents lost answers.
