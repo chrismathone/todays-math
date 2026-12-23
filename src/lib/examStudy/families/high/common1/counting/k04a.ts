@@ -318,16 +318,16 @@ export const k04a: readonly HighSpec[] = [
     title: "토너먼트 대진표를 만드는 경우의 수",
     ability: "understanding",
     plan: "결승에서 맞붙는 두 쪽에 들어갈 팀을 먼저 나누고, 쪽마다 팀을 넣는 방법을 곱한다.",
-    why: "대진표의 두 쪽이 모양으로 구별되는지 판단해 나누는 수를 정하고, 쪽 안의 부전승 자리를 세어야 한다.",
+    why: "대진표의 두 쪽이 모양으로 구별되는지 판단해 나누는 수를 정하고, 쪽 안에서 팀을 넣는 방법을 세어야 한다.",
     concepts: [4, 2],
     pre: [COMBINATION, PRODUCT_RULE],
     figure: { only: "대진표의 모양", both: "팀의 수" },
     prompt: `그림과 같이 짜인 대진표에 서로 다른 $@$개 팀을 넣어 토너먼트 경기를 하려고 한다. 각 경기에서 맞붙는 두 쪽의 좌우만 바꾼 대진표는 같은 것으로 볼 때, 대진표를 만드는 경우의 수를 구하시오.`,
     args: [
-      ["2", "2"],
+      ["3", "1"],
       ["4", "1"],
       ["3", "3"],
-      ["4u", "3"],
+      ["2", "1"],
       ["4", "4"],
     ] as [l: Part, r: Part][],
     make(l: Part, r: Part) {
@@ -353,7 +353,7 @@ export const k04a: readonly HighSpec[] = [
       fresh();
       const N = int(n);
       const b = readBracket(figure);
-      need(N === b.teams && N >= 4 && N <= 8, "조건이 알맞지 않습니다.");
+      need(N === b.teams && N >= 3 && N <= 8, "조건이 알맞지 않습니다.");
       const all = brackets(
         b.tree,
         range(1, N).map((i) => `t${i}`),
@@ -482,8 +482,8 @@ export const k04a: readonly HighSpec[] = [
               C(n, b),
             ),
             [
-              `$${a}$인실에 들어갈 학생을 고르는 차례까지 구별해 $${pEq(n, a)}$가지로 셌다.`,
-              P(n, a),
+              `$${a}$인실에 들어갈 학생을 고르는 차례까지 구별해 $${pEq(n, a)}$가지로 보고, 두 $${b}$인실에 나누는 $${two}$가지를 곱해 $${P(n, a)}\\times ${two}=${P(n, a) * two}$로 구했다.`,
+              P(n, a) * two,
             ],
             first,
           ),
@@ -935,8 +935,8 @@ export const k04a: readonly HighSpec[] = [
                   P(k, k),
                 ],
             [
-              `운전할 수 있는 사람마다 탈 차를 골라 $${k}^{${k}}=${k ** k}$가지로 세어 한 차에 두 명 이상이 타는 경우까지 넣었다.`,
-              k ** k,
+              `운전할 수 있는 사람마다 탈 차를 골라 $${k}^{${k}}=${k ** k}$가지로 세어 한 차에 두 명 이상이 타는 경우까지 넣고, 나머지 사람을 태우는 $${R}$가지를 곱해 $${k ** k}\\times ${R}=${k ** k * R}$로 구했다.`,
+              k ** k * R,
             ],
             drive,
           ),
@@ -952,8 +952,8 @@ export const k04a: readonly HighSpec[] = [
               v,
             ],
             [
-              `차가 서로 다른데 남은 사람을 나눈 조의 차례를 지워 $${R}\\div ${k}!$가지로 보고 $${drive}\\times ${R / drive}=${R}$로 구했다.`,
-              R,
+              `운전할 사람을 배정한 뒤에도 $${n}$명 전체를 차마다 $${m}$명씩 다시 나누어 $${prodCT(same(m, k))}=${prodC(same(m, k))}$가지로 보고, $${drive}\\times ${prodC(same(m, k))}=${drive * prodC(same(m, k))}$로 구했다.`,
+              drive * prodC(same(m, k)),
             ],
             v,
           ),
@@ -1021,8 +1021,8 @@ export const k04a: readonly HighSpec[] = [
               C(n, a),
             ),
             [
-              `A만 빼고 $${n - 1}$명 가운데 A와 같은 조가 될 $${a - 1}$명을 골라 $${cT(n - 1, a - 1)}=${C(n - 1, a - 1)}$가지로 셌다.`,
-              C(n - 1, a - 1),
+              `A만 빼고 $${n - 1}$명 가운데 A와 같은 조가 될 $${a - 1}$명을 골라 $${cT(n - 1, a - 1)}=${C(n - 1, a - 1)}$가지로 보고, 둘째 경우도 같은 방법으로 $${C(n - 1, a - 1)}$가지로 세어 $${C(n - 1, a - 1)}\\times 2=${2 * C(n - 1, a - 1)}$로 구했다.`,
+              2 * C(n - 1, a - 1),
             ],
             c1,
           ),

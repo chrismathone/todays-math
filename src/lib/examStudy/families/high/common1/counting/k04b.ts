@@ -48,7 +48,6 @@ import {
   prodC,
   prodCT,
   repeatDiv,
-  repeatT,
   sizePatterns,
   sizeT,
   strict,
@@ -182,88 +181,106 @@ export const k04b: readonly HighSpec[] = [
     key: "events-for-players-apart",
     format: "객관식",
     difficulty: "심화하",
-    title: "서로 다른 종목에 나누어 출전할 때 두 쌍이 각각 다른 종목에 나가기",
+    title:
+      "서로 다른 종목에 나누어 출전할 때 두 선수는 따로, 두 선수는 함께 나가기",
     ability: "reasoning",
-    plan: "두 조건이 모두 B에 대한 것이므로 B가 나가는 종목에 A와 C가 없다는 뜻으로 읽고, B의 종목과 그 종목의 나머지 선수를 먼저 정한 뒤 남은 선수를 나머지 종목에 나눈다.",
-    why: "두 조건을 «B의 종목에 A, C가 없다»로 합쳐 읽어야 하고, 전체에서 빼는 풀이로는 두 번 빠진 «세 명이 한 종목»을 다시 더해야 한다는 것을 판단해야 한다.",
+    plan: "C, D가 나갈 종목을 고르고, 그 종목에 A나 B가 함께 나가는지로 경우를 나눈 뒤, 경우마다 남은 선수를 나머지 종목에 나눈다.",
+    why: "A, B가 함께 C, D의 종목에 갈 수는 없음을 읽고 C, D의 종목에 누가 함께 가는지로 경우를 나누며, A, B가 모두 다른 종목에 갈 때는 A, B가 같은 종목인 경우를 걸러야 한다는 것을 판단해야 한다.",
     concepts: [3, 1],
     pre: [COMBINATION, SUM_RULE],
-    prompt: `선수 $@$명을 $@$명씩 나누어 서로 다른 종목 $@$개에 한 조씩 출전시킬 때, A와 B가 같은 종목에 출전하지 않고 B와 C도 같은 종목에 출전하지 않는 경우의 수는?`,
+    prompt: `선수 $@$명을 $@$명씩 나누어 서로 다른 종목 $@$개에 한 조씩 출전시킬 때, A와 B는 서로 다른 종목에 출전하고 C와 D는 같은 종목에 출전하는 경우의 수는?`,
     args: [
-      [9, 3, 3, 1],
-      [12, 4, 3, 2],
-      [6, 2, 3, 3],
-      [8, 2, 4, 4],
-      [10, 2, 5, 5],
+      [9, 3, 3, 5],
+      [12, 4, 3, 4],
+      [12, 3, 4, 3],
+      [10, 5, 2, 2],
+      [8, 4, 2, 1],
     ] as [n: number, m: number, k: number, at: At][],
     make(n: number, m: number, k: number, at: At) {
-      const L = prodC(same(m, k));
-      const rest = prodC(same(m, k - 1));
-      const mates = C(n - 3, m - 1);
-      const v = k * mates * rest;
-      /** A, B가 같은 종목인 경우(B, C도 같다) */
-      const AB = k * C(n - 2, m - 2) * rest;
-      /** A, B, C가 모두 같은 종목인 경우 */
-      const ABC = m >= 3 ? k * C(n - 3, m - 3) * rest : 0;
-      need(L - 2 * AB + ABC === v, "빼는 풀이의 값이 다릅니다.");
-      const restT = `${prodCT(same(m, k - 1))}=${rest}`;
+      /** 남은 n-m명을 나머지 k-1개 종목에 나누는 경우 */
+      const W = prodC(same(m, k - 1));
+      const WT = k === 2 ? "" : `${prodCT(same(m, k - 1))}=${W}`;
+      /** C, D의 종목에 A(또는 B)가 함께 나가는 경우 */
+      const c1 = C(n - 4, m - 3);
+      const x = c1 * W;
+      /** C, D의 종목에 A도 B도 없을 때: 남은 종목에서 A, B가 같은 종목인 경우를 뺀다. */
+      const c2 = C(n - 4, m - 2);
+      const ABr =
+        k === 2 ? W : (k - 1) * C(n - m - 2, m - 2) * prodC(same(m, k - 2));
+      const y = c2 * (W - ABr);
+      const v = k * (2 * x + y);
+      const fill1 =
+        m === 3
+          ? `그 종목은 C, D, A로 채워지고`
+          : `그 종목의 나머지 ${many(m - 3)}명을 A, B, C, D가 아닌 $${n - 4}$명 가운데에서 고르는 $${cWays(n - 4, m - 3)}$가지이고`;
+      const rest1 =
+        k === 2
+          ? `남은 $${m}$명은 나머지 한 종목에 나간다`
+          : `남은 $${n - m}$명을 나머지 $${k - 1}$개 종목에 $${m}$명씩 나누는 경우는 종목마다 차례로 골라 $${WT}$가지이다`;
+      const mateT = m === 3 ? `${n - m - 2}` : cT(n - m - 2, m - 2);
+      const ABrT =
+        k === 3
+          ? `그 종목을 고르고 함께 나갈 ${many(m - 2)}명을 고르는 $2\\times ${mateT}=${ABr}$가지`
+          : `그 종목을 고르고 함께 나갈 ${many(m - 2)}명을 고른 뒤 남은 $${n - 2 * m}$명을 나머지 $${k - 2}$개 종목에 나누는 $${k - 1}\\times ${mateT}\\times ${prodCT(same(m, k - 2))}=${ABr}$가지`;
+      const xT = k === 2 || c1 === 1 ? `${x}` : `${c1}\\times ${W}=${x}`;
       return {
-        branch:
-          m === 2
-            ? "세 명이 한 종목에 갈 수 없음"
-            : "세 명이 한 종목에 갈 수 있음",
+        branch: k === 2 ? "종목 두 개" : "종목 세 개 이상",
         slots: [n, m, k],
         answer: `$${v}$`,
         steps: [
-          `두 조건은 B가 출전하는 종목에 A도 C도 없다는 뜻이다. 종목이 서로 다르므로 조의 차례를 지우지 않는다.`,
-          `B가 출전할 종목을 고르는 경우는 $${k}$가지이고, 그 종목에 B와 함께 나갈 ${many(m - 1)}명을 A, B, C를 뺀 $${n - 3}$명 가운데에서 고르는 경우는 $${cWays(n - 3, m - 1)}$가지이다.`,
-          `남은 $${n - m}$명을 나머지 $${k - 1}$개 종목에 $${m}$명씩 나누는 경우는 종목마다 차례로 골라 $${restT}$가지이다.`,
-          `따라서 곱의 법칙에 의하여 구하는 경우의 수는 $${k}\\times ${mates}\\times ${rest}=${v}$이다.`,
-          m >= 3
-            ? `모든 출전 방법 $${prodCT(same(m, k))}=${L}$가지에서 A, B가 같은 종목인 $${AB}$가지와 B, C가 같은 종목인 $${AB}$가지를 빼면, A, B, C가 모두 같은 종목인 $${ABC}$가지는 두 번 빠지므로 한 번 더해 $${L}-${AB}-${AB}+${ABC}=${v}$로 구해도 같다.`
-            : `모든 출전 방법 $${prodCT(same(m, k))}=${L}$가지에서 A, B가 같은 종목인 $${AB}$가지와 B, C가 같은 종목인 $${AB}$가지를 빼도 된다. 한 종목에는 두 명씩 나가므로 두 경우가 겹치지 않아 $${L}-${AB}-${AB}=${v}$이다.`,
+          `C, D가 함께 나갈 종목을 고르는 경우는 $${k}$가지이다. 그 종목에 A나 B가 함께 나가는지로 경우를 나눈다. A와 B는 서로 다른 종목에 나가므로 둘이 함께 그 종목에 나갈 수는 없다. 종목이 서로 다르므로 조의 차례를 지우지 않는다.`,
+          `A가 C, D와 같은 종목에 나가면 ${fill1}, ${rest1}. B는 A와 다른 종목에 나가므로 조건을 만족한다. 이 경우는 $${xT}$가지이고, B가 C, D와 같은 종목에 나가는 경우도 같은 방법으로 $${x}$가지이다.`,
+          k === 2
+            ? `A, B가 모두 C, D와 다른 종목에 나가면 남은 한 종목에 A, B가 함께 나가게 되므로 이런 경우는 없다.`
+            : `A, B가 모두 C, D와 다른 종목에 나가면, 그 종목의 나머지 ${many(m - 2)}명을 A, B, C, D가 아닌 $${n - 4}$명 가운데에서 고르는 $${cWays(n - 4, m - 2)}$가지이다. 남은 $${n - m}$명을 나머지 $${k - 1}$개 종목에 나누는 $${W}$가지 가운데 A, B가 같은 종목에 나가는 경우는 ${ABrT}이므로, 이 경우는 $${c2}\\times (${W}-${ABr})=${y}$가지이다.`,
+          k === 2
+            ? `따라서 구하는 경우의 수는 $${k}\\times (${x}+${x})=${v}$이다.`
+            : `따라서 구하는 경우의 수는 $${k}\\times (${x}+${x}+${y})=${v}$이다.`,
         ],
         wrong: placed(
           v,
           strict(v, [
             [
-              2 * AB - ABC,
-              `구하는 것과 반대로 A와 B 또는 B와 C가 같은 종목에 나가는 경우 $${2 * AB - ABC}$를 골랐다.`,
+              k * (x + y),
+              `B가 C, D와 같은 종목에 나가는 경우를 빠뜨려 $${k}\\times ${y === 0 ? x : `(${x}+${y})`}=${k * (x + y)}$로 구했다.`,
             ],
             [
-              mates * rest,
-              `B가 출전할 종목을 고르는 $${k}$가지를 곱하지 않아 $${mates}\\times ${rest}=${mates * rest}$로 구했다.`,
+              2 * x + y,
+              `C, D가 나갈 종목을 고르는 $${k}$가지를 곱하지 않아 $${k === 2 ? `${x}+${x}` : `${x}+${x}+${y}`}=${2 * x + y}$로 구했다.`,
+            ],
+            ...(k === 2
+              ? []
+              : [
+                  [
+                    k * y,
+                    `A나 B가 C, D와 같은 종목에 나가는 경우를 빠뜨려 $${k}\\times ${y}=${k * y}$로 구했다.`,
+                  ] as const,
+                  [
+                    k * (2 * x + c2 * W),
+                    `A, B가 모두 C, D와 다른 종목일 때 A, B가 같은 종목에 나가는 경우를 빼지 않아 $${k}\\times (${x}+${x}+${c2 * W})=${k * (2 * x + c2 * W)}$로 구했다.`,
+                  ] as const,
+                ]),
+            [
+              k * C(n - 2, m - 2) * W,
+              `A와 B에 대한 조건을 쓰지 않고 C, D가 같은 종목에 나가는 경우 $${k}\\times ${cT(n - 2, m - 2)}${k === 2 ? "" : `\\times ${W}`}=${k * C(n - 2, m - 2) * W}$를 골랐다.`,
             ],
             [
               v / fact(k),
               `종목이 서로 다른데도 조의 차례를 지워 $${v}\\div ${k}!=${v / fact(k)}$로 구했다.`,
             ],
             [
-              k * mates,
-              `B의 종목을 정한 뒤 남은 선수를 나머지 종목에 나누는 경우를 곱하지 않아 $${k}\\times ${mates}=${k * mates}$로 구했다.`,
-            ],
-            ...(m >= 3
-              ? [
-                  [
-                    L - 2 * AB,
-                    `A, B가 같은 종목인 경우와 B, C가 같은 종목인 경우를 빼고, 두 번 빠진 A, B, C가 모두 같은 종목인 $${ABC}$가지를 더하지 않아 $${L}-${2 * AB}=${L - 2 * AB}$로 구했다.`,
-                  ] as const,
-                ]
-              : []),
-            [L, `A, B, C에 대한 조건을 쓰지 않고 $${L}$로 구했다.`],
-            [
-              L - AB,
-              `A, B가 같은 종목인 경우만 빼고 B, C가 같은 종목인 경우는 빼지 않아 $${L}-${AB}=${L - AB}$로 구했다.`,
+              v * 2,
+              `C와 D를 같은 종목에 넣는 차례까지 구별해 $${v}\\times 2=${2 * v}$로 구했다.`,
             ],
             [
-              v * fact(k),
-              `종목에 나누어 출전시킨 값에 종목에 배정하는 $${k}!=${fact(k)}$을 또 곱해 $${v}\\times ${fact(k)}=${v * fact(k)}$로 구했다.`,
+              prodC(same(m, k)) - k * C(n - 2, m - 2) * W,
+              `C, D에 대한 조건을 쓰지 않고 A, B가 서로 다른 종목에 나가는 경우 $${prodC(same(m, k))}-${k}\\times ${C(n - 2, m - 2)}${k === 2 ? "" : `\\times ${W}`}=${prodC(same(m, k)) - k * C(n - 2, m - 2) * W}$를 골랐다.`,
             ],
-            ...(m >= 3
+            ...(m > 3
               ? [
                   [
-                    L - 2 * AB + 2 * ABC,
-                    `A, B, C가 모두 같은 종목인 $${ABC}$가지를 두 번 더해 $${L}-${2 * AB}+${2 * ABC}=${L - 2 * AB + 2 * ABC}$로 구했다.`,
+                    k * (2 * C(n - 3, m - 3) * W + y),
+                    `A가 C, D와 같은 종목에 나갈 때 그 종목의 나머지를 B까지 넣은 $${n - 3}$명에서 골라 $${k}\\times (${C(n - 3, m - 3) * W}+${C(n - 3, m - 3) * W}${k === 2 ? "" : `+${y}`})=${k * (2 * C(n - 3, m - 3) * W + y)}$로 구했다.`,
                   ] as const,
                 ]
               : []),
@@ -276,16 +293,16 @@ export const k04b: readonly HighSpec[] = [
       fresh();
       const [N, M, K] = [n, m, k].map(int);
       need(
-        N === M * K && M >= 2 && K >= 3 && N <= 12,
+        N === M * K && M >= 3 && K >= 2 && N <= 12,
         "조건이 알맞지 않습니다.",
       );
-      // A = p1, B = p2, C = p3. B가 든 종목에 A도 C도 없는 출전 방법을 센다.
+      // A = p1, B = p2, C = p3, D = p4. A와 B는 다른 종목, C와 D는 같은 종목인 출전 방법을 센다.
       return res(
-        count(splits(people(N), same(M, K)), (g) =>
-          g.every(
-            (x) =>
-              !x.includes("p2") || (!x.includes("p1") && !x.includes("p3")),
-          ),
+        count(
+          splits(people(N), same(M, K)),
+          (g) =>
+            g.every((x) => !(x.includes("p1") && x.includes("p2"))) &&
+            g.some((x) => x.includes("p3") && x.includes("p4")),
         ),
       );
     },
@@ -414,35 +431,71 @@ export const k04b: readonly HighSpec[] = [
       const errT =
         S2 !== S
           ? [
-              `개수가 같은 묶음의 차례를 지우지 않아 묶음으로 나누는 경우를 $${sumT(named)}$가지로 셌다.`,
-              S2,
+              `개수가 같은 묶음의 차례를 지우지 않아 묶음으로 나누는 경우를 $${sumT(named)}$가지로 보고, 학생에게 주는 $${k}!=${fact(k)}$을 곱해 $${S2}\\times ${fact(k)}=${S2 * fact(k)}$로 구했다.`,
+              S2 * fact(k),
             ]
           : [
               `한 묶음에 넣을 사탕을 $1$개부터 $${n - 1}$개까지 모두 골라 더한 $${2 * S}$가지를 묶음으로 나누는 경우로 보고, 학생에게 주는 $2!=2$를 또 곱해 $${4 * S}$로 구했다.`,
-              2 * S,
+              4 * S,
             ];
-      /** 학생마다 받을 개수를 먼저 정하는 풀이: 개수를 학생에게 정하는 경우 × 학생 차례로 사탕을 고르는 경우 */
-      const own = pats.map((p) => (fact(k) / repeatDiv(p)) * prodC(p));
+      /**
+       * 학생마다 받을 개수를 먼저 정하는 풀이: 같은 개수를 받을 학생을 조합으로 고르는 경우 × 학생 차례로
+       * 사탕을 고르는 경우. 같은 것이 있는 순열의 공식(k!÷(2!×2!))은 쓰지 않는다.
+       */
+      const who = (p: readonly number[]) => {
+        const vals = [...new Set(p)].sort((x, y) => y - x);
+        let rem = p.length;
+        let w = 1;
+        const said: string[] = [];
+        for (const x of vals.slice(0, -1)) {
+          const r = p.filter((y) => y === x).length;
+          said.push(
+            r === 1
+              ? `$${x}$개를 받을 학생을 고르는 $${rem}$가지`
+              : `$${x}$개씩 받을 학생 $${r}$명을 고르는 $${cT(rem, r)}=${C(rem, r)}$가지`,
+          );
+          w *= C(rem, r);
+          rem -= r;
+        }
+        need(w === fact(k) / repeatDiv(p), "받을 학생을 고른 값이 다릅니다.");
+        return {
+          w,
+          text: said.length > 1 ? `${said.join("와 ")}로 $${w}$가지` : said[0],
+        };
+      };
+      const own = pats.map((p) => who(p).w * prodC(p));
       need(own.reduce((s, x) => s + x, 0) === v, "학생부터 센 값이 다릅니다.");
+      /** 학생 두 명: 한 학생이 받을 사탕을 바로 고르는 풀이 */
+      const direct = range(1, n - 1).map((j) => C(n, j));
+      if (k === 2)
+        need(
+          direct.reduce((s, x) => s + x, 0) === v,
+          "바로 고른 값이 다릅니다.",
+        );
       const alt1 =
         k === 2
           ? startOf(
-              `사탕마다 받을 학생을 고르는 방법이면, 곱의 법칙에 의하여 $2^{${n}}=${2 ** n}$가지이다.`,
+              `사탕마다 받을 학생을 고르는 방법이면, 곱의 법칙에 의하여 $2^{${n}}=${2 ** n}$가지이다. 한 학생이 받을 사탕을 바로 고르는 방법이면, 그 학생이 받는 개수는 $1$개부터 $${n - 1}$개까지이고 다른 학생은 나머지를 받으므로 개수마다 $${range(
+                1,
+                n - 1,
+              )
+                .map((j) => cT(n, j))
+                .join(", ")}$가지이다.`,
               2 ** n,
             )
           : startOf(
               `학생마다 받을 사탕의 개수를 먼저 정하는 방법이면, ${pats
                 .map(
                   (p) =>
-                    `${sizeT(p)}의 개수를 학생에게 정하는 $${k}!\\div ${repeatT(p)}=${fact(k) / repeatDiv(p)}$가지마다 학생 차례로 사탕을 고르는 $${prodCT(p)}=${prodC(p)}$가지`,
+                    `${sizeT(p)}이면 ${who(p).text}마다 학생 차례로 사탕을 고르는 $${prodCT(p)}=${prodC(p)}$가지`,
                 )
                 .join(", ")}이다.`,
               own[0],
             );
       const alt2 =
         k === 2
-          ? `사탕마다 받을 학생을 고른 방법이면, 한 학생이 사탕을 모두 받는 $2$가지를 빼어 $2^{${n}}-2=${v}$이다.`
-          : `학생마다 개수를 먼저 정한 방법이면, ${pats.length === 1 ? `$${fact(k) / repeatDiv(pats[0])}\\times ${prodC(pats[0])}=${v}$이다.` : `$${pats.map((p) => `${fact(k) / repeatDiv(p)}\\times ${prodC(p)}`).join("+")}=${v}$이다.`}`;
+          ? `사탕마다 받을 학생을 고른 방법이면, 한 학생이 사탕을 모두 받는 $2$가지를 빼어 $2^{${n}}-2=${v}$이다. 한 학생이 받을 사탕을 바로 고른 방법이면 $${direct.join("+")}=${v}$이다.`
+          : `학생마다 개수를 먼저 정한 방법이면, ${pats.length === 1 ? `$${who(pats[0]).w}\\times ${prodC(pats[0])}=${v}$이다.` : `$${pats.map((p) => `${who(p).w}\\times ${prodC(p)}`).join("+")}=${v}$이다.`}`;
       return {
         branch: k === 2 ? "학생 두 명" : "학생 세 명 이상",
         slots: [n, k],
@@ -533,8 +586,8 @@ export const k04b: readonly HighSpec[] = [
               2 * case1,
             ),
             [
-              `A, B가 든 조의 나머지를 A, B를 빼지 않은 $${n}$명에서 골라 $${cT(n, a - 2)}\\times ${two}=${C(n, a - 2) * two}$가지로 셌다.`,
-              C(n, a - 2) * two,
+              `A, B가 든 조의 나머지를 A, B를 빼지 않은 $${n}$명에서 골라 $${cT(n, a - 2)}\\times ${two}=${C(n, a - 2) * two}$가지로 보고, A, B가 $${b}$명인 조에 드는 $${case2}$가지를 더해 $${C(n, a - 2) * two}+${case2}=${C(n, a - 2) * two + case2}$로 구했다.`,
+              C(n, a - 2) * two + case2,
             ],
             case1,
           ),
@@ -1072,7 +1125,7 @@ export const k04b: readonly HighSpec[] = [
             ? `${n}`
             : `${cT(n, Math.min(a, b))}=${allSplit}`;
       const away1 = ` 전체에서 빼는 방법이면, 결승에서 맞붙는 두 쪽에 팀을 나누는 경우는 모두 $${allT}$가지이고, 쪽마다 팀을 넣는 방법을 곱한 대진표는 모두 $${allSplit}\\times ${w}=${T}$가지이다.`;
-      const away2 = ` 전체에서 빼는 방법이면, A와 B가 같은 쪽에 드는 경우는 ${sides.map(sameT).join(", ")}이므로 ${sides.length > 1 ? `$${sides.map((s) => C(n - 2, s - 2)).join("+")}=${S0}$` : `$${S0}$`}가지이고, 쪽마다 팀을 넣는 방법을 곱하면 $${S0}\\times ${w}=${S0 * w}$가지이다. 따라서 $${T}-${S0 * w}=${v}$이다.`;
+      const away2 = ` 전체에서 빼는 방법이면, A와 B가 같은 쪽에 드는 경우는 ${sides.length > 1 ? `${sides.map(sameT).join(", ")}이므로 $${sides.map((s) => C(n - 2, s - 2)).join("+")}=${S0}$가지이고` : `${sameT(sides[0])}이고`}, 쪽마다 팀을 넣는 방법을 곱하면 $${S0}\\times ${w}=${S0 * w}$가지이다. 따라서 $${T}-${S0 * w}=${v}$이다.`;
       const inside = [l, r]
         .filter((p) => PART[p].ways > 1)
         .map((p) => `$${PART[p].size}$개 팀이 들어간 쪽은 ${PART[p].how}`);
@@ -1093,7 +1146,7 @@ export const k04b: readonly HighSpec[] = [
             `A와 B를 다른 쪽에 넣어 팀을 나누었으나 나누는 경우의 수를 잘못 셌다.`,
             l === r
               ? startOf(
-                  `두 쪽을 왼쪽, 오른쪽으로 구별해 A가 왼쪽인 경우와 오른쪽인 경우를 모두 세면 $${2 * H}$가지이고, 두 쪽의 좌우를 바꾼 것이 같으므로 $${2 * H}\\div 2=${H}$가지이다.${away1}`,
+                  `두 쪽을 왼쪽, 오른쪽으로 구별해 A가 왼쪽인 경우와 오른쪽인 경우를 모두 세면 $${2 * H}$가지이고, 두 쪽의 좌우를 바꾼 것이 같으므로 $${2 * H}\\div 2=${H}$가지이다. 끝에 $2$로 나누는 방법이면 이 단계는 $${2 * H}$가지이다.${away1}`,
                   T,
                 )
               : startOf(
@@ -1101,10 +1154,13 @@ export const k04b: readonly HighSpec[] = [
                   T,
                 ),
             l === r
-              ? [`모양이 같은 두 쪽을 구별해 $${2 * H}$가지로 셌다.`, 2 * H]
+              ? [
+                  `모양이 같은 두 쪽을 구별해 센 $${2 * H}$가지를 끝까지 $2$로 나누지 않아 $${2 * H}\\times ${w}=${2 * H * w}$로 구했다.`,
+                  2 * H * w,
+                ]
               : [
-                  `A가 $${a}$개 팀이 들어가는 쪽에 들어가는 경우만 세어 $${side(a)}$가지로 셌다.`,
-                  side(a),
+                  `A가 $${a}$개 팀이 들어가는 쪽에 들어가는 경우만 세어 $${side(a)}$가지로 보고, 쪽 안의 방법 $${w}$가지를 곱해 $${side(a)}\\times ${w}=${side(a) * w}$로 구했다.`,
+                  side(a) * w,
                 ],
             H,
           ),
@@ -1172,6 +1228,30 @@ export const k04b: readonly HighSpec[] = [
       const boys = C(2 * a, a) / 2;
       const girls = C(2 * b, b);
       const v = boys * girls;
+      /** 맞는 풀이가 거치는 값. 흔한 오류의 값이 이것과 같으면 채점자가 가를 수 없다. */
+      const good = [boys, 2 * boys, girls, girls / 2, v, 2 * v];
+      const one = C(2 * a - 1, a - 1);
+      const errs: [number, string][] = [
+        [
+          P(2 * a, a) / 2,
+          `남학생 한 조를 고를 때 차례까지 구별해 $${pT(2 * a, a)}\\div 2=${P(2 * a, a) / 2}$가지로 보고`,
+        ],
+        [
+          one / 2,
+          `남학생 한 명을 정해 같은 조가 될 남학생을 고르는 $${cT(2 * a - 1, a - 1)}=${one}$가지를 또 $2$로 나누어 $${one / 2}$가지로 보고`,
+        ],
+        [
+          2 * a,
+          `남학생을 $1$명과 $${2 * a - 1}$명으로 나누어 $${2 * a}$가지로 보고`,
+        ],
+      ];
+      const [e, eT] = errs.find(
+        ([x]) =>
+          Number.isInteger(x) &&
+          x !== one &&
+          !good.includes(x) &&
+          !good.includes(x * girls),
+      )!;
       return {
         branch: a > b ? "남학생이 더 많음" : "남학생이 더 적거나 같음",
         slots: [2 * a, 2 * b],
@@ -1182,12 +1262,12 @@ export const k04b: readonly HighSpec[] = [
             `남학생 $${2 * a}$명을 $${a}$명씩 두 조로 나누는 경우는 두 조를 바꾼 것이 같으므로 $${cT(2 * a, a)}\\div 2!=${boys}$가지이다.`,
             `남학생을 두 조로 나누는 단계를 썼으나 경우의 수를 잘못 셌다.`,
             startOf(
-              `남학생 한 명을 정해 그 학생과 같은 조가 될 남학생 ${many(a - 1)}명을 고르는 $${cWays(2 * a - 1, a - 1)}$가지로 세어도 $${boys}$가지이다. 두 조를 첫째, 둘째로 구별해 센 뒤 끝에 $2$로 나누는 방법이면, 첫째 조에 들어갈 남학생을 고르는 $${cEq(2 * a, a)}$가지이다.`,
+              `남학생 한 명을 정해 그 학생과 같은 조가 될 남학생 ${many(a - 1)}명을 고르는 $${cWays(2 * a - 1, a - 1)}$가지로 세어도 $${boys}$가지이다. 두 조를 첫째, 둘째로 구별해 센 뒤 끝에 $2$로 나누는 방법이면, 첫째 조에 들어갈 남학생을 고르는 $${cEq(2 * a, a)}$가지이다. 여학생부터 나누는 방법이면, 이 단계는 ${b === 1 ? `여학생 두 명을 두 조에 한 명씩 나누는 한 가지이다.` : `여학생을 두 조로 나누는 $${cT(2 * b, b)}\\div 2=${girls / 2}$가지이다.`}`,
               2 * boys,
             ),
             [
-              `남학생 한 조를 고를 때 차례까지 구별해 $${pT(2 * a, a)}\\div 2=${P(2 * a, a) / 2}$가지로 셌다.`,
-              P(2 * a, a) / 2,
+              `${eT}, 여학생을 넣는 $${girls}$가지를 곱해 $${e}\\times ${girls}=${e * girls}$로 구했다.`,
+              e * girls,
             ],
             boys,
           ),
