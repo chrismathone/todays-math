@@ -40,6 +40,8 @@ import {
 
 const place = (i: number, j: number) => `$(${i}, ${j})$`;
 const sum = (vs: readonly number[]) => vs.reduce((s, v) => s + v, 0);
+const gcdOf = (a: number, b: number): number =>
+  b === 0 ? Math.abs(a) : gcdOf(b, a % b);
 type P = readonly [number, number, number];
 const disc = ([a, b, c]: P) => b * b - 4 * a * c;
 const slipDisc = ([a, b, c]: P) => b * b + 4 * a * c;
@@ -279,9 +281,9 @@ export const m02c: readonly HighSpec[] = [
           [2, -2],
           [1, -1],
         ],
+        -6,
         -3,
-        0,
-        0,
+        1,
       ],
       [
         [
@@ -293,8 +295,8 @@ export const m02c: readonly HighSpec[] = [
           [-2, 2],
         ],
         -3,
-        1,
-        1,
+        0,
+        0,
       ],
       [
         [
@@ -350,6 +352,12 @@ export const m02c: readonly HighSpec[] = [
       const near = inside ? h : h < p ? p : q;
       const far = h < p ? q : p;
       const v = g(near);
+      // 부호를 바꾸지 않은 X=tB+A로도 같은 최솟값이 나오면 그 오류를 가를 수 없다.
+      need(
+        minOn([bb, 2 * ab, aa], p, q) !== v,
+        "부호를 바꾸지 않아도 최솟값이 같습니다.",
+      );
+      need(inside || top !== v, "범위를 생각하지 않아도 최솟값이 같습니다.");
       const XT = [0, 1].map((i) =>
         [0, 1].map((j) => linT([B[i][j], 0, -A[i][j]], "t", "s")),
       );
@@ -450,8 +458,8 @@ export const m02c: readonly HighSpec[] = [
     args: [
       [
         [
-          [2, -2],
-          [-3, 0],
+          [4, 2],
+          [-1, 6],
         ],
         [
           [1, 2],
@@ -460,8 +468,8 @@ export const m02c: readonly HighSpec[] = [
       ],
       [
         [
-          [1, -2],
-          [0, 6],
+          [4, 1],
+          [6, 0],
         ],
         [
           [1, 1],
@@ -480,8 +488,8 @@ export const m02c: readonly HighSpec[] = [
       ],
       [
         [
-          [4, -1],
-          [-3, -4],
+          [10, 2],
+          [-6, 2],
         ],
         [
           [2, 1],
@@ -524,6 +532,8 @@ export const m02c: readonly HighSpec[] = [
       const flat = slopes[k] === 0;
       const at = cuts[k - 1];
       const v = f(at);
+      // t=0에서 가장 작으면 A의 성분의 절댓값만 더해도 답이 나온다.
+      need(f(0) > v, "t=0에서 가장 작습니다.");
       const XT = [0, 1].map((i) =>
         [0, 1].map((j) => linT([B[i][j], 0, A[i][j]], "t", "s")),
       );
@@ -672,7 +682,54 @@ export const m02c: readonly HighSpec[] = [
         )
         .join(", ");
       const yMax = rows[rows.length - 1].y;
-      const tooHigh = yMax + 1;
+      need(
+        rows.every(({ y }, k) => y === rows[0].y + k),
+        "y의 값이 이어져 있지 않습니다.",
+      );
+      // y의 상한의 까닭: x의 계수의 부호가 다른 두 부등식을 양수배하여 더해 x를 지운다.
+      const caps: { bound: number; text: string }[] = [];
+      for (const [p, q, c] of es)
+        if (p === 0 && q < 0)
+          caps.push({
+            bound: c / -q,
+            text: `$${linT([p, q, c])}>0$에서 $y<${frT(c / -q)}$`,
+          });
+      for (const [p1, q1, c1] of es)
+        for (const [p2, q2, c2] of es) {
+          if (!(p1 > 0 && p2 < 0)) continue;
+          const [m1, m2] = [-p2, p1];
+          const g = gcdOf(m1, m2);
+          const [k1, k2] = [m1 / g, m2 / g];
+          const [q, c] = [k1 * q1 + k2 * q2, k1 * c1 + k2 * c2];
+          if (q >= 0) continue;
+          const times = (k: number) => (k === 1 ? "" : `의 $${k}$배`);
+          caps.push({
+            bound: c / -q,
+            text: `$${linT([p1, q1, c1])}>0$${times(k1)}에 $${linT([p2, q2, c2])}>0$${k2 === 1 ? "을" : `${times(k2)}를`} 더하면 $${linT([0, q, c])}>0$, 곧 $y<${frT(c / -q)}$`,
+          });
+        }
+      // 그래도 모자라면 정수이므로 「>0」을 「≥1」로 바꾸어 더한다.
+      for (const [p1, q1, c1] of es)
+        for (const [p2, q2, c2] of es) {
+          if (!(p1 > 0 && p2 < 0)) continue;
+          const [m1, m2] = [-p2, p1];
+          const g = gcdOf(m1, m2);
+          const [k1, k2] = [m1 / g, m2 / g];
+          const [q, c] = [k1 * q1 + k2 * q2, k1 * (c1 - 1) + k2 * (c2 - 1)];
+          if (q >= 0) continue;
+          const times = (k: number) => (k === 1 ? "" : `의 $${k}$배`);
+          caps.push({
+            bound: c / -q + 1e-9,
+            text: `$x$, $y$가 자연수이므로 $${linT([p1, q1, c1])}>0$은 $${linT([p1, q1, c1 - 1])}\\geq 0$, $${linT([p2, q2, c2])}>0$은 $${linT([p2, q2, c2 - 1])}\\geq 0$이고, 앞의 식${times(k1)}에 뒤의 식${k2 === 1 ? "을" : `${times(k2)}를`} 더하면 $${linT([0, q, c])}\\geq 0$, 곧 $y\\leq ${frT(c / -q)}$`,
+          });
+        }
+      need(caps.length > 0, "y의 상한을 보일 부등식이 없습니다.");
+      // 「>0」 그대로 더한 것을 먼저 쓰고, 그것으로 모자랄 때만 정수 조건을 쓴 것을 쓴다.
+      const cap = caps.find((x) => Math.ceil(x.bound) - 1 === yMax);
+      need(
+        !!cap && caps.every((x) => Math.ceil(x.bound) - 1 >= yMax),
+        "두 부등식을 더해 얻은 y의 상한이 세는 범위와 맞지 않습니다.",
+      );
       const capped = es.some(([p, q]) => p === 0 && q < 0);
       return {
         branch: capped ? "y만의 부등식이 있음" : "모든 부등식에 x가 있음",
@@ -680,9 +737,9 @@ export const m02c: readonly HighSpec[] = [
         answer: `$${v}$`,
         steps: [
           `$xA+yB+C$의 성분은 $${es.map(([p, q, c]) => linT([p, q, c])).join("$, $")}$이므로 모든 성분이 양수일 조건은 $${ineqs.join("$, $")}$이다.`,
+          `${cap!.text}이므로 자연수 $y$는 $${yMax}$ 이하이다.`,
           `$y$의 값을 하나씩 정하면 네 부등식은 $x$의 범위가 되고, 그 공통부분에 드는 자연수 $x$를 센다.`,
           `${yLines}이다.`,
-          `$y=${tooHigh}$ 이상이면 네 부등식을 함께 만족시키는 자연수 $x$가 없다.`,
           `따라서 순서쌍의 개수는 $${rows.map(({ xs }) => xs.length).join("+")}=${v}$이다.`,
         ],
       };
@@ -884,7 +941,9 @@ export const m02c: readonly HighSpec[] = [
               : `${where(K!)} 성분의 등식에 $x=${x0}$을 넣으면 $${kT(x0)}$이므로 $k=${k0}$이고, $x=${x1}$을 넣으면 $${kT(x1)}$이므로 $k=${frT(k1)}$이다.`,
             `$x$의 값을 넣어 $k$를 구했으나 두 근 가운데 하나만 따졌다.`,
             [
-              `${where(K!)} 성분의 등식을 $k$에 대하여 먼저 풀어 놓고 $x$의 값을 넣어도 같은 $k$를 얻는다.`,
+              zero
+                ? `$x=0$이면 ${where(K!)} 성분의 등식이 성립하지 않음을 먼저 보이고, $x\\neq 0$일 때 이 등식을 $k$에 대하여 풀어 $x=${x0}$을 넣어도 같은 $k$를 얻는다.`
+                : `${where(K!)} 성분의 등식을 $k$에 대하여 먼저 풀어 놓고 $x$의 값을 넣어도 같은 $k$를 얻는다.`,
               `${k0}`,
             ],
             [
@@ -895,7 +954,19 @@ export const m02c: readonly HighSpec[] = [
           ),
           zero
             ? `$x=${x0}$, $k=${k0}$이면 ${rest.map(where).join(", ")} 성분의 등식도 성립한다.`
-            : `${where(cut!)} 성분은 $${eqT(cut!)}$이어야 하는데, $x=${x1}$, $k=${frT(k1)}$이면 좌변이 $${frT(val(cut!.e, x1, k1) - cut!.e[3])}$이므로 이 쌍은 버리고, $x=${x0}$, $k=${k0}$이면 나머지 성분의 등식이 모두 성립한다.`,
+            : row(
+                `${where(cut!)} 성분은 $${eqT(cut!)}$이어야 하는데, $x=${x1}$, $k=${frT(k1)}$이면 좌변이 $${frT(val(cut!.e, x1, k1) - cut!.e[3])}$이므로 이 쌍은 버리고, $x=${x0}$, $k=${k0}$이면 나머지 성분의 등식이 모두 성립한다.`,
+                `두 쌍을 구했으나 남은 성분의 등식에 넣어 버릴 쌍을 골라내지 못했다.`,
+                [
+                  `두 쌍을 처음 등식에 각각 넣어 성분을 모두 비교해도 $x=${x1}$, $k=${frT(k1)}$인 쌍을 버린다.`,
+                  `x=${x0}, k=${k0}`,
+                ],
+                [
+                  `${where(cut!)} 성분의 등식을 확인하지 않고 두 쌍을 모두 답으로 썼다.`,
+                  `x=${x0}, k=${k0}; x=${x1}, k=${frT(k1)}`,
+                ],
+                `x=${x0}, k=${k0}`,
+              ),
           `따라서 $x=${x0}$, $k=${k0}$이다.`,
         ],
       };
@@ -953,10 +1024,12 @@ export const m02c: readonly HighSpec[] = [
       }
       need(found.length === 1, "모든 등식을 만족시키는 쌍이 하나가 아닙니다.");
       const [[x, k]] = found;
+      // 두 근 가운데 0이 없으면 다른 쌍을 남은 성분으로 버리는 단계가 채점 기준에 든다.
       return res(
         `$x=${frT(x)}$, $k=${frT(k)}$`,
         xs.map((r) => eq("x", exact(r))),
         [eq("k", exact(k))],
+        ...(xs.includes(0) ? [] : [[eq("x", exact(x)), eq("k", exact(k))]]),
       );
     },
   }),
@@ -1112,8 +1185,8 @@ export const m02c: readonly HighSpec[] = [
             `${aa},${ac},${bb},${bc},${cc}`,
           ),
           row(
-            `완전제곱식으로 고치면 $g(x, y)=${sqT}$이다.`,
-            `완전제곱식으로 고쳤으나 상수항을 계산하지 못했다.`,
+            `완전제곱식으로 고치면 $g(x, y)=${sqT}$이므로 두 꼭짓점은 $x=${frT(xs)}$, $y=${frT(ys)}$이다.`,
+            `$x$, $y$ 가운데 한 문자의 꼭짓점만 바르게 구했다.`,
             [
               `$x$에 대한 이차식과 $y$에 대한 이차식의 꼭짓점을 따로 구해도 $x=${frT(xs)}$, $y=${frT(ys)}$이다.`,
               `${xs},${ys}`,
@@ -1124,7 +1197,19 @@ export const m02c: readonly HighSpec[] = [
             ],
             `${xs},${ys}`,
           ),
-          `$x$, $y$는 정수이고 각 부분은 꼭짓점에서 멀어질수록 커지므로, $${frT(xs)}$에 가장 가까운 정수 $x=${x0}$, $${frT(ys)}$에 가장 가까운 정수 $y=${y0}$일 때 가장 작다. 꼭짓점의 반대쪽에 있는 정수 $x=${xo}$, $y=${yo}$를 고르면 $g(${xo}, ${yo})=${g(xo, yo)}$로 더 크다.`,
+          row(
+            `$x$, $y$는 정수이고 각 부분은 꼭짓점에서 멀어질수록 커지므로, $${frT(xs)}$에 가장 가까운 정수 $x=${x0}$, $${frT(ys)}$에 가장 가까운 정수 $y=${y0}$일 때 가장 작고, 그 값은 $${v}$이다. 꼭짓점의 반대쪽에 있는 정수 $x=${xo}$, $y=${yo}$를 고르면 $g(${xo}, ${yo})=${g(xo, yo)}$이어서 더 크다.`,
+            `꼭짓점 양쪽의 정수를 찾았으나 어느 쪽이 꼭짓점에 더 가까운지 견주지 못했다.`,
+            [
+              `꼭짓점 양쪽의 정수로 만든 네 쌍에서 $g(x, y)$의 값을 모두 구해 견주어도 가장 작은 값은 $${v}$이다.`,
+              v,
+            ],
+            [
+              `꼭짓점에서 가까운 쪽을 견주지 않고 반대쪽 정수 $x=${xo}$, $y=${yo}$를 골라 $${g(xo, yo)}$을 답했다.`,
+              g(xo, yo),
+            ],
+            v,
+          ),
           `따라서 최솟값은 $g(${x0}, ${y0})=${v}$이다.`,
         ],
       };
@@ -1137,7 +1222,7 @@ export const m02c: readonly HighSpec[] = [
       for (let x = -20; x <= 20; x++)
         for (let y = -20; y <= 20; y++)
           best = Math.min(best, num(put(put(g, "x", x), "y", y)));
-      return res(exact(best), [eq("", g)], [eq("", g)]);
+      return res(exact(best), [eq("", g)], [eq("", g)], [eq("", exact(best))]);
     },
   }),
 ];

@@ -22,12 +22,11 @@ import {
   trySolve,
 } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { chain, entryEqs, entrywise, ints, readM, readTable } from "./check";
+import { entryEqs, entrywise, ints, readM, readTable } from "./check";
 import {
   boxed,
   comboT,
   frT,
-  kx,
   linT,
   mat,
   row,
@@ -104,6 +103,30 @@ const coeffs = (s: Sum, L: string, d = degree(s, L)) =>
 /** 두 정수 근을 가진 이차식의 인수분해 `(k-3)(k+1)` */
 const factorT = (r1: number, r2: number, L = "k") =>
   [r1, r2].map((r) => (r === 0 ? L : `(${L}${sgn(-r)})`)).join("");
+/** `i\le j`, `i\ne j` 꼴의 자리 조건을 판정하는 함수 */
+function cutOf(cut: string) {
+  const ops: Record<string, (i: number, j: number) => boolean> = {
+    "=": (i, j) => i === j,
+    "\\ne": (i, j) => i !== j,
+    "<": (i, j) => i < j,
+    ">": (i, j) => i > j,
+    "\\le": (i, j) => i <= j,
+    "\\ge": (i, j) => i >= j,
+  };
+  const m = /^i ?(=|<|>|\\ne|\\le|\\ge) ?j$/.exec(cut.trim());
+  need(!!m, `자리 조건을 읽을 수 없습니다. ${cut}`);
+  return ops[m![1]];
+}
+/** `b>0`, `a<b` 꼴의 조건을 a, b의 값으로 판정하는 함수 */
+function condOf(cond: string) {
+  const m = /^([ab])([<>])([ab0])$/.exec(cond);
+  need(!!m && m[1] !== m[3], `조건을 읽을 수 없습니다. ${cond}`);
+  const [, l, op, r] = m!;
+  return (a: number, b: number) => {
+    const val: Record<string, number> = { a, b, "0": 0 };
+    return op === ">" ? val[l] > val[r] : val[l] < val[r];
+  };
+}
 
 export const m02b: readonly HighSpec[] = [
   /* ── 심화하 ── */
@@ -113,11 +136,11 @@ export const m02b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "두 행렬의 실수배의 합으로 나타낼 수 있는 행렬",
     ability: "problem_solving",
-    plan: "문자가 없는 두 성분의 등식으로 x, y를 먼저 구하고, 그 값을 문자가 있는 성분의 등식에 넣는다.",
-    why: "네 등식 가운데 x, y를 정할 등식을 골라 풀고, 구한 값으로 나머지 미지수를 정해야 한다.",
+    plan: "문자가 없는 두 성분의 등식으로 x, y를 먼저 구하고, 이차식이 있는 성분에서 a의 두 값을 구한 뒤 a마다 b를 구해 조건에 맞는 한 쌍을 고른다.",
+    why: "x, y를 정할 등식을 골라 풀어야 하고, 이차방정식의 두 근마다 b를 구한 뒤 조건으로 한 쌍을 버려야 한다.",
     concepts: [2, 4],
-    pre: [SYSTEM, EQUAL],
-    prompt: `세 행렬 $A=@$, $B=@$, $C=@$에 대하여 $xA+yB=C$를 만족시키는 실수 $x$, $y$가 존재할 때, 상수 $a$, $b$에 대하여 $@$의 값은?`,
+    pre: [SYSTEM, EQUAL, FACTOR],
+    prompt: `세 행렬 $A=@$, $B=@$, $C=@$에 대하여 $xA+yB=C$를 만족시키는 실수 $x$, $y$가 존재한다. 두 상수 $a$, $b$에 대하여 $@$일 때, $@$의 값은?`,
     args: [
       [
         [
@@ -129,13 +152,14 @@ export const m02b: readonly HighSpec[] = [
           [1, 1],
         ],
         [
-          ["a", 0],
-          [5, "b"],
+          ["a^2-4a", "-2a+b"],
+          [5, 1],
         ],
         1,
         2,
-        "2a+b",
-        4,
+        "a>b",
+        "a-b",
+        1,
       ],
       [
         [
@@ -147,13 +171,14 @@ export const m02b: readonly HighSpec[] = [
           [2, 1],
         ],
         [
-          ["a", 4],
-          ["b-1", 5],
+          ["-3a+b", "a^2-3a"],
+          [-4, 5],
         ],
         2,
         -1,
-        "a+2b",
-        0,
+        "b>0",
+        "2a+b",
+        4,
       ],
       [
         [
@@ -165,13 +190,14 @@ export const m02b: readonly HighSpec[] = [
           [-1, 2],
         ],
         [
-          [-5, "a+2"],
-          ["b", -4],
+          [-5, -3],
+          ["a^2+3a", "-3a+b"],
         ],
+        1,
         -2,
-        -1,
-        "a-b",
-        2,
+        "b<0",
+        "a+b",
+        0,
       ],
       [
         [
@@ -183,12 +209,13 @@ export const m02b: readonly HighSpec[] = [
           [-3, 1],
         ],
         [
-          [0, "a"],
-          ["b", 5],
+          ["a^2+6a", 4],
+          ["-2a+b", -3],
         ],
-        -1,
-        3,
-        "3a-b",
+        2,
+        1,
+        "b>0",
+        "2a+b",
         3,
       ],
       [
@@ -201,13 +228,14 @@ export const m02b: readonly HighSpec[] = [
           [3, -1],
         ],
         [
-          ["2a+3", 7],
-          [6, "b"],
+          ["-3a+b", "a^2-6a"],
+          [6, 2],
         ],
         3,
         1,
-        "a+3b",
-        1,
+        "a>b",
+        "2a+b",
+        2,
       ],
     ] as [
       A: M,
@@ -215,6 +243,7 @@ export const m02b: readonly HighSpec[] = [
       C: (string | number)[][],
       x: number,
       y: number,
+      cond: string,
       ask: string,
       under: number,
     ][],
@@ -224,6 +253,7 @@ export const m02b: readonly HighSpec[] = [
       C: (string | number)[][],
       x: number,
       y: number,
+      cond: string,
       ask: string,
       under: number,
     ) {
@@ -235,112 +265,135 @@ export const m02b: readonly HighSpec[] = [
         linT([A[i][j], B[i][j], 0], "x", "y");
       const cells = C.flatMap((r, i) => r.map((t, j) => ({ i, j, t: `${t}` })));
       const plain = cells.filter((c) => !/[ab]/.test(c.t));
-      const lettered = cells.filter((c) => /[ab]/.test(c.t));
       need(
         plain.length === 2 && plain.every((c) => Number(c.t) === R[c.i][c.j]),
         "문자가 없는 성분이 맞지 않습니다.",
       );
-      // M의 성분을 C의 문자가 있는 성분과 같게 놓아 a, b를 구한다. flip이면 상수항의 부호를 그대로 옮긴다.
-      const valueOf = (Mx: M, flip = false) => {
-        const w: Record<string, number> = {};
-        for (const c of lettered) {
-          const s = E(c.t);
-          const L = c.t.includes("a") ? "a" : "b";
-          const c0 = num(put(s, L, 0));
-          w[L] = (Mx[c.i][c.j] + (flip ? c0 : -c0)) / num(coef(s, L, 1));
-        }
-        return w;
+      const [quad] = cells.filter((c) => c.t.includes("^2"));
+      const [line] = cells.filter((c) => c.t.includes("b"));
+      const c = R[quad.i][quad.j];
+      const d = R[line.i][line.j];
+      const p = num(coef(E(quad.t), "a", 1));
+      const k = num(coef(E(line.t), "a", 1));
+      need(
+        quad.t === polyT([1, p, 0], "a") &&
+          line.t === linT([k, 1, 0], "a", "b") &&
+          k !== 1,
+        "문자가 있는 성분의 꼴이 다릅니다.",
+      );
+      const holds = condOf(cond);
+      /** 이차방정식 a^2+qa=c의 두 정수 근. 없으면 빈 목록 */
+      const rootsOf = (q: number) => {
+        const D = q * q + 4 * c;
+        const s = Math.round(Math.sqrt(Math.max(D, 0)));
+        return D > 0 && s * s === D ? [(-q - s) / 2, (-q + s) / 2] : [];
       };
-      const askOf = (w: Record<string, number>) =>
-        num(["a", "b"].reduce((s, L) => put(s, L, exact(w[L])), E(ask)));
-      const right = valueOf(R);
-      const v = askOf(right);
-      const [e1, e2] = plain.map((c) => `${lin(c.i, c.j)}=${c.t}`);
-      const hasConst = lettered.some((c) => /[ab][+-]\d/.test(c.t));
+      /** a의 두 값마다 b를 구해 조건에 맞는 쌍이 하나뿐이면 그 쌍 */
+      const pick = (as: readonly number[], bOf: (a: number) => number) => {
+        const ok = as
+          .map((a) => [a, bOf(a)] as const)
+          .filter(([a, b]) => holds(a, b));
+        return ok.length === 1 ? ok[0] : undefined;
+      };
+      const askOf = (pr?: readonly [number, number]) =>
+        pr ? num(put(put(E(ask), "a", pr[0]), "b", pr[1])) : NaN;
+      const roots = rootsOf(p);
+      need(
+        roots.length === 2 &&
+          roots.every((r) => Number.isInteger(r) && r !== 0),
+        "a의 값이 0이 아닌 서로 다른 두 정수가 아닙니다.",
+      );
+      const bOf = (a: number) => d - k * a;
+      const good = pick(roots, bOf);
+      need(good !== undefined, "조건에 맞는 쌍이 하나가 아닙니다.");
+      const bad = roots
+        .map((a) => [a, bOf(a)] as const)
+        .find(([a]) => a !== good![0])!;
+      const v = askOf(good);
+      need(askOf(bad) !== v, "조건을 확인하지 않아도 답이 같습니다.");
+      const [e1, e2] = plain.map((q) => `${lin(q.i, q.j)}=${q.t}`);
+      const flipped = rootsOf(-p);
+      const slipB = (a: number) => d + k * a;
+      const noK = (a: number) => d - a;
+      const halves = [c, c - p];
       return {
-        branch: hasConst ? "문자에 상수항이 붙은 성분" : "문자만 있는 성분",
-        slots: [mat(A), mat(B), mat(C), ask],
+        branch: holds(roots[0], bOf(roots[0]))
+          ? "작은 근을 고름"
+          : "큰 근을 고름",
+        slots: [mat(A), mat(B), mat(C), cond, ask],
         answer: `$${v}$`,
         steps: [
           `$xA+yB=${mat(A.map((r, i) => r.map((_, j) => lin(i, j))))}$이다.`,
           `이 행렬이 $C$와 같으므로 문자가 없는 두 성분에서 $${e1}$, $${e2}$이고, 두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다.`,
-          `이때 $xA+yB=${mat(R)}$이다.`,
-          `$C$의 문자가 있는 성분과 비교하면 ${lettered
-            .map((c) => {
-              const L = c.t.includes("a") ? "a" : "b";
-              return c.t === L
-                ? `$${L}=${R[c.i][c.j]}$`
-                : `$${c.t}=${R[c.i][c.j]}$에서 $${L}=${frT(right[L])}$`;
-            })
-            .join(", ")}이다.`,
+          `이때 $xA+yB=${mat(R)}$이므로 $C$의 문자가 있는 두 성분과 비교하면 $${quad.t}=${c}$, $${line.t}=${d}$이다.`,
+          `$${quad.t}${sgn(-c)}=${factorT(roots[0], roots[1], "a")}=0$에서 $a=${roots[0]}$ 또는 $a=${roots[1]}$이다.`,
+          `$b=${linT([-k, 0, d], "a")}$이므로 $a=${roots[0]}$일 때 $b=${bOf(roots[0])}$, $a=${roots[1]}$일 때 $b=${bOf(roots[1])}$이다.`,
+          `$a=${bad[0]}$, $b=${bad[1]}$이면 조건 $${cond}$에 맞지 않으므로 버리고, $a=${good![0]}$, $b=${good![1]}$이다.`,
           `따라서 $${ask}=${v}$이다.`,
         ],
         wrong: wrongs(
           v,
           [
             [
-              askOf(
-                valueOf(
-                  combine([
-                    [y, A],
-                    [x, B],
-                  ]),
-                ),
-              ),
-              "$x$, $y$의 값을 서로 바꾸어 넣었다.",
+              askOf(bad),
+              `조건 $${cond}$에 맞는지 확인하지 않고 $a=${bad[0]}$, $b=${bad[1]}$에서 값을 구했다.`,
             ],
-            [
-              askOf(valueOf(R.map((r, i) => r.map((_, j) => R[j][i])))),
-              "문자가 있는 성분의 행과 열의 번호를 바꾸어 비교했다.",
-            ],
-            ...(hasConst
+            ...(flipped.length
               ? ([
                   [
-                    askOf(valueOf(R, true)),
-                    "문자가 있는 성분의 등식에서 상수항을 옮길 때 부호를 바꾸지 않았다.",
+                    askOf(pick(flipped, bOf)),
+                    `$${quad.t}=${c}$에서 인수분해의 부호를 잘못하여 구한 $a$의 값이 $${flipped[0]}$, $${flipped[1]}$이다.`,
                   ],
                 ] as const)
               : []),
             [
-              askOf(valueOf(kx(x, A))),
-              "문자가 있는 성분에서 $yB$의 성분을 더하지 않았다.",
+              askOf(pick(roots, slipB)),
+              `$${line.t}=${d}$에서 $b$를 구할 때 $${linT([k, 0, 0], "a")}$를 옮기면서 부호를 바꾸지 않아 얻은 식이 $b=${linT([k, 0, d], "a")}$이다.`,
             ],
             [
-              askOf(valueOf(kx(y, B))),
-              "문자가 있는 성분에서 $xA$의 성분을 더하지 않았다.",
+              askOf(pick(roots, noK)),
+              `$${line.t}=${d}$에서 $a$의 계수를 빠뜨려 얻은 식이 $b=${linT([-1, 0, d], "a")}$이다.`,
             ],
             [
-              askOf(
-                valueOf(
-                  combine([
-                    [x, A],
-                    [-y, B],
-                  ]),
-                ),
-              ),
-              "문자가 있는 성분에서 $yB$의 성분을 더하지 않고 빼었다.",
+              askOf(pick(halves, bOf)),
+              `$a(a${sgn(p)})=${c}$에서 $a=${c}$이거나 $a${sgn(p)}=${c}$라고 보아 구한 $a$의 값이 $${halves[0]}$, $${halves[1]}$이다.`,
             ],
           ],
           under,
         ),
       };
     },
-    check([a, b, c, ask]) {
+    check([a, b, cm, cond, ask]) {
       const eqs = entryEqs("xA+yB=C", {
         A: readM(a),
         B: readM(b),
-        C: readM(c),
+        C: readM(cm),
       }).flat();
       const free = eqs.filter((s) => !degree(s, "a") && !degree(s, "b"));
       const [x, y] = solve(free, ["x", "y"]).map(rat);
-      const got = chain(
-        eqs.map((s) => put(put(s, "x", x), "y", y)),
-        ["a", "b"],
+      const rest = eqs
+        .filter((s) => degree(s, "a") || degree(s, "b"))
+        .map((s) => put(put(s, "x", x), "y", y));
+      const [quad] = rest.filter((s) => degree(s, "a") === 2);
+      const [line] = rest.filter((s) => degree(s, "b") === 1);
+      need(
+        rest.length === 2 && !!quad && !!line,
+        "성분의 꼴을 읽을 수 없습니다.",
       );
-      const v = int(
-        ["a", "b"].reduce((s, L) => put(s, L, got.get(L)!), E(ask)),
-      );
-      return res(v, [eq("x", x), eq("y", y)]);
+      const [q2, q1, q0] = [2, 1, 0].map((e) => num(coef(quad, "a", e)));
+      const D = q1 * q1 - 4 * q2 * q0;
+      const s = Math.round(Math.sqrt(Math.max(D, 0)));
+      need(D > 0 && s * s === D, "a의 값이 두 유리수가 아닙니다.");
+      const holds = condOf(cond);
+      const pairs = [(-q1 - s) / (2 * q2), (-q1 + s) / (2 * q2)].map((r) => {
+        const [bv] = solve([put(line, "a", r)], ["b"]);
+        return [r, num(rat(bv))] as const;
+      });
+      const ok = pairs.filter(([r, bv]) => holds(r, bv));
+      need(ok.length === 1, "조건에 맞는 쌍이 하나가 아닙니다.");
+      const [ra, rb] = ok[0];
+      const v = int(put(put(E(ask), "a", ra), "b", rb));
+      return res(v, [eq("x", x), eq("y", y), eq("a", ra), eq("b", rb)]);
     },
   }),
   spec({
@@ -570,74 +623,82 @@ export const m02b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "두 학기의 인원을 나타낸 두 행렬",
     ability: "problem_solving",
-    plan: "두 표를 같은 꼴의 행렬로 나타내어 더한 행렬에서 가장 큰 성분의 자리를 찾고, 그 자리의 두 행렬의 차를 구한다.",
-    why: "합의 행렬로 자리를 정한 뒤 차의 행렬에서 그 자리의 성분을 읽어야 한다.",
+    plan: "2학기 두 학년의 인원이 같다는 조건으로 빈 칸의 수를 구하고, 두 표의 합의 행렬에서 가장 큰 성분의 자리를 찾아 그 자리의 두 행렬의 차를 구한다.",
+    why: "조건으로 모르는 칸을 먼저 정해야 합의 행렬의 가장 큰 자리가 정해지고, 그 자리는 두 표나 차의 행렬의 가장 큰 자리와 달라 합을 직접 구해야 한다.",
     concepts: [3],
-    pre: [TABLE, MATRIX],
+    pre: [TABLE, MATRIX, LINEAR],
     idle: {
       slots: [0, 1],
-      why: "두 학기 인원의 합이 가장 큰 자리가 바뀌지 않는 한, 다른 칸의 수는 답에 쓰이지 않는다.",
+      why: "빈 칸의 수와 두 학기 인원의 합이 가장 큰 자리가 바뀌지 않는 한, 다른 칸의 수는 답에 쓰이지 않는다.",
     },
-    prompt: `다음 두 표는 어느 학교의 두 학년이 세 동아리에 가입한 학생 수를 $1$학기와 $2$학기에 조사한 것이다.\n\n$1$학기 $@$\n\n$2$학기 $@$\n\n$1$학기와 $2$학기의 표를 각각 행렬 $A$, $B$로 나타낼 때, 행렬 $A+B$의 성분 가운데 가장 큰 것은 두 학기 동안의 가입 학생 수가 가장 많은 학년과 동아리를 나타낸다. 이 학년과 동아리에서 $2$학기에 가입한 학생 수는 $1$학기보다 몇 명 늘었는지 구하시오.`,
+    prompt: `다음 두 표는 어느 학교의 두 학년이 세 동아리에 가입한 학생 수를 $1$학기와 $2$학기에 조사한 것이고, $2$학기에 세 동아리에 가입한 $1$학년 학생 수의 합과 $2$학년 학생 수의 합은 같다.\n\n$1$학기 $@$\n\n$2$학기 $@$\n\n$1$학기와 $2$학기의 표를 각각 행렬 $A$, $B$로 나타낼 때, 행렬 $A+B$의 성분 가운데 가장 큰 것은 두 학기 동안의 가입 학생 수가 가장 많은 학년과 동아리를 나타낸다. 이 학년과 동아리에서 $2$학기에 가입한 학생 수는 $1$학기보다 몇 명 늘었는지 구하시오.`,
     args: [
       [
         ["독서", "과학", "미술"],
         [
-          [12, 15, 9],
-          [10, 14, 11],
+          [6, 12, 6],
+          [6, 14, 15],
         ],
         [
-          [14, 13, 10],
-          [16, 18, 8],
+          [6, "x", 14],
+          [24, 10, 7],
         ],
       ],
       [
         ["방송", "축구", "합창"],
         [
-          [8, 20, 13],
-          [11, 17, 12],
+          [13, 9, 7],
+          [11, 16, 18],
         ],
         [
-          [9, 26, 10],
-          [12, 18, 15],
+          [7, 22, 9],
+          ["x", 7, 10],
         ],
       ],
       [
         ["사진", "토론", "요리"],
         [
-          [16, 7, 12],
-          [13, 9, 15],
+          [14, 12, 13],
+          [11, 9, 20],
         ],
         [
-          [13, 10, 14],
-          [19, 8, 20],
+          [9, 19, "x"],
+          [16, 22, 10],
         ],
       ],
       [
         ["영화", "수학", "바둑"],
         [
-          [10, 18, 6],
-          [21, 12, 9],
+          [8, 15, 8],
+          [11, 10, 14],
         ],
         [
-          [14, 13, 7],
-          [28, 10, 12],
+          [11, 9, 24],
+          [17, 8, "x"],
         ],
       ],
       [
         ["농구", "연극", "코딩"],
         [
-          [15, 9, 17],
-          [12, 11, 16],
+          [8, 23, 10],
+          [9, 14, 16],
         ],
         [
-          [11, 12, 26],
-          [14, 10, 13],
+          [13, 9, 23],
+          [11, "x", 12],
         ],
       ],
-    ] as [clubs: string[], A: M, B: M][],
-    make(clubs: string[], A: M, B: M) {
+    ] as [clubs: string[], A: M, B: (number | string)[][]][],
+    make(clubs: string[], A: M, Bx: (number | string)[][]) {
       const grades = ["1학년", "2학년"];
+      const k0 = Bx.flat().indexOf("x");
+      need(k0 >= 0, "빈 칸이 없습니다.");
+      const i0 = Math.floor(k0 / 3);
+      const known = (r: number) =>
+        Bx[r].reduce<number>((s, c) => s + (c === "x" ? 0 : Number(c)), 0);
+      const x = known(1 - i0) - known(i0);
+      need(x > 0, "빈 칸의 수가 양수가 아닙니다.");
+      const B = Bx.map((r) => r.map((c) => (c === "x" ? x : Number(c))));
       const S = combine([
         [1, A],
         [1, B],
@@ -653,19 +714,28 @@ export const m02b: readonly HighSpec[] = [
       );
       const k = S.flat().indexOf(top);
       const [i, j] = [Math.floor(k / 3), k % 3];
+      need(k === k0, "가장 큰 성분이 빈 칸의 자리가 아닙니다.");
+      // 합을 구하지 않고 한 표나 차의 행렬의 가장 큰 자리를 읽어도 같은 자리가 나오면 막는다.
+      for (const Mx of [A, B, D])
+        need(
+          Mx.flat()[k] < Math.max(...Mx.flat()),
+          "합의 가장 큰 자리가 다른 행렬의 가장 큰 자리와 같습니다.",
+        );
       const v = D[i][j];
       need(v > 0, "늘어난 수가 양수가 아닙니다.");
-      const tab = (Mx: M) =>
+      const tab = (Mx: readonly (readonly (number | string)[])[]) =>
         table(
           "학년",
           clubs,
           Mx.map((r, g) => [grades[g], r] as const),
         );
+      const sumT = (r: number) => Bx[r].join("+");
       return {
         branch: i === 0 ? "1학년의 동아리" : "2학년의 동아리",
-        slots: [tab(A), tab(B)],
+        slots: [tab(A), tab(Bx)],
         answer: `$${v}$`,
         steps: [
+          `$2$학기에 가입한 $1$학년 학생 수의 합과 $2$학년 학생 수의 합이 같으므로 $${sumT(0)}=${sumT(1)}$에서 $x=${x}$이다.`,
           `두 표를 행이 학년, 열이 동아리인 행렬로 나타내면 $A=${mat(A)}$, $B=${mat(B)}$이다.`,
           `$A+B=${mat(S)}$이고, 가장 큰 성분은 ${place(i + 1, j + 1)} 성분 $${top}$이다.`,
           `이 성분은 $${i + 1}$학년의 ${clubs[j]} 동아리에 두 학기 동안 가입한 학생 수이다.`,
@@ -682,8 +752,15 @@ export const m02b: readonly HighSpec[] = [
             TB.rows.map((r) => r.name).join(),
         "두 표의 꼴이 다릅니다.",
       );
+      need(TB.rows.length === 2, "학년이 둘이 아닙니다.");
+      const rowSum = (r: { cells: Sum[] }) =>
+        r.cells.reduce((s, c) => plus(s, c), n(0));
+      const [x] = solve(
+        [plus(rowSum(TB.rows[0]), rowSum(TB.rows[1]), -1)],
+        ["x"],
+      ).map(rat);
       const [A, B] = [TA, TB].map((T) =>
-        T.rows.map((r) => r.cells.map((c) => int(c))),
+        T.rows.map((r) => r.cells.map((c) => int(put(c, "x", x)))),
       );
       const S = A.flatMap((r, i) => r.map((v, j) => v + B[i][j]));
       const top = Math.max(...S);
@@ -694,7 +771,7 @@ export const m02b: readonly HighSpec[] = [
       const k = S.indexOf(top);
       const c = A[0].length;
       const v = B[Math.floor(k / c)][k % c] - A[Math.floor(k / c)][k % c];
-      return res(v, [eq("", top)]);
+      return res(v, [eq("x", x), eq("", top)]);
     },
   }),
   spec({
@@ -870,24 +947,57 @@ export const m02b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "성분의 식에 든 두 상수",
     ability: "problem_solving",
-    plan: "식으로 정한 행렬의 성분을 상수로 나타내어 주어진 행렬과 비교하고, 두 등식으로 상수를 구한 뒤 나머지 등식을 확인한다.",
-    why: "성분의 식을 행렬로 펼친 뒤 네 등식 가운데 둘로 상수를 구하고 나머지로 확인해야 한다.",
+    plan: "성분의 자리마다 i, j의 크기를 비교해 알맞은 식을 골라 성분을 상수로 나타내고, 주어진 행렬과 비교한 두 등식으로 상수를 구한 뒤 나머지 등식을 확인한다.",
+    why: "자리마다 두 식 가운데 하나를 골라 행렬로 펼쳐야 하고, 네 등식 가운데 둘로 상수를 구한 뒤 나머지로 확인해야 한다.",
     concepts: [1, 2, 4],
     pre: [SYSTEM, BY_FORMULA],
-    prompt: `$2\\times 2$ 행렬 $A$, $B$의 $(i, j)$ 성분을 각각 $a_{ij}$, $b_{ij}$라 하자. $a_{ij}=@$, $b_{ij}=@$이고 $@=@$일 때, 상수 $s$, $t$의 값을 구하고, 그 과정을 서술하시오.`,
+    prompt: `$2\\times 2$ 행렬 $A$, $B$의 $(i, j)$ 성분을 각각 $a_{ij}$, $b_{ij}$라 하자. $a_{ij}=\\begin{cases} @ & (@) \\\\ @ & (@) \\end{cases}$, $b_{ij}=@$이고 $@=@$일 때, 상수 $s$, $t$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
-      ["si+tj", "i-j", "A-2B", 2, -1],
-      ["si-tj", "2i+j", "2A+B", 3, 1],
-      ["sij+t", "i+2j", "2A-B", -1, 4],
-      ["si^2+tj", "j-i", "A+3B", 1, -2],
-      ["s(i+j)+ti", "ij", "3A-B", 2, -3],
-    ] as [f: string, g: string, expr: string, p: number, q: number][],
-    make(f: string, g: string, expr: string, p: number, q: number) {
+      ["si+tj", "i\\le j", "s-t", "i>j", "i-j", "A-2B", 2, -1],
+      ["si-tj", "i=j", "s+tj", "i\\ne j", "2i+j", "2A+B", 3, 1],
+      ["sij+t", "i\\ge j", "s-ti", "i<j", "i+2j", "2A-B", -1, 4],
+      ["si^2+tj", "i\\le j", "2s", "i>j", "j-i", "A+3B", 1, -2],
+      ["s(i+j)", "i=j", "ti+s", "i\\ne j", "ij", "3A-B", 2, -3],
+    ] as [
+      f: string,
+      cut: string,
+      f2: string,
+      cut2: string,
+      g: string,
+      expr: string,
+      p: number,
+      q: number,
+    ][],
+    make(
+      f1: string,
+      cut: string,
+      f2: string,
+      cut2: string,
+      g: string,
+      expr: string,
+      p: number,
+      q: number,
+    ) {
       const e = E(expr);
       const [u, w] = ["A", "B"].map((L) => num(coef(e, L, 1)));
+      const first = cutOf(cut);
+      need(
+        [1, 2].every((i) =>
+          [1, 2].every((j) => first(i, j) !== cutOf(cut2)(i, j)),
+        ),
+        "두 경우가 나뉘지 않습니다.",
+      );
+      need(
+        [1, 2].some((i) => [1, 2].some((j) => !first(i, j))),
+        "둘째 식을 쓰는 자리가 없습니다.",
+      );
+      const f = (i: number, j: number) => (first(i, j) ? f1 : f2);
       const sym = (i: number, j: number) =>
         plus(
-          times(E(f.replace(/i/g, `(${i})`).replace(/j/g, `(${j})`)), n(u)),
+          times(
+            E(f(i, j).replace(/i/g, `(${i})`).replace(/j/g, `(${j})`)),
+            n(u),
+          ),
           n(w * num(E(g.replace(/i/g, `(${i})`).replace(/j/g, `(${j})`)))),
         );
       const S = [1, 2].map((i) => [1, 2].map((j) => sym(i, j)));
@@ -918,7 +1028,7 @@ export const m02b: readonly HighSpec[] = [
         [1, 2].map((j) =>
           times(
             E(
-              (slipOn === "B" ? g : f)
+              (slipOn === "B" ? g : f(i, j))
                 .replace(/i/g, `(${i})`)
                 .replace(/j/g, `(${j})`),
             ),
@@ -940,13 +1050,19 @@ export const m02b: readonly HighSpec[] = [
       const pairT = (a: number, b: number) => `s=${frT(a)}, t=${frT(b)}`;
       need(slipP !== p || slipQ !== q, "흔한 오류로도 같은 값이 나옵니다.");
       return {
-        branch: /ij|\^/.test(f)
+        branch: /ij|\^/.test(f1)
           ? "성분의 식에 차수가 2인 항"
           : "성분의 식이 일차식",
-        slots: [f, g, expr, mat(C)],
+        slots: [f1, cut, f2, cut2, g, expr, mat(C)],
         answer: `$s=${p}$, $t=${q}$`,
         steps: [
-          `$a_{ij}$, $b_{ij}$에 $i$, $j$의 값을 넣어 $${expr}$의 성분을 $s$, $t$로 나타낸다.`,
+          `$a_{ij}$는 ${[1, 2]
+            .flatMap((i) => [1, 2].map((j) => [i, j] as const))
+            .filter(([i, j]) => first(i, j))
+            .map(([i, j]) => place(i, j))
+            .join(
+              ", ",
+            )} 성분에서 $${f1}$, 나머지 자리에서 $${f2}$이므로, 자리마다 알맞은 식과 $b_{ij}$에 $i$, $j$의 값을 넣어 $${expr}$의 성분을 $s$, $t$로 나타낸다.`,
           row(
             `$${expr}=${mat(S.map((r) => r.map((s) => linOf(s, ["s", "t"]))))}$이므로 같은 자리의 성분을 비교하면 $${eqs.join("$, $")}$이다.`,
             `$${expr}$를 $s$, $t$로 나타냈으나 같은 자리의 성분을 비교한 등식을 세우지 못했다.`,
@@ -964,7 +1080,7 @@ export const m02b: readonly HighSpec[] = [
             `$${eqs[k1]}$, $${eqs[k2]}$를 연립하여 풀면 $s=${p}$, $t=${q}$이다.`,
             `두 등식을 연립하였으나 $s$, $t$ 가운데 하나만 바르게 구했다.`,
             [
-              `다른 두 등식을 골라 연립해도 $s=${p}$, $t=${q}$를 얻는다.`,
+              `서로 같은 식이 아닌 다른 두 등식을 골라 연립해도 $s=${p}$, $t=${q}$를 얻는다.`,
               pairT(p, q),
             ],
             [
@@ -978,16 +1094,19 @@ export const m02b: readonly HighSpec[] = [
         ],
       };
     },
-    check([f, g, expr, c]) {
+    check([f1, cut, f2, cut2, g, expr, c]) {
       const C = readM(c);
       const e = E(expr);
       const [u, w] = ["A", "B"].map((L) => num(coef(e, L, 1)));
+      const [one, two] = [cutOf(cut), cutOf(cut2)];
       const ent = (t: string, i: number, j: number) =>
         E(t.replace(/i/g, `(${i})`).replace(/j/g, `(${j})`));
       const S = [1, 2].map((i) =>
-        [1, 2].map((j) =>
-          plus(times(ent(f, i, j), n(u)), times(ent(g, i, j), n(w))),
-        ),
+        [1, 2].map((j) => {
+          need(one(i, j) !== two(i, j), "두 경우가 나뉘지 않습니다.");
+          const f = one(i, j) ? f1 : f2;
+          return plus(times(ent(f, i, j), n(u)), times(ent(g, i, j), n(w)));
+        }),
       );
       const eqs = S.flatMap((r, i) => r.map((s, j) => plus(s, C[i][j], -1)));
       const [p, q] = solve(eqs, ["s", "t"]).map(rat);
@@ -1156,7 +1275,10 @@ export const m02b: readonly HighSpec[] = [
               `$${B[ti][tj]}+k(${A[ti][tj]}-${B[ti][tj]})$로 계산해도 $${v}$이다.`,
               v,
             ],
-            [`$kA+(1-k)B$를 $kB+(1-k)A$로 읽어 계산했다.`, swapped],
+            [
+              `$k$를 바르게 구한 뒤 학생 ${names[ti]}의 ${subjects[tj]} 최종 성적을 계산할 때만 $k$와 $1-k$를 바꾸어 곱했다.`,
+              swapped,
+            ],
             v,
           ),
           `$0<${k}<1$이므로 조건에 맞는다.`,
@@ -1207,10 +1329,10 @@ export const m02b: readonly HighSpec[] = [
           [-9, 1],
         ],
         [
-          [4, 1],
-          [3, -2],
+          [4, 4],
+          [-5, -2],
         ],
-        0,
+        3,
       ],
       [
         [
@@ -1218,10 +1340,10 @@ export const m02b: readonly HighSpec[] = [
           [-6, -9],
         ],
         [
-          [-4, 1],
-          [4, -3],
+          [-4, 4],
+          [-3, -3],
         ],
-        1,
+        4,
       ],
       [
         [
@@ -1229,8 +1351,8 @@ export const m02b: readonly HighSpec[] = [
           [-5, -5],
         ],
         [
-          [1, -1],
-          [4, 2],
+          [1, -3],
+          [1, 2],
         ],
         2,
       ],
@@ -1240,10 +1362,10 @@ export const m02b: readonly HighSpec[] = [
           [4, -6],
         ],
         [
-          [-1, 3],
-          [-2, 2],
+          [-1, -4],
+          [3, 2],
         ],
-        3,
+        0,
       ],
       [
         [
@@ -1251,10 +1373,10 @@ export const m02b: readonly HighSpec[] = [
           [-1, -9],
         ],
         [
-          [-1, -3],
-          [-3, 3],
+          [-1, -1],
+          [1, 3],
         ],
-        4,
+        1,
       ],
     ] as [A: M, B: M, under: number][],
     make(A: M, B: M, under: number) {
@@ -1276,14 +1398,21 @@ export const m02b: readonly HighSpec[] = [
         ts.filter(ok).reduce((s, t) => s + t, 0);
       const v = S([t1, t2]);
       need([t1, t2].some(ok), "조건에 맞는 값이 없습니다.");
-      const both = ok(t1) && ok(t2);
+      // 크기 조건을 빼도 답이 같으면 조건이 쓰이지 않는다. 한 값은 꼭 버리게 한다.
+      need(ok(t1) !== ok(t2), "크기 조건이 버리는 값이 없습니다.");
+      need(
+        gap(t1) !== 0 && gap(t2) !== 0,
+        "크기 조건의 경계에 걸린 값이 있습니다.",
+      );
       const p = linT([b11, 0, a11], "t", "s");
       const q = linT([b22, 0, a22], "t", "s");
       const g = linT([b12 - b21, 0, a12 - a21], "t", "s");
       const judge = (t: number) =>
         `$t=${t}$이면 이 값이 $${gap(t)}$${ok(t) ? "이므로 조건에 맞고" : "이므로 버리고"}`;
       return {
-        branch: both ? "두 값이 모두 조건에 맞음" : "한 값을 버림",
+        branch: ok(t1)
+          ? "두 성분의 합이 0인 경우의 값을 버림"
+          : "두 성분이 같은 경우의 값을 버림",
         slots: [mat(A), mat(B)],
         answer: `$${v}$`,
         steps: [
@@ -1321,6 +1450,14 @@ export const m02b: readonly HighSpec[] = [
             [
               S([-t1, t2]),
               `$${p}=${q}$를 풀 때 이항에서 부호를 잘못하여 $t=${-t1}$로 구했다.`,
+            ],
+            [
+              t1 - t2,
+              `$${p}=-(${q})$를 풀 때 이항에서 부호를 잘못하여 $t=${-t2}$로 구하고, 크기 조건도 확인하지 않았다.`,
+            ],
+            [
+              t2 - t1,
+              `$${p}=${q}$를 풀 때 이항에서 부호를 잘못하여 $t=${-t1}$로 구하고, 크기 조건도 확인하지 않았다.`,
             ],
           ],
           under,
@@ -1625,22 +1762,22 @@ export const m02b: readonly HighSpec[] = [
       ],
       [
         [
-          [6, 2],
-          [-1, 3],
+          [7, 5],
+          [9, 2],
         ],
         [
-          [9, 7],
-          [4, -2],
+          [-3, 8],
+          [6, 4],
         ],
       ],
       [
         [
-          [3, 10],
-          [0, -4],
+          [-2, 2],
+          [-2, 7],
         ],
         [
-          [-2, 8],
-          [5, 1],
+          [-3, 9],
+          [-4, 4],
         ],
       ],
     ] as [A: M, B: M][],
@@ -1666,38 +1803,22 @@ export const m02b: readonly HighSpec[] = [
       const cell = (l: (typeof L)[number]) => place(l.i + 1, l.j + 1);
       const P = A.map((r, i) => r.map((_, j) => lT(L[i * 2 + j])));
       const others = L.filter((l) => !top.includes(l));
-      let steps: string[];
-      if (t0 > 0 && t0 < 1) {
-        const g = top.find((l) => l.d > 0);
-        const h = top.find((l) => l.d < 0);
-        need(top.length === 2 && !!g && !!h, "만나는 두 성분이 맞지 않습니다.");
-        steps = [
-          `$(1-t)A+tB=${mat(P)}$이다.`,
-          `$t$가 커질수록 커지는 ${cell(g!)} 성분 $${lT(g!)}$와 작아지는 ${cell(h!)} 성분 $${lT(h!)}$는 $${lT(g!)}=${lT(h!)}$에서 $t=${frT(t0)}$일 때 만나고, 그 값은 $${frT(best)}$이다.`,
-          `$t=${frT(t0)}$일 때 나머지 성분은 ${others.map((l) => `$${frT(ev(l, t0))}$`).join(", ")}로 $${frT(best)}$보다 작으므로 $f\\left(${frT(t0)}\\right)=${frT(best)}$이다.`,
-          `$0\\leq t\\leq ${frT(t0)}$이면 ${cell(h!)} 성분이 $${frT(best)}$ 이상이고, $${frT(t0)}\\leq t\\leq 1$이면 ${cell(g!)} 성분이 $${frT(best)}$ 이상이므로 $f(t)\\geq ${frT(best)}$이다.`,
-          `따라서 $f(t)$의 최솟값은 $${frT(best)}$이다.`,
-        ];
-      } else {
-        need(top.length === 1, "끝에서 가장 큰 성분이 하나가 아닙니다.");
-        const g = top[0];
-        need(
-          t0 === 0 ? g.d > 0 : g.d < 0,
-          "끝의 성분이 반대쪽으로 움직입니다.",
-        );
-        steps = [
-          `$(1-t)A+tB=${mat(P)}$이다.`,
-          `$t=${t0}$일 때 성분은 ${L.map((l) => `$${frT(ev(l, t0))}$`).join(", ")}이므로 $f(${t0})=${frT(best)}$이고, 이 값은 ${cell(g)} 성분이다.`,
-          `${cell(g)} 성분 $${lT(g)}$는 $t$가 ${t0 === 0 ? "커질수록 커지므로" : "커질수록 작아지므로"} $0\\leq t\\leq 1$에서 $${lT(g)}\\geq ${frT(best)}$이다.`,
-          `$f(t)$는 이 성분 이상이므로 $f(t)\\geq ${frT(best)}$이다.`,
-          `따라서 $f(t)$의 최솟값은 $${frT(best)}$이다.`,
-        ];
-      }
+      // 범위의 끝에서 최소이면 끝값만 대어 보아도 답이 나온다. 두 성분이 범위 안에서 만나게 한다.
+      need(t0 > 0 && t0 < 1, "범위의 끝에서 최소입니다.");
+      const g = top.find((l) => l.d > 0);
+      const h = top.find((l) => l.d < 0);
+      need(top.length === 2 && !!g && !!h, "만나는 두 성분이 맞지 않습니다.");
+      const steps = [
+        `$(1-t)A+tB=${mat(P)}$이다.`,
+        `$t$가 커질수록 커지는 ${cell(g!)} 성분 $${lT(g!)}$와 작아지는 ${cell(h!)} 성분 $${lT(h!)}$는 $${lT(g!)}=${lT(h!)}$에서 $t=${frT(t0)}$일 때 만나고, 그 값은 $${frT(best)}$이다.`,
+        `$t=${frT(t0)}$일 때 나머지 성분은 ${others.map((l) => `$${frT(ev(l, t0))}$`).join(", ")}이고, 모두 $${frT(best)}$보다 작으므로 $f\\left(${frT(t0)}\\right)=${frT(best)}$이다.`,
+        `$0\\leq t\\leq ${frT(t0)}$이면 ${cell(h!)} 성분이 $${frT(best)}$ 이상이고, $${frT(t0)}\\leq t\\leq 1$이면 ${cell(g!)} 성분이 $${frT(best)}$ 이상이므로 $f(t)\\geq ${frT(best)}$이다.`,
+        `따라서 $f(t)$의 최솟값은 $${frT(best)}$이다.`,
+      ];
       return {
-        branch:
-          t0 > 0 && t0 < 1
-            ? "두 성분이 만나는 곳에서 최소"
-            : "범위의 끝에서 최소",
+        branch: Number.isInteger(best)
+          ? "만나는 곳의 값이 정수"
+          : "만나는 곳의 값이 분수",
         slots: [mat(A), mat(B)],
         answer: `$${frT(best)}$`,
         steps,
@@ -1755,9 +1876,10 @@ export const m02b: readonly HighSpec[] = [
       ],
       [
         [
-          [7, 11],
+          [10, 7],
           [9, 8],
         ],
+        3,
         2,
       ],
       [
@@ -1767,12 +1889,12 @@ export const m02b: readonly HighSpec[] = [
         ],
         3,
       ],
-    ] as [A: M, c: number][],
-    make(A: M, c: number) {
-      const expr = c === 1 ? "X-Y" : `X-${c}Y`;
+    ] as [A: M, c: number, p?: number][],
+    make(A: M, c: number, p = 1) {
+      const expr = `${p === 1 ? "" : p}X-${c === 1 ? "" : c}Y`;
       const cells = A.flatMap((r, i) =>
         r.map((a, j) => {
-          const lo = Math.floor((c * a) / (c + 1)) + 1;
+          const lo = Math.floor((c * a) / (c + p)) + 1;
           const hi = a - 1;
           return { i, j, a, lo, hi, n: hi - lo + 1 };
         }),
@@ -1782,20 +1904,25 @@ export const m02b: readonly HighSpec[] = [
         "어느 성분도 고를 수 없는 자리가 있습니다.",
       );
       need(
-        cells.some((x) => (c * x.a) % (c + 1) === 0) &&
-          cells.some((x) => (c * x.a) % (c + 1) !== 0),
+        cells.some((x) => (c * x.a) % (c + p) === 0) &&
+          cells.some((x) => (c * x.a) % (c + p) !== 0),
         "경계가 정수인 성분과 아닌 성분이 함께 있어야 합니다.",
       );
       const v = cells.reduce((s, x) => s * x.n, 1);
-      const bound = (a: number) => frT((c * a) / (c + 1));
+      const bound = (a: number) => frT((c * a) / (c + p));
       return {
-        branch: c === 1 ? "두 행렬의 차의 조건" : "실수배한 행렬과의 차의 조건",
+        branch:
+          c === 1 && p === 1
+            ? "두 행렬의 차의 조건"
+            : p === 1
+              ? "실수배한 행렬과의 차의 조건"
+              : "두 행렬을 모두 실수배한 차의 조건",
         slots: [mat(A), expr],
         answer: `$${v}$`,
         steps: [
           `$X$, $Y$의 $(i, j)$ 성분을 각각 $x_{ij}$, $y_{ij}$라 하고 $A$의 $(i, j)$ 성분을 $a_{ij}$라 하면 (가)에서 $y_{ij}=a_{ij}-x_{ij}$이다.`,
           `(나)에서 $x_{ij}\\geq 1$, $a_{ij}-x_{ij}\\geq 1$이므로 $1\\leq x_{ij}\\leq a_{ij}-1$이다.`,
-          `(다)에서 $x_{ij}-${c === 1 ? "" : c}(a_{ij}-x_{ij})>0$, 곧 $x_{ij}>\\frac{${c === 1 ? "" : c}a_{ij}}{${c + 1}}$이다.`,
+          `(다)에서 $${p === 1 ? "" : p}x_{ij}-${c === 1 ? "" : c}(a_{ij}-x_{ij})>0$, 곧 $x_{ij}>\\frac{${c === 1 ? "" : c}a_{ij}}{${c + p}}$이다.`,
           `따라서 ${cells
             .map(
               (x) =>
@@ -1809,10 +1936,11 @@ export const m02b: readonly HighSpec[] = [
     check([a, expr]) {
       const A = ints(readM(a));
       const c = num(coef(E(expr), "Y", 1)) * -1;
+      const p = num(coef(E(expr), "X", 1));
       // 성분마다 x를 하나씩 대어 본다.
       const ways = A.flat().map((s) => {
         let k = 0;
-        for (let x = 1; x < s; x++) if (x - c * (s - x) > 0) k++;
+        for (let x = 1; x < s; x++) if (p * x - c * (s - x) > 0) k++;
         return k;
       });
       const v = ways.reduce((p, k) => p * k, 1);
@@ -1962,7 +2090,7 @@ export const m02b: readonly HighSpec[] = [
       );
       need(slipEqs.join() !== eqs.join(), "흔한 오류가 같은 등식을 냅니다.");
       const cutT = (x: number, y: number) =>
-        `$${pairT(x, y)}$이면 ${place(cut!.i + 1, cut!.j + 1)} 성분이 $${frT(at(cut!.s, x, y))}$`;
+        `$x=${frT(x)}$, $y=${frT(y)}$이면 ${place(cut!.i + 1, cut!.j + 1)} 성분이 $${frT(at(cut!.s, x, y))}$`;
       const linT2 = `${T(Ln.s)}=${C[Ln.i][Ln.j]}`;
       const yT = `y=${linT([-cx / cy, 0, -c0 / cy], "x", "s")}`;
       need(
@@ -2004,7 +2132,19 @@ export const m02b: readonly HighSpec[] = [
             `${lo},${hi}`,
           ),
           `${place(Ln.i + 1, Ln.j + 1)} 성분의 등식 $${linT2}$에서 $${yT}$이므로 $x=${x0}$이면 $y=${frT(y0)}$, $x=${x1}$이면 $y=${frT(y1)}$이다.`,
-          `${place(cut!.i + 1, cut!.j + 1)} 성분은 $${T(cut!.s)}=${C[cut!.i][cut!.j]}$이어야 하는데, ${cutT(x1, y1)}이므로 이 쌍은 버리고, ${cutT(x0, y0)}이므로 맞는다.`,
+          row(
+            `${place(cut!.i + 1, cut!.j + 1)} 성분은 $${T(cut!.s)}=${C[cut!.i][cut!.j]}$이어야 하는데, ${cutT(x1, y1)}이므로 이 쌍은 버리고, ${cutT(x0, y0)}이므로 맞는다.`,
+            `두 쌍을 구했으나 남은 성분의 등식에 넣어 버릴 쌍을 골라내지 못했다.`,
+            [
+              `두 쌍을 처음 식 $${expr}$에 각각 넣어 $${mat(C)}$와 같은지 성분을 모두 비교해도 $x=${frT(x1)}$, $y=${frT(y1)}$인 쌍을 버린다.`,
+              pairT(x0, y0),
+            ],
+            [
+              `${place(cut!.i + 1, cut!.j + 1)} 성분의 등식을 확인하지 않고 두 쌍을 모두 답으로 썼다.`,
+              `${pairT(x0, y0)}; ${pairT(x1, y1)}`,
+            ],
+            pairT(x0, y0),
+          ),
           pass.length
             ? `$${pairT(x0, y0)}$이면 ${pass.map((c) => `${place(c.i + 1, c.j + 1)}`).join(", ")} 성분도 양변이 같다.`
             : `$${pairT(x0, y0)}$이면 비교한 등식이 모두 성립한다.`,
@@ -2050,6 +2190,7 @@ export const m02b: readonly HighSpec[] = [
           .filter((s) => degree(s, "x") + degree(s, "y") > 0)
           .map((s) => eq("", s)),
         xs.map((r) => eq("x", exact(r))),
+        [eq("x", exact(x)), eq("y", exact(y))],
       );
     },
   }),
@@ -2133,33 +2274,33 @@ export const m02b: readonly HighSpec[] = [
         ],
         [
           [
-            [3, 4],
-            [0, 8],
+            [3, 7],
+            [0, -1],
           ],
           [
-            [0, -3],
-            [6, -4],
+            [-3, 0],
+            [3, -4],
           ],
         ],
-        [0, 2],
+        [-1, 2],
         "최댓값",
       ],
       [
         [
-          [1, -4],
-          [4, -3],
+          [2, 4],
+          [5, 1],
         ],
         [
           [
-            [3, 8],
-            [3, 7],
+            [6, -8],
+            [-3, -1],
           ],
           [
-            [0, -7],
-            [0, -3],
+            [0, 1],
+            [0, -1],
           ],
         ],
-        [-3, 1],
+        [1, 4],
         "최댓값",
       ],
     ] as [
@@ -2208,6 +2349,15 @@ export const m02b: readonly HighSpec[] = [
       const inside = !range || (range[0] <= h && h <= range[1]);
       const near = range && !inside ? (h < range[0] ? range[0] : range[1]) : h;
       const v = f(near);
+      // 범위의 양 끝에서의 값만 비교한 값
+      const ends = range
+        ? (kind === "최솟값" ? Math.min : Math.max)(f(range[0]), f(range[1]))
+        : NaN;
+      need(!range || ends !== v || !inside, "끝값만 비교해도 답이 같습니다.");
+      need(
+        !range || inside || top !== v,
+        "범위를 확인하지 않아도 답이 같습니다.",
+      );
       // 흔한 오류: Y = B - X 로 구함
       const slipY = [-de, -ga];
       const fT = polyT([fa, fb, fc]);
@@ -2248,9 +2398,47 @@ export const m02b: readonly HighSpec[] = [
             ],
             `${h},${top}`,
           ),
-          inside
-            ? `${range ? `$k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$에 들어 있고, ` : ""}이차항의 계수가 ${fa > 0 ? "양수" : "음수"}이므로 $f(k)$는 $k=${h}$일 때 ${kind} $${frT(top)}$을 가진다.`
-            : `꼭짓점의 $k=${h}$는 $${range![0]}\\leq k\\leq ${range![1]}$ 밖에 있으므로 이 범위에서 $f(k)$는 꼭짓점에 가까운 끝 $k=${near}$일 때 ${kind} $f(${near})=${vT}$를 가진다.`,
+          !range
+            ? row(
+                `이차항의 계수가 ${fa > 0 ? "양수" : "음수"}이므로 $f(k)$는 $k=${h}$일 때 ${kind} $${frT(top)}$을 가진다.`,
+                `완전제곱식을 얻었으나 ${kind}을 가지는 까닭을 이차항의 계수의 부호로 밝히지 못했다.`,
+                [
+                  `$f(k)${sgn(-top)}=${sqT.replace(/[+-]\d+$/, "")}$이 ${fa > 0 ? "$0$ 이상" : "$0$ 이하"}이고 $k=${h}$일 때만 $0$이므로 ${kind}이 $${frT(top)}$임을 보여도 된다.`,
+                  vT,
+                ],
+                [
+                  `이차항의 계수의 부호를 반대로 보아 ${kind}이 없다고 답했다.`,
+                  "없음",
+                ],
+                vT,
+              )
+            : inside
+              ? row(
+                  `$k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$에 들어 있고, 이차항의 계수가 ${fa > 0 ? "양수" : "음수"}이므로 $f(k)$는 $k=${h}$일 때 ${kind} $${frT(top)}$을 가진다.`,
+                  `꼭짓점의 $k$를 구했으나 범위 안에 있는지 확인하지 못했다.`,
+                  [
+                    `범위의 양 끝에서의 값 $f(${range[0]})=${frT(f(range[0]))}$, $f(${range[1]})=${frT(f(range[1]))}$와 꼭짓점의 값을 모두 비교해도 된다.`,
+                    vT,
+                  ],
+                  [
+                    `꼭짓점이 범위 안에 있는 것을 보지 않고 범위의 양 끝에서의 값만 비교하여 $${frT(ends)}$을 답했다.`,
+                    frT(ends),
+                  ],
+                  vT,
+                )
+              : row(
+                  `꼭짓점의 $k=${h}$는 $${range[0]}\\leq k\\leq ${range[1]}$ 밖에 있으므로 이 범위에서 $f(k)$는 꼭짓점에 가까운 끝 $k=${near}$일 때 ${kind} $f(${near})=${vT}$를 가진다.`,
+                  `꼭짓점이 범위 밖에 있음을 확인했으나 범위의 끝에서의 값을 구하지 못했다.`,
+                  [
+                    `범위의 양 끝에서의 값 $f(${range[0]})=${frT(f(range[0]))}$, $f(${range[1]})=${frT(f(range[1]))}$를 비교하여 ${kind === "최솟값" ? "작은" : "큰"} 값을 골라도 된다.`,
+                    vT,
+                  ],
+                  [
+                    `꼭짓점이 범위 밖인 것을 확인하지 않고 꼭짓점의 값 $${frT(top)}$을 답했다.`,
+                    frT(top),
+                  ],
+                  vT,
+                ),
           `따라서 $f(k)$의 ${kind}은 $${vT}$이다.`,
         ],
       };
@@ -2277,7 +2465,7 @@ export const m02b: readonly HighSpec[] = [
       const vals = cands.map(g);
       const v = kind === "최솟값" ? Math.min(...vals) : Math.max(...vals);
       need(Number.isFinite(v), "값이 없습니다.");
-      return res(exact(v), [eq("", sY)], [eq("", f)]);
+      return res(exact(v), [eq("", sY)], [eq("", f)], [eq("", exact(v))]);
     },
   }),
 ];
