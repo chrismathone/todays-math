@@ -188,6 +188,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "조판 HTML 에서 13문항의 보기 수·순서가 원천 checks JSON 과 같음, 〈보기〉 상자 안 그림이 제 자모 옆, 별책 정답 «③, ⑤»와 풀이 번호가 보기 값과 맞음을 센다.",
     paperExtra: [3],
   },
+  "concept-blank-round": {
+    verdict: "실물",
+    sheet: "concept-blank",
+    line: "제목 옆 회차 네모가 흑백에서도 읽히고 1회와 2회의 문항이 다르다",
+    prep: "개념 백지에서 단원 하나를 1회와 2회로 각각 출력(제목이 두 줄인 단원 하나 포함)",
+    how: "네모의 테두리와 글자가 흑백에서 또렷한지, 제목과 떨어져 있는지 보고 두 지면의 문항을 견준다.",
+    paper: [4],
+  },
   "concept-blank-assigned-print": {
     verdict: "실물",
     sheet: "concept-blank",

@@ -204,6 +204,21 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-12-16",
   },
   {
+    id: "concept-blank-round",
+    title: "개념 백지 · 제목 옆 회차 네모",
+    changed:
+      "학생지와 채점표 제목 옆에 금색 네모로 회차(1회 · 2회 …)를 찍고, 이어지는 장 머리에도 회차를 적는다. 완전 백지와 직접 고른 문항에는 찍지 않는다.",
+    needs: "같은 단원 · 같은 문항 수로 뽑은 1회와 2회 지면 · 흑백 A4 실제 크기",
+    look: "흑백에서 네모와 «2회» 글자가 흐리거나 제목 글에 붙으면 불합격입니다. 제목이 두 줄인 지면에서도 네모가 보이는지, 1회와 2회에 같은 문항이 없는지 봅니다.",
+    lookFromSource: true,
+    evidence: [
+      "src/components/concept-blank/paper/PaperParts.tsx",
+      "docs/design/mockups/concept-blank-round-hifi-20261223.html",
+    ],
+    status: "대기",
+    changedOn: "2026-12-23",
+  },
+  {
     id: "concept-blank-assigned-print",
     title: "개념 백지 · 학생별 배정지와 여분, 채점표, 폰 촬영",
     changed:
