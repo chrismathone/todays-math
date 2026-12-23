@@ -1247,6 +1247,15 @@ button.choice {
 }
 
 /* ── 목록 ─────────────────────────────────────────────────── */
+.category + .category {
+  margin-top: 20px;
+}
+.categoryTitle {
+  margin: 0 0 10px;
+  color: var(--learn-ink, #172b4d);
+  font-size: 17px;
+  font-weight: 700;
+}
 .games {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

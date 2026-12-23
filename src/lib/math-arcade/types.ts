@@ -15,7 +15,15 @@ export const ARCADE_GAME_IDS = [
 ] as const;
 export type ArcadeGameId = (typeof ARCADE_GAME_IDS)[number];
 
+/** 오락실의 두 분류(원장님 2026-12-23) — 목록이 이 차례로 나눠 보인다. */
+export const ARCADE_CATEGORIES = [
+  { id: "concept", label: "개념" },
+  { id: "calc", label: "연산" },
+] as const;
+export type ArcadeCategoryId = (typeof ARCADE_CATEGORIES)[number]["id"];
+
 export type ArcadeGameInfo = {
+  category: ArcadeCategoryId;
   /** 시안의 안 이름 — 문서와 맞대 볼 때만 쓴다. 화면에는 찍지 않는다. */
   letter: "A" | "B" | "C" | "D" | "E" | "F";
   name: string;
@@ -29,6 +37,7 @@ export type ArcadeGameInfo = {
 
 export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
   truth: {
+    category: "concept",
     letter: "A",
     name: "참·거짓 가리기",
     line: "개념 문장 10개",
@@ -36,6 +45,7 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     unit: "문장",
   },
   chosung: {
+    category: "concept",
     letter: "B",
     name: "초성 빈칸",
     line: "개념 낱말 10개",
@@ -43,6 +53,7 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     unit: "낱말",
   },
   board: {
+    category: "concept",
     letter: "C",
     name: "복습판 뒤집기",
     line: "3×3 · 4×4 · 5×5 빙고",
@@ -50,6 +61,7 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     unit: "칸",
   },
   rain: {
+    category: "calc",
     letter: "D",
     name: "연산 산성비",
     line: "계산 60초",
@@ -57,6 +69,7 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     unit: "방울",
   },
   nextLine: {
+    category: "concept",
     letter: "E",
     name: "다음 줄 고르기",
     line: "풀이 3문제",
@@ -64,6 +77,7 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     unit: "줄",
   },
   crush: {
+    category: "calc",
     letter: "F",
     name: "계산 블록 깨기",
     line: "계산 3분",

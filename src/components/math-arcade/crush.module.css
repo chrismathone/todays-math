@@ -338,7 +338,8 @@
   flex: none;
   paint-order: stroke fill;
   -webkit-text-stroke: 3px #202138;
-  font-size: clamp(14px, 3.5cqw, 20px);
+  /* 뒤의 값은 블록 폭의 끝 — 글자 수(--glyphs)가 많은 식 · 답은 폰에서 블록을 넘지 않게 줄어든다. */
+  font-size: min(clamp(14px, 3.5cqw, 20px), calc(21.5cqw / var(--glyphs, 1)));
   font-weight: 850;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.34px;
@@ -348,14 +349,8 @@
 
 /* 켜진 블록은 식 대신 답을 크게 — 원장님 L3 «답이 보인다»(12-15). 색이 아니라 글 모양으로 켜짐이 갈린다. */
 .solved {
-  font-size: clamp(20px, 5.2cqw, 30px);
+  font-size: min(clamp(20px, 5.2cqw, 30px), calc(21.5cqw / var(--glyphs, 1)));
   letter-spacing: 0;
-}
-
-@container (max-width: 330px) {
-  .equation {
-    transform: scaleX(0.83);
-  }
 }
 
 .tile:where([data-dropped="true"]) {

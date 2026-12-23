@@ -661,7 +661,7 @@
 }
 .fieldRow {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 124px minmax(0, 1fr);
   align-items: center;
   justify-items: start;
   gap: 8px;
@@ -703,7 +703,7 @@
 }
 .meta dl div {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 124px minmax(0, 1fr);
   gap: 8px;
   padding: 3px 0;
   font-size: 13px;
