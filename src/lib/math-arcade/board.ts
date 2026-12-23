@@ -57,8 +57,17 @@ function mixSeed(seed: number, ...parts: (string | number)[]): number {
 export function pickBoardCards(
   cards: readonly ArcadeBoardCard[],
   seed: number,
+  /** 이 단원의 카드 수 — 앞에 놓인 이만큼은 가장 작은 판의 첫 아홉 칸에 늘 든다. */
+  lead = 0,
 ): ArcadeBoardCard[] {
   if (cards.length === 0) return [];
+  if (lead > 0) {
+    const opening = Math.max(lead, BOARD_DIFFICULTIES.easy.size ** 2);
+    return [
+      ...arcadeRng(mixSeed(seed, "lead")).shuffle(cards.slice(0, opening)),
+      ...arcadeRng(mixSeed(seed, "rest")).shuffle(cards.slice(opening)),
+    ];
+  }
   const start = arcadeRng(mixSeed(seed, "pick")).int(0, cards.length - 1);
   return [...cards.slice(start), ...cards.slice(0, start)];
 }

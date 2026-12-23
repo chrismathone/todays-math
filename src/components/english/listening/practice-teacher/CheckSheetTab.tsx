@@ -103,7 +103,13 @@ export function CheckSheetTab({
     homeworkId: string,
     students: { id: string; name: string }[],
   ) => void;
-  onPrintSheet: (sheet: CheckSheet, title: string, headline: string) => void;
+  onPrintSheet: (
+    sheet: CheckSheet,
+    title: string,
+    headline: string,
+    /** 배정일 — 그 앞 날은 검사표에 날짜도 적지 않는다(원장님 2026-12-23) */
+    startDate: string,
+  ) => void;
 }) {
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
@@ -268,6 +274,7 @@ export function CheckSheetTab({
                 sheet,
                 `${target.name} · ${monthNumber(month)}월 과제 검사표`,
                 headline,
+                homework.settings.startDate,
               )
             }
           >
@@ -287,7 +294,7 @@ export function CheckSheetTab({
               )
             }
           >
-            반 전체 A4
+            반별 리포트
           </button>
         </div>
       </div>
@@ -334,6 +341,7 @@ export function CheckSheetTab({
         <div ref={areaRef} style={{ position: "relative" }}>
           <CheckGrid
             sheet={sheet}
+            startDate={homework.settings.startDate}
             withPass={withPass}
             lateRows={lateRows}
             picked={
@@ -378,26 +386,28 @@ export function CheckSheetTab({
               onClose={closePop}
             />
           ) : null}
-          <div className={s.legend}>
-            {(examMode
-              ? (["done", "doing", "late", "missed"] as const)
-              : (["done", "partial", "late", "missed"] as const)
-            ).map((m) => (
-              <span key={m}>
-                <span className={s.s} data-mark={m} aria-hidden="true">
-                  {GLYPH[m]}
+          <div className={s.sheetFoot}>
+            <div className={s.legend}>
+              {(examMode
+                ? (["done", "doing", "late", "missed"] as const)
+                : (["done", "partial", "late", "missed"] as const)
+              ).map((m) => (
+                <span key={m}>
+                  <span className={s.s} data-mark={m} aria-hidden="true">
+                    {GLYPH[m]}
+                  </span>
+                  {m === "late" ? "늦게 함(기한 뒤 7일 안)" : MARK_TEXT[m]}
                 </span>
-                {m === "late" ? "늦게 함(기한 뒤 7일 안)" : MARK_TEXT[m]}
-              </span>
-            ))}
-            <span>칸을 누르면 그날 기록 · 이름을 누르면 학생 리포트</span>
+              ))}
+              <span>칸을 누르면 그날 기록 · 이름을 누르면 학생 리포트</span>
+            </div>
+            <p className={s.formula}>
+              {sheetFormula(sheet)}
+              {withPass || examMode
+                ? ""
+                : " · 받아쓰기가 없는 과제라 합격률 칸이 없습니다"}
+            </p>
           </div>
-          <p className={s.formula}>
-            {sheetFormula(sheet)}
-            {withPass || examMode
-              ? ""
-              : " · 받아쓰기가 없는 과제라 합격률 칸이 없습니다"}
-          </p>
         </div>
       ) : null}
 
@@ -456,6 +466,7 @@ const examDayOf = (row: CheckRow | undefined, date: string) =>
 /** 검사표 표 — 화면(칸 · 이름이 단추)과 인쇄(글자만)가 같이 쓴다 */
 export function CheckGrid({
   sheet,
+  startDate,
   withPass,
   lateRows,
   picked = null,
@@ -463,6 +474,8 @@ export function CheckGrid({
   onName,
 }: {
   sheet: CheckSheet;
+  /** 배정일 — 그 앞 날은 날짜도 적지 않고 막힌 칸으로(원장님 2026-12-23 «배정일 이전은 완전한 비활성화 · 날짜 자체를 표시하지 않는다») */
+  startDate?: string;
   withPass: boolean;
   lateRows: ReadonlySet<string>;
   picked?: { studentId: string; date: string } | null;
@@ -473,9 +486,25 @@ export function CheckGrid({
   /** 달의 날 수와 상관없이 늘 31칸(에이와 출석부처럼 — 원장님 2026-12-23) — 없는 날은 null 로 빈 칸 */
   const homeworkDays = new Set(sheet.dates);
   const last = Number(monthRange(sheet.month).to.slice(8));
-  const days = Array.from({ length: 31 }, (_, i) =>
+  const allDays = Array.from({ length: 31 }, (_, i) =>
     i < last ? `${sheet.month}-${String(i + 1).padStart(2, "0")}` : null,
   );
+  /** 배정일 앞 날 수 — 그 날들은 없는 것처럼 한 덩어리로 합쳐 가운데 «배정 전»만(날짜도 적지 않는다) */
+  const preCount = startDate
+    ? allDays.filter((d) => d !== null && d < startDate).length
+    : 0;
+  const days = allDays;
+  const shown = allDays.map((date, i) => ({ date, i })).slice(preCount);
+  const preBlock = (first: boolean) =>
+    preCount && first ? (
+      <td
+        colSpan={preCount}
+        rowSpan={sheet.rows.length + 1}
+        className={s.preBlock}
+      >
+        배정 전
+      </td>
+    ) : null;
   const dayClass = (date: string | null) =>
     `${s.dc} ${
       date === null
@@ -508,7 +537,10 @@ export function CheckGrid({
             <th className={s.nmH} scope="col">
               학생 · {sheet.rows.length}
             </th>
-            {days.map((date, i) =>
+            {preCount ? (
+              <td colSpan={preCount} className={s.preHead} aria-hidden="true" />
+            ) : null}
+            {shown.map(({ date, i }) =>
               date ? (
                 <th
                   key={i}
@@ -537,7 +569,7 @@ export function CheckGrid({
           </tr>
         </thead>
         <tbody>
-          {sheet.rows.map((row) => (
+          {sheet.rows.map((row, rowIndex) => (
             <tr
               key={row.studentId}
               className={lateRows.has(row.studentId) ? s.late : undefined}
@@ -555,7 +587,8 @@ export function CheckGrid({
                   row.name
                 )}
               </th>
-              {days.map((date, i) => {
+              {preBlock(rowIndex === 0)}
+              {shown.map(({ date, i }) => {
                 if (!date || !homeworkDays.has(date))
                   return <td key={i} className={dayClass(date)} />;
                 const mark = row.marks[date] ?? null;
@@ -616,7 +649,8 @@ export function CheckGrid({
             <th scope="row" className={s.nm}>
               반 · 한 학생
             </th>
-            {days.map((date, i) => (
+            {preBlock(sheet.rows.length === 0)}
+            {shown.map(({ date, i }) => (
               <td key={i} className={dayClass(date)}>
                 {date && past(date) ? doneOn(date) : ""}
               </td>

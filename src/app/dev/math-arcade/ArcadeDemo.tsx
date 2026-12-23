@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import { GUIDE_IDS } from "@/contracts/mathSrsGuide.contract";
 import type { CrushItem } from "@/lib/math-arcade/crushItems";
+import type { DrillItem } from "@/lib/math-arcade/drill";
 import type { ArcadeChapter } from "@/lib/math-arcade/pool";
 import {
   ARCADE_GAMES,
@@ -56,7 +57,9 @@ export function ArcadeDemo({
   chapterKey,
   pool,
   calcPool,
+  drillPool,
   boardCards,
+  boardLead,
   theme,
   guide,
   today,
@@ -71,7 +74,9 @@ export function ArcadeDemo({
   chapterKey: string;
   pool: ArcadePool;
   calcPool: readonly CrushItem[];
+  drillPool: readonly DrillItem[];
   boardCards: ArcadeBoardCard[];
+  boardLead: number;
   theme: JourneyTheme;
   guide: GuideId | null;
   today: ArcadeToday;
@@ -235,7 +240,9 @@ export function ArcadeDemo({
             key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${startCrushDifficulty}|${startBoardDifficulty}|${seed}`}
             pool={pool}
             calcPool={calcPool}
+            drillPool={drillPool}
             boardCards={boardCards}
+            boardLead={boardLead}
             theme={theme}
             guide={guide}
             today={today}

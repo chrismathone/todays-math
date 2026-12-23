@@ -93,8 +93,19 @@ const nextConfig: NextConfig = {
    * 쿠키 없는 공개 파일이라 `*` 로 연다. 출입 규칙은 `src/proxy.ts` 가 같은 이름으로 연다.
    */
   headers() {
-    return Promise.resolve(
-      [
+    return Promise.resolve([
+      // 외부 수집 차단(원장님 2026-12-23) — 모든 응답(그림 · 음성 · PDF 포함)을 검색 결과에서 뺀다.
+      // robots.txt 와 관문의 수집기 차단(src/lib/crawlerBlock.ts)과 한 벌.
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive, nosnippet, noimageindex",
+          },
+        ],
+      },
+      ...[
         "/fonts/NotoSerifKR-subset.woff2",
         "/fonts/PretendardVariable.woff2",
         "/fonts/ReportSymbols-subset.woff2",
@@ -102,7 +113,7 @@ const nextConfig: NextConfig = {
         source,
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       })),
-    );
+    ]);
   },
   // Keep the development preview's mobile navigation clear of the Next.js badge.
   devIndicators: false,
@@ -227,7 +238,10 @@ const nextConfig: NextConfig = {
     ],
     "/api/textbook/editions/*/publish/reserve": ["./data/concept-blank/*.json"],
     "/dev/fading/page": ["./data/concept-blank/*.json"],
-    "/dev/math-arcade/page": ["./data/concept-blank/*.json"],
+    "/dev/math-arcade/page": [
+      "./data/concept-blank/*.json",
+      "./src/lib/arithmetic-v2/presentation/*.json",
+    ],
     "/dev/fading-teacher-hifi": ["./data/concept-blank/*.json"],
     "/dev/fading-teacher-wire": ["./data/concept-blank/*.json"],
     "/dev/explorer-srs": ["./data/concept-blank/*.json"],
