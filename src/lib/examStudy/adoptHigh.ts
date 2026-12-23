@@ -149,6 +149,7 @@ export function prepareHighItem(
       details: {
         ...metadata.details,
         achievementStandards: family.high.standards,
+        ...(lesson.extension && { standardsExtension: lesson.extension }),
         courseArea: area,
         solutionStrategy: family.instructional!.abilityEvidence,
         solutionBranch: note.branch,

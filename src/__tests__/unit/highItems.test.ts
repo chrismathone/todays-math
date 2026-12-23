@@ -78,9 +78,15 @@ describe("공통수학1 원작", () => {
         seen.add(text);
       }
   });
-  it("발문의 수나 부호를 바꾸면 답이나 중간값이 맞지 않는다", () => {
-    expect(drafts.flatMap(({ f, items }) => mutations(f, items))).toEqual([]);
-  });
+  // 차시가 늘어도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 본다.
+  it.each([...new Set(families.map((f) => f.high.lesson))])(
+    "%s: 발문의 수나 부호를 바꾸면 답이나 중간값이 맞지 않는다",
+    (lesson) => {
+      const own = drafts.filter(({ f }) => f.high.lesson === lesson);
+      expect(own.length).toBeGreaterThan(0);
+      expect(own.flatMap(({ f, items }) => mutations(f, items))).toEqual([]);
+    },
+  );
   it("유형마다 풀이 갈래가 둘 이상이고 객관식에는 오답의 까닭 넷이 있다", () => {
     for (const { f } of drafts) {
       const notes = [...f.high.notes.values()];
