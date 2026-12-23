@@ -10,7 +10,6 @@ import {
   degree,
   eq,
   isNil,
-  n,
   need,
   plus,
   put,
@@ -19,9 +18,9 @@ import {
   same,
   scale,
   val,
-  type Fact,
   type Sum,
 } from "../../check";
+import type { Fact } from "../../spec";
 import { approx, gap, isReal, mul, quadRoots, write } from "../equations/check";
 
 /** 절댓값을 문자 P, Q로 바꾼 식과, 그 안의 식 */
@@ -42,6 +41,19 @@ const ordered = (zs: readonly Sum[]) =>
   zs
     .filter((z, i) => zs.findIndex((w) => same(z, w)) === i)
     .sort((a, b) => size(a) - size(b));
+/** 문자에 근삿값을 넣은 식의 값. 많은 점에서 부호만 볼 때 식을 다시 세우지 않는다. */
+const valueOf = (f: Sum) => {
+  const terms = [...f].map(([k, c]) => {
+    const [r, letters] = k.split("|");
+    const head = (Number(c.n) / Number(c.d)) * Math.sqrt(Number(r));
+    return [head, [...letters]] as const;
+  });
+  return (at: Readonly<Record<string, number>>) =>
+    terms.reduce(
+      (t, [head, letters]) => t + letters.reduce((p, l) => p * at[l], head),
+      0,
+    );
+};
 export type Solved = {
   /** 작은 것부터 쓴 서로 다른 실근 */
   kept: Sum[];
@@ -61,6 +73,10 @@ export function solveAbs(
   const kept: Sum[] = [];
   const cast: Sum[] = [];
   let many = false;
+  const values = inner.map(valueOf);
+  const points = range(-400, 400).map((v) =>
+    values.map((f) => f({ x: v / 4 })),
+  );
   for (const pattern of range(0, 2 ** inner.length - 1)) {
     const signs = inner.map((_, i) => ((pattern >> i) & 1 ? -1 : 1));
     const g = inner.reduce(
@@ -69,9 +85,7 @@ export function solveAbs(
     );
     const fits = (z: Sum) =>
       inner.every((a, i) => signs[i] * size(put(a, "x", z)) > -1e-9);
-    const inside = range(-400, 400).some((v) =>
-      inner.every((a, i) => signs[i] * size(put(a, "x", n(v, 4))) > 0),
-    );
+    const inside = points.some((p) => p.every((v, i) => signs[i] * v > 0));
     if (isNil(g)) {
       many ||= inside;
       continue;
@@ -98,12 +112,7 @@ export function solveAbs(
   for (const z of roots) {
     const at: Record<string, number> = { x: size(z) };
     inner.forEach((a, i) => (at[NAMES[i]] = Math.abs(size(put(a, "x", z)))));
-    const left = [...whole].reduce((t, [k, c]) => {
-      const [r, letters] = k.split("|");
-      const head = (Number(c.n) / Number(c.d)) * Math.sqrt(Number(r));
-      return t + [...letters].reduce((p, l) => p * at[l], head);
-    }, 0);
-    need(Math.abs(left) < 1e-6, "근을 넣은 양변이 다릅니다.");
+    need(Math.abs(valueOf(whole)(at)) < 1e-6, "근을 넣은 양변이 다릅니다.");
   }
   return {
     kept: roots,
