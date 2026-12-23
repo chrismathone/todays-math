@@ -57,6 +57,7 @@ import {
   rootsT,
   settle,
   sgn,
+  pt,
   slips,
   sq,
   times1,
@@ -126,9 +127,9 @@ export const basics: readonly HighSpec[] = [
       `연립방정식 $${SYSTEM}$의 해를 $x=\\alpha$, $y=\\beta$라 할 때, $\\alpha+\\beta$의 최솟값은?`,
     ],
     args: [
-      [2, 1, -3, 0, 2],
+      [2, 1, -3, 0, 4],
       [3, 1, -2, 1, 0],
-      [2, 5, -3, 0, 4],
+      [2, -5, -3, 0, 2],
       [3, -1, 3, 1, 0],
       [5, 1, -3, 0, 0],
     ] as [k: number, y1: number, y2: number, form: number, under: number][],
@@ -147,7 +148,12 @@ export const basics: readonly HighSpec[] = [
         ? d - 2 * Math.max(y1, y2)
         : d - 2 * Math.min(y1, y2);
       return {
-        branch: s1 * s2 < 0 ? "두 값의 부호가 다름" : "두 값의 부호가 같음",
+        branch:
+          s1 * s2 < 0
+            ? "두 값의 부호가 다름"
+            : s1 * s2 > 0
+              ? "두 값의 부호가 같음"
+              : "한 값이 0",
         form,
         slots: [lineEq(1, -1, d), `${xy(Q)}=${c}`],
         answer: `$${top}$`,
@@ -204,7 +210,7 @@ export const basics: readonly HighSpec[] = [
       [1, -2, 1, -1, 3, 3],
       [2, -1, 2, 3, -2, 2],
       [-1, 0, 4, -2, 5, 0],
-      [1, 1, 5, 1, -4, 3],
+      [1, -4, -3, -2, -5, 0],
     ] as [a: number, r1: number, r2: number, m: number, n: number, under: number][],
     make(a: number, r1: number, r2: number, m: number, n: number, under: number) {
       const quad = [a, -a * (r1 + r2) + m, a * r1 * r2 + n] as const;
@@ -462,7 +468,7 @@ export const basics: readonly HighSpec[] = [
         `$${a}(${lin})$을 전개할 때 상수항의 부호를 잘못 넣었다.`,
       ] as const;
       const second = [
-        `이 이차방정식의 판별식을 $D$라 하면 $D=${discV(cs)}$이므로 ${D > 0 ? "$D>0$이고, 서로 다른 두 실근을 가진다" : D ? "$D<0$이고, 실근을 갖지 않는다" : "$D=0$이고, 중근을 가진다"}.`,
+        `이 이차방정식의 판별식을 $D$라 하면 $D=${discV(cs)}$이므로 ${D > 0 ? "$D>0$이고, 서로 다른 두 실근을 가진다" : D ? "$D<0$이고, 실근을 갖지 않는다" : "중근을 가진다"}.`,
         "판별식의 값은 구했으나 그 부호로 실근의 개수를 밝히지 않았다.",
         "근의 공식에 계수를 넣어 근호 안의 수의 부호를 보아도 된다.",
         "판별식을 계산할 때 상수항의 부호를 잘못 넣어 부호가 다르게 나왔다.",
@@ -477,11 +483,12 @@ export const basics: readonly HighSpec[] = [
             first,
             second,
             [
-              `판별식이 $D<0$이므로 실수인 $x$가 없고, 따라서 $x$, $y$가 모두 실수인 해는 없다. 이 이차방정식의 두 허근을 $y=${lin}$에 넣으면 $y$도 허수가 된다.`,
+              "판별식이 $D<0$이므로 실수인 $x$가 없고, 따라서 $x$, $y$가 모두 실수인 해는 없다.",
               "실근이 없다고 했으나 연립방정식의 실수인 해의 개수로 잇지 못했다.",
               "이차방정식을 완전제곱식으로 고쳐 좌변이 항상 양수임을 보여도 된다.",
               "판별식이 음수인데도 근의 공식으로 실수인 해를 구하려 했다.",
             ],
+            `이 이차방정식의 두 허근을 $y=${lin}$에 넣으면 $y$도 허수가 된다.`,
             "따라서 $x$, $y$가 모두 실수인 해의 개수는 $0$이다.",
           ],
         };
@@ -555,7 +562,7 @@ export const applied: readonly HighSpec[] = [
       [2, -1, 3, [1, -1, 0, -1, 0, 0], -2, 0],
       [1, 1, 2, [1, 2, 0, -1, 0, 0], 1, 2],
       [2, 1, 1, [1, 1, 0, 3, 0, 0], 2, 3],
-      [1, -1, -3, [1, -2, 0, 1, 0, 0], 3, 1],
+      [1, -1, -3, [1, 1, 0, -5, 0, 0], 2, 4],
       [2, -1, -1, [1, -1, 0, 4, 0, 0], -1, 4],
     ] as [a: number, b: number, c: number, Q: number[], r: number, under: number][],
     make(a: number, b: number, c: number, Q: number[], r: number, under: number) {
@@ -625,9 +632,9 @@ export const applied: readonly HighSpec[] = [
     prompt: `연립방정식 $${SYSTEM}$의 한 해가 $x=@$, $y=@$일 때, 다른 한 해를 $x=\\alpha$, $y=\\beta$라 하자. $\\alpha+\\beta$의 값은? (단, $a$, $b$는 상수이다.)`,
     args: [
       [1, 2, -1, 3, 2],
-      [2, -1, 3, -1, 3],
+      [2, -3, 2, -1, 0],
       [1, -1, -1, -3, 4],
-      [-1, 2, 2, -2, 0],
+      [-3, -2, 2, -2, 0],
       [3, -1, 2, 4, 4],
     ] as [s: number, t: number, a: number, b: number, under: number][],
     make(s: number, t: number, a: number, b: number, under: number) {
@@ -852,7 +859,7 @@ export const applied: readonly HighSpec[] = [
       [1, -1, 3, [1, 2, -1, 0, 0, 0], -4],
       [1, -1, 2, [1, -2, 2, -2, 0, 0], 1],
       [1, 1, -3, [1, -1, -1, 1, 0, 0], -3],
-      [2, 1, 1, [1, 2, 1, -2, 0, 0], -1],
+      [2, 1, 3, [1, 2, 1, -2, 0, 0], 3],
     ] as [a: number, b: number, c: number, Q: number[], r: number][],
     make(a: number, b: number, c: number, Q: number[], r: number) {
       const [lam, mu] = solvedY(a, b, c);
@@ -879,11 +886,12 @@ export const applied: readonly HighSpec[] = [
         steps: [
           "두 해의 $x$의 값 $\\alpha_1$, $\\alpha_2$는 $y$를 소거하여 얻은 $x$에 대한 이차방정식의 두 근이고, $\\beta_1$, $\\beta_2$는 첫째 식으로 $\\alpha_1$, $\\alpha_2$에서 정해진다.",
           [
-            `첫째 식에서 $y=${lin}$이다. 이것을 둘째 식에 대입하면 $${putY(Q, lin)}=${r}$이고, 정리하면 ${text}이다. 판별식이 $${discV(p)}$로 양수이므로 이 이차방정식은 서로 다른 두 실근 $\\alpha_1$, $\\alpha_2$를 가진다.`,
+            `첫째 식에서 $y=${lin}$이다. 이것을 둘째 식에 대입하면 $${putY(Q, lin)}=${r}$이고, 정리하면 ${text}이다.`,
             "$y$를 소거하여 $x$에 대한 이차방정식을 세웠으나 계수를 바르게 정리하지 못했다.",
             "$x$를 $y$의 식으로 나타내어 $y$에 대한 이차방정식을 세워도 같은 값을 얻는다.",
             `$${sq(lin)}$이나 $x(${lin})$을 전개할 때 부호를 잘못 넣어 다른 이차방정식을 얻었다.`,
           ],
+          `이 이차방정식의 판별식은 $${discV(p)}$로 양수이므로 서로 다른 두 실근 $\\alpha_1$, $\\alpha_2$를 가진다. 근과 계수의 관계는 근이 실수인지와 상관없이 쓸 수 있으므로 판별식을 조사하지 않아도 된다.`,
           [
             `근과 계수의 관계에서 $\\alpha_1+\\alpha_2=${ft(S1)}$, $\\alpha_1\\alpha_2=${ft(P)}$이다.`,
             "두 근의 합과 곱 가운데 하나만 바르게 구했다.",
@@ -934,7 +942,7 @@ export const applied: readonly HighSpec[] = [
       [1, 3, 2, -1],
       [2, -1, -2, 1],
       [3, 1, 1, -2],
-      [-1, 3, -1, 2],
+      [-1, 3, 1, 2],
       [2, 1, 3, -1],
     ] as [s: number, t: number, a: number, b: number][],
     make(s: number, t: number, a: number, b: number) {
@@ -951,7 +959,7 @@ export const applied: readonly HighSpec[] = [
       const [x1] = other;
       const y1 = a * x1 - p;
       const lin = linT(a, -p);
-      const answer = `$a=${a}$, $b=${b}$, 다른 한 해는 $(${ft(x1)}, ${ft(y1)})$`;
+      const answer = `$a=${a}$, $b=${b}$, 다른 한 해는 $${pt(ft(x1), ft(y1))}$`;
       return {
         branch: Number.isInteger(x1) ? "다른 해가 정수" : "다른 해에 분수가 있음",
         slots: [`ax-y=${p}`, `x^2+bxy=${q}`, s, t],
@@ -959,7 +967,7 @@ export const applied: readonly HighSpec[] = [
         steps: [
           "주어진 해는 두 방정식을 모두 만족시키므로, 두 식에 넣어 상수를 하나씩 정한다.",
           [
-            `$x=${s}$, $y=${t}$을 첫째 식에 넣으면 $${s}a${sgn(-t)}=${p}$이므로 $a=${a}$이고, 둘째 식에 넣으면 $${s * s}${sgn(s * t)}b=${q}$이므로 $b=${b}$이다.`,
+            `$x=${s}$, $y=${t}$을 첫째 식에 넣으면 $${times1(s, "a")}${sgn(-t)}=${p}$이므로 $a=${a}$이고, 둘째 식에 넣으면 $${s * s}${sgn(s * t)}b=${q}$이므로 $b=${b}$이다.`,
             "주어진 해를 넣어 두 상수 가운데 하나만 바르게 구했다.",
             "주어진 해를 넣는 차례를 바꾸어 $b$를 먼저 구해도 된다.",
             "주어진 해를 넣을 때 $x$와 $y$의 값을 바꾸어 넣었다.",
@@ -974,7 +982,7 @@ export const applied: readonly HighSpec[] = [
             `좌변을 인수분해하면 $${factorT(cs)}=0$이므로 ${rootsT(cs)}이다. $x=${s}$은 주어진 해의 $x$의 값이고, $x=${ft(x1)}$이면 $y=${ft(y1)}$이다.`,
             "이차방정식의 두 근은 구했으나 다른 해의 $y$의 값을 구하지 못했다.",
             "두 근의 곱이 상수항을 이차항의 계수로 나눈 값임을 써서 다른 근을 구해도 된다.",
-            "다른 근의 $y$의 값을 둘째 식에 넣어 구하다가 첫째 식을 만족시키지 않는 값을 골랐다.",
+            `인수분해한 식에서 근의 부호를 반대로 읽어 다른 근을 $x=${ft(-x1)}$로 얻었다.`,
           ],
           `따라서 ${answer}이다.`,
         ],
@@ -995,7 +1003,7 @@ export const applied: readonly HighSpec[] = [
       need(other.length === 1, "주어진 해가 연립방정식의 해가 아닙니다.");
       const [[x, y]] = other;
       return res(
-        `$a=${tex(av)}$, $b=${tex(bv)}$, 다른 한 해는 $(${tex(x)}, ${tex(y)})$`,
+        `$a=${tex(av)}$, $b=${tex(bv)}$, 다른 한 해는 $${pt(tex(x), tex(y))}$`,
         [eq("a", av), eq("b", bv)],
         [reduced(f, g, "y")],
         [...pairs.map(([x]) => eq("x", x)), eq("y", y)],

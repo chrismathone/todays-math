@@ -175,7 +175,7 @@ export const deepMid: readonly HighSpec[] = [
       [-2, [1, -2, -1, -3, 3, 0], -4, 1, 0],
       [-2, [1, 2, 1, -4, 1, 0], 8, 4, 2],
       [-2, [1, 3, 1, -3, 2, 0], 7, 11, 3],
-      [-1, [1, -1, -1, -2, 2, 0], -3, 1, 2],
+      [-1, [1, 3, 1, 0, 3, 0], 3, 6, 4],
       [-1, [1, 1, 1, -4, 1, 0], 5, 15, 0],
     ] as [m: number, Q: number[], r: number, T: number, under: number][],
     make(m: number, Q: number[], r: number, T: number, under: number) {
@@ -278,7 +278,7 @@ export const deepMid: readonly HighSpec[] = [
       [-1, -2, -2, -4, -2, 0],
       [1, -2, -1, 1, -3, 4],
       [1, -1, 2, 2, -5, 3],
-      [1, 1, -2, -2, -2, 0],
+      [-1, 2, -2, -1, -6, 0],
     ] as [m: number, k: number, c: number, s: number, p: number, under: number][],
     make(m: number, k: number, c: number, s: number, p: number, under: number) {
       const aOf = (ss: number, two: number) =>
@@ -414,7 +414,9 @@ export const deepMid: readonly HighSpec[] = [
         steps: [
           `첫째 식을 둘째 식에 대입하여 정리하면 $(${At})x^2+(${Bt})x${C ? sgn(C) : ""}=0$이다.`,
           caseA,
-          `이차항의 계수가 $0$이 아니면 실수인 해가 한 쌍뿐이려면 이 이차방정식이 중근을 가져야 한다. 판별식을 $D$라 하면 $D=${Dt}$이다. ${caseD} 이차항의 계수가 $0$이면 $D$는 $x$의 계수의 제곱이 되어 양수이므로, 이 값에서 이차항의 계수는 $0$이 아니다.`,
+          discA > 0
+            ? `이차항의 계수가 $0$이 아니면 실수인 해가 한 쌍뿐이려면 이 이차방정식이 중근을 가져야 한다. 판별식을 $D$라 하면 $D=${Dt}$이다. ${caseD} 이차항의 계수가 $0$이면 $D$는 $x$의 계수의 제곱이 되어 양수이므로, 이 값에서 이차항의 계수는 $0$이 아니다.`
+            : `따라서 실수인 해가 한 쌍뿐이려면 이 이차방정식이 중근을 가져야 한다. 판별식을 $D$라 하면 $D=${Dt}$이다. ${caseD}`,
           parts.length === 2
             ? `따라서 구하는 합은 $${ft(sumA)}+${wrapT(ft(sumD))}=${ft(total)}$이다.`
             : `따라서 구하는 합은 $${ft(total)}$이다.`,
@@ -462,7 +464,7 @@ export const deepMid: readonly HighSpec[] = [
       [24, 10, 6, 2, 0],
       [16, 12, 8, 4, 0],
       [8, 15, 3, 9, 1],
-      [18, 24, 6, 12, 1],
+      [12, 5, 2, 1, 1],
       [21, 28, 7, 7, 0],
     ] as [x: number, y: number, a: number, b: number, form: number][],
     make(x: number, y: number, a: number, b: number, form: number) {
@@ -555,7 +557,9 @@ export const deepMid: readonly HighSpec[] = [
           [
             `첫째 식을 둘째 식에 대입하면 $${putY(Q, lin)}=${r}$이고, 정리하면 $${N.poly}=0$이다.`,
             "대입은 했으나 $x$에 대한 이차방정식으로 정리하지 못했다.",
-            `이차항의 계수가 $${N.A}$이 되도록 정리하지 않고 그대로 근과 계수의 관계를 써도 된다.`,
+            N.A < 0
+              ? "이차항의 계수가 $1$이 되도록 고치지 않고 $-1$인 채로 근과 계수의 관계를 써도 된다."
+              : "양변에 $-1$을 곱한 꼴로 정리하여 근과 계수의 관계를 써도 두 근의 합과 곱은 같다.",
             `$(${lin})^2$을 전개할 때 가운데 항을 빠뜨렸다.`,
           ],
           [
@@ -648,7 +652,7 @@ export const deepMid: readonly HighSpec[] = [
             `두 일차방정식 $${L1}$, $${L2}$를 연립하면 $x=${x0}$, $y=${y0}$이다.`,
             "공통인 해가 두 일차방정식을 모두 만족시킨다고 썼으나 그 해를 구하지 못했다.",
             "한 식을 $y$에 대하여 풀어 다른 식에 대입해도 된다.",
-            "두 일차방정식을 빼면서 상수항의 부호를 잘못 처리했다.",
+            `두 일차방정식을 ${m1 < 0 === m2 < 0 ? "빼면서" : "더하면서"} 상수항의 부호를 잘못 처리했다.`,
           ],
           [
             `이 해를 두 이차방정식에 넣으면 $${first}$, $${second}$이다. 두 식을 연립하여 풀면 $a=${a}$, $b=${b}$이다.`,

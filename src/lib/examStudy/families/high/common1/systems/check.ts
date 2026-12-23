@@ -296,7 +296,14 @@ export function tex(z: Sum | Q | number): string {
 }
 /** 순서쌍들을 `$(1, 2)$, $(3, -1)$`로 쓴다. 차례는 답을 견줄 때 따지지 않는다. */
 export const pairsText = (list: readonly Pair[]) =>
-  list.map(([x, y]) => `$(${tex(x)}, ${tex(y)})$`).join(", ");
+  list
+    .map(([x, y]) => [tex(x), tex(y)])
+    .map(([x, y]) =>
+      `${x}${y}`.includes("\\dfrac")
+        ? `$\\left(${x}, ${y}\\right)$`
+        : `$(${x}, ${y})$`,
+    )
+    .join(", ");
 /** 문자 k가 든 식에 값을 넣는다. */
 export const at = (f: Sum, letter: string, v: number | Q | Sum) =>
   put(f, letter, typeof v === "number" ? n(v) : v instanceof Q ? rat(v) : v);

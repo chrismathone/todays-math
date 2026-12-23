@@ -44,6 +44,8 @@ import {
   linT,
   pts,
   quadIn,
+  pt,
+  rootsOf,
   rootsT,
   settle,
   slips,
@@ -91,7 +93,7 @@ const num = (v: number) => rat(q(v));
 /** k 에 값을 넣은 둘째 식의 실수인 해 */
 export const realAt = (f: Sum, g: Sum, v: Sum) => realPairs(f, put(g, "k", v));
 /**
- * 해의 개수가 바뀔 수 있는 k. 인수분해한 일차식을 둘째 식에 넣은 식이 중근을 갖는 k와, 두 일차식이 만나는
+ * 해의 개수가 바뀔 수 있는 k. 인수분해한 일차식을 둘째 식에 넣은 식이 중근을 갖는 k와, 두 일차방정식을 함께 만족시키는
  * 점이 둘째 식을 만족시키는 k이다. 크기 차례로.
  */
 export function turning(f: Sum, g: Sum): Sum[] {
@@ -211,25 +213,23 @@ export const deep20: readonly HighSpec[] = [
     key: "extreme-product-when-both-equations-factor",
     format: "객관식",
     difficulty: "심화하",
-    title: "두 식이 모두 인수분해되는 연립방정식의 해의 곱",
+    title: "두 식이 모두 인수분해되는 연립방정식의 해의 곱의 가장 큰 값과 가장 작은 값",
     ability: "calculation",
-    plan: "두 식을 각각 일차식의 곱으로 나누어 네 개의 연립일차방정식을 만들고, 네 해에서 곱을 모두 비교한다.",
-    why: "둘째 식도 인수분해된다는 것을 찾아야 하고, 네 경우를 빠짐없이 풀어야 최솟값이나 최댓값을 고를 수 있다.",
+    plan: "두 식을 각각 일차식의 곱으로 나누어 네 개의 연립일차방정식을 만들고, 네 해에서 곱을 모두 구해 가장 큰 값과 가장 작은 값을 고른다.",
+    why: "둘째 식도 인수분해된다는 것을 찾아야 하고, 네 경우를 빠짐없이 풀어야 가장 큰 값과 가장 작은 값을 함께 고를 수 있다.",
     concepts: [1],
     pre: [FACTOR, SUBST],
     // HC10219 의 «해를 x=α, y=β 라 할 때» 발문과 뼈대가 겹치지 않게 해마다 xy 를 견주게 한다.
-    prompt: ["작은", "큰"].map(
-      (w) =>
-        `연립방정식 $${SYSTEM}$의 모든 해 $(x, y)$에 대하여 $xy$가 가질 수 있는 가장 ${w} 값은?`,
-    ),
+    // 한쪽 끝값만 물으면 정답이 보기의 끝에 놓이므로 두 끝값의 합을 묻는다.
+    prompt: `연립방정식 $${SYSTEM}$의 모든 해 $(x, y)$에 대하여 $xy$의 값 가운데 가장 큰 것을 $M$, 가장 작은 것을 $m$이라 할 때, $M+m$의 값은?`,
     args: [
-      [-1, 6, -6, -2, 0, 0],
-      [-1, -2, -4, 2, 0, 1],
-      [-2, 6, 6, -2, 0, 2],
-      [-3, 3, -9, -2, 1, 3],
-      [-4, 2, 8, 1, 1, 4],
-    ] as [a: number, b: number, p: number, q: number, form: number, under: number][],
-    make(a: number, b: number, p: number, qq: number, form: number, under: number) {
+      [-1, 6, -6, -2, 0],
+      [-1, -2, -4, 2, 1],
+      [-2, 6, 6, -2, 2],
+      [-3, 1, -9, 3, 3],
+      [-4, 2, 8, 1, 4],
+    ] as [a: number, b: number, p: number, q: number, under: number][],
+    make(a: number, b: number, p: number, qq: number, under: number) {
       const four: [number, number][] = [
         [p, p / a],
         [p, p / b],
@@ -238,50 +238,49 @@ export const deep20: readonly HighSpec[] = [
       ];
       need(four.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y)), "해가 정수가 아닙니다.");
       const prod = four.map(([x, y]) => x * y);
-      const [pick, other] = form ? [Math.max, Math.min] : [Math.min, Math.max];
-      const [name, otherName] = form ? ["가장 큰 값", "가장 작은 값"] : ["가장 작은 값", "가장 큰 값"];
-      const ans = pick(...prod);
+      const ends = (list: number[]) => Math.max(...list) + Math.min(...list);
+      const [M, m] = [Math.max(...prod), Math.min(...prod)];
+      const ans = M + m;
       const distinctPairs = byXYn(four).filter(
         (pp, i, all) => i === 0 || pp[0] !== all[i - 1][0] || pp[1] !== all[i - 1][1],
       );
       const shared = distinctPairs.length < 4;
       const g = [0, 1, 0, -qq, -p, p * qq];
       const pair = (x: number, y: number) => `$(${x}, ${y})$`;
-      const minOf = (list: number[]) => pick(...list);
       const flipped = four.map(([x, y]) => -x * y);
       const timesA = [a * p * p, b * p * p, (a * qq) * qq, (b * qq) * qq];
       return {
         branch: shared ? "두 경우에서 같은 해가 나옴" : "네 해가 모두 다름",
-        form,
         slots: [`${xy(homo(a, b))}=0`, `${xy(g)}=0`],
         answer: `$${ans}$`,
         steps: [
           `첫째 식의 좌변을 인수분해하면 $(${lf(a)})(${lf(b)})=0$이므로 $${lineT(a)}$ 또는 $${lineT(b)}$이다.`,
           `둘째 식의 좌변을 인수분해하면 $(x${tm(-p, "")})(y${tm(-qq, "")})=0$이므로 $x=${p}$ 또는 $y=${qq}$이다.`,
           `$x=${p}$일 때 $${lineT(a)}$에서 $y=${p / a}$, $${lineT(b)}$에서 $y=${p / b}$이고, $y=${qq}$일 때 $${lineT(a)}$에서 $x=${a * qq}$, $${lineT(b)}$에서 $x=${b * qq}$이다. 따라서 해는 ${distinctPairs.map(([x, y]) => pair(x, y)).join(", ")}이다.${shared ? " 두 경우에서 같은 해가 나온 것은 한 번만 쓴다." : ""}`,
-          `각 해에서 $xy$의 값은 ${distinctPairs.map(([x, y]) => `$${x * y}$`).join(", ")}이므로 그 가운데 ${name}은 $${ans}$이다.`,
+          `각 해에서 $xy$의 값은 ${distinctPairs.map(([x, y]) => `$${x * y}$`).join(", ")}이므로 $M=${M}$, $m=${m}$이다. 따라서 $M+m=${M}+${wrapT(String(m))}=${ans}$이다.`,
         ],
         wrong: slips(
           ans,
           [
-            [other(...prod), `$xy$의 ${otherName}을 골랐다.`],
-            [minOf(prod.slice(2)), `둘째 식에서 $x=${p}$인 경우를 빠뜨렸다.`],
-            [minOf([prod[0], prod[2]]), `첫째 식에서 $${lineT(b)}$인 경우를 빠뜨렸다.`],
-            [minOf([prod[1], prod[3]]), `첫째 식에서 $${lineT(a)}$인 경우를 빠뜨렸다.`],
-            [minOf(flipped), "첫째 식을 인수분해할 때 두 일차식의 부호를 반대로 넣었다."],
-            [minOf(timesA), `$x=${p}$를 넣어 $y$를 구할 때 $y$의 계수로 나누지 않고 곱했다.`],
+            [ends(prod.slice(2)), `둘째 식에서 $x=${p}$인 경우를 빠뜨렸다.`],
+            [ends(prod.slice(0, 2)), `둘째 식에서 $y=${qq}$인 경우를 빠뜨렸다.`],
+            [ends([prod[0], prod[2]]), `첫째 식에서 $${lineT(b)}$인 경우를 빠뜨렸다.`],
+            [ends([prod[1], prod[3]]), `첫째 식에서 $${lineT(a)}$인 경우를 빠뜨렸다.`],
+            [ends(flipped), "첫째 식을 인수분해할 때 두 일차식의 부호를 반대로 넣었다."],
+            [ends(timesA), `$x=${p}$를 넣어 $y$를 구할 때 $y$의 계수로 나누지 않고 곱했다.`],
+            [M - m, "$M+m$ 대신 $M-m$의 값을 구했다."],
           ],
           under,
         ),
       };
     },
-    check([f, g], form) {
+    check([f, g]) {
       const pairs = realPairs(side(f), side(g));
       need(pairs.length >= 3, "해가 모자랍니다.");
       const prods = pairs.map(([x, y]) => times(x, y));
-      const sign = form ? -1 : 1;
-      const end = prods.reduce((m, v) => (sign * size(v) < sign * size(m) ? v : m));
-      return res(end);
+      const pick = (sign: number) =>
+        prods.reduce((m, v) => (sign * size(v) < sign * size(m) ? v : m));
+      return res(plus(pick(-1), pick(1)), [eq("M", pick(-1)), eq("m", pick(1))]);
     },
   }),
   spec({
@@ -383,8 +382,8 @@ export const deep20: readonly HighSpec[] = [
       need(Number.isInteger(x) && x <= 9 && y >= 1, "십의 자리 숫자가 한 자리가 아닙니다.");
       const into =
         form === 0
-          ? `$${ratioT(m / n, "y")}$를 $xy=${v}$에 대입하면 $${ratioT(m / n, "y^2")}=${v}$`
-          : `$${ratioT(m / n, "y")}$를 $x^2+y^2=${v}$에 대입하면 $${ratioT((m * m + n * n) / (n * n), "y^2")}=${v}$`;
+          ? `$x=${ratioT(m / n, "y")}$를 $xy=${v}$에 대입하면 $${ratioT(m / n, "y^2")}=${v}$`
+          : `$x=${ratioT(m / n, "y")}$를 $x^2+y^2=${v}$에 대입하면 $${ratioT((m * m + n * n) / (n * n), "y^2")}=${v}$`;
       return {
         branch: form === 0 ? "두 숫자의 곱이 주어짐" : "두 숫자의 제곱의 합이 주어짐",
         form,
@@ -513,10 +512,10 @@ export const deep20: readonly HighSpec[] = [
     pre: [FACTOR, PYTHAGORAS],
     prompt: `가로의 길이가 세로의 길이보다 긴 직사각형이 있다. 이 직사각형의 대각선의 길이의 제곱은 넓이의 $@$배이고, 넓이는 $@$이다. 이 직사각형의 가로의 길이와 세로의 길이를 구하시오. 그 과정을 서술하시오.`,
     args: [
-      [2, 1, 32],
-      [3, 1, 12],
+      [2, 1, 50],
+      [3, 1, 27],
       [3, 2, 54],
-      [4, 1, 36],
+      [5, 1, 80],
       [4, 3, 48],
     ] as [m: number, n: number, S: number][],
     make(m: number, n: number, S: number) {
@@ -531,7 +530,7 @@ export const deep20: readonly HighSpec[] = [
         slots: [r, S],
         answer: `가로의 길이 $${x}$, 세로의 길이 $${y}$`,
         steps: [
-          "두 변의 길이를 미지수로 놓고 대각선의 길이의 제곱을 피타고라스 정리로 나타내면 상수항이 없는 이차방정식이 나와 인수분해된다.",
+          "두 변의 길이를 미지수로 놓고 대각선의 길이의 제곱을 피타고라스 정리로 나타내면 모든 항이 이차항인 방정식이 나온다. 이 식을 인수분해하여 두 변의 관계를 구한다.",
           [
             `가로의 길이를 $x$, 세로의 길이를 $y$라 하면 $x>y>0$이다. 대각선의 길이의 제곱은 $x^2+y^2$이므로 $x^2+y^2=${r}xy$이고, 넓이에서 $xy=${S}$이다.`,
             "넓이의 식은 세웠으나 대각선의 길이의 제곱을 두 변의 길이로 나타내지 못했다.",
@@ -672,62 +671,122 @@ export const deep20: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "perimeters-of-two-squares-from-area-relations",
+    key: "gap-of-square-from-two-surviving-cases",
     format: "객관식",
     difficulty: "심화중",
-    title: "넓이의 관계로 구하는 두 정사각형의 둘레",
+    title: "두 경우가 모두 남는 정사각형의 둘레나 넓이의 차",
     ability: "problem_solving",
-    plan: "넓이의 합의 관계를 상수항이 없는 이차방정식으로 세워 인수분해하고, 넓이의 차가 양수라는 것으로 한 경우를 고른 뒤 다른 식에 넣는다.",
-    why: "인수분해한 두 경우가 모두 양수여서 둘째 조건의 부호로 골라야 하고, 묻는 것이 한 변이 아니라 둘레라는 것까지 챙겨야 한다.",
+    plan: "넓이의 합의 관계를 인수분해하여 x를 y의 식으로 나타내고, 두 경우를 각각 둘째 식에 대입하여 길이가 양수인 해를 구한 뒤 A의 둘레나 넓이가 될 수 있는 값을 견준다.",
+    why: "인수분해한 두 경우가 모두 길이가 양수인 해를 주므로 두 경우를 끝까지 풀어 견주어야 하고, 경우마다 음수인 근을 버려야 한다.",
     concepts: [4],
     pre: [FACTOR, SUBST],
-    prompt: `정사각형 $\\mathrm{A}$, $\\mathrm{B}$의 한 변의 길이를 각각 $x$, $y$라 하자. 두 정사각형의 넓이의 합은 두 정사각형의 한 변의 길이의 곱의 $@$배이고, $\\mathrm{A}$의 넓이에서 $\\mathrm{B}$의 넓이를 뺀 값은 $@$이다. 두 정사각형의 둘레의 길이의 차는?`,
+    prompt: ["둘레의 길이", "넓이"].map(
+      (w) =>
+        `정사각형 $\\mathrm{A}$, $\\mathrm{B}$의 한 변의 길이를 각각 $x$, $y$라 하자. 두 정사각형의 넓이의 합은 두 정사각형의 한 변의 길이의 곱의 $@$배이고, $\\mathrm{B}$의 넓이에 $\\mathrm{A}$의 한 변의 길이의 $@$배를 더한 값은 $@$이다. 정사각형 $\\mathrm{A}$의 ${w}가 될 수 있는 값 가운데 가장 큰 것과 가장 작은 것의 차는?`,
+    ),
     args: [
-      [5, 1, 2, 2],
-      [5, 2, 2, 3],
-      [5, 3, 3, 0],
-      [5, 4, 4, 1],
-      [6, 1, 2, 3],
-    ] as [m: number, n: number, y: number, under: number][],
-    make(m: number, n: number, y: number, under: number) {
+      [2, 1, 4, 48, 0, 0],
+      [3, 1, 2, 40, 1, 4],
+      [5, 2, 7, 39, 1, 3],
+      [4, 1, 7, 165, 0, 1],
+      [3, 2, 5, 19, 0, 2],
+    ] as [m: number, n: number, k: number, E: number, form: number, under: number][],
+    make(m: number, n: number, k: number, E: number, form: number, under: number) {
       const [top, bottom] = [m * m + n * n, m * n];
-      const x = (m * y) / n;
-      need(Number.isInteger(x), "한 변의 길이가 정수가 아닙니다.");
-      const D = x * x - y * y;
-      const ans = 4 * (x - y);
-      need(ans !== D, "넓이의 차가 답과 같습니다.");
+      // x=(u/v)y 를 y^2+kx=E 에 넣은 v y^2 + k u y - E v = 0
+      const two = (
+        [
+          [n, m],
+          [m, n],
+        ] as const
+      ).map(([u, v]) => {
+        const [text, p] = settle([v, k * u, -E * v], "y");
+        const ys = rootsOf(p).map(([a, b]) => a / b);
+        const good = ys.filter((t) => t > 0);
+        need(good.length === 1, "양수인 근이 하나가 아닙니다.");
+        const [y] = good;
+        const [bad] = ys.filter((t) => t <= 0);
+        const x = (u * y) / v;
+        need(Number.isInteger(x) && Number.isInteger(y), "길이가 정수가 아닙니다.");
+        return { line: ratioT(u / v, "y"), text, p, y, bad, x, badX: (u * bad) / v, swapX: (v * y) / u };
+      });
+      const swapped = two.map((c) => c.swapX);
+      const [s, l] = two.slice().sort((c, d) => c.x - d.x);
+      need(s.x < l.x, "두 경우의 길이가 같습니다.");
+      // 둘레(form 0)는 4x, 넓이(form 1)는 x^2 를 견준다.
+      const of = (t: number) => (form ? t * t : 4 * t);
+      const ans = of(l.x) - of(s.x);
+      const ofAll = two.flatMap((c) => [c.x, c.badX]).map(of);
+      const what = form ? "넓이" : "둘레의 길이";
+      const show = (t: number) => (form ? `${t}^2` : `4\\times ${t}`);
+      const steps = two.map(
+        (c) =>
+          `$x=${c.line}$를 둘째 식에 대입하여 정리하면 ${c.text}이고, 좌변을 인수분해하면 $${factorT(c.p, "y")}=0$이므로 ${rootsT(c.p, "y")}이다. $y>0$이므로 $y=${ft(c.bad)}$는 버리고 $y=${c.y}$이며, 이때 $x=${c.x}$이다.`,
+      );
       return {
         branch: n === 1 ? "한 변의 비가 정수" : "한 변의 비가 분수",
-        slots: [`\\dfrac{${top}}{${bottom}}`, D],
+        form,
+        slots: [`\\dfrac{${top}}{${bottom}}`, k, E],
         answer: `$${ans}$`,
         steps: [
-          `조건에서 $x^2+y^2=\\dfrac{${top}}{${bottom}}xy$, $x^2-y^2=${D}$이다.`,
-          `첫째 식의 양변에 $${bottom}$을 곱하여 정리하면 $${xy([bottom, -top, bottom, 0, 0, 0])}=0$이고, 좌변을 인수분해하면 $(${times1(m, "x")}-${times1(n, "y")})(${times1(n, "x")}-${times1(m, "y")})=0$이므로 $x=${ratioT(n / m, "y")}$ 또는 $x=${ratioT(m / n, "y")}$이다.`,
-          `$x^2-y^2=${D}>0$이므로 $x>y$이고, $x=${ratioT(m / n, "y")}$이다. 이것을 둘째 식에 대입하면 $${ratioT((m * m - n * n) / (n * n), "y^2")}=${D}$, 곧 $y^2=${y * y}$이다. $y>0$이므로 $y=${y}$, $x=${x}$이다.`,
-          `따라서 두 정사각형의 둘레의 길이의 차는 $4\\times ${x}-4\\times ${y}=${ans}$이다.`,
+          `조건에서 $x^2+y^2=\\dfrac{${top}}{${bottom}}xy$, $y^2+${k}x=${E}$이고, 길이이므로 $x>0$, $y>0$이다.`,
+          `첫째 식의 양변에 $${bottom}$을 곱하여 정리하면 $${xy([bottom, -top, bottom, 0, 0, 0])}=0$이고, 좌변을 인수분해하면 $(${times1(m, "x")}-${times1(n, "y")})(${times1(n, "x")}-${times1(m, "y")})=0$이므로 $x=${two[0].line}$ 또는 $x=${two[1].line}$이다. 두 경우 모두 $x$와 $y$의 부호가 같으므로 둘 다 따진다.`,
+          ...steps,
+          `두 경우 모두 길이가 양수인 해가 있으므로 $\\mathrm{A}$의 ${what}는 $${show(s.x)}=${of(s.x)}$ 또는 $${show(l.x)}=${of(l.x)}$이다. 따라서 구하는 차는 $${of(l.x)}-${of(s.x)}=${ans}$이다.`,
         ],
         wrong: slips(
           ans,
-          [
-            [x - y, "둘레 대신 한 변의 길이의 차를 구했다."],
-            [2 * (x - y), "정사각형의 둘레를 한 변의 길이의 $2$배로 계산했다."],
-            [4 * (x + y), "두 둘레의 차 대신 합을 구했다."],
-            [4 * x, "정사각형 $\\mathrm{A}$의 둘레만 구했다."],
-            [4 * y, "정사각형 $\\mathrm{B}$의 둘레만 구했다."],
-            [x * x + y * y, "둘레 대신 두 정사각형의 넓이의 합을 구했다."],
-          ],
+          (
+            [
+              ...(form
+                ? ([
+                    [(l.x - s.x) ** 2, "넓이의 차를 한 변의 길이의 차의 제곱으로 계산했다."],
+                    [4 * (l.x - s.x), "넓이 대신 $\\mathrm{A}$의 둘레의 길이의 차를 구했다."],
+                  ] as [number, string][])
+                : ([
+                    [2 * (l.x - s.x), "정사각형의 둘레를 한 변의 길이의 $2$배로 계산했다."],
+                    [l.x ** 2 - s.x ** 2, "둘레 대신 $\\mathrm{A}$의 넓이의 차를 구했다."],
+                  ] as [number, string][])),
+              [l.x - s.x, `${what} 대신 $\\mathrm{A}$의 한 변의 길이의 차를 구했다.`],
+              [Math.abs(of(l.y) - of(s.y)), `$\\mathrm{A}$ 대신 $\\mathrm{B}$의 ${what}의 차를 구했다.`],
+              [of(l.x) + of(s.x), `두 ${what}의 차 대신 합을 구했다.`],
+              [
+                Math.max(...ofAll) - Math.min(...ofAll),
+                "$y>0$인 조건을 쓰지 않아 음수인 근에서 나온 $x$의 값까지 넣었다.",
+              ],
+              [
+                Math.abs(of(swapped[0]) - of(swapped[1])),
+                "$y$의 값에서 $x$의 값을 구할 때 두 경우의 관계식을 서로 바꾸어 썼다.",
+              ],
+            ] as [number, string][]
+          ).filter(([v]) => Number.isInteger(v)),
           under,
         ),
       };
     },
-    check([r, D]) {
+    check([r, k, E], form) {
       const [top, bottom] = readFrac(r);
       const f = side(`${bottom}x^2-${top}xy+${bottom}y^2=0`);
-      const g = side(`x^2-y^2=${D}`);
-      const ok = realPairs(f, g).filter(([x, y]) => size(x) > 0 && size(y) > 0);
-      need(ok.length === 1, "길이가 양수인 해가 한 쌍이 아닙니다.");
-      const [[x, y]] = ok;
-      return res(times(num(4), minus(x, y)), [eq("x", x), eq("y", y)]);
+      const g = side(`y^2+${k}x=${E}`);
+      // 사차식을 거치면 근호 안의 수가 커지므로, 첫째 식을 두 일차식으로 나누어 경우마다 푼다.
+      const split = factors(f);
+      need(!!split, "첫째 식이 인수분해되지 않습니다.");
+      const ok: [Sum, Sum][] = [];
+      for (const l of split!) {
+        const xv = express(l, "x")[1];
+        // 분모를 없애야 근호 안의 수가 작다(x의 계수의 분모는 첫째 식의 계수의 약수).
+        for (const y of quadRoots(times(num(bottom), put(g, "x", xv)), "y")) {
+          const x = reduce(put(xv, "y", y));
+          if (isReal(y) && size(x) > 0 && size(y) > 0) ok.push([x, y]);
+        }
+      }
+      need(ok.length === 2, "길이가 양수인 해가 두 쌍이 아닙니다.");
+      const [[x1, y1], [x2, y2]] = ok.sort((a, b) => size(a[0]) - size(b[0]));
+      return res(
+        form ? minus(times(x2, x2), times(x1, x1)) : times(num(4), minus(x2, x1)),
+        [eq("y", y1), eq("x", x1)],
+        [eq("y", y2), eq("x", x2)],
+      );
     },
   }),
   spec({
@@ -898,7 +957,8 @@ export const deep20: readonly HighSpec[] = [
             `공통인 근을 $\\alpha$라 하면 $${at(one)}=0$, $${at(two)}=0$이다. 첫째 식에서 둘째 식을 빼면 $(k${tm(-c, "")})\\alpha^2-(k${tm(-c, "")})=0$, 곧 $(k${tm(-c, "")})(\\alpha+1)(\\alpha-1)=0$이므로 $k=${c}$ 또는 $\\alpha=1$ 또는 $\\alpha=-1$이다.`,
             "두 식을 뺐으나 인수분해하여 세 경우로 나누지 못했다.",
             `$(k${tm(-c, "")})(\\alpha^2-1)=0$에서 $\\alpha^2=1$로 정리해도 된다.`,
-            "$\\alpha^2-1=0$에서 $\\alpha=1$인 경우만 생각했다.",
+            // 빠뜨려도 답이 같은 쪽(그 k 가 두 방정식이 같아지는 경우인 쪽)을 오류로 쓰지 않는다.
+            `$\\alpha^2-1=0$에서 $\\alpha=${k2 === c ? -1 : 1}$인 경우만 생각했다.`,
           ],
           [
             sameText,
@@ -983,11 +1043,12 @@ export const deep20: readonly HighSpec[] = [
       const x = a * y;
       // 채점 기준이 단계의 글을 되풀이하므로, 단계에는 그 단계에서 얻는 것만 적고 잇는 설명은 배점 없는 줄에 둔다.
       const branchText = (t: number, Gt: number, name: string) =>
-        `$${lineT(t)}$를 대입하면 $${times1(Gt, "y^2")}${tm(qq, "y")}-k=0$이고, 판별식 $${name}=${qq * qq}+${times1(4 * Gt, "k")}$는 $k=${kT(Gt)}$일 때 $0$이다.`;
+        `$${lineT(t)}$를 대입하면 $${times1(Gt, "y^2")}${tm(qq, "y")}-k=0$이고, 판별식 $${name}$는 $k=${kT(Gt)}$일 때 $0$이다.`;
+      const dT = (Gt: number) => `${qq * qq}+${times1(4 * Gt, "k")}`;
       return {
         branch: Number.isInteger(x) && Number.isInteger(y) ? "해가 정수" : "해에 분수가 있음",
         slots: [`${xy(homo(a, b))}=0`, `x^2+y^2${tm(qq, "y")}=k`],
-        answer: `$k=${ft(ka)}$, 해 $(${ft(x)}, ${ft(y)})$`,
+        answer: `$k=${ft(ka)}$, 해 $${pt(ft(x), ft(y))}$`,
         steps: [
           [
             `첫째 식의 좌변을 인수분해하면 $(${lf(a)})(${lf(b)})=0$이므로 $${lineT(a)}$ 또는 $${lineT(b)}$이다.`,
@@ -1002,14 +1063,14 @@ export const deep20: readonly HighSpec[] = [
             "$y$에 대한 식을 완전제곱식으로 고쳐도 된다.",
             "판별식을 세울 때 $k$의 부호를 반대로 넣었다.",
           ],
-          "두 판별식은 $k$가 커질수록 커지므로, 각 경우의 해는 $k$가 그 값보다 크면 두 쌍, 같으면 한 쌍, 작으면 없다. 또 $(0, 0)$은 $k=0$일 때 두 경우에 함께 나오는 해이고, 그때 해는 세 쌍이다.",
+          `두 판별식 $D_1=${dT(Ga)}$, $D_2=${dT(Gb)}$는 $k$가 커질수록 커지므로, 각 경우의 해는 $k$가 그 값보다 크면 두 쌍, 같으면 한 쌍, 작으면 없다. 또 $(0, 0)$은 $k=0$일 때 두 경우에 함께 나오는 해이고, 그때 해는 세 쌍이다.`,
           [
-            `해가 한 쌍이려면 한 경우는 한 쌍, 다른 경우는 없어야 하므로, 판별식이 $0$이 되는 값이 더 작은 앞의 경우가 중근을 가지는 $k=${ft(ka)}$이다. 이때 중근은 $y=${ft(y)}$이고 $x=${ft(x)}$이다.`,
+            `해가 한 쌍이려면 한 경우는 중근, 다른 경우는 해가 없어야 하므로 두 값 가운데 작은 $k=${ft(ka)}$이다. 이때 중근은 $y=${ft(y)}$이고 $x=${ft(x)}$이다.`,
             "$k$의 값은 구했으나 그때의 해를 구하지 못했다.",
             "$k$의 값마다 해의 개수를 표로 정리해도 된다.",
             `$k=${kT(Gb)}$일 때도 해가 한 쌍이라고 보아 답에 넣었다.`,
           ],
-          `따라서 $k=${ft(ka)}$이고, 그때의 해는 $(${ft(x)}, ${ft(y)})$이다.`,
+          `따라서 $k=${ft(ka)}$이고, 그때의 해는 $${pt(ft(x), ft(y))}$이다.`,
         ],
       };
     },
@@ -1023,7 +1084,7 @@ export const deep20: readonly HighSpec[] = [
       const split = factors(F);
       need(!!split, "첫째 식이 인수분해되지 않습니다.");
       return res(
-        `$k=${tex(k)}$, 해 $(${tex(x)}, ${tex(y)})$`,
+        `$k=${tex(k)}$, 해 $${pt(tex(x), tex(y))}$`,
         split!.map((l) => eq("x", express(l, "x")[1])),
         [eq("k", k), ...others.map((v) => eq("k", v))],
         [eq("y", y), eq("x", x)],

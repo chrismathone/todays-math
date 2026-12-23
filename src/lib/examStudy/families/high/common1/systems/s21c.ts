@@ -17,6 +17,7 @@ import {
   linT,
   quadIn,
   rootsOf,
+  pt,
   settle,
   sgn,
   slips,
@@ -80,7 +81,7 @@ export const top21: readonly HighSpec[] = [
         const w = Number.isFinite(t) ? whole(sumAt(g * s * t, g * t)) : NaN;
         return [
           w,
-          Number.isFinite(w) ? `$${lineT(s)}$에서 나온 해 $(${ft(g * s * t)}, ${ft(g * t)})$을 대입했다.` : "",
+          Number.isFinite(w) ? `$${lineT(s)}$에서 나온 해 $${pt(ft(g * s * t), ft(g * t))}$을 대입했다.` : "",
         ];
       });
       return {

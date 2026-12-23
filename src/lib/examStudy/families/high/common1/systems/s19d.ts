@@ -26,17 +26,25 @@ import {
 } from "../../check";
 import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
-import { shape, sample } from "../../shape";
+import { shape } from "../../shape";
 import { spec, type HighSpec } from "../../spec";
 import { isReal, quadRoots, reduce } from "../equations/check";
 import { onEdge, shown } from "../quadratics/check";
-import { boxed } from "../quadratics/kit";
+import {
+  boxedAll,
+  claim,
+  general,
+  holds,
+  line25,
+  quad25,
+  type Key,
+  type Sys,
+} from "./s19judge";
 import {
   X,
   Y,
   disc,
   express,
-  real,
   reduced,
   side,
   size,
@@ -111,81 +119,25 @@ function shifted(v: number, letter: string): string {
 
 /* ── 25: <보기> ── */
 
-/** `[보기의 글, 참인가, 해설, 이 보기를 잘못 판단한 까닭]` */
-const claims: readonly (readonly [string, boolean, string, string])[] = [
-  [
-    "해가 오직 한 쌍이 되도록 하는 실수 $k$의 값은 두 개이다.",
-    true,
-    "$x$의 값 하나에 $y$의 값이 하나씩 정해지고 이차항의 계수가 $0$이 아니므로, 해가 한 쌍뿐이려면 위 이차방정식이 중근을 가져야 한다. 판별식을 $D$라 하면 $D=16k^2-4(2k^2+2)=8k^2-8$이고, $D=0$에서 $k=-1$ 또는 $k=1$이다.",
-    "중근을 가질 조건 $k^2=1$에서 음수인 근을 빠뜨렸다.",
-  ],
-  [
-    "$k=0$이면 $x$, $y$가 모두 실수인 해는 없다.",
-    true,
-    "$k=0$이면 위 이차방정식은 $x^2+2=0$이고, 실근을 갖지 않으므로 $x$, $y$가 모두 실수인 해는 없다.",
-    "허근을 가지는 경우에도 실수인 해가 있다고 보았다.",
-  ],
-  [
-    "$x$, $y$가 모두 실수인 서로 다른 두 해를 가지면 두 해의 $x$의 값의 합은 항상 음수이다.",
-    false,
-    "두 해의 $x$의 값의 합은 위 이차방정식의 두 근의 합 $-4k$이다. $k=-2$이면 위 이차방정식은 $x^2-8x+10=0$이고, 그 판별식은 $64-40=24$로 양수이므로 서로 다른 두 실근을 가진다. 이때 두 근의 합은 $8$로 양수이다.",
-    "$k$가 양수인 경우만 생각했다.",
-  ],
-  [
-    "$k=2$일 때 두 해의 $y$의 값의 곱은 $2$이다.",
-    false,
-    "$k=2$이면 첫째 식에서 $x=y-2$이고, 둘째 식에 대입하면 $(y-2)^2-2y^2=2$, 곧 $y^2+4y-2=0$이다. 두 근의 곱은 $-2$이다.",
-    "$y$에 대한 이차방정식을 정리할 때 상수항의 부호를 잘못 옮겼다.",
-  ],
-  [
-    "$k=3$일 때 두 해의 $x$의 값의 차는 $8$이다.",
-    true,
-    "$k=3$이면 위 이차방정식은 $x^2+12x+20=0$, 곧 $(x+2)(x+10)=0$이므로 $x=-2$ 또는 $x=-10$이고, 그 차는 $8$이다.",
-    "두 근의 차를 두 근의 합의 절댓값으로 잘못 보았다.",
-  ],
-  [
-    "$k=1$이면 해는 $x=-2$, $y=-1$ 한 쌍뿐이다.",
-    true,
-    "$k=1$이면 위 이차방정식은 $x^2+4x+4=0$, 곧 $(x+2)^2=0$이므로 $x=-2$이고, 이때 $y=-1$이다. 해는 한 쌍뿐이다.",
-    "중근을 서로 다른 두 해로 세었다.",
-  ],
-];
-/** 검산: 보기마다 연립방정식을 직접 풀어 본다. */
-const SECOND = side("x^2-2y^2=2");
-const withK = (k: number) => solveSystem(side(`y=x${sgn(k)}`), SECOND);
-const holds: readonly (() => boolean)[] = [
-  () => {
-    const poly = put(SECOND, "y", plus(X, E("k")));
-    need(Math.abs(size(coef(poly, "x", 2))) > 0, "이차방정식이 아닙니다.");
-    const ks = once(rootsIn(disc(poly, "x"), "k"));
-    return ks.length === 2;
-  },
-  () => real(withK(0)).length === 0,
-  () =>
-    [-3, -2, 2, 3].every((k) => {
-      const p = real(withK(k));
-      return p.length !== 2 || size(p[0][0]) + size(p[1][0]) < 0;
-    }),
-  () => {
-    const p = withK(2);
-    return p.length === 2 && close(size(p[0][1]) * size(p[1][1]), 2);
-  },
-  () => {
-    const p = real(withK(3));
-    return p.length === 2 && close(Math.abs(size(p[0][0]) - size(p[1][0])), 8);
-  },
-  () => {
-    const p = withK(1);
-    return p.length === 1 && close(size(p[0][0]), -2) && close(size(p[0][1]), -1);
-  },
-];
-/** 형식마다 보기 셋과 정답의 자리 */
-const boxes: readonly (readonly [keys: readonly number[], place: number])[] = [
-  [[0, 1, 4], 5],
-  [[2, 1, 4], 4],
-  [[0, 2, 4], 3],
-  [[0, 5, 3], 2],
-  [[2, 3, 4], 1],
+/**
+ * 형식마다 연립방정식, 보기 셋(종류와 쓰는 k의 값), 정답의 자리.
+ * 다섯 문항의 연립방정식과 답과 정답의 자리가 모두 다르다. 시험이 `JUDGE`로 오답의 판정을 다시 계산한다.
+ */
+export const JUDGE: readonly (readonly [
+  S: Sys,
+  keys: readonly (readonly [Key, number])[],
+  place: number,
+])[] = [
+  // (참, 거짓, 거짓) — 답 ㄱ
+  [{ c: 1, p: 1, r: -5 }, [["countT", 0], ["always", 0], ["sumSign", 2]], 1],
+  // (거짓, 참, 거짓) — 답 ㄴ
+  [{ c: 2, p: 1, r: -3 }, [["productF", 3], ["always", 0], ["sumSign", 2]], 2],
+  // (참, 거짓, 참) — 답 ㄱ, ㄷ
+  [{ c: 3, p: 1, r: 3 }, [["single", 0], ["always", 3], ["countT", 0]], 3],
+  // (거짓, 참, 참) — 답 ㄴ, ㄷ
+  [{ c: 1, p: 4, r: -8 }, [["countF", 0], ["single", 0], ["productT", 1]], 4],
+  // (참, 참, 참) — 답 ㄱ, ㄴ, ㄷ
+  [{ c: 3, p: 1, r: -3 }, [["countT", 0], ["always", 0], ["productT", 2]], 5],
 ];
 
 /* ── 27: 그림 ── */
@@ -228,28 +180,34 @@ export const deepHigh: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "상수가 든 연립이차방정식에 대한 설명의 참과 거짓",
     ability: "reasoning",
-    plan: "일차식을 대입한 x의 이차방정식을 상수의 식으로 쓰고, 해의 개수는 판별식으로, 해의 합과 곱은 근과 계수의 관계로 따지며 거짓은 반례로 보인다.",
-    why: "상수의 값마다 해의 개수와 해의 모양이 바뀌므로, 보기마다 어떤 도구로 따질지 정하고 거짓인 보기는 반례를 찾아야 한다.",
+    plan: "일차식을 대입한 x의 방정식을 상수의 식으로 쓰고, 이차항의 계수가 0인 경우와 아닌 경우로 나누어 해의 개수는 판별식으로, 해의 합과 곱은 근과 계수의 관계로 따지며 거짓은 반례로 보인다.",
+    why: "대입한 식이 일차방정식이 되는 상수가 있어 경우를 나누어야 하고, 보기마다 어떤 도구로 따질지 정하며 거짓인 보기는 반례를 찾아야 한다.",
     concepts: [2, 3],
     pre: [SUBST, DISC_PARAMETER, VIETA_VALUES],
-    prompt: boxes.map(
-      ([keys]) =>
-        `연립방정식 $${cases("y=x+k", "x^2-2y^2=2")}$에 대한 <보기>의 설명 가운데 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이다.)\n\n<보기>\n${keys.map((k, i) => `${"ㄱㄴㄷ"[i]}. ${claims[k][0]}`).join("\n")}`,
+    prompt: JUDGE.map(
+      ([S, keys]) =>
+        `연립방정식 $${cases(line25(S), quad25(S))}$에 대한 <보기>의 설명 가운데 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이다.)\n\n<보기>\n${keys.map(([key, k0], i) => `${"ㄱㄴㄷ"[i]}. ${claim(S, key, k0)[0]}`).join("\n")}`,
     ),
     args: [[0], [1], [2], [3], [4]] as [form: number][],
     make(form: number) {
-      const [keys, place] = boxes[form];
-      const three = keys.map((k) => claims[k]);
-      const { answer, wrong } = boxed(three, place);
+      const [S, keys, place] = JUDGE[form];
+      const three = keys.map(([key, k0]) => claim(S, key, k0));
+      const { answer, wrong } = boxedAll(three, place);
+      const [put1, flat] = general(S);
+      const { r } = S;
+      const Ec = S.p * S.c * S.c + r;
       return {
-        branch: three.every((c) => c[1])
-          ? "모두 일반적으로 보임"
-          : "반례나 계산으로 거짓을 보임",
+        branch:
+          r > 0
+            ? "k의 절댓값이 크면 실수인 해가 없음"
+            : Ec > 0
+              ? "k의 값에 관계없이 실수인 해가 있음"
+              : "k=0이면 실수인 해가 없음",
         form,
         slots: [],
         answer,
         steps: [
-          "첫째 식을 둘째 식에 대입하여 정리하면 $x^2-2(x+k)^2=2$, 곧 $x^2+4kx+2k^2+2=0$이다.",
+          `첫째 식을 둘째 식에 대입하면 $${put1}$이고, 정리하면 $${flat}$이다. 이차항의 계수가 $0$이 되는 $k$에서는 일차방정식이므로 경우를 나누어 따진다.`,
           ...three.map(
             (c, i) =>
               `${"ㄱㄴㄷ"[i]}. ${c[2]} 그러므로 ${"ㄱㄴㄷ"[i]}은 ${c[1] ? "옳다" : "옳지 않다"}.`,
@@ -260,7 +218,8 @@ export const deepHigh: readonly HighSpec[] = [
       };
     },
     check(_, form) {
-      const ok = boxes[form][0].map((k) => holds[k]());
+      const [S, keys] = JUDGE[form];
+      const ok = keys.map(([key, k0]) => holds(S, key, k0));
       return res(["ㄱ", "ㄴ", "ㄷ"].filter((_c, i) => ok[i]).join(", "));
     },
   }),
@@ -276,11 +235,11 @@ export const deepHigh: readonly HighSpec[] = [
     pre: [SUBST, VIETA_VALUES, DISC_PARAMETER, RANGE],
     prompt: `실수 $k$에 대하여 연립방정식 $${cases("y=@+k", "@=@")}$의 해의 $x$, $y$가 모두 실수이다. 이 연립방정식의 두 해의 $x$의 값을 $\\alpha_1$, $\\alpha_2$라 할 때, $\\alpha_1^2+\\alpha_2^2$의 최솟값은? (단, 해가 한 쌍뿐이면 $\\alpha_1=\\alpha_2$로 본다.)`,
     args: [
-      [-2, [1, 2, 1, -4, -1, 0], 5, 4],
+      [-1, [1, 4, 4, 2, -3, 0], 6, 4],
       [3, [1, -2, 1, 3, 3, 0], 3, 1],
-      [1, [1, -4, 4, -2, -2, 0], 8, 2],
-      [2, [1, -2, 1, -2, 3, 0], -1, 3],
-      [-1, [1, 4, 4, -4, -2, 0], 7, 4],
+      [1, [1, -4, 4, -2, -2, 0], 8, 3],
+      [2, [1, -2, 1, -2, 3, 0], -1, 2],
+      [-3, [1, 2, 1, 4, -2, 0], 8, 0],
     ] as [m: number, Q: number[], r: number, under: number][],
     make(m: number, Q: number[], r: number, under: number) {
       const [, b, c, d, e] = Q;
@@ -330,7 +289,7 @@ export const deepHigh: readonly HighSpec[] = [
         steps: [
           `첫째 식을 둘째 식에 대입하여 정리하면 $${poly}=0$이다.`,
           `해의 $x$, $y$가 모두 실수이려면 이 이차방정식이 실근을 가져야 한다. 판별식을 $D$라 하면 $D=(${linT(L, M, "k")})^2-${four}(${C})=${linT(D1, D0, "k")}$이고, $D\\ge 0$에서 $${range}$이다.`,
-          `근과 계수의 관계에서 $\\alpha_1+\\alpha_2=${St}$, $\\alpha_1\\alpha_2=${Pt}$이므로 $\\alpha_1^2+\\alpha_2^2=(\\alpha_1+\\alpha_2)^2-2\\alpha_1\\alpha_2=(${St})^2-2${A / g2 === 1 ? `(${Pt})` : `\\times ${Pt}`}=${vertex}$이다. 해가 한 쌍뿐일 때도 중근을 두 번 센 것과 같으므로 이 식이 그대로 성립한다.`,
+          `근과 계수의 관계에서 $\\alpha_1+\\alpha_2=${St}$, $\\alpha_1\\alpha_2=${Pt}$이므로 $\\alpha_1^2+\\alpha_2^2=(\\alpha_1+\\alpha_2)^2-2\\alpha_1\\alpha_2=${St.includes("\\dfrac") ? `\\left(${St}\\right)` : `(${St})`}^2-2${A / g2 === 1 ? `(${Pt})` : `\\times ${Pt}`}=${vertex}$이다. 해가 한 쌍뿐일 때도 중근을 두 번 센 것과 같으므로 이 식이 그대로 성립한다.`,
           inside
             ? `이 식을 $k$에 대한 이차함수로 보면 꼭짓점은 $k=${ft(kv)}$일 때이고 이 값은 범위 $${range}$에 속하므로, $k=${ft(kv)}$일 때 최솟값 $${ft(min)}$을 가진다. 이때 $D=${ft(D1 * kv + D0)}$로 양수이므로 실수인 두 해가 있다.`
             : `이 식을 $k$에 대한 이차함수로 보면 꼭짓점은 $k=${ft(kv)}$일 때이고 이 값은 범위 $${range}$ 밖에 있다. 범위에서 $k$의 값이 ${up ? "커질수록" : "작아질수록"} $\\alpha_1^2+\\alpha_2^2$의 값도 커지므로 $k=${ft(bound)}$일 때 최솟값 $${ft(min)}$을 가진다. 이때 $D=0$이므로 해는 한 쌍뿐이고 $\\alpha_1=\\alpha_2=${ft(x0)}$이다.`,
@@ -343,7 +302,12 @@ export const deepHigh: readonly HighSpec[] = [
               ? ([
                   [kv, "최솟값 대신 그때의 $k$의 값을 답했다."],
                   [f(bound), "판별식이 $0$일 때 최솟값을 가진다고 보았다."],
-                  [f(2 * kv), "꼭짓점의 $k$의 값을 구할 때 $2$로 나누지 않았다."],
+                  [
+                    f(2 * kv),
+                    ok(2 * kv)
+                      ? "꼭짓점의 $k$의 값을 구할 때 $2$로 나누지 않았다."
+                      : "꼭짓점의 $k$의 값을 구할 때 $2$로 나누지 않았고, 그 값이 범위에 드는지도 확인하지 않았다.",
+                  ],
                 ] as const)
               : ([
                   [fv, "실수인 해를 가질 조건을 생각하지 않고 꼭짓점에서의 값을 답했다."],
@@ -374,7 +338,16 @@ export const deepHigh: readonly HighSpec[] = [
               lowest((k) => (L * k + M) ** 2 - 2 * (c * k * k + e * k - r)),
               "근과 계수의 관계에서 이차항의 계수로 나누지 않았다.",
             ],
-          ],
+            [
+              lowest((k) => S(k) ** 2 - 4 * P(k)),
+              "$\\alpha_1^2+\\alpha_2^2$를 $(\\alpha_1+\\alpha_2)^2-4\\alpha_1\\alpha_2$로 계산했다.",
+            ],
+            [
+              lowest((k) => S(k) ** 2 - (2 * (c * k * k + e * k + r)) / A),
+              `두 근의 곱을 구할 때 우변의 $${r}$을 좌변으로 옮기며 부호를 바꾸지 않았다.`,
+            ],
+            // 제곱의 합은 음수가 될 수 없으므로 음수인 값은 보기에 넣지 않는다.
+          ].filter(([v]) => !((v as number) < 0)) as [number, string][],
           under,
           asFrac,
         ),
@@ -440,8 +413,15 @@ export const deepHigh: readonly HighSpec[] = [
       need(pick.length === 1, "대소 조건으로 한 쌍이 정해지지 않습니다.");
       const [[x, y]] = pick;
       need(Number.isInteger(x) && Number.isInteger(y), "길이가 정수가 아닙니다.");
-      const x0 = sample(0, a, xs);
-      const y0 = (b * (a - x0)) / a;
+      // 그림의 직사각형은 답의 자리에서 떨어뜨리되, 발문의 대소 조건(CP와 CQ 가운데 어느 쪽이 긴가)은 지킨다.
+      const fits = (v: number) => (form ? v < (b * (a - v)) / a : v > (b * (a - v)) / a);
+      const far = (v: number) => Math.min(...xs.map((r) => Math.abs(v - r) / a));
+      const spots = [0.6, 0.4, 0.5, 0.7, 0.3, 0.75, 0.25, 0.8, 0.2].map((t) => t * a);
+      const x0 = [0.2, 0.1]
+        .map((lim) => spots.find((v) => fits(v) && far(v) >= lim))
+        .find((v) => v !== undefined);
+      need(x0 !== undefined, "대소 조건에 맞게 그릴 자리가 없습니다.");
+      const y0 = (b * (a - x0!)) / a;
       const into =
         k === 1
           ? `$y=${s}-${times1(p, "x")}$를 첫째 식에 대입하면 $x(${s}-${times1(p, "x")})=${S}$`
@@ -461,15 +441,15 @@ export const deepHigh: readonly HighSpec[] = [
               [a, 0],
               [0, b],
             ],
-            box(x0, y0),
+            box(x0!, y0),
           ],
           lengths: legs(a, b),
           names: [
             [[0, b], "A", "NW"],
             [[a, 0], "B", "SE"],
             [[0, 0], "C", "SW"],
-            [[x0, 0], "P", "NE"],
-            [[x0, y0], "D", "NE"],
+            [[x0!, 0], "P", "NE"],
+            [[x0!, y0], "D", "NE"],
             [[0, y0], "Q", "NE"],
           ],
         }),
@@ -504,6 +484,7 @@ export const deepHigh: readonly HighSpec[] = [
         pairs.map(([u]) => u),
       );
       const y0 = b - (b * x0) / a;
+      need(form ? x0 < y0 : x0 > y0, "그림의 직사각형이 발문의 대소 조건과 어긋납니다.");
       return withGraph(
         res(times(n(2), plus(x, y)), [eq("x", x), eq("y", y)]),
         {
@@ -587,7 +568,7 @@ export const deepHigh: readonly HighSpec[] = [
           c < 0
             ? `이차항의 계수가 $0$이면, 곧 $m=${ft(flat[0])}$ 또는 $m=${ft(flat[1])}$이면 이 방정식은 일차방정식이다. 이때 $n=${ft(flatN[0])}$ 또는 $n=${ft(flatN[1])}$로 $0$이 아니어서 $x$의 계수가 $0$이 아니므로, 해는 $x=${x0}$일 때의 한 쌍뿐이다.`
             : `$${At}$는 항상 양수이므로 이차항의 계수는 $0$이 되지 않는다.`,
-          `이차항의 계수가 $0$이 아니면 해가 한 쌍뿐이려면 중근을 가져야 하고, $x=${x0}$이 근이므로 두 근이 모두 $${x0}$이다. 두 근의 합이 $${2 * x0}$이므로 $\\dfrac{${times1(-2 * c, "mn")}}{${At}}=${2 * x0}$, 곧 $${times1(-c, "mn")}=${x0A}$이다. 여기에 $n=${nT}$를 넣어 정리하면 ${solved}이다. 이때 이차항의 계수는 $${ft(lead)}$로 $0$이 아니고, 한 근이 $${x0}$이고 두 근의 합이 $${2 * x0}$이므로 두 근이 모두 $${x0}$이다.`,
+          `${c < 0 ? "이차항의 계수가 $0$이 아니면 해가 한 쌍뿐이려면" : "따라서 해가 한 쌍뿐이려면"} 중근을 가져야 하고, $x=${x0}$이 근이므로 두 근이 모두 $${x0}$이다. 두 근의 합이 $${2 * x0}$이므로 $\\dfrac{${times1(-2 * c, "mn")}}{${At}}=${2 * x0}$, 곧 $${times1(-c, "mn")}=${x0A}$이다. 여기에 $n=${nT}$를 넣어 정리하면 ${solved}이다. ${c < 0 ? `이때 이차항의 계수는 $${ft(lead)}$로 $0$이 아니고, 한` : "이때 한"} 근이 $${x0}$이고 두 근의 합이 $${2 * x0}$이므로 두 근이 모두 $${x0}$이다.`,
           ns.length > 1
             ? `따라서 가능한 $n$의 값은 ${ns.map((v) => `$${ft(v)}$`).join(", ")}이고, 그 합은 $${ft(total)}$이다.`
             : `따라서 가능한 $n$의 값은 $${ft(total)}$뿐이므로 그 합은 $${ft(total)}$이다.`,
@@ -734,7 +715,7 @@ export const deepHigh: readonly HighSpec[] = [
     key: "speeds-from-meeting-and-time-gap",
     format: "서술형",
     difficulty: "심화상",
-    title: "만난 시각과 걸린 시간의 차로 구하는 두 사람의 속력",
+    title: "만난 시각과 걸린 시간의 차로 구하는 두 자동차의 속력",
     ability: "problem_solving",
     plan: "만날 때까지 간 거리의 합으로 일차방정식을, 전체 거리를 가는 데 걸린 시간의 차로 이차방정식을 세워 연립하고, 속력이 양수가 아닌 해를 버린다.",
     why: "시간의 차를 식으로 세운 뒤 분모를 없애 이차방정식으로 바꾸는 것과, 구한 두 쌍 가운데 속력이 될 수 없는 쌍을 버리는 것을 스스로 해야 한다.",
@@ -742,14 +723,14 @@ export const deepHigh: readonly HighSpec[] = [
     pre: [SUBST, FACTOR],
     prompt: ["$@$시간", "$@$시간 $@$분"].map(
       (gap) =>
-        `$@$킬로미터 떨어진 두 지점에서 $\\mathrm{A}$와 $\\mathrm{B}$가 서로를 향해 각각 일정하게 시속 $x$킬로미터, 시속 $y$킬로미터로 동시에 출발하여 $@$시간 후에 만났다. 또 두 지점 사이를 가는 데 $\\mathrm{A}$는 $\\mathrm{B}$보다 ${gap} 더 걸린다. $x$, $y$의 값을 구하시오. 그 과정을 서술하시오.`,
+        `$@$킬로미터 떨어진 두 지점에서 두 자동차 $\\mathrm{A}$, $\\mathrm{B}$가 서로를 향해 각각 일정하게 시속 $x$킬로미터, 시속 $y$킬로미터로 동시에 출발하여 $@$시간 후에 만났다. 또 두 지점 사이를 가는 데 $\\mathrm{A}$는 $\\mathrm{B}$보다 ${gap} 더 걸린다. $x$, $y$의 값을 구하시오. 그 과정을 서술하시오.`,
     ),
     args: [
       [30, 60, 2, 3, 1],
       [20, 30, 6, 5, 1],
-      [48, 72, 3, 5, 2],
+      [36, 60, 3, 16, 5],
       [60, 80, 3, 7, 4],
-      [50, 75, 2, 5, 3],
+      [40, 120, 1, 8, 3],
     ] as [x: number, y: number, t: number, top: number, bottom: number][],
     make(x: number, y: number, t: number, top: number, bottom: number) {
       const Dist = t * (x + y);
@@ -780,16 +761,16 @@ export const deepHigh: readonly HighSpec[] = [
         slots: minutes ? [Dist, t, whole, minutes] : [Dist, t, whole],
         answer: `$x=${x}$, $y=${y}$`,
         steps: [
-          "만날 때까지 두 사람이 간 거리의 합과, 전체 거리를 가는 데 걸린 시간의 차로 두 식을 세운다.",
+          "만날 때까지 두 자동차가 간 거리의 합과, 전체 거리를 가는 데 걸린 시간의 차로 두 식을 세운다.",
           [
-            `두 사람이 $${t}$시간 동안 간 거리의 합이 $${Dist}$킬로미터이므로 $${t}(x+y)=${Dist}$, 곧 $x+y=${S0}$이다.`,
-            `두 사람이 간 거리를 $${t}x$, $${t}y$로 나타냈으나 식을 세우지 못했다.`,
-            `$\\mathrm{B}$가 간 거리를 $${Dist}-${t}x$로 놓고 $${t}y=${Dist}-${t}x$로 세워도 된다.`,
-            "두 사람이 간 거리의 차가 전체 거리라고 세웠다.",
+            `두 자동차가 $${t}$시간 동안 간 거리의 합이 $${Dist}$킬로미터이므로 ${t === 1 ? "" : `$${t}(x+y)=${Dist}$, 곧 `}$x+y=${S0}$이다.`,
+            `두 자동차가 간 거리를 $${times1(t, "x")}$, $${times1(t, "y")}$로 나타냈으나 식을 세우지 못했다.`,
+            `$\\mathrm{B}$가 간 거리를 $${Dist}-${times1(t, "x")}$로 놓고 $${times1(t, "y")}=${Dist}-${times1(t, "x")}$로 세워도 된다.`,
+            "두 자동차가 간 거리의 차가 전체 거리라고 세웠다.",
           ],
           [
             `전체 거리를 가는 데 $\\mathrm{A}$는 $\\dfrac{${Dist}}{x}$시간, $\\mathrm{B}$는 $\\dfrac{${Dist}}{y}$시간이 걸리고${bottom === 1 ? "" : ` ${hText}은 $${hT}$시간이므로`} $\\dfrac{${Dist}}{x}-\\dfrac{${Dist}}{y}=${hT}$이다. $x>0$, $y>0$이므로 양변에 $${mult}$를 곱하면 $${Dist * bottom}y-${Dist * bottom}x=${times1(top, "xy")}$${g === 1 ? "" : `이고, 양변을 $${g}$로 나누면 $${K}(y-x)=${Ht}$`}이다.`,
-            "두 사람이 걸린 시간을 식으로 나타냈으나 시간의 차로 식을 세우지 못했다.",
+            "두 자동차가 걸린 시간을 식으로 나타냈으나 시간의 차로 식을 세우지 못했다.",
             `$x+y=${S0}$에서 $y=${S0}-x$를 먼저 넣고 시간의 차의 식을 세워도 된다.`,
             "걸린 시간을 거리와 속력의 곱으로 나타냈다.",
           ],
@@ -800,9 +781,9 @@ export const deepHigh: readonly HighSpec[] = [
             `$${K}(y-x)$에 대입할 때 $y-x$를 $${S0}$로 잘못 바꾸었다.`,
           ],
           [
-            `$x=${x}$이면 $y=${y}$이고, $x=${xb}$이면 $y=${yb}$이다. 속력은 양수이므로 $x=${xb}$, $y=${yb}$인 쌍은 버린다.`,
+            `$x=${x}$이면 $y=${y}$이고, $x=${ft(xb)}$이면 $y=${ft(yb)}$이다. 속력은 양수이므로 $y=${ft(yb)}$인 쌍은 버린다.`,
             "두 쌍을 구했으나 속력이 음수인 쌍을 버리지 못했다.",
-            "구한 두 쌍을 처음 두 조건에 넣어 맞는 것을 골라도 된다.",
+            `$x+y=${S0}$이고 두 속력이 양수이므로 $0<x<${S0}$인 근만 골라도 된다.`,
             "속력이 음수인 쌍을 답으로 골랐다.",
           ],
           `따라서 $x=${x}$, $y=${y}$이다.`,

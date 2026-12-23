@@ -21,7 +21,7 @@ import {
   val,
   type Sum,
 } from "../../check";
-import { quadRoots } from "../equations/check";
+import { isReal, quadRoots } from "../equations/check";
 import { spec, type HighSpec } from "../../spec";
 import {
   express,
@@ -116,11 +116,11 @@ export const basics20: readonly HighSpec[] = [
     pre: [FACTOR, SUBST],
     prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 양수인 해를 $x=\\alpha$, $y=\\beta$라 할 때, $\\alpha+\\beta$의 값은?`,
     args: [
-      [2, -1, [1, 1, 2], 2, 4],
-      [3, -1, [2, -1, 1], 2, 2],
-      [1, -3, [1, -2, 3], 2, 3],
-      [1, -2, [1, -1, 2], 5, 3],
-      [2, -1, [1, 0, -2], 3, 4],
+      [2, -1, [1, 1, 2], 2, 0],
+      [3, -1, [2, -1, 1], 2, 0],
+      [4, -1, [2, -2, 3], 2, 0],
+      [2, -3, [2, -2, -3], 4, 4],
+      [2, -1, [1, 0, -2], 3, 3],
     ] as [a: number, b: number, g: number[], t: number, under: number][],
     make(a: number, b: number, g: number[], t: number, under: number) {
       const K = kOf(g, a);
@@ -155,7 +155,13 @@ export const basics20: readonly HighSpec[] = [
             [(a + 1) * rootQ(c), "둘째 식에 대입한 뒤 $y^2$의 계수로 나누지 않았다."],
             [t + t / a, `$x$의 값을 구할 때 $${lineT(a)}$를 $y=${times1(a, "x")}$로 잘못 보았다.`],
             [(a + 1) * noXY, "둘째 식에 대입할 때 $xy$항을 빠뜨렸다."],
-          ],
+            [a * t * t, "$\\alpha+\\beta$ 대신 $\\alpha\\beta$의 값을 구했다."],
+            [
+              (a + 1) * rootQ(c / (g[0] * a + g[1] * a + g[2])),
+              `둘째 식에 대입할 때 $(${times1(a, "y")})^2$을 $${times1(a, "y^2")}$으로 계산했다.`,
+            ],
+            // 두 양수의 합이므로 0 이하인 값은 풀지 않고 지워진다. 보기에 넣지 않는다.
+          ].filter(([v]) => !((v as number) <= 0)) as [number, string][],
           under,
           asFrac,
         ),
@@ -184,7 +190,7 @@ export const basics20: readonly HighSpec[] = [
     args: [
       [2, [1, -1, 3], 20, 2],
       [-3, [1, 2, 2], 15, 1],
-      [3, [1, 0, -2], 21, 3],
+      [3, [1, -3, 2], 8, 4],
       [-2, [2, 1, 1], 14, 0],
       [-1, [1, -3, 1], 10, 4],
     ] as [a: number, g: number[], c: number, under: number][],
@@ -218,6 +224,10 @@ export const basics20: readonly HighSpec[] = [
             [a * c, "둘째 식에 대입한 뒤 $y^2$의 계수로 나누지 않았다."],
             [a * a * y2, "$\\alpha\\beta$ 대신 $\\alpha^2$의 값을 구했다."],
             [-ans, `$\\alpha=${times1(a, "\\beta")}$를 곱할 때 부호를 바꾸어 $\\alpha\\beta=${times1(-a, "\\beta^2")}$로 계산했다.`],
+            [
+              Number.isInteger(t) ? a * t : NaN,
+              `$\\alpha=${times1(a, "\\beta")}$에 $\\beta$를 곱하지 않고 $\\beta=${t}$인 해의 $\\alpha$의 값을 답으로 했다.`,
+            ],
           ],
           under,
           asFrac,
@@ -449,12 +459,14 @@ export const basics20: readonly HighSpec[] = [
         slots: [`${xy(homo(a, b))}=0`, `${xy(g)}=${c}`],
         answer: pair,
         steps: [
-          "첫째 식은 상수항이 없는 이차식이므로 인수분해하여 $x$를 $y$의 식으로 나타내고, 두 경우를 각각 둘째 식에 대입한다.",
+          "첫째 식은 모든 항이 $x$, $y$에 대한 이차항이고 좌변이 인수분해되므로 $x$를 $y$의 식으로 나타내고, 두 경우를 각각 둘째 식에 대입한다.",
           [
             `첫째 식의 좌변을 인수분해하면 $(${lf(a)})(${lf(b)})=0$이므로 $${lineT(a)}$ 또는 $${lineT(b)}$이다.`,
             "인수분해하였으나 두 경우로 나누어 나타내지 못했다.",
             "첫째 식을 $x$에 대한 이차방정식으로 보고 근의 공식으로 풀어도 같은 두 경우를 얻는다.",
-            `인수분해할 때 부호를 잘못 넣어 $${lineT(-a)}$ 또는 $${lineT(-b)}$로 나누었다.`,
+            a === -b
+              ? `$x^2=${a * a}y^2$에서 제곱근을 구하지 않고 $${lineT(a * a)}$ 또는 $${lineT(-a * a)}$로 나누었다.`
+              : `인수분해할 때 부호를 잘못 넣어 $${lineT(-a)}$ 또는 $${lineT(-b)}$로 나누었다.`,
           ],
           [
             `$${lineT(a)}$를 둘째 식에 대입하면 ${intoHomo(g, a, c)}이므로 ${plusMinus("y", t)}이다. $y=${t}$이면 $x=${a * t}$이고, $y=${-t}$이면 $x=${-a * t}$이다.`,
@@ -523,7 +535,7 @@ export const applied20: readonly HighSpec[] = [
       [1, 2, -6, 2],
       [1, 3, 6, 0],
       [-1, 2, -8, 3],
-      [2, 4, 4, 1],
+      [-3, 1, -12, 0],
       [-2, 3, -3, 4],
     ] as [r1: number, r2: number, j: number, under: number][],
     make(r1: number, r2: number, j: number, under: number) {
@@ -581,11 +593,11 @@ export const applied20: readonly HighSpec[] = [
     pre: [FACTOR, SUBST],
     prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x<y$인 해를 $x=\\alpha$, $y=\\beta$라 할 때, $\\beta-\\alpha$의 값은?`,
     args: [
-      [5, 6, 2],
+      [5, 6, 0],
       [1, -6, 3],
-      [-2, -8, 4],
+      [-2, -8, 0],
       [7, 10, 1],
-      [-6, 8, 0],
+      [10, -24, 4],
     ] as [k: number, m: number, under: number][],
     make(k: number, m: number, under: number) {
       const D = k * k - 4 * m;
@@ -613,8 +625,21 @@ export const applied20: readonly HighSpec[] = [
             [k, "$\\alpha+\\beta$의 값을 답했다."],
             [D, "$(\\beta-\\alpha)^2$의 값을 구하고 제곱근을 구하지 않았다."],
             [m > 0 ? 0 : NaN, "$x=y$인 경우의 해를 골랐다."],
-          ],
+            [m, "$\\beta-\\alpha$ 대신 $\\alpha\\beta$의 값을 구했다."],
+            [
+              rootQ(k * k - 2 * m),
+              "$(\\beta-\\alpha)^2$을 $(\\alpha+\\beta)^2-2\\alpha\\beta$로 계산하고 제곱근을 구했다.",
+            ],
+            [
+              rootQ(k * k + 4 * m),
+              "$(\\beta-\\alpha)^2$을 $(\\alpha+\\beta)^2+4\\alpha\\beta$로 계산하고 제곱근을 구했다.",
+            ],
+            [2 * r, "근의 공식으로 두 근을 구할 때 분모의 $2$를 빠뜨렸다."],
+            [r / 2, `근의 공식에서 $\\pm$ 뒤의 값 $\\dfrac{\\sqrt{${D}}}{2}$를 두 근의 차로 보았다.`],
+            // x<y이므로 β-α는 양수이다. 0 이하인 값은 풀지 않고 지워지므로 보기에 넣지 않는다.
+          ].filter(([v]) => !((v as number) <= 0)) as [number, string][],
           under,
+          asFrac,
         ),
       };
     },
@@ -628,45 +653,58 @@ export const applied20: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "constant-from-solution-with-positive-y",
+    key: "integer-constant-from-solution-at-given-x",
     format: "단답형",
     difficulty: "응용",
-    title: "x의 값이 주어진 해로 정하는 상수",
+    title: "x의 값이 주어진 해로 정하는 정수인 상수",
     ability: "calculation",
-    plan: "인수분해한 두 경우에 주어진 x의 값을 넣어 y의 값을 구하고, y의 부호 조건에 맞는 것을 다른 식에 넣는다.",
-    why: "두 경우에서 y의 값이 하나씩 나오지만 조건에 맞는 것은 하나이다.",
+    plan: "인수분해한 두 경우에 주어진 x의 값을 넣어 y의 값을 각각 구하고, 경우마다 다른 식에서 k의 값을 구한 뒤 정수인 것을 고른다.",
+    why: "두 경우에서 k의 값이 하나씩 나오므로 둘 다 구한 뒤 k가 정수라는 조건으로 하나를 골라야 한다.",
     concepts: [2],
     pre: [FACTOR, SUBST],
-    prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x=@$이고 $y$가 양수인 것이 있을 때, 상수 $k$의 값을 구하시오.`,
+    prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x=@$인 것이 있을 때, 정수 $k$의 값을 구하시오.`,
     args: [
-      [2, -5, 4, 40],
-      [3, -4, 6, 48],
-      [1, -4, 3, -9],
-      [2, -3, 2, 9],
-      [5, -1, 10, 72],
+      [2, -3, 6, 54],
+      [3, -4, 6, 32],
+      [1, 4, 4, 9],
+      [-2, 5, 10, 175],
+      [4, -2, 4, 10],
     ] as [a: number, b: number, p: number, c: number][],
     make(a: number, b: number, p: number, c: number) {
-      const y = p / a;
-      const k = (c - p * p) / (y * y);
+      const N = c - p * p;
+      need(N !== 0, "k가 0입니다.");
+      const ys = [p / a, p / b];
+      const ks = ys.map((y) => N / (y * y));
+      const whole = ks.map((k) => Number.isInteger(k));
+      need(whole[0] !== whole[1], "정수인 k가 하나가 아닙니다.");
+      const k = whole[0] ? ks[0] : ks[1];
+      const kT = (y: number) => (y * y === 1 ? "k" : `${ft(y * y)}k`);
+      const each = ys.map(
+        (y, i) =>
+          `$y=${ft(y)}$이면 $${p * p}+${kT(y)}=${c}$이므로 $k=${ft(ks[i])}$`,
+      );
       return {
         branch: k > 0 ? "상수가 양수" : "상수가 음수",
         slots: [`${xy(homo(a, b))}=0`, `x^2+ky^2=${c}`, p],
-        answer: asFrac(k),
+        answer: `$${k}$`,
         steps: [
           `첫째 식의 좌변을 인수분해하면 $(${lf(a)})(${lf(b)})=0$이므로 $${lineT(a)}$ 또는 $${lineT(b)}$이다.`,
-          `$x=${p}$이면 $${lineT(a)}$에서 $y=${ft(y)}$이고, $${lineT(b)}$에서 $y=${ft(p / b)}$이다. $y$가 양수이므로 $y=${ft(y)}$이다.`,
-          `$x=${p}$, $y=${ft(y)}$를 둘째 식에 넣으면 $${p * p}+${times1(y * y, "k")}=${c}$이므로 $k=${ft(k)}$이다.`,
+          `$x=${p}$이면 $${lineT(a)}$에서 $y=${ft(ys[0])}$이고, $${lineT(b)}$에서 $y=${ft(ys[1])}$이다.`,
+          `$x=${p}$와 각 $y$의 값을 둘째 식에 넣는다. ${each[0]}이고, ${each[1]}이다.`,
+          `$k$는 정수이므로 정수가 아닌 $k=${ft(whole[0] ? ks[1] : ks[0])}$는 버리고 $k=${k}$이다.`,
         ],
       };
     },
     check([f, g, p]) {
       const F = put(side(f), "x", E(`${p}`));
-      const ys = quadRoots(F, "y").filter((y) => size(y) > 0);
-      need(ys.length === 1, "y가 양수인 값이 하나가 아닙니다.");
-      const [y] = ys;
-      const G = put(put(side(g), "x", E(`${p}`)), "y", y);
-      const k = rat(solve([G], ["k"])[0]);
-      return res(k, [eq("y", y)]);
+      const ys = quadRoots(F, "y");
+      need(ys.length === 2 && ys.every(isReal), "y의 값이 두 개가 아닙니다.");
+      const ks = ys.map((y) =>
+        rat(solve([put(put(side(g), "x", E(`${p}`)), "y", y)], ["k"])[0]),
+      );
+      const whole = ks.filter((k) => Math.abs(size(k) - Math.round(size(k))) < 1e-9);
+      need(whole.length === 1, "정수인 k가 하나가 아닙니다.");
+      return res(whole[0], ys.map((y) => eq("y", y)));
     },
   }),
   spec({
@@ -679,7 +717,7 @@ export const applied20: readonly HighSpec[] = [
     why: "넓이의 관계식이 인수분해되므로 길이가 양수인 경우만 넓이의 식에 넣으면 된다.",
     concepts: [4],
     pre: [FACTOR, SUBST],
-    prompt: `직사각형의 가로의 길이를 한 변으로 하는 정사각형의 넓이는 이 직사각형의 넓이와 세로의 길이를 한 변으로 하는 정사각형의 넓이의 $@$배의 합과 같다. 이 직사각형의 넓이가 $@$일 때, 직사각형의 둘레의 길이를 구하시오.`,
+    prompt: `직사각형의 가로의 길이를 한 변으로 하는 정사각형의 넓이는 이 직사각형의 넓이에, 세로의 길이를 한 변으로 하는 정사각형의 넓이의 $@$배를 더한 것과 같다. 이 직사각형의 넓이가 $@$일 때, 직사각형의 둘레의 길이를 구하시오.`,
     args: [
       [2, 32],
       [3, 12],
@@ -758,7 +796,7 @@ export const applied20: readonly HighSpec[] = [
           "첫째 식은 $x-y$의 제곱이 상수인 꼴이므로, 상수를 이항하여 두 일차식의 곱으로 인수분해한다.",
           [
             `첫째 식에서 $(x-y)^2-${d * d}=0$이므로 $(x-y-${d})(x-y+${d})=0$이고, $x=${lin(d)}$ 또는 $x=${lin(-d)}$이다.`,
-            "$(x-y)^2$으로 묶었으나 두 일차식의 곱으로 나타내지 못했다.",
+            "$(x-y)^2$으로 묶었으나 $x-y$의 두 값으로 나누지 못했다.",
             `$(x-y)^2=${d * d}$에서 $x-y=${d}$ 또는 $x-y=-${d}$라 해도 같다.`,
             `$(x-y)^2=${d * d}$에서 $x-y=${d}$만 생각하여 해를 두 쌍만 구했다.`,
           ],
@@ -831,11 +869,11 @@ export const applied20: readonly HighSpec[] = [
         slots: [one, two],
         answer: `$k=${k}$, 공통인 근 $${m}$`,
         steps: [
-          "두 방정식을 빼면 이차항이 없어지므로 공통인 근이 만족시키는 식이 인수분해된다. 두 방정식이 같아지는 경우를 따로 따진다.",
+          `두 방정식을 빼면 이차항이 없어지고, 남은 식이 $${kc.slice(1, -1)}$를 공통인수로 가진다. 두 방정식이 같아지는 경우를 따로 따진다.`,
           [
             `공통인 근을 $\\alpha$라 하면 $${at(one)}=0$, $${at(two)}=0$이다. 첫째 식에서 둘째 식을 빼면 $${kc}\\alpha${sign(-m)}${times1(Math.abs(m), kc)}=0$, 곧 $${kc}(\\alpha${sign(-m)}${Math.abs(m)})=0$이므로 $k=${c}$ 또는 $\\alpha=${m}$이다.`,
             "두 식을 뺐으나 인수분해하여 두 경우로 나누지 못했다.",
-            "첫째 식에서 $k$를 $\\alpha$의 식으로 나타내어 둘째 식에 넣어도 같은 두 경우를 얻는다.",
+            "둘째 식에서 $k$를 $\\alpha$의 식으로 나타내어 첫째 식에 넣고, 얻은 삼차방정식을 인수분해해도 된다.",
             `두 식을 빼면서 상수항의 부호를 잘못 넣어 $\\alpha=${-m}$을 얻었다.`,
           ],
           [

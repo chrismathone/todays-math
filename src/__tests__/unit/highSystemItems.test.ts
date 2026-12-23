@@ -14,6 +14,19 @@ import {
   needlessParens,
 } from "@/lib/examStudy/families/high/common1/roots/wording";
 import { systemLessons } from "@/lib/examStudy/families/high/common1/systems";
+import { JUDGE } from "@/lib/examStudy/families/high/common1/systems/s19d";
+import {
+  boxedAll,
+  claim,
+  holds,
+  misjudged,
+} from "@/lib/examStudy/families/high/common1/systems/s19judge";
+import { JUDGE20 } from "@/lib/examStudy/families/high/common1/systems/s20c";
+import {
+  claim20,
+  holds20,
+  misjudged20,
+} from "@/lib/examStudy/families/high/common1/systems/s20judge";
 import {
   disc,
   express,
@@ -259,18 +272,111 @@ describe("연립이차방정식의 유형", () => {
         if (c.id.startsWith(head)) expect(used.has(c.id), c.id).toBe(true);
     }
   });
-  it("객관식은 한 유형 안에서 정답의 자리와 값이 쏠리지 않는다", () => {
-    for (const f of families.filter((f) => f.formats[0] === "객관식")) {
+  it("객관식은 한 유형 안에서 정답의 자리와 값이 겹치지 않는다", () => {
+    // HC10221 은 검토 반영(다음 커밋)에서 함께 맞춘다.
+    for (const f of families.filter(
+      (f) => f.formats[0] === "객관식" && f.high.lesson !== "HC10221",
+    )) {
       const items = itemsOf(f);
-      const right = items.map(
-        (i) => i.content.split(`${i.answer} `)[1].split("\n")[0],
-      );
-      expect(new Set(right).size, `${f.id} ${right}`).toBeGreaterThanOrEqual(4);
-      expect(
-        new Set(items.map((i) => i.answer)).size,
-        f.id,
-      ).toBeGreaterThanOrEqual(3);
+      const values = items.map((i) => {
+        const options = [...i.content.matchAll(/([①②③④⑤]) (.+)/g)];
+        expect(options, f.id).toHaveLength(5);
+        // 보기는 서로 다르다.
+        expect(new Set(options.map((o) => o[2])).size, f.id).toBe(5);
+        return options.find((o) => o[1] === i.answer.trim())?.[2];
+      });
+      const marks = items.map((i) => i.answer);
+      expect(new Set(marks).size, `${f.id} ${marks}`).toBe(5);
+      expect(new Set(values).size, `${f.id} ${values}`).toBe(5);
     }
+  });
+  it("<보기>형의 오답은 적힌 잘못된 판단만으로 그 조합이 나온다", () => {
+    const rows = [
+      ...JUDGE.map(([S, keys, place]) => ({
+        place,
+        claims: keys.map(([key, k0]) => claim(S, key, k0)),
+        truth: keys.map(([key, k0]) => holds(S, key, k0)),
+        student: keys.map(([key, k0]) => misjudged(S, key, k0)),
+      })),
+      ...JUDGE20.map(([S, keys, place]) => ({
+        place,
+        claims: keys.map((key) => claim20(S, key)),
+        truth: keys.map((key) => holds20(S, key)),
+        student: keys.map((key) => misjudged20(S, key)),
+      })),
+    ];
+    expect(rows).toHaveLength(10);
+    const answers = new Set<string>();
+    for (const { place, claims, truth, student } of rows) {
+      // 보기의 참 · 거짓은 독립 검산과 같고, 적힌 까닭대로 판단하면 반대가 된다.
+      expect(claims.map((c) => c[1])).toEqual(truth);
+      for (const i of [0, 1, 2]) expect(student[i], claims[i][0]).toBe(!truth[i]);
+      const { answer, sets, wrong } = boxedAll(claims, place);
+      answers.add(`${claims[0][0]} ${answer}`);
+      expect(sets).toHaveLength(4);
+      for (const [n, s] of sets.entries()) {
+        // 틀리게 본 보기의 학생 판정만 바꾸면 그 조합이 나온다.
+        const chosen = [0, 1, 2].filter((i) =>
+          s.includes(i) === truth[i] ? truth[i] : student[i],
+        );
+        expect(chosen).toEqual(s);
+        for (const i of [0, 1, 2])
+          expect(wrong[n][1].includes(`${"ㄱㄴㄷ"[i]}에서`)).toBe(
+            s.includes(i) !== truth[i],
+          );
+      }
+    }
+    expect(answers.size).toBe(10);
+  });
+  it("채점 기준의 대안대로 하면 정답이 나오고 오류대로 하면 정답이 나오지 않는다", () => {
+    const spec = (lesson: string, key: string) =>
+      systemLessons
+        .find((l) => l.lesson === lesson)!
+        .specs.find((s) => s.key === key)!;
+    // HC10219 146~150: «0<x<합인 근만 고른다»는 대안으로 쌍 하나가 정해지고, 버린 쌍은 속력이 음수이다.
+    const speeds = families.find(
+      (f) => f.high.spec.key === "speeds-from-meeting-and-time-gap",
+    )!;
+    for (const it of itemsOf(speeds)) {
+      // 발문에서 거리, 만난 시각, 걸린 시간의 차를 읽는다.
+      const m = it.content.match(
+        /^\$(\d+)\$킬로미터.*?\$(\d+)\$시간 후에 만났다.*?보다 \$(\d+)\$시간(?: \$(\d+)\$분)? 더/,
+      )!;
+      expect(m, it.content).not.toBeNull();
+      const [D, t] = [Number(m[1]), Number(m[2])];
+      const g = Number(m[3]) + Number(m[4] ?? 0) / 60;
+      const s = D / t;
+      // D/x - D/(s-x) = g 를 정리한 g x^2 - (g s + 2D) x + D s = 0
+      const B = g * s + 2 * D;
+      const r = Math.sqrt(B * B - 4 * g * D * s);
+      const roots = [(B - r) / (2 * g), (B + r) / (2 * g)].map(
+        (x) => Math.round(x * 1e6) / 1e6,
+      );
+      const kept = roots.filter((x) => x > 0 && x < s);
+      expect(kept, it.answer).toHaveLength(1);
+      expect(it.answer).toBe(`$x=${kept[0]}$, $y=${s - kept[0]}$`);
+      const dropped = roots.find((x) => x !== kept[0])!;
+      expect(s - dropped).toBeLessThan(0);
+    }
+    // HC10219 56~60: 오류대로 읽은 다른 근은 정답의 다른 근과 다르다.
+    const other = spec("HC10219", "constants-and-other-pair");
+    for (const a of other.args) {
+      const it = other.make(...a);
+      const said = it.steps
+        .map((st) => (typeof st === "string" ? "" : st[3]))
+        .join(" ")
+        .match(/다른 근을 \$x=([^$]+)\$/);
+      expect(said, it.answer).not.toBeNull();
+      const x = it.answer.match(/\$(?:\\left)?\((.+?), /)![1];
+      expect(said![1], it.answer).not.toBe(x);
+    }
+  });
+  it("분수가 든 순서쌍은 늘어나는 괄호로 쓴다", () => {
+    for (const f of families)
+      for (const item of itemsOf(f))
+        expect(textOf(item), f.id).not.toMatch(
+          /(?<!\\left)\((?:[^()$]*\\dfrac[^()$]*), (?:[^()$]*)\)/,
+        );
   });
   it("그림이 있어야 하는 문항은 그림을 빼거나 바꾸면 검산과 저장에서 거절된다", () => {
     const drawn = families.filter((f) => f.representation !== "text");

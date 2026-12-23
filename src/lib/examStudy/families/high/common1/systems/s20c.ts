@@ -25,8 +25,18 @@ import { quadRoots, reduce, roots } from "../equations/check";
 import { Y, factors, isConstant, side, size, tex } from "./check";
 import { SYSTEM, cases, ft, linT, slips, times1, xy } from "./kit";
 import { DISC, FACTOR, SUBST, VIETA, close } from "./s19a";
+import { boxedAll } from "./s19judge";
 import { solvedLine } from "./s20a";
 import { realAt, turning, turningWith } from "./s20b";
+import {
+  claim20,
+  first20,
+  holds20,
+  second20,
+  setup20,
+  type Key20,
+  type Sys20,
+} from "./s20judge";
 
 const sg = (v: number) => (v < 0 ? "-" : "+");
 /** 앞에 더하는 항. 0이면 쓰지 않는다. */
@@ -49,121 +59,16 @@ const num = (v: number) => n(v);
 
 /* ── 26: <보기> ── */
 
-/** `[보기의 글, 참인가, 해설]` */
-const claims: readonly (readonly [string, boolean, string])[] = [
-  [
-    "해가 오직 세 쌍이 되도록 하는 실수 $k$의 값은 두 개이다.",
-    true,
-    "$D_1=0$, 곧 $k=-\\dfrac{9}{2}$일 때 $y=x$인 경우의 해가 한 쌍이고, $D_2=0$, 곧 $k=-\\dfrac{9}{5}$일 때 $y=-2x$인 경우의 해가 한 쌍이다. 해의 개수는 $k<-\\dfrac{9}{2}$일 때 $0$, $k=-\\dfrac{9}{2}$일 때 $1$, $-\\dfrac{9}{2}<k<-\\dfrac{9}{5}$일 때 $2$, $k=-\\dfrac{9}{5}$일 때 $3$, $k>-\\dfrac{9}{5}$일 때 $4$이고, 다만 $k=0$일 때는 $(0, 0)$이 겹쳐 $3$이다. 해가 오직 세 쌍인 $k$의 값은 $-\\dfrac{9}{5}$, $0$의 두 개이다.",
-  ],
-  [
-    "$k=-2$이면 해는 두 쌍이다.",
-    true,
-    "$k=-2$이면 $D_1=36-16=20$으로 양수이므로 $y=x$인 경우의 해가 두 쌍이고, $D_2=36-40=-4$로 음수이므로 $y=-2x$인 경우의 해는 없다. 해는 두 쌍이다.",
-  ],
-  [
-    "$k=0$이면 해는 네 쌍이다.",
-    false,
-    "$k=0$이면 $2x^2-6x=0$에서 $x=0$ 또는 $x=3$이므로 $(0, 0)$, $(3, 3)$이고, $5x^2-6x=0$에서 $x=0$ 또는 $x=\\dfrac{6}{5}$이므로 $(0, 0)$, $\\left(\\dfrac{6}{5}, -\\dfrac{12}{5}\\right)$이다. $(0, 0)$이 겹치므로 해는 세 쌍이다.",
-  ],
-  [
-    "$k=-4$이면 해가 없다.",
-    false,
-    "$k=-4$이면 $y=x$인 경우의 식은 $2x^2-6x+4=0$, 곧 $2(x-1)(x-2)=0$이므로 $(1, 1)$, $(2, 2)$가 해이다.",
-  ],
-  [
-    "해가 네 쌍일 때, 네 쌍의 해의 $x$의 값의 합은 $\\dfrac{21}{5}$이다.",
-    true,
-    "해가 네 쌍이면 $k>-\\dfrac{9}{5}$이고 $k\\ne 0$이다. 이때 두 이차방정식은 각각 서로 다른 두 실근을 가지고 두 경우에 함께 나오는 해가 없으므로, $x$의 값의 합은 두 이차방정식의 두 근의 합을 더한 $3+\\dfrac{6}{5}=\\dfrac{21}{5}$이다.",
-  ],
-  [
-    "해가 네 쌍일 때, 네 쌍의 해의 $y$의 값의 합은 $\\dfrac{21}{5}$이다.",
-    false,
-    "해가 네 쌍일 때 $y=x$인 해의 $y$의 값의 합은 $3$이고, $y=-2x$인 해의 $y$의 값의 합은 $-2\\times\\dfrac{6}{5}=-\\dfrac{12}{5}$이므로, 모두 더하면 $\\dfrac{3}{5}$이다.",
-  ],
-];
 /**
- * 보기를 잘못 판단하게 만드는 풀이와, 그 풀이를 따르면 판단이 뒤집히는 보기 전부.
- * 예: $(0, 0)$을 두 번 세면 «$k=0$이면 네 쌍»이 옳아 보이고, 세 쌍인 $k$는 $-\dfrac{9}{5}$ 하나가 된다.
+ * 문항마다 연립방정식과 보기 셋, 정답의 자리. 참 거짓의 짜임이 다섯 가지로 다르다.
+ * (TTT, FTT, TTF, FTF, TFF)
  */
-const misreads: readonly (readonly [flips: readonly number[], because: string])[] = [
-  [[0], "해가 세 쌍이 되는 $k$를 한 경우의 판별식이 $0$일 때에서만 찾아 $k=-\\dfrac{9}{5}$ 하나로 보았다."],
-  [[1], "$D_2$에 $k=-2$를 넣을 때 부호를 잘못 넣어 $D_2=76$으로 보았다."],
-  [[0, 2], "두 경우에 함께 나오는 해 $(0, 0)$을 두 번 세었다."],
-  [[0, 1], "$y=-2x$인 경우의 판별식을 $D_2=36-20k$로 잘못 구했다."],
-  [[3], "$k=-4$일 때 $y=-2x$인 경우만 보고 $y=x$인 경우를 따지지 않았다."],
-  [[4], "$y=-2x$인 경우의 $x$의 값의 합을 $-\\dfrac{6}{5}$로 보았다."],
-  [[5], "$y=-2x$인 해의 $y$의 값의 합을 구할 때 $-2$를 곱하지 않았다."],
-];
-/**
- * 고른 보기 묶음마다, 실수 하나(없으면 서로 다른 보기를 뒤집는 실수 둘)로 그 묶음이 나오는지 찾는다.
- * 실수로 설명되지 않는 묶음은 틀린 보기로 쓰지 않는다.
- */
-function judged(keys: readonly number[], place: number) {
-  const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
-  const text = (s: readonly number[]) => s.map((i) => "ㄱㄴㄷ"[i]).join(", ");
-  const within = (flips: readonly number[]) =>
-    flips.map((c) => keys.indexOf(c)).filter((i) => i >= 0).sort().join();
-  type Why = readonly [count: 1 | 2, because: string];
-  const why = (s: readonly number[]): Why | undefined => {
-    const missed = [0, 1, 2].filter((i) => s.includes(i) !== claims[keys[i]][1]).join();
-    const one = misreads.find(([f]) => within(f) === missed);
-    if (one) return [1, one[1]] as const;
-    for (const [f, a] of misreads)
-      for (const [h, b] of misreads) {
-        // x의 값의 합을 잘못 본 풀이와 y의 값의 합에서 -2를 빠뜨린 풀이가 겹치면 y의 값의 합이 9/5가 되어 판단이 뒤집히지 않는다.
-        if ((f.includes(4) && h.includes(5)) || (f.includes(5) && h.includes(4))) continue;
-        const [p, q] = [within(f), within(h)];
-        if (!p || !q || p.split(",").some((i) => q.split(",").includes(i))) continue;
-        if ([...p.split(","), ...q.split(",")].sort().join() === missed) return [2, `${a} ${b}`] as const;
-      }
-    return undefined;
-  };
-  const right = sets.findIndex((s) => [0, 1, 2].every((i) => s.includes(i) === claims[keys[i]][1]));
-  const pick = (list: readonly number[][], count: number) => {
-    const ok = list
-      .map((s) => [s, why(s)] as const)
-      .filter((p): p is readonly [number[], Why] => !!p[1])
-      .sort((p, q) => p[1][0] - q[1][0]);
-    need(ok.length >= count, "실수로 설명되는 틀린 보기가 모자랍니다.");
-    return ok.slice(0, count).map(([s, [, because]]): [string, string] => [text(s), because]);
-  };
-  return {
-    answer: text(sets[right]),
-    wrong: [...pick(sets.slice(0, right), place - 1), ...pick(sets.slice(right + 1), 5 - place)],
-  };
-}
-const FIRST = "2x^2-xy-y^2=0";
-const SECOND = "x^2+y^2-6x=k";
-/** 검산: 보기마다 연립방정식을 직접 풀어 본다. */
-const pairsAt = (k: number) => realAt(side(FIRST), side(SECOND), num(k));
-/** 해가 네 쌍인 몇 개의 k에서 x(0) 또는 y(1)의 값의 합이 늘 v인가 */
-const sumsAre = (i: 0 | 1, v: number) =>
-  [-1, 1, 2, 7]
-    .map(pairsAt)
-    .every(
-      (p) =>
-        p.length === 4 &&
-        close(
-          p.reduce((t, pair) => t + size(pair[i]), 0),
-          v,
-        ),
-    );
-const holds: readonly (() => boolean)[] = [
-  () => turningWith(side(FIRST), side(SECOND), 3).length === 2,
-  () => pairsAt(-2).length === 2,
-  () => pairsAt(0).length === 4,
-  () => pairsAt(-4).length === 0,
-  () => sumsAre(0, 21 / 5),
-  () => sumsAre(1, 21 / 5),
-];
-/** 형식마다 보기 셋과 정답의 자리(참 거짓의 짜임이 다섯 가지로 다르다) */
-const boxes: readonly (readonly [keys: readonly number[], place: number])[] = [
-  [[1, 4, 0], 5],
-  [[3, 1, 4], 4],
-  [[0, 4, 5], 3],
-  [[2, 0, 3], 2],
-  [[1, 5, 2], 1],
+export const JUDGE20: readonly (readonly [Sys20, readonly Key20[], number])[] = [
+  [{ a: 2, b: -1, p: 10 }, [["three2"], ["atMid", -8], ["sumYT"]], 5],
+  [{ a: 1, b: 3, p: 10 }, [["atZero"], ["sumXT"], ["noneLow", -15]], 4],
+  [{ a: -1, b: 2, p: 5 }, [["atHi"], ["sumYT"], ["sumXF"]], 3],
+  [{ a: 3, b: -1, p: 4 }, [["three1"], ["sumYT"], ["noneMid", -1]], 2],
+  [{ a: 1, b: -3, p: 2 }, [["three2"], ["atZero"], ["sumXF"]], 1],
 ];
 
 /* ── 28: y=cx 꼴의 두 일차식 ── */
@@ -197,7 +102,7 @@ export const top20: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "상수항이 있는 일차식으로 나뉘는 연립방정식의 해가 세 쌍이 되는 상수의 곱",
     ability: "reasoning",
-    plan: "상수항이 있는 첫째 식을 인수분해하고, 한 경우는 제곱의 꼴로, 다른 경우는 판별식으로 해의 개수가 바뀌는 k를 구한 뒤 두 일차식이 만나는 점까지 따져 해가 세 쌍이 되는 k를 모두 모은다.",
+    plan: "상수항이 있는 첫째 식을 인수분해하고, 한 경우는 제곱의 꼴로, 다른 경우는 판별식으로 해의 개수가 바뀌는 k를 구한 뒤 두 일차방정식을 함께 만족시키는 x, y의 값까지 따져 해가 세 쌍이 되는 k를 모두 모은다.",
     why: "해가 세 쌍이 되는 까닭이 한 경우의 중근과 두 경우에 함께 나오는 해 두 가지임을 스스로 찾고, 두 끝값 가운데 어느 것에서 세 쌍이 되는지 정해야 한다.",
     concepts: [2, 1],
     pre: [FACTOR, SUBST, DISC],
@@ -207,7 +112,7 @@ export const top20: readonly HighSpec[] = [
       [1, 3, 4, 2, 2],
       [1, 8, -3, -2, 3],
       [3, 9, -2, 3, 4],
-      [2, 4, -4, 2, 3],
+      [2, 2, -6, -4, 0],
     ] as [m: number, nn: number, b: number, p: number, under: number][],
     make(m: number, nn: number, b: number, p: number, under: number) {
       const A = m * m + nn;
@@ -226,6 +131,7 @@ export const top20: readonly HighSpec[] = [
       const k3w = p * p + nn * y3w * y3w;
       const k3m = p * p + nn * (p - b) * (p - b);
       const k3n = p * p + y3 * y3;
+      const k3s = y3 * y3 + nn * p * p;
       // 잘못 구한 만나는 점의 k가 끝값과 같으면 그 풀이의 답이 곱으로 갈리지 않으므로 오답에 쓰지 않는다.
       const apart = (v: number) => (v === hi || v === lo || v === k3 ? Number.NaN : v);
       const lineT = linT(m, b, "y");
@@ -247,7 +153,7 @@ export const top20: readonly HighSpec[] = [
           `첫째 식의 좌변을 인수분해하면 $(${linT(1, -p)})(x${tm(-m, "y")}${tm(-b, "")})=0$이므로 $x=${p}$ 또는 $x=${lineT}$이다.`,
           `$x=${p}$이면 $${times1(nn, "y^2")}=k-${p * p}$이므로 이 경우의 해는 $k>${k1}$일 때 두 쌍, $k=${k1}$일 때 $(${p}, 0)$ 한 쌍이고, $k<${k1}$일 때 없다.`,
           `$x=${lineT}$를 둘째 식에 대입하면 $${A}y^2${tm(2 * m * b, "y")}+${b * b}-k=0$이고, 판별식을 $D$라 하면 $D=${(2 * m * b) ** 2}-${4 * A}(${b * b}-k)=${4 * A}k-${4 * nn * b * b}$이다. 이 경우의 해는 $k>${k2}$일 때 두 쌍, $k=${k2}$일 때 한 쌍이고, $k<${k2}$일 때 없다.`,
-          `두 경우에 함께 나오는 해는 두 일차식이 만나는 점 $${shared}$이고, 이 점을 둘째 식에 넣으면 $k=${k3}$이다.`,
+          `두 경우에 함께 나오는 해는 두 일차방정식을 함께 만족시키는 $${shared}$이고, 이것을 둘째 식에 넣으면 $k=${k3}$이다.`,
           `$k=${hi}$일 때 한 쌍으로 나오는 해 $${tangent}$는 다른 경우의 해가 아니므로, 해의 개수는 $k<${lo}$일 때 $0$, $k=${lo}$일 때 $1$, $${lo}<k<${hi}$일 때 $2$, $k=${hi}$일 때 $3$, $k>${hi}$일 때 $4$이다. 다만 $k=${k3}$일 때는 $${shared}$가 겹쳐 $3$이다.`,
           `따라서 해가 오직 세 쌍인 $k$의 값은 $${hi}$, $${k3}$이고, 그 곱은 $${ans}$이다.`,
         ],
@@ -257,11 +163,16 @@ export const top20: readonly HighSpec[] = [
             [hi, `두 경우에 함께 나오는 해를 두 번 세어 $k=${k3}$인 경우를 빠뜨렸다.`],
             [lo * k3, `해가 세 쌍이 되는 끝값을 큰 값 $${hi}$ 대신 작은 값 $${lo}$로 골랐다.`],
             [lo * hi * k3, `해의 개수가 바뀌는 $k$의 값 $${lo}$, $${hi}$, $${k3}$을 모두 곱했다.`],
-            [hi * apart(k3w), `두 일차식이 만나는 점의 $y$의 값을 구할 때 상수항의 부호를 잘못 옮겨 $k=${ft(k3w)}$을 얻었다.`],
-            [hi * apart(k3n), `두 일차식이 만나는 점을 둘째 식에 넣을 때 $y^2$의 계수 $${nn}$을 빠뜨려 $k=${ft(k3n)}$을 얻었다.`],
+            [hi * apart(k3w), `두 일차방정식을 함께 만족시키는 $y$의 값을 구할 때 상수항의 부호를 잘못 옮겨 $k=${ft(k3w)}$을 얻었다.`],
+            [hi * apart(k3n), `두 일차방정식을 함께 만족시키는 해를 둘째 식에 넣을 때 $y^2$의 계수 $${nn}$을 빠뜨려 $k=${ft(k3n)}$을 얻었다.`],
+            [
+              // 보기는 정수로 맞춘다.
+              Number.isInteger(k3s) ? hi * apart(k3s) : Number.NaN,
+              `두 일차방정식을 함께 만족시키는 해를 둘째 식에 넣을 때 $x$와 $y$의 값을 바꾸어 넣어 $k=${ft(k3s)}$을 얻었다.`,
+            ],
             [
               Math.abs(m) === 1 ? Number.NaN : hi * apart(k3m),
-              `두 일차식이 만나는 점의 $y$의 값을 구할 때 $${m}$로 나누지 않아 $k=${k3m}$을 얻었다.`,
+              `두 일차방정식을 함께 만족시키는 $y$의 값을 구할 때 $${m}$로 나누지 않아 $k=${k3m}$을 얻었다.`,
             ],
           ],
           under,
@@ -289,22 +200,26 @@ export const top20: readonly HighSpec[] = [
     why: "보기마다 두 경우를 함께 따져야 하고, 두 경우에 함께 나오는 해와 경우마다 y의 값이 x의 값의 몇 배인지를 스스로 살펴야 한다.",
     concepts: [2, 1],
     pre: [FACTOR, SUBST, DISC, VIETA],
-    prompt: boxes.map(
-      ([keys]) =>
-        `연립방정식 $${cases(FIRST, SECOND)}$에 대한 <보기>의 설명 가운데 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이고, 해는 $x$, $y$가 모두 실수인 것만 생각한다.)\n\n<보기>\n${keys.map((k, i) => `${"ㄱㄴㄷ"[i]}. ${claims[k][0]}`).join("\n")}`,
+    prompt: JUDGE20.map(
+      ([S, keys]) =>
+        `연립방정식 $${cases(first20(S), second20(S))}$에 대한 <보기>의 설명 가운데 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이고, 해는 $x$, $y$가 모두 실수인 것만 생각한다.)\n\n<보기>\n${keys.map((k, i) => `${"ㄱㄴㄷ"[i]}. ${claim20(S, k)[0]}`).join("\n")}`,
     ),
     args: [[0], [1], [2], [3], [4]] as [form: number][],
     make(form: number) {
-      const [keys, place] = boxes[form];
-      const three = keys.map((k) => claims[k]);
-      const { answer, wrong } = judged(keys, place);
+      const [S, keys, place] = JUDGE20[form];
+      const three = keys.map((k) => claim20(S, k));
+      const { answer, wrong } = boxedAll(three, place);
       return {
-        branch: three.every((c) => c[1]) ? "모두 옳음" : "계산으로 거짓을 보임",
+        branch: three.every((c) => c[1])
+          ? "모두 옳음"
+          : three.some((c) => !c[1] && /해가 없다|쌍이다\.$/.test(c[0]))
+            ? "해의 개수를 계산으로 거짓임을 보임"
+            : "해의 합이나 세 쌍인 k로 거짓임을 보임",
         form,
         slots: [],
         answer,
         steps: [
-          "첫째 식의 좌변을 인수분해하면 $(2x+y)(x-y)=0$이므로 $y=x$ 또는 $y=-2x$이다. $y=x$를 둘째 식에 대입하면 $2x^2-6x-k=0$이고, 판별식을 $D_1$이라 하면 $D_1=36+8k$이다. $y=-2x$를 대입하면 $5x^2-6x-k=0$이고, 판별식을 $D_2$라 하면 $D_2=36+20k$이다. 두 경우 모두 $x$의 값 하나에 해가 한 쌍씩 정해지고, 두 경우에 함께 나오는 해는 $(0, 0)$뿐이다.",
+          setup20(S),
           ...three.map(
             (c, i) =>
               `${"ㄱㄴㄷ"[i]}. ${c[2]} 그러므로 ${"ㄱㄴㄷ"[i]}은 ${c[1] ? "옳다" : "옳지 않다"}.`,
@@ -315,7 +230,8 @@ export const top20: readonly HighSpec[] = [
       };
     },
     check(_, form) {
-      const ok = boxes[form][0].map((k) => holds[k]());
+      const [S, keys] = JUDGE20[form];
+      const ok = keys.map((k) => holds20(S, k));
       return res(["ㄱ", "ㄴ", "ㄷ"].filter((_c, i) => ok[i]).join(", "));
     },
   }),
@@ -325,11 +241,11 @@ export const top20: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "공통인 근이 하나인 두 이차방정식의 공통이 아닌 근으로 구하는 계수의 곱",
     ability: "calculation",
-    plan: "두 방정식을 빼서 a와 b가 다르다는 조건으로 공통인 근을 구하고, 그 근을 넣어 a+b를, 두 근의 곱에서 공통이 아닌 근을 구한 뒤 제곱의 합으로 ab를 구한다.",
-    why: "a와 b가 서로 다르다는 조건으로 공통인 근을 정하고, 공통이 아닌 근이 각각 b, a임을 근과 계수의 관계로 스스로 찾아야 한다.",
+    plan: "두 방정식을 빼서 인수분해하고, a=b이면 두 방정식이 같아져 조건에 맞지 않음을 보여 공통인 근을 정한 뒤, 그 근을 넣어 a+b를, 두 근의 곱에서 공통이 아닌 근을 구하고 제곱의 합으로 ab를 구한다.",
+    why: "뺀 식에서 a=b인 경우를 스스로 버려야 공통인 근이 정해지고, 공통이 아닌 근이 각각 b, a임을 근과 계수의 관계로 스스로 찾아야 한다.",
     concepts: [3],
     pre: [VIETA],
-    prompt: `$x$에 대한 두 이차방정식 $x^2+ax@=0$, $x^2+bx@=0$이 오직 하나의 공통인 근을 가진다. 두 방정식의 공통이 아닌 근을 각각 $\\gamma$, $\\delta$라 하면 $\\gamma^2+\\delta^2=@$이다. 상수 $a$, $b$에 대하여 $ab$의 값을 구하시오. (단, $a$, $b$는 서로 다른 실수이다.)`,
+    prompt: `$x$에 대한 두 이차방정식 $x^2+ax@=0$, $x^2+bx@=0$이 오직 하나의 공통인 근을 가진다. 두 방정식의 공통이 아닌 근을 각각 $\\gamma$, $\\delta$라 하면 $\\gamma^2+\\delta^2=@$이다. 실수인 상수 $a$, $b$에 대하여 $ab$의 값을 구하시오.`,
     args: [
       [1, 13],
       [2, 10],
@@ -350,7 +266,7 @@ export const top20: readonly HighSpec[] = [
         slots: [tm(m, "b"), tm(m, "a"), `${Q}`],
         answer: `$${P}$`,
         steps: [
-          `공통인 근을 $\\alpha$라 하면 $\\alpha^2+a\\alpha${tm(m, "b")}=0$, $\\alpha^2+b\\alpha${tm(m, "a")}=0$이다. 첫째 식에서 둘째 식을 빼면 $(a-b)\\alpha${tm(-m, "(a-b)")}=0$, 곧 $(a-b)(\\alpha${tm(-m, "")})=0$이고, $a\\ne b$이므로 $\\alpha=${m}$이다.`,
+          `공통인 근을 $\\alpha$라 하면 $\\alpha^2+a\\alpha${tm(m, "b")}=0$, $\\alpha^2+b\\alpha${tm(m, "a")}=0$이다. 첫째 식에서 둘째 식을 빼면 $(a-b)\\alpha${tm(-m, "(a-b)")}=0$, 곧 $(a-b)(\\alpha${tm(-m, "")})=0$이다. $a=b$이면 두 방정식이 같아지므로, 서로 다른 두 근을 가지면 공통인 근이 둘이고 중근을 가지면 공통이 아닌 근이 없어 조건에 맞지 않는다. 따라서 $a\\ne b$이고 $\\alpha=${m}$이다.`,
           Math.abs(m) === 1
             ? `$\\alpha=${m}$을 첫째 식에 넣으면 $${m * m}${tm(m, "a")}${tm(m, "b")}=0$, 곧 $a+b=${-m}$이다.`
             : `$\\alpha=${m}$을 첫째 식에 넣으면 $${m * m}${tm(m, "a")}${tm(m, "b")}=0$이고, 양변을 $${m}$로 나누면 $a+b=${-m}$이다.`,
@@ -367,7 +283,8 @@ export const top20: readonly HighSpec[] = [
       };
       const [m, m2, Q] = [read(s1), read(s2), Number(s3)];
       need(m === m2 && m !== 0, "두 식의 상수항의 꼴이 맞지 않습니다.");
-      // 공통인 근이 m 이면 a+b=-m 이고, 공통이 아닌 근은 b, a 이다.
+      // a=b 이면 두 방정식이 같아 공통인 근이 둘이거나 공통이 아닌 근이 없다. 그러므로 a≠b 이고,
+      // 두 식의 차 (a-b)(x-m)=0 에서 공통인 근은 m 이다. 그러면 a+b=-m 이고, 공통이 아닌 근은 b, a 이다.
       const P = (m * m - Q) / 2;
       const d = m * m - 4 * P;
       need(d > 0, "서로 다른 실수 a, b가 없습니다.");
@@ -394,15 +311,15 @@ export const top20: readonly HighSpec[] = [
     title: "해가 세 쌍이 되는 가장 작은 상수에서 해의 x+y의 값의 합",
     ability: "reasoning",
     plan: "인수분해한 두 경우마다 x에 대한 이차방정식의 판별식으로 해의 개수가 바뀌는 k를 구하고, 원점이 두 경우에 함께 나오는 k까지 견주어 해가 세 쌍인 가장 작은 k를 정한 뒤 그때의 해마다 x+y를 x의 식으로 나타내어 더한다.",
-    why: "해가 세 쌍이 되는 두 까닭을 모두 찾아 크기를 견주어야 하고, 두 경우의 중근이 같은 k에서 생기면 세 쌍이 되지 않는다는 것까지 따져야 한다.",
+    why: "해가 세 쌍이 되는 두 까닭(한 경우의 중근, 두 경우에 함께 나오는 원점)을 모두 찾아 크기를 견주어야 하고, 그때의 해를 두 경우에서 모아 x+y를 근과 계수의 관계로 더해야 한다.",
     concepts: [2],
     pre: [FACTOR, SUBST, DISC, VIETA],
     prompt: `연립방정식 $${SYSTEM}$에서 $x$, $y$가 모두 실수인 해가 오직 세 쌍이 되도록 하는 실수 $k$의 값 가운데 가장 작은 값을 $m$이라 하자. $k=m$일 때 세 쌍의 해 $(x, y)$마다 $x+y$의 값을 구하여 모두 더한 값을 구하시오.`,
     args: [
       [1, -3, -20],
-      [2, -2, -5],
+      [-3, -2, 10],
       [1, 2, 10],
-      [1, -1, 4],
+      [-2, 1, -10],
       [-3, 2, -12],
     ] as [c: number, d: number, qq: number][],
     make(c: number, d: number, qq: number) {
@@ -411,6 +328,8 @@ export const top20: readonly HighSpec[] = [
       const caseT = (cc: number, A: number) =>
         `$y=${times1(cc, "x")}$를 둘째 식에 대입하면 $${A}x^2${tm(qq, "x")}-k=0$이고, 판별식은 $${qq * qq}+${4 * A}k$이다. 이 경우의 해는 $k>${tT(A)}$일 때 두 쌍, $k=${tT(A)}$일 때 한 쌍이고, $k<${tT(A)}$일 때 없다.`;
       const twin = Ac === Ad;
+      // 두 경우의 끝값이 같으면 세 쌍인 k가 0 하나뿐이어서 «가장 작은 값»을 묻는 발문과 맞지 않는다.
+      need(!twin, "두 경우의 끝값이 같습니다.");
       const [big, small] = Ac > Ad ? [Ac, Ad] : [Ad, Ac];
       const [cBig, cSmall] = Ac > Ad ? [c, d] : [d, c];
       const [hiT, loT] = [tT(big), tT(small)];
@@ -437,14 +356,14 @@ export const top20: readonly HighSpec[] = [
         ? `$k=0$일 때 두 경우의 식은 모두 $${Ac}x^2${tm(qq, "x")}=0$이므로 $x=0$ 또는 $x=${frac(-qq, Ac)}$이다. $(0, 0)$은 한 번만 세므로 세 쌍의 해는 $(0, 0)$, $${point(-qq, Ac, c)}$, $${point(-qq, Ac, d)}$이고, $x+y$의 값은 각각 $0$, $${at(-qq, Ac, 1 + c)}$, $${at(-qq, Ac, 1 + d)}$이다. 따라서 구하는 값은 $${ans}$이다.`
         : `$k=${hiT}$일 때 $y=${times1(cBig, "x")}$인 경우의 중근은 $x=${frac(-qq, 2 * big)}$이므로 이 경우의 해는 $${point(-qq, 2 * big, cBig)}$이고 $x+y=${at(-qq, 2 * big, 1 + cBig)}$이다. $y=${times1(cSmall, "x")}$인 경우의 두 해에서 $x+y=${times1(1 + cSmall, "x")}$이고 두 근의 합이 $${frac(-qq, small)}$이므로, 두 해의 $x+y$의 값의 합은 $${at(-qq, small, 1 + cSmall)}$이다. 따라서 구하는 값은 $${at(-qq, 2 * big, 1 + cBig)}+${wrapFrac(-qq * (1 + cSmall), small)}=${ans}$이다.`;
       return {
-        branch: twin ? "두 경우의 끝값이 같음" : "두 경우의 끝값이 다름",
+        branch: c * d > 0 ? "두 기울기의 부호가 같음" : "두 기울기의 부호가 다름",
         slots: [`${xy(productOf(c, d))}=0`, `x^2+y^2${tm(qq, "x")}=k`],
         answer: `$${ans}$`,
         steps: [
           `첫째 식의 좌변을 인수분해하면 $(${lineOf(c)})(${lineOf(d)})=0$이므로 $y=${times1(c, "x")}$ 또는 $y=${times1(d, "x")}$이다.`,
           caseT(c, Ac),
           caseT(d, Ad),
-          "두 일차식이 만나는 점은 $(0, 0)$뿐이고, 이것은 $k=0$일 때 두 경우에 함께 나오는 해이다.",
+          "두 일차방정식을 함께 만족시키는 $x$, $y$의 값은 $x=0$, $y=0$뿐이고, $(0, 0)$은 $k=0$일 때 두 경우에 함께 나오는 해이다.",
           counts,
           sumT,
         ],
@@ -467,7 +386,7 @@ export const top20: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "원점을 지나지 않는 일차식이 든 연립방정식의 해가 오직 두 쌍이 되는 상수의 범위",
     ability: "reasoning",
-    plan: "첫째 식을 상수항이 있는 일차식과 없는 일차식의 곱으로 인수분해하고, 경우마다 해의 개수가 바뀌는 k를 구한 뒤 두 일차식이 만나는 점까지 따져 해의 개수가 2인 k의 범위를 모은다.",
+    plan: "첫째 식을 상수항이 있는 일차식과 없는 일차식의 곱으로 인수분해하고, 경우마다 해의 개수가 바뀌는 k를 구한 뒤 두 일차방정식을 함께 만족시키는 x, y의 값까지 따져 해의 개수가 2인 k의 범위를 모은다.",
     why: "한 경우는 k의 부호로, 다른 경우는 판별식으로 해의 개수가 갈리므로 두 경우의 개수를 더해 2가 되는 짝을 스스로 찾고, 두 경우에 함께 나오는 해가 범위에 드는지도 살펴야 한다.",
     concepts: [2, 1],
     pre: [FACTOR, SUBST, DISC],
@@ -518,10 +437,10 @@ export const top20: readonly HighSpec[] = [
           ],
           `$D$는 $k$가 커질수록 커지므로 이 경우의 해는 $k>${t}$일 때 두 쌍, $k=${t}$일 때 한 쌍, $k<${t}$일 때 없다.`,
           [
-            `두 일차식이 만나는 점 $${meet}$은 $k=${k3}$일 때 두 경우에 함께 나오는 해이므로, 그때 해는 네 쌍이 아니라 세 쌍이다.`,
-            "만나는 점은 구했으나 그 해가 두 번 세어지는 것을 따지지 않았다.",
+            `두 일차방정식을 함께 만족시키는 $${meet}$은 $k=${k3}$일 때 두 경우에 함께 나오는 해이므로, 그때 해는 네 쌍이 아니라 세 쌍이다.`,
+            "두 일차방정식을 함께 만족시키는 해는 구했으나 그 해가 두 번 세어지는 것을 따지지 않았다.",
             "두 경우의 해의 개수를 표로 나란히 적어 더해도 된다.",
-            `두 일차식이 만나는 점의 $k=${ft(k3)}$을 끝값으로 써서 $0<k<${ft(k3)}$로 답했다.`,
+            `두 경우에 함께 나오는 해가 생기는 $k=${ft(k3)}$을 끝값으로 써서 $0<k<${ft(k3)}$로 답했다.`,
           ],
           `두 경우의 해의 개수를 더하면 $k<0$일 때 $0$, $k=0$일 때 $1$, $0<k<${t}$일 때 $2$, $k=${t}$일 때 $3$이고, $k>${t}$일 때 $k=${k3}$이면 $3$, 아니면 $4$이다.`,
           `따라서 해가 오직 두 쌍이 되도록 하는 $k$의 값의 범위는 ${answer}이다.`,

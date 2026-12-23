@@ -19,6 +19,7 @@ import {
   pts,
   putY,
   quadIn,
+  pt,
   settle,
   sgn,
   slips,
@@ -217,7 +218,7 @@ export const deep21: readonly HighSpec[] = [
           `두 식의 이차항이 같으므로 첫째 식에서 둘째 식을 빼면 $k$도 없어져 $${xy([0, 0, 0, al, 1, 0])}=${m0}$, 곧 $y=${linT(-al, m0)}$이다.`,
           `이것을 둘째 식에 대입하여 정리하면 $${left}${tm(c0, "")}-k=0$이다.`,
           `해가 오직 한 쌍이려면 이 $x$에 대한 이차방정식이 중근을 가져야 하므로 판별식 $D=${b ? `${wrapT(`${b}`)}^2` : "0"}-4\\times ${L}\\times ${wrapT(kT(-1, c0))}=0$이다.`,
-          `따라서 $k=${ft(k)}$이고, 이때 해는 $(${ft(x0)}, ${ft(y0)})$이다.`,
+          `따라서 $k=${ft(k)}$이고, 이때 해는 $${pt(ft(x0), ft(y0))}$이다.`,
         ],
         wrong: slips(
           k,

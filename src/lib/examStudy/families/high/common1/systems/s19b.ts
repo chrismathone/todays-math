@@ -19,10 +19,12 @@ import {
   times,
 } from "../../check";
 import { spec, type HighSpec } from "../../spec";
+import { isReal, quadRoots } from "../equations/check";
 import { disc, express, reduced, side, size, tex } from "./check";
 import {
   SYSTEM,
   asFrac,
+  by,
   cases,
   discV,
   factorT,
@@ -79,22 +81,22 @@ export const deepLow: readonly HighSpec[] = [
     key: "extreme-constant-for-real-pairs",
     format: "객관식",
     difficulty: "심화하",
-    title: "실수인 해가 있도록 하는 상수의 최댓값과 최솟값",
+    title: "실수인 해가 서로 다른 두 쌍이 되도록 하는 정수 k의 최댓값과 최솟값",
     ability: "reasoning",
-    plan: "y를 소거한 x의 이차방정식이 실근을 가질 조건을 판별식으로 세워 상수의 범위를 구하고 그 끝값을 읽는다.",
-    why: "실수인 해가 있다는 조건을 x에 대한 이차방정식이 실근을 가질 조건으로 바꾸고, 중근인 경우도 넣어야 한다.",
+    plan: "y를 소거한 x의 이차방정식이 서로 다른 두 실근을 가질 조건을 판별식으로 세워 k의 범위를 구하고, 그 범위에 드는 정수 가운데 끝의 것을 고른다.",
+    why: "서로 다른 두 쌍이라는 조건에서 중근인 경우를 빼 D>0으로 세우는 것과, 범위의 끝값이 범위에 드는지 따져 정수를 고르는 것을 스스로 해야 한다.",
     concepts: [2],
     pre: [SUBST, DISC_PARAMETER],
     prompt: [
-      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것이 있도록 하는 실수 $k$의 최댓값은?`,
-      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것이 있도록 하는 실수 $k$의 최솟값은?`,
+      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것이 서로 다른 두 쌍이 되도록 하는 정수 $k$의 최댓값은?`,
+      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것이 서로 다른 두 쌍이 되도록 하는 정수 $k$의 최솟값은?`,
     ],
     args: [
-      [2, 1, 1, [1, 2, 0, 0, 4, 0], 3],
-      [1, -1, 1, [1, 2, 0, 0, -1, 0], 2],
-      [2, -1, 2, [1, -2, 0, 0, 1, 0], 3],
-      [1, 1, -2, [1, -1, 0, 1, 1, 0], 1],
-      [1, 1, 1, [1, 3, 0, 0, 1, 0], 3],
+      [2, 1, 1, [1, 2, 0, 0, 4, 0], 0],
+      [1, -1, 1, [1, 2, 0, 0, 8, 0], 3],
+      [2, -1, 2, [1, -2, 0, 0, 4, 0], 0],
+      [1, 1, -3, [1, -3, 0, -1, -5, 0], 4],
+      [1, 1, 1, [1, 3, 0, 0, 6, 0], 2],
     ] as [a: number, b: number, c: number, Q: number[], under: number][],
     make(a: number, b: number, c: number, Q: number[], under: number) {
       const [lam, mu] = solvedY(a, b, c);
@@ -104,28 +106,52 @@ export const deepLow: readonly HighSpec[] = [
       const form = P > 0 ? 1 : 0;
       const s = P > 0 ? 1 : -1;
       const word = form ? "최솟값" : "최댓값";
+      const e = 1e-9;
+      // 끝값 b에서 범위(최솟값이면 k>b, 최댓값이면 k<b)에 드는 정수 가운데 끝의 것. strict 가 아니면 끝값을 넣는다.
+      const bound = (b: number, strict = true) =>
+        form
+          ? strict
+            ? Math.floor(b + e) + 1
+            : Math.ceil(b - e)
+          : strict
+            ? Math.ceil(b - e) - 1
+            : Math.floor(b + e);
+      const ans = bound(beta);
+      const whole = Number.isInteger(Math.round(beta * 1e6) / 1e6);
+      // 첫째 식을 y에 대하여 풀 때 상수항의 부호를 잘못 옮긴 학생의 끝값.
+      const flipped = withK(...intoY(Q, lam, -mu)).beta;
       return {
-        branch: form ? "이차항의 계수가 양수" : "이차항의 계수가 음수",
+        branch: whole ? "범위의 끝값이 정수" : "범위의 끝값이 정수가 아님",
         form,
         slots: [lineEq(a, b, c), `${xy(Q)}=k`],
-        answer: asFrac(beta),
+        answer: `$${ans}$`,
         steps: [
           `첫째 식에서 $y=${lin}$이다. 이것을 둘째 식에 대입하면 $${putY(Q, lin)}=k$이고, 정리하면 $${poly}=0$이다.`,
-          `$x$, $y$가 모두 실수이려면 $x$가 실수이어야 하고, $x$가 실수이면 첫째 식에서 $y$도 실수이다. 따라서 이 $x$에 대한 이차방정식이 실근을 가지면 된다.`,
-          `판별식을 $D$라 하면 $D=${dT}=${dV}$이다. 실근을 가지려면 $D\\ge 0$이어야 하므로 $${dV}\\ge 0$, 곧 $k${form ? "\\ge" : "\\le"} ${ft(beta)}$이다.`,
-          `$k=${ft(beta)}$이면 중근을 가지므로 실수인 해가 한 쌍 있다. 따라서 $k$의 ${word}은 $${ft(beta)}$이다.`,
+          `$x$의 값 하나에 첫째 식으로 실수 $y$가 하나씩 정해지므로, $x$, $y$가 모두 실수인 해가 서로 다른 두 쌍이려면 이 $x$에 대한 이차방정식이 서로 다른 두 실근을 가져야 한다.`,
+          `판별식을 $D$라 하면 $D=${dT}=${dV}$이고, $D>0$이어야 하므로 $${dV}>0$, 곧 $k${form ? ">" : "<"}${ft(beta)}$이다.`,
+          whole
+            ? `$k=${ft(beta)}$이면 $D=0$이라 중근을 가지므로 실수인 해가 한 쌍뿐이다. 따라서 정수 $k$의 ${word}은 $${ans}$이다.`
+            : `$${ft(beta)}$보다 ${form ? "큰 정수 가운데 가장 작은" : "작은 정수 가운데 가장 큰"} 것은 $${ans}$이므로 정수 $k$의 ${word}은 $${ans}$이다.`,
         ],
         wrong: slips(
-          beta,
+          ans,
           [
-            [C - (B * B) / P, "판별식을 $b^2-ac$로 계산했다."],
-            [-beta, "$k$를 좌변으로 옮길 때 부호를 바꾸지 않았다."],
-            [C - (B * B) / (4 * s), "판별식의 $4ac$에서 이차항의 계수를 빠뜨렸다."],
-            [-B / (2 * P), "중근일 때의 $x$의 값을 답했다."],
             [
-              C - (B * B) / (16 * P),
-              "$\\dfrac{D}{4}$를 쓰면서 $ac$ 대신 $4ac$를 그대로 두었다.",
+              bound(beta, false),
+              "중근을 가질 때도 해가 서로 다른 두 쌍이라고 보아 $D\\ge 0$으로 풀었다.",
             ],
+            [bound(C - (B * B) / P), "판별식을 (일차항의 계수)$^2-$(이차항의 계수)$\\times$(상수항)으로 계산했다."],
+            [bound(C - (B * B) / (4 * s)), "판별식을 계산할 때 이차항의 계수를 곱하지 않았다."],
+            [
+              bound(C - (B * B) / (16 * P)),
+              "$\\dfrac{D}{4}$를 쓰면서 일차항의 계수를 반으로 나누고도 상수항 쪽의 $4$를 그대로 두었다.",
+            ],
+            [
+              mu === 0 ? Number.NaN : bound(flipped),
+              `첫째 식을 $y$에 대하여 풀 때 상수항의 부호를 잘못 옮겨 $y=${linT(lam, -mu)}$를 대입했다.`,
+            ],
+            [Math.trunc(beta), `$k${form ? ">" : "<"}${ft(beta)}$의 끝값에서 소수 부분을 버린 정수를 답했다.`],
+            [beta, `$k${form ? ">" : "<"}${ft(beta)}$의 끝값을 그대로 답했다.`],
           ],
           under,
           asFrac,
@@ -139,159 +165,175 @@ export const deepLow: readonly HighSpec[] = [
       const beta = rat(solve([D], ["k"])[0]);
       const up = size(put(D, "k", plus(beta, n(1)))) > 0;
       need(form ? up : !up, "최댓값과 최솟값이 바뀌었습니다.");
-      for (const [t, has] of [
-        [beta, true],
-        [plus(beta, n(form ? -1 : 1)), false],
+      const b0 = size(beta);
+      const ans = form ? Math.floor(b0 + 1e-9) + 1 : Math.ceil(b0 - 1e-9) - 1;
+      // 정답에서는 서로 다른 두 쌍, 그 바로 바깥의 정수에서는 두 쌍이 아니다.
+      for (const [t, two] of [
+        [ans, true],
+        [ans + (form ? -1 : 1), false],
       ] as const)
         need(
-          realPairs(put(f, "k", t), put(g, "k", t)).length > 0 === has,
-          "끝값에서 실수인 해가 맞지 않습니다.",
+          realPairs(f, put(g, "k", n(t))).length === 2 === two,
+          "끝의 정수에서 실수인 해의 개수가 맞지 않습니다.",
         );
-      return res(beta, [eq("D", D)]);
+      return res(n(ans), [eq("D", D)]);
     },
   }),
   spec({
     key: "constant-from-sum-of-x",
     format: "객관식",
     difficulty: "심화하",
-    title: "두 해의 x의 값의 합으로 정하는 일차식의 상수",
-    ability: "understanding",
-    plan: "일차식을 대입한 x의 이차방정식의 두 근의 합을 상수의 식으로 쓰고 주어진 합과 같게 놓은 뒤, 그때 서로 다른 두 실근인지 판별식으로 확인한다.",
-    why: "상수가 든 이차방정식에서 근과 계수의 관계를 쓰고, 구한 값이 실수인 두 해의 조건을 만족시키는지 되짚어야 한다.",
-    concepts: [3, 4],
-    pre: [SUBST, VIETA_COEF],
-    idle: {
-      slots: [2],
-      why: "둘째 식의 우변은 두 근의 합에 들지 않고, 두 근이 서로 다른 실수인지만 정한다.",
-    },
-    prompt: `연립방정식 $${cases("@", "@=@")}$의 해가 $x$, $y$가 모두 실수인 서로 다른 두 쌍이고, 두 쌍의 $x$의 값의 합이 $@$일 때, 상수 $a$의 값은?`,
+    title: "두 해의 x의 값의 곱으로 정하는 일차식의 상수",
+    ability: "reasoning",
+    plan: "일차식을 대입한 x의 이차방정식의 두 근의 곱을 상수의 식으로 써서 주어진 곱과 같게 놓고, 나온 두 값마다 판별식으로 서로 다른 두 실근인지 확인하여 하나를 버린다.",
+    why: "두 근의 곱에서 상수의 제곱이 나와 후보가 둘이 되고, 그 가운데 실수인 해가 두 쌍이 되지 않는 것을 판별식으로 찾아 버려야 한다.",
+    concepts: [2, 3, 4],
+    pre: [SUBST, VIETA_COEF, DISC_PARAMETER],
+    prompt: `연립방정식 $${cases("@", "@=@")}$의 해가 $x$, $y$가 모두 실수인 서로 다른 두 쌍이고, 두 쌍의 $x$의 값의 곱이 $@$일 때, 상수 $a$의 값은?`,
     args: [
-      [-2, [1, 2, 2, 1, 0, 0], 3, -5, 1],
-      [-1, [1, 3, -1, 0, 0, 0], 2, 5, 3],
-      [2, [1, 1, 1, 3, 0, 0], 2, -4, 4],
-      [1, [1, -2, -1, -2, 0, 0], -2, -3, 2],
-      [-3, [1, -2, -1, 0, 0, 0], -6, -2, 0],
-    ] as [m: number, Q: number[], r: number, s: number, under: number][],
-    make(m: number, Q: number[], r: number, s: number, under: number) {
-      const [, b, c, d] = Q;
+      [-1, [1, -2, 1, 0, -4, 0], -4, 4, 4],
+      [-1, [1, -3, 1, 0, 5, 0], -6, 6, 1],
+      [-2, [1, 3, 2, 0, 4, 0], -3, 3, 3],
+      [-1, [1, -3, 1, 0, 3, 0], -1, 1, 0],
+      [-2, [1, 2, 1, 0, -3, 0], -7, 11, 0],
+    ] as [m: number, Q: number[], r: number, p: number, under: number][],
+    make(m: number, Q: number[], r: number, p: number, under: number) {
+      const [, b, c, , e] = Q;
       const A = 1 + b * m + c * m * m;
       const L = b + 2 * c * m;
-      const a = (-s * A - d) / L;
-      need(Number.isInteger(a) && a !== 0, "상수가 0이 아닌 정수가 아닙니다.");
-      const sg = A > 0 ? 1 : -1;
-      const [A1, L1, d1, c1, r1] = [sg * A, sg * L, sg * d, sg * c, -sg * r];
-      const xPart = d1
-        ? `${L1 > 0 ? "+" : "-"}(${linT(Math.abs(L1), Math.sign(L1) * d1, "a")})x`
-        : `${L1 > 0 ? "+" : "-"}${times1(Math.abs(L1), "a")}x`;
-      const cPart = `${c1 > 0 ? "+" : "-"}${times1(Math.abs(c1), "a^2")}${r1 ? sgn(r1) : ""}`;
-      const poly = `${times1(A1, "x^2")}${xPart}${cPart}`;
-      // 두 근의 합 -(L1 a + d1)/A1 을 약분한다.
-      const gcd = (u: number, v: number): number => (v ? gcd(v, u % v) : Math.abs(u));
-      const g = gcd(gcd(L1, d1), A1);
-      const [Lg, dg, Ag] = [L1 / g, d1 / g, A1 / g];
-      const top = linT(-Lg, -dg, "a");
-      const sumT =
-        Ag === 1
-          ? top
-          : -Lg > 0
-            ? `\\dfrac{${top}}{${Ag}}`
-            : `-\\dfrac{${linT(Lg, dg, "a")}}{${Ag}}`;
-      const cs = [A1, L1 * a + d1, c1 * a * a + r1];
-      const D = cs[1] * cs[1] - 4 * cs[0] * cs[2];
-      need(D > 0, "서로 다른 두 실근이 아닙니다.");
+      need(A > 0 && c !== 0 && e !== 0 && r !== 0, "정리한 식의 꼴이 맞지 않습니다.");
+      // 정리한 식: A x^2 + (L a + e m) x + (c a^2 + e a - r) = 0
+      const D = (v: number) => (L * v + e * m) ** 2 - 4 * A * (c * v * v + e * v - r);
+      /** c a^2 + e a = rhs 의 정수인 두 근 */
+      const pair = (rhs: number, ee = e) => {
+        const d = ee * ee + 4 * c * rhs;
+        const s = Math.round(Math.sqrt(Math.max(d, 0)));
+        if (d <= 0 || s * s !== d) return [];
+        return [(-ee - s) / (2 * c), (-ee + s) / (2 * c)].filter((v) => Number.isInteger(v));
+      };
+      const cand = pair(r + p * A);
+      need(cand.length === 2, "a의 두 값이 정수가 아닙니다.");
+      const good = cand.filter((v) => D(v) > 0);
+      need(good.length === 1, "서로 다른 두 쌍이 되는 a가 하나가 아닙니다.");
+      const [a] = good;
+      const bad = cand.find((v) => v !== a)!;
+      need(D(bad) < 0, "버리는 값에서 판별식이 음수가 아닙니다.");
+      const [lo, hi] = [...cand].sort((u, v) => u - v);
+      const xPart = `${L > 0 ? "+" : "-"}(${linT(Math.abs(L), Math.sign(L) * e * m, "a")})x`;
+      const cT = quadIn([c, e, -r], "a");
+      const poly = `${times1(A, "x^2")}${xPart}${c > 0 ? "+" : ""}${cT}`;
+      const csOf = (v: number) => [A, L * v + e * m, c * v * v + e * v - r] as [number, number, number];
+      const prodT = A === 1 ? cT : `\\dfrac{${cT}}{${A}}`;
+      const aEq = [c, e, -(r + p * A)] as [number, number, number];
       const lin = `${times1(m, "x")}+a`;
+      /** 잘못 세운 a의 방정식에서 판별식으로 하나를 고른 것 */
+      const pick = (rhs: number, ee = e) => {
+        const live = pair(rhs, ee).filter((w) => D(w) > 0);
+        return live.length === 1 ? live[0] : NaN;
+      };
       return {
-        branch: d ? "x의 일차항이 있는 이차식" : "이차항만 있는 이차식",
-        slots: [`y=${lin}`, xy(Q), r, s],
+        branch: a > bad ? "큰 값을 남김" : "작은 값을 남김",
+        slots: [`y=${lin}`, xy(Q), r, p],
         answer: `$${a}$`,
         steps: [
           `첫째 식을 둘째 식에 대입하면 $${putY(Q, lin)}=${r}$이고, 정리하면 $${poly}=0$이다.`,
-          `이 이차방정식의 두 근이 두 해의 $x$의 값이므로, 근과 계수의 관계에서 그 합은 $${sumT}$이다.`,
-          Ag === 1
-            ? `$${sumT}=${s}$이므로 $a=${a}$이다.`
-            : `$${sumT}=${s}$에서 $${top}=${s * Ag}$이므로 $a=${a}$이다.`,
-          `$a=${a}$이면 이 이차방정식은 $${quadIn(cs as [number, number, number])}=0$이고, 판별식이 $${discV(cs)}$로 양수이므로 서로 다른 두 실근을 가진다. 각 근에 첫째 식으로 실수 $y$가 하나씩 정해지므로 조건을 만족시킨다.`,
+          `이 이차방정식의 두 근이 두 해의 $x$의 값이므로, 근과 계수의 관계에서 그 곱은 $${prodT}$이다. $${prodT}=${p}$에서 $${quadIn(aEq, "a")}=0$, 곧 $${factorT(aEq, "a")}=0$이므로 $a=${lo}$ 또는 $a=${hi}$이다.`,
+          `$a=${a}$이면 이 이차방정식은 $${quadIn(csOf(a))}=0$이고, 판별식이 $${discV(csOf(a))}$로 양수이므로 서로 다른 두 실근을 가진다. 각 근에 첫째 식으로 실수 $y$가 하나씩 정해지므로 조건을 만족시킨다.`,
+          `$a=${bad}$이면 이 이차방정식은 $${quadIn(csOf(bad))}=0$이고, 판별식이 $${discV(csOf(bad))}$로 음수이므로 실근이 없어 조건에 맞지 않는다.`,
           `따라서 $a=${a}$이다.`,
         ],
         wrong: slips(
           a,
           [
-            [(s * A - d) / L, "두 근의 합을 $\\dfrac{b}{a}$로 써서 부호가 반대로 나왔다."],
-            [(-s - d1) / L1, "두 근의 합을 구할 때 이차항의 계수로 나누지 않았다."],
-            [(-s * A - d) / (b + c * m), `$(${times1(m, "x")}+a)^2$을 전개할 때 가운데 항의 $2$를 빠뜨렸다.`],
-            [(-s * A - d) / (2 * c * m), "$xy$에 대입할 때 $x$와 $a$를 곱한 항을 빠뜨렸다."],
-            [(-s * (1 + b * m) - d) / L, `$(${times1(m, "x")}+a)^2$에서 나오는 이차항을 빠뜨렸다.`],
+            [bad, `$a$의 두 값 가운데 판별식으로 확인하지 않고 $a=${bad}$를 골랐다.`],
+            [pick(r + p), "두 근의 곱을 상수항 그대로 놓아 이차항의 계수로 나누지 않았다."],
+            [pick(r - p * A), "두 근의 곱의 부호를 반대로 썼다."],
+            [(-p * A - e * m) / L, "두 근의 곱을 써야 할 자리에 두 근의 합의 식을 썼다."],
+            [pick(r + p * A, -e), `상수항을 정리할 때 $${times1(e, "a")}$의 부호를 반대로 썼다.`],
+            [pick(p * A - r), `우변의 $${r}$을 좌변으로 옮길 때 부호를 바꾸지 않았다.`],
           ],
           under,
           asFrac,
         ),
       };
     },
-    check([a, lhs, r, s]) {
+    check([a, lhs, r, p]) {
       const [f, g] = split(a, `${lhs}=${r}`);
       const [, value] = express(f, "y");
       const poly = put(g, "y", value);
-      const [A2, B1] = [2, 1].map((e) => coef(poly, "x", e));
-      const [av] = solve([plus(B1, times(A2, E(s)))], ["a"]);
-      const at = put(poly, "a", rat(av));
-      need(size(disc(at, "x")) > 0, "서로 다른 두 실근이 아닙니다.");
-      return res(rat(av), [eq("a", av)]);
+      const [A2, C0] = [2, 0].map((e) => coef(poly, "x", e));
+      // 두 근의 곱 C0/A2 = p 에서 나온 a 의 두 값 가운데 서로 다른 두 실근이 되는 것
+      const cands = quadRoots(minus(C0, times(E(p), A2)), "a").filter(isReal);
+      need(cands.length === 2, "a의 후보가 두 개가 아닙니다.");
+      const live = cands.filter((v) => size(disc(put(poly, "a", v), "x")) > 0);
+      need(live.length === 1, "서로 다른 두 쌍이 되는 a가 하나가 아닙니다.");
+      const [av] = live;
+      return res(av, [...cands.map((v) => eq("a", v))], [eq("a", av)]);
     },
   }),
   spec({
     key: "two-squares-by-side-relation",
     format: "단답형",
     difficulty: "심화하",
-    title: "한 변의 길이 사이의 관계와 넓이의 합으로 구하는 두 정사각형의 넓이의 차",
+    title: "한 변의 길이 사이의 관계와 넓이의 차로 구하는 두 정사각형",
     ability: "problem_solving",
-    plan: "두 정사각형의 한 변의 길이를 문자로 놓아 일차 관계와 넓이의 합을 연립하고, 길이가 양수가 아닌 해를 버린다.",
-    why: "문장에서 일차식과 이차식을 세우고 음수인 근을 버리는 것을 스스로 해야 한다.",
+    plan: "두 정사각형의 한 변의 길이를 문자로 놓아 일차 관계와 넓이의 차를 연립하고, 작은 정사각형의 길이가 둘 다 양수로 나오면 큰 정사각형의 길이까지 따져 하나를 버린다.",
+    why: "작은 정사각형의 한 변의 길이로 나온 두 값이 모두 양수라 그것만으로는 고를 수 없고, 큰 정사각형의 길이가 음수가 되는 쪽을 찾아 버려야 한다.",
     concepts: [1, 5],
     pre: [SUBST, FACTOR],
     prompt: [
-      `두 정사각형이 있다. 큰 정사각형의 한 변의 길이는 작은 정사각형의 한 변의 길이의 $@$배보다 $@$만큼 짧고, 두 정사각형의 넓이의 합은 $@$이다. 두 정사각형의 넓이의 차를 구하시오.`,
-      `두 정사각형이 있다. 큰 정사각형의 한 변의 길이는 작은 정사각형의 한 변의 길이의 $@$배보다 $@$만큼 길고, 두 정사각형의 넓이의 합은 $@$이다. 두 정사각형의 넓이의 차를 구하시오.`,
+      `두 정사각형이 있다. 큰 정사각형의 한 변의 길이는 작은 정사각형의 한 변의 길이의 $@$배보다 $@$만큼 짧고, 두 정사각형의 넓이의 차는 $@$이다. 두 정사각형의 넓이의 합을 구하시오.`,
+      `두 정사각형이 있다. 큰 정사각형의 한 변의 길이는 작은 정사각형의 한 변의 길이의 $@$배보다 $@$만큼 짧고, 두 정사각형의 넓이의 차는 $@$이다. 두 정사각형의 둘레의 길이의 합을 구하시오.`,
     ],
     args: [
-      [2, 1, 157, 0],
-      [3, 2, 58, 0],
-      [2, 3, 194, 1],
-      [3, 1, 53, 1],
-      [3, 4, 34, 0],
+      [2, 6, 15, 0],
+      [3, 8, 24, 1],
+      [2, 9, 21, 0],
+      [3, 10, 28, 1],
+      [4, 15, 45, 0],
     ] as [k: number, j: number, S: number, form: number][],
     make(k: number, j: number, S: number, form: number) {
-      const t = form ? j : -j;
-      const [text, cs] = settle([k * k + 1, 2 * k * t, t * t - S], "y");
+      const [text, cs] = settle([k * k - 1, -2 * k * j, j * j - S], "y");
       const roots = rootsOf(cs).map(([u, v]) => u / v);
-      const good = roots.filter((v) => v > 0 && k * v + t > v);
+      need(roots.length === 2 && roots.every((v) => v > 0), "작은 정사각형의 길이가 둘 다 양수가 아닙니다.");
+      const good = roots.filter((v) => k * v - j > v);
       need(good.length === 1, "길이가 맞는 해가 하나가 아닙니다.");
       const [y] = good;
       const [bad] = roots.filter((v) => v !== y);
-      need(bad < 0, "버리는 근이 음수가 아닙니다.");
-      const x = k * y + t;
-      const rel = linT(k, t, "y");
+      const xb = k * bad - j;
+      need(xb < 0, "버리는 쪽에서 큰 정사각형의 길이가 음수가 아닙니다.");
+      const x = k * y - j;
+      const rel = linT(k, -j, "y");
+      const answer = form ? 4 * (x + y) : x * x + y * y;
       return {
-        branch: form ? "몇 배보다 긺" : "몇 배보다 짧음",
+        branch: Number.isInteger(bad) ? "버리는 근이 정수" : "버리는 근이 분수",
         form,
         slots: [k, j, S],
-        answer: `$${x * x - y * y}$`,
+        answer: `$${answer}$`,
         steps: [
-          `작은 정사각형의 한 변의 길이를 $y$, 큰 정사각형의 한 변의 길이를 $x$라 하면 $x=${rel}$이고, 넓이의 합에서 $x^2+y^2=${S}$이다.`,
-          `첫째 식을 둘째 식에 대입하면 $(${rel})^2+y^2=${S}$이고, 정리하면 ${text}이다.`,
-          `좌변을 인수분해하면 $${factorT(cs, "y")}=0$이므로 ${rootsT(cs, "y")}이다. 길이는 양수이므로 $y=${ft(bad)}$은 버리고 $y=${y}$이며, 이때 $x=${x}$이다.`,
-          `따라서 두 정사각형의 넓이의 차는 $${x}^2-${y}^2=${x * x}-${y * y}=${x * x - y * y}$이다.`,
+          `작은 정사각형의 한 변의 길이를 $y$, 큰 정사각형의 한 변의 길이를 $x$라 하면 $x=${rel}$이고, 넓이의 차에서 $x^2-y^2=${S}$이다.`,
+          `첫째 식을 둘째 식에 대입하면 $(${rel})^2-y^2=${S}$이고, 정리하면 ${text}이다.`,
+          `좌변을 인수분해하면 $${factorT(cs, "y")}=0$이므로 ${rootsT(cs, "y")}이다. 두 값이 모두 양수이지만, $y=${ft(bad)}$이면 $x=${by(k, ft(bad))}-${j}=${ft(xb)}$로 음수가 되어 길이가 될 수 없다.`,
+          `$y=${y}$이면 $x=${x}$이고, $x>y>0$이므로 조건에 맞는다.`,
+          form
+            ? `따라서 두 정사각형의 둘레의 길이의 합은 $4\\times ${x}+4\\times ${y}=${answer}$이다.`
+            : `따라서 두 정사각형의 넓이의 합은 $${x}^2+${y}^2=${x * x}+${y * y}=${answer}$이다.`,
         ],
       };
     },
     check([k, j, S], form) {
-      const f = side(`x=${k}y${form ? "+" : "-"}${j}`);
-      const g = side(`x^2+y^2=${S}`);
-      const pairs = realPairs(f, g).filter(
-        ([x, y]) => size(y) > 0 && size(x) > size(y),
-      );
+      const f = side(`x=${k}y-${j}`);
+      const g = side(`x^2-y^2=${S}`);
+      const all = realPairs(f, g);
+      need(all.filter(([, y]) => size(y) > 0).length === 2, "작은 정사각형의 길이가 둘 다 양수가 아닙니다.");
+      const pairs = all.filter(([x, y]) => size(y) > 0 && size(x) > size(y));
       need(pairs.length === 1, "큰 정사각형과 작은 정사각형이 하나로 정해지지 않습니다.");
       const [[x, y]] = pairs;
-      return res(minus(times(x, x), times(y, y)), [eq("y", y), eq("x", x)]);
+      return res(
+        form ? times(n(4), plus(x, y)) : plus(times(x, x), times(y, y)),
+        [...all.map(([, v]) => eq("y", v))],
+        [eq("y", y), eq("x", x)],
+      );
     },
   }),
   spec({
@@ -482,6 +524,22 @@ export const deepLow: readonly HighSpec[] = [
         (v, i) => `$k${["<", "=", ">"][i]}${beta}$이면 $${v}$개`,
       );
       const answer = parts.join(", ");
+      // 대입한 식을 전개하다 생기는 실수 가운데 경계나 방향이 실제로 달라지는 것을 흔한 오류로 쓴다.
+      const sqc = Q[2];
+      const shifts: readonly (readonly [string, number, number])[] = [
+        [`$(${lin})^2$을 전개할 때 가운데 항을 빠뜨렸다.`, -2 * sqc * m * k0, 0],
+        ...(sqc < 0
+          ? [[`$-(${lin})^2$의 괄호를 풀 때 뒤의 두 항의 부호를 바꾸지 않았다.`, -4 * sqc * m * k0, -2 * sqc * k0 * k0] as const]
+          : []),
+        [`$(${lin})^2$을 전개할 때 상수항을 빠뜨렸다.`, 0, -sqc * k0 * k0],
+      ];
+      const moves = ([, dB, dC]: readonly [string, number, number]) => {
+        if (C + dC === 0) return false;
+        const w = withK(P, B + dB, C + dC);
+        return Math.abs(w.beta - beta) > 1e-9 || w.kC > 0 !== up;
+      };
+      const slip = shifts.find(moves);
+      need(slip !== undefined, "답이 달라지는 전개의 실수가 없습니다.");
       return {
         branch: up ? "판별식이 상수와 함께 커짐" : "판별식이 상수와 함께 작아짐",
         slots: [yEq(m, k0), `${xy(Q)}=k`],
@@ -492,7 +550,7 @@ export const deepLow: readonly HighSpec[] = [
             `첫째 식을 둘째 식에 대입하면 $${putY(Q, lin)}=k$이고, 정리하면 $${poly}=0$이다.`,
             "대입은 했으나 $x$에 대한 이차방정식으로 정리하지 못했다.",
             "첫째 식을 $x$에 대하여 풀어 대입하면 $y$에 대한 이차방정식을 얻고, 그 판별식으로 조사해도 된다.",
-            `$(${lin})^2$을 전개할 때 가운데 항을 빠뜨렸다.`,
+            slip![0],
           ],
           [
             `$x$가 실수이면 첫째 식에서 $y$도 실수이므로, $x$, $y$가 모두 실수인 해의 개수는 이 이차방정식의 서로 다른 실근의 개수와 같다. 판별식을 $D$라 하면 $D=${dT}=${dV}$이다.`,

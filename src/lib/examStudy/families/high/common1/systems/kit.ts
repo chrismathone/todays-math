@@ -43,7 +43,8 @@ export const fr = (n: number, d = 1) => ratio(n, d);
 /** 음수이면 괄호로 묶는다. */
 export { wrap, sgn };
 /** 순서쌍 */
-export const pt = (x: number | string, y: number | string) => `(${x}, ${y})`;
+export const pt = (x: number | string, y: number | string) =>
+  `${x}${y}`.includes("\\dfrac") ? `\\left(${x}, ${y}\\right)` : `(${x}, ${y})`;
 /** `$(1, 2)$, $(3, -1)$` */
 export const pts = (list: readonly (readonly [number | string, number | string])[]) =>
   list.map(([x, y]) => `$${pt(x, y)}$`).join(", ");
