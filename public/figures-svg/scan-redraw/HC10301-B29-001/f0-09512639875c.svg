@@ -1,0 +1,24 @@
+<svg viewBox="0 0 206.768 127.276" xmlns="http://www.w3.org/2000/svg">
+  <rect width="206.768" height="127.276" fill="#ffffff" />
+  <g>
+    <line x1="35.4" y1="20.224" x2="154.968" y2="20.224" stroke="#111111" stroke-width="1.2" />
+    <line x1="35.4" y1="50.116" x2="154.968" y2="50.116" stroke="#111111" stroke-width="1.2" />
+    <line x1="35.4" y1="80.008" x2="154.968" y2="80.008" stroke="#111111" stroke-width="1.2" />
+    <line x1="35.4" y1="109.9" x2="154.968" y2="109.9" stroke="#111111" stroke-width="1.2" />
+    <line x1="35.4" y1="20.224" x2="35.4" y2="109.9" stroke="#111111" stroke-width="1.2" />
+    <line x1="95.184" y1="20.224" x2="95.184" y2="109.9" stroke="#111111" stroke-width="1.2" />
+    <line x1="125.076" y1="20.224" x2="125.076" y2="109.9" stroke="#111111" stroke-width="1.2" />
+    <line x1="154.968" y1="20.224" x2="154.968" y2="109.9" stroke="#111111" stroke-width="1.2" />
+  </g>
+  <g>
+    <circle cx="35.4" cy="109.9" r="2.2" fill="#111111" />
+    <circle cx="95.184" cy="50.116" r="2.2" fill="#111111" />
+    <circle cx="154.968" cy="20.224" r="2.2" fill="#111111" />
+  </g>
+  <g>
+    <text x="20.4" y="115.276" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="35.4" data-py="109.9" data-mj="집"><tspan font-style="normal">집</tspan></text>
+    <text x="67.184" y="41.916" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="15" text-anchor="middle" fill="#111111" data-px="95.184" data-py="50.116" data-mj="편의점"><tspan font-style="normal">편의점</tspan></text>
+    <text x="177.968" y="24.6" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="154.968" data-py="20.224" data-mj="학교"><tspan font-style="normal">학교</tspan></text>
+  </g>
+  <path d="M 35.4 20.824 34.8 20.824 34.8 20.224 34.8 19.975 35.151 19.624 35.4 19.624 36 19.624 36 20.224 Z M 36 109.9 36 110.5 35.4 110.5 35.151 110.5 34.8 110.148 34.8 109.9 34.8 109.3 35.4 109.3 Z M 154.368 20.224 154.368 19.624 154.968 19.624 155.216 19.624 155.568 19.975 155.568 20.224 155.568 20.824 154.968 20.824 Z M 154.968 109.3 155.568 109.3 155.568 109.9 155.568 110.148 155.216 110.5 154.968 110.5 154.368 110.5 154.368 109.9 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>
