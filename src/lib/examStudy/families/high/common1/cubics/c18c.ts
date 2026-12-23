@@ -37,6 +37,10 @@ const POW = ["1", "\\omega", "\\omega^2"];
 
 /** <보기> 판단에서 학생이 실제로 저지르는 잘못: conj는 ω̄를 ω로, sign은 1+ω=ω²(부호 빠뜨림), sum은 1+ω=-ω */
 export type Slip = { conj?: boolean; sign?: boolean; sum?: boolean };
+/** 두 나머지가 ω, ω²을 가리킬 때 둘이 다른 까닭 */
+const notSame = (x: number, y: number) =>
+  x * y === 2 ? ". $\\omega$는 $0$도 $1$도 아니므로 $\\omega^2\\ne\\omega$이다" : "";
+
 export const SLIPS: readonly { flags: Slip; text: string }[] = [
   { flags: { conj: true }, text: "$\\overline{\\omega}$를 $\\omega$로 보아 $\\overline{\\omega}$의 거듭제곱과 $1+\\overline{\\omega}$를 $\\omega$의 것으로 계산했다." },
   { flags: { sign: true }, text: "$1+\\omega=\\omega^2$, $1+\\overline{\\omega}=\\omega$로 보아 $-1$의 부호를 빠뜨렸다." },
@@ -80,9 +84,9 @@ export const top18: readonly HighSpec[] = [
     args: [
       [4, 7, 9, 6, -1, 2, 5],
       [11, 7, 4, 10, 1, 3, 9],
-      [7, 8, 9, 12, 1, 4, 7],
-      [5, 4, 9, 12, -1, 8, 2],
-      [4, 11, 9, 15, 1, 2, 4],
+      [7, 8, 21, 12, 1, 4, 7],
+      [5, 4, 15, 18, -1, 8, 2],
+      [4, 11, 27, 15, 1, 2, 4],
     ] as [a: number, b: number, p: number, q: number, s: number, c: number, d: number][],
     make(a: number, b: number, p: number, q: number, s: number, c: number, d: number) {
       need(a !== 2 * b, "ㄱ의 두 변의 지수가 같습니다.");
@@ -102,10 +106,12 @@ export const top18: readonly HighSpec[] = [
       const lhs = `ㄷ. $(1+\\omega)^{${c}n}=(-\\omega^2)^{${c}n}=(-1)^{${c}n}\\omega^{${2 * c}n}$이고, $\\overline{\\omega}^{\\,${d}n}=\\omega^{${2 * d}n}$이다. 특히 $n=1$이면 좌변은 $(-1)^{${c}}\\omega^{${2 * c}}$, 우변은 $\\omega^{${2 * d}}$이고, $${cyc(2 * c).split}$, $${cyc(2 * d).split}$이므로 $\\omega^{${2 * c}}=${POW[m3(2 * c)]}$, $\\omega^{${2 * d}}=${POW[m3(2 * d)]}$이다.`;
       const third =
         c % 2
-          ? `${lhs} $(-1)^{${c}}=-1$이므로 $n=1$일 때 좌변은 $-${POW[m3(2 * c)]}$이고, 좌변의 세제곱은 $-1$, 우변의 세제곱은 $1$이므로 두 값은 다르다. 그러므로 ㄷ은 옳지 않다.`
+          ? m3(2 * c) === m3(2 * d)
+            ? `${lhs} $(-1)^{${c}}=-1$이므로 $n=1$일 때 좌변은 $-${POW[m3(2 * c)]}$, 우변은 $${POW[m3(2 * d)]}$이고, 이 둘은 다르다. 그러므로 ㄷ은 옳지 않다.`
+            : `${lhs} $(-1)^{${c}}=-1$이므로 $n=1$일 때 좌변은 $-${POW[m3(2 * c)]}$이고, 좌변의 세제곱은 $-1$, 우변의 세제곱은 $1$이므로 두 값은 다르다. 그러므로 ㄷ은 옳지 않다.`
           : m3(c - d) === 0
             ? `${lhs} $${c}$가 짝수이므로 $(-1)^{${c}n}=1$이고, $${2 * c}n-${2 * d}n=${2 * (c - d)}n$은 $3$의 배수이므로 $\\omega^{${2 * c}n}=\\omega^{${2 * d}n}$이다. 모든 자연수 $n$에 대하여 두 값이 같으므로 ㄷ은 옳다.`
-            : `${lhs} $${c}$가 짝수이므로 $(-1)^{${c}n}=1$이지만, $n=1$일 때 두 값이 다르다. 그러므로 ㄷ은 옳지 않다.`;
+            : `${lhs} $${c}$가 짝수이므로 $(-1)^{${c}n}=1$이지만, $n=1$일 때 두 값이 다르다${notSame(m3(2 * c), m3(2 * d))}. 그러므로 ㄷ은 옳지 않다.`;
       return {
         branch: c % 2 ? "ㄷ의 부호가 n에 따라 바뀜" : ok[2] ? "ㄷ이 옳음" : "ㄷ의 지수가 어긋남",
         slots: [a, b, p, q, c, d],
@@ -114,7 +120,7 @@ export const top18: readonly HighSpec[] = [
         wrong,
         steps: [
           `${CUBE_ONE} 계수가 실수이므로 $\\overline{\\omega}$도 $x^2+x+1=0$의 근이고, $\\omega\\overline{\\omega}=1$이므로 $\\overline{\\omega}=\\omega^2$이다. 또 $1+\\omega=-\\omega^2$, $1+\\overline{\\omega}=1+\\omega^2=-\\omega$이다.`,
-          `ㄱ. $\\overline{\\omega}^{\\,${b}}=\\omega^{${2 * b}}$이다. $${A.split}$, $${B2.split}$이므로 $\\omega^{${a}}=${POW[A.r]}$, $\\omega^{${2 * b}}=${POW[B2.r]}$이다. 그러므로 ㄱ은 ${said(ok[0])}.`,
+          `ㄱ. $\\overline{\\omega}^{\\,${b}}=\\omega^{${2 * b}}$이다. $${A.split}$, $${B2.split}$이므로 $\\omega^{${a}}=${POW[A.r]}$, $\\omega^{${2 * b}}=${POW[B2.r]}$이다${ok[0] ? "" : notSame(A.r, B2.r)}. 그러므로 ㄱ은 ${said(ok[0])}.`,
           `ㄴ. $(1+\\overline{\\omega})^{${p}}=(-\\omega)^{${p}}=(-1)^{${p}}\\omega^{${p}}$이고, $(-1)^{${p}}=${sp}$, $${P.split}$이므로 좌변은 $${valP}$이다. $${Q.split}$이므로 우변은 $${minus}\\omega^{${q}}=${minus}${POW[Q.r]}$이다. 그러므로 ㄴ은 ${said(ok[1])}.`,
           third,
           `옳은 것은 ${answer}이다.`,

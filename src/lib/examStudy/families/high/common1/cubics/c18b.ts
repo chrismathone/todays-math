@@ -49,6 +49,9 @@ const writable = (list: readonly (readonly [number, string])[]) =>
     for (let d = 1; d <= 60; d++) if (Math.abs(Math.round(v * d) - v * d) < 1e-9) return true;
     return false;
   });
+/** 음수가 될 수 없는 값의 오답에서 음수는 하나만 남긴다. */
+const oneNegative = (list: readonly (readonly [number, string])[]) =>
+  list.filter(([v], i) => v >= 0 || list.findIndex(([u]) => u < 0) === i);
 
 export const deeper: readonly HighSpec[] = [
   spec({
@@ -498,7 +501,11 @@ export const middle18: readonly HighSpec[] = [
         answer: `$${v}$`,
         wrong: strictPlaced(
           v,
-          writable([
+          oneNegative(writable([
+            [sq * sq + 2 * ab * ab, "$a^4+b^4=(a^2+b^2)^2-2(ab)^2$에서 $2(ab)^2$을 빼지 않고 더했다."],
+            [s ** 4 - 2 * ab * ab, `$a^2+b^2$ 대신 $(a+b)^2=${s * s}$을 넣었다.`],
+            [sq * sq - 4 * ab * ab, "$2(ab)^2$을 $(2ab)^2$으로 계산했다."],
+            [sq, "$a^2+b^2$의 값을 구하고 제곱하는 단계를 빠뜨렸다."],
             [fourth(s * s - k), `$\\omega+\\overline{\\omega}=1$로 보아 $a^2+ab+b^2=${k}$로 세웠다.`],
             [fourth((s * s - k) / 2), `가운데 항을 빠뜨려 $a^2+b^2=${k}$로 보았다.`],
             [sq * sq - 2 * ab, "$a^4+b^4=(a^2+b^2)^2-2ab$로 고쳤다."],
@@ -506,7 +513,7 @@ export const middle18: readonly HighSpec[] = [
             [sq * sq, "$a^2+b^2$의 값을 제곱한 것을 $a^4+b^4$로 보았다."],
             [fourth((k - s * s) / 3), "$a^2-ab+b^2=(a+b)^2+3ab$로 고쳤다."],
             [fourth((s * s + k) / 3), `$${s * s}-3ab=${k}$에서 $${k}$를 옮길 때 부호를 바꾸지 않아 $3ab=${s * s}+${k}$로 계산했다.`],
-          ]),
+          ])),
           place,
         ),
         steps: [
@@ -748,6 +755,10 @@ export const middle18: readonly HighSpec[] = [
         ] as [number, string][]
       ).find(([x]) => x !== v);
       need(!!conjSlip, "정답과 다른 값을 내는 잘못이 없습니다.");
+      // ω³=1로 지수를 줄이면 나머지가 1인 수(3으로 나눈)를 센다. 그 개수가 정답과 같으면 그 잘못은 쓰지 않는다.
+      const byThree = N >= 1 ? Math.floor((N - 1) / 3) + 1 : 0;
+      // 나머지 1만 남기는 잘못(켤레를 빠뜨림)을 이미 썼으면 마지막 줄의 잘못은 다른 것으로 한다.
+      const onlyOne = conjSlip![0] === c1;
       return {
         branch: N % 6 ? "끝이 6의 배수가 아님" : "끝이 6의 배수",
         slots: [N],
@@ -763,7 +774,9 @@ export const middle18: readonly HighSpec[] = [
             "$\\omega^{n}$은 $n$을 $6$으로 나눈 나머지가 $0$, $1$, $2$, $3$, $4$, $5$일 때 차례로 $1$, $\\omega$, $\\omega^2$, $-1$, $-\\omega$, $-\\omega^2$이다. 근의 공식에서 $\\omega=\\dfrac{1\\pm\\sqrt{3}i}{2}$이고 $\\omega^2=\\omega-1$이므로, $\\omega$, $-\\omega^2$의 실수부분은 $\\dfrac{1}{2}$, $\\omega^2$, $-\\omega$의 실수부분은 $-\\dfrac{1}{2}$이며, 실수부분이 같은 두 수끼리는 허수부분의 부호가 다르다. 이 넷은 허수라서 $1$, $-1$과도 다르므로 여섯 값은 서로 다르다.",
             "나머지마다 $\\omega^{n}$의 값을 구했으나 여섯 값이 서로 다름을 밝히지 않았다.",
             "$\\omega=\\dfrac{1\\pm\\sqrt{3}i}{2}$를 직접 써서 여섯 값을 견주어도 된다.",
-            "$\\omega^{n}$이 $3$개마다 되풀이된다고 보아 $\\omega^3=1$로 지수를 줄였다.",
+            byThree === v
+              ? "$\\omega^4=-\\omega$에서 부호를 빠뜨려 $\\omega^4=\\omega$로 보았다."
+              : "$\\omega^{n}$이 $3$개마다 되풀이된다고 보아 $\\omega^3=1$로 지수를 줄였다.",
           ],
           [
             "$t=\\omega^{n}$으로 놓으면 $t^2-t+1=0$이므로 $\\omega^{n}$은 $x^2-x+1=0$의 근 $\\omega$ 또는 $\\overline{\\omega}$이다. 계수가 실수이므로 $\\overline{\\omega}$도 근이고 $\\omega\\overline{\\omega}=1$이므로 $\\overline{\\omega}=\\dfrac{1}{\\omega}=\\dfrac{\\omega^6}{\\omega}=\\omega^5$이다.",
@@ -774,14 +787,16 @@ export const middle18: readonly HighSpec[] = [
           [
             "따라서 $n$을 $6$으로 나눈 나머지가 $1$ 또는 $5$이다.",
             "$\\omega^{n}$이 될 수 있는 값은 찾았으나 그에 맞는 나머지를 하나만 정했다.",
-            "$\\omega^{n}=\\omega$에서 $\\omega^{n-1}=1$, $\\omega^{n}=\\omega^5$에서 $\\omega^{n-5}=1$로 바꾸어 정해도 된다.",
+            "$n$을 $6$으로 나눈 나머지를 $r$라 하면 $\\omega^{n}=\\omega^{r}$이므로, $\\omega^{r}$가 $\\omega$ 또는 $\\omega^5$가 되는 $r$를 골라도 된다.",
             "$6$이 아니라 $3$으로 나눈 나머지가 $1$ 또는 $2$인 수를 골랐다.",
           ],
           [
             `$${N}$ 이하에서 나머지가 $1$인 수는 $${c1}$개, $5$인 수는 $${c5}$개이므로 구하는 개수는 $${c1}+${c5}=${v}$이다.`,
             "나머지는 바르게 찾았으나 개수를 잘못 셌다.",
             "$6$개씩 묶을 때마다 두 개씩 들어 있음을 써서 세고, 묶고 남는 수 가운데 나머지가 $1$ 또는 $5$인 것을 더해도 된다.",
-            "나머지가 $1$인 수만 셌다.",
+            onlyOne
+              ? "$6$개씩 묶은 묶음마다 나머지가 $1$ 또는 $5$인 수를 하나씩만 셌다."
+              : "나머지가 $1$인 수만 셌다.",
           ],
         ],
       };
