@@ -47,8 +47,11 @@ export interface LocalReadingTask {
 export function createLocalReadingSource(options: {
   tasks: readonly LocalReadingTask[];
   now?: () => Date;
+  /** 문항 순서를 섞는 난수(0 이상 1 미만) — 안 주면 `Math.random`(서비스와 같다) */
+  random?: () => number;
 }): ReadingSource {
   const now = options.now ?? (() => new Date());
+  const random = options.random ?? Math.random;
   const rows = options.tasks.map((task) => ({
     id: task.id,
     start_date: task.startDate,
@@ -132,7 +135,7 @@ export function createLocalReadingSource(options: {
     start: (taskId) =>
       run((at) => {
         const row = find(taskId, at);
-        const next = readingFlowStart(row.flow, row.attempts, at);
+        const next = readingFlowStart(row.flow, row.attempts, at, random);
         if (!next.open)
           row.attempts = [
             ...row.attempts,

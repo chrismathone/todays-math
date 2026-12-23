@@ -4,7 +4,7 @@
  * 서비스(`service.ts`)는 이 함수의 답을 DB 에 적고, 서버 없는 시연(`localSource.ts` — `/dev/english-reading`)은 메모리에 적는다.
  * 두 곳이 같은 함수를 부르므로 시연 화면이 운영과 다르게 굴 수 없다(교훈 2026-09-27 «장면과 표본은 제품 함수로 세운다»).
  *
- * 순수 함수다 — 읽기 · 쓰기 · 시계가 없다(`now` 를 받는다). 거절은 `ReadingError` 로 던진다.
+ * 순수 함수다 — 읽기 · 쓰기 · 시계 · 난수가 없다(`now` · `random` 을 받는다). 거절은 `ReadingError` 로 던진다.
  */
 import type {
   EnglishReadingAttemptState,
@@ -21,7 +21,11 @@ import type {
 import { kstDateOf } from "@/lib/kstDate";
 
 import { addDays, HOMEWORK_LATE_DAYS } from "../listening/practice/homework";
-import { planNextReadingAttempt, readingSteps } from "./attempt";
+import {
+  planNextReadingAttempt,
+  readingSteps,
+  shuffleReadingQuestions,
+} from "./attempt";
 import { gradeReadingAttempt } from "./grade";
 import { projectReadingStudentView, readingReleased } from "./projection";
 import { ReadingError, readingConflict, readingInvalid } from "./store";
@@ -214,11 +218,13 @@ function mergeAnswers(
 /**
  * 새 차수를 여는가 — 푸는 중인 차수가 있으면 그것을 그대로 쓴다(두 번 눌러도 하나).
  * 받는 기간이 지났거나 다시 풀 수 없으면 409.
+ * 섞는 과제면 여기서 한 번 섞어 `questionIds` 의 차례로 적는다 — 그 뒤로는 아무도 섞지 않으므로 새로 고쳐도 · 다른 기기에서도 같다.
  */
 export function readingFlowStart(
   task: ReadingFlowTask,
   attempts: readonly ReadingFlowAttempt[],
   now: Date,
+  random: () => number,
 ):
   | { open: true }
   | { open: false; ordinal: number; state: EnglishReadingAttemptState } {
@@ -239,7 +245,9 @@ export function readingFlowStart(
     open: false,
     ordinal: next.ordinal,
     state: {
-      questionIds: next.questionIds,
+      questionIds: task.rules.shuffle
+        ? shuffleReadingQuestions(task.snapshot, next.questionIds, random)
+        : next.questionIds,
       answers: {},
       step: 0,
       reviewed: false,

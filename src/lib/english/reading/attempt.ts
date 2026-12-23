@@ -15,18 +15,19 @@ export interface ReadingStep {
   kind: "변형" | "독해" | "답안";
   /** 원 지문을 같이 보이는가 */
   passage: boolean;
-  /** 이 걸음에서 푸는 문항 — 세트 안 번호 차례 */
+  /** 이 걸음에서 푸는 문항 — 종이 차례(세트 안 번호 차례). `asGiven` 이면 받은 차례 */
   questionIds: string[];
 }
 
 /**
  * 이번 차수의 걸음 — 낼 문항이 하나도 없는 묶음은 건너뛴다(오답만 다시).
  * 답만 넣는 과제(`single`)는 종이로 풀므로 묶음을 가르지 않고 세트마다 한 걸음이다.
+ * `asGiven` 은 묶음 안의 문항을 `questionIds` 의 차례로 세운다(섞은 과제를 푸는 중) — 묶음과 세트의 차례는 늘 종이 그대로다.
  */
 export function readingSteps(
   snapshot: EnglishReadingSnapshot,
   questionIds: readonly string[],
-  options: { single?: boolean } = {},
+  options: { single?: boolean; asGiven?: boolean } = {},
 ): ReadingStep[] {
   const asked = new Set(questionIds);
   const steps: ReadingStep[] = [];
@@ -45,7 +46,9 @@ export function readingSteps(
       continue;
     }
     for (const bundle of set.bundles) {
-      const ids = bundle.questions.filter((id) => asked.has(id));
+      const ids = options.asGiven
+        ? questionIds.filter((id) => bundle.questions.includes(id))
+        : bundle.questions.filter((id) => asked.has(id));
       if (ids.length)
         steps.push({
           setId: set.id,
@@ -56,6 +59,25 @@ export function readingSteps(
     }
   }
   return steps;
+}
+
+/**
+ * 낼 문항을 묶음 안에서만 섞어 푸는 차례로 잇는다 — 묶음과 세트의 차례는 그대로다(뒤 묶음의 원 지문이 앞 묶음의 답을 보여 준다).
+ * `random` 은 0 이상 1 미만.
+ */
+export function shuffleReadingQuestions(
+  snapshot: EnglishReadingSnapshot,
+  questionIds: readonly string[],
+  random: () => number,
+): string[] {
+  return readingSteps(snapshot, questionIds).flatMap((step) => {
+    const ids = [...step.questionIds];
+    for (let i = ids.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+    }
+    return ids;
+  });
 }
 
 /** 지난 차수 하나 — 푸는 중이면 `grade` 가 없다 */

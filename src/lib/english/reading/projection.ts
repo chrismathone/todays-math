@@ -146,6 +146,8 @@ export function projectReadingStudentView(input: {
     const submitted = current.grade !== null;
     const steps = readingSteps(snapshot, current.state.questionIds, {
       single: rules.answerOnly,
+      // 푸는 동안만 섞은 차례다 — 결과와 해설은 종이 차례로 돌아온다
+      asGiven: rules.shuffle && !submitted,
     });
     stepCount = Math.max(steps.length, 1);
     const at = Math.min(current.state.step, stepCount - 1);

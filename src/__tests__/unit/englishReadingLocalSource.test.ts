@@ -29,6 +29,13 @@ import {
 const TEACHER = uuid(1);
 const KIM = uuid(21);
 
+/** 정해 둔 난수 줄 — 양쪽에 한 줄씩 준다. 부르는 횟수나 차례가 다르면 문항 차례가 갈린다 */
+function draws() {
+  const line = [0, 0, 0.99, 0, 0.5, 0.2, 0.7, 0.1];
+  let at = 0;
+  return () => line[at++ % line.length]!;
+}
+
 async function pair(rules: Partial<EnglishReadingRules> = {}) {
   const { db } = await readingPglite({
     users: [TEACHER],
@@ -41,6 +48,7 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
     db,
     now: () => clock,
     newId: () => uuid(seq++),
+    random: draws(),
   });
   const access: ReadingTeacherAccess = {
     viewer: { id: TEACHER, branchId: null },
@@ -79,6 +87,7 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
       },
     ],
     now: () => clock,
+    random: draws(),
   });
   /** 양쪽에 같은 요청을 보내 응답(또는 거절)을 견준다 — 같으면 그 응답을 돌려준다 */
   async function both<T>(call: (source: ReadingSource) => Promise<T>) {
@@ -223,6 +232,39 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     await w.both((s) => s.start(w.id));
     await w.both((s) => s.view(w.id));
     await w.both((s) => s.tasks());
+  });
+
+  it("문항 순서 섞기 — 풀 때의 차례 · 결과의 종이 차례 · 다음 차수의 새 차례", async () => {
+    const w = await pair({ shuffle: true, retryWrongOnly: false });
+    const ids = (view: Awaited<ReturnType<ReadingSource["view"]>>) =>
+      view.sets.flatMap((set) =>
+        set.bundles.flatMap((bundle) => bundle.questions.map((x) => x.id)),
+      );
+    /** 첫 묶음을 넘기고 둘째 묶음의 차례를 본 뒤 제출한다 */
+    const solve = async () => {
+      let view = value(await w.both((s) => s.start(w.id)));
+      view = value(
+        await w.both((s) =>
+          s.save(w.id, {
+            revision: view.attempt!.revision,
+            answers: {},
+            advance: true,
+          }),
+        ),
+      );
+      const order = ids(view);
+      expect(ids(value(await w.both((s) => s.view(w.id))))).toEqual(order);
+      const done = value(
+        await w.both((s) =>
+          s.submit(w.id, { revision: view.attempt!.revision, answers: {} }),
+        ),
+      );
+      expect(ids(done)).toEqual(["s1q1", "s1q2", "s1q3", "s1q4"]);
+      return order;
+    };
+    expect(await solve()).toEqual(["s1q1", "s1q3", "s1q4", "s1q2"]);
+    await w.both((s) => s.review(w.id));
+    expect(await solve()).toEqual(["s1q1", "s1q3", "s1q2", "s1q4"]);
   });
 
   it("제한 시간 · 받는 기간 · 시작 날 · 없는 과제", async () => {

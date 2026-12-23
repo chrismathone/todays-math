@@ -7,7 +7,8 @@
  *
  *  - 얼린 문항 묶음(`englishReadingSnapshotSchema`) — 과제를 내는 순간의 지문 · 문항 · 정답을 떠 둔 것. 세트에는
  *    문항 id 가 없고 고치면 덮어쓰므로, 과제는 세트가 아니라 이것을 가리킨다. 문항 id 는 얼릴 때 붙인다(`s1q3`).
- *  - 응시 규칙(`englishReadingRulesSchema`) — 목표 점수 · 응시 횟수 · 오답만 다시 · 해설을 본 뒤 재응시 · 정답 공개 시점.
+ *  - 응시 규칙(`englishReadingRulesSchema`) — 목표 점수 · 응시 횟수 · 오답만 다시 · 해설을 본 뒤 재응시 · 정답 공개 시점 ·
+ *    답만 넣기 · 제한 시간 · 문항 순서 섞기.
  *  - 한 차수의 상태와 채점(`englishReadingAttemptStateSchema` · `englishReadingGradeSchema`).
  *
  * 🔴 저장되는 JSON 이다. 칸을 더하거나 값을 넓히면 옛 배포판이 그 행을 못 읽는다 — 판 번호(`version`)를 올리고
@@ -191,8 +192,20 @@ export const englishReadingRulesSchema = z
     answerOnly: z.boolean(),
     /** 제한 시간(분) — 없으면 null */
     timeLimitMinutes: z.number().int().min(1).max(180).nullable(),
+    /**
+     * 문항 순서 섞기 — 묶음 안에서만, 차수를 열 때 한 번 섞는다(`studentFlow.ts` 의 `readingFlowStart`). 번호 · 보기 · 묶음과 세트의
+     * 차례는 그대로다. 기본값이 있는 까닭: 이 칸이 생기기 전에 저장된 규칙에는 칸이 없다.
+     */
+    shuffle: z.boolean().default(false),
   })
   .superRefine((rules, ctx) => {
+    if (rules.answerOnly && rules.shuffle)
+      ctx.addIssue({
+        code: "custom",
+        path: ["shuffle"],
+        message:
+          "답만 넣는 과제는 종이의 문항 차례를 따릅니다. 문항 순서를 섞을 수 없습니다.",
+      });
     if (rules.reviewBeforeRetry && rules.release !== "afterSubmit")
       ctx.addIssue({
         code: "custom",
@@ -212,6 +225,7 @@ export const ENGLISH_READING_DEFAULT_RULES: EnglishReadingRules = {
   release: "afterSubmit",
   answerOnly: false,
   timeLimitMinutes: null,
+  shuffle: false,
 };
 
 // ─────────────────────────────────────────────
@@ -219,7 +233,7 @@ export const ENGLISH_READING_DEFAULT_RULES: EnglishReadingRules = {
 // ─────────────────────────────────────────────
 
 export const englishReadingAttemptStateSchema = z.strictObject({
-  /** 이번 차수에 내는 문항 — 오답만 다시면 얼린 묶음의 일부다 */
+  /** 이번 차수에 내는 문항 — 오답만 다시면 얼린 묶음의 일부다. 섞는 과제면 이 차례가 푸는 차례다 */
   questionIds: z.array(englishReadingQuestionIdSchema).min(1).max(300),
   /** 문항 id → 학생이 넣은 답(번호도 글자로) */
   answers: z.record(z.string(), z.string().max(ENGLISH_READING_ANSWER_MAX)),

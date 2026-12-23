@@ -86,6 +86,8 @@ export interface ReadingServiceDeps {
   db: ReadingDatabase;
   now(): Date;
   newId(): string;
+  /** 문항 순서를 섞는 난수(0 이상 1 미만) — 안 주면 `Math.random` */
+  random?(): number;
 }
 
 export interface ReadingTaskDetail {
@@ -674,7 +676,12 @@ export function createReadingService(deps: ReadingServiceDeps) {
           today,
           true,
         );
-        const next = readingFlowStart(task, attempts, now);
+        const next = readingFlowStart(
+          task,
+          attempts,
+          now,
+          deps.random ?? Math.random,
+        );
         if (next.open) return readingFlowView(task, attempts, now);
         await insertAttempt(tx, {
           id: deps.newId(),

@@ -63,10 +63,12 @@ async function world(options: { tables?: boolean } = {}) {
   const sets = new Map<string, ReadingSourceSet>([
     [readingSourceSet(1).id, readingSourceSet(1)],
   ]);
+  let random = () => 0;
   const service = createReadingService({
     db,
     now: () => clock,
     newId: () => uuid(seq++),
+    random: () => random(),
   });
   const access = (id = TEACHER): ReadingTeacherAccess => ({
     viewer: { id, branchId: null },
@@ -113,6 +115,10 @@ async function world(options: { tables?: boolean } = {}) {
     input,
     at(iso: string) {
       clock = new Date(iso);
+    },
+    /** 섞는 난수를 바꾼다 */
+    draw(next: () => number) {
+      random = next;
     },
   };
 }
@@ -922,6 +928,93 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
       ["s1q3", "discover", "machine"],
       ["s1q4", "They want to keep it safe.", "teacher"],
     ]);
+  });
+});
+
+describe("지문 과제 — 문항 순서 섞기", () => {
+  const shuffled = { ...ENGLISH_READING_DEFAULT_RULES, shuffle: true };
+  /** 푸는 중인 묶음의 문항 */
+  const opened = (view: Awaited<ReturnType<World["service"]["start"]>>) =>
+    view.sets
+      .flatMap((set) => set.bundles)
+      .find((bundle) => bundle.state === "open")!
+      .questions.map((x) => x.id);
+
+  it("차례는 차수를 열 때 한 번 정해진다 — 다시 읽기 · 저장 · 다시 시작에도 같다", async () => {
+    const { task } = await w.service.createTask(
+      w.access(),
+      w.input({ rules: shuffled }),
+    );
+    expect(task.rules.shuffle).toBe(true);
+    const first = await w.service.start(kim, task.id);
+    expect(opened(first)).toEqual(["s1q1"]);
+    // 이 뒤로는 난수를 부르면 안 된다
+    w.draw(() => {
+      throw new Error("다시 섞었다");
+    });
+    const moved = await w.service.save(kim, task.id, {
+      revision: first.attempt!.revision,
+      answers: { s1q1: "4" },
+      advance: true,
+    });
+    const order = ["s1q3", "s1q4", "s1q2"];
+    expect(opened(moved)).toEqual(order);
+    expect(opened(await w.service.studentView(kim, task.id))).toEqual(order);
+    expect(opened(await w.service.start(kim, task.id))).toEqual(order);
+    const saved = await w.service.save(kim, task.id, {
+      revision: moved.attempt!.revision,
+      answers: { s1q3: "discover", s1q2: "1" },
+    });
+    expect(opened(saved)).toEqual(order);
+
+    // 제출하면 학생의 결과도 교사의 기록도 종이 차례다
+    const done = await w.service.submit(kim, task.id, {
+      revision: saved.attempt!.revision,
+      answers: {},
+    });
+    const paper = ["s1q1", "s1q2", "s1q3", "s1q4"];
+    expect(
+      done.sets.flatMap((set) =>
+        set.bundles.flatMap((bundle) => bundle.questions.map((x) => x.id)),
+      ),
+    ).toEqual(paper);
+    const record = await w.service.studentRecord(w.access(), task.id, KIM);
+    expect(record.questions.map((x) => [x.id, x.answer])).toEqual([
+      ["s1q1", "4"],
+      ["s1q2", "1"],
+      ["s1q3", "discover"],
+      ["s1q4", null],
+    ]);
+  });
+
+  it("답만 넣는 과제와 같이 켠 요청은 400 이다", async () => {
+    const error = await rejects(
+      w.service.createTask(
+        w.access(),
+        w.input({ rules: { ...shuffled, answerOnly: true } }),
+      ),
+      400,
+      "VALIDATION_ERROR",
+    );
+    expect(error.message).toContain("문항 순서를 섞을 수 없습니다");
+  });
+
+  it("칸이 없던 때 저장된 규칙도 읽히고, 종이 차례로 낸다", async () => {
+    const { task } = await w.service.createTask(w.access(), w.input());
+    await w.pg.query(
+      "UPDATE english_reading_task SET rules = rules - 'shuffle' WHERE id = $1",
+      [task.id],
+    );
+    expect((await w.service.task(w.access(), task.id)).rules).toEqual(
+      ENGLISH_READING_DEFAULT_RULES,
+    );
+    const first = await w.service.start(kim, task.id);
+    const moved = await w.service.save(kim, task.id, {
+      revision: first.attempt!.revision,
+      answers: {},
+      advance: true,
+    });
+    expect(opened(moved)).toEqual(["s1q2", "s1q3", "s1q4"]);
   });
 });
 

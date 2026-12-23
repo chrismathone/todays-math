@@ -35,6 +35,13 @@ import {
   projectReadingStudentView,
   readingReleased,
 } from "@/lib/english/reading/projection";
+import {
+  readingFlowStart,
+  readingFlowSubmit,
+  readingFlowView,
+  type ReadingFlowAttempt,
+  type ReadingFlowTask,
+} from "@/lib/english/reading/studentFlow";
 import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 
 const PASSAGE =
@@ -514,6 +521,156 @@ describe("지문 과제 — 푸는 차례", () => {
     const one = readingSteps(snapshot, [idOf(snapshot, "주제")]);
     expect(one).toHaveLength(1);
     expect(one[0]!.questionIds).toEqual([idOf(snapshot, "주제")]);
+  });
+});
+
+describe("지문 과제 — 문항 순서 섞기", () => {
+  const second = { ...SOURCE, id: "22222222-2222-4222-8222-222222222222" };
+  const snapshot = frozen([SOURCE, second]);
+  const NOW = new Date("2026-12-20T03:00:00.000Z");
+  /** 늘 0 — 묶음마다 [a, b, c] 가 [b, c, a] 가 된다(문항이 둘 이상이면 종이 차례와 반드시 다르다) */
+  const zero = () => 0;
+  const rotated = (ids: readonly string[]) => [...ids.slice(1), ids[0]!];
+  const taskOf = (patch: Partial<EnglishReadingRules>): ReadingFlowTask => ({
+    title: "섞는 과제",
+    snapshot,
+    rules: englishReadingRulesSchema.parse({
+      ...ENGLISH_READING_DEFAULT_RULES,
+      ...patch,
+    }),
+    end_date: "2026-12-31",
+    released_at: null,
+    extra_attempts: 0,
+  });
+  const started = (
+    task: ReadingFlowTask,
+    random: () => number,
+    before: readonly ReadingFlowAttempt[] = [],
+  ): ReadingFlowAttempt => {
+    const next = readingFlowStart(task, before, NOW, random);
+    if (next.open) throw new Error("이미 푸는 중");
+    return {
+      ordinal: next.ordinal,
+      revision: 1,
+      state: next.state,
+      grade: null,
+      started_at: NOW.toISOString(),
+    };
+  };
+  const questionsOf = (
+    task: ReadingFlowTask,
+    attempts: readonly ReadingFlowAttempt[],
+  ) =>
+    readingFlowView(task, attempts, NOW).sets.flatMap((set) =>
+      set.bundles.map((bundle) => bundle.questions),
+    );
+  const paperBundles = snapshot.sets.flatMap((set) =>
+    set.bundles.map((bundle) => bundle.questions),
+  );
+  const lastStep = paperBundles.length - 1;
+
+  it("규칙의 기본은 끔이고, 칸이 없는 옛 규칙도 끔으로 읽는다", () => {
+    expect(ENGLISH_READING_DEFAULT_RULES.shuffle).toBe(false);
+    const { shuffle: _shuffle, ...old } = ENGLISH_READING_DEFAULT_RULES;
+    void _shuffle;
+    expect(englishReadingRulesSchema.parse(old)).toEqual(
+      ENGLISH_READING_DEFAULT_RULES,
+    );
+  });
+
+  it("답만 넣는 과제와 같이 켜면 까닭을 적어 거절한다", () => {
+    const result = englishReadingRulesSchema.safeParse({
+      ...ENGLISH_READING_DEFAULT_RULES,
+      answerOnly: true,
+      shuffle: true,
+    });
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ["shuffle"],
+        message:
+          "답만 넣는 과제는 종이의 문항 차례를 따릅니다. 문항 순서를 섞을 수 없습니다.",
+      }),
+    ]);
+  });
+
+  it("끄면 종이 차례 그대로이고 난수를 부르지 않는다", () => {
+    const task = taskOf({});
+    const attempt = started(task, () => {
+      throw new Error("난수를 불렀다");
+    });
+    expect(attempt.state.questionIds).toEqual(allIds(snapshot));
+    attempt.state.step = lastStep;
+    expect(
+      questionsOf(task, [attempt]).map((xs) => xs.map((x) => x.id)),
+    ).toEqual(paperBundles);
+  });
+
+  it("켜면 묶음 안에서만 바뀐다 — 세트 · 묶음의 차례와 번호 · 보기는 그대로다", () => {
+    expect(paperBundles.some((ids) => ids.length > 1)).toBe(true);
+    const task = taskOf({ shuffle: true });
+    const attempt = started(task, zero);
+    attempt.state.step = lastStep;
+    const shown = questionsOf(task, [attempt]);
+    expect(shown.map((xs) => xs.map((x) => x.id))).toEqual(
+      paperBundles.map(rotated),
+    );
+    const view = readingFlowView(task, [attempt], NOW);
+    expect(view.sets.map((set) => set.id)).toEqual(["s1", "s2"]);
+    expect(
+      view.sets.map((set) => set.bundles.map((bundle) => bundle.kind)),
+    ).toEqual(
+      snapshot.sets.map((set) => set.bundles.map((bundle) => bundle.kind)),
+    );
+    for (const question of shown.flat())
+      expect(question.id.endsWith(`q${question.number}`)).toBe(true);
+    expect(
+      shown.flat().find((question) => question.label === "주제")!.options,
+    ).toEqual(FIVE);
+  });
+
+  it("난수가 1 에 붙어도 문항을 빠뜨리거나 겹치지 않는다", () => {
+    const state = started(taskOf({ shuffle: true }), () => 1 - 2 ** -53).state;
+    expect([...state.questionIds].sort()).toEqual(allIds(snapshot).sort());
+  });
+
+  it("제출하면 결과 · 해설은 종이 차례다", () => {
+    const task = taskOf({ shuffle: true });
+    const attempt = started(task, zero);
+    attempt.state.step = lastStep;
+    const { state, grade } = readingFlowSubmit(
+      task,
+      [attempt],
+      { revision: 1, answers: {} },
+      NOW,
+    );
+    // 풀던 차례는 차수에 남아 있고, 그리는 차례만 종이로 돌아온다
+    expect(state.questionIds).toEqual(paperBundles.flatMap(rotated));
+    expect(
+      questionsOf(task, [{ ...attempt, state, grade }]).map((xs) =>
+        xs.map((x) => x.id),
+      ),
+    ).toEqual(paperBundles);
+  });
+
+  it("다음 차수는 다시 섞는다 — 앞 차수의 차례를 잇지 않는다", () => {
+    const task = taskOf({ shuffle: true, reviewBeforeRetry: false });
+    const first = started(task, zero);
+    first.state.step = lastStep;
+    const { state, grade } = readingFlowSubmit(
+      task,
+      [first],
+      { revision: 1, answers: {} },
+      NOW,
+    );
+    const before = [{ ...first, state, grade }];
+    // 전부 틀렸으므로 같은 문항이다 — 난수가 다르면 차례가 다르다
+    const again = started(task, () => 0.999, before);
+    expect(again.ordinal).toBe(2);
+    expect(again.state.questionIds).toEqual(paperBundles.flat());
+    expect(again.state.questionIds).not.toEqual(first.state.questionIds);
+    expect(started(task, zero, before).state.questionIds).toEqual(
+      paperBundles.flatMap(rotated),
+    );
   });
 });
 

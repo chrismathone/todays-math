@@ -46,6 +46,7 @@ export function rulesText(rules: EnglishReadingRules): string[] {
       ? []
       : [`제한 시간 ${rules.timeLimitMinutes}분`]),
     ...(rules.answerOnly ? ["종이로 풀고 답만 넣기"] : []),
+    ...(rules.shuffle ? ["문항 순서 섞기"] : []),
   ];
 }
 

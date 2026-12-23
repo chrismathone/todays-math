@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 과제 내기의 규칙 묶음 — 값은 계약의 응시 규칙(`EnglishReadingRules`) 그대로다. «해설을 본 뒤 재응시»는 고른 값을 그대로 두고
- * 보내는 값만 끈다(`effectiveRules`) — 공개 시점을 되돌리면 고른 것이 되살아난다.
+ * 과제 내기의 규칙 묶음 — 값은 계약의 응시 규칙(`EnglishReadingRules`) 그대로다. «해설을 본 뒤 재응시»와 «문항 순서
+ * 섞기»는 고른 값을 그대로 두고 보내는 값만 끈다(`effectiveRules`) — 공개 시점이나 답만 넣기를 되돌리면 고른 것이 되살아난다.
  */
 import type { EnglishReadingRules } from "@/contracts/englishReading.contract";
 
@@ -21,6 +21,7 @@ export const effectiveRules = (
 ): EnglishReadingRules => ({
   ...rules,
   reviewBeforeRetry: rules.reviewBeforeRetry && rules.release === "afterSubmit",
+  shuffle: rules.shuffle && !rules.answerOnly,
 });
 
 const ON_OFF = [
@@ -145,6 +146,19 @@ export function RulesFields({
           title="종이로 풀고 답만 넣기"
           detail="화면에 지문과 발문을 보이지 않습니다"
         />
+        <Switch
+          checked={rules.shuffle && !rules.answerOnly}
+          disabled={rules.answerOnly}
+          onChange={(shuffle) => set({ shuffle })}
+          title="문항 순서 섞기"
+          detail="묶음 안에서만 섞습니다"
+        />
+        {rules.answerOnly ? (
+          <p className={s.pathRule} role="note">
+            종이로 풀고 답만 넣는 과제는 종이의 문항 차례를 따르므로 섞을 수
+            없습니다.
+          </p>
+        ) : null}
       </Field>
     </div>
   );

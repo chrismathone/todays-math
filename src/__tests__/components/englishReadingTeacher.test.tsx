@@ -277,6 +277,59 @@ describe("과제 내기", () => {
     });
   });
 
+  it("문항 순서 섞기를 켜 낸다 — 요약과 과제 한 벌에 적힌다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 B");
+    const side = screen.getByRole("region", { name: "이렇게 나갑니다" });
+    const shuffle = screen.getByRole("switch", {
+      name: "문항 순서 섞기 · 묶음 안에서만 섞습니다",
+    });
+    expect(shuffle).not.toBeChecked();
+    expect(side).not.toHaveTextContent("문항 순서 섞기");
+    fireEvent.click(shuffle);
+    expect(shuffle).toBeChecked();
+    expect(side).toHaveTextContent("문항 순서 섞기");
+    click("과제 내기");
+    await screen.findByText(/^과제를 냈습니다\./);
+    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+      rules: { answerOnly: false, shuffle: true },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+    expect(
+      await screen.findByRole("list", { name: "과제 규칙" }),
+    ).toHaveTextContent("문항 순서 섞기");
+  });
+
+  it("답만 넣기를 켜면 섞기가 꺼지고 고를 수 없으며 까닭을 적는다 — 끄면 고른 것이 되살아난다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 B");
+    const side = screen.getByRole("region", { name: "이렇게 나갑니다" });
+    const shuffle = screen.getByRole("switch", { name: /문항 순서 섞기/ });
+    const answerOnly = screen.getByRole("switch", {
+      name: /종이로 풀고 답만/,
+    });
+    const reason =
+      "종이로 풀고 답만 넣는 과제는 종이의 문항 차례를 따르므로 섞을 수 없습니다.";
+    fireEvent.click(shuffle);
+    expect(screen.queryByText(reason)).toBeNull();
+    fireEvent.click(answerOnly);
+    expect(shuffle).toBeDisabled();
+    expect(shuffle).not.toBeChecked();
+    expect(screen.getByText(reason)).toBeVisible();
+    expect(side).not.toHaveTextContent("문항 순서 섞기");
+    fireEvent.click(answerOnly);
+    expect(shuffle).toBeEnabled();
+    expect(shuffle).toBeChecked();
+    fireEvent.click(answerOnly);
+    click("과제 내기");
+    await screen.findByText(/^과제를 냈습니다\./);
+    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+      rules: { answerOnly: true, shuffle: false },
+    });
+  });
+
   it("마감이 없으면 «마감 뒤» 공개로 낼 수 없다 · 마감이 시작보다 앞서면 낼 수 없다", async () => {
     await openForm();
     await pickSets("개구리 지문 1");
