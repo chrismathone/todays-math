@@ -3,7 +3,7 @@ import {
   DEFAULT_PRINT_OPTIONS,
   type PrintMeta,
   type PrintOptions,
-} from "./types";
+} from "./options";
 
 export const TEMPLATES = [
   { value: "pyeongga", label: "평가원", hint: "수능·모평" },

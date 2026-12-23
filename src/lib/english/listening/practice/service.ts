@@ -53,6 +53,8 @@ import type {
   PracticeReportNoteSaved,
   PracticeRunEvent,
   PracticeSetOutline,
+  PracticeStudentCalendar,
+  PracticeStudentAnalysis,
   PracticeStudentRecords,
   PracticeTemplate,
   PracticeTemplateCreate,
@@ -83,6 +85,12 @@ import {
   summarizeSet,
   type PracticeCatalog,
 } from "./catalog";
+import {
+  analysisMetaFromRow,
+  buildAnalysis,
+  type AnalysisItem,
+} from "./analysis";
+import { calendarEntries, upcomingDays } from "./calendar";
 import { itemNames, scoreDictation, type DictationResult } from "./dictation";
 import { defaultRelistenAdvance } from "./playback";
 import {
@@ -254,7 +262,16 @@ export function homeworkRequestDigest(input: {
   const { settings } = input;
   const start =
     settings.start.mode === "type"
-      ? { ...settings.start, grades: [...settings.start.grades].sort() }
+      ? {
+          ...settings.start,
+          ...(settings.start.types
+            ? {
+                type: [...settings.start.types].sort()[0],
+                types: [...settings.start.types].sort(),
+              }
+            : {}),
+          grades: [...settings.start.grades].sort(),
+        }
       : settings.start;
   return listeningValueHash(
     JSON.parse(
@@ -1003,6 +1020,7 @@ export function createPracticeService(deps: {
     from: string,
     to: string,
     at: Date,
+    studentId: string | null = null,
   ): Promise<{
     settings: HomeworkRow["settings"];
     records: HomeworkDayRun[];
@@ -1012,13 +1030,13 @@ export function createPracticeService(deps: {
     if (hw.mode !== "exam")
       return {
         settings: hw.settings,
-        records: (await homeworkRunRecords(db, hw.id, from, to)).map(
+        records: (await homeworkRunRecords(db, hw.id, from, to, studentId)).map(
           toHomeworkRecord,
         ),
         exams: [],
       };
-    const exams = (await homeworkExams(db, hw.id, from, to)).map((e) =>
-      settledExam(e, at.toISOString()),
+    const exams = (await homeworkExams(db, hw.id, from, to, studentId)).map(
+      (e) => settledExam(e, at.toISOString()),
     );
     return {
       settings: { ...hw.settings, dictationScope: "none" },
@@ -1577,6 +1595,93 @@ export function createPracticeService(deps: {
     },
 
     /**
+     * 학생 달력 — 그 달의 과제 날마다 한 일과 할 일, 그리고 내일부터 가까운 과제 날 셋(원장님 2026-12-23). 날 표지는 검사표와
+     * 같은 셈(`homeworkDays`)이다. 거둔 과제는 한 것이 있는 날만 남긴다(«과거에 내가 뭐했다»). 열린 실전은 세지 않는다.
+     */
+    async studentCalendar(
+      session: PracticeStudentSession,
+      query: { month: string },
+    ): Promise<PracticeStudentCalendar> {
+      const me = await access.student(session);
+      const clock = now();
+      const today = kstDateOf(clock);
+      const { from, to } = monthRange(query.month);
+      const homeworks = await studentHomeworks(
+        db,
+        me.studentId,
+        from,
+        to,
+        true,
+      );
+      // 앞날은 60일 안에서 찾는다
+      const ahead = upcomingDays(
+        await studentHomeworks(
+          db,
+          me.studentId,
+          addDays(today, 1),
+          addDays(today, 60),
+        ),
+        today,
+        60,
+      );
+      const facts = await Promise.all(
+        homeworks.map(async (hw) => ({
+          hw,
+          ...(await homeworkFacts(hw, from, to, clock, me.studentId)),
+        })),
+      );
+      const runs = await studentsAnswerRuns(db, [me.studentId]);
+      const exams = await allExams(db, [me.studentId]);
+      const firstTry = await firstTryFrom(
+        runs,
+        exams.filter((e) => settledExam(e, clock.toISOString()).finished_at),
+        clock,
+      );
+      const days = calendarEntries({
+        studentId: me.studentId,
+        from,
+        to,
+        today,
+        firstTry,
+        homeworks: facts.map(({ hw, settings, records, exams: held }) => ({
+          homeworkId: hw.id,
+          mode: hw.mode,
+          settings,
+          sequence: hw.sequence,
+          cancelledDate: cancelledDateOf(hw),
+          records,
+          exams: held.map((e) => e.day),
+        })),
+      });
+      const index = await catalogIndex(
+        studentOwn(me.studentId, clock),
+        [...days, ...ahead].flatMap((d) =>
+          d.homeworks.flatMap((h) => h.setIds),
+        ),
+      );
+      const named = (day: (typeof days)[number]) => ({
+        date: day.date,
+        homeworks: day.homeworks.map(({ setIds, ...entry }) => {
+          const label: Partial<ReturnType<typeof index.label>> = index.label(
+            setIds[0]!,
+          );
+          delete label.setId;
+          return {
+            ...entry,
+            ...(label as Omit<ReturnType<typeof index.label>, "setId">),
+            moreSets: setIds.length - 1,
+          };
+        }),
+      });
+      return {
+        month: query.month,
+        today,
+        days: days.map(named),
+        upcoming: ahead.map(named),
+      };
+    },
+
+    /**
      * 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균» · 회차 목록 · 회차 끝 — 검토 F5).
      * 판이나 실전이 하나라도 있는 회차마다 한 줄 · `setId` 를 주면 그 회차만(없는 회차는 404). 셈은 교사 회차 리포트와
      * 같은 `roundReport` + 첫 답(`firstTryOf`) — 한 원천.
@@ -1653,6 +1758,83 @@ export function createPracticeService(deps: {
             };
           }),
       };
+    },
+
+    /**
+     * 학생 «내 학습» 영역별 분석(원장님 2026-12-23) — 회차 기록의 문항 칸에 영어 문항 표의 메타데이터를 붙여 축마다 센다
+     * (`analysis.ts`). 회차 줄은 마지막으로 연 때가 늦은 차례.
+     */
+    async studentAnalysis(
+      session: PracticeStudentSession,
+    ): Promise<PracticeStudentAnalysis> {
+      const records = await this.studentRecords(session, {});
+      const runs = await studentRunRecords(db, session.studentId);
+      const lastAt = new Map<string, string>();
+      for (const r of runs)
+        if ((lastAt.get(r.set_id) ?? "") < r.started_at)
+          lastAt.set(r.set_id, r.started_at);
+      const pairs = records.rounds.flatMap((round) =>
+        round.items.filter((i) => i.done).map((i) => [round.setId, i.itemId]),
+      );
+      const metaRows = pairs.length
+        ? await db.query<{
+            set_id: string;
+            item_id: string;
+            type: string | null;
+            ability: string | null;
+            theme: string | null;
+            difficulty: string | null;
+            words_per_minute: number | null;
+            metadata: unknown;
+          }>(
+            `SELECT DISTINCT ON (set_id, item_id) set_id::text AS set_id, item_id, type, ability, theme, difficulty,
+                    words_per_minute, metadata
+               FROM english_item
+              WHERE store = 'practice_set' AND removed_at IS NULL
+                AND (set_id::text, item_id) IN (SELECT * FROM unnest($1::text[], $2::text[]))
+              ORDER BY set_id, item_id, version DESC`,
+            [pairs.map((p) => p[0]), pairs.map((p) => p[1])],
+          )
+        : [];
+      const meta = new Map(
+        metaRows.map((r) => [
+          `${r.set_id}|${r.item_id}`,
+          analysisMetaFromRow(r),
+        ]),
+      );
+      const items: AnalysisItem[] = records.rounds.flatMap((round) =>
+        round.items.map((i) => ({
+          done: i.done,
+          firstTryCorrect: i.firstTryCorrect,
+          dictationFirstScore: i.dictationFirstScore,
+          elapsedMs: i.elapsedMs,
+          meta: meta.get(`${round.setId}|${i.itemId}`) ?? null,
+        })),
+      );
+      const rounds = records.rounds
+        .map((r) => {
+          const scores = r.items.flatMap((i) =>
+            i.done && i.dictationFirstScore !== null
+              ? [i.dictationFirstScore]
+              : [],
+          );
+          return {
+            setId: r.setId,
+            grade: r.grade,
+            year: r.year,
+            round: r.round,
+            kind: r.kind,
+            total: r.total,
+            done: r.done,
+            firstTry: r.firstTryCorrect,
+            dictation: scores.length
+              ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+              : null,
+            lastAt: lastAt.get(r.setId) ?? "",
+          };
+        })
+        .sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+      return buildAnalysis(items, rounds);
     },
 
     // ═══ 교사 ═══
@@ -1944,21 +2126,27 @@ export function createPracticeService(deps: {
         firstTry: await firstTryOf(db, studentIds, clock),
       });
       const names = new Map(visible.map((s) => [s.id, s.name]));
-      const rows = sheet.rows.map((r) => ({
-        ...r,
-        name: names.get(r.studentId)!,
-        // «실전처럼» 낸 과제만 — 날마다의 판과 그 점수의 셈(오늘 전 과제 날 · 끝낸 판)
-        ...(hw.mode === "exam"
-          ? {
-              exam: homeworkExamSummary(
-                facts.exams
-                  .filter((e) => e.student_id === r.studentId)
-                  .map((e) => e.day),
-                (date) => date < today && r.marks[date] != null,
-              ),
-            }
-          : {}),
-      }));
+      // 이름 가나다순 · 숫자는 값대로(«학생 2» 가 «학생 10» 앞 — 원장님 2026-12-23 «검사표에서 ㄱㄴㄷ 정렬»)
+      const byName = new Intl.Collator("ko", { numeric: true });
+      const rows = [...sheet.rows]
+        .sort((a, b) =>
+          byName.compare(names.get(a.studentId)!, names.get(b.studentId)!),
+        )
+        .map((r) => ({
+          ...r,
+          name: names.get(r.studentId)!,
+          // «실전처럼» 낸 과제만 — 날마다의 판과 그 점수의 셈(오늘 전 과제 날 · 끝낸 판)
+          ...(hw.mode === "exam"
+            ? {
+                exam: homeworkExamSummary(
+                  facts.exams
+                    .filter((e) => e.student_id === r.studentId)
+                    .map((e) => e.day),
+                  (date) => date < today && r.marks[date] != null,
+                ),
+              }
+            : {}),
+        }));
       return {
         homeworkId: id,
         mode: hw.mode,

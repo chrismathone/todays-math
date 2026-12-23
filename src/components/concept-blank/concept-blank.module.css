@@ -704,6 +704,53 @@ button.secondaryButton:disabled {
     text-align: center;
   }
 }
+/* 회차 — 표 바로 아래(원장님 2026-12-23 · H1). 얼굴은 .segment 와 같다 */
+.roundRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.roundLabel {
+  font-size: 15px;
+  font-weight: 700;
+}
+.roundSegment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--b-line);
+  border-radius: 10px;
+  background: var(--learn-bg, #f4f6fa);
+}
+.roundSegment button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--b-muted);
+  font: inherit;
+  font-weight: 600;
+}
+.roundSegment button:enabled:hover {
+  color: var(--b-ink);
+}
+.roundSegment button:disabled {
+  opacity: 0.45;
+}
+.roundSegment button[aria-pressed="true"] {
+  background: var(--learn-surface, #fff);
+  color: var(--b-accent);
+  box-shadow: 0 0 0 1px var(--b-line);
+}
+.roundNote {
+  margin: 8px 0 0;
+  color: var(--b-muted);
+  font-size: 14px;
+}
 .formGuide {
   margin-top: 12px;
   color: var(--b-muted);

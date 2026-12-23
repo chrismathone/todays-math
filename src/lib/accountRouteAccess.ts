@@ -1,6 +1,7 @@
 import {
   canOutputFrom,
   englishExtractOpenFor,
+  englishExtractUsable,
   normalizeWorkspaceMenus,
   type AccountAccess,
   type WorkspaceMenu,
@@ -49,10 +50,11 @@ export function srsTeacherManagementRoute(method: string, path: string) {
   );
 }
 
-/** «오늘의 기억» 새 앱의 교사 현황 끝점 — 반 현황과 학생 하나. */
+/** «오늘의 기억» 새 앱의 교사 현황 끝점 — 반 현황과 학생 하나, 그리고 학생 하나의 오락실 기록(읽기뿐). */
 function srsFadingTeacherPath(path: string) {
   return (
     path === "/api/math-srs/fading" ||
+    /^\/api\/students\/[^/]+\/math-srs\/arcade$/.test(path) ||
     /^\/api\/students\/[^/]+\/math-srs\/fading$/.test(path)
   );
 }
@@ -329,6 +331,18 @@ export function accountRouteAllowed(
     ((path === "/api/library/documents" && ["GET", "HEAD"].includes(method)) ||
       (/^\/api\/library\/documents\/[^/]+$/.test(path) &&
         ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"].includes(method)))
+  )
+    return true;
+  // 영어 «문제 추출»만 쓰는 계정(수학 메뉴 없음) — 그 화면이 쓰는 공용 길만: 추출 셋 · PDF 읽기 · 자료 저장.
+  // 수학 자료 종류는 처리기가 메뉴로 다시 가른다(`privateDocumentKinds`).
+  if (
+    englishExtractUsable(account) &&
+    ((method === "POST" && isEnglishExtractApiPath(path)) ||
+      under(path, "/api/library") ||
+      // 그림 다시 그리기 · 고치기 — 영어도 수학의 이 길을 쓴다. 다른 작업은 라우트가 막는다(`figuresOnly`)
+      path === "/api/studio/ai" ||
+      under(path, "/api/studio/pdf-worker") ||
+      under(path, "/api/studio/pdf-assets"))
   )
     return true;
   if (under(path, "/api/library"))

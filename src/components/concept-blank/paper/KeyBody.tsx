@@ -12,6 +12,7 @@ import {
   KeySentence,
   PaperText,
   sheetTitle,
+  RoundTitle,
   titleSizeClass,
 } from "./PaperParts";
 import styles from "./paper.module.css";
@@ -34,7 +35,9 @@ export function KeyHead({
         ANSWER KEY · 교사용
         {version ? ` · 문제 ${String(version).padStart(2, "0")}` : null}
       </div>
-      <h3 className={titleSizeClass(title)}>{title}</h3>
+      <h3 className={titleSizeClass(title, sheet.header.round)}>
+        <RoundTitle title={title} round={sheet.header.round} />
+      </h3>
       <div className={styles.keySource}>
         {sheet.header.unitLabel} · {CONCEPT_BLANK_FORM_LABELS[sheet.form]}
       </div>

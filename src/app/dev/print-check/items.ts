@@ -204,6 +204,21 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-12-16",
   },
   {
+    id: "concept-blank-round",
+    title: "개념 백지 · 제목 옆 회차 네모",
+    changed:
+      "학생지와 채점표 제목 옆에 금색 네모로 회차(1회 · 2회 …)를 찍고, 이어지는 장 머리에도 회차를 적는다. 완전 백지와 직접 고른 문항에는 찍지 않는다.",
+    needs: "같은 단원 · 같은 문항 수로 뽑은 1회와 2회 지면 · 흑백 A4 실제 크기",
+    look: "흑백에서 네모와 «2회» 글자가 흐리거나 제목 글에 붙으면 불합격입니다. 제목이 두 줄인 지면에서도 네모가 보이는지, 1회와 2회에 같은 문항이 없는지 봅니다.",
+    lookFromSource: true,
+    evidence: [
+      "src/components/concept-blank/paper/PaperParts.tsx",
+      "docs/design/mockups/concept-blank-round-hifi-20261223.html",
+    ],
+    status: "대기",
+    changedOn: "2026-12-23",
+  },
+  {
     id: "concept-blank-assigned-print",
     title: "개념 백지 · 학생별 배정지와 여분, 채점표, 폰 촬영",
     changed:
@@ -2113,6 +2128,32 @@ export const ITEMS: PrintCheckItem[] = [
     status: "통과",
     verifiedOn: "2026-08-29",
     changedOn: "2026-08-26",
+  },
+  {
+    id: "high-paper-20261223",
+    title: "고등 여섯 과목의 시험지와 정답지 · 빠른 정답의 긴 답",
+    changed:
+      "고등 과목(공통수학1 · 공통수학2 · 대수 · 미적분1 · 확률과 통계 · 기하)을 출제 범위에 열면서 지면을 맞췄다. " +
+      "빠른 정답에서 한 칸보다 긴 식은 두 칸이나 한 줄을 다 쓴다(짧은 답은 1행 4개 그대로 · 중등 시험지도 같다). " +
+      "행렬과 다항식의 이름은 기울인 글자로, 로그의 밑은 log 에 붙여 찍는다.",
+    look:
+      "① 정답지 첫 장의 빠른 정답에서 긴 답이 옆 칸의 번호를 덮지 않는가. " +
+      "② 짧은 답만 있는 행은 전처럼 네 칸인가. " +
+      "③ 행렬 문항의 A · B · AB 가 기울어져 있고, 도형 문항의 점 이름은 곧은가. " +
+      "④ 로그의 밑이 log 바로 아래에 붙어 있는가. " +
+      "⑤ 분수와 적분이 이어지는 줄이 위아래로 겹치지 않는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/print/PrintAnswerKeyPage.tsx",
+      "src/lib/printOverflow.ts (quickAnswerSpan)",
+      "src/lib/math/textPreprocess.ts (italicizeAlgebraNames)",
+      "src/contracts/supportedGrades.ts",
+    ],
+    scale: "고등 출제 문항 18,855개 · 빠른 정답은 모든 학년의 정답지",
+    needs:
+      "대수나 미적분1 한 단원으로 20문항 시험지와 정답지, 중3 시험지의 정답지 한 장",
+    status: "대기",
+    changedOn: "2026-12-23",
   },
   {
     id: "print-quick-answer-1col",
@@ -4921,13 +4962,14 @@ export const ITEMS: PrintCheckItem[] = [
   },
   {
     id: "listening-practice-check-sheet",
-    changedOn: "2026-12-11",
+    changedOn: "2026-12-23",
     title: "듣기평가 연습 — 검사표 인쇄(A4 가로)",
     changed:
       "한 숙제 · 한 달의 검사표(학생 × 숙제 날 ○ △ 늦 X · 한 번에 맞힘 · 수행률 · 합격률 · 반 한 학생 줄)를 A4 가로 한 장으로 인쇄한다. 이름 있는 쪽 `@page practice-a4-land`(여백 10mm). " +
-      "2026-12-11 검토 반영: 인쇄에서는 화면의 가로 넘김을 풀고 칸을 좁힌다(날 22px · 이름 64px · 줄 17px · 글자 10.5px) — 매일 숙제 31칸 × 30명이 가로 한 장.",
+      "2026-12-11 검토 반영: 인쇄에서는 화면의 가로 넘김을 풀고 칸을 좁힌다(날 22px · 이름 64px · 줄 17px · 글자 10.5px) — 매일 숙제 31칸 × 30명이 가로 한 장. " +
+      "2026-12-23(원장님 «날짜 개수에 상관없이 항상 31일 · 열너비 변경없이 달이동 · 에이와 출석부처럼»): 숙제 날만 세우던 칸을 **늘 1 ~ 31일 서른한 칸**으로 바꿨다 — 숙제가 없는 날 · 그 달에 없는 날(30 · 31일)은 빈 칸, 칸 폭은 `colgroup` + `table-layout: fixed` 로 달마다 같다(화면에서 11월 · 12월 폭이 같음을 쟀다). 인쇄도 같은 `CheckGrid` 라 늘 31칸이다.",
     look:
-      "(제안) ① 한 달 숙제 날(스무 날 남짓 · 매일 숙제면 31칸)과 숫자 세 칸이 가로 한 장에 다 들어가는가 ② 흑백에서 ○ △ 늦 X 가 모양으로 갈리는가(X 와 늦의 바탕색이 회색으로 뭉개지지 않는가) ③ 머리 줄의 셈 풀이가 잘리지 않는가 " +
+      "(제안) ⓪ 숙제가 없는 달(30일 달 포함)도 31칸이 같은 폭으로 서고, 빈 칸(주말 · 없는 날)이 숙제 안 한 날(X)과 흑백에서 헷갈리지 않는가 ① 31칸과 숫자 세 칸이 가로 한 장에 다 들어가는가 ② 흑백에서 ○ △ 늦 X 가 모양으로 갈리는가(X 와 늦의 바탕색이 회색으로 뭉개지지 않는가) ③ 머리 줄의 셈 풀이가 잘리지 않는가 " +
       "④ 30명 반(31칸)이 둘째 쪽 없이 한 장에 들고, 좁힌 칸에서 기호 · 숫자 · 이름이 읽히는가. " +
       "불합격: 오른쪽 칸 잘림 · 둘째 쪽 · 흑백에서 기호가 안 갈림 · 좁힌 칸의 글자가 겹침.",
     lookFromSource: false,

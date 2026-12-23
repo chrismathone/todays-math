@@ -63,6 +63,7 @@ import {
   stockTable,
   type StockCounts,
 } from "@/lib/concept-blank/compose";
+import { roundLimit } from "@/lib/concept-blank/round";
 import {
   BLANK_TREE,
   CONCEPT_BLANK_GRADES,
@@ -89,6 +90,7 @@ import {
 import { kstDateOf } from "@/lib/kstDate";
 
 import ConceptBlankFormTable from "./ConceptBlankFormTable";
+import ConceptBlankRoundPicker from "./ConceptBlankRoundPicker";
 import ConceptBlankQuestionPicker from "./ConceptBlankQuestionPicker";
 import ConceptBlankUnitPicker from "./ConceptBlankUnitPicker";
 import TextbookConceptLinks from "@/components/textbook/integration/TextbookConceptLinks";
@@ -194,6 +196,8 @@ type Draft = {
   formOrder: ConceptBlankForm[];
   title: string;
   date: string;
+  /** 고른 회차 — 실제로 쓰는 값은 나오는 회차 안으로 자른 `round`. */
+  round: number;
 };
 
 const sum = (c: LevelCounts) => c.하 + c.중 + c.상;
@@ -244,6 +248,7 @@ function draftFrom(saved: ConceptBlankSelection | null): Draft {
       ...CONCEPT_BLANK_FORMS.filter((form) => !forms[form].on),
     ],
     title: saved?.title ?? "",
+    round: saved?.round ?? 1,
     // 원장님 2026-10-01 «디폴트 오늘 날짜» — 주소에 날짜가 없으면 오늘(한국 시간). 비우면 지면의 학습일은 손으로 쓰는 줄.
     date: saved?.date ?? kstDateOf(new Date()),
   };
@@ -263,6 +268,7 @@ function documentSelection(
     forms: selection.forms,
     ...(selection.pick ? { pick: selection.pick } : {}),
     ...(selection.title ? { title: selection.title } : {}),
+    ...(selection.round ? { round: selection.round } : {}),
   };
 }
 const selectionKey = (selection: ConceptBlankDocument["selection"]) =>
@@ -688,7 +694,7 @@ export default function ConceptBlankView({
     }
   }, [ready, bank, draft.sections, draft.forms]);
 
-  const selection = useMemo<ConceptBlankSelection | null>(() => {
+  const firstRound = useMemo<ConceptBlankSelection | null>(() => {
     if (!ready || selectionError || !chosen.length) return null;
     const forms = draft.formOrder.flatMap((form) => {
       if (!availableOf(chosen, caps, form) || !draft.forms[form].on) return [];
@@ -713,6 +719,20 @@ export default function ConceptBlankView({
       bank,
     );
   }, [ready, selectionError, chosen, caps, draft, bank]);
+  /** 겹치지 않고 나오는 회차 — 직접 고른 문항은 회차를 나누지 않는다. */
+  const rounds = useMemo(
+    () =>
+      firstRound && !firstRound.pick
+        ? roundLimit(firstRound, bank)
+        : { max: 1, short: null },
+    [firstRound, bank],
+  );
+  const round = Math.min(draft.round, rounds.max);
+  // 1회는 회차를 싣지 않는다 — 지금까지의 주소 · 저장 자료 · 지면 코드와 글자까지 같다.
+  const selection = useMemo(
+    () => (firstRound && round > 1 ? { ...firstRound, round } : firstRound),
+    [firstRound, round],
+  );
 
   const hasDirect = CONCEPT_BLANK_FORMS.some(
     (form) => isOn(form) && draft.forms[form].mode === "pick",
@@ -897,7 +917,7 @@ export default function ConceptBlankView({
   /** 고른 소단원을 바꾼다 — 기준은 지금 고른 것(재고 있는 것만). 상한 60 을 넘으면 앞에서 자르고 한 줄 알린다. */
   const changeSections = (next: string[], hit = false) => {
     setCapHit(hit);
-    setDraft((current) => ({ ...current, sections: next }));
+    setDraft((current) => ({ ...current, sections: next, round: 1 }));
   };
   const addSections = (keys: string[]) => {
     const add = keys.filter((key) => !chosenSet.has(key));
@@ -936,6 +956,7 @@ export default function ConceptBlankView({
     const field = row === "main" ? "counts" : "extras";
     setDraft((current) => ({
       ...current,
+      round: 1,
       forms: {
         ...current.forms,
         [form]: {
@@ -1230,6 +1251,26 @@ export default function ConceptBlankView({
               : "loading"
       }
       onRetry={live.retry}
+      footer={
+        (firstRound || hasDirect) && (
+          <ConceptBlankRoundPicker
+            round={round}
+            max={rounds.max}
+            short={
+              rounds.short &&
+              `${
+                rounds.short.row === "main"
+                  ? CONCEPT_BLANK_FORM_LABELS[rounds.short.form]
+                  : ROWS[rounds.short.form].extra!.label
+              } «${rounds.short.level}»`
+            }
+            direct={hasDirect}
+            onChange={(next) =>
+              setDraft((current) => ({ ...current, round: next }))
+            }
+          />
+        )
+      }
     />
   );
   return (
@@ -1276,7 +1317,7 @@ export default function ConceptBlankView({
         description={
           assignedPrint
             ? "반과 학생을 고르면 학생별 QR이 인쇄됩니다."
-            : "학년 · 대단원 · 소단원을 고르고 형식마다 난이도별 문항 수를 정합니다. 같은 고르기는 언제나 같은 지면입니다."
+            : "학년 · 대단원 · 소단원을 고르고 형식마다 난이도별 문항 수를 정합니다. 같은 고르기 · 같은 회차는 언제나 같은 지면입니다."
         }
       >
         <div className={s.printBar}>
@@ -1434,7 +1475,7 @@ export default function ConceptBlankView({
           selection={canPick ? selection : null}
           sections={chosen}
           bank={bank}
-          manual={hasDirect}
+          manual={hasDirect || round > 1}
           code={sheetCode}
           part={printView}
           setPart={setPrintView}

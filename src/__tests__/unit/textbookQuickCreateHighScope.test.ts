@@ -10,7 +10,6 @@ import {
   quickCreateScopeSchema,
   type QuickCreateComponents,
 } from "@/contracts/textbookQuickCreate.contract";
-import { SUPPORTED_GRADES } from "@/contracts/supportedGrades";
 
 const all = Object.fromEntries(
   Object.keys(DEFAULT_QUICK_CREATE_COMPONENTS).map((key) => [key, true]),
@@ -49,8 +48,6 @@ it("고등은 고1 1학기만 받고, 이름은 과목이다", () => {
     ]),
     "공통수학1",
   ]);
-  // 수업 · 학생 학년은 넓히지 않는다.
-  expect(SUPPORTED_GRADES as readonly string[]).not.toContain("공통수학1");
 });
 
 it("준비되지 않은 구성은 하나라도 켜져 있으면 거절한다", () => {

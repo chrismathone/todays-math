@@ -1,7 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
+import type { ArcadeToday } from "@/lib/math-arcade/today";
 import {
   ARCADE_CATEGORIES,
   ARCADE_GAMES,
@@ -17,8 +19,7 @@ import {
 } from "./ArcadeParts";
 import s from "./arcade.module.css";
 
-/** 오늘 학습의 상태 — 마치면 그날 내내 열리고, 할 공부가 없는 날도 열린다(§8.27 «열리는 때»). */
-export type ArcadeToday = "done" | "pending" | "nothing";
+export type { ArcadeToday };
 
 export const arcadeOpen = (today: ArcadeToday) => today !== "pending";
 const CLOSED_MESSAGE = "오늘 학습을 마치면 열려요";
@@ -45,7 +46,7 @@ export function ArcadeHomeCard({
       <div className={s.gameText}>
         <div className={s.gameName}>오락실</div>
         <div className={s.gameLine}>
-          {open ? "배운 개념으로 한 판 · 게임 여섯" : CLOSED_MESSAGE}
+          {open ? "배운 개념으로 한 판" : CLOSED_MESSAGE}
         </div>
       </div>
       {open ? (
@@ -70,8 +71,11 @@ export function ArcadeLobby({
   crumb,
   showDemoTag,
   best,
+  sources = {},
+  closed = [],
   onBack,
   onStart,
+  action,
 }: {
   theme: JourneyTheme;
   guide: GuideId | null;
@@ -80,14 +84,24 @@ export function ArcadeLobby({
   /** E 를 초등 단원과 함께 보일 때 «중1 시연»(§8.27) */
   showDemoTag: boolean;
   best: Partial<Record<ArcadeGameId, string>>;
+  /** 게임이 무엇으로 문제를 내는지 — 이 단원의 것인지 학년의 것인지 사실대로. */
+  sources?: Partial<Record<ArcadeGameId, string>>;
+  /** 이 단원에 재료가 없는 게임 — «시작»이 없다. */
+  closed?: readonly ArcadeGameId[];
   onBack?: () => void;
   onStart: (game: ArcadeGameId) => void;
+  action?: ReactNode;
 }) {
   const open = arcadeOpen(today);
   const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
   return (
     <div className={s.screen}>
-      <ArcadeSubHeader back="학습 홈" onBack={onBack} crumb={crumb} />
+      <ArcadeSubHeader
+        back="학습 홈"
+        onBack={onBack}
+        crumb={crumb}
+        trailing={action}
+      />
       <div className={`${s.scene} ${s.lobbyScene}`} style={boardStyle(theme)}>
         <h1 className={s.lobbyTitle}>수학 오락실</h1>
         <ArcadeSoundToggle className={s.lobbySound} />
@@ -138,9 +152,14 @@ export function ArcadeLobby({
                       ) : null}
                     </div>
                     <div className={s.gameLine}>{info.line}</div>
+                    {closed.includes(id) ? (
+                      <div className={s.gameLine}>중학 단원에서 열려요</div>
+                    ) : sources[id] ? (
+                      <div className={s.gameLine}>{sources[id]}</div>
+                    ) : null}
                     {record ? <div className={s.gameLine}>{record}</div> : null}
                   </div>
-                  {open ? (
+                  {open && !closed.includes(id) ? (
                     <button
                       type="button"
                       className={s.start}

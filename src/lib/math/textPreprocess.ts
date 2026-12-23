@@ -527,6 +527,9 @@ export const applyMathInnerNormalization = (inner: string): string => {
   // 빨간 에러로 raw 노출(사용자가 "raw LaTeX 노출"로 오인). 제거한다.
   // `\$` (의도된 리터럴 달러 기호) 는 보존.
   s = s.replace(/(?<!\\)\$/g, "");
+  // `\log \,_{3}` — 한글 수식의 얇은 간격이 밑 앞에 남으면 밑이 log 에서 떨어져 다음 글자에 붙어 보인다
+  // (2026-12-23 고등 지면, 대수 교과서). 첨자 앞의 간격만 걷는다.
+  s = s.replace(/\\log\s*(?:\\[,;:! ]\s*)+_/g, "\\log _");
   // 근호는 표 치환 **이전에** — 피연산자를 그대로 읽어야 범위를 판단할 수 있다.
   s = radicalToSqrt(s);
   for (const [re, repl] of UNICODE_MATH_MAP) s = s.replace(re, repl);
@@ -1216,6 +1219,30 @@ const loneCapitalRole = (content: string, at: number) => {
   return quantity > label ? ("quantity" as const) : ("label" as const);
 };
 
+/**
+ * **행렬 · 다항식의 이름은 기울인다** — «두 행렬 $A$, $B$에 대하여 $AB-B$» 의 A · B · AB 는 점 라벨이 아니라
+ * 변수(와 그 곱)다(2026-12-23 고등 지면 확인). 정자 규칙은 연속 대문자를 도형 라벨로 보므로, 글이 행렬이나
+ * 다항식을 말하고 **도형 낱말이 하나도 없을 때만** 글자마다 `{A}{B}` 로 감싸 그 규칙을 비켜 간다.
+ */
+const ALGEBRA_TOPIC = /행렬|다항식/;
+const FIGURE_TOPIC =
+  /삼각형|사각형|다각형|사다리꼴|평행사변형|마름모|선분|직선|대각선|꼭짓점|수선|원점|좌표|둘레|(?<!\d)점\s*\$?[A-Z]|[∠△]|□\s*\$?\s*[A-Z]|\\(?:triangle|square|angle|overline|overrightarrow|overleftrightarrow|widehat|vec)(?![a-zA-Z])/;
+const CAPITAL_RUN_RE =
+  /\\[a-zA-Z]+\s*\{[^{}]*\}|\\[a-zA-Z]+|(?<![A-Za-z])[A-Z](?:'*[A-Z])*'*(?![A-Za-z])/g;
+
+export const italicizeAlgebraNames = (content: string): string => {
+  if (!ALGEBRA_TOPIC.test(content) || FIGURE_TOPIC.test(content))
+    return content;
+  return content.replace(INLINE_MATH_RE, (whole, inner: string) => {
+    const next = inner.replace(CAPITAL_RUN_RE, (run: string) =>
+      run.startsWith("\\") || (run.length === 1 && inner.trim() !== run)
+        ? run
+        : run.replace(/[A-Z]'*/g, (letter) => `{${letter}}`),
+    );
+    return next === inner ? whole : `$${next}$`;
+  });
+};
+
 export const italicizeNamedQuantities = (content: string): string => {
   if (!/\$\s*[A-Z]\s*\$/.test(content)) return content;
   const roles = new Map<string, Set<string>>();
@@ -1258,7 +1285,7 @@ export const preprocessMathText = (content: string): string => {
   out = extractHangulFromMath(out);
 
   // 양의 이름인 홀 대문자(«넓이를 $S$라 할 때»)는 기울인다 — 아래 (4) 정자 규칙보다 먼저.
-  out = italicizeNamedQuantities(out);
+  out = italicizeNamedQuantities(italicizeAlgebraNames(out));
   // Keep the wording for the declaration (e.g. 직선, 선분, 반직선) available
   // until the role of a label is known. The math-only passes below cannot tell.
   out = repairPrintedGeometry(out);

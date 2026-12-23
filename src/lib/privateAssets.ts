@@ -12,7 +12,10 @@ import {
 } from "@/lib/privateWorkspace";
 import { auditData } from "@/lib/audit";
 import { isPrismaErrorCode } from "@/lib/prismaErrors";
-import { canOutputFrom } from "@/contracts/accountAccess.contract";
+import {
+  canOutputFrom,
+  englishExtractUsable,
+} from "@/contracts/accountAccess.contract";
 const MAX_SIZE = 64 * 1024 * 1024;
 const MIME = new Set([
   "application/pdf",
@@ -85,7 +88,8 @@ export async function writePrivateAsset(request: Request, id: string) {
   if (
     !(["bank", "studio", "library"] as const).some((source) =>
       canOutputFrom(access.account!.menus, source),
-    )
+    ) &&
+    !englishExtractUsable(access.account!)
   )
     return privateError("파일을 저장할 권한이 없습니다.", 403);
   if (!validId(id)) return privateError("파일 식별자를 확인해 주세요.", 400);

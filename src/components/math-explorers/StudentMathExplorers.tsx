@@ -60,6 +60,7 @@ import {
   sessionIntroKind,
   sessionIntroSeen,
 } from "./sessionIntro";
+import { arcadeGradeOf } from "@/lib/math-arcade/today";
 import ExplorerWorkshop from "./ExplorerWorkshop";
 import { ChestRewardEffect, TileRewardEffect } from "./ExplorerPieces";
 import {
@@ -139,6 +140,7 @@ export default function StudentMathExplorers({
   initialState,
   preview = false,
   student = false,
+  arcade = false,
 }: {
   initialView?: "collection";
   journeyTheme?: JourneyThemeId;
@@ -150,6 +152,8 @@ export default function StudentMathExplorers({
   /** A local concept source plus an explorer snapshot; old actions cannot save. */
   preview?: boolean;
   student?: boolean;
+  /** 수학 오락실을 여는 반인가(중1 ~ 중3) — 서버가 정한다. */
+  arcade?: boolean;
 } = {}) {
   // 테마 소품(상자 · 기지 · 별) — 효과 · 은행 미션까지 한 벌로 따른다.
   return (
@@ -167,6 +171,7 @@ export default function StudentMathExplorers({
               initialState={initialState}
               preview={preview}
               student={student}
+              arcade={arcade}
             />
           </ExplorerGuideProvider>
         </JourneyArtProvider>
@@ -184,6 +189,7 @@ function ExplorerGame({
   initialState,
   preview,
   student,
+  arcade,
 }: {
   initialView?: "collection";
   journeyTheme?: JourneyThemeId;
@@ -193,6 +199,7 @@ function ExplorerGame({
   initialState?: ExplorerState;
   preview: boolean;
   student: boolean;
+  arcade: boolean;
 }) {
   const router = useRouter();
   const { gesture, play, resetStudent } = useLearningSounds();
@@ -1031,6 +1038,14 @@ function ExplorerGame({
         studyBook={options?.studyBook}
         separateExpedition={options?.separateExpedition}
         dailyUnit={options?.dailyUnit}
+        arcadeToday={
+          student &&
+          !preview &&
+          (arcade || arcadeGradeOf(null, state.profile.courseGrade) !== null)
+            ? options?.arcadeToday
+            : undefined
+        }
+        onEnterArcade={() => router.push("/learn/arcade")}
         readOnly={preview}
         dailyStartAllowed={options?.dailyExplorerAllowed}
         dailyStartNote={options?.dailyExplorerNote}

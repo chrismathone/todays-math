@@ -139,18 +139,46 @@ export function sheetTitle(header: SheetHeader): string {
     : `${prefix} · ${header.title}`;
 }
 
+/** 회차 네모가 제목 줄에서 차지하는 폭(em) — 사이 띄움을 넣어 넉넉히. */
+const ROUND_EM = 2.5;
+
 /**
  * 제목 글씨 단계 — 긴 제목은 줄여 머리가 두 줄을 넘지 않게(쪽 나누기 어림이 머리 높이를 고정으로 본다).
  * 단계 이름만 준다 — 크기는 머리(`.title`) · 채점표 머리(`.keyHead h3`)가 제 CSS 로 정한다.
  */
-export function titleSizeClass(title: string): string | undefined {
-  const em = inkEm(title);
+export function titleSizeClass(
+  title: string,
+  round?: number,
+): string | undefined {
+  const em = inkEm(title) + (round ? ROUND_EM : 0);
   if (em <= 19) return undefined;
   return em <= 23 ? styles.titleMid : styles.titleSmall;
 }
 
-const titleClass = (title: string) =>
-  [styles.title, titleSizeClass(title)].filter(Boolean).join(" ");
+const titleClass = (title: string, round?: number) =>
+  [styles.title, titleSizeClass(title, round)].filter(Boolean).join(" ");
+
+/**
+ * 제목 글과 그 옆 네모 «2회»(원장님 2026-12-23 · H1) — 지난 종이만 보고 다음 회차를 안다.
+ * 제목이 두 줄을 넘어 잘려도 회차는 남도록 글과 네모를 따로 둔다.
+ */
+export function RoundTitle({
+  title,
+  round,
+}: {
+  title: string;
+  round?: number;
+}) {
+  if (!round) return title;
+  return (
+    <span className={styles.roundTitle}>
+      <span className={styles.roundText}>{title}</span>{" "}
+      <span className={styles.round} data-cb-round={round}>
+        {round}회
+      </span>
+    </span>
+  );
+}
 
 /** 인쇄용 머리에는 배정 참조·학생 번호를 넘기지 않는다. 빈칸과 여분은 성명을 그리지 않는다. */
 export type PaperIdentity = {
@@ -201,7 +229,9 @@ export function SheetHead({
       <div className={styles.headMain}>
         <div className={styles.brand}>오늘 수학</div>
         <div className={styles.kicker}>{label ?? face.label}</div>
-        <h2 className={titleClass(sheetTitle(header))}>{sheetTitle(header)}</h2>
+        <h2 className={titleClass(sheetTitle(header), header.round)}>
+          <RoundTitle title={sheetTitle(header)} round={header.round} />
+        </h2>
         <div className={styles.goal}>{goal ?? face.goal}</div>
       </div>
       <div className={styles.headSide}>
@@ -286,6 +316,7 @@ export function ContinuationHead({
     <header className={styles.miniHead} data-cb-head="next">
       <span>
         <b>오늘 수학</b> · {sheetTitle(header)}
+        {header.round ? ` · ${header.round}회` : ""}
         {suffix ? ` · ${suffix}` : ""}
       </span>
       {identity ? (

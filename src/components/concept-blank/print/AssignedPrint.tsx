@@ -136,7 +136,9 @@ function PrintSettings({
         />
       </div>
       <div className={s.policy}>
-        {manual ? <p>직접 고른 문항은 같은 문제로 인쇄합니다.</p> : null}
+        {manual ? (
+          <p>직접 고른 문항과 2회부터는 같은 문제로 인쇄합니다.</p>
+        ) : null}
         {part === "key" ? (
           <p>채점표만 인쇄하면 학생에게 배정하지 않습니다.</p>
         ) : (

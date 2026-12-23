@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createHttpPracticeSource } from "@/components/learn/english-listening/practice/httpPracticeSource";
 import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
+import { signalUrl } from "@/components/learn/english-listening/practice/usePracticeSignals";
 import { PRACTICE_STUDENT_ROUTES } from "@/lib/english/listening/practice/http";
 import { studentGateFor } from "@/lib/studentRouteAccess";
 
@@ -55,6 +56,7 @@ const CALLS: Record<string, (s: PracticeSource) => Promise<unknown>> = {
   setItems: (s) => s.setItems(ID),
   roundRecord: (s) => s.roundRecord(ID),
   today: (s) => s.today(),
+  calendar: (s) => s.calendar("2026-12"),
   studentGrade: (s) => s.studentGrade(),
   startRun: (s) =>
     s.startRun({ setId: ID, itemId: ID, dictationForm: "basic" }),
@@ -68,6 +70,8 @@ const CALLS: Record<string, (s: PracticeSource) => Promise<unknown>> = {
   mediaProblem: (s) => s.mediaProblem(s.setAudioUrl(ID, ASSET)),
 };
 const URL_BUILDERS = ["setAudioUrl", "imageUrl", "examClip"];
+/** 학생 신호를 보내는 길(보고서 signals.md §5) — 판 · 실전의 신호 주소(`signalUrl`)로 보낸다 */
+const TRANSPORTS = ["signals"];
 
 /** 화면의 소리 · 그림 주소 — 화면의 주소 함수로 */
 function mediaUrls(source: PracticeSource): string[] {
@@ -112,8 +116,19 @@ describe("학생 화면이 부르는 주소 — 관문 · 학생 길(검토 B1)"
   it("원천의 메서드를 전부 부른다(늘면 여기서 운다)", () => {
     const source = createHttpPracticeSource();
     expect(Object.keys(source).sort()).toEqual(
-      [...Object.keys(CALLS), ...URL_BUILDERS].sort(),
+      [...Object.keys(CALLS), ...URL_BUILDERS, ...TRANSPORTS].sort(),
     );
+  });
+
+  it("학생 신호 — 판 · 실전의 신호 주소가 학생 관문 · 학생 길 표에 있다", async () => {
+    const calls = recordCalls();
+    const source = createHttpPracticeSource();
+    for (const kind of ["run", "exam"] as const)
+      await source.signals!.post(signalUrl({ kind, id: ID }), "{}");
+    expect(calls).toHaveLength(2);
+    expect(calls.every((c) => c.method === "POST")).toBe(true);
+    expect(calls.filter((c) => !gateOpen(c))).toEqual([]);
+    expect(calls.filter((c) => !inTable(c))).toEqual([]);
   });
 
   it("API — 화면이 부른 주소마다 학생 관문이 열고, 학생 길 표에 받는 줄이 있다", async () => {

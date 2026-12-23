@@ -188,6 +188,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "조판 HTML 에서 13문항의 보기 수·순서가 원천 checks JSON 과 같음, 〈보기〉 상자 안 그림이 제 자모 옆, 별책 정답 «③, ⑤»와 풀이 번호가 보기 값과 맞음을 센다.",
     paperExtra: [3],
   },
+  "concept-blank-round": {
+    verdict: "실물",
+    sheet: "concept-blank",
+    line: "제목 옆 회차 네모가 흑백에서도 읽히고 1회와 2회의 문항이 다르다",
+    prep: "개념 백지에서 단원 하나를 1회와 2회로 각각 출력(제목이 두 줄인 단원 하나 포함)",
+    how: "네모의 테두리와 글자가 흑백에서 또렷한지, 제목과 떨어져 있는지 보고 두 지면의 문항을 견준다.",
+    paper: [4],
+  },
   "concept-blank-assigned-print": {
     verdict: "실물",
     sheet: "concept-blank",
@@ -1468,6 +1476,15 @@ export const TRIAGE: Record<string, TriageEntry> = {
     prep: "시험지 만들기에서 서술형(심화상) 문항이 든 2단 시험지를 정답과 해설까지 뽑는다",
     how: "코드로 끝낸 것: `answerKeyLayout.test.ts` 가 긴 풀이의 문장 나눔 · 배율 1 · 28px 간격을, `nativeDescriptiveAuthorPrint.test.tsx` 가 채점 기준표가 해설지에 없음을 본다. 실제 Chromium 에서 16문항으로 넘침 0 · 줄 잘림 0 을 봤다. 종이에만 남는 것: 단을 넘어 이어지는 풀이가 자연스럽게 읽히는가.",
     hold: "여섯 줄의 견본에 긴 서술형 해설지가 없다 — 시험지 하나를 따로 뽑아 본다.",
+  },
+  "high-paper-20261223": {
+    verdict: "내부",
+    sheet: "answer-key",
+    line: "고등 시험지의 긴 답 · 행렬 이름 · 로그 밑이 겹치거나 떨어지지 않는다",
+    prep: "여섯 과목에서 28문항씩, 견줄 중2 · 중3 한 벌씩",
+    how: "2026-12-23 실제 Chromium 으로 여덟 벌 224문항의 시험지와 정답지를 그려 쟀다: 수식 오류 0 · 깨진 그림 0 · 빠진 해설 0 · 빠른 정답이 제 칸을 넘음 0(고치기 전 29) · 다른 줄끼리 글자가 1.5px 넘게 닿는 문항 4. 이름의 글꼴과 로그 밑은 `geometryNotation.test.ts`, 칸 규칙은 `answerKeyOverflow.test.ts` 가 지킨다.",
+    remainder:
+      "분수가 이어지는 해설 줄(대수 사인법칙 문항)이 종이에서 답답하지 않은가",
   },
   "high-common1-quadratic-graphs-20261223": {
     verdict: "실물",

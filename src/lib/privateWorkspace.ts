@@ -142,6 +142,7 @@ export async function authorizePrivate(
     !(["bank", "studio", "library"] as const).some((source) =>
       canOutputFrom(access.account!.menus, source),
     ) &&
+    !englishExtractUsable(access.account!) &&
     !(
       allowSourceDocuments &&
       ((["arithmetic", "conceptBlank"] as const).some((source) =>

@@ -18,6 +18,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
+import { WORKSPACE_PRODUCT_ATTRIBUTE } from "@/components/unified/workspaceProductBoot";
 import userEvent from "@testing-library/user-event";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
 import { signOutAction } from "@/app/actions/auth";
@@ -1906,15 +1907,19 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     render(
       <UnifiedWorkspace
         initialData={initialData}
-        allowedMenus={["studio", "english-library", "english-maker"]}
+        allowedMenus={["english-library", "english-maker"]}
         currentUser={{ ...user, isAdmin: false, isSuperAdmin: false }}
         storageScope={ENGLISH_EXTRACT_EARLY_ACCOUNTS[0]}
       />,
     );
-    fireEvent.click(brand());
-    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
     expect(labels()).toContain("문제 추출");
+    // 수학 메뉴가 없으니 제품 고르기도 없다 — 오늘 수학은 닫혀 있다(원장님 2026-12-23)
+    expect(screen.queryByRole("option", { name: "오늘 수학" })).toBeNull();
+    expect(document.documentElement).toHaveAttribute(
+      WORKSPACE_PRODUCT_ATTRIBUTE,
+      "english",
+    );
   });
 
   it("영어 «기출분석»은 수학과 같은 자리 · 같은 그림 · 같은 메뉴 값(examAnalysis) — 주소는 #english-exam-analysis(2026-12-08)", async () => {

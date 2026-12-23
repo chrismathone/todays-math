@@ -99,6 +99,14 @@
 .who > span {
   overflow-wrap: anywhere;
 }
+/* 오늘 날짜 — 이름보다 먼저 읽힌다(원장님 2026-12-23 «날짜도 헤더에») */
+.who > .headDate {
+  color: var(--s-ink, #192f52);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .textButton {
   min-height: 44px;
   min-width: 88px;
