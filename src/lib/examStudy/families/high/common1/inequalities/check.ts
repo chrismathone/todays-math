@@ -449,6 +449,19 @@ export function boundaryAt(text: string, letter: string, x0: Value): Sum[] {
 }
 /** 문자 하나의 값에 따라 참과 거짓이 바뀌는 조건의 범위. 바뀔 수 있는 점은 부르는 쪽이 넘긴다. */
 export const range = sweep;
+/**
+ * 바뀔 수 있는 점을 모를 때: lo~hi 의 1/den 간격 점을 모두 나누는 점으로 보고 조건의 범위를 모은다.
+ * 경계가 이 점들 밖에 있으면 범위가 틀리므로 저작과 견주어 걸러진다. 범위 밖으로도 조건이 이어진다고 본다.
+ */
+export const letterRange = (
+  test: (v: Sum) => boolean,
+  lo = -12,
+  hi = 12,
+  den = 6,
+): Region => sweep(grid(lo, hi, den), test);
+/** 연립부등식의 해의 꼴: 해가 없음 · 한 점 · 구간 · 끝없음 */
+export const pointOnly = (r: Region) =>
+  r.length === 1 && !!r[0].lo && !!r[0].hi && same(r[0].lo.v, r[0].hi.v);
 
 /** x가 없는 조건이 문자의 값에서 참인가 */
 export const holdsAt = (
