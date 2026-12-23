@@ -1,0 +1,170 @@
+/**
+ * 지문 과제 — 학생에게 가는 것. 허용한 칸만 하나씩 옮긴다(교사 문서를 펼쳐 넣지 않는다 — `listening/projection.ts` 와 같은 규칙).
+ *
+ * 정답이 새는 길을 여기서 막는다.
+ *  - 문항의 정답 · 인정 답 · 근거 · 채점 방식 · 원본 세트 번호는 어느 때에도 싣지 않는다. 정답과 해설은 정답을 연 뒤의 `review` 뿐이다.
+ *  - 푸는 중에는 **지금 걸음까지만** 싣는다. 뒤 묶음의 지문(특히 원 지문)이 앞 묶음의 답을 보여 주기 때문이다.
+ *  - 답만 넣는 과제는 발문 · 보기 글 · 지문을 싣지 않는다(종이로 푼다).
+ */
+import type {
+  EnglishReadingAttemptState,
+  EnglishReadingGrade,
+  EnglishReadingQuestion,
+  EnglishReadingRelease,
+  EnglishReadingRules,
+  EnglishReadingSnapshot,
+} from "@/contracts/englishReading.contract";
+import {
+  englishReadingStudentViewSchema,
+  type EnglishReadingStudentQuestion,
+  type EnglishReadingStudentView,
+} from "@/contracts/englishReadingStudent.contract";
+
+import { planNextReadingAttempt, readingSteps } from "./attempt";
+
+/** 정답 · 해설을 이 학생에게 열었나 — 제출하지 않은 학생에게는 어느 방식이든 열지 않는다 */
+export function readingReleased(
+  release: EnglishReadingRelease,
+  at: {
+    submitted: boolean;
+    /** 학원 날짜(YYYY-MM-DD) */
+    today: string;
+    dueDate: string | null;
+    /** 교사가 연 때 — 열지 않았으면 null */
+    manualAt: string | null;
+  },
+): boolean {
+  if (!at.submitted) return false;
+  if (release === "afterSubmit") return true;
+  if (release === "afterDue")
+    return at.dueDate !== null && at.today > at.dueDate;
+  return at.manualAt !== null;
+}
+
+export interface ReadingAttemptView {
+  ordinal: number;
+  state: EnglishReadingAttemptState;
+  /** 제출 전이면 null */
+  grade: EnglishReadingGrade | null;
+}
+
+const reviewAnswer = (question: EnglishReadingQuestion) =>
+  question.key.kind === "choice"
+    ? String(question.key.choice)
+    : question.key.accepted.join(" / ");
+
+export function projectReadingStudentView(input: {
+  title: string;
+  dueDate: string | null;
+  snapshot: EnglishReadingSnapshot;
+  rules: EnglishReadingRules;
+  /** 차수 차례대로 */
+  attempts: readonly ReadingAttemptView[];
+  /** 가장 최근 차수의 정답을 열었나(`readingReleased`) */
+  released: boolean;
+}): EnglishReadingStudentView {
+  const { snapshot, rules, attempts } = input;
+  const current = attempts.at(-1) ?? null;
+  const next = planNextReadingAttempt(
+    snapshot,
+    rules,
+    attempts.map((attempt) => ({
+      grade: attempt.grade,
+      reviewed: attempt.state.reviewed,
+    })),
+  );
+
+  const sets: EnglishReadingStudentView["sets"] = [];
+  let stepCount = 1;
+  if (current) {
+    const submitted = current.grade !== null;
+    const steps = readingSteps(snapshot, current.state.questionIds, {
+      single: rules.answerOnly,
+    });
+    stepCount = Math.max(steps.length, 1);
+    const at = Math.min(current.state.step, stepCount - 1);
+    const questionOf = new Map(
+      snapshot.sets.flatMap((set) =>
+        set.questions.map((question) => [question.id, question] as const),
+      ),
+    );
+    steps.forEach((step, index) => {
+      if (!submitted && index > at) return;
+      const source = snapshot.sets.find((set) => set.id === step.setId)!;
+      const questions = step.questionIds.map(
+        (id): EnglishReadingStudentQuestion => {
+          const question = questionOf.get(id)!;
+          return {
+            id,
+            number: question.number,
+            label: question.type,
+            kind: question.key.kind,
+            choices: question.options.length,
+            prompt: rules.answerOnly ? null : question.prompt,
+            options: rules.answerOnly ? null : [...question.options],
+            answer: current.state.answers[id] ?? null,
+            result: current.grade?.verdicts[id]?.verdict ?? null,
+            review:
+              submitted && input.released
+                ? {
+                    answer: reviewAnswer(question),
+                    explanation: question.explanation,
+                  }
+                : null,
+          };
+        },
+      );
+      let set = sets.find((entry) => entry.id === source.id);
+      if (!set) {
+        set = { id: source.id, title: source.title, bundles: [] };
+        sets.push(set);
+      }
+      set.bundles.push({
+        step: index,
+        kind: step.kind,
+        state: !submitted && index === at ? "open" : "locked",
+        passage: step.passage && !rules.answerOnly ? source.passage : null,
+        questions,
+      });
+    });
+  }
+
+  return englishReadingStudentViewSchema.parse({
+    title: input.title,
+    dueDate: input.dueDate,
+    rules: {
+      passMark: rules.passMark,
+      maxAttempts: rules.maxAttempts,
+      retryWrongOnly: rules.retryWrongOnly,
+      reviewBeforeRetry: rules.reviewBeforeRetry,
+      answerOnly: rules.answerOnly,
+      timeLimitMinutes: rules.timeLimitMinutes,
+    },
+    attempt: current
+      ? {
+          ordinal: current.ordinal,
+          status: current.grade ? "submitted" : "open",
+          step: Math.min(current.state.step, stepCount - 1),
+          steps: stepCount,
+          score: current.grade?.score ?? null,
+          correct: current.grade?.correct ?? null,
+          total: snapshot.sets.reduce(
+            (sum, set) => sum + set.questions.length,
+            0,
+          ),
+          provisional: current.grade?.provisional ?? false,
+        }
+      : null,
+    history: attempts
+      .filter((attempt) => attempt.grade)
+      .map((attempt) => ({
+        ordinal: attempt.ordinal,
+        score: attempt.grade!.score,
+        provisional: attempt.grade!.provisional,
+      })),
+    next: next.allowed
+      ? { allowed: true, reason: null }
+      : { allowed: false, reason: next.reason },
+    sets,
+  } satisfies EnglishReadingStudentView);
+}

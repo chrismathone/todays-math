@@ -330,7 +330,7 @@ function learnerSensitive(abs: string): boolean {
   const file = rel(abs);
   return (
     inEnglish(abs) ||
-    /^src\/contracts\/english(?:V2|Listening(?:Media|Http)?)?\.contract\.ts$/.test(
+    /^src\/contracts\/english(?:V2|Reading|Listening(?:Media|Http)?)?\.contract\.ts$/.test(
       file,
     )
   );
