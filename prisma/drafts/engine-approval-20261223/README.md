@@ -61,7 +61,7 @@
 T="npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/engine-approval"
 ```
 
-1. **DB 적용.** 문항 적재나 대량 수정이 없을 때 한다. `lock_timeout` 을 3초로 두고 한 거래로 적용한다(`prisma migrate deploy` 또는 `psql -1`). 표를 만들고 트리거를 거는 동안 `problem` 의 쓰기가 기다린다. 제한에 걸리면 아무것도 남지 않으니 다시 한다.
+1. **DB 적용.** 문항 적재나 대량 수정이 없을 때 한다. `lock_timeout` 을 3초로 두고 한 거래로 적용한다(`ALLOW_SHARED_IMPORT=1 npx tsx --env-file=<운영 .env> scripts/qa/engine-approval/apply-migration.ts --apply` — 이력 기록과 아래 확인까지 같은 거래에서 한다). 표를 만들고 트리거를 거는 동안 `problem` 의 쓰기가 기다린다. 제한에 걸리면 아무것도 남지 않으니 다시 한다.
    - 확인: `SELECT count(*) FROM problem_engine_approval` 이 0. `SELECT tgname FROM pg_trigger WHERE tgname LIKE '%problem_engine_approval%' AND NOT tgisinternal` 이 5개. 표의 RLS 가 켜져 있고 `anon`, `authenticated` 의 권한이 없다.
 2. **코드 배포.** `ENGINE_APPROVAL_TABLE` 은 넣지 않는다.
    - 확인: 배포가 Ready 이고, 문제은행과 교재 만들기의 공통수학1 문항 수가 배포 전과 같다.

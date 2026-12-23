@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * 지금 승인된 고등 엔진 3,699행을 승인 표로 옮겨, 옛 정확 목록과 새 표가 같은 문항을 고르는지 전수로 견준다.
- * 회복 849행과 원작 2,850행을 실제 채택 도구로 넣은 메모리 PostgreSQL이다. 운영 DB는 부르지 않는다.
+ * 지금 승인된 고등 엔진 4,749행을 승인 표로 옮겨, 옛 정확 목록과 새 표가 같은 문항을 고르는지 전수로 견준다.
+ * 회복 849행과 원작 3,900행을 실제 채택 도구로 넣은 메모리 PostgreSQL이다. 운영 DB는 부르지 않는다.
  */
 import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
@@ -115,8 +115,8 @@ afterAll(async () => {
 
 it("승인 전에는 표가 아무 고등 문항도 내지 않고, 차이를 전부 짚는다", async () => {
   const report = await compare(host);
-  expect(report).toMatchObject({ same: false, high: 3699, listed: 3699 });
-  expect(report.differences).toHaveLength(3699);
+  expect(report).toMatchObject({ same: false, high: 4749, listed: 4749 });
+  expect(report.differences).toHaveLength(4749);
   await expect(
     releaseBatch(client as unknown as Host, manifest, batches[0]!, true),
   ).rejects.toThrow("교재 자격 0/50");
@@ -137,7 +137,7 @@ it("명부와 다른 행은 까닭과 함께 빠지고, 계획 뒤에 바뀐 행
   expect(seen.faults.map((f) => f.externalId)).toEqual([old, fresh]);
   expect(seen.faults.every((f) => f.why.length > 0)).toBe(true);
   expect(seen.missing).toEqual([items[11]!.externalId]);
-  expect(seen.ready).toHaveLength(3696);
+  expect(seen.ready).toHaveLength(4746);
 
   const { ready } = await plan(host, recovery.slice(0, 20));
   expect(ready).toHaveLength(20);
@@ -169,14 +169,38 @@ it("명부와 다른 행은 까닭과 함께 빠지고, 계획 뒤에 바뀐 행
   await pg.exec("DROP TABLE kept_problem, kept_metadata");
 }, 60_000);
 
-it("3,699행을 채우고, 다시 돌리면 0행이며, 목록과 표가 고르는 문항이 같다", async () => {
+it("그림이 있는 문항은 그림이나 그림 출처가 바뀌면 빠진다", async () => {
+  const [drawn] = await rows<{ externalId: string }>(
+    `SELECT external_id AS "externalId" FROM problem
+     WHERE figure_svg IS NOT NULL AND external_id = ANY($1) ORDER BY external_id LIMIT 1`,
+    [items.map((w) => w.externalId)],
+  );
+  const want = items.filter((w) => w.externalId === drawn!.externalId);
+  expect(want).toHaveLength(1);
+  expect((await plan(host, want)).ready).toHaveLength(1);
+  for (const change of [
+    "figure_source = NULL",
+    "figure_svg = figure_svg || ' '",
+  ]) {
+    await pg.exec("BEGIN");
+    await pg.query(`UPDATE problem SET ${change} WHERE external_id = $1`, [
+      drawn!.externalId,
+    ]);
+    const seen = await plan(host, want);
+    await pg.exec("ROLLBACK");
+    expect(seen.ready).toEqual([]);
+    expect(seen.faults).toHaveLength(1);
+  }
+}, 60_000);
+
+it("4,749행을 채우고, 다시 돌리면 0행이며, 목록과 표가 고르는 문항이 같다", async () => {
   const before = await rows(
     "SELECT md5(string_agg(p::text, '' ORDER BY p.id)) AS hash FROM problem p",
   );
   const first = await plan(host, wanted);
   expect({ ...first, ready: first.ready.length }).toEqual({
     existing: 0,
-    ready: 3699,
+    ready: 4749,
     missing: [],
     faults: [],
   });
@@ -185,13 +209,13 @@ it("3,699행을 채우고, 다시 돌리면 0행이며, 목록과 표가 고르�
     await approve(host, first.ready, (made) => {
       done.push(...made.map((m) => m.externalId));
     }),
-  ).toBe(3699);
-  expect(new Set(done).size).toBe(3699);
+  ).toBe(4749);
+  expect(new Set(done).size).toBe(4749);
   // 옛 계획을 그대로 다시 넣어도, 새로 계획해도 늘지 않는다.
   expect(await approve(host, first.ready)).toBe(0);
   const again = await plan(host, wanted);
-  expect(again).toMatchObject({ existing: 3699, ready: [], faults: [] });
-  expect(await count("problem_engine_approval")).toBe(3699);
+  expect(again).toMatchObject({ existing: 4749, ready: [], faults: [] });
+  expect(await count("problem_engine_approval")).toBe(4749);
   expect(
     await rows(
       "SELECT md5(string_agg(p::text, '' ORDER BY p.id)) AS hash FROM problem p",
@@ -201,12 +225,12 @@ it("3,699행을 채우고, 다시 돌리면 0행이며, 목록과 표가 고르�
   const report = await compare(host);
   expect(report).toMatchObject({
     same: true,
-    high: 3699,
-    listed: 3699,
+    high: 4749,
+    listed: 4749,
     closed: [],
     differences: [],
   });
-  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(3699);
+  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(4749);
   // Prisma 엔진이 실제로 만든 문장도 같은 문항을 고른다.
   const picked = async (where: object) =>
     (
@@ -225,14 +249,14 @@ it("3,699행을 채우고, 다시 돌리면 0행이며, 목록과 표가 고르�
 
 it("원작 명부가 커져 지문이 바뀌어도, 먼저 승인된 행은 옛 지문으로 남고 다시 넣지 않는다", async () => {
   const grown = items.map((w) => ({ ...w, manifestSha: "c".repeat(64) }));
-  expect(await plan(host, grown)).toMatchObject({ existing: 2850, ready: [] });
+  expect(await plan(host, grown)).toMatchObject({ existing: 3900, ready: [] });
 }, 60_000);
 
 it("표에 있어도 지문을 배포하지 않은 명부의 문항은 출제되지 않는다", async () => {
   const onlyRecovery = await compare(host, undefined, [RECOVERY_SHA]);
   expect(onlyRecovery.same).toBe(false);
-  expect(onlyRecovery.closed).toEqual([{ sha: ITEMS_SHA, rows: 2850 }]);
-  expect(onlyRecovery.differences).toHaveLength(2850);
+  expect(onlyRecovery.closed).toEqual([{ sha: ITEMS_SHA, rows: 3900 }]);
+  expect(onlyRecovery.differences).toHaveLength(3900);
   const none = engineProvenanceFromApprovals([]);
   expect(await count(`problem p WHERE ${none.sql}`)).toBe(
     await count(`problem p WHERE ${engineProvenanceWith([]).sql}`),
@@ -252,7 +276,7 @@ it("채운 뒤에는 표의 자격으로 공개되고, 쓰이지 않은 검수 �
     removed: 50,
     kept: 0,
   });
-  expect(await count("problem_engine_approval")).toBe(3649);
+  expect(await count("problem_engine_approval")).toBe(4699);
 }, 60_000);
 
 it("미리 센 범위 수가 승인 표를 보는 조건을 받아들이고, 다른 칸은 거절한다", () => {

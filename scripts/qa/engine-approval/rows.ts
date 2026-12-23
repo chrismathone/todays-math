@@ -95,7 +95,8 @@ export function wantedOf(source: Source, json: string): Wanted[] {
         rowDigest: digest,
         faults: (r: Row) => [
           ...(r.unitId === entry.unitId ? [] : ["차시"]),
-          ...(r.figureSource === null && r.solutionSource === "original"
+          ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
+          r.solutionSource === "original"
             ? []
             : ["그림 · 해설 출처"]),
           ...(rowDigest(r) === digest ? [] : ["행 지문"]),
