@@ -3,6 +3,7 @@
  *
  *   T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/high-items/adoption/run.ts"
  *   $T verify                                  모든 문항을 다시 만들어 명부와 견준다 (DB 안 부름)
+ *   모든 명령에 `--edition x1`을 붙이면 확장 판의 명부(`EXPANSION.path`)를 다룬다.
  *   $T check --out <폴더>                      운영과 대조 (읽기 전용 거래)
  *   ALLOW_SHARED_IMPORT=1 $T write    --out <폴더> --manifest-sha <지문> --apply [--batches HC10101/객관식,…]
  *   ALLOW_SHARED_IMPORT=1 $T release  --out <폴더> --manifest-sha <지문> --apply --open-high-common1
@@ -57,9 +58,12 @@ async function main() {
     if (!process.env.DIRECT_URL) throw new Error("DIRECT_URL 이 없다");
     process.env.DATABASE_URL = process.env.DIRECT_URL;
   }
-  const { MANIFEST_PATH, manifestFaults, replayBatch } =
+  const { manifestPath, manifestFaults, replayBatch } =
     await import("./manifest");
-  const json = gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8");
+  // `--edition x1`은 확장 판의 명부. 없으면 공개한 판이다.
+  const json = gunzipSync(
+    readFileSync(manifestPath(arg("edition"))),
+  ).toString("utf8");
   const manifestSha = sha256(json);
   const m = JSON.parse(json) as ItemManifest;
   const faults = manifestFaults(m);

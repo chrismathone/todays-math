@@ -13,6 +13,7 @@ import {
   COURSE,
   entriesOf,
   manifestFaults,
+  manifestPath,
   MANIFEST_PATH,
   type ItemManifest,
 } from "./manifest";
@@ -23,7 +24,25 @@ export const render = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 export const readItemManifest = () =>
   gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8");
 
-export function buildItemEntries(json: string) {
+/**
+ * 공개한 판의 명부(`json`)로 목록을 만든다. 확장 판을 함께 공개할 때는 그 명부를 `more`로 준다. 묶음 열쇠는
+ * 원래 유형과 같으므로, 같은 열쇠 · 단원 · 난이도의 무리가 두 판에서 하나씩 생긴다(`groupHigh`가 다시 묶는다).
+ */
+export function buildItemEntries(json: string, ...more: string[]) {
+  const made = entriesFrom(json);
+  if (!more.length) return made;
+  const rest = more.map(entriesFrom);
+  const groups = [made, ...rest].flatMap((e) => e.groups);
+  const ids = groups.flatMap((g) => g.externalIds);
+  if (new Set(ids).size !== ids.length)
+    throw new Error("두 판에 같은 외부 ID가 있다");
+  return {
+    course: COURSE,
+    source: { ...made.source, editions: rest.map((e) => e.source) },
+    groups,
+  };
+}
+function entriesFrom(json: string) {
   const m = JSON.parse(json) as ItemManifest;
   const faults = manifestFaults(m);
   if (faults.length) throw new Error(faults.join("\n"));
@@ -50,7 +69,18 @@ export function buildItemEntries(json: string) {
 }
 
 if (process.argv[1]?.endsWith("adoption/entries.ts")) {
-  const made = buildItemEntries(readItemManifest());
+  // `--with x1`: 확장 판의 명부까지 함께 목록에 올린다.
+  const at = process.argv.indexOf("--with");
+  const made = buildItemEntries(
+    readItemManifest(),
+    ...(at < 0
+      ? []
+      : [
+          gunzipSync(readFileSync(manifestPath(process.argv[at + 1]))).toString(
+            "utf8",
+          ),
+        ]),
+  );
   if (process.argv.includes("--write"))
     writeFileSync(ITEM_ENTRIES_PATH, render(made));
   if (process.argv.includes("--clear"))
