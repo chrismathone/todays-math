@@ -21,6 +21,7 @@ import {
   lookAt,
   machine,
   scaledKey,
+  shapeKey,
   stemKey,
   Taken,
   twinKeys,
@@ -49,7 +50,9 @@ const HC10101_CELLS = {
   "응용 단답형": 37,
   "응용 서술형": 38,
   // 재검토 뒤: degree-of-combination~2 9 → 6(참 · 거짓의 꼴), four-cyclic-sums 10 → 8(가까운 짝)
-  "심화하 객관식": 34,
+  // 마지막 고침 뒤: degree-of-combination~2 6 → 2(ㄴ · ㄷ이 다른 판단), no-pair-for-k 10 → 8,
+  // same-degree-for-all-k 10 → 7(A 하나에 한 문항)
+  "심화하 객관식": 30,
   "심화하 단답형": 38,
   "심화하 서술형": 34,
   "심화중 객관식": 29,
@@ -57,7 +60,7 @@ const HC10101_CELLS = {
   "심화중 서술형": 29,
   "심화상 객관식": 29,
   "심화상 단답형": 32,
-  "심화상 서술형": 30,
+  "심화상 서술형": 25,
 };
 
 /** 한 유형(공개한 판과 늘린 판)의 문항과 조건 */
@@ -142,9 +145,51 @@ describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
     // A-B와 -A+B
     expect(twinKeys(spec, [2, 1, -1, 2, 0])).toEqual(twinKeys(spec, [2, -1, 1, 2, 0]));
   });
+  it("발문의 꼴 열쇠는 x를 -x로, 인수 사이 상수배 옮김, 괄호 식 전체의 상수배를 같다고 본다(HC10102 검토 12)", () => {
+    const same = (a: string, b: string) => expect(shapeKey(a)).toBe(shapeKey(b));
+    const differ = (a: string, b: string) => expect(shapeKey(a)).not.toBe(shapeKey(b));
+    same("$(4x+6)(4x^2-6x+9)$를 전개", "$(2x+3)(8x^2-12x+18)$를 전개");
+    same("$4(x^3-1)$의 값", "$8(x^3+1)$의 값");
+    same("$(2x+2y)(3x-3y+4)$를 전개", "$(2x-2y)(3x+3y+4)$를 전개");
+    differ("$k$의 값이 $5$", "$k$의 값이 $7$");
+    differ("$A=x^2+3x-1$, $B=x-2$", "$A=x^2+3x-1$, $B=x+2$");
+    // 펼친 다항식의 계수는 그 자체가 조건이다(six-arrangements: 여섯 식의 합).
+    differ("더하였더니 $28x^2+28x+28$이 되었다", "더하였더니 $16x^2+16x+16$이 되었다");
+  });
+  it("열쇠는 답에 쓰이지 않는 항만 다른 것과 한 차수 계수의 부호를 모두 뒤집은 것을 같은 것으로 본다(HC10101 마지막 고침 7)", () => {
+    const spec = (key: string) => wide.find((f) => f.id.endsWith(key))!.high.spec;
+    const meet = (key: string, a: unknown[], b: unknown[]) =>
+      expect(twinKeys(spec(key), a).some((k) => twinKeys(spec(key), b).includes(k)), key).toBe(true);
+    // 세 식의 x²의 계수의 부호만 모두 반대(321 · 323)
+    meet("integer-pairs-linear", ["2x^2+x+5", "x^2+3x+4", "3x^2-x-2", 4], ["-2x^2+x+5", "-x^2+3x+4", "-3x^2-x-2", 4]);
+    // A, B가 같고 C만 다름(140 · 145)
+    meet("choose-pair-lower-degree~2", ["3x^2+2x+4", "-3x^2-2x+5", "x^2+x"], ["3x^2+2x+4", "-3x^2-2x+5", "2x^2-x"]);
+    // 일차항과 상수항이 같고 x²의 계수만 부호가 다름(95 · 96)
+    meet("drop-degree-multiplier~2", ["6x^2+3x-1", "-2x^2-x+5"], ["-6x^2+3x-1", "-2x^2-x+5"]);
+    // 좌변이 같아 답 k가 같음(359 · 361), B의 부호만 다른 좌변(365 · 366)
+    meet("no-pair-for-k", ["A-2B", "x^2+1", 2, "x^2+3"], ["A-2B", "x^2+1", 2, "x^2+5"]);
+    meet("no-pair-for-k", ["A-3B", "x^2+1", 4, "x^2+3"], ["A+3B", "x^2+1", 4, "x^2+3"]);
+    // A가 같음(368 · 375)
+    meet("same-degree-for-all-k", ["x^2+1", 1, 2, 3, 1], ["x^2+1", -1, -2, -3, 1]);
+  });
+  it("표기 검사는 «+-», «--», 띄어 쓴 «+ -»를 막는다(HC10101 마지막 고침 8)", () => {
+    expect(machine("$kA+-6B$")).not.toEqual([]);
+    expect(machine("$x--3$")).not.toEqual([]);
+    expect(machine("$kA+ -6B$")).not.toEqual([]);
+    expect(machine("$kA-6B$")).toEqual([]);
+  });
+  it("확장 판의 검산은 발문이 성립 조건을 어기면 던진다(two-misread-factors: 두 괄호의 계수가 같음)", () => {
+    const f = wide.find((w) => w.id.endsWith("two-misread-factors~2"))!;
+    const spec = f.high.spec;
+    const slots = spec.make(...(spec.args[0] as unknown[])).slots.map(String);
+    const check = spec.check as unknown as (s: string[]) => unknown;
+    expect(() => check(slots)).not.toThrow();
+    expect(() => check(slots.map((s, i) => (i === 1 ? slots[0] : s)))).toThrow();
+  });
   it("한 유형의 객관식 정답 자리가 세 곳 이상에 놓인다", () => {
     for (const { f, items } of xDrafts) {
-      if (f.formats[0] !== "객관식") continue;
+      // 문항이 둘 이하인 유형(degree-of-combination~2)은 자리 수가 문항 수를 넘을 수 없다.
+      if (f.formats[0] !== "객관식" || items.length < 3) continue;
       const at = new Set(items.map((d) => d.answer));
       expect(at.size, `${f.id} ${[...items.map((d) => d.answer)].join("")}`).toBeGreaterThanOrEqual(3);
     }
@@ -207,7 +252,7 @@ describe("확장 문항", () => {
         seen.add(t);
       }
     const taken = new Taken();
-    const look = (stem: string) => ({ exact: stemKey(stem), scaled: scaledKey(stem) });
+    const look = (stem: string) => ({ exact: stemKey(stem), scaled: scaledKey(stem), shape: stem });
     taken.add(look("$A=2x^2+4x-6$일 때"));
     expect(taken.has(look("$A=-4x^2-8x+12$일 때"))).toBe(true);
     expect(taken.has(look("$A=x^2+2x-3$일 때"))).toBe(true);

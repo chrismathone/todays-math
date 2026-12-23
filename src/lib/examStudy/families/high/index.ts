@@ -29,6 +29,7 @@ import {
   type HighItemFamily,
 } from "./family";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { answerKey } from "./check";
 import {
   lookAt,
@@ -79,7 +80,10 @@ function passes(
   try {
     const f = createHighItemFamily(lesson, { ...s, args: [args] });
     const d = f.generate(0, 0);
+    // 문제은행 칸의 상한(풀이 10,000자) 안에 들어야 싣는다(HC10103 integers-from-sum-and-cubes 의 긴 풀이).
+    const stored = d.rubric ? serializeNativeSolution(d.solution, d.rubric) : d.solution;
     const ok =
+      stored.length <= 10_000 &&
       verifyDraft(f, d).valid &&
       !machine([d.content, d.answer].join("\n")).length &&
       !machine(

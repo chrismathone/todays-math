@@ -5,20 +5,18 @@
  * `x02extra.ts`에 둔다. 갈래가 둘인 유형은 공개한 다섯 문항의 갈래가 3 : 2로 갈려 있어, «한 갈래 절반 이하»를
  * 지키면서 더할 수 있는 수가 9 또는 11이다. 그래서 대부분 9로 둔다.
  */
-import { aim, rebox, remark, reline, retext, seat } from "../more";
+import { aim, rebox, remark, reline, rewrong, seat } from "../more";
 import { P, p } from "../mp";
 import { x02Extra } from "./x02extra";
 import { more } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
-import type { HighExpansion, Wrong } from "../spec";
+import type { HighExpansion } from "../spec";
 
 const q = (...c: number[]) => P.coef(c).tex;
 const X = P.v("x");
 const Y = P.v("y");
 const coefs = (f: P) =>
   Array.from({ length: f.deg() + 1 }, (_, e) => f.at("x", e).n);
-const isPrime = (v: number) =>
-  v > 1 && span(2, Math.floor(Math.sqrt(v))).every((d) => v % d);
 
 /** 계수가 모두 양수인 식(넓이 문항) */
 const POS_LIN = ["x+3", "2x+5", "3x+1", "3x+4", "2x+7", "x+6", "4x+3", "3x+2"];
@@ -40,7 +38,17 @@ export const x02: HighExpansion = {
           ),
           "ends-without-expanding",
         ),
-      count: 9,
+      // 답에 쓰이는 값은 두 식의 차수 · 최고차항의 계수 · 상수항뿐이다. 그 셋이 같은 식을 다시 쓰지 않는다
+      // (HC10102 검토 x-1 ~ 9: 아홉 문항 중 여섯의 A가 같았다).
+      twin: (a, b) => [a, b].map((t, i) => {
+        const f = p(t);
+        return `${i}:${f.deg()}|${f.at("x", f.deg()).n}|${f.at("x", 0).n}`;
+      }),
+      count: 3,
+      // «차수를 더하지 않았다»는 «두 차수를 곱했다»와 섞여 읽힌다. 실제 값은 l을 합에서 뺀 m+n이다.
+      // 세 문항의 정답 자리가 둘에 몰렸다. 조건의 해시로 자리를 돌린다.
+      patch: (item, a, b) =>
+        aim(rewrong(item, "차수를 더하지 않았다.", "곱의 차수 $l$을 합에 넣지 않았다."), seat([a, b])),
     }),
     "expand-two-letters": more<[string, string]>({
       domain: "앞 식은 px+qy(p는 ±1~3, q는 ±1~3), 뒤 식은 rx+sy+t(r는 -2~3, s는 -3~4, t는 ±1~6)",
@@ -56,6 +64,19 @@ export const x02: HighExpansion = {
           "expand-two-letters",
         ),
       count: 9,
+      // «두 문자의 곱의 항을 잘못 모았다»는 xy항이 없어지는 갈래에서 +xy를 내는데 설명이 그 값에 이르지 않는다
+      // (HC10102 검토 x-10 ~ 18). 없어지는 갈래는 두 xy항의 크기를 더한 값, 남는 갈래는 xy항을 빠뜨린 값이다.
+      patch(item, a, b) {
+        const f = p(a).times(p(b));
+        const xy = f.at("x", 1).at("y", 1);
+        const XY = X.times(Y);
+        const part = p(a).at("y", 0).times(p(b)).at("x", 1).at("y", 1).n;
+        return rewrong(item, "두 문자의 곱의 항을 잘못 모았다.", () =>
+          xy.zero
+            ? [f.plus(XY.times(2 * Math.abs(part))).tex, "두 문자의 곱의 항의 부호를 보지 않고 크기만 더했다."]
+            : [f.minus(XY.times(xy)).tex, "두 문자의 곱의 항을 빠뜨렸다."],
+        );
+      },
     }),
     "product-minus-product": more<[string, string, string, string]>({
       domain: "일차식 × 이차식에서 x, 2x, 3x와 이차식 또는 일차식의 곱을 뺀다(식 표).",
@@ -77,6 +98,8 @@ export const x02: HighExpansion = {
         return (r.zero || coefs(r).some((v) => Math.abs(v) > 30)) && "계수가 큼";
       },
       count: 9,
+      // 이차식과 빼는 곱이 같고 일차식의 상수항만 다른 것은 같은 풀이다(검토 x-41/43).
+      twin: (a, b, c, d) => `${b}|${c}|${d}`,
     }),
     "sheet-with-square": more<[number, string, string, string]>({
       domain: "가로·세로는 계수가 모두 양수인 일차식 또는 이차식(둘 다 이차식은 아님), 정사각형의 한 변은 x, 2x, 3x",
@@ -98,6 +121,8 @@ export const x02: HighExpansion = {
         return !form && !fits && "정사각형이 들어가지 않음";
       },
       count: 9,
+      // 같은 직사각형에서 빼기 · 더하기만 바꾼 것은 같은 풀이다(검토 x-49/56, 50/53, 51/54).
+      twin: (form, a, b) => [a, b].sort().join("|"),
     }),
     "distribute-and-verify": more<[string, string, number]>({
       domain: "일차식 mx+c(m은 1~3, c는 ±1~5), 이차식은 x²의 계수 1, 2와 0이 아닌 x의 계수·상수항, 대입하는 값은 ±1, ±2",
@@ -113,7 +138,11 @@ export const x02: HighExpansion = {
         ),
       test(a, b) {
         const f = p(a).times(p(b));
-        return coefs(f).some((v) => Math.abs(v) > 30) && "계수가 큼";
+        return (
+          (coefs(f).some((v) => Math.abs(v) > 30) && "계수가 큼") ||
+          // 상수항이 1이면 «1×(…)»의 1이 지면에서 지워져 «(x²+2x-2)=x²+2x-2»처럼 뜻 없는 등식이 된다(검토 x-59, 65).
+          (p(a).at("x", 0).n === 1 && "상수항이 1")
+        );
       },
       count: 9,
       // 부분 «같은 차수의 항을 모았다»는 만점과 가를 수 없다(HC10101 검토와 같은 흠).
@@ -186,12 +215,16 @@ export const x02: HighExpansion = {
         const real = [2 * a + b, a + b, 2 * Math.max(a, b)];
         return [u, v, w].every((t, i) => t !== real[i]) && "옳은 것이 없음";
       },
-      count: 9,
       // 공개한 판은 오답 설명이 진술에 붙어 있어 참인 묶음에 따라 보기가 모자랐다. 보기를 여섯 묶음에서 짓는다.
       patch: (item, a, b, u, v, w) =>
         rebox(item, [u === 2 * a + b, v === a + b, w === 2 * Math.max(a, b)], [a, b, u, v, w]),
-      // 두 차수가 같으면 바른 값 셋이 같아, 틀린 수만 바꾼 문항은 같은 풀이다.
-      twin: (a, b) => `${a}|${b}`,
+      // 두 차수가 같으면 바른 값 셋이 같아, 틀린 수만 바꾼 문항은 같은 풀이다. <보기>의 세 식은 늘 같으므로
+      // 참 · 거짓의 꼴도 한 번씩만 쓴다(검토 x-85 ~ 93: ㄱ, ㄴ, ㄷ이 모두 옳은 것이 셋).
+      twin: (a, b, u, v, w) => [
+        `${a}|${b}`,
+        `참:${[u === 2 * a + b, v === a + b, w === 2 * Math.max(a, b)].join()}`,
+      ],
+      count: 3,
     }),
     "added-instead-of-multiplied": more<[number, string, string]>({
       domain: "곱할 식은 일차식, 잘못 계산한 결과는 이차식(식 표)",
@@ -208,6 +241,8 @@ export const x02: HighExpansion = {
         return coefs(A.times(p(b))).some((v) => Math.abs(v) > 30) && "계수가 큼";
       },
       count: 9,
+      // 잘못 계산한 결과와 «더함 · 뺌»이 같으면 곱할 식만 바꾼 같은 풀이다(검토 x-113/120, 114/116).
+      twin: (form, b, w) => `${form}|${w}`,
     }),
     "letters-before-substitution": more<[string, string, number]>({
       domain: "A는 이차식, B는 일차식(식 표), 배수 k는 1~4",
@@ -224,6 +259,8 @@ export const x02: HighExpansion = {
         return coefs(r).some((v) => Math.abs(v) > 40) && "계수가 큼";
       },
       count: 9,
+      // A와 배수가 같고 B만 다른 것은 같은 풀이다(검토 x-133/134, 136/140).
+      twin: (a, b, k) => `${a}|${k}`,
     }),
     "only-ends-remain": more<[string, string]>({
       domain: "일차식 mx+k(m은 1~4, k는 ±1~6), 이차식의 x²의 계수 s는 m², 2m² 또는 m",
@@ -250,6 +287,9 @@ export const x02: HighExpansion = {
         );
       },
       count: 9,
+      // 일차식의 근(-k/m)이 같으면 이차식만 상수배한 같은 풀이다. x를 -x로 바꾼 것도 같다
+      // (검토 x-151 = 공개-51의 2배, 153 · 157 = 공개에서 x를 -x로).
+      twin: (a) => `${Math.abs(p(a).at("x", 0).n / p(a).at("x", 1).n)}`,
     }),
     "stretch-and-shrink": more<[string, string, number]>({
       domain: "가로 x+α(α는 1~9), 세로 x+β(β는 2~12), 늘이고 줄이는 길이 k는 1~6",
@@ -265,10 +305,20 @@ export const x02: HighExpansion = {
         ),
       test(a, b, k) {
         const [al, be] = [p(a).at("x", 0).n, p(b).at("x", 0).n];
-        return (be <= k && "세로가 양수가 아님") || (Math.abs(k * (be - al - k)) > 40 && "변화가 큼");
+        return (
+          (be <= k && "세로가 양수가 아님") ||
+          (Math.abs(k * (be - al - k)) > 40 && "변화가 큼") ||
+          // k=β-α이면 바뀐 직사각형은 가로와 세로가 서로 바뀐 것뿐이어서 전개하지 않아도 «그대로»가 보인다
+          // (HC10102 검토 x-159, 162, 165, 167).
+          (k === be - al && "가로와 세로가 바뀌기만 함")
+        );
       },
-      // 한 유형은 열 문항까지(HC10101 검토).
-      count: 10,
+      // 한 유형은 열 문항까지(HC10101 검토). «그대로» 갈래를 걷어 남은 두 갈래로 고른다.
+      count: 8,
+      // 같은 가로 · 세로에서 늘이는 길이만 바꾼 것은 같은 풀이다.
+      twin: (a, b) => `${a}|${b}`,
+      // 채점 기준 1의 흔한 오류를 두 넓이에 똑같이 하면 차가 맞는다(검토 x-158 ~ 167). 한 넓이에서만 한 경우로 좁힌다.
+      patch: (item) => remark(item, 1, 3, "처음 넓이를 전개할 때 $x$항을 빠뜨리고 두 상수항의 곱만 더했다."),
     }),
     "count-pairs-in-long-product": more<[number, number, number]>({
       domain: "앞 식의 차수 a는 9~16, 뒤 식의 차수 b는 4~a-1, 구하는 차수 k는 2~a+b-1",
@@ -283,10 +333,15 @@ export const x02: HighExpansion = {
       // b≤k≤a이면 답이 언제나 b+1이어서 k를 하나 바꾸어도 답이 같다. 그런 k는 발문의 수가 풀이에 쓰이지
       // 않으므로 뺀다(변조 시험).
       test(a, b, k) {
-        const r = (t: number) => Math.min(t, a) - Math.max(0, t - b) + 1;
-        return (r(k + 1) === r(k) || r(k - 1) === r(k)) && "k를 바꾸어도 답이 같음";
+        const r = (t: number, A = a, B = b) => Math.min(t, A) - Math.max(0, t - B) + 1;
+        return (
+          ((r(k + 1) === r(k) || r(k - 1) === r(k)) && "k를 바꾸어도 답이 같음") ||
+          // 경계가 닿지 않으면 답이 늘 k+1이어서 준 두 차수가 답에 쓰이지 않는다(HC10102 검토 x-169 ~ 176).
+          (r(k, a + 1) === r(k) && r(k, a, b + 1) === r(k) && "두 차수가 답에 닿지 않음")
+        );
       },
-      count: 9,
+      // 경계에 닿는 조건 가운데 공개한 판과 풀이가 다른 것은 하나뿐이다.
+      count: 1,
       // 공개한 판의 오답은 대부분 정답보다 커서 정답이 늘 ②에 놓였다. 정답보다 작은 실제 오답을 더하고 자리를 돌린다.
       wrong(a, b, k) {
         const r = Math.min(k, a) - Math.max(0, k - b) + 1;
@@ -316,6 +371,8 @@ export const x02: HighExpansion = {
         ),
       test: (c, d, a, b) => Math.abs(a * d + b * c) > 40 && "계수가 큼",
       count: 9,
+      // 두 상수항이 같으면 발문의 식이 같고 준 계수만 다르다(검토 x-188/193, 189 = 공개-68). 두 상수항의 차례도 보지 않는다.
+      twin: (c, d) => [c, d].sort((u, v) => u - v).join("|"),
     }),
     "degrees-from-two-products": more<[number, number, number, number]>({
       domain: "거듭제곱의 지수 i, j는 2~5, 두 식의 차수는 1~6",
@@ -328,6 +385,8 @@ export const x02: HighExpansion = {
           "degrees-from-two-products",
         ),
       count: 9,
+      // 구하는 두 차수가 같으면 지수만 바꾼 같은 풀이다(검토 196과 197).
+      twin: (i, j, a, b) => `${a}|${b}`,
     }),
     "two-misread-factors": more<[number, number, number, number]>({
       domain: "두 일차식의 x의 계수 m, k는 2~5, 상수 a, b는 ±1~6",
@@ -335,7 +394,14 @@ export const x02: HighExpansion = {
       branch: "두 상수의 부호가 같음 / 다름",
       load: "계수의 절댓값 40 이하",
       each: () => spread(grid(span(2, 5), span(2, 5), nonzero(6), nonzero(6)), "two-misread-factors"),
-      test: (m, k, a, b) => (Math.abs(m * b - k * a) > 40 && "계수가 큼") || (m * b - k * a === 0 && "계수가 0"),
+      test: (m, k, a, b) =>
+        (Math.abs(m * b - k * a) > 40 && "계수가 큼") ||
+        (m * b - k * a === 0 && "계수가 0") ||
+        // 두 괄호의 x의 계수가 같으면 «@x를 x로 잘못 보아»가 어느 괄호인지 정해지지 않아 답이 갈린다
+        // (HC10102 검토 막는 흠 1 — x-216, 222). 공개한 다섯 문항은 모두 두 계수가 다르다.
+        (m === k && "두 괄호의 x의 계수가 같음"),
+      // 검산기도 인쇄된 두 괄호의 x의 계수(칸 0과 1)가 다른지 본다.
+      guard: (slots) => slots[0] !== slots[1],
       count: 9,
     }),
     "natural-pairs-by-middle": more<[number, number, number]>({
@@ -351,6 +417,9 @@ export const x02: HighExpansion = {
           "natural-pairs-by-middle",
         ),
       count: 9,
+      // 두 자연수의 곱이 같으면 답이 같고(검토 237=239, 238=241=공개-87, 234=공개-86), 두 상수항이 같으면 발문의
+      // 식이 같다(233/240).
+      twin: (c, d, m) => [`곱:${m}`, `식:${[c, d].sort((u, v) => u - v).join()}`],
     }),
     "cross-equal-products": more<[number, number, number]>({
       domain: "두 일차식 x+a, x+b(a, b는 ±1~6, 서로 다르고 a+b≠0), 배수 m은 ±1~5",
@@ -364,6 +433,16 @@ export const x02: HighExpansion = {
         ),
       test: (a, b, m) => Math.abs(m * (a + b)) > 40 && "상수항이 큼",
       count: 9,
+      // b-a=1이면 «1s=…p이므로 s=…p»의 1이 지면에서 지워져 같은 식을 까닭과 결론에 되풀이한다(검토 227, 229).
+      patch: (item, a, b) =>
+        b - a === 1
+          ? remark(
+              item,
+              2,
+              0,
+              `상수항에서 $${a}q=${b}s$이다. 여기에 $q=s+p$를 대입하여 정리하면 $s=${a}p$이고, $q=${b}p$이다.`,
+            )
+          : item,
     }),
     "four-linear-pair-sum": more<[number, number, number, number]>({
       domain: "앞의 세 일차식의 상수항은 ±1~5의 서로 다른 수, 미지수 a는 ±1~7",
@@ -382,6 +461,10 @@ export const x02: HighExpansion = {
         return Math.abs(u * v + v * w + w * u + a * s) > 60 && "값이 큼";
       },
       count: 9,
+      // 보기 «a가 들지 않은 곱의 합 + a»의 설명이 «a를 다른 한 상수항과만 곱했다»여서 값에 이르지 않았다
+      // (HC10102 검토 막는 흠 2 — x-264, 265, 268 ~ 270. 공개-91의 보기도 같은 꼴이다).
+      patch: (item) =>
+        rewrong(item, "$a$를 다른 한 상수항과만 곱했다.", "$a$와 다른 상수항의 합을 곱하지 않고 $a$만 더했다."),
     }),
     // possible-degree-of-square-gap 은 늘리지 않는다: n<k인 경우가 있는 조건은 언제나 n=k도 가능해 답이 d가 되고,
     // n=k만 가능하면 답이 k여서 정답이 발문의 수와 같다. 남는 갈래(제곱의 차수가 높은 경우만)는 공개한 판이 이미
@@ -412,7 +495,13 @@ export const x02: HighExpansion = {
       test(r, a, b) {
         const low = (f: P) => f.minus(f.at("x", 2).times(X.pow(2))).plus(f.at("x", 2).times(p(r)));
         const w = low(low(p(a)).times(low(p(b))));
-        return (w.deg() !== 1 && "일차식이 아님") || (coefs(w).some((v) => Math.abs(v) > 60) && "계수가 큼");
+        const [pp, qq] = [p(r).at("x", 1).n, p(r).at("x", 0).n];
+        return (
+          (w.deg() !== 1 && "일차식이 아님") ||
+          (coefs(w).some((v) => Math.abs(v) > 60) && "계수가 큼") ||
+          // 이 차시는 복소수보다 앞이다. x²=px+q를 만족하는 실수 x가 없으면 뺀다(검토 283: x²=2x-3).
+          (pp * pp + 4 * qq < 0 && "만족하는 실수가 없음")
+        );
       },
       count: 9,
     }),
@@ -422,7 +511,18 @@ export const x02: HighExpansion = {
       branch: "합이 짝수 / 홀수",
       load: "합 16 이하",
       each: () => spread(grid(span(1, 6), span(3, 13)).filter(([c, d]) => d - c >= 2 && c + d <= 16), "constant-positive-gap"),
-      count: 9,
+      // 합 하나에 한 문항이고 공개한 판이 갈래 하나를 셋 쓰고 있어, 절반 상한 안에서 셋까지 더한다.
+      count: 3,
+      // 합이 같으면 조사하는 표가 같다(검토 301/304, 303/307).
+      twin: (c, d) => `${c + d}`,
+      // 기준 3의 흔한 오류 «a와 b가 같은 경우 또는 끝의 경우»는 합이 홀수이면 a=b가 없고, «끝»이 (1, ·)이면 빠뜨려도
+      // 답이 같다(검토 300, 303, 305, 307). 갈래마다 늘 답에 드는 «두 수의 차가 가장 작은 쌍»으로 적는다.
+      patch(item, c, d) {
+        const s = c + d;
+        const near = s % 2 ? `$(${(s - 1) / 2}, ${(s + 1) / 2})$` : `$(${s / 2}, ${s / 2})$`;
+        const what = s % 2 ? "두 수의 차가 가장 작은 순서쌍" : "$a$와 $b$가 같은 순서쌍";
+        return remark(item, 3, 3, `${what} ${near}를 빠뜨렸다.`);
+      },
     }),
     "mirrored-coefficients": more<[number, number]>({
       domain: "a<b인 정수(±1~6)",
@@ -431,6 +531,8 @@ export const x02: HighExpansion = {
       load: "계수의 절댓값 40 이하",
       each: () => spread(grid(nonzero(6), nonzero(6)).filter(([a, b]) => a < b), "mirrored-coefficients"),
       count: 9,
+      // x를 -x로 바꾸면 (a, b)가 (-b, -a)가 된다(검토 313과 315).
+      twin: (a, b) => [`${a},${b}`, `${-b},${-a}`].sort()[0],
     }),
     "plateau-of-coefficients": more<[number, number]>({
       domain: "가장 큰 계수 M은 2~8, 그 개수 N은 2~9",
@@ -447,42 +549,8 @@ export const x02: HighExpansion = {
       // 정답이 늘 ④에 놓였다(오답 넷 가운데 셋이 정답보다 작다). 자리를 조건마다 돌린다.
       patch: (item, M, N) => aim(item, seat([M, N])),
     }),
-    "prime-coefficient-total": more<[string]>({
-      domain: "항이 둘이나 셋이고 계수가 1~7인 다항식, 가장 낮은 차수는 0~3, 차수는 6 이하",
-      when: "계수의 합이 소수일 때만 쓴다.",
-      // 공개한 판의 갈래(문자를 인수로 가지는가)는 «가지지 않음»의 답이 언제나 2여서 같은 답 상한에 먼저 닿는다.
-      // 확장 판은 항의 개수로 가르고, 답(가장 낮은 차수)은 같은 답 상한이 고르게 나눈다.
-      branch: "항이 둘 / 셋",
-      load: "차수 6 이하",
-      patch: (item, t) =>
-        aim(
-          { ...item, branch: coefs(p(t)).filter((c) => c !== 0).length === 2 ? "항이 둘" : "항이 셋" },
-          seat([t]),
-        ),
-      each: () =>
-        spread(
-          grid([0, 1, 2, 3], [1, 2, 3], [0, 1, 2], span(1, 7), span(1, 7), span(1, 7)).flatMap(([low, g1, g2, a, b, c]) => {
-            const e = [low, low + g1, ...(g2 ? [low + g1 + g2] : [])];
-            if (e[e.length - 1] > 6 || (!g2 && c !== 1)) return [];
-            const cs = [a, b, c].slice(0, e.length);
-            if (!isPrime(cs.reduce((s, v) => s + v, 0))) return [];
-            const f = e.reduce((s, k, i) => s.plus(X.pow(k).times(cs[i])), P.coef([0]));
-            return [[f.tex] as [string]];
-          }),
-          "prime-coefficient-total",
-        ),
-      // 항이 둘인 식은 가장 낮은 차수와 차수가 같으면 보기가 같아져 넷까지만 서로 다르다.
-      count: 7,
-      // 정답보다 작은 실제 오답이 하나뿐이어서 정답이 ③ · ④에만 놓였다. 작은 쪽의 실제 잘못을 더한다.
-      wrong(t) {
-        const f = p(t);
-        const low = [0, 1, 2, 3, 4, 5].find((e) => !f.at("x", e).zero)!;
-        return [
-          [2 * low + 1, "상수 $1$이 인수인 경우를 $A$와 $B$ 가운데 한쪽에서만 셌다."],
-          [low, "$x$의 거듭제곱이 인수인 경우만 세고 두 인수의 순서를 구별하지 않았다."],
-        ];
-      },
-    }),
+    // prime-coefficient-total 은 늘리지 않는다(HC10102 검토 되풀이 8): 답이 «가장 낮은 차수 + 1»의 두 배로만 정해지고
+    // 나머지 수는 쓰이지 않아, 늘린 일곱 문항이 모두 공개-127 ~ 130과 사실상 같았다.
     "sparse-exponents-recover": more<[number, number, number, number]>({
       domain: "네 자연수 a, b, c, d는 2~7",
       when: "ab, bc, cd에서 b가 하나로 정해지지 않으면 풀이 함수가 뺀다.",
@@ -499,6 +567,8 @@ export const x02: HighExpansion = {
       load: "계수의 절댓값 50 이하",
       each: () => spread(grid(nonzero(4), nonzero(6)), "square-with-unknown-coefficients"),
       count: 9,
+      // 일차항의 부호만 반대인 것은 x를 -x로 바꾼 같은 문항이다(검토 372/379, 375 = 공개-140).
+      twin: (m, q) => `${Math.abs(m)}|${q}`,
     }),
     "mirror-criterion": more<[number, number, number]>({
       domain: "곱하는 식 x²+kx+1(k는 ±1~5, k≠-2), Q의 a는 ±1~5, b는 ±1~6",
@@ -510,7 +580,12 @@ export const x02: HighExpansion = {
       test: (k, a, b) =>
         (Math.abs((2 + k) * (2 * a + b)) > 60 && "값이 큼") ||
         // 대입한 값이 0이면 b가 a로만 정해져 마지막 줄의 나눗셈이 없어진다.
-        (2 * a + b === 0 && "대입한 값이 0"),
+        (2 * a + b === 0 && "대입한 값이 0") ||
+        // k=-1이면 x=1에서 곱하는 식의 값이 1이어서 기준 3의 오류 «그 값을 곱하지 않았다»로도 정답이 나오고
+        // «1(a+b+c)»의 1이 지워져 같은 식을 되풀이한다(검토 394).
+        (k === -1 && "곱하는 식의 값이 1") ||
+        // b=a이면 Q의 세 계수가 같아 기준 1의 오류 «a와 b가 같아야»로도 바른 Q가 나온다(검토 395, 401).
+        (b === a && "세 계수가 같음"),
       count: 9,
       // 같은 곱하는 식과 같은 Q는 같은 문항이다(대입한 값만 다른 수는 없다). a, b의 부호만 바꾼 것도 같은 풀이다.
       twin: (k, a, b) => `${k}|${Math.abs(a)}|${a * b > 0}`,
@@ -529,6 +604,9 @@ export const x02: HighExpansion = {
       load: "순서쌍 여섯 개 이하",
       each: () => [[8], [15], [24], [4], [6], [9], [10], [11]],
       count: 3,
+      // 기준 3의 대안 «m의 약수를 차례로 넣어»는 중학교의 약수(양수)로 읽으면 음수 쌍이 빠진다(검토 381 ~ 383).
+      patch: (item, k) =>
+        remark(item, 3, 2, `$a-1$에 $${(k as number) + 1}$의 양의 약수와 음의 약수를 차례로 넣어 $b-1$을 구해도 된다.`),
     }),
   },
   extra: x02Extra,

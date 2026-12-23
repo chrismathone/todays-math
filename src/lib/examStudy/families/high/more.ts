@@ -14,7 +14,7 @@
  * - 제품의 검산(`verify`)을 지나지 못하는 것
  */
 import { normalizeTaskText } from "../../identity";
-import { answerKey } from "./check";
+import { E, answerKey } from "./check";
 import {
   fitJosa,
   template,
@@ -58,18 +58,66 @@ export function scaledKey(stem: string): { key: string; unit: number } {
   return { key: `${shape}|${nums.map((v) => v / unit).join(",")}`, unit: g };
 }
 
+/**
+ * 사실상 같은 발문을 찾는 열쇠(HC10102 검토 되풀이 12). 수식마다 문자가 든 두 항 이상의 다항식을 전개하여
+ * 계수의 비로 바꾸고(전체를 상수배한 식, 두 인수 사이에서 상수배를 옮긴 식, 인수의 순서), x를 -x로 · y를 -y로
+ * 바꾼 네 가지 가운데 가장 작은 것을 쓴다. 수 하나나 단항식은 그대로 두어 다른 수의 조건끼리는 겹치지 않는다.
+ * `(4x+6)(4x^2-6x+9)`와 `(2x+3)(8x^2-12x+18)`, `4(x^3-1)`과 `8(x^3+1)`은 겹친다.
+ */
+export function shapeKey(stem: string): string {
+  const text = stem.replace(/\$[^$]*\$/g, "$").replace(/\s+/g, "");
+  const chunks = [...stem.matchAll(/\$([^$]*)\$/g)].map((m) =>
+    m[1].split(/(=|\\le|\\ge|<|>|,)/).map((side) => {
+      try {
+        const s = E(side);
+        const letters = [...s.keys()].some((k) => k.split("|")[1]);
+        // 전체를 상수배한 것을 같다고 보는 것은 괄호로 묶인 식(인수의 곱)뿐이다. 펼친 다항식의 계수는 그 자체가
+        // 조건이어서(6개를 더한 «28x²+28x+28») 그대로 견준다.
+        if (!(s.size > 1 && letters)) return side.replace(/\s+/g, "");
+        return side.includes("(") ? s : { s };
+      } catch {
+        return side.replace(/\s+/g, "");
+      }
+    }),
+  );
+  const flip = (sx: number, sy: number) =>
+    chunks
+      .map((sides) =>
+        sides
+          .map((side) => {
+            if (typeof side === "string") return side;
+            const raw = "s" in side;
+            const sum = "s" in side ? side.s : side;
+            const terms = [...sum.entries()].map(([k, c]) => {
+              const letters = k.split("|")[1];
+              const odd = (l: string) => [...letters].filter((v) => v === l).length % 2;
+              const sign = (odd("x") ? sx : 1) * (odd("y") ? sy : 1);
+              return [k, (sign * Number(c.n)) / Number(c.d)] as const;
+            });
+            terms.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+            const first = raw ? 1 : terms[0][1];
+            return terms.map(([k, v]) => `${k}:${+(v / first).toFixed(9)}`).join(";");
+          })
+          .join(""),
+      )
+      .join("§");
+  return `${text}|${[flip(1, 1), flip(-1, 1), flip(1, -1), flip(-1, -1)].sort()[0]}`;
+}
+
 /** 지금까지 만든 모든 발문. 고른 차례대로 늘어난다. */
 export class Taken {
   private readonly exact = new Set<string>();
+  private readonly shapes = new Set<string>();
   private readonly scaled = new Map<string, number[]>();
-  has(look: Pick<Look, "exact" | "scaled">): boolean {
-    if (this.exact.has(look.exact)) return true;
+  has(look: Pick<Look, "exact" | "scaled" | "shape">): boolean {
+    if (this.exact.has(look.exact) || this.shapes.has(look.shape)) return true;
     const units = this.scaled.get(look.scaled.key) ?? [];
     const u = look.scaled.unit;
     return units.some((v) => v % u === 0 || u % v === 0);
   }
-  add(look: Pick<Look, "exact" | "scaled">) {
+  add(look: Pick<Look, "exact" | "scaled" | "shape">) {
     this.exact.add(look.exact);
+    this.shapes.add(look.shape);
     const list = this.scaled.get(look.scaled.key) ?? [];
     list.push(look.scaled.unit);
     this.scaled.set(look.scaled.key, list);
@@ -141,7 +189,8 @@ const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
   ["0에서 뺌", /(?<![\d.])0-[a-zA-Z(\\]/],
   ["0의 제곱", /(?<![\d.])0\^2/],
   ["0을 더함", /[+-]0(?![\d.])/],
-  ["겹친 부호", /[+-][+-]/],
+  // «+-», «--», 띄어 쓴 «+ -»(HC10101 재검토 8 — 공개-117 · 119의 «kA+-6B»는 총괄이 따로 고친다).
+  ["겹친 부호", /[+-]\s*[+-]/],
   ["계수 1", /(?<![\d.^_{,])1(?=[a-zA-Z(])/],
   ["괄호 없는 음수의 곱", /\\times -/],
   ["빈 묶음", /\(\)|\{\}/],
@@ -165,6 +214,25 @@ export function twinKeys(s: HighSpec, args: readonly unknown[]): string[] {
 }
 
 /* ── 확장 판의 글 손질(`More.patch`에서 쓴다) ── */
+
+/**
+ * 오답 설명을 바꾼다. `to`가 함수이면 그 오답의 값을 받아 설명이나 [값, 설명]을 돌려준다(설명이 값에 이르지
+ * 않을 때 값을 설명대로 다시 계산한다). 같은 설명이 없으면 그대로 둔다.
+ */
+export function rewrong(
+  item: HighCase,
+  from: string,
+  to: string | ((value: Wrong[0]) => string | Wrong),
+): HighCase {
+  return {
+    ...item,
+    wrong: (item.wrong ?? []).map((w): Wrong => {
+      if (w[1] !== from) return w;
+      const next = typeof to === "string" ? to : to(w[0]);
+      return typeof next === "string" ? [w[0], next] : next;
+    }),
+  };
+}
 
 /** 서술형 채점 줄 `at`(steps의 차례)의 한 칸을 바꾼다. 0 만점 · 1 부분 · 2 대안 · 3 오류. */
 export function remark(
@@ -297,10 +365,17 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
   const patch = m.patch as
     | ((item: HighCase, ...a: unknown[]) => HighCase)
     | undefined;
+  const guard = m.guard;
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
+    ...(guard && {
+      check: ((slots: string[], ...rest: unknown[]) => {
+        if (!guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
+      }) as HighSpec["check"],
+    }),
     ...((extra || patch) && {
       make: (...args: unknown[]) => {
         let item = s.make(...args);
@@ -321,6 +396,7 @@ export type Look = {
   answer: string;
   exact: string;
   scaled: { key: string; unit: number };
+  shape: string;
 };
 /** 조건 하나로 문항을 가볍게 만들어 본다. 풀이 함수가 던지면 `undefined`. */
 export function lookAt(s: HighSpec, args: readonly unknown[]): Look | undefined {
@@ -336,6 +412,7 @@ export function lookAt(s: HighSpec, args: readonly unknown[]): Look | undefined 
       answer: answerKey(fitJosa(item.answer)),
       exact: stemKey(stem),
       scaled: scaledKey(stem),
+      shape: shapeKey(stem),
     };
   } catch {
     return undefined;

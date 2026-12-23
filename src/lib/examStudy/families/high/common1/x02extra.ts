@@ -47,29 +47,6 @@ const real = (answer: number, list: readonly Wrong[]): Wrong[] => {
     return true;
   });
 };
-/** 지수의 부분집합 가운데 by(부분집합)이 m인 것 */
-function subsetsBy(
-  es: readonly number[],
-  m: number,
-  by: (s: number[]) => number,
-): number[][] {
-  const out: number[][] = [];
-  for (let mask = 1; mask < 1 << es.length; mask++) {
-    const pick = es.filter((_, i) => mask & (1 << i));
-    if (by(pick) === m) out.push(pick);
-  }
-  return out;
-}
-/** 지수의 부분집합 가운데 합이 m인 것 */
-const subsets = (es: readonly number[], m: number) => subsetsBy(es, m, sumOf);
-/** 같은 지수를 여러 번 써도 될 때 합이 m인 묶음의 수 */
-function multisets(es: readonly number[], m: number): number {
-  const ways = Array(m + 1).fill(0);
-  ways[0] = 1;
-  for (const e of es) for (let s = e; s <= m; s++) ways[s] += ways[s - e];
-  return ways[m];
-}
-const fact = (k: number): number => (k <= 1 ? 1 : k * fact(k - 1));
 /** 0 이상 m 이하의 세 수의 합이 t인 순서쌍의 개수를 i마다 나눈 것 */
 const triples = (m: number, t: number) =>
   span(0, m).map((i) => {
@@ -198,7 +175,8 @@ export const x02Extra: readonly HighSpec[] = [
           ),
           "box-volume",
         ),
-      count: 10,
+      // 열 문항이 풀이 문장까지 같고 수만 달랐다(HC10102 검토 x-29 ~ 38). 갈래마다 둘만 남긴다.
+      count: 4,
     },
     make(a, b, c) {
       const AB = X.plus(a).times(X.plus(b));
@@ -256,7 +234,10 @@ export const x02Extra: readonly HighSpec[] = [
           (k === 0 && "k가 0")
         );
       },
-      count: 10,
+      // k=2가 셋, k=-2가 둘이었다(검토 x-66 ~ 75). 문항 수를 줄여 같은 k를 덜 쓴다.
+      count: 8,
+      // 발문의 식이 같고 준 계수만 다른 것(검토 x-66/68, 67/73), 세우는 식이 같은 것(71/73: k+6=8)은 같은 풀이다.
+      twin: (xa, m, pv) => [`식:${xa}|${m}`, `세움:${p(xa).at("x", 0).n * m}|${pv}`],
     },
     make(xa, m, pv) {
       const a = p(xa).at("x", 0).n;
@@ -283,7 +264,8 @@ export const x02Extra: readonly HighSpec[] = [
           ],
           [
             `$k=${k}$를 넣으면 전개한 식은 $${F.tex}$이다.`,
-            `$k$의 값을 구했으나 상수항 $${a}k$의 값을 계산하지 않았다.`,
+            // 기준 2의 만점(k를 구함)과 같은 상태가 아니라, 기준 3에서 한 일의 덜 된 상태를 적는다(검토 x-66 ~ 75).
+            `$k=${k}$를 넣어 $x^2$항과 $x$항을 썼으나 상수항 $${a}k$의 값을 계산하지 않았다.`,
             `$k=${k}$를 처음 식에 넣고 다시 전개해도 된다.`,
             `상수항을 $k$로만 보아 $${k}$이라 하였다.`,
           ],
@@ -328,7 +310,8 @@ export const x02Extra: readonly HighSpec[] = [
           "k-from-x-coefficient",
         ),
       test: (a, b, pv) => (pv === 0 && "주어진 계수가 0") || (Math.abs(pv) > 30 && "값이 큼"),
-      count: 10,
+      // 일차방정식 하나로 끝나 응용으로는 쉽고 수만 바뀐다(HC10102 검토 x-94 ~ 103). 다섯 이하로 줄인다.
+      count: 4,
     },
     make(fa, fb, pv) {
       const c = p(fa.replace("+kx", "")).at("x", 0).n;
@@ -390,7 +373,8 @@ export const x02Extra: readonly HighSpec[] = [
           ).map(([w, a, b]) => [a, b, w] as [number, number, number]),
           "garden-path",
         ),
-      count: 10,
+      // 길을 옮긴 뒤 두 일차식의 곱 한 번이라 수만 바뀐다(HC10102 검토 x-122 ~ 131). 다섯 이하로 줄인다.
+      count: 4,
       // 남은 땅의 두 변이 같으면 답이 같다.
       twin: (a, b, w) => `${a - w}|${b - w}`,
     },
@@ -445,6 +429,11 @@ export const x02Extra: readonly HighSpec[] = [
       test: (fd, S) => (S === 0 && "계수의 합이 0") || (Math.abs(S) > 60 && "값이 큼"),
       // 갈래가 둘이어서 한 갈래 절반 이하를 지키는 가장 큰 수는 짝수이다.
       count: 8,
+      // 구하는 (a, b)가 같으면 일차식만 바꾼 같은 답이다(검토 x-144 / 148).
+      twin: (fd, S, T) => {
+        const d = p(fd).at("x", 0).n;
+        return `${S / (1 + d) - 1 - T / d}|${T / d}`;
+      },
     },
     make(fd, S, T) {
       const d = p(fd).at("x", 0).n;
@@ -552,7 +541,7 @@ export const x02Extra: readonly HighSpec[] = [
           slots: [a, b],
           answer: `$${r}$`,
           steps: [
-            `$x=1$을 넣은 값은 모든 계수와 상수항의 합이고, $x=-1$을 넣은 값은 짝수 차수의 항의 계수는 그대로, 홀수 차수의 항의 계수는 부호를 바꾸어 더한 값이다.`,
+            `$x=1$을 넣은 값은 모든 계수와 상수항의 합이고, $x=-1$을 넣은 값은 짝수 차수의 항의 계수와 상수항은 그대로, 홀수 차수의 항의 계수는 부호를 바꾸어 더한 값이다.`,
             `$x=1$을 넣으면 $${wrap(u1)}\\times ${wrap(v1)}=${s1}$이고, $x=-1$을 넣으면 $${wrap(u2)}\\times ${wrap(v2)}=${s2}$이다.`,
             `두 값을 더하면 홀수 차수의 항은 지워지고 짝수 차수의 항과 상수항은 두 번 더해지므로 구하는 값은 $\\dfrac{${s1}+${wrap(s2)}}{2}=${r}$이다.`,
           ],
@@ -615,7 +604,8 @@ export const x02Extra: readonly HighSpec[] = [
           "linear-chain-coefficient",
         ),
       test: (a, b, c, z, d, e, k) => (d * k * (k + 1)) / 2 > 220 && "값이 큼",
-      count: 10,
+      // 등차인 상수항을 더하는 같은 문항 열 개였다(HC10102 검토 205 ~ 214). 갈래마다 둘만 남긴다.
+      count: 4,
     },
     make(f1, f2, f3, fn, d, d2, k) {
       const r = (d * k * (k + 1)) / 2;
@@ -646,53 +636,52 @@ export const x02Extra: readonly HighSpec[] = [
   }),
 
   /* ── 심화하 · 서술형 ──
-   * 새로운 것: 한 상수 k가 두 인수에 함께 들어 있어, x³의 계수로 k를 정한 뒤 그 값을 두 자리 모두에 넣어
-   * 전개한다. 공개한 판의 모르는 수는 한 인수에만 있다. */
-  spec<[string, string]>({
+   * 새로운 것: 한 상수 k가 두 인수에 함께 들어 있어, x³의 계수로 k를 정한 뒤 그 값을 x의 계수의 식에 넣어 다른
+   * 상수 p를 정한다(k가 x의 계수에 k²으로 들어간다). 공개한 판의 모르는 수는 한 인수에만 있다.
+   * HC10102 검토: 처음 판은 k 하나만 구해 공개 응용(51 ~ 55)보다 쉬웠다 — x의 계수 조건과 p를 더했다. */
+  spec<[number, number]>({
     key: "shared-constant-cancels-cube",
     format: "서술형",
     difficulty: "심화하",
     title: "두 인수에 함께 든 상수로 x³항 없애기",
     ability: "problem_solving",
-    plan: "x³항이 나오는 두 곱으로 k를 정하고, k를 두 인수의 두 자리 모두에 넣어 전개한다.",
-    why: "같은 문자가 두 식의 다른 자리에 있어, 계수 조건과 대입을 빠짐없이 해야 한다.",
+    plan: "x³항이 나오는 두 곱으로 k를 정하고, x항이 나오는 두 곱에 k를 넣어 p를 정한 뒤 전개한다.",
+    why: "같은 문자가 두 식의 다른 자리에 있어, 한 조건으로 정한 값을 다른 조건의 식에 넣어야 다음 값이 정해진다.",
     concepts: [1, 2],
     pre: [EXPAND, "m1-03-01-c1"],
     prompt:
-      "$(@)(@)$를 전개한 식에 $x^3$항이 없도록 하는 상수 $k$의 값과 그때 전개한 식을 구하고, 그 과정을 서술하시오.",
+      "$(x^2+kx+p)(@)$를 전개한 식에 $x^3$항이 없고 $x$의 계수가 $@$일 때, 상수 $k$, $p$의 값과 그때 전개한 식을 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "x²+kx+p의 p는 ±1~6, x²+cx+k의 c는 ±2~5",
-      when: "c가 ±1이면 x의 계수 표기가 1x가 되므로 뺀다.",
+      domain: "x²+cx+k의 c는 ±2~5, p는 ±1~6(p≠-c)",
+      when: "c가 ±1이면 x의 계수 표기가 1x가 되므로 뺀다. p=-c이면 x의 계수가 0이 되므로 뺀다.",
       branch: "k가 양수 / 음수",
       load: "계수의 절댓값 40 이하",
       each: () =>
         spread(
-          grid(nonzero(6), [2, 3, 4, 5, -2, -3, -4, -5]).map(
-            ([pp, c]) => [`x^2+kx${sgn(pp)}`, `x^2${sgn(c)}x+k`] as [string, string],
-          ),
+          grid([2, 3, 4, 5, -2, -3, -4, -5], nonzero(6)).filter(([c, pp]) => pp !== -c) as [number, number][],
           "shared-constant-cancels-cube",
         ),
-      test(fa, fb) {
-        const c = p(fb.replace("+k", "")).at("x", 1).n;
-        const pp = p(fa.replace("+kx", "")).at("x", 0).n;
+      test(c, pp) {
         const F = P.coef([1, -c, pp]).times(P.coef([1, c, -c]));
         return [0, 1, 2, 3, 4].some((e) => Math.abs(F.at("x", e).n) > 40) && "계수가 큼";
       },
-      count: 10,
+      // k를 정하는 부분이 같은 것은 같은 풀이다(검토 244/246/248, 243/245, 242/250, 249/251).
+      twin: (c) => `${c}`,
+      count: 8,
     },
-    make(fa, fb) {
-      const c = p(fb.replace("+k", "")).at("x", 1).n;
-      const pp = p(fa.replace("+kx", "")).at("x", 0).n;
+    make(c, pp) {
       const k = -c;
+      const t = k * k + pp * c;
+      const fb = `x^2${sgn(c)}x+k`;
       const [A, B] = [P.coef([1, k, pp]), P.coef([1, c, k])];
       const F = A.times(B);
       return {
         branch: k > 0 ? "k가 양수" : "k가 음수",
-        slots: [fa, fb],
-        answer: `$k=${k}$, $${F.tex}$`,
+        slots: [fb, String(t)],
+        answer: `$k=${k}$, $p=${pp}$, $${F.tex}$`,
         steps: [
-          `$k$는 첫째 식의 $x$의 계수와 둘째 식의 상수항에 함께 들어 있다.`,
+          `$k$는 첫째 식의 $x$의 계수와 둘째 식의 상수항에 함께 들어 있으므로, 한 조건으로 $k$를 먼저 정한다.`,
           [
             `$x^3$항은 $x^2\\times ${c < 0 ? `(${c}x)` : `${c}x`}$와 $kx\\times x^2$에서 나오므로 $x^3$의 계수는 $k${sgn(c)}$이다.`,
             `$x^3$항이 나오는 곱을 찾았으나 계수를 $k$에 대한 식으로 쓰지 않았다.`,
@@ -706,20 +695,28 @@ export const x02Extra: readonly HighSpec[] = [
             `부호를 그대로 옮겨 $k=${c}$라 하였다.`,
           ],
           [
-            `$k=${k}$를 두 식의 $k$에 모두 넣으면 $(${A.tex})(${B.tex})=${F.tex}$이다.`,
-            `$k$를 넣은 두 식을 썼으나 전개를 마치지 않았다.`,
+            `$x$항은 $kx\\times k$와 $p\\times ${c < 0 ? `(${c}x)` : `${c}x`}$에서 나오므로 $x$의 계수는 $k^2${sgn(c)}p$이다. $k=${k}$를 넣으면 $${k * k}${sgn(c)}p=${t}$이므로 $p=${pp}$이다.`,
+            `$x$의 계수를 $k$, $p$로 나타냈으나 $k$의 값을 넣어 $p$를 구하지 않았다.`,
+            `$k=${k}$를 먼저 두 식에 넣고 $x$의 계수를 $p$에 대한 식으로 써도 된다.`,
+            `$x$항이 나오는 곱 가운데 $kx\\times k$를 빠뜨려 $p=${t / c}$라 하였다.`,
+          ],
+          [
+            `$k=${k}$, $p=${pp}$를 넣으면 $(${A.tex})(${B.tex})=${F.tex}$이다.`,
+            `$k$, $p$를 넣은 두 식을 썼으나 전개를 마치지 않았다.`,
             `$x^3$항이 없음을 알고 나머지 차수의 항만 모아 전개해도 된다.`,
             `둘째 식의 상수항 $k$에 값을 넣지 않고 첫째 식에만 넣어 전개하였다.`,
           ],
-          `따라서 $k=${k}$이고, 그때 전개한 식은 $${F.tex}$이다.`,
+          `따라서 $k=${k}$, $p=${pp}$이고, 그때 전개한 식은 $${F.tex}$이다.`,
         ],
       };
     },
-    check([fa, fb]) {
-      const g = product(E(fa), E(fb));
+    check([fb, t]) {
+      const g = product(E("x^2+kx+p"), E(fb));
       const [k] = solve([coef(g, "x", 3)], ["k"]);
-      const F = put(g, "k", rat(k));
-      return res(`$k=${k}$, ${show(F)}`, [coef(g, "x", 3)], [eq("k", k)], [F]);
+      const g2 = put(g, "k", rat(k));
+      const [pp] = solve([minus(coef(g2, "x", 1), E(t))], ["p"]);
+      const F = put(g2, "p", rat(pp));
+      return res(`$k=${k}$, $p=${pp}$, ${show(F)}`, [coef(g, "x", 3)], [eq("k", k)], [eq("p", pp)], [F]);
     },
   }),
 
@@ -764,10 +761,16 @@ export const x02Extra: readonly HighSpec[] = [
         );
       },
       count: 10,
-      // 지수의 합의 모임이 같으면 같은 셈이다.
+      // 지수의 합의 모임이 같으면 같은 셈이다. 한 식의 지수를 모두 같은 수만큼 옮겨도 겹치는 꼴이 같다
+      // (HC10102 검토 254와 258). 두 식의 지수 간격으로 잰다.
       twin(a, b, c, d, e, f) {
-        const sums = [a, b, c].flatMap((u) => [d, e, f].map((v) => u + v));
-        return sums.sort((x, y) => x - y).join(",");
+        const gaps = [
+          [b - a, c - b],
+          [e - d, f - e],
+        ]
+          .map((g) => g.join(","))
+          .sort();
+        return gaps.join("|");
       },
     },
     make(a, b, c, d, e, f) {
@@ -893,42 +896,47 @@ export const x02Extra: readonly HighSpec[] = [
   /* ── 심화중 · 서술형 ──
    * 새로운 것: 세 일차식의 곱을 문자 a, b, c 그대로 전개하여 계수를 a+b+c, ab+bc+ca, abc로 읽고, 주어진
    * 조건을 넣는다. 공개한 판의 세 식의 곱(three-factor-total)은 수만 다룬다. */
-  spec<[number, number]>({
+  // HC10102 검토(x-317 ~ 326): 처음 판은 발문의 세 수를 그대로 옮겨 적으면 답이었다. 두 수의 곱의 합 대신
+  // 제곱의 합을 주어, x의 계수는 (a+b+c)²의 전개로 따로 구해야 하게 바꾸었다.
+  spec<[number, number, number]>({
     key: "symmetric-constants-product",
     format: "서술형",
     difficulty: "심화중",
-    title: "세 상수의 합 · 두 수의 곱의 합 · 곱으로 나타낸 세 일차식의 곱",
+    title: "세 상수의 합 · 제곱의 합 · 곱으로 나타낸 세 일차식의 곱",
     ability: "reasoning",
-    plan: "(x+a)(x+b)(x+c)를 문자째 전개하여 차수마다의 계수를 세 상수의 식으로 읽고 조건을 넣는다.",
-    why: "a, b, c를 몰라도 계수가 세 상수의 어떤 식인지 알아내면 전개한 식을 정할 수 있다는 판단이 필요하다.",
+    plan: "(x+a)(x+b)(x+c)를 문자째 전개하여 계수를 세 상수의 식으로 읽고, 주어지지 않은 ab+bc+ca는 (a+b+c)²의 전개로 구한다.",
+    why: "계수 가운데 하나가 조건에 바로 주어지지 않아, 어떤 곱셈 공식으로 그 값을 이끌어 낼지 골라야 한다.",
     concepts: [1, 2],
     pre: [EXPAND, EXP],
     prompt:
-      "세 상수 $a$, $b$, $c$가 $a+b+c=0$, $ab+bc+ca=@$, $abc=@$를 만족할 때, $(x+a)(x+b)(x+c)$를 전개한 식을 구하고, 그 과정을 서술하시오.",
+      "세 상수 $a$, $b$, $c$가 $a+b+c=@$, $a^2+b^2+c^2=@$, $abc=@$를 만족할 때, $(x+a)(x+b)(x+c)$를 전개한 식을 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "합이 0이고 0이 아닌 서로 다른 세 정수(절댓값 7 이하)에서 얻은 두 값",
-      when: "세 정수가 실제로 있는 값만 쓴다. abc는 0이 아니다.",
+      domain: "0이 아닌 서로 다른 세 정수(절댓값 5 이하)에서 얻은 세 값",
+      when: "세 정수가 실제로 있는 값만 쓴다. abc와 ab+bc+ca는 0이 아니다(0이면 흔한 오류로도 같은 값이 된다).",
       branch: "abc가 양수 / 음수",
       load: "값의 절댓값 80 이하",
       each: () => {
-        const out: [number, number][] = [];
-        for (const a of span(-7, 7))
-          for (const b of span(a + 1, 7)) {
-            const c = -a - b;
-            if (c <= b || c > 7 || !a || !b || !c) continue;
-            out.push([a * b + b * c + c * a, a * b * c]);
-          }
+        const out: [number, number, number][] = [];
+        for (const a of span(-5, 5))
+          for (const b of span(a + 1, 5))
+            for (const c of span(b + 1, 5)) {
+              if (!a || !b || !c) continue;
+              out.push([a + b + c, a * a + b * b + c * c, a * b * c]);
+            }
         return spread(out, "symmetric-constants-product");
       },
-      test: (s, t) => Math.abs(t) > 80 && "값이 큼",
+      test: (s, q, t) => (Math.abs(t) > 80 && "값이 큼") || ((s * s - q) / 2 === 0 && "x의 계수가 0"),
       count: 10,
+      // a, b, c의 부호를 모두 바꾸면 x를 -x로 바꾼 같은 문항이다.
+      twin: (s, q, t) => (s < 0 || (s === 0 && t < 0) ? `${-s}|${q}|${-t}` : `${s}|${q}|${t}`),
     },
-    make(s, t) {
-      const F = X.pow(3).plus(X.times(s)).plus(t);
+    make(s, q, t) {
+      const e2 = (s * s - q) / 2;
+      const F = X.pow(3).plus(X.pow(2).times(s)).plus(X.times(e2)).plus(t);
       return {
         branch: t > 0 ? "abc가 양수" : "abc가 음수",
-        slots: [String(s), String(t)],
+        slots: [String(s), String(q), String(t)],
         answer: `$${F.tex}$`,
         steps: [
           `$a$, $b$, $c$의 값을 몰라도 문자째 전개하여 계수를 세 상수의 식으로 읽는다.`,
@@ -939,14 +947,14 @@ export const x02Extra: readonly HighSpec[] = [
             `$x^2$의 계수와 $x$의 계수를 바꾸어 $x^3+(ab+bc+ca)x^2+(a+b+c)x+abc$라 하였다.`,
           ],
           [
-            `$x^2$의 계수는 $a+b+c=0$이므로 $x^2$항은 없다.`,
-            `$x^2$의 계수가 $a+b+c$임을 썼으나 주어진 조건을 넣지 않았다.`,
-            `$c=-a-b$를 넣어 $x^2$의 계수가 $0$이 됨을 보여도 된다.`,
-            `$x^2$의 계수를 $abc$로 보았다.`,
+            `$(a+b+c)^2=a^2+b^2+c^2+2(ab+bc+ca)$이므로 $${wrap(s)}^2=${q}+2(ab+bc+ca)$이고, $ab+bc+ca=${e2}$이다.`,
+            `$(a+b+c)^2$을 전개하였으나 $ab+bc+ca$의 값을 구하지 않았다.`,
+            `$a^2+b^2+c^2=(a+b+c)^2-2(ab+bc+ca)$로 놓고 구해도 된다.`,
+            `$(a+b+c)^2=a^2+b^2+c^2+ab+bc+ca$로 보아 $ab+bc+ca=${2 * e2}$라 하였다.`,
           ],
           [
-            `$ab+bc+ca=${s}$, $abc=${t}$를 넣으면 $x$의 계수는 $${s}$, 상수항은 $${t}$이다.`,
-            `$x$의 계수에 조건을 넣었으나 상수항에는 넣지 않았다.`,
+            `$a+b+c=${s}$, $ab+bc+ca=${e2}$, $abc=${t}$를 넣으면 $x^2$의 계수는 $${s}$, $x$의 계수는 $${e2}$, 상수항은 $${t}$이다.`,
+            `$x^2$, $x$의 계수에 값을 넣었으나 상수항에는 넣지 않았다.`,
             `$x=0$을 넣은 값이 $abc$임을 이용해 상수항을 구해도 된다.`,
             `상수항을 $-abc$로 보아 $${-t}$이라 하였다.`,
           ],
@@ -954,83 +962,16 @@ export const x02Extra: readonly HighSpec[] = [
         ],
       };
     },
-    check([s, t]) {
+    check([s, q, t]) {
       const g = product(E("x+a"), E("x+b"), E("x+c"));
-      const F = E(`x^3+(${int(s)})x+(${int(t)})`);
-      return res(F, [g], [eq("a+b+c", 0)], [n(int(t))]);
+      const [e2] = solve([E(`${int(s) * int(s) - int(q)}-2m`)], ["m"]);
+      const F = put(E(`x^3+(${int(s)})x^2+mx+(${int(t)})`), "m", rat(e2));
+      return res(F, [g], [eq("ab+bc+ca", e2)], [n(int(t))]);
     },
   }),
 
-  /* ── 심화상 · 객관식 ──
-   * 새로운 것: (1+x^a)(1+x^b)… 의 한 계수는 «지수의 합이 그 수가 되도록 괄호를 고르는 방법의 수»임을 읽고,
-   * 고르는 괄호의 개수를 나누어 센다. count-pairs-in-long-product는 두 식에서 하나씩만 고른다. */
-  spec<[number, number]>({
-    key: "choose-factors-for-exponent",
-    format: "객관식",
-    difficulty: "심화상",
-    title: "1+x^k 꼴의 곱에서 한 차수의 계수",
-    ability: "reasoning",
-    plan: "각 괄호에서 1과 x의 거듭제곱 가운데 하나를 고르므로, 지수의 합이 목표 차수인 괄호의 모임을 모두 센다.",
-    why: "계수를 «고르는 방법의 수»로 바꾸어 읽고, 고르는 괄호의 개수마다 빠짐없이 나누어야 한다.",
-    concepts: [1, 4],
-    pre: [EXPAND, EXP],
-    prompt: "$(1+x)(1+x^2)(1+x^3)\\cdots(1+x^{@})$를 전개한 식에서 $x^{@}$의 계수는?",
-    args: [],
-    more: {
-      domain: "괄호의 개수 k는 5~9, 목표 차수 m은 k+1~k(k+1)/2-4",
-      when: "지수가 1부터 k까지 하나씩이다. m이 k 이하이면 괄호를 하나 더 붙여도 계수가 같아 k가 조건이 되지 못하므로 뺀다. 모임이 셋 미만이거나 여덟을 넘거나, m을 1 키워도 개수가 같으면 뺀다.",
-      branch: "괄호가 일곱 개 이하 / 여덟 개 이상",
-      load: "답 8 이하",
-      each: () =>
-        spread(
-          grid(span(5, 9), span(6, 41)).filter(([k, m]) => m > k && m <= (k * (k + 1)) / 2 - 4),
-          "choose-factors-for-exponent",
-        ),
-      test(k, m) {
-        const count = ([u, v]: string[]) => String(subsets(span(1, Number(u)), Number(v)).length);
-        const r = subsets(span(1, k), m).length;
-        return (
-          (r < 3 && "모임이 둘 이하") ||
-          (r > 8 && "모임이 많음") ||
-          (idle([String(k), String(m)], count) && "수 하나를 바꾸어도 개수가 같음")
-        );
-      },
-      count: 10,
-    },
-    make(k, m) {
-      const es = span(1, k);
-      const found = subsets(es, m);
-      const r = found.length;
-      const mul = (s: number[]) => s.reduce((u, v) => u * v, 1);
-      const say = (s: number[]) => (s.length === 1 ? `$x^{${s[0]}}$ 하나만 고르는 것` : `$${s.join("+")}$`);
-      return aim(
-        {
-          branch: k <= 7 ? "괄호가 일곱 개 이하" : "괄호가 여덟 개 이상",
-          slots: [String(k), String(m)],
-          answer: `$${r}$`,
-          steps: [
-            `각 괄호에서 $1$과 $x$의 거듭제곱 가운데 하나를 골라 곱하므로, $x^{${m}}$항은 고른 거듭제곱의 지수의 합이 $${m}$일 때 생기고 그 계수는 $1$이다.`,
-            `지수의 합이 $${m}$이 되도록 고르는 경우는 ${found.map(say).join(", ")}이다.`,
-            `따라서 $x^{${m}}$의 계수는 $${r}$이다.`,
-          ],
-          wrong: real(r, [
-            [found.filter((s) => s.length === 2).length, "두 괄호에서만 거듭제곱을 고르는 경우를 셌다."],
-            [sumOf(found.map((s) => fact(s.length))), "고르는 차례가 다르면 다른 경우로 셌다."],
-            [multisets(es, m), "같은 거듭제곱을 여러 번 골라도 된다고 보았다."],
-            [found.filter((s) => s.length !== 2).length, "두 괄호에서 거듭제곱을 고르는 경우를 빠뜨렸다."],
-            [found.filter((s) => s.length < 3).length, "세 괄호 이상에서 거듭제곱을 고르는 경우를 빠뜨렸다."],
-            [subsetsBy(es, m, mul).length, "거듭제곱끼리 곱할 때 지수를 곱하였다."],
-            [r + subsetsBy(es, m, mul).filter((s) => s.length > 1).length, "지수를 곱한 경우까지 더 셌다."],
-          ]),
-        },
-        seat([k, m]),
-      );
-    },
-    check([k, m]) {
-      const g = product(...span(1, int(k)).map((e) => E(`1+x^{${e}}`)));
-      return res(cf(g, int(m)));
-    },
-  }),
+  // choose-factors-for-exponent(심화상 객관식)는 걷었다(HC10102 검토 327, 331, 333): 고르는 방법 전체(2^k)보다 큰
+  // 보기를 빼자 정답보다 작은 실제 오답이 모자라 정답이 ② · ③에만 놓였고, 남는 조건도 넷뿐이었다.
 
   /* ── 심화상 · 단답형 ──
    * 새로운 것: 같은 식을 세 번 곱한 곱에서 한 계수를 «세 지수의 순서쌍» 개수로 바꾸고, 위쪽 끝(m)에 닿는
@@ -1085,86 +1026,6 @@ export const x02Extra: readonly HighSpec[] = [
     },
   }),
 
-  /* ── 심화상 · 서술형 ──
-   * 새로운 것: 두 이차식의 상수항이 같아 «x항이 없다»는 조건이 «x³항이 없다»에서 저절로 따라 나옴을 알아차리고,
-   * x²의 계수에서 a를 두 값으로 정한다. 공개한 판의 조건은 저마다 새 식을 준다. */
-  spec<[string, string, number]>({
-    key: "equal-constants-redundant-condition",
-    format: "서술형",
-    difficulty: "심화상",
-    title: "상수항이 같은 두 이차식의 곱에서 사라지는 항",
-    ability: "reasoning",
-    plan: "x³의 계수로 a+b=0을 얻고, x의 계수가 p(a+b)여서 새 조건이 아님을 밝힌 뒤 x²의 계수로 a를 정한다.",
-    why: "세 조건 가운데 하나가 다른 조건에서 따라 나와 미지수가 하나로 정해지지 않을 것처럼 보이는 것을 따져야 한다.",
-    concepts: [1, 2],
-    pre: [EXPAND, "m2-02-03-c1"],
-    prompt:
-      "두 다항식 $A=@$, $B=@$에 대하여 $AB$를 전개한 식에 $x^3$항과 $x$항이 모두 없고 $x^2$의 계수가 $@$이다. 상수 $a$, $b$의 값을 모두 구하고, 그 과정을 서술하시오.",
-    args: [],
-    more: {
-      domain: "두 식의 상수항 p는 ±2~5, a의 절댓값 t는 1~4이고 x²의 계수는 2p-t²",
-      when: "p가 ±1이면 x의 계수 표기가 1a가 되므로 뺀다. x²의 계수는 2p-t²로 잡아 a, b가 정수가 되게 한다.",
-      branch: "상수항이 양수 / 음수",
-      load: "x²의 계수의 절댓값 30 이하",
-      each: () =>
-        spread(
-          grid([2, 3, 4, 5, -2, -3, -4], [1, 2, 3, 4]).map(
-            ([pp, t]) =>
-              [`x^2+ax${sgn(pp)}`, `x^2+bx${sgn(pp)}`, 2 * pp - t * t] as [string, string, number],
-          ),
-          "equal-constants-redundant-condition",
-        ),
-      test: (a, b, m) => (m === 0 && "x²의 계수가 0") || (Math.abs(m) > 30 && "값이 큼"),
-      count: 10,
-    },
-    make(fa, fb, m) {
-      const pp = p(fa.replace("+ax", "")).at("x", 0).n;
-      const t = Math.sqrt(2 * pp - m);
-      return {
-        branch: pp > 0 ? "상수항이 양수" : "상수항이 음수",
-        slots: [fa, fb, String(m)],
-        answer: `$a=${t}$, $b=${-t}$ 또는 $a=${-t}$, $b=${t}$`,
-        steps: [
-          `조건이 셋이지만, 각 조건이 새로운 식을 주는지부터 따진다.`,
-          [
-            `$AB$의 $x^3$항은 $x^2\\times bx$와 $ax\\times x^2$에서 나오므로 $x^3$의 계수는 $a+b$이고, $a+b=0$이다.`,
-            `$x^3$항이 나오는 곱을 찾았으나 $a+b=0$을 세우지 않았다.`,
-            `$b=-a$로 놓고 나머지 조건을 따져도 된다.`,
-            `$x^3$의 계수를 $ab$로 보았다.`,
-          ],
-          [
-            `$x$의 계수는 $${pp}a${sgn(pp)}b=${pp}(a+b)$이고 $a+b=0$이므로 $x$항은 언제나 없다. 곧 이 조건은 새로운 식을 주지 않는다.`,
-            `$x$의 계수를 $a$, $b$로 나타내었으나 언제나 $0$이 됨을 밝히지 않았다.`,
-            `두 식의 상수항이 같아 $x$의 계수가 $x^3$의 계수의 $${pp}$배임을 써도 된다.`,
-            `$x$항의 조건에서 $a=0$, $b=0$이라 하였다.`,
-          ],
-          [
-            `$x^2$의 계수는 $${2 * pp}+ab$이므로 $${2 * pp}+ab=${m}$이고 $ab=${m - 2 * pp}$이다. $b=-a$를 넣으면 $a^2=${t * t}$이다.`,
-            `$a^2=${t * t}$을 얻었으나 $a$, $b$의 값을 구하지 않았다.`,
-            `$ab<0$이므로 $a$와 $b$의 부호가 다름을 먼저 써도 된다.`,
-            `$x^2$의 계수를 $ab$로만 보아 $ab=${m}$이라 하였다.`,
-          ],
-          `따라서 $a=${t}$, $b=${-t}$ 또는 $a=${-t}$, $b=${t}$이다.`,
-        ],
-      };
-    },
-    check([fa, fb, m]) {
-      const g = product(E(fa), E(fb));
-      const found: [number, number][] = [];
-      for (let a = -10; a <= 10; a++)
-        for (let b = -10; b <= 10; b++) {
-          const F = put(put(g, "a", a), "b", b);
-          if (cf(F, 3) === 0 && cf(F, 1) === 0 && cf(F, 2) === int(m)) found.push([a, b]);
-        }
-      need(found.length === 2, "답이 둘이 아닙니다.");
-      const [[a1, b1], [a2, b2]] = found.sort((u, v) => v[0] - u[0]);
-      const a2sq = a1 * a1;
-      return res(
-        `$a=${a1}$, $b=${b1}$ 또는 $a=${a2}$, $b=${b2}$`,
-        [eq("a+b", 0)],
-        [coef(g, "x", 1)],
-        [eq("a^2", a2sq)],
-      );
-    },
-  }),
+  // equal-constants-redundant-condition(심화상 서술형)은 걷었다(HC10102 검토 x-384 ~ 393): 답이 네 가지뿐이고
+  // «x항 조건이 겹친다»가 모든 문항에서 같은 한 줄이어서 판단이 없었다.
 ];

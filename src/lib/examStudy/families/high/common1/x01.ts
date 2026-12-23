@@ -5,7 +5,7 @@
  * `x01extra.ts`에 둔다. 후보는 `grid`로 모두 짝짓고 `spread`로 정해진 차례에 놓는다. 성립하지 않거나 계산만
  * 무거운 후보는 `test`가 버린다.
  */
-import { aim, rebox, remark, reline, retext, seat } from "../more";
+import { aim, rebox, remark, reline, retext, rewrong, seat } from "../more";
 import { P, p } from "../mp";
 import { more, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -314,9 +314,12 @@ export const x01: HighExpansion = {
       count: 9,
       // 답은 k와 남는 일차식으로 정해진다. x²의 계수만 달라 k와 일차식이 같으면 같은 문항이다(검토 95 · 97, 96 · 103,
       // 100과 공개-34).
+      // 일차항과 상수항이 같고 x²의 계수만 배수 · 부호가 달라 k의 크기가 같은 것도 같은 문항이다(마지막 고침 7 —
+      // 95 · 96, 98과 공개-34, 103과 공개-33).
       twin(a, b) {
         const k = -lead(p(a)) / lead(p(b));
-        return `${k}|${p(a).plus(p(b).times(k)).tex}`;
+        const low = [p(a), p(b)].map((f) => `${f.at("x", 1).n},${f.at("x", 0).n}`).join(";");
+        return [`${k}|${p(a).plus(p(b).times(k)).tex}`, `낮은:${Math.abs(k)}|${low}`];
       },
       // 정답이 늘 가장 작거나 큰 보기였다(검토 95~103). 실제 잘못된 풀이의 값 가운데에서 정답의 자리를 고르게 한다.
       patch: (item, ...args) => aim(item, seat(args)),
@@ -475,8 +478,9 @@ export const x01: HighExpansion = {
         );
       },
       count: 9,
-      // A, C와 A+C가 같고 B만 다르면 같은 문항으로 본다(검토 143 · 147).
-      twin: (a, b, c) => `${a}|${c}`,
+      // A, C와 A+C가 같고 B만 다르면 같은 문항으로 본다(검토 143 · 147). A, B가 같고 C만 달라도 A+B를 판단하는
+      // 과정이 같다(마지막 고침 7 — 140 · 145). 세 식 가운데 둘이 같으면 한 문항만 둔다.
+      twin: (a, b, c) => [`${a}|${c}`, `AB:${a}|${b}`, `BC:${b}|${c}`],
       // 채점 줄의 오류는 그 쌍의 실제 차수에서 판정이 틀어지는 것으로 쓴다. «x²항만 보고 x항을 확인하지 않음»은
       // 합이 상수인 쌍에서만 판정을 바꾼다(검토 140~148 기준 3). 대안의 «세 식의»는 «두 식의»로 고친다.
       patch(item, a, b, c) {
@@ -602,10 +606,13 @@ export const x01: HighExpansion = {
       },
       test: (...args) =>
         (!truth(args).some(Boolean) && "옳은 보기가 없음") ||
+        // ㄴ과 ㄷ의 두 배수가 둘 다 같거나 둘 다 다르면 곱한 수만 다른 같은 판단이다(마지막 고침 5 — 181).
+        ((args[3] === args[4]) === (args[6] === args[7]) && "ㄴ과 ㄷ이 같은 판단") ||
         // 공개한 판과 참 · 거짓의 꼴이 같으면 차수와 배수만 바꾼 문항이다(재검토 177~185와 공개-66 · 69 · 70).
         (PUBLISHED_COMBINATIONS.some((w) => shape(w) === shape(args)) && "공개한 문항과 꼴이 같음"),
       // 참 · 거짓의 꼴은 공개한 다섯을 빼면 열둘뿐이다. 차수와 배수만 바꾸어 같은 꼴을 되풀이하지 않는다(재검토 177~185).
-      count: 6,
+      // ㄴ과 ㄷ을 다른 판단으로 두자(같은 배수 하나 · 다른 배수 하나) 공개한 판과 다른 꼴은 둘만 남았다.
+      count: 2,
       // 두 차수와 옳은 것의 묶음이 같으면 같은 문항으로 본다(검토 177 · 180과 공개-69, 178 · 184와 공개-67).
       // 차수 · 배수 · 차례를 빼고 «ㄱ / 같은 배수의 꼴 / 다른 배수의 꼴»의 참 · 거짓이 같아도 같은 문항이다.
       twin: (...args) => shape(args),
@@ -794,7 +801,20 @@ export const x01: HighExpansion = {
         );
         const fixed: Wrong[] =
           top > best ? [[top, "한 배수가 $0$인 경우를 넣었다."]] : [];
-        return aim({ ...item, wrong: [...fixed, ...own] }, seat([a, b, t]));
+        // «끝까지 견주지 않았다»는 해설의 차례대로 앞에서 멈추면 정답이 되기도 한다(마지막 고침 4 — 248 ②).
+        // 그 값이 나오는 순서쌍을 적는다.
+        const pairs: [number, number, number][] = [];
+        for (let m = 1; m <= t; m++) {
+          const k = (t - a2 * m) / b2;
+          if (Number.isInteger(k) && k > 0) pairs.push([m, k, a1 * m + b1 * k]);
+        }
+        const named = rewrong({ ...item, wrong: [...fixed, ...own] }, "가능한 순서쌍을 끝까지 견주지 않았다.", (v) => {
+          const hit = pairs.find(([, , val]) => val === Number(v));
+          return hit
+            ? `$(m, n)=(${hit[0]}, ${hit[1]})$인 경우만 보고 다른 순서쌍과 견주지 않았다.`
+            : "가능한 순서쌍을 끝까지 견주지 않았다.";
+        });
+        return aim(named, seat([a, b, t]));
       },
     }),
     "total-is-constant": more<

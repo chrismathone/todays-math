@@ -143,6 +143,11 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 흠이 있으면 그 까닭을 돌려준다. 고르는 단계가 버리고, 시험이 확장 판 전체에 다시 돌린다.
    */
   audit?(...args: A): string | false | null | undefined;
+  /**
+   * 공개한 유형을 늘린 판에서만. 검산기가 발문의 칸(`slots`)만 읽고 다시 확인할 성립 조건. 거짓이면 확장 판의
+   * 검산이 던진다(공개한 판의 검산은 그대로). 만들기의 `test`와 같은 조건을 인쇄된 글로 한 번 더 지킨다.
+   */
+  guard?(slots: string[]): boolean;
 };
 export const marked = (m: Marked): MethodMark => ({
   full: m[0],
