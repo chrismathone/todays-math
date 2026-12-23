@@ -17,9 +17,21 @@ export const englishReadingStudentQuestionSchema = z.strictObject({
   kind: z.enum(["choice", "text"]),
   /** 보기 수 — 글로 쓰는 문항은 0 */
   choices: z.number().int().min(0).max(5),
-  /** 발문 — 답만 넣는 과제는 null */
-  prompt: z.string().nullable(),
-  /** 보기 글 — 답만 넣는 과제는 null */
+  /**
+   * 발문 — 종이와 같은 규칙으로 가른 조각(밑줄 문항의 `<u>` 표기는 밑줄 구간으로 · 꺾쇠는 글자로 가지 않는다 · 부정어
+   * «않는 것»은 굵은 밑줄). 학생 화면은 영어 모듈을 못 부르므로(울타리) 서버가 그릴 꼴로 내준다. 답만 넣는 과제는 null
+   */
+  prompt: z
+    .array(
+      z.strictObject({
+        text: z.string(),
+        underline: z.boolean(),
+        strong: z.boolean(),
+      }),
+    )
+    .min(1)
+    .nullable(),
+  /** 보기에 그릴 글 — 번호는 화면이 붙인다. 번호뿐인 보기(발문 속 번호가 곧 보기)는 빈 글. 답만 넣는 과제는 null */
   options: z.array(z.string()).max(5).nullable(),
   /** 내가 넣은 답 */
   answer: z.string().nullable(),

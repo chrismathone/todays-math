@@ -688,6 +688,86 @@ describe("지문 과제 — 학생에게 가는 것", () => {
     expect(questions.find((x) => x.label === "해석")!.choices).toBe(0);
     expect(JSON.stringify(view)).not.toContain("frog");
   });
+
+  it("발문과 보기는 종이와 같은 규칙으로 가른 «그릴 꼴»로 간다 — 꺾쇠 표기는 글자로 가지 않는다", () => {
+    const source: ReadingSourceSet = {
+      ...SOURCE,
+      questions: [
+        SOURCE.questions[1]!, // 어법 — ①<u>…</u>
+        q("주제", "2", {
+          options: ["① 보기 가", "② 보기 나", "보기 다", "④", "⑤ 보기 마"],
+          prompt: "글의 주제로 <u>알맞은</u> 것은?",
+        }),
+        q("내용 일치", "1", {
+          options: FIVE,
+          prompt: "윗글의 내용과 일치하지 않는 것은? 사용하지 않고 고르시오.",
+        }),
+        q("문장 삽입", "3", {
+          options: ["①", "②", "③", "④", "⑤"],
+          prompt: "A ( ① ) B ( ② ) C ( ③ ) D ( ④ ) E ( ⑤ ) F",
+        }),
+      ],
+    };
+    const frozen = freezeReadingSnapshot([source]);
+    if (!frozen.ok) throw new Error("얼리기 실패");
+    const state = stateOf(frozen.snapshot, {});
+    // 제출한 차수 — 모든 묶음이 실린다
+    const view = projectReadingStudentView({
+      ...base,
+      snapshot: frozen.snapshot,
+      attempts: [
+        {
+          ordinal: 1,
+          state,
+          grade: gradeReadingAttempt(frozen.snapshot, state),
+        },
+      ],
+      released: false,
+    });
+    const byLabel = (label: string) =>
+      view.sets
+        .flatMap((set) => set.bundles)
+        .flatMap((bundle) => bundle.questions)
+        .find((x) => x.label === label)!;
+    // 어법 — 번호는 선 밖, 표현만 밑줄
+    const grammar = byLabel("어법").prompt!;
+    expect(grammar.slice(0, 4)).toEqual([
+      { text: "Scientists ①", underline: false, strong: false },
+      { text: "discovered", underline: true, strong: false },
+      { text: " a new kind of frog. It ②", underline: false, strong: false },
+      { text: "seems", underline: true, strong: false },
+    ]);
+    expect(JSON.stringify(grammar)).not.toContain("<u>");
+    // 밑줄 유형이 아니면 표기를 글자 그대로 둔다(지면과 같다)
+    expect(byLabel("주제").prompt).toEqual([
+      {
+        text: "글의 주제로 <u>알맞은</u> 것은?",
+        underline: false,
+        strong: false,
+      },
+    ]);
+    // 발문의 부정어는 굵은 밑줄 — «것» 바로 앞일 때만(수학과 같은 함수)
+    expect(byLabel("내용 일치").prompt).toEqual([
+      { text: "윗글의 내용과 일치하지 ", underline: false, strong: false },
+      { text: "않는", underline: true, strong: true },
+      {
+        text: " 것은? 사용하지 않고 고르시오.",
+        underline: false,
+        strong: false,
+      },
+    ]);
+    // 보기 글이 자기 번호로 시작하면 그 번호를 걷고, 번호뿐이면 빈 글
+    expect(byLabel("주제").options).toEqual([
+      "보기 가",
+      "보기 나",
+      "보기 다",
+      "",
+      "보기 마",
+    ]);
+    // 발문 속 번호가 곧 보기인 문항은 보기 글이 없다 — 번호만 고른다
+    expect(byLabel("문장 삽입").options).toEqual(["", "", "", "", ""]);
+    expect(byLabel("문장 삽입").choices).toBe(5);
+  });
 });
 
 describe("지문 과제 — 정답을 여는 때", () => {

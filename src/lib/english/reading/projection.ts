@@ -20,6 +20,10 @@ import {
   type EnglishReadingStudentView,
 } from "@/contracts/englishReadingStudent.contract";
 
+import { negationSpans } from "@/lib/promptNegation";
+
+import { englishOptionLayout } from "../options";
+import { isEnglishUnderlineType, splitEnglishUnderline } from "../underline";
 import { planNextReadingAttempt, readingSteps } from "./attempt";
 
 /** 정답 · 해설을 이 학생에게 열었나 — 제출하지 않은 학생에게는 어느 방식이든 열지 않는다 */
@@ -56,6 +60,62 @@ const reviewAnswer = (question: EnglishReadingQuestion) =>
   question.key.kind === "choice"
     ? String(question.key.choice)
     : question.key.accepted.join(" / ");
+
+/**
+ * 발문을 그릴 조각으로 — 지면(`EnglishPromptText`)과 같은 규칙:
+ *  - 밑줄 유형만 `<u>` 표기를 밑줄 구간으로 가른다. 짝이 깨졌거나 다른 유형이면 글자 그대로다.
+ *  - 발문의 부정어(«않는 것» — `promptNegation.ts`)는 굵은 밑줄. 이미 밑줄인 구간에 들면 그 구간을 굵게만 한다.
+ */
+function promptParts(
+  question: EnglishReadingQuestion,
+): { text: string; underline: boolean; strong: boolean }[] {
+  const parts = (isEnglishUnderlineType(question.type)
+    ? splitEnglishUnderline(question.prompt)
+    : null) ?? [{ text: question.prompt, underline: false }];
+  // 자리는 표기를 걷은 글 위에서 잰다
+  const spans = negationSpans(parts.map((part) => part.text).join(""));
+  const pieces: { text: string; underline: boolean; strong: boolean }[] = [];
+  let offset = 0;
+  for (const part of parts) {
+    const start = offset;
+    const end = start + part.text.length;
+    offset = end;
+    const inside = spans.filter((span) => span.start < end && span.end > start);
+    if (part.underline) {
+      pieces.push({ ...part, strong: inside.length > 0 });
+      continue;
+    }
+    let at = 0;
+    for (const span of inside) {
+      const from = Math.max(span.start - start, at);
+      const to = Math.min(span.end - start, part.text.length);
+      if (to <= from) continue;
+      if (from > at)
+        pieces.push({
+          text: part.text.slice(at, from),
+          underline: false,
+          strong: false,
+        });
+      pieces.push({
+        text: part.text.slice(from, to),
+        underline: true,
+        strong: true,
+      });
+      at = to;
+    }
+    if (at < part.text.length)
+      pieces.push({
+        text: part.text.slice(at),
+        underline: false,
+        strong: false,
+      });
+  }
+  return pieces;
+}
+
+/** 보기에 그릴 글 — 지면(`englishOptionLayout`)과 같은 규칙: 자기 번호는 걷고, 번호뿐이면 빈 글 */
+const optionTexts = (question: EnglishReadingQuestion) =>
+  englishOptionLayout(question).lines.map((line) => line.text);
 
 export function projectReadingStudentView(input: {
   title: string;
@@ -104,8 +164,8 @@ export function projectReadingStudentView(input: {
             label: question.type,
             kind: question.key.kind,
             choices: question.options.length,
-            prompt: rules.answerOnly ? null : question.prompt,
-            options: rules.answerOnly ? null : [...question.options],
+            prompt: rules.answerOnly ? null : promptParts(question),
+            options: rules.answerOnly ? null : optionTexts(question),
             answer: current.state.answers[id] ?? null,
             result: current.grade?.verdicts[id]?.verdict ?? null,
             review:
