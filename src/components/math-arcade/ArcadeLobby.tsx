@@ -45,7 +45,7 @@ export function ArcadeHomeCard({
       <div className={s.gameText}>
         <div className={s.gameName}>오락실</div>
         <div className={s.gameLine}>
-          {open ? "배운 개념으로 한 판 · 게임 여섯" : CLOSED_MESSAGE}
+          {open ? "배운 개념으로 한 판" : CLOSED_MESSAGE}
         </div>
       </div>
       {open ? (
@@ -70,6 +70,8 @@ export function ArcadeLobby({
   crumb,
   showDemoTag,
   best,
+  sources = {},
+  closed = [],
   onBack,
   onStart,
 }: {
@@ -80,6 +82,10 @@ export function ArcadeLobby({
   /** E 를 초등 단원과 함께 보일 때 «중1 시연»(§8.27) */
   showDemoTag: boolean;
   best: Partial<Record<ArcadeGameId, string>>;
+  /** 게임이 무엇으로 문제를 내는지 — 이 단원의 것인지 학년의 것인지 사실대로. */
+  sources?: Partial<Record<ArcadeGameId, string>>;
+  /** 이 단원에 재료가 없는 게임 — «시작»이 없다. */
+  closed?: readonly ArcadeGameId[];
   onBack?: () => void;
   onStart: (game: ArcadeGameId) => void;
 }) {
@@ -138,9 +144,14 @@ export function ArcadeLobby({
                       ) : null}
                     </div>
                     <div className={s.gameLine}>{info.line}</div>
+                    {closed.includes(id) ? (
+                      <div className={s.gameLine}>중학 단원에서 열려요</div>
+                    ) : sources[id] ? (
+                      <div className={s.gameLine}>{sources[id]}</div>
+                    ) : null}
                     {record ? <div className={s.gameLine}>{record}</div> : null}
                   </div>
-                  {open ? (
+                  {open && !closed.includes(id) ? (
                     <button
                       type="button"
                       className={s.start}

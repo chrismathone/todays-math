@@ -20,6 +20,14 @@ import {
   type CrushSummary,
 } from "@/lib/math-arcade/crush";
 import type { CrushItem } from "@/lib/math-arcade/crushItems";
+import {
+  drillEntry,
+  pickDrillRound,
+  type DrillItem,
+} from "@/lib/math-arcade/drill";
+import type { EntryItem } from "@/lib/math-arcade/entry";
+import { exampleItems, pickExampleRound } from "@/lib/math-arcade/examples";
+import { readWeakKinds, saveWeakKinds } from "@/lib/math-arcade/weak";
 import { pickTruthRound } from "@/lib/math-arcade/truth";
 import { pickChosungRound } from "@/lib/math-arcade/chosung";
 import {
@@ -55,6 +63,7 @@ import {
 import { TruthGame } from "./TruthGame";
 import { ChosungGame } from "./ChosungGame";
 import { BoardGame } from "./BoardGame";
+import { EntryGame } from "./EntryGame";
 import { RainGame } from "./RainGame";
 import { CrushGame } from "./CrushGame";
 import { NextLineGame } from "./NextLineGame";
@@ -71,6 +80,7 @@ import s from "./arcade.module.css";
 type Round =
   | { game: "truth"; items: ArcadeTruthItem[]; retryOnly: boolean }
   | { game: "chosung"; items: ArcadeClozeItem[]; retryOnly: boolean }
+  | { game: "drill" | "example"; items: EntryItem[]; retryOnly: boolean }
   | { game: "board"; difficulty: BoardDifficulty }
   | { game: "rain"; mode: RainMode; difficulty: RainDifficulty }
   | { game: "nextLine" }
@@ -104,6 +114,7 @@ type View =
 
 const ELEMENTARY = /^초/;
 const NO_CALC: readonly CrushItem[] = [];
+const NO_DRILL: readonly DrillItem[] = [];
 const subscribeNever = () => () => {};
 const RAIN_MODE_KEY = "math-arcade:rain-mode:v1";
 const RAIN_SETUP_KEY = "math-arcade:rain-setup:v1";
@@ -178,7 +189,9 @@ function preferredRainMode(): RainMode {
 export function ArcadeApp({
   pool,
   calcPool = NO_CALC,
+  drillPool = NO_DRILL,
   boardCards,
+  boardLead = 0,
   theme,
   guide,
   today,
@@ -192,7 +205,11 @@ export function ArcadeApp({
   pool: ArcadePool;
   /** 고른 대단원의 연산대장 재료(`calcStandard.ts` — 서버가 뽑는다). 비면 계산 블록 깨기는 학년 식으로 논다. */
   calcPool?: readonly CrushItem[];
+  /** 대단원의 연산대장 유형 전부에서 뽑은 문항(`drillStandard.ts`). 비면 «유형 계산»을 닫는다. */
+  drillPool?: readonly DrillItem[];
   boardCards: ArcadeBoardCard[];
+  /** `boardCards` 앞에서부터 이 대단원의 카드 수. 0 이면 학년 카드다. */
+  boardLead?: number;
   theme: JourneyTheme;
   guide: GuideId | null;
   today: ArcadeToday;
@@ -210,6 +227,21 @@ export function ArcadeApp({
   const crushCrumb = calcPool.length
     ? `${grade} · ${pool.chapterTitle}`
     : grade;
+  const chapterCrumb = `${grade} · ${pool.chapterTitle}`;
+  const boardScope = boardLead ? pool.chapterKey : grade;
+  const boardCrumb = boardLead ? chapterCrumb : grade;
+  // 산성비는 정수 답만 — 소수 · 분수는 60초 안에 고르거나 치기 어렵다
+  const rainPool = useMemo(
+    () => calcPool.filter((item) => Number.isInteger(item.answer)),
+    [calcPool],
+  );
+  const rainScope = rainPool.length ? pool.chapterKey : grade;
+  const rainCrumb = rainPool.length ? chapterCrumb : grade;
+  const drills = useMemo(() => drillPool.map(drillEntry), [drillPool]);
+  const examples = useMemo(
+    () => exampleItems(pool.chapterKey, pool.chapterTitle),
+    [pool.chapterKey, pool.chapterTitle],
+  );
   const { gesture, cue } = useArcadeRoundSounds();
   const open = arcadeOpen(today);
   const conditionOf = useCallback(
@@ -219,15 +251,15 @@ export function ArcadeApp({
       difficulty: RainDifficulty = "normal",
     ) =>
       game === "rain"
-        ? rainRecordCondition(grade, rainMode, difficulty)
+        ? rainRecordCondition(rainScope, rainMode, difficulty)
         : game === "nextLine"
           ? "중1"
           : pool.chapterKey,
-    [grade, pool.chapterKey],
+    [rainScope, pool.chapterKey],
   );
   const crumbOf = (round: Round) =>
     round.game === "rain"
-      ? `${grade} · ${RAIN_MODE_LABELS[round.mode]} · ${RAIN_DIFFICULTY_LABELS[round.difficulty]}`
+      ? `${rainCrumb} · ${RAIN_MODE_LABELS[round.mode]} · ${RAIN_DIFFICULTY_LABELS[round.difficulty]}`
       : round.game === "crush"
         ? `${crushCrumb} · ${CRUSH_DIFFICULTIES[round.difficulty].label}`
         : round.game === "nextLine"
@@ -235,7 +267,7 @@ export function ArcadeApp({
             ? "중1 시연 · 일차방정식"
             : "중1 · 일차방정식"
           : round.game === "board"
-            ? `${grade} · ${BOARD_DIFFICULTIES[round.difficulty].label}`
+            ? `${boardCrumb} · ${BOARD_DIFFICULTIES[round.difficulty].label}`
             : `${grade} · ${pool.chapterTitle}`;
 
   const roundOf = useCallback(
@@ -257,9 +289,20 @@ export function ArcadeApp({
           items: pickChosungRound(pool.cloze, roundSeed),
           retryOnly: false,
         };
+      if (game === "drill" || game === "example") {
+        const weak = readWeakKinds(browserArcadeStore(), pool.chapterKey);
+        return {
+          game,
+          items:
+            game === "drill"
+              ? pickDrillRound(drills, weak, roundSeed)
+              : pickExampleRound(examples, weak, roundSeed),
+          retryOnly: false,
+        };
+      }
       return game === "rain" ? { game, mode, difficulty } : { game };
     },
-    [pool],
+    [pool, drills, examples],
   );
 
   const boardSetupGroups = useMemo(
@@ -289,20 +332,26 @@ export function ArcadeApp({
   const [selectedRain, setSelectedRain] = useState<RoundSetupSelection>();
   const [selectedBoard, setSelectedBoard] = useState<RoundSetupSelection>();
   const [selectedCrush, setSelectedCrush] = useState<RoundSetupSelection>();
+  const closed: ArcadeGameId[] = [
+    ...(drills.length ? [] : ["drill" as const]),
+    ...(examples.length ? [] : ["example" as const]),
+  ];
   const [view, setView] = useState<View>(() =>
     start === "home" || start === "lobby"
       ? { kind: start }
-      : {
-          kind: "ready",
-          round:
-            start === "crush"
-              ? { game: "crush", difficulty: startCrushDifficulty }
-              : start === "board"
-                ? { game: "board", difficulty: startBoardDifficulty }
-                : roundOf(start, seed, startRainMode, startRainDifficulty),
-          seed,
-          key: 0,
-        },
+      : closed.includes(start)
+        ? { kind: "lobby" }
+        : {
+            kind: "ready",
+            round:
+              start === "crush"
+                ? { game: "crush", difficulty: startCrushDifficulty }
+                : start === "board"
+                  ? { game: "board", difficulty: startBoardDifficulty }
+                  : roundOf(start, seed, startRainMode, startRainDifficulty),
+            seed,
+            key: 0,
+          },
   );
   // 기록은 브라우저에만 있다 — 서버가 그린 첫 화면과 어긋나지 않게 붙은 뒤에만 읽는다.
   const hydrated = useSyncExternalStore(
@@ -343,7 +392,7 @@ export function ArcadeApp({
     const board = readArcadeRecord(
       store,
       "board",
-      boardRecordCondition(grade, boardLevel),
+      boardRecordCondition(boardScope, boardLevel),
     );
     if (board)
       out.board = `${BOARD_DIFFICULTIES[boardLevel].label} · 내 최고 ${scoreText("board", board.best)}`;
@@ -352,7 +401,7 @@ export function ArcadeApp({
     hydrated,
     view,
     conditionOf,
-    grade,
+    boardScope,
     crushScope,
     selectedCrush,
     boardSetupGroups,
@@ -389,7 +438,7 @@ export function ArcadeApp({
       const save = saveArcadeRound(
         browserArcadeStore(),
         round.game === "board"
-          ? boardRecordCondition(grade, round.difficulty)
+          ? boardRecordCondition(boardScope, round.difficulty)
           : conditionOf(
               summary.game,
               round.game === "rain" ? round.mode : undefined,
@@ -397,9 +446,10 @@ export function ArcadeApp({
             ),
         summary,
       );
+      saveWeakKinds(browserArcadeStore(), pool.chapterKey, summary.results);
       setView({ kind: "end", round, summary, save, key });
     },
-    [conditionOf, grade],
+    [conditionOf, boardScope, pool.chapterKey],
   );
   const onDone = useMemo(
     () => (view.kind === "play" ? finish(view.round, view.key) : null),
@@ -428,6 +478,19 @@ export function ArcadeApp({
         crumb={`${grade} · ${pool.chapterTitle}`}
         showDemoTag={ELEMENTARY.test(grade)}
         best={best}
+        closed={closed}
+        sources={
+          ELEMENTARY.test(grade)
+            ? {}
+            : {
+                board: boardLead
+                  ? `이 단원 카드 ${boardLead}장부터`
+                  : `${grade} 카드`,
+                rain: rainPool.length ? "이 단원의 식" : `${grade} 전체의 식`,
+                nextLine: "중1 일차방정식",
+                crush: calcPool.length ? "이 단원의 식" : `${grade} 전체의 식`,
+              }
+        }
         onBack={() => setView({ kind: "home" })}
         onStart={startGame}
       />
@@ -443,7 +506,7 @@ export function ArcadeApp({
       >
         <RoundSetup
           title="연산 산성비"
-          crumb={grade}
+          crumb={rainCrumb}
           groups={[
             {
               key: "mode",
@@ -488,13 +551,13 @@ export function ArcadeApp({
       >
         <RoundSetup
           title={ARCADE_GAMES.board.name}
-          crumb={grade}
+          crumb={boardCrumb}
           groups={boardSetupGroups}
           storageKey={BOARD_SETUP_KEY}
           repeat={view.repeat ?? selectedBoard}
           status={(selection) => {
             const condition = boardRecordCondition(
-              grade,
+              boardScope,
               boardDifficulty(selection.difficulty),
             );
             const record = readArcadeRecord(
@@ -595,7 +658,18 @@ export function ArcadeApp({
                 items: round.items.filter((i) => wrongIds.has(i.id)),
                 retryOnly: true,
               })
-          : null;
+          : (round.game === "drill" || round.game === "example") &&
+              wrongIds.size > 0
+            ? () =>
+                play({
+                  game: round.game,
+                  // 판 도중에 바뀐 문항도 있으므로 처음 목록이 아니라 재료에서 찾는다
+                  items: (round.game === "drill" ? drills : examples).filter(
+                    (i) => wrongIds.has(i.id),
+                  ),
+                  retryOnly: true,
+                })
+            : null;
     return (
       <ArcadeEnd
         key={view.key}
@@ -667,12 +741,27 @@ export function ArcadeApp({
         />
       );
       break;
+    case "drill":
+    case "example":
+      playScreen = (
+        <EntryGame
+          key={view.key}
+          game={round.game}
+          crumb={crumb}
+          items={round.items}
+          spare={round.game === "drill" ? drills : undefined}
+          retryOnly={round.retryOnly}
+          {...common}
+        />
+      );
+      break;
     case "board":
       playScreen = (
         <BoardGame
           key={view.key}
           crumb={crumb}
           cards={boardCards}
+          lead={boardLead}
           difficulty={round.difficulty}
           seed={view.seed}
           {...common}
@@ -687,6 +776,7 @@ export function ArcadeApp({
           difficulty={round.difficulty}
           crumb={crumb}
           grade={grade}
+          pool={rainPool}
           seed={view.seed}
           {...common}
         />

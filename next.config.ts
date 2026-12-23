@@ -227,7 +227,10 @@ const nextConfig: NextConfig = {
     ],
     "/api/textbook/editions/*/publish/reserve": ["./data/concept-blank/*.json"],
     "/dev/fading/page": ["./data/concept-blank/*.json"],
-    "/dev/math-arcade/page": ["./data/concept-blank/*.json"],
+    "/dev/math-arcade/page": [
+      "./data/concept-blank/*.json",
+      "./src/lib/arithmetic-v2/presentation/*.json",
+    ],
     "/dev/fading-teacher-hifi": ["./data/concept-blank/*.json"],
     "/dev/fading-teacher-wire": ["./data/concept-blank/*.json"],
     "/dev/explorer-srs": ["./data/concept-blank/*.json"],
