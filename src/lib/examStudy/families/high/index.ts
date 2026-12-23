@@ -26,6 +26,7 @@ import { x04 } from "./common1/x04";
 import { x05 } from "./common1/x05";
 import { x13 } from "./common1/x13";
 import { x204 } from "./common1/x204";
+import { x205 } from "./common1/x205";
 import { verifyDraft } from "../../evidence";
 import {
   createHighItemFamily,
@@ -65,6 +66,7 @@ export const HIGH_EXPANSIONS: readonly HighExpansion[] = [
   x05,
   x13,
   x204,
+  x205,
 ];
 
 let built: readonly HighItemFamily[] | undefined;
