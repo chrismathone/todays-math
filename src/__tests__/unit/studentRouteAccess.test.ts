@@ -135,6 +135,7 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET /api/learn/fading/daily",
       "GET|HEAD /learn/arcade",
       "POST /api/learn/math-arcade/rounds",
+      "GET /api/learn/math-study/today",
       "GET /api/learn/lectures",
       "GET /api/learn/lectures/{id}",
       "POST /api/learn/watch/sessions",

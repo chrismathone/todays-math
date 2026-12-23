@@ -60,6 +60,20 @@ function srsFadingTeacherPath(path: string) {
   );
 }
 
+/**
+ * 수학 학습실 과제의 교사 API(2026-12-23) — 반 목록 · 과제 목록과 내기 · 거두기. 이 넷만 연다(뿌리 아래 다른 길은 닫힘).
+ */
+export function isMathStudyTeacherApiPath(method: string, path: string) {
+  return (
+    ((method === "GET" || method === "HEAD") &&
+      (path === "/api/math-study/classes" ||
+        path === "/api/math-study/homeworks")) ||
+    (method === "POST" &&
+      (path === "/api/math-study/homeworks" ||
+        /^\/api\/math-study\/homeworks\/[^/]+\/cancel$/.test(path)))
+  );
+}
+
 /** 듣기평가 연습(D-166) 교사 API 의 뿌리 */
 export const LISTENING_PRACTICE_TEACHER_BASE =
   "/api/english/listening/practice";
@@ -468,6 +482,8 @@ export function accountRouteAllowed(
     return (method === "GET" || method === "HEAD") && any("conceptBlank");
   if (path === "/api/math-srs/fading/preview")
     return (method === "GET" || method === "HEAD") && any("srs");
+  // 수학 학습실 과제(2026-12-23) — «오늘의 기억 · SRS» 메뉴의 교사가 반 · 학생에게 낸다. 라우트가 반 · 학생 범위를 다시 본다.
+  if (isMathStudyTeacherApiPath(method, path)) return any("srs");
   // 개념 백지 — 발행·사진 채점도 기존 메뉴를 따른다. 각 라우트가 소유/학생 범위를 다시 확인한다.
   if (under(path, "/concept-blank") || under(path, "/api/concept-blank/scan"))
     return any("conceptBlank");
