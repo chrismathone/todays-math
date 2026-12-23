@@ -10,6 +10,11 @@ import {
 import { E, answerKey } from "@/lib/examStudy/families/high/check";
 import { inequalityLessons } from "@/lib/examStudy/families/high/common1/inequalities";
 import {
+  errorFault,
+  shownWrong,
+  wrongFault,
+} from "@/lib/examStudy/families/high/common1/inequalities/explain";
+import {
   HIGH_CONCEPTS,
   highLesson,
 } from "@/lib/examStudy/families/reasoning/high/curriculum";
@@ -228,6 +233,88 @@ describe("부등식의 유형", () => {
           f.id,
         ).toBe("필수 그림이 없습니다.");
     }
+  });
+});
+
+describe("오답의 까닭과 채점 기준을 계산으로 본다", () => {
+  const boxed = (prompt: string | readonly string[]) =>
+    (typeof prompt === "string" ? prompt : prompt.join("")).includes("<보기>");
+  it("객관식 보기로 나가는 오답의 까닭은 적힌 대로 따라 하면 그 보기가 나온다", () => {
+    for (const { lesson, specs } of inequalityLessons)
+      for (const s of specs.filter((s) => s.format === "객관식"))
+        for (const args of s.args) {
+          const c = s.make(...(args as never[]));
+          for (const [v, why] of shownWrong(c.answer, c.wrong ?? []))
+            expect(
+              wrongFault(v, why, c.answer, boxed(s.prompt)),
+              `${lesson} ${s.key} ${v} :: ${why}`,
+            ).toBeUndefined();
+        }
+  });
+  it("서술형 채점 기준의 오류는 정답을 내지 않는다", () => {
+    for (const { lesson, specs } of inequalityLessons)
+      for (const s of specs.filter((s) => s.format === "서술형"))
+        for (const args of s.args) {
+          const c = s.make(...(args as never[]));
+          for (const row of c.steps)
+            if (typeof row !== "string")
+              expect(
+                errorFault(row[3], c.answer),
+                `${lesson} ${s.key} ${row[3]}`,
+              ).toBeUndefined();
+        }
+  });
+  it("검사는 계산이 없는 까닭, 거꾸로 된 방향, 맞지 않는 <보기> 판단을 잡는다", () => {
+    const fix = "끝점을 $-\\dfrac{a}{2}$로 보고";
+    expect(
+      wrongFault(
+        "$a<4$",
+        `${fix} $-\\dfrac{a}{2}>-2$를 풀었다.`,
+        "$a>-4$",
+        false,
+      ),
+    ).toBeUndefined();
+    for (const why of [
+      "상수 $a$가 든 항을 이항하면서 부호를 바꾸지 않았다.",
+      `${fix} $-\\dfrac{a}{2}<-2$를 풀었다.`,
+      "답을 $a<4$로 적었다.",
+    ])
+      expect(wrongFault("$a<4$", why, "$a>-4$", false), why).toBeDefined();
+    expect(
+      wrongFault(
+        "$-1$",
+        "$a=-4$, $b=3$로 구해 $a+b=-4+3=-1$을 골랐다.",
+        "$7$",
+        false,
+      ),
+    ).toBeUndefined();
+    expect(
+      wrongFault(
+        "$-1$",
+        "$a=-4$, $b=3$로 구해 $a+b=-4+2=-2$를 골랐다.",
+        "$7$",
+        false,
+      ),
+    ).toBeDefined();
+    expect(
+      wrongFault("$a\\le 3$", "끝점을 다르게 보았다.", "$a<3$", false),
+    ).toBeDefined();
+    expect(
+      wrongFault(
+        "$a\\le 3$",
+        "끝점이 같을 때의 등호를 거꾸로 따졌다.",
+        "$a<3$",
+        false,
+      ),
+    ).toBeUndefined();
+    expect(
+      wrongFault("ㄱ, ㄴ", "ㄴ을 옳다고 보았다.", "ㄱ", true),
+    ).toBeUndefined();
+    expect(
+      wrongFault("ㄱ, ㄴ", "ㄷ을 옳다고 보았다.", "ㄱ", true),
+    ).toBeDefined();
+    expect(errorFault("$x>3$으로 답했다.", "$x>3$")).toBeDefined();
+    expect(errorFault("$x<3$으로 답했다.", "$x>3$")).toBeUndefined();
   });
 });
 

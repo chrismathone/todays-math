@@ -263,6 +263,80 @@ export function apart(answer: string, error: string, what: string) {
     throw Error(`${what}의 결과가 정답과 같습니다. ${answer}`);
 }
 
+/** 계산을 줄이지 않은 합 `5-3`, `-2+7`. 더하는 수가 0 이면 앞의 수만. */
+export const sumT = (a: number | string, b: number) =>
+  b === 0 ? `${a}` : `${a}${b > 0 ? "+" : ""}${b}`;
+/** 분수 `\dfrac{위}{아래}`. 위가 음수이면 부호를 앞으로 뺀다(아래가 수이고 음수이면 그것도). */
+export const fracT = (top: number, bottom: number | string) => {
+  const neg = top < 0 !== (typeof bottom === "number" && bottom < 0);
+  const b = typeof bottom === "number" ? Math.abs(bottom) : bottom;
+  return `${neg ? "-" : ""}\\dfrac{${Math.abs(top)}}{${b}}`;
+};
+/** «…보았다.» 를 이어 쓰는 꼴 «…보아» 로 */
+export function linked(sentence: string): string {
+  const s = sentence.replace(/\.$/, "");
+  const ends: readonly (readonly [string, string])[] = [
+    ["보았다", "보아"],
+    ["놓쳤다", "놓쳐"],
+    ["않았다", "않아"],
+    ["못했다", "못해"],
+    ["바꾸었다", "바꾸어"],
+    ["넣었다", "넣어"],
+    ["뺐다", "빼"],
+    ["곱했다", "곱해"],
+    ["나누었다", "나누어"],
+    ["적었다", "적어"],
+    ["따졌다", "따져"],
+    ["잡았다", "잡아"],
+    ["세웠다", "세워"],
+    ["구했다", "구해"],
+    ["옮겼다", "옮겨"],
+    ["빠뜨렸다", "빠뜨려"],
+    ["더했다", "더해"],
+    ["썼다", "써"],
+  ];
+  const hit = ends.find(([e]) => s.endsWith(e));
+  if (!hit) throw Error(`이어 쓸 수 없는 끝맺음입니다. ${sentence}`);
+  return s.slice(0, -hit[0].length) + hit[1];
+}
+/**
+ * <보기>형 객관식. 오답마다 정답과 판단이 다른 ㄱ, ㄴ, ㄷ 을 모두 적는다 —
+ * «(잘못 본 까닭)아 ㄴ을 옳다고 보았고, (까닭)아 ㄷ을 옳지 않다고 보았다.» 적힌 판단만으로 그 보기의 조합이 나온다.
+ * 정답에 가까운 조합(다른 판단이 적은 것)부터 고른다.
+ */
+export function boxAll(
+  claims: readonly (readonly [string, boolean, string, string])[],
+  place: number,
+): { answer: string; wrong: Wrong[] } {
+  const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
+  const label = "ㄱㄴㄷ";
+  const text = (s: readonly number[]) => s.map((i) => label[i]).join(", ");
+  const missed = (s: readonly number[]) =>
+    [0, 1, 2].filter((i) => s.includes(i) !== claims[i][1]);
+  const right = sets.findIndex((s) => !missed(s).length);
+  if (right < 0) throw Error("옳은 것이 없습니다.");
+  const nearest = (list: readonly number[][], count: number) => {
+    if (list.length < count) throw Error("정답을 놓을 수 없는 자리입니다.");
+    return [...list]
+      .sort((a, b) => missed(a).length - missed(b).length)
+      .slice(0, count);
+  };
+  const because = (s: readonly number[]) => {
+    const parts = missed(s).map(
+      (i) =>
+        `${linked(claims[i][3])} ${label[i]}을 ${claims[i][1] ? "옳지 않다고" : "옳다고"} 보았`,
+    );
+    return `${parts.map((p, i) => p + (i === parts.length - 1 ? "다." : "고,")).join(" ")}`;
+  };
+  return {
+    answer: text(sets[right]),
+    wrong: [
+      ...nearest(sets.slice(0, right), place - 1),
+      ...nearest(sets.slice(right + 1), 5 - place),
+    ].map((s): Wrong => [text(s), because(s)]),
+  };
+}
+
 /**
  * 글로 된 오답(부등식, 해의 꼴)을 모은다. 정답과 같은 글이나 서로 같은 글은 버리고, 넷이 안 되면 던진다.
  * 까닭은 그 오답을 실제로 만든 잘못된 풀이이다.

@@ -306,45 +306,62 @@ export const i24: HighLessonSpecs = {
         );
         const box = ivT(r[0]);
         const v = a + b;
+        /** 잘못 구한 a, b 와 그 합을 보이는 오답 */
+        const slip = (a2: Frac, b2: Frac, why: string): [Frac, string] => [
+          fadd(a2, b2),
+          `${why} $a=${num(a2)}$, $b=${num(b2)}$로 구해 $a+b=${num(a2)}${b2.n < 0 ? "" : "+"}${num(b2)}=${num(fadd(a2, b2))}$을 답으로 골랐다.`,
+        ];
         const list: [Frac, string][] = [
-          [
-            fadd(letterFor(L1, e2), letterFor(L2, e1)),
-            "두 부등식의 끝점을 주어진 해의 끝점과 거꾸로 짝지었다.",
-          ],
-          [F(-a + b), "상수 $a$가 든 항을 이항하면서 부호를 바꾸지 않았다."],
-          [F(a - b), "상수 $b$가 든 항을 이항하면서 부호를 바꾸지 않았다."],
+          slip(
+            letterFor(L1, e2),
+            letterFor(L2, e1),
+            `두 부등식의 끝점을 주어진 해의 끝점과 거꾸로 짝지어 $${endT(L1, "a")}=${num(e2)}$, $${endT(L2, "b")}=${num(e1)}$으로 놓고`,
+          ),
+          slip(F(-a), F(b), "상수 $a$가 든 항을 이항하면서 부호를 바꾸지 않아"),
+          slip(F(a), F(-b), "상수 $b$가 든 항을 이항하면서 부호를 바꾸지 않아"),
           ...(L1[2]
             ? [
-                [
-                  fadd(letterFor(constSlip(L1), e1), F(b)),
-                  "첫째 부등식의 상수항을 이항하면서 부호를 바꾸지 않았다.",
-                ] as [Frac, string],
+                slip(
+                  letterFor(constSlip(L1), e1),
+                  F(b),
+                  "첫째 부등식의 상수항을 이항하면서 부호를 바꾸지 않아",
+                ),
               ]
             : []),
           ...(L2[2]
             ? [
-                [
-                  fadd(F(a), letterFor(constSlip(L2), e2)),
-                  "둘째 부등식의 상수항을 이항하면서 부호를 바꾸지 않았다.",
-                ] as [Frac, string],
+                slip(
+                  F(a),
+                  letterFor(constSlip(L2), e2),
+                  "둘째 부등식의 상수항을 이항하면서 부호를 바꾸지 않아",
+                ),
               ]
             : []),
-          [
-            F(-a - b),
-            "두 상수가 든 항을 이항하면서 모두 부호를 바꾸지 않았다.",
-          ],
+          slip(
+            F(-a),
+            F(-b),
+            "두 상수가 든 항을 이항하면서 모두 부호를 바꾸지 않아",
+          ),
           ...[
-            [L1, e1, F(b), "첫째"],
-            [L2, e2, F(a), "둘째"],
-          ].flatMap(([L, e, other, which]) => {
+            [L1, e1, "첫째"],
+            [L2, e2, "둘째"],
+          ].flatMap(([L, e, which]) => {
             const { A, B, K } = parts(L as Lin);
+            const got = fdivN(fsub(e as Frac, F(K)), B);
             return A === 1
               ? []
               : [
-                  [
-                    fadd(fdivN(fsub(e as Frac, F(K)), B), other as Frac),
-                    `${which} 부등식을 정리한 뒤 $x$의 계수로 나누는 것을 빠뜨렸다.`,
-                  ] as [Frac, string],
+                  which === "첫째"
+                    ? slip(
+                        got,
+                        F(b),
+                        "첫째 부등식을 정리한 뒤 $x$의 계수로 나누는 것을 빠뜨려",
+                      )
+                    : slip(
+                        F(a),
+                        got,
+                        "둘째 부등식을 정리한 뒤 $x$의 계수로 나누는 것을 빠뜨려",
+                      ),
                 ];
           }),
         ];
@@ -413,21 +430,27 @@ export const i24: HighLessonSpecs = {
         const lower = isUp(L1);
         const rel: Rel = lower ? (both ? "\\le" : "<") : both ? "\\ge" : ">";
         const solved = solveForLetter(L1, rel, t);
+        /** 잘못 옮긴 부등식의 끝점으로 세운 조건 */
+        const endCond = (S: Lin) =>
+          `끝점을 $${endT(S)}$로 보고 $${endT(S)}${rs(rel)}${num(t)}$를 풀었다.`;
         const slips: [string, string][] = [
-          [aT(toggled(r)), "끝점이 같을 때 해가 있는지를 거꾸로 따졌다."],
+          [
+            aT(toggled(r)),
+            "두 끝점이 같을 때 해가 있는지를 거꾸로 따져 등호를 잘못 정했다.",
+          ],
           [
             aT(range(L1, (v) => !has(L1, v))),
-            "두 해의 공통부분이 없을 조건을 구했다.",
+            "두 해의 공통부분이 없을 조건을 구해 부등호의 방향이 반대가 되었다.",
           ],
           [
             aT(range(letterSlip(L1))),
-            "상수 $a$가 든 항을 이항하면서 부호를 바꾸지 않았다.",
+            `상수 $a$가 든 항을 이항하면서 부호를 바꾸지 않아 ${endCond(letterSlip(L1))}`,
           ],
           ...(L1[2]
             ? [
                 [
                   aT(range(constSlip(L1))),
-                  "첫째 부등식의 상수항을 이항하면서 부호를 바꾸지 않았다.",
+                  `첫째 부등식의 상수항을 이항하면서 부호를 바꾸지 않아 ${endCond(constSlip(L1))}`,
                 ] as [string, string],
               ]
             : []),
@@ -445,7 +468,7 @@ export const i24: HighLessonSpecs = {
             : []),
           [
             aT(toggled(range(L1, (v) => !has(L1, v)))),
-            "공통부분이 없을 조건을 구하고, 끝점이 같을 때도 거꾸로 따졌다.",
+            "공통부분이 없을 조건을 구하고, 두 끝점이 같을 때의 등호도 거꾸로 따졌다.",
           ],
         ];
         return {
@@ -769,7 +792,7 @@ export const i24: HighLessonSpecs = {
       pre: [SYSTEM, COUNT, LETTER],
       prompt: `연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개일 때, 상수 $a$의 값의 범위는?`,
       args: [
-        [[2, -1, 0, ">", 1, 0], [3, 0, -2, "\\le", 1, 5], 3],
+        [[2, -1, 0, ">", 1, 1], [3, 0, -2, "\\le", 1, 5], 3],
         [[3, 1, 0, "\\ge", 1, 2], [1, 0, 1, "<", 0, 5], 4],
         [[1, -1, 3, ">", -1, 0], [4, 0, 0, "<", 1, 6], 2],
         [[1, 1, 0, "\\le", 4, 0], [2, 0, -1, "\\le", 1, 1], 5],
@@ -806,7 +829,7 @@ export const i24: HighLessonSpecs = {
           ],
           [
             aT(box(low + 1, loIn, low + 2, hiIn)),
-            `둘째 부등식의 해에 속하는 가장 큰 정수를 $${m + 1}$로 잡았다.`,
+            `둘째 부등식의 해에 속하는 가장 큰 정수를 $${m + 1}$로 잡아 $${low + 1}${closed(L1) ? "<" : "\\le "}${endT(L1)}${closed(L1) ? "\\le " : "<"}${low + 2}$로 세웠다.`,
           ],
           [aT(box(low, true, low + 1, true)), "두 끝을 모두 등호로 썼다."],
           [aT(box(low, false, low + 1, false)), "두 끝에서 모두 등호를 뺐다."],
@@ -862,57 +885,73 @@ export const i24: HighLessonSpecs = {
         const show = (vs: number[]) => vs.map((v) => `$${v}$`).join(", ");
         const s = people(xs);
         const answer = show(s);
+        /** 의자의 수 목록과 학생 수의 식으로 만든 오답: 처음과 끝의 학생 수를 계산으로 보인다. */
+        const slip = (
+          list: number[],
+          why: string,
+          f: (x: number) => [string, number] = (x) => [
+            `${p1}\\times ${x}+${m}`,
+            p1 * x + m,
+          ],
+        ): [string, string] => {
+          if (!list.length) return ["", ""];
+          const shown = (x: number) => {
+            const [e, v] = f(x);
+            return `$${e}=${v}$`;
+          };
+          const said =
+            list.length > 1
+              ? `${shown(list[0])}부터 ${shown(list[list.length - 1])}까지`
+              : shown(list[0]);
+          return [
+            show(list.map((x) => f(x)[1])),
+            `${why} 학생 수를 ${said}로 구했다.`,
+          ];
+        };
         const slips: [string, string][] = [
-          [
-            show(people(xsOf(lo, true, hi, true))),
-            "마지막 의자에 아무도 앉지 않는 경우까지 넣었다.",
-          ],
-          [
-            show(people(xsOf(F(m, D), true, F(m + p2, D), false))),
-            "아무도 앉지 않는 의자의 수를 빼지 않고 식을 세웠다.",
-          ],
+          slip(
+            xsOf(lo, true, hi, true),
+            `마지막 의자에 아무도 앉지 않는 경우까지 넣어 $x\\le ${num(hi)}$로 보고`,
+          ),
+          slip(
+            xsOf(F(m, D), true, F(m + p2, D), false),
+            `아무도 앉지 않는 의자의 수를 빼지 않고 $${p2}(x-1)<${p1}x+${m}\\le ${p2}x$로 세워`,
+          ),
           ...(lo.d !== 1
             ? [
-                [
-                  show(people(xsOf(F(Math.floor(fv(lo))), true, hi, false))),
-                  `$x\\ge ${num(lo)}$에서 가장 작은 자연수를 $${Math.floor(fv(lo))}$로 잡았다.`,
-                ] as [string, string],
+                slip(
+                  xsOf(F(Math.floor(fv(lo))), true, hi, false),
+                  `$x\\ge ${num(lo)}$에서 가장 작은 자연수를 $${Math.floor(fv(lo))}$로 잡아`,
+                ),
               ]
             : []),
           ...(hi.d !== 1
             ? [
-                [
-                  show(people(xsOf(lo, true, F(Math.ceil(fv(hi))), true))),
-                  `$x<${num(hi)}$에서 가장 큰 자연수를 $${Math.ceil(fv(hi))}$로 잡았다.`,
-                ] as [string, string],
+                slip(
+                  xsOf(lo, true, F(Math.ceil(fv(hi))), true),
+                  `$x<${num(hi)}$에서 가장 큰 자연수를 $${Math.ceil(fv(hi))}$로 잡아`,
+                ),
               ]
             : []),
-          [
-            show(xs.map((x) => p2 * (x - k))),
-            `마지막 의자에도 $${p2}$명이 앉는다고 보고 학생 수를 $${p2}(x-${k})$로 구했다.`,
-          ],
-          [
-            show(
-              people(
-                xsOf(F(m + p2 * (k - 1), D), true, F(m + p2 * k, D), false),
-              ),
-            ),
-            "학생이 앉은 의자의 수를 한 개 많게 잡았다.",
-          ],
-          [
-            show(people(xsOf(lo, false, hi, false))),
-            `마지막 의자에 $${p2}$명이 모두 앉는 경우를 뺐다.`,
-          ],
-          [
-            show(
-              people(
-                xsOf(F(p2 * k - m, D), true, F(p2 * (k + 1) - m, D), false),
-                -m,
-              ),
-            ),
-            "앉지 못한 학생 수를 더하지 않고 빼서 학생 수를 나타냈다.",
-          ],
-        ].filter(([v]) => v.length > 0) as [string, string][];
+          slip(
+            xs,
+            `마지막 의자에도 $${p2}$명이 앉는다고 보고 $${p2}(x-${k})$명으로 놓아`,
+            (x) => [`${p2}\\times (${x}-${k})`, p2 * (x - k)],
+          ),
+          slip(
+            xsOf(F(m + p2 * (k - 1), D), true, F(m + p2 * k, D), false),
+            `학생이 앉은 의자의 수를 한 개 많게 잡아 $${p2}(x-${k})<${p1}x+${m}\\le ${p2}(x-${k - 1})$로 세워`,
+          ),
+          slip(
+            xsOf(lo, false, hi, false),
+            `마지막 의자에 $${p2}$명이 모두 앉는 경우를 빼 $x>${num(lo)}$로 보고`,
+          ),
+          slip(
+            xsOf(F(p2 * k - m, D), true, F(p2 * (k + 1) - m, D), false),
+            `앉지 못한 학생 수를 더하지 않고 빼서 $(${p1}x-${m})$명으로 놓아`,
+            (x) => [`${p1}\\times ${x}-${m}`, p1 * x - m],
+          ),
+        ].filter(([v]) => v.length > 0);
         return {
           branch: lo.d === 1 ? "아래 끝이 자연수" : "아래 끝이 분수",
           slots: [p1, m, p2, k, p2, p2],
@@ -1304,15 +1343,15 @@ export const i24: HighLessonSpecs = {
         const slips: [string, string][] = [
           [
             box(!loIn, hiIn),
-            `끝점이 $${p}$와 같을 때 해가 범위 안에 드는지를 거꾸로 따졌다.`,
+            `끝점이 $${p}$와 같을 때 해가 범위 안에 드는지를 거꾸로 따져 그쪽 등호를 잘못 정했다.`,
           ],
           [
             box(loIn, !hiIn),
-            `끝점이 $${num(t)}$와 같을 때 해가 존재하는지를 거꾸로 따졌다.`,
+            `끝점이 $${num(t)}$와 같을 때 해가 존재하는지를 거꾸로 따져 그쪽 등호를 잘못 정했다.`,
           ],
           [
             box(!loIn, !hiIn),
-            "두 끝에서 끝점이 같은 경우를 모두 거꾸로 따졌다.",
+            "두 끝에서 끝점이 같은 경우를 모두 거꾸로 따져 두 등호를 모두 잘못 정했다.",
           ],
           [
             aT(solveForLetter(L1, loIn ? "\\ge" : ">", p).region),
@@ -1375,20 +1414,20 @@ export const i24: HighLessonSpecs = {
         const slips: [string, string][] = [
           [
             range(F((c - p1) * B, p2), F((d - p1) * B, p2)),
-            "섞은 뒤 소금물의 양을 처음 소금물의 양으로 보았다.",
+            `섞은 뒤 소금물의 양을 처음 소금물의 양으로 보아 $${c}\\times ${B}\\le ${salt * 100}+${p2}x\\le ${d}\\times ${B}$로 세웠다.`,
           ],
           [
             range(F(c * B, p2 - c), F(d * B, p2 - d)),
-            "처음 소금물에 든 소금을 빠뜨렸다.",
+            `처음 소금물에 든 소금을 빠뜨려 $${c}(${B}+x)\\le ${p2}x\\le ${d}(${B}+x)$로 세웠다.`,
           ],
           [range(lo, hi, true), "농도의 «이상», «이하»를 등호 없이 썼다."],
           [
             range(fadd(lo, F(B)), fadd(hi, F(B))),
-            "섞은 뒤 소금물 전체의 양의 범위를 답했다.",
+            `섞은 뒤 소금물 전체의 양을 구해 $${B}+${num(lo)}=${num(fadd(lo, F(B)))}$부터 $${B}+${num(hi)}=${num(fadd(hi, F(B)))}$까지를 답했다.`,
           ],
           [
             range(F((p2 - d) * B, d - p1), F((p2 - c) * B, c - p1)),
-            "두 소금물의 농도를 바꾸어 넣었다.",
+            `두 소금물의 농도를 바꾸어 넣어 $${c}(${B}+x)\\le ${p2 * B}+${p1}x\\le ${d}(${B}+x)$로 세웠다.`,
           ],
         ];
         return {
@@ -1835,15 +1874,15 @@ export const i24: HighLessonSpecs = {
           ],
           [
             aT(toggled(r)),
-            "끝점이 정수와 같을 때 그 정수가 해에 속하는지를 거꾸로 따졌다.",
+            "끝점이 정수와 같을 때 그 정수가 해에 속하는지를 거꾸로 따져 등호를 잘못 정했다.",
           ],
           [
             aT(join(part(k1, S1).region, part(k2, S1).region)),
-            "첫째 부등식에서 $a$가 든 항을 이항하면서 부호를 바꾸지 않았다.",
+            `첫째 부등식에서 $a$가 든 항을 이항하면서 부호를 바꾸지 않아 끝점을 $${endT(S1)}$로 보고 $${k1 - 1}${l1}${endT(S1)}${l2}${k1}$, $${k2 - 1}${l1}${endT(S1)}${l2}${k2}$를 풀었다.`,
           ],
           [
             aT(join(toggled(s1.region), s2.region)),
-            `$${run(k1)}$인 경우에만 끝점이 정수와 같을 때를 거꾸로 따졌다.`,
+            `$${run(k1)}$인 경우에만 끝점이 정수와 같을 때의 등호를 거꾸로 따졌다.`,
           ],
         ];
         return {
@@ -1881,9 +1920,9 @@ export const i24: HighLessonSpecs = {
       prompt: `$@\\,\\mathrm{km}$ 떨어진 두 지점 A, B 사이를 A에서 출발하여 처음에는 시속 $@\\,\\mathrm{km}$의 속력으로 걷다가 도중에 시속 $@\\,\\mathrm{km}$의 속력으로 뛰어서 B에 도착하려고 한다. 걸리는 시간이 $@$시간 $@$분 이상 $@$시간 $@$분 이하이고 걸어간 거리가 $x\\,\\mathrm{km}$일 때, $x$의 값의 범위는?`,
       args: [
         [12, 4, 6, [2, 15], [2, 30]],
-        [10, 3, 6, [1, 50], [2, 20]],
+        [10, 3, 6, [2, 20], [2, 50]],
         [9, 4, 8, [1, 30], [1, 45]],
-        [15, 5, 10, [1, 45], [2, 15]],
+        [15, 5, 10, [1, 57], [2, 24]],
         [8, 4, 12, [1, 10], [1, 50]],
       ] as [
         D: number,
@@ -1926,14 +1965,18 @@ export const i24: HighLessonSpecs = {
         const capped = raw[0].hi!.v >= D;
         const answer = regionT(r);
         const dec = (h: number, m: number) => fadd(F(h), F(m, 100));
+        const decT = (h: number, m: number) =>
+          m ? `${h}.${String(m).padStart(2, "0")}` : `${h}`;
+        const body = (w: number, r2: number) =>
+          `\\dfrac{x}{${w}}+\\dfrac{${D}-x}{${r2}}`;
         const slips: [string, string][] = [
           [
             regionT(meet(span(dec(h1, m1), dec(h2, m2)), road)),
-            `$${h2}$시간 $${m2}$분을 $${h2}.${String(m2).padStart(2, "0")}$시간처럼 분을 소수점 아래의 수로 보았다.`,
+            `$${h2}$시간 $${m2}$분을 $${decT(h2, m2)}$시간처럼 분을 소수점 아래의 수로 보아 $${decT(h1, m1)}\\le ${body(v1, v2)}\\le ${decT(h2, m2)}$로 세웠다.`,
           ],
           [
             regionT(meet(span(T1, T2, v2, v1), road)),
-            "걸어간 거리와 뛰어간 거리를 바꾸어 식을 세웠다.",
+            `걸어간 거리와 뛰어간 거리를 바꾸어 $${num(T1)}\\le ${body(v2, v1)}\\le ${num(T2)}$로 세웠다.`,
           ],
           [
             regionT(
@@ -1947,7 +1990,7 @@ export const i24: HighLessonSpecs = {
                 road,
               ),
             ),
-            "뛰어간 시간을 빠뜨리고 걸은 시간만으로 식을 세웠다.",
+            `뛰어간 시간을 빠뜨리고 걸은 시간만으로 $${num(T1)}\\le \\dfrac{x}{${v1}}\\le ${num(T2)}$를 세웠다.`,
           ],
           [
             regionT(
@@ -1962,7 +2005,7 @@ export const i24: HighLessonSpecs = {
             ? [
                 [
                   regionT(raw),
-                  "걸어간 거리가 전체 거리보다 짧아야 함을 빠뜨렸다.",
+                  `걸어간 거리가 전체 거리보다 짧아야 함을 빠뜨려 $x\\le \\dfrac{${num(fmul(F(L), T2))}-${cr * D}}{${g}}$까지로 보았다.`,
                 ] as [string, string],
               ]
             : []),
@@ -2458,37 +2501,76 @@ export const i24: HighLessonSpecs = {
           L[5],
         ];
         const list: [number, string][] = [];
-        const add = (z: number[] | undefined, why: string) => {
-          if (z && z.length) list.push([total(z), why]);
+        /** 잘못 고른 a 의 값들과 그 합을 보이는 오답. 합을 계산으로 쓸 수 없는(값이 하나뿐인) 것은 쓰지 않는다. */
+        const add = (z: number[] | undefined, why: string, S?: Lin) => {
+          if (!z || !z.length) return;
+          if (z.length === 1) {
+            // 값이 하나면 그 값에서의 끝점을 계산으로 보인다.
+            if (S)
+              list.push([
+                z[0],
+                `${why} $a=${z[0]}$일 때만 끝점 $${endT(S)}=${num(endAt(S, z[0]))}$에서 정수인 해가 $${count}$개라고 보고 $${z[0]}$를 답으로 골랐다.`,
+              ]);
+            return;
+          }
+          // 0 은 더하지 않는다. 0 이 아닌 값이 하나뿐이면 «0+1» 처럼 0 을 앞에 둔다(«-1+0» 꼴을 피한다).
+          const nonzero = z.filter((x) => x);
+          const order = nonzero.length > 1 ? nonzero : [0, ...nonzero];
+          const sum = order
+            .map((x, i) => (i && x >= 0 ? `+${x}` : `${x}`))
+            .join("");
+          list.push([
+            total(z),
+            `${why} $a=${listT(z)}$를 얻어 그 합을 $${sum}=${total(z)}$로 구했다.`,
+          ]);
         };
         add(
           found(tog(L1), L2),
-          "첫째 부등식의 해의 끝점이 정수일 때 그 정수가 해에 속하는지를 거꾸로 따졌다.",
+          "첫째 부등식의 해의 끝점이 정수일 때 그 정수가 해에 속하는지를 거꾸로 따져",
+          L1,
         );
         add(
           found(L1, tog(L2)),
-          "둘째 부등식의 해의 끝점이 정수일 때 그 정수가 해에 속하는지를 거꾸로 따졌다.",
+          "둘째 부등식의 해의 끝점이 정수일 때 그 정수가 해에 속하는지를 거꾸로 따져",
+          L2,
         );
         add(
           found(tog(L1), tog(L2)),
-          "두 끝점이 정수일 때 모두 등호를 거꾸로 따졌다.",
+          "두 끝점이 정수일 때 모두 등호를 거꾸로 따져",
         );
         add(
           cands.filter((x) => P * x + Q === D * count),
-          `해의 길이 $${lenT}$가 $${count}$인 경우만 찾았다.`,
+          `해의 길이 $${lenT}$가 $${count}$인 경우만 찾아`,
         );
         add(
           cands,
-          "후보마다 정수인 해의 개수를 확인하지 않고 후보를 모두 더했다.",
+          "후보마다 정수인 해의 개수를 확인하지 않고 후보를 모두 더해",
         );
         add(
           found(letterSlip(L1), L2),
-          "첫째 부등식에서 $a$가 든 항을 이항하면서 부호를 바꾸지 않았다.",
+          "첫째 부등식에서 $a$가 든 항을 이항하면서 부호를 바꾸지 않아",
+          letterSlip(L1),
         );
         add(
           found(L1, letterSlip(L2)),
-          "둘째 부등식에서 $a$가 든 항을 이항하면서 부호를 바꾸지 않았다.",
+          "둘째 부등식에서 $a$가 든 항을 이항하면서 부호를 바꾸지 않아",
+          letterSlip(L2),
         );
+        add(
+          cands.filter(
+            (x) => D * (count - 1) < P * x + Q && P * x + Q < D * (count + 1),
+          ),
+          `후보를 $${count - 1}<${lenT}<${count + 1}$로 등호 없이 좁히고 그 후보를 모두 더해`,
+        );
+        add(
+          found(L1, L2, count + 1),
+          `정수인 해가 $${count + 1}$개가 되는 경우를 찾아`,
+        );
+        if (count > 1)
+          add(
+            found(L1, L2, count - 1),
+            `정수인 해가 $${count - 1}$개가 되는 경우를 찾아`,
+          );
         return {
           branch: closed(L1) ? "아래 끝을 포함" : "아래 끝을 포함하지 않음",
           slots: [linT(L1), linT(L2), count],
@@ -2577,27 +2659,33 @@ export const i24: HighLessonSpecs = {
         );
         need(answerZ.length >= 2, "볼펜의 수가 둘 이상이어야 합니다.");
         const answer = show(answerZ);
+        const costT = `$${num(lo)}\\le x\\le ${num(hi)}$`;
+        const first = answerZ[0];
+        const last = answerZ[answerZ.length - 1];
         const slips: [string, string][] = [
-          [pick(lo, hi, [{}]), "공책의 수에 대한 조건을 빠뜨렸다."],
+          [
+            pick(lo, hi, [{}]),
+            `공책의 수에 대한 조건을 빠뜨리고 금액의 조건 ${costT}만 썼다.`,
+          ],
           [
             pick(lo, hi, ratioR(!more)),
             more
-              ? "«보다 많다»를 «이상»으로 보아 등호를 넣었다."
-              : "«이상»을 «보다 많다»로 보아 등호를 뺐다.",
+              ? `«보다 많다»를 «이상»으로 보아 등호를 넣어 $x\\le ${num(cap)}$와 ${costT}를 함께 썼다.`
+              : `«이상»을 «보다 많다»로 보아 등호를 빼 $x<${num(cap)}$와 ${costT}를 함께 썼다.`,
           ],
           [
             pick(lo, hi, single(more ? "\\ge" : ">", cap)),
-            "비율 조건의 부등호를 거꾸로 세웠다.",
+            `비율 조건의 부등호를 거꾸로 세워 $x${more ? "\\ge " : ">"}${num(cap)}$와 ${costT}를 함께 썼다.`,
           ],
           [
             show(answerZ.map((x) => N - x).reverse()),
-            "볼펜의 수 대신 공책의 수를 답했다.",
+            `볼펜의 수 대신 공책의 수 $${N}-${last}=${N - last}$부터 $${N}-${first}=${N - first}$까지를 답했다.`,
           ],
           ...(lo.d !== 1
             ? [
                 [
                   pick(F(Math.floor(fv(lo))), hi, ratioR(more)),
-                  `$x\\ge ${num(lo)}$에서 가장 작은 자연수를 $${Math.floor(fv(lo))}$로 잡았다.`,
+                  `$x\\ge ${num(lo)}$에서 가장 작은 자연수를 $${Math.floor(fv(lo))}$로 잡아 $x\\ge ${Math.floor(fv(lo))}$로 보았다.`,
                 ] as [string, string],
               ]
             : []),

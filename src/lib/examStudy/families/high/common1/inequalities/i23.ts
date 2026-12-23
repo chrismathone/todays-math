@@ -25,7 +25,6 @@ import { numberLine } from "../../line";
 import { join } from "../../mp";
 import { spec, type HighLessonSpecs } from "../../spec";
 import { poly } from "../../../reasoning/high/tex";
-import { boxed } from "../quadratics/kit";
 import {
   always,
   bothTimes,
@@ -55,6 +54,10 @@ import {
 import {
   F,
   apart,
+  boxAll,
+  fracT,
+  sumT,
+  tw,
   cx,
   fadd,
   fdiv,
@@ -269,94 +272,94 @@ const PROPERTY: Record<string, Claim> = {
 /** ax>b 꼴의 해에 대한 보기. 문장은 «조건이면 부등식 …의 해는 …이다» 꼴로만 쓴다(검산이 이 꼴을 읽는다). */
 const ZERO: Record<string, Claim> = {
   posGreater: [
-    "$a>0$이면 부등식 $ax>b$의 해는 $x>\\dfrac{b}{a}$이다.",
+    "$a>0$이면 $x$에 대한 부등식 $ax>b$의 해는 $x>\\dfrac{b}{a}$이다.",
     true,
     "$a>0$이면 양변을 양수 $a$로 나누어도 부등호의 방향이 그대로이므로 해는 $x>\\dfrac{b}{a}$이다.",
     "양수로 나눌 때도 부등호의 방향이 바뀐다고 보았다.",
   ],
   negKeep: [
-    "$a<0$이면 부등식 $ax>b$의 해는 $x>\\dfrac{b}{a}$이다.",
+    "$a<0$이면 $x$에 대한 부등식 $ax>b$의 해는 $x>\\dfrac{b}{a}$이다.",
     false,
     "$a<0$이면 양변을 음수 $a$로 나눌 때 부등호의 방향이 바뀌어 해는 $x<\\dfrac{b}{a}$이다.",
     "음수로 나누어도 부등호의 방향이 그대로라고 보았다.",
   ],
   zeroNone: [
-    "$a=0$이면 부등식 $ax>b$의 해는 없다.",
+    "$a=0$이면 $x$에 대한 부등식 $ax>b$의 해는 없다.",
     false,
     "$a=0$이면 부등식은 $0\\times x>b$이다. $b<0$이면 이 부등식은 모든 $x$에서 성립하므로 해가 모든 실수인 경우가 있다.",
     "$a=0$이면 $b$의 값에 관계없이 해가 없다고 보았다.",
   ],
   zeroAll: [
-    "$a=0$, $b<0$이면 부등식 $ax>b$의 해는 모든 실수이다.",
+    "$a=0$, $b<0$이면 $x$에 대한 부등식 $ax>b$의 해는 모든 실수이다.",
     true,
     "$a=0$이면 부등식은 $0\\times x>b$이고, $b<0$이므로 $0>b$가 참이어서 모든 $x$에서 성립한다.",
-    "$b<0$일 때 $0>b$가 참인 것을 놓쳐 해가 없다고 보았다.",
+    "$b<0$일 때 $0>b$가 참인 것을 놓쳤다.",
   ],
   zeroZeroStrict: [
-    "$a=0$, $b=0$이면 부등식 $ax>b$의 해는 모든 실수이다.",
+    "$a=0$, $b=0$이면 $x$에 대한 부등식 $ax>b$의 해는 모든 실수이다.",
     false,
     "$a=0$, $b=0$이면 부등식은 $0\\times x>0$이 되어 어떤 $x$에서도 성립하지 않으므로 해는 없다.",
     "$0>0$을 참으로 보았다.",
   ],
   zeroGe: [
-    "$a=0$이면 부등식 $ax\\ge b$의 해는 모든 실수이다.",
+    "$a=0$이면 $x$에 대한 부등식 $ax\\ge b$의 해는 모든 실수이다.",
     false,
     "$a=0$이면 부등식은 $0\\times x\\ge b$이다. $b>0$이면 어떤 $x$에서도 성립하지 않으므로 해가 없는 경우가 있다.",
     "$a=0$이면 $b$의 값에 관계없이 해가 모든 실수라고 보았다.",
   ],
   negLe: [
-    "$a<0$이면 부등식 $ax\\le b$의 해는 $x\\ge \\dfrac{b}{a}$이다.",
+    "$a<0$이면 $x$에 대한 부등식 $ax\\le b$의 해는 $x\\ge \\dfrac{b}{a}$이다.",
     true,
     "$a<0$이면 양변을 음수 $a$로 나눌 때 부등호의 방향이 바뀌어 해는 $x\\ge \\dfrac{b}{a}$이다.",
-    "음수로 나눌 때 부등호의 방향이 바뀌는 것을 놓쳐 해가 $x\\le \\dfrac{b}{a}$라고 보았다.",
+    "음수로 나눌 때 부등호의 방향이 바뀌는 것을 놓쳤다.",
   ],
   bPositive: [
-    "$b>0$이면 부등식 $ax>b$의 해는 $x>\\dfrac{b}{a}$이다.",
+    "$b>0$이면 $x$에 대한 부등식 $ax>b$의 해는 $x>\\dfrac{b}{a}$이다.",
     false,
     "$b$의 부호로는 $a$의 부호를 알 수 없다. 예를 들어 $a=-1$, $b=1$이면 해는 $x<-1$이다.",
     "$b>0$이면 $a$도 양수라고 보았다.",
   ],
   zeroZeroGe: [
-    "$a=0$, $b=0$이면 부등식 $ax\\ge b$의 해는 모든 실수이다.",
+    "$a=0$, $b=0$이면 $x$에 대한 부등식 $ax\\ge b$의 해는 모든 실수이다.",
     true,
     "$a=0$, $b=0$이면 부등식은 $0\\times x\\ge 0$이 되어 모든 $x$에서 성립한다.",
-    "$0\\ge 0$을 거짓으로 보아 해가 없다고 보았다.",
+    "$0\\ge 0$을 거짓으로 보았다.",
   ],
   negGe: [
-    "$a<0$이면 부등식 $ax\\ge b$의 해는 $x\\ge \\dfrac{b}{a}$이다.",
+    "$a<0$이면 $x$에 대한 부등식 $ax\\ge b$의 해는 $x\\ge \\dfrac{b}{a}$이다.",
     false,
     "$a<0$이면 양변을 음수 $a$로 나눌 때 부등호의 방향이 바뀌어 해는 $x\\le \\dfrac{b}{a}$이다.",
     "음수로 나누어도 부등호의 방향이 그대로라고 보았다.",
   ],
   zeroLess: [
-    "$a=0$, $b>0$이면 부등식 $ax<b$의 해는 모든 실수이다.",
+    "$a=0$, $b>0$이면 $x$에 대한 부등식 $ax<b$의 해는 모든 실수이다.",
     true,
     "$a=0$이면 부등식은 $0\\times x<b$이고, $b>0$이므로 $0<b$가 참이어서 모든 $x$에서 성립한다.",
-    "$b>0$일 때 $0<b$가 참인 것을 놓쳐 해가 없다고 보았다.",
+    "$b>0$일 때 $0<b$가 참인 것을 놓쳤다.",
   ],
   bothNeg: [
-    "$a<0$, $b<0$이면 부등식 $ax<b$의 해는 $x>\\dfrac{b}{a}$이다.",
+    "$a<0$, $b<0$이면 $x$에 대한 부등식 $ax<b$의 해는 $x>\\dfrac{b}{a}$이다.",
     true,
     "$a<0$이면 양변을 음수 $a$로 나눌 때 부등호의 방향이 바뀌어 해는 $x>\\dfrac{b}{a}$이다.",
     "$b<0$이므로 부등호의 방향이 한 번 더 바뀐다고 보았다.",
   ],
   posLe: [
-    "$a>0$이면 부등식 $ax\\le b$의 해는 $x\\le \\dfrac{b}{a}$이다.",
+    "$a>0$이면 $x$에 대한 부등식 $ax\\le b$의 해는 $x\\le \\dfrac{b}{a}$이다.",
     true,
     "$a>0$이면 양변을 양수 $a$로 나누어도 부등호의 방향이 그대로이므로 해는 $x\\le \\dfrac{b}{a}$이다.",
-    "양수로 나눌 때도 부등호의 방향이 바뀐다고 보아 해가 $x\\ge \\dfrac{b}{a}$라고 보았다.",
+    "양수로 나눌 때도 부등호의 방향이 바뀐다고 보았다.",
   ],
   zeroNonneg: [
-    "$a=0$, $b\\ge 0$이면 부등식 $ax>b$의 해는 없다.",
+    "$a=0$, $b\\ge 0$이면 $x$에 대한 부등식 $ax>b$의 해는 없다.",
     true,
     "$a=0$이면 부등식은 $0\\times x>b$이고, $b\\ge 0$이므로 $0>b$가 거짓이어서 어떤 $x$에서도 성립하지 않는다.",
     "$b=0$일 때 $0>0$을 참으로 보았다.",
   ],
   zeroNegLess: [
-    "$a=0$, $b<0$이면 부등식 $ax<b$의 해는 없다.",
+    "$a=0$, $b<0$이면 $x$에 대한 부등식 $ax<b$의 해는 없다.",
     true,
     "$a=0$이면 부등식은 $0\\times x<b$이고, $b<0$이므로 $0<b$가 거짓이어서 어떤 $x$에서도 성립하지 않는다.",
-    "$0<b$를 참으로 보아 해가 모든 실수라고 보았다.",
+    "$0<b$를 참으로 보았다.",
   ],
 };
 const ZERO_BOXES: readonly (readonly [string[], number, string])[] = [
@@ -368,7 +371,8 @@ const ZERO_BOXES: readonly (readonly [string[], number, string])[] = [
 ];
 /** «조건이면 부등식 P의 해는 R이다» 꼴의 문장을 a, b 의 여러 값에서 맞춰 본다. */
 function claimHolds(text: string): boolean {
-  const m = /^(.+)이면 부등식 \$(.+?)\$의 해는 (.+?)(이다)?\.$/.exec(text);
+  const m =
+    /^(.+)이면 \$x\$에 대한 부등식 \$(.+?)\$의 해는 (.+?)(이다)?\.$/.exec(text);
   need(!!m, "보기 문장의 꼴이 다릅니다.");
   const cond = [...m![1].matchAll(/\$([^$]+)\$/g)].map((x) => x[1]);
   const ineq = m![2];
@@ -427,7 +431,7 @@ export const i23: HighLessonSpecs = {
       make(form: number) {
         const [keys, place, branch] = PROPERTY_BOXES[form];
         const three = keys.map((k) => PROPERTY[k]);
-        const { answer, wrong } = boxed(three, place);
+        const { answer, wrong } = boxAll(three, place);
         return {
           branch,
           form,
@@ -509,15 +513,15 @@ export const i23: HighLessonSpecs = {
             : []),
           [
             regionT(linear(A, rel, s - B)),
-            "우변의 수에는 분모의 최소공배수를 곱하지 않았다.",
+            `우변의 수에는 분모의 최소공배수를 곱하지 않아 $${cx(A)}${rs(rel)}${sumT(s, -B)}$로 정리했다.`,
           ],
           [
             regionT(linear(A, rel, R - (b1 - b2))),
-            "빼는 분수의 괄호를 풀 때 상수항의 부호를 바꾸지 않았다.",
+            `빼는 분수의 괄호를 풀 때 상수항의 부호를 바꾸지 않아 $${cx(A)}${rs(rel)}${sumT(R, b2 - b1)}$로 정리했다.`,
           ],
           [
             regionT(linear(A, rel, R + B)),
-            "상수항을 이항하면서 부호를 바꾸지 않았다.",
+            `상수항을 이항하면서 부호를 바꾸지 않아 $${cx(A)}${rs(rel)}${sumT(R, B)}$로 정리했다.`,
           ],
           [
             regionT(linear(A, toggle(rel), R - B)),
@@ -781,7 +785,7 @@ export const i23: HighLessonSpecs = {
               `이항하여 정리하면 $${cx(A)}${rs(rel)}${C}$이다. ${divide(A, rel, C)}.`,
               `$${cx(A)}${rs(rel)}${C}$까지 정리했으나 해를 바르게 구하지 못했다.`,
               A < 0
-                ? `$x$항을 우변으로, 상수항을 좌변으로 모아 $${-C}${rs(flip(rel))}${cx(-A)}$로 정리하면 양수로 나누어 같은 해를 얻는다.`
+                ? `$x$항을 우변으로, 상수항을 좌변으로 모아 $${-C}${rs(rel)}${cx(-A)}$로 정리하면 양수로 나누어 같은 해를 얻는다.`
                 : `상수항을 우변으로 먼저 옮긴 뒤 $x$항을 좌변으로 모아도 같은 식을 얻는다.`,
               A < 0
                 ? `음수로 나누면서 부등호의 방향을 바꾸지 않았다.`
@@ -796,7 +800,9 @@ export const i23: HighLessonSpecs = {
               endKind === "fraction"
                 ? `해는 구했으나 가장 작은 정수를 바르게 고르지 못했다.`
                 : `해는 구했으나 끝점이 해에 속하는지 따지지 않았다.`,
-              `해를 수직선 위에 나타내어 끝점의 오른쪽에서 처음 만나는 정수를 찾아도 된다.`,
+              endKind === "in"
+                ? `해를 수직선 위에 나타내어 끝점을 포함하여 그 오른쪽에서 처음 만나는 정수를 찾아도 된다.`
+                : `해를 수직선 위에 나타내어 끝점의 오른쪽에서 처음 만나는 정수를 찾아도 된다.`,
               endKind === "fraction"
                 ? `$${e.t}$보다 작은 정수 $${wrongPick}$을 답했다.`
                 : endKind === "in"
@@ -906,7 +912,7 @@ export const i23: HighLessonSpecs = {
             [
               `두 해의 공통부분은 $${ivT(r[0])}$이고, 이 범위의 정수는 ${z.map((v) => `$${v}$`).join(", ")}이므로 그 합은 $${sum}$이다.`,
               `공통부분은 구했으나 정수를 빠뜨리거나 더 넣었다.`,
-              `두 해를 수직선 위에 함께 나타내어 겹치는 부분의 정수를 세어도 된다.`,
+              `두 해를 수직선 위에 함께 나타내어 겹치는 부분의 정수를 찾아 더해도 된다.`,
               String(slip[1]),
             ],
             `실제로 $x=${z[0]}$이면 세 식의 값이 차례로 $${at(A, z[0])}$, $${at(B, z[0])}$, $${at(C, z[0])}$이므로 부등식이 성립하고, $x=${z[z.length - 1]}$이면 $${at(A, z[z.length - 1])}$, $${at(B, z[z.length - 1])}$, $${at(C, z[z.length - 1])}$이므로 성립한다.`,
@@ -947,7 +953,7 @@ export const i23: HighLessonSpecs = {
         [0, -5, 4, -11, 3, 4],
         [1, -3, 1, 9, -4, 2],
         [1, 2, -1, -8, 2, 0],
-        [0, 4, 5, -2, 3, 1],
+        [0, 4, 5, -8, 6, 1],
       ] as [
         form: number,
         p: number,
@@ -986,27 +992,27 @@ export const i23: HighLessonSpecs = {
             [
               [
                 add2(F(q), fdiv(F(r + p), F(m))),
-                "상수항을 이항하면서 부호를 바꾸지 않았다.",
+                `상수항을 이항하면서 부호를 바꾸지 않아 끝점의 식을 $${fracT(r + p, `a${sgn(-q)}`)}=${m}$로 세웠다.`,
               ],
               [
                 add2(fdiv(F(K), F(m)), F(-q)),
-                `$${q}x$를 이항하면서 부호를 바꾸지 않았다.`,
+                `$${q}x$를 이항하면서 부호를 바꾸지 않아 끝점의 식을 $${fracT(K, `a${sgn(q)}`)}=${m}$로 세웠다.`,
               ],
               [
                 fdiv(F(K), F(m)),
-                "x의 계수를 정리하면서 우변의 x항을 빠뜨렸다.",
+                `$x$의 계수를 정리하면서 우변의 $x$항을 빠뜨려 끝점의 식을 $${fracT(K, "a")}=${m}$로 세웠다.`,
               ],
               [
                 add2(F(q), fdiv(F(m), F(K))),
-                "끝점을 계수로 나눈 것이 아니라 계수를 끝점으로 나눈 것으로 보았다.",
+                `끝점을 계수로 나눈 것이 아니라 계수를 끝점으로 나눈 것으로 보아 $a${sgn(-q)}=${fracT(m, K)}$로 놓았다.`,
               ],
               [
                 add2(F(q), fneg(fdiv(F(K), F(m)))),
-                "끝점의 식을 세우면서 음수의 부호를 빠뜨렸다.",
+                `끝점의 부호를 반대로 보아 끝점의 식을 $${fracT(K, `a${sgn(-q)}`)}=${-m}$로 세웠다.`,
               ],
               [
                 F(q + K * m),
-                "끝점의 식에서 양변에 계수를 곱해야 할 것을 끝점과 상수항을 곱했다.",
+                `계수를 구할 때 상수항을 끝점으로 나누지 않고 곱해 $a${sgn(-q)}=${K}\\times ${tw(m)}$로 놓았다.`,
               ],
             ],
             under,
@@ -1064,13 +1070,22 @@ export const i23: HighLessonSpecs = {
           xb[3] && yb[3],
         ];
         const lone = sum(xb, ty);
+        /** 잘못 짝지은 두 범위의 끝값을 더한 계산 «$3+(-2)=1$, $5+4=9$» */
+        const added = (u: Box, v: Box) =>
+          [0, 2]
+            .filter((i) => v[i] !== 0)
+            .map(
+              (i) =>
+                `$${sumT(u[i] as number, v[i] as number)}=${(u[i] as number) + (v[i] as number)}$`,
+            )
+            .join(", ");
         const slips: [string, string][] = [
           // 같은 쪽 끝끼리 더해 왼쪽 끝이 오른쪽 끝보다 크면, 풀지 않고도 지울 수 있는 보기이므로 쓰지 않는다.
           ...(naive[0] < naive[2]
             ? [
                 [
                   boxT(naive, expr),
-                  "음수를 곱한 변수의 범위에서 양 끝을 바꾸지 않고 같은 쪽 끝끼리 더했다.",
+                  `음수를 곱한 변수의 범위에서 양 끝을 바꾸지 않고 같은 쪽 끝끼리 더해 ${added([kx * xb[0], true, kx * xb[2], true], [ky * yb[0], true, ky * yb[2], true])}로 끝값을 구했다.`,
                 ] as [string, string],
               ]
             : []),
@@ -1086,23 +1101,26 @@ export const i23: HighLessonSpecs = {
             boxT([tx[0] + ty[0], false, tx[2] + ty[2], false], expr),
             "등호가 있는 끝도 등호를 빼고 더했다.",
           ],
-          [boxT(lone, expr), `$x$의 범위에 계수 $${kx}$를 곱하지 않았다.`],
+          [
+            boxT(lone, expr),
+            `$x$의 범위에 계수 $${kx}$를 곱하지 않고 더해 ${added(xb, ty)}로 끝값을 구했다.`,
+          ],
           [
             boxT(sum(tx, yb), expr),
-            `$y$의 범위에 계수 $${ky}$를 곱하지 않았다.`,
+            `$y$의 범위에 계수 $${ky}$를 곱하지 않고 더해 ${added(tx, yb)}로 끝값을 구했다.`,
           ],
           ...(ky < 0
             ? [
                 [
                   boxT(sum(tx, scaled(yb, -ky)), expr),
-                  `$y$의 계수 $${ky}$의 부호를 빼고 $${-ky}$를 곱한 범위를 더했다.`,
+                  `$y$의 계수 $${ky}$의 부호를 빼고 $${-ky}$를 곱한 범위를 더해 ${added(tx, scaled(yb, -ky))}로 끝값을 구했다.`,
                 ] as [string, string],
               ]
             : kx < 0
               ? [
                   [
                     boxT(sum(scaled(xb, -kx), ty), expr),
-                    `$x$의 계수 $${kx}$의 부호를 빼고 $${-kx}$를 곱한 범위를 더했다.`,
+                    `$x$의 계수 $${kx}$의 부호를 빼고 $${-kx}$를 곱한 범위를 더해 ${added(scaled(xb, -kx), ty)}로 끝값을 구했다.`,
                   ] as [string, string],
                 ]
               : []),
@@ -1313,7 +1331,6 @@ export const i23: HighLessonSpecs = {
         apart(answer, `$a=${q}$, $b${rs(toggle(bRel))}${p}$`, "셋째 줄의 오류");
         const coefT = `(a${sgn(-q)})x`;
         const constT = `b${sgn(-p)}`;
-        const goal = all ? "모든 실수" : "해가 없는";
         return {
           branch: all ? "해가 모든 실수" : "해가 없음",
           form,
@@ -1327,7 +1344,7 @@ export const i23: HighLessonSpecs = {
               `$${q}x$를 이항하면서 부호를 바꾸지 않아 $(a${sgn(q)})x$로 정리했다.`,
             ],
             [
-              `$a${sgn(-q)}$가 $0$이 아니면 양변을 $a${sgn(-q)}$로 나누어 해가 $x$의 한쪽 범위가 되므로, 해는 ${all ? "모든 실수가 될 수 없고" : "없을 수 없고"} 해가 ${goal}${all ? "" : " 경우"}가 되려면 $a${sgn(-q)}=0$, 곧 $a=${q}$이어야 한다.`,
+              `$a${sgn(-q)}$가 $0$이 아니면 양변을 $a${sgn(-q)}$로 나누어 해가 $x$의 한쪽 범위가 되므로 해가 ${all ? "모든 실수일" : "없을"} 수 없다. 따라서 해가 ${all ? "모든 실수이려면" : "없으려면"} $a${sgn(-q)}=0$, 곧 $a=${q}$이어야 한다.`,
               `$a=${q}$는 구했으나 $a${sgn(-q)}$가 $0$이 아닐 때 안 되는 까닭을 밝히지 않았다.`,
               `$a${sgn(-q)}$가 $0$이 아니면 $x$에 아주 큰 수와 아주 작은 수를 넣었을 때 어느 한쪽에서 ${all ? "성립하지 않음" : "성립함"}을 보여도 된다.`,
               all
@@ -1335,7 +1352,7 @@ export const i23: HighLessonSpecs = {
                 : `$a${sgn(-q)}$가 음수이면 해가 없다고 보았다.`,
             ],
             [
-              `$a=${q}$이면 부등식은 $0\\times x${rs(rel)}${constT}$이 되고 좌변은 항상 $0$이다. 따라서 해가 ${goal}${all ? "이려면" : " 경우는"} $0${rs(rel)}${constT}$${all ? "이 참일 때" : "이 거짓일 때"}이므로 $${bText}$이다.`,
+              `$a=${q}$이면 부등식은 $0\\times x${rs(rel)}${constT}$이 되고 좌변은 항상 $0$이다. 따라서 ${all ? `해가 모든 실수이려면 $0${rs(rel)}${constT}$이 참이어야 하므로` : `해가 없는 것은 $0${rs(rel)}${constT}$이 거짓일 때이므로`} $${bText}$이다.`,
               `$0\\times x${rs(rel)}${constT}$까지 세웠으나 $b$의 범위를 구하지 못했다.`,
               `$x=0$을 넣은 $0${rs(rel)}${constT}$의 참과 거짓이 $x$에 관계없이 같으므로, 이 식으로 $b$의 범위를 정해도 된다.`,
               `등호가 성립하는 경우를 반대로 따져 $b${rs(toggle(bRel))}${p}$라 하였다.`,
@@ -1464,7 +1481,7 @@ export const i23: HighLessonSpecs = {
               `$${AB.text}$와 $${one(A, r2, C).text}$로 나누어 풀었다.`,
             ],
             [
-              `둘째 부등식의 양변에 $${m}$, $${d}$의 최소공배수 $${L}$를 곱하면 $${L / m}(${lin(u, p)})${rs(rel)}${L / d}(${lin(v, r)})$이고, 정리하면 $${cx(A3)}${rs(rel)}${C3}$이므로 ${A3 === 1 ? `$${ivT(third[0])}$이다` : divide(A3, rel, C3)}.`,
+              `둘째 부등식의 양변에 $${m}$, $${d}$의 최소공배수 $${L}$를 곱하면 $${L / m === 1 ? lin(u, p) : `${L / m}(${lin(u, p)})`}${rs(rel)}${L / d === 1 ? lin(v, r) : `${L / d}(${lin(v, r)})`}$이고, ${A3 === 1 ? `정리하면 $${ivT(third[0])}$이다` : `정리하면 $${cx(A3)}${rs(rel)}${C3}$이므로 ${divide(A3, rel, C3)}`}.`,
               `분모를 없앴으나 해를 바르게 구하지 못했다.`,
               `분수를 그대로 둔 채 $x$의 계수와 상수항을 모아 정리해도 같은 해를 얻는다.`,
               `분모를 없앨 때 분자의 상수항에는 수를 곱하지 않았다.`,
@@ -1510,42 +1527,109 @@ export const i23: HighLessonSpecs = {
       difficulty: "심화하",
       title: "문자의 대소 관계로 정하는 x의 계수의 부호",
       ability: "understanding",
-      plan: "주어진 대소 관계로 x의 계수의 부호를 정하고, 우변을 같은 인수로 묶어 양변을 그 계수로 나눈다.",
-      why: "계수의 부호를 조건에서 스스로 판단해야 하고, 우변을 인수분해하여 나누는 두 단계가 있다.",
+      plan: "두 조건을 엮어 a, b 의 부호를 하나씩 정하고, x항을 모아 생긴 계수의 부호를 판단한 뒤 우변을 그 계수로 묶어 양변을 나눈다.",
+      why: "곱의 부호와 대소(또는 합의 부호)를 엮어 두 문자의 부호를 각각 정해야 계수의 부호가 나오고, x항을 모으고 우변을 인수분해하여 나누는 단계가 더 있다.",
       concepts: [1, 3],
       pre: [PROPERTY_NEG, LETTER, BY_NEGATIVE],
       idle: {
-        slots: [0],
-        why: "조건의 수 0은 x의 계수의 부호를 정하는 데만 쓰여, 부호가 그대로인 범위에서 바꾸어도 해가 같다.",
+        slots: [0, 1],
+        why: "조건의 수 0은 a, b 의 부호를 정하는 데만 쓰여, 부호가 그대로인 범위에서 바꾸어도 해가 같다.",
       },
-      prompt: `두 실수 $a$, $b$에 대하여 $@$일 때, $x$에 대한 부등식 $@$의 해는?`,
+      prompt: `두 실수 $a$, $b$에 대하여 $@$, $@$일 때, $x$에 대한 부등식 $@$의 해는?`,
       args: [
-        ["a<b", [1, -1], [1, 1], ">", "$a<b$이므로 $a-b<0$이다"],
-        ["a<b<0", [1, 1], [1, -1], "\\ge", "$a<0$, $b<0$이므로 $a+b<0$이다"],
-        ["0<a<b", [1, 1], [-1, 1], "<", "$a>0$, $b>0$이므로 $a+b>0$이다"],
-        ["a>b", [-1, 1], [2, 1], "\\le", "$a>b$이므로 $b-a<0$이다"],
-        ["a<0<b", [1, -1], [1, 0], "\\ge", "$a<0<b$이므로 $a-b<0$이다"],
-      ] as [cond: string, c: Pair, d: Pair, rel: Rel, why: string][],
-      make(cond: string, c: Pair, d: Pair, rel: Rel, why: string) {
-        const C = ab(c[0], c[1]);
-        const D = ab(d[0], d[1]);
-        const negD = ab(-d[0], -d[1]);
-        // 우변 = C·D 를 전개한 글
-        const rhs = expand(c, d);
-        const neg = !cond.startsWith("0<");
+        [
+          ["a<b", "ab<0"],
+          "(a+b)x-a^2>bx+ab",
+          ">",
+          ["a", true, "a^2+ab", "a(a+b)", "a+b", "a(-a-b)", "-a-b"],
+          "$ab<0$이므로 $a$, $b$의 부호가 다르고, $a<b$이므로 $a<0<b$이다. 곧 $x$의 계수 $a$는 음수이다",
+        ],
+        [
+          ["a+b<0", "ab>0"],
+          "(a+b)x+b^2\\ge ax+ab",
+          "\\ge",
+          ["b", true, "ab-b^2", "b(a-b)", "a-b", "b(b-a)", "b-a"],
+          "$ab>0$이므로 $a$, $b$의 부호가 같고, $a+b<0$이므로 $a<0$, $b<0$이다. 곧 $x$의 계수 $b$는 음수이다",
+        ],
+        [
+          ["a+b>0", "ab>0"],
+          "2ax+b^2<4a^2-bx",
+          "<",
+          [
+            "2a+b",
+            false,
+            "4a^2-b^2",
+            "(2a+b)(2a-b)",
+            "2a-b",
+            "(2a+b)(b-2a)",
+            "b-2a",
+          ],
+          "$ab>0$이므로 $a$, $b$의 부호가 같고, $a+b>0$이므로 $a>0$, $b>0$이다. 곧 $x$의 계수 $2a+b$는 양수이다",
+        ],
+        [
+          ["ab<0", "b-a>0"],
+          "(a+b)x+ab\\le ax+2b^2",
+          "\\le",
+          ["b", false, "2b^2-ab", "b(2b-a)", "2b-a", "b(a-2b)", "a-2b"],
+          "$ab<0$이므로 $a$, $b$의 부호가 다르고, $b-a>0$이므로 $a<0<b$이다. 곧 $x$의 계수 $b$는 양수이다",
+        ],
+        [
+          ["a>b", "ab<0"],
+          "2bx+3ab\\ge ax+a^2+2b^2",
+          "\\ge",
+          [
+            "2b-a",
+            true,
+            "a^2-3ab+2b^2",
+            "(2b-a)(b-a)",
+            "b-a",
+            "(2b-a)(a-b)",
+            "a-b",
+          ],
+          "$ab<0$이므로 $a$, $b$의 부호가 다르고, $a>b$이므로 $b<0<a$이다. 곧 $x$의 계수 $2b-a$는 음수이다",
+        ],
+      ] as [
+        conds: readonly [string, string],
+        text: string,
+        rel: Rel,
+        parts: readonly [
+          C: string,
+          neg: boolean,
+          rhs: string,
+          prod: string,
+          D: string,
+          slipProd: string,
+          negD: string,
+        ],
+        why: string,
+      ][],
+      make(
+        conds: readonly [string, string],
+        text: string,
+        rel: Rel,
+        [C, neg, rhs, prod, D, slipProd, negD]: readonly [
+          string,
+          boolean,
+          string,
+          string,
+          string,
+          string,
+          string,
+        ],
+        why: string,
+      ) {
         const ans: Rel = neg ? flip(rel) : rel;
         const answer = `$x${rs(ans)}${D}$`;
         const out = (r: Rel, e: string) => `$x${rs(r)}${e}$`;
-        // 한 항이면 괄호 없이 앞에 쓴다: a(a-b)
-        const prod = (u: string) =>
-          /^-?[a-z]$/.test(u) ? `${u}(${C})` : `(${C})(${u})`;
+        const Cx = /^[a-z]$/.test(C) ? `${C}x` : `(${C})x`;
         return {
           branch: neg ? "x의 계수가 음수" : "x의 계수가 양수",
-          slots: [cond, `(${C})x${rs(rel)}${rhs}`],
+          slots: [...conds, text],
           answer,
           steps: [
+            `$x$항은 좌변으로, 나머지 항은 우변으로 이항하여 정리하면 $${Cx}${rs(rel)}${rhs}$이다.`,
             `${why}.`,
-            `우변을 인수분해하면 $${rhs}=${prod(D)}$이므로 부등식은 $(${C})x${rs(rel)}${prod(D)}$이다.`,
+            `우변을 인수분해하면 $${rhs}=${prod}$이므로 부등식은 $${Cx}${rs(rel)}${prod}$이다.`,
             neg
               ? `양변을 음수 $${C}$로 나누면 부등호의 방향이 바뀌어 ${answer}이다.`
               : `양변을 양수 $${C}$로 나누면 ${answer}이다.`,
@@ -1559,11 +1643,13 @@ export const i23: HighLessonSpecs = {
             ],
             [
               out(ans, negD),
-              `인수분해에서 $${rhs}=${prod(negD)}$로 부호를 잘못 묶었다.`,
+              `우변을 $${slipProd}$로 잘못 인수분해하여 $${Cx}${rs(rel)}${slipProd}$을 풀었다.`,
             ],
             [
               out(neg ? rel : flip(rel), negD),
-              `부등호의 방향을 바꾸는 대신 우변의 부호를 바꾸었다.`,
+              neg
+                ? `음수 $${C}$로 나누면서 부등호의 방향을 바꾸는 대신 우변의 부호를 바꾸어 $x${rs(rel)}-(${D})$로 적었다.`
+                : `$${C}$를 음수로 보고 부등호의 방향을 바꾸고 우변의 부호도 바꾸어 $x${rs(flip(rel))}-(${D})$로 적었다.`,
             ],
             [
               out(toggle(ans), D),
@@ -1572,8 +1658,8 @@ export const i23: HighLessonSpecs = {
           ]),
         };
       },
-      check([cond, text]) {
-        return res(writeRegion(letterSolve([text], [cond], ["a", "b"])));
+      check([c1, c2, text]) {
+        return res(writeRegion(letterSolve([text], [c1, c2], ["a", "b"])));
       },
     }),
     spec({
@@ -1637,20 +1723,20 @@ export const i23: HighLessonSpecs = {
             [
               R(coefNeg ? rel : flip(rel), end),
               aNeg
-                ? "$a$가 음수인 것을 놓쳐 새 부등식의 계수의 부호를 반대로 보았다."
-                : "$a$를 음수로 보아 새 부등식의 계수의 부호를 반대로 보았다.",
+                ? "$a$가 음수인 것을 놓쳐 새 부등식의 계수의 부호를 반대로 보고 부등호의 방향을 정했다."
+                : "$a$를 음수로 보아 새 부등식의 계수의 부호를 반대로 보고 부등호의 방향을 정했다.",
             ],
             ...(slip2
               ? [
                   [
                     slip2,
-                    `$-\\dfrac{b}{a}=${m}$에서 $b=${m}a$로 부호를 잘못 옮겼다.`,
+                    `$-\\dfrac{b}{a}=${m}$에서 $b=${m}a$로 부호를 잘못 옮겨 새 부등식을 $${kt(kC2)}ax${rs(rel)}${kt(kD2)}a$로 정리했다.`,
                   ] as [string, string],
                 ]
               : []),
             [
               R(ans, F(kC, kD)),
-              "양변을 나눌 때 계수와 우변을 거꾸로 나누었다.",
+              `계수와 우변을 거꾸로 보아 끝점을 $${kt(kD)}ax=${kt(kC)}a$의 해로 잡았다.`,
             ],
             [
               R(toggle(ans), end),
@@ -1658,7 +1744,7 @@ export const i23: HighLessonSpecs = {
             ],
             [
               R(coefNeg ? rel : flip(rel), fneg(end)),
-              "부등호의 방향을 바꾸는 대신 끝점의 부호를 바꾸었다.",
+              `부등호의 방향을 바꾸는 대신 끝점의 부호를 바꾸어 $x${rs(coefNeg ? rel : flip(rel))}-\\left(${num(end)}\\right)$로 적었다.`,
             ],
           ]),
         };
@@ -1758,49 +1844,93 @@ export const i23: HighLessonSpecs = {
       difficulty: "심화하",
       title: "관계식이 있는 두 변수의 식의 값의 범위",
       ability: "problem_solving",
-      plan: "관계식으로 한 변수를 다른 변수의 식으로 나타내 구하는 식을 한 변수의 일차식으로 바꾼 뒤, 그 변수의 범위로 값의 범위를 구해 정수를 센다.",
-      why: "두 범위를 따로 더하면 틀린다는 것을 알고 한 변수로 바꾸는 판단과, 끝점을 따져 정수를 세는 판단이 있다.",
-      concepts: [6],
+      plan: "관계식으로 x를 y의 식으로 나타내 y의 범위를 x의 범위로 옮기고, 주어진 x의 범위와의 공통부분을 구한 뒤, 구하는 식을 x의 일차식으로 바꾸어 값의 범위에서 정수를 센다.",
+      why: "y의 범위가 관계식을 거쳐 x의 범위를 한쪽에서 좁힌다는 것을 알아차리는 판단, 두 범위를 따로 써서 넓어지는 것을 피해 한 변수로 바꾸는 판단, 끝점을 따져 정수를 세는 판단이 있다.",
+      concepts: [4, 6],
       pre: [EXPRESSION_RANGE, PROPERTY_NEG, NATURAL],
-      prompt: `두 실수 $x$, $y$에 대하여 $@$이고 $@$일 때, $@$의 값이 될 수 있는 정수의 개수를 구하시오.`,
+      prompt: `두 실수 $x$, $y$가 $@$를 만족시키고 $@$, $@$일 때, $@$의 값이 될 수 있는 정수의 개수를 구하시오.`,
       args: [
         [
           [1, 2, 6],
           [-2, true, 4, false],
-          [1, 1],
+          [0, false, 3, true],
+          [3, 1],
         ],
         [
           [2, 1, 4],
-          [-1, false, 3, true],
-          [1, 1],
+          [-1, false, 7, true],
+          [1, true, 10, false],
+          [1, 3],
         ],
         [
           [1, -1, 2],
           [0, true, 5, true],
-          [2, -1],
+          [-3, false, 2, false],
+          [-1, 3],
         ],
         [
           [3, 1, 9],
           [-2, false, 1, false],
+          [8, true, 20, true],
           [1, 2],
         ],
         [
           [1, 3, -3],
           [-3, true, 4, false],
-          [2, 3],
+          [-2, true, 1, false],
+          [4, 3],
         ],
-      ] as [rel: readonly [number, number, number], x: Box, f: Pair][],
+      ] as [rel: readonly [number, number, number], x: Box, y: Box, f: Pair][],
       make(
         [p, q, c]: readonly [number, number, number],
         xb: Box,
+        yb: Box,
         [fx, fy]: Pair,
       ) {
+        // px+qy=c → x = s·y + t
+        const s = F(-q, p);
+        const t = F(c, p);
+        const Y: FBox = [F(yb[0]), yb[1], F(yb[2]), yb[3]];
+        const fromY = image(Y, s, t);
+        const X: FBox = [F(xb[0]), xb[1], F(xb[2]), xb[3]];
+        const pick = (
+          u: Frac,
+          ui: boolean,
+          w: Frac,
+          wi: boolean,
+          big: boolean,
+        ) =>
+          feq(u, w)
+            ? ([u, ui && wi] as const)
+            : fv(u) > fv(w) === big
+              ? ([u, ui] as const)
+              : ([w, wi] as const);
+        const lo = pick(X[0], X[1], fromY[0], fromY[1], true);
+        const hi = pick(X[2], X[3], fromY[2], fromY[3], false);
+        need(fv(lo[0]) < fv(hi[0]), "공통부분이 없습니다.");
+        const fb: FBox = [lo[0], lo[1], hi[0], hi[1]];
+        need(
+          !(feq(fb[0], X[0]) && feq(fb[2], X[2])) &&
+            !(feq(fb[0], fromY[0]) && feq(fb[2], fromY[2])),
+          "한 범위가 다른 범위를 감쌉니다.",
+        );
         // px+qy=c → y=(c-px)/q, fx·x+fy·y = (fx - fy p/q)x + fy c/q
         const k = fsub(F(fx), F(fy * p, q));
         const k0 = F(fy * c, q);
         need(k.n !== 0, "한 변수의 식이 상수입니다.");
-        const fb: FBox = [F(xb[0]), xb[1], F(xb[2]), xb[3]];
         const img = image(fb, k, k0);
+        const sy =
+          s.d === 1 && Math.abs(s.n) === 1
+            ? s.n < 0
+              ? "-y"
+              : "y"
+            : `${num(s)}y`;
+        const moveY =
+          s.d === 1 && s.n === 1
+            ? t.n
+              ? `$${fboxT(Y, "y")}$의 각 변에 $${num(t)}$를 더하면`
+              : `$${fboxT(Y, "y")}$에서`
+            : `$${fboxT(Y, "y")}$의 각 변에 ${s.n < 0 ? `음수 $${num(s)}$를 곱하면 부등호의 방향이 바뀌어` : `$${num(s)}$를 곱하면`} $${fboxT(scaleF(Y, s), sy)}$이고, ${t.n ? `각 변에 $${num(t)}$를 더하면` : "곧"}`;
         const z = ints([
           {
             lo: { v: fv(img[0]), t: num(img[0]), in: img[1] },
@@ -1812,10 +1942,17 @@ export const i23: HighLessonSpecs = {
           [fy, "y"],
         ]);
         const yT = poly([F(-p, q), F(c, q)]);
+        // y 의 조건을 빼고 x 의 범위만 쓴 풀이
+        const zx = ints([
+          {
+            lo: { v: fv(image(X, k, k0)[0]), t: "", in: image(X, k, k0)[1] },
+            hi: { v: fv(image(X, k, k0)[2]), t: "", in: image(X, k, k0)[3] },
+          },
+        ]);
         // 오류: y 의 범위를 따로 구해 두 범위를 더한 풀이
-        const yb = image(fb, F(-p, q), F(c, q));
+        const ybox = image(fb, F(-p, q), F(c, q));
         const sep = image(fb, F(fx), F(0));
-        const sepY = scaleF(yb, F(fy));
+        const sepY = scaleF(ybox, F(fy));
         const wide: FBox = [
           add2(sep[0], sepY[0]),
           sep[1] && sepY[1],
@@ -1829,23 +1966,24 @@ export const i23: HighLessonSpecs = {
           },
         ]);
         apart(String(z.length), String(zw.length), "따로 더한 풀이");
+        apart(String(z.length), String(zx.length), "y의 조건을 뺀 풀이");
+        const relT = seq([
+          [p, "x"],
+          [q, "y"],
+        ]);
         return {
           branch: k.n < 0 ? "한 변수의 계수가 음수" : "한 변수의 계수가 양수",
           slots: [
-            `${seq([
-              [p, "x"],
-              [q, "y"],
-            ])}=${c}`,
+            `${relT}=${c}`,
             boxT(xb, "x").replaceAll("$", ""),
+            boxT(yb, "y").replaceAll("$", ""),
             f,
           ],
           answer: `$${z.length}$`,
           steps: [
-            `$${seq([
-              [p, "x"],
-              [q, "y"],
-            ])}=${c}$에서 $y=${yT}$이다.`,
-            `이것을 넣으면 $${f}=${lineT(k, k0)}$이다. $x$의 범위와 $y$의 범위를 따로 구해 계산하면 $y$가 $x$에 따라 정해지는 것을 놓쳐 범위가 넓어지므로, 한 변수의 식으로 바꾸어 구한다.`,
+            `$${relT}=${c}$에서 $x=${poly([s, t]).replace("x", "y")}$이다. ${moveY} $${fboxT(fromY, "x")}$이다.`,
+            `이것과 $${fboxT(X, "x")}$를 함께 만족시키는 $x$의 범위는 $${fboxT(fb, "x")}$이다.`,
+            `또 $y=${yT}$이므로 $${f}=${lineT(k, k0)}$이다. $x$의 범위와 $y$의 범위를 따로 구해 계산하면 $y$가 $x$에 따라 정해지는 것을 놓쳐 범위가 넓어지므로, 한 변수의 식으로 바꾸어 구한다.`,
             k.d === 1 && k.n === 1
               ? `$${fboxT(fb, "x")}$의 각 변에 $${num(k0)}$를 더하면 $${fboxT(img, f)}$이다.`
               : `$${fboxT(fb, "x")}$의 각 변에 ${k.n < 0 ? `음수 $${num(k)}$를 곱하면 부등호의 방향이 바뀌어` : `$${num(k)}$를 곱하면`} $${fboxT(scaleF(fb, k), lineT(k, F(0)))}$이고, ${k0.n ? `각 변에 $${num(k0)}$를 더하면 ` : ""}$${fboxT(img, f)}$이다.`,
@@ -1853,32 +1991,53 @@ export const i23: HighLessonSpecs = {
           ],
         };
       },
-      check([relation, xs, f]) {
+      check([relation, xs, ys, f]) {
         const [l, r] = relation.split("=");
         const d = minus(E(l), E(r));
         const qy = coef(d, "y", 1);
-        // y = -(d - qy·y)/qy
+        const px = coef(d, "x", 1);
+        // y = -(d - qy·y)/qy , x = -(d - px·x)/px
         const yOf = scale(
           times(minus(d, times(qy, E("y"))), rat(q(1).div(val(qy)))),
           -1,
+        );
+        const xOf = scale(
+          times(minus(d, times(px, E("x"))), rat(q(1).div(val(px)))),
+          -1,
+        );
+        // y 의 범위를 x 의 범위로 옮긴다
+        const Y = solve([ys.replaceAll("y", "x")]);
+        const [ky, ky0] = [coef(xOf, "y", 1), coef(xOf, "y", 0)];
+        const moved = [Y[0].lo!, Y[0].hi!].map((e) => ({
+          v: plus(times(ky, e.v), ky0),
+          in: e.in,
+        }));
+        const [m1, m2] = size(ky) > 0 ? moved : [moved[1], moved[0]];
+        const fromY = writeRegion([{ lo: m1, hi: m2 }]).replaceAll("$", "");
+        const X = solve([xs, fromY]);
+        need(
+          X.length === 1 && !!X[0].lo && !!X[0].hi,
+          "공통부분이 구간이 아닙니다.",
         );
         const F2 = E(f);
         const inX = plus(
           times(coef(F2, "x", 1), E("x")),
           times(coef(F2, "y", 1), yOf),
         );
-        const X = solve([xs]);
         const [kx, k0] = [coef(inX, "x", 1), coef(inX, "x", 0)];
-        const lo = X[0].lo!;
-        const hi = X[0].hi!;
-        const ends = [lo, hi].map((e) => ({
+        const ends = [X[0].lo!, X[0].hi!].map((e) => ({
           v: plus(times(kx, e.v), k0),
           in: e.in,
         }));
         const [u, w] = size(kx) > 0 ? ends : [ends[1], ends[0]];
-        const img: Found = [{ lo: u, hi: w }];
-        const z = integers(img);
-        return res(z.length, [inX, u.v, w.v, z.length]);
+        const z = integers([{ lo: u, hi: w }]);
+        const X0 = solve([xs]);
+        return res(
+          z.length,
+          [Y[0].lo!.v, Y[0].hi!.v, m1.v, m2.v],
+          [X0[0].lo!.v, X0[0].hi!.v, X[0].lo!.v, X[0].hi!.v],
+          [inX, u.v, w.v, z.length],
+        );
       },
     }),
     spec({
@@ -1934,7 +2093,9 @@ export const i23: HighLessonSpecs = {
           steps: [
             [
               `이항하여 정리하면 $${coefT}x${rs(rel)}${rhsT}$이다.`,
-              `$x$항을 모았으나 우변을 $${coefT}$로 묶지 못했다.`,
+              m === 1
+                ? `$x$항은 모았으나 우변을 $a${sgn(-q)}$로 정리하지 못했다.`
+                : `$x$항은 모았으나 상수항 정리가 틀렸다.`,
               `우변을 전개한 채로 $${coefT}x${rs(rel)}${seq([
                 [m, "a"],
                 [-m * q, ""],
@@ -1944,7 +2105,7 @@ export const i23: HighLessonSpecs = {
             [
               `$a>${q}$일 때 $a${sgn(-q)}>0$이므로 양변을 $a${sgn(-q)}$로 나누면 ${caseT(rel)}이고, $a<${q}$일 때 $a${sgn(-q)}<0$이므로 부등호의 방향이 바뀌어 ${caseT(flip(rel))}이다.`,
               `두 경우 가운데 하나의 해만 바르게 구했다.`,
-              `$a${sgn(-q)}$에 양수와 음수를 하나씩 넣어 본 뒤 일반화해도 된다.`,
+              `$a${sgn(-q)}$에 양수와 음수를 하나씩 넣어 보고, 나누는 수의 부호에 따라 부등호의 방향이 정해짐을 밝히면 일반화해도 된다.`,
               `$a<${q}$일 때도 부등호의 방향을 바꾸지 않았다.`,
             ],
             [
@@ -2071,6 +2232,8 @@ export const i23: HighLessonSpecs = {
         ];
         const lowAt = [s.n > 0 ? U[0] : U[2], w.n > 0 ? V[0] : V[2]];
         const [x0, y0] = xy0(lowAt[0], lowAt[1]);
+        const highAt = [s.n > 0 ? U[2] : U[0], w.n > 0 ? V[2] : V[0]];
+        const [x1, y1] = xy0(highAt[0], highAt[1]);
         return {
           branch: flipSlip ? "음수를 곱하는 쪽이 있음" : "두 계수가 모두 양수",
           slots: [fboxT(U, "x+y"), fboxT(V, "x-y"), f],
@@ -2096,7 +2259,7 @@ export const i23: HighLessonSpecs = {
               `$x+y$와 $x-y$의 끝값 네 쌍에서 $${f}$의 값을 구해 가장 작은 값과 가장 큰 값을 골라도 된다.`,
               `두 범위의 끝값을 같은 쪽끼리 더하지 않고 엇갈려 더했다.`,
             ],
-            `$x+y=${num(lowAt[0])}$, $x-y=${num(lowAt[1])}$일 때 $x=${num(x0)}$, $y=${num(y0)}$이고 이때 $${f}=${num(res2[0])}$이므로 가장 작은 값이 실제로 나온다.`,
+            `$x+y=${num(lowAt[0])}$, $x-y=${num(lowAt[1])}$일 때 $x=${num(x0)}$, $y=${num(y0)}$이고 이때 $${f}=${num(res2[0])}$이다. 또 $x+y=${num(highAt[0])}$, $x-y=${num(highAt[1])}$일 때 $x=${num(x1)}$, $y=${num(y1)}$이고 이때 $${f}=${num(res2[2])}$이다. 따라서 양 끝값이 모두 실제로 나온다.`,
             `따라서 ${answer}이다.`,
           ],
         };
@@ -2191,6 +2354,9 @@ export const i23: HighLessonSpecs = {
           xb[2] * yMax(xb[2])[0],
           xb[3] && yMax(xb[2])[1],
         );
+        /** 끝값끼리의 곱 «$(-4)\times(-1)=4$» */
+        const mulT = (u: number, w: number) =>
+          `$${tw(u)}\\times ${tw(w)}=${u * w}$`;
         const wrong = texts(answer, [
           [
             boxT(
@@ -2202,7 +2368,7 @@ export const i23: HighLessonSpecs = {
               ),
               "xy",
             ),
-            "두 범위의 끝값을 같은 쪽끼리 곱했다.",
+            `두 범위의 끝값을 같은 쪽끼리 곱해 ${mulT(xb[0], yb[0])}, ${mulT(xb[2], yb[2])}를 끝값으로 잡았다.`,
           ],
           [
             boxT(
@@ -2214,7 +2380,7 @@ export const i23: HighLessonSpecs = {
               ),
               "xy",
             ),
-            "양 끝 식의 가장 작은 값과 가장 큰 값을 $y$의 반대쪽 끝에서 구했다.",
+            `두 범위의 ${(L === xb[0]) === (yMax(L)[0] === yb[2]) ? "왼쪽 끝과 오른쪽 끝을 엇갈려" : "끝값을 같은 쪽끼리"} 곱해 ${mulT(L, yMax(L)[0])}, ${mulT(H, yMin(H)[0])}를 끝값으로 잡았다.`,
           ],
           [
             boxT([lo, true, hi, true], "xy"),
@@ -2228,23 +2394,15 @@ export const i23: HighLessonSpecs = {
             boxT([lo, Lin, hi, Hin], "xy"),
             "$y$의 끝이 범위에 속하는지 따지지 않고 $x$의 등호만 옮겼다.",
           ],
-          ...[yb[0], yb[2]].map((y, i): [string, string] => [
-            boxT(
-              orderBox(
-                xb[0] * y,
-                xb[1] && (i ? yb[3] : yb[1]),
-                xb[2] * y,
-                xb[3] && (i ? yb[3] : yb[1]),
-              ),
-              "xy",
-            ),
-            `$y$ 대신 $y$의 한 끝값 $${y}$만 곱했다.`,
+          ...[yb[0], yb[2]].map((y): [string, string] => [
+            boxT(orderBox(xb[0] * y, xb[1], xb[2] * y, xb[3]), "xy"),
+            `$y$ 대신 $y$의 한 끝값 $${y}$만 곱해 ${mulT(xb[0], y)}, ${mulT(xb[2], y)}를 끝값으로 잡았다.`,
           ]),
           ...(!pos
             ? [
                 [
                   boxT(noFlip, "xy"),
-                  "음수 $y$를 곱하면서 부등호의 방향을 바꾸지 않았다.",
+                  `음수 $y$를 곱하면서 부등호의 방향을 바꾸지 않아 ${mulT(xb[0], yMin(xb[0])[0])}, ${mulT(xb[2], yMax(xb[2])[0])}를 끝값으로 잡았다.`,
                 ] as [string, string],
               ]
             : []),
@@ -2268,7 +2426,7 @@ export const i23: HighLessonSpecs = {
           answer,
           steps: [
             `$y${pos ? ">" : "<"}0$이므로 $${boxT(xb, "x").replaceAll("$", "")}$의 각 변에 $y$를 곱하면 ${pos ? "부등호의 방향은 그대로이고" : "부등호의 방향이 바뀌어"} $${cx(L, "y")}${Lin ? "\\le " : "<"}xy${Hin ? "\\le " : "<"}${cx(H, "y")}$이다.`,
-            `$${cx(L, "y")}$는 $y$가 ${L > 0 ? "작을수록" : "클수록"} 작으므로 $y=${ly}$일 때 가장 작은 값 $${lo}$를 갖고, $${cx(H, "y")}$는 $y$가 ${H > 0 ? "클수록" : "작을수록"} 크므로 $y=${hy}$일 때 가장 큰 값 $${hi}$를 갖는다.`,
+            `$${boxT(yb, "y").replaceAll("$", "")}$이므로 $${cx(L, "y")}${lyIn ? "\\ge " : ">"}${lo}$이고 $${cx(H, "y")}${hyIn ? "\\le " : "<"}${hi}$이다.`,
             `${why(L, ly, Lin, lyIn, "lo")}이고, ${why(H, hy, Hin, hyIn, "hi")}이다.`,
             `따라서 ${answer}이다.`,
           ],
@@ -2309,13 +2467,13 @@ export const i23: HighLessonSpecs = {
       pre: [LETTER, BY_NEGATIVE, SIGNS],
       prompt: ZERO_BOXES.map(
         ([keys]) =>
-          `두 실수 $a$, $b$에 대하여 $x$에 대한 부등식에 관한 설명으로 <보기>에서 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\n${keys.map((k, i) => `${"ㄱㄴㄷ"[i]}. ${ZERO[k][0]}`).join("\n")}`,
+          `두 실수 $a$, $b$에 대하여 <보기>에서 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\n${keys.map((k, i) => `${"ㄱㄴㄷ"[i]}. ${ZERO[k][0]}`).join("\n")}`,
       ),
       args: [[0], [1], [2], [3], [4]] as [form: number][],
       make(form: number) {
         const [keys, place, branch] = ZERO_BOXES[form];
         const three = keys.map((k) => ZERO[k]);
-        const { answer, wrong } = boxed(three, place);
+        const { answer, wrong } = boxAll(three, place);
         return {
           branch,
           form,
@@ -2559,21 +2717,21 @@ export const i23: HighLessonSpecs = {
           steps: [
             [
               `이항하여 정리하면 $(${kT})x${rs(rel)}a^2-${k * k}$이고, $a^2-${k * k}=(${kT})(${eT})$이므로 $(${kT})x${rs(rel)}(${kT})(${eT})$이다.`,
-              `이항하여 정리했으나 우변을 $(${kT})$로 묶지 못했다.`,
-              `$a$에 여러 값을 넣어 보지 않고, 우변을 전개한 채로 경우를 나누어도 같은 결론을 얻는다.`,
+              `$x$항은 모았으나 상수항 정리가 틀렸다.`,
+              `우변을 전개한 채로 경우를 나누어도 같은 결론을 얻는다.`,
               `$a^2-${k * k}$을 $(${kT})^2$으로 잘못 묶어 끝점을 $${kT}$로 보았다.`,
             ],
             [
               `$a>${k}$이면 해는 $x${rs(rel)}${eT}$, $a<${k}$이면 부등호의 방향이 바뀌어 $x${rs(flip(rel))}${eT}$이다. $a=${k}$이면 $0\\times x${rs(rel)}0$이 되어 ${eqRel(rel) ? "해가 모든 실수이므로" : "해가 없으므로"} 주어진 해가 될 수 없다. 주어진 해 $${sol}$은 ${sameDir ? `$a>${k}$` : `$a<${k}$`}인 경우와 방향이 같으므로 ${sameDir ? `$a<${k}$` : `$a>${k}$`}인 경우는 버린다.`,
               `경우를 나누었으나 방향이 맞지 않는 경우를 버리는 까닭을 밝히지 않았다.`,
               `주어진 해의 부등호가 처음 부등식과 ${sameDir ? "같은" : "반대"} 방향인 것에서 바로 $${kT}${sameDir ? ">" : "<"}0$을 읽어도 된다.`,
-              `해의 방향을 반대로 보아 ${sameDir ? `$a<${k}$` : `$a>${k}$`}인 경우를 골랐다.`,
+              `${sameDir ? `$a<${k}$` : `$a>${k}$`}인 경우를 고른 뒤, 나온 $a=${a}$이 ${sameDir ? `$a<${k}$` : `$a>${k}$`}에 맞지 않아 답이 없다고 했다.`,
             ],
             [
               `${sameDir ? `$a>${k}$` : `$a<${k}$`}일 때 $${eT}=${m}$이므로 $a=${a}$이고, 이 값은 $a${sameDir ? ">" : "<"}${k}$를 만족시킨다.`,
               `$a=${a}$을 구했으나 경우의 조건에 맞는지 확인하지 않았다.`,
               `$a=${a}$을 처음 부등식에 넣어 풀어 해가 $${sol}$인지 확인해도 된다.`,
-              `$a=${k}$인 경우를 답으로 골랐다.`,
+              `계수가 $0$일 때도 주어진 해가 된다고 보아 $a=${k}$로 답했다.`,
             ],
             `$a=${a}$을 넣으면 부등식은 $${a - k}x${rs(rel)}${(a - k) * (a + k)}$이고, ${a - k > 0 ? "" : "음수로 나누면 부등호의 방향이 바뀌어 "}해는 $${sol}$이 된다.`,
             `따라서 $a=${a}$이다.`,
@@ -2699,7 +2857,7 @@ export const i23: HighLessonSpecs = {
             [
               `새 부등식에 $a=${bT(lam)}$를 넣으면 $${bT(C2)}x${K2.n ? `${K2.n > 0 ? "+" : ""}${bT(K2)}` : ""}${rs(rel)}0$이고, $b${bNeg ? "<" : ">"}0$이므로 $${bT(C2)}$는 ${c2Neg ? "음수" : "양수"}이다. 따라서 해는 ${answer}이다.`,
               `새 부등식을 $b$의 식으로 나타냈으나 해를 바르게 구하지 못했다.`,
-              `조건에 맞는 $b$ 하나를 넣어 풀어도 된다.`,
+              `조건에 맞는 $b$ 하나를 넣어 풀고, 그 해가 $b$에 관계없음을 확인하면 된다.`,
               `양변을 $${bT(C2)}$로 나눌 때 끝점의 부호를 잘못 옮겼다.`,
             ],
             `예를 들어 $b=${bNeg ? -lam.d * 1 : lam.d}$, $a=${num(fmul(lam, F(bNeg ? -lam.d : lam.d)))}$이면 주어진 부등식의 해는 $x${rs(s)}${num(m)}$이고 새 부등식의 해는 ${answer}이다.`,
@@ -2794,6 +2952,11 @@ export const i23: HighLessonSpecs = {
               ? `$${fboxT([a, ai, b, bi], qT)}$`
               : `$${fboxT([b, bi, a, ai], qT)}$`;
         const answer = box(lo.v, loIn, hi.v, hiIn);
+        /** 끝값끼리의 나눗셈 · 곱셈 «$8\div (-2)=-4$» */
+        const divT = (u: number, w: number) =>
+          `$${tw(u)}\\div ${tw(w)}=${num(F(u, w))}$`;
+        const mulT = (u: number, w: number | Frac) =>
+          `$${tw(u)}\\times ${tw(w)}=${num(fmul(F(u), typeof w === "number" ? F(w) : w))}$`;
         const wrong = texts(
           answer,
           (
@@ -2805,7 +2968,7 @@ export const i23: HighLessonSpecs = {
                   F(xb[2], yb[2]),
                   xb[3] && yb[3],
                 ),
-                "두 범위의 끝값을 같은 쪽끼리 나누었다.",
+                `두 범위의 끝값을 같은 쪽끼리 나누어 ${divT(xb[0], yb[0])}, ${divT(xb[2], yb[2])}를 끝값으로 잡았다.`,
               ],
               [
                 box(
@@ -2814,7 +2977,7 @@ export const i23: HighLessonSpecs = {
                   F(xb[2], yb[0]),
                   xb[3] && yb[1],
                 ),
-                "$\\dfrac{1}{y}$의 범위를 구하면서 끝의 등호를 바꾸어 옮기지 않았다.",
+                `두 범위의 끝값을 왼쪽 끝과 오른쪽 끝으로 엇갈려 나누어 ${divT(xb[0], yb[2])}, ${divT(xb[2], yb[0])}를 끝값으로 잡았다.`,
               ],
               [
                 box(lo.v, true, hi.v, true),
@@ -2831,7 +2994,7 @@ export const i23: HighLessonSpecs = {
                   fmul(F(xb[2]), F(yb[2])),
                   xb[3] && yb[3],
                 ),
-                "나누어야 할 것을 곱했다.",
+                `나누어야 할 것을 같은 쪽 끝값끼리 곱해 ${mulT(xb[0], yb[0])}, ${mulT(xb[2], yb[2])}를 끝값으로 잡았다.`,
               ],
               [
                 box(
@@ -2840,7 +3003,7 @@ export const i23: HighLessonSpecs = {
                   fmul(F(xb[2]), rec[2]),
                   xb[3] && rec[3],
                 ),
-                "$x$의 부호를 보지 않고 작은 끝끼리, 큰 끝끼리 곱했다.",
+                `$x$의 부호를 보지 않고 작은 끝끼리, 큰 끝끼리 곱해 ${mulT(xb[0], rec[0])}, ${mulT(xb[2], rec[2])}를 끝값으로 잡았다.`,
               ],
               [box(lo.v, !loIn, hi.v, hiIn), "왼쪽 끝의 등호를 반대로 따졌다."],
               [
@@ -2849,11 +3012,11 @@ export const i23: HighLessonSpecs = {
               ],
               [
                 box(lo.v, loIn, F(xb[2], yb[2]), xb[3] && yb[3]),
-                "가장 큰 값을 두 범위의 오른쪽 끝끼리 나누어 구했다.",
+                `가장 큰 값을 두 범위의 오른쪽 끝끼리 나누어 ${divT(xb[2], yb[2])}로 구했다.`,
               ],
               [
                 box(F(xb[0], yb[0]), xb[1] && yb[1], hi.v, hiIn),
-                "가장 작은 값을 두 범위의 왼쪽 끝끼리 나누어 구했다.",
+                `가장 작은 값을 두 범위의 왼쪽 끝끼리 나누어 ${divT(xb[0], yb[0])}로 구했다.`,
               ],
             ] as [string, string][]
           ).filter(([t]) => t !== ""),
@@ -2869,7 +3032,16 @@ export const i23: HighLessonSpecs = {
           steps: [
             `$y$는 ${yb[0] > 0 ? "양수" : "음수"}이고, 부호가 같은 두 수에서는 역수를 취하면 대소가 바뀌므로 $${fboxT(rec, "\\dfrac{1}{y}")}$이다.`,
             `$${boxT(xb, "x").replaceAll("$", "")}$와 $${fboxT(rec, "\\dfrac{1}{y}")}$에서 $\\dfrac{x}{y}=x\\times \\dfrac{1}{y}$의 값은 끝값끼리의 곱 $${cands.map((c) => num(c.v)).join("$, $")}$ 가운데 가장 작은 $${num(lo.v)}$와 가장 큰 $${num(hi.v)}$ 사이에 있다.`,
-            `가장 작은 값은 $x=${lo.x}$, $y=${lo.y}$일 때이고 ${loIn ? "두 값이 모두 범위에 속하므로 이 값을 갖는다" : "이 가운데 범위에 속하지 않는 것이 있어 이 값을 갖지 않는다"}. 가장 큰 값은 $x=${hi.x}$, $y=${hi.y}$일 때이고 ${hiIn ? "두 값이 모두 범위에 속하므로 이 값을 갖는다" : "이 가운데 범위에 속하지 않는 것이 있어 이 값을 갖지 않는다"}.`,
+            [lo, hi]
+              .map((c) => {
+                const xIn = c.x === xb[0] ? xb[1] : xb[3];
+                const yIn = c.y === yb[0] ? yb[1] : yb[3];
+                const head = `끝값 $${num(c.v)}$는 $x=${c.x}$, $y=${c.y}$일 때의 값`;
+                return xIn && yIn
+                  ? `${head}이고 두 값이 모두 범위에 속하므로 등호가 성립한다.`
+                  : `${head}인데 ${!xIn && !yIn ? `$x=${c.x}$, $y=${c.y}$가 모두` : !xIn ? `$x=${c.x}$가` : `$y=${c.y}$가`} 범위에 속하지 않으므로 등호가 성립하지 않는다.`;
+              })
+              .join(" "),
             `따라서 ${answer}이다.`,
           ],
           wrong,
@@ -2903,17 +3075,17 @@ export const i23: HighLessonSpecs = {
       difficulty: "심화상",
       title: "x의 계수가 문자의 제곱 꼴인 부등식의 해가 주어질 때의 상수",
       ability: "reasoning",
-      plan: "x의 계수를 인수분해해 부호가 바뀌는 a의 값을 찾고, 주어진 해의 방향으로 계수의 부호를 정한 뒤 약분한 끝점을 같게 놓아 구한 값이 그 범위에 드는지 확인한다.",
-      why: "해의 방향에서 계수의 부호를, 계수의 부호에서 a의 범위를 정하고, 약분한 끝점의 방정식의 해가 그 범위에 드는지 확인하는 판단이 겹쳐 있다.",
+      plan: "계수가 0이면 주어진 해가 될 수 없음을 밝히고, 주어진 해의 방향으로 계수의 부호를 정한 뒤 약분한 끝점을 같게 놓아 구한 a를 계수에 넣어 부호가 맞는지 확인한다.",
+      why: "계수가 0인 경우를 먼저 지우고, 해의 방향에서 계수의 부호를 읽고, 계수와 우변의 공통인수로 약분한 끝점의 방정식을 푼 뒤 구한 값이 그 부호에 맞는지 확인하는 판단이 겹쳐 있다.",
       concepts: [3],
       pre: [LETTER, GIVEN, BY_NEGATIVE],
       prompt: `$x$에 대한 부등식 $@$의 해가 $@$일 때, 상수 $a$의 값은?`,
       args: [
-        [2, ">", 1, "<", F(-1, 3), 2],
-        [1, "\\le", -1, "\\ge", F(2), 0],
-        [3, "\\ge", -1, "\\ge", F(1, 7), 4],
-        [2, "<", -1, "<", F(1, 5), 3],
-        [1, ">", 1, ">", F(-1, 4), 1],
+        [6, ">", 1, "<", F(-1, 3), 2],
+        [7, "\\le", 1, "\\ge", F(-1, 2), 3],
+        [8, "\\ge", -1, "\\ge", F(-1, 5), 0],
+        [9, "<", -1, ">", F(1, 4), 1],
+        [10, ">", 1, ">", F(1, 2), 4],
       ] as [
         k: number,
         rel: Rel,
@@ -2940,38 +3112,42 @@ export const i23: HighLessonSpecs = {
         need(neg === inside, "구한 값이 계수의 부호에 맞지 않습니다.");
         const text = `(a^2-${k * k})x${rs(rel)}a${sgn(s * k)}`;
         const end = `\\dfrac{1}{a${sgn(-r)}}`;
+        const coef = fsub(fmul(a, a), F(k * k));
+        const M = num(m);
+        const negM = num(fneg(m));
         return {
           branch: neg ? "계수가 음수인 범위" : "계수가 양수인 범위",
-          slots: [text, `x${rs(solRel)}${num(m)}`],
+          slots: [text, `x${rs(solRel)}${M}`],
           answer: `$${num(a)}$`,
           steps: [
-            `$a^2-${k * k}=(a-${k})(a+${k})$이므로 $x$의 계수는 $a<-${k}$ 또는 $a>${k}$일 때 양수, $-${k}<a<${k}$일 때 음수, $a=\\pm ${k}$일 때 $0$이다. 계수가 $0$이면 해는 모든 실수이거나 없으므로 주어진 해가 될 수 없다.`,
-            `주어진 해는 처음 부등호와 ${neg ? "방향이 반대이므로 계수가 음수, 곧 $-" + k + "<a<" + k + "$" : "방향이 같으므로 계수가 양수, 곧 $a<-" + k + "$ 또는 $a>" + k + "$"}이다.`,
-            `이때 양변을 $(a-${k})(a+${k})$로 나누면 끝점은 $\\dfrac{a${sgn(s * k)}}{(a-${k})(a+${k})}=${end}$이다.`,
-            `$${end}=${num(m)}$에서 $a${sgn(-r)}=${num(fdiv(F(1), m))}$이므로 $a=${num(a)}$이고, 이 값은 ${neg ? `$-${k}<a<${k}$` : `$a<-${k}$ 또는 $a>${k}$`}를 만족시킨다.`,
+            `$x$의 계수 $a^2-${k * k}$가 $0$이면 부등식은 $0\\times x${rs(rel)}a${sgn(s * k)}$이 되어 해는 모든 실수이거나 없으므로 주어진 해가 될 수 없다. 따라서 $a^2-${k * k}\\ne 0$이다.`,
+            `주어진 해는 처음 부등호와 ${neg ? "방향이 반대이므로 양변을 음수로 나눈 것이고, 곧 $a^2-" + k * k + "<0$" : "방향이 같으므로 양변을 양수로 나눈 것이고, 곧 $a^2-" + k * k + ">0$"}이다.`,
+            `$a^2-${k * k}=(a-${k})(a+${k})$이므로 양변을 이것으로 나누면 끝점은 $\\dfrac{a${sgn(s * k)}}{(a-${k})(a+${k})}=${end}$이다.`,
+            `$${end}=${M}$에서 $a${sgn(-r)}=${num(fdiv(F(1), m))}$이므로 $a=${num(a)}$이다.`,
+            `이때 $a^2-${k * k}=${tw(a)}^2-${k * k}=${num(coef)}$로 ${neg ? "음수" : "양수"}이므로 조건에 맞는다.`,
           ],
           wrong: ordered(
             a,
             [
               [
                 fadd(F(r), m),
-                "끝점을 $a$에 대한 식으로 세울 때 역수를 취하지 않았다.",
+                `끝점의 식에서 역수를 취하지 않아 $a${sgn(-r)}=${M}$으로 놓았다.`,
               ],
               [
                 fadd(F(-r), fdiv(F(1), m)),
-                "약분하고 남는 인수를 반대 부호로 보았다.",
+                `약분하고 남는 인수를 반대 부호로 보아 $\\dfrac{1}{a${sgn(r)}}=${M}$으로 놓았다.`,
               ],
               [
                 fsub(F(r), fdiv(F(1), m)),
-                "$a$를 구하면서 이항한 수의 부호를 바꾸지 않았다.",
+                `끝점의 부호를 반대로 보아 $${end}=${negM}$으로 놓았다.`,
               ],
               [
                 fadd(F(-r), m),
-                "역수를 취하지 않고 남는 인수의 부호도 바꾸어 보았다.",
+                `역수를 취하지 않고 남는 인수의 부호도 반대로 보아 $a${sgn(r)}=${M}$으로 놓았다.`,
               ],
               [
                 fsub(F(-r), fdiv(F(1), m)),
-                "남는 인수의 부호와 이항의 부호를 모두 바꾸었다.",
+                `남는 인수의 부호와 끝점의 부호를 모두 반대로 보아 $\\dfrac{1}{a${sgn(r)}}=${negM}$으로 놓았다.`,
               ],
             ],
             under,
@@ -2981,7 +3157,7 @@ export const i23: HighLessonSpecs = {
       check([text, shownSol]) {
         const shown = solve([shownSol]);
         const a = only(
-          grid(-12, 12, 6).filter((v) => same(solve([text], { a: v }), shown)),
+          grid(-16, 16, 6).filter((v) => same(solve([text], { a: v }), shown)),
         );
         return res(a, [eq("a", a)]);
       },
@@ -3302,10 +3478,10 @@ export const i23: HighLessonSpecs = {
           answer,
           steps: [
             [
-              `$a^2-${k * k}=(a-${k})(a+${k})$이므로 $x$의 계수는 $a<-${k}$ 또는 $a>${k}$일 때 양수, $-${k}<a<${k}$일 때 음수, $a=\\pm ${k}$일 때 $0$이다.`,
+              `$x$의 계수는 $a^2-${k * k}=(a-${k})(a+${k})$이다. $a>${k}$이면 두 인수가 모두 양수이고, $a<-${k}$이면 두 인수가 모두 음수이므로 계수는 양수이다. $-${k}<a<${k}$이면 $a-${k}<0<a+${k}$이므로 계수는 음수이고, $a=\\pm ${k}$이면 계수는 $0$이다.`,
               `인수분해는 했으나 계수의 부호를 범위마다 바르게 나누지 못했다.`,
-              `$a$에 경계의 양쪽 값을 넣어 계수의 부호를 확인해도 된다.`,
-              `$a^2-${k * k}>0$을 $a>${k}$로만 보아 $a<-${k}$인 경우를 빠뜨렸다.`,
+              `두 인수 $a-${k}$, $a+${k}$의 부호를 범위마다 표로 정리하여 곱의 부호를 정해도 된다.`,
+              `두 인수가 모두 음수인 $a<-${k}$를 빠뜨렸다.`,
             ],
             [
               `계수가 $0$이 아니면 양변을 계수로 나누어 약분한 끝점은 $${end}$이다. 계수가 양수이면 $x${rs(rel)}${end}$이고, $-${k}<a<${k}$이면 방향이 바뀌어 $x${rs(flip(rel))}${end}$이다.`,
@@ -3572,6 +3748,8 @@ function expand(c: Pair, d: Pair): string {
 }
 const strictOf = (r: Rel) => (r === "<" || r === "\\le" ? "<" : ">");
 const eqRel = (r: Rel) => r === "\\ge" || r === "\\le";
+/** 문자 앞의 계수 글: 1 은 쓰지 않고 -1 은 부호만 */
+const kt = (k: number) => (k === 1 ? "" : k === -1 ? "-" : `${k}`);
 /** 범위의 각 변에 분수를 곱하는 문장 */
 function rangeLineF(b: FBox, k: Frac, name: string): string {
   if (k.d === 1 && k.n === 1) return `$${fboxT(b, name)}$는 그대로 쓴다.`;
