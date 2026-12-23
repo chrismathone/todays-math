@@ -323,6 +323,19 @@ describe("부등식의 유형", () => {
       }
     }
   });
+  it("객관식 한 유형의 다섯 문항은 정답 자리 ①~⑤를 한 번씩 쓴다", () => {
+    // 고침이 끝난 차시부터 지킨다 — 앞 차시는 고치면서 여기에 더한다.
+    const placed = ["HC10226"];
+    for (const f of families.filter(
+      (f) => placed.includes(f.high.lesson) && f.formats[0] === "객관식",
+    ))
+      expect(
+        itemsOf(f)
+          .map((i) => i.answer)
+          .sort(),
+        f.id,
+      ).toEqual(["①", "②", "③", "④", "⑤"]);
+  });
   it("서술형 채점 기준의 오류는 서로 다르고 바른 풀이와 같지 않다", () => {
     for (const { high } of families.filter((f) => f.formats[0] === "서술형"))
       for (const args of high.spec.args) {
