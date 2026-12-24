@@ -136,6 +136,22 @@ export function measureUnit(slot: UnitSlot, draft: UnitDraft) {
   };
 }
 
+/** 도표를 실제로 그려 본다 — 꼴이 맞아도 엔진이 거절하면 지면에 도표가 없다(9묶음의 첫 꺾은선이 그대로 검수를 지났다). */
+export async function drawIssues(
+  draft: UnitDraft,
+  draw: (
+    spec: Record<string, unknown>,
+  ) => Promise<{ ok: true } | { ok: false; error: string }>,
+): Promise<string[]> {
+  if (!draft.chart) return [];
+  const drawn = await draw(draft.chart);
+  return drawn.ok
+    ? []
+    : [
+        `도표가 그려지지 않습니다(${drawn.error}). valueLabels 는 켜 둔 채 값 · 항목 수 · 이름의 길이를 바꾸고 글 · 해석 · 해설의 수도 맞추세요. 꺾은선은 같은 항목에서 두 선의 값이 눈금 한 칸 넘게 떨어져야 합니다.`,
+      ];
+}
+
 export interface CheckContext {
   /** 기출 시험지에 나온 낱말 묶음인가 */
   inExam?: (words: string[]) => boolean;
@@ -288,11 +304,22 @@ export function checkUnit(
     issues.push(
       `도표 글에 «${told}»이 있습니다. 시험지처럼 이름만 말하고 지어낸 자료라고 밝히지 않습니다.`,
     );
-  const leaning = JSON.stringify(draft.chart).match(/\b[ap]\.m\./i)?.[0];
+  const leaning = JSON.stringify(draft.chart).match(
+    /\b[ap]\.m\.|(?<=[" ])a(?=[" ])/i,
+  )?.[0];
   if (leaning)
     issues.push(
-      `도표 이름의 «${leaning}»은 수식 글꼴로 기울어 찍힙니다. 도표에는 AM · PM 으로 적습니다(글에는 a.m. · p.m. 그대로).`,
+      `도표 이름의 «${leaning}»은 수식 글꼴로 기울어 찍힙니다. 도표에는 AM · PM 으로 적고 홀로 선 a 는 빼고 씁니다(Wear a Helmet → Wearing Helmets). 글에는 그대로 써도 됩니다.`,
     );
+  const assigned = slot.manner?.find((line) => line.startsWith("도표: "));
+  if (
+    assigned &&
+    draft.chart &&
+    (!assigned.includes(String(draft.chart.kind)) ||
+      assigned.includes('"horizontal"') !==
+        (draft.chart.orient === "horizontal"))
+  )
+    issues.push(`배정한 도표가 아닙니다. ${assigned}`);
   if ((slot.textType === "chart") !== (draft.chart !== null))
     issues.push(
       slot.textType === "chart"

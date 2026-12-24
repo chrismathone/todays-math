@@ -8,6 +8,7 @@
 import type { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { CURRICULUM_COMMON, CURRICULUM_OTHER } from "../text/basicWords";
 import curriculumGrammar from "./data/curriculumGrammar.json";
+import easyWords from "./data/easyWords.json";
 import examWords from "./data/examWords.json";
 import idioms from "./data/idioms.json";
 import {
@@ -295,12 +296,24 @@ function fieldRun(grade: PassageGrade, from: number, count: number) {
 }
 
 /** 익힐 낱말로 주지 않는 말 — 목록에는 있으나 일부러 심을 까닭이 없는 기능어 · 너무 쉬운 말, 교재에 어울리지 않는 말 */
-const NOT_TO_PLANT = new Set(
-  (
+const NOT_TO_PLANT = new Set([
+  // 초등 수준(CEFR-J A1) — frog · hungry 를 고등학생의 익힐 낱말로 주지 않는다. The CEFR-J Wordlist Version 1.5. Compiled by
+  // Yukio Tono, Tokyo University of Foreign Studies. 글에는 얼마든지 쓴다.
+  ...easyWords,
+  ...(
     "among apart aside each else even ever few forth just lay let list main maybe mean nor none odd off once other ought own pair per " +
     "since shall should such than then thus till toe until upon via which while whole will within without would yet zero " +
     "ant bar bay beg bet bin bow bug cop fur jaw log oak pan pot pub rat rob tie tin van beer bomb gun hell kill naked nude sex sew suicide"
   ).split(" "),
+]);
+/** 중학교에서 이미 익힌 숙어. 하나만 쓰면 되니 맡겨 두면 쓰는 이가 이쪽을 고른다(5묶음에서 at home · next to · each other) */
+const EASY_PHRASES = new Set(
+  (
+    "for example/for instance/such as/from A to B/both A and B/between A and B/out of/kind of/in fact/because of/think of/at least/at all/" +
+    "help A (to)/used to/each other/look for/give up/instead of/wait for/in front of/of course/come from/enough to/feel like/go on/ask for/" +
+    "pick up/as soon as/grow up/hear from/next to/at first/for free/agree with/at home/at last/come true/look up/make a mistake/slow down/" +
+    "turn on/take care of/make money/write down/by the way/do one's best/fall asleep/go ahead/laugh at/on foot/on time/right away/so far"
+  ).split("/"),
 );
 const wordList = (grade: PassageGrade): string[] =>
   [
@@ -314,7 +327,9 @@ const wordList = (grade: PassageGrade): string[] =>
           ]),
     ]),
   ].filter((word) => !NOT_TO_PLANT.has(word));
-export const PHRASES = idioms.map(([phrase]) => phrase as string);
+export const PHRASES = idioms
+  .map(([phrase]) => phrase as string)
+  .filter((phrase) => !EASY_PHRASES.has(phrase));
 /**
  * 설명문의 읽기 학년(Flesch-Kincaid) — [바닥, 겨냥, 천장]. 같은 자로 잰 영진고 고1 시험지 26편의 4분위가 4.8 · 9.0 · 12.1,
  * 최근 평가원 6회분 44편이 10.9 · 12.4 · 13.9 다. 고2 는 그 사이로 둔 값이고 재지 않았다. 바닥만 주면 쓰는 이가 바닥에
@@ -393,6 +408,15 @@ const MANNERS: Partial<Record<PassageTextType, Record<string, string[]>>> = {
     ],
     이름: [
       "받는 이와 보낸 이는 성과 이름을 다 쓰고 단체 일이면 직함을 붙인다. 첫 두 문장 안에 보낸 이의 신분이나 둘 사이의 앞일이 드러난다",
+    ],
+  },
+  // 맡겨 두면 늘 묶음 막대였다(1 · 5묶음의 여섯 도표 모두). 이어지는 셋에 막대와 꺾은선이 함께 온다.
+  chart: {
+    도표: [
+      "두세 무리를 항목마다 견주는 세로 막대(groupedBarChart, series 2 ~ 3)",
+      "해마다의 흐름을 보이는 꺾은선(multiLineChart, categories 는 해 4 ~ 5개, series 2, 같은 해의 두 값은 눈금 한 칸 넘게 떨어진다)",
+      '이름이 긴 항목을 위에서 아래로 놓은 가로 막대(groupedBarChart, "orient":"horizontal", series 2)',
+      "두 갈래가 도중에 엇갈리는 꺾은선(multiLineChart, categories 는 달이나 요일이나 나이 4 ~ 5개, series 2, 같은 항목의 두 값은 눈금 한 칸 넘게 떨어진다)",
     ],
   },
   narrative: {

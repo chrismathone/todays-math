@@ -16,6 +16,8 @@
  * p7 (2026-12-24) — 5묶음 38편을 다 읽고: 함축의 밑줄 두 칸 · 도표 글의 «imaginary» · 한국어 보기의 영어 이름 · 조건 영작의 조동사.
  * p8 (2026-12-24) — 3 ~ 5묶음의 목적 · 주제 보기를 평가원과 나란히 읽고: 편지의 용건을 배정하고(아홉 편이 모두 부탁이었다) 주제의
  *   오답도 정답만큼 구체적인 관계를 담는다.
+ * p9 (2026-12-24) — 원장님이 물으신 것을 재 보고: 해설만 따로 보는 이를 둔다(검수를 지난 158문항 가운데 여덟의 해설에 글과 다른 말이
+ *   있었다) · 도표의 종류를 배정한다(여섯이 모두 묶음 막대였다) · 쉬운 낱말 · 숙어는 익힐 말로 주지 않는다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -44,7 +46,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p8";
+export const PASSAGE_PROMPT_VERSION = "p9";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   고1: "고등학교 1학년(공통영어) — 설명문은 한 문장 평균 16 ~ 21낱말. 짧은 문장과 스물다섯 낱말이 넘는 문장을 섞고, 관계사 · 분사구문 · 접속사로 생각을 이어 한 문장에 담는다. 쉬운 말로 토막토막 끊지 않는다. 이야기 · 편지 · 대화는 이보다 짧아도 된다",
@@ -158,7 +160,7 @@ export const WRITER_SYSTEM = [
   "- translation: 원문을 문장마다 {en, ko}. en 을 차례로 이으면 원문과 글자까지 같아야 합니다(안내문은 줄마다, 대화는 «Name: …» 한 줄마다). ko 는 자연스러운 우리말.",
   "- glossary: 익힐 낱말 · 숙어와 어려운 낱말의 뜻(이 글에서의 뜻, 원형으로 적는다). structures: 핵심 구문 한두 개와 뜻. keywords: 글을 찾을 때 쓸 영어 낱말 서너 개.",
   "- claims: 글이 «사실»로 말하는 것(과학 · 역사 · 관습)을 한국어로 하나씩. 의견과 가상의 이야기는 적지 않습니다. 없으면 빈 배열.",
-  '- chart: 도표 글에서만. 막대면 {"version":"elem-1","kind":"groupedBarChart","title":"…","categories":[…],"series":[{"name":"…","values":[…]}],"yLabel":"(%)","yMax":80,"yStep":20,"valueLabels":true}, 꺾은선이면 kind 를 multiLineChart 로. categories 3 ~ 6개, series 1 ~ 3개. 눈금은 열 칸까지이고 yMax 는 yStep 의 배수.',
+  '- chart: 도표 글에서만. 막대면 {"version":"elem-1","kind":"groupedBarChart","title":"…","categories":[…],"series":[{"name":"…","values":[…]}],"yLabel":"(%)","yMax":80,"yStep":20,"valueLabels":true}, 꺾은선이면 kind 를 multiLineChart 로, 가로 막대면 "orient":"horizontal" 을 더한다. categories 3 ~ 6개, series 1 ~ 3개. 눈금은 열 칸까지이고 yMax 는 yStep 의 배수.',
   "",
   "[답 형식] JSON 하나만(설명 · 울타리 없이). 칸은 모두 있어야 하고 없는 값은 null 이나 [] 입니다:",
   '{"id":"…","texts":[{"label":null,"marked":"…"}],"chart":null,"notes":[{"word":"…","ko":"…"}],"translation":[{"en":"…","ko":"…"}],"glossary":[{"word":"…","ko":"…"}],"structures":[{"en":"…","ko":"…"}],"keywords":["…"],"claims":["…"],"questions":[{"q":1,"fill":null,"correct":"…","distractors":[{"n":null,"text":"…","kind":"narrow","why":"…"}],"refers":null,"summary":null,"open":null,"evidence":["…"],"explanation":"…","level":3,"levelReason":"…","skills":["…"]}]}',
@@ -375,6 +377,65 @@ export const reviewPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
       ];
     }),
   ].join("\n");
+/* ───────────── 해설만 보기 ───────────── */
+
+/**
+ * 정답 번호를 가리고 해설이 몇 번을 정답이라 말하는지 읽힌다 — 화면의 정답과는 코드가 견준다. 일부러 어긋나게 한 스물넷(남의 답을
+ * 말하는 해설 · 뒤바뀐 까닭)을 모두 잡았다(2026-12-24).
+ */
+export const explainPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
+  [
+    "영어 독해 문항의 해설이 제대로 쓰였는지 봅니다. 정답 번호는 가렸습니다. 문항마다 하나씩 답하세요. 파일이나 명령은 쓰지 말고 글만 읽으세요.",
+    "- says: 문항을 스스로 풀지 말고 «해설»이 정답이라고 말하는 보기의 번호(1 ~ 5). 해설이 어느 보기도 가리키지 않거나 보기와 맞지 않으면 0. 보기가 없는 서술형은 해설이 «모범 답»과 맞으면 1, 어긋나면 0.",
+    "- whyWrong: «오답 까닭» 가운데 제 보기가 아니라 다른 보기를 말하는 것이 하나라도 있으면 true.",
+    "- factWrong: 해설이나 오답 까닭에 글과 다른 말, 틀린 문법 설명, 글에 없는 인용이 있으면 true. 학생이 잘못 알게 되는 것만 봅니다. 드문 예외를 말하지 않은 것은 잘못이 아닙니다.",
+    "- note: 0 이거나 true 가 있으면 어느 말이 무엇과 어긋나는지 한국어 한 문장. 없으면 빈 글.",
+    "",
+    ...units.flatMap(({ slot, draft }) => [
+      ...sheets([{ slot, draft }]),
+      ...showUnit(slot, draft).questions.map(({ q, answerText }) => {
+        const { open, explanation, distractors } = draft.questions.find(
+          (one) => one.q === q,
+        )!;
+        return [
+          `[${slot.id} 문항 ${q}]${open ? ` 모범 답: ${answerText}` : ""}`,
+          `해설: ${explanation}`,
+          ...distractors.map(
+            ({ n, text: choice, why }) =>
+              `오답 까닭 — «${choice ?? `글 속 ${markName(slot, draft, q, n ?? 0)}`}»: ${why}`,
+          ),
+        ].join("\n");
+      }),
+      "",
+    ]),
+  ].join("\n");
+export const EXPLAIN_SCHEMA = listOf({
+  unit: text,
+  q: { type: "integer" },
+  says: { type: "integer" },
+  whyWrong: { type: "boolean" },
+  factWrong: { type: "boolean" },
+  note: text,
+});
+/** `answer` 는 화면의 정답 번호, 서술형은 0 */
+export function explainIssues(
+  answer: number,
+  read: { says: number; whyWrong: boolean; factWrong: boolean; note: string },
+): string[] {
+  const note = read.note.trim() ? ` — ${read.note.trim()}` : "";
+  const issues: string[] = [];
+  if (!answer && read.says !== 1)
+    issues.push(`해설이 모범 답과 어긋납니다${note}`);
+  if (answer && read.says !== answer)
+    issues.push(
+      `해설이 ${read.says ? `${read.says}번을 정답으로 말합니다` : "어느 보기도 정답으로 말하지 않습니다"}(정답은 ${answer}번)${note}`,
+    );
+  if (read.whyWrong) issues.push(`오답의 까닭이 다른 보기를 말합니다${note}`);
+  if (read.factWrong)
+    issues.push(`해설이나 오답의 까닭에 글과 다른 말이 있습니다${note}`);
+  return issues;
+}
+
 export const REVIEW_KINDS = {
   fact: "사실",
   explanation: "해설",

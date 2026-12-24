@@ -1,5 +1,5 @@
 /**
- * 지문 엔진을 돌린다 — 글감 → 쓰기(claude) → 기계 검사 → 답을 안 보고 풀기(다른 모델) → 답을 보고 검수 → 고쳐 쓰기.
+ * 지문 엔진을 돌린다 — 글감 → 쓰기(claude) → 기계 검사(도표는 그려 본다) → 답을 안 보고 풀기(다른 모델) · 답을 보고 검수 · 해설만 보기 → 고쳐 쓰기.
  * 모두 구독 CLI 라 값이 들지 않는다. 한도에 닿으면 멈추고 다른 길로 가지 않는다(종료 코드 3).
  *
  *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--jobs 4] [--only 고1-1-07,…] [--notes 파일]
@@ -21,6 +21,7 @@ import path from "node:path";
 import { z } from "zod";
 import {
   checkUnit,
+  drawIssues,
   GRAM,
   type CheckContext,
 } from "../../src/lib/english/passage-engine/check";
@@ -38,6 +39,9 @@ import {
   type UnitSlot,
 } from "../../src/lib/english/passage-engine/plan";
 import {
+  EXPLAIN_SCHEMA,
+  explainIssues,
+  explainPrompt,
   fixPrompt,
   PASSAGE_PROMPT_VERSION,
   REVIEW_KINDS,
@@ -57,6 +61,7 @@ import {
   typeSpec,
   type PassageGrade,
 } from "../../src/lib/english/passage-engine/types";
+import { renderFigureSpec } from "../../src/lib/figure/renderFigureSpec";
 import {
   CliPool,
   jsonFrom,
@@ -146,6 +151,18 @@ const solvedSchema = z.object({
       alsoRight: z.string(),
       withoutText: z.string(),
       awkward: z.string(),
+    }),
+  ),
+});
+const explainedSchema = z.object({
+  items: z.array(
+    z.object({
+      unit: z.string(),
+      q: z.number(),
+      says: z.number(),
+      whyWrong: z.boolean(),
+      factWrong: z.boolean(),
+      note: z.string(),
     }),
   ),
 });
@@ -257,7 +274,10 @@ export class BatchRun {
         : { success: false as const, error: patch!.error };
     const next = parsed.success ? parsed.data : draft;
     const issues = parsed.success
-      ? checkUnit(slot, parsed.data, this.context(slot.id))
+      ? [
+          ...checkUnit(slot, parsed.data, this.context(slot.id)),
+          ...(await drawIssues(parsed.data, renderFigureSpec)),
+        ]
       : [
           ...record.issues,
           `꼴이 맞지 않습니다: ${parsed.error.issues
@@ -278,20 +298,23 @@ export class BatchRun {
     return done;
   }
 
-  /** 답을 안 보고 풀기와 답을 보고 검수하기 — 서로 모르게 따로 부른다. */
+  /** 답을 안 보고 풀기 · 답을 보고 검수하기 · 해설만 보기 — 서로 모르게 따로 부른다. */
   private async judge(batch: UnitRecord[]): Promise<void> {
     const units = batch.map(({ slot, draft }) => ({ slot, draft: draft! }));
-    const [solved, reviewed] = await Promise.all([
+    const complete = (label: string, items: { unit: string; q: number }[]) => {
+      for (const { slot } of units)
+        for (const { q } of slot.questions)
+          if (!items.some((i) => i.unit === slot.id && i.q === q))
+            throw new Error(`${label}에 빠진 문항 ${slot.id} ${q}`);
+    };
+    const [solved, reviewed, explained] = await Promise.all([
       patiently("풀이", async () => {
         const { text, by } = await this.pool.judge(
           solverPrompt(units),
           SOLVER_SCHEMA,
         );
         const { items } = solvedSchema.parse(JSON.parse(text));
-        for (const { slot } of units)
-          for (const { q } of slot.questions)
-            if (!items.some((i) => i.unit === slot.id && i.q === q))
-              throw new Error(`풀이에 빠진 문항 ${slot.id} ${q}`);
+        complete("풀이", items);
         return { items, by };
       }),
       patiently("검수", async () =>
@@ -304,6 +327,15 @@ export class BatchRun {
           ),
         ),
       ),
+      patiently("해설", async () => {
+        const { text } = await this.pool.judge(
+          explainPrompt(units),
+          EXPLAIN_SCHEMA,
+        );
+        const { items } = explainedSchema.parse(JSON.parse(text));
+        complete("해설", items);
+        return items;
+      }),
     ]);
     for (const record of batch) {
       const { slot } = record;
@@ -331,6 +363,9 @@ export class BatchRun {
         say("다른 보기도 답이 될 수 있습니다", item.alsoRight);
         say("글을 읽지 않고도 답을 짐작합니다", item.withoutText);
         say("영어가 어색합니다", item.awkward);
+        const read = explained.find((i) => i.unit === slot.id && i.q === q)!;
+        for (const issue of explainIssues(answer, read))
+          issues.push(`${name}: ${issue}`);
       }
       for (const item of reviewed.items)
         if (item.unit === slot.id)

@@ -80,11 +80,18 @@ async function unitHtml(record: UnitRecord): Promise<string> {
     const size = measured.questions.find((one) => one.q === q)!;
     const isMark = spec.shape === "mark";
     const marks = marksOf(draft, q);
-    const why = written.distractors
+    const nameOf = (n: number | null) =>
+      isMark ? markName(slot, draft, q, n ?? 0) : "";
+    const why = [...written.distractors]
+      .sort(
+        (a, b) =>
+          question.marks.indexOf(nameOf(a.n)) -
+          question.marks.indexOf(nameOf(b.n)),
+      )
       .map(({ n, text, kind, why: reason }) => {
         const said =
           text ?? marks.find(({ key }) => key === String(n))?.shown ?? "";
-        const name = said || `${markName(slot, draft, q, n ?? 0)} 자리`;
+        const name = isMark ? `${nameOf(n)} ${said || "자리"}` : said;
         return `<li><q>${esc(name.length > 70 ? `${name.slice(0, 68)}…` : name)}</q> ${esc(reason)}${kind === "fits" ? "" : ` <i>${esc(DISTRACTOR_KINDS[kind])}</i>`}</li>`;
       })
       .join("");

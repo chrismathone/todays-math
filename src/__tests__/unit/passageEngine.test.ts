@@ -4,6 +4,7 @@ import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { englishTokens } from "@/lib/english/text/words";
 import {
   checkUnit,
+  drawIssues,
   pairLeaks,
   loneJoiner,
   hasPhrase,
@@ -33,6 +34,8 @@ import {
 } from "@/lib/english/passage-engine/plan";
 import {
   blindPrompt,
+  explainIssues,
+  explainPrompt,
   reviewPrompt,
   solverPrompt,
   writerPrompt,
@@ -106,11 +109,40 @@ describe("배정표", () => {
   it("익힐 낱말은 한 바퀴를 돌 때까지 되풀이되지 않고 숙어는 목록에서 온다", () => {
     const units = [1, 2].flatMap((batch) => planBatch("고1", batch));
     const words = units.flatMap((u) => u.targetWords);
-    expect(new Set(words).size).toBe(words.length);
+    // 목록이 천여 개라 두 묶음(1,064칸)이면 한 바퀴를 조금 넘는다.
+    const lap = new Set(words).size;
+    expect(lap).toBeGreaterThan(1000);
+    expect(new Set(words.slice(0, lap)).size).toBe(lap);
     for (const word of ["which", "while", "beer", "let"])
       expect(words).not.toContain(word);
     for (const { targetPhrases } of units)
       for (const phrase of targetPhrases) expect(PHRASES).toContain(phrase);
+  });
+  it("이미 배운 쉬운 말은 익힐 낱말 · 숙어로 주지 않는다", () => {
+    for (const grade of PASSAGE_GRADES) {
+      const units = Array.from({ length: 8 }, (_, i) =>
+        planBatch(grade, i + 1),
+      ).flat();
+      const given = new Set(
+        units.flatMap((u) => [...u.targetWords, ...u.targetPhrases]),
+      );
+      for (const easy of ["frog", "hungry", "airport", "at home", "each other"])
+        expect(given.has(easy), `${grade} ${easy}`).toBe(false);
+      for (const kept of ["take advantage of", "account for"])
+        expect(given.has(kept), `${grade} ${kept}`).toBe(true);
+    }
+  });
+  it("도표의 종류를 나눠 한 묶음에 막대와 꺾은선이 함께 있다", () => {
+    const kinds = [1, 2, 3, 4].map((batch) =>
+      planBatch("고1", batch)
+        .filter((s) => s.textType === "chart")
+        .map(({ manner }) => manner.find((m) => m.startsWith("도표: "))!),
+    );
+    for (const batch of kinds) {
+      expect(batch.some((kind) => kind.includes("multiLineChart"))).toBe(true);
+      expect(batch.some((kind) => kind.includes("groupedBarChart"))).toBe(true);
+    }
+    expect(new Set(kinds.flat()).size).toBe(4);
   });
   it("사람 이름은 한 묶음에서 두 번까지만 돈다", () => {
     const count = new Map<string, number>();
@@ -594,6 +626,30 @@ describe("기계 검사", () => {
     expect(say("6–9 a.m.")).toContain("도표 이름의 «a.m.»");
     // 글에는 시험지처럼 a.m. 을 그대로 쓴다.
     expect(say("6–9 AM")).not.toContain("도표 이름의 «");
+    // 홀로 선 a 도 변수처럼 기운다 — «Wear a Helmet»
+    expect(say("Wear a Helmet")).toContain("도표 이름의 «a»");
+    expect(say("Wearing Helmets")).not.toContain("도표 이름의 «");
+  });
+  it("도표는 엔진으로 그려 보고, 그리지 못하면 까닭을 돌려준다", async () => {
+    const draft = draftOf(originalOf(HABIT), [question(1)]);
+    const refuse = async () => ({ ok: false as const, error: "값이 겹칩니다" });
+    const drawn = { ...draft, chart: { kind: "multiLineChart" } };
+    expect((await drawIssues(drawn, refuse))[0]).toContain("값이 겹칩니다");
+    expect(await drawIssues(drawn, async () => ({ ok: true }))).toEqual([]);
+    expect(await drawIssues(draft, refuse)).toEqual([]);
+  });
+  it("도표가 배정한 종류 · 방향과 다르면 막는다", () => {
+    const slot = slotFor([{ q: 1, type: "chart", level: "mid", answer: 1 }], {
+      textType: "chart",
+      manner: ['도표: 가로 막대(groupedBarChart, "orient":"horizontal")'],
+    });
+    const told = (chart: Record<string, unknown>) =>
+      issues(slot, { ...draftOf(originalOf(HABIT), [question(1)]), chart });
+    expect(told({ kind: "multiLineChart" })).toContain("배정한 도표");
+    expect(told({ kind: "groupedBarChart" })).toContain("배정한 도표");
+    expect(
+      told({ kind: "groupedBarChart", orient: "horizontal" }),
+    ).not.toContain("배정한 도표");
   });
   it("이야기의 한국어 보기에는 사람 이름을 영어 그대로 적는다", () => {
     const say = (name: string) =>
@@ -774,5 +830,26 @@ describe("지시문", () => {
     expect(blind).not.toContain("becomes");
     expect(blind).not.toContain("처음에는 애가");
     expect(reviewPrompt(units)).toContain("처음에는 애가");
+  });
+  it("해설만 보는 이에게 해설은 주고 정답 번호는 주지 않는다", () => {
+    const asked = explainPrompt([{ slot: grammarSlot, draft: grammarDraft }]);
+    expect(asked).toContain("처음에는 애가");
+    expect(asked).not.toMatch(/정답: |정답은 \d/);
+  });
+  it("해설이 다른 보기를 정답이라 하거나 글과 다르면 짚는다", () => {
+    const fine = { says: 3, whyWrong: false, factWrong: false, note: "" };
+    expect(explainIssues(3, fine)).toEqual([]);
+    expect(explainIssues(0, { ...fine, says: 1 })).toEqual([]);
+    expect(explainIssues(2, fine)[0]).toContain("3번을 정답으로");
+    expect(explainIssues(2, { ...fine, says: 0 })[0]).toContain("어느 보기도");
+    expect(explainIssues(0, { ...fine, says: 0 })[0]).toContain("모범 답");
+    expect(
+      explainIssues(3, {
+        ...fine,
+        whyWrong: true,
+        factWrong: true,
+        note: "ㄱ",
+      }),
+    ).toHaveLength(2);
   });
 });
