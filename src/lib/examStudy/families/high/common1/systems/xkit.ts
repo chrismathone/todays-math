@@ -153,10 +153,11 @@ export function keepAll<M extends Record<string, unknown>>(more: M, keep: Keep, 
   ) as M;
 }
 export function keepSpecs<S extends { key: string; more?: unknown }>(specs: readonly S[], keep: Keep, lesson: string): S[] {
-  return specs.map((s) => {
-    if (!s.more) return s;
+  return specs.flatMap((s) => {
+    if (!s.more) return [s];
     const rows = rowsOf(keep, s.key, lesson);
-    return { ...s, more: { ...(s.more as object), each: () => rows, count: rows.length } };
+    // 새 구조의 표가 비면(검토 뒤 모두 뺌) 그 유형을 내지 않는다 — 공개 문항이 없어 빈 유형이 된다.
+    return rows.length ? [{ ...s, more: { ...(s.more as object), each: () => rows, count: rows.length } }] : [];
   });
 }
 

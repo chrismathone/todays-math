@@ -34,11 +34,12 @@ const keys =
 /** 괄호가 필요한 음수 */
 const par = (v: N) => (v < 0 ? `(${v})` : `${v}`);
 
-/* ── 심화하 단답형: x²-y²과 xy ── */
+/* ── 응용 단답형: x²-y²과 xy ── */
 const squaresDiff = spec({
   key: "positive-x-pair-from-difference-of-squares-and-product",
   format: "단답형",
-  difficulty: "심화하",
+  // 검토 12-24: 새 유형은 응용으로 옮긴다.
+  difficulty: "응용",
   title: "x²-y²과 xy의 값으로 x²+y²을 먼저 구하여 푸는 연립방정식",
   ability: "reasoning",
   plan: "(x²+y²)²=(x²-y²)²+4x²y²으로 x²+y²의 값을 구하고(음수인 값은 버린다), 첫째 식과 더하고 빼서 x², y²을 얻은 뒤 xy의 부호로 x, y의 부호를 짝짓는다.",
@@ -181,11 +182,31 @@ const twoSymmetric = spec({
   },
 });
 
-/* ── 응용 객관식: 상수항을 없애 x:y를 정하고 한 경우를 버리기 ── */
+/**
+ * 상수항의 부호가 달라 첫째 식에 곱하는 수가 음수일 때(«양변에 $-2$를 곱하여 빼면»)는 더하는 글로 쓴다(검토 126 ~ 130).
+ * |mf|·Q1 + mg·Q2 = |mf|c1 + mg·c2 = 0 이다.
+ */
+function addCut(Q1: readonly N[], Q2: readonly N[], mf: N, mg: N, H: readonly N[]): string {
+  const f = -mf;
+  const sum = [0, 1, 2].map((i) => f * Q1[i] + mg * Q2[i]);
+  const how =
+    f === 1 && mg === 1
+      ? "두 식을 더하면"
+      : f === 1
+        ? `둘째 식의 양변에 $${mg}$를 곱하여 첫째 식에 더하면`
+        : mg === 1
+          ? `첫째 식의 양변에 $${f}$를 곱하여 둘째 식에 더하면`
+          : `첫째 식의 양변에 $${f}$를, 둘째 식의 양변에 $${mg}$를 곱하여 더하면`;
+  const same = sum.every((v, i) => v === H[i]);
+  return `${how} $${xy([...sum, 0, 0, 0])}=0$${same ? "" : `, 곧 $${xy([...H, 0, 0, 0])}=0$`}`;
+}
+
+/* ── 기본 객관식: 상수항을 없애 x:y를 정하고 한 경우를 버리기 ── */
 const ratioSquares: HighSpec = spec({
   key: "square-sum-of-real-pairs-after-cancelling-constants",
   format: "객관식",
-  difficulty: "응용",
+  // 검토 12-24: 한 번 빼고 한 경우를 버리는 것뿐이라 응용보다 쉽다 — 기본으로 옮긴다.
+  difficulty: "기본",
   title: "상수항을 없앤 식으로 x를 y의 식으로 나타내고, 실수인 해가 없는 경우를 버려 구한 x²+y²",
   ability: "reasoning",
   plan: "두 식의 상수항을 없애 인수분해하여 x=ay의 두 경우를 얻고, 각 경우를 한 식에 대입하여 y²의 값이 음수인 경우를 버린 뒤 x²+y²=(a²+1)y²을 계산한다.",
@@ -243,24 +264,30 @@ const ratioSquares: HighSpec = spec({
     need(c1 / Kb < 0, "다른 경우에도 실수인 해가 있습니다.");
     const ans = (a * a + 1) * t * t;
     const bad = c1 / Kb;
+    // 검토 126 ~ 130: x²+y² 은 음수일 수 없어 음수인 보기는 풀지 않고 지워진다 — 양수인 값만 보기로 쓴다.
     const slip = [
       [t * t, "$y^2$의 값을 $x^2+y^2$의 값으로 썼다."],
       [a * a * t * t, "$x^2$의 값을 $x^2+y^2$의 값으로 썼다."],
       [(b * b + 1) * bad, `$y^2$이 음수인 경우 $${lineT(b)}$를 버리지 않고 그 경우의 값을 구했다.`],
       [ans + (b * b + 1) * bad, "실수인 해가 없는 경우까지 두 경우의 값을 더했다."],
-      [(a * a - 1) * t * t, "$x^2+y^2$을 $(a^2-1)y^2$으로 계산했다."],
+      [(a * a - 1) * t * t, "$x^2+y^2$ 대신 $x^2-y^2$의 값을 구했다."],
       [2 * a * t * t, "$x^2+y^2$ 대신 $2xy$의 값을 구했다."],
       [(a + 1) * (a + 1) * t * t, "$x^2+y^2$ 대신 $(x+y)^2$의 값을 구했다."],
       [(a - 1) * (a - 1) * t * t, "$x^2+y^2$ 대신 $(x-y)^2$의 값을 구했다."],
       [2 * ans, "실수인 해 두 쌍의 $x^2+y^2$의 값을 더했다."],
       [c1, "첫째 식의 우변을 $x^2+y^2$의 값으로 보았다."],
-    ].filter(([w]) => Number.isInteger(w as N)) as [N, string][];
+      [c2, "둘째 식의 우변을 $x^2+y^2$의 값으로 보았다."],
+      [
+        -(b * b + 1) * bad,
+        `$${lineT(b)}$인 경우의 $y^2=${ft(bad)}$을 $y^2=${ft(-bad)}$로 잘못 보아 그 경우의 값을 구했다.`,
+      ],
+    ].filter(([w]) => Number.isInteger(w as N) && (w as N) > 0) as [N, string][];
     return {
       branch: b > 0 ? "버리는 경우의 x:y가 양수" : "버리는 경우의 x:y가 음수",
       slots,
       answer: `$${ans}$`,
       steps: [
-        `${cut.text}이다.`,
+        `${cut.mf < 0 ? addCut(Q1, Q2, cut.mf, cut.mg, cut.H) : cut.text}이다.`,
         `좌변을 인수분해하면 $(${lf(cut.lines[0])})(${lf(cut.lines[1])})=0$이므로 $${lineT(cut.lines[0])}$ 또는 $${lineT(cut.lines[1])}$이다.`,
         `$${lineT(b)}$를 첫째 식에 대입하면 ${homoInto(Q1, b, c1)}이고, $y^2$이 음수이므로 실수인 해가 없다.`,
         `$${lineT(a)}$를 첫째 식에 대입하면 ${homoInto(Q1, a, c1)}이므로 $x^2=${times1(a * a, "y^2")}=${a * a * t * t}$이다.`,

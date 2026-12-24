@@ -16,21 +16,26 @@
  * - two-digit-number-from-digit-squares-and-product: 공개 다섯이 «두 숫자의 차가 2 이상» 셋 · «차가 1» 둘이다.
  *   차가 1인 새 조건은 고르는 단계(지면 검사)에서 모두 빠져, 늘린 문항이 모두 한 갈래가 되어 갈래 상한(절반)을 넘는다.
  */
-import { seat } from "../../more";
-import { more, type HighExpansion, type HighSpec } from "../../spec";
+import { remark, rewrong, seat } from "../../more";
+import { more, type HighCase, type HighExpansion, type HighSpec } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
-import { xy } from "./kit";
-import { applied21, atQ, basics21 } from "./s21a";
+import { ft, linT, xy } from "./kit";
+import { applied21, atQ, basics21, noConstant } from "./s21a";
+import { kOf, lineT } from "./s20a";
 import { deep21 } from "./s21b";
 import { top21 } from "./s21c";
-import { familyKey, keys, lonePair, slotKey, steady, systemKey } from "./xkit";
+import { familyKey, keepAll, keepSpecs, keys, lonePair, retextBy, slotKey, steady, systemKey } from "./xkit";
+import { KEEP } from "./x21keep";
 import { x21Extra } from "./x21extra";
-import { x21Mix } from "./x21mix";
+import { cancelConstantsDirect, cancelConstantsSlips, cancelSquaresSlips, legsSlip, movingLineSlip, otherPairSlip } from "./x21slips";
 
 type N = number;
 const pick = <T>(list: readonly T[], salt: string, cap = 1500): T[] => spread(list, salt).slice(0, cap);
 const seated = <T extends unknown[]>(list: readonly T[]) => list.map((a) => [...a, seat(a)] as [...T, N]);
 const gcd = (a: N, b: N): N => (b ? gcd(b, a % b) : Math.abs(a));
+/** 채점 기준 at(문단 차례)의 허용 풀이 뒤에 글을 붙인다 */
+const addAlt = (item: HighCase, at: N, extra: string): HighCase =>
+  remark(item, at, 2, `${(item.steps[at] as readonly string[])[2]} ${extra}`);
 const S21 = [...basics21, ...applied21, ...deep21, ...top21];
 const spec = (key: string): HighSpec => {
   const s = S21.find((x) => x.key === key);
@@ -113,7 +118,7 @@ const forms3 = (as: readonly N[], bs: readonly N[], cs: readonly N[]) =>
 
 export const x21: HighExpansion = {
   lesson: "HC10221",
-  more: {
+  more: keepAll({
     /* ── 기본 ── */
     "sum-of-coordinates-after-cancelling-squares": more<[N, N, N, N, N, N, N, N]>({
       domain: "이차항 x²+Bxy+Cy²의 B는 -3~3, C는 ±1~3, 일차식 y=mx+k의 m, k는 ±1~3, 공약수 t는 1~3, 두 해의 x는 -4~5",
@@ -211,6 +216,12 @@ export const x21: HighExpansion = {
                     }
         return wide("all-pairs-after-cancelling-squares", out as [N, N, N, N, N, N, N, N, N][], "cancel-squares-all");
       },
+      // 검토 23 · 재검토: 흔한 오류 셋을 끝까지 따라가 실수인 다른 해에 이르는 것으로 고르고, 얻은 식을 적는다(`x21slips.ts`).
+      test: (...a) => !cancelSquaresSlips(...a) && "흔한 오류가 실수인 다른 해에 이르지 않음",
+      patch: (item, ...a) => {
+        const s = cancelSquaresSlips(...a);
+        return s ? remark(remark(remark(item, 1, 3, s.one.text), 2, 3, s.two.text), 3, 3, s.three.text) : item;
+      },
       same: bySlots("all-pairs-after-cancelling-squares"),
       count: 5,
     }),
@@ -291,6 +302,8 @@ export const x21: HighExpansion = {
           ),
           "scaling-product-y",
         ),
+      // 검토 53: «y₁y₂=0/5=0» 처럼 0 의 분수를 쓰지 않는다.
+      patch: (item) => retextBy(item, /=\\dfrac\{0\}\{\d+\}=0\$/g, () => "=0$"),
       same: bySlots("product-of-y-after-scaling-to-cancel-squares"),
       count: 5,
     }),
@@ -326,6 +339,17 @@ export const x21: HighExpansion = {
           ),
           "cancel-constants-all",
         ),
+      // 검토 55(내용 56): 기준 1 · 2 의 흔한 오류를 실수인 다른 해에 이르는 것으로 고르고 얻은 식을 적는다. 검토 55 · 59(내용 56 · 55):
+      // 두 식을 바로 빼는 길을 기준 1 ~ 3 의 허용 풀이에 이어 적는다(`x21slips.ts`).
+      test: (...a) => !cancelConstantsSlips(...a) && "흔한 오류가 실수인 다른 해에 이르지 않음",
+      patch: (item, ...a) => {
+        const s = cancelConstantsSlips(...a);
+        if (!s) return item;
+        let out = remark(remark(item, 1, 3, s.one.text), 2, 3, s.two.text);
+        const direct = cancelConstantsDirect(...a);
+        if (direct) direct.forEach((t, i) => (out = addAlt(out, i + 1, t)));
+        return out;
+      },
       same: bySlots("all-pairs-after-cancelling-constants"),
       count: 5,
     }),
@@ -356,6 +380,13 @@ export const x21: HighExpansion = {
           ),
         ),
       audit: lone("count-of-integer-constants-for-real-pairs"),
+      // 검토 70 ① · 71 ②(내용 73 · 69): «(x+y)²−xy 로 잘못 바꾸어» 만으로는 보기의 값이 정해지지 않는다 — 이어진 계산까지 적는다.
+      patch: (item, a, b, c, d) =>
+        rewrong(
+          item,
+          "$x^2+y^2=(x+y)^2-xy$로 잘못 바꾸어 계산했다.",
+          `$x^2+y^2=(x+y)^2-xy$로 잘못 바꾸어 $(x+y)^2=${linT(a + c, b + d, "k")}$로 놓고, $(x-y)^2=(x+y)^2-4xy=${linT(a - 3 * c, b - 3 * d, "k")}$로 이어 계산했다.`,
+        ),
       same: byFamily("count-of-integer-constants-for-real-pairs"),
       count: 5,
     }),
@@ -385,6 +416,22 @@ export const x21: HighExpansion = {
           400,
         ),
       audit: lone("constant-for-single-pair-after-cancelling-squares"),
+      // 검토 64 ~ 68: 서로 다른 두 근의 부호가 같은 경우를 말하지 않았다 — 판별식이 양수이고 상수항이 양수인 범위에서 두 근의 합의
+      // 부호로 양수인 근의 개수를 적는다. 검토 68(내용 67): 빼서 얻은 식이 y=-5 그대로면 «곧 y=-5» 를 되풀이하지 않는다.
+      patch: (item, Q, d1, _e1, c1, d2, e2, c2) => {
+        const [A, B, C] = Q as N[];
+        const [al, m0] = [d1 - d2, c1 - c2];
+        const L = A - B * al + C * al * al;
+        const b = (B - 2 * C * al) * m0 + d2 - e2 * al;
+        const c0 = C * m0 * m0 + e2 * m0 - c2;
+        const kD = c0 - (b * b) / (4 * L);
+        const sum = -b / L;
+        const same = `또 $${ft(kD)}<k<${c0}$이면 두 근의 부호가 같고, 두 근의 합 $${ft(sum)}$이 ${
+          sum > 0 ? "양수이므로 양수인 근이 두 개이다" : "음수이므로 양수인 근이 없다"
+        }.`;
+        const out = retextBy(item, /이므로 양수인 근이 (하나이다|없다)\.$/, (all) => `${all} ${same}`);
+        return retextBy(out, /\$y=(-?\d+)\$, 곧 \$y=(-?\d+)\$/g, (all, u, v) => (u === v ? `$y=${u}$` : all));
+      },
       same: byFamily("constant-for-single-pair-after-cancelling-squares"),
       count: 5,
     }),
@@ -448,6 +495,20 @@ export const x21: HighExpansion = {
           systemKey([`${xy([...Q, a, p, 0])}=${Q0 + a * x0 + p * y0}`, `${xy([...Q, q, b, 0])}=${Q0 + q * x0 + b * y0}`]),
         ];
       }),
+      // 검토 88 ~ 92(내용 92 ~ 96): 기준 3 의 흔한 오류를 둘째 식에 넣어 실근이 나오는 것으로(`otherPairSlip`). 일차식이 y=(수)이면
+      // «x 에 대하여 풀어» 는 할 수 없는 풀이라 빼고, «x(-1)» · «0×3-1» 같은 틀의 군더더기와 «y=1, 곧 y=1» 의 되풀이를 걷는다.
+      test: (...a) => !otherPairSlip(...a) && "흔한 오류가 실수인 다른 해에 이르지 않음",
+      patch: (item, Q, x0, y0, a, p, q, b) => {
+        const s = otherPairSlip(Q, x0, y0, a, p, q, b);
+        let out = s ? remark(item, 3, 3, s.text) : item;
+        out = retextBy(out, /\$y=(-?\d+)\$, 곧 \$y=(-?\d+)\$/g, (all, u, v) => (u === v ? `$y=${u}$` : all));
+        if (a - q !== 0) return out;
+        // 빼서 얻은 일차식이 y=(수)
+        out = remark(out, 3, 2, "얻은 $y$의 값을 첫째 식에 대입해도 같은 해를 얻는다.");
+        out = retextBy(out, / 일차식을 \$x\$에 대하여 풀었으면 [^.]*\.$/, () => "");
+        out = retextBy(out, /^이것을 둘째 식에 대입하면 \$[^$]*\$이다\.$/, () => "이 $y$의 값을 둘째 식에 대입한다.");
+        return retextBy(out, /\$y=0\\times \(?-?\d+\)?(?:[+-]\d+)?=(-?\d+)\$이므로/g, (_all, v) => `$y=${v}$이므로`);
+      },
       count: 5,
     }),
     "three-real-pairs-with-equal-coordinates": more<[N, N, N]>({
@@ -486,6 +547,22 @@ export const x21: HighExpansion = {
           "signed-x-scaling",
         ),
       audit: lone("sum-for-real-pair-with-signed-x-after-scaling-constants"),
+      // 검토 96 ③(내용 101): «y² 의 값을 y 의 값으로» 를 적힌 대로 읽으면 y=1/4 에서 x>0 이 되어 보기의 값이 안 나온다 —
+      // 고른 경우와 부호를 적는다(보기의 값은 그대로).
+      patch: (item, Q1, c1, Q2, c2, px) => {
+        const cut = noConstant(Q1 as N[], c1 as N, Q2 as N[], c2 as N);
+        const cs = cut.lines.map((t) => {
+          const y2 = (c1 as N) / kOf(Q1 as N[], t);
+          return { t, y2, v: (t + 1) * Math.sign(t * (px as N)) * Math.sqrt(y2) };
+        });
+        const pick = Math.abs(cs[0].v) < Math.abs(cs[1].v) ? cs[0] : cs[1];
+        const yw = Math.sign(pick.t * (px as N)) * pick.y2;
+        return rewrong(
+          item,
+          "$y^2$의 값을 $y$의 값으로 썼다.",
+          `$${lineT(pick.t)}$인 경우에서 $y^2=${ft(pick.y2)}$을 $y=${ft(yw)}$로 잘못 구하여 $x+y=${ft((pick.t + 1) * yw)}$를 얻었다.`,
+        );
+      },
       same: bySlots("sum-for-real-pair-with-signed-x-after-scaling-constants"),
       count: 5,
     }),
@@ -534,6 +611,14 @@ export const x21: HighExpansion = {
           "diagonal-lengthening",
         ),
       same: keys((d: N, a: N, S: N) => [`dl:${reduceLen([d, a], [S])}`]),
+      // 검토 106 ~ 110: «한 근은 양수, 다른 한 근은 음수이다. 따라서 x>0, y>0» 은 바로 따라 나오지 않는다(x 가 음의 근이면
+      // x<0, y<0) — 어느 근을 x 로 놓는지 적는다.
+      patch: (item) =>
+        retextBy(
+          item,
+          /따라서 \$x>0\$, \$y>0\$이고,/g,
+          () => "양수인 근을 $x$, 음수인 근을 $-y$로 놓으면 $x>0$, $y>0$이고(반대로 놓으면 $x<0$, $y<0$이라 길이가 될 수 없다),",
+        ),
       count: 5,
     }),
     "sum-of-constants-for-exactly-two-real-pairs": more<[N, N, N, N]>({
@@ -567,6 +652,13 @@ export const x21: HighExpansion = {
         ),
       audit: firm("range-of-constant-for-four-real-pairs"),
       same: byFamily("range-of-constant-for-four-real-pairs"),
+      // 검토 121 ~ 125: 판별식 u²-4v>0 만으로는 u²>0 이 빠진다(121 에서 k≤0 이 들어온다).
+      patch: (item) =>
+        retextBy(
+          item,
+          /\$u\^2-4v\$를 판별식으로 보고 서로 다른 두 실근을 가질 조건으로 따져도 된다\./g,
+          () => "$u^2-4v$를 판별식으로 보고 서로 다른 두 실근을 가질 조건으로 따져도 된다. 이때 $u^2>0$(곧 $u\\ne 0$)인 조건도 함께 따져야 한다.",
+        ),
       count: 5,
     }),
     "legs-of-right-triangle-from-perimeter-and-area": more<[N, N]>({
@@ -580,6 +672,20 @@ export const x21: HighExpansion = {
           "perimeter-area-legs",
         ),
       same: keys((c: N, s: N) => [`lp:${reduceLen([c + s], [(s * s - c * c) / 4])}`]),
+      // 검토 116 ~ 120: 기준 1 의 대안 «빗변을 문자로 두지 않고 … z 를 나타내도» 는 앞뒤가 어긋났고, x+y 를 바로 구한 풀이는 기준 2 에서
+      // 볼 것이 없었다. 기준 2 의 흔한 오류는 끝까지 가 실수인 두 직각변이 나오는 것으로(`legsSlip`).
+      test: (c, s) => !legsSlip(c, s) && "흔한 오류가 실수인 다른 답에 이르지 않음",
+      patch: (item, c, s) => {
+        const [L, S] = [c + s, (s * s - c * c) / 4];
+        let out = remark(item, 1, 2, `빗변을 $${L}-(x+y)$로 나타내어 $x+y$를 한 문자로 놓아도 된다.`);
+        out = addAlt(
+          out,
+          2,
+          `$x+y=u$로 놓고 $(${L}-u)^2=u^2-${4 * S}$에서 $u=${s}$를 바로 구해도 된다(이 길이면 다음 기준의 $x+y$도 함께 얻는다).`,
+        );
+        const slip = legsSlip(c, s);
+        return slip ? remark(out, 2, 3, slip.text) : out;
+      },
       count: 5,
     }),
     /* ── 심화상 ── */
@@ -671,6 +777,12 @@ export const x21: HighExpansion = {
           "digit-reversal",
         ),
       same: keys((a: N, b: N) => [`dr:${a},${b}`]),
+      // 검토 136 · 138 · 140: 일의 자리가 0 인 수(80)의 바꾼 수 08 을 8 로 본다는 말과 차의 확인이 없었다.
+      patch: (item) =>
+        retextBy(item, /\$y=0\$이므로 이 수는 \$(\d+)\$이고,/g, (_all, v) => {
+          const [N, x] = [Number(v), Number(v) / 10];
+          return `$y=0$이므로 이 수는 $${N}$이고(바꾼 수 $0${x}$은 $${x}$로 보아 $${N}-${x}=${N - x}$이다),`;
+        }),
       count: 5,
     }),
     "constants-and-pairs-for-single-solution-with-moving-line": more<[N[], N, N, N, N]>({
@@ -690,6 +802,15 @@ export const x21: HighExpansion = {
           400,
         ),
       audit: firm("constants-and-pairs-for-single-solution-with-moving-line"),
+      // 검토 141: 기준 2 의 «(k+2)²=k²+4» 를 따라가면 실수인 k 가 없다 — 그럴 때만 끝까지 가는 오류로 바꾼다(`movingLineSlip`).
+      test: (...a) => {
+        const s = movingLineSlip(...a);
+        return !s.ok && !s.text && "기준 2 의 흔한 오류가 실수인 다른 k 에 이르지 않음";
+      },
+      patch: (item, ...a) => {
+        const s = movingLineSlip(...a);
+        return s.text ? remark(item, 2, 3, s.text) : item;
+      },
       same: byFamily("constants-and-pairs-for-single-solution-with-moving-line"),
       count: 5,
     }),
@@ -714,8 +835,8 @@ export const x21: HighExpansion = {
       // 밑면이 정사각형인 조건(대각선 20 이하)이 셋뿐이라 갈래 상한(절반)에 걸려 셋까지다.
       count: 3,
     }),
-  },
-  // 새 구조 뒤에 통합 유형 시범(앞 차시의 판단과 맞물리는 것 — x21mix.ts)
-  extra: [...x21Extra, ...x21Mix],
+  }, KEEP, "HC10221"),
+  // 검토 12-24: 통합 유형 시범(x21mix.ts)은 등록에서 뺐다 — 넉넉한 단원이라 겹치는 판단을 더 두지 않는다.
+  extra: keepSpecs(x21Extra, KEEP, "HC10221"),
   same: {},
 };
