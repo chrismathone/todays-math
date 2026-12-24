@@ -10,7 +10,7 @@
  */
 import { E, eq, int, need, plus, range, res, type Sum } from "../check";
 import { spec, type HighSpec, type Wrong } from "../spec";
-import { R, im, mul } from "./equations/check";
+import { R, mul } from "./equations/check";
 import { surd } from "./equations/kit";
 import { grid, span, spread } from "./grid";
 
@@ -49,15 +49,26 @@ function powerWrongs(m: number, n: number) {
       n % 2 ? surd([m ** Math.floor(n / 2), m], true) : `${m ** (n / 2)}`,
       `근호 안에서 먼저 거듭제곱하여 $\\sqrt{(-${m})^{${n}}}$으로 보았다.`,
     ],
-    [value(m, n - 1), "지수를 하나 적게 곱했다."],
-    [value(m, n + 1), "지수를 하나 많게 곱했다."],
+    [value(m, n - 1), `$\\sqrt{-${m}}$을 한 번 적게 곱했다.`],
+    [value(m, n + 1), `$\\sqrt{-${m}}$을 한 번 많게 곱했다.`],
   ];
   return distinct(right, list);
 }
+/** i^n을 구하는 까닭: n이 3이면 i²×i, 그보다 크면 i⁴=1로 묶는다(검토 49). */
+const powerOfI = (n: number) => {
+  const iv = ["1", "i", "-1", "-i"][n % 4];
+  const [q, u] = [Math.floor(n / 4), n % 4];
+  const block = q === 1 ? "i^4" : `(i^4)^{${q}}`;
+  const rest = u === 1 ? "i" : `i^{${u}}`;
+  return n === 3
+    ? `$i^{3}=i^2\\times i=-i$이다.`
+    : `$i^4=1$이고 $${n}=4\\times ${q}+${u}$이므로 $i^{${n}}=${block}\\times ${rest}=${iv}$이다.`;
+};
 const powerOfRoot = spec({
   key: "power-of-a-root-of-negative",
   format: "객관식",
-  difficulty: "심화하",
+  // 검토 46~49: √-m=√m·i로 바꾸어 거듭제곱하면 끝나고 경우 나누기가 없어 응용으로 옮겼다.
+  difficulty: "응용",
   title: "음수의 제곱근의 거듭제곱",
   ability: "calculation",
   plan: "음수의 제곱근을 √m·i로 바꾸어 (√m)^n과 i^n으로 나누어 계산한다.",
@@ -85,7 +96,6 @@ const powerOfRoot = spec({
   make(m: number, n: number) {
     const u = n % 4;
     const K = m ** Math.floor(n / 2);
-    const iv = ["1", "i", "-1", "-i"][u];
     return {
       branch: u === 1 ? "값의 허수부분이 양수" : "값의 허수부분이 음수",
       slots: [-m, n],
@@ -93,7 +103,7 @@ const powerOfRoot = spec({
       steps: [
         `$\\sqrt{-${m}}=\\sqrt{${m}}i$이므로 $(\\sqrt{-${m}})^{${n}}=(\\sqrt{${m}})^{${n}}\\times i^{${n}}$이다.`,
         `$(\\sqrt{${m}})^{${n}}=(\\sqrt{${m}})^{${n - 1}}\\times \\sqrt{${m}}=${n === 3 ? "" : `${m}^{${(n - 1) / 2}}\\sqrt{${m}}=`}${surd([K, m])}$이다.`,
-        `$${n}=4\\times ${Math.floor(n / 4)}+${u}$이므로 $i^{${n}}=${iv}$이다.`,
+        powerOfI(n),
         `따라서 구하는 값은 $${surd([K, m])}\\times ${u === 1 ? "i" : "(-i)"}=${value(m, n)}$이다.`,
       ],
       wrong: powerWrongs(m, n),
@@ -109,6 +119,14 @@ const powerOfRoot = spec({
 });
 
 /* ── 심화중 서술형: √(k-a)√(a-k)의 합 ── */
+/** 1부터 n까지의 합의 식. 넷까지는 모두 쓰고, 그보다 많으면 줄임표로 쓴다(검토 59 · 63~65). */
+export const sumText = (n: number) =>
+  n <= 4 ? span(1, n).join("+") : `1+2+\\cdots+${n}`;
+/** «k가 lo부터 hi까지일 때». 둘뿐이면 «lo, hi일 때»로 쓴다(검토 62). */
+const whenRange = (lo: number, hi: number) =>
+  hi - lo === 1
+    ? `$k$가 $${lo}$, $${hi}$일 때`
+    : `$k$가 $${lo}$부터 $${hi}$까지일 때`;
 const sumBelow = (a: number) => (a * (a - 1)) / 2;
 const sumAbove = (a: number, N: number) => ((N - a) * (N - a + 1)) / 2;
 const oppositeRootProducts = spec({
@@ -146,28 +164,29 @@ const oppositeRootProducts = spec({
         low > high ? "a보다 작은 쪽의 합이 큼" : "a보다 작은 쪽의 합이 작음",
       slots: [a, a, a, a, N, a, a, N],
       answer: `$${v}i$`,
+      // 검토 63~66: 만점 문장에서 «예를 들어 T₁»을 빼고, 가운데 항이 0임을 기준 3에서 본다. 한 번에 |k-a|i로
+      // 구하는 풀이와 항을 하나씩 더하는 풀이를 기준 1 · 2의 다른 풀이로 둔다.
       steps: [
-        `자연수 $k$에 대하여 $T_k=\\sqrt{k-${a}}\\sqrt{${a}-k}$라 하면 $S=T_1+T_2+\\cdots+T_{${N}}$이다. $k=${a}$이면 $T_k=0$이다.`,
+        `자연수 $k$에 대하여 $T_k=\\sqrt{k-${a}}\\sqrt{${a}-k}$라 하면 $S=T_1+T_2+\\cdots+T_{${N}}$이다.`,
         [
-          `$k$가 $${a}$보다 작으면 $k-${a}$가 음수이므로 $\\sqrt{k-${a}}=\\sqrt{${a}-k}i$이고, $T_k=(\\sqrt{${a}-k})^2i=(${a}-k)i$이다. 예를 들어 $T_{1}=${a - 1}i$이다.`,
-          `$k$가 $${a}$보다 작을 때 음수인 근호를 바르게 찾았다.`,
-          `$${a}-k=t$로 놓으면 $t$가 양수이므로 $\\sqrt{-t}\\sqrt{t}=\\sqrt{t}i\\times \\sqrt{t}=ti$로 구해도 된다.`,
-          `$k$가 $${a}$보다 작을 때 $T_k=-(${a}-k)$로 보았다.`,
+          `$k$가 $${a}$보다 작으면 $k-${a}$가 음수이므로 $\\sqrt{k-${a}}=\\sqrt{${a}-k}i$이고, $T_k=(\\sqrt{${a}-k})^2i=(${a}-k)i$이다. 따라서 ${whenRange(1, a - 1)}의 합은 $(${sumText(a - 1)})i=${low}i$이다.`,
+          `$k$가 $${a}$보다 작을 때 $T_k$는 바르게 구했으나 그 합을 잘못 구했다.`,
+          `두 근호 가운데 한 수만 음수이므로 $\\sqrt{k-${a}}\\sqrt{${a}-k}=\\sqrt{-(k-${a})^2}=|k-${a}|i$로 한 번에 구해도 되고, 항을 하나씩 계산하여 더해도 된다.`,
+          `두 근호를 모두 $\\sqrt{${a}-k}i$로 보아 $i^2=-1$을 곱해 $T_k=-(${a}-k)$로 보았다.`,
         ],
         [
-          `$k$가 $${a}$보다 크면 $${a}-k$가 음수이므로 $\\sqrt{${a}-k}=\\sqrt{k-${a}}i$이고, $T_k=(\\sqrt{k-${a}})^2i=(k-${a})i$이다. 예를 들어 $T_{${N}}=${N - a}i$이다.`,
-          `$k$가 $${a}$보다 클 때 음수인 근호를 바르게 찾았다.`,
-          `$k-${a}=t$로 놓으면 $t$가 양수이므로 $\\sqrt{t}\\sqrt{-t}=\\sqrt{t}\\times \\sqrt{t}i=ti$로 구해도 된다.`,
-          `$k$가 $${a}$보다 클 때 $T_k=-(k-${a})i$로 보았다.`,
+          `$k$가 $${a}$보다 크면 $${a}-k$가 음수이므로 $\\sqrt{${a}-k}=\\sqrt{k-${a}}i$이고, $T_k=(\\sqrt{k-${a}})^2i=(k-${a})i$이다. 따라서 ${whenRange(a + 1, N)}의 합은 $(${sumText(N - a)})i=${high}i$이다.`,
+          `$k$가 $${a}$보다 클 때 $T_k$는 바르게 구했으나 그 합을 잘못 구했다.`,
+          `두 근호 가운데 한 수만 음수이므로 $\\sqrt{k-${a}}\\sqrt{${a}-k}=|k-${a}|i$로 한 번에 구해도 되고, 항을 하나씩 계산하여 더해도 된다.`,
+          `두 근호를 모두 $\\sqrt{k-${a}}i$로 보아 $i^2=-1$을 곱해 $T_k=-(k-${a})$로 보았다.`,
         ],
-        `따라서 모든 $k$에 대하여 $T_k=|k-${a}|i$이다.`,
+        `곧 $k$가 $${a}$가 아니면 $T_k=|k-${a}|i$이다.`,
         [
-          `$k$가 $1$부터 $${a - 1}$까지일 때 $|k-${a}|$의 합은 $1+2+\\cdots+${a - 1}=${low}$이고, $k$가 $${a + 1}$부터 $${N}$까지일 때의 합은 $1+2+\\cdots+${N - a}=${high}$이다.`,
-          `두 범위 가운데 한 범위의 합을 바르게 구했다.`,
+          `$k=${a}$이면 두 근호 안이 모두 $0$이므로 가운데 항은 $T_{${a}}=0$이다. 그러므로 $S=(${low}+${high})i=${v}i$이다.`,
+          `두 범위의 합은 바르게 구했으나 가운데 항이 $0$임을 밝히지 않았다.`,
           `$|k-${a}|$의 값을 차례로 늘어놓아 더해도 된다.`,
           `한 범위의 합만 더했다.`,
         ],
-        `그러므로 $S=(${low}+${high})i=${v}i$이다.`,
       ],
     };
   },
@@ -182,12 +201,8 @@ const oppositeRootProducts = spec({
             .map(T)
             .reduce((s, t) => plus(s, t));
     const [low, high] = [part(1, a - 1), part(a + 1, int(N))];
-    return res(
-      plus(low, high),
-      eq("T_{1}", T(1)),
-      eq(`T_{${int(N)}}`, T(int(N))),
-      [int(im(low)), int(im(high))],
-    );
+    const S = plus(low, high);
+    return res(S, low, high, [eq(`T_{${a}}`, T(a)), S]);
   },
 });
 

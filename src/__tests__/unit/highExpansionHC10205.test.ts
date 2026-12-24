@@ -27,10 +27,10 @@ const CELLS = {
   "기본 객관식": 15,
   "기본 단답형": 20,
   "기본 서술형": 20,
-  "응용 객관식": 15,
-  "응용 단답형": 20,
+  "응용 객관식": 19,
+  "응용 단답형": 18,
   "응용 서술형": 15,
-  "심화하 객관식": 14,
+  "심화하 객관식": 10,
   "심화하 단답형": 13,
   "심화하 서술형": 10,
   "심화중 객관식": 10,
@@ -153,8 +153,8 @@ const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
       [/^\$i\^\{\d+\}\$의 부호를 반대로/, () => sc(-1, r)],
       [/^\$i\$를 빠뜨렸다/, () => [r[1], 0]],
       [/^근호 안에서 먼저 거듭제곱하여/, () => sqrtc(a ** n)],
-      [/^지수를 하나 적게/, () => pow(z, n - 1)],
-      [/^지수를 하나 많게/, () => pow(z, n + 1)],
+      [/^\$\\sqrt\{-\d+\}\$을 한 번 적게/, () => pow(z, n - 1)],
+      [/^\$\\sqrt\{-\d+\}\$을 한 번 많게/, () => pow(z, n + 1)],
     ];
   },
 };
@@ -221,6 +221,59 @@ describe("HC10205 확장 판", () => {
       }
     }
     expect(seen).toBeGreaterThan(40);
+    expect(bad).toEqual([]);
+  });
+  it("정답의 분수는 모두 기약분수다(검토 44)", () => {
+    const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+    const bad: string[] = [];
+    let seen = 0;
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries())
+        for (const m of d.answer.matchAll(
+          /\\dfrac\{(\d*)(?:\\sqrt\{\d+\})?\}\{(\d+)\}/g,
+        )) {
+          seen++;
+          const [top, bottom] = [Number(m[1] || 1), Number(m[2])];
+          if (gcd(top, bottom) !== 1 || bottom === 1)
+            bad.push(`${f.id} ${v + 1}: ${m[0]}`);
+        }
+    expect(seen).toBeGreaterThan(5);
+    expect(bad).toEqual([]);
+  });
+  it("검토(2026-12-24)가 찾은 글의 흠이 다시 나지 않는다", () => {
+    const bad: string[] = [];
+    const rules: [string, RegExp][] = [
+      ["양수의 제곱근을 i로", /제곱근을 각각 \$i\$로/],
+      ["x=0이 빠진 부호 판단", /순허수이다\. \$x\$가 음수이면/],
+      ["작은 줄임표", /1\+2\+(?:3\+)?\\cdots\+[1-4](?!\d)/],
+      ["두 수의 범위", /\$(\d+)\$부터 \$(\d+)\$까지일 때/],
+      ["i를 1번", /\$1\$번 곱한다|i\^\{1\}=i\$이다/],
+      ["예를 들어", /예를 들어/],
+      ["뜻을 정하지 않은 z", /z\^2-\(/],
+      ["지수를 하나", /지수를 하나 (?:적게|많게)/],
+      ["3=4×0+3", /4\\times 0\+/],
+    ];
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const text = textOf(f, d, v).replaceAll("\\\\", "\\");
+        for (const [name, re] of rules) {
+          const hit = re.exec(text);
+          if (!hit) continue;
+          // 범위는 끝이 시작보다 하나 클 때만 흠이다(«1, 2일 때»로 쓴다).
+          if (name === "두 수의 범위" && Number(hit[2]) - Number(hit[1]) !== 1)
+            continue;
+          bad.push(`${f.id} ${v + 1}: ${name}`);
+        }
+        // 두 값이 같은데 «앞의 식과 같은 값이라고 여겼다»를 오류로 두면 그 오류가 정답이다(검토 21 · 23 · 24).
+        if (/서로 같다/.test(d.answer) && /계산하지 않았다/.test(text))
+          bad.push(`${f.id} ${v + 1}: 정답에 이르는 오류`);
+        // 1/i=-i를 적었으면 양수를 음수의 제곱근으로 나누는 몫이 있다(검토 11~14 · 26 · 28).
+        if (
+          d.solution.includes("\\dfrac{1}{i}=") &&
+          !/\\dfrac\{\\sqrt\{\d+\}\}\{\\sqrt\{-\d+\}\}/.test(d.content)
+        )
+          bad.push(`${f.id} ${v + 1}: 쓰지 않는 1/i`);
+      }
     expect(bad).toEqual([]);
   });
   it("뒤 차시의 도구(판별식 · 이차부등식 · 근의 공식)를 쓰지 않는다", () => {

@@ -11,10 +11,28 @@
  *
  * 늘리지 않은 유형과 까닭은 보고서(`high-common1-expand-f-20261224.md`)에 적는다.
  */
+import { remark, retext } from "../more";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, span, spread } from "./grid";
 import { pull, surd, zadd, zsub, zt, type S, type Z } from "./equations/kit";
-import { x205Extra } from "./x205extra";
+import { sumText, x205Extra } from "./x205extra";
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+/** 공개 판의 첫 줄에 붙은 «1/i=-i». 양수를 음수의 제곱근으로 나누는 몫이 없으면 쓰지 않으므로 뺀다(검토 11~14 · 26 · 28). */
+const INV_LINE = " 또 $\\dfrac{1}{i}=\\dfrac{i}{i^2}=-i$이다.";
+const noInv = (item: HighCase, used: boolean) =>
+  used ? item : retext(item, INV_LINE, "");
+/** «1+2+⋯+4» 꼴을 «1+2+3+4»로 쓴다(검토 59 · 62 · 71). */
+const ellipsis = (item: HighCase) =>
+  [2, 3, 4].reduce(
+    (it, n) =>
+      retext(
+        it,
+        new RegExp(`1\\+2\\+(?:3\\+)?\\\\cdots\\+${n}(?!\\d)`, "g"),
+        sumText(n),
+      ),
+    retext(item, "$1$부터 $2$까지일 때", "$1$, $2$일 때"),
+  );
 
 const SQUAREFREE = [2, 3, 5, 6, 7];
 const by = (c: number, [k, m]: S): S => [c * k, m];
@@ -146,6 +164,8 @@ export const x205: HighExpansion = {
       test: (a, b, c, d) =>
         zt(zadd(divZ(a, b), divZ(c, d))) === "0" && "값이 0",
       twin: (a, b, c, d) => [zt(divZ(a, b)), zt(divZ(c, d))].join(","),
+      patch: (item: HighCase, a: number, b: number, c: number, d: number) =>
+        noInv(item, (a > 0 && b < 0) || (c > 0 && d < 0)),
       count: 5,
     }),
     "all-square-roots-of-negative": more<[number]>({
@@ -162,28 +182,118 @@ export const x205: HighExpansion = {
         ),
       // 근호 안에 남는 수가 같으면 상수배만 다르다.
       twin: (v) => String(pull(-v)[1]),
-      patch: (item: HighCase, v: number) => ({
-        ...item,
-        branch:
-          pull(-v)[0] > 1
-            ? "근호 밖으로 꺼내는 수가 있음"
-            : "근호 밖으로 꺼내는 수가 없음",
-      }),
+      // 검토 16~20: q=0을 버리는 까닭을 기준 2에 넣고(«모두»를 묻는다), 두 일차식의 곱으로 푸는 길을 기준 1에도
+      // 둔다. 뜻을 정하지 않은 z 대신 구하는 수를 x라 하고, z²-(-23) 꼴을 x²+23으로 쓴다. 채점 줄의 수는 검산의
+      // 중간값의 줄 수와 같아야 하므로 q=0의 줄은 기준 2의 만점 문장에 이어 쓴다.
+      patch: (item: HighCase, v: number) => {
+        const [intro, compare, drop, values, last] = item.steps as [
+          string,
+          readonly [string, string, string, string],
+          string,
+          readonly [string, string, string, string],
+          string,
+        ];
+        const r = surd(pull(-v), true);
+        const factor = `구하는 수를 $x$라 하여 $x^2+${-v}=(x-${r})(x+${r})=0$으로 나타내어 구해도 된다`;
+        const [head, tail] = last.split("이다. ");
+        return {
+          ...item,
+          branch:
+            pull(-v)[0] > 1
+              ? "근호 밖으로 꺼내는 수가 있음"
+              : "근호 밖으로 꺼내는 수가 없음",
+          steps: [
+            intro,
+            [
+              compare[0],
+              compare[1],
+              `${compare[2].replace(/ 된다\.$/, " 되고")}, ${factor}.`,
+              compare[3],
+            ],
+            [
+              `${drop} ${values[0]}`,
+              `$p=0$일 때의 $q$의 값은 바르게 구했으나 $q=0$인 경우를 버리는 까닭을 쓰지 않았다.`,
+              `${factor}.`,
+              values[3],
+            ],
+            `${head}이다.`,
+            tail,
+          ],
+        };
+      },
       count: 5,
     }),
     "two-ways-of-multiplying-roots": more<[number, number]>({
-      domain: "a는 ±2, ±3, ±5, ±6, ±7, b는 -|a|t²(t는 2~4, 절댓값 100 이하)",
+      domain:
+        "a는 ±sx², b는 -sy²(s는 2, 3, 5, 6, 7, x · y는 서로소인 1~4, 절댓값 100 이하)",
       when: "두 수의 곱의 절댓값이 제곱수이다.",
       branch: "근호 안의 두 수가 모두 음수 / 한 수만 음수",
       load: "근호 안의 절댓값 100 이하",
       each: () =>
         spread(
-          grid([2, 3, 5, 6, 7, -2, -3, -5, -6, -7], [2, 3, 4])
-            .filter(([a, t]) => Math.abs(a) * t * t <= 100)
-            .map(([a, t]) => [a, -Math.abs(a) * t * t] as [number, number]),
+          grid([2, 3, 5, 6, 7], span(1, 4), span(1, 4), [1, -1])
+            .filter(
+              ([s, x, y]) =>
+                x !== y &&
+                gcd(x, y) === 1 &&
+                s * x * x <= 100 &&
+                s * y * y <= 100,
+            )
+            .map(
+              ([s, x, y, e]) => [e * s * x * x, -s * y * y] as [number, number],
+            ),
           "two-ways-of-multiplying-roots",
         ),
-      twin: (a, b) => [a, b].join(","),
+      // 검토 21 · 22 · 24: 두 수의 비가 같으면 배수만 다른 문항이다. 열쇠는 부호와 절댓값의 비로 짓는다.
+      twin: (a, b) => {
+        const g = gcd(a, b);
+        return [
+          Math.sign(a),
+          [Math.abs(a) / g, Math.abs(b) / g].sort((p, q) => p - q).join(":"),
+        ].join(",");
+      },
+      // 검토 21~25: «제곱근을 각각 i로»는 양수의 제곱근에 맞지 않는다. 까닭(i가 곱해지는 횟수)을 기준 2에 넣고,
+      // 이 차시의 성질로 바로 구한 풀이를 기준 1의 다른 풀이로 둔다. 한 수만 음수이면 «계산하지 않았다»가 정답과
+      // 같으므로 그 오류를 «근호 안의 곱의 부호를 빠뜨렸다»로 바꾼다.
+      patch: (item: HighCase, a: number, b: number) => {
+        const [def, first, second, why, last] = retext(
+          item,
+          "앞의 식은 제곱근을 각각 $i$로 나타낸 뒤",
+          "앞의 식은 음수의 제곱근을 $i$로 나타낸 뒤",
+        ).steps as [
+          string,
+          readonly [string, string, string, string],
+          readonly [string, string, string, string],
+          string,
+          string,
+        ];
+        const both = a < 0;
+        const size = integer(pull(Math.abs(a * b)));
+        return {
+          ...item,
+          steps: [
+            def,
+            [
+              first[0],
+              first[1],
+              "두 수를 먼저 간단한 꼴로 고친 뒤 곱해도 되고, 두 수가 모두 음수이면 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$, 그렇지 않으면 $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$임을 써서 바로 구해도 된다.",
+              first[3],
+            ],
+            [
+              `${second[0]} ${why}`,
+              `뒤의 식의 값은 바르게 구했으나 두 값이 ${both ? "다른" : "같은"} 까닭을 $i$가 곱해지는 횟수로 설명하지 못했다.`,
+              second[2],
+              both
+                ? second[3]
+                : `근호 안의 곱의 부호를 빠뜨려 $\\sqrt{${Math.abs(a * b)}}=${size}$로 썼다.`,
+            ],
+            last,
+            both
+              ? "곧 근호 안의 두 수가 모두 음수일 때는 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$이다."
+              : "곧 근호 안의 한 수만 음수일 때는 $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$가 그대로 성립한다.",
+          ],
+        };
+      },
       count: 5,
     }),
 
@@ -241,7 +351,7 @@ export const x205: HighExpansion = {
           ...(B[1] ? ([[drop(B), "몫에서 $i$를 빠뜨렸다."]] as Wrong[]) : []),
           ...(A[1] ? ([[drop(A), "곱에서 $i$를 빠뜨렸다."]] as Wrong[]) : []),
         ];
-        return { ...item, wrong: distinct(zt(r), list) };
+        return noInv({ ...item, wrong: distinct(zt(r), list) }, c > 0 && d < 0);
       },
       count: 5,
     }),
@@ -302,8 +412,22 @@ export const x205: HighExpansion = {
             ),
           "radicand-from-product",
         ),
-      twin: (a, x) => [a, Math.sign(x)].join(","),
-      count: 5,
+      // 검토 39: a와 x의 부호와 x/a의 제곱근 t가 같으면 a만 다른 같은 계산이다.
+      twin: (a, x) =>
+        [
+          Math.sign(a),
+          Math.sign(x),
+          Math.round(Math.sqrt(Math.abs(x / a))),
+        ].join(","),
+      // 검토 36 · 37 · 39: x가 양수라는 판단에서 x=0인 경우가 빠졌다.
+      patch: (item: HighCase) =>
+        retext(
+          item,
+          "$x$가 음수이면 $i$가 두 번 곱해져 좌변이 실수가 되므로",
+          "$x$가 $0$이면 좌변이 $0$이고, 음수이면 $i$가 두 번 곱해져 좌변이 실수가 되므로",
+        ),
+      // 위 열쇠로 «x가 양수» 갈래에 남는 조건이 둘뿐이라, 공개 판과 합친 갈래의 상한(절반)을 지키면 셋까지다.
+      count: 3,
     }),
     "quotient-of-root-binomials": more<[number, number, number]>({
       domain:
@@ -320,16 +444,42 @@ export const x205: HighExpansion = {
         ),
       test: (p, m, q) => {
         const [k, d] = [p + q, q * q + m];
-        const g =
-          [2, 3, 4, 5, 6, 7, 8]
-            .filter((v) => k % v === 0 && d % v === 0)
-            .at(-1) ?? 1;
         return (
           (p * q === m && "실수부분이 0") ||
-          (d / g === 1 && "허수부분의 분모가 1")
+          (d / gcd(k, d) === 1 && "허수부분의 분모가 1")
         );
       },
       twin: (p, m, q) => [p, m, q].join(","),
+      // 검토 44: 공개 틀은 2~8 가운데 나누는 가장 큰 수로 약분해 9/18을 3/6으로 남긴다. 최대공약수로 다시 약분한다.
+      // 검토 41~45: a+bi로 놓고 분모를 곱해 두 부분을 견주는 풀이를 기준 1 · 2의 다른 풀이로 둔다.
+      patch: (item: HighCase, p: number, m: number, q: number) => {
+        const [k, d] = [p + q, q * q + m];
+        const old =
+          [2, 3, 4, 5, 6, 7, 8]
+            .filter((v) => k % v === 0 && d % v === 0)
+            .at(-1) ?? 1;
+        const g = gcd(k, d);
+        const part = (c: number) => `\\dfrac{${surd([k / c, m])}}{${d / c}}i`;
+        const fixed =
+          g === old
+            ? item
+            : {
+                ...retext(item, part(old), part(g)),
+                answer: item.answer.split(part(old)).join(part(g)),
+              };
+        const Q = q === 1 ? "" : String(q);
+        return remark(
+          remark(
+            fixed,
+            2,
+            2,
+            `분모를 그대로 전개하여 $i^2=-1$을 대입해도 되고, 구하는 값을 $a+bi$로 놓고 양변에 분모를 곱하여 $(a+bi)(${q}-\\sqrt{${m}}i)=${p}+\\sqrt{${m}}i$로 세워도 된다.`,
+          ),
+          3,
+          2,
+          `실수부분과 허수부분을 따로 계산하여 모아도 되고, $a+bi$로 놓고 세운 식의 좌변을 전개하여 두 부분을 견준 $${Q}a+\\sqrt{${m}}b=${p}$, $${Q}b-\\sqrt{${m}}a=\\sqrt{${m}}$을 풀어도 된다.`,
+        );
+      },
       count: 5,
     }),
     "simplify-with-sign-condition": more<[number, number, number, number]>({
@@ -382,7 +532,10 @@ export const x205: HighExpansion = {
           "chain-of-root-products",
         );
       },
-      // 수의 개수와 음수의 개수가 같으면 판단이 같다. 남은 열쇠 일곱 가운데 갈래의 상한 안에서 셋만 고를 수 있다.
+      // 검토 50: 음수가 하나이면 «i를 1번 곱한다. i¹=i이다»가 남는다. 이 줄의 i¹은 공개 틀의 검산이 해설에서 찾는
+      // 중간값이라 글만 고칠 수 없어, 음수가 하나인 조건을 뺀다.
+      test: (vs) => vs.filter((v) => v < 0).length === 1 && "음수가 하나",
+      // 수의 개수와 음수의 개수가 같으면 판단이 같다. 남은 열쇠 가운데 갈래의 상한 안에서 셋만 고를 수 있다.
       twin: (vs) => [vs.length, vs.filter((v) => v < 0).length].join(","),
       count: 3,
     }),
@@ -401,6 +554,7 @@ export const x205: HighExpansion = {
           "square-of-root-and-root-of-square",
         ),
       twin: (a, c) => [a, c].join(","),
+      patch: (item: HighCase) => ellipsis(item),
       count: 5,
     }),
     "cubic-value-at-root-number": more<
@@ -432,7 +586,8 @@ export const x205: HighExpansion = {
           (u === 0 && v === 0 && "값이 0")
         );
       },
-      twin: (p, m, _r, u) => [p, m, u === 0].join(","),
+      // 검토 53 · 56: x의 값이 같으면 삼차식에서 x의 배수를 빼거나 더한 것뿐이라 같은 문항이다.
+      twin: (p, m) => [p, m].join(","),
       count: 5,
     }),
 
@@ -448,6 +603,7 @@ export const x205: HighExpansion = {
           "alternating-radicand-sequence",
         ),
       twin: (N) => String(N),
+      patch: (item: HighCase) => ellipsis(item),
       count: 5,
     }),
   },
