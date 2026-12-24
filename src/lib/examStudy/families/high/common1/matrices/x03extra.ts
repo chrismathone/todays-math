@@ -35,7 +35,7 @@ import {
 import { co, pt, readPlace } from "./m03a";
 import { polyT } from "./m03c";
 import { FACTOR, LINEAR, MATRIX, QMAX, SYSTEM, TABLE } from "./names";
-import { draw, m2, mismatch, nonzero, pairKey, scaled, span, squareKey, tableKey } from "./xkit";
+import { draw, m2, mismatch, nonzero, pairKey, scaled, span, squareKeys, tableKey } from "./xkit";
 
 const UNDER = span(0, 4);
 const POS4 = [
@@ -680,7 +680,7 @@ const squareMultiple = spec({
         (big([k * a1, k * p, k * q], 60) && "수가 큼")
       );
     },
-    same: (a1: number, a2: number, p: number) => [squareKey(m2(a1, p, (a1 * a2) / p, a2))],
+    same: (a1: number, a2: number, p: number) => squareKeys(m2(a1, p, (a1 * a2) / p, a2)),
     count: 4,
   },
   make(a1: number, a2: number, p: number, form: number) {

@@ -92,6 +92,27 @@ export function squareKey(m: M): string {
   return `S:${least(out)}`;
 }
 /**
+ * 2×2 행렬의 «대각선 밖 배수» 열쇠(HC10403 · 10404 재검토 4). 대각선 두 성분과 대각선 밖 두 성분의 곱, 대각선 밖에서
+ * 0이 아닌 성분의 수만 남긴다 — (a, b; c, d)와 (a, tb; c/t, d)는 거듭제곱의 대각선 성분이 같고 대각선 밖 성분은 t배,
+ * 1/t배가 되어, 묻는 성분이 대각선 밖이면 답이 배수, 대각선 위면 답이 같다. 전치, 같은 차례의 맞바꿈(a↔d), 전체의
+ * 부호를 지운다. 실수배는 지우지 않는다(대각선이 같은 꼴 (d, b; 0, d)가 모두 하나로 묶이지 않게). `squareKey`와 함께 쓴다.
+ * 3×3 행렬은 `squareKey`와 같다.
+ */
+export function diagKey(m: M): string {
+  if (m.length !== 2) return squareKey(m);
+  const [[a, b], [c, d]] = m;
+  const nz = (b !== 0 ? 1 : 0) + (c !== 0 ? 1 : 0);
+  const out = [
+    [a, d],
+    [d, a],
+    [-a, -d],
+    [-d, -a],
+  ].map(([x, y]) => `${x + 0},${y + 0},${b * c + 0},${nz}`);
+  return `Q:${least(out)}`;
+}
+/** 거듭제곱을 다루는 2×2 행렬 하나의 두 열쇠(`squareKey`, `diagKey`). 앞에 붙이는 글이 있으면 둘 다에 붙인다. */
+export const squareKeys = (m: M, tag = ""): string[] => [`${tag}${squareKey(m)}`, `${tag}${diagKey(m)}`];
+/**
  * 곱 AB를 다루는 두 행렬의 열쇠. A의 행끼리, B의 열끼리, A의 열과 B의 행을 함께 맞바꾼 것, 전치하여 순서를
  * 바꾼 것(BᵀAᵀ), 두 행렬 각각의 실수배를 같은 것으로 본다. 곱의 성분이 자리만 바뀌거나 같은 배가 되는 꼴이다.
  */

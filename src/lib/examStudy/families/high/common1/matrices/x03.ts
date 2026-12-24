@@ -21,7 +21,7 @@ import { co, m03a } from "./m03a";
 import { m03b } from "./m03b";
 import { m03c } from "./m03c";
 import { x03extra } from "./x03extra";
-import { draw, isMark, m2, marks, nonzero, pairKey, remark, span, squareKey, steady, tableKey } from "./xkit";
+import { draw, isMark, m2, marks, nonzero, pairKey, remark, span, squareKeys, steady, tableKey } from "./xkit";
 
 type Mark = Exclude<HighCase["steps"][number], string>;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
@@ -67,6 +67,69 @@ const filled = (r: number, c: number, salt: number): number[][] =>
   );
 const steps = (a: number, b: number, d: number) =>
   Array.from({ length: Math.floor((b - a) / d) + 1 }, (_, i) => a + i * d);
+
+type Pair = [number, number];
+const pairT = (ps: readonly Pair[]) => ps.map(([x, y]) => `$(${x}, ${y})$`).join(", ");
+/**
+ * unknown-counts-sold: 채점 기준 넷의 흔한 오류를 그대로 끝까지 이어 간 길(HC10403 재검토 1~3). 오류마다 원가 · 대소
+ * 조건까지 써서 남는 순서쌍을 돌려준다. 오류는 하나의 순서쌍, 정답과 다른 개수의 합에 닿아야 한다.
+ * - 개수: 셋째 상품의 개수를 곱하지 않은 등식(공개한 판의 기준 1 오류)
+ * - 자리: 자연수인 순서쌍의 x, y를 바꾸어 적은 것(공개한 판의 기준 2 오류 «y만 보고 센 개수»는 순서쌍이 정해지지
+ *   않아 이것으로 바꾼다)
+ * - 부등호: 원가의 조건의 부등호를 거꾸로(기준 3), 대소: 개수의 대소를 거꾸로(기준 4)
+ */
+function soldPaths(k: number, B: M, x0: number, y0: number, T: number, op: string) {
+  const [a, b, m3] = B.map((r) => r[0] - r[1]);
+  const G = a * x0 + b * y0 + m3 * k;
+  const r = G - m3 * k;
+  const nat = (p: number, q: number, s: number) => {
+    const out: Pair[] = [];
+    for (let y = 1; q * y < s; y++) if ((s - q * y) % p === 0) out.push([(s - q * y) / p, y]);
+    return out;
+  };
+  const cost = ([x, y]: readonly number[]) => B[0][1] * x + B[1][1] * y + B[2][1] * k;
+  const fits = (p: Pair) => (op === "이상" ? cost(p) >= T : cost(p) <= T);
+  const more = x0 > y0;
+  const ordered = ([x, y]: Pair) => (more ? x > y : x < y);
+  const g = gcd(a, gcd(b, r));
+  const [a1, b1, r1] = [a / g, b / g, r / g];
+  const sols = nat(a1, b1, r1);
+  const swapped = sols.map(([x, y]): Pair => [y, x]);
+  return {
+    sols,
+    cost,
+    swapped,
+    noK: nat(a, b, G - m3).filter(fits).filter(ordered),
+    // 두 상품 한 개의 이익을 서로 바꾸어 곱한 식 bx+ay=r
+    swapC: nat(b, a, r).filter(fits).filter(ordered),
+    gain: [a, b, r] as const,
+    seat: swapped.filter(fits).filter(ordered),
+    flip: sols.filter((p) => !fits(p)).filter(ordered),
+    order: sols.filter(fits).filter((p) => !ordered(p)),
+  };
+}
+const soldWhy = (k: number, B: M, x0: number, y0: number, T: number, op: string) => {
+  const p = soldPaths(k, B, x0, y0, T, op);
+  if (p.sols.some((s) => p.cost(s) === T)) return "원가의 한계가 순서쌍의 원가와 같음";
+  const first = [p.noK, p.swapC].find((e) => e.length === 1) ?? p.noK;
+  for (const [name, end] of [
+    ["식", first],
+    ["자리", p.seat],
+    ["부등호", p.flip],
+    ["대소", p.order],
+  ] as const) {
+    // 흔한 오류를 그대로 이어 가면 순서쌍 하나, 정답과 다른 개수의 합에 닿아야 한다(HC10403 재검토 1~3).
+    if (end.length !== 1) return `${name}의 오류로 남는 쌍이 ${end.length}개`;
+    if (end[0][0] + end[0][1] === x0 + y0) return `${name}의 오류로도 같은 합`;
+  }
+  return false;
+};
+/** 흔한 오류대로 남은 쌍 하나와 그 개수의 합. 끝이 하나가 아니면 고르는 단계(`soldWhy`)가 버렸어야 한다. */
+const soldEnd = (ps: readonly Pair[]) => {
+  if (ps.length !== 1) throw Error("흔한 오류의 끝이 하나가 아닙니다.");
+  const [[x, y]] = ps;
+  return `$x=${x}$, $y=${y}$이므로 개수의 합을 $${x + y}$로 구했다.`;
+};
 
 export const x03: HighExpansion = {
   lesson: "HC10403",
@@ -155,7 +218,7 @@ export const x03: HighExpansion = {
       test: (A, [i, j]) =>
         (A[0][0] === 0 && A[1][1] === 0 && "대각선이 모두 0") ||
         (big([mul(mul(A, A), A)[i][j]], 60) && "수가 큼"),
-      same: (A) => [squareKey(A)],
+      same: (A) => squareKeys(A),
       // 공개 다섯과 합친 여덟에서 한 갈래가 넷을 넘지 않아야 하므로 셋.
       count: 3,
     }),
@@ -227,7 +290,7 @@ export const x03: HighExpansion = {
           number,
         ][],
       test: (x, b, p) => big([p * (x + b)], 40) && "수가 큼",
-      same: (x, b, p, q) => [squareKey(m2(x, p, q, b))],
+      same: (x, b, p, q) => squareKeys(m2(x, p, q, b)),
       // 수 보기는 작은 것부터 놓여 정답 자리가 값으로 정해진다. 정수인 실제 잘못이 넷인 조건은 정답이 ③ · ⑤에만
       // 놓여(나누어떨어지지 않는 잘못이 빠진다) 셋 이상이면 한 번호가 삼분의 일을 넘는다. 둘은 공개 다섯(3 : 2)과
       // 합친 일곱에서 한 갈래가 셋을 넘을 수 없어 하나.
@@ -325,7 +388,7 @@ export const x03: HighExpansion = {
         (Math.abs(p + q) === 1 && "대각선 성분의 합이 ±1") ||
         (p === q && "대각선이 같음") ||
         (big([(p + q) * a, (p + q) * b, p * p + a * b], 30) && "수가 큼"),
-      same: (p, q, a, b) => [squareKey(m2(p, a, b, q))],
+      same: (p, q, a, b) => squareKeys(m2(p, a, b, q)),
       count: 5,
     }),
     "cheaper-store-tables": more<[string[], M, M]>({
@@ -378,7 +441,7 @@ export const x03: HighExpansion = {
         const A = m2(t, a, b, t);
         return big([mul(mul(mul(A, A), A), A)[0][1]], 500) && "수가 큼";
       },
-      same: (a, b, t) => [squareKey(m2(t, a, b, t))],
+      same: (a, b, t) => squareKeys(m2(t, a, b, t)),
       patch: unsigned,
       // 부호 짝 하나만 남는 보기를 걷은 뒤 새 조건은 정답이 ① · ⑤에만 놓여(수 보기는 값의 차례로 놓인다) 셋이면 한
       // 번호가 둘이 되고, 둘은 공개 다섯(3 : 2)과 합친 일곱에서 한 갈래가 셋을 넘을 수 없어 하나.
@@ -427,7 +490,7 @@ export const x03: HighExpansion = {
           (big([p * q * s, p * y * s * s, mul(mul(A, A), A)[1][1]], 400) && "수가 큼")
         );
       },
-      same: (p, q, x, y) => [squareKey(mul([[p], [x]], [[y, q]]))],
+      same: (p, q, x, y) => squareKeys(mul([[p], [x]], [[y, q]])),
       count: 5,
     }),
     "unknown-count-calories": more<[string[], number, number, number, number, [number, number, number, number]]>({
@@ -478,7 +541,13 @@ export const x03: HighExpansion = {
       test: (p, b, a) => (p + b === 0 && "a가 정해지지 않음") || (big([a * (p * p + p * b + b * b)], 200) && "수가 큼"),
       // 답은 a의 배수이다(a(p²+pb+b²)). p, b가 같거나 함께 부호만 바뀐 것은 a만 배수로 바꾼 같은 문항이다
       // (HC10403x 검토 84, 86).
-      same: (p, b, a) => [squareKey(m2(p, a, 0, b)), `sri:${[`${p},${b}`, `${-p},${-b}`].sort()[0]}`],
+      // (1, 1) 성분과 a, 답이 같은 둘은 b만 다르고 답이 되풀이된다(HC10403 재검토 5 — b²-b가 같은 두 b). (1, 1)
+      // 성분과 답으로도 센다.
+      same: (p, b, a) => [
+        ...squareKeys(m2(p, a, 0, b)),
+        `sri:${[`${p},${b}`, `${-p},${-b}`].sort()[0]}`,
+        `sriv:${Math.abs(p)},${Math.abs(a * (p * p + p * b + b * b))}`,
+      ],
       // A^3의 (1, 2) 성분을 계산하는 단계에 방법 점수가 없었다(HC10403x 검토 82~86). b의 두 값과 정수 조건의 두
       // 기준을 하나로 묶고, A^3의 계산을 둘째 기준으로 둔다. 기준의 수(배점의 합)는 그대로이다.
       patch: (item, p, b, a) => {
@@ -537,7 +606,7 @@ export const x03: HighExpansion = {
       same: (a, b) => {
         const [s, t] = [a * a + b * b, Math.abs(2 * a * b)];
         const g = gcd(s, t);
-        return [squareKey(m2(a, b, b, a)), `ssc:${s / g},${t / g}`];
+        return [...squareKeys(m2(a, b, b, a)), `ssc:${s / g},${t / g}`];
       },
       // 배수를 같은 것으로 세면 남는 조건으로 한 갈래가 절반을 넘지 않는 수는 셋.
       count: 3,
@@ -589,7 +658,7 @@ export const x03: HighExpansion = {
       test: (p, a) => big([a * (3 * p * p + a * a)], 400) && "수가 큼",
       // 행렬이 주어지지 않고 A^3의 한 성분만 주어진다. 같은 꼴(a, b; b, a)의 A^2 전체가 주어지는
       // symmetric-square-cases와는 주어진 것이 달라, 이 유형 안에서만 행렬로 센다.
-      same: (p, a) => [`crr:${squareKey(m2(p, a, a, p))}`],
+      same: (p, a) => squareKeys(m2(p, a, a, p), "crr:"),
       count: 3,
     }),
     "size-pairs-max": more<[M, number]>({
@@ -613,7 +682,8 @@ export const x03: HighExpansion = {
       each: () => draw("x03-square-given-whole", 1200, ...Array(3).fill(nonzero(5))) as [number, number, number][],
       test: (a, b, c) => big([a * a + b, b * (a + c), a + c, b + c * c], 40) && "수가 큼",
       // (2, 1) 성분이 1로 고정이라 a, c가 같으면 b만 바꾼 같은 꼴이다(HC10403x 검토 115).
-      same: (a, b, c) => [squareKey(m2(a, b, 1, c)), `sgw:${a},${c}`],
+      // 첫 단계(b와 a+c)가 공개 문항과 같으면 c²만 다른 문항이다(HC10403 재검토 4). b, a+c로도 센다.
+      same: (a, b, c) => [...squareKeys(m2(a, b, 1, c)), `sgw:${a},${c}`, `sgb:${b},${a + c}`],
       count: 5,
     }),
     "unknown-counts-sold": more<[string[], number, M, number, number, number, string]>({
@@ -627,7 +697,8 @@ export const x03: HighExpansion = {
         const out: [string[], number, M, number, number, number, string][] = [];
         for (const [g, k, s1, r1, s2, r2, s3, r3, x, y, op, d] of draw(
           "x03-counts-sold",
-          5000,
+          // 흔한 오류 넷의 끝이 모두 정해지는 조건이 드물어(재검토 1~3) 후보를 넓힌다. 앞의 5000개는 그대로다.
+          100000,
           span(0, 4),
           span(2, 20),
           S,
@@ -652,18 +723,57 @@ export const x03: HighExpansion = {
         }
         return out;
       },
-      test: (_g, _k, _B, x, y) => x === y && "개수가 같음",
+      test: (_g, k, B, x, y, T, op) => (x === y && "개수가 같음") || soldWhy(k, B, x, y, T, op),
       same: (_g, k, B, x, y) => [pairKey([[x, y, k]], B)],
       // 해설이 쓰는 «x, y는 자연수»가 발문에 없었다(HC10403x 검토 117~121). 0을 허용하면 기준 2의 개수가 달라진다.
       prompt: `${specOf("unknown-counts-sold").prompt as string} (단, $x$, $y$는 자연수이다.)`,
       // 기준 4가 허용한 «개수의 대소를 먼저 쓰는» 풀이가 기준 3에서도 점수를 받게 한다.
-      patch: (item) => {
-        const [at, m] = markAt(item, 2);
-        return swap(
-          item,
-          at,
-          remark(m, { alternative: `${m[2]} 개수의 대소 조건을 먼저 써서 남긴 쌍에서만 원가의 합을 견주어 고른 풀이도 이 기준의 점수를 받는다.` }),
+      // 흔한 오류 넷은 그대로 이어 가면 순서쌍 하나, 정답과 다른 개수의 합에 닿는다(HC10403 재검토 1~3 — `soldWhy`가
+      // 그런 조건만 남긴다). 오류의 글에 그 끝을 적고, 기준 2의 오류는 순서쌍이 정해지는 것으로 바꾼다.
+      patch: (item, goods, k, B, x0, y0, T, op) => {
+        // 공개한 조건(고를 때 갈래를 세려고 이 판으로도 만든다)은 오류의 끝이 하나가 아닐 수 있다. 공개한 문항의 글은
+        // 공개한 판 그대로 나가므로 손대지 않는다.
+        if (soldWhy(k, B, x0, y0, T, op)) return item;
+        const p = soldPaths(k, B, x0, y0, T, op);
+        const end = soldEnd;
+        const [X, Y] = goods;
+        const [big, small] = x0 > y0 ? [X, Y] : [Y, X];
+        const iga = (w: string) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "이" : "가");
+        const rest = `원가의 조건과 ${big}${iga(big)} ${small}보다 많이 팔렸다는 조건으로 고르면`;
+        let out = item;
+        const [i1, m1] = markAt(out, 0);
+        // 기준 1: 셋째 상품의 개수를 곱하지 않은 공개한 판의 오류가 끝까지 이어지면 그것을, 아니면 두 상품의 이익을
+        // 서로 바꾸어 곱한 오류를 쓴다.
+        const [ga, gb, gr] = p.gain;
+        out = swap(
+          out,
+          i1,
+          remark(m1, {
+            error:
+              p.noK.length === 1
+                ? `${m1[3]} 이대로 이어 풀면 ${rest} ${end(p.noK)}`
+                : `${X}${iga(X) === "이" ? "과" : "와"} ${Y} 한 개의 이익 $${ga}$, $${gb}$를 서로 바꾸어 곱하여 $${gb}x+${ga}y=${gr}$로 놓았다. 이대로 이어 풀면 ${rest} ${end(p.swapC)}`,
+          }),
         );
+        const [i2, m2_] = markAt(out, 1);
+        out = swap(
+          out,
+          i2,
+          remark(m2_, {
+            error: `자연수인 순서쌍을 찾으면서 $x$와 $y$의 값을 서로 바꾸어 ${pairT(p.swapped)}로 적었다. 이 가운데 ${rest} ${end(p.seat)}`,
+          }),
+        );
+        const [i3, m3] = markAt(out, 2);
+        out = swap(
+          out,
+          i3,
+          remark(m3, {
+            alternative: `${m3[2]} 개수의 대소 조건을 먼저 써서 남긴 쌍에서만 원가의 합을 견주어 고른 풀이도 이 기준의 점수를 받는다.`,
+            error: `부등호의 방향을 거꾸로 보아 원가의 합이 $${T}$ ${op === "이상" ? "이하" : "이상"}인 쌍을 골랐다. 이 가운데 ${big}${iga(big)} ${small}보다 많이 팔린 것을 고르면 ${end(p.flip)}`,
+          }),
+        );
+        const [i4, m4] = markAt(out, 3);
+        return swap(out, i4, remark(m4, { error: `개수의 대소를 거꾸로 보아 원가의 조건에 맞는 쌍 가운데 ${small}${iga(small)} ${big}보다 많이 팔린 것을 골랐다. ${end(p.order)}` }));
       },
       count: 5,
     }),

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
 import { add, eye, kx, mat, mul, pow, same, sub, type M } from "@/lib/examStudy/families/high/common1/matrices/kit";
 import { x04 } from "@/lib/examStudy/families/high/common1/matrices/x04";
+import { diagKey, m2, squareKey } from "@/lib/examStudy/families/high/common1/matrices/xkit";
 import { sameKeys } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
 
@@ -31,11 +32,11 @@ const CELLS = {
   "응용 단답형": 24,
   "응용 서술형": 20,
   "심화하 객관식": 15,
-  "심화하 단답형": 16,
-  "심화하 서술형": 20,
+  "심화하 단답형": 20,
+  "심화하 서술형": 18,
   "심화중 객관식": 12,
-  "심화중 단답형": 23,
-  "심화중 서술형": 18,
+  "심화중 단답형": 19,
+  "심화중 서술형": 16,
   "심화상 객관식": 15,
   "심화상 단답형": 18,
   "심화상 서술형": 18,
@@ -58,9 +59,10 @@ describe("HC10404 확장 판", () => {
   });
 
   it("새 구조는 응용 · 심화중에 있고 한 유형이 다섯 문항을 넘지 않는다", () => {
-    // relation-power-combination은 경우 나누기가 하나라 심화상에서 심화중으로 옮겼다(검토 125~128).
+    // relation-power-combination은 경우 나누기가 하나라 심화상에서 심화중으로(검토 125~128), 다시 심화하로 옮겼다
+    // (재검토 6).
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
-    expect([...levels].sort()).toEqual(["심화중", "응용"].sort());
+    expect([...levels].sort()).toEqual(["심화중", "심화하", "응용"].sort());
     for (const { f, items } of xs) expect(items.length, f.id).toBeLessThanOrEqual(5);
   });
 
@@ -269,6 +271,70 @@ describe("HC10404 확장 판", () => {
         if (!r.includes("직접 거듭 곱하여") || r.includes("거듭 넣어도")) bad.push(`${f.id} 채점`);
       }
     expect(bad).toEqual([]);
+  });
+
+  it("재검토(9c55df53b)의 흔한 오류는 그대로 이어 가면 정답과 다른 답 하나에 닿는다", () => {
+    const of = (key: string) => xs.filter(({ f }) => f.high.spec.key === key);
+    const errs = (d: (typeof xs)[number]["items"][number]) => JSON.stringify(d.rubric ?? "");
+    const bad: string[] = [];
+    const num = (t: string) => Number(t.replace(/\\frac\{(\d+)\}\{(\d+)\}/, (_, a, b) => `${Number(a) / Number(b)}`));
+    // 1: rank-one-power — a+b=k/p로 놓은 오류의 끝이 적혀 있고 정답과 다르다.
+    for (const { f, items } of of("rank-one-power~2"))
+      for (const d of items) {
+        const m = /구하는 성분을 \$(-?[\d\\{}frac-]+)\$으?로 구한다/.exec(errs(d).replace(/\\\\/g, "\\"));
+        if (!m || num(m[1]) === num(d.answer.replace(/\$/g, ""))) bad.push(`${f.id} ${d.answer} ${m?.[1]}`);
+      }
+    // 2: commuting-form — 기준 1의 오류가 w=-x이고 정답은 0이 아니다(오류의 끝은 0).
+    for (const { f, items } of of("commuting-form~2"))
+      for (const d of items) {
+        const r = errs(d);
+        if (!r.includes("w=-x") || r.includes("늘 성립한다고") || d.answer === "$0$") bad.push(`${f.id} ${d.answer}`);
+      }
+    // 2: difference-of-squares-unknown — 기준 1은 AB+BA=O로 정답과 다른 x, 기준 3은 x=0.
+    for (const { f, items } of of("difference-of-squares-unknown~2"))
+      for (const d of items) {
+        const r = errs(d).replace(/\\\\/g, "\\");
+        const m = /AB\+BA=O\$로 세웠다\. .*?x=(-?[\d\\{}frac]+)\$이 된다/.exec(r);
+        if (!m || num(m[1]) === num(d.answer.replace(/\$/g, ""))) bad.push(`${f.id} 기준 1 ${m?.[1]}`);
+        if (!r.includes("$x=0$이 된다") || r.includes("늘 성립한다고") || r.includes("$BA$의 성분도")) bad.push(`${f.id} 기준 3`);
+      }
+    expect(bad).toEqual([]);
+  });
+
+  it("재검토 4: 대각선 밖의 수만 배수인 행렬 · A가 같은 문항을 한 유형에 두지 않는다(공개 문항 포함)", () => {
+    const firstA = (t: string) => {
+      const m = /A=\\begin\{pmatrix\}(-?\d+)&(-?\d+)\\\\(-?\d+)&(-?\d+)\\end\{pmatrix\}/.exec(t);
+      return m ? m2(...(m.slice(1).map(Number) as [number, number, number, number])) : undefined;
+    };
+    const bad: string[] = [];
+    for (const key of ["equal-diagonal-power", "anticommuting-power"]) {
+      // 공개 문항끼리의 짝은 고칠 수 없어 견주지 않는다 — 늘린 문항이 든 짝만 본다.
+      const seen = new Map<string, { name: string; wide: boolean }>();
+      for (const [wide, fs] of [
+        [false, v1],
+        [true, xs],
+      ] as const)
+        for (const { f, items } of fs.filter(({ f }) => f.high.spec.key.replace(/~2$/, "") === key))
+          for (const [v, d] of items.entries()) {
+            const A = firstA(d.content);
+            if (!A) continue;
+            const name = `${f.id} ${v + 1}`;
+            for (const k of [squareKey(A), diagKey(A)]) {
+              const was = seen.get(k);
+              if (was && (was.wide || wide)) bad.push(`${key}: ${was.name} · ${name}`);
+              if (!was) seen.set(k, { name, wide });
+            }
+          }
+    }
+    expect(bad).toEqual([]);
+    // 대각선 밖의 수만 배수 · 전치 · 대각선 밖의 부호를 같은 것으로 본다.
+    expect(diagKey(m2(-2, 0, 1, -2))).toBe(diagKey(m2(-2, 0, 2, -2)));
+    expect(diagKey(m2(3, -4, 0, 3))).toBe(diagKey(m2(3, 0, -1, 3)));
+    expect(diagKey(m2(1, -4, 3, -1))).toBe(diagKey(m2(1, 4, -3, -1)));
+    expect(diagKey(m2(-2, 0, 1, -2))).not.toBe(diagKey(m2(-3, 0, 1, -3)));
+    // 98: 세제곱의 합과 차의 두 행렬은 서로 다르다(A=B이면 A±B와 AB로 A가 바로 정해진다).
+    for (const [form, Mx, N] of xs.filter(({ f }) => f.high.spec.key === "commuting-cube-identity~2").flatMap(({ f }) => f.high.spec.args as [number, M, M][]))
+      if (form === 0) expect(same(mul(kx(0.5, Mx), kx(0.5, Mx)), N), JSON.stringify(Mx)).toBe(false);
   });
 
   it("교환법칙과 제곱의 두 성분: AB=BA가 없으면 B가 정해지지 않는다", () => {

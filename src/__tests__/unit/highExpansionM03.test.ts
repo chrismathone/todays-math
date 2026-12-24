@@ -207,6 +207,55 @@ describe("HC10403 확장 판", () => {
     expect(sameKeys(c, [A, [0, 1]])).toEqual(sameKeys(c, [[[4, 3], [2, 1]], [1, 1]]));
   });
 
+  it("재검토(9c55df53b): 판매 개수의 흔한 오류 넷은 끝까지 이어져 정답과 다른 합 하나에 닿는다", () => {
+    const bad: string[] = [];
+    for (const { f } of xs.filter(({ f }) => f.high.spec.key === "unknown-counts-sold~2"))
+      for (const a of f.high.spec.args as [string[], number, number[][], number, number, number, string][]) {
+        const [, k, B, x0, y0, T, op] = a;
+        const item = f.high.spec.make(...a);
+        const errors = item.steps.filter((l) => typeof l !== "string").map((l) => String((l as readonly string[])[3]));
+        // 오류의 끝을 발문의 수로 다시 따라가 본다(풀이 함수의 계산을 쓰지 않는다).
+        const [p1, p2, p3] = B.map((r) => r[0] - r[1]);
+        const G = p1 * x0 + p2 * y0 + p3 * k;
+        const nat = (u: number, w: number, s: number) => {
+          const out: [number, number][] = [];
+          for (let y = 1; w * y < s; y++) if ((s - w * y) % u === 0) out.push([(s - w * y) / u, y]);
+          return out;
+        };
+        const cost = ([x, y]: [number, number]) => B[0][1] * x + B[1][1] * y + B[2][1] * k;
+        const fits = (q: [number, number]) => (op === "이상" ? cost(q) >= T : cost(q) <= T);
+        const ord = ([x, y]: [number, number]) => (x0 > y0 ? x > y : x < y);
+        const sols = nat(p1, p2, G - p3 * k);
+        if (sols.some((q) => cost(q) === T)) bad.push(`${JSON.stringify(a)} 한계가 원가와 같음`);
+        // 기준 1은 셋째 상품의 개수를 곱하지 않은 오류, 그것이 끝까지 안 가면 두 상품의 이익을 바꾸어 곱한 오류다.
+        const noK = nat(p1, p2, G - p3).filter(fits).filter(ord);
+        const ends = [
+          noK.length === 1 ? noK : nat(p2, p1, G - p3 * k).filter(fits).filter(ord),
+          sols.map(([x, y]): [number, number] => [y, x]).filter(fits).filter(ord),
+          sols.filter((q) => !fits(q)).filter(ord),
+          sols.filter(fits).filter((q) => !ord(q)),
+        ];
+        ends.forEach((e, i) => {
+          const said = /개수의 합을 \$(\d+)\$로 구했다\.$/.exec(errors[i]);
+          if (e.length !== 1 || e[0][0] + e[0][1] === x0 + y0 || !said || Number(said[1]) !== e[0][0] + e[0][1])
+            bad.push(`${JSON.stringify(a)} 기준 ${i + 1}: ${e.length}쌍, ${errors[i].slice(-40)}`);
+        });
+      }
+    expect(bad).toEqual([]);
+  });
+
+  it("재검토(9c55df53b): 제곱의 세 성분은 첫 단계가 공개 문항과 다르고, 정수 조건의 두 문항은 답이 되풀이되지 않는다", () => {
+    const step = (a: number, b: number, c: number) => `${b},${a + c}`;
+    const pubs = v1.filter(({ f }) => f.high.spec.key === "square-given-whole").flatMap(({ f }) => f.high.spec.args as number[][]);
+    const wide = xs.filter(({ f }) => f.high.spec.key === "square-given-whole~2").flatMap(({ f }) => f.high.spec.args as number[][]);
+    const all = [...pubs, ...wide].map(([a, b, c]) => step(a, b, c));
+    expect(new Set(all).size).toBe(all.length);
+    const answers = xs
+      .filter(({ f }) => f.high.spec.key === "square-root-integer~2")
+      .flatMap(({ f }) => (f.high.spec.args as number[][]).map(([p, b, a]) => `${Math.abs(p)},${Math.abs(a * (p * p + p * b + b * b))}`));
+    expect(new Set(answers).size).toBe(answers.length);
+  });
+
   it("버리는 경우가 있는 새 구조는 그 조건을 빼면 답이 둘이 되고, 두 답이 다르다", () => {
     const spec = (key: string) => {
       const found = xs.find(({ f }) => f.id.endsWith(key))!.f.high.spec;

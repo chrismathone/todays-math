@@ -21,7 +21,7 @@ import { ints, mPow, readM } from "./check";
 import { comboT, mat, mul, pow, same, sgn, wrap, type M } from "./kit";
 import { co, pt, readPlace } from "./m03a";
 import { EQUAL, FACTOR, MATRIX_POWER, PRODUCT, SQUARE_ROOT } from "./names";
-import { draw, nonzero, span, squareKey, steady } from "./xkit";
+import { draw, nonzero, span, squareKeys, steady } from "./xkit";
 
 const big = (vs: readonly number[], lim: number) => vs.some((v) => Math.abs(v) > lim);
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
@@ -63,17 +63,19 @@ const triPower = spec({
   prompt: `행렬 $A=@$에 대하여 행렬 $A^{@}$의 $@$ 성분을 구하시오.`,
   args: [],
   more: {
-    domain: "(1, 1) · (2, 2) 성분 p ±2 · ±3, 남은 성분 a ±1~4, (1, 2) / (2, 1) 성분이 0이 아님, 지수 4~7",
-    when: "답의 절댓값이 600 이하(p가 ±3이면 지수가 작다).",
+    domain: "(1, 1) · (2, 2) 성분 p ±2~±5, 남은 성분 a ±1~4, (1, 2) / (2, 1) 성분이 0이 아님, 지수 4~7",
+    when: "답의 절댓값이 600 이하(p의 절댓값이 크면 지수와 a가 작다).",
     branch: "(1, 1) 성분이 양수 / 음수",
     load: "정답의 절댓값 600 이하",
-    each: () => draw("x04-equal-diagonal", 600, [-3, -2, 2, 3], nonzero(4), [0, 1], span(4, 7)),
+    each: () => draw("x04-equal-diagonal", 1200, [-5, -4, -3, -2, 2, 3, 4, 5], nonzero(4), [0, 1], span(4, 7)),
     test: (p: number, a: number, _up: number, n: number) => big([n * p ** (n - 1) * a], 600) && "수가 큼",
     // a를 바꾸면 답이 a의 배수로만 바뀌고, p의 부호를 바꾸면 답의 부호만 바뀐다. 위 / 아래는 전치한 같은 문항이다.
     // 행렬도 열쇠로 센다: 전치 · 부호 · 실수배가 같은 행렬은 지수가 달라도 같은 문항으로 본다(검토 44 · 45).
     same: (p: number, a: number, up: number, n: number) => [
       `edp:${Math.abs(p)},${n}`,
-      `edpA:${squareKey(up ? [[p, a], [0, p]] : [[p, 0], [a, p]])}`,
+      // 대각선 밖의 수만 배수인 짝((-2, 0; 1, -2)와 (-2, 0; 2, -2))은 답이 배수이다(HC10404 재검토 4) — `diagKey`로
+      // 대각선 성분이 같은 행렬은 하나만 쓴다.
+      ...squareKeys(up ? [[p, a], [0, p]] : [[p, 0], [a, p]], "edpA:"),
     ],
     count: 4,
   },
@@ -269,12 +271,14 @@ const rootEntries = spec({
   },
 });
 
-/* ── 심화중 · 단답형: 이차식의 관계로 정하는 거듭제곱 ──────────────────── */
+/* ── 심화하 · 단답형: 이차식의 관계로 정하는 거듭제곱 ──────────────────── */
 
+// 관계식에서 세제곱을 얻고 지수를 줄이는 한 줄기 풀이라 경우 나누기가 둘에 못 미친다 — 심화중에서 심화하로 옮겼다
+// (HC10404 재검토 6).
 const cycleRel: HighSpec = spec({
   key: "relation-power-combination",
   format: "단답형",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "A²±A+E=O를 만족시키는 행렬의 거듭제곱을 A와 E로 나타내기",
   ability: "reasoning",
   plan: "(A±E)를 곱해 A³=∓E를 얻고, 지수를 3으로 나눈 나머지와 몫의 홀짝으로 각 거듭제곱을 줄인 뒤, A²을 관계식으로 바꾸어 pA+qE로 모은다.",

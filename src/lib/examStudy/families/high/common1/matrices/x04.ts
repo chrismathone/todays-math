@@ -24,12 +24,12 @@
  */
 import { retext, signSafe } from "../../more";
 import { more, type HighCase, type HighExpansion } from "../../spec";
-import { add, eye, kx, linT, mat, mul, pow, same, sub, total, type M } from "./kit";
+import { add, eye, frT, kx, linT, mat, mul, pow, same, sub, total, type M } from "./kit";
 import { m04a } from "./m04a";
 import { m04b } from "./m04b";
 import { m04c } from "./m04c";
 import { rootKeys, x04extra } from "./x04extra";
-import { draw, m2, marks, nonzero, pairKey, remark, scaled, span, squareKey, steady } from "./xkit";
+import { draw, m2, marks, nonzero, pairKey, remark, scaled, span, squareKey, squareKeys, steady } from "./xkit";
 
 const published = [...m04a, ...m04b, ...m04c];
 const specOf = (key: string) => published.find((s) => s.key === key)!;
@@ -67,6 +67,32 @@ const OFF = [
 const UNDER = span(0, 4);
 /** 단위행렬의 실수배를 빼어 (2, 2) 성분을 0으로 맞춘 행렬. kE를 더해도 그대로인 판단의 열쇠에 쓴다. */
 const shifted = (A: M) => sub(A, kx(A[1][1], eye()));
+/**
+ * difference-of-squares-unknown: A=(a, x; b, c)와 B에서 «AB+BA=O»로 잘못 세운 조건의 (1, 1) 성분으로 구한 x
+ * (AB의 (1, 1) 성분 ap+rx, BA의 (1, 1) 성분 pa+qb).
+ */
+/**
+ * rank-one-power: A=(a, p; q, b), A²=kA에서 기준 1의 흔한 오류 «kA의 (1, 2) 성분을 k로 보아 a+b=k/p»를 이어 간 끝.
+ * a의 이차방정식(a²-ka+pq=0)은 그대로이고 b=k/p-a, a<b로 근 하나를 고른다. 고를 근이 하나가 아니면 `undefined`.
+ */
+function ropSlip(k: number, p: number, q: number, n: number, [i]: readonly number[]) {
+  const r = Math.sqrt(k * k - 4 * p * q);
+  const sum = k / p;
+  const good = [(k - r) / 2, (k + r) / 2].filter((a) => a < sum - a);
+  if (good.length !== 1) return undefined;
+  const [a] = good;
+  const b = sum - a;
+  return { a, b, v: k ** (n - 1) * (i ? b : a) };
+}
+/** commuting-form: A의 꼴과 두 합 T(모든 성분), S(제1행 또는 제1열)로 정해지는 B */
+const cfB = (A: M, T: number, S: number) => {
+  const [x, o] = [T - S, 2 * S - T];
+  return A[1][0] === 0 ? m2(x, o, 0, x) : m2(x, 0, o, x);
+};
+const dsuSlip = (a: number, b: number, B: M) => {
+  const [[p, q], [r]] = B;
+  return -(2 * a * p + q * b) / r;
+};
 /** 두 행렬을 맞바꾸어도 같은 판단이면 두 순서의 열쇠 가운데 하나 */
 const either = (A: M, B: M) => [pairKey(A, B), pairKey(B, A)].sort()[0];
 /** 정수 성분 ±lim 안에서 대각합 t, 행렬식 d인 2×2 행렬(대각합 · 행렬식은 고르는 데만 쓴다) */
@@ -100,7 +126,7 @@ export const x04: HighExpansion = {
   // 늘리지 않는 공개 유형의 «같은 수» 열쇠: 두 행렬의 짝(맞바꿈 · 평행이동을 지운다).
   same: {
     "zero-product-claims": (A: M, B: M) => [either(A, B)],
-    "period-commute-claims": (A: M, B: M) => [either(A, B), squareKey(A)],
+    "period-commute-claims": (A: M, B: M) => [either(A, B), ...squareKeys(A)],
   },
   more: {
     /* ── 기본 ── */
@@ -156,7 +182,7 @@ export const x04: HighExpansion = {
       load: "정답의 절댓값 300 이하",
       each: () => draw("x04-swap-power", 800, nonzero(4), nonzero(4), span(4, 9), span(0, 3)).map(([a, b, n, at]) => [a, b, n, POS4[at]]),
       test: (a, b, n, [i, j]) => big([pow(m2(0, a, b, 0), n)[i][j]], 300) && "수가 큼",
-      same: (a, b) => [squareKey(m2(0, a, b, 0))],
+      same: (a, b) => squareKeys(m2(0, a, b, 0)),
       count: 3,
     }),
     "square-of-sum-gap": more<[M, M, [number, number]]>({
@@ -205,7 +231,7 @@ export const x04: HighExpansion = {
       // 행렬 A(부호 · 전치 · 맞바꿈 · 실수배를 지운 것) 하나에 한 문항: 전치하거나 부호를 바꾼 행렬에 지수만 다른
       // 짝은 같은 문항으로 본다(검토 23 · 27, 26 · 공개-32, 24 · 공개-33).
       // A³=±E인 작은 정수 행렬은 몇 가지뿐이라 다른 유형과 열쇠를 나누지 않는다(묻는 것이 달라 다른 문항이다).
-      same: (A) => [`cup:${squareKey(A)}`],
+      same: (A) => squareKeys(A, "cup:"),
       // 성분 하나의 부호를 바꾸어도 A³=±E이고 답이 같은 행렬이 있다(발문의 수가 답에 닿지 않는다).
       audit: (...a) => steady(specOf("cube-unit-power"), a),
       // A³=±E인 성분 ±7의 정수 행렬은 전치 · 부호 · 맞바꿈 · 실수배를 지우면 네 가지뿐이고(bc=-(a²+a+1)의 1 · 3 · 7 ·
@@ -224,7 +250,7 @@ export const x04: HighExpansion = {
         ),
       test: (A, k, [i, j]) => big([4 * k * A[i][j]], 80) && "수가 큼",
       // 답은 4kA의 성분이라 A(실수배를 지운 것)로 센다. k만 다른 것은 같은 문항이다.
-      same: (A) => [squareKey(A)],
+      same: (A) => squareKeys(A),
       patch: unsigned,
       count: 5,
     }),
@@ -272,7 +298,7 @@ export const x04: HighExpansion = {
         (big(C.flat(), 12) && "C의 수가 큼") ||
         (big([total(mul(mul(A, B), C))], 80) && "수가 큼"),
       // 답은 BC=kE의 k와 A의 성분의 합으로 정해진다. 같은 A는 같은 문항으로 센다.
-      same: (A) => [`as:${squareKey(A)}`],
+      same: (A) => squareKeys(A, "as:"),
       count: 5,
     }),
     "difference-of-squares-unknown": more<[number, number, number, M, number]>({
@@ -288,9 +314,14 @@ export const x04: HighExpansion = {
         }
         return out;
       },
-      test: (a, b, c, B, x) => (x === 0 && "x가 0") || (big([a, b, c, x, ...B.flat()], 9) && "수가 큼"),
+      // 기준 1 · 3의 흔한 오류(아래 patch)는 그대로 이어 가면 정답과 다른 x 하나에 닿아야 한다(HC10404 재검토 2).
+      test: (a, b, c, B, x) =>
+        (x === 0 && "x가 0") ||
+        (big([a, b, c, x, ...B.flat()], 9) && "수가 큼") ||
+        (B[1][0] === B[0][1] && "기준 3의 오류가 x를 정하지 않음") ||
+        (dsuSlip(a, b, B) === x && "기준 1의 오류로도 같은 x"),
       // A는 E와 B로 정해지므로, B에서 단위행렬의 실수배를 지운 것으로 센다.
-      same: (_a, _b, _c, B) => [`dsu:${squareKey(shifted(B))}`],
+      same: (_a, _b, _c, B) => squareKeys(shifted(B), "dsu:"),
       // 허용한 다른 풀이 둘이 이어지는 기준에서도 점수를 받게 한다(검토 47~51, 배점 합은 그대로).
       // - (2, 2) 성분을 견주는 풀이: 기준 2 · 3에 AB · BA의 (2, 2) 성분을 적는다.
       // - (A+B)(A-B)와 A²-B²을 따로 계산해 (1, 1) 성분을 견주는 풀이: 기준 1~4에 그 계산을 적는다.
@@ -308,11 +339,18 @@ export const x04: HighExpansion = {
         const [i3, m3] = markAt(item, 2);
         const [i4, m4] = markAt(item, 3);
         const apart = `$(A+B)(A-B)$와 $A^2-B^2$을 따로 계산하는 풀이`;
+        // 흔한 오류를 끝까지 이어지는 것으로 바꾼다(HC10404 재검토 2): 기준 1은 «늘 성립한다»(x가 정해지지 않음) 대신
+        // 부호를 잘못 펼친 조건 AB+BA=O, 기준 3은 «BA도 A의 제1행과 B의 제1열»(기준 2와 같은 식) 대신 B의 제1행과
+        // A의 제1행을 곱한 것.
+        const slip = dsuSlip(a, b, B);
+        const ab11 = linT([r, 0, a * p]);
+        const rowRow = linT([q, 0, p * a]);
         let out = swap(
           item,
           i1,
           remark(m1, {
             alternative: `${m1[2]} ${apart}는 두 행렬을 각각 계산하는 식을 세웠으면 이 기준을 채운 것으로 본다.`,
+            error: `$(A+B)(A-B)$를 펼칠 때 $BA$의 부호를 잘못 써서 $A^2-AB-BA-B^2$으로 보아 조건을 $AB+BA=O$로 세웠다. 이대로 $(1, 1)$ 성분을 견주면 $${linT([r, 0, a * p + p * a + q * b])}=0$에서 $x=${frT(slip)}$이 된다.`,
           }),
         );
         out = swap(
@@ -327,6 +365,7 @@ export const x04: HighExpansion = {
           i3,
           remark(m3, {
             alternative: `${m3[2]} ${r !== 0 ? `$(2, 2)$ 성분을 견주는 풀이에서는 $BA$의 $(2, 2)$ 성분 $${ba22}$${eul(ba22)}, ` : ""}${apart}에서는 $A^2-B^2$의 $(1, 1)$ 성분 $${R}$${eul(R)} 바르게 구하면 이 기준을 채운다.`,
+            error: `$BA$의 $(1, 1)$ 성분을 $B$의 제$1$행과 $A$의 제$1$행을 곱하여 $${rowRow}$로 놓았다. 이대로 $${ab11}=${rowRow}$을 풀면 $x=0$이 된다.`,
           }),
         );
         return swap(
@@ -433,7 +472,7 @@ export const x04: HighExpansion = {
       },
       // 행렬 하나(전치 · 부호 · 맞바꿈 · 실수배를 지운 것)에 한 문항: 행과 열을 바꾼 행렬에 끝 지수만 다른 짝은 같은
       // 문항으로 본다(검토 62 · 공개-72).
-      same: (A) => [`pps:${squareKey(A)}`],
+      same: (A) => squareKeys(A, "pps:"),
       audit: (...a) => steady(specOf("periodic-power-sum"), a),
       // 행렬의 가짓수가 모자라 하나만(cube-unit-power의 까닭).
       count: 1,
@@ -451,8 +490,10 @@ export const x04: HighExpansion = {
       },
       test: (S, _f, p) => big([(2 ** (p - 1) + 1) * total(S)], 400) && "수가 큼",
       // 답은 (2^(p-1)+1)×(S의 성분의 합)이라, 성분의 합과 p가 같으면 같은 계산이다.
-      same: (S, _f, p) => [squareKey(S), `abs:${total(S)},${p}`],
-      count: 5,
+      same: (S, _f, p) => [...squareKeys(S), `abs:${total(S)},${p}`],
+      // 대각합 2, 행렬식 0이면 bc=a(2-a)라 대각선 밖의 수만 배수인 행렬을 하나로 보는 열쇠(재검토 4)로는 (1, 1) 성분
+      // a마다 하나만 남는다 — 셋까지다.
+      count: 3,
     }),
     "commuting-form": more<[M, number, number]>({
       domain: "A=(p, q; 0, p) 또는 (p, 0; q, p)의 p ±1~3, q ±1~3, B의 성분의 합 T와 한 행(열)의 합 S ±1~12",
@@ -471,8 +512,29 @@ export const x04: HighExpansion = {
       },
       // B는 T, S로만 정해지고 A의 수는 B의 꼴만 정한다. 같은 T, S는 같은 문항이고, 두 합의 부호를 함께 바꾸면 B의
       // 부호만 바뀌어 B²이 같다(검토 81 · 78).
-      same: (_A, T, S) => [`cf:${T < 0 ? [-T, -S] : [T, S]}`],
+      // 구한 B로도 센다: A를 전치하면 B도 전치되고, 두 합의 부호가 함께 바뀌면 B의 부호만 바뀐다(HC10404 재검토 5 —
+      // A=(-2, 0; 1, -2)와 공개 문항의 (-2, 1; 0, -2), B가 전치와 대각선 밖의 부호만 다르다).
+      same: (A, T, S) => [`cf:${T < 0 ? [-T, -S] : [T, S]}`, `cfB:${squareKey(cfB(A, T, S))}`],
       audit: (...a) => steady(specOf("commuting-form"), a),
+      // 기준 1의 흔한 오류 «AB=BA가 늘 성립한다고 보아 조건을 세우지 않았다»는 B가 정해지지 않아 끝까지 가지 못한다
+      // (HC10404 재검토 2). 성분의 등식에서 부호를 잘못 옮겨 w=-x로 놓은 오류로 바꾼다 — 그대로 이어 가면 B^2의 묻는
+      // 성분이 0이 되어 정답(0이 아니다)과 다르다.
+      patch: (item, A, T, S) => {
+        const upper = A[1][0] === 0;
+        const [x, o] = [S - T, T];
+        const W = upper ? m2(x, o, 0, -x) : m2(x, 0, o, -x);
+        const [i, j] = upper ? [0, 1] : [1, 0];
+        if (mul(W, W)[i][j] !== 0) throw Error("흔한 오류의 끝이 0이 아닙니다.");
+        const [at, m] = markAt(item, 0);
+        const e = upper ? "(1, 2)" : "(2, 1)";
+        return swap(
+          item,
+          at,
+          remark(m, {
+            error: `$${e}$ 성분의 등식에서 $x$를 옮길 때 부호를 잘못 써서 $w=-x$로 놓았다. 이대로 이어 풀면 $B=${mat(W)}$이 되어 $B^2$의 $${e}$ 성분을 $0$으로 구한다.`,
+          }),
+        );
+      },
       count: 5,
     }),
 
@@ -490,7 +552,7 @@ export const x04: HighExpansion = {
       },
       // 행렬 A(전치 · 부호 · 맞바꿈 · 실수배를 지운 것) 하나에 한 문항: 빈칸 자리나 지수만 다른 짝은 같은 문항으로
       // 본다(검토 84 · 82, 83 · 82, 85 · 공개-91, 86 · 공개-92).
-      same: (A) => [`ccp:${squareKey(A)}`],
+      same: (A) => squareKeys(A, "ccp:"),
       // 버릴 a가 보기 하나에만 있으면 a의 두 값을 넣어 A³을 확인하기만 해도 정답이 남는다(검토 82~86). 버릴 a와
       // 거듭제곱의 짝을 하나 더 넣어, a를 고른 뒤에도 거듭제곱을 바르게 줄여야 정답이 남게 한다.
       patch: (item, A, [d], s, n) => {
@@ -575,7 +637,7 @@ export const x04: HighExpansion = {
         const s = pow(A, 3)[0][0];
         return [
           `szc:${s},${s === 1 ? Math.floor(N / 3) : `${Math.floor(N / 6)},${N % 6 >= 2 ? 1 : 0}`}`,
-          `szcA:${squareKey(A)}`,
+          ...squareKeys(A, "szcA:"),
         ];
       },
       // 상한을 하나 늘려도 개수가 같은 상한은 그 수가 답에 닿지 않는다(바로 다음 수가 조건을 만족시키는 상한만 쓴다).
@@ -592,9 +654,13 @@ export const x04: HighExpansion = {
         draw("x04-rank-one", 3000, nonzero(9), nonzero(6), nonzero(6), span(3, 6), span(0, 1)).map(
           ([k, p, q, n, d]) => [k, p, q, n, [d, d]] as [number, number, number, number, [number, number]],
         ),
-      test: (k, p, q, n) => {
+      test: (k, p, q, n, at) => {
         const r = Math.sqrt(k * k - 4 * p * q);
-        return big([k ** (n - 1) * ((k + r) / 2)], 1000) && "수가 큼";
+        if (big([k ** (n - 1) * ((k + r) / 2)], 1000)) return "수가 큼";
+        // 기준 1의 흔한 오류(a+b=k/p)는 그대로 이어 가면 정답과 다른 값 하나에 닿아야 한다(HC10404 재검토 1).
+        const s = ropSlip(k, p, q, n, at);
+        if (!s) return "기준 1의 오류로 a가 하나로 정해지지 않음";
+        return s.v === k ** (n - 1) * (at[0] ? (k + r) / 2 : (k - r) / 2) && "기준 1의 오류로도 같은 답";
       },
       // a, b는 k와 pq로 정해진다(p, q를 실수배로 나눠 가진 것은 같은 문항). -A는 k의 부호를 바꾼 같은 문항이다.
       same: (k, p, q) => [`rop:${Math.abs(k)},${p * q}`],
@@ -606,11 +672,24 @@ export const x04: HighExpansion = {
         const powers = span(2, n).map((e) => `$A^${e < 10 ? e : `{${e}}`}=${mat(pow(A, e))}$`);
         const v = pow(A, n)[i][j];
         const [at, m] = markAt(item, 2);
-        return swap(
+        const out = swap(
           item,
           at,
           remark(m, {
             alternative: `$A=${mat(A)}$을 직접 거듭 곱하여 ${powers.join(", ")}을 구해도 $A^{${n}}$의 $(${i + 1}, ${j + 1})$ 성분은 $${v}$이다.`,
+          }),
+        );
+        // 기준 1의 오류를 끝까지 이어 간 값을 적는다(HC10404 재검토 1).
+        // 공개한 조건(고를 때 갈래를 세려고 이 판으로도 만든다)은 오류의 끝이 정해지지 않을 수 있다 — 그 글은 공개한
+        // 판 그대로 나가므로 손대지 않는다. 늘린 조건은 `test`가 끝이 하나인 것만 남긴다.
+        const s = ropSlip(k, p, q, n, [i, j]);
+        if (!s) return out;
+        const [at1, m1] = markAt(out, 0);
+        return swap(
+          out,
+          at1,
+          remark(m1, {
+            error: `${m1[3]} 이대로 이어 풀면 $a<b$에 맞는 근이 $a=${s.a}$, $b=${frT(s.b)}$이 되어 구하는 성분을 $${frT(s.v)}$로 구한다.`,
           }),
         );
       },
@@ -631,13 +710,14 @@ export const x04: HighExpansion = {
       // 행렬 A(전치 · 부호 · 맞바꿈 · 실수배를 지운 것)로 센다: 실수배인 A는 같은 문항이다(검토 103 · 102, 105 · 공개-112).
       same: (p, q) => {
         const a = Math.sqrt(-p * q);
-        return [Number.isInteger(a) ? `nsp:${squareKey(m2(a, p, q, -a))}` : `nsp:${p},${q}`];
+        return Number.isInteger(a) ? squareKeys(m2(a, p, q, -a), "nsp:") : [`nsp:${p},${q}`];
       },
       // 묻는 자리가 모두 대각선 위라 공개한 판의 갈래(대각선 위 / 밖)로는 한 갈래에 몰린다. (1, 1) / (2, 2)로 가른다.
       patch: (item, _p, _q, _n, [i]) => ({ ...item, branch: i === 0 ? "(1, 1) 성분" : "(2, 2) 성분" }),
       // -pq가 제곱수인 A=(a, p; q, -a)는 실수배 · 전치 · 부호를 지우면 p:q가 1 · 4 · 9 · 16 · 9/4 · 16/9인 몇 가지뿐이고
-      // 공개한 판이 그 가운데 몇을 쓴다. 남은 셋만 늘린다.
-      count: 3,
+      // 공개한 판이 그 가운데 몇을 쓴다. 대각선 밖의 수만 배수 · 부호인 행렬을 하나로 보는 열쇠(재검토 4)로는 |a|마다
+      // 하나뿐이라 하나만 남는다.
+      count: 1,
     }),
 
     /* ── 심화상 ── */
@@ -663,6 +743,8 @@ export const x04: HighExpansion = {
           const C = m2(c1, c2, c3, c4);
           const A = add(kx(a1, eye()), kx(a2, C));
           const B = add(kx(b1, eye()), kx(b2, C));
+          // A와 B가 같은 행렬이면 «두 행렬»이 하나뿐이다(HC10404 재검토 6 — A=B=(0, -2; 3, 0)).
+          if (same(A, B)) continue;
           out.push([form, form ? sub(A, B) : add(A, B), mul(A, B)]);
         }
         return out;
@@ -675,7 +757,7 @@ export const x04: HighExpansion = {
           (big(v.flat(), 150) && "수가 큼")
         );
       },
-      same: (_f, Mx) => [`cci:${squareKey(shifted(Mx))}`],
+      same: (_f, Mx) => squareKeys(shifted(Mx), "cci:"),
       count: 5,
     }),
     "anticommuting-power": more<[M, number, number, [number, number]]>({
@@ -690,7 +772,9 @@ export const x04: HighExpansion = {
           ([p, q, r, k, n, at]) => [m2(p, q, r, -p), k, n, POS4[at]] as [M, number, number, [number, number]],
         ),
       patch: (item, _A, _k, _n, [i, j]) => ({ ...item, branch: i === j ? "(1, 1) 또는 (2, 2) 성분" : "(1, 2) 성분" }),
-      same: (A, k) => [`ap:${squareKey(A)},${k}`],
+      // A가 같으면(대각선 밖의 부호만 바꾼 것 포함) B²의 배수와 지수가 달라도 같은 문항으로 본다(HC10404 재검토 4 —
+      // A=(1, -4; 3, -1)과 공개 문항의 (1, 4; -3, -1)).
+      same: (A) => squareKeys(A, "ap:"),
       audit: (A, k, n, at) => {
         const still = steady(specOf("anticommuting-power"), [A, k, n, at]);
         if (still) return still;
@@ -733,7 +817,7 @@ export const x04: HighExpansion = {
       // 같은 A는 계수 p, q만 바꾸어도 x를 정하는 계산이 같고 답이 A의 성분의 배수로만 바뀐다. 대각선 밖의 성분이 둘 다
       // 0이 아닌 A²=A의 정수 행렬은 ±8 안에서 아홉 가지뿐이고(공개한 판이 넷을 쓴다) 두 갈래가 나눠 써야 해서 셋만
       // 늘린다(넷째는 음수 갈래에 남은 행렬이 없다).
-      same: (A) => [`ci:${squareKey(A)}`],
+      same: (A) => squareKeys(A, "ci:"),
       count: 3,
     }),
     "commuting-integer-max": more<[number, number, number, number, number]>({
