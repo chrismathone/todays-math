@@ -143,16 +143,12 @@ const RECOUNT: Record<
       ...range(1, c).map(() => [2, 0]),
       ...range(1, d).map(() => [2, 1]),
     ];
-    const picks =
-      form === 2
-        ? choose(people, 4).filter(
-            (t) => t.filter((p) => p[1] === 0).length === 2,
-          )
-        : choose(people, r);
+    // 재검토 316 · 319 · 322 뒤 «남녀 두 명씩» 꼴은 없다.
+    const picks = choose(people, r);
     const grades = (t: number[][]) => new Set(t.map((p) => p[0])).size === 2;
     const sexes = (t: number[][]) => new Set(t.map((p) => p[1])).size === 2;
     const girl = (t: number[][]) => t.some((p) => p[1] === 1);
-    const ok = form === 0 ? sexes : form === 1 ? girl : () => true;
+    const ok = form === 0 ? sexes : girl;
     return {
       answer: picks.filter((t) => grades(t) && ok(t)).length,
       drops: {
@@ -227,11 +223,9 @@ const FLIP: Record<string, { why: string; count: (a: number[]) => number }> = {
     },
   },
   "two-classifications-both-mixed": {
-    why: "두 번 빠진 «한 칸에서만 뽑는 경우»를 되돌려 더하지 않음(남녀 두 명씩이면 한 학년에서만 뽑는 경우를 남녀를 가리지 않고 셈)",
+    why: "두 번 빠진 «한 칸에서만 뽑는 경우»를 되돌려 더하지 않음",
     count: ([form, a, b, c, d, r]) => {
       const n = (m: number, s: number) => choose(range(1, m), s).length;
-      if (form === 2)
-        return n(a + c, 2) * n(b + d, 2) - n(a + b, 4) - n(c + d, 4);
       const all = n(a + b + c + d, r) - n(a + b, r) - n(c + d, r);
       return form === 0 ? all - n(a + c, r) - n(b + d, r) : all - n(a + c, r);
     },

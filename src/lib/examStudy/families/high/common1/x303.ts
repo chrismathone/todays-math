@@ -331,8 +331,8 @@ export const x303: HighExpansion = reviewed303({
       count: 5,
     }),
     "intersections-with-parallel-lines": more<[number, number, number]>({
-      domain: "직선 7~14개, 평행한 직선 2~5개, 한 점에서 만나는 직선 3~5개",
-      when: "평행한 직선과 한 점에서 만나는 직선의 합이 전체 이하",
+      domain: "직선 7~14개, 평행한 직선 3~5개, 한 점에서 만나는 직선 3~5개",
+      when: "평행한 직선과 한 점에서 만나는 직선의 합이 전체 이하. 평행한 직선은 셋 이상이다(재검토 165 · 167 · 168 — 둘이면 «평행한 짝을 빼지 않음»과 «한 점을 다시 더하지 않음»이 1 씩 지워져 정답이 된다).",
       branch: "세 직선 / 네 직선 이상이 한 점에서 만남",
       load: "직선 14개 이하",
       each: () =>
@@ -342,6 +342,8 @@ export const x303: HighExpansion = reviewed303({
           ),
           "intersections-with-parallel-lines",
         ),
+      test: (_n, k) =>
+        k < 3 && "평행한 직선이 둘이면 두 실수가 지워져 정답이 된다",
       twin: (n, k, t) => `${n},${k},${t}`,
       // 교점의 수 C(n,2) − C(k,2) − (C(t,2) − 1)은 평행한 직선과 한 점에서 만나는 직선의 수를 맞바꾸어도 같다.
       // 맞바꾼 것은 같은 문항으로 본다(공개 [12,4,5]와 늘린 [12,5,4] — 둘 다 51).
