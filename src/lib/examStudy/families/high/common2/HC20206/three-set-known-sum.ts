@@ -36,7 +36,7 @@ const D = "드모르간의 법칙";
 const S = "차집합의 성질";
 const N = "여집합의 성질";
 const X = "교환법칙";
-/** [주어진 것(0 B∩C · 1 B∪C), 사슬] */
+/** [주어진 것(0 B∩C · 1 B∪C · 2 둘 다), 사슬] */
 const FORMS: readonly (readonly [number, Chain])[] = [
   [
     0,
@@ -79,9 +79,14 @@ const FORMS: readonly (readonly [number, Chain])[] = [
       "(B\\cup C)-A",
     ),
   ],
+  // fix206a 6: 120 · 121 · 125 는 드모르간 한 번이면 끝났다 — 차집합을 한 번 더 풀게 한다
   [
     1,
     chainOf(
+      "(B^{C}\\cap C^{C})^{C}-A^{C}",
+      S,
+      "(B^{C}\\cap C^{C})^{C}\\cap (A^{C})^{C}",
+      N,
       "(B^{C}\\cap C^{C})^{C}\\cap A",
       D,
       "((B\\cup C)^{C})^{C}\\cap A",
@@ -92,6 +97,8 @@ const FORMS: readonly (readonly [number, Chain])[] = [
   [
     0,
     chainOf(
+      "A-(B^{C}\\cup C^{C})",
+      S,
       "A\\cap (B^{C}\\cup C^{C})^{C}",
       D,
       "A\\cap ((B\\cap C)^{C})^{C}",
@@ -99,28 +106,58 @@ const FORMS: readonly (readonly [number, Chain])[] = [
       "A\\cap (B\\cap C)",
     ),
   ],
+  // fix206a 5: B∩C 와 B∪C 를 함께 주어 B=C 로 놓을 수 없게 한 꼴 — 정리한 식이 둘을 다 쓴다
+  [
+    2,
+    chainOf(
+      "((A-B^{C})\\cup (A\\cap C))\\cup (B\\cap C)",
+      S,
+      "((A\\cap (B^{C})^{C})\\cup (A\\cap C))\\cup (B\\cap C)",
+      N,
+      "((A\\cap B)\\cup (A\\cap C))\\cup (B\\cap C)",
+      P,
+      "(A\\cap (B\\cup C))\\cup (B\\cap C)",
+    ),
+  ],
+  [
+    2,
+    chainOf(
+      "(A-(B\\cap C))\\cap (B^{C}\\cap C^{C})^{C}",
+      D,
+      "(A-(B\\cap C))\\cap ((B\\cup C)^{C})^{C}",
+      N,
+      "(A-(B\\cap C))\\cap (B\\cup C)",
+    ),
+  ],
 ];
 const GIVEN = ["B\\cap C", "B\\cup C"] as const;
-/** 원소마다 (A 에 드는가, 주어진 집합에 드는가) 에 맞는 칸들 — 칸의 비트 0 A · 1 B · 2 C */
-const cellsFor = (a: boolean, g: boolean, kind: number) =>
+/** 주어진 것의 차례마다 쓰는 집합(0 B∩C · 1 B∪C) */
+const KINDS: readonly (readonly number[])[] = [[0], [1], [0, 1]];
+const inGiven = (c: number, g: number) => {
+  const [b, cc] = [(c >> 1) & 1, (c >> 2) & 1];
+  return (g === 0 ? b & cc : b | cc) === 1;
+};
+/** 원소마다 (A 에 드는가, 주어진 집합마다 드는가) 에 맞는 칸들 — 칸의 비트 0 A · 1 B · 2 C */
+const cellsFor = (a: boolean, gs: readonly boolean[], kind: number) =>
   [0, 1, 2, 3]
     .map((bc) => (a ? 1 : 0) | (bc << 1))
-    .filter((c) => {
-      const [b, cc] = [(c >> 1) & 1, (c >> 2) & 1];
-      return (kind === 0 ? b & cc : b | cc) === (g ? 1 : 0);
-    });
+    .filter((c) => KINDS[kind]!.every((g, i) => inGiven(c, g) === gs[i]));
 /** 식이 A 와 주어진 집합만으로 정해지면 그 원소들, 아니면 null */
 function valueOf(
   e: Ex,
   n: number,
   a: readonly number[],
-  g: readonly number[],
+  gs: readonly (readonly number[])[],
   kind: number,
 ): number[] | null {
   const out: number[] = [];
   for (const v of span(1, n)) {
     const seen = new Set(
-      cellsFor(a.includes(v), g.includes(v), kind).map((c) => holds(e, c)),
+      cellsFor(
+        a.includes(v),
+        gs.map((g) => g.includes(v)),
+        kind,
+      ).map((c) => holds(e, c)),
     );
     if (seen.size !== 1) return null;
     if (seen.has(true)) out.push(v);
@@ -139,13 +176,11 @@ function setup(form: number, n: number, seed: number) {
   const [kind, chain] = FORMS[form]!;
   const cells = layout(n, seed);
   const a = span(1, n).filter((v) => cells[v - 1]! & 1);
-  const g = span(1, n).filter((v) => {
-    const c = cells[v - 1]!;
-    const [b, cc] = [(c >> 1) & 1, (c >> 2) & 1];
-    return (kind === 0 ? b & cc : b | cc) === 1;
-  });
+  const gs = KINDS[kind]!.map((g) =>
+    span(1, n).filter((v) => inGiven(cells[v - 1]!, g)),
+  );
   const els = span(1, n).filter((v) => holds(chain[0], cells[v - 1]!));
-  return { kind, chain, a, g, els };
+  return { kind, chain, a, gs, els };
 }
 /** 잘못된 법칙을 한 번 쓰고, 그래도 주어진 것만으로 계산되어 다른 합이 되는 풀이 */
 function slipOf(form: number, n: number, seed: number) {
@@ -153,7 +188,7 @@ function slipOf(form: number, n: number, seed: number) {
   const right = sum(s.els);
   for (const line of chainLines(s.chain))
     for (const f of faults(line)) {
-      const got = valueOf(f.to, n, s.a, s.g, s.kind);
+      const got = valueOf(f.to, n, s.a, s.gs, s.kind);
       if (got && sum(got) !== right) return { v: sum(got), why: f.why };
     }
   return null;
@@ -163,7 +198,7 @@ function sturdy(form: number, n: number, seed: number): boolean {
   const s = setup(form, n, seed);
   const right = sum(s.els);
   const end = chainEnd(s.chain);
-  const lists = [s.a, s.g];
+  const lists = [s.a, ...s.gs];
   const solve = (ls: readonly (readonly number[])[]) => {
     if (
       !ls.every((l) =>
@@ -171,7 +206,7 @@ function sturdy(form: number, n: number, seed: number): boolean {
       )
     )
       return null;
-    const got = valueOf(end, n, ls[0]!, ls[1]!, s.kind);
+    const got = valueOf(end, n, ls[0]!, ls.slice(1), s.kind);
     return got && sum(got);
   };
   return lists.some((l, li) =>
@@ -193,16 +228,18 @@ const countKey = (form: number, n: number, seed: number) => {
     .map(
       (t) =>
         span(1, n).filter(
-          (v) => Number(s.a.includes(v)) * 2 + Number(s.g.includes(v)) === t,
+          (v) =>
+            Number(s.a.includes(v)) * 2 + Number(s.gs[0]!.includes(v)) === t,
         ).length,
     )
-    .join("");
+    .join("")
+    .concat(s.gs.length > 1 ? `|${s.gs[1]!.length}` : "");
 };
 
 export const threeSetKnownSum = spec<Args>({
   key: "three-set-known-sum",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "세 집합의 식을 정리해 주어진 B∩C(또는 B∪C)와 A 로 원소의 합 구하기",
   ability: "problem_solving",
   plan: "차집합은 여집합과의 교집합으로 바꾸고 분배법칙 · 드모르간의 법칙으로 B, C 를 B∩C(또는 B∪C)로 묶는다. 정리한 식을 주어진 두 집합의 원소로 계산해 더한다.",
@@ -214,16 +251,16 @@ export const threeSetKnownSum = spec<Args>({
     slots: [0],
     why: "정리한 식이 A 와 주어진 집합의 원소로만 정해져, U 의 크기를 하나 바꾸어도 답이 같다.",
   },
-  prompt: GIVEN.map(
-    (gv) =>
-      `전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 세 부분집합 $A$, $B$, $C$에 대하여 $A=@$, $${gv}=@$일 때, 집합 $@$의 모든 원소의 합을 구하시오.`,
+  prompt: KINDS.map(
+    (ks) =>
+      `전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 세 부분집합 $A$, $B$, $C$에 대하여 $A=@$, ${ks.map((g) => `$${GIVEN[g]}=@$`).join(", ")}일 때, 집합 $@$의 모든 원소의 합을 구하시오.`,
   ),
   args: [],
   more: {
     domain:
-      "B, C 가 B∩C · B∪C 로만 남는 세 집합의 식 여섯(B, C 가 따로 든 꼴) × n 은 8 ~ 10 × 원소의 배치",
+      "B, C 가 B∩C · B∪C 로만 남는 세 집합의 식 여덟(B, C 가 따로 든 꼴 — 둘은 B∩C 와 B∪C 를 함께 쓴다) × n 은 8 ~ 10 × 원소의 배치",
     when: "주어진 집합과 정리한 집합이 비지 않고, 잘못된 법칙을 한 번 쓴 풀이 가운데 주어진 것만으로 계산되는 것이 다른 합이며, 인쇄된 원소 하나를 1 바꾸면 합이 달라지거나 계산되지 않는다.",
-    branch: "주어진 것이 B∩C / 주어진 것이 B∪C",
+    branch: "주어진 것이 하나 / 주어진 것이 B∩C 와 B∪C 둘",
     load: "U 의 원소는 10 이하",
     each: () => {
       const out: Args[] = [];
@@ -233,11 +270,19 @@ export const threeSetKnownSum = spec<Args>({
     },
     test: (form, n, seed) => {
       const s = setup(form, n, seed);
-      if (!s.g.length || !s.a.length) return "주어진 집합이 빈다";
+      if (s.gs.some((g) => !g.length) || !s.a.length)
+        return "주어진 집합이 빈다";
+      // 둘을 함께 주면 B∩C ≠ B∪C 여야 B=C 로 놓을 수 없다(fix206a 5)
+      if (s.gs.length > 1 && s.gs[0]!.length === s.gs[1]!.length)
+        return "B∩C 와 B∪C 가 같다";
       if (!s.els.length) return "정리한 집합이 빈다";
       if (s.els.length === s.a.length && s.els.every((v) => s.a.includes(v)))
         return "답이 A 그대로";
-      if (s.els.length === s.g.length && s.els.every((v) => s.g.includes(v)))
+      if (
+        s.gs.some(
+          (g) => s.els.length === g.length && s.els.every((v) => g.includes(v)),
+        )
+      )
         return "답이 주어진 집합 그대로";
       if (!slipOf(form, n, seed))
         return "잘못된 풀이가 계산되지 않거나 같은 합";
@@ -253,30 +298,40 @@ export const threeSetKnownSum = spec<Args>({
     const end = chainEnd(s.chain);
     const v = sum(s.els);
     return {
-      branch: s.kind === 0 ? "주어진 것이 B∩C" : "주어진 것이 B∪C",
+      branch: s.kind === 2 ? "주어진 것이 B∩C 와 B∪C 둘" : "주어진 것이 하나",
       form: s.kind,
-      slots: [n, rosterTex(s.a), rosterTex(s.g), tex(s.chain[0])],
+      slots: [n, rosterTex(s.a), ...s.gs.map(rosterTex), tex(s.chain[0])],
       answer: `$${v}$`,
       steps: [
         ...chainSteps(s.chain),
-        `그러므로 $B$, $C$를 따로 몰라도 주어진 두 집합 $A$, $${GIVEN[s.kind]}$의 원소로 계산할 수 있다.`,
+        `그러므로 $B$, $C$를 따로 몰라도 주어진 집합 $A$, ${KINDS[s.kind]!.map((g) => `$${GIVEN[g]}$`).join(", ")}의 원소로 계산할 수 있다.`,
         `$${tex(end)}=${rosterTex(s.els)}$이므로 모든 원소의 합은 $${sumTex(s.els)}=${v}$이다.`,
       ],
     };
   },
-  check([n, a, g, e], form) {
-    const N = int(n!);
+  check(slots, form) {
+    const N = int(slots[0]!);
     need(
-      N >= 2 && N <= 12 && (form === 0 || form === 1),
+      N >= 2 && N <= 12 && (form === 0 || form === 1 || form === 2),
       "수가 범위 밖입니다.",
     );
-    const [A, G] = [a, g].map((t) => readRoster(String(t)));
+    const lists = slots.slice(1, -1).map((t) => readRoster(String(t)));
     need(
-      [A, G].every((xs) => xs!.every((v) => v >= 1 && v <= N)),
+      lists.length === 1 + KINDS[form]!.length,
+      "주어진 집합의 수가 꼴과 다릅니다.",
+    );
+    need(
+      lists.every((xs) => xs.every((v) => v >= 1 && v <= N)),
       "U 밖의 원소가 있습니다.",
     );
     // 다른 길: 정리하지 않은 처음 식을 그대로 두고, 원소마다 주어진 것에 맞는 (B, C) 의 경우를 모두 넣어 값이 한결같은지 본다.
-    const got = valueOf(parse(String(e)), N, A!, G!, form);
+    const got = valueOf(
+      parse(String(slots[slots.length - 1])),
+      N,
+      lists[0]!,
+      lists.slice(1),
+      form,
+    );
     need(got !== null && got.length > 0, "B, C 를 따로 알아야 계산됩니다.");
     return res(sum(got!), [sum(got!)]);
   },

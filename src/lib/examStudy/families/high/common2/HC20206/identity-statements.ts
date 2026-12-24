@@ -452,6 +452,9 @@ function dropAll(i: number, j: number, k: number, tpl: number) {
   return subset(TEMPLATES[tpl]!.includes(t) ? t : TEMPLATES[tpl]![3]!);
 }
 
+/** 맨 앞에 두는 «모두 성립» 짝의 수(하나면 ⑤ 가 한 문항 뽑힌다) */
+const FIRST_ALL = 1;
+
 export const identityStatements = spec<Args>({
   key: "identity-statements",
   format: "객관식",
@@ -485,11 +488,15 @@ export const identityStatements = spec<Args>({
             const tpl = s % 3;
             out.push([i, j, k, TEMPLATES[tpl]![(s >> 1) % 5]!, tpl]);
           }
-      return out
+      const mixed = out
         .map((a, x) => [a, (x * 7919) % out.length] as const)
         .sort((x, y) => x[1] - y[1])
         .map((x) => x[0])
         .slice(0, 3000);
+      // fix206a 9: «ㄱ, ㄴ, ㄷ»(⑤)가 정답인 문항이 뽑히게, 모두 성립하는 짝 하나를 맨 앞에 둔다 — 고르는 단계는 정답
+      // 번호를 차시 전체에서 덜 쓰인 것부터 고르므로, 섞인 차례로는 ⑤ 후보가 뒤의 겹침 열쇠에 걸려 다 떨어졌다.
+      const all = mixed.filter((a) => a[3] === 0b111).slice(0, FIRST_ALL);
+      return [...all, ...mixed.filter((a) => !all.includes(a))];
     },
     test: (i, j, k, truth, tpl) => {
       if (new Set([i, j, k]).size < 3) return "좌변이 겹친다";

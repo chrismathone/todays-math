@@ -24,6 +24,7 @@ import { lawAtStep } from "./law-at-step";
 import { pairsByLaw } from "./pairs-by-law";
 import { pairsLawSize } from "./pairs-law-size";
 import { sameSetPick } from "./same-set-pick";
+import { simplifyGivenPartSum } from "./simplify-given-part-sum";
 import { simplifyKnownSum } from "./simplify-known-sum";
 import { simplifyTwoPick } from "./simplify-two-pick";
 
@@ -51,5 +52,6 @@ export const lesson: HighLessonSpecs = {
     letterByLawExplain,
     lawLetterCases,
     countXTwoCount,
+    simplifyGivenPartSum,
   ],
 };

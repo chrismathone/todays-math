@@ -29,6 +29,8 @@ const SETS: readonly Args[] = [
   [12, [1, 6, 10], [7]],
   [8, [3, 7], [2]],
 ];
+/** 원소를 낱낱의 수식으로 — 중간값 맞대기가 원소마다 찾는다 */
+const listOf = (xs: readonly number[]) => xs.map((v) => `$${v}$`).join(", ");
 const given = (n: number, meet: readonly number[]) =>
   span(1, n).filter((v) => !meet.includes(v));
 const answerOf = (meet: readonly number[], only: readonly number[]) =>
@@ -56,7 +58,7 @@ export const deMorganExplain = spec<Args>({
   title: "드모르간의 법칙으로 A∩B 를 구해 집합 B 의 원소의 합 구하기",
   ability: "reasoning",
   plan: "드모르간의 법칙으로 Aᶜ∪Bᶜ=(A∩B)ᶜ 이므로 A∩B 를 구하고, B 는 서로소인 A∩B 와 B−A 의 합집합임을 써서 B 를 구한다.",
-  why: "A, B 를 따로 모르므로 드모르간의 법칙으로 주어진 집합을 A∩B 의 여집합으로 읽고, B 를 A∩B 와 B−A 로 나누어 되찾아야 한다.",
+  why: "A, B 가 직접 주어지지 않았으므로 드모르간의 법칙으로 주어진 집합을 A∩B 의 여집합으로 읽고, B 를 A∩B 와 B−A 로 나누어 되찾아야 한다.",
   concepts: [3, 4, 7],
   pre: [],
   bundle: "D",
@@ -101,11 +103,11 @@ export const deMorganExplain = spec<Args>({
       slots: [n, rosterTex(g), rosterTex(only)],
       answer: `$${v}$`,
       steps: [
-        "$A$, $B$를 따로 알 수 없으므로 주어진 두 집합으로 $A\\cap B$와 $B-A$를 구해 $B$를 만든다.",
+        "$A$, $B$가 직접 주어지지 않았으므로 주어진 두 집합으로 $A\\cap B$와 $B-A$를 구해 $B$를 만든다.",
         [
-          `드모르간의 법칙에 의하여 $A^{C}\\cup B^{C}=(A\\cap B)^{C}$이므로 $A\\cap B$는 $U$에서 $A^{C}\\cup B^{C}$의 원소를 뺀 집합이고, $A\\cap B=${rosterTex(meet)}$이다. $A\\cap B$의 원소는 $${meet.length}$개이다.`,
+          `드모르간의 법칙에 의하여 $A^{C}\\cup B^{C}=(A\\cap B)^{C}$이므로 $A\\cap B$의 원소는 $U$의 원소 가운데 $A^{C}\\cup B^{C}$에 들지 않는 ${listOf(meet)}이다.`,
           "드모르간의 법칙으로 $A^{C}\\cup B^{C}=(A\\cap B)^{C}$를 썼으나 $U$에서 빼는 원소를 잘못 골랐다.",
-          "$U$의 원소마다 $A^{C}\\cup B^{C}$에 드는지 보아 들지 않는 원소를 모아도 된다.",
+          "$U$의 원소마다 $A^{C}\\cup B^{C}$에 드는지 보아 들지 않는 원소를 모아도 된다. $(A^{C}\\cup B^{C})-(B-A)=B^{C}$을 먼저 구하고 $U$에서 그 원소를 빼어 $B$를 구한 풀이도 이 기준의 점수를 준다.",
           `여집합을 취하지 않고 $A^{C}\\cup B^{C}$를 그대로 $A\\cap B$로 보았다(답 $${e.complement}$).`,
           undefined,
           {
@@ -114,9 +116,9 @@ export const deMorganExplain = spec<Args>({
           },
         ],
         [
-          `$B$의 원소는 $A$에 들거나 들지 않으므로 $B=(A\\cap B)\\cup (B-A)$이고, 두 집합은 서로소이다. 그러므로 $B=${rosterTex(meet)}\\cup ${rosterTex(only)}=${rosterTex(b)}$이고, 원소는 $${b.length}$개이다.`,
+          `$B$의 원소는 $A$에 들거나 들지 않으므로 $B=(A\\cap B)\\cup (B-A)$이고, $B$의 원소는 ${listOf(b)}이다.`,
           "$B=(A\\cap B)\\cup (B-A)$를 썼으나 원소를 모을 때 하나를 빠뜨리거나 더 넣었다.",
-          "벤다이어그램에 $A\\cap B$와 $B-A$를 적어 $B$의 원소를 모아도 된다.",
+          "벤다이어그램에 $A\\cap B$와 $B-A$를 적어 $B$의 원소를 모아도 된다. $(A^{C}\\cup B^{C})-(B-A)=B^{C}$이므로 $U$에서 그 원소를 빼어 $B$를 구한 풀이도 이 기준의 점수를 준다.",
           `$B-A$를 더하지 않고 $A\\cap B$를 $B$로 보았다(답 $${e.forget}$).`,
           undefined,
           { points: 2, evidence: `$B=(A\\cap B)\\cup (B-A)=${rosterTex(b)}$` },
@@ -148,6 +150,6 @@ export const deMorganExplain = spec<Args>({
       "B−A 가 A∩B 와 겹칩니다.",
     );
     const b = span(1, N).filter((v) => meet.includes(v) || O.includes(v));
-    return res(sum(b), [meet.length], [b.length], [sum(b)]);
+    return res(sum(b), meet, b, [sum(b)]);
   },
 });

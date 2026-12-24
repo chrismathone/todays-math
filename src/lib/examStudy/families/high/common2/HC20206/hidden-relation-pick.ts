@@ -215,20 +215,6 @@ const RELS: readonly Rel[] = [
   "AU",
   "BU",
 ];
-/** 관계마다 그것이 성립하는 경우(칸 넷의 있고 없음) */
-const MODELS: Record<Rel, number[]> = Object.fromEntries(
-  RELS.map((r) => [
-    r,
-    [...Array(16).keys()].filter((p) => readRel(TEXTS[r][0]!)(p)),
-  ]),
-) as Record<Rel, number[]>;
-/** 늘 맞는 관계들 가운데 나머지를 모두 품는 가장 센 것 */
-function strongest(got: readonly Rel[]): Rel | null {
-  for (const x of got)
-    if (got.every((y) => MODELS[x].every((p) => MODELS[y].includes(p))))
-      return x;
-  return null;
-}
 /** 두 집합의 칸 넷의 있고 없음(열여섯 경우) 가운데 «X op Y» 가 성립하는 경우 */
 function okIn(p: number, x: Ex, y: Ex, sub: boolean) {
   for (let c = 0; c < 4; c += 1) {
@@ -259,13 +245,71 @@ export function onlyRel(l: Ex, r: Ex): Rel | null {
   const got = implied(l, r);
   return got.length === 1 && got[0] !== "eq" ? got[0]! : null;
 }
+/**
+ * 정리하는 도중 잘못 하나를 써도 같은 관계에 이르는 조건식인가(fix206a 4 — 105, 106, 116, 118 은
+ * ((A∩B)∪(A−B))∩B 에서 분배법칙을 한쪽에만 써도 A∩B 가 되어 답이 같았다). 이 조건식으로 값을 묻는 유형이 거른다.
+ */
+export function slipKeepsRel(at: number): boolean {
+  return slipKeeps(ROWS[at]!);
+}
+export function slipKeeps(row: readonly [Chain, string, string]): boolean {
+  const [c, rhs] = row;
+  const r = parse(rhs);
+  const ans = onlyRel(c[0], r);
+  return chainLines(c)
+    .flatMap((x) => faults(x))
+    .some((f) => onlyRel(f.to, r) === ans);
+}
 const FLIP: Partial<Record<Rel, Rel>> = { AB: "BA", BA: "AB" };
-function wrongsOf(at: number): { rel: Rel; why: string }[] {
+/**
+ * 오답에 쓰는 관계 — 두 집합 사이의 관계를 먼저 쓴다(fix206a 5). «A=∅» · «B=U» 같은 보기는 집합 하나를 ∅ 이나 U 로
+ * 놓아 보면 바로 지워지므로 넷 가운데 둘까지만 둔다(두 집합 사이의 관계는 정답 말고 다섯뿐이라 넷을 늘 못 채운다). «A=Bᶜ»(서로소이면서 합집합이 전체집합)은 관계를 하나로 정하는 데는 쓰지 않고 보기에만 쓴다.
+ */
+type WRel = Rel | "comp";
+const WRELS: readonly WRel[] = [
+  "AB",
+  "BA",
+  "disj",
+  "cover",
+  "eq",
+  "comp",
+  "A0",
+  "B0",
+  "AU",
+  "BU",
+];
+/** 한 집합이 ∅ 이거나 U 라는 관계 — 오답 넷 가운데 둘까지만 쓴다 */
+const ONE_SET: ReadonlySet<WRel> = new Set(["A0", "B0", "AU", "BU"]);
+const WTEXTS: Record<WRel, readonly string[]> = {
+  ...TEXTS,
+  comp: ["A=B^{C}", "B=A^{C}"],
+};
+const WMODELS: Record<WRel, number[]> = Object.fromEntries(
+  WRELS.map((r) => [
+    r,
+    [...Array(16).keys()].filter((p) => readRel(WTEXTS[r][0]!)(p)),
+  ]),
+) as Record<WRel, number[]>;
+/** 늘 맞는 오답 관계들 가운데 나머지를 모두 품는 가장 센 것 */
+function strongestW(got: readonly WRel[]): WRel | null {
+  for (const x of got)
+    if (got.every((y) => WMODELS[x].every((p) => WMODELS[y].includes(p))))
+      return x;
+  return null;
+}
+/** 집합 하나를 ∅ · U 로 놓은 경우(칸 넷의 비트 — 칸 c 는 비트 0 이 A, 비트 1 이 B): 그 경우에 비어야 하는 칸 */
+const FIXES2: readonly number[] = [
+  0b1010, // A=∅: A 에 드는 칸 1 · 3 이 빈다
+  0b0101, // A=U: A 밖의 칸 0 · 2 가 빈다
+  0b1100, // B=∅
+  0b0011, // B=U
+];
+function wrongsOf(at: number): { rel: WRel; why: string }[] {
   const [c, rhs] = ROWS[at]!;
   const [l, r] = [c[0], parse(rhs)];
   const ans = onlyRel(l, r)!;
-  const out: { rel: Rel; why: string }[] = [];
-  const seen = new Set<Rel>([ans]);
+  const out: { rel: WRel; why: string }[] = [];
+  const seen = new Set<WRel>([ans]);
   const flip = FLIP[ans];
   if (flip) {
     seen.add(flip);
@@ -276,8 +320,12 @@ function wrongsOf(at: number): { rel: Rel; why: string }[] {
   }
   // 정리의 어느 줄에서든 잘못 하나를 쓰고 그 뒤는 바르게 이었다고 본다 — 잘못 쓴 줄과 같은 집합이 끝까지 간다.
   for (const f of chainLines(c).flatMap((x) => faults(x))) {
-    const got = implied(f.to, r);
-    const rel = strongest(got);
+    const allowed = [...Array(16).keys()].filter((p) =>
+      okIn(p, f.to, r, false),
+    );
+    const rel = strongestW(
+      WRELS.filter((w) => allowed.every((p) => WMODELS[w].includes(p))),
+    );
     if (!rel || seen.has(rel)) continue;
     seen.add(rel);
     out.push({
@@ -285,10 +333,77 @@ function wrongsOf(at: number): { rel: Rel; why: string }[] {
       why: `${f.why} 그렇게 정리한 조건을 끝까지 읽으면 이 관계가 된다.`,
     });
   }
-  return out;
+  // 정리는 바르게 하고 조건을 관계로 잘못 읽은 것
+  const misread: [WRel, string][] =
+    ans === "AB" || ans === "BA"
+      ? [["eq", "정리한 조건의 포함관계를 두 집합이 같다는 것으로 읽었다."]]
+      : [
+          [
+            ans === "disj" ? "cover" : "disj",
+            "정리한 조건에서 «서로소»와 «합집합이 전체집합»을 바꾸어 읽었다.",
+          ],
+          [
+            "comp",
+            ans === "disj"
+              ? "정리한 조건은 서로소라는 것뿐인데 합집합도 전체집합이라고 보아 두 집합을 서로의 여집합으로 읽었다."
+              : "정리한 조건은 합집합이 전체집합이라는 것뿐인데 서로소이기도 하다고 보아 두 집합을 서로의 여집합으로 읽었다.",
+          ],
+        ];
+  // 정리한 조건이 성립하는 한 경우(한 집합이 ∅ 이거나 U)만 보고 늘 그렇다고 읽은 것
+  const CASES: Record<Rel, readonly WRel[]> = {
+    AB: ["A0", "BU"],
+    BA: ["B0", "AU"],
+    disj: ["A0", "B0"],
+    cover: ["AU", "BU"],
+    eq: [],
+    A0: [],
+    B0: [],
+    AU: [],
+    BU: [],
+  };
+  for (const rel of CASES[ans])
+    misread.push([
+      rel,
+      `정리한 조건이 성립하는 한 경우인 $${WTEXTS[rel][0]!}$만 생각하여 늘 그렇다고 보았다.`,
+    ]);
+  for (const [rel, why] of misread)
+    if (!seen.has(rel)) {
+      seen.add(rel);
+      out.push({ rel, why });
+    }
+  // 두 집합 사이의 관계를 앞에 둔다(고를 때 앞에서부터 본다)
+  return [
+    ...out.filter((w) => !ONE_SET.has(w.rel)),
+    ...out.filter((w) => ONE_SET.has(w.rel)),
+  ];
 }
-const textOf = (rel: Rel, at: number, k: number) => {
-  const ts = TEXTS[rel];
+/**
+ * 오답 넷: 앞에서부터 넷을 쓰되, 어느 집합을 ∅ 이나 U 로 놓아 조건을 맞추어 보아도 정답 말고 하나는 늘 맞는 오답이 남게
+ * 고른다(fix206a 5). 그런 넷이 없으면 null.
+ */
+function fourOf(at: number) {
+  const [c, rhs] = ROWS[at]!;
+  const allowed = [...Array(16).keys()].filter((p) =>
+    okIn(p, c[0], parse(rhs), false),
+  );
+  const ws = wrongsOf(at);
+  const stays = (w: { rel: WRel }, f: number) =>
+    allowed
+      .filter((p) => (p & f) === 0)
+      .every((p) => WMODELS[w.rel].includes(p));
+  const n = ws.length;
+  for (let a = 0; a < n; a += 1)
+    for (let b = a + 1; b < n; b += 1)
+      for (let d = b + 1; d < n; d += 1)
+        for (let e = d + 1; e < n; e += 1) {
+          const four = [ws[a]!, ws[b]!, ws[d]!, ws[e]!];
+          if (four.filter((w) => ONE_SET.has(w.rel)).length > 2) continue;
+          if (FIXES2.every((f) => four.some((w) => stays(w, f)))) return four;
+        }
+  return null;
+}
+const textOf = (rel: WRel, at: number, k: number) => {
+  const ts = WTEXTS[rel];
   return `$${ts[(at + k) % ts.length]!}$`;
 };
 const keyOf = (at: number) => {
@@ -312,7 +427,7 @@ export const hiddenRelationPick = spec<Args>({
   args: [],
   more: {
     domain: "정리하면 «A∩B=B», «B−A=∅», «A∪B=U» 같은 꼴이 되는 조건식 열셋",
-    when: "조건이 성립하는 모든 경우에 늘 맞는 관계가 꼭 하나이고, 오답 넷이 잘못 하나나 포함의 방향으로 나오며 서로 다르다.",
+    when: "조건이 성립하는 모든 경우에 늘 맞는 관계가 꼭 하나이고, 오답 넷이 잘못 하나나 포함의 방향으로 나오며 서로 다르다. 오답은 두 집합 사이의 관계이고, 집합 하나를 ∅ 이나 U 로 놓아도 보기가 둘 이상 남는다.",
     branch: "포함관계가 드러남 / 서로소이거나 합집합이 전체집합",
     load: "정리는 여섯 줄 이하",
     each: () => ROWS.map((_, i): Args => [i]),
@@ -320,19 +435,20 @@ export const hiddenRelationPick = spec<Args>({
       const [c, rhs] = ROWS[at]!;
       if (!onlyRel(c[0], parse(rhs))) return "관계가 하나로 정해지지 않는다";
       if (tex(chainEnd(c)) === rhs) return "정리하면 늘 성립";
-      return wrongsOf(at).length < 4 && "오답이 넷이 안 된다";
+      if (wrongsOf(at).length < 4) return "오답이 넷이 안 된다";
+      return !fourOf(at) && "집합 하나를 ∅ · U 로 놓으면 보기가 하나만 남는다";
     },
     count: 10,
     twin: (at) => `hrp:${keyOf(at)}`,
     same: (at) => [`hrp:${keyOf(at)}`],
     // 묶음 R 의 바탕(정리한 조건을 관계로 읽기)을 빼고 포함의 방향 · 잘못 하나로 고른 답
-    drop: (at) => textOf(wrongsOf(at)[0]!.rel, at, 1),
+    drop: (at) => textOf(fourOf(at)![0]!.rel, at, 1),
     audit: (at) => {
       const [c, rhs] = ROWS[at]!;
       const l = c[0];
       const r = parse(rhs);
       const allowed = [...Array(16).keys()].filter((p) => okIn(p, l, r, false));
-      for (const w of wrongsOf(at).slice(0, 4)) {
+      for (const w of fourOf(at)!) {
         // 다른 길: 오답 글을 다시 읽어, 조건이 성립하는데 그 관계는 틀린 경우가 있는지 본다.
         const f = readRel(textOf(w.rel, at, 1).replace(/\$/g, ""));
         if (allowed.every(f)) return `오답이 늘 맞는다: ${w.rel}`;
@@ -344,9 +460,10 @@ export const hiddenRelationPick = spec<Args>({
     const [c, rhs, mean] = ROWS[at]!;
     const l = c[0];
     const ans = onlyRel(l, parse(rhs))!;
-    const wrong: Wrong[] = wrongsOf(at)
-      .slice(0, 4)
-      .map((w) => [textOf(w.rel, at, 1), w.why]);
+    const wrong: Wrong[] = fourOf(at)!.map((w) => [
+      textOf(w.rel, at, 1),
+      w.why,
+    ]);
     const answer = textOf(ans, at, 0);
     return {
       branch:

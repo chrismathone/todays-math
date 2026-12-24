@@ -259,6 +259,41 @@ function wrongsOf(c: Chain) {
   return out;
 }
 
+/**
+ * 집합 하나를 공집합이나 전체집합으로 놓았을 때 남는 칸(두 집합 — 비트 0 이 A, 비트 1 이 B).
+ * A=∅ 이면 A 에 드는 칸이 없으니 A 밖의 칸만 견준다.
+ */
+const FIXES2: readonly number[] = [
+  0b0101, // A=∅: 칸 0 · 2
+  0b1010, // A=U: 칸 1 · 3
+  0b0011, // B=∅: 칸 0 · 1
+  0b1100, // B=U: 칸 2 · 3
+];
+/**
+ * 보기 넷: 앞에서부터 넷을 쓰되, 어느 집합을 ∅ 이나 U 로 놓아도 정답과 같아지는 오답이 하나는 있게 고른다
+ * (fix206a 5 — 집합 하나를 지워 보기가 하나만 남으면 법칙을 안 쓰고 답이 나온다). 그런 넷이 없으면 null.
+ */
+export function pickWrongs<W extends { e: string }>(
+  right: number,
+  ws: readonly W[],
+  fixes: readonly number[],
+  maskOf: (w: W) => number,
+): W[] | null {
+  const ok = (four: readonly W[]) =>
+    fixes.every((f) => four.some((w) => ((maskOf(w) ^ right) & f) === 0));
+  const n = ws.length;
+  for (let a = 0; a < n; a += 1)
+    for (let b = a + 1; b < n; b += 1)
+      for (let c = b + 1; c < n; c += 1)
+        for (let d = c + 1; d < n; d += 1) {
+          const four = [ws[a]!, ws[b]!, ws[c]!, ws[d]!];
+          if (ok(four)) return four;
+        }
+  return null;
+}
+const fourOf = (c: Chain) =>
+  pickWrongs(mask(c[0], 2), wrongsOf(c), FIXES2, (w) => mask(parse(w.e), 2));
+
 export const simplifyTwoPick = spec<Args>({
   key: "simplify-two-pick",
   format: "객관식",
@@ -276,7 +311,7 @@ export const simplifyTwoPick = spec<Args>({
   more: {
     domain:
       "두 집합의 식 열셋(분배 · 드모르간 · 차집합 · 여집합의 성질이 섞인 것)",
-    when: "정리한 결과와 오답 넷의 칸 목록이 서로 다르고, 어느 것도 대칭차 꼴이 아니다.",
+    when: "정리한 결과와 오답 넷의 칸 목록이 서로 다르고, 어느 것도 대칭차 꼴이 아니다. 집합 하나를 ∅ 이나 U 로 놓아도 보기가 둘 이상 남는다.",
     branch: "정리하면 한 집합이 지워지는 식 / 두 집합이 남는 식",
     load: "정리는 여섯 줄 이하",
     each: () => CHAINS.map((_, i): Args => [i]),
@@ -284,13 +319,14 @@ export const simplifyTwoPick = spec<Args>({
       const c = CHAINS[at]!;
       if (mask(chainEnd(c), 2) !== mask(c[0], 2))
         return "사슬의 끝이 처음 식과 다른 집합";
-      return wrongsOf(c).length < 4 && "서로 다른 오답이 넷이 안 된다";
+      if (wrongsOf(c).length < 4) return "서로 다른 오답이 넷이 안 된다";
+      return !fourOf(c) && "집합 하나를 ∅ · U 로 놓으면 보기가 하나만 남는다";
     },
     count: 10,
     twin: (at) => `simp:${shapeKey(CHAINS[at]![0])}`,
     same: (at) => [`simp:${shapeKey(CHAINS[at]![0])}`],
     // 묶음 S 의 바탕 판단(법칙을 차례로 씀)을 뺀 풀이 — 첫 잘못을 그대로 정리한 답
-    drop: (at) => wrongsOf(CHAINS[at]!)[0]!.e,
+    drop: (at) => fourOf(CHAINS[at]!)![0]!.e,
     audit: (at) => {
       const c = CHAINS[at]!;
       const right = mask(c[0], 2);
@@ -309,9 +345,7 @@ export const simplifyTwoPick = spec<Args>({
   make(at) {
     const c = CHAINS[at]!;
     const ans = answerOf(c);
-    const wrong: Wrong[] = wrongsOf(c)
-      .slice(0, 4)
-      .map((w) => [w.e, w.why]);
+    const wrong: Wrong[] = fourOf(c)!.map((w) => [w.e, w.why]);
     const one = names(ans).size < 2;
     return {
       branch: one

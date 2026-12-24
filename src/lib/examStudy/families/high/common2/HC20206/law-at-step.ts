@@ -19,6 +19,48 @@ import {
   type Ex,
   type Law,
 } from "./alg";
+import {
+  left as sspLeft,
+  right as sspRight,
+  sspKey,
+  TRUE as SSP,
+} from "./same-set-pick";
+/**
+ * 다른 유형이 묻는 식(fix206a 10 — 3 이 11 의 식과 답을, 9 가 16 을, 4 가 55 를, 6 · 8 이 53 을 보여 주었다).
+ * 첫 식의 `simp:` 열쇠(«식 간단히 하기» · «같은 집합 고르기»가 묻는 식의 꼴)를 내어, 뽑힌 그 문항과 첫 식의 꼴이 같으면
+ * 이 유형의 후보를 버린다(이 유형이 뒤에 등록된다). 과정의 어느 줄이 뽑힌 «같은 집합 고르기» 문항의 묻는 식이나 정답 식과
+ * 꼴이 같아도 버린다(`ssp#` 열쇠) — 8 은 53 의 답 (A−B)−C 를 첫 식으로 두어 53 이 묻는 A−(B∪C) 를 정리했다.
+ */
+const sspKeys = (xs: readonly Ex[]) => {
+  // 글자 그대로 견준다 — 꼴 열쇠(shapeKey)는 여집합 바꾸기까지 묶어, 그대로 두라고 한 2 를 54 의 정답과 같다고 읽었다
+  const lines = new Set(xs.map(tex));
+  return SSP.flatMap((c, at) =>
+    lines.has(tex(sspLeft(c))) || lines.has(tex(sspRight(c)))
+      ? [sspKey(at)]
+      : [],
+  );
+};
+/** 끝까지 정리하지 않고 끊긴 과정(첫 식) — 발문에 «과정의 일부»로 적는다 */
+const PARTIAL = new Set([
+  "A-(A\\cap B)",
+  "(A-B)\\cup (A\\cap B)",
+  "(A\\cap B)^{C}\\cap B",
+  "(A\\cup B)-A",
+  "(A-B)^{C}\\cap A",
+  "(A\\cup B)-C",
+  "A-(B\\cup C)",
+  "(A-B)-C",
+  "B\\cap (A\\cup B)^{C}",
+  "C\\cap (A\\cap B)^{C}",
+  "(A\\cup B^{C})\\cap B",
+  "(A\\cap B)^{C}\\cup A",
+  "(A\\cup B)-(A\\cap B)^{C}",
+  "A^{C}-(A\\cup B)",
+  "B-(A\\cup B)^{C}",
+  "(A\\cup B)-(A\\cap C)",
+  "(A\\cap B^{C})\\cup A^{C}",
+  "(A\\cup B)\\cap (A^{C}\\cup C)",
+]);
 
 type Args = [at: number];
 /** 네 식(세 줄의 과정) */
@@ -109,6 +151,92 @@ const CHAINS: readonly (readonly [string, string, string, string])[] = [
     "(A^{C}\\cap B^{C})\\cup C",
     "(A^{C}\\cup C)\\cap (B^{C}\\cup C)",
   ],
+  // fix206a 10: (가)가 차집합의 성질이 아닌 과정
+  [
+    "(A^{C}\\cup B^{C})^{C}",
+    "(A^{C})^{C}\\cap (B^{C})^{C}",
+    "A\\cap (B^{C})^{C}",
+    "A\\cap B",
+  ],
+  [
+    "B\\cap (A\\cup B)^{C}",
+    "B\\cap (A^{C}\\cap B^{C})",
+    "B\\cap (B^{C}\\cap A^{C})",
+    "(B\\cap B^{C})\\cap A^{C}",
+  ],
+  [
+    "A\\cup (A^{C}\\cap B)",
+    "(A\\cup A^{C})\\cap (A\\cup B)",
+    "U\\cap (A\\cup B)",
+    "A\\cup B",
+  ],
+  [
+    "A\\cup (B\\cap C)^{C}",
+    "A\\cup (B^{C}\\cup C^{C})",
+    "(A\\cup B^{C})\\cup C^{C}",
+    "(B^{C}\\cup A)\\cup C^{C}",
+  ],
+  [
+    "C\\cap (A\\cap B)^{C}",
+    "C\\cap (A^{C}\\cup B^{C})",
+    "(C\\cap A^{C})\\cup (C\\cap B^{C})",
+    "(C-A)\\cup (C\\cap B^{C})",
+  ],
+  [
+    "(A\\cup B^{C})\\cap B",
+    "B\\cap (A\\cup B^{C})",
+    "(B\\cap A)\\cup (B\\cap B^{C})",
+    "(B\\cap A)\\cup \\varnothing",
+  ],
+  ["(B\\cup A)\\cup A^{C}", "B\\cup (A\\cup A^{C})", "B\\cup U", "U"],
+  [
+    "(A\\cap B^{C})\\cup A^{C}",
+    "A^{C}\\cup (A\\cap B^{C})",
+    "(A^{C}\\cup A)\\cap (A^{C}\\cup B^{C})",
+    "U\\cap (A^{C}\\cup B^{C})",
+  ],
+  [
+    "(A\\cup B)-(A\\cap B)^{C}",
+    "(A\\cup B)\\cap ((A\\cap B)^{C})^{C}",
+    "(A\\cup B)\\cap (A\\cap B)",
+    "(A\\cap B)\\cap (A\\cup B)",
+  ],
+  [
+    "A^{C}-(A\\cup B)",
+    "A^{C}\\cap (A\\cup B)^{C}",
+    "A^{C}\\cap (A^{C}\\cap B^{C})",
+    "(A^{C}\\cap A^{C})\\cap B^{C}",
+  ],
+  [
+    "(A-B)^{C}\\cap B",
+    "(A\\cap B^{C})^{C}\\cap B",
+    "(A^{C}\\cup (B^{C})^{C})\\cap B",
+    "(A^{C}\\cup B)\\cap B",
+  ],
+  [
+    "B-(A\\cup B)^{C}",
+    "B\\cap ((A\\cup B)^{C})^{C}",
+    "B\\cap (A\\cup B)",
+    "(B\\cap A)\\cup (B\\cap B)",
+  ],
+  [
+    "(A\\cup B)-(A\\cap C)",
+    "(A\\cup B)\\cap (A\\cap C)^{C}",
+    "(A\\cup B)\\cap (A^{C}\\cup C^{C})",
+    "((A\\cup B)\\cap A^{C})\\cup ((A\\cup B)\\cap C^{C})",
+  ],
+  [
+    "(A\\cup B)\\cap (A^{C}\\cup C)",
+    "((A\\cup B)\\cap A^{C})\\cup ((A\\cup B)\\cap C)",
+    "(A^{C}\\cap (A\\cup B))\\cup ((A\\cup B)\\cap C)",
+    "((A^{C}\\cap A)\\cup (A^{C}\\cap B))\\cup ((A\\cup B)\\cap C)",
+  ],
+  [
+    "(A\\cap B)^{C}\\cup A",
+    "(A^{C}\\cup B^{C})\\cup A",
+    "A\\cup (A^{C}\\cup B^{C})",
+    "(A\\cup A^{C})\\cup B^{C}",
+  ],
 ];
 const LABEL = ["(가)", "(나)", "(다)"] as const;
 /** 헷갈리기 쉬운 법칙 */
@@ -176,23 +304,33 @@ export const lawAtStep = spec<Args>({
   prompt: [
     "다음은 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 집합 $@$를 정리하는 과정이다.\n\n$@$\n$=@$ ⋯ (가)\n$=@$ ⋯ (나)\n$=@$ ⋯ (다)\n\n(가), (나), (다)에서 쓴 법칙을 차례대로 바르게 나열한 것은?",
     "다음은 전체집합 $U$의 세 부분집합 $A$, $B$, $C$에 대하여 집합 $@$를 정리하는 과정이다.\n\n$@$\n$=@$ ⋯ (가)\n$=@$ ⋯ (나)\n$=@$ ⋯ (다)\n\n(가), (나), (다)에서 쓴 법칙을 차례대로 바르게 나열한 것은?",
+    "다음은 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 집합 $@$를 정리하는 과정의 일부이다.\n\n$@$\n$=@$ ⋯ (가)\n$=@$ ⋯ (나)\n$=@$ ⋯ (다)\n\n(가), (나), (다)에서 쓴 법칙을 차례대로 바르게 나열한 것은?",
+    "다음은 전체집합 $U$의 세 부분집합 $A$, $B$, $C$에 대하여 집합 $@$를 정리하는 과정의 일부이다.\n\n$@$\n$=@$ ⋯ (가)\n$=@$ ⋯ (나)\n$=@$ ⋯ (다)\n\n(가), (나), (다)에서 쓴 법칙을 차례대로 바르게 나열한 것은?",
   ],
   args: [],
   more: {
     domain:
-      "두 집합 · 세 집합의 식을 세 줄로 정리하는 과정 열여섯(줄마다 법칙을 한 번 씀)",
+      "두 집합 · 세 집합의 식을 세 줄로 정리하는 과정 스물넷(줄마다 법칙을 한 번 씀)",
     when: "줄마다 한 번 써서 되는 법칙이 꼭 하나이고, 오답 넷이 서로 다르다.",
     branch: "두 집합의 식 / 세 집합의 식",
     load: "세 줄",
     each: () => CHAINS.map((_, i): Args => [i]),
     test: (at) => {
-      const ls = lawsOf(exprs(at));
+      const xs = exprs(at);
+      const ls = lawsOf(xs);
       if (!ls) return "한 줄에 법칙이 꼭 하나가 아니다";
       return wrongsOf(ls).length < 4 && "오답이 넷이 안 된다";
     },
     count: 10,
     twin: (at) => `law:${shapeKey(exprs(at)[0]!)}`,
-    same: (at) => [`law:${shapeKey(exprs(at)[0]!)}`],
+    same: (at) => {
+      const xs = exprs(at);
+      return [
+        `law:${shapeKey(xs[0]!)}`,
+        `simp:${shapeKey(xs[0]!)}`,
+        ...sspKeys(xs),
+      ];
+    },
     // 묶음 L 의 바탕(바뀐 자리를 찾기)을 빼고 두 줄의 법칙을 맞바꾸어 읽은 답
     drop: (at) => wrongsOf(lawsOf(exprs(at))!)[0]![0],
     audit: (at) => {
@@ -216,7 +354,7 @@ export const lawAtStep = spec<Args>({
     const three = names(xs[0]!).size === 3;
     return {
       branch: three ? "세 집합의 식" : "두 집합의 식",
-      form: three ? 1 : 0,
+      form: (three ? 1 : 0) + (PARTIAL.has(CHAINS[at]![0]) ? 2 : 0),
       slots: [tex(xs[0]!), ...xs.map(tex)],
       answer: triple(ls),
       steps: [
@@ -235,7 +373,7 @@ export const lawAtStep = spec<Args>({
       "처음 식이 맞지 않습니다.",
     );
     const xs = slots.slice(1).map((s) => parse(String(s)));
-    need(names(xs[0]!).size === (form === 1 ? 3 : 2));
+    need(names(xs[0]!).size === (form % 2 === 1 ? 3 : 2));
     // 다른 길: 줄마다 법칙을 한 번 써서 되는 법칙을 모두 모으고, 꼭 하나인지 본다.
     const ls = lawsOf(xs);
     need(ls !== null, "한 줄에 쓴 법칙이 꼭 하나가 아닙니다.");

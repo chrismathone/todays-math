@@ -202,7 +202,15 @@ export const simplifyKnownSum = spec<Args>({
     branch: "남는 집합이 A∪B / 남는 집합에 여집합이 듦",
     load: "U 의 원소는 12 이하",
     each: () => {
-      const out: Args[] = [];
+      // fix206a 5: 첫 검토 28~37 가운데 다섯(28 · 30 · 33 · 35 · 36)은 글자 그대로 두고, 나머지 다섯은 C 가
+      // 주어진 집합 B∩C 로 바뀌는 유형(simplify-given-part-sum)으로 옮겼다. 그대로 둘 다섯의 인자를 먼저 낸다.
+      const out: Args[] = [
+        [4, 0, 4],
+        [0, 0, 0],
+        [1, 1, 6],
+        [3, 1, 0],
+        [3, 0, 3],
+      ];
       for (let i = 0; i < 40; i += 1)
         out.push([i % 5, Math.floor(i / 5) % 2, (i + Math.floor(i / 10)) % 8]);
       return out;
@@ -219,9 +227,12 @@ export const simplifyKnownSum = spec<Args>({
       ])
         if (sumFor(m, n + dn, aw, rel, k + dk) === v)
           return "N 이나 k 를 바꾸어도 답이 같다";
+      // fix206a 4: B 의 부등식에서 등호를 빠뜨린 풀이(x≥k 를 x>k 로, x≤k 를 x<k 로) — 끝 수 k 가 B 에서 빠진다
+      if (sumFor(m, n, aw, rel, rel === 0 ? k + 1 : k - 1) === v)
+        return "B 의 등호를 빠뜨려도 답이 같다";
       return !slip(form, x, at) && "잘못된 풀이가 같은 합";
     },
-    count: 10,
+    count: 5,
     twin: (form, x) => `sks:${shapeKey(chainFor(form, x)[0])}`,
     same: (form, x) => [`simp:${shapeKey(chainFor(form, x)[0])}`],
     drop: (form, x, at) => slip(form, x, at)!.v,
