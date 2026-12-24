@@ -258,3 +258,25 @@ pure-quotient-gives-product 를 하나로 줄이자 고치기 전의 네 문항�
   - 평행이동은 유형마다 직접 뺀다(예: z+t 꼴은 t를 지운 값으로 견줌). 방정식은 z로 모은 꼴로 견준다.
 - 고르기(`pickMore`, 틀)의 제약: 공개 다섯을 포함한 전체로 갈래마다 절반 이하, 정답 값마다 삼분의 일 이하. 늘린 수를 줄이면
   절반의 상한도 같이 줄어 오히려 못 채울 수 있다(pure-quotient-gives-product 가 둘에서 못 채우고 하나에서 채움).
+
+## 8. HC10109 마지막 고침 (2026-12-24 밤 — 다른 가지에서 이어받음)
+
+HC10109 는 가지 `chrismathone/bank-high-common1-expand-c-20261223` 에서 만들었다. 그 가지의 `b9b115b4d`(둘째 재검토
+반영)까지를 이 가지에 합쳤고, 그 뒤의 `5ac3ff21f`(HC10211 시범 멈춤)는 합치지 않았다. 다만 `b9b115b4d` 에는 그 앞
+커밋 `595660cf8` 의 HC10211 시범(`common1/quadratics/x11mix.ts`)이 이미 등록돼 있어, 총괄 결정대로 `high/index.ts` 의
+`HIGH_EXPANSIONS` 에서 빼고(파일은 남김) 그 시험을 `describe.skip` 으로, 타입 오류 TS2367 을 `5ac3ff21f` 와 같게 고쳤다.
+HC10109 의 기록 · 칸 표는 그 가지의 보고서 `high-common1-expand-c-20261223.md` 에 있다. 늘린 문항은 **209 그대로**다.
+
+| 유형 (파일) | 고친 것 | 바뀐 문항 |
+|---|---|---|
+| three-remainders-of-equal-size (`x09extra.ts`) | 열쇠에 «세 나누는 식의 간격(의 비)이 같거나 뒤집힌 것»을 더함 — 묻는 값만 다르고 x를 -x로 바꾼 짝(x+3, x, x-5 와 x+5, x, x-3)이 같은 문항. 그리고 세 식의 간격이 같고 그 간격이 1 · 2 이면 뺌 — 한 경우의 식이 공개 «세 나머지의 최솟값»의 답이 된다(이차항의 계수 c 와 간격 g 의 c·g² 이 공개 다섯의 2 · 4 · 8 과 같음, 예: 2x²-4x+1) | 셋 |
+| coefficient-then-another-remainder (`x09.ts`) | 열쇠에 «주어진 식 x³+ax²+bx+c 가 같음(x를 -x로 바꾸면 c 의 부호만 바뀜)»을 더함. 그리고 a 를 구한 식을 x-s 로 나누는 둘째 단계가 why-the-remainder-is-a-value 가 고를 수 있는 문항이면 뺌(`whyCan` — 그 유형의 범위와 거름을 한 함수로 둠). twin 열쇠는 한 유형 안에서만 견주므로 다른 유형과 같은 계산은 범위로 막는다 | 셋 |
+| undo-a-multiplier-then-another-remainder (`x09extra.ts`) | 열쇠에 «주어진 식 x³+ax+c 의 c 의 절댓값이 같음»을 더함 | 셋 |
+| all-divisors-with-a-remainder (`x09.ts`) | 기준 3 의 흔한 오류(공개 «나머지를 빼지 않고 인수분해하려고 하였다» — 답 앞에서 멈춘다)를 «두 몫을 서로 바꾸어 k=u 일 때 x-u, k=v 일 때 x-v 로 답하였다»로 | 글만 다섯 |
+| remainders-of-equal-size (`x09extra.ts`) | 고치지 않음 — 위 객관식의 정답 번호가 바뀌어, 차시 안에서 함께 맞추는 정답 번호 고르기(`places`)에 밀려 셋이 바뀜 | 셋(요청 밖) |
+
+- 시험(`highExpansionX09.test.ts`): 위 짝들이 열쇠 하나를 함께 가짐 · 계수를 구해 넣은 식과 묻는 나누는 식이 why-the-remainder
+  문항(공개 · 늘림)과 같지 않음 · 세 나머지 문항의 어느 경우의 식도 공개 «세 나머지의 최솟값»의 답이 아님.
+- 남은 것: coefficient-then 의 다섯 가운데 넷이 a=-4 다(처음 대입하는 값 · 계수 · 묻는 값은 다르다). 새 undo-then 한 문항의
+  주어진 식 x³+ax+4 는 공개 undo-a-multiplier(37)와 같다(곱한 식 · 나누는 식 · 묻는 것이 다르다) — 열쇠는 유형 안에서만
+  견주므로 막지 않았다.

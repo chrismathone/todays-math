@@ -50,7 +50,8 @@ import { eulOf, iOf, roOf } from "./xkit";
  * 다항식이 같은 것은 여기서 따로 막는다(둘째 재검토 2026-12-24 — 공개-2와 1).
  */
 const publishedArgs = (key: string) =>
-  (p09.specs.find((s) => s.key === key)?.args ?? []) as readonly (readonly number[])[];
+  (p09.specs.find((s) => s.key === key)?.args ??
+    []) as readonly (readonly number[])[];
 
 const VALUE = "m2-01-08-c3";
 const PUT = "m2-01-08-c6";
@@ -80,10 +81,16 @@ const more1 = (k: number, letter: string) => {
 /** 식 앞의 수: 1이면 비우고, -1이면 «-»만 */
 const lead = (k: number) => (k === 1 ? "" : k === -1 ? "-" : `${k}`);
 /** 이어 쓰는 «+수×이름»: 1이면 «+이름», -1이면 «-이름» */
-const plusTimes = (k: number, name: string) => `${k > 0 ? "+" : ""}${lead(k)}${name}`;
+const plusTimes = (k: number, name: string) =>
+  `${k > 0 ? "+" : ""}${lead(k)}${name}`;
 /** 이차식 x²+bx+c에 v를 넣은 계산의 글 */
 const sub2 = (b: number, c: number, v: number) => {
-  const bv = b === 1 ? `+${wrap(v)}` : b === -1 ? `-${wrap(v)}` : `${sgn(b)}\\times ${wrap(v)}`;
+  const bv =
+    b === 1
+      ? `+${wrap(v)}`
+      : b === -1
+        ? `-${wrap(v)}`
+        : `${sgn(b)}\\times ${wrap(v)}`;
   return `${wrap(v)}^2${b ? bv : ""}${sgn(c)}`;
 };
 /**
@@ -93,7 +100,9 @@ const sub2 = (b: number, c: number, v: number) => {
 const factors = (rs: readonly number[]) => {
   const count = new Map<number, number>();
   for (const r of rs) count.set(r, (count.get(r) ?? 0) + 1);
-  const keys = [...count.keys()].sort((a, b) => (a === 0 ? -1 : b === 0 ? 1 : 0));
+  const keys = [...count.keys()].sort((a, b) =>
+    a === 0 ? -1 : b === 0 ? 1 : 0,
+  );
   return keys
     .map((r) => {
       const e = count.get(r)!;
@@ -103,18 +112,31 @@ const factors = (rs: readonly number[]) => {
     .join("");
 };
 /** 세 수의 곱의 글 */
-const times3 = (a: number, b: number, c: number) => `${a}\\times ${wrap(b)}\\times ${wrap(c)}`;
+const times3 = (a: number, b: number, c: number) =>
+  `${a}\\times ${wrap(b)}\\times ${wrap(c)}`;
 /** 식을 x+h로 옮긴 식의 계수(평행이동한 짝을 한 열쇠로 모은다) */
-const shifted = (tex: string, h: number) => identity(put(E(tex), "x", plus(E("x"), n(h)))).map(int).join(",");
+const shifted = (tex: string, h: number) =>
+  identity(put(E(tex), "x", plus(E("x"), n(h))))
+    .map(int)
+    .join(",");
 /** k개를 고르는 모든 묶음 */
 const choose = (vs: readonly number[], k: number): number[][] =>
-  k === 0 ? [[]] : vs.flatMap((v, i) => choose(vs.slice(i + 1), k - 1).map((rest) => [v, ...rest]));
+  k === 0
+    ? [[]]
+    : vs.flatMap((v, i) =>
+        choose(vs.slice(i + 1), k - 1).map((rest) => [v, ...rest]),
+      );
 /** 수 보기 다섯이 서로 다른 정수이고, 저마다 가장 가까운 다른 보기에서 12 넘게 떨어지지 않는가 */
 const close = (answer: number, wrongs: readonly number[]) => {
   const values = [answer, ...wrongs];
   if (wrongs.length !== 4 || new Set(values).size !== 5) return false;
   if (!values.every(Number.isInteger)) return false;
-  return values.every((x, i) => Math.min(...values.filter((_, j) => j !== i).map((y) => Math.abs(x - y))) <= 12);
+  return values.every(
+    (x, i) =>
+      Math.min(
+        ...values.filter((_, j) => j !== i).map((y) => Math.abs(x - y)),
+      ) <= 12,
+  );
 };
 /** 오답 후보에서 `close`를 지키는 넷을 앞의 것부터 고른다. 없으면 앞의 넷(그 조건은 `test`가 버린다). */
 function fourClose(answer: number, all: readonly Wrong[]): Wrong[] {
@@ -127,7 +149,13 @@ function fourClose(answer: number, all: readonly Wrong[]): Wrong[] {
   });
   for (const pick of choose(span(0, list.length - 1), 4)) {
     const four = pick.map((i) => list[i]);
-    if (close(answer, four.map(([v]) => Number(v)))) return four;
+    if (
+      close(
+        answer,
+        four.map(([v]) => Number(v)),
+      )
+    )
+      return four;
   }
   return list.slice(0, 4);
 }
@@ -135,7 +163,11 @@ function fourClose(answer: number, all: readonly Wrong[]): Wrong[] {
  * `fourClose`와 같으나, 서로 가까운 넷 가운데 정답보다 작은 오답의 수(보기는 작은 수부터 놓이므로 정답의 자리)가
  * `target`에 가장 가까운 넷을 고른다. 처음 넷만 고르면 정답이 늘 같은 자리에 놓이는 유형에 쓴다.
  */
-function fourAt(answer: number, all: readonly Wrong[], target: number): Wrong[] {
+function fourAt(
+  answer: number,
+  all: readonly Wrong[],
+  target: number,
+): Wrong[] {
   const seen = new Set([answer]);
   const list = all.filter(([v]) => {
     const x = Number(v);
@@ -147,30 +179,52 @@ function fourAt(answer: number, all: readonly Wrong[], target: number): Wrong[] 
   let gap = Infinity;
   for (const pick of choose(span(0, list.length - 1), 4)) {
     const four = pick.map((i) => list[i]);
-    if (!close(answer, four.map(([v]) => Number(v)))) continue;
-    const d = Math.abs(four.filter(([v]) => Number(v) < answer).length - target);
+    if (
+      !close(
+        answer,
+        four.map(([v]) => Number(v)),
+      )
+    )
+      continue;
+    const d = Math.abs(
+      four.filter(([v]) => Number(v) < answer).length - target,
+    );
     if (d < gap) [best, gap] = [four, d];
   }
   return best ?? list.slice(0, 4);
 }
-const fine = (answer: number, wrong: readonly Wrong[]) => close(answer, wrong.map(([v]) => Number(v)));
+const fine = (answer: number, wrong: readonly Wrong[]) =>
+  close(
+    answer,
+    wrong.map(([v]) => Number(v)),
+  );
 
 /** 변조 시험(`scripts/qa/high-items/mutations.ts`)과 같은 변조: 수 하나에 1을 더하거나, 사이의 부호 하나를 바꾼다. */
 function changed(slot: string): string[] {
   const numbers = [...slot.matchAll(/(?<![\d.^])\d+/g)].map(
-    (m) => slot.slice(0, m.index) + String(Number(m[0]) + 1) + slot.slice(m.index! + m[0].length),
+    (m) =>
+      slot.slice(0, m.index) +
+      String(Number(m[0]) + 1) +
+      slot.slice(m.index! + m[0].length),
   );
   const signs = [...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
-    (m) => slot.slice(0, m.index) + (m[0] === "+" ? "-" : "+") + slot.slice(m.index! + 1),
+    (m) =>
+      slot.slice(0, m.index) +
+      (m[0] === "+" ? "-" : "+") +
+      slot.slice(m.index! + 1),
   );
   return [...numbers, ...signs];
 }
 /** 발문의 수 하나나 부호 하나를 바꾸어도 검산의 답이 그대로이면 그 조건에서는 그 수가 답에 닿지 않는다. */
-function firm<A extends readonly unknown[]>(s: HighSpec<A>, a: A): string | false {
+function firm<A extends readonly unknown[]>(
+  s: HighSpec<A>,
+  a: A,
+): string | false {
   const item = s.make(...a);
   const form = item.form ?? 0;
   const text = item.slots.map(String);
-  const answer = (slots: string[]) => String(s.check(slots, form, [], undefined as never).answer);
+  const answer = (slots: string[]) =>
+    String(s.check(slots, form, [], undefined as never).answer);
   let base: string;
   try {
     base = answer(text);
@@ -192,7 +246,10 @@ function firm<A extends readonly unknown[]>(s: HighSpec<A>, a: A): string | fals
 /** `spec`에 변조 가드를 더한다. */
 function guarded<A extends readonly unknown[]>(s: HighSpec<A>): HighSpec {
   const m = s.more!;
-  return spec<A>({ ...s, more: { ...m, audit: (...a: A) => m.audit?.(...a) || firm(s, a) } });
+  return spec<A>({
+    ...s,
+    more: { ...m, audit: (...a: A) => m.audit?.(...a) || firm(s, a) },
+  });
 }
 
 /* ── 기본 · 객관식 ───────────────────────────────────────────────────────── */
@@ -201,11 +258,26 @@ const fq = (b: number, c: number, v: number) => v * v + b * v + c;
 function compWrong([b, c, m, k, t]: Comp): Wrong[] {
   const inner = C(m, k).tex;
   const all: Wrong[] = [
-    [fq(b, c, t), `$f(${inner})$ 대신 $f(x)$에 $x=${t}$를 대입하여 $f(${t})$를 구하였다.`],
-    [fq(b, c, m * t - k), `$x=${t}$일 때 $${inner}$의 값을 상수항의 부호를 반대로 하여 $${m * t - k}$로 계산하였다.`],
-    [fq(b, c, -m * t + k), `$${L(t)}$로 나누었을 때의 나머지를 $x=${-t}$를 대입하여 구하였다.`],
-    [m * fq(b, c, t) + k, `$f(${inner})$를 $${m}f(x)${sgn(k)}$로 보아 $${m}f(${t})${sgn(k)}$를 구하였다.`],
-    [fq(b, c, m * t), `$x=${t}$일 때 $${inner}$의 값에서 상수항 $${k}$를 더하지 않아 $f(${m * t})$를 구하였다.`],
+    [
+      fq(b, c, t),
+      `$f(${inner})$ 대신 $f(x)$에 $x=${t}$를 대입하여 $f(${t})$를 구하였다.`,
+    ],
+    [
+      fq(b, c, m * t - k),
+      `$x=${t}$일 때 $${inner}$의 값을 상수항의 부호를 반대로 하여 $${m * t - k}$로 계산하였다.`,
+    ],
+    [
+      fq(b, c, -m * t + k),
+      `$${L(t)}$로 나누었을 때의 나머지를 $x=${-t}$를 대입하여 구하였다.`,
+    ],
+    [
+      m * fq(b, c, t) + k,
+      `$f(${inner})$를 $${m}f(x)${sgn(k)}$로 보아 $${m}f(${t})${sgn(k)}$를 구하였다.`,
+    ],
+    [
+      fq(b, c, m * t),
+      `$x=${t}$일 때 $${inner}$의 값에서 상수항 $${k}$를 더하지 않아 $f(${m * t})$를 구하였다.`,
+    ],
   ];
   return fourClose(fq(b, c, m * t + k), all);
 }
@@ -229,8 +301,14 @@ function quoWrong(s: Quo): Wrong[] {
   const q0Slip = [1, b, B - r * b];
   const q1Slip = [1, A - r, B + r * (A - r)];
   const all: Wrong[] = [
-    [(t - r) * Q, `몫 $Q(x)$ 대신 $f(x)$에 $x=${t}$를 대입하여 $f(${t})$를 구하였다.`],
-    [q2([1, b, c], -t), `몫은 바르게 구하였으나 $Q(${t})$ 대신 $Q(${-t})$를 계산하였다.`],
+    [
+      (t - r) * Q,
+      `몫 $Q(x)$ 대신 $f(x)$에 $x=${t}$를 대입하여 $f(${t})$를 구하였다.`,
+    ],
+    [
+      q2([1, b, c], -t),
+      `몫은 바르게 구하였으나 $Q(${t})$ 대신 $Q(${-t})$를 계산하였다.`,
+    ],
     [
       q2(flip, t),
       `$f(${-r})=${run(cs, -r)}$로 $0$이 아닌데 $${L(-r)}$${eulOf(r)} 인수로 보아, $f(x)$를 $${L(-r)}$${roOf(r)} 나눈 몫 $${C(...flip).tex}$에 $x=${t}$를 대입하였다.`,
@@ -254,15 +332,32 @@ type Undo = [a: number, c: number, g: string, r: number, s: number];
  * 공개 유형 undo-a-multiplier의 실제 잘못(곱한 식의 값으로 나누지 않음 · 이항의 부호 · 상수항의 부호 · 세제곱 대신 3배 ·
  * f(r)을 a로 답함)이 낳는 a. 늘린 판은 묻는 것을 다른 나머지로 바꾸었으므로 그 a로 계산한 f(s)가 보기이다.
  */
-function undoAs(a: number, c: number, g: string, r: number): [number, string][] {
+function undoAs(
+  a: number,
+  c: number,
+  g: string,
+  r: number,
+): [number, string][] {
   const G = value(p(g), r);
   const f = r ** 3 + a * r + c;
   const ra = P.v("a").times(r).tex;
   return [
-    [(f + r ** 3 + c) / r, `$f(${r})=${f}$에서 $a$가 든 항만 남길 때 이항한 수의 부호를 바꾸지 않아 $${ra}=${f + r ** 3 + c}$로 놓았다.`],
-    [(G * f - r ** 3 - c) / r, `곱한 식의 값 $${G}$로 나누지 않고 $f(${r})=${G * f}$로 보았다.`],
-    [(f - r ** 3 + c) / r, `$f(${r})$를 계산할 때 상수항의 부호를 반대로 써서 $${ra}=${f - r ** 3 + c}$로 놓았다.`],
-    [(f - 3 * r - c) / r, `$x^3$에 $${r}$${eulOf(r)} 대입할 때 세제곱 대신 $3$을 곱하였다.`],
+    [
+      (f + r ** 3 + c) / r,
+      `$f(${r})=${f}$에서 $a$가 든 항만 남길 때 이항한 수의 부호를 바꾸지 않아 $${ra}=${f + r ** 3 + c}$로 놓았다.`,
+    ],
+    [
+      (G * f - r ** 3 - c) / r,
+      `곱한 식의 값 $${G}$로 나누지 않고 $f(${r})=${G * f}$로 보았다.`,
+    ],
+    [
+      (f - r ** 3 + c) / r,
+      `$f(${r})$를 계산할 때 상수항의 부호를 반대로 써서 $${ra}=${f - r ** 3 + c}$로 놓았다.`,
+    ],
+    [
+      (f - 3 * r - c) / r,
+      `$x^3$에 $${r}$${eulOf(r)} 대입할 때 세제곱 대신 $3$을 곱하였다.`,
+    ],
   ];
 }
 function undoWrong([a, c, g, r, s]: Undo): Wrong[] {
@@ -270,9 +365,18 @@ function undoWrong([a, c, g, r, s]: Undo): Wrong[] {
   const all: Wrong[] = [
     ...undoAs(a, c, g, r)
       .filter(([a2]) => Number.isInteger(a2) && a2 !== a)
-      .map(([a2, why]): Wrong => [fs(a2), `${why} 이때 $a=${a2}$이고, 이 $a$로 구한 $f(${s})$의 값은 $${fs(a2)}$이다.`]),
-    [-(s ** 3) - a * s + c, `$a=${a}$를 바르게 구하였으나 $${L(s)}$로 나눈 나머지를 $f(${-s})$로 보았다.`],
-    [r ** 3 + a * r + c, `$${L(s)}$로 나눈 나머지 대신 앞에서 구한 $f(${r})$의 값을 답하였다.`],
+      .map(([a2, why]): Wrong => [
+        fs(a2),
+        `${why} 이때 $a=${a2}$이고, 이 $a$로 구한 $f(${s})$의 값은 $${fs(a2)}$이다.`,
+      ]),
+    [
+      -(s ** 3) - a * s + c,
+      `$a=${a}$를 바르게 구하였으나 $${L(s)}$로 나눈 나머지를 $f(${-s})$로 보았다.`,
+    ],
+    [
+      r ** 3 + a * r + c,
+      `$${L(s)}$로 나눈 나머지 대신 앞에서 구한 $f(${r})$의 값을 답하였다.`,
+    ],
   ];
   return fourAt(fs(a), all, seat([a, c, g, r, s]));
 }
@@ -281,7 +385,8 @@ function undoWrong([a, c, g, r, s]: Undo): Wrong[] {
 /** 나누는 수 m에서 몫을 Q(x)로 둔 «m×Q(x₀)+R»를 0 이상 m 미만의 나머지로 고쳐 쓰는 줄 */
 function numberRest(m: number, x0: number, R: number): string[] {
   const Qx = `Q(${x0})`;
-  if (R >= 0 && R < m) return [`$0\\leq ${R}<${m}$이므로 구하는 나머지는 $${R}$이다.`];
+  if (R >= 0 && R < m)
+    return [`$0\\leq ${R}<${m}$이므로 구하는 나머지는 $${R}$이다.`];
   if (R < 0)
     return [
       `나머지는 $0$ 이상 $${m}$ 미만이어야 하므로 $${m}\\times ${Qx}${R}=${m}\\times\\{${Qx}-1\\}+${R + m}$${roOf(R + m)} 고쳐 쓴다. 따라서 구하는 나머지는 $${R + m}$이다.`,
@@ -299,7 +404,11 @@ type Big = [m: number, n: number, c: number, k: number, d: number];
 const bigR = ([, n, c, k, d]: Big) => (-1) ** n + c * (-1) ** k + d;
 /** 나머지를 0 이상 m 미만으로 고치는 갈래 */
 const restBranch = (m: number, R: number) =>
-  R < 0 ? "나머지가 음수라 나누는 수를 더함" : R >= m ? "나머지가 나누는 수 이상이라 뺌" : "나머지를 그대로 씀";
+  R < 0
+    ? "나머지가 음수라 나누는 수를 더함"
+    : R >= m
+      ? "나머지가 나누는 수 이상이라 뺌"
+      : "나머지를 그대로 씀";
 /** (밑 s, 묶는 지수 j, 나누는 수가 s^j보다 1 큰지(1) 작은지(-1), 묶은 지수 n, 남는 지수 r, 상수 d) */
 type Pow = [s: number, j: number, sg: number, n: number, r: number, d: number];
 /** s^j ± 1 꼴의 나누는 수 가운데 조사가 «로»인 것(발문의 «$@$로») */
@@ -322,7 +431,8 @@ const powR = ([s, , sg, n, r, d]: Pow) => s ** r * (sg > 0 ? (-1) ** n : 1) + d;
 /* ── 심화상 · 서술형 (2) ─────────────────────────────────────────────────── */
 type Gap = [k: number, u: number, p: number, q: number];
 /** 등호가 되는 이차식 k(x-u)(x-w)+M */
-const gapF = (k: number, u: number, w: number, M: number) => C(1, -u).times(C(1, -w)).times(k).plus(M);
+const gapF = (k: number, u: number, w: number, M: number) =>
+  C(1, -u).times(C(1, -w)).times(k).plus(M);
 /** 기약분수의 글(분모가 1이면 정수) */
 const ratio = (n: number, d: number) => {
   const g = gcd(n, d);
@@ -334,7 +444,12 @@ const ratio = (n: number, d: number) => {
  * a가 없어진다고 보아 상수항만으로 범위를 구하는 것(상수가 양수일 때만 범위가 나온다), 다른 하나는 결합의 값을 셀 때
  * x²의 계수를 곱하지 않는 것(계수가 1이 아닐 때만). 둘 다 정답의 M과 같으면 없음.
  */
-function gapSlip(k: number, u: number, p: number, q: number): { value: number; text: string } | null {
+function gapSlip(
+  k: number,
+  u: number,
+  p: number,
+  q: number,
+): { value: number; text: string } | null {
   const [c, w] = [u + p, u + p + q];
   const M = (k * p * q) / 2;
   const X = k * (u * u - 2 * c * c + w * w);
@@ -355,14 +470,29 @@ function gapSlip(k: number, u: number, p: number, q: number): { value: number; t
 }
 
 /* ── 응용 · 객관식 (1) ───────────────────────────────────────────────────── */
-type Two =[u: number, A: number, v: number, B: number, t: number, m: number];
+type Two = [u: number, A: number, v: number, B: number, t: number, m: number];
 function twoWrong([, A, , B, t]: Two): Wrong[] {
   const all: Wrong[] = [
-    [A + B, `곱한 $x$에 $${t}$를 대입하지 않아 $${A}${sgn(B)}=${A + B}$로 계산하였다.`],
-    [B + t * A, `두 나머지 $${A}$, $${B}$를 서로 바꾸어 넣어 $${B}+${wrap(t)}\\times ${wrap(A)}$로 계산하였다.`],
-    [t * (A + B), `$x$를 두 항 모두에 곱하여 $${wrap(t)}\\times(${A}${sgn(B)})$로 계산하였다.`],
-    [A + t + B, `$x$와 뒤의 함숫값을 곱하지 않고 더하여 $${A}${sgn(t)}${sgn(B)}$로 계산하였다.`],
-    [A - t * B, `곱한 $x$에 넣는 값의 부호를 반대로 하여 $${A}-${wrap(t)}\\times ${wrap(B)}$로 계산하였다.`],
+    [
+      A + B,
+      `곱한 $x$에 $${t}$를 대입하지 않아 $${A}${sgn(B)}=${A + B}$로 계산하였다.`,
+    ],
+    [
+      B + t * A,
+      `두 나머지 $${A}$, $${B}$를 서로 바꾸어 넣어 $${B}+${wrap(t)}\\times ${wrap(A)}$로 계산하였다.`,
+    ],
+    [
+      t * (A + B),
+      `$x$를 두 항 모두에 곱하여 $${wrap(t)}\\times(${A}${sgn(B)})$로 계산하였다.`,
+    ],
+    [
+      A + t + B,
+      `$x$와 뒤의 함숫값을 곱하지 않고 더하여 $${A}${sgn(t)}${sgn(B)}$로 계산하였다.`,
+    ],
+    [
+      A - t * B,
+      `곱한 $x$에 넣는 값의 부호를 반대로 하여 $${A}-${wrap(t)}\\times ${wrap(B)}$로 계산하였다.`,
+    ],
   ];
   return fourClose(A + t * B, all);
 }
@@ -371,7 +501,12 @@ function twoWrong([, A, , B, t]: Two): Wrong[] {
 type Frac = [m: number, sg: number, q: number, s: number, X: number];
 const frac = ([m, sg, q, s, X]: Frac) => {
   const K = sg * (1 + q) + s;
-  return { a: m * m * X, R: X + K, K, fr: `${sg < 0 ? "-" : ""}\\frac{1}{${m}}` };
+  return {
+    a: m * m * X,
+    R: X + K,
+    K,
+    fr: `${sg < 0 ? "-" : ""}\\frac{1}{${m}}`,
+  };
 };
 /** 구하는 값 f(1) = m³ + a + mq + s (총괄 2026-12-24 재검토 — a를 물으면 보기를 넣어 보아 답이 나온다) */
 const fracAt1 = ([m, , q, s]: Frac, a: number) => m ** 3 + a + m * q + s;
@@ -380,17 +515,35 @@ function fracWrong(f: Frac): Wrong[] {
   const { a, R, fr } = frac(f);
   const back = `${sg > 0 ? "-" : ""}\\frac{1}{${m}}`;
   // 잘못마다 그 잘못으로 얻은 a로 f(1)을 계산한 값이 보기가 된다.
-  const via = (a2: number, why: string): Wrong => [fracAt1(f, a2), `${why} 이 $a$로 구한 $f(1)$의 값은 $${fracAt1(f, a2)}$이다.`];
+  const via = (a2: number, why: string): Wrong => [
+    fracAt1(f, a2),
+    `${why} 이 $a$로 구한 $f(1)$의 값은 $${fracAt1(f, a2)}$이다.`,
+  ];
   const all: Wrong[] = [
-    via(m * X, `$a\\times\\left(${fr}\\right)^2$을 $\\frac{a}{${m}}$로 계산하여 $\\frac{a}{${m}}=${X}$에서 $a=${m * X}$로 풀었다.`),
-    via(X, `$\\frac{a}{${m * m}}=${X}$에서 $${m * m}$을 곱하지 않고 $a=${X}$로 보았다.`),
+    via(
+      m * X,
+      `$a\\times\\left(${fr}\\right)^2$을 $\\frac{a}{${m}}$로 계산하여 $\\frac{a}{${m}}=${X}$에서 $a=${m * X}$로 풀었다.`,
+    ),
+    via(
+      X,
+      `$\\frac{a}{${m * m}}=${X}$에서 $${m * m}$을 곱하지 않고 $a=${X}$로 보았다.`,
+    ),
     via(
       m * m * (R + sg * (1 + q) - s),
       `나누는 식이 $0$이 되는 값을 $${back}$로 보아 $f\\left(${back}\\right)=${R}$에서 $a=${m * m * (R + sg * (1 + q) - s)}$로 풀었다.`,
     ),
-    via(m * m * (X + 2 * s), `상수항 $${s}$를 이항할 때 부호를 바꾸지 않아 $a=${m * m * (X + 2 * s)}$로 풀었다.`),
-    via(m * m * (X + sg), `$${m ** 3}x^3$에 넣은 값 $${sg}$을 빠뜨리고 식을 세워 $a=${m * m * (X + sg)}$로 풀었다.`),
-    [-(m ** 3) + a - m * q + s, `$a=${a}$를 바르게 구하였으나 $x-1$로 나눈 나머지를 $f(-1)$로 보았다.`],
+    via(
+      m * m * (X + 2 * s),
+      `상수항 $${s}$를 이항할 때 부호를 바꾸지 않아 $a=${m * m * (X + 2 * s)}$로 풀었다.`,
+    ),
+    via(
+      m * m * (X + sg),
+      `$${m ** 3}x^3$에 넣은 값 $${sg}$을 빠뜨리고 식을 세워 $a=${m * m * (X + sg)}$로 풀었다.`,
+    ),
+    [
+      -(m ** 3) + a - m * q + s,
+      `$a=${a}$를 바르게 구하였으나 $x-1$로 나눈 나머지를 $f(-1)$로 보았다.`,
+    ],
   ];
   return fourClose(fracAt1(f, a), all);
 }
@@ -405,7 +558,12 @@ const size = ([u, v, b]: Size) => {
 /** 둘째 경우의 a를 잘못 구한 값 a'(정수일 때만)에 첫 경우의 a를 더한 오답 */
 const slipped = (a1: number, a: number, how: string): Wrong[] =>
   Number.isInteger(a) && a !== a1
-    ? [[a1 + a, `${how} $a=${a}$로 보고, 다른 경우의 $a=${a1}$${eulOf(a1)} 더하였다.`]]
+    ? [
+        [
+          a1 + a,
+          `${how} $a=${a}$로 보고, 다른 경우의 $a=${a1}$${eulOf(a1)} 더하였다.`,
+        ],
+      ]
     : [];
 function sizeWrong(s: Size): Wrong[] {
   const [u, v, b] = s;
@@ -427,8 +585,16 @@ function sizeWrong(s: Size): Wrong[] {
           ] as Wrong,
         ]),
     // 둘째 재검토(2026-12-24 — 101 ⑤ · 103 ②): 상수항을 빠뜨려 얻은 a에 다른 경우의 a를 더하는 데까지 적는다.
-    ...slipped(a1, -(u * u + v * v) / (u + v), `$f(${u})+f(${v})=0$을 정리할 때 두 상수항 $${b}$를 빠뜨려`),
-    ...slipped(a1, -(u * u + v * v + b) / (u + v), `$f(${u})+f(${v})=0$을 정리할 때 상수항 $${b}$를 한 번만 더하여`),
+    ...slipped(
+      a1,
+      -(u * u + v * v) / (u + v),
+      `$f(${u})+f(${v})=0$을 정리할 때 두 상수항 $${b}$를 빠뜨려`,
+    ),
+    ...slipped(
+      a1,
+      -(u * u + v * v + b) / (u + v),
+      `$f(${u})+f(${v})=0$을 정리할 때 상수항 $${b}$를 한 번만 더하여`,
+    ),
   ];
   return fourClose(ans, all);
 }
@@ -457,13 +623,22 @@ function mirrorWrong(m: Mirror): Wrong[] {
   // 나오지 않는 설명(«빼야 할 식을 더함»)을 걷고, 그대로 따라 하면 그 보기가 되는 잘못으로 바꾸었다.
   const all: Wrong[] = [
     [G, `연립하여 구한 두 값 가운데 $f(${s})$의 값을 답하였다.`],
-    [g1, `$x=${t}$를 대입한 식에서 $f(${s})$가 든 항을 빠뜨려 $f(${t})=${g1}$로 보았다.`],
-    [g2, `$x=${s}$를 대입한 식에서 $f(${t})$가 든 항을 빠뜨려 $f(${t})$ 대신 $f(${s})=${g2}$를 답하였다.`],
+    [
+      g1,
+      `$x=${t}$를 대입한 식에서 $f(${s})$가 든 항을 빠뜨려 $f(${t})=${g1}$로 보았다.`,
+    ],
+    [
+      g2,
+      `$x=${s}$를 대입한 식에서 $f(${t})$가 든 항을 빠뜨려 $f(${t})$ 대신 $f(${s})=${g2}$를 답하였다.`,
+    ],
     [
       (g1 + t * g2) / (1 - t * s),
       `첫째 식에서 둘째 식의 $${t}$배를 빼어 $f(${s})$를 없앨 때 우변의 $${t}\\times ${wrap(g2)}$를 더하여 $${lead(1 - t * s)}f(${t})=${g1 + t * g2}$로 놓았다.`,
     ],
-    [g1 / (1 + t), `$f(${s})$와 $f(${t})$가 같다고 보아 $${lead(1 + t)}f(${t})=${g1}$로 풀었다.`],
+    [
+      g1 / (1 + t),
+      `$f(${s})$와 $f(${t})$가 같다고 보아 $${lead(1 + t)}f(${t})=${g1}$로 풀었다.`,
+    ],
     [
       s === 1 ? NaN : (g2 - g1) / (s - 1),
       `$x=${t}$를 대입한 식에서 $f(${s})$에 곱한 $${t}$를 빠뜨려 $f(${t})+f(${s})=${g1}$로 놓고 둘째 식과 연립하였다.`,
@@ -488,9 +663,18 @@ function parityWrong(s: Parity): Wrong[] {
     [N * k, `$n$이 홀수일 때도 $Q_n(${e})=${k}$로 보았다.`],
     [N * k + even, `$1$부터 $${N}$까지의 홀수의 개수를 $${even}$로 세었다.`],
     // 둘째 재검토(2026-12-24 — 145~148): 해설은 f_n으로 바꾸었는데 오답 설명이 옛 이름 f로 남아 있었다.
-    [odd + even * k, `$n$이 홀수일 때 $f_n(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f_n(-1)=-1${sgn(k)}$로 보았다.`],
-    [odd * (k + 1), `$n$이 짝수일 때 $f_n(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f_n(-1)=1${sgn(k)}$로 보았다.`],
-    [odd, `$x^n${kx}$에서 $${kx.replace(/^\+/, "")}$를 빠뜨리고 $x^n$만 나누었다.`],
+    [
+      odd + even * k,
+      `$n$이 홀수일 때 $f_n(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f_n(-1)=-1${sgn(k)}$로 보았다.`,
+    ],
+    [
+      odd * (k + 1),
+      `$n$이 짝수일 때 $f_n(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f_n(-1)=1${sgn(k)}$로 보았다.`,
+    ],
+    [
+      odd,
+      `$x^n${kx}$에서 $${kx.replace(/^\+/, "")}$를 빠뜨리고 $x^n$만 나누었다.`,
+    ],
   ];
   // 처음 넷만 고르면 정답이 ③ · ④에만 놓인다(공용 시험 «정답 자리가 세 곳 이상»).
   return fourAt(ans, all, seat(s));
@@ -519,11 +703,18 @@ function threeWrong(s: Three): Wrong[] {
   const bs = cases.reduce((x, c) => x + c.b, 0);
   const as = cases.reduce((x, c) => x + c.a, 0);
   const all: Wrong[] = [
-    ...cases.map(
-      (c): Wrong => [sum - c.ft, `$f(${c.p})=f(${c.q})=-f(${c.r})$인 경우를 빠뜨리고 남은 두 경우의 $f(${t})$만 더하였다.`],
-    ),
-    [sum + bs, `부호가 반대인 두 나머지의 합이 $0$인 식에서 $2b$를 $b$로 보아 각 경우의 $b$를 두 배로 구한 뒤 $f(${t})$를 더하였다.`],
-    [sum - 2 * t * as, `각 경우의 $a$, $b$를 바르게 구하였으나 $${L(t)}$로 나눈 나머지를 $f(${-t})$로 보아 더하였다.`],
+    ...cases.map((c): Wrong => [
+      sum - c.ft,
+      `$f(${c.p})=f(${c.q})=-f(${c.r})$인 경우를 빠뜨리고 남은 두 경우의 $f(${t})$만 더하였다.`,
+    ]),
+    [
+      sum + bs,
+      `부호가 반대인 두 나머지의 합이 $0$인 식에서 $2b$를 $b$로 보아 각 경우의 $b$를 두 배로 구한 뒤 $f(${t})$를 더하였다.`,
+    ],
+    [
+      sum - 2 * t * as,
+      `각 경우의 $a$, $b$를 바르게 구하였으나 $${L(t)}$로 나눈 나머지를 $f(${-t})$로 보아 더하였다.`,
+    ],
     [bs, `각 경우의 $f(${t})$ 대신 상수항 $b$의 값만 더하였다.`],
   ];
   return fourAt(sum, all, seat(s));
@@ -546,7 +737,8 @@ export const x09Extra: HighSpec[] = [
     prompt: "다항식 $f(x)=@$에 대하여 $f(@)$를 $@$로 나누었을 때의 나머지는?",
     args: [],
     more: {
-      domain: "f(x)=x²+bx+c(b는 절댓값 1~4, c는 절댓값 1~6), 안쪽 식 mx+k(m은 2, 3, -2, k는 절댓값 1~4), 나누는 식 x-t(t는 절댓값 1~2)",
+      domain:
+        "f(x)=x²+bx+c(b는 절댓값 1~4, c는 절댓값 1~6), 안쪽 식 mx+k(m은 2, 3, -2, k는 절댓값 1~4), 나누는 식 x-t(t는 절댓값 1~2)",
       when: "안쪽 식의 값 mt+k가 0이거나 t와 같으면 뺀다.",
       branch: "나누는 식이 0이 되는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "답의 절댓값 50 이하, 보기 사이의 간격 12 이하",
@@ -560,12 +752,14 @@ export const x09Extra: HighSpec[] = [
         if (u === 0 || u === t) return "안쪽 식의 값이 0이거나 t";
         const ans = fq(b, c, u);
         if (Math.abs(ans) > 50) return "답이 큼";
-        if (!fine(ans, compWrong([b, c, m, k, t]))) return "보기가 넷이 아니거나 동떨어짐";
+        if (!fine(ans, compWrong([b, c, m, k, t])))
+          return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
       // 답은 f와 넣는 값 mt+k로 정해진다. 평행이동한 짝(안쪽 식과 나누는 식을 함께 옮김)과 x를 -x로 바꾼 짝을 한 열쇠로.
-      twin: (b, c, m, k, t) => least(`${b}|${c}|${m * t + k}`, `${-b}|${c}|${-(m * t + k)}`),
+      twin: (b, c, m, k, t) =>
+        least(`${b}|${c}|${m * t + k}`, `${-b}|${c}|${-(m * t + k)}`),
     },
     make(b, c, m, k, t) {
       const F = C(1, b, c);
@@ -573,7 +767,10 @@ export const x09Extra: HighSpec[] = [
       const u = m * t + k;
       const ans = fq(b, c, u);
       return {
-        branch: t > 0 ? "나누는 식이 0이 되는 값이 양수" : "나누는 식이 0이 되는 값이 음수",
+        branch:
+          t > 0
+            ? "나누는 식이 0이 되는 값이 양수"
+            : "나누는 식이 0이 되는 값이 음수",
         slots: [F.tex, inner, L(t)],
         answer: `$${ans}$`,
         steps: [
@@ -608,13 +805,19 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=@$는 $k$가 정수인 일차식 $x-k$를 인수로 갖는다. $f(x)$를 $x-k$로 나누었을 때의 몫을 $Q(x)$라 할 때, $Q(@)$의 값은?",
     args: [],
     more: {
-      domain: "f(x)=(x-r)(x²+bx+c)(r는 절댓값 1~3, b는 절댓값 4 이하, c는 절댓값 1~6, x²+bx+c는 정수인 근이 없음), 묻는 값 t는 절댓값 1~2(r 아님)",
+      domain:
+        "f(x)=(x-r)(x²+bx+c)(r는 절댓값 1~3, b는 절댓값 4 이하, c는 절댓값 1~6, x²+bx+c는 정수인 근이 없음), 묻는 값 t는 절댓값 1~2(r 아님)",
       when: "이차식이 정수인 근을 가지면 k가 하나로 정해지지 않아 뺀다. 계수가 0인 항이 있으면 «0x»로 찍혀 뺀다.",
       branch: "인수의 k가 양수 / 음수(판단이 같은 한 묶음)",
       load: "f의 계수의 절댓값 12 이하, 답의 절댓값 30 이하, 보기 사이의 간격 12 이하",
       each: () =>
         spread(
-          grid([-3, -2, -1, 1, 2, 3], span(-4, 4), nonzero(6), [-2, -1, 1, 2]).filter(([r, b, c, t]) => {
+          grid(
+            [-3, -2, -1, 1, 2, 3],
+            span(-4, 4),
+            nonzero(6),
+            [-2, -1, 1, 2],
+          ).filter(([r, b, c, t]) => {
             if (t === r) return false;
             const d = b * b - 4 * c;
             return d < 0 || Math.sqrt(d) % 1 !== 0;
@@ -624,24 +827,30 @@ export const x09Extra: HighSpec[] = [
       test(...s) {
         const [r, b, c, t] = s;
         const cs = quoF(s);
-        if (cs.some((x) => x === 0) || cs.some((x) => Math.abs(x) > 12)) return "계수가 0이거나 큼";
+        if (cs.some((x) => x === 0) || cs.some((x) => Math.abs(x) > 12))
+          return "계수가 0이거나 큼";
         if (cs.length !== 4) return "삼차식이 아님";
         const Q = q2([1, b, c], t);
         if (Math.abs(Q) > 30) return "답이 큼";
         if (r === -r) return "r가 0";
         // 공개한 «인수 고르기»의 f(x)=(x-r)(x²+bx+c)와 같은 다항식(x를 -x로 바꾼 것 포함)이면 그 문항의 답이 k를 준다.
         const shown = publishedArgs("which-linear-factor").some(
-          ([pr, pb, pc]) => pc === c && ((pr === r && pb === b) || (pr === -r && pb === -b)),
+          ([pr, pb, pc]) =>
+            pc === c && ((pr === r && pb === b) || (pr === -r && pb === -b)),
         );
         if (shown) return "공개 문항과 같은 다항식";
         const wrong = quoWrong(s);
-        if (wrong.length !== 4 || !fine(Q, wrong)) return "보기가 넷이 아니거나 동떨어짐";
+        if (wrong.length !== 4 || !fine(Q, wrong))
+          return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
       // f를 정하는 (r, b, c)와 묻는 값 t. x를 -x로 바꾼 짝(r, -b, c, -t — f의 부호만 바뀐다)을 한 열쇠로. 몫과 묻는 값이
       // 같으면 r만 바꾼 것도 같은 문항이다.
-      twin: (r, b, c, t) => [least(`${r}|${b}|${c}|${t}`, `${-r}|${-b}|${c}|${-t}`), least(`q:${b}|${c}|${t}`, `q:${-b}|${c}|${-t}`)],
+      twin: (r, b, c, t) => [
+        least(`${r}|${b}|${c}|${t}`, `${-r}|${-b}|${c}|${-t}`),
+        least(`q:${b}|${c}|${t}`, `q:${-b}|${c}|${-t}`),
+      ],
     },
     make(...s) {
       const [r, b, c, t] = s;
@@ -665,7 +874,9 @@ export const x09Extra: HighSpec[] = [
     check([f, tt]) {
       const F = E(f);
       const d = Math.abs(at(F, "x", 0));
-      const roots = span(-d, d).filter((k) => k !== 0 && d % k === 0 && at(F, "x", k) === 0);
+      const roots = span(-d, d).filter(
+        (k) => k !== 0 && d % k === 0 && at(F, "x", k) === 0,
+      );
       need(roots.length === 1, "정수인 k가 하나가 아닙니다.");
       const k = roots[0];
       const [Q, R] = divide(F, E(`x-(${k})`));
@@ -694,14 +905,20 @@ export const x09Extra: HighSpec[] = [
     ],
     args: [],
     more: {
-      domain: "두 나머지 R, S는 절댓값 2~15이고 홀짝이 같다. 묻는 것은 짝수 차수 쪽(0) · 홀수 차수 쪽(1)",
+      domain:
+        "두 나머지 R, S는 절댓값 2~15이고 홀짝이 같다. 묻는 것은 짝수 차수 쪽(0) · 홀수 차수 쪽(1)",
       when: "R=S이거나 R=-S이면 한쪽 합이 0이 되어 뺀다.",
       branch: "짝수 차수의 항 / 홀수 차수의 항",
       load: "답의 절댓값 15 이하",
       each: () =>
         spread(
           grid(span(-15, 15), span(-15, 15), [0, 1]).filter(
-            ([r, s]) => Math.abs(r) >= 2 && Math.abs(s) >= 2 && (r + s) % 2 === 0 && r !== s && r + s !== 0,
+            ([r, s]) =>
+              Math.abs(r) >= 2 &&
+              Math.abs(s) >= 2 &&
+              (r + s) % 2 === 0 &&
+              r !== s &&
+              r + s !== 0,
           ),
           "coefficient-sums-from-two-remainders",
         ) as [number, number, number][],
@@ -749,13 +966,16 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)$에 대하여 등식 $(@)f(x)=@+k$가 $x$에 대한 항등식일 때, $f(x)$를 $@$로 나누었을 때의 나머지를 구하고, 그 과정을 서술하시오. (단, $k$는 상수이다.)",
     args: [],
     more: {
-      domain: "곱한 식 x-a(a는 절댓값 1~3), 숨은 f(x)=x²+ux+v(u는 절댓값 1~3, v는 절댓값 1~5), 나누는 식 x-b(b는 절댓값 1~3)",
+      domain:
+        "곱한 식 x-a(a는 절댓값 1~3), 숨은 f(x)=x²+ux+v(u는 절댓값 1~3, v는 절댓값 1~5), 나누는 식 x-b(b는 절댓값 1~3)",
       when: "우변에 빠진 항이 있으면 뺀다. |b-a|가 1이면 곱한 일차식의 값으로 나누는 단계가 없어져 뺀다.",
       branch: "곱한 일차식이 0이 되는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "답의 절댓값 30 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(3), nonzero(5), nonzero(3)).filter(([a, , , b]) => Math.abs(b - a) >= 2),
+          grid(nonzero(3), nonzero(3), nonzero(5), nonzero(3)).filter(
+            ([a, , , b]) => Math.abs(b - a) >= 2,
+          ),
           "remainder-from-a-product-identity",
         ) as [number, number, number, number][],
       test(a, u, v, b) {
@@ -785,7 +1005,10 @@ export const x09Extra: HighSpec[] = [
       const k2 = a ** 3 - (u - a) * a * a + (v - a * u) * a;
       const F = C(1, u, v);
       return {
-        branch: a > 0 ? "곱한 일차식이 0이 되는 값이 양수" : "곱한 일차식이 0이 되는 값이 음수",
+        branch:
+          a > 0
+            ? "곱한 일차식이 0이 되는 값이 양수"
+            : "곱한 일차식이 0이 되는 값이 음수",
         slots: [L(a), G0.tex, L(b)],
         answer: `$${ans}$`,
         steps: [
@@ -842,20 +1065,27 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)$를 $@$로 나누었을 때의 나머지가 $@$이고, $@$로 나누었을 때의 나머지가 $@$이다. $f(@)+xf(@)$를 $@$로 나누었을 때의 나머지는?",
     args: [],
     more: {
-      domain: "두 나누는 식 x-u, x-v(u, v는 절댓값 1~3), 두 나머지 A, B(절댓값 1~8), 나누는 식 x-t(t는 ±2, ±3), 둘째 안쪽 식의 일차항의 계수 m은 2, 3, -2",
+      domain:
+        "두 나누는 식 x-u, x-v(u, v는 절댓값 1~3), 두 나머지 A, B(절댓값 1~8), 나누는 식 x-t(t는 ±2, ±3), 둘째 안쪽 식의 일차항의 계수 m은 2, 3, -2",
       when: "첫째 안쪽 식 x+p에서 p=0이면 뺀다. A=B이면 두 나머지를 바꾼 잘못이 드러나지 않아 뺀다.",
       branch: "곱한 x에 넣는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "보기 사이의 간격 12 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(8), nonzero(3), nonzero(8), [-3, -2, 2, 3], [2, 3, -2]).filter(
-            ([u, A, v, B, t]) => u !== v && A !== B && u !== t,
-          ),
+          grid(
+            nonzero(3),
+            nonzero(8),
+            nonzero(3),
+            nonzero(8),
+            [-3, -2, 2, 3],
+            [2, 3, -2],
+          ).filter(([u, A, v, B, t]) => u !== v && A !== B && u !== t),
           "remainder-of-shifted-copies",
         ) as Two[],
       test(...s) {
         const [, A, , B, t] = s;
-        if (!fine(A + t * B, twoWrong(s))) return "보기가 넷이 아니거나 동떨어짐";
+        if (!fine(A + t * B, twoWrong(s)))
+          return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
@@ -918,21 +1148,27 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=@x^3+ax^2@$를 $@$로 나누었을 때의 나머지가 $@$이다. $f(x)$를 $x-1$로 나누었을 때의 나머지는? (단, $a$는 상수이다.)",
     args: [],
     more: {
-      domain: "f(x)=m³x³+ax²+mqx+s(m은 2, 3, q는 절댓값 1~4, s는 절댓값 1~6), 나누는 식 mx-1 또는 mx+1, a=m²X(X는 절댓값 1~3)",
+      domain:
+        "f(x)=m³x³+ax²+mqx+s(m은 2, 3, q는 절댓값 1~4, s는 절댓값 1~6), 나누는 식 mx-1 또는 mx+1, a=m²X(X는 절댓값 1~3)",
       when: "a를 뺀 항들의 값의 합 K가 0이면 뺀다. q=-1이면 나누는 식의 부호를 바꾸어도 답이 같아 뺀다.",
       branch: "나누는 식이 0이 되는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "보기 사이의 간격 12 이하",
       each: () =>
-        spread(grid([2, 3], [1, -1], nonzero(4), nonzero(6), nonzero(3)), "coefficient-from-a-fractional-root") as Frac[],
+        spread(
+          grid([2, 3], [1, -1], nonzero(4), nonzero(6), nonzero(3)),
+          "coefficient-from-a-fractional-root",
+        ) as Frac[],
       test(...f) {
         const { a, K } = frac(f);
         if (!K || f[2] === -1) return "a를 뺀 항의 합이 0이거나 q=-1";
-        if (!fine(fracAt1(f, a), fracWrong(f))) return "보기가 넷이 아니거나 동떨어짐";
+        if (!fine(fracAt1(f, a), fracWrong(f)))
+          return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
       // -f(-x)도 같은 꼴(a, s, 나머지의 부호와 나누는 식이 0이 되는 값의 부호가 바뀜)이다.
-      twin: (m, sg, q, s, X) => least(`${m}|${sg}|${q}|${s}|${X}`, `${m}|${-sg}|${q}|${-s}|${-X}`),
+      twin: (m, sg, q, s, X) =>
+        least(`${m}|${sg}|${q}|${s}|${X}`, `${m}|${-sg}|${q}|${-s}|${-X}`),
     },
     make(m, sg, q, s, X) {
       const { a, R, K, fr } = frac([m, sg, q, s, X]);
@@ -940,7 +1176,10 @@ export const x09Extra: HighSpec[] = [
       const D = C(m, -sg).tex;
       const Fa = C(m ** 3, a, m * q, s);
       return {
-        branch: sg > 0 ? "나누는 식이 0이 되는 값이 양수" : "나누는 식이 0이 되는 값이 음수",
+        branch:
+          sg > 0
+            ? "나누는 식이 0이 되는 값이 양수"
+            : "나누는 식이 0이 되는 값이 음수",
         slots: [m ** 3, rest, D, R],
         answer: `$${fracAt1([m, sg, q, s, X], a)}$`,
         steps: [
@@ -977,7 +1216,8 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=x^3+ax@$에 대하여 $(@)f(x)$를 $@$로 나누었을 때의 나머지가 $@$이다. $f(x)$를 $@$로 나누었을 때의 나머지는? (단, $a$는 상수이다.)",
     args: [],
     more: {
-      domain: "a는 절댓값 1~6, 상수항 c는 절댓값 1~6, 곱한 식은 아홉, 대입하는 값 r은 절댓값 1~3, 묻는 값 s는 ±1(r 아님)",
+      domain:
+        "a는 절댓값 1~6, 상수항 c는 절댓값 1~6, 곱한 식은 아홉, 대입하는 값 r은 절댓값 1~3, 묻는 값 s는 ±1(r 아님)",
       when: "곱한 식의 값의 절댓값이 2 이상이다(1이면 «곱한 식으로 나누지 않음»이 잘못이 아니다).",
       branch: "대입하는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "주어진 나머지의 절댓값 80 이하, 보기 사이의 간격 12 이하",
@@ -986,7 +1226,17 @@ export const x09Extra: HighSpec[] = [
           grid(
             nonzero(6),
             nonzero(6),
-            ["x^2+1", "x+3", "2x-1", "x^2-6", "x^2+2", "x+4", "3x-2", "x^2+x", "x-5"],
+            [
+              "x^2+1",
+              "x+3",
+              "2x-1",
+              "x^2-6",
+              "x^2+2",
+              "x+4",
+              "3x-2",
+              "x^2+x",
+              "x-5",
+            ],
             nonzero(3),
             [-1, 1],
           ).filter(([a, c, g, r, s]) => {
@@ -1001,18 +1251,26 @@ export const x09Extra: HighSpec[] = [
         const [a, c, , , s] = u;
         const ans = s ** 3 + a * s + c;
         const wrong = undoWrong(u);
-        if (wrong.length !== 4 || !fine(ans, wrong)) return "보기가 넷이 아니거나 동떨어짐";
+        if (wrong.length !== 4 || !fine(ans, wrong))
+          return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
       // x를 -x로 바꾼 짝은 c, r, s의 부호가 함께 바뀐다. 곱한 식은 그 값만 답에 닿는다.
-      twin: (a, c, _g, r, s) => least(`${a}|${c}|${r}|${s}`, `${a}|${-c}|${-r}|${-s}`),
+      // 주어진 식 x³+ax+c가 같으면(x를 -x로 바꾸면 c의 부호만 바뀐다) a만 다른 같은 문항으로 읽힌다(마지막 재검토
+      // 2026-12-24 — 두 문항이 함께 f(x)=x³+ax-6이었다).
+      twin: (a, c, _g, r, s) => [
+        least(`${a}|${c}|${r}|${s}`, `${a}|${-c}|${-r}|${-s}`),
+        `주어진 식|${Math.abs(c)}`,
+      ],
     },
     make(...u) {
       const [a, c, g, r, s] = u;
       const G = value(p(g), r);
       const f = r ** 3 + a * r + c;
-      const inA = P.v("a").times(r).plus(r ** 3 + c);
+      const inA = P.v("a")
+        .times(r)
+        .plus(r ** 3 + c);
       const ans = s ** 3 + a * s + c;
       return {
         branch: r > 0 ? "대입하는 값이 양수" : "대입하는 값이 음수",
@@ -1031,7 +1289,10 @@ export const x09Extra: HighSpec[] = [
       const s = root(ls);
       const F = E(`x^3+ax${cc}`);
       const G = at(E(g), "x", r);
-      const [a] = ints([minus(times(n(G), put(F, "x", r)), n(Number(R)))], ["a"]);
+      const [a] = ints(
+        [minus(times(n(G), put(F, "x", r)), n(Number(R)))],
+        ["a"],
+      );
       return res(at(put(F, "a", a), "x", s), eq("a", a));
     },
   }),
@@ -1053,21 +1314,29 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=x^3+ax^2+bx@$를 $@$로 나누었을 때의 나머지가 $@$이고, $@$로 나누었을 때의 나머지가 $@$이다. $f(x)$를 $@$로 나누었을 때의 나머지를 구하시오. (단, $a$, $b$는 상수이다.)",
     args: [],
     more: {
-      domain: "나누는 식 x-u, x-v, x-w(u, v, w는 절댓값 1~3인 서로 다른 수), 숨은 a, b(절댓값 1~4), 상수항 c(절댓값 1~6)",
+      domain:
+        "나누는 식 x-u, x-v, x-w(u, v, w는 절댓값 1~3인 서로 다른 수), 숨은 a, b(절댓값 1~4), 상수항 c(절댓값 1~6)",
       when: "나머지가 0이면 인수 조건이 되어 뺀다.",
-      branch: "두 나누는 식이 0이 되는 값의 부호가 같음 / 다름(판단이 같은 한 묶음)",
+      branch:
+        "두 나누는 식이 0이 되는 값의 부호가 같음 / 다름(판단이 같은 한 묶음)",
       load: "나머지와 답의 절댓값 60 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(3), nonzero(3), nonzero(4), nonzero(4), nonzero(6)).filter(
-            ([u, v, w]) => u < v && w !== u && w !== v,
-          ),
+          grid(
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            nonzero(4),
+            nonzero(4),
+            nonzero(6),
+          ).filter(([u, v, w]) => u < v && w !== u && w !== v),
           "two-remainders-fix-two-coefficients",
         ) as [number, number, number, number, number, number][],
       test(u, v, w, a, b, c) {
         const F = C(1, a, b, c);
         const vs = [value(F, u), value(F, v), value(F, w)];
-        if (vs.some((x) => !x || Math.abs(x) > 60)) return "나머지가 0이거나 큼";
+        if (vs.some((x) => !x || Math.abs(x) > 60))
+          return "나머지가 0이거나 큼";
         return false;
       },
       count: 4,
@@ -1075,15 +1344,22 @@ export const x09Extra: HighSpec[] = [
       twin: (u, v, w, a, b, c) => {
         const F = C(1, a, b, c).tex;
         const G = C(1, -a, b, -c).tex;
-        return least(`${shifted(F, u)}|${v - u}|${w - u}`, `${shifted(G, -v)}|${v - u}|${v - w}`);
+        return least(
+          `${shifted(F, u)}|${v - u}|${w - u}`,
+          `${shifted(G, -v)}|${v - u}|${v - w}`,
+        );
       },
     },
     make(u, v, w, a, b, c) {
       const F = C(1, a, b, c);
       const [R1, R2] = [value(F, u), value(F, v)];
-      const eqOf = (x: number, R: number) => `${co(x * x, "a")}${more1(x, "b")}=${R - x ** 3 - c}`;
+      const eqOf = (x: number, R: number) =>
+        `${co(x * x, "a")}${more1(x, "b")}=${R - x ** 3 - c}`;
       return {
-        branch: u * v > 0 ? "두 나누는 식이 0이 되는 값의 부호가 같음" : "두 나누는 식이 0이 되는 값의 부호가 다름",
+        branch:
+          u * v > 0
+            ? "두 나누는 식이 0이 되는 값의 부호가 같음"
+            : "두 나누는 식이 0이 되는 값의 부호가 다름",
         slots: [sgn(c), L(u), R1, L(v), R2, L(w)],
         answer: `$${value(F, w)}$`,
         steps: [
@@ -1097,10 +1373,17 @@ export const x09Extra: HighSpec[] = [
     check([c, du, r1, dv, r2, dw]) {
       const F = E(`x^3+ax^2+bx${c}`);
       const [a, b] = ints(
-        [minus(put(F, "x", root(du)), n(Number(r1))), minus(put(F, "x", root(dv)), n(Number(r2)))],
+        [
+          minus(put(F, "x", root(du)), n(Number(r1))),
+          minus(put(F, "x", root(dv)), n(Number(r2))),
+        ],
         ["a", "b"],
       );
-      return res(at(put(put(F, "a", a), "b", b), "x", root(dw)), eq("a", a), eq("b", b));
+      return res(
+        at(put(put(F, "a", a), "b", b), "x", root(dw)),
+        eq("a", a),
+        eq("b", b),
+      );
     },
   }),
 
@@ -1121,20 +1404,25 @@ export const x09Extra: HighSpec[] = [
       "두 다항식 $f(x)$, $g(x)$에 대하여 $(@)f(x)+g(x)$를 $@$로 나누었을 때의 나머지가 $@$이고, $f(x)+xg(x)$를 $@$로 나누었을 때의 나머지가 $@$이다. $f(x)+g(x)$를 $@$로 나누었을 때의 나머지를 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "나누는 식 x-t(t는 ±2, ±3), 곱한 식 x+p(t+p=k는 절댓값 2~4), 숨은 f(t), g(t)(절댓값 1~6, 서로 다름)",
+      domain:
+        "나누는 식 x-t(t는 ±2, ±3), 곱한 식 x+p(t+p=k는 절댓값 2~4), 숨은 f(t), g(t)(절댓값 1~6, 서로 다름)",
       when: "k가 0이나 1이면 곱한 식이 없어지거나 f+g가 바로 보여 뺀다. k=t이면 곱한 식이 x가 되어 뺀다.",
       branch: "나누는 식이 0이 되는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "두 나머지의 절댓값 40 이하",
       each: () =>
         spread(
-          grid([-3, -2, 2, 3], [-4, -3, -2, 2, 3, 4], nonzero(6), nonzero(6)).filter(
-            ([t, k, F, G]) => F !== G && k !== t,
-          ),
+          grid(
+            [-3, -2, 2, 3],
+            [-4, -3, -2, 2, 3, 4],
+            nonzero(6),
+            nonzero(6),
+          ).filter(([t, k, F, G]) => F !== G && k !== t),
           "values-of-two-polynomials",
         ) as [number, number, number, number][],
       test(t, k, F, G) {
         const [A, B] = [k * F + G, F + t * G];
-        if (!A || !B || Math.abs(A) > 40 || Math.abs(B) > 40) return "나머지가 0이거나 큼";
+        if (!A || !B || Math.abs(A) > 40 || Math.abs(B) > 40)
+          return "나머지가 0이거나 큼";
         if (!(F + G) || F * G === F + G) return "답이 0이거나 곱과 같음";
         // 오류(두 식을 빼면 g가 없어진다고 봄)대로 끝까지 풀어도 정답이 나오면 그 오류는 잡히지 않는다.
         const f2 = (A - B) / (k - 1);
@@ -1150,7 +1438,10 @@ export const x09Extra: HighSpec[] = [
       const [A, B] = [k * F + G, F + t * G];
       const ans = F + G;
       return {
-        branch: t > 0 ? "나누는 식이 0이 되는 값이 양수" : "나누는 식이 0이 되는 값이 음수",
+        branch:
+          t > 0
+            ? "나누는 식이 0이 되는 값이 양수"
+            : "나누는 식이 0이 되는 값이 음수",
         slots: [C(1, p).tex, L(t), A, L(t), B, L(t)],
         answer: `$${ans}$`,
         steps: [
@@ -1189,7 +1480,12 @@ export const x09Extra: HighSpec[] = [
         ],
         ["a", "b"],
       );
-      return res(F + G, [n(Number(A)), n(Number(B))], [eq(`f(${t})`, F), eq(`g(${t})`, G)], [n(F + G)]);
+      return res(
+        F + G,
+        [n(Number(A)), n(Number(B))],
+        [eq(`f(${t})`, F), eq(`g(${t})`, G)],
+        [n(F + G)],
+      );
     },
   }),
 
@@ -1210,31 +1506,45 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=x^2+ax@$를 $@$로 나누었을 때의 나머지와 $@$로 나누었을 때의 나머지의 절댓값이 같을 때, 가능한 모든 상수 $a$의 값의 합은?",
     args: [],
     more: {
-      domain: "나누는 식 x-u, x-v(u, v는 절댓값 1~4, u+v≠0), 상수항 b(절댓값 1~9)",
+      domain:
+        "나누는 식 x-u, x-v(u, v는 절댓값 1~4, u+v≠0), 상수항 b(절댓값 1~9)",
       when: "부호가 반대인 경우의 a가 정수가 아니거나 두 경우의 a가 같으면 뺀다.",
-      branch: "두 나누는 식이 0이 되는 값의 부호가 같음 / 다름(판단이 같은 한 묶음)",
+      branch:
+        "두 나누는 식이 0이 되는 값의 부호가 같음 / 다름(판단이 같은 한 묶음)",
       load: "보기 사이의 간격 12 이하",
       each: () =>
         spread(
-          grid(nonzero(4), nonzero(4), nonzero(9)).filter(([u, v]) => u < v && u + v !== 0),
+          grid(nonzero(4), nonzero(4), nonzero(9)).filter(
+            ([u, v]) => u < v && u + v !== 0,
+          ),
           "remainders-of-equal-size",
         ) as Size[],
       test(...s) {
         const { a1, a2, ans } = size(s);
-        if (!Number.isInteger(a2) || a1 === a2) return "둘째 경우의 a가 정수가 아니거나 같음";
+        if (!Number.isInteger(a2) || a1 === a2)
+          return "둘째 경우의 a가 정수가 아니거나 같음";
         if (!fine(ans, sizeWrong(s))) return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
       // x를 -x로 바꾼 짝과 x를 kx로 바꾼 짝을 한 열쇠로. 나누는 두 식이 같고 상수항만 다른 것도 나눈다(총괄
       // 2026-12-24 재검토 — 95 · 97).
-      twin: (u, v, b) => [sizeKey([u, v, b]), `d:${least(`${sorted([u, v])}`, `${sorted([-u, -v])}`)}`],
+      twin: (u, v, b) => [
+        sizeKey([u, v, b]),
+        `d:${least(`${sorted([u, v])}`, `${sorted([-u, -v])}`)}`,
+      ],
     },
     make(u, v, b) {
       const { a1, a2, ans } = size([u, v, b]);
-      const at1 = (x: number) => P.v("a").times(x).plus(x * x + b).tex;
+      const at1 = (x: number) =>
+        P.v("a")
+          .times(x)
+          .plus(x * x + b).tex;
       return {
-        branch: u * v > 0 ? "두 나누는 식이 0이 되는 값의 부호가 같음" : "두 나누는 식이 0이 되는 값의 부호가 다름",
+        branch:
+          u * v > 0
+            ? "두 나누는 식이 0이 되는 값의 부호가 같음"
+            : "두 나누는 식이 0이 되는 값의 부호가 다름",
         slots: [sgn(b), L(u), L(v)],
         answer: `$${ans}$`,
         steps: [
@@ -1270,15 +1580,20 @@ export const x09Extra: HighSpec[] = [
     why: "한 값만 넣으면 모르는 함숫값이 둘 남으므로, 서로 짝이 되는 두 값을 넣어야 함을 찾아야 한다.",
     concepts: [1, 4],
     pre: [PUT, SYSTEM],
-    prompt: "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(x)+xf(@)=@$를 만족시킬 때, $f(x)$를 $@$로 나누었을 때의 나머지는?",
+    prompt:
+      "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(x)+xf(@)=@$를 만족시킬 때, $f(x)$를 $@$로 나누었을 때의 나머지는?",
     args: [],
     more: {
-      domain: "숨은 f(x)=x²+px+q(p는 절댓값 3 이하, q는 절댓값 1~5), 짝 c(절댓값 1~3), 나누는 식 x-t(t는 절댓값 1~3)",
+      domain:
+        "숨은 f(x)=x²+px+q(p는 절댓값 3 이하, q는 절댓값 1~5), 짝 c(절댓값 1~3), 나누는 식 x-t(t는 절댓값 1~3)",
       when: "c-t가 0이거나 t와 같으면, 또는 1-t(c-t)=0이면 연립방정식이 풀리지 않아 뺀다.",
       branch: "나누는 식이 0이 되는 값이 양수 / 음수(판단이 같은 한 묶음)",
       load: "우변의 계수와 보기의 절댓값 40 이하, 보기 사이의 간격 12 이하",
       each: () =>
-        spread(grid(nonzero(3), span(-3, 3), nonzero(5), nonzero(3)), "remainder-from-a-mirrored-identity") as Mirror[],
+        spread(
+          grid(nonzero(3), span(-3, 3), nonzero(5), nonzero(3)),
+          "remainder-from-a-mirrored-identity",
+        ) as Mirror[],
       test(...m) {
         const [c, , , t] = m;
         const s = c - t;
@@ -1298,7 +1613,10 @@ export const x09Extra: HighSpec[] = [
     make(c, p, q, t) {
       const { s, F, G, g, g1, g2 } = mirror([c, p, q, t]);
       return {
-        branch: t > 0 ? "나누는 식이 0이 되는 값이 양수" : "나누는 식이 0이 되는 값이 음수",
+        branch:
+          t > 0
+            ? "나누는 식이 0이 되는 값이 양수"
+            : "나누는 식이 0이 되는 값이 음수",
         slots: [`${c}-x`, g.tex, L(t)],
         answer: `$${F}$`,
         steps: [
@@ -1344,20 +1662,29 @@ export const x09Extra: HighSpec[] = [
       "이차식 $f(x)$가 $@$로 나누어떨어지고, $f(x)$를 $@$로 나누었을 때의 나머지가 $@$, $@$로 나누었을 때의 나머지가 $@$이다. $f(x)$를 $@$로 나누었을 때의 나머지를 구하시오.",
     args: [],
     more: {
-      domain: "인수 x-r(r은 절댓값 1~3), 숨은 ax+b(a는 절댓값 1~3, b는 절댓값 4 이하), 나누는 식 x-u, x-v, x-w(절댓값 1~3, r과 서로 다름)",
+      domain:
+        "인수 x-r(r은 절댓값 1~3), 숨은 ax+b(a는 절댓값 1~3, b는 절댓값 4 이하), 나누는 식 x-u, x-v, x-w(절댓값 1~3, r과 서로 다름)",
       when: "나머지가 0이면 인수가 하나 더 생겨 뺀다.",
       branch: "최고차항의 계수가 양수 / 음수(판단이 같은 한 묶음)",
       load: "나머지와 답의 절댓값 40 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(3), span(-4, 4), nonzero(3), nonzero(3), nonzero(3)).filter(
+          grid(
+            nonzero(3),
+            nonzero(3),
+            span(-4, 4),
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+          ).filter(
             ([r, , , u, v, w]) => new Set([r, u, v, w]).size === 4 && u < v,
           ),
           "quadratic-from-a-factor-and-two-remainders",
         ) as [number, number, number, number, number, number][],
       test(r, p, q, u, v, w) {
         const f = (x: number) => (x - r) * (p * x + q);
-        if ([u, v, w].some((x) => !f(x) || Math.abs(f(x)) > 40)) return "나머지가 0이거나 큼";
+        if ([u, v, w].some((x) => !f(x) || Math.abs(f(x)) > 40))
+          return "나머지가 0이거나 큼";
         return false;
       },
       count: 4,
@@ -1365,7 +1692,10 @@ export const x09Extra: HighSpec[] = [
       twin: (r, p, q, u, v, w) => {
         const f = (x: number) => (x - r) * (p * x + q);
         const k = unit([f(u), f(v), f(w)]);
-        return least(`${u - r},${v - r},${w - r}|${k}`, `${r - v},${r - u},${r - w}|${unit([f(v), f(u), f(w)])}`);
+        return least(
+          `${u - r},${v - r},${w - r}|${k}`,
+          `${r - v},${r - u},${r - w}|${unit([f(v), f(u), f(w)])}`,
+        );
       },
     },
     make(r, p, q, u, v, w) {
@@ -1389,11 +1719,18 @@ export const x09Extra: HighSpec[] = [
     check([dr, du, A, dv, B, dw]) {
       const G = E(`(${dr})(ax+b)`);
       const [a, b] = ints(
-        [minus(put(G, "x", root(du)), n(Number(A))), minus(put(G, "x", root(dv)), n(Number(B)))],
+        [
+          minus(put(G, "x", root(du)), n(Number(A))),
+          minus(put(G, "x", root(dv)), n(Number(B))),
+        ],
         ["a", "b"],
       );
       need(a !== 0);
-      return res(at(put(put(G, "a", a), "b", b), "x", root(dw)), eq("a", a), eq("b", b));
+      return res(
+        at(put(put(G, "a", a), "b", b), "x", root(dw)),
+        eq("a", a),
+        eq("b", b),
+      );
     },
   }),
 
@@ -1414,13 +1751,20 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=x^3@x^2+ax+b$가 $@$로 나누어떨어지고, $f(x)$를 $@$로 나누었을 때의 나머지와 $@$로 나누었을 때의 나머지의 곱이 $0$이다. 가능한 모든 $f(@)$의 값의 합을 구하고, 그 과정을 서술하시오. (단, $a$, $b$는 상수이다.)",
     args: [],
     more: {
-      domain: "x²의 계수 p(절댓값 1~3), 인수 x-r, 두 나누는 식 x-u, x-v, 묻는 값 w(r, u, v, w는 절댓값 1~3인 서로 다른 수)",
+      domain:
+        "x²의 계수 p(절댓값 1~3), 인수 x-r, 두 나누는 식 x-u, x-v, 묻는 값 w(r, u, v, w는 절댓값 1~3인 서로 다른 수)",
       when: "두 경우가 같은 식이 되거나(p=-(r+u+v)), 묻는 값에서 0이 되거나, 두 경우의 값이 같으면 뺀다.",
       branch: "두 경우의 값의 부호가 같음 / 다름(판단이 같은 한 묶음)",
       load: "f(w)의 절댓값 60 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(3), nonzero(3), nonzero(3), nonzero(3)).filter(
+          grid(
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+          ).filter(
             ([, r, u, v, w]) => new Set([r, u, v, w]).size === 4 && u < v,
           ),
           "factor-and-a-zero-product-of-remainders",
@@ -1431,7 +1775,8 @@ export const x09Extra: HighSpec[] = [
         if (c === v) return "두 경우가 같은 식";
         const f1 = (w - r) * (w - u) * (w - c);
         const f2 = (w - r) * (w - v) * (w - d);
-        if (!f1 || !f2 || f1 === f2 || Math.abs(f1) > 60 || Math.abs(f2) > 60) return "값이 0이거나 같거나 큼";
+        if (!f1 || !f2 || f1 === f2 || Math.abs(f1) > 60 || Math.abs(f2) > 60)
+          return "값이 0이거나 같거나 큼";
         // 오류대로 끝까지 풀어도 정답이 나오면 그 오류는 잡히지 않는다(총괄 2026-12-24 재검토 — 116은 «두 나머지가
         // 모두 0»으로 본 f(x)=(x-r)(x-u)(x-v)의 값이 정답과 같았다).
         const cErr = p - r - u;
@@ -1451,9 +1796,14 @@ export const x09Extra: HighSpec[] = [
         const cases = [
           [r, u, -(p + r + u)],
           [r, v, -(p + r + v)],
-        ].map((roots) => least(`f:${sorted(roots)}`, `f:${sorted(neg(roots))}`));
+        ].map((roots) =>
+          least(`f:${sorted(roots)}`, `f:${sorted(neg(roots))}`),
+        );
         return [
-          least(`${p + 3 * r}|${sorted([u - r, v - r])}|${w - r}`, `${-(p + 3 * r)}|${sorted([r - u, r - v])}|${r - w}`),
+          least(
+            `${p + 3 * r}|${sorted([u - r, v - r])}|${w - r}`,
+            `${-(p + 3 * r)}|${sorted([r - u, r - v])}|${r - w}`,
+          ),
           ...cases,
         ];
       },
@@ -1465,10 +1815,14 @@ export const x09Extra: HighSpec[] = [
       const f2 = (w - r) * (w - v) * (w - d);
       const ans = f1 + f2;
       const F1 = C(1, -r).times(C(1, -u)).times(C(1, -c));
-      const head = (s: number, letter: string) => (s === 0 ? `-${letter}` : `${-s}-${letter}`);
+      const head = (s: number, letter: string) =>
+        s === 0 ? `-${letter}` : `${-s}-${letter}`;
       const cErr = p - r - u;
       return {
-        branch: f1 * f2 > 0 ? "두 경우의 값의 부호가 같음" : "두 경우의 값의 부호가 다름",
+        branch:
+          f1 * f2 > 0
+            ? "두 경우의 값의 부호가 같음"
+            : "두 경우의 값의 부호가 다름",
         slots: [p === 1 ? "+" : p === -1 ? "-" : sgn(p), L(r), L(u), L(v), w],
         answer: `$${ans}$`,
         steps: [
@@ -1525,18 +1879,24 @@ export const x09Extra: HighSpec[] = [
       "자연수 $n$에 대하여 다항식 $x^n@$를 $@$로 나누었을 때의 몫을 $Q_n(x)$라 할 때, $Q_1(@)+Q_2(@)+\\cdots+Q_{@}(@)$의 값은?",
     args: [],
     more: {
-      domain: "더하는 개수 N은 7~15의 홀수, kx의 k는 절댓값 1~4(-1 아님), 나누는 식은 x-1(몫의 값은 x=-1) 또는 x+1(몫의 값은 x=1)",
+      domain:
+        "더하는 개수 N은 7~15의 홀수, kx의 k는 절댓값 1~4(-1 아님), 나누는 식은 x-1(몫의 값은 x=-1) 또는 x+1(몫의 값은 x=1)",
       when: "N이 짝수이면 홀수와 짝수의 개수가 같아 «홀수의 개수를 잘못 셈»과 «홀짝을 바꿈»이 정답과 같은 꼴이 되어 뺀다.",
       branch: "kx의 계수가 양수 / 음수(판단이 같은 한 묶음)",
       load: "보기 사이의 간격 12 이하",
       each: () =>
         // k=-1이면 n=1일 때 x^n-x가 0이 되어 «0을 나눈 몫»이 생긴다(총괄 2026-12-24 재검토 — 132). k=-1은 뺀다.
         spread(
-          grid([7, 9, 11, 13, 15], nonzero(4).filter((k) => k !== -1), [1, -1]),
+          grid(
+            [7, 9, 11, 13, 15],
+            nonzero(4).filter((k) => k !== -1),
+            [1, -1],
+          ),
           "sum-of-quotient-values-by-parity",
         ) as Parity[],
       test(...s) {
-        if (!fine(parity(s).ans, parityWrong(s))) return "보기가 넷이 아니거나 동떨어짐";
+        if (!fine(parity(s).ans, parityWrong(s)))
+          return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
@@ -1593,13 +1953,17 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)$를 $@$로 나누었을 때의 나머지는 $@$이고, 그 몫을 $@$로 나누었을 때의 나머지는 $@$이다. $f(x)$를 $@$로 나누었을 때의 몫을 $Q(x)$, 나머지를 $R$라 할 때, $Q(@)+R$의 값을 구하시오.",
     args: [],
     more: {
-      domain: "나누는 식 x-a, x-b(a, b는 절댓값 1~3), 첫 나머지 R₀(절댓값 1~9), 몫을 나눈 나머지 S(절댓값 1~6)",
+      domain:
+        "나누는 식 x-a, x-b(a, b는 절댓값 1~3), 첫 나머지 R₀(절댓값 1~9), 몫을 나눈 나머지 S(절댓값 1~6)",
       when: "b-a=-1이면 답의 계수가 0이 되어 뺀다. 답이 0이면 뺀다.",
-      branch: "둘째 나누는 식이 0이 되는 값이 더 큼 / 더 작음(판단이 같은 한 묶음)",
+      branch:
+        "둘째 나누는 식이 0이 되는 값이 더 큼 / 더 작음(판단이 같은 한 묶음)",
       load: "답의 절댓값 40 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(9), nonzero(3), nonzero(6)).filter(([a, , b]) => a !== b && b - a !== -1),
+          grid(nonzero(3), nonzero(9), nonzero(3), nonzero(6)).filter(
+            ([a, , b]) => a !== b && b - a !== -1,
+          ),
           "divide-in-the-other-order",
         ) as [number, number, number, number][],
       test(a, R0, b, S) {
@@ -1609,13 +1973,17 @@ export const x09Extra: HighSpec[] = [
       },
       count: 4,
       // 평행이동한 짝은 b-a만 남기고, 상수배한 짝은 R₀, S를 함께 나눈다. x를 -x로 바꾼 짝은 b-a와 S의 부호가 바뀐다.
-      twin: (a, R0, b, S) => least(`${b - a}|${unit([R0, S])}`, `${a - b}|${unit([R0, -S])}`),
+      twin: (a, R0, b, S) =>
+        least(`${b - a}|${unit([R0, S])}`, `${a - b}|${unit([R0, -S])}`),
     },
     make(a, R0, b, S) {
       const R = (b - a) * S + R0;
       const ans = S + R;
       return {
-        branch: b > a ? "둘째 나누는 식이 0이 되는 값이 더 큼" : "둘째 나누는 식이 0이 되는 값이 더 작음",
+        branch:
+          b > a
+            ? "둘째 나누는 식이 0이 되는 값이 더 큼"
+            : "둘째 나누는 식이 0이 되는 값이 더 작음",
         slots: [L(a), R0, L(b), S, L(b), a],
         answer: `$${ans}$`,
         steps: [
@@ -1657,15 +2025,19 @@ export const x09Extra: HighSpec[] = [
       "이차식 $f(x)=x^2+ax+b$를 $@$로 나누었을 때의 나머지가 $@$이고, $@$로 나누었을 때의 나머지가 $@$이다. 실수 $k$에 대하여 $f(x)$를 $x-k$로 나누었을 때의 나머지가 가장 작게 되는 $k$의 값과 그때의 나머지를 구하고, 그 과정을 서술하시오. (단, $a$, $b$는 상수이다.)",
     args: [],
     more: {
-      domain: "나누는 식 x-u, x-v(u, v는 절댓값 3 이하, u<v), 숨은 a(0이 아닌 짝수, 절댓값 6 이하), b(절댓값 6 이하)",
+      domain:
+        "나누는 식 x-u, x-v(u, v는 절댓값 3 이하, u<v), 숨은 a(0이 아닌 짝수, 절댓값 6 이하), b(절댓값 6 이하)",
       when: "u+v=0이면 «부호» 오류가 a를 바꾸지 않아 뺀다. 최솟값을 주는 k가 u나 v이면 답이 발문에 있어 뺀다.",
       branch: "최솟값을 주는 k가 양수 / 음수(판단이 같은 한 묶음)",
       load: "나머지의 절댓값 30 이하",
       each: () =>
         spread(
-          grid(span(-3, 3), span(-3, 3), [-6, -4, -2, 2, 4, 6], span(-6, 6)).filter(
-            ([u, v]) => u < v && u + v !== 0,
-          ),
+          grid(
+            span(-3, 3),
+            span(-3, 3),
+            [-6, -4, -2, 2, 4, 6],
+            span(-6, 6),
+          ).filter(([u, v]) => u < v && u + v !== 0),
           "least-remainder-over-all-divisors",
         ) as [number, number, number, number][],
       test(u, v, a, b) {
@@ -1680,7 +2052,10 @@ export const x09Extra: HighSpec[] = [
       // 최솟값도 같았다. 이차항의 계수가 1이면 좌우로 옮기거나 뒤집은 식은 최솟값 b-a²/4 하나로 정해지므로 그것도 열쇠로 둔다.
       twin: (u, v, a, b) => {
         const f = (x: number) => x * x + a * x + b;
-        return [least(`${v - u}|${f(u)}|${f(v)}`, `${v - u}|${f(v)}|${f(u)}`), `m:${b - (a * a) / 4}`];
+        return [
+          least(`${v - u}|${f(u)}|${f(v)}`, `${v - u}|${f(v)}|${f(u)}`),
+          `m:${b - (a * a) / 4}`,
+        ];
       },
     },
     make(u, v, a, b) {
@@ -1688,7 +2063,8 @@ export const x09Extra: HighSpec[] = [
       const [R, S] = [f(u), f(v)];
       const m = b - (a * a) / 4;
       const h = a / 2;
-      const eqOf = (x: number, F: number) => (x === 0 ? `b=${F}` : `${co(x, "a")}+b=${F - x * x}`);
+      const eqOf = (x: number, F: number) =>
+        x === 0 ? `b=${F}` : `${co(x, "a")}+b=${F - x * x}`;
       const aErr = a + 2 * (u + v);
       return {
         branch: -h > 0 ? "최솟값을 주는 k가 양수" : "최솟값을 주는 k가 음수",
@@ -1726,7 +2102,10 @@ export const x09Extra: HighSpec[] = [
       const F = E("x^2+ax+b");
       const [u, v] = [root(du), root(dv)];
       const [a, b] = ints(
-        [minus(put(F, "x", u), n(Number(R))), minus(put(F, "x", v), n(Number(S)))],
+        [
+          minus(put(F, "x", u), n(Number(R))),
+          minus(put(F, "x", v), n(Number(S))),
+        ],
         ["a", "b"],
       );
       need(a % 2 === 0);
@@ -1758,7 +2137,8 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=2x^2+ax+b$를 $@$, $@$, $@$로 나누었을 때의 나머지의 절댓값이 모두 같다. 이를 만족시키는 상수 $a$, $b$에 대하여 $f(x)$를 $@$로 나누었을 때의 나머지가 될 수 있는 모든 값의 합은?",
     args: [],
     more: {
-      domain: "세 나누는 식 x-u, x-v, x-w(u<v<w, 절댓값 5 이하, 하나는 x), 묻는 나누는 식 x-t(t는 절댓값 3 이하, 세 값이 아님)",
+      domain:
+        "세 나누는 식 x-u, x-v, x-w(u<v<w, 절댓값 5 이하, 하나는 x), 묻는 나누는 식 x-t(t는 절댓값 3 이하, 세 값이 아님)",
       when: "세 경우의 a가 서로 다르지 않거나(u<v<w이면 늘 다르다) 세 경우의 f(t)가 서로 다르지 않으면 뺀다(«될 수 있는 모든 값»을 셀 때 겹친다).",
       branch: "나머지의 합이 0 이상 / 음수(판단이 같은 한 묶음)",
       load: "보기의 절댓값 80 이하, 보기 사이의 간격 12 이하",
@@ -1767,26 +2147,45 @@ export const x09Extra: HighSpec[] = [
           grid(span(-5, 5), span(-5, 5), span(-5, 5), span(-3, 3)).filter(
             // 늘 x를 나누는 식 하나로 쓴다 — largest-of-three-unequal-remainders는 x를 쓰지 않아 나누는 세 식이 겹치지 않는다
             // (둘째 재검토 2026-12-24 — 204 · 190, 202 · 191).
-            ([u, v, w, t]) => u < v && v < w && ![u, v, w].includes(t) && [u, v, w].includes(0),
+            ([u, v, w, t]) =>
+              u < v && v < w && ![u, v, w].includes(t) && [u, v, w].includes(0),
           ),
           "three-remainders-of-equal-size",
         ) as Three[],
       test(...s) {
         const { cases, sum } = three(s);
+        // 세 나누는 식의 간격이 같으면 세 경우 가운데 하나가 공개한 largest-of-three-remainders의 답(나머지가 번갈아
+        // ±M)이다. 이차항의 계수 c와 간격 g에서 c·g²이 같으면 평행이동 · 실수배로 같은 식이 되고, 공개한 다섯의 c·g²은
+        // 2, 4, 8이므로 계수 2에서는 간격 1, 2가 겹친다(마지막 재검토 195 · 공개 150 — 2x²-4x+1).
+        const [u, v, w] = s;
+        if (v - u === w - v && (v - u === 1 || v - u === 2))
+          return "한 경우의 식이 공개 문항의 답";
         if (new Set(cases.map((c) => c.a)).size !== 3) return "a가 겹침";
         if (new Set(cases.map((c) => c.ft)).size !== 3) return "f(t)가 겹침";
         const wrong = threeWrong(s);
-        if ([sum, ...wrong.map(([v]) => Number(v))].some((v) => Math.abs(v) > 80)) return "보기가 큼";
+        if (
+          [sum, ...wrong.map(([v]) => Number(v))].some((v) => Math.abs(v) > 80)
+        )
+          return "보기가 큼";
         if (!fine(sum, wrong)) return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 4,
       // 평행이동 · x를 -x로 바꾼 짝 · x를 kx로 바꾼 짝은 세 값과 묻는 값의 간격(의 비)이 같다.
-      twin: (u, v, w, t) => least(unit([v - u, w - v, t - u]), unit([w - v, v - u, w - t])),
+      // 묻는 값만 다르고 세 나누는 식의 간격(의 비)이 같거나 뒤집힌 것도 같은 문항이다 — 세 경우의 (a, b)가 a의 부호까지
+      // 같아져 한쪽의 오답이 다른 쪽의 정답이 된다(마지막 재검토 192 · 194: x+3, x, x-5와 x+5, x, x-3).
+      twin: (u, v, w, t) => [
+        least(unit([v - u, w - v, t - u]), unit([w - v, v - u, w - t])),
+        `세 자리|${least(unit([v - u, w - v]), unit([w - v, v - u]))}`,
+      ],
     },
     make(u, v, w, t) {
       const { cases, sum } = three([u, v, w, t]);
-      const at = (x: number) => P.v("a").times(x).plus(2 * x * x).plus(P.v("b")).tex;
+      const at = (x: number) =>
+        P.v("a")
+          .times(x)
+          .plus(2 * x * x)
+          .plus(P.v("b")).tex;
       const line = ({ p, q, r, a, b, ft }: (typeof cases)[number]) => {
         const c = 2 * p * p + 2 * r * r + a * (p + r);
         return `$f(${p})=f(${q})=-f(${r})$인 경우: $f(${p})=f(${q})$에서 $${at(p)}=${at(q)}$이므로 $a=${a}$이고, $f(${p})+f(${r})=0$에서 $${c ? `${c}+` : ""}2b=0$이므로 $b=${b}$이다. 이때 $f(${t})=${run([2, a, b], t)}$이다.`;
@@ -1806,7 +2205,8 @@ export const x09Extra: HighSpec[] = [
     check([du, dv, dw, dt]) {
       const F = E("2x^2+ax+b");
       const [fu, fv, fw] = [du, dv, dw].map((d) => put(F, "x", root(d)));
-      const one = (p: typeof fu, q: typeof fu, r: typeof fu) => ints([minus(p, q), plus(p, r)], ["a", "b"]);
+      const one = (p: typeof fu, q: typeof fu, r: typeof fu) =>
+        ints([minus(p, q), plus(p, r)], ["a", "b"]);
       const abs = [one(fu, fv, fw), one(fu, fw, fv), one(fv, fw, fu)];
       need(new Set(abs.map(([a]) => a)).size === 3);
       const t = root(dt);
@@ -1837,15 +2237,21 @@ export const x09Extra: HighSpec[] = [
       "최고차항의 계수가 $1$인 삼차식 $f(x)$를 $@$로 나누었을 때의 나머지는 $@$, $@$로 나누었을 때의 나머지는 $@$이고, $f(x)$는 $@$로 나누어떨어진다. $f(x)$를 $@$로 나누었을 때의 나머지를 구하시오.",
     args: [],
     more: {
-      domain: "두 나누는 식 x-u, x-v(u<v), 인수 x-w, 묻는 값 t(u, v, w, t는 절댓값 1~3인 서로 다른 수), 두 나머지를 지나는 일차식 mx+c₀(m은 절댓값 1~3, c₀는 절댓값 6 이하)",
+      domain:
+        "두 나누는 식 x-u, x-v(u<v), 인수 x-w, 묻는 값 t(u, v, w, t는 절댓값 1~3인 서로 다른 수), 두 나머지를 지나는 일차식 mx+c₀(m은 절댓값 1~3, c₀는 절댓값 6 이하)",
       when: "남은 인수가 0이 되는 값 s가 정수가 아니면 뺀다. 나머지가 0이면 인수가 되어 뺀다.",
       branch: "남은 인수가 0이 되는 값이 0 이상 / 음수(판단이 같은 한 묶음)",
       load: "답의 절댓값 80 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(3), nonzero(3), nonzero(3), nonzero(3), span(-6, 6)).filter(
-            ([u, v, w, t]) => u < v && new Set([u, v, w, t]).size === 4,
-          ),
+          grid(
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            span(-6, 6),
+          ).filter(([u, v, w, t]) => u < v && new Set([u, v, w, t]).size === 4),
           "cubic-through-two-remainders-and-a-factor",
         ) as [number, number, number, number, number, number][],
       test(u, v, w, t, m, c0) {
@@ -1861,7 +2267,10 @@ export const x09Extra: HighSpec[] = [
       // 평행이동한 짝은 u에서 잰 자리로, -f(-x)는 자리와 나머지의 부호를 바꾼 것으로 한 열쇠에 모은다.
       twin: (u, v, w, t, m, c0) => {
         const [A, B] = [m * u + c0, m * v + c0];
-        return least(`${v - u}|${A}|${B}|${w - u}|${t - u}`, `${v - u}|${-B}|${-A}|${v - w}|${v - t}`);
+        return least(
+          `${v - u}|${A}|${B}|${w - u}|${t - u}`,
+          `${v - u}|${-B}|${-A}|${v - w}|${v - t}`,
+        );
       },
     },
     make(u, v, w, t, m, c0) {
@@ -1872,7 +2281,10 @@ export const x09Extra: HighSpec[] = [
       const ans = (t - u) * (t - v) * (t - s) + g(t);
       const G = C(m, c0).tex;
       return {
-        branch: s >= 0 ? "남은 인수가 0이 되는 값이 0 이상" : "남은 인수가 0이 되는 값이 음수",
+        branch:
+          s >= 0
+            ? "남은 인수가 0이 되는 값이 0 이상"
+            : "남은 인수가 0이 되는 값이 음수",
         slots: [L(u), A, L(v), B, L(w), L(t)],
         answer: `$${ans}$`,
         steps: [
@@ -1921,15 +2333,20 @@ export const x09Extra: HighSpec[] = [
       "두 다항식 $f(x)$, $g(x)$가 모든 실수 $x$에 대하여 $(@)f(x)=(@)g(x)$, $f(x)+g(x)=@$를 만족시킨다. $f(x)$를 $@$로 나누었을 때의 나머지를 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "곱한 두 식 x-a, x-b(a, b는 절댓값 3 이하인 서로 다른 수, a+b는 짝수), 공통인 몫 P(x)=mx+n(m은 절댓값 1~2, n은 절댓값 4 이하), 나누는 식 x-t(t=(a+b)/2)",
+      domain:
+        "곱한 두 식 x-a, x-b(a, b는 절댓값 3 이하인 서로 다른 수, a+b는 짝수), 공통인 몫 P(x)=mx+n(m은 절댓값 1~2, n은 절댓값 4 이하), 나누는 식 x-t(t=(a+b)/2)",
       when: "P(t)=0이면 답이 0이 되어 뺀다. t가 a와 b의 가운데가 아니면 t를 두 등식에 바로 넣어 답이 나오므로 뺀다.",
       branch: "구하는 나머지가 양수 / 음수(판단이 같은 한 묶음)",
       load: "f+g의 계수와 답의 절댓값 40 이하",
       each: () =>
         spread(
-          grid(nonzero(3), nonzero(3), [-2, -1, 1, 2], span(-4, 4), span(-2, 2)).filter(
-            ([a, b, , , t]) => a !== b && 2 * t === a + b,
-          ),
+          grid(
+            nonzero(3),
+            nonzero(3),
+            [-2, -1, 1, 2],
+            span(-4, 4),
+            span(-2, 2),
+          ).filter(([a, b, , , t]) => a !== b && 2 * t === a + b),
           "two-polynomials-sharing-factors",
         ) as [number, number, number, number, number][],
       test(a, b, m, nn, t) {
@@ -1937,7 +2354,8 @@ export const x09Extra: HighSpec[] = [
         const ans = (t - b) * P(t);
         if (!ans || Math.abs(ans) > 40) return "답이 0이거나 큼";
         // 바로 넣은 풀이: (t-a)F=(t-b)G, F+G=H(t)의 계수 행렬식이 (t-a)+(t-b)=2t-a-b이다. 0이 아니면 그 풀이로 끝난다.
-        if ((t - a) + (t - b) !== 0) return "묻는 값을 두 등식에 바로 넣어 답이 나옴";
+        if (t - a + (t - b) !== 0)
+          return "묻는 값을 두 등식에 바로 넣어 답이 나옴";
         const H = C(2, -a - b).times(C(m, nn));
         if (coefs(H).some((x) => Math.abs(x) > 40)) return "f+g의 계수가 큼";
         return false;
@@ -1945,7 +2363,10 @@ export const x09Extra: HighSpec[] = [
       count: 4,
       // f, g, P를 b만큼 옮긴 짝과 x를 -x로 바꾼 짝, 상수배한 짝을 한 열쇠로.
       twin: (a, b, m, nn, t) =>
-        least(`${a - b}|${unit([m, m * b + nn])}|${t - b}`, `${b - a}|${unit([-m, m * b + nn])}|${b - t}`),
+        least(
+          `${a - b}|${unit([m, m * b + nn])}|${t - b}`,
+          `${b - a}|${unit([-m, m * b + nn])}|${b - t}`,
+        ),
     },
     make(a, b, m, nn, t) {
       const P = C(m, nn);
@@ -1990,7 +2411,12 @@ export const x09Extra: HighSpec[] = [
       const t = root(lt);
       need(2 * t === a + b);
       const ans = at(f, "x", t);
-      return res(ans, [eq(`g(${a})`, 0), eq(`f(${b})`, 0)], [eq("P(x)", P)], [n(ans)]);
+      return res(
+        ans,
+        [eq(`g(${a})`, 0), eq(`f(${b})`, 0)],
+        [eq("P(x)", P)],
+        [n(ans)],
+      );
     },
   }),
 
@@ -2012,14 +2438,16 @@ export const x09Extra: HighSpec[] = [
       "$x^2$의 계수가 $@$인 이차식 $f(x)$를 $@$, $@$, $@$로 나누었을 때의 나머지의 절댓값이 모두 $M$ 이하이다. $M$의 최솟값과 그때의 $f(x)$를 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "x²의 계수 k는 1~3, 세 값 u<c<w(절댓값 5 이하, 0이 아님), 두 간격 p=c-u, q=w-c는 1~4이고 서로 다름",
+      domain:
+        "x²의 계수 k는 1~3, 세 값 u<c<w(절댓값 5 이하, 0이 아님), 두 간격 p=c-u, q=w-c는 1~4이고 서로 다름",
       when: "kpq가 홀수이면 M이 정수가 아니어서 뺀다. 세 값에 0이 있으면(나누는 식 x) 뺀다. 기준 1의 흔한 오류가 끝까지 이어지지 않으면 뺀다.",
       branch: "왼쪽 간격이 좁음 / 넓음(판단이 같은 한 묶음)",
       load: "M 18 이하, f의 계수의 절댓값 40 이하",
       each: () =>
         spread(
           grid([1, 2, 3], span(-5, 4), span(1, 4), span(1, 4)).filter(
-            ([k, u, p, q]) => p !== q && u + p + q <= 5 && (k * p * q) % 2 === 0,
+            ([k, u, p, q]) =>
+              p !== q && u + p + q <= 5 && (k * p * q) % 2 === 0,
           ),
           "largest-of-three-unequal-remainders",
         ) as Gap[],
@@ -2027,7 +2455,8 @@ export const x09Extra: HighSpec[] = [
         const M = (k * p * q) / 2;
         if (M > 18) return "M이 큼";
         const w = u + p + q;
-        if (coefs(gapF(k, u, w, M)).some((x) => Math.abs(x) > 40)) return "계수가 큼";
+        if (coefs(gapF(k, u, w, M)).some((x) => Math.abs(x) > 40))
+          return "계수가 큼";
         // 둘째 재검토(2026-12-24 — 204 · 190, 202 · 191): 세 나머지의 절댓값이 같은 유형(three-remainders-of-equal-size)과
         // 나누는 세 식이 같아 한쪽 해설이 다른 쪽의 답을 주었다. 그 유형은 늘 x를 나누는 식으로 쓰므로 여기서는 x를 쓰지 않는다.
         if ([u, u + p, w].includes(0)) return "나누는 식에 x가 있음";
@@ -2043,7 +2472,11 @@ export const x09Extra: HighSpec[] = [
       const w = c + q;
       const M = (k * p * q) / 2;
       const F = gapF(k, u, w, M);
-      const at = (x: number) => P.v("a").times(x).plus(k * x * x).plus(P.v("b")).tex;
+      const at = (x: number) =>
+        P.v("a")
+          .times(x)
+          .plus(k * x * x)
+          .plus(P.v("b")).tex;
       // 결합의 계수는 두 간격의 최대공약수로 나누어 쓴다(2, -6, 4 대신 1, -3, 2).
       const g = gcd(p, q);
       const [wq, wp, ws] = [q / g, p / g, (p + q) / g];
@@ -2089,13 +2522,27 @@ export const x09Extra: HighSpec[] = [
       const d = gcd(p, q);
       const g = plus(scale(E("x^2"), k), E("ax+b"));
       const gap = int(
-        plus(plus(scale(put(g, "x", u), q / d), scale(put(g, "x", c), -(p + q) / d)), scale(put(g, "x", w), p / d)),
+        plus(
+          plus(
+            scale(put(g, "x", u), q / d),
+            scale(put(g, "x", c), -(p + q) / d),
+          ),
+          scale(put(g, "x", w), p / d),
+        ),
       );
       need(gap % ((2 * (p + q)) / d) === 0);
       const M = gap / ((2 * (p + q)) / d);
-      const [y, z] = ints([minus(put(g, "x", u), n(M)), minus(put(g, "x", w), n(M))], ["a", "b"]);
+      const [y, z] = ints(
+        [minus(put(g, "x", u), n(M)), minus(put(g, "x", w), n(M))],
+        ["a", "b"],
+      );
       need(k * c * c + y * c + z === -M);
-      return res(`$M=${M}$, $f(x)=${C(k, y, z).tex}$`, [n(gap)], [n(M)], [eq(`f(${c})`, -M)]);
+      return res(
+        `$M=${M}$, $f(x)=${C(k, y, z).tex}$`,
+        [n(gap)],
+        [n(M)],
+        [eq(`f(${c})`, -M)],
+      );
     },
   }),
 
@@ -2118,13 +2565,21 @@ export const x09Extra: HighSpec[] = [
     prompt: "$@$의 값을 $@$로 나누었을 때의 나머지를 구하시오.",
     args: [],
     more: {
-      domain: "나누는 수 m은 7 · 9 · 11 · 12 · 15 · 19 · 21 · 25(조사 «로»), 밑은 m-1, 지수 n은 10 · 15 · 20 · 21, 계수 c는 절댓값 2~4, 지수 k는 3 · 5 · 8, 상수 d는 1~15",
+      domain:
+        "나누는 수 m은 7 · 9 · 11 · 12 · 15 · 19 · 21 · 25(조사 «로»), 밑은 m-1, 지수 n은 10 · 15 · 20 · 21, 계수 c는 절댓값 2~4, 지수 k는 3 · 5 · 8, 상수 d는 1~15",
       when: "다항식의 나머지 R이 0이면(답이 0) 빼고, R이 -m 미만이거나 2m 이상이면(한 번 고쳐 쓰기로 끝나지 않음) 뺀다.",
-      branch: "나머지를 그대로 씀 / 나머지가 음수라 나누는 수를 더함 / 나머지가 나누는 수 이상이라 뺌",
+      branch:
+        "나머지를 그대로 씀 / 나머지가 음수라 나누는 수를 더함 / 나머지가 나누는 수 이상이라 뺌",
       load: "수의 자릿수는 40 이하",
       each: () =>
         spread(
-          grid([7, 9, 11, 12, 15, 19, 21, 25], [10, 15, 20, 21], [-4, -3, -2, 2, 3, 4], [3, 5, 8], [1, 2, 4, 6, 9, 12, 15]),
+          grid(
+            [7, 9, 11, 12, 15, 19, 21, 25],
+            [10, 15, 20, 21],
+            [-4, -3, -2, 2, 3, 4],
+            [3, 5, 8],
+            [1, 2, 4, 6, 9, 12, 15],
+          ),
           "remainder-of-a-large-number",
         ) as Big[],
       test(...g) {
@@ -2146,7 +2601,10 @@ export const x09Extra: HighSpec[] = [
       const F = `x^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}x^${k}+${d}`;
       return {
         branch: restBranch(m, R),
-        slots: [`${b}^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}\\times ${b}^${k}+${d}`, m],
+        slots: [
+          `${b}^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}\\times ${b}^${k}+${d}`,
+          m,
+        ],
         answer: `$${modOf(BigInt(R), BigInt(m))}$`,
         steps: [
           `$x=${b}$${roOf(b)} 놓으면 주어진 수는 $f(x)=${F}$에 $x=${b}$${eulOf(b)} 넣은 값이고, 나누는 수 $${m}$${iOf(m) === "이" ? "은" : "는"} $x+1$에 $x=${b}$${eulOf(b)} 넣은 값이다.`,
@@ -2157,7 +2615,10 @@ export const x09Extra: HighSpec[] = [
       };
     },
     check([N, M]) {
-      const g = /^(\d+)\^\{?(\d+)\}?([+-])(\d+)\\times (\d+)\^\{?(\d+)\}?([+-])(\d+)$/.exec(N);
+      const g =
+        /^(\d+)\^\{?(\d+)\}?([+-])(\d+)\\times (\d+)\^\{?(\d+)\}?([+-])(\d+)$/.exec(
+          N,
+        );
       need(g !== null, "수의 꼴을 읽지 못했습니다.");
       const [b1, n, s1, c, b2, k, s2, d] = g!.slice(1);
       const big = (v: string) => BigInt(v);
@@ -2168,7 +2629,14 @@ export const x09Extra: HighSpec[] = [
       const m = Number(M);
       const facts =
         Number(b1) === m - 1 && Number(b2) === m - 1
-          ? [eq("f(-1)", (-1) ** Number(n) + (s1 === "+" ? 1 : -1) * Number(c) * (-1) ** Number(k) + (s2 === "+" ? 1 : -1) * Number(d))]
+          ? [
+              eq(
+                "f(-1)",
+                (-1) ** Number(n) +
+                  (s1 === "+" ? 1 : -1) * Number(c) * (-1) ** Number(k) +
+                  (s2 === "+" ? 1 : -1) * Number(d),
+              ),
+            ]
           : [];
       return res(modOf(value, BigInt(m)), ...facts);
     },
@@ -2191,16 +2659,20 @@ export const x09Extra: HighSpec[] = [
     prompt: "$@$의 값을 $@$로 나누었을 때의 나머지를 구하시오.",
     args: [],
     more: {
-      domain: "나누는 수 s^j±1은 열둘(5 · 7 · 9 · 15 · 17 · 31 · 8 · 28 · 24 · 35 · 37 · 48 — 조사 «로»), 묶은 지수 n은 5~12, 남는 지수 r은 1~j-1, 상수 d는 ±1~12",
+      domain:
+        "나누는 수 s^j±1은 열둘(5 · 7 · 9 · 15 · 17 · 31 · 8 · 28 · 24 · 35 · 37 · 48 — 조사 «로»), 묶은 지수 n은 5~12, 남는 지수 r은 1~j-1, 상수 d는 ±1~12",
       // 재검토(2026-12-24): 다섯 문항 모두 다항식의 나머지가 처음부터 0 이상 나누는 수 미만이어서 «나머지를 범위에 맞게
       // 고치는» 판단이 한 번도 쓰이지 않았고, 둘은 지수가 나누어떨어져 남는 거듭제곱도 없었다. 둘 다 반드시 쓰게 한다.
       when: "남는 지수 r이 0이면(지수가 나누어떨어짐) 뺀다. 다항식의 나머지 R이 0 이상 나누는 수 미만이면(고쳐 쓸 일이 없음) 뺀다. 한 번 고쳐 쓰기로 끝나지 않거나 답이 0이면 뺀다. 지수가 40을 넘으면 뺀다.",
-      branch: "나누는 수가 거듭제곱보다 1 작음 / 1 큼 · 묶은 지수가 짝수 / 1 큼 · 묶은 지수가 홀수",
+      branch:
+        "나누는 수가 거듭제곱보다 1 작음 / 1 큼 · 묶은 지수가 짝수 / 1 큼 · 묶은 지수가 홀수",
       load: "지수 40 이하",
       each: () =>
         spread(
           POWS.flatMap(([s, j, sg]) =>
-            grid(span(5, 12), span(1, j - 1), nonzero(12)).map(([nn, r, d]): Pow => [s, j, sg, nn, r, d]),
+            grid(span(5, 12), span(1, j - 1), nonzero(12)).map(
+              ([nn, r, d]): Pow => [s, j, sg, nn, r, d],
+            ),
           ),
           "remainder-after-regrouping-a-power",
         ) as Pow[],
@@ -2210,7 +2682,8 @@ export const x09Extra: HighSpec[] = [
         const R = powR(w);
         if (j * nn + r > 40) return "지수가 큼";
         if (R >= 0 && R < m) return "나머지를 고쳐 쓸 일이 없음";
-        if (R === 0 || R < -m || R >= 2 * m) return "한 번 고쳐 쓰기로 끝나지 않음";
+        if (R === 0 || R < -m || R >= 2 * m)
+          return "한 번 고쳐 쓰기로 끝나지 않음";
         if (modOf(BigInt(R), BigInt(m)) === 0) return "나머지가 0";
         return false;
       },
@@ -2234,10 +2707,17 @@ export const x09Extra: HighSpec[] = [
           : r === 1
             ? `$${s}^${ex(e)}=${s}\\times(${s}^${j})^${ex(nn)}=${s}\\times ${x0}^${ex(nn)}$`
             : `$${s}^${ex(e)}=${s}^${r}\\times(${s}^${j})^${ex(nn)}=${head}\\times ${x0}^${ex(nn)}$`;
-      const fv = sg > 0 ? `${lead(head)}${head === 1 ? "" : "\\times "}(-1)^${ex(nn)}${sgn(d)}` : `${head}${sgn(d)}`;
+      const fv =
+        sg > 0
+          ? `${lead(head)}${head === 1 ? "" : "\\times "}(-1)^${ex(nn)}${sgn(d)}`
+          : `${head}${sgn(d)}`;
       return {
         branch:
-          sg < 0 ? "나누는 수가 거듭제곱보다 1 작음" : nn % 2 ? "1 큼 · 묶은 지수가 홀수" : "1 큼 · 묶은 지수가 짝수",
+          sg < 0
+            ? "나누는 수가 거듭제곱보다 1 작음"
+            : nn % 2
+              ? "1 큼 · 묶은 지수가 홀수"
+              : "1 큼 · 묶은 지수가 짝수",
         slots: [`${s}^${ex(e)}${sgn(d)}`, m],
         answer: `$${modOf(BigInt(R), BigInt(m))}$`,
         steps: [
@@ -2252,7 +2732,14 @@ export const x09Extra: HighSpec[] = [
     check([N, M]) {
       const g = /^(\d+)\^\{?(\d+)\}?([+-])(\d+)$/.exec(N);
       need(g !== null, "수의 꼴을 읽지 못했습니다.");
-      const [s, e, sign, d] = g!.slice(1).map((v, i) => (i === 2 ? v : Number(v))) as [number, number, string, number];
+      const [s, e, sign, d] = g!
+        .slice(1)
+        .map((v, i) => (i === 2 ? v : Number(v))) as [
+        number,
+        number,
+        string,
+        number,
+      ];
       const m = Number(M);
       const value = BigInt(s) ** BigInt(e) + BigInt(sign === "+" ? d : -d);
       // 나누는 수보다 1 크거나 작은 s의 거듭제곱을 따로 찾아 다항식의 나머지를 사실로 둔다.
