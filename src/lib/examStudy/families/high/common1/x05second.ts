@@ -116,7 +116,8 @@ const slipInLongDivision = spec<[number, number, number, number, number, number]
         [
           `${at}가 처음으로 잘못되었다. ${ORDINAL[s]} 뺄셈에서 빼는 식 $${takenTex(bad.lines[s].t, B)}=${bad.lines[s].t.times(B).tex}$의 ${termName(e)}을 빼지 않고 더하였다. 바르게 빼면 $${texOf(before)}-(${bad.lines[s].t.times(B).tex})=${texOf(right)}$이 남는다.`,
           `${at}가 처음으로 잘못되었다고 찾았으나 그 까닭을 쓰지 않았다.`,
-          `${at}의 남은 식에 빼는 식을 다시 더하면 ${s === 0 ? "나누어지는 식" : "앞 줄의 남은 식"}이 되지 않음을 들어 잘못을 밝혀도 된다.`,
+          // 검토(HC10105 둘째 회차 63~67): 바르게 뺀 결과를 구해 적힌 식과 견주는 길도 이 기준을 받는다.
+          `${at}의 남은 식에 빼는 식을 다시 더하면 ${s === 0 ? "나누어지는 식" : "앞 줄의 남은 식"}이 되지 않음을 들어 잘못을 밝혀도 된다. ${at}에서 바르게 뺀 결과 $${texOf(right)}$를 구해 적힌 식 $${texOf(bad.lines[s].rest)}$와 다름을 보여도 된다.`,
           s === 2 ? `(라)가 처음으로 잘못되었다고 보았다.` : `${LABEL[s + 1]}가 처음으로 잘못되었다고 보았다.`,
         ],
         [

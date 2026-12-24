@@ -305,8 +305,9 @@ describe("확장 문항", () => {
           const k = answerKey(fitJosa(s.make(...(a as never[])).answer));
           answers.set(k, (answers.get(k) ?? 0) + 1);
         }
+      // 합이 셋보다 적은 유형은 같은 답이 없어야 한다(`more.ts`의 `pickMore`와 같은 상한).
       for (const [k, c] of answers)
-        expect(c, `${f.id} ${k}`).toBeLessThanOrEqual(Math.floor(total / 3));
+        expect(c, `${f.id} ${k}`).toBeLessThanOrEqual(Math.max(1, Math.floor(total / 3)));
     }
   });
   it("기계 표기 · 물음표 · 소수점이 없고, 정답 수가 발문에 그대로 있지 않다", () => {

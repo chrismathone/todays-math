@@ -19,7 +19,6 @@ import { frac, pairOf, triple } from "./same";
 
 const SQUARE_CHANGE = "m3-02-01-c9";
 const ROOT = "m3-01-01-c1";
-const BY_FACTOR = "m3-03-01-c5";
 const NONNEGATIVE = "m3-02-02-c5";
 const PYTHAGORAS = "m2-08-01-c1";
 const BOX = "m1-07-04-c3";
@@ -86,7 +85,9 @@ function placeFraction(item: HighCase, args: readonly unknown[]): HighCase {
 const reciprocalSquareGap = spec<[number, number, number]>({
   key: "reciprocal-square-gap-both-signs",
   format: "서술형",
-  difficulty: "기본",
+  // 검토(HC10104 둘째 회차 42~46): 공개 판은 (x+1/x)²에서 끝나는데 여기는 두 부호와 곱까지 간다 — 응용으로 옮겼다
+  // (기본 서술형에는 유형이 넷 남는다).
+  difficulty: "응용",
   title: "x±c/x로 구하는 x²-c²/x²의 모든 값",
   ability: "reasoning",
   plan: "주어지지 않은 쪽(x∓c/x)의 제곱을 구해 부호를 둘로 나누고, x²-c²/x²=(x+c/x)(x-c/x)에 넣는다.",
@@ -143,13 +144,14 @@ const reciprocalSquareGap = spec<[number, number, number]>({
         [
           `$\\left(x+\\dfrac{${c}}{x}\\right)^2=${sq}+${2 * c}$, $\\left(x-\\dfrac{${c}}{x}\\right)^2=${sq}-${2 * c}$이므로 $\\left(${O}\\right)^2=\\left(${G}\\right)^2${op}${4 * c}=${wrap(k)}^2${op}${4 * c}=${q2}$이다.`,
           `$\\left(${O}\\right)^2$과 $\\left(${G}\\right)^2$의 관계를 세웠으나 그 값을 구하지 않았다.`,
-          `$${sq}=\\left(${G}\\right)^2${f === 0 ? "+" : "-"}${2 * c}=${half}$을 먼저 구하고 $\\left(${O}\\right)^2=${sq}${f === 0 ? "+" : "-"}${2 * c}$로 구해도 된다.`,
+          // 검토(42~46): 제곱의 차로 바로 가는 풀이와 이차방정식을 푸는 풀이도 이 기준을 받는다.
+          `$${sq}=\\left(${G}\\right)^2${f === 0 ? "+" : "-"}${2 * c}=${half}$을 먼저 구하고 $\\left(${O}\\right)^2=${sq}${f === 0 ? "+" : "-"}${2 * c}$로 구해도 된다. $${sq}=${half}$을 구해 $\\left(${gap}\\right)^2=\\left(${sq}\\right)^2-${4 * c * c}$로 제곱의 차를 쓰거나, 이차방정식 $x^2${coefTex(-k)}x${f === 0 ? "-" : "+"}${c}=0$을 풀어 $x=\\dfrac{${k}\\pm ${q}}{2}$를 구하고 $${O}=2x${k < 0 ? "+" : "-"}${Math.abs(k)}$로 구해도 된다.`,
           `$\\left(${G}\\right)^2$에 $${4 * c}$ 대신 $${2 * c}$를 ${f === 0 ? "더하였다" : "빼었다"}.`,
         ],
         [
           `$\\left(${O}\\right)^2=${q2}$이고 $x$의 값의 범위에 대한 조건이 없으므로 $${O}$의 부호를 정할 수 없다. 따라서 $${O}=${q}$ 또는 $${O}=${nq}$이다.`,
           `$\\left(${O}\\right)^2=${q2}$에서 제곱근을 구하려 하였으나 $${O}$의 값을 쓰지 않았다.`,
-          `$\\left|${O}\\right|=${q}$로 쓰고 두 부호로 나누어도 된다.`,
+          `$\\left|${O}\\right|=${q}$로 쓰고 두 부호로 나누어도 된다. 제곱의 차나 이차방정식으로 푼 경우에는 제곱한 값에서 양과 음의 두 제곱근을 모두 택하였거나($\\left(${gap}\\right)^2=${q2 * k * k}$에서 두 값) $x$의 두 값을 모두 썼으면 이 기준을 준다.`,
           `$${O}$가 양수인 경우만 생각하였다.`,
         ],
         [
@@ -179,63 +181,68 @@ const reciprocalSquareGap = spec<[number, number, number]>({
  * 가까운 것: least-value-with-reciprocal-range(심화중 — 역수와의 합의 범위), greatest-of-three-reals(심화상). 두 수의
  * 합이 정해진 곳에서 식을 곱 하나로 고치고 (x-y)²≥0으로 곱의 범위를 정하는 유형은 없었다. 계수의 부호에 따라
  * 최솟값과 최댓값 가운데 하나만 있다. */
-const quadraticFormExtreme = spec<[number, number]>({
+// 검토(HC10104 둘째 회차 82~86): 합만 주면 최댓값 · 최솟값이 늘 x=y에서 나와 x=y를 넣기만 해도 답이 나왔다. 두 수의
+// 차의 범위 |x-y|≥d를 더해 x=y가 될 수 없게 하고, 곱의 범위를 (x-y)²≥d²에서 얻게 했다.
+const quadraticFormExtreme = spec<[number, number, number]>({
   key: "extreme-of-form-with-fixed-sum",
   format: "단답형",
   difficulty: "응용",
-  title: "합이 일정한 두 수의 이차식의 최솟값 · 최댓값",
+  title: "합과 차의 범위가 주어진 두 수의 이차식의 최솟값 · 최댓값",
   ability: "reasoning",
-  plan: "x²+y²+kxy=(x+y)²+(k-2)xy로 고치고, (x-y)²≥0에서 xy≤(x+y)²/4를 얻어 k-2의 부호로 최대 · 최소를 정한다.",
-  why: "식을 곱 하나의 일차식으로 고치는 해석과, 곱의 범위를 제곱이 0 이상인 것으로 얻는 판단 두 가지가 필요하다.",
+  plan: "x²+y²+kxy=(x+y)²+(k-2)xy로 고치고, (x-y)²≥d²에서 xy≤((x+y)²-d²)/4를 얻어 k-2의 부호로 최대 · 최소를 정한다.",
+  why: "식을 곱 하나의 일차식으로 고치는 해석과, 차의 범위를 곱의 범위로 옮기는 판단 두 가지가 필요하다(x=y는 조건에 맞지 않는다).",
   concepts: [1],
   pre: [SQUARE_CHANGE, NONNEGATIVE],
   prompt: [
-    "두 실수 $x$, $y$에 대하여 $x+y=@$일 때, $x^2+y^2@xy$의 최솟값을 구하시오.",
-    "두 실수 $x$, $y$에 대하여 $x+y=@$일 때, $x^2+y^2@xy$의 최댓값을 구하시오.",
+    "두 실수 $x$, $y$에 대하여 $x+y=@$, $|x-y|\\ge @$일 때, $x^2+y^2@xy$의 최솟값을 구하시오.",
+    "두 실수 $x$, $y$에 대하여 $x+y=@$, $|x-y|\\ge @$일 때, $x^2+y^2@xy$의 최댓값을 구하시오.",
   ],
   args: [],
   more: {
-    domain: "x+y는 ±2~±8의 짝수, xy의 계수 k는 -5~6(±2, 0 제외)",
+    domain: "x+y는 ±4~±8의 짝수, |x-y|의 하한 d는 2 · 4 · 6이고 |x+y|보다 작다, xy의 계수 k는 -5~6(±2, 0 제외)",
     when: "k<2이면 최솟값만, k>2이면 최댓값만 있다. k=2이면 식이 (x+y)²로 일정하고, k=-2이면 (x-y)²이어서 뺀다.",
     branch: "최솟값이 음수(k<-2) / 최솟값이 양수(-2<k<2) / 최댓값(k>2)",
     load: "답의 절댓값 200 이하",
     each: () =>
       spread(
-        grid([-8, -6, -4, -2, 2, 4, 6, 8], [-5, -4, -3, -1, 1, 3, 4, 5, 6]) as [number, number][],
+        grid([-8, -6, -4, 4, 6, 8], [-5, -4, -3, -1, 1, 3, 4, 5, 6], [2, 4, 6]).filter(
+          ([s, , d]) => d < Math.abs(s),
+        ) as [number, number, number][],
         "extreme-of-form-with-fixed-sum",
       ),
-    test: (s, k) => Math.abs((s * s * (k + 2)) / 4) > 200 && "값이 큼",
-    // x, y를 같은 배로 늘이거나 부호를 바꾸면 s만 바뀐다. 문항은 k로 정해진다.
+    test: (s, k, d) => Math.abs(s * s + ((k - 2) * (s * s - d * d)) / 4) > 200 && "값이 큼",
+    // x, y를 같은 배로 늘이거나 부호를 바꾸면 s · d만 바뀐다. 문항은 k로 정해진다.
     twin: (_s, k) => `${k}`,
     same: (_s, k) => [`qf:${k}`],
     count: 5,
   },
-  make(s, k) {
-    const top = (s * s) / 4;
-    const v = top * (k + 2);
+  make(s, k, d) {
+    const top = (s * s - d * d) / 4;
     const t = k - 2;
+    const v = s * s + t * top;
     const form = k < 2 ? 0 : 1;
     return {
       branch: k < -2 ? "최솟값이 음수" : k < 2 ? "최솟값이 양수" : "최댓값",
-      slots: [s, coefTex(k)],
+      slots: [s, d, coefTex(k)],
       form,
       answer: `$${v}$`,
       steps: [
         `$(x+y)^2=${s * s}$이므로 $x^2+y^2${coefTex(k)}xy=(x+y)^2${coefTex(t)}xy=${s * s}${coefTex(t)}xy$이고, 식의 값은 $xy$의 값으로 정해진다.`,
-        `실수 $x$, $y$에 대하여 $(x-y)^2\\ge 0$이고 $(x-y)^2=(x+y)^2-4xy=${s * s}-4xy$이므로 $xy\\le ${top}$이다. 등호는 $x=y=${s / 2}$일 때 성립하고, $xy$는 얼마든지 작아질 수 있다.`,
+        `$(x-y)^2=(x+y)^2-4xy=${s * s}-4xy$이고 $|x-y|\\ge ${d}$에서 $(x-y)^2\\ge ${d * d}$이므로 $${s * s}-4xy\\ge ${d * d}$, 곧 $xy\\le ${top}$이다. 등호는 $|x-y|=${d}$, 곧 두 수가 $${(s + d) / 2}$, $${(s - d) / 2}$일 때 성립하고, $xy$는 얼마든지 작아질 수 있다.`,
         t < 0
-          ? `$xy$의 계수 $${t}$가 음수이므로 $xy$가 클수록 식의 값이 작다. 따라서 $xy=${top}$일 때 최솟값은 $${s * s}-${-t}\\times ${top}=${v}$이다.`
-          : `$xy$의 계수 $${t}$가 양수이므로 $xy$가 클수록 식의 값이 크다. 따라서 $xy=${top}$일 때 최댓값은 $${s * s}+${t}\\times ${top}=${v}$이다.`,
+          ? `$xy$의 계수 $${t}$가 음수이므로 $xy$가 클수록 식의 값이 작다. 따라서 $xy=${top}$일 때 최솟값은 $${s * s}-${-t}\\times ${wrap(top)}=${v}$이다.`
+          : `$xy$의 계수 $${t}$가 양수이므로 $xy$가 클수록 식의 값이 크다. 따라서 $xy=${top}$일 때 최댓값은 $${s * s}+${t}\\times ${wrap(top)}=${v}$이다.`,
       ],
     };
   },
-  check([s0, k0], form) {
-    const s = int(s0);
+  check([s0, d0, k0], form) {
+    const [s, d] = [int(s0), int(d0)];
     const k = k0 === "+" ? 1 : k0 === "-" ? -1 : int(k0);
-    need(s % 2 === 0 && s !== 0 && k !== 2 && k !== -2);
+    need(s % 2 === 0 && d % 2 === 0 && d > 0 && d < Math.abs(s) && k !== 2 && k !== -2);
     need((form === 0) === k < 2);
-    const top = (s * s) / 4;
-    return res(top * (k + 2), top, s * s);
+    // (x-y)²=(x+y)²-4xy ≥ d² 에서 곱의 상한을 다시 구한다.
+    const top = (s * s - d * d) / 4;
+    return res(s * s + (k - 2) * top, top, s * s, d * d);
   },
 });
 
@@ -308,10 +315,11 @@ const fixGap = spec<[number, number, number]>({
         [
           `${at}가 처음으로 잘못되었다. ${why}`,
           `${at}가 처음으로 잘못되었다고 찾았으나 그 까닭을 쓰지 않았다.`,
+          // 검토(HC10105 둘째 회차 · HC10104 101~105): 그 줄의 바른 값을 구해 적힌 값과 다름을 보여도 된다.
           [
-            `$x<y$에서 $|x-y|=y-x$이므로 $x-y=-|x-y|$로 고쳐 써야 한다고 밝혀도 된다.`,
-            `$(x+y)^2-(x-y)^2=4xy$임을 들어 (가)의 식이 옳지 않음을 밝혀도 된다.`,
-            `(나)의 값을 제곱하면 $(x-y)^2$의 값 $${A2}$이 되지 않음을 들어 잘못을 밝혀도 된다.`,
+            `$x<y$에서 $|x-y|=y-x$이므로 $x-y=-|x-y|$로 고쳐 써야 한다고 밝혀도 된다. (나)의 바른 값 $x-y=${na}$를 구해 적힌 값과 다름을 보여도 된다.`,
+            `$(x+y)^2-(x-y)^2=4xy$임을 들어 (가)의 식이 옳지 않음을 밝혀도 된다. (가)의 바른 값 $(x-y)^2=${A2}$을 구해 적힌 값과 다름을 보여도 된다.`,
+            `(나)의 값을 제곱하면 $(x-y)^2$의 값 $${A2}$이 되지 않음을 들어 잘못을 밝혀도 된다. (나)의 바른 값 $x-y=${na}$를 구해 적힌 값과 다름을 보여도 된다.`,
           ][w],
           w === 1 ? `(나)가 처음으로 잘못되었다고 보았다.` : `(다)가 처음으로 잘못되었다고 보았다.`,
           [],
@@ -319,7 +327,8 @@ const fixGap = spec<[number, number, number]>({
         [
           `$(x-y)^2=(x+y)^2-4xy=${wrap(s)}^2-4\\times ${wrap(m)}=${A2}$이고 $x<y$이므로 $x-y=${na}$이다.`,
           `$(x-y)^2=${A2}$까지 바르게 구하였다.`,
-          `$x^2+y^2=(x+y)^2-2xy=${B2}$을 먼저 구하고 $(x-y)^2=x^2+y^2-2xy=${A2}$로 구해도 된다.`,
+          // 검토(101~105): 대입해 x, y를 구하는 풀이는 (x-y)²을 거치지 않고 x-y를 바로 얻는다.
+          `$x^2+y^2=(x+y)^2-2xy=${B2}$을 먼저 구하고 $(x-y)^2=x^2+y^2-2xy=${A2}$로 구해도 된다. $y=${s}-x$를 $xy=${m}$에 넣은 $x^2${coefTex(-s)}x${m > 0 ? "+" : ""}${m}=0$을 풀어 $x<y$인 쪽을 골라 $x-y=${na}$를 바로 구해도 된다.`,
           `$x-y=${a}$로 양수를 골랐다.`,
           [],
         ],
@@ -396,11 +405,13 @@ const reciprocalStatements = spec<[number, number, number, number, number, numbe
   more: {
     domain: "c는 1 · 4 · 9, x+c/x=k는 k²>4c이고 k²-4c≤140(x>0이면 양수, x<0이면 음수); ㄱ의 값은 k²-2c · k²+2c · k²-4c, ㄴ · ㄷ은 바른 값과 부호를 바꾼 값",
     when: "k²>4c여야 범위의 x가 있다. 옳은 진술이 하나 이상이다.",
-    branch: "범위 넷(x>√c / 0<x<√c / x<-√c / -√c<x<0)",
+    // 검토(HC10104 둘째 회차 77~81): 양수 범위는 공개 판(범위로 x-k/x의 부호 정하기)과 판단이 같다. 음수 범위만
+    // 남기고, 갈래가 둘이라 갈래마다 하나씩 두 문항으로 줄였다(갈래 상한은 그대로).
+    branch: "음수 범위 둘(x<-√c / -√c<x<0)",
     load: "근호 안 140 이하",
     each: () =>
       spread(
-        grid([0, 1, 2, 3], [1, 2, 3], span(3, 20), [0, 1, 2], [0, 1], [0, 1])
+        grid([2, 3], [1, 2, 3], span(3, 20), [0, 1, 2], [0, 1], [0, 1])
           .filter(([, t, k]) => k > 2 * t && k * k - 4 * t * t <= 140)
           .map(([r, t, k, i, j, l]) => [r, t, r < 2 ? k : -k, i, j, l] as [number, number, number, number, number, number]),
         "reciprocal-statements-by-range",
@@ -409,7 +420,7 @@ const reciprocalStatements = spec<[number, number, number, number, number, numbe
     // x를 -x로 바꾸면 범위와 모든 부호가 함께 바뀌고, x를 sx로 바꾸면 c가 s²배 · k가 s배가 된다.
     twin: (_r, t, k) => frac(k * k, t * t),
     same: (_r, t, k) => [pairOf(k, t * t)],
-    count: 5,
+    count: 2,
   },
   make(r, t, k, i, j, l) {
     const c = t * t;
@@ -562,132 +573,6 @@ const boxReciprocal = spec<[number, number, number, number]>({
   },
 });
 
-/* ── 심화중 · 서술형 ── 비어 있던 판단: 잘못된 풀이 찾기(심화중 서술형) — 나눗셈으로 잃은 경우와 실수가 아닌 경우
- * 가까운 것: equal-values-give-product(심화상 서술형 — x+c/x=y+c/y를 스스로 두 경우로 나눈다). 여기는 남의 풀이가
- * x-y로 나누어 잃은 경우를 되찾고, 두 경우마다 실수 조건((x-y)²≥0)을 따져 값을 고른다. 갈래에 따라 답이
- * 둘이거나(풀이가 한 경우를 잃음), 풀이가 남긴 경우가 실수가 아니어서 잃은 경우의 값만 남는다. 주어진 것이 곱(형식 0)이면
- * 제곱의 합을, 제곱의 합(형식 1)이면 곱을 묻는다. */
-const LOST_ASK = ["x^2+y^2", "xy"];
-const lostCase = spec<[number, number, number]>({
-  key: "fix-the-lost-case-by-division",
-  format: "서술형",
-  difficulty: "심화중",
-  title: "x-y로 나눈 풀이에서 잃은 경우 되찾기",
-  ability: "reasoning",
-  plan: "(x-y)(x+y+c)=0을 x=y와 x+y=-c로 나누고, 경우마다 묻는 값을 구한 뒤 (x-y)²≥0으로 실수인지 따진다.",
-  why: "남의 풀이에서 0일 수 있는 식으로 나눈 곳을 찾고, 되찾은 경우와 남은 경우를 실수 조건으로 다시 가려야 한다.",
-  concepts: [1],
-  pre: [SQUARE_CHANGE, BY_FACTOR, NONNEGATIVE],
-  prompt: [
-    "두 실수 $x$, $y$에 대하여 $x^2@x=y^2@y$, $xy=@$일 때, 다음은 $x^2+y^2$의 값을 구한 풀이이다.\n\n(가) $x^2-y^2@(x-y)=0$이므로 $(x-y)(x+y@)=0$이다.\n(나) 양변을 $x-y$로 나누면 $x+y=@$이다.\n(다) $x^2+y^2=(x+y)^2-2xy$이므로 $x^2+y^2$의 값은 하나뿐이다.\n\n이 풀이에서 잘못된 곳을 찾아 그 까닭을 쓰고, $x^2+y^2$의 값을 모두 구하시오.",
-    "두 실수 $x$, $y$에 대하여 $x^2@x=y^2@y$, $x^2+y^2=@$일 때, 다음은 $xy$의 값을 구한 풀이이다.\n\n(가) $x^2-y^2@(x-y)=0$이므로 $(x-y)(x+y@)=0$이다.\n(나) 양변을 $x-y$로 나누면 $x+y=@$이다.\n(다) $xy=\\dfrac{(x+y)^2-(x^2+y^2)}{2}$이므로 $xy$의 값은 하나뿐이다.\n\n이 풀이에서 잘못된 곳을 찾아 그 까닭을 쓰고, $xy$의 값을 모두 구하시오.",
-  ],
-  args: [],
-  more: {
-    domain: "c는 ±1~9; 형식 0은 xy=m이 1~30, 형식 1은 c가 짝수이고 x²+y²=Q가 2~80의 짝수",
-    when: "x=y인 실수가 있어야 풀이가 잃은 경우가 있다(형식 0은 m>0, 형식 1은 늘 있다). x+y=-c인 두 경우가 한 점에서 만나는 조건((x-y)²=0)은 뺀다.",
-    branch: "주어진 것(곱 / 제곱의 합) × 남은 경우가 실수(답 둘) / 실수가 아님(답 하나)",
-    load: "답의 절댓값 100 이하",
-    each: () =>
-      spread(
-        grid([0, 1], nonzero(9), span(1, 80)).filter(([f, c, v]) =>
-          f === 0 ? v <= 30 && c * c !== 4 * v : c % 2 === 0 && v % 2 === 0 && 2 * v !== c * c,
-        ) as [number, number, number][],
-        "fix-the-lost-case-by-division",
-      ),
-    test: (f, c, v) =>
-      f === 0
-        ? Math.max(2 * v, Math.abs(c * c - 2 * v)) > 100 && "값이 큼"
-        : Math.max(v / 2, Math.abs((c * c - v) / 2)) > 100 && "값이 큼",
-    // x, y를 t배로 늘이면 c는 t배, 주어진 값은 t²배이다.
-    twin: (f, c, v) => `${f}|${frac(v, c * c)}`,
-    same: (f, c, v) => {
-      // x+y=-c인 경우의 두 수(실수일 때). 실수가 아니면 배수를 지운 비로 견준다.
-      const m = f === 0 ? v : (c * c - v) / 2;
-      return c * c > 4 * m ? [pairOf(-c, m)] : [`lc:${f}:${frac(v, c * c)}`];
-    },
-    count: 5,
-  },
-  make(f, c, v) {
-    const m = f === 0 ? v : (c * c - v) / 2; // x+y=-c인 경우의 곱
-    const g = c * c - 4 * m; // 그 경우의 (x-y)²
-    const sumReal = g > 0;
-    const same = f === 0 ? 2 * v : v / 2; // x=y인 경우의 값
-    const other = f === 0 ? c * c - 2 * v : m; // x+y=-c인 경우의 값
-    const vals = [same, ...(sumReal ? [other] : [])];
-    const all = vals.map((x) => `$${x}$`).join(", ");
-    const k = sgn(c);
-    const ask = LOST_ASK[f];
-    return {
-      branch: `${f === 0 ? "곱이 주어짐" : "제곱의 합이 주어짐"} · ${sumReal ? "두 경우 모두 있음" : "x+y=-c가 실수가 아님"}`,
-      slots: [coefTex(c), coefTex(c), v, coefTex(c), k, -c],
-      form: f,
-      answer: all,
-      steps: [
-        `(가)의 인수분해는 옳다. $x^2-y^2${coefTex(c)}(x-y)=(x-y)(x+y)${coefTex(c)}(x-y)=(x-y)(x+y${k})$이다.`,
-        [
-          `(나)가 잘못되었다. $(x-y)(x+y${k})=0$에서 $x-y=0$일 수도 있는데, $x-y\\ne 0$임을 밝히지 않고 $x-y$로 나누었다.`,
-          `(나)가 잘못되었다고 찾았으나 그 까닭을 쓰지 않았다.`,
-          `곱이 $0$이므로 $x-y=0$ 또는 $x+y${k}=0$으로 나누어 따져야 한다고 써도 된다.`,
-          `(다)가 잘못되었다고 보았다.`,
-          [],
-        ],
-        f === 0
-          ? [
-              `$x=y$이면 $xy=x^2=${v}$이므로 이런 실수 $x$가 있고, $x^2+y^2=2x^2=${same}$이다.`,
-              `$x=y$인 경우를 세웠으나 $x^2+y^2$의 값을 구하지 않았다.`,
-              `$x=y$이면 $(x-y)^2=0$이므로 $x^2+y^2=(x-y)^2+2xy=${same}$으로 구해도 된다.`,
-              `$x=y$인 경우를 빠뜨렸다.`,
-              [],
-            ]
-          : [
-              `$x=y$이면 $x^2+y^2=2x^2=${v}$에서 $x^2=${same}$이므로 이런 실수 $x$가 있고, $xy=x^2=${same}$이다.`,
-              `$x=y$인 경우를 세웠으나 $xy$의 값을 구하지 않았다.`,
-              `$x=y$이면 $(x-y)^2=0$이므로 $xy=\\dfrac{(x^2+y^2)-(x-y)^2}{2}=${same}$으로 구해도 된다.`,
-              `$x=y$인 경우를 빠뜨렸다.`,
-              [],
-            ],
-        [
-          (f === 0
-            ? `$x+y=${-c}$이면 $(x-y)^2=(x+y)^2-4xy=${g}$이다.`
-            : `$x+y=${-c}$이면 $xy=\\dfrac{(x+y)^2-(x^2+y^2)}{2}=${m}$이고 $(x-y)^2=x^2+y^2-2xy=${g}$이다.`) +
-            (sumReal
-              ? ` $${g}>0$이므로 이런 실수 $x$, $y$가 있고, 이때 $${ask}=${f === 0 ? `(x+y)^2-2xy=${other}` : `${other}`}$이다.`
-              : ` 실수 $x$, $y$에 대하여 $(x-y)^2\\ge 0$인데 $${g}<0$이므로 이 경우는 없다. 따라서 풀이가 남긴 $x+y=${-c}$인 경우는 버린다.`),
-          `$x+y=${-c}$인 경우의 $(x-y)^2$을 구하였으나 ${sumReal ? `$${ask}$의 값을 구하지 않았다` : "실수 조건을 따지지 않았다"}.`,
-          sumReal
-            ? f === 0
-              ? `$x^2+y^2=(x-y)^2+2xy=${g}+${wrap(2 * v)}$으로 구해도 된다.`
-              : `$xy=\\dfrac{(x+y)^2-(x-y)^2}{4}$로 구해도 된다.`
-            : `$(x-y)^2=${g}$이면 $x-y$가 실수가 아니므로 이 경우를 버린다고 써도 된다.`,
-          sumReal
-            ? f === 0
-              ? `$x^2+y^2$을 $(x+y)^2+2xy$로 계산하였다.`
-              : `$xy$를 $\\dfrac{(x+y)^2+(x^2+y^2)}{2}$로 계산하였다.`
-            : `실수 조건을 따지지 않고 $x+y=${-c}$인 경우의 값 $${other}$을 답에 넣었다.`,
-          [],
-        ],
-        `따라서 $${ask}$의 값은 ${all}이다.`,
-      ],
-    };
-  },
-  check([c0, c1, v0, c2, k0, n0], form) {
-    const read = (t: string) => (t === "+" ? 1 : t === "-" ? -1 : int(t));
-    const c = read(c0);
-    const v = int(v0);
-    // 학생의 풀이가 발문의 식에서 그대로 이어진 것인지 본다.
-    need(read(c1) === c && read(c2) === c && int(k0) === c && int(n0) === -c && v > 0);
-    const m = form === 0 ? v : (c * c - v) / 2;
-    need(Number.isInteger(m) && (form === 0 || v % 2 === 0));
-    const g = c * c - 4 * m;
-    need(g !== 0);
-    const same = form === 0 ? 2 * v : v / 2;
-    const other = form === 0 ? c * c - 2 * v : m;
-    const vals = [same, ...(g > 0 ? [other] : [])];
-    return res(vals.map((x) => `$${x}$`).join(", "), eq("x-y", 0), [same], g > 0 ? [g, other] : [g]);
-  },
-});
-
 /** HC10104 둘째 회차의 새 유형 */
 export const x04Second: readonly HighSpec[] = [
   reciprocalSquareGap,
@@ -695,5 +580,4 @@ export const x04Second: readonly HighSpec[] = [
   fixGap,
   reciprocalStatements,
   boxReciprocal,
-  lostCase,
 ];

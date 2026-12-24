@@ -566,7 +566,9 @@ export function pickMore(
     lanes.set(look.item.branch, lane);
   }
   const out: unknown[][] = [];
-  const cap = Math.floor(total / 3);
+  // 합이 셋보다 적으면 상한이 0이 되어 아무것도 못 고른다(그런 유형은 늘 «모자랍니다»로 멈췄다). 적어도 하나는
+  // 고르게 둔다 — 합이 셋 이상인 유형은 그대로다(HC10104 둘째 회차 검토: 갈래 둘에 하나씩 두 문항).
+  const cap = Math.max(1, Math.floor(total / 3));
   const half = Math.floor(total / 2);
   while (out.length < more.count) {
     // 가장 적게 뽑힌 갈래부터. 같으면 먼저 나온 갈래부터.
