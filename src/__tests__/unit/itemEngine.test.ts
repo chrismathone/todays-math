@@ -30,6 +30,7 @@ import {
   type UnitDraft,
 } from "@/lib/english/passage-engine/item";
 import type { UnitSlot } from "@/lib/english/passage-engine/plan";
+import { withDraft } from "../../../scripts/english-item-engine/explain";
 import samples from "../fixtures/itemEnginePassages.json";
 
 const [warranty, password, branch] = samples as unknown as {
@@ -668,6 +669,46 @@ describe("어휘 — 반대말이 아닌 말", () => {
       expect(why).not.toContain("어긋나므로");
       expect(why).toMatch(/^«.+»라는 뜻이므로 /);
     }
+  });
+});
+
+describe("해설 초안을 얹는다", () => {
+  const item = made("insertion");
+  const record = {
+    ...asUnit(item, warranty.slot, warranty.draft),
+    type: "insertion" as const,
+    level: item.level,
+    score: item.score,
+    issues: [],
+  };
+  const whys = item.question.distractors.map(({ n }) => ({
+    n: n!,
+    why: `${n}의 까닭`,
+  }));
+  it("해설과 까닭만 바뀌고 문항과 정답은 그대로다", () => {
+    const next = withDraft(record, {
+      id: record.slot.id,
+      explanation: "새 해설이다.",
+      distractors: whys,
+    });
+    expect(next.draft.questions[0].explanation).toBe("새 해설이다.");
+    expect(next.draft.questions[0].distractors.map(({ why }) => why)).toEqual(
+      whys.map(({ why }) => why),
+    );
+    expect(next.told).toBe(true);
+    expect(next.draft.texts).toEqual(record.draft.texts);
+    expect(next.slot).toEqual(record.slot);
+    expect(record.draft.questions[0].explanation).toBe(
+      item.question.explanation,
+    );
+  });
+  it("까닭이 하나라도 모자라거나 정답 자리에 까닭이 있으면 받지 않는다", () => {
+    const put = (distractors: { n: number; why: string }[]) => () =>
+      withDraft(record, { id: "x", explanation: "새 해설이다.", distractors });
+    expect(put(whys.slice(1))).toThrow(/맞지 않습니다/);
+    expect(
+      put([...whys.slice(1), { n: item.answer, why: "정답이다" }]),
+    ).toThrow(/맞지 않습니다/);
   });
 });
 

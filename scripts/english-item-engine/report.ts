@@ -1,5 +1,5 @@
 /**
- * 엔진이 만든 문항을 사람이 읽는 검수본(HTML 한 장)으로 — 유형마다 몇 개씩, 시험지 꼴 + 정답 · 해설.
+ * 엔진이 만든 문항을 사람이 읽는 검수본(HTML 한 장)으로 — 유형마다 몇 개씩, 시험지 꼴 + 정답 · 해설. 받아 둔 초안으로 바꾼 해설은 그렇다고 적는다.
  *
  *   npx tsx scripts/english-item-engine/report.ts --dir <make.ts 의 --out 폴더> --out <파일> [--per 5] [--many 고1-5-20]
  *
@@ -46,7 +46,7 @@ const textHtml = ({ label, spans }: ShownText) =>
     .join("")}</div>`;
 
 function unitHtml(record: EngineRecord, no: number): string {
-  const { slot, draft, type, level } = record;
+  const { slot, draft, type, level, told } = record;
   const shown = showUnit(slot, draft);
   const [question] = shown.questions;
   const [written] = draft.questions;
@@ -55,13 +55,13 @@ function unitHtml(record: EngineRecord, no: number): string {
   const why = written.distractors
     .map(({ n, why: reason }) => {
       const said = marks.find(({ key }) => key === String(n))?.shown ?? "";
-      return `<li>${CIRCLED[(n ?? 1) - 1]} <q>${esc(said || "자리")}</q> ${esc(reason)}</li>`;
+      return `<li>${CIRCLED[(n ?? 1) - 1]} ${said ? `<q>${esc(said)}</q> ` : ""}${esc(reason)}</li>`;
     })
     .join("");
   const { answer, answerText, choices } = question;
   const accepted = written.open?.accepted.flat() ?? [];
   return `<article class="unit question" id="q${no}" data-type="${type}">
-<header><h2>${no}. ${typeSpec(type).ko}</h2><p>난이도 ${level}/5 · ${esc(written.levelReason)}</p></header>
+<header><h2>${no}. ${typeSpec(type).ko}</h2><p>난이도 ${level}/5 · ${esc(written.levelReason)}${told ? " · 해설은 AI가 쓴 초안" : ""}</p></header>
 <div class="sheet"><div class="passage">${shown.texts.map(textHtml).join("")}</div>
 <div><h3>${esc(question.stem)}</h3>
 ${question.box.map((text) => `<p class="box">${esc(text)}</p>`).join("")}
@@ -146,9 +146,9 @@ function main() {
     out,
     `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
-<meta name="claude:search" content="코드가 만든 고등학교 영어 문항의 검수본입니다. 순서 · 삽입 · 어법 · 어휘 · 단어 배열 · 어형 여섯 유형을 시험지 꼴로 보고 정답과 해설을 펼쳐 읽으며, 유형으로 고를 수 있습니다.">
+<meta name="claude:search" content="코드가 만든 고등학교 영어 문항의 검수본입니다. 순서 · 삽입 · 어법 · 단어 배열 · 어형 바꾸기를 시험지 꼴로 보고 정답과 해설을 펼쳐 읽으며, 유형으로 고를 수 있습니다.">
 <style>${readFileSync(path.join("scripts/english-passage-engine", "report.css"), "utf8")}${MORE}</style></head><body>
-<div class="top"><div class="wrap"><h1>AI 없이 코드가 만든 영어 문항</h1>
+<div class="top"><div class="wrap"><h1>코드가 만든 영어 문항</h1>
 <div class="stats">${stat("만드는 유형", `${types.length}가지`)}${stat("이번에 만든 문항", `${items.length}개`)}${solved.length ? stat("AI가 답을 모르고 푼 결과", `${solved.filter(({ right }) => right).length}/${solved.length} 맞음`) : ""}${stat("여기 실은 문항", `${picked.length}개`)}</div></div></div>
 <div class="bar"><div class="wrap"><label for="type">유형</label><select id="type"><option value="">모두</option>${types.map((type) => `<option value="${type}">${typeSpec(type).ko}</option>`).join("")}</select>
 <label class="check"><input type="checkbox" id="answers" checked> 정답 · 해설</label><span id="count"></span></div></div>

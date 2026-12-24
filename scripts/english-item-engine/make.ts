@@ -33,6 +33,8 @@ export interface EngineRecord {
   level: number;
   score: number;
   issues: string[];
+  /** 해설이 코드가 쓴 것이 아니라 받아 둔 초안이다(explain.ts) */
+  told?: boolean;
 }
 const hash = (text: string) =>
   [...text].reduce((n, c) => (n * 131 + c.charCodeAt(0)) >>> 0, 7);
