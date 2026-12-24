@@ -2,9 +2,10 @@
  * 지문 엔진을 돌린다 — 글감 → 쓰기(claude) → 기계 검사 → 답을 안 보고 풀기(다른 모델) → 답을 보고 검수 → 고쳐 쓰기.
  * 모두 구독 CLI 라 값이 들지 않는다. 한도에 닿으면 멈추고 다른 길로 가지 않는다(종료 코드 3).
  *
- *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--jobs 4] [--only 고1-1-07,…]
+ *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--jobs 4] [--only 고1-1-07,…] [--notes 파일]
  *
  * · 글마다 `reading-bank/{학년}/{묶음}/{칸}.json` 에 지금까지를 적는다 — 끊기면 같은 명령으로 이어서 돈다.
+ * · 사람이 읽고 남긴 말은 `--notes` 로 준다 — {"고1-1-37": ["문항 5: 조건이 길다. …"]}. 그 글만 다시 열어 고치고 다시 검수한다.
  * · 세 번 고쳐도 안 되면 `stuck` 으로 남긴다(사람이 본다). `--retry` 를 붙이면 막힌 글을 다시 연다.
  */
 import { createHash } from "node:crypto";
@@ -70,7 +71,8 @@ const MAX_MACHINE_TRIES = 6;
 
 export interface Round {
   at: string;
-  by: "codex" | "claude";
+  /** `person` — 사람이 읽고 남긴 말 */
+  by: "codex" | "claude" | "person";
   /** 첫 풀이가 맞았는가 — 문항마다 */
   right: { q: number; answer: number; written: string[]; ok: boolean }[];
   issues: string[];
@@ -350,7 +352,11 @@ export class BatchRun {
   }
 
   /** `retry` 면 막힌 글을 다시 연다 — 지금 원고를 처음 판정하듯 본다. */
-  async run(only: string[] | null, retry: boolean) {
+  async run(
+    only: string[] | null,
+    retry: boolean,
+    notes: Record<string, string[]>,
+  ) {
     const plan = planBatch(this.grade, this.batch);
     const slots = plan.filter(({ id }) => !only || only.includes(id));
     if (!slots.length) throw new Error("고른 칸이 없습니다.");
@@ -388,6 +394,27 @@ export class BatchRun {
           promptVersion: PASSAGE_PROMPT_VERSION,
         },
       );
+      const now = this.records.get(slot.id)!;
+      const told = new Set(now.rounds.flatMap(({ issues }) => issues));
+      const fresh = (notes[slot.id] ?? []).filter((note) => !told.has(note));
+      if (now.draft && fresh.length)
+        this.save({
+          ...now,
+          slot: { ...now.slot, names: now.slot.names ?? slot.names },
+          state: "open",
+          fixes: 0,
+          machineTries: 0,
+          issues: fresh,
+          rounds: [
+            ...now.rounds,
+            {
+              at: new Date().toISOString(),
+              by: "person",
+              right: [],
+              issues: fresh,
+            },
+          ],
+        });
     }
     // 글마다 따로 이어 간다. 다 쓴 글은 넷씩 모아 판정하고, 쓰는 것이 없으면 모자라도 보낸다.
     const ready: {
@@ -448,7 +475,7 @@ export class BatchRun {
           .filter((r) => r.state === "stuck")
           .map((r) => r.slot.id)
           .join(", ") || 0
-      } · 첫 풀이 맞음 ${first.filter((r) => r.ok).length}/${first.length} · 한 번에 지난 글 ${records.filter((r) => r.state === "passed" && r.rounds.length === 1).length}`,
+      } · 첫 풀이 맞음 ${first.filter((r) => r.ok).length}/${first.length} · 한 번에 지난 글 ${records.filter(({ rounds }) => rounds[0] && !rounds[0].issues.length).length}`,
     );
   }
 }
@@ -468,6 +495,9 @@ async function main() {
     await run.run(
       argValue("--only")?.split(",") ?? null,
       process.argv.includes("--retry"),
+      argValue("--notes")
+        ? (readJson<Record<string, string[]>>(argValue("--notes")!) ?? {})
+        : {},
     );
   } finally {
     run.report();

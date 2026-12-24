@@ -498,7 +498,7 @@ export function plainSheet(shown: ShownUnit): string {
       : span.kind === "under"
         ? `${span.label}<u>${span.text}</u>`
         : span.kind === "point"
-          ? `( ${span.label} )`
+          ? ` ( ${span.label} ) `
           : `${span.label}__________`;
   return [
     ...shown.texts.map(

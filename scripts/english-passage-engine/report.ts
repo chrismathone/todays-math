@@ -186,7 +186,7 @@ async function main() {
 <meta name="claude:search" content="고등학생용 영어 독해 문항의 검수본입니다. 글과 문항을 시험지 꼴로 보고 정답 · 해설 · 메타데이터를 펼쳐 읽으며, 유형과 난이도로 고를 수 있습니다.">
 <style>${CSS}</style></head><body>
 <div class="top"><div class="wrap"><h1>${title}, 문항 ${all.length}개</h1>
-<div class="stats">${stat("글", `${records.length}편`)}${stat("검수를 다 지난 글", `${passed.length}편`)}${stat("답을 안 보고 푼 첫 결과", `${first.filter(({ ok }) => ok).length}/${first.length} 맞음`)}${stat("한 번에 지난 글", `${passed.filter(({ rounds }) => rounds.length === 1).length}편`)}</div></div></div>
+<div class="stats">${stat("글", `${records.length}편`)}${stat("검수를 다 지난 글", `${passed.length}편`)}${stat("답을 안 보고 푼 첫 결과", `${first.filter(({ ok }) => ok).length}/${first.length} 맞음`)}${stat("한 번에 지난 글", `${records.filter(({ rounds }) => rounds[0] && !rounds[0].issues.length).length}편`)}</div></div></div>
 <div class="bar"><div class="wrap"><label for="type">유형</label><select id="type"><option value="">모두</option>${types.map((type) => `<option value="${type}">${typeSpec(type).ko}</option>`).join("")}</select>
 <label for="level">난이도</label><select id="level"><option value="">모두</option>${Object.entries(
       LEVEL_KO,

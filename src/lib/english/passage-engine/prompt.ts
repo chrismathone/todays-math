@@ -5,6 +5,9 @@
  * p1 (2026-12-24) — 처음.
  * p2 (2026-12-24) — 네 편을 지어 보고: 고칠 때는 바뀐 칸만 낸다 · 푸는 이에게 표시의 이름과 번호를 잇는다 ·
  *   검수에 지면의 이름을 준다(장문은 토막이 섞여 번호가 바뀐다) · 서술형에는 «글 없이 짐작»을 묻지 않는다.
+ * p3 (2026-12-24) — 첫 묶음을 다 읽고: 사람 이름을 배정한다(Mina 12편 · Nora 7편으로 쏠렸다) · 곳 이름의 Maple 을 피한다.
+ *   설명문의 첫머리를 배정한다 · 읽기 학년의 바닥을 둔다(고1 가운데값 6.1 — 실제 고1 시험지는 9.0) · 글을 가려도 풀리던 목적 · 심경의
+ *   오답을 고친다 · 해설을 줄인다.
  */
 import {
   CONDITION_KINDS,
@@ -30,12 +33,12 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p2";
+export const PASSAGE_PROMPT_VERSION = "p3";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
-  고1: "고등학교 1학년(공통영어) — 한 문장 평균 12 ~ 19낱말. 관계사 · 분사구문 · 가정법이 나오되 한 문장에 둘까지",
-  고2: "고등학교 2학년 — 한 문장 평균 15 ~ 21낱말. 긴 주어와 끼어든 절이 나온다",
-  고3: "고등학교 3학년(수능) — 한 문장 평균 17 ~ 24낱말. 정보가 촘촘하고 앞뒤 관계를 스스로 이어야 한다",
+  고1: "고등학교 1학년(공통영어) — 설명문은 한 문장 평균 16 ~ 21낱말. 짧은 문장과 스물다섯 낱말이 넘는 문장을 섞고, 관계사 · 분사구문 · 접속사로 생각을 이어 한 문장에 담는다. 쉬운 말로 토막토막 끊지 않는다. 이야기 · 편지 · 대화는 이보다 짧아도 된다",
+  고2: "고등학교 2학년 — 설명문은 한 문장 평균 18 ~ 23낱말. 긴 주어와 끼어든 절이 나온다",
+  고3: "고등학교 3학년(수능) — 설명문은 한 문장 평균 20 ~ 25낱말. 정보가 촘촘하고 앞뒤 관계를 스스로 이어야 한다",
 };
 const LEVEL_NOTE: Record<PassageLevel, string> = {
   low: "하 — 근거가 한 문장에 드러난다. 정답은 본문의 말을 조금만 바꾼다. 오답은 본문과 분명히 다르다",
@@ -130,12 +133,12 @@ export const WRITER_SYSTEM = [
   "[문항]",
   "- 발문은 정해져 있습니다. fill 에는 {X} 자리에 들어갈 말만 적습니다. {X} 가 없으면 null.",
   "- 정답은 하나뿐이고 글을 읽어야만 고를 수 있습니다. 어느 오답도 «이것도 맞다»고 우길 수 없어야 합니다.",
-  "- 글 보기는 correct 하나와 distractors 넷으로 냅니다. 정답 자리에 넣는 것은 기계가 합니다. 다섯은 결 · 길이 · 문장 꼴이 비슷해야 하고 정답만 길거나 자세하면 안 됩니다.",
+  "- 글 보기는 correct 하나와 distractors 넷으로 냅니다. 정답 자리에 넣는 것은 기계가 합니다. 다섯은 결 · 길이 · 문장 꼴이 비슷해야 하고 정답만 길거나 자세하면 안 됩니다. 🔴 글을 가리고 보기만 읽어도 다섯이 똑같이 그럴듯해야 합니다. 정답만 «한 번 뒤집은 생각»이고 오답은 뻔한 말이면 읽지 않고 고릅니다 — 오답에도 뒤집은 생각을 둘 이상 섞습니다.",
   "- 표시가 보기인 유형(어법 · 어휘 · 무관한 문장 · 문장 삽입 · 도표 · 지칭 · 어색한 말)은 정답이 준 번호의 표시에 오게 하고, distractors 에는 나머지 넷의 까닭을 n 으로 적습니다(text 는 null). 맞는 자리는 kind 를 fits 로.",
   `- kind: ${kinds(DISTRACTOR_KINDS)}. why 는 왜 답이 아닌지 한국어 한 문장.`,
   "- 내용 일치처럼 틀린 것을 고르는 문항의 distractors 는 글과 일치하는 문장이고 kind 는 fits 입니다. 글에 나온 차례로 적고, 정답은 준 번호째에 끼울 내용으로 씁니다.",
   "- evidence: 답의 근거인 원문 문장이나 구절을 글자 그대로(1 ~ 3개). 표시를 되돌린 원문에서 옮깁니다.",
-  "- explanation: 학생이 읽는 한국어 해설, 세 문장에서 다섯 문장(350자 안쪽). «한다» 말투. 글의 어느 말에서 답이 나오는지 말합니다. 🔴 번호 · 기호(① · (a) · 3번 · (A))를 쓰지 않고 말을 그대로 옮겨 가리킵니다. 만드는 사정을 적지 않습니다.",
+  "- explanation: 학생이 읽는 한국어 해설, 두 문장에서 네 문장(250자 안쪽). 답을 가르는 말만 짚고 글을 다시 줄거리로 옮기지 않습니다. «한다» 말투. 글의 어느 말에서 답이 나오는지 말합니다. 🔴 번호 · 기호(① · (a) · 3번 · (A))를 쓰지 않고 말을 그대로 옮겨 가리킵니다. 만드는 사정을 적지 않습니다.",
   "- level: 1 ~ 5 가운데 준 값. levelReason: 어휘 · 구문 · 추론 단계 · 선지 함정 가운데 무엇이 그 난이도를 만드는지 한 문장. skills: 확인하는 지식 · 기술 1 ~ 4개(예: 대명사의 앞말 찾기).",
   `- 서술형은 open 을 채우고 distractors 는 빈 배열, correct 는 null. conditions 의 kind: ${kinds(CONDITION_KINDS)}. accepted: 답마다 더 받아 줄 꼴의 목록(축약 · 생략할 수 있는 that · 바꿔도 같은 차례). criteria: 채점 기준과 몫(더해서 100).`,
   "- 글 보기 · 빈칸 · 지칭 · 요약문 · 서술형이 아닌 칸은 null 입니다. refers 는 지칭 추론에만, summary 는 요약문에만.",
@@ -159,10 +162,12 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
     `글감: ${scenario.situation}`,
     `하려는 말: ${scenario.point}`,
     `전개: ${scenario.arc}`,
+    ...(slot.opening ? [`첫머리: ${slot.opening}`] : []),
     `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2)})`,
     `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic).join(" / ")}`,
+    `사람이 나오면 이름은 이 가운데서만: ${slot.names.slice(0, 2).join(" · ")}(여) / ${slot.names.slice(2).join(" · ")}(남). 학교 · 동네 · 모임의 이름은 새로 짓고 Maple · Oak · Green · River 처럼 흔한 말은 쓰지 않습니다`,
     slot.grouping === "single"
       ? ""
       : `문항 ${slot.questions.length}개가 이 글 하나를 같이 봅니다. 표시가 서로 겹치지 않게 자리를 나누고, 한 문항이 다른 문항의 답을 알려 주지 않게 합니다.`,
@@ -248,6 +253,27 @@ export const solverPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
     "",
     ...sheets(units),
   ].join("\n");
+/** 글을 가리고 발문과 보기만 — 여기서도 정답을 고르면 보기가 답을 말하고 있는 것이다. */
+export const blindPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
+  [
+    "아래는 영어 독해 문항의 발문과 보기입니다. 글은 일부러 가렸습니다. 보기만 보고 정답일 것 같은 번호를 하나씩 찍으세요(모르겠어도 하나를 고릅니다). 파일이나 명령은 쓰지 마세요.",
+    "",
+    ...units.flatMap(({ slot, draft }) =>
+      showUnit(slot, draft).questions.flatMap(({ q, stem, box, choices }) =>
+        choices.length && typeSpec(typeOf(slot, q)).shape !== "order"
+          ? [
+              `■ ${slot.id} 문항 ${q}. ${stem}`,
+              ...box,
+              ...choices.map((choice, i) => `  ${i + 1}) ${choice}`),
+              "",
+            ]
+          : [],
+      ),
+    ),
+  ].join("\n");
+const typeOf = (slot: UnitSlot, q: number) =>
+  slot.questions.find((one) => one.q === q)!.type;
+
 const text = { type: "string" };
 const listOf = (properties: Record<string, object>) => ({
   type: "object",
@@ -274,6 +300,12 @@ export const SOLVER_SCHEMA = listOf({
   alsoRight: text,
   withoutText: text,
   awkward: text,
+});
+
+export const BLIND_SCHEMA = listOf({
+  unit: text,
+  q: { type: "integer" },
+  answer: { type: "integer" },
 });
 
 /* ───────────── 답을 보고 검수하기 ───────────── */

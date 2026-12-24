@@ -23,7 +23,7 @@ import {
   tidy,
   type UnitDraft,
 } from "./item";
-import { type UnitSlot } from "./plan";
+import { READING_GRADES, type UnitSlot } from "./plan";
 import { isOpen, LEVEL_KO, LEVEL_STEPS, typeSpec } from "./types";
 
 /** 교육과정이 권한 «기본 어휘 90% 이상» */
@@ -31,6 +31,8 @@ export const BEYOND_BASIC_MAX = 0.1;
 /** 길이는 배정한 폭에서 이만큼까지 벗어나도 된다 */
 const LENGTH_SLACK = 0.05;
 const MIN_TARGET_WORDS = 4;
+/** 이보다 짧은 글은 읽기 학년이 크게 흔들려 재지 않는다 */
+const SHAPE_WORDS = 100;
 const HANGUL = /[가-힣]/;
 /** 해설에 쓰지 않는 말 — 번호와 글 속 이름은 지면에서 바뀐다. 만드는 사정도 적지 않는다. */
 const SYMBOLS = /[①-⑤㉠-㉤]|\([a-e]\)|(?:^|[^\d])[1-5]번/;
@@ -148,6 +150,19 @@ export function grams(text: string, size = GRAM): string[][] {
   );
 }
 
+/** «앞말 → 뒷말» 보기에서 정답이 겹치는 말만 세어도 홀로 튀는가 */
+export function pairLeaks(choices: readonly string[], answer: number): boolean {
+  const pairs = choices.map((text) => text.toLowerCase().split(/ (?:→|……) /));
+  const score = pairs.map(([front, back]) =>
+    Math.min(
+      pairs.filter((pair) => pair[0] === front).length,
+      pairs.filter((pair) => pair[1] === back).length,
+    ),
+  );
+  const own = score[answer - 1];
+  return own > 1 && score.every((s, i) => i === answer - 1 || s < own);
+}
+
 export function checkUnit(
   slot: UnitSlot,
   draft: UnitDraft,
@@ -193,6 +208,20 @@ export function checkUnit(
       );
     if (HANGUL.test(text)) issues.push("원문 칸에 한글이 있습니다.");
   });
+  const grade = readingGrade(texts);
+  const [easy, hard] = READING_GRADES[slot.grade];
+  const { words: total, averageSentenceWords } = textShape(texts);
+  if (
+    slot.textType === "expository" &&
+    total >= SHAPE_WORDS &&
+    grade !== null &&
+    (grade < easy || grade > hard)
+  )
+    issues.push(
+      grade < easy
+        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade}, ${easy} 이상이어야 합니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 관계사 · 분사구문 · 접속사로 이으세요. 목록 밖의 어려운 낱말을 넣지는 않습니다.`
+        : `글이 ${slot.grade} 에게 너무 어렵습니다(읽기 학년 ${grade}, ${hard} 까지). 긴 문장을 나누세요.`,
+    );
   const vocabulary = vocabularyOf(texts);
   if ((vocabulary.beyondBasicShare ?? 0) > BEYOND_BASIC_MAX)
     issues.push(
@@ -298,6 +327,13 @@ export function checkUnit(
           say(`보기는 모두 ${shape === "ko" ? "한국어" : "영어"}입니다.`);
         if (shape === "pair" && choices.some((text) => !/ …… /.test(text)))
           say("보기는 «낱말 …… 낱말» 꼴입니다.");
+        if (
+          (shape === "pair" || type === "mood") &&
+          pairLeaks(choices, question.answer)
+        )
+          say(
+            "정답의 앞말과 뒷말이 다른 보기에 가장 많이 겹쳐 나와 글 없이도 드러납니다. 다른 보기의 짝을 바꾸세요.",
+          );
         // 정답만 길면 읽지 않고 고른다.
         const size = (text: string) => text.length;
         const right = size(choices[question.answer - 1]);
@@ -384,9 +420,9 @@ export function checkUnit(
       );
     if (told.some((text) => BACKSTAGE.test(text)))
       say("해설에 만드는 사정을 적지 않습니다.");
-    if (written.explanation.length > 450)
+    if (written.explanation.length > 320)
       say(
-        `해설이 ${written.explanation.length}자입니다. 350자 안팎으로 줄이세요.`,
+        `해설이 ${written.explanation.length}자입니다. 250자 안팎으로 줄이세요.`,
       );
   }
 

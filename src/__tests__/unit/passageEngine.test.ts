@@ -4,6 +4,7 @@ import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { englishTokens } from "@/lib/english/text/words";
 import {
   checkUnit,
+  pairLeaks,
   hasPhrase,
   targetsIn,
 } from "@/lib/english/passage-engine/check";
@@ -30,6 +31,7 @@ import {
   type UnitSlot,
 } from "@/lib/english/passage-engine/plan";
 import {
+  blindPrompt,
   reviewPrompt,
   solverPrompt,
   writerPrompt,
@@ -109,6 +111,27 @@ describe("배정표", () => {
     for (const { targetPhrases } of units)
       for (const phrase of targetPhrases) expect(PHRASES).toContain(phrase);
   });
+  it("사람 이름은 한 묶음에서 두 번까지만 돈다", () => {
+    const count = new Map<string, number>();
+    for (const { names } of planBatch("고1", 1)) {
+      expect(new Set(names).size).toBe(4);
+      for (const name of names) count.set(name, (count.get(name) ?? 0) + 1);
+    }
+    expect(Math.max(...count.values())).toBeLessThanOrEqual(2);
+  });
+  it("설명문의 첫머리를 고루 나눈다", () => {
+    const openings = [1, 2].flatMap((batch) =>
+      planBatch("고1", batch).flatMap(({ opening, textType }) => {
+        expect(opening !== null).toBe(textType === "expository");
+        return opening ? [opening] : [];
+      }),
+    );
+    const counts = [...new Set(openings)].map(
+      (one) => openings.filter((other) => other === one).length,
+    );
+    expect(counts).toHaveLength(7);
+    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+  });
   it("소재 · 단원 · 교육과정 보기가 모든 학년에서 이어진다", () => {
     for (const grade of PASSAGE_GRADES) {
       for (const topic of grammarTopics(grade))
@@ -144,6 +167,8 @@ const slotFor = (
   targetWords: ["habit", "notice", "quiet", "repeat", "effort", "zone"],
   targetPhrases: ["at first", "from A to B"],
   grammarTopic: "분사구문",
+  names: ["Clara", "Priya", "Omar", "Jake"],
+  opening: null,
   questions,
   ...more,
 });
@@ -435,6 +460,50 @@ describe("기계 검사", () => {
       ),
     ).toContain("뜻이 glossary 에 없습니다");
   });
+  it("설명문이 학년의 시험 글보다 쉽거나 어려우면 막고, 이야기는 재지 않는다", () => {
+    const easy = draftOf("The cat sat on the mat. ".repeat(20).trim(), [
+      question(1),
+    ]);
+    const hard = draftOf(
+      "Understanding complicated information requires considerable concentration and determination. "
+        .repeat(14)
+        .trim(),
+      [question(1)],
+    );
+    const slot = grammarSlot;
+    expect(issues(slot, easy)).toContain("시험 글보다 쉽습니다");
+    expect(issues(slot, hard)).toContain("너무 어렵습니다");
+    expect(issues({ ...slot, textType: "narrative" }, easy)).not.toContain(
+      "쉽습니다",
+    );
+  });
+  it("짝으로 된 보기에서 정답만 앞뒤가 다 겹치면 드러난 것으로 본다", () => {
+    const leaky = [
+      "excited → relieved",
+      "bored → disappointed",
+      "excited → disappointed",
+      "worried → delighted",
+      "calm → frightened",
+    ];
+    expect(pairLeaks(leaky, 3)).toBe(true);
+    expect(pairLeaks(leaky, 1)).toBe(false);
+    const apart = [
+      "excited → relieved",
+      "bored → amused",
+      "proud → disappointed",
+      "worried → delighted",
+      "calm → frightened",
+    ];
+    expect(pairLeaks(apart, 3)).toBe(false);
+    const even = [
+      "thinner …… poor",
+      "deeper …… unfamiliar",
+      "thinner …… unfamiliar",
+      "deeper …… poor",
+      "deeper …… false",
+    ];
+    expect(pairLeaks(even, 3)).toBe(false);
+  });
   it("기출이나 은행의 다른 글과 여덟 낱말이 이어지면 막는다", () => {
     const [text] = originalsOf(grammarDraft);
     expect(
@@ -512,6 +581,27 @@ describe("지시문", () => {
         for (const { type } of slot.questions)
           expect(prompt).toContain(PASSAGE_TYPES[type as PassageType].ko);
       }
+  });
+  it("글을 가린 시험에는 발문과 보기만 준다", () => {
+    const slot = slotFor([{ q: 1, type: "topic", level: "mid", answer: 1 }]);
+    const draft = draftOf(originalOf(HABIT), [
+      question(1, {
+        correct: "how habits form",
+        distractors: ["a b", "c d", "e f", "g h"].map((text) => ({
+          n: null,
+          text,
+          kind: "absent" as const,
+          why: "글에 없다.",
+        })),
+      }),
+    ]);
+    const blind = blindPrompt([
+      { slot, draft },
+      { slot: grammarSlot, draft: grammarDraft },
+    ]);
+    expect(blind).toContain("1) how habits form");
+    expect(blind).not.toContain("effort");
+    expect(blind).not.toContain("어법상");
   });
   it("푸는 이에게는 정답 · 해설 · 바른 꼴을 주지 않고 검수에는 준다", () => {
     const units = [{ slot: grammarSlot, draft: grammarDraft }];

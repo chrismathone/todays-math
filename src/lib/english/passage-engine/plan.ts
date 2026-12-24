@@ -78,6 +78,10 @@ export interface UnitSlot {
   targetWords: string[];
   targetPhrases: string[];
   grammarTopic: string;
+  /** 글에 사람이 나오면 쓸 이름 — 여자 둘, 남자 둘. 맡겨 두면 한 이름으로 쏠린다(첫 묶음 38편에서 Mina 12편). */
+  names: string[];
+  /** 설명문의 첫머리 — 맡겨 두면 «이름 있는 사람의 짧은 일화»로 몰린다. 다른 글은 null */
+  opening: string | null;
   questions: QuestionSlot[];
 }
 
@@ -309,6 +313,33 @@ const wordList = (grade: PassageGrade): string[] =>
     ]),
   ].filter((word) => !NOT_TO_PLANT.has(word));
 export const PHRASES = idioms.map(([phrase]) => phrase as string);
+/**
+ * 설명문이 들어야 할 읽기 학년(Flesch-Kincaid). 고1 의 바닥 7 은 영진고 고1 시험지 26편(4분위 4.8 · 9.0 · 12.1), 고3 의 10 은
+ * 최근 평가원 6회분 44편(10.9 · 12.4 · 13.9)을 같은 자로 잰 값에서 잡았다. 고2 는 그 사이로 둔 값이고 재지 않았다.
+ */
+export const READING_GRADES: Record<PassageGrade, readonly [number, number]> = {
+  고1: [7, 12],
+  고2: [8.5, 13],
+  고3: [10, 15],
+};
+const OPENINGS = [
+  "흔히 믿는 생각을 한 문장으로 말하고 바로 의심한다",
+  "눈앞의 장면이나 물건 하나를 이름 없이 그린다(사람 이름을 쓰지 않는다)",
+  "하려는 말의 앞쪽 절반을 일반 진술로 곧장 말한다",
+  "이름 있는 한 사람의 짧은 일로 연다",
+  "서로 달라 보이는 두 가지를 나란히 놓는다",
+  "뜻밖의 사실 하나를 말한다(널리 알려져 틀릴 일이 없는 것)",
+  "독자가 스스로 답해 볼 물음 하나를 던진다",
+];
+const WOMEN =
+  "Clara Priya Hana Lucy Zoe Amara Elena Ruth Yuna Ivy Leila Tessa Grace Mei Sofia Jade Nadia Holly Ingrid Paula Seoyeon Bella Carmen Dahye Esther Freya Gina Harin Iris Julia Kate Lena Megan Naomi Olive Rosa Sunny Talia Vera Wendy".split(
+    " ",
+  );
+const MEN =
+  "Omar Jake Theo Minho Carlos Felix Ravi Simon Jisoo Marcus Eric Hugo Tomas Ben Kofi Aaron Dylan Henry Junho Oscar Peter Samir Victor Walter Adam Brian Caleb Dohyun Ethan Frank George Ian Jonas Kevin Luis Martin Noah Paul Seojun Tariq".split(
+    " ",
+  );
+const NAMES_PER_UNIT = 2;
 const WORDS_PER_UNIT = 14;
 const PHRASES_PER_UNIT = 6;
 
@@ -346,7 +377,9 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
     const field = textType === "expository" ? fields.pop()! : null;
     const at = lap * BATCH.length + index;
     const list = textType === "expository" ? null : THEMES[textType];
-    const perBatch = BATCH.filter((t) => t.textType === textType).length;
+    const perBatch = BATCH.filter(
+      (t) => (t.textType ?? "expository") === textType,
+    ).length;
     return {
       id: `${grade}-${batch}-${String(index + 1).padStart(2, "0")}`,
       grade,
@@ -373,6 +406,18 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
         PHRASES_PER_UNIT,
       ),
       grammarTopic: topics[at % topics.length],
+      names: [WOMEN, MEN].flatMap((list, i) =>
+        stretch(
+          list,
+          seedOf(grade, 3 + i),
+          at * NAMES_PER_UNIT,
+          NAMES_PER_UNIT,
+        ),
+      ),
+      opening:
+        textType === "expository"
+          ? OPENINGS[(lap * perBatch + nth) % OPENINGS.length]
+          : null,
       questions: template.questions.map(([type, level], i) => ({
         q: i + 1,
         type,
