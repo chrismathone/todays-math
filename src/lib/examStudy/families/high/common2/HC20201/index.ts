@@ -7,7 +7,7 @@
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { closureForcedElements } from "./closure-forced-elements";
 import { distinctLetterElements } from "./distinct-letter-elements";
-import { fixed, fixedThen } from "./fixed";
+import { fixed } from "./fixed";
 import { twoMembershipLetter } from "./two-membership-letter";
 import { absValuesSet } from "./abs-values-set";
 import { collectionIsASet } from "./collection-is-a-set";
@@ -23,6 +23,7 @@ import { rootSumWithDouble } from "./root-sum-with-double";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
 import { vennReadTwo } from "./venn-read-two";
+import { vennReadThree } from "./venn-read-three";
 import { vennSumBoth } from "./venn-sum-both";
 
 export const lesson: HighLessonSpecs = {
@@ -38,7 +39,7 @@ export const lesson: HighLessonSpecs = {
       rosterToCondition,
     ].map((s) => fixed(s as HighSpec)),
     // A1 벤: 고정한 두 문항을 앞에 두고 열까지 채운다(4c2a0a9cd 뒤)
-    fixedThen(vennReadTwo as HighSpec),
+    fixed(vennReadTwo as HighSpec),
     ...[
       operationSetPick,
       integerSolutionsRoster,
@@ -49,10 +50,11 @@ export const lesson: HighLessonSpecs = {
     ].map((s) => fixed(s as HighSpec)),
     // 응용 벤(두 집합을 모두 읽는다)
     fixed(vennSumBoth as HighSpec),
-    // 심화 — 고정표 뒤에 둔다(앞 유형의 고른 조건에 닿지 않게).
-    closureForcedElements,
-    twoMembershipLetter,
-    distinctLetterElements,
+    // 심화 — 심화 확인(2026-12-24)을 지난 셋은 고정표. 새 유형은 그 뒤에 둔다(앞 유형의 고른 조건에 닿지 않게).
+    ...[closureForcedElements, twoMembershipLetter, distinctLetterElements].map(
+      (s) => fixed(s as HighSpec),
+    ),
     rootSumWithDouble,
+    vennReadThree,
   ],
 };

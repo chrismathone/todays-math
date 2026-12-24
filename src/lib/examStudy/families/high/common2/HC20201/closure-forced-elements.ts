@@ -56,13 +56,40 @@ export function forcedH1(
  * `again` 은 한 번 더 더한 값.
  */
 export type HowH1 = {
-  rule: "f" | "x-k" | "k+x" | "kx" | "1/x" | "1/(1-x),3swap";
+  rule: "f" | "x-k" | "k+x" | "kx" | "1/x" | "1/(1-x),3swap" | "1/(1-x),3sign";
   once?: boolean;
   skip?: number;
   dup?: boolean;
   drop?: number;
   again?: number;
 };
+/**
+ * 1/(1−x) 꼴에서 셋째 값을 잘못 구한 실수 — 분모와 분자를 바꿈, 그 값이 앞의 원소와 같으면(a=−1 · 2) 원소 둘의 합이 되어
+ * 설명과 어긋나므로 «1−x 를 1+x 로»를 쓴다. 그것도 앞의 원소와 같거나 0 으로 나누면 두지 않는다(심화 확인 2026-12-24).
+ */
+function third(x: F, y: F): [F, string, HowH1][] {
+  const fresh = (w: F) => w[1] !== 0 && ![keyF(x), keyF(y)].includes(keyF(w));
+  const swap = fr(x[0], x[0] - x[1]);
+  if (x[0] !== x[1] && fresh(swap))
+    return [
+      [
+        sumF([x, y, swap]),
+        `셋째 값을 구할 때 분모와 분자를 바꾸어 $${tex(swap)}$로 계산하였다.`,
+        { rule: "1/(1-x),3swap" },
+      ],
+    ];
+  if (y[1] + y[0] === 0) return [];
+  const sign = fr(y[1], y[1] + y[0]);
+  return fresh(sign)
+    ? [
+        [
+          sumF([x, y, sign]),
+          `셋째 값을 구할 때 $1-x$를 $1+x$로 계산하여 $${tex(sign)}$로 보았다.`,
+          { rule: "1/(1-x),3sign" },
+        ],
+      ]
+    : [];
+}
 /** 흔한 잘못마다 그 잘못대로 구한 합 · 설명 · 다시 계산하는 표 */
 export function slipsH1(
   form: number,
@@ -101,11 +128,9 @@ export function slipsH1(
         { rule: "f", again: a },
       ],
       ...inverse,
-      [
-        sumF([x, y, fr(a, a - 1)]),
-        `셋째 값을 구할 때 분모와 분자를 바꾸어 $${tex(fr(a, a - 1))}$로 계산하였다.`,
-        { rule: "1/(1-x),3swap" },
-      ],
+      // 분모와 분자를 바꾼 셋째 값이 앞의 원소와 같으면(a=−1 이면 1/2) 그 실수는 원소 둘의 합이 되어 다른 보기와 겹친다 —
+      // 그때는 «셋째 값에서 1−x 를 1+x 로 계산»을 쓴다(심화 확인 2026-12-24).
+      ...third(x, y),
     ];
   }
   const f = ruleH1(form, k);

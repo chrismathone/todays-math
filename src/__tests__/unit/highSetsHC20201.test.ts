@@ -14,7 +14,10 @@ import {
   made,
   SMALL,
 } from "@/lib/examStudy/families/high/common2/HC20201/ops";
+import { distinctLetterElements } from "@/lib/examStudy/families/high/common2/HC20201/distinct-letter-elements";
+import { twoMembershipLetter } from "@/lib/examStudy/families/high/common2/HC20201/two-membership-letter";
 import {
+  closureForcedElements,
   forcedH1,
   fr,
   keyF,
@@ -31,6 +34,17 @@ import {
 import { twinKeys } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 
+/**
+ * 고정표로 묶기 전의 유형 — 심화 셋은 고정표(10 문항 이하)로 묶였다. 조건 전체를 보는 시험은 이쪽을 본다
+ * (고정표만 보면 «들어 있는 짝»이 없어 시험이 아무것도 지키지 않는다).
+ */
+const RAW: Record<string, HighSpec> = {
+  "closure-forced-elements": closureForcedElements as HighSpec,
+  "two-membership-letter": twoMembershipLetter as HighSpec,
+  "distinct-letter-elements": distinctLetterElements as HighSpec,
+};
+const raw = (key: string) =>
+  RAW[key] ?? lesson.specs.find((x) => x.key === key)!;
 /** 유형의 `more`가 고를 수 있는 조건(시험 · 감사를 지난 것) */
 function usable(s: HighSpec): unknown[][] {
   const more = s.more!;
@@ -164,7 +178,7 @@ describe("HC20201", () => {
         }),
       };
     for (const [key, of] of Object.entries(work)) {
-      const s = lesson.specs.find((x) => x.key === key)!;
+      const s = raw(key);
       const all = usable(s) as number[][];
       let nested = 0;
       for (const x of all)
@@ -184,7 +198,7 @@ describe("HC20201", () => {
   });
 
   it("H1: 오답 설명에 적힌 실수대로 처음부터 다시 계산하면 그 보기의 값이고 정답과 다르다(심화 첫 검토 3)", () => {
-    const s = lesson.specs.find((x) => x.key === "closure-forced-elements")!;
+    const s = raw("closure-forced-elements");
     // 실수의 표(`how`)를 이 시험이 따로 풀어 본다 — 유형의 식을 쓰지 않는다
     const simulate = (x: number[], how: HowH1): F | undefined => {
       const [form, a, b, c, k] = x;
@@ -200,9 +214,16 @@ describe("HC20201", () => {
         const y = f(fr(a));
         const z = y && f(y);
         if (!y || !z) return undefined;
-        if (how.rule === "1/(1-x),3swap") {
-          const w = inv(z);
-          return w && sumF([fr(a), y, w]);
+        if (how.rule === "1/(1-x),3swap" || how.rule === "1/(1-x),3sign") {
+          const w =
+            how.rule === "1/(1-x),3swap"
+              ? inv(z)
+              : y[0] + y[1] === 0
+                ? undefined
+                : fr(y[1], y[1] + y[0]);
+          // 잘못된 값이 앞의 원소와 같으면 집합의 원소는 둘이다 — 설명(«셋째 값»)과 어긋나 거른다(심화 확인 2026-12-24)
+          if (!w || [keyF(fr(a)), keyF(y)].includes(keyF(w))) return undefined;
+          return sumF([fr(a), y, w]);
         }
         if (how.once) return sumF([fr(a), y]);
         const set = [fr(a), y, z].filter(
@@ -267,7 +288,7 @@ describe("HC20201", () => {
   });
 
   it("H2 · H4: 흔한 빠뜨림마다 답이 정답과 다르다(심화 첫 검토 4 · 5)", () => {
-    const h2 = lesson.specs.find((x) => x.key === "two-membership-letter")!;
+    const h2 = raw("two-membership-letter");
     for (const [n, s, c] of usable(h2) as number[][]) {
       const ds = divisors(n);
       const pm = [...ds, ...ds.map((d) => -d)];
@@ -286,7 +307,7 @@ describe("HC20201", () => {
       for (const [name, v] of Object.entries(wrong))
         expect(v, `${n},${s},${c} ${name}`).not.toBe(right);
     }
-    const h4 = lesson.specs.find((x) => x.key === "distinct-letter-elements")!;
+    const h4 = raw("distinct-letter-elements");
     for (const [p, c, k] of usable(h4) as number[][]) {
       const r = Math.sqrt(k - c);
       const ok = (a: number) => new Set([p, a, a * a + c]).size === 3;
