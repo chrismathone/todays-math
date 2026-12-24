@@ -304,7 +304,8 @@ export const c32e: readonly HighSpec[] = [
       allBind([Fp.set, Fq.set, Fr.set], ans);
       const right = setT(ans);
       const crit = (F: typeof Fp, t: number, up: boolean): [string, string, string, string] => [
-        `${F.text}이다.`,
+        // 대입한 식의 펼침까지 적으면 채점 기준과 함께 풀이 한 항목이 별책 한 쪽을 넘는다(지면 검사).
+        `$f(${t})=${F.rest.slice(1)}이다.`,
         `$f(${t})$를 $k$의 식으로 나타냈으나 부등식을 풀지 못했다.`,
         `$k$에 대한 이차함수 $y=${F.poly.tex}$의 그래프가 $k$축보다 ${up ? "위쪽" : "아래쪽"}에 있는 범위를 읽어도 된다.`,
         `부등식을 거꾸로 풀어 ${setT(solveK(F.poly, up ? "<" : ">"))}로 구했다.`,

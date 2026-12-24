@@ -511,3 +511,54 @@
 | `dups` | 0 |
 | `highConditionItems` · `highItems`(`--maxWorkers=2`) | 23 / 23 · 39 / 39 |
 | type-check · eslint(바꾼 파일) | 오류 0 · 경고 0 |
+
+4.5 뒤 공개 전 확인에서 22번(정답 $\frac{23}{4}\le k<18$) 채점 기준 1 의 흔한 오류 «$k=5.75$»를 «$k=\frac{23}{4}$»로 고쳤다(e5405f2e2 — 끝값이
+정수가 아니면 분수로 적는다. 차시 150행에서 소수로 적힌 값은 이것 하나였다). main(2a611db91)을 합친 뒤 HC10229 · HC10231 을 공개된 부등식 차시
+뒤에 등록했고, 통과한 판(HC10229 adf8eab84 · HC10231 e5405f2e2)과 지금 판의 150행이 판 지문까지 같음을 임시 작업트리에서 견주었다(311ac7470).
+
+## 5. HC10232 이차방정식의 실근의 위치 — 30유형 150문항 (2026-12-24, 🔴 등록하지 않음)
+
+총괄의 «HC10232 는 아직 등록하지 않는다»에 따라 **`conditions/index.ts` 에 HC10232 줄을 넣지 않은 채** 커밋했다. 검사는 작업본에서만 등록해 돌렸다.
+등록할 때는 그 파일에 아래 여섯 줄을 더한다(HC10231 줄 바로 뒤 — 공개된 차시의 차례는 그대로).
+
+```ts
+import { c32a } from "./c32a";   // … c32b · c32c · c32d · c32e 도 같이
+  { lesson: "HC10232", specs: [...c32a, ...c32b, ...c32c, ...c32d, ...c32e] },
+```
+
+### 5.1 파일과 유형
+
+모든 유형이 y=f(x) 의 그래프로 **판별식 · 축의 위치 · 경계값에서의 함숫값**을 세워 푼다(교과서의 풀이). 검산(`check`)은 그 조건을 쓰지 않고
+`check.ts` 의 `kPos` · `kPosAt` 이 k 의 칸마다 근을 직접 구해 수와 견준다. 저작 쪽 도구는 `c32kit.ts`(`valCond` 함숫값의 조건 · `axisCond` 축 ·
+`discCond` 판별식 · `allBind` «모든 조건이 범위를 좁힌다»), 범위 계산은 `c31kit.ts` 를 같이 쓴다. 그림은 0장이다(1 의 경계표에 적은 «그래프로 읽는
+유형»은 만들지 않았다 — 조건을 세우는 풀이로 충분했다).
+
+| 파일 | 난도 | 유형(객관식 · 객관식 · 단답형 · 단답형 · 서술형 · 서술형) |
+|---|---|---|
+| `c32a.ts` | 기본 | `between-p-range` · `both-greater-than-p-range` · `between-p-quadratic-integer-count` · `both-less-than-p-distinct-integer-count` · `both-greater-than-p-written` · `between-p-auto-real-written` |
+| `c32b.ts` | 응용 | `interval-between-roots-range` · `one-root-between-other-beyond-range` · `between-two-numbers-quadratic-integer-count` · `line-parabola-points-beyond-p-count` · `both-in-interval-written` · `straddle-root-written` |
+| `c32c.ts` | 심화하 | `exactly-one-root-in-interval-range` · `letter-leading-between-p-range` · `moving-point-between-roots-integer-count` · `both-greater-quadratic-value-integer-count` · `exactly-one-in-interval-written` · `moving-point-between-roots-written` |
+| `c32d.ts` | 심화중 | `both-greater-than-k-range` · `judge-position-claims` · `two-equations-position-integer-count` · `straddle-quadratic-value-integer-count` · `both-at-least-k-written` · `letter-leading-both-numbers-between-written` |
+| `c32e.ts` | 심화상 | `separated-roots-quadratic-value-range` · `above-p-around-k-range` · `two-moving-numbers-between-integer-count` · `both-in-interval-quadratic-value-integer-count` · `in-then-beyond-quadratic-value-written` · `above-p-around-k-written` |
+
+능력 영역은 계산 일곱 · 추론 열여덟 · 이해 셋 · 문제 해결 둘이다(시험이 차시마다 넷을 다 쓰게 한다 — 처음에는 계산 · 추론 둘뿐이었다).
+
+### 5.2 겹침 열쇠의 뜻 — 이어받는 사람이 같은 함정에 빠지지 않게
+
+- **같은 문항 열쇠**(`src/__tests__/helpers/rootSignItemKey.ts` 의 `itemKeysOf`)는 발문의 이차식을 **k 의 일차 치환(k→ak+b)과 x 의 배율 · 부호(x→λx)를
+  맞춘 뒤** 견준다. 그래서 x²−2(k+v)x+(bk+c) 꼴은 B 의 일차식을 무엇으로 두어도 k 를 옮기면 x²−2kx+… 로 같아지고, 실제로 가르는 것은 (b, c, 경계의 수)
+  뿐이다. 이 꼴의 유형이 많아 새 수를 고를 때 대부분 다른 유형과 겹친다 — b · c 의 폭을 넓혀 찾는다(5.3 의 both-greater-than-p-range).
+- **다른 유형 · 다른 차시와 같은 이차식**(`highConditionItems` 의 «다른 유형과 같은 이차식을 발문에 쓰지 않는다»)은 등록된 조건 차시 전체에서
+  발문의 이차식 **글자 그대로**를 견준다. HC10232 를 등록하면 HC10231 과도 견준다 — 처음 등록했을 때 네 문항이 HC10231 과 같은 식이었다(5.3).
+- 변조 시험(`audit.ts`)은 발문의 수 하나를 +1 하거나 부호 하나를 뒤집어 «답이 맞고 중간값이 모두 해설에 있으면» 통과로 센다. 함숫값의 두 근이
+  배율만 바뀌는 식(예: 일차항의 계수 2→3 에 f(k) 의 근 0, 1/2 가 그대로)은 이것에 걸린다.
+
+### 5.3 등록해 보고 고친 것 (커밋 6916a42b2 · 그 뒤)
+
+| 유형 | 고친 것 |
+|---|---|
+| `separated-roots-quadratic-value-range` 넷 · `above-p-around-k-written` 하나 | 수 하나를 바꿔도 답과 중간값이 같던 문항(변조 통과)을 바꿈 |
+| `both-greater-than-p-range` · `between-p-quadratic-integer-count` · `both-less-than-p-distinct-integer-count` 둘 · `straddle-root-written` | HC10231 과 같은 이차식이던 다섯 문항을 바꿈 |
+| 서술형 여섯 유형 | «공통부분은 (답)» 기준을 정답 기준과 합침(HC10231 검토의 교훈) — 다섯 문단을 지키려 점수 없는 문장을 둔 곳이 있다 |
+| `both-in-interval-written` · `in-then-beyond-quadratic-value-written` | 채점 기준까지 든 풀이 한 항목이 별책 한 쪽(249mm)을 넘었다. 함숫값의 조건을 «$f(p)=$(정리한 식)$>0$»으로 적고(대입의 펼침을 뺌), 분수가 든 두 구간의 답이던 한 문항을 바꿈 |
+| `both-in-interval-written` · `moving-point-between-roots-written` | 부분 점수 문장 하나(«한쪽의 함숫값의 조건만 바르게 세웠다»), 문자 하나의 괄호 «$(k)^2$» → «$k^2$» |
