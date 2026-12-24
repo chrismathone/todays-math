@@ -285,11 +285,11 @@ export const c32e: readonly HighSpec[] = [
     prompt:
       "$x$에 대한 이차방정식 $@=0$의 두 근을 $\\alpha$, $\\beta$ $(\\alpha<\\beta)$라 할 때, $@<\\alpha<@$이고 $\\beta>@$를 만족시키는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
     args: [
-      [-3, -1, 2, [-1, 1, 0], [1, 0, -4]],
-      [-3, -1, 2, [-1, 1, 0], [1, 0, -4]],
-      [-3, -1, 2, [-1, 1, 0], [1, 0, -4]],
-      [-3, -1, 2, [-1, 1, 0], [1, 0, -4]],
-      [-3, -1, 2, [-1, 1, 0], [1, 0, -4]],
+      [-2, 1, 2, [-2, 1, 0], [-3, 12, -9]],
+      [-5, -3, -2, [-2, 1, -3], [-2, -3, 9]],
+      [-5, 1, 3, [-2, 1, 2], [-4, 4, 15]],
+      [-6, -5, -2, [-2, 1, -2], [6, -3, -18]],
+      [-2, 2, 5, [-2, 1, 3], [3, -12, -11]],
     ] as [p: number, q: number, r: number, B: Co, C: K2][],
     make(p: number, q: number, r: number, B0: Co, C0: K2) {
       const A = P.num(1);
@@ -309,7 +309,7 @@ export const c32e: readonly HighSpec[] = [
         `부등식을 거꾸로 풀어 ${setT(solveK(F.poly, up ? "<" : ">"))}로 구했다.`,
       ];
       return {
-        branch: ans[ans.length - 1][2] > 0 ? "범위의 위끝이 양수" : "범위의 위끝이 0 이하",
+        branch: ans.length === 1 ? "범위가 한 구간" : "범위가 두 구간",
         slots: [eqT(A, B, C), p, q, r],
         answer: right,
         steps: [
@@ -317,13 +317,8 @@ export const c32e: readonly HighSpec[] = [
           crit(Fp, p, true),
           crit(Fq, q, false),
           crit(Fr, r, false),
-          [
-            `세 범위의 공통부분을 구하면 ${right}이다.`,
-            "세 범위를 구했으나 공통부분을 잡지 못했다.",
-            "세 범위를 수직선 위에 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `$f(${r})<0$이면 $\\alpha<${q}$도 된다고 보아 $f(${q})<0$의 조건을 빼고 겹쳐 ${setT(and(Fp.set, Fr.set))}로 구했다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // HC10231 검토의 교훈: «공통부분은 (최종 답)»은 정답 기준과 같아 따로 기준을 두지 않는다.
+          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -331,7 +326,7 @@ export const c32e: readonly HighSpec[] = [
       const g = readEq(`${f}=0`);
       const ps = [t1, t2, t3].map(numQ);
       const pos = kPos(g, ps, inThenBeyond, true);
-      return res(regionText(pos), ...ps.map((p) => valZeros(g, p)), endsOf(pos).map(rat));
+      return res(regionText(pos), ...ps.map((p) => valZeros(g, p)));
     },
   }),
   spec({
