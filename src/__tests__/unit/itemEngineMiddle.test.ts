@@ -180,6 +180,15 @@ describe("중학교 글에서 만든 배열 · 어형", () => {
     expect(pairs.size).toBeGreaterThan(3);
     expect(makeItem("word_form", short, { seed: 1 })).toBeNull();
   });
+  it("person 의 복수는 묻지 않는다 — persons 도 맞는 꼴이다", () => {
+    const text = short.text.replace("three nice books", "many nice people");
+    const made = makeMany("word_form", { ...short, text }, 10, {
+      seed: 1,
+      grade: "중2",
+    });
+    expect(made.length).toBeGreaterThan(0);
+    for (const { marked } of made) expect(marked).not.toContain("(person)");
+  });
   it("«is (bake)» 처럼 과거분사도 되는 자리는 묻지 않는다", () => {
     const text = short.text.replace(
       "I am reading the biggest book in our house now.",

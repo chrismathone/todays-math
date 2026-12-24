@@ -88,6 +88,8 @@ describe("틀린 꼴도 맞는 말이 되면 묻지 않는다", () => {
     // 사람 뒤에 바로 물건이 오지 않는다
     ["dative", "He told me about the trip."],
     ["dative", "She showed him to the door."],
+    // 물건 쪽이 길면 showed to her the grass inside 도 맞는 말이 된다
+    ["dative", "He broke it and showed her the grass inside."],
     // 물음은 감탄이 아니다
     ["exclaim", "What color do you like?"],
     ["exclaim", "How are you?"],

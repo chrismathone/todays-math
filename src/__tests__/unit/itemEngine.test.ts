@@ -928,6 +928,30 @@ describe("단어 배열", () => {
       ),
     ).toBeNull();
   });
+  it("한 구절을 앞이나 뒤로 보내도 말이 되면 묻지 않는다", () => {
+    const middle = (en: string) =>
+      makeItem(
+        "word_order",
+        {
+          id: "중3-1-90",
+          text: `${en} He left.`,
+          translation: [{ en, ko: "뜻" }],
+        },
+        { seed: 1, grade: "중3" },
+      );
+    // not a single sign do I know
+    expect(middle("I do not know a single sign.")).toBeNull();
+    // its body may not fit that
+    expect(middle("It can tell that its body may not fit.")).toBeNull();
+    // the speech he as the winner would give
+    expect(
+      middle("He practiced the speech he would give as the winner."),
+    ).toBeNull();
+    // 위가 헛돌지 않는다는 대조
+    expect(middle("I do not know the old signs.")).not.toBeNull();
+    expect(middle("It can tell that its body may be small.")).not.toBeNull();
+    expect(middle("He practiced the speech he would give.")).not.toBeNull();
+  });
   it("관사와 소유격은 우리말 뜻에 드러나지 않아, 바꾸어 넣을 수 있으면 묻지 않는다", () => {
     // a new teammate tells me her name ↔ her new teammate tells me a name
     const tells = (en: string) =>

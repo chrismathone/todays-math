@@ -1139,6 +1139,24 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     lows.some((low) => /^(?:every|each)$/.test(low))
   )
     return true;
+  // I do not know a single sign ↔ not a single sign do I know
+  if (
+    span.some(({ low }, i) => low === "not" && span[i - 1]?.tag === "do") &&
+    lows.some((low) => /^(?:an?|any|one)$/.test(low))
+  )
+    return true;
+  // that its body may not fit ↔ its body may not fit that
+  if (lows[0] === "that" && span.at(-1)!.tag === "verb") return true;
+  // the speech he would give as the winner ↔ the speech he as the winner would give
+  if (
+    span.some(
+      ({ low }, i) =>
+        low === "as" &&
+        ["det", "poss"].includes(span[i + 1]?.tag ?? "") &&
+        !span.slice(i).some(({ tag }) => ["verb", "be", "modal"].includes(tag)),
+    )
+  )
+    return true;
   // «어느 단계에서 ~인지» — at which stage 로도 쓸 수 있다
   if (hit.rule === "prep-which" && /어느|어떤|무슨/.test(ko)) return true;
   // 뒤로도 앞으로도 가는 전치사구 — the phone that buzzed in his pocket
@@ -1444,6 +1462,7 @@ const wordForm: Generator = (passage, ask, random) => {
     const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
     return base &&
       base !== hit.right.toLowerCase() &&
+      base !== "person" &&
       !ableFits(passage, hit) &&
       !passiveFits(passage, hit)
       ? [{ ...hit, base }]

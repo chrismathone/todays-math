@@ -411,6 +411,11 @@ export const MIDDLE_RULES: readonly Rule[] = [
           !/^(?:that|this|all|enough)$/.test(thing!.low);
         if (!noun || (verb.base === "make" && /^an?$/.test(thing!.low)))
           return [];
+        // 물건에 꾸미는 말이 더 붙으면 showed to her the grass inside 처럼 물건을 뒤로 보낸 말도 맞는다
+        let end = i + 1;
+        while (["det", "poss", "num", "adj", "noun"].includes(t[end]?.tag))
+          end++;
+        if (t[end] && t[end].tag !== "p") return [];
         return [
           {
             at: i,
