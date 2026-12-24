@@ -155,6 +155,99 @@ describe("HC10224 확장 판", () => {
     expect(bad).toEqual([]);
   });
 
+  // 아래 둘은 2026-12-24 재검토(37⑤ · 39④ · 103)의 시험이다. 부등식 [x, l, c, rel, X, C]는
+  // x·x + l·a + c (rel) X·x + C 이고, 정수 x를 하나씩 넣어 센다(제품의 풀이 함수를 쓰지 않는다).
+  type L = [number, number, number, string, number, number];
+  /** a = an/ad (ad > 0)일 때 x = v 가 부등식을 만족시키는가. 양변에 ad 를 곱해 정수로 견준다. */
+  const holdsAt = ([x, l, c, rel, X, C]: L, v: number, an: number, ad = 1) => {
+    const [lhs, rhs] = [(x * v + c) * ad + l * an, (X * v + C) * ad];
+    return rel === "<"
+      ? lhs < rhs
+      : rel === ">"
+        ? lhs > rhs
+        : rel === "\\le"
+          ? lhs <= rhs
+          : lhs >= rhs;
+  };
+  /** 정수인 해. 끝없이 이어지면 null */
+  const intsAt = (A: L, B: L, an: number, ad = 1) => {
+    const xs: number[] = [];
+    for (let v = -300; v <= 300; v++)
+      if (holdsAt(A, v, an, ad) && holdsAt(B, v, an, ad)) xs.push(v);
+    return xs.length && (xs[0] === -300 || xs.at(-1) === 300) ? null : xs;
+  };
+  const flipEq = ([x, l, c, rel, X, C]: L): L => [
+    x,
+    l,
+    c,
+    { "<": "\\le", "\\le": "<", ">": "\\ge", "\\ge": ">" }[rel]!,
+    X,
+    C,
+  ];
+  const picked = (key: string) => {
+    const f = wide.find((w) => w.id.endsWith(`-${key}~2`))!;
+    const notes = [...f.high.notes.values()];
+    return f.high.spec.args.map((a, v) => ({
+      a: a as unknown[],
+      wrong: notes[v]?.distractors ?? [],
+    }));
+  };
+
+  it("정수인 해의 개수(아래 끝에 문자): «두 끝을 모두 등호로» 오답의 까닭이 실제로 더해진 끝값과 같다(재검토 37⑤ · 39④)", () => {
+    const list = picked("integer-count-lower-letter");
+    expect(list.length).toBe(5);
+    for (const { a, wrong } of list) {
+      const [A, B, k] = a as [L, L, number];
+      const text = wrong.find((w) => w.includes("두 끝을 모두 등호로 썼다"));
+      expect(text, JSON.stringify(a)).toBeDefined();
+      let top = -Infinity;
+      for (let v = -100; v <= 100; v++) if (holdsAt(B, v, 0)) top = v;
+      const want = new Set(Array.from({ length: k }, (_, i) => top - i));
+      // 첫째 부등식의 끝점이 n 이 되는 a(분자, 분모)
+      const letterAt = (n: number): [number, number] => {
+        const num = A[4] * n + A[5] - A[0] * n - A[2];
+        return A[1] < 0 ? [-num, -A[1]] : [num, A[1]];
+      };
+      // 두 끝을 모두 등호로 쓰면 끝점이 top-k 인 a 와 top-k+1 인 a 를 함께 넣는다. 그 가운데 정답이 아닌 하나가 잘못 더한 값이다.
+      const added = [top - k, top - k + 1].filter(
+        (n) => intsAt(A, B, ...letterAt(n))?.length !== k,
+      );
+      expect(added.length, JSON.stringify(a)).toBe(1);
+      const n = added[0];
+      const said = /해에 속해야 할 정수 \$(-?\d+)\$/.exec(text!);
+      if (want.has(n)) expect(said?.[1], text).toBe(String(n));
+      else {
+        expect(said, text).toBeNull();
+        expect(text).toContain("해에 속하지 않아야 할 정수와 같은 경우");
+      }
+    }
+  });
+
+  it("양 끝에 문자(정수 a의 합): 한 부등식의 등호를 거꾸로 따진 합은 정답과 다르다(끝점이 정수가 될 수 없는 부등식은 빼고 — 재검토 103)", () => {
+    const list = picked("integer-letter-both-ends");
+    expect(list.length).toBe(5);
+    for (const { a } of list) {
+      const [A, B, k] = a as [L, L, number];
+      const sum = (P: L, Q: L) => {
+        let s = 0;
+        for (let v = -40; v <= 40; v++)
+          if (intsAt(P, Q, v)?.length === k) s += v;
+        return s;
+      };
+      const right = sum(A, B);
+      // 끝점 x = (C - c - l·a)/(x - X) 이 정수가 되는 정수 a 가 있는가
+      const meant = ([x, l, c, , X, C]: L) =>
+        Array.from({ length: 81 }, (_, i) => i - 40).some(
+          (v) => (C - c - l * v) % (x - X) === 0,
+        );
+      if (meant(A))
+        expect(sum(flipEq(A), B), JSON.stringify(a)).not.toBe(right);
+      if (meant(B))
+        expect(sum(A, flipEq(B)), JSON.stringify(a)).not.toBe(right);
+      expect(meant(A) || meant(B)).toBe(true);
+    }
+  });
+
   it("두 부등식 가운데 하나만: 정수를 하나씩 넣어 센 개수가 정답이다", () => {
     type C = [number, boolean, number, number, boolean, number];
     const holds = ([lo, in1, k, c, in2, hi]: C, x: number) => {

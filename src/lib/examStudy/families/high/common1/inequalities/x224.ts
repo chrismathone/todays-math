@@ -15,6 +15,7 @@
  */
 import { reline, remark, retext, rewrong } from "../../more";
 import {
+  fitJosa,
   more,
   type HighCase,
   type HighExpansion,
@@ -301,12 +302,19 @@ export const x224: HighExpansion = {
         (isUp(L1) === isUp(L2) && "같은 쪽"),
       twin: (L1, L2) => keyReal(L1, L2),
       // 검토 8⑤: 부등호의 방향을 바꾸지 않으면 무엇이 되는지까지 적는다.
-      patch: (item) =>
-        rewrong(item, "음수로 나누면서 부등호의 방향을 바꾸지 않았다.", (v) =>
-          /모든 실수/.test(String(v))
-            ? "음수로 나누면서 부등호의 방향을 바꾸지 않아 두 해가 같은 쪽으로 열린다고 보았다. 그러면 두 해는 늘 겹치므로 모든 실수 $a$에서 해가 있다고 답했다."
-            : "음수로 나누면서 부등호의 방향을 바꾸지 않아 첫째 부등식의 해가 거꾸로 열린다고 보고, 두 해가 겹치는 $a$의 범위를 구했다.",
-        ),
+      // 2026-12-24 재검토 10⑤: 오답은 첫째 부등식에서만 방향을 바꾸지 않은 값이다. 둘째 부등식도 음수로 나누면
+      // 둘 다 바꾸지 않은 것으로 읽히지 않게(그러면 두 해가 다시 마주 본다) «첫째 부등식에서만»이라고 밝힌다.
+      patch: (item, _L1, L2) => {
+        const only = parts(L2).A < 0 ? "첫째 부등식에서만 " : "";
+        return rewrong(
+          item,
+          "음수로 나누면서 부등호의 방향을 바꾸지 않았다.",
+          (v) =>
+            /모든 실수/.test(String(v))
+              ? `${only}음수로 나누면서 부등호의 방향을 바꾸지 않아 두 해가 같은 쪽으로 열린다고 보았다. 그러면 두 해는 늘 겹치므로 모든 실수 $a$에서 해가 있다고 답했다.`
+              : `${only}음수로 나누면서 부등호의 방향을 바꾸지 않아 첫째 부등식의 해가 거꾸로 열린다고 보고, 두 해가 겹치는 $a$의 범위를 구했다.`,
+        );
+      },
       count: 5,
     }),
     "single-point-solution-letter": more<[Lin, Lin]>({
@@ -350,12 +358,25 @@ export const x224: HighExpansion = {
         plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
       twin: (L1, L2, k) => keyInt(L1, L2, `${k}`),
       // 검토 36④ · 37⑤ · 38⑤ · 39⑤ · 40⑤: 까닭을 적는다.
-      patch: (item) =>
-        rewrong(
+      // 2026-12-24 재검토 37⑤ · 39④: 잘못 더한 끝은 첫째 부등식에 등호가 있으면 «속하지 않아야 할 정수»(가장 작은
+      // 정수보다 1 작은 정수)와, 없으면 «속해야 할 정수»(가장 작은 정수)와 끝점이 같은 경우다.
+      patch: (item, L1, L2, k) => {
+        if (closed(L1))
+          return rewrong(
+            item,
+            "두 끝을 모두 등호로 썼다.",
+            "끝점이 해에 속하지 않아야 할 정수와 같은 경우까지 넣어 두 끝을 모두 등호로 썼다.",
+          );
+        const t = endAt(L2);
+        const top = closed(L2) || t.d !== 1 ? fl(t) : fl(t) - 1;
+        return rewrong(
           item,
           "두 끝을 모두 등호로 썼다.",
-          "끝점이 해에 속하지 않아야 할 정수와 같은 경우까지 넣어 두 끝을 모두 등호로 썼다.",
-        ),
+          fitJosa(
+            `끝점이 해에 속해야 할 정수 $${top - k + 1}$와 같은 경우까지 넣어 두 끝을 모두 등호로 썼다.`,
+          ),
+        );
+      },
       count: 5,
     }),
     "no-integer-solution-range": more<[Lin, Lin]>({
@@ -366,10 +387,18 @@ export const x224: HighExpansion = {
       each: () => pairs(3000, 15),
       test: (L1, L2) =>
         plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
-      twin: (L1, L2) => keyInt(L1, L2),
+      // 2026-12-24 재검토 57 ↔ 55: 따지는 것은 «가장 큰 정수 하나가 첫째 부등식의 해에 속하지 않는가»뿐이라, 가장 큰
+      // 정수와 첫째 부등식의 등호가 같으면 끝점의 식만 다른 같은 문항이다(공개한 문항과도 견준다).
+      twin: (L1, L2) => {
+        const t = endAt(L2);
+        const top = closed(L2) || t.d !== 1 ? fl(t) : fl(t) - 1;
+        return [keyInt(L1, L2), `큰정수|${top}|${closed(L1)}`];
+      },
       // 검토 51 ~ 55: 가장 큰 정수만 보면 되는 까닭과 끝점이 같을 때를 기준 2 가 본다.
-      // 풀이 줄은 다섯 줄 이상이어야 하므로, 앞 줄의 둘째 문장(끝점이 같을 때)만 기준 2 로 옮긴다.
-      patch: (item) => {
+      // 2026-12-24 재검토 55 ~ 57: «오른쪽으로 열려 있어 가장 큰 정수만 보면 된다»도 기준 2 에 들고, 기준 2 는
+      // 그것만 읽어도 무엇을 가리키는지 알 수 있게 쓴다. 까닭은 한 번씩만(«…므로 …므로»를 쓰지 않는다).
+      // 풀이 줄은 다섯 줄 이상이어야 하므로, 앞 줄에는 둘째 부등식의 해에 속하는 정수를 큰 것부터 적는다.
+      patch: (item, L1) => {
         const i = item.steps.findIndex(
           (l) =>
             typeof l === "string" &&
@@ -379,19 +408,28 @@ export const x224: HighExpansion = {
         const next = item.steps[i + 1];
         if (i < 0 || typeof line !== "string" || typeof next === "string")
           return item;
-        const cut = line.indexOf(" 끝점이 그 정수와 같으면");
-        if (cut < 0) return item;
+        const m =
+          /^\$([^$]+)\$에 속하는 가장 큰 정수 \$(-?\d+)\$이 첫째 부등식의 해에 속하지 않아야 하므로 \$([^$]+)\$이다\.$/.exec(
+            next[0] as string,
+          );
+        if (!m) throw Error(`기준 2 의 글을 읽지 못했습니다: ${next[0]}`);
+        const [, sol, top, cond] = m;
+        const M = Number(top);
         const moved = remark(
-          reline(item, i, line.slice(0, cut)),
+          reline(
+            item,
+            i,
+            `둘째 부등식의 해 $${sol}$에 속하는 정수는 큰 것부터 $${M}, ${M - 1}, ${M - 2}, \\cdots$이다.`,
+          ),
           i + 1,
           0,
-          `${line.slice(cut + 1)} 그러므로 ${next[0] as string}`,
+          `첫째 부등식의 해는 오른쪽으로 열려 있으므로 둘째 부등식의 해 $${sol}$에 속하는 가장 큰 정수 $${M}$이 첫째 부등식의 해에 속하지 않으면 된다. 끝점이 $${M}$과 같으면 $${M}$이 해에 ${closed(L1) ? "속하므로" : "속하지 않으므로"} $${cond}$이다.`,
         );
         return mark(
           moved,
-          /에 속하는 가장 큰 정수/,
+          /가장 큰 정수 .*속하지 않으면 된다/,
           1,
-          "식은 세웠으나 끝점이 그 정수와 같은 경우를 따지지 않은 것도 이 부분 점수로 본다.",
+          `식은 세웠으나 끝점이 $${M}$과 같은 경우를 따지지 않은 것도 이 부분 점수로 본다.`,
         );
       },
       // 2026-12-24 검토의 열쇠(방향 · 고정된 끝의 소수 부분 — 문자의 일차 치환 · 정수만큼 옮김 · 등호를 지움)를
@@ -549,10 +587,27 @@ export const x224: HighExpansion = {
           [slipA(L1), L2],
           [L1, slipA(L2)],
         ];
-        return (
+        if (
           forms.some(([A, B]) =>
             [k - 1, k, k + 1].some((n) => n > 0 && farCount(A, B, n)),
-          ) && "오답이 탐색 범위 밖으로 이어짐"
+          )
+        )
+          return "오답이 탐색 범위 밖으로 이어짐";
+        // 2026-12-24 재검토 103: 한 부등식의 등호를 거꾸로 따져도 정답과 같은 합이 나오면, 그 등호를 따지는 판단이
+        // 답에 쓰이지 않는다(끝점이 정수가 될 수 없어 등호가 아예 쓰이지 않는 부등식은 따지지 않는다 — 102).
+        const sumOf = (A: Lin, B: Lin) => {
+          let s = 0;
+          for (let v = -40; v <= 40; v++)
+            if (ints(meet(xRegion(A, v), xRegion(B, v))).length === k) s += v;
+          return s;
+        };
+        const meant = (L: Lin) =>
+          range(-40, 40).some((v) => endAt(L, v).d === 1);
+        const right = sumOf(L1, L2);
+        return (
+          ((meant(L1) && sumOf(tog(L1), L2) === right) ||
+            (meant(L2) && sumOf(L1, tog(L2)) === right)) &&
+          "등호를 거꾸로 따져도 답이 같음"
         );
       },
       // 답은 정수 a의 합이라 a를 옮기면 바뀌지만, 판단이 같으므로 옮긴 것을 같은 열쇠로 둔다.
@@ -781,10 +836,19 @@ export const x224: HighExpansion = {
       // 정수에서 x - s1·a > p 는 x - s1·a ≥ p+1, qx - s2·a < r 은 qx - s2·a ≤ r-1 과 같다(검토 80 ↔ 공개-80).
       // x를 m만큼 옮기면 P-M, R-qM은 그대로이고, a를 a+t로 바꾸면 P-M은 s1·t, R-qM은 s2·t만큼 바뀐다.
       // 그래서 s2(P-M) - s1(R-qM)이 남는다. a를 -a로 바꾸면 s1, s2가 함께 바뀌므로 곱만 둔다.
+      // 2026-12-24 재검토 77 ↔ 75: 첫째 부등식(정수에서 같은 꼴로 고친 것)과 가장 큰 정수가 같으면, 가장 작은 정수와
+      // 개수를 a로 나타내는 뒤 절반이 글자까지 같다. 그것도 같은 문항으로 본다.
       twin: (s1, s2, qq, r1, r2, p, r, k, M) => {
         const P = r1 === ">" ? p + 1 : r1 === "<" ? p - 1 : p;
         const R = r2 === "<" ? r - 1 : r2 === ">" ? r + 1 : r;
-        return `${s1 * s2}|${qq}|${k}|${s2 * (P - M) - s1 * (R - qq * M)}`;
+        // 위의 차는 a를 -a로 바꾸면(s1, s2가 함께 바뀜) 부호가 바뀐다. 절댓값으로도 견준다(바꾼 77 이 공개-3 과
+        // a를 -a로 바꾸고 옮기면 같았다).
+        const gap = s2 * (P - M) - s1 * (R - qq * M);
+        return [
+          `${s1 * s2}|${qq}|${k}|${gap}`,
+          `부호|${s1 * s2}|${qq}|${k}|${Math.abs(gap)}`,
+          `첫째|${s1}|${P}|${M}`,
+        ];
       },
       count: 5,
     }),
