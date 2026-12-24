@@ -20,7 +20,7 @@ const v = (cells: Venn["cells"], sets: string[] = ["A", "B"]): Venn => ({
   cells,
   shade: [],
 });
-const build = (figures: (Venn | null)[]) =>
+const build = (figures: (Venn | null)[], slots: readonly string[] = SLOTS) =>
   createHighItemFamily(
     LESSON,
     spec<[number]>({
@@ -40,7 +40,7 @@ const build = (figures: (Venn | null)[]) =>
       args: figures.map((_, k) => [k] as [number]),
       make: (k): HighCase => ({
         branch: "원소 세기",
-        slots: [SLOTS[k]!],
+        slots: [slots[k]!],
         answer: "$4$",
         steps: ["칸에 적힌 원소를 모두 세면 $4$개이다."],
         wrong: [
@@ -80,5 +80,49 @@ describe("유형 안의 조건 또는 발문 중복 검사", () => {
   });
   it("그림이 없는 문항은 발문만으로 견준다", () => {
     expect(() => build([null, null])).toThrow("조건 또는 발문 중복");
+    expect(() => build([null, null], ["A", "A"])).toThrow(
+      "조건 또는 발문 중복",
+    );
+  });
+});
+
+describe("발문의 자리가 같은 그림 문항의 조건값", () => {
+  const SECOND = v([
+    { in: ["A"], items: ["1"] },
+    { in: ["A", "B"], items: ["2", "3"] },
+    { in: ["B"], items: ["4"] },
+  ]);
+  const THIRD = v([
+    { in: ["A"], items: ["1", "2", "3"] },
+    { in: ["B"], items: ["4"] },
+  ]);
+  const params = (figures: Venn[], slots: string[]) => {
+    const domain = build(figures, slots).paramDomain;
+    if (domain.kind !== "finite")
+      throw Error("조건이 셀 수 있는 유형이 아니다");
+    return domain.enumerate() as Record<string, unknown>[];
+  };
+
+  it("자리가 겹치는 뒤 문항에만 그림 지문이 붙고, 처음 문항 · 자리가 다른 문항은 전과 같다", () => {
+    const got = params([FIRST, SECOND, THIRD], ["A", "A", "A"]);
+    expect(got).toHaveLength(3);
+    expect(got[0]).toEqual({ form: 0, slots: ["A"] });
+    expect(got[1]).toMatchObject({ form: 0, slots: ["A"] });
+    expect(got[1]!.figure).toMatch(/^[a-f0-9]{16}$/);
+    expect(got[2]!.figure).toMatch(/^[a-f0-9]{16}$/);
+    expect(got[1]!.figure).not.toBe(got[2]!.figure);
+    // 자리가 겹치지 않으면 지문이 없다 — 오늘 서는 유형과 같은 꼴
+    expect(params([FIRST, SECOND], ["A", " A"])).toEqual([
+      { form: 0, slots: ["A"] },
+      { form: 0, slots: [" A"] },
+    ]);
+  });
+  it("자리가 겹치고 그림의 내용도 같으면 멈춘다", () => {
+    expect(() => build([FIRST, SECOND, SECOND], ["A", "A", "A"])).toThrow(
+      "조건 또는 발문 중복",
+    );
+    expect(() => build([FIRST, FIRST], ["A", "A"])).toThrow(
+      "조건 또는 발문 중복",
+    );
   });
 });
