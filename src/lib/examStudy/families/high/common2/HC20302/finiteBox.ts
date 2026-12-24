@@ -12,6 +12,7 @@ import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
 import {
   distinct,
+  steady,
   explained,
   explainedFault,
   exprPool,
@@ -25,15 +26,16 @@ import {
 const FUNC = "h2-03-01-c1";
 const RANGE = "h2-03-01-c2";
 
+/** 원소의 간격이 서로 다른 X(재검토 3 — 평행이동한 X 는 같은 판단이다. 간격 (1,2) · (2,3) · (1,3) · (1,1) · …) */
 const SETS = [
   [-1, 0, 2],
+  [-1, 1, 4],
+  [-2, -1, 2],
   [-2, 0, 1],
-  [0, 1, 3],
-  [-1, 1, 2],
-  [-2, -1, 1],
+  [-1, 0, 1],
   [-1, 0, 1, 3],
-  [-2, 0, 1, 2],
   [-1, 0, 2, 3],
+  [-2, 0, 1, 3],
 ];
 /** 진술의 꼴: 0 일대일대응 · 1 값이 겹침 · 2 하나가 Y 밖 */
 const SORTS = ["일대일대응", "값이 겹침", "하나가 Y 밖"] as const;
@@ -160,11 +162,47 @@ function sameKeys(
   };
   const best = (pick: readonly number[][]) =>
     [norm(1, pick), norm(-1, pick)].sort()[0]!;
-  const trues = seqs.filter((_, i) => sorts[i] === 0);
-  return [
+  // 참인 식의 꼴은 X 의 원소의 개수마다 한 번 — 간격만 다른 X 로 같은 꼴을 되풀이하지 않는다.
+  const trueForms = es
+    .filter((_, i) => sorts[i] === 0)
+    .map((e) => `h2f2:fin-box-form:${formOf(xs, e)}|${xs.length}`);
+  const keys = [
     `h2f2:fin-box:${best(seqs)}`,
-    ...(trues.length === 2 ? [`h2f2:fin-box-true:${best(trues)}`] : []),
+    // 함숫값의 열 하나라도 (Y 와 함께) 같으면 같은 문항으로 본다(재검토 3 — 참 · 겹침의 열이 같은 두 문항).
+    ...seqs.map((s) => `h2f2:fin-box-one:${best([s])}`),
+    // 참인 식의 꼴(식의 종류 · X 위에서 일차식과 같은가 · 단조인가)과 X 의 원소의 개수가 같으면 같은 판단이다.
+    ...trueForms,
   ];
+  // 한 문항 안에서 열과 그 거꾸로가 같은 열쇠가 되기도 한다 — 한 번씩만.
+  return [...new Set(keys)];
+}
+/** 인쇄된 X, Y 와 식 셋에서 다시 고른 답(check 와 같은 셈) */
+function pickText(xt: string, yt: string, es: readonly string[]) {
+  const [xs, ys] = [readList(xt), readList(yt)];
+  const ok = es.map((e) => {
+    const vs = vals(xs, e);
+    return (
+      vs.every((v) => ys.includes(v)) &&
+      distinct(vs).length === vs.length &&
+      ys.every((y) => vs.includes(y))
+    );
+  });
+  const answer = L.filter((_, i) => ok[i]).join(", ");
+  need(answer.length > 0, "옳은 것이 없다");
+  return answer;
+}
+/** X 위에서 식의 꼴 — 식의 종류와, 함숫값이 X 위의 일차식과 같은가(꼭짓점이 X 밖) · 단조인가 · 꺾이는가 */
+function formOf(xs: readonly number[], e: string) {
+  const kind = /x\^2/.test(e) ? "quad" : e.includes("|") ? "abs" : "lin";
+  const s = [...xs].sort((p, q) => p - q);
+  const vs = s.map((x) => valueAt(e, x));
+  const slopes = vs.slice(1).map((v, j) => (v - vs[j]!) / (s[j + 1]! - s[j]!));
+  const shape = slopes.every((d) => d === slopes[0])
+    ? "affine"
+    : slopes.every((d) => d > 0) || slopes.every((d) => d < 0)
+      ? "monotone"
+      : "fold";
+  return `${kind}|${shape}`;
 }
 /** 정답과 설명된 오답 — 정답 번호는 X · Y · 식으로 돌린다 */
 const choices = (
@@ -295,6 +333,11 @@ export const finiteBox = spec<A>({
         "함숫값이 큼") ||
       (es.filter((e) => sortOf(xs, ys, e) === 0).every(linear) &&
         "참인 식이 모두 일차식") ||
+      // X, Y 의 수 하나를 바꾸어도 답이 같으면 그 수가 답을 정하지 않는다(X 가 0 에 대칭이면 생긴다).
+      (steady([listText(xs), listText(ys)], ([xt, yt]) =>
+        pickText(xt!, yt!, es),
+      ) &&
+        "X, Y 의 수 하나를 바꾸어도 답이 같음") ||
       (() => {
         const { answer, wrong } = choices(
           xs,

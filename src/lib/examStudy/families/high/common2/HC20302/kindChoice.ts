@@ -74,23 +74,32 @@ const edge = ([sr, cr, sl, cl, p]: Piece) =>
   [sr * p + cr, sl * p + cl] as const;
 
 /**
- * 진술 셋의 꼴. 참이 하나 또는 둘이고, 거짓에 구간별 함수(2 · 3 · 7)가 하나 이상 있다. 열둘 가운데 여덟에 «경계의 값은
- * 같고 기울기의 부호가 다른» 함수(7)를 둔다 — 경계의 이어짐만 보고 고르는 학생이 틀리게(열 문항 가운데 넷 이상).
+ * 진술 셋의 꼴(재검토 5): 문항마다 «기울기의 부호만 보는 학생» 을 거르는 함수(2 빈 곳 · 3 겹침 — 부호는 같지만 이어지지
+ * 않는다)와 «경계의 이어짐만 보는 학생» 을 거르는 함수(7 — 이어지지만 부호가 다르다)를 함께 둔다. 나머지 하나는 참
+ * (0 일차함수 · 1 이어진 구간별 함수)이고, 그 자리를 문항마다 돌린다.
  */
-const PATTERNS = [
-  [0, 7, 3],
-  [7, 1, 4],
-  [3, 5, 1],
-  [1, 0, 7],
-  [2, 7, 0],
-  [6, 1, 7],
-  [0, 3, 1],
-  [7, 2, 1],
-  [3, 0, 5],
-  [1, 7, 0],
-  [2, 6, 1],
-  [7, 0, 3],
-];
+const PATTERNS = (() => {
+  const out: number[][] = [];
+  const orders = [
+    [0, 1, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [0, 2, 1],
+    [1, 0, 2],
+    [2, 1, 0],
+  ];
+  for (const order of orders)
+    for (const [t, f] of [
+      [1, 3],
+      [0, 2],
+      [1, 2],
+      [0, 3],
+    ]) {
+      const kinds = [t!, f!, 7];
+      out.push(order.map((i) => kinds[i]!));
+    }
+  return out;
+})();
 
 function* candidates(): Generator<A> {
   const pool = new Map<number, Choice[]>();
@@ -282,12 +291,21 @@ export const kindChoice = spec<A>({
   more: {
     domain:
       "참은 일차함수 또는 기울기의 부호가 같은 두 일차식이 이어진 구간별 함수, 거짓은 빈 곳 · 겹침이 있거나 경계의 값은 같지만 기울기의 부호가 다른 구간별 함수와 이차함수 · 절댓값 · 상수함수",
-    when: "참인 진술이 하나 또는 둘이고, 거짓 진술에 구간별로 정의된 함수가 하나 이상 있다. 세 식이 서로 다르고, 잘못 아는 학생의 판단으로 설명되는 오답이 넷 이상이다.",
-    branch: "참인 진술이 하나 / 둘",
+    when: "참인 진술이 하나이고, 거짓 진술에 «부호는 같지만 이어지지 않는» 구간별 함수와 «이어지지만 부호가 다른» 구간별 함수가 하나씩 있어 기울기의 부호만 · 이음매만 본 학생이 모두 틀린다. 세 식이 서로 다르고, 잘못 아는 학생의 판단으로 설명되는 오답이 넷 이상이다.",
+    branch: "참인 진술이 일차함수 / 이어진 구간별 함수",
     load: "식의 계수의 절댓값 6 이하",
     each: candidates,
     test: (cs) => {
       if (new Set(cs.map((c) => c.e)).size !== 3) return "같은 식";
+      // 기울기의 부호만 보는 학생(구간별은 부호가 같으면 참) · 경계의 이어짐만 보는 학생이 모두 틀려야 한다(재검토 5).
+      const pick = (f: (c: Choice) => boolean) => cs.map(f).join("");
+      const right = pick(truth);
+      const slopeOnly = (c: Choice) =>
+        c.piece ? c.piece[0] * c.piece[2] > 0 : truth(c);
+      const seamOnly = (c: Choice) =>
+        c.piece ? edge(c.piece)[0] === edge(c.piece)[1] : truth(c);
+      if (pick(slopeOnly) === right) return "기울기의 부호만 보아도 정답";
+      if (pick(seamOnly) === right) return "이음매만 보아도 정답";
       const { answer, wrong } = explained(
         cs.map(truth),
         students(cs),
@@ -296,10 +314,22 @@ export const kindChoice = spec<A>({
       return explainedFault(answer, wrong);
     },
     twin: (cs) => cs.map((c) => c.e).join("|"),
-    // 진술의 꼴과 구간별 함수의 증감 방향이 같으면 수만 바꾼 같은 문항이다.
-    same: (cs) => [
-      `h2f2:kind:${cs.map((c) => (c.piece ? `${c.kind}${Math.sign(c.piece[0])}` : `${c.kind}`)).join("|")}`,
-    ],
+    // 진술의 꼴과 증감 방향이 같으면 수만 바꾼 같은 문항이다. 진술의 차례 · 위아래 뒤집기(모든 방향이 함께 바뀜) ·
+    // 평행이동 · 일차함수의 기울기 크기는 보지 않는다(재검토 2).
+    same: (cs) => {
+      const dir = (c: Choice) =>
+        c.piece
+          ? Math.sign(c.piece[0])
+          : c.kind === 0
+            ? Math.sign(valueAt(c.e, 1) - valueAt(c.e, 0))
+            : 0;
+      const form = (s: number) =>
+        cs
+          .map((c) => `${c.kind}${dir(c) * s}`)
+          .sort()
+          .join("|");
+      return [`h2f2:kind:${[form(1), form(-1)].sort()[0]}`];
+    },
     count: 10,
     audit: (cs) => {
       for (const [i, c] of cs.entries()) {
@@ -328,8 +358,9 @@ export const kindChoice = spec<A>({
       seedOf(cs.map((c) => c.e).join("|")),
     );
     return {
-      branch:
-        ok.filter(Boolean).length === 1 ? "참인 진술이 하나" : "참인 진술이 둘",
+      branch: cs.some((c) => c.kind === 1)
+        ? "참인 진술이 이어진 구간별 함수"
+        : "참인 진술이 일차함수",
       slots: cs.map((c) => c.e),
       answer,
       steps: [

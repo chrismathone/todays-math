@@ -1,113 +1,180 @@
 /**
- * 응용 · 객관식(통합 — HC10207 절댓값 · HC10223 연립일차부등식) — 절댓값이 든 일차식 f(x) 가 실수 전체에서 실수
- * 전체로의 일대일대응이 되도록 하는 a 의 값의 범위.
- * 결정적인 판단: x=p 의 양쪽에서 f 는 기울기가 다른 두 직선이고 x=p 에서 이어진다. 일대일대응이려면 두 기울기의
+ * 응용 · 객관식(통합 — HC10207 절댓값 · HC10223 연립일차부등식) — 절댓값이 든 일차식
+ * f(x)=A(a)|x−p|+X(a)x+c 가 실수 전체에서 실수 전체로의 일대일대응이 되도록 하는 a 의 값의 범위.
+ * 결정적인 판단: x=p 의 양쪽에서 f 는 기울기 X+A · X−A 인 두 직선이고 x=p 에서 이어진다. 일대일대응이려면 두 기울기의
  * 부호가 같아야 하고(0 이면 안 된다), «모두 양수» · «모두 음수» 의 두 경우를 푼다.
- * 꼴 0: f(x)=ma|x−p|+bx+c — 기울기 b±ma, 답은 |a|<|b|/m. 꼴 1: f(x)=k|x−p|+max+c — 기울기 ma±k, 답은 |a|>k/m.
- * 오답: 끝값을 넣음(기울기 0) · 부등식을 거꾸로 · 한 경우만(꼴 1 의 a>k/m) · 한쪽 기울기만 · a 를 양수로만.
+ * 갈래(재검토 4 — 함수의 배수 · a 의 평행이동과 배수로 같은 것은 한 판단으로 친다):
+ *  - 대칭 · 안쪽: A=ma, X=b → |a|<|b|/m        - 대칭 · 바깥: A=k, X=ma → |a|>k/m
+ *  - 옮긴 안쪽: A=a+s, X=b → 가운데가 −s        - 옮긴 바깥: A=k, X=a+s → 가운데가 −s
+ *  - 두 계수에 함께 · 안쪽: |X 의 a 계수|<|A 의 a 계수|   - 두 계수에 함께 · 바깥: 반대
+ *  - 한쪽 기울기가 상수: |X 의 a 계수|=|A 의 a 계수| → 범위가 한쪽으로 열린다
+ * 오답은 모두 같은 두 기울기에서 잘못 푼 범위다: 끝값을 넣음 · 부호가 다를 조건 · 곱이 0 이하 · 한 경우만 · 한 기울기만 · a 를 양수로만.
  */
 import { need, res } from "../../check";
 import { spec } from "../../spec";
-import { fracText } from "./kit";
+import { fracText, steady } from "./kit";
 
 const FUNC = "h2-03-01-c1";
 const ABS = "h1-02-07-c1";
 const SYSTEM = "h1-02-23-c4";
 
-/** 꼴, 문자 a 의 계수 m, 다른 계수(꼴 0 은 x 의 계수 b, 꼴 1 은 절댓값의 계수 k), p, c */
-type A = [form: number, m: number, b: number, p: number, c: number];
-const absPart = (p: number) => `|x${p > 0 ? "-" : "+"}${Math.abs(p)}|`;
-const coefA = (m: number) => (m === 1 ? "a" : `${m}a`);
-const coefX = (b: number) => (b === 1 ? "x" : b === -1 ? "-x" : `${b}x`);
-const tailC = (c: number) => (c > 0 ? `+${c}` : `${c}`);
-/** 발문의 네 자리 — 절댓값 앞의 계수 · 절댓값 · x 의 항 · 상수항. 꺾인 점과 상수항은 답을 정하지 않는다(idle). */
-function parts(
-  form: number,
-  m: number,
-  b: number,
+/** 갈래, 절댓값의 계수 αa+β, x 의 계수 γa+δ, 꺾인 점 p, 상수 c */
+type A = [
+  kind: number,
+  al: number,
+  be: number,
+  ga: number,
+  de: number,
   p: number,
   c: number,
-): string[] {
-  if (form === 0) {
-    const x = coefX(b);
-    return [coefA(m), absPart(p), x.startsWith("-") ? x : `+${x}`, tailC(c)];
-  }
-  return [`${b}`, absPart(p), `+${coefA(m)}x`, tailC(c)];
+];
+const KINDS = [
+  "대칭 · 안쪽",
+  "대칭 · 바깥",
+  "옮긴 안쪽",
+  "옮긴 바깥",
+  "두 계수에 함께 · 안쪽",
+  "두 계수에 함께 · 바깥",
+  "한쪽 기울기가 상수",
+] as const;
+/** a 의 일차식 ua+w 의 글(괄호 없이): 2a-3, -a+1, 4, a */
+function lin(u: number, w: number) {
+  if (!u) return `${w}`;
+  const ua = u === 1 ? "a" : u === -1 ? "-a" : `${u}a`;
+  return w ? `${ua}${w > 0 ? "+" : "-"}${Math.abs(w)}` : ua;
 }
-const exprText = (...a: A) => parts(...a).join("");
-/** 문턱 T(꼴 0: |b|/m, 꼴 1: k/m)의 글 */
-const tText = (m: number, b: number) => fracText(Math.abs(b), m);
-const neg = (t: string) => `-${t}`;
-/** 보기의 글과 판정 */
-type Range = { text: string; has: (a: number) => boolean };
-function ranges(
-  form: number,
-  m: number,
-  b: number,
-): { right: Range; wrong: [Range, string][] } {
-  const T = Math.abs(b) / m;
-  const t = tText(m, b);
-  const inside: Range = {
-    text: `${neg(t)}<a<${t}`,
-    has: (a) => a > -T && a < T,
-  };
-  const insideEq: Range = {
-    text: `${neg(t)}\\le a\\le ${t}`,
-    has: (a) => a >= -T && a <= T,
-  };
-  // «또는» 은 수식 밖에 쓴다 — 글은 «$…$» 로 감싸 찍히므로 안쪽에 «$ 또는 $» 를 둔다.
-  const outside: Range = {
-    text: `a<${neg(t)}$ 또는 $a>${t}`,
-    has: (a) => a < -T || a > T,
-  };
-  const outsideEq: Range = {
-    text: `a\\le ${neg(t)}$ 또는 $a\\ge ${t}`,
-    has: (a) => a <= -T || a >= T,
-  };
-  const pos: Range = { text: `0<a<${t}`, has: (a) => a > 0 && a < T };
-  const below: Range = { text: `a<${t}`, has: (a) => a < T };
-  const over: Range = { text: `a>${t}`, has: (a) => a > T };
-  const under: Range = { text: `a<${neg(t)}`, has: (a) => a < -T };
-  const sign = b > 0 ? "양수" : "음수";
-  if (form === 0)
-    return {
-      right: inside,
-      wrong: [
-        [
-          insideEq,
-          `$a=\\pm ${t}$이면 한쪽 기울기가 $0$이 되어 그 범위에서 함숫값이 하나뿐인데 끝값을 넣었다.`,
-        ],
-        [outside, `두 기울기의 부호가 서로 다를 조건을 풀었다.`],
-        [
-          pos,
-          `$a$를 양수로만 보아 $a\\le 0$인 경우를 빠뜨렸다. $a=0$이면 $f$는 일차함수이다.`,
-        ],
-        [below, `두 기울기가 모두 ${sign}일 조건 가운데 한 부등식만 풀었다.`],
-        [outsideEq, `두 기울기의 곱이 $0$ 이하일 조건을 풀었다.`],
-      ],
-    };
-  return {
-    right: outside,
-    wrong: [
-      [
-        outsideEq,
-        `$a=\\pm ${t}$이면 한쪽 기울기가 $0$이 되어 그 범위에서 함숫값이 하나뿐인데 끝값을 넣었다.`,
-      ],
-      [inside, `두 기울기의 부호가 서로 다를 조건을 풀었다.`],
-      [
-        over,
-        `두 기울기가 모두 양수인 경우만 풀고 모두 음수인 경우를 빠뜨렸다.`,
-      ],
-      [
-        under,
-        `두 기울기가 모두 음수인 경우만 풀고 모두 양수인 경우를 빠뜨렸다.`,
-      ],
-      [insideEq, `두 기울기의 곱이 $0$ 이하일 조건을 풀었다.`],
+/** 절댓값 앞의 계수 — 두 항이면 괄호 */
+const absCoef = (u: number, w: number) =>
+  u && w ? `(${lin(u, w)})` : u === 1 && !w ? "a" : lin(u, w);
+const absPart = (p: number) => `|x${p > 0 ? "-" : "+"}${Math.abs(p)}|`;
+/** x 의 항(앞에 부호) */
+function xTerm(u: number, w: number) {
+  if (u && w) return `+(${lin(u, w)})x`;
+  const t = lin(u, w);
+  const body =
+    t === "1"
+      ? "x"
+      : t === "-1"
+        ? "-x"
+        : t === "a"
+          ? "ax"
+          : t === "-a"
+            ? "-ax"
+            : `${t}x`;
+  return body.startsWith("-") ? body : `+${body}`;
+}
+const tailC = (c: number) => (c > 0 ? `+${c}` : `${c}`);
+function parts(...[, al, be, ga, de, p, c]: A): string[] {
+  return [absCoef(al, be), absPart(p), xTerm(ga, de), tailC(c)];
+}
+/** 두 기울기 [x≥p 에서, x<p 에서] = [X+A, X−A] 의 (a 의 계수, 상수) */
+const slopes = (al: number, be: number, ga: number, de: number) =>
+  [
+    [ga + al, de + be],
+    [ga - al, de - be],
+  ] as const;
+
+/** a 에 대한 조건을 범위의 글로 — 경계(기울기가 0 이 되는 a)로 나눈 조각마다 판정해 만든다. 글로 못 쓰면 null */
+type Cond = (a: number) => boolean;
+function rangeText(
+  cond: Cond,
+  bounds: readonly [number, number][],
+): string | null {
+  const pts = [
+    ...new Map(bounds.map(([n, d]) => [n / d, fracText(n, d)])).entries(),
+  ].sort((x, y) => x[0] - y[0]);
+  if (!pts.length) return null;
+  const [v, t] = [pts.map((x) => x[0]), pts.map((x) => x[1])];
+  const left = cond(v[0]! - 1);
+  const right = cond(v[v.length - 1]! + 1);
+  const at = v.map((x) => cond(x));
+  const mid = v.length === 2 ? cond((v[0]! + v[1]!) / 2) : null;
+  const lt = (inc: boolean) => (inc ? "\\le " : "<");
+  const gt = (inc: boolean) => (inc ? "\\ge " : ">");
+  if (v.length === 1) {
+    if (left && !right) return `a${lt(at[0]!)}${t[0]}`;
+    if (!left && right) return `a${gt(at[0]!)}${t[0]}`;
+    return null;
+  }
+  // 조각의 판정 [왼쪽, 첫 경계, 가운데, 둘째 경계, 오른쪽] 이 글로 쓸 수 있는 꼴일 때만 쓴다.
+  const [a0, a1] = [at[0]!, at[1]!];
+  if (!left && mid && !right) return `${t[0]}${lt(a0)}a${lt(a1)}${t[1]}`;
+  if (left && !mid && right)
+    return `a${lt(a0)}${t[0]}$ 또는 $a${gt(a1)}${t[1]}`;
+  if (left && a0 && mid && !right) return `a${lt(a1)}${t[1]}`;
+  if (!left && mid && a1 && right) return `a${gt(a0)}${t[0]}`;
+  if (left && !mid && !a1 && !right) return `a${lt(a0)}${t[0]}`;
+  if (!left && !a0 && !mid && right) return `a${gt(a1)}${t[1]}`;
+  return null;
+}
+/** 정답과 오답의 범위(글 · 판정 · 까닭) */
+function ranges(al: number, be: number, ga: number, de: number) {
+  const [[u1, w1], [u2, w2]] = slopes(al, be, ga, de);
+  const L1 = (a: number) => u1 * a + w1;
+  const L2 = (a: number) => u2 * a + w2;
+  const bounds = (
+    [
+      [u1, w1],
+      [u2, w2],
+    ] as const
+  )
+    .filter(([u]) => u)
+    .map(([u, w]) => [-w, u] as [number, number]);
+  const make = (cond: Cond) => ({ text: rangeText(cond, bounds), has: cond });
+  const right = make((a) => L1(a) * L2(a) > 0);
+  const wrong: [ReturnType<typeof make>, string][] = [
+    [
+      make((a) => L1(a) * L2(a) >= 0),
+      "기울기가 $0$이 되는 끝값까지 넣었다. 그때는 한 범위에서 함숫값이 하나뿐이다.",
     ],
-  };
+    [
+      make((a) => L1(a) * L2(a) < 0),
+      "두 기울기의 부호가 서로 다를 조건을 풀었다.",
+    ],
+    [
+      make((a) => L1(a) * L2(a) <= 0),
+      "두 기울기의 곱이 $0$ 이하일 조건을 풀었다.",
+    ],
+    [
+      make((a) => L1(a) > 0 && L2(a) > 0),
+      "두 기울기가 모두 양수인 경우만 풀고 모두 음수인 경우를 빠뜨렸다.",
+    ],
+    [
+      make((a) => L1(a) < 0 && L2(a) < 0),
+      "두 기울기가 모두 음수인 경우만 풀고 모두 양수인 경우를 빠뜨렸다.",
+    ],
+    [
+      make((a) => L1(a) > 0),
+      "꺾인 점 오른쪽의 기울기가 양수일 조건만 보고 왼쪽 기울기를 보지 않았다.",
+    ],
+    [
+      make((a) => L2(a) > 0),
+      "꺾인 점 왼쪽의 기울기가 양수일 조건만 보고 오른쪽 기울기를 보지 않았다.",
+    ],
+    [
+      make((a) => a > 0 && L1(a) * L2(a) > 0),
+      "$a$를 양수로만 보아 $a\\le 0$인 경우를 빠뜨렸다.",
+    ],
+  ];
+  return { right, wrong, L1, L2 };
+}
+/** 판정을 a=−12 ~ 12 의 0.125 간격으로 견준다 — 경계는 분모가 4 이하인 분수뿐이다. */
+const grid = Array.from({ length: 193 }, (_, i) => -12 + i / 8);
+const sameSet = (f: Cond, g: Cond) => grid.every((a) => f(a) === g(a));
+/** 정답과 다른 오답 넷(글이 있고 서로 다른 것, 앞의 것이 먼저) */
+function picks(al: number, be: number, ga: number, de: number) {
+  const { right, wrong } = ranges(al, be, ga, de);
+  const out: [string, string][] = [];
+  const seen: Cond[] = [right.has];
+  for (const [w, why] of wrong) {
+    if (!w.text || seen.some((s) => sameSet(s, w.has))) continue;
+    seen.push(w.has);
+    out.push([w.text, why]);
+  }
+  return out.slice(0, 4);
 }
 /** 보기의 글을 읽어 a 의 판정으로 — check 가 쓴다 */
-function readRange(text: string): (a: number) => boolean {
+function readRange(text: string): Cond {
   const num = (s: string) => {
     const m = /^(-?)\\frac\{(\d+)\}\{(\d+)\}$/.exec(s);
     if (m) return (m[1] ? -1 : 1) * (Number(m[2]) / Number(m[3]));
@@ -129,28 +196,125 @@ function readRange(text: string): (a: number) => boolean {
     const [l, h] = [m[1] === "<", m[3] === ">"];
     return (a) => (l ? a < lo : a <= lo) || (h ? a > hi : a >= hi);
   }
-  if ((m = /^a(<|>)(.+)$/.exec(t))) {
+  if ((m = /^a(<|>|\\le |\\ge )(.+)$/.exec(t))) {
     const v = num(m[2]!.trim());
-    return m[1] === "<" ? (a) => a < v : (a) => a > v;
+    const op = m[1]!;
+    return op === "<"
+      ? (a) => a < v
+      : op === ">"
+        ? (a) => a > v
+        : op === "\\le "
+          ? (a) => a <= v
+          : (a) => a >= v;
   }
   throw Error(`범위를 읽지 못했다: ${t}`);
 }
-/** 인쇄된 식을 읽어 두 기울기(a 의 함수) */
-function readSlopes(text: string): (a: number) => [number, number] {
-  const t = String(text).trim();
-  let m: RegExpExecArray | null;
-  if ((m = /^(\d*)a\|x([+-]\d+)\|([+-]?\d*)x([+-]\d+)$/.exec(t))) {
-    const k = m[1] ? Number(m[1]) : 1;
-    const b =
-      m[3] === "" || m[3] === "+" ? 1 : m[3] === "-" ? -1 : Number(m[3]);
-    return (a) => [b + k * a, b - k * a];
+/** a 의 일차식 글(괄호를 벗김)의 (계수, 상수) */
+function readLin(s: string): [number, number] {
+  const body = s.replace(/^\((.*)\)$/, "$1");
+  const list = [...body.matchAll(/([+-]?)(\d*)(a?)/g)].filter(
+    (t) => t[0] !== "",
+  );
+  need(
+    list.map((t) => t[0]).join("") === body && list.length > 0,
+    `식을 읽지 못했다: ${s}`,
+  );
+  let [u, w] = [0, 0];
+  for (const [, sg, d, a] of list) {
+    need(!!d || !!a, `식을 읽지 못했다: ${s}`);
+    const v = (sg === "-" ? -1 : 1) * (d ? Number(d) : 1);
+    if (a) u += v;
+    else w += v;
   }
-  if ((m = /^(\d*)\|x([+-]\d+)\|\+(\d*)ax([+-]\d+)$/.exec(t))) {
-    const k = m[1] ? Number(m[1]) : 1;
-    const q = m[3] ? Number(m[3]) : 1;
-    return (a) => [q * a + k, q * a - k];
-  }
-  throw Error(`식을 읽지 못했다: ${t}`);
+  return [u, w];
+}
+/** 인쇄된 칸에서 두 기울기의 판정 */
+function readSlopes(
+  slots: readonly string[],
+): [(a: number) => number, (a: number) => number] {
+  // 칸을 이어 붙인 식 전체를 읽는다 — 다시 읽을 때 칸의 경계가 «+» 의 앞뒤로 갈릴 수 있다.
+  // 절댓값 안(꺾인 점)과 상수항은 기울기를 바꾸지 않는다.
+  const t = slots.map((s) => String(s).trim()).join("");
+  const m =
+    /^(\([^)]*\)|[^|]*)\|x[+-]\d+\|([+-])(\([^)]*\)|[^x]*)x[+-]\d+$/.exec(t);
+  need(!!m, `식을 읽지 못했다: ${t}`);
+  const [al, be] = readLin(m![1]!);
+  const sg = m![2] === "-" ? -1 : 1;
+  const inner = m![3] === "" ? "1" : m![3]!;
+  const [g0, d0] = readLin(inner);
+  const [ga, de] = [sg * g0, sg * d0];
+  return [(a) => (ga + al) * a + de + be, (a) => (ga - al) * a + de - be];
+}
+/** 칸에서 다시 구한 정답의 글 */
+function solveText(slots: readonly string[]) {
+  const [f1, f2] = readSlopes(slots);
+  // 기울기의 계수 · 상수를 되읽어 경계를 만든다.
+  const u1 = f1(1) - f1(0);
+  const u2 = f2(1) - f2(0);
+  const bounds = (
+    [
+      [u1, f1(0)],
+      [u2, f2(0)],
+    ] as const
+  )
+    .filter(([u]) => u)
+    .map(([u, w]) => [-w, u] as [number, number]);
+  const text = rangeText((a) => f1(a) * f2(a) > 0, bounds);
+  need(!!text, "범위를 글로 쓰지 못했다");
+  return text!;
+}
+
+/** 갈래마다의 후보 */
+function candidates(): A[] {
+  const out: A[] = [];
+  const ps = [1, -1, 2, -2, 3, -3];
+  const cs = [-4, -3, -2, -1, 1, 2, 3, 4];
+  const push = (
+    kind: number,
+    al: number,
+    be: number,
+    ga: number,
+    de: number,
+  ) => {
+    for (const p of ps)
+      for (const c of cs) out.push([kind, al, be, ga, de, p, c]);
+  };
+  // 옛 두 갈래는 옛 차례(꺾인 점 · 상수로 섞던 차례)를 따른다.
+  for (const m of [1, 2])
+    for (const b of [1, 2, 3, 4, 5, -1, -2, -3, -4, -5])
+      if (!(m === 2 && b % 2 === 0)) push(0, m, 0, 0, b);
+  for (const m of [1, 2])
+    for (const k of [2, 3, 4, 5])
+      if (!(m === 2 && k % 2 === 0)) push(1, 0, k, m, 0);
+  for (const s of [-1, 2, 1, -2, 3])
+    for (const b of [3, -2, 4, -3, 5]) push(2, 1, s, 0, b);
+  for (const s of [2, -1, 3, -2, 1])
+    for (const k of [3, 2, 4, 5]) push(3, 0, k, 1, s);
+  for (const [al, be, ga, de] of [
+    [2, 1, 1, 3],
+    [3, -2, 1, 4],
+    [2, -3, -1, 2],
+    [3, 1, 2, -3],
+  ])
+    push(4, al!, be!, ga!, de!);
+  for (const [al, be, ga, de] of [
+    [1, 2, 2, -1],
+    [1, -3, 3, 2],
+    [2, 1, 3, -2],
+    [1, 3, 2, 4],
+  ])
+    push(5, al!, be!, ga!, de!);
+  for (const [al, be, ga, de] of [
+    [1, 2, 1, -3],
+    [1, -2, -1, 3],
+    [2, 1, 2, -3],
+  ])
+    push(6, al!, be!, ga!, de!);
+  // 꺾인 점 · 상수로 섞는다(옛 거름 차례와 같은 셈).
+  return out.sort(
+    (x, y) =>
+      ((x[5] * 7 + x[6] * 3 + x[4]) % 5) - ((y[5] * 7 + y[6] * 3 + y[4]) % 5),
+  );
 }
 
 export const absSlope = spec<A>({
@@ -173,103 +337,128 @@ export const absSlope = spec<A>({
   args: [],
   more: {
     domain:
-      "꼴 0: a 의 계수 1 · 2, x 의 계수 ±1 ~ ±5. 꼴 1: 절댓값의 계수 2 ~ 5, a 의 계수 1 · 2. 꺾인 점 −3 ~ 3(0 아님), 상수 −4 ~ 4(0 아님) — 둘 다 기울기의 계수와 크기가 다르다",
-    when: "문턱이 정수이거나 분모가 2 인 분수이다.",
-    branch: "a 가 절댓값의 계수 / a 가 x 의 계수",
-    load: "문턱의 절댓값 5 이하",
-    each: () => {
-      const out: A[] = [];
-      for (const form of [0, 1])
-        for (const m of [1, 2])
-          for (const b of form
-            ? [1, 2, 3, 4, 5]
-            : [1, 2, 3, 4, 5, -1, -2, -3, -4, -5])
-            for (const p of [1, -1, 2, -2, 3, -3])
-              for (const c of [-4, -3, -2, -1, 1, 2, 3, 4]) {
-                if (m === 2 && b % 2 === 0) continue;
-                out.push([form, m, b, p, c]);
-              }
-      // 꼴과 문턱이 고루 앞에 오게 섞는다.
-      return out.sort(
-        (x, y) =>
-          ((x[3] * 7 + x[4] * 3 + x[2]) % 5) -
-          ((y[3] * 7 + y[4] * 3 + y[2]) % 5),
+      "절댓값의 계수 αa+β · x 의 계수 γa+δ(계수 −3 ~ 5). 꺾인 점 −3 ~ 3(0 아님), 상수 −4 ~ 4(0 아님) — 둘 다 기울기의 계수와 크기가 다르다",
+    when: "두 기울기가 0 이 되는 a 가 서로 다르고, 정답과 다른 오답이 넷 있다. 배수 · a 의 평행이동으로 같은 판단은 하나만 둔다.",
+    branch: "답이 유계인 한 구간 / 두 범위 / 한쪽으로 열린 범위",
+    load: "경계의 절댓값 6 이하",
+    each: candidates,
+    test: (_kind, al, be, ga, de, p, c) => {
+      const [[u1, w1], [u2, w2]] = slopes(al, be, ga, de);
+      const coefNums = [al, be, ga, de].map(Math.abs).filter((v) => v > 1);
+      const { right } = ranges(al, be, ga, de);
+      const bnds = [u1 ? -w1 / u1 : null, u2 ? -w2 / u2 : null].filter(
+        (v): v is number => v !== null,
+      );
+      const s = parts(_kind, al, be, ga, de, p, c);
+      return (
+        (!right.text && "범위를 글로 못 씀") ||
+        (new Set(bnds).size !== bnds.length && "두 경계가 같음") ||
+        (bnds.some((v) => Math.abs(v) > 6) && "경계가 큼") ||
+        (picks(al, be, ga, de).length < 4 && "서로 다른 오답이 넷 미만") ||
+        // 꺾인 점이나 상수항의 크기가 기울기의 계수와 같으면, 그 수를 기울기로 잘못 읽어도 같은 범위가 나온다.
+        ([Math.abs(p), Math.abs(c)].some(
+          (v) => coefNums.includes(v) || bnds.map(Math.abs).includes(v),
+        ) &&
+          "꺾인 점 · 상수항이 기울기의 계수와 같음") ||
+        // 계수 자리(idle 이 아닌 0 · 2)의 수 하나를 바꾸어도 범위가 같으면 그 수는 답을 정하지 않는다.
+        (steady([s[0]!, s[2]!], ([a0, x0]) =>
+          solveText([a0!, s[1]!, x0!, s[3]!]),
+        ) &&
+          "계수 하나를 바꾸어도 답이 같음")
       );
     },
-    test: (form, m, b, p, c) =>
-      (form === 1 && b < 0 && "절댓값의 계수가 음수") ||
-      (form === 1 && b === 1 && "절댓값의 계수가 1(자리가 빈다)") ||
-      // 꺾인 점이나 상수항의 크기가 문턱의 분자와 같으면, 그 수를 기울기로 잘못 읽어도 같은 범위가 나온다.
-      ([Math.abs(p), Math.abs(c)].includes(Math.abs(b)) &&
-        "꺾인 점 · 상수항이 기울기의 계수와 같음"),
     twin: (...a) => a.join("|"),
-    // 꺾인 점 · 상수를 옮기거나 x 를 −x 로 바꾸어도 꼴과 문턱이 같으면 같은 문항이다.
-    same: (form, m, b) => [`h2f2:abs-slope:${form}|${Math.abs(b) / m}`],
+    // 함수의 배수 · a 의 평행이동과 배수 · x → −x 로 같은 판단은 한 문항(재검토 4) — 갈래 하나에 하나만 둔다.
+    same: (kind) => [`h2f2:abs-slope:${kind}`],
     count: 10,
-    drop: (form, m, b) =>
-      `$${ranges(form, m, b).wrong[form === 0 ? 3 : 2]![0].text}$`,
-    audit: (form, m, b, p, c) => {
-      // 인쇄될 식을 다시 읽어, a 를 0.25 간격으로 넣은 판정이 정답 범위와만 맞는지 본다.
-      const slopes = readSlopes(exprText(form, m, b, p, c));
-      const { right, wrong } = ranges(form, m, b);
-      for (let i = -48; i <= 48; i++) {
-        const a = i / 4;
-        const [u, v] = slopes(a);
-        if (right.has(a) !== u * v > 0) return `정답 범위가 a=${a} 에서 어긋남`;
-      }
-      for (const [w] of wrong) {
-        let differs = false;
-        for (let i = -48; i <= 48; i++)
-          if (w.has(i / 4) !== right.has(i / 4)) differs = true;
-        if (!differs) return `오답 ${w.text} 이 정답과 같음`;
-      }
+    // 이 유형이 묶음에 더하는 판단 — 두 기울기의 부호가 같음 — 을 거꾸로 세운 범위
+    drop: (_kind, al, be, ga, de) =>
+      `$${ranges(al, be, ga, de).wrong[1]![0].text}$`,
+    audit: (kind, al, be, ga, de, p, c) => {
+      // 인쇄될 식을 다시 읽어, 그 두 기울기로 판정한 범위가 정답의 글과 같고 오답 넷이 모두 다른지 본다.
+      const s = parts(kind, al, be, ga, de, p, c);
+      const [f1, f2] = readSlopes(s);
+      const { right } = ranges(al, be, ga, de);
+      if (solveText(s) !== right.text) return "다시 푼 범위가 다름";
+      if (!sameSet(right.has, (a) => f1(a) * f2(a) > 0))
+        return "정답 범위가 어긋남";
+      for (const [w] of picks(al, be, ga, de))
+        if (sameSet(readRange(w), right.has)) return `오답 ${w} 이 정답과 같음`;
       return false;
     },
   },
-  make(form, m, b, p, c) {
-    const { right, wrong } = ranges(form, m, b);
-    const t = tText(m, b);
-    const [s1, s2] =
-      form === 0
-        ? [`${b}+${coefA(m)}`, `${b}-${coefA(m)}`]
-        : [`${coefA(m)}+${b}`, `${coefA(m)}-${b}`];
-    const steps =
-      form === 0
-        ? [
-            `$x\\ge ${p}$일 때 $${absPart(p)}=x${p > 0 ? "-" : "+"}${Math.abs(p)}$이고, $x<${p}$일 때 $${absPart(p)}=-(x${p > 0 ? "-" : "+"}${Math.abs(p)})$이다. 따라서 $y=f(x)$의 그래프는 $x=${p}$에서 이어진 두 직선이고, 기울기는 $x\\ge ${p}$에서 $${s1}$, $x<${p}$에서 $${s2}$이다.`,
-            `일대일대응이려면 두 기울기의 부호가 같아야 한다. 한쪽이 $0$이면 그 범위에서 함숫값이 하나뿐이고, 부호가 다르면 같은 함숫값이 두 번 나온다.`,
-            b > 0
-              ? `두 기울기가 모두 양수이면 $${s1}>0$, $${s2}>0$에서 $${right.text}$이다. 두 기울기가 모두 음수이면 $a<${neg(t)}$이고 $a>${t}$이어야 하므로 이런 $a$는 없다.`
-              : `두 기울기가 모두 음수이면 $${s1}<0$, $${s2}<0$에서 $${right.text}$이다. 두 기울기가 모두 양수이면 $a>${t}$이고 $a<${neg(t)}$이어야 하므로 이런 $a$는 없다.`,
-            `따라서 구하는 범위는 $${right.text}$이다.`,
-          ]
-        : [
-            `$x\\ge ${p}$일 때 $${absPart(p)}=x${p > 0 ? "-" : "+"}${Math.abs(p)}$이고, $x<${p}$일 때 $${absPart(p)}=-(x${p > 0 ? "-" : "+"}${Math.abs(p)})$이다. 따라서 $y=f(x)$의 그래프는 $x=${p}$에서 이어진 두 직선이고, 기울기는 $x\\ge ${p}$에서 $${s1}$, $x<${p}$에서 $${s2}$이다.`,
-            `일대일대응이려면 두 기울기의 부호가 같아야 한다. 한쪽이 $0$이면 그 범위에서 함숫값이 하나뿐이고, 부호가 다르면 같은 함숫값이 두 번 나온다.`,
-            `두 기울기가 모두 양수이면 $${s1}>0$, $${s2}>0$에서 $a>${t}$이고, 두 기울기가 모두 음수이면 $${s1}<0$, $${s2}<0$에서 $a<${neg(t)}$이다.`,
-            `따라서 구하는 범위는 $${right.text}$이다.`,
-          ];
+  make(kind, al, be, ga, de, p, c) {
+    const { right } = ranges(al, be, ga, de);
+    const [[u1, w1], [u2, w2]] = slopes(al, be, ga, de);
+    const [s1, s2] = [lin(u1, w1), lin(u2, w2)];
+    const ineq = (u: number, w: number, positive: boolean) => {
+      if (!u) return null;
+      const bound = fracText(-w, u);
+      return `a${u > 0 === positive ? ">" : "<"}${bound}`;
+    };
+    const s1v = (a: number) => u1 * a + w1;
+    const s2v = (a: number) => u2 * a + w2;
+    const caseText = (positive: boolean) => {
+      const word = positive ? "양수" : "음수";
+      const op = positive ? ">" : "<";
+      const head = `두 기울기가 모두 ${word}이면 $${s1}${op}0$, $${s2}${op}0$`;
+      // 상수인 기울기가 그 부호가 아니면 바로 없다.
+      const fixed = (
+        [
+          [u1, w1],
+          [u2, w2],
+        ] as const
+      ).find(([u, w]) => !u && (positive ? !(w > 0) : !(w < 0)));
+      if (fixed)
+        return `${head}인데 기울기 $${fixed[1]}$이 ${word}가 아니므로 이런 $a$는 없다.`;
+      const conds = [ineq(u1, w1, positive), ineq(u2, w2, positive)].filter(
+        (t): t is string => !!t,
+      );
+      const set = (a: number) =>
+        positive ? s1v(a) > 0 && s2v(a) > 0 : s1v(a) < 0 && s2v(a) < 0;
+      const said = conds.map((x) => `$${x}$`).join(", ");
+      if (grid.every((a) => !set(a)))
+        return `${head}에서 ${said}이고, 이를 함께 만족시키는 $a$는 없다.`;
+      const t = rangeText(
+        set,
+        (
+          [
+            [u1, w1],
+            [u2, w2],
+          ] as const
+        )
+          .filter(([u]) => u)
+          .map(([u, w]) => [-w, u] as [number, number]),
+      );
+      return conds.length > 1
+        ? `${head}에서 ${said}이므로 $${t}$이다.`
+        : `${head}에서 $${t}$이다.`;
+    };
+    const pp = `x${p > 0 ? "-" : "+"}${Math.abs(p)}`;
+    const kindRange = right.text!.includes("또는")
+      ? "두 범위"
+      : /^a[<>\\]/.test(right.text!)
+        ? "한쪽으로 열린 범위"
+        : "유계인 한 구간";
     return {
-      branch: form === 0 ? "a 가 절댓값의 계수" : "a 가 x 의 계수",
-      slots: parts(form, m, b, p, c),
+      branch: `답이 ${kindRange}`,
+      slots: parts(kind, al, be, ga, de, p, c),
       answer: `$${right.text}$`,
-      steps,
-      wrong: wrong.map(([w, why]) => [`$${w.text}$`, why] as const),
+      steps: [
+        `$x\\ge ${p}$일 때 $${absPart(p)}=${pp}$이고, $x<${p}$일 때 $${absPart(p)}=-(${pp})$이다. 따라서 $y=f(x)$의 그래프는 $x=${p}$에서 이어진 두 직선이고, 기울기는 $x\\ge ${p}$에서 $${s1}$, $x<${p}$에서 $${s2}$이다.`,
+        `일대일대응이려면 두 기울기의 부호가 같아야 한다. 한쪽이 $0$이면 그 범위에서 함숫값이 하나뿐이고, 부호가 다르면 같은 함숫값이 두 번 나온다.`,
+        caseText(true),
+        caseText(false),
+        `따라서 구하는 범위는 $${right.text}$이다.`,
+      ],
+      wrong: picks(al, be, ga, de).map(([w, why]) => [`$${w}$`, why] as const),
     };
   },
   check(slots, _form, choices) {
-    // 인쇄된 식에서 두 기울기를 a 로 읽고, a 를 0.25 간격으로 넣어 부호가 같은 a 의 모임과 같은 보기를 고른다.
-    const slopes = readSlopes(slots.map(String).join(""));
-    const truth = (a: number) => {
-      const [u, v] = slopes(a);
-      return u * v > 0;
-    };
-    const ok = choices.filter((c) => {
-      const has = readRange(c);
-      for (let i = -48; i <= 48; i++)
-        if (has(i / 4) !== truth(i / 4)) return false;
-      return true;
-    });
+    // 인쇄된 식에서 두 기울기를 a 로 읽고, 부호가 같은 a 의 모임과 같은 보기를 고른다.
+    const [f1, f2] = readSlopes(slots.map(String));
+    const truth = (a: number) => f1(a) * f2(a) > 0;
+    const ok = choices.filter((c) => sameSet(readRange(c), truth));
     need(ok.length === 1, `맞는 보기가 ${ok.length}개`);
     return res(ok[0]!, []);
   },

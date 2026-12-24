@@ -177,8 +177,10 @@ export const pairCount = spec<A>({
     when: "순서쌍이 둘 ~ 여섯이고, 끝값을 넣은 개수 · b 의 조건을 뺀 개수 · b=0 을 넣은 개수 · 이어짐의 부호를 바꾼 개수가 정답과 서로 다르다.",
     branch: "두 기울기가 모두 양수 / 모두 음수",
     load: "a 의 범위의 정수 열 이하",
-    each: () =>
-      spread(
+    // 정답이 ① 에 서는 후보(오답이 모두 정답보다 크다 — 드물다)를 앞에 둔다. 재검토 5 의 거름 뒤로 정답 번호가 ②③ 에
+    // 몰렸다(«모두 음수» 이면 «증가로만 본» 오답 0 이 늘 정답보다 작아 ① 이 될 수 없다).
+    each: () => {
+      const all = spread(
         grid(
           [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
           [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
@@ -186,7 +188,13 @@ export const pairCount = spec<A>({
           [1, 2, -1],
         ),
         "h2-0302-pair-count",
-      ) as A[],
+      ) as A[];
+      const first = (a: A) => {
+        const right = pairs(...a).length;
+        return slips(...a).every(([v]) => v > right);
+      };
+      return [...all.filter(first), ...all.filter((a) => !first(a))];
+    },
     test: (s, t, c, k) => {
       const n0 = pairs(s, t, c, k).length;
       const noB = pairs(s, t, c, k, { noB: true }).length;
@@ -194,6 +202,9 @@ export const pairCount = spec<A>({
         ((n0 < 2 || n0 > 6) && "개수") ||
         (noB > 10 && "a 의 범위가 넓음") ||
         (noB === n0 && "b 의 조건이 걸러 내지 않음") ||
+        // b≥1 을 a 에 대하여 풀 때 부등호를 거꾸로 해도 개수가 같으면 그 실수로도 정답이 나온다(재검토 5).
+        (pairs(s, t, c, k, { turn: true }).length === n0 &&
+          "부등호를 거꾸로 해도 같음") ||
         (slips(s, t, c, k).length < 4 && "서로 다른 오답이 넷 미만") ||
         (-s === t && "기울기의 두 끝값이 같음") ||
         // 묶이지 않은 쪽 끝값의 수를 바꾸어도 개수가 같으면 그 수는 답을 정하지 않는다 — 발문의 수 하나하나가 답을 정하게 한다.
@@ -205,8 +216,10 @@ export const pairCount = spec<A>({
       );
     },
     twin: (...a) => a.join("|"),
-    // a 를 옮기면(a → a−s) 첫 기울기가 a, 둘째가 (t+s)−a 가 되고 b=(t+s)k+c−2ak 이다 — k, t+s, c 가 같으면 같은 문항이다.
-    same: (s, t, c, k) => [`h2f2:pair-count:${k}|${t + s}|${c}`],
+    // a 를 옮기면(a → a−s) 첫 기울기가 a, 둘째가 T−a(T=t+s)가 되고 b=Tk+c−2ak 이다. 여기서 a → T−a(두 기울기의 자리
+    // 바꿈)로 옮기면 b=T(−k)+c−2(−k)a 가 되어 경계의 부호만 바뀐다(재검토 1 — a→−a−2 와 두 조각의 자리 바꿈으로 같은 짝).
+    // |k|, T, c 가 같으면 같은 문항이다.
+    same: (s, t, c, k) => [`h2f2:pair-count:${Math.abs(k)}|${t + s}|${c}`],
     count: 8,
     drop: (s, t, c, k) => `$${pairs(s, t, c, k, { noB: true }).length}$`,
     audit: (s, t, c, k) => {

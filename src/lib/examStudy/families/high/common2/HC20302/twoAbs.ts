@@ -10,7 +10,7 @@
 import { n, need, res } from "../../check";
 import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
-import { steady } from "./kit";
+import { gcd, steady } from "./kit";
 
 const FUNC = "h2-03-01-c1";
 const ABS = "h1-02-07-c1";
@@ -138,7 +138,10 @@ export const twoAbs = spec<A>({
     twin: (...a) => a.join("|"),
     // 꺾인 점을 옮겨도 기울기는 같다. x 를 −x 로 바꾸면 (u, v) 가 뒤바뀌고, f 를 −f 로 바꾸면 (u, v) 의 부호가 바뀐다 —
     // 둘 다 a 를 −a 로 바꾸므로 답의 부호만 바뀐다.
-    same: (u, _p, v) => {
+    // 두 계수를 함께 배수하면 문턱이 함께 배가 되는 같은 판단이다(재검토 4) — 최대공약수로 나눈 뒤 견준다.
+    same: (u0, _p, v0) => {
+      const g = gcd(Math.abs(u0), Math.abs(v0));
+      const [u, v] = [u0 / g, v0 / g];
       const forms = [
         `${u},${v}`,
         `${v},${u}`,
@@ -176,13 +179,15 @@ export const twoAbs = spec<A>({
     const rest = list.filter(
       (a) => Math.abs(a) > m || (hi > 0 && lo > 0) || (hi < 0 && lo < 0),
     );
+    // 남는 정수는 모두 같은 부호다. 여섯 개까지는 다 쓰고, 그보다 많으면 줄임표 앞뒤에도 같은 부호를 쓴다
+    // (재검토 7 — «-6-5+⋯-1» 이 아니라 «-6-5-⋯-1»).
+    const sign = rest[0]! < 0 ? "-" : "+";
     const restText =
-      rest.length > 4
-        ? `${rest[0]}+${rest[1]}+\\cdots+${rest[rest.length - 1]}`.replace(
-            /\+-/g,
-            "-",
-          )
-        : rest.join("+").replace(/\+-/g, "-");
+      rest.length > 6
+        ? `${rest[0]}${sign}${Math.abs(rest[1]!)}${sign}\\cdots${sign}${Math.abs(rest[rest.length - 1]!)}`
+        : rest
+            .map((a, i) => (i ? `${a < 0 ? "-" : "+"}${Math.abs(a)}` : `${a}`))
+            .join("");
     const cancel = hi < 0 && lo > 0;
     return {
       branch:
