@@ -9,7 +9,20 @@
  */
 import { seat, signSafe } from "../../more";
 import { spec, type Wrong } from "../../spec";
-import { close, ft, gcd, num, pick, planeKey, pointLine, sg, whole, wr, xPart } from "./kit";
+import {
+  close,
+  ft,
+  gcd,
+  num,
+  pick,
+  planeKey,
+  pointLine,
+  sg,
+  survivors,
+  whole,
+  wr,
+  xPart,
+} from "./kit";
 
 const KEY = "point-slope";
 /** 점 (x₁, y₁), 기울기 p/q, 묻는 것(0: y절편, 1: x절편) */
@@ -42,7 +55,8 @@ function slips(x1: number, y1: number, m: number, ask: number) {
       },
       {
         v: -y1 - m * x1,
-        why: `$y$좌표 $${ft(y1)}$를 옮길 때 부호를 바꾸지 않아 $${flipY}$로 놓았다.`,
+        // 부호를 바꾸지 않고 옮긴 것은 y좌표가 아니라 좌변의 상수항 −y₁ 이다(첫 묶음 검토 2).
+        why: `$${line}$에서 좌변의 상수항 $${ft(-y1)}$의 부호를 바꾸지 않고 우변으로 옮겨 $${flipY}$로 놓았다.`,
         again: m * (0 - x1) - y1,
       },
       {
@@ -69,7 +83,7 @@ function slips(x1: number, y1: number, m: number, ask: number) {
     },
     {
       v: x1 + y1 / m,
-      why: `$y$좌표 $${ft(y1)}$를 옮길 때 부호를 바꾸지 않아 $${flipY}$로 놓았다.`,
+      why: `$${line}$에서 좌변의 상수항 $${ft(-y1)}$의 부호를 바꾸지 않고 우변으로 옮겨 $${flipY}$로 놓았다.`,
       again: x1 + (0 + y1) / m,
     },
     {
@@ -111,6 +125,41 @@ const keyOf = (x1: number, y1: number, p: number, q: number, ask: number) =>
     ],
     { move: true, scale: true, orders: [[0, 1], [1, 0]], tag: ask ? "x" : "y", swap: ask ? "y" : "x" },
   )}`;
+/**
+ * 방향만 보고 지울 때 답일 수 있는 값: 점에서 묻는 축까지 옮겨 가면 다른 좌표가 늘어나는지 줄어드는지는 기울기와 좌표의
+ * 부호만으로 안다(y절편은 y₁ 보다 크다 · 작다, x절편은 x₁ 보다 크다 · 작다).
+ */
+const keepOf = (x1: number, y1: number, m: number, ask: number) => (v: number) => {
+  const [from, to] = ask === 0 ? [y1, cuts(x1, y1, m).Y] : [x1, cuts(x1, y1, m).X];
+  return Math.sign(v - from) === Math.sign(to - from);
+};
+function build(x1: number, y1: number, p: number, q: number, ask: number) {
+  const m = p / q;
+  const a = answerOf(x1, y1, m, ask);
+  const wrong: Wrong[] = distinct(x1, y1, m, ask).map((s) => [ft(s.v), s.why]);
+  const head = `점 $(${ft(x1)}, ${ft(y1)})$를 지나고 기울기가 $${ft(m)}$인 직선의 방정식은 $${pointLine(x1, y1, m)}$이다.`;
+  const steps =
+    ask === 0
+      ? [
+          head,
+          `$y$절편은 $x=0$일 때의 $y$의 값이므로 $y=${ft(y1)}+${wr(m)}\\times ${wr(-x1)}=${ft(a)}$이다.`,
+        ]
+      : [
+          head,
+          `$x$절편은 $y=0$일 때의 $x$의 값이므로 $${ft(-y1)}=${xPart(m, x1)}$에서 $x${sg(-x1)}=${ft(-y1 / m)}$, $x=${ft(a)}$이다.`,
+        ];
+  return signSafe(
+    {
+      branch: ask === 1 ? "x절편" : q === 1 ? "기울기가 정수인 y절편" : "기울기가 분수인 y절편",
+      form: ask,
+      slots: [x1, y1, ft(m)],
+      answer: `$${ft(a)}$`,
+      steps,
+      wrong,
+    },
+    seat([x1, y1, p, q, ask]),
+  );
+}
 
 export const pointSlope = spec<Args>({
   key: KEY,
@@ -153,7 +202,12 @@ export const pointSlope = spec<Args>({
         (close(a, 0) && "직선이 원점을 지난다") ||
         (Math.abs(a) > 12 && "절편이 크다") ||
         (ask === 1 && q !== 1 && "x절편은 기울기가 정수인 것만") ||
-        (distinct(x1, y1, m, ask).length < 4 && "서로 다른 오답이 넷이 안 된다")
+        // 기울기가 ±1 이면 기울기를 뒤집어도 정답이 나와 그 오해를 못 가른다(첫 묶음 검토 10).
+        (close(Math.abs(m), 1) && "기울기가 ±1") ||
+        (distinct(x1, y1, m, ask).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+        // 보기 규칙 가: 직선이 가는 쪽만 보고 지워도 정답을 포함해 둘 이상이 남는다(첫 묶음 검토 11).
+        (survivors(build(x1, y1, p, q, ask), keepOf(x1, y1, m, ask)) < 2 &&
+          "방향만 보면 정답 하나가 남는다")
       );
     },
     twin: keyOf,
@@ -173,38 +227,7 @@ export const pointSlope = spec<Args>({
       return false;
     },
   },
-  make(x1, y1, p, q, ask) {
-    const m = p / q;
-    const a = answerOf(x1, y1, m, ask);
-    const wrong: Wrong[] = distinct(x1, y1, m, ask).map((s) => [ft(s.v), s.why]);
-    const head = `점 $(${ft(x1)}, ${ft(y1)})$를 지나고 기울기가 $${ft(m)}$인 직선의 방정식은 $${pointLine(x1, y1, m)}$이다.`;
-    const steps =
-      ask === 0
-        ? [
-            head,
-            `$y$절편은 $x=0$일 때의 $y$의 값이므로 $y=${ft(y1)}+${wr(m)}\\times ${wr(-x1)}=${ft(a)}$이다.`,
-          ]
-        : [
-            head,
-            `$x$절편은 $y=0$일 때의 $x$의 값이므로 $${ft(-y1)}=${xPart(m, x1)}$에서 $x${sg(-x1)}=${ft(-y1 / m)}$, $x=${ft(a)}$이다.`,
-          ];
-    return signSafe(
-      {
-        branch:
-          ask === 1
-            ? "x절편"
-            : q === 1
-              ? "기울기가 정수인 y절편"
-              : "기울기가 분수인 y절편",
-        form: ask,
-        slots: [x1, y1, ft(m)],
-        answer: `$${ft(a)}$`,
-        steps,
-        wrong,
-      },
-      seat([x1, y1, p, q, ask]),
-    );
-  },
+  make: build,
   check([sx, sy, sm], form) {
     const [x1, y1, m] = [num(sx), num(sy), num(sm)];
     if (close(m, 0)) throw Error("기울기가 0 입니다.");

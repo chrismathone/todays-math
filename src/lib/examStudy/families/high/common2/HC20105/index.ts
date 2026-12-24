@@ -6,13 +6,18 @@
  * 유형은 맨 뒤에만 더한다 — 차시 안에서 등록한 차례대로 고르므로, 앞에 끼우면 뒤 유형의 문항이 바뀐다.
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axesArea } from "./axes-area";
 import { axisLine } from "./axis-line";
 import { collinearOne } from "./collinear-one";
+import { collinearSum } from "./collinear-sum";
 import { interceptForm } from "./intercept-form";
 import { guarded } from "./kit";
+import { letterAxisLine } from "./letter-axis-line";
 import { pointSlope } from "./point-slope";
+import { signQuadrant } from "./sign-quadrant";
 import { twoPoints } from "./two-points";
 import { twoPointsGeneral } from "./two-points-general";
+import { vertexBisect } from "./vertex-bisect";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20105",
@@ -23,5 +28,10 @@ export const lesson: HighLessonSpecs = {
     twoPointsGeneral,
     collinearOne,
     interceptForm,
+    signQuadrant,
+    axesArea,
+    vertexBisect,
+    letterAxisLine,
+    collinearSum,
   ].map(guarded),
 };

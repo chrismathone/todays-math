@@ -17,6 +17,26 @@ export const num = (s: string) => {
   return Number(v.n) / Number(v.d);
 };
 const qn = (v: { n: bigint; d: bigint }) => Number(v.n) / Number(v.d);
+/**
+ * 풀지 않고 «직선이 가는 쪽»만 보고 지울 때 남는 보기의 수(보기 규칙 가 — 첫 묶음 검토 11 · 12).
+ * 보기는 정답과, 오답 목록에서 값이 겹치지 않는 앞의 넷이다(`family.ts` 의 `pickWrong` 과 같은 차례).
+ * `keep(v)` 는 «방향만 보면 답이 v 일 수 있다»를 말한다.
+ */
+export function survivors(item: HighCase, keep: (v: number) => boolean): number {
+  const read = (t: unknown) => num(String(t).replace(/\$/g, ""));
+  const vals = [read(item.answer)];
+  for (const [w] of item.wrong ?? []) {
+    if (vals.length === 5) break;
+    const v = read(w);
+    if (!vals.some((u) => Math.abs(u - v) < 1e-9)) vals.push(v);
+  }
+  return vals.filter(keep).length;
+}
+/**
+ * 두 수 p, q 를 잇는 직선 위에서 매개변수 λ(λ=0 이면 p, λ=1 이면 q)가 놓인 칸: 0 은 p 쪽 바깥, 1 은 사이, 2 는 q 쪽 바깥.
+ * 방향만 보고 지우는 풀이를 흉내 낼 때 쓴다(«사이에 있어야 한다» · «p 보다 작아야 한다»).
+ */
+export const side = (lambda: number) => (lambda < 0 ? 0 : lambda > 1 ? 2 : 1);
 /** 인쇄된 칸(문자 하나의 일차식 `2a-1` · 수 `3`)의 계수 [일차, 상수] — 검산 쪽. 이차 이상이면 던진다. */
 export function lin(s: string, letter = "a"): [number, number] {
   const f = E(s);

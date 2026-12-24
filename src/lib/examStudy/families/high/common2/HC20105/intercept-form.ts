@@ -9,7 +9,7 @@
  */
 import { seat, signSafe } from "../../more";
 import { spec, type Wrong } from "../../spec";
-import { close, denOf, ft, num, pick, planeKey, whole, wr } from "./kit";
+import { close, denOf, ft, num, pick, planeKey, side, survivors, whole, wr } from "./kit";
 
 const KEY = "intercept-form";
 /** x절편 a, y절편 b, 지나는 점의 아는 좌표 t, 묻는 것(0: y좌표 · 1: x좌표) */
@@ -44,8 +44,9 @@ function slips(...[a, b, t, ask]: Args) {
         again: b * (1 + t / a),
       },
       {
+        // 기울기 −(y절편)/(x절편) = −b/a 의 분자와 분모를 바꾸면 −a/b (첫 묶음 검토 1: «x절편을 y절편으로 나누어»는 a/b 라 부호가 반대였다)
         v: b - (a / b) * t,
-        why: `두 절편으로 기울기를 구할 때 $x$절편을 $y$절편으로 나누어 $${ft(-a / b)}$로 놓았다.`,
+        why: `두 절편으로 구한 기울기 $${ft(-b / a)}$의 분자와 분모를 바꾸어 기울기를 $${ft(-a / b)}$로 놓았다.`,
         again: b + (-a / b) * t,
       },
       {
@@ -72,7 +73,7 @@ function slips(...[a, b, t, ask]: Args) {
     },
     {
       v: ((b - t) * b) / a,
-      why: `두 절편으로 기울기를 구할 때 $x$절편을 $y$절편으로 나누어 $${ft(-a / b)}$로 놓았다.`,
+      why: `두 절편으로 구한 기울기 $${ft(-b / a)}$의 분자와 분모를 바꾸어 기울기를 $${ft(-a / b)}$로 놓았다.`,
       again: (t - b) / (-a / b),
     },
     {
@@ -102,9 +103,39 @@ const keyOf = (...[a, b, t, ask]: Args) => {
       [0, b],
       [p[0], p[1]],
     ],
-    { scale: true, orders: [[0, 1, 2]], tag: ask ? "x" : "y", swap: ask ? "y" : "x" },
+    // x ↔ y 를 맞바꾸면 x절편의 점이 y절편의 점이 되므로 두 절편의 점의 차례도 함께 바꾼다(첫 묶음 검토 4 — 2 와 9 가 같았다).
+    { scale: true, orders: [[0, 1, 2], [1, 0, 2]], tag: ask ? "x" : "y", swap: ask ? "y" : "x" },
   )}`;
 };
+/** 아는 좌표가 그 절편의 부호만 바꾼 수인 꼴: 우변이 늘 2 이고 답이 다른 절편의 2배가 된다(첫 묶음 검토 5 — 두 문항까지) */
+const mirrored = (...[a, b, t, ask]: Args) => t === -(ask === 0 ? a : b);
+/** 방향만 보고 지울 때 답일 수 있는 값: 두 절편의 점 (0, b) → (a, 0) 을 잇는 매개변수의 칸이 같다 */
+const keepOf =
+  (...[a, b, t, ask]: Args) =>
+  (v: number) =>
+    ask === 0 ? side(1 - v / b) === side(t / a) : side(v / a) === side(1 - t / b);
+function build(...[a, b, t, ask]: Args) {
+  const k = answerOf(a, b, t, ask);
+  const wrong: Wrong[] = distinct(a, b, t, ask).map((s) => [ft(s.v), s.why]);
+  const put =
+    ask === 0
+      ? `$x=${ft(t)}$, $y=k$를 넣으면 $${over("k", b)}=1-${wr(t / a)}=${ft(1 - t / a)}$이므로 $k=${ft(k)}$이다.`
+      : `$x=k$, $y=${ft(t)}$를 넣으면 $${over("k", a)}=1-${wr(t / b)}=${ft(1 - t / b)}$이므로 $k=${ft(k)}$이다.`;
+  return signSafe(
+    {
+      branch: ask === 0 ? "y좌표를 구함" : "x좌표를 구함",
+      form: ask,
+      slots: [a, b, t],
+      answer: `$${ft(k)}$`,
+      steps: [
+        `$x$절편이 $${ft(a)}$이고 $y$절편이 $${ft(b)}$인 직선의 방정식은 $${form(a, b)}$이다.`,
+        put,
+      ],
+      wrong,
+    },
+    seat([a, b, t, ask]),
+  );
+}
 
 export const interceptForm = spec<Args>({
   key: KEY,
@@ -143,11 +174,13 @@ export const interceptForm = spec<Args>({
         (!whole(k) && "k 가 정수가 아니다") ||
         (close(k, 0) && "점이 축 위에 있다") ||
         (Math.abs(k) > 12 && "k 가 크다") ||
-        (distinct(...args).length < 4 && "서로 다른 오답이 넷이 안 된다")
+        (distinct(...args).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+        // 보기 규칙 가: 직선이 가는 쪽만 보고 지워도 정답을 포함해 둘 이상이 남는다(첫 묶음 검토 11).
+        (survivors(build(...args), keepOf(...args)) < 2 && "방향만 보면 정답 하나가 남는다")
       );
     },
     twin: keyOf,
-    same: (...a) => [keyOf(...a)],
+    same: (...a) => [keyOf(...a), ...(mirrored(...a) ? [`Dneg:${a[3]}`] : [])],
     count: 10,
     audit(...args) {
       const [a, b, t, ask] = args;
@@ -161,28 +194,7 @@ export const interceptForm = spec<Args>({
       return false;
     },
   },
-  make(a, b, t, ask) {
-    const k = answerOf(a, b, t, ask);
-    const wrong: Wrong[] = distinct(a, b, t, ask).map((s) => [ft(s.v), s.why]);
-    const put =
-      ask === 0
-        ? `$x=${ft(t)}$, $y=k$를 넣으면 $${over("k", b)}=1-${wr(t / a)}=${ft(1 - t / a)}$이므로 $k=${ft(k)}$이다.`
-        : `$x=k$, $y=${ft(t)}$를 넣으면 $${over("k", a)}=1-${wr(t / b)}=${ft(1 - t / b)}$이므로 $k=${ft(k)}$이다.`;
-    return signSafe(
-      {
-        branch: ask === 0 ? "y좌표를 구함" : "x좌표를 구함",
-        form: ask,
-        slots: [a, b, t],
-        answer: `$${ft(k)}$`,
-        steps: [
-          `$x$절편이 $${ft(a)}$이고 $y$절편이 $${ft(b)}$인 직선의 방정식은 $${form(a, b)}$이다.`,
-          put,
-        ],
-        wrong,
-      },
-      seat([a, b, t, ask]),
-    );
-  },
+  make: build,
   check([sa, sb, st], ask) {
     const [a, b, t] = [num(sa), num(sb), num(st)];
     if (close(a, 0) || close(b, 0)) throw Error("절편이 0 입니다.");
