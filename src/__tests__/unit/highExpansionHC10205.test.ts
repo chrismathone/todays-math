@@ -24,21 +24,21 @@ const v1 = drafts(highItemFamilies());
 const wide = drafts(highExpansionFamilies());
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const CELLS = {
-  "기본 객관식": 15,
+  "기본 객관식": 18,
   "기본 단답형": 20,
   "기본 서술형": 20,
-  "응용 객관식": 19,
+  "응용 객관식": 24,
   "응용 단답형": 18,
   "응용 서술형": 15,
   "심화하 객관식": 10,
-  "심화하 단답형": 13,
-  "심화하 서술형": 10,
-  "심화중 객관식": 10,
+  "심화하 단답형": 18,
+  "심화하 서술형": 15,
+  "심화중 객관식": 16,
   "심화중 단답형": 20,
-  "심화중 서술형": 14,
+  "심화중 서술형": 24,
   "심화상 객관식": 10,
-  "심화상 단답형": 15,
-  "심화상 서술형": 10,
+  "심화상 단답형": 20,
+  "심화상 서술형": 15,
 };
 const noteOf = (f: (typeof wide)[number]["f"], v: number) =>
   [...f.high.notes.values()][v];
@@ -157,6 +157,107 @@ const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
       [/^\$\\sqrt\{-\d+\}\$을 한 번 많게/, () => pow(z, n + 1)],
     ];
   },
+  "root-number-times-conjugate~2": (content) => {
+    const m =
+      /\$z=\\sqrt\{(-?\d+)\}\\sqrt\{(-?\d+)\}([+-]\d*)\\sqrt\{(-\d+)\}\$/.exec(
+        content,
+      )!;
+    const [a, b, k, e] = [Number(m[1]), Number(m[2]), coef(m[3]), Number(m[4])];
+    const A = mul(sqrtc(a), sqrtc(b));
+    const D = sc(k, sqrtc(e));
+    const z = add(A, D);
+    const norm = (w: C): C => [w[0] * w[0] + w[1] * w[1], 0];
+    const t = outside(-e);
+    return [
+      [/^\$i\^2=-1\$을 쓰지 않아/, () => sc(-1, norm(z))],
+      [/^허수부분의 두 항을 하나로/, () => add(norm(A), norm(D))],
+      [/^한 수만 음수인 곱에도/, () => norm(add(sc(-1, sqrtc(a * b)), D))],
+      [
+        /^근호 안의 제곱인 인수를 꺼낼 때/,
+        () => norm(add(A, sc(k * t, sqrtc(e)))),
+      ],
+      [/^허수부분의 제곱을 더하지 않고 뺐다/, () => [z[0] ** 2 - z[1] ** 2, 0]],
+      [
+        /^\$\\sqrt\{-\d+\}\$ 앞의 수를 제곱하지 않았다/,
+        () => [z[0] ** 2 + Math.abs(k) * (z[1] / k) ** 2, 0],
+      ],
+      [
+        /^\$\(\\sqrt\{\d+\}\)\^2\$을/,
+        () => [z[0] ** 2 + z[1] ** 2 * (-e / (t * t)), 0],
+      ],
+    ];
+  },
+  "sums-from-signs-and-product~2": (content) => {
+    const form = content.includes("dfrac") ? 1 : 0;
+    const v = Number(/ab=(-?\d+)\$/.exec(content)![1]);
+    const N = Math.abs(v);
+    const signs = (ok: (a: number, b: number) => boolean) => {
+      const out: number[] = [];
+      for (let a = -N; a <= N; a++)
+        for (let b = -N; b <= N; b++)
+          if (a * b === v && ok(a, b)) out.push(form ? a - b : a + b);
+      return out;
+    };
+    const right = (a: number, b: number) =>
+      form ? a > 0 && b < 0 : a < 0 && b < 0;
+    const ordered = signs(right);
+    const values = [...new Set(ordered)];
+    const sum = (xs: number[]) => xs.reduce((p, q) => p + q, 0);
+    const t = sum(values);
+    const near = values.reduce((p, q) => (Math.abs(q) < Math.abs(p) ? q : p));
+    const withOne = values.find((x) => Math.abs(x) === N + 1)!;
+    return [
+      [
+        /^두 수의 부호를 반대로/,
+        () => [
+          sum([...new Set(signs((a, b) => !right(a, b) && right(-a, -b)))]),
+          0,
+        ],
+      ],
+      [/^약수의 쌍 가운데 하나를/, () => [t - near, 0]],
+      [/^1이 들어 있는 약수의 쌍을|^\$1\$이 들어 있는/, () => [t - withOne, 0]],
+      [/^순서를 바꾼 쌍의 값을 두 번/, () => [sum(ordered), 0]],
+      [/^\$1\$과 \$\d+\$의 쌍만/, () => [withOne, 0]],
+    ];
+  },
+  "zero-cases-in-product-rule~2": (content) => {
+    const m =
+      /\$\\sqrt\{([^{}]+)\}\\sqrt\{([^{}]+)\}=.*절댓값이 \$(\d+)\$ 이하/.exec(
+        content,
+      )!;
+    const lin = (s: string) => {
+      const x = /^x([+-]\d+)$/.exec(s);
+      if (x) return (v: number) => v + Number(x[1]);
+      const c = /^(-?\d+)-x$/.exec(s)!;
+      return (v: number) => Number(c[1]) - v;
+    };
+    const [f, g, N] = [lin(m[1]), lin(m[2]), Number(m[3])];
+    const count = (ok: (p: number, q: number) => boolean) =>
+      Array.from({ length: 2 * N + 1 }, (_, j) => j - N).filter((x) =>
+        ok(f(x), g(x)),
+      ).length;
+    const holds = (p: number, q: number) =>
+      (p < 0 && q < 0) || p === 0 || q === 0;
+    return [
+      [
+        /^떨어져 있는 정수 하나를/,
+        () => [count((p, q) => p <= 0 && q <= 0), 0],
+      ],
+      [
+        /^값이 \$?0\$?이 되는 두 정수를/,
+        () => [count((p, q) => p < 0 && q < 0), 0],
+      ],
+      [
+        /^두 식이 모두 양수일 때에도/,
+        () => [count((p, q) => holds(p, q) || (p > 0 && q > 0)), 0],
+      ],
+      [
+        /^한 식만 음수일 때에도/,
+        () => [count((p, q) => holds(p, q) || p * q < 0), 0],
+      ],
+      [/^부호의 조건을 살피지 않고/, () => [2 * N + 1, 0]],
+    ];
+  },
 };
 const close = (a: C, b: C) =>
   Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
@@ -243,7 +344,8 @@ describe("HC10205 확장 판", () => {
   it("검토(2026-12-24)가 찾은 글의 흠이 다시 나지 않는다", () => {
     const bad: string[] = [];
     const rules: [string, RegExp][] = [
-      ["양수의 제곱근을 i로", /제곱근을 각각 \$i\$로/],
+      // 두 수가 모두 음수인 곱(prove-sign-rule-then-use)의 «두 제곱근을 각각 i로»는 맞는 말이다.
+      ["양수의 제곱근을 i로", /앞의 식은 제곱근을 각각 \$i\$로/],
       ["x=0이 빠진 부호 판단", /순허수이다\. \$x\$가 음수이면/],
       ["작은 줄임표", /1\+2\+(?:3\+)?\\cdots\+[1-4](?!\d)/],
       ["두 수의 범위", /\$(\d+)\$부터 \$(\d+)\$까지일 때/],

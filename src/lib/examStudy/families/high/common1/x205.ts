@@ -81,6 +81,126 @@ const QUOTIENT_PAIRS: readonly (readonly [number, number])[] =
         ] as [number, number][],
     ),
   ).filter(([a]) => Math.abs(a) <= 98);
+/** n개를 고르는 모든 경우 */
+const choose = <T>(list: readonly T[], n: number): T[][] =>
+  n === 0
+    ? [[]]
+    : list.flatMap((v, i) =>
+        choose(list.slice(i + 1), n - 1).map((rest) => [v, ...rest]),
+      );
+
+/** 값이 정해진 식을 고르는 문항의 보기 */
+type Form = readonly ["곱" | "몫", number, number];
+const formValue = ([k, a, b]: Form) => (k === "곱" ? mulZ(a, b) : divZ(a, b));
+/** 보기의 꼴: 곱은 두 수의 순서를 따지지 않는다. */
+const formKind = ([k, a, b]: Form) =>
+  k === "곱"
+    ? `곱${[Math.sign(a), Math.sign(b)].sort().join("")}`
+    : `몫${Math.sign(a)}${Math.sign(b)}`;
+
+/** z=√a√b+k√e의 zz̄와 실제로 잘못 풀어 본 값 */
+const conj = (a: number, b: number, k: number, e: number) => {
+  const A = mulZ(a, b);
+  const [t, m] = pull(-e);
+  if (A[1]) {
+    const [A1, c] = [A[1], k * t];
+    const P = A1 + c;
+    return {
+      v: P * P,
+      list: [
+        [-P * P, "$i^2=-1$을 쓰지 않아 $z\\overline{z}$의 부호를 반대로 썼다."],
+        [
+          A1 * A1 + c * c,
+          "허수부분의 두 항을 하나로 모으지 않고 각각 제곱하여 더했다.",
+        ],
+        [
+          (A1 - c) ** 2,
+          "한 수만 음수인 곱에도 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$를 썼다.",
+        ],
+        [
+          (A1 + k * t * t) ** 2,
+          "근호 안의 제곱인 인수를 꺼낼 때 그 제곱근 대신 제곱인 수를 그대로 꺼냈다.",
+        ],
+      ] as Wrong[],
+    };
+  }
+  const r = A[0];
+  const sq = k * k * t * t * m;
+  return {
+    v: r * r + sq,
+    list: [
+      [r * r - sq, "허수부분의 제곱을 더하지 않고 뺐다."],
+      [
+        r * r + Math.abs(k) * t * t * m,
+        `$\\sqrt{${e}}$ 앞의 수를 제곱하지 않았다.`,
+      ],
+      [
+        r * r + k * k * t * t * m * m,
+        `$(\\sqrt{${m}})^2$을 $${m * m}$으로 계산했다.`,
+      ],
+      [
+        r * r + k * k * t ** 4 * m,
+        "근호 안의 제곱인 인수를 꺼낼 때 그 제곱근 대신 제곱인 수를 그대로 꺼냈다.",
+      ],
+    ] as Wrong[],
+  };
+};
+
+/** 곱의 등식을 만족하고 절댓값이 N 이하인 정수의 개수와 실제로 잘못 세어 본 값 */
+const zeroCount = (form: number, a: number, b: number, N: number) => {
+  const run = form ? N - b + 1 : a + N + 1;
+  const v = run + 1;
+  const pos = form ? a + N : N - b;
+  const mid = b - a - 1;
+  const [lone, zeros, both, one, all]: Wrong[] = [
+    [v - 1, "떨어져 있는 정수 하나를 빠뜨렸다."],
+    [v - 2, "값이 0이 되는 두 정수를 모두 빠뜨렸다."],
+    [v + pos, "두 식이 모두 양수일 때에도 등식이 성립한다고 보았다."],
+    [v + mid, "한 식만 음수일 때에도 등식이 성립한다고 보았다."],
+    [2 * N + 1, "부호의 조건을 살피지 않고 모든 정수를 세었다."],
+  ];
+  // 실제로 잘못 센 값은 정답보다 작은 것이 둘뿐이라, 정답 자리가 ②와 ③으로 갈리게 두 묶음을 번갈아 쓴다.
+  return {
+    run,
+    pos,
+    v,
+    list: (a + b + N) % 2 ? [lone, both, one, all] : [lone, zeros, both, all],
+  };
+};
+
+/** 곱이 N인 두 자연수의 쌍(작은 수가 앞) */
+const factorPairs = (N: number) =>
+  span(1, N)
+    .filter((d) => N % d === 0 && d * d <= N)
+    .map((d) => [d, N / d] as const);
+
+/** 부호와 곱이 주어진 두 정수의 합(차)의 모든 값의 합과 실제로 잘못 풀어 본 값 */
+const signSums = (form: number, v: number) => {
+  const N = Math.abs(v);
+  const values = factorPairs(N).map(([a, b]) => (form ? 1 : -1) * (a + b));
+  const t = values.reduce((p, q) => p + q, 0);
+  const [v0, last] = [values[0], values[values.length - 1]];
+  const [flip, drop, one, twice, only]: Wrong[] = [
+    [-t, "두 수의 부호를 반대로 정했다."],
+    [t - last, "약수의 쌍 가운데 하나를 빠뜨렸다."],
+    [t - v0, "1이 들어 있는 약수의 쌍을 빠뜨렸다."],
+    [2 * t, "순서를 바꾼 쌍의 값을 두 번 더했다."],
+    [v0, `$1$과 $${N}$의 쌍만 생각했다.`],
+  ];
+  // 두 번 더한 값만 정답과 다른 쪽에 있어, 이 값을 넣은 묶음과 뺀 묶음을 번갈아 써서 정답 자리를 고르게 한다.
+  return {
+    t,
+    list: N % 2 ? [flip, drop, one, only] : [flip, drop, one, twice],
+  };
+};
+
+/** m+n+√(mn)=k인 두 자연수 m ≥ n이 있는가 */
+const rootPairs = (k: number) =>
+  span(1, Math.floor(k / 3)).filter((r) => {
+    const d2 = (k - 3 * r) * (k + r);
+    const d = Math.round(Math.sqrt(d2));
+    return d * d === d2;
+  });
 
 export const x205: HighExpansion = {
   lesson: "HC10205",
@@ -296,8 +416,131 @@ export const x205: HighExpansion = {
       },
       count: 5,
     }),
+    "expression-with-given-value": more<[Form, Form, Form, Form, Form]>({
+      domain:
+        "값의 절댓값 k는 2~9, 곱은 절댓값의 곱이 k²인 두 수, 몫은 k²w와 w(w는 2, 3, 5)에 부호를 붙인 여덟 식 가운데 정답 하나와 값이 다른 넷",
+      when: "정답과 값이 같은 보기가 없다. 보기마다 근호 안의 부호가 달라 값이 실수인지 순허수인지와 그 부호를 가려야 한다.",
+      branch: "두 제곱근의 곱 / 두 제곱근의 몫",
+      load: "근호 안의 절댓값 98 이하",
+      each: () => {
+        const out: [Form, Form, Form, Form, Form][] = [];
+        for (const k of span(2, 9))
+          // √1은 쓰지 않는다.
+          for (const x of span(2, k).filter((x) => (k * k) % x === 0))
+            for (const w of [2, 3, 5]) {
+              const [y, u] = [(k * k) / x, k * k * w];
+              if (y > 81 || u > 98) continue;
+              const all: Form[] = [
+                ["곱", -x, -y],
+                ["곱", x, y],
+                ["곱", -x, y],
+                ["곱", x, -y],
+                ["몫", -u, -w],
+                ["몫", u, -w],
+                ["몫", -u, w],
+                ["몫", u, w],
+              ];
+              for (const right of all) {
+                const v = zt(formValue(right));
+                const rest = all.filter((f) => zt(formValue(f)) !== v);
+                // 꼴이 같은 보기(√-7√7과 √7√-7)를 둘 두지 않는다.
+                for (const [p, q, r, s] of choose(rest, 4))
+                  if (new Set([right, p, q, r, s].map(formKind)).size === 5)
+                    out.push([right, p, q, r, s]);
+              }
+            }
+        return spread(out, "expression-with-given-value");
+      },
+      // 수가 달라도 정답의 꼴과 나머지 넷의 꼴(근호 안의 부호)이 같으면 같은 판단이다.
+      twin: (...forms) =>
+        [
+          formKind(forms[0]),
+          forms.slice(1).map(formKind).sort().join("/"),
+        ].join(","),
+      // 양수를 음수의 제곱근으로 나누는 보기가 없으면 «1/i=-i»를 쓰지 않는다.
+      patch: (item: HighCase, ...forms: Form[]) =>
+        noInv(
+          item,
+          forms.some(([k, a, b]) => k === "몫" && a > 0 && b < 0),
+        ),
+      // 발문에는 값 하나만 보이므로 값이 서로의 배수이면 같은 발문으로 본다(`Taken`). 공개한 다섯 값의 배수를 피하면
+      // 갈래의 상한 안에서 셋까지다.
+      count: 3,
+    }),
 
     /* ── 응용 ── */
+    "root-number-times-conjugate": more<
+      [number, number, number, number, number]
+    >({
+      domain:
+        "√a√b는 곱의 절댓값이 제곱수인 두 수, 뒤의 항은 k√e(z가 순허수이면 e=-t², 아니면 e=-t²m, t는 2~5, k는 ±1~3)",
+      when: "zz̄가 0이 아니고, 실제로 잘못 풀어 본 네 값이 서로 다르며 정답과도 다르다.",
+      branch: "z가 순허수 / 두 부분이 모두 0이 아님",
+      load: "근호 안의 절댓값 63 이하",
+      each: () =>
+        spread(
+          [
+            ...grid(
+              PRODUCT_PAIRS.filter(([a, b]) => a < 0 && b < 0),
+              [-3, -2, 2, 3],
+              [2, 3],
+              [2, 3, 5, 6, 7, 10, 11],
+            )
+              .filter(([, , t, m]) => t * t * m <= 50)
+              .map(
+                ([[a, b], k, t, m]) =>
+                  [a, b, k, -t * t * m, 0] as [
+                    number,
+                    number,
+                    number,
+                    number,
+                    number,
+                  ],
+              ),
+            ...grid(
+              PRODUCT_PAIRS.filter(([a, b]) => a < 0 !== b < 0),
+              [-3, -2, -1, 1, 2, 3],
+              span(2, 5),
+            ).map(
+              ([[a, b], k, t]) =>
+                [a, b, k, -t * t, 0] as [
+                  number,
+                  number,
+                  number,
+                  number,
+                  number,
+                ],
+            ),
+          ],
+          "root-number-times-conjugate",
+        ),
+      test: (a, b, k, e) => {
+        const { v, list } = conj(a, b, k, e);
+        return (
+          (v === 0 && "값이 0") ||
+          (list.some(([w]) => w === 0) && "오답이 0") ||
+          (new Set([v, ...list.map(([w]) => w)]).size < 5 && "오답이 겹침")
+        );
+      },
+      // 두 부분을 같은 수배 한 z는 zz̄가 제곱수배만 다르다.
+      twin: (a, b, k, e) => {
+        const A = mulZ(a, b);
+        const [t, m] = pull(-e);
+        if (A[1]) {
+          const g = gcd(A[1], k * t);
+          return [1, A[1] / g, (k * t) / g].join(",");
+        }
+        const c = Math.abs(k * t);
+        const g = gcd(A[0], c);
+        return [0, A[0] / g, c / g, m].join(",");
+      },
+      // 공개 판의 «잘못 계산했다»와 이웃한 값 대신 실제로 잘못 풀어 본 값으로 오답을 짓는다.
+      patch: (item: HighCase, a: number, b: number, k: number, e: number) => ({
+        ...item,
+        wrong: conj(a, b, k, e).list,
+      }),
+      count: 5,
+    }),
     "product-quotient-and-multiple": more<
       [number, number, number, number, number, number]
     >({
@@ -539,6 +782,79 @@ export const x205: HighExpansion = {
       twin: (vs) => [vs.length, vs.filter((v) => v < 0).length].join(","),
       count: 3,
     }),
+    "constant-from-root-condition": more<[number, number, number]>({
+      domain: "두 일차식 x-a, x-b(a, b는 0이 아닌 -9~9), 몫의 등식이면 a < b",
+      when: "등식이 성립하는 x가 넷 이상 있어 식의 값이 일정함을 확인할 수 있다(몫의 등식이면 b-a가 2 이상).",
+      branch: "앞의 식만 0 이상 / 두 식이 모두 음수",
+      load: "상수항의 절댓값 9 이하",
+      each: () =>
+        spread(
+          grid([0, 1], span(-9, 9), span(-9, 9)).filter(
+            ([f, a, b]) => a && b && a !== b && (f === 1 || b - a >= 2),
+          ),
+          "constant-from-root-condition",
+        ),
+      // 두 일차식을 함께 옮긴 조건은 같은 판단이고 값만 같다. 값(두 상수항의 차)이 같으면 같은 문항으로 본다.
+      twin: (form, a, b) => [form, form ? a - b : b - a].join(","),
+      count: 5,
+    }),
+    "real-unknowns-with-root-values": more<
+      [number, number, number, number, number, number, number]
+    >({
+      domain:
+        "x의 계수는 두 음수의 제곱근의 곱과 √(-t²)(t는 2~4), y의 계수는 몫의 절댓값이 정수의 제곱인 두 수, x · y는 ±1~3",
+      when: "우변이 0이 아니다. 한 부분의 식에 x만 남아 차례로 풀린다.",
+      branch: "y의 계수가 순허수 / y의 계수가 실수",
+      load: "근호 안의 절댓값 98 이하",
+      each: () =>
+        spread(
+          grid(
+            PRODUCT_PAIRS.filter(([a, b]) => a < 0 && b < 0),
+            span(2, 4),
+            QUOTIENT_PAIRS,
+            [-3, -2, -1, 1, 2, 3],
+            [-3, -2, -1, 1, 2, 3],
+          ).map(
+            ([[a, b], t, [d, e], x, y]) =>
+              [a, b, -t * t, d, e, x, y] as [
+                number,
+                number,
+                number,
+                number,
+                number,
+                number,
+                number,
+              ],
+          ),
+          "real-unknowns-with-root-values",
+        ),
+      test: (a, b, c, d, e, x, y) => {
+        const A = zadd(mulZ(a, b), [0, integer(pull(-c))]);
+        const B = divZ(d, e);
+        const T = zadd([x * A[0], x * A[1]], [y * B[0], y * B[1]]);
+        return zt(T) === "0" && "우변이 0";
+      },
+      // 두 계수가 같으면 x, y만 다른 같은 연립방정식이다.
+      twin: (a, b, c, d, e) => [zt(mulZ(a, b)), c, zt(divZ(d, e))].join(","),
+      // 분자와 분모의 부호에 따라 «부호를 바꾸지 않았다»가 맞는 오류인지가 갈린다. 양수를 음수의 제곱근으로 나누는
+      // 몫이 아니면 «1/i=-i»를 쓰지 않고, 기준 3의 오류를 그 몫에서 실제로 하는 실수로 바꾼다.
+      patch: (item: HighCase, ...args: number[]) => {
+        const [d, e] = [args[3], args[4]];
+        const flip = d > 0 && e < 0;
+        const fixed = noInv(item, flip);
+        return flip
+          ? fixed
+          : remark(
+              fixed,
+              2,
+              3,
+              d < 0 && e < 0
+                ? "분자와 분모가 모두 음수인데 곱처럼 부호를 바꾸었다."
+                : "분모가 양수인데도 부호를 바꾸었다.",
+            );
+      },
+      count: 5,
+    }),
 
     /* ── 심화중 ── */
     "square-of-root-and-root-of-square": more<[number, number, number]>({
@@ -590,6 +906,143 @@ export const x205: HighExpansion = {
       twin: (p, m) => [p, m].join(","),
       count: 5,
     }),
+    "zero-cases-in-product-rule": more<
+      [number, number, number, number, number]
+    >({
+      domain:
+        "두 일차식 x-a, x-b 또는 a-x, b-x(a < b, 0이 아닌 -9~9), 절댓값의 상한 N은 5~12",
+      when: "b-a가 2 이상이라 떨어져 있는 해가 있고, 두 식이 모두 양수인 정수도 범위 안에 있다. 오답은 실제로 잘못 세어 본 값이다.",
+      branch: "x의 계수가 양수 / x의 계수가 음수",
+      load: "N 12 이하",
+      each: () =>
+        spread(
+          grid([0, 1], span(-9, 9), span(-9, 9), span(5, 12))
+            .filter(([, a, b, N]) => a && b && b - a >= 2 && a >= -N && b <= N)
+            .map(
+              ([f, a, b, N]) =>
+                [f, a, b, N, 0] as [number, number, number, number, number],
+            ),
+          "zero-cases-in-product-rule",
+        ),
+      test: (form, a, b, N) => {
+        const { run, pos } = zeroCount(form, a, b, N);
+        return (
+          (run < 2 && "범위의 정수가 하나") || (pos < 1 && "양수인 정수가 없음")
+        );
+      },
+      twin: (form, a, b, N) => [form, zeroCount(form, a, b, N).v].join(","),
+      // 공개 판의 «끝의 정수를 하나 더 세었다»와 이웃한 값 대신 부호가 다른 경우를 넣어 센 값을 쓴다.
+      patch: (
+        item: HighCase,
+        form: number,
+        a: number,
+        b: number,
+        N: number,
+      ) => ({
+        ...item,
+        wrong: zeroCount(form, a, b, N).list,
+      }),
+      // 실제로 잘못 센 값으로는 정답 자리가 ②와 ③ 두 곳뿐이라(정답보다 작게 잘못 세는 길이 둘) 셋 이상 넣지
+      // 않는다. 공개한 판의 «x의 계수가 양수»가 셋이라 갈래의 상한(절반) 안에서는 하나다.
+      count: 1,
+    }),
+    "sums-from-signs-and-product": more<[number, number, number]>({
+      domain: "|ab|는 약수의 쌍이 둘 이상이고 제곱수가 아닌 6~60",
+      when: "부호를 반대로 정한 값 · 쌍을 하나 빠뜨린 값 · 두 번 더한 값이 서로 다르고 정답과도 다르다.",
+      branch: "a와 b가 모두 음수 / a가 양수이고 b가 음수",
+      load: "|ab| 60 이하",
+      each: () =>
+        spread(
+          grid([0, 1], span(6, 60))
+            .filter(([, N]) => !isSquare(N) && factorPairs(N).length >= 2)
+            .map(
+              ([f, N]) =>
+                [f, f ? -N : N, f ? 3 : 1] as [number, number, number],
+            ),
+          "sums-from-signs-and-product",
+        ),
+      test: (form, v) => {
+        const { t, list } = signSums(form, v);
+        return new Set([t, ...list.map(([w]) => w)]).size < 5 && "오답이 겹침";
+      },
+      twin: (form, v) => [form, v].join(","),
+      // 공개 판은 정답 자리를 이웃한 값으로 맞추었다. 늘린 판은 실제로 잘못 풀어 본 값만 쓴다.
+      patch: (item: HighCase, form: number, v: number) => ({
+        ...item,
+        wrong: signSums(form, v).list,
+      }),
+      count: 5,
+    }),
+    "prove-sign-rule-then-use": more<[number, number[]]>({
+      domain:
+        "곱: -mx², -my²(m은 2, 3, 5, 6, 7, x < y는 서로소) · 몫: mp², -mq², -m(p, q는 1~5), 근호 안의 절댓값 100 이하",
+      when: "두 제곱근의 곱이나 두 분수의 값이 정수이거나 순허수이다.",
+      branch: "두 음수의 곱 / 양수를 음수로 나눈 몫",
+      load: "근호 안의 절댓값 100 이하",
+      each: () =>
+        spread(
+          [
+            ...grid(SQUAREFREE, span(1, 4), span(1, 5))
+              .filter(
+                ([m, x, y]) => x < y && gcd(x, y) === 1 && m * y * y <= 100,
+              )
+              .map(
+                ([m, x, y]) =>
+                  [0, [-m * x * x, -m * y * y]] as [number, number[]],
+              ),
+            // 몫이 1이나 ±i인 분수는 성질을 쓸 자리가 없어 p, q는 2 이상이다.
+            ...grid(SQUAREFREE, span(2, 5), span(2, 5))
+              .filter(([m, p, q]) => m * p * p <= 100 && m * q * q <= 100)
+              .map(
+                ([m, p, q]) =>
+                  [1, [m * p * p, -m * q * q, -m]] as [number, number[]],
+              ),
+          ],
+          "prove-sign-rule-then-use",
+        ),
+      // 근호 안의 수를 같은 수배 하면 같은 계산이다. 곱은 두 수의 비로, 몫은 두 분수의 값으로 짓는다.
+      twin: (form, vs) => {
+        if (form) {
+          const d = Math.abs(vs[2]);
+          return [1, vs[0] / d, -vs[1] / d].join(",");
+        }
+        const g = gcd(vs[0], vs[1]);
+        return [0, vs[0] / g, vs[1] / g].join(",");
+      },
+      count: 5,
+    }),
+    "real-or-imaginary-with-roots": more<
+      [number, number, number, number, 1 | -1]
+    >({
+      domain:
+        "√(-p²m), √(-q²m)(p, q는 1~3, m은 2, 3, 5, 6, 7), 앞의 수 c는 ±1~6, 두 제곱근의 부호가 같거나 다름",
+      when: "실수가 되는 x와 순허수가 되는 x가 서로 다른 정수이다.",
+      branch: "두 제곱근의 부호가 같음 / 두 제곱근의 부호가 다름",
+      load: "근호 안의 절댓값 63 이하",
+      each: () =>
+        spread(
+          grid(
+            span(1, 3),
+            span(1, 3),
+            SQUAREFREE,
+            [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6],
+            [1, -1] as const,
+          ).filter(([p, q, m, c, e]) => {
+            const [u, w] = [(-p * c) / (e * q), (e * p * q * m) / c];
+            return (
+              Number.isInteger(u) &&
+              Number.isInteger(w) &&
+              u !== w &&
+              Math.max(p, q) ** 2 * m <= 63
+            );
+          }),
+          "real-or-imaginary-with-roots",
+        ),
+      // 실수가 되는 x와 순허수가 되는 x가 같으면 같은 일차방정식 둘을 푸는 셈이다.
+      twin: (p, q, m, c, e) =>
+        [e, (-p * c) / (e * q), (e * p * q * m) / c].join(","),
+      count: 5,
+    }),
 
     /* ── 심화상 ── */
     "alternating-radicand-sequence": more<[number]>({
@@ -605,6 +1058,64 @@ export const x205: HighExpansion = {
       twin: (N) => String(N),
       patch: (item: HighCase) => ellipsis(item),
       count: 5,
+    }),
+    "values-over-square-root-choices": more<[number, number, number]>({
+      domain:
+        "z², w², u²는 -p², -q², -r²(1 ≤ p ≤ q ≤ r ≤ 6, 셋이 모두 같지 않고 최대공약수 1)",
+      when: "세 수의 크기가 정해지면 값이 정해진다.",
+      branch: "값이 겹치는 경우가 있음 / 네 값이 모두 다름",
+      load: "근호 안의 절댓값 36 이하",
+      each: () =>
+        spread(
+          grid(span(1, 6), span(1, 6), span(1, 6)).filter(
+            ([p, q, r]) =>
+              p <= q && q <= r && p !== r && gcd(gcd(p, q), r) === 1,
+          ),
+          "values-over-square-root-choices",
+        ),
+      // 셋을 같은 수배 하면 값이 제곱수배만 다르다(최대공약수 1만 쓴다).
+      twin: (p, q, r) => [p, q, r].join(","),
+      count: 5,
+    }),
+    "roots-from-sum-and-product": more<[number, number, number]>({
+      domain:
+        "xy=k²(k는 1~6), x+y=s(s는 -30 ~ -2k-1), 비의 합이면 s가 k의 배수",
+      when: "두 수가 서로 다른 음수이다.",
+      branch: "두 제곱근의 합 / 두 제곱근의 비의 합",
+      load: "|s| 30 이하",
+      each: () =>
+        spread(
+          grid([0, 1], span(1, 6), span(-30, -3))
+            .filter(([f, k, s]) => -s > 2 * k && (!f || s % k === 0))
+            .map(([f, k, s]) => [f, s, k * k] as [number, number, number]),
+          "roots-from-sum-and-product",
+        ),
+      // x, y를 같은 수배 하면 s와 k가 함께 그 수배가 된다. 두 수를 s와 k의 최대공약수로 나누어 짓는다.
+      twin: (form, s, p) => {
+        const k = Math.round(Math.sqrt(p));
+        const g = gcd(s, k);
+        return [form, s / g, k / g].join(",");
+      },
+      count: 5,
+    }),
+    "integer-pairs-with-root-equation": more<[number]>({
+      domain: "우변 -8 ~ -30",
+      when: "조건에 맞는 순서쌍이 하나 이상 있다.",
+      branch: "순서쌍이 하나 / 순서쌍이 여럿",
+      load: "우변의 절댓값 30 이하(확인할 r는 10개 이하)",
+      each: () =>
+        spread(
+          span(-30, -8).map((v) => [v] as [number]),
+          "integer-pairs-with-root-equation",
+        ),
+      // 3의 배수이면 r=k/3에서 «0=0²»이 해설에 남는다.
+      test: (v) =>
+        (rootPairs(-v).length === 0 && "순서쌍이 없음") ||
+        (v % 3 === 0 && "0의 제곱이 남음"),
+      twin: (v) => String(v),
+      // 공개한 판은 «순서쌍이 하나»가 다섯 가운데 넷이라 이미 갈래의 절반을 넘는다. 30 이하에서 순서쌍이 여럿인
+      // 우변은 3의 배수(-21)뿐이라 더할 수 있는 조건이 없다 — 늘리지 않는다(보고서에 적는다).
+      count: 0,
     }),
   },
   extra: x205Extra,
