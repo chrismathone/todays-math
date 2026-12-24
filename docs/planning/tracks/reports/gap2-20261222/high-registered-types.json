@@ -1298,6 +1298,15 @@
       "rpmMinor": "중복조합",
       "rpmType": "PS-033",
       "rpmTitle": "다항식 전개식의 서로 다른 항의 개수"
+    },
+    {
+      "key": "high-gap-20261222|지수방정식|AL-101",
+      "grade": "대수",
+      "unitSection": "지수방정식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "지수방정식",
+      "rpmType": "AL-101",
+      "rpmTitle": "지수방정식의 두 근의 역수가 지수에 있는 식의 값"
     }
   ]
 }

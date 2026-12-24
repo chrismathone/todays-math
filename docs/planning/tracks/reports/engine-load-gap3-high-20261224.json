@@ -1,0 +1,131 @@
+{
+  "runs": [
+    {
+      "label": "gap3-high-20261224",
+      "at": "2026-12-24T06:35:19.438Z",
+      "count": 20
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v0|단답형",
+      "problemId": "c40f9425-9df1-403c-b9ba-39bcc467c738",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v0|객관식",
+      "problemId": "9b20bb18-e7e0-420e-a763-60921089594c",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v1|단답형",
+      "problemId": "31a59dde-914e-4b09-9c4a-e6e48824edcb",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v1|객관식",
+      "problemId": "ca323b2a-e1e3-47bc-a1ad-52d0b143642a",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v2|단답형",
+      "problemId": "e727567e-e5c2-4894-b175-89f28b32a6b7",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v2|객관식",
+      "problemId": "95d1ca27-8a3e-4a20-b46d-856a601d9b12",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v3|단답형",
+      "problemId": "7343bd3c-b9eb-419d-913e-c7b5dacfc38b",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v3|객관식",
+      "problemId": "22600ddb-9f01-4961-8fa2-5a3c73ae7c61",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v4|단답형",
+      "problemId": "9ca7432a-25c5-4ec9-aadb-652dae90ffeb",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v4|객관식",
+      "problemId": "ac1faad9-520b-4af3-94e6-a8120bf3a0ed",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v5|단답형",
+      "problemId": "fd60a7d5-7fe4-48e8-810d-c41be68c89ea",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v5|객관식",
+      "problemId": "a1d115db-c8bc-42f2-b57b-0ba57c0e5e89",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v6|단답형",
+      "problemId": "e2ef60d0-5825-4001-b04d-3cef89c6bf7d",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v6|객관식",
+      "problemId": "6fda612d-824a-4f05-a1be-1ab44fcd93bb",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v7|단답형",
+      "problemId": "12beb5cb-d6d8-4fac-8ccd-580931365568",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v7|객관식",
+      "problemId": "a1425b61-a056-4c19-9640-e6abe8e89428",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v8|단답형",
+      "problemId": "b8fb4e6f-4664-471c-b5cb-8807d17b8223",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v8|객관식",
+      "problemId": "e9b72a1a-19e3-4235-abd4-c65f18d915ae",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v9|단답형",
+      "problemId": "6eb9993b-a7b9-4500-8540-3f1f6c1fdbb7",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    },
+    {
+      "externalId": "engine-high:high-gap-20261222|지수방정식|AL-101|s20261224|v9|객관식",
+      "problemId": "67f68562-c8ba-4711-a846-e66030305aec",
+      "origin": "고등 high-gap-20261222|지수방정식|AL-101 지수방정식의 두 근의 역수가 지수에 있는 식의 값",
+      "unitKey": "대수 / 지수방정식"
+    }
+  ]
+}
