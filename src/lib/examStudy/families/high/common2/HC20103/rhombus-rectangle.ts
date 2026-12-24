@@ -50,6 +50,8 @@ function bad(...[ax, ay, bx, by, dx, k, shape]: Args): string | false {
   if (cross === 0) return "세 꼭짓점이 한 직선 위에 있다";
   if (Math.abs(k) > 9 || C.some((t) => Math.abs(t) > 12)) return "좌표가 멀다";
   if (by === ay) return "직사각형의 식에서 k 가 지워진다";
+  // 재검토 2회차 3(86 · 88): 변 AB 가 축에 나란하면 직사각형의 변 AD 도 축에 나란해 k 가 A 의 y좌표 그대로 나온다.
+  if (bx === ax) return "변 AB 가 축에 나란하다";
   const rect = dist2(A, C) === dist2(B, D);
   const rhomb = dist2(A, B) === dist2(A, D);
   if (rect && rhomb) return "정사각형이다";
@@ -84,7 +86,7 @@ export const rhombusRectangle = spec<Args>({
   args: [],
   more: {
     domain: "A, B 의 좌표와 D 의 x좌표는 0 이 아닌 -6 ~ 6 의 정수, k 는 정수",
-    when: "세 꼭짓점이 한 직선 위에 있지 않다. 정사각형은 뺀다(두 조건이 한꺼번에 맞는다). 마름모는 이차방정식의 두 근 가운데 양수가 하나뿐이다.",
+    when: "세 꼭짓점이 한 직선 위에 있지 않다. 변 AB 가 축에 나란하지 않다(나란하면 k 가 A 의 y좌표 그대로 나온다 — 재검토 2회차 3). 정사각형은 뺀다(두 조건이 한꺼번에 맞는다). 마름모는 이차방정식의 두 근 가운데 양수가 하나뿐이다.",
     branch: "직사각형 / 마름모",
     load: "k 의 절댓값 9 이하, C 의 좌표의 절댓값 12 이하",
     each: () =>

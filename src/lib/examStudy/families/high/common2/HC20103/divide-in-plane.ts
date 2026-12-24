@@ -20,6 +20,7 @@ import {
   cut,
   drawnOf,
   figure,
+  shows,
   ft,
   gcd,
   latticePairs,
@@ -257,7 +258,10 @@ export const divideInPlane = spec<Args>({
     const [AX, AY, BX, BY, M, K] = v;
     need(M > 0 && K > 0 && (AX !== BX || AY !== BY), "내분이 아닙니다.");
     need(
-      g.names.includes("A") && g.names.includes("B") && g.marks.length === 2,
+      shows(g, [
+        { at: [AX, AY], name: "A" },
+        { at: [BX, BY], name: "B" },
+      ]),
       "그림에 두 점 A, B 가 없습니다.",
     );
     // 다른 길: A 에서 B 쪽으로 AB 의 m/(m+n) 만큼 간다.

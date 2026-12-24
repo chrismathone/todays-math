@@ -11,9 +11,9 @@
 import { int, need, res } from "../../check";
 import { withGraph } from "../../graph";
 import { sgn } from "../../mp";
-import { plot } from "../../plot";
+import type { Pt } from "../../plot";
 import { spec } from "../../spec";
-import { pick, roomy } from "./kit";
+import { drawnOf, figure, pick, roomy, shows } from "./kit";
 
 const KEY = "endpoint-from-division";
 type Args = [
@@ -54,22 +54,22 @@ const keyOf = (
   const [u, v] = [dx / g, dy / g].sort((s, t) => s - t);
   return `end:${m}:${k}:${u}:${v}`;
 };
+/** 그림의 재료(kit 의 그림 규칙을 따른다 — 점선 · 이름표) */
+const drawing = (ax: number, ay: number, px: number, py: number) => ({
+  dots: [
+    { at: [ax, ay] as Pt, name: "A" },
+    { at: [px, py] as Pt, name: "P" },
+  ],
+  lines: [
+    [
+      [ax, ay],
+      [px, py],
+    ] as [Pt, Pt],
+  ],
+  given: true,
+});
 const figureOf = (ax: number, ay: number, px: number, py: number) =>
-  plot({
-    equal: true,
-    x: [ax, px],
-    y: [ay, py],
-    dots: [
-      { at: [ax, ay], name: "A", guide: "xy" },
-      { at: [px, py], name: "P", guide: "xy" },
-    ],
-    lines: [
-      [
-        [ax, ay],
-        [px, py],
-      ],
-    ],
-  });
+  figure(drawing(ax, ay, px, py));
 
 export const endpointFromDivision = spec<Args>({
   key: KEY,
@@ -168,7 +168,7 @@ export const endpointFromDivision = spec<Args>({
     const [M, K] = form === 1 ? [1, 1] : [v[4], v[5]];
     need(M > 0 && K > 0, "내분이 아닙니다.");
     need(
-      g.names.includes("A") && g.names.includes("P") && g.marks.length === 2,
+      shows(g, drawing(AX, AY, PX, PY).dots),
       "그림에 두 점 A, P 가 없습니다.",
     );
     // 다른 길: B = P + (P-A)×n/m (A 에서 P 까지가 m 칸, P 에서 B 까지가 n 칸)
@@ -177,20 +177,6 @@ export const endpointFromDivision = spec<Args>({
       Number.isInteger(BX) && Number.isInteger(BY),
       "끝점이 정수가 아닙니다.",
     );
-    return withGraph(res(`$(${BX}, ${BY})$`), {
-      equal: true,
-      x: [AX, PX],
-      y: [AY, PY],
-      dots: [
-        { at: [AX, AY], name: "A" },
-        { at: [PX, PY], name: "P" },
-      ],
-      lines: [
-        [
-          [AX, AY],
-          [PX, PY],
-        ],
-      ],
-    });
+    return withGraph(res(`$(${BX}, ${BY})$`), drawnOf(drawing(AX, AY, PX, PY)));
   },
 });

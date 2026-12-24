@@ -14,6 +14,7 @@ import {
   P,
   drawnOf,
   figure,
+  shows,
   ft,
   half,
   pick,
@@ -189,7 +190,7 @@ export const fourthVertex = spec<Args>({
             ];
     v[r.x] = X;
     need(
-      g.marks.length === 3 && r.known.every((i) => g.names.includes(NAMES[i])),
+      shows(g, drawOf(v as Pt[], form).dots),
       "그림에 아는 세 점이 없습니다.",
     );
     return withGraph(

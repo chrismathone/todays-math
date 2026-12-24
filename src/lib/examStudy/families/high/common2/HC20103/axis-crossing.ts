@@ -11,7 +11,7 @@
 import { int, need, res } from "../../check";
 import { withGraph } from "../../graph";
 import { spec } from "../../spec";
-import { P, drawnOf, figure, ft, gcd, pick, seg, wr, xy } from "./kit";
+import { P, drawnOf, figure, ft, gcd, pick, seg, shows, wr, xy } from "./kit";
 
 const KEY = "axis-crossing";
 /** 끝점 A, B 와 만나는 축(0 이면 y축, 1 이면 x축) */
@@ -63,7 +63,7 @@ export const axisCrossing = spec<Args>({
   args: [],
   more: {
     domain: "두 끝점의 좌표는 절댓값이 2 이상 8 이하인 정수",
-    when: "두 끝점이 그 축의 서로 다른 쪽에 있다. 축까지의 두 거리가 같으면 만나는 점이 중점이라 뺀다. 만나는 점의 좌표가 0 이 아닌 정수이다(원점을 지나면 두 축과 한꺼번에 만난다). 두 끝점의 x좌표의 차와 y좌표의 차의 절댓값이 같으면 비를 구하지 않고 «한 칸에 한 칸»으로 답이 나와 뺀다(첫 검토 2-11). 좌표가 ±1 인 끝점은 그림의 이름표가 다른 축의 수처럼 보여 뺀다.",
+    when: "두 끝점이 그 축의 서로 다른 쪽에 있다. 축까지의 두 거리가 같으면 만나는 점이 중점이라 뺀다. 만나는 점의 좌표가 0 이 아닌 정수이다(원점을 지나면 두 축과 한꺼번에 만난다). 두 끝점의 x좌표의 차와 y좌표의 차의 절댓값이 같으면 비를 구하지 않고 «한 칸에 한 칸»으로 답이 나와 뺀다(첫 검토 2-11). 좌표가 ±1 인 끝점은 그림의 이름표가 다른 축의 수처럼 보여 뺀다. 구하는 좌표(축을 따른 좌표)의 차가 비의 합과 같으면 비의 합으로 나누지 않고 비의 앞 수만큼 가도 답이 나와 뺀다(재검토 2회차 2).",
     branch: "y축과 만남 / x축과 만남",
     load: "축을 따른 두 좌표의 차는 12 이하",
     each: () =>
@@ -80,7 +80,11 @@ export const axisCrossing = spec<Args>({
     test: (...a) => {
       const [p, q, s, t] = across(...a);
       const c = meetOf(...a);
+      // 재검토 2회차 2: 구하는 좌표(축을 따른 좌표)의 차가 비의 합 m+n 이면 비의 합으로 나누지 않고 m 만큼 가도 답이 맞는다.
+      const g = gcd(Math.abs(p), Math.abs(q)) || 1;
       return (
+        (Math.abs(t - s) === (Math.abs(p) + Math.abs(q)) / g &&
+          "구하는 좌표의 차가 비의 합이다") ||
         (p * q >= 0 && "두 끝점이 축의 같은 쪽에 있다") ||
         (Math.abs(p) === Math.abs(q) && "만나는 점이 중점이다") ||
         (s === t && "선분이 축에 수직이다") ||
@@ -137,7 +141,10 @@ export const axisCrossing = spec<Args>({
   check(slots, form, _choices, g) {
     const [AX, AY, BX, BY] = slots.map(int);
     need(
-      g.names.includes("A") && g.names.includes("B") && g.marks.length === 2,
+      shows(g, [
+        { at: [AX, AY], name: "A" },
+        { at: [BX, BY], name: "B" },
+      ]),
       "그림에 두 점 A, B 가 없습니다.",
     );
     // 다른 길: A + t(B − A) 의 한 좌표가 0 이 되는 t 를 구하고 0<t<1 을 확인한다.

@@ -16,6 +16,7 @@ import {
   cut,
   drawnOf,
   figure,
+  shows,
   ft,
   gcd,
   latticePairs,
@@ -66,9 +67,12 @@ const pointOf = (
 ) => [cut(ax, bx, m, k), cut(ay, by, m, k)] as const;
 
 /** 성립 조건 · 부담을 어긴 까닭(없으면 false) */
-function bad(...[ax, ay, bx, by, m, k]: Args): string | false {
+function bad(...[ax, ay, bx, by, m, k, which]: Args): string | false {
   const [px, py] = pointOf(ax, ay, bx, by, m, k);
+  // 재검토 2회차 2: 모르는 좌표의 차가 m+k 이면 비의 합으로 나누지 않고 A 에서 m 만큼 가도 답이 맞는다.
+  const asked = which === 1 ? bx - ax : by - ay;
   return (
+    (Math.abs(asked) === m + k && "모르는 좌표의 차가 비의 합이다") ||
     ((ax === bx || ay === by) && "선분이 축에 나란하다") ||
     (Math.abs(bx - ax) === Math.abs(by - ay) && "두 좌표의 차가 같다") ||
     (!roomy([ax, ay], [bx, by]) && "끝점이 축에 붙는다") ||
@@ -100,7 +104,7 @@ export const ratioOfPoint = spec<Args>({
   more: {
     domain:
       "두 끝점의 좌표는 절댓값이 2 이상 9 이하인 정수, 비는 5 이하의 서로소인 두 자연수(같지 않음)",
-    when: "내분점의 두 좌표가 0 이 아닌 정수이다. 선분이 축에 나란하지 않다. 비가 1:1 이면 중점이라 뺀다. 두 끝점의 x좌표의 차와 y좌표의 차의 절댓값이 같으면 비를 몰라도 «x 가 1 변하면 y 도 1 변한다»로 a 가 나와 뺀다(첫 검토 2-12). 좌표가 ±1 인 끝점은 그림의 이름표가 다른 축의 수처럼 보여 뺀다.",
+    when: "내분점의 두 좌표가 0 이 아닌 정수이다. 선분이 축에 나란하지 않다. 비가 1:1 이면 중점이라 뺀다. 두 끝점의 x좌표의 차와 y좌표의 차의 절댓값이 같으면 비를 몰라도 «x 가 1 변하면 y 도 1 변한다»로 a 가 나와 뺀다(첫 검토 2-12). 좌표가 ±1 인 끝점은 그림의 이름표가 다른 축의 수처럼 보여 뺀다. 모르는 좌표의 차가 비의 합과 같으면 비의 합으로 나누지 않고 비의 앞 수만큼 가도 a 가 나와 뺀다(재검토 2회차 2).",
     branch: "모르는 좌표가 y좌표 / 모르는 좌표가 x좌표",
     // 열쇠(비와 약분한 방향)는 끝점의 차가 m+n 의 배수라 수가 적고 3-2 · 3-3 이 먼저 쓴다 — 좌표를 ±9, 차를 16 까지 넓혀
     // 남는 열쇠를 늘렸다(응용 문항이라 계산 부담은 넘지 않는다).
@@ -164,7 +168,10 @@ export const ratioOfPoint = spec<Args>({
     const [AX, AY, BX, BY, Q] = slots.map(int);
     need(AX !== BX && AY !== BY, "선분이 축에 나란합니다.");
     need(
-      g.names.includes("A") && g.names.includes("B") && g.marks.length === 2,
+      shows(g, [
+        { at: [AX, AY], name: "A" },
+        { at: [BX, BY], name: "B" },
+      ]),
       "그림에 두 점 A, B 가 없습니다.",
     );
     // 다른 길: P = A + t(B − A) 에서 아는 좌표로 t 를 구하고 0<t<1 을 확인한 뒤 다른 좌표를 구한다.

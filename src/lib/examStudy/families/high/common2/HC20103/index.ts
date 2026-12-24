@@ -6,6 +6,8 @@
 import type { HighLessonSpecs } from "../../spec";
 import { allFourthVertices } from "./all-fourth-vertices";
 import { axisCrossing } from "./axis-crossing";
+import { bisectorArea } from "./bisector-area";
+import { bisectorFoot } from "./bisector-foot";
 import { divideInPlane } from "./divide-in-plane";
 import { divideOnLine } from "./divide-on-line";
 import { endpointFromDivision } from "./endpoint-from-division";
@@ -30,6 +32,8 @@ export const unpinned = [
   fourthVertexCases,
   rhombusRectangle,
   parallelogramConstant,
+  bisectorFoot,
+  bisectorArea,
 ];
 
 export const lesson: HighLessonSpecs = {

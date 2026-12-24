@@ -13,7 +13,7 @@
 import { int, need, res } from "../../check";
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
-import { P, seg, wr } from "./kit";
+import { P, pick, scatter, seg, wr } from "./kit";
 
 const KEY = "parallelogram-constant";
 type Args = [
@@ -25,11 +25,18 @@ type Args = [
   y4: number,
 ];
 const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
+/** A 의 자리(재검토 2회차 6 — 넷에서 열로 늘리고 한 유형 안에서 한 번씩만 쓴다) */
 const A_AT: readonly Pt[] = [
   [-3, -2],
   [2, -3],
   [-2, 2],
   [1, 4],
+  [4, 1],
+  [-4, 3],
+  [3, 3],
+  [-1, -4],
+  [5, -2],
+  [-5, -1],
 ];
 /** 대각선의 쌍: [첫 대각선의 두 점, 둘째 대각선의 두 점](0 A · 1 B · 2 C · 3 D) */
 const PAIRS = [
@@ -147,7 +154,8 @@ export const parallelogramConstant = spec<Args>({
   prompt: `네 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$, $${P("C")}(@, k)$, $${P("D")}(k, @)$를 꼭짓점으로 하는 사각형이 평행사변형이 되도록 하는 상수 $k$의 값을 모두 구하고, 그 과정을 서술하시오.`,
   args: [],
   more: {
-    domain: "고정된 여섯 좌표는 0 이 아닌 -6 ~ 6 의 정수(A 는 자리 넷 가운데)",
+    domain:
+      "고정된 여섯 좌표는 0 이 아닌 -6 ~ 6 의 정수(A 는 자리 열 가운데 — 한 유형 안에서 A 와 A, B 의 쌍은 한 번씩만)",
     when: "적어도 한 경우에서 두 식의 k 가 같고, 그 k 에서 네 점이 서로 다르며 한 직선 위에 있지 않다. 세 경우의 x 식의 k 가 서로 다르다.",
     branch: "두 경우가 맞는다 / 한 경우만 맞는다",
     load: "k 의 절댓값 9 이하",
@@ -161,10 +169,18 @@ export const parallelogramConstant = spec<Args>({
                 const a: Args = [x1, y1, x2, y2, x3, y4];
                 if (!bad(...a)) out.push(a);
               }
-      return out;
+      // A 의 자리 차례대로 나오면 앞 자리만 쓰인다 — 섞어 놓는다.
+      return pick(out, KEY);
     },
     test: (...a) => bad(...a),
-    twin: (...a) => [`pg4:${a.join(",")}`],
+    // 재검토 2회차 6: A 는 한 번만, A 와 B 의 쌍도 한 번만.
+    twin: (...a) => [
+      `pg4:${a.join(",")}`,
+      ...scatter([
+        [a[0], a[1]],
+        [a[2], a[3]],
+      ]),
+    ],
     same: (...a) => [`pg4:${a.join(",")}`],
     count: 8,
     // 경우 × 문자의 판단을 빼면 세 경우의 x 식에서 얻은 k 를 다 답한다.
@@ -209,6 +225,11 @@ export const parallelogramConstant = spec<Args>({
     const ys: string[] = [ft(y1), ft(y2), "k", ft(y4)];
     const sum = (v: string[], i: number, j: number) =>
       `${v[i]}+${v[j] === "k" ? "k" : wr(Number(v[j]))}`;
+    const diff = (v: string[], i: number, j: number) =>
+      `${v[i]}-${v[j] === "k" ? "k" : wr(Number(v[j]))}`;
+    // 재검토 2회차 4: 한 좌표의 식만 본 실수는 기준 2 ~ 4 가운데 처음 나온 기준에서만 깎는다.
+    const once =
+      "한 좌표의 식만 본 실수는 경우를 다루는 세 기준 가운데 처음 나온 기준에서만 부분 점수로 깎고, 뒤의 기준에서는 같은 실수로 다시 깎지 않는다.";
     const line = (c: (typeof cs)[number]) => {
       const [[p, q], [e, f]] = c.pr as unknown as [
         [number, number],
@@ -217,18 +238,21 @@ export const parallelogramConstant = spec<Args>({
       const d1 = seg(`${NAMES[p]}${NAMES[q]}`);
       const d2 = seg(`${NAMES[e]}${NAMES[f]}`);
       const head = `두 대각선이 $${d1}$, $${d2}$이면 두 중점이 같으므로 분자끼리 같게 놓아 $x$좌표에서 $${sum(xs, p, q)}=${sum(xs, e, f)}$, 곧 $k=${c.kx}$이고 $y$좌표에서 $${sum(ys, p, q)}=${sum(ys, e, f)}$, 곧 $k=${c.ky}$이다.`;
+      // 재검토 2회차 5: 대변의 두 끝점의 좌표의 차가 같다는 풀이(평행사변형 p e q f 에서 변 pe 와 변 fq)
+      const shape = P(`${NAMES[p]}${NAMES[e]}${NAMES[q]}${NAMES[f]}`);
+      const sides = `평행사변형 $${shape}$에서 마주 보는 두 변 $${seg(`${NAMES[p]}${NAMES[e]}`)}$, $${seg(`${NAMES[f]}${NAMES[q]}`)}$의 두 끝점의 좌표의 차가 같다는 것으로 $x$좌표에서 $${diff(xs, e, p)}=${diff(xs, q, f)}$, $y$좌표에서 $${diff(ys, e, p)}=${diff(ys, q, f)}$로 세워도 같은 두 값을 얻는다.`;
       if (c.ok)
         return [
           `${head} 두 값이 같으므로 이 경우는 $k=${c.kx}$이다.`,
-          `$x$좌표의 식으로 $k=${c.kx}$를 구했으나 $y$좌표의 식으로 같은 값이 나오는지 확인하지 않았다.`,
-          `두 중점의 좌표를 $\\left(\\dfrac{${sum(xs, p, q)}}{2}, \\dfrac{${sum(ys, p, q)}}{2}\\right)$, $\\left(\\dfrac{${sum(xs, e, f)}}{2}, \\dfrac{${sum(ys, e, f)}}{2}\\right)$로 둔 채 성분끼리 같게 놓아도 된다.`,
-          `$k$를 이항하며 부호를 잘못 써 $k=${-c.kx}$로 놓았다.`,
+          `$x$좌표의 식 또는 $y$좌표의 식 하나만 세워 $k=${c.kx}$를 구하고, 다른 좌표의 식으로 같은 값이 나오는지 확인하지 않았다.`,
+          `두 중점의 좌표를 $\\left(\\dfrac{${sum(xs, p, q)}}{2}, \\dfrac{${sum(ys, p, q)}}{2}\\right)$, $\\left(\\dfrac{${sum(xs, e, f)}}{2}, \\dfrac{${sum(ys, e, f)}}{2}\\right)$로 둔 채 성분끼리 같게 놓아도 된다. ${sides}`,
+          `$k$를 이항하며 부호를 잘못 써 $k=${-c.kx}$로 놓았다. ${once}`,
         ] as const;
       return [
         `${head} 두 값이 다르므로 이 경우의 평행사변형은 없다.`,
-        `두 좌표의 식을 모두 세웠으나 두 $k$의 값이 다르다는 것을 보지 않았다.`,
-        `$x$좌표의 식에서 얻은 $k=${c.kx}$를 $y$좌표의 식에 넣어 등식이 성립하지 않음을 보여도 된다.`,
-        `$x$좌표의 식만 보고 $k=${c.kx}$를 답에 넣었다.`,
+        `두 좌표의 식을 모두 세웠으나 두 $k$의 값이 다르다는 것을 보지 않았거나, $x$좌표의 식만 세워 $k=${c.kx}$를 구했다($y$좌표의 식만 세워 $k=${c.ky}$를 구한 것도 같다).`,
+        `$x$좌표의 식에서 얻은 $k=${c.kx}$를 $y$좌표의 식에 넣어 등식이 성립하지 않음을 보여도 된다. ${sides}`,
+        `$x$좌표의 식만 보고 $k=${c.kx}$를 답에 넣었다. ${once}`,
       ] as const;
     };
     return {
@@ -239,7 +263,7 @@ export const parallelogramConstant = spec<Args>({
         [
           `꼭짓점의 차례가 정해지지 않았으므로 두 대각선이 되는 쌍에 따라 경우가 $3$가지이고, 어느 경우든 평행사변형의 두 대각선의 중점이 같다.`,
           "두 대각선의 중점이 같다는 성질은 썼으나 대각선이 되는 쌍에 따라 경우를 나누지 않았다.",
-          `네 점을 차례대로 이은 사각형 $${P("ABCD")}$, $${P("ABDC")}$, $${P("ACBD")}$로 경우를 $3$가지로 나누어도 된다.`,
+          `네 점을 차례대로 이은 사각형 $${P("ABCD")}$, $${P("ABDC")}$, $${P("ACBD")}$로 경우를 $3$가지로 나누고, 경우마다 마주 보는 두 변의 두 끝점의 좌표의 차가 같다는 식(평행사변형 $${P("ABCD")}$이면 $${xs[1]}-${wr(x1)}=${xs[2]}-k$, $${ys[1]}-${wr(y1)}=k-${wr(y4)}$)을 세워도 된다.`,
           `꼭짓점이 $${P("A")}$, $${P("B")}$, $${P("C")}$, $${P("D")}$의 차례인 평행사변형 $${P("ABCD")}$만 생각해 경우를 하나로 보았다.`,
         ],
         ...cs.map(line),

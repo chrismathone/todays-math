@@ -16,6 +16,7 @@ import {
   P,
   drawnOf,
   figure,
+  shows,
   ft,
   pick,
   seg,
@@ -223,7 +224,10 @@ export const allFourthVertices = spec<Args>({
       [s[4], s[5]],
     ];
     need(
-      g.marks.length === 3 && NAMES.every((n) => g.names.includes(n)),
+      shows(
+        g,
+        v.map((at, i) => ({ at, name: NAMES[i] })),
+      ),
       "그림에 세 점이 없습니다.",
     );
     // 다른 길: 한 변을 옮긴다 — D = (맞은편이 아닌 한 점) + (다른 점 − 맞은편 점)
