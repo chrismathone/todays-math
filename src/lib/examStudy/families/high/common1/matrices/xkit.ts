@@ -164,9 +164,11 @@ export function steady(s: HighSpec, args: readonly unknown[]): string | false {
   }
   const slots = item.slots.map(String);
   const form = item.form ?? 0;
+  // 객관식은 정답과 앞의 오답 넷을 보기로 넘긴다(차례는 바꾸지 않으므로 같은 보기를 고르면 같은 번호다).
+  const choices = s.format === "객관식" ? [item.answer, ...(item.wrong ?? []).slice(0, 4).map((w) => w[0])].map(String) : [];
   // 행렬 차시의 유형은 그림이 없어 그림에서 읽는 값이 비어 있다.
   const read = (list: string[]) =>
-    String(s.check(list, form, [], {} as Parameters<HighSpec["check"]>[3]).answer).replace(/\s/g, "");
+    String(s.check(list, form, choices, {} as Parameters<HighSpec["check"]>[3]).answer).replace(/\s/g, "");
   let base: string;
   try {
     base = read(slots);
