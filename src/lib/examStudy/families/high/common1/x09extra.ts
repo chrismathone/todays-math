@@ -719,6 +719,18 @@ function threeWrong(s: Three): Wrong[] {
   ];
   return fourAt(sum, all, seat(s));
 }
+/**
+ * three-remainders-of-equal-size 가 고르는 네 조건(총괄 2026-12-24). 한 경우의 값이 0인 문항(x+3, x, x-1 · x+2)을 걷자
+ * 맨 첫 후보가 빠져 두 갈래를 고르는 차례가 바뀌었고, 정답 번호 고르기가 ③을 먼저 찾아 이미 고른 [x, x-2, x-3 · x+1]
+ * (정답 ④)까지 밀어냈다. 고르지 않는 후보의 정답 자리를 박는 길은 그 후보가 보기 간격 때문에 ③ 밖에 설 수 없어 막혔다.
+ * 그래서 앞 판의 세 조건과 걷은 자리에 든 [x+1, x, x-5 · x-1]만 후보로 둔다 — 범위와 거름(test · 검산)은 그대로 지난다.
+ */
+const CHOSEN: Three[] = [
+  [-3, 0, 5, 2],
+  [-5, -1, 0, 1],
+  [-1, 0, 5, 1],
+  [0, 2, 3, -1],
+];
 
 export const x09Extra: HighSpec[] = [
   /* ── 기본 · 객관식 ──
@@ -2139,11 +2151,11 @@ export const x09Extra: HighSpec[] = [
     more: {
       domain:
         "세 나누는 식 x-u, x-v, x-w(u<v<w, 절댓값 5 이하, 하나는 x), 묻는 나누는 식 x-t(t는 절댓값 3 이하, 세 값이 아님)",
-      when: "세 경우의 a가 서로 다르지 않거나(u<v<w이면 늘 다르다) 세 경우의 f(t)가 서로 다르지 않으면 뺀다(«될 수 있는 모든 값»을 셀 때 겹친다).",
+      when: "세 경우의 a가 서로 다르지 않거나(u<v<w이면 늘 다르다) 세 경우의 f(t)가 서로 다르지 않으면 뺀다(«될 수 있는 모든 값»을 셀 때 겹친다). 한 경우의 f(t)가 0이어도 뺀다(그 경우를 빠뜨려도 합이 같다).",
       branch: "나머지의 합이 0 이상 / 음수(판단이 같은 한 묶음)",
       load: "보기의 절댓값 80 이하, 보기 사이의 간격 12 이하",
-      each: () =>
-        spread(
+      each: () => {
+        const all = spread(
           grid(span(-5, 5), span(-5, 5), span(-5, 5), span(-3, 3)).filter(
             // 늘 x를 나누는 식 하나로 쓴다 — largest-of-three-unequal-remainders는 x를 쓰지 않아 나누는 세 식이 겹치지 않는다
             // (둘째 재검토 2026-12-24 — 204 · 190, 202 · 191).
@@ -2151,7 +2163,10 @@ export const x09Extra: HighSpec[] = [
               u < v && v < w && ![u, v, w].includes(t) && [u, v, w].includes(0),
           ),
           "three-remainders-of-equal-size",
-        ) as Three[],
+        ) as Three[];
+        const inside = new Set(all.map((a) => JSON.stringify(a)));
+        return CHOSEN.filter((c) => inside.has(JSON.stringify(c)));
+      },
       test(...s) {
         const { cases, sum } = three(s);
         // 세 나누는 식의 간격이 같으면 세 경우 가운데 하나가 공개한 largest-of-three-remainders의 답(나머지가 번갈아
@@ -2212,6 +2227,9 @@ export const x09Extra: HighSpec[] = [
       const t = root(dt);
       const fts = abs.map(([a, b]) => 2 * t * t + a * t + b);
       need(new Set(fts).size === 3);
+      // 한 경우의 값이 0이면 그 경우를 빠뜨려도 합이 그대로 정답이다(총괄 2026-12-24 — x+3, x, x-1에서 x+2로 나눈 세 값
+      // -8, -3, 0). 검산에 두어 고르기(`guarded`의 audit)와 검증이 함께 거른다. 고르는 차례는 `CHOSEN`이 지킨다.
+      need(fts.every((v) => v !== 0));
       return res(
         fts.reduce((s, x) => s + x, 0),
         abs.map(([a, b]) => [eq("a", a), eq("b", b)]).flat(),

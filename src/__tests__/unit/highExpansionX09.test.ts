@@ -532,6 +532,30 @@ describe("HC10109 확장 판", () => {
       }
     }
   });
+  it("세 나머지의 절댓값이 같은 문항은 경우를 하나씩 빠뜨린 합이 모두 정답과 다르다(총괄 2026-12-24)", () => {
+    // 한 경우의 값이 0이면 그 경우를 빠뜨린 풀이도 정답을 낸다(x+3, x, x-1 · x+2 의 -8, -3, 0).
+    const f = wide.find(
+      (g) => g.high.spec.key === "three-remainders-of-equal-size",
+    )!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const values = [
+        ...f
+          .generate(0, v)
+          .solution.matchAll(/이때 \$f\(-?\d+\)=(?:[^$]*=)?(-?\d+)\$이다/gu),
+      ].map((m) => Number(m[1]));
+      expect(values, `${v}`).toHaveLength(3);
+      const choices = [
+        ...f.generate(0, v).content.matchAll(/^[①②③④⑤] \$(-?\d+)\$$/gmu),
+      ].map((m) => m[1]);
+      expect(new Set(choices).size, `${v} ${choices}`).toBe(5);
+      const sum = values.reduce((s, x) => s + x, 0);
+      for (const [i] of values.entries())
+        expect(
+          values.filter((_, j) => j !== i).reduce((s, x) => s + x, 0),
+          `${v} ${values}`,
+        ).not.toBe(sum);
+    }
+  });
   it("새 구조의 묻는 값은 발문에 고정된 인수가 0이 되는 값이 아니다(핵심 단계를 건너뛰는 발문)", () => {
     for (const key of [
       "quadratic-from-a-factor-and-two-remainders",
