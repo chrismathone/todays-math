@@ -6,7 +6,7 @@
  */
 import { coef, minus, n, need, rat, res, scale, times, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { endsOf, integersIn, kSigns, readEq, regionText, twoSigns, zerosOf, type RootSigns } from "./check";
+import { integersIn, kSigns, readEq, regionText, twoSigns, zerosOf, type RootSigns } from "./check";
 import { P, coP, texts, type Co } from "./kit";
 import {
   AB,
@@ -83,7 +83,8 @@ export const c31a: readonly HighSpec[] = [
       [1, [-2, 1, -1], [-1, 1, -7]],
       // 검토(2026-12-24): 두 근의 합 2m · 곱 am+b 로 쓸 때 b/a^2 이 같은 문항은 같은 문항이다. 이 유형과 서술형 짝의 열 문항이 모두 다르다.
       [-1, [2, 1, -4], [-1, 1, -34]],
-      [1, [-2, 1, -4], [-4, 1, -19]],
+      // 공개 전 재검토(2026-12-24): 앞 판(상수 19)은 단답형(15번)의 k 를 옮긴 것과 같은 방정식이었다.
+      [1, [-4, 1, 2], [-1, 1, -37]],
       [-1, [2, 1, 2], [-1, 1, -10]],
       [1, [-2, 1, 3], [-2, 1, -1]],
     ] as [s: 1 | -1, B: Co, C: Co][],
@@ -297,7 +298,8 @@ export const c31a: readonly HighSpec[] = [
       `$x$에 대한 이차방정식 $@=0$의 두 근이 모두 음수가 되도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오. ${DOUBLE}`,
     ],
     args: [
-      [-1, [4, 1, -4], [-1, 1, -22]],
+      // 재검토(2026-12-24): 상수 22 는 단답형(12번)의 k 를 옮기고 x 의 부호를 바꾼 것과 같은 방정식이었다.
+      [-1, [4, 1, -4], [-1, 1, -18]],
       [1, [-4, 1, -1], [-1, 1, -6]],
       [-1, [4, 1, -3], [-2, 1, -24]],
       [1, [-2, 1, -5], [-4, 1, -40]],
@@ -335,13 +337,8 @@ export const c31a: readonly HighSpec[] = [
             "이차항의 계수가 $1$이므로 두 근의 곱은 상수항과 같다. 상수항이 양수일 조건으로 바로 세워도 된다.",
             `두 근의 곱이 $0$이어도 된다고 보아 ${setT(solveK(v.M, ">="))}로 구했다.`,
           ],
-          [
-            `세 범위의 공통부분은 ${right}이다.`,
-            "세 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "수직선 위에 세 범위를 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `판별식과 두 근의 곱의 범위만 겹쳐 ${setT(and(D.set, M.set))}로 답했다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // 공개 전 재검토(2026-12-24): «공통부분은 (최종 답)»은 정답 기준과 같아 따로 기준을 두지 않는다.
+          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -350,7 +347,7 @@ export const c31a: readonly HighSpec[] = [
       const g = readEq(text);
       const ps = kSigns(g, bothOf(form ? -1 : 1), true);
       const [Dz, Bz, Cz] = zeroRows(g);
-      return res(regionText(ps), Dz, Bz, Cz, endsOf(ps).map(rat));
+      return res(regionText(ps), Dz, Bz, Cz);
     },
   }),
   spec({
@@ -403,13 +400,9 @@ export const c31a: readonly HighSpec[] = [
             "근의 공식으로 두 근을 나타내어 두 근의 절댓값을 직접 견주어도 된다.",
             `절댓값이 더 큰 근을 거꾸로 보아 $${SUM}${neg ? ">" : "<"}0$으로 놓았다.`,
           ],
-          [
-            `두 범위의 공통부분은 ${right}이다.`,
-            "두 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "수직선 위에 두 범위를 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `두 근의 곱의 범위 ${setT(M.set)}를 그대로 답으로 적었다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // 공개 전 재검토(2026-12-24): «공통부분은 (최종 답)»은 정답 기준과 같아 따로 기준을 두지 않는다.
+          `두 근의 곱의 범위 ${setT(M.set)}와 두 근의 합의 범위 ${setT(S.set)}를 수직선 위에 함께 나타내어 겹치는 부분을 찾는다.`,
+          `따라서 두 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -418,7 +411,7 @@ export const c31a: readonly HighSpec[] = [
       const g = readEq(text);
       const ps = kSigns(g, (r) => r.kind === "roots" && r.signs.join() === "-1,1" && r.abs === (form ? 1 : -1), true);
       const [, Bz, Cz] = zeroRows(g);
-      return res(regionText(ps), Cz, Bz, endsOf(ps).map(rat));
+      return res(regionText(ps), Cz, Bz);
     },
   }),
 ];

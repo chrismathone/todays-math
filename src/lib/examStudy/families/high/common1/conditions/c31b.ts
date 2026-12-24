@@ -6,7 +6,7 @@
  */
 import { E, eq, minus, n, need, plus, rat, res, scale, times } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { Qn, atK, endsOf, integersIn, kSigns, qTex, readEq, regionText, rootSigns, tri, twoSigns, zerosOf } from "./check";
+import { Qn, atK, integersIn, kSigns, qTex, readEq, regionText, rootSigns, tri, twoSigns, zerosOf } from "./check";
 import { DOUBLE, allBind, bothOf, intList, setChoices, zeroRows } from "./c31a";
 import {
   AB,
@@ -156,8 +156,9 @@ export const c31b: readonly HighSpec[] = [
     ],
     args: [
       [1, [2, 1, 1], -3, 6, 0],
-      [1, [1, 1, -1], -2, 5, 1],
-      [1, [-1, 1, 1], 1, -5, 2],
+      // 재검토(2026-12-24): 부호가 맞는 오답만 두면 둘째 문항은 정답보다 작은 양수 오답이 하나뿐이라 두 문항의 정답 자리를 맞바꾸었다.
+      [1, [1, 1, -1], -2, 5, 2],
+      [1, [-1, 1, 1], 1, -5, 1],
       [-1, [2, 1, -2], 3, -6, 3],
       [1, [1, 1, -3], -6, 4, 4],
     ] as [s: 1 | -1, B: Co, p: number, q: number, under: number][],
@@ -173,6 +174,8 @@ export const c31b: readonly HighSpec[] = [
         const good = [-p, -q].filter((k) => Math.sign(f(k)) === s);
         return good.length === 1 ? f(good[0]) : NaN;
       };
+      const flipped = [-p, -q].filter((k) => Math.sign(other(k)) === s);
+      const badK = flipped.length === 1 ? flipped[0] : NaN;
       const S = B.times(-1);
       return {
         branch: p < q ? "작은 값을 고름" : "큰 값을 고름",
@@ -187,14 +190,19 @@ export const c31b: readonly HighSpec[] = [
         ],
         wrong: pick(
           v,
-          [
+          (
+            [
             [other(q), `다른 한 근의 부호를 따지지 않고 $k=${q}$를 골라 그때의 다른 한 근 $${other(q)}$를 답으로 했다.`],
             [-other(q), `다른 한 근을 일차항의 계수 그대로 보아, 그 값이 ${word(s)}인 $k=${q}$를 골라 $${-other(q)}$를 답으로 했다.`],
             [bad(other), `$${factorK(C)}=0$의 근을 부호를 바꾸어 $k=${-p}$, $k=${-q}$로 읽은 뒤, 다른 한 근이 ${word(s)}인 쪽의 다른 한 근을 답으로 했다.`],
             [bad((k) => -other(k)), `$${factorK(C)}=0$의 근을 부호를 바꾸어 $k=${-p}$, $k=${-q}$로 읽고, 다른 한 근을 일차항의 계수 그대로 보았다.`],
             [p, `조건을 만족시키는 $k=${p}$를 구하고 다른 한 근 대신 $k$의 값을 답으로 했다.`],
             [q, `다른 한 근의 부호를 따지지 않고 $k=${q}$를 고른 뒤, 다른 한 근 대신 $k$의 값을 답으로 했다.`],
-          ],
+            [v / 2, `$k=${p}$를 구한 뒤 두 근의 합 $${v}$ 대신 그 절반인 축의 위치를 다른 한 근으로 보았다.`],
+            [badK, `$${factorK(C)}=0$의 근을 부호를 바꾸어 $k=${-p}$, $k=${-q}$로 읽고, 다른 한 근이 ${word(s)}인 쪽의 $k$의 값을 답으로 했다.`],
+            // 재검토(2026-12-24): 발문이 다른 한 근의 부호를 정했으므로 부호가 다른 보기는 부호만 보고 지워진다.
+            ] as [number, string][]
+          ).filter(([w]) => Math.sign(w) === s),
           under,
         ),
       };
@@ -374,13 +382,9 @@ export const c31b: readonly HighSpec[] = [
               ? `분자가 ${s > 0 ? "양수" : "음수"}인 것만 보고 두 근의 합이 늘 ${word(s)}라고 보아 분모의 부호를 따지지 않았다.`
               : `분모의 부호를 따지지 않고 분자가 ${s > 0 ? "음수" : "양수"}인 것만 보아 두 근의 합이 ${word(s)}일 수 없다고 했다.`,
           ],
-          [
-            `세 범위의 공통부분은 ${right}이다. 이 범위에 $k=${a}$는 들지 않는다.`,
-            "세 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "분모의 부호로 경우를 나누어 풀었으면 경우마다 구한 범위를 합쳐도 된다.",
-            `판별식의 조건을 빠뜨리고 두 범위의 공통부분 ${setT(and(S.set, M.set))}를 답으로 적었다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // 공개 전 재검토(2026-12-24): «공통부분은 (최종 답)»은 정답 기준과 같아 따로 기준을 두지 않는다.
+          `이차방정식이어야 하므로 $k=${a}$가 세 범위의 공통부분에 드는지 확인하면, 들지 않는다.`,
+          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -389,7 +393,7 @@ export const c31b: readonly HighSpec[] = [
       const ps = kSigns(g, bothOf(form ? -1 : 1), true);
       const [Dz, Bz, Cz] = zeroRows(g);
       const Az = zerosOf(tri(g)[0]).exact.map(rat);
-      return res(regionText(ps), Dz, [...Bz, ...Cz, ...Az], endsOf(ps).map(rat));
+      return res(regionText(ps), Dz, [...Bz, ...Cz, ...Az]);
     },
   }),
   spec({

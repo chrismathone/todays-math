@@ -950,7 +950,8 @@ describe("실근의 부호: 같은 문항과 노는 조건", () => {
     for (const lesson of conditionLessons.filter((l) => ROOT_LESSONS.includes(l.lesson))) {
       const owner = new Map<string, string>();
       for (const s of lesson.specs) {
-        const group = PAIRED[s.key] ?? Object.entries(PAIRED).find(([, b]) => b === s.key)?.[0] ?? s.key;
+        // 짝의 두 유형이 같은 이름을 갖게 한다(앞 판은 앞 유형에 짝의 이름을, 짝에 앞 유형의 이름을 주어 서로 견주지 않았다).
+        const group = PAIRED[s.key] ? s.key : (Object.entries(PAIRED).find(([, b]) => b === s.key)?.[0] ?? s.key);
         s.args.forEach((a, i) => {
           const c = s.make(...(a as never[]));
           const body = fillPrompt(s, c).split("①")[0].split("<보기>")[0];

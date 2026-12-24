@@ -7,7 +7,7 @@
  */
 import { eq, minus, n, need, rat, res, scale, times } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { Qn, atK, integersIn, intBelow, kSigns, qNum, qTex, readEq, region, regionText, rootSigns, signsOf, tri, zerosOf } from "./check";
+import { Qn, atK, integersIn, intBelow, kSigns, qNum, qTex, readEq, region, regionText, rootSigns, signsOf, tri, twoSigns, zerosOf, type RootSigns } from "./check";
 import { DOUBLE, bothOf, intList, zeroRows } from "./c31a";
 import {
   AB,
@@ -258,12 +258,15 @@ export const c31e: readonly HighSpec[] = [
     prompt:
       "정수 $k$에 대하여 $x$에 대한 이차방정식 $@=0$의 서로 다른 실근 가운데 음수인 것의 개수를 $N(k)$라 할 때, $N(@)+N(@)+\\cdots+N(@)$의 값을 구하시오.",
     args: [
-      [[-2, -1, -1], -2, 2, -1, -2, 6],
       // 검토(2026-12-24): 합이 음수이고 실근이 없는 k 가 범위에 드는 문항으로 바꾸었다(판별식을 빼면 합이 달라진다).
-      [[2, 1, -1], 0, 3, 2, 0, 5],
-      [[2, 1, 0], -1, 4, 2, -1, 8],
-      [[4, 1, 0], -1, 4, -2, -2, 7],
-      [[-4, 1, -3], -1, 4, -1, -1, 7],
+      // 공개 전 재검토(2026-12-24): 다섯 문항 모두 곱이 양수이고 실근이 있는 k 에서 합이 늘 음수라 합의 부호를 안 봐도 같았다.
+      // 두 근이 모두 양수인 k 가 범위에 드는 수로 다섯을 다시 골랐다.
+      // 합의 부호를 거꾸로 읽거나 곱이 음수인 k 를 합의 부호로 읽어도 값이 달라지도록 했다.
+      [[-3, 1, -5], 3, 8, 3, 0, 10],
+      [[-3, 1, -4], 1, 8, 3, -3, 9],
+      [[-2, 1, -4], 2, 8, 1, -2, 9],
+      [[3, 1, -6], 1, 8, 2, -1, 11],
+      [[2, 1, -6], 1, 8, 1, -2, 10],
     ] as [B: Co, p: number, q: number, m: number, lo: number, hi: number][],
     make(B0: Co, p: number, q: number, m: number, lo: number, hi: number) {
       const B = coP(B0);
@@ -292,6 +295,24 @@ export const c31e: readonly HighSpec[] = [
       need(rest.some((k) => at(v.d.poly, k) < 0 && at(v.S, k) < 0), "합이 음수이고 실근이 없는 k 가 있어야 합니다.");
       const noD = ks.map((k) => (at(v.M, k) > 0 && at(v.d.poly, k) < 0 ? (at(v.S, k) < 0 ? 2 : 0) : count(k))).reduce((x, y) => x + y, 0);
       need(noD !== total, "판별식을 빼고 센 값이 같습니다.");
+      // 공개 전 재검토(2026-12-24): 곱이 양수이고 실근이 있는 k 에서 합의 부호를 보지 않고 음수인 근으로 센 풀이도 값이 달라야 한다
+      // (두 근이 모두 양수이거나 양수인 중근을 갖는 k 가 범위에 있어야 한다).
+      const noS = ks.map((k) => (at(v.M, k) > 0 && at(v.d.poly, k) >= 0 ? (at(v.d.poly, k) === 0 ? 1 : 2) : count(k))).reduce((x, y) => x + y, 0);
+      need(noS !== total, "합의 부호를 빼고 센 값이 같습니다.");
+      // 합의 부호를 거꾸로 읽은 풀이 · 곱이 음수인 k 를 합의 부호로 읽은 풀이도 값이 달라야 하고,
+      // 양수인 중근을 갖는 k 가 있으면 중근을 «실근 없음»으로 읽어도 같으므로 두지 않는다.
+      const flipS = ks
+        .map((k) => {
+          const [s, mm, dd] = [at(v.S, k), at(v.M, k), at(v.d.poly, k)];
+          if (mm === 0) return s > 0 ? 1 : 0;
+          if (mm > 0 && dd >= 0) return s > 0 ? (dd === 0 ? 1 : 2) : 0;
+          return count(k);
+        })
+        .reduce((x, y) => x + y, 0);
+      need(flipS !== total, "합의 부호를 거꾸로 읽어도 값이 같습니다.");
+      const noP = ks.map((k) => (at(v.M, k) < 0 && at(v.S, k) !== 0 ? (at(v.S, k) < 0 ? 2 : 0) : count(k))).reduce((x, y) => x + y, 0);
+      need(noP !== total, "곱을 보지 않고 합의 부호로 읽어도 값이 같습니다.");
+      need(!ks.some((k) => at(v.d.poly, k) === 0 && at(v.S, k) > 0), "양수인 중근을 갖는 k 가 범위에 있습니다.");
       const Mneg = lineK(v.M, "<", PROD);
       const restT = rest
         .map((k) => {
@@ -301,7 +322,8 @@ export const c31e: readonly HighSpec[] = [
         })
         .join(". ");
       return {
-        branch: neg[0] < rest[0] ? "곱이 양수인 k가 위쪽" : "곱이 양수인 k가 아래쪽",
+        // 공개 전 재검토(2026-12-24) 뒤 다섯 문항이 모두 곱이 양수인 k 를 양쪽에 두어, 두 근이 모두 양수인 k 의 자리로 가른다.
+        branch: rest.some((k) => at(v.d.poly, k) > 0 && at(v.S, k) > 0 && k > neg[0]) ? "두 근이 모두 양수인 k가 위쪽" : "두 근이 모두 양수인 k가 아래쪽",
         slots: [v.text, lo, lo + 1, hi],
         answer: `$${total}$`,
         steps: [
@@ -331,29 +353,28 @@ export const c31e: readonly HighSpec[] = [
     key: "only-one-equation-both-positive-integer-count",
     format: "단답형",
     difficulty: "심화상",
-    title: "두 이차방정식 가운데 하나만 양수인 두 근을 가질 조건과 정수 k의 값의 합",
+    title: "양수인 두 근을 갖는 것과 부호가 다르고 양수인 근이 더 큰 두 근을 갖는 것 가운데 하나만 성립할 정수 k의 값의 합",
     ability: "problem_solving",
-    plan: "두 방정식 각각의 «두 근이 모두 양수일» 범위를 구한 뒤, 한쪽에만 드는 정수를 모두 더한다. 뒤의 방정식은 두 근의 곱이 k의 이차식이라 범위가 두 토막으로 갈린다.",
-    why: "«하나만»이므로 두 범위의 합에서 공통부분을 빼야 하고, 곱이 k의 이차식인 쪽은 곱의 조건이 가운데 구간을 빼서 범위가 갈라지며, 끝의 등호를 판별식과 곱의 조건으로 정확히 갈라야 더하는 정수가 바르게 정해진다.",
+    plan: "앞의 방정식은 판별식 · 합 · 곱의 세 조건으로 «두 근이 모두 양수일» 범위를, 뒤의 방정식은 판별식 없이 곱과 합의 두 조건으로 «부호가 서로 다르고 양수인 근의 절댓값이 더 클» 범위를 구한 뒤, 한쪽에만 드는 정수를 모두 더한다.",
+    why: "두 방정식에 필요한 조건이 다르다는 것을 가려 앞에는 판별식을 넣고 뒤에는 넣지 않아야 하고, «하나만»이므로 두 범위의 합에서 공통부분을 빼야 하며, 앞의 범위의 끝의 등호를 판별식과 곱의 조건으로 갈라야 더하는 정수가 바르게 정해진다.",
     concepts: [1],
     pre: [DISC, VIETA, SOLVE_QUAD],
-    // 검토(2026-12-24): 개수를 물으면 판별식의 등호 · 곱의 등호를 틀린 풀이가 같은 개수를 냈다. 정수의 합을 묻고,
-    // 뒤 방정식의 곱을 m(k-p)(k-q) 로 두어 심화중의 «적어도 하나» 유형보다 판단을 늘렸다.
-    prompt: `$x$에 대한 두 이차방정식 $@=0$, $@=0$ 가운데 하나만 양수인 두 근을 갖도록 하는 모든 정수 $k$의 값의 합을 구하시오. ${DOUBLE}`,
+    // 검토(2026-12-24): 개수를 물으면 판별식의 등호 · 곱의 등호를 틀린 풀이가 같은 개수를 냈다. 정수의 합을 묻는다.
+    // 공개 전 재검토(2026-12-24): 두 방정식에 같은 조건(양수인 두 근)을 묻던 판은 심화중의 «적어도 하나»(101~105)와 판단이 같았다.
+    // 뒤 방정식에 «부호가 서로 다른 두 근»을 물어, 두 방정식에 쓰는 조건이 다른 판단을 더했다.
+    prompt: `$x$에 대한 이차방정식 $@=0$이 양수인 두 근을 갖는 것과, $x$에 대한 이차방정식 $@=0$의 두 근의 부호가 서로 다르고 양수인 근의 절댓값이 음수인 근의 절댓값보다 큰 것 가운데 하나만 성립하도록 하는 모든 정수 $k$의 값의 합을 구하시오. ${DOUBLE}`,
     args: [
-      [[-2, 1, 2], [-1, 1, -4], [-2, 1, 4], 2, -1, 0],
-      [[-2, 1, 6], [-1, 1, 0], [-2, 1, 4], 3, 0, 2],
-      [[-2, 1, 4], [-2, 1, 0], [-2, 1, 5], 3, -1, 1],
-      [[-2, 1, 2], [-2, 1, -2], [-2, 1, 6], 3, -2, 0],
-      [[-2, 1, 4], [-1, 1, -2], [-2, 1, 5], 2, -2, -1],
+      // 앞 방정식은 k 를 옮겨도 서로 다르고(t, c, w-b), 뒤 방정식도 그렇다(m, p+b2, q+b2).
+      [[-2, 1, 4], [-1, 1, -8], [-2, 1, -2], 1, 1, 9],
+      [[-2, 1, -3], [-1, 1, -9], [-2, 1, -1], 1, -1, 6],
+      [[-2, 1, 3], [-2, 1, -9], [-2, 1, -4], 1, 2, 10],
+      [[-2, 1, -2], [-3, 1, -8], [-2, 1, -3], 1, -1, 6],
+      [[-4, 1, 3], [-2, 1, -7], [-2, 1, -5], 1, 0, 8],
     ] as [B1: Co, C1: Co, B2: Co, m: number, p: number, q: number][],
     make(B1: Co, C1: Co, B2: Co, m: number, p: number, q: number) {
       need(m > 0 && p < q, "m>0, p<q 로 둡니다.");
-      const parts = [
-        [coP(B1), coP(C1)],
-        [coP(B2), P.v("k").minus(p).times(P.v("k").minus(q)).times(m)],
-      ].map(([b, c]) => {
-        const v = vieta(1, b, c);
+      const a = (() => {
+        const v = vieta(1, coP(B1), coP(C1));
         const D = lineK(v.d.poly, ">=", v.d.name);
         const S = lineK(v.S, ">", SUM);
         const M = lineK(v.M, ">", PROD);
@@ -369,9 +390,14 @@ export const c31e: readonly HighSpec[] = [
           andAll(D.set, S.set, solveK(v.M, ">=")),
         ];
         return { v, D, S, M, set, loose };
-      });
-      const [a, b] = parts;
-      need(b.set.length === 2, "뒤의 범위가 두 토막이어야 합니다.");
+      })();
+      // 뒤의 방정식: 두 근의 곱이 음수이면 판별식은 저절로 양수이다.
+      const v2 = vieta(1, coP(B2), P.v("k").minus(p).times(P.v("k").minus(q)).times(m));
+      const M2 = lineK(v2.M, "<", "\\gamma\\delta");
+      const S2 = lineK(v2.S, ">", "\\gamma+\\delta");
+      const b = { v: v2, set: and(M2.set, S2.set) };
+      need(b.set.length === 1, "뒤의 범위가 한 구간이어야 합니다.");
+      need(!sameSet(M2.set, b.set) && !sameSet(S2.set, b.set), "뒤 방정식의 합과 곱이 모두 범위를 좁혀야 합니다.");
       const both = and(a.set, b.set);
       const ia = intsIn(a.set);
       const ib = intsIn(b.set);
@@ -383,19 +409,23 @@ export const c31e: readonly HighSpec[] = [
       need(ks.length >= 3, "더하는 정수가 너무 적습니다.");
       const total = ks.reduce((x, y) => x + y, 0);
       const sumOf = (x: KSet) => (bounded(x) ? intsIn(x).reduce((s, y) => s + y, 0) : NaN);
-      // 틀린 풀이는 두 방정식에 같은 실수를 한다 — 어느 것도 같은 합을 내면 안 된다. 공통부분을 빼지 않은 합도 달라야 한다.
-      a.loose.forEach((x, i) => need(sumOf(onlyOf(x, b.loose[i])) !== total, `조건 ${i + 1}을 바꾼 풀이가 같은 합을 냅니다.`));
+      // 앞 방정식의 조건을 틀린 풀이 · 뒤 방정식의 곱에 등호를 넣은 풀이 · 두 범위를 합치기만 한 풀이 · 공통부분만 센 풀이가
+      // 모두 다른 합을 내야 한다.
+      a.loose.forEach((x, i) => need(sumOf(onlyOf(x, b.set)) !== total, `조건 ${i + 1}을 바꾼 풀이가 같은 합을 냅니다.`));
+      need(sumOf(onlyOf(a.set, and(solveK(v2.M, "<="), S2.set))) !== total, "뒤 방정식의 곱에 등호를 넣어도 합이 같습니다.");
+      need(sumOf(onlyOf(a.set, M2.set)) !== total, "뒤 방정식의 합의 조건을 빼도 합이 같습니다.");
+      need(sumOf(onlyOf(a.set, and(M2.set, solveK(v2.S, "<")))) !== total, "뒤 방정식의 합의 부호를 거꾸로 해도 합이 같습니다.");
       need(sumOf(or(a.set, b.set)) !== total, "공통부분을 빼지 않아도 합이 같습니다.");
-      const g2 = (t: string) => t.replace(SUM, "\\gamma+\\delta").replace(PROD, "\\gamma\\delta");
+      need(sumOf(both) !== total, "공통부분만 세어도 합이 같습니다.");
       return {
         branch: a.set[0][0] < b.set[0][0] ? "앞의 범위가 왼쪽에서 시작" : "앞의 범위가 오른쪽에서 시작",
         slots: [a.v.text, b.v.text],
         answer: `$${total}$`,
         steps: [
-          "두 근이 모두 양수이려면 판별식 $D\\ge 0$이고 두 근의 합과 곱이 모두 양수여야 한다.",
+          "앞의 방정식의 두 근이 모두 양수이려면 판별식 $D\\ge 0$이고 두 근의 합과 곱이 모두 양수여야 한다. 뒤의 방정식의 두 근의 부호가 서로 다르고 양수인 근의 절댓값이 더 크려면 두 근의 곱이 음수이고 두 근의 합이 양수여야 하며, 곱이 음수이면 판별식은 저절로 양수이므로 판별식은 따지지 않는다.",
           `이차방정식 $${a.v.text}=0$의 두 근을 ${AB}라 하면 ${a.D.text}이고, ${a.S.text}, ${a.M.text}이므로 ${setT(a.set)}이다.`,
-          `이차방정식 $${b.v.text}=0$의 두 근을 $\\gamma$, $\\delta$라 하면 ${b.D.text}이고, ${g2(b.S.text)}, ${g2(b.M.text)}이므로 ${setT(b.set)}이다.`,
-          `두 범위에 함께 드는 ${setT(both)}의 정수 ${listT(ic)}에서는 두 방정식이 모두 양수인 두 근을 가지므로 뺀다. 한 범위에만 드는 정수는 ${intList(ks)}이다.`,
+          `이차방정식 $${b.v.text}=0$의 두 근을 $\\gamma$, $\\delta$라 하면 근과 계수의 관계에 따라 ${M2.text}이고, ${S2.text}이므로 ${setT(b.set)}이다.`,
+          `두 범위에 함께 드는 ${setT(both)}의 정수 ${listT(ic)}에서는 두 가지가 모두 성립하므로 뺀다. 한 범위에만 드는 정수는 ${intList(ks)}이다.`,
           `따라서 구하는 합은 $${ks.filter((k) => k !== 0).join("+").replace(/\+-/g, "-")}=${total}$이다.`,
         ],
       };
@@ -405,10 +435,17 @@ export const c31e: readonly HighSpec[] = [
       const [t1, t2] = [tri(g1), tri(g2)];
       const at = (t: ReturnType<typeof tri>, v: ReturnType<typeof Qn>) => rootSigns([atK(t[0], v), atK(t[1], v), atK(t[2], v)]);
       const events = [t1, t2].flatMap(([A, B, C]) => [A, B, C, minus(times(scale(A, 4), C), times(B, B))]);
-      const ps = region((v) => bothOf(1)(at(t1, v)) !== bothOf(1)(at(t2, v)), events);
+      const opposite = (r: RootSigns) => {
+        const t = twoSigns(r);
+        return !!t && t[0] * t[1] < 0;
+      };
+      // 두 근의 부호가 다르고 양수인 근의 절댓값이 더 크다: 두 근의 합 -B/A 가 양수
+      const posWins = (v: ReturnType<typeof Qn>) => opposite(at(t2, v)) && qNum(atK(t2[1], v)) / qNum(atK(t2[0], v)) < 0;
+      const ps = region((v) => bothOf(1)(at(t1, v)) !== posWins(v), events);
       return res(n(integersIn(ps).reduce((s: number, k: number) => s + k, 0)), [
         ...zeroRows(g1).flat(),
-        ...zeroRows(g2).flat(),
+        ...zerosOf(t2[2]).exact.map(rat),
+        ...zerosOf(t2[1]).exact.map(rat),
         eq(SUM, scale(t1[1], -1)),
         eq(PROD, t1[2]),
         eq("\\gamma+\\delta", scale(t2[1], -1)),
@@ -473,7 +510,10 @@ export const c31e: readonly HighSpec[] = [
           [
             `$2\\sqrt{${PROD}}\\ge 0$이므로 $${R.tex}\\ge 0$, 곧 ${ineq}이어야 한다. 이 조건 아래에서 다시 제곱하면 $4(${v.M.tex})=(${R.tex})^2$, 곧 $${factorK(poly)}=0$에서 $k=${rs[0]}$ 또는 $k=${rs[1]}$이다.`,
             "다시 제곱해 후보를 구했으나 제곱하기 전의 식이 $0$ 이상이어야 한다는 조건을 쓰지 않았다.",
-            "다시 제곱해 얻은 후보마다 부호 조건 대신 $\\sqrt{\\alpha}+\\sqrt{\\beta}$를 직접 구해 견주어도 된다.",
+            // 공개 전 재검토(2026-12-24): 버리는 후보가 실근을 갖지 않으면 √α+√β 를 구해 견줄 수 없다.
+            byR
+              ? "다시 제곱해 얻은 후보마다 부호 조건 대신 $\\sqrt{\\alpha}+\\sqrt{\\beta}$를 직접 구해 견주어도 된다."
+              : `다시 제곱해 얻은 후보마다 방정식을 직접 풀어 두 근이 양수인 실수인지, $\\sqrt{\\alpha}+\\sqrt{\\beta}=${w}$인지 확인해도 된다.`,
             `$2\\sqrt{${PROD}}=${R.tex}$의 좌변만 제곱하고 우변을 제곱하지 않아 $4(${v.M.tex})=${R.tex}$로 놓았다.`,
           ],
           [
