@@ -4,10 +4,21 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axisCrossing } from "./axis-crossing";
+import { divideInPlane } from "./divide-in-plane";
 import { divideOnLine } from "./divide-on-line";
 import { endpointFromDivision } from "./endpoint-from-division";
+import { lettersFromDivision } from "./letters-from-division";
+import { ratioOfPoint } from "./ratio-of-point";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20103",
-  specs: [divideOnLine, endpointFromDivision],
+  specs: [
+    divideOnLine,
+    endpointFromDivision,
+    divideInPlane,
+    ratioOfPoint,
+    axisCrossing,
+    lettersFromDivision,
+  ],
 };

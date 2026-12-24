@@ -13,7 +13,7 @@ import { withGraph } from "../../graph";
 import { sgn } from "../../mp";
 import { plot } from "../../plot";
 import { spec } from "../../spec";
-import { spread } from "../../common1/grid";
+import { pick } from "./kit";
 
 const KEY = "endpoint-from-division";
 type Args = [
@@ -81,6 +81,8 @@ export const endpointFromDivision = spec<Args>({
   why: "내분점의 공식을 거꾸로 쓰는 한 번의 판단이다. 두 좌표에서 같은 꼴의 일차방정식을 푼다.",
   concepts: [2],
   pre: [],
+  // 묶음의 첫 유형이라 `drop` 이 없다(3-4 · 3-5 · 3-22 가 이 판단에 하나씩 더한다).
+  bundle: "내분점의 공식을 거꾸로",
   figure: { both: "끝점 A 와 내분점 P 의 좌표" },
   prompt: `그림과 같이 좌표평면 위의 두 점 $${pt}{A}(@, @)$, $${pt}{B}$에 대하여 선분 $\\overline{${pt}{AB}}$를 $@:@$로 내분하는 점이 $${pt}{P}(@, @)$일 때, 점 $${pt}{B}$의 좌표를 구하시오.`,
   args: [],
@@ -91,7 +93,7 @@ export const endpointFromDivision = spec<Args>({
     branch: "중점(1:1) / 아는 끝점 쪽 비가 작다 / 아는 끝점 쪽 비가 크다",
     load: "모든 좌표의 절댓값 8 이하",
     each: () =>
-      spread(
+      pick(
         A_RANGE.flatMap((ax) =>
           A_RANGE.flatMap((ay) =>
             B_RANGE.flatMap((bx) =>

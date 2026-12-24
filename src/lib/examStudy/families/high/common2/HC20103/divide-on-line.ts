@@ -87,6 +87,8 @@ export const divideOnLine = spec<Args>({
   why: "내분점의 공식을 한 번 적용한다. 판단할 것은 비의 앞 수 m 을 끝점 B 쪽에 곱한다는 것 하나이다.",
   concepts: [1],
   pre: [],
+  // 3-2(좌표평면)와 같은 판단 — 묶음의 첫 유형이라 `drop` 이 없다.
+  bundle: "내분점의 공식",
   prompt: `수직선 위의 두 점 $${pt}{A}(@)$, $${pt}{B}(@)$에 대하여 선분 $\\overline{${pt}{AB}}$를 $@:@$로 내분하는 점 $${pt}{P}$의 좌표는?`,
   args: [],
   more: {
