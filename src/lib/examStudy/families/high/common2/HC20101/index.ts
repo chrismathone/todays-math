@@ -23,6 +23,7 @@ import { ratioAxisSum } from "./ratio-axis-sum";
 import { rightIsoscelesVertex } from "./right-isosceles-vertex";
 import { rightSumWritten } from "./right-sum-written";
 import { triangleShapeWritten } from "./triangle-shape-written";
+import { uniquePointConstant } from "./unique-point-constant";
 import { rightSum } from "./right-sum";
 import { triangleShape } from "./triangle-shape";
 import { twoDistances } from "./two-distances";
@@ -52,5 +53,6 @@ export const lesson: HighLessonSpecs = {
     equilateralArea,
     rightIsoscelesVertex,
     rightSumWritten,
+    uniquePointConstant,
   ],
 };
