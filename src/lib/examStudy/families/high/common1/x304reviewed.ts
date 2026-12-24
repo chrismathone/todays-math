@@ -53,7 +53,6 @@ const REVIEWED: Readonly<Record<string, readonly string[]>> = {
   "friends-same-named-room": ["[5,2]", "[2,4]", "[6,2]", "[2,3]"],
   "groups-all-different-sizes": ["[10,1]", "[11,2]", "[9,1]", "[12,2]"],
   "leaders-with-pair-apart": ["[3,3]", "[6,2]", "[4,3]", "[5,2]"],
-  // every-group-mixed: 없음(검토 85 ~ 87 — `x304extra.ts`).
   // 검토 100(학생 5명 — (3, 2) 하나, 3+1): 학생 5명을 빼고 [9]를 골랐다.
   "pair-together-in-twos-and-threes": ["[6]", "[7]", "[8]", "[9]"],
   // 검토 106 ~ 111: 같은 까닭으로 둘을 뺐다 — 답이 작은 [7,2]와 경우가 가장 긴 [12,3].

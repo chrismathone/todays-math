@@ -104,17 +104,17 @@ describe("HC10304 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10304_CELLS);
   });
 
-  it("새 구조는 열다섯이고 저마다 정한 수를 고른다", () => {
-    expect(x304Extra).toHaveLength(15);
-    // three-friends-equal-groups 를 심화하에서 응용으로 옮겨(검토 — 난이도) 응용 객관식에 둘, 심화하 객관식에 없다.
-    expect(new Set(x304Extra.map((s) => `${s.difficulty} ${s.format}`)).size).toBe(14);
+  it("새 구조는 열넷이고 저마다 정한 수를 고른다", () => {
+    // every-group-mixed(검토 85 ~ 87 — 두 조건이 모두 답을 가르는 조건이 둘뿐)는 지웠다(보고서 §12).
+    expect(x304Extra).toHaveLength(14);
+    // three-friends-equal-groups 를 심화하에서 응용으로 옮겨(검토 — 난이도) 응용 객관식에 둘, 심화하 · 심화중 객관식에 없다.
+    expect(new Set(x304Extra.map((s) => `${s.difficulty} ${s.format}`)).size).toBe(13);
     expect(x304Extra.find((s) => s.key === "three-friends-equal-groups")!.difficulty).toBe("응용");
     for (const s of x304Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
       expect(f ? sizeOf(f) : 0, s.key).toBe(s.more!.count);
     }
-    // 두 조건이 모두 답을 가르는 조건이 둘뿐이라 늘리지 않는다(검토 85 ~ 87).
-    expect(x304Extra.find((s) => s.key === "every-group-mixed")!.more!.count).toBe(0);
+    expect(x304Extra.some((s) => s.key === "every-group-mixed")).toBe(false);
   });
 
   it("검토가 같은 수라 한 짝은 «같은 수» 열쇠가 같다", () => {
@@ -140,8 +140,6 @@ describe("HC10304 확장 판", () => {
     // 같은 인원에서 «적어도 두 명»과 «모두 다른 조»(검토 125 · 127, 130 · 공개 [4,3,0])
     expect(meets(["three-friends-in-groups", [4, 3, 1, 1]], ["three-friends-in-groups", [4, 3, 0, 1]])).toBe(true);
     expect(meets(["three-friends-in-groups", [5, 3, 1, 2]], ["three-friends-in-groups", [5, 3, 0, 1]])).toBe(true);
-    // 여학생 조건이 쓰이지 않던 남녀 섞기와 남녀를 바꾼 «모든 조에 여학생»(검토 142 = 86)
-    expect(meets(["every-group-mixed", [5, 4, 1]], ["girl-in-every-group", [7, 5, 4, 3]])).toBe(true);
     // «두 명만 같은 조»는 «모두 다른 조»와 세는 식이 달라 막지 않는다.
     expect(meets(["three-friends-in-groups", [2, 3, 2, 5]], ["three-friends-in-groups", [2, 3, 0, 3]])).toBe(false);
   });

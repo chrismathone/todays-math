@@ -513,60 +513,6 @@ export const x303Extra: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "second-smallest-fixed",
-    format: "단답형",
-    difficulty: "응용",
-    title: "두 번째로 작은 수가 정해진 자연수 고르기",
-    ability: "reasoning",
-    plan: "정해진 수는 반드시 고르고, 그보다 작은 수 가운데 꼭 하나, 큰 수 가운데 나머지를 골라 곱한다.",
-    why: "«두 번째로 작은 수가 k»를 «k를 고르고 k보다 작은 수는 하나만»으로 바꾸는 판단이 필요하다.",
-    concepts: [2, 1],
-    pre: [PRODUCT_RULE, ROLES],
-    prompt: `$1$부터 $@$까지의 자연수 가운데에서 서로 다른 $@$개를 고를 때, 고른 수 가운데 두 번째로 작은 수가 $@$인 경우의 수를 구하시오.`,
-    args: [],
-    more: more<[number, number, number]>({
-      domain: "1~N(9~15)에서 3~5개, 두 번째로 작은 수 3~N-2",
-      when: "k보다 작은 수가 둘 이상, k보다 큰 수가 고를 수보다 많다.",
-      branch: "세 수를 고름 / 네 수 이상",
-      load: "답 2000 이하",
-      each: () =>
-        spread(
-          grid(span(9, 15), span(3, 5), span(3, 13)).filter(([N, r, k]) => N - k > r - 2 && k <= N - 2),
-          "second-smallest-fixed",
-        ),
-      test: (N, r, k) => (k - 1) * C(N - k, r - 2) > 2000 && "답이 큼",
-      twin: (N, r, k) => `${k - 1},${cKey(N - k, r - 2)}`,
-      same: (N, r, k) => [`second:${k - 1},${cKey(N - k, r - 2)}`],
-      // HC10303 검토: height-order-position 과 «정한 하나를 뽑고 작은 쪽 · 큰 쪽에서 골라 곱한다»가 같은 갈래로
-      // 합쳐 다섯을 넘었다. 세 수를 고르는 둘은 양쪽에서 한 개씩이라 조합의 수를 쓰지 않아 빼고, 남는 둘은 한
-      // 갈래라 둘 수 없다(갈래 절반 상한). 총괄 결정으로 이 유형을 싣지 않는다.
-      count: 0,
-    }),
-    make(N: number, r: number, k: number) {
-      const below = k - 1;
-      const above = N - k;
-      const y = C(above, r - 2);
-      const v = below * y;
-      return {
-        branch: r === 3 ? "세 수를 고름" : "네 수 이상",
-        slots: [N, r, k],
-        answer: `$${v}$`,
-        steps: [
-          `고른 수 가운데 두 번째로 작은 수가 $${k}$이려면 $${k}$를 고르고, $${k}$보다 작은 수는 꼭 한 개만 골라야 한다. 나머지 $${r - 2}$개는 $${k}$보다 큰 수 가운데에서 고른다.`,
-          `$${k}$보다 작은 자연수는 $1$부터 $${below}$까지 $${below}$개이므로 그 가운데 하나를 고르는 경우는 $${below}$가지이다.`,
-          `$${k}$보다 큰 자연수는 $${k + 1}$부터 $${N}$까지 $${above}$개이므로 그 가운데 $${r - 2}$개를 고르는 경우는 $${cW(above, r - 2)}$가지이다.`,
-          `두 일은 함께 일어나므로 곱의 법칙에 의하여 구하는 경우의 수는 $${below}\\times ${y}=${v}$이다.`,
-        ],
-      };
-    },
-    check([N, r, k]) {
-      fresh();
-      const [n, R, K] = [N, r, k].map(int);
-      need(R >= 3 && n <= 15 && K < n, "조건이 알맞지 않습니다.");
-      return res(count(picks(range(1, n), R), (t) => t[1] === K), [n - K]);
-    },
-  }),
-  spec({
     key: "include-one-at-least-one-girl",
     format: "서술형",
     difficulty: "응용",

@@ -66,17 +66,6 @@ const apart = (facts: readonly number[], errors: readonly number[]) => {
 const pairWays = (n: number) => groupWays(same(2, n / 2));
 /** 사람이 든 조 */
 const groupOf = (g: readonly (readonly string[])[], x: string) => g.find((t) => t.includes(x))!;
-/** 사람을 m명씩 이름 없는 조로 나눈 것 전부. 남은 사람 가운데 첫 사람의 조를 먼저 정해 같은 나눔을 한 번만 낸다. */
-const equalGroups = (items: readonly string[], m: number): string[][][] => {
-  if (!items.length) return [[]];
-  const [x, ...rest] = items;
-  const out: string[][][] = [];
-  for (const g of picks(rest, m - 1)) {
-    const left = rest.filter((y) => !g.includes(y));
-    for (const r of equalGroups(left, m)) out.push([[x, ...g], ...r]);
-  }
-  return out;
-};
 /** 인원이 같은 조끼리의 차례를 지운 식(조가 하나뿐이면 한 가지) */
 const groupEq = (sizes: readonly number[]) => (sizes.length <= 1 ? "1" : groupT(sizes));
 
@@ -880,119 +869,6 @@ export const x304Extra: readonly HighSpec[] = [
   }),
 
   /* ── 심화중 ── */
-  spec({
-    key: "every-group-mixed",
-    format: "객관식",
-    difficulty: "심화중",
-    title: "세 조 모두에 남학생과 여학생이 적어도 한 명씩 드는 경우",
-    ability: "reasoning",
-    plan: "남학생을 세 조에 나누는 인원으로 경우를 나눈다. 남학생을 이름 없는 세 조로 나눈 뒤에는 조가 남학생으로 구별되므로 여학생은 조마다 배정한다.",
-    why: "남학생의 인원이 같은 조끼리만 차례를 지우고, 남학생이 든 뒤의 조는 서로 구별된다는 두 판단을 경우마다 해야 한다.",
-    concepts: [2, 1],
-    pre: [COMBINATION, SUM_RULE],
-    prompt: `남학생 $@$명과 여학생 $@$명을 $@$명씩 세 조로 나눌 때, 모든 조에 남학생과 여학생이 적어도 한 명씩 드는 경우의 수는?`,
-    args: [],
-    more: more<[number, number, At]>({
-      domain: "조마다 3~5명, 남학생 3명부터 여학생과 같은 수까지",
-      when: "«남학생이 적어도 한 명» · «여학생이 적어도 한 명»이 모두 답을 가른다 — 남학생 · 여학생 모두 한 조 인원보다 두 명 이상 많다(검토 85 ~ 87: 남학생이 그보다 적으면 남학생이 조마다 드는 것만으로 여학생도 조마다 들어 한 조건이 쓰이지 않는다). 그런 조건은 (6, 6, 4명씩) · (7, 8, 5명씩) 둘뿐이고, 새 구조는 답이 같은 문항의 상한(전체의 3분의 1)과 갈래 절반 때문에 넷부터 고를 수 있어 늘리지 않는다. 남녀를 바꾼 것은 같은 문항으로 본다.",
-      branch: "남학생을 나누는 인원이 두 가지 / 세 가지",
-      load: "학생 15명 이하",
-      each: () =>
-        withAt(
-          grid(span(3, 7), [3, 4, 5]).filter(([b, m]) => b <= 3 * m - b && b >= m + 2 && 3 * m - b >= m + 2),
-          "every-group-mixed",
-        ) as [number, number, At][],
-      twin: (b, m) => `${b},${m}`,
-      // 여학생 조건이 쓰이지 않는 조건이면 «모든 조에 남학생이 든다»만 남아, 남녀를 바꾼 girl-in-every-group 과 같은 셈이다(검토 142 · 86).
-      same: (b, m) => [`mixed3:${b},${m}`, ...(b <= m + 1 ? [`girlall:${3 * m - b},${b},${m},3`] : [])],
-      count: 0,
-    }),
-    make(b: number, m: number, at: At) {
-      const g = 3 * m - b;
-      const n = 3 * m;
-      const pats = sizePatterns(b, 3, 1).filter((p) => p.every((x) => x <= m - 1));
-      const boys = pats.map(groupWays);
-      const girls = pats.map((p) => prodC(p.map((x) => m - x)));
-      const parts = pats.map((_, i) => boys[i] * girls[i]);
-      const v = parts.reduce((s, x) => s + x, 0);
-      const T = groupWays(same(m, 3));
-      const named = pats.map((p, i) => prodC(p) * girls[i]).reduce((s, x) => s + x, 0);
-      const boyOnly = boys.reduce((s, x) => s + x, 0);
-      const girlOnly = girls.reduce((s, x) => s + x, 0);
-      const added = boyOnly + girlOnly;
-      // 남학생이 든 뒤에도 인원이 같은 조끼리는 구별되지 않는다고 보아 여학생 배정에서 또 나눈 값
-      // 인원이 같은 조끼리의 차례 수(예: (2, 1, 1)이면 2!)
-      const div = (p: readonly number[]) => prodC(p) / groupWays(p);
-      const twice = pats.map((p, i) => (boys[i] * girls[i]) / div(p));
-      const twiceV = twice.reduce((s, x) => s + x, 0);
-      // 여학생만 조마다 드는 경우(남학생은 없어도 된다)
-      const gp = sizePatterns(g, 3, 1).filter((p) => p.every((x) => x <= m));
-      const girlParts = gp.map((p) => groupWays(p) * prodC(p.map((x) => m - x)));
-      const onlyGirls = girlParts.reduce((s, x) => s + x, 0);
-      const caseT = (p: readonly number[], i: number) =>
-        `남학생이 ${sizeT(p)}로 나뉘면, 남학생을 나누는 경우는 $${groupEq(p)}$가지이고, 이때 세 조는 든 남학생으로 서로 구별되므로 여학생을 조마다 ${p.map((x) => `$${m - x}$명`).join(", ")}씩 배정하는 경우는 $${prodCT(p.map((x) => m - x))}=${girls[i]}$가지이다. 곱하면 $${boys[i]}\\times ${girls[i]}=${parts[i]}$가지이다.`;
-      return {
-        branch: pats.length === 2 ? "남학생을 나누는 인원이 두 가지" : "남학생을 나누는 인원이 세 가지",
-        slots: [b, g, m],
-        answer: `$${v}$`,
-        steps: [
-          `조마다 남학생과 여학생이 적어도 한 명씩 들므로 한 조의 남학생은 $1$명 이상 $${m - 1}$명 이하이다. 남학생 $${b}$명을 세 조에 나누는 인원을 큰 것부터 쓰면 ${pats.map(sizeT).join(", ")}${pats.length === 1 ? "뿐이다" : "이다"}.`,
-          ...pats.map(caseT),
-          pats.length === 1
-            ? `따라서 구하는 경우의 수는 $${v}$이다.`
-            : `따라서 합의 법칙에 의하여 구하는 경우의 수는 $${sumT(parts)}$이다.`,
-        ],
-        wrong: placed(
-          v,
-          keep(v, [
-            [
-              named,
-              `남학생을 나눌 때 인원이 같은 조의 차례를 지우지 않아 ${pats.length === 1 ? `$${prodC(pats[0])}\\times ${girls[0]}=${named}$` : `$${pats.map((p, i) => `${prodC(p)}\\times ${girls[i]}`).join("+")}=${named}$`}로 구했다.`,
-            ],
-            [v / 6, `세 조가 서로 구별되지 않는다고 보아 마지막에 $3!=6$으로 한 번 더 나누어 $${v}\\div 6=${v / 6}$로 구했다.`],
-            [T, `조건을 쓰지 않고 학생 $${n}$명을 $${m}$명씩 세 조로 나누는 경우를 모두 세어 $${groupT(same(m, 3))}$로 구했다.`],
-            [v * 6, `나누기만 하면 되는데 세 조를 늘어놓는 $3!=6$을 곱해 $${v}\\times 6=${v * 6}$으로 구했다.`],
-            [
-              onlyGirls,
-              `모든 조에 여학생이 드는 것만 따지고 남학생은 따지지 않아, 여학생을 나누는 인원 ${gp.map(sizeT).join(", ")}마다 센 것을 더해 ${girlParts.length > 1 ? `$${sumT(girlParts)}$` : `$${onlyGirls}$`}로 구했다.`,
-            ],
-            // 경우가 하나뿐이면 이 두 값은 풀이의 중간값이라 쓰지 않는다.
-            ...(pats.length > 1
-              ? ([
-                  [
-                    boyOnly,
-                    `남학생을 세 조로 나누는 경우만 세고 여학생을 배정하는 경우를 곱하지 않아 $${sumT(boys)}$로 구했다.`,
-                  ],
-                  [
-                    girlOnly,
-                    `여학생을 조마다 배정하는 경우만 세고 남학생을 나누는 경우를 곱하지 않아 $${sumT(girls)}$로 구했다.`,
-                  ],
-                ] as [number, string][])
-              : []),
-            [
-              twiceV,
-              `남학생이 든 뒤에도 남학생 수가 같은 조끼리는 구별되지 않는다고 보아 여학생을 배정할 때 한 번 더 나누어 $${pats.map((p, i) => (div(p) === 1 ? `${boys[i]}\\times ${girls[i]}` : `${boys[i]}\\times ${girls[i]}\\div ${div(p)}`)).join("+")}=${twiceV}$로 구했다.`,
-            ],
-            [
-              added,
-              `남학생을 나누는 경우와 여학생을 배정하는 경우를 곱하지 않고 더해 $${pats.map((_, i) => `${boys[i]}+${girls[i]}`).join("+")}=${added}$로 구했다.`,
-            ],
-          ]),
-          at,
-        ),
-      };
-    },
-    check([b, g, m]) {
-      fresh();
-      const [B, G, M] = [b, g, m].map(int);
-      need(B + G === 3 * M && B >= 3 && G >= 3 && M >= 3 && B + G <= 15, "조건이 알맞지 않습니다.");
-      const who = [...range(1, B).map((i) => `a${i}`), ...range(1, G).map((i) => `b${i}`)];
-      const ok = equalGroups(who, M).filter((t) =>
-        t.every((x) => x.some((y) => y[0] === "a") && x.some((y) => y[0] === "b")),
-      );
-      return res(ok.length);
-    },
-  }),
   spec({
     key: "pair-together-in-twos-and-threes",
     format: "단답형",

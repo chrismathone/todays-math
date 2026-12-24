@@ -5,7 +5,8 @@
  * 한 유형의 문항을 바꾸면 뒤에 고르는 유형의 정답 자리와 조건까지 바뀐다(검토 뒤 처음 다시 골랐을 때 고치라 하지
  * 않은 객관식 셋의 정답 자리 일곱 곳과 조건 하나, 서술형 하나의 조건이 바뀌었다). 각 유형은 아래 목록 안에서만
  * 고른다. 목록은 9872d8d8c 가 고른 조건 그대로이고, 검토가 빼라 한 것은 지웠으며, 바꾸라 한 것만 새 조건을 더하고
- * 그 까닭을 줄에 적었다. «second-smallest-fixed»는 늘리지 않는다(`x303extra.ts`).
+ * 그 까닭을 줄에 적었다. 검토가 넷 모두 빼라 한 «second-smallest-fixed»는 새 구조에서 지웠다(문항이 0 인 유형은
+ * 조건이 빈 채로 등록되어 등록 전체의 검사를 막는다 — 보고서 §12).
  */
 import type { HighExpansion, HighSpec, More } from "../spec";
 
@@ -68,7 +69,6 @@ const REVIEWED: Readonly<Record<string, readonly string[]>> = {
   "choose-and-seat-children-apart": ["[3,6,2,3]", "[3,4,2,3]", "[3,5,2,3]", "[6,3,4,2]", "[4,6,2,3]"],
   "quadrilaterals-from-points-on-triangle-sides": ["[2,2,3]", "[3,4,5]", "[2,4,5]", "[3,4,4]"],
   "triangles-containing-center": ["[9]", "[15]", "[17]", "[7]"],
-  // second-smallest-fixed: 없음
 };
 
 const NOT_REVIEWED = "검토하지 않은 조건";

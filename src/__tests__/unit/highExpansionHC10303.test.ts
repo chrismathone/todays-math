@@ -94,8 +94,10 @@ describe("HC10303 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10303_CELLS);
   });
 
-  it("새 구조는 열아홉이고 저마다 정한 수를 고른다", () => {
-    expect(x303Extra).toHaveLength(19);
+  it("새 구조는 열여덟이고 저마다 정한 수를 고른다", () => {
+    // second-smallest-fixed(검토 46 ~ 49 · 58 ~ 61)는 지웠다(보고서 §12).
+    expect(x303Extra).toHaveLength(18);
+    expect(x303Extra.some((s) => s.key === "second-smallest-fixed")).toBe(false);
     for (const s of x303Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
       expect(f, s.key).toBeDefined();
