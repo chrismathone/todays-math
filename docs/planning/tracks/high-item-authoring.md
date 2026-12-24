@@ -137,6 +137,21 @@ figure: mapping({
 모양에 없는 칸(만나지 않는 두 원의 `["A", "B"]` 등)을 적으면 멈춘다. 검산: `graph.venn` 으로 칸 · 빗금 · 자리를 읽고
 `withGraph(…, { venn })` 에 다시 구한 것을 적는다.
 
+같은 발문에 그림만 다른 문항은 그림의 내용(`figureKey` — 벤의 칸 · 대응 · 그래프에서 다시 읽은 것)이 다르면 다른
+문항이다(유형 안의 중복 검사 · 고르는 쪽 · 공용 검사 courseChecks — 열쇠는 `figureKey.ts` 의 `stemWithFigure` 하나).
+발문의 자리(slots)가 앞 문항과 같은 그림 문항은 조건값에 그림 지문이 붙는다(처음 나온 문항은 그대로). 집합 이름만 맞바꾼 벤 · 원소를 적은 차례만 다른 칸은 같은 그림이다.
+
+**보기마다 그림인 객관식**(«다음 중 함수의 그래프인 것은?» — 2026-12-24) — 경우(`make`)에 `choiceFigures: [정답 그림,
+…wrong 의 차례대로 넷]` 을 적고, 유형에 `choiceFigure(slots, form, graph, figure) => ({ meets, drawn })` 을 둔다.
+`meets` 는 그 그림이 발문의 조건을 만족하는지를 **그림에서 다시 읽어** 답하고(정답 그림 하나만 참이어야 한다), `drawn` 은
+`withGraph` 처럼 그림의 부품을 다시 구한 것이다(그림마다 `graphFaults` 로 견준다). `answer` · `wrong` 의 값은 지면에
+안 나오는 이름(«포물선» · «원»)이고, 보기 글은 모두 «[그림]», 그림과 정답 번호는 함께 섞인다. 발문 그림(`figure`)과 같이
+쓰지 않는다 · 객관식만. 다섯 그림은 내용이 서로 달라야 하고 다섯 합이 60KB 를 넘으면 채택에서 멈춘다(그래프 하나가
+data URL 로 5 ~ 7KB). 본보기는 `src/__tests__/helpers/highChoiceFigureSample.ts`(시험용 — 유형 목록 밖)이고, 지면은
+`npx tsx --conditions=react-server scripts/qa/high-items/choice-figure-sample.tsx make <행.json>` 뒤
+`npx tsx --require ./scripts/qa/css-module-stub.cjs scripts/qa/high-items/choice-figure-sample.tsx paper <행.json> <png>` 로
+본다. 🔴 교재(엔진 문항 고르기 · 교재 묶음 주고받기)는 아직 보기 그림의 data URL 을 받지 않는다 — 학습지 · 시험지만.
+
 ## 6. 새 과목을 더할 때(바탕 담당)
 
 1. `reasoning/high/courses.ts` 의 표에 줄 하나(코드 머리 · ID 머리 · 성취기준 머리 · 대단원 → 내용 영역 · 뒤 과목의 말 ·

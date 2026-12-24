@@ -90,6 +90,7 @@ describe("공통수학1 원작", () => {
         const text = stemWithFigure(
           normalizeTaskText(item.content),
           item.figureSpec,
+          item.choiceFigureSpecs,
         );
         expect(seen.has(text), item.content).toBe(false);
         seen.add(text);
