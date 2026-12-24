@@ -241,7 +241,7 @@ export function answer(c: Cls, q: Ask): number | null {
 /* ── 잘못 읽기 ───────────────────────────────────────────────────────── */
 
 /** 식의 글자 하나를 잘못 읽은 식들 — 여집합 하나를 빠뜨림 · ∪ 와 ∩ 하나를 바꿈 · 차집합 하나를 교집합으로 */
-function typos(t: string): string[] {
+export function typos(t: string): string[] {
   const out: string[] = [];
   const at = (needle: string, put: string) => {
     for (let i = t.indexOf(needle); i >= 0; i = t.indexOf(needle, i + 1))

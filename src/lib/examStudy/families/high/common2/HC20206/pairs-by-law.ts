@@ -6,13 +6,17 @@
  * 자리(A 와 B 에 모두 · A 에만 · B 에만 · 어디에도 없음) 셋을 정한다. ③ 원소 p · q 의 조건이 그 셋 가운데 몇 자리를 남기는지
  * 관계에 따라 다르다 — 1 · 2 가지가 관계마다 바뀐다. 원소의 조건을 빠뜨린 풀이(`drop`) · 관계를 거꾸로 읽은 풀이는 다른 답이 된다.
  *
- * 같은 문항: 조건식 · U 의 크기 · 원소 조건의 꼴이 같은 것(p, q 의 수만 다른 것).
+ * 같은 문항: 원소마다 허락하는 자리와 원소 조건이 A 를 Aᶜ 로 · B 를 Bᶜ 로 바꾸거나 A, B 를 맞바꾸어 같아지는 것(조건식의
+ * 겉모양 · p, q 의 수만 다른 것을 포함한다 — 첫 검토 141 · 147, 143 · 146, 145 · 148).
+ * 조건식의 글자 하나를 잘못 읽은 풀이(여집합 하나를 빠뜨림 · ∪ 와 ∩ 를 바꿈 · 차집합을 교집합으로)의 답이 정답과 같은 문항은
+ * 만들지 않는다(첫 검토 142).
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
-import { chainEnd, chainSteps, holds, parse, shapeKey, tex } from "./alg";
+import { chainEnd, chainSteps, holds, parse, tex } from "./alg";
 import { ROWS, onlyRel, type Rel } from "./hidden-relation-pick";
 import { PRODUCT_RULE } from "./pre";
+import { typos } from "./x-cond";
 
 /** [조건식의 차례, n, p 의 조건, q 의 조건] — 원소 조건: 0 p∈A · 1 p∉A · 2 p∈B · 3 p∉B */
 type Args = [row: number, n: number, cp: number, cq: number];
@@ -51,6 +55,57 @@ const answerOf = (row: number, n: number, cp: number, cq: number) => {
   const rel = relOf(row)!;
   return ways(rel, cp) * ways(rel, cq) * 3 ** (n - 2);
 };
+/** 조건식이 원소 하나마다 허락하는 자리 */
+const allowOf = (l: ReturnType<typeof parse>, r: ReturnType<typeof parse>) =>
+  [0b11, 0b01, 0b10, 0b00].filter((s) => holds(l, s) === holds(r, s));
+const countOf = (allow: readonly number[], n: number, cp: number, cq: number) =>
+  allow.filter((s) => meets(s, cp)).length *
+  allow.filter((s) => meets(s, cq)).length *
+  allow.length ** (n - 2);
+/** 조건식의 글자 하나를 잘못 읽은 풀이의 답들 */
+function typoAnswers(row: number, n: number, cp: number, cq: number) {
+  const [c, rhs] = ROWS[row]!;
+  const right = allowOf(c[0], parse(rhs)).join();
+  const out: number[] = [];
+  for (const t of typos(tex(c[0]))) {
+    let l;
+    try {
+      l = parse(t);
+    } catch {
+      continue;
+    }
+    const a = allowOf(l, parse(rhs));
+    if (a.join() !== right) out.push(countOf(a, n, cp, cq));
+  }
+  return out;
+}
+/** 자리 s 와 원소 조건 c 를 A→Aᶜ(비트 0) · B→Bᶜ(비트 1) · A↔B 로 바꾼다 */
+const moveState = (s: number, m: number) => {
+  let x = s ^ (m & 3);
+  if (m & 4) x = ((x & 1) << 1) | ((x >> 1) & 1);
+  return x;
+};
+const moveCond = (c: number, m: number) => {
+  // 조건 = [자리의 비트, 들어야 하는가]
+  let bit = c < 2 ? 0 : 1;
+  let inn = c % 2 === 0;
+  if ((m >> bit) & 1) inn = !inn;
+  if (m & 4) bit = 1 - bit;
+  return bit * 2 + (inn ? 0 : 1);
+};
+/** 같은 문항 열쇠 — 여덟 가지 바꾸기 가운데 가장 작은 것 */
+function keyOf(row: number, n: number, cp: number, cq: number) {
+  const allow = ALLOW[relOf(row)!]!;
+  const keys: string[] = [];
+  for (let m = 0; m < 8; m += 1)
+    keys.push(
+      `${n}:${allow
+        .map((s) => moveState(s, m))
+        .sort()
+        .join(",")}:${[moveCond(cp, m), moveCond(cq, m)].sort().join("")}`,
+    );
+  return `pbl:${keys.sort()[0]}`;
+}
 const FLIP: Partial<Record<Rel, Rel>> = {
   AB: "BA",
   BA: "AB",
@@ -61,7 +116,7 @@ const FLIP: Partial<Record<Rel, Rel>> = {
 export const pairsByLaw = spec<Args>({
   key: "pairs-by-law",
   format: "단답형",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "조건식을 정리한 관계와 원소 조건을 만족시키는 순서쌍 (A, B) 의 개수",
   ability: "reasoning",
   plan: "조건식을 법칙으로 정리해 두 집합의 관계를 얻고, 원소마다 그 관계가 허락하는 자리 셋을 적는다. 원소 p · q 는 조건에 맞는 자리만 남기고, 나머지 원소는 세 자리씩 곱한다.",
@@ -83,7 +138,7 @@ export const pairsByLaw = spec<Args>({
   more: {
     domain:
       "관계가 하나로 정해지는 조건식(관계 고르기의 열셋 가운데) × U 의 원소 4 ~ 7 × 원소 조건 둘",
-    when: "두 원소 조건이 남기는 자리의 수가 1 이상이고, 원소 조건을 빠뜨린 풀이 · 관계를 거꾸로 읽은 풀이의 답이 정답과 다르다.",
+    when: "두 원소 조건이 남기는 자리의 수가 1 이상이고, 원소 조건을 빠뜨린 풀이 · 관계를 거꾸로 읽은 풀이 · 조건식의 글자 하나를 잘못 읽은 풀이의 답이 정답과 다르다.",
     branch: "정리하면 포함관계 / 정리하면 서로소이거나 합집합이 전체집합",
     load: "순서쌍은 4⁷ 개를 넘지 않는다",
     each: () => {
@@ -101,14 +156,15 @@ export const pairsByLaw = spec<Args>({
       const v = answerOf(row, n, cp, cq);
       const f = FLIP[rel]!;
       const flipped = ways(f, cp) * ways(f, cq) * 3 ** (n - 2);
-      return (flipped === v || 3 ** n === v) && "흔한 오류의 답이 같다";
+      if (flipped === v || 3 ** n === v) return "흔한 오류의 답이 같다";
+      return (
+        typoAnswers(row, n, cp, cq).includes(v) &&
+        "조건식의 글자 하나를 잘못 읽어도 같은 답"
+      );
     },
     count: 10,
-    twin: (row, n, cp, cq) =>
-      `pbl:${shapeKey(ROWS[row]![0][0])}=${ROWS[row]![1]}:${n}:${[cp, cq].sort().join("")}`,
-    same: (row, n, cp, cq) => [
-      `pbl:${shapeKey(ROWS[row]![0][0])}=${ROWS[row]![1]}:${n}:${[cp, cq].sort().join("")}`,
-    ],
+    twin: keyOf,
+    same: (row, n, cp, cq) => [keyOf(row, n, cp, cq)],
     // 묶음 P 의 바탕(관계로 원소의 자리 세기)만 하고 원소 조건을 빠뜨린 풀이
     drop: (_row, n) => 3 ** n,
   },

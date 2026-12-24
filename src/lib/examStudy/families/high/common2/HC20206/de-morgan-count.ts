@@ -44,6 +44,10 @@ const outside = (r: number, s: number, rel: number) =>
         : `${r}\\le x\\le ${s}`;
 const factor = (r: number) =>
   r < 0 ? `(x+${-r})` : r === 0 ? "x" : `(x-${r})`;
+const keyOf = (n: number, r: number, s: number, rel: number) => {
+  const clip = (r === -n ? 1 : 0) + (s === n ? 1 : 0);
+  return `dmc:${Math.min(rel, 3 - rel)}:${s - r}:${clip}:${n}`;
+};
 const NAMES = [
   ["A\\cup B", "A^{C}\\cap B^{C}"],
   ["A\\cap B", "A^{C}\\cup B^{C}"],
@@ -102,14 +106,9 @@ export const deMorganCount = spec<Args>({
       return ans <= 0 && "답이 0";
     },
     count: 10,
-    twin: (n, r, s, rel, form) => {
-      const clip = (r === -n ? 1 : 0) + (s === n ? 1 : 0);
-      return `dmc:${rel}:${s - r}:${clip}:${form}:${n}`;
-    },
-    same: (n, r, s, rel, form) => {
-      const clip = (r === -n ? 1 : 0) + (s === n ? 1 : 0);
-      return [`dmc:${rel}:${s - r}:${clip}:${form}:${n}`];
-    },
+    // 합집합과 교집합을 함께 맞바꾼 것(주어진 연산)과, 해를 그 여집합으로 바꾼 것(≤ ↔ >, < ↔ ≥)을 같은 문항으로 친다
+    twin: (n, r, s, rel) => keyOf(n, r, s, rel),
+    same: (n, r, s, rel) => [keyOf(n, r, s, rel)],
     // 묶음 D 의 바탕(드모르간으로 바꾸기)만 하고 끝의 등호를 그대로 둔 풀이
     // (≤ 의 여집합을 ≤ · ≥ 로 두면 두 근이 더해지고, < 의 여집합을 < · > 로 두면 두 근이 빠진다)
     drop: (n, r, s, rel) =>
@@ -118,9 +117,8 @@ export const deMorganCount = spec<Args>({
   make(n, r, s, rel, form) {
     const b = -(r + s);
     const c = r * s;
-    const total = 2 * n + 1;
-    const inside = countIn(n, r, s, rel);
-    const ans = total - inside;
+    const out = span(-n, n).filter((x) => !given(x, r, s, rel));
+    const ans = out.length;
     const [g, q] = NAMES[form]!;
     return {
       branch: rel < 2 ? "해가 두 근 사이" : "해가 두 근 바깥",
@@ -129,8 +127,8 @@ export const deMorganCount = spec<Args>({
       answer: `$${ans}$`,
       steps: [
         `드모르간의 법칙에 의하여 $${q}=(${g})^{C}$이다. 그러므로 $${g}$의 원소가 아닌 $U$의 원소의 개수를 구하면 된다.`,
-        `$x^2${b < 0 ? b : `+${b}`}x${c < 0 ? c : `+${c}`}=${factor(r)}${factor(s)}$이므로 이차부등식의 해는 $${solved(r, s, rel)}$이고, $${g}$의 원소는 $${inside}$개이다.`,
-        `$(${g})^{C}$의 원소는 $U$의 원소 가운데 $${outside(r, s, rel)}$인 정수이다. $U$의 원소는 $${total}$개이므로 구하는 개수는 $${total}-${inside}=${ans}$이다.`,
+        `$x^2${b < 0 ? b : `+${b}`}x${c < 0 ? c : `+${c}`}=${factor(r)}${factor(s)}$이므로 이차부등식의 해는 $${solved(r, s, rel)}$이다.`,
+        `$(${g})^{C}$의 원소는 $U$의 원소 가운데 $${outside(r, s, rel)}$인 정수이므로 $${out.join(", ")}$이다. 따라서 구하는 개수는 $${ans}$이다.`,
       ],
     };
   },
@@ -149,6 +147,6 @@ export const deMorganCount = spec<Args>({
     const inGiven = (x: number) =>
       [f(x) <= 0, f(x) < 0, f(x) >= 0, f(x) > 0][rel]!;
     const inside = U.filter(inGiven).length;
-    return res(U.length - inside, [inside]);
+    return res(U.length - inside, [U.length - inside]);
   },
 });
