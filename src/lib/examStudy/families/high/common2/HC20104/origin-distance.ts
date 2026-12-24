@@ -11,7 +11,7 @@
  */
 import { E, int, need, res } from "../../check";
 import { spec } from "../../spec";
-import { P, gcd, hashOf, mix, rootParts, wr } from "./kit";
+import { P, gcd, hashOf, mix, rootParts, rootText, wr } from "./kit";
 
 const KEY = "origin-distance";
 /** A(a, p), B(q, a), C(r, s), 원점까지의 거리 √k */
@@ -139,7 +139,7 @@ export const originDistance = spec<Args>({
         `무게중심의 좌표는 $\\left(\\dfrac{a+${wr(q)}+${wr(r)}}{3}, \\dfrac{${p}+a+${wr(s)}}{3}\\right)$, 즉 $\\left(\\dfrac{${lin(X)}}{3}, \\dfrac{${lin(Y)}}{3}\\right)$이다.`,
         `원점까지의 거리의 제곱이 $${k}$이므로 $\\left(\\dfrac{${lin(X)}}{3}\\right)^2+\\left(\\dfrac{${lin(Y)}}{3}\\right)^2=${k}$, 즉 $(${lin(X)})^2+(${lin(Y)})^2=${9 * k}$이다.`,
         `전개하여 정리하면 $2a^2${2 * b > 0 ? `+${2 * b}` : `${2 * b}`}a${2 * c > 0 ? `+${2 * c}` : `${2 * c}`}=0$, 즉 $${quad(b, c)}=0$이다.`,
-        `근의 공식에서 $a=\\dfrac{${-b}\\pm\\sqrt{${wr(b)}^2-4\\times ${wr(c)}}}{2}=\\dfrac{${-b}\\pm\\sqrt{${D}}}{2}$이다.`,
+        `근의 공식에서 $a=\\dfrac{${-b}\\pm\\sqrt{${wr(b)}^2-4\\times ${wr(c)}}}{2}=\\dfrac{${-b}\\pm\\sqrt{${D}}}{2}${rootText(D) === `\\sqrt{${D}}` ? "" : `=\\dfrac{${-b}\\pm ${rootText(D)}}{2}`}$이다.`,
         `두 근의 곱이 $${c}$로 음수이므로 양수인 근은 하나이고, $a=${root.text}$이다.`,
       ],
     };
