@@ -477,6 +477,62 @@ N은 91 · 189 · 721 · 999 · 1729(같은 비의 두 수는 세제곱수배라
 서술형 채점 기준이 경우마다 있고(after 없음 — 다른 풀이가 뒤 기준에서 점수를 받는다) 첫 기준의 다른 풀이가 두 경우를 함께
 낸다.
 
+> 2026-12-24 원장님 지시(msg_ea5624d74aca): 다항식은 더 늘리지 않는다 — 새 구조 찾기는 여기서 멈췄다. 만들다 만 유형은
+> 없다(4.6 · 3.5의 넷은 시험을 지나 커밋 `327476407`). 아래 고침이 이 트랙의 마지막 일이다.
+
+### 4.7 마지막 재검토(msg_f65ce145b336) 반영 — 세 차시
+
+번호는 검토용 번호이고 유형과 발문으로 찾았다. 문항 · 정답 · 배점은 바꾸지 않았다(HC10111 28 · 80만 조건이 바뀜).
+
+**HC10110 (258 그대로, 글만 바뀜)**
+- 173~177 remainder-positive-on-an-interval~2 기준 1의 흔한 오류: «두 값을 맞바꿈» → «둘째 식에서 a의 계수를 잘못 씀».
+  계수 1로 쓰고, 첫째 식의 계수가 1이면(173 · r=1) -s로 쓴다 — 붙임의 다섯 식과 같다(2a+b→a+b 둘, -a+b→a+b,
+  5a+b→-5a+b, 3a+b→a+b). 오류대로 센 개수가 정답과 다른 것을 코드가 고르고(`wrongCount`) 시험이 다시 센다.
+- 119 remainder-with-a-known-factor~2 기준 1: «R(x)가 x+4로 나누어떨어짐을 쓰지 않고 R(x)=ax+b로만 놓아 미지수가 둘
+  남았다»(254~258과 같은 꼴).
+- 124~127 square-remainder-then-a-linear 기준 1: «R(x)=a(x-r)+(나머지)로 놓아 제곱을 빠뜨렸다» — a가 정해지고 일차식이 된다.
+- 164~168 coefficients-trade-places~2 기준 3: «앞의 식을 뒤의 식에 대입할 때 상수의 부호를 틀려 c=k로 구하였다»(바른 값은
+  늘 c=-k). 165(삼차항의 계수 1)만 기준 1을 «몫의 일차항의 계수가 1임을 쓰지 않고 몫을 rx+c로 놓아 미지수가 하나 더
+  남았다»로.
+
+**HC10111 (123 그대로)**
+- 28 gap-of-two-linear-cubes~2: 열쇠를 d=|a-2b|의 홀수 부분으로(평행이동으로 a, b를 짝수로 만든 뒤 x=±2t) — d=2인
+  (2x-6)³-(x-2)³은 공개 d=1과 같은 열쇠라 빠지고 그 자리에 (2x-5)³-(x-4)³(d=3)이 골라졌다. 나머지 둘(d=13, 11)은
+  그대로다. 붙임의 (2x-7)³-(x+1)³(d=9)는 쓰지 않았다 — 이 유형은 서로의 배수를 막으려 d를 소수로
+  두고 있고 9는 3의 배수다. 차시 전체: 두 일차식의 세제곱을 견주는 유형 가운데 x=±2t로 정수 배가 되는 것은 이 유형뿐이다
+  (three-cubes-with-zero-sum은 2x+b의 b가 홀수라 2t로 바꾸면 정수 배가 되지 않는다). 다른 유형은 손으로 다 견주지
+  못했다 — 시험은 이 두 유형만 본다.
+  ⚠️ 덧붙임: 평행이동과 배율을 함께 쓰면(x=λt+c, λ가 d의 소인수) 이 유형과 three-cubes-with-zero-sum의 모든 문항은
+  d=1(공개 판)과 같은 꼴이 된다(공개 판의 d=1과 5도 서로 그렇다). 총괄 지시(x→±2t)대로 2만 넣었고, 나머지 소수의
+  배율은 결정을 바란다(넣으면 두 유형의 늘린 문항 8은 모두 빠진다).
+- 80 signs-inside-a-three-term-square~2: 최댓값과 최솟값의 합은 4p라 z²의 계수와 상관없다 — 합을 묻는 문항은 p를 열쇠에
+  더했다. 합을 묻는 꼴은 p가 모자라 z의 계수를 8까지 넓혔고, 80이 x²+36y²+49z²(답 24)로 바뀌었다(78 · 79는 그대로).
+  붙임의 x²+16y²+36z²는 y, z를 함께 2배로 늘인 (2, 3)과 같은 꼴이라
+  쓰지 않았다(이 유형은 서로소인 짝만 둔다).
+
+**HC10112 (76 그대로, 글만 바뀜)**
+- 23 group-three-terms-into-square~2(남은 항 -y²): 기준 3의 오류를 «남은 항 -y²의 부호를 빠뜨려 두 제곱의 합으로 보았다»로
+  (y의 계수가 1인 문항만).
+- 30 ⑤ pair-four-linear-factors~2: «주어진 식의 끝에서 뺀 24를 생각하지 않고, 짝지은 x-4, x+3의 곱을 그대로 인수로
+  보았다» — 끝의 수를 부호대로(더했으면 «끝에 더한»). 같은 유형의 다섯 문항 모두.
+
+**흔한 오류가 끝까지 이어져 정답과 다른 답이 되는가(시험)**
+- 시험으로 옮긴 것: HC10110 remainder-positive~2(개수를 다시 셈) · square-remainder-then-a-linear(일차식이 됨) ·
+  coefficients-trade-places~2(c를 바꾸면 a가 2k(t²-m)/(t+1)만큼 달라짐) · remainder-with-a-known-factor~2(미지수가 남음 —
+  값이 아니라 «정해지지 않음»), HC10111 integer-pairs-with-a-cube-sum(오류 셋을 식으로: xy의 이항 부호 · 둘째 인수
+  x²+xy+y² · 처음 맞은 d에서 멈춤 · x-y의 양수만), HC10112 group-three~2 기준 3 · right-angle-from-a-squared-gap(한 경우만 ·
+  b=a+c) · 새 객관식 · 단답형(4.6절).
+- 옮기지 못한 것(이번 시간 안에): HC10110 cubic-from-two-zeros-and-a-value · equal-remainders-give-the-quotient~2 ·
+  remainder-from-a-quotient-chain · two-zeros-make-a-quadratic-factor~2 · cubic-from-a-remainder-and-a-value ·
+  factor-theorem-used-twice~2 · square-divisor-by-two-divisions · sum-and-difference-then-product · remainder-from-x-times-f ·
+  four-possible-remainders~2 · least-slope-of-a-remainder~2 · same-remainder-for-two-quadratics ·
+  every-quadratic-that-divides~2 · monic-cubic-with-equal-remainders, HC10111 match-the-three-letter-formula~2 ·
+  quotient-of-a-cube-sum · value-of-a-four-term-cube · box-with-the-volume-of-two-cubes~2 ·
+  common-factor-of-cube-and-fourth-power · split-a-number-by-the-fourth-power~2 · sum-and-product-from-a-cube-sum ·
+  two-reals-with-a-cubic-relation · three-reals-with-one-cubic-relation~2 · triangles-from-cubes-of-gaps~2 ·
+  zero-sum-integers-with-cube-sum~2, HC10112 complete-two-squares-at-once~2 · triangle-from-fourth-powers~2. 이 가운데
+  재검토가 파이썬으로 이미 센 것(208~212, 254~258)이 있다. 식으로 옮길 수 없는 문장인지는 아직 가르지 못했다.
+
 ## 5. 이 세션에서 지키지 못한 규칙 (스스로 알림)
 
 - 앞 세션에서 `x10.ts`를 python heredoc으로 한 번 고쳤다(«파일은 Edit · Write로만»을 어김). 내용은 그 뒤 Edit로

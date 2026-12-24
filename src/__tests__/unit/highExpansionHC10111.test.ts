@@ -322,8 +322,9 @@ describe("HC10111 확장 판", () => {
       tw("three-cubes-with-zero-sum~2", -1, -13),
     );
     // 79와 공개-70: 다항식이 같고 묻는 것만 다르다
-    expect(tw("signs-inside-a-three-term-square~2", 2, 3, 1, 0)).toEqual(
-      tw("signs-inside-a-three-term-square~2", 2, 3, 0, 1),
+    // (마지막 재검토 80 뒤로 합을 묻는 꼴은 `sum:p` 열쇠를 더 갖는다 — 다항식의 열쇠는 함께 갖는다)
+    expect(tw("signs-inside-a-three-term-square~2", 2, 3, 1, 0)).toContain(
+      tw("signs-inside-a-three-term-square~2", 2, 3, 0, 1)[0],
     );
     // 평균을 뺀 세 수가 (-2, 1, 1)과 (-4, 2, 2)(111 ↔ 공개-107 — 반으로 줄이고 평행이동)
     expect(tw("cubes-from-the-mean~2", 1, 1, 1)).toEqual(
@@ -596,6 +597,37 @@ describe("HC10111 확장 판", () => {
       "two-reals-with-a-cubic-relation",
     ])
       expect(spec(key).difficulty, key).toBe("응용");
+  });
+
+  it("마지막 재검토: x를 ±2t로 바꾸어 배수가 되는 짝과 답이 p로만 정해지는 짝이 없다(28 · 80)", () => {
+    const odd = (v: number) => {
+      let n = Math.abs(v);
+      while (n > 0 && n % 2 === 0) n /= 2;
+      return n;
+    };
+    // (2x+a)³-(x+b)³: 평행이동으로 a-2b만 남고, a, b가 모두 짝수이면 x=±2t로 8배(-8배)가 된다.
+    const gapKey = (a: number, b: number) => odd(a - 2 * b);
+    const key = "gap-of-two-linear-cubes";
+    const pubSpec = v1.find((f) => f.id.endsWith(`-${key}`))!.high.spec;
+    const pub = pubSpec.args.map((a) => gapKey(...(a as [number, number])));
+    const mine = made(`${key}~2`).map(({ a: [a, b] }) => gapKey(a, b));
+    expect(mine.length).toBeGreaterThan(0);
+    for (const k of mine) expect(pub, String(mine)).not.toContain(k);
+    expect(new Set(mine).size).toBe(mine.length);
+    for (const {
+      a: [a, b],
+    } of made(`${key}~2`))
+      if (a % 2 === 0 && b % 2 === 0)
+        expect(pub).not.toContain(gapKey(a / 2, b / 2));
+    // 최댓값과 최솟값의 합(f=1)은 4p — p가 같으면 답도 같다.
+    const sKey = "signs-inside-a-three-term-square";
+    const sPub = v1.find((f) => f.id.endsWith(`-${sKey}`))!.high.spec;
+    const sums = [
+      ...sPub.args.map((a) => a as number[]),
+      ...made(`${sKey}~2`).map(({ a }) => a),
+    ].filter((a) => a[2] === 1);
+    const ps = sums.map((a) => a[0]);
+    expect(new Set(ps).size, JSON.stringify(sums)).toBe(ps.length);
   });
 
   describe("새 구조: 세제곱의 합이 주어진 두 정수", () => {

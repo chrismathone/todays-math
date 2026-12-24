@@ -43,6 +43,12 @@ import { gcd, least, turn } from "./x10kit";
 const pairKey = (a: number, b: number) =>
   least(`${a},${b}`, `${b},${a}`, `${-a},${-b}`, `${-b},${-a}`);
 const sorted = (...vs: number[]) => [...vs].sort((x, y) => x - y).join(",");
+/** 2로 나누어지지 않을 때까지 나눈 수(x를 ±2t로 바꾸어 같은 꼴이 되는 것을 지운다) */
+const oddPart = (v: number) => {
+  let n = v;
+  while (n > 0 && n % 2 === 0) n /= 2;
+  return n;
+};
 /** 계수 c를 문자 앞에 붙인다(1이면 생략). */
 const cf = (c: number, rest: string) => (c === 1 ? rest : `${c}${rest}`);
 /** 합이 0인 세 정수를 이름 바꾸기 · 부호 바꾸기 · 같은 배로 늘이기로 지운 열쇠 */
@@ -155,8 +161,10 @@ export const x11: HighExpansion = {
         ((!prime(Math.abs(a - 2 * b)) || Math.abs(a - 2 * b) === 5) &&
           "공개한 판이나 다른 문항의 배수"),
       count: 3,
-      twin: (a, b) => `${Math.abs(a - 2 * b)}`,
-      same: (a, b) => [`g3:${Math.abs(a - 2 * b)}`],
+      // 마지막 재검토 막는 흠(28): (2x-6)³-(x-2)³에 x=2t를 넣으면 공개-35의 8배, x=-2t이면 공개-31의 -8배다. d가
+      // 짝수이면 a가 짝수라 평행이동으로 a, b를 모두 짝수로 만든 뒤 x=±2t로 d를 반으로 줄일 수 있다 — 열쇠는 d의 홀수 부분.
+      twin: (a, b) => `${oddPart(Math.abs(a - 2 * b))}`,
+      same: (a, b) => [`g3:${oddPart(Math.abs(a - 2 * b))}`],
       // 오답 설명의 «AB»를 수식으로 적는다(HC10111 검토). «동류항을 정리하는 계산이 틀렸다»(정답+1)는 10 ②와 같은
       // 흠이라(어떤 계산인지 되짚을 수 없다) d를 더하지 않은 값으로 바꾼다.
       patch: (item, a, b, u) => {
@@ -279,13 +287,16 @@ export const x11: HighExpansion = {
       },
     }),
     "signs-inside-a-three-term-square": more<[number, number, number, number]>({
-      domain: "두 계수의 절댓값 p<k는 1~6, 최솟값만 · 최댓값과 최솟값의 합",
+      // 마지막 재검토(80): 합을 묻는 꼴은 p가 열쇠라 1~6에서는 p가 모자란다 — z의 계수를 8까지.
+      domain:
+        "두 계수의 절댓값 p<k는 1~6(합을 묻는 꼴의 k는 8까지), 최솟값만 · 최댓값과 최솟값의 합",
       when: "p<k(y와 z를 맞바꾸면 같은 문항).",
       branch: "최댓값과 최솟값을 모두 구함 / 최솟값만 구함",
-      load: "계수 36 이하",
+      load: "계수 64 이하",
       each: () =>
         spread(
-          grid(span(1, 6), span(1, 6), [0, 1])
+          grid(span(1, 6), span(1, 8), [0, 1])
+            .filter(([, k, f]) => k <= 6 || f === 1)
             .filter(([p, k]) => p < k)
             .map(
               ([p, k, f]) => [p, k, f, 0] as [number, number, number, number],
@@ -296,7 +307,9 @@ export const x11: HighExpansion = {
       // 같은 배로 바꾸면 두 계수가 같은 배가 되므로 서로소인 짝만 둔다.
       test: (p, k) => gcd(p, k) !== 1 && "같은 배로 늘인 두 계수",
       count: 3,
-      twin: (p, k) => `${p},${k}`,
+      // 마지막 재검토 고칠 흠(80): 최댓값과 최솟값의 합은 2p+2pk+2k와 2p-2pk-2k의 합 4p라 z²의 계수와 상관없다 —
+      // 그 꼴(f)은 p가 같으면 같은 문항이다(78과 80은 y²의 계수가 모두 1, 답 4).
+      twin: (p, k, f) => (f ? [`${p},${k}`, `sum:${p}`] : `${p},${k}`),
       same: (p, k) => [`sg:${p},${k}`],
       // HC10111 검토(79 ① · 80 ③ · 81 ①, 81 ⑤): «한 경우만»은 어느 경우인지 적고, «모두 견주지 않았다»는
       // 최댓값만 답한 것으로 적는다. «네 경우의 값을 잘못 계산했다»(정답+2)도 되짚을 수 없어 한 경우의 값으로 바꾼다.
