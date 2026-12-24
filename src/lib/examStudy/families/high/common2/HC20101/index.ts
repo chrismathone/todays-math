@@ -6,5 +6,57 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axisEquidistant } from "./axis-equidistant";
+import { axisPairDistance } from "./axis-pair-distance";
+import { coordFromDistance } from "./coord-from-distance";
+import { coordPick } from "./coord-pick";
+import { distanceBoundCount } from "./distance-bound-count";
+import { distancePlane } from "./distance-plane";
+import { equidistantThree } from "./equidistant-three";
+import { equidistantThreeWritten } from "./equidistant-three-written";
+import { isoscelesSum } from "./isosceles-sum";
+import { equidistantRadius } from "./equidistant-radius";
+import { equilateralArea } from "./equilateral-area";
+import { equilateralVertex } from "./equilateral-vertex";
+import { noPointCount } from "./no-point-count";
+import { obtuseCount } from "./obtuse-count";
+import { ratioAxisSum } from "./ratio-axis-sum";
+import { rightIsoscelesVertex } from "./right-isosceles-vertex";
+import { rightSumWritten } from "./right-sum-written";
+import { triangleShapeWritten } from "./triangle-shape-written";
+import { twoPointGapWritten } from "./two-point-gap-written";
+import { uniquePointConstant } from "./unique-point-constant";
+import { rightSum } from "./right-sum";
+import { triangleShape } from "./triangle-shape";
+import { twoDistances } from "./two-distances";
+import { trianglePerimeter } from "./triangle-perimeter";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20101", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20101",
+  specs: [
+    distancePlane,
+    coordFromDistance,
+    axisEquidistant,
+    trianglePerimeter,
+    coordPick,
+    axisPairDistance,
+    triangleShape,
+    equidistantThree,
+    isoscelesSum,
+    rightSum,
+    equidistantThreeWritten,
+    twoDistances,
+    distanceBoundCount,
+    ratioAxisSum,
+    obtuseCount,
+    triangleShapeWritten,
+    equilateralVertex,
+    equidistantRadius,
+    equilateralArea,
+    rightIsoscelesVertex,
+    rightSumWritten,
+    uniquePointConstant,
+    noPointCount,
+    twoPointGapWritten,
+  ],
+};
