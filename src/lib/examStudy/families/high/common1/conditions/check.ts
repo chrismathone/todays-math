@@ -483,6 +483,70 @@ export function kSigns(f: Sum, want: (r: RootSigns) => boolean, quad: boolean, k
     k,
   );
 }
+/* ── 실근의 위치 (HC10232) ─────────────────────────────────────────────── */
+
+/**
+ * 수 계수의 방정식 Ax^2+Bx+C=0 의 실근을 수 ps 와 견준 결과. 판별식 · 축 · 경계값을 쓰지 않고 근 h±√s 를 직접 만들어 견준다.
+ *  - kind "roots": 서로 다른 실근마다(작은 것부터) ps 의 각 수와의 대소(-1·0·1). 중근이면 double. 일차이면 근 하나.
+ */
+export type RootPos = { kind: "none" } | { kind: "all" } | { kind: "roots"; at: number[][]; double: boolean };
+export function rootPos(c: Coefs, ps: readonly Q[]): RootPos {
+  const [A, B, C] = c;
+  if (A.eq(zero)) {
+    if (B.eq(zero)) return { kind: C.eq(zero) ? "all" : "none" };
+    const r = C.neg().div(B);
+    return { kind: "roots", at: [ps.map((p) => r.cmp(p))], double: false };
+  }
+  const r = rootsOf(c);
+  if (!r) return { kind: "none" };
+  if (r.s.eq(zero)) return { kind: "roots", at: [ps.map((p) => r.h.cmp(p))], double: true };
+  return { kind: "roots", at: [-1, 1].map((e) => ps.map((p) => cmpRoot(r, e as 1 | -1, p))), double: false };
+}
+/** 두 근(중근이면 같은 근 둘)의 위치. 실근이 없거나 일차이면 null */
+export const twoPos = (r: RootPos): [number[], number[]] | null =>
+  r.kind !== "roots" ? null : r.double ? [r.at[0], r.at[0]] : r.at.length === 2 ? [r.at[0], r.at[1]] : null;
+/** 두 근의 위치를 작은 근 · 큰 근의 차례로(작은 근은 어느 수와 견주어도 큰 근보다 크지 않다). 실근이 없거나 일차이면 null */
+export const lohi = (r: RootPos): [number[], number[]] | null => {
+  const t = twoPos(r);
+  if (!t) return null;
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  return sum(t[0]) <= sum(t[1]) ? t : [t[1], t[0]];
+};
+/** 수 v 가 열린 범위 (ps[i], ps[j]) 안인가(위치 목록에서) */
+export const inside = (at: readonly number[], i: number, j: number) => at[i] > 0 && at[j] < 0;
+/**
+ * 문자 k 가 계수에 든 x 의 방정식에서, k 에 수를 넣었을 때 실근의 위치가 want 를 만족시키는 k 전체.
+ * 위치가 바뀔 수 있는 자리는 이차항의 계수 · 꼭짓점의 값의 분자 · 각 수에서의 값 · 축이 각 수인 곳이다.
+ * quad 이면 이차항의 계수가 0 인 k 는 뺀다.
+ */
+export function kPos(f: Sum, ps: readonly Q[], want: (r: RootPos) => boolean, quad: boolean, k = "k"): Piece[] {
+  const [A, B, C] = tri(f);
+  const events = [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ps.map((p) => put(f, "x", rat(p))),
+    ...ps.map((p) => plusSum(B, times(scale(A, 2), rat(p)))),
+  ];
+  return region(
+    (v) => {
+      const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+      return !(quad && c[0].eq(zero)) && want(rootPos(c, ps));
+    },
+    events,
+    k,
+  );
+}
+/** 검산 쪽: 각 수에서의 값 · 판별식의 분자 · 축이 그 수인 곳의 k(해설에 적힌 범위의 끝) */
+export function posEdges(f: Sum, ps: readonly Q[], k = "k"): Q[] {
+  const [A, B, C] = tri(f);
+  const list = [
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ps.map((p) => put(f, "x", rat(p))),
+    ...ps.map((p) => plusSum(B, times(scale(A, 2), rat(p)))),
+  ];
+  return dedupe(list.flatMap((e) => zerosOf(e, k).exact));
+}
+
 /** 실근의 부호 목록(서로 다른 것, 중근은 한 번) */
 export const signsOf = (r: RootSigns) => (r.kind === "roots" ? r.signs : []);
 /** 서로 다른 두 실근이거나 중근인 두 근(두 근)의 부호. 실근이 없거나 일차이면 null */
