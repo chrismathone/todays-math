@@ -10,7 +10,7 @@ import { spec, type HighSpec } from "../../spec";
 import { reduce, re, im } from "../equations/check";
 import { mMul, readM } from "./check";
 import { row } from "./kit";
-import { COMPLEX_TIMES, FACTOR, IDENTITY } from "./names";
+import { COMPLEX_TIMES, FACTOR, IDENTITY, MATRIX } from "./names";
 import { draw, nonzero, span } from "./xkit";
 
 /* ── 기본 · 단답형: 복소수 성분의 두 행렬의 곱의 모든 성분의 합(HC10202와 엮음) ──────── */
@@ -346,4 +346,133 @@ const productIdentity = spec({
   },
 });
 
-export const x03new3: HighSpec[] = [complexProduct, productIdentity];
+/* ── 기본 · 서술형: A²을 잘못 구한 풀이를 찾아 고치기 ─────────────────────────── */
+
+/**
+ * A=(a, b; c, d)의 A²을 잘못 구한 풀이(e): 0 성분마다 제곱 · 1 행끼리 곱함(AAᵀ) · 2 열끼리 곱함(AᵀA).
+ * 바른 A²의 모든 성분의 합 = (a+c)(a+b)+(b+d)(c+d).
+ */
+type Q4 = readonly [number, number, number, number];
+const fxW = (k: number) => (k < 0 ? `(${k})` : `${k}`);
+const fxSq = ([a, b, c, d]: Q4): Q4 => [a * a + b * c, a * b + b * d, c * a + d * c, c * b + d * d];
+/** 잘못된 풀이의 네 성분과 그 계산 */
+function fxWrong([a, b, c, d]: Q4, e: number): { v: Q4; t: string[] } {
+  if (e === 0) return { v: [a * a, b * b, c * c, d * d], t: [a, b, c, d].map((x) => `${fxW(x)}^2`) };
+  const [p, q] = e === 1 ? [[a, b], [c, d]] : [[a, c], [b, d]];
+  const dot = (x: number[], y: number[]) => [x[0] * y[0] + x[1] * y[1], `${fxW(x[0])}\\times ${fxW(y[0])}+${fxW(x[1])}\\times ${fxW(y[1])}`] as const;
+  const cells = [dot(p, p), dot(p, q), dot(q, p), dot(q, q)];
+  return { v: cells.map((x) => x[0]) as unknown as Q4, t: cells.map((x) => x[1]) };
+}
+const fxM = (v: readonly (string | number)[]) => `\\begin{pmatrix}${v[0]}&${v[1]}\\\\${v[2]}&${v[3]}\\end{pmatrix}`;
+const FX_WHY = [
+  "각 성분을 제곱하여 $A^2$을 구하였다",
+  "$A$의 제$i$행과 제$j$행을 곱하여 더한 것을 $(i, j)$ 성분으로 보았다",
+  "$A$의 제$i$열과 제$j$열을 곱하여 더한 것을 $(i, j)$ 성분으로 보았다",
+];
+const fxSum = (v: Q4) => v[0] + v[1] + v[2] + v[3];
+function fxItem(A: Q4, e: number) {
+  const [a, b, c, d] = A;
+  const P = fxSq(A);
+  const W = fxWrong(A, e);
+  const s = fxSum(P);
+  const tr = [`${fxW(a)}\\times ${fxW(a)}+${fxW(b)}\\times ${fxW(c)}`, `${fxW(a)}\\times ${fxW(b)}+${fxW(b)}\\times ${fxW(d)}`, `${fxW(c)}\\times ${fxW(a)}+${fxW(d)}\\times ${fxW(c)}`, `${fxW(c)}\\times ${fxW(b)}+${fxW(d)}\\times ${fxW(d)}`];
+  const name = ["(1, 1)", "(1, 2)", "(2, 1)", "(2, 2)"];
+  const sumT = (v: Q4) => v.map((x, i) => (i && x < 0 ? `(${x})` : `${x}`)).join("+");
+  const steps = [
+    `$A$는 $2\\times 2$ 행렬이므로 $A^2=AA$를 계산할 수 있고 $A^2$도 $2\\times 2$ 행렬이다.`,
+    row(
+      `학생의 $(1, 2)$ 성분은 $${W.t[1]}=${W.v[1]}$로 계산한 것이므로 이 학생은 ${FX_WHY[e]}. $A^2=AA$이므로 $(i, j)$ 성분은 앞의 $A$의 제$i$행과 뒤의 $A$의 제$j$열을 곱하여 더해야 한다. 예를 들어 $(1, 2)$ 성분은 $${tr[1]}=${P[1]}$이다.`,
+      `잘못된 곳은 찾았으나 바른 계산 방법을 쓰지 못했다.`,
+      [`$(1, 2)$ 성분 대신 다른 성분으로 잘못된 점을 보여도 같다.`, "행과 열"],
+      [`주어진 풀이를 그대로 맞다고 보았다.`, "맞음"],
+      "행과 열",
+    ),
+    row(
+      `바르게 구하면 ${name.map((n, i) => `$${n}$ 성분은 $${tr[i]}=${P[i]}$`).join(", ")}이므로 $A^2=${fxM(P)}$이다.`,
+      `$A^2$의 네 성분 가운데 일부만 바르게 구했다.`,
+      [`$A$에 $A$의 제$1$열과 제$2$열을 각각 곱하여 두 열을 구해도 같다.`, P.join(";")],
+      [`잘못된 풀이대로 $${fxM(W.v)}$로 두었다.`, W.v.join(";")],
+      P.join(";"),
+    ),
+    row(
+      `$A^2$의 모든 성분의 합은 $${sumT(P)}=${s}$이다.`,
+      `네 성분을 더하는 계산을 마치지 못했다.`,
+      [`$A$의 열의 합과 행의 합으로 $${fxW(a + c)}\\times ${fxW(a + b)}+${fxW(b + d)}\\times ${fxW(c + d)}=${s}$로 구해도 같다.`, `${s}`],
+      [`잘못된 풀이의 성분을 더하여 $${fxSum(W.v)}$로 구했다.`, `${fxSum(W.v)}`],
+      `${s}`,
+    ),
+    `따라서 $A^2$의 모든 성분의 합은 $${s}$이다.`,
+  ];
+  return {
+    branch: ["성분마다 제곱", "행끼리 곱함", "열끼리 곱함"][e],
+    // 학생이 구한 값만 보인다(값에서 잘못된 계산 방법을 찾아내게 한다 · 식의 행렬은 지면 폭을 넘는다).
+    slots: [fxM(A), fxM(W.v)],
+    answer: `$${s}$`,
+    steps,
+  };
+}
+const fixSquare = spec({
+  key: "wrong-square-fix",
+  format: "서술형",
+  difficulty: "기본",
+  title: "행렬의 제곱을 잘못 구한 풀이를 찾아 고치기",
+  ability: "understanding",
+  plan: "학생이 구한 성분의 값이 어떤 짝의 곱에서 나왔는지 찾아 곱의 정의(앞 행렬의 행과 뒤 행렬의 열)와 견주어 잘못을 찾은 뒤, A²을 바르게 구해 성분을 더한다.",
+  why: "A²=AA를 곱의 정의대로 행과 열을 맞추어 구해야 하고, 성분마다 제곱하거나 행끼리 · 열끼리 곱한 풀이가 왜 틀렸는지 말할 수 있어야 한다.",
+  concepts: [1],
+  pre: [MATRIX],
+  prompt: `어떤 학생이 행렬 $A=@$에 대하여 $A^2=@$로 계산하였다. 이 학생의 계산에서 잘못된 점을 쓰고, $A^2$의 모든 성분의 합을 바르게 구하는 과정을 서술하시오.`,
+  idle: { slots: [1], why: "둘째 자리는 잘못된 풀이를 보여 주는 글이라 답은 첫째 자리의 행렬만으로 정해진다." },
+  args: [],
+  more: {
+    domain: "A의 성분 ±1~5(0은 쓰지 않는다), 잘못된 풀이 셋(성분마다 제곱 · 행끼리 · 열끼리)",
+    when: "잘못된 풀이의 (1, 2) 성분과 모든 성분의 합이 바른 값과 다르다. 어느 성분을 1만큼 바꾸어도 답이 바뀐다.",
+    branch: "성분마다 제곱 / 행끼리 곱함 / 열끼리 곱함",
+    load: "답의 절댓값 2 이상 80 이하, 발문에 답과 같은 수가 없음",
+    each: () => draw("x03n3-wrong-square", 20000, nonzero(5), nonzero(5), nonzero(5), nonzero(5), [0, 1, 2]).map(([a, b, c, d, e]) => [[a, b, c, d] as Q4, e] as [Q4, number]),
+    test: (A: Q4, e: number) => {
+      const P = fxSq(A);
+      const W = fxWrong(A, e);
+      const s = fxSum(P);
+      if (Math.abs(s) < 2 || Math.abs(s) > 80) return "답의 크기";
+      const [a, b, c, d] = A;
+      if ([...P, ...W.v, a + c, a + b, b + d, c + d].includes(0)) return "0을 더하는 줄";
+      if (W.v[1] === P[1] || fxSum(W.v) === s) return "틀린 풀이도 같음";
+      if (W.v.every((x, i) => x === P[i])) return "틀린 풀이가 맞음";
+      // 값만 보고 잘못된 방법을 하나로 가려낼 수 있어야 한다.
+      for (const f of [0, 1, 2]) if (f !== e && fxWrong(A, f).v.every((x, i) => x === W.v[i])) return "다른 잘못과 같은 값";
+      if ([...A, ...W.v, 2].some((x) => Math.abs(x) === Math.abs(s))) return "발문에 답";
+      for (let i = 0; i < 4; i++)
+        for (const t of [-1, 1]) {
+          const B = A.map((x, j) => (j === i ? x + t : x)) as unknown as Q4;
+          if (fxSum(fxSq(B)) === s) return "쓰이지 않는 성분";
+        }
+      return false;
+    },
+    // 부호를 모두 바꾼 것 · 두 행과 두 열을 함께 바꾼 것은 A²의 성분의 합이 같다. 전치하면 행끼리와 열끼리가 바뀐다.
+    same: (A: Q4, e: number) => {
+      const [a, b, c, d] = A;
+      const keys: string[] = [];
+      for (const [m, f] of [
+        [[a, b, c, d], e],
+        [[d, c, b, a], e],
+        [[a, c, b, d], e === 0 ? 0 : 3 - e],
+        [[d, b, c, a], e === 0 ? 0 : 3 - e],
+      ] as [number[], number][])
+        for (const t of [1, -1]) keys.push(`${f}:${m.map((x) => x * t).join(",")}`);
+      return [`fxs:${keys.sort()[0]}`];
+    },
+    count: 10,
+  },
+  make: (A: Q4, e: number) => fxItem(A, e),
+  check([m]) {
+    const A = readM(String(m));
+    need(A.length === 2 && A[0].length === 2, "행렬을 읽지 못했습니다.");
+    // A²을 곱의 정의대로 한 번 곱한다.
+    const P = mMul(A, A).flat().map((t) => int(t));
+    const s = P[0] + P[1] + P[2] + P[3];
+    return res(s, [eq("", P[1])], P.map((v) => eq("", v)), [eq("", s)]);
+  },
+});
+
+export const x03new3: HighSpec[] = [complexProduct, productIdentity, fixSquare];
