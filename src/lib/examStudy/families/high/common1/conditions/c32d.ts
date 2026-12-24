@@ -22,7 +22,7 @@ import {
   zerosOf,
 } from "./check";
 import { P, coP, judged, prodT, relT, texts, type Claim, type Co, type Sign } from "./kit";
-import { and, andAll, bounded, eqT, intsIn, lineK, or, setT, solveK, type KSet } from "./c31kit";
+import { and, andAll, bounded, eqT, intsIn, lineK, setT, solveK, type KSet } from "./c31kit";
 import { allBind, intList, setChoices } from "./c31a";
 import { DISC, DOUBLE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisOf, discCond, fDef, polyK, valCond, type K2 } from "./c32kit";
 import { between, bothSide, numQ, valZeros } from "./c32a";
@@ -111,7 +111,7 @@ export const c32d: readonly HighSpec[] = [
     format: "객관식",
     difficulty: "심화중",
     title: "실근의 위치에 대한 설명의 참과 거짓",
-    ability: "reasoning",
+    ability: "understanding",
     plan: "보기마다 필요한 조건만 골라, 한 값에서의 함숫값의 부호, 세 조건의 공통부분, 끝의 수가 근인 경우를 따로 따진다.",
     why: "보기 셋이 서로 다른 위치 조건을 묻고 있어 조건을 섞지 않고 따로 세워야 하고, 끝의 수가 근인 경우를 놓치면 개수가 달라진다.",
     concepts: [1, 2, 3],
@@ -224,7 +224,7 @@ export const c32d: readonly HighSpec[] = [
     format: "단답형",
     difficulty: "심화중",
     title: "두 이차방정식의 실근의 위치 조건을 함께 만족시키는 정수 k의 개수",
-    ability: "reasoning",
+    ability: "problem_solving",
     plan: "앞의 방정식은 x=p에서의 함숫값의 부호로, 뒤의 방정식은 이차항의 계수의 부호에 따른 두 경우를 묶은 부등식으로 범위를 구해 공통부분의 정수를 센다.",
     why: "앞의 방정식은 그래프가 아래로 볼록하지만 뒤의 방정식은 볼록한 방향이 k에 따라 바뀌므로, 두 방정식의 조건을 다른 방식으로 세워 겹쳐야 한다.",
     concepts: [1],
@@ -374,13 +374,8 @@ export const c32d: readonly HighSpec[] = [
             "두 근을 $\\alpha$, $\\beta$라 할 때 $(\\alpha-k)(\\beta-k)>0$을 근과 계수의 관계로 세워도 같은 부등식을 얻는다.",
             `$f(k)\\ge 0$으로 세워 ${setT(solveK(t.Fk, ">="))}로 구했다.`,
           ],
-          [
-            `세 범위의 공통부분을 구하면 ${right}이다.`,
-            "세 범위를 구했으나 공통부분을 잡지 못했다.",
-            "세 범위를 수직선 위에 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `판별식의 등호를 빼고 겹쳐 ${setT(strict)}로 구했다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
+          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -388,7 +383,7 @@ export const c32d: readonly HighSpec[] = [
       const g = readEq(`${f}=0`);
       const ps = kPosAt(g, [E("k")], bothSide(0, 1, false), true);
       const [, B, C] = tri(g);
-      return res(regionText(ps), discEnds(B, C), axisEnd(B), selfEnds(g), endsOf(ps).map(rat));
+      return res(regionText(ps), discEnds(B, C), axisEnd(B), selfEnds(g));
     },
   }),
   spec({
@@ -443,13 +438,9 @@ export const c32d: readonly HighSpec[] = [
             `$k$에 대한 이차함수 $y=${prodT(1, [A, Lq.v])}$의 그래프가 $k$축보다 아래쪽에 있는 범위를 읽어도 된다.`,
             `부등식을 거꾸로 풀어 ${setT(solveK(Lq.prod, ">"))}로 구했다.`,
           ],
-          [
-            `두 범위의 공통부분은 ${right}이다. 이때 그래프가 $x=${p}$, $x=${q}$에서 $x$축의 반대쪽에 있으므로 서로 다른 두 실근을 가지고, 판별식의 조건은 따로 세우지 않아도 된다.`,
-            "두 범위를 구했으나 공통부분을 잡지 못했다.",
-            "두 범위를 수직선 위에 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `두 범위를 합쳐 ${setT(or(Lp.set, Lq.set))}로 구했다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
+          `이때 그래프가 $x=${p}$, $x=${q}$에서 $x$축의 반대쪽에 있으므로 서로 다른 두 실근을 가지고, 판별식의 조건은 따로 세우지 않아도 된다.`,
+          `따라서 두 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -458,7 +449,7 @@ export const c32d: readonly HighSpec[] = [
       const [p, q] = [numQ(t), numQ(u)];
       const ps = kPos(g, [p, q], allBetween, true);
       const [A] = tri(g);
-      return res(regionText(ps), zerosOf(A).exact.map(rat), valZeros(g, p), valZeros(g, q), endsOf(ps).map(rat));
+      return res(regionText(ps), zerosOf(A).exact.map(rat), valZeros(g, p), valZeros(g, q));
     },
   }),
 ];

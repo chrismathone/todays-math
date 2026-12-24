@@ -225,7 +225,7 @@ export const c32b: readonly HighSpec[] = [
     format: "단답형",
     difficulty: "응용",
     title: "이차함수의 그래프와 직선의 두 교점의 x좌표가 모두 주어진 수보다 크거나 작도록 하는 정수 k의 개수",
-    ability: "calculation",
+    ability: "problem_solving",
     plan: "두 식에서 y를 없앤 이차방정식의 서로 다른 두 실근이 모두 p보다 크거나 작을 세 조건을 세워 정수를 센다.",
     why: "교점의 x좌표를 이차방정식의 근으로 옮긴 뒤 판별식 · 축 · 함숫값의 세 조건을 세워야 한다.",
     concepts: [2],
@@ -311,7 +311,6 @@ export const c32b: readonly HighSpec[] = [
       const XB = axisBoth(B, p, q);
       allBind([D.set, X, Fp.set, Fq.set], ans);
       const right = setT(ans);
-      const FF = and(Fp.set, Fq.set);
       return {
         branch: right.includes("\\le k") ? "판별식이 왼쪽 끝을 정함" : "판별식이 오른쪽 끝을 정함",
         slots: [eqT(A, B, C), p, q],
@@ -332,17 +331,12 @@ export const c32b: readonly HighSpec[] = [
           ],
           [
             `두 근이 모두 두 수 사이에 있으므로 그래프는 $x=${p}$와 $x=${q}$에서 $x$축보다 위쪽에 있어야 한다. ${Fp.text}이고, ${Fq.text}이다.`,
-            "두 끝 가운데 한쪽에서만 함숫값의 조건을 세웠다.",
+            "두 끝 가운데 한쪽의 함숫값의 조건만 바르게 세웠다.",
             `두 근을 $\\alpha$, $\\beta$라 할 때 $${prodAt(p)}>0$과 $${prodAt(q)}>0$을 근과 계수의 관계로 세워도 같은 범위를 얻는다.`,
             `$f(${p})f(${q})>0$ 하나로 놓아 두 함숫값이 모두 음수인 경우까지 넣었다.`,
           ],
-          [
-            `네 범위의 공통부분은 ${right}이다.`,
-            "네 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "수직선 위에 네 범위를 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `판별식의 조건을 빠뜨리고 ${setT(and(X, FF))}로 답했다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
+          `따라서 네 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -356,7 +350,6 @@ export const c32b: readonly HighSpec[] = [
         valZerosOf(minusD(A, B, C)),
         [...axisZeros(A, B, p), ...axisZeros(A, B, q)],
         [...valZeros(g, p), ...valZeros(g, q)],
-        endsOf(ps).map(rat),
       );
     },
   }),
@@ -403,13 +396,9 @@ export const c32b: readonly HighSpec[] = [
             `$${q}$가 두 근 사이에 있지 않을 조건을 $f(${q})\\ge 0$으로 세우고, $f(${q})=0$이면 $\\beta=${q}$가 되어 뺀다고 밝혀도 된다.`,
             `$f(${q})<0$으로 놓아 $${q}$도 두 근 사이에 있는 경우를 구했다.`,
           ],
-          [
-            `두 범위의 공통부분은 ${right}이다. 이때 $f(${p})<0$이므로 서로 다른 두 실근을 가져 판별식의 조건은 따로 세우지 않아도 된다.`,
-            "두 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "판별식이 양수인 범위를 따로 구해 공통부분에 넣어도 답은 같다.",
-            `$f(${p})<0$의 범위 ${setT(Fp.set)}만 답으로 썼다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
+          `$f(${p})<0$이면 서로 다른 두 실근을 가지므로 판별식의 조건은 따로 세우지 않아도 된다.`,
+          `따라서 두 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -417,7 +406,7 @@ export const c32b: readonly HighSpec[] = [
       const g = readEq(`${f}=0`);
       const [p, q] = [numQ(t), numQ(u)];
       const ps = kPos(g, [p, q], straddle, true);
-      return res(regionText(ps), valZeros(g, p), [valFact(g, q, u), ...valZeros(g, q)], endsOf(ps).map(rat));
+      return res(regionText(ps), valZeros(g, p), [valFact(g, q, u), ...valZeros(g, q)]);
     },
   }),
 ];

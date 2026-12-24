@@ -48,7 +48,7 @@ export const c32a: readonly HighSpec[] = [
     format: "객관식",
     difficulty: "기본",
     title: "두 근 사이에 주어진 수가 있도록 하는 k의 범위",
-    ability: "calculation",
+    ability: "understanding",
     plan: "y=f(x)의 그래프가 아래로 볼록하므로 두 근 사이에 p가 있을 조건을 f(p)<0 하나로 세운다.",
     why: "그래프가 x=p에서 x축보다 아래쪽에 있을 조건 하나를 세워 일차부등식을 풀면 된다.",
     concepts: [1],
@@ -100,7 +100,7 @@ export const c32a: readonly HighSpec[] = [
     format: "객관식",
     difficulty: "기본",
     title: "두 근이 모두 주어진 수보다 크거나 작도록 하는 k의 범위",
-    ability: "calculation",
+    ability: "understanding",
     plan: "판별식, 축의 위치, x=p에서의 함숫값의 세 조건을 세워 공통부분을 구한다.",
     why: "그래프로 세 조건을 세우고 일차부등식 둘과 이차부등식 하나의 공통부분을 잡으면 된다.",
     concepts: [2],
@@ -297,13 +297,8 @@ export const c32a: readonly HighSpec[] = [
             `두 근을 $\\alpha$, $\\beta$라 할 때 $${prodAt(p)}>0$으로 세워도 같은 범위를 얻는다.`,
             `$f(${p})\\ge 0$으로 놓아 한 근이 $${p}$인 경우까지 넣었다.`,
           ],
-          [
-            `세 범위의 공통부분은 ${right}이다.`,
-            "세 범위를 구했으나 공통부분을 잘못 잡았다.",
-            "수직선 위에 세 범위를 함께 나타내어 겹치는 부분을 읽어도 된다.",
-            `판별식의 조건을 빠뜨리고 ${setT(and(X.set, F.set))}로 답했다.`,
-          ],
-          `따라서 구하는 $k$의 값의 범위는 ${right}이다.`,
+          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
+          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
         ],
       };
     },
@@ -313,7 +308,7 @@ export const c32a: readonly HighSpec[] = [
       const ps = kPos(g, [p], bothSide(0, form ? -1 : 1), true);
       const [A, B, C] = tri(g);
       const Dz = zerosOf(minusD(A, B, C)).exact.map(rat);
-      return res(regionText(ps), Dz, axisZeros(A, B, p), valZeros(g, p), endsOf(ps).map(rat));
+      return res(regionText(ps), Dz, axisZeros(A, B, p), valZeros(g, p));
     },
   }),
   spec({

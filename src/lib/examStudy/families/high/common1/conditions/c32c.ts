@@ -376,7 +376,9 @@ export const c32c: readonly HighSpec[] = [
       const right = setT(L.set);
       const half = B.over(2);
       const quarter = half.times(half).minus(C);
-      const qText = `\\dfrac{D}{4}=${half.tex.startsWith("-") ? `(${half.times(-1).tex})^2` : `(${half.tex})^2`}-(${C.tex})=${quarter.tex}`;
+      const h = half.tex.startsWith("-") ? half.times(-1).tex : half.tex;
+      // 문자 하나는 괄호 없이 k^2 로 적는다.
+      const qText = `\\dfrac{D}{4}=${/^[a-z]$/.test(h) ? `${h}^2` : `(${h})^2`}-(${C.tex})=${quarter.tex}`;
       return {
         branch: L.set.length === 1 ? "범위가 한 구간" : "범위가 두 구간",
         slots: [eqT(A, B, C)],
