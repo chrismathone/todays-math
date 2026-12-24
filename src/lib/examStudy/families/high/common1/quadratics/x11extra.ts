@@ -21,7 +21,7 @@ import { join, sgn, wrap } from "../../mp";
 import { spec, type HighCase, type HighSpec } from "../../spec";
 import { isReal, mul, quadRoots } from "../equations/check";
 import { grid, nonzero, span, spread } from "../grid";
-import { aimQ, distinctQ, isqrt, mismatch, q } from "../roots/xhkit";
+import { aimQ, distinctQ, isqrt, mismatch, q, slips } from "../roots/xhkit";
 import { cf } from "../linear";
 import { factorT, lead, lineT, quadT } from "./kit";
 
@@ -297,10 +297,14 @@ function ckItem(p: number, qq: number): HighCase {
     ]),
   };
 }
+/**
+ * 검토(HC10211 후반 93~96, 총괄 6): D/4<0이 일차부등식이 되는 한 단계 문항이라 응용으로 옮긴다. 보기의 k를 D/4에 넣어
+ * 조건에 맞는 것 가운데 끝값을 고르면 풀지 않고 답이 나와, 보기 없이 답을 쓰게 한다(단답형).
+ */
 const cancelSquare = spec({
   key: "integer-k-when-square-cancels",
-  format: "객관식",
-  difficulty: "심화중",
+  format: "단답형",
+  difficulty: "응용",
   title: "k²이 없어지는 판별식으로 정하는 정수 k의 끝값",
   ability: "reasoning",
   plan: "판별식을 4로 나눈 값에서 k²이 없어짐을 확인해 k의 일차부등식을 세우고, 나누는 수의 부호에 따라 부등호의 방향을 정한다.",
@@ -308,55 +312,30 @@ const cancelSquare = spec({
   concepts: [1],
   pre: [DISCRIMINANT, INEQUALITY],
   prompt: [
-    "이차함수 $y=x^2-2(k@)x+k^2@$의 그래프가 $x$축과 만나지 않도록 하는 정수 $k$의 최댓값은?",
-    "이차함수 $y=x^2-2(k@)x+k^2@$의 그래프가 $x$축과 만나지 않도록 하는 정수 $k$의 최솟값은?",
+    "이차함수 $y=x^2-2(k@)x+k^2@$의 그래프가 $x$축과 만나지 않도록 하는 정수 $k$의 최댓값을 구하시오.",
+    "이차함수 $y=x^2-2(k@)x+k^2@$의 그래프가 $x$축과 만나지 않도록 하는 정수 $k$의 최솟값을 구하시오.",
   ],
   args: [],
   more: {
-    domain:
-      "괄호 안의 수 p는 ±1~4, 상수항 q는 ±1~15, 정답 자리의 씨앗 s는 0~4(발문에 나오지 않는다 — 같은 p, q는 한 문항)",
-    when: "p²≠q이다(그러면 판별식이 k에만 비례한다). 실제 잘못으로 센 오답이 넷 이상이다.",
+    domain: "괄호 안의 수 p는 ±1~4, 상수항 q는 ±1~15",
+    when: "p²≠q이다(그러면 판별식이 k에만 비례한다).",
     branch: "정수 k의 최댓값 / 최솟값",
     load: "답의 절댓값 20 이하",
     each: () =>
-      spread(
-        grid(nonzero(4), nonzero(15), span(0, 4)),
-        "integer-k-when-square-cancels",
-      ),
-    test: (p, qq, s) => {
+      spread(grid(nonzero(4), nonzero(15)), "integer-k-when-square-cancels"),
+    test: (p, qq) => {
       const v = extreme(p, ckD(p, qq));
       return (
         (p * p === qq && "상수항이 0") ||
         (Math.abs(v) > 20 && "값이 큼") ||
-        ([p, qq].includes(v) && "발문의 수가 답") ||
-        (!placed(ckItem(p, qq), [p, qq, s]) && "보기를 놓을 수 없음")
+        ([p, qq].includes(v) && "발문의 수가 답")
       );
     },
+    // 정답 자리의 씨앗 s는 단답형에서 쓰지 않는다. 같은 p, q는 한 문항.
     same: (p, qq) => [`cancel:${p},${qq}`],
-    audit: (p, qq, s) => {
-      // 잘못대로 세운 판별식에서 정수 k를 하나씩 넣어 끝값을 다시 찾는다.
-      const v = extreme(p, ckD(p, qq));
-      return mismatch(placed(ckItem(p, qq), [p, qq, s])!, {
-        [CK.incl]: extreme(p, (k) => (k + p) ** 2 - (k * k + qq), false),
-        [CK.qSign]: extreme(p, (k) => (k + p) ** 2 - (k * k - qq)),
-        [CK.noP2(p)]: extreme(p, (k) => (k + p) ** 2 - p * p - (k * k + qq)),
-        [CK.noTwo(p)]: extreme(p, (k) => (k + p) ** 2 - p * k - (k * k + qq)),
-        [CK.edge]: p > 0 ? v + 1 : v - 1,
-        // 상수항 p²-q를 옮기며 부호를 그대로 두면 2pk<p²-q, 2p 대신 p로 나누면 k의 계수가 p인 부등식이다.
-        [CK.move]: extreme(
-          p,
-          (k) => 2 * p * k - ((k + p) ** 2 - (k * k + qq) - 2 * p * k),
-        ),
-        [CK.half(p)]: extreme(
-          p,
-          (k) => p * k + ((k + p) ** 2 - (k * k + qq) - 2 * p * k),
-        ),
-      });
-    },
     count: 4,
   },
-  make: (p: number, qq: number, s: number) =>
-    placed(ckItem(p, qq), [p, qq, s]) ?? ckItem(p, qq),
+  make: (p: number, qq: number) => ({ ...ckItem(p, qq), wrong: undefined }),
   check([ps, qs], form) {
     const [p, qq] = [int(E(ps)), int(E(qs))];
     need(p > 0 === !form, "최댓값과 최솟값이 바뀌었습니다.");
@@ -372,10 +351,14 @@ const cancelSquare = spec({
 
 /* ── 심화상 · 단답형: x축에 접하는 k가 둘일 때 접점의 x좌표의 제곱의 합 ─────── */
 
+/**
+ * 검토(HC10211 후반 142~145, 총괄 6): 접점의 x좌표가 k이므로 k의 이차방정식에서 두 근의 제곱의 합을 구하는 것이
+ * 전부다. 응용으로 옮긴다.
+ */
 const touchFamily = spec({
   key: "touch-points-of-parametric-family",
   format: "단답형",
-  difficulty: "심화상",
+  difficulty: "응용",
   title: "x축에 접하게 하는 k가 둘일 때 접점의 x좌표",
   ability: "reasoning",
   plan: "접할 조건을 k의 이차방정식으로 바꾸고, 접점의 x좌표가 k임을 찾아 두 경우를 근과 계수의 관계로 한꺼번에 계산한다.",
@@ -444,7 +427,7 @@ const touchFamily = spec({
 
 /** y=(k-p)x²-2kx+(k+v)에서 이차함수일 때 접하게 하는 k: D/4=(p-v)k+pv=0 */
 const flatK = (p: number, v: number) => (p * v) / (v - p);
-const leadVanish = spec({
+const leadVanish: HighSpec = spec({
   key: "one-point-when-leading-may-vanish",
   format: "서술형",
   difficulty: "심화하",
@@ -477,6 +460,21 @@ const leadVanish = spec({
       );
     },
     same: (p, v) => [`lead-vanish:${p},${v}`],
+    audit: (p, v) => {
+      const item = (leadVanish.make as (p: number, v: number) => HighCase)(
+        p,
+        v,
+      );
+      const [e1, e2] = item.steps
+        .filter((l) => typeof l !== "string")
+        .map((l) => (l as readonly string[])[3]);
+      const k0 = flatK(p, v);
+      // (k-p)(k+v)의 k의 계수 v-p의 부호를 바꾸면 D/4=(v-p)k+pv이고 k=-k0
+      return slips(item, [p, k0], {
+        [e1]: [k0],
+        [e2]: -k0 === p ? [p] : [p, -k0],
+      });
+    },
     // 갈래가 둘이라 한 갈래 두 문항까지 — 넷.
     count: 4,
   },
