@@ -219,6 +219,8 @@ describe("값은 맞아도 지면에 남는 흠", () => {
         for (const [, m] of item.content.matchAll(
           /\$([^$\n]*x\^3[^$\n]*=0)\$/g,
         )) {
+          // 계수 자리에 a, b, c 를 둔 식(«세 근이 …인 x³+ax²+bx+c=0»)은 문항마다 같은 꼴이라 견주지 않는다.
+          if (/[abc]/.test(m.replace(/\\[a-zA-Z]+/g, ""))) continue;
           const k = keyOf(sideOf(m.replace(/\s/g, "")));
           count += 1;
           const owner = seen.get(k);

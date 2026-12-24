@@ -5,9 +5,14 @@ import { applied16 } from "./c16b";
 import { lower16 } from "./c16c";
 import { middle16 } from "./c16d";
 import { top16 } from "./c16e";
+import { basics17 } from "./c17a";
 
 export const c16: HighLessonSpecs = {
   lesson: "HC10216",
   specs: [...basics16, ...applied16, ...lower16, ...middle16, ...top16],
 };
-export const cubeRootLessons: readonly HighLessonSpecs[] = [c16];
+export const c17: HighLessonSpecs = {
+  lesson: "HC10217",
+  specs: [...basics17],
+};
+export const cubeRootLessons: readonly HighLessonSpecs[] = [c16, c17];
