@@ -10,8 +10,11 @@ const questionId = z.string().regex(/^s[1-9]\d?q[1-9]\d?$/);
 
 export const englishReadingStudentQuestionSchema = z.strictObject({
   id: questionId,
-  /** 세트 안 번호 — 종이의 문항 번호와 같다 */
-  number: z.number().int().min(1).max(30),
+  /**
+   * 화면의 번호 — 푸는 차례로 1번부터, 세트를 넘어서도 이어진다(원장님 2026-12-24 «번호는 알아서 매겨야지»).
+   * 답만 넣는 과제는 종이의 번호다(세트마다 1번부터). `attempt.ts` 의 `readingQuestionNumbers`
+   */
+  number: z.number().int().min(1).max(300),
   /** 유형 이름 — 화면의 작은 딱지 */
   label: z.string().min(1).max(20),
   kind: z.enum(["choice", "text"]),
@@ -151,6 +154,8 @@ export const englishReadingStudentTaskSchema = z.strictObject({
   /** 가장 최근에 제출한 차수의 점수 · 제출한 차수 가운데 최고 점수 */
   score: z.number().int().min(0).max(100).nullable(),
   best: z.number().int().min(0).max(100).nullable(),
+  /** 가장 최근에 제출한 날(서울) — 달력은 낸 과제를 이 날에 둔다. 제출한 적이 없으면 null */
+  submittedOn: z.iso.date().nullable(),
   /** 마감 뒤 받는 기간까지 지나 더 풀 수 없다 */
   closed: z.boolean(),
 });
@@ -198,6 +203,18 @@ export const englishReadingStudentSaveSchema = z.strictObject({
 });
 export type EnglishReadingStudentSave = z.infer<
   typeof englishReadingStudentSaveSchema
+>;
+
+/**
+ * 푸는 도중에 화면을 나가고 돌아온 신호 — exit: «나가기» 단추 · away: 그 밖의 벗어남 · back: 돌아옴. 시각은 서버가 적는다.
+ * 판 번호가 없다 — 답을 고치는 요청이 아니고, 늦게 온 신호는 거절하지 않고 버린다.
+ */
+export const englishReadingStudentPresenceSchema = z.strictObject({
+  attempt: z.number().int().min(1),
+  event: z.enum(["exit", "away", "back"]),
+});
+export type EnglishReadingStudentPresence = z.infer<
+  typeof englishReadingStudentPresenceSchema
 >;
 
 /** 마지막 묶음의 답과 함께 제출한다 — `attempt` · `revision` 은 저장과 같다 */

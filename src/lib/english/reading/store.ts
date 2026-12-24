@@ -13,6 +13,7 @@ import {
   englishReadingSnapshotSchema,
   type EnglishReadingAttemptState,
   type EnglishReadingGrade,
+  type EnglishReadingLeave,
   type EnglishReadingRules,
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
@@ -412,6 +413,7 @@ export interface StudentTaskSummaryRow {
   open: boolean;
   last_score: number | null;
   best_score: number | null;
+  submitted_on: string | null;
 }
 
 /** 받은 과제 목록 — 문항은 읽지 않는다(문항 수만 센다). 🔴 count · sum 은 int 로 바꿔 꺼낸다(운영은 int8 을 BigInt 로 준다) */
@@ -432,7 +434,10 @@ export function studentTaskSummaries(
           WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL
           ORDER BY a.ordinal DESC LIMIT 1) AS last_score,
        (SELECT max(a.score)::int FROM english_reading_attempt a
-          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL) AS best_score
+          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL) AS best_score,
+       (SELECT ${DAY("a.submitted_at AT TIME ZONE 'Asia/Seoul'")} FROM english_reading_attempt a
+          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL
+          ORDER BY a.ordinal DESC LIMIT 1) AS submitted_on
      FROM english_reading_target g JOIN english_reading_task t ON t.id = g.task_id
      WHERE g.student_id = $1::uuid AND g.revoked_at IS NULL AND t.cancelled_at IS NULL
        AND t.start_date <= $2::date
@@ -588,6 +593,21 @@ export async function insertAttempt(
     ],
   );
   return rows.length > 0;
+}
+
+/**
+ * 푸는 도중에 나간 기록만 적는다 — 판 번호를 올리지 않는다(올리면 풀던 화면의 다음 저장이 409 가 된다). 학생의 대상 줄을 잠근
+ * 트랜잭션 안에서만 부른다(`findStudentTask` 의 `lock`) — 답을 저장하는 요청과 줄을 선다.
+ */
+export async function updateAttemptLeaves(
+  tx: ReadingSql,
+  row: { id: string; leaves: readonly EnglishReadingLeave[] },
+): Promise<void> {
+  await tx.query(
+    `UPDATE english_reading_attempt SET state = jsonb_set(state, '{leaves}', $2::jsonb)
+     WHERE id = $1::uuid AND submitted_at IS NULL`,
+    [row.id, JSON.stringify(row.leaves)],
+  );
 }
 
 /**

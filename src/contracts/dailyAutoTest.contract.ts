@@ -196,6 +196,8 @@ export type AutoDraftSkipReason = z.infer<typeof autoDraftSkipReasonSchema>;
 
 export const autoDraftSkipSchema = z.strictObject({
   studentId: uuidSchema,
+  /** 어느 시험지를 건너뛰었나 — 2026-12-24 부터 일일·확인을 따로 세운다. 그 전 회차 기록에는 없다. */
+  testType: z.enum(["daily", "review"]).optional(),
   reason: autoDraftSkipReasonSchema,
 });
 export type AutoDraftSkip = z.infer<typeof autoDraftSkipSchema>;

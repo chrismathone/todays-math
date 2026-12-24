@@ -31,9 +31,16 @@ describe("vercel.json cron", () => {
   });
 
   it("오전 8시 시험지 자동 출제는 재개 요청 전까지 예약하지 않는다 (2026-12-13)", () => {
-    expect(
-      cronPaths.some((p) => p.startsWith("/api/tests/auto-draft/cron")),
-    ).toBe(false);
+    // 2026-12-24 원장님 «올려» — 운영 한 반 확인용 줄만 둔다: 반 하나(classId) · 날 고정(day) · 1년에 한 번.
+    // `vercel crons run` 으로 손으로 부르려고 등록한 것이다. 전 반을 매일 도는 줄은 아직 안 된다.
+    const autoDraft = (config.crons ?? []).filter((c) =>
+      c.path.startsWith("/api/tests/auto-draft/cron"),
+    );
+    for (const c of autoDraft) {
+      expect(c.path, c.path).toMatch(/[?&]classId=[0-9a-f-]{36}(&|$)/);
+      expect(c.path, c.path).toMatch(/[?&]day=\d{4}-\d{2}-\d{2}(&|$)/);
+      expect(c.schedule).toBe("0 0 1 1 *");
+    }
   });
 
   it("기출분석 학교 경향 인사이트 배치는 5분마다 — 바뀐 지점만 돈다(검토서 §6 ①)", () => {
@@ -54,7 +61,9 @@ describe("vercel.json cron", () => {
   it("cron 이 부르는 경로는 전부 실제 라우트가 있다", () => {
     for (const p of cronPaths)
       expect(
-        fs.existsSync(path.join(process.cwd(), "src/app", p, "route.ts")),
+        fs.existsSync(
+          path.join(process.cwd(), "src/app", p.split("?")[0]!, "route.ts"),
+        ),
         p,
       ).toBe(true);
   });

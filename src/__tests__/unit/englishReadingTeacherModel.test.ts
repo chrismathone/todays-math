@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   groupCountText,
   keptPicks,
+  leaveSummary,
   pickOf,
   resultGroups,
   resultSummary,
@@ -20,7 +21,10 @@ import type {
   ReadingTarget,
   ReadingTaskDetail,
 } from "@/components/english/reading-task/source";
-import { ENGLISH_READING_DEFAULT_RULES } from "@/contracts/englishReading.contract";
+import {
+  ENGLISH_READING_DEFAULT_RULES,
+  type EnglishReadingLeave,
+} from "@/contracts/englishReading.contract";
 import { freezeReadingSnapshot } from "@/lib/english/reading/freeze";
 
 import { readingSourceSet } from "../helpers/englishReadingFixture";
@@ -45,6 +49,9 @@ const attempts = (
       total: open ? null : 10,
     };
   });
+/** 학생 기록의 차수 — 나간 적이 없다 */
+const recorded = (...rows: Parameters<typeof attempts>) =>
+  attempts(...rows).map((entry) => ({ ...entry, leaves: [] }));
 const target = (patch: Partial<ReadingTarget> = {}): ReadingTarget => ({
   studentId: "s",
   name: "김하나",
@@ -141,11 +148,12 @@ const record = (
   revokedAt: null,
   attempt: 2,
   revision: 1,
-  attempts: attempts(25, 50),
+  attempts: recorded(25, 50),
   questions: rows.map(([askedIn, verdict], index) => ({
     id: `s1q${index + 1}`,
     setId: "s1",
     number: index + 1,
+    shownAs: index + 1,
     type: "서술형",
     grading: "judge",
     askedIn,
@@ -155,6 +163,58 @@ const record = (
     by: "machine",
   })),
   ...patch,
+});
+
+describe("푸는 도중에 나간 기록", () => {
+  const attempt = (
+    ordinal: number,
+    submittedAt: string | null,
+    leaves: EnglishReadingLeave[],
+  ): ReadingStudentRecord["attempts"][number] => ({
+    ordinal,
+    startedAt: "2026-12-23T01:00:00.000Z",
+    submittedAt,
+    score: null,
+    correct: null,
+    pending: null,
+    total: null,
+    leaves,
+  });
+  const at = (time: string) => `2026-12-23T${time}.000Z`;
+
+  it("나간 적이 없으면 아무 말도 하지 않는다", () => {
+    expect(leaveSummary([attempt(1, at("01:10:00"), [])])).toBeNull();
+  });
+
+  it("몇 번 · 모두 얼마나와 한 줄씩 — 시각은 학원 시각이다", () => {
+    expect(
+      leaveSummary([
+        attempt(1, at("01:10:00"), [
+          { at: at("01:02:00"), back: at("01:05:12"), via: "exit" },
+          // 돌아온 기록 없이 제출했으면 제출한 때까지다
+          { at: at("01:09:18"), back: null, via: "away" },
+        ]),
+        attempt(2, null, [{ at: at("02:00:00"), back: null, via: "away" }]),
+      ]),
+    ).toEqual({
+      title: "푸는 도중에 나감 3번 · 모두 3분 54초",
+      lines: [
+        "1차 · 26.12.23 10:02 · 나가기 누름 · 3분 12초 뒤 돌아옴",
+        "1차 · 26.12.23 10:09 · 화면을 벗어남 · 42초 뒤 제출",
+        "2차 · 26.12.23 11:00 · 화면을 벗어남 · 아직 돌아오지 않음",
+      ],
+    });
+  });
+
+  it("한 시간이 넘으면 초는 적지 않는다", () => {
+    expect(
+      leaveSummary([
+        attempt(1, null, [
+          { at: at("01:00:00"), back: at("03:05:09"), via: "away" },
+        ]),
+      ])!.title,
+    ).toBe("푸는 도중에 나감 1번 · 모두 2시간 5분");
+  });
 });
 
 describe("고른 판정은 보고 고른 답에 묶인다", () => {
@@ -248,7 +308,7 @@ describe("마지막 응시에 나오지 않은 오답 — 횟수를 더 열면 �
       "더 열 수 있는 횟수까지 다 썼다 — 더 열어 줄 수 없다",
       {},
       {},
-      { extraAttempts: 20, attempts: attempts(25, ...Array(21).fill(50)) },
+      { extraAttempts: 20, attempts: recorded(25, ...Array(21).fill(50)) },
       today,
     ],
     ["목표에 이미 닿았다", { passMark: 50 }, {}, {}, today],
@@ -261,7 +321,7 @@ describe("마지막 응시에 나오지 않은 오답 — 횟수를 더 열면 �
       "마지막 차수를 아직 푸는 중",
       { maxAttempts: 3 },
       {},
-      { attempts: attempts(25, 50, null) },
+      { attempts: recorded(25, 50, null) },
       today,
     ],
   ] as const)("%s — 말하지 않는다", (_scene, rules, patch, over, day) => {

@@ -52,10 +52,18 @@ import type { AccountAccess } from "@/contracts/accountAccess.contract";
 import { CLIENT_LOG_ENDPOINT } from "@/contracts/errorLogValues";
 import { logRejectedResponse } from "@/lib/errorLog/withErrorLog";
 import { getStudentLearningMenus } from "@/lib/learn/studentLearningMenusStore";
+import { getStudentHomeWithoutMath } from "@/lib/learn/studentMathHidden";
 import {
   studentOptionalMenuAllowed,
   studentOptionalMenuForPath,
 } from "@/lib/learn/studentLearningMenuPolicy";
+
+/** 수학을 숨긴 학생을 제 첫 화면으로 넘기는 수학 주소 — 세 화면의 page 도 같은 판정으로 넘긴다(관문이 못 읽었을 때의 뒷문) */
+const STUDENT_MATH_HOMES: ReadonlySet<string> = new Set([
+  "/learn",
+  "/learn/arcade",
+  "/learn/fading",
+]);
 
 /** 학생 관문의 판정 → 응답. 막힌 API 는 403 **JSON**(화면용 되돌림을 fetch 가 파싱하다 죽는다). */
 function learnGateResponse(gate: LearnGate, url: URL): Response {
@@ -262,6 +270,16 @@ export const proxy = auth(async (req) => {
           : NextResponse.redirect(new URL("/learn", req.nextUrl));
         return rejected(req, response, { student: student.accountId });
       }
+    }
+    // 영어만 하는 학생이 수학 첫 화면에 오면(로그인 뒤 · 막힌 주소에서 되돌아올 때) **그리기 전에** 그 학생의 첫 화면으로 보낸다.
+    // 화면이 넘기면(각 page 의 redirect) 틀이 먼저 그려져 «수학 학습실 · 오늘 수학»이 파랗게 잠깐 보였다(원장님 2026-12-24)
+    if (
+      gate.kind === "allow" &&
+      (req.method === "GET" || req.method === "HEAD") &&
+      STUDENT_MATH_HOMES.has(pathname)
+    ) {
+      const home = await getStudentHomeWithoutMath(student.studentId);
+      if (home) return NextResponse.redirect(new URL(home, req.nextUrl));
     }
     return rejected(req, learnGateResponse(gate, req.nextUrl), {
       student: student.accountId,

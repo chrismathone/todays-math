@@ -450,12 +450,14 @@ export async function assertStudentEnrollment(
   includeOnHold = false,
 ): Promise<void> {
   const student = await tx.student.findUnique({ where: { id: studentId } });
-  if (!student || student.eywaWithdrawnAt || student.isTest)
-    throw new ClassAccessDenied();
+  if (!student || student.eywaWithdrawnAt) throw new ClassAccessDenied();
+  // 에이와에 묶이지 않은 학생은 시험용이어도 제 반이 있다 — `studentClassIds` · `studentsInClassWhere` 와
+  // 같은 규칙(시연 학생 2026-12-23). 여기만 시험용을 먼저 막아 시연반의 출제가 전부 403 이었다(2026-12-24).
   if (!student.eywaBindingId) {
     if (student.classId !== classId) throw new ClassAccessDenied();
     return;
   }
+  if (student.isTest) throw new ClassAccessDenied();
   const enrollment = await tx.studentEnrollment.findFirst({
     where: {
       studentId,

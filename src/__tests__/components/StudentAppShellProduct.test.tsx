@@ -49,6 +49,9 @@ describe("윗줄의 과목", () => {
       "english",
     ],
     ["/learn/english-readingx", "오늘 수학", "math"],
+    // 영어 홈(2026-12-24)
+    ["/learn/english", "오늘 영어", "english"],
+    ["/learn/englishx", "오늘 수학", "math"],
   ])("%s → %s", (pathname, name, product) => {
     nav.pathname = pathname;
     open();
@@ -72,7 +75,7 @@ describe("메뉴", () => {
     const banner = screen.getByRole("banner");
     // 오늘 날짜도 윗줄에(원장님 2026-12-23 «날짜도 헤더에»)
     expect(banner).toHaveTextContent(
-      /^오늘 수학수학 학습실영어 듣기내 학습\d+월 \d+일 \([일월화수목금토]\)·이서준·로그아웃$/,
+      /^오늘 수학수학 학습실오늘 영어\d+월 \d+일 \([일월화수목금토]\)·이서준·로그아웃$/,
     );
     // 폰의 아래 메뉴는 윗줄 밖에 그대로
     expect(
@@ -87,12 +90,83 @@ describe("메뉴", () => {
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("보통 학생 — 수학 학습실이 먼저다(탐험 · 도감은 2026-12-23 걷음)", () => {
-    open();
-    expect(tabs()).toEqual(["수학 학습실", "영어 듣기", "내 학습"]);
+  it("🔴 과목을 섞지 않는다 — 수학 화면에는 수학 칸만, 끝에 «오늘 영어»로 가는 칸 하나(원장님 2026-12-24 «오늘영어/오늘수학 철저히 구분»)", () => {
+    open({ enabled: ["lectures", "english-listening"], reading: true });
+    expect(tabs()).toEqual(["수학 학습실", "강의", "오늘 영어"]);
+    expect(
+      screen.getAllByRole("link", { name: "오늘 영어" })[0],
+    ).toHaveAttribute("href", "/learn/english");
   });
 
-  it("영어만 하는 학생 — 영어 듣기 하나", () => {
+  it("🔴 영어 화면에는 영어 칸만, 끝에 «오늘 수학»으로 가는 칸 하나", () => {
+    nav.pathname = "/learn/english-listening";
+    open({ enabled: ["lectures", "english-listening"], reading: true });
+    expect(tabs()).toEqual([
+      "홈",
+      "영어 듣기",
+      "지문 풀이",
+      "내 학습",
+      "오늘 수학",
+    ]);
+    expect(
+      screen.getAllByRole("link", { name: "오늘 수학" })[0],
+    ).toHaveAttribute("href", "/learn");
+  });
+
+  it("지문 과제가 꺼져 있으면 «오늘 영어»는 영어 듣기로 간다 — 그때는 영어 홈이 없다", () => {
+    open();
+    expect(tabs()).toEqual(["수학 학습실", "오늘 영어"]);
+    expect(
+      screen.getAllByRole("link", { name: "오늘 영어" })[0],
+    ).toHaveAttribute("href", "/learn/english-listening");
+  });
+
+  it("다른 과목이 없는 학생에게는 넘어가는 칸이 없다", () => {
+    open({ enabled: ["lectures"] });
+    expect(tabs()).toEqual(["수학 학습실", "강의"]);
+  });
+
+  it("영어만 하는데 수학 강의가 열린 학생 — 강의는 수학 쪽에 있다", () => {
+    nav.pathname = "/learn/english";
+    const view = open({
+      enabled: ["lectures", "english-listening"],
+      math: false,
+      reading: true,
+    });
+    expect(tabs()).toEqual([
+      "홈",
+      "영어 듣기",
+      "지문 풀이",
+      "내 학습",
+      "오늘 수학",
+    ]);
+    expect(
+      screen.getAllByRole("link", { name: "오늘 수학" })[0],
+    ).toHaveAttribute("href", "/learn/lectures");
+    view.unmount();
+    nav.pathname = "/learn/lectures";
+    open({
+      enabled: ["lectures", "english-listening"],
+      math: false,
+      reading: true,
+    });
+    expect(screen.getByRole("banner")).toHaveAttribute("data-product", "math");
+    expect(tabs()).toEqual(["강의", "오늘 영어"]);
+  });
+
+  it.each(["/learn", "/learn/arcade", "/learn/fading-x"])(
+    "🔴 영어만 하는 학생은 수학 주소(%s)를 거쳐도 «오늘 영어»다 — 넘어가는 사이 파란 «오늘 수학»이 보이지 않게(원장님 2026-12-24)",
+    (pathname) => {
+      nav.pathname = pathname;
+      open({ math: false, reading: true });
+      const banner = screen.getByRole("banner");
+      expect(banner).toHaveAttribute("data-product", "english");
+      expect(banner).not.toHaveTextContent("오늘 수학");
+      expect(tabs()).toEqual(["홈", "영어 듣기", "지문 풀이", "내 학습"]);
+    },
+  );
+
+  it("영어만 하는 학생 — 영어 듣기와 내 학습", () => {
     nav.pathname = "/learn/english-listening";
     open({ math: false });
     expect(tabs()).toEqual(["영어 듣기", "내 학습"]);
@@ -107,5 +181,74 @@ describe("메뉴", () => {
     expect(menu!.querySelector('[aria-current="page"]')?.textContent).toBe(
       "내 학습",
     );
+  });
+});
+
+describe("영어 메뉴 — 홈 · 영어 듣기 · 지문 풀이 (원장님 2026-12-24 «영어듣기처럼 헤더로 올려. 보기 통일하도록» · «홈을 만들어 전체 과제를 살필 수 있게 … 메뉴화»)", () => {
+  const menus = () =>
+    screen.getAllByRole("navigation", { name: "학생 학습 메뉴" });
+  const current = () =>
+    menus().map(
+      (menu) => menu.querySelector('[aria-current="page"]')?.textContent,
+    );
+
+  it("스위치가 켜져 있으면 홈 · 영어 듣기 · 지문 풀이 · 내 학습 — 윗줄에도 폰의 아래 메뉴에도", () => {
+    nav.pathname = "/learn/english";
+    open({ math: false, reading: true });
+    expect(menus()).toHaveLength(2);
+    for (const menu of menus()) {
+      expect(
+        within(menu)
+          .getAllByRole("link")
+          .map((link) => link.textContent),
+      ).toEqual(["홈", "영어 듣기", "지문 풀이", "내 학습"]);
+      expect(within(menu).getByRole("link", { name: "홈" })).toHaveAttribute(
+        "href",
+        "/learn/english",
+      );
+      expect(
+        within(menu).getByRole("link", { name: "지문 풀이" }),
+      ).toHaveAttribute("href", "/learn/english-reading");
+    }
+  });
+
+  it("스위치가 꺼져 있으면 홈도 지문 풀이도 없다 — 영어 과제는 듣기 하나다", () => {
+    nav.pathname = "/learn/english-listening";
+    open({ math: false });
+    expect(tabs()).toEqual(["영어 듣기", "내 학습"]);
+    expect(screen.queryByRole("link", { name: "지문 풀이" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "홈" })).toBeNull();
+  });
+
+  it("영어 듣기가 닫힌 학생에게는 없다 — 학생 메뉴 값이 같다", () => {
+    open({ enabled: [], reading: true });
+    expect(tabs()).toEqual(["수학 학습실"]);
+  });
+
+  it.each([
+    "/learn/english-reading",
+    "/learn/english-reading/weekly",
+    "/learn/english-reading/0a0a0a0a-0000-4000-8000-000000000001",
+  ])("%s — «지금 화면»은 지문 풀이다(영어 듣기가 아니다)", (pathname) => {
+    nav.pathname = pathname;
+    open({ reading: true });
+    expect(current()).toEqual(["지문 풀이", "지문 풀이"]);
+  });
+
+  it("영어 홈에서는 홈이 «지금 화면»이다", () => {
+    nav.pathname = "/learn/english";
+    open({ reading: true });
+    expect(current()).toEqual(["홈", "홈"]);
+  });
+
+  it("영어 듣기 화면에서는 영어 듣기가 «지금 화면»이다", () => {
+    nav.pathname = "/learn/english-listening/practice";
+    open({ reading: true });
+    expect(current()).toEqual(["영어 듣기", "영어 듣기"]);
+  });
+
+  it("수학 학습실에서는 수학 학습실이 «지금 화면»이다", () => {
+    open({ reading: true });
+    expect(current()).toEqual(["수학 학습실", "수학 학습실"]);
   });
 });

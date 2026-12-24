@@ -744,6 +744,22 @@ describe("주간 오답 — 학생에게 가는 것", () => {
     expect(weekly[0]!.prompt!.some((part) => part.underline)).toBe(true);
   });
 
+  it("원래 자리의 번호는 틀린 그 차수에서 학생이 본 번호다 — 섞은 과제 · 답만 넣는 과제", () => {
+    const ids = ["s1q1", "s1q4", "s1q2", "s1q3"];
+    const numbers = (rules: Partial<EnglishReadingRules>) => {
+      const wrong = record(1, [{ at: TODAY_AT, ids, answers: TOPIC_WRONG }], {
+        rules,
+      });
+      return Object.fromEntries(
+        weeklyWrongWeeks([wrong], NOW)[0]!.steps.flatMap((step) =>
+          step.items.map((item) => [item.question.id, item.shown.number]),
+        ),
+      );
+    };
+    expect(numbers({ shuffle: true })).toMatchObject({ s1q2: 3 });
+    expect(numbers({ answerOnly: true })).toMatchObject({ s1q2: 2 });
+  });
+
   it("답만 넣는 과제의 오답은 지문 · 발문 · 보기까지 실어 화면에서 다시 풀 수 있다", () => {
     const paper = record(1, [{ at: TODAY_AT, answers: TOPIC_WRONG }], {
       rules: { answerOnly: true },

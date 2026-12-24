@@ -79,6 +79,7 @@ export function ListeningHomeDevClient({
         student={{ name: "시연 학생" }}
         enabled={["english-listening"]}
         math={false}
+        reading
         preview
         previewPath={
           scene === "me"
@@ -94,6 +95,7 @@ export function ListeningHomeDevClient({
             loaders={loaders}
             portionHref={() => "/dev/listening-practice"}
             assignmentHref={() => "#"}
+            withCalendar={false}
           />
         )}
       </StudentAppShell>

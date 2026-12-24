@@ -2,7 +2,7 @@
 /**
  * 교체 도구(`swap.ts`)의 한 바퀴를 14묶음 · 143문항 전부로 메모리 PostgreSQL에서 돌린다. 운영 DB는 부르지 않는다.
  *
- * 옛 명부(a75dd82…)의 옛 행 143개만 넣어 공개한 운영을 세운 뒤:
+ * 운영 명부(4594f7fd…)의 옛 행 143개만 넣어 공개한 운영을 세운다. 옛 행의 승인 지문은 원작 지문 다섯에 갈려 있다. 그 뒤:
  *   넣기 → 바꾸기(폴더 A) → 다른 폴더(B)로 다시 바꾸기 → B 로 되돌리기(멈춘다) → A 로 되돌리기
  *   → 사람이 옛 행 하나를 반려 → 다시 되돌리기(그 행은 열지 않는다) → 새 행을 검수 대기로 → 다시 바꾸기
  *   → 사람이 뺀 옛 행의 새 행은 열지 않는다 → 다시 되돌리기
@@ -59,13 +59,27 @@ import { openHighCommon1World } from "../helpers/highCommon1World";
 import { pglitePrisma } from "../helpers/pglitePrisma";
 import type { Db } from "../helpers/textbookPglite";
 
-const OLD = "a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709";
+/** 운영에 공개된 명부(옛 행이 든 판) */
+const OLD = "4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39";
+/** 옛 행의 고치기 전 글(고정본)을 받아 둔 판 */
+const FIXTURE = "a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709";
+/**
+ * 운영의 승인 표에는 행마다 승인할 때의 지문이 남는다. 옛 행 143개를 원작 지문 다섯에 돌려 가며 승인해 둔다 —
+ * 도구는 지문을 정해 두지 않고 행마다 표에서 읽어야 하고, 되돌린 뒤에도 행마다 처음 지문이 그대로여야 한다.
+ */
+const ORIGINALS = [
+  "761acef9b88c8d1fdc0d5eefd8696daec36ab44c8a22a04556462cd0560a0dca",
+  "b24267554061c2b7872c704ecd0fae4aa1d03b027c71444aaafaa3585c821046",
+  "3f0406ce26cb9e651e1cc8572a75b2cf1e4fcdc20fa3ab7b4baa5aae0c26eab4",
+  FIXTURE,
+  OLD,
+];
 const EXPECT = 143;
 const newJson = readItemManifest();
 const oldJson = readPublished(OLD);
 const fixture = JSON.parse(
   gunzipSync(
-    readFileSync(publishedPath(OLD).replace(/\.json\.gz$/, ".retired-items.json.gz")),
+    readFileSync(publishedPath(FIXTURE).replace(/\.json\.gz$/, ".retired-items.json.gz")),
   ).toString("utf8"),
 ) as { oldSha: string; items: { batch: string; item: PendingAdoptionItem }[] };
 const [oldManifest, newManifest] = [oldJson, newJson].map((j) => JSON.parse(j) as ItemManifest);
@@ -117,6 +131,19 @@ const set = (externalId: string, sql: string) =>
 const check = () => host.$transaction((tx) => swapState(tx as Tx, swap, A));
 const sum = (list: readonly Record<string, unknown>[], key: string) =>
   list.reduce((n, d) => n + (d[key] as number), 0);
+/** 옛 행마다 처음 승인한 지문 */
+const firstSha = new Map<string, string>();
+const approvalShas = async () =>
+  new Map(
+    (
+      await rows<{ ext: string; sha: string }>(
+        `SELECT p.external_id AS ext, a.manifest_sha::text AS sha
+         FROM problem p JOIN problem_engine_approval a ON a.problem_id = p.id
+         WHERE p.external_id = ANY($1::text[])`,
+        [ids(retired())],
+      )
+    ).map((r) => [r.ext, r.sha]),
+  );
 
 beforeAll(async () => {
   expect(swap.batches).toHaveLength(14);
@@ -131,7 +158,9 @@ beforeAll(async () => {
      ON CONFLICT (id) DO UPDATE SET format_version = $1::text`,
     [newManifest.formatVersion],
   );
-  // 운영: 옛 행 143개가 옛 명부의 지문으로 승인돼 출제 중이다.
+  // 운영: 옛 행 143개가 승인돼 출제 중이다. 승인 표의 지문은 원작 지문 다섯에 갈려 있다(한 묶음 안에서도).
+  expect(ORIGINALS.every((s) => DEPLOYED.manifests.includes(s))).toBe(true);
+  let turn = 0;
   const old = new Map(fixture.items.map((f) => [f.item.externalId, f.item]));
   for (const s of swap.batches) {
     const b = retiredRowsOf(s);
@@ -150,7 +179,9 @@ beforeAll(async () => {
         entriesOf(b).map((e, i) => ({
           ...e,
           problemId: live.get(e.externalId)!,
-          manifestSha: OLD,
+          manifestSha: firstSha
+            .set(e.externalId, ORIGINALS[turn++ % ORIGINALS.length]!)
+            .get(e.externalId)!,
           rowDigest: b.rows[i]!.rowDigest,
         })),
       ),
@@ -165,6 +196,11 @@ afterAll(async () => {
 });
 
 it("바꾼다 — 143문항 모두 새 행이 열리고 옛 행이 닫힌다", async () => {
+  // 옛 행의 승인 지문은 다섯으로, 한 묶음 안에서도 셋 이상으로 갈려 있다.
+  expect(await approvalShas()).toEqual(firstSha);
+  expect(new Set(firstSha.values()).size).toBe(ORIGINALS.length);
+  const first = (await check()).batches.find((b) => b.retired.approvals && Object.keys(b.retired.approvals).length >= 3);
+  expect(first).toBeDefined();
   expect(await statusOf(added())).toMatchObject({ pending: EXPECT });
   const done = await swapCutover(host, newManifest, swap, into(A), [...A], DEPLOYED);
   expect(sum(done, "withdrawn")).toBe(EXPECT);
@@ -200,6 +236,8 @@ it("처음 폴더로 되돌리면 한 거래에서 옛 행 143개가 다시 열�
     0,
   ]);
   expect(A.filter((l) => l.kind === "reopened")).toHaveLength(EXPECT);
+  // 되돌린 옛 행은 행마다 처음 승인한 지문 그대로다(도구는 승인 표를 고치지 않는다).
+  expect(await approvalShas()).toEqual(firstSha);
   expect(await statusOf(retired())).toMatchObject({ approved: EXPECT });
   expect(await statusOf(added())).toMatchObject({ rejected: EXPECT });
   const seen = await check();
@@ -287,5 +325,6 @@ it("마지막으로 되돌린다 — 사람이 뺀 옛 행 하나만 그대로",
     1,
   ]);
   expect(await statusOf(retired())).toMatchObject({ approved: EXPECT - 1, rejected: 1 });
+  expect(await approvalShas()).toEqual(firstSha);
   expect(await statusOf(added())).toMatchObject({ rejected: EXPECT - 1, pending: 1 });
 }, 600_000);

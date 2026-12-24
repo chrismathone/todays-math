@@ -805,7 +805,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     ).toEqual(paperBundles);
   });
 
-  it("켜면 묶음 안에서만 바뀐다 — 세트 · 묶음의 차례와 번호 · 보기는 그대로다", () => {
+  it("켜면 묶음 안에서만 바뀐다 — 세트 · 묶음의 차례와 보기는 그대로고, 번호는 푸는 차례로 1번부터다", () => {
     expect(paperBundles.some((ids) => ids.length > 1)).toBe(true);
     const task = taskOf({ shuffle: true });
     const attempt = started(task, zero);
@@ -821,8 +821,10 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     ).toEqual(
       snapshot.sets.map((set) => set.bundles.map((bundle) => bundle.kind)),
     );
-    for (const question of shown.flat())
-      expect(question.id.endsWith(`q${question.number}`)).toBe(true);
+    // 원장님 2026-12-24 «문제 순서 랜덤했으면 문제 번호는 알아서 매겨야지» — 세트를 넘어서도 이어진다
+    expect(shown.flat().map((question) => question.number)).toEqual(
+      allIds(snapshot).map((_, index) => index + 1),
+    );
     expect(
       shown.flat().find((question) => question.label === "주제")!.options,
     ).toEqual(FIVE);
@@ -833,7 +835,39 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     expect([...state.questionIds].sort()).toEqual(allIds(snapshot).sort());
   });
 
-  it("제출하면 결과 · 해설은 종이 차례다", () => {
+  it("섞지 않아도 번호는 푸는 차례다 — 뒤에 있던 변형 문항을 먼저 내도 1번부터 시작한다", () => {
+    const task = taskOf({});
+    const attempt = started(task, zero);
+    const first = questionsOf(task, [attempt])[0]!;
+    // 세트에서는 2번 · 4번이던 변형 문항이 첫 묶음이다
+    expect(first.map((x) => [x.id, x.number])).toEqual([
+      ["s1q2", 1],
+      ["s1q4", 2],
+    ]);
+    attempt.state.step = lastStep;
+    expect(
+      questionsOf(task, [attempt])
+        .flat()
+        .map((x) => x.number),
+    ).toEqual(allIds(snapshot).map((_, index) => index + 1));
+  });
+
+  it("답만 넣는 과제의 번호는 종이의 번호다 — 세트마다 1번부터", () => {
+    const task = taskOf({ answerOnly: true });
+    const attempt = started(task, zero);
+    attempt.state.step = 1;
+    expect(
+      questionsOf(task, [attempt])
+        .flat()
+        .map((x) => `${x.id} ${x.number}`),
+    ).toEqual(
+      snapshot.sets.flatMap((set) =>
+        set.questions.map((question) => `${question.id} ${question.number}`),
+      ),
+    );
+  });
+
+  it("제출해도 결과 · 해설은 푼 차례와 번호 그대로다", () => {
     const task = taskOf({ shuffle: true });
     const attempt = started(task, zero);
     attempt.state.step = lastStep;
@@ -843,13 +877,13 @@ describe("지문 과제 — 문항 순서 섞기", () => {
       { attempt: 1, revision: 1, answers: {} },
       NOW,
     );
-    // 풀던 차례는 차수에 남아 있고, 그리는 차례만 종이로 돌아온다
     expect(state.questionIds).toEqual(paperBundles.flatMap(rotated));
-    expect(
-      questionsOf(task, [{ ...attempt, state, grade }]).map((xs) =>
-        xs.map((x) => x.id),
-      ),
-    ).toEqual(paperBundles);
+    const pairs = (attempts: readonly ReadingFlowAttempt[]) =>
+      questionsOf(task, attempts)
+        .flat()
+        .map((x) => [x.id, x.number]);
+    // «3번을 틀렸다»고 기억하는 학생이 결과에서 다른 3번을 보지 않는다
+    expect(pairs([{ ...attempt, state, grade }])).toEqual(pairs([attempt]));
   });
 
   it("다음 차수는 다시 섞는다 — 앞 차수의 차례를 잇지 않는다", () => {

@@ -2,8 +2,8 @@
   "course": "공통수학1",
   "source": {
     "version": "high-common1-items-v1",
-    "sha256": "3f473c53690860bf43f0829deffcce0ebc9d556a507698f1c6d5532d1b27e3f9",
-    "rows": 6750,
+    "sha256": "4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f",
+    "rows": 7200,
     "retired": 143
   },
   "groups": [
@@ -17555,6 +17555,1176 @@
         "reasoning:42a79e29d062e2f5ea5a6383df310a6279491ecbe868aa9fd2309a740d2e0140",
         "reasoning:6cf438727a1a54ee6406819c1b07b5fe1255691f57c39678c334a34de7a02b43",
         "reasoning:f69380315f266f318b96f4a7d5f169f95a02dfd353c332d7c7476b02aa08877a"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-linear-quadratic-system",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:04c3ba0b1b06b46818a1f29f13b471eb1545f5c2c9290b4cb83ef939f8c8c400",
+        "high:553ac9fc6652916420e2d69d39e5db5d8c301958b637581dd89ef16d11981d81",
+        "high:c1cd6e114d91bdce8bf894ba934881532c3625cd281428035e80d5e768e61fc2",
+        "high:d1c833ef06d01bba3a2f09a2769299f2aea33137d96ee7b459b41f0bb4ea8377",
+        "high:f2e8facf6546b1508394be133f09ec3a5de85810a134ebdf82a92a8ef55aa991"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-two-quadratic-integer-count",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0573ad951c2cb6e430a51478da52b45d9caf445b04bd9e12497e2c790e8470a5",
+        "high:4ff40441e1b12fefcfc3474c28c0615450e7d01746bb25a5fd04b37309476ba3",
+        "high:90fb4225114ce4e70b36c56244948c3741b73d217a89a2dbaa5ccae3b3672f53",
+        "high:9415356392d550d273720a588fe255c0454859c161653a4cc492a0c2e80b3f5b",
+        "high:e1294bc9d3a163e3bb4c151fbd5dea90ac35cce7e19a826f4ee7d097bcad7033"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-meet-and-cover-coefficients",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:199fb9a4e4dd47786cee961a9d3231ea0fb8b9be1247f467fe5b7aafd25facda",
+        "high:4eb37fb5fe215d61c8319fe9a50f51aa4110d6225831f03332951fb70d87cdc1",
+        "high:d5b7bcde270da988c30df515404d45dcc5ba19fa3dce92f0dd9a232af92ac7bc",
+        "high:dcf03d0971ca979083c21a4e5e6ccb9b356193837e0432dd71c0018f51b0cf69",
+        "high:eb5a8c3f51c43b6d4e234b4bdc1946934563cdeba41d1016ec0971f44ef98ae6"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-rectangle-area-longer-side",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0cb9faed4dfa9d78ebce69a6463e669ba2655b2bc7ca538aaeba2e6aa6d9826b",
+        "high:5c0df2a6f7db11f7ca54ff240ef1896bc26fd9b0b4a0db0cbc8433475c6518e5",
+        "high:60b5be81a9867d0b80387a820886115396d1433caef056f518365d31ecd7cff4",
+        "high:9d3b5ed21e7f76ab7bf1d06701e39371f4f168caf51e5a7077a6812a48d5e3a4",
+        "high:ce7bd4e01585c7b6bd5866396bf8761fadb9880d869350f1d688d0b41e312f42"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-linear-letter-integer-count-range",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:34529ad9d5137ff0bae7cd301bb6299c1f1c84c1bbd7853d149b3d7513f19131",
+        "high:35efeb3a7397f3e2c577465843bf5823821121ca7376669b8ef7e9491c89e85b",
+        "high:3af2a80ba5253b40b237dbb6127b28af1a443338660092923e61cd3b456b83d8",
+        "high:b1c3ccd1b79ffb42e6178ea1451a73e16cc2f55e86c7c25c02991e25c5138eed",
+        "high:d8b9df52d8f8ab9b2c2d61fca5c1e7c71af97be6064ddfa518a043b41e599145"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-moving-interval-covers-system",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:2a4e150f1e9b0dbec3728b404f169e9102843f80dbedfa558b990109a5819a7c",
+        "high:aa14ebaec0086b4f251d153f660603fc747d923cc7b35289b4151081f11996d9",
+        "high:adc677ae6a3f0113ddfec1474abd9572e807848baf45630531f75944e5a7001a",
+        "high:dc91c9dd4ab3a53adcc30981344cec9ee5638a80d119e8f211fe0fa0e2346527",
+        "high:f3943f83a13884038aaed520906a7d5ab97306214bfc5f8839ad96e0bf9b43f7"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-no-solution-moving-interval",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:675a66ab9e1bf44810e04564a7b8f1925c6eb4380024c7871283f2054260e35b",
+        "high:67bf35b65601cfb0bf87d9e0f1ef56c681ca772de5fc84ab76c070ecebe68027",
+        "high:a085234759125183bc6eb9716bb3dcee2470832de193e48ee48be40262fde7be",
+        "high:b06389c49e0816bf574131b6a49468db718a4dabb245b60ac9ed2bdf87896a22",
+        "high:dcf4946ebe3b91beb439be85915c0fe755ade8b52cfb7dbe6693f61ecf911e3e"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-common-length-letter-values",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:14604871188f5bba28cee3340c25eb581f2a876442f03b96e0ee6c0449da6e30",
+        "high:6c08176cbaf1f4d9f3af54b3a8378df365b963f851a6e67a02cce3f87eefac48",
+        "high:92c3e1e4b62c9532917aae7b8bc226d933fe36021ac5acaedaf99709f145c624",
+        "high:b2ba842e749e1666f46747ce2ce1f51c977b6a9f5e6baad8c812e6283da3ba7b",
+        "high:cef4579668f2ddbf161a33329ea2db17cf1c430d6945d9f06f5dfde79751eab5"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-integer-count-two-sided-range",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:11351198ff056a5ebb1dae96a2330db4e6159da540e38de4aab32c4754fabf9b",
+        "high:2a74f8d28ec3629b6578f44955d4e483c3a6a06fee1745376d944f0e4426bdbc",
+        "high:9b274d2c47ddb8847e4b90af8ad37092d645d5881652d292f9577609921ba709",
+        "high:b4045a5925738f56c2f59bf07f2150009c63b50b21f54ecac47915e3bc43e1d8",
+        "high:d260e5096af45f46d4c1b80eeb309a99a9f8c8d368747cf61fce7763a4f73bef"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0230-scaled-roots-integer-letter-sum",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:500d80381a0e1ee899fd882d3f264a0ddd4da857357908ec56c47e0af6d9ae69",
+        "high:d34103b09684c9b83a6757c9f94942a227ab61d20828a595e0d70c7c809b3995",
+        "high:db5b8199c4bacb9cd72886975b48470cece22da11eb7c23e32f66d2f74848575",
+        "high:f392ed9972687fc44256e3e7d18c4863416f73080c3fc542ab2645a66933f10e",
+        "high:f70227355be6c230fd33cbe9daaf45befdef4af8f5a88a53ee7d67af55085a0f"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-square-root-real-integer-count",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:09f704bd95997d62e88e00b9ab5d1ea64c1f855804f4bfce4585ca1c896692b8",
+        "high:1217239c9bc2965a8af994f5658f6faac8120e3511335d3925c15e0c11838575",
+        "high:2ab0b3e43cad159579a917ae252002cdc326f45f013e043a94bb5c88700bb8fe",
+        "high:68cecc21ed4f651e0a61ce3d3a5aa7eaa419511166ffd7dc624a482f905df954",
+        "high:aa7fbe461b27013039c4a09ed63fb45d31b89532fc676cfd8cc9aeed5e483fc0"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-chain-quadratic-integer-sum",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:038bb168ba19fb07c09b86f7fa4ab3d5242a841dfda1d4bb4cdc4b5de78be141",
+        "high:071a160d28ab88676e9eff073ecb6d5e12241b78e77a0707167a05af2b6179c7",
+        "high:39e02787cd0696f3a7ac10603cb2f88c498e1371482821fbf57da57f30b2d3b5",
+        "high:868f7e2269532dfa0712beb0673d181ac3c5e1ca4ae55bd01a54a2900c2fd111",
+        "high:d778959e8a461f647a31f56dc13669afef2019aed7c7362fa5cc4419a2b976ff"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-absolute-quadratic-integer-count",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0e15486e05e52f48c80a9bc47f3893e566b2bd01d852fc6f5ffe513da2922c34",
+        "high:632e7c59d68f77a954c62fb38e5f73786d7cdf3601ca39562132f790b8a45972",
+        "high:659264b100c89a29e16a45eb0642d94df2837d5cddf9e76e77472cd5d3d54c42",
+        "high:9f4307fdea13a0869c84c87a1f2bc5288092455c0b595d6d484ef1a99cf979ed",
+        "high:a70ff15208cc1c4816e9f52d67ec0d0a1524e91461ce433f89a9b199a7cedae3"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-product-and-squares-integer-count",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3672abf3c45d8f693ccaeb2dd52f51f6b55de81842f4c6cf3d39b929b37f8ce2",
+        "high:7dc3086acd9a556fbea8c770013b9a01d01804aeb35eea2a16650f67c204ad28",
+        "high:7e385dda8f8134ffa878440b3db123c0ae8ebdcb1345db21ad2833b2a34d95bd",
+        "high:93272124ed65b916d49158eab730cf802d5c22ffac0ecab987dbb7a250219890",
+        "high:b1951a59dd70200c54affec92259785ee015fc000b3481ec36bd3760065dd2c1"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-rocket-height-band-time",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:785a3916d7adbdaa01aa0a3ecbeb3db671f2ce3d5ef9f86f016ee8a3b4bf47bb",
+        "high:8376363c0c0e4478f74cd6a6505f46c32420a4b9c330f69ad2ebafcbf5f815e1",
+        "high:ab9743ff2d8c890afefe422552691561ea40a3d1b8c02d8ace4bf7497645d394",
+        "high:b2d09fbcdd813af3f5d9344a61d3d57505bceb7f212215bd87d6a0e36232ceb7",
+        "high:f4d6beedb69800d7c053d83b371fc132ba08001edc8149b3210259f6af5d5f81"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-exactly-one-integer-sum",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1e617be19d44048cd7f36612a5d9f5f69eed37f97a651789db633102ed9f2291",
+        "high:3eeaa72bf94809ec15b0ee96793d6eb6be2f5193413d9520df39ccd185455386",
+        "high:5a5a82034f6e106fab31393c5796a458e7c21bbabee948dece34857d5458491d",
+        "high:ce0d6e9118785655316f259d40f46206f43763c0436dec8a79c62ee32ed0ac84",
+        "high:d5bd0380a3d0edd4c02ab54a35516f77a78d96902f4569aa82cc9b0c466fb0c3"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-price-revenue-sales-band",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1466986ed7130091a8c953fc64c948bec838dac66234da55ca6f8380e9b9c77b",
+        "high:a272de94ec7848f3ec0f0f47052697efe062a53d32af73485bc1804068ad40bd",
+        "high:a6a10779d50f0ef7e438ef26a803448709b11f48432d7c23c7d6d9bf6db4fb83",
+        "high:b43f467780dea07831e51b458dc3c808310c5fef4e330a8b0f7ebc79a56bcf76",
+        "high:ca41272ddd639f8257f90aa8f3dab93de11ba01444717fd8b8cf2c46af880d2d"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-picture-frame-width-range",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0636ef493913b4c74e12d97cf5d5a980f0370ef77da9b1e1b6af26d1482ed003",
+        "high:43a1f4e3d976e67d51c3e27080b136e663c1793e581667e58c28f570996cf9db",
+        "high:61be182324cffce8e0dd4a0d0bd74b51a5fd6af67ca715c433b92fbfce45c78e",
+        "high:6c88e0b98fb289515e3704854cf6feb37849a296ba0dd332264f6c7f0cbb4f6b",
+        "high:7126bb221628d972665288b384437b5c4827bf3289a43b5e28a967db84a36c87"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-two-balls-above-and-higher",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:038cd7139907c2ea1a259743ce0979d4337bd85dc42c95c842b61139d5758ffc",
+        "high:10326c83e78bdbaa4af851b6135aef0935faa4d94534339c722deab409a7fbfc",
+        "high:6162e9d6eb37b744a6875d68fffc68a439cea87aa70e409e73b13fbe1881980f",
+        "high:b619f1f405252deb3c2b03b3035b4e9ec3d98e9a0a39d2247566d099b678d3ca",
+        "high:ca9126caa87dbf1437365fc9c7c3ddea95d929908a45d8b60c4b382bb706b059"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0230-removed-integers-letter-sum",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:02fb427b93b31be7d87d1cb986d8a209d20d5dbad632bff31efb28605581c583",
+        "high:144d33385869304881090893df808e459f785d6b2734926e48feabd426cd4314",
+        "high:24ab5d3f9e973869b012df71e2c997827f2032ad89d13658f3acb8a481a2f9a7",
+        "high:844baf15c7b34b520b054476f15fec5ce981796177c400fb4ff1a3650106fa5a",
+        "high:9bbbff802f7d8de24186caf1bd9eb3dc2fe020504ab5194a41da321bc94fe35c"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-absolute-quadratic-system-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:10926008e58bf15c0e0a4a19ca0cdc10e2f85f288ee7cb5ff59765e0c77f745c",
+        "reasoning:1739ab84bcb7d2c1be1c458d7970c17b6719a1e871aa8f29f57a3bdd36b0c7b4",
+        "reasoning:c9c7e1d16d01fa56a485329e9046fdc342bcf4511cac405561ae6a2db45dc81e",
+        "reasoning:dab599eb09095c00b2012a49f31ad3dbdfe92797e6b55d43668a24b7b625f34b",
+        "reasoning:e1b487e4027cc54ec6c528a33d4ec461f321b26ffe9ada840a167a6c5d0d97e1"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-always-or-never-system-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:575760afa2f136d538157156aa304ad4790805d4e7d30449132881b2122543e8",
+        "reasoning:9baf3164aaacffdc0555a0eb7fc0805407c6f3dc1d26c04d6b68bdfcc53979b6",
+        "reasoning:a8e2121b0740b4d4ee78b722b7e3f7389d0c0804fd26385e17a7cf3a5878c3e4",
+        "reasoning:b3665d336423727c3dad4e5bdb072aaee19687012db27d41c6127902a2100218",
+        "reasoning:de26c54baf4be3b4d0ad98640c596ef381aebfababb180c14e1bb3b62f547bd6"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-both-equations-real-roots-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:58442f08798974748edae4e115d689367a0049063f4b0aeba885283bcaef63d7",
+        "reasoning:86c13d4ee1170a4c74f8604b50d7efcb36b3fad64f619d96d046b8c074899f6b",
+        "reasoning:8d85c95bdcb6916ee0782c584abe277fc35755a6720ff6984d2ebe77020d02eb",
+        "reasoning:b44f2130e6d5ef87a82bb3c060d6ece6234998f4108c2f890712778d1313602e",
+        "reasoning:e3b6a10ec60db2559415f6a143de2801cac9d0e2b6f5520a972781ac3c97978f"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-obtuse-triangle-sides-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0403d0a8b95344ddfae2cf6710472333302a2651c3410bec74821b52d2754173",
+        "reasoning:093cdcf38f5d959353f96580782f71dbd0444112a3e8267f2aff8a68874cefe6",
+        "reasoning:0ea6c979dfe8266466aeff114629c4c59cd01e067b893f67f85ba76edf4dfcd2",
+        "reasoning:3bcbfc06a576101f9cdbd7620350cd88ac0c44b9bd7bc7667e80c397fabfa48d",
+        "reasoning:8bf8724a4ce4cb7c829d25200f34bbcde1c04a0c10f46e647fd408b925aae7ff"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-given-solution-parameter-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1b1a7f919c747b322ddaa1e8157d12c5a8662b0470d986ff43719c8b69180af2",
+        "reasoning:215d4c433cb62e5abc3d4b32cb756fd885f7ceacd483378e5f32f93b21b8056c",
+        "reasoning:4f16aa412d95758e07decb31423a37a057003da88bd7b03e5cb5c343353e609b",
+        "reasoning:b1e0eacb0592906fa0927f3a3733a7227eab5eb51b6aa3ed0dc4ab435f75255a",
+        "reasoning:c29cf7c28bd349de8e85627010684d19c2f06c05b2c68046be9892a0cae65a0e"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-wire-two-squares-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:53fc87b2bc58a8c871cd5f6360203f7ef9c58b134a92ff0dc77c1acd6ecfb4a9",
+        "reasoning:66f3c2ca72c75fdd183ff646bde12344105c5c57d65434b0e08b75595d9d32f3",
+        "reasoning:76a0f6539aceff4d2c465c24416c61786e28d4f7122e9ad8cb8c12d39a5964c8",
+        "reasoning:ac0512fed59f04a0c4c82868f745f381e56a7f926a3b520c1be85ad0af1f3430",
+        "reasoning:c7f889dc2be199241fb95b36995315e222665de39870bad6027c51bbca98eea4"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-single-point-letter-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:579237294984fd229d6b03dde871dcd730adc4786e26a39aa451a25ceaf54973",
+        "reasoning:60e0ba0401bc0e3379b80399e851680379c7a9d2af7338ec5a24c9b0da21bf61",
+        "reasoning:6e9a06f9ce6839b6206ccb47d5b47afaa9bfea9aebfccb929e4a841b82f96336",
+        "reasoning:a1256aadb1ed956808af21e8d479cc8b8a7141ac69129c67e5ddaa42c5dd3afa",
+        "reasoning:a9607ae91d2c5f9dcc18d1400e10a972c50db03ff295d1ecb73b3edf4ab8b804"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-wall-fence-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:215920b0dd4437828f3f690fed6a54d0c9cef97b71b288e9ec6243af8326d60d",
+        "reasoning:75ad2e5351cd7f00a99e7c378631ac1062ec75b7cc0f5af9c1093b65ad8e0a91",
+        "reasoning:879221265bd5b975e4c6274c74e1ba0955ab052068339a785674581548647b57",
+        "reasoning:8c50e2b1bef60008c1fb97ad458c78341e6af870a5d2777d711b868b7719da5d",
+        "reasoning:c43acc26c8c5d5f26dc30b0f6dee85b7d89476247732d92d60243b7c5a7b9117"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-letter-lead-integer-count-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:65ad0ed7f68b32787f890fa0fb167480d59f3ac1e3fbe9247e790b9f3d588897",
+        "reasoning:6b7971752ca354b3b414d042cc68dd9d344b2d22671c63453ed39a753c70e789",
+        "reasoning:b4a78f8a0191da7d81f891deb9d78b85a5ffe4d6b96ef9fef3074be05c98672f",
+        "reasoning:deb5a436292e6ceb09dc9780c7aad88d981695acde7fd220a22d8ff77a3aafa3",
+        "reasoning:fa8bea9d8cc7f1499ee8913ea18aab39482fa588146bc842f7f4c7fe0e4d0074"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0230-scaled-roots-no-solution-reason",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:3d28521247916db1e9f7d9ce236ac7e0dcca363effd4b51fb476dd20e470ed91",
+        "reasoning:47ff359c1f0ef4cf8afcd001b289b901ea1327d5018c4d0995ad945b7928e005",
+        "reasoning:7953b86d7e6dbe93d6fd2966b8185953f80653f138dffb60ecbf8ef04546bf4a",
+        "reasoning:c2b2f9906fd8473f27ccd5151c2e77fbcfa2fb9e36dbf0b1bf61290f27b74dc6",
+        "reasoning:ffaee096015658e89f68c87f21de73b3c2a357d7c36f620029f3de8c44b7a714"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-closed-range-bound-by-constant",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:421e6ab632a7368104c177dc8ab31eb5417d815306bcb3b854459f381040aae1",
+        "high:9ee9c42e1ec67387898f933125387cf47aed7459c1e35e889141b46b6a0cf41b",
+        "high:d2d5d93486e24dd48e1e49d90e9605df9f5e219026c9dbf87b08d210717dd7c0",
+        "high:d57b5e5793857a8c38c06d57e3ca2ae08fb191a9f97324c5dc00985b634ffc70",
+        "high:e14e5c857106efc7fffaa220106aa02bbffaa221fcdbae1c20adf35a8dce3c78"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-half-line-constant-minimum",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:017878dd31f1402578c5c1b448d1e141ae1bc776bc9660e7d9cef5c35e25f68b",
+        "high:2bb7e4aa6396b10a1264bde1c1ce3ec6baecf2b83dfeb521fb3218e9b79bc1e9",
+        "high:76d07ef322ba8c5cbafdf287f4e2620cac8a9a5ca24bfb28b0713b8f8537a0be",
+        "high:b81f69d0d23b1b5aa46d2559a538d3d909d7e9a31eae1be781a39af0407513b5",
+        "high:ef13253d0426000bca18e229b11e20ff1d5412acd5925dbd6749752f71ee81dd"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-open-range-endpoint-extreme",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:06372ea58c83590cc5ad81d169cd351a75274b6e1a9d3f0240ce40b196f53d13",
+        "high:0f876da10c95cc8034e06f38526a5366ffd96fc719abbbb0bd45d4b8bcebcdbe",
+        "high:a4b211e9898e785d54af64af298c56ae39e7f0a4a5e1043fdfbafadcb3170aca",
+        "high:abc61a9639b53e152afb7d4518e629736978db76ab0a7057bcf2a1c374925905",
+        "high:dd6911a472ba2d01f7db43032141daf946ed4db27167e28732130670d03e207f"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-half-line-no-solution-maximum",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:125d73796e202c3bfe44f0d38dc7d6013d4cb95736d7df8245fdbe8af2a51825",
+        "high:4f537f05f700ea35279fbe9838ea9e840f58d77ff679d7391c38ac7c5c3f006d",
+        "high:8bcce723cffd8834c4b420c3cdb8e131fb40959d22113f0af73a58ceb0e194ab",
+        "high:a6a39d3aad6c388c6d7f1ecc531143c33079dba74e72f4c251b4b218ccd9499b",
+        "high:d8570cef95f07a10e59cc8be6c38a23a5af36fa79c81b9d0d36fc61b37e7b7bc"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-letter-leading-fixed-axis-range-ends",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:188a568aa6305a7cbae70cf5f5b642c7b84f2fd978a81a214e5122dc5374a80b",
+        "high:219b25c8b5b3ad77bdfd3face084228bb11cd907d0d884ea532909de95d07e81",
+        "high:4aff63cc2dfc1860fb6230915fc865ba9d9d00601efc7ba604a56ecd02188d04",
+        "high:5e5878b5df4452dc640172987e25606fd425e04cc320e7d6c5ca23aae7b5c41c",
+        "high:827bf6033ef279492bd4141e7620aa65be3cb0a2d7e48efb36bd5a9da3499ac0"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-judge-always-some-both-on-range",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:4fb3f3de125d9cf588944e18e3f145a5c1c5289fb16df0bbbe26c26cbef16d63",
+        "high:501494e0f3d531774771c34557072fb725138d6bf6e8090f65e19e6f65422950",
+        "high:8a05b1a6c2a437c0bb2d9ab900389c1c0fe5ee3f221b6747e68b35562ed81e4a",
+        "high:95270df1bf282623f01dfc1c6025a02b1a946a92aafb4b61d314abb514458400",
+        "high:ef9f23282b00c7a485be804086ee0beff1467a0a673144fc23632d60d769360d"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-moving-axis-vertex-quadratic-range-ends",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:17889bc535ae58380af0ddc3d176a69fc9a5c1a9824acef340f5929f726b7d0a",
+        "high:4fa420472c58c3ad059eea31442a795da6b75a1a0b2a4df0f1c881c7b5c8374b",
+        "high:7c4823ea560c3b0d1bb53f783f911deae2a3f0c9c936728dcee66fdc1beb2723",
+        "high:a8a68053a016eb80bba184e70821bb1291f7dc9955a94ae45750617e2d20020a",
+        "high:e86cee5fd2c75647de0a4f6220e9eb91e2a82acb14e51daa8e7118bcf3ea8620"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-holds-on-one-range-not-other-integer-count",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0ea888f61ab7c22c9d29c61afcb35ea191624683126b95dd295f3292f62aa2e6",
+        "high:51763c9d7b616843743274930a7c54a373b2a5b7a6b293349b5e8c9353f6a0e7",
+        "high:84540e9b0da372efdcf43f383a29c83d347c6277df3f25da7b528783375fc160",
+        "high:cd738ae1815a68ba0d0c2da662cc2e7b88b7b7cfa9b0f8c9f84ce8092451bb13",
+        "high:f73625ff0e8b4a1d3067d640289cab67a413c073f8770c3d8e7cbab707af245e"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-moving-window-least-constant-equation-product",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:07585938c005e948a160b4a3d6d907bc7f0312b2be6231a6d429cded9badbfca",
+        "high:2fd86c4a97d63425a58a0ef88dc22619251745efbd111a4bd0ebf6ba1b562339",
+        "high:9486e94245dea9b0d85f902b9e927539affbf0311cbc3bdfd778e00e4c7255ac",
+        "high:98db209c88186234c701148755f10398cd62a9a0bfa124b8f412b8f2e13c51c9",
+        "high:f8afc135535597121756e7e5a009ee6b80e1919907624dc02c34852769653208"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0229-constant-quadratic-in-k-integer-count",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0de15569280ae8af66511cc1854aff5c9c6e630bf060bddec2116fbb3cf0c4b1",
+        "high:6394fdadfdc2c522c1d5289b4ea61c64a55cc447220e11d1928178cf6d4123a6",
+        "high:72e740e1a2be9594f8004c55aa4ddd061e24320bb35da3b92ec535d6ea5aebdf",
+        "high:c0a57e8dd17e2bb89ab96defa2dffff153c5cdce7edec446e41f806c0acabfda",
+        "high:e595543a5abe6291e77d53f214673cb213fd586b56d166d1fa524765dcf737ef"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-linear-coefficient-endpoints-integer-count",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:270d7120967109fbbbd1252b84fa3e5f65568dea3a75cd69dbd05dfb75b11841",
+        "high:402a221dc1c83b0e310da26610c67b550ece0c16f0306426ada1df568f50adea",
+        "high:6a9c6561b241a098cca0708ce3a5754e5a6d70951bfe48e62dc94e05964ee8a3",
+        "high:a867c50814ea3b89b9b0395eba06a42cad493165d9c0a8bf1261c8c46a7f01f0",
+        "high:c758bdeb6daec658e9f15e2af4935f56540beb49b51c0673c306259941031661"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-has-solution-closed-range-integer-minimum",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0a244035fdef13671dac2898e94b58b4203c84d1fba71638543a759c0c1f9659",
+        "high:21e989bbaf1afe55c704bacfc181237dc3e7ad3c2fce718af5d0dcb6eeebd916",
+        "high:6c6ade7a3e0dd8e1fbd1fce33357fd953795d5f3eb531197121d71f22177e81c",
+        "high:d3556f0aa01777b9f388fa66bd25380196ef031839bd50b50d97356f9394f48b",
+        "high:d8d72ff3d85020f74173528b5c89bb3f3c68831cede69839dcb61184cc3ed555"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-both-signs-on-range-integer-count",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3a4a508b4768c8c462aa270a45313e4bc21a0774355465a819706120d46a2544",
+        "high:98b7eb5468148d206791f7ec7f7afafcf29deeffae22574ce7c701d9031ab53b",
+        "high:efcdce2a3c98e4eae0d208577e29d6abac335b982a332b48ef1913c8eb931abd",
+        "high:f3c5f2b2ed9a41b8127317b520e99e34291fe3938da59555d24d752794f8d758",
+        "high:f413a0812103ac0fb009e7bba03420f51a0fe8488abc1a8189864b02f67ec343"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-parabola-below-parabola-on-range",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:07ff52303e19619333dd5c8962b0653b2cd026ec07c306baa299e2e5b51c7501",
+        "high:175fd312fe4559bfa39c18fdaf1e38847d59fdf7557d1b1a9e09aab3a2620d9d",
+        "high:7fc201d9f92d4cd571294dbe96db81a36dbf54874f9c54c8311c9d691aeea04c",
+        "high:b669c2a5440098b91e27789a309b229231d427a23680ff1f7e5210a24a68abe8",
+        "high:bf391698014cc5f01e175761dbe0a007faae2d133c676c734f2cba16762e73af"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-range-end-from-extreme-constant",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:624f40fab8b9e78ce2a39abc6946876772978d18961f96fade3f0df5ae23cc1e",
+        "high:a223499c04701ae7adaf57a8d429e7d0f6f60b9f8fb19d45cc6254e8822cae46",
+        "high:d06a1f45615824993bef106279818d3e27d784e52bbba25a6a2d9505e93b2b11",
+        "high:f717e774b6867b6f97a6665ba810bc0d1ac4b0f3a208dab45ec232b8b8e5765f",
+        "high:fb3d84a12b4e97937fcc4bfc80179ec24767505ca6c08ac8719bcee82dec510b"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-integer-x-only-constant-extreme",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3d839ddbec15cb55709a10cfe53bb0f672dd0ae097a03ffaee2a742600c53a3d",
+        "high:477c35f2f04a32550b224cf5ed3cc8026a14fb87807a47eb937c88dae2580cba",
+        "high:696c898cf7880f8fd88192bff590b108a95e6e401c97360f9e471b4238834489",
+        "high:91df42c489f380f09b670b1e4178cc7af1787976ed0e258d2d282e06c4b4a272",
+        "high:d17c0d1223a4e4900efaefe4f550a94ae96c0fb14dfa91f5ae6619d6356bcd4a"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-two-variables-max-below-min-extreme",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:364166628add50d2199cce8161323ea1e7e0378cf172ef9525cf601d31520158",
+        "high:53a4cedd25fa56b9c6e89681e91730b4e58d3f7f79fccdf006ecd1c01fca7bca",
+        "high:6206a9e5d50786aca75a519b91260869778ca3688d04dbeb27f31f182d54591a",
+        "high:9e6caf0fc4d343d9843e2b928e203948742c7cba8df3596e3374bf42ce21987e",
+        "high:dc27e17e3ebca4115e6b863701332745ca90d3d1e01621b7095273cc52f5c834"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-letter-leading-half-line-moving-axis-minimum",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:2a13fb2e458589b0b6c2e6510c5f66b31940eb5bb775fa0d211a11aa66272447",
+        "high:673321252252837c2ca7470310f87c1ced07001c2b4faf4f8df1fcc23e63b430",
+        "high:68f95bdfe494e3209dec24d6644b49d30836159ed241019a2776c5738d70c58f",
+        "high:9bb51a4758d2bad5d40f5acd4e13bd8db29f31718633631fc72f5d30ecd4bab6",
+        "high:e2e9bf00d347663c046fd52d689230feafc1d0e9763cc758a49271d14692cde4"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-absolute-split-range-minimum",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3e0bcfc32b78218b41e6750bb024833eeea2955a0cf42c2239b8172cd2c4e624",
+        "high:4da563c223907fc43f89fa15952ba9c187774c942462752b6835df4f39daaab1",
+        "high:6641b384b59f20e8073ba75c3f539b049a86f9f24716f766bea44163d61f6dc0",
+        "high:830bb51e792b1a93b4ccb1fc4188e96e25e4b46cd37eb0f8e374c921fef123e8",
+        "high:9d66074d1f5b61d5f04f409ca41ed168b73d53afd76e94cf178d7d8f0a6433ce"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0229-linear-factor-sign-change-forces-root-sum",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:248bca12de9ab7de67f6609cf080dc658d8b0ed6f81e70af7b42b4bc169dfc39",
+        "high:5cd2935bdd9fa873ed3ce030a12c70c554c1855c58d2c7b47fd30ebfbb85474c",
+        "high:5f1df50a9f07d061f5f2a174a6a068efaeb85f2f5bbd0f7fe415c89b15974749",
+        "high:9aa856a33562af59c49e1967596ca78f776101d0d8a736554e9b33f92bd16e66",
+        "high:b05ce046b71e7a6e8759dc40c57b47411e3c185d4b7f8f2e836cc00381a7e37d"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-parabola-below-line-on-range-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:23c9d849b28c43589c672f4974c8ff4b661a8647d03a81783eb2b4d504ef6063",
+        "reasoning:6579152ca5938e5786c41d5835598c66b71bd1734b1ded3965cb6a089639c33e",
+        "reasoning:93ea55cb56b6236452b1d6d6fc13e79ca79d11a9835de06806b0283c2ee2095b",
+        "reasoning:ac8a033b5e823c33bca78553c30e7a6d1adb2654ab57bed2daaca265141edf1f",
+        "reasoning:c1c4fba29b2783c6d847c521172d0d9204bf2f0bdbd8b5b242d9ab7cbf906660"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-downward-closed-range-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:07eb911832f83aebd006be21795040f03c1666c0b406bd34ae6b1975909612f3",
+        "reasoning:3eb8edce4e74b38742c0936d1019b22ee411d245b6d9a2cccbec6ae0aff0e50d",
+        "reasoning:a512fbecf40255b2cc2dba2e66747d76319720aa12007b37058c576233374e87",
+        "reasoning:cf42e031449cdf8788eebbf8de698cc6f9c63c184a3840ec931381d9aceee33e",
+        "reasoning:dbfef8d731555add3f67a35b618a611f84ee6539919ede86c05cb4fe685b964f"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-parabola-below-line-slope-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1c9993d6a9edd672f1246be2f610acdfe32a32bee76326df10454f12b3b10c38",
+        "reasoning:3dd384af698b2260e2bd6f579586061e7efd44c1e8c66cf0ed92d9aec23d9e99",
+        "reasoning:7c7e026c317385f8e02a3ff9575dc41db8bc16f641fac8ebaeed8967200c93f5",
+        "reasoning:b857959bb28641243442de26f98d06ef03eb35cd4cea238f4954833f9d7bd845",
+        "reasoning:e234c15bad1d1d631f20e79f35fdfa38bf6e6d9443ee9285aeb6d0776a51cedf"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-has-solution-endpoints-or-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2d89678a7cfadf1b78e73a02f3b068c769f8505cc679ae1fa3d722e14e229604",
+        "reasoning:525c563a73fbe0d8ba54b5f02fdeb295605fa89de58f3530bdd6b0996e96a8b8",
+        "reasoning:57303cfa5c36d446227bb21d386aec288b9faee330243e3a2394bf328b6eab44",
+        "reasoning:9492221f7853c6244cf744ad9957825b3587229a0835ee8fbd702e5e727a52d5",
+        "reasoning:970227dd4c1f3f25318f993afbdd9b15fa84f0d16f753e7a3f561251687639d6"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-graph-between-two-lines-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:8d5155d3f68be287510f6d3bceb5dc0c3321be8260713ccf76d7ecb201d9c6ce",
+        "reasoning:9a9f3fbe7814f3adae8f90debf3f993633d575fa5e6986c18ec521f940c68bf7",
+        "reasoning:a7109dd104a49e42e1d20ab0743c4a5c8160ef0571ee355c6c4c447e250d021c",
+        "reasoning:dc3041c7fa6aaf6a5bc01182a08b13dd6d00e3057fd2baa211c5d58b7ad29bef",
+        "reasoning:fa59af14173367ed88a0190de6d8e419b21fea52433140a23c7b2b8794b1f6cc"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-half-line-moving-axis-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0d12d57a572ab7addce802b34dd6d22d76dfa7b604044c83c75720097335e106",
+        "reasoning:57b5dcb7a18d08c243f2fa48eaa1d7fefd468b655630b44f81c0a7d5161a7798",
+        "reasoning:7501dfec18d1c4c1c698db7232024b56096bc925fadd4a75bfa89ad629ba9f33",
+        "reasoning:a6829da482b7377d403de2f4fbc02f40d757795b166ad9bf22587a19d64a0361",
+        "reasoning:dd2e7d1d19acb6973d7827587438862064ddeb87e5c60a87e741c6003a30cc50"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-letter-leading-has-solution-closed-range-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:02b9ad509d574bd3a298ab825478f17ce4e9c356577bc378c9af69d097a6252c",
+        "reasoning:912af5b5e5d3c635b9f76ca1f28dd368b0eef9a7a38bb3427bdddcadfc1b84a5",
+        "reasoning:95f6d69d993a731707386975068f61d30037c728961f4bb5f655f712cc5bc023",
+        "reasoning:b47e22825ba76179d094d5b86d6ecfa2abca09b64485f3b332d5692da538480e",
+        "reasoning:bed15da46fe92da0e67a3f81ff5606958ab017b133e053aed5f655252759e796"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-moving-window-outside-roots-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0c03a821a32b6bf8ff20ab74442a5425d740f83e91f2fa9d26c9c139cc6fde4c",
+        "reasoning:3b90d8f883a2d7020586a98aa1ffcf926da897b6998e656a0a81ed5caab11f11",
+        "reasoning:4126774664a94a979a94677540c008d9525f8fb38252f83c8fe06820220f804c",
+        "reasoning:459407f0c40e6a05b66fdbd12595756a2b66e6d4c66779491d4cd4094f8d3dbe",
+        "reasoning:c49fd4b502c609e93f2fb081b553e1b86d757ae6f311821f7d9f8389e5eb10bf"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-line-through-origin-between-parabolas-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:44fa65975dfe96ce4d6c65d2f0490d4a48a89d05c290ae41d1803f561004ddf9",
+        "reasoning:6860d60ac5bfe7efeba73f765b94a6bc7e4b7d1c9e6880c58b2f265f67674f29",
+        "reasoning:6b612ad8646225efe871fc11588678dd7f9d8a5499fdc88d123e0ebc3f52a392",
+        "reasoning:a5432b8a5e5210e3c1ceb8562ee69329c9efe6d4d602e143fc4e8959dfdfdf51",
+        "reasoning:f0b707616b6614ba1190ec1d307ee575024f7269410d4711521520353b31bf17"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0229-substitution-quadratic-in-quadratic-written",
+      "unitId": "1077fe1a-54f6-4744-9790-2244ec2ec61d",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:59f06aff0cce00dccc1ddebff1846f6f7c8cd344343242c40c2451013cbc8f4c",
+        "reasoning:5a9528af24b30370f34883a6fdf9287375ae9481978440099115f353011ad9a6",
+        "reasoning:7770b26aa2867b76d83c37474f5f982edd542539ec2f402a11d1dd67ebf14c58",
+        "reasoning:be1be2b96dde10f5c9ba0e68077a60756f9ea037dc3bdfd855c9af16770e8b47",
+        "reasoning:ea96de831a2c30979c942054d31348f17d8c52697e956254c168db4e9a013c45"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-both-same-sign-range",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:04333374779e63001eb5c52589bb92d22c1c3e56c076bef3912a947f52b60e1e",
+        "high:0aa3567d30891f9b0a8fc9dc550817630f409836287bc0ae1f7c794865267d0e",
+        "high:37fb9781a01f0aa7dab1dbef77027cacc9c3487e00afaec516b0d595870247af",
+        "high:55d5f8cd917e1789c9138dfc4cc0f52d84e1ea3720eecf32bf0b5e49cd351039",
+        "high:8b23fbcead1bf5a677d097e21a009b3d9a1962cf86082eb826620108050fc54b"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-opposite-signs-larger-abs-range",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:20353eb64b954bf70ca9f9b5faee29a5ed0558a5a787f10c9258abe3ee00f7e7",
+        "high:35eb2a0f456e1ff11583e9e4e0accea870f21d4b59db0bd19cf335aed805d466",
+        "high:5ee22a58ea9c992cfd1e99117fd5a92fedd2c58f28627ae6ede4ac5f6f489e46",
+        "high:9002991f95a2c0182e2c9aa51d285be1763a8958ad27183c2be5a5cefb6b62b3",
+        "high:d1dd32702b622b9617a7da7ea4f73002e591fb9569f8f468a21fd11657bf9811"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-letter-leading-opposite-signs-larger-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:265517f17ef1069c7c44988100e55d37a5a77992e6f15e7c3546aad7c9ac33e5",
+        "high:2e7dbcf83855a97386f3467289dcc7a8e6e4eb02e74abab0de9244d63e1410c7",
+        "high:3c875da22bd059f546da1d331d6c3efb092ff9b5c2ea602f76cfb7f5aaf95af6",
+        "high:547c5f9da7aee25867b82c0c57dc6bd391d1e98393949dcd80a3257f9e91cfb0",
+        "high:56903c18a600e8367c81584694a9fdd0030ed258dac35a82f40a43e3189af6c0"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-one-root-zero-other-sign-value",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:10d37d0f42a328ea7245144d9d5f21560f59b58487c31964c80076a37ae2f4d3",
+        "high:5241460b42bda3cd4acc360488c45777e04b44ce12fe5049475edb4baae87950",
+        "high:ebdbb10d5abbbfc9096ccb0e4ef8cc930ef88771a4cc5950c1e79ff4edb70a5d",
+        "high:f1014cc2594163004403c924f4f5c4a0c736f76842185dc7fda6fe5ec9cb77af",
+        "high:fc27d387eee7374df5edf4f675d3990fb48d56ff5f053076fc874639d0c04947"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-judge-sign-claims",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:1e53c03d2be64060b61f594420668a9dd9406a99139e5471eb57de347a0cf5e0",
+        "high:565952c8f76157b408eed70810ebae4c9fcf0f7e0f0046a33a5f79ac7b48afd2",
+        "high:aca0e0a3e24ceeb7c024586af7eddcdb56f78bb56d1d959730fe515e7ee71553",
+        "high:c7979c8b29e97613e784c6d668adbf6c5848b0b9dad45a3688111b6f506a98cc",
+        "high:fac374762970cc186d6e4c4a71c74781efe7b4f1758837c0406ab415eb134275"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-quartic-four-distinct-real-range",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:2108fd066450a1baf2d80cf173e7f7fb3164cf320a90f2f5af4ac2b2dfc439b8",
+        "high:754dcf1be24d2c64976eb5dc878e6adcf5f8d70dfdf31683b461ce07660a2fba",
+        "high:7f335038d5547ca05a3526e9a42830610a4d5637c44b4d5e9372c90b24b5c304",
+        "high:a0f23f611bafee536d9517bb6f322cc4879571d151296d34a1bd3568db23deea",
+        "high:a45bc6f2a9b5e911b09a92bcf6ac5d039e4873c334ef6d46e6cfc05565345577"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-at-least-one-positive-root-range",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:5ef659b814588fce94ccd84bfabcb45af31e9b697c8e7f018c737108df6684d5",
+        "high:642b9e5bf5c98329d2262f659ee61ea9786ebd54ce1cb7bb86ce38b8a86d43ef",
+        "high:8d4ae83460c03589f9bae00898a6aef2844f59aa5666adba859176f94e07e672",
+        "high:9d693115996723a26cf0ceb2ce520041edb664f05483a3b99fe1947aadff3cab",
+        "high:e5cb0c3e1d579f3d70493b29e3d9198f329b265b673c9c481849ab679ba6b007"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-quartic-three-real-roots-square-sum",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:28d7bd344269def2684d9ab91f13451d2523dd9d0a3485c3ce79ee1ab487a5de",
+        "high:4cc10764aad7f7a306bb4d1ddc4a1399c282b0879beb5c972141c89a6796c075",
+        "high:92cfb64a39c08603e465791bd0166a0c0f7d47b3d2236cd8738ed14891796734",
+        "high:a8e882045bb932d56294f23a78867d179656a7723ee6ed49fb4e3070fa6c36e4",
+        "high:d6ad21a43593ad90598e52598520d0c9a0470457c72a1b14f1a880e6f3983d09"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-judge-quartic-root-count-claims",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:003500fa0bd3fd6ff4610b626cb25140059005f17dd8d03ce15ee1d128d9ba26",
+        "high:ceaa33f7721ff07f3c818a2eac7c68519979c688f4adbadfd949d5a90531f86b",
+        "high:cf77f5cbc67e8f1b5bd0a687f93ed5cf7f8f7149e5ff7ea047c6aba3d3a9c20b",
+        "high:e950159c73741c414b485bbb3787c2e2ae73ba8b45b9ebc348f0b11a7871908a",
+        "high:ea9344628d605b20703a8ed003fe7ec1f7a2efa9f87e743728124cbbee41932a"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0231-letter-leading-exactly-one-positive-root-range",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0d6cac6f5f3dc7b3741752d1dbdef4e52f6b602eddde8f927e0a9a7c59769d0d",
+        "high:17fc49b81655b994cac2ec6dda0cb3fa18ea40793fb9cdee67e24f99edcef146",
+        "high:1818f3b9554341903d5b14470545c5b462f56abe6a501d3b6899bbaa771700c4",
+        "high:4684b2d185dc0028a85c20750f473a9f153d4c717e716c5da6664264693ba8a0",
+        "high:ee068ad1dcae224e5e22a1a5fe5e7e216ecd7529ff1bf5ffdae2b12aab2ce03f"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-distinct-same-sign-integer-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:3a16ba8cac84f4907b57ec61fa73d23e27ebcf6772dcfc663179a5e22dc532e5",
+        "high:42742fc1f1502700d98c2da4720ca317573e02a4d1343f520f1ac705ef49d277",
+        "high:6123ae34721fddd412f9b31923d4224c320ae2209a830133ed2c96139684aefb",
+        "high:bc5cfd4c95fd2580a0fe21b837651af028d7806d7b97009aa01fff9728cc9d1e",
+        "high:c590fe93ee6d2f079fdd65902e37c05b0c4bc2626206ad18a294c7105b7707cb"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-same-sign-quadratic-product-integer-sum",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:1830c193e28b19f696634be044e38a84a708ec865acf7deb42f623e99c09ae5a",
+        "high:2a225ba35a18eb8ac79e71144c2d1f29cb34cbdebf933f2809f6e2cb22ddb61b",
+        "high:82f768d6793c1fc99b5d04f0e44fb607e370bd7b9b18ea70f96d54f4fbdc68ea",
+        "high:a4153a46a1c6b13c21a4e01467cf0c1a943b09c6aca237abecc80f9b624b88a3",
+        "high:f7caa1e9445f8633a1a2763eb4750ae6c7c7266530c74c36bc9e1159835dbdc3"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-equal-abs-opposite-signs-value",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:202e01bc015c860038df543995e0987f4030a891079ff82965641d9e4a87724f",
+        "high:2663cec5314caa76649178146cc0dabaf243d9cd7e60ea1b344ed8cfd60a9d6b",
+        "high:6bcd66292b16cb3b140c7092537c3862e17e4144c2f9bcdb530fd60d2516ead3",
+        "high:aadaad6ce25d709615db56db13881019e48496b9e3c5781d08ae8c09d52e5551",
+        "high:b0cf6fbeee84ed3381e95eb0087148edea5c03beb605a4e585b6c8a5ec2033fe"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-same-sign-without-sum-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:286db91c6ddb50a0ce511e1cf3348a7f51cd0d90e80e19f3c96f95d815667524",
+        "high:303730c60cb526cbecf7457923da553600464fc64093f99bfba5aee177e4c133",
+        "high:4e3917e9b5bea77cb699c157b393c61394e6ec1802297e6d4fef8c939f7fd1ff",
+        "high:5070db02d543a3c539001c4188351b912c5e4834d7eb2e5c64a6801c2787c799",
+        "high:bbda954c8206b0aa1e489592ee6485d1367209c2934e56a4f1a4b24f203096d7"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-quartic-no-real-root-integer-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:221ad5a7306bb6bb31ddedf69f2cdeddcbde2d1f78af36b97f2ee7a151ff4465",
+        "high:2ff7c13dc8983a26f3276988920c47394d8ed92268d6eafdfe7ddc4e422791ec",
+        "high:9ff53302181f9ca53f580787df1bd98dc15ded768820b53db6e764629c15e148",
+        "high:becd8b40071bdc90d89b11563d582208f855c28ecd08aa93eb7ec81f05b49590",
+        "high:e8cdf129a3abf76203115597f9577e816cbdb601dc35ae2bb344f7496267b402"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-two-equations-sign-integer-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:43e47bc3d5cdac99710134c2f635279c8f19a1b8052a700e75b89d2faa496af7",
+        "high:4592dfa78d3267d135cf109cb346b3be461f2ac9822c3abe3e897ccdfbc84d29",
+        "high:afa2d1429ef1c4846c7d2855bcb5784d202ad90af17e5b0128f23db53251f904",
+        "high:b3abf88c492ded10eb17e3b4234d4140434219183df1cb61767bf1e8e5faa878",
+        "high:f1afe1fe31025f36e58ae04dd934f432935fff4e775874fad147c49f9cb0e62c"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-exactly-one-positive-root-integer-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:17a2785a7666967c7b5075080f87b765a6bbc532079982d0e0cf335aab3f5482",
+        "high:382574b370ede7117fd6e3d9ddfe29ee366bc8d51163867b69596830b6fc6db8",
+        "high:530a70b6dfd976e82ef9c5e1a61a1888d3fab34f08e65bf1a52647d7b63fb1cb",
+        "high:76d4a1cbfee05ef6010106f6baa81700388fc9e36faa6d40b4739fc99dda96c2",
+        "high:e09f2edb0107b13b4cc4d615f56f2b98ad054f04cece2a9d7c70a2af27b388a7"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-either-equation-both-negative-integer-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:0963df6ce3202dda7efc6425b8df02b99ba35b3527db2949fbcebd5e61dcfa29",
+        "high:14d75842f029d273b453addf55bca4d701f44d9f76d7f3c1da3bf39bc8345567",
+        "high:635f4ac9954181d4fd6a3c9c0ffc43f66dc7af7b69fdf9f7f433d583da75fdce",
+        "high:68b030b5dd823b55eff65edf212b0d2147717a174a4a84a0b920d27dbd6b7a51",
+        "high:eb25cccd46ce524bd07992a32d685a11fda49bd0b47e7ea8ab0d33910c82b3b0"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-only-one-equation-both-positive-integer-count",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:09265642c62c8b774480ca022231e0a80a30fa7a109ce133e9a2c54f725c2454",
+        "high:43231c9f65d37b517adb94feb0d3ce1db420dc4d900eec899c960ee4be4b6731",
+        "high:4a4ca594beb5c6f4cec6e27a733d58b708abd129971d7b7d695d92d734629198",
+        "high:b7d9692b3343b1fac9216881636fb0199b7542fbc33e137fa2449f93ac8b4cdf",
+        "high:d958a8be83f6594d823da0c545398ee50569d5adde1085b41e1bb5a49d38cf4c"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0231-negative-root-count-sum-value",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화상",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:27317f78e937c2b9c1e1546ca3f6a73dcfad6c50e20834a41ccda5beff6af84e",
+        "high:4028c17d35e31d090811028a57440c52fe36f97ee6644ddcca3a6d6607aa8485",
+        "high:50b800bdbc0d8edf508a319dcf33ff1fe6c68fe96d6b34bad3aeab05029cf680",
+        "high:6bffe8f857180c98e550fb9f71121d0106bb698905beb1e73e336faa6baf8122",
+        "high:8dc2438373150474b82e9c227f71cfc9e051bf6fefdcbc36405fc9076f0a20ee"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-opposite-signs-larger-abs-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:07fce8d1c02167b478e3ed0cc19a226a37f77527ff3ed771b2ebf53d2d79adf6",
+        "reasoning:47b6e74f3f2491fafa81460db052b479a881903dd7d118d64813c0b4159b0020",
+        "reasoning:5649840428f9f1ec432f90af5056cb540fb32ce35c6a01df93c85edcbb049542",
+        "reasoning:73c4295b09d0aeefc31a2e31cf16c3cf291ca79f11b6bdd5ad9d8a18070fc7a1",
+        "reasoning:d71e8a4457ff0a3cca51e8aac239c6d77f1826b9ba85257160a33b6f122afc2d"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-both-same-sign-range-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:5085e7ab6501ad970c03eb32e88ff675feb194382111d5dcc49de09917eb8ed3",
+        "reasoning:65927eb7eb44fc482769a5199820fe655caed87819c04b1579e505f2e0e5263f",
+        "reasoning:7b20ab54a2dd01872246dbb69267ad4c91a7f8d6b824890f77d9ff50fc2868b8",
+        "reasoning:7dd29468820a9e816903b34798295fe1936e6ab60fd499ec8cb3b8ee8b006655",
+        "reasoning:ad8c177cd84345f6d266f4b6cb2b42ee96ff0f5eaf7b791b09126e1ea46d8d2a"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-square-sum-opposite-signs-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2110498d7797e4ac01c102102f0f317d8b7783bdb29baa04d25c2956e7ff2cce",
+        "reasoning:90597c1aced22369099af596d331fb5854946df7dbe12dd85a8f47d97f6d0e72",
+        "reasoning:9e6369abaee0e247cc667f7de2375e7317f479ddf6461eea39c44ccf3ca7cf62",
+        "reasoning:ca13800de756510387b6c0d853199759346e94e86c0e91d00da13b4696ad523e",
+        "reasoning:dc663820cb05e32c7597a56059094c2bd972e8196acbf2ba5b17327fe635fdfa"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-letter-leading-both-same-sign-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0982b2dc438d7ae8f56469e381fde8dc70e4457c7fbc36ad0d1617921e73379c",
+        "reasoning:2908f696447ed6b86d02c6491f8be0b422e7a820efa75aab77b9acc58fa11ce9",
+        "reasoning:47e84df1f5d0281bffac75174b10735a47321b0c69b7dafc094a3fef91cf2884",
+        "reasoning:8badad2e0d0e3b6551a48e3c07c7dde232129108284edef5b6e81e61af26aed3",
+        "reasoning:95a73fdc178bfc35ca5760e0f029587ba275116e53788a86b1682871184acb14"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-opposite-signs-abs-sum-value-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1732a4d3e41e4554539b7dcddfdb3dd46f8c778209c2cebed7d14d7144538e9e",
+        "reasoning:2fcfa0e20782c4b636009e859f442cd048cdd2558a35e49894bdb717807f0470",
+        "reasoning:5aa7ecb945cf272557d0afc7805a6aa9af5deb7cadfaf1b39061b0099eec110d",
+        "reasoning:d536af8bf2ed719614e9a6c2e8287cd8504da3843975058842615b3a9557572b",
+        "reasoning:f466e7e7023f06d224549340f34f50baf63d15ce046235cd96e5fe835dfebb9a"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-letter-leading-equation-all-roots-sign-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:218a84966b6a7b05f21ddb2b9e1ee07544fe2708e2a55aaf25a88aef0c00d467",
+        "reasoning:5c348483f3d181b296f765ef35494a5ff5669aa64b4944bb6330fcd0d195a1fd",
+        "reasoning:7c8694eeb7b0e921486eea3025ba21047156929409c4e9572addf804dedb9a5d",
+        "reasoning:99fd7d3d75bd7654c3907db0c57abb5b59894d92966f151c7300f51ce50a4632",
+        "reasoning:f209d705235f8b180e71399a26fa3db719b0b0dc2d055a0fafe423a8011692b8"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-quartic-four-roots-product-value-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0ef2e1a2b4d58be7a7e678c6756fd20d8be518f232044c1c8837eb66a27c9d93",
+        "reasoning:23bbee6baa85977d187b8957db38a07e2e8941f76ff5abde41245eb61861fa8a",
+        "reasoning:931bbf8f4def60b3aa9f15d76976e39191ba25deda4c1884624896355009b3e7",
+        "reasoning:dae7952ae993162a04bdbff9260ea5a10375632064f21edd7ede7d41d6171c73",
+        "reasoning:f70570682aaf9f319fa674406d52b1f49f601f1f2ea9950c3b6bf0d5e784349e"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-abs-ratio-opposite-signs-value-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:7aeae6d7323280efbb2c2c258090db360fcfbcbe183f97b512c7652c54a43800",
+        "reasoning:9adcd0d4c26595a6d27746dbd6d0afbfa7b0aa7457178c6f240573ed350d78b9",
+        "reasoning:b14a00719f7d531b834e5bec1194d69f6c5bd5598bd20af331ede80aef23ef0b",
+        "reasoning:d4a52532d99369d2101805ce2366fd06923641e1d5e3cec3d91998453e66b178",
+        "reasoning:e6f73204c74ad8d0cdb2036a2d7c675c51f3bffd242cab046342c8623117a6b8"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-abs-equation-two-real-roots-range-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1385ecb725700d5471fe2d7e7ce66032b7019a88a02a8abdfc69466c0a40f9ba",
+        "reasoning:40a0da23a42029dca744f973f78968c102628dd443d294d0d254afb6bfcafa3a",
+        "reasoning:4f9aa44f5f16365aabfa46521d655cf1441b40c7feb355c4bc3411176bd8dc76",
+        "reasoning:70f2ee5fe057799253ebbb7aeba6f460d66a71b58eba74d57e83f3c1d1faaecc",
+        "reasoning:8af9c0d2cdb85459f3f9cb945d0555676932dace725e3bb18becb49c4506c4ef"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0231-root-sqrt-sum-both-positive-value-written",
+      "unitId": "91485498-affd-4ff4-8111-b4e0e33eb31f",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0000bb2681ebfba99ccdc55c18f6584141a45ec8e42300cca8c54ca323fe4334",
+        "reasoning:13d2470b597a6c05be9b72ee20b2dba07a8bae5f93f9b1abb0a4b29462fa0809",
+        "reasoning:8369dc942ae41d15a82fd149fadf4b7c980265e5513a3afa3562e3ebc675e5d8",
+        "reasoning:88182086d8b0dadb9abc86ae4d1b5b86e9665febe4eda5df783e1546d98adccc",
+        "reasoning:aa809d1dfba979d0a459c96441aae3a77695ab67265ca8674d3d50401c6ba0e4"
       ]
     },
     {

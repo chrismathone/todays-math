@@ -17,6 +17,7 @@
  *    **먼저** 태운다. 여기서 막지 않으면 학생은 «로그인 안 한 사람»이 볼 수 있는 것을 다 본다.
  */
 import { CLIENT_LOG_ENDPOINT } from "@/contracts/errorLogValues";
+import { ENGLISH_STUDENT_HOME } from "@/lib/englishStudentHome";
 import { STUDENT_SELF_PASSWORD_CHANGE } from "@/lib/learn/studentPasswordPolicy";
 import {
   READING_STUDENT_BASE,
@@ -313,6 +314,12 @@ const ACTIVE_RULES: readonly Rule[] = [
     methods: PAGE,
     path: "/api/english/learn/listening/practice/media/sets/{id}/images/**",
     why: "보이는 연습 회차의 그림 — 실전 중이면 지금 문항의 것만",
+  },
+  // 영어 홈(2026-12-24) — 듣기 · 지문 과제를 한눈에. 자료는 아래 두 API 가 준다(새 API 없음)
+  {
+    methods: PAGE,
+    path: ENGLISH_STUDENT_HOME,
+    why: "받은 영어 과제(듣기 · 지문) 한눈에",
   },
   // 지문 과제(2026-12-23) — 서버 스위치(`ENGLISH_READING_TASK`)가 꺼져 있으면 화면도 라우트도 404 로 답한다.
   // API 줄은 경로 표(`readingTaskRoutes.ts`)에서 그대로 편다 — 라우터와 관문이 같은 표를 읽는다.

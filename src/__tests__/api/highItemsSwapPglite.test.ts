@@ -70,11 +70,14 @@ import { pglitePrisma } from "../helpers/pglitePrisma";
 import type { Db } from "../helpers/textbookPglite";
 
 /** 운영에 나가 있는 명부. 이 판의 문항을 고쳐 바꾼다. */
-const OLD = "a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709";
+const OLD = "4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39";
+/** 옛 행 143개의 고치기 전 글(고정본)은 이 판에서 받아 두었다. 옛 행의 글은 그 뒤 판에서도 같다. */
+const FIXTURE = "a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709";
 /** 그보다 앞서 공개한 명부들. 운영의 승인 표에는 옛 행마다 그 행을 처음 실은 판의 지문이 있다. */
 const EARLIER = [
   "b24267554061c2b7872c704ecd0fae4aa1d03b027c71444aaafaa3585c821046",
   "3f0406ce26cb9e651e1cc8572a75b2cf1e4fcdc20fa3ab7b4baa5aae0c26eab4",
+  FIXTURE,
 ];
 /** 이 교체로 바꾸는 문항 수(보고서 §1) */
 const EXPECT = 143;
@@ -83,7 +86,7 @@ const oldJson = readPublished(OLD);
 const fixture = JSON.parse(
   gunzipSync(
     readFileSync(
-      publishedPath(OLD).replace(/\.json\.gz$/, ".retired-items.json.gz"),
+      publishedPath(FIXTURE).replace(/\.json\.gz$/, ".retired-items.json.gz"),
     ),
   ).toString("utf8"),
 ) as { oldSha: string; items: { batch: string; item: PendingAdoptionItem }[] };
@@ -195,7 +198,7 @@ const snapshot = async () =>
   );
 
 beforeAll(async () => {
-  expect(fixture.oldSha).toBe(OLD);
+  expect(fixture.oldSha).toBe(FIXTURE);
   const world = await openHighCommon1World(undefined, newManifest.batches);
   pg = world.pg;
   client = pglitePrisma(pg, "high-items-swap").client;
@@ -237,7 +240,7 @@ it("두 명부를 외부 ID로 견준다 — 그대로인 행은 지문까지 �
   const count = (m: ItemManifest) =>
     m.batches.reduce((n, b) => n + b.rows.length, 0);
   const added = full.batches.reduce((n, s) => n + s.added.length, 0);
-  expect(count(newManifest)).toBe(6750);
+  expect(count(newManifest)).toBe(7200);
   expect(added).toBe(EXPECT);
   expect(full.kept + added).toBe(count(newManifest));
   expect(full.kept + full.batches.reduce((n, s) => n + s.retired.length, 0)).toBe(
