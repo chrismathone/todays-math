@@ -180,7 +180,8 @@ const squareRemainder = guarded<Sq>({
     each: () =>
       spread(
         grid([-2, 1, 2], [-2, 1, 2, 3], [-3, -1, 0, 2], [-1, 0, 3], [-3, -2, -1, 1, 2, 3], [-3, -2, 1, 2]).filter(
-          ([p, , , r, , m]) => r !== p && m < p * p,
+          // r의 값(-1 · 0 · 3)은 p의 값(-2 · 1 · 2)과 겹치지 않아 r≠p는 따로 거르지 않는다.
+          ([p, , , , , m]) => m < p * p,
         ),
         "line-meeting-from-a-square-remainder",
       ) as Sq[],
