@@ -170,26 +170,22 @@ function textOf(text: ShownText, insertion: boolean): string {
       .join(""),
   );
   if (!text.label) return body;
-  if (/^[AB]$/.test(text.label)) return `(${text.label})\n${body}`;
   return text.label.startsWith("(")
     ? `${text.label} ${body}`
     : `[${text.label}]\n${body}`;
 }
 
 /** 발문 아래에 딸린 것 — 주어진 문장 · 요약문 · <보기> · <조건> */
-function promptOf(
-  question: ShownQuestion,
-  conditions: readonly string[],
-): string {
+function promptOf(question: ShownQuestion): string {
   const box = question.box.map((text) =>
     text.startsWith("<조건>")
-      ? ["<조건>", ...conditions.map((one) => `- ${one}`)].join("\n")
+      ? ["<조건>", ...question.conditions.map((one) => `- ${one}`)].join("\n")
       : text.replace(/^<보기> /, "<보기>\n"),
   );
   return [question.stem, ...box].join("\n\n");
 }
 
-/** 답이 여러 칸이면 칸 이름을 붙여 한 줄로 — 글 속 이름 그대로, 요약문의 빈칸은 (A) (B) */
+/** 답이 여러 칸이면 칸 이름을 붙여 한 줄로 — 지면에 보이는 이름 그대로 */
 const joined = (answers: readonly string[], labels: readonly string[]) =>
   answers
     .map(
@@ -246,10 +242,7 @@ export function bankUnitView(
       return {
         q: question.q,
         type: typeSpec(question.type).ko as EnglishBankType,
-        prompt: promptOf(
-          question,
-          written.open?.conditions.map(({ text }) => text) ?? [],
-        ),
+        prompt: promptOf(question),
         options: question.marks.length ? question.marks : question.choices,
         ...keyOf(question.type, question, written.open),
         explanation: written.explanation,

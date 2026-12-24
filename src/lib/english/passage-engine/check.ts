@@ -327,6 +327,18 @@ export function loneJoiner(
   return choices.every((text, i) => JOINS.test(text) === (i === answer - 1));
 }
 
+/**
+ * 주제의 정답에만 견주는 말이 있는가 — 두 가지를 견준 글이라는 것만 알면 고른다. 중학교 묶음 1 ~ 5 에서 이런 말이 든 보기 21 가운데 10 이
+ * 정답이었다(2026-12-25). 오답 하나에만 더 있어도 둘 가운데 하나로 줄어든다.
+ */
+const CONTRAST = /\b(?:two|both|differen(?:t|ces?)|similarit(?:y|ies))\b/i;
+export const loneContrast = (
+  choices: readonly string[],
+  answer: number,
+): boolean =>
+  CONTRAST.test(choices[answer - 1]) &&
+  choices.filter((text) => CONTRAST.test(text)).length < 3;
+
 const MODALS = /\b(?:can|could|will|would|may|might|shall|should|must)\b/gi;
 
 /** 어법 문항이 묻는 자리마다 아직 안 배운 문법인가 — 어법은 정답 표시, 어형은 세 자리 모두 */
@@ -623,6 +635,10 @@ export function checkUnit(
         )
           say(
             "보기에 적는 사람 이름은 글의 영어 그대로입니다(«Olive는»). 한글로 옮겨 적지 않습니다.",
+          );
+        if (type === "topic" && loneContrast(choices, question.answer))
+          say(
+            "견주는 말(two · both · different …)이 정답에 몰려 글 없이도 드러납니다. 정답에서 그 말을 빼거나 오답 둘에도 넣으세요.",
           );
         if (type === "purpose" && loneJoiner(choices, question.answer))
           say(

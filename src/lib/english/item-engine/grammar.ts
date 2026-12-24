@@ -1760,7 +1760,7 @@ export const RULES: readonly Rule[] = [
     level: 3,
     find: (t, s) => {
       const time =
-        /\b(?:\w+ (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
+        /\b(?:(?:(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|several|many|\d+) )?\w+ (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
           s,
         );
       if (!time) return [];

@@ -985,6 +985,14 @@ describe("단어 배열", () => {
         "If you want everything to stop, you can manage it with one finger.",
       ),
     ).toBeNull();
+    // than one long night 은 한 마디다
+    expect(
+      JSON.stringify(
+        middle(
+          "A few minutes each day will be more useful than one long night.",
+        ),
+      ),
+    ).toContain("than one long night이다");
     // due to the silence the caller is getting upset
     expect(
       middle("The caller is getting upset due to the silence."),

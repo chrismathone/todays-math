@@ -138,6 +138,19 @@ describe("어법 — 물을 자리", () => {
   ])("%s — %s", (sentence, want) => {
     expect(pairs(sentence)).toContain(want);
   });
+  it("때를 나타내는 말은 통째로 부른다", () => {
+    const whyOf = (sentence: string) =>
+      grammarHits(sentence).find(({ rule }) => rule === "past-time")?.why;
+    expect(
+      whyOf("About four hundred years ago, a new plant reached Korea."),
+    ).toContain("말(four hundred years ago)");
+    expect(whyOf("A few days ago, the shop closed.")).toContain(
+      "말(A few days ago)",
+    );
+    expect(whyOf("Two years ago, the shop closed.")).toContain(
+      "말(Two years ago)",
+    );
+  });
   it("까닭은 «한다»로 끝나고, 바른 꼴과 틀린 꼴이 다르다", () => {
     const hits = [
       "The habit of reaching for powerful words weakens what we say.",

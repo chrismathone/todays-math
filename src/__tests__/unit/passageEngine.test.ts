@@ -335,6 +335,42 @@ describe("글 속 표시", () => {
     expect(one).not.toContain("(A)");
     expect(one).toContain("② quiet work");
   });
+  it("요약문의 빈칸은 글 속 이름의 다음 차례다 — 한 묶음에 (A) 가 둘이 되지 않는다", () => {
+    const slot = slotFor([
+      { q: 1, type: "word_form", level: "mid", answer: 0 },
+      { q: 2, type: "summary_writing", level: "mid", answer: 0 },
+    ]);
+    const open = (conditions: string[], answers: string[]) => ({
+      conditions: conditions.map((text) => ({ kind: "form" as const, text })),
+      answers,
+      accepted: answers.map(() => []),
+      criteria: [{ what: "모두", share: 100 }],
+    });
+    const draft = draftOf(
+      "You notice it, [[1.w1|(repeat)|repeating]] each step, and it [[1.w2|(become)|becomes]] easy when you [[1.w3|(do)|do]] it.",
+      [
+        question(1, {
+          open: open(["어형을 바꿀 것"], ["repeating", "becomes", "do"]),
+        }),
+        question(2, {
+          summary: "A habit is ___(A)___ at first, but it gets ___(B)___.",
+          open: open(["(A)는 h로, (B)는 e로 시작할 것"], ["hard", "easy"]),
+        }),
+      ],
+    );
+    const both = showUnit(slot, draft).questions[1];
+    expect(both.stem).toContain("빈칸 (D), (E)에");
+    expect(both.box.join("\n")).toContain("___(D)___ at first");
+    expect(both.box.join("\n")).toContain("(D)는 h로, (E)는 e로");
+    expect(both.box.join("\n")).not.toMatch(/\([ABC]\)/);
+    expect(both.labels).toEqual(["(D)", "(E)"]);
+    expect(both.conditions).toEqual(["(D)는 h로, (E)는 e로 시작할 것"]);
+    // 혼자 내면 (A) (B) 그대로다
+    const alone = showUnit(slot, draft, [2]).questions[0];
+    expect(alone.stem).toContain("빈칸 (A), (B)에");
+    expect(alone.box.join("\n")).toContain("(A)는 h로, (B)는 e로");
+    expect(alone.labels).toEqual(["(A)", "(B)"]);
+  });
   it("글의 순서는 기계가 정답 자리에 맞춰 이름을 붙인다", () => {
     const marked =
       "First part. [[1.cut]] Second part. [[1.cut]] Third part. [[1.cut]] Fourth part.";

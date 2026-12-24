@@ -319,6 +319,8 @@ export interface ShownQuestion {
   marks: string[];
   /** 답을 쓰는 자리의 이름 — «(B)» «(D)». 이름 없이 하나뿐이면 빈 배열 */
   labels: string[];
+  /** 서술형의 조건 — 자리 이름을 `labels` 에 맞춘 것 */
+  conditions: string[];
   answer: number;
   answerText: string;
 }
@@ -393,6 +395,15 @@ export function showUnit(
           named.findIndex(({ q, key }) => q === mark.q && key === mark.key)
         ]
       : "";
+  // 요약문의 빈칸은 글 속 이름의 다음 차례다 — 원고는 늘 (A) (B) 라서 글에도 이름이 있으면 한 묶음에 (A) 가 둘이 된다
+  const taken = named.length > 1 ? named.length : 0;
+  const renamed = (type: PassageType, text: string) =>
+    type === "summary_writing"
+      ? text.replace(
+          /\(([AB])\)/g,
+          (_, name) => BLANKS[taken + (name === "A" ? 0 : 1)],
+        )
+      : text;
   const spansOf = (pieces: Piece[], order: Map<number, Mark[]>): Span[] =>
     pieces.flatMap((piece): Span[] => {
       if (typeof piece === "string") return [{ kind: "text", text: piece }];
@@ -454,16 +465,19 @@ export function showUnit(
       const box: string[] = [];
       if (question.type === "insertion")
         box.push(marks.find(({ original }) => original)?.original ?? "");
-      if (written.summary) box.push(written.summary);
+      const conditions = (written.open?.conditions ?? []).map(({ text }) =>
+        renamed(question.type, text),
+      );
+      if (written.summary) box.push(renamed(question.type, written.summary));
       if (question.type === "word_order")
         box.push(
           `<보기> ${scrambled(`${slot.id}-${question.q}`, marks[0]?.original ?? "").join(" / ")}`,
         );
-      if (written.open)
-        box.push(
-          `<조건> ${written.open.conditions.map(({ text }) => text).join(" · ")}`,
-        );
-      const labels = marks.map(nameOf).filter(Boolean);
+      if (written.open) box.push(`<조건> ${conditions.join(" · ")}`);
+      const labels =
+        question.type === "summary_writing"
+          ? BLANKS.slice(taken, taken + 2)
+          : marks.map(nameOf).filter(Boolean);
       const names =
         typeSpec(question.type).shape === "mark"
           ? markNames(slot, question.type)
@@ -471,7 +485,7 @@ export function showUnit(
       return {
         q: question.q,
         type: question.type,
-        stem: (single ? stem : (inUnit ?? stem))
+        stem: renamed(question.type, single ? stem : (inUnit ?? stem))
           .replace("{X}", written.fill ?? "")
           .replace("{L}", labels.length ? ` ${labels.join(" · ")}` : "")
           .replace(
@@ -482,6 +496,7 @@ export function showUnit(
         choices,
         marks: names,
         labels,
+        conditions,
         answer,
         answerText: written.open
           ? written.open.answers.join(" / ")

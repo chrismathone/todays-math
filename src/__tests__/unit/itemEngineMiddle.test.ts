@@ -127,6 +127,46 @@ describe("중학교 글에서 만든 어법", () => {
   });
 });
 
+describe("과거의 때", () => {
+  const HELP = [
+    "There are many small shops on my street.",
+    "Mr. Kim sells bread, and his bread smells wonderful.",
+    "I visited the shop last week.",
+    "He enjoys making new cakes every morning.",
+    "He is good at teaching young people.",
+    "Now I want to open a shop, too.",
+  ].join(" ");
+  const asked = (grade: "중1" | "중2" | "중3") =>
+    Array.from({ length: 12 }, (_, seed) =>
+      makeMany("grammar", { id: "중1-1-91", text: HELP, translation: [] }, 6, {
+        seed,
+        grade,
+      }),
+    )
+      .flat()
+      .filter((m) => m.question.skills[0] === "과거를 나타내는 말과 시제")
+      .map((m) => ({
+        text: m.marked,
+        why: m.question.explanation,
+      }));
+  it("현재완료를 배우기 전에는 현재형과 견주고, 해설도 그 이름을 부르지 않는다", () => {
+    for (const grade of ["중1", "중2"] as const) {
+      const made = asked(grade);
+      expect(made.length, grade).toBeGreaterThan(0);
+      for (const one of made) {
+        expect(one.text).toContain("|visit|visited]]");
+        expect(one.why).toContain("동사의 과거형을 써야 한다");
+        expect(one.why).not.toContain("현재완료");
+      }
+    }
+  });
+  it("중3 에서는 현재완료와 견준다", () => {
+    const made = asked("중3");
+    expect(made.length).toBeGreaterThan(0);
+    for (const one of made) expect(one.why).toContain("현재완료가 아니라");
+  });
+});
+
 describe("중학교 글에서 만든 배열 · 어형", () => {
   const lines = [
     [

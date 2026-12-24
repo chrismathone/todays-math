@@ -175,6 +175,39 @@ describe("중학교 배정표", () => {
       ),
     ).toBe(false);
   });
+  it("주제의 정답만 «different · two»로 견주면 돌려보낸다 — 오답 둘이 같이 견주면 된다", () => {
+    const issuesOf = (right: string, wrong: string[]) =>
+      checkUnit(
+        slotFor({
+          questions: [{ q: 1, type: "topic", level: "low", answer: 2 }],
+        }),
+        draftOf("Mina has a small garden. It has two ponds.", undefined, {
+          correct: right,
+          distractors: wrong.map((text) => ({
+            n: null,
+            text,
+            kind: "absent" as const,
+            why: "글에 없다.",
+          })),
+        }),
+      ).filter((issue) => issue.includes("견주는 말"));
+    const wrong = [
+      "ways to save water in a small garden",
+      "reasons plants need more light in winter",
+      "effects of cold air on two small ponds",
+      "how snails find food at night",
+    ];
+    expect(issuesOf("different jobs of two garden ponds", wrong)).toHaveLength(
+      1,
+    );
+    expect(issuesOf("the jobs of garden ponds in summer", wrong)).toEqual([]);
+    expect(
+      issuesOf("different jobs of two garden ponds", [
+        ...wrong.slice(0, 3),
+        "differences between the plants in both ponds",
+      ]),
+    ).toEqual([]);
+  });
   it("배정하지 않은 «→ relieved»는 돌려보낸다", () => {
     const issuesOf = (mood: string, right: string) =>
       checkUnit(

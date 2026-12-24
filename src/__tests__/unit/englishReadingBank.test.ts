@@ -200,6 +200,28 @@ describe("고른 문항만 드러낸 지문", () => {
       }
     }
   });
+  it("한 묶음에서 (A) 는 한 가지만 가리킨다 — 두 글의 이름은 [A], 요약문의 빈칸은 글 속 이름 다음", () => {
+    const twos = UNITS.filter(({ draft }) => draft.texts.length === 2);
+    expect(twos.length).toBeGreaterThan(0);
+    for (const unit of twos) {
+      const view = bankUnitView(
+        unit,
+        unit.slot.questions.map(({ q }) => q),
+      );
+      expect(view.passage).toMatch(/^\[A\]\n/);
+      const names: string[] = view.passage.match(/\([A-H]\)/g) ?? [];
+      expect(new Set(names).size, unit.slot.id).toBe(names.length);
+      const summary = view.questions.find(({ prompt }) =>
+        prompt.includes("요약한 문장이다"),
+      );
+      if (!summary) continue;
+      const blanks = summary.prompt.match(/\([A-H]\)/g)!;
+      expect(blanks.some((name) => names.includes(name))).toBe(false);
+      const [first] = summary.key.kind === "text" ? summary.key.accepted : [""];
+      expect(first).toMatch(new RegExp(`^\\(${blanks[0][1]}\\) `));
+      expect(judgeReadingAnswer(summary, first)).toBe("correct");
+    }
+  });
   it("답이 여러 칸인 문항은 글 속 이름을 붙여 적고, 이름 · 쉼표 · 빗금은 답이 아니다", () => {
     const unit = unitOf("고1-5-37");
     const word = unit.slot.questions.find(({ type }) => type === "word_form")!;

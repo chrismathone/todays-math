@@ -26,7 +26,7 @@ import { broken, linksOf, strain, type Link } from "./cohesion";
 import { grammarHits, hitsBy, RULES, type GrammarHit } from "./grammar";
 import { EVERY_RULE } from "./grammarMiddle";
 import { middlePoint } from "./middlePoints";
-import { adjectiveOf, gradedOf, verbReadings } from "./lexicon";
+import { adjectiveOf, formsOf, gradedOf, verbReadings } from "./lexicon";
 import { basesOf, isOpen, isVague, oppositeAt, polesOf } from "./opposites";
 import {
   insideQuote,
@@ -153,6 +153,25 @@ interface Placed extends GrammarHit {
   to: number;
   family: string;
 }
+/** 현재완료를 배우기 전에는 과거형을 현재형과 견준다 — have visited 는 아직 모르는 꼴이다 */
+function pastBefore(grade: PassageGrade, hit: GrammarHit): GrammarHit | null {
+  if (grade === "중3") return hit;
+  const base = verbReadings(hit.right.toLowerCase()).find(({ forms }) =>
+    forms.has("past"),
+  )?.base;
+  if (!base) return null;
+  const wrong = hit.wrong.startsWith("has ") ? formsOf(base).s : base;
+  return wrong === hit.right
+    ? null
+    : {
+        ...hit,
+        wrong,
+        why: hit.why.replace(
+          "현재완료가 아니라 과거 시제를",
+          "동사의 과거형을",
+        ),
+      };
+}
 /**
  * 한 문장에서 물을 만한 자리. 중학교는 쉬운 규칙(`grammarMiddle.ts`)을 더하고 그 학년까지 배운 것만 남긴다. 난이도는 막 배운
  * 문법이면 한 칸 올리고, 아래 학년의 복습은 중을 넘기지 않는다.
@@ -166,7 +185,8 @@ const hitsIn = (text: string, grade?: PassageGrade): GrammarHit[] => {
       learned[0] === grade
         ? Math.min(5, hit.level + 1)
         : Math.min(3, hit.level);
-    return [{ ...hit, level }];
+    const asked = hit.rule === "past-time" ? pastBefore(grade, hit) : hit;
+    return asked ? [{ ...asked, level }] : [];
   });
 };
 const placedHits = (passage: Passage, grade?: PassageGrade): Placed[] =>
@@ -1284,8 +1304,9 @@ function chunksOf(span: Word1[]): string[] {
         !["det", "poss"].includes(token.tag) &&
         PHRASE.includes(prev.tag) &&
         prev.tag !== "noun") ||
-        // one side — one 은 혼자서도 서는 말이라 갈래가 «num»이 아니다
-        (token.tag === "noun" && (prev.tag === "noun" || prev.low === "one")) ||
+        (token.tag === "noun" && prev.tag === "noun") ||
+        // one side · one long night — one 은 혼자서도 서는 말이라 갈래가 «num»이 아니다
+        (["noun", "adj"].includes(token.tag) && prev.low === "one") ||
         (ACTION.includes(token.tag) &&
           token.tag !== "to" &&
           ACTION.includes(prev.tag) &&
