@@ -29,6 +29,7 @@ import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
 import { vennReadTwo } from "./venn-read-two";
 import { sumsetRecover } from "./sumset-recover";
+import { vennLettersSums } from "./venn-letters-sums";
 import { vennReadThree } from "./venn-read-three";
 import { vennSumBoth } from "./venn-sum-both";
 
@@ -68,5 +69,6 @@ export const lesson: HighLessonSpecs = {
     closureTwoRules,
     absInequalityRoster,
     periodicComplexRoster,
+    vennLettersSums,
   ],
 };
