@@ -137,12 +137,6 @@ function dir(a: number, b: number): string {
   const s = a < 0 || (a === 0 && b < 0) ? -1 : 1;
   return `${(s * a) / g},${(s * b) / g}`;
 }
-/** 세 정수의 방향(최대공약수로 나누고 첫 수가 양수가 되게) */
-function dir3(a: number, b: number, c: number): string {
-  const g = gcd(gcd(a, b), c) || 1;
-  const s = a < 0 || (a === 0 && (b < 0 || (b === 0 && c < 0))) ? -1 : 1;
-  return `${(s * a) / g},${(s * b) / g},${(s * c) / g}`;
-}
 /** 인쇄된 두 정수 부분 */
 const read = (text: string): Z => [int(re(C(text))), int(im(C(text)))];
 /** 정수인 한 근. 정수가 아니면 null */
@@ -202,22 +196,36 @@ function dpWrong(a: Dp): Wrong[] {
 type Qs = [m: number, c: number, d: number, k: number];
 const qsSum = ([m, c, d, k]: Qs) =>
   (k * (c - d) + m * (c + d)) / (c * c + d * d);
+/** 묻는 값: k를 넣은 몫의 실수부분 (kc+md)/N */
+const qsRe = ([m, c, d, k]: Qs) => (k * c + m * d) / (c * c + d * d);
+/**
+ * 오답은 잘못대로 k를 구하고, 같은 잘못으로 실수부분까지 계산한 값이다(HC10202 검토 59~62 — 보기의 k를 넣어 보는 것으로
+ * 답이 가려지지 않게 k 대신 실수부분을 묻는다).
+ */
 const QS = {
-  den: "분모를 두 부분의 제곱의 차로 계산했다.",
-  turn: "분자에 곱하는 수의 허수부분의 부호를 바꾸지 않았다.",
-  re: "실수부분만 주어진 합과 같다고 놓았다.",
-  im: "허수부분만 주어진 합과 같다고 놓았다.",
-  i2: "분자를 전개할 때 $i^2$을 $1$로 계산했다.",
+  den: "분모를 두 부분의 제곱의 차로 계산하여, 그 분모로 $k$와 실수부분을 구했다.",
+  turn: "분자에 곱하는 수의 허수부분의 부호를 바꾸지 않고 곱하여 $k$와 실수부분을 구했다.",
+  re: "실수부분이 주어진 합과 같다고 놓아 그 합을 답으로 썼다.",
+  im: "허수부분만 주어진 합과 같다고 놓아 $k$를 구한 뒤 실수부분을 계산했다.",
+  i2: "분자를 전개할 때 $i^2$을 $1$로 계산하여 $k$와 실수부분을 구했다.",
+  k: "실수부분이 아니라 $k$의 값을 답으로 썼다.",
+  imag: "실수부분이 아니라 허수부분을 답으로 썼다.",
 } as const;
 function qsWrong(t: Qs): Wrong[] {
-  const [m, c, d] = t;
+  const [m, c, d, k] = t;
   const [N, M, S] = [c * c + d * d, c * c - d * d, qsSum(t)];
+  const kDen = (S * M - m * (c + d)) / (c - d);
+  const kTurn = (S * N - m * (c - d)) / (c + d);
+  const kIm = (m * c - S * N) / d;
+  const kI2 = (S * N) / (c - d) - m;
   return [
-    [(S * M - m * (c + d)) / (c - d), QS.den],
-    [(S * N - m * (c - d)) / (c + d), QS.turn],
-    [(S * N - m * d) / c, QS.re],
-    [(m * c - S * N) / d, QS.im],
-    [(S * N) / (c - d) - m, QS.i2],
+    [(kDen * c + m * d) / M, QS.den],
+    [(kTurn * c - m * d) / N, QS.turn],
+    [S, QS.re],
+    [(kIm * c + m * d) / N, QS.im],
+    [(kI2 * c - m * d) / N, QS.i2],
+    [k, QS.k],
+    [S - qsRe(t), QS.imag],
   ];
 }
 
@@ -545,7 +553,8 @@ export const x02Extra: readonly HighSpec[] = [
           form
             ? `두 부분의 합이 $0$이므로 $(${R})+(${T})=0$이고, 정리하면 $${A.times(c + d).tex}=${p * (d - c)}$이다.`
             : `두 부분이 같으므로 $${R}=${T}$이고, 정리하면 $${A.times(c - d).tex}=${p * (c + d)}$이다.`,
-          `따라서 $a=${a}$이다.`,
+          // 계수가 1이면 앞 문장이 이미 «a=…»이다. 같은 말을 되풀이하지 않는다(HC10202 검토 22).
+          ...((form ? c + d : c - d) === 1 ? [] : [`따라서 $a=${a}$이다.`]),
         ],
       };
     },
@@ -560,13 +569,14 @@ export const x02Extra: readonly HighSpec[] = [
     },
   }),
 
-  /* ── 기본 · 서술형 ──
+  /* ── 응용 · 서술형(처음에는 기본 · 서술형에 두었다) ──
    * 새로운 것: 잘못 계산한 몫에 나누는 수를 곱해 틀렸음을 확인하고 바르게 고친다(나눗셈을 곱셈으로 검산한다). 공개한 기본
    * 서술형은 두 수의 차와 곱, 분모를 실수로 고치는 까닭이다. */
   spec<[form: number, q0: number, q1: number, c: number, d: number]>({
     key: "check-quotient-by-product",
     format: "서술형",
-    difficulty: "기본",
+    // 검산 · 바른 계산 · 잘못 찾기를 모두 묻는다. 기본보다 무겁다(HC10202 검토 41~44 — 총괄 결정 9).
+    difficulty: "응용",
     title: "곱셈으로 검산하여 바로잡는 나눗셈",
     ability: "reasoning",
     plan: "결과에 나누는 수를 곱해 나누어지는 수와 견주고, 분모의 허수부분의 부호를 바꾼 수를 곱해 다시 나눈다.",
@@ -635,20 +645,23 @@ export const x02Extra: readonly HighSpec[] = [
         : zmul(z, flip(w));
       const den = form ? N : M;
       const bad = zover(top, den);
+      // 약분한 결과만 주면 학생이 분자와 분모를 모두 틀린 것처럼 보인다(HC10202 검토 42~44). 약분 전의 식을 함께 보인다.
+      const raw = `\\dfrac{${zt(top)}}{${den}}`;
+      const shown = raw === bad ? bad : `${raw}=${bad}`;
       const back = zmul(top, w);
       const fault = form
         ? `분자 $(${zt(z)})(${zt(flip(w))})$를 전개할 때 $i^2$을 $1$로 계산했다`
         : `분모를 $${wrap(c)}^2-${wrap(d)}^2=${M}$으로 계산했다`;
       return {
         branch: form ? "분자를 잘못 계산" : "분모를 잘못 계산",
-        slots: [zt(z), zt(w), bad],
+        slots: [zt(z), zt(w), shown],
         answer: `$${zt(q)}$`,
         steps: [
           [
             `학생의 결과에 $${zt(w)}$를 곱하면 $${bad}\\times(${zt(w)})=${zover(back, den)}$이고, 이는 $${zt(z)}$와 같지 않으므로 학생의 결과는 틀렸다.`,
             "결과에 나누는 수를 곱했으나 나누어지는 수와 견주어 맞는지 판단하지 않았다.",
-            "바르게 계산한 값을 먼저 구한 뒤 학생의 결과에 나누는 수를 곱한 값과 견주어도 된다.",
-            "결과에 나누는 수를 곱할 때 $i^2=-1$을 넣지 않아 견줄 값을 잘못 구했다.",
+            "곱을 실수부분과 허수부분으로 나누어 계산해, 어느 부분이 나누어지는 수와 다른지 보여도 된다.",
+            "나누는 수를 곱하여 확인하지 않고 학생의 결과를 바르게 계산한 값과 견주기만 했다.",
           ],
           `바르게 계산하려면 분모와 분자에 $${zt(flip(w))}$를 곱한다.`,
           [
@@ -668,11 +681,14 @@ export const x02Extra: readonly HighSpec[] = [
               : "학생이 분자를 잘못 계산했다고 보았다.",
           ],
           `검산하면 $${product(q, w)}$로 나누어지는 수와 같다.`,
-          `따라서 바르게 계산한 값은 $${zt(q)}$이다.`,
+          `그러므로 바르게 계산한 값은 $${zt(q)}$이다.`,
         ],
       };
     },
-    check([z, w, bad]) {
+    check([z, w, given]) {
+      // 발문의 칸은 «약분 전=약분한 결과»일 수 있다. 학생의 결과는 마지막 등호 뒤의 수다.
+      const parts = String(given).split("=");
+      const bad = parts[parts.length - 1];
       const [Zs, Ws] = [C(String(z)), C(String(w))];
       const top = mul(Zs, conj(Ws));
       const N = int(mul(Ws, conj(Ws)));
@@ -683,9 +699,18 @@ export const x02Extra: readonly HighSpec[] = [
         zover([int(re(top)), int(im(top))], c * c - d * d),
         zover([int(r1), int(i1)], N),
       ];
+      const at = seen.indexOf(String(bad));
+      need(at >= 0, "학생의 결과가 두 잘못의 어느 것으로도 나오지 않습니다.");
+      // 약분 전의 식도 보였으면 그 잘못대로 계산한 분자와 분모 그대로여야 한다.
+      const raw = [
+        `\\dfrac{${zt([int(re(top)), int(im(top))])}}{${c * c - d * d}}`,
+        `\\dfrac{${zt([int(r1), int(i1)])}}{${N}}`,
+      ][at];
       need(
-        seen.includes(String(bad)),
-        "학생의 결과가 두 잘못의 어느 것으로도 나오지 않습니다.",
+        parts.length === 1
+          ? raw === bad
+          : parts.length === 2 && parts[0] === raw,
+        "약분 전의 식이 학생의 잘못과 맞지 않습니다.",
       );
       // 채점 줄마다: 학생의 결과에 나누는 수를 곱한 값 · 분자와 분모 · 몫
       const q = div(Zs, Ws);
@@ -700,19 +725,19 @@ export const x02Extra: readonly HighSpec[] = [
     key: "quotient-parts-sum-k",
     format: "객관식",
     difficulty: "응용",
-    title: "나눗셈의 두 부분의 합으로 정하는 실수",
+    title: "나눗셈의 두 부분의 합으로 정하는 실수부분",
     ability: "calculation",
-    plan: "분모의 허수부분의 부호를 바꾼 수를 분모와 분자에 곱해 두 부분을 k의 식으로 나타내고, 그 합으로 방정식을 세운다.",
+    plan: "분모의 허수부분의 부호를 바꾼 수를 분모와 분자에 곱해 두 부분을 k의 식으로 나타내고, 그 합으로 방정식을 세워 k를 구한 뒤 실수부분을 계산한다.",
     why: "문자가 든 채로 나눗셈을 끝까지 해야 두 부분의 합을 k의 일차식으로 쓸 수 있다.",
     concepts: [1, 4],
     pre: [RATIONAL, LINEAR],
     prompt:
-      "실수 $k$에 대하여 $\\dfrac{@}{@}$의 실수부분과 허수부분의 합이 $@$일 때, $k$의 값은?",
+      "실수 $k$에 대하여 복소수 $\\dfrac{@}{@}$의 실수부분과 허수부분의 합이 $@$일 때, 이 복소수의 실수부분은?",
     args: [],
     more: {
       domain:
         "(k+mi)/(c+di)에서 m은 절댓값 1~6, c, d는 절댓값 1~4(|c|≠|d|), k는 절댓값 1~12",
-      when: "두 부분의 합이 정수이다. 오답 넷이 정수로 서로 다르고 보기 다섯이 가까이 모일 때만 둔다.",
+      when: "두 부분의 합과 실수부분이 정수이다. 허수부분이 0이면 발문의 합이 그대로 답이 되어 두지 않는다. 오답 넷이 정수로 서로 다르고 보기 다섯이 가까이 모일 때만 둔다.",
       branch: "k가 양수 / k가 음수",
       load: "보기 사이의 간격 12 이하",
       each: () =>
@@ -723,37 +748,54 @@ export const x02Extra: readonly HighSpec[] = [
           "quotient-parts-sum-k",
         ) as Qs[],
       test(...t) {
-        if (!isInt(qsSum(t))) return "합이 정수가 아님";
-        return ready(t[3], qsWrong(t), t);
+        if (!isInt(qsSum(t)) || !isInt(qsRe(t)))
+          return "합이나 실수부분이 정수가 아님";
+        if (qsRe(t) === qsSum(t)) return "허수부분이 0(발문의 합이 답)";
+        return ready(qsRe(t), qsWrong(t), t);
       },
       // 갈래는 부호만 가르므로 풀이의 판단이 같다. 같은 판단의 묶음은 다섯 이하로 둔다.
       count: 4,
       // 분자와 분모를 각각 실수배한 것(몫과 주어진 합이 같은 비로 바뀜)은 같은 문항이다.
       twin: (m, c, d, k) => `${dir(k, m)}|${dir(c, d)}`,
       audit(...t) {
-        // 인쇄된 분자(문자 k)와 분모로 나눗셈을 하고 각 잘못의 방정식을 따로 푼다.
+        // 인쇄된 분자(문자 k)와 분모로 나눗셈을 하고, 각 잘못의 방정식을 따로 풀어 그 k로 실수부분을 계산한다.
         const [m, c, d, k] = t;
         const z = C(withI("k", m));
         const w = C(zt([c, d]));
         const S = qsSum(t);
         const q = div(z, w);
         if (root1(minus(plus(re(q), im(q)), n(S)), "k") !== k)
-          return "정답이 다시 푼 값과 다름";
+          return "k가 다시 푼 값과 다름";
         const top = mul(z, conj(w));
         const bad = mul(z, w);
         const [r1, i1] = plusOne(z, conj(w));
         const [N, M] = [c * c + d * d, c * c - d * d];
-        const want: Record<string, number | string> = {};
-        const put1 = (why: string, e: Sum) => {
-          const v = root1(e, "k");
-          want[why] = v === null ? "정수가 아님" : v;
+        /** 실수부분의 분자 e에 k를 넣고 분모로 나눈 정수 */
+        const atK = (e: Sum, kv: number | null, den: number) => {
+          if (kv === null) return "정수가 아님";
+          const v = int(put(e, "k", kv));
+          return v % den === 0 ? v / den : "정수가 아님";
         };
-        put1(QS.den, minus(plus(re(top), im(top)), n(S * M)));
-        put1(QS.turn, minus(plus(re(bad), im(bad)), n(S * N)));
-        put1(QS.re, minus(re(q), n(S)));
-        put1(QS.im, minus(im(q), n(S)));
-        put1(QS.i2, minus(plus(r1, i1), n(S * N)));
-        return mismatch(shown(k, qsWrong(t), t), want);
+        const R = atK(re(top), k, N);
+        if (R !== qsRe(t)) return "실수부분이 다시 푼 값과 다름";
+        const want: Record<string, number | string> = {
+          [QS.den]: atK(
+            re(top),
+            root1(minus(plus(re(top), im(top)), n(S * M)), "k"),
+            M,
+          ),
+          [QS.turn]: atK(
+            re(bad),
+            root1(minus(plus(re(bad), im(bad)), n(S * N)), "k"),
+            N,
+          ),
+          [QS.re]: S,
+          [QS.im]: atK(re(top), root1(minus(im(top), n(S * N)), "k"), N),
+          [QS.i2]: atK(r1, root1(minus(plus(r1, i1), n(S * N)), "k"), N),
+          [QS.k]: k,
+          [QS.imag]: S - R,
+        };
+        return mismatch(shown(R, qsWrong(t), t), want);
       },
     },
     make(...t) {
@@ -764,16 +806,18 @@ export const x02Extra: readonly HighSpec[] = [
       const R = K.times(c).plus(m * d);
       const T = P.num(m * c).minus(K.times(d));
       const sum = K.times(c - d).plus(m * (c + d));
+      const Rv = qsRe(t);
       return {
         branch: k > 0 ? "k가 양수" : "k가 음수",
         slots: [withI("k", m), zt(w), S],
-        answer: `$${k}$`,
+        answer: `$${Rv}$`,
         steps: [
           `분모와 분자에 $${zt(flip(w))}$를 곱하면 분모는 $${product(w, flip(w))}$이고, 분자는 $(${withI("k", m)})(${zt(flip(w))})=(${R.tex})+(${T.tex})i$이다.`,
-          `따라서 실수부분과 허수부분의 합은 $\\dfrac{${sum.tex}}{${N}}$이고, 이 값이 $${S}$이므로 $${sum.tex}=${S * N}$이다.`,
-          `따라서 $k=${k}$이다.`,
+          `그러므로 실수부분과 허수부분의 합은 $\\dfrac{${sum.tex}}{${N}}$이고, 이 값이 $${S}$이므로 $${sum.tex}=${S * N}$이다.`,
+          `이 식을 풀면 $k=${k}$이다.`,
+          `이때 실수부분은 $\\dfrac{${R.tex}}{${N}}=\\dfrac{${k * c + m * d}}{${N}}=${Rv}$이다.`,
         ],
-        wrong: placed(k, ints(qsWrong(t)), t),
+        wrong: placed(Rv, ints(qsWrong(t)), t),
       };
     },
     check([z, w, s]) {
@@ -781,7 +825,8 @@ export const x02Extra: readonly HighSpec[] = [
       const k = int(
         rat(only(solve([minus(plus(re(q), im(q)), E(String(s)))], ["k"]))),
       );
-      return res(k, eq("k", k));
+      const R = int(put(re(q), "k", k));
+      return res(R, eq("k", k));
     },
   }),
 
@@ -859,13 +904,14 @@ export const x02Extra: readonly HighSpec[] = [
     },
   }),
 
-  /* ── 응용 · 서술형 ──
+  /* ── 기본 · 서술형(처음에는 응용 · 서술형에 두었다) ──
    * 새로운 것: z를 a+bi로 놓고 z²+pz=q(실수)의 두 부분을 견주면 허수부분의 식이 «b=0 또는 a=-p/2»로 갈라지고, 실수부분의
-   * 식이 그 가운데 한 경우만 남긴다. 공개한 응용 서술형은 순허수가 되는 나눗셈과 합 · 곱으로 구하는 식의 값이다. */
+   * 식이 그 가운데 한 경우만 남긴다. 공개한 기본 서술형은 두 수의 차와 곱, 분모를 실수로 고치는 까닭이다.
+   * 해가 실수인 갈래는 인수분해로 바로 풀려 응용보다 쉽다(HC10202 검토 104 · 106). 표시를 기본으로 옮긴다. */
   spec<[kind: number, m: number, r: number]>({
     key: "square-plus-multiple-is-real",
     format: "서술형",
-    difficulty: "응용",
+    difficulty: "기본",
     title: "제곱과 실수배의 합이 실수가 되는 복소수",
     ability: "reasoning",
     plan: "z=a+bi로 놓고 두 부분을 견주어, 허수부분의 식으로 경우를 나누고 실수부분의 식으로 남는 경우를 고른다.",
@@ -887,8 +933,8 @@ export const x02Extra: readonly HighSpec[] = [
         ),
       test: (kind, m, r) => !!kind && r === Math.abs(m) && "q가 0",
       count: 4,
-      // m의 부호를 바꾼 것(해의 부호가 바뀜)은 같은 문항이다.
-      twin: (kind, m, r) => `${kind}|${Math.abs(m)}|${r}`,
+      // (z+m)²=q+m²으로 고치면 m은 평행이동일 뿐이다. 해의 종류와 r이 같으면 같은 문항이다(검토 103 · 105, 104 · 106).
+      twin: (kind, _m, r) => `${kind}|${r}`,
       audit(kind, m, r) {
         // 갈래가 해의 종류와 맞는가: (a+m)²=q+m²이 음수이면 b=0인 경우가 없다.
         const q = kind ? r * r - m * m : -m * m - r * r;
@@ -919,13 +965,15 @@ export const x02Extra: readonly HighSpec[] = [
           [
             `$${head}=(a^2-b^2${sgn(p)}a)+(2ab${sgn(p)}b)i$이다.`,
             "$z=a+bi$로 놓았으나 $z^2$을 바르게 전개하지 못했다.",
-            `$${head}=(z${sgn(m)})^2-${m * m}$으로 고쳐 $(z${sgn(m)})^2=${q + m * m}$에서 $z${sgn(m)}$를 구해도 된다.`,
+            `$${head}=(z${sgn(m)})^2-${m * m}$으로 고쳐 $(z${sgn(m)})^2=${q + m * m}$에서 $z${sgn(m)}$의 값을 구해도 된다.${kind ? ` 좌변을 옮겨 인수분해하여 $(z${sgn(m - r)})(z${sgn(m + r)})=0$에서 구해도 된다.` : ""}`,
             "$z^2$의 실수부분을 $a^2+b^2$으로 계산했다.",
           ],
           [
             `우변이 실수이므로 허수부분이 $0$이다. 곧 $2b(a${sgn(m)})=0$이므로 $b=0$ 또는 $a=${-m}$이다.`,
             "허수부분이 $0$임은 썼으나 두 경우로 나누지 않았다.",
-            "$z$가 실수인 경우와 실수가 아닌 경우로 먼저 나누어 따져도 된다.",
+            kind
+              ? `제곱 꼴이나 인수분해로 풀었다면, $(z${sgn(m)})^2=${q + m * m}$ 또는 두 일차식의 곱이 $0$이라는 식에서 $z$가 될 수 있는 값을 빠짐없이 구해도 된다.`
+              : `제곱 꼴로 풀었다면, 제곱한 값이 $${q + m * m}$인 복소수 $z${sgn(m)}$의 값을 빠짐없이 구해도 된다.`,
             kind
               ? `허수부분의 식을 $b$로 나누어 $a=${-m}$인 경우만 보았다.`
               : "허수부분이 $0$이므로 $b=0$으로 놓아 $z$를 실수로만 보았다.",
@@ -934,13 +982,13 @@ export const x02Extra: readonly HighSpec[] = [
             ? [
                 `$a=${-m}$이면 실수부분의 식은 $${-m * m}-b^2=${q}$, 곧 $b^2=${-(q + m * m)}$이 되어 이를 만족하는 실수 $b$는 없다. $b=0$이면 실수부분의 식은 $a^2${sgn(p)}a=${q}$이므로 $${a1}=${r * r}$, $a${sgn(m)}=${r}$ 또는 $a${sgn(m)}=${-r}$이다.`,
                 "두 경우로 나누었으나 한 경우가 되지 않는 까닭을 쓰지 않았다.",
-                "두 경우를 모두 실수부분의 식에 넣고, 제곱이 음수가 되는 경우를 버려도 된다.",
+                `두 경우를 모두 실수부분의 식에 넣고, 제곱이 음수가 되는 경우를 버려도 된다. 제곱 꼴로 풀었다면 $${q + m * m}$의 부호로 $z${sgn(m)}$의 값이 실수인지 순허수인지 정하고 두 값을 모두 구해도 된다.`,
                 `$${a1}=${r * r}$에서 $a${sgn(m)}=${r}$만 구했다.`,
               ]
             : [
                 `$b=0$이면 실수부분의 식은 $a^2${sgn(p)}a=${q}$, 곧 $${a1}=${q + m * m}$이 되어 이를 만족하는 실수 $a$는 없다. $a=${-m}$이면 실수부분의 식은 $${-m * m}-b^2=${q}$이므로 $b^2=${r * r}$, $b=${r}$ 또는 $b=${-r}$이다.`,
                 "두 경우로 나누었으나 한 경우가 되지 않는 까닭을 쓰지 않았다.",
-                "두 경우를 모두 실수부분의 식에 넣고, 제곱이 음수가 되는 경우를 버려도 된다.",
+                `두 경우를 모두 실수부분의 식에 넣고, 제곱이 음수가 되는 경우를 버려도 된다. 제곱 꼴로 풀었다면 $${q + m * m}$의 부호로 $z${sgn(m)}$의 값이 실수인지 순허수인지 정하고 두 값을 모두 구해도 된다.`,
                 `$b^2=${r * r}$에서 $b=${r}$만 구했다.`,
               ],
           `따라서 ${answer}이다.`,
@@ -1104,7 +1152,7 @@ export const x02Extra: readonly HighSpec[] = [
     concepts: [1, 4],
     pre: [RATIONAL, KINDS],
     prompt: [
-      "실수 $a$에 대하여 $z=@$이고 $z+\\dfrac{@}{z}$가 실수일 때, 복소수 $z$를 모두 구하시오.",
+      "복소수 $z$의 실수부분이 $@$이고 $z+\\dfrac{@}{z}$가 실수일 때, $z$를 모두 구하시오.",
       "실수 $a$에 대하여 $z=@$이고 $z-\\dfrac{@}{z}$가 순허수일 때, 복소수 $z$를 모두 구하시오.",
     ],
     args: [],
@@ -1125,45 +1173,56 @@ export const x02Extra: readonly HighSpec[] = [
     },
     make(form, m, k) {
       const p = k * k + m * m;
-      const zText = withI("a", m);
-      const cText = withI("a", -m);
+      // 합이 실수인 갈래는 실수부분을 주고 허수부분을 a로 놓는다(z=m+ai). 허수부분의 식이 a(a²-k²)=0으로 묶여 «a=0
+      // 또는 a²=k²» 두 경우로 갈린다(HC10202 검토 139 · 141 — 문자가 실수부분에 있으면 a²=k² 하나뿐이었다). 발문에
+      // «m+ai»를 쓰면 a의 부호를 바꾸어도 답의 모음이 같아(변조가 지나감) 실수부분만 준다.
+      const zText = form ? withI("a", m) : `${m}+ai`;
+      const cText = form ? withI("a", -m) : `${m}-ai`;
       const den = `a^2+${m * m}`;
       const head = `\\dfrac{${p}}{z}=\\dfrac{${p}(${cText})}{(${zText})(${cText})}=\\dfrac{${p}(${cText})}{${den}}`;
-      const values = form ? [-k, 0, k] : [-k, k];
-      const zs = values.map((a) => `$z=${zt([a, m])}$`).join(" 또는 ");
+      const values = [-k, 0, k];
+      const zs = values
+        .map((a) => `$z=${zt(form ? [a, m] : [m, a])}$`)
+        .join(" 또는 ");
       return {
         branch: form ? "차가 순허수" : "합이 실수",
         form,
-        slots: [zText, p],
+        slots: [form ? zText : m, p],
         answer: zs,
         steps: form
           ? [
               `$${head}$이다.`,
               `$z-\\dfrac{${p}}{z}$의 실수부분은 $a-\\dfrac{${p}a}{${den}}=\\dfrac{a(a^2-${k * k})}{${den}}$이다.`,
-              `순허수이므로 실수부분이 $0$이다. 곧 $a=0$ 또는 $a^2=${k * k}$이다.`,
+              `순허수이므로 실수부분이 $0$이다. 분모는 양수이므로 $a=0$ 또는 $a^2=${k * k}$이다.`,
               `이때 허수부분은 $a=0$이면 $${ratio2(m * m + p, m)}$, $a^2=${k * k}$이면 $${2 * m}$으로 모두 $0$이 아니다.`,
               `따라서 ${either("a", values)}이므로 ${zs}이다.`,
             ]
           : [
-              `$${head}$이다.`,
-              `$z+\\dfrac{${p}}{z}$의 허수부분은 $${m}${m > 0 ? "-" : "+"}\\dfrac{${Math.abs(p * m)}}{${den}}$이다.`,
-              `실수이므로 이 값이 $0$이다. $${m}\\ne 0$이므로 $${den}=${p}$, 곧 $a^2=${k * k}$이다.`,
+              `$z=${zText}$ ($a$는 실수)로 놓으면 $${head}$이다.`,
+              `$z+\\dfrac{${p}}{z}$의 허수부분은 $a-\\dfrac{${p}a}{${den}}=\\dfrac{a(a^2-${k * k})}{${den}}$이다.`,
+              `실수이므로 허수부분이 $0$이다. 분모는 양수이므로 $a=0$ 또는 $a^2=${k * k}$이다.`,
+              `세 경우 모두 $z$의 실수부분이 $${m}$이어서 $z\\ne 0$이므로 $\\dfrac{${p}}{z}$를 생각할 수 있다.`,
               `따라서 ${either("a", values)}이므로 ${zs}이다.`,
             ],
       };
     },
     check([zText, p], form) {
-      const found: number[] = [];
+      const found: Z[] = [];
+      // 합이 실수인 꼴은 발문이 실수부분만 준다.
+      const zs = form ? String(zText) : `${zText}+ai`;
       for (let a = -30; a <= 30; a++) {
-        const z = put(C(String(zText)), "a", a);
+        const z = put(C(zs), "a", a);
         const r = div(n(Number(p)), z);
         const f = form ? minus(z, r) : plus(z, r);
-        if (form ? isNil(re(f)) && !isNil(im(f)) : isNil(im(f))) found.push(a);
+        if (form ? isNil(re(f)) && !isNil(im(f)) : isNil(im(f)))
+          found.push([int(re(z)), int(im(z))]);
       }
-      const [m] = [int(im(C(String(zText))))];
+      const big = form
+        ? Math.max(...found.map(([a]) => a))
+        : Math.max(...found.map(([, a]) => a));
       return res(
-        found.map((a) => `$z=${zt([a, m])}$`).join(" 또는 "),
-        eq("a^2", Math.max(...found) ** 2),
+        found.map((z) => `$z=${zt(z)}$`).join(" 또는 "),
+        eq("a^2", big ** 2),
       );
     },
   }),
@@ -1189,7 +1248,8 @@ export const x02Extra: readonly HighSpec[] = [
       domain:
         "곱하는 수 c+di의 두 부분은 절댓값 1~4, 실수부분의 값 e는 절댓값 1~24",
       when: "경우마다 구한 a가 0이 아닌 정수이고 절댓값 12 이하이다.",
-      branch: "두 경우 모두 해가 있음 / 한 경우는 해가 없음",
+      branch:
+        "두 경우의 a의 부호가 같음 / 두 경우의 a의 부호가 다름 / 한 경우는 해가 없음",
       load: "a의 절댓값 12 이하",
       each: () =>
         spread(grid(nonzero(4), nonzero(4), nonzero(24)), "pure-square-linear"),
@@ -1200,9 +1260,11 @@ export const x02Extra: readonly HighSpec[] = [
           "a가 정수가 아니거나 큼"
         );
       },
-      count: 4,
-      // 세 수를 함께 실수배한 것(z가 같다), 곱하는 수의 허수부분의 부호를 바꾼 것(답의 허수부분의 부호가 바뀐다)은 같은 문항이다.
-      twin: (c, d, e) => least(dir3(c, d, e), dir3(c, -d, e)),
+      // 곱하는 수의 방향이 같으면 e는 z를 같은 배로 바꿀 뿐이어서, 늘린 넷이 실제로는 둘이었다(HC10202 검토 169 · 171,
+      // 170 · 172). 해가 없는 경우는 곱하는 수가 1±i의 배수일 때뿐이라 그 갈래는 하나이다. 갈래마다 하나씩 셋을 둔다.
+      count: 3,
+      // 곱하는 수의 실수배 · 부호 · 켤레 · 두 부분의 맞바꿈(z를 iz̄로 바꿈)은 같은 문항이다. e는 답을 같은 배로 바꿀 뿐이다.
+      twin: (c, d) => least(dir(c, d), dir(c, -d), dir(d, c), dir(d, -c)),
     },
     make(c, d, e) {
       const w = zt([c, d]);
@@ -1212,14 +1274,23 @@ export const x02Extra: readonly HighSpec[] = [
       if (k1) sols.push([e / k1, e / k1]);
       if (k2) sols.push([e / k2, -e / k2]);
       const answer = sols.map((s) => `$z=${zt(s)}$`).join(" 또는 ");
+      /** a의 항: `+2a`, `-a` («+(-1)a»를 쓰지 않는다 — HC10202 검토 171) */
+      const term = (s: number) =>
+        `${s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}a`;
       const caseText = !k1
-        ? `$b=a$이면 실수부분은 $${A.times(c).tex}-${wrap(d)}a=0$이 되어 $${e}$가 될 수 없다. $b=-a$이면 $${A.times(k2).tex}=${e}$에서 $a=${e / k2}$이다.`
+        ? `$b=a$이면 실수부분은 $${A.times(c).tex}${term(-d)}=0$이 되어 $${e}$가 될 수 없다. $b=-a$이면 $${A.times(k2).tex}=${e}$에서 $a=${e / k2}$이다.`
         : !k2
-          ? `$b=a$이면 $${A.times(k1).tex}=${e}$에서 $a=${e / k1}$이다. $b=-a$이면 실수부분은 $${A.times(c).tex}+${wrap(d)}a=0$이 되어 $${e}$가 될 수 없다.`
+          ? `$b=a$이면 $${A.times(k1).tex}=${e}$에서 $a=${e / k1}$이다. $b=-a$이면 실수부분은 $${A.times(c).tex}${term(d)}=0$이 되어 $${e}$가 될 수 없다.`
           : `$b=a$이면 $${A.times(k1).tex}=${e}$에서 $a=${e / k1}$이고, $b=-a$이면 $${A.times(k2).tex}=${e}$에서 $a=${e / k2}$이다.`;
       const one = !k1 || !k2;
+      // 해가 있는 경우의 답에서 b의 부호만 바꾼 수(흔한 오류의 값)
+      const swapped: Z = !k1 ? [e / k2, e / k2] : [e / k1, -e / k1];
       return {
-        branch: one ? "한 경우는 해가 없음" : "두 경우 모두 해가 있음",
+        branch: one
+          ? "한 경우는 해가 없음"
+          : (e / k1) * (e / k2) > 0
+            ? "두 경우의 a의 부호가 같음"
+            : "두 경우의 a의 부호가 다름",
         slots: [w, e],
         answer,
         steps: [
@@ -1240,8 +1311,9 @@ export const x02Extra: readonly HighSpec[] = [
             caseText,
             "두 경우로 나누었으나 한 경우만 따졌다.",
             `$z=a(1+i)$, $z=a(1-i)$로 놓고 $z(${w})$의 실수부분을 각각 계산하여 $a$를 구해도 된다.`,
+            // b=-a인 경우의 식은 0=e라 z=0이 나올 길이 없다(검토 169 · 171). 값이 달라지는 오류로 적는다.
             one
-              ? "해가 없는 경우를 따지지 않고 답에 $z=0$을 넣었다."
+              ? `해가 없는 경우를 따지지 않고, 해가 있는 경우의 $b$의 부호를 바꾸어 $z=${zt(swapped)}$로 답했다.`
               : "$b=-a$인 경우를 빠뜨렸다.",
           ],
           `구한 $a$는 $0$이 아니므로 $ab\\ne 0$이다.`,
@@ -1335,7 +1407,7 @@ export const x02Extra: readonly HighSpec[] = [
         steps: [
           `두 등식을 변끼리 곱하면 $z^2=(${zt(a)})(${zt(B)})=${zt(f)}$이다.`,
           `$z=x+yi$ ($x$, $y$는 실수)로 놓으면 $x^2-y^2=${f[0]}$, $2xy=${f[1]}$이다.`,
-          `$(x^2+y^2)^2=${wrap(f[0])}^2+${wrap(f[1])}^2=${S * S}$이고 $x^2+y^2\\ge 0$이므로 $x^2+y^2=${S}$이다. 따라서 $x^2=${z[0] * z[0]}$, $y^2=${z[1] * z[1]}$이다.`,
+          `두 식을 쓰려고 $(x^2+y^2)^2=(x^2-y^2)^2+(2xy)^2$을 이용한다(양변을 전개하면 같다). 여기에 넣으면 $(x^2+y^2)^2=${wrap(f[0])}^2+${wrap(f[1])}^2=${S * S}$이고 $x^2+y^2\\ge 0$이므로 $x^2+y^2=${S}$이다. 따라서 $x^2=${z[0] * z[0]}$, $y^2=${z[1] * z[1]}$이다.`,
           `$2xy=${f[1]}$${f[1] > 0 ? "이 양수" : "이 음수"}이므로 $x$, $y$의 부호는 ${f[1] > 0 ? "같다" : "다르다"}.`,
           `따라서 ${answer}이다.`,
         ],
@@ -1417,13 +1489,13 @@ export const x02Extra: readonly HighSpec[] = [
             "$z$를 $k$로 나타낸 식을 넣어 실수부분이 $0$인 식을 세워도 된다.",
             "순허수가 될 조건을 허수부분이 $0$인 것으로 보았다.",
           ],
+          // 발문의 «순허수»에는 허수부분이 0이 아님까지 든다. 그 확인을 이 기준에 넣는다(HC10202 검토 217~220).
           [
-            `두 식을 연립하면 $a=${a}$, $b=${b}$이다.`,
-            "한 문자를 없앴으나 두 값을 모두 구하지 못했다.",
-            "$k$의 값을 먼저 구한 뒤 $z$를 구해도 된다.",
-            "한 문자를 없앨 때 한 식의 상수항에 같은 수를 곱하지 않았다.",
+            `두 식을 연립하면 $a=${a}$, $b=${b}$이다. 이때 $(z${signed(c)})(${w2})$의 허수부분은 $${im2}$로 $0$이 아니므로 순허수이다.`,
+            "두 값을 구했으나 둘째 곱의 허수부분이 $0$이 아님을 확인하지 않았다.",
+            "$k$의 값을 먼저 구한 뒤 $z$를 구하고, 둘째 곱에 넣어 허수부분이 $0$이 아님을 확인해도 된다.",
+            "두 식을 더하거나 뺄 때 상수항의 부호를 틀렸다.",
           ],
-          `이때 $(z${signed(c)})(${w2})$의 허수부분은 $${im2}$로 $0$이 아니므로 순허수이다.`,
           `따라서 $z=${zt([a, b])}$이다.`,
         ],
       };
@@ -1470,8 +1542,16 @@ export const x02Extra: readonly HighSpec[] = [
           "natural-quotient-pairs",
         ),
       test(c, d, M, K) {
-        const { count } = latticeOf(c, d, M, K);
+        const { count, rows } = latticeOf(c, d, M, K);
         if (count < 2) return "개수가 적음";
+        // 해설은 v=1부터 끝 행까지 빈 행이 없고, 끝 다음 v에서 b의 범위가 u를 막는다고 쓴다.
+        const vEnd = rows[rows.length - 1].v + 1;
+        if (rows.some((r, i) => r.v !== i + 1)) return "중간에 빈 행";
+        if (
+          Math.floor((K - c * vEnd) / d) >=
+          Math.max(1, Math.ceil((1 + d * vEnd) / c))
+        )
+          return "끝 행의 까닭이 b의 범위가 아님";
         // 범위를 하나 늘리거나 나누는 수의 허수부분의 부호를 바꾸어도 개수가 같으면 그 수가 답을 정하지 않는다.
         if (
           latticeOf(c, d, M + 1, K).count === count ||
@@ -1530,12 +1610,17 @@ export const x02Extra: readonly HighSpec[] = [
       const cu = P.v("u").times(c).minus(P.v("v").times(d)).tex;
       const du = P.v("u").times(d).plus(P.v("v").times(c)).tex;
       const vEnd = rows[rows.length - 1].v + 1;
+      // 하나뿐인 경우는 «4 이상 4 이하»로 쓰지 않는다(HC10202 검토 225 · 226).
       const per = rows
-        .map(
-          (r) =>
-            `$v=${r.v}$이면 $u$는 $${r.lo}$ 이상 $${r.hi}$ 이하로 $${r.hi - r.lo + 1}$개`,
+        .map((r) =>
+          r.lo === r.hi
+            ? `$v=${r.v}$이면 $u=${r.lo}$뿐이므로 $1$개`
+            : `$v=${r.v}$이면 $u$는 $${r.lo}$ 이상 $${r.hi}$ 이하로 $${r.hi - r.lo + 1}$개`,
         )
         .join(", ");
+      // 끝의 경우를 버리는 까닭(검토 225~227): a≥1이 주는 u의 아래 끝과 b≤K가 주는 위 끝이 엇갈린다.
+      const loEnd = Math.max(1, Math.ceil((1 + d * vEnd) / c));
+      const hiEnd = Math.floor((K - c * vEnd) / d);
       const terms = rows.map((r) => r.hi - r.lo + 1);
       return {
         branch:
@@ -1549,7 +1634,8 @@ export const x02Extra: readonly HighSpec[] = [
         steps: [
           `$\\dfrac{a+bi}{${w}}=u+vi$ ($u$, $v$는 자연수)로 놓으면 $a+bi=(u+vi)(${w})=(${cu})+(${du})i$이므로 $a=${cu}$, $b=${du}$이다.`,
           `$a$는 $${M}$ 이하, $b$는 $${K}$ 이하의 자연수이므로 $1\\le ${cu}\\le ${M}$, $${du}\\le ${K}$이다.`,
-          `${per}이다. $v\\ge ${vEnd}$이면 조건을 만족하는 $u$가 없다.`,
+          `${per}이다.`,
+          `$v=${vEnd}$이면 $${cu}\\ge 1$에서 $u\\ge ${loEnd}$이어야 하는데 $${du}\\le ${K}$에서 $u\\le ${hiEnd}$이어야 하므로 $u$가 없다. $v$가 커질수록 앞의 아래 끝은 커지고 뒤의 위 끝은 작아지므로, $v\\ge ${vEnd}$이면 조건을 만족하는 $u$가 없다.`,
           terms.length > 1
             ? `따라서 순서쌍의 개수는 $${terms.join("+")}=${count}$이다.`
             : `따라서 순서쌍의 개수는 $${count}$이다.`,
@@ -1662,6 +1748,23 @@ export const x02Extra: readonly HighSpec[] = [
         )
         .join(", ");
       const terms = rows.map((r) => r.pairs.length * r.g);
+      // 버린 약수의 까닭(HC10202 검토 221~223): 서로소인 두 자연수의 제곱의 합이 아니다. 두 제곱의 합이 되더라도 두 수의
+      // 최대공약수가 1이 아니면(20=2²+4²) 버린다.
+      const kept = new Set(rows.map((r) => r.s));
+      const others = span(1, n0).filter((s) => n0 % s === 0 && !kept.has(s));
+      const twoSq = (s: number) => {
+        for (let a = 1; 2 * a * a <= s; a++) {
+          const b = Math.round(Math.sqrt(s - a * a));
+          if (b >= a && a * a + b * b === s) return [a, b] as const;
+        }
+        return null;
+      };
+      const shared = others
+        .map((s) => [s, twoSq(s)] as const)
+        .find(([, p]) => p !== null);
+      const drop = others.length
+        ? `$a'^2+b'^2$이 될 수 있는 $${n0}$의 약수는 ${[...kept].map((s) => `$${s}$`).join(", ")}뿐이다. 나머지 약수(${others.map((s) => `$${s}$`).join(", ")})는 서로소인 두 자연수의 제곱의 합으로 나타낼 수 없다${shared?.[1] ? `($${shared[0]}=${shared[1][0]}^2+${shared[1][1]}^2$처럼 두 제곱의 합이 되더라도 두 수의 최대공약수가 $1$이 아니다)` : ""}.`
+        : "";
       return {
         // a=b인 쌍은 2g가 n을 나눌 때 있다: 4의 배수가 아닌 짝수이면 g가 홀수인 것만, 4의 배수이면 짝수인 g도.
         branch:
@@ -1676,6 +1779,7 @@ export const x02Extra: readonly HighSpec[] = [
           `$\\dfrac{${n0}}{a+bi}=\\dfrac{${n0}(a-bi)}{a^2+b^2}$이므로 $a^2+b^2$이 $${n0}a$와 $${n0}b$를 모두 나누어야 한다.`,
           "$a$, $b$의 최대공약수를 $g$로 놓고 $a=ga'$, $b=gb'$ (단, $a'$, $b'$ 사이의 최대공약수는 $1$)이라 하면 $a^2+b^2=g^2(a'^2+b'^2)$이다.",
           `두 조건은 $g(a'^2+b'^2)$이 두 수 $${n0}a'$, $${n0}b'$ 모두의 약수인 것이고, $a'$, $b'$ 사이의 최대공약수가 $1$이므로 $g(a'^2+b'^2)$이 $${n0}$의 약수인 것과 같다.`,
+          ...(drop ? [drop] : []),
           `${per}이다.`,
           terms.length > 1
             ? `따라서 순서쌍의 개수는 $${terms.join("+")}=${count}$이다.`
@@ -1732,7 +1836,13 @@ export const x02Extra: readonly HighSpec[] = [
           ),
           "square-real-part-pairs",
         ) as [number][],
-      test: (R) => factorPairs(R).length < 2 && "개수가 적음",
+      test(R) {
+        if (factorPairs(R).length < 2) return "개수가 적음";
+        // 살필 약수의 짝이 둘뿐이면(-7) 표시보다 쉽다(HC10202 검토 235). 짝이 셋 이상인 R만 둔다.
+        const r = Math.abs(R);
+        const pairs = span(1, r).filter((d) => d * d <= r && r % d === 0);
+        return pairs.length < 3 && "살필 짝이 셋보다 적음";
+      },
       count: 4,
       // a, b를 바꾸면 R의 부호만 바뀌고 개수는 같다.
       twin: (R) => `${Math.abs(R)}`,
@@ -1816,9 +1926,11 @@ export const x02Extra: readonly HighSpec[] = [
         steps: [
           `$${head}=(a^2-b^2+${p}a)+b(2a+${p})i$이다.`,
           `음의 실수이려면 허수부분이 $0$이므로 $b=0$ 또는 $a=${-p / 2}$이다.`,
+          // 이차부등식은 뒤 차시의 도구다. 곱의 부호로 푼다(HC10202 검토 229~232).
+          `$b=0$이면 실수부분이 $a^2+${p}a=a(a+${p})<0$이어야 한다. 두 수의 곱이 음수이려면 부호가 달라야 하고, $a<a+${p}$이므로 $a<0$, $a+${p}>0$이다. 곧 $${-p}<a<0$이다.`,
           M < p - 1
-            ? `$b=0$이면 실수부분 $a^2+${p}a=a(a+${p})<0$에서 $${-p}<a<0$이고, 절댓값이 $${M}$ 이하인 정수 $a$는 $${lo}$ 이상 $-1$ 이하로 $${first}$개이다.`
-            : `$b=0$이면 실수부분 $a^2+${p}a=a(a+${p})<0$에서 $${-p}<a<0$이고, 이 범위의 정수 $a$는 모두 절댓값이 $${M}$ 이하이므로 $${first}$개이다.`,
+            ? `절댓값이 $${M}$ 이하인 정수 $a$는 $${lo}$ 이상 $-1$ 이하로 $${first}$개이다.`
+            : `이 범위의 정수 $a$는 모두 절댓값이 $${M}$ 이하이므로 $${first}$개이다.`,
           `$a=${-p / 2}$이면 실수부분은 $${-(p * p) / 4}-b^2<0$으로 늘 음수이다. $b=0$인 것은 앞에서 셌으므로 절댓값이 $${M}$ 이하이고 $0$이 아닌 정수 $b$는 $${second}$개이다.`,
           `따라서 $z$의 개수는 $${first}+${second}=${total}$이다.`,
         ],

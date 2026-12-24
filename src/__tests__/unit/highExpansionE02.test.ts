@@ -19,33 +19,35 @@ const sizeOf = (f: (typeof v1)[number]) =>
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const HC10202_CELLS = {
-  // 새 유형은 넷(총괄 2026-12-24 «유형마다 다섯» — 갈래 둘이 절반을 넘지 않아 넷), 판단이 같은(부호만 가르는)
-  // 늘린 유형은 다섯 이하
-  "기본 객관식": 28,
-  "기본 단답형": 32,
-  "기본 서술형": 28,
-  // real-coefficients-of-combination은 늘리지 않음(공개 답 6이 셋 · 정답 번호가 ①, ⑤에 몰림), real-shift-and-pure-product는 셋
-  "응용 객관식": 23,
-  "응용 단답형": 32,
-  "응용 서술형": 32,
+  // HC10202 검토 고침(총괄 2026-12-24): 판단이 같은 묶음은 늘린 문항만 세어 다섯까지 · 공개 문항과 실수배, 부호, 켤레,
+  // 두 부분의 맞바꿈으로 같아지는 것은 뺀다. 갈래가 둘인 유형은 공개 다섯과 합쳐 갈래마다 절반을 넘지 않아 셋인 것이 있다.
+  "기본 객관식": 24,
+  "기본 단답형": 24,
+  "기본 서술형": 24,
+  // real-coefficients-of-combination은 늘리지 않음(공개 답 6이 셋 · 정답 번호가 ①, ⑤에 몰림), real-shift-and-pure-product는 하나
+  "응용 객관식": 19,
+  "응용 단답형": 22,
+  "응용 서술형": 26,
   "심화하 객관식": 32,
   "심화하 단답형": 32,
-  "심화하 서술형": 32,
+  // pure-square-linear은 갈래마다 하나씩 셋(해가 없는 경우는 1±i 방향뿐)
+  "심화하 서술형": 21,
   // 새 구조 둘(제곱한 결과로 구하는 x²+y² · 제곱이 순허수가 되는 두 k의 합)은 같은 문항을 묶으면 셋뿐이라 걷음
-  "심화중 객관식": 13,
+  "심화중 객관식": 11,
   "심화중 단답형": 28,
-  "심화중 서술형": 28,
+  "심화중 서술형": 24,
   // 개수를 세는 새 구조 둘은 정답 자리가 둘셋뿐이라 셋씩, natural-parts-with-pure-product는 늘리지 않음(공개 다섯 가운데
   // 넷이 한 갈래)
   "심화상 객관식": 17,
-  "심화상 단답형": 28,
-  "심화상 서술형": 28,
+  "심화상 단답형": 24,
+  "심화상 서술형": 24,
 };
 
 /** 새 구조 가운데 넷이 아닌 것과 그 수(까닭은 각 구조의 `count` 주석) */
 const SHORT: Record<string, number> = {
   "natural-quotient-pairs": 3,
   "integer-quotient-of-natural": 3,
+  "pure-square-linear": 3,
 };
 
 describe("HC10202 확장 판", () => {
@@ -57,7 +59,7 @@ describe("HC10202 확장 판", () => {
     }
     expect(Object.fromEntries(cells)).toEqual(HC10202_CELLS);
   });
-  it("새 구조는 열다섯이고 저마다 넷을 고른다(정답 자리가 모자란 둘은 셋)", () => {
+  it("새 구조는 열다섯이고 저마다 넷을 고른다(정답 자리나 갈래가 모자란 셋은 셋)", () => {
     expect(x02Extra).toHaveLength(15);
     for (const s of x02Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
@@ -117,6 +119,70 @@ describe("HC10202 확장 판", () => {
       );
     }
   });
+  // 검토 117 · 119 · 121 · 123 ⑤, 182 · 183 · 184 ③: 설명대로 계산하면 그 보기의 값이 나와야 한다.
+  it("고쳐 쓴 오답 설명은 발문에서 다시 계산한 그 보기의 값과 맞는다", () => {
+    const choice = (content: string) =>
+      new Map(
+        [...content.matchAll(/^([①②③④⑤]) \$(-?\d+)\$$/gmu)].map((m) => [
+          m[1],
+          Number(m[2]),
+        ]),
+      );
+    const cases: [
+      suffix: string,
+      because: string,
+      wrongOf: (content: string, right: number) => number,
+    ][] = [
+      [
+        "cubic-value-by-quadratic-relation~2",
+        "이차식과 몫의 곱을 이차식의 상수항으로 잘못 보고 나머지에 더했다.",
+        // 이차식의 상수항 a²+b²을 나머지에 더한 값
+        (content, right) => {
+          const [, a, b] = /\$x=(-?\d+)([+-]\d*)i\$/.exec(content)!;
+          const im = b === "+" ? 1 : b === "-" ? -1 : Number(b);
+          return right + Number(a) ** 2 + im ** 2;
+        },
+      ],
+      [
+        "real-shift-and-pure-product~2",
+        "두 부분을 바르게 구하고, 합을 구할 때 허수부분의 부호를 반대로 썼다.",
+        // 허수부분 s를 -s로 더한 값: (x+s)-2s
+        (content, right) => {
+          const [, t] = /\$z([+-]\d*)i\$는 실수/.exec(content)!;
+          const s = -(t === "+" ? 1 : t === "-" ? -1 : Number(t));
+          return right - 2 * s;
+        },
+      ],
+    ];
+    for (const [suffix, because, wrongOf] of cases) {
+      const f = wide.find((g) => g.id.endsWith(suffix));
+      expect(f, suffix).toBeDefined();
+      const notes = [...f!.high.notes.values()];
+      let seen = 0;
+      for (let v = 0; v < sizeOf(f!); v++) {
+        const d = f!.generate(0, v);
+        const values = choice(d.content);
+        const said = notes[v].distractors.find((x) => x.endsWith(because));
+        if (!said) continue;
+        seen++;
+        expect(values.get(said[0]), `${f!.id} ${v}`).toBe(
+          wrongOf(d.content, values.get(d.answer)!),
+        );
+      }
+      expect(seen, suffix).toBeGreaterThan(0);
+    }
+  });
+  it("같은 문항(실수배 · 부호 · 켤레 · 두 부분의 맞바꿈)은 늘린 공개 유형의 twin 열쇠가 같다(HC10202 검토 결정 2)", () => {
+    type Twin = (...args: readonly unknown[]) => unknown;
+    const more = x02.more as unknown as Record<string, { twin?: Twin }>;
+    for (const [key, a, b] of SAME_MORE) {
+      const twin = more[key]?.twin;
+      expect(twin, key).toBeDefined();
+      expect(JSON.stringify(twin!(...a)), key).toBe(
+        JSON.stringify(twin!(...b)),
+      );
+    }
+  });
   it("확장한 공개 유형은 모두 처음 판에 있는 유형이다", () => {
     const keys = new Set(v1.map((f) => f.high.spec.key));
     for (const key of Object.keys(x02.more))
@@ -153,3 +219,85 @@ const SAME: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
   ["square-real-part-pairs", [15], [-15]],
   ["negative-real-count", [6, 5], [6, 7]],
 ];
+
+/** 늘린 공개 유형에서 같은 문항이라 볼 짝(검토 23 · 46, 45 · 50, 76 · 78, 160 · 164, 176 · 178, 182 · 183, 203 · 208, 251 · 252 등) */
+const SAME_MORE: [key: string, a: readonly unknown[], b: readonly unknown[]][] =
+  [
+    // 분자와 분모를 함께 실수배 · 둘 다 켤레
+    [
+      "quotient-standard-form",
+      [
+        [1, 2],
+        [1, 1],
+      ],
+      [
+        [1, 2],
+        [2, 2],
+      ],
+    ],
+    [
+      "quotient-standard-form",
+      [
+        [1, 2],
+        [1, 1],
+      ],
+      [
+        [1, -2],
+        [1, -1],
+      ],
+    ],
+    [
+      "make-denominator-real",
+      [
+        [3, -1],
+        [2, 1],
+      ],
+      [
+        [3, 1],
+        [-4, 2],
+      ],
+    ],
+    // 곱하는 수 · 나누는 수의 부호 · 켤레 · 두 부분의 맞바꿈
+    ["real-product-value", [0, 3, [2, 1]], [1, 5, [1, -2]]],
+    ["pure-quotient-value", [0, 3, [2, 1]], [1, 5, [-1, 2]]],
+    ["real-or-pure-quotient-with-size", [0, [3, 1], 2], [1, [1, 3], 3]],
+    // 두 계수의 차가 실수배
+    [
+      "solve-for-complex-unknown",
+      [
+        [3, 1],
+        [1, 0],
+        [1, 1],
+      ],
+      [
+        [5, 2],
+        [1, 0],
+        [1, 1],
+      ],
+    ],
+    [
+      "do-not-divide-by-unknown",
+      [
+        [2, 1],
+        [1, 1],
+      ],
+      [
+        [4, 2],
+        [1, 1],
+      ],
+    ],
+    // 두 분모가 켤레인 채로 부호를 바꾸고 두 분자를 맞바꿈
+    [
+      "real-numerators-over-complex",
+      [[1, 2], [1, -2], 3, 1],
+      [[1, -2], [1, 2], 1, 3],
+    ],
+    // 허수부분의 부호만 다름(z가 켤레의 부호를 바꾼 수)
+    ["real-shift-and-pure-product", [3, [1, 2]], [-3, [1, 2]]],
+    ["numbers-with-given-square", [[2, 3]], [[3, -2]]],
+    // z의 부호 · 켤레(검토 212 · 216 — 공개-117과 z의 부호만 반대)
+    ["reciprocal-from-quadratic-relation", [[1, 2], 1], [[-1, -2], 3]],
+    ["reciprocal-from-quadratic-relation", [[1, 2], 1], [[1, -2], 2]],
+    // 처음 수가 켤레이고 횟수만 다름
+    ["repeated-rule-returns", [[2, 1], 21], [[2, -1], 30]],
+  ];

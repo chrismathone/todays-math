@@ -20,7 +20,7 @@
  *   바꾼 것, 수를 같은 배로 늘린 것을 같은 열쇠로 본다.
  */
 import { int } from "../../check";
-import { rebox } from "../../more";
+import { reline, remark, retext, rewrong } from "../../more";
 import {
   more,
   type HighCase,
@@ -40,6 +40,7 @@ import {
   least,
   mismatch,
   pairUp,
+  reboxWhy,
   seatsFor,
   spreadOut,
 } from "./xkit";
@@ -79,6 +80,31 @@ const place = (answer: number, wrong: readonly Wrong[]) =>
   } as HighCase).length === 4 && seatsFor(answer, wrong).length > 0;
 /** 공개한 풀이가 «ni^2»으로 쓰는 자리에 1, -1이 오면 «1i^2»이 된다. 그 자리의 수는 절댓값 2 이상이어야 한다. */
 const big = (v: number) => Math.abs(v) >= 2;
+/** 실수배(부호 포함)를 걷어 낸 복소수의 꼴: 두 부분을 최대공약수로 나누고 앞의 0이 아닌 부분을 양수로 둔다. */
+function shape([a, b]: Z): string {
+  const g = gcd(Math.abs(a), Math.abs(b)) || 1;
+  const s = (a || b) < 0 ? -1 : 1;
+  return `${(s * a) / g},${(s * b) / g}`;
+}
+/**
+ * 분수 n/w의 꼴: 분자와 분모를 저마다 실수배로 바꾼 것, 모두 켤레로 바꾼 것을 같은 열쇠로 본다(HC10202 검토 — 23 · 46,
+ * 45 · 50, 47 · 공개 15, 85 · 91 처럼 같은 분수의 배수 · 부호 · 켤레).
+ */
+const fracKey = (n: Z, w: Z) =>
+  least(`${shape(n)}/${shape(w)}`, `${shape(flip(n))}/${shape(flip(w))}`);
+/**
+ * 분수의 꼴을 둘로 나눈다. quotient-standard-form과 make-denominator-real은 계산이 같아(검토 23 · 46, 30 · 51) 같은
+ * 분수가 두 유형에 함께 서지 않게 한쪽씩 맡는다.
+ */
+/**
+ * 곱하거나 나누는 수의 방향: 실수배 · 켤레 · 두 부분의 맞바꿈(i를 곱하고 켤레)을 걷어 낸 꼴. 문자가 든 수와 곱하거나 나누어
+ * 실수나 순허수가 되는 문항은 이 방향이 같으면 k와 답이 같은 비로 바뀔 뿐이다(HC10202 검토 76 · 78, 77 · 79 · 81 · 84,
+ * 80 · 82, 97 · 99, 96 · 101 · 공개 53, 95 · 공개 54).
+ */
+const way = ([c, d]: Z) =>
+  least(shape([c, d]), shape([c, -d]), shape([d, c]), shape([d, -c]));
+const half = (n: Z, w: Z) =>
+  [...fracKey(n, w)].reduce((t, c) => t + c.charCodeAt(0), 0) % 2;
 
 /* ── combine-multiples ── */
 type Comb = [u: number, z: Z, v: number, w: Z];
@@ -199,7 +225,8 @@ export const x02: HighExpansion = {
           "오답이 넷이 아니거나 정답 자리"
         );
       },
-      count: 9,
+      // 두 갈래 모두 «실수배의 합과 차» 한 판단이다(HC10202 검토 1~9). 다섯까지.
+      count: 5,
       // 괄호 앞의 실수와 괄호 안을 함께 바꾸어 곱이 같은 것, 두 항의 차례를 바꾼 것은 같은 문항이다.
       twin: (u, z, v, w) => {
         const [A, B] = [zt(zmul([u, 0], z)), zt(zmul([v, 0], w))];
@@ -281,17 +308,15 @@ export const x02: HighExpansion = {
         ),
       test(q, w) {
         if (!w[0] && !big(w[1])) return "1i^2";
+        // 분자가 실수이면 한 단계로 끝나 표시보다 쉽다(검토 24).
+        if (!zmul(q, w)[1]) return "분자가 실수";
+        if (half(zmul(q, w), w)) return "make-denominator-real이 맡는 분수";
         return zmul(q, w).some((v) => Math.abs(v) > 30) && "분자가 큼";
       },
-      count: 9,
-      // 모든 수를 켤레로 바꾼 것, 분자와 분모에 -1을 곱한 것은 같은 문항이다.
-      twin: (q, w) =>
-        least(
-          key(q, w),
-          key(flip(q), flip(w)),
-          key(neg(q), neg(w)),
-          key(flip(neg(q)), flip(neg(w))),
-        ),
+      // 판단이 같은 한 묶음이다(검토 23~31). 다섯까지.
+      count: 5,
+      // 분자와 분모를 저마다 실수배로 바꾼 것, 모두 켤레로 바꾼 것은 같은 분수다(검토 23 · 46, 30 · 51 — 공개 문항까지 견준다).
+      twin: (q, w) => fracKey(zmul(q, w), w),
     }),
     "square-plus-multiple": more<[Z, number, Z]>({
       domain:
@@ -313,15 +338,22 @@ export const x02: HighExpansion = {
       test: (z, v, w) =>
         zadd(zmul(z, z), zmul([v, 0], w)).some((t) => Math.abs(t) > 40) &&
         "결과가 큼",
-      count: 9,
+      // 판단이 같은 한 묶음이다(검토 32~40). 다섯까지.
+      count: 5,
       // 제곱하는 수에 -1을 곱한 것(제곱이 같음), 모든 수를 켤레로 바꾼 것은 같은 문항이다.
-      twin: (z, v, w) =>
-        least(
-          key(z, v, w),
-          key(neg(z), v, w),
-          key(flip(z), v, flip(w)),
-          key(flip(neg(z)), v, flip(w)),
-        ),
+      twin: (z, v, w) => {
+        const s = zmul(z, z);
+        return [
+          least(
+            key(z, v, w),
+            key(neg(z), v, w),
+            key(flip(z), v, flip(w)),
+            key(flip(neg(z)), v, flip(w)),
+          ),
+          // 같은 제곱을 되풀이하지 않는다(검토 34 · 40 — (3+3i)²을 함께 씀).
+          `제곱|${least(zt(s), zt(flip(s)))}`,
+        ];
+      },
     }),
     "product-real-part-explained": more<[Z, Z]>({
       domain: "두 복소수의 두 부분은 ±1~5",
@@ -337,6 +369,41 @@ export const x02: HighExpansion = {
       count: 5,
       // 모든 수를 켤레로 바꾼 것은 같은 문항이다(차는 차례가 있어 두 수를 바꾸면 다른 문항).
       twin: (z, w) => least(key(z, w), key(flip(z), flip(w))),
+      // 기준 3에 «같지 않은 까닭»의 결론을 넣고, «허수부분끼리의 곱»을 «i가 있는 두 항의 곱»으로 고친다(HC10202 검토 54~58).
+      patch(item, z, w) {
+        const [ac, bd] = [z[0] * w[0], z[1] * w[1]];
+        const m0 = ac - bd;
+        let it = retext(
+          item,
+          "그런데 두 허수부분에서 나온 항도",
+          "그런데 $i$가 있는 두 항의 곱도",
+        );
+        const full = (it.steps[3] as readonly string[])[0];
+        it = remark(
+          it,
+          3,
+          0,
+          `${full} 이 수가 두 실수부분의 곱에 더해지므로 $zw$의 실수부분은 두 실수부분의 곱과 같지 않다.`,
+        );
+        it = remark(
+          it,
+          3,
+          1,
+          "$i$가 있는 두 항의 곱이 실수가 됨은 밝혔으나 그 수가 실수부분에 더해진다는 것을 쓰지 않았다.",
+        );
+        it = remark(it, 3, 3, "$i$가 있는 두 항의 곱을 허수라고 하였다.");
+        it = remark(
+          it,
+          2,
+          1,
+          "네 항으로 전개했으나 $i^2$을 $-1$로 바꾸어 정리하지 못했다.",
+        );
+        return reline(
+          it,
+          4,
+          `곧 $zw$의 실수부분은 $${ac}${-bd < 0 ? -bd : `+${-bd}`}=${m0}$이다.`,
+        );
+      },
     }),
     "make-denominator-real": more<[Z, Z]>({
       domain: "몫 q의 두 부분은 -5~5, 분모 w는 실수부분 -3~3, 허수부분 ±1~4",
@@ -354,16 +421,43 @@ export const x02: HighExpansion = {
       test(q, w) {
         const z = zmul(q, w);
         if (!w[0] && (!big(w[1]) || !z[0] || !big(z[1]))) return "1i^2";
+        if (!half(z, w)) return "quotient-standard-form이 맡는 분수";
+        // 몫의 한 부분이 0이면 «한 부분만 분모로 나누었다»는 오류로도 답이 나온다(검토 45 · 50).
+        if (!q[0] || !q[1]) return "몫의 한 부분이 0";
         return z.some((v) => Math.abs(v) > 30) && "분자가 큼";
       },
-      count: 9,
-      twin: (q, w) =>
-        least(
-          key(q, w),
-          key(flip(q), flip(w)),
-          key(neg(q), neg(w)),
-          key(flip(neg(q)), flip(neg(w))),
-        ),
+      // 판단이 같은 한 묶음이다(검토 45~53). 다섯까지.
+      count: 5,
+      // 같은 분수의 실수배 · 부호 · 켤레는 같은 문항이다(검토 45 · 50, 47 · 공개 15).
+      twin: (q, w) => fracKey(zmul(q, w), w),
+      // 부분 점수는 덜 한 상태로 적고, 순허수 분모의 대안은 발문이 정한 i를 곱한 채로 둔다(HC10202 검토 45~53).
+      patch(item, _q, w) {
+        let it = remark(
+          item,
+          1,
+          1,
+          "분모를 전개했으나 $i^2$을 $-1$로 바꾸어 실수로 정리하지 못했다.",
+        );
+        if (!w[0])
+          it = remark(
+            it,
+            1,
+            2,
+            "$i^2=-1$을 바로 넣어 분모의 값을 구해도 된다.",
+          );
+        it = remark(
+          it,
+          2,
+          1,
+          "분자에 같은 수를 곱했으나 전개를 끝내지 못했다.",
+        );
+        return remark(
+          it,
+          3,
+          1,
+          "분모가 실수인 분수로 고쳤으나 $a+bi$ 꼴로 나누어 쓰지 못했다.",
+        );
+      },
     }),
 
     /* ── 응용 ── */
@@ -395,20 +489,31 @@ export const x02: HighExpansion = {
         if ([...zmul(q, w), ...zmul(r, v)].some((t) => Math.abs(t) > 20))
           return "분자가 큼";
         if (!zadd(q, r).some(Boolean)) return "합이 0";
+        // 한 분수의 몫이 실수이면(분자가 분모의 실수배) 그 분수는 바로 나와 표시보다 쉽고, 해설에 «+(2)»가 찍힌다
+        // (HC10202 검토 64 · 66 · 69 · 70).
+        if (!q[1] || !r[1]) return "한 분수의 몫이 실수";
         return (
           !seatable("sum-of-two-quotients", 5, [q, w, r, v]) &&
           "서로 다른 오답이 넷이 아님"
         );
       },
-      count: 9,
-      // 두 분수의 차례를 바꾼 것, 모든 수를 켤레로 바꾼 것은 같은 문항이다.
-      twin: (q, w, r, v) =>
-        least(
-          key(q, w, r, v),
-          key(r, v, q, w),
-          key(flip(q), flip(w), flip(r), flip(v)),
-          key(flip(r), flip(v), flip(q), flip(w)),
-        ),
+      // 판단이 같은 한 묶음이다(검토 63~71). 다섯까지.
+      count: 5,
+      // 두 분수 각각의 실수배 · 부호, 두 분수의 차례, 모든 수의 켤레는 같은 문항이다(검토 64 · 67, 66 · 67).
+      twin: (q, w, r, v) => {
+        const one = (n: Z, d: Z) => `${shape(n)}/${shape(d)}`;
+        const pair = (a: string, b: string) => [a, b].sort().join("+");
+        const [z, u] = [zmul(q, w), zmul(r, v)];
+        return [
+          least(
+            pair(one(z, w), one(u, v)),
+            pair(one(flip(z), flip(w)), one(flip(u), flip(v))),
+          ),
+          // 한 분수만 같아도 같은 계산을 되풀이한다(검토 66 · 67 — 분수 하나를 그대로 함께 씀).
+          `한 분수|${fracKey(z, w)}`,
+          `한 분수|${fracKey(u, v)}`,
+        ];
+      },
       patch: keepAmong(5),
     }),
     // real-coefficients-of-combination은 늘리지 않는다. 공개한 다섯 문항 가운데 셋의 답이 6이라, 같은 답이 삼분의 일을
@@ -446,8 +551,13 @@ export const x02: HighExpansion = {
           !(c[0] > 0 || (c[0] === 0 && c[1] > 0)) && "더하는 수가 음수로 시작"
         );
       },
-      count: 9,
-      twin: (A, B, z) => least(key(A, B, z), key(flip(A), flip(B), flip(z))),
+      // 판단이 같은 한 묶음이다(검토 85~93). 다섯까지.
+      count: 5,
+      // 정리하면 z=(더하는 수)/(A-B)이다. 이 분수의 실수배 · 부호 · 켤레는 같은 문항이다(검토 85 · 91).
+      twin: (A, B, z) => {
+        const D = zsub(A, B);
+        return fracKey(zmul(D, z), D);
+      },
     }),
     "real-product-value": more<[number, number, Z]>({
       domain:
@@ -466,14 +576,15 @@ export const x02: HighExpansion = {
         if (!Number.isInteger(k) || !k) return "k가 0이거나 정수가 아님";
         const r = type ? -d * k + m * c : c * k - m * d;
         if (!r || Math.abs(r) > 60) return "답이 0이거나 큼";
+        // 곱하는 수가 1±i의 실수배이면 k의 크기가 주어진 수와 같아 부호만 정하면 된다(검토 76~84 난도).
+        if (Math.abs(c) === Math.abs(d)) return "곱하는 수가 1±i의 실수배";
         return (eul(k) !== "를" || eul(r) !== "을") && "조사";
       },
-      count: 9,
-      // k와 곱해서 나온 실수가 같으면 곱하는 수만 다른 같은 문항이다.
-      twin: (type, m, [c, d]) => {
-        const k = type ? (-m * d) / c : (-m * c) / d;
-        return `${type}|${k}|${type ? -d * k + m * c : c * k - m * d}`;
-      },
+      // 판단이 같은 한 묶음이다(검토 76~84). 곱하는 수의 방향이 공개 판과 겹치지 않고, 두 갈래가 공개 판과 합쳐 절반을
+      // 넘지 않는 데까지 셋.
+      count: 3,
+      // 곱하는 수의 방향이 같으면 k와 답이 같은 비로 바뀔 뿐이다. 문자가 어느 부분에 있는지도 i를 곱하면 맞바뀐다.
+      twin: (_type, _m, w) => way(w),
     }),
     "pure-quotient-value": more<[number, number, Z]>({
       domain:
@@ -493,11 +604,43 @@ export const x02: HighExpansion = {
         const v = type ? c * k - m * d : -d * k + m * c;
         return (!v || Math.abs(v) > 60) && "허수부분이 0이거나 큼";
       },
-      count: 9,
-      twin: (type, m, [c, d]) => {
-        const k = type ? (-m * c) / d : (-m * d) / c;
-        const v = type ? c * k - m * d : -d * k + m * c;
-        return `${type}|${k}|${v}/${c * c + d * d}`;
+      // 판단이 같은 한 묶음이다(검토 94~102). 나누는 수의 방향이 공개 판과 겹치지 않고, 두 갈래가 공개 판과 합쳐 절반을
+      // 넘지 않는 데까지 셋.
+      count: 3,
+      // 나누는 수의 방향이 같으면 k와 답이 같은 비로 바뀔 뿐이다(공개 문항까지 견준다).
+      twin: (_type, _m, w) => way(w),
+      // 기준 1의 대안(ti로 놓는 풀이)을 기준 2, 3에도 짝지어 넣고, 부분 점수를 만점과 갈리게 쓴다(검토 94~102).
+      patch(item) {
+        let it = remark(
+          item,
+          1,
+          1,
+          "분자를 전개했으나 실수부분과 허수부분으로 나누어 정리하지 못했다.",
+        );
+        it = remark(
+          it,
+          2,
+          1,
+          "실수부분이 $0$이라는 식은 세웠으나 $k$를 바르게 구하지 못했다.",
+        );
+        it = remark(
+          it,
+          2,
+          2,
+          "실수부분 전체를 분수로 쓴 뒤 $0$으로 놓아도 된다. 주어진 수를 $ti$($t$는 실수)로 놓았다면 양변에 분모를 곱한 식의 두 부분을 견주어 $t$와 $k$를 구해도 된다.",
+        );
+        it = remark(
+          it,
+          3,
+          1,
+          "$k$의 값을 허수부분에 넣었으나 순허수를 끝까지 구하지 못했다.",
+        );
+        return remark(
+          it,
+          3,
+          2,
+          "$k$의 값을 처음 분수에 넣어 다시 나누어도 된다. $ti$로 놓아 풀었다면 $t$가 $0$이 아님을 확인하고 $ti$를 써도 된다.",
+        );
       },
     }),
     "symmetric-expression-of-two": more<[Z, Z, number]>({
@@ -566,7 +709,13 @@ export const x02: HighExpansion = {
       count: 9,
       // 허수부분의 부호만 다른 x는 같은 삼차식을 낸다.
       twin: (z, m, [e, r]) => `${z[0]}|${Math.abs(z[1])}|${m}|${e}|${r}`,
-      patch: keepAmong(4),
+      // 보기의 수는 (이차식의 상수항)+(나머지)이다. 설명이 그 값에 이르게 고친다(HC10202 검토 117 · 119 · 121 · 123 ⑤).
+      patch: (item, z, m, rest) =>
+        rewrong(
+          keepAmong(4)(item, z, m, rest),
+          "이차식의 값을 $0$이 아닌 상수항으로 보았다.",
+          "이차식과 몫의 곱을 이차식의 상수항으로 잘못 보고 나머지에 더했다.",
+        ),
     }),
     "judge-three-results": more<Judge>({
       domain:
@@ -598,7 +747,26 @@ export const x02: HighExpansion = {
           key(a, b, c, d, e),
           key(flip(a), flip(b), flip(c), flip(d), flip(e)),
         ),
-      patch: (item, ...t) => rebox(item, judgeOk(t), t),
+      // 오답 설명에 어느 계산의 결과를 무엇으로 잘못 보았는지 적는다(HC10202 검토 125~133).
+      patch: (item, ...t) => {
+        const [a, b, c, d, e] = t;
+        const [s, m] = [zmul(a, a), zmul(b, c)];
+        const N = size(e);
+        const q = zmul(d, flip(e)).map((v) => v / N) as unknown as Z;
+        const why = (i: number, saidTrue: boolean) =>
+          i === 0
+            ? saidTrue
+              ? `$(${zt(a)})^2$을 계산하면 $${zt(s)}$로 허수인데 음의 실수로 보았다.`
+              : `$(${zt(a)})^2$을 계산하면 $${zt(s)}$로 음의 실수인데 아니라고 보았다.`
+            : i === 1
+              ? saidTrue
+                ? `곱 $${zt(m)}$의 허수부분이 $0$이 아닌데 실수로 보았다.`
+                : "곱을 정리하면 허수부분이 $0$인데 실수가 아니라고 보았다."
+              : saidTrue
+                ? `몫 $${zt(q)}$의 실수부분이 $0$이 아닌데 순허수로 보았다.`
+                : `몫 $${zt(q)}$의 실수부분이 $0$이고 허수부분이 $0$이 아닌데 순허수가 아니라고 보았다.`;
+        return reboxWhy(item, judgeOk(t), why, t);
+      },
     }),
     "undo-wrong-operation": more<[number, Z, Z]>({
       domain:
@@ -637,8 +805,10 @@ export const x02: HighExpansion = {
         if (!s.some(Boolean) || !t.some(Boolean)) return "우변이 0";
         return [...s, ...t].some((v) => Math.abs(v) > 20) && "우변이 큼";
       },
+      // 더하여 없애는 갈래와 빼어 없애는 갈래를 다른 판단으로 보아 갈래마다 다섯 이하이다(총괄 결정 1).
       count: 9,
-      twin: (z, w, k) => key(z, w, k),
+      // 두 답의 부호를 함께 바꾼 것(우변의 부호만 바뀜)은 같은 문항이다.
+      twin: (z, w, k) => least(key(z, w, k), key(neg(z), neg(w), k)),
     }),
     "do-not-divide-by-unknown": more<[Z, Z]>({
       domain:
@@ -651,9 +821,36 @@ export const x02: HighExpansion = {
           grid(zn(3), grid(span(-4, 4), nonzero(4)) as unknown as Z[]),
           "do-not-divide-by-unknown",
         ) as [Z, Z][],
-      test: (A, z) => zmul(A, z).some((v) => Math.abs(v) > 30) && "계수가 큼",
-      count: 9,
-      twin: (A, z) => least(key(A, z), key(flip(A), flip(z))),
+      test(A, z) {
+        const c = zmul(A, z);
+        // 우변의 계수가 실수나 순허수이면 발문과 해설에 «(13)z», «z-(13)»이 찍힌다(HC10202 검토 161).
+        if (!c[0] || !c[1]) return "우변의 계수가 실수나 순허수";
+        return c.some((v) => Math.abs(v) > 30) && "계수가 큼";
+      },
+      // 판단이 같은 한 묶음이다(검토 160~168). 다섯까지.
+      count: 5,
+      // 0이 아닌 해는 (우변의 계수)/(z²의 계수)이다. 이 분수의 실수배 · 부호 · 켤레는 같은 문항이다(검토 160 · 164).
+      twin: (A, z) => fracKey(zmul(A, z), A),
+      // 발문이 묻는 «옳지 않은 까닭»을 기준 1에 넣는다(검토 160~168). 공개한 검산의 중간값이 기준 둘에 맞춰져 있어
+      // 기준을 더하지 않고 까닭을 기준 1의 만점 조건으로 묶는다. 까닭을 쓰지 않으면 부분 점수이다.
+      patch(item, _A, z) {
+        const steps = [...item.steps];
+        const why = steps[0] as string;
+        const one = steps[1] as readonly string[];
+        steps[1] = [
+          `${why} ${one[0]}`,
+          "$zw=0$으로 두 경우를 세웠으나, $z=0$도 등식을 만족하는데 $z$로 나누면 이 값을 잃는다는 까닭을 밝히지 않았다.",
+          `$z=0$을 처음 등식에 넣어 성립함을 보이고 그 값이 $z$로 나눈 식에서는 나오지 않음을 밝힌 뒤, $z=0$인 경우와 $z$가 $0$이 아닌 경우로 나누어 풀어도 된다.`,
+          `곱이 $0$일 때 두 수가 모두 $0$이라고 하였다.`,
+        ] as unknown as (typeof steps)[number];
+        steps[0] = `민서의 풀이는 $z=${zt(z)}$ 하나만 얻는다.`;
+        return remark(
+          { ...item, steps },
+          2,
+          1,
+          "나눗셈의 식은 세웠으나 분모를 실수로 고쳐 계산을 끝내지 못했다.",
+        );
+      },
     }),
     "real-numerators-over-complex": more<[Z, Z, number, number]>({
       domain:
@@ -681,10 +878,25 @@ export const x02: HighExpansion = {
         if (u[0] * v[1] - u[1] * v[0] === 0) return "해가 하나가 아님";
         const s = zadd(zmul([x, 0], u), zmul([y, 0], v));
         if (s.some((t) => t % N !== 0)) return "우변이 정수가 아님";
+        // 우변의 한 부분이 0이면 그 부분의 식의 부호를 모두 바꾸어도 같은 식이 된다(검토 174 · 175 · 180).
+        if (!s[0] || !s[1]) return "우변이 실수나 순허수";
         return s.some((t) => Math.abs(t / N) > 20) && "우변이 큼";
       },
-      count: 9,
-      twin: (z, w, x, y) => least(key(z, w, x, y), key(w, z, y, x)),
+      // 판단이 같은 한 묶음이다(검토 173~181). 열쇠가 공개 판과 겹치지 않고, 두 갈래가 공개 판과 합쳐 절반을 넘지 않는
+      // 데까지 셋.
+      count: 3,
+      // 첫 분모의 방향, 둘째 분모를 얻는 법, x와 y의 비(차례 · 부호 포함)가 같으면 배수 · 부호 · 켤레만 다른 같은 문항이다
+      // (검토 176 · 178, 174 · 180).
+      twin: (z, w, x, y) =>
+        `${w[0] === z[0] ? "켤레" : "맞바꿈"}|${way(z)}|${least(shape([x, y]), shape([y, x]))}`,
+      // 흔한 오류를 값이 달라지는 것으로 좁힌다(검토 175).
+      patch: (item) =>
+        remark(
+          item,
+          2,
+          3,
+          "허수부분의 식에서 $x$가 있는 항의 부호를 바꾸어 썼다.",
+        ),
     }),
 
     /* ── 심화중 ── */
@@ -709,11 +921,21 @@ export const x02: HighExpansion = {
           "정답 자리"
         );
       },
-      // 갈래는 부호만 가르므로 풀이의 판단이 같다. 정답 번호가 ①, ⑤에 쏠리지 않는 데까지 셋에서 멈춘다.
-      count: 3,
-      // 답 z가 같으면(곱하는 수만 다르면) 같은 문항이다. z를 -z로 바꾼 것(s와 실수부분의 부호를 함께 바꿈)도 같다.
-      twin: (s, [a, b]) => `${Math.abs(s)}|${((b * s) / a) * Math.sign(s)}`,
-      patch: keepAmong(4),
+      // 갈래는 부호만 가르므로 풀이의 판단이 같다. 늘린 셋이 배수 · 부호만 다른 같은 문항이어서(HC10202 검토 182 · 183 ·
+      // 184) 하나만 둔다.
+      count: 1,
+      // 답 z의 실수배 · 부호 · 켤레는 같은 문항이다(곱하는 수만 다르거나 z를 -1.5배한 것).
+      twin: (s, [a, b]) => {
+        const x = (b * s) / a;
+        return least(shape([x, s]), shape([x, -s]));
+      },
+      // 오답 설명이 그 보기의 값에 이르게 고친다(검토 182 ③, 183 ③, 184 ⑤).
+      patch: (item, s, w) =>
+        rewrong(
+          keepAmong(4)(item, s, w),
+          "허수부분의 부호를 반대로 읽었다.",
+          "두 부분을 바르게 구하고, 합을 구할 때 허수부분의 부호를 반대로 썼다.",
+        ),
     }),
     "numbers-with-given-square": more<[Z]>({
       domain: "답 a+bi에서 a는 1~7, b는 ±1~7(|a|≠|b|)",
@@ -731,7 +953,9 @@ export const x02: HighExpansion = {
       // 갈래는 부호만 가르므로 풀이의 판단이 같다. 같은 판단의 묶음은 다섯 이하로 둔다.
       count: 5,
       // 허수부분의 부호만 바꾼 것은 같은 문항이다.
-      twin: ([a, b]) => `${a}|${Math.abs(b)}`,
+      // 두 부분을 맞바꾼 것(제곱의 실수부분의 부호만 바뀜)도 같은 문항이다(HC10202 검토 198 · 199).
+      twin: ([a, b]) =>
+        [Math.abs(a), Math.abs(b)].sort((x, y) => x - y).join("|"),
     }),
     "extreme-imaginary-part": more<[number, Z, number]>({
       domain: "곱하는 수 c-ei에서 c, e는 2~6, 실수부분 R은 10~60",
@@ -774,25 +998,31 @@ export const x02: HighExpansion = {
       },
       // 갈래는 부호만 가르므로 풀이의 판단이 같다. 같은 판단의 묶음은 다섯 이하로 둔다.
       count: 5,
-      twin: ([a, b], k) => `${a}|${Math.abs(b)}|${k}`,
+      // 분자의 배수 k는 답을 같은 배로 바꿀 뿐이다. z의 부호 · 켤레만 다른 것도 같은 문항이다(HC10202 검토 212 · 216 ·
+      // 공개 117, 213 · 공개 116, 214 · 공개 118, 215 · 공개 120).
+      twin: ([a, b]) => `${Math.abs(a)}|${Math.abs(b)}`,
     }),
     "real-or-pure-quotient-with-size": more<[number, Z, number]>({
-      domain: "나누는 수의 두 부분은 ±1~4, 실수배 k는 1~3",
-      when: "제곱의 합이 100 이하이다.",
+      domain: "나누는 수의 두 부분은 ±1~7, 실수배 k는 2, 3",
+      when: "제곱의 합이 200 이하이다. k가 1이면 답이 분모(또는 분모에 i를 곱한 수) 그대로여서 두지 않는다(HC10202 검토 204 · 206).",
       branch: "나눈 결과가 순허수 / 나눈 결과가 실수",
-      load: "제곱의 합 100 이하",
+      load: "제곱의 합 200 이하",
       each: () =>
         spread(
-          grid([0, 1], zn(4), [1, 2, 3]),
+          grid([0, 1], zn(7), [2, 3]),
           "real-or-pure-quotient-with-size",
         ) as [number, Z, number][],
-      test: (_form, w, k) => k * k * size(w) > 100 && "제곱의 합이 큼",
-      count: 9,
-      // 답(두 수)이 같으면 같은 문항이다. 나누는 수에 -1을 곱하거나 켤레로 바꾼 것도 같다.
-      twin: (form, w, k) => {
-        const z = zmul([k, 0], form ? zmul([0, 1], w) : w);
-        return `${form}|${least(key(z), key(neg(z)), key(flip(z)), key(neg(flip(z))))}`;
-      },
+      test: (_form, w, k) => k * k * size(w) > 200 && "제곱의 합이 큼",
+      // 갈래마다(공개 판 포함) 절반을 넘지 않는 데까지 다섯.
+      count: 5,
+      // 답은 ±k·w(실수) 또는 ±k·iw(순허수)이다. k는 배수일 뿐이고, 켤레와 i를 곱한 것(실수 ↔ 순허수)도 같은 판단이다.
+      // 나누는 수의 방향이 같으면 같은 문항이다(검토 203 · 208, 205 · 공개 115, 206 · 공개 111, 209 · 공개 113).
+      twin: (_form, w) => way(w),
+      // 흔한 오류를 값이 달라지는 것으로 바꾼다(검토 204 · 206 · 209 · 211 — «실수임을 쓰지 않음»은 값이 같다).
+      patch: (item, form) =>
+        form
+          ? item
+          : remark(item, 1, 3, "두 부분을 견줄 때 $b$의 부호를 틀렸다."),
     }),
 
     /* ── 심화상 ── */
@@ -889,17 +1119,34 @@ export const x02: HighExpansion = {
         )
           return "1i^2";
         const s = zadd(zadd(zmul(x, x), zmul(y, y)), zmul(z, z));
+        // 두 수가 서로 실수배이면 두 곱이 같거나 배수여서 바로 줄어든다(검토 237 · 239 · 240 · 242 난도).
+        if (
+          shape(x) === shape(y) ||
+          shape(y) === shape(z) ||
+          shape(z) === shape(x)
+        )
+          return "두 수가 실수배";
         return s.some((v) => Math.abs(v) > 30) && "값이 큼";
       },
-      count: 9,
-      // 세 수에 모두 -1을 곱한 것(곱이 같음), 차례를 바꾼 것, 켤레로 바꾼 것은 같은 문항이다.
+      // 판단이 같은 한 묶음이다(검토 237~245). 다섯까지.
+      count: 5,
+      // 세 수에 모두 -1을 곱한 것(곱이 같음), 차례를 바꾼 것, 켤레로 바꾼 것은 같은 문항이다. 세 제곱이 같은 것(곱의
+      // 자리와 부호만 다름)도 같은 문항이다(검토 244 · 공개 137, 240 · 242).
       twin: (x, y, z) => {
         const ps = (u: Z, v: Z, w: Z) =>
           [zmul(u, v), zmul(v, w), zmul(w, u)]
             .map((p) => zt(p))
             .sort()
             .join("|");
-        return least(ps(x, y, z), ps(flip(x), flip(y), flip(z)));
+        const sq = (u: Z, v: Z, w: Z) =>
+          [u, v, w]
+            .map((p) => zt(zmul(p, p)))
+            .sort()
+            .join("|");
+        return [
+          least(ps(x, y, z), ps(flip(x), flip(y), flip(z))),
+          `제곱|${least(sq(x, y, z), sq(flip(x), flip(y), flip(z)))}`,
+        ];
       },
     }),
     "two-sums-of-squares": more<[number, number, number, number]>({
@@ -926,8 +1173,17 @@ export const x02: HighExpansion = {
         ]);
         return !hits.every((h) => got.has(h.join(","))) && "곱에서 나오지 않음";
       },
-      count: 9,
-      twin: (a, b, c, d) => `${(a * a + b * b) * (c * c + d * d)}`,
+      // 판단이 같은 한 묶음이다(검토 255~263). 다섯까지.
+      count: 5,
+      // 두 순서쌍을 함께 나누는 수로 나눈 N이 같으면 답이 같은 배로 바뀐 같은 문항이다(검토 258 · 공개 146, 263 · 공개 149,
+      // 261 · 262).
+      twin: (a, b, c, d) => {
+        const N = (a * a + b * b) * (c * c + d * d);
+        const g = sumPairs(N)
+          .flat()
+          .reduce((t, v) => gcd(t, v), 0);
+        return `${g ? N / (g * g) : N}`;
+      },
     }),
     "repeated-rule-returns": more<[Z, number]>({
       domain: "처음 수의 두 부분은 ±1~3, 횟수는 13~60",
@@ -939,8 +1195,32 @@ export const x02: HighExpansion = {
           Z,
           number,
         ][],
+      test(_z, count) {
+        // 남는 횟수가 0이면 발문의 «처음의 수로 돌아온다»만으로 답이 나온다(HC10202 검토 246 · 250).
+        if (count % 4 === 0) return "남는 횟수가 0";
+        // «나머지 대신 몫을 횟수로 썼다»대로 해도 같은 결과가 나오면 오류가 갈리지 않는다(검토 248 · 250~254).
+        return Math.floor(count / 4) % 4 === count % 4 && "몫으로 세어도 같음";
+      },
+      // 남는 횟수(1, 2, 3)마다 셋이다(총괄 결정 1 — 남는 횟수를 다른 갈래로 본다).
       count: 9,
-      twin: (z, count) => `${least(zt(z), zt(flip(z)))}|${count % 4}`,
+      // 처음 수가 같거나 켤레이면 횟수만 다른 같은 계산이다(검토 251 · 252).
+      twin: (z) => least(zt(z), zt(flip(z))),
+      // 발문이 요구한 «네 번 하면 처음의 수로 돌아옴»을 기준 1에 넣고, 처음의 수로 직접 네 번 계산한 풀이를 대안으로 둔다
+      // (검토 246~254).
+      patch(item) {
+        const steps = [...item.steps];
+        const back = steps[2] as string;
+        const one = steps[1] as readonly string[];
+        steps[1] = [
+          `${one[0]} ${back}`,
+          "두 번 한 결과는 구했으나 네 번 하면 처음의 수로 돌아옴을 보이지 않았다.",
+          `${one[2]} 처음의 수를 넣어 네 번을 차례로 계산하여 처음의 수로 돌아옴을 보여도 된다.`,
+          one[3],
+        ] as unknown as (typeof steps)[number];
+        // 풀이는 다섯 줄 이상이어야 한다. 옮긴 자리에는 이어 주는 말을 둔다.
+        steps[2] = "그러므로 이 계산의 결과는 네 번마다 처음부터 되풀이된다.";
+        return { ...item, steps };
+      },
     }),
   },
   extra: x02Extra,
