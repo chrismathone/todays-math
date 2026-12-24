@@ -19,6 +19,7 @@ import { fourthVertexCases } from "./fourth-vertex-cases";
 import { lettersFromDivision } from "./letters-from-division";
 import { parallelogramConstant } from "./parallelogram-constant";
 import { pinned } from "./pins";
+import { quadrantRange } from "./quadrant-range";
 import { ratioOfPoint } from "./ratio-of-point";
 import { rhombusRectangle } from "./rhombus-rectangle";
 
@@ -40,6 +41,7 @@ export const unpinned = [
   bisectorMeet,
   bisectorLength,
   bisectorParallelogram,
+  quadrantRange,
 ];
 
 export const lesson: HighLessonSpecs = {
