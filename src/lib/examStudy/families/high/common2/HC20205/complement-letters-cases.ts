@@ -119,6 +119,11 @@ export const complementLettersCases = spec<A>({
     },
     // 묶음 LC 의 바탕(후보 구하기)만 하고 U 밖 · 겹침을 버리지 않은 답
     drop: (ok, side, u, v, c, q) => errorsM2(ok, side, u, v, c, q).keep,
+    audit: (ok, side, u, v, c, q) => {
+      const t = partsM2(ok, side, u, v, c, q);
+      const e = errorsM2(ok, side, u, v, c, q);
+      return [e.keep, e.sign, e.shift].includes(t.value) && "기준의 흔한 오류가 정답과 같다";
+    },
   },
   make(ok, side, u, v, c, q) {
     const t = partsM2(ok, side, u, v, c, q);
