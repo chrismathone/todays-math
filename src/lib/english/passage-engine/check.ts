@@ -235,15 +235,31 @@ export async function drawIssues(
 
 /** 풀이 검사의 말 — 글을 가리고도 답이 보인다 */
 export const GUESS_ISSUE = "글을 읽지 않고도 답을 짐작합니다";
+const GUESSED = new RegExp(`^문항 (\\d+)\\([^)]*\\): ${GUESS_ISSUE}`);
+const guessOf = (issue: string) => Number(GUESSED.exec(issue)?.[1] ?? 0);
+/** «짐작» 지적을 받은 문항들 */
+export const guessedIn = (issues: readonly string[]): number[] =>
+  issues.map(guessOf).filter(Boolean);
 /** 남은 지적이 «짐작»뿐이면 그 문항들 — 하나라도 다른 지적이 섞이면 null */
 export function onlyGuess(issues: readonly string[]): number[] | null {
-  const asked = issues.map((issue) =>
-    Number(
-      new RegExp(`^문항 (\\d+)\\([^)]*\\): ${GUESS_ISSUE}`).exec(issue)?.[1],
-    ),
-  );
-  return asked.length && asked.every(Boolean) ? asked : null;
+  const asked = guessedIn(issues);
+  return asked.length && asked.length === issues.length ? asked : null;
 }
+/** 약한 풀이자가 글 없이 찍어 맞힌 수 */
+export interface WeakPicks {
+  q: number;
+  hits: number;
+  of: number;
+}
+/** 재 보니 반을 넘지 않은 «짐작»은 지적에서 뺀다 */
+export const withoutWeakGuess = (
+  issues: readonly string[],
+  weak: readonly WeakPicks[],
+): string[] =>
+  issues.filter((issue) => {
+    const picks = weak.find(({ q }) => q === guessOf(issue));
+    return !picks || picks.hits * 2 > picks.of;
+  });
 
 export interface CheckContext {
   /** 기출 시험지에 나온 낱말 묶음인가 */

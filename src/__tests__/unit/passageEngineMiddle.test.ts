@@ -6,7 +6,9 @@ import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
 import {
   checkUnit,
   GUESS_ISSUE,
+  guessedIn,
   onlyGuess,
+  withoutWeakGuess,
   sharedRun,
   tidyDraft,
   tidyQuotes,
@@ -152,6 +154,21 @@ describe("중학교 배정표", () => {
     ).toBeNull();
     expect(onlyGuess([`글: [사실] ${GUESS_ISSUE}`])).toBeNull();
     expect(onlyGuess([])).toBeNull();
+  });
+  it("«짐작»은 약한 풀이자가 반 넘게 맞힌 문항만 남긴다 — 다른 지적은 그대로 둔다", () => {
+    const guess = (q: number) => `문항 ${q}(주제): ${GUESS_ISSUE} — ①만 넓다.`;
+    const other = "문항 1(주제): 영어가 어색합니다 — …";
+    const issues = [guess(1), other, guess(4)];
+    expect(guessedIn(issues)).toEqual([1, 4]);
+    expect(guessedIn([other])).toEqual([]);
+    expect(
+      withoutWeakGuess(issues, [
+        { q: 1, hits: 4, of: 8 },
+        { q: 4, hits: 5, of: 8 },
+      ]),
+    ).toEqual([other, guess(4)]);
+    // 재지 않은 문항의 지적은 지우지 않는다
+    expect(withoutWeakGuess(issues, [])).toEqual(issues);
   });
   it("짐작으로 되돌린 문항에서 배운 것을 처음 쓸 때 일러 준다", () => {
     const told = (type: keyof typeof PASSAGE_TYPES) => PASSAGE_TYPES[type].note;

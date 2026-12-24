@@ -26,7 +26,10 @@ import {
   drawIssues,
   GRAM,
   GUESS_ISSUE,
+  guessedIn,
   onlyGuess,
+  withoutWeakGuess,
+  type WeakPicks,
   type CheckContext,
 } from "../../src/lib/english/passage-engine/check";
 import {
@@ -81,8 +84,8 @@ const JUDGE_BATCH = 4;
 const MAX_FIXES = 3;
 const MAX_MACHINE_TRIES = 6;
 /**
- * 고칠 만큼 고쳤는데 «짐작» 하나만 남으면 재서 정한다 — 약한 풀이자가 글 없이 여덟 번 찍어 반을 넘지 않으면 지난 것이다.
- * 같은 풀이자가 평가원 문항(최근 여섯 번, 84문항)을 글 없이 51% 맞혔다(2026-12-25).
+ * «짐작» 지적은 재서 정한다 — 약한 풀이자가 글 없이 여덟 번 찍어 반을 넘게 맞힌 문항만 되돌린다. 풀이 검사가 짚은 문항(59%)과 안 짚은
+ * 문항(57%)이 똑같이 찍혔다(중3 첫 묶음). 같은 풀이자가 평가원 문항(최근 여섯 번, 84문항)은 글 없이 51% 맞혔다(2026-12-25).
  */
 const WEAK_TURNS = 8;
 
@@ -93,8 +96,8 @@ export interface Round {
   /** 첫 풀이가 맞았는가 — 문항마다 */
   right: { q: number; answer: number; written: string[]; ok: boolean }[];
   issues: string[];
-  /** 글을 가리고 찍어 맞힌 수 — 남은 지적이 «짐작»뿐일 때만 잰다 */
-  weak?: { q: number; hits: number; of: number }[];
+  /** 글을 가리고 찍어 맞힌 수 — «짐작» 지적을 받은 문항만 잰다 */
+  weak?: WeakPicks[];
   /** 되돌린 원고 — 고친 것이 정말 나아졌는지 나중에 견준다 */
   returned?: UnitDraft;
 }
@@ -370,7 +373,11 @@ export class BatchRun {
   }
 
   /** 약한 풀이자가 글 없이 찍어 맞힌 수 */
-  private async weakPicks(slot: UnitSlot, draft: UnitDraft, asked: number[]) {
+  private async weakPicks(
+    slot: UnitSlot,
+    draft: UnitDraft,
+    asked: number[],
+  ): Promise<WeakPicks[]> {
     const only = {
       ...slot,
       questions: slot.questions.filter(({ q }) => asked.includes(q)),
@@ -477,16 +484,16 @@ export class BatchRun {
           issues.push(
             `${item.q ? `문항 ${item.q}` : "글"}: [${REVIEW_KINDS[item.kind]}] ${item.problem} → ${item.fix}`,
           );
-      const fixes = record.fixes + (issues.length ? 1 : 0);
-      const guessed = fixes > MAX_FIXES ? onlyGuess(issues) : null;
-      const weak = guessed
+      const guessed = guessedIn(issues);
+      const weak = guessed.length
         ? await this.weakPicks(slot, draft, guessed)
         : undefined;
-      const fine =
-        !issues.length || !!weak?.every(({ hits, of }) => hits * 2 <= of);
+      const left = withoutWeakGuess(issues, weak ?? []);
+      const fine = !left.length;
+      const fixes = record.fixes + (fine ? 0 : 1);
       this.save({
         ...record,
-        issues: fine ? [] : issues,
+        issues: left,
         fixes,
         rounds: [
           ...record.rounds,

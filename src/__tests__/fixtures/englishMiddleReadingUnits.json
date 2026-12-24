@@ -1,0 +1,909 @@
+[
+  {
+    "schemaVersion": 1,
+    "engine": "passage",
+    "title": "깊은 골짜기 너머의 사람과 휘파람으로 말을 주고받는 어느 섬의 휘파람 말",
+    "slot": {
+      "id": "중1-2-25",
+      "grade": "중1",
+      "grouping": "pool",
+      "textType": "expository",
+      "field": "life",
+      "theme": "social",
+      "targetWords": ["practice", "fix", "flat", "step"],
+      "targetPhrases": ["take care of", "listen to"],
+      "grammarTopic": "수여동사",
+      "questions": [
+        {
+          "q": 1,
+          "type": "topic",
+          "level": "mid",
+          "answer": 3
+        },
+        {
+          "q": 2,
+          "type": "definition",
+          "level": "mid",
+          "answer": 3
+        },
+        {
+          "q": 3,
+          "type": "grammar",
+          "level": "high",
+          "answer": 2
+        },
+        {
+          "q": 4,
+          "type": "unanswerable",
+          "level": "low",
+          "answer": 2
+        },
+        {
+          "q": 5,
+          "type": "write_condition",
+          "level": "high",
+          "answer": 0
+        }
+      ]
+    },
+    "draft": {
+      "id": "중1-2-25",
+      "texts": [
+        {
+          "label": null,
+          "marked": "Hugo [[3.1|takes|takes]] care of cows on a small island. One day, he saw Nadia across a deep valley. The road was long, so he did not walk. He put two fingers in his mouth and asked [[3.2|to her|her]] a question. “Where is my cow?” he whistled. Nadia whistled back, “By the flat rock!”\n\nThis is a whistle language. The islanders change the sounds of Spanish into whistles. These whistles go far. A loud voice gets quiet [[3.3|quickly|quickly]], but a whistle can [[3.4|travel|travel]] about three kilometers. Whistles also carry real words. They can say, “Come and fix the door.”\n\nToday, children enjoy [[3.5|learning|learning]] the language at school. They listen to whistles and say them in Spanish. They [[2.u|practice|practice]] the sounds again and again. [[5.k|휘파람은 멀리 있는 친구에게 진짜 말을 전해 줄 수 있다|A whistle can bring a faraway friend real words]]. Friends can talk and never take a step."
+        }
+      ],
+      "chart": null,
+      "notes": [
+        {
+          "word": "valley",
+          "ko": "골짜기"
+        },
+        {
+          "word": "whistle",
+          "ko": "휘파람; 휘파람을 불다"
+        },
+        {
+          "word": "islander",
+          "ko": "섬사람"
+        }
+      ],
+      "translation": [
+        {
+          "en": "Hugo takes care of cows on a small island.",
+          "ko": "Hugo는 작은 섬에서 소를 돌본다."
+        },
+        {
+          "en": "One day, he saw Nadia across a deep valley.",
+          "ko": "어느 날 그는 깊은 골짜기 건너편에 있는 Nadia를 보았다."
+        },
+        {
+          "en": "The road was long, so he did not walk.",
+          "ko": "길이 멀어서 그는 걸어가지 않았다."
+        },
+        {
+          "en": "He put two fingers in his mouth and asked her a question.",
+          "ko": "그는 손가락 두 개를 입에 넣고 그녀에게 질문을 했다."
+        },
+        {
+          "en": "“Where is my cow?” he whistled.",
+          "ko": "“내 소가 어디 있지?” 그가 휘파람으로 물었다."
+        },
+        {
+          "en": "Nadia whistled back, “By the flat rock!”",
+          "ko": "Nadia가 휘파람으로 대답했다. “평평한 바위 옆에 있어!”"
+        },
+        {
+          "en": "This is a whistle language.",
+          "ko": "이것은 휘파람 언어이다."
+        },
+        {
+          "en": "The islanders change the sounds of Spanish into whistles.",
+          "ko": "섬사람들은 스페인어의 소리를 휘파람으로 바꾼다."
+        },
+        {
+          "en": "These whistles go far.",
+          "ko": "이 휘파람은 멀리 간다."
+        },
+        {
+          "en": "A loud voice gets quiet quickly, but a whistle can travel about three kilometers.",
+          "ko": "큰 목소리는 금방 작아지지만, 휘파람은 약 3킬로미터를 갈 수 있다."
+        },
+        {
+          "en": "Whistles also carry real words.",
+          "ko": "휘파람은 진짜 말도 실어 나른다."
+        },
+        {
+          "en": "They can say, “Come and fix the door.”",
+          "ko": "휘파람으로 “와서 문을 고쳐 줘.”라고 말할 수 있다."
+        },
+        {
+          "en": "Today, children enjoy learning the language at school.",
+          "ko": "오늘날 아이들은 학교에서 이 언어를 즐겁게 배운다."
+        },
+        {
+          "en": "They listen to whistles and say them in Spanish.",
+          "ko": "아이들은 휘파람을 듣고 그것을 스페인어로 말한다."
+        },
+        {
+          "en": "They practice the sounds again and again.",
+          "ko": "아이들은 그 소리를 몇 번이고 연습한다."
+        },
+        {
+          "en": "A whistle can bring a faraway friend real words.",
+          "ko": "휘파람은 멀리 있는 친구에게 진짜 말을 전해 줄 수 있다."
+        },
+        {
+          "en": "Friends can talk and never take a step.",
+          "ko": "친구들은 한 걸음도 옮기지 않고 이야기를 나눌 수 있다."
+        }
+      ],
+      "glossary": [
+        {
+          "word": "take care of",
+          "ko": "~을 돌보다"
+        },
+        {
+          "word": "across",
+          "ko": "~ 건너편에"
+        },
+        {
+          "word": "valley",
+          "ko": "골짜기"
+        },
+        {
+          "word": "whistle",
+          "ko": "휘파람; 휘파람을 불다"
+        },
+        {
+          "word": "flat",
+          "ko": "평평한"
+        },
+        {
+          "word": "islander",
+          "ko": "섬사람"
+        },
+        {
+          "word": "Spanish",
+          "ko": "스페인어"
+        },
+        {
+          "word": "loud",
+          "ko": "(소리가) 큰"
+        },
+        {
+          "word": "travel",
+          "ko": "(소리가) 나아가다, 이동하다"
+        },
+        {
+          "word": "carry",
+          "ko": "실어 나르다, 전하다"
+        },
+        {
+          "word": "fix",
+          "ko": "고치다"
+        },
+        {
+          "word": "listen to",
+          "ko": "~을 듣다"
+        },
+        {
+          "word": "practice",
+          "ko": "연습하다"
+        },
+        {
+          "word": "faraway",
+          "ko": "멀리 있는"
+        },
+        {
+          "word": "step",
+          "ko": "걸음"
+        }
+      ],
+      "structures": [
+        {
+          "en": "ask + 사람 + a question",
+          "ko": "~에게 질문을 하다 (사람 앞에 전치사를 쓰지 않는다)"
+        },
+        {
+          "en": "change A into B",
+          "ko": "A를 B로 바꾸다"
+        }
+      ],
+      "keywords": ["whistle language", "island", "valley", "communication"],
+      "claims": [
+        "어느 섬의 사람들은 스페인어의 소리를 휘파람으로 바꾸어 말을 주고받는다.",
+        "휘파람은 큰 목소리보다 멀리 가며, 약 3킬로미터까지 전해질 수 있다.",
+        "휘파람 언어는 정해진 신호만이 아니라 실제 낱말과 문장을 전할 수 있다.",
+        "오늘날 그 섬의 아이들은 학교에서 휘파람 언어를 배운다."
+      ],
+      "questions": [
+        {
+          "q": 1,
+          "fill": null,
+          "correct": "a way of sending spoken words far by whistling",
+          "distractors": [
+            {
+              "n": null,
+              "text": "a school program for children learning to whistle",
+              "kind": "narrow",
+              "why": "학교에서 배운다는 내용은 글의 뒷부분에만 나오는 세부이다."
+            },
+            {
+              "n": null,
+              "text": "how farmers keep their cows safe with whistles",
+              "kind": "borrowed",
+              "why": "소와 휘파람은 글에 나오지만, 소를 안전하게 지키는 방법을 설명하지는 않는다."
+            },
+            {
+              "n": null,
+              "text": "why islanders use whistles as simple warning signals",
+              "kind": "opposite",
+              "why": "글은 휘파람이 단순한 신호가 아니라 진짜 말을 전한다고 설명한다."
+            },
+            {
+              "n": null,
+              "text": "the benefits of teaching children Spanish on an island",
+              "kind": "absent",
+              "why": "스페인어를 가르치면 좋은 점은 글에 나오지 않는다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": [
+            "The islanders change the sounds of Spanish into whistles.",
+            "These whistles go far.",
+            "Whistles also carry real words."
+          ],
+          "explanation": "섬사람들은 스페인어의 소리를 휘파람으로 바꾼다고 했다. 이어서 These whistles go far와 Whistles also carry real words라고 하며 두 가지 특징을 든다. 이 둘을 묶으면 말을 휘파람으로 멀리 보내는 방법이 글의 주제가 된다.",
+          "level": 3,
+          "levelReason": "멀리 간다는 특징과 진짜 말을 전한다는 특징을 묶어야 하고, 오답이 본문 낱말을 빌려 쓴다.",
+          "skills": [
+            "글의 주제 찾기",
+            "세부와 중심 내용 구별하기",
+            "바꿔 말한 표현 알아보기"
+          ]
+        },
+        {
+          "q": 2,
+          "fill": "practice",
+          "correct": "to do something many times to get better at it",
+          "distractors": [
+            {
+              "n": null,
+              "text": "to work as a doctor or a lawyer",
+              "kind": "borrowed",
+              "why": "practice의 다른 뜻이지만, 학교에서 소리를 익히는 아이들에게는 맞지 않는다."
+            },
+            {
+              "n": null,
+              "text": "to help other people learn a new skill",
+              "kind": "reversed",
+              "why": "teach의 풀이인데, 글의 아이들은 가르치는 쪽이 아니라 배우는 쪽이다."
+            },
+            {
+              "n": null,
+              "text": "to sing, dance, or act in front of people",
+              "kind": "absent",
+              "why": "perform의 풀이이며, 아이들이 사람들 앞에서 공연한다는 내용은 없다."
+            },
+            {
+              "n": null,
+              "text": "to make something ready before you need it",
+              "kind": "absent",
+              "why": "prepare의 풀이이며, 무엇을 미리 준비해 둔다는 내용은 글에 없다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": [
+            "Today, children enjoy learning the language at school.",
+            "They practice the sounds again and again."
+          ],
+          "explanation": "아이들은 학교에서 휘파람 언어를 배우고 있고, 밑줄 친 말 뒤에 again and again이 이어진다. 배우는 사람이 소리를 여러 번 되풀이하는 것이므로 더 잘하려고 여러 번 한다는 풀이가 맞다. 의사나 변호사로 일한다는 뜻도 있지만 이 글에는 맞지 않는다.",
+          "level": 3,
+          "levelReason": "한 낱말의 다른 뜻과 가까운 낱말의 풀이가 섞여 있어 앞뒤 문맥을 함께 보아야 한다.",
+          "skills": [
+            "문맥으로 낱말 뜻 알기",
+            "영영풀이 이해하기",
+            "여러 뜻을 가진 낱말 구별하기"
+          ]
+        },
+        {
+          "q": 3,
+          "fill": null,
+          "correct": null,
+          "distractors": [
+            {
+              "n": 1,
+              "text": null,
+              "kind": "fits",
+              "why": "주어 Hugo가 3인칭 단수이고 평소 하는 일을 말하므로 takes가 맞다."
+            },
+            {
+              "n": 3,
+              "text": null,
+              "kind": "fits",
+              "why": "목소리가 작아지는 일이 빠르게 일어난다는 뜻으로 gets quiet를 꾸미므로 부사 quickly가 맞다."
+            },
+            {
+              "n": 4,
+              "text": null,
+              "kind": "fits",
+              "why": "조동사 can 뒤에는 동사원형이 오므로 travel이 맞다."
+            },
+            {
+              "n": 5,
+              "text": null,
+              "kind": "fits",
+              "why": "enjoy는 동명사를 목적어로 쓰므로 learning이 맞다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": [
+            "He put two fingers in his mouth and asked her a question."
+          ],
+          "explanation": "asked 뒤에 질문을 받는 사람과 a question이 차례로 온다. 수여동사가 사람과 사물을 이 차례로 쓸 때는 사람 앞에 전치사를 쓰지 않는다. 따라서 to her를 her로 고쳐 asked her a question으로 써야 한다.",
+          "level": 4,
+          "levelReason": "동사 뒤에 목적어 두 개가 이어지는 문장 구조를 보아야 전치사가 잘못 들어간 것을 알 수 있다.",
+          "skills": [
+            "수여동사의 목적어 어순",
+            "주어와 동사의 수 일치",
+            "조동사 뒤의 동사원형",
+            "동명사를 목적어로 쓰는 동사"
+          ]
+        },
+        {
+          "q": 4,
+          "fill": null,
+          "correct": "What was Nadia doing across the valley?",
+          "distractors": [
+            {
+              "n": null,
+              "text": "Why didn't Hugo walk to Nadia?",
+              "kind": "fits",
+              "why": "The road was long, so he did not walk에서 길이 멀었기 때문임을 알 수 있다."
+            },
+            {
+              "n": null,
+              "text": "Where was Hugo's cow?",
+              "kind": "fits",
+              "why": "Nadia의 대답 By the flat rock에서 평평한 바위 옆임을 알 수 있다."
+            },
+            {
+              "n": null,
+              "text": "How far can a whistle travel?",
+              "kind": "fits",
+              "why": "a whistle can travel about three kilometers에서 약 3킬로미터임을 알 수 있다."
+            },
+            {
+              "n": null,
+              "text": "What do children do after they listen to whistles?",
+              "kind": "fits",
+              "why": "They listen to whistles and say them in Spanish에서 스페인어로 말한다는 것을 알 수 있다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": [
+            "One day, he saw Nadia across a deep valley.",
+            "The road was long, so he did not walk."
+          ],
+          "explanation": "글에는 Hugo가 골짜기 건너편의 Nadia를 보았다는 말만 있다. Nadia가 그곳에서 무엇을 하고 있었는지는 나오지 않는다. 걸어가지 않은 까닭, 소가 있는 곳, 휘파람이 가는 거리, 아이들이 휘파람을 듣고 하는 일은 모두 글에 답이 있다.",
+          "level": 2,
+          "levelReason": "답이 있는 물음의 근거가 저마다 한 문장에 드러나 있어 글과 하나씩 맞추어 보면 풀린다.",
+          "skills": [
+            "세부 내용 확인하기",
+            "의문사의 뜻 알기",
+            "글에 없는 정보 가려내기"
+          ]
+        },
+        {
+          "q": 5,
+          "fill": null,
+          "correct": null,
+          "distractors": [],
+          "refers": null,
+          "summary": null,
+          "open": {
+            "conditions": [
+              {
+                "kind": "include",
+                "text": "a, a, whistle, can, bring, faraway, friend, real, word를 쓰되 필요하면 어형을 바꿀 것"
+              },
+              {
+                "kind": "words",
+                "text": "9낱말로 쓸 것"
+              },
+              {
+                "kind": "grammar",
+                "text": "수여동사 뒤에 목적어 두 개를 이어서 쓸 것"
+              }
+            ],
+            "answers": ["A whistle can bring a faraway friend real words"],
+            "accepted": [["A whistle can bring a faraway friend real words."]],
+            "criteria": [
+              {
+                "what": "수여동사 bring 뒤에 a faraway friend와 real words를 차례에 맞게 썼다",
+                "share": 50
+              },
+              {
+                "what": "주어 A whistle과 can bring을 바르게 썼다",
+                "share": 30
+              },
+              {
+                "what": "word를 복수형 words로 바꾸고 9낱말로 썼다",
+                "share": 20
+              }
+            ]
+          },
+          "evidence": ["A whistle can bring a faraway friend real words"],
+          "explanation": "주어 A whistle 뒤에 ‘전해 줄 수 있다’를 can bring으로 쓴다. bring은 수여동사이므로 ‘친구에게’인 a faraway friend를 먼저, ‘진짜 말을’인 real words를 그다음에 쓴다. word는 앞에 a를 더 쓸 수 없으므로 복수형 words로 바꾼다.",
+          "level": 4,
+          "levelReason": "목적어 두 개의 차례를 맞추면서 조동사의 자리와 명사의 복수형까지 스스로 정해야 한다.",
+          "skills": [
+            "수여동사로 문장 쓰기",
+            "조동사 can 쓰기",
+            "명사의 복수형 쓰기"
+          ]
+        }
+      ]
+    },
+    "figure": null
+  },
+  {
+    "schemaVersion": 1,
+    "engine": "passage",
+    "title": "여름밤 숲길에서 손전등이 꺼져 겁먹은 소년이 반딧불이 떼를 만나는 일",
+    "slot": {
+      "id": "중1-2-27",
+      "grade": "중1",
+      "grouping": "pool",
+      "textType": "narrative",
+      "field": null,
+      "theme": "nature",
+      "targetWords": ["air", "fix", "road", "hardly", "wet", "shoulder"],
+      "targetPhrases": ["look at"],
+      "grammarTopic": "형용사, 부사",
+      "questions": [
+        {
+          "q": 1,
+          "type": "unanswerable",
+          "level": "high",
+          "answer": 4
+        },
+        {
+          "q": 2,
+          "type": "detail",
+          "level": "low",
+          "answer": 3
+        },
+        {
+          "q": 3,
+          "type": "definition",
+          "level": "high",
+          "answer": 2
+        },
+        {
+          "q": 4,
+          "type": "vocabulary",
+          "level": "high",
+          "answer": 1
+        },
+        {
+          "q": 5,
+          "type": "word_form",
+          "level": "low",
+          "answer": 0
+        }
+      ]
+    },
+    "draft": {
+      "id": "중1-2-27",
+      "texts": [
+        {
+          "label": null,
+          "marked": "One summer night, Ravi and his grandmother walked [[5.w1|(slow)|slowly]] along a forest road. The air was warm and wet. She had a basket, and he had a flashlight. Suddenly, the flashlight went off. There was no moon, so Ravi could [[4.1|clearly|hardly]] see his shoes. He pushed the button three times.\n\"I can't [[3.u|fix|fix]] it!\" he said. He was scared.\nThen a tiny light blinked in the grass. Soon there were about twenty.\n\"Fireflies!\" Grandma said. \"They blink because they want a partner. Their light is [[4.2|weak|weak]], so we see it [[5.w2|(good)|better]] in a [[4.3|dark|dark]] forest than on a bright street.\"\nJust then, the flashlight came on again by itself. Now the fireflies were [[4.4|hard|hard]] to see. Ravi looked at the flashlight and turned it off. He [[5.w3|(sit)|sat]] down [[4.5|quietly|quietly]] and put his head on Grandma's shoulder."
+        }
+      ],
+      "chart": null,
+      "notes": [
+        {
+          "word": "flashlight",
+          "ko": "손전등"
+        },
+        {
+          "word": "blink",
+          "ko": "(빛이) 깜박이다"
+        },
+        {
+          "word": "firefly",
+          "ko": "반딧불이"
+        }
+      ],
+      "translation": [
+        {
+          "en": "One summer night, Ravi and his grandmother walked slowly along a forest road.",
+          "ko": "어느 여름밤, Ravi와 할머니는 숲길을 따라 천천히 걸었다."
+        },
+        {
+          "en": "The air was warm and wet.",
+          "ko": "공기는 따뜻하고 축축했다."
+        },
+        {
+          "en": "She had a basket, and he had a flashlight.",
+          "ko": "할머니는 바구니를, Ravi는 손전등을 들고 있었다."
+        },
+        {
+          "en": "Suddenly, the flashlight went off.",
+          "ko": "갑자기 손전등이 꺼졌다."
+        },
+        {
+          "en": "There was no moon, so Ravi could hardly see his shoes.",
+          "ko": "달이 없어서 Ravi는 자기 신발도 거의 볼 수 없었다."
+        },
+        {
+          "en": "He pushed the button three times.",
+          "ko": "그는 버튼을 세 번 눌렀다."
+        },
+        {
+          "en": "\"I can't fix it!\" he said.",
+          "ko": "“못 고치겠어요!” 그가 말했다."
+        },
+        {
+          "en": "He was scared.",
+          "ko": "그는 겁이 났다."
+        },
+        {
+          "en": "Then a tiny light blinked in the grass.",
+          "ko": "그때 풀숲에서 아주 작은 빛 하나가 깜박였다."
+        },
+        {
+          "en": "Soon there were about twenty.",
+          "ko": "곧 빛은 스무 개쯤이 되었다."
+        },
+        {
+          "en": "\"Fireflies!\" Grandma said.",
+          "ko": "“반딧불이구나!” 할머니가 말했다."
+        },
+        {
+          "en": "\"They blink because they want a partner.",
+          "ko": "“반딧불이는 짝을 원해서 빛을 깜박인단다."
+        },
+        {
+          "en": "Their light is weak, so we see it better in a dark forest than on a bright street.\"",
+          "ko": "그 빛은 약해서 밝은 거리보다 어두운 숲에서 더 잘 보이지.”"
+        },
+        {
+          "en": "Just then, the flashlight came on again by itself.",
+          "ko": "바로 그때, 손전등이 저절로 다시 켜졌다."
+        },
+        {
+          "en": "Now the fireflies were hard to see.",
+          "ko": "이제 반딧불이는 보기 어려웠다."
+        },
+        {
+          "en": "Ravi looked at the flashlight and turned it off.",
+          "ko": "Ravi는 손전등을 바라보더니 그것을 껐다."
+        },
+        {
+          "en": "He sat down quietly and put his head on Grandma's shoulder.",
+          "ko": "그는 조용히 앉아 할머니의 어깨에 머리를 기댔다."
+        }
+      ],
+      "glossary": [
+        {
+          "word": "air",
+          "ko": "공기"
+        },
+        {
+          "word": "wet",
+          "ko": "축축한, 젖은"
+        },
+        {
+          "word": "road",
+          "ko": "길, 도로"
+        },
+        {
+          "word": "hardly",
+          "ko": "거의 ~ 않다"
+        },
+        {
+          "word": "fix",
+          "ko": "고치다"
+        },
+        {
+          "word": "shoulder",
+          "ko": "어깨"
+        },
+        {
+          "word": "look at",
+          "ko": "~을 보다"
+        },
+        {
+          "word": "flashlight",
+          "ko": "손전등"
+        },
+        {
+          "word": "go off",
+          "ko": "(불이) 꺼지다"
+        },
+        {
+          "word": "scared",
+          "ko": "겁먹은"
+        },
+        {
+          "word": "tiny",
+          "ko": "아주 작은"
+        },
+        {
+          "word": "blink",
+          "ko": "(빛이) 깜박이다"
+        },
+        {
+          "word": "firefly",
+          "ko": "반딧불이"
+        },
+        {
+          "word": "partner",
+          "ko": "짝"
+        },
+        {
+          "word": "weak",
+          "ko": "(빛이) 약한"
+        },
+        {
+          "word": "by itself",
+          "ko": "저절로"
+        }
+      ],
+      "structures": [
+        {
+          "en": "There was no moon, so Ravi could hardly see his shoes.",
+          "ko": "hardly는 ‘거의 ~ 않다’라는 뜻의 부사로, could와 동사원형 사이에 쓰인다."
+        },
+        {
+          "en": "we see it better in a dark forest than on a bright street",
+          "ko": "better ~ than …은 ‘…보다 더 잘 ~’이라는 뜻으로 두 장소를 견준다."
+        }
+      ],
+      "keywords": ["firefly", "flashlight", "forest", "night"],
+      "claims": [
+        "반딧불이는 짝을 찾으려고 빛을 깜박인다.",
+        "반딧불이의 빛은 약해서 밝은 곳보다 어두운 곳에서 더 잘 보인다."
+      ],
+      "questions": [
+        {
+          "q": 1,
+          "fill": null,
+          "correct": "What did Grandma carry in her basket?",
+          "distractors": [
+            {
+              "n": null,
+              "text": "How did Ravi feel without his light?",
+              "kind": "fits",
+              "why": "손전등이 꺼진 뒤의 마음이 ‘He was scared.’에 나온다."
+            },
+            {
+              "n": null,
+              "text": "Where did Ravi see the first small light?",
+              "kind": "fits",
+              "why": "‘a tiny light blinked in the grass’에서 풀숲이라고 답할 수 있다."
+            },
+            {
+              "n": null,
+              "text": "Why do fireflies make light at night?",
+              "kind": "fits",
+              "why": "할머니의 말 ‘because they want a partner’가 답이다."
+            },
+            {
+              "n": null,
+              "text": "What did Ravi do with his flashlight at the end?",
+              "kind": "fits",
+              "why": "‘turned it off’에서 스스로 껐다고 답할 수 있다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": ["They blink because they want a partner."],
+          "explanation": "할머니의 바구니는 ‘She had a basket’에만 나오고, 그 안에 무엇이 있었는지는 글에 없다. 반면 Ravi의 마음은 ‘scared’, 첫 빛이 보인 곳은 ‘in the grass’, 반딧불이가 빛을 내는 까닭은 ‘because they want a partner’, 손전등을 어떻게 했는지는 ‘turned it off’에서 답을 찾을 수 있다.",
+          "level": 4,
+          "levelReason": "다섯 물음이 모두 글에 나온 사람과 물건을 다루어, 바구니가 나온다는 사실과 그 속이 나온다는 사실을 구별하며 글 전체를 확인해야 한다.",
+          "skills": [
+            "세부 정보 찾기",
+            "글에 없는 정보 가려내기",
+            "의문사의 뜻 알기"
+          ]
+        },
+        {
+          "q": 2,
+          "fill": null,
+          "correct": "Ravi는 손전등의 버튼을 두 번 눌렀다.",
+          "distractors": [
+            {
+              "n": null,
+              "text": "Ravi와 할머니는 여름밤에 숲길을 걸었다.",
+              "kind": "fits",
+              "why": "첫 문장의 ‘One summer night’와 ‘along a forest road’와 일치한다."
+            },
+            {
+              "n": null,
+              "text": "그날 밤 공기는 따뜻하고 축축했다.",
+              "kind": "fits",
+              "why": "‘The air was warm and wet.’와 일치한다."
+            },
+            {
+              "n": null,
+              "text": "꺼졌던 손전등은 저절로 다시 켜졌다.",
+              "kind": "fits",
+              "why": "‘the flashlight came on again by itself’와 일치한다."
+            },
+            {
+              "n": null,
+              "text": "Ravi는 할머니의 어깨에 머리를 기댔다.",
+              "kind": "fits",
+              "why": "‘put his head on Grandma's shoulder’와 일치한다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": ["He pushed the button three times."],
+          "explanation": "‘He pushed the button three times.’에서 Ravi가 버튼을 세 번 눌렀다고 했으므로, 두 번 눌렀다는 내용은 글과 다르다. 손전등이 저절로 켜졌다는 내용은 ‘by itself’에서 확인할 수 있다.",
+          "level": 1,
+          "levelReason": "근거가 짧은 한 문장에 그대로 있어 횟수를 나타내는 말만 확인하면 된다.",
+          "skills": ["세부 내용 확인하기", "횟수를 나타내는 표현 알기"]
+        },
+        {
+          "q": 3,
+          "fill": "fix",
+          "correct": "to make a broken thing work again",
+          "distractors": [
+            {
+              "n": null,
+              "text": "to join one thing tightly to another",
+              "kind": "borrowed",
+              "why": "fix의 다른 뜻인 ‘고정하다’의 풀이로, 꺼진 손전등을 두고 한 말에는 맞지 않는다."
+            },
+            {
+              "n": null,
+              "text": "to look at something carefully for problems",
+              "kind": "partial",
+              "why": "문제를 찾으려고 살펴본다는 check의 풀이로, 다시 작동하게 한다는 뜻이 빠져 있다."
+            },
+            {
+              "n": null,
+              "text": "to use a new thing for an old one",
+              "kind": "absent",
+              "why": "새것으로 바꾼다는 replace의 풀이로, 글에는 새 손전등 이야기가 없다."
+            },
+            {
+              "n": null,
+              "text": "to stop a light or a machine",
+              "kind": "opposite",
+              "why": "불이나 기계를 끈다는 turn off의 풀이로, 불을 다시 켜려는 상황과 반대이다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": [
+            "Suddenly, the flashlight went off.",
+            "He pushed the button three times."
+          ],
+          "explanation": "손전등이 갑자기 꺼지자(‘went off’) Ravi는 버튼을 세 번 눌러 불을 다시 켜 보려 했다. 그래도 되지 않아 ‘I can't fix it!’이라고 말했으므로, 여기서 fix는 고장 난 것을 다시 작동하게 한다는 뜻이다. ‘단단히 붙이다’도 fix의 뜻이지만 이 장면에는 맞지 않는다.",
+          "level": 4,
+          "levelReason": "같은 낱말의 다른 뜻과 손전등에 어울리는 다른 동작의 풀이가 섞여 있어 앞뒤 상황으로 뜻을 가려야 한다.",
+          "skills": [
+            "문맥으로 낱말 뜻 알기",
+            "여러 뜻을 가진 낱말 구별하기",
+            "영영풀이 이해하기"
+          ]
+        },
+        {
+          "q": 4,
+          "fill": null,
+          "correct": null,
+          "distractors": [
+            {
+              "n": 2,
+              "text": null,
+              "kind": "fits",
+              "why": "밝은 거리에서는 잘 보이지 않는 빛이므로 약하다는 weak가 알맞다."
+            },
+            {
+              "n": 3,
+              "text": null,
+              "kind": "fits",
+              "why": "‘a bright street’와 견주어 약한 빛이 더 잘 보이는 곳이므로 dark가 알맞다."
+            },
+            {
+              "n": 4,
+              "text": null,
+              "kind": "fits",
+              "why": "손전등이 켜져 둘레가 밝아지면 약한 빛은 잘 보이지 않으므로 hard가 알맞다."
+            },
+            {
+              "n": 5,
+              "text": null,
+              "kind": "fits",
+              "why": "스스로 불을 끄고 앉아 할머니에게 머리를 기대는 모습이므로 quietly가 알맞다."
+            }
+          ],
+          "refers": null,
+          "summary": null,
+          "open": null,
+          "evidence": [
+            "Suddenly, the flashlight went off.",
+            "There was no moon, so Ravi could hardly see his shoes."
+          ],
+          "explanation": "손전등이 꺼졌고 ‘There was no moon’이라고 했으니 둘레는 아주 어둡다. 그 결과를 so로 이었으므로 신발이 또렷이 보였다는 clearly는 흐름과 반대이고, ‘거의 ~ 않다’라는 뜻의 hardly가 와야 한다. 반딧불이의 빛은 약해서 손전등이 켜지면 보기 어려우므로 weak와 hard는 알맞다.",
+          "level": 4,
+          "levelReason": "빛의 세기와 둘레의 밝기가 어떻게 이어지는지 글 전체에서 따져야 다섯 낱말이 맞는지 판단할 수 있다.",
+          "skills": [
+            "문맥에 맞는 낱말 판단하기",
+            "원인과 결과 파악하기",
+            "반대되는 낱말 구별하기"
+          ]
+        },
+        {
+          "q": 5,
+          "fill": null,
+          "correct": null,
+          "distractors": [],
+          "refers": null,
+          "summary": null,
+          "open": {
+            "conditions": [
+              {
+                "kind": "form",
+                "text": "괄호 안의 낱말을 알맞은 꼴로 바꾸어 글에 나온 차례대로 쓸 것"
+              },
+              {
+                "kind": "words",
+                "text": "각각 한 낱말로 쓸 것"
+              }
+            ],
+            "answers": ["slowly", "better", "sat"],
+            "accepted": [[], [], []],
+            "criteria": [
+              {
+                "what": "slow를 부사 slowly로 바르게 고쳤다",
+                "share": 33
+              },
+              {
+                "what": "good을 비교급 better로 바르게 고쳤다",
+                "share": 33
+              },
+              {
+                "what": "sit을 과거형 sat으로 바르게 고쳤다",
+                "share": 34
+              }
+            ]
+          },
+          "evidence": [
+            "One summer night, Ravi and his grandmother walked slowly along a forest road.",
+            "Their light is weak, so we see it better in a dark forest than on a bright street.",
+            "He sat down quietly and put his head on Grandma's shoulder."
+          ],
+          "explanation": "slow는 동사 walked를 꾸미므로 부사 slowly로 쓴다. good은 뒤에 than이 있어 두 곳을 견주므로 비교급 better로 쓴다. sit은 지난 일을 말하는 이야기 속의 동작이므로 과거형 sat으로 쓴다.",
+          "level": 2,
+          "levelReason": "각 문장 안의 walked, than, 과거 시제의 흐름이 단서가 되지만 better와 sat은 불규칙하게 바뀌는 꼴을 알아야 한다.",
+          "skills": [
+            "형용사를 부사로 바꾸기",
+            "불규칙 비교급 쓰기",
+            "불규칙 동사의 과거형 쓰기"
+          ]
+        }
+      ]
+    },
+    "figure": null
+  }
+]
