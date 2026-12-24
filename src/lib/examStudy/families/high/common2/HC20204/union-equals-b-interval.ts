@@ -74,7 +74,8 @@ export const unionEqualsBInterval = spec<Args>({
   why: "A∪B=B 를 포함 관계로 바꾸고, 문자에 따라 A 가 공집합이 되는 경우를 따로 세어야 하며, 공집합이 아닐 때는 두 끝을 모두 견주어야 한다.",
   concepts: [4, 7],
   pre: ["h1-02-26-c1"],
-  bundle: "I",
+  // 설계 6절: 묶음 I 가 다섯이라 넘는다 — 이 유형은 «A∪B=B 를 A⊂B 로 바꾸기»가 더해져 따로 센다(A2 의 «L⊂»와 같다).
+  bundle: "I⊂",
   signed: true,
   prompt:
     "두 집합 $A=\\{x\\mid a\\le x\\le @a+@\\}$, $B=\\{x\\mid x^2+@x+@\\le 0\\}$에 대하여 $A\\cup B=B$가 되도록 하는 자연수 $a$의 개수를 구하시오.",

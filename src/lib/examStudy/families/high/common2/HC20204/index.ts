@@ -10,6 +10,7 @@ import { countXSize } from "./count-x-size";
 import { disjointAbs } from "./disjoint-abs";
 import { disjointByCommonRoot } from "./disjoint-by-common-root";
 import { disjointInterval } from "./disjoint-interval";
+import { disjointRootLocation } from "./disjoint-root-location";
 import { disjointPick } from "./disjoint-pick";
 import { intersectionCountX } from "./intersection-count-x";
 import { intersectionEqualsA } from "./intersection-equals-a";
@@ -18,11 +19,16 @@ import { intersectionGivenLetter } from "./intersection-given-letter";
 import { intersectionSum } from "./intersection-sum";
 import { intersectionTwoCases } from "./intersection-two-cases";
 import { nonemptyInteger } from "./nonempty-integer";
+import { opsTwoQuadratics } from "./ops-two-quadratics";
+import { pairsUnionIntersection } from "./pairs-union-intersection";
 import { quadraticSetsIntersection } from "./quadratic-sets-intersection";
 import { quadraticSetsUnion } from "./quadratic-sets-union";
 import { recoverFromOps } from "./recover-from-ops";
+import { recoverOpsCases } from "./recover-ops-cases";
 import { threeSetRoster } from "./three-set-roster";
 import { threeSetsLetters } from "./three-sets-letters";
+import { twoIntegersInIntersection } from "./two-integers-in-intersection";
+import { unionSizeByLetter } from "./union-size-by-letter";
 import { unionCountX } from "./union-count-x";
 import { unionEqualsBInterval } from "./union-equals-b-interval";
 import { unionGivenLetters } from "./union-given-letters";
@@ -58,5 +64,11 @@ export const lesson: HighLessonSpecs = {
     countXSize,
     nonemptyInteger,
     disjointByCommonRoot,
+    recoverOpsCases,
+    disjointRootLocation,
+    pairsUnionIntersection,
+    twoIntegersInIntersection,
+    unionSizeByLetter,
+    opsTwoQuadratics,
   ],
 };
