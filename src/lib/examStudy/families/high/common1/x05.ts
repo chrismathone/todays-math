@@ -20,6 +20,7 @@ import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { division, frac, remainders } from "./same";
 import { x05Extra } from "./x05extra";
+import { x05Second } from "./x05second";
 import { reviewedOnly } from "./x05reviewed";
 
 const X = P.v("x");
@@ -783,4 +784,5 @@ export const x05: HighExpansion = reviewedOnly({
     "remainder-of-a-power": (_r: string, m: number) => [`rp:${(m / 2) % 4}`],
   },
   extra: x05Extra,
+  second: x05Second,
 });
