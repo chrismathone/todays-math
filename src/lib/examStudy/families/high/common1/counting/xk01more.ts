@@ -478,9 +478,15 @@ function makeAbs(form: number, n: number): HighCase {
   const word = odd ? "홀수" : "짝수";
   const picked = range(1, n).filter((t) => t % 2 === odd);
   const E = picked.reduce((s, t) => s + 4 * t, 0);
-  const wrongTop = n + 3;
+  // 보기로 드는 s는 실제로 더하는 가장 큰 s(짝수 틀의 짝수 n이면 n 그대로).
+  const sTop = picked[picked.length - 1];
+  const wrongTop = sTop + 3;
   const wrongE = picked.reduce((s, t) => s + t + 3, 0);
-  const byX = range(0, n).map((x) => range(-(n - x), n - x).filter((y) => Math.abs(x + y) % 2 === odd).length);
+  const all = range(0, n).map((x) => range(-(n - x), n - x).filter((y) => Math.abs(x + y) % 2 === odd).length);
+  // |x| = n이면 y = 0뿐이라 x + y = n의 홀짝이 맞지 않으면 없다 — 0을 더하지 않고 따로 밝힌다.
+  const top = all[n] === 0 ? n - 1 : n;
+  const byX = all.slice(0, top + 1);
+  const none = top < n ? `$|x|=${n}$이면 $y=0$뿐이고 $x+y$가 ${word}가 아니므로 없고, ` : "";
   const sum = picked.map((t) => `4\\times ${t}`).join("+");
   return {
     branch: ABS_BRANCH[form],
@@ -490,15 +496,15 @@ function makeAbs(form: number, n: number): HighCase {
     steps: twoRows(
       `$x+y$와 $|x|+|y|$는 $x$, $y$의 부호를 바꾸어도 홀짝이 같으므로, $|x|+|y|=s$($s=0, 1, \\cdots, ${n}$)인 점을 $s$마다 세고 $s$가 ${word}인 것만 더한다.`,
       row(
-        `$s\\ge 1$일 때 $|x|+|y|=s$인 점은 $x=0$이면 $y=\\pm s$의 $2$개, $y=0$이면 $x=\\pm s$의 $2$개, $x$, $y$가 모두 $0$이 아니면 $|x|=1, \\cdots, s-1$마다 부호가 네 가지여서 $4(s-1)$개이므로 모두 $4s$개이다. 예를 들어 $s=${n}$이면 $${4 * n}$개이다.`,
+        `$s\\ge 1$일 때 $|x|+|y|=s$인 점은 $x=0$이면 $y=\\pm s$의 $2$개, $y=0$이면 $x=\\pm s$의 $2$개, $x$, $y$가 모두 $0$이 아니면 $|x|=1, \\cdots, s-1$마다 부호가 네 가지여서 $4(s-1)$개이므로 모두 $4s$개이다. 예를 들어 $s=${sTop}$이면 $${4 * sTop}$개이다.`,
         `$|x|+|y|=s$인 점을 세었으나 부호나 좌표축 위의 점을 바르게 반영하지 못했다.`,
         // 검토(HC10301w 202 · 206 · 209): x의 값마다 세는 풀이에는 «4s개»가 나오지 않는다.
         startOf(
           `$|x|=t$로 놓아 $t=0$이나 $t=s$이면 $2$개씩, $0<t<s$이면 $4$개씩으로 $4s$개를 얻거나, $x$의 값마다 $x+y$가 ${word}인 $y$를 바로 세기로 했다.`,
-          4 * n,
+          4 * sTop,
         ),
-        [`$x$, $y$가 모두 $0$이 아닌 점에서 부호를 생각하지 않아 $s$마다 $4+(s-1)=s+3$개로 세어 $s=${n}$이면 $${wrongTop}$개로 셌다.`, wrongTop],
-        4 * n,
+        [`$x$, $y$가 모두 $0$이 아닌 점에서 부호를 생각하지 않아 $s$마다 $4+(s-1)=s+3$개로 세어 $s=${sTop}$이면 $${wrongTop}$개로 셌다.`, wrongTop],
+        4 * sTop,
         (odd ? 0 : 1) + wrongE,
       ),
       odd ? `$s=0$인 원점은 $x+y=0$이 짝수이므로 들지 않고, $s$가 홀수인 경우만 더한다.` : `$s=0$이면 원점 $1$개이고, $s$가 짝수인 경우만 더한다.`,
@@ -506,7 +512,7 @@ function makeAbs(form: number, n: number): HighCase {
         ? row(
             `홀수인 $s$는 ${picked.map((t) => `$${t}$`).join(", ")}이므로 구하는 개수는 $${sum}=${v}$이다.`,
             `$s$가 홀수인 경우를 골랐으나 어느 한 값을 빠뜨렸거나 더하지 못했다.`,
-            [`$x$의 값마다 $x+y$가 홀수인 $y$를 세면 $|x|=0, 1, \\cdots, ${n}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
+            [`$x$의 값마다 $x+y$가 홀수인 $y$를 세면 ${none}$|x|=0, 1, \\cdots, ${top}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
             [`원점까지 더해 $1+${sum}=${v + 1}$${ro(v + 1)} 구했다.`, v + 1],
             v,
             v + 1,
@@ -514,7 +520,7 @@ function makeAbs(form: number, n: number): HighCase {
         : row(
             `짝수인 $s$는 $0$, ${picked.map((t) => `$${t}$`).join(", ")}이므로 구하는 개수는 $1+${sum}=${v}$이다.`,
             `$s$가 짝수인 경우를 골랐으나 원점이나 어느 한 값을 빠뜨렸거나 더하지 못했다.`,
-            [`$x$의 값마다 $x+y$가 짝수인 $y$를 세면 $|x|=0, 1, \\cdots, ${n}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
+            [`$x$의 값마다 $x+y$가 짝수인 $y$를 세면 ${none}$|x|=0, 1, \\cdots, ${top}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
             [`원점을 빠뜨려 $${sum}=${E}$${ro(E)} 구했다.`, E],
             v,
             E,
@@ -546,7 +552,9 @@ const absPairs = spec({
     // (이미 검토한 조건 가운데 공개 143과 같은 |x| + 2|y| ≤ 7, 그리고 |x| + |y| ≤ 4를 뺐다). 공개가 쓴 |x| + 2|y| ≤ 6도 피한다.
     test: (form, n) =>
       (form === 0 && ![6, 7, 9].includes(n) && "공개 유형과 판단이 같아 다섯까지") ||
-      (form === 1 && ![8, 9].includes(n) && "공개 유형과 판단이 같아 다섯까지"),
+      (form === 1 && ![8, 9].includes(n) && "공개 유형과 판단이 같아 다섯까지") ||
+      // 공통 변조 시험(2026-12-24): 홀수 틀에서 n이 홀수이면 n + 1 로 늘려도 짝수인 합만 더해져 답이 같다.
+      (form === 3 && n % 2 === 1 && "상한을 하나 늘려도 답이 같음"),
     twin: (form, n) => [`${form},${n}`, `v:${absValue(form, n)}`],
     audit: (form, n) => rubricFault(tryMake(() => makeAbs(form, n))),
     count: 10,
@@ -564,11 +572,14 @@ const absPairs = spec({
       ([x, y]: readonly number[]) => Math.abs(x) + Math.abs(y) <= N && Math.abs(x + y) % 2 === 1,
     ][form];
     const all = count(pts, ok);
+    // 홀수 틀은 실제로 더하는 가장 큰 홀수 s에서 |x| + |y| = s 인 점을 센다. 짝수 틀은 N 그대로 둔다 — 짝수 N에서
+    // N + 1로 바꾸면 홀수인 합만 더해져 답이 같으므로, 중간값이 N을 따라가야 변조 시험이 그것을 잡는다.
+    const top = form === 3 ? N - ((N - 1) % 2) : N;
     const first = [
       count(pts, ([x, y]) => ok([x, y]) && (x === 0 || y === 0)),
       count(pts, ([x, y]) => ok([x, y]) && y === 0),
-      count(pts, ([x, y]) => Math.abs(x) + Math.abs(y) === N),
-      count(pts, ([x, y]) => Math.abs(x) + Math.abs(y) === N),
+      count(pts, ([x, y]) => Math.abs(x) + Math.abs(y) === top),
+      count(pts, ([x, y]) => Math.abs(x) + Math.abs(y) === top),
     ][form];
     return res(all, [first], [all]);
   },

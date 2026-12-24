@@ -226,11 +226,11 @@ exports[`HC10301 확장 판 x1 > 고른 조건은 고정표와 같다(검토를 
   "reasoning-h1-0301-integer-pairs-absolute-inequality": [
     "{"form":2,"slots":["8"]} → $81$",
     "{"form":0,"slots":["7"]} → $113$",
-    "{"form":3,"slots":["9"]} → $100$",
+    "{"form":3,"slots":["6"]} → $36$",
     "{"form":1,"slots":["8"]} → $73$",
     "{"form":2,"slots":["4"]} → $25$",
     "{"form":0,"slots":["9"]} → $181$",
-    "{"form":3,"slots":["3"]} → $16$",
+    "{"form":3,"slots":["8"]} → $64$",
     "{"form":1,"slots":["9"]} → $91$",
     "{"form":2,"slots":["6"]} → $49$",
     "{"form":0,"slots":["6"]} → $85$",

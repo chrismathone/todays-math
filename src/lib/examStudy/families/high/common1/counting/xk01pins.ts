@@ -47,7 +47,8 @@ export const XK01_PINS: Readonly<Record<string, readonly (readonly unknown[])[]>
   // 82ed494de(둘째 묶음 검토 고침 뒤 재검토 통과)
   "painting-neighbouring-regions": [[2,4],[1,6],[2,5],[1,7]],
   "quadratic-coefficients-from-range": [[2,8],[1,6],[2,7],[1,8],[2,9],[1,9]],
-  "integer-pairs-absolute-inequality": [[2,8],[0,7],[3,9],[1,8],[2,4],[0,9],[3,3],[1,9],[2,6],[0,6]],
+  // 홀수 틀(3)의 [3,9] · [3,3] 은 상한을 하나 늘려도 답이 같아(n이 홀수) 짝수 n [3,6] · [3,8] 로 바꿨다 — 나머지 여덟은 그대로.
+  "integer-pairs-absolute-inequality": [[2,8],[0,7],[3,6],[1,8],[2,4],[0,9],[3,8],[1,9],[2,6],[0,6]],
   "distinct-terms-of-expansion": [[0,2,3,3,2,1],[1,2,2,3,0,5],[0,2,3,4,2,2],[1,3,2,1,0,3],[0,3,3,4,2,4],[1,2,2,1,0,3]],
   "coefficient-pairs-by-root-signs": [[2,6,4,3],[1,7,8,4],[2,2,7,6],[1,5,6,2],[2,6,5,4],[1,6,7,4],[2,4,3,2],[1,6,5,5]],
 };

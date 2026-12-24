@@ -34,6 +34,7 @@ import {
 } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { TAMPER_KEPT } from "./highExpansionTamperKept";
 
 const CHOICE_MARKS = ["①", "②", "③", "④", "⑤"];
 const span2 = (lo: number, hi: number) =>
@@ -281,7 +282,29 @@ describe("확장 문항", () => {
   it.each(lessons)("%s: 발문의 수나 부호를 바꾸면 답이나 중간값이 맞지 않는다", (lesson) => {
     const own = xDrafts.filter(({ f }) => f.high.lesson === lesson);
     expect(own.length).toBeGreaterThan(0);
-    expect(own.flatMap(({ f, items }) => mutations(f, items))).toEqual([]);
+    // 고치지 않는 변조는 예외 목록(highExpansionTamperKept.ts)과 줄마다 견준다 — 새로 통과한 줄도, 더는 안 나오는 줄도 빨갛다.
+    const got = own.flatMap(({ f, items }) => mutations(f, items).map((m) => `${f.id} ${m.split("\n")[0]}`));
+    const kept = Object.entries(TAMPER_KEPT)
+      .filter(([id]) => own.some(({ f }) => f.id === id))
+      .flatMap(([id, k]) => k.lines.map((l) => `${id} ${l}`));
+    const left = [...kept];
+    const fresh = got.filter((g) => {
+      const i = left.indexOf(g);
+      if (i < 0) return true;
+      left.splice(i, 1);
+      return false;
+    });
+    expect(fresh, "목록에 없는 변조가 통과함").toEqual([]);
+    expect(left, "목록에 있는데 더는 나오지 않음").toEqual([]);
+  });
+  it("변조 예외 목록은 줄마다 까닭이 있고 확장 유형의 이름만 쓴다", () => {
+    const ids = new Set(xDrafts.map(({ f }) => f.id));
+    for (const [id, k] of Object.entries(TAMPER_KEPT)) {
+      expect(ids.has(id), id).toBe(true);
+      expect(k.why.length, id).toBeGreaterThan(10);
+      expect(k.lines.length, id).toBeGreaterThan(0);
+      for (const l of k.lines) expect(l.startsWith("변조를 통과시킴: "), l).toBe(true);
+    }
   });
   it("발문이 공개한 문항 · 다른 확장 문항과 겹치지 않고, 수를 배수로 바꾼 것도 겹침으로 본다", () => {
     const seen = new Set<string>();
