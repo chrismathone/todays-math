@@ -59,6 +59,21 @@ function closeM3(n: number, s: number, k: number): number[] {
   return sorted(set);
 }
 const list = (xs: readonly number[]) => `$${xs.join("$, $")}$`;
+/**
+ * 기준 5 의 허용 풀이: (나)의 짝끼리 묶어 더한 식과 그 값(마감 검토 8 — 스스로 짝인 원소는 한 번만 더한다).
+ * 짝은 원소 x 와 N+1−x 이고 닫힌 집합에서 늘 함께 든다.
+ */
+export function pairedM3(n: number, s: number) {
+  const { all } = valuesM3(n, s);
+  const k = n + 1;
+  const self = all.includes(k / 2);
+  const pairs = all.filter((x) => 2 * x < k).length;
+  const value = k * pairs + (self ? k / 2 : 0);
+  const text = self
+    ? `(나)의 짝끼리 묶으면 짝마다 합이 $${k}$이고 $${k / 2}$는 스스로 짝이므로 한 번만 더해 $${k}\\times ${pairs}+${k / 2}=${value}$로 구해도 된다.`
+    : `(나)의 짝끼리 묶으면 짝마다 합이 $${k}$이므로 $${k}\\times ${pairs}=${value}$로 구해도 된다.`;
+  return { value, text };
+}
 
 export const closureTwoRules = spec<A>({
   key: "closure-two-rules",
@@ -103,7 +118,9 @@ export const closureTwoRules = spec<A>({
       const vs = Object.values(errors);
       return (
         (vs.some((x) => x === total) && "오류의 값이 정답과 같음") ||
-        (new Set(vs).size !== vs.length && "오류의 값이 서로 같음")
+        (new Set(vs).size !== vs.length && "오류의 값이 서로 같음") ||
+        // 마감 검토 8: 짝끼리 묶는 허용 풀이의 식이 정답과 같다
+        (pairedM3(n, s).value !== total && "짝으로 묶은 합이 정답과 다름")
       );
     },
     count: 10,
@@ -150,7 +167,7 @@ export const closureTwoRules = spec<A>({
         [
           `따라서 구하는 합은 $${sumTex(all)}=${total}$이다.`,
           `원소를 모두 더하는 식은 맞으나 계산이 틀렸다.`,
-          `(나)의 짝끼리 묶으면 짝마다 합이 $${k}$이므로 그렇게 더해도 된다.`,
+          pairedM3(n, s).text,
           `$${n}$ 이하의 자연수를 모두 원소로 보아 $1$부터 $${n}$까지 더했다(답 $${e.universe}$).`,
         ],
       ],

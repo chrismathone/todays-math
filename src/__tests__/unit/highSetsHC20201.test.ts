@@ -37,6 +37,7 @@ import {
   kindT2,
   quantityT2,
 } from "@/lib/examStudy/families/high/common2/HC20201/product-set-recover";
+import { valuesT1 } from "@/lib/examStudy/families/high/common2/HC20201/element-sum-two-quadratics";
 import { twinKeys } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 
@@ -127,6 +128,111 @@ describe("HC20201", () => {
         expect(quantityT2(cs.filter(([a]) => a !== -r)), `${m} −√m`).not.toBe(
           right,
         );
+    }
+  });
+
+  it("element-sum-two-quadratics: 오답마다 적힌 실수대로 집합을 처음부터 다시 만들어 센 값이다 · 두 확인 가운데 하나를 빠뜨리면 답이 달라진다(마감 검토 2 · 3)", () => {
+    const s = raw("element-sum-two-quadratics");
+    const all = usable(s) as [number, number][];
+    expect(all.length).toBeGreaterThan(0);
+    // a 는 분모 4 이하의 수 — 그 격자에서 «학생이 센 원소의 합»이 S 가 되는 a 를 모은다
+    const grid = Array.from({ length: 1601 }, (_, i) => (i - 800) / 4);
+    const near = (x: number, y: number) => Math.abs(x - y) < 1e-9;
+    const tot = (xs: number[]) => xs.reduce((u, v) => u + v, 0);
+    /** 실수 x²+px+a=0 의 근(같은 값은 한 번) */
+    const roots = (p: number, a: number) => {
+      const d = p * p - 4 * a;
+      if (d < -1e-12) return [];
+      if (Math.abs(d) < 1e-12) return [-p / 2];
+      return [(-p - Math.sqrt(d)) / 2, (-p + Math.sqrt(d)) / 2];
+    };
+    const isRoot = (p: number, a: number) => near(a * a + p * a + a, 0);
+    /** 잘못마다 학생이 센 원소의 합(undefined 는 그런 a 를 버림) */
+    const seen: Record<string, (p: number, a: number) => number | undefined> = {
+      right: (p, a) =>
+        tot([...new Set([...roots(p, a), a].map((v) => Math.round(v * 1e9)))]) /
+        1e9,
+      doubleTwo: (p, a) =>
+        roots(p, a).length === 1 ? a + 2 * roots(p, a)[0]! : seen.right!(p, a),
+      emptyBelow: (p, a) =>
+        roots(p, a).length === 0 ? undefined : seen.right!(p, a),
+      noDisc: (p, a) => a - p,
+      commonApart: (p, a) =>
+        roots(p, a).length === 2 ? a + tot(roots(p, a)) : seen.right!(p, a),
+      noDouble: (p, a) =>
+        roots(p, a).length === 1 ? undefined : seen.right!(p, a),
+      vietaSign: (p, a) =>
+        roots(p, a).length === 2
+          ? isRoot(p, a)
+            ? p
+            : a + p
+          : seen.right!(p, a),
+      // 판별식의 부호를 거꾸로: 실근이 둘이면 «근이 없다», 근이 없으면 «합이 −p 인 두 근»
+      discFlip: (p, a) => {
+        const n = roots(p, a).length;
+        if (n === 2) return a;
+        if (n === 0) return a - p;
+        return seen.right!(p, a);
+      },
+      rootProduct: (p, a) =>
+        roots(p, a).length === 2
+          ? isRoot(p, a)
+            ? a
+            : 2 * a
+          : seen.right!(p, a),
+    };
+    const solve = (rule: string, p: number, S: number) =>
+      grid.filter((a) => {
+        const v = seen[rule]!(p, a);
+        return v !== undefined && near(v, S);
+      });
+    for (const [p, S] of all) {
+      const right = solve("right", p, S);
+      const total = tot(right);
+      const pp = (p * p) / 4;
+      // 경우마다 구한 a 를 범위와 견주지 않은 답(경우의 식: D<0 은 a=S, D=0 은 a=p²/4, D>0 은 a=S+p,
+      // 공통인 근은 a=0, −p−1 — 공통인 근은 보았다)
+      const dbl = near(-p / 2, pp) ? pp : pp - p / 2;
+      const loose = new Set<number>([S]);
+      if (!(isRoot(p, S + p) && !near(S + p, S))) loose.add(S + p);
+      if (near(dbl, S)) loose.add(pp);
+      if (near(-p, S)) [0, -p - 1].forEach((a) => loose.add(a));
+      const sim: Record<string, number> = {
+        loose: tot([...loose]),
+        belowRange: tot([...new Set([...right, S])]),
+        genRange: tot([...new Set([...right, S + p])]),
+        genCommon: tot([...new Set([...right, S + p])]),
+        comAdd: tot([...new Set([...right, 0, -p - 1])]),
+      };
+      // 두 확인(판별식의 범위 · 공통인 근) 가운데 하나를 빠뜨리면 답이 달라진다
+      expect(
+        [sim.loose, tot(solve("commonApart", p, S))].some(
+          (v) => !near(v, total),
+        ),
+        `${p},${S}`,
+      ).toBe(true);
+      const { wrongs } = valuesT1(p, S);
+      expect(wrongs.length).toBe(4);
+      for (const [value, why, tag] of wrongs as unknown as [
+        number,
+        string,
+        string,
+      ][]) {
+        const again =
+          tag in sim
+            ? sim[tag]!
+            : (() => {
+                const got = solve(tag, p, S);
+                // 잘못대로 하면 맞는 a 가 없는 것은 오답이 아니다
+                expect(got.length, `${p},${S} ${why}`).toBeGreaterThan(0);
+                return tot(got);
+              })();
+        expect(
+          near(again, value),
+          `${p},${S} ${why}: ${again} ≠ ${value}`,
+        ).toBe(true);
+        expect(near(value, total), `${p},${S} ${why}`).toBe(false);
+      }
     }
   });
 

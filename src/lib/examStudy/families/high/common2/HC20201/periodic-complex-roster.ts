@@ -184,6 +184,31 @@ export function valuesM5(i: number) {
   );
   return { r, name, root, e, per, right, wrong };
 }
+/** 원소의 모임을 평행이동(실수만큼)과 부호를 지운 꼴로 — 같으면 같은 문항 */
+export function shapeM5(i: number): string {
+  const { per } = valuesM5(i);
+  const xs = [...new Map(per.map((v) => [key(v), v] as const)).values()];
+  const all = xs.reduce(cAdd, [0, 0] as C);
+  const mean: C = [all[0] / xs.length, all[1] / xs.length];
+  const of = (s: number) =>
+    xs
+      .map((v) => key([s * (v[0] - mean[0]), s * (v[1] - mean[1])]))
+      .sort()
+      .join(";");
+  return [of(1), of(-1)].sort()[0]!;
+}
+/** z²=z−1 로 n=1 의 값을 얻는 과정(마감 검토 1) */
+const DERIVE: Record<string, string> = {
+  invSq:
+    "$z^2=z-1$이므로 $z+\\dfrac{1}{z}=\\dfrac{z^2+1}{z}=\\dfrac{z}{z}=1$이고, $n=1$일 때의 값은 $1^2=1$이다.",
+  twiceSq:
+    "$z^2=z-1$이므로 $n=1$일 때 $z+z^2=2z-1$이고, $(2z-1)^2=4z^2-4z+1=4(z-1)-4z+1=-3$이다.",
+  twiceCube:
+    "$z^2=z-1$이므로 $n=1$일 때 $z+z^2=2z-1$이고, $(2z-1)^2=4z^2-4z+1=4(z-1)-4z+1=-3$이므로 $(2z-1)^3=-3(2z-1)=-6z+3$이다.",
+  diffCube: "$z^2=z-1$이므로 $n=1$일 때 $z-z^2=1$이고, 그 세제곱은 $1$이다.",
+  minusSq:
+    "$z^2=z-1$이므로 $z+\\dfrac{1}{z}=\\dfrac{z^2+1}{z}=1$이고, $n=1$일 때의 값은 $\\left(z-\\dfrac{1}{z}\\right)^2=\\left(z+\\dfrac{1}{z}\\right)^2-4=1-4=-3$이다.",
+};
 
 export const periodicComplexRoster = spec<A>({
   key: "periodic-complex-roster",
@@ -208,10 +233,12 @@ export const periodicComplexRoster = spec<A>({
     branch: "원소가 모두 실수 / 허수인 원소가 있음",
     load: "한 주기 여섯",
     each: () => ITEMS.map((_, i): A => [i]),
-    // 실수 셋이 쏠림 상한(count 의 절반)에 걸리지 않게 — 나오는 것은 다섯
+    // 쏠림 상한(count 의 절반)에 걸리지 않게 — 나오는 것은 셋
     count: 6,
-    twin: (i) => `${i}`,
-    same: (i) => [`periodic:${i}`],
+    // 마감 검토 1: 집합의 원소를 모두 같은 수만큼 옮기거나 부호를 바꾼 것은 같은 문항이다
+    // ((zⁿ+1/zⁿ)² 의 {1, 4} 와 (zⁿ−1/zⁿ)² 의 {−3, 0} · (zⁿ+z²ⁿ)³ 과 (zⁿ−z²ⁿ)³)
+    twin: (i) => shapeM5(i),
+    same: (i) => [`periodic:${shapeM5(i)}`],
     test: (i) => {
       const { right, wrong, per } = valuesM5(i);
       return (
@@ -223,7 +250,7 @@ export const periodicComplexRoster = spec<A>({
     },
   },
   make(i) {
-    const { r, root, e, per, right, wrong } = valuesM5(i);
+    const { r, name, root, e, per, right } = valuesM5(i);
     const tex = (x: C) => {
       const n = asInt(x);
       if (n !== undefined) return `${n}`;
@@ -251,6 +278,7 @@ export const periodicComplexRoster = spec<A>({
       answer: `$${right}$`,
       steps: [
         first,
+        ...(r === 2 ? [DERIVE[name]!] : []),
         `$n=${Array.from({ length: root.period }, (_, k) => k + 1).join(", ")}$일 때 $${ex}$의 값은 차례로 ${per.map((v) => `$${tex(v)}$`).join(", ")}이다.`,
         `같은 값은 한 원소이므로 $A$의 원소는 ${distinct.map((v) => `$${tex(v)}$`).join(", ")}이고, 모든 원소의 합은 $${right}$이다.`,
       ],

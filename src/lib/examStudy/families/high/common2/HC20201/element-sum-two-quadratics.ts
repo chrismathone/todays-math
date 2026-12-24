@@ -48,11 +48,11 @@ function sumFor(rule: Rule, p: number, a: number): number | undefined {
   }
   if (d < 0) return rule === "emptyBelow" ? undefined : a;
   const common = Math.abs(a * (a + p + 1)) < 1e-12;
-  // 두 근의 합 −p 를 p 로 잘못 쓴 잘못
-  const two = rule === "vietaSign" ? p : -p;
+  // 두 근의 합 −p 를 p 로 잘못 쓴 잘못 · rootProduct: 두 근의 합을 두 근의 곱 a 로 보았다 — 잘못은 공통인 근의
+  // 경우에도 그대로 이어진다(마감 검토 3: a 가 근이면 원소는 두 근뿐이라 합도 잘못 본 «두 근의 합»이다)
+  const two = rule === "vietaSign" ? p : rule === "rootProduct" ? a : -p;
   if (common && rule !== "commonApart") return two;
-  // rootProduct: 두 근의 합을 두 근의 곱 a 로 보았다
-  return a + (rule === "rootProduct" ? a : two);
+  return a + two;
 }
 /** 바른 규칙(또는 잘못)으로 합이 S 가 되는 a — 합은 a 에 대해 구간마다 일차라 후보는 몇 개뿐이다 */
 export function solveT1(rule: Rule, p: number, s: number): number[] {
@@ -115,9 +115,12 @@ export const branchT1 = (p: number, s: number) => {
 export function valuesT1(p: number, s: number) {
   const right = solveT1("right", p, s);
   const why = whyT1(p);
-  const wrongs = (Object.keys(why) as Exclude<Rule, "right">[]).map(
-    (r) => [sumOf(solveT1(r, p, s)), why[r]] as [number, string],
-  );
+  // 잘못대로 하면 맞는 a 가 없는 것은 오답이 되지 않는다(마감 검토 3 — 값이 없는 것을 0 으로 내지 않는다)
+  const wrongs = (Object.keys(why) as Exclude<Rule, "right">[])
+    .filter((r) => solveT1(r, p, s).length > 0)
+    .map(
+      (r) => [sumOf(solveT1(r, p, s)), why[r], r] as [number, string, string],
+    );
   const total = sumOf(right);
   const f = fateT1(p, s);
   // 판별식의 범위를 보지 않은 답 — 경우마다 구한 a 를 범위와 견주지 않고 모두 넣는다
@@ -126,10 +129,11 @@ export function valuesT1(p: number, s: number) {
   if (f.gen !== "common") loose.add(s + p);
   if (f.dbl === "live") loose.add(pp);
   if (f.com === "live") [0, -p - 1].forEach((a) => loose.add(a));
-  const over: [number, string][] = [
+  const over: [number, string, string][] = [
     [
       sumOf([...loose]),
       `경우마다 구한 $a$가 그 경우의 판별식의 범위에 드는지 보지 않고 모두 답에 넣었다.`,
+      "loose",
     ],
   ];
   const q4 = tex(pp);
@@ -137,24 +141,28 @@ export function valuesT1(p: number, s: number) {
     over.push([
       total + s,
       `$D<0$일 때 $a=${tex(s)}$가 $a>${q4}$의 범위에 드는지 보지 않았다.`,
+      "belowRange",
     ]);
   if (f.gen === "range")
     over.push([
       total + s + p,
       `$D>0$일 때 $a=${tex(s + p)}$가 $a<${q4}$의 범위에 드는지 보지 않았다.`,
+      "genRange",
     ]);
   if (f.gen === "common")
     over.push([
       total + s + p,
       `$a=${tex(s + p)}$일 때 $a$가 이차방정식의 근이라 원소가 둘인 것을 보지 않았다.`,
+      "genCommon",
     ]);
   if (f.com !== "live")
     over.push([
       total - p - 1,
       `$a$가 $x^2${p}x+a=0$의 근이 되는 $a=0$, $a=${-p - 1}$도 원소의 합을 따지지 않고 답에 넣었다.`,
+      "comAdd",
     ]);
   const seen = new Set([total]);
-  const fresh = (xs: [number, string][]) =>
+  const fresh = (xs: [number, string, string][]) =>
     xs.filter(([v]) => !seen.has(v) && !!seen.add(v));
   const all = [...fresh(over), ...fresh(wrongs)];
   // 정답보다 큰 오답을 몇 개 넣을지를 (p, S) 로 돌려 정답의 자리를 고루 둔다
@@ -210,14 +218,15 @@ export const elementSumTwoQuadratics = spec<A>({
       const b = branchT1(p, s);
       return (
         (!r.length && "답이 없음") ||
+        // 마감 검토 2: 판별식의 범위 · 공통인 근의 두 확인 가운데 적어도 하나를 빠뜨리면 답이 달라진다
         (v.loose === v.total &&
           v.apart === v.total &&
-          v.noDisc === v.total &&
-          "판별식과 공통인 근을 안 보아도 정답") ||
+          "판별식의 범위와 공통인 근을 안 보아도 정답") ||
         (b === "중근이 답" &&
           sumOf(solveT1("doubleTwo", p, s)) === v.total &&
           "중근을 두 원소로 세어도 정답") ||
-        ([0, s, -p, p].includes(v.total) && "답이 0 이거나 발문의 수") ||
+        // 답이 주어진 합 S 와 같은 것은 둔다 — 공통인 근을 버리는 갈래(마감 검토 2 의 (4, 7))는 늘 그렇다
+        ([0, -p, p].includes(v.total) && "답이 0 이거나 발문의 수") ||
         // 주어진 합을 하나 바꾸어도 답이 같으면 발문의 수가 답을 가르지 않는다(변조 시험)
         ([s - 1, s + 1].some(
           (t) => sumOf(solveT1("right", p, t)) === v.total,
