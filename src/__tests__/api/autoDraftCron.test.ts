@@ -53,12 +53,16 @@ const DAY = "2026-08-21";
 function call({
   secret = SECRET,
   day = DAY,
-}: { secret?: string | null; day?: string } = {}) {
+  extra = "",
+}: { secret?: string | null; day?: string; extra?: string } = {}) {
   return autoDraftCron(
-    new NextRequest(`http://localhost/api/tests/auto-draft/cron?day=${day}`, {
-      headers:
-        secret === null ? undefined : { authorization: `Bearer ${secret}` },
-    }),
+    new NextRequest(
+      `http://localhost/api/tests/auto-draft/cron?day=${day}${extra}`,
+      {
+        headers:
+          secret === null ? undefined : { authorization: `Bearer ${secret}` },
+      },
+    ),
   );
 }
 
@@ -716,5 +720,37 @@ describe("[보고서 진도] 계획 없이 그날 보고서로 — 일일테스�
     await seedClassAPlan();
     await call();
     expect((await madeOn(DAY)).some((t) => t.testType === "daily")).toBe(false);
+  });
+
+  it("?classId= 면 그 반만 돈다 — 다른 반을 주면 대상 0", async () => {
+    await seedReportToday();
+    const other = autoDraftRunResponseSchema.parse(
+      await (await call({ extra: `&classId=${CLASS_STARVED_ID}` })).json(),
+    );
+    expect(other.data.targets).toBe(0);
+    expect(await madeOn(DAY)).toHaveLength(0);
+    const mine = autoDraftRunResponseSchema.parse(
+      await (await call({ extra: `&classId=${CLASS_A_ID}` })).json(),
+    );
+    expect(mine.data.targets).toBe(4);
+    expect((await madeOn(DAY)).length).toBeGreaterThan(0);
+  });
+
+  it("?classId= 가 uuid 가 아니면 400", async () => {
+    expect((await call({ extra: "&classId=abc" })).status).toBe(400);
+  });
+
+  it("?dry=1 이면 세울 수만 돌려준다 — 시험지도 회차 행도 만들지 않는다", async () => {
+    await seedReportToday();
+    const runsBefore = (await prismaTestDouble.autoDraftRun.findMany({}))
+      .length;
+    const body = autoDraftRunResponseSchema.parse(
+      await (await call({ extra: "&dry=1" })).json(),
+    );
+    expect(body.data.targets).toBe(4);
+    expect(await madeOn(DAY)).toHaveLength(0);
+    expect((await prismaTestDouble.autoDraftRun.findMany({})).length).toBe(
+      runsBefore,
+    );
   });
 });

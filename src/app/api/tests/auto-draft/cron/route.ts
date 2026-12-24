@@ -21,10 +21,13 @@ import { jsonError, jsonOk } from "@/lib/apiResponse";
 import { cronSecretMatches } from "@/lib/cronSecret";
 import { kstDateOf } from "@/lib/kstDate";
 import { resolveAutoDraftOwner } from "@/lib/tests/autoDraftOwner";
-import { runAutoDraft } from "@/lib/tests/runAutoDraft";
+import { planAutoDraft, runAutoDraft } from "@/lib/tests/runAutoDraft";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
 export const maxDuration = 300;
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function handleGet(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -50,8 +53,20 @@ async function handleGet(request: NextRequest) {
       ? dayParam
       : kstDateOf(new Date());
 
+  // ?classId=<uuid> — 그 반만 돈다(운영에서 한 반으로 먼저 확인할 때). 소유 범위 밖 반이면 대상 0.
+  // ?dry=1 — 드라이런: 회차 행도 시험지도 만들지 않고 «세울 수»만 돌려준다.
+  const params = new URL(request.url).searchParams;
+  const classId = params.get("classId");
+  if (classId !== null && !UUID_RE.test(classId))
+    return jsonError("VALIDATION_ERROR", "classId 가 올바르지 않습니다.", 400);
+  const classIds = classId ? [classId] : undefined;
+
   try {
-    const summary = await runAutoDraft({ day, owner: resolved.owner });
+    const summary =
+      params.get("dry") === "1"
+        ? (await planAutoDraft({ day, owner: resolved.owner, classIds }))
+            .summary
+        : await runAutoDraft({ day, owner: resolved.owner, classIds });
     return jsonOk(autoDraftRunResponseSchema, { data: summary });
   } catch (error) {
     console.error("[GET /api/tests/auto-draft/cron] 자동 초안 실패", error);
