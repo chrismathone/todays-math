@@ -8,9 +8,9 @@ import { n, need, rat, res, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { endsOf, integersIn, kPos, lohi, readEq, regionText, tri, zerosOf, type RootPos } from "./check";
 import { P, coP, texts, type Co } from "./kit";
-import { and, andAll, eqT, intsIn, or, setT, solveK } from "./c31kit";
-import { allBind, intList, setChoices } from "./c31a";
-import { DISC, DOUBLE, GRAPH_LINE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisCond, discCond, fDef, polyK, prodAt, valCond, type K2 } from "./c32kit";
+import { and, andAll, eqT, intsIn, or, sameSet, setT, solveK } from "./c31kit";
+import { allBind, intList } from "./c31a";
+import { DISC, DOUBLE, GRAPH_LINE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisCond, discCond, fDef, polyK, prodAt, spreadWrong, valCond, type K2 } from "./c32kit";
 import { axisZeros, minusD, numQ, valFact, valZeros } from "./c32a";
 
 /** 두 근이 모두 열린 범위 (ps[i], ps[j]) 안에 있는가(중근은 두 근으로 본다). strict 이면 중근을 뺀다. */
@@ -77,8 +77,9 @@ export const c32b: readonly HighSpec[] = [
     args: [
       [-1, 2, [-2, 1, 2], [1, 3, -5]],
       [1, 3, [-2, 1, 2], [1, 3, -3]],
-      [-2, 1, [2, 1, 1], [1, 3, -3]],
-      [-1, 2, [2, 1, 1], [1, 1, -3]],
+      // 독립 검토(2026-12-24): 2 · 3 · 4번이 평행이동으로 같은 문항이었다 — 2 · 3번을 바꿨다.
+      [-2, 0, [2, 1, 0], [1, 1, -3]],
+      [-3, -1, [2, 1, 2], [1, 3, 0]],
       [-2, 1, [2, 1, 1], [1, -1, -5]],
     ] as [p: number, q: number, B: Co, C: Co][],
     make(p: number, q: number, B0: Co, C0: Co) {
@@ -100,7 +101,7 @@ export const c32b: readonly HighSpec[] = [
         ],
         wrong: texts(
           right,
-          setChoices([
+          spreadWrong(ans, [
             [and(ans, axisBoth(B, p, q).set), `두 근이 두 수 사이에 있을 때처럼 축이 직선 $x=${p}$와 직선 $x=${q}$ 사이에 있어야 한다는 조건을 덧붙였다.`],
             [and(Fp.set, solveK(Fq.poly, ">")), `$${q}$는 큰 근보다 크다고 보아 $f(${q})>0$으로 놓았다.`],
             [solveK(Fp.poly.times(Fq.poly), "<"), `한 근만 $${p}$와 $${q}$ 사이에 있을 조건과 헷갈려 $f(${p})f(${q})<0$으로 놓았다.`],
@@ -130,8 +131,9 @@ export const c32b: readonly HighSpec[] = [
     concepts: [3, 1],
     pre: [GRAPH_X, ROOT_X, SOLVE_QUAD],
     prompt: "$x$에 대한 이차방정식 $@=0$의 두 근을 $\\alpha$, $\\beta$라 할 때, $@<\\alpha<@<\\beta$를 만족시키는 실수 $k$의 값의 범위는?",
+    // 독립 검토(2026-12-24): 0번이 4번과 평행이동으로 같은 문항이었다 — 0번을 바꿨다.
     args: [
-      [-2, 1, [-2, 1, 1], [1, 3, -1]],
+      [-3, -1, [1, 1, 0], [1, -1, 0]],
       [-1, 2, [2, 1, -1], [1, 3, 0]],
       [-3, -1, [2, 1, -1], [1, 1, -5]],
       [-3, -1, [2, 1, 0], [1, -2, -1]],
@@ -152,12 +154,13 @@ export const c32b: readonly HighSpec[] = [
           `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. $\\alpha<${q}<\\beta$이므로 $f(${q})<0$이다. 이때 $${p}<${q}$이므로 $${p}$가 두 근의 바깥에 있으면 $${p}<\\alpha$가 되고, 그 조건은 $f(${p})>0$이다.`,
           `${Fq.text}이다.`,
           `${Fp.text}이다.`,
-          `두 범위의 공통부분을 구하면 ${right}이다.`,
+          `두 범위의 공통부분을 구하면 ${right}이다. $f(${q})<0$이면 그래프가 $x$축보다 아래쪽으로 내려가 $x$축과 서로 다른 두 점에서 만나므로 판별식의 조건은 따로 세우지 않는다.`,
         ],
         wrong: texts(
           right,
-          setChoices([
+          spreadWrong(ans, [
             [and(ans, axisCond(1, B, q, ">").set), `다른 한 근이 $${q}$보다 크므로 축도 직선 $x=${q}$보다 오른쪽에 있어야 한다고 보아 조건을 덧붙였다.`],
+            [and(solveK(Fp.poly, ">"), solveK(Fq.poly, "<=")), `$f(${q})=0$인 경우까지 넣어 한 근이 $${q}$인 $k$도 범위에 넣었다.`],
             [and(solveK(Fp.poly, "<"), Fq.set), `$${p}$도 두 근 사이에 있다고 보아 $f(${p})<0$으로 놓았다.`],
             [Fq.set, `$f(${q})<0$만 세워 두 근 사이에 $${q}$가 있는 조건으로 끝냈다.`],
             [solveK(Fp.poly.times(Fq.poly), "<"), `한 근만 $${p}$과 $${q}$ 사이에 있을 조건만 보고 $f(${p})f(${q})<0$으로 놓았다.`],
@@ -189,7 +192,8 @@ export const c32b: readonly HighSpec[] = [
       [-3, 1, [-1, 1, 1], [1, 0, -30]],
       [1, 3, [-1, 1, 1], [1, -4, -6]],
       [-3, 2, [-2, 1, 0], [1, 4, -20]],
-      [-3, 1, [1, 1, -1], [1, -2, -12]],
+      // 독립 검토(2026-12-24): 3번은 «축이 두 수 사이»를 잘못 덧붙여도 답이 같았다 — 그 조건이 개수를 바꾸는 수로 바꿨다.
+      [-2, 1, [1, 1, 0], [1, 1, -16]],
       [-2, 1, [-2, 1, 0], [1, -4, -8]],
     ] as [p: number, q: number, B: Co, C: K2][],
     make(p: number, q: number, B0: Co, C0: K2) {
@@ -206,7 +210,7 @@ export const c32b: readonly HighSpec[] = [
         slots: [eqT(A, B, C), p, q],
         answer: `$${ks.length}$`,
         steps: [
-          `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 두 근 사이에 $${p}$과 $${q}$가 모두 있으려면 그래프가 $x=${p}$와 $x=${q}$에서 모두 $x$축보다 아래쪽에 있어야 하므로 $f(${p})<0$이고 $f(${q})<0$이다. 이때 판별식의 조건은 따로 세우지 않아도 된다.`,
+          `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 두 근 사이에 $${p}$과 $${q}$가 모두 있으려면 그래프가 $x=${p}$와 $x=${q}$에서 모두 $x$축보다 아래쪽에 있어야 하므로 $f(${p})<0$이고 $f(${q})<0$이다. 이때 그래프가 $x$축보다 아래쪽으로 내려가 $x$축과 서로 다른 두 점에서 만나므로 판별식의 조건은 따로 세우지 않아도 된다.`,
           `${Fp.text}이다.`,
           `${Fq.text}이다.`,
           `두 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이다.`,
@@ -240,10 +244,10 @@ export const c32b: readonly HighSpec[] = [
       [1, 1, 0, 3, [1, -3, -4], 4],
       [1, -1, -4, 5, [1, -3, 1], -2],
       [-1, -1, -2, 3, [1, 3, -9], 4],
-    ] as [s: 1 | -1, p: number, b: number, c: number, N: Co, m?: number][],
-    make(s: 1 | -1, p: number, b: number, c: number, N0: Co, m = 2) {
-      // 직선 y=mkx+N 과 이차함수 y=x^2+bx+c 의 교점: x^2+(b-mk)x+c-N=0
-      const N = coP(N0);
+    ] as [s: 1 | -1, p: number, b: number, c: number, N: Co, m?: number, q?: number][],
+    make(s: 1 | -1, p: number, b: number, c: number, N0: Co, m = 2, q = 0) {
+      // 직선 y=mkx-qk^2+N 과 이차함수 y=x^2+bx+c 의 교점: x^2+(b-mk)x+c+qk^2-N=0
+      const N = coP(N0).minus(P.v("k").times(P.v("k")).times(q));
       const A = P.num(1);
       const M = P.v("k").times(m);
       const B = P.num(b).minus(M);
@@ -312,6 +316,10 @@ export const c32b: readonly HighSpec[] = [
       const XB = axisBoth(B, p, q);
       allBind([D.set, X, Fp.set, Fq.set], ans);
       const right = setT(ans);
+      // 독립 검토(2026-12-24): «f(p)f(q)>0 하나로 놓아 두 함숫값이 모두 음수인 경우까지»는 두 함숫값이 함께 음수인 k 가 없어
+      // 정답이 그대로 나왔다. 끝의 수가 근인 k 를 넣는 오류로 바꾸고, 그 범위가 정답과 다른지 본다.
+      const loose = andAll(D.set, X, solveK(Fp.poly, ">="), solveK(Fq.poly, ">="));
+      need(!sameSet(loose, ans), "함숫값의 등호가 답을 가르지 않습니다.");
       return {
         branch: right.includes("\\le k") ? "판별식이 왼쪽 끝을 정함" : "판별식이 오른쪽 끝을 정함",
         slots: [eqT(A, B, C), p, q],
@@ -319,7 +327,7 @@ export const c32b: readonly HighSpec[] = [
         steps: [
           `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 두 근이 모두 $${p}$과 $${q}$ 사이에 있으려면 그래프가 $x$축과 만나는 점이 모두 직선 $x=${p}$와 직선 $x=${q}$ 사이에 있어야 한다.`,
           [
-            `그래프가 $x$축과 만나거나 접해야 하고, 중근도 두 근으로 보므로 판별식 $D\\ge 0$이다. ${D.text}이다.`,
+            `그래프가 $x$축과 서로 다른 두 점에서 만나거나 접해야 하고, 중근도 두 근으로 보므로 판별식 $D\\ge 0$이다. ${D.text}이다.`,
             "판별식의 조건은 세웠으나 범위를 구하지 못했다.",
             "근의 공식으로 두 근이 실수일 조건을 세워도 같은 범위를 얻는다.",
             `중근을 빼고 $D>0$으로 놓아 ${setT(solveK(D.d.poly, ">"))}로 구했다.`,
@@ -327,15 +335,15 @@ export const c32b: readonly HighSpec[] = [
           [
             `두 근의 한가운데가 축이므로 축이 두 직선 사이에 있어야 한다. ${XB.text}이다.`,
             "축의 위치의 조건을 세웠으나 범위를 구하지 못했다.",
-            `두 근을 $\\alpha$, $\\beta$라 할 때 $${p}<\\dfrac{\\alpha+\\beta}{2}<${q}$로 세워도 같은 범위를 얻는다.`,
+            `두 근을 $\\alpha$, $\\beta$라 할 때 $${p}<\\dfrac{\\alpha+\\beta}{2}<${q}$로 세우거나, 근의 공식으로 구한 작은 근과 큰 근으로 부등식을 직접 풀어 같은 범위를 얻어도 된다.`,
             "축의 조건을 빠뜨려 두 근이 모두 한 끝의 바깥쪽에 있는 경우까지 넣었다.",
           ],
           [
             // 대입한 식의 펼침까지 적으면 채점 기준과 함께 풀이 한 항목이 별책 한 쪽을 넘는다(지면 검사). 함숫값의 식부터 적는다.
             `두 근이 모두 두 수 사이에 있으므로 그래프는 $x=${p}$와 $x=${q}$에서 $x$축보다 위쪽에 있어야 한다. $f(${p})=${Fp.rest.slice(1)}이고, $f(${q})=${Fq.rest.slice(1)}이다.`,
             "두 끝 가운데 한쪽의 함숫값의 조건만 바르게 세웠다.",
-            `두 근을 $\\alpha$, $\\beta$라 할 때 $${prodAt(p)}>0$과 $${prodAt(q)}>0$을 근과 계수의 관계로 세워도 같은 범위를 얻는다.`,
-            `$f(${p})f(${q})>0$ 하나로 놓아 두 함숫값이 모두 음수인 경우까지 넣었다.`,
+            `두 근을 $\\alpha$, $\\beta$라 할 때 $${prodAt(p)}>0$과 $${prodAt(q)}>0$을 근과 계수의 관계로 세우거나, 근의 공식으로 구한 두 근이 끝의 수보다 크고 작다는 부등식을 직접 풀어 같은 범위를 얻어도 된다.`,
+            `$f(${p})\\ge 0$, $f(${q})\\ge 0$으로 놓아 끝의 수가 근인 $k$까지 넣어 ${setT(loose)}로 구했다.`,
           ],
           // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
           `따라서 네 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
@@ -390,13 +398,13 @@ export const c32b: readonly HighSpec[] = [
           [
             `$\\alpha<${p}<\\beta$이려면 그래프가 $x=${p}$에서 $x$축보다 아래쪽에 있어야 하므로 $f(${p})<0$이다. ${Fp.text}이다.`,
             `$f(${p})<0$의 조건은 세웠으나 범위를 구하지 못했다.`,
-            `두 근을 $\\alpha$, $\\beta$라 할 때 $${prodAt(p)}<0$을 근과 계수의 관계로 세워도 같은 범위를 얻는다.`,
+            `$${prodAt(p)}<0$을 근과 계수의 관계로 세우거나, 근의 공식으로 구한 두 근으로 $\\alpha<${p}<\\beta$를 직접 풀어 같은 범위를 얻어도 된다.`,
             `$f(${p})>0$으로 놓아 ${setT(solveK(Fp.poly, ">"))}로 구했다.`,
           ],
           [
             `$f(${q})>0$이면 $${q}$는 두 근 사이에 있지 않다. 이때 $${p}<${q}$이고 $${p}$는 두 근 사이에 있으므로 $${q}$는 $\\beta$보다 오른쪽에 있어 $\\beta<${q}$이다. 거꾸로 $\\beta<${q}$이면 $f(${q})>0$이다. ${Fq.text}이다.`,
             `$f(${q})>0$을 세웠으나 그것으로 $\\beta<${q}$가 되는 까닭을 밝히지 못했다.`,
-            `$${q}$가 두 근 사이에 있지 않을 조건을 $f(${q})\\ge 0$으로 세우고, $f(${q})=0$이면 $\\beta=${q}$가 되어 뺀다고 밝혀도 된다.`,
+            `$f(${q})\\ge 0$으로 세우고 $f(${q})=0$이면 $\\beta=${q}$가 되어 뺀다고 밝히거나, 근의 공식으로 구한 큰 근으로 $\\beta<${q}$를 직접 풀어 같은 범위를 얻어도 된다.`,
             `$f(${q})<0$으로 놓아 $${q}$도 두 근 사이에 있는 경우를 구했다.`,
           ],
           // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).

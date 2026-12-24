@@ -10,7 +10,7 @@ import { endsOf, integersIn, kPos, kPosAt, lohi, readEq, regionText, tri, zerosO
 import { P, coP, ft, prodT, texts, type Co } from "./kit";
 import { and, eqT, intsIn, lineK, or, point, setT, solveK } from "./c31kit";
 import { allBind, intList, setChoices } from "./c31a";
-import { DISC, GRAPH_X, ROOT_X, SOLVE_QUAD, fDef, polyK, valAt, type K2 } from "./c32kit";
+import { DISC, GRAPH_X, ROOT_X, SOLVE_QUAD, fDef, polyK, spreadWrong, valAt, type K2 } from "./c32kit";
 import { between, bothSide, minusD, numQ, three, valFact, valZeros } from "./c32a";
 
 /** 서로 다른 두 실근 가운데 하나만 열린 범위 (ps[0], ps[1]) 안 */
@@ -91,11 +91,13 @@ export const c32c: readonly HighSpec[] = [
     concepts: [3, 1],
     pre: [GRAPH_X, ROOT_X, SOLVE_QUAD],
     prompt: "$x$에 대한 이차방정식 $@=0$의 서로 다른 두 실근 가운데 하나만 $@$와 $@$ 사이에 있도록 하는 실수 $k$의 값의 범위는?",
+    // 독립 검토(2026-12-24): 1번은 straddle-root-written 과, 2번은 0번과, 3번은 one-root-between-other-beyond-range 와
+    // 평행이동으로 같은 문항이었다 — 1 · 2 · 3번을 바꿨다.
     args: [
       [-1, 2, [-1, 1, -1], [1, 1, 0]],
-      [-2, 1, [-1, 1, -1], [1, 2, 2]],
-      [1, 4, [-1, 1, 2], [1, 2, 2]],
-      [2, 5, [-2, 1, -2], [1, 3, -3]],
+      [-3, 0, [-2, 1, 0], [1, -1, 1]],
+      [0, 4, [-1, 1, 1], [1, -2, 0]],
+      [-3, 0, [-1, 1, -1], [1, 3, 0]],
       [-1, 3, [-1, 1, -2], [1, 2, -5]],
     ] as [p: number, q: number, B: Co, C: Co][],
     make(p: number, q: number, B0: Co, C0: Co) {
@@ -115,8 +117,20 @@ export const c32c: readonly HighSpec[] = [
         ],
         wrong: texts(
           right,
-          setChoices([
+          spreadWrong(o.ans, [
             [o.open, "끝의 수가 근이 되는 경우를 따로 살피지 않았다."],
+            [
+              and(o.ans, and(solveK(B.times(-1).minus(2 * p), ">"), solveK(B.times(-1).minus(2 * q), "<"))),
+              `한 근이 두 수 사이에 있으므로 축도 직선 $x=${p}$와 직선 $x=${q}$ 사이에 있어야 한다고 보아 조건을 덧붙였다.`,
+            ],
+            [
+              and(o.ans, solveK(B.times(-1).minus(2 * p), ">")),
+              `축이 직선 $x=${p}$보다 오른쪽에 있어야 한다고 보아 조건을 덧붙였다.`,
+            ],
+            [
+              and(o.ans, solveK(B.times(-1).minus(2 * q), "<")),
+              `축이 직선 $x=${q}$보다 왼쪽에 있어야 한다고 보아 조건을 덧붙였다.`,
+            ],
             [solveK(o.prod, "<="), `$f(${p})f(${q})=0$인 두 끝을 모두 넣었다.`],
             [or(o.open, point(o.drop)), "끝의 수가 근일 때 남은 근의 위치를 거꾸로 판단해 다른 끝을 넣었다."],
             [solveK(o.prod, ">"), "두 수에서의 함숫값의 부호가 같아야 한다고 보았다."],
@@ -176,7 +190,7 @@ export const c32c: readonly HighSpec[] = [
             [and(up, solveK(F.poly, "<")), "이차항의 계수가 음수인 경우를 빠뜨렸다."],
             [and(down, solveK(F.poly, ">")), "이차항의 계수가 양수인 경우를 빠뜨렸다."],
             [solveK(prod, ">"), `이차항의 계수와 $f(${p})$의 부호가 같아야 한다고 보았다.`],
-            [solveK(prod, "<="), `$f(${p})=0$인 경우까지 넣었다.`],
+            [solveK(prod, "<="), `$(${A.tex})f(${p})\\le 0$으로 놓아 $f(${p})=0$인 $k$와 이차방정식이 되지 않는 $k=${-a}$까지 넣었다.`],
             [solveK(F.poly, ">"), `이차항의 계수의 부호를 따지지 않고 $f(${p})>0$만 풀었다.`],
             [and(up, solveK(F.poly, ">")), `이차항의 계수가 양수일 때 $f(${p})>0$이어야 한다고 거꾸로 세웠다.`],
           ]),

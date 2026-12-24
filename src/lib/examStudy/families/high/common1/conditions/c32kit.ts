@@ -6,6 +6,7 @@
  */
 import { P, factorK, ft, kroots, prodT, relT, type Sign } from "./kit";
 import { discP, eqT, setT, solveK, type KSet } from "./c31kit";
+export type { KSet };
 
 export const DISC = "h1-02-08-c2";
 export const DISC_K = "h1-02-08-c3";
@@ -71,7 +72,8 @@ export function valCond(
 /** 축 rel p 의 조건(이차항의 계수가 수 a) */
 export function axisCond(a: number, B: P, p: number, r: Sign): Cond & { axis: P } {
   const axis = axisOf(a, B);
-  const set = solveK(axis.minus(p), r);
+  // 축의 식이 분수 계수여도 풀리도록 양수 2|a| 를 곱해 푼다(범위는 같다)
+  const set = solveK(axis.minus(p).times(2 * Math.abs(a)), r);
   const line = `$${axis.tex}${relT(r)}${ft(p)}$`;
   return { set, axis, text: `축의 방정식은 $x=${axis.tex}$이므로 ${line === setT(set) ? line : `${line}에서 ${setT(set)}`}` };
 }
@@ -97,6 +99,47 @@ export const prodAt = (p: number) => {
   const s = p < 0 ? `+${ft(-p)}` : `-${ft(p)}`;
   return `(\\alpha${s})(\\beta${s})`;
 };
+/** k 가 범위 안에 드는가 */
+export const inSet = (s: KSet, v: number) =>
+  s.some(([lo, loIn, hi, hiIn]) => (v > lo || (loIn && v === lo)) && (v < hi || (hiIn && v === hi)));
+/** 보기에 대어 볼 k: 보기들의 끝값, 이웃한 끝값의 한가운데, 양 바깥 */
+export function probes(sets: readonly KSet[]): number[] {
+  const ends = [...new Set(sets.flatMap((s) => s.flatMap(([lo, , hi]) => [lo, hi])).filter(Number.isFinite))].sort((a, b) => a - b);
+  if (!ends.length) return [0];
+  const out = [ends[0] - 1, ...ends, ends[ends.length - 1] + 1];
+  for (let i = 0; i + 1 < ends.length; i++) out.push((ends[i] + ends[i + 1]) / 2);
+  return out;
+}
+/** 대어 볼 k 둘을 넣어 정답 하나만 남는가 */
+export function twoProbesDecide(right: KSet, wrongs: readonly KSet[]): boolean {
+  const pts = probes([right, ...wrongs]);
+  const agree = (w: KSet, v: number) => inSet(w, v) === inSet(right, v);
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i; j < pts.length; j++) if (!wrongs.some((w) => agree(w, pts[i]) && agree(w, pts[j]))) return true;
+  return false;
+}
+/**
+ * 범위 보기의 오답 넷 (독립 검토 2026-12-24): 보기의 끝값 두 개만 넣어 보아 정답이 정해지지 않도록,
+ * 어떤 k 둘을 넣어도 정답과 같은 판정을 내는 오답이 하나는 남는 넷을 목록의 차례대로 고른다.
+ */
+export function spreadWrong(right: KSet, list: readonly (readonly [KSet, string])[]): (readonly [string, string])[] {
+  const key = (s: KSet) => setT(s).replace(/\s/g, "");
+  const all = (s: KSet) => s.length === 1 && s[0][0] === -Infinity && s[0][2] === Infinity;
+  const pool: (readonly [KSet, string])[] = [];
+  for (const [s, why] of list) {
+    if (!s.length || all(s) || key(s) === key(right) || pool.some(([u]) => key(u) === key(s))) continue;
+    pool.push([s, why]);
+  }
+  const m = pool.length;
+  for (let a = 0; a < m; a++)
+    for (let b = a + 1; b < m; b++)
+      for (let c = b + 1; c < m; c++)
+        for (let d = c + 1; d < m; d++) {
+          const pick = [pool[a], pool[b], pool[c], pool[d]];
+          if (!twoProbesDecide(right, pick.map(([s]) => s))) return pick.map(([s, why]) => [setT(s), why] as const);
+        }
+  throw Error("끝값 두 개로 정답이 정해지지 않는 오답 넷이 없습니다.");
+}
 /** k 의 다항식 a k^2 + b k + c */
 export type K2 = [a: number, b: number, c: number];
 export const polyK = ([a, b, c]: K2) => P.v("k").times(P.v("k")).times(a).plus(P.v("k").times(b)).plus(c);

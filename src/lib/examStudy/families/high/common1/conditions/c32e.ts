@@ -66,7 +66,8 @@ export const c32e: readonly HighSpec[] = [
       [-5, 1, 3, [-1, 1, -3], [1, -2, -14]],
       [-2, -1, 5, [-1, 1, 2], [1, -2, -9]],
       [-5, -3, 3, [1, 1, 3], [1, 6, -10]],
-      [-4, 2, 4, [1, 1, -1], [1, -5, -12]],
+      // 독립 검토(2026-12-24): 3번이 2번과 평행이동으로 같은 문항이었다 — 3번을 바꿨다.
+      [-5, 0, 3, [1, 1, 0], [1, -3, -10]],
       [-2, 2, 5, [-1, 1, 0], [1, -3, -10]],
     ] as [p: number, q: number, r: number, B: Co, C: K2][],
     make(p: number, q: number, r: number, B0: Co, C0: K2) {
@@ -128,9 +129,11 @@ export const c32e: readonly HighSpec[] = [
     prompt:
       "$x$에 대한 이차방정식 $@=0$의 두 근이 모두 $@$보다 크고, 두 근 사이에 $k$가 있도록 하는 실수 $k$의 값의 범위는?",
     args: [
-      [-1, [-2, 1, 0], [-3, 1, -6]],
-      [1, [-2, 2, -3], [3, 1, 0]],
-      [2, [-3, 2, -4], [3, 1, 0]],
+      // 독립 검토(2026-12-24): 0 ~ 2번은 «두 근 사이에 k» 대신 «서로 다른 두 실근»을 세워도 답이 같았다(0번은 축이 x=k) —
+      // f(k)<0 이 판별식보다 좁히는 수로 바꿨다.
+      [1, [-3, 2, -4], [3, 1, 0]],
+      [1, [-2, 2, -1], [3, 1, 4]],
+      [2, [-3, 1, 1], [3, 1, 6]],
       [1, [-2, 2, 2], [2, 1, 4]],
       [-1, [-2, 1, 3], [-4, 1, 0]],
     ] as [p: number, B: Co, C: Co][],
@@ -158,7 +161,7 @@ export const c32e: readonly HighSpec[] = [
           setChoices([
             thru(and(t.F1.set, t.Fp.set), `$k>${p}$의 조건을 빠뜨리고 $f(k)<0$, $f(${p})>0$만으로`),
             thru(and(t.F1.set, t.Kp), `$f(${p})>0$의 조건을 빠뜨리고 $f(k)<0$, $k>${p}$만으로`),
-            thru(andAll(D.set, ax, t.Fp.set), `두 근 사이에 $k$가 있다는 조건을 빼고 두 근이 모두 $${p}$보다 클 세 조건만으로`),
+            thru(andAll(D.set, ax, t.Fp.set), `두 근 사이에 $k$가 있다는 조건을 빼고 두 근이 모두 $${p}$보다 클 세 조건 $D>0$, 축이 직선 $x=${p}$보다 오른쪽, $f(${p})>0$만으로`),
             thru(andAll(t.F1.set, t.Fp.set, [[-Infinity, false, p, false]]), `$${p}$가 큰 근보다 오른쪽에 있다고 보아 $k<${p}$로 세우고`),
             thru(andAll(solveK(t.Fk, ">"), t.Fp.set, t.Kp), "$f(k)>0$으로 부호를 거꾸로 세워"),
           ]),
@@ -229,19 +232,17 @@ export const c32e: readonly HighSpec[] = [
     pre: [DISC, GRAPH_X, SOLVE_QUAD],
     prompt: "$x$에 대한 이차방정식 $@=0$의 서로 다른 두 실근이 모두 $@$와 $@$ 사이에 있도록 하는 모든 정수 $k$의 값의 합을 구하시오.",
     // 판별식이 일차식인 둘(이차항의 계수가 축의 계수의 제곱)과 이차식인 셋
-    args: [
-      [-2, 6, [-2, 1, 0], [1, -2, -3]],
-      [-6, 2, [-2, 1, 0], [1, -2, -11]],
-      [-6, 4, [-2, 3, 2], [8, 10, 3]],
-      [-2, 6, [-2, 2, 0], [3, 2, -1]],
-      [-2, 5, [-2, 3, 0], [5, 4, -1]],
-    ] as [p: number, q: number, B: Co, C: K2][],
+    // 독립 검토(2026-12-24): 앞의 다섯은 두 함숫값의 조건이나 판별식을 빼도 답이 같았고, 0 · 1번은 both-in-interval-written 과
+    // 같은 문항이었다. 네 조건을 하나씩 빼거나 등호를 바꾸면 합이 바뀌고 실수 범위로도 넷 다 좁히는 수를 찾으면
+    // 평행이동 · 배율로 같아지는 한 문항뿐이었다(p ∈ [-8,0], 축의 계수 ±1~±12, 이차항의 계수 1~24 를 다 보았다).
+    args: [[-7, 4, [-3, 1, -1], [3, -2, -12]]] as [p: number, q: number, B: Co, C: K2][],
     make(p: number, q: number, B0: Co, C0: K2) {
       const A = P.num(1);
       const [B, C] = [coP(B0), polyK(C0)];
       const D = discCond(A, B, C, ">");
       const axis = axisOf(1, B);
-      const xs = and(solveK(axis.minus(p), ">"), solveK(axis.minus(q), "<"));
+      // 축의 식이 분수 계수여도 풀리도록 2 를 곱해 푼다(범위는 같다)
+      const xs = and(solveK(axis.minus(p).times(2), ">"), solveK(axis.minus(q).times(2), "<"));
       const Fp = valCond(A, B, C, p, ">");
       const Fq = valCond(A, B, C, q, ">");
       need([Fp.poly, Fq.poly].every((x) => x.deg("k") === 2) && D.d.poly.deg("k") >= 1, "두 함숫값이 k의 이차식이 아닙니다.");
@@ -260,7 +261,10 @@ export const c32e: readonly HighSpec[] = [
         steps: [
           `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 서로 다른 두 실근이 모두 $${p}$와 $${q}$ 사이에 있으려면 판별식 $D$가 $D>0$이고, 축이 두 직선 $x=${p}$, $x=${q}$ 사이에 있고, $f(${p})>0$, $f(${q})>0$이어야 한다.`,
           `${D.text}이다.`,
-          `축의 방정식은 $x=${axis.tex}$이므로 $${p}<${axis.tex}<${q}$에서 ${setT(xs)}이다.`,
+          // 독립 검토(2026-12-24): 축이 x=k 이면 «-2<k<6에서 -2<k<6»처럼 같은 식을 되풀이했다.
+          `$${p}<${axis.tex}<${q}$` === setT(xs)
+            ? `축의 방정식은 $x=${axis.tex}$이므로 $${p}<${axis.tex}<${q}$이다.`
+            : `축의 방정식은 $x=${axis.tex}$이므로 $${p}<${axis.tex}<${q}$에서 ${setT(xs)}이다.`,
           `${Fp.text}이다.`,
           `${Fq.text}이다.`,
           `네 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이고, 그 합은 $${total}$이다.`,
@@ -303,6 +307,9 @@ export const c32e: readonly HighSpec[] = [
       const ans = andAll(Fp.set, Fq.set, Fr.set);
       allBind([Fp.set, Fq.set, Fr.set], ans);
       const right = setT(ans);
+      // 이차식이 x 의 일차식 둘로 인수분해되는가(근이 k 의 일차식) — 판별식이 k 의 완전제곱
+      const Dq = B.times(B).minus(C.times(4));
+      const factored = Dq.deg("k") === 2 && Dq.at("k", 1).n ** 2 === 4 * Dq.at("k", 2).n * Dq.at("k", 0).n && Dq.at("k", 2).n > 0;
       const crit = (F: typeof Fp, t: number, up: boolean): [string, string, string, string] => [
         // 대입한 식의 펼침까지 적으면 채점 기준과 함께 풀이 한 항목이 별책 한 쪽을 넘는다(지면 검사).
         `$f(${t})=${F.rest.slice(1)}이다.`,
@@ -315,7 +322,16 @@ export const c32e: readonly HighSpec[] = [
         slots: [eqT(A, B, C), p, q, r],
         answer: right,
         steps: [
-          `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. $f(${q})<0$, $f(${r})<0$이면 $${q}$와 $${r}$가 모두 두 근 사이에 있으므로 $\\alpha<${q}$, $\\beta>${r}$이다. 여기에 $f(${p})>0$이면 $${p}$는 두 근 밖에 있고 $${p}<${q}$이므로 $${p}<\\alpha$이다. 거꾸로 $${p}<\\alpha<${q}<${r}<\\beta$이면 세 함숫값의 부호가 이와 같으므로 조건은 $f(${p})>0$, $f(${q})<0$, $f(${r})<0$이다.`,
+          `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. $f(${q})<0$이면 그래프가 $x$축보다 아래쪽으로 내려가므로 이때 서로 다른 두 실근을 가진다.`,
+          // 독립 검토(2026-12-24): 조건을 세우는 판단이 심화상의 근거인데 기준이 계산뿐이었다.
+          [
+            `$f(${q})<0$, $f(${r})<0$이면 $${q}$와 $${r}$가 모두 두 근 사이에 있으므로 $\\alpha<${q}$, $\\beta>${r}$이다. 여기에 $f(${p})>0$이면 $${p}$는 두 근 밖에 있고 $${p}<${q}$이므로 $${p}<\\alpha$이다. 거꾸로 $${p}<\\alpha<${q}<${r}<\\beta$이면 세 함숫값의 부호가 이와 같으므로 조건은 $f(${p})>0$, $f(${q})<0$, $f(${r})<0$이다.`,
+            "세 함숫값의 부호 조건은 세웠으나 그것으로 두 근의 위치가 정해지는 까닭을 밝히지 못했다.",
+            factored
+              ? `방정식을 인수분해해 두 근을 $k$의 식으로 구했으면, 두 근의 크기를 견주어 경우를 나누고 근을 직접 세 수와 견주어도 된다.`
+              : `판별식, 축, 함숫값의 조건으로 작은 근과 큰 근의 위치를 따로 세워 같은 조건을 얻어도 된다.`,
+            `$\\beta>${r}$을 $f(${r})>0$으로 놓아 $${r}$가 두 근의 바깥에 있다고 보았다.`,
+          ],
           crit(Fp, p, true),
           crit(Fq, q, false),
           crit(Fr, r, false),
@@ -328,7 +344,7 @@ export const c32e: readonly HighSpec[] = [
       const g = readEq(`${f}=0`);
       const ps = [t1, t2, t3].map(numQ);
       const pos = kPos(g, ps, inThenBeyond, true);
-      return res(regionText(pos), ...ps.map((p) => valZeros(g, p)));
+      return res(regionText(pos), [], ...ps.map((p) => valZeros(g, p)));
     },
   }),
   spec({
