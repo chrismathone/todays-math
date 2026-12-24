@@ -203,7 +203,13 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         ).exec(sentences[s].text)?.[0];
       const from = /^another/i.test(series)
         ? sentences.findLastIndex((_, s) => s < to && before(s))
-        : Math.max(near(/\b[Tt]he first\b/), near(/\b(?:first|[Oo]ne|two)\b/));
+        : // 첫째 단계를 연 문장이라야 한다 — the dirt that the first pool has missed 는 아니다
+          series === "Finally"
+          ? near(/^(?:The |At )?first\b/i)
+          : Math.max(
+              near(/\b[Tt]he first\b/),
+              near(/\b(?:first|[Oo]ne|two)\b/),
+            );
       if (from >= 0)
         links.push({
           kind: "series",
@@ -218,7 +224,7 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
             nouns[from].find(({ phrase }) =>
               /^(?:one|two|first)\b/i.test(phrase),
             )?.phrase ??
-            /\b(?:first|[Oo]ne|two)\b/.exec(sentences[from].text)![0],
+            /\b(?:[Ff]irst|[Oo]ne|two)\b/.exec(sentences[from].text)![0],
         });
     }
     const head = tokens.findIndex(({ tag }) => tag !== "p");

@@ -527,6 +527,29 @@ describe("이음으로 잘못 읽던 말", () => {
       ),
     ).toContain("the farmer");
   });
+  it("Finally 는 First 로 연 차례에만 잇는다 — the first pool 은 첫째 단계가 아니다", () => {
+    expect(
+      says(
+        "Their food is the dirt that the first pool has missed.",
+        "Finally, the water is cleaned once more.",
+      ),
+    ).toEqual(["Finally"]);
+    const link = linksOf(
+      preparePassage({
+        id: "l",
+        text: "Their food is the dirt that the first pool has missed. Finally, the water is cleaned once more.",
+      }),
+    )[0];
+    expect(link.kind).toBe("joiner");
+    expect(
+      linksOf(
+        preparePassage({
+          id: "l",
+          text: "First, big things are caught. Finally, the water is cleaned once more.",
+        }),
+      ).map(({ kind }) => kind),
+    ).toContain("series");
+  });
   it("차례를 나타내는 말은 그대로 읽는다", () => {
     expect(
       says("The first reason is cost.", "Finally, it takes time."),
@@ -962,6 +985,10 @@ describe("단어 배열", () => {
         "If you want everything to stop, you can manage it with one finger.",
       ),
     ).toBeNull();
+    // due to the silence the caller is getting upset
+    expect(
+      middle("The caller is getting upset due to the silence."),
+    ).toBeNull();
     // without hurting it we can learn its age
     expect(middle("We can learn its age without hurting it.")).toBeNull();
     // the roots will end up all pointing down
@@ -997,6 +1024,11 @@ describe("단어 배열", () => {
         middle("Last month, we were making a poster about saving water."),
       ),
     ).toContain("a poster / about saving water");
+    expect(middle("The caller is getting very upset.")).not.toBeNull();
+    // 전치사 to 는 뒷말과 한 마디다
+    expect(
+      JSON.stringify(middle("The boys were walking to the old store.")),
+    ).toContain("to the old store");
     expect(middle("I do not know the old signs.")).not.toBeNull();
     expect(middle("It can tell that its body may be small.")).not.toBeNull();
     expect(middle("He practiced the speech he would give.")).not.toBeNull();

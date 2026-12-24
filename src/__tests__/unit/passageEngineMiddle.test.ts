@@ -150,6 +150,69 @@ describe("중학교 배정표", () => {
     ] as const)
       expect(guessable(type), type).toBe(false);
   });
+  it("심경의 마음을 배정한다 — 한 묶음에 셋이 다르고, 세 묶음이면 아홉 방향이 다 나온다", () => {
+    const moodsOf = (grade: (typeof MIDDLE_GRADES)[number], batch: number) =>
+      planBatch(grade, batch)
+        .filter(({ questions }) => questions[0].type === "mood")
+        .map(({ manner }) => manner.find((line) => line.startsWith("마음: ")));
+    for (const grade of MIDDLE_GRADES) {
+      const six = [1, 2, 3, 4, 5, 6].map((batch) => moodsOf(grade, batch));
+      for (const three of six) {
+        expect(three).toHaveLength(3);
+        expect(three.every(Boolean)).toBe(true);
+        expect(
+          three.filter((line) => /마음을 놓는다/.test(line!)).length,
+        ).toBeLessThan(2);
+      }
+      expect(new Set(six.slice(0, 3).flat()).size).toBe(9);
+      expect(new Set(six.slice(3).flat()).size).toBe(9);
+      // 같은 방향이 늘 같은 난이도에 오지 않는다
+      expect(six[0]).not.toEqual(six[3]);
+    }
+    expect(
+      planBatch("고1", 11).some(({ manner }) =>
+        manner.some((line) => line.startsWith("마음: ")),
+      ),
+    ).toBe(false);
+  });
+  it("배정하지 않은 «→ relieved»는 돌려보낸다", () => {
+    const issuesOf = (mood: string, right: string) =>
+      checkUnit(
+        slotFor({
+          textType: "narrative",
+          field: null,
+          manner: [`마음: ${mood}`],
+          questions: [{ q: 1, type: "mood", level: "low", answer: 2 }],
+        }),
+        draftOf(
+          "Minho waited by the door. Then he laughed out loud.",
+          undefined,
+          {
+            correct: right,
+            distractors: [
+              "bored → excited",
+              "angry → thankful",
+              "proud → ashamed",
+              "lonely → pleased",
+            ].map((text) => ({
+              n: null,
+              text,
+              kind: "absent" as const,
+              why: "글에 없다.",
+            })),
+          },
+        ),
+      ).filter((issue) => issue.includes("배정한 마음"));
+    expect(
+      issuesOf("지루했다가 놀라며 빠져든다", "worried → relieved"),
+    ).toHaveLength(1);
+    expect(issuesOf("지루했다가 놀라며 빠져든다", "bored → amazed")).toEqual(
+      [],
+    );
+    expect(issuesOf("걱정했다가 마음을 놓는다", "worried → relieved")).toEqual(
+      [],
+    );
+  });
   it("두 글을 묶은 칸에는 요지 · 제목의 오답도 둘을 함께 말하라고 이른다", () => {
     for (const grade of MIDDLE_GRADES) {
       const slot = planBatch(grade, 5).find((u) => u.textCount === 2)!;

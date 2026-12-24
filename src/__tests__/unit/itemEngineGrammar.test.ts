@@ -80,6 +80,14 @@ describe("품사", () => {
     ["Does your brother run fast?", "run", "verb"],
     ["They do a mean trick.", "mean", "adj"],
     ["The roots will all end up there.", "end", "verb"],
+    // 관사 앞의 past 와 due to 의 due 는 전치사다
+    ["The roof reaches past the walls.", "past", "prep"],
+    ["We learned from past mistakes.", "past", "adj"],
+    ["He is upset due to the silence.", "due", "prep"],
+    ["The train is due to arrive at noon.", "due", "adj"],
+    // 첫머리의 -ed 는 뒤에 주어와 동사가 오면 명사를 꾸민다
+    ["Hooked fruits can bother people.", "hooked", "adj"],
+    ["He hooked fruits on the wire.", "hooked", "verb"],
   ])("%s — %s 는 %s", (sentence, word, want) => {
     expect(tagOf(sentence, word)).toBe(want);
   });

@@ -241,6 +241,33 @@ export function tag(sentence: string): Token[] {
       )
     )
       return void (token.tag = "adj");
+    // reaches past the walls — 관사 · 소유격 앞의 past 는 전치사다
+    if (
+      low === "past" &&
+      prev !== "det" &&
+      ["det", "poss", "obj", "it"].includes(next ?? "")
+    )
+      return void (token.tag = "prep");
+    // due to the silence — due to arrive 는 아니다
+    const cause = word(i + 2) ?? "";
+    if (
+      low === "due" &&
+      word(i + 1) === "to" &&
+      (["det", "poss", "obj", "it", "num"].includes(CLOSED.get(cause) ?? "") ||
+        ((!!nounReading(cause) || ADJECTIVES.has(cause)) &&
+          !verbReadings(cause).some(({ forms }) => forms.has("base"))))
+    )
+      return void (token.tag = "prep");
+    // Hooked fruits can bother … — 첫머리의 -ed 뒤에 주어와 동사가 오면 명사를 꾸민다
+    if (
+      before === undefined &&
+      /ed$/.test(low) &&
+      nounReading(word(i + 1) ?? "") &&
+      ["be", "have", "do", "modal"].includes(
+        CLOSED.get(word(i + 2) ?? "") ?? "",
+      )
+    )
+      return void (token.tag = "adj");
     if (/ly$/.test(low) && asAdverb()) return;
     if (before === "modal" || before === "do") {
       if (asVerb("base")) return;

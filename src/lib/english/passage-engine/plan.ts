@@ -412,6 +412,25 @@ const MANNERS: Partial<Record<PassageTextType, Record<string, string[]>>> = {
     ],
   },
 };
+/**
+ * 심경의 마음이 바뀌는 방향(중학교). 맡겨 두면 36문항 가운데 13이 «→ relieved»로 끝나고, 보기에 relieved 가 있으면 셋에 둘이 정답이었다.
+ * 평가원 여섯 회는 뒷마음이 모두 다르다. 셋씩 한 묶음에 쓰고, 셋마다 나쁜 쪽으로 가는 것이 하나 있다.
+ */
+const MOODS = [
+  "걱정하거나 겁먹었다가 마음을 놓는다",
+  "지루하거나 시큰둥했다가 놀라며 빠져든다",
+  "들떠 기대했다가 실망하거나 서운해진다",
+  "풀이 죽었다가 자랑스러워지거나 신이 난다",
+  "자신만만했다가 당황하거나 부끄러워진다",
+  "화나거나 샘이 났다가 고마워하거나 미안해진다",
+  "느긋했다가 덜컥 겁이 나거나 다급해진다",
+  "쓸쓸했다가 반갑고 마음이 따뜻해진다",
+  "어리둥절했다가 재미있어하며 기뻐한다",
+];
+/** 한 바퀴(세 묶음)를 돌면 같은 셋이 다른 난이도에 온다 */
+const moodOf = (lap: number, nth: number) =>
+  MOODS[3 * (lap % 3) + ((nth + Math.floor(lap / 3)) % 3)];
+
 const WOMEN =
   "Clara Priya Hana Lucy Zoe Amara Elena Ruth Yuna Ivy Leila Tessa Grace Mei Sofia Jade Nadia Holly Ingrid Paula Seoyeon Bella Carmen Dahye Esther Freya Gina Harin Iris Julia Kate Lena Megan Naomi Olive Rosa Sunny Talia Vera Wendy".split(
     " ",
@@ -460,6 +479,7 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
   const words = wordList(grade);
   const topics = grammarTopics(grade);
   const turn = new Map<PassageTextType, number>();
+  let moods = 0;
   return sheet.map((template, index) => {
     const textType = template.textType ?? "expository";
     const nth = turn.get(textType) ?? 0;
@@ -474,6 +494,8 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
       ([name, list]) =>
         `${name}: ${list[(lap * perBatch + nth) % list.length]}`,
     );
+    if (middle && template.questions.some(([type]) => type === "mood"))
+      manner.push(`마음: ${moodOf(lap, moods++)}`);
     return {
       id: `${grade}-${batch}-${String(index + 1).padStart(2, "0")}`,
       grade,

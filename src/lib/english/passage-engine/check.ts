@@ -605,6 +605,17 @@ export function checkUnit(
           say(
             "정답의 앞말과 뒷말이 다른 보기에 가장 많이 겹쳐 나와 글 없이도 드러납니다. 다른 보기의 짝을 바꾸세요.",
           );
+        const mood =
+          type === "mood" &&
+          slot.manner?.find((line) => line.startsWith("마음: "));
+        if (
+          mood &&
+          !mood.includes("마음을 놓는다") &&
+          /→ relieved$/i.test(choices[question.answer - 1])
+        )
+          say(
+            `배정한 마음이 아닙니다(${mood}). 정답이 «→ relieved»로 쏠립니다.`,
+          );
         if (
           type === "detail" &&
           slot.textType === "narrative" &&

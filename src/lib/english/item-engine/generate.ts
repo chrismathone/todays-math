@@ -1168,6 +1168,21 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     )
   )
     return true;
+  // the caller is getting upset due to the silence ↔ due to the silence the caller is getting upset
+  if (
+    span.some(
+      ({ low }, i) =>
+        (/^(?:despite|during)$/.test(low) ||
+          (/^(?:due|because|thanks|instead)$/.test(low) &&
+            /^(?:to|of)$/.test(span[i + 1]?.low ?? ""))) &&
+        span
+          .slice(0, i)
+          .some(({ tag }) =>
+            ["modal", "be", "have", "do", "verb"].includes(tag),
+          ),
+    )
+  )
+    return true;
   // the last place where people saw them ↔ the place where people last saw them
   if (
     span.some(
@@ -1281,6 +1296,20 @@ function chunksOf(span: Word1[]): string[] {
           span[i - 2]?.tag === "prep" &&
           !(i > 2 && clings(span[i - 2], span[i - 3], prev)) &&
           [...PHRASE, "obj", "it", "self"].includes(token.tag)) ||
+        // to the old store · because of
+        (prev.low === "to" &&
+          [
+            "det",
+            "poss",
+            "obj",
+            "it",
+            "self",
+            "num",
+            "adj",
+            "noun",
+            "name",
+          ].includes(token.tag)) ||
+        (token.low === "of" && /^(?:because|instead|out)$/.test(prev.low)) ||
         // similar enough
         (token.low === "enough" && ["adj", "adv"].includes(prev.tag)) ||
         // too obvious · long gone

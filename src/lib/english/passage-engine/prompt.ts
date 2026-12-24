@@ -27,6 +27,7 @@
  * p14 (2026-12-25) — 평가원 36문항을 같은 검사에 넣으니 «짐작» 지적이 0건인데 우리 중학교 요지는 11문항 가운데 7이었다. 모두 두 글을
  *   묶은 칸이고 둘을 함께 말하는 보기가 정답뿐이었다. 요지 · 제목에도 «오답도 둘을 함께 말한다»를 넣고, 빈칸에는 누구나 아는 사실을
  *   비우지 말라고 이른다.
+ * p15 (2026-12-25) — 중학교 심경의 정답이 «→ relieved»로 쏠려(36문항 가운데 13) 마음이 바뀌는 방향을 배정한다(`MOODS`).
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -60,7 +61,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p14";
+export const PASSAGE_PROMPT_VERSION = "p15";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
