@@ -221,7 +221,7 @@ function readPieces(figure: unknown): Piece[] {
     const d = pts.find(
       (p) => Math.abs(p.at[0] - x) < 1e-9 && Math.abs(p.at[1] - y) < 1e-9,
     );
-    need(d, `끝점 (${x}, ${y}) 이 그림에 없다`);
+    need(d !== undefined, `끝점 (${x}, ${y}) 이 그림에 없다`);
     return !d!.open;
   };
   return cs.map((c) => {
@@ -394,7 +394,11 @@ export const pieceRead = spec<A>({
                       const r = solve(piecesOf(...a));
                       for (const o of RANKS)
                         if (shown(o, r.wrongs, r.ans).length === 4)
-                          out.push([...a.slice(0, 10), o, d!] as A);
+                          out.push([
+                            ...(a.slice(0, 10) as number[]),
+                            o,
+                            d!,
+                          ] as unknown as A);
                     }
                   }
               }

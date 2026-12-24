@@ -11,7 +11,7 @@
  */
 import { eq, n as num, need, res } from "../../check";
 import { echoes } from "../../more";
-import { spec } from "../../spec";
+import { spec, type Marked } from "../../spec";
 import { fracText, steady, wrap } from "./kit";
 
 const VALUE = "m2-04-01-c3";
@@ -167,7 +167,7 @@ export const funcEquation = spec<A>({
     const ans = ansText(answerOf(form, b, q));
     const wrongs = wrongsOf(form, p, b, q);
     const given = givenOf(form, p, b);
-    const zero = form
+    const zero: Marked = form
       ? [
           `$x=y=0$을 넣으면 $2f(0)=2\\{f(0)\\}^2$이므로 $f(0)=0$ 또는 $f(0)=1$이다. $f(0)=0$이면 $y=0$을 넣어 $2f(x)=2f(x)f(0)=0$, 곧 모든 실수 $x$에 대하여 $f(x)=0$이 되어 $f(1)=${b}$에 어긋난다. 따라서 $f(0)=1$이다.`,
           `$f(0)=0$ 또는 $f(0)=1$을 얻었으나 $f(0)=0$을 버리는 까닭을 밝히지 않았다.`,
