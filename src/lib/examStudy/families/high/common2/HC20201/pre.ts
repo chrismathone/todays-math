@@ -12,5 +12,7 @@ export const ABS_CASES = "h1-02-07-c2";
 /** 판별식과 근의 판별(HC10208) · 근과 계수의 관계(HC10209) */
 export const DISCRIMINANT = "h1-02-08-c1";
 export const VIETA = "h1-02-09-c1";
+/** x³=1 의 허근 ω 의 성질(HC10218) */
+export const OMEGA = "h1-02-18-c1";
 /** 이차부등식의 해(HC10226) */
 export const QUAD_INEQ = "h1-02-26-c1";
