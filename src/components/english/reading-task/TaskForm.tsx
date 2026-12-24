@@ -30,9 +30,11 @@ import s from "@/components/check-sheet/checkSheet.module.css";
 import {
   EMPTY_TARGET,
   TargetPicker,
+  targetStudents,
   targetText,
   type Target,
 } from "../listening/practice-teacher/TargetPicker";
+import { ClosedMenuNotice } from "../student-menu/ClosedMenuNotice";
 import { periodText, rulesText } from "./model";
 import t from "./readingTask.module.css";
 import { effectiveRules, RulesFields } from "./RulesFields";
@@ -294,6 +296,10 @@ export function TaskForm({
                 </button>
               </div>
             </Field>
+            <ClosedMenuNotice
+              menus={source.studentMenus}
+              students={targetStudents(target, classList)}
+            />
 
             <div className={s.sep} />
             <p className={s.secH}>언제</p>

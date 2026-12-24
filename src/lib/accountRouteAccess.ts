@@ -252,6 +252,9 @@ export function englishRouteAllowed(
   // 지문 과제(2026-12-23) — 이 뿌리 아래는 경로 표 하나(`readingTaskRoutes.ts`)만 본다. 세트를 가진 메뉴(문제 보관함)의 일이다
   if (under(path, READING_TEACHER_BASE))
     return library && readingTeacherRule(method, path);
+  // 과제를 낼 때 학생의 영어 메뉴 — 두 과제(지문 · 듣기)의 화면이 같이 본다. 여는 권한은 라우트가 따로 본다
+  if (path === "/api/english/student-menus")
+    return (library || listening) && (read || method === "POST");
   if (/^\/english\/sets\/[^/]+\/print$/.test(path)) return read && library;
   if (path === "/api/english/generate") return method === "POST" && maker;
   if (path === "/api/english/exams")

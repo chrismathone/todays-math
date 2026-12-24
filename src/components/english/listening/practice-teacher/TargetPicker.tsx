@@ -39,6 +39,16 @@ export function targetText(target: Target, classes: readonly ClassOption[]) {
     .map((g) => `${g.name} ${g.count}명${g.whole ? " 전원" : ""}`)
     .join(" · ");
 }
+/** 고른 학생 — 두 반에 다니는 학생은 두 번 나온다 */
+export const targetStudents = (
+  target: Target,
+  classes: readonly ClassOption[],
+) =>
+  classes.flatMap((c) =>
+    target.classIds.includes(c.id)
+      ? c.students
+      : c.students.filter((st) => target.studentIds.includes(st.id)),
+  );
 export const targetCount = (target: Target, classes: readonly ClassOption[]) =>
   targetGroups(target, classes).reduce((n, g) => n + g.count, 0);
 
