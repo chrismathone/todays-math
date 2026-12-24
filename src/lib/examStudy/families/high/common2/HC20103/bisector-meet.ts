@@ -25,6 +25,7 @@ import {
   ft,
   gcd,
   LEGS,
+  lenText,
   pick,
   R_AT,
   roomy,
@@ -76,21 +77,6 @@ function meet(A: Pt, B: Pt, C: Pt) {
     (q * A[1] + p * D[1]) / (p + q),
   ];
   return { D, I, p, q };
-}
-/** 길이 r·√g 의 글(r 는 유리수) — `5\sqrt{2}` · `\dfrac{20}{3}` · `\dfrac{10\sqrt{2}}{3}` */
-function lenText(r: number, g: number): string {
-  let [out, rest] = [1, g];
-  for (let f = 2; f * f <= rest; f++)
-    while (rest % (f * f) === 0) {
-      out *= f;
-      rest /= f * f;
-    }
-  const v = r * out;
-  if (rest === 1) return ft(v);
-  const d = denOf(v);
-  const n = Math.round(v * d);
-  const top = `${n === 1 ? "" : n}\\sqrt{${rest}}`;
-  return d === 1 ? top : `\\dfrac{${top}}{${d}}`;
 }
 const kindOf = (S: readonly number[]) =>
   S.some((t, i) => t === S[(i + 1) % 3] + S[(i + 2) % 3])

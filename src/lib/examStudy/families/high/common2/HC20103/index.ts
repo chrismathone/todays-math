@@ -8,7 +8,9 @@ import { allFourthVertices } from "./all-fourth-vertices";
 import { axisCrossing } from "./axis-crossing";
 import { bisectorArea } from "./bisector-area";
 import { bisectorFoot } from "./bisector-foot";
+import { bisectorLength } from "./bisector-length";
 import { bisectorMeet } from "./bisector-meet";
+import { bisectorParallelogram } from "./bisector-parallelogram";
 import { divideInPlane } from "./divide-in-plane";
 import { divideOnLine } from "./divide-on-line";
 import { endpointFromDivision } from "./endpoint-from-division";
@@ -36,6 +38,8 @@ export const unpinned = [
   bisectorFoot,
   bisectorArea,
   bisectorMeet,
+  bisectorLength,
+  bisectorParallelogram,
 ];
 
 export const lesson: HighLessonSpecs = {

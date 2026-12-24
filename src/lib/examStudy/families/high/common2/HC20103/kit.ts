@@ -238,7 +238,9 @@ export function rootText(n: number): string {
  * 묶음 R 의 첫 해설 줄: 각의 이등분선의 성질을 까닭과 함께(재검토 3회차 1 — 이름만 쓰지 않는다).
  * D 에서 두 변까지의 거리가 같아 넓이의 비가 AB:AC, 높이가 같아 넓이의 비가 BD:DC.
  */
-export const BIS_WHY = `점 $${P("D")}$는 $\\angle ${P("A")}$의 이등분선 위의 점이므로 두 변 $${seg("AB")}$, $${seg("AC")}$까지의 거리가 같고, 따라서 두 삼각형 $${P("ABD")}$, $${P("ACD")}$의 넓이의 비는 $${seg("AB")}:${seg("AC")}$이다. 또 두 삼각형은 밑변 $${seg("BD")}$, $${seg("DC")}$가 한 직선 위에 있고 꼭짓점 $${P("A")}$를 같이 가지므로 높이가 같아, 넓이의 비는 $${seg("BD")}:${seg("DC")}$이기도 하다. 곧 $${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}$이다(삼각형의 내각의 이등분선의 성질).`;
+export const bisWhy = (f: string, x: string, y: string) =>
+  `점 $${P(f)}$는 $\\angle ${P("A")}$의 이등분선 위의 점이므로 두 변 $${seg(`A${x}`)}$, $${seg(`A${y}`)}$까지의 거리가 같고, 따라서 두 삼각형 $${P(`A${x}${f}`)}$, $${P(`A${y}${f}`)}$의 넓이의 비는 $${seg(`A${x}`)}:${seg(`A${y}`)}$이다. 또 두 삼각형은 밑변 $${seg(`${x}${f}`)}$, $${seg(`${f}${y}`)}$가 한 직선 위에 있고 꼭짓점 $${P("A")}$를 같이 가지므로 높이가 같아, 넓이의 비는 $${seg(`${x}${f}`)}:${seg(`${f}${y}`)}$이기도 하다. 곧 $${seg(`${x}${f}`)}:${seg(`${f}${y}`)}=${seg(`A${x}`)}:${seg(`A${y}`)}$이다(삼각형의 내각의 이등분선의 성질).`;
+export const BIS_WHY = bisWhy("D", "B", "C");
 /** `길이:길이=비` — 길이가 이미 그 비면 한 번만 적는다(재검토 3회차 3 — «2:5=2:5») */
 export const ratioText = (x: string, y: string, u: number, v: number) =>
   x === `${u}` && y === `${v}` ? `${u}:${v}` : `${x}:${y}=${u}:${v}`;
@@ -253,6 +255,24 @@ export const bisKey = (a: Pt, b: Pt, c: Pt) =>
       [0, 2, 1],
     ],
   })}`;
+/** 길이 r·√g 의 글(r 는 유리수) — `5\sqrt{2}` · `\dfrac{20}{3}` · `\dfrac{10\sqrt{2}}{3}` */
+export function lenText(r: number, g: number): string {
+  let [out, rest] = [1, g];
+  for (let f = 2; f * f <= rest; f++)
+    while (rest % (f * f) === 0) {
+      out *= f;
+      rest /= f * f;
+    }
+  const v = r * out;
+  if (rest === 1) return ft(v);
+  const d = denOf(v);
+  const n = Math.round(v * d);
+  const top = `${n === 1 ? "" : n}\\sqrt{${rest}}`;
+  return d === 1 ? top : `\\dfrac{${top}}{${d}}`;
+}
+/** 제곱할 수의 글: 음수 · 분수는 괄호 `(-\dfrac{2}{3})^2` */
+export const sqOf = (v: number) =>
+  v < 0 || !Number.isInteger(v) ? `(${ft(v)})^2` : `${v}^2`;
 /** 두 점 사이의 거리의 식 `\sqrt{(-3)^2+4^2}=5`. 축에 나란하면 좌표의 차 `|3-(-4)|=7`(«0^2» 를 적지 않는다) */
 export const distText = (p: Pt, q: Pt) => {
   const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
