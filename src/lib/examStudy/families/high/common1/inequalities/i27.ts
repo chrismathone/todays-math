@@ -13,6 +13,7 @@ import {
   minus,
   n,
   need,
+  only,
   plus,
   put,
   res,
@@ -20,6 +21,7 @@ import {
   times,
   type Sum,
 } from "../../check";
+import { withGraph } from "../../graph";
 import { spec, type HighLessonSpecs, type Marked } from "../../spec";
 import { write } from "../equations/check";
 import {
@@ -27,11 +29,12 @@ import {
   integers,
   realRoots,
   sign,
+  size,
   solve,
   writeRegion,
   type Region as Found,
 } from "./check";
-import { coeffs, endsOf, factT, qT, signed, sumOf } from "./i26";
+import { coeffs, endsOf, factT, plotX, qT, signed, sumOf } from "./i26";
 import {
   F,
   NONE,
@@ -59,6 +62,7 @@ const ABS_SPLIT = "h1-02-25-c1";
 const ABS_FORM = "h1-02-25-c2";
 const QSOLVE = "h1-02-26-c1";
 const QDISC = "h1-02-26-c3";
+const X_CUT = "m3-04-02-c4";
 
 /* ── 저작 쪽 도구 ─────────────────────────────────────────────────────────── */
 
@@ -1281,8 +1285,705 @@ export const i27: HighLessonSpecs = {
         );
       },
     }),
+
+    /* ── 심화하 ──────────────────────────────────────────────────────────── */
+
+    spec({
+      key: "graph-abs-vs-shift",
+      format: "객관식",
+      difficulty: "심화하",
+      title: "그래프로 정한 f(x)에 대하여 |f(x)|<f(x)+k 꼴 부등식의 해",
+      ability: "reasoning",
+      plan: "그림의 두 x절편과 y절편으로 f(x)를 정하고 f(x)≥0 일 때와 f(x)<0 일 때로 나눈다. f(x)≥0 이면 부등식은 0<k 가 되어 늘 성립하고, f(x)<0 이면 -f(x)<f(x)+k, 곧 f(x)>-k/2 를 풀어 f(x)<0 인 범위와 겹치는 부분을 구한 뒤 두 경우를 합친다.",
+      why: "그래프에서 f(x)의 식을 정하는 판단과, f(x)의 부호로 나눈 두 경우 가운데 한쪽은 늘 성립함을 알아보고 다른 쪽의 해를 f(x)<0 인 범위와 겹치는 판단이 겹친다.",
+      concepts: [5, 2],
+      pre: [X_CUT, ABS_SPLIT, QSOLVE],
+      figure: { only: "그래프가 x축과 만나는 두 점의 x좌표와 y절편" },
+      prompt: `이차함수 $y=f(x)$의 그래프가 그림과 같이 $x$축과 두 점에서 만날 때, 부등식 $|f(x)|<f(x)+@$의 해는?`,
+      args: [
+        // 발문에 보이는 것은 k 하나이므로 k 가 문항마다 다르다(10, 16, 24, 12, 8).
+        [1, 1, 7, 2, 6],
+        [1, -3, 3, -1, 1],
+        [-1, 1, 5, -1, 7],
+        [2, -1, 3, 0, 2],
+        [-1, -1, 2, -2, 3],
+      ] as [a: number, p: number, r: number, s1: number, s2: number][],
+      make(a: number, p: number, r: number, s1: number, s2: number) {
+        const k = 2 * a * (s1 * s2 - p * r);
+        need(
+          k > 0 && s1 + s2 === p + r && p * r !== 0,
+          "그래프와 상수가 맞지 않습니다.",
+        );
+        const half = k / 2;
+        const c0 = a * p * r;
+        const fE = expr([a, -a * (p + r), c0]);
+        const fF = prodT(a, p, r);
+        const gE = expr([a, -a * (p + r), c0 + half]);
+        const gF = prodT(a, s1, s2);
+        const pos = signed(a, F(p), F(r), "\\ge");
+        const neg = signed(a, F(p), F(r), "<");
+        const S = signed(a, F(s1), F(s2), ">");
+        const part = meet(S, neg);
+        const R = join(pos, part);
+        const answer = regionT(R);
+        need(answer === regionT(S), "두 경우를 합친 해가 맞지 않습니다.");
+        // f(x)+k>0 (2로 나누기를 빠뜨림)의 해. 근이 유리수가 아니면 쓰지 않는다.
+        const hc = c0 + k;
+        const D = a * a * (p + r) ** 2 - 4 * a * hc;
+        const sD = Math.round(Math.sqrt(Math.max(D, 0)));
+        const H: Region | undefined =
+          D < 0
+            ? a > 0
+              ? [{}]
+              : NONE
+            : sD * sD === D
+              ? signed(
+                  a,
+                  F(a * (p + r) - sD, 2 * a),
+                  F(a * (p + r) + sD, 2 * a),
+                  ">",
+                )
+              : undefined;
+        const list: [string, string][] = [
+          [
+            regionT(part),
+            `$f(x)\\ge 0$인 범위를 빠뜨리고 $${gF}>0$과 $${fF}<0$을 둘 다 만족시키는 범위만 답으로 썼다.`,
+          ],
+          [
+            regionT(join(pos, meet(signed(a, F(s1), F(s2), "<"), neg))),
+            `$f(x)<0$일 때 $-2f(x)<${k}$의 양변을 $-2$로 나누면서 부등호의 방향을 바꾸지 않아 $${gF}<0$을 풀고, 이것을 $${fF}\\ge 0$의 해와 합쳤다.`,
+          ],
+          [
+            regionT(signed(a, F(s1), F(s2), "\\ge")),
+            `$f(x)=-${half}$인 점에서도 부등식이 성립한다고 보아 $${gF}\\ge 0$을 풀어 끝점을 포함했다.`,
+          ],
+          [
+            regionT(pos),
+            `$f(x)<0$인 범위를 빠뜨리고 $${fF}\\ge 0$의 해만 답으로 썼다.`,
+          ],
+          ...(H
+            ? [
+                [
+                  regionT(join(pos, meet(H, neg))),
+                  `$-2f(x)<${k}$에서 $2$로 나누는 것을 빠뜨려 $f(x)>-${k}$로 풀었다.`,
+                ] as [string, string],
+              ]
+            : []),
+          [
+            "모든 실수",
+            `$|f(x)|=f(x)$로 보아 $f(x)<0$인 경우를 빠뜨리고, $f(x)<f(x)+${k}$가 늘 성립한다고 보았다.`,
+          ],
+        ];
+        return {
+          branch: `${a > 0 ? "아래로 볼록" : "위로 볼록"}, ${Math.abs(a) === 1 ? "이차항의 계수가 ±1" : "이차항의 계수가 ±1 이 아님"}`,
+          slots: [`${k}`],
+          answer,
+          figure: plotX({
+            curves: [{ c: through(a, p, r), name: "y=f(x)" }],
+            x: [p, r],
+            y: [c0],
+          }),
+          steps: [
+            `그림에서 $f(x)=a${facX(p)}${facX(r)}$로 놓으면 $f(0)=a\\times ${paren(-p)}\\times ${paren(-r)}=${c0}$이므로 $a=${a}$이고, $f(x)=${fF}=${fE}$이다.`,
+            `$f(x)\\ge 0$, 곧 ${regionT(pos)}일 때 $|f(x)|=f(x)$이므로 부등식은 $f(x)<f(x)+${k}$, 곧 $0<${k}$이다. 이것은 늘 성립하므로 이 범위의 $x$는 모두 해이다.`,
+            `$f(x)<0$, 곧 ${regionT(neg)}일 때 $|f(x)|=-f(x)$이므로 부등식은 $-f(x)<f(x)+${k}$, 곧 $f(x)>-${half}$이다. $${gE}>0$에서 $${gF}>0$이므로 ${regionT(S)}이고, 이 가운데 $f(x)<0$인 범위와 겹치는 부분은 ${regionT(part)}이다.`,
+            `두 경우를 합치면 구하는 해는 ${answer}이다.`,
+          ],
+          wrong: texts(answer, list),
+        };
+      },
+      check([kT], _form, _choices, g) {
+        const [p, r] = g.x;
+        const f = parabolaOf(p, r, only(g.y));
+        const ft = write(f);
+        const R = solve([`|${ft}|<${ft}+${kT}`]);
+        return withGraph(
+          res(writeRegion(R), realRoots(plus(f, n(Number(kT), 2)))),
+          { curves: [{ f, name: "y=f(x)" }], x: g.x, y: g.y },
+        );
+      },
+    }),
+    spec({
+      key: "gauss-root-letter-range",
+      format: "객관식",
+      difficulty: "심화하",
+      title: "[x]에 대한 이차부등식의 해가 주어질 때 상수의 범위",
+      ability: "reasoning",
+      plan: "[x]=t 로 놓으면 t 는 정수이다. 주어진 해에서 [x] 가 될 수 있는 정수를 읽고, a 와 p 의 크기에 따라 부등식을 만족시키는 정수 t 가 p 의 어느 쪽에 있는지 따져 맞는 경우를 고른 뒤, 끝의 정수는 부등식을 만족시키고 그 바깥의 정수는 만족시키지 않도록 a 의 범위를 정한다.",
+      why: "주어진 x 의 범위를 정수 [x] 의 범위로 바꾸는 판단과, a 와 p 의 크기로 나눈 경우 가운데 맞는 쪽을 고르고 두 끝의 정수에서 등호를 따지는 판단이 겹친다.",
+      concepts: [6, 4],
+      pre: [QSOLVE, FACTOR],
+      prompt: `실수 $x$에 대하여 $[x]$는 $x$보다 크지 않은 최대의 정수이다. 부등식 $([x]@)([x]-a)@0$의 해가 $@$일 때, 상수 $a$의 값의 범위는?`,
+      args: [
+        [2, "<", 3, 5],
+        [1, "<", -3, 0],
+        [-1, "\\le", -1, 2],
+        [4, "\\le", 1, 4],
+        [3, "\\le", -2, 3],
+      ] as [p: number, rel: Rel, m: number, M: number][],
+      make(p: number, rel: Rel, m: number, M: number) {
+        const lt = strict(rel);
+        const up = lt ? m === p + 1 : m === p;
+        const down = lt ? M === p - 1 : M === p;
+        need(
+          up !== down && M > m,
+          "주어진 정수가 p 의 한쪽에 붙어 있지 않습니다.",
+        );
+        const pS = p > 0 ? `-${p}` : `+${-p}`;
+        const [L, H] = up ? [M, M + 1] : [m - 1, m];
+        const inL = up ? !lt : lt;
+        const box = (lo?: End, hi?: End): Region => [
+          { ...(lo && { lo }), ...(hi && { hi }) },
+        ];
+        const answer = regionT(box(end(L, inL), end(H, !inL)), "a");
+        const zs: number[] = [];
+        for (let v = m; v <= M; v++) zs.push(v);
+        const tRel = lt ? "<" : "\\le ";
+        const back = lt ? "\\le " : "<";
+        // 끝 L, H 를 정하는 정수와, 그 정수가 부등식을 만족시켜야 하는가
+        const [jL, jH] = up ? [M, M + 1] : [m - 1, m];
+        const cond = (j: number, must: boolean) =>
+          `$t=${j}$은 부등식을 ${must ? "만족시켜야" : "만족시키지 않아야"} 한다는 조건을 빠뜨렸다.`;
+        const twoT = lt
+          ? `$(t${pS})^2<0$을 만족시키는 정수 $t$가 없다`
+          : `부등식을 만족시키는 정수는 $t=${p}$뿐이다`;
+        const sideT = up
+          ? `$a<${p}$이면 부등식을 만족시키는 정수 $t$는 ${lt ? `$a<t<${p}$` : `$a\\le t\\le ${p}$`}인 정수로 모두 $${p}$ 이하이고, $a=${p}$이면 ${twoT}. 두 경우 모두 $${p}$보다 큰 정수 $${M}$이 해에 들지 않는다. 따라서 $a>${p}$이고, 부등식을 만족시키는 정수 $t$는 $${p}${tRel}t${tRel}a$인 정수이다.`
+          : `$a>${p}$이면 부등식을 만족시키는 정수 $t$는 ${lt ? `$${p}<t<a$` : `$${p}\\le t\\le a$`}인 정수로 모두 $${p}$ 이상이고, $a=${p}$이면 ${twoT}. 두 경우 모두 $${p}$보다 작은 정수 $${m}$이 해에 들지 않는다. 따라서 $a<${p}$이고, 부등식을 만족시키는 정수 $t$는 $a${tRel}t${tRel}${p}$인 정수이다.`;
+        const endT = up
+          ? `이런 정수가 $${m}$부터 $${M}$까지이려면 $t=${M}$은 부등식을 만족시키고 $t=${M + 1}$은 만족시키지 않아야 한다. 따라서 $${M}${tRel}a$이고 $a${back}${M + 1}$이다.`
+          : `이런 정수가 $${m}$부터 $${M}$까지이려면 $t=${m}$은 부등식을 만족시키고 $t=${m - 1}$은 만족시키지 않아야 한다. 따라서 $a${tRel}${m}$이고 $${m - 1}${back}a$이다.`;
+        const list: [string, string][] = [
+          [
+            regionT(box(end(L, true), end(H, true)), "a"),
+            `$a=${L}$, $a=${H}$일 때에도 부등식을 만족시키는 정수 $t$가 $${m}$부터 $${M}$까지라고 보아 두 끝을 모두 포함했다.`,
+          ],
+          [
+            regionT(box(end(L, !inL), end(H, inL)), "a"),
+            `두 끝 $a=${L}$, $a=${H}$에서 등호를 거꾸로 따졌다.`,
+          ],
+          [regionT(box(end(L, inL)), "a"), cond(jH, !up)],
+          [regionT(box(undefined, end(H, !inL)), "a"), cond(jL, up)],
+          [
+            regionT(box(end(L, false), end(H, false)), "a"),
+            `두 끝 $a=${L}$, $a=${H}$에서 등호를 따지지 않고 두 끝을 모두 빠뜨렸다.`,
+          ],
+        ];
+        return {
+          branch: `${up ? "a 가 p 보다 큼" : "a 가 p 보다 작음"}, ${lt ? "등호 없음" : "등호 있음"}`,
+          slots: [pS, rs(rel), `${m}\\le x<${M + 1}`],
+          answer,
+          steps: [
+            `$[x]=t$로 놓으면 $t$는 정수이고, 주어진 부등식은 $(t${pS})(t-a)${rs(rel)}0$이다.`,
+            `해가 $${m}\\le x<${M + 1}$이므로 $[x]$가 될 수 있는 정수는 ${listT(zs)}이다. 곧 부등식을 만족시키는 정수 $t$는 $${m}\\le t\\le ${M}$인 정수이다.`,
+            sideT,
+            endT,
+            `따라서 구하는 범위는 ${answer}이다.`,
+          ],
+          wrong: texts(answer, list),
+        };
+      },
+      check([pS, relS, given]) {
+        const p = -Number(pS.replace("+", ""));
+        const lt = relS.trim() === "<";
+        const G = solve([given]);
+        const zs: number[] = [];
+        for (let v = -40; v <= 40; v++) if (inRegion(G, v)) zs.push(v);
+        need(
+          zs.length > 1 && writeRegion(gaussFound(G)) === writeRegion(G),
+          "주어진 해가 [x]의 해의 꼴이 아닙니다.",
+        );
+        const want = zs.join(",");
+        // a 를 1/4 간격으로 옮기며 정수 t 의 모임이 같은 것을 모은다(끝은 정수이다).
+        const good: number[] = [];
+        for (let i = -200; i <= 200; i++) {
+          const a = i / 4;
+          const got: number[] = [];
+          for (let t = -40; t <= 40; t++) {
+            const v = (t - p) * (t - a);
+            if (lt ? v < 0 : v <= 0) got.push(t);
+          }
+          if (got.join(",") === want) good.push(i);
+        }
+        need(
+          good.length > 0 && good.at(-1)! - good[0] === good.length - 1,
+          "a 의 범위가 이어지지 않습니다.",
+        );
+        const mod = (i: number) => ((i % 4) + 4) % 4;
+        const [g0, g1] = [good[0], good.at(-1)!];
+        need(mod(g0) <= 1 && mod(g1) % 4 !== 2, "a 의 끝이 정수가 아닙니다.");
+        const lo =
+          mod(g0) === 0
+            ? { v: n(g0 / 4), in: true }
+            : { v: n((g0 - 1) / 4), in: false };
+        const hi =
+          mod(g1) === 0
+            ? { v: n(g1 / 4), in: true }
+            : { v: n((g1 + 1) / 4), in: false };
+        return res(writeRegion([{ lo, hi }], "a"), [n(zs[0]), n(zs.at(-1)!)]);
+      },
+    }),
+    spec({
+      key: "abs-band-coefficients",
+      format: "단답형",
+      difficulty: "심화하",
+      title: "해가 주어진 |x^2+ax+c|와 상수 b 의 부등식의 계수",
+      ability: "reasoning",
+      plan: "|f(x)|≤b 를 -b≤f(x)≤b(또는 |f(x)|≥b 를 f(x)≥b 또는 f(x)≤-b)로 바꾸고, b>0 임을 확인한 뒤 f(x)-b=0 의 두 근이 바깥 끝, f(x)+b=0 의 두 근이 안쪽 끝임을 가려 근과 계수의 관계로 a, b 를 구하고 다른 두 끝으로 되짚는다.",
+      why: "절댓값을 두 이차부등식으로 바꾸는 판단과, 주어진 해의 네 끝 가운데 어느 둘이 어느 이차방정식의 근인지 가르는 판단이 겹친다.",
+      concepts: [4, 3],
+      pre: [ABS_FORM, QSOLVE],
+      // 해가 두 토막인 발문 셋, 세 토막인 발문 셋(묻는 값 a+b, ab, b-a 차례)
+      prompt: [
+        `부등식 $|x^2+ax@|@b$의 해가 $@$ 또는 $@$일 때, 두 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+        `부등식 $|x^2+ax@|@b$의 해가 $@$ 또는 $@$일 때, 두 상수 $a$, $b$에 대하여 $ab$의 값을 구하시오.`,
+        `부등식 $|x^2+ax@|@b$의 해가 $@$ 또는 $@$일 때, 두 상수 $a$, $b$에 대하여 $b-a$의 값을 구하시오.`,
+        `부등식 $|x^2+ax@|@b$의 해가 $@$ 또는 $@$ 또는 $@$일 때, 두 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+        `부등식 $|x^2+ax@|@b$의 해가 $@$ 또는 $@$ 또는 $@$일 때, 두 상수 $a$, $b$에 대하여 $ab$의 값을 구하시오.`,
+        `부등식 $|x^2+ax@|@b$의 해가 $@$ 또는 $@$ 또는 $@$일 때, 두 상수 $a$, $b$에 대하여 $b-a$의 값을 구하시오.`,
+      ],
+      args: [
+        [[-1, 1, 3, 5], "\\le", 1],
+        [[-3, 1, 3, 7], "\\le", 0],
+        [[-3, -1, 3, 5], "\\ge", 1],
+        [[-4, -2, 1, 3], "<", 0],
+        [[-2, 0, 6, 8], ">", 2],
+      ] as [ends: number[], rel: Rel, form: number][],
+      make(ends: number[], rel: Rel, form: number) {
+        const [e1, e2, e3, e4] = ends;
+        need(
+          e1 < e2 && e2 < e3 && e3 < e4 && e1 + e4 === e2 + e3,
+          "네 끝이 축에 대칭이 아닙니다.",
+        );
+        const a = -(e1 + e4);
+        const d2 = e1 * e4 + e2 * e3;
+        need(d2 % 2 === 0, "상수항이 정수가 아닙니다.");
+        const d = d2 / 2;
+        const b = (e2 * e3 - e1 * e4) / 2;
+        need(b > 0 && d !== 0, "b 가 양수가 아니거나 상수항이 0 입니다.");
+        const dS = d > 0 ? `+${d}` : `${d}`;
+        const f = `x^2+ax${dS}`;
+        const out = above(rel);
+        const cl = !strict(rel);
+        const R: Region = out
+          ? [
+              { hi: end(e1, cl) },
+              { lo: end(e2, cl), hi: end(e3, cl) },
+              { lo: end(e4, cl) },
+            ]
+          : [
+              { lo: end(e1, cl), hi: end(e2, cl) },
+              { lo: end(e3, cl), hi: end(e4, cl) },
+            ];
+        const value = [a + b, a * b, b - a][form];
+        const calc = [
+          `a+b=${a}+${paren(b)}=${a + b}`,
+          `ab=${paren(a)}\\times ${paren(b)}=${a * b}`,
+          `b-a=${b}-${paren(a)}=${b - a}`,
+        ][form];
+        const e = inT(rel);
+        return {
+          branch: `${out ? "해가 세 토막" : "해가 두 토막"}, ${cl ? "등호 있음" : "등호 없음"}`,
+          form: form + (out ? 3 : 0),
+          slots: [
+            dS,
+            rs(rel),
+            ...R.map((iv) => regionT([iv]).replace(/\$/g, "")),
+          ],
+          answer: `$${value}$`,
+          steps: [
+            out
+              ? `$|${f}|${rs(rel)}b$에서 $${f}${rs(rel)}b$ 또는 $${f}${rs(turn(rel))}-b$이므로, $${f}-b${rs(rel)}0$ 또는 $${f}+b${rs(turn(rel))}0$이다.`
+              : `$|${f}|${rs(rel)}b$에서 $-b${e}${f}${e}b$이므로, $${f}-b${rs(rel)}0$과 $${f}+b${rs(turn(rel))}0$을 둘 다 만족시키는 범위가 해이다.`,
+            `$b\\le 0$이면 주어진 해처럼 끝이 네 개인 범위가 나오지 않으므로 $b>0$이고, $x^2+ax${dS}-b<x^2+ax${dS}+b$이다.`,
+            out
+              ? `$${f}-b${rs(rel)}0$의 해는 이차방정식 $${f}-b=0$의 두 근의 바깥이고 $${f}+b${rs(turn(rel))}0$의 해는 $${f}+b=0$의 두 근 사이이므로, 바깥 끝 $${e1}$, $${e4}$는 $${f}-b=0$의 두 근이고 가운데 범위의 끝 $${e2}$, $${e3}$은 $${f}+b=0$의 두 근이다.`
+              : `$${f}-b${rs(rel)}0$의 해는 이차방정식 $${f}-b=0$의 두 근 사이이고 $${f}+b${rs(turn(rel))}0$의 해는 $${f}+b=0$의 두 근의 바깥이므로, 바깥 끝 $${e1}$, $${e4}$는 $${f}-b=0$의 두 근이고 안쪽 끝 $${e2}$, $${e3}$은 $${f}+b=0$의 두 근이다.`,
+            `근과 계수의 관계에서 $${e1}+${paren(e4)}=${e1 + e4}=-a$이고 $${paren(e1)}\\times ${paren(e4)}=${e1 * e4}=${d}-b$이므로 $a=${a}$, $b=${b}$이다.`,
+            `이때 $${e2}+${paren(e3)}=${e2 + e3}=-a$, $${paren(e2)}\\times ${paren(e3)}=${e2 * e3}=${d}+b$이므로 다른 두 끝도 맞는다.`,
+            `따라서 $${calc}$이다.`,
+          ],
+        };
+      },
+      check([dS, relS, ...pieces], form0) {
+        const rel = relS.trim() as Rel;
+        const form = form0 % 3;
+        need(
+          pieces.length === (form0 < 3 ? 2 : 3),
+          "해의 토막 수가 발문과 다릅니다.",
+        );
+        const R = pieces.flatMap((s) => solve([s]));
+        const es = endsOf(R)
+          .filter((v, i, all) => all.findIndex((w) => same(w, v)) === i)
+          .sort((u, w) => size(u) - size(w));
+        need(es.length === 4, "해의 끝이 넷이 아닙니다.");
+        const [e1, e2, e3, e4] = es;
+        const c = E(dS);
+        // 바깥 끝은 f-b=0 의 근, 안쪽 끝은 f+b=0 의 근이다.
+        const a = minus(n(0), plus(e1, e4));
+        const b = minus(c, times(e1, e4));
+        need(
+          same(a, minus(n(0), plus(e2, e3))) &&
+            same(b, minus(times(e2, e3), c)),
+          "안쪽 끝이 같은 계수에서 나오지 않습니다.",
+        );
+        const back = solve([`|x^2+ax+c|${rs(rel)}b`], { a, b, c });
+        need(
+          writeRegion(back) === writeRegion(R),
+          "구한 계수로 푼 해가 주어진 해와 다릅니다.",
+        );
+        return res([plus(a, b), times(a, b), minus(b, a)][form], [
+          eq("a", a),
+          eq("b", b),
+        ]);
+      },
+    }),
+    spec({
+      key: "gauss-abs-letter",
+      format: "단답형",
+      difficulty: "심화하",
+      title: "|[x]|를 한 문자로 보는 [x]에 대한 이차부등식",
+      ability: "reasoning",
+      plan: "[x]^2=|[x]|^2 이므로 |[x]|=s 로 놓아 s 에 대한 이차부등식을 풀고 s≥0 인 정수 s 를 고른다. |[x]|=s 에서 [x]=±s 를 모두 적고, [x]=n 이면 n≤x<n+1 임을 써서 x 의 범위로 바꾼 뒤 끝을 읽는다.",
+      why: "|[x]|를 0 이상의 정수인 한 문자로 보는 판단과, 그 값에서 [x]를 두 부호로 되돌리고 다시 x 의 범위로 바꿀 때 오른쪽 끝이 다음 정수에서 열리는 판단이 겹친다.",
+      concepts: [6, 1],
+      pre: [ABS_MEAN, QSOLVE, FACTOR],
+      prompt: [
+        `실수 $x$에 대하여 $[x]$는 $x$보다 크지 않은 최대의 정수이다. 부등식 $@$의 해가 $\\alpha\\le x<\\beta$일 때, $\\alpha\\beta$의 값을 구하시오.`,
+        `실수 $x$에 대하여 $[x]$는 $x$보다 크지 않은 최대의 정수이다. 부등식 $@$의 해가 $\\alpha\\le x<\\beta$ 또는 $\\gamma\\le x<\\delta$일 때, $\\beta\\delta$의 값을 구하시오. (단, $\\beta<\\gamma$)`,
+        `실수 $x$에 대하여 $[x]$는 $x$보다 크지 않은 최대의 정수이다. 부등식 $@$의 해가 $\\alpha\\le x<\\beta$ 또는 $\\gamma\\le x<\\delta$일 때, $\\alpha\\gamma$의 값을 구하시오. (단, $\\beta<\\gamma$)`,
+      ],
+      args: [
+        [-5, 4, "<", 1],
+        [-2, -8, "\\le", 0],
+        [-6, 5, "\\le", 2],
+        [1, -12, "<", 0],
+        [-7, 10, "<", 1],
+      ] as [B: number, C: number, rel: Rel, form: number][],
+      make(B: number, C: number, rel: Rel, form: number) {
+        need(!above(rel), "s 의 범위가 끝없이 넓습니다.");
+        const D = B * B - 4 * C;
+        const sD = Math.round(Math.sqrt(D));
+        need(D > 0 && sD * sD === D, "근이 정수가 아닙니다.");
+        const [r1, r2] = [(-B - sD) / 2, (-B + sD) / 2];
+        need(Number.isInteger(r1), "근이 정수가 아닙니다.");
+        const sR = monic(r1, r2, rel);
+        const sPos = meet(sR, single("\\ge", 0));
+        const zs = ints(sPos);
+        need(zs.length > 0, "정수 s 가 없습니다.");
+        const gx = [...new Set(zs.flatMap((v) => (v ? [-v, v] : [0])))].sort(
+          (u, w) => u - w,
+        );
+        const groups = runs(gx);
+        const xR = gaussBack(groups, "right");
+        need(
+          form === 0 ? xR.length === 1 : xR.length === 2,
+          "해의 토막 수가 발문과 다릅니다.",
+        );
+        const es = xR.flatMap((iv) => [iv.lo!.v, iv.hi!.v]);
+        const names = ["\\alpha", "\\beta", "\\gamma", "\\delta"];
+        const [i, j] = [
+          [0, 1],
+          [1, 3],
+          [0, 2],
+        ][form];
+        const value = es[i] * es[j];
+        const backT = groups
+          .map((g) => {
+            const gT =
+              g.length === 1
+                ? `$[x]=${g[0]}$`
+                : `$${g[0]}\\le [x]\\le ${g.at(-1)}$`;
+            return `${gT}이면 ${regionT(gaussBack([g], "right"))}`;
+          })
+          .join("이고, ");
+        return {
+          branch: `${r1 < 0 ? "음수인 근을 버림" : "두 근이 모두 양수"}, ${xR.length === 1 ? "해가 한 토막" : "해가 두 토막"}`,
+          form,
+          slots: [`${absX(B, C).replace(/x/g, "[x]")}${rs(rel)}0`],
+          answer: `$${value}$`,
+          steps: [
+            `$[x]^2=|[x]|^2$이므로 $|[x]|=s$로 놓으면 $s$는 $0$ 이상의 정수이고, 주어진 부등식은 $${quad(B, C, "s")}${rs(rel)}0$이다.`,
+            `$${factor(r1, r2, "s")}${rs(rel)}0$이므로 ${regionT(sR, "s")}이다. ${r1 < 0 ? `$s\\ge 0$이므로 ${regionT(sPos, "s")}이고, ` : ""}이 범위의 정수 $s$는 ${listT(zs)}이다.`,
+            `$|[x]|=s$에서 $[x]=s$ 또는 $[x]=-s$이므로 $[x]$가 될 수 있는 정수는 ${listT(gx)}이다.`,
+            `$[x]=n$이면 $n\\le x<n+1$이므로, ${backT}이다. 곧 부등식의 해는 ${regionT(xR)}이다.`,
+            `따라서 ${es.map((v, k) => `$${names[k]}=${v}$`).join(", ")}이므로 $${names[i]}${names[j]}=${paren(es[i])}\\times ${paren(es[j])}=${value}$이다.`,
+          ],
+        };
+      },
+      check([t], form) {
+        const rel = relOfText(t);
+        // [x]^2=|[x]|^2 이므로 |[x]| 에 넣어 견준다(좌변 - 우변).
+        const P = leftOf(t.replace(/\|\[x\]\|/g, "x").replace(/\[x\]/g, "x"));
+        const ok = (v: number) => {
+          const sg = sign(put(P, "x", n(Math.abs(v))));
+          return rel === "<"
+            ? sg < 0
+            : rel === "\\le"
+              ? sg <= 0
+              : rel === ">"
+                ? sg > 0
+                : sg >= 0;
+        };
+        const zs: number[] = [];
+        for (let v = -40; v <= 40; v++) if (ok(v)) zs.push(v);
+        need(
+          zs.length > 0 && zs[0] > -40 && zs.at(-1)! < 40,
+          "정수 [x] 의 범위가 맞지 않습니다.",
+        );
+        const gs = runs(zs);
+        need(
+          form === 0 ? gs.length === 1 : gs.length === 2,
+          "해의 토막 수가 발문과 다릅니다.",
+        );
+        const es = gs.flatMap((g) => [g[0], g.at(-1)! + 1]);
+        const [i, j] = [
+          [0, 1],
+          [1, 3],
+          [0, 2],
+        ][form];
+        return res(
+          n(es[i] * es[j]),
+          realRoots(P),
+          es.map((v) => n(v)),
+        );
+      },
+    }),
+    spec({
+      key: "square-plus-abs-square-reason",
+      format: "서술형",
+      difficulty: "심화하",
+      title: "x^2 과 |이차식|의 합이나 차에 대한 부등식",
+      ability: "reasoning",
+      plan: "절댓값 안의 이차식의 부호로 범위를 나눈다. 한 범위에서는 x^2 끼리 더해져 이차부등식이 되고, 다른 범위에서는 x^2 이 지워져 일차부등식이 된다. 각 부등식을 풀어 그 범위와 겹치는 부분을 구하고 두 범위의 해를 합친다.",
+      why: "절댓값 안의 식의 부호로 나눈 두 범위에서 부등식의 차수가 다르다는 판단과, 각 해를 제 범위와 겹치는 판단이 두 번 겹친다.",
+      concepts: [2, 3],
+      pre: [ABS_SPLIT, QSOLVE, FACTOR],
+      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      args: [
+        [1, 4, 0, 6, "\\le"],
+        [1, -4, -12, 18, "<"],
+        [1, -3, -10, 17, "\\ge"],
+        [-1, 6, 0, -4, "\\le"],
+        [-1, 4, -12, -6, "\\ge"],
+      ] as [s: 1 | -1, p: number, q: number, m: number, rel: Rel][],
+      make(s: 1 | -1, p: number, q: number, m: number, rel: Rel) {
+        const A = quad(p, q);
+        const D = p * p - 4 * q;
+        const sD = Math.round(Math.sqrt(D));
+        need(D > 0 && sD * sD === D, "절댓값 안의 식의 근이 정수가 아닙니다.");
+        const [u, v] = [(-p - sD) / 2, (-p + sD) / 2];
+        need(Number.isInteger(u), "절댓값 안의 식의 근이 정수가 아닙니다.");
+        const Pos = monic(u, v, "\\ge");
+        const Neg = monic(u, v, "<");
+        // x^2+(A) (rel) m 은 이차부등식, x^2-(A) (rel) m 은 일차부등식이다.
+        const QD = p * p - 8 * (q - m);
+        const qs = Math.round(Math.sqrt(QD));
+        need(QD > 0 && qs * qs === QD, "이차부등식의 근이 유리수가 아닙니다.");
+        const [w1, w2] = [F(-p - qs, 4), F(-p + qs, 4)];
+        const Qreg = signed(2, w1, w2, rel);
+        const quadP = expr([2, p, q - m]);
+        const qSum = expr([2, p, q]);
+        const qF = factT(2 / (w1.d * w2.d), w1, w2);
+        need(p !== 0, "일차부등식이 되지 않습니다.");
+        const lin = expr([-p, -q]);
+        const Lreg = single(-p > 0 ? rel : turn(rel), F(m + q, -p));
+        const [caseQ, caseL] = s > 0 ? [Pos, Neg] : [Neg, Pos];
+        const [cmpQ, cmpL] = s > 0 ? ["\\ge ", "<"] : ["<", "\\ge "];
+        const quadPart = meet(Qreg, caseQ);
+        const linPart = meet(Lreg, caseL);
+        const R = join(quadPart, linPart);
+        const answer = regionT(R);
+        need(
+          quadPart.length > 0 && linPart.length > 0,
+          "한쪽 범위의 해가 없습니다.",
+        );
+        const both = s > 0 === !above(rel);
+        const altHead = pairT(
+          `x^2+(${A})${rs(rel)}${m}`,
+          `x^2-(${A})${rs(rel)}${m}`,
+          both,
+        );
+        const absQ = s > 0 ? A : `-(${A})`;
+        const absL = s > 0 ? `-(${A})` : A;
+        const quadC: Marked = [
+          `$${A}${cmpQ}0$일 때 $|${A}|=${absQ}$이므로 좌변은 $x^2+(${A})=${qSum}$이고, 부등식은 $${quadP}${rs(rel)}0$이다. $${qF}${rs(rel)}0$이므로 ${regionT(Qreg)}이고, 이 가운데 $${A}${cmpQ}0$인 범위와 겹치는 부분은 ${regionT(quadPart)}이다.`,
+          `$${A}${cmpQ}0$일 때의 이차부등식은 세웠으나 그 해나 $${A}${cmpQ}0$인 범위와 겹치는 부분을 바르게 구하지 못했다.`,
+          `${altHead} $${quadP}${rs(rel)}0$을 풀어 그 해를 구하면 이 기준의 점수를 준다.`,
+          `$${A}${cmpQ}0$인 범위와 겹치는지 따지지 않고 ${regionT(Qreg)}를 그대로 이 범위의 해로 썼다.`,
+        ];
+        const linC: Marked = [
+          `$${A}${cmpL}0$일 때 $|${A}|=${absL}$이므로 좌변은 $x^2-(${A})=${lin}$이고, 부등식은 $${lin}${rs(rel)}${m}$이다. 따라서 ${regionT(Lreg)}이고, 이 가운데 $${A}${cmpL}0$인 범위와 겹치는 부분은 ${regionT(linPart)}이다.`,
+          `$${A}${cmpL}0$일 때 절댓값을 벗겼으나 그 일차부등식의 해나 범위와 겹치는 부분을 바르게 구하지 못했다.`,
+          `${altHead} $${lin}${rs(rel)}${m}$을 풀어 그 해를 구하면 이 기준의 점수를 준다.`,
+          `$${A}${cmpL}0$일 때에도 $|${A}|=${absQ}$로 보아 $${quadP}${rs(rel)}0$을 다시 풀었다.`,
+        ];
+        const steps: (string | Marked)[] = [
+          `절댓값 안의 식 $${A}=${factor(u, v)}$의 부호에 따라 범위를 나눈다. $${A}\\ge 0$인 범위는 ${regionT(Pos)}이고, $${A}<0$인 범위는 ${regionT(Neg)}이다.`,
+          ...(s > 0 ? [quadC, linC] : [linC, quadC]),
+          [
+            `두 범위에서 구한 해를 합치면 ${answer}이다.`,
+            `두 범위의 해는 구했으나 합친 범위를 바르게 쓰지 못했다.`,
+            `두 부등식을 ${both ? "둘 다 만족시키는" : "가운데 적어도 하나를 만족시키는"} 범위로 푼 경우에는 그렇게 얻은 범위 ${answer}을 답으로 쓰면 된다.`,
+            `$${A}${cmpL}0$인 범위의 해를 빠뜨리고 ${regionT(quadPart)}만 답으로 썼다.`,
+          ],
+          `따라서 구하는 범위는 ${answer}이다.`,
+        ];
+        return {
+          branch: `${s > 0 ? "x^2 에 절댓값을 더함" : "x^2 에서 절댓값을 뺌"}, ${above(rel) ? "큰 쪽" : "작은 쪽"}`,
+          slots: [`x^2${s > 0 ? "+" : "-"}|${A}|${rs(rel)}${m}`],
+          answer,
+          steps,
+        };
+      },
+      check([t]) {
+        const R = solve([t]);
+        const inner = innerOf(t);
+        const m = E(t.split(REL).at(-1)!);
+        // 채점 줄은 절댓값 안이 0 이상인 범위, 음수인 범위, 합침의 차례다.
+        // x^2 에 절댓값을 더하면 0 이상인 범위가 이차부등식, 빼면 일차부등식이다.
+        const quadRow = realRoots(minus(E(`x^2+(${inner})`), m));
+        const linRow = realRoots(minus(E(`x^2-(${inner})`), m));
+        const added = /^x\^2\+\|/.test(t);
+        need(
+          added || /^x\^2-\|/.test(t),
+          "x^2 과 절댓값의 합이나 차가 아닙니다.",
+        );
+        return res(
+          writeRegion(R),
+          added ? quadRow : linRow,
+          added ? linRow : quadRow,
+          endsOf(R),
+        );
+      },
+    }),
+    spec({
+      key: "root-of-square-split-reason",
+      format: "서술형",
+      difficulty: "심화하",
+      title: "근호 안이 완전제곱식인 부등식",
+      ability: "reasoning",
+      plan: "근호 안의 식을 완전제곱식 (x-c)^2 으로 고쳐 √((x-c)^2)=|x-c| 로 바꾸고, x≥c 일 때와 x<c 일 때로 나누어 각각 이차부등식을 푼 뒤 그 범위와 겹치는 부분을 모아 합친다.",
+      why: "근호 안의 식이 완전제곱식임을 알아보고 √(A^2)=|A| 로 바꾸는 판단과, x-c 의 부호로 나눈 두 범위에서 해를 제 범위와 겹치는 판단이 겹친다.",
+      concepts: [2],
+      pre: [ABS_MEAN, ABS_SPLIT, QSOLVE],
+      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      args: [
+        [-2, 2, 5, 6, "<"],
+        [1, 3, 0, -7, "\\ge"],
+        [-4, 2, 5, -2, ">"],
+        [2, 3, -1, -18, "<"],
+        [-1, 2, -1, -8, "\\le"],
+      ] as [c: number, k: number, p: number, q: number, rel: Rel][],
+      make(c: number, k: number, p: number, q: number, rel: Rel) {
+        need(
+          c !== 0 && p !== -2 * c,
+          "근호를 벗기지 않고도 한 문자로 풀립니다.",
+        );
+        const g = quad(p, q);
+        const lin = expr([1, -c]);
+        const sq = quad(-2 * c, c * c);
+        const kT = k === 1 ? "" : `${k}`;
+        const q1 = quad(p - k, q + k * c);
+        const q2 = quad(p + k, q - k * c);
+        const S1 = solveMonic(p - k, q + k * c, rel);
+        const S2 = solveMonic(p + k, q - k * c, rel);
+        const P1 = meet(S1.region, single("\\ge", c));
+        const P2 = meet(S2.region, single("<", c));
+        need(P1.length > 0 && P2.length > 0, "한쪽 범위의 해가 없습니다.");
+        const R = join(P1, P2);
+        const answer = regionT(R);
+        const both = above(rel);
+        const altHead = pairT(
+          `${g}${rs(rel)}${kT}(${lin})`,
+          `${g}${rs(rel)}-${kT}(${lin})`,
+          both,
+        );
+        const steps: (string | Marked)[] = [
+          [
+            `$${sq}=(${lin})^2$이므로 $\\sqrt{${sq}}=|${lin}|$이고, 주어진 부등식은 $${g}${rs(rel)}${kT}|${lin}|$이다.`,
+            `근호 안의 식을 $(${lin})^2$으로 고쳤으나 $\\sqrt{(${lin})^2}$을 $|${lin}|$로 쓰지 못했다.`,
+            `$x\\ge ${c}$이면 $\\sqrt{${sq}}=${lin}$이고 $x<${c}$이면 $\\sqrt{${sq}}=-(${lin})$임을 밝혀 범위를 나누어도 된다.`,
+            `$\\sqrt{(${lin})^2}=${lin}$으로 보아 범위를 나누지 않고 $${q1}${rs(rel)}0$만 풀었다.`,
+          ],
+          [
+            `$x\\ge ${c}$일 때 $|${lin}|=${lin}$이므로 부등식은 $${g}${rs(rel)}${kT}(${lin})$, 곧 $${q1}${rs(rel)}0$이다. ${S1.text} 이 가운데 $x\\ge ${c}$인 부분은 ${regionT(P1)}이다.`,
+            `$x\\ge ${c}$일 때의 이차부등식은 세웠으나 그 해나 $x\\ge ${c}$인 범위와 겹치는 부분을 바르게 구하지 못했다.`,
+            `${altHead} $${q1}${rs(rel)}0$을 풀어 그 해를 구하면 이 기준의 점수를 준다.`,
+            `$x\\ge ${c}$인 범위와 겹치는지 따지지 않고 ${regionT(S1.region)}를 그대로 이 범위의 해로 썼다.`,
+          ],
+          [
+            `$x<${c}$일 때 $|${lin}|=-(${lin})$이므로 부등식은 $${g}${rs(rel)}-${kT}(${lin})$, 곧 $${q2}${rs(rel)}0$이다. ${S2.text} 이 가운데 $x<${c}$인 부분은 ${regionT(P2)}이다.`,
+            `$x<${c}$일 때 절댓값을 벗겼으나 그 이차부등식의 해나 범위와 겹치는 부분을 바르게 구하지 못했다.`,
+            `${altHead} $${q2}${rs(rel)}0$을 풀어 그 해를 구하면 이 기준의 점수를 준다.`,
+            `$x<${c}$일 때에도 $|${lin}|=${lin}$으로 보아 $${q1}${rs(rel)}0$을 다시 풀었다.`,
+          ],
+          [
+            `두 범위에서 구한 해를 합치면 ${answer}이다.`,
+            `두 범위의 해는 구했으나 합친 범위를 바르게 쓰지 못했다.`,
+            `두 부등식을 ${both ? "둘 다 만족시키는" : "가운데 적어도 하나를 만족시키는"} 범위로 푼 경우에는 그렇게 얻은 범위 ${answer}을 답으로 쓰면 된다.`,
+            `$x<${c}$인 범위의 해를 빠뜨리고 ${regionT(P1)}만 답으로 썼다.`,
+          ],
+          `따라서 구하는 범위는 ${answer}이다.`,
+        ];
+        return {
+          branch: `${above(rel) ? "큰 쪽" : "작은 쪽"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
+          slots: [`${g}${rs(rel)}${kT}\\sqrt{${sq}}`],
+          answer,
+          steps,
+        };
+      },
+      check([t]) {
+        const m = /\\sqrt\{([^{}]*)\}/.exec(t);
+        need(!!m, "근호가 없습니다.");
+        const inside = E(m![1]);
+        const rr = realRoots(inside).filter(
+          (v, i, all) => all.findIndex((w) => same(w, v)) === i,
+        );
+        need(rr.length === 1, "근호 안이 완전제곱식이 아닙니다.");
+        const h = E(`x-(${write(rr[0])})`);
+        need(same(inside, times(h, h)), "근호 안이 완전제곱식이 아닙니다.");
+        const rel = relOfText(t);
+        const [gT, rhs] = t.split(REL);
+        const kT = rhs.replace(/\\sqrt\{[^{}]*\}$/, "").trim();
+        const k = n(kT === "" ? 1 : Number(kT));
+        const R = solve([`${gT}${rs(rel)}${write(k)}|x-(${write(rr[0])})|`]);
+        const g = E(gT);
+        return res(
+          writeRegion(R),
+          [times(h, h)],
+          realRoots(minus(g, times(k, h))),
+          realRoots(plus(g, times(k, h))),
+          endsOf(R),
+        );
+      },
+    }),
   ],
 };
+
+/** 절댓값을 벗기지 않고 두 부등식으로 푸는 다른 풀이의 머리말 */
+const pairT = (P: string, Q: string, both: boolean) =>
+  both
+    ? `$${P}$과 $${Q}$을 둘 다 만족시키는 범위로 푸는 경우에는`
+    : `$${P}$, $${Q}$ 가운데 적어도 하나를 만족시키는 범위로 푸는 경우에는`;
+/** 근 v 의 일차 인수. 근이 0 이면 x 하나로 쓴다. */
+const facX = (v: number) => (v === 0 ? "x" : `(${expr([1, -v])})`);
+/** a(x-p)(x-r) 의 글 */
+const prodT = (a: number, p: number, r: number) =>
+  `${a === 1 ? "" : a === -1 ? "-" : a}${facX(p)}${facX(r)}`;
+/** 곱셈 기호 앞뒤의 수. 음수만 괄호로 감싼다. */
+const paren = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/** 이차항의 계수 a, x축과 만나는 점 p, r 인 포물선의 계수(그림) */
+const through = (a: number, p: number, r: number): [number, number, number] => [
+  a,
+  -a * (p + r),
+  a * p * r,
+];
+/** 검산 쪽: x축과 x좌표가 p, r 인 점에서 만나고 y절편이 c 인 포물선 */
+function parabolaOf(p: number, r: number, c: number): Sum {
+  need(p * r !== 0, "y절편으로 이차항의 계수를 정할 수 없습니다.");
+  return times(n(c, p * r), times(E(`x-(${p})`), E(`x-(${r})`)));
+}
 
 type Solved = {
   region: Region;
