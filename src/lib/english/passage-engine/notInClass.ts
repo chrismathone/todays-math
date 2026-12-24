@@ -7,6 +7,18 @@ export const NOT_IN_CLASS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 /**
+ * 고2 · 고3 에서 더 빼는 말 — 교실에 어울리지 않는 말, 영국식 철자, 낱말 목록을 만들 때 잘못 잘린 꼴(aggressive → aggress).
+ * 고1 에는 걸지 않는다 — favour · labour 는 고1 목록에도 있어, 걸면 이미 지은 고1 묶음의 배정이 바뀐다.
+ */
+export const NOT_IN_HIGH: ReadonlySet<string> = new Set(
+  (
+    "abort abortion abuse assault brute communist curse demon devil murder rape sin terror terrorist torture vice violate virgin whip wicked " +
+    "analyse artefact behaviour enquire favour fibre flavour fulfil harbour honour labour neighbour organise practise realise rumour " +
+    "theatre utilise " +
+    "aggress datum declension destruct environ evitable illude opportune oversea posit programmatic sophisticate upwards"
+  ).split(" "),
+);
+/**
  * 중학교에서 더 빼는 말 — 영국식 철자(목록이 두 철자를 다 싣는다), 접속사 · 부사 같은 기능어, 중학생 교재에 어울리지 않는 말, 목록의
  * 등급보다 어려운 말. 고등학교에 같이 쓰면 이미 지은 고1 묶음의 배정이 바뀌므로 따로 둔다.
  */

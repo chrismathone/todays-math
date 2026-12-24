@@ -91,6 +91,21 @@ describe("배정표", () => {
       first.length * 2,
     );
   });
+  it("고2 · 고3 에게 교실에 맞지 않는 말과 영국식 철자 · 없는 꼴을 익힐 낱말로 주지 않는다", () => {
+    const words = (["고2", "고3"] as const).flatMap((grade) =>
+      [1, 2, 3, 4, 5, 6].flatMap((batch) =>
+        planBatch(grade, batch).flatMap(({ targetWords }) => targetWords),
+      ),
+    );
+    expect(words.length).toBeGreaterThan(3000);
+    expect(
+      words.filter((word) =>
+        /^(?:abortion|terrorist|torture|murder|virgin|behaviour|analyse|aggress|environ|evitable|illude)$/.test(
+          word,
+        ),
+      ),
+    ).toEqual([]);
+  });
   it("정답 자리는 다섯이 고르다", () => {
     for (const grade of HIGH_GRADES) {
       const answers = questionsOf(planBatch(grade, 2)).map((q) => q.answer);

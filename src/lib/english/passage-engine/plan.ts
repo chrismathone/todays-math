@@ -22,7 +22,7 @@ import {
   middlePhraseList,
   middleWordList,
 } from "./middle";
-import { NOT_IN_CLASS } from "./notInClass";
+import { NOT_IN_CLASS, NOT_IN_HIGH } from "./notInClass";
 import { seeded, shuffled } from "./random";
 import {
   grammarTopics,
@@ -303,7 +303,10 @@ const wordList = (grade: PassageGrade): string[] => {
             ...examWords.map(([word]) => word as string),
           ]),
     ]),
-  ].filter((word) => !NOT_TO_PLANT.has(word));
+  ].filter(
+    (word) =>
+      !NOT_TO_PLANT.has(word) && (grade === "고1" || !NOT_IN_HIGH.has(word)),
+  );
 };
 export const PHRASES = idioms
   .map(([phrase]) => phrase as string)
