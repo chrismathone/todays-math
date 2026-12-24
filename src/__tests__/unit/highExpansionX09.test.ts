@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
 import { x09 } from "@/lib/examStudy/families/high/common1/x09";
 import { x09Extra } from "@/lib/examStudy/families/high/common1/x09extra";
+import { E, put, val } from "@/lib/examStudy/families/high/check";
 
 const LESSON = "HC10109";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -32,7 +33,8 @@ const HC10109_CELLS = {
   // 심화하에서 옮겨 왔다(총괄 2026-12-24 재검토)
   // 새 유형 찾기(2026-12-24): remainder-of-a-large-number 5
   "응용 단답형": 43,
-  "응용 서술형": 24,
+  // 둘째 재검토(2026-12-24): two-polynomials-sharing-factors가 심화상에서 옮겨 왔다(g를 없애면 f가 바로 나온다)
+  "응용 서술형": 28,
   // 공개 유형 both-remainders-positive는 늘리지 않는다(실제 잘못의 오답 넷을 둘 수 없다)
   "심화하 객관식": 23,
   // 공개 유형 natural-root-and-integer-coefficient는 상수배한 발문을 빼면 셋만 남는다. cubic-through-two-remainders-and-a-factor가
@@ -49,7 +51,7 @@ const HC10109_CELLS = {
   "심화상 단답형": 20,
   // 공개 유형 even-remainders-from-two-remainders는 늘리지 않고, largest-of-three-remainders는 늘린 것이 모두 공개한 문항을
   // 평행이동 · 상수배한 것이라 늘리지 않는다 — 간격이 다른 새 구조 largest-of-three-unequal-remainders로 대신한다
-  "심화상 서술형": 18,
+  "심화상 서술형": 14,
 };
 
 /** 새 구조마다 고르는 수. 넷이 아닌 것만 따로 적는다. */
@@ -184,6 +186,112 @@ describe("HC10109 확장 판", () => {
         seen.add(m![2]);
       }
     }
+  });
+  it("늘린 서술형의 흔한 오류는 멈춘 자리가 아니라 끝까지 따라 할 수 있는 잘못이다(둘째 재검토 2026-12-24)", () => {
+    // «a가 남았다» · «구하지 못하였다»는 다음 단계로 갈 수 없어 틀린 최종 답이 나오지 않는다. 그런 글은 부분 점수 칸에 둔다.
+    type Rubric = { criteria: { role: string; errors: string[] }[] };
+    for (const f of wide.filter((g) => g.formats[0] === "서술형"))
+      for (let v = 0; v < sizeOf(f); v++) {
+        const r = f.generate(0, v).rubric as Rubric;
+        for (const c of r.criteria.filter((x) => x.role === "method"))
+          for (const e of c.errors) expect(e, `${f.id} ${v}`).not.toMatch(/남았다|못하였다|못했다|멈추었다/u);
+      }
+  });
+  it("간격이 다른 세 나머지의 기준 1 오류는 그대로 따라 하면 정답과 다른 M이 나온다", () => {
+    type Rubric = { criteria: { role: string; errors: string[] }[] };
+    const f = wide.find((g) => g.high.spec.key === "largest-of-three-unequal-remainders")!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const d = f.generate(0, v);
+      const want = Number(d.answer.match(/M=(\d+)/u)![1]);
+      // 발문에서 x²의 계수와 세 값을 읽어 오류를 따로 따라간다.
+      const k = Number(d.content.match(/계수가 \$(\d+)\$인/u)![1]);
+      const [u, c, w] = [...d.content.matchAll(/\$(x[+-]\d+)\$/gu)].slice(0, 3).map((m) => -Number(m[1].slice(1)));
+      const error = (d.rubric as Rubric).criteria[0].errors[0];
+      const got = error.match(/M\\geq (-?\d+|\\frac\{(\d+)\}\{(\d+)\})\$/u)!;
+      const value = got[2] ? Number(got[2]) / Number(got[3]) : Number(got[1]);
+      const X = k * (u * u - 2 * c * c + w * w);
+      // 상수만 남긴 결합이면 X/4, x²의 계수를 빠뜨렸으면 M/k
+      expect([X / 4, want / k], `${v} ${error}`).toContain(value);
+      expect(value, `${v} ${error}`).not.toBe(want);
+      expect([u, c, w], `${v} 나누는 식 x는 three-remainders-of-equal-size의 몫`).not.toContain(0);
+    }
+  });
+  it("세 나머지의 절댓값이 같은 문항은 늘 x로 나누고, 간격이 다른 세 나머지 문항은 x로 나누지 않는다(나누는 세 식이 겹치지 않게)", () => {
+    const triple = (c: string) => [...c.matchAll(/\$(x(?:[+-]\d+)?)\$/gu)].slice(0, 3).map((m) => m[1]);
+    const equal = wide.find((g) => g.high.spec.key === "three-remainders-of-equal-size")!;
+    const unequal = wide.find((g) => g.high.spec.key === "largest-of-three-unequal-remainders")!;
+    for (let v = 0; v < sizeOf(equal); v++) expect(triple(equal.generate(0, v).content)).toContain("x");
+    for (let v = 0; v < sizeOf(unequal); v++) expect(triple(unequal.generate(0, v).content)).not.toContain("x");
+  });
+  it("f(x)와 f(c-x)의 항등식은 짝의 함숫값이 0이 아니다 — 그 항을 빠뜨린 풀이로 정답이 나오지 않는다", () => {
+    const f = wide.find((g) => g.high.spec.key === "remainder-from-a-mirrored-identity")!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const d = f.generate(0, v);
+      const m = d.solution.match(/f\((-?\d+)\)=(-?\d+)\$, \$f\((-?\d+)\)=(-?\d+)\$이다/u)!;
+      expect(m, `${v} ${d.solution}`).toBeTruthy();
+      expect(Number(m[4]), `${v}`).not.toBe(0);
+    }
+  });
+  it("지수를 묶는 거듭제곱의 나머지는 남는 거듭제곱이 있고, 다항식의 나머지를 범위에 맞게 고쳐 써야 한다(둘째 재검토)", () => {
+    const f = wide.find((g) => g.high.spec.key === "remainder-after-regrouping-a-power")!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const d = f.generate(0, v);
+      expect(d.solution, `${v}`).toMatch(/\\times\(\d+\^\d+\)\^/u);
+      expect(d.solution, `${v}`).toMatch(/고쳐 쓴다/u);
+    }
+  });
+  it("두 나머지의 합이 최소인 문항은 k가 0이 아니다 — 더한 식이 이미 완전제곱식이면 두 기준이 같은 식이 된다", () => {
+    const f = wide.find((g) => g.id.includes("least-sum-of-remainders"))!;
+    expect(f).toBeDefined();
+    for (let v = 0; v < sizeOf(f); v++) expect(f.generate(0, v).answer, `${v}`).not.toMatch(/k=0\$/u);
+  });
+  it("몫의 계수가 정수인 까닭은 «나누는 식의 x의 계수가 1»이다(«두 식의 계수가 정수»로는 모자란다)", () => {
+    for (const f of wide)
+      for (let v = 0; v < sizeOf(f); v++)
+        expect(f.generate(0, v).solution, `${f.id} ${v}`).not.toMatch(/의 계수가 모두 정수이므로 \$Q\(x\)\$의 계수도/u);
+  });
+  it("발문의 수로 된 다항식은 공개 문항과 늘린 문항 전체에서 겹치지 않는다(x를 -x로 바꾼 것 · 배수를 같게 본다)", () => {
+    // 둘째 재검토(2026-12-24): twin 열쇠는 한 유형 안에서만 견주어, 공개한 다른 유형과 다항식이 같은 것(공개-2와 1 ·
+    // 공개-111과 172)과 좌우로 뒤집거나 배수인 것을 놓쳤다. 문자(a, b, k …)가 든 틀 «x²+ax+b»는 견주지 않는다.
+    const gcdOf = (a: number, b: number): number => (b ? gcdOf(b, a % b) : Math.abs(a));
+    const norm = (v: number[]) => {
+      const g = v.reduce((a, b) => gcdOf(a, b), 0) || 1;
+      const s = (v.find((t) => t !== 0) ?? 1) < 0 ? -1 : 1;
+      return v.map((t) => (s * t) / g).join(",");
+    };
+    const sig = (part: string): string | null => {
+      if (/[a-wyz]/u.test(part.replace(/\\[a-z]+/gu, ""))) return null;
+      try {
+        const e = E(part);
+        const at = (t: number) => {
+          const q = val(put(e, "x", t));
+          return Number(q.n) / Number(q.d);
+        };
+        const [p, m] = [[1, 2, 3, 4, 5].map(at), [1, 2, 3, 4, 5].map((t) => at(-t))];
+        return [norm(p), norm(m)].sort()[0];
+      } catch {
+        return null;
+      }
+    };
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const [f, pub] of [...v1.map((g) => [g, true] as const), ...wide.map((g) => [g, false] as const)])
+      for (let v = 0; v < sizeOf(f); v++) {
+        const own = new Set<string>();
+        for (const m of f.generate(0, v).content.matchAll(/\$([^$]+)\$/gu))
+          for (const part of m[1].split("="))
+            if (part.includes("x^") && /.[+-]/u.test(part.trim()) && !/[fgQPRS]\(/u.test(part)) {
+              const s = sig(part);
+              if (s) own.add(s);
+            }
+        const id = `${pub ? "공개" : "늘림"} ${f.high.spec.key} ${v}`;
+        for (const s of own) {
+          const before = seen.get(s);
+          if (before && !(pub && before.startsWith("공개"))) clash.push(`${before} = ${id}`);
+          if (!before) seen.set(s, id);
+        }
+      }
+    expect(clash).toEqual([]);
   });
   it("새 구조의 묻는 값은 발문에 고정된 인수가 0이 되는 값이 아니다(핵심 단계를 건너뛰는 발문)", () => {
     for (const key of ["quadratic-from-a-factor-and-two-remainders", "cubic-through-two-remainders-and-a-factor"]) {

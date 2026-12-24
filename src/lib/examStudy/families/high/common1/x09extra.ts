@@ -42,7 +42,15 @@ import { P, p, sgn, wrap } from "../mp";
 import { spec, type Fact, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { C, L, coefs, run, value } from "./linear";
+import { p09 } from "./p09";
 import { eulOf, iOf, roOf } from "./xkit";
+
+/**
+ * 공개한 유형의 조건(고치지 않고 읽기만 한다). 새 유형의 `twin`은 같은 유형 안에서만 견주므로, 공개한 다른 유형과
+ * 다항식이 같은 것은 여기서 따로 막는다(둘째 재검토 2026-12-24 — 공개-2와 1).
+ */
+const publishedArgs = (key: string) =>
+  (p09.specs.find((s) => s.key === key)?.args ?? []) as readonly (readonly number[])[];
 
 const VALUE = "m2-01-08-c3";
 const PUT = "m2-01-08-c6";
@@ -54,6 +62,7 @@ const SQUARE = "m3-04-03-c5";
 /** 같은 문항으로 볼 열쇠 가운데 사전 순으로 앞의 것 */
 const least = (...keys: string[]) => [...keys].sort()[0];
 const sorted = (vs: readonly number[]) => [...vs].sort((a, b) => a - b);
+const neg = (vs: readonly number[]) => vs.map((v) => -v);
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 /** 수 묶음을 최대공약수로 나누고 첫 수가 양수가 되게 한다(상수배 · 부호를 바꾼 짝을 한 열쇠로) */
 const unit = (vs: readonly number[]) => {
@@ -314,6 +323,36 @@ const powR = ([s, , sg, n, r, d]: Pow) => s ** r * (sg > 0 ? (-1) ** n : 1) + d;
 type Gap = [k: number, u: number, p: number, q: number];
 /** 등호가 되는 이차식 k(x-u)(x-w)+M */
 const gapF = (k: number, u: number, w: number, M: number) => C(1, -u).times(C(1, -w)).times(k).plus(M);
+/** 기약분수의 글(분모가 1이면 정수) */
+const ratio = (n: number, d: number) => {
+  const g = gcd(n, d);
+  const [a, b] = [n / g, d / g];
+  return b === 1 ? `${a}` : `${a < 0 ? "-" : ""}\\frac{${Math.abs(a)}}{${b}}`;
+};
+/**
+ * 기준 1(결합 찾기)의 흔한 오류 가운데 끝까지 풀면 틀린 M이 나오는 것. 하나는 간격이 같을 때의 결합 f(u)-2f(c)+f(w)에서
+ * a가 없어진다고 보아 상수항만으로 범위를 구하는 것(상수가 양수일 때만 범위가 나온다), 다른 하나는 결합의 값을 셀 때
+ * x²의 계수를 곱하지 않는 것(계수가 1이 아닐 때만). 둘 다 정답의 M과 같으면 없음.
+ */
+function gapSlip(k: number, u: number, p: number, q: number): { value: number; text: string } | null {
+  const [c, w] = [u + p, u + p + q];
+  const M = (k * p * q) / 2;
+  const X = k * (u * u - 2 * c * c + w * w);
+  if (X > 0 && X / 4 !== M)
+    return {
+      value: X / 4,
+      text: `간격이 다른데 $f(${u})-2f(${c})+f(${w})$에서 $a$가 없어진다고 잘못 보아 $${X}\\leq 4M$, 곧 $M\\geq ${ratio(X, 4)}$로 구하였다.`,
+    };
+  const g = gcd(p, q);
+  const [wq, wp, ws] = [q / g, p / g, (p + q) / g];
+  const weighted = `${lead(wq)}f(${u})-${ws}f(${c})+${lead(wp)}f(${w})`;
+  if (k > 1)
+    return {
+      value: (p * q) / 2,
+      text: `결합의 값을 셀 때 $x^2$의 계수 $${k}$를 곱하지 않아 $${weighted}=${(p * q * (p + q)) / g}$로 보고 $M\\geq ${ratio(p * q, 2)}$로 구하였다.`,
+    };
+  return null;
+}
 
 /* ── 응용 · 객관식 (1) ───────────────────────────────────────────────────── */
 type Two =[u: number, A: number, v: number, B: number, t: number, m: number];
@@ -363,6 +402,11 @@ const size = ([u, v, b]: Size) => {
   const a2 = -(u * u + v * v + 2 * b) / (u + v);
   return { a1, a2, ans: a1 + a2 };
 };
+/** 둘째 경우의 a를 잘못 구한 값 a'(정수일 때만)에 첫 경우의 a를 더한 오답 */
+const slipped = (a1: number, a: number, how: string): Wrong[] =>
+  Number.isInteger(a) && a !== a1
+    ? [[a1 + a, `${how} $a=${a}$로 보고, 다른 경우의 $a=${a1}$${eulOf(a1)} 더하였다.`]]
+    : [];
 function sizeWrong(s: Size): Wrong[] {
   const [u, v, b] = s;
   const { a1, a2, ans } = size(s);
@@ -372,12 +416,19 @@ function sizeWrong(s: Size): Wrong[] {
     [a1 * a2, `두 경우의 $a$의 값을 더하지 않고 곱하였다.`],
     // 총괄 2026-12-24 재검토: «이항한 항의 부호를 바꾸지 않아»로는 그 값이 나오지 않는다 — 정리한 식의 a의 계수의
     // 음의 부호를 빠뜨린 잘못이다(u<v이므로 계수 u-v는 늘 음수).
-    [
-      u + v + a2,
-      `$f(${u})=f(${v})$를 정리한 $${co(u - v, "a")}=${v * v - u * u}$에서 $a$의 계수의 음의 부호를 빠뜨려 $a=${u + v}$로 보고, 다른 경우의 $a=${a2}$${eulOf(a2)} 더하였다.`,
-    ],
-    [a1 - (u * u + v * v) / (u + v), `$f(${u})+f(${v})=0$을 정리할 때 두 상수항 $${b}$를 빠뜨렸다.`],
-    [a1 - (u * u + v * v + b) / (u + v), `$f(${u})+f(${v})=0$을 정리할 때 상수항 $${b}$를 한 번만 더하였다.`],
+    // 둘째 재검토(2026-12-24 — 104 ⑤): 잘못 구한 a가 다른 경우의 a와 같으면 «가능한 a는 하나»라 그 합은 6이 아니라
+    // 3이다 — 설명이 그 보기까지 이어지지 않으므로 그때는 이 오답을 쓰지 않는다.
+    ...(u + v === a2
+      ? []
+      : [
+          [
+            u + v + a2,
+            `$f(${u})=f(${v})$를 정리한 $${co(u - v, "a")}=${v * v - u * u}$에서 $a$의 계수의 음의 부호를 빠뜨려 $a=${u + v}$로 보고, 다른 경우의 $a=${a2}$${eulOf(a2)} 더하였다.`,
+          ] as Wrong,
+        ]),
+    // 둘째 재검토(2026-12-24 — 101 ⑤ · 103 ②): 상수항을 빠뜨려 얻은 a에 다른 경우의 a를 더하는 데까지 적는다.
+    ...slipped(a1, -(u * u + v * v) / (u + v), `$f(${u})+f(${v})=0$을 정리할 때 두 상수항 $${b}$를 빠뜨려`),
+    ...slipped(a1, -(u * u + v * v + b) / (u + v), `$f(${u})+f(${v})=0$을 정리할 때 상수항 $${b}$를 한 번만 더하여`),
   ];
   return fourClose(ans, all);
 }
@@ -436,9 +487,10 @@ function parityWrong(s: Parity): Wrong[] {
     [N * (k + 1), `$n$이 짝수일 때도 $Q_n(${e})=${k + 1}$로 보았다.`],
     [N * k, `$n$이 홀수일 때도 $Q_n(${e})=${k}$로 보았다.`],
     [N * k + even, `$1$부터 $${N}$까지의 홀수의 개수를 $${even}$로 세었다.`],
-    [odd + even * k, `$n$이 홀수일 때 $f(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f(-1)=-1${sgn(k)}$로 보았다.`],
-    [odd * (k + 1), `$n$이 짝수일 때 $f(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f(-1)=1${sgn(k)}$로 보았다.`],
-    [odd, `$x^n${kx}$에서 $${kx.replace(/^\+/, "")}$을 빠뜨리고 $x^n$만 나누었다.`],
+    // 둘째 재검토(2026-12-24 — 145~148): 해설은 f_n으로 바꾸었는데 오답 설명이 옛 이름 f로 남아 있었다.
+    [odd + even * k, `$n$이 홀수일 때 $f_n(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f_n(-1)=-1${sgn(k)}$로 보았다.`],
+    [odd * (k + 1), `$n$이 짝수일 때 $f_n(-1)$에서 $${kx.replace(/^\+/, "")}$의 부호를 바꾸지 않아 $f_n(-1)=1${sgn(k)}$로 보았다.`],
+    [odd, `$x^n${kx}$에서 $${kx.replace(/^\+/, "")}$를 빠뜨리고 $x^n$만 나누었다.`],
   ];
   // 처음 넷만 고르면 정답이 ③ · ④에만 놓인다(공용 시험 «정답 자리가 세 곳 이상»).
   return fourAt(ans, all, seat(s));
@@ -577,6 +629,11 @@ export const x09Extra: HighSpec[] = [
         const Q = q2([1, b, c], t);
         if (Math.abs(Q) > 30) return "답이 큼";
         if (r === -r) return "r가 0";
+        // 공개한 «인수 고르기»의 f(x)=(x-r)(x²+bx+c)와 같은 다항식(x를 -x로 바꾼 것 포함)이면 그 문항의 답이 k를 준다.
+        const shown = publishedArgs("which-linear-factor").some(
+          ([pr, pb, pc]) => pc === c && ((pr === r && pb === b) || (pr === -r && pb === -b)),
+        );
+        if (shown) return "공개 문항과 같은 다항식";
         const wrong = quoWrong(s);
         if (wrong.length !== 4 || !fine(Q, wrong)) return "보기가 넷이 아니거나 동떨어짐";
         return false;
@@ -803,7 +860,12 @@ export const x09Extra: HighSpec[] = [
       },
       count: 4,
       // 답은 두 나머지와 t로 정해진다(안쪽 식은 t를 두 값으로 보내는 길이다). -f와 상수배한 f는 두 나머지를 함께 바꾼다.
-      twin: (_u, A, _v, B, t) => `${t}|${unit([A, B])}`,
+      // 둘째 재검토(2026-12-24 — 44 · 45): x를 -x로 바꾸면 안쪽 식과 나누는 식이 같은 짜임(f(x+2)+xf(3x+6)을 x+3으로 ↔
+      // f(x-2)+xf(3x-6)을 x-3으로)이 되고 두 나머지만 다른 짝이 있었다. 짜임(쓰는 자리 · 계수)도 열쇠로 둔다.
+      twin: (u, A, v, B, t, m) => {
+        const s = Math.sign(t);
+        return [`${t}|${unit([A, B])}`, `s:${s * t}|${m}|${s * u}|${s * v}`];
+      },
     },
     make(u, A, v, B, t, m) {
       const p = u - t;
@@ -1221,7 +1283,10 @@ export const x09Extra: HighSpec[] = [
         const [c, , , t] = m;
         const s = c - t;
         if (!s || s === t || 1 - t * s === 0) return "짝이 맞지 않음";
-        const { F, g } = mirror(m);
+        const { F, G, g } = mirror(m);
+        // 재검토(2026-12-24): 짝의 함숫값 f(c-t)가 0이면 x=t를 넣은 식의 둘째 항이 사라져, 그 항을 빠뜨린 풀이로도
+        // 정답이 나온다.
+        if (G === 0) return "짝의 함숫값이 0";
         if (coefs(g).some((x) => Math.abs(x) > 40)) return "우변의 계수가 큼";
         if (!fine(F, mirrorWrong(m))) return "보기가 넷이 아니거나 동떨어짐";
         return false;
@@ -1380,8 +1445,18 @@ export const x09Extra: HighSpec[] = [
       },
       count: 4,
       // f를 r만큼 옮기면 x²의 계수가 p+3r이 되고 세 값은 r에서 잰 자리가 된다. -f(-x)는 그 부호를 모두 바꾼다.
-      twin: (p, r, u, v, w) =>
-        least(`${p + 3 * r}|${sorted([u - r, v - r])}|${w - r}`, `${-(p + 3 * r)}|${sorted([r - u, r - v])}|${r - w}`),
+      // 둘째 재검토(2026-12-24 — 127 · 130): x²의 계수 · 인수 · 한 나누는 식이 같아 한 경우의 f(x)=(x-1)(x+1)²이 똑같은
+      // 두 문항이 있었다. 경우마다의 f(x)(세 근, x를 -x로 바꾼 것 포함)도 열쇠로 둔다.
+      twin: (p, r, u, v, w) => {
+        const cases = [
+          [r, u, -(p + r + u)],
+          [r, v, -(p + r + v)],
+        ].map((roots) => least(`f:${sorted(roots)}`, `f:${sorted(neg(roots))}`));
+        return [
+          least(`${p + 3 * r}|${sorted([u - r, v - r])}|${w - r}`, `${-(p + 3 * r)}|${sorted([r - u, r - v])}|${r - w}`),
+          ...cases,
+        ];
+      },
     },
     make(p, r, u, v, w) {
       const c = -(p + r + u);
@@ -1466,7 +1541,8 @@ export const x09Extra: HighSpec[] = [
       },
       count: 4,
       // 나누는 식 x-1과 x+1은 같은 답을 낸다(몫의 값이 모두 (f(1)-f(-1))/2).
-      twin: (N, k) => `${N}|${k}`,
+      // 둘째 재검토(2026-12-24 — 146 · 148): 끝 번호가 같고 k만 다르면 홀수 · 짝수의 개수가 같아 계산이 같다 — 끝 번호도 열쇠로.
+      twin: (N, k) => [`${N}|${k}`, `N:${N}`],
     },
     make(N, k, dir) {
       const { odd, even, ans } = parity([N, k, dir]);
@@ -1600,9 +1676,11 @@ export const x09Extra: HighSpec[] = [
       },
       count: 4,
       // f가 이차항의 계수 1로 고정되어 평행이동한 짝은 두 자리의 간격과 두 나머지로 정해진다. x를 -x로 바꾸면 두 나머지가 바뀐다.
+      // 둘째 재검토(2026-12-24 — 137 · 138): x를 -x로 바꾸면 f(x)=x²-4x-1과 x²+4x-1이 같은 식이고 주는 나머지 하나와
+      // 최솟값도 같았다. 이차항의 계수가 1이면 좌우로 옮기거나 뒤집은 식은 최솟값 b-a²/4 하나로 정해지므로 그것도 열쇠로 둔다.
       twin: (u, v, a, b) => {
         const f = (x: number) => x * x + a * x + b;
-        return least(`${v - u}|${f(u)}|${f(v)}`, `${v - u}|${f(v)}|${f(u)}`);
+        return [least(`${v - u}|${f(u)}|${f(v)}`, `${v - u}|${f(v)}|${f(u)}`), `m:${b - (a * a) / 4}`];
       },
     },
     make(u, v, a, b) {
@@ -1626,7 +1704,11 @@ export const x09Extra: HighSpec[] = [
           ],
           [
             `두 식을 연립하여 풀면 $a=${a}$, $b=${b}$이므로 $f(x)=${C(1, a, b).tex}$이다.`,
-            `연립방정식을 세웠으나 $a$, $b$ 가운데 하나만 구하였다.`,
+            // 둘째 재검토(2026-12-24): 나누는 식에 x가 있으면 기준 1의 식이 이미 b를 주므로, «하나만 구함»은 이 기준의
+            // 일을 하나도 하지 않은 답안에 1점을 더 준다.
+            u === 0 || v === 0
+              ? `$b=${b}$를 다른 식에 대입하였으나 $a$를 구하지 못하였다.`
+              : `연립방정식을 세웠으나 $a$, $b$ 가운데 하나만 구하였다.`,
             `두 식을 빼어 $a$를 먼저 구한 뒤 한 식에 대입하여 $b$를 구해도 된다.`,
             `두 식을 빼어 $a$를 구할 때 이항한 항의 부호를 바꾸지 않아 $a=${aErr}$로 구하였다.`,
           ],
@@ -1676,14 +1758,16 @@ export const x09Extra: HighSpec[] = [
       "다항식 $f(x)=2x^2+ax+b$를 $@$, $@$, $@$로 나누었을 때의 나머지의 절댓값이 모두 같다. 이를 만족시키는 상수 $a$, $b$에 대하여 $f(x)$를 $@$로 나누었을 때의 나머지가 될 수 있는 모든 값의 합은?",
     args: [],
     more: {
-      domain: "세 나누는 식 x-u, x-v, x-w(u<v<w, 절댓값 5 이하), 묻는 나누는 식 x-t(t는 절댓값 3 이하, 세 값이 아님)",
+      domain: "세 나누는 식 x-u, x-v, x-w(u<v<w, 절댓값 5 이하, 하나는 x), 묻는 나누는 식 x-t(t는 절댓값 3 이하, 세 값이 아님)",
       when: "세 경우의 a가 서로 다르지 않거나(u<v<w이면 늘 다르다) 세 경우의 f(t)가 서로 다르지 않으면 뺀다(«될 수 있는 모든 값»을 셀 때 겹친다).",
       branch: "나머지의 합이 0 이상 / 음수(판단이 같은 한 묶음)",
       load: "보기의 절댓값 80 이하, 보기 사이의 간격 12 이하",
       each: () =>
         spread(
           grid(span(-5, 5), span(-5, 5), span(-5, 5), span(-3, 3)).filter(
-            ([u, v, w, t]) => u < v && v < w && ![u, v, w].includes(t),
+            // 늘 x를 나누는 식 하나로 쓴다 — largest-of-three-unequal-remainders는 x를 쓰지 않아 나누는 세 식이 겹치지 않는다
+            // (둘째 재검토 2026-12-24 — 204 · 190, 202 · 191).
+            ([u, v, w, t]) => u < v && v < w && ![u, v, w].includes(t) && [u, v, w].includes(0),
           ),
           "three-remainders-of-equal-size",
         ) as Three[],
@@ -1819,11 +1903,14 @@ export const x09Extra: HighSpec[] = [
    * f+g에서 나누어 얻는다. 공개한 심화상 서술형은 두 나머지가 정하는 모든 나머지의 홀짝과 세 나머지의 절댓값을 가장
    * 작게 하는 이차식이다.
    * 총괄 2026-12-24 재검토: 묻는 값 t를 두 등식에 바로 넣으면 f(t), g(t)의 연립방정식이 되어 풀린다(197~200). 그래서
-   * t를 a와 b의 가운데로 둔다 — 그때 바로 넣으면 f(t)+g(t)=0만 남아 f(t)가 정해지지 않는다(`test`가 확인한다). */
+   * t를 a와 b의 가운데로 둔다 — 그때 바로 넣으면 f(t)+g(t)=0만 남아 f(t)가 정해지지 않는다(`test`가 확인한다).
+   * 둘째 재검토(2026-12-24 — 206~209): g(x)=(f+g)-f(x)를 첫 등식에 넣으면 (2x-a-b)f(x)=(x-b)(f+g)가 되어 f(x)가 바로
+   * 나온다. 이 길은 수로 막을 수 없다(두 등식이 f, g에 대해 일차라 늘 없앨 수 있다). 조건 해석이나 경우 나누기가 둘이
+   * 되지 않으므로 심화상에서 응용으로 옮기고, 그 풀이를 모든 기준의 허용 풀이에 넣었다. */
   guarded<[number, number, number, number, number]>({
     key: "two-polynomials-sharing-factors",
     format: "서술형",
-    difficulty: "심화상",
+    difficulty: "응용",
     title: "서로의 인수를 품은 두 다항식",
     ability: "reasoning",
     plan: "항등식에 $x=a$, $x=b$를 넣어 $g(a)=0$, $f(b)=0$을 얻고, $f(x)=(x-b)P(x)$, $g(x)=(x-a)P(x)$로 놓아 $f(x)+g(x)$에서 $P(x)$를 구한다.",
@@ -1875,19 +1962,19 @@ export const x09Extra: HighSpec[] = [
           [
             `등식에 $x=${a}$를 대입하면 $0=(${a}-${wrap(b)})g(${a})$이므로 $g(${a})=0$이고, $x=${b}$를 대입하면 $(${b}-${wrap(a)})f(${b})=0$이므로 $f(${b})=0$이다.`,
             `한 값만 대입하여 $g(${a})=0$과 $f(${b})=0$ 가운데 하나만 얻었다.`,
-            `$${L(a)}$와 $${L(b)}$는 공통인 인수가 없으므로 $f(x)$는 $${L(b)}$를, $g(x)$는 $${L(a)}$를 인수로 가진다고 해도 된다.`,
+            `$g(x)=${H.tex}-f(x)$를 첫 등식에 넣어 $g(x)$를 없애면 $(${D.tex})f(x)=(${L(b)})(${H.tex})$이므로, 이 식으로 다음 단계를 이어도 된다. 또 $${L(a)}$와 $${L(b)}$는 공통인 인수가 없으므로 $f(x)$는 $${L(b)}$를, $g(x)$는 $${L(a)}$를 인수로 가진다고 해도 된다.`,
             `$x=${a}$를 대입하여 $f(${a})=0$으로 보았다.`,
           ],
           [
             `따라서 $f(x)=(${L(b)})P(x)$로 놓으면 $(${L(a)})(${L(b)})P(x)=(${L(b)})g(x)$이므로 $g(x)=(${L(a)})P(x)$이고, $f(x)+g(x)=(${D.tex})P(x)$이다. $${H.tex}$를 $${D.tex}$로 나누면 $P(x)=${P.tex}$이다.`,
             `$f(x)=(${L(b)})P(x)$로 놓았으나 $g(x)$를 $P(x)$로 나타내지 못하였다.`,
-            `$f(x)=(${L(b)})(px+q)$, $g(x)=(${L(a)})(px+q)$로 놓고 $f(x)+g(x)$와 계수를 견주어 $P(x)=${P.tex}$를 구해도 된다.`,
+            `$(${D.tex})f(x)=(${L(b)})(${H.tex})$의 양변을 $${D.tex}$로 나누면 $${H.tex}$를 $${D.tex}$로 나눈 몫이 $${P.tex}$이므로 $f(x)=(${L(b)})(${P.tex})$를 바로 구해도 된다. $f(x)=(${L(b)})(px+q)$, $g(x)=(${L(a)})(px+q)$로 놓고 $f(x)+g(x)$와 계수를 견주어 $P(x)=${P.tex}$를 구해도 된다.`,
             `$f(x)=(${L(a)})P(x)$, $g(x)=(${L(b)})P(x)$로 인수를 바꾸어 놓았다.`,
           ],
           [
             `따라서 $f(x)=(${L(b)})(${P.tex})$이므로 $f(x)$를 $${L(t)}$로 나누었을 때의 나머지는 $f(${t})=${t - b}\\times ${wrap(pt)}=${ans}$이다.`,
             `$P(x)=${P.tex}$를 구하였으나 $f(${t})$를 구하지 않았다.`,
-            `$f(x)=(${L(b)})(${P.tex})$를 전개한 $${C(1, -b).times(P).tex}$에 $x=${t}$를 대입하여 구해도 된다.`,
+            `$f(x)=(${L(b)})(${P.tex})$를 전개한 $${C(1, -b).times(P).tex}$에 $x=${t}$를 대입하여 구해도 되고, $g(x)$를 없애 바로 구한 $f(x)$에 $x=${t}$를 대입해도 된다.`,
             `나머지를 $g(${t})=${(t - a) * pt}$로 구하였다.`,
           ],
           `구하는 나머지는 $${ans}$이다.`,
@@ -1925,8 +2012,8 @@ export const x09Extra: HighSpec[] = [
       "$x^2$의 계수가 $@$인 이차식 $f(x)$를 $@$, $@$, $@$로 나누었을 때의 나머지의 절댓값이 모두 $M$ 이하이다. $M$의 최솟값과 그때의 $f(x)$를 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "x²의 계수 k는 1~3, 세 값 u<c<w(절댓값 5 이하), 두 간격 p=c-u, q=w-c는 1~4이고 서로 다름",
-      when: "kpq가 홀수이면 M이 정수가 아니어서 뺀다.",
+      domain: "x²의 계수 k는 1~3, 세 값 u<c<w(절댓값 5 이하, 0이 아님), 두 간격 p=c-u, q=w-c는 1~4이고 서로 다름",
+      when: "kpq가 홀수이면 M이 정수가 아니어서 뺀다. 세 값에 0이 있으면(나누는 식 x) 뺀다. 기준 1의 흔한 오류가 끝까지 이어지지 않으면 뺀다.",
       branch: "왼쪽 간격이 좁음 / 넓음(판단이 같은 한 묶음)",
       load: "M 18 이하, f의 계수의 절댓값 40 이하",
       each: () =>
@@ -1941,6 +2028,10 @@ export const x09Extra: HighSpec[] = [
         if (M > 18) return "M이 큼";
         const w = u + p + q;
         if (coefs(gapF(k, u, w, M)).some((x) => Math.abs(x) > 40)) return "계수가 큼";
+        // 둘째 재검토(2026-12-24 — 204 · 190, 202 · 191): 세 나머지의 절댓값이 같은 유형(three-remainders-of-equal-size)과
+        // 나누는 세 식이 같아 한쪽 해설이 다른 쪽의 답을 주었다. 그 유형은 늘 x를 나누는 식으로 쓰므로 여기서는 x를 쓰지 않는다.
+        if ([u, u + p, w].includes(0)) return "나누는 식에 x가 있음";
+        if (!gapSlip(k, u, p, q)) return "끝까지 이어지는 오류가 없음";
         return false;
       },
       count: 4,
@@ -1968,7 +2059,9 @@ export const x09Extra: HighSpec[] = [
             `$a$와 $b$를 함께 없애도록 계수를 정하면 $${weighted}=${gap}$이다.`,
             `세 나머지를 $a$, $b$의 식으로 나타내었으나 $a$와 $b$를 함께 없애는 결합을 찾지 못하였다.`,
             `$f(x)=${lead(k)}${c ? `(${L(c)})` : "x"}^2+m${c ? `(${L(c)})` : "x"}+n$으로 놓으면 $f(${u})=${k * p * p}-${lead(p)}m+n$, $f(${c})=n$, $f(${w})=${k * q * q}+${lead(q)}m+n$이므로 $m$, $n$을 없애어 $${weighted}=${gap}$를 얻어도 된다.`,
-            `간격이 다른데 $f(${u})-2f(${c})+f(${w})$를 계산하여 $a$가 남았다.`,
+            // 둘째 재검토(2026-12-24 — 202~205): «a가 남았다»에서 멈추면 틀린 최종 답이 나오지 않는다. 끝까지 이어지는
+            // 오류로 바꾸고 그때 나오는 M을 적는다.
+            gapSlip(k, u, p, q)!.text,
           ],
           [
             `$f(${u})\\leq M$, $f(${w})\\leq M$이고 $f(${c})\\geq -M$이므로 $${gap}\\leq ${lead(wq)}M+${ws}M+${lead(wp)}M=${2 * ws}M$이다. 따라서 $M\\geq ${M}$이다.`,
@@ -2058,7 +2151,7 @@ export const x09Extra: HighSpec[] = [
         steps: [
           `$x=${b}$${roOf(b)} 놓으면 주어진 수는 $f(x)=${F}$에 $x=${b}$${eulOf(b)} 넣은 값이고, 나누는 수 $${m}$${iOf(m) === "이" ? "은" : "는"} $x+1$에 $x=${b}$${eulOf(b)} 넣은 값이다.`,
           `$f(x)$를 $x+1$로 나누었을 때의 몫을 $Q(x)$, 나머지를 $R$라 하면 $R=f(-1)$이다. $f(-1)=(-1)^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}\\times(-1)^${k}+${d}=${t1}${sgn(t2)}+${d}=${R}$이다.`,
-          `$f(x)$와 $x+1$의 계수가 모두 정수이므로 $Q(x)$의 계수도 모두 정수이다. $f(x)=(x+1)Q(x)${sgn(R)}$에 $x=${b}$${eulOf(b)} 넣으면 주어진 수는 $${m}\\times Q(${b})${sgn(R)}$이고, $Q(${b})$는 정수이다.`,
+          `$f(x)$의 계수가 모두 정수이고 $x$의 계수가 $1$인 일차식 $x+1$로 나누므로 몫 $Q(x)$의 계수도 모두 정수이다. $f(x)=(x+1)Q(x)${sgn(R)}$에 $x=${b}$${eulOf(b)} 넣으면 주어진 수는 $${m}\\times Q(${b})${sgn(R)}$이고, $Q(${b})$는 정수이다.`,
           ...numberRest(m, b, R),
         ],
       };
@@ -2098,14 +2191,16 @@ export const x09Extra: HighSpec[] = [
     prompt: "$@$의 값을 $@$로 나누었을 때의 나머지를 구하시오.",
     args: [],
     more: {
-      domain: "나누는 수 s^j±1은 열둘(5 · 7 · 9 · 15 · 17 · 31 · 8 · 28 · 24 · 35 · 37 · 48 — 조사 «로»), 묶은 지수 n은 5~12, 남는 지수 r은 0~j-1, 상수 d는 1~12",
-      when: "나머지가 0이거나, 한 번 고쳐 쓰기로 0 이상 나누는 수 미만이 되지 않으면 뺀다. 지수가 40을 넘으면 뺀다.",
+      domain: "나누는 수 s^j±1은 열둘(5 · 7 · 9 · 15 · 17 · 31 · 8 · 28 · 24 · 35 · 37 · 48 — 조사 «로»), 묶은 지수 n은 5~12, 남는 지수 r은 1~j-1, 상수 d는 ±1~12",
+      // 재검토(2026-12-24): 다섯 문항 모두 다항식의 나머지가 처음부터 0 이상 나누는 수 미만이어서 «나머지를 범위에 맞게
+      // 고치는» 판단이 한 번도 쓰이지 않았고, 둘은 지수가 나누어떨어져 남는 거듭제곱도 없었다. 둘 다 반드시 쓰게 한다.
+      when: "남는 지수 r이 0이면(지수가 나누어떨어짐) 뺀다. 다항식의 나머지 R이 0 이상 나누는 수 미만이면(고쳐 쓸 일이 없음) 뺀다. 한 번 고쳐 쓰기로 끝나지 않거나 답이 0이면 뺀다. 지수가 40을 넘으면 뺀다.",
       branch: "나누는 수가 거듭제곱보다 1 작음 / 1 큼 · 묶은 지수가 짝수 / 1 큼 · 묶은 지수가 홀수",
       load: "지수 40 이하",
       each: () =>
         spread(
           POWS.flatMap(([s, j, sg]) =>
-            grid(span(5, 12), span(0, j - 1), span(1, 12)).map(([nn, r, d]): Pow => [s, j, sg, nn, r, d]),
+            grid(span(5, 12), span(1, j - 1), nonzero(12)).map(([nn, r, d]): Pow => [s, j, sg, nn, r, d]),
           ),
           "remainder-after-regrouping-a-power",
         ) as Pow[],
@@ -2114,6 +2209,7 @@ export const x09Extra: HighSpec[] = [
         const m = s ** j + sg;
         const R = powR(w);
         if (j * nn + r > 40) return "지수가 큼";
+        if (R >= 0 && R < m) return "나머지를 고쳐 쓸 일이 없음";
         if (R === 0 || R < -m || R >= 2 * m) return "한 번 고쳐 쓰기로 끝나지 않음";
         if (modOf(BigInt(R), BigInt(m)) === 0) return "나머지가 0";
         return false;
@@ -2130,23 +2226,25 @@ export const x09Extra: HighSpec[] = [
       const R = powR(w);
       const head = s ** r;
       const z = sg > 0 ? -1 : 1;
-      const F = `${lead(head)}x^${ex(nn)}+${d}`;
+      const F = `${lead(head)}x^${ex(nn)}${sgn(d)}`;
       const D = sg > 0 ? "x+1" : "x-1";
       const regroup =
         r === 0
           ? `$${s}^${ex(e)}=(${s}^${j})^${ex(nn)}=${x0}^${ex(nn)}$`
-          : `$${s}^${ex(e)}=${s}^${r}\\times(${s}^${j})^${ex(nn)}=${head}\\times ${x0}^${ex(nn)}$`;
-      const fv = sg > 0 ? `${lead(head)}${head === 1 ? "" : "\\times "}(-1)^${ex(nn)}+${d}` : `${head}+${d}`;
+          : r === 1
+            ? `$${s}^${ex(e)}=${s}\\times(${s}^${j})^${ex(nn)}=${s}\\times ${x0}^${ex(nn)}$`
+            : `$${s}^${ex(e)}=${s}^${r}\\times(${s}^${j})^${ex(nn)}=${head}\\times ${x0}^${ex(nn)}$`;
+      const fv = sg > 0 ? `${lead(head)}${head === 1 ? "" : "\\times "}(-1)^${ex(nn)}${sgn(d)}` : `${head}${sgn(d)}`;
       return {
         branch:
           sg < 0 ? "나누는 수가 거듭제곱보다 1 작음" : nn % 2 ? "1 큼 · 묶은 지수가 홀수" : "1 큼 · 묶은 지수가 짝수",
-        slots: [`${s}^${ex(e)}+${d}`, m],
+        slots: [`${s}^${ex(e)}${sgn(d)}`, m],
         answer: `$${modOf(BigInt(R), BigInt(m))}$`,
         steps: [
           `나누는 수 $${m}$${iOf(m) === "이" ? "은" : "는"} $${s}^${j}=${x0}$보다 $1$ ${sg > 0 ? "크다" : "작다"}. 지수를 묶으면 ${regroup}이다.`,
           `$x=${x0}$${roOf(x0)} 놓으면 주어진 수는 $f(x)=${F}$에 $x=${x0}$${eulOf(x0)} 넣은 값이고, 나누는 수는 $${D}$에 $x=${x0}$${eulOf(x0)} 넣은 값이다.`,
           `$f(x)$를 $${D}$로 나누었을 때의 몫을 $Q(x)$, 나머지를 $R$라 하면 $R=f(${z})$이다. $f(${z})=${fv}=${R}$이다.`,
-          `$f(x)$와 $${D}$의 계수가 모두 정수이므로 $Q(x)$의 계수도 모두 정수이다. $f(x)=(${D})Q(x)${sgn(R)}$에 $x=${x0}$${eulOf(x0)} 넣으면 주어진 수는 $${m}\\times Q(${x0})${sgn(R)}$이고, $Q(${x0})$는 정수이다.`,
+          `$f(x)$의 계수가 모두 정수이고 $x$의 계수가 $1$인 일차식 $${D}$로 나누므로 몫 $Q(x)$의 계수도 모두 정수이다. $f(x)=(${D})Q(x)${sgn(R)}$에 $x=${x0}$${eulOf(x0)} 넣으면 주어진 수는 $${m}\\times Q(${x0})${sgn(R)}$이고, $Q(${x0})$는 정수이다.`,
           ...numberRest(m, x0, R),
         ],
       };
