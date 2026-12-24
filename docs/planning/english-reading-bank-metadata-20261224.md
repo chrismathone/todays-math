@@ -513,7 +513,7 @@
 
 중1 22번은 고칠 수를 다 써서 막혔다. `--retry` 가 이미 짚인 해설 지적을 버리고 처음부터 다시 판정하고 있어서, 지적을 들고 다시 여는 것으로 고쳤다(`carriedIssues`). 고친 뒤 한 번에 지났다.
 
-묶음 3 의 글에서 문항 엔진이 중1 22 · 중2 33문항을 냈다. 답을 모르고 푼 모델이 모두 맞혔다. 고치기 전 중2 36문항에서는 배열 하나가 달랐고, 걸린 것과 해설을 읽어 넷을 더 막았다.
+묶음 3 의 글에서 문항 엔진이 중1 24 · 중2 33문항을 냈다. 답을 모르고 푼 모델이 모두 맞혔다. 고치기 전 중2 36문항에서는 배열 하나가 달랐고, 걸린 것과 해설을 읽어 넷을 더 막았다.
 
 - How similar they look to plants 는 How similar to plants they look 도 된다. The tongue alone cannot … 의 alone 도 자리를 옮길 수 있다.
 - 🔴 it will be able to put 의 it 은 앞에 나온 전화기인데 «뜻이 없는 가주어»라고 해설했다. able · ready · too … to · enough to, 그리고 목적어가 없는 It is hard to fix 는 가주어로 묻지 않는다.
