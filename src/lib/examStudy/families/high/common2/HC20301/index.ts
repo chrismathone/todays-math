@@ -15,6 +15,8 @@ import { sameCoef } from "./sameCoef";
 import { intoChoice } from "./intoChoice";
 import { codomainConst } from "./codomainConst";
 import { domainChoice } from "./domainChoice";
+import { lineRange } from "./lineRange";
+import { quadRange } from "./quadRange";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
@@ -27,5 +29,7 @@ export const lesson: HighLessonSpecs = {
     intoChoice,
     codomainConst,
     domainChoice,
+    lineRange,
+    quadRange,
   ],
 };
