@@ -17,6 +17,8 @@ import { codomainConst } from "./codomainConst";
 import { domainChoice } from "./domainChoice";
 import { lineRange } from "./lineRange";
 import { quadRange } from "./quadRange";
+import { subsetCount } from "./subsetCount";
+import { sameElement } from "./sameElement";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
@@ -31,5 +33,7 @@ export const lesson: HighLessonSpecs = {
     domainChoice,
     lineRange,
     quadRange,
+    subsetCount,
+    sameElement,
   ],
 };

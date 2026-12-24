@@ -2,7 +2,7 @@
  * HC20301 «함수»의 순수 함수 — 집합의 글, 절댓값이 든 식의 함숫값, 합의 글. 공용 틀을 부르지 않는다(`check`만).
  * 검산도 이 함수로 인쇄된 글을 다시 읽는다 — 저작 쪽의 조건값을 받지 않는다.
  */
-import { E, int, put } from "../../check";
+import { E, coef, int, minus, put } from "../../check";
 import { P } from "../../mp";
 
 /** 원소를 작은 것부터 «-1, 0, 2»로. 발문은 `\{@\}`로 감싼다. */
@@ -99,6 +99,39 @@ function variants(slot: string): string[] {
       slot.slice(m.index! + 1),
   );
   return [...numbers, ...signs];
+}
+/** 다항식 f−g 의 계수(x³ 부터 상수항까지). 차수가 셋을 넘으면 던진다. */
+export function diffCoefs(f: string, g: string): number[] {
+  const d = minus(E(f), E(g));
+  const cs = [3, 2, 1, 0].map((e) => int(coef(d, "x", e)));
+  for (const e of [4, 5, 6])
+    if (int(coef(d, "x", e))) throw Error("차수가 높다");
+  return cs;
+}
+/** a x³+b x²+c x+d=0 의 서로 다른 실근의 개수(a≠0 — 판별식) */
+export function cubicRealCount([a, b, c, d]: readonly number[]): number {
+  if (!a) throw Error("삼차식이 아니다");
+  const D =
+    18 * a * b * c * d -
+    4 * b ** 3 * d +
+    b * b * c * c -
+    4 * a * c ** 3 -
+    27 * a * a * d * d;
+  if (D > 0) return 3;
+  if (D < 0) return 1;
+  return b * b === 3 * a * c ? 1 : 2;
+}
+/** 근으로 쓴 일차 인수의 곱: [−1, 2, 2] → «(x+1)(x-2)^2» */
+export function factorText(rs: readonly number[]): string {
+  const count = new Map<number, number>();
+  for (const r of rs) count.set(r, (count.get(r) ?? 0) + 1);
+  return [...count]
+    .sort((p, q) => p[0] - q[0])
+    .map(([r, k]) => {
+      const base = r ? `(x${r > 0 ? "-" : "+"}${Math.abs(r)})` : "x";
+      return k > 1 ? `${base}^${k}` : base;
+    })
+    .join("");
 }
 /** 정의역 곁의 수: 원소 바로 옆이면서 정의역에 없는 정수 */
 export const edgeOf = (xs: readonly number[]) =>

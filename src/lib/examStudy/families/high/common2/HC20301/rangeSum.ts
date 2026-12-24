@@ -18,7 +18,7 @@ const FUNC = "m2-04-01-c2";
 const VALUE = "m2-04-01-c3";
 
 /** x²의 계수 a, 축 h, 상수 c(f(x)=a(x−h)²+c 를 펼친 식), 정의역의 원소 */
-type A = [a: number, h: number, c: number, xs: number[]];
+type A = [a: number, h: number, c: number, xs: readonly number[]];
 const coefs = (a: number, h: number, c: number) => [
   a,
   -2 * a * h,
