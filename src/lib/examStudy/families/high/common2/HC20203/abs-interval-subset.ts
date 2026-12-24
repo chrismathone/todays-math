@@ -5,7 +5,7 @@
  *
  * A3 · H1 과 가른다: 거기서는 A 가 이차부등식이고 끝이 a 와 상수다. 여기서는 A 의 끝이 (a±k)/m 이라 a 의 범위가
  * B 의 끝의 m 배에서 k 만큼 들어온 곳이 된다.
- * 같은 문항: m · k · B 의 두 끝 · 두 등호가 같은 것.
+ * 같은 문항: m · k · B 의 길이 · 두 등호가 같은 것(B 를 옮긴 것은 x 와 a 를 함께 옮긴 것이라 같다).
  */
 import { E, int, res } from "../../check";
 import { spec } from "../../spec";
@@ -77,8 +77,9 @@ export const absIntervalSubset = spec<A>({
     },
     count: 10,
     // A 가 열린 구간(ca=0)이면 A 의 끝이 A 에 들지 않아 B 의 부등호가 < 이든 ≤ 이든 판단 · 답이 같다 — 같은 문항
-    twin: (m, k, al, be, ca, cb) => `${m}:${k}:${al}:${be}:${ca}:${ca ? cb : "*"}`,
-    same: (m, k, al, be, ca, cb) => [`I:abs:${m}:${k}:${al}:${be}:${ca}:${ca ? cb : "*"}`],
+    // x 를 t, a 를 mt 만큼 옮기면 B 의 두 끝이 함께 t 만큼 옮겨진다 — 열쇠는 B 의 길이와 두 등호(재검토 2)
+    twin: (m, k, al, be, ca, cb) => `${m}:${k}:${be - al}:${ca}:${ca ? cb : "*"}`,
+    same: (m, k, al, be, ca, cb) => [`I:abs:${m}:${k}:${be - al}:${ca}:${ca ? cb : "*"}`],
     // 바탕 판단(A 의 끝이 B 에 든다)에서 계수 m 으로 나누는 판단을 뺀 수
     drop: (m, k, al, be, ca, cb) => noDivM4(m, k, al, be, ca, cb),
   },

@@ -4,7 +4,7 @@
  * 셋인지 본다(a+r=p 가 되는 후보를 버린다).
  *
  * B4 와 가른다: B4 는 짝이 하나로 정해지지만 여기서는 대응이 둘이고 되넣기가 든다.
- * 같은 문항: a 를 평행이동한 것 — 열쇠는 후보끼리의 간격 · 어느 경우의 후보인지 · 버리는 후보의 자리.
+ * 같은 문항: a 를 평행이동한 것 · 버리는 후보만 다른 것 — 열쇠는 후보끼리의 간격과 어느 경우의 후보인지.
  * 기준마다의 흔한 오류는 끝까지 이어 정답과 다른 합이 된다(`audit`).
  */
 import { E, int, need, range, res } from "../../check";
@@ -37,6 +37,14 @@ export function solveH4(p: number, r: number, s: number, a1: number, a2: number)
   const bad = pairs.filter((x) => !ok.includes(x));
   return { u, w, one, two, pairs, ok, bad };
 }
+/** 후보를 가장 작은 것에서 잰 간격과 경우 — a 를 평행이동한 것 · 버리는 후보만 다른 것은 같다 */
+function shapeH4(p: number, r: number, s: number, a1: number, a2: number) {
+  const h = solveH4(p, r, s, a1, a2)!;
+  const lo = Math.min(...h.pairs.map(({ a }) => a));
+  return h.pairs.map(({ a, from }) => `${a - lo}${from}`).join(",");
+}
+/** 두 일차식의 곱 — «a» 를 앞에 둔다(«a(a+1)») */
+const prod = (x: number, y: number) => (y === 0 ? `${fac(y)}${fac(x)}` : `${fac(x)}${fac(y)}`);
 const total = (xs: readonly { a: number; b: number }[]) => sum(xs.map(({ a, b }) => a + b));
 export function errorsH4(p: number, r: number, s: number, a1: number, a2: number) {
   const h = solveH4(p, r, s, a1, a2)!;
@@ -96,16 +104,9 @@ export const equalSetsCases = spec<A>({
       return Object.entries(errorsH4(p, r, s, a1, a2)).find(([, v]) => v === right)?.[0] ?? false;
     },
     count: 10,
-    twin: (p, r, s, a1, a2) => {
-      const h = solveH4(p, r, s, a1, a2)!;
-      const lo = Math.min(...h.pairs.map(({ a }) => a));
-      return h.pairs.map(({ a, from }) => `${a - lo}${from}`).join(",") + `:${h.bad[0].a - lo}`;
-    },
-    same: (p, r, s, a1, a2) => {
-      const h = solveH4(p, r, s, a1, a2)!;
-      const lo = Math.min(...h.pairs.map(({ a }) => a));
-      return [`L:eqcases:${h.pairs.map(({ a, from }) => `${a - lo}${from}`).join(",")}:${h.bad[0].a - lo}`];
-    },
+    // 이차식과 후보가 같고 버리는 후보만 다른 것은 같은 문항이다(재검토 4) — 열쇠에 버리는 자리를 넣지 않는다
+    twin: (p, r, s, a1, a2) => shapeH4(p, r, s, a1, a2),
+    same: (p, r, s, a1, a2) => [`L:eqcases:${shapeH4(p, r, s, a1, a2)}`],
     // 되넣지 않은 합
     drop: (p, r, s, a1, a2) => total(solveH4(p, r, s, a1, a2)!.pairs),
     audit: (p, r, s, a1, a2) => {
@@ -137,7 +138,7 @@ export const equalSetsCases = spec<A>({
           { points: 2, evidence: `(ⅰ) $b=${ar}$, (ⅱ) $b=${s}$의 두 경우` },
         ],
         [
-          `(ⅰ) $${poly(h.u, h.w - s)}=0$에서 $${fac(a1)}${fac(a2)}=0$이므로 $a=${a1}$ 또는 $a=${a2}$이다. (ⅱ) $${poly(h.u - 1, h.w - r)}=0$에서 $${fac(h.two[0])}${fac(h.two[1])}=0$이므로 $a=${h.two[0]}$ 또는 $a=${h.two[1]}$이다.`,
+          `(ⅰ) $${poly(h.u, h.w - s)}=0$에서 $${prod(a1, a2)}=0$이므로 $a=${a1}$ 또는 $a=${a2}$이다. (ⅱ) $${poly(h.u - 1, h.w - r)}=0$에서 $${prod(h.two[0], h.two[1])}=0$이므로 $a=${h.two[0]}$ 또는 $a=${h.two[1]}$이다.`,
           "두 경우의 방정식을 세웠으나 근을 하나 빠뜨렸다.",
           "근의 공식으로 풀어도 된다.",
           `경우마다 작은 근 하나씩만 구했다(답 $${e.root}$).`,

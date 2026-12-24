@@ -3,7 +3,7 @@
  * 것의 개수(심화중 단답형 · 묶음 S3). 가장 작은 원소 m 과 가장 큰 원소 M 의 짝마다 그 사이의 원소만 넣거나 빼므로
  * 2^(M−m−1) 개, m=M(원소 하나)이면 한 개. 짝을 빠짐없이 나누어 더한다.
  *
- * 같은 문항: x 를 n+1−x 로 바꾼 것(합 k 가 2n+2−k 로) — 열쇠는 «n · 꼴 · min(k, 2n+2−k)».
+ * 같은 문항: x 를 n+1−x 로 바꾼 것 · 쓰이는 원소를 옮긴 것 — 열쇠는 짝마다의 «가장 큰 원소 − 가장 작은 원소» 목록.
  */
 import { int, need, range, res } from "../../check";
 import { spec } from "../../spec";
@@ -18,6 +18,11 @@ function pairsM1(n: number, form: number, k: number): [number, number][] {
     for (const M of span(m, n)) if (form === 0 ? m + M === k : M - m === k) out.push([m, M]);
   return out;
 }
+const gapsM1 = (n: number, form: number, k: number) =>
+  pairsM1(n, form, k)
+    .map(([m, M]) => M - m)
+    .sort((x, y) => x - y)
+    .join(",");
 const ways = (m: number, M: number) => (m === M ? 1 : 2 ** (M - m - 1));
 export const countM1 = (n: number, form: number, k: number) =>
   pairsM1(n, form, k).reduce((s, [m, M]) => s + ways(m, M), 0);
@@ -77,8 +82,9 @@ export const minMaxSubsets = spec<A>({
       return Object.entries(slipsM1(n, form, k)).find(([, x]) => x === v)?.[0] ?? false;
     },
     count: 10,
-    twin: (n, form, k) => `${n}:${form}:${form === 0 ? Math.min(k, 2 * n + 2 - k) : k}`,
-    same: (n, form, k) => [`S3:minmax:${n}:${form}:${form === 0 ? Math.min(k, 2 * n + 2 - k) : k}`],
+    // 쓰이는 원소를 옮기거나 뒤집어도 짝마다 «가장 큰 원소 − 가장 작은 원소»는 그대로다 — 열쇠는 그 목록(재검토 3)
+    twin: (n, form, k) => gapsM1(n, form, k),
+    same: (n, form, k) => [`S3:minmax:${gapsM1(n, form, k)}`],
     // 묶음 S3 의 바탕(나머지 원소는 자유롭게)만 — 짝으로 나누지 않고 짝마다 하나로 센 수
     drop: (n, form, k) => pairsM1(n, form, k).length,
   },

@@ -90,6 +90,8 @@ export const equalSolutionSets = spec<A>({
     const p = partsT1(N, k, c);
     const e = errorsT1(N, k, c);
     const K = p.K;
+    // a 와 b 가 다르면서 둘 다 공집합인 쌍 — a=b 를 먼저 나누는 풀이의 수
+    const off = p.empty - (N - p.diag.length);
     const rowText = p.rows.map((r) => `$a=${r.a}$일 때 $b=${r.bs.join(", ")}$`).join(", ");
     const d0 = p.diag[0];
     const dl = p.diag[p.diag.length - 1];
@@ -117,15 +119,15 @@ export const equalSolutionSets = spec<A>({
         [
           `두 부등식을 함께 만족시키는 순서쌍은 ${rowText}로 $${p.empty}$개이다.`,
           "순서쌍을 세었으나 한두 개를 빠뜨렸다.",
-          "좌표평면에 두 부등식의 영역을 그려 격자점을 세어도 된다.",
+          `$a=b$와 $a\\ne b$로 먼저 나누었으면 $a\\ne b$이고 두 부등식을 함께 만족시키는 순서쌍 $${off}$개를 $a$마다 바르게 세어도 만족한다.`,
           `$b^2-${K}a<0$을 보지 않았다(답 $${e.half}$).`,
           undefined,
-          { points: 2, evidence: `$${p.empty}$개` },
+          { points: 2, evidence: `$a$마다 $b$의 값 · $${p.empty}$개` },
         ],
         [
           `모두 공집합이 아니면 최고차항의 계수가 $1$인 두 이차식의 실근이 같으므로 두 식이 같다. 곧 $a=b$이고, ${discDiag} $a\\ge ${K}$이므로 $a=b$는 ${diagText}의 $${p.diag.length}$개이다.`,
           "",
-          `두 식을 빼어 ${minus}으로 공통근을 따져도 된다.`,
+          `두 식을 빼어 ${minus}으로 공통근을 따져도 된다. $a=b$를 먼저 나누었으면 $a=b$일 때 두 식이 같아 늘 $A=B$이므로 $${N}$개라고 세어도 만족한다.`,
           `판별식을 보지 않고 $a=b$인 $${N}$개를 모두 더해 겹친 쌍을 두 번 세었다(답 $${e.twice}$).`,
           undefined,
           { points: 1, evidence: `$a=b$ · $a\\ge ${K}$ · $${p.diag.length}$개` },
@@ -133,7 +135,7 @@ export const equalSolutionSets = spec<A>({
         [
           `두 경우는 겹치지 않으므로 구하는 개수는 $${p.empty}+${p.diag.length}=${p.total}$이다.`,
           "",
-          "모든 순서쌍을 하나씩 넣어 확인해도 된다.",
+          `$a=b$인 $${N}$개와 $a\\ne b$인 $${off}$개를 더해 $${N}+${off}=${p.total}$으로 구해도 된다.`,
           `$a=b$인 경우를 빠뜨렸다(답 $${e.diag}$).`,
           undefined,
           { points: 1, evidence: `$${p.empty}+${p.diag.length}=${p.total}$` },

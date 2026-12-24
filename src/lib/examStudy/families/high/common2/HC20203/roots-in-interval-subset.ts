@@ -117,6 +117,18 @@ const slipsT6 = (al: number, be: number, p: number, q: number): [string, number]
     ["three", s.three[0]],
   ];
 };
+/**
+ * 겹침 열쇠: x=y+t, a=c+t 로 옮기면 α, β, p, q 가 함께 t 만큼 옮겨지고, x 와 a 의 부호를 함께 바꾸면 좌우가 뒤집힌다.
+ * 범위가 α 쪽으로 붙는 것은 뒤집어 β 쪽으로 맞춘 뒤, β−α 와 «범위의 끝을 정한 B 의 끝»이 β 에서 얼마나 떨어졌는지만 본다 —
+ * 답에 쓰이지 않는 다른 끝은 열쇠에 넣지 않는다.
+ */
+export function shapeT6(al: number, be: number, p: number, q: number, flipped = false): string {
+  const t = partsT6(al, be, p, q);
+  const right = val(t.L) <= be && be < val(t.U);
+  if (!right) return flipped ? `raw:${al}:${be}:${p}:${q}` : shapeT6(-be, -al, -q, -p, true);
+  const fromP = t.fp.side === "hi" && val(t.fp.at) === val(t.U);
+  return `${be - al}:${fromP ? "p" : "q"}${(fromP ? p : q) - be}`;
+}
 const linText =(c0: number, c1: number) => `${c1 === 1 ? "" : c1 === -1 ? "-" : c1}a${c0 === 0 ? "" : signed(c0)}`;
 
 export const rootsInIntervalSubset = spec<A>({
@@ -166,9 +178,9 @@ export const rootsInIntervalSubset = spec<A>({
       return false;
     },
     count: 10,
-    twin: (al, be, p, q) => `${al}:${be}:${p}:${q}`,
-    // A 의 식 하나에 한 문항 — B 의 끝만 바꾼 것은 정수 a 의 목록까지 같아지기 쉽다
-    same: (al, be) => [`Q:roots-in:${al + be}:${-al * be}`],
+    twin: (al, be, p, q) => shapeT6(al, be, p, q),
+    // x 와 a 를 함께 옮긴 것 · 좌우를 뒤집은 것 · 답에 쓰이지 않는 B 의 끝만 바꾼 것은 같은 문항이다(재검토 1)
+    same: (al, be, p, q) => [`Q:roots-in:${shapeT6(al, be, p, q)}`],
     drop: (al, be, p, q) => errorsT6(al, be, p, q).empty ?? "끝없음",
     audit: (al, be, p, q) => {
       const n = partsT6(al, be, p, q).ok.length;
@@ -194,37 +206,35 @@ export const rootsInIntervalSubset = spec<A>({
       slots: [t.u, t.w, p, q],
       answer: `$${n}$`,
       steps: [
-        // 별책 한 쪽(228.6mm)을 넘지 않게 까닭은 배점 없는 줄에 두고, 채점 줄에는 결론과 중간값만 둔다
-        `$f(x)=${quad}$이라 하고 $f(x)=0$의 판별식을 $D$라 하면 $\\frac{D}{4}=a^2${signed(-t.u)}a${signed(-t.w)}=(a${signed(-al)})(a${signed(-be)})$이다. 공집합은 모든 집합의 부분집합이다.`,
+        // 별책 한 쪽(228.6mm)을 넘지 않게 긴 셈은 줄이고, 채점 줄에는 결론과 그 까닭(식)을 함께 둔다
         [
-          `$\\frac{D}{4}<0$, 곧 $${al}<a<${be}$이면 $A=\\varnothing$이므로 $A\\subset B$이다.`,
+          `$f(x)=${quad}$이라 하고 $f(x)=0$의 판별식을 $D$라 하면 $\\frac{D}{4}=(a${signed(-al)})(a${signed(-be)})$이다. $\\frac{D}{4}<0$, 곧 $${al}<a<${be}$이면 $A=\\varnothing$이고, 공집합은 모든 집합의 부분집합이므로 $A\\subset B$이다.`,
           "판별식의 인수분해가 틀렸다.",
           "그래프가 $x$축과 만나지 않을 조건으로 세워도 된다.",
           `공집합인 경우를 빠뜨렸다(답 $${e.empty}$).`,
           undefined,
-          { points: 2, evidence: `$${al}<a<${be}$ · 공집합도 $B$의 부분집합` },
+          { points: 2, evidence: `$\\frac{D}{4}=(a${signed(-al)})(a${signed(-be)})$ · $${al}<a<${be}$ · 공집합도 $B$의 부분집합` },
         ],
-        `$A\\ne\\varnothing$이면 $f(x)=0$의 두 근(중근 포함)이 $${p}\\le x\\le ${q}$에 있어야 하므로 판별식, 축, $${fpText}$, $${fqText}$을 본다.`,
         [
-          `$\\frac{D}{4}\\ge 0$에서 $a\\le ${al}$ 또는 $a\\ge ${be}$이고, 축 $x=a$에서 $${p}\\le a\\le ${q}$이다.`,
+          `$A\\ne\\varnothing$이면 두 근이 $${p}\\le x\\le ${q}$에 있어야 하므로 판별식, 축, 두 끝의 함숫값을 본다. $\\frac{D}{4}\\ge 0$에서 $a\\le ${al}$ 또는 $a\\ge ${be}$이고, 축에서 $${p}\\le a\\le ${q}$이다.`,
           "판별식과 축의 조건 가운데 하나만 세웠다.",
-          "근의 공식으로 두 근을 구해 세워도 된다.",
+          "정수 $a$마다 근을 구해 두 근이 $B$에 드는 $a$를 가려내도 된다.",
           s.two[1],
           undefined,
-          { points: 2, evidence: `$a\\le ${al}$ 또는 $a\\ge ${be}$ · $${p}\\le a\\le ${q}$` },
+          { points: 2, evidence: `세 조건을 보는 까닭 · $a\\le ${al}$ 또는 $a\\ge ${be}$ · $${p}\\le a\\le ${q}$` },
         ],
         [
-          `끝의 함숫값에서 $${sol(t.fp)}$, $${sol(t.fq)}$이다.`,
+          `$${fpText}$, $${fqText}$에서 $${sol(t.fp)}$, $${sol(t.fq)}$이다.`,
           "부등호 하나의 방향이 틀렸다.",
           "정수 $a$를 하나씩 넣어 두 근이 $B$에 드는지 확인해도 된다.",
           s.three[1],
           undefined,
-          { points: 2, evidence: `$${sol(t.fp)}$ · $${sol(t.fq)}$` },
+          { points: 2, evidence: `$${fpText}$ · $${fqText}$ · $${sol(t.fp)}$ · $${sol(t.fq)}$` },
         ],
         [
           `네 조건을 모두 만족시키는 범위는 $${partText}$이다.`,
           "",
-          "수직선에서 겹치는 부분을 찾아도 된다.",
+          "정수 $a$마다 근을 구해 맞는 $a$를 가려냈으면 만족한다.",
           `중근인 경우를 빠뜨려 $a=${right ? be : al}$을 넣지 않았다(답 $${n - 1}$).`,
           undefined,
           { points: 1, evidence: `$${partText}$` },

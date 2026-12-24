@@ -1,7 +1,8 @@
 /**
  * HC20203 T5 — X⊂Y⊂A 인 순서쌍 (X, Y) 의 개수(심화상 객관식 · 묶음 없음). 원소마다 «X 와 Y 에 · Y 에만 · 어디에도
  * 없음» 세 갈래라 3ⁿ 이고, 조건이 붙으면 갈래가 얽힌다: X≠Y 는 X=Y 인 2ⁿ 을 빼고, n(Y)=n(X)+1 은 «Y 에만» 갈래가
- * 꼭 하나인 것을 세며, X≠∅ · Y≠A (· X≠Y) 는 경우를 빼고 겹친 것을 더한다.
+ * 꼭 하나인 것을 세며, X≠∅ · Y≠A (· X≠Y) 는 «모두 있는 원소의 개수»로 경우를 나누어 나머지 원소가 있어야 할 갈래를
+ * 갖추는 수를 더한다(겹친 경우를 빼고 더하는 셈은 뒤 차시의 개수 공식과 같은 꼴이라 쓰지 않는다).
  *
  * 같은 문항: n · 꼴이 같은 것.
  * 오답은 저마다 한 가지 잘못을 끝까지 따라간 값이다(`wrongT5`). 보기가 수의 차례로 서므로 오답을 정답의 양쪽에 두어
@@ -18,6 +19,16 @@ export function valueT5(n: number, form: number): number {
   if (form === 1) return n * 2 ** (n - 1);
   if (form === 2) return 3 ** n - 3 * 2 ** n + 3;
   return 3 ** n - 2 * 2 ** n + 1;
+}
+/** 꼴 2 · 3 을 «모두 있는 원소의 개수 k»로 나눈 항 — c 는 k 개를 고르는 수, w 는 나머지 r 개를 정하는 수 */
+export function termsT5(n: number, form: number) {
+  const out: { k: number; c: number; r: number; w: number }[] = [];
+  for (let k = 1; k <= n; k += 1) {
+    const r = n - k;
+    const w = form === 2 ? 2 ** r - 2 : 2 ** r - 1;
+    if (w > 0) out.push({ k, c: choose(n, k), r, w });
+  }
+  return out;
 }
 function wrongT5(n: number, form: number): Wrong[] {
   const right = valueT5(n, form);
@@ -111,17 +122,18 @@ export const nestedPairsCount = spec<A>({
               `그 원소를 고르는 것은 $${n}$가지이고, 나머지 원소 $${n - 1}$개는 $X$와 $Y$에 모두 있거나 어디에도 없으므로 $2^{${n - 1}}=${2 ** (n - 1)}$가지이다.`,
               `따라서 구하는 개수는 $${n}\\times ${2 ** (n - 1)}=${v}$이다.`,
             ]
-          : form === 2
-            ? [
-                three,
-                `$X=\\varnothing$인 것, $Y=A$인 것, $X=Y$인 것은 각각 $2^{${n}}=${2 ** n}$개이다. 두 경우에 함께 드는 것은 «$X=\\varnothing$, $Y=A$»인 것, $X=Y=\\varnothing$인 것, $X=Y=A$인 것의 $3$개이고, 세 경우에 모두 드는 것은 없다.`,
-                `따라서 구하는 개수는 $${3 ** n}-3\\times ${2 ** n}+3=${v}$이다.`,
-              ]
-            : [
-                three,
-                `$X=\\varnothing$인 것은 $Y$를 정하는 $2^{${n}}=${2 ** n}$개, $Y=A$인 것은 $X$를 정하는 $${2 ** n}$개이고, 두 경우에 함께 드는 것은 $X=\\varnothing$, $Y=A$의 $1$개이다.`,
-                `따라서 구하는 개수는 $${3 ** n}-${2 ** n}-${2 ** n}+1=${v}$이다.`,
+          : (() => {
+              // 재검토 12: 겹친 경우를 빼고 더하는 셈은 뒤 차시의 개수 공식과 같은 꼴이다 — 있어야 하는 원소를 경우로 나누어 센다
+              const t = termsT5(n, form);
+              const need = form === 2 ? "$Y$에만 있는 원소와 어디에도 없는 원소가 적어도 하나씩" : "어디에도 없는 원소가 적어도 하나";
+              const restWays = form === 2 ? (r: number) => `2^{${r}}-2` : (r: number) => `2^{${r}}-1`;
+              return [
+                `원소마다 $X$와 $Y$에 모두 있음 · $Y$에만 있음 · 어디에도 없음의 세 가지이다. $X\\ne\\varnothing$이면 모두 있는 원소가 적어도 하나, $Y\\ne A$이면 어디에도 없는 원소가 적어도 하나 있어야 하고${form === 2 ? ", $X\\ne Y$이면 $Y$에만 있는 원소가 적어도 하나 있어야 한다" : ""}.`,
+                `모두 있는 원소가 $k$개이면 그 원소를 고르는 방법은 $_{${n}}\\mathrm{C}_{k}$가지이고, 나머지 $${n}-k$개는 $Y$에만 있거나 어디에도 없되 ${need} 있어야 하므로 $2^{${n}-k}${form === 2 ? "-2" : "-1"}$가지이다.`,
+                `${t.map(({ k, c, r, w }) => `$k=${k}$이면 $${c}\\times(${restWays(r)})=${c * w}$`).join(", ")}이다.`,
+                `따라서 구하는 개수는 $${t.map(({ c, w }) => c * w).join("+")}=${v}$이다.`,
               ];
+            })();
     return {
       branch: BRANCH[form],
       form,
@@ -157,6 +169,13 @@ export const nestedPairsCount = spec<A>({
       }
     if (form === 0) return res(count, [nested, equal]);
     if (form === 1) return res(count, [2 ** (n - 1)]);
-    return res(count, [nested, 2 ** n]);
+    // 꼴 2 · 3: X 의 원소의 개수마다 맞는 쌍을 따로 센 항
+    const byK = new Map<number, number>();
+    for (let y = 0; y <= all; y += 1)
+      for (let x = 1; x <= all; x += 1) {
+        if ((x & y) !== x || y === all || (form === 2 && x === y)) continue;
+        byK.set(bits(x), (byK.get(bits(x)) ?? 0) + 1);
+      }
+    return res(count, [...byK].sort((a, b) => a[0] - b[0]).map(([, t]) => t));
   },
 });

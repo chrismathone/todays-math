@@ -12,7 +12,19 @@ import { SHAPES, shapeKey, spread, statementsOf } from "./statements";
 
 /** [집합의 차례, 묻는 것(0 옳은 것 · 1 옳지 않은 것)] */
 type A = [number, number];
-function choose(i: number, ask: number) {
+// 5번(\{2, \{1\}, \{2, 3\}\}) · 1번 · 7번의 집합은 어려운 문장을 정답으로 하면 수 하나를 바꾸어도 정답이 같아 변조를
+// 못 가린다 — 그래서 3번과 9번의 집합에 쓴다
+const STRICT_SETS = ["\\{1, \\{2\\}, \\{1, 2\\}\\}", "\\{1, \\varnothing, \\{2\\}, \\{1, 2\\}\\}"];
+/** 검토가 고른 두 집합에서 쓸 «어려운 문장»의 차례 — 수 하나를 바꾸어도 정답이 같은 문장은 건너뛴다 */
+function strictPick(i: number, ask: number): number {
+  for (let k = 0; k < 6; k += 1) {
+    const c = choose(i, ask, k);
+    if (!c) return 0;
+    if (!fragile(i, ask, k)) return k;
+  }
+  return 0;
+}
+function choose(i: number, ask: number, k: number = ask === 0 && STRICT_SETS.includes(setTex(SHAPES[i])) ? strictPick(i, ask) : 0) {
   const all = statementsOf(SHAPES[i]);
   const want = ask === 0;
   const answers = all.filter((s) => s.truth === want);
@@ -21,7 +33,17 @@ function choose(i: number, ask: number) {
   // 옳은 것을 고르는 문항의 절반은 집합인 원소나 공집합이 든 문장을 정답으로 한다 — 가장 쉬운 문장(수 하나의 ∈)만
   // 고르면 맞는 일이 없게
   const hard = answers.find((s) => /\\\{|varnothing/.test(s.tex.replace(/\\subset A\$$|\\in A\$$/, "")));
-  const answer = ask === 0 && i % 2 === 0 && hard ? hard : answers[0];
+  // 재검토 10: 앞의 규칙은 «\{1\}\subset A» 도 어려운 문장으로 쳐서, 옳은 것을 고르는 다섯 문항의 정답이 모두 수 하나의
+  // ∈ · ⊂ 였다. 검토가 고른 두 집합(3번, 그리고 5번 대신 9번)은 집합이 원소인 ∈ 나 집합을 원소로 갖는 집합의 ⊂ 를 정답으로 한다.
+  // 나머지 문항은 글자까지 그대로 두려고 두 집합에만 쓴다.
+  const stricts = answers.filter((s) => {
+    const m = /^\$(.+)\\(in|subset) A\$$/.exec(s.tex);
+    if (!m) return false;
+    return m[2] === "in" ? m[1].startsWith("\\{") : /^\\\{.*(\\\{|\\varnothing)/.test(m[1]);
+  });
+  const strict = stricts[k];
+  const named = ask === 0 && STRICT_SETS.includes(setTex(SHAPES[i])) && strict;
+  const answer = named ? strict : ask === 0 && i % 2 === 0 && hard ? hard : answers[0];
   return { answer, wrong: spread(others, 4) };
 }
 /** ⊂ 를 «원소인가»로 읽은 풀이(묶음 E 의 바탕 판단만)에서 묻는 쪽에 드는 문장 */
@@ -38,8 +60,8 @@ const numsOf = (tex: string) => (tex.match(/\d+/g) ?? []).map(Number);
  * 집합의 수 하나를 1 늘려도 같은 보기가 유일한 정답으로 남고, 바뀐 집합의 수가 모두 해설에 이미 있는가.
  * 그러면 해설이 그 발문을 가려내지 못한다 — 이런 집합은 쓰지 않는다.
  */
-function fragile(i: number, ask: number): boolean {
-  const c = choose(i, ask)!;
+function fragile(i: number, ask: number, k?: number): boolean {
+  const c = (k === undefined ? choose(i, ask) : choose(i, ask, k))!;
   const tex = setTex(SHAPES[i]);
   const all = [c.answer, ...c.wrong];
   const seen = new Set([...numsOf(tex), ...all.flatMap((s) => numsOf(s.tex))]);
