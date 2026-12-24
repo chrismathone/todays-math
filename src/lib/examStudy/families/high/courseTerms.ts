@@ -2,6 +2,8 @@
 /** 한 판으로 만드는 과목의 핵심 개념(`curriculum.ts`가 읽는다). 유형 코드를 부르지 않는다. */
 import { terms as common2 } from "./common2/terms";
 
-export const COURSE_TERMS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+type Lesson = Readonly<Record<string, readonly string[]>>;
+type Terms = Readonly<Record<string, Lesson>>;
+export const COURSE_TERMS: Terms = {
   공통수학2: common2,
 };

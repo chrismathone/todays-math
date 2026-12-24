@@ -3,6 +3,7 @@
 import type { HighLessonSpecs } from "./spec";
 import { lessons as common2 } from "./common2";
 
-export const COURSE_LESSONS: Readonly<Record<string, readonly HighLessonSpecs[]>> = {
+type Lessons = Readonly<Record<string, readonly HighLessonSpecs[]>>;
+export const COURSE_LESSONS: Lessons = {
   공통수학2: common2,
 };

@@ -92,7 +92,8 @@ ${list.map((l) => `  ${l.code}: ${termName(l.code)},`).join("\n")}
 import type { HighLessonSpecs } from "./spec";
 ${courses.map((c) => `import { lessons as ${c.folder} } from "./${c.folder}";`).join("\n")}
 
-export const COURSE_LESSONS: Readonly<Record<string, readonly HighLessonSpecs[]>> = {
+type Lessons = Readonly<Record<string, readonly HighLessonSpecs[]>>;
+export const COURSE_LESSONS: Lessons = {
 ${courses.map((c) => `  ${c.course}: ${c.folder},`).join("\n")}
 };
 `,
@@ -102,7 +103,9 @@ ${courses.map((c) => `  ${c.course}: ${c.folder},`).join("\n")}
     `${HEAD}/** 한 판으로 만드는 과목의 핵심 개념(\`curriculum.ts\`가 읽는다). 유형 코드를 부르지 않는다. */
 ${courses.map((c) => `import { terms as ${c.folder} } from "./${c.folder}/terms";`).join("\n")}
 
-export const COURSE_TERMS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+type Lesson = Readonly<Record<string, readonly string[]>>;
+type Terms = Readonly<Record<string, Lesson>>;
+export const COURSE_TERMS: Terms = {
 ${courses.map((c) => `  ${c.course}: ${c.folder},`).join("\n")}
 };
 `,
