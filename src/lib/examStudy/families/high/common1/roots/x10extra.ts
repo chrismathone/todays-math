@@ -841,6 +841,128 @@ const squarePair = spec({
   },
 });
 
+/* ── 심화상 · 객관식: 계수를 바꾼 두 방정식의 네 근으로 정하는 계수 ─────────── */
+
+const FR = {
+  one: (a: number, b: number) => `$a=${a}$, $b=${b}$인 경우만 생각했다.`,
+  plus: "$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2+2\\alpha\\beta$로 보았다.",
+  square: "$\\alpha^2+\\beta^2$ 대신 $(\\alpha+\\beta)^2$의 값을 더했다.",
+  half: "$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2-\\alpha\\beta$로 보았다.",
+};
+/** a<b → 네 근의 합 s=-(a+b), 곱 p=ab, 두 경우의 α²+β²의 합 */
+function frItem(a: number, b: number): HighCase {
+  const [s, p] = [-(a + b), a * b];
+  const [v1, v2] = [a * a - 2 * b, b * b - 2 * a];
+  const ans = v1 + v2;
+  return {
+    branch: p > 0 ? "a, b의 부호가 같음" : "a, b의 부호가 다름",
+    slots: [s, p],
+    answer: `$${ans}$`,
+    steps: [
+      "근과 계수의 관계에서 $\\alpha+\\beta=-a$, $\\alpha\\beta=b$, $\\gamma+\\delta=-b$, $\\gamma\\delta=a$이다.",
+      `따라서 $\\alpha+\\beta+\\gamma+\\delta=-(a+b)=${s}$에서 $a+b=${-s}$이고, $\\alpha\\beta\\gamma\\delta=ab=${p}$이다.`,
+      `$a$, $b$는 두 수의 합이 $${-s}$, 곱이 $${p}$이므로 이차방정식 $${tri(1, s, p, "t")}=0$의 두 근이고, 이 방정식을 풀면 $t=${a}$ 또는 $t=${b}$이다.`,
+      `$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=a^2-2b$이므로 $a=${a}$, $b=${b}$이면 $${wrap(a)}^2-2\\times ${wrap(b)}=${v1}$이고, $a=${b}$, $b=${a}$이면 $${wrap(b)}^2-2\\times ${wrap(a)}=${v2}$이다.`,
+      `두 값이 서로 다르므로 구하는 합은 $${v1}${sgn(v2)}=${ans}$이다.`,
+    ],
+    wrong: distinctQ(`$${ans}$`, [
+      [String(v1), FR.one(a, b)],
+      [String(v2), FR.one(b, a)],
+      [String(a * a + 2 * b + b * b + 2 * a), FR.plus],
+      [String(a * a + b * b), FR.square],
+      [String(a * a - b + b * b - a), FR.half],
+    ]),
+  };
+}
+const fourRoots = spec({
+  key: "coefficients-from-four-roots",
+  format: "객관식",
+  difficulty: "심화상",
+  title: "계수를 바꾼 두 방정식의 네 근으로 정하는 계수",
+  ability: "reasoning",
+  plan: "두 방정식에 근과 계수의 관계를 써서 네 근의 합과 곱을 a+b, ab로 바꾸고, a, b를 두 근으로 하는 이차방정식을 세워 a, b를 구한 뒤 a, b가 바뀌는 두 경우를 모두 계산한다.",
+  why: "네 근의 합과 곱만으로는 a와 b 가운데 어느 쪽이 어느 수인지 정해지지 않아 두 경우가 생기고, 묻는 식이 a, b에 대칭이 아니어서 두 경우의 값이 다르다.",
+  concepts: [1],
+  pre: [PRE.sumProduct, PRE.fromRoots],
+  prompt:
+    "이차방정식 $x^2+ax+b=0$의 두 근을 $\\alpha$, $\\beta$라 하고, 이차방정식 $x^2+bx+a=0$의 두 근을 $\\gamma$, $\\delta$라 하자. $\\alpha+\\beta+\\gamma+\\delta=@$, $\\alpha\\beta\\gamma\\delta=@$일 때, $\\alpha^2+\\beta^2$의 값이 될 수 있는 모든 수의 합은? (단, $a$, $b$는 상수이다.)",
+  args: [],
+  more: {
+    domain: "두 계수 a<b는 ±1~7",
+    when: "두 경우의 α²+β²(a²-2b와 b²-2a)가 서로 다르다(a+b≠-2). 답이 0이 아니고 발문의 수와 다르다. 실제 잘못으로 센 오답이 넷 이상이다. a, b를 바꾼 것은 같은 문항이다(a<b로만 고른다).",
+    branch: "a, b의 부호가 같음 / 다름",
+    load: "답의 절댓값 80 이하",
+    each: () =>
+      spread(
+        grid(nonzero(7), nonzero(7)).filter(([a, b]) => a < b),
+        "coefficients-from-four-roots",
+      ),
+    test: (a, b) => {
+      const ans = a * a + b * b - 2 * (a + b);
+      return (
+        (a + b === -2 && "두 경우의 값이 같음") ||
+        (a + b === 0 && "네 근의 합이 0") ||
+        (ans === 0 && "답이 0") ||
+        (Math.abs(ans) > 80 && "값이 큼") ||
+        ([-(a + b), a * b].includes(ans) && "발문의 수가 답") ||
+        (!placed(frItem(a, b), [a, b]) && "보기를 놓을 수 없음")
+      );
+    },
+    same: (a, b) => [`four-roots:${a},${b}`],
+    audit: (a, b) => {
+      // 경우마다 x²+ax+b=0의 두 근을 실제로 구해 설명대로 다시 계산한다.
+      const sq = (
+        A: number,
+        B: number,
+        how: "right" | "plus" | "square" | "half",
+      ) => {
+        const z = rootsOf(1, A, B);
+        const [S, T] = [S_(z), T_(z)];
+        return how === "right"
+          ? S * S - 2 * T
+          : how === "plus"
+            ? S * S + 2 * T
+            : how === "square"
+              ? S * S
+              : S * S - T;
+      };
+      const both = (how: "right" | "plus" | "square" | "half") =>
+        sq(a, b, how) + sq(b, a, how);
+      return mismatch(placed(frItem(a, b), [a, b])!, {
+        [FR.one(a, b)]: sq(a, b, "right"),
+        [FR.one(b, a)]: sq(b, a, "right"),
+        [FR.plus]: both("plus"),
+        [FR.square]: both("square"),
+        [FR.half]: both("half"),
+      });
+    },
+    count: 4,
+  },
+  make: (a: number, b: number) => placed(frItem(a, b), [a, b]) ?? frItem(a, b),
+  check([ss, ps]) {
+    const [s, p] = [int(E(String(ss))), int(E(String(ps)))];
+    // a, b를 정수에서 모두 찾고(a+b=-s, ab=p), 경우마다 두 방정식의 근을 실제로 구해 네 근의 합과 곱을 견준다.
+    const pairs = span(-20, 20).flatMap((a) =>
+      span(-20, 20)
+        .filter((b) => a + b === -s && a * b === p)
+        .map((b) => [a, b] as const),
+    );
+    need(pairs.length === 2, "a, b가 두 경우로 정해지지 않음");
+    let total: Sum = n(0);
+    for (const [a, b] of pairs) {
+      const [z, w] = quadRoots(E(`x^2+(${a})x+(${b})`));
+      const [g, h] = quadRoots(E(`x^2+(${b})x+(${a})`));
+      need(
+        int(plus(plus(z, w), plus(g, h))) === s &&
+          int(mul(mul(z, w), mul(g, h))) === p,
+        "네 근의 합과 곱이 맞지 않음",
+      );
+      total = plus(total, plus(mul(z, z), mul(w, w)));
+    }
+    return res(total, [eq("a+b", -s)], [eq("\\alpha\\beta\\gamma\\delta", p)]);
+  },
+});
+
 export const x10Extra: readonly HighSpec[] = [
   sumProductRoots,
   sumDifference,
@@ -851,4 +973,5 @@ export const x10Extra: readonly HighSpec[] = [
   misreadLead,
   integerRoots,
   squarePair,
+  fourRoots,
 ];

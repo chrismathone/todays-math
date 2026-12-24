@@ -4,19 +4,41 @@
  * 공개한 `q11.ts`의 유형과 판단이 다른 구조만 둔다. 늘린 객관식의 오답은 모두 실제 잘못이고, 설명대로 다시 계산한
  * 값과 보기를 견준다(`audit`). 이차부등식은 쓰지 않는다(뒤 차시) — 부등식은 k의 일차부등식만 나온다.
  */
-import { E, eq, int, isNil, minus, n, need, plus, res } from "../../check";
-import { sgn, wrap } from "../../mp";
+import {
+  E,
+  eq,
+  int,
+  isNil,
+  minus,
+  n,
+  need,
+  plus,
+  put,
+  res,
+  type Sum,
+} from "../../check";
+import { join, sgn, wrap } from "../../mp";
 import { spec, type HighCase, type HighSpec } from "../../spec";
 import { isReal, mul, quadRoots } from "../equations/check";
 import { grid, nonzero, span, spread } from "../grid";
 import { aimQ, distinctQ, isqrt, mismatch, q } from "../roots/xhkit";
-import { lead, quadT } from "./kit";
+import { cf } from "../linear";
+import { factorT, lead, lineT, quadT } from "./kit";
 
 const DISCRIMINANT = "h1-02-08-c1";
 const VIETA = "h1-02-09-c1";
 const X_CUT = "m3-04-02-c4";
 const INEQUALITY = "m2-02-02-c3";
 const DOUBLE = "m3-03-01-c8";
+const LINE_CROSS = "m2-04-09-c1";
+/** 같은 문항으로 보는 여러 꼴 가운데 사전순으로 가장 앞의 것 */
+const canon2 = (...forms: readonly (readonly unknown[])[]) =>
+  forms.map((f) => JSON.stringify(f)).sort()[0];
+/** N(from)부터 N(to)까지 모두 val */
+const run = (from: number, to: number, val: number) =>
+  from === to
+    ? `$N(${from})=${val}$`
+    : `$N(${from})$부터 $N(${to})$까지 $${to - from + 1}$개는 모두 $${val}$`;
 
 const placed = (item: HighCase, args: readonly unknown[]) => aimQ(item, args);
 const isSquare = (v: number) => !Number.isNaN(isqrt(v));
@@ -418,9 +440,465 @@ const touchFamily = spec({
   },
 });
 
+/* ── 심화하 · 서술형: x²의 계수가 0일 수 있는 함수와 x축 ─────────────────── */
+
+/** y=(k-p)x²-2kx+(k+v)에서 이차함수일 때 접하게 하는 k: D/4=(p-v)k+pv=0 */
+const flatK = (p: number, v: number) => (p * v) / (v - p);
+const leadVanish = spec({
+  key: "one-point-when-leading-may-vanish",
+  format: "서술형",
+  difficulty: "심화하",
+  title: "x²의 계수가 0일 수 있는 함수가 x축과 한 점에서 만날 조건",
+  ability: "reasoning",
+  plan: "x²의 계수가 0인 경우(일차함수)와 0이 아닌 경우(이차함수)로 나누어, 일차함수는 기울기로, 이차함수는 판별식으로 x축과 한 점에서만 만나는지 가린다.",
+  why: "발문이 «이차함수»가 아니라 «함수»여서 x²의 계수가 0인 경우가 남고, 그 경우는 판별식으로 판단할 수 없다.",
+  concepts: [1],
+  pre: [DISCRIMINANT, X_CUT],
+  prompt:
+    "함수 $y=(k@)x^2-2kx+k@$의 그래프가 $x$축과 오직 한 점에서 만나도록 하는 모든 실수 $k$의 값을 구하고, 그 과정을 서술하시오.",
+  args: [],
+  more: {
+    domain: "x²의 계수 k-p(p는 ±1~5), 상수항 k+v(v는 ±1~12)",
+    when: "p≠v(그러면 판별식이 상수가 된다)이고, 이차함수일 때의 k=pv/(v-p)가 정수이며 p와 다르다(두 경우의 k가 서로 다르다).",
+    branch: "이차함수일 때의 k가 더 큼 / 더 작음",
+    load: "k의 절댓값 20 이하",
+    each: () =>
+      spread(
+        grid(nonzero(5), nonzero(12)),
+        "one-point-when-leading-may-vanish",
+      ),
+    test: (p, v) => {
+      const k0 = flatK(p, v);
+      return (
+        (p === v && "판별식이 상수") ||
+        (!Number.isInteger(k0) && "k가 정수 아님") ||
+        (k0 === p && "두 경우의 k가 같음") ||
+        (Math.abs(k0) > 20 && "값이 큼")
+      );
+    },
+    same: (p, v) => [`lead-vanish:${p},${v}`],
+    // 갈래가 둘이라 한 갈래 두 문항까지 — 넷.
+    count: 4,
+  },
+  make(p: number, v: number) {
+    const k0 = flatK(p, v);
+    const ks = [p, k0].sort((x, y) => x - y);
+    const answer = `$k=${ks[0]}$ 또는 $k=${ks[1]}$`;
+    const lin = lineT(p - v, p * v, "k");
+    return {
+      branch:
+        k0 > p ? "이차함수일 때의 k가 더 큼" : "이차함수일 때의 k가 더 작음",
+      slots: [sgn(-p), sgn(v)],
+      answer,
+      steps: [
+        `$x^2$의 계수 $k${sgn(-p)}$가 $0$인 경우와 $0$이 아닌 경우로 나누어 생각한다.`,
+        [
+          `(ⅰ) $k=${p}$이면 주어진 함수는 $y=${lineT(-2 * p, p + v)}$인 일차함수이다. 기울기가 $0$이 아니므로 그래프는 $x$축과 $x$좌표가 $${q(p + v, 2 * p)}$인 한 점에서만 만나고, $k=${p}$는 조건을 만족한다.`,
+          `$x^2$의 계수가 $0$이 되는 $k=${p}$는 찾았으나 그때 $x$축과 한 점에서만 만나는지 밝히지 않았다.`,
+          `$k=${p}$일 때 방정식 $${lineT(-2 * p, p + v)}=0$의 해가 하나뿐임을 보여도 된다.`,
+          "$x^2$의 계수가 $0$이 되는 경우를 빠뜨리고 판별식만 생각했다.",
+        ],
+        [
+          `(ⅱ) $k\\ne ${p}$이면 이차함수이고, 이차방정식 $(k${sgn(-p)})x^2-2kx+k${sgn(v)}=0$의 판별식을 $D$라 하면 $\\dfrac{D}{4}=(-k)^2-(k${sgn(-p)})(k${sgn(v)})=${lin}$이다. 그래프가 $x$축과 한 점에서만 만나려면 $\\dfrac{D}{4}=0$이어야 하므로 $k=${k0}$이고, 이 값은 $${p}$가 아니므로 이 경우에 맞는다.`,
+          "판별식이 $0$이어야 함은 썼으나 $k$의 값을 잘못 구했다.",
+          `판별식 $D$를 $4$로 나누지 않고 $D=4k^2-4(k${sgn(-p)})(k${sgn(v)})$로 계산해도 된다.`,
+          `$(k${sgn(-p)})(k${sgn(v)})$을 전개할 때 $k$의 계수의 부호를 잘못 썼다.`,
+        ],
+        `확인하면 $k=${k0}$일 때 $y=${quadT([k0 - p, -2 * k0, k0 + v])}$이고, 방정식 $${quadT([k0 - p, -2 * k0, k0 + v])}=0$은 중근 $x=${q(k0, k0 - p)}$를 가지므로 그래프는 $x$축에 접한다.`,
+        `따라서 구하는 실수 $k$의 값은 ${answer}이다.`,
+      ],
+    };
+  },
+  check([ps, vs]) {
+    const [p, v] = [-int(E(String(ps))), int(E(String(vs)))];
+    const D = minus(E("k^2"), mul(E(`k${ps}`), E(`k${vs}`)));
+    const [c0, c1] = [
+      int(put(D, "k", 0)),
+      int(minus(put(D, "k", 1), put(D, "k", 0))),
+    ];
+    need(c1 !== 0, "판별식이 상수");
+    const k0 = -c0 / c1;
+    need(
+      Number.isInteger(k0) && k0 !== p,
+      "이차함수일 때의 k가 정수가 아니거나 p와 같음",
+    );
+    // k=p일 때 일차함수의 기울기 -2p가 0이 아니어야 한다.
+    need(p !== 0, "k=p일 때 상수함수");
+    const ks = [p, k0].sort((x, y) => x - y);
+    return res(
+      `$k=${ks[0]}$ 또는 $k=${ks[1]}$`,
+      [n(p + v, 2 * p)],
+      [eq("\\dfrac{D}{4}", D), n(k0)],
+    );
+  },
+});
+
+/* ── 심화하 · 단답형: 직선과 만나는 점의 개수를 차례로 더한 값 ─────────────── */
+
+/** k=1~L에서 x²+bx+c와 y=mx+k가 만나는 점의 개수의 합. T4=4c-(b-m)², 판별식 D=4k-T4 */
+function meetCounts(b: number, c: number, m: number, L: number) {
+  const T4 = 4 * c - (b - m) ** 2;
+  const ks = span(1, L);
+  const zero = ks.filter((k) => 4 * k < T4).length;
+  const one = ks.filter((k) => 4 * k === T4).length;
+  const two = ks.filter((k) => 4 * k > T4).length;
+  return { T4, zero, one, two, sum: 2 * two + one };
+}
+const meetCount = spec({
+  key: "sum-of-meeting-counts",
+  format: "단답형",
+  difficulty: "심화하",
+  title: "직선과 만나는 점의 개수를 차례로 더한 값",
+  ability: "reasoning",
+  plan: "직선과의 교점의 x좌표가 이차방정식의 실근임을 이용하여 판별식을 k의 일차식으로 나타내고, 판별식의 부호에 따라 만나는 점의 개수를 0, 1, 2의 세 경우로 나누어 센다.",
+  why: "k마다 판별식의 부호가 달라 세 경우로 나뉘고, 판별식이 0이 되는 k에서는 점이 하나뿐임을 따로 세어야 한다.",
+  concepts: [1],
+  pre: [DISCRIMINANT, INEQUALITY],
+  prompt:
+    "실수 $k$에 대하여 이차함수 $y=@$의 그래프와 직선 $y=@+k$가 만나는 서로 다른 점의 개수를 $N(k)$라 할 때, $N(1)+N(2)+N(3)+\\cdots+N(@)$의 값을 구하시오.",
+  args: [],
+  more: {
+    domain:
+      "이차함수 x²+bx+c(b는 -6~6, c는 -4~15), 직선의 기울기 m은 ±1~4, 더하는 끝 L은 6~10",
+    when: "판별식이 0이 되는 k=(4c-(b-m)²)/4가 정수이면 2 이상 L-1 이하(세 경우가 모두 나온다), 정수가 아니면 그 정수 부분이 1 이상 L-2 이하(두 경우가 모두 나온다)이다.",
+    branch: "접하는 k가 있음 / 없음",
+    load: "답의 절댓값 20 이하",
+    each: () =>
+      spread(
+        grid(span(-6, 6), span(-4, 15), nonzero(4), span(6, 10)),
+        "sum-of-meeting-counts",
+      ),
+    test: (b, c, m, L) => {
+      const { T4, zero, one, two } = meetCounts(b, c, m, L);
+      return (
+        (T4 % 4 === 0
+          ? (T4 / 4 < 2 || T4 / 4 > L - 1) && "접하는 k가 범위 끝"
+          : (Math.floor(T4 / 4) < 1 || Math.floor(T4 / 4) > L - 2) &&
+            "한 경우만 나옴") ||
+        ((zero === 0 || two === 0) && "한 경우만 나옴") ||
+        (one > 1 && "접하는 k가 둘")
+      );
+    },
+    // 답은 4c-(b-m)²과 L로만 정해진다(x를 -x로 바꾸면 b, m의 부호만 바뀐다).
+    same: (b, c, m, L) => [`meet-count:${4 * c - (b - m) ** 2},${L}`],
+    count: 4,
+  },
+  make(b: number, c: number, m: number, L: number) {
+    const { T4, zero, one, two, sum } = meetCounts(b, c, m, L);
+    const d = b - m;
+    const t = q(T4, 4);
+    const xTerm = d === 0 ? "" : `${lead(d)}x`;
+    const last = zero + one;
+    return {
+      branch: one ? "접하는 k가 있음" : "접하는 k가 없음",
+      slots: [quadT([1, b, c]), lineT(m, 0), L],
+      answer: `$${sum}$`,
+      steps: [
+        `그래프와 직선이 만나는 점의 $x$좌표는 $${quadT([1, b, c])}=${lineT(m, 0)}+k$, 곧 $x^2${xTerm}${sgn(c)}-k=0$의 실근이다. 이 방정식의 판별식을 $D$라 하면 $D=${d ? `${wrap(d)}^2` : ""}-4(${lineT(-1, c, "k")})=${lineT(4, -T4, "k")}$이다.`,
+        `$D>0$, 곧 $k>${t}$이면 $N(k)=2$이고, $D=0$, 곧 $k=${t}$이면 $N(k)=1$이며, $D<0$, 곧 $k<${t}$이면 $N(k)=0$이다.`,
+        one
+          ? `따라서 ${run(1, zero, 0)}이고, $N(${zero + 1})=1$이며, ${run(last + 1, L, 2)}이다.`
+          : `$${t}$는 정수가 아니므로 $N(k)=1$인 정수 $k$는 없다. 따라서 ${run(1, zero, 0)}이고, ${run(zero + 1, L, 2)}이다.`,
+        `구하는 값은 $2\\times ${two}${one ? "+1" : ""}=${sum}$이다.`,
+      ],
+    };
+  },
+  check([f, l, L]) {
+    const last = int(E(String(L)));
+    const g = minus(E(f), E(l));
+    // k를 하나씩 넣어 판별식의 부호로 만나는 점을 센다.
+    const D = (k: number) => {
+      const h = minus(g, n(k));
+      const [c0, c1, c2] = [put(h, "x", 0), put(h, "x", 1), put(h, "x", -1)];
+      const A = int(minus(plus(c1, c2), plus(c0, c0))) / 2;
+      const B = int(minus(c1, c2)) / 2;
+      const C = int(c0);
+      need(A === 1, "이차항의 계수가 1이 아님");
+      return B * B - 4 * A * C;
+    };
+    const counts = span(1, last).map((k) => Math.sign(D(k)) + 1);
+    const D0 = D(0);
+    return res(n(counts.reduce((s, v) => s + v, 0)), [
+      eq("D", plus(E("4k"), n(D0))),
+    ]);
+  },
+});
+
+/* ── 심화하 · 객관식: 두 직선과의 교점에서 공통인 x좌표 ─────────────────── */
+
+const SH = {
+  sumAll:
+    "$\\alpha+\\beta$와 $\\alpha+\\gamma$를 더한 값을 $\\beta+\\gamma$로 보았다.",
+  sign: "근과 계수의 관계에서 두 근의 합의 부호를 반대로 썼다.",
+  zero: "공통인 점을 $x$축 위의 점으로 보아 $\\alpha^2+a\\alpha+b=0$으로 놓았다.",
+  onlyA: "$a+b$ 대신 $a$만 답했다.",
+  onlyB: "$a+b$ 대신 $b$만 답했다.",
+};
+/** 공통인 x좌표 al, 그 점의 y좌표 y0, 두 기울기 m1<m2, 계수 a → β+γ=G */
+function shGiven(al: number, m1: number, m2: number, y0: number, a: number) {
+  const G = m1 + m2 - 2 * a - 2 * al;
+  const b = y0 - al * al - a * al;
+  return { G, b, n1: y0 - m1 * al, n2: y0 - m2 * al };
+}
+/** β+γ에서 a를 구한 식(잘못에 따라 다르게)과 f(α)의 값으로 정한 a+b */
+const shAnswer = (al: number, y0: number, a: number, at = y0) =>
+  a + (at - al * al - a * al);
+function shItem(
+  al: number,
+  m1: number,
+  m2: number,
+  y0: number,
+  a: number,
+): HighCase {
+  const { G, b, n1, n2 } = shGiven(al, m1, m2, y0, a);
+  const ans = a + b;
+  const cst = (nn: number) => (nn ? sgn(-nn) : "");
+  return {
+    branch: al > 0 ? "공통인 x좌표가 양수" : "공통인 x좌표가 음수",
+    slots: [lineT(m1, n1), lineT(m2, n2), G],
+    answer: `$${ans}$`,
+    steps: [
+      `그래프가 두 직선과 모두 $x=\\alpha$에서 만나므로 그 점은 두 직선이 만나는 점이다. $${lineT(m1, n1)}=${lineT(m2, n2)}$을 풀면 $x=${al}$이므로 $\\alpha=${al}$이고, 그 점의 $y$좌표는 $${y0}$이다.`,
+      `$\\alpha$, $\\beta$는 $x^2+(a${sgn(-m1)})x+b${cst(n1)}=0$의 두 근이므로 $\\alpha+\\beta=${m1}-a$이고, $\\alpha$, $\\gamma$는 $x^2+(a${sgn(-m2)})x+b${cst(n2)}=0$의 두 근이므로 $\\alpha+\\gamma=${m2}-a$이다.`,
+      `두 식을 더하면 $2\\alpha+(\\beta+\\gamma)=${m1 + m2}-2a$이고, $\\alpha=${al}$, $\\beta+\\gamma=${G}$이므로 $${2 * al}${sgn(G)}=${m1 + m2}-2a$, 곧 $a=${a}$이다.`,
+      `점 $(${al}, ${y0})$이 그래프 위에 있으므로 $${al * al}${sgn(a * al)}+b=${y0}$에서 $b=${b}$이다.`,
+      `따라서 $a+b=${a}${sgn(b)}=${ans}$이다.`,
+    ],
+    wrong: distinctQ(`$${ans}$`, [
+      [String(shAnswer(al, y0, a + al)), SH.sumAll],
+      [String(shAnswer(al, y0, m1 + m2 - a)), SH.sign],
+      [String(shAnswer(al, y0, a, 0)), SH.zero],
+      [String(a), SH.onlyA],
+      [String(b), SH.onlyB],
+    ]),
+  };
+}
+const sharedX = spec({
+  key: "shared-x-with-two-lines",
+  format: "객관식",
+  difficulty: "심화하",
+  title: "두 직선과의 교점에서 공통인 x좌표",
+  ability: "reasoning",
+  plan: "두 직선과의 교점의 x좌표가 각각 이차방정식의 두 근임을 쓰고, 공통인 근에서는 두 직선의 식의 값이 같아 그 점이 두 직선의 교점임을 이용한다.",
+  why: "공통인 x좌표가 두 직선의 교점이라는 해석과, 두 방정식에 근과 계수의 관계를 쓰는 것을 함께 해야 a가 정해진다.",
+  concepts: [2],
+  pre: [VIETA, LINE_CROSS],
+  prompt:
+    "이차함수 $y=x^2+ax+b$의 그래프와 직선 $y=@$이 만나는 두 점의 $x$좌표가 $\\alpha$, $\\beta$이고, 이 그래프와 직선 $y=@$이 만나는 두 점의 $x$좌표가 $\\alpha$, $\\gamma$이다. $\\beta+\\gamma=@$일 때, 두 상수 $a$, $b$에 대하여 $a+b$의 값은?",
+  args: [],
+  more: {
+    domain:
+      "공통인 x좌표 α는 ±1~3, 그 점의 y좌표 y0은 -4~4, 두 기울기 m1<m2는 ±1~3, 계수 a는 -6~6",
+    when: "β=m1-a-α와 γ=m2-a-α가 α와 다르다(직선마다 서로 다른 두 점에서 만난다). 실제 잘못으로 센 오답이 넷 이상이다. x를 x+s로 옮긴 것, y를 옮긴 것, x를 -x로 바꾼 것은 같은 문항이다.",
+    branch: "공통인 x좌표가 양수 / 음수",
+    load: "답의 절댓값 40 이하",
+    each: () =>
+      spread(
+        grid(
+          nonzero(3),
+          nonzero(3),
+          nonzero(3),
+          span(-4, 4),
+          span(-6, 6),
+        ).filter(([, m1, m2]) => m1 < m2),
+        "shared-x-with-two-lines",
+      ),
+    test: (al, m1, m2, y0, a) => {
+      const { G, b } = shGiven(al, m1, m2, y0, a);
+      const ans = a + b;
+      return (
+        ((m1 - a - al === al || m2 - a - al === al) && "직선과 접함") ||
+        ((G === 0 || b === 0) && "0을 더하는 식") ||
+        (Math.abs(ans) > 40 && "값이 큼") ||
+        ([G, al, y0].includes(ans) && "발문의 수가 답") ||
+        (!placed(shItem(al, m1, m2, y0, a), [al, m1, m2, y0, a]) &&
+          "보기를 놓을 수 없음")
+      );
+    },
+    same: (al, m1, m2, _y0, a) => {
+      const s = m1 + m2 - 2 * a - 4 * al;
+      return [`shared:${canon2([m1, m2, s], [-m2, -m1, -s])}`];
+    },
+    audit: (al, m1, m2, y0, a) => {
+      // 잘못마다 β+γ의 식을 다시 세워 a를 풀고, f(α)의 값으로 b를 정한다.
+      const { G, b } = shGiven(al, m1, m2, y0, a);
+      const aSum = (m1 + m2 - G) / 2; // (α+β)+(α+γ)=G
+      const aSign = (G + m1 + m2 + 2 * al) / 2; // α+β=a-m1, α+γ=a-m2
+      const bOf = (A: number, at: number) => at - al * al - A * al;
+      return mismatch(placed(shItem(al, m1, m2, y0, a), [al, m1, m2, y0, a])!, {
+        [SH.sumAll]: aSum + bOf(aSum, y0),
+        [SH.sign]: aSign + bOf(aSign, y0),
+        [SH.zero]: a + bOf(a, 0),
+        [SH.onlyA]: a,
+        [SH.onlyB]: b,
+      });
+    },
+    count: 4,
+  },
+  make: (al: number, m1: number, m2: number, y0: number, a: number) =>
+    placed(shItem(al, m1, m2, y0, a), [al, m1, m2, y0, a]) ??
+    shItem(al, m1, m2, y0, a),
+  check([l1, l2, gs]) {
+    const [g, h] = [E(l1), E(l2)];
+    const coef = (L: Sum) => [
+      int(minus(put(L, "x", 1), put(L, "x", 0))),
+      int(put(L, "x", 0)),
+    ];
+    const [[m1, n1], [m2, n2]] = [coef(g), coef(h)];
+    need(m1 !== m2, "두 직선이 평행");
+    const al = (n2 - n1) / (m1 - m2);
+    const y0 = m1 * al + n1;
+    const G = int(E(String(gs)));
+    const a = (m1 + m2 - 2 * al - G) / 2;
+    const b = y0 - al * al - a * al;
+    // 실제로 두 방정식을 풀어 공통인 근과 다른 두 근의 합을 견준다.
+    const f = E(`x^2+(${a})x+(${b})`);
+    const r1 = quadRoots(minus(f, g));
+    const r2 = quadRoots(minus(f, h));
+    const other = (r: readonly Sum[]) => {
+      const i = r.findIndex((z) => isNil(minus(z, n(al))));
+      need(i >= 0, "공통인 근이 아님");
+      return r[1 - i];
+    };
+    need(int(plus(other(r1), other(r2))) === G, "β+γ가 맞지 않음");
+    return res(n(a + b), [n(al)], [eq("a", a)], [eq("b", b)]);
+  },
+});
+
+/* ── 심화하 · 객관식: 직선과 x축 위의 점에서 접하는 그래프 ──────────────────── */
+
+const XT = {
+  touch: "접점의 $x$좌표를 그대로 답했다.",
+  lead: "이차항의 계수를 빼고 두 식의 차를 $(x-t)^2$ 꼴로 놓았다.",
+  inner: (t: number) =>
+    `중근을 $${-t}$로 보아 완전제곱식의 괄호 안 부호를 반대로 썼다.`,
+  sign: "근과 계수의 관계에서 두 근의 합의 부호를 반대로 썼다.",
+  whole: "두 근의 합을 다른 근으로 답했다.",
+};
+/** 이차항의 계수 p, 직선의 기울기 m, 접점의 x좌표 t → 그래프 p x²+(m-2pt)x+(pt²-mt), 다른 근 t-m/p */
+const xtTri = (
+  p: number,
+  m: number,
+  t: number,
+): readonly [number, number, number] => [p, m - 2 * p * t, p * t * t - m * t];
+/** 두 식의 차를 lead·(x-at)²으로 놓고 근과 계수의 관계로 구한 다른 근 */
+const xtOther = (
+  p: number,
+  m: number,
+  t: number,
+  lead = p,
+  at = t,
+  sumSign = 1,
+) => {
+  // lead(x-at)²+mx-mt = lead x² + (m-2·lead·at)x + …, 두 근의 합 -(m-2·lead·at)/lead
+  const S = (-(m - 2 * lead * at) / lead) * sumSign;
+  return S - t;
+};
+function xtItem(p: number, m: number, t: number): HighCase {
+  const [, B, C] = xtTri(p, m, t);
+  const ans = t - m / p;
+  const S = 2 * t - m / p;
+  return {
+    branch: p > 0 ? "아래로 볼록" : "위로 볼록",
+    slots: [cf(p), lineT(m, -m * t)],
+    answer: `$${ans}$`,
+    steps: [
+      `직선 $y=${lineT(m, -m * t)}$이 $x$축과 만나는 점의 $x$좌표는 $${t}$이므로, 그래프와 직선이 접하는 점은 $(${t}, 0)$이다.`,
+      `방정식 $${cf(p)}x^2+ax+b=${lineT(m, -m * t)}$은 중근 $${t}$를 가지므로 $${cf(p)}x^2+ax+b-(${lineT(m, -m * t)})=${factorT(p, t, t)}$이다.`,
+      `따라서 $${cf(p)}x^2+ax+b=${join(factorT(p, t, t), lineT(m, -m * t))}=${quadT([p, B, C])}$이다.`,
+      `점 $(${t}, 0)$이 그래프 위에 있으므로 방정식 $${quadT([p, B, C])}=0$의 한 근은 $${t}$이고, 두 근의 합은 $${S}$이다.`,
+      `따라서 다른 근은 $${S}${sgn(-t)}=${ans}$이므로, 구하는 $x$좌표는 $${ans}$이다.`,
+    ],
+    wrong: distinctQ(`$${ans}$`, [
+      [String(t), XT.touch],
+      [String(xtOther(p, m, t, 1)), XT.lead],
+      [String(xtOther(p, m, t, p, -t)), XT.inner(t)],
+      [String(xtOther(p, m, t, p, t, -1)), XT.sign],
+      [String(S), XT.whole],
+    ]),
+  };
+}
+const touchOnAxis = spec({
+  key: "touching-line-on-x-axis",
+  format: "객관식",
+  difficulty: "심화하",
+  title: "직선과 x축 위의 점에서 접하는 그래프",
+  ability: "reasoning",
+  plan: "접점이 x축 위에 있으므로 직선의 x절편이 접점이고, 두 식의 차가 그 점에서 중근을 갖는 완전제곱식임을 써서 이차함수를 정한 뒤 다른 x절편을 구한다.",
+  why: "«x축 위의 점»이라는 조건으로 접점을 먼저 찾고, «접한다»는 조건으로 두 식의 차를 완전제곱식으로 놓는 두 해석을 함께 해야 한다.",
+  concepts: [1, 2],
+  pre: [DOUBLE, VIETA, X_CUT],
+  prompt:
+    "이차함수 $y=@x^2+ax+b$의 그래프가 직선 $y=@$과 $x$축 위의 한 점에서 접한다. 이 그래프가 $x$축과 만나는 점 가운데 접점이 아닌 점의 $x$좌표는? (단, $a$, $b$는 상수이다.)",
+  args: [],
+  more: {
+    domain:
+      "이차항의 계수 p는 ±1~3, 직선의 기울기 m은 ±1~6(p의 배수), 접점의 x좌표 t는 ±1~4",
+    when: "답 t-m/p가 0이 아니다. 실제 잘못으로 센 오답이 넷 이상이다. x를 옮긴 것, x를 -x로 바꾼 것, 두 식에 같은 수를 곱한 것은 같은 문항이다(m/p의 크기가 같으면 같은 문항).",
+    branch: "아래로 볼록 / 위로 볼록",
+    load: "답의 절댓값 12 이하",
+    each: () =>
+      spread(
+        grid([1, -1, 2, -2, 3, -3], nonzero(6), nonzero(4)).filter(
+          ([p, m]) => m % p === 0,
+        ),
+        "touching-line-on-x-axis",
+      ),
+    test: (p, m, t) => {
+      const ans = t - m / p;
+      return (
+        (ans === 0 && "답이 0") ||
+        ([p, m, -m * t].includes(ans) && "발문의 수가 답") ||
+        (!placed(xtItem(p, m, t), [p, m, t]) && "보기를 놓을 수 없음")
+      );
+    },
+    same: (p, m) => [`xtouch:${Math.abs(m / p)}`],
+    audit: (p, m, t) => {
+      // 잘못마다 두 식의 차를 그 꼴로 놓아 이차식을 다시 전개하고, 두 근의 합에서 다른 근을 구한다.
+      const other = (lead: number, at: number, sumSign = 1) => {
+        const b = m - 2 * lead * at; // lead(x-at)²+mx-mt의 x 계수
+        return (-b / lead) * sumSign - t;
+      };
+      return mismatch(placed(xtItem(p, m, t), [p, m, t])!, {
+        [XT.touch]: t,
+        [XT.lead]: other(1, t),
+        [XT.inner(t)]: other(p, -t),
+        [XT.sign]: other(p, t, -1),
+        [XT.whole]: other(p, t) + t,
+      });
+    },
+    count: 4,
+  },
+  make: (p: number, m: number, t: number) =>
+    placed(xtItem(p, m, t), [p, m, t]) ?? xtItem(p, m, t),
+  check([ps, ls]) {
+    const p = ps === "" ? 1 : ps === "-" ? -1 : int(E(String(ps)));
+    const L = E(ls);
+    const m = int(minus(put(L, "x", 1), put(L, "x", 0)));
+    const nn = int(put(L, "x", 0));
+    need(m !== 0 && (-nn / m) % 1 === 0, "x절편이 정수가 아님");
+    const t = -nn / m;
+    // a를 정수에서 찾는다: f(t)=0과 (a-m)²-4p(b-n)=0을 함께 만족하는 것
+    const as = span(-60, 60).filter((a) => {
+      const b = -p * t * t - a * t;
+      return (a - m) ** 2 - 4 * p * (b - nn) === 0;
+    });
+    need(as.length === 1, "a가 하나로 정해지지 않음");
+    const a = as[0];
+    const b = -p * t * t - a * t;
+    const [z, w] = quadRoots(E(`${p}x^2+(${a})x+(${b})`));
+    const other = isNil(minus(z, n(t))) ? w : z;
+    return res(other, [n(t)]);
+  },
+});
+
 export const x11Extra: readonly HighSpec[] = [
   tangentPoint,
   interSquares,
   cancelSquare,
   touchFamily,
+  leadVanish,
+  meetCount,
+  sharedX,
+  touchOnAxis,
 ];

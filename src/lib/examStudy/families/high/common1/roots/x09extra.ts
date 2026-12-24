@@ -36,7 +36,18 @@ import { P } from "../../mp";
 import { spec, type HighCase, type HighSpec, type Slot } from "../../spec";
 import { approx, div, isReal, mul, quadRoots } from "../equations/check";
 import { grid, nonzero, span, spread } from "../grid";
-import { PRE, PROD, SUM, head, lead, over, paren, powerBase, tri, vieta } from "./kit";
+import {
+  PRE,
+  PROD,
+  SUM,
+  head,
+  lead,
+  over,
+  paren,
+  powerBase,
+  tri,
+  vieta,
+} from "./kit";
 import {
   aimQ,
   cadd,
@@ -58,7 +69,8 @@ const ROOTS = "두 근을 $\\alpha$, $\\beta$라 할 때";
 /** 더하는 자리의 수 `+3`, `-3` */
 const sg = (v: number) => (v < 0 ? `${v}` : `+${v}`);
 /** 더하는 자리의 일차항 `+x`, `-3x` */
-const term = (v: number, l: string) => (v === 1 ? `+${l}` : v === -1 ? `-${l}` : `${sg(v)}${l}`);
+const term = (v: number, l: string) =>
+  v === 1 ? `+${l}` : v === -1 ? `-${l}` : `${sg(v)}${l}`;
 const kPoly = (cs: readonly number[]) => P.coef(cs, "k").tex;
 const roots = (f: Slot) => quadRoots(E(String(f)));
 /** 두 근을 실제로 구해 더하고 곱한 값 */
@@ -132,13 +144,16 @@ const shiftedProduct = spec({
   prompt: `이차방정식 $@=0$의 ${ROOTS}, $(\\alpha@)(\\beta@)$의 값은?`,
   args: [],
   more: {
-    domain: "ax²+bx+c(a는 1~3, b와 c는 ±1~9, 계수의 최대공약수 1), 더하는 수 p는 ±1~4",
+    domain:
+      "ax²+bx+c(a는 1~3, b와 c는 ±1~9, 계수의 최대공약수 1), 더하는 수 p는 ±1~4",
     when: "값이 정수이다(a가 c-bp+ap²의 약수). 실제 잘못으로 센 오답이 넷 이상이다.",
     branch: "더하는 수가 양수 / 음수",
     load: "답의 절댓값 40 이하",
     each: () =>
       spread(
-        grid(span(1, 3), nonzero(9), nonzero(9), nonzero(4)).filter(([a, b, c]) => primitive(a, b, c)),
+        grid(span(1, 3), nonzero(9), nonzero(9), nonzero(4)).filter(
+          ([a, b, c]) => primitive(a, b, c),
+        ),
         "product-of-shifted-roots",
       ),
     test: (a, b, c, p) => {
@@ -147,7 +162,8 @@ const shiftedProduct = spec({
         (top % a !== 0 && "정수 아님") ||
         (top === 0 && "답이 0") ||
         (Math.abs(top / a) > 40 && "값이 큼") ||
-        (!placed(shiftedItem(a, b, c, p), [a, b, c, p]) && "보기를 놓을 수 없음")
+        (!placed(shiftedItem(a, b, c, p), [a, b, c, p]) &&
+          "보기를 놓을 수 없음")
       );
     },
     same: (a, b, c) => [rootsKey(a, b, c)],
@@ -219,7 +235,9 @@ const ratioSum = spec({
     load: "답의 분모 12 이하, 절댓값 30 이하",
     each: () =>
       spread(
-        grid(span(1, 3), nonzero(9), nonzero(6)).filter(([a, b, c]) => primitive(a, b, c)),
+        grid(span(1, 3), nonzero(9), nonzero(6)).filter(([a, b, c]) =>
+          primitive(a, b, c),
+        ),
         "sum-of-ratios-of-roots",
       ),
     test: (a, b, c) => {
@@ -245,7 +263,8 @@ const ratioSum = spec({
     },
     count: 4,
   },
-  make: (a: number, b: number, c: number) => placed(ratioItem(a, b, c), [a, b, c]) ?? ratioItem(a, b, c),
+  make: (a: number, b: number, c: number) =>
+    placed(ratioItem(a, b, c), [a, b, c]) ?? ratioItem(a, b, c),
   check([f]) {
     const [z, w] = roots(f);
     return res(plus(div(w, z), div(z, w)), both(f));
@@ -265,14 +284,19 @@ const otherByProduct = spec({
   why: "상수항과 이차항의 계수만으로 두 근의 곱이 정해진다는 것을 한 번 쓴다.",
   concepts: [1, 3],
   pre: [PRE.solution, PRE.linear],
-  prompt: "이차방정식 $@x^2+kx@=0$의 한 근이 $@$일 때, 다른 한 근을 구하시오. (단, $k$는 상수이다.)",
+  prompt:
+    "이차방정식 $@x^2+kx@=0$의 한 근이 $@$일 때, 다른 한 근을 구하시오. (단, $k$는 상수이다.)",
   args: [],
   more: {
     domain: "이차항의 계수 a는 1~3, 한 근 r은 ±1~6, 다른 근 t/a(t는 ±1~12)",
     when: "두 근이 다르고 0이 아니다. 상수항 rt의 절댓값이 30 이하이고 세 계수의 최대공약수가 1이다.",
     branch: "두 근의 부호가 같음 / 다름",
     load: "k의 절댓값 30 이하",
-    each: () => spread(grid(span(1, 3), nonzero(6), nonzero(12)), "other-root-from-product"),
+    each: () =>
+      spread(
+        grid(span(1, 3), nonzero(6), nonzero(12)),
+        "other-root-from-product",
+      ),
     test: (a, r, t) => {
       const k = -(a * r + t);
       return (
@@ -327,7 +351,10 @@ const reciprocalPlus = spec({
     branch: "두 근의 곱이 양수 / 음수",
     load: "답의 절댓값 40 이하",
     each: () =>
-      spread(grid(nonzero(9), nonzero(9)).filter(([, c]) => Math.abs(c) >= 2), "product-of-root-plus-reciprocal"),
+      spread(
+        grid(nonzero(9), nonzero(9)).filter(([, c]) => Math.abs(c) >= 2),
+        "product-of-root-plus-reciprocal",
+      ),
     test: (b, c) => {
       const top = (c - 1) * (c - 1) + b * b;
       return Math.abs(top / c) > 40 && "값이 큼";
@@ -380,10 +407,15 @@ const productFromSquares = spec({
     when: "k=(s²-N)/2가 0이 아닌 정수이다(허근이어도 된다).",
     branch: "상수가 양수 / 음수",
     load: "k의 절댓값 30 이하",
-    each: () => spread(grid(nonzero(8), span(1, 60)), "constant-from-sum-of-squares"),
+    each: () =>
+      spread(grid(nonzero(8), span(1, 60)), "constant-from-sum-of-squares"),
     test: (s, N) => {
       const k = (s * s - N) / 2;
-      return (!Number.isInteger(k) && "정수 아님") || (k === 0 && "k=0") || (Math.abs(k) > 30 && "k가 큼");
+      return (
+        (!Number.isInteger(k) && "정수 아님") ||
+        (k === 0 && "k=0") ||
+        (Math.abs(k) > 30 && "k가 큼")
+      );
     },
     same: (s, N) => [keyST(s, (s * s - N) / 2)],
     count: 4,
@@ -429,7 +461,12 @@ const productFromSquares = spec({
     );
     const [z, w] = quadRoots(E(`x^2-(${s})x+(${k})`));
     const S = plus(z, w);
-    return res(`$k=${k}$`, [eq(SUM, S)], [eq("(\\alpha+\\beta)^2", mul(S, S))], [eq("k", k)]);
+    return res(
+      `$k=${k}$`,
+      [eq(SUM, S)],
+      [eq("(\\alpha+\\beta)^2", mul(S, S))],
+      [eq("k", k)],
+    );
   },
 });
 
@@ -450,7 +487,11 @@ const cubeTimes = spec({
     when: "답이 0이 아니다. 채점의 오류대로 한 값(곱의 부호, 제곱의 합, 곱하지 않음)이 정답과 다르다.",
     branch: "두 근의 곱이 양수 / 음수",
     load: "답의 절댓값 300 이하",
-    each: () => spread(grid(nonzero(7), nonzero(6)).filter(([, c]) => Math.abs(c) >= 2), "cube-times-root-sum"),
+    each: () =>
+      spread(
+        grid(nonzero(7), nonzero(6)).filter(([, c]) => Math.abs(c) >= 2),
+        "cube-times-root-sum",
+      ),
     test: (b, c) => {
       const ans = c * (b * b - 2 * c);
       return (ans === 0 && "답이 0") || (Math.abs(ans) > 300 && "값이 큼");
@@ -499,7 +540,12 @@ const cubeTimes = spec({
     const [z, w] = roots(f);
     const sq = plus(mul(z, z), mul(w, w));
     const v = mul(mul(z, w), sq);
-    return res(v, both(f), [eq("\\alpha^2+\\beta^2", sq)], [eq("\\alpha^3\\beta+\\alpha\\beta^3", v)]);
+    return res(
+      v,
+      both(f),
+      [eq("\\alpha^2+\\beta^2", sq)],
+      [eq("\\alpha^3\\beta+\\alpha\\beta^3", v)],
+    );
   },
 });
 
@@ -579,7 +625,8 @@ const fourthPower = spec({
     },
     count: 4,
   },
-  make: (b: number, c: number) => placed(fourthItem(b, c), [b, c]) ?? fourthItem(b, c),
+  make: (b: number, c: number) =>
+    placed(fourthItem(b, c), [b, c]) ?? fourthItem(b, c),
   check([f]) {
     const [z, w] = roots(f);
     const z2 = mul(z, z);
@@ -592,7 +639,8 @@ const RECIP = {
   sign: "두 근의 합의 부호를 바꾸지 않았다.",
   topOnce: "통분한 분자에서 더하는 수를 한 번만 더했다.",
   noSq: "분모를 전개할 때 상수항을 빠뜨렸다.",
-  plain: "더하는 수를 생각하지 않고 $\\dfrac{1}{\\alpha}+\\dfrac{1}{\\beta}$를 구했다.",
+  plain:
+    "더하는 수를 생각하지 않고 $\\dfrac{1}{\\alpha}+\\dfrac{1}{\\beta}$를 구했다.",
   flip: "통분한 분자와 분모를 바꾸어 썼다.",
 };
 function recipItem(b: number, c: number, p: number): HighCase {
@@ -634,7 +682,11 @@ const reciprocalShift = spec({
     when: "분모의 값 c-bp+p²(-p가 근이 아님)과 분자의 값이 0이 아니다. 실제 잘못으로 센 오답이 넷 이상이다.",
     branch: "더하는 수가 양수 / 음수",
     load: "답의 분모 15 이하, 절댓값 20 이하",
-    each: () => spread(grid(nonzero(8), nonzero(8), nonzero(4)), "reciprocals-of-shifted-roots"),
+    each: () =>
+      spread(
+        grid(nonzero(8), nonzero(8), nonzero(4)),
+        "reciprocals-of-shifted-roots",
+      ),
     test: (b, c, p) => {
       const top = -b + 2 * p;
       const low = c - b * p + p * p;
@@ -649,8 +701,11 @@ const reciprocalShift = spec({
     audit: (b, c, p) => {
       const { z, w, S, T } = numeric(1, b, c);
       const P0 = cr(p);
-      const exact = real(cadd(cdiv(cr(1), cadd(z, P0)), cdiv(cr(1), cadd(w, P0))));
-      if (Math.abs(exact - (S + 2 * p) / (T + p * S + p * p)) > 1e-9) return "정답의 식이 두 근으로 구한 값과 다름";
+      const exact = real(
+        cadd(cdiv(cr(1), cadd(z, P0)), cdiv(cr(1), cadd(w, P0))),
+      );
+      if (Math.abs(exact - (S + 2 * p) / (T + p * S + p * p)) > 1e-9)
+        return "정답의 식이 두 근으로 구한 값과 다름";
       return mismatch(placed(recipItem(b, c, p), [b, c, p])!, {
         [RECIP.sign]: (-S + 2 * p) / (T - p * S + p * p),
         [RECIP.topOnce]: (S + p) / (T + p * S + p * p),
@@ -661,11 +716,15 @@ const reciprocalShift = spec({
     },
     count: 4,
   },
-  make: (b: number, c: number, p: number) => placed(recipItem(b, c, p), [b, c, p]) ?? recipItem(b, c, p),
+  make: (b: number, c: number, p: number) =>
+    placed(recipItem(b, c, p), [b, c, p]) ?? recipItem(b, c, p),
   check([f, p0, p1]) {
     const [z, w] = roots(f);
     const one = n(1);
-    return res(plus(div(one, plus(z, n(Number(p0)))), div(one, plus(w, n(Number(p1))))), both(f));
+    return res(
+      plus(div(one, plus(z, n(Number(p0)))), div(one, plus(w, n(Number(p1))))),
+      both(f),
+    );
   },
 });
 
@@ -688,7 +747,11 @@ const squaresPlus = spec({
     when: "답이 0이 아니다.",
     branch: "더하는 수가 양수 / 음수",
     load: "답의 절댓값 150 이하",
-    each: () => spread(grid(nonzero(7), nonzero(7), nonzero(5)), "product-of-squares-plus-constant"),
+    each: () =>
+      spread(
+        grid(nonzero(7), nonzero(7), nonzero(5)),
+        "product-of-squares-plus-constant",
+      ),
     test: (b, c, p) => {
       const ans = c * c + p * (b * b - 2 * c) + p * p;
       return (ans === 0 && "답이 0") || (Math.abs(ans) > 150 && "값이 큼");
@@ -737,7 +800,8 @@ const bySubstitution = spec({
     when: "답 s²-t가 0이 아니다.",
     branch: "두 근이 실수 / 허수",
     load: "답의 절댓값 90 이하",
-    each: () => spread(grid(nonzero(9), nonzero(9)), "asymmetric-value-by-substitution"),
+    each: () =>
+      spread(grid(nonzero(9), nonzero(9)), "asymmetric-value-by-substitution"),
     test: (s, t) => (s * s === t && "답이 0") || (s * s === 4 * t && "중근"),
     same: (s, t) => [keyST(s, t)],
     count: 4,
@@ -783,7 +847,11 @@ const linked = spec({
     when: "a=(h²-2h-v)/h가 0이 아닌 정수, b=a-2h가 0이 아니다. 기준 1의 오류(합의 부호)대로 한 해가 정답과 다르다.",
     branch: "옮긴 수가 양수 / 음수",
     load: "a, b의 절댓값 20 이하",
-    each: () => spread(grid(nonzero(4), nonzero(12)), "coefficients-from-linked-equations"),
+    each: () =>
+      spread(
+        grid(nonzero(4), nonzero(12)),
+        "coefficients-from-linked-equations",
+      ),
     test: (h, v) => {
       const a = (h * h - 2 * h - v) / h;
       const b = a - 2 * h;
@@ -848,7 +916,8 @@ const linked = spec({
       for (const b of range(-25, 25)) {
         // 첫째 방정식의 두 근을 h만큼 옮긴 방정식은 x 대신 x-h를 넣은 식이다.
         const moved = put(E(`x^2+(${a})x+(${b})`), "x", E(`x-(${h})`));
-        if (sameValue(moved, E(`x^2+(${b})x+(${a})+(${v})`))) found.push([a, b]);
+        if (sameValue(moved, E(`x^2+(${b})x+(${a})+(${v})`)))
+          found.push([a, b]);
       }
     const [a, b] = only(found);
     return res(
@@ -874,13 +943,17 @@ const squaresDifference = spec({
     "이차방정식 $x^2@+k=0$의 두 근 $\\alpha$, $\\beta$에 대하여 $\\alpha^2-\\beta^2=@$일 때, 상수 $k$의 값을 구하고, 그 과정을 서술하시오.",
   args: [],
   more: {
-    domain: "두 근의 합 s는 ±2~12, 두 근의 차 d(=α-β)는 1~11(s와 홀짝이 같음), 제곱의 차 N=sd",
+    domain:
+      "두 근의 합 s는 ±2~12, 두 근의 차 d(=α-β)는 1~11(s와 홀짝이 같음), 제곱의 차 N=sd",
     when: "k=(s²-d²)/4가 0이 아니다. 채점의 오류대로 한 값이 정답과 다르다.",
     branch: "두 근의 합이 양수 / 음수",
     load: "k의 절댓값 30 이하",
     each: () =>
       spread(
-        grid([...nonzero(12)].filter((s) => Math.abs(s) >= 2), span(1, 11)).filter(([s, d]) => (s - d) % 2 === 0),
+        grid(
+          [...nonzero(12)].filter((s) => Math.abs(s) >= 2),
+          span(1, 11),
+        ).filter(([s, d]) => (s - d) % 2 === 0),
         "constant-from-difference-of-squares",
       ),
     test: (s, d) => {
@@ -937,7 +1010,12 @@ const squaresDifference = spec({
       return null;
     };
     const k = only(range(-80, 80).filter((v) => gapOf(v) !== null));
-    return res(`$k=${k}$`, [eq(SUM, s)], [eq("\\alpha-\\beta", gapOf(k)!)], [eq("k", k)]);
+    return res(
+      `$k=${k}$`,
+      [eq(SUM, s)],
+      [eq("\\alpha-\\beta", gapOf(k)!)],
+      [eq("k", k)],
+    );
   },
 });
 
@@ -985,7 +1063,8 @@ const reciprocalRoots = spec({
   why: "근과 계수의 관계로 얻은 두 값 가운데 실근 조건에 맞는 것만 남겨야 한다.",
   concepts: [1, 3],
   pre: [PRE.disc, PRE.factor],
-  prompt: "이차방정식 $x^2+(k@)x+@=0$의 두 실근이 서로의 역수일 때, 두 근의 합은? (단, $k$는 실수이다.)",
+  prompt:
+    "이차방정식 $x^2+(k@)x+@=0$의 두 실근이 서로의 역수일 때, 두 근의 합은? (단, $k$는 실수이다.)",
   args: [],
   more: {
     domain: "곱이 1이 되는 k의 두 값 p<q(±1~8), 일차항의 계수 k+u(u는 ±1~8)",
@@ -999,7 +1078,10 @@ const reciprocalRoots = spec({
       ),
     test: (p, q0, u) => {
       const item = reciprocalItem(p, q0, u);
-      return (!item && "버리는 값이 하나가 아님") || (!placed(item!, [p, q0, u]) && "보기를 놓을 수 없음");
+      return (
+        (!item && "버리는 값이 하나가 아님") ||
+        (!placed(item!, [p, q0, u]) && "보기를 놓을 수 없음")
+      );
     },
     same: (p, q0, u) => {
       const v = Math.abs(p + u) > 2 ? p : q0;
@@ -1009,7 +1091,8 @@ const reciprocalRoots = spec({
       const item = placed(reciprocalItem(p, q0, u)!, [p, q0, u])!;
       const v = Math.abs(p + u) > 2 ? p : q0;
       const x = v === p ? q0 : p;
-      const sumAt = (k: number) => numeric(1, k + u, k * k - (p + q0) * k + p * q0 + 1).S;
+      const sumAt = (k: number) =>
+        numeric(1, k + u, k * k - (p + q0) * k + p * q0 + 1).S;
       return mismatch(item, {
         [RECIPROCAL.bad]: sumAt(x),
         [RECIPROCAL.sign]: -sumAt(v),
@@ -1027,8 +1110,13 @@ const reciprocalRoots = spec({
   check([u0, kp]) {
     const u = Number(u0);
     const T = E(String(kp));
-    const at = (v: number) => plus(plus(E("x^2"), times(n(v + u), E("x"))), put(T, "k", v));
-    const k = only(range(-30, 30).filter((v) => sameValue(put(T, "k", v), n(1)) && realPair(at(v)) !== null));
+    const at = (v: number) =>
+      plus(plus(E("x^2"), times(n(v + u), E("x"))), put(T, "k", v));
+    const k = only(
+      range(-30, 30).filter(
+        (v) => sameValue(put(T, "k", v), n(1)) && realPair(at(v)) !== null,
+      ),
+    );
     const [z, w] = quadRoots(at(k));
     return res(plus(z, w), [eq("k", k)]);
   },
@@ -1046,21 +1134,28 @@ const oppositeRoots = spec({
   why: "합이 0인 조건만으로는 두 값이 나오고, 곱의 부호로 실근인지 가려야 한다.",
   concepts: [1, 3],
   pre: [PRE.factor, PRE.disc],
-  prompt: "이차방정식 $x^2+(@)x@=0$의 두 실근의 절댓값이 같고 부호가 서로 다를 때, 실수 $k$의 값을 구하시오.",
+  prompt:
+    "이차방정식 $x^2+(@)x@=0$의 두 실근의 절댓값이 같고 부호가 서로 다를 때, 실수 $k$의 값을 구하시오.",
   args: [],
   more: {
-    domain: "합이 0이 되는 k의 두 값 p<q(±1~7), 상수항 σ(k-r)(σ는 ±1, r은 ±1~7, p<r<q)",
+    domain:
+      "합이 0이 되는 k의 두 값 p<q(±1~7), 상수항 σ(k-r)(σ는 ±1, r은 ±1~7, p<r<q)",
     when: "두 값 가운데 정확히 하나에서만 상수항이 음수이다(다른 값에서는 양수여서 두 근이 허근).",
     branch: "작은 값이 남음 / 큰 값이 남음",
     load: "상수항의 절댓값 12 이하",
     each: () =>
       spread(
-        grid(nonzero(7), nonzero(7), nonzero(7), [1, -1]).filter(([p, q0, r]) => p < r && r < q0),
+        grid(nonzero(7), nonzero(7), nonzero(7), [1, -1]).filter(
+          ([p, q0, r]) => p < r && r < q0,
+        ),
         "opposite-real-roots",
       ),
     test: (p, q0, r, s) => {
       const v = s > 0 ? p : q0;
-      return (p + q0 === 0 && "일차항 계수의 k항이 없음") || (Math.abs(v - r) > 12 && "값이 큼");
+      return (
+        (p + q0 === 0 && "일차항 계수의 k항이 없음") ||
+        (Math.abs(v - r) > 12 && "값이 큼")
+      );
     },
     // 남는 방정식은 언제나 x²-m=0 꼴이라 «같은 수» 열쇠(두 근의 비)가 모두 같다. 이 유형의 판단은 k의 두 값과
     // 버리는 기준에 있으므로 그것을 열쇠로 삼는다: k를 옮기거나(k → k+c) 부호를 바꾼(k → -k) 조건은 같은 것이다.
@@ -1096,12 +1191,20 @@ const oppositeRoots = spec({
       range(-30, 30).filter((v) => {
         if (!sameValue(put(S, "k", v), n(0))) return false;
         const pair = realPair(plus(E("x^2"), put(T, "k", v)));
-        return pair !== null && pair[0] * pair[1] < 0 && Math.abs(pair[0] + pair[1]) < 1e-9;
+        return (
+          pair !== null &&
+          pair[0] * pair[1] < 0 &&
+          Math.abs(pair[0] + pair[1]) < 1e-9
+        );
       }),
     );
     // 합이 0인 두 k와 그때의 두 근의 곱 — 상수항을 바꾸면 곱이 풀이와 달라진다(변조 시험).
     const ks = range(-30, 30).filter((v) => sameValue(put(S, "k", v), n(0)));
-    return res(k, ks.map((v) => n(v)), ks.map((v) => put(T, "k", v)));
+    return res(
+      k,
+      ks.map((v) => n(v)),
+      ks.map((v) => put(T, "k", v)),
+    );
   },
 });
 
@@ -1119,26 +1222,39 @@ const bothPositive = spec({
     "이차방정식 $x^2@+@k@=0$의 두 근이 모두 @가 되도록 하는 정수 $k$의 개수를 구하시오. (단, 중근은 서로 같은 두 근으로 본다.)",
   args: [],
   more: {
-    domain: "두 근의 합 s(±2~9, 양수이면 «양수», 음수이면 «음수»를 묻는다), 두 근의 곱 mk+w(m은 1~3, w는 ±1~12)",
+    domain:
+      "두 근의 합 s(±2~9, 양수이면 «양수», 음수이면 «음수»를 묻는다), 두 근의 곱 mk+w(m은 1~3, w는 ±1~12)",
     when: "알맞은 정수 k가 2개 이상 12개 이하이다. 판별식의 경계에서 중근이 되는 정수가 있다.",
     branch: "모두 양수 / 모두 음수",
     load: "k의 범위의 양 끝 절댓값 30 이하",
     each: () =>
       spread(
-        grid([...nonzero(9)].filter((s) => Math.abs(s) >= 2), span(1, 3), nonzero(12)),
+        grid(
+          [...nonzero(9)].filter((s) => Math.abs(s) >= 2),
+          span(1, 3),
+          nonzero(12),
+        ),
         "count-for-same-sign-roots",
       ),
     test: (s, m, w) => {
-      const ks = range(-60, 60).filter((k) => m * k + w > 0 && 4 * (m * k + w) <= s * s);
+      const ks = range(-60, 60).filter(
+        (k) => m * k + w > 0 && 4 * (m * k + w) <= s * s,
+      );
       const edge = (s * s - 4 * w) % (4 * m) === 0;
-      return (ks.length < 2 && "개수가 적음") || (ks.length > 12 && "개수가 많음") || (!edge && "경계가 정수 아님");
+      return (
+        (ks.length < 2 && "개수가 적음") ||
+        (ks.length > 12 && "개수가 많음") ||
+        (!edge && "경계가 정수 아님")
+      );
     },
     same: (s, m, w) => [`same-sign:${Math.abs(s)},${m},${w}`],
     twin: (s, m, w) => `${Math.abs(s)},${m},${w}`,
     count: 4,
   },
   make(s: number, m: number, w: number) {
-    const ks = range(-60, 60).filter((k) => m * k + w > 0 && 4 * (m * k + w) <= s * s);
+    const ks = range(-60, 60).filter(
+      (k) => m * k + w > 0 && 4 * (m * k + w) <= s * s,
+    );
     const sign = s > 0 ? "양수" : "음수";
     const T = `${head(m)}k${sg(w)}`;
     return {
@@ -1163,7 +1279,11 @@ const bothPositive = spec({
       return pair !== null && pair.every((v) => v * want > 1e-12);
     });
     // 판별식과 두 근의 곱 — 경계만 옮겨 개수가 같은 변조를 거절한다(변조 시험).
-    return res(ks.length, [eq("D", E(`${s * s}-4(${m}k+(${w}))`))], [E(`${m}k+(${w})`)]);
+    return res(
+      ks.length,
+      [eq("D", E(`${s * s}-4(${m}k+(${w}))`))],
+      [E(`${m}k+(${w})`)],
+    );
   },
 });
 
@@ -1187,10 +1307,18 @@ const oppositeSigns = spec({
     when: "-u<k<-w/m인 정수가 2개 이상 10개 이하이다.",
     branch: "위 끝이 정수 / 정수가 아님",
     load: "범위의 양 끝 절댓값 20 이하",
-    each: () => spread(grid(nonzero(8), span(1, 3), nonzero(20)), "count-for-opposite-signs-negative-larger"),
+    each: () =>
+      spread(
+        grid(nonzero(8), span(1, 3), nonzero(20)),
+        "count-for-opposite-signs-negative-larger",
+      ),
     test: (u, m, w) => {
       const ks = range(-60, 60).filter((k) => k > -u && m * k + w < 0);
-      return (ks.length < 2 && "개수가 적음") || (ks.length > 10 && "개수가 많음") || (Math.abs(w / m) > 20 && "값이 큼");
+      return (
+        (ks.length < 2 && "개수가 적음") ||
+        (ks.length > 10 && "개수가 많음") ||
+        (Math.abs(w / m) > 20 && "값이 큼")
+      );
     },
     same: (u, m, w) => [`opposite-signs:${u},${m},${w}`],
     count: 4,
@@ -1230,7 +1358,9 @@ const oppositeSigns = spec({
     const u = Number(u0);
     const T = E(`0${t}`);
     const ks = range(-80, 80).filter((k) => {
-      const pair = realPair(plus(plus(E("x^2"), times(n(k + u), E("x"))), put(T, "k", k)));
+      const pair = realPair(
+        plus(plus(E("x^2"), times(n(k + u), E("x"))), put(T, "k", k)),
+      );
       if (!pair) return false;
       const [x, y] = sorted(pair);
       return x < -1e-12 && y > 1e-12 && -x > y + 1e-12;
@@ -1241,7 +1371,12 @@ const oppositeSigns = spec({
     const prod = coef(f, "x", 0);
     const tp = put(T, "k", 0);
     const m = int(put(T, "k", 1)) - int(tp);
-    return res(ks.length, [eq(SUM, sum), eq(PROD, prod)], [n(-int(tp), m), n(-u)], [n(ks.length)]);
+    return res(
+      ks.length,
+      [eq(SUM, sum), eq(PROD, prod)],
+      [n(-int(tp), m), n(-u)],
+      [n(ks.length)],
+    );
   },
 });
 
@@ -1257,14 +1392,17 @@ const consecutive = spec({
   why: "두 관계식을 이어 근을 먼저 정하고, 자연수 조건으로 한 값을 버려야 한다.",
   concepts: [1, 3],
   pre: [PRE.naturals, PRE.factor],
-  prompt: "이차방정식 $x^2-(k@)x+k@=0$의 두 근이 연속하는 두 자연수일 때, 상수 $k$의 값을 구하시오.",
+  prompt:
+    "이차방정식 $x^2-(k@)x+k@=0$의 두 근이 연속하는 두 자연수일 때, 상수 $k$의 값을 구하시오.",
   args: [],
   more: {
-    domain: "작은 근 n은 2~12, 일차항의 계수 k+u(u는 ±1~8), 상수항 k+w(w=n²-n-1+u)",
+    domain:
+      "작은 근 n은 2~12, 일차항의 계수 k+u(u는 ±1~8), 상수항 k+w(w=n²-n-1+u)",
     when: "w가 0이 아니다. 다른 해 α=1-n은 자연수가 아니어서 버린다.",
     branch: "더한 수가 양수 / 음수",
     load: "k의 절댓값 25 이하",
-    each: () => spread(grid(span(2, 12), nonzero(8)), "consecutive-natural-roots"),
+    each: () =>
+      spread(grid(span(2, 12), nonzero(8)), "consecutive-natural-roots"),
     test: (nn, u) => {
       const w = nn * nn - nn - 1 + u;
       const k = 2 * nn + 1 - u;
@@ -1323,17 +1461,22 @@ const sumIsProduct = spec({
     "이차방정식 $x^2-(k@)x+@=0$의 두 실근의 합과 곱이 같을 때, 실수 $k$의 값을 구하고, 그 과정을 서술하시오.",
   args: [],
   more: {
-    domain: "합과 곱이 같아지는 k의 두 값 p<q(±1~9), 일차항의 계수 k+u(u는 ±1~9)",
+    domain:
+      "합과 곱이 같아지는 k의 두 값 p<q(±1~9), 일차항의 계수 k+u(u는 ±1~9)",
     when: "한 값에서는 t=k+u가 0<t<4(허근)이고 다른 값에서는 t<0 또는 t>4(서로 다른 두 실근)이다. 채점의 두 오류대로 세운 식의 해가 정답이 아니다.",
     branch: "작은 값을 버림 / 큰 값을 버림",
     load: "상수항의 계수 절댓값 30 이하",
     each: () =>
-      spread(grid(nonzero(9), nonzero(9), nonzero(9)).filter(([p, q0]) => p < q0), "real-roots-with-equal-sum-and-product"),
+      spread(
+        grid(nonzero(9), nonzero(9), nonzero(9)).filter(([p, q0]) => p < q0),
+        "real-roots-with-equal-sum-and-product",
+      ),
     test: (p, q0, u) => {
       const good = [p, q0].filter((k) => k + u < 0 || k + u > 4);
       const bad = [p, q0].filter((k) => k + u > 0 && k + u < 4);
       return (
-        ((good.length !== 1 || bad.length !== 1) && "버리는 값이 하나가 아님") ||
+        ((good.length !== 1 || bad.length !== 1) &&
+          "버리는 값이 하나가 아님") ||
         (Math.abs(u + p * q0) > 30 && "값이 큼")
       );
     },
@@ -1390,7 +1533,10 @@ const sumIsProduct = spec({
   check([u0, kp]) {
     const u = Number(u0);
     const T = E(String(kp));
-    const f = plus(plus(E("x^2"), times(plus(E("k"), n(u)), times(E("x"), n(-1)))), T);
+    const f = plus(
+      plus(E("x^2"), times(plus(E("k"), n(u)), times(E("x"), n(-1)))),
+      T,
+    );
     const at = (v: number) => put(f, "k", v);
     // 합과 곱이 같아지는 k는 두 근을 구해 더하고 곱한 값을 견주어 찾는다(근과 계수의 관계를 쓰지 않는다).
     const equal = range(-30, 30).filter((v) => {
@@ -1414,7 +1560,8 @@ const sumIsProduct = spec({
  * 관계로 구한다. k를 옮긴 조건(u, w에 같은 수를 더함)은 같은 방정식이므로 열쇠는 w-u와 d이다. 아래 심화상 단답형
  * (positive-roots-with-difference)과 열쇠를 함께 써서 같은 식을 두 유형이 나누어 쓰지 않는다.
  */
-const diffKey = (u: number, w: number, d: number) => `root-difference-k:${w - u},${d}`;
+const diffKey = (u: number, w: number, d: number) =>
+  `root-difference-k:${w - u},${d}`;
 /** g(k)=A k²+B k+C 의 계수를 세 점의 값으로 읽는다 */
 const quadCoef = (g: (k: number) => number) => {
   const [m, z, p] = [g(-1), g(0), g(1)];
@@ -1464,11 +1611,16 @@ const kDiff = spec({
     "이차방정식 $x^2-(k@)x+k@=0$의 두 근의 차가 $@$가 되도록 하는 모든 실수 $k$의 값의 곱은?",
   args: [],
   more: {
-    domain: "일차항의 계수 k+u(u는 ±1~8), 상수항 k+w(w는 ±1~12), 두 근의 차 d는 1~7",
+    domain:
+      "일차항의 계수 k+u(u는 ±1~8), 상수항 k+w(w는 ±1~12), 두 근의 차 d는 1~7",
     when: "k의 이차방정식의 판별식이 양수인 제곱수이다(서로 다른 두 유리수 k — 검산이 무리수를 다루지 않는다). 일차항의 계수 2u-4가 0이 아니다. 곱이 0이 아니고 실제 잘못으로 센 오답이 넷 이상이다.",
     branch: "k의 두 값의 부호가 같음 / 다름",
     load: "답의 절댓값 80 이하",
-    each: () => spread(grid(nonzero(8), nonzero(12), span(1, 7)), "product-of-k-for-root-difference"),
+    each: () =>
+      spread(
+        grid(nonzero(8), nonzero(12), span(1, 7)),
+        "product-of-k-for-root-difference",
+      ),
     test: (u, w, d) => {
       const P = u * u - 4 * w - d * d;
       const disc = 16 - 16 * u + 16 * w + 4 * d * d;
@@ -1499,7 +1651,8 @@ const kDiff = spec({
     },
     count: 4,
   },
-  make: (u: number, w: number, d: number) => placed(kDiffItem(u, w, d), [u, w, d]) ?? kDiffItem(u, w, d),
+  make: (u: number, w: number, d: number) =>
+    placed(kDiffItem(u, w, d), [u, w, d]) ?? kDiffItem(u, w, d),
   check([u0, w0, d0]) {
     const [u, w, d] = [Number(u0), Number(w0), Number(d0)];
     const f = E(`x^2-(k+(${u}))x+k+(${w})`);
@@ -1512,7 +1665,10 @@ const kDiff = spec({
       need(isReal(k));
       const [z, w2] = quadRoots(put(f, "k", k));
       const gap = minus1(z, w2);
-      need(Math.abs(Math.abs(approx(gap)[0]) - d) < 1e-9 && Math.abs(approx(gap)[1]) < 1e-9);
+      need(
+        Math.abs(Math.abs(approx(gap)[0]) - d) < 1e-9 &&
+          Math.abs(approx(gap)[1]) < 1e-9,
+      );
     }
     need(!sameValue(ks[0], ks[1]));
     return res(mul(ks[0], ks[1]));
@@ -1536,16 +1692,21 @@ const positiveDiff = spec({
   why: "차의 조건만으로는 k가 둘이고, 양수 조건을 합과 곱의 부호로 바꾸어 한 값을 버려야 한다.",
   concepts: [1, 3],
   pre: [PRE.disc, PRE.factor],
-  prompt: "이차방정식 $x^2-(k@)x+k@=0$의 두 근이 모두 양수이고 두 근의 차가 $@$일 때, 실수 $k$의 값을 구하시오.",
+  prompt:
+    "이차방정식 $x^2-(k@)x+k@=0$의 두 근이 모두 양수이고 두 근의 차가 $@$일 때, 실수 $k$의 값을 구하시오.",
   args: [],
   more: {
-    domain: "차의 조건을 만족하는 k의 두 값 k₁(남김), k₂(버림)는 ±1~16(합이 짝수), 두 근의 차 d는 1~10",
+    domain:
+      "차의 조건을 만족하는 k의 두 값 k₁(남김), k₂(버림)는 ±1~16(합이 짝수), 두 근의 차 d는 1~10",
     when: "u=(4-k₁-k₂)/2, w=(u²-d²-k₁k₂)/4가 0이 아닌 정수이다. k₁에서 두 근의 합과 곱이 양수이고, k₂에서는 합이나 곱이 음수이다(0은 없다).",
-    branch: "남는 k가 양수 / 음수(남는 k가 언제나 버리는 k보다 크다 — 작은 k가 알맞으면 큰 k도 합과 곱이 더 커서 알맞다. 버리는 까닭은 문항마다 계산한다)",
+    branch:
+      "남는 k가 양수 / 음수(남는 k가 언제나 버리는 k보다 크다 — 작은 k가 알맞으면 큰 k도 합과 곱이 더 커서 알맞다. 버리는 까닭은 문항마다 계산한다)",
     load: "u, w의 절댓값 40 이하",
     each: () =>
       spread(
-        grid(nonzero(16), nonzero(16), span(1, 10)).filter(([a, b]) => a !== b && (a + b) % 2 === 0),
+        grid(nonzero(16), nonzero(16), span(1, 10)).filter(
+          ([a, b]) => a !== b && (a + b) % 2 === 0,
+        ),
         "positive-roots-with-difference",
       ),
     test: (k1, k2, d) => {
@@ -1594,7 +1755,11 @@ const positiveDiff = spec({
     const [u, w, d] = [Number(u0), Number(w0), Number(d0)];
     const ks = range(-60, 60).filter((k) => {
       const pair = realPair(E(`x^2-(${k + u})x+(${k + w})`));
-      return pair !== null && pair.every((v) => v > 1e-12) && Math.abs(Math.abs(pair[0] - pair[1]) - d) < 1e-9;
+      return (
+        pair !== null &&
+        pair.every((v) => v > 1e-12) &&
+        Math.abs(Math.abs(pair[0] - pair[1]) - d) < 1e-9
+      );
     });
     return res(only(ks));
   },
@@ -1630,7 +1795,8 @@ const rightTriangle = spec({
     "이차방정식 $x^2-@x+c=0$의 두 근과 $@$가 직각삼각형의 세 변의 길이일 때, 가능한 모든 상수 $c$의 값의 합을 구하고, 그 과정을 서술하시오.",
   args: [],
   more: {
-    domain: "서로소인 피타고라스 세 수에서 빗변 r과 한 다리 l이 두 근, 남은 다리 h가 주어진 수(두 근의 합 k=r+l은 90 이하)",
+    domain:
+      "서로소인 피타고라스 세 수에서 빗변 r과 한 다리 l이 두 근, 남은 다리 h가 주어진 수(두 근의 합 k=r+l은 90 이하)",
     when: "빗변이 큰 근인 경우는 언제나 알맞다. 빗변이 h인 경우는 r>3l일 때만 두 근이 실수이다(아니면 버린다).",
     branch: "두 경우 모두 알맞음 / 한 경우를 버림",
     load: "두 근의 합 90 이하",
@@ -1696,7 +1862,8 @@ const rightTriangle = spec({
     const found: Sum[] = [];
     // 빗변이 h: α²+(k-α)²=h²의 두 해가 서로 다른 양의 실수이면 c=α(k-α)
     const [z, w] = quadRoots(E(`2x^2-(${2 * k})x+(${k * k - h * h})`));
-    if (isReal(z) && !sameValue(z, w) && approx(z)[0] > 0 && approx(w)[0] > 0) found.push(mul(z, w));
+    if (isReal(z) && !sameValue(z, w) && approx(z)[0] > 0 && approx(w)[0] > 0)
+      found.push(mul(z, w));
     // 빗변이 큰 근 α: α²-(k-α)²=h²에서 α=(k²+h²)/(2k)
     const a = n(k * k + h * h, 2 * k);
     const b = minus1(n(k), a);
@@ -1708,6 +1875,229 @@ const rightTriangle = spec({
       [eq(SUM, n(k)), eq(PROD, E("c"))],
       [eq("c", mul(z, w))],
       [eq("\\alpha-\\beta", minus1(a, b))],
+    );
+  },
+});
+
+/* ── 심화상 · 객관식: 두 근에서 같은 값을 갖는 식 ──────────────────────────── */
+
+/**
+ * x²-(k+u)x+(wk+z)=0의 두 근이 α²-cα=β²-cβ를 만족: (α-β)(α+β-c)=0이므로 α+β=c(k=c-u)이거나 중근
+ * ((k+u)²-4(wk+z)=0 — 그 두 k의 합은 4w-2u). form 1(«두 실근»)은 k=c-u일 때 허근이라 빠지는 것만 둔다.
+ */
+const EQ = {
+  noDouble: "두 근이 같은 경우(중근)를 빠뜨렸다.",
+  noA: "두 근의 합이 주어진 수인 경우를 빠뜨렸다.",
+  noReal: "두 근의 합이 주어진 수일 때 두 근이 실근인지 확인하지 않았다.",
+  signB: "중근이 되는 $k$에 대한 방정식에서 두 근의 합의 부호를 반대로 썼다.",
+  sumSign: "근과 계수의 관계에서 두 근의 합의 부호를 반대로 썼다.",
+  four: "판별식에서 $4$를 곱하지 않았다.",
+  product: "중근이 되는 두 $k$의 합 대신 곱을 구했다.",
+};
+const eqD = (u: number, w: number, z: number, k: number, four = 4) =>
+  (k + u) ** 2 - four * (w * k + z);
+/** 잘못에 따른 모든 k의 합(설명대로 끝까지 푼 값). real은 실근일 때만 넣는지 */
+function eqSum(
+  u: number,
+  w: number,
+  z: number,
+  c: number,
+  real: boolean,
+  e: {
+    a?: boolean;
+    b?: boolean;
+    sumSign?: boolean;
+    four?: boolean;
+    signB?: boolean;
+    product?: boolean;
+  } = {},
+) {
+  const four = e.four ? 1 : 4;
+  const kA = e.sumSign ? -c - u : c - u;
+  const useA = e.a !== false && (!real || eqD(u, w, z, kA, four) >= 0);
+  // 중근이 되는 k: k²+(2u-four·w)k+(u²-four·z)=0의 두 근의 합(또는 곱)
+  const B = e.product
+    ? u * u - four * z
+    : (e.signB ? 1 : -1) * (2 * u - four * w);
+  return (useA ? kA : 0) + (e.b !== false ? B : 0);
+}
+const coS = (v: number) => (v === 1 ? "+" : v === -1 ? "-" : sg(v));
+function eqItem(
+  u: number,
+  w: number,
+  z: number,
+  c: number,
+  form: number,
+): HighCase {
+  const real = form === 1;
+  const kA = c - u;
+  const DA = eqD(u, w, z, kA);
+  const sumB = 4 * w - 2 * u;
+  const ans = eqSum(u, w, z, c, real);
+  const disc = 16 * (w * w - u * w + z);
+  const kEq = kPoly([1, 2 * u - 4 * w, u * u - 4 * z]);
+  // 4를 빠뜨린 중근 방정식 k²+(2u-w)k+(u²-z)=0이 서로 다른 두 실근을 가질 때만 그 잘못을 끝까지 할 수 있다.
+  const fourOk = (2 * u - w) ** 2 - 4 * (u * u - z) > 0;
+  const wrongs: [string, string][] = (
+    real
+      ? [
+          [String(eqSum(u, w, z, c, false)), EQ.noReal],
+          [String(eqSum(u, w, z, c, real, { signB: true })), EQ.signB],
+          [String(eqSum(u, w, z, c, real, { sumSign: true })), EQ.sumSign],
+          [String(eqSum(u, w, z, c, real, { four: true })), EQ.four],
+          [String(eqSum(u, w, z, c, real, { product: true })), EQ.product],
+        ]
+      : [
+          [String(eqSum(u, w, z, c, real, { b: false })), EQ.noDouble],
+          [String(eqSum(u, w, z, c, real, { a: false })), EQ.noA],
+          [String(eqSum(u, w, z, c, real, { signB: true })), EQ.signB],
+          [String(eqSum(u, w, z, c, real, { sumSign: true })), EQ.sumSign],
+          [String(eqSum(u, w, z, c, real, { four: true })), EQ.four],
+        ]
+  ).filter(([, why]) => fourOk || why !== EQ.four) as [string, string][];
+  return {
+    branch: real ? "두 실근 — 한 경우가 빠짐" : "두 근 — 두 경우를 모두 더함",
+    form,
+    slots: [sg(u), `${coS(w)}k${sg(z)}`, coS(-c), coS(-c)],
+    answer: `$${ans}$`,
+    steps: [
+      `$\\alpha^2${coS(-c)}\\alpha=\\beta^2${coS(-c)}\\beta$에서 $(\\alpha^2-\\beta^2)${coS(-c)}(\\alpha-\\beta)=0$, 곧 $(\\alpha-\\beta)(\\alpha+\\beta${sg(-c)})=0$이므로 $\\alpha=\\beta$이거나 $\\alpha+\\beta=${c}$이다.`,
+      real
+        ? `(ⅰ) $\\alpha+\\beta=${c}$일 때 근과 계수의 관계에서 $k${sg(u)}=${c}$이므로 $k=${kA}$이다. 이때 판별식은 $${powerBase(String(c))}^2-4\\times ${paren(String(w * kA + z))}=${DA}<0$이므로 두 근이 실근이 아니어서 조건에 맞지 않는다.`
+        : `(ⅰ) $\\alpha+\\beta=${c}$일 때 근과 계수의 관계에서 $k${sg(u)}=${c}$이므로 $k=${kA}$이다.${DA < 0 ? " 이때 두 근은 허근이지만 등식은 그대로 성립한다." : ""}`,
+      `(ⅱ) $\\alpha=\\beta$, 곧 중근일 때 판별식이 $0$이므로 $(k${sg(u)})^2-4(${head(w)}k${sg(z)})=0$, 곧 $${kEq}=0$이다. 이 방정식의 판별식은 $${disc}>0$이므로 알맞은 실수 $k$는 둘이고, 그 합은 근과 계수의 관계에서 $${sumB}$이다.`,
+      real
+        ? `따라서 모든 실수 $k$의 값의 합은 $${ans}$이다.`
+        : `$k=${kA}$일 때 판별식은 $${DA}$로 $0$이 아니므로 (ⅰ)의 값은 (ⅱ)의 두 값과 다르다. 따라서 모든 실수 $k$의 값의 합은 $${kA}${sg(sumB)}=${ans}$이다.`,
+    ],
+    wrong: distinctQ(`$${ans}$`, wrongs),
+  };
+}
+const equalAtRoots = spec({
+  key: "sum-of-k-for-equal-values-at-roots",
+  format: "객관식",
+  difficulty: "심화상",
+  title: "두 근에서 같은 값을 갖는 식과 모든 실수 k",
+  ability: "reasoning",
+  plan: "주어진 등식을 인수분해하여 «두 근이 같다»와 «두 근의 합이 정해진 수이다»의 두 경우로 나누고, 앞의 경우는 판별식으로 k의 방정식을, 뒤의 경우는 근과 계수의 관계로 k를 구한다. 실근의 조건이 있으면 판별식으로 거른다.",
+  why: "등식이 «α=β 또는 α+β=c»의 두 경우를 뜻함을 읽어야 하고, 중근이 되는 k는 두 개라 그 합을 근과 계수의 관계로 한 번 더 구하며, «실근»인지에 따라 한 경우가 빠진다.",
+  concepts: [1, 3],
+  pre: [PRE.sumProduct, PRE.disc],
+  prompt: [
+    "이차방정식 $x^2-(k@)x@=0$의 두 근 $\\alpha$, $\\beta$가 $\\alpha^2@\\alpha=\\beta^2@\\beta$를 만족시키도록 하는 모든 실수 $k$의 값의 합은?",
+    "이차방정식 $x^2-(k@)x@=0$의 두 실근 $\\alpha$, $\\beta$가 $\\alpha^2@\\alpha=\\beta^2@\\beta$를 만족시키도록 하는 모든 실수 $k$의 값의 합은?",
+  ],
+  args: [],
+  more: {
+    domain:
+      "일차항의 계수 k+u(u는 ±1~4), 상수항 wk+z(w는 ±1~3, z는 ±1~9), 등식의 c는 ±1~6, 발문의 꼴(두 근 / 두 실근)",
+    when: "중근이 되는 k가 서로 다른 두 실수(w²-uw+z>0)이고, k=c-u일 때의 판별식이 0이 아니다(두 경우의 k가 겹치지 않는다). «두 실근»의 꼴은 k=c-u일 때 판별식이 음수인 것만 둔다(그래야 실근의 조건이 답을 바꾼다). k를 k+s로 옮긴 것은 같은 문항이다.",
+    branch: "두 근 — 두 경우를 모두 더함 / 두 실근 — 한 경우가 빠짐",
+    load: "답의 절댓값 30 이하",
+    each: () =>
+      spread(
+        grid(nonzero(4), nonzero(3), nonzero(9), nonzero(6), [0, 1]),
+        "sum-of-k-for-equal-values-at-roots",
+      ),
+    test: (u, w, z, c, form) => {
+      const DA = eqD(u, w, z, c - u);
+      const ans = eqSum(u, w, z, c, form === 1);
+      return (
+        (w * w - u * w + z <= 0 && "중근이 되는 k가 둘이 아님") ||
+        (DA === 0 && "두 경우의 k가 겹침") ||
+        (form === 1 && DA > 0 && "실근의 조건이 답을 바꾸지 않음") ||
+        (2 * u - 4 * w === 0 && "중근이 되는 k의 합이 0") ||
+        (ans === 0 && "답이 0") ||
+        (Math.abs(ans) > 30 && "값이 큼") ||
+        ([u, w, z, c].includes(ans) && "발문의 수가 답") ||
+        (!placed(eqItem(u, w, z, c, form), [u, w, z, c, form]) &&
+          "보기를 놓을 수 없음")
+      );
+    },
+    // k를 옮겨도 바뀌지 않는 값: w, 중근 방정식의 판별식(w²-uw+z), k=c-u에서의 판별식, c, 발문의 꼴
+    same: (u, w, z, c, form) => [
+      `equal-at-roots:${w},${w * w - u * w + z},${eqD(u, w, z, c - u)},${c},${form}`,
+    ],
+    audit: (u, w, z, c, form) => {
+      // 설명대로 경우마다 k를 수치로 구해(중근 방정식은 근의 공식으로) 더한다.
+      const real = form === 1;
+      const redo = (o: {
+        a?: boolean;
+        b?: boolean;
+        sumSign?: boolean;
+        four?: number;
+        signB?: boolean;
+        product?: boolean;
+        noReal?: boolean;
+      }) => {
+        const four = o.four ?? 4;
+        const D = (k: number) => (k + u) ** 2 - four * (w * k + z);
+        const kA = o.sumSign ? -c - u : c - u;
+        // D(k)=Ak²+Bk+C
+        const [A, B, C] = [1, 2 * u - four * w, u * u - four * z];
+        const r = Math.sqrt(B * B - 4 * A * C);
+        const [k1, k2] = [(-B + r) / 2, (-B - r) / 2];
+        const partB = o.product ? k1 * k2 : o.signB ? -(k1 + k2) : k1 + k2;
+        const keepA = o.a !== false && (!(real && !o.noReal) || D(kA) >= 0);
+        return (keepA ? kA : 0) + (o.b !== false ? partB : 0);
+      };
+      const item = placed(eqItem(u, w, z, c, form), [u, w, z, c, form])!;
+      return mismatch(
+        item,
+        real
+          ? {
+              [EQ.noReal]: redo({ noReal: true }),
+              [EQ.signB]: redo({ signB: true }),
+              [EQ.sumSign]: redo({ sumSign: true }),
+              [EQ.four]: redo({ four: 1 }),
+              [EQ.product]: redo({ product: true }),
+            }
+          : {
+              [EQ.noDouble]: redo({ b: false }),
+              [EQ.noA]: redo({ a: false }),
+              [EQ.signB]: redo({ signB: true }),
+              [EQ.sumSign]: redo({ sumSign: true }),
+              [EQ.four]: redo({ four: 1 }),
+            },
+      );
+    },
+    count: 4,
+  },
+  make: (u: number, w: number, z: number, c: number, form: number) =>
+    placed(eqItem(u, w, z, c, form), [u, w, z, c, form]) ??
+    eqItem(u, w, z, c, form),
+  check([us, cs, c1, c2], form) {
+    // 등식의 두 쪽은 같은 식이다(한쪽만 바뀌면 «두 근에서 같은 값»이 아니다).
+    need(c1 === c2, "등식의 두 쪽이 같은 식이 아님");
+    const f = E(`x^2-(k${us})x${cs}`);
+    const c = -(c1 === "+" ? 1 : c1 === "-" ? -1 : int(E(String(c1))));
+    const S = times(coef(f, "x", 1), n(-1));
+    const T = coef(f, "x", 0);
+    // 후보: 중근이 되는 k(판별식=0)와 두 근의 합이 c인 k. 후보마다 두 근을 실제로 구해 등식을 견준다.
+    const disc = plus(mul(S, S), times(T, n(-4)));
+    const fromB = quadRoots(disc, "k");
+    const kA = int(plus(n(c), times(put(S, "k", 0), n(-1))));
+    // 중근이 되는 k는 실수이고 그때 α=β이므로 등식이 성립한다. 두 근의 합이 c인 k는 두 근을 실제로 구해 견준다.
+    need(
+      fromB.every((k) => isReal(k)) && !sameValue(fromB[0], fromB[1]),
+      "중근이 되는 k가 서로 다른 두 실수가 아님",
+    );
+    need(
+      fromB.every((k) => !sameValue(k, n(kA))),
+      "두 경우의 k가 겹침",
+    );
+    const [a, b] = quadRoots(put(f, "k", kA));
+    const val = (x: Sum) => plus(mul(x, x), times(x, n(-c)));
+    need(sameValue(val(a), val(b)), "등식이 성립하지 않음");
+    const keepA = !form || (isReal(a) && isReal(b));
+    need(!form || !keepA, "실근의 조건이 답을 바꾸지 않음");
+    const all = keepA ? [...fromB, n(kA)] : fromB;
+    // 중근 방정식(k의 이차식)의 판별식 — 상수항 z가 «k가 둘»을 정하므로 해설에 그 값이 있어야 한다.
+    const [A2, B2, C2] = [2, 1, 0].map((i) => int(coef(disc, "k", i)));
+    return res(
+      all.reduce((s, k) => plus(s, k), n(0)),
+      [eq("k", kA)],
+      [n(B2 * B2 - 4 * A2 * C2)],
     );
   },
 });
@@ -1734,4 +2124,5 @@ export const x09Extra: readonly HighSpec[] = [
   positiveDiff,
   kDiff,
   rightTriangle,
+  equalAtRoots,
 ];
