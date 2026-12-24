@@ -234,7 +234,11 @@ export function checkUnit(
       `translation 의 en 을 이은 글이 원문과 다릅니다. 다른 곳: 원문 «${whole.slice(Math.max(0, at - 30), at + 40)}» / 해석 «${joined.slice(Math.max(0, at - 30), at + 40)}»`,
     );
   }
-  if (draft.translation.some(({ ko }) => !HANGUL.test(ko)))
+  if (
+    draft.translation.some(
+      ({ en, ko }) => wordCount(en) > 3 && !HANGUL.test(ko),
+    )
+  )
     issues.push("translation 의 ko 에 우리말이 없는 줄이 있습니다.");
   if ((slot.textType === "chart") !== (draft.chart !== null))
     issues.push(

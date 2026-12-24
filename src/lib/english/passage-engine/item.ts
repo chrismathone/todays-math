@@ -112,6 +112,22 @@ export const unitDraftSchema = z.strictObject({
 export type QuestionDraft = z.infer<typeof questionDraftSchema>;
 export type UnitDraft = z.infer<typeof unitDraftSchema>;
 
+/** 고쳐 쓴 답 — 바뀐 칸만 온다. 문항은 바뀐 것만 통째로 온다. */
+export const unitPatchSchema = unitDraftSchema.partial().extend({
+  questions: z.array(questionDraftSchema).max(8).optional(),
+});
+export function mergeDraft(
+  before: UnitDraft,
+  patch: z.infer<typeof unitPatchSchema>,
+): UnitDraft {
+  const changed = new Map(patch.questions?.map((one) => [one.q, one]));
+  return unitDraftSchema.parse({
+    ...before,
+    ...patch,
+    questions: before.questions.map((one) => changed.get(one.q) ?? one),
+  });
+}
+
 /* ───────────── 표시 ───────────── */
 
 export interface Mark {
@@ -242,6 +258,27 @@ export function oddMark(
   return odd.length === 1 ? odd[0] : null;
 }
 
+const CIRCLED = ["①", "②", "③", "④", "⑤"];
+const LETTERS = ["(a)", "(b)", "(c)", "(d)", "(e)"];
+/** 표시 다섯의 이름 — 여러 문항이 한 글을 볼 때 어휘 · 지칭은 (a) ~ (e) 로 적어 어법의 ① ~ ⑤ 와 가른다. */
+const markNames = (slot: UnitSlot, type: PassageType) =>
+  slot.grouping !== "single" && (type === "reference" || type === "vocabulary")
+    ? LETTERS
+    : CIRCLED;
+/** 쓰는 이가 붙인 표시 번호 → 지면의 이름 */
+export function markName(
+  slot: UnitSlot,
+  draft: UnitDraft,
+  q: number,
+  n: number,
+): string {
+  const at = shownMarks(slot, draft, q).findIndex(
+    ({ key }) => key === String(n),
+  );
+  const { type } = slot.questions.find((one) => one.q === q)!;
+  return markNames(slot, type)[at] ?? "";
+}
+
 /** 화면에 보이는 정답 번호. 서술형은 0 */
 export function answerOf(slot: UnitSlot, draft: UnitDraft, q: number): number {
   const question = slot.questions.find((one) => one.q === q)!;
@@ -271,6 +308,8 @@ export interface ShownQuestion {
   /** 주어진 문장 · 요약문 · 배열할 낱말 · 조건 */
   box: string[];
   choices: string[];
+  /** 글 속 표시가 보기인 문항 — 그 이름 다섯 */
+  marks: string[];
   answer: number;
   answerText: string;
 }
@@ -279,8 +318,6 @@ export interface ShownUnit {
   questions: ShownQuestion[];
 }
 
-const CIRCLED = ["①", "②", "③", "④", "⑤"];
-const LETTERS = ["(a)", "(b)", "(c)", "(d)", "(e)"];
 const BLANKS = ["(A)", "(B)", "(C)", "(D)", "(E)", "(F)", "(G)", "(H)"];
 
 /** 배열할 낱말 — 답의 차례가 드러나지 않게 섞고, 첫 낱말의 대문자는 내린다. */
@@ -354,11 +391,7 @@ export function showUnit(
         const at = order
           .get(piece.q)!
           .findIndex(({ key }) => key === piece.key);
-        const label = (
-          !single && (type === "reference" || type === "vocabulary")
-            ? LETTERS
-            : CIRCLED
-        )[at];
+        const label = markNames(slot, type)[at];
         if (type === "insertion") return [{ kind: "point", label }];
         if (WHOLE_SENTENCE.includes(type))
           return [
@@ -420,14 +453,23 @@ export function showUnit(
           `<조건> ${written.open.conditions.map(({ text }) => text).join(" · ")}`,
         );
       const labels = marks.map(nameOf).filter(Boolean);
+      const names =
+        typeSpec(question.type).shape === "mark"
+          ? markNames(slot, question.type)
+          : [];
       return {
         q: question.q,
         type: question.type,
         stem: (single ? stem : (inUnit ?? stem))
           .replace("{X}", written.fill ?? "")
-          .replace("{L}", labels.length ? ` ${labels.join(" · ")}` : ""),
+          .replace("{L}", labels.length ? ` ${labels.join(" · ")}` : "")
+          .replace(
+            "밑줄 친 부분 중",
+            single ? "밑줄 친 부분 중" : `밑줄 친 ${names[0]} ~ ${names[4]} 중`,
+          ),
         box,
         choices,
+        marks: names,
         answer,
         answerText: written.open
           ? written.open.answers.join(" / ")
@@ -463,11 +505,14 @@ export function plainSheet(shown: ShownUnit): string {
       ({ label, spans }) =>
         `${label ? `[${label.replace(/[()]/g, "")}] ` : ""}${tidy(spans.map(spanText).join(""))}`,
     ),
-    ...shown.questions.flatMap(({ q, stem, box, choices }) => [
+    ...shown.questions.flatMap(({ q, stem, box, choices, marks }) => [
       "",
       `문항 ${q}. ${stem}`,
       ...box.map((text) => `  ${text}`),
       ...choices.map((choice, i) => `  ${CIRCLED[i]} ${choice}`),
+      ...(marks.length
+        ? [`  (보기는 글 속 ${marks.join(" ")} — 차례로 1 ~ 5)`]
+        : []),
     ]),
   ].join("\n");
 }

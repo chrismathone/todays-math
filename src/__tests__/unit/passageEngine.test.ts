@@ -9,6 +9,8 @@ import {
 } from "@/lib/english/passage-engine/check";
 import {
   answerOf,
+  markName,
+  mergeDraft,
   openMatches,
   originalOf,
   originalsOf,
@@ -102,6 +104,8 @@ describe("배정표", () => {
     const units = [1, 2].flatMap((batch) => planBatch("고1", batch));
     const words = units.flatMap((u) => u.targetWords);
     expect(new Set(words).size).toBe(words.length);
+    for (const word of ["which", "while", "beer", "let"])
+      expect(words).not.toContain(word);
     for (const { targetPhrases } of units)
       for (const phrase of targetPhrases) expect(PHRASES).toContain(phrase);
   });
@@ -291,9 +295,12 @@ describe("글 속 표시", () => {
     );
     // 화면: (A) 주어진 글 · (B) 넷째 토막[4,5] · (C) 셋째[3] · (D) 둘째[1,2]
     expect(answerOf(slot, draft, 2)).toBe(4);
-    expect(plainSheet(showUnit(slot, draft))).toContain(
-      "[D] (d)<u>She</u> smiled.",
-    );
+    const sheet = plainSheet(showUnit(slot, draft));
+    expect(sheet).toContain("[D] (d)<u>She</u> smiled.");
+    expect(sheet).toContain("글 속 (a) (b) (c) (d) (e) — 차례로 1 ~ 5");
+    // 검수하는 이도 지면의 이름을 본다: 쓰는 이의 2번은 지면의 (e)
+    expect(markName(slot, draft, 2, 2)).toBe("(e)");
+    expect(reviewPrompt([{ slot, draft }])).toContain("글 속 (e): ");
   });
   it("문장 삽입은 빼낸 문장을 상자에 두고 글에는 자리만 남긴다", () => {
     const slot = slotFor([
@@ -330,6 +337,32 @@ describe("글 속 표시", () => {
     expect(openMatches(written, ["it is fine"])).toBe(true);
     expect(openMatches(written, ["It’s fine!"])).toBe(true);
     expect(openMatches(written, ["It was fine."])).toBe(false);
+  });
+});
+
+describe("고쳐 쓰기", () => {
+  it("바뀐 칸만 받아 나머지는 앞의 답을 둔다", () => {
+    const next = mergeDraft(grammarDraft, {
+      id: "고1-1-99",
+      keywords: ["zone"],
+      questions: [question(1, { explanation: "새 해설이다." })],
+    });
+    expect(next.keywords).toEqual(["zone"]);
+    expect(next.questions[0].explanation).toBe("새 해설이다.");
+    expect(next.texts).toEqual(grammarDraft.texts);
+  });
+  it("여러 문항이 한 글을 보면 발문이 표시의 이름을 부른다", () => {
+    const slot = slotFor([
+      { q: 1, type: "grammar", level: "mid", answer: 4 },
+      { q: 2, type: "gist", level: "mid", answer: 1 },
+    ]);
+    const shown = showUnit(slot, {
+      ...grammarDraft,
+      questions: [...grammarDraft.questions, question(2)],
+    });
+    expect(shown.questions[0].stem).toBe(
+      "윗글의 밑줄 친 ① ~ ⑤ 중, 어법상 틀린 것은?",
+    );
   });
 });
 

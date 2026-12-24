@@ -135,7 +135,7 @@ select {
   }
 }
 .passage {
-  font-family: Georgia, "Times New Roman", "Apple SD Gothic Neo", serif;
+  font-family: "Times New Roman", Times, "Apple SD Gothic Neo", serif;
   font-size: 17px;
   line-height: 1.8;
   border: 1px solid var(--line);

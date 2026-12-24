@@ -17,6 +17,7 @@ import { ENGLISH_ITEM_THEMES } from "../../src/contracts/englishItem.contract";
 import { measureUnit } from "../../src/lib/english/passage-engine/check";
 import {
   DISTRACTOR_KINDS,
+  markName,
   marksOf,
   showUnit,
   type ShownText,
@@ -83,7 +84,7 @@ async function unitHtml(record: UnitRecord): Promise<string> {
       .map(({ n, text, kind, why: reason }) => {
         const said =
           text ?? marks.find(({ key }) => key === String(n))?.shown ?? "";
-        const name = said || `${CIRCLED[(n ?? 1) - 1]} 자리`;
+        const name = said || `${markName(slot, draft, q, n ?? 0)} 자리`;
         return `<li><q>${esc(name.length > 70 ? `${name.slice(0, 68)}…` : name)}</q> ${esc(reason)}${kind === "fits" ? "" : ` <i>${esc(DISTRACTOR_KINDS[kind])}</i>`}</li>`;
       })
       .join("");
@@ -93,7 +94,7 @@ async function unitHtml(record: UnitRecord): Promise<string> {
 ${box.map((text) => `<p class="box">${esc(text)}</p>`).join("")}
 ${choices.length ? `<ol class="choices${choices.every((c) => c.length < 16) ? " short" : ""}">${choices.map((choice, i) => `<li${i === answer - 1 ? ' class="right"' : ""}><span>${CIRCLED[i]}</span> ${esc(choice)}</li>`).join("")}</ol>` : ""}
 <div class="answer">
-<p class="key"><b>정답</b> ${answer ? `${isMark && slot.grouping !== "single" && (type === "reference" || type === "vocabulary") ? `(${"abcde"[answer - 1]})` : CIRCLED[answer - 1]} ` : ""}${esc(answer && !isMark ? "" : answerText)}</p>
+<p class="key"><b>정답</b> ${answer ? `${isMark ? question.marks[answer - 1] : CIRCLED[answer - 1]} ` : ""}${esc(answer && !isMark ? "" : answerText)}</p>
 <p>${esc(written.explanation)}</p>
 ${why ? `<details><summary>오답 까닭</summary><ul>${why}</ul></details>` : ""}
 ${
@@ -139,7 +140,10 @@ ${rounds.some(({ issues }) => issues.length) ? `<details><summary>검수에서 �
 </div></article>`;
 }
 
-const CSS = readFileSync(path.join(import.meta.dirname, "report.css"), "utf8");
+const CSS = readFileSync(
+  path.join("scripts/english-passage-engine", "report.css"),
+  "utf8",
+);
 const JS = `{
 const $=(id)=>document.getElementById(id),units=[...document.querySelectorAll('.unit')];
 const draw=()=>{const t=$('type').value,l=$('level').value;let n=0;

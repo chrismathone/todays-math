@@ -288,17 +288,26 @@ function fieldRun(grade: PassageGrade, from: number, count: number) {
   return out;
 }
 
-const wordList = (grade: PassageGrade): string[] => [
-  ...new Set([
-    ...CURRICULUM_COMMON.split(" "),
-    ...(grade === "고1"
-      ? []
-      : [
-          ...CURRICULUM_OTHER.split(" "),
-          ...examWords.map(([word]) => word as string),
-        ]),
-  ]),
-];
+/** 익힐 낱말로 주지 않는 말 — 목록에는 있으나 일부러 심을 까닭이 없는 기능어 · 너무 쉬운 말, 교재에 어울리지 않는 말 */
+const NOT_TO_PLANT = new Set(
+  (
+    "among apart aside each else even ever few forth just lay let list main maybe mean nor none odd off once other ought own pair per " +
+    "since shall should such than then thus till toe until upon via which while whole will within without would yet zero " +
+    "ant bar bay beg bet bin bow bug cop fur jaw log oak pan pot pub rat rob tie tin van beer bomb gun hell kill naked nude sex sew suicide"
+  ).split(" "),
+);
+const wordList = (grade: PassageGrade): string[] =>
+  [
+    ...new Set([
+      ...CURRICULUM_COMMON.split(" "),
+      ...(grade === "고1"
+        ? []
+        : [
+            ...CURRICULUM_OTHER.split(" "),
+            ...examWords.map(([word]) => word as string),
+          ]),
+    ]),
+  ].filter((word) => !NOT_TO_PLANT.has(word));
 export const PHRASES = idioms.map(([phrase]) => phrase as string);
 const WORDS_PER_UNIT = 14;
 const PHRASES_PER_UNIT = 6;

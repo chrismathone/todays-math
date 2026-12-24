@@ -5,7 +5,7 @@
  *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--jobs 4] [--only 고1-1-07,…]
  *
  * · 글마다 `reading-bank/{학년}/{묶음}/{칸}.json` 에 지금까지를 적는다 — 끊기면 같은 명령으로 이어서 돈다.
- * · 세 번 고쳐도 안 되면 `stuck` 으로 남긴다(사람이 본다).
+ * · 세 번 고쳐도 안 되면 `stuck` 으로 남긴다(사람이 본다). `--retry` 를 붙이면 막힌 글을 다시 연다.
  */
 import { createHash } from "node:crypto";
 import {
@@ -25,9 +25,11 @@ import {
 } from "../../src/lib/english/passage-engine/check";
 import {
   answerOf,
+  mergeDraft,
   openMatches,
   originalsOf,
   unitDraftSchema,
+  unitPatchSchema,
   type UnitDraft,
 } from "../../src/lib/english/passage-engine/item";
 import {
@@ -245,11 +247,17 @@ export class BatchRun {
     const answer = await patiently(slot.id, async () =>
       jsonFrom(await this.pool.claude(WRITER_SYSTEM, prompt)),
     );
-    const parsed = unitDraftSchema.safeParse(answer);
+    const patch = draft ? unitPatchSchema.safeParse(answer) : null;
+    const parsed = !draft
+      ? unitDraftSchema.safeParse(answer)
+      : patch!.success
+        ? { success: true as const, data: mergeDraft(draft, patch!.data) }
+        : { success: false as const, error: patch!.error };
     const next = parsed.success ? parsed.data : draft;
     const issues = parsed.success
       ? checkUnit(slot, parsed.data, this.context(slot.id))
       : [
+          ...record.issues,
           `꼴이 맞지 않습니다: ${parsed.error.issues
             .slice(0, 6)
             .map((i) => `${i.path.join(".")} ${i.message}`)
@@ -341,17 +349,30 @@ export class BatchRun {
     }
   }
 
-  async run(only: string[] | null) {
+  /** `retry` 면 막힌 글을 다시 연다 — 지금 원고를 처음 판정하듯 본다. */
+  async run(only: string[] | null, retry: boolean) {
     const plan = planBatch(this.grade, this.batch);
     const slots = plan.filter(({ id }) => !only || only.includes(id));
     if (!slots.length) throw new Error("고른 칸이 없습니다.");
     const scenarios = await this.scenarios(plan);
     for (const slot of slots) {
       const saved = readJson<UnitRecord>(fileOf(slot));
-      // 배정이 바뀐 칸은 처음부터.
+      // 배정이 바뀐 칸은 처음부터. 검수를 다 지난 글은 배정이 바뀌어도 지은 때의 것으로 둔다.
       const kept =
-        saved && JSON.stringify(saved.slot) === JSON.stringify(slot)
-          ? saved
+        saved &&
+        (saved.state === "passed" ||
+          JSON.stringify(saved.slot) === JSON.stringify(slot))
+          ? retry && saved.state === "stuck"
+            ? {
+                ...saved,
+                state: "open" as const,
+                issues: saved.draft
+                  ? checkUnit(slot, saved.draft, this.context(slot.id))
+                  : [],
+                fixes: 0,
+                machineTries: 0,
+              }
+            : saved
           : null;
       this.records.set(
         slot.id,
@@ -444,7 +465,10 @@ async function main() {
   const pool = new CliPool(Number(argValue("--jobs") ?? 4));
   const run = new BatchRun(grade, batch, pool);
   try {
-    await run.run(argValue("--only")?.split(",") ?? null);
+    await run.run(
+      argValue("--only")?.split(",") ?? null,
+      process.argv.includes("--retry"),
+    );
   } finally {
     run.report();
     console.log(pool.summary());

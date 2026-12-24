@@ -3,10 +3,13 @@
  * 🔴 기출 · 교재의 글은 넣지 않는다. 바꾸면 판을 올리고 까닭을 한 줄로 남긴다.
  *
  * p1 (2026-12-24) — 처음.
+ * p2 (2026-12-24) — 네 편을 지어 보고: 고칠 때는 바뀐 칸만 낸다 · 푸는 이에게 표시의 이름과 번호를 잇는다 ·
+ *   검수에 지면의 이름을 준다(장문은 토막이 섞여 번호가 바뀐다) · 서술형에는 «글 없이 짐작»을 묻지 않는다.
  */
 import {
   CONDITION_KINDS,
   DISTRACTOR_KINDS,
+  markName,
   orderLabels,
   plainSheet,
   showUnit,
@@ -27,7 +30,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p1";
+export const PASSAGE_PROMPT_VERSION = "p2";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   고1: "고등학교 1학년(공통영어) — 한 문장 평균 12 ~ 19낱말. 관계사 · 분사구문 · 가정법이 나오되 한 문장에 둘까지",
@@ -211,8 +214,13 @@ export const fixPrompt = (
     "[앞서 낸 답]",
     previous,
     "",
-    "[찾은 문제 — 모두 고쳐 같은 꼴의 JSON 하나를 처음부터 끝까지 다시 냅니다. 문제가 없는 곳은 그대로 둡니다. 글을 고쳤으면 표시 · evidence · translation · glossary 도 같이 맞춥니다. 검토자의 말이 틀렸다고 판단되면 그 오해가 다시 생기지 않게 글이나 보기를 또렷이 합니다]",
+    "[찾은 문제 — 모두 고칩니다]",
     ...issues.map((issue) => `- ${issue}`),
+    "",
+    '[고친 답] 바뀐 칸만 담은 JSON 하나를 냅니다: {"id":"…", 바뀐 칸…, "questions":[바뀐 문항만 통째로]}. 안 바뀐 칸과 문항은 적지 않습니다. 글(texts)을 고쳤으면 그 문장이 걸린 표시 · evidence · translation · glossary 도 같이 맞춰 냅니다(칸은 통째로).',
+    "- 문제가 가리킨 곳만 고칩니다. 멀쩡한 문장을 새로 쓰지 않습니다.",
+    "- 서술형에서 조건을 지킨 다른 답이 나왔으면 조건을 늘리지 말고 accepted 에 더합니다. 조건은 셋을 넘기지 않습니다.",
+    "- 검토자의 말이 틀렸다고 판단되면 그 오해가 다시 생기지 않게 글이나 보기를 또렷이 합니다.",
   ].join("\n");
 
 /* ───────────── 답을 안 보고 풀기 ───────────── */
@@ -235,8 +243,8 @@ export const solverPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
     "- written: 서술형의 답. 빈칸이나 괄호가 여럿이면 글에 나온 차례로 하나씩. 객관식은 빈 배열.",
     "- reason: 근거 한 문장(한국어).",
     "- alsoRight: 다른 보기도 맞다고 이의를 낼 만하면 그 번호와 까닭, 없으면 빈 글. 어법 문항에서 틀린 곳이 둘이거나 없으면 여기에. 억지로 찾지 않습니다.",
-    "- withoutText: 글을 가리고 발문과 보기만 본 학생 다섯 가운데 넷이 정답을 찍을 만하면 까닭, 아니면 빈 글.",
-    "- awkward: 원어민이 쓰지 않을 영어(틀린 문법 · 어색한 짝 · 앞뒤가 안 이어지는 문장)가 있으면 그 말과 고친 말, 없으면 빈 글. 문항이 일부러 넣은 틀린 곳은 적지 않습니다. «더 낫게 고칠 수 있다»는 적지 않습니다. 글에 대한 것은 첫 문항에만.",
+    "- withoutText: 객관식만. 글을 가리고 발문과 보기만 본 학생 다섯 가운데 넷이 정답을 찍을 만하면 까닭, 아니면 빈 글. 서술형은 늘 빈 글.",
+    "- awkward: 영어에 분명한 잘못(틀린 문법 · 원어민이 쓰지 않는 짝 · 앞뒤가 어긋나는 문장)이 있을 때만 그 말과 고친 말, 없으면 빈 글. 문항이 일부러 넣은 틀린 곳, 취향, 발문의 꼴에 대한 말은 적지 않습니다. 글에 대한 것은 첫 문항에만.",
     "",
     ...sheets(units),
   ].join("\n");
@@ -300,7 +308,7 @@ export const reviewPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
               ? [`인정 답: ${JSON.stringify(open.accepted)}`]
               : distractors.map(
                   ({ n, text: choice, why }) =>
-                    `- ${choice ?? `글 속 표시 ${n}`}: ${why}`,
+                    `- ${choice ?? `글 속 ${markName(slot, draft, q, n ?? 0)}`}: ${why}`,
                 )),
             `해설: ${explanation}`,
           ].join("\n");
