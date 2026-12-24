@@ -36,6 +36,14 @@ export function loose(
     .join("\n");
   const answer = fitJosa(item.answer);
   const slots = item.slots.map(String);
+  // 바꾼 검산들은 거의 같은 중간값을 내므로, 해설에서 찾은 결과를 중간값마다 한 번만 구한다(판정은 그대로).
+  const found = new Map<string, boolean>();
+  const inSolution = (f: Checked["facts"][number][number]) => {
+    const k = JSON.stringify(f, (_, v) => (typeof v === "bigint" ? `${v}n` : v));
+    let hit = found.get(k);
+    if (hit === undefined) found.set(k, (hit = Boolean(pieceOf(solution, f))));
+    return hit;
+  };
   for (const [i, slot] of slots.entries())
     for (const next of changed(slot)) {
       let r: Checked;
@@ -49,7 +57,7 @@ export function loose(
       }
       if (
         matches(answer, r.answer) &&
-        r.facts.flat().every((f) => pieceOf(solution, f))
+        r.facts.flat().every(inSolution)
       )
         return `발문의 ${i + 1}번째 자리 ${slot} → ${next} 에도 답과 중간값이 같다`;
     }

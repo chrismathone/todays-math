@@ -6,7 +6,9 @@
  * 여집합 · 차집합(«A 에만 속하는» 칸 포함) · 연산 법칙 · n(A∪B) 공식 · 가우스 기호는 쓰지 않는다(뒤 차시).
  */
 import type { HighLessonSpecs } from "../../spec";
+import { countXSize } from "./count-x-size";
 import { disjointAbs } from "./disjoint-abs";
+import { disjointByCommonRoot } from "./disjoint-by-common-root";
 import { disjointInterval } from "./disjoint-interval";
 import { disjointPick } from "./disjoint-pick";
 import { intersectionCountX } from "./intersection-count-x";
@@ -15,8 +17,12 @@ import { inequalitySetsOps } from "./inequality-sets-ops";
 import { intersectionGivenLetter } from "./intersection-given-letter";
 import { intersectionSum } from "./intersection-sum";
 import { intersectionTwoCases } from "./intersection-two-cases";
+import { nonemptyInteger } from "./nonempty-integer";
 import { quadraticSetsIntersection } from "./quadratic-sets-intersection";
+import { quadraticSetsUnion } from "./quadratic-sets-union";
+import { recoverFromOps } from "./recover-from-ops";
 import { threeSetRoster } from "./three-set-roster";
+import { threeSetsLetters } from "./three-sets-letters";
 import { unionCountX } from "./union-count-x";
 import { unionEqualsBInterval } from "./union-equals-b-interval";
 import { unionGivenLetters } from "./union-given-letters";
@@ -46,5 +52,11 @@ export const lesson: HighLessonSpecs = {
     intersectionCountX,
     disjointAbs,
     unionEqualsBInterval,
+    recoverFromOps,
+    quadraticSetsUnion,
+    threeSetsLetters,
+    countXSize,
+    nonemptyInteger,
+    disjointByCommonRoot,
   ],
 };

@@ -33,10 +33,16 @@ const PAIRS = [
 ] as const;
 const isPrime = (x: number) => x > 1 && span(2, x - 1).every((d) => x % d);
 const label = (i: number, j: number) => `$${NAMES[i]}$와 $${NAMES[j]}$`;
+// 후보가 14만 개 남짓이라 약수 · 소수의 목록은 한 번만 만든다(값은 그대로 — 만들기 시간만 줄인다).
+const DIVS = new Map<number, number[]>();
+const PRIMES = new Map<number, number[]>();
+const divsOf = (n: number) => DIVS.get(n) ?? DIVS.set(n, divisors(n)).get(n)!;
+const primesBelow = (m: number) =>
+  PRIMES.get(m) ?? PRIMES.set(m, span(2, m - 1).filter(isPrime)).get(m)!;
 const setsOf = (n: number, p: number, q: number, m: number, u: number, v: number) => [
-  divisors(n),
+  [...divsOf(n)],
   uniq([p, q]),
-  span(2, m - 1).filter(isPrime),
+  [...primesBelow(m)],
   span(u + 1, v - 1),
 ];
 /** 짝마다 공통인 원소 */
@@ -120,6 +126,11 @@ export const disjointPick = spec<Args>({
       // 오답 넷의 설명은 서로 달라야 한다(같은 실수를 되풀이한 보기는 풀지 않고 지워진다).
       const why = (build(...args).wrong ?? []).map((w) => w[1]);
       if (new Set(why).size !== why.length) return "오답의 설명이 겹친다";
+      // m 은 소수라 «m 보다 작은»을 m+1 로 바꾸면 C 에 m 하나만 더해진다. m 이 다른 세 집합에 없으면 답과 중간값이
+      // 그대로라 `loose` 가 어차피 버린다 — 그 시험을 돌리기 전에 먼저 거른다(고르는 문항은 그대로, 시간만 준다).
+      const [, , , m] = args;
+      if (![S[0]!, S[1]!, S[3]!].some((x) => x.includes(m)))
+        return "발문의 4번째 자리를 바꾸어도 답과 중간값이 같다";
       return loose(build(...args), (slots) => check(slots));
     },
     count: 10,
