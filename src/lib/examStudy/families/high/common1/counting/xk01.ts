@@ -22,7 +22,8 @@ import { k01c } from "./k01c";
 import { sumT, type At } from "./kit";
 import { xk01Extra } from "./xk01extra";
 import { xk01More } from "./xk01more";
-import { AT, answerTwin, carry, finals, mend, rowFault, specOf } from "./xkit";
+import { XK01_PINS } from "./xk01pins";
+import { AT, answerTwin, carry, finals, mend, pinned, pinnedMore, rowFault, specOf } from "./xkit";
 import { reline, retext, rewrong } from "../../more";
 import { grid, span } from "../grid";
 
@@ -167,7 +168,8 @@ const turn = (r: string) =>
 export const xk01: HighExpansion = {
   lesson: "HC10301",
   same: {},
-  more: {
+  // 검토를 지난 유형은 고정표(xk01pins.ts)의 조건을 그대로 쓴다(2026-12-24 결정).
+  more: pinnedMore({
     "dice-sum-multiple-or-difference": more<[number, number, At]>({
       domain: "배수 m은 2~11, 차 d는 1~5, 정답의 자리 1~5",
       when: "두 조건을 함께 만족시키는 순서쌍이 있다(겹친 것을 빼는 판단이 쓰인다).",
@@ -710,6 +712,6 @@ export const xk01: HighExpansion = {
       // 같고, 남는 것은 공개한 판이 셋 쓴 «정수» 갈래뿐이다.
       count: 0,
     }),
-  },
-  extra: [...xk01Extra, ...xk01More],
+  }, XK01_PINS),
+  extra: [...xk01Extra, ...xk01More].map(pinned(XK01_PINS)),
 };

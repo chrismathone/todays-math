@@ -188,6 +188,11 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
     patch?(item: HighCase, ...args: A): HighCase;
     make?(...args: A): HighCase;
   };
+  /**
+   * 고정표(2026-12-24 결정 — 검토를 지난 문항을 다시 뽑지 않는다). 있으면 `each`와 `count`도 이 조건으로 두고, 고른 것이
+   * 이 조건과 다르면 멈추며, 이 차례로 낸다. 객관식 정답 번호는 차시 전체에서 함께 세므로 다른 유형을 고치면 움직였다.
+   */
+  pinned?: readonly (readonly unknown[])[];
 };
 export const marked =(m: Marked): MethodMark => ({
   full: m[0],

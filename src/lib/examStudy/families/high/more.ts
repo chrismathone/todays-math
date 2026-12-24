@@ -624,5 +624,13 @@ export function pickMore(
         `${s.key} 확장 조건이 모자랍니다. ${out.length}/${more.count} ${JSON.stringify(Object.fromEntries(branches))}`,
       );
   }
+  // 고정표(`More.pinned`): 고른 것이 표와 같은지 보고 표의 차례로 낸다(검토를 지난 문항을 다시 뽑지 않는다).
+  if (more.pinned) {
+    const key = (a: readonly unknown[]) => JSON.stringify(a);
+    const got = new Set(out.map(key));
+    if (got.size !== more.pinned.length || more.pinned.some((a) => !got.has(key(a))))
+      throw Error(`${s.key} 고른 조건이 고정표와 다릅니다.`);
+    return more.pinned.map((a) => [...a]);
+  }
   return out;
 }

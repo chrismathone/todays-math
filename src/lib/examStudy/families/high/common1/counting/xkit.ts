@@ -5,8 +5,87 @@
  * - `rowFault`: 채점 줄의 «흔한 오류»대로 계산한 값이 정답이나 다른 채점 줄의 맞는 값과 같은 조건을 찾는다
  * - `josaFault`: 깨진 조사와 어미(«방향를», «두 점이다이므로», «없다로 답했다»)를 찾는다
  */
-import type { HighCase, HighSpec } from "../../spec";
+import { matches, pieceOf } from "../../check";
+import { inspectSpec } from "../../family";
+import type { HighCase, HighExpansion, HighSpec, More } from "../../spec";
 import { ROW_VALUES, type At } from "./kit";
+
+/** 발문의 수 하나를 1 늘리거나 식의 부호 하나를 바꾼 글(공통 시험 `scripts/qa/high-items/mutations.ts`의 `changed`와 같은 규칙) */
+const bumped = (slot: string): string[] => [
+  ...[...slot.matchAll(/(?<![\d.^])\d+/g)].map(
+    (m) => slot.slice(0, m.index) + String(Number(m[0]) + 1) + slot.slice(m.index + m[0].length),
+  ),
+  ...[...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
+    (m) => slot.slice(0, m.index) + (m[0] === "+" ? "-" : "+") + slot.slice(m.index + 1),
+  ),
+];
+const textsOf = (v: unknown): string[] =>
+  typeof v === "string"
+    ? [v]
+    : Array.isArray(v)
+      ? v.flatMap(textsOf)
+      : v && typeof v === "object"
+        ? Object.values(v).flatMap(textsOf)
+        : [];
+/**
+ * 발문의 수 하나를 바꾸어도 검산의 답과 중간값이 그대로인 조건이면 그 까닭(공통 시험의 변조 시험이 걸리는 조건).
+ * 예: «1부터 110까지 7의 배수» — 111로 바꾸어도 답이 같다. 저작이 `idle`로 밝힌 자리는 보지 않는다.
+ * 중간값은 풀이의 모든 글(오답 설명 포함)에서 찾으므로 공통 시험보다 조금 덜 거른다 — 마지막 판정은 공통 시험이다.
+ */
+export const tamperKept =
+  (s: HighSpec) =>
+  (...args: unknown[]): string | false => {
+    let item: HighCase;
+    try {
+      item = s.make(...args);
+    } catch {
+      return false;
+    }
+    const slots = item.slots.map(String);
+    const text = textsOf(item.steps).join("\n");
+    for (let i = 0; i < slots.length; i++) {
+      if (s.idle?.slots.includes(i)) continue;
+      for (const next of bumped(slots[i])) {
+        const swapped = slots.map((v, j) => (i === j ? next : v));
+        try {
+          // 경우의 수 차시는 그림이 없고, 객관식도 검산은 발문만 읽는다.
+          const r = inspectSpec(s, swapped, item.form ?? 0, [], undefined);
+          if (matches(item.answer, r.answer) && r.facts.flat().every((x) => pieceOf(text, x)))
+            return `변조 ${slots[i]} → ${next}에도 답과 중간값이 같음`;
+        } catch {
+          // 검산이 던지면 변조가 걸러진 것이다.
+        }
+      }
+    }
+    return false;
+  };
+type Pins = Readonly<Record<string, readonly (readonly unknown[])[]>>;
+const pinOne = (m: unknown, list: readonly (readonly unknown[])[]): More<never> =>
+  ({ ...(m as object), each: () => list.map((a) => [...a]), count: list.length, pinned: list }) as unknown as More<never>;
+/** 새 구조를 고정표로 묶는다(표에 있는 유형만 — 2026-12-24 결정). */
+export const pinned =
+  (pins: Pins) =>
+  (s: HighSpec): HighSpec =>
+    s.more && pins[s.key] ? { ...s, more: pinOne(s.more, pins[s.key]) } : s;
+/** 공개한 유형을 늘린 판(`HighExpansion.more`)을 고정표로 묶는다. 표의 열쇠는 늘린 판의 유형 이름(«~2»)이다. */
+export const pinnedMore = (record: HighExpansion["more"], pins: Pins): HighExpansion["more"] =>
+  Object.fromEntries(
+    Object.entries(record).map(([k, m]) => [k, pins[`${k}~2`] && m.count > 0 ? pinOne(m, pins[`${k}~2`]) : m]),
+  );
+type Test = (...a: unknown[]) => string | false | undefined | null;
+const guardMore = (s: HighSpec, m: unknown): More<never> => {
+  const own = (m as { test?: Test }).test;
+  const test: Test = (...a) => own?.(...a) || tamperKept(s)(...a);
+  return { ...(m as object), test } as unknown as More<never>;
+};
+/** 새 구조의 `more.test`에 변조 거름(`tamperKept`)을 더한다. */
+export const guarded = (s: HighSpec): HighSpec => (s.more ? { ...s, more: guardMore(s, s.more) } : s);
+/** 공개한 유형을 늘린 판(`HighExpansion.more`)의 `test`마다 변조 거름을 더한다. */
+export const guardedMore = (
+  specOf: (key: string) => HighSpec,
+  record: HighExpansion["more"],
+): HighExpansion["more"] =>
+  Object.fromEntries(Object.entries(record).map(([k, m]) => [k, guardMore(specOf(k), m)]));
 
 /** 정답의 열쇠. 만들 수 없는 조건이면 빈 목록. */
 export const answerTwin =

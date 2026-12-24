@@ -43,10 +43,10 @@ const isFresh = (key: string) => isExtra(key) || xk02More.some((s) => s.key === 
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서(high-common1-expand-k-20261224.md)의 표도 고친다. */
 const HC10302_CELLS = {
-  "기본 객관식": 25,
+  "기본 객관식": 23,
   "기본 단답형": 23,
   "기본 서술형": 20,
-  "응용 객관식": 28,
+  "응용 객관식": 26,
   "응용 단답형": 25,
   "응용 서술형": 20,
   "심화하 객관식": 21,
@@ -266,25 +266,54 @@ describe("HC10302 확장 판 x1", () => {
       if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
   });
-  it("조건을 거꾸로 읽은 수(전체에서 답을 뺀 수)가 정답과 같은 단답형 · 서술형은 없다(검토 HC10302 53)", () => {
+  it("고른 조건은 고정표와 같다(검토를 지난 문항을 다시 뽑지 않는다 — 2026-12-24 결정)", () => {
+    // 표를 바꾸는 것은 문항을 바꾸는 것이다. 새 유형을 더할 때만 그 유형의 줄이 늘고, 있던 줄이 바뀌면 다시 검토에 넣는다.
+    const table = Object.fromEntries(
+      xDrafts.map(({ f, items }) => [f.id, items.map((d) => `${stableStringify(d.parameters)} → ${d.answer}`)]),
+    );
+    expect(table).toMatchSnapshot();
+  });
+  it("조건을 거꾸로 읽거나 빼거나 달리 읽은 수가 정답과 같은 문항은 없다(검토 HC10302 53 · HC10302w 가 — 늘린 공개 유형 포함)", () => {
     const perm = (n: number, r: number) => Array.from({ length: r }, (_, i) => n - i).reduce((s, x) => s * x, 1);
-    // 유형마다 «조건이 없을 때의 전체»(발문의 수만으로)
-    const TOTAL: Record<string, (p: number[]) => number> = {
-      "numbers-using-given-cards": ([n, r]) => perm(n, r),
-      "fix-solution-books-with-given": ([n, r]) => perm(n, r),
+    const fact = (n: number) => perm(n, n);
+    // 유형마다 [정답, 달리 읽은 수들] — 발문의 수(slots)와 틀(form)만으로. 객관식도 정답의 값으로 견준다.
+    const READS: Record<string, (form: number, p: number[]) => [number, number[]]> = {
+      "relay-order-from-team": (_, [n, r]) => [perm(n, r), [fact(n)]],
+      "gaps-not-adjacent": (_, [a, b]) => [fact(a) * perm(a + 1, b), [fact(b) * perm(b + 1, a)]],
+      "numbers-using-given-cards": (form, [n, r]) => {
+        const h = [
+          perm(n, r) - perm(n - 1, r),
+          perm(n, r) - 2 * perm(n - 1, r) + perm(n - 2, r),
+          perm(n - 1, r) - perm(n - 2, r),
+        ];
+        return [h[form], [...h.filter((_, i) => i !== form), perm(n - 1, r), perm(n - 2, r)]];
+      },
+      "fix-solution-books-with-given": (form, [n, r]) => {
+        const both = r * (r - 1) * perm(n - 2, r - 2);
+        const none = perm(n - 2, r);
+        const v = [both, perm(n, r) - none, r * perm(n - 2, r - 1)];
+        return [v[form], [...v.filter((_, i) => i !== form), none, perm(n, r) - both, r * perm(n - 1, r - 1)]];
+      },
+      "parking-with-empty-spaces": (form, [n, m]) => {
+        const all = perm(n, m);
+        const v = [fact(m + 1), 2 * (n - 1) * perm(n - 2, m - 2), all - m * (m - 1) * perm(n - 2, m - 2)][form];
+        return [v, form === 2 ? [all - v, all - perm(n - 2, m)] : [all - v]];
+      },
     };
     let seen = 0;
     for (const { f, items } of xDrafts) {
-      const total = TOTAL[f.high.spec.key];
-      if (!total) continue;
+      const read = READS[f.high.spec.key];
+      if (!read) continue;
       for (const d of items) {
-        const v = Number(d.answer.replace(/[^0-9]/g, ""));
-        const p = (d.parameters as { slots: string[] }).slots.map(Number);
+        const { form, slots } = d.parameters as { form: number; slots: string[] };
+        const [v, others] = read(form, slots.map(Number));
+        if (f.high.spec.format !== "객관식") expect(d.answer.replace(/[^0-9]/g, "")).toBe(String(v));
         seen++;
-        expect(2 * v, `${f.id} ${JSON.stringify(d.parameters)}`).not.toBe(total(p));
+        expect(others, `${f.id} ${JSON.stringify(d.parameters)}`).not.toContain(v);
       }
     }
-    expect(seen).toBeGreaterThan(10);
+    // 검토(2026-12-24)가 걸린 조건을 빼게 해 relay-order~2 · gaps~2 가 줄었다(25문항).
+    expect(seen).toBeGreaterThanOrEqual(25);
   });
   it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
     let seen = 0;

@@ -36,6 +36,17 @@ const textOf = (f: (typeof v1)[number], item: ReturnType<(typeof v1)[number]["ge
   ].join("\n");
 };
 
+/**
+ * 검토(HC10301w, 2026-12-24)가 판단이 같거나 난도에 못 미치는 틀을 빼게 해 좁힌 유형: [문항 수 하한, 갈래 수 하한].
+ * 갈래가 둘이면 갈래마다 절반까지라 문항 수가 짝수로 묶인다.
+ */
+const NARROWED: Record<string, readonly [number, number]> = {
+  "painting-neighbouring-regions": [4, 2],
+  "quadratic-coefficients-from-range": [6, 2],
+  "distinct-terms-of-expansion": [6, 2],
+  "coefficient-pairs-by-root-signs": [8, 2],
+};
+
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서(high-common1-expand-k-20261224.md)의 표도 고친다. */
 const HC10301_CELLS = {
   "기본 객관식": 23,
@@ -43,12 +54,12 @@ const HC10301_CELLS = {
   "기본 서술형": 25,
   "응용 객관식": 25,
   "응용 단답형": 21,
-  "응용 서술형": 26,
+  "응용 서술형": 22,
   "심화하 객관식": 24,
-  "심화하 단답형": 30,
+  "심화하 단답형": 28,
   "심화하 서술형": 20,
-  "심화중 객관식": 26,
-  "심화중 단답형": 26,
+  "심화중 객관식": 22,
+  "심화중 단답형": 20,
   "심화중 서술형": 18,
   "심화상 객관식": 25,
   "심화상 단답형": 27,
@@ -236,13 +247,20 @@ describe("HC10301 확장 판 x1", () => {
       if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
   });
+  it("고른 조건은 고정표와 같다(검토를 지난 문항을 다시 뽑지 않는다 — 2026-12-24 결정)", () => {
+    // 표를 바꾸는 것은 문항을 바꾸는 것이다. 새 유형을 더할 때만 그 유형의 줄이 늘고, 있던 줄이 바뀌면 다시 검토에 넣는다.
+    const table = Object.fromEntries(
+      xDrafts.map(({ f, items }) => [f.id, items.map((d) => `${stableStringify(d.parameters)} → ${d.answer}`)]),
+    );
+    expect(table).toMatchSnapshot();
+  });
   it("조건을 거꾸로 읽은 수(전체에서 답을 뺀 수)가 정답과 같은 단답형 · 서술형은 없다(검토 HC10302 53을 둘째 묶음에도)", () => {
     // 유형마다 «조건이 없을 때의 전체»(발문의 수만으로). 틀 form 과 발문의 수 slots 를 받는다.
     const TOTAL: Record<string, (form: number, p: number[]) => number | null> = {
       "painting-neighbouring-regions": (form, [n]) => n ** (form === 2 ? 5 : 4),
       "quadratic-coefficients-from-range": (_, [n]) => n * n,
-      "coefficient-pairs-by-root-signs": (_, [m, k]) => (2 * m + 1) * (2 * k + 1),
-      "integer-pairs-absolute-inequality": (form, [n]) => (form === 2 ? 2 * n * (n + 1) + 1 : null),
+      "coefficient-pairs-by-root-signs": (_, [p, q, k]) => (p + q + 1) * (2 * k + 1),
+      "integer-pairs-absolute-inequality": (form, [n]) => (form >= 2 ? 2 * n * (n + 1) + 1 : null),
     };
     let seen = 0;
     for (const { f, items } of xDrafts) {
@@ -258,13 +276,27 @@ describe("HC10301 확장 판 x1", () => {
     }
     expect(seen).toBeGreaterThan(20);
   });
+  it("근의 부호: 두 근의 합의 부호를 거꾸로 읽은 수(a > 0 쪽을 쓴 것)가 정답과 같지 않다(검토 HC10301w 8)", () => {
+    const pos = (p: number, k: number) =>
+      Array.from({ length: p }, (_, i) => Math.min(k, Math.floor(((i + 1) * (i + 1)) / 4))).reduce((s, x) => s + x, 0);
+    const items = xDrafts.filter(({ f }) => f.high.spec.key === "coefficient-pairs-by-root-signs").flatMap(({ items }) => items);
+    expect(items.length).toBeGreaterThanOrEqual(5);
+    for (const d of items) {
+      const { form, slots } = d.parameters as { form: number; slots: string[] };
+      const [p, q, k] = slots.map(Number);
+      expect(p, JSON.stringify(slots)).not.toBe(q);
+      const [right, reversed] = form === 1 ? [pos(p, k), pos(q, k)] : [p * k, q * k];
+      expect(d.answer).toBe(`$${right}$`);
+      expect(reversed).not.toBe(right);
+    }
+  });
   it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
     let seen = 0;
     for (const { f, items } of xDrafts) {
       if (!xk01More.some((s) => s.key === f.high.spec.key)) continue;
       seen++;
       expect(items.length, f.id).toBeLessThanOrEqual(10);
-      expect(items.length, f.id).toBeGreaterThanOrEqual(6);
+      expect(items.length, f.id).toBeGreaterThanOrEqual(NARROWED[f.high.spec.key]?.[0] ?? 6);
       if (f.formats[0] === "객관식") {
         const marks = new Map<string, number>();
         for (const d of items) marks.set(d.answer.trim(), (marks.get(d.answer.trim()) ?? 0) + 1);
@@ -281,7 +313,7 @@ describe("HC10301 확장 판 x1", () => {
       const s = f.high.spec;
       if (!xk01Extra.some((x) => x.key === s.key) && !xk01More.some((x) => x.key === s.key)) continue;
       const branches = new Set(s.args.map((a) => s.make(...(a as unknown[])).branch));
-      expect(branches.size, s.key).toBeGreaterThanOrEqual(3);
+      expect(branches.size, s.key).toBeGreaterThanOrEqual(NARROWED[s.key]?.[1] ?? 3);
     }
   });
 });

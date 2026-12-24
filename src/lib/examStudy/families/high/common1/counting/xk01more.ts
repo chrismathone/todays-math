@@ -56,8 +56,9 @@ const seq = (a: number, b: number) => {
 const PAINT_TAIL = "한 칸에는 한 가지 색만 칠하고 이웃한 두 칸에는 서로 다른 색을 칠한다. 같은 색을 여러 번 써도 될 때, 칠하는 경우의 수를 구하시오.";
 const PAINT_FORMS = [
   `가로로 긴 직사각형 판을 세로 선분 세 개로 나누어 칸 A, B, C, D를 왼쪽부터 차례로 만들었다. 서로 다른 $@$가지 색 가운데에서 색을 골라 네 칸을 모두 칠하려고 한다. ${PAINT_TAIL} (단, 변을 맞댄 두 칸을 이웃한 칸이라 한다.)`,
-  `정사각형 판을 가로 선분 하나와 세로 선분 하나로 나누어 크기가 같은 네 칸을 만들었다. 서로 다른 $@$가지 색 가운데에서 색을 골라 네 칸을 모두 칠하려고 한다. ${PAINT_TAIL} (단, 변을 맞댄 두 칸을 이웃한 칸이라 하고, 한 점에서만 만나는 두 칸은 이웃한 칸이 아니다.)`,
-  `원판 안에 작은 원 하나를 그리고, 작은 원 바깥의 고리를 선분 네 개로 나누어 가운데 칸 하나와 바깥 칸 넷을 만들었다. 가운데 칸은 바깥 칸 넷과 모두 이웃하고, 바깥 칸은 저마다 양옆의 바깥 칸과 이웃하며 마주 보는 바깥 칸과는 이웃하지 않는다. 서로 다른 $@$가지 색 가운데에서 색을 골라 다섯 칸을 모두 칠하려고 한다. ${PAINT_TAIL}`,
+  // 검토(HC10301w 7): 칸마다 이름을 붙이고 이웃을 이름으로 말해, 돌려서 같은 모양을 하나로 볼 까닭을 없앤다.
+  `정사각형 판을 가로 선분 하나와 세로 선분 하나로 나누어 크기가 같은 네 칸을 만들고, 왼쪽 위 칸부터 시계 방향으로 칸 A, B, C, D라 하였다. A와 B, B와 C, C와 D, D와 A는 변을 맞대어 이웃하고, A와 C, B와 D는 한 점에서만 만나 이웃하지 않는다. 서로 다른 $@$가지 색 가운데에서 색을 골라 네 칸을 모두 칠하려고 한다. ${PAINT_TAIL}`,
+  `원판 안에 작은 원 하나를 그려 가운데 칸 A를 만들고, 작은 원 바깥의 고리를 선분 네 개로 나누어 바깥 칸 B, C, D, E를 시계 방향으로 차례로 만들었다. A는 B, C, D, E와 모두 이웃하고, B와 C, C와 D, D와 E, E와 B는 이웃하며, B와 D, C와 E는 이웃하지 않는다. 서로 다른 $@$가지 색 가운데에서 색을 골라 다섯 칸을 모두 칠하려고 한다. ${PAINT_TAIL}`,
 ] as const;
 const PAINT_BRANCH = ["한 줄로 이어짐", "네 칸이 고리", "가운데 칸과 고리"] as const;
 /** 칸의 이웃: [칸 수, 이웃한 두 칸의 목록] */
@@ -88,10 +89,11 @@ function makePaint(form: number, n: number): HighCase {
     };
   const k = form === 1 ? n : n - 1;
   const [s, d] = [ringSame(k), ringDiff(k)];
+  const [P, Q, R, S] = form === 1 ? ["A", "B", "C", "D"] : ["B", "C", "D", "E"];
   const ring = [
-    `${form === 1 ? "네 칸" : "바깥 칸 넷"}을 시계 방향으로 차례로 P, Q, R, S라 하면 P와 R, Q와 S는 마주 보아 이웃하지 않고 나머지 두 칸끼리는 이웃한다. P와 R이 같은 색인지로 나눈다.`,
-    `P와 R이 같은 색이면 P는 $${k}$가지, R은 $1$가지, Q와 S는 P의 색을 뺀 $${k - 1}$가지씩이므로 $${prodT([k, 1, k - 1, k - 1])}$가지이다.`,
-    `P와 R이 다른 색이면 P는 $${k}$가지, R은 $${k - 1}$가지, Q와 S는 P, R의 색을 뺀 $${k - 2}$가지씩이므로 $${prodT([k, k - 1, k - 2, k - 2])}$가지이다.`,
+    `${P}와 ${R}, ${Q}와 ${S}는 이웃하지 않고, ${Q}와 ${S}는 저마다 ${P}, ${R}와 이웃한다. ${S}를 칠할 때 쓸 수 있는 색의 수가 ${P}와 ${R}가 같은 색인지에 따라 달라지므로 그것으로 나눈다.`,
+    `${P}와 ${R}가 같은 색이면 ${P}는 $${k}$가지, ${R}는 $1$가지, ${Q}와 ${S}는 ${P}의 색을 뺀 $${k - 1}$가지씩이므로 $${prodT([k, 1, k - 1, k - 1])}$가지이다.`,
+    `${P}와 ${R}가 다른 색이면 ${P}는 $${k}$가지, ${R}는 $${k - 1}$가지, ${Q}와 ${S}는 ${P}, ${R}의 색을 뺀 $${k - 2}$가지씩이므로 $${prodT([k, k - 1, k - 2, k - 2])}$가지이다.`,
   ];
   return {
     branch: PAINT_BRANCH[form],
@@ -102,7 +104,7 @@ function makePaint(form: number, n: number): HighCase {
       form === 1
         ? [...ring, `두 경우는 겹치지 않으므로 합의 법칙에 의하여 구하는 경우의 수는 $${s}+${d}=${v}$이다.`]
         : [
-            `가운데 칸은 다른 네 칸과 모두 이웃하므로 먼저 칠하면 $${n}$가지이고, 바깥 칸에는 가운데 칸의 색을 뺀 $${k}$가지 색만 쓸 수 있다.`,
+            `가운데 칸 A는 다른 네 칸과 모두 이웃하므로 먼저 칠하면 $${n}$가지이고, 바깥 칸에는 A의 색을 뺀 $${k}$가지 색만 쓸 수 있다.`,
             ...ring,
             `바깥 칸을 칠하는 경우는 $${s}+${d}=${s + d}$가지이므로 곱의 법칙에 의하여 구하는 경우의 수는 $${n}\\times ${s + d}=${v}$이다.`,
           ],
@@ -127,9 +129,14 @@ const paint = spec({
     branch: "한 줄로 이어짐 / 네 칸이 고리 / 가운데 칸과 고리",
     load: "다섯 칸 · 일곱 색 이하",
     each: () => spread(grid([0, 1, 2], span(3, 7)), "painting-neighbouring-regions"),
-    test: (form, n) => form === 2 && n < 4 && "바깥 칸의 색이 둘뿐",
+    // 검토(HC10301w 7 · 150): 한 줄(첫째 틀)은 경우 나누기가 없어 뽑지 않는다(틀 번호를 지키려고 틀은 둔다). 공개 깃발 유형과
+    // 판단이 거의 같아 네 문항만 둔다(갈래 둘이라 갈래마다 절반까지 — 다섯은 못 뽑는다). 정사각형 네 색(답 84)은 공개 96과 같다.
+    test: (form, n) =>
+      (form === 0 && "경우 나누기가 없음") ||
+      (form === 1 && n === 4 && "공개 96과 같음") ||
+      (form === 2 && n < 4 && "바깥 칸의 색이 둘뿐"),
     twin: (form, n) => [`${form},${n}`, `v:${paintValue(form, n)}`],
-    count: 10,
+    count: 4,
   },
   make: (form: number, n: number) => makePaint(form, n),
   check([n], form) {
@@ -260,7 +267,8 @@ function makeQuad(form: number, n: number): HighCase {
         `$p\\ge 2$이면 $p\\le q$이므로 $p^{2}\\le pq\\le ${n}$이다.`,
         row(
           `${list}이므로 $p\\ge 2$인 경우는 $${R}$개이다. 합의 법칙에 의하여 $${n - 1}+${R}=${v}$이다.`,
-          `$p\\ge 2$인 경우를 세었으나 두 조건 $p+q\\le ${n}$, $pq\\le ${n}$을 함께 쓰지 못했거나, 두 경우를 더하지 못했다.`,
+          // 검토(HC10301w 72 · 75 · 78): p ≥ 2이면 pq ≤ n에서 p + q ≤ n이 저절로 나오므로 합의 조건을 깎지 않는다.
+          `$p\\ge 2$인 경우의 개수를 바르게 세지 못했거나, 두 경우를 더하지 못했다.`,
           [`$a=${seq(2, n)}$마다 $p+q=a$, $pq\\le ${n}$인 $p\\le q$는 $${sumT(byA)}$개이므로 $${v}$이다.`, v],
           [
             `두 근이 같은 경우 $${same}$개를 빠뜨려 $p\\ge 2$인 경우를 $${R - same}$개로 세고 $${n - 1}+${R - same}=${v - same}$${ro(v - same)} 구했다.`,
@@ -277,6 +285,9 @@ function makeQuad(form: number, n: number): HighCase {
   const as = range(5, n).filter((a) => bothAbove(n, a) > 0);
   const o = as.reduce((s, a) => s + bothAbove(n, a), 0);
   const perA = range(1, n).map((a) => range(1, n).filter((b) => a * a >= 4 * b && b * b >= 4 * a).length);
+  // b가 없는 a는 앞쪽에 몰려 있다(a = 1, 2, 3). 늘어놓은 a와 더한 항의 수를 맞춘다(검토 HC10301w 69).
+  const zeroA = perA.findIndex((c) => c > 0);
+  need(zeroA > 0 && perA.slice(zeroA).every((c) => c > 0), "b가 없는 a가 앞쪽에만 있어야 합니다.");
   const list = as
     .map((a) => `$a=${a}$이면 $${a + 1}\\le b\\le ${Math.min(n, Math.floor((a * a) / 4))}$에서 $${bothAbove(n, a)}$개`)
     .join(", ");
@@ -290,7 +301,8 @@ function makeQuad(form: number, n: number): HighCase {
       row(
         `$a=b=k$이면 $k^{2}-4k\\ge 0$, 곧 $k(k-4)\\ge 0$이므로 $k\\ge 4$이어서 $k=${seq(4, n)}$의 $${d}$개이다.`,
         `$a=b$인 경우를 따로 보았으나 그 개수를 바르게 세지 못했다.`,
-        [`$k=1, 2, 3$이면 $k^{2}-4k$가 $-3$, $-4$, $-3$으로 음수이고, $k\\ge 4$이면 $k(k-4)\\ge 0$이므로 $${n}-3=${d}$개이다.`, d],
+        // 검토(HC10301w 69 · 71 · 74 · 77): 기준 2가 허락한 «a마다 바로 세기»의 앞 단계도 받는다.
+        startOf(`$a$마다 두 조건을 함께 만족하는 $b$의 범위를 바르게 정해 $a$의 값마다 바로 세기로 했다.`, d),
         [`$k(k-4)\\ge 0$에서 등호를 빼고 $k>4$로 보아 $${d - 1}$개로 셌다.`, d - 1],
         d,
         d - 1 + 2 * o,
@@ -299,7 +311,10 @@ function makeQuad(form: number, n: number): HighCase {
       row(
         `${list}이므로 $a<b$인 경우는 $${o}$개이다. $a>b$인 경우도 $${o}$개이므로 $${d}+2\\times ${o}=${v}$이다.`,
         `$a<b$인 경우를 세었으나 $a>b$인 경우를 더하지 못했거나 그 개수를 잘못 세었다.`,
-        [`$a$마다 두 조건을 함께 만족하는 $b$를 바로 세면 $a=1, 2, \\cdots, ${n}$일 때 $${sumT(perA)}$개이므로 $${v}$이다.`, v],
+        [
+          `$a$마다 두 조건을 함께 만족하는 $b$를 바로 세면 $a=${seq(1, zeroA)}$이면 없고 $a=${seq(zeroA + 1, n)}$일 때 $${sumT(perA.slice(zeroA))}$개이므로 $${v}$이다.`,
+          v,
+        ],
         [`$a>b$인 경우를 더하지 않아 $${d}+${o}=${d + o}$${ro(d + o)} 구했다.`, d + o],
         v,
         d + o,
@@ -327,10 +342,13 @@ const quadPick = spec({
     branch: "판별식 — 한 방정식 / 두 정수근 — 인수분해 / 판별식 — 두 방정식",
     load: "상한 열 이하",
     each: () => spread(grid([0, 1, 2], span(4, 10)), "quadratic-coefficients-from-range"),
-    test: (form, n) => (form === 0 && n > 9 && "답이 커짐") || (form === 2 && n < 6 && "a < b인 경우가 없음"),
+    // 검토(HC10301w 70 · 73 · 76): 한 방정식의 실근(첫째 틀)은 공개 dice-coefficients-quadratic-roots 와 판단이 같아 뽑지 않는다.
+    // 틀은 지우지 않는다(틀 번호가 문항의 열쇠라서). 남은 두 틀만 둔다 — 갈래 둘이라 갈래마다 절반까지여서 여섯이다.
+    test: (form, n) =>
+      (form === 0 && "공개한 주사위 계수 유형과 판단이 같음") || (form === 2 && n < 6 && "a < b인 경우가 없음"),
     twin: (form, n) => [`${form},${n}`, `v:${quadValue(form, n)}`],
     audit: (form, n) => rubricFault(tryMake(() => makeQuad(form, n))),
-    count: 10,
+    count: 6,
   },
   make: (form: number, n: number) => makeQuad(form, n),
   check([n], form) {
@@ -364,12 +382,14 @@ const ABS_FORMS = [
   "부등식 $|x|+|y|\\le @$를 만족하는 정수 $x$, $y$의 순서쌍 $(x, y)$의 개수를 구하고, 그 과정을 서술하시오.",
   "부등식 $|x|+2|y|\\le @$를 만족하는 정수 $x$, $y$의 순서쌍 $(x, y)$의 개수를 구하고, 그 과정을 서술하시오.",
   "부등식 $|x|+|y|\\le @$를 만족하는 정수 $x$, $y$ 가운데 $x+y$가 짝수인 순서쌍 $(x, y)$의 개수를 구하고, 그 과정을 서술하시오.",
+  "부등식 $|x|+|y|\\le @$를 만족하는 정수 $x$, $y$ 가운데 $x+y$가 홀수인 순서쌍 $(x, y)$의 개수를 구하고, 그 과정을 서술하시오.",
 ] as const;
-const ABS_BRANCH = ["축 위와 사분면", "|y|의 값마다", "|x|+|y|의 값과 홀짝"] as const;
+const ABS_BRANCH = ["축 위와 사분면", "|y|의 값마다", "|x|+|y|의 값과 홀짝", "|x|+|y|의 값과 홀수"] as const;
 const absValue = (form: number, n: number) => {
   if (form === 0) return 2 * n * n + 2 * n + 1;
   if (form === 1) return range(-n, n).reduce((s, y) => s + (2 * Math.abs(y) <= n ? 2 * (n - 2 * Math.abs(y)) + 1 : 0), 0);
-  return 1 + range(1, n).reduce((s, t) => s + (t % 2 === 0 ? 4 * t : 0), 0);
+  const odd = form === 3 ? 1 : 0;
+  return (odd ? 0 : 1) + range(1, n).reduce((s, t) => s + (t % 2 === odd ? 4 * t : 0), 0);
 };
 
 function makeAbs(form: number, n: number): HighCase {
@@ -389,7 +409,11 @@ function makeAbs(form: number, n: number): HighCase {
         row(
           `$x=0$이면 $|y|\\le ${n}$이므로 $y$는 $-${n}$부터 $${n}$까지 $${2 * n + 1}$개이고, $y=0$이고 $x\\ne 0$이면 $x$는 $\\pm 1, \\cdots, \\pm ${n}$의 $${2 * n}$개이다. 좌표축 위의 점은 $${2 * n + 1}+${2 * n}=${axes}$개이다.`,
           `좌표축 위의 점을 따로 세었으나 그 개수를 바르게 구하지 못했다.`,
-          [`$x$축 위의 점 $${2 * n + 1}$개와 $y$축 위의 점 $${2 * n + 1}$개를 더하면 원점을 두 번 센 것이므로 $1$을 빼어 $${4 * n + 2}-1=${axes}$개이다.`, axes],
+          // 검토(HC10301w 200 · 203 · 205 · 207): 기준 2가 허락한 «x의 값마다 바로 세기»의 앞 단계도 받는다.
+          startOf(
+            `$x$축 위의 점과 $y$축 위의 점을 더한 뒤 두 번 센 원점을 빼어 좌표축 위의 점을 세거나, $x$의 값마다 $y$의 개수를 바로 세기로 했다.`,
+            axes,
+          ),
           [`$x$축 위의 점과 $y$축 위의 점을 더할 때 원점을 두 번 세어 $${2 * n + 1}+${2 * n + 1}=${4 * n + 2}$개로 셌다.`, 4 * n + 2],
           axes,
           4 * n + 2 + 4 * q,
@@ -424,7 +448,11 @@ function makeAbs(form: number, n: number): HighCase {
         row(
           `$y=0$이면 $|x|\\le ${n}$이므로 $x$는 $-${n}$부터 $${n}$까지 $${2 * n + 1}$개이다.`,
           `$y=0$인 경우를 따로 보았으나 $x$의 개수를 바르게 세지 못했다.`,
-          [`$y=0$일 때 $x$는 $0$이 $1$개, 양수 $1, \\cdots, ${n}$이 $${n}$개, 음수가 $${n}$개이므로 $1+${n}+${n}=${2 * n + 1}$개이다.`, 2 * n + 1],
+          // 검토(HC10301w 201 · 204 · 208): x의 값마다 세는 풀이에는 «y = 0일 때»가 따로 나오지 않는다.
+          startOf(
+            `$y=0$일 때 $x$를 $0$, 양수, 음수로 나누어 세거나, $x$의 값마다 $|y|\\le \\dfrac{${n}-|x|}{2}$인 $y$를 바로 세기로 했다.`,
+            2 * n + 1,
+          ),
           [`$x$의 음수를 빠뜨려 $x=0, 1, \\cdots, ${n}$의 $${n + 1}$개로 셌다.`, n + 1],
           2 * n + 1,
           n + 1 + R,
@@ -445,38 +473,52 @@ function makeAbs(form: number, n: number): HighCase {
       ),
     };
   }
-  const evens = range(1, n).filter((t) => t % 2 === 0);
-  const E = evens.reduce((s, t) => s + 4 * t, 0);
+  // 셋째 틀은 x + y가 짝수, 넷째 틀은 홀수(검토 HC10301w 12 — 홀짝 판단을 늘림)
+  const odd = form === 3 ? 1 : 0;
+  const word = odd ? "홀수" : "짝수";
+  const picked = range(1, n).filter((t) => t % 2 === odd);
+  const E = picked.reduce((s, t) => s + 4 * t, 0);
   const wrongTop = n + 3;
-  const wrongE = evens.reduce((s, t) => s + t + 3, 0);
-  const byX = range(0, n).map((x) => range(-(n - x), n - x).filter((y) => (x + y) % 2 === 0).length);
+  const wrongE = picked.reduce((s, t) => s + t + 3, 0);
+  const byX = range(0, n).map((x) => range(-(n - x), n - x).filter((y) => Math.abs(x + y) % 2 === odd).length);
+  const sum = picked.map((t) => `4\\times ${t}`).join("+");
   return {
-    branch: ABS_BRANCH[2],
+    branch: ABS_BRANCH[form],
     form,
     slots: [n],
     answer: `$${v}$`,
     steps: twoRows(
-      `$x+y$와 $|x|+|y|$는 $x$, $y$의 부호를 바꾸어도 홀짝이 같으므로, $|x|+|y|=s$($s=0, 1, \\cdots, ${n}$)인 점을 $s$마다 세고 $s$가 짝수인 것만 더한다.`,
+      `$x+y$와 $|x|+|y|$는 $x$, $y$의 부호를 바꾸어도 홀짝이 같으므로, $|x|+|y|=s$($s=0, 1, \\cdots, ${n}$)인 점을 $s$마다 세고 $s$가 ${word}인 것만 더한다.`,
       row(
         `$s\\ge 1$일 때 $|x|+|y|=s$인 점은 $x=0$이면 $y=\\pm s$의 $2$개, $y=0$이면 $x=\\pm s$의 $2$개, $x$, $y$가 모두 $0$이 아니면 $|x|=1, \\cdots, s-1$마다 부호가 네 가지여서 $4(s-1)$개이므로 모두 $4s$개이다. 예를 들어 $s=${n}$이면 $${4 * n}$개이다.`,
         `$|x|+|y|=s$인 점을 세었으나 부호나 좌표축 위의 점을 바르게 반영하지 못했다.`,
-        [
-          `$|x|=t$로 놓으면 $|y|=s-t$이고, $t=0$이나 $t=s$이면 점이 $2$개씩, $0<t<s$이면 $4$개씩이므로 $2+2+4(s-1)=4s$개이다. $s=${n}$이면 $${4 * n}$개이다.`,
+        // 검토(HC10301w 202 · 206 · 209): x의 값마다 세는 풀이에는 «4s개»가 나오지 않는다.
+        startOf(
+          `$|x|=t$로 놓아 $t=0$이나 $t=s$이면 $2$개씩, $0<t<s$이면 $4$개씩으로 $4s$개를 얻거나, $x$의 값마다 $x+y$가 ${word}인 $y$를 바로 세기로 했다.`,
           4 * n,
-        ],
+        ),
         [`$x$, $y$가 모두 $0$이 아닌 점에서 부호를 생각하지 않아 $s$마다 $4+(s-1)=s+3$개로 세어 $s=${n}$이면 $${wrongTop}$개로 셌다.`, wrongTop],
         4 * n,
-        1 + wrongE,
+        (odd ? 0 : 1) + wrongE,
       ),
-      `$s=0$이면 원점 $1$개이고, $s$가 짝수인 경우만 더한다.`,
-      row(
-        `짝수인 $s$는 $0$, ${evens.map((t) => `$${t}$`).join(", ")}이므로 구하는 개수는 $1+${evens.map((t) => `4\\times ${t}`).join("+")}=${v}$이다.`,
-        `$s$가 짝수인 경우를 골랐으나 원점이나 어느 한 값을 빠뜨렸거나 더하지 못했다.`,
-        [`$x$의 값마다 $x+y$가 짝수인 $y$를 세면 $|x|=0, 1, \\cdots, ${n}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
-        [`원점을 빠뜨려 $${evens.map((t) => `4\\times ${t}`).join("+")}=${E}$${ro(E)} 구했다.`, E],
-        v,
-        E,
-      ),
+      odd ? `$s=0$인 원점은 $x+y=0$이 짝수이므로 들지 않고, $s$가 홀수인 경우만 더한다.` : `$s=0$이면 원점 $1$개이고, $s$가 짝수인 경우만 더한다.`,
+      odd
+        ? row(
+            `홀수인 $s$는 ${picked.map((t) => `$${t}$`).join(", ")}이므로 구하는 개수는 $${sum}=${v}$이다.`,
+            `$s$가 홀수인 경우를 골랐으나 어느 한 값을 빠뜨렸거나 더하지 못했다.`,
+            [`$x$의 값마다 $x+y$가 홀수인 $y$를 세면 $|x|=0, 1, \\cdots, ${n}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
+            [`원점까지 더해 $1+${sum}=${v + 1}$${ro(v + 1)} 구했다.`, v + 1],
+            v,
+            v + 1,
+          )
+        : row(
+            `짝수인 $s$는 $0$, ${picked.map((t) => `$${t}$`).join(", ")}이므로 구하는 개수는 $1+${sum}=${v}$이다.`,
+            `$s$가 짝수인 경우를 골랐으나 원점이나 어느 한 값을 빠뜨렸거나 더하지 못했다.`,
+            [`$x$의 값마다 $x+y$가 짝수인 $y$를 세면 $|x|=0, 1, \\cdots, ${n}$일 때 $${byX.join(", ")}$개이고, $x\\ne 0$이면 $x$의 부호가 두 가지이므로 $${byX[0]}+2\\times (${byX.slice(1).join("+")})=${v}$이다.`, v],
+            [`원점을 빠뜨려 $${sum}=${E}$${ro(E)} 구했다.`, E],
+            v,
+            E,
+          ),
       last,
     ),
   };
@@ -495,11 +537,16 @@ const absPairs = spec({
   prompt: ABS_FORMS,
   args: [],
   more: {
-    domain: "상한 n은 3~9. 발문 틀 셋",
+    domain: "상한 n은 3~9. 발문 틀 넷",
     when: "n이 3 이상이어야 사분면 안의 점과 |y| ≥ 1인 경우, 0이 아닌 짝수 s가 모두 생긴다.",
-    branch: "축 위와 사분면 / |y|의 값마다 / |x|+|y|의 값과 홀짝",
+    branch: "축 위와 사분면 / |y|의 값마다 / |x|+|y|의 값과 홀짝 / |x|+|y|의 값과 홀수",
     load: "상한 아홉 이하",
-    each: () => spread(grid([0, 1, 2], span(3, 9)), "integer-pairs-absolute-inequality"),
+    each: () => spread(grid([0, 1, 2, 3], span(3, 9)), "integer-pairs-absolute-inequality"),
+    // 검토(HC10301w 12 · 204): 첫째 · 둘째 틀은 공개 lattice-points-under-absolute-sum 과 판단이 같아 둘을 합쳐 다섯만 둔다
+    // (이미 검토한 조건 가운데 공개 143과 같은 |x| + 2|y| ≤ 7, 그리고 |x| + |y| ≤ 4를 뺐다). 공개가 쓴 |x| + 2|y| ≤ 6도 피한다.
+    test: (form, n) =>
+      (form === 0 && ![6, 7, 9].includes(n) && "공개 유형과 판단이 같아 다섯까지") ||
+      (form === 1 && ![8, 9].includes(n) && "공개 유형과 판단이 같아 다섯까지"),
     twin: (form, n) => [`${form},${n}`, `v:${absValue(form, n)}`],
     audit: (form, n) => rubricFault(tryMake(() => makeAbs(form, n))),
     count: 10,
@@ -514,11 +561,13 @@ const absPairs = spec({
       ([x, y]: readonly number[]) => Math.abs(x) + Math.abs(y) <= N,
       ([x, y]: readonly number[]) => Math.abs(x) + 2 * Math.abs(y) <= N,
       ([x, y]: readonly number[]) => Math.abs(x) + Math.abs(y) <= N && (x + y) % 2 === 0,
+      ([x, y]: readonly number[]) => Math.abs(x) + Math.abs(y) <= N && Math.abs(x + y) % 2 === 1,
     ][form];
     const all = count(pts, ok);
     const first = [
       count(pts, ([x, y]) => ok([x, y]) && (x === 0 || y === 0)),
       count(pts, ([x, y]) => ok([x, y]) && y === 0),
+      count(pts, ([x, y]) => Math.abs(x) + Math.abs(y) === N),
       count(pts, ([x, y]) => Math.abs(x) + Math.abs(y) === N),
     ][form];
     return res(all, [first], [all]);
@@ -761,9 +810,12 @@ const expandTerms = spec({
       (form === 0 && !((a > c && b < d) || (a < c && b > d)) && "엇갈리지 않음") ||
       (form === 0 && (Math.min(a, c) < 1 || Math.min(b, d) < 1 || a * b + c * d > 24) && "항이 많거나 겹침 없음") ||
       (form === 1 && b === c && "다른 문자의 수가 같음") ||
-      (form === 2 && b > a && "차수가 겹치지 않음"),
+      (form === 2 && b > a && "차수가 겹치지 않음") ||
+      // 검토(HC10301w 11 · 134 · 137): 셋째 틀은 «차수가 빠짐없이 나온다»는 판단 하나라 난도(심화중)에 못 미친다.
+      (form === 2 && "판단이 하나뿐"),
     twin: (form, a, b, c, d) => [`${form},${a},${b},${c},${d}`, `v:${expValue(form, a, b, c, d)}`],
-    count: 10,
+    // 셋째 틀을 빼면 두 갈래이고 갈래마다 절반까지라 여섯이 최대다.
+    count: 6,
   },
   make: (form: number, a: number, b: number, c: number, d: number, pick: At) => makeExp(form, a, b, c, d, pick),
   check(slots, form) {
@@ -781,7 +833,8 @@ const expandTerms = spec({
     }
     const deg = (t: string) => (t === "1" ? 0 : t === "x" ? 1 : int(t.replace(/^x\^\{(\d+)\}$/, "$1")));
     const all = terms[0].flatMap((p) => terms[1].map((q) => deg(p) + deg(q)));
-    return res(new Set(all).size);
+    // 해설이 적는 가장 높은 차수도 발문에서 다시 구한다(괄호 안의 차수 하나를 바꾸면 답이 같아도 이 값이 바뀐다).
+    return res(new Set(all).size, Math.max(...all));
   },
 });
 
@@ -789,45 +842,41 @@ const expandTerms = spec({
 // 결정적인 판단: 근의 부호를 근과 계수의 관계(합 -a · 곱 b)의 부호로 바꾸고, 곱이 음수이면 판별식이 저절로 양수라
 // 판별식을 따로 따지지 않아도 되지만, 두 근이 같은 부호이면 판별식이 상한과 함께 b의 개수를 정한다.
 
+// 검토(HC10301w 8 · 11): a의 범위가 0에 대하여 대칭이면 합의 부호를 거꾸로 읽어도 답이 같아, 범위를 «-p 이상 q 이하»로
+// 비대칭으로 둔다(p ≠ q). 두 틀 모두 a < 0 쪽(p)만 답에 닿고, 부호를 거꾸로 읽은 학생은 q 쪽을 쓴다.
+// 첫째 틀(곱만 음수)은 경우 나누기가 없어 난도에 못 미쳐 뽑지 않는다(틀 번호를 지키려고 틀은 둔다).
+const SIGN_HEAD = "$a$는 $-@$ 이상 $@$ 이하인 정수이고 $b$는 절댓값이 $@$ 이하인 정수일 때,";
 const SIGN_FORMS = [
-  "$a$는 절댓값이 $@$ 이하인 정수이고 $b$는 절댓값이 $@$ 이하인 정수일 때, 이차방정식 $x^{2}+ax+b=0$이 부호가 서로 다른 두 실근을 갖도록 하는 순서쌍 $(a, b)$의 개수를 구하시오.",
-  "$a$는 절댓값이 $@$ 이하인 정수이고 $b$는 절댓값이 $@$ 이하인 정수일 때, 이차방정식 $x^{2}+ax+b=0$의 두 근이 모두 양수가 되도록 하는 순서쌍 $(a, b)$의 개수를 구하시오. (단, 중근도 두 근으로 본다.)",
-  "$a$는 절댓값이 $@$ 이하인 정수이고 $b$는 절댓값이 $@$ 이하인 정수일 때, 이차방정식 $x^{2}+ax+b=0$이 부호가 서로 다른 두 실근을 갖고 음수인 근의 절댓값이 양수인 근보다 크도록 하는 순서쌍 $(a, b)$의 개수를 구하시오.",
+  `${SIGN_HEAD} 이차방정식 $x^{2}+ax+b=0$이 부호가 서로 다른 두 실근을 갖도록 하는 순서쌍 $(a, b)$의 개수를 구하시오.`,
+  `${SIGN_HEAD} 이차방정식 $x^{2}+ax+b=0$의 두 근이 모두 양수가 되도록 하는 순서쌍 $(a, b)$의 개수를 구하시오. (단, 중근도 두 근으로 본다.)`,
+  `${SIGN_HEAD} 이차방정식 $x^{2}+ax+b=0$이 부호가 서로 다른 두 실근을 갖고 양수인 근이 음수인 근의 절댓값보다 크도록 하는 순서쌍 $(a, b)$의 개수를 구하시오.`,
 ] as const;
-const SIGN_BRANCH = ["곱이 음수 — 판별식이 저절로 양수", "합 · 곱이 양수 — 판별식과 상한", "곱이 음수이고 합이 음수"] as const;
-/** 두 근이 모두 양수: a = -t (t = 1..m), 1 ≤ b ≤ min(k, ⌊t²/4⌋) */
-const posRoots = (m: number, k: number) => range(1, m).map((t) => Math.min(k, Math.floor((t * t) / 4)));
-const signValue = (form: number, m: number, k: number) =>
-  form === 0 ? (2 * m + 1) * k : form === 1 ? posRoots(m, k).reduce((s, c) => s + c, 0) : m * k;
+const SIGN_BRANCH = ["곱이 음수 — 판별식이 저절로 양수", "합 · 곱이 양수 — 판별식과 상한", "곱이 음수이고 합이 양수"] as const;
+/** 두 근이 모두 양수: a = -t (t = 1..p), 1 ≤ b ≤ min(k, ⌊t²/4⌋) */
+const posRoots = (p: number, k: number) => range(1, p).map((t) => Math.min(k, Math.floor((t * t) / 4)));
+const signValue = (form: number, p: number, q: number, k: number) =>
+  form === 0 ? (p + q + 1) * k : form === 1 ? posRoots(p, k).reduce((s, c) => s + c, 0) : p * k;
+/** 합의 부호를 거꾸로 읽은 수(a > 0 쪽을 쓴 것) */
+const signReversed = (form: number, p: number, q: number, k: number) => signValue(form, q, p, k);
 
-function makeSign(form: number, m: number, k: number): HighCase {
-  const v = signValue(form, m, k);
+function makeSign(form: number, p: number, q: number, k: number): HighCase {
+  need(form !== 0, "첫째 틀은 쓰지 않습니다.");
+  const v = signValue(form, p, q, k);
   const head = `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=-a$, $\\alpha\\beta=b$이다.`;
-  if (form === 0)
-    return {
-      branch: SIGN_BRANCH[0],
-      form,
-      slots: [m, k],
-      answer: `$${v}$`,
-      steps: [
-        head,
-        `두 근의 부호가 서로 다르려면 $\\alpha\\beta=b<0$이어야 한다. 이때 판별식 $a^{2}-4b$는 $a^{2}\\ge 0$, $-4b>0$이므로 언제나 양수이고, 두 실근은 서로 다르다.`,
-        `따라서 $a$는 $-${m}$부터 $${m}$까지 $${2 * m + 1}$가지, $b$는 $-${k}$부터 $-1$까지 $${k}$가지이므로 곱의 법칙에 의하여 $${2 * m + 1}\\times ${k}=${v}$이다.`,
-      ],
-    };
   if (form === 2)
     return {
       branch: SIGN_BRANCH[2],
       form,
-      slots: [m, k],
+      slots: [p, q, k],
       answer: `$${v}$`,
       steps: [
         head,
-        `부호가 서로 다른 두 실근이려면 $\\alpha\\beta=b<0$이고, 이때 판별식 $a^{2}-4b$는 언제나 양수이다.`,
-        `음수인 근의 절댓값이 더 크면 두 근의 합이 음수이므로 $\\alpha+\\beta=-a<0$, 곧 $a>0$이다.`,
-        `따라서 $a$는 $1$부터 $${m}$까지 $${m}$가지, $b$는 $-${k}$부터 $-1$까지 $${k}$가지이므로 곱의 법칙에 의하여 $${m}\\times ${k}=${v}$이다.`,
+        `부호가 서로 다른 두 실근이려면 $\\alpha\\beta=b<0$이고, 이때 판별식 $a^{2}-4b$는 $a^{2}\\ge 0$, $-4b>0$이므로 언제나 양수이다.`,
+        `양수인 근이 음수인 근의 절댓값보다 크면 두 근의 합이 양수이므로 $\\alpha+\\beta=-a>0$, 곧 $a<0$이다.`,
+        `따라서 $a$는 $-${p}$부터 $-1$까지 $${p}$가지, $b$는 $-${k}$부터 $-1$까지 $${k}$가지이므로 곱의 법칙에 의하여 $${p}\\times ${k}=${v}$이다.`,
       ],
     };
+  const m = p;
   const per = posRoots(m, k);
   const capT = range(1, m).find((t) => Math.floor((t * t) / 4) >= k);
   need(capT !== undefined && capT <= m - 1 && per.filter((c) => c > 0).length >= 2, "상한에 걸리는 a와 안 걸리는 a가 모두 있어야 합니다.");
@@ -835,7 +884,7 @@ function makeSign(form: number, m: number, k: number): HighCase {
   return {
     branch: SIGN_BRANCH[1],
     form,
-    slots: [m, k],
+    slots: [p, q, k],
     answer: `$${v}$`,
     steps: [
       head,
@@ -858,25 +907,32 @@ const rootSigns = spec({
   pre: [VIETA, DISCRIMINANT, INEQUALITY],
   prompt: SIGN_FORMS,
   args: [],
-  more: {
-    domain: "a의 절댓값 상한 m은 2~8, b의 절댓값 상한 k는 2~9",
-    when: "둘째 틀은 판별식이 b를 정하는 a와 상한 k가 b를 정하는 a가 모두 있어야 한다(m이 4 이상).",
-    branch: "곱이 음수 — 판별식이 저절로 양수 / 합 · 곱이 양수 — 판별식과 상한 / 곱이 음수이고 합이 음수",
-    load: "순서쌍 이백 개 이하",
-    each: () => spread(grid([1, 0, 2], span(2, 8), span(2, 9)), "coefficient-pairs-by-root-signs"),
-    test: (form, m, k) =>
-      (m === k && "상한이 같음") ||
-      (form === 1 && tryMake(() => makeSign(form, m, k)) === null && "상한에 걸리는 a가 없음") ||
-      (form !== 1 && m > 6 && "범위가 넓음"),
-    twin: (form, m, k) => [`${form},${m},${k}`, `v:${signValue(form, m, k)}`],
-    count: 10,
+  idle: {
+    slots: [1],
+    why: "두 틀 모두 근의 합의 부호에서 a < 0이어야 하므로 a의 양수 쪽 끝 q는 답에 닿지 않는다 — 합의 부호를 거꾸로 읽은 학생이 이 끝을 써서 다른 답을 내게 하는 자리이다(검토 HC10301w 8).",
   },
-  make: (form: number, m: number, k: number) => makeSign(form, m, k),
+  more: {
+    domain: "a는 -p 이상 q 이하(p, q는 2~8, p ≠ q), b의 절댓값 상한 k는 2~9. 발문 틀은 둘째 · 셋째",
+    when: "둘째 틀은 판별식이 b를 정하는 a와 상한 k가 b를 정하는 a가 모두 있어야 한다(p가 4 이상). 부호를 거꾸로 읽은 수가 정답과 달라야 한다.",
+    branch: "합 · 곱이 양수 — 판별식과 상한 / 곱이 음수이고 합이 양수",
+    load: "순서쌍 이백 개 이하",
+    each: () => spread(grid([1, 2], span(2, 8), span(2, 8), span(2, 9)), "coefficient-pairs-by-root-signs"),
+    test: (form, p, q, k) =>
+      (p === q && "a의 범위가 대칭") ||
+      (p === k && "상한이 같음") ||
+      (signReversed(form, p, q, k) === signValue(form, p, q, k) && "부호를 거꾸로 읽은 수가 정답과 같음") ||
+      (form === 1 && tryMake(() => makeSign(form, p, q, k)) === null && "상한에 걸리는 a가 없음") ||
+      (form === 2 && p > 6 && "범위가 넓음"),
+    // q는 답에 닿지 않으므로 q만 다른 조건은 같은 문항이다.
+    twin: (form, p, q, k) => [`${form},${p},${k}`, `v:${signValue(form, p, q, k)}`],
+    count: 8,
+  },
+  make: (form: number, p: number, q: number, k: number) => makeSign(form, p, q, k),
   check(slots, form) {
     fresh();
-    const [m, k] = slots.map(int);
-    need(m >= 1 && k >= 1 && m <= 30 && k <= 30, "범위가 알맞지 않습니다.");
-    const box = tuples([range(-m, m), range(-k, k)]);
+    const [p, q, k] = slots.map(int);
+    need(p >= 1 && q >= 1 && k >= 1 && p <= 30 && q <= 30 && k <= 30, "범위가 알맞지 않습니다.");
+    const box = tuples([range(-p, q), range(-k, k)]);
     const ok = ([a, b]: readonly number[]) => {
       const D = a * a - 4 * b;
       if (D < 0) return false;
@@ -884,7 +940,7 @@ const rootSigns = spec({
       const r2 = (-a + Math.sqrt(D)) / 2;
       if (form === 0) return D > 0 && r1 < 0 && r2 > 0;
       if (form === 1) return r1 > 0;
-      return D > 0 && r1 < 0 && r2 > 0 && -r1 > r2;
+      return D > 0 && r1 < 0 && r2 > 0 && r2 > -r1;
     };
     return res(count(box, ok));
   },

@@ -1,0 +1,50 @@
+/**
+ * HC10302 확장 판의 고정표(2026-12-24 결정 — 검토를 지난 문항을 다시 뽑지 않는다). 5897a2cb3 이 고른 조건을 인자 그대로
+ * 적었다. 여기 있는 유형은 고르지 않고 이 조건을 이 차례로 쓴다(`More.pinned` — 고른 것이 표와 다르면 멈춘다).
+ * 검토에서 고칠 것이 나와 다시 고른 유형(아래에 없는 것): numbers-using-given-cards · fix-solution-books-with-given ·
+ * parking-with-empty-spaces · relay-order-from-team~2 · gaps-not-adjacent~2. 그 유형이 다시 통과하면 여기에 더한다.
+ * two-row-seats-pair-and-third 는 채점 기준의 글만 고쳤고 조건은 그대로라 표에 둔다.
+ */
+export const XK02_PINS: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
+  "people-in-fixed-places": [[0,7,1],[2,5,2],[1,6,3],[0,8,4],[2,6,5]],
+  "consecutive-permutation-numbers": [[1,6,4],[0,5,3],[2,7,3],[1,8,6],[0,7,5]],
+  "password-letters-then-digits": [[0,8,4],[1,5,4],[2,8,2],[0,6,3],[1,7,2]],
+  "order-by-swapping-people": [[1,8,1],[2,6,2],[0,5,3],[1,6,4],[2,8,5]],
+  "pair-together-and-third-person": [[0,8],[1,8],[2,6],[0,5],[1,6]],
+  "seats-in-rows-neighbors": [[1,3,2,1],[0,5,2,3],[2,3,3,2],[1,4,2,4],[0,3,3,5]],
+  "odd-even-digit-patterns": [[1,6,3],[0,9,3],[2,8,4],[1,9,4],[0,7,4]],
+  "books-of-three-subjects": [[1,3,2,2],[2,2,2,1],[0,3,3,2],[1,3,3,2],[2,2,3,1]],
+  "largest-or-smallest-digit-place": [[0,7,3,2],[1,6,4,1],[2,7,4,3],[0,8,4,4],[1,6,3,5]],
+  "digit-sum-parity-three-digits": [[0,8],[1,9],[2,8],[0,5],[1,7]],
+  "couples-standing-together": [[1,4],[2,4],[0,4],[3,4],[2,3]],
+  "two-seat-benches": [[1,5,1],[0,5,2],[2,5,3],[1,4,4],[0,4,5]],
+  "multiples-with-last-digit": [[1,5],[2,5],[0,6],[1,6],[0,7]],
+  "officers-by-gender": [[1,5,3],[2,5,5],[0,5,4],[1,4,6],[2,4,6]],
+  "two-row-seats-pair-and-third": [[2,4],[0,3],[1,5],[2,5],[0,5],[1,4],[2,3],[0,4],[1,3]],
+  "relay-with-optional-runners": [[2,6],[1,9],[0,7],[2,7],[1,6],[0,10],[2,10],[1,8],[0,6],[2,8]],
+  "people-count-from-ratio": [[1,4,2],[0,2,2],[2,3,2],[1,3,2],[0,2,3],[2,2,3],[1,2,4]],
+  "flag-signals-up-to-r~2": [[8,2,1],[8,3,5],[7,2,2],[7,3,3],[4,2,4]],
+  "permutation-equation-for-n~2": [[7,9],[9,11],[5,40]],
+  "distinct-digit-numbers-with-zero~2": [[7,2],[8,3],[7,4],[3,2],[7,3]],
+  "odd-or-even-last-digit~2": [[7,4,true],[5,4,false],[7,5,true],[7,5,false],[8,5,true]],
+  "rank-in-increasing-order~2": [[4,3124],[4,4123],[5,34152],[4,3421],[5,53241]],
+  "ends-from-group~2": [[2,5],[6,2],[2,3],[2,2],[3,5]],
+  "at-least-one-end~2": [[2,5],[2,6],[3,4],[5,3],[2,3]],
+  "two-place-restrictions~2": [[7,1,1],[5,1,5],[4,0,4]],
+  "adjacent-and-separated-pairs~2": [[6,1,1],[5,1,2],[8,0,3]],
+  "kth-number-with-zero~2": [[5,6,27],[5,6,192],[6,7,136],[6,7,19],[4,3,20]],
+  "two-shelves-same-shelf~2": [[5,3,1],[2,3,0],[3,3,1]],
+  "exactly-k-between~2": [[7,4]],
+  "even-numbers-with-zero~2": [[4,4],[3,3],[7,4]],
+  "numbers-greater-than-bound~2": [[7,3,640,1],[7,3,465,2],[7,4,6520,3],[6,3,430,4],[7,4,6205,1]],
+  "officers-with-conditions~2": [[7,1,5],[8,0,2],[5,1,4]],
+  "sum-of-all-numbers~2": [[4,4]],
+  "boys-at-ends-girls-apart~2": [[4,3],[5,3],[3,2]],
+  "multiples-of-three-distinct-digits~2": [[4,1],[3,0],[3,1],[8,0],[7,1]],
+  "car-seats-parents-drive~2": [[5,1],[6,0],[6,1]],
+  "consecutive-cards-not-adjacent~2": [[8,1,1],[5,1,2],[8,0,5]],
+  "kth-even-number~2": [[6,27],[5,36],[6,264],[5,18],[6,10]],
+  "digit-sum-distinct-digits~2": [[4,12],[3,7],[4,13],[3,14],[4,14]],
+  "two-rows-photo~2": [[8,6],[8,4],[5,3]],
+  "multiples-of-four-distinct-digits~2": [[8,4],[4,3],[5,4],[6,3],[7,4]],
+};

@@ -16,7 +16,8 @@ import { k02c } from "./k02c";
 import type { At } from "./kit";
 import { xk02Extra } from "./xk02extra";
 import { xk02More } from "./xk02more";
-import { AT, answerTwin, carry, finals, mend, rowFault, specOf } from "./xkit";
+import { XK02_PINS } from "./xk02pins";
+import { AT, answerTwin, carry, finals, mend, pinned, pinnedMore, rowFault, specOf } from "./xkit";
 import { P, fact } from "./kit";
 import { retext, rewrong } from "../../more";
 import type { HighCase } from "../../spec";
@@ -130,16 +131,19 @@ const mixed = (list: Readonly<Record<string, More<never>>>) =>
 export const xk02: HighExpansion = {
   lesson: "HC10302",
   same: {},
-  more: mixed({
+  // 검토를 지난 유형은 고정표(xk02pins.ts)의 조건을 그대로 쓴다(2026-12-24 결정).
+  more: pinnedMore(mixed({
     "relay-order-from-team": more<[number, number, At]>({
       domain: "선수 n은 4~9, 주자 r은 3~4",
       when: "주자가 선수보다 적다.",
       branch: "주자가 세 명 / 네 명",
       load: "답 3100 이하",
       each: () => grid(span(4, 9), span(3, 4), AT),
-      test: (n, r) => r >= n && "주자가 선수보다 적지 않음",
+      // 검토(HC10302w 11 · 12): 주자가 선수보다 한 명 적으면 뽑지 않고 모두 세워도 n!로 정답과 같다.
+      test: (n, r) => r >= n - 1 && "뽑지 않고 모두 세워도 같음",
       twin: (n, r) => [`${n},${r}`, ...ans("relay-order-from-team")(n, r, 1)],
-      count: 5,
+      // 걸린 두 조건을 빼면 공개분과 겹치지 않는 조건이 셋 남는다(채우려고 넓히지 않는다).
+      count: 3,
     }),
     "flag-signals-up-to-r": more<[number, number, At]>({
       domain: "깃발 n은 3~8, 한 번에 드는 깃발 r은 2~3",
@@ -221,10 +225,14 @@ export const xk02: HighExpansion = {
       load: "사람 여덟 명 이하",
       each: () => grid(span(2, 6), span(2, 3), AT),
       // 검토(HC10302 42): 어린이가 어른보다 한 명 많으면 어린이는 1, 3, 5, …번째에만 서서 «번갈아 서기»(공개 34)와 같다.
-      test: (a, b) => (a + b > 8 && "사람이 많음") || (b === a + 1 && "번갈아 서기와 같음"),
+      // 검토(HC10302w 40): 어른과 어린이가 같은 수이면 «어른끼리 이웃하지 않게»로 거꾸로 읽어도 답이 같다.
+      test: (a, b) =>
+        (a + b > 8 && "사람이 많음") ||
+        (b === a + 1 && "번갈아 서기와 같음") ||
+        (a === b && "어른과 어린이를 바꿔 읽어도 같음"),
       twin: (a, b) => [`${a},${b}`, ...ans("gaps-not-adjacent")(a, b, 1)],
-      // 번갈아 서기와 같은 조건을 빼면 남는 조건이 셋이다.
-      count: 3,
+      // 번갈아 서기와 같은 조건 · 어른과 어린이가 같은 수인 조건을 빼면 공개분과 겹치지 않는 조건이 하나 남는다.
+      count: 1,
     }),
     "rank-in-increasing-order": more<[number, number]>({
       domain: "1부터 n(4~5)까지의 숫자를 한 번씩 쓴 수",
@@ -554,6 +562,6 @@ export const xk02: HighExpansion = {
       },
       count: 5,
     }),
-  }),
-  extra: [...xk02Extra, ...xk02More],
+  }), XK02_PINS),
+  extra: [...xk02Extra, ...xk02More].map(pinned(XK02_PINS)),
 };

@@ -538,9 +538,17 @@ const holdingDigits = spec({
     load: "카드 아홉 장 이하",
     each: () => spread(grid([0, 1, 2], span(5, 9), span(3, 4)), "numbers-using-given-cards"),
     // 검토(HC10302 53): 1~8 카드 네 자리는 1을 쓴 수와 쓰지 않은 수가 840개로 같아, 조건을 거꾸로 읽어도 정답이다.
+    // 검토(HC10302w 62 · 66): n = 2r 이면 «둘 다 씀»과 «둘 다 안 씀»이, n = 2r − 1 이면 «둘 다 씀»과 «하나만 정해 씀»이 같다.
+    // 조건을 달리 읽은 다섯 수(1을 씀 · 1을 안 씀 · 둘 다 씀 · 1만 씀 · 둘 다 안 씀) 가운데 정답과 같은 것이 없어야 한다.
     test: (form, n, r) =>
-      (r > n - 2 && "자리가 많음") || (2 * holdValue(form, n, r) === P(n, r) && "거꾸로 읽은 수가 정답과 같음"),
+      (r > n - 2 && "자리가 많음") ||
+      (2 * holdValue(form, n, r) === P(n, r) && "거꾸로 읽은 수가 정답과 같음") ||
+      ([0, 1, 2].map((f) => holdValue(f, n, r)).concat([P(n - 1, r), P0(n - 2, r)]).filter((x) => x === holdValue(form, n, r))
+        .length > 1 &&
+        "조건을 달리 읽은 수가 정답과 같음"),
     twin: (form, n, r) => [`${form},${n},${r}`, `v:${holdValue(form, n, r)}`],
+    // 책 풀이 고치기(fix-solution-books-with-given)와 세는 식이 같은 조건은 한쪽만(검토 HC10302w 62 · 157 등).
+    same: (form, n, r) => (form === 1 ? [`ab-both:${n},${r}`] : form === 2 ? [`ab-only:${n},${r}`] : []),
     count: 5,
   },
   make(form: number, n: number, r: number): HighCase {
