@@ -3,6 +3,7 @@
  *
  * 운영 등록부, 공개 학년, 출제 자격 목록 어디에서도 부르지 않는다. 검수와 로컬 채택 시험만 쓴다.
  */
+import { choiceFigureKey } from "./figureKey";
 import { p01 } from "./common1/p01";
 import { p02 } from "./common1/p02";
 import { p03 } from "./common1/p03";
@@ -41,14 +42,7 @@ import {
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { answerKey } from "./check";
-import {
-  lookAt,
-  machine,
-  pickMore,
-  Taken,
-  widen,
-  type Verdict,
-} from "./more";
+import { lookAt, machine, pickMore, Taken, widen, type Verdict } from "./more";
 import type { HighExpansion, HighLessonSpecs, HighSpec } from "./spec";
 
 export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
@@ -76,7 +70,14 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...inequalityLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
-export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05, x06];
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [
+  x01,
+  x02,
+  x03,
+  x04,
+  x05,
+  x06,
+];
 
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
@@ -100,14 +101,18 @@ export function passes(
     const f = createHighItemFamily(lesson, { ...s, args: [args] });
     const d = f.generate(0, 0);
     // 문제은행 칸의 상한(풀이 10,000자) 안에 들어야 싣는다(HC10103 integers-from-sum-and-cubes 의 긴 풀이).
-    const stored = d.rubric ? serializeNativeSolution(d.solution, d.rubric) : d.solution;
+    const stored = d.rubric
+      ? serializeNativeSolution(d.solution, d.rubric)
+      : d.solution;
     const ok =
       stored.length <= 10_000 &&
       verifyDraft(f, d).valid &&
       !machine([d.content, d.answer].join("\n")).length &&
       !machine(
-        [d.solution, JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\")]
-          .join("\n"),
+        [
+          d.solution,
+          JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\"),
+        ].join("\n"),
         true,
       ).length;
     if (!ok) return false;
@@ -118,15 +123,26 @@ export function passes(
   }
 }
 /** 객관식의 보기 다섯과 정답의 열쇠. 보기의 차례는 보지 않는다. */
-export function choiceTwin(d: { content: string; answer: string }): string {
+export function choiceTwin(d: {
+  content: string;
+  answer: string;
+  choiceFigureSpecs?: readonly unknown[];
+}): string {
   const { choices: raw } = parseProblemContent(d.content);
-  const choices = raw.map((c) => answerKey(c.trim()));
+  // 보기마다 그림인 문항은 보기 글이 모두 «[그림]»이라 그림의 내용으로 견준다.
+  const choices = d.choiceFigureSpecs?.length
+    ? d.choiceFigureSpecs.map(choiceFigureKey)
+    : raw.map((c) => answerKey(c.trim()));
   const at = "①②③④⑤".indexOf(d.answer.trim());
   // ㄱㄴㄷ 문항은 보기가 늘 같은 글자 묶음이어서, 참인 묶음과 진술의 식이 함께 같아야 같은 문항이다.
   const statements = raw.every((c) => /^[ㄱ-ㅎ](,\s*[ㄱ-ㅎ])*$/.test(c.trim()))
     ? d.content.split("\n").filter((l) => /^\s*[ㄱ-ㅎ]\./.test(l))
     : [];
-  return JSON.stringify([[...choices].sort(), choices[at] ?? d.answer, statements]);
+  return JSON.stringify([
+    [...choices].sort(),
+    choices[at] ?? d.answer,
+    statements,
+  ]);
 }
 
 /** 공개한 모든 발문의 열쇠. 확장 판은 이것과 겹치지 않게 고른다. */
@@ -152,8 +168,7 @@ export function sameOfPublished(
 ): ((args: readonly unknown[]) => readonly string[]) | undefined {
   const x = HIGH_EXPANSIONS.find((e) => e.lesson === lesson);
   const f = (x?.more[key]?.same ?? x?.same?.[key]) as
-    | ((...a: unknown[]) => readonly string[])
-    | undefined;
+    ((...a: unknown[]) => readonly string[]) | undefined;
   return f && ((args) => f(...args));
 }
 /** 한 차시의 공개한 모든 문항의 «같은 수» 열쇠 */
@@ -194,7 +209,9 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         if (!m || m.count === 0) continue;
         const wide = widen(s, m);
         // 고를 때만 고치기 전의 오답 · 손질로 정답 번호를 센다(`More.pickAs` — 낸 조건을 그대로 둔다).
-        const pick = m.pickAs ? widen(s, { ...m, ...m.pickAs } as typeof m) : wide;
+        const pick = m.pickAs
+          ? widen(s, { ...m, ...m.pickAs } as typeof m)
+          : wide;
         const args = pickMore(
           pick,
           s.args,
@@ -218,7 +235,9 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         if (s.args.length || !s.more)
           throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
         const old = s.more.pickAs?.make;
-        const pick: HighSpec = old ? { ...s, make: old as HighSpec["make"] } : s;
+        const pick: HighSpec = old
+          ? { ...s, make: old as HighSpec["make"] }
+          : s;
         const args = pickMore(
           pick,
           [],
