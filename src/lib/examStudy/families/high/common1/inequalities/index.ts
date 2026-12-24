@@ -4,10 +4,12 @@ import { i23 } from "./i23";
 import { i24 } from "./i24";
 import { i25 } from "./i25";
 import { i26 } from "./i26";
+import { i30 } from "./i30";
 
 export const inequalityLessons: readonly HighLessonSpecs[] = [
   i23,
   i24,
   i25,
   i26,
+  i30,
 ];
