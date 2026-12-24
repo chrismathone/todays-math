@@ -2,7 +2,42 @@
  * HC10219 연립이차방정식(1) 확장 판(확장 o). 칸마다의 수는 보고서
  * `docs/planning/tracks/reports/high-common1-expand-o-20261224.md` 의 표와 같다.
  */
+import { describe, expect, it } from "vitest";
+import { commonSolutionSlips } from "@/lib/examStudy/families/high/common1/systems/x19";
+import { KEEP } from "@/lib/examStudy/families/high/common1/systems/x19keep";
 import { systemsLessonChecks } from "./highExpansionSystemsLesson";
+
+/** `-\dfrac{19}{7}` · `4` 꼴의 글을 수로 */
+const num = (t: string) => {
+  const m = /^(-?)\\dfrac\{(\d+)\}\{(\d+)\}$/.exec(t.trim());
+  return m ? (m[1] ? -1 : 1) * (Number(m[2]) / Number(m[3])) : Number(t);
+};
+
+// 재검토(109 · 111 ~ 113): 흔한 오류를 그대로 따라가면 모순이나 x² < 0 이 나왔다. 오류마다 실수인 값이 나오고 정답과 달라야 한다.
+describe("HC10219 constants-from-common-solution — 흔한 오류가 실수인 다른 답에 이른다", () => {
+  const rows = KEEP["constants-from-common-solution~2"] as readonly (readonly number[])[];
+  it.each(rows.map((r) => [JSON.stringify(r), r] as const))("%s", (_, r) => {
+    const [x0, y0, a, b, m] = r;
+    const slips = commonSolutionSlips(x0, y0, a, b, m);
+    expect(slips).not.toBeNull();
+    const { two, three } = slips!;
+    // 기준 2: 정해진 a, b 가 나오고, 첫째 식(바르게 세운 것)을 만족시키며, 정답과 다르다.
+    const ab = /\$a=([^$]+)\$, \$b=([^$]+)\$를 얻었다/.exec(two);
+    expect(ab).not.toBeNull();
+    const [p, q] = [num(ab![1]), num(ab![2])];
+    expect(Number.isFinite(p) && Number.isFinite(q)).toBe(true);
+    expect(Math.abs(x0 * x0 * p + y0 * y0 * q - (a * x0 * x0 + b * y0 * y0))).toBeLessThan(1e-9);
+    expect(Math.abs(p - a) + Math.abs(q - b)).toBeGreaterThan(1e-9);
+    // 기준 3: x² = 양수, 또는 실수인 두 근이 나오고, 공통인 해 x₀ 를 근으로 갖는 바른 식과 근이 다르다.
+    const sq = /\$x\^2=([^$]+)\$을 얻었다/.exec(three);
+    const two_ = /\$x=([^$]+)\$ 또는 \$x=([^$]+)\$을 얻었다/.exec(three);
+    expect(sq || two_).not.toBeNull();
+    const xs = sq ? [Math.sqrt(num(sq[1])), -Math.sqrt(num(sq[1]))] : [num(two_![1]), num(two_![2])];
+    expect(xs.every(Number.isFinite)).toBe(true);
+    if (sq) expect(num(sq[1])).toBeGreaterThan(0);
+    expect(xs.some((x) => Math.abs(x - x0) < 1e-9)).toBe(false);
+  });
+});
 
 systemsLessonChecks(
   "HC10219",

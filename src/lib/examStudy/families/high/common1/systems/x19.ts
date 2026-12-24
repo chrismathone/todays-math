@@ -56,6 +56,52 @@ const sameSet = (u: readonly N[], v: readonly N[]) =>
   u.length === v.length && [...u].sort((a, b) => a - b).every((w, i) => Math.abs(w - [...v].sort((a, b) => a - b)[i]) < 1e-9);
 const kList = (ks: readonly N[]) => ks.map((k) => `$k=${ft(k)}$`).join(" 또는 ");
 /**
+ * HC10219 «공통인 해로 정하는 두 상수»(constants-from-common-solution)의 흔한 오류 둘을 끝까지 따라간 글 — 실수인 다른 값에
+ * 이르는 오류가 없으면 null(재검토 109 · 111 ~ 113: 옛 오류는 a, b 가 안 정해지거나 x² < 0 이었다).
+ * 기준 2: «−ay² 의 부호를 놓침» → 안 되면 «둘째 식의 a, b 를 맞바꿈». 기준 3: 일차식에 상수항이 있으면 «가운데 항을 빠뜨림» →
+ * 안 되면 «가운데 항의 부호를 바꿈»(근이 −x₀, −x₁), 한 항이면 «(mx)² 을 |m|x² 으로» → 안 되면 «−m²x² 으로».
+ */
+export function commonSolutionSlips(x0: N, y0: N, a: N, b: N, m: N): { two: string; three: string } | null {
+  const [X2, Y2] = [x0 * x0, y0 * y0];
+  const [c1, c2] = [a * X2 + b * Y2, b * X2 - a * Y2];
+  const n = y0 - m * x0;
+  const differ = (p: N, q: N) => nice(p) && nice(q) && (Math.abs(p - a) > 1e-9 || Math.abs(q - b) > 1e-9);
+  const ab = (p: N, q: N) => `$a=${ft(p)}$, $b=${ft(q)}$`;
+  let two: string | null = null;
+  const det = X2 * X2 - Y2 * Y2;
+  if (det !== 0) {
+    const [p, q] = [(X2 * c1 - Y2 * c2) / det, (X2 * c2 - Y2 * c1) / det];
+    if (differ(p, q))
+      two = `둘째 이차방정식에 넣을 때 $-ay^2$의 부호를 놓쳐 $${times1(X2, "b")}+${times1(Y2, "a")}=${c2}$로 세웠고, 이것을 풀어 ${ab(p, q)}를 얻었다.`;
+  }
+  if (!two) {
+    const [p, q] = [(c1 + c2) / (2 * X2), (c1 - c2) / (2 * Y2)];
+    if (differ(p, q))
+      two = `둘째 이차방정식의 $a$, $b$를 맞바꾸어 $${times1(X2, "a")}-${times1(Y2, "b")}=${c2}$로 세웠고, 이것을 풀어 ${ab(p, q)}를 얻었다.`;
+  }
+  const A = a + b * m * m;
+  if (!two || A === 0) return null;
+  const x1 = (b * n * n - c1) / (A * x0);
+  const pm = (v: N) => [Math.sqrt(v), -Math.sqrt(v)];
+  // 공통인 해의 x₀ 가 근으로 남으면 오류가 드러나지 않은 채 «나머지 해»만 바뀐다 — 근이 모두 달라지는 것만 쓴다.
+  const real = (v: N, den: N) => den !== 0 && v > 1e-9 && nice(v) && !pm(v).some((x) => Math.abs(x - x0) < 1e-9);
+  const lin = linT(m, n);
+  let three: string | null = null;
+  if (n !== 0) {
+    const [top, v] = [c1 - b * n * n, (c1 - b * n * n) / A];
+    if (real(v, A))
+      three = `$(${lin})^2$을 전개할 때 가운데 항을 빠뜨려 ${A === 1 ? "" : `$${times1(A, "x^2")}=${top}$, 곧 `}$x^2=${ft(v)}$을 얻었다.`;
+    else if (Math.abs(x1 + x0) > 1e-9 && nice(x1))
+      three = `$(${lin})^2$을 전개할 때 가운데 항의 부호를 바꾸어 $x=${ft(-x0)}$ 또는 $x=${ft(-x1)}$을 얻었다.`;
+  } else {
+    const k = Math.abs(m);
+    const [v, w] = [c1 / (a + b * k), c1 / (a - b * m * m)];
+    if (real(v, a + b * k)) three = `$(${lin})^2$을 $${k}x^2$으로 써서 계수를 제곱하지 않아 $x^2=${ft(v)}$을 얻었다.`;
+    else if (real(w, a - b * m * m)) three = `$(${lin})^2$을 $-${m * m}x^2$으로 써서 부호를 거꾸로 하여 $x^2=${ft(w)}$을 얻었다.`;
+  }
+  return three ? { two, three } : null;
+}
+/**
  * `y=mx+k`를 `x²+bxy+cy²+dx+ey=r`(Q = [1,b,c,d,e,0])에 넣은 x의 이차식 `A x² + (B1 k + B0) x + (C2 k² + C1 k + C0)`.
  * `drop`이 «c(mx+k)²의 가운데 항», `flip`이 «bx(mx+k)의 k 항의 부호»를 틀린 판이다.
  */
@@ -802,23 +848,15 @@ export const x19: HighExpansion = {
           ((c1 === 0 || c2 === 0) && "우변이 0") ||
           (a === b && "a=b") ||
           // y=±x 이면 해설에 «(x)^2» 이 찍힌다.
-          (y0 - m1 * x0 === 0 && Math.abs(m1) === 1 && "y=±x")
+          (y0 - m1 * x0 === 0 && Math.abs(m1) === 1 && "y=±x") ||
+          (!commonSolutionSlips(x0, y0, a, b, m1) && "흔한 오류가 실수인 다른 답에 이르지 않음")
         );
       },
-      // 검토 12-24(135): 일차식이 한 항(y=-3x)이면 제곱에 가운데 항이 없다. 한 항의 제곱을 틀린 오류로 바꾼다.
-      patch: (item, x0, y0, _a, _b, m1) => {
-        if (y0 - m1 * x0 !== 0) return item;
-        const lin = times1(m1, "x");
-        return remark(
-          item,
-          3,
-          3,
-          m1 < 0
-            ? `$(${lin})^2$을 $-${m1 * m1}x^2$으로 써서 부호를 거꾸로 하여 다른 이차방정식을 얻었다.`
-            : m1 > 1
-              ? `$(${lin})^2$을 $${m1}x^2$으로 써서 계수를 제곱하지 않아 다른 이차방정식을 얻었다.`
-              : "$y^2$에 $x$를 넣을 때 $x^2$ 대신 $2x$로 써서 다른 이차방정식을 얻었다.",
-        );
+      // 검토 12-24(135) · 재검토(109 · 111 ~ 113): 흔한 오류가 모순(a, b 가 안 정해짐)이나 x² < 0 에 이르렀다. 끝까지 따라가
+      // 실수인 다른 값이 나오는 오류로 고르고, 그 값을 적는다(`commonSolutionSlips`).
+      patch: (item, x0, y0, a, b, m1) => {
+        const slips = commonSolutionSlips(x0, y0, a, b, m1);
+        return slips ? remark(remark(item, 2, 3, slips.two), 3, 3, slips.three) : item;
       },
       same: keys((x0: N, y0: N, a: N, b: N, m1: N, m2: N) => {
         const [c1, c2] = [a * x0 * x0 + b * y0 * y0, b * x0 * x0 - a * y0 * y0];
