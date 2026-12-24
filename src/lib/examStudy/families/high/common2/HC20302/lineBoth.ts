@@ -90,15 +90,20 @@ export const lineBoth = spec<A>({
     const { s, up, down } = v;
     const L = q - p;
     const w = (x: number) => (x < 0 ? `(${x})` : `${x}`);
+    // 정의역의 길이가 1 이면 «두 식을 빼면 a=2이므로 a=2» 처럼 같은 말이 되풀이된다 — 그때는 한 번만 쓴다.
+    const solved = (diff: number, a: number) =>
+      L === 1
+        ? `두 식을 빼면 $a=${a}$이고,`
+        : `두 식을 빼면 $${L}a=${diff}$이므로 $a=${a}$이고,`;
     return {
       branch:
         p + q > 0 ? "정의역의 두 끝의 합이 양수" : "정의역의 두 끝의 합이 음수",
       slots: [p, q, r, s].map(String),
       answer: `$${v.answer}$`,
       steps: [
-        `$f$가 일대일대응이면 치역이 $Y$와 같고, 일차함수는 $a$의 부호에 따라 증가하거나 감소한다.`,
-        `$a>0$이면 $f(${p})=${r}$, $f(${q})=${s}$이다. 두 식을 빼면 $${L}a=${s - r}$이므로 $a=${up.a}$이고 $b=${r}-${w(up.a * p)}=${up.b}$이다. 이때 $ab=${up.a * up.b}$이다.`,
-        `$a<0$이면 $f(${p})=${s}$, $f(${q})=${r}$이다. 두 식을 빼면 $${L}a=${r - s}$이므로 $a=${down.a}$이고 $b=${s}-${w(down.a * p)}=${down.b}$이다. 이때 $ab=${down.a * down.b}$이다.`,
+        `$a=0$이면 $f(x)=b$는 상수함수여서 치역의 원소가 하나뿐이므로 일대일대응이 아니다. 따라서 $a\\ne 0$이고, $f$는 $a$의 부호에 따라 증가하거나 감소한다. 일대일대응이면 치역이 $Y$와 같다.`,
+        `$a>0$이면 $f(${p})=${r}$, $f(${q})=${s}$이다. ${solved(s - r, up.a)} $b=${r}-${w(up.a * p)}=${up.b}$이다. 이때 $ab=${up.a * up.b}$이다.`,
+        `$a<0$이면 $f(${p})=${s}$, $f(${q})=${r}$이다. ${solved(r - s, down.a)} $b=${s}-${w(down.a * p)}=${down.b}$이다. 이때 $ab=${down.a * down.b}$이다.`,
         `따라서 $ab$의 값을 모두 더하면 $${sumText([up.a * up.b, down.a * down.b])}$이다.`,
       ],
     };

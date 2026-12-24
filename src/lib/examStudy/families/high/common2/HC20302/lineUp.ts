@@ -23,6 +23,13 @@ function solveSlots(s: readonly string[]) {
   const b = r - a * p;
   return `${a + b}`;
 }
+/** b 를 구하지 않고 a+b=f(1) 을 끝점의 값에서 바로 구하는 글 — 1 에 가까운 끝점을 쓴다 */
+function viaF1(p: number, q: number, r: number, s: number, a: number) {
+  const [x, v] = Math.abs(q - 1) <= Math.abs(p - 1) ? [q, s] : [p, r];
+  if (x === 1) return `$a+b=f(1)=${v}$`;
+  const d = x - 1;
+  return `$a+b=f(1)=f(${x})${d > 0 ? "-" : "+"}${Math.abs(d)}\\times ${a}=${v}${d > 0 ? "-" : "+"}${Math.abs(d * a)}=${v - d * a}$`;
+}
 /** 흔한 오류 셋의 답 */
 function mistakes(p: number, q: number, a: number, b: number) {
   const [r, s] = ends(p, q, a, b);
@@ -89,8 +96,14 @@ export const lineUp = spec<A>({
       const a2 = (w.r - w.s) / (q - p);
       if (a2 + (w.s - a2 * p) !== w.swap) return "거꾸로 대응의 답이 다름";
       if ([w.swap, w.sign, w.last].includes(a + b)) return "오류가 같은 답";
-      // 대안: f(q)=s 에 넣어 b 를 구해도 같다.
+      // 대안: f(q)=s 에 넣어 b 를 구해도 같다. 기울기로 a 를 바로 구해도, f(1) 로 a+b 를 바로 구해도 같다.
       if (w.s - a * q !== b) return "대안의 b 가 다름";
+      if ((w.s - w.r) / (q - p) !== a) return "대안의 기울기가 다름";
+      const near =
+        Math.abs(q - 1) <= Math.abs(p - 1)
+          ? w.s - (q - 1) * a
+          : w.r - (p - 1) * a;
+      if (near !== a + b) return "대안의 f(1) 이 다름";
       return false;
     },
   },
@@ -101,7 +114,8 @@ export const lineUp = spec<A>({
       branch: p < 0 ? "정의역의 왼쪽 끝이 음수" : "정의역의 왼쪽 끝이 양수",
       slots: [p, q, r, s].map(String),
       answer: `$${a + b}$`,
-      answerError: `$a$, $b$를 구했으나 $b$의 부호를 바꾸어 $a-b=${w.last}$를 답으로 썼다.`,
+      // a+b 의 계산은 셋째 기준에서만 본다 — 답의 기준은 조건(a>0)을 버린 답을 함께 쓴 것.
+      answerError: `$a<0$인 경우의 값 $${w.swap}$까지 함께 써서 $a+b$의 값을 둘로 답했다.`,
       steps: [
         `$f$가 $X$에서 $Y$로의 일대일대응이면 치역이 공역 $Y$와 같다.`,
         [
@@ -117,7 +131,7 @@ export const lineUp = spec<A>({
         [
           `$f(${p})=${r}$에서 $${linText(p, 0, "a")}+b=${r}$이고, $f(${q})=${s}$에서 $${linText(q, 0, "a")}+b=${s}$이다. 두 식을 빼면 $${q - p}a=${s - r}$이므로 $a=${a}$이고, 첫째 식에 넣으면 $b=${r}-${wrap(a * p)}$이므로 $b=${b}$이다.`,
           `연립방정식을 세웠으나 $a$, $b$ 가운데 하나를 구하지 않았다.`,
-          `$a=${a}$를 둘째 식에 넣어 $b=${s}-${wrap(a * q)}=${b}$로 구해도 된다.`,
+          `기울기로 $a=\\frac{${s}-${wrap(r)}}{${q}-${wrap(p)}}=${a}$를 바로 구해도 되고, $a=${a}$를 둘째 식에 넣어 $b=${s}-${wrap(a * q)}=${b}$로 구해도 된다. $b$를 구하지 않고 ${viaF1(p, q, r, s, a)}로 $a+b$를 바로 구해도 된다.`,
           `$a=${a}$를 구했으나 $b=${r}+${wrap(a * p)}$로 부호를 바꾸어 $b=${r + a * p}$, $a+b=${w.sign}$를 얻었다.`,
           undefined,
           { points: 3, evidence: "두 식에서 $a$, $b$를 구한 줄" },

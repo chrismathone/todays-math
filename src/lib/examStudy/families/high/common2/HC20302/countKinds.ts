@@ -68,8 +68,9 @@ export const countKinds = spec<A>({
   args: [],
   more: {
     domain:
-      "n(X) 2 ~ 4, n(Y) 3 ~ 5(일대일함수가 있도록 n(X) < n(Y)), X 에서 X 로는 n(X) 3 ~ 5. 원소는 영문자",
-    when: "흔한 오류 둘의 답이 정답과 다르다.",
+      "n(X) 3 · 4, n(Y) 4 · 5(일대일함수가 있도록 n(X) < n(Y)), X 에서 X 로는 n(X) 3 ~ 5. 원소는 영문자",
+    // n(X)=2 이면 일대일함수가 아닌 함수는 상수함수뿐이고, p+q 가 함수 전체의 개수와 같아진다 — 가려 세지 않아도 맞는다.
+    when: "흔한 오류 둘의 답 · 함수 전체를 센 값 · 상수함수만 센 값이 정답과 다르다.",
     branch:
       "일대일함수와 상수함수 / 일대일대응과 상수함수 / 일대일함수가 아닌 함수",
     load: "답 600 이하",
@@ -77,9 +78,6 @@ export const countKinds = spec<A>({
       const out: A[] = [];
       for (const k of [3, 4, 5]) out.push([1, k, k]);
       for (const [m, k] of [
-        [2, 3],
-        [2, 4],
-        [2, 5],
         [3, 4],
         [3, 5],
         [4, 5],
@@ -94,6 +92,10 @@ export const countKinds = spec<A>({
       return (
         (v.answer > 600 && "답이 큼") ||
         ((v.slip === v.answer || v.slip2 === v.answer) && "오류의 답이 같음") ||
+        // 두 집합의 꼴(0 · 2)에 둔다. X 에서 X 로의 꼴은 1차 검토에서 통과한 세 문항(n=3 · 4 · 5)을 그대로 둔다.
+        (form !== 1 && v.answer === k ** m && "함수 전체를 센 값과 같음") ||
+        (form !== 1 && v.answer === k && "상수함수만 센 값과 같음") ||
+        (form !== 1 && m < 3 && "X 의 원소가 둘") ||
         (v.answer <= 0 && "답이 양수가 아님")
       );
     },

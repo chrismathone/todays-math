@@ -1,21 +1,25 @@
 /**
- * 기본 · 객관식(ㄱㄴㄷ) — 원소가 셋 · 넷인 두 집합 X, Y 와 식 셋. X 에서 Y 로의 일대일대응인 것만 고른다.
+ * 기본 · 객관식(ㄱㄴㄷ) — 원소가 셋 · 넷인 두 집합 X, Y 와 식 셋. X 에서 Y 로의 일대일대응을 나타내는 것만 고른다.
  * 결정적인 판단: X 의 원소마다 함숫값을 구해 «모두 Y 의 원소인가(X 에서 Y 로의 함수)», «서로 다른가(일대일)»,
  * «Y 의 원소를 빠짐없이 쓰는가(치역 = 공역)» 를 본다. X, Y 의 원소의 개수가 같아 둘째와 셋째는 함께 맞거나 함께 틀린다.
- * 거짓 진술은 둘 — 값이 겹치는 식(모두 Y 안), 값은 서로 다르지만 하나가 Y 밖인 식(일대일만 보면 고른다).
+ * 거짓 진술은 둘 — 값이 겹치는 식(모두 Y 안 — 문항마다 하나 이상 둔다: 이 차시의 판단), 값은 서로 다르지만 하나가
+ * Y 밖인 식(일대일만 보면 고른다). Y 안인지만 보면 겹치는 식을 고르게 된다 — 그것이 앞 차시(HC20301)의 판단이다.
  * 참 진술에는 이차식 · 절댓값이 든 식도 넣는다 — «이차함수는 일대일대응이 아니다» 로 외우면 틀린다.
+ * 오답은 잘못 아는 학생이 그 잘못을 세 진술에 모두 적용한 결과이고, 설명은 정답과 다른 진술을 빠짐없이 적는다(`explained`).
  */
 import { need, res } from "../../check";
 import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
-import { boxed } from "../../common1/kit";
 import {
   distinct,
+  explained,
+  explainedFault,
   exprPool,
   listText,
   readList,
-  tableKey,
+  seedOf,
   valueAt,
+  type Student,
 } from "./kit";
 
 const FUNC = "h2-03-01-c1";
@@ -45,27 +49,69 @@ function sortOf(xs: readonly number[], ys: readonly number[], e: string) {
   return sep && inY === vs.length - 1 ? 2 : -1;
 }
 const linear = (e: string) => /^-?\d*x([+-]\d+)?$/.test(e);
-/** 진술 셋의 꼴. 늘 «하나가 Y 밖» 인 진술을 둔다 — 일대일만 보면 그것을 고른다(묶음의 «뺀 판단»). */
+/** 진술 셋의 꼴. 늘 «값이 겹침» 인 진술을 둔다 — Y 안인지만 보면 그것을 고른다(묶음의 «뺀 판단»). */
 const PATTERNS = [
   [0, 1, 2],
   [1, 0, 2],
   [2, 1, 0],
-  [0, 2, 0],
-  [0, 0, 2],
-  [2, 0, 0],
+  [0, 1, 0],
+  [1, 0, 0],
+  [0, 0, 1],
   [2, 0, 1],
   [0, 2, 1],
   [1, 2, 0],
+  [1, 1, 0],
+  [0, 1, 1],
 ];
 const L = ["ㄱ", "ㄴ", "ㄷ"];
-/** 서로 다른 값만 보고(Y 밖을 보지 않고) 고른 답 */
-const onlyOne = (sorts: readonly number[]) =>
-  L.filter((_, i) => sorts[i] === 0 || sorts[i] === 2).join(", ");
+/** 함숫값이 Y 안인지만 보고(겹침을 보지 않고) 고른 답 */
+const onlyInY = (sorts: readonly number[]) =>
+  L.filter((_, i) => sorts[i] === 0 || sorts[i] === 1).join(", ");
 
-function* candidates(): Generator<A> {
+/**
+ * X 마다 후보를 만들어 번갈아 내고, 정답 번호(정답보다 앞에 서는 오답의 수)로도 번갈아 낸다 — 앞의 후보가 한 X 나 한
+ * 번호에 몰리지 않게. 답이 한 글자이면 앞에 설 수 있는 오답이 한 글자짜리뿐이어서 ③ 이 드물다.
+ */
+function candidates(): A[] {
+  const per = SETS.map((xs, k) => [...candidatesOf(xs, k)].slice(0, 120));
+  const mixed: A[] = [];
+  for (let j = 0; j < 120; j++)
+    for (const list of per) if (list[j]) mixed.push(list[j]!);
+  const byMark = new Map<number, A[]>();
+  for (const a of mixed) {
+    const k = markOf(...a);
+    byMark.set(k, [...(byMark.get(k) ?? []), a]);
+  }
+  const lists = [...byMark].sort((p, q) => q[0] - p[0]).map(([, v]) => v);
+  const out: A[] = [];
+  for (let j = 0; out.length < mixed.length; j++)
+    for (const list of lists) if (list[j]) out.push(list[j]!);
+  return out;
+}
+/** 정답이 설 번호(0 부터) — 지면에 나갈 오답 넷 가운데 정답보다 앞에 서는 것의 수 */
+function markOf(
+  xs: readonly number[],
+  ys: readonly number[],
+  es: readonly string[],
+  sorts: readonly number[],
+) {
+  try {
+    const { answer, wrong } = choices(xs, ys, es, sorts);
+    return wrong
+      .slice(0, 4)
+      .filter(
+        ([w]) =>
+          w.length < answer.length ||
+          (w.length === answer.length && w < answer),
+      ).length;
+  } catch {
+    return -1;
+  }
+}
+function* candidatesOf(xs: readonly number[], k: number): Generator<A> {
   const pool = exprPool();
-  let i = 0;
-  for (const xs of SETS)
+  let i = k;
+  {
     for (const r of spread(pool, `h2-0302-fin-${xs}`)) {
       const ys = distinct(vals(xs, r));
       if (ys.length !== xs.length || ys.some((y) => Math.abs(y) > 9)) continue;
@@ -90,8 +136,128 @@ function* candidates(): Generator<A> {
         es.push(pick);
       }
       if (es.length !== 3) continue;
-      yield [xs, ys, es, pattern];
+      yield [[...xs], ys, es, pattern];
     }
+  }
+}
+/**
+ * 겹침 열쇠 — 식이 아니라 함숫값의 열로 견준다. Y 와 세 열을 함께 평행이동(Y 의 최솟값을 0 으로) · 부호(모두 −1 배)로
+ * 맞추고 진술의 차례는 보지 않는다. 참인 것이 둘이면 그 짝만으로도 하나를 더 낸다(거짓 하나만 다른 문항을 같게 본다).
+ */
+function sameKeys(
+  xs: readonly number[],
+  ys: readonly number[],
+  es: readonly string[],
+  sorts: readonly number[],
+) {
+  const seqs = es.map((e) => vals(xs, e));
+  const norm = (sign: number, pick: readonly number[][]) => {
+    const yy = ys.map((y) => sign * y);
+    const lo = Math.min(...yy);
+    const Y = [...yy].map((y) => y - lo).sort((p, q) => p - q);
+    const S = pick.map((s) => s.map((v) => sign * v - lo).join(",")).sort();
+    return `${Y}|${S.join("/")}`;
+  };
+  const best = (pick: readonly number[][]) =>
+    [norm(1, pick), norm(-1, pick)].sort()[0]!;
+  const trues = seqs.filter((_, i) => sorts[i] === 0);
+  return [
+    `h2f2:fin-box:${best(seqs)}`,
+    ...(trues.length === 2 ? [`h2f2:fin-box-true:${best(trues)}`] : []),
+  ];
+}
+/** 정답과 설명된 오답 — 정답 번호는 X · Y · 식으로 돌린다 */
+const choices = (
+  xs: readonly number[],
+  ys: readonly number[],
+  es: readonly string[],
+  sorts: readonly number[],
+) =>
+  explained(
+    sorts.map((k) => k === 0),
+    students(xs, ys, es, sorts),
+    seedOf(`${xs}|${ys}|${es}`),
+  );
+/** 함숫값이 Y 의 원소가 아닌 x */
+const outside = (xs: readonly number[], ys: readonly number[], e: string) =>
+  xs.find((x) => !ys.includes(valueAt(e, x)))!;
+/** 잘못 아는 학생들 — Y 안만 봄 · 서로 다름만 봄 · 식의 꼴로 판단(일차식이면 된다 · 이차식 · 절댓값은 안 된다) */
+function students(
+  xs: readonly number[],
+  ys: readonly number[],
+  es: readonly string[],
+  sorts: readonly number[],
+): Student[] {
+  const inY = (i: number) => sorts[i] !== 2;
+  const sep = (i: number) => sorts[i] !== 1;
+  const add: Record<string, [(i: number) => boolean, (i: number) => string]> = {
+    inY: [
+      inY,
+      () =>
+        "@은 함숫값이 모두 $Y$의 원소인 것만 보고 값이 겹쳐 $Y$의 원소가 다 쓰이지 않는 것을 보지 않아 넣었다.",
+    ],
+    sep: [
+      sep,
+      (i) => {
+        const at = outside(xs, ys, es[i]!);
+        return `@은 함숫값이 서로 다른 것만 보고 $f(${at})=${valueAt(es[i]!, at)}$이 $Y$의 원소가 아님을 보지 않아 넣었다.`;
+      },
+    ],
+    line: [
+      (i) => linear(es[i]!),
+      () => "@은 일차식이어서 일대일대응이라고 보아 넣었다.",
+    ],
+  };
+  const rising = (i: number) => {
+    const vs = vals(xs, es[i]!);
+    return vs.every((v, j) => !j || v > vs[j - 1]!);
+  };
+  const cut: Record<string, [(i: number) => boolean, string]> = {
+    form: [
+      (i) => !linear(es[i]!),
+      "@은 이차식이나 절댓값이 든 식이어서 일대일대응이 아니라고 보아 뺐다.",
+    ],
+    quad: [
+      (i) => /x\^2/.test(es[i]!),
+      "@은 이차식이어서 일대일대응이 아니라고 보아 뺐다.",
+    ],
+    abs: [
+      (i) => es[i]!.includes("|"),
+      "@은 절댓값이 든 식이어서 일대일대응이 아니라고 보아 뺐다.",
+    ],
+    rise: [
+      (i) => !rising(i),
+      "@은 $x$의 값이 커질 때 함숫값이 차례로 커지지 않으므로 일대일대응이 아니라고 보아 뺐다.",
+    ],
+  };
+  const make = (adds: string[], cuts: string[], only = false): Student => ({
+    // only: 식의 꼴만으로 판단한다(일차식이면 넣고 아니면 뺀다)
+    sees: (i) => {
+      if (cuts.some((k) => cut[k]![0](i))) return false;
+      if (only) return linear(es[i]!);
+      return sorts[i] === 0 || adds.some((k) => add[k]![0](i));
+    },
+    because: (i, took) => {
+      if (!took) return cut[cuts.find((k) => cut[k]![0](i))!]![1];
+      const k = only ? "line" : adds.find((a) => add[a]![0](i))!;
+      return add[k]![1](i);
+    },
+  });
+  return [
+    make(["inY"], []),
+    make(["sep"], []),
+    make([], ["quad"]),
+    make([], ["abs"]),
+    make([], ["rise"]),
+    make(["line"], ["form"], true),
+    make(["inY", "sep"], []),
+    make(["inY"], ["quad"]),
+    make(["inY"], ["abs"]),
+    make(["inY"], ["rise"]),
+    make(["sep"], ["quad"]),
+    make(["sep"], ["abs"]),
+    make(["sep"], ["rise"]),
+  ];
 }
 
 function line(xs: readonly number[], e: string) {
@@ -114,26 +280,34 @@ export const finiteBox = spec<A>({
   },
   bundle: "판별(식 · 그래프 · 유한)",
   prompt:
-    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 <보기>의 함수 $f$ 가운데 $X$에서 $Y$로의 일대일대응인 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $f(x)=@$\nㄴ. $f(x)=@$\nㄷ. $f(x)=@$",
+    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 <보기>의 식 가운데 $X$에서 $Y$로의 일대일대응을 나타내는 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $f(x)=@$\nㄴ. $f(x)=@$\nㄷ. $f(x)=@$",
   args: [],
   more: {
     domain:
       "X 는 원소 셋 · 넷인 정수의 집합 여덟, Y 는 한 식의 함숫값의 집합, 식은 일차식 · 이차식 · 절댓값이 든 식",
-    when: "참인 진술이 하나 또는 둘이고, 거짓 진술 가운데 값이 겹치는 식과 값은 서로 다르지만 하나가 Y 밖인 식이 고루 있다. 세 식의 함숫값 표가 서로 다르다.",
-    branch: "참인 진술이 하나 / 둘",
+    when: "참인 진술이 하나 또는 둘이고, 거짓 진술에 값이 겹치는 식이 하나 이상 있다(값은 서로 다르지만 하나가 Y 밖인 식은 더러). 세 식의 함숫값 표가 서로 다르고, 잘못 아는 학생의 판단으로 설명되는 오답이 넷 이상이다.",
+    // 참인 진술이 둘이면 겹치는 식(늘 일차식이 아니다)과 함께 잘못 아는 학생의 판단이 넷으로 갈리지 않아 대개 걸러진다.
+    branch: "참인 식이 이차식 / 절댓값이 든 식 / 참인 진술이 둘",
     load: "함숫값의 절댓값 9 이하",
     each: candidates,
     test: (xs, ys, es) =>
       (es.some((e) => vals(xs, e).some((v) => Math.abs(v) > 9)) &&
         "함숫값이 큼") ||
       (es.filter((e) => sortOf(xs, ys, e) === 0).every(linear) &&
-        "참인 식이 모두 일차식"),
+        "참인 식이 모두 일차식") ||
+      (() => {
+        const { answer, wrong } = choices(
+          xs,
+          ys,
+          es,
+          es.map((e) => sortOf(xs, ys, e)),
+        );
+        return explainedFault(answer, wrong);
+      })(),
     twin: (xs, ys, es) => `${xs}|${ys}|${es}`,
-    same: (xs, _ys, es, sorts) => [
-      `h2f2:fin-box:${sorts}|${tableKey(xs, vals(xs, es[sorts.indexOf(0)]!))}`,
-    ],
+    same: sameKeys,
     count: 10,
-    drop: (_xs, _ys, _es, sorts) => onlyOne(sorts),
+    drop: (_xs, _ys, _es, sorts) => onlyInY(sorts),
     audit: (xs, ys, es, sorts) => {
       for (const [i, e] of es.entries())
         if (sortOf(xs, ys, e) !== sorts[i])
@@ -157,24 +331,14 @@ export const finiteBox = spec<A>({
       const at = xs.find((x) => !ys.includes(valueAt(e, x)))!;
       return `${L[i]}. ${line(xs, e)}이고 $f(${at})=${valueAt(e, at)}$은 $Y$의 원소가 아니므로 $X$에서 $Y$로의 함수가 아니다.`;
     };
-    const reason = (i: number): string => {
-      const e = es[i]!;
-      if (sorts[i] === 0)
-        return `${L[i]}의 함숫값이 $Y$의 원소를 한 번씩 모두 쓰는데 식의 꼴만 보고 일대일대응이 아니라고 보았다.`;
-      if (sorts[i] === 1)
-        return `${L[i]}에서 함숫값이 모두 $Y$의 원소인 것만 보고 값이 겹치는 것을 보지 않았다.`;
-      const at = xs.find((x) => !ys.includes(valueAt(e, x)))!;
-      return `${L[i]}에서 함숫값이 서로 다른 것만 보고 $f(${at})=${valueAt(e, at)}$이 $Y$의 원소가 아님을 보지 않았다.`;
-    };
-    const { answer, wrong } = boxed(
-      sorts.map((k) => k === 0),
-      [reason(0), reason(1), reason(2)],
-    );
+    const { answer, wrong } = choices(xs, ys, es, sorts);
     return {
       branch:
-        sorts.filter((k) => k === 0).length === 1
-          ? "참인 진술이 하나"
-          : "참인 진술이 둘",
+        sorts.filter((k) => k === 0).length !== 1
+          ? "참인 진술이 둘"
+          : es[sorts.indexOf(0)]!.includes("|")
+            ? "참인 식이 절댓값이 든 식"
+            : "참인 식이 이차식",
       slots: [listText(xs), listText(ys), ...es],
       answer,
       steps: [

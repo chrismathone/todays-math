@@ -1,16 +1,26 @@
 /**
- * 기본 · 객관식(ㄱㄴㄷ) — 실수 전체의 집합에서 실수 전체의 집합으로의 함수 셋 가운데 일대일대응인 것만 고른다.
+ * 응용 · 객관식(ㄱㄴㄷ) — 실수 전체의 집합에서 실수 전체의 집합으로의 함수 셋 가운데 일대일대응인 것만 고른다.
  * 결정적인 판단: 일대일대응은 «서로 다른 x 에 서로 다른 값(일대일함수)» 과 «치역 = 공역» 을 함께 따진다.
  * 거짓 진술에는 구간별로 정의된 함수를 늘 하나 이상 넣는다 — 일대일함수이지만 치역에 빈 곳이 있는 것(일대일만 보면
- * 고른다), 치역이 실수 전체이지만 두 식의 값이 겹치는 것(치역만 보면 고른다). 그 밖의 거짓은 이차 · 절댓값 · 상수함수.
+ * 고른다), 치역이 실수 전체이지만 두 식의 값이 겹치는 것(치역만 보면 고른다), 경계의 값은 같지만 두 기울기의 부호가
+ * 다른 것(경계의 이어짐만 보면 고른다). 그 밖의 거짓은 이차 · 절댓값 · 상수함수.
  * 참 진술은 일차함수이거나, 기울기의 부호가 같은 두 일차식이 경계에서 이어진 함수이다(구간별이면 아니라고 외우면 틀린다).
+ * 오답은 잘못 아는 학생이 그 잘못을 세 진술에 모두 적용한 결과이고, 설명은 정답과 다른 진술을 빠짐없이 적는다(`explained`).
  * 발문의 식은 모두 <보기>의 진술이어서, 수를 조금 바꾸어도 꼴이 그대로이면 참 · 거짓이 그대로다(`idle`).
  */
 import { need, res } from "../../check";
 import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
-import { boxed } from "../../common1/kit";
-import { absText, linText, polyText, valueAt } from "./kit";
+import {
+  absText,
+  explained,
+  explainedFault,
+  linText,
+  polyText,
+  seedOf,
+  valueAt,
+  type Student,
+} from "./kit";
 
 const FUNC = "h2-03-01-c1";
 const RANGE = "h2-03-01-c2";
@@ -21,7 +31,7 @@ const pieceText = ([sr, cr, sl, cl, p]: Piece) =>
   `\\begin{cases} ${linText(sr, cr)} & (x\\ge ${p}) \\\\ ${linText(sl, cl)} & (x<${p}) \\end{cases}`;
 /**
  * 진술의 꼴(kind): 0 일차함수 · 1 이어진 구간별 함수(여기까지 참) · 2 빈 곳이 있는 구간별 함수 · 3 값이 겹치는 구간별
- * 함수 · 4 이차함수 · 5 절댓값이 든 함수 · 6 상수함수
+ * 함수 · 4 이차함수 · 5 절댓값이 든 함수 · 6 상수함수 · 7 경계의 값은 같고 기울기의 부호가 다른 구간별 함수
  */
 type Choice = { kind: number; e: string; piece?: Piece; p?: number };
 /** 진술 셋 */
@@ -63,20 +73,23 @@ export function judge(text: string): { one: boolean; onto: boolean } {
 const edge = ([sr, cr, sl, cl, p]: Piece) =>
   [sr * p + cr, sl * p + cl] as const;
 
-/** 진술 셋의 꼴. 참이 하나 또는 둘이고, 거짓에 구간별 함수(2 · 3)가 하나 이상 있다. */
+/**
+ * 진술 셋의 꼴. 참이 하나 또는 둘이고, 거짓에 구간별 함수(2 · 3 · 7)가 하나 이상 있다. 열둘 가운데 여덟에 «경계의 값은
+ * 같고 기울기의 부호가 다른» 함수(7)를 둔다 — 경계의 이어짐만 보고 고르는 학생이 틀리게(열 문항 가운데 넷 이상).
+ */
 const PATTERNS = [
-  [0, 2, 3],
-  [2, 1, 4],
+  [0, 7, 3],
+  [7, 1, 4],
   [3, 5, 1],
-  [1, 0, 2],
-  [2, 3, 0],
-  [6, 1, 3],
+  [1, 0, 7],
+  [2, 7, 0],
+  [6, 1, 7],
   [0, 3, 1],
-  [4, 2, 1],
+  [7, 2, 1],
   [3, 0, 5],
-  [1, 2, 0],
+  [1, 7, 0],
   [2, 6, 1],
-  [5, 0, 3],
+  [7, 0, 3],
 ];
 
 function* candidates(): Generator<A> {
@@ -108,6 +121,24 @@ function* candidates(): Generator<A> {
             const piece: Piece = [sr, cr, sl, cl, p];
             put({ kind, e: pieceText(piece), piece });
           }
+  // 경계의 값은 같고 기울기의 부호가 다른 것(꺾인 그래프) — 치역이 반직선이고 같은 값이 두 번 나온다.
+  for (const p of [-1, 1, 2])
+    for (const [sr, sl] of [
+      [2, -1],
+      [1, -2],
+      [-2, 1],
+      [-1, 2],
+      [3, -1],
+      [-1, 3],
+      [1, -3],
+      [-3, 1],
+    ])
+      for (const cr of [-3, -2, -1, 1, 2, 3]) {
+        const cl = sr * p + cr - sl * p;
+        if (!cl || Math.abs(cl) > 6) continue;
+        const piece: Piece = [sr, cr, sl, cl, p];
+        put({ kind: 7, e: pieceText(piece), piece });
+      }
   for (const a of [1, -1, 2])
     for (const p of [-2, -1, 1, 2])
       for (const q of [-3, -1, 2, 3])
@@ -136,6 +167,14 @@ const L = ["ㄱ", "ㄴ", "ㄷ"];
 function say(c: Choice, i: number): string {
   if (c.kind === 0)
     return `${L[i]}. $f(x)=${c.e}$는 기울기가 $0$이 아닌 일차함수이므로 서로 다른 $x$에 서로 다른 값이 대응하고 치역이 실수 전체이다. 일대일대응이다.`;
+  if (c.kind === 7) {
+    const [sr, cr, sl, cl, p] = c.piece!;
+    const [r0] = edge(c.piece!);
+    // x=p+|sl| 와 x=p−|sr| 에서 값이 같다(두 쪽으로 같은 만큼 오르거나 내린다).
+    const [x1, x2] = [p + Math.abs(sl), p - Math.abs(sr)];
+    const v = sr * x1 + cr;
+    return `${L[i]}. $x\\ge ${p}$에서 $f(x)=${linText(sr, cr)}$, $x<${p}$에서 $f(x)=${linText(sl, cl)}$는 $x=${p}$에서 두 식의 값이 모두 $${r0}$이어서 이어지지만 기울기의 부호가 다르다. $f(${x1})=f(${x2})=${v}$이므로 일대일함수가 아니다.`;
+  }
   if (c.piece) {
     const [sr, cr, sl, cl, p] = c.piece;
     const [r0, l0] = edge(c.piece);
@@ -153,26 +192,79 @@ function say(c: Choice, i: number): string {
   const p = c.p!;
   return `${L[i]}. $f(x)=${c.e}$에서 $f(${p - 1})=f(${p + 1})=${valueAt(c.e, p + 1)}$이므로 서로 다른 두 수에 같은 함숫값이 대응하여 일대일함수가 아니다.`;
 }
-/** 그 진술을 잘못 판단한 까닭 */
-function slip(c: Choice, i: number): string {
-  switch (c.kind) {
-    case 0:
-      return `${L[i]}의 일차함수는 기울기가 $0$이 아니어서 일대일대응인데 이를 빠뜨렸다.`;
-    case 1:
-      return `${L[i]}처럼 구간별로 정의된 함수는 일대일대응이 될 수 없다고 보았다. 두 식의 값이 경계에서 이어진다.`;
-    case 2:
-      return `${L[i]}에서 서로 다른 $x$에 서로 다른 값이 대응하는 것만 보고 치역에 빈 곳이 있음을 보지 않았다.`;
-    case 3:
-      return `${L[i]}에서 치역이 실수 전체인 것만 보고 두 식의 값이 겹치는 것을 보지 않았다.`;
-    default:
-      return `${L[i]}에서 서로 다른 두 수에 같은 함숫값이 대응하는지 확인하지 않았다.`;
-  }
+/** 진술이 감소하는 함수인가(일차함수 · 기울기의 부호가 같은 구간별 함수) */
+const falling = (c: Choice) =>
+  c.piece
+    ? c.piece[0] < 0 && c.piece[2] < 0
+    : c.kind === 0 && valueAt(c.e, 1) < valueAt(c.e, 0);
+const isPiece = (c: Choice) => !!c.piece;
+const truth = (c: Choice) => c.kind <= 1;
+/**
+ * 잘못 아는 학생들 — 잘못 하나 또는 둘을 세 진술에 똑같이 적용한다. 넣는 잘못(일대일만 · 치역만 · 경계의 이어짐만 ·
+ * 함수이면 다)과 빼는 잘못(구간별은 안 된다 · 감소하면 안 된다).
+ */
+function students(cs: readonly Choice[]): Student[] {
+  const oneOnly = (c: Choice) => [0, 1, 2].includes(c.kind);
+  const ontoOnly = (c: Choice) => [0, 1, 3].includes(c.kind);
+  const joinOnly = (c: Choice) =>
+    isPiece(c) ? [1, 7].includes(c.kind) : truth(c);
+  const add: Record<string, [(c: Choice) => boolean, string]> = {
+    one: [
+      oneOnly,
+      "@은 서로 다른 $x$에 서로 다른 값이 대응하는 것만 보고 치역에 빈 곳이 있음을 보지 않아 넣었다.",
+    ],
+    onto: [
+      ontoOnly,
+      "@은 치역이 실수 전체인 것만 보고 같은 함숫값이 두 번 나오는 것을 보지 않아 넣었다.",
+    ],
+    join: [
+      joinOnly,
+      "@은 경계에서 두 식의 값이 같은 것만 보고 두 기울기의 부호가 다른 것을 보지 않아 넣었다.",
+    ],
+    all: [
+      () => true,
+      "@은 $x$마다 함숫값이 하나씩 정해지기만 하면 일대일대응이라고 보아 넣었다.",
+    ],
+  };
+  const cut: Record<string, [(c: Choice) => boolean, string]> = {
+    piece: [
+      isPiece,
+      "@처럼 구간별로 정의된 함수는 일대일대응이 될 수 없다고 보아 뺐다.",
+    ],
+    fall: [falling, "@은 감소하는 함수이므로 일대일대응이 아니라고 보아 뺐다."],
+  };
+  const make = (adds: string[], cuts: string[]): Student => ({
+    sees: (i) => {
+      const c = cs[i]!;
+      if (cuts.some((k) => cut[k]![0](c))) return false;
+      return truth(c) || adds.some((k) => add[k]![0](c));
+    },
+    because: (i, took) => {
+      const c = cs[i]!;
+      if (took) return add[adds.find((k) => add[k]![0](c))!]![1];
+      return cut[cuts.find((k) => cut[k]![0](c))!]![1];
+    },
+  });
+  return [
+    make(["one"], []),
+    make(["onto"], []),
+    make(["join"], []),
+    make([], ["piece"]),
+    make([], ["fall"]),
+    make(["one", "onto"], []),
+    make(["one", "join"], []),
+    make(["onto", "join"], []),
+    make(["one"], ["fall"]),
+    make(["onto"], ["fall"]),
+    make(["join"], ["fall"]),
+    make(["all"], []),
+  ];
 }
 
 export const kindChoice = spec<A>({
   key: "bijection-on-reals-statements",
   format: "객관식",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "실수 전체에서 실수 전체로의 일대일대응인 함수 고르기",
   ability: "understanding",
   plan: "진술마다 서로 다른 x 에 서로 다른 값이 대응하는지와 치역이 실수 전체인지를 함께 따진다.",
@@ -189,12 +281,20 @@ export const kindChoice = spec<A>({
   args: [],
   more: {
     domain:
-      "참은 일차함수 또는 기울기의 부호가 같은 두 일차식이 이어진 구간별 함수, 거짓은 빈 곳 · 겹침이 있는 구간별 함수와 이차함수 · 절댓값 · 상수함수",
-    when: "참인 진술이 하나 또는 둘이고, 거짓 진술에 구간별로 정의된 함수가 하나 이상 있다. 세 식이 서로 다르다.",
+      "참은 일차함수 또는 기울기의 부호가 같은 두 일차식이 이어진 구간별 함수, 거짓은 빈 곳 · 겹침이 있거나 경계의 값은 같지만 기울기의 부호가 다른 구간별 함수와 이차함수 · 절댓값 · 상수함수",
+    when: "참인 진술이 하나 또는 둘이고, 거짓 진술에 구간별로 정의된 함수가 하나 이상 있다. 세 식이 서로 다르고, 잘못 아는 학생의 판단으로 설명되는 오답이 넷 이상이다.",
     branch: "참인 진술이 하나 / 둘",
     load: "식의 계수의 절댓값 6 이하",
     each: candidates,
-    test: (cs) => new Set(cs.map((c) => c.e)).size !== 3 && "같은 식",
+    test: (cs) => {
+      if (new Set(cs.map((c) => c.e)).size !== 3) return "같은 식";
+      const { answer, wrong } = explained(
+        cs.map(truth),
+        students(cs),
+        seedOf(cs.map((c) => c.e).join("|")),
+      );
+      return explainedFault(answer, wrong);
+    },
     twin: (cs) => cs.map((c) => c.e).join("|"),
     // 진술의 꼴과 구간별 함수의 증감 방향이 같으면 수만 바꾼 같은 문항이다.
     same: (cs) => [
@@ -204,24 +304,29 @@ export const kindChoice = spec<A>({
     audit: (cs) => {
       for (const [i, c] of cs.entries()) {
         const j = judge(c.e);
-        const want = c.kind <= 1;
+        const want = truth(c);
         if (j.one && j.onto) {
           if (!want) return `${i + 1}째 진술이 참이 됨`;
         } else if (want) return `${i + 1}째 진술이 거짓이 됨`;
         if (c.kind === 2 && !(j.one && !j.onto))
           return "빈 곳이 있는 진술이 아님";
         if (c.kind === 3 && !(j.onto && !j.one)) return "겹치는 진술이 아님";
+        if (c.kind === 7) {
+          const [r0, l0] = edge(c.piece!);
+          if (r0 !== l0 || c.piece![0] * c.piece![2] >= 0)
+            return "꺾인 진술이 아님";
+        }
       }
       return false;
     },
   },
   make(cs) {
-    const ok = cs.map((c) => c.kind <= 1);
-    const { answer, wrong } = boxed(ok, [
-      slip(cs[0]!, 0),
-      slip(cs[1]!, 1),
-      slip(cs[2]!, 2),
-    ]);
+    const ok = cs.map(truth);
+    const { answer, wrong } = explained(
+      ok,
+      students(cs),
+      seedOf(cs.map((c) => c.e).join("|")),
+    );
     return {
       branch:
         ok.filter(Boolean).length === 1 ? "참인 진술이 하나" : "참인 진술이 둘",

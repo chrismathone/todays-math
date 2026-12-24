@@ -67,3 +67,93 @@ export function monotone(f: (x: number) => number, lo: number, hi: number) {
 /** 정수 범위 lo ~ hi 의 정수 */
 export const ints = (lo: number, hi: number) =>
   Array.from({ length: Math.max(0, hi - lo + 1) }, (_, i) => lo + i);
+
+const LETTERS = ["ㄱ", "ㄴ", "ㄷ"];
+/**
+ * <보기> 고르기에서 잘못 아는 학생 하나 — 그 잘못을 세 진술에 똑같이 적용해 판단한다.
+ * `because(i, took)` 는 i 째 진술을 잘못 넣은(took) · 잘못 뺀 까닭이고, 진술의 이름 자리는 «@» 로 둔다
+ * (까닭이 같은 진술은 «ㄱ, ㄷ» 으로 묶어 한 문장으로 쓴다).
+ */
+export type Student = {
+  sees: (i: number) => boolean;
+  because: (i: number, took: boolean) => string;
+};
+/**
+ * <보기> 고르기의 정답과 오답. 오답은 학생마다 «그 잘못을 세 진술에 모두 적용한 결과» 이고, 설명은 정답과 다른 진술
+ * 하나하나를 왜 넣었는지 · 왜 뺐는지 빠짐없이 적는다 — 그래서 적힌 실수를 모두 넣어 판단하면 그 보기가 나온다.
+ * 앞의 학생이 먼저이고, 같은 보기 · 빈 보기는 건너뛴다.
+ */
+export function explained(
+  ok: readonly boolean[],
+  students: readonly Student[],
+  seed?: number,
+) {
+  const answer = LETTERS.filter((_, i) => ok[i]).join(", ");
+  if (!answer) throw Error("옳은 것이 없습니다.");
+  const seen = new Set([answer]);
+  const wrong: [string, string][] = [];
+  for (const s of students) {
+    const picked = [0, 1, 2].filter((i) => s.sees(i));
+    const text = picked.map((i) => LETTERS[i]).join(", ");
+    if (!picked.length || seen.has(text)) continue;
+    seen.add(text);
+    const groups = new Map<string, number[]>();
+    for (const i of [0, 1, 2].filter((j) => s.sees(j) !== ok[j])) {
+      const why = s.because(i, s.sees(i));
+      groups.set(why, [...(groups.get(why) ?? []), i]);
+    }
+    const why = [...groups]
+      .map(([w, is]) => w.replace("@", is.map((i) => LETTERS[i]).join(", ")))
+      .join(" ");
+    wrong.push([text, why]);
+  }
+  return {
+    answer,
+    wrong: seed === undefined ? wrong : placeAnswer(answer, wrong, seed),
+  };
+}
+/**
+ * 지면에 나갈 오답 넷을 고른다 — <보기> 고르기의 보기는 «글자 수 → 글자 차례» 로 놓이므로(`family.ts` 의 arrange),
+ * 정답보다 앞에 설 오답의 수를 문항마다(seed) 정해 정답 번호가 한쪽에 몰리지 않게 한다. 고른 넷을 앞에, 나머지를 뒤에 둔다.
+ */
+export function placeAnswer<W extends readonly [string, string]>(
+  answer: string,
+  wrong: readonly W[],
+  seed: number,
+): W[] {
+  const before = (w: string) =>
+    w.length < answer.length || (w.length === answer.length && w < answer);
+  const ahead = wrong.filter(([w]) => before(w));
+  const behind = wrong.filter(([w]) => !before(w));
+  const want = ((seed % 5) + 5) % 5;
+  const take = Math.min(Math.max(want, 4 - behind.length), ahead.length, 4);
+  const chosen = [...ahead.slice(0, take), ...behind.slice(0, 4 - take)];
+  return [...chosen, ...wrong.filter((w) => !chosen.includes(w))];
+}
+/** 글의 씨앗(정답 번호를 돌리는 데 쓴다) */
+export const seedOf = (text: string) =>
+  [...text].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 100003, 7);
+/**
+ * 오답 설명의 검사 —보기와 정답의 차이에 든 ㄱ, ㄴ, ㄷ 이 설명에 모두 나오는가, 설명에 «넣었다» · «뺐다» 가 차이와 맞는가.
+ * 처음 넷(지면에 나가는 것)만 본다.
+ */
+export function explainedFault(
+  answer: string,
+  wrong: readonly (readonly [string, string])[],
+) {
+  if (wrong.length < 4) return "설명할 수 있는 오답이 넷 미만";
+  const has = (t: string) => new Set(t.split(", "));
+  const right = has(answer);
+  for (const [w, why] of wrong.slice(0, 4)) {
+    const mine = has(w);
+    for (const l of LETTERS) {
+      if (mine.has(l) === right.has(l)) continue;
+      if (!why.includes(l)) return `${w} 의 설명에 ${l} 이 없음`;
+    }
+    if ([...mine].some((l) => !right.has(l)) && !why.includes("넣었다"))
+      return `${w} 의 설명에 넣은 까닭이 없음`;
+    if ([...right].some((l) => !mine.has(l)) && !why.includes("뺐다"))
+      return `${w} 의 설명에 뺀 까닭이 없음`;
+  }
+  return false;
+}
