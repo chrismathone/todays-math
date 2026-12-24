@@ -7,8 +7,9 @@
 
 | 차시 | 공개 | 늘린 것 | 그 가운데 새 구조 | 합 |
 |---|---:|---:|---:|---:|
-| HC10215 삼차 · 사차방정식(2) | 150 | 143 | 53 (11유형) | 293 |
+| HC10215 삼차 · 사차방정식(2) | 150 | 142 | 53 (11유형) | 292 |
 | HC10218 허근 ω의 성질 | 150 | 158 | 28 (6유형) | 308 |
+| HC10225 절댓값을 포함한 일차부등식 | 150 | 160 | 30 (6유형) | 310 |
 
 목표(칸 평균 37~38)는 상한으로 읽었다. 두 차시 모두 평균 20 안팎에서 멈췄다 — 같은 판단을 다섯 넘게 늘리지 않고,
 새 구조는 «주어진 것 → 묻는 것»이 공개한 유형과 다른 것만 들였다(아래 «못 한 것»).
@@ -53,8 +54,9 @@
 | smallest-integer-for-no-real-root-of-common-part-quartic | 심화중 객관식 | 5 |
 | smallest-integer-for-no-real-root-of-symmetric-quartic | 심화중 단답형 | 5 |
 
-늘린 공개 유형(`common1/x15.ts`, 22유형 90문항): 대부분 5, 다음은 적다 —
-imaginary-part-of-root-by-square-difference 1 · real-root-sum-of-symmetric-quartic 1 ·
+늘린 공개 유형(`common1/x15.ts`, 21유형 89문항 — 처음 보고의 «22유형 90문항 · 늘린 것 143»은 늘리지 않기로 한
+imaginary-part-of-root-by-square-difference 를 1로 잘못 센 것이다. 칸 표와 시험의 `CELLS` 는 처음부터 292였다): 대부분 5,
+다음은 적다 — real-root-sum-of-symmetric-quartic 1 ·
 coefficient-total-when-real-root-equals-linear-coefficient 1 · coefficient-when-cube-of-imaginary-root-is-real 1 ·
 largest-integer-for-four-distinct-real-roots-of-symmetric-quartic 1 (정답 자리 · 갈래 절반 · 공개 검산 속도).
 
@@ -85,6 +87,54 @@ largest-integer-for-four-distinct-real-roots-of-symmetric-quartic 1 (정답 자�
 수가 묶여 있음) · sum-of-two-powers-for-cube-root-of-minus-one(값 다섯 가지뿐 · 같은 답 상한) ·
 sum-of-powers-and-conjugate-powers-for-minus-one(공개 판이 한 갈래를 이미 절반까지 씀) ·
 sum-of-even-powers-of-one-minus-root-and-conjugate(갈래 절반 · 지수 9 이상은 답이 수만 단위).
+
+## HC10225 — 절댓값을 포함한 일차부등식 (2차 지시)
+
+공개 150 + 늘린 160 = **310**. 시작 전 `c238a81d6`(두 차시의 통과본)과 `origin/chrismathone/bank-high-common1-base-20261224`
+를 합쳤다(`776772998` · `348130685`). HC10230 은 저작 중이라 합치지 않았다.
+
+| 칸 | 객관식 | 단답형 | 서술형 |
+|---|---:|---:|---:|
+| 기본 | 20 | 25 | 20 |
+| 응용 | 25 | 20 | 15 |
+| 심화하 | 25 | 20 | 15 |
+| 심화중 | 20 | 30 | 20 |
+| 심화상 | 15 | 20 | 20 |
+
+새 구조(`common1/x25extra.ts`, 6유형 30문항):
+
+| 유형 | 칸 | 수 | 판단 |
+|---|---|---:|---|
+| nearer-point-extreme-integer | 기본 단답형 | 5 | 절댓값 둘 — \|x−a\| ≷ \|x−b\| 를 가운데 점으로 읽고 끝 정수(최댓값/최솟값) |
+| two-abs-sum-under-line-integer-count | 응용 단답형 | 5 | 절댓값 둘의 합 ≷ 일차식 — 세 범위로 나누어 정수의 개수 |
+| two-rods-tolerance-natural-sum | 응용 객관식 | 5 | 활용 — 두 오차 조건의 공통부분 · 분수인 끝에서 자연수 |
+| letter-coefficient-integer-count-sum | 심화하 객관식 | 5 | 계수가 문자 — a 가 커질수록 줄어드는 범위에서 개수가 N 인 a 를 모두 |
+| two-abs-point-letter-integer-count | 심화중 단답형 | 5 | 점이 문자인 거리의 합 — 해가 있을 조건 · 끝이 정수인가로 개수가 갈림 |
+| weighted-abs-endpoint-sum | 심화중 단답형 | 5 | 해의 끝점 — 무게가 다른 거리의 합, 세 범위의 해를 합쳐 α+β |
+
+늘린 공개 유형(`common1/x25.ts`, 26유형 130문항): 모두 5. 배수 · 부호(x↦−x) · 정수 평행이동으로 같아지는 조건은
+`twin` 열쇠(`lineKey` 등)로 한 문항으로 보고, 공개 다섯의 열쇠와 같은 것도 고르지 않는다.
+
+- 오답 설명 · 채점 기준 오류: 공개 판의 시험과 같은 `wrongFault` · `errorFault` 를 늘린 조건마다 `More.audit` 로 건다
+  (`x25extra.ts` `audited`). 공개 `make` 는 그대로인데 늘린 조건에서만 어긋난 둘을 이것으로 걸렀다 — abs-direct-integer-sum
+  의 오답 범위에 정수가 하나뿐이라 «합»에 계산이 보이지 않던 것, abs-difference-solution 의 «일정한 범위가 모두 해» 오답.
+- 발문의 수가 답에 닿는가(공용 변조 시험): 처음 판에서 9문항이 걸렸다 — 수 하나를 바꿔도 답과 중간값이 같았다.
+  - 공개 유형 셋(abs-direct-integer-sum: |2x−8|<9 와 |2x−9|<9 의 정수의 합이 둘 다 36 · abs-against-linear-least-integer ·
+    weighted-abs-unique-solution: 최솟점이 0 이라 다른 점의 부호를 바꿔도 같음)은 같은 변조를 `audit` 에서 미리 건다
+    (`unmoved` — 공개 판이 «답에 닿지 않는 자리»로 밝힌 `idle` 칸은 뺀다).
+  - 새 구조 둘은 조건을 좁혔다: nearer-point 는 가운데가 정수인 두 점만(가운데가 −13/2 이면 한 점을 1 옮겨도 끝 정수가
+    −7 로 같다), point-letter 는 <이면 N=c−1, ≤이면 N=c 만(그 밖의 짝은 c 를 1 늘려도 같은 a 들이 남는다).
+    두 유형 모두 갈래를 «등호 × 최댓값/최솟값», «등호 × a 의 홀짝»으로 다시 나눴다.
+- 새 구조 객관식 두 유형의 오답은 시험이 정수를 하나하나 세어(다른 길로) 다시 계산해 보기와 견준다. 정답도 같은 길로 본다.
+- 이차부등식의 결과(HC10226)와 HC10228~32 의 도구는 풀이 · 오답 · 채점 기준에 쓰지 않았다(가까운 점은 제곱하지 않고
+  가운데 점으로 읽는다).
+- 늘리지 않은 공개 유형 넷: weighted-abs-length-k(공개 검산이 k 를 240번 풀어 문항마다 약 3초 — 공용 변조 시험이
+  차시 상한 20초를 넘긴다. 심화상 객관식이 그래서 15) · `x25.ts` 머리 주석의 셋 — distance-sum-always-letter(남는 것이 (등호, k) 뿐) ·
+  distance-ratio-integers · temperature-tolerance(공개 발문 틀의 `\mathrm{P}(x)` · `{}^{\circ}` 가 확장 판 기계 표기
+  검사에 걸리고, 발문 틀은 고치지 않는다).
+- 서술형(늘린 8유형)의 채점 기준은 공개 `make` 의 것이다. 유형마다 한 문항씩 읽어 대안이 다음 기준에서도 점수를
+  받는지 보았고, 대안이 그 기준 안에서 끝나(수직선 거리로 읽기 · 하나씩 넣어 보기 등) 다음 기준의 중간값이 그대로
+  나오므로 고칠 것을 찾지 못했다.
 
 ## 검사
 

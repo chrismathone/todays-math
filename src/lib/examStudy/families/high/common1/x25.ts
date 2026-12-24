@@ -1,0 +1,424 @@
+/**
+ * HC10225 절댓값을 포함한 일차부등식 — 확장 판 (공통수학1 3만 문항 계획 3절).
+ *
+ * 공개한 `inequalities/i25.ts`는 고치지 않는다. HC10215 · HC10218 확장 판과 같은 방법을 쓴다.
+ * - 판단이 같은 묶음(유형)은 늘린 것 다섯까지. 갈래 이름은 공개한 `make`의 것을 그대로 쓴다(공개 포함 절반 · 같은 답
+ *   삼분의 일은 `pickMore`가 지킨다).
+ * - 배수 · 부호(x를 -x로) · 평행이동(x를 x+t로, t는 정수)으로 같아지는 두 조건은 한 문항으로 본다(`twin`). 공개한
+ *   다섯 문항의 열쇠와 같은 것도 고르지 않는다. 정수해를 세는 유형도 정수만큼 옮기면 판단이 같으므로 같은 열쇠이다.
+ * - 객관식의 정답 자리는 공개한 `make`의 마지막 칸(`under`)으로 정한다. 그 자리에 놓을 수 없으면 `make`가 던져
+ *   후보가 빠진다.
+ * - 이차부등식의 결과(HC10226)와 해의 조건 · 제한된 범위 · 연립이차부등식 · 근의 위치(HC10228~HC10232)는 쓰지 않는다 —
+ *   공개한 `make`의 풀이 · 오답 · 채점 기준이 이미 그것들을 쓰지 않으므로, 조건만 바꾼다.
+ *
+ * 늘리지 않는 유형과 까닭은 아래 `x25` 머리에 적는다.
+ */
+import { more, type HighExpansion } from "../spec";
+import { grid, nonzero, span, spread } from "./grid";
+import { inequalityLessons } from "./inequalities";
+import { audited, x25Extra } from "./x25extra";
+
+const I25 = inequalityLessons.find((l) => l.lesson === "HC10225")!;
+const PUB = new Map(I25.specs.map((s) => [s.key, s]));
+/** 앞에서 n개(후보가 많으면 고르는 단계가 모두 만들어 보느라 느리다) */
+const few = <T>(list: readonly T[], n = 300) => list.slice(0, n);
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+const mod = (a: number, m: number) => ((a % m) + m) % m;
+const PLACES = span(0, 4);
+const INSIDE = ["<", "\\le"] as const;
+const OUTSIDE = [">", "\\ge"] as const;
+const ALL = ["<", "\\le", ">", "\\ge"] as const;
+
+/**
+ * |px+q| ? k 의 열쇠: 배수(세 수의 최대공약수)를 지우고, x를 -x로 바꾸면 p의 부호가, 정수 t만큼 옮기면 q가 p의
+ * 배수만큼 바뀐다 — 남는 것은 p, q를 p로 나눈 나머지(또는 그 부호를 바꾼 것), k이다.
+ */
+function lineKey(p: number, q: number, k: number) {
+  const g = gcd(gcd(Math.abs(p), Math.abs(q)), Math.abs(k)) || 1;
+  const [P, Q, K] = [Math.abs(p) / g, (Math.sign(p) * q) / g, k / g];
+  const r = mod(Q, P);
+  return `${P}|${Math.min(r, mod(-r, P))}|${K}`;
+}
+
+/*
+ * 늘리지 않는 유형과 까닭:
+ * - distance-sum-always-letter: 답(a의 범위)은 «|a-b|와 k의 비교» 하나로 정해져, 두 점 b를 옮긴 것은 평행이동이고
+ *   남는 것은 (등호, k)뿐이다. 공개한 다섯이 이미 그 짝을 쓰고, 남은 k는 수만 바꾼 것이다.
+ * - distance-ratio-integers · temperature-tolerance: 공개한 발문 틀의 표기(«점 $\mathrm{P}(x)$», 온도 단위
+ *   «$C\,{}^{\circ}\mathrm{C}$»)가 확장 판의 기계 표기 검사(문자 하나에 괄호 · 빈 묶음)에 걸린다. 발문 틀은 공개한
+ *   판의 것이라 고치지 않으므로 늘리지 않는다. 거리의 비 · 활용은 새 구조(`x25extra.ts`)에서 다른 표기로 다룬다.
+ */
+export const x25: HighExpansion = {
+  lesson: "HC10225",
+  more: {
+    /* ── 기본 ── */
+    "abs-direct-solve": more<[number, number, string, number]>({
+      domain: "x의 계수 p는 -4~5(0 제외), 상수항 q는 ±1~9, 비교하는 수 k는 1~12, 부등호 넷",
+      when: "k가 양수여야 절댓값의 뜻으로 바로 벗긴다.",
+      branch: "절댓값이 작다 / 크다",
+      load: "끝점의 분모 5 이하",
+      each: () => few(spread(grid([-4, -3, -2, -1, 1, 2, 3, 4, 5], nonzero(9), ALL, span(1, 12)), "x25-direct")),
+      twin: (p, q, rel, k) => `${lineKey(p, q, k)}|${rel}`,
+      count: 5,
+    }),
+    "abs-direct-integer-sum": more<[number, number, string, number, number]>({
+      domain: "p는 1~5, q는 ±1~9, k는 2~12, 부등호 <, ≤, 정답 자리 0~4",
+      when: "해가 유한한 범위라 정수를 모두 더할 수 있다.",
+      branch: "끝점 포함 / 제외",
+      load: "정수 열둘 이하",
+      each: () => few(spread(grid(span(1, 5), nonzero(9), INSIDE, span(2, 12), PLACES), "x25-direct-sum"), 400),
+      test: (p, _q, _rel, k) => (2 * k) / p > 12 && "정수가 많음",
+      twin: (p, q, rel, k) => `${lineKey(p, q, k)}|${rel}`,
+      count: 5,
+    }),
+    "distance-integer-count": more<[number, number, number]>({
+      domain: "가운데 a는 -9~9, 거리 b는 2~15, 등호 있음 · 없음",
+      when: "b가 양수이다. 정수의 개수는 a를 옮겨도 같다.",
+      branch: "끝점 포함 / 제외",
+      load: "개수 31 이하",
+      each: () => spread(grid(span(-9, 9), span(2, 15), [0, 1]), "x25-distance"),
+      twin: (_a, b, form) => `${b}|${form}`,
+      count: 5,
+    }),
+    "abs-against-linear-least-integer": more<[number, number, string, number, number]>({
+      domain: "p는 1~4, q는 ±1~8, 오른쪽 일차식의 기울기 m은 1~3, 상수 c는 -3~10, 부등호 <, ≤",
+      when: "해가 아래로 막힌 한 범위이다(공개한 `make`가 확인한다).",
+      branch: "양쪽이 막힌 해 / 한쪽이 열린 해",
+      load: "끝점의 분모 7 이하",
+      each: () => few(spread(grid(span(1, 4), nonzero(8), INSIDE, span(1, 3), span(-3, 10)), "x25-least")),
+      twin: (p, q, rel, m, c) => {
+        const t = Math.floor(q / p);
+        return `${p}|${m}|${q - p * t}|${c - m * t}|${rel}`;
+      },
+      count: 5,
+    }),
+    "two-abs-sum-cases": more<[number, number, string, number]>({
+      domain: "두 점 a<b는 -6~8, 합과 비교하는 수 c는 b-a+1~14, 부등호 넷",
+      when: "c가 두 점 사이의 거리보다 커야 가운데 범위 밖에도 해가 있다.",
+      branch: "합이 작다 / 크다",
+      load: "끝점의 분모 2",
+      each: () =>
+        spread(
+          grid(span(-6, 8), span(-6, 8), ALL, span(2, 14)).filter(([a, b, , c]) => a < b && c > b - a),
+          "x25-two-abs",
+        ),
+      twin: (a, b, rel, c) => `${b - a}|${c}|${rel}`,
+      count: 5,
+    }),
+    "abs-between-two-bounds": more<[number, number, number, string, number, string]>({
+      domain: "p는 1~3, q는 ±1~6, 아래 수 m은 1~5, 위 수 M은 m+2~m+8, 두 부등호",
+      when: "m<M이고 둘 다 양수이다.",
+      branch: "아래 수 제외 / 포함",
+      load: "정수 스물 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(1, 3), nonzero(6), span(1, 5), INSIDE, span(3, 13), INSIDE).filter(
+              ([p, , m, , M]) => M - m >= 2 && M - m <= 8 && (2 * M) / p <= 20,
+            ),
+            "x25-between",
+          ),
+        ),
+      twin: (p, q, m, r1, M, r2) => `${lineKey(p, q, gcd(m, M) || 1)}|${m}|${M}|${r1}|${r2}`,
+      count: 5,
+    }),
+
+    /* ── 응용 ── */
+    "abs-difference-solution": more<[number, number, string, number]>({
+      domain: "두 점 a, b는 -6~6, 차와 비교하는 수 c는 ±1~6, 부등호 넷",
+      when: "|c|가 두 점 사이의 거리보다 작아야 해가 한쪽으로 열린 범위이다.",
+      branch: "오른쪽으로 열린 해 / 왼쪽으로 열린 해",
+      load: "끝점의 분모 2",
+      each: () =>
+        few(
+          spread(
+            grid(span(-6, 6), span(-6, 6), ALL, nonzero(6)).filter(([a, b, , c]) => a !== b && Math.abs(c) < Math.abs(a - b)),
+            "x25-difference",
+          ),
+        ),
+      twin: (a, b, rel, c) => `${b - a}|${c}|${rel}`,
+      count: 5,
+    }),
+    "abs-constants-from-solution": more<[number, number, number, number, number]>({
+      domain: "x의 계수 p는 2~6, 상수 a는 ±1~12, b는 1~9, 등호 있음 · 없음, 정답 자리 0~4",
+      when: "b가 양수이다.",
+      branch: "끝점 포함 / 제외",
+      load: "ab의 절댓값 100 이하",
+      each: () => few(spread(grid(span(2, 6), [0, 1], nonzero(12), span(1, 9), PLACES), "x25-constants"), 400),
+      test: (_p, _f, a, b) => Math.abs(a * b) > 100 && "ab가 큼",
+      twin: (p, form, a, b) => `${p}|${form}|${Math.min(mod(a, p), mod(-a, p))}|${b}`,
+      count: 5,
+    }),
+    "abs-system-integer-count": more<[number, number, string, number, number, number, string, number]>({
+      domain: "첫째 |p₁x+q₁|<k₁(p₁ 1~3, k₁ 3~14), 둘째 |p₂x+q₂|>k₂(p₂ 1~3, k₂ 1~7), 상수항 ±1~8",
+      when: "둘째 부등식이 첫째의 해에서 정수를 덜어 낸다(공개한 `make`가 정수가 남는지 본다).",
+      branch: "두 조각 / 한 조각",
+      load: "정수 스물 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(1, 3), nonzero(8), INSIDE, span(3, 14), span(1, 3), nonzero(8), OUTSIDE, span(1, 7)).filter(
+              ([p1, , , k1, p2, , , k2]) => (2 * k1) / p1 <= 20 && k2 / p2 < k1 / p1,
+            ),
+            "x25-system",
+          ),
+          500,
+        ),
+      twin: (p1, q1, r1, k1, p2, q2, r2, k2) => {
+        const t = Math.floor(q1 / p1);
+        return [p1, q1 - p1 * t, r1, k1, p2, q2 - p2 * t, r2, k2].join("|");
+      },
+      count: 5,
+    }),
+    "abs-overlap-letter-range": more<[number, number, string, number, string, number]>({
+      domain: "p는 1~3, q는 ±1~9, k는 2~10, 둘째 부등식의 반지름 d는 1~4, 두 부등호",
+      when: "첫째 부등식의 해가 비지 않는다.",
+      branch: "끝점 포함 / 제외",
+      load: "끝점의 분모 3 이하",
+      each: () => few(spread(grid(span(1, 3), nonzero(9), INSIDE, span(2, 10), INSIDE, span(1, 4)), "x25-overlap")),
+      twin: (p, q, r1, k, r2, d) => `${lineKey(p, q, k)}|${r1}|${r2}|${d}`,
+      count: 5,
+    }),
+
+    /* ── 심화하 ── */
+    "nested-abs-integer-count": more<[number, number, string, number, number]>({
+      domain: "a는 1~9, b는 1~8, c는 1~b, 부등호 <, ≤, 정답 자리 0~4",
+      when: "c≤b여야 안쪽 절댓값의 아래 조건이 생긴다. 자연수만 세므로 a를 옮기면 답이 바뀐다.",
+      branch: "두 조각 / 한 점을 뺀 범위",
+      load: "자연수 스물 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(1, 9), span(1, 8), INSIDE, span(1, 8), PLACES).filter(([, b, , c]) => c <= b),
+            "x25-nested",
+          ),
+          400,
+        ),
+      twin: (a, b, rel, c) => `${a}|${b}|${rel}|${c}`,
+      count: 5,
+    }),
+    "abs-count-to-k-range": more<[number, number, string, number]>({
+      domain: "p는 1~4, q는 ±1~9, 부등호 <, ≤, 정수의 개수 N은 2~9",
+      when: "개수가 N에서 N+1로 바뀌는 k가 N-1에서 N으로 바뀌는 k보다 커야 한다(공개한 `make`가 본다).",
+      branch: "등호 포함 / 제외",
+      load: "k의 분모 1",
+      each: () => few(spread(grid(span(1, 4), nonzero(9), INSIDE, span(2, 9)), "x25-count-k")),
+      twin: (p, q, rel, N) => `${lineKey(p, q, 1)}|${rel}|${N}`,
+      count: 5,
+    }),
+    "three-abs-integer-count": more<[number, number, number, string, number]>({
+      domain: "세 점 z₁<z₂<z₃는 -4~6, 부등호 <, ≤, 합과 비교하는 수 m은 가장 작은 합+1~가장 작은 합+12",
+      when: "m이 세 거리의 합의 가장 작은 값보다 커야 해가 있다.",
+      branch: "끝점 포함 / 제외",
+      load: "정수 스물 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(-4, 6), span(-4, 6), span(-4, 6), INSIDE, span(4, 20)).filter(
+              ([a, b, c, , m]) => a < b && b < c && m > c - a && m <= c - a + 12,
+            ),
+            "x25-three",
+          ),
+        ),
+      twin: (a, b, c, rel, m) => [[b - a, c - b].join(","), [c - b, b - a].join(",")].sort()[0] + `|${rel}|${m}`,
+      count: 5,
+    }),
+    "abs-letter-coefficient-from-solution": more<[number, string, number, number]>({
+      domain: "상수항 m은 ±1~6, 부등호 <, ≤, 정할 두 수 a는 ±1~6, b는 2~9",
+      when: "해의 가운데가 0이 아니어야 a가 정해진다(공개한 `make`가 본다).",
+      branch: "끝점 포함 / 제외",
+      load: "끝점의 분모 6 이하",
+      each: () => few(spread(grid(nonzero(6), INSIDE, nonzero(6), span(2, 9)), "x25-letter-coef")),
+      twin: (m, rel, a, b) => {
+        // |ax+m|<b 를 -1배 하면 |-ax-m|<b — 부호만 바뀐 같은 문항
+        const s = Math.sign(a);
+        return `${s * a}|${s * m}|${rel}|${b}`;
+      },
+      count: 5,
+    }),
+    "budget-tolerance-naturals": more<[number, number, number, number, number, number]>({
+      domain: "한 개 값 p는 500~2000(100 간격), 배송비 c는 2000~5000, 기준 B는 p의 배수, 허용 차 t, 기준 금액 S는 p의 배수",
+      when: "배송비를 낼 때와 내지 않을 때 모두 자연수 x가 있다(공개한 `make`가 본다).",
+      branch: "끝점 포함 / 제외",
+      load: "자연수 x 스물 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(5, 20), span(4, 10), span(8, 16), span(2, 6), span(6, 14), [0, 1])
+              .map(([p, c, B, t, S, f]) => [p * 100, c * 500, B * p * 100, (t * p * 100) / 2, S * p * 100, f] as [number, number, number, number, number, number])
+              .filter(([p, c, B, , S]) => S < B && c < B - S + p * 4),
+            "x25-budget",
+          ),
+          500,
+        ),
+      twin: (p, c, B, t, S, form) => [c / p, B / p, t / p, S / p, form].join("|"),
+      count: 5,
+    }),
+
+    /* ── 심화중 ── */
+    "abs-containment-integer-a": more<[number, number, string, number, string, number, number]>({
+      domain: "바깥 |px+q|<k(p 1~3, q ±1~6, k 4~12), 안쪽 |x-a|<d(d 1~3), 정답 자리 0~4",
+      when: "정수 a가 둘 이상이다(공개한 `make`가 본다).",
+      branch: "끝점의 등호 조합(공개한 갈래)",
+      load: "정수 a 열 이하",
+      each: () =>
+        few(
+          spread(grid(span(1, 3), nonzero(6), INSIDE, span(4, 12), INSIDE, span(1, 3), PLACES), "x25-contain"),
+          500,
+        ),
+      twin: (p, q, r1, k, r2, d) => `${lineKey(p, q, k)}|${r1}|${r2}|${d}`,
+      count: 5,
+    }),
+    "sum-abs-count-k-values": more<[number, number, string, number, number]>({
+      domain: "두 점 a<0<b(a -4~-1, b 1~7), 부등호 <, ≤, 자연수의 개수 N은 2~9, 정답 자리 0~4",
+      when: "자연수만 세므로 두 점을 옮기면 답이 바뀐다.",
+      branch: "끝점 포함 / 제외",
+      load: "k 서른 이하",
+      each: () => few(spread(grid(span(-4, -1), span(1, 7), INSIDE, span(2, 9), PLACES), "x25-sum-k"), 400),
+      twin: (a, b, rel, N) => `${a}|${b}|${rel}|${N}`,
+      count: 5,
+    }),
+    "weighted-abs-integer-sum": more<[number, number, number, string, number, number, string, number]>({
+      domain: "첫째 |x+q|+r|x|의 꼴(p 2~3, q ±1~9, r ±1~4), 위 수 m 8~16, 둘째 |x+s|>d(s ±1~2, d 1~2)",
+      when: "둘째 해가 두 조각이고 정수를 덜어 낸다(공개한 `make`가 본다).",
+      branch: "끝점 포함 / 제외",
+      load: "정수 스물 이하",
+      each: () =>
+        few(
+          spread(grid(span(2, 3), nonzero(9), nonzero(4), INSIDE, span(8, 16), [-2, -1, 1, 2], OUTSIDE, span(1, 2)), "x25-weighted-sum"),
+          500,
+        ),
+      twin: (...a) => a.join("|"),
+      count: 5,
+    }),
+    "weighted-abs-unique-solution": more<[number, number, number, number, number, number]>({
+      domain: "세 항 w₁|x-a|+w₂|x-b|+w₃|x-c|(무게 1~3, 점 -6~6)",
+      when: "가장 작은 값이 한 점에서만 나오고 그 값이 정수이다(공개한 `make`가 본다).",
+      branch: "가운데 점 / 끝 점",
+      load: "k 서른 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(1, 3), span(-6, 6), span(1, 3), span(-6, 6), span(1, 3), span(-6, 6)).filter(
+              ([, a, , b, , c]) => a < b && b < c,
+            ),
+            "x25-unique",
+          ),
+          500,
+        ),
+      twin: (w1, a, w2, b, w3, c) => `${w1},${b - a},${w2},${c - b},${w3}`,
+      count: 5,
+    }),
+    "abs-system-letter-integer-count": more<[number, number, string, number, string, number]>({
+      domain: "p는 1~3, q는 ±1~6, k는 3~12, 둘째 부등호 넷, 남길 정수의 개수 N은 1~6",
+      when: "첫째 해의 정수가 N보다 많다(공개한 `make`가 본다).",
+      branch: "위에서부터 남김 / 아래에서부터 남김",
+      load: "정수 스물 이하",
+      each: () => few(spread(grid(span(1, 3), nonzero(6), INSIDE, span(3, 12), ALL, span(1, 6)), "x25-letter-count")),
+      twin: (p, q, r1, k, r2, N) => `${lineKey(p, q, k)}|${r1}|${r2}|${N}`,
+      count: 5,
+    }),
+    "bus-stop-two-distances": more<[number, number, number]>({
+      domain: "학교의 위치 b는 4~12, 배수 k는 2~4, 거리의 합의 상한 s는 b+1~b+14",
+      when: "s가 b보다 커야 두 거리의 합 조건이 뜻이 있다.",
+      branch: "두 갈래 / 한 갈래",
+      load: "정수 위치 서른 이하",
+      each: () =>
+        spread(
+          grid(span(4, 12), span(2, 4), span(5, 26)).filter(([b, , s]) => s > b && s <= b + 14),
+          "x25-bus",
+        ),
+      twin: (b, k, s) => `${b}|${k}|${s}`,
+      count: 5,
+    }),
+
+    /* ── 심화상 ── */
+    "weighted-abs-length-k": more<[number, number, number, number, boolean, number]>({
+      domain: "무거운 항 w|x-p|(w 2~4), 가벼운 항 |x-q|, 두 점 -3~7, 해의 길이 L 3~10, 정답 자리 0~4",
+      when: "k가 정수이고 한 경우만 맞는다(공개한 `make`가 본다).",
+      branch: "끝이 두 점 사이 / 끝이 바깥",
+      load: "k 서른 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(2, 4), span(-3, 7), span(-3, 7), span(3, 10), [false, true], PLACES).filter(([, p, q]) => p !== q),
+            "x25-length",
+          ),
+          500,
+        ),
+      twin: (w, p, q, L) => `${w}|${Math.abs(q - p)}|${L}`,
+      // 늘리지 않는다: 공개한 검산이 k 를 240번 풀어 문항마다 3초 가까이 들고, 공용 변조 시험(수마다 다시 검산)이
+      // 차시의 시간 상한(20초)을 넘긴다. 공개한 검산은 고치지 않는다(HC10215 의 서로 다른 실근 개수 유형과 같은 까닭).
+      count: 0,
+    }),
+    "warehouse-cost-integer-count": more<[number, number, number, number, number]>({
+      domain: "공장 B의 위치 b는 4~10, 오가는 횟수 m, k는 1~5(서로 다름), 더 드는 비용 E는 5~20, 정답 자리 0~4",
+      when: "두 횟수가 달라야 가장 싼 곳이 한 점이다.",
+      branch: "A 쪽이 무거움 / B 쪽이 무거움",
+      load: "정수 위치 서른 이하",
+      each: () =>
+        few(
+          spread(grid(span(4, 10), span(1, 5), span(1, 5), span(5, 20), PLACES).filter(([, m, k]) => m !== k), "x25-warehouse"),
+          500,
+        ),
+      twin: (b, m, k, E) => `${b}|${Math.max(m, k)}|${Math.min(m, k)}|${E}`,
+      count: 5,
+    }),
+    "nested-abs-count-to-k": more<[number, number, string, number]>({
+      domain: "안쪽 점 p는 -3~3, 바깥 수 q는 1~5, 부등호 <, ≤, 정수의 개수 N은 6~20",
+      when: "개수가 N인 자연수 k가 하나뿐이다(공개한 `make`가 본다).",
+      branch: "(i) · (ii)의 경우(공개한 갈래)",
+      load: "k 스물 이하",
+      each: () => spread(grid(span(-3, 3), span(1, 5), INSIDE, span(6, 20)), "x25-nested-k"),
+      twin: (_p, q, rel, N) => `${q}|${rel}|${N}`,
+      count: 5,
+    }),
+    "abs-ratio-solution-sum": more<[number, string, number, number]>({
+      domain: "배수 m은 2~4, 부등호 넷, 해의 끝 s<t는 -4~10",
+      when: "a, b가 정수로 정해진다(공개한 `make`가 본다).",
+      branch: "해가 바깥쪽 / 사이",
+      load: "a+b의 절댓값 서른 이하",
+      each: () =>
+        few(spread(grid(span(2, 4), ALL, span(-4, 10), span(-4, 10)).filter(([, , s, t]) => s < t), "x25-ratio-sum")),
+      twin: (m, rel, s, t) => `${m}|${rel}|${s}|${t}`,
+      count: 5,
+    }),
+    "abs-below-line-k-range": more<[number, number, number, number, string]>({
+      domain: "두 항 w₁|x+c₁|+w₂|x+c₂|(무게 1~3, 상수 -5~5), 부등호 <, ≤",
+      when: "양 끝의 k에서 해가 있다(공개한 `make`가 본다).",
+      branch: "오른쪽 · 왼쪽의 경계가 꺾인 점 / 기울기",
+      load: "k의 분모 6 이하",
+      each: () =>
+        few(
+          spread(grid(span(1, 3), span(-5, 5), span(1, 3), span(-5, 5), ["\\le", "<"]).filter(([, a, , b]) => a !== b), "x25-below"),
+          500,
+        ),
+      twin: (w1, c1, w2, c2, rel) => `${w1}|${w2}|${c1}|${c2}|${rel}`,
+      count: 5,
+    }),
+    "turnaround-point-distance-time": more<[number, number, number, number, number]>({
+      domain: "P의 빠르기 u는 2~4, 되돌아오는 점 L은 u의 배수 12~24, Q의 출발점 c는 -4~20, Q의 빠르기 v는 ±1~2, 거리 d는 1~4",
+      when: "되돌아오는 시각이 정수이다(공개한 `make`가 본다).",
+      branch: "두 구간 / 한 구간",
+      load: "시각 열둘 이하",
+      each: () =>
+        few(
+          spread(
+            grid(span(2, 4), span(12, 24), span(-4, 20), [-2, -1, 1, 2], span(1, 4)).filter(([u, L]) => L % u === 0),
+            "x25-turn",
+          ),
+          500,
+        ),
+      twin: (...a) => a.join("|"),
+      count: 5,
+    }),
+  },
+  extra: x25Extra,
+};
+// 공개한 조건에서는 맞던 오답 설명 · 채점 기준이 늘린 조건에서 어긋나면 그 조건을 버린다(예: 정수가 하나뿐인 범위의
+// «합»은 계산이 보이지 않는다). 공개한 `make`는 그대로 두고 고르는 단계에서 거른다.
+// 발문의 수 하나를 바꿔도 답과 중간값이 같아지는 조건(변조 시험)이 나온 유형은 그것도 미리 거른다.
+const MUTATE = new Set(["abs-direct-integer-sum", "abs-against-linear-least-integer", "weighted-abs-unique-solution"]);
+x25.more = Object.fromEntries(
+  Object.entries(x25.more).map(([key, m]) => [key, { ...m, audit: audited(PUB.get(key)!, MUTATE.has(key)) }]),
+);
