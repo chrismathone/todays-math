@@ -18,6 +18,10 @@ import { pieceSign } from "./pieceSign";
 import { absSlope } from "./absSlope";
 import { twoAbs } from "./twoAbs";
 import { pairCount } from "./pairCount";
+import { quadSelf } from "./quadSelf";
+import { quadCoef } from "./quadCoef";
+import { pieceQuad } from "./pieceQuad";
+import { quadInterval } from "./quadInterval";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20302",
@@ -36,5 +40,10 @@ export const lesson: HighLessonSpecs = {
     absSlope,
     twoAbs,
     pairCount,
+    // 묶음 «이차함수의 일대일대응»
+    quadSelf,
+    quadCoef,
+    pieceQuad,
+    quadInterval,
   ],
 };
