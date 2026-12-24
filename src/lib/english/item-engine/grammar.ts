@@ -44,6 +44,8 @@ interface Found {
   wrong: string;
   why: string;
   level?: number;
+  /** 같은 규칙이라도 문법 이름이 다를 때 */
+  point?: string;
 }
 interface Rule {
   id: string;
@@ -479,6 +481,9 @@ export const RULES: readonly Rule[] = [
               before?.tag === "prep" ? "that" : "that",
             ),
             // asked what had … · wonder what went … 의 what 은 묻는 말이다
+            point: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
+              ? "의문사 what"
+              : undefined,
             why: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
               ? `동사 ${before.base} 뒤에서 무엇인지를 묻는 절을 이끌고 그 절에 ${missing} 빠져 있으므로 의문사 what을 써야 한다.`
               : `앞에 선행사가 없고 뒤에 ${missing} 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다.`,
@@ -597,7 +602,7 @@ export const RULES: readonly Rule[] = [
     id: "that-clause",
     point: "접속사 that과 what의 구별",
     topic: CLAUSE,
-    level: 4,
+    level: 3,
     find: (t, s) =>
       t.flatMap((that, i): Found[] => {
         const before = t[i - 1];
@@ -1028,7 +1033,7 @@ export const RULES: readonly Rule[] = [
     id: "causative",
     point: "사역동사의 목적격 보어",
     topic: null,
-    level: 3,
+    level: 2,
     find: (t, s) =>
       t.flatMap((v, i): Found[] => {
         if (v.tag !== "verb" || v.form !== "base") return [];
@@ -1059,7 +1064,7 @@ export const RULES: readonly Rule[] = [
     id: "object-to",
     point: "목적격 보어로 쓰는 to부정사",
     topic: null,
-    level: 3,
+    level: 2,
     find: (t, s) =>
       t.flatMap((to, i): Found[] => {
         const verb = t[i + 1];
@@ -1093,7 +1098,7 @@ export const RULES: readonly Rule[] = [
     id: "perceive",
     point: "지각동사의 목적격 보어",
     topic: null,
-    level: 3,
+    level: 2,
     find: (t, s) =>
       t.flatMap((v, i): Found[] => {
         if (v.tag !== "verb" || (v.form !== "ing" && v.form !== "base"))
@@ -1796,26 +1801,28 @@ function clauseIsSubject(t: Token[], i: number): boolean {
 export function grammarHits(sentence: string): GrammarHit[] {
   const t = tag(sentence);
   return RULES.flatMap((rule) =>
-    rule.find(t, sentence).flatMap(({ at, to = at, wrong, why, level }) => {
-      const start = t[at].start;
-      const end = t[to].end;
-      const right = sentence.slice(start, end);
-      return right.toLowerCase() === wrong.toLowerCase()
-        ? []
-        : [
-            {
-              rule: rule.id,
-              point: rule.point,
-              topic: rule.topic,
-              level: level ?? rule.level,
-              start,
-              end,
-              right,
-              wrong,
-              why,
-            },
-          ];
-    }),
+    rule
+      .find(t, sentence)
+      .flatMap(({ at, to = at, wrong, why, level, point }) => {
+        const start = t[at].start;
+        const end = t[to].end;
+        const right = sentence.slice(start, end);
+        return right.toLowerCase() === wrong.toLowerCase()
+          ? []
+          : [
+              {
+                rule: rule.id,
+                point: point ?? rule.point,
+                topic: rule.topic,
+                level: level ?? rule.level,
+                start,
+                end,
+                right,
+                wrong,
+                why,
+              },
+            ];
+      }),
   );
 }
 export { ADJECTIVES };

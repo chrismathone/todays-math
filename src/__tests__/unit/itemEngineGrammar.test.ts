@@ -61,6 +61,7 @@ describe("품사", () => {
     ["The news left them completely bare.", "bare", "adj"],
     ["She lost her bag.", "her", "poss"],
     ["We saw her on the bus.", "her", "obj"],
+    ["Her parents will wonder.", "her", "poss"],
   ])("%s — %s 는 %s", (sentence, word, want) => {
     expect(tagOf(sentence, word)).toBe(want);
   });

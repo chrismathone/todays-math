@@ -402,8 +402,14 @@ function wordsOf(passage: Passage): Word[] {
     }),
   );
 }
-/** 정답으로 삼을 만한 근거의 세기 — 가까운 문장에 같은 말이나 같은 쪽의 말이 하나는 있어야 한다 */
+/** 정답으로 삼을 만한 근거의 세기 — 가까운 문장에 근거가 하나는 있어야 한다 */
 const VOCABULARY_MIN = 2.5;
+/**
+ * 까닭으로 댈 수 있는 것은 같은 말이 다시 나오거나 바로 그 반대말이 맞서는 것뿐이다. «hurry 와 뜻이 같은 쪽이므로
+ * quick» 은 왜 그래야 하는지를 말하지 못한다 — 문맥으로 미루는 어휘는 이 엔진의 일이 아니다.
+ */
+const plainClue = ({ kind, weight }: Anchor) =>
+  (kind === "again" && weight >= 2.5) || (kind === "contrast" && weight >= 4);
 
 const vocabulary: Generator = (passage, ask, random) => {
   const words = wordsOf(passage);
@@ -416,8 +422,7 @@ const vocabulary: Generator = (passage, ask, random) => {
   for (const answer of answersFrom(ask, random))
     for (const odd of words.filter(
       ({ strength, anchors }) =>
-        strength >= (ask.min ?? VOCABULARY_MIN) &&
-        (anchors[0]?.weight ?? 0) >= Math.min(2.5, ask.min ?? 2.5),
+        strength >= (ask.min ?? VOCABULARY_MIN) && anchors.some(plainClue),
     )) {
       for (let turn = 0; turn < 6; turn++) {
         const taken = [odd];
@@ -464,15 +469,12 @@ const vocabulary: Generator = (passage, ask, random) => {
   if (!drawn) return null;
   const { odd, five, answer, score } = drawn;
   const own = passage.sentences[odd.sentence];
-  const [clue] = odd.anchors;
+  const clue = odd.anchors.find(plainClue)!;
   const away = clue.sentence - odd.sentence;
   const where = ["바로 앞 문장", "같은 문장", "바로 뒤 문장"][away + 1] ?? "글";
-  const because = {
-    again: "같은 내용을 말하므로",
-    same: "뜻이 같은 쪽이므로",
-    contrast: "맞서는 내용이므로",
-  }[clue.kind];
-  const level = away === 0 ? 3 : 4;
+  const because =
+    clue.kind === "again" ? "같은 내용을 말하므로" : "맞서는 내용이므로";
+  const level = 2;
   return {
     type: "vocabulary",
     level,
@@ -504,10 +506,7 @@ const vocabulary: Generator = (passage, ask, random) => {
       evidence: [...new Set([own.text, passage.sentences[clue.sentence].text])],
       explanation: `${own.ko ? `이 문장은 «${clip(own.ko, 120)}»라는 뜻이다. ` : ""}${where}의 ${josa(`‘${clue.word}’`, "과/와")} ${because} ${josa(odd.right, "이/가")} 알맞고, 반대되는 ${josa(odd.wrong, "은/는")} 올 수 없다. ${fixes(odd.wrong, odd.right)}`,
       level,
-      levelReason:
-        level === 3
-          ? "한 문장 안의 말끼리 견주면 뒤집힌 낱말이 보인다."
-          : "앞뒤 문장의 내용까지 견주어야 뒤집힌 낱말이 보인다.",
+      levelReason: "가까이에 다시 나오는 말과 견주면 뒤집힌 낱말이 보인다.",
       skills: ["문맥에 맞는 낱말"],
     },
   };
@@ -516,6 +515,26 @@ const vocabulary: Generator = (passage, ask, random) => {
 /* ───────────── 순서 · 삽입 ───────────── */
 
 const quote = (text: string) => `‘${text.replace(/[‘’]/g, "'")}’`;
+/** 이음말이 하는 일 */
+const JOINER_SENSES: [RegExp, string][] = [
+  [
+    /^(?:on the other hand|by contrast|in contrast)$/i,
+    "과 견주는 다른 쪽을 말한다",
+  ],
+  [/^(?:instead|on the contrary)$/i, "이 아닌 다른 것을 말한다"],
+  [/^(?:therefore|thus|as a result|that is why)$/i, "에서 나온 결과를 말한다"],
+  [/^(?:for example|for instance)$/i, "을 뒷받침하는 예를 든다"],
+  [/^(?:in other words|in short)$/i, "을 다시 풀어 말한다"],
+  [/^(?:then|after that|finally|in turn)$/i, " 다음에 일어난 일을 말한다"],
+  [/^otherwise$/i, "과 다른 경우를 말한다"],
+  [
+    /^(?:however|but|yet|still|nevertheless|though|even so)$/i,
+    "과 맞서는 말을 꺼낸다",
+  ],
+];
+const joinerSense = (says: string) =>
+  JOINER_SENSES.find(([words]) => words.test(says))?.[1] ??
+  "에 같은 쪽의 말을 더한다";
 /** 이음 하나를 해설의 말로. `front` 는 받히는 쪽을 가리키는 말 */
 function linkWords(link: Link, front: string): string {
   const says = quote(link.says);
@@ -524,7 +543,7 @@ function linkWords(link: Link, front: string): string {
     case "again":
       return `${josa(says, "은/는")} ${front}의 ${josa(about, "을/를")} 받는다`;
     case "sums":
-      return `${josa(says, "은/는")} ${front}의 내용을 한데 묶어 가리킨다`;
+      return `${josa(says, "은/는")} ${front}에서 말한 것을 가리킨다`;
     case "definite":
       return `${josa(says, "은/는")} ${front}에 처음 나온 ${josa(about, "을/를")} 다시 부른다`;
     case "series":
@@ -532,13 +551,70 @@ function linkWords(link: Link, front: string): string {
     case "pronoun":
       return about
         ? `${josa(says, "은/는")} ${front}의 ${josa(about, "을/를")} 가리킨다`
-        : `${josa(says, "은/는")} ${front}의 내용을 가리킨다`;
+        : /^(?:this|that|these|those)\b/i.test(link.says)
+          ? `${josa(says, "은/는")} ${front}의 내용을 가리킨다`
+          : `${josa(says, "은/는")} ${front}에 나온 말을 가리킨다`;
     default:
-      return `${josa(says, "으로/로")} ${front}의 내용에 이어진다`;
+      return `${josa(says, "은/는")} ${front}의 내용${joinerSense(link.says)}`;
   }
 }
 const strongest = (links: Link[]) =>
   [...links].sort((a, b) => b.weight - a.weight);
+
+/** 그것 하나만 찾으면 앞뒤가 정해지는 이음 — the first … the second */
+const GIVEAWAY = new Set<Link["kind"]>(["series"]);
+/** 틀린 차례를 모두 지우는 데 드는 이음의 가장 작은 묶음. 넷으로도 못 지우면 null */
+function fewest(links: Link[], wrong: number[][]): Link[] | null {
+  const kills = links.map((link) =>
+    wrong.reduce(
+      (mask, order, i) =>
+        broken([link], order).length ? mask | (1 << i) : mask,
+      0,
+    ),
+  );
+  const all = (1 << wrong.length) - 1;
+  const search = (left: number, from: number, mask: number): Link[] | null => {
+    if (mask === all) return [];
+    if (!left) return null;
+    for (let i = from; i < links.length; i++) {
+      if ((mask | kills[i]) === mask) continue;
+      const rest = search(left - 1, i + 1, mask | kills[i]);
+      if (rest) return [links[i], ...rest];
+    }
+    return null;
+  };
+  for (let count = 1; count <= 4; count++) {
+    const found = search(count, 0, 0);
+    if (found) return found;
+  }
+  return null;
+}
+/**
+ * 순서 · 삽입의 난이도 — 풀이에 꼭 드는 단서로 매긴다. 서수 한 쌍이 끼면 2, 가리키는 말만으로 다 지워지면 3,
+ * 이음말의 뜻까지 따져야 하면 4. 근거가 약하다고 어려운 것이 아니라서 이음의 무게로 매기지 않는다.
+ */
+function flowLevel(links: Link[], wrong: number[][]): number {
+  const firm = fewest(
+    links.filter(({ weight }) => weight >= 2.5),
+    wrong,
+  );
+  if (!firm) return 4;
+  return firm.some(({ kind }) => GIVEAWAY.has(kind)) ? 2 : 3;
+}
+const FLOW_REASON: Record<number, string> = {
+  2: "차례를 세는 말 한 쌍을 찾으면 자리가 거의 정해진다.",
+  3: "가리키는 말이 무엇을 받는지 찾아 차례를 정한다.",
+  4: "가리키는 말만으로는 모자라 이음말의 뜻까지 따져 차례를 정한다.",
+};
+/** 우리말 뜻을 해설에 넣을 때 — 번역이 없거나 넣을 자리가 없으면 빈 글 */
+const meaning = ({ ko }: Sentence, max: number) =>
+  ko && max ? `«${clip(ko, max)}»` : "";
+/** 해설은 짧게 — 번역을 덜 보여서라도 이 길이 안에 든다 */
+const EXPLANATION_MAX = 280;
+const fitted = (write: (max: number) => string) => {
+  const tries = [50, 40, 30, 22, 0].map(write);
+  return tries.find(({ length }) => length <= EXPLANATION_MAX) ?? tries.at(-1)!;
+};
 
 const PERMUTATIONS = [
   [1, 3, 2],
@@ -653,7 +729,18 @@ const order: Generator = (passage, ask, random) => {
       strongest(own)[0];
     return { link, first };
   });
-  const level = score >= 6 ? 3 : score >= 4 ? 4 : 5;
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from }, (_, i) => from + i);
+  const parts = [...starts.keys()].map((i) =>
+    range(starts[i], starts[i + 1] ?? n),
+  );
+  const level = flowLevel(
+    links,
+    PERMUTATIONS.map((turn) => [
+      ...parts[0],
+      ...turn.flatMap((part) => parts[part]),
+    ]),
+  );
   const opening = (first: number) =>
     quote(
       `${sentences[first].text.split(/\s+/).slice(0, 4).join(" ").replace(/[,.]$/, "")} …`,
@@ -676,14 +763,17 @@ const order: Generator = (passage, ask, random) => {
       ...NONE,
       distractors: [],
       evidence: cuts.map((first) => sentences[first].text),
-      explanation: reasons
-        .map(
-          ({ link, first }, i) =>
-            `${i ? (i === 1 ? "다음으로 " : "마지막으로 ") : ""}${josa(`${opening(first)}로 시작하는 글`, "이/가")} 온다. ${linkWords(link, partOf(link.from) === 0 ? "주어진 글" : "앞 글")}.`,
-        )
-        .join(" "),
+      explanation: fitted((max) =>
+        reasons
+          .map(
+            ({ link, first }, i) =>
+              `${["먼저", "다음은", "마지막은"][i]} ${opening(first)} ${meaning(sentences[first], max)}`.trim() +
+              `. ${linkWords(link, partOf(link.from) === 0 ? "주어진 글" : "앞 글")}.`,
+          )
+          .join(" "),
+      ),
       level,
-      levelReason: "토막마다 앞을 받는 말을 찾아 차례를 정한다.",
+      levelReason: FLOW_REASON[level],
       skills: ["글의 짜임", "가리키는 말"],
     },
   };
@@ -766,8 +856,22 @@ const insertion: Generator = (passage, ask, random) => {
     links.filter(({ from, to }) => from === out && to <= out + 2),
   );
   const ahead = aheads.find(({ to }) => to === out + 1) ?? aheads[0];
-  const level = score >= 6 ? 3 : 4;
+  const wrongs = gaps
+    .filter((gap) => gap !== out - 1)
+    .map((gap) => placedAfter(n, out, gap));
+  // 자리 하나를 고르는 일이라 이음말 하나로도 정해진다
+  const needs = flowLevel(links, wrongs);
+  const level = Math.min(3, needs);
   const target = sentences[out];
+  const [before, own, after] = [
+    sentences[out - 1],
+    target,
+    sentences[out + 1],
+  ].map((one) => meaning(one, 50));
+  const story =
+    before && own && after
+      ? `앞은 ${before}, 주어진 문장은 ${own}, 뒤는 ${after}라는 뜻이다. `
+      : "";
   const inserts: Insert[] = gaps.map((gap, i) =>
     gap === out - 1
       ? {
@@ -809,10 +913,9 @@ const insertion: Generator = (passage, ask, random) => {
           sentences[ahead.to].text,
         ]),
       ],
-      explanation: `주어진 문장의 ${linkWords(back, back.from === out - 1 ? "앞 문장" : "앞")}. 또 뒤에 나오는 ${linkWords(ahead, "주어진 문장")}. 따라서 두 내용 사이에 들어가야 흐름이 끊기지 않는다.`,
+      explanation: `${story}주어진 문장의 ${linkWords(back, back.from === out - 1 ? "앞 문장" : "앞")}. 뒤에 나오는 ${linkWords(ahead, "주어진 문장")}.`,
       level,
-      levelReason:
-        "주어진 문장이 받는 말과 뒤에서 이 문장을 받는 말을 함께 찾는다.",
+      levelReason: FLOW_REASON[needs],
       skills: ["글의 짜임", "가리키는 말"],
     },
   };
@@ -919,7 +1022,71 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
   );
 }
 /** 차례가 달라도 맞는 답 — 전치사를 관계대명사절의 끝에 둔 것 */
-function otherOrders(phrase: string, hit: GrammarHit): string[] {
+/** keep the tradition alive — 목적어 뒤에 형용사 보어를 두는 동사 */
+const COMPLEMENT =
+  /^(?:keep|make|leave|find|consider|hold|render|set|turn|think|believe)$/;
+/** 구절 끝이 «동사 + 목적어 + 형용사»이면 그 셋의 자리 */
+function complementOf(span: Word1[]) {
+  const end = span.length - 1;
+  if (span[end]?.tag !== "adj") return null;
+  let from = end;
+  while (["det", "poss", "num", "adj", "noun"].includes(span[from - 1]?.tag))
+    from--;
+  const verb = span[from - 1];
+  return from < end &&
+    span[end - 1].tag === "noun" &&
+    verb?.tag === "verb" &&
+    COMPLEMENT.test(verb.base ?? "")
+    ? { from, end }
+    : null;
+}
+/** 앞의 동사에 붙는 말 — mixed up · keeps on swinging */
+const clings = (token: Word1, prev: Word1, next?: Word1) =>
+  prev.tag === "verb" &&
+  (PARTICLE.test(token.low)
+    ? !["det", "poss", "noun"].includes(next?.tag ?? "")
+    : token.low === "on" && prev.base === "keep");
+/** 구절을 뜻의 마디로 끊는다 — the annual labor / that / keeps / the tradition / alive */
+function chunksOf(span: Word1[]): string[] {
+  const out: Word1[][] = [];
+  const PHRASE = ["det", "poss", "num", "adj", "noun"];
+  const ACTION = ["modal", "have", "be", "do", "not", "to", "verb"];
+  span.forEach((token, i) => {
+    const last = out.at(-1);
+    const prev = span[i - 1];
+    const joins =
+      last &&
+      ((PHRASE.includes(token.tag) &&
+        !["det", "poss"].includes(token.tag) &&
+        PHRASE.includes(prev.tag) &&
+        prev.tag !== "noun") ||
+        (token.tag === "noun" && prev.tag === "noun") ||
+        (ACTION.includes(token.tag) &&
+          token.tag !== "to" &&
+          ACTION.includes(prev.tag) &&
+          prev.tag !== "verb") ||
+        clings(token, prev, span[i + 1]) ||
+        // too obvious · long gone
+        (prev.tag === "adv" && ["adj", "adv"].includes(token.tag)) ||
+        // in which · of water 처럼 전치사는 뒷말과 한 마디다
+        (prev.tag === "prep" && !(i > 1 && clings(prev, span[i - 2], token))));
+    if (joins) last.push(token);
+    else out.push([token]);
+  });
+  return out.map((group) => group.map(({ text }) => text).join(" "));
+}
+function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
+  const placed = complementOf(span);
+  if (placed) {
+    const say = (tokens: Word1[]) => tokens.map(({ text }) => text).join(" ");
+    return [
+      [
+        say(span.slice(0, placed.from)),
+        span[placed.end].text,
+        say(span.slice(placed.from, placed.end)),
+      ].join(" "),
+    ];
+  }
   if (hit.rule !== "prep-which") return [];
   const [prep, which] = hit.right.split(" ");
   const at = phrase.indexOf(hit.right);
@@ -1020,7 +1187,28 @@ const wordOrder: Generator = (passage, _ask, random) => {
   const { sentence, hit, score, from: opens, to: closes } = drawn;
   const phrase = sentence.text.slice(opens, closes);
   const words = wordCount(phrase);
-  const level = Math.min(5, STRUCTURES[hit.rule] + (words >= 11 ? 1 : 0));
+  const span = sentence.tokens.filter(
+    ({ start, end }) => start >= opens && end <= closes,
+  );
+  // 우리말 뜻과 낱말을 다 주므로 기본은 2 — 절이 하나 더 들거나 길면 하나씩 올린다
+  const level = Math.min(
+    4,
+    2 +
+      (span.slice(1).some(({ tag }) => ["wh", "that", "sub"].includes(tag))
+        ? 1
+        : 0) +
+      (words >= 10 ? 1 : 0) +
+      (hit.rule === "prep-which" ? 1 : 0),
+  );
+  const complement = complementOf(span);
+  const tail = complement
+    ? ` 목적어(${span
+        .slice(complement.from, complement.end)
+        .map(({ text }) => text)
+        .join(
+          " ",
+        )}) 뒤에 그 상태를 말하는 ${josa(span[complement.end].text, "을/를")} 놓는다.`
+    : "";
   return {
     type: "word_order",
     level,
@@ -1043,14 +1231,14 @@ const wordOrder: Generator = (passage, _ask, random) => {
           { kind: "meaning", text: `문장의 뜻: ${sentence.ko}` },
         ],
         answers: [phrase],
-        accepted: [otherOrders(phrase, hit)],
+        accepted: [otherOrders(phrase, hit, span)],
         criteria: [
           { what: `${josa(hit.point, "을/를")} 바르게 썼다`, share: 50 },
           { what: "나머지 낱말의 차례가 바르다", share: 50 },
         ],
       },
       evidence: [phrase],
-      explanation: `${hit.why.replace(/ 선행사를 품은 what은 올 수 없다\.$/, "")} 그 앞뒤로 주어와 동사, 목적어와 꾸미는 말을 차례로 놓는다.`,
+      explanation: `${hit.why.replace(/ 선행사를 품은 what은 올 수 없다\.$/, "")}${tail} 마디로 끊으면 ${chunksOf(span).join(" / ")}이다.`,
       level,
       levelReason: `${words}낱말이고 ${josa(hit.point, "을/를")} 알아야 차례가 정해진다.`,
       skills: [hit.point, "어순"],
@@ -1111,7 +1299,11 @@ const wordForm: Generator = (passage, _ask, random) => {
   const drawn = found.draw(3, random);
   if (!drawn) return null;
   const { three, score } = drawn;
-  const level = Math.max(...three.map(({ rule }) => FORMS[rule]));
+  // 한 칸만 어려운 것을 어려운 문항이라 하지 않는다
+  const [, middle, top] = three
+    .map(({ rule }) => FORMS[rule])
+    .sort((a, b) => a - b);
+  const level = top >= middle + 2 ? middle + 1 : middle;
   const lengths = three.map(({ right }) =>
     wordCount(right) === 1 ? "한 낱말" : "두 낱말",
   );

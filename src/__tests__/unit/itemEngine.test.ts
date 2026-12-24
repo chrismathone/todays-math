@@ -268,6 +268,124 @@ describe("어법 — 다른 밑줄을 고쳐도 되는 짝", () => {
   });
 });
 
+describe("어휘 — 기초 반의어 확인까지만", () => {
+  const town = (sentence: string) => ({
+    id: "v",
+    text: `The town had a large square. ${sentence} The market was noisy. Prices were low. People often came early.`,
+  });
+  const oddOf = (sentence: string) =>
+    Array.from({ length: 12 }, (_, i) =>
+      makeItem("vocabulary", town(sentence), { seed: i + 1, answer: 2 }),
+    ).flatMap((item) =>
+      item
+        ? [...item.marked.matchAll(/\[\[1\.\d\|([^|]*)\|([^\]]*)\]\]/g)]
+            .filter(([, shown, right]) => shown !== right)
+            .map(([, shown, right]) => `${right} → ${shown}`)
+        : [],
+    );
+  it("뜻이 비슷한 쪽이라는 것만으로는 정답을 삼지 않는다", () => {
+    // hurry 는 quick 이어야 하는 까닭이 아니다 — 같은 말이 다시 나올 때만 근거다
+    expect(oddOf("I was in a hurry, and quick praise appeared kind.")).toEqual(
+      [],
+    );
+    expect(
+      oddOf("The road was dark. We walked home along the dark road."),
+    ).not.toEqual([]);
+  });
+  it("난이도는 2 를 넘지 않는다", () => {
+    for (let seed = 1; seed <= 12; seed++)
+      expect(made("vocabulary", seed).level).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("순서 · 삽입 — 난이도와 해설", () => {
+  it("첫째 · 둘째만 이으면 풀리는 문항은 쉬운 쪽에 둔다", () => {
+    const item = Array.from({ length: 30 }, (_, i) =>
+      makeItem("insertion", passageOf(warranty), { seed: i + 1 }),
+    ).find((one) => one?.question.explanation.includes("‘the second’"));
+    expect(item?.level).toBe(2);
+  });
+  it("코드가 매기는 순서의 난이도는 4 를 넘지 않는다", () => {
+    const levels = [warranty, password, branch].flatMap((one) =>
+      Array.from(
+        { length: 8 },
+        (_, i) => makeItem("order", passageOf(one), { seed: i + 1 })?.level,
+      ).filter((level) => level !== undefined),
+    );
+    expect(levels.length).toBeGreaterThan(8);
+    expect(Math.max(...levels)).toBeLessThanOrEqual(4);
+  });
+  it("번역이 있으면 해설이 이어지는 문장의 뜻을 함께 보인다", () => {
+    const item = made("insertion");
+    const target = item.question.evidence.find((one) =>
+      item.marked.includes(`||${one}]]`),
+    )!;
+    const ko = warranty.draft.translation.find(({ en }) => en === target)!.ko;
+    expect(item.question.explanation).toContain(ko.slice(0, 20));
+    expect(item.question.explanation.length).toBeLessThanOrEqual(320);
+    expect(made("order").question.explanation.length).toBeLessThanOrEqual(320);
+    const bare = makeItem(
+      "insertion",
+      { id: "t", text: warranty.draft.texts[0].marked },
+      { seed: 1 },
+    )!;
+    expect(bare.question.explanation).not.toContain("«");
+  });
+  it("they 가 가리키는 것을 모르면 «내용»이라 하지 않고, 이음말은 하는 일을 말한다", () => {
+    const said = [warranty, password, branch].flatMap((one) =>
+      (["order", "insertion"] as const).flatMap((type) =>
+        Array.from(
+          { length: 12 },
+          (_, i) =>
+            makeItem(type, passageOf(one), { seed: i + 1 })?.question
+              .explanation ?? "",
+        ),
+      ),
+    );
+    for (const one of said) {
+      expect(one).not.toMatch(
+        /‘(?:They|It|He|She)’[은는] [^.]*내용을 가리킨다/,
+      );
+      expect(one).not.toMatch(/내용에 이어진다/);
+    }
+    const bridge = {
+      id: "h",
+      text: "A farmer built a wooden bridge over the river. Many people in the village were happy. The bridge was cheap and easy to build in a week. However, heavy carts could not cross safely. Winter came early that year. Snow covered the road for a month. Travelers stayed at home until spring.",
+    };
+    const turn = Array.from(
+      { length: 12 },
+      (_, i) =>
+        makeItem("insertion", bridge, { seed: i + 1, min: 1 })?.question
+          .explanation ?? "",
+    );
+    expect(turn.some((one) => /맞서는 말을 꺼낸다/.test(one))).toBe(true);
+    // 이음말로 푸는 문항을 «가리키는 말이 무엇을 받는지»라 적지 않는다
+    const joined = makeItem("insertion", bridge, { seed: 1, min: 1 })!;
+    expect(joined.question.levelReason).toMatch(/이음말의 뜻/);
+    // 자리 하나를 고르는 일이라 순서처럼 4 까지 올리지 않는다
+    expect(joined.level).toBe(3);
+  });
+});
+
+describe("어형 바꾸기 — 난이도", () => {
+  it("세 칸의 가운데값으로 매기고, 하나만 훨씬 어려우면 하나 올린다", () => {
+    const item = makeItem(
+      "word_form",
+      {
+        id: "f",
+        text: "She had already written the letter. He left without saying a word. The rain fell all night, making the road wet.",
+      },
+      { seed: 1 },
+    )!;
+    expect(item.question.open!.answers).toEqual([
+      "written",
+      "saying",
+      "making",
+    ]);
+    expect(item.level).toBe(3);
+  });
+});
+
 describe("어휘 — 정답으로 쓰지 않는 자리", () => {
   // 앞 문장이 같은 말을 해 근거는 넉넉하다. 막지 않으면 셋째 문장이 정답이 된다(규칙을 꺼 보고 확인했다)
   it.each([
@@ -347,10 +465,11 @@ describe("어휘 — 근거로 치지 않는 말", () => {
       odd("The bus is coming soon.", "It is a faster service."),
     ).toBeNull();
   });
-  it("같은 쪽의 말이 가까이 있으면 근거다", () => {
+  it("같은 말이 가까이 있으면 근거이고, 비슷한 쪽의 말은 근거가 아니다", () => {
     expect(
-      odd("The streets were silent.", "It was a quiet night.")?.marked,
+      odd("The streets were quiet.", "It was a quiet night.")?.marked,
     ).toMatch(/\[\[1\.2\|(?:noisy|loud)\|quiet\]\]/);
+    expect(odd("The streets were silent.", "It was a quiet night.")).toBeNull();
   });
 });
 
@@ -543,6 +662,48 @@ describe("단어 배열", () => {
         "그것은 어느 단계에서 에너지를 가장 많이 쓰는지에 달려 있다.",
       ),
     ).toBeNull();
+  });
+  it("목적어를 뒤로 보낸 keep alive the tradition 도 맞는 답으로 받는다", () => {
+    const item = order(
+      "It is the annual labor that keeps the tradition alive.",
+      "전통을 살아 있게 하는 것은 바로 해마다 하는 그 노동이다.",
+    )!;
+    const { answers, accepted } = item.question.open!;
+    expect(answers[0]).toMatch(/keeps the tradition alive$/);
+    expect(accepted[0]).toEqual([
+      answers[0].replace("the tradition alive", "alive the tradition"),
+    ]);
+    // 해설은 어디서 끊어 읽는지까지 보인다
+    expect(item.question.explanation).toContain(
+      "keeps / the tradition / alive",
+    );
+    // 대명사는 뒤로 보내지 못한다
+    const them = order("It is the small gap that keeps them safe.");
+    expect(them?.question.open!.accepted[0] ?? []).toEqual([]);
+  });
+  it("해설은 뜻의 마디에서 끊는다", () => {
+    const cut = (en: string) =>
+      order(en)?.question.explanation.split("끊으면 ")[1];
+    expect(cut("She pushed a door that keeps on swinging open.")).toBe(
+      "a door / that / keeps on / swinging / open이다.",
+    );
+    expect(cut("He sells typewriters that are long gone from the shops.")).toBe(
+      undefined,
+    );
+    expect(
+      cut("He left out a detail that had seemed too obvious to mention."),
+    ).toBe("a detail / that / had seemed / too obvious / to mention이다.");
+  });
+  it("우리말 뜻과 낱말을 다 주므로 난이도는 4 를 넘지 않고, 묻는 말은 의문사라 한다", () => {
+    const from = order(
+      "We found the spot from which her mother had taken the photo.",
+      "우리는 어머니가 그 사진을 찍은 자리를 찾았다.",
+    )!;
+    expect(from.question.open!.answers[0]).toMatch(/from which/);
+    expect(from.level).toBeLessThanOrEqual(4);
+    const asks = order("Her parents will wonder what went wrong.")!;
+    expect(asks.question.skills[0]).toBe("의문사 what");
+    expect(asks.question.levelReason).not.toContain("관계대명사");
   });
   it("전치사를 뒤로 보낸 차례도 맞는 답으로 받는다", () => {
     const passage = preparePassage({

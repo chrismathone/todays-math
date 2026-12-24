@@ -151,6 +151,7 @@ export function tag(sentence: string): Token[] {
       token.tag = CLOSED.get(low)!;
       if (token.tag === "noun") token.number = "pl";
     } else if (
+      low !== "her" &&
       /^[A-Z]/.test(text) &&
       (i > 0 ? word(i - 1) !== "." && word(i - 1) !== "“" : !known(low))
     )
