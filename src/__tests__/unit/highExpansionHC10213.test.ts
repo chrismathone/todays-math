@@ -43,16 +43,16 @@ const HC10213_CELLS = {
   "기본 서술형": 10,
   "응용 객관식": 10,
   "응용 단답형": 17,
-  "응용 서술형": 11,
+  "응용 서술형": 15,
   "심화하 객관식": 14,
   "심화하 단답형": 17,
-  "심화하 서술형": 10,
+  "심화하 서술형": 14,
   "심화중 객관식": 10,
   "심화중 단답형": 14,
   "심화중 서술형": 10,
   "심화상 객관식": 13,
   "심화상 단답형": 14,
-  "심화상 서술형": 10,
+  "심화상 서술형": 14,
 };
 
 describe("HC10213 확장 판", () => {
@@ -116,7 +116,7 @@ describe("HC10213 확장 판", () => {
       /있다로/,
       /다로 답했다/,
       /(을|를)(을|를)\s/,
-      /(이|가)(이|가)\s/,
+      /(이|가)\1\s|가이\s/,
       /\$(으로|로)(으로|로)/,
       /다다\./,
       /했다\.다/,
@@ -289,5 +289,146 @@ describe("HC10213 확장 판", () => {
     // x+3y=5와 x+3y=8(축이 1만큼 옮겨짐), 식 x²+2y²와 2x²+4y²
     expect(keys("integer-pair-on-line", 1, 3, 5, 1, 2)).toEqual(keys("integer-pair-on-line", 1, 3, 5, 2, 4));
     expect(keys("integer-pair-on-line", 1, 3, 5, 1, 2)).not.toEqual(keys("integer-pair-on-line", 2, 3, 5, 1, 2));
+  });
+
+  /* ── 서술형 새 구조(x13write.ts) ── */
+
+  type Row = readonly [string, string, string, string, (readonly number[])?];
+  const rowsOf = (m: { steps: readonly unknown[] }) =>
+    m.steps.filter((s): s is Row => Array.isArray(s));
+  const num = (t: string) => Number(t.replace(/\$/g, ""));
+  const fx = (s: number, a: number, b: number) => (x: number) => a * x * x + b * (s - x) * (s - x);
+  /** 벽에 붙는 변 x(0<x≤w)일 때 넓이 x(L-x)/2를 훑은 최댓값 */
+  const wallBest = (L: number, w: number) =>
+    Math.max(...span(1 / 8, w, 1 / 8).map((x) => (x * (L - x)) / 2));
+
+  /** 발문이 요구한 것: 유형(과 꼴)마다 그것을 담은 채점 줄이 있어야 한다 */
+  const REQUIRED: Record<string, (form: number) => RegExp[]> = {
+    // 잘못된 부분 · 그 까닭 · 고친 최솟값
+    "fix-the-vertex-solution": () => [
+      /풀이는 .*(생각하지 않았다|잘못 보았다)/,
+      /(속하지 않는다|최솟값이 아니라 최댓값)/,
+      /구하는 최솟값은/,
+    ],
+    // (가)의 최댓값 · (나)의 최댓값 · 뺀 값
+    "wall-or-no-wall": () => [/최댓값 \$S\(\d+\)=/, /\(나\)의 최댓값은/, /구하는 값은/],
+    // 두 경우 · 구한 값을 경우의 조건으로 가리기
+    "wall-length-from-maximum": (form) =>
+      form ? [/\(i\)/, /\(ii\)/, /조건에 맞는다/] : [/\(i\)/, /\(ii\)/, /버린다/],
+  };
+  /** 흔한 오류대로 풀었을 때의 값(답이 없으면 null, 여러 값이면 목록) */
+  const ERRORS: Record<string, [RegExp, (a: number[]) => number | number[] | null][]> = {
+    "fix-the-vertex-solution": [
+      [/범위에 든다고 보았다/, ([s, a, b]) => Math.min(...span(-80, 80, 1 / 4).map(fx(s, a, b)))],
+      [/최솟값은 없다고/, () => null],
+      [/축에서 더 먼 끝 .*에서 최솟값/, ([s, a, b]) => {
+        const f = fx(s, a, b);
+        return Math.max(f(0), f(s));
+      }],
+      [/축에 더 가까운 끝 .*에서 최솟값/, ([s, a, b]) => {
+        const f = fx(s, a, b);
+        return Math.max(f(0), f(s));
+      }],
+      [/큰 값을 최솟값/, ([s, a, b]) => {
+        const f = fx(s, a, b);
+        return Math.max(f(0), f(s));
+      }],
+    ],
+    "wall-or-no-wall": [
+      // 벽을 생각하지 않으면 (가)의 최댓값이 꼭짓점의 값
+      [/(범위를 \$0<x<\d+\$로|꼭짓점의 값)/, ([L]) => (L * L) / 8 - (L * L) / 16],
+      [/세로를 \$\(\d+-x\)/, ([L, w]) => wallBest(L, w) - (L * L) / 4],
+      [/\(나\)의 최댓값에서 \(가\)/, ([L, w]) => (L * L) / 16 - wallBest(L, w)],
+    ],
+    "wall-length-from-maximum": [
+      [/알맞은 벽의 길이가 없다/, () => null],
+      // 최댓값을 a(L-a)로 쓰면 a²-La+S=0의 L/2보다 작은 근
+      [/a\(\d+-a\)\$로 써서/, ([, L, w]) => {
+        const S = (w * (L - w)) / 2;
+        return (L - Math.sqrt(L * L - 4 * S)) / 2;
+      }],
+      [/두 값 .*모두 답했다/, ([, L, w]) => [w, L - w]],
+      [/그대로 답했다/, ([, L, w]) => Math.sqrt(4 * w * (L - w))],
+      [/\d+\(L-\d+\)\$로 써서/, ([, L, w]) => w + (w * (L - w)) / 2 / w],
+      [/\(i\)에서 구한 값도/, ([, L, w]) => [Math.sqrt(4 * w * (L - w)), L]],
+    ],
+  };
+  const WRITTEN = Object.keys(REQUIRED);
+
+  it("서술형 새 구조: 답은 범위를 훑어 다시 구한 값이고 갈래가 둘이다", () => {
+    for (const { a, m } of made("fix-the-vertex-solution")) {
+      const [s, A, B] = a;
+      const f = fx(s, A, B);
+      expect(num(m.answer)).toBe(Math.min(...span(0, s, 1 / 64).map(f)));
+      // 풀이에 적힌 꼭짓점의 값과 다르다(고친 것이 답이다)
+      expect(num(String(m.slots[5]))).not.toBe(num(m.answer));
+    }
+    for (const { a, m } of made("wall-or-no-wall")) {
+      const [L, w] = a;
+      const square = Math.max(...span(0, L / 2, 1 / 8).map((x) => x * (L / 2 - x)));
+      expect(num(m.answer)).toBe(wallBest(L, w) - square);
+      // 벽의 길이를 지우면(꼭짓점) 답이 바뀐다
+      expect((L * L) / 8 - square).not.toBe(num(m.answer));
+    }
+    for (const { a, m } of made("wall-length-from-maximum")) {
+      const [form, L, w] = a;
+      const S = num(String(m.slots[1]));
+      if (!form) {
+        const ws = span(1 / 4, L, 1 / 4).filter((t) => Math.abs(wallBest(L, t) - S) < 1e-9);
+        expect(ws).toEqual([w]);
+        expect(num(m.answer)).toBe(w);
+      } else {
+        const Ls = span(1 / 4, 200, 1 / 4).filter((t) => Math.abs(wallBest(t, w) - S) < 1e-9);
+        expect(Ls).toEqual([L]);
+        expect(num(m.answer)).toBe(L);
+      }
+    }
+    for (const key of WRITTEN) expect(new Set(made(key).map(({ m }) => m.branch)).size).toBe(2);
+  });
+
+  it("서술형 새 구조의 채점 ①: 발문이 요구한 것마다 기준이 있고, 답은 마지막 기준에 있다", () => {
+    for (const key of WRITTEN)
+      for (const { a, m } of made(key)) {
+        const rows = rowsOf(m);
+        for (const re of REQUIRED[key](a[0])) expect(rows.some(([full]) => re.test(full)), `${key} ${re}`).toBe(true);
+        expect(rows.at(-1)![0]).toMatch(new RegExp(`[$=]${num(m.answer)}\\$`));
+      }
+  });
+
+  it("서술형 새 구조의 채점 ②: 허용한 다른 풀이는 그 풀이에 기대는 뒤의 모든 기준에서도 허용된다", () => {
+    for (const key of WRITTEN)
+      for (const { m } of made(key)) {
+        const rows = rowsOf(m);
+        rows.forEach(([, , alt], i) => {
+          for (const [name] of alt.matchAll(/「[^」]+」/g))
+            rows.forEach((later, j) => {
+              const after = later[4] ?? span(0, j - 1);
+              if (j > i && after.includes(i)) expect(later[2], `${key} 기준 ${j + 1}`).toContain(name);
+            });
+        });
+      }
+  });
+
+  it("서술형 새 구조의 채점 ③: 부분 점수는 덜 한 상태로 적는다", () => {
+    for (const key of WRITTEN)
+      for (const { m } of made(key))
+        for (const [full, partial] of rowsOf(m)) {
+          expect(partial, key).toMatch(/(으나|지만), .*(않았다|못했다)\.$/);
+          expect(partial).not.toMatch(/잘못/);
+          expect(partial).not.toBe(full);
+        }
+  });
+
+  it("서술형 새 구조의 채점 ④: 흔한 오류대로 풀면 정답이 나오지 않는다", () => {
+    for (const key of WRITTEN)
+      for (const { a, m } of made(key))
+        for (const [, , , error] of rowsOf(m)) {
+          const rule = ERRORS[key].find(([re]) => re.test(error));
+          expect(rule, `${key}: ${error}`).toBeDefined();
+          const got = rule![1](a);
+          const answer = num(m.answer);
+          if (Array.isArray(got)) expect(got.length).toBeGreaterThan(1);
+          else if (got !== null) expect(Math.abs(got - answer), `${key}: ${error}`).toBeGreaterThan(1e-9);
+        }
   });
 });

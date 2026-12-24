@@ -15,6 +15,7 @@ import { readings, size } from "./check";
 import { cf } from "../linear";
 import { at, compare, ends, lead, lineT, quadT, squared, top, type Tri } from "./kit";
 import { eul, geo, pick, ranges, within } from "./xsame";
+import { x13Written } from "./x13write";
 
 const MINIMUM = "m3-04-03-c5";
 const RANGE = "h1-02-12-c1";
@@ -322,4 +323,5 @@ function ipKey(p: number, m: number, s: number, A: number, B: number) {
   return `ip:${p}|${Math.abs(m)}|${A / d}:${B / d}|${Math.min(f, 1 - f).toFixed(4)}`;
 }
 
-export const x13Extra: readonly HighSpec[] = [circleCondition, whereRealRoots, integerOnLine];
+// 서술형 새 구조는 `x13write.ts`에 둔다(2026-12-24 조정자 지시).
+export const x13Extra: readonly HighSpec[] = [circleCondition, whereRealRoots, integerOnLine, ...x13Written];
