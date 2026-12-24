@@ -194,6 +194,8 @@ async function patiently<T>(label: string, run: () => Promise<T>): Promise<T> {
       );
     }
 }
+const BAD_SHAPE = "꼴이 맞지 않습니다";
+
 export class BatchRun {
   private readonly inExam = examIndex();
   readonly records = new Map<string, UnitRecord>();
@@ -255,6 +257,31 @@ export class BatchRun {
     return { inExam: this.inExam, others };
   }
 
+  private async machineIssues(slot: UnitSlot, draft: UnitDraft) {
+    return [
+      ...checkUnit(slot, draft, this.context(slot.id)),
+      ...(await drawIssues(draft, renderFigureSpec)),
+    ];
+  }
+
+  /** 기계가 돌려보낸 글을 지금의 검사로 다시 본다 — 검사를 고친 뒤 이어서 돌리면 옛 지적을 들고 고치지 않게. */
+  private async recheck(record: UnitRecord): Promise<UnitRecord> {
+    const { slot, draft, issues, rounds, state } = record;
+    const judged = JSON.stringify(rounds.at(-1)?.issues ?? []);
+    if (
+      state === "passed" ||
+      !draft ||
+      !issues.length ||
+      JSON.stringify(issues) === judged ||
+      issues.some((issue) => issue.startsWith(BAD_SHAPE))
+    )
+      return record;
+    const now = await this.machineIssues(slot, draft);
+    return JSON.stringify(now) === JSON.stringify(issues)
+      ? record
+      : { ...record, issues: now, machineTries: 0, state: "open" };
+  }
+
   private async write(record: UnitRecord): Promise<UnitRecord> {
     const { slot, scenario, draft } = record;
     const prompt =
@@ -277,13 +304,10 @@ export class BatchRun {
         : { success: false as const, error: patch!.error };
     const next = parsed.success ? parsed.data : draft;
     const issues = parsed.success
-      ? [
-          ...checkUnit(slot, parsed.data, this.context(slot.id)),
-          ...(await drawIssues(parsed.data, renderFigureSpec)),
-        ]
+      ? await this.machineIssues(slot, parsed.data)
       : [
           ...record.issues,
-          `꼴이 맞지 않습니다: ${parsed.error.issues
+          `${BAD_SHAPE}: ${parsed.error.issues
             .slice(0, 6)
             .map((i) => `${i.path.join(".")} ${i.message}`)
             .join(" / ")}`,
@@ -432,7 +456,8 @@ export class BatchRun {
           promptVersion: PASSAGE_PROMPT_VERSION,
         },
       );
-      const now = this.records.get(slot.id)!;
+      const now = await this.recheck(this.records.get(slot.id)!);
+      this.records.set(slot.id, now);
       const told = new Set(now.rounds.flatMap(({ issues }) => issues));
       const fresh = (notes[slot.id] ?? []).filter((note) => !told.has(note));
       if (now.draft && fresh.length)

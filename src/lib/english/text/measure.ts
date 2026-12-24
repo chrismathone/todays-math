@@ -93,13 +93,15 @@ export function countNumbers(texts: readonly string[]): number {
   return count;
 }
 
-const isBasic = (word: string) => krBand(word, BASIC) !== "off";
 /** 같은 낱말로 볼 꼴 — 목록에 있는 대표형, 없으면 적힌 그대로 */
 const lemmaOf = (token: string) =>
   lemmaCandidates(token).find((candidate) => BASIC.has(candidate)) ?? token;
 
 /** 대문자로 적힌, 목록에 없는 낱말은 이름으로 본다 — 어려운 낱말로 잘못 세지 않는 쪽으로 */
-function namesIn(texts: readonly string[]): Set<string> {
+function namesIn(
+  texts: readonly string[],
+  known: Map<string, KrLevel>,
+): Set<string> {
   const names = new Set<string>();
   const lower = new Set(
     texts.flatMap((text) => text.match(/\b[a-z]+\b/g) ?? []),
@@ -107,7 +109,7 @@ function namesIn(texts: readonly string[]): Set<string> {
   for (const text of texts)
     for (const word of text.match(/\b[A-Z][a-z]+\b/g) ?? []) {
       const token = word.toLowerCase();
-      if (!lower.has(token) && !isBasic(token)) names.add(token);
+      if (!lower.has(token) && krBand(token, known) === "off") names.add(token);
     }
   return names;
 }
@@ -127,7 +129,7 @@ export function vocabularyOf(
   texts: readonly string[],
   known: Map<string, KrLevel> = BASIC,
 ) {
-  const names = namesIn(texts);
+  const names = namesIn(texts, known);
   const content = texts
     .flatMap(contentTokens)
     .map((token) => token.replace(/'s$/, ""))

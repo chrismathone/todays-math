@@ -16,9 +16,16 @@ import {
   type QuestionSlot,
   type UnitSlot,
 } from "../passage-engine/plan";
-import type { PassageLevel, PassageType } from "../passage-engine/types";
+import {
+  isMiddle,
+  type PassageGrade,
+  type PassageLevel,
+  type PassageType,
+} from "../passage-engine/types";
 import { broken, linksOf, strain, type Link } from "./cohesion";
-import { grammarHits, RULES, type GrammarHit } from "./grammar";
+import { grammarHits, hitsBy, RULES, type GrammarHit } from "./grammar";
+import { EVERY_RULE } from "./grammarMiddle";
+import { middlePoint } from "./middlePoints";
 import { adjectiveOf, gradedOf, verbReadings } from "./lexicon";
 import { basesOf, isOpen, isVague, oppositeAt, polesOf } from "./opposites";
 import {
@@ -51,6 +58,8 @@ export interface Ask {
   avoid?: readonly string[];
   /** 근거의 문턱을 바꿔 본다 — 문턱이 알맞은지 잴 때만 쓴다 */
   min?: number;
+  /** 중학교면 그 학년까지 배운 문법만 묻는다 */
+  grade?: PassageGrade;
 }
 type Random = () => number;
 type Generator = (passage: Passage, ask: Ask, random: Random) => Made | null;
@@ -118,10 +127,25 @@ const FAMILY: Record<string, string> = {
   "gerund-object": "verbal",
   "prep-gerund": "gerund",
   "to-gerund": "gerund",
+  "pronoun-verb": "agree",
+  "do-base": "helper",
+  "did-base": "helper",
+  "progressive-past": "progressive",
+  "to-base": "verbal",
+  than: "compare",
+  degree: "compare",
+  superlative: "compare",
+  "who-which": "relative",
 };
 const familyOf = (rule: string) => FAMILY[rule] ?? rule;
 /** 정답 자리로 쓰지 않는 규칙 — 너무 쉬워 밑줄의 하나로만 쓴다 */
-const FILLER = new Set(["than", "many-much", "other-another", "correlative"]);
+const FILLER = new Set([
+  "than",
+  "many-much",
+  "other-another",
+  "correlative",
+  "a-an",
+]);
 
 interface Placed extends GrammarHit {
   sentence: number;
@@ -129,9 +153,25 @@ interface Placed extends GrammarHit {
   to: number;
   family: string;
 }
-const placedHits = (passage: Passage): Placed[] =>
+/**
+ * 한 문장에서 물을 만한 자리. 중학교는 쉬운 규칙(`grammarMiddle.ts`)을 더하고 그 학년까지 배운 것만 남긴다. 난이도는 막 배운
+ * 문법이면 한 칸 올리고, 아래 학년의 복습은 중을 넘기지 않는다.
+ */
+const hitsIn = (text: string, grade?: PassageGrade): GrammarHit[] => {
+  if (!grade || !isMiddle(grade)) return grammarHits(text);
+  return hitsBy(EVERY_RULE, text).flatMap((hit) => {
+    const learned = middlePoint(grade, hit.point);
+    if (!learned) return [];
+    const level =
+      learned[0] === grade
+        ? Math.min(5, hit.level + 1)
+        : Math.min(3, hit.level);
+    return [{ ...hit, level }];
+  });
+};
+const placedHits = (passage: Passage, grade?: PassageGrade): Placed[] =>
   passage.sentences.flatMap((sentence) =>
-    grammarHits(sentence.text)
+    hitsIn(sentence.text, grade)
       .filter(({ right }) => wordCount(right) <= 2)
       .map((hit) => ({
         ...hit,
@@ -148,7 +188,7 @@ const fixes = (wrong: string, right: string) =>
   `따라서 ${josa(wrong, "을/를")} ${josa(right, "으로/로")} 고쳐야 한다.`;
 
 const grammar: Generator = (passage, ask, random) => {
-  const hits = placedHits(passage);
+  const hits = placedHits(passage, ask.grade);
   const found = new Candidates<{
     odd: Placed;
     five: Placed[];
@@ -1015,6 +1055,22 @@ const STRUCTURES: Record<string, number> = {
   "one-of-superlative": 3,
   "agree-one-of": 3,
   "agree-gerund": 3,
+  // 중학교
+  indirect: 4,
+  "if-present": 3,
+  "who-which": 3,
+  dative: 3,
+  "too-to": 3,
+  enough: 3,
+  degree: 3,
+  superlative: 3,
+  "did-base": 2,
+  "do-base": 2,
+  "to-base": 2,
+  exclaim: 2,
+  "modal-base": 1,
+  progressive: 1,
+  "progressive-past": 1,
 };
 type Word1 = Sentence["tokens"][number];
 /** 자리를 옮겨도 되는 부사 — 뒤의 형용사에 매인 so · too · very 만 남긴다 */
@@ -1166,7 +1222,7 @@ function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
         `${phrase.slice(0, at)}${which}${phrase.slice(at + hit.right.length)} ${prep}`,
       ];
 }
-const wordOrder: Generator = (passage, _ask, random) => {
+const wordOrder: Generator = (passage, ask, random) => {
   const found = new Candidates<{
     from: number;
     to: number;
@@ -1177,12 +1233,14 @@ const wordOrder: Generator = (passage, _ask, random) => {
   for (const sentence of passage.sentences) {
     if (!sentence.ko || sentence.quoted) continue;
     const { tokens, text } = sentence;
-    const hits = grammarHits(text).filter(({ rule }) => STRUCTURES[rule]);
+    const hits = hitsIn(text, ask.grade).filter(({ rule }) => STRUCTURES[rule]);
     if (!hits.length) continue;
-    for (let end = 6; end < tokens.length; end++) {
+    // 중학교 문장은 일곱 낱말 안팎이라 다섯 낱말부터 묻는다
+    const least = ask.grade && isMiddle(ask.grade) ? 5 : 7;
+    for (let end = least - 1; end < tokens.length; end++) {
       if (tokens[end].tag !== "p" || !/^[,.;:!?]$/.test(tokens[end].text))
         continue;
-      for (let size = 7; size <= 12; size++) {
+      for (let size = least; size <= 12; size++) {
         const start = end - size;
         if (start < 0) break;
         const span = tokens.slice(start, end);
@@ -1334,8 +1392,23 @@ const FORMS: Record<string, number> = {
   "adverb-verb": 2,
   "adverb-modifier": 3,
 };
+/** 중학교에서만 묻는 어형 — 견주는 말 · 수 · 때가 문장에 드러나 꼴이 하나로 정해지는 것 */
+const MIDDLE_FORMS: Record<string, number> = {
+  "past-time": 2,
+  degree: 2,
+  superlative: 2,
+  plural: 2,
+  progressive: 2,
+  "progressive-past": 2,
+};
+const formLevel = (rule: string, grade?: PassageGrade) =>
+  FORMS[rule] ?? (grade && isMiddle(grade) ? MIDDLE_FORMS[rule] : undefined);
 function plainForm(hit: GrammarHit): string | null {
   const word = hit.right.toLowerCase().split(" ").at(-1)!;
+  // 틀린 꼴이 곧 바탕 꼴이다. more · most 는 바탕 꼴이 many · much 로 갈려 묻지 않는다
+  if (/^(?:degree|plural)$/.test(hit.rule) && word !== "more") return hit.wrong;
+  if (hit.rule === "superlative")
+    return word === "most" ? null : (gradedOf(word)?.base ?? null);
   if (/^adverb/.test(hit.rule)) return adjectiveOf(word);
   if (gradedOf(word) && !verbReadings(word).length) return null;
   return verbReadings(word)[0]?.base ?? null;
@@ -1350,10 +1423,22 @@ function ableFits(passage: Passage, { rule, sentence, from }: Placed) {
   while (["be", "adv", "not"].includes(tokens[at]?.tag ?? "")) at--;
   return tokens[at]?.tag === "modal";
 }
-const wordForm: Generator = (passage, _ask, random) => {
-  const pool = placedHits(passage).flatMap((hit) => {
-    const base = FORMS[hit.rule] ? plainForm(hit) : null;
-    return base && base !== hit.right.toLowerCase() && !ableFits(passage, hit)
+/** 진행형 자리에 과거분사도 되는가 — «The cake is (bake)». 뒤에 목적어가 있어야 -ing 하나로 정해진다 */
+function passiveFits(passage: Passage, { rule, sentence, from }: Placed) {
+  if (!/^progressive/.test(rule)) return false;
+  const { tokens, start } = passage.sentences[sentence];
+  const at = tokens.findIndex((token) => start + token.start === from);
+  return !["det", "poss", "obj", "it", "num"].includes(
+    tokens[at + 1]?.tag ?? "",
+  );
+}
+const wordForm: Generator = (passage, ask, random) => {
+  const pool = placedHits(passage, ask.grade).flatMap((hit) => {
+    const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
+    return base &&
+      base !== hit.right.toLowerCase() &&
+      !ableFits(passage, hit) &&
+      !passiveFits(passage, hit)
       ? [{ ...hit, base }]
       : [];
   });
@@ -1373,7 +1458,7 @@ const wordForm: Generator = (passage, _ask, random) => {
         three.push(hit);
     if (three.length < 3) continue;
     const score =
-      three.reduce((sum, { rule }) => sum + FORMS[rule], 0) +
+      three.reduce((sum, { rule }) => sum + formLevel(rule, ask.grade)!, 0) +
       new Set(three.map(({ sentence }) => sentence)).size;
     three.sort((a, b) => a.from - b.from);
     found.add(three.map(({ from }) => from).join("-"), { three, score });
@@ -1383,7 +1468,7 @@ const wordForm: Generator = (passage, _ask, random) => {
   const { three, score } = drawn;
   // 한 칸만 어려운 것을 어려운 문항이라 하지 않는다
   const [, middle, top] = three
-    .map(({ rule }) => FORMS[rule])
+    .map(({ rule }) => formLevel(rule, ask.grade)!)
     .sort((a, b) => a - b);
   const level = top >= middle + 2 ? middle + 1 : middle;
   const lengths = three.map(({ right }) =>
@@ -1544,6 +1629,11 @@ export function asUnit(
   return {
     slot: {
       ...slot,
+      // 중학교 단원은 문법마다 갈려 있다 — 글이 익히려던 단원이 아니라 이 문항이 묻는 단원
+      grammarTopic:
+        (isMiddle(slot.grade) &&
+          middlePoint(slot.grade, made.question.skills[0])?.[1]) ||
+        slot.grammarTopic,
       id,
       grouping: "single",
       textCount: 1,

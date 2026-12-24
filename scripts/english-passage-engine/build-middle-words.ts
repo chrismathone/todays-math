@@ -7,6 +7,8 @@
  *  - 중학교의 몫 = 중고 공통 낱말 가운데 CEFR-J A1 · A2. 676개로, 교육과정의 «중학교까지 1,500개»에서 초등 800개를 뺀 700개와 맞는다.
  *  - 그 안의 차례 = CEFR-J 등급, 같은 등급이면 NGSL 1.2 의 빈도. 셋으로 똑같이 나눈다.
  *  - 중1 에는 초등 낱말 가운데 A2 이상(초등 목록의 어려운 끝)을 더한다.
+ *  - 초등 · 공통 목록에 그 꼴로 없는 쉬운 말도 있다(different · famous 는 «그 밖» 목록에, grandmother 는 어디에도 없다). 이런 말은 아는
+ *    말로만 센다 — A1 은 중1 부터, A2 는 중2 부터. 익힐 낱말로는 주지 않는다.
  *
  * The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies.
  * New General Service List 1.2 (Browne, Culligan & Phillips) — CC BY-SA 4.0. 여기서는 차례를 매기는 데만 쓴다.
@@ -63,6 +65,17 @@ const upperElementary = inOrder(
     (word) => level.has(word) && level.get(word)! >= 1,
   ),
 );
+const listed = new Set(
+  [CURRICULUM_ELEMENTARY, CURRICULUM_COMMON].join(" ").split(" "),
+);
+const easyBeside = (rank: number) =>
+  [...level]
+    .flatMap(([word, at]) =>
+      at === rank && /^[a-z]{2,}$/.test(word) && !listed.has(word)
+        ? [word]
+        : [],
+    )
+    .sort();
 const words = {
   /** 그 학년에서 새로 익히는 공통 낱말 — 아는 낱말을 셀 때도 쓴다 */
   중1: shared.slice(0, third),
@@ -70,6 +83,9 @@ const words = {
   중3: shared.slice(third * 2),
   /** 중1 에 함께 주는 초등 낱말의 어려운 끝 */
   초등: upperElementary.filter(usable),
+  /** 초등 · 공통 목록에 그 꼴로 없는 쉬운 말 — 아는 낱말을 셀 때만 쓴다 */
+  아는A1: easyBeside(0),
+  아는A2: easyBeside(1),
 };
 for (const [name, list] of Object.entries(words))
   console.log(

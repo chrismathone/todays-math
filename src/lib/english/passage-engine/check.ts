@@ -2,6 +2,7 @@
  * 지문 엔진의 기계 검사 — 배정과 원고가 맞는지, 규칙으로 가를 수 있는 것은 모두 여기서 막는다. 돌려주는 글은 쓰는 이에게
  * 그대로 간다. 뜻을 읽어야 하는 것(정답이 둘인가 · 영어가 어색한가)은 다음 걸음인 «답을 안 보고 풀기»가 본다.
  */
+import { askedTooEarly } from "../item-engine/middlePoints";
 import { lemmaCandidates } from "../text/vocabulary";
 import {
   readingGrade,
@@ -26,7 +27,14 @@ import {
 import { HARD_GRAMMAR, hardGrammarIn } from "./beyondGrammar";
 import { BEYOND_GRADE_MAX, HARD_GRAMMAR_MAX, knownWords } from "./middle";
 import { READING_GRADES, type UnitSlot } from "./plan";
-import { isMiddle, isOpen, LEVEL_KO, LEVEL_STEPS, typeSpec } from "./types";
+import {
+  isMiddle,
+  isOpen,
+  LEVEL_KO,
+  LEVEL_STEPS,
+  typeSpec,
+  type MiddleGrade,
+} from "./types";
 
 /** 교육과정이 권한 «기본 어휘 90% 이상» */
 export const BEYOND_BASIC_MAX = 0.1;
@@ -202,6 +210,33 @@ export function loneJoiner(
 }
 
 const MODALS = /\b(?:can|could|will|would|may|might|shall|should|must)\b/gi;
+
+/** 어법 문항이 묻는 자리마다 아직 안 배운 문법인가 — 어법은 정답 표시, 어형은 세 자리 모두 */
+function earlyPoints(
+  grade: MiddleGrade,
+  draft: UnitDraft,
+  q: number,
+  keys: readonly string[],
+) {
+  return draft.texts.flatMap(({ marked }) => {
+    const pieces = piecesOf(marked).map((piece) =>
+      typeof piece === "string"
+        ? { text: piece, asked: false }
+        : {
+            text: piece.original,
+            asked: piece.q === q && keys.includes(piece.key),
+          },
+    );
+    const text = pieces.map((piece) => piece.text).join("");
+    let at = 0;
+    return pieces.flatMap((piece) => {
+      const start = at;
+      at += piece.text.length;
+      const early = piece.asked && askedTooEarly(grade, text, start, at);
+      return early ? [{ ...early, text: piece.text }] : [];
+    });
+  });
+}
 
 export function checkUnit(
   slot: UnitSlot,
@@ -390,6 +425,18 @@ export function checkUnit(
       );
     else if (underlined && written.fill !== marks[0]?.shown)
       say("fill 은 밑줄 친 구절과 글자까지 같아야 합니다.");
+
+    const probed =
+      type === "word_form"
+        ? wanted
+        : type === "grammar"
+          ? [oddMark(question, marks, written.refers)?.key ?? ""]
+          : [];
+    const early = middle ? earlyPoints(middle, draft, q, probed) : [];
+    if (early.length)
+      say(
+        `${early.map(({ at, text, point }) => `${at} 에서 배우는 문법을 묻습니다 — «${text}»(${point})`).join(" · ")}. ${middle} 까지 배운 문법의 자리로 바꾸세요.`,
+      );
 
     if (shape === "mark") {
       const odd = oddMark(question, marks, written.refers);

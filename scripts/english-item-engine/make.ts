@@ -73,6 +73,7 @@ export function makeAll(
   /** 가까이 낸 어법의 문법 — 같은 것만 잇달아 묻지 않는다 */
   const lately: string[] = [];
   for (const { slot, draft } of units) {
+    const { grade: at } = slot;
     const passage = preparePassage({
       id: slot.id,
       text: originalsOf(draft)[0],
@@ -91,7 +92,9 @@ export function makeAll(
               answer: (next % 5) + 1,
               avoid: lately,
               min,
-            })) ?? makeItem(type, passage, { seed: own, avoid: lately, min });
+              grade: at,
+            })) ??
+        makeItem(type, passage, { seed: own, avoid: lately, min, grade: at });
       if (!made) continue;
       turn.set(type, next + 1);
       if (type === "grammar") {

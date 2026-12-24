@@ -233,6 +233,14 @@ export function tag(sentence: string): Token[] {
           ))
       );
     };
+    // «Last week my sister drew …» — 때 앞의 last 는 «지속하다»가 아니다
+    if (
+      low === "last" &&
+      /^(?:night|week|weekend|month|year|spring|summer|fall|winter)$/.test(
+        word(i + 1) ?? "",
+      )
+    )
+      return void (token.tag = "adj");
     if (/ly$/.test(low) && asAdverb()) return;
     if (before === "modal" || before === "do") {
       if (asVerb("base")) return;

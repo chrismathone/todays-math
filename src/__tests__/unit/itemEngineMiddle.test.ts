@@ -1,0 +1,194 @@
+/** 문항 엔진의 중학교 — 그 학년이 배운 문법만 묻는다(2026-12-25). 글은 이 시험을 위해 새로 쓴 것이다. */
+import { describe, expect, it } from "vitest";
+import { MIDDLE_RULES } from "@/lib/english/item-engine/grammarMiddle";
+import {
+  asUnit,
+  GRAMMAR_RULES,
+  makeItem,
+  makeMany,
+  type Made,
+} from "@/lib/english/item-engine/generate";
+import {
+  MIDDLE_POINTS,
+  middlePoint,
+} from "@/lib/english/item-engine/middlePoints";
+import type { UnitDraft } from "@/lib/english/passage-engine/item";
+import type { UnitSlot } from "@/lib/english/passage-engine/plan";
+import {
+  grammarTopics,
+  MIDDLE_GRADES,
+  topicOf,
+} from "@/lib/english/passage-engine/types";
+
+/** 중1 의 문법과 중3 의 문법(관계절 · 완료 · 수동)이 함께 든 글 */
+const TEXT = [
+  "There are many small shops on my street.",
+  "Mr. Kim sells bread, and his bread smells wonderful.",
+  "He enjoys making new cakes every morning.",
+  "Last week I wanted to help him, so I went there early.",
+  "The shop was built by his father in 1980.",
+  "The people who visit the shop always smile happily.",
+  "Baking bread is harder than washing dishes.",
+  "Mr. Kim has worked there for many years.",
+  "He is good at teaching young people.",
+  "Now I want to open a shop, too.",
+].join(" ");
+const source = { id: "중1-1-90", text: TEXT, translation: [] };
+const all = (grade: "중1" | "중2" | "중3" | "고1" | undefined): Made[] =>
+  makeMany("grammar", source, 12, { seed: 3, grade });
+const pointsOf = (made: Made[]) =>
+  new Set(made.map((m) => m.question.skills[0]));
+const HARD = ["수동태", "완료형의 과거분사", "관계절 동사의 수 일치"];
+
+describe("학년이 배운 문법", () => {
+  it("표의 이름은 모두 있는 규칙이고 단원은 그 학년의 것이다", () => {
+    const known = new Set(
+      [...GRAMMAR_RULES, ...MIDDLE_RULES].map(({ point }) => point),
+    );
+    for (const [point, [grade, topic]] of Object.entries(MIDDLE_POINTS)) {
+      expect(known.has(point), point).toBe(true);
+      expect(grammarTopics(grade), point).toContain(topic);
+      expect(() => topicOf(grade, "grammar", topic)).not.toThrow();
+    }
+  });
+  it("중1 에게 관계사 · 완료 · 수동을 묻지 않고, 학년이 오르면 물을 것이 는다", () => {
+    const at = MIDDLE_GRADES.map(
+      (grade) =>
+        Object.keys(MIDDLE_POINTS).filter((p) => middlePoint(grade, p)).length,
+    );
+    expect(at[0]).toBeGreaterThan(8);
+    expect(at[1]).toBeGreaterThan(at[0]);
+    expect(at[2]).toBeGreaterThan(at[1]);
+    for (const point of HARD) {
+      expect(middlePoint("중1", point), point).toBeNull();
+      expect(middlePoint("중3", point), point).not.toBeNull();
+    }
+    // 고등학교에서 배우는 것은 중3 에도 없다
+    expect(middlePoint("중3", "분사구문")).toBeNull();
+  });
+});
+
+describe("중학교 글에서 만든 어법", () => {
+  it("밑줄 다섯이 모두 그 학년까지의 문법이다", () => {
+    const made = all("중1");
+    expect(made.length).toBeGreaterThan(0);
+    for (const one of made) {
+      expect(one.marked).not.toMatch(
+        /\[\[1\.\d\|[^|]*\|(?:was built|built|worked|visit)\]\]/,
+      );
+      expect(middlePoint("중1", one.question.skills[0])).not.toBeNull();
+    }
+  });
+  it("같은 글이 중3 · 고1 에서는 어려운 문법도 묻는다", () => {
+    for (const grade of ["중3", undefined] as const)
+      expect(
+        [...pointsOf(all(grade))].some((point) => HARD.includes(point)),
+        `${grade}`,
+      ).toBe(true);
+  });
+  it("a 와 an 은 밑줄로만 쓰고 답으로 쓰지 않는다 — 글마다 답이 거기 쏠린다", () => {
+    for (const { question } of all("중1"))
+      expect(question.skills[0]).not.toBe("a와 an의 구별");
+  });
+  it("막 배운 문법은 한 칸 어렵게, 아래 학년의 복습은 중을 넘기지 않게 매긴다", () => {
+    const levels = (grade: "중1" | "중3") =>
+      new Map(all(grade).map((m) => [m.question.skills[0], m.level]));
+    const [first, third] = [levels("중1"), levels("중3")];
+    const both = [...first.keys()].filter((point) => third.has(point));
+    expect(both.length).toBeGreaterThan(0);
+    for (const point of both)
+      expect(third.get(point)!, point).toBeLessThan(first.get(point)!);
+    for (const [point, level] of third)
+      if (MIDDLE_POINTS[point][0] !== "중3")
+        expect(level).toBeLessThanOrEqual(3);
+  });
+  it("학년을 주지 않으면 전과 같다", () => {
+    for (const grade of ["고1", undefined] as const)
+      expect(makeItem("grammar", source, { seed: 9, grade })).toEqual(
+        makeItem("grammar", source, { seed: 9 }),
+      );
+  });
+  it("문항의 단원은 묻는 문법의 단원이다 — 글을 지을 때 익히려던 문법이 아니라", () => {
+    const [made] = all("중1");
+    const slot = {
+      id: "중1-1-90",
+      grade: "중1",
+      grammarTopic: "감탄문",
+      questions: [],
+    } as unknown as UnitSlot;
+    const unit = asUnit(made, slot, {} as UnitDraft);
+    expect(unit.slot.grammarTopic).toBe(
+      MIDDLE_POINTS[made.question.skills[0]][1],
+    );
+    expect(
+      asUnit(made, { ...slot, grade: "고1" }, {} as UnitDraft).slot
+        .grammarTopic,
+    ).toBe("감탄문");
+  });
+});
+
+describe("중학교 글에서 만든 배열 · 어형", () => {
+  const lines = [
+    [
+      "My uncle sent me three nice books.",
+      "삼촌이 나에게 좋은 책 세 권을 보내 주셨다.",
+    ],
+    [
+      "They were heavier than my school bag.",
+      "그 책들은 내 책가방보다 무거웠다.",
+    ],
+    [
+      "I am reading the biggest book in our house now.",
+      "나는 지금 우리 집에서 가장 큰 책을 읽고 있다.",
+    ],
+    [
+      "Last week my sister drew a picture for it.",
+      "지난주에 누나가 그 책에 그림을 그렸다.",
+    ],
+  ];
+  const short = {
+    id: "중2-1-91",
+    text: lines.map(([en]) => en).join(" "),
+    translation: lines.map(([en, ko]) => ({ en, ko })),
+  };
+  it("배열은 짧은 문장에서도 나오고, 고등학교에서는 그 길이를 묻지 않는다", () => {
+    const answers = makeMany("word_order", short, 6, {
+      seed: 1,
+      grade: "중2",
+    }).map(({ question }) => question.open!.answers[0]);
+    expect(answers).toContain("My uncle sent me three nice books");
+    expect(makeItem("word_order", short, { seed: 1 })).toBeNull();
+  });
+  it("어형은 견주는 말 · 수 · 때로 꼴이 하나로 정해지는 자리만 묻는다", () => {
+    const made = makeMany("word_form", short, 10, { seed: 1, grade: "중2" });
+    expect(made.length).toBeGreaterThan(2);
+    const pairs = new Set(
+      made.flatMap(({ marked }) =>
+        [...marked.matchAll(/\[\[1\.w\d\|\(([^)]*)\)\|([^\]]*)\]\]/g)].map(
+          ([, base, right]) => `${base} → ${right}`,
+        ),
+      ),
+    );
+    for (const pair of pairs)
+      expect([
+        "book → books",
+        "heavy → heavier",
+        "read → reading",
+        "big → biggest",
+        "draw → drew",
+      ]).toContain(pair);
+    expect(pairs.size).toBeGreaterThan(3);
+    expect(makeItem("word_form", short, { seed: 1 })).toBeNull();
+  });
+  it("«is (bake)» 처럼 과거분사도 되는 자리는 묻지 않는다", () => {
+    const text = short.text.replace(
+      "I am reading the biggest book in our house now.",
+      "The cake is baking now.",
+    );
+    for (const { marked } of makeMany("word_form", { ...short, text }, 10, {
+      seed: 1,
+      grade: "중2",
+    }))
+      expect(marked).not.toContain("(bake)");
+  });
+});

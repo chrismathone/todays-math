@@ -20,9 +20,12 @@
  *   있었다) · 도표의 종류를 배정한다(여섯이 모두 묶음 막대였다) · 쉬운 낱말 · 숙어는 익힐 말로 주지 않는다.
  * p10 (2026-12-25) — 중학교를 더한다(지시문의 «고등학생용» · 문장 길이 · 익힐 낱말 수를 학년에 맞춘다, 유형 둘: 답할 수 없는 질문 ·
  *   영영풀이). 고등학교의 지시문은 글자까지 그대로다.
+ * p11 (2026-12-25) — 중1 한 묶음을 짓고: 기계가 돌려보낸 열한 번 가운데 여덟이 «쉬워 보이는 낱말(yard · empty)의 뜻이 glossary 에
+ *   없다»였다. 중학교 지시문에만 한 줄.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
+import { laterPoints } from "../item-engine/middlePoints";
 import { HARD_GRAMMAR, type HardGrammar } from "./beyondGrammar";
 import {
   CONDITION_KINDS,
@@ -51,7 +54,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p10";
+export const PASSAGE_PROMPT_VERSION = "p11";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -216,8 +219,9 @@ export const writerSystem = (grade: PassageGrade) =>
   isMiddle(grade) ? MIDDLE_WRITER_SYSTEM : WRITER_SYSTEM;
 
 /** 중학교 글에만 붙는 줄 — 쓰지 않을 문법과 낱말의 울타리 */
-function middleLimits({ grade }: UnitSlot): string[] {
+function middleLimits({ grade, questions }: UnitSlot): string[] {
   if (!isMiddle(grade)) return [];
+  const later = laterPoints(grade);
   const { per100, kinds } = HARD_GRAMMAR_MAX[grade];
   const barred = (Object.keys(HARD_GRAMMAR) as HardGrammar[]).filter(
     (kind) => !kinds.includes(kind),
@@ -233,7 +237,14 @@ function middleLimits({ grade }: UnitSlot): string[] {
           `어려운 문법(${kinds.map((kind) => HARD_GRAMMAR[kind]).join(" · ")})은 100낱말에 ${Math.floor(per100)}번까지`,
         ]
       : []),
-    "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 쓰고 glossary 에 답니다",
+    ...(later.length &&
+    questions.some(({ type }) => type === "grammar" || type === "word_form")
+      ? [
+          `어법 · 어형으로 묻지 않습니다(${grade}이 아직 안 배워 기계가 돌려보냅니다): ${later.join(" · ")}`,
+        ]
+      : []),
+    "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 씁니다",
+    "glossary 에는 초등학교 낱말이 아닌 것을 하나도 빼지 않고 답니다 — yard · empty · shape · stick · count 처럼 쉬워 보이는 말도 답니다. 빠진 것이 있으면 기계가 돌려보냅니다",
   ];
 }
 

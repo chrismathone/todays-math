@@ -37,7 +37,7 @@ export interface GrammarHit {
   /** 바른 꼴이 바른 까닭 — 정답 해설의 앞부분이고, 다른 표시의 «맞는 까닭»이다. «…한다» 로 끝난다 */
   why: string;
 }
-interface Found {
+export interface Found {
   at: number;
   /** 끝 낱말(포함). 없으면 한 낱말 */
   to?: number;
@@ -47,7 +47,7 @@ interface Found {
   /** 같은 규칙이라도 문법 이름이 다를 때 */
   point?: string;
 }
-interface Rule {
+export interface Rule {
   id: string;
   point: string;
   topic: string | null;
@@ -68,7 +68,7 @@ const finite = (t?: Token) =>
     ? !/^(?:be|been|being|having)$/.test(t.low)
     : t.tag === "verb" &&
       (t.form === "s" || t.form === "past" || t.form === "base"));
-const caseLike = (like: string, word: string) =>
+export const caseLike = (like: string, word: string) =>
   /^[A-Z]/.test(like) ? word[0].toUpperCase() + word.slice(1) : word;
 const text = (s: string, t: Token[], from: number, to: number) =>
   s.slice(t[from].start, t[to].end);
@@ -172,7 +172,7 @@ const PERCEIVE = set("see watch hear feel notice observe");
 const WISHES = set(
   "suggest recommend insist demand require propose request ask advise",
 );
-const LINKING = set(
+export const LINKING = set(
   "become seem remain stay appear sound grow turn keep prove feel look",
 );
 const STRICT = set(
@@ -1816,9 +1816,10 @@ function clauseIsSubject(t: Token[], i: number): boolean {
 }
 
 /** 한 문장에서 물을 만한 자리를 모두 */
-export function grammarHits(sentence: string): GrammarHit[] {
+export const grammarHits = (sentence: string) => hitsBy(RULES, sentence);
+export function hitsBy(rules: readonly Rule[], sentence: string): GrammarHit[] {
   const t = tag(sentence);
-  return RULES.flatMap((rule) =>
+  return rules.flatMap((rule) =>
     rule
       .find(t, sentence)
       .flatMap(({ at, to = at, wrong, why, level, point }) => {

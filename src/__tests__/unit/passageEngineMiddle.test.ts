@@ -348,6 +348,57 @@ describe("학년에 맞는가", () => {
     );
     expect(issues(slotFor(), draftOf(text))).toMatch(/중1 까지의 낱말 밖/);
   });
+  describe("아직 안 배운 문법은 묻지 않는다", () => {
+    const was = TEXT.replace(
+      "She sits down and watches it for a long time.",
+      "One day she was watching it for a long time.",
+    );
+    const asked = (grade: "중1" | "중2") =>
+      issues(
+        slotFor({
+          grade,
+          questions: [{ q: 1, type: "word_form", level: "low", answer: 0 }],
+        }),
+        draftOf(
+          was
+            .replace("One day she finds", "One day she [[1.w1|(find)|finds]]")
+            .replace("was watching", "was [[1.w2|(watch)|watching]]")
+            .replace("her plants.", "her [[1.w3|(plant)|plants]]."),
+          was,
+        ),
+      );
+    it("중1 글에서 과거진행형을 물으면 돌려보내고 자리를 짚는다", () => {
+      expect(asked("중1")).toMatch(
+        /중2 에서 배우는 문법.*watching.*과거진행형/,
+      );
+    });
+    it("중2 에서는 걸리지 않는다", () => {
+      expect(asked("중2")).not.toContain("에서 배우는 문법");
+    });
+    it("어법은 정답 표시만 본다 — 맞는 밑줄은 아직 안 배운 것이어도 된다", () => {
+      const marks = (wrong: string) =>
+        was
+          .replace("she finds", "she [[1.1|finds|finds]]")
+          .replace("It eats", "It [[1.2|eats|eats]]")
+          .replace("was watching", `was [[1.3|${wrong}|watching]]`)
+          .replace("Mina has a new", "Mina [[1.4|has|has]] a new")
+          .replace(
+            "and talks",
+            wrong === "watching"
+              ? "and [[1.5|talk|talks]]"
+              : "and [[1.5|talks|talks]]",
+          );
+      const ask = (wrong: string, answer: number) =>
+        issues(
+          slotFor({
+            questions: [{ q: 1, type: "grammar", level: "low", answer }],
+          }),
+          draftOf(marks(wrong), was),
+        );
+      expect(ask("watch", 3)).toContain("중2 에서 배우는 문법");
+      expect(ask("watching", 5)).not.toContain("에서 배우는 문법");
+    });
+  });
   it("영영풀이는 밑줄 친 낱말과 fill 이 같아야 한다", () => {
     const marked = TEXT.replace("a tiny snail", "a [[1.u|tiny|tiny]] snail");
     const slot = slotFor({
@@ -397,6 +448,24 @@ describe("중학교 지시문", () => {
   it("아직 안 배운 문법과 낱말을 쓰지 말라고 알린다", () => {
     const [slot] = planBatch("중1", 1);
     expect(writerPrompt(slot, scenario)).toMatch(/관계사절.*완료.*수동태/);
+  });
+  it("어법을 묻는 칸에는 아직 안 배워 묻지 못하는 문법을 알린다", () => {
+    const told = (grade: "중1" | "중2" | "중3") =>
+      planBatch(grade, 1)
+        .filter(({ questions }) =>
+          questions.some(({ type }) => type === "word_form"),
+        )
+        .map((slot) => writerPrompt(slot, scenario));
+    for (const prompt of told("중1")) {
+      expect(prompt).toMatch(/묻지 않습니다.*과거진행형/);
+      expect(prompt).toMatch(/묻지 않습니다.*최상급/);
+    }
+    for (const prompt of told("중2")) {
+      expect(prompt).not.toMatch(/묻지 않습니다.*과거진행형/);
+      expect(prompt).toMatch(/묻지 않습니다.*현재완료|묻지 않습니다.*완료형/);
+    }
+    for (const prompt of told("중3"))
+      expect(prompt).not.toMatch(/이 아직 안 배워/);
   });
   it("글을 가린 시험에 영영풀이는 넣지 않는다 — 낱말만 알면 글 없이 풀린다", () => {
     const marked = TEXT.replace("a tiny snail", "a [[1.u|tiny|tiny]] snail");

@@ -50,11 +50,14 @@ export const MIDDLE_READING: Record<
   중3: [3, 4.8, 6.8],
 };
 
-/** 그 학년까지의 낱말 밖(내용어 가운데) — 교과서 본문의 위쪽 끝에 맞춘 상한. 짧은 글도 셋까지는 된다(소재의 말). */
+/**
+ * 그 학년까지의 낱말 밖(내용어 가운데)의 상한 — 교과서 본문(중1 · 중2)과 듣기 담화(중3)에서 열에 아홉이 드는 값. 짧은 글도 셋까지는
+ * 된다(소재의 말). 가운데값은 10% 안팎이라 지시문은 «두셋만»이라고 말한다.
+ */
 export const BEYOND_GRADE_MAX: Record<MiddleGrade, number> = {
-  중1: 0.12,
-  중2: 0.12,
-  중3: 0.12,
+  중1: 0.2,
+  중2: 0.18,
+  중3: 0.16,
 };
 
 /** 어려운 문법을 100낱말에 몇 번까지 쓰는가. 교과서 본문은 중1 0번 · 중2 가운데 0.7번, 많은 과가 1.8번이다. */
@@ -188,13 +191,17 @@ export const middlePhraseList = (grade: MiddleGrade): string[] =>
     at === grade ? [phrase as string] : [],
   );
 const known = new Map<MiddleGrade, Map<string, KrLevel>>();
-/** 그 학년까지 아는 것으로 보는 낱말 — 초등 낱말과 그 학년까지의 익힐 낱말 */
+/** 그 학년까지 아는 것으로 보는 낱말 — 초등 낱말, 그 학년까지의 익힐 낱말, 초등 · 공통 목록에 없는 쉬운 말(different · grandmother) */
 export function knownWords(grade: MiddleGrade): Map<string, KrLevel> {
   const saved = known.get(grade);
   if (saved) return saved;
   const list = new Map<string, KrLevel>();
   for (const word of [
     ...CURRICULUM_ELEMENTARY.split(" "),
+    "ha",
+    "haha",
+    ...middleWords["아는A1"],
+    ...(grade === "중1" ? [] : middleWords["아는A2"]),
     ...MIDDLE_GRADES.slice(0, MIDDLE_GRADES.indexOf(grade) + 1).flatMap(
       (at) => middleWords[at],
     ),
