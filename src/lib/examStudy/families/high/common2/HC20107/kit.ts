@@ -6,6 +6,7 @@
  * - 낱말 거름: 뒤 차시(거리의 공식 · 원 · 대칭이동 · 영역)와 앞 차시(항상 지나는 점 · k 꼴)의 말이 글에 들면 던진다.
  */
 import { spread } from "../../common1/grid";
+import { E, coefOf, minus } from "../../check";
 
 /** 후보를 고루 섞어 앞의 `cap` 개만 낸다. */
 export const pick = <T>(list: readonly T[], salt: string, cap = 3000): T[] =>
@@ -82,6 +83,29 @@ export function norm([a, b, c]: Line): Line {
   const s = (a !== 0 ? a : b) < 0 ? -1 : 1;
   return [(s * a) / g, (s * b) / g, (s * c) / g];
 }
+
+/**
+ * 검산 쪽: 인쇄된 직선의 글(`y=…` · `…=0` · `$` 가 있어도 된다)을 읽어 ax+by+c=0 의 [a, b, c] 를 수로 낸다.
+ * 저작 쪽 계산을 쓰지 않고 수식 파서(`E`)로만 읽는다.
+ */
+export function readLine(text: string): [number, number, number] {
+  const [l, rr] = text.replace(/\$/g, "").split("=") as [string, string];
+  const s = minus(E(l), E(rr));
+  const num = (m: string) => {
+    const v = coefOf(s, m);
+    return Number(v.n) / Number(v.d);
+  };
+  return [num("x"), num("y"), num("1")];
+}
+/** 두 직선(수)이 평행(일치 제외) · 일치 · 수직인가 */
+export const parallelOf = (u: readonly number[], v: readonly number[]) =>
+  Math.abs(u[0]! * v[1]! - u[1]! * v[0]!) < 1e-9;
+export const coincideOf = (u: readonly number[], v: readonly number[]) =>
+  parallelOf(u, v) &&
+  Math.abs(u[0]! * v[2]! - u[2]! * v[0]!) < 1e-9 &&
+  Math.abs(u[1]! * v[2]! - u[2]! * v[1]!) < 1e-9;
+export const perpendicularOf = (u: readonly number[], v: readonly number[]) =>
+  Math.abs(u[0]! * v[0]! + u[1]! * v[1]!) < 1e-9;
 
 /* ── 낱말 거름 ────────────────────────────────────────────────────── */
 

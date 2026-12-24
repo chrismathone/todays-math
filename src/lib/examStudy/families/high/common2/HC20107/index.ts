@@ -5,11 +5,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { parallelPick } from "./parallel-pick";
 import { parallelThrough } from "./parallel-through";
 import { perpendicularCoef } from "./perpendicular-coef";
 import { perpendicularThrough } from "./perpendicular-through";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20107",
-  specs: [parallelThrough, perpendicularThrough, perpendicularCoef],
+  specs: [parallelThrough, perpendicularThrough, perpendicularCoef, parallelPick],
 };
