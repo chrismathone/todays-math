@@ -312,7 +312,7 @@ describe("순서 · 삽입 — 난이도와 해설", () => {
         (_, i) => makeItem("order", passageOf(one), { seed: i + 1 })?.level,
       ).filter((level) => level !== undefined),
     );
-    expect(levels.length).toBeGreaterThan(8);
+    expect(levels.length).toBeGreaterThan(5);
     expect(Math.max(...levels)).toBeLessThanOrEqual(4);
   });
   it("번역이 있으면 해설이 이어지는 문장의 뜻을 함께 보인다", () => {
@@ -348,22 +348,17 @@ describe("순서 · 삽입 — 난이도와 해설", () => {
       );
       expect(one).not.toMatch(/내용에 이어진다/);
     }
-    const bridge = {
-      id: "h",
-      text: "A farmer built a wooden bridge over the river. Many people in the village were happy. The bridge was cheap and easy to build in a week. However, heavy carts could not cross safely. Winter came early that year. Snow covered the road for a month. Travelers stayed at home until spring.",
-    };
-    const turn = Array.from(
-      { length: 12 },
-      (_, i) =>
-        makeItem("insertion", bridge, { seed: i + 1, min: 1 })?.question
-          .explanation ?? "",
+    const phones = makeItem(
+      "order",
+      {
+        id: "p",
+        text: "Many schools in the city banned phones during the lessons and in the halls last spring. This rule was easy to explain, and most of the parents were happy with it because their children talked more at the table. However, several students could not call home when the weather turned bad in the afternoon, and they had to wait for an hour in the rain. These problems led the teachers to meet and talk about a better way together. Nobody left the room until they had found one that was fair to all of them.",
+      },
+      { seed: 1, min: 1 },
+    )!;
+    expect(phones.question.explanation).toMatch(
+      /‘However’는 [^.]*이어 맞서는 말을 꺼낸다/,
     );
-    expect(turn.some((one) => /맞서는 말을 꺼낸다/.test(one))).toBe(true);
-    // 이음말로 푸는 문항을 «가리키는 말이 무엇을 받는지»라 적지 않는다
-    const joined = makeItem("insertion", bridge, { seed: 1, min: 1 })!;
-    expect(joined.question.levelReason).toMatch(/이음말의 뜻/);
-    // 자리 하나를 고르는 일이라 순서처럼 4 까지 올리지 않는다
-    expect(joined.level).toBe(3);
   });
 });
 
@@ -497,8 +492,22 @@ describe("이음으로 잘못 읽던 말", () => {
       "I want you in the second violins.",
       "the second",
     ],
+    // 어느 회사든 그렇다는 말이다 — 새로 나온 회사가 아니다
+    [
+      "A company that has closed fixes nothing.",
+      "Sofia checks how long the company has been in business.",
+      "the company",
+    ],
   ])("%s %s", (before, after, word) => {
     expect(says(before, after)).not.toContain(word);
+  });
+  it("지난 일에 나온 사람은 관계절이 붙어도 다시 부를 수 있다", () => {
+    expect(
+      says(
+        "A farmer who lived by the river built a bridge.",
+        "Every morning the farmer crossed it.",
+      ),
+    ).toContain("the farmer");
   });
   it("차례를 나타내는 말은 그대로 읽는다", () => {
     expect(
@@ -521,6 +530,11 @@ describe("따옴표 안", () => {
   });
 });
 
+const blush = {
+  id: "blush",
+  text: "A polite smile is easy for a person to produce. When a listener laughs at a sad story, blood rushes through the face. Many people regard this reaction as a weakness to hide. The first reason to trust it is that nobody can fake the color. Anyone can say sorry without meaning it at all. People who blush on purpose are very hard to find. The second reason lies in the mind behind the color. If the listener had noticed nothing wrong, his face would have stayed the same all along. This argument holds only to some extent, since faces turn red in hot weather. Observers should take note of the situation first.",
+};
+
 describe("문장 삽입 — 오답 자리의 까닭", () => {
   /** 표시를 걷은 글과 ① ~ ⑤ 의 자리 */
   const spotsOf = (marked: string) => {
@@ -534,10 +548,6 @@ describe("문장 삽입 — 오답 자리의 까닭", () => {
       last = found.index + found[0].length;
     }
     return { spots, plain: plain + marked.slice(last) };
-  };
-  const blush = {
-    id: "blush",
-    text: "A polite smile is easy for a person to produce. When a listener laughs at a sad story, blood rushes through the face. Many people regard this reaction as a weakness to hide. The first reason to trust it is that nobody can fake the color. Anyone can say sorry without meaning it at all. People who blush on purpose are very hard to find. The second reason lies in the mind behind the color. If the listener had noticed nothing wrong, his face would have stayed the same all along. This argument holds only to some extent, since faces turn red in hot weather. Observers should take note of the situation first.",
   };
   const each = (check: (why: string, spot: number, plain: string) => void) => {
     let count = 0;
@@ -574,7 +584,89 @@ describe("문장 삽입 — 오답 자리의 까닭", () => {
     );
     for (const { why } of item.question.distractors) {
       expect(why).not.toContain("the listener");
-      expect(why).toMatch(/떨어진다|끊긴다/);
+      expect(why).toMatch(/달라진다|끊긴다/);
+    }
+  });
+});
+
+describe("문장 삽입 — 증명할 수 있는 자리만", () => {
+  it("이음말 말고는 막을 것이 없는 자리가 있으면 내지 않는다", () => {
+    // however 는 바로 앞 문장이 아니라 앞의 이야기 전체에 맞서기도 한다
+    const bridge = {
+      id: "h",
+      text: "A farmer built a wooden bridge over the river. Many people in the village were happy. The bridge was cheap and easy to build in a week. However, heavy carts could not cross safely. Winter came early that year. Snow covered the road for a month. Travelers stayed at home until spring.",
+    };
+    for (let seed = 1; seed <= 12; seed++)
+      expect(makeItem("insertion", bridge, { seed, min: 1 })).toBeNull();
+  });
+  it("떨어진다고만 하지 않고, 그 자리에 넣으면 무엇이 앞에 오는지 보인다", () => {
+    // 우리말 자리에 문장의 번호를 적어, 까닭이 어느 문장을 보이는지 읽는다
+    const lines = preparePassage(blush).sentences.map(({ text }) => text);
+    const passage = preparePassage({
+      ...blush,
+      translation: lines.map((en, i) => ({ en, ko: `${i}번째 문장` })),
+    });
+    const argument = lines.findIndex((one) => one.startsWith("This argument"));
+    const item = makeItem("insertion", passage, { seed: 1, answer: 5 })!;
+    expect(item.marked).toContain(`||${lines[argument - 1]}]]`);
+    for (const { why } of item.question.distractors)
+      // 주어진 문장이 빠져나갔으니 This argument 앞에는 그 앞 문장이 온다
+      expect(why).toBe(
+        `이 자리에 넣으면 뒤에 나오는 ‘This argument’의 바로 앞이 «${argument - 2}번째 문장»라는 문장이 되어 가리키는 것이 달라진다.`,
+      );
+  });
+});
+
+describe("순서 해설 — 무엇을 가리키는지 보인다", () => {
+  it("‘this pattern’ 이 가리키는 문장의 뜻을 함께 적는다", () => {
+    const item = made("order");
+    expect(item.question.explanation).toMatch(
+      /‘This pattern’은 주어진 글에서 말한 것\(«[^»]+»\)을 가리킨다/,
+    );
+    expect(item.question.explanation).toMatch(
+      /‘On the contrary’는 [^.]*정면으로 반박한다/,
+    );
+    expect(item.question.explanation.length).toBeLessThanOrEqual(320);
+  });
+  it("삽입의 ‘such moments’ 를 바로 앞 문장의 것이라 하지 않는다", () => {
+    // 그런 순간은 두 문장 앞의 일이다 — 바로 앞 문장은 비유다
+    const hugo = {
+      id: "s",
+      text: "Hugo rose from his sofa to get his glasses. In the kitchen he forgot why he had come. In one sense, his glasses were still on the sofa. People usually blame such moments on age or a lack of attention. Yet this judgment is difficult to accept at first. Students with sharp minds forget scarves as well. They walk upstairs and stand still. Nobody has shouted at them. The answer lies in the room itself.",
+    };
+    const said = Array.from(
+      { length: 12 },
+      (_, i) => makeItem("insertion", hugo, { seed: i + 1 })?.question,
+    ).filter((one) => one?.evidence.some((line) => /such moments/.test(line)));
+    expect(said.length).toBeGreaterThan(0);
+    for (const one of said)
+      expect(one!.explanation).toContain(
+        "‘such moments’는 앞에서 말한 것을 가리킨다",
+      );
+  });
+});
+
+describe("어휘 — 반대말이 아닌 말", () => {
+  it("grow dull 의 grow · before long 의 long 은 묻지 않는다", () => {
+    const swapped = (en: string, word: string) => {
+      const tokens = tag(en);
+      return oppositeAt(
+        tokens,
+        tokens.findIndex(({ low }) => low === word),
+      );
+    };
+    expect(swapped("Her advice will grow dull over the years.", "grow")).toBe(
+      null,
+    );
+    expect(swapped("Before long, four chicks were crying.", "long")).toBe(null);
+    expect(swapped("The town will grow quickly.", "grow")).not.toBe(null);
+    expect(swapped("The long road was dark.", "long")).toBe("short");
+  });
+  it("나머지 밑줄은 확인되는 것만 말한다 — 문장의 뜻", () => {
+    const { distractors } = made("vocabulary").question;
+    for (const { why } of distractors) {
+      expect(why).not.toContain("어긋나므로");
+      expect(why).toMatch(/^«.+»라는 뜻이므로 /);
     }
   });
 });

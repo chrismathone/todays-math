@@ -126,7 +126,9 @@ function main() {
     );
     return;
   }
-  const types = (value("--types")?.split(",") ?? ENGINE_TYPES) as EngineType[];
+  // 어휘는 부를 때만 만든다 — 두 번 읽혀 14문항 가운데 그대로 낼 수 있는 것이 없었다(설계 문서 §7)
+  const types = (value("--types")?.split(",") ??
+    ENGINE_TYPES.filter((type) => type !== "vocabulary")) as EngineType[];
   const { units, out } = makeAll(
     value("--grade") ?? "고1",
     value("--batches")?.split(",") ?? null,

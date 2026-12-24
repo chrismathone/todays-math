@@ -96,6 +96,16 @@ const kin = (noun: Noun, token: Token) => {
   );
 };
 
+/** «A company that has closed fixes nothing» — 어느 것이든 그렇다는 말이라 새로 나온 것이 아니다. 지난 일이면 새로 나온 것이다 */
+const anySuch = ({ tokens }: Sentence, { at, lead }: Noun) =>
+  /^an?$/.test(lead ?? "") &&
+  at <= 3 &&
+  ["wh", "that"].includes(tokens[at + 1]?.tag ?? "") &&
+  !tokens.some(
+    ({ low, tag, form }) =>
+      (tag === "verb" && form === "past") || /^(?:was|were|had|did)$/.test(low),
+  );
+
 export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
   const nouns = sentences.map(nounsOf);
   const links: Link[] = [];
@@ -155,6 +165,7 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           tokens[noun.at + 1]?.low !== "of" &&
           // «a weak bag can …» — 아무 가방이나 말한 것이지 새로 나온 것이 아니다
           sentences[intro.s].tokens[intro.noun.at + 1]?.tag !== "modal" &&
+          !anySuch(sentences[intro.s], intro.noun) &&
           (intro.noun.lead === null
             ? intro.noun.plural
             : INDEFINITE.test(intro.noun.lead));

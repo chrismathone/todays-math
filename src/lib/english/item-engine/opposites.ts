@@ -120,6 +120,9 @@ export function oppositeAt(
 ): string | null {
   const token = tokens[at];
   const { low, tag } = token;
+  // grow dull 의 grow 는 «커지다»가 아니고 before long 의 long 은 «길다»가 아니다
+  if (token.base === "grow" && tokens[at + 1]?.tag === "adj") return null;
+  if (low === "long" && tokens[at - 1]?.low === "before") return null;
   let out: string | null = null;
   if (tag === "verb" && token.form && token.base) {
     const to = VERB_TO.get(token.base)?.[0];

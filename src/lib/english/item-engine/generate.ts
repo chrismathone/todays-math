@@ -411,6 +411,12 @@ const VOCABULARY_MIN = 2.5;
 const plainClue = ({ kind, weight }: Anchor) =>
   (kind === "again" && weight >= 2.5) || (kind === "contrast" && weight >= 4);
 
+/** 바르게 쓴 밑줄은 문장의 뜻으로만 말한다 — 반대말이 왜 안 되는지는 코드가 증명하지 못한다 */
+const fitsHere = ({ ko, text }: Sentence, right: string) =>
+  ko
+    ? `«${clip(ko, 90)}»라는 뜻이므로 ${josa(right, "이/가")} 알맞다.`
+    : `${quote(clip(text, 60))}에서 ${josa(right, "은/는")} 글의 흐름에 맞게 쓰였다.`;
+
 const vocabulary: Generator = (passage, ask, random) => {
   const words = wordsOf(passage);
   const found = new Candidates<{
@@ -499,7 +505,7 @@ const vocabulary: Generator = (passage, ask, random) => {
                 n: i + 1,
                 text: null,
                 kind: "fits" as const,
-                why: `반대말인 ${josa(word.wrong, "을/를")} 넣으면 앞뒤 내용과 어긋나므로 ${josa(word.right, "이/가")} 알맞다.`,
+                why: fitsHere(passage.sentences[word.sentence], word.right),
               },
             ],
       ),
@@ -519,43 +525,52 @@ const quote = (text: string) => `‘${text.replace(/[‘’]/g, "'")}’`;
 const JOINER_SENSES: [RegExp, string][] = [
   [
     /^(?:on the other hand|by contrast|in contrast)$/i,
-    "과 견주는 다른 쪽을 말한다",
+    "견주는 다른 쪽을 말한다",
   ],
-  [/^(?:instead|on the contrary)$/i, "이 아닌 다른 것을 말한다"],
-  [/^(?:therefore|thus|as a result|that is why)$/i, "에서 나온 결과를 말한다"],
-  [/^(?:for example|for instance)$/i, "을 뒷받침하는 예를 든다"],
-  [/^(?:in other words|in short)$/i, "을 다시 풀어 말한다"],
-  [/^(?:then|after that|finally|in turn)$/i, " 다음에 일어난 일을 말한다"],
-  [/^otherwise$/i, "과 다른 경우를 말한다"],
+  [/^on the contrary$/i, "그것을 정면으로 반박한다"],
+  [/^instead$/i, "그것이 아닌 다른 것을 말한다"],
+  [
+    /^(?:therefore|thus|as a result|that is why)$/i,
+    "거기서 나온 결과를 말한다",
+  ],
+  [/^(?:for example|for instance)$/i, "그것을 뒷받침하는 예를 든다"],
+  [/^(?:in other words|in short)$/i, "그것을 다시 풀어 말한다"],
+  [/^(?:then|after that|finally|in turn)$/i, "그다음에 일어난 일을 말한다"],
+  [/^otherwise$/i, "그렇지 않은 경우를 말한다"],
   [
     /^(?:however|but|yet|still|nevertheless|though|even so)$/i,
-    "과 맞서는 말을 꺼낸다",
+    "맞서는 말을 꺼낸다",
   ],
 ];
 const joinerSense = (says: string) =>
   JOINER_SENSES.find(([words]) => words.test(says))?.[1] ??
-  "에 같은 쪽의 말을 더한다";
-/** 이음 하나를 해설의 말로. `front` 는 받히는 쪽을 가리키는 말 */
-function linkWords(link: Link, front: string): string {
-  const says = quote(link.says);
+  "같은 쪽의 말을 더한다";
+/**
+ * 이음 하나를 해설의 말로. `front` 는 받히는 쪽을 가리키는 말이고 `said` 는 거기서 한 말의 뜻(«…»)이다 — 무엇을
+ * 가리키는지 보이지 않고 «앞을 가리킨다»고만 하면 학생이 배울 것이 없다.
+ */
+function linkWords(link: Link, front: string, said = ""): string {
+  const says = josa(quote(link.says), "은/는");
   const about = link.about ? quote(link.about) : "";
+  const shown = said && `(${said})`;
   switch (link.kind) {
     case "again":
-      return `${josa(says, "은/는")} ${front}의 ${josa(about, "을/를")} 받는다`;
+      return `${says} ${front}의 ${josa(about, "을/를")} 받는다`;
     case "sums":
-      return `${josa(says, "은/는")} ${front}에서 말한 것을 가리킨다`;
+      return `${says} ${front}에서 말한 것${shown}을 가리킨다`;
     case "definite":
-      return `${josa(says, "은/는")} ${front}에 처음 나온 ${josa(about, "을/를")} 다시 부른다`;
+      return `${says} ${front}에 처음 나온 ${josa(about, "을/를")} 다시 부른다`;
     case "series":
-      return `${josa(says, "은/는")} ${front}의 ${about} 다음에 올 말이다`;
+      return `${says} ${front}의 ${about} 다음에 올 말이다`;
     case "pronoun":
       return about
-        ? `${josa(says, "은/는")} ${front}의 ${josa(about, "을/를")} 가리킨다`
+        ? `${says} ${front}의 ${josa(about, "을/를")} 가리킨다`
         : /^(?:this|that|these|those)\b/i.test(link.says)
-          ? `${josa(says, "은/는")} ${front}의 내용을 가리킨다`
-          : `${josa(says, "은/는")} ${front}에 나온 말을 가리킨다`;
+          ? `${says} ${front}의 내용${shown}을 가리킨다`
+          : `${says} ${front}에 나온 말을 가리킨다`;
     default:
-      return `${josa(says, "은/는")} ${front}의 내용${joinerSense(link.says)}`;
+      // however 는 앞의 한 문장이 아니라 이야기 전체에 맞서기도 한다 — «무엇에 이어 나오는가»까지만 말한다
+      return `${says} ${front}의 ${said ? `끝말(${said})` : "내용"}에 이어 ${joinerSense(link.says)}`;
   }
 }
 const strongest = (links: Link[]) =>
@@ -610,9 +625,9 @@ const FLOW_REASON: Record<number, string> = {
 const meaning = ({ ko }: Sentence, max: number) =>
   ko && max ? `«${clip(ko, max)}»` : "";
 /** 해설은 짧게 — 번역을 덜 보여서라도 이 길이 안에 든다 */
-const EXPLANATION_MAX = 280;
+const EXPLANATION_MAX = 300;
 const fitted = (write: (max: number) => string) => {
-  const tries = [50, 40, 30, 22, 0].map(write);
+  const tries = [50, 40, 30, 24, 18, 0].map(write);
   return tries.find(({ length }) => length <= EXPLANATION_MAX) ?? tries.at(-1)!;
 };
 
@@ -765,11 +780,15 @@ const order: Generator = (passage, ask, random) => {
       evidence: cuts.map((first) => sentences[first].text),
       explanation: fitted((max) =>
         reasons
-          .map(
-            ({ link, first }, i) =>
-              `${["먼저", "다음은", "마지막은"][i]} ${opening(first)} ${meaning(sentences[first], max)}`.trim() +
-              `. ${linkWords(link, partOf(link.from) === 0 ? "주어진 글" : "앞 글")}.`,
-          )
+          .map(({ link, first }, i) => {
+            // 앞의 «내용»을 받으면 그 내용을, 낱말을 받으면 이 토막이 하는 말을 보인다 — 둘 다 적으면 길다
+            const said =
+              !link.about && link.from === first - 1
+                ? meaning(sentences[link.from], max)
+                : "";
+            const own = said ? "" : ` ${meaning(sentences[first], max)}`;
+            return `${["먼저", "다음은", "마지막은"][i]} ${opening(first)}${own.trimEnd()}. ${linkWords(link, partOf(link.from) === 0 ? "주어진 글" : "앞 글", said)}.`;
+          })
           .join(" "),
       ),
       level,
@@ -792,27 +811,44 @@ const placedAfter = (n: number, out: number, gap: number) => {
  * 그 자리에 넣으면 안 되는 까닭 — 거기 넣을 때 실제로 깨지는 이음에서만 말한다. 받는 말이 앞에 이미 나온 자리에
  * «아직 나오지 않았다»고 하면 틀린 해설이 된다. 글에서 바로 확인되는 것부터 고른다.
  */
-function whyNotHere(links: Link[], order: number[], out: number): string {
+function whyNotHere(
+  links: Link[],
+  order: number[],
+  out: number,
+  sentences: readonly Sentence[],
+): string {
   const cut = strongest(broken(links, order));
   const place = (sentence: number) => order.indexOf(sentence);
+  /** 그 차례에서 바로 앞에 오는 문장 */
+  const ahead = (sentence: number) => {
+    const one = sentences[order[place(sentence) - 1]];
+    return (
+      meaning(one, 40) ||
+      quote(`${one.text.split(/\s+/).slice(0, 5).join(" ")} …`)
+    );
+  };
   const later = cut.find(({ to, next, about }) => to === out && !next && about);
   if (later)
     return `주어진 문장의 ${josa(quote(later.says), "이/가")} 받는 ${josa(quote(later.about), "이/가")} 이 자리보다 뒤에 나온다.`;
-  const ahead = cut.find(({ from }) => from === out);
-  if (ahead)
-    return place(ahead.to) < place(out)
-      ? `${josa(quote(ahead.says), "이/가")} 받을 말이 주어진 문장에 있는데, 이 자리에 넣으면 그 말보다 늦게 나온다.`
-      : `뒤에 나오는 ${josa(quote(ahead.says), "이/가")} 주어진 문장을 받는데, 이 자리에 넣으면 둘이 떨어진다.`;
+  const taken = cut.find(({ from }) => from === out);
+  if (taken)
+    return place(taken.to) < place(out)
+      ? `${josa(quote(taken.says), "이/가")} 받을 말이 주어진 문장에 있는데, 이 자리에 넣으면 그 말보다 늦게 나온다.`
+      : `이 자리에 넣으면 뒤에 나오는 ${quote(taken.says)}의 바로 앞이 ${ahead(taken.to)}라는 문장이 되어 가리키는 것이 달라진다.`;
   const parted = cut.find(({ to }) => to !== out);
   if (parted)
     return `바로 뒤의 ${josa(quote(parted.says), "이/가")} 앞 문장을 받고 있어, 그 사이에 넣으면 이음이 끊긴다.`;
-  return `주어진 문장의 ${josa(quote(cut[0].says), "이/가")} 받을 내용이 이 자리 바로 앞에 없다.`;
+  return `이 자리에 넣으면 주어진 문장의 바로 앞이 ${ahead(out)}라는 문장이 되어 ${josa(quote(cut[0].says), "이/가")} 가리키는 것이 달라진다.`;
 }
+
 const insertion: Generator = (passage, ask, random) => {
   const { sentences, text } = passage;
   const n = sentences.length;
   if (n < 6) return null;
   const links = linksOf(passage);
+  const firm = links.filter(
+    ({ kind, weight }) => kind !== "joiner" && weight >= 2.5,
+  );
   const all = Array.from({ length: n }, (_, i) => i);
   const found = new Candidates<{
     out: number;
@@ -843,7 +879,12 @@ const insertion: Generator = (passage, ask, random) => {
         ({ to, from: source, weight }) =>
           source === out && to > out && to <= out + 2 && weight >= 1.5,
       );
-      if (!back || !gap || weakest < (ask.min ?? INSERTION_MIN)) continue;
+      // 이음말로만 막히는 자리는 «왜 안 되는가»를 증명할 수 없다 — however 는 더 앞의 말에 맞서기도 한다
+      const proved = wrong.every(
+        (gap) => broken(firm, placedAfter(n, out, gap)).length,
+      );
+      if (!back || !gap || !proved) continue;
+      if (weakest < (ask.min ?? INSERTION_MIN)) continue;
       found.add(`${out}|${answer}`, { out, gaps, answer, score: weakest });
     }
   const drawn = found.draw(2, random);
@@ -859,9 +900,7 @@ const insertion: Generator = (passage, ask, random) => {
   const wrongs = gaps
     .filter((gap) => gap !== out - 1)
     .map((gap) => placedAfter(n, out, gap));
-  // 자리 하나를 고르는 일이라 이음말 하나로도 정해진다
-  const needs = flowLevel(links, wrongs);
-  const level = Math.min(3, needs);
+  const level = flowLevel(links, wrongs);
   const target = sentences[out];
   const [before, own, after] = [
     sentences[out - 1],
@@ -902,7 +941,7 @@ const insertion: Generator = (passage, ask, random) => {
                 n: i + 1,
                 text: null,
                 kind: "misplaced" as const,
-                why: whyNotHere(links, placedAfter(n, out, gap), out),
+                why: whyNotHere(firm, placedAfter(n, out, gap), out, sentences),
               },
             ],
       ),
@@ -913,9 +952,9 @@ const insertion: Generator = (passage, ask, random) => {
           sentences[ahead.to].text,
         ]),
       ],
-      explanation: `${story}주어진 문장의 ${linkWords(back, back.from === out - 1 ? "앞 문장" : "앞")}. 뒤에 나오는 ${linkWords(ahead, "주어진 문장")}.`,
+      explanation: `${story}주어진 문장의 ${linkWords(back, back.from === out - 1 && back.about ? "앞 문장" : "앞")}. 뒤에 나오는 ${linkWords(ahead, "주어진 문장")}.`,
       level,
-      levelReason: FLOW_REASON[needs],
+      levelReason: FLOW_REASON[level],
       skills: ["글의 짜임", "가리키는 말"],
     },
   };
