@@ -2,7 +2,22 @@
  * 공통수학2 HC20104 «삼각형의 무게중심» — 10공수2-01-01.
  * 유형 하나는 이 폴더의 파일 하나(`<이름>.ts`)로 두고 아래 `specs`에 더한다. 이 폴더 밖은 고치지 않는다.
  * 안내: docs/planning/tracks/high-item-authoring.md
+ * 차시 안에서만 쓰는 연장은 `kit.ts`.
  */
 import type { HighLessonSpecs } from "../../spec";
+import { centroidOf } from "./centroid";
+import { centroidOnAxis } from "./centroid-on-axis";
+import { medianPoint } from "./median-point";
+import { originCentroid } from "./origin-centroid";
+import { vertexFromCentroid } from "./vertex-from-centroid";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20104", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20104",
+  specs: [
+    centroidOf,
+    vertexFromCentroid,
+    originCentroid,
+    centroidOnAxis,
+    medianPoint,
+  ],
+};
