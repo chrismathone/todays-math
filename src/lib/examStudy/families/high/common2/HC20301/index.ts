@@ -33,6 +33,9 @@ import { recurCount } from "./recurCount";
 import { rangeLength } from "./rangeLength";
 import { graphPick } from "./graphPick";
 import { dotPick } from "./dotPick";
+import { pieceRead } from "./pieceRead";
+import { funcEquation } from "./funcEquation";
+import { condSum } from "./condSum";
 
 /**
  * 고정표(`fixed.ts`)가 있는 유형은 후보 대신 그 표에서 고른다 — 검토를 지난 문항은 유형의 후보 · 열쇠를 고쳐도 그대로다.
@@ -74,5 +77,8 @@ export const lesson: HighLessonSpecs = {
     // 보기마다 그림인 유형(바탕 94387473e 의 보기 그림 칸) — 맨 뒤.
     graphPick,
     dotPick,
+    pieceRead,
+    funcEquation,
+    condSum,
   ].map(freeze),
 };
