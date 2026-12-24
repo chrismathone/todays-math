@@ -1335,7 +1335,8 @@ const smallestWithKDivisors = spec({
     const K = int(k);
     need(K >= 2 && K <= 30, "약수의 개수가 알맞지 않습니다.");
     let N = 1;
-    while (divisorsOf(N).length !== K || (form === 1 && N % 2 === 0)) N++;
+    // 상한을 걸고 찾는다 — 변조로 K가 소수가 되면 답이 2^(K-1)이라 끝없이 돈다(공통 시험이 멈췄다).
+    while (N <= 5000 && (divisorsOf(N).length !== K || (form === 1 && N % 2 === 0))) N++;
     need(N <= 5000, "답이 큽니다.");
     // 곱으로 나타내는 방법의 수를 따로 센다: 큰 인수부터 고르는 차례로 늘어놓는다.
     const ways = (r: number, most: number): number =>

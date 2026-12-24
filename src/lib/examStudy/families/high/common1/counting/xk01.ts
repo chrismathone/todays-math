@@ -151,7 +151,15 @@ const gridKey = (w: number, h: number, gone: readonly [Pt, Pt], P?: Pt) => {
   );
   return forms.sort()[0];
 };
-const REL = ["<", ">", "\\leq", "\\geq"] as const;
+/**
+ * 교차로마다 A에서 오는 가장 짧은 길의 수(검토 2026-12-24 · HC10301 100 · 122). 끊긴 자리가 달라도 이 표가
+ * 처음부터 끝까지 같으면 해설의 수가 같아진다 — 바둑판 두 유형이 함께 쓰는 «같은 수» 열쇠.
+ */
+const walkTable = (w: number, h: number, gone: readonly [Pt, Pt]) =>
+  `walks:${w},${h}|${span(0, h)
+    .map((y) => span(0, w).map((x) => walks([0, 0], [x, y], gone)).join(","))
+    .join("/")}`;
+const REL =["<", ">", "\\leq", "\\geq"] as const;
 /** 앞뒤를 바꾼 부등호(a<b를 b>a로) */
 const turn = (r: string) =>
   r === "<" ? ">" : r === ">" ? "<" : r === "\\leq" ? "\\geq" : "\\leq";
@@ -430,7 +438,7 @@ export const xk01: HighExpansion = {
       twin: (w, h, g) => [gridKey(w, h, g), ...ans("grid-shortest-with-missing-street")(w, h, g)],
       // 검토(HC10301 98 · 122, 101 · 121): 같은 바둑판에 같은 길이 끊긴 그림은 P가 있든 없든 교차로의 수표가 같다.
       // 돌리기 · 뒤집기까지 지운 그림의 열쇠를 차시 전체(공개 87 · 88 · 90 · 117 · 120 포함)에서 견준다.
-      same: (w, h, g) => [`grid:${gridKey(w, h, g)}`],
+      same: (w, h, g) => [`grid:${gridKey(w, h, g)}`, walkTable(w, h, g)],
       audit: (w, h, g) => {
         const item = S("grid-shortest-with-missing-street").make(w, h, g);
         return rowFault(item) || shortFinals(item, w, h, g);
@@ -549,9 +557,15 @@ export const xk01: HighExpansion = {
         (w + h > 8 && "큼") ||
         ((g[0][0] === 0 && g[0][1] === 0) || (g[1][0] === w && g[1][1] === h) ? "끝의 길" : false) ||
         // P가 끊긴 길의 끝이면 «P를 지나는 길»이 끊긴 길과 섞여 판단이 흐려진다.
-        (g.some((q) => q[0] === P[0] && q[1] === P[1]) && "P가 끊긴 길의 끝"),
+        (g.some((q) => q[0] === P[0] && q[1] === P[1]) && "P가 끊긴 길의 끝") ||
+        // 검토(2026-12-24 · HC10301 100 · 121 · 122)의 결정: 가로 3 · 세로 4는 (1, 1)–(2, 1)의 가로 길을 끊고 P는 (1, 3)이다
+        // (전체 27 · P를 지나는 길 12 · 답 15). A의 위쪽 2칸 자리의 가로 길은 4 × 4 문항과 끊긴 자리 · P가 같아 쓰지 않는다.
+        (w === 3 &&
+          h === 4 &&
+          `${g.map((p) => p.join(",")).join("-")}|${P.join(",")}` !== "1,1-2,1|1,3" &&
+          "가로 3 · 세로 4는 검토가 정한 자리만"),
       twin: (w, h, g, P) => [gridKey(w, h, g, P), ...ans("grid-avoid-point-with-missing-street")(w, h, g, P)],
-      same: (w, h, g) => [`grid:${gridKey(w, h, g)}`],
+      same: (w, h, g) => [`grid:${gridKey(w, h, g)}`, walkTable(w, h, g)],
       audit: (w, h, g, P) => {
         const item = S("grid-avoid-point-with-missing-street").make(w, h, g, P);
         return rowFault(item) || avoidFinals(item, w, h, g, P);

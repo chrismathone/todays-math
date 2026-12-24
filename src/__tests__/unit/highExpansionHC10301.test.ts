@@ -236,6 +236,28 @@ describe("HC10301 확장 판 x1", () => {
       if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
   });
+  it("조건을 거꾸로 읽은 수(전체에서 답을 뺀 수)가 정답과 같은 단답형 · 서술형은 없다(검토 HC10302 53을 둘째 묶음에도)", () => {
+    // 유형마다 «조건이 없을 때의 전체»(발문의 수만으로). 틀 form 과 발문의 수 slots 를 받는다.
+    const TOTAL: Record<string, (form: number, p: number[]) => number | null> = {
+      "painting-neighbouring-regions": (form, [n]) => n ** (form === 2 ? 5 : 4),
+      "quadratic-coefficients-from-range": (_, [n]) => n * n,
+      "coefficient-pairs-by-root-signs": (_, [m, k]) => (2 * m + 1) * (2 * k + 1),
+      "integer-pairs-absolute-inequality": (form, [n]) => (form === 2 ? 2 * n * (n + 1) + 1 : null),
+    };
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      const total = TOTAL[f.high.spec.key];
+      if (!total) continue;
+      for (const d of items) {
+        const { form, slots } = d.parameters as { form: number; slots: string[] };
+        const t = total(form, slots.map(Number));
+        if (t === null) continue;
+        seen++;
+        expect(2 * Number(d.answer.replace(/[^0-9]/g, "")), `${f.id} ${slots}`).not.toBe(t);
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
+  });
   it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
     let seen = 0;
     for (const { f, items } of xDrafts) {

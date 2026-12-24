@@ -84,7 +84,7 @@ export const finals = <A extends unknown[]>(
   key: string,
   of: (...args: A) => readonly (number | string)[],
 ) => {
-  FINALS.set(key, of as (...args: never[]) => readonly (number | string)[]);
+  FINALS.set(key, of as unknown as (...args: never[]) => readonly (number | string)[]);
   return (item: HighCase | null, ...args: A) => finalFault(item, of(...args));
 };
 /**

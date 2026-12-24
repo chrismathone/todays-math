@@ -439,7 +439,7 @@ function makeSwap(form: number, n: number, pick: At): HighCase {
       [2 * v, `«C보다 뒤, B보다 앞»을 «B, C 사이»로 읽어 B, C가 자리를 바꾼 경우까지 세어 $2\\times ${v}=${2 * v}$로 구했다.`],
       [sumOf(range(1, n - 1).map((i) => n - i)) * f2, `C의 조건을 쓰지 않아 A가 $i$번째일 때 B의 자리만 $${n}-i$가지로 세어 $${sumT(range(1, n - 1).map((i) => n - i))}$에 나머지 $${n - 2}$명의 $${f2}$가지를 곱해 $${sumOf(range(1, n - 1).map((i) => n - i)) * f2}$로 구했다.`],
       [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
-      [sumOf(cases.map(([i]) => i * (n - i))) * fk, `A의 앞자리를 A의 자리까지 넣어 $i$자리로 세어 $${sumT(cases.map(([i]) => i * (n - i)))}$에 $${fk}$를 곱해 $${sumOf(cases.map(([i]) => i * (n - i))) * fk}$로 구했다.`],
+      [sumOf(cases.map(([i]) => i * (n - i))) * fk, `A가 $2$번째부터 $${n - 1}$번째까지 설 때 A의 앞자리를 A의 자리까지 넣어 $i$자리로 세어 $${sumT(cases.map(([i]) => i * (n - i)))}$에 $${fk}$를 곱해 $${sumOf(cases.map(([i]) => i * (n - i))) * fk}$로 구했다.`],
     ],
     [
       [S, `나머지 $${k}$명을 세우는 경우를 곱하지 않아 $${S}$로 구했다.`],
@@ -537,7 +537,9 @@ const holdingDigits = spec({
     branch: "1을 씀 / 1과 2를 모두 씀 / 1은 쓰고 2는 쓰지 않음",
     load: "카드 아홉 장 이하",
     each: () => spread(grid([0, 1, 2], span(5, 9), span(3, 4)), "numbers-using-given-cards"),
-    test: (form, n, r) => r > n - 2 && "자리가 많음",
+    // 검토(HC10302 53): 1~8 카드 네 자리는 1을 쓴 수와 쓰지 않은 수가 840개로 같아, 조건을 거꾸로 읽어도 정답이다.
+    test: (form, n, r) =>
+      (r > n - 2 && "자리가 많음") || (2 * holdValue(form, n, r) === P(n, r) && "거꾸로 읽은 수가 정답과 같음"),
     twin: (form, n, r) => [`${form},${n},${r}`, `v:${holdValue(form, n, r)}`],
     count: 5,
   },
@@ -721,7 +723,7 @@ function makeSeats(form: number, c: number, r: number, pick: At): HighCase {
     ],
     [
       `의자는 모두 $${n}$개이므로 모든 경우는 $${factEq(n)}$가지이다. ${pairs}`,
-      `A, B가 이웃한 의자에 앉는 경우는 $${E}\\times 2=${2 * E}$가지마다 나머지 $${n - 2}$명을 앉히는 $${f2}$가지이므로 $${2 * E}\\times ${f2}=${2 * E * f2}$가지이다.`,
+      `A, B가 이웃한 의자에 앉는 경우는 $${E}\\times 2=${2 * E}$가지마다 나머지 $${n - 2}$명을 앉히는 $${factEq(n - 2)}$가지이므로 $${2 * E}\\times ${f2}=${2 * E * f2}$가지이다.`,
       `따라서 구하는 경우의 수는 $${fn}-${2 * E * f2}=${v}$이다.`,
     ],
     [
@@ -1389,7 +1391,9 @@ function makeCouples(form: number, k: number): HighCase {
           `$${k}$개의 묶음을 세우는 $${factEq(k)}$가지에서 A, B 부부의 묶음이 이웃하는 경우를 뺀다. 두 묶음을 다시 하나로 보아 $${k - 1}$개를 세우는 $${factEq(k - 1)}$가지에 두 묶음의 차례 $2$가지를 곱한 $2\\times ${fact(k - 1)}=${2 * fact(k - 1)}$가지를 빼면 $${fk}-${2 * fact(k - 1)}=${X}$가지이다.`,
           `묶음을 세우는 경우에서 A, B 부부가 이웃하는 경우를 빼야 함을 밝혔으나 그 수를 바르게 세지 못했다.`,
           [
-            `A, B를 뺀 $${k - 2}$개의 묶음을 먼저 세우는 $${factEq(k - 2)}$가지마다 그 사이와 양 끝 $${k - 1}$곳 가운데 서로 다른 두 곳에 A, B의 묶음을 차례로 세우는 $${pEq(k - 1, 2)}$가지가 있으므로 $${fact(k - 2)}\\times ${P(k - 1, 2)}=${X}$가지이다.`,
+            k - 2 === 1
+              ? `A, B를 뺀 나머지 부부의 묶음을 먼저 세우고 그 양옆 $2$곳에 A, B의 묶음을 차례로 세우는 $${pEq(2, 2)}$가지가 있으므로 $${X}$가지이다.`
+              : `A, B를 뺀 $${k - 2}$개의 묶음을 먼저 세우는 $${factEq(k - 2)}$가지마다 그 사이와 양 끝 $${k - 1}$곳 가운데 서로 다른 두 곳에 A, B의 묶음을 차례로 세우는 $${pEq(k - 1, 2)}$가지가 있으므로 $${fact(k - 2)}\\times ${P(k - 1, 2)}=${X}$가지이다.`,
             X,
           ],
           [`A, B 부부의 묶음이 이웃하는 경우의 차례를 빠뜨려 $${fk}-${fact(k - 1)}=${fk - fact(k - 1)}$가지로 셌다.`, fk - fact(k - 1)],

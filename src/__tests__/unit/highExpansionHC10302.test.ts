@@ -266,6 +266,26 @@ describe("HC10302 확장 판 x1", () => {
       if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
   });
+  it("조건을 거꾸로 읽은 수(전체에서 답을 뺀 수)가 정답과 같은 단답형 · 서술형은 없다(검토 HC10302 53)", () => {
+    const perm = (n: number, r: number) => Array.from({ length: r }, (_, i) => n - i).reduce((s, x) => s * x, 1);
+    // 유형마다 «조건이 없을 때의 전체»(발문의 수만으로)
+    const TOTAL: Record<string, (p: number[]) => number> = {
+      "numbers-using-given-cards": ([n, r]) => perm(n, r),
+      "fix-solution-books-with-given": ([n, r]) => perm(n, r),
+    };
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      const total = TOTAL[f.high.spec.key];
+      if (!total) continue;
+      for (const d of items) {
+        const v = Number(d.answer.replace(/[^0-9]/g, ""));
+        const p = (d.parameters as { slots: string[] }).slots.map(Number);
+        seen++;
+        expect(2 * v, `${f.id} ${JSON.stringify(d.parameters)}`).not.toBe(total(p));
+      }
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
   it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
     let seen = 0;
     for (const { f, items } of xDrafts) {
