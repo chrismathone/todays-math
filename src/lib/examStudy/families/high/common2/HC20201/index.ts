@@ -24,6 +24,7 @@ import { closurePairsMinimal } from "./closure-pairs-minimal";
 import { closureTwoRules } from "./closure-two-rules";
 import { elementSumTwoQuadratics } from "./element-sum-two-quadratics";
 import { periodicComplexRoster } from "./periodic-complex-roster";
+import { productSetRecover } from "./product-set-recover";
 import { productSetWithLetter } from "./product-set-with-letter";
 import { rootSumWithDouble } from "./root-sum-with-double";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
@@ -72,5 +73,6 @@ export const lesson: HighLessonSpecs = {
     periodicComplexRoster,
     vennLettersSums,
     elementSumTwoQuadratics,
+    productSetRecover,
   ],
 };
