@@ -622,8 +622,10 @@ export const i30: HighLessonSpecs = {
           [1, -6, 9, ">"],
           [1, -1, 5, "<"],
         ],
+        // 검토 반영(2026-12-24): 해가 한 점 x=2 인 꼴은 둘째 부등식을 빼도 답이 같거나(점이 들 때)
+        // 둘째 문항과 같은 «해 없음»이 되어(점이 빠질 때), 한 점만 빠지는 꼴을 이차항의 계수가 음수인 식으로 두었다.
         [
-          [1, -4, 4, "\\le"],
+          [-1, 4, -4, "<"],
           [1, -4, 3, "<"],
         ],
         [
@@ -1356,7 +1358,7 @@ export const i30: HighLessonSpecs = {
                         ? rng(">", "<", p + w, q)
                         : rng("\\ge", "\\le", p + w, q),
                     ),
-                    `둘째 부등식의 두 근을 $a$, $a-${w}$로 잘못 보아 $a-${w}${tight ? ">" : "\\ge "}${p}$, $a${tight ? "<" : "\\le "}${q}$, 곧 $a${tight ? ">" : "\\ge "}${p}+${w}$, $a${tight ? "<" : "\\le "}${q - w}+${w}$인 ${said(tight ? rng(">", "<", p + w, q) : rng("\\ge", "\\le", p + w, q))}로 보았다.`,
+                    `이차방정식 $x^2-(2a+${w})x+a^2+${w}a=0$의 두 근을 $a$, $a-${w}$로 잘못 보아 $a-${w}${tight ? ">" : "\\ge "}${p}$, $a${tight ? "<" : "\\le "}${q}$, 곧 $a${tight ? ">" : "\\ge "}${p}+${w}$, $a${tight ? "<" : "\\le "}${q - w}+${w}$인 ${said(tight ? rng(">", "<", p + w, q) : rng("\\ge", "\\le", p + w, q))}로 보았다.`,
                   ],
                   [
                     said(single(tight ? ">" : "\\ge", p)),
@@ -1370,7 +1372,7 @@ export const i30: HighLessonSpecs = {
                         ? rng(">", "<", q, p + w)
                         : rng("\\ge", "\\le", q, p + w),
                     ),
-                    `둘째 부등식의 두 근을 $a-${w}$, $a$로 잘못 보아 $a-${w}${tight ? "<" : "\\le "}${p}$, $a${tight ? ">" : "\\ge "}${q}$, 곧 $a${tight ? "<" : "\\le "}${p}+${w}$, $a${tight ? ">" : "\\ge "}${q - w}+${w}$인 ${said(tight ? rng(">", "<", q, p + w) : rng("\\ge", "\\le", q, p + w))}로 보았다.`,
+                    `이차방정식 $x^2-(2a+${w})x+a^2+${w}a=0$의 두 근을 $a-${w}$, $a$로 잘못 보아 $a-${w}${tight ? "<" : "\\le "}${p}$, $a${tight ? ">" : "\\ge "}${q}$, 곧 $a${tight ? "<" : "\\le "}${p}+${w}$, $a${tight ? ">" : "\\ge "}${q - w}+${w}$인 ${said(tight ? rng(">", "<", q, p + w) : rng("\\ge", "\\le", q, p + w))}로 보았다.`,
                   ],
                   [
                     said(single(tight ? "<" : "\\le", p)),
@@ -2054,21 +2056,22 @@ export const i30: HighLessonSpecs = {
             `정수 $x$가 $${n}$개이려면 남는 정수가 ${listT(keep)}이어야 하므로 ${regionT(T, tT)}이다. ${said(T[0].lo!)}고, ${said(T[0].hi!)}기 때문이다.`,
             `각 변에 $${c}$를 곱하면${c < 0 ? " 부등호의 방향이 바뀌어" : ""} ${answer}이다.`,
           ],
+          // 보기의 끝값과 등호가 함께 갈리게: 등호만 다른 보기와 끝값이 다른 보기를 섞어 앞에 둔다.
           wrong: texts(answer, [
             [
               regionT(flipEnds(A), "a"),
               `끝값 $a=${A[0].lo!.t}$, $a=${A[0].hi!.t}$에서 등호가 들어가는지를 모두 거꾸로 따졌다.`,
             ],
+            ...oneMore,
             [
               regionT(flipEnds(A, true, false), "a"),
               `끝값 $a=${A[0].lo!.t}$에서 등호가 들어가는지를 거꾸로 따졌다.`,
             ],
+            ...wrongSide,
             [
               regionT(flipEnds(A, false, true), "a"),
               `끝값 $a=${A[0].hi!.t}$에서 등호가 들어가는지를 거꾸로 따졌다.`,
             ],
-            ...wrongSide,
-            ...oneMore,
           ]),
         };
       },
@@ -2097,15 +2100,17 @@ export const i30: HighLessonSpecs = {
       why: "두 근의 크기로 경우를 나누는 판단과, 구한 a 가 첫째 부등식의 해의 끝을 넘어 공통부분이 잘리는지 확인하는 판단이 겹친다.",
       concepts: [1],
       pre: [QSOLVE, SYSTEM, FACTOR],
-      prompt: `연립부등식 ${SYS}의 해가 $\\alpha\\le x\\le \\beta$이고 $\\beta-\\alpha=@$일 때, 실수 $a$의 값을 모두 구한 것은?`,
+      prompt: `연립부등식 ${SYS}의 해가 $\\alpha\\le x\\le \\beta$이고 $\\beta-\\alpha=@$일 때, 모든 실수 $a$의 값의 합은?`,
+      // 검토 반영(2026-12-24): 두 경우가 다 되는 꼴은 첫째 부등식을 빼도 합이 같아, 다섯 문항 모두
+      // 첫째 부등식의 끝이 한쪽 경우를 자르게 했다.
       args: [
-        [[1, -2, 6, "\\le"], 1, 2],
-        [[1, -4, 5, "\\le"], 3, 4],
-        [[1, -4, 3, "\\le"], 1, 4],
-        [[1, 0, 7, "\\le"], 3, 2],
-        [[-1, -5, 2, "\\ge"], -2, 2],
-      ] as [F: Qd, r: number, L: number][],
-      make(Fq: Qd, r: number, L: number) {
+        [[1, -1, 12, "\\le"], 2, 4, 2],
+        [[1, -4, 5, "\\le"], 3, 4, 0],
+        [[1, -3, 6, "\\le"], -1, 5, 4],
+        [[1, -1, 11, "\\le"], 3, 5, 3],
+        [[-1, -6, 1, "\\ge"], -1, 3, 1],
+      ] as [F: Qd, r: number, L: number, under: number][],
+      make(Fq: Qd, r: number, L: number, under: number) {
         const Fr = qRegion(Fq);
         need(
           Fr.length === 1 && !!Fr[0].lo?.in && !!Fr[0].hi?.in,
@@ -2119,6 +2124,7 @@ export const i30: HighLessonSpecs = {
         const right = r + L < q;
         const left = r - L > p;
         need(right || left, "a 가 없습니다.");
+        need(!(right && left), "첫째 부등식을 빼도 a 의 값이 같습니다.");
         const vals = [...(left ? [r - L] : []), ...(right ? [r + L] : [])];
         const good = (v: number) => {
           const R = meet(Fr, pairRegion(r, v, "\\le"));
@@ -2134,7 +2140,8 @@ export const i30: HighLessonSpecs = {
             good(k / 2) === vals.includes(k / 2),
             "a 의 값이 맞지 않습니다.",
           );
-        const answer = regionT(pointsOf(vals), "a");
+        const valsT = regionT(pointsOf(vals), "a");
+        const total = sumOf(vals);
         const add = (u: number) => `${u}+${L}=${u + L}`;
         const sub = (u: number) => `${u}-${L}=${u - L}`;
         const side = (big: boolean) => {
@@ -2146,42 +2153,46 @@ export const i30: HighLessonSpecs = {
           return `${head} 그 길이는 많아야 $${big ? less(q, r) : less(r, p)}=${big ? q - r : r - p}$이어서 $${L}$이 될 수 없다.`;
         };
         return {
-          branch: `${right && left ? "두 경우 모두 됨" : "한 경우만 됨"}, ${Fq[0] < 0 ? "이차항의 계수가 음수인 식" : "이차항의 계수가 양수인 식"}`,
+          branch: `${right ? "a 가 큰 근인 경우만 됨" : "a 가 작은 근인 경우만 됨"}, ${Fq[0] < 0 ? "이차항의 계수가 음수인 식" : "이차항의 계수가 양수인 식"}`,
           slots: [qText(Fq), `${rootLetterT(r)}\\le 0`, String(L)],
-          answer,
+          answer: `$${total}$`,
           steps: [
             qSolveT(Fq),
             `둘째 부등식의 좌변을 인수분해하면 $${xrT(r)}(x-a)\\le 0$이다. $a=${r}$이면 해가 $x=${r}$뿐이어서 $\\beta-\\alpha=0$이므로 맞지 않는다.`,
             side(true),
             side(false),
-            `따라서 구하는 $a$의 값은 ${answer}이다.`,
+            vals.length > 1
+              ? `따라서 $a$의 값은 ${valsT}이고, 그 합은 $${sumEqT(vals)}$이다.`
+              : `따라서 $a$의 값은 ${valsT}뿐이므로 그 합은 $${total}$이다.`,
           ],
-          wrong: texts(answer, [
+          wrong: ordered(
+            total,
             [
-              regionT(pointsOf([r - L, r + L]), "a"),
-              `첫째 부등식의 해를 생각하지 않고 두 근 사이의 길이만 따져 $a=${add(r)}$ 또는 $a=${sub(r)}$로 보았다.`,
+              [
+                2 * r,
+                `첫째 부등식의 해를 생각하지 않고 두 근 사이의 길이만 따져 $a=${add(r)}$ 또는 $a=${sub(r)}$로 보아 합을 $${sumEqT([r + L, r - L])}$로 구했다.`,
+              ],
+              [r + L, `$a>${r}$인 경우 하나만 따져 $a=${add(r)}$로 보았다.`],
+              [r - L, `$a<${r}$인 경우 하나만 따져 $a=${sub(r)}$로 보았다.`],
+              [
+                p + q,
+                `공통부분의 한 끝을 첫째 부등식의 해의 끝으로 보아 $a=${add(p)}$ 또는 $a=${sub(q)}$로 놓고 합을 $${sumEqT([p + L, q - L])}$로 구했다.`,
+              ],
+              [
+                p + L,
+                `공통부분을 $${p}\\le x\\le a$로 보아 $a=${add(p)}$로 보았다.`,
+              ],
+              [
+                q - L,
+                `공통부분을 $a\\le x\\le ${q}$로 보아 $a=${sub(q)}$로 보았다.`,
+              ],
+              [
+                vals.length,
+                `$a$의 값의 합 대신 $a$의 값의 개수 $${vals.length}$를 답으로 썼다.`,
+              ],
             ],
-            [
-              regionT(pointsOf([r + L]), "a"),
-              `$a>${r}$인 경우 하나만 따져 $a=${add(r)}$로 보았다.`,
-            ],
-            [
-              regionT(pointsOf([r - L]), "a"),
-              `$a<${r}$인 경우 하나만 따져 $a=${sub(r)}$로 보았다.`,
-            ],
-            [
-              regionT(pointsOf([p + L, q - L]), "a"),
-              `공통부분의 한 끝을 첫째 부등식의 해의 끝으로 보아 $a=${add(p)}$ 또는 $a=${sub(q)}$로 보았다.`,
-            ],
-            [
-              regionT(pointsOf([p + L]), "a"),
-              `공통부분을 $${p}\\le x\\le a$로 보아 $a=${add(p)}$로 보았다.`,
-            ],
-            [
-              regionT(pointsOf([q - L]), "a"),
-              `공통부분을 $a\\le x\\le ${q}$로 보아 $a=${sub(q)}$로 보았다.`,
-            ],
-          ]),
+            under,
+          ),
         };
       },
       check([t1, t2, Ls]) {
@@ -2200,17 +2211,24 @@ export const i30: HighLessonSpecs = {
           20,
           2,
         );
+        need(
+          A.every((iv) => !!iv.lo && !!iv.hi && same(iv.lo.v, iv.hi.v)),
+          "a 의 값이 낱낱의 수가 아닙니다.",
+        );
+        // 한 점인 범위는 끝값이 둘로 읽히므로 한 번만 센다.
+        const vs = A.map((iv) => iv.lo!.v);
         return res(
-          writeRegion(A, "a"),
+          vs.reduce<Sum>((s, v) => plus(s, v), n(0)),
           [...endsOf(solve([t1])), fixedRoot(t2)],
-          endsOf(A),
+          vs,
         );
       },
     }),
     spec({
       key: "removed-integers-letter-sum",
       format: "단답형",
-      difficulty: "심화중",
+      // 검토 반영(2026-12-24): 경우 나누기와 첫째 부등식의 끝 확인이 겹쳐 심화상으로 옮겼다(액자 유형과 자리를 바꿈).
+      difficulty: "심화상",
       title: "정수인 해의 개수가 주어질 때 정수인 상수의 합",
       ability: "reasoning",
       plan: "고정된 이차부등식의 해에 드는 정수를 세고, 문자가 든 이차부등식을 (x-r)(x-a) 로 인수분해해 a 와 r 의 크기로 경우를 나눈 뒤, 경우마다 공통부분에서 빠지는 정수의 개수를 세어 조건에 맞는 정수 a 를 모두 찾는다.",
@@ -2314,16 +2332,16 @@ export const i30: HighLessonSpecs = {
         "판매 금액과 판매량의 조건을 함께 만족시키는 가격 인상의 정수 개수",
       ability: "problem_solving",
       plan: "올린 값으로 한 개의 값과 판매량을 나타내어, 판매 금액의 조건은 이차부등식, 판매량의 조건은 일차부등식으로 세우고, 값을 내리지 않는다는 조건과 함께 공통부분을 구해 정수를 센다.",
-      why: "식을 세우는 것 말고도, 세 조건 가운데 어느 것이 범위의 양 끝을 정하는지 스스로 가려야 한다.",
+      why: "식을 세우는 것 말고도, 판매 금액의 조건이 아래 끝을, 판매량의 조건이 위 끝을 정한다는 것을 두 조건의 해를 견주어 스스로 가려야 한다.",
       concepts: [1, 2],
       pre: [QAPPLY, QSOLVE, SYSTEM],
       prompt: `한 개에 $@$원인 물건을 팔면 하루에 $@$개씩 팔린다. 한 개의 값을 $@x$원 올리면 하루 판매량은 $@x$개 줄어든다고 한다. 하루 판매 금액이 $@$원 이상이고 하루 판매량이 $@$개 이상이 되도록 할 때, 정수 $x$의 개수를 구하시오. (단, 값은 내리지 않는다.)`,
       args: [
         [500, 200, 10, 2, 108000, 140],
-        [800, 200, 10, 2, 154000, 150],
-        [600, 300, 10, 3, 185250, 180],
+        [800, 200, 10, 2, 161500, 180],
+        [600, 300, 10, 3, 185250, 210],
         [400, 150, 20, 3, 68640, 105],
-        [1000, 120, 50, 2, 97500, 66],
+        [1000, 120, 50, 2, 150000, 66],
       ] as [P: number, N: number, u: number, s: number, R: number, M: number][],
       make(P: number, N: number, u: number, s: number, R: number, M: number) {
         const A = u * s;
@@ -2342,6 +2360,11 @@ export const i30: HighLessonSpecs = {
           r1 !== 0 && r2 !== top && Math.max(r1, 0) < Math.min(r2, top),
           "조건이 끝에서 겹칩니다.",
         );
+        // 판매 금액의 조건과 판매량의 조건이 끝을 하나씩 정해야 한다(검토 반영 — 빼도 답이 같은 조건을 두지 않는다).
+        need(
+          r1 > 0 && top < r2,
+          "판매 금액이나 판매량의 조건이 범위를 자르지 않습니다.",
+        );
         const R0 = meetAll(
           single("\\ge", 0),
           qRegion([1, r1, r2, "\\le"]),
@@ -2349,7 +2372,7 @@ export const i30: HighLessonSpecs = {
         );
         const z = ints(R0);
         return {
-          branch: `${r1 < 0 ? "값을 내리지 않는 조건이 아래 끝을 정함" : "판매 금액이 아래 끝을 정함"}, ${top < r2 ? "판매량이 위 끝을 정함" : "판매 금액이 위 끝을 정함"}`,
+          branch: `판매 금액이 아래 끝 · 판매량이 위 끝을 정함, ${u === 10 ? "값을 10원 단위로 올림" : "값을 10원보다 큰 단위로 올림"}`,
           slots: [
             String(P),
             String(N),
@@ -2386,15 +2409,15 @@ export const i30: HighLessonSpecs = {
       title: "벽의 일부를 한 변으로 쓰는 울타리 안의 넓이가 기준 이상인 범위",
       ability: "problem_solving",
       plan: "벽에 수직인 변의 길이를 x 로 놓아 넓이에 대한 이차부등식을 풀고, 벽과 평행한 변이 벽의 길이를 넘지 않는다는 조건과 길이가 양수라는 조건으로 해를 좁힌다.",
-      why: "넓이의 부등식 말고도 벽의 길이가 범위를 자르는지 스스로 따져야 하고, 자르지 않는 경우와 자르는 경우를 가려야 한다.",
+      why: "넓이의 부등식 말고도 벽의 길이에서 나오는 조건을 스스로 세워야 하고, 그 조건과 길이가 양수인 조건 가운데 어느 것이 범위를 자르는지 가려야 한다.",
       concepts: [1],
       pre: [QAPPLY, QSOLVE, SYSTEM],
       prompt: `길이가 $@$ m인 울타리를 모두 써서, 길이가 $@$ m인 곧은 벽의 일부 또는 전부를 한 변으로 하는 직사각형 모양의 우리를 만들려고 한다. 벽에 수직인 변의 길이를 $x$ m라 할 때, 우리의 넓이가 $@$ m$^2$ 이상이 되도록 하는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오. (단, 벽에 붙는 변에는 울타리를 쓰지 않는다.)`,
       args: [
         [40, 20, 150],
-        [30, 24, 100],
+        [27, 17, 63],
         [36, 16, 144],
-        [50, 36, 200],
+        [50, 35, 200],
         [48, 24, 280],
       ] as [L: number, W: number, S: number][],
       make(L: number, W: number, S: number) {
@@ -2410,10 +2433,12 @@ export const i30: HighLessonSpecs = {
           "벽의 조건이 끝점과 같거나 범위를 모두 지웁니다.",
         );
         const cuts = v(x1) < v(wallMin);
+        // 벽의 조건이 범위를 잘라야 한다(검토 반영 — 빼도 답이 같은 조건을 두지 않는다).
+        need(cuts, "벽의 조건이 범위를 자르지 않습니다.");
         const lo = cuts ? wallMin : x1;
         const answer = `$${num(lo)}\\le x\\le ${num(x2)}$`;
         return {
-          branch: cuts ? "벽이 범위를 자름" : "벽이 범위를 자르지 않음",
+          branch: `${x1.d === 1 && x2.d === 1 ? "넓이의 조건의 근이 정수" : "넓이의 조건의 근이 분수"}, ${wallMin.d === 1 ? "벽의 조건의 끝이 정수" : "벽의 조건의 끝이 분수"}`,
           slots: [String(L), String(W), String(S)],
           answer,
           steps: [
@@ -2432,13 +2457,13 @@ export const i30: HighLessonSpecs = {
             ],
             [
               cuts
-                ? `넓이의 조건 $${num(x1)}\\le x\\le ${num(x2)}$ 가운데 $x\\ge ${num(wallMin)}$인 부분만 남으므로 구하는 범위는 ${answer}이다.`
-                : `$${num(x1)}\\le x\\le ${num(x2)}$은 모두 $${num(wallMin)}\\le x<${num(F(L, 2))}$에 속하므로 구하는 범위는 ${answer}이다.`,
+                ? `넓이의 조건 $${num(x1)}\\le x\\le ${num(x2)}$ 가운데 $x\\ge ${num(wallMin)}$인 부분만 남으므로 세 조건의 공통부분은 ${answer}이다.`
+                : `$${num(x1)}\\le x\\le ${num(x2)}$은 모두 $${num(wallMin)}\\le x<${num(F(L, 2))}$에 속하므로 세 조건의 공통부분은 ${answer}이다.`,
               `두 조건은 구했으나 함께 만족시키는 범위를 정하지 못했다.`,
               `넓이의 조건과 길이의 조건을 수직선 위에 함께 나타내어 겹치는 부분을 읽으면 ${answer}이다.`,
               cuts
                 ? `벽의 조건을 빠뜨리고 $${num(x1)}\\le x\\le ${num(x2)}$로 답했다.`
-                : `벽의 조건을 거꾸로 써서 $x\\le ${num(wallMin)}$인 부분을 골랐다.`,
+                : `벽의 조건을 $x\\le ${num(wallMin)}$로 거꾸로 보아 조건에 맞는 $x$가 없다고 답했다.`,
             ],
             `따라서 구하는 범위는 ${answer}이다.`,
           ],
@@ -2470,7 +2495,7 @@ export const i30: HighLessonSpecs = {
       args: [
         [[1, -2, 5, "\\ge"], 1],
         [[-1, -3, 4, "\\le"], 2],
-        [[1, -5, 2, "\\ge"], 0],
+        [[1, -1, 5, "\\ge"], 0],
         [[1, 2, 7, "\\ge"], 4],
         [[-1, -6, -2, "\\le"], -3],
       ] as [F: Qd, r: number][],
@@ -2502,11 +2527,11 @@ export const i30: HighLessonSpecs = {
           slots: [qText(Fq), `${rootLetterT(r)}\\le 0`],
           answer,
           steps: [
-            qSolveT(Fq),
+            `첫째 부등식을 풀고, 둘째 부등식의 두 근의 크기에 따라 경우를 나누어 공통부분이 한 점이 되는 $a$를 찾는다.`,
             [
-              `둘째 부등식의 좌변을 인수분해하면 $${xrT(r)}(x-a)\\le 0$이다. $a=${r}$이면 해는 $x=${r}$뿐인데, $${p}<${r}<${q}$이므로 이 값은 첫째 부등식을 만족시키지 않아 연립부등식의 해가 없다.`,
-              `둘째 부등식의 좌변을 인수분해했으나 $a$와 $${r}$의 크기에 따라 경우를 나누지 못했다.`,
-              `근의 공식으로 둘째 부등식의 두 근 $${r}$, $a$를 구하고, 두 근이 같을 때를 따로 보아도 된다.`,
+              `${qSolveT(Fq)} 둘째 부등식의 좌변을 인수분해하면 $${xrT(r)}(x-a)\\le 0$이다. $a=${r}$이면 해는 $x=${r}$뿐인데, $${p}<${r}<${q}$이므로 이 값은 첫째 부등식을 만족시키지 않아 연립부등식의 해가 없다.`,
+              `첫째 부등식의 해와 둘째 부등식의 인수분해는 구했으나 $a$와 $${r}$의 크기에 따라 경우를 나누지 못했다.`,
+              `근의 공식으로 이차방정식 $${xrT(r)}(x-a)=0$의 두 근 $${r}$, $a$를 구하고, 두 근이 같을 때를 따로 보아도 된다.`,
               `$a=${r}$일 때 해가 $x=${r}$ 하나라고 보아 $a=${r}$도 답에 넣었다.`,
             ],
             [
@@ -2533,7 +2558,7 @@ export const i30: HighLessonSpecs = {
           2,
         );
         const [p, q] = endsOf(solve([t1]));
-        return res(writeRegion(A, "a"), [fixedRoot(t2)], [q], [p]);
+        return res(writeRegion(A, "a"), [p, q, fixedRoot(t2)], [q], [p]);
       },
     }),
     /* ── 심화상 ── */
@@ -2542,18 +2567,20 @@ export const i30: HighLessonSpecs = {
       format: "객관식",
       difficulty: "심화상",
       title:
-        "정수인 해의 개수로 정하는 상수의 범위 — 두 근의 크기에 따라 나뉘는 범위",
+        "정수인 해의 개수로 정하는 상수의 범위 — 두 근의 크기로 나눈 경우 가운데 하나가 없어지는 범위",
       ability: "reasoning",
-      plan: "고정된 이차부등식의 해에 드는 정수를 늘어놓고, 문자가 든 이차부등식을 (x-r)(x-a) 로 인수분해해 a 와 r 의 크기로 경우를 나눈 뒤, 경우마다 공통부분의 정수가 주어진 개수가 되는 a 의 범위를 끝값의 등호까지 따지고 두 경우를 합친다.",
-      why: "두 근의 크기로 경우를 나누는 판단, 경우마다 끝값에서 정수가 하나 더 들거나 빠지는지 따지는 판단, 첫째 부등식의 해의 끝 때문에 한쪽 경우가 없어지는지 보는 판단이 겹친다.",
+      plan: "고정된 이차부등식의 해에 드는 정수를 늘어놓고, 문자가 든 이차부등식을 (x-r)(x-a) 로 인수분해해 a 와 r 의 크기로 경우를 나눈 뒤, 첫째 부등식의 해의 끝 때문에 한쪽 경우에는 정수가 모자라 없어지는 것을 보이고, 남은 경우에서 공통부분의 정수가 주어진 개수가 되는 a 의 범위를 끝값의 등호까지 따진다.",
+      why: "두 근의 크기로 경우를 나누는 판단, 첫째 부등식의 해의 끝 때문에 한쪽 경우가 없어지는지 보는 판단, 남은 경우의 끝값에서 정수가 하나 더 들거나 빠지는지 따지는 판단이 겹친다.",
       concepts: [2, 1],
       pre: [QSOLVE, SYSTEM, FACTOR],
       prompt: `연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개가 되도록 하는 실수 $a$의 값의 범위는?`,
+      // 검토 반영(2026-12-24): 두 경우가 다 되는 꼴은 첫째 부등식을 빼도 범위가 같아, 다섯 문항 모두
+      // 첫째 부등식의 끝이 한쪽 경우를 없애게 했다.
       args: [
-        [[1, -2, 5, "\\le"], 1, "\\le", 3],
-        [[1, -3, 6, "<"], 1, "<", 2],
-        [[-1, -4, 2, "\\ge"], -1, "\\le", 2],
-        [[1, -1, 7, "\\le"], 2, "<", 2],
+        [[1, -2, 5, "\\le"], 3, "\\le", 4],
+        [[1, -3, 6, "<"], -1, "<", 3],
+        [[-1, -4, 2, "\\ge"], 0, "\\le", 4],
+        [[1, -1, 7, "\\le"], 1, "<", 4],
         [[1, -4, 3, "<"], 1, "\\le", 3],
       ] as [F: Qd, r: number, rel2: Rel, n: number][],
       make(Fq: Qd, r: number, rel2: Rel, n: number) {
@@ -2567,6 +2594,14 @@ export const i30: HighLessonSpecs = {
           ints(meet(Fr, pairRegion(r, v, rel))).length;
         const A = aScan((v) => cnt(v) === n);
         need(A.length === 1 || A.length === 2, "범위가 맞지 않습니다.");
+        need(
+          regionT(A, "a") !==
+            regionT(
+              aScan((v) => ints(pairRegion(r, v, rel2)).length === n),
+              "a",
+            ),
+          "첫째 부등식을 빼도 범위가 같습니다.",
+        );
         const answer = regionT(A, "a");
         const Ar = A.filter((iv) => iv.lo!.v >= r);
         const Al = A.filter((iv) => iv.hi!.v <= r);
@@ -2607,6 +2642,21 @@ export const i30: HighLessonSpecs = {
               `$a>${r}$인 경우의 끝값에서 등호가 들어가는지를 거꾸로 따졌다.`,
             ],
           );
+          // 보기의 끝값이 정답과 갈리게: 둘째 부등식의 등호를 거꾸로 보고 센 범위를 셋째 자리에 둔다.
+          try {
+            const B = aScan((v) => cnt(v, toggle(rel2)) === n);
+            if (B.length && regionT(B, "a") !== answer)
+              list.splice(2, 0, [
+                regionT(B, "a"),
+                `둘째 부등식의 등호를 ${strict(rel2) ? `넣어 $x=${r}$도 해에 든다고` : `빼어 $x=${r}$가 해에서 빠진다고`} 보고 정수를 세어, 끝값을 ${B.flatMap(
+                  (iv) => [iv.lo!.v, iv.hi!.v],
+                )
+                  .map((v) => `$a=${fromT(r, v)}$`)
+                  .join(", ")}로 잡았다.`,
+              ]);
+          } catch {
+            // 범위가 끝없이 이어지면 이 오답은 두지 않는다.
+          }
         } else {
           const [lo, hi] = [A[0].lo!, A[0].hi!];
           list.push(
@@ -2640,7 +2690,7 @@ export const i30: HighLessonSpecs = {
           }
         }
         return {
-          branch: `${A.length === 2 ? "두 경우 모두 됨" : "한 경우만 됨"}, ${strict(rel2) ? "둘째 부등식에 등호가 없음" : "둘째 부등식에 등호가 있음"}`,
+          branch: `${A.length === 2 ? "두 경우 모두 됨" : Ar.length ? "a 가 큰 근인 경우만 됨" : "a 가 작은 근인 경우만 됨"}, ${strict(rel2) ? "둘째 부등식에 등호가 없음" : "둘째 부등식에 등호가 있음"}`,
           slots: [qText(Fq), `${rootLetterT(r)}${rs(rel2)}0`, String(n)],
           answer,
           steps: [
@@ -2797,86 +2847,98 @@ export const i30: HighLessonSpecs = {
       key: "two-balls-above-and-higher",
       format: "단답형",
       difficulty: "심화상",
-      title: "두 공의 높이가 모두 기준 이상이고 한 공이 더 높은 시간",
+      title: "한 공은 기준 이상, 다른 공은 기준 이하이고 한 공이 더 높은 시간",
       ability: "problem_solving",
-      plan: "두 공의 높이가 기준 이상인 조건을 각각 이차부등식으로 풀고, 한 공이 다른 공보다 높은 조건은 이차항이 없어져 일차부등식이 되는 것을 보고 푼 뒤, 세 범위의 공통부분의 길이를 구한다.",
-      why: "조건 셋을 스스로 세워야 하고, 높이의 차가 일차식이 되는 것을 알아보는 판단과, 세 범위 가운데 어느 것이 양 끝을 정하는지 가리는 판단이 겹친다.",
+      plan: "공 A가 기준 이상인 조건과 공 B가 기준 이하인 조건을 각각 이차부등식으로 풀고(B의 조건은 올라갈 때와 내려올 때의 두 토막이 된다), A가 B보다 높은 조건은 이차항이 없어져 일차부등식이 되는 것을 보고 푼 뒤, 세 범위의 공통부분의 두 토막의 길이를 더한다.",
+      why: "조건 셋을 스스로 세워야 하고, B가 기준 이하인 시간이 두 토막으로 나뉜다는 판단, 높이의 차가 일차식이 되어 앞 토막을 자른다는 판단, A의 조건이 뒤 토막을 자른다는 판단이 겹친다.",
       concepts: [1],
       pre: [QAPPLY, QSOLVE, SYSTEM],
-      prompt: `지면에서 위로 던진 공 A의 $t$초 후의 높이는 $(@)$ m이고, 같은 순간 높이 $@$ m인 곳에서 위로 던진 공 B의 $t$초 후의 높이는 $(@)$ m이다. 두 공이 모두 $@$ m 이상의 높이에 있으면서 A가 B보다 높은 시간은 몇 초 동안인지 구하시오.`,
+      prompt: `지면에서 위로 던진 공 A의 $t$초 후의 높이는 $(@)$ m이고, 같은 순간 높이 $@$ m인 곳에서 위로 던진 공 B의 $t$초 후의 높이는 $(@)$ m이다. 공 A는 $@$ m 이상, 공 B는 $@$ m 이하의 높이에 있으면서 A가 B보다 높은 시간은 모두 몇 초 동안인지 구하시오.`,
       args: [
-        [50, 40, 30, 80],
-        [70, 125, 45, 165],
-        [65, 75, 40, 110],
-        [80, 20, 55, 140],
-        [65, 150, 35, 180],
-      ] as [v1: number, h0: number, v2: number, H: number][],
-      make(v1: number, h0: number, v2: number, H: number) {
+        [60, 30, 50, 100, 150],
+        [50, 10, 45, 45, 100],
+        [70, 60, 55, 165, 210],
+        [80, 60, 65, 195, 270],
+        [70, 30, 60, 120, 205],
+      ] as [v1: number, h0: number, v2: number, H: number, K: number][],
+      make(v1: number, h0: number, v2: number, H: number, K: number) {
         need(
-          v1 % 5 === 0 && v2 % 5 === 0 && H % 5 === 0 && (H - h0) % 5 === 0,
+          v1 % 5 === 0 && v2 % 5 === 0 && H % 5 === 0 && (K - h0) % 5 === 0,
           "5로 나누어떨어지지 않습니다.",
         );
-        need(v1 > v2 && h0 > 0 && H > h0, "두 공의 조건이 맞지 않습니다.");
+        need(v1 > v2 && h0 > 0 && K > h0, "두 공의 조건이 맞지 않습니다.");
         const ra = intRoots(-v1 / 5, H / 5);
-        const rb = intRoots(-v2 / 5, (H - h0) / 5);
+        const rb = intRoots(-v2 / 5, (K - h0) / 5);
         need(!!ra && !!rb, "높이의 조건이 인수분해되지 않습니다.");
+        const [a1, a2] = ra!;
+        const [b1, b2] = rb!;
         const tau = F(h0, v1 - v2);
-        const RA = qRegion([1, ra![0], ra![1], "\\le"]);
-        const RB = qRegion([1, rb![0], rb![1], "\\le"]);
+        const tv = tau.n / tau.d;
+        // 세 조건이 모두 끝을 정하는 꼴: a1 < τ < b1 < b2 < a2. a2 ≤ v2/5 이면 그때 B는 아직 h0 이상의 높이에 있다.
+        need(
+          a1 < tv && tv < b1 && b2 < a2 && a2 <= v2 / 5,
+          "세 조건 가운데 하나가 범위를 자르지 않습니다.",
+        );
+        const RA = qRegion([1, a1, a2, "\\le"]);
+        const RB = qRegion([1, b1, b2, "\\ge"]);
         const R = meetAll(RA, RB, single(">", tau));
         need(
-          R.length === 1 && !!R[0].lo && !!R[0].hi,
-          "시간이 한 덩이가 아닙니다.",
+          R.length === 2 && R.every((iv) => !!iv.lo && !!iv.hi),
+          "시간이 두 토막이 아닙니다.",
         );
-        const len = R[0].hi!.v - R[0].lo!.v;
+        const parts = R.map((iv) => [iv.lo!, iv.hi!] as const);
+        const lens = parts.map(([s, e]) =>
+          F(Math.round((e.v - s.v) * tau.d), tau.d),
+        );
+        const len =
+          parts[0][1].v - parts[0][0].v + (parts[1][1].v - parts[1][0].v);
         need(Number.isInteger(len) && len > 0, "시간이 자연수가 아닙니다.");
         const At = `${v1}t-5t^2`;
         const Bt = `${h0}+${v2}t-5t^2`;
-        // 높이를 견준 조건 t>τ 가 시작을 정하면 시작점이 빠진다.
-        const cut = !R[0].lo!.in;
         return {
-          branch: cut
-            ? "높이를 견준 조건이 시작을 정함"
-            : "높이를 견준 조건이 늘 성립함",
-          slots: [At, String(h0), Bt, String(H)],
+          branch: `앞 토막이 ${num(lens[0]) === "1" ? "1초" : "1초가 아님"}, ${tau.d === 1 ? "두 공의 높이가 같아지는 때가 정수" : "두 공의 높이가 같아지는 때가 정수가 아님"}`,
+          slots: [At, String(h0), Bt, String(H), String(K)],
           answer: `$${len}$`,
           steps: [
-            `공 A의 높이가 $${H}$ m 이상이려면 $${At}\\ge ${H}$, 곧 $5t^2-${v1}t+${H}\\le 0$이다. 양변을 $5$로 나누면 $${expr([1, -v1 / 5, H / 5], "t")}\\le 0$, 곧 $${factL(ra![0], ra![1], "t")}\\le 0$이므로 $${ra![0]}\\le t\\le ${ra![1]}$이다.`,
-            `공 B의 높이가 $${H}$ m 이상이려면 $${Bt}\\ge ${H}$, 곧 $5t^2-${v2}t+${H - h0}\\le 0$이다. 양변을 $5$로 나누면 $${expr([1, -v2 / 5, (H - h0) / 5], "t")}\\le 0$, 곧 $${factL(rb![0], rb![1], "t")}\\le 0$이므로 $${rb![0]}\\le t\\le ${rb![1]}$이다.`,
+            `공 A의 높이가 $${H}$ m 이상이려면 $${At}\\ge ${H}$, 곧 $5t^2-${v1}t+${H}\\le 0$이다. 양변을 $5$로 나누면 $${expr([1, -v1 / 5, H / 5], "t")}\\le 0$, 곧 $${factL(a1, a2, "t")}\\le 0$이므로 $${a1}\\le t\\le ${a2}$이다.`,
+            `공 B의 높이가 $${K}$ m 이하이려면 $${Bt}\\le ${K}$, 곧 $5t^2-${v2}t+${K - h0}\\ge 0$이다. 양변을 $5$로 나누면 $${expr([1, -v2 / 5, (K - h0) / 5], "t")}\\ge 0$, 곧 $${factL(b1, b2, "t")}\\ge 0$이므로 $t\\le ${b1}$ 또는 $t\\ge ${b2}$이다. 곧 B가 올라가는 동안과 내려오는 동안의 두 토막이다.`,
             `공 A가 공 B보다 높으려면 $${At}>${Bt}$이고, 양변의 $-5t^2$이 없어져 $${v1 - v2}t>${h0}$, 곧 $t>${num(tau)}$이다.`,
-            `세 범위의 공통부분은 ${regionT(R, "t")}이다.`,
-            `따라서 구하는 시간은 $${R[0].hi!.t}-${R[0].lo!.t}=${len}$(초)이다.`,
+            `세 범위의 공통부분은 ${regionT(R, "t")}이다. 앞 토막은 A가 B보다 높아지는 때가 시작을 정하고, 뒤 토막은 A가 $${H}$ m 아래로 내려가는 때가 끝을 정한다.`,
+            `따라서 구하는 시간은 $(${less(parts[0][1].v, parts[0][0].v)})+(${less(parts[1][1].v, parts[1][0].v)})=${len}$(초)이다.`,
           ],
         };
       },
-      check([a, h0, b, H]) {
+      check([a, h0, b, H, K]) {
         const x = (s: string) => s.replace(/t/g, "x");
         const r = solve([
           `${x(a)}\\ge ${H}`,
-          `${x(b)}\\ge ${H}`,
+          `${x(b)}\\le ${K}`,
           `${x(a)}>${x(b)}`,
+          "x\\ge 0",
         ]);
         need(
-          r.length === 1 && !!r[0].lo && !!r[0].hi,
-          "시간이 한 덩이가 아닙니다.",
+          r.length > 0 && r.every((iv) => !!iv.lo && !!iv.hi),
+          "시간이 유한하지 않습니다.",
         );
         need(
           same(coef(E(b), "t", 0), n(Number(h0))),
           "공 B 를 던진 높이가 식과 다릅니다.",
         );
         // 해설은 t 로 적으므로 사실도 t 의 식으로 둔다.
-        const fifth = (s: string) => times(minus(E(s), n(Number(H))), n(-1, 5));
-        return res(minus(r[0].hi!.v, r[0].lo!.v), [
-          fifth(a),
-          fifth(b),
-          ...endsOf(r),
-        ]);
+        const fifth = (s: string, v: string) =>
+          times(minus(E(s), n(Number(v))), n(-1, 5));
+        const len = r.reduce<Sum>(
+          (s, iv) => plus(s, minus(iv.hi!.v, iv.lo!.v)),
+          n(0),
+        );
+        return res(len, [fifth(a, H), fifth(b, K), ...endsOf(r)]);
       },
     }),
     spec({
       key: "picture-frame-width-range",
       format: "단답형",
-      difficulty: "심화상",
+      // 검토 반영(2026-12-24): 조건 셋을 차례로 옮겨 푸는 유형이라 심화중으로 옮겼다.
+      difficulty: "심화중",
       title:
         "테두리의 넓이 · 액자의 넓이 · 가로의 길이의 조건을 함께 만족시키는 테두리의 폭",
       ability: "problem_solving",
@@ -3007,10 +3069,10 @@ export const i30: HighLessonSpecs = {
           slots: [qText(Fq), `(x-a)(x-${m}a)${rr}0`],
           answer,
           steps: [
-            qSolveT(Fq),
+            `첫째 부등식을 풀고, 둘째 부등식의 해를 $a$의 부호로 나누어 구한 뒤 두 해가 겹치지 않을 조건을 찾는다.`,
             [
-              `둘째 부등식의 두 근은 $a$, $${m}a$이고, 그 크기는 $a$의 부호에 따라 달라진다. $a>0$이면 $a<${m}a$이므로 해는 $a${rr}x${rr}${m}a$, $a<0$이면 $${m}a<a$이므로 해는 $${m}a${rr}x${rr}a$이고, $a=0$이면 둘째 부등식은 $x^2${rr}0$이 되어 ${strict(rel2) ? "해가 없다" : "해는 $x=0$뿐이다"}.`,
-              `둘째 부등식의 두 근 $a$, $${m}a$는 구했으나 그 크기를 $a$의 부호에 따라 나누지 못했다.`,
+              `${qSolveT(Fq)} 이차방정식 $(x-a)(x-${m}a)=0$의 두 근은 $a$, $${m}a$이고, 그 크기는 $a$의 부호에 따라 달라진다. $a>0$이면 $a<${m}a$이므로 둘째 부등식의 해는 $a${rr}x${rr}${m}a$, $a<0$이면 $${m}a<a$이므로 해는 $${m}a${rr}x${rr}a$이다.`,
+              `첫째 부등식의 해와 두 근 $a$, $${m}a$는 구했으나 그 크기를 $a$의 부호에 따라 나누지 못했다.`,
               `$a$에 양수 하나와 음수 하나를 넣어 두 근의 차례가 바뀌는 것을 확인하고 경우를 나누어도 된다.`,
               `$a$의 부호를 따지지 않고 해를 늘 $a${rr}x${rr}${m}a$로 놓았다.`,
             ],
@@ -3061,7 +3123,7 @@ export const i30: HighLessonSpecs = {
         );
         return res(
           writeRegion(A, "a"),
-          [times(n(Number(m)), E("a"))],
+          [times(n(Number(m)), E("a")), ...endsOf(solve([t1]))],
           endsOf(solve([t1])),
           [put(leftOf(t2), "a", n(0))],
         );
@@ -3079,12 +3141,14 @@ export const i30: HighLessonSpecs = {
       concepts: [2, 1],
       pre: [QSOLVE, SYSTEM, FACTOR],
       prompt: `양수 $a$에 대하여 연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개일 때, $a$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      // 검토 반영(2026-12-24): 1/a 의 두 끝이 다 정해지는 꼴은 첫째 부등식을 빼도 범위가 같아, 다섯 문항
+      // 모두 첫째 부등식의 해의 끝이 정수를 막아 1/a 의 위 끝이 없어지게 했다(첫째 부등식의 끝의 등호를 갈랐다).
       args: [
-        [[1, -2, 5, "\\le"], "<", 2],
+        [[1, -2, 5, "\\le"], "<", 4],
         [[1, -1, 4, "<"], "<", 2],
-        [[1, -3, 6, "\\le"], "\\le", 3],
+        [[1, -3, 6, "\\le"], "\\le", 6],
         [[-1, -2, 3, "\\ge"], "\\le", 3],
-        [[1, -4, 4, "<"], "<", 1],
+        [[1, -4, 5, "<"], "\\le", 4],
       ] as [F: Qd, rel2: Rel, n: number][],
       make(Fq: Qd, rel2: Rel, n: number) {
         const Fr = qRegion(Fq);
@@ -3125,6 +3189,7 @@ export const i30: HighLessonSpecs = {
             ? endAt(first / 2, true)
             : endAt((first - 1) / 2, false);
         const open = last === 40;
+        need(open, "첫째 부등식을 빼도 범위가 같습니다.");
         const tHi = open
           ? undefined
           : last % 2 === 0
@@ -3153,17 +3218,17 @@ export const i30: HighLessonSpecs = {
           slots: [qText(Fq), `ax^2-(a+1)x+1${r}0`, String(n)],
           answer,
           steps: [
-            `${qSolveT(Fq)} 이 범위의 정수는 ${listT(Z)}이다.`,
+            `첫째 부등식을 풀고, 둘째 부등식의 두 근의 크기를 $a$와 $1$의 크기로 나누어 견준 뒤 정수가 $${n}$개가 되는 범위를 찾는다.`,
             [
-              `둘째 부등식은 $(ax-1)(x-1)${r}0$이고 $a>0$이므로 두 근은 $\\dfrac{1}{a}$, $1$이다. 이제 $t=\\dfrac{1}{a}$로 놓는다.`,
-              `둘째 부등식을 풀려고 했으나 좌변을 $(ax-1)(x-1)$로 인수분해하지 못했다.`,
-              `근의 공식으로 두 근 $\\dfrac{1}{a}$, $1$을 구해도 된다.`,
+              `${qSolveT(Fq)} 이 범위의 정수는 ${listT(Z)}이다. 둘째 부등식은 $(ax-1)(x-1)${r}0$이고 $a>0$이므로 이차방정식 $(ax-1)(x-1)=0$의 두 근은 $\\dfrac{1}{a}$, $1$이다. 이제 $t=\\dfrac{1}{a}$로 놓는다.`,
+              `첫째 부등식의 해와 두 근 가운데 $1$은 구했으나 다른 근 $\\dfrac{1}{a}$을 구하지 못했다.`,
+              `근의 공식으로 이차방정식 $ax^2-(a+1)x+1=0$의 두 근 $\\dfrac{1}{a}$, $1$을 구해도 된다.`,
               `좌변을 $(x-a)(x-1)$로 잘못 인수분해했다.`,
             ],
             [
               `$a>1$이면 $t<1$이어서 해 $t${r}x${r}1$에 정수가 ${closed ? "$1$뿐이고" : "없고"}, $a=1$이면 해가 ${closed ? "$x=1$뿐이다" : "없다"}. 따라서 $0<a<1$, 곧 $t>1$이고 해는 $1${r}x${r}t$이다.`,
               `$a$와 $1$의 크기에 따라 경우를 나누었으나 정수가 $${n}$개가 될 수 있는 경우를 가리지 못했다.`,
-              `$a$에 $1$보다 큰 값과 작은 값을 넣어 두 근의 차례를 확인해도 된다.`,
+              `두 근의 차례를 확인한 뒤 $a>1$, $a=1$이면 정수의 개수가 $${n}$개가 될 수 없음을 보이면 된다.`,
               `두 근의 크기를 따지지 않고 해를 $t${r}x${r}1$로만 놓았다.`,
             ],
             [
@@ -3214,9 +3279,9 @@ export const i30: HighLessonSpecs = {
         );
         return res(
           writeRegion(A, "a"),
-          [leftOf(t2)],
+          [...endsOf(solve([t1])), leftOf(t2)],
           [n(1)],
-          [...endsOf(solve([t1])), ...endsOf(T), ...endsOf(A)],
+          [...endsOf(T), ...endsOf(A)],
         );
       },
     }),
@@ -3307,7 +3372,7 @@ function alwaysCase(P: [number, number, number, Rel], Q: Qd) {
     D < 0
       ? Preg.length
         ? "모든 실수"
-        : "해가 없음"
+        : "없음"
       : Pr.length === 1
         ? "한 점"
         : "한 점을 뺀 모든 실수";

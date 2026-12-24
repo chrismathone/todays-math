@@ -19,6 +19,12 @@ import {
 import { key } from "@/lib/examStudy/families/reasoning/high/equivalence";
 import { inequalityLessons } from "@/lib/examStudy/families/high/common1/inequalities";
 import {
+  overlapPairs,
+  uselessConditions,
+  wrongRangeFaults,
+} from "@/lib/examStudy/families/high/common1/inequalities/probe";
+import type { HighLessonSpecs } from "@/lib/examStudy/families/high/spec";
+import {
   errorFault,
   shownWrong,
   wrongFault,
@@ -578,6 +584,67 @@ describe("오답의 까닭과 채점 기준을 계산으로 본다", () => {
     ).toBeDefined();
     expect(errorFault("$x>3$으로 답했다.", "$x>3$")).toBeDefined();
     expect(errorFault("$x<3$으로 답했다.", "$x>3$")).toBeUndefined();
+  });
+});
+
+describe("HC10230 검토(2026-12-24)에서 넣은 차시 전체의 검사 — 그 뒤의 차시에도 처음부터 쓴다", () => {
+  // 공개한 차시(HC10223~HC10226)의 글은 바꾸지 않으므로 이 검사 셋은 그 뒤의 차시에만 건다.
+  const guarded = ["HC10230", "HC10227"];
+  const lessons = inequalityLessons.filter((l) => guarded.includes(l.lesson));
+  it("검사할 차시가 등록돼 있다", () => {
+    expect(lessons.map((l) => l.lesson)).toContain("HC10230");
+  });
+  it("발문의 부등식을 하나씩 늘 참인 부등식으로 바꾸면 답이 달라진다", () => {
+    for (const l of lessons) expect(uselessConditions(l)).toEqual([]);
+  });
+  it("같은 유형 안에서 답에 쓰이는 끝값을 평행이동 · 배수로 맞춘 열쇠가 겹치는 두 문항이 없다", () => {
+    for (const l of lessons) expect(overlapPairs(l)).toEqual([]);
+  });
+  it("까닭에 적힌 a 의 부등식을 적힌 대로 풀면 그 보기의 범위 · 개수가 나온다", () => {
+    for (const l of lessons) expect(wrongRangeFaults(l)).toEqual([]);
+  });
+  it("검사 셋은 빼도 되는 부등식, 옮기기만 한 문항, 보기와 다른 까닭을 잡는다", () => {
+    const fake = (
+      rows: [string[], string, [string, string][]][],
+    ): HighLessonSpecs =>
+      ({
+        lesson: "TEST",
+        specs: [
+          {
+            key: "fake",
+            args: rows.map((_, i) => [i]),
+            make: (i: number) => ({
+              branch: "",
+              slots: rows[i][0],
+              answer: rows[i][1],
+              steps: [],
+              wrong: rows[i][2],
+            }),
+            check: (slots: readonly string[]) =>
+              ({
+                answer: n(
+                  integers(solve(slots.filter((t) => /<|>|\\le|\\ge/.test(t))))
+                    .length,
+                ),
+                facts: [],
+              }) as never,
+          },
+        ],
+      }) as unknown as HighLessonSpecs;
+    const L = fake([
+      [["x^2-9<0", "x^2-1\\le 0"], "$3$", []],
+      // 끝값 -1, 1, 3, 5 를 x ↦ 2x+4 로 옮기면 2, 6, 10, 14 가 된다.
+      [["x^2-4x-5\\le 0", "x^2-4x+3>0"], "$-1\\le x<1$ 또는 $3<x\\le 5$", []],
+      [
+        ["x^2-16x+28\\le 0", "x^2-16x+60>0"],
+        "$2\\le x<6$ 또는 $10<x\\le 14$",
+        [],
+      ],
+      [["x^2-1<0"], "$1$", [["$-1<a\\le 3$", "$a>-1$, $a\\le 2$로 보았다."]]],
+    ]);
+    expect(uselessConditions(L).join("\n")).toContain("x^2-9<0 를 빼도");
+    expect(overlapPairs(L).join("\n")).toContain("fake #2 ~ fake #3");
+    expect(wrongRangeFaults(L).join("\n")).toContain("$-1<a\\le 3$");
   });
 });
 
