@@ -16,6 +16,11 @@ const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
 const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
 const sizeOf = (f: (typeof v1)[number]) =>
   f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
+/** 두 twin 열쇠(글 하나나 글 목록)가 하나라도 같은가. `pickMore`는 열쇠 하나만 겹쳐도 같은 문항으로 본다. */
+const shared = (x: unknown, y: unknown) => {
+  const xs = [x].flat().map(String);
+  return [y].flat().some((k) => xs.includes(String(k)));
+};
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const HC10202_CELLS = {
@@ -30,8 +35,9 @@ const HC10202_CELLS = {
   "응용 서술형": 26,
   "심화하 객관식": 32,
   "심화하 단답형": 32,
-  // pure-square-linear은 갈래마다 하나씩 셋(해가 없는 경우는 1±i 방향뿐)
-  "심화하 서술형": 21,
+  // pure-square-linear은 갈래마다 하나씩 셋(해가 없는 경우는 1±i 방향뿐). 두 계수 · 두 분모에 ±i를 곱한 것까지 막아
+  // (검토 공통 결정) do-not-divide-by-unknown은 셋, real-numerators-over-complex는 하나
+  "심화하 서술형": 17,
   // 새 구조 둘(제곱한 결과로 구하는 x²+y² · 제곱이 순허수가 되는 두 k의 합)은 같은 문항을 묶으면 셋뿐이라 걷음
   "심화중 객관식": 11,
   "심화중 단답형": 28,
@@ -114,9 +120,7 @@ describe("HC10202 확장 판", () => {
       const s = x02Extra.find((t) => t.key === key);
       const twin = (s?.more as unknown as { twin?: Twin } | undefined)?.twin;
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(
-        JSON.stringify(twin!(...b)),
-      );
+      expect(shared(twin!(...a), twin!(...b)), key).toBe(true);
     }
   });
   // 검토 117 · 119 · 121 · 123 ⑤, 182 · 183 · 184 ③: 설명대로 계산하면 그 보기의 값이 나와야 한다.
@@ -178,9 +182,7 @@ describe("HC10202 확장 판", () => {
     for (const [key, a, b] of SAME_MORE) {
       const twin = more[key]?.twin;
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(
-        JSON.stringify(twin!(...b)),
-      );
+      expect(shared(twin!(...a), twin!(...b)), key).toBe(true);
     }
   });
   it("확장한 공개 유형은 모두 처음 판에 있는 유형이다", () => {
@@ -300,4 +302,31 @@ const SAME_MORE: [key: string, a: readonly unknown[], b: readonly unknown[]][] =
     ["reciprocal-from-quadratic-relation", [[1, 2], 1], [[1, -2], 2]],
     // 처음 수가 켤레이고 횟수만 다름
     ["repeated-rule-returns", [[2, 1], 21], [[2, -1], 30]],
+    // 검토 공통 결정(배수 · 부호 · 두 부분의 맞바꿈 · 켤레)
+    // 남는 횟수가 2이면 처음 수에 i를 곱해도 같다(검토 194 · 197)
+    ["repeated-rule-returns", [[2, 1], 22], [[-1, 2], 50]],
+    // 분자의 계수에 i를 곱함(공개 81 · 늘린 126)
+    [
+      "do-not-divide-by-unknown",
+      [
+        [2, 1],
+        [1, 1],
+      ],
+      [
+        [2, 1],
+        [-1, 1],
+      ],
+    ],
+    // 분모를 i배(검토 30 · 33)
+    [
+      "make-denominator-real",
+      [
+        [3, -1],
+        [2, 1],
+      ],
+      [
+        [3, -1],
+        [-1, 2],
+      ],
+    ],
   ];

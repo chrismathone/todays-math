@@ -45,7 +45,15 @@ import {
   zt,
   type Z,
 } from "./kit";
-import { aimAmong, gcd, least, mismatch, seatsFor } from "./xkit";
+import {
+  aimAmong,
+  gcd,
+  least,
+  mismatch,
+  same,
+  seatsFor,
+  together,
+} from "./xkit";
 
 const EXPAND = "m3-02-01-c1";
 const SYSTEM = "m2-03-02-c3";
@@ -445,7 +453,11 @@ export const x02Extra: readonly HighSpec[] = [
         const { s, t } = dpParts(a);
         const k = (u: Z, v: Z) => `${u}|${v}`;
         const ng = (u: Z): Z => [-u[0], -u[1]];
-        return least(k(s, t), k(t, s), k(ng(s), ng(t)), k(ng(t), ng(s)));
+        return [
+          least(k(s, t), k(t, s), k(ng(s), ng(t)), k(ng(t), ng(s))),
+          // 두 수에 함께 실수배 · i배 · 켤레를 건 것도 같다(검토 공통 결정 — 11 · 14).
+          least(together([s, t]), together([t, s])),
+        ];
       },
       audit(...a) {
         // 인쇄된 두 수를 식으로 읽어 각 잘못을 따로 계산한다.
@@ -533,9 +545,14 @@ export const x02Extra: readonly HighSpec[] = [
       // 저마다 절반을 넘지 않아야 하므로 다섯이면 넷만 선다. 새 유형은 모두 넷이다.
       count: 4,
       // 곱하는 수를 실수배한 것, a와 p를 함께 실수배한 것은 같은 문항이다.
+      // 곱 X를 iX̄(두 부분의 맞바꿈)나 -iX̄로 바꾸어도 «두 부분이 같음», «두 부분의 합이 0»은 그대로이다. 곱하는 수의 두
+      // 부분을 맞바꾸고 p의 부호를 바꾼 것이 그것이다(검토 공통 결정 — 17 · 18).
       twin: (form, p, c, d) => {
         const a = form ? (p * (d - c)) / (c + d) : (p * (c + d)) / (c - d);
-        return `${form}|${dir(c, d)}|${dir(a, p)}`;
+        return least(
+          `${form}|${dir(c, d)}|${dir(a, p)}`,
+          `${form}|${dir(d, c)}|${dir(a, -p)}`,
+        );
       },
     },
     make(form, p, c, d) {
@@ -608,13 +625,22 @@ export const x02Extra: readonly HighSpec[] = [
       },
       count: 4,
       // 몫과 나누는 수의 부호를 함께 바꾼 것, 모든 수의 허수부분의 부호를 바꾼 것은 같은 문항이다.
-      twin: (form, q0, q1, c, d) =>
+      // 분모와 분자에 함께 i를 곱한 것, 몫을 실수배한 것도 같다(검토 공통 결정 — 64 · 66).
+      twin: (form, q0, q1, c, d) => [
         least(
           `${form}|${q0},${q1}|${c},${d}`,
           `${form}|${-q0},${-q1}|${-c},${-d}`,
           `${form}|${q0},${-q1}|${c},${-d}`,
           `${form}|${-q0},${q1}|${-c},${d}`,
         ),
+        same(
+          [
+            [q0, q1],
+            [c, d],
+          ],
+          form,
+        ),
+      ],
       audit(form, q0, q1, c, d) {
         // 학생의 결과에 나누는 수를 곱하면 나누어지는 수와 달라야 한다(잘못이 결과를 바꾼다).
         const w: Z = [c, d];
@@ -863,17 +889,25 @@ export const x02Extra: readonly HighSpec[] = [
       // 갈래는 부호만 가르므로 풀이의 판단이 같다. 같은 판단의 묶음은 다섯 이하로 둔다.
       count: 4,
       // z, w를 바꾼 것, 두 수의 부호를 함께 바꾼 것, 모든 수의 허수부분의 부호를 바꾼 것은 같은 문항이다.
+      // 두 수에 함께 실수배 · i배를 건 것도 같다(검토 공통 결정).
       twin: (z0, z1, w0, w1) => {
         const k = (a: number, b: number, c: number, d: number) =>
           `${a},${b}|${c},${d}`;
-        return least(
-          ...[
-            [z0, z1, w0, w1],
-            [z0, -z1, w0, -w1],
-            [-z0, -z1, -w0, -w1],
-            [-z0, z1, -w0, w1],
-          ].flatMap(([a, b, c, d]) => [k(a, b, c, d), k(c, d, a, b)]),
-        );
+        const [z, w]: Z[] = [
+          [z0, z1],
+          [w0, w1],
+        ];
+        return [
+          least(
+            ...[
+              [z0, z1, w0, w1],
+              [z0, -z1, w0, -w1],
+              [-z0, -z1, -w0, -w1],
+              [-z0, z1, -w0, w1],
+            ].flatMap(([a, b, c, d]) => [k(a, b, c, d), k(c, d, a, b)]),
+          ),
+          least(together([z, w]), together([w, z])),
+        ];
       },
     },
     make(...a) {
@@ -965,7 +999,7 @@ export const x02Extra: readonly HighSpec[] = [
           [
             `$${head}=(a^2-b^2${sgn(p)}a)+(2ab${sgn(p)}b)i$이다.`,
             "$z=a+bi$로 놓았으나 $z^2$을 바르게 전개하지 못했다.",
-            `$${head}=(z${sgn(m)})^2-${m * m}$으로 고쳐 $(z${sgn(m)})^2=${q + m * m}$에서 $z${sgn(m)}$의 값을 구해도 된다.${kind ? ` 좌변을 옮겨 인수분해하여 $(z${sgn(m - r)})(z${sgn(m + r)})=0$에서 구해도 된다.` : ""}`,
+            `$${head}=(z${sgn(m)})^2-${m * m}$으로 고쳐 $(z${sgn(m)})^2=${q + m * m}$에서 $z${sgn(m)}$의 값을 구해도 된다.${kind ? ` 우변을 좌변으로 옮겨 인수분해하여 $(z${sgn(m - r)})(z${sgn(m + r)})=0$에서 구해도 된다.` : ""}`,
             "$z^2$의 실수부분을 $a^2+b^2$으로 계산했다.",
           ],
           [
