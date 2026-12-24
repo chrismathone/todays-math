@@ -18,10 +18,13 @@ import { fourthVertex } from "./fourth-vertex";
 import { fourthVertexCases } from "./fourth-vertex-cases";
 import { lettersFromDivision } from "./letters-from-division";
 import { parallelogramConstant } from "./parallelogram-constant";
+import { originMin } from "./origin-min";
+import { paceMin } from "./pace-min";
 import { pinned } from "./pins";
 import { quadrantPairs } from "./quadrant-pairs";
 import { quadrantRange } from "./quadrant-range";
 import { ratioOfPoint } from "./ratio-of-point";
+import { sumSquaresMin } from "./sum-squares-min";
 import { rhombusRectangle } from "./rhombus-rectangle";
 
 /** 고정하기 전의 유형(차례 그대로) — `pins.ts` 의 끼우는 자리를 맞출 때 쓴다 */
@@ -44,6 +47,9 @@ export const unpinned = [
   bisectorParallelogram,
   quadrantRange,
   quadrantPairs,
+  originMin,
+  sumSquaresMin,
+  paceMin,
 ];
 
 export const lesson: HighLessonSpecs = {
