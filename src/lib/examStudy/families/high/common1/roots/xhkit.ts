@@ -20,6 +20,18 @@ export function rootsKey(a: number, b: number, c: number): string {
 }
 /** 이차항의 계수가 1인 x²-Sx+T의 열쇠 */
 export const keyST = (S: number, T: number) => rootsKey(1, -S, T);
+/**
+ * 매개변수를 두 근의 합 s로 바꾸어 정리한 식의 열쇠(재검토 HC10209q 1). `roots`는 그 식의 근(s의 값들)이다.
+ * x를 -x로 바꾸면 s가 -s가 되므로 부호를 모두 바꾼 것과 같다고 본다. `tag`는 유형의 판단(어떤 식인가)이다.
+ */
+export function sumEqKey(tag: string, ...roots: readonly number[]): string {
+  const a = [...roots].sort((x, y) => x - y).join(",");
+  const b = roots
+    .map((v) => -v)
+    .sort((x, y) => x - y)
+    .join(",");
+  return `s:${tag}:${a < b ? a : b}`;
+}
 
 /* ── 복소수 ── */
 export type C = readonly [re: number, im: number];

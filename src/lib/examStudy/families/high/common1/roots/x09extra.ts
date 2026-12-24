@@ -1292,7 +1292,8 @@ const bothPositive = spec({
         (!edge && "경계가 정수 아님")
       );
     },
-    same: (s, m, w) => [`same-sign:${Math.abs(s)},${m},${w}`],
+    // 정수 k를 옮긴 조건(k → k+c, w → w+mc)은 개수와 판단이 같다(재검토 HC10209q 1 — 매개변수를 옮겨 같아지는 문항).
+    same: (s, m, w) => [`same-sign:${Math.abs(s)},${m},${((w % m) + m) % m}`],
     twin: (s, m, w) => `${Math.abs(s)},${m},${w}`,
     count: 4,
   },
@@ -1365,7 +1366,8 @@ const oppositeSigns = spec({
         (Math.abs(w / m) > 20 && "값이 큼")
       );
     },
-    same: (u, m, w) => [`opposite-signs:${u},${m},${w}`],
+    // 두 근의 합 s=-(k+u)로 쓰면 곱은 -ms+(w-mu)이다. 정수 k를 옮긴 조건은 이 식이 같다(재검토 HC10209q 1).
+    same: (u, m, w) => [`opposite-signs:${m},${w - m * u}`],
     // 오류대로 끝까지 세면 정답과 다른 유한한 개수가 나와야 한다(검토 HC10209 후반 3 — 합의 부호를 거꾸로 보면 정수가
     // 끝없이 많아 개수를 답할 수 없었다).
     audit: (u, m, w) => {
@@ -1620,10 +1622,10 @@ function sumItem(p: number, q0: number, u: number): HighCase {
         "$k$에 대한 이차방정식을 근의 공식으로 풀어도 된다.",
         "이항할 때 $k$의 항의 부호를 바꾸지 않았다.",
       ],
-      "두 근이 실수인지는 판별식으로 확인한다. 같은 합과 곱을 $t$라 하면 방정식은 $x^2-tx+t=0$이고 판별식은 $t^2-4t=t(t-4)$이다.",
+      "두 근이 실수인지는 판별식으로 확인한다.",
       [
-        // 검토(HC10209 후반 5): 기준에도 t의 뜻을 적는다.
-        `같은 합과 곱을 $t$라 하면 판별식은 $t(t-4)$이다. $k=${bad}$이면 $t=${bad + u}$이고 판별식이 $${D(bad)}$로 음수여서 두 근이 실근이 아니므로 버린다. $k=${good}$이면 $t=${good + u}$이고 판별식이 $${D(good)}$로 양수이다.`,
+        // 검토(HC10209 후반 5): 기준에도 t의 뜻을 적는다. 재검토(HC10209q 5): 앞 줄과 겹치지 않게 한 문장으로.
+        `같은 합과 곱을 $t$라 하면 방정식은 $x^2-tx+t=0$이고 판별식은 $t(t-4)$이다. $k=${bad}$이면 $t=${bad + u}$이고 판별식이 $${D(bad)}$로 음수여서 두 근이 실근이 아니므로 버린다. $k=${good}$이면 $t=${good + u}$이고 판별식이 $${D(good)}$로 양수이다.`,
         "판별식으로 실근 조건을 세웠으나 두 값 가운데 하나에서만 확인했다.",
         "두 값을 각각 넣은 방정식을 근의 공식으로 풀어 실근인지 확인해도 된다.",
         "판별식이 음수인 값을 남기고 다른 값을 버렸다.",
@@ -1652,11 +1654,15 @@ function sumCheck(f: Sum) {
 
 /**
  * 두 근의 차가 d가 되는 k: (k+u)²-4(k+w)=d²은 k의 이차방정식이고, 모든 실수 k의 곱은 그 방정식의 근과 계수의
- * 관계로 구한다. k를 옮긴 조건(u, w에 같은 수를 더함)은 같은 방정식이므로 열쇠는 w-u와 d이다. 아래 심화상 단답형
+ * 관계로 구한다. k를 옮긴 조건(u, w에 같은 수를 더함)은 같은 방정식이다. 아래 심화상 단답형
  * (positive-roots-with-difference)과 열쇠를 함께 써서 같은 식을 두 유형이 나누어 쓰지 않는다.
  */
-const diffKey = (u: number, w: number, d: number) =>
-  `root-difference-k:${w - u},${d}`;
+const diffKey = (u: number, w: number, d: number, tag: string) => [
+  `root-difference-k:${w - u},${d}`,
+  // 두 근의 합 s=k+u로 쓰면 s²-4s-(4(w-u)+d²)=0이다. 같은 유형 안에서 이 상수가 같으면 같은 문항이다(재검토
+  // HC10209q 2 — 44 · 46). 두 유형(곱 · 양의 근)은 묻는 판단이 달라 이 열쇠는 유형마다 따로 둔다.
+  `root-difference-${tag}:${4 * (w - u) + d * d}`,
+];
 /** g(k)=A k²+B k+C 의 계수를 세 점의 값으로 읽는다 */
 const quadCoef = (g: (k: number) => number) => {
   const [m, z, p] = [g(-1), g(0), g(1)];
@@ -1747,7 +1753,7 @@ const kDiff = spec({
         (!placed(kDiffItem(u, w, d), [u, w, d]) && "보기를 놓을 수 없음")
       );
     },
-    same: (u, w, d) => [diffKey(u, w, d)],
+    same: (u, w, d) => diffKey(u, w, d, "product"),
     audit: (u, w, d) => {
       // 설명대로 세운 k의 식 g(k)=0을 세 점에서 읽어 곱(또는 합)을 다시 구한다.
       const prod = (g: (k: number) => number) => {
@@ -1842,7 +1848,7 @@ const positiveDiff = spec({
       const { u, w } = posDiff(k1, k2, d);
       // 판단은 k의 이차방정식과 버리는 기준에 있다. 남는 방정식(두 근이 양수)은 풀이의 끝에서만 나오므로 열쇠에
       // 넣지 않는다 — 넣으면 정수 근의 방정식을 앞 유형들이 모두 써서 조건이 둘만 남는다(--probe).
-      return [diffKey(u, w, d)];
+      return diffKey(u, w, d, "positive");
     },
     // 같은 열쇠를 쓰는 product-of-k-for-root-difference보다 먼저 고른다(아래 목록의 차례). 그 뒤에 고르면 «부호가
     // 다름» 갈래가 하나만 남는다(--probe).
@@ -2061,6 +2067,22 @@ function eqSum(
     : (e.signB ? 1 : -1) * (2 * u - four * w);
   return (useA ? kA : 0) + (e.b !== false ? B : 0);
 }
+/**
+ * 잘못대로 얻은 «두 근의 합이 c인 k»가 중근이 되는 k(그 잘못의 판별식)와 같으면, 학생이 얻는 k의 모임은 두 값뿐이라
+ * 합이 달라지지 않는다. 그 보기는 «겹치는 것을 살피지 않고 두 번 더했다»까지 적어야 나온다(재검토 HC10209q 3 — 147 ⑤).
+ */
+const eqWhy = (
+  u: number,
+  w: number,
+  z: number,
+  c: number,
+  why: string,
+  kA: number,
+  four = 4,
+) =>
+  eqD(u, w, z, kA, four) === 0
+    ? `${why.replace(/다\.$/, "고,")} 두 근의 합이 $${c}$인 $k$가 중근이 되는 $k$와 겹치는 것을 살피지 않고 두 번 더했다.`
+    : why;
 const coS = (v: number) => (v === 1 ? "+" : v === -1 ? "-" : sg(v));
 function eqItem(
   u: number,
@@ -2083,18 +2105,32 @@ function eqItem(
       ? [
           [String(eqSum(u, w, z, c, false)), EQ.noReal],
           [String(eqSum(u, w, z, c, real, { signB: true })), EQ.signB],
-          [String(eqSum(u, w, z, c, real, { sumSign: true })), EQ.sumSign],
-          [String(eqSum(u, w, z, c, real, { four: true })), EQ.four],
+          [
+            String(eqSum(u, w, z, c, real, { sumSign: true })),
+            eqWhy(u, w, z, c, EQ.sumSign, -c - u),
+          ],
+          [
+            String(eqSum(u, w, z, c, real, { four: true })),
+            eqWhy(u, w, z, c, EQ.four, c - u, 1),
+          ],
           [String(eqSum(u, w, z, c, real, { product: true })), EQ.product],
         ]
       : [
           [String(eqSum(u, w, z, c, real, { b: false })), EQ.noDouble],
           [String(eqSum(u, w, z, c, real, { a: false })), EQ.noA],
           [String(eqSum(u, w, z, c, real, { signB: true })), EQ.signB],
-          [String(eqSum(u, w, z, c, real, { sumSign: true })), EQ.sumSign],
-          [String(eqSum(u, w, z, c, real, { four: true })), EQ.four],
+          [
+            String(eqSum(u, w, z, c, real, { sumSign: true })),
+            eqWhy(u, w, z, c, EQ.sumSign, -c - u),
+          ],
+          [
+            String(eqSum(u, w, z, c, real, { four: true })),
+            eqWhy(u, w, z, c, EQ.four, c - u, 1),
+          ],
         ]
-  ).filter(([, why]) => fourOk || why !== EQ.four) as [string, string][];
+  ).filter(
+    ([, why]) => fourOk || !why.startsWith(EQ.four.replace(/다\.$/, "")),
+  ) as [string, string][];
   return {
     branch: real ? "두 실근 — 한 경우가 빠짐" : "두 근 — 두 경우를 모두 더함",
     form,
@@ -2188,16 +2224,16 @@ const equalAtRoots = spec({
           ? {
               [EQ.noReal]: redo({ noReal: true }),
               [EQ.signB]: redo({ signB: true }),
-              [EQ.sumSign]: redo({ sumSign: true }),
-              [EQ.four]: redo({ four: 1 }),
+              [eqWhy(u, w, z, c, EQ.sumSign, -c - u)]: redo({ sumSign: true }),
+              [eqWhy(u, w, z, c, EQ.four, c - u, 1)]: redo({ four: 1 }),
               [EQ.product]: redo({ product: true }),
             }
           : {
               [EQ.noDouble]: redo({ b: false }),
               [EQ.noA]: redo({ a: false }),
               [EQ.signB]: redo({ signB: true }),
-              [EQ.sumSign]: redo({ sumSign: true }),
-              [EQ.four]: redo({ four: 1 }),
+              [eqWhy(u, w, z, c, EQ.sumSign, -c - u)]: redo({ sumSign: true }),
+              [eqWhy(u, w, z, c, EQ.four, c - u, 1)]: redo({ four: 1 }),
             },
       );
     },

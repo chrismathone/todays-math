@@ -538,6 +538,8 @@ export const x10: HighExpansion = {
       test: (b, c) =>
         // 검토(HC10210 전반 7): 곱이 1이면 1/β=α라 새 근이 2α, 2β로 무너진다.
         (c === 1 && "두 근의 곱이 1") ||
+        // 재검토(HC10210q 2): 중근이면 새 두 근도 같아 근과 계수의 관계 없이 풀린다.
+        (b * b === 4 * c && "중근") ||
         (Math.abs(b * (c + 1)) > 80 && "값이 큼"),
       same: (b, c) => [rootsKey(1, b, c)],
       // 검토(HC10210 전반 5 · 8): 새 근을 통분하는 변형은 새 합을 보는 기준 2의 다른 풀이다.
@@ -1006,15 +1008,21 @@ export const x10: HighExpansion = {
       test: (p, v) => 2 * p * p + 2 * v > 200 && "값이 큼",
       same: (p, v) => [rootsKey(1, -2 * p, p * p - v)],
       // 검토(HC10210 후반 6): «제곱의 합을 합의 제곱과 같다고»는 곱이 사라져 모순이 된다.
+      // 재검토(HC10210q 3): «철사의 길이를 두 길이의 합으로»는 판별식이 음수라 끝까지 가지 못한다. 도막의 길이를
+      // 구하고 4로 나누지 않은 잘못은 두 양수에 이르러 정답과 다른 끝이 된다.
       patch: (item: HighCase) =>
         remark(
-          item,
-          markAt(item, 1),
+          remark(
+            item,
+            markAt(item, 1),
+            3,
+            "곱셈 공식의 $2\\alpha\\beta$를 $4\\alpha\\beta$로 썼다.",
+          ),
+          markAt(item, 0),
           3,
-          "곱셈 공식의 $2\\alpha\\beta$를 $4\\alpha\\beta$로 썼다.",
+          "두 도막의 길이를 구하고 $4$로 나누지 않은 채 한 변의 길이로 답했다.",
         ),
-      // 답은 두 길이 p±√v. 철사의 길이를 합으로 → 합 8p, 곱 (64p²-N)/2: 판별식이 음수라 «그런 두 길이가 없다»는
-      // 답에 이른다(정답과 다른 끝 — 아래 -1). 4αβ → 곱 (p²-v)/2, 합의 부호 → 두 길이가 -p±√v.
+      // 답은 두 길이 p±√v. 도막의 길이 → 4(p±√v), 4αβ → 곱 (p²-v)/2, 합의 부호 → 두 길이가 -p±√v.
       audit: (p, v) => {
         const item = x10Base("two-squares-from-one-wire", p, v);
         const [e1, e2, e3] = errs(item);
@@ -1027,7 +1035,7 @@ export const x10: HighExpansion = {
             : [(s - Math.sqrt(D)) / 2, (s + Math.sqrt(D)) / 2];
         };
         return slips(item, [p - r, p + r], {
-          [e1]: lengths(8 * p, (64 * p * p - N) / 2),
+          [e1]: [4 * (p - r), 4 * (p + r)],
           [e2]: lengths(2 * p, (4 * p * p - N) / 4),
           [e3]: [-p - r, -p + r],
         });
@@ -1264,10 +1272,16 @@ function fracPairs(h: number): [number, number][] {
 }
 const fracSum = (pairs: readonly (readonly [number, number])[]) =>
   pairs.reduce((s, [k, r]) => s + k * k + r, 0);
-/** 검토(HC10210 후반 10): r=2k+1인 짝은 n=(k+1)²이라 발문이 이미 뺀 제곱수다 — 그 수까지 더한 값이면 그렇게 적는다. */
+/**
+ * 검토(HC10210 후반 10): k²+r이 제곱수인 짝(r=2k+1이면 (k+1)², r=4k+4이면 (k+2)² …)은 발문이 이미 뺀 수다 — 그 수까지
+ * 더한 값이면 그렇게 적고, 재검토(HC10210q 4)대로 그 수를 적는다.
+ */
 function fracNoFit(h: number): string {
-  return fracPairs(h).some(([k, r]) => r === 2 * k + 1)
-    ? "나머지의 조건을 쓰지 않고, 제곱수인 $n$도 빼지 않았다."
+  const sq = fracPairs(h)
+    .map(([k, r]) => k * k + r)
+    .filter((n) => square(n));
+  return sq.length
+    ? `나머지의 조건을 쓰지 않고, 제곱수인 ${sq.map((n) => `$${n}$`).join(", ")}도 빼지 않았다.`
     : FRAC.noFit;
 }
 

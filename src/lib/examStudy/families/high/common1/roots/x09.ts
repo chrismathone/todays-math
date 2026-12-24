@@ -45,6 +45,7 @@ import {
   settle,
   slips,
   span,
+  sumEqKey,
   wq,
   type C,
 } from "./xhkit";
@@ -629,7 +630,9 @@ export const x09: HighExpansion = {
           ((v === 0 || !Number.isInteger(w) || w === 0) && "계수")
         );
       },
-      same: (S, _R, N) => [keyST(S, (S * S - N) / 2)],
+      // 매개변수를 두 근의 합 s로 바꾸어 정리한 식은 (s-S)(s-R)=0이다. 이 식이 같으면(x를 -x로 바꾼 것 포함) 곱에서
+      // 몇을 빼고 제곱의 합에 그 두 배를 더한 것뿐이라 같은 문항이다(재검토 HC10209q 1 — 104 · 105).
+      same: (S, R, N) => [keyST(S, (S * S - N) / 2), sumEqKey("sq-real", S, R)],
       // 두 경우의 합 S, R과 옮기는 수 u가 같으면 m의 방정식 · 버리는 값 · 답이 같다(검토 HC10209 후반 1 — 곱에서
       // 3을 빼고 제곱의 합에 6을 더한 두 문항). 막힌 자리는 채우지 않는다.
       twin: (S, R, _N, u) => `msq:${S},${R},${u}`,
@@ -678,7 +681,7 @@ export const x09: HighExpansion = {
             [
               `${s3 as string} 이때 $\\alpha+\\beta=-a$, $\\alpha\\beta=b$에서 $a=${-S}$, $b=${T}$이다.`,
               "남긴 경우의 판별식이 양수임을 확인하지 않고 $a$, $b$를 구했다.",
-              "구한 방정식을 $x^2+ax+b=0$과 견주어 답해도 된다.",
+              "남긴 경우도 $(\\alpha+\\beta)^2\\ge 4\\alpha\\beta$를 만족함을 확인하거나, 구한 방정식을 $x^2+ax+b=0$과 견주어 답해도 된다.",
               "$a$를 두 근의 합과 같다고 했다.",
             ],
             `따라서 $a=${-S}$, $b=${T}$이다.`,
