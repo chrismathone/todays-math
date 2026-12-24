@@ -58,6 +58,17 @@ const solveSlots = (slots: readonly string[]) => {
   return leftAll ? "a<0 모두" : kept.map((a) => a.toFixed(9)).join(",");
 };
 const listText = (as: readonly string[]) => as.map((a) => `$${a}$`).join(", ");
+const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
+
+/** 첫 독립 검토(msg_3a4c64a7e00f)를 지난 여섯 — 맨 앞에 두어 다시 뽑히지 않게 한다(검토 179 · 182 자리만 새로 고른다). */
+const KEEP: readonly A[] = [
+  [1, -1, -6],
+  [2, -1, -37],
+  [2, 4, -12],
+  [2, 0, -24],
+  [5, 0, -45],
+  [5, 2, -33],
+];
 
 export const minCoef = spec<A>({
   key: "coefficient-from-minimum-on-interval",
@@ -77,15 +88,17 @@ export const minCoef = spec<A>({
     when: "c − m 이 t² 보다 커서 축이 안일 때의 a=±√(c−m)은 둘 다 버려지고, a>t 인 경우에서 정수 a 가 하나 남는다. 경우마다의 흔한 오류(a<0 에서도 꼭짓점으로 봄 · 조건과 견주지 않음 · f(t)의 부호 오류)와 버린 값까지 쓴 답이 정답과 다르다. 발문의 수를 하나 바꾸면 남는 a 가 바뀐다.",
     branch: "버리는 a 가 정수 / 무리수",
     load: "남는 a 는 10 이하",
-    each: () =>
-      spread(
+    each: () => [
+      ...KEEP,
+      ...(spread(
         grid(span(1, 6), span(-3, 6), span(2, 60)).map(([t, c, d]) => [
           t,
           c,
           c - d,
         ]),
         "h2-0301-min-coef-3",
-      ) as A[],
+      ) as A[]),
+    ],
     test: (t, c, m) => {
       const { d, right, kept } = solve(t, c, m);
       return (
@@ -118,8 +131,12 @@ export const minCoef = spec<A>({
       return wrongs.includes(want) && "오류의 답이 정답과 같음";
     },
     twin: (...args) => args.join("|"),
-    // c, m 은 c − m 으로만 답에 든다 — 같은 t, c − m 은 같은 문항이다.
-    same: (t, c, m) => [`h2f1:mincoef0:${t}|${c - m}`],
+    // c, m 은 c − m 으로만 답에 든다(위아래 이동). 가로를 k배 · 세로를 k²배 하면 t → kt, c − m → k²(c − m) 이므로
+    // (c − m) : t² 가 같으면 같은 문항이다(검토 177 = 179, 178 = 182).
+    same: (t, c, m) => {
+      const g = gcd(c - m, t * t);
+      return [`h2f1:mincoef0:${(c - m) / g}|${(t * t) / g}`];
+    },
     count: 10,
   },
   make(t, c, m) {
@@ -148,9 +165,9 @@ export const minCoef = spec<A>({
           { evidence: `$a<0$일 때의 최솟값 $f(0)$과 이 경우에 $a$가 없음` },
         ],
         [
-          `(ii) $${midCond}$일 때, 최솟값은 꼭짓점의 $y$좌표 $f(a)=${top}$이다. $${top}=${m}$에서 $a^2=${d}$이므로 $a=-${root}$ 또는 $a=${root}$이다. ${isSquare(d) ? `$-${root}<0$이고 $${root}>${t}$` : `$-${root}<0$이고 $${d}>${t * t}$이므로 $${root}>${t}$`}이어서 둘 다 $${midCond}$를 만족하지 않으므로 버린다.`,
+          `(ii) $${midCond}$일 때, 최솟값은 꼭짓점의 $y$좌표 $f(a)=${top}$이다. $${top}=${m}$에서 $a^2=${d}$이므로 $a=-${root}$ 또는 $a=${root}$이다. ${isSquare(d) ? `$-${root}<0$이고 $${root}>${t}$이다.` : `$-${root}<0$이고, $${d}>${t * t}$이므로 $${root}>${t}$이다.`} 따라서 두 값 모두 $${midCond}$를 만족하지 않으므로 버린다.`,
           `$a^2=${d}$을 풀었으나 얻은 값이 $${midCond}$를 만족하는지 확인하지 않았다.`,
-          `$a$의 값마다 $f(x)$의 그래프의 꼭짓점이 정의역 안에 있는지로 확인해도 된다.`,
+          `$${midCond}$이면 $a^2\\le ${t * t}$이므로 최솟값 $${top}$은 $${c - t * t}$ 이상이다. $${c - t * t}>${m}$이므로 이 경우에는 최솟값이 $${m}$이 될 수 없다고 한 번에 버려도 된다. $a$의 값마다 꼭짓점이 정의역 안에 있는지로 확인해도 된다.`,
           `조건 $${midCond}$와 견주지 않아 $a=${root}$도 답으로 보았다. 끝까지 풀어 $a$의 값을 ${listText([root, `${right}`])}로 답했다.`,
           undefined,
           {
