@@ -14,6 +14,7 @@ import { containsOneOrTwo } from "./contains-one-or-two";
 import { countSubsets } from "./count-subsets";
 import { elementOrSubset } from "./element-or-subset";
 import { elementSubsetCount } from "./element-subset-count";
+import { equalSolutionSets } from "./equal-solution-sets";
 import { equalSetsCases } from "./equal-sets-cases";
 import { equalSetsLetters } from "./equal-sets-letters";
 import { includeExcludeExplain } from "./include-exclude-explain";
@@ -67,5 +68,6 @@ export const lesson: HighLessonSpecs = {
     rootsInIntervalSubset,
     absIntervalSubset,
     twoSidedInterval,
+    equalSolutionSets,
   ],
 };
