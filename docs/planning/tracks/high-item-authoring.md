@@ -1,0 +1,100 @@
+# 고등 문항 저작 안내 — 공통수학2 부터 (2026-12-24)
+
+공통수학2 와 그 뒤 과목(대수 · 미적분1 · 확률과 통계 · 미적분2 · 기하)의 엔진 문항을 차시 하나씩 맡아 짓는 작업자가 그대로
+따라 하는 짧은 안내다. 공통수학1 의 공개한 판 · 확장 판(`x1`)은 이 길을 쓰지 않고, 그 문항 · 지문 · 판 번호는 이 바탕에서
+한 글자도 바뀌지 않았다(`adoption/run.ts verify` → 명부 `7cb2cc94…` 6,750행).
+
+## 1. 파일 자리 — 제 차시 폴더 밖은 고치지 않는다
+
+```
+src/lib/examStudy/families/high/common2/
+  HC20103/
+    index.ts        ← 이 차시의 유형 목록 (export const lesson = { lesson: "HC20103", specs: [...] })
+    terms.ts        ← 이 차시의 핵심 개념 (export const terms = ["선분의 내분점", ...]) — 아무것도 부르지 않는다
+    <유형>.ts        ← 유형 하나가 파일 하나
+  coord/            ← 여러 차시가 함께 쓰는 순수 함수(좌표 · 거리 · 겹침 열쇠). 차시 폴더가 아니다
+  index.ts · terms.ts    ← 모음 파일. scaffold-course.ts 가 만든다 — 손으로 고치지 않는다
+```
+
+- 차시 폴더는 이미 다 있다(정규 출제에서 빼는 HC20114 만 없다). 범위 정밀검토 차시(HC20101 · 20102 · 20109 · 20112 ·
+  20113 · 20120 · 20207 · 20216)는 폴더는 있되 유형을 넣으면 시험이 막는다 — 근거는 `reasoning/high/courses/common2.ts`.
+- 차시 이름 · 성취기준은 `reasoning/high/courses/common2.ts`(시드와 글자까지 같다 — 시험이 대조). 과목의 값(유형 하나의
+  문항 수 10 · 묶음 하나의 문항 40 · 차시의 바라는 수 300 · 뒤 과목의 말 · 좌표평면 허용)은 `reasoning/high/courses.ts`.
+- 차시마다 따로 고른다. 다른 차시에 유형을 더해도 내 차시의 문항은 바뀌지 않는다. 차시 안에서는 `specs`의 차례대로
+  고르므로, **공개한 뒤에는 새 유형을 `specs` 끝에만 더한다.** 개념(`terms`)도 끝에만 더한다(차례가 개념 ID 다).
+
+## 2. 유형 하나를 더하는 차례
+
+1. `HC20103/<이름>.ts` 에 `spec({...})` 하나를 쓴다. 꼴은 `families/high/spec.ts` 의 `HighSpec` · `More`.
+   - `args: []` 로 비우고 `more` 로 고른다. `more.count` 는 **상한 10** 이다 — 모자라면 고른 데까지 나가고(시험이
+     모자란 수만 보고한다), 하나도 못 고르면 등록부가 멈춘다(빈 유형).
+   - `more.each()` 는 후보를 정해진 차례로 낸다(난수 없음). `more.test` 는 성립 조건 · 계산 부담을 어긴 후보를 버린다.
+   - `make` 가 돌려주는 `branch`(풀이가 갈라지는 갈래)는 **둘 이상**이어야 한다 — 갈래 하나는 `count` 의 절반까지,
+     같은 답은 삼분의 일까지만 고른다(공통수학1 과 같은 상한). 갈래가 하나뿐이면 열 문항 가운데 다섯에서 멈춘다.
+   - `more.same` — «같은 수» 열쇠: 평행이동 · 배수 · 부호 · 대칭 · 회전 · 맞바꿈으로 같아지는 조건이 같은 열쇠가 되게
+     쓴다. 차시 전체에서 열쇠가 겹치는 조건은 고르지 않는다(묶음과 상관없이 하나만 둔다).
+   - `more.audit` — 객관식 · 서술형은 반드시. 오답 설명대로 다시 계산한 값 = 보기, «오류»대로 한 결과 ≠ 정답,
+     «대안»의 결과 = 정답을 그 조건에서 따라가 보고, 어긋나면 까닭을 돌려준다.
+   - `check(slots, …)` 는 인쇄된 발문의 칸만 읽어 답과 해설의 중간값을 따로 구한다. 저작한 값을 쓰지 않는다.
+   - 답에 닿지 않는 수가 발문에 있으면 `idle: { slots, why }` 로 밝힌다(변조 시험이 그 자리만 허용). 그런 수는 되도록
+     두지 않는다 — 쓸모없는 조건은 쓰지 않는다.
+2. `HC20103/index.ts` 의 `specs` 끝에 그 유형을 더하고, 쓰는 개념을 `terms.ts` 끝에 더한다(`concepts: [1]` 은
+   `terms` 의 첫째).
+3. 결정적인 판단이 같은 유형끼리는 `bundle: "<묶음 이름>"` 을 같게 단다(아래 3절). 묶음 안의 유형은 `more.drop` 으로
+   그 유형이 더하는 판단을 빼고 푼 답을 돌려준다 — 정답과 같으면 그 판단이 답을 가르지 않으므로 다른 유형과 합친다.
+4. 돌린다(4절). 모두 지나면 `draft-rows` 로 지면을 뽑아 본다.
+
+## 3. 묶음 기준(총괄 2026-12-24 — 바로잡은 판)
+
+칸 채우기보다 서로 다른 판단을 앞세운다.
+
+- 결정적인 판단이 같은 묶음은 **문항 마흔까지**다. 묶음 안의 유형은 주어진 것 · 묻는 것 · 더해지는 판단 가운데 하나가
+  실제로 다르면 따로 센다. 과정을 채점하는 서술형은 같은 판단의 단답형과 따로 세어도 되지만, 글자만 «서술하시오»로 바꾼
+  것은 안 된다.
+- 유형마다 **열까지**다. 차시마다 유형 서른 안팎, 문항 300 안팎을 바란다.
+- 그대로 지키는 것: 평행이동 · 배수 · 부호 · 대칭 · 회전 · 맞바꿈으로 같아지는 문항은 묶음과 상관없이 하나만 둔다. 난도
+  표시는 실제 판단의 수로 정하고, 심화하 이상은 조건 해석이나 경우 나누기가 둘 이상이다. 쓸모없는 조건과 교육과정 밖의
+  도구는 쓰지 않는다.
+- 이 기준을 다 지키고도 300 에 못 미치면 나온 수에서 멈추고 까닭을 적는다. 수를 맞추려고 «그대로 지키는 것»을 풀지
+  않는다. 갈래마다 같은 문항이 되풀이되면 열을 채우지 않는다.
+
+정답 · 해설 · 범위 · 채점의 기준은 공통수학1 과 같다: 답 · 풀이는 그 과목에서 배우는 도구로, 서술형은 채점 줄 다섯 이상,
+채점 줄마다 그 줄의 중간값이 해설에 그대로 있어야 한다.
+
+## 4. 돌릴 명령 (한 번에 하나씩)
+
+```sh
+# 내 차시의 공용 시험(1분 안팎) — 검산 · 변조 · 겹침 · 같은 수 · 쏠림 · 표기 · 겹부등식 · 객관식 · 채점 기준 · 오답 추적 · 묶음
+npx vitest run src/__tests__/unit/highCourseItems.test.ts -t HC20103 --maxWorkers=2
+
+# 같은 검사를 시험 밖에서(걸린 것을 다 적는다)
+npx tsx --conditions=react-server scripts/qa/high-items/courseChecks.ts 공통수학2 HC20103
+
+# 지면으로 뽑아 보기(DB 를 부르지 않는다) → high-gap-audit/textbook_sheet.ts 의 입력
+npx tsx --conditions=react-server scripts/qa/high-items/draft-rows.ts <출력 폴더> HC20103 --edition common2
+
+# 모음 파일이 차시 표와 같은지(차시 폴더 밖을 고치지 않았는지)
+npx tsx scripts/qa/high-items/scaffold-course.ts 공통수학2 --check
+```
+
+명부(`scripts/qa/reports/high-common2-items/manifest.json.gz`)를 만들고 저장하는 일은 총괄이 한다
+(`adoption/build.ts --edition common2` → `run.ts verify --edition common2` → 검수 대기 `write` → 공개 `release
+--open-high-common2` · 목록 `entries.ts --edition common2 --write`). 작업자는 명부와 `highItemEntries.common2.json` 을
+커밋하지 않는다.
+
+## 5. 그림
+
+좌표평면의 그림은 `families/high/plot.ts`(`graph-1`), 좌표축 없는 도형은 `families/high/shape.ts` 다. 부품의 있고 없음은
+`docs/planning/tracks/reports/high-common2-figures-20261224.md` 의 표를 본다. 답이 되는 점(넷째 꼭짓점 · 무게중심 ·
+내분점 · 최소가 되는 점)은 그리지 않는다.
+
+## 6. 새 과목을 더할 때(바탕 담당)
+
+1. `reasoning/high/courses.ts` 의 표에 줄 하나(코드 머리 · ID 머리 · 성취기준 머리 · 대단원 → 내용 영역 · 뒤 과목의 말 ·
+   `perType` · `perBundle` · `perLesson` · `folder`).
+2. 차시 표 `reasoning/high/courses/<폴더>.ts`(시드와 글자까지 같게 — `npx tsx scripts/qa/high-items/seed-lessons.ts <과목>`
+   이 시드의 차시를 적는다)와 `courses/rows.ts` 에 한 줄, `curriculum.ts` 의 `HighCourse` · `reasoning/types.ts` 의
+   `ReasoningGrade` 에 이름 하나, 채택 계약(`reasoningAdoption.contract.ts` 의 `highItemAdoptionRequestSchema`)에 이름 하나.
+3. `npx tsx scripts/qa/high-items/scaffold-course.ts <과목>` 이 차시 폴더와 모음 파일을 만든다. 빈 목록 파일
+   `src/lib/problem/highItemEntries.<폴더>.json` 을 두고 `engineProvenance.ts` 가 읽게 한다.
+4. `highReasoningRegistry.test.ts` 에 그 과목의 시드 대조를 더한다.

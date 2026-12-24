@@ -19,6 +19,7 @@ import {
   highLesson,
   highLessonKey,
 } from "../reasoning/high/curriculum";
+import { courseOfLesson, HIGH_COURSE_TABLE } from "../reasoning/high/courses";
 import {
   assertPrintableReasoning,
   prepareReasoningText,
@@ -119,21 +120,34 @@ export function inspectSpec(
   return checked;
 }
 
-/** `HC10102` → `h1-p02` */
+/**
+ * `HC10102` → `h1-short-0102-<키>` · `reasoning-h1-0102-<키>`. 머리(`h1` · `h2` …)는 과목의 표(`courses.ts`)에서 온다 —
+ * 차시 코드 뒤 네 자리는 과목마다 겹치기 때문이다(HC10103 · HC20103). 공통수학1 의 ID 는 표가 생기기 전과 같다.
+ */
 export const highFamilyId = (
   lesson: string,
   s: Pick<HighSpec, "format" | "key">,
-) =>
-  s.format === "서술형"
-    ? `reasoning-h1-${lesson.slice(3)}-${s.key}`
-    : `h1-${TAG[s.format]}-${lesson.slice(3)}-${s.key}`;
+) => {
+  const h = courseOfLesson(lesson).id;
+  return s.format === "서술형"
+    ? `reasoning-${h}-${lesson.slice(3)}-${s.key}`
+    : `${h}-${TAG[s.format]}-${lesson.slice(3)}-${s.key}`;
+};
+/** 유형 ID 의 과목. ID 의 머리로 찾는다(`highFamilyId`). */
+const courseOfId = (id: string) => {
+  const c = HIGH_COURSE_TABLE.find(
+    (c) => id.startsWith(`${c.id}-`) || id.startsWith(`reasoning-${c.id}-`),
+  );
+  if (!c) throw Error(`고등 유형 ID 가 아닙니다. ${id}`);
+  return c.course;
+};
 export function highFamilyKey(id: string, format: ExamStudyFormat): string {
   return format === "서술형"
     ? `reasoning:${id}`
-    : `${TAG[format]}:공통수학1:${id}`;
+    : `${TAG[format]}:${courseOfId(id)}:${id}`;
 }
 export const conceptId = (lesson: string, i: number) =>
-  `h1-${lesson.slice(3, 5)}-${lesson.slice(5)}-c${i}`;
+  `${courseOfLesson(lesson).id}-${lesson.slice(3, 5)}-${lesson.slice(5)}-c${i}`;
 
 const numeric = (choice: string) => {
   const m = /^\$(-?)(?:(\d+)|\\dfrac\{(\d+)\}\{(\d+)\})\$$/.exec(choice);

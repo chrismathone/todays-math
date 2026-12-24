@@ -195,7 +195,7 @@ const others = (tx: Read, m: ItemManifest) =>
     SELECT p.id::text AS id, p.problem_code AS code, p.content,
       p.external_id AS "externalId", p.family_key AS "familyKey"
     FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
-    WHERE u.grade = ${COURSE} AND (p.external_id IS NULL OR NOT p.external_id = ANY(
+    WHERE u.grade = ${m.course ?? COURSE} AND (p.external_id IS NULL OR NOT p.external_id = ANY(
       ${m.batches.flatMap((b) => b.rows.map((r) => r.externalId))}::text[]))`);
 export async function assertNoTwin(
   tx: Read,

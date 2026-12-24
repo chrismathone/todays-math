@@ -39,19 +39,56 @@ it("53차시의 이름 · 차례 · 코드가 교육과정 시드와 같고 성�
   const seeded = buildUnitCodePrefixes(CURRICULUM_UNITS)
     .filter((u) => u.grade === "공통수학1")
     .map((u) => [u.prefix, u.chapter, u.section]);
-  expect(HIGH_LESSONS.map((l) => [l.code, l.chapter, l.section])).toEqual(
-    seeded,
-  );
+  const common1 = HIGH_LESSONS.filter((l) => l.course === "공통수학1");
+  expect(common1.map((l) => [l.code, l.chapter, l.section])).toEqual(seeded);
   expect(seeded).toHaveLength(53);
-  for (const { standards } of HIGH_LESSONS) {
+  for (const { standards } of common1) {
     expect(standards.length).toBeGreaterThan(0);
     for (const code of standards)
       expect(code).toMatch(
         /^10공수1-(?:01-0[1-3]|02-(?:0[1-9]|1[01])|03-0[1-3]|04-0[12])$/,
       );
   }
-  expect(new Set(HIGH_LESSONS.flatMap((l) => l.standards)).size).toBe(19);
+  expect(new Set(common1.flatMap((l) => l.standards)).size).toBe(19);
   expect(() => highLesson("HC19999")).toThrow();
+});
+
+it("공통수학2 50차시의 이름 · 차례 · 코드가 교육과정 시드와 글자까지 같고, 성취기준은 고시 제2022-33호의 20개다", () => {
+  const seeded = buildUnitCodePrefixes(CURRICULUM_UNITS)
+    .filter((u) => u.grade === "공통수학2")
+    .map((u) => [u.prefix, u.chapter, u.section]);
+  const common2 = HIGH_LESSONS.filter((l) => l.course === "공통수학2");
+  expect(common2.map((l) => [l.code, l.chapter, l.section])).toEqual(seeded);
+  expect(seeded).toHaveLength(50);
+  const official = [
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => `10공수2-01-0${n}`),
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `10공수2-02-0${n}`),
+    ...[1, 2, 3, 4, 5].map((n) => `10공수2-03-0${n}`),
+  ];
+  for (const l of common2) {
+    if (l.scope === "closed") {
+      expect(l.standards, l.code).toEqual([]);
+      continue;
+    }
+    expect(l.standards.length, l.code).toBeGreaterThan(0);
+    for (const s of l.standards) expect(official, l.code).toContain(s);
+  }
+  expect(new Set(common2.flatMap((l) => l.standards))).toEqual(new Set(official));
+  // 시드가 교육과정 외라고 적은 차시만 닫고, 범위 정밀검토 차시는 근거를 적는다(2026-12-24 준비표).
+  expect(common2.filter((l) => l.scope === "closed").map((l) => l.code)).toEqual(["HC20114"]);
+  expect(common2.filter((l) => l.scope === "review").map((l) => l.code)).toEqual([
+    "HC20101",
+    "HC20102",
+    "HC20109",
+    "HC20112",
+    "HC20113",
+    "HC20120",
+    "HC20207",
+    "HC20216",
+  ]);
+  for (const l of common2)
+    if (l.scope !== "linked") expect(l.reason?.length, l.code).toBeGreaterThan(20);
+  expect(highLesson("HC20103").section).toBe("선분의 내분점");
 });
 
 it("대단원마다 심화중 · 심화상 하나씩이고 차시 · 개념 · 기준이 한 곳을 가리킨다", () => {
@@ -182,4 +219,18 @@ it("공통수학1의 말은 열되 뒤 과목의 말과 중학 유형의 기존 
     "$\\det A$",
   ])
     expect(withText("공통수학1", word), word).toThrow();
+});
+
+it("공통수학2 는 제 말(명제 · 함수 · 좌표평면의 거리와 넓이)을 열고 뒤 과목의 말은 막는다", () => {
+  const author = highReasoningAuthors[0];
+  const entry = author.cases[0];
+  const withText = (grade: "공통수학1" | "공통수학2", text: string) => () =>
+    checkReasoningScope({ ...author, grade }, { ...entry, content: text }, "");
+  for (const word of ["필요충분조건", "대우", "귀류법", "합성함수", "유리함수", "무리함수", "나머지정리"])
+    expect(withText("공통수학2", word), word).not.toThrow();
+  const plane = "좌표평면 위의 세 점으로 만든 삼각형의 넓이";
+  expect(withText("공통수학2", plane)).not.toThrow();
+  expect(withText("공통수학1", plane)).toThrow("좌표평면");
+  for (const word of ["도함수", "등차수열", "삼각함수", "타원", "벡터", "$\\log 2$", "$\\sin x$", "$\\vec{a}$"])
+    expect(withText("공통수학2", word), word).toThrow();
 });

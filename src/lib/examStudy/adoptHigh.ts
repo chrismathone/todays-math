@@ -24,6 +24,7 @@ import { verifyDraft } from "./evidence";
 import { highFamilyKey, type HighItemFamily } from "./families/high/family";
 import { svgFaults } from "./families/high/graph";
 import { highLesson } from "./families/reasoning/high/curriculum";
+import { highCourse } from "./families/reasoning/high/courses";
 import { contentDigest, logicalKey, sha256, stableStringify } from "./identity";
 import { examStudyItemMetadata } from "./problemMetadata";
 import type { PendingAdoptionItem } from "./storePendingAdoption";
@@ -123,7 +124,9 @@ export function prepareHighItem(
 
   const lesson = highLesson(family.high.lesson);
   const area = lesson.chapter.replace(/^\d+\.\s*/, "");
-  const contentDomain = CONTENT_DOMAIN[area];
+  const contentDomain = (
+    lesson.course === "공통수학1" ? CONTENT_DOMAIN : highCourse(lesson.course).domains
+  )[area] as CurriculumContentDomain | undefined;
   const note = family.high.notes.get(stableStringify(parameters));
   if (!contentDomain || !note) throw new Error("문항 정보가 없습니다.");
   const metadata = examStudyItemMetadata(family, item, {

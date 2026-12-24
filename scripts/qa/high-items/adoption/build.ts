@@ -3,16 +3,13 @@
  *   npx tsx --conditions=react-server --env-file=<env> scripts/qa/high-items/adoption/build.ts [--write]
  *
  * --write 가 없으면 저장된 명부와 같은지만 본다. `--edition x1`은 확장 판의 명부(`EXPANSION.path`)를 다룬다.
+ * `--edition common2`처럼 과목의 폴더 이름을 주면 그 과목의 명부(`COURSE_EDITIONS`)를 다룬다.
  * `--offline`이면 단원 ID를 DB 대신 저장된 명부에서 읽는다(차시는 그대로이고 글만 고쳤을 때).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { PrismaClient } from "@prisma/client";
-import {
-  highExpansionFamilies,
-  highItemFamilies,
-} from "@/lib/examStudy/families/high";
 import { highLesson } from "@/lib/examStudy/families/reasoning/high/curriculum";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import {
@@ -22,11 +19,11 @@ import {
   sha256,
 } from "../../../db/problem-actual-format";
 import {
-  COURSE,
-  EXPANSION,
+  courseOf,
   FORMATS,
-  ITEMS_VERSION,
   manifestFaults,
+  poolOf,
+  versionOf,
   manifestPath,
   replay,
   rowOf,
@@ -43,8 +40,10 @@ export async function buildManifest(
   /** 이 차시만 만든다(`--offline` — 공개한 차시의 글만 고칠 때). 없으면 코드의 모든 차시다. */
   only?: ReadonlySet<string>,
 ): Promise<ItemManifest> {
-  const families = edition ? highExpansionFamilies() : highItemFamilies();
-  const version = edition ? EXPANSION.version : ITEMS_VERSION;
+  // 판마다의 등록부 · 판 이름 · 과목(`manifest.ts` — 공통수학1 의 두 판은 이 칸이 생기기 전 그대로다).
+  const families = poolOf({ edition });
+  const version = versionOf({ edition });
+  const course = courseOf({ edition });
   const batches: Batch[] = [];
   for (const lesson of new Set(families.map((f) => f.high.lesson)))
     if (!only || only.has(lesson))
@@ -78,7 +77,7 @@ export async function buildManifest(
       for (let seed = 0; seed < size; seed++) {
         // 문항 수가 다른 유형이 섞이면 이 씨앗에서 아직 남은 유형만 부른다.
         const ids = mine.filter((f) => sizeOf(f) > seed).map((f) => f.id);
-        const { digest, items } = await replay(ids, format, seed, families);
+        const { digest, items } = await replay(ids, format, seed, families, course);
         batch.recipes.push({
           seed,
           digest,
@@ -91,7 +90,7 @@ export async function buildManifest(
     }
   const manifest: ItemManifest = {
     version,
-    course: COURSE,
+    course,
     formatVersion: ACTUAL_FORMAT_VERSION,
     batches,
   };
@@ -143,7 +142,7 @@ async function main() {
       )
         throw new Error("형식 판이 다르다");
       return tx.$queryRaw<{ id: string; chapter: string; section: string }[]>`
-        SELECT id::text AS id, chapter, section FROM public.unit WHERE grade = ${COURSE}`;
+        SELECT id::text AS id, chapter, section FROM public.unit WHERE grade = ${courseOf({ edition: edition as Edition | undefined })}`;
     });
   } finally {
     await client.$disconnect();

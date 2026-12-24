@@ -54,7 +54,8 @@ export const highItemAdoptionRequestSchema = z
     recipe: examStudyGenerateRequestSchema
       .pick({ count: true, seed: true, excludeContentDigests: true })
       .extend({
-        course: examStudyCourseSchema.extract(["공통수학1"]),
+        // 공통수학2 부터의 과목도 같은 꼴로 받는다(검수 · 로컬 채택 도구만 — 어떤 HTTP 길도 이 꼴을 받지 않는다).
+        course: examStudyCourseSchema.extract(["공통수학1", "공통수학2"]),
         familyIds: examStudyGenerateRequestSchema.shape.familyIds.unwrap(),
         format: z.enum(["객관식", "단답형", "서술형"]),
         maxPerFamily: z.literal(1),

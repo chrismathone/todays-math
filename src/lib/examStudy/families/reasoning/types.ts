@@ -6,7 +6,7 @@ export const REASONING_REQUIREMENT_ID = "reasoning-explain";
 
 /** Each finite case is defined only by the mathematical givens, never the seed. */
 export type ReasoningGrade =
-  "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3" | "공통수학1";
+  "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3" | "공통수학1" | "공통수학2";
 
 export interface MethodMark {
   /** Observable evidence for two points, with a meaningful one-point intermediate. */

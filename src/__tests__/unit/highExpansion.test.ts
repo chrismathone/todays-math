@@ -308,8 +308,9 @@ describe("확장 문항", () => {
           const k = answerKey(fitJosa(s.make(...(a as never[])).answer));
           answers.set(k, (answers.get(k) ?? 0) + 1);
         }
+      // 합이 셋보다 적은 유형은 같은 답이 없어야 한다(`more.ts`의 `pickMore`와 같은 상한).
       for (const [k, c] of answers)
-        expect(c, `${f.id} ${k}`).toBeLessThanOrEqual(Math.floor(total / 3));
+        expect(c, `${f.id} ${k}`).toBeLessThanOrEqual(Math.max(1, Math.floor(total / 3)));
     }
   });
   it("기계 표기 · 물음표 · 소수점이 없고, 정답 수가 발문에 그대로 있지 않다", () => {
@@ -346,7 +347,8 @@ describe("확장 문항", () => {
       for (const [v, d] of items.entries()) {
         const note = [...f.high.notes.values()][v];
         const text = [d.content, d.answer, d.solution, JSON.stringify(d.rubric ?? ""), ...(note?.distractors ?? [])].join("\n");
-        const hit = /\$\{|undefined|NaN|\[object/.exec(text);
+        // `${}_{n}\mathrm{C}_{r}`의 앞 첨자 자리는 틀이 아니다(경우의 수 차시 — HC10303 확장에서 더함).
+        const hit = /\$\{(?!\}_)|undefined|NaN|\[object/.exec(text);
         if (hit) bad.push(`${f.id} ${v + 1}: ${text.slice(Math.max(0, hit.index - 30), hit.index + 30)}`);
       }
     expect(bad).toEqual([]);

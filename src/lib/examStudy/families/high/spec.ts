@@ -100,6 +100,13 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   args: readonly A[];
   /** 확장 판의 새 구조만. `args`를 비우고 이 칸으로 조건을 고른다(`more.ts`). */
   more?: More<A>;
+  /**
+   * 공통수학2 부터. 결정적인 판단이 같은 유형들의 묶음 이름(차시 안에서). 한 묶음은 문항 마흔까지이고(과목의
+   * `perBundle` — 공용 시험 `highCourseItems`), 묶음 안의 유형은 주어진 것 · 묻는 것 · 더해지는 판단 가운데 하나가
+   * 실제로 달라야 한다. 더해지는 판단이 있으면 `more.drop`으로 그 판단을 뺀 풀이가 정답과 달라짐을 보인다.
+   * 묶음에 들지 않는 유형은 이 칸이 없다.
+   */
+  bundle?: string;
   make(...args: A): HighCase;
   check(
     slots: readonly string[],
@@ -133,6 +140,12 @@ export type HighExpansion = {
    * 늘린 모든 문항의 열쇠가 겹치지 않게 고른다.
    */
   same?: Readonly<Record<string, (...args: never[]) => readonly string[]>>;
+  /**
+   * 둘째 회차의 새 유형(2026-12-24 시범 — 수가 아니라 유형을 늘린다). `extra`처럼 `args`를 비우고 제 `more`로
+   * 조건을 고르되, 앞 회차(공개 · 늘린 판 · `extra`)를 모두 고른 뒤에 고른다. 그래서 앞 회차의 문항은 글자까지
+   * 그대로이고, 새 유형은 앞 회차의 모든 «같은 수» 열쇠를 피한다.
+   */
+  second?: readonly HighSpec[];
 };
 /** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
 export const more = <A extends readonly unknown[]>(m: More<A>) =>
@@ -167,6 +180,14 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    */
   patch?(item: HighCase, ...args: A): HighCase;
   /**
+   * 공개한 유형을 늘린 판에서만. 확장 판의 발문 틀을 바꾼다(공개한 판의 발문은 그대로 — 칸 `@`의 수와 차례는 같아야
+   * 한다 — 검산은 공개한 판의 `check`가 칸만 읽는다). 검토가 «풀이가 쓰는 조건이 발문에 없다»(HC10403 검토 117~121 —
+   * «x, y는 자연수»)거나 «쓰이지 않는 조건»(HC10304 검토 112 ~ 116)이라 한 말을 고칠 때 쓴다.
+   */
+  prompt?: string | readonly string[];
+  /** 공개한 유형을 늘린 판에서만. 확장 판의 난이도 근거(`why`)를 바꾼다(HC10304 검토 139 ~ 143). */
+  why?: string;
+  /**
    * 답에 쓰이는 값의 열쇠. 같은 유형(공개한 판 포함)에서 열쇠가 같은 두 조건은 한 문항으로 본다 — 답에 쓰이지
    * 않는 수만 바꾼 것, 두 식의 이름만 바꾼 것이 같은 열쇠가 되게 쓴다.
    */
@@ -187,6 +208,17 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 검산이 던진다(공개한 판의 검산은 그대로). 만들기의 `test`와 같은 조건을 인쇄된 글로 한 번 더 지킨다.
    */
   guard?(slots: string[]): boolean;
+  /**
+   * 공개한 유형을 늘린 판에서만. 늘린 판의 해설을 다른 풀이로 바꾸어(뒤 차시의 도구를 걷어 낼 때 — HC10106 검토의
+   * 수치대입) 공개한 판의 검산이 찾는 중간값이 해설에 없게 될 때, 공개한 판의 검산 대신 쓴다. 발문의 칸만 읽어 답과
+   * 새 해설의 중간값을 다시 구한다. 공개한 판의 검산은 그대로다.
+   */
+  recheck?(slots: readonly string[]): Checked;
+  /**
+   * 공통수학2 부터, 묶음(`HighSpec.bundle`)에 든 유형만. 이 유형이 묶음에 더하는 판단을 빼고 푼 답. 공용 시험이
+   * 모든 문항에서 이 값이 정답과 다른지 본다 — 같으면 그 판단이 답을 가르지 않으므로 다른 유형과 합친다.
+   */
+  drop?(...args: A): string | number;
   /**
    * 고를 때만 쓰는 판(검토 뒤 보기만 고칠 때 — HC10104 89047474a 재검토). 고르는 일은 객관식 정답 번호를 세어
    * 후보를 견주므로(`pickMore`), 보기를 고치면 이 유형과 뒤에 고르는 유형들의 조건이 함께 바뀐다. 이미 낸 조건을

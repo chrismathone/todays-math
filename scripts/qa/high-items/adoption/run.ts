@@ -64,6 +64,13 @@ const arg = (name: string) => {
   return i < 0 ? undefined : process.argv[i + 1];
 };
 const flag = (name: string) => process.argv.includes(`--${name}`);
+/**
+ * 공개를 허락하는 표지. 공통수학1(공개한 판 · `x1`)은 `--open-high-common1`, 그 뒤 과목은 그 과목의 판 이름으로
+ * (`--edition common2` → `--open-high-common2`) — 한 과목을 연다는 허락이 다른 과목을 열지 않는다.
+ */
+const OPEN = ((e) => (e && e !== "x1" ? `open-high-${e}` : "open-high-common1"))(
+  arg("edition"),
+);
 /** 한 줄마다 디스크까지 내린다. */
 function append(file: string, lines: readonly unknown[]) {
   appendFileSync(file, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
@@ -155,8 +162,8 @@ async function main() {
     throw new Error("ALLOW_SHARED_IMPORT=1 과 --apply 가 둘 다 있어야 쓴다");
   if (arg("manifest-sha") !== manifestSha)
     throw new Error(`--manifest-sha 가 다르다 (지금 명부: ${manifestSha})`);
-  if (command === "release" && !flag("open-high-common1"))
-    throw new Error("공개하기로 정한 뒤 --open-high-common1");
+  if (command === "release" && !flag(OPEN))
+    throw new Error(`공개하기로 정한 뒤 --${OPEN}`);
   const { db } = await import("@/lib/db");
   const host = db as unknown as Host;
   const journal = path.join(out, "journal.ndjson");

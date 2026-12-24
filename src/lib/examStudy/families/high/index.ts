@@ -91,7 +91,7 @@ export function highItemFamilies(): readonly HighItemFamily[] {
 
 /** 제품의 검산까지 지나는 조건인가. 조건 하나로 유형을 만들어 생성과 검산을 그대로 지난다. */
 /** 검산과 표기 검사를 지나면 객관식은 정답 번호를, 그 밖은 `true`를 돌려준다. */
-function passes(
+export function passes(
   lesson: string,
   s: HighSpec,
   args: readonly unknown[],
@@ -177,7 +177,7 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
   if (expanded) return expanded;
   const taken = publishedKeys();
   const out: HighItemFamily[] = [];
-  for (const { lesson, more, extra, same } of HIGH_EXPANSIONS) {
+  for (const { lesson, more, extra, same, second } of HIGH_EXPANSIONS) {
     // 차시 안의 확장 객관식 정답 번호를 함께 세어 고르게 한다.
     const places = new Map<string, number>();
     const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === lesson)?.specs;
@@ -213,8 +213,8 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         );
       }
     };
-    const fresh = () => {
-      for (const s of extra) {
+    const fresh = (list: readonly HighSpec[] = extra) => {
+      for (const s of list) {
         if (s.args.length || !s.more)
           throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
         const old = s.more.pickAs?.make;
@@ -240,6 +240,8 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
       widened();
       fresh();
     }
+    // 둘째 회차의 새 유형은 앞 회차를 모두 고른 뒤에 고른다 — 앞 회차의 조건과 정답 번호가 그대로 남는다.
+    if (second?.length) fresh(second);
   }
   return (expanded = out);
 }

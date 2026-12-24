@@ -202,7 +202,8 @@ const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
   ["겹친 부호", /[+-]\s*[+-]/],
   ["계수 1", /(?<![\d.^_{,])1(?=[a-zA-Z(])/],
   ["괄호 없는 음수의 곱", /\\times -/],
-  ["빈 묶음", /\(\)|\{\}/],
+  // `{}_{n}\mathrm{C}_{r}`의 앞 첨자 자리(`{}_`)는 빈 묶음이 아니다(경우의 수 차시 — HC10303 확장에서 더함).
+  ["빈 묶음", /\(\)|\{\}(?!_)/],
   ["소수점", /\d\.\d/],
 ];
 /** 기계 표기와, 해설 · 채점 기준의 물음표 */
@@ -437,13 +438,17 @@ export const EXPANSION_SUFFIX = "~2";
 export function widen(s: HighSpec, m: More<never>): HighSpec {
   const guard = m.guard;
   const fix = amend(m);
+  const recheck = m.recheck;
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
-    ...(guard && {
+    ...(m.prompt && { prompt: m.prompt }),
+    ...(m.why && { why: m.why }),
+    ...((guard || recheck) && {
       check: ((slots: string[], ...rest: unknown[]) => {
-        if (!guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (guard && !guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (recheck) return recheck(slots);
         return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
       }) as HighSpec["check"],
     }),
@@ -533,6 +538,8 @@ export function pickMore(
    * 다른 유형이라도 열쇠가 같은 조건은 고르지 않는다.
    */
   lessonSame?: Set<string>,
+  /** `more.count`를 상한으로 본다(공통수학2 부터). 없으면 모자랄 때 던진다(공통수학1 의 두 판). */
+  upTo?: boolean,
 ): unknown[][] {
   const more = s.more;
   if (!more) throw Error(`${s.key} 확장 조건이 없습니다.`);
@@ -575,7 +582,9 @@ export function pickMore(
     lanes.set(look.item.branch, lane);
   }
   const out: unknown[][] = [];
-  const cap = Math.floor(total / 3);
+  // 합이 셋보다 적으면 상한이 0이 되어 아무것도 못 고른다(그런 유형은 늘 «모자랍니다»로 멈췄다). 적어도 하나는
+  // 고르게 둔다 — 합이 셋 이상인 유형은 그대로다(HC10104 둘째 회차 검토: 갈래 둘에 하나씩 두 문항).
+  const cap = Math.max(1, Math.floor(total / 3));
   const half = Math.floor(total / 2);
   while (out.length < more.count) {
     // 가장 적게 뽑힌 갈래부터. 같으면 먼저 나온 갈래부터.
@@ -629,10 +638,13 @@ export function pickMore(
       picked = true;
       if (picked) break;
     }
-    if (!picked)
+    if (!picked) {
+      // 한 판으로 만드는 과목(공통수학2 부터)은 `count`가 상한이다 — 모자라면 고른 데까지 낸다(빈 유형만 막는다).
+      if (upTo && out.length) break;
       throw Error(
         `${s.key} 확장 조건이 모자랍니다. ${out.length}/${more.count} ${JSON.stringify(Object.fromEntries(branches))}`,
       );
+    }
   }
   return out;
 }

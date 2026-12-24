@@ -8,6 +8,8 @@
 import { writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { highCourseFamilies } from "@/lib/examStudy/families/high/course";
+import { COURSE_EDITIONS } from "./adoption/manifest";
 import { highLesson } from "@/lib/examStudy/families/reasoning/high/curriculum";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
 import { renamed, skeleton, textKey, wording } from "./shape";
@@ -35,7 +37,13 @@ const index = (rows: readonly Live[], key: (s: string) => string) => {
 async function main() {
   const out = process.argv[2];
   if (!out) throw new Error("결과를 적을 파일을 적는다");
-  const items = highItemFamilies().flatMap((f) => {
+  // `--edition common2`: 그 과목의 등록부와 그 과목의 행을 견준다. 없으면 공통수학1 의 공개한 판이다.
+  const at = process.argv.indexOf("--edition");
+  const own = at < 0 ? undefined : COURSE_EDITIONS[process.argv[at + 1]!];
+  if (at >= 0 && !own) throw new Error(`모르는 판: ${process.argv[at + 1]}`);
+  const grade = own?.course ?? "공통수학1";
+  const families = own ? highCourseFamilies(own.course) : highItemFamilies();
+  const items = families.flatMap((f) => {
     const size = f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
     return Array.from({ length: size }, (_, v) => ({
       key: `${f.id}#${v}`,
@@ -58,14 +66,14 @@ async function main() {
             p.source::text AS source, u.section, p.content,
             (p.review_status = 'approved' AND p.direct_use_allowed) AS open
           FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
-          WHERE u.grade = '공통수학1'`;
+          WHERE u.grade = ${grade}`;
         // 곱셈 공식과 인수분해는 중3에서도 나온다. 중3과 다른 고등 과목의 발문도 같은 열쇠로 견준다.
         const others = await tx.$queryRaw<Live[]>`
           SELECT p.id::text AS id, p.problem_code AS code, p.external_id AS "externalId",
             p.source::text AS source, u.grade AS section, split_part(p.content, E'\n①', 1) AS content,
             (p.review_status = 'approved' AND p.direct_use_allowed) AS open
           FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
-          WHERE u.grade <> '공통수학1' AND (u.grade !~ '^[초중]' OR u.grade IN ('중2', '중3'))`;
+          WHERE u.grade <> ${grade} AND (u.grade !~ '^[초중]' OR u.grade IN ('중2', '중3'))`;
         const mine = new Map(items.map((i) => [textKey(i.content), i.key]));
         const elsewhere = others.flatMap((r) => {
           const item = mine.get(textKey(r.content));
