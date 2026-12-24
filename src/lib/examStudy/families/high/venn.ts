@@ -266,13 +266,17 @@ export function venn(v: Venn): GraphSpec {
     for (let c = -AH; c < AW; c += gap) {
       let run: Pt[] = [];
       let runKey: string | null = null;
+      // 빗금 사이의 폭보다 짧은 조각(글자 · 선을 비켜 가며 남은 것)은 잡티처럼 보여 긋지 않는다. 문턱은 사선의 가로
+      // 간격의 두 배다 — 한 배(7px)로는 8 ~ 10px 조각이 남아 여전히 잡티로 보였다. 그 때문에 칸의 빗금이 다 비면
+      // 검산(«빗금 친 칸이 다릅니다»)이 잡는다.
       const flush = () => {
         if (
           run.length >= 2 &&
           Math.hypot(
             run.at(-1)![0] - run[0]![0],
             run.at(-1)![1] - run[0]![1],
-          ) >= 3
+          ) >=
+            2 * gap
         )
           segments.push({
             from: [r2(run[0]![0]), r2(run[0]![1])],
@@ -437,6 +441,8 @@ export function readVenn(spec: unknown): { venn: ReadVenn; faults: string[] } {
     if (mid === null || a !== mid || b !== mid)
       faults.push("빗금이 칸 밖으로 나갑니다.");
     else shaded.add(mid);
+    if (Math.hypot(g.to[0] - g.from[0], g.to[1] - g.from[1]) < 2 * GAP)
+      faults.push("빗금 사이보다 짧은 빗금 조각이 있습니다.");
   }
   let layout: ReadVenn["layout"] = "meet";
   if (cs.length === 2) {
