@@ -15,14 +15,16 @@
  * 늘리지 않는 유형: 없음. 조건이 좁은 유형(monotone-digit-numbers · triangles-sharing-no-side ·
  * diagonal-pairs-not-crossing · handshakes-except-partner)은 남은 조건만큼만 늘린다.
  */
-import { seat } from "../more";
-import { more, type HighExpansion } from "../spec";
+import { remark, retext, seat } from "../more";
+import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
+import { C, P, cEq, pEq } from "./counting/kit";
 import { k03a } from "./counting/k03a";
 import { k03b } from "./counting/k03b";
 import { k03c } from "./counting/k03c";
 import { grid, span, spread } from "./grid";
 import { firm, firmSpecs } from "./steady";
 import { x303Extra } from "./x303extra";
+import { reviewed303 } from "./x303reviewed";
 
 /** 조합의 수의 열쇠: n개에서 r개와 n-r개를 고르는 것은 같은 수 */
 const cKey = (n: number, r: number) => `C${n},${Math.min(r, n - r)}`;
@@ -35,11 +37,25 @@ const withAt = <T extends readonly unknown[]>(list: readonly T[], salt: string) 
     const s = seat(args);
     return [0, 1, 2, 3, 4].map((i) => [...args, ((s + i) % 5) + 1] as [...T, number]);
   });
+/** 채점 줄 `at`의 다른 풀이 뒤에 다른 방법 하나를 더 적는다(늘린 판에서만 — HC10303 검토). */
+const addAlt = (item: HighCase, at: number, text: string): HighCase => {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  return remark(item, at, 2, `${line[2]} ${text}`);
+};
+/** 평행한 두 줄(또는 l 위와 밖)의 점 p개, q개에서 세 점을 섞어 고르는 셈 p·qC2 + pC2·q 의 열쇠 */
+const twoRowsKey = (p: number, q: number) => `two3:${[p, q].sort((x, y) => x - y).join(",")}`;
+/** 1~n 에서 세 수의 합의 홀짝: 셋을 고르는 무리 a개와 둘을 고르는 무리 b개로 aC3 + a·bC2 */
+const parityKey = (n: number, odd: boolean) => {
+  const [o, e] = [Math.ceil(n / 2), Math.floor(n / 2)];
+  return odd ? `${o},${e}` : `${e},${o}`;
+};
 /** 두 무리 a명, b명에서 p명, q명을 뽑는 짝을 무리의 이름과 상관없이 */
 const twoGroups = (a: number, p: number, b: number, q: number) =>
   [cKey(a, p), cKey(b, q)].sort().join("·");
 
-export const x303: HighExpansion = {
+/** 검토(9872d8d8c) 뒤에는 검토받은 조건 안에서만 고른다(`x303reviewed.ts`). */
+export const x303: HighExpansion = reviewed303({
   lesson: "HC10303",
   // 발문의 수 하나를 1 늘려도 답이 같은 조건은 고르지 않는다(`steady.ts`).
   more: firm([...k03a, ...k03b, ...k03c], {
@@ -110,6 +126,28 @@ export const x303: HighExpansion = {
         ),
       twin: (n, r) => cKey(n - 2, r - 1),
       same: (n, r) => [`fix1:${cKey(n - 2, r - 1)}`],
+      // HC10303 검토: 기준 1의 흔한 오류(«A를 후보에 남겨 n-1명»)가 «B를 뺀 n-1명»에서 시작하는 맞는 풀이와 후보가
+      // 같았다. 값이 맞는 풀이와 갈리는 오류로 바꾸고, A가 뽑히는 경우에서 A, B가 함께 뽑히는 경우를 빼는 풀이를
+      // 두 기준의 다른 풀이에 더한다.
+      patch: (item, n, r) => {
+        const [a, b] = [C(n - 1, r - 1), C(n - 2, r - 2)];
+        let out = remark(
+          item,
+          1,
+          3,
+          `A를 뽑아 두고도 A를 후보에 남겨 $${n - 1}$명 가운데에서 $${r - 1}$명을 뽑았다.`,
+        );
+        out = addAlt(
+          out,
+          1,
+          `A가 뽑히는 경우에서 빼는 방법이면, A를 먼저 뽑아 두고 A를 뺀 나머지 $${n - 1}$명 가운데에서 $${r - 1}$명을 뽑는 경우는 $${cEq(n - 1, r - 1)}$가지이다.`,
+        );
+        return addAlt(
+          out,
+          2,
+          `A가 뽑히는 경우에서 빼는 방법이면, 그 가운데 B도 함께 뽑히는 경우 $${cEq(n - 2, r - 2)}$가지를 빼어 $${a}-${b}=${a - b}$이다.`,
+        );
+      },
       count: 5,
     }),
     "polygon-diagonals": more<[number]>({
@@ -252,8 +290,9 @@ export const x303: HighExpansion = {
       branch: "합이 홀수 / 짝수",
       load: "N은 14 이하",
       each: () => spread(grid(span(6, 14), [false, true]), "three-numbers-sum-parity"),
-      twin: (n, odd) => `${Math.ceil(n / 2)},${Math.floor(n / 2)},${odd}`,
-      same: (n, odd) => [`par3:${n},${odd}`],
+      // 세는 식 aC3 + a·bC2 의 (a, b)로 본다. 상한이 짝수이면 «합이 홀수»와 «합이 짝수»가 같은 셈이다(HC10303 검토).
+      twin: (n, odd) => parityKey(n, odd),
+      same: (n, odd) => [`par3:${parityKey(n, odd)}`],
       count: 5,
     }),
     "intersections-with-parallel-lines": more<[number, number, number]>({
@@ -281,7 +320,8 @@ export const x303: HighExpansion = {
           "triangles-from-points-on-two-lines",
         ),
       twin: (p, q) => [p, q].sort().join(","),
-      same: (p, q) => [`tri2:${[p, q].sort().join(",")}`],
+      // points-with-one-collinear-row 의 삼각형(l 위와 밖에서 섞어 고름)과 같은 셈이다(HC10303 검토).
+      same: (p, q) => [twoRowsKey(p, q)],
       count: 3,
     }),
     "at-least-two-subjects": more<[number, number, number, number]>({
@@ -298,7 +338,9 @@ export const x303: HighExpansion = {
         ),
       twin: (a, b, c, r) => `${[a, b, c].sort().join(",")},${r}`,
       same: (a, b, c, r) => [`mix:${[a, b, c].sort().join(",")},${r}`],
-      count: 7,
+      // HC10303 검토: 판단이 같은 갈래가 다섯을 넘었다. 세 변 위의 점의 삼각형(새 구조)과 같은 수인 것은 열쇠가
+      // 막고, 둘을 줄인다.
+      count: 5,
     }),
 
     /* ── 심화중 ── */
@@ -336,8 +378,10 @@ export const x303: HighExpansion = {
           grid([false, true], span(6, 12), span(3, 7)).filter(([, n, k]) => k < n - 1),
           "points-with-one-collinear-row",
         ),
-      twin: (tri, n, k) => `${tri},${n},${k}`,
-      same: (tri, n, k) => [`row1:${tri},${n},${k}`],
+      // 삼각형은 l 위 k개와 밖 n-k개에서 섞어 고르는 셈이라 두 무리의 수만 본다(HC10303 검토 — 둘을 맞바꾼 것,
+      // 평행한 두 직선 위의 점의 삼각형과 같은 수).
+      twin: (tri, n, k) => (tri ? twoRowsKey(k, n - k) : `${tri},${n},${k}`),
+      same: (tri, n, k) => [tri ? twoRowsKey(k, n - k) : `row1:${tri},${n},${k}`],
       count: 9,
     }),
     "two-classes-at-least-t": more<[number, number, number, number]>({
@@ -348,13 +392,22 @@ export const x303: HighExpansion = {
       each: () =>
         spread(
           grid(span(3, 8), span(3, 8), span(4, 7), [2, 3]).filter(
-            ([a, b, r, t]) => a + b <= 12 && 2 * t <= r && r < a + b && t <= b && t <= a,
+            ([a, b, r, t]) =>
+              a + b <= 12 &&
+              2 * t <= r &&
+              r < a + b &&
+              t <= b &&
+              t <= a &&
+              // 나누는 경우가 하나뿐이거나 조건이 저절로 성립하는 것은 뺀다(HC10303 검토).
+              span(t, r - t).filter((i) => i <= a && r - i <= b).length >= 2 &&
+              !(Math.max(0, r - b) >= t && Math.max(0, r - a) >= t),
           ),
           "two-classes-at-least-t",
         ),
       twin: (a, b, r, t) => `${a},${b},${r},${t}`,
       same: (a, b, r, t) => [`least2:${a},${b},${r},${t}`],
-      count: 7,
+      // 넷째는 공개한 판과 합쳐 두 갈래가 모두 절반에 닿아 고를 수 없다(갈래 절반 상한).
+      count: 3,
     }),
     "triangles-sharing-no-side": more<[number]>({
       domain: "정6~13각형",
@@ -383,17 +436,27 @@ export const x303: HighExpansion = {
 
     /* ── 심화상 ── */
     "no-two-consecutive-numbers": more<[number, number, number]>({
-      domain: "1~N(7~14)에서 3~5개",
+      domain: "1~N(7~14)에서 3~6개",
       when: "N ≥ 2r",
       branch: "자리가 고를 수의 두 배 이상 / 적음",
       load: "N은 14 이하",
       each: () =>
         withAt(
-          grid(span(7, 14), span(3, 5)).filter(([n, r]) => n >= 2 * r),
+          // 답이 10 이하이면 몇 가지를 적어 보기만 해도 정답이 남는다(HC10303 검토).
+          grid(span(7, 14), span(3, 6)).filter(([n, r]) => n >= 2 * r && C(n - r + 1, r) > 10),
           "no-two-consecutive-numbers",
         ),
       twin: (n, r) => cKey(n - r + 1, r),
       same: (n, r) => [`gap:${cKey(n - r + 1, r)}`],
+      // 자리를 «고르지 않은 수 + 2»로 센 오답에 까닭을 적는다(HC10303 검토).
+      patch: (item) => ({
+        ...item,
+        wrong: (item.wrong ?? []).map((w): Wrong =>
+          w[1].startsWith("자리를 $")
+            ? [w[0], `고르지 않은 수마다 자리를 하나씩 두고 양 끝의 자리 둘을 따로 더해 ${w[1]}`]
+            : w,
+        ),
+      }),
       count: 3,
     }),
     "right-triangles-in-regular-polygon": more<[number, boolean, number]>({
@@ -423,6 +486,8 @@ export const x303: HighExpansion = {
           .map((r) => span(lo, hi).filter((v) => v % 3 === r).length)
           .sort()
           .join(","),
+      // 세 수의 묶음을 «짝»이라 하지 않는다(HC10303 검토).
+      patch: (item) => retext(item, "나머지의 짝이", "나머지의 구성이"),
       same: (lo, hi) => [
         `mod3:${[0, 1, 2]
           .map((r) => span(lo, hi).filter((v) => v % 3 === r).length)
@@ -445,6 +510,9 @@ export const x303: HighExpansion = {
         ),
       twin: (a, b, c, r) => `${[a, b, c].sort().join(",")},${r}`,
       same: (a, b, c, r) => [`team3:${[a, b, c].sort().join(",")},${r}`],
+      // 세 팀의 인원을 «짝»이라 하지 않는다(HC10303 검토).
+      patch: (item) =>
+        retext(retext(item, /합이 (\$\d+\$)인 짝은/g, "합이 $1인 인원의 구성은"), "인원의 짝이", "인원의 구성이"),
       count: 5,
     }),
     "choose-and-seat-children-apart": more<[number, number, number, number]>({
@@ -461,6 +529,19 @@ export const x303: HighExpansion = {
         ),
       twin: (a, b, p, q) => `${cKey(a, p)},${cKey(b, q)},${p},${q}`,
       same: (a, b, p, q) => [prodKey(cKey(a, p), cKey(b, q), `F${p}`, `P${p + 1},${q}`)],
+      // HC10303 검토: 뽑으면서 바로 세우는 맞는 풀이에는 «뽑는 경우의 수»가 나오지 않는다. 두 기준의 다른 풀이에 더한다.
+      patch: (item, a, b, p, q) => {
+        const out = addAlt(
+          item,
+          1,
+          `뽑으면서 바로 세우는 방법이면, 어른 $${p}$명을 뽑아 한 줄로 세우는 경우는 $${pEq(a, p)}$가지이다.`,
+        );
+        return addAlt(
+          out,
+          2,
+          `뽑으면서 바로 세우는 방법이면, 세운 어른 사이와 양 끝의 자리 $${p + 1}$개 가운데 어린이가 설 $${q}$개를 고르는 $${cEq(p + 1, q)}$가지에, 어린이 $${q}$명을 뽑아 그 자리에 차례로 세우는 $${pEq(b, q)}$가지를 곱해 $${P(a, p)}\\times ${C(p + 1, q)}\\times ${P(b, q)}=${P(a, p) * C(p + 1, q) * P(b, q)}$이다.`,
+        );
+      },
       count: 5,
     }),
     "diagonal-pairs-not-crossing": more<[number]>({
@@ -476,4 +557,4 @@ export const x303: HighExpansion = {
   }),
   extra: firmSpecs(x303Extra),
   same: {},
-};
+});

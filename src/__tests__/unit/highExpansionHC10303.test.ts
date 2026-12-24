@@ -6,7 +6,9 @@
  * 흔한 오류의 값이 정답과 다른지, 뒤 차시의 도구와 쓰지 않는 말이 없는지.
  */
 import { describe, expect, it } from "vitest";
-import { highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
+import { HIGH_LESSON_SPECS, highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
+import { sameKeys, widen } from "@/lib/examStudy/families/high/more";
+import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 import { x303 } from "@/lib/examStudy/families/high/common1/x303";
 import { x303Extra } from "@/lib/examStudy/families/high/common1/x303extra";
 import { C, P, fact } from "@/lib/examStudy/families/high/common1/counting/kit";
@@ -25,14 +27,14 @@ const HC10303_CELLS = {
   "기본 단답형": 22,
   "기본 서술형": 20,
   "응용 객관식": 24,
-  "응용 단답형": 21,
+  "응용 단답형": 17,
   "응용 서술형": 22,
   "심화하 객관식": 22,
   "심화하 단답형": 24,
-  "심화하 서술형": 24,
+  "심화하 서술형": 26,
   "심화중 객관식": 16,
-  "심화중 단답형": 30,
-  "심화중 서술형": 21,
+  "심화중 단답형": 26,
+  "심화중 서술형": 17,
   "심화상 객관식": 21,
   "심화상 단답형": 22,
   "심화상 서술형": 23,
@@ -113,6 +115,29 @@ describe("HC10303 확장 판", () => {
     // 공개한 판이 한 갈래를 넷 써서, 다른 갈래로 늘릴 수 있는 조건이 모자라 합쳐 한 갈래가 절반을 넘는다.
     expect(x303.more["handshakes-except-partner"].count).toBe(0);
     expect(x303.more["right-triangles-in-regular-polygon"].count).toBe(0);
+  });
+
+  it("검토가 같은 수라 한 짝은 «같은 수» 열쇠가 같다", () => {
+    const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === LESSON)!.specs;
+    const of = (key: string): HighSpec => {
+      const base = specs.find((s) => s.key === key);
+      return base ? widen(base, x303.more[key]) : x303Extra.find((s) => s.key === key)!;
+    };
+    const keys = (key: string, args: unknown[]) => sameKeys(of(key), args);
+    const meets = (a: [string, unknown[]], b: [string, unknown[]]) =>
+      keys(...a).some((k) => keys(...b).includes(k));
+    // 1~10 · 1~12 의 «합이 홀수»(검토 96 · 98)는 공개한 «합이 짝수»와 세는 식이 같다.
+    expect(meets(["three-numbers-sum-parity", [10, true]], ["three-numbers-sum-parity", [10, false]])).toBe(true);
+    expect(meets(["three-numbers-sum-parity", [12, true]], ["three-numbers-sum-parity", [12, false]])).toBe(true);
+    // 한 직선 위 4개 · 밖 6개와 6개 · 4개(검토 129 · 132), 평행한 두 직선 위의 점 4개 · 6개(공개 88)
+    expect(meets(["points-with-one-collinear-row", [true, 10, 4]], ["points-with-one-collinear-row", [true, 10, 6]])).toBe(true);
+    expect(meets(["points-with-one-collinear-row", [true, 10, 4]], ["triangles-from-points-on-two-lines", [4, 6]])).toBe(true);
+    expect(meets(["points-with-one-collinear-row", [true, 11, 6]], ["triangles-from-points-on-two-lines", [6, 5]])).toBe(true);
+    // 세 변 위의 점 3 · 4 · 5개(검토 152)와 공개한 문제집 5 · 4 · 3권에서 세 권, 3 · 3 · 4개와 검토 104
+    expect(meets(["triangles-from-points-on-triangle-sides", [3, 4, 5]], ["at-least-two-subjects", [5, 4, 3, 3]])).toBe(true);
+    expect(meets(["triangles-from-points-on-triangle-sides", [3, 3, 4]], ["at-least-two-subjects", [4, 3, 3, 3]])).toBe(true);
+    // 답만 같은 것(검토 130 — 한 직선 위 3개 · 밖 9개는 135 이지만 세는 식이 다르다)은 막지 않는다.
+    expect(meets(["points-with-one-collinear-row", [true, 12, 3]], ["triangles-from-points-on-two-lines", [6, 5]])).toBe(false);
   });
 
   it("해설 · 오답 · 채점 줄에 적은 식은 실제로 그 값이다", () => {
