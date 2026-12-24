@@ -1,0 +1,462 @@
+/**
+ * 지문 엔진을 돌린다 — 글감 → 쓰기(claude) → 기계 검사 → 답을 안 보고 풀기(다른 모델) → 답을 보고 검수 → 고쳐 쓰기.
+ * 모두 구독 CLI 라 값이 들지 않는다. 한도에 닿으면 멈추고 다른 길로 가지 않는다(종료 코드 3).
+ *
+ *   npx tsx scripts/english-passage-engine/run.ts --grade 고1 --batch 1 [--jobs 4] [--only 고1-1-07,…]
+ *
+ * · 글마다 `reading-bank/{학년}/{묶음}/{칸}.json` 에 지금까지를 적는다 — 끊기면 같은 명령으로 이어서 돈다.
+ * · 세 번 고쳐도 안 되면 `stuck` 으로 남긴다(사람이 본다).
+ */
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import {
+  checkUnit,
+  GRAM,
+  type CheckContext,
+} from "../../src/lib/english/passage-engine/check";
+import {
+  answerOf,
+  openMatches,
+  originalsOf,
+  unitDraftSchema,
+  type UnitDraft,
+} from "../../src/lib/english/passage-engine/item";
+import {
+  planBatch,
+  type UnitSlot,
+} from "../../src/lib/english/passage-engine/plan";
+import {
+  fixPrompt,
+  PASSAGE_PROMPT_VERSION,
+  REVIEW_KINDS,
+  REVIEW_SCHEMA,
+  reviewPrompt,
+  SCENARIO_SYSTEM,
+  scenarioPrompt,
+  SOLVER_SCHEMA,
+  solverPrompt,
+  WRITER_SYSTEM,
+  writerPrompt,
+  type Scenario,
+} from "../../src/lib/english/passage-engine/prompt";
+import {
+  isOpen,
+  PASSAGE_GRADES,
+  typeSpec,
+  type PassageGrade,
+} from "../../src/lib/english/passage-engine/types";
+import {
+  CliPool,
+  jsonFrom,
+  UsageLimitError,
+} from "../listening-practice/variants/lib/cliPool";
+
+export const READING_BANK_ROOT =
+  "/Users/bagsoseon/todays-math-data/reading-bank";
+const JUDGE_BATCH = 4;
+const MAX_FIXES = 3;
+const MAX_MACHINE_TRIES = 6;
+
+export interface Round {
+  at: string;
+  by: "codex" | "claude";
+  /** 첫 풀이가 맞았는가 — 문항마다 */
+  right: { q: number; answer: number; written: string[]; ok: boolean }[];
+  issues: string[];
+}
+export interface UnitRecord {
+  slot: UnitSlot;
+  scenario: Scenario;
+  draft: UnitDraft | null;
+  issues: string[];
+  state: "open" | "passed" | "stuck";
+  machineTries: number;
+  fixes: number;
+  rounds: Round[];
+  promptVersion: string;
+}
+
+const writeJson = (file: string, value: unknown) => {
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(value, null, 1)}\n`);
+  renameSync(`${file}.tmp`, file);
+};
+const readJson = <T>(file: string): T | null =>
+  existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null;
+const dirOf = (grade: PassageGrade, batch: number) =>
+  path.join(READING_BANK_ROOT, grade, String(batch));
+const fileOf = ({ grade, batch, id }: UnitSlot) =>
+  path.join(dirOf(grade, batch), `${id}.json`);
+/** 은행에 있는 모든 글 — 겹침을 보는 데 쓴다. */
+export function allRecords(): UnitRecord[] {
+  return PASSAGE_GRADES.flatMap((grade) => {
+    const root = path.join(READING_BANK_ROOT, grade);
+    if (!existsSync(root)) return [];
+    return readdirSync(root)
+      .filter((name) => /^\d+$/.test(name))
+      .flatMap((batch) =>
+        readdirSync(path.join(root, batch))
+          .filter((name) => name.normalize("NFC").startsWith(`${grade}-`))
+          .map((name) => readJson<UnitRecord>(path.join(root, batch, name))!),
+      );
+  });
+}
+
+const examIndex = () => {
+  const file = path.join(READING_BANK_ROOT, "_shared/exam-grams.json");
+  const saved = readJson<{ n: number; hashes: string[] }>(file);
+  if (!saved || saved.n !== GRAM)
+    throw new Error(`기출 겹침 표가 없습니다: ${file}`);
+  const hashes = new Set(saved.hashes);
+  return (words: string[]) =>
+    hashes.has(
+      createHash("sha256").update(words.join(" ")).digest("hex").slice(0, 12),
+    );
+};
+
+const scenarioSchema = z.array(
+  z.object({
+    id: z.string(),
+    situation: z.string().min(5),
+    point: z.string().min(5),
+    arc: z.string().min(5),
+  }),
+);
+const solvedSchema = z.object({
+  items: z.array(
+    z.object({
+      unit: z.string(),
+      q: z.number(),
+      answer: z.number(),
+      written: z.array(z.string()),
+      reason: z.string(),
+      alsoRight: z.string(),
+      withoutText: z.string(),
+      awkward: z.string(),
+    }),
+  ),
+});
+const reviewedSchema = z.object({
+  items: z.array(
+    z.object({
+      unit: z.string(),
+      q: z.number(),
+      kind: z.enum(
+        Object.keys(REVIEW_KINDS) as [
+          keyof typeof REVIEW_KINDS,
+          ...(keyof typeof REVIEW_KINDS)[],
+        ],
+      ),
+      problem: z.string(),
+      fix: z.string(),
+    }),
+  ),
+});
+
+async function patiently<T>(label: string, run: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++)
+    try {
+      return await run();
+    } catch (error) {
+      if (error instanceof UsageLimitError || attempt === 3) throw error;
+      console.warn(
+        `  다시 함 ${label}: ${error instanceof Error ? error.message.slice(0, 160) : error}`,
+      );
+    }
+}
+export class BatchRun {
+  private readonly inExam = examIndex();
+  readonly records = new Map<string, UnitRecord>();
+  constructor(
+    readonly grade: PassageGrade,
+    readonly batch: number,
+    readonly pool: CliPool,
+  ) {}
+
+  private save(record: UnitRecord) {
+    this.records.set(record.slot.id, record);
+    writeJson(fileOf(record.slot), record);
+  }
+
+  /** 글감 — 한 묶음을 한 번에 짠다. 서로를 봐야 겹치지 않는다. */
+  async scenarios(slots: UnitSlot[]): Promise<Map<string, Scenario>> {
+    const file = path.join(dirOf(this.grade, this.batch), "scenarios.json");
+    const saved = new Map(
+      (readJson<Scenario[]>(file) ?? []).map((s) => [s.id, s]),
+    );
+    const open = slots.filter(({ id }) => !saved.has(id));
+    if (!open.length) return saved;
+    const used = [
+      ...allRecords()
+        .filter(({ slot }) => !saved.has(slot.id))
+        .map(({ scenario }) => scenario),
+      ...saved.values(),
+    ];
+    const made = await patiently("글감", async () => {
+      const list = scenarioSchema.parse(
+        jsonFrom(
+          await this.pool.claude(SCENARIO_SYSTEM, scenarioPrompt(open, used)),
+        ),
+      );
+      const lack = open.filter(({ id }) => !list.some((s) => s.id === id));
+      if (lack.length)
+        throw new Error(`글감이 빠진 칸: ${lack.map(({ id }) => id).join()}`);
+      return list;
+    });
+    for (const { id, situation, point, arc } of made)
+      saved.set(id, { id, situation, point, arc });
+    writeJson(file, [...saved.values()]);
+    return saved;
+  }
+
+  private context(own: string): CheckContext {
+    const mine = [...this.records.values()];
+    const others = [
+      ...allRecords().filter(({ slot }) => !this.records.has(slot.id)),
+      ...mine,
+    ].flatMap(({ slot, draft }) =>
+      draft && slot.id !== own
+        ? [[slot.id, originalsOf(draft).join("\n")] as const]
+        : [],
+    );
+    return { inExam: this.inExam, others };
+  }
+
+  private async write(record: UnitRecord): Promise<UnitRecord> {
+    const { slot, scenario, draft } = record;
+    const prompt =
+      draft || record.issues.length
+        ? fixPrompt(
+            slot,
+            scenario,
+            draft ? JSON.stringify(draft) : "(읽을 수 없는 답)",
+            record.issues,
+          )
+        : writerPrompt(slot, scenario);
+    const answer = await patiently(slot.id, async () =>
+      jsonFrom(await this.pool.claude(WRITER_SYSTEM, prompt)),
+    );
+    const parsed = unitDraftSchema.safeParse(answer);
+    const next = parsed.success ? parsed.data : draft;
+    const issues = parsed.success
+      ? checkUnit(slot, parsed.data, this.context(slot.id))
+      : [
+          `꼴이 맞지 않습니다: ${parsed.error.issues
+            .slice(0, 6)
+            .map((i) => `${i.path.join(".")} ${i.message}`)
+            .join(" / ")}`,
+        ];
+    const machineTries = record.machineTries + (issues.length ? 1 : 0);
+    const done: UnitRecord = {
+      ...record,
+      draft: next,
+      issues,
+      machineTries,
+      state: machineTries >= MAX_MACHINE_TRIES ? "stuck" : "open",
+      promptVersion: PASSAGE_PROMPT_VERSION,
+    };
+    this.save(done);
+    return done;
+  }
+
+  /** 답을 안 보고 풀기와 답을 보고 검수하기 — 서로 모르게 따로 부른다. */
+  private async judge(batch: UnitRecord[]): Promise<void> {
+    const units = batch.map(({ slot, draft }) => ({ slot, draft: draft! }));
+    const [solved, reviewed] = await Promise.all([
+      patiently("풀이", async () => {
+        const { text, by } = await this.pool.judge(
+          solverPrompt(units),
+          SOLVER_SCHEMA,
+        );
+        const { items } = solvedSchema.parse(JSON.parse(text));
+        for (const { slot } of units)
+          for (const { q } of slot.questions)
+            if (!items.some((i) => i.unit === slot.id && i.q === q))
+              throw new Error(`풀이에 빠진 문항 ${slot.id} ${q}`);
+        return { items, by };
+      }),
+      patiently("검수", async () =>
+        reviewedSchema.parse(
+          jsonFrom(
+            await this.pool.claude(
+              "당신은 시험 문항을 검수하는 사람입니다. 글만 읽고 판단하고, 요청받은 꼴의 JSON 하나만 답합니다.",
+              `${reviewPrompt(units)}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(REVIEW_SCHEMA)}`,
+            ),
+          ),
+        ),
+      ),
+    ]);
+    for (const record of batch) {
+      const { slot } = record;
+      const draft = record.draft!;
+      const issues: string[] = [];
+      const right: Round["right"] = [];
+      for (const { q, type } of slot.questions) {
+        const item = solved.items.find((i) => i.unit === slot.id && i.q === q)!;
+        const written = draft.questions.find((one) => one.q === q)!;
+        const answer = answerOf(slot, draft, q);
+        const name = `문항 ${q}(${typeSpec(type).ko})`;
+        const ok = isOpen(type)
+          ? openMatches(written, item.written)
+          : item.answer === answer;
+        right.push({ q, answer: item.answer, written: item.written, ok });
+        if (!ok)
+          issues.push(
+            isOpen(type)
+              ? `${name}: 답을 모르고 푼 사람은 «${item.written.join(" / ")}» 라고 썼습니다. 조건을 지킨 맞는 답이면 accepted 에 더하고, 맞지 않으면 조건을 또렷이 하세요. 그 근거: ${item.reason}`
+              : `${name}: 답을 모르고 푼 사람이 ${item.answer || "답 없음"}${item.answer ? "번" : ""}을 골랐습니다(정답은 ${answer}번). 그 근거: ${item.reason}`,
+          );
+        const say = (label: string, value: string) => {
+          if (value.trim()) issues.push(`${name}: ${label} — ${value.trim()}`);
+        };
+        say("다른 보기도 답이 될 수 있습니다", item.alsoRight);
+        say("글을 읽지 않고도 답을 짐작합니다", item.withoutText);
+        say("영어가 어색합니다", item.awkward);
+      }
+      for (const item of reviewed.items)
+        if (item.unit === slot.id)
+          issues.push(
+            `${item.q ? `문항 ${item.q}` : "글"}: [${REVIEW_KINDS[item.kind]}] ${item.problem} → ${item.fix}`,
+          );
+      const fixes = record.fixes + (issues.length ? 1 : 0);
+      this.save({
+        ...record,
+        issues,
+        fixes,
+        rounds: [
+          ...record.rounds,
+          { at: new Date().toISOString(), by: solved.by, right, issues },
+        ],
+        state: !issues.length ? "passed" : fixes > MAX_FIXES ? "stuck" : "open",
+      });
+    }
+  }
+
+  async run(only: string[] | null) {
+    const plan = planBatch(this.grade, this.batch);
+    const slots = plan.filter(({ id }) => !only || only.includes(id));
+    if (!slots.length) throw new Error("고른 칸이 없습니다.");
+    const scenarios = await this.scenarios(plan);
+    for (const slot of slots) {
+      const saved = readJson<UnitRecord>(fileOf(slot));
+      // 배정이 바뀐 칸은 처음부터.
+      const kept =
+        saved && JSON.stringify(saved.slot) === JSON.stringify(slot)
+          ? saved
+          : null;
+      this.records.set(
+        slot.id,
+        kept ?? {
+          slot,
+          scenario: scenarios.get(slot.id)!,
+          draft: null,
+          issues: [],
+          state: "open",
+          machineTries: 0,
+          fixes: 0,
+          rounds: [],
+          promptVersion: PASSAGE_PROMPT_VERSION,
+        },
+      );
+    }
+    // 글마다 따로 이어 간다. 다 쓴 글은 넷씩 모아 판정하고, 쓰는 것이 없으면 모자라도 보낸다.
+    const ready: {
+      record: UnitRecord;
+      done: () => void;
+      fail: (error: unknown) => void;
+    }[] = [];
+    let writing = 0;
+    const flush = () => {
+      while (ready.length >= (writing ? JUDGE_BATCH : 1)) {
+        const group = ready.splice(0, JUDGE_BATCH);
+        this.judge(group.map(({ record }) => record)).then(
+          () => group.forEach(({ done }) => done()),
+          (error: unknown) => group.forEach(({ fail }) => fail(error)),
+        );
+      }
+    };
+    const follow = async (id: string) => {
+      for (;;) {
+        const now = this.records.get(id)!;
+        if (now.state !== "open") return;
+        if (!now.draft || now.issues.length) {
+          writing++;
+          try {
+            const { issues } = await this.write(now);
+            if (issues.length)
+              console.log(
+                `${id} 기계 검사 — ${issues.join(" | ").slice(0, 300)}`,
+              );
+          } finally {
+            writing--;
+            // 이 글이 판정 줄에 서거나 다시 쓰기 시작한 뒤에 본다.
+            setImmediate(flush);
+          }
+          continue;
+        }
+        await new Promise<void>((done, fail) => {
+          ready.push({ record: now, done, fail });
+          setImmediate(flush);
+        });
+        const { state, issues } = this.records.get(id)!;
+        console.log(
+          `${id} ${state === "passed" ? "지남" : state === "stuck" ? "막힘" : `고칠 것 ${issues.length}`}`,
+        );
+      }
+    };
+    const results = await Promise.allSettled(slots.map(({ id }) => follow(id)));
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) throw failed.reason;
+  }
+
+  report() {
+    const records = [...this.records.values()];
+    const first = records.flatMap((r) => r.rounds[0]?.right ?? []);
+    console.log(
+      `글 ${records.length} · 지남 ${records.filter((r) => r.state === "passed").length} · 막힘 ${
+        records
+          .filter((r) => r.state === "stuck")
+          .map((r) => r.slot.id)
+          .join(", ") || 0
+      } · 첫 풀이 맞음 ${first.filter((r) => r.ok).length}/${first.length} · 한 번에 지난 글 ${records.filter((r) => r.state === "passed" && r.rounds.length === 1).length}`,
+    );
+  }
+}
+
+const argValue = (flag: string) => {
+  const at = process.argv.indexOf(flag);
+  return at < 0 ? null : (process.argv[at + 1]?.normalize("NFC") ?? null);
+};
+async function main() {
+  const grade = PASSAGE_GRADES.find((g) => g === argValue("--grade"));
+  const batch = Number(argValue("--batch"));
+  if (!grade || !batch)
+    throw new Error("--grade 고1|고2|고3 과 --batch 번호를 주세요.");
+  const pool = new CliPool(Number(argValue("--jobs") ?? 4));
+  const run = new BatchRun(grade, batch, pool);
+  try {
+    await run.run(argValue("--only")?.split(",") ?? null);
+  } finally {
+    run.report();
+    console.log(pool.summary());
+    const file = path.join(dirOf(grade, batch), "usage.json");
+    writeJson(file, [
+      ...(readJson<unknown[]>(file) ?? []),
+      { at: new Date().toISOString(), calls: pool.calls },
+    ]);
+  }
+}
+if (process.argv[1]?.endsWith("english-passage-engine/run.ts"))
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(error instanceof UsageLimitError ? 3 : 1);
+  });

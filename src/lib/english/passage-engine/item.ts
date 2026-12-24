@@ -1,0 +1,490 @@
+/**
+ * 지문 엔진의 원고 — 글 하나에 문항의 표시를 심어 둔다.
+ *
+ * 표시: `[[q.표|보이는 꼴|원문]]`, 글을 나누는 자리는 `[[q.cut]]`. q 는 글 안의 문항 번호다.
+ * - 원문은 표시를 모두 «원문» 칸으로 되돌린 글이다. 따로 적지 않으니 둘이 어긋날 수 없다.
+ * - 고른 문항의 표시만 드러내고 나머지는 원문으로 되돌린다. 어느 문항을 골라도 서로의 답이 새지 않는다.
+ * - 글의 순서 이름 (A)(B)(C) · 배열할 낱말의 차례 · 정답 자리는 기계가 정한다.
+ */
+import { z } from "zod";
+import { englishTokens } from "../text/words";
+import { seeded, shuffled, type QuestionSlot, type UnitSlot } from "./plan";
+import { typeSpec, type PassageType } from "./types";
+
+export const DISTRACTOR_KINDS = {
+  narrow: "너무 좁다",
+  broad: "너무 넓다",
+  opposite: "반대로 말한다",
+  absent: "글에 없다",
+  borrowed: "낱말만 빌렸다",
+  partial: "일부만 맞다",
+  reversed: "앞뒤가 바뀌었다",
+  rule: "규칙을 헷갈렸다",
+  misplaced: "끼울 틈이 없다",
+  fits: "맞는 내용이다(틀린 것을 고르는 문항)",
+} as const;
+export const CONDITION_KINDS = {
+  words: "낱말 수",
+  form: "어형 바꾸기",
+  include: "지정 표현",
+  initial: "첫 글자",
+  no_extra: "낱말 추가 금지",
+  from_text: "글에서 찾기",
+  grammar: "문법",
+} as const;
+const keys = <T extends object>(of: T) =>
+  Object.keys(of) as [keyof T & string, ...(keyof T & string)[]];
+
+const line = z.string().trim().min(1).max(600);
+const pairOf = (a: string, b: string) =>
+  z.strictObject({ [a]: line, [b]: line });
+export const questionDraftSchema = z.strictObject({
+  q: z.number().int().min(1).max(8),
+  /** 발문의 {X} */
+  fill: line.nullable(),
+  /** 정답 보기의 글. 표시가 보기이거나 빈칸이면 null */
+  correct: line.nullable(),
+  /** 오답 넷 — 글 보기면 `text`, 표시가 보기면 표시 번호 `n` */
+  distractors: z
+    .array(
+      z.strictObject({
+        n: z.number().int().min(1).max(5).nullable(),
+        text: line.nullable(),
+        kind: z.enum(keys(DISTRACTOR_KINDS)),
+        why: line,
+      }),
+    )
+    .max(4),
+  refers: z.array(line).length(5).nullable(),
+  summary: line.nullable(),
+  open: z
+    .strictObject({
+      conditions: z
+        .array(
+          z.strictObject({ kind: z.enum(keys(CONDITION_KINDS)), text: line }),
+        )
+        .min(1)
+        .max(6),
+      answers: z.array(line).min(1).max(5),
+      /** 답마다 더 받아 줄 꼴 */
+      accepted: z.array(z.array(line).max(12)).max(5),
+      criteria: z
+        .array(
+          z.strictObject({
+            what: line,
+            share: z.number().int().min(5).max(100),
+          }),
+        )
+        .min(1)
+        .max(5),
+    })
+    .nullable(),
+  /** 근거 — 원문의 문장이나 구절 그대로 */
+  evidence: z.array(line).min(1).max(4),
+  explanation: z.string().trim().min(1).max(1200),
+  level: z.number().int().min(1).max(5),
+  levelReason: line,
+  skills: z.array(z.string().trim().min(1).max(40)).min(1).max(4),
+});
+export const unitDraftSchema = z.strictObject({
+  id: z.string(),
+  texts: z
+    .array(
+      z.strictObject({
+        label: z.enum(["A", "B"]).nullable(),
+        marked: z.string().trim().min(1).max(6000),
+      }),
+    )
+    .min(1)
+    .max(2),
+  chart: z.record(z.string(), z.unknown()).nullable(),
+  /** 글 밑 주석 — 학생에게 보인다 */
+  notes: z.array(pairOf("word", "ko")).max(3),
+  /** 문장마다 원문과 해석 */
+  translation: z.array(pairOf("en", "ko")).min(1).max(60),
+  glossary: z.array(pairOf("word", "ko")).min(3).max(40),
+  structures: z.array(pairOf("en", "ko")).min(1).max(5),
+  keywords: z.array(z.string().trim().min(1).max(60)).min(1).max(8),
+  /** 글이 사실로 말하는 것 — 검수가 되짚는다. 없으면 빈 배열 */
+  claims: z.array(line).max(8),
+  questions: z.array(questionDraftSchema).min(1).max(8),
+});
+export type QuestionDraft = z.infer<typeof questionDraftSchema>;
+export type UnitDraft = z.infer<typeof unitDraftSchema>;
+
+/* ───────────── 표시 ───────────── */
+
+export interface Mark {
+  q: number;
+  key: string;
+  shown: string;
+  original: string;
+}
+export type Piece = string | Mark;
+const TOKEN = /\[\[(\d+)\.([a-z0-9]+)(?:\|([^|[\]]*)\|([^|[\]]*))?\]\]/g;
+
+export function piecesOf(marked: string): Piece[] {
+  const out: Piece[] = [];
+  let at = 0;
+  for (const match of marked.matchAll(TOKEN)) {
+    if (match.index > at) out.push(marked.slice(at, match.index));
+    out.push({
+      q: Number(match[1]),
+      key: match[2],
+      shown: (match[3] ?? "").trim(),
+      original: (match[4] ?? "").trim(),
+    });
+    at = match.index + match[0].length;
+  }
+  if (at < marked.length) out.push(marked.slice(at));
+  return out;
+}
+/** 빈 표시가 남긴 겹친 빈칸을 줄인다. 줄바꿈은 둔다. */
+export const tidy = (text: string) =>
+  text
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/ +([.,;:!?])/g, "$1")
+    .trim();
+export const originalOf = (marked: string) =>
+  tidy(
+    piecesOf(marked)
+      .map((piece) => (typeof piece === "string" ? piece : piece.original))
+      .join(""),
+  );
+export const originalsOf = (draft: Pick<UnitDraft, "texts">) =>
+  draft.texts.map(({ marked }) => originalOf(marked));
+export const marksOf = (draft: Pick<UnitDraft, "texts">, q: number): Mark[] =>
+  draft.texts
+    .flatMap(({ marked }) => piecesOf(marked))
+    .filter(
+      (piece): piece is Mark => typeof piece !== "string" && piece.q === q,
+    );
+
+/** 표시가 드러나는 꼴 */
+const ONE_MARK: Partial<Record<PassageType, readonly string[]>> = {
+  implication: ["u"],
+  blank: ["b"],
+  dialogue_blank: ["b"],
+  write_condition: ["k"],
+  word_order: ["o"],
+  word_form: ["w1", "w2", "w3"],
+  order: ["cut", "cut", "cut"],
+};
+const FIVE = ["1", "2", "3", "4", "5"] as const;
+export const marksWanted = (type: PassageType): readonly string[] =>
+  typeSpec(type).shape === "mark" ? FIVE : (ONE_MARK[type] ?? []);
+/** 문장이 통째로 표시인 유형 — 밑줄을 긋지 않고 번호만 앞에 단다. */
+const WHOLE_SENTENCE: readonly PassageType[] = ["irrelevant", "chart"];
+
+/* ───────────── 정답 ───────────── */
+
+/** 글의 순서 다섯 — 정답 자리마다 바른 차례 */
+export const ORDERS = ["ACB", "BAC", "BCA", "CAB", "CBA"] as const;
+/** 장문은 주어진 글이 (A)라 한 자씩 민다. */
+export const orderLabels = (answer: number, long: boolean): string[] =>
+  [...ORDERS[answer - 1]].map((label) =>
+    long ? String.fromCharCode(label.charCodeAt(0) + 1) : label,
+  );
+const sentenceOdd: readonly PassageType[] = [
+  "grammar",
+  "vocabulary",
+  "chart",
+  "dialogue_odd",
+];
+
+/** 글을 나눈 문항이 있으면, 화면에 놓이는 토막의 차례(원문 토막 번호). 첫 토막은 늘 앞. */
+export function partOrder(slot: UnitSlot): number[] | null {
+  const order = slot.questions.find(({ type }) => type === "order");
+  if (!order) return null;
+  const labels = orderLabels(order.answer, slot.grouping !== "single");
+  return [
+    0,
+    ...labels
+      .map((label, i) => ({ label, part: i + 1 }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map(({ part }) => part),
+  ];
+}
+
+/** 표시 다섯이 화면에 놓이는 차례 — 토막이 섞이면 표시의 차례도 바뀐다. */
+function shownMarks(slot: UnitSlot, draft: UnitDraft, q: number): Mark[] {
+  const parts = partOrder(slot);
+  if (!parts) return marksOf(draft, q);
+  const split: Mark[][] = [[]];
+  for (const piece of piecesOf(draft.texts[0].marked)) {
+    if (typeof piece === "string") continue;
+    if (piece.key === "cut") split.push([]);
+    else if (piece.q === q) split.at(-1)!.push(piece);
+  }
+  return parts.flatMap((part) => split[part] ?? []);
+}
+
+/** 표시가 보기인 문항에서 정답인 표시 — 하나로 정해지지 않으면 null */
+export function oddMark(
+  slot: QuestionSlot,
+  marks: Mark[],
+  refers: string[] | null,
+): Mark | null {
+  let odd: Mark[] = [];
+  if (sentenceOdd.includes(slot.type))
+    odd = marks.filter(({ shown, original }) => shown !== original);
+  else if (slot.type === "irrelevant")
+    odd = marks.filter(({ original }) => !original);
+  else if (slot.type === "insertion")
+    odd = marks.filter(({ original }) => original);
+  else if (slot.type === "reference" && refers) {
+    const count = (name: string) => refers.filter((r) => r === name).length;
+    if (new Set(refers).size === 2)
+      odd = marks.filter(({ key }) => count(refers[Number(key) - 1]) === 1);
+  }
+  return odd.length === 1 ? odd[0] : null;
+}
+
+/** 화면에 보이는 정답 번호. 서술형은 0 */
+export function answerOf(slot: UnitSlot, draft: UnitDraft, q: number): number {
+  const question = slot.questions.find((one) => one.q === q)!;
+  if (typeSpec(question.type).shape !== "mark") return question.answer;
+  const marks = shownMarks(slot, draft, q);
+  const refers = draft.questions.find((one) => one.q === q)!.refers;
+  const odd = oddMark(question, marks, refers);
+  return odd ? marks.indexOf(odd) + 1 : 0;
+}
+
+/* ───────────── 화면에 놓을 꼴 ───────────── */
+
+export type Span =
+  | { kind: "text"; text: string }
+  | { kind: "under"; label: string; text: string }
+  | { kind: "point"; label: string }
+  | { kind: "blank"; label: string };
+export interface ShownText {
+  /** 두 글이면 A · B, 나눈 글이면 «주어진 글» · (A) … */
+  label: string | null;
+  spans: Span[];
+}
+export interface ShownQuestion {
+  q: number;
+  type: PassageType;
+  stem: string;
+  /** 주어진 문장 · 요약문 · 배열할 낱말 · 조건 */
+  box: string[];
+  choices: string[];
+  answer: number;
+  answerText: string;
+}
+export interface ShownUnit {
+  texts: ShownText[];
+  questions: ShownQuestion[];
+}
+
+const CIRCLED = ["①", "②", "③", "④", "⑤"];
+const LETTERS = ["(a)", "(b)", "(c)", "(d)", "(e)"];
+const BLANKS = ["(A)", "(B)", "(C)", "(D)", "(E)", "(F)", "(G)", "(H)"];
+
+/** 배열할 낱말 — 답의 차례가 드러나지 않게 섞고, 첫 낱말의 대문자는 내린다. */
+export function scrambled(id: string, phrase: string): string[] {
+  const words = phrase
+    .replace(/[.,;:!?]+(?=\s|$)/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
+  const seed = [...id].reduce((n, c) => (n * 131 + c.charCodeAt(0)) >>> 0, 7);
+  for (let turn = 0; ; turn++) {
+    const out = shuffled(words, seeded(seed + turn));
+    if (words.length < 3 || out.some((word, i) => word !== words[i]))
+      return out;
+  }
+}
+
+export function choicesOf(
+  slot: UnitSlot,
+  draft: UnitDraft,
+  q: number,
+): string[] {
+  const question = slot.questions.find((one) => one.q === q)!;
+  const written = draft.questions.find((one) => one.q === q)!;
+  const { shape } = typeSpec(question.type);
+  if (shape === "open") return [];
+  if (shape === "order")
+    return [1, 2, 3, 4, 5].map((n) =>
+      orderLabels(n, slot.grouping !== "single")
+        .map((label) => `(${label})`)
+        .join(" - "),
+    );
+  if (shape === "mark") return [];
+  const correct =
+    written.correct ??
+    marksOf(draft, q).find(({ key }) => key === "b")?.original;
+  const out = written.distractors.map(({ text }) => text ?? "");
+  out.splice(question.answer - 1, 0, correct ?? "");
+  return out;
+}
+
+/** 고른 문항만 드러낸 지면. `picked` 가 없으면 모두. */
+export function showUnit(
+  slot: UnitSlot,
+  draft: UnitDraft,
+  picked: readonly number[] = slot.questions.map(({ q }) => q),
+): ShownUnit {
+  const chosen = slot.questions.filter(({ q }) => picked.includes(q));
+  const typeOf = new Map(chosen.map(({ q, type }) => [q, type]));
+  const single = slot.grouping === "single";
+  // 빈칸 · 밑줄 우리말의 이름은 고른 문항 안에서 다시 매긴다 — 이름이 비면 «빠진 문항»이 보인다.
+  const named = draft.texts
+    .flatMap(({ marked }) => piecesOf(marked))
+    .filter(
+      (piece): piece is Mark =>
+        typeof piece !== "string" &&
+        typeOf.has(piece.q) &&
+        /^(?:b|k|o|w\d)$/.test(piece.key),
+    );
+  const nameOf = (mark: Mark) =>
+    named.length > 1
+      ? BLANKS[
+          named.findIndex(({ q, key }) => q === mark.q && key === mark.key)
+        ]
+      : "";
+  const spansOf = (pieces: Piece[], order: Map<number, Mark[]>): Span[] =>
+    pieces.flatMap((piece): Span[] => {
+      if (typeof piece === "string") return [{ kind: "text", text: piece }];
+      const type = typeOf.get(piece.q);
+      if (!type) return [{ kind: "text", text: piece.original }];
+      if (typeSpec(type).shape === "mark") {
+        const at = order
+          .get(piece.q)!
+          .findIndex(({ key }) => key === piece.key);
+        const label = (
+          !single && (type === "reference" || type === "vocabulary")
+            ? LETTERS
+            : CIRCLED
+        )[at];
+        if (type === "insertion") return [{ kind: "point", label }];
+        if (WHOLE_SENTENCE.includes(type))
+          return [
+            { kind: "point", label },
+            { kind: "text", text: ` ${piece.shown}` },
+          ];
+        return [{ kind: "under", label, text: piece.shown }];
+      }
+      if (piece.key === "u")
+        return [{ kind: "under", label: "", text: piece.shown }];
+      if (piece.key === "b" || piece.key === "o")
+        return [{ kind: "blank", label: nameOf(piece) }];
+      return [{ kind: "under", label: nameOf(piece), text: piece.shown }];
+    });
+  const order = new Map(
+    chosen.map(({ q }) => [q, shownMarks(slot, draft, q)] as const),
+  );
+  const parts = chosen.some(({ type }) => type === "order")
+    ? partOrder(slot)
+    : null;
+  let texts: ShownText[];
+  if (parts) {
+    const split: Piece[][] = [[]];
+    for (const piece of piecesOf(draft.texts[0].marked))
+      if (typeof piece !== "string" && piece.key === "cut") split.push([]);
+      else split.at(-1)!.push(piece);
+    texts = parts.map((part, i) => ({
+      label: single ? (i ? BLANKS[i - 1] : "주어진 글") : BLANKS[i],
+      spans: spansOf(split[part] ?? [], order),
+    }));
+  } else
+    texts = draft.texts.map(({ label, marked }) => ({
+      label,
+      spans: spansOf(
+        piecesOf(marked).filter(
+          (piece) => typeof piece === "string" || piece.key !== "cut",
+        ),
+        order,
+      ),
+    }));
+  return {
+    texts: texts.map(({ label, spans }) => ({ label, spans: trimmed(spans) })),
+    questions: chosen.map((question) => {
+      const written = draft.questions.find(({ q }) => q === question.q)!;
+      const { stem, inUnit } = typeSpec(question.type);
+      const marks = marksOf(draft, question.q);
+      const answer = answerOf(slot, draft, question.q);
+      const choices = choicesOf(slot, draft, question.q);
+      const box: string[] = [];
+      if (question.type === "insertion")
+        box.push(marks.find(({ original }) => original)?.original ?? "");
+      if (written.summary) box.push(written.summary);
+      if (question.type === "word_order")
+        box.push(
+          `<보기> ${scrambled(`${slot.id}-${question.q}`, marks[0]?.original ?? "").join(" / ")}`,
+        );
+      if (written.open)
+        box.push(
+          `<조건> ${written.open.conditions.map(({ text }) => text).join(" · ")}`,
+        );
+      const labels = marks.map(nameOf).filter(Boolean);
+      return {
+        q: question.q,
+        type: question.type,
+        stem: (single ? stem : (inUnit ?? stem))
+          .replace("{X}", written.fill ?? "")
+          .replace("{L}", labels.length ? ` ${labels.join(" · ")}` : ""),
+        box,
+        choices,
+        answer,
+        answerText: written.open
+          ? written.open.answers.join(" / ")
+          : (choices[answer - 1] ?? ""),
+      };
+    }),
+  };
+}
+/** 글의 앞뒤 빈칸을 떼고, 빈 토막을 버린다. */
+function trimmed(spans: Span[]): Span[] {
+  const out = spans.filter((span) => span.kind !== "text" || span.text);
+  const first = out[0];
+  if (first?.kind === "text")
+    out[0] = { kind: "text", text: first.text.replace(/^\s+/, "") };
+  const last = out.at(-1);
+  if (last?.kind === "text")
+    out[out.length - 1] = { kind: "text", text: last.text.replace(/\s+$/, "") };
+  return out;
+}
+
+/** 정답 없이 글자로만 적은 지면 — 푸는 이에게 준다. */
+export function plainSheet(shown: ShownUnit): string {
+  const spanText = (span: Span) =>
+    span.kind === "text"
+      ? span.text
+      : span.kind === "under"
+        ? `${span.label}<u>${span.text}</u>`
+        : span.kind === "point"
+          ? `( ${span.label} )`
+          : `${span.label}__________`;
+  return [
+    ...shown.texts.map(
+      ({ label, spans }) =>
+        `${label ? `[${label.replace(/[()]/g, "")}] ` : ""}${tidy(spans.map(spanText).join(""))}`,
+    ),
+    ...shown.questions.flatMap(({ q, stem, box, choices }) => [
+      "",
+      `문항 ${q}. ${stem}`,
+      ...box.map((text) => `  ${text}`),
+      ...choices.map((choice, i) => `  ${CIRCLED[i]} ${choice}`),
+    ]),
+  ].join("\n");
+}
+
+/* ───────────── 서술형 채점 ───────────── */
+
+const bare = (text: string) => englishTokens(text).join(" ");
+/** 푼 사람의 답이 정답이나 인정 답과 같은가 — 대소문자 · 부호는 보지 않는다. */
+export function openMatches(
+  written: QuestionDraft,
+  answers: string[],
+): boolean {
+  const { open } = written;
+  if (!open || answers.length !== open.answers.length) return false;
+  return open.answers.every((answer, i) =>
+    [answer, ...(open.accepted[i] ?? [])].some(
+      (one) => bare(one) === bare(answers[i]),
+    ),
+  );
+}

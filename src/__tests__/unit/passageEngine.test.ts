@@ -1,0 +1,490 @@
+/** 지문 엔진 — 배정표 · 글 속 표시 · 정답 자리 · 기계 검사(2026-12-24). 바깥 부름은 없다. */
+import { describe, expect, it } from "vitest";
+import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
+import { englishTokens } from "@/lib/english/text/words";
+import {
+  checkUnit,
+  hasPhrase,
+  targetsIn,
+} from "@/lib/english/passage-engine/check";
+import {
+  answerOf,
+  openMatches,
+  originalOf,
+  originalsOf,
+  plainSheet,
+  scrambled,
+  showUnit,
+  unitDraftSchema,
+  type QuestionDraft,
+  type UnitDraft,
+} from "@/lib/english/passage-engine/item";
+import {
+  BATCH_QUESTIONS,
+  grammarExamples,
+  PASSAGE_FIELDS,
+  PHRASES,
+  planBatch,
+  type UnitSlot,
+} from "@/lib/english/passage-engine/plan";
+import {
+  reviewPrompt,
+  solverPrompt,
+  writerPrompt,
+} from "@/lib/english/passage-engine/prompt";
+import {
+  grammarTopics,
+  PASSAGE_GRADES,
+  PASSAGE_TYPES,
+  topicOf,
+  type PassageType,
+} from "@/lib/english/passage-engine/types";
+
+const questionsOf = (units: UnitSlot[]) => units.flatMap((u) => u.questions);
+
+describe("배정표", () => {
+  it("한 묶음은 54문항이고 열여섯 유형이 하 · 중 · 상으로 하나씩 찬다", () => {
+    const all = questionsOf(planBatch("고1", 1));
+    expect(BATCH_QUESTIONS).toBe(54);
+    expect(all).toHaveLength(54);
+    const count = new Map<string, string[]>();
+    for (const { type, level } of all)
+      count.set(type, [...(count.get(type) ?? []), level]);
+    const extra = [
+      "dialogue_blank",
+      "dialogue_odd",
+      "write_condition",
+      "word_form",
+      "summary_writing",
+      "word_order",
+    ];
+    for (const type of Object.keys(PASSAGE_TYPES))
+      if (extra.includes(type)) expect(count.get(type), type).toHaveLength(1);
+      else
+        expect([...count.get(type)!].sort(), type).toEqual([
+          "high",
+          "low",
+          "mid",
+        ]);
+  });
+  it("같은 번호면 늘 같고, 번호를 올리면 새 배정이 이어진다", () => {
+    expect(planBatch("고1", 3)).toEqual(planBatch("고1", 3));
+    const [first, second] = [planBatch("고1", 1), planBatch("고1", 2)];
+    first.forEach((unit, i) =>
+      expect(unit.targetWords).not.toEqual(second[i].targetWords),
+    );
+    expect(new Set([...first, ...second].map(({ id }) => id)).size).toBe(
+      first.length * 2,
+    );
+  });
+  it("정답 자리는 다섯이 고르다", () => {
+    for (const grade of PASSAGE_GRADES) {
+      const answers = questionsOf(planBatch(grade, 2)).map((q) => q.answer);
+      for (const n of [1, 2, 3, 4, 5])
+        expect(answers.filter((a) => a === n)).toHaveLength(10);
+      expect(answers.filter((a) => a === 0)).toHaveLength(4);
+    }
+  });
+  it("열 묶음을 모으면 분야의 몫이 조사한 비율과 2%p 안에서 같다", () => {
+    const fields = Array.from({ length: 10 }, (_, i) => planBatch("고1", i + 1))
+      .flat()
+      .flatMap(({ field }) => (field ? [field] : []));
+    const total = Object.values(PASSAGE_FIELDS).reduce(
+      (n, f) => n + f[1][0],
+      0,
+    );
+    for (const [key, [, share]] of Object.entries(PASSAGE_FIELDS)) {
+      const real = fields.filter((f) => f === key).length / fields.length;
+      expect(Math.abs(real - share[0] / total), key).toBeLessThan(0.02);
+    }
+  });
+  it("익힐 낱말은 한 바퀴를 돌 때까지 되풀이되지 않고 숙어는 목록에서 온다", () => {
+    const units = [1, 2].flatMap((batch) => planBatch("고1", batch));
+    const words = units.flatMap((u) => u.targetWords);
+    expect(new Set(words).size).toBe(words.length);
+    for (const { targetPhrases } of units)
+      for (const phrase of targetPhrases) expect(PHRASES).toContain(phrase);
+  });
+  it("소재 · 단원 · 교육과정 보기가 모든 학년에서 이어진다", () => {
+    for (const grade of PASSAGE_GRADES) {
+      for (const topic of grammarTopics(grade))
+        expect(grammarExamples(topic).length, topic).toBeGreaterThan(2);
+      for (const unit of planBatch(grade, 1)) {
+        expect(ENGLISH_ITEM_THEMES).toHaveProperty(unit.theme);
+        for (const { type } of unit.questions)
+          expect(() => topicOf(grade, type, unit.grammarTopic)).not.toThrow();
+      }
+    }
+    expect(topicOf("고2", "blank", "")).toBe("고2 영어 > 독해 > 빈칸 추론");
+    expect(topicOf("고2", "gist", "")).toBe("고1 영어 > 독해 > 주제·요지");
+    expect(topicOf("고1", "dialogue_blank", "")).toBeNull();
+  });
+});
+
+/* ───────────── 원고 ───────────── */
+
+const slotFor = (
+  questions: UnitSlot["questions"],
+  more: Partial<UnitSlot> = {},
+): UnitSlot => ({
+  id: "고1-1-99",
+  grade: "고1",
+  batch: 1,
+  number: 99,
+  grouping: questions.length > 1 ? "pool" : "single",
+  textCount: 1,
+  textType: "expository",
+  field: "psychology",
+  theme: "humanities",
+  words: [20, 60],
+  targetWords: ["habit", "notice", "quiet", "repeat", "effort", "zone"],
+  targetPhrases: ["at first", "from A to B"],
+  grammarTopic: "분사구문",
+  questions,
+  ...more,
+});
+const question = (
+  q: number,
+  more: Partial<QuestionDraft> = {},
+): QuestionDraft => ({
+  q,
+  fill: null,
+  correct: null,
+  distractors: [],
+  refers: null,
+  summary: null,
+  open: null,
+  evidence: ["At first the habit feels like effort."],
+  explanation: "처음에는 애가 쓰인다고 말한 문장이 근거다.",
+  level: 3,
+  levelReason: "두 곳을 묶어야 한다.",
+  skills: ["흐름 읽기"],
+  ...more,
+});
+const fits = (...ns: number[]) =>
+  ns.map((n) => ({
+    n,
+    text: null,
+    kind: "fits" as const,
+    why: "앞뒤와 맞는다.",
+  }));
+const draftOf = (
+  marked: string,
+  questions: QuestionDraft[],
+  more: Partial<UnitDraft> = {},
+): UnitDraft =>
+  unitDraftSchema.parse({
+    id: "고1-1-99",
+    texts: [{ label: null, marked }],
+    chart: null,
+    notes: [],
+    translation: originalOf(marked)
+      .split(/(?<=[.!?])\s+/)
+      .map((en) => ({ en, ko: "우리말 해석" })),
+    glossary: ["habit", "notice", "quiet", "repeat", "effort"].map((word) => ({
+      word,
+      ko: "뜻",
+    })),
+    structures: [{ en: "at first", ko: "처음에는" }],
+    keywords: ["habit"],
+    claims: [],
+    questions,
+    ...more,
+  });
+
+const HABIT =
+  "At first the habit feels like effort. You notice each step and [[1.1|repeat|repeat]] it. [[1.2|Slowly|Slowly]], the mind grows quiet. What once [[1.3|was|was]] hard [[1.4|becoming|becomes]] easy, and you [[1.5|stop|stop]] counting the days.";
+const grammarSlot = slotFor([
+  { q: 1, type: "grammar", level: "mid", answer: 4 },
+]);
+const grammarDraft = draftOf(HABIT, [
+  question(1, { distractors: fits(1, 2, 3, 5) }),
+]);
+
+describe("글 속 표시", () => {
+  it("되돌리면 원문이고, 드러내면 보이는 꼴이다", () => {
+    expect(originalOf(HABIT)).toContain("hard becomes easy");
+    const shown = plainSheet(showUnit(grammarSlot, grammarDraft));
+    expect(shown).toContain("④<u>becoming</u>");
+    expect(shown).not.toContain("becomes");
+    expect(shown).not.toContain("[[");
+  });
+  it("고르지 않은 문항의 표시는 원문으로 돌아가고 이름이 다시 매겨진다", () => {
+    const slot = slotFor([
+      { q: 1, type: "blank", level: "mid", answer: 2 },
+      { q: 2, type: "word_form", level: "mid", answer: 0 },
+    ]);
+    const draft = draftOf(
+      "At first the habit feels like effort. You notice it, [[2.w1|(repeat)|repeating]] each step, and it [[2.w2|(become)|becomes]] [[1.b||quiet work]] that you [[2.w3|(do)|do]].",
+      [
+        question(1, {
+          distractors: ["a", "b", "c", "d"].map((text) => ({
+            n: null,
+            text,
+            kind: "absent" as const,
+            why: "글에 없다.",
+          })),
+        }),
+        question(2, {
+          open: {
+            conditions: [{ kind: "form", text: "어형을 바꿀 것" }],
+            answers: ["repeating", "becomes", "do"],
+            accepted: [[], [], []],
+            criteria: [{ what: "셋 모두", share: 100 }],
+          },
+        }),
+      ],
+    );
+    const both = plainSheet(showUnit(slot, draft));
+    expect(both).toContain("(C)__________");
+    expect(both).toContain("윗글의 (A) · (B) · (D) 괄호 안에");
+    const one = plainSheet(showUnit(slot, draft, [1]));
+    expect(one).toContain("repeating each step");
+    expect(one).toContain("it becomes __________ that");
+    expect(one).not.toContain("(A)");
+    expect(one).toContain("② quiet work");
+  });
+  it("글의 순서는 기계가 정답 자리에 맞춰 이름을 붙인다", () => {
+    const marked =
+      "First part. [[1.cut]] Second part. [[1.cut]] Third part. [[1.cut]] Fourth part.";
+    for (const answer of [1, 2, 3, 4, 5]) {
+      const slot = slotFor([{ q: 1, type: "order", level: "high", answer }]);
+      const shown = showUnit(slot, draftOf(marked, [question(1)]));
+      const order = shown.questions[0].choices[answer - 1].match(/[A-C]/g)!;
+      const texts = new Map(
+        shown.texts.map(({ label, spans }) => [
+          label,
+          spans.map((s) => ("text" in s ? s.text : "")).join(""),
+        ]),
+      );
+      expect(shown.texts[0].label).toBe("주어진 글");
+      expect(order.map((label) => texts.get(`(${label})`))).toEqual([
+        "Second part.",
+        "Third part.",
+        "Fourth part.",
+      ]);
+      expect(shown.texts.map(({ label }) => label)).toEqual([
+        "주어진 글",
+        "(A)",
+        "(B)",
+        "(C)",
+      ]);
+    }
+  });
+  it("장문에서 토막이 섞이면 지칭의 정답 번호도 화면 차례로 바뀐다", () => {
+    const slot = slotFor(
+      [
+        { q: 1, type: "order", level: "low", answer: 5 }, // 바른 차례 D-C-B
+        { q: 2, type: "reference", level: "low", answer: 1 },
+      ],
+      { grouping: "together", textType: "narrative" },
+    );
+    const draft = draftOf(
+      "Ann met Sue. [[1.cut]] [[2.1|She|She]] smiled. [[2.2|She|She]] ran. [[1.cut]] [[2.3|She|She]] sat. [[1.cut]] [[2.4|She|She]] left and [[2.5|she|she]] cried.",
+      [
+        question(1),
+        question(2, {
+          refers: ["Sue", "Ann", "Ann", "Ann", "Ann"],
+          distractors: fits(2, 3, 4, 5),
+        }),
+      ],
+    );
+    // 화면: (A) 주어진 글 · (B) 넷째 토막[4,5] · (C) 셋째[3] · (D) 둘째[1,2]
+    expect(answerOf(slot, draft, 2)).toBe(4);
+    expect(plainSheet(showUnit(slot, draft))).toContain(
+      "[D] (d)<u>She</u> smiled.",
+    );
+  });
+  it("문장 삽입은 빼낸 문장을 상자에 두고 글에는 자리만 남긴다", () => {
+    const slot = slotFor([
+      { q: 1, type: "insertion", level: "low", answer: 3 },
+    ]);
+    const draft = draftOf(
+      "One is here. [[1.1||]] Two is here. [[1.2||]] Three is here. [[1.3||It was missing.]] Four is here. [[1.4||]] Five is here. [[1.5||]]",
+      [question(1, { distractors: fits(1, 2, 4, 5) })],
+    );
+    expect(originalOf(draft.texts[0].marked)).toBe(
+      "One is here. Two is here. Three is here. It was missing. Four is here. Five is here.",
+    );
+    const shown = showUnit(slot, draft);
+    expect(shown.questions[0].box).toEqual(["It was missing."]);
+    expect(shown.questions[0].answer).toBe(3);
+    expect(plainSheet(shown).split("문항 1.")[0]).not.toContain("missing");
+  });
+  it("배열할 낱말은 같은 낱말을 다른 차례로, 늘 같게 섞는다", () => {
+    const phrase = "that small steps can lead to real change.";
+    const mixed = scrambled("고1-1-38-6", phrase);
+    expect(mixed).toEqual(scrambled("고1-1-38-6", phrase));
+    expect([...mixed].sort()).toEqual(englishTokens(phrase).sort());
+    expect(mixed.join(" ")).not.toBe(englishTokens(phrase).join(" "));
+  });
+  it("서술형은 대소문자와 부호를 보지 않고 인정 답까지 받는다", () => {
+    const written = question(1, {
+      open: {
+        conditions: [{ kind: "words", text: "3낱말" }],
+        answers: ["It is fine."],
+        accepted: [["It's fine."]],
+        criteria: [{ what: "뜻", share: 100 }],
+      },
+    });
+    expect(openMatches(written, ["it is fine"])).toBe(true);
+    expect(openMatches(written, ["It’s fine!"])).toBe(true);
+    expect(openMatches(written, ["It was fine."])).toBe(false);
+  });
+});
+
+describe("기계 검사", () => {
+  const issues = (slot: UnitSlot, draft: UnitDraft, context = {}) =>
+    checkUnit(slot, draft, context).join("\n");
+  it("맞는 원고는 지난다", () => {
+    expect(issues(grammarSlot, grammarDraft)).toBe("");
+  });
+  it.each([
+    ["정답이 다른 표시에 있음", { slot: { answer: 2 } }, "정답은 표시 2이어야"],
+    [
+      "틀린 곳이 둘",
+      { marked: HABIT.replace("[[1.3|was|was]]", "[[1.3|were|was]]") },
+      "하나로 정해지지 않습니다",
+    ],
+    [
+      "표시가 빠짐",
+      { marked: HABIT.replace("[[1.5|stop|stop]]", "stop") },
+      "1 · 2 · 3 · 4 · 5이어야",
+    ],
+    ["해설에 번호", { q: { explanation: "④가 틀렸다." } }, "번호나 기호"],
+    ["난이도 값", { q: { level: 5 } }, "level 은 3"],
+    [
+      "없는 근거",
+      { q: { evidence: ["Not in the text."] } },
+      "원문에 그대로 없습니다",
+    ],
+    [
+      "까닭이 모자람",
+      { q: { distractors: fits(1, 2, 3) } },
+      "1 · 2 · 3 · 5 의 까닭",
+    ],
+  ] as [
+    string,
+    { slot?: object; marked?: string; q?: Partial<QuestionDraft> },
+    string,
+  ][])("%s", (_, { slot, marked, q }, said) => {
+    expect(
+      issues(
+        slotFor([{ ...grammarSlot.questions[0], ...slot }]),
+        draftOf(marked ?? HABIT, [
+          question(1, { distractors: fits(1, 2, 3, 5), ...q }),
+        ]),
+      ),
+    ).toContain(said);
+  });
+  it("길이 · 해석 · 익힐 것 · 어려운 낱말을 잰다", () => {
+    expect(
+      issues({ ...grammarSlot, words: [115, 170] }, grammarDraft),
+    ).toContain("115 ~ 170낱말로");
+    expect(
+      issues(grammarSlot, {
+        ...grammarDraft,
+        translation: grammarDraft.translation.slice(1),
+      }),
+    ).toContain("원문과 다릅니다");
+    expect(
+      issues({ ...grammarSlot, targetWords: ["zone"] }, grammarDraft),
+    ).toContain("익힐 낱말이 0개");
+    expect(
+      issues({ ...grammarSlot, targetPhrases: ["by hand"] }, grammarDraft),
+    ).toContain("익힐 숙어가 하나도");
+    expect(
+      issues(
+        grammarSlot,
+        draftOf(HABIT.replace("the mind", "the epistemological zeitgeist"), [
+          question(1, { distractors: fits(1, 2, 3, 5) }),
+        ]),
+      ),
+    ).toContain("뜻이 glossary 에 없습니다");
+  });
+  it("기출이나 은행의 다른 글과 여덟 낱말이 이어지면 막는다", () => {
+    const [text] = originalsOf(grammarDraft);
+    expect(
+      issues(grammarSlot, grammarDraft, { others: [["고1-1-01", text]] }),
+    ).toContain("고1-1-01 의 글과");
+    expect(
+      issues(grammarSlot, grammarDraft, {
+        inExam: (words: string[]) => words[0] === "notice",
+      }),
+    ).toContain("기출 시험지와 같은");
+  });
+  it("«상»에서 정답 보기가 본문 낱말을 더 많이 쓰면 막는다", () => {
+    const slot = slotFor([{ q: 1, type: "topic", level: "high", answer: 1 }]);
+    const wrong = [
+      "cold winter food",
+      "old city maps",
+      "loud music shows",
+      "fast train lines",
+    ];
+    expect(
+      issues(
+        slot,
+        draftOf(originalOf(HABIT), [
+          question(1, {
+            correct: "quiet habit effort",
+            level: 4,
+            distractors: wrong.map((text) => ({
+              n: null,
+              text,
+              kind: "absent" as const,
+              why: "글에 없다.",
+            })),
+          }),
+        ]),
+      ),
+    ).toContain("정답 보기가 오답보다 본문 낱말을");
+  });
+});
+
+describe("익힐 숙어 찾기", () => {
+  it.each([
+    ["take advantage of", "She took advantage of the quiet.", true],
+    ["from A to B", "It moved from the kitchen to the hall.", true],
+    ["not only A but (also) B", "It was not only cheap but also strong.", true],
+    ["of one's own", "He had a room of his own.", true],
+    ["at first", "At first, nobody spoke.", true],
+    ["at first", "The first bus came at noon.", false],
+    ["take advantage of", "He gave advantage of a kind.", false],
+  ] as const)("%s ← %s", (phrase, text, found) => {
+    expect(hasPhrase(text, phrase)).toBe(found);
+  });
+  it("모든 숙어의 꼴이 정규식으로 선다", () => {
+    for (const phrase of PHRASES)
+      expect(() => hasPhrase("Nothing here.", phrase), phrase).not.toThrow();
+  });
+  it("굴절한 낱말도 익힐 낱말로 센다", () => {
+    expect(
+      targetsIn(grammarSlot, ["The habits were repeated quietly."]).words,
+    ).toEqual(["habit", "quiet", "repeat"]);
+  });
+});
+
+describe("지시문", () => {
+  const scenario = {
+    id: "x",
+    situation: "글감",
+    point: "하려는 말",
+    arc: "전개",
+  };
+  it("모든 칸의 지시문에 빈 자리가 남지 않는다", () => {
+    for (const grade of PASSAGE_GRADES)
+      for (const slot of planBatch(grade, 1)) {
+        const prompt = writerPrompt(slot, scenario);
+        expect(prompt).not.toMatch(/undefined|\{L\}|NaN/);
+        for (const { type } of slot.questions)
+          expect(prompt).toContain(PASSAGE_TYPES[type as PassageType].ko);
+      }
+  });
+  it("푸는 이에게는 정답 · 해설 · 바른 꼴을 주지 않고 검수에는 준다", () => {
+    const units = [{ slot: grammarSlot, draft: grammarDraft }];
+    const blind = solverPrompt(units);
+    expect(blind).not.toContain("becomes");
+    expect(blind).not.toContain("처음에는 애가");
+    expect(reviewPrompt(units)).toContain("처음에는 애가");
+  });
+});

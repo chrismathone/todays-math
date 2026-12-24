@@ -1,0 +1,411 @@
+/**
+ * 지문 엔진의 기계 검사 — 배정과 원고가 맞는지, 규칙으로 가를 수 있는 것은 모두 여기서 막는다. 돌려주는 글은 쓰는 이에게
+ * 그대로 간다. 뜻을 읽어야 하는 것(정답이 둘인가 · 영어가 어색한가)은 다음 걸음인 «답을 안 보고 풀기»가 본다.
+ */
+import { lemmaCandidates } from "../text/vocabulary";
+import {
+  readingGrade,
+  textShape,
+  vocabularyOf,
+  wordCount,
+  wordOverlap,
+} from "../text/measure";
+import { englishTokens } from "../text/words";
+import {
+  answerOf,
+  choicesOf,
+  marksOf,
+  marksWanted,
+  oddMark,
+  originalsOf,
+  partOrder,
+  piecesOf,
+  tidy,
+  type UnitDraft,
+} from "./item";
+import { type UnitSlot } from "./plan";
+import { isOpen, LEVEL_KO, LEVEL_STEPS, typeSpec } from "./types";
+
+/** 교육과정이 권한 «기본 어휘 90% 이상» */
+export const BEYOND_BASIC_MAX = 0.1;
+/** 길이는 배정한 폭에서 이만큼까지 벗어나도 된다 */
+const LENGTH_SLACK = 0.05;
+const MIN_TARGET_WORDS = 4;
+const HANGUL = /[가-힣]/;
+/** 해설에 쓰지 않는 말 — 번호와 글 속 이름은 지면에서 바뀐다. 만드는 사정도 적지 않는다. */
+const SYMBOLS = /[①-⑤㉠-㉤]|\([a-e]\)|(?:^|[^\d])[1-5]번/;
+const BACKSTAGE =
+  /정답 자리|배정|쓰는 이|출제자|오답으로 만들|칸 조건|표시 [1-5]/;
+
+const flat = (text: string) =>
+  text
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** 사이가 벌어지는 자리 — 낱말 하나에서 열 */
+const GAP = "(?:[\\w'-]+,? ){1,10}?";
+/** 글자 그대로는 못 찾는 숙어 — 목록에 적힌 이름 → 글에서 찾는 꼴 */
+const LOOSE: Record<string, string> = {
+  "not only A but (also) B": `not only ${GAP}but`,
+  "help A (to)": "help(?:s|ed|ing)? (?:[\\w'-]+ ){1,4}(?:to )?[a-z]+",
+  "allow / enable A to": `(?:allow|enabl)\\w* ${GAP}to`,
+  "prevent / keep A from": `(?:prevent|keep|kept|stop|protect)\\w* ${GAP}from`,
+  "regard / view / see A as B": `(?:regard|view|see|saw)\\w* ${GAP}as`,
+  "so + 형용사 + that": "so [a-z]+ (?:[a-z]+ ){0,3}that",
+  "too + 형용사 + to": "too [a-z]+ (?:for \\w+ )?to",
+  "It ~ that 강조 · 가주어": `it (?:is|was) ${GAP}that`,
+  "spend 시간 -ing": `sp(?:end|ent)\\w* ${GAP}[a-z]+ing`,
+  "the 비교급, the 비교급": `the (?:more|less|\\w+er) ${GAP}the (?:more|less|\\w+er)`,
+  "no matter what/how": "no matter (?:what|how|where|who|when|which)",
+  "to some extent": "to some (?:extent|degree)",
+};
+/** 글에 그 숙어가 있는가. A 는 낱말 몇 개를 건너뛰고, one's 는 소유격 어느 것이나, 첫 낱말은 굴절한 꼴도 본다. */
+export function hasPhrase(text: string, phrase: string): boolean {
+  const whole = flat(text);
+  if (LOOSE[phrase])
+    return new RegExp(`\\b${LOOSE[phrase]}\\b`, "i").test(whole);
+  const [head, ...rest] = phrase.split(" ");
+  const tail = rest
+    .filter((word, i) => word !== "B" || i < rest.length - 1)
+    .map((word) =>
+      word === "A"
+        ? GAP
+        : word === "one's"
+          ? "(?:my|your|his|her|its|our|their|one's) "
+          : `${escape(word)} `,
+    )
+    .join("")
+    .trimEnd();
+  const after = new RegExp(`^ ${tail}\\b`, "i");
+  return [...whole.matchAll(/[a-z']+/gi)].some(
+    ({ 0: word, index }) =>
+      lemmaCandidates(word).includes(head.toLowerCase()) &&
+      after.test(whole.slice(index + word.length)),
+  );
+}
+/** 글에 실제로 든 익힐 낱말 · 숙어 */
+export function targetsIn(slot: UnitSlot, texts: readonly string[]) {
+  const lemmas = new Set(
+    texts.flatMap(englishTokens).flatMap((token) => lemmaCandidates(token)),
+  );
+  return {
+    words: slot.targetWords.filter((word) => lemmas.has(word.toLowerCase())),
+    phrases: slot.targetPhrases.filter((phrase) =>
+      texts.some((text) => hasPhrase(text, phrase)),
+    ),
+  };
+}
+
+/** 문항 표에 실을 잰 값 */
+export function measureUnit(slot: UnitSlot, draft: UnitDraft) {
+  const texts = originalsOf(draft);
+  const essay = texts.join("\n");
+  return {
+    shape: textShape(texts),
+    readingGrade: readingGrade(texts),
+    vocabulary: vocabularyOf(texts),
+    targets: targetsIn(slot, texts),
+    questions: slot.questions.map(({ q }) => {
+      const choices = choicesOf(slot, draft, q);
+      const answer = answerOf(slot, draft, q);
+      const english = choices.length > 0 && !HANGUL.test(choices.join(""));
+      const evidence = draft.questions.find((one) => one.q === q)?.evidence[0];
+      const at = evidence ? flat(essay).indexOf(flat(evidence)) : -1;
+      return {
+        q,
+        answer,
+        evidenceAt:
+          at < 0 ? null : Number((at / flat(essay).length).toFixed(2)),
+        answerOverlap: english ? wordOverlap(choices[answer - 1], texts) : null,
+        distractorOverlap: english
+          ? Math.max(
+              0,
+              ...choices
+                .filter((_, i) => i !== answer - 1)
+                .map((choice) => wordOverlap(choice, texts) ?? 0),
+            )
+          : null,
+      };
+    }),
+  };
+}
+
+export interface CheckContext {
+  /** 기출 시험지에 나온 낱말 묶음인가 */
+  inExam?: (words: string[]) => boolean;
+  /** 은행에 이미 있는 글 — [이름, 글] */
+  others?: readonly (readonly [string, string])[];
+}
+export const GRAM = 8;
+export function grams(text: string, size = GRAM): string[][] {
+  const tokens = englishTokens(text);
+  return Array.from({ length: Math.max(0, tokens.length - size + 1) }, (_, i) =>
+    tokens.slice(i, i + size),
+  );
+}
+
+export function checkUnit(
+  slot: UnitSlot,
+  draft: UnitDraft,
+  context: CheckContext = {},
+): string[] {
+  const issues: string[] = [];
+  const texts = originalsOf(draft);
+  const all = texts.join("\n");
+  const label = (q: number) =>
+    `문항 ${q}(${typeSpec(slot.questions.find((one) => one.q === q)!.type).ko})`;
+
+  if (draft.id !== slot.id) issues.push(`id 는 ${slot.id} 입니다.`);
+  if (texts.length !== slot.textCount)
+    issues.push(`글은 ${slot.textCount}편입니다.`);
+  if (slot.textCount === 2 && draft.texts.map((t) => t.label).join("") !== "AB")
+    issues.push("두 글의 label 은 A 와 B 입니다.");
+  if (texts.some((text) => /\[\[|\]\]/.test(text)))
+    issues.push(
+      "글 속 표시의 꼴이 틀렸습니다. [[문항번호.표|보이는 꼴|원문]] 이고 칸 안에 | [ ] 를 쓰지 않습니다.",
+    );
+  const planned = new Set(slot.questions.map(({ q }) => q));
+  for (const { marked } of draft.texts)
+    for (const piece of piecesOf(marked))
+      if (typeof piece !== "string" && !planned.has(piece.q))
+        issues.push(`없는 문항 ${piece.q} 의 표시가 있습니다.`);
+  if (
+    draft.questions.map(({ q }) => q).join() !==
+    slot.questions.map(({ q }) => q).join()
+  ) {
+    issues.push(
+      `questions 는 문항 ${slot.questions.map(({ q }) => q).join(" · ")} 차례로 하나씩입니다.`,
+    );
+    return issues;
+  }
+
+  // 길이 · 어휘 — 기계가 잰다.
+  texts.forEach((text, i) => {
+    const words = wordCount(text);
+    const [min, max] = slot.words;
+    if (words < min * (1 - LENGTH_SLACK) || words > max * (1 + LENGTH_SLACK))
+      issues.push(
+        `글${texts.length > 1 ? ` ${"AB"[i]}` : ""}이 ${words}낱말입니다. ${min} ~ ${max}낱말로 맞추세요(표시를 원문으로 되돌린 글로 셉니다).`,
+      );
+    if (HANGUL.test(text)) issues.push("원문 칸에 한글이 있습니다.");
+  });
+  const vocabulary = vocabularyOf(texts);
+  if ((vocabulary.beyondBasicShare ?? 0) > BEYOND_BASIC_MAX)
+    issues.push(
+      `기본 어휘 밖의 낱말이 ${Math.round((vocabulary.beyondBasicShare ?? 0) * 100)}%입니다(10%까지): ${vocabulary.hardWords.join(", ")}. 쉬운 말로 바꾸세요.`,
+    );
+  const explained = new Set(
+    [...draft.glossary, ...draft.notes].flatMap(({ word }) =>
+      englishTokens(word).flatMap((token) => lemmaCandidates(token)),
+    ),
+  );
+  const silent = vocabulary.hardWords.filter(
+    (word) => !lemmaCandidates(word).some((one) => explained.has(one)),
+  );
+  if (silent.length)
+    issues.push(
+      `어려운 낱말의 뜻이 glossary 에 없습니다: ${silent.join(", ")}`,
+    );
+  const targets = targetsIn(slot, texts);
+  if (targets.words.length < MIN_TARGET_WORDS)
+    issues.push(
+      `익힐 낱말이 ${targets.words.length}개뿐입니다(${targets.words.join(", ") || "없음"}). 후보에서 글에 어울리는 것을 ${MIN_TARGET_WORDS}개 이상 쓰세요.`,
+    );
+  if (!targets.phrases.length)
+    issues.push("익힐 숙어가 하나도 없습니다. 후보에서 하나 이상 쓰세요.");
+  const untold = targets.words.filter(
+    (word) => !lemmaCandidates(word).some((one) => explained.has(one)),
+  );
+  if (untold.length)
+    issues.push(
+      `글에 쓴 익힐 낱말의 뜻이 glossary 에 없습니다: ${untold.join(", ")}`,
+    );
+
+  // 해석 — 문장을 이으면 원문과 같아야 한다.
+  const joined = flat(draft.translation.map(({ en }) => en).join(" "));
+  const whole = flat(texts.join(" "));
+  if (joined !== whole) {
+    const at = [...whole].findIndex((c, i) => c !== joined[i]);
+    issues.push(
+      `translation 의 en 을 이은 글이 원문과 다릅니다. 다른 곳: 원문 «${whole.slice(Math.max(0, at - 30), at + 40)}» / 해석 «${joined.slice(Math.max(0, at - 30), at + 40)}»`,
+    );
+  }
+  if (draft.translation.some(({ ko }) => !HANGUL.test(ko)))
+    issues.push("translation 의 ko 에 우리말이 없는 줄이 있습니다.");
+  if ((slot.textType === "chart") !== (draft.chart !== null))
+    issues.push(
+      slot.textType === "chart"
+        ? "도표 문항에 chart 가 없습니다."
+        : "도표 문항이 아니면 chart 는 null 입니다.",
+    );
+
+  for (const question of slot.questions) {
+    const { q, type, level } = question;
+    const written = draft.questions.find((one) => one.q === q)!;
+    const { shape, stem, inUnit } = typeSpec(type);
+    const say = (text: string) => issues.push(`${label(q)}: ${text}`);
+    const marks = marksOf(draft, q);
+    const wanted = marksWanted(type);
+    if (
+      [...marks.map(({ key }) => key)].sort().join() !==
+      [...wanted].sort().join()
+    )
+      say(
+        `글 속 표시가 ${marks.map(({ key }) => key).join(" · ") || "없음"}입니다. ${wanted.join(" · ") || "표시 없음"}이어야 합니다.`,
+      );
+    const single = slot.grouping === "single";
+    if ((single ? stem : (inUnit ?? stem)).includes("{X}") && !written.fill)
+      say("fill 이 비었습니다.");
+    if (type === "implication" && written.fill !== marks[0]?.shown)
+      say("fill 은 밑줄 친 구절과 글자까지 같아야 합니다.");
+
+    if (shape === "mark") {
+      const odd = oddMark(question, marks, written.refers);
+      if (!odd)
+        say(
+          type === "reference"
+            ? "refers 는 넷이 같은 이름이고 하나만 달라야 합니다."
+            : "정답 표시가 하나로 정해지지 않습니다. 다른 넷은 두 칸이 글자까지 같아야 합니다.",
+        );
+      else if (!partOrder(slot) && Number(odd.key) !== question.answer)
+        say(
+          `정답은 표시 ${question.answer}이어야 하는데 ${odd.key}에 있습니다.`,
+        );
+      if (type !== "insertion" && marks.some(({ shown }) => !shown))
+        say("보이는 꼴이 빈 표시가 있습니다.");
+      const ns = written.distractors.map(({ n }) => n).sort();
+      const rest = [1, 2, 3, 4, 5].filter((n) => n !== Number(odd?.key ?? 0));
+      if (ns.join() !== rest.join())
+        say(
+          `distractors 는 정답이 아닌 표시 ${rest.join(" · ")} 의 까닭입니다(n).`,
+        );
+    } else if (shape !== "open" && shape !== "order") {
+      const choices = choicesOf(slot, draft, q);
+      if (written.distractors.length !== 4 || choices.some((text) => !text))
+        say("정답 보기와 오답 넷의 글이 모두 있어야 합니다.");
+      else {
+        if (new Set(choices.map((text) => text.toLowerCase())).size < 5)
+          say("같은 보기가 있습니다.");
+        if (choices.some((text) => HANGUL.test(text) !== (shape === "ko")))
+          say(`보기는 모두 ${shape === "ko" ? "한국어" : "영어"}입니다.`);
+        if (shape === "pair" && choices.some((text) => !/ …… /.test(text)))
+          say("보기는 «낱말 …… 낱말» 꼴입니다.");
+        // 정답만 길면 읽지 않고 고른다.
+        const size = (text: string) => text.length;
+        const right = size(choices[question.answer - 1]);
+        const others = choices
+          .filter((_, i) => i !== question.answer - 1)
+          .map(size)
+          .sort((a, b) => a - b);
+        if (right > others[3] * 1.2 || right < others[0] * 0.7)
+          say(
+            "정답 보기의 길이가 다른 보기와 너무 다릅니다. 비슷하게 맞추세요.",
+          );
+        if (shape === "en" && type !== "mood" && type !== "dialogue_blank") {
+          const own = wordOverlap(choices[question.answer - 1], texts) ?? 0;
+          const most = Math.max(
+            ...choices
+              .filter((_, i) => i !== question.answer - 1)
+              .map((text) => wordOverlap(text, texts) ?? 0),
+          );
+          if (level === "high" && type !== "blank" && own > most)
+            say(
+              "«상»인데 정답 보기가 오답보다 본문 낱말을 더 많이 씁니다. 정답은 바꿔 말하고 오답이 본문 낱말을 빌리게 하세요.",
+            );
+        }
+      }
+      const blank = marks.find(({ key }) => key === "b");
+      if (blank) {
+        if (written.correct !== null)
+          say("빈칸 문항의 correct 는 null 입니다.");
+        if (
+          flat(all).toLowerCase().split(flat(blank.original).toLowerCase())
+            .length > 2
+        )
+          say("빈칸의 답이 글의 다른 자리에 그대로 있습니다.");
+      } else if (!written.correct) say("correct 가 비었습니다.");
+    } else if (written.distractors.length)
+      say("이 유형의 distractors 는 빈 배열입니다.");
+
+    if (
+      (type === "summary" || type === "summary_writing") !== !!written.summary
+    )
+      say("summary 는 요약문 유형에만 적습니다.");
+    if (
+      written.summary &&
+      !/___\(A\)___[\s\S]*___\(B\)___/.test(written.summary)
+    )
+      say("summary 의 두 빈칸은 ___(A)___ 와 ___(B)___ 차례입니다.");
+    if (isOpen(type) !== !!written.open) say("open 은 서술형에만 적습니다.");
+    if (written.open) {
+      const { answers, accepted, criteria, conditions } = written.open;
+      if (accepted.length !== answers.length)
+        say("accepted 는 answers 와 같은 수의 목록입니다(없으면 빈 배열).");
+      if (
+        marks.length &&
+        answers.some((a, i) => flat(a) !== flat(marks[i]?.original ?? ""))
+      )
+        say("answers 는 표시의 원문 칸과 글자까지 같아야 합니다.");
+      if (type === "summary_writing" && answers.length !== 2)
+        say("answers 는 (A) (B) 둘입니다.");
+      if (criteria.reduce((sum, { share }) => sum + share, 0) !== 100)
+        say("criteria 의 share 를 더하면 100 이어야 합니다.");
+      for (const { kind, text } of conditions) {
+        const count = /(\d+)\s*(?:낱말|단어)/.exec(text);
+        if (kind === "words" && type === "write_condition" && count) {
+          const real = wordCount(answers[0]);
+          if (Number(count[1]) !== real)
+            say(`조건은 ${count[1]}낱말인데 답은 ${real}낱말입니다.`);
+        }
+      }
+    }
+    for (const quote of written.evidence)
+      if (!whole.includes(flat(quote)))
+        say(`evidence 가 원문에 그대로 없습니다: «${quote.slice(0, 80)}»`);
+    if (!LEVEL_STEPS[level].includes(written.level))
+      say(
+        `난이도 ${LEVEL_KO[level]}의 level 은 ${LEVEL_STEPS[level].join(" 또는 ")}입니다.`,
+      );
+    const told = [
+      written.explanation,
+      ...written.distractors.map(({ why }) => why),
+    ];
+    if (told.some((text) => SYMBOLS.test(text)))
+      say(
+        "해설과 까닭에 번호나 기호(① · (a) · 3번)를 쓰지 않습니다. 말을 그대로 옮겨 가리키세요.",
+      );
+    if (told.some((text) => BACKSTAGE.test(text)))
+      say("해설에 만드는 사정을 적지 않습니다.");
+    if (written.explanation.length > 450)
+      say(
+        `해설이 ${written.explanation.length}자입니다. 350자 안팎으로 줄이세요.`,
+      );
+  }
+
+  // 겹침 — 기출이나 은행의 다른 글과 같은 말이 길게 이어지는가.
+  const shared = context.inExam
+    ? texts.flatMap((text) => grams(text)).filter(context.inExam)
+    : [];
+  if (shared.length)
+    issues.push(
+      `기출 시험지와 같은 여덟 낱말이 이어집니다. 새로 쓰세요: ${shared
+        .slice(0, 3)
+        .map((words) => `«${words.join(" ")}»`)
+        .join(" ")}`,
+    );
+  const mine = new Set(
+    texts.flatMap((text) => grams(text)).map((g) => g.join(" ")),
+  );
+  for (const [name, text] of context.others ?? []) {
+    const same = grams(text).find((g) => mine.has(g.join(" ")));
+    if (same)
+      issues.push(`${name} 의 글과 같은 말이 이어집니다: «${same.join(" ")}»`);
+  }
+  if (texts.some((text) => text !== tidy(text)))
+    issues.push("원문에 빈칸이 잘못 남습니다.");
+  return issues;
+}

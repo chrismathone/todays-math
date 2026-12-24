@@ -1,0 +1,331 @@
+/**
+ * 지문 엔진의 글 — 글감 짜기 · 쓰기 · 고쳐 쓰기 · 답을 안 보고 풀기 · 답을 보고 검수하기.
+ * 🔴 기출 · 교재의 글은 넣지 않는다. 바꾸면 판을 올리고 까닭을 한 줄로 남긴다.
+ *
+ * p1 (2026-12-24) — 처음.
+ */
+import {
+  CONDITION_KINDS,
+  DISTRACTOR_KINDS,
+  orderLabels,
+  plainSheet,
+  showUnit,
+  type UnitDraft,
+} from "./item";
+import {
+  grammarExamples,
+  PASSAGE_FIELDS,
+  type PassageTextType,
+  type UnitSlot,
+} from "./plan";
+import {
+  LEVEL_KO,
+  LEVEL_STEPS,
+  typeSpec,
+  type PassageGrade,
+  type PassageLevel,
+} from "./types";
+import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
+
+export const PASSAGE_PROMPT_VERSION = "p1";
+
+const GRADE_NOTE: Record<PassageGrade, string> = {
+  고1: "고등학교 1학년(공통영어) — 한 문장 평균 12 ~ 19낱말. 관계사 · 분사구문 · 가정법이 나오되 한 문장에 둘까지",
+  고2: "고등학교 2학년 — 한 문장 평균 15 ~ 21낱말. 긴 주어와 끼어든 절이 나온다",
+  고3: "고등학교 3학년(수능) — 한 문장 평균 17 ~ 24낱말. 정보가 촘촘하고 앞뒤 관계를 스스로 이어야 한다",
+};
+const LEVEL_NOTE: Record<PassageLevel, string> = {
+  low: "하 — 근거가 한 문장에 드러난다. 정답은 본문의 말을 조금만 바꾼다. 오답은 본문과 분명히 다르다",
+  mid: "중 — 근거 두 곳을 묶는다. 정답은 바꿔 말하고, 오답 둘 이상이 본문 낱말을 쓴다",
+  high: "상 — 글 전체의 흐름을 잡아야 풀린다. 정답은 본문 낱말을 거의 쓰지 않고 바꿔 말하며, 오답 셋 이상이 본문 낱말을 빌리고 반쯤 맞는다. 글을 추상적으로 만들거나 어려운 낱말을 넣어 어렵게 하지 않는다",
+};
+const TEXT_NOTE: Record<PassageTextType, string> = {
+  expository:
+    "설명하거나 주장하는 글. 첫 문장부터 흔한 말(«In today's world», «Have you ever …»)로 시작하지 않는다. 뻔한 교훈이 아니라 한 번 뒤집어 보는 생각 하나를 구체적인 예로 끌고 간다",
+  letter: "편지 · 이메일. 받는 이와 보낸 이의 이름은 지어낸다",
+  narrative: "이야기. 사람 이름은 지어내고, 장면 · 소리 · 몸짓이 보이게 쓴다",
+  notice:
+    "안내문. 제목 한 줄, 소개 한두 문장, 그 아래 항목(Date · Place · Fee · Notes 같은 것)을 줄로 나눈다. 줄 앞에 «• » 를 쓴다",
+  chart:
+    "도표를 읽어 주는 글. 도표는 지어낸 학교 · 동아리 · 마을의 조사이고, 실제 기관이나 나라의 통계처럼 보이게 하지 않는다",
+  dialogue:
+    "두 사람의 대화. «Name: …» 한 줄이 한 사람의 말. 여덟 줄에서 열두 줄",
+};
+
+/** 글감 하나 — 칸마다 서로 다른 이야기를 먼저 정한다. */
+export interface Scenario {
+  id: string;
+  /** 무엇에 관한 글인가 — 우리말 한 줄 */
+  situation: string;
+  /** 글이 하려는 말 하나 */
+  point: string;
+  /** 어떻게 끌고 가나 */
+  arc: string;
+}
+const where = (slot: UnitSlot) =>
+  slot.field
+    ? `분야 «${PASSAGE_FIELDS[slot.field][0]}»`
+    : `소재 «${ENGLISH_ITEM_THEMES[slot.theme]}»`;
+const asks = (slot: UnitSlot) =>
+  slot.questions
+    .map(({ type, level }) => `${typeSpec(type).ko} ${LEVEL_KO[level]}`)
+    .join(" + ");
+const NO_FAKE =
+  "실존 인물 · 실제 연구 · 대학 · 기관 · 상표의 이름을 쓰지 않고, 있지도 않은 실험과 수치를 지어내지 않습니다(«Researchers found that 73% …» 금지). 널리 알려져 틀릴 일이 없는 사실과 누구나 겪는 일, 이름만 붙인 가상의 사람으로 씁니다.";
+
+export const SCENARIO_SYSTEM = [
+  "당신은 한국 고등학생용 영어 독해 문항 은행을 짜는 사람입니다. 글을 쓰기 전에 칸마다 서로 다른 글감을 정합니다.",
+  "",
+  "- situation: 무엇에 관한 글인지 한 줄(한국어 25 ~ 60자). 물건 · 일 · 현상까지 또렷하게.",
+  "- point: 글이 하려는 말 하나(한국어 한 문장). 누구나 아는 교훈 말고, 읽고 나서 «그렇게 볼 수도 있구나» 할 생각.",
+  "- arc: 무엇으로 시작해 어디서 꺾이고 무엇으로 맺는지(한국어 80자 안쪽).",
+  "- 칸의 분야 · 글의 종류 · 유형에 맞춥니다. 무관한 문장은 옆길로 샐 거리가, 글의 순서는 앞뒤가 정해지는 일이, 함축 의미는 빗댈 만한 그림이, 심경은 마음이 바뀌는 사건이 있어야 합니다.",
+  "- 글 두 편인 칸은 같은 거리를 두고 생각이 갈리는 두 글(A 와 B)이고 point 에 두 생각을 다 적습니다.",
+  "- 🔴 칸끼리, 그리고 «이미 쓴 글감»과 화제도 하려는 말도 겹치지 않습니다.",
+  "- 🔴 시험과 교재에 되풀이해 나온 이야기는 버립니다: 마시멜로 실험 · 매몰 비용 · 선택의 역설 · 확증 편향 · 플라시보 · 방관자 효과 · 10,000시간 · 고정 마인드셋 · 삶은 개구리 · 악어새와 악어 · 벌의 춤 · 도도새 · 전자책과 종이책 · 소셜 미디어 중독.",
+  `- ${NO_FAKE}`,
+  '- JSON 배열 하나만 냅니다: [{"id":"…","situation":"…","point":"…","arc":"…"}]',
+].join("\n");
+export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
+  [
+    `학년: ${GRADE_NOTE[slots[0].grade]}`,
+    "",
+    `[칸 ${slots.length}개]`,
+    ...slots.map(
+      (slot) =>
+        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}`,
+    ),
+    "",
+    "[이미 쓴 글감]",
+    ...(used.length
+      ? used.map(({ situation, point }) => `- ${situation} / ${point}`)
+      : ["(없음)"]),
+  ].join("\n");
+
+/* ───────────── 쓰기 ───────────── */
+
+const kinds = (of: Record<string, string>) =>
+  Object.entries(of)
+    .map(([key, ko]) => `${key}(${ko})`)
+    .join(" · ");
+export const WRITER_SYSTEM = [
+  "당신은 한국 고등학생용 영어 독해 문항을 쓰는 출제자입니다. 정해 준 글감으로 영어 글을 새로 쓰고 거기 딸린 문항을 만듭니다.",
+  "",
+  "[글]",
+  "- 기출 · 교재 · 기사의 글을 옮기거나 바꿔 쓰지 않습니다. 모두 처음부터 새로 씁니다.",
+  `- ${NO_FAKE}`,
+  "- 원어민이 잡지에 실을 만한 자연스러운 미국식 영어. 문장의 길이와 시작을 바꿔 가며 씁니다. «not just A but B» · «In conclusion» · «Ultimately» 를 버릇처럼 쓰지 않습니다.",
+  "- 익힐 낱말의 후보에서 어울리는 것 다섯에서 여덟 개, 숙어 하나에서 셋, 익힐 문법 한두 번을 글에 녹입니다. 억지로 끼운 티가 나면 그 낱말은 버립니다.",
+  "- 어려운 낱말은 뜻을 가르는 자리에 쓰지 않습니다. 꼭 필요하면 notes(글 밑 주석, 셋까지)에 답니다. 문항이 묻는 낱말은 notes 에 달지 않습니다.",
+  "",
+  "[글 속 표시]",
+  "- 문항마다 필요한 자리를 `[[문항번호.표|보이는 꼴|원문]]` 으로 글에 심습니다. 글을 나누는 자리는 `[[문항번호.cut]]`.",
+  "- 표시를 모두 «원문» 칸으로 되돌리면 흠 없는 원문이 되어야 합니다. 앞뒤 빈칸 · 구두점까지 맞춥니다. 구두점은 되도록 표시 밖에 둡니다(문장째 표시면 안에).",
+  "- 표시 안에 표시를 넣거나 겹치지 않습니다. 칸 안에 | 와 [ ] 를 쓰지 않습니다.",
+  "- 보기: `She [[1.3|have|has]] a plan.` · `It was [[2.b||a quiet kind of courage]].` · `They left. [[1.2||]] It rained.`",
+  "",
+  "[문항]",
+  "- 발문은 정해져 있습니다. fill 에는 {X} 자리에 들어갈 말만 적습니다. {X} 가 없으면 null.",
+  "- 정답은 하나뿐이고 글을 읽어야만 고를 수 있습니다. 어느 오답도 «이것도 맞다»고 우길 수 없어야 합니다.",
+  "- 글 보기는 correct 하나와 distractors 넷으로 냅니다. 정답 자리에 넣는 것은 기계가 합니다. 다섯은 결 · 길이 · 문장 꼴이 비슷해야 하고 정답만 길거나 자세하면 안 됩니다.",
+  "- 표시가 보기인 유형(어법 · 어휘 · 무관한 문장 · 문장 삽입 · 도표 · 지칭 · 어색한 말)은 정답이 준 번호의 표시에 오게 하고, distractors 에는 나머지 넷의 까닭을 n 으로 적습니다(text 는 null). 맞는 자리는 kind 를 fits 로.",
+  `- kind: ${kinds(DISTRACTOR_KINDS)}. why 는 왜 답이 아닌지 한국어 한 문장.`,
+  "- 내용 일치처럼 틀린 것을 고르는 문항의 distractors 는 글과 일치하는 문장이고 kind 는 fits 입니다. 글에 나온 차례로 적고, 정답은 준 번호째에 끼울 내용으로 씁니다.",
+  "- evidence: 답의 근거인 원문 문장이나 구절을 글자 그대로(1 ~ 3개). 표시를 되돌린 원문에서 옮깁니다.",
+  "- explanation: 학생이 읽는 한국어 해설, 세 문장에서 다섯 문장(350자 안쪽). «한다» 말투. 글의 어느 말에서 답이 나오는지 말합니다. 🔴 번호 · 기호(① · (a) · 3번 · (A))를 쓰지 않고 말을 그대로 옮겨 가리킵니다. 만드는 사정을 적지 않습니다.",
+  "- level: 1 ~ 5 가운데 준 값. levelReason: 어휘 · 구문 · 추론 단계 · 선지 함정 가운데 무엇이 그 난이도를 만드는지 한 문장. skills: 확인하는 지식 · 기술 1 ~ 4개(예: 대명사의 앞말 찾기).",
+  `- 서술형은 open 을 채우고 distractors 는 빈 배열, correct 는 null. conditions 의 kind: ${kinds(CONDITION_KINDS)}. accepted: 답마다 더 받아 줄 꼴의 목록(축약 · 생략할 수 있는 that · 바꿔도 같은 차례). criteria: 채점 기준과 몫(더해서 100).`,
+  "- 글 보기 · 빈칸 · 지칭 · 요약문 · 서술형이 아닌 칸은 null 입니다. refers 는 지칭 추론에만, summary 는 요약문에만.",
+  "",
+  "[함께 내는 것]",
+  "- translation: 원문을 문장마다 {en, ko}. en 을 차례로 이으면 원문과 글자까지 같아야 합니다(안내문은 줄마다, 대화는 «Name: …» 한 줄마다). ko 는 자연스러운 우리말.",
+  "- glossary: 익힐 낱말 · 숙어와 어려운 낱말의 뜻(이 글에서의 뜻, 원형으로 적는다). structures: 핵심 구문 한두 개와 뜻. keywords: 글을 찾을 때 쓸 영어 낱말 서너 개.",
+  "- claims: 글이 «사실»로 말하는 것(과학 · 역사 · 관습)을 한국어로 하나씩. 의견과 가상의 이야기는 적지 않습니다. 없으면 빈 배열.",
+  '- chart: 도표 글에서만. 막대면 {"version":"elem-1","kind":"groupedBarChart","title":"…","categories":[…],"series":[{"name":"…","values":[…]}],"yLabel":"(%)","yMax":80,"yStep":20,"valueLabels":true}, 꺾은선이면 kind 를 multiLineChart 로. categories 3 ~ 6개, series 1 ~ 3개. 눈금은 열 칸까지이고 yMax 는 yStep 의 배수.',
+  "",
+  "[답 형식] JSON 하나만(설명 · 울타리 없이). 칸은 모두 있어야 하고 없는 값은 null 이나 [] 입니다:",
+  '{"id":"…","texts":[{"label":null,"marked":"…"}],"chart":null,"notes":[{"word":"…","ko":"…"}],"translation":[{"en":"…","ko":"…"}],"glossary":[{"word":"…","ko":"…"}],"structures":[{"en":"…","ko":"…"}],"keywords":["…"],"claims":["…"],"questions":[{"q":1,"fill":null,"correct":"…","distractors":[{"n":null,"text":"…","kind":"narrow","why":"…"}],"refers":null,"summary":null,"open":null,"evidence":["…"],"explanation":"…","level":3,"levelReason":"…","skills":["…"]}]}',
+  '서술형의 open: {"conditions":[{"kind":"words","text":"9낱말로 쓸 것"}],"answers":["…"],"accepted":[["…"]],"criteria":[{"what":"…","share":50}]}',
+].join("\n");
+
+export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
+  const [min, max] = slot.words;
+  return [
+    `학년: ${GRADE_NOTE[slot.grade]}`,
+    `글의 종류: ${TEXT_NOTE[slot.textType]}`,
+    `글감: ${scenario.situation}`,
+    `하려는 말: ${scenario.point}`,
+    `전개: ${scenario.arc}`,
+    `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2)})`,
+    `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
+    `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
+    `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic).join(" / ")}`,
+    slot.grouping === "single"
+      ? ""
+      : `문항 ${slot.questions.length}개가 이 글 하나를 같이 봅니다. 표시가 서로 겹치지 않게 자리를 나누고, 한 문항이 다른 문항의 답을 알려 주지 않게 합니다.`,
+    "",
+    `id: ${slot.id}`,
+    ...slot.questions.flatMap(({ q, type, level, answer }) => {
+      const spec = typeSpec(type);
+      const stem =
+        slot.grouping === "single" ? spec.stem : (spec.inUnit ?? spec.stem);
+      return [
+        "",
+        `■ 문항 ${q} — ${spec.ko} · ${LEVEL_NOTE[level]}`,
+        `- 발문: ${stem.replace("{L}", "")}`,
+        `- ${spec.note}`,
+        ...(spec.shape === "mark"
+          ? type === "reference" &&
+            slot.questions.some((o) => o.type === "order")
+            ? ["- 다른 하나는 어느 표시여도 됩니다."]
+            : [`- 정답: 표시 ${answer}`]
+          : type === "detail"
+            ? [`- 정답(어긋나는 문장)은 글에 나온 차례로 ${answer}번째 내용`]
+            : type === "order"
+              ? [
+                  `- 정답 차례는 기계가 ${orderLabels(answer, slot.grouping !== "single").join("-")} 로 이름을 붙입니다. 쓰는 이는 바른 차례로만 씁니다. distractors 는 빈 배열.`,
+                ]
+              : []),
+        `- level: ${LEVEL_STEPS[level].join(" 또는 ")}`,
+        ...(type === "grammar"
+          ? [
+              `- 틀린 표시는 익힐 문법(${slot.grammarTopic})이나 그와 이어진 것을 묻습니다.`,
+            ]
+          : []),
+      ];
+    }),
+  ]
+    .filter((text, i, all) => text || all[i - 1])
+    .join("\n");
+}
+
+export const fixPrompt = (
+  slot: UnitSlot,
+  scenario: Scenario,
+  previous: string,
+  issues: string[],
+) =>
+  [
+    writerPrompt(slot, scenario),
+    "",
+    "[앞서 낸 답]",
+    previous,
+    "",
+    "[찾은 문제 — 모두 고쳐 같은 꼴의 JSON 하나를 처음부터 끝까지 다시 냅니다. 문제가 없는 곳은 그대로 둡니다. 글을 고쳤으면 표시 · evidence · translation · glossary 도 같이 맞춥니다. 검토자의 말이 틀렸다고 판단되면 그 오해가 다시 생기지 않게 글이나 보기를 또렷이 합니다]",
+    ...issues.map((issue) => `- ${issue}`),
+  ].join("\n");
+
+/* ───────────── 답을 안 보고 풀기 ───────────── */
+
+const sheets = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
+  units.flatMap(({ slot, draft }) => [
+    `■ ${slot.id}`,
+    ...(draft.chart ? [`[도표] ${JSON.stringify(draft.chart)}`] : []),
+    plainSheet(showUnit(slot, draft)),
+    ...(draft.notes.length
+      ? [`* ${draft.notes.map(({ word, ko }) => `${word}: ${ko}`).join("  ")}`]
+      : []),
+    "",
+  ]);
+export const solverPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
+  [
+    `당신은 영어 시험의 검토자입니다. 아래는 한국 ${units[0].slot.grade} 학생용 독해 문항이고 정답은 적혀 있지 않습니다. 파일이나 명령은 쓰지 말고 글만 읽고 답하세요.`,
+    "문항마다(■ 이름은 unit, 문항 번호는 q):",
+    "- answer: 고른 번호 1 ~ 5. 답이 없으면 0. 서술형은 0.",
+    "- written: 서술형의 답. 빈칸이나 괄호가 여럿이면 글에 나온 차례로 하나씩. 객관식은 빈 배열.",
+    "- reason: 근거 한 문장(한국어).",
+    "- alsoRight: 다른 보기도 맞다고 이의를 낼 만하면 그 번호와 까닭, 없으면 빈 글. 어법 문항에서 틀린 곳이 둘이거나 없으면 여기에. 억지로 찾지 않습니다.",
+    "- withoutText: 글을 가리고 발문과 보기만 본 학생 다섯 가운데 넷이 정답을 찍을 만하면 까닭, 아니면 빈 글.",
+    "- awkward: 원어민이 쓰지 않을 영어(틀린 문법 · 어색한 짝 · 앞뒤가 안 이어지는 문장)가 있으면 그 말과 고친 말, 없으면 빈 글. 문항이 일부러 넣은 틀린 곳은 적지 않습니다. «더 낫게 고칠 수 있다»는 적지 않습니다. 글에 대한 것은 첫 문항에만.",
+    "",
+    ...sheets(units),
+  ].join("\n");
+const text = { type: "string" };
+const listOf = (properties: Record<string, object>) => ({
+  type: "object",
+  additionalProperties: false,
+  required: ["items"],
+  properties: {
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: Object.keys(properties),
+        properties,
+      },
+    },
+  },
+});
+export const SOLVER_SCHEMA = listOf({
+  unit: text,
+  q: { type: "integer" },
+  answer: { type: "integer" },
+  written: { type: "array", items: text },
+  reason: text,
+  alsoRight: text,
+  withoutText: text,
+  awkward: text,
+});
+
+/* ───────────── 답을 보고 검수하기 ───────────── */
+
+export const reviewPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
+  [
+    `당신은 영어 시험의 마지막 검수자입니다. 아래는 한국 ${units[0].slot.grade} 학생용 독해 문항과 정답 · 해설입니다. 학생에게 나가면 안 되는 것만 찾습니다. 파일이나 명령은 쓰지 말고 글만 읽고 답하세요.`,
+    `기준 — ${GRADE_NOTE[units[0].slot.grade]}`,
+    "보는 것:",
+    "- fact: 글이 사실로 말하는 것(claims 와 글 전체)이 틀렸거나 지어낸 연구 · 통계 · 실존 인물이 있다.",
+    "- explanation: 해설이나 오답의 까닭이 글과 다르거나 틀린 문법 설명이다.",
+    "- translation: 해석이나 낱말 뜻이 틀려 학생이 다르게 알게 된다. 의역은 잘못이 아니다.",
+    "- open: 서술형에서 조건을 다 지킨 다른 답이 있는데 인정 답에 없다. 그 답을 적는다.",
+    "- english: 틀린 문법이나 원어민이 쓰지 않는 말.",
+    "- level: 글이나 문항이 위 학년보다 뚜렷이 어렵거나 난이도(하 · 중 · 상)가 한 단계 넘게 어긋난다.",
+    "- known: 유명한 시험 지문이나 널리 알려진 글을 옮긴 것으로 보인다.",
+    "- sense: 글이 앞뒤가 안 맞거나 학생에게 알맞지 않다.",
+    "찾은 것마다 unit · q(글에 대한 것이면 0) · kind · problem(무엇이 왜 틀렸나, 한국어) · fix(어떻게 고치나)를 적습니다. «더 좋게 할 수 있다»는 적지 않습니다. 없으면 빈 배열입니다.",
+    "",
+    ...units.flatMap(({ slot, draft }) => {
+      const shown = showUnit(slot, draft);
+      return [
+        ...sheets([{ slot, draft }]),
+        ...shown.questions.map(({ q, answer, answerText }) => {
+          const { open, explanation, distractors } = draft.questions.find(
+            (one) => one.q === q,
+          )!;
+          const { level } = slot.questions.find((one) => one.q === q)!;
+          return [
+            `[문항 ${q} · 난이도 ${LEVEL_KO[level]}] 정답: ${answer || ""} ${answerText}`,
+            ...(open
+              ? [`인정 답: ${JSON.stringify(open.accepted)}`]
+              : distractors.map(
+                  ({ n, text: choice, why }) =>
+                    `- ${choice ?? `글 속 표시 ${n}`}: ${why}`,
+                )),
+            `해설: ${explanation}`,
+          ].join("\n");
+        }),
+        `해석: ${draft.translation.map(({ en, ko }) => `${en} → ${ko}`).join("\n")}`,
+        `낱말: ${draft.glossary.map(({ word, ko }) => `${word} ${ko}`).join(" · ")}`,
+        `claims: ${draft.claims.join(" / ") || "없음"}`,
+        "",
+      ];
+    }),
+  ].join("\n");
+export const REVIEW_KINDS = {
+  fact: "사실",
+  explanation: "해설",
+  translation: "해석",
+  open: "서술형의 다른 답",
+  english: "영어",
+  level: "난이도",
+  known: "알려진 글",
+  sense: "글의 뜻",
+} as const;
+export const REVIEW_SCHEMA = listOf({
+  unit: text,
+  q: { type: "integer" },
+  kind: { type: "string", enum: Object.keys(REVIEW_KINDS) },
+  problem: text,
+  fix: text,
+});
