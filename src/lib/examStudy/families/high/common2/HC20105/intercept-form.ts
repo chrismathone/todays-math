@@ -17,16 +17,16 @@ type Args = [a: number, b: number, t: number, ask: number];
 const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
 
 /** `\dfrac{v}{d}` 의 글(분모가 음수면 앞에 −, 분모가 ±1 이면 분수 없이) */
-function over(v: string, d: number): string {
+export function over(v: string, d: number): string {
   const sign = d < 0 ? "-" : "";
   return Math.abs(d) === 1 ? `${sign}${v}` : `${sign}\\dfrac{${v}}{${Math.abs(d)}}`;
 }
 /** 절편형 `\dfrac{x}{a}+\dfrac{y}{b}=1` 의 글 */
-function form(a: number, b: number): string {
+export function form(a: number, b: number): string {
   const fy = over("y", b);
   return `${over("x", a)}${fy.startsWith("-") ? fy : `+${fy}`}=1`;
 }
-const answerOf = (...[a, b, t, ask]: Args) =>
+export const answerOf = (...[a, b, t, ask]: Args) =>
   ask === 0 ? b * (1 - t / a) : a * (1 - t / b);
 /** 오답마다 값 · 까닭 · 그 잘못을 다른 길로 따라간 값 */
 function slips(...[a, b, t, ask]: Args) {
@@ -94,7 +94,8 @@ const distinct = (...args: Args) => {
     (s) => denOf(s.v) <= 6 && !seen.some((v) => close(v, s.v)) && seen.push(s.v),
   );
 };
-const keyOf = (...[a, b, t, ask]: Args) => {
+/** 5-11 도 이 열쇠를 함께 쓴다 — 두 절편과 구할 점이 같으면 «절편을 거꾸로 구하는» 판단만 더한 같은 계산이다. */
+export const keyOf = (...[a, b, t, ask]: Args) => {
   const k = answerOf(a, b, t, ask);
   const p = ask === 0 ? [t, k] : [k, t];
   return `D:${planeKey(

@@ -511,6 +511,30 @@ function gapTo([l, t, r, d]: readonly number[], a: Pt, b: Pt): number {
   }
   return best;
 }
+/**
+ * 그림에서 이름 붙은 점들의 좌표를 읽는다(검산 쪽 — 발문에 좌표가 없는 유형). 이름표는 점의 자리에 놓이고, 좌표는 그 자리의
+ * 점선이 닿는 축의 수(`marks`)로 읽는다. 좌표를 읽을 수 있는 점의 수가 이름의 수와 다르면 던진다.
+ */
+export function readNamed(
+  g: { marks: readonly (readonly number[])[] },
+  raw: unknown,
+  names: readonly string[],
+): Pt[] {
+  const labels = (raw as { labels?: { text: string; at: readonly number[] }[] } | null)?.labels ?? [];
+  if (g.marks.length !== names.length)
+    throw Error(`그림에서 좌표를 읽을 수 있는 점이 ${names.length}개가 아닙니다.`);
+  return names.map((name) => {
+    const l = labels.find((x) => x.text === name);
+    const m = l && g.marks.find(([x, y]) => close(x!, l.at[0]!) && close(y!, l.at[1]!));
+    if (!m) throw Error(`그림에서 점 ${name} 의 좌표를 읽을 수 없습니다.`);
+    return [m[0]!, m[1]!];
+  });
+}
+/** 해설의 첫 문장: 그림에서 읽은 점들의 좌표 */
+export const readText = (pts: readonly { at: Pt; name: string }[]) =>
+  `그림에서 ${["", "", "두", "세", "네"][pts.length]} 점의 좌표는 ${pts
+    .map((p) => `$${P(p.name)}(${ft(p.at[0])}, ${ft(p.at[1])})$`)
+    .join(", ")}이다.`;
 /** `figure` 와 같은 것을 검산 쪽에서 다시 적는다(`withGraph` 의 `Drawn`) */
 export function drawnOf(opt: FigureOpt) {
   const { dashed } = inked(opt, guides(opt));

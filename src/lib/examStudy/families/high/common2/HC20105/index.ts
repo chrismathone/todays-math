@@ -10,11 +10,17 @@ import { axesArea } from "./axes-area";
 import { axisLine } from "./axis-line";
 import { collinearOne } from "./collinear-one";
 import { collinearSum } from "./collinear-sum";
+import { divisionSlope } from "./division-slope";
+import { interceptCenter } from "./intercept-center";
 import { interceptForm } from "./intercept-form";
+import { interceptSum } from "./intercept-sum";
 import { guarded } from "./kit";
 import { letterAxisLine } from "./letter-axis-line";
 import { pointSlope } from "./point-slope";
 import { signQuadrant } from "./sign-quadrant";
+import { signSwap } from "./sign-swap";
+import { centerBisect } from "./center-bisect";
+import { twoRect } from "./two-rect";
 import { twoPoints } from "./two-points";
 import { twoPointsGeneral } from "./two-points-general";
 import { vertexBisect } from "./vertex-bisect";
@@ -33,5 +39,11 @@ export const lesson: HighLessonSpecs = {
     vertexBisect,
     letterAxisLine,
     collinearSum,
+    divisionSlope,
+    interceptCenter,
+    interceptSum,
+    signSwap,
+    centerBisect,
+    twoRect,
   ].map(guarded),
 };
