@@ -21,7 +21,7 @@
  * 12 넘게 떨어지지 않게 한다.
  */
 import { aim, remark, retext, seat } from "../more";
-import { P, p, sgn } from "../mp";
+import { P, sgn, wrap } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { C, L, mult, value } from "./linear";
@@ -42,6 +42,12 @@ const choose = (vs: readonly number[], k: number): number[][] =>
   k === 0 ? [[]] : vs.flatMap((v, i) => choose(vs.slice(i + 1), k - 1).map((rest) => [v, ...rest]));
 /** 0이 아닌 정수의 양의 약수 */
 const divisorsOf = (v: number) => span(1, Math.abs(v)).filter((d) => v % d === 0);
+/** 수 묶음을 최대공약수로 나눈 꼴(x를 kx로 바꾼 짝을 한 열쇠로) */
+const unitKey = (vs: readonly number[]) => {
+  const g = vs.reduce((x, y) => gcdOf(x, y), 0) || 1;
+  return vs.map((v) => v / g).join(",");
+};
+const gcdOf = (x: number, y: number): number => (y ? gcdOf(y, x % y) : Math.abs(x));
 
 /**
  * 수 보기 다섯(정답과 오답 넷)이 서로 다르고, 저마다 가장 가까운 다른 보기에서 12 넘게 떨어지지 않는가
@@ -57,28 +63,9 @@ const close = (answer: number, wrongs: readonly number[]) => {
 const own = (item: HighCase, wrong: Wrong[], args: readonly unknown[]): HighCase =>
   aim({ ...item, wrong }, seat(args));
 
-/* ── undo-a-multiplier ── */
-function undoWrongs(a: number, c: number, g: string, r: number): Wrong[] {
-  const G = value(p(g), r);
-  const f = r ** 3 + a * r + c;
-  const ra = P.v("a").times(r).tex;
-  const all: [number, string][] = [
-    [(f + r ** 3 + c) / r, `$f(${r})=${f}$에서 $a$가 든 항만 남길 때 이항한 수의 부호를 바꾸지 않아 $${ra}=${f + r ** 3 + c}$로 놓았다.`],
-    [(G * f - r ** 3 - c) / r, `곱한 식의 값 $${G}$로 나누지 않고 $f(${r})=${G * f}$로 보았다.`],
-    [(f - r ** 3 + c) / r, `$f(${r})$를 계산할 때 상수항의 부호를 반대로 써서 $${ra}=${f - r ** 3 + c}$로 놓았다.`],
-    [(f - 3 * r - c) / r, `$x^3$에 $${r}$를 대입할 때 세제곱 대신 $3$을 곱하였다.`],
-    [f, `$f(${r})$의 값 $${f}$를 그대로 $a$의 값으로 답했다.`],
-  ];
-  const seen = new Set([a]);
-  const out: Wrong[] = [];
-  for (const [v, why] of all) {
-    if (!Number.isInteger(v) || seen.has(v)) continue;
-    seen.add(v);
-    out.push([v, why]);
-    if (out.length === 4) break;
-  }
-  return out;
-}
+/* ── factors-hidden-in-a-shift-rule ── */
+/** 두 값이 세 인수의 값 s, s+1, s+2를 사이에 두고 양쪽에 있는가(한쪽이면 등식에 차례로 대입하여 답이 나온다) */
+const apart = (s: number, u: number, v: number) => (u < s && v > s + 2) || (v < s && u > s + 2);
 
 /* ── remainders-on-a-line ── */
 function lineWrongs(k: number, rs: readonly number[], m: number, b: number, v: number): Wrong[] {
@@ -159,52 +146,46 @@ function oneSplit(rs: readonly number[], mine: readonly number[]) {
 }
 
 /* ── which-remainder-is-possible ── */
-const POSSIBLE = (o: number, A: number, size: number) =>
-  `$${o}${sgn(-A)}=${o - A}$${iOf(o - A)} $${size}$의 배수가 아닌데 될 수 있다고 보았다.`;
+/**
+ * 실제 잘못 넷으로 고른 보기(총괄 2026-12-24 재검토 — «배수가 아닌데 될 수 있다고 보았다»는 왜 그 보기인지 말하지
+ * 않는다). 정답 둘레 12 안에서 바른 조건(두 나머지의 차가 |b-a|의 배수)에 맞지 않는 수마다 그 수가 나오는 잘못을
+ * 붙인다. 앞의 두 잘못(나머지를 더함 · 묻는 값 자체를 배수로 봄)을 하나 이상씩 둔다.
+ */
+function possibleWrongs(a: number, A: number, b: number, out: number): Wrong[] {
+  const size = Math.abs(b - a);
+  const sum = Math.abs(a + b);
+  const kinds: [string, Wrong][] = [];
+  for (const o of span(out - 12, out + 12).sort((x, y) => Math.abs(x - out) - Math.abs(y - out) || x - y)) {
+    if (o === out || (o - A) % size === 0) continue;
+    if ((o + A) % size === 0)
+      kinds.push([
+        "add",
+        [o, `$f(x)${sgn(-A)}$ 대신 나머지를 더한 $f(x)${sgn(A)}$가 $${L(a)}$로 나누어떨어진다고 보아 $${o}${sgn(A)}=${o + A}$${iOf(o + A)} $${size}$의 배수라고 보았다.`],
+      ]);
+    else if (o % size === 0)
+      kinds.push(["self", [o, `나머지 $${A}$를 빼지 않고 $f(${b})$의 값 $${o}$ 자체가 $${size}$의 배수이면 된다고 보았다.`]]);
+    else if (sum >= 2 && sum !== size && (o - A) % sum === 0)
+      kinds.push([
+        "sum",
+        [o, `두 값의 차 대신 합 $${a}+${wrap(b)}=${a + b}$를 써서 $${o}${sgn(-A)}=${o - A}$${iOf(o - A)} $${sum}$의 배수라고 보았다.`],
+      ]);
+    else if (o !== A && size % (o - A) === 0)
+      kinds.push(["part", [o, `$${o}${sgn(-A)}=${o - A}$${iOf(o - A)} $${size}$의 배수가 아니라 약수이면 된다고 보았다.`]]);
+  }
+  // 잘못마다 정답에 가까운 것부터 하나씩 돌려 여덟까지 고른다(`own`이 넷을 골라 정답 자리를 돌린다).
+  const out4: Wrong[] = [];
+  for (let round = 0; out4.length < 8 && round < 6; round++)
+    for (const k of ["add", "self", "sum", "part"]) {
+      const of = kinds.filter(([kk]) => kk === k);
+      if (of[round] && out4.length < 8) out4.push(of[round][1]);
+    }
+  return out4;
+}
 
 export const x09: HighExpansion = {
   lesson: "HC10109",
   more: josaBranches({
     /* ── 기본 ── */
-    "which-linear-factor": more<[number, number, number, number[]]>({
-      domain: "인수 x-r에서 r은 ±1~3, 남은 이차식 x²+bx+c에서 b는 -4~4, c는 ±1~6, 보기는 상수항의 약수에서 나온 일차식 셋과 x+r",
-      when: "남은 이차식은 정수인 근이 없다(답이 하나). 다른 보기는 상수항의 약수이지만 대입한 값이 0이 아니다.",
-      branch: "대입하는 값이 양수 / 음수",
-      load: "삼차식의 계수의 절댓값 30 이하",
-      each: () =>
-        spread(
-          grid(nonzero(3), span(-4, 4), nonzero(6)).flatMap(([r, b, c]): [number, number, number, number[]][] => {
-            const disc = b * b - 4 * c;
-            if (disc >= 0 && Number.isInteger(Math.sqrt(disc))) return [];
-            const F = C(1, -r).times(C(1, b, c));
-            if ([3, 2, 1, 0].some((e) => Math.abs(F.at("x", e).n) > 30)) return [];
-            const d = -r * c;
-            const ks = divisorsOf(d)
-              .flatMap((e) => [e, -e])
-              .filter((k) => k !== r && k !== -r);
-            if (ks.length < 3) return [];
-            return [[r, b, c, [-r, ...ks.slice(0, 3)]]];
-          }),
-          "which-linear-factor",
-        ),
-      count: 5,
-      // x를 -x로 바꾸거나 평행이동한 식은 같은 계산이다 — 남은 이차식의 판별식과 |2r+b|가 함께 같다.
-      twin: (r, b, c) => `${b * b - 4 * c}|${Math.abs(2 * r + b)}`,
-      // «o을 대입한 값이 0이 아닌데 인수로 보았다»는 조사가 수에 맞지 않고 왜 그 보기를 골랐는지 말하지 않는다.
-      patch: (item, r, b, c, others) => {
-        const F = C(1, -r).times(C(1, b, c));
-        const d = F.at("x", 0).n;
-        return {
-          ...item,
-          wrong: others.map((o): Wrong => [
-            L(o),
-            o === -r
-              ? "대입하는 값의 부호를 반대로 보았다."
-              : `$f(${o})=${value(F, o)}$이므로 $0$이 아닌데, 상수항 $${d}$의 약수에서 나온 일차식이라 인수로 보았다.`,
-          ]),
-        };
-      },
-    }),
     "which-value-is-the-remainder": more<[number, number]>({
       domain: "나누는 식 ax+b에서 a는 2~7, b는 ±1~9(a와 서로소)",
       when: "|b|≠a, b²≠a(오답의 함숫값끼리 겹치지 않는다).",
@@ -289,8 +270,15 @@ export const x09: HighExpansion = {
         out = remark(out, 0, 2, "나머지의 차수가 나누는 식의 차수보다 낮으므로 나머지가 상수임을 먼저 밝혀 써도 된다.");
         out = remark(out, 0, 3, `나눗셈의 식을 $f(x)=(${L(r)})Q(x)-R$로 써서 나머지의 부호를 반대로 보았다.`);
         out = remark(out, 1, 1, `$x=${r}$${eulOf(r)} 대입하였으나 항등식이라 대입할 수 있음을 밝히지 않았다.`);
-        out = remark(out, 3, 1, `주어진 식에 $x=${r}$${eulOf(r)} 대입하는 식을 세웠으나 값을 끝까지 계산하지 못하였다.`);
-        out = remark(out, 3, 2, `주어진 식을 $${L(r)}$로 직접 나누어 나머지를 구해도 된다.`);
+        // 발문이 «이를 이용하여»를 요구하므로 직접 나누어 구한 답안은 이 기준의 점수를 받지 못하고 답의 점수만 받는다
+        // (총괄 2026-12-24 재검토).
+        out = remark(
+          out,
+          3,
+          1,
+          `주어진 식에 $x=${r}$${eulOf(r)} 대입하는 식을 세웠으나 값을 끝까지 계산하지 못하였다. 앞에서 보인 사실을 쓰지 않고 주어진 식을 $${L(r)}$로 직접 나누어 나머지를 구한 답안은 이 기준의 점수를 주지 않고 답의 점수만 준다.`,
+        );
+        out = remark(out, 3, 2, `주어진 식을 $f(x)$로 보고 앞에서 보인 대로 $f(${r})$를 계산하면 되므로, 항을 묶어 $f(${r})$를 계산해도 된다.`);
         return remark(out, 3, 3, `$x^3$에 $${r}$${eulOf(r)} 대입할 때 세제곱 대신 $3$을 곱하였다.`);
       },
     }),
@@ -313,9 +301,11 @@ export const x09: HighExpansion = {
         ),
       count: 5,
       // x를 -x로 바꾼 짝은 (a, c, r, s)의 부호가 함께 바뀐다. 식이 같고 묻는 값 하나만 다른 것도 같은 문항이다.
+      // 상수항과 나머지만 함께 바꾼 것은 a를 구하는 식(r²a=…)이 같다(총괄 2026-12-24 재검토 — 공개 21번과 «4a=-12»).
       twin: (a, b, c, r, s) => [
         least(`${a}|${b}|${c}|${r}`, `${-a}|${b}|${-c}|${-r}`),
         least(`${a}|${b}|${c}|s${s}`, `${-a}|${b}|${-c}|s${-s}`),
+        least(`a:${a}|${b}|${r}`, `a:${-a}|${b}|${-r}`),
       ],
       patch: (item, a, _b, _c, r, s) => {
         let out = remark(item, 0, 1, `나머지가 함숫값과 같음을 썼으나 대입할 값 $x=${r}$${eulOf(r)} 밝히지 않았다.`);
@@ -331,28 +321,6 @@ export const x09: HighExpansion = {
       },
     }),
     /* ── 응용 ── */
-    "undo-a-multiplier": more<[number, number, string, number, number]>({
-      domain: "a는 ±1~6, 상수항 c는 ±1~6, 곱한 식은 아홉, 대입하는 값 r은 ±1~3",
-      when: "곱한 식의 값의 절댓값이 2 이상이다(1이면 «곱한 식으로 나누지 않음»이 정답과 같다). 오답 넷이 모두 정수이다.",
-      branch: "대입하는 값이 양수 / 음수",
-      load: "나머지의 절댓값 80 이하",
-      each: () =>
-        spread(
-          grid(nonzero(6), nonzero(6), ["x^2+1", "x+3", "2x-1", "x^2-6", "x^2+2", "x+4", "3x-2", "x^2+x", "x-5"], nonzero(3), [0])
-            .filter(([a, c, g, r]) => {
-              const G = value(p(g), r);
-              const f = r ** 3 + a * r + c;
-              return Math.abs(G) >= 2 && Math.abs(G * f) <= 80 && G * f !== 0;
-            }),
-          "undo-a-multiplier",
-        ),
-      test: (a, c, g, r) => !close(a, undoWrongs(a, c, g, r).map(([v]) => Number(v))) && "오답이 넷이 아니거나 동떨어짐",
-      count: 5,
-      // x를 -x로 바꾼 짝은 c와 r의 부호가 함께 바뀐다. 곱한 식은 그 값만 답에 닿는다.
-      twin: (a, c, _g, r) => least(`${a}|${c}|${r}`, `${a}|${-c}|${-r}`),
-      // 공개 판의 «이항할 때 부호를 바꾸지 않았다»(값 -a)와 «일차방정식을 잘못 풀었다»(a+1)는 그 값이 나오는 잘못이 아니다.
-      patch: (item, a, c, g, r) => own(item, undoWrongs(a, c, g, r), [a, c, g, r]),
-    }),
     "remainder-at-the-opposite-number": more<[number, number, number, number, number]>({
       domain: "x⁴의 계수 k는 ±2 · ±3, x²의 계수 b는 ±2~5, 상수항 c는 ±1~5, 대입하는 값 r은 ±1 · ±2, 주어진 나머지는 짝수 차수 항의 값에서 ±1~8",
       when: "구하는 나머지와 주어진 나머지가 0이 아니다. 계수가 ±1이면 «1x⁴»로 찍혀 뺀다.",
@@ -406,24 +374,47 @@ export const x09: HighExpansion = {
       count: 5,
       // 답은 b와 c-R로만 정해진다. x를 -x로 바꾼 짝은 b의 부호만 바뀐다.
       twin: (b, c, R) => `${Math.abs(b)}|${c - R}`,
+      // 총괄 2026-12-24 재검토: «a≠b이므로 a-b≠0»을 채점하는 기준이 없었다 — 그 줄(채점하지 않는 줄)을 기준 2에
+      // 붙인다. 기준 1의 다른 풀이(f(x)-R=(x-a)(x-b))를 기준 2 · 3에도 같은 길로 잇는다.
       patch: (item, b, c, R) => {
-        let out = remark(item, 0, 1, "두 나머지가 $f(a)$, $f(b)$와 같음을 썼으나 $a$, $b$에 대한 식으로 정리하지 않았다.");
+        const fr = `$f(x)${sgn(-R)}=(x-a)(x-b)$`;
+        const [l1, l2] = [item.steps[1], item.steps[2]];
+        if (typeof l1 === "string" || typeof l2 !== "string") throw Error("two-divisors-same-remainder 풀이의 꼴이 다릅니다.");
+        // 풀이는 다섯 줄 이상이어야 한다(adapter) — «a-b≠0»까지를 기준 2에 붙이고 «따라서 …»는 따로 둔다.
+        const cut = l2.indexOf(" 따라서 ");
+        if (cut < 0) throw Error("two-divisors-same-remainder 풀이의 꼴이 다릅니다.");
+        let out: HighCase = {
+          ...item,
+          steps: [
+            item.steps[0],
+            [`${l1[0]} ${l2.slice(0, cut)}`, l1[1], l1[2], l1[3]],
+            l2.slice(cut + 1),
+            ...item.steps.slice(3),
+          ],
+        };
+        out = remark(out, 0, 1, "두 나머지가 $f(a)$, $f(b)$와 같음을 썼으나 $a$, $b$에 대한 식으로 정리하지 않았다.");
         // 공개 판의 대안은 나머지를 괄호로 묶어 «f(x)-(5)»가 된다. 늘린 문항은 «f(x)-5» · «f(x)+5»로 쓴다.
         out = remark(
           out,
           0,
           2,
-          `$f(x)${sgn(-R)}$${iOf(R)} $x-a$와 $x-b$로 나누어떨어짐을 이용해도 된다.`,
+          `$f(x)${sgn(-R)}$${iOf(R)} $x-a$와 $x-b$로 나누어떨어지므로 ${fr}로 놓아도 된다.`,
         );
-        out = remark(out, 1, 1, "두 식을 변끼리 빼었으나 좌변을 인수분해하지 못하였다.");
+        out = remark(
+          out,
+          1,
+          1,
+          "두 식을 변끼리 빼어 인수분해하였으나 $a\\neq b$에서 $a-b\\neq 0$임을 밝히지 않고 $a+b$를 구하였다.",
+        );
         // 공개 판의 대안(«이차방정식의 두 근»)은 근과 계수의 관계 — 뒤 차시의 도구다.
         out = remark(
           out,
           1,
           2,
-          `두 식을 $a^2${sgn(b)}a=${R - c}$, $b^2${sgn(b)}b=${R - c}$로 정리한 뒤 변끼리 빼어도 된다.`,
+          `${fr}의 우변을 전개하여 $x$의 계수를 견주면 $-(a+b)=${b}$이므로 $a+b=${-b}$로 구해도 된다.`,
         );
         out = remark(out, 3, 1, "$b$를 $a$로 나타내어 $ab$를 $a$의 식으로 고쳤으나 값을 구하지 못하였다.");
+        out = remark(out, 3, 2, `${fr}의 상수항을 견주면 $ab=${c - R}$로 구해도 된다.`);
         return remark(
           out,
           3,
@@ -540,10 +531,13 @@ export const x09: HighExpansion = {
           "substitute-into-itself",
         ),
       count: 5,
-      // 같은 c, r, 나머지에서 다른 답 하나를 고른 것은 같은 문항이다.
+      // 같은 c, r, 나머지에서 다른 답 하나를 고른 것은 같은 문항이다. 식과 나누는 식이 같고 나머지만 다른 것, 두 답이
+      // 같은 것도 같은 계산이다(총괄 2026-12-24 재검토 — 124 · 128 · 공개 88은 식과 나누는 식이 같고, 125 · 128은
+      // «a²-3a-10=0»과 답이 같다).
       twin: (c, r, a) => {
-        const T = a * r + r * r + c;
-        return `${c}|${r}|${T * T + a * T + c}`;
+        const m = r * r + c;
+        const other = (-(2 * r + 1) * m) / 2 - a;
+        return [`${c}|${r}`, `a:${sorted([a, other])}`];
       },
       patch: (item, c, r, a) => {
         const m = r * r + c;
@@ -570,7 +564,7 @@ export const x09: HighExpansion = {
         spread(
           grid(nonzero(3), choose(span(-3, 3), 2), span(-3, 3))
             .filter(([r, [s, t], h]) => {
-              if (r === s || r === t || h === r) return false;
+              if (r === s || r === t || h === r || (h === 0 && (s === 0 || t === 0))) return false;
               const front = (r - s) * (r - t);
               const K = -front * (r - h);
               const F = C(1, -s).times(C(1, -t)).times(C(1, -h)).plus(K);
@@ -583,32 +577,53 @@ export const x09: HighExpansion = {
       // 평행이동 · x를 -x로 바꾼 짝은 같은 계산이다 — 인수의 값 r에서 잰 거리로 견준다.
       twin: (r, s, t, h) =>
         least(`${sorted([s - r, t - r])}|${h - r}`, `${neg([s - r, t - r])}|${r - h}`),
-      patch: (item) => {
-        let out = remark(
-          item,
+      // 총괄 2026-12-24 재검토: 기준 1이 허용하는 «a, b, c의 연립방정식» 풀이를 기준 2 · 3에서도 같은 길로 잇고,
+      // 같은 일차식이 두 번 곱해지면 거듭제곱으로 쓴다(«x(x+2)(x+2)» → «x(x+2)^2»).
+      patch: (item, r, s, t, h) => {
+        const K = -(r - s) * (r - t) * (r - h);
+        const F = C(1, -s).times(C(1, -t)).times(C(1, -h)).plus(K);
+        const [a, b, c] = [2, 1, 0].map((e) => F.at("x", e).n);
+        let out = retext(item, /\(([^()]+)\)\(\1\)/g, "($1)^2");
+        out = remark(
+          out,
           0,
           1,
           "나머지를 뺀 식이 두 일차식을 인수로 가짐을 썼으나 $f(x)$를 곱의 꼴로 놓지 못하였다.",
         );
+        out = remark(
+          out,
+          0,
+          2,
+          `세 조건 $f(${s})=${K}$, $f(${t})=${K}$, $f(${r})=0$을 $a$, $b$, $c$에 대한 연립방정식으로 세워도 된다.`,
+        );
         out = remark(out, 2, 1, "$f(x)$가 나누어떨어지는 조건을 $k$에 대한 식으로 나타내었으나 $k$의 값을 구하지 못하였다.");
-        return remark(out, 3, 1, "구한 $k$의 값을 넣었으나 전개하여 정리하지 못하였다.");
+        out = remark(
+          out,
+          2,
+          2,
+          `연립방정식에서 $f(${s})=${K}$와 $f(${t})=${K}$를 변끼리 빼어 $a$, $b$ 사이의 관계를 얻고, $f(${r})=0$과 함께 미지수를 줄여도 된다.`,
+        );
+        out = remark(out, 3, 1, "구한 $k$의 값을 넣었으나 전개하여 정리하지 못하였다.");
+        return remark(out, 3, 2, `연립방정식을 끝까지 풀어 $a=${a}$, $b=${b}$, $c=${c}$를 바로 구해도 된다.`);
       },
     }),
     /* ── 심화중 ── */
     "which-remainder-is-possible": more<[number, number, number, number, number[]]>({
-      domain: "처음 값 a는 -3~4, 두 값의 차 d는 ±5~9, 처음 나머지 A는 ±1~9, 답은 A+md(m은 ±1 · ±2), 보기는 답을 품은 이어진 정수 다섯",
-      when: "|d|≥5이면 이어진 정수 다섯 가운데 A와 차가 d의 배수인 것은 답 하나뿐이다.",
+      domain: "처음 값 a는 -3~4, 두 값의 차 d는 ±5~9, 처음 나머지 A는 ±1~9, 답은 A+md(m은 ±1 · ±2), 보기는 정답 둘레 12 안에서 실제 잘못이 낳는 수",
+      when: "보기마다 바른 조건(두 나머지의 차가 |d|의 배수)에 맞는 것은 답 하나뿐이다. 잘못의 보기가 넷 이상이고, 나머지를 더한 잘못과 묻는 값 자체를 배수로 본 잘못이 함께 있다.",
       branch: "나누는 두 식이 0이 되는 값의 차가 양수 / 음수",
       load: "답의 절댓값 40 이하",
       each: () =>
         spread(
-          grid(span(-3, 4), [-9, -8, -7, -6, -5, 5, 6, 7, 8, 9], nonzero(9), [-2, -1, 1, 2], span(0, 4)).flatMap(
-            ([a, d, A, m, j]): [number, number, number, number, number[]][] => {
+          grid(span(-3, 4), [-9, -8, -7, -6, -5, 5, 6, 7, 8, 9], nonzero(9), [-2, -1, 1, 2]).flatMap(
+            ([a, d, A, m]): [number, number, number, number, number[]][] => {
               const out = A + m * d;
               const b = a + d;
               if (Math.abs(out) > 40 || Math.abs(b) > 12) return [];
-              const others = span(out - j, out - j + 4).filter((o) => o !== out);
-              return [[a, A, b, out, others]];
+              const all = possibleWrongs(a, A, b, out);
+              const why = all.map(([, w]) => w);
+              if (all.length < 4 || !why.some((w) => w.includes("더한")) || !why.some((w) => w.includes("자체가"))) return [];
+              return [[a, A, b, out, all.map(([v]) => Number(v))]];
             },
           ),
           "which-remainder-is-possible",
@@ -616,10 +631,9 @@ export const x09: HighExpansion = {
       count: 5,
       // 두 값의 차와 두 나머지의 차가 같으면 같은 계산이다.
       twin: (a, A, b, out) => `${Math.abs(b - a)}|${out - A}`,
-      patch: (item, a, A, b, _out, others) => ({
-        ...item,
-        wrong: others.map((o): Wrong => [o, POSSIBLE(o, A, Math.abs(b - a))]),
-      }),
+      // 오답은 실제 잘못 넷(나머지를 더함 · 묻는 값 자체를 배수로 봄 · 차 대신 합 · 배수 대신 약수)의 값으로 고르고,
+      // 정답 자리를 조건마다 돌린다(총괄 2026-12-24 재검토 — 이어진 정수 다섯과 «될 수 있다고 보았다»를 걷었다).
+      patch: (item, a, A, b, out) => own(item, possibleWrongs(a, A, b, out), [a, A, b, out]),
     }),
     "values-in-inverse-proportion": more<[number, number[], number]>({
       domain: "세 값은 ±1~4에서 셋, 인수의 곱에 곱한 수는 ±1~3, 묻는 값은 ±1~5",
@@ -638,8 +652,10 @@ export const x09: HighExpansion = {
           "values-in-inverse-proportion",
         ),
       count: 5,
-      // 묻는 값만 다른 것, x를 -x로 바꾼 짝(일정한 값과 세 값의 부호)은 같은 문항이다.
-      twin: (m, rs) => least(`${m}|${rs}`, `${-m}|${neg(rs)}`),
+      // 묻는 값만 다른 것, x를 -x로 바꾼 짝, x를 kx로 바꾼 짝(세 값이 k분의 1배), f를 상수배한 짝(일정한 값이 상수배)은
+      // 같은 문항이다 — 세 값의 꼴(최대공약수로 나누고 부호를 바꾼 것 가운데 앞의 것)로 견준다(총괄 2026-12-24 재검토 —
+      // 149는 공개 108을, 150은 공개 107 · 110을 x를 -x로 바꾸고 상수배한 것이었다).
+      twin: (_m, rs) => least(unitKey(sorted(rs)), unitKey(neg(rs))),
       // 공개 판의 «…, 3과»는 끝 수의 받침을 보지 않는다.
       patch: (item, _m, rs) => {
         const names = rs.map((r) => `$${r}$`).join(", ");
@@ -663,8 +679,9 @@ export const x09: HighExpansion = {
           "divisor-uses-its-own-value",
         ),
       count: 5,
-      // 두 식이 같고 묻는 값만 다른 것은 같은 문항이다.
-      twin: (s, R) => `${s}|${R}`,
+      // 두 식이 같고 묻는 값만 다른 것은 같은 문항이다. 주는 값과 묻는 값이 같고 나머지만 다른 것도 같은 계산이다
+      // (총괄 2026-12-24 재검토 — 144와 공개 105).
+      twin: (s, R, v) => [`${s}|${R}`, `sv:${s}|${v}`],
     }),
     "remainders-swap-the-numbers": more<[number, number]>({
       domain: "두 수 a<b는 ±1~6",
@@ -705,12 +722,29 @@ export const x09: HighExpansion = {
         ),
       count: 5,
       // x를 -x로 바꾼 짝(b, h의 부호)과, 두 일차식의 차례를 바꾼 것(h의 부호)은 같은 최솟값을 같은 계산으로 낸다.
-      twin: (b, c, h) => `${Math.abs(b)}|${c}|${Math.abs(h)}`,
-      patch: (item) => {
-        let out = remark(item, 0, 1, "두 나머지를 $f(k)$, $f(k+h)$ 꼴로 썼으나 $f(k)$를 $k$의 식으로 정리하지 않았다.");
-        out = remark(out, 0, 2, "$f(x)$를 $x-k$로 직접 나누어 나머지를 $k$의 식으로 구해도 된다.");
+      // 상수항만 다른 것은 최솟값이 상수만큼 옮겨질 뿐 k가 같다(총괄 2026-12-24 재검토 — 156 · 158).
+      twin: (b, _c, h) => `${Math.abs(b)}|${Math.abs(h)}`,
+      // 다른 풀이의 «두 일차식»과 «h»를 문항의 식과 수로 쓴다(총괄 2026-12-24 재검토).
+      patch: (item, b, _c, h) => {
+        const H = P.v("k").plus(h).tex;
+        const second = `x-k${sgn(-h)}`;
+        const k = -(h + b) / 2;
+        const axis = b % 2 ? `${b > 0 ? "-" : ""}\\frac{${Math.abs(b)}}{2}` : `${-b / 2}`;
+        let out = remark(item, 0, 1, `두 나머지를 $f(k)$, $f(${H})$로 썼으나 $f(k)$를 $k$의 식으로 정리하지 않았다.`);
+        out = remark(
+          out,
+          0,
+          2,
+          `$f(x)$를 두 일차식 $x-k$, $${second}$로 각각 직접 나누어 두 나머지를 $k$의 식으로 구해도 된다.`,
+        );
         out = remark(out, 2, 1, "두 나머지를 더하였으나 동류항을 정리하지 못하였다.");
-        return remark(out, 3, 1, "$k^2$의 계수 $2$로 묶었으나 완전제곱식을 완성하지 못하였다.");
+        out = remark(out, 3, 1, "$k^2$의 계수 $2$로 묶었으나 완전제곱식을 완성하지 못하였다.");
+        return remark(
+          out,
+          3,
+          2,
+          `두 나머지를 주는 값 $k$와 $${H}$의 가운데가 $f(x)$의 그래프의 축 $x=${axis}$와 같을 때 $S$가 가장 작으므로, $\\frac{k+(${H})}{2}=${axis}$에서 $k=${k}$로 구해도 된다.`,
+        );
       },
     }),
     /* ── 심화상 ── */
@@ -771,23 +805,25 @@ export const x09: HighExpansion = {
       },
     }),
     "factors-hidden-in-a-shift-rule": more<[number, number, number, number]>({
-      domain: "세 인수의 첫 값 s는 -5~3(0 · -3 아님), 삼차항의 계수 c는 ±1~3, 나머지를 주는 값 · 묻는 값은 -4~6",
-      when: "s가 0이나 -3이면 발문에 «(x)»가 찍힌다. 두 값은 세 인수의 값이 아니고 서로 다르다.",
+      domain: "세 인수의 첫 값 s는 -7~5(0 · -3 · 공개한 값 아님), 삼차항의 계수 c는 ±1~3, 나머지를 주는 값 · 묻는 값은 -9~9",
+      when: "s가 0이나 -3이면 발문에 «(x)»가 찍힌다. 나머지를 주는 값과 묻는 값은 세 인수의 값을 사이에 두고 양쪽에 있다 — 한쪽에 있으면 등식에 차례로 대입하여 «삼차식» 조건 없이 답이 나온다(총괄 2026-12-24 재검토 — 189 · 190 · 193).",
       branch: "삼차항의 계수가 양수 / 음수",
-      load: "나머지의 절댓값 120 이하",
+      load: "나머지의 절댓값 150 이하",
       each: () =>
         spread(
-          grid([-5, -4, -2, -1, 1, 2, 3], nonzero(3), span(-4, 6), span(-4, 6)).filter(([s, c, u, v]) => {
+          grid([-7, -6, -5, 3, 4, 5], nonzero(3), span(-9, 9), span(-9, 9)).filter(([s, c, u, v]) => {
             const rs = [s, s + 1, s + 2];
-            if (rs.includes(u) || rs.includes(v) || u === v) return false;
+            if (rs.includes(u) || rs.includes(v) || u === v || !apart(s, u, v)) return false;
             const [R, out] = [c * mult(rs.map((r) => u - r)), c * mult(rs.map((r) => v - r))];
-            return Math.abs(R) <= 120 && Math.abs(out) <= 120;
+            return Math.abs(R) <= 150 && Math.abs(out) <= 150;
           }),
           "factors-hidden-in-a-shift-rule",
         ),
+      test: (s, _c, u, v) => !apart(s, u, v) && "주는 값과 묻는 값이 세 인수의 값의 한쪽에 있음",
       count: 5,
-      // 식이 같고(s, c) 묻는 값만 다른 것, 평행이동한 짝은 같은 문항이다.
-      twin: (s, c, u, v) => [`${s}|${c}`, `${c}|${u - s}|${v - s}`],
+      // 식이 같고(s, c) 묻는 값만 다른 것, 평행이동한 짝은 같은 문항이다. 등식(규칙)은 s로만 정해지므로 규칙마다
+      // 하나만 둔다(공개 136 · 137 · 138 · 140과 등식이 같던 것을 걷었다).
+      twin: (s, c, u, v) => [`${s}|${c}`, `${c}|${u - s}|${v - s}`, `rule:${s}`],
       // 공개 판의 «x=…을 대입하면»은 수의 받침을 보지 않는다.
       patch: (item, s) => {
         const at = (v: number) => `$x=${v}$${eulOf(v)} 대입하면`;
@@ -817,25 +853,6 @@ export const x09: HighExpansion = {
         ...item,
         steps: item.steps.map((l) => (typeof l === "string" ? l.replace(/\+0\$/g, () => "$") : l)),
       }),
-    }),
-    "largest-of-three-remainders": more<[number, number, number]>({
-      domain: "x²의 계수 k는 1~4, 가운데 값 c는 -3~3, 간격 d는 1~3",
-      when: "kd²이 짝수(M이 정수).",
-      branch: "가운데 값이 0 / 0이 아님",
-      load: "M 18 이하",
-      each: () =>
-        spread(
-          grid([1, 2, 3, 4], span(-3, 3), [1, 2, 3]).filter(([k, , d]) => (k * d * d) % 2 === 0),
-          "largest-of-three-remainders",
-        ),
-      // M은 k와 d로만 정해지고, 가운데 값 c를 바꾼 것은 평행이동한 같은 문항이다(총괄 2026-12-24 — 배수 · 부호 ·
-      // 평행이동으로 같아지는 것은 뺀다). 공개한 다섯이 (k, d)로 넷을 쓰고, 부담 조건을 지키며 남는 것이 셋이다.
-      count: 3,
-      twin: (k, _c, d) => `${k}|${d}`,
-      patch: (item) => {
-        const out = remark(item, 0, 1, "세 나머지를 함숫값으로 나타내었으나 $a$, $b$의 식으로 정리하지 않았다.");
-        return remark(out, 2, 1, "세 나머지의 범위를 부등식으로 나타내었으나 더하여 $M$의 범위를 끌어내지 못하였다.");
-      },
     }),
   }),
   extra: x09Extra,

@@ -20,27 +20,34 @@ const sizeOf = (f: (typeof v1)[number]) => (f.paramDomain.kind === "finite" ? f.
  * 37~38에 못 미친다 — 수만 바꾸어 채우지 않았다.
  */
 const HC10109_CELLS = {
-  "기본 객관식": 24,
-  // 새 구조 coefficient-sums-from-two-remainders는 짝수 차수 · 홀수 차수의 두 갈래(더함 · 뺌)라 열이다
-  "기본 단답형": 30,
+  // 총괄 2026-12-24 재검토: which-linear-factor는 발문이 고정이라 묻는 것을 못 바꾸어 늘리지 않고, 새 구조
+  // quotient-value-after-finding-a-factor로 대신한다
+  "기본 객관식": 23,
+  "기본 단답형": 20,
   "기본 서술형": 24,
-  // 공개 유형 product-from-sum-and-difference는 늘리지 않는다(답이 합의 나머지 하나로만 정해진다)
-  "응용 객관식": 23,
-  "응용 단답형": 24,
+  // 공개 유형 product-from-sum-and-difference는 늘리지 않는다(답이 합의 나머지 하나로만 정해진다). undo-a-multiplier는
+  // 새 구조 undo-a-multiplier-then-another-remainder로 대신한다
+  "응용 객관식": 22,
+  // 새 구조 coefficient-sums-from-two-remainders(두 갈래 · 열)와 quadratic-from-a-factor-and-two-remainders가 기본 ·
+  // 심화하에서 옮겨 왔다(총괄 2026-12-24 재검토)
+  "응용 단답형": 38,
   "응용 서술형": 24,
   // 공개 유형 both-remainders-positive는 늘리지 않는다(실제 잘못의 오답 넷을 둘 수 없다)
   "심화하 객관식": 23,
-  // 공개 유형 natural-root-and-integer-coefficient는 상수배한 발문을 빼면 셋만 남는다
+  // 공개 유형 natural-root-and-integer-coefficient는 상수배한 발문을 빼면 셋만 남는다. cubic-through-two-remainders-and-a-factor가
+  // 심화상에서 옮겨 왔다
   "심화하 단답형": 22,
-  "심화하 서술형": 24,
+  // least-remainder-over-all-divisors가 심화중에서 옮겨 왔다
+  "심화하 서술형": 28,
   // 공개 유형 shared-linear-factor는 늘리지 않는다(남는 조건 하나가 변조를 통과했다)
   "심화중 객관식": 19,
   "심화중 단답형": 24,
-  "심화중 서술형": 24,
+  "심화중 서술형": 20,
   "심화상 객관식": 24,
-  "심화상 단답형": 24,
-  // 공개 유형 even-remainders-from-two-remainders는 늘리지 않고, largest-of-three-remainders는 평행이동한 짝을 빼면 셋이다
-  "심화상 서술형": 17,
+  "심화상 단답형": 20,
+  // 공개 유형 even-remainders-from-two-remainders는 늘리지 않고, largest-of-three-remainders는 늘린 것이 모두 공개한 문항을
+  // 평행이동 · 상수배한 것이라 늘리지 않는다 — 간격이 다른 새 구조 largest-of-three-unequal-remainders로 대신한다
+  "심화상 서술형": 18,
 };
 
 /** 새 구조마다 고르는 수. 넷이 아닌 것만 따로 적는다. */
@@ -57,8 +64,8 @@ describe("HC10109 확장 판", () => {
     }
     expect(Object.fromEntries(cells)).toEqual(HC10109_CELLS);
   });
-  it("새 구조는 열일곱이고 저마다 정한 수를 고른다", () => {
-    expect(x09Extra).toHaveLength(17);
+  it("새 구조는 스물이고 저마다 정한 수를 고른다", () => {
+    expect(x09Extra).toHaveLength(20);
     for (const s of x09Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
       expect(f, s.key).toBeDefined();
@@ -114,16 +121,38 @@ describe("HC10109 확장 판", () => {
     same(extra("coefficient-sums-from-two-remainders"), [3, 7, 0], [-6, -14, 0], "coefficient-sums");
     // x를 -x로 바꾸면 두 나머지가 바뀐다
     same(extra("coefficient-sums-from-two-remainders"), [3, 7, 1], [7, 3, 1], "coefficient-sums");
-    // 세 값을 함께 옮긴 짝 · x를 -x로 바꾼 짝 · 간격을 배로 한 짝
-    same(extra("three-remainders-of-equal-size"), [-1, 0, 2], [1, 2, 4], "three-remainders");
-    same(extra("three-remainders-of-equal-size"), [-1, 0, 2], [-2, 0, 1], "three-remainders");
-    same(extra("three-remainders-of-equal-size"), [-1, 0, 2], [-2, 0, 4], "three-remainders");
+    // 세 값과 묻는 값을 함께 옮긴 짝 · x를 -x로 바꾼 짝 · 간격을 배로 한 짝
+    same(extra("three-remainders-of-equal-size"), [-1, 0, 2, 1], [1, 2, 4, 3], "three-remainders");
+    same(extra("three-remainders-of-equal-size"), [-1, 0, 2, 1], [-2, 0, 1, -1], "three-remainders");
+    same(extra("three-remainders-of-equal-size"), [-1, 0, 2, 1], [-2, 0, 4, 2], "three-remainders");
     // 나누는 차례를 바꾼 문항: 옮긴 짝 · 상수배한 짝
     same(extra("divide-in-the-other-order"), [1, 3, 2, 2], [-1, 3, 0, 2], "divide-in-the-other-order");
     same(extra("divide-in-the-other-order"), [1, 3, 2, 2], [1, 6, 2, 4], "divide-in-the-other-order");
-    // 공개 유형: 가운데 값만 다른 것은 평행이동한 같은 문항이다
+    // 간격이 다른 세 나머지: 옮긴 짝 · 좌우를 바꾼 짝 · 간격을 배로 한 짝 · x²의 계수만 다른 짝
+    const gap = extra("largest-of-three-unequal-remainders");
+    same(gap, [2, 0, 1, 2], [2, -3, 1, 2], "largest-of-three-unequal");
+    same(gap, [2, 0, 1, 2], [2, 0, 2, 1], "largest-of-three-unequal");
+    same(gap, [2, 0, 1, 2], [1, 0, 2, 4], "largest-of-three-unequal");
+    same(gap, [2, 0, 1, 2], [3, 1, 1, 2], "largest-of-three-unequal");
+    // 공개 유형: 판단이 같은 짝(가운데 값만 다름 · 상수배)을 늘린 판에서 걷었다
     const more = x09.more as unknown as Record<string, { twin?: Twin }>;
-    same(more["largest-of-three-remainders"].twin, [2, 0, 1], [2, 3, 1], "largest-of-three");
+    expect(more["largest-of-three-remainders"]).toBeUndefined();
+    expect(more["which-linear-factor"]).toBeUndefined();
+    expect(more["undo-a-multiplier"]).toBeUndefined();
+  });
+  it("두 다항식이 서로의 인수를 품는 문항은 묻는 값을 두 등식에 바로 넣어서는 풀리지 않는다(총괄 2026-12-24 재검토)", () => {
+    // (t-a)f(t)=(t-b)g(t), f(t)+g(t)=H(t)의 계수 행렬식은 (t-a)+(t-b)이다. 0이 아니면 바로 넣은 연립으로 끝난다.
+    const rootOf = (s: string) => (s === "x" ? 0 : -Number(s.slice(1)));
+    const f = wide.find((g) => g.high.spec.key === "two-polynomials-sharing-factors")!;
+    for (let v = 0; v < sizeOf(f); v++) {
+      const c = f.generate(0, v).content;
+      const m = c.match(/\$\((x[+-]\d+)\)f\(x\)=\((x[+-]\d+)\)g\(x\)/u);
+      const asked = c.match(/f\(x\)\$를 \$(x(?:[+-]\d+)?)\$(?:으로|로) 나누었을 때의 나머지를 구하고/u);
+      expect(m, `${v} ${c}`).toBeTruthy();
+      expect(asked, `${v} ${c}`).toBeTruthy();
+      const [a, b, t] = [rootOf(m![1]), rootOf(m![2]), rootOf(asked![1])];
+      expect(t - a + (t - b), `${v} ${c}`).toBe(0);
+    }
   });
   it("새 구조의 묻는 값은 발문에 고정된 인수가 0이 되는 값이 아니다(핵심 단계를 건너뛰는 발문)", () => {
     for (const key of ["quadratic-from-a-factor-and-two-remainders", "cubic-through-two-remainders-and-a-factor"]) {
