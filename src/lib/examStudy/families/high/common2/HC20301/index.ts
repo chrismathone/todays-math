@@ -10,8 +10,10 @@ import type { HighLessonSpecs } from "../../spec";
 import { innerValue } from "./innerValue";
 import { pieceValue } from "./pieceValue";
 import { rangeSum } from "./rangeSum";
+import { sameChoice } from "./sameChoice";
+import { sameCoef } from "./sameCoef";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
-  specs: [rangeSum, pieceValue, innerValue],
+  specs: [rangeSum, pieceValue, innerValue, sameChoice, sameCoef],
 };

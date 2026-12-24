@@ -37,6 +37,7 @@ export const rangeSum = spec<A>({
   why: "함숫값이 같은 두 원소가 있으면 치역에는 그 값이 한 번만 들어간다.",
   concepts: [2, 3],
   pre: [FUNC, VALUE],
+  bundle: "치역",
   prompt:
     "정의역이 $X=\\{@\\}$인 함수 $f(x)=@$의 치역의 모든 원소의 합을 구하시오.",
   args: [],
