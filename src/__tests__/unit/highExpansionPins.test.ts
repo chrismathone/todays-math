@@ -39,12 +39,15 @@ import {
 const units = unitsOf(JSON.parse(readItemManifest()) as ItemManifest);
 const EMPTY: X1Pins = { note: "시험", manifests: [], batches: {}, families: {} };
 const X = (lesson: string) => HIGH_EXPANSIONS.find((x) => x.lesson === lesson)!;
-/** 늘린 유형 `keys` 개 · 새 구조 `extras` 개 · 유형마다 문항 `count` 개로 줄인 확장 판 */
+/**
+ * 늘린 유형 `keys` 개 · 새 구조 `extras` 개로 줄인 확장 판. 문항 수는 유형의 것 그대로다 — 줄이면 고르는 상한
+ * (정답 하나에 문항 수의 3분의 1 · 갈래 하나에 절반)이 0 이 되어 고를 수 없다. `count` 는 «문항 수를 바꾸면 멈춘다»에만.
+ */
 const cut = (
   x: HighExpansion,
   keys: number,
   extras: number,
-  count = 2,
+  count = Infinity,
 ): HighExpansion => ({
   ...x,
   more: Object.fromEntries(
@@ -96,7 +99,7 @@ describe("늘린 판 얼리기", () => {
     const pinned = await pinLessons(m0, ["HC10106"], EMPTY, xs);
     const kept = of(JSON.parse(pinned.manifest) as ItemManifest, "HC10106");
     // 앞 차시(HC10105)에 유형을 더하고 문항 수를 늘린다 — 고르는 차례가 바뀐다.
-    const wider = [cut(X("HC10105"), 4, 2, 3), cut(X("HC10106"), 3, 1)];
+    const wider = [cut(X("HC10105"), 4, 2), cut(X("HC10106"), 3, 1)];
     const m1 = await build(pinned.next, wider);
     same(of(m1, "HC10106"), kept);
     expect(manifestFaults(m1)).toEqual([]);
@@ -198,7 +201,8 @@ describe("늘린 판 얼리기", () => {
           if (name !== "__tests__") walk(p);
         } else if (/\.(ts|tsx)$/.test(name) && !p.endsWith("families/high/expansion.ts")) {
           const text = readFileSync(p, "utf8");
-          if (/families\/high\/expansion"|publishedX1\.json/.test(text)) hits.push(p);
+          // 주석에 이름이 나오는 것은 괜찮다. 부르는 것(import · require)만 센다.
+          if (/(?:from\s+|import\(\s*|require\(\s*)["'][^"']*(?:families\/high\/expansion|publishedX1\.json)["']/.test(text)) hits.push(p);
         }
       }
     };
