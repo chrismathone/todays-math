@@ -52,6 +52,7 @@ export function ReadingDevClient({
         student={{ name: "시연 학생" }}
         enabled={["english-listening"]}
         math={false}
+        reading
         preview
         previewPath="/learn/english-reading"
       >
@@ -81,7 +82,6 @@ export function ReadingDevClient({
               source={source}
               weekly={{ source: weekly, href: href(WEEKLY) }}
               taskHref={href}
-              backHref={null}
             />
           )}
         </div>

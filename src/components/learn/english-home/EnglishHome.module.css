@@ -1,0 +1,205 @@
+/* 학생 «오늘 영어» 홈 — 값은 영어듣기 첫 화면(`ListeningHome.module.css`)과 같다. 좌우 여백은 학생 틀이 준다 */
+.page {
+  --home-late: #a15c07;
+  --home-late-bg: #fdf3e2;
+  --home-late-line: #f0d39f;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  color: var(--learn-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.page :where(h1, h2, p, ul) {
+  margin: 0;
+}
+.page :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+.page :where(a, button):focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 3px;
+}
+.wide {
+  display: none;
+}
+
+.todo {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.head h2 {
+  font-size: 18px;
+}
+.count {
+  color: var(--learn-accent-hover);
+  font-weight: 700;
+}
+.meta {
+  color: var(--learn-muted);
+}
+
+/* 단추 — 누르는 것만 손가락 · hover(D-30) */
+button.plain,
+a.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--control-radius, var(--learn-radius-sm));
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button.plain:hover {
+  background: var(--learn-soft-hover);
+}
+.head .plain {
+  margin-left: auto;
+}
+a.go {
+  min-width: 104px;
+  border-color: var(--learn-accent);
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+  font-weight: 700;
+}
+a.go:hover {
+  background: var(--learn-accent-hover);
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+}
+.card,
+.empty,
+.notice {
+  border: 1px solid var(--learn-track, var(--learn-line-soft));
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+}
+.card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px 18px;
+}
+.card[data-tone="late"] {
+  border-color: var(--home-late-line);
+  background: var(--home-late-bg);
+}
+.card .go {
+  margin-top: 8px;
+}
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.due {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.due[data-tone="late"] {
+  color: var(--home-late);
+}
+.due[data-tone="today"] {
+  color: var(--learn-accent-hover);
+}
+.title {
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.empty {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+}
+
+/* 태블릿부터 — 카드는 글 왼쪽 · 단추 오른쪽으로 낮춰 높이를 달력에 준다 */
+@media (min-width: 601px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    padding: 12px 16px;
+  }
+  .card > p {
+    grid-column: 1;
+  }
+  .card .meta {
+    grid-column: 1 / -1;
+  }
+  /* 글이 몇 줄이든 단추는 카드마다 같은 자리 */
+  .card .go {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+@media (min-width: 1200px) {
+  .page {
+    font-size: 17px;
+  }
+  .wide {
+    display: block;
+  }
+  .narrow {
+    display: none;
+  }
+  .head h2 {
+    font-size: 20px;
+  }
+  .cards {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
+  .card .meta {
+    font-size: 15px;
+  }
+}
+/* 1200 ~ 1365 — 카드가 275px 안팎이라 단추를 좁혀 «5일 지남 · 듣기»가 한 줄에 선다 */
+@media (min-width: 1200px) and (max-width: 1365px) {
+  .card .go {
+    min-width: 84px;
+    padding-inline: 12px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

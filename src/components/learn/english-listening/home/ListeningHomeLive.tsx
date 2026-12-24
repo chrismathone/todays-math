@@ -7,8 +7,6 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { listeningStudentListItemSchema } from "@/contracts/englishListeningStudentHttp.contract";
-import { READING_STUDENT_PAGE } from "@/lib/readingTaskRoutes";
-import { useStudentChrome } from "../../StudentChromeContext";
 import { createHttpPracticeSource } from "../practice/httpPracticeSource";
 import { practiceErrorLine, PracticeSourceError } from "../practice/source";
 import { requestListeningData } from "../runtime";
@@ -29,40 +27,45 @@ const plain = async <T,>(run: () => Promise<T>): Promise<T> => {
   }
 };
 
+/** 학생 API 에 붙인 읽기 함수 셋 — 영어 홈(`english-home`)도 같은 것을 쓴다 */
+export function httpListeningHomeLoaders(
+  practice: boolean,
+): ListeningHomeLoaders {
+  const source = practice ? createHttpPracticeSource() : null;
+  return {
+    today: () => plain(async () => (source ? source.today() : null)),
+    calendar: (month) =>
+      plain(async () => (source ? source.calendar(month) : null)),
+    assignments: () =>
+      plain(() =>
+        requestListeningData(
+          "/api/english/learn/listening",
+          z.array(listeningStudentListItemSchema),
+        ),
+      ),
+  };
+}
+
+/** 과제 한 몫 · 배정한 듣기를 여는 주소 */
+export const listeningPortionHref = (homework: string, date: string) =>
+  `/learn/english-listening/practice?${new URLSearchParams({ homework, date })}`;
+export const listeningAssignmentHref = (id: string) =>
+  `/learn/english-listening/${id}`;
+
 export function ListeningHomeLive({
   practice,
-  reading = false,
+  withCalendar,
 }: {
   practice: boolean;
-  /** 지문 과제 스위치(`ENGLISH_READING_TASK`) — 켜져 있으면 그 목록으로 가는 길을 둔다 */
-  reading?: boolean;
+  withCalendar: boolean;
 }) {
-  const { math } = useStudentChrome();
-  const loaders = useMemo<ListeningHomeLoaders>(() => {
-    const source = practice ? createHttpPracticeSource() : null;
-    return {
-      today: () => plain(async () => (source ? source.today() : null)),
-      calendar: (month) =>
-        plain(async () => (source ? source.calendar(month) : null)),
-      assignments: () =>
-        plain(() =>
-          requestListeningData(
-            "/api/english/learn/listening",
-            z.array(listeningStudentListItemSchema),
-          ),
-        ),
-    };
-  }, [practice]);
+  const loaders = useMemo(() => httpListeningHomeLoaders(practice), [practice]);
   return (
     <ListeningHome
       loaders={loaders}
-      portionHref={(homework, date) =>
-        `/learn/english-listening/practice?${new URLSearchParams({ homework, date })}`
-      }
-      assignmentHref={(id) => `/learn/english-listening/${id}`}
-      // 영어만 하는 학생에게는 이 화면이 학습 홈이다
-      homeLink={math === false ? null : "/learn"}
-      readingLink={reading ? READING_STUDENT_PAGE : null}
+      portionHref={listeningPortionHref}
+      assignmentHref={listeningAssignmentHref}
+      withCalendar={withCalendar}
     />
   );
 }

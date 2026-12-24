@@ -47,6 +47,11 @@ describe("학생별 추가 메뉴", () => {
   it.each([
     "/learn/english-listening",
     "/api/english/learn/listening/a/commands",
+    // 영어 홈(2026-12-24) · 지문 과제(2026-12-23) — 학생 메뉴 값은 영어 듣기와 같다
+    "/learn/english",
+    "/learn/english-reading",
+    "/learn/english-reading/weekly",
+    "/api/english/learn/reading/tasks",
   ])("%s 영어 듣기는 별도로 허용했을 때만 열린다", (path) => {
     expect(studentOptionalMenuAllowed(["lectures", "textbook"], path)).toBe(
       false,

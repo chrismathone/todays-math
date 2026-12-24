@@ -106,6 +106,8 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET|HEAD /api/english/learn/listening/practice/media/sets/{id}/audio/{id}",
       "GET|HEAD /api/english/learn/listening/practice/media/exams/{id}/items/{id}/audio",
       "GET|HEAD /api/english/learn/listening/practice/media/sets/{id}/images/**",
+      // 영어 홈(2026-12-24) — 받은 듣기 · 지문 과제를 한눈에. 지문 과제 스위치가 꺼져 있으면 영어듣기로 넘긴다
+      "GET|HEAD /learn/english",
       // 지문 과제(2026-12-23) — 받은 과제의 목록 · 풀이 · 제출. 서버 스위치가 꺼져 있으면 404
       "GET|HEAD /learn/english-reading",
       "GET|HEAD /learn/english-reading/{id}",
