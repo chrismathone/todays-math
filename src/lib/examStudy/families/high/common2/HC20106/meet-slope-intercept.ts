@@ -25,6 +25,7 @@ import {
   lineText,
   meet,
   norm,
+  overlapKeys,
   pick,
   plus,
   pointSlopeText,
@@ -71,10 +72,12 @@ function solve(...[a1, b1, c1, a2, b2, c2, m]: Args) {
       ? -(c1 + kBad * c2) / (b1 + kBad * b2)
       : NaN
     : Q[1] + m * Q[0];
-  // 흔한 실수(총괄 결정 5): 교점 맞바꿈 · k 를 첫째 식에 곱함 · 상수항에 k 를 곱하지 않음
+  // 흔한 실수(총괄 결정 5): 교점 맞바꿈 · 기울기 뒤집음(재검토 2 — 기울기 ±1 이면 답이 같다) · k 를 첫째 식에 곱함 ·
+  // 상수항에 k 를 곱하지 않음
   const yOf = (l: Line | null) => (l && !close(l[1], 0) ? -l[2] / l[1] : NaN);
   const traps = [
     Q[0] - m * Q[1],
+    Q[1] - Q[0] / m,
     yOf(SLIP.kOnFirst(L1, L2, k)),
     yOf(SLIP.kNotOnConst(L1, L2, k)),
   ];
@@ -188,7 +191,7 @@ export const meetSlopeIntercept = spec<Args>({
     },
     same: (...a) => {
       const s = solve(...a)!;
-      return [`qm:${qmKey(s.Q, a[6])}`];
+      return [`qm:${qmKey(s.Q, a[6])}`, ...overlapKeys(2, s.L1, s.L2, s.M)];
     },
     count: 10,
     drop: (...a) => `$${ft(solve(...a)!.miss)}$`,

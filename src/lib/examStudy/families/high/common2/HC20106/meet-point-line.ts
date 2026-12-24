@@ -24,6 +24,7 @@ import {
   lineText,
   meet,
   norm,
+  overlapKeys,
   pick,
   placeKey,
   plus,
@@ -169,7 +170,7 @@ export const meetPointLine = spec<Args>({
     },
     same: (...a) => {
       const s = solve(...a)!;
-      return [`qp:${placeKey([s.Q, s.P], FLIPS)}`];
+      return [`qp:${placeKey([s.Q, s.P], FLIPS)}`, ...overlapKeys(3, s.L1, s.L2, s.M)];
     },
     count: 8,
     drop: (...a) => `$${lineText(solve(...a)!.flipped!)}=0$`,

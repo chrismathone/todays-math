@@ -14,11 +14,13 @@ import { spec, type Wrong } from "../../spec";
 import {
   NORMALS,
   at,
+  close,
   dirKey,
   eliminate,
   ft,
   isInt,
   kLineText,
+  overlapKeys,
   lineText,
   meet,
   pick,
@@ -111,8 +113,9 @@ const hashOf = (a: Args) =>
   Math.abs(a.reduce((s, v, i) => s * 31 + (v + 7) * (i + 3), 17)) % 997;
 /**
  * 보기의 넷(총괄 결정 2 — 첫 묶음 검토 1 · 2): x좌표만 맞는 오답 하나 · y좌표만 맞는 오답 하나와, 상수항의 부호를 한쪽만 바꾼
- * 두 점 · 두 좌표를 맞바꾼 점 가운데 둘. 둘의 짜임(두 점 / 한 점과 맞바꿈 / 다른 한 점과 맞바꿈)과 한 좌표만 맞는 오답을 낸
- * 식(A · B)을 문항마다 달리한다. 정답의 부호를 모두 바꾼 점은 쓰지 않는다(부호만 다른 짝이 하나뿐이 된다).
+ * 두 점 · 두 좌표를 맞바꾼 점 · 남은 한 좌표만 맞는 오답 가운데 둘. 정답의 부호를 모두 바꾼 점은 쓰지 않는다(부호만 다른 짝이
+ * 하나뿐이 된다). 재검토 3: 두 좌표가 각각 다른 보기와 겹치는 보기가 정답 말고도 있어야 한다 — 그런 넷이 없는 직선은 쓰지 않는다.
+ * 맞는 짜임이 여럿이면 조건마다 다른 것을 고른다.
  */
 export function choiceSet(...a: Args): Pick[] | null {
   const { F, A, B } = fixedParts(...a);
@@ -144,34 +147,42 @@ export function choiceSet(...a: Args): Pick[] | null {
     pt: s.swap,
     why: `구한 점 $(${ft(F[0])}, ${ft(F[1])})$의 $x$좌표와 $y$좌표를 맞바꾸어 답했다.`,
   };
-  const pairs = [
-    [X, nX],
-    [X, sw],
-    [nX, sw],
-  ];
   const ok = (p: Pick) => p.pt.every((c) => isInt(c) && Math.abs(c) <= 9);
+  const found: Pick[][] = [];
   for (const x of xs)
     for (const y of ys) {
-      const rest = pairs[Math.floor(h / 2) % 3];
-      const out = [x, y, ...rest];
-      const pts = [F, ...out.map((o) => o.pt)];
-      if (!out.every(ok)) continue;
-      if (pts.some((p, i) => pts.some((r, j) => j > i && samePt(p, r)))) continue;
-      // 짝(부호를 모두 바꾼 점)과 맞바꾼 점을 함께 가진 보기가 정답 하나뿐이면 풀지 않고 고른다.
-      const both = pts.filter(
-        (p) =>
-          pts.some((r) => samePt(r, [-p[0], -p[1]])) &&
-          pts.some((r) => !samePt(r, p) && samePt(r, [p[1], p[0]])),
-      );
-      if (both.length === 1 && samePt(both[0], F)) continue;
-      // 정답과 부호만 다른 보기가 하나뿐이면 그 짝으로 정답을 좁힌다(붙임 3) — 그런 보기는 두 개 이상이거나 없어야 한다.
-      const signed = out.filter(
-        (o) => Math.abs(o.pt[0]) === Math.abs(F[0]) && Math.abs(o.pt[1]) === Math.abs(F[1]),
-      );
-      if (signed.length === 1) continue;
-      return out;
+      // 나머지 둘: 상수항 부호를 한쪽만 바꾼 두 점 · 맞바꾼 점 · 남은 한 좌표만 맞는 오답 가운데
+      const rest = [X, nX, sw, ...xs.filter((o) => o !== x), ...ys.filter((o) => o !== y)];
+      for (let i = 0; i < rest.length; i++)
+        for (let j = i + 1; j < rest.length; j++) {
+          const out = [x, y, rest[i], rest[j]];
+          const pts = [F, ...out.map((o) => o.pt)];
+          if (!out.every(ok)) continue;
+          if (pts.some((p, u) => pts.some((r, v) => v > u && samePt(p, r)))) continue;
+          // 짝(부호를 모두 바꾼 점)과 맞바꾼 점을 함께 가진 보기가 정답 하나뿐이면 풀지 않고 고른다.
+          const both = pts.filter(
+            (p) =>
+              pts.some((r) => samePt(r, [-p[0], -p[1]])) &&
+              pts.some((r) => !samePt(r, p) && samePt(r, [p[1], p[0]])),
+          );
+          if (both.length === 1 && samePt(both[0], F)) continue;
+          // 정답과 부호만 다른 보기가 하나뿐이면 그 짝으로 정답을 좁힌다(붙임 3) — 그런 보기는 두 개 이상이거나 없어야 한다.
+          const signed = out.filter(
+            (o) => Math.abs(o.pt[0]) === Math.abs(F[0]) && Math.abs(o.pt[1]) === Math.abs(F[1]),
+          );
+          if (signed.length === 1) continue;
+          // 재검토 3: x좌표도 y좌표도 다른 보기와 겹치는 보기가 정답 하나뿐이면 풀지 않고 고른다 — 오답 하나 이상도 그래야 한다.
+          const shared = pts.filter(
+            (p) =>
+              pts.some((r) => r !== p && close(r[0], p[0])) &&
+              pts.some((r) => r !== p && close(r[1], p[1])),
+          );
+          if (shared.length < 2) continue;
+          found.push(out);
+        }
     }
-  return null;
+  // 짜임을 문항마다 달리한다(찾은 것 가운데 하나를 조건의 지문으로 고른다).
+  return found.length ? found[h % found.length] : null;
 }
 
 export function bad(...a: Args): string | false {
@@ -239,7 +250,7 @@ export const fixedPoint = spec<Args>({
     same: (...a) => {
       const { A, B } = fixedParts(...a);
       // 항상 지나는 점이 같으면 두 식의 짝이 달라도 같은 점을 지나는 직선의 모임이다(검토 8 — 1 과 44). 6-7 · 6-8 과 함께 돌린다.
-      return [`fp:${dirKey([A, B])}`, `fF:${a[0]},${a[1]}`];
+      return [`fp:${dirKey([A, B])}`, `fF:${a[0]},${a[1]}`, ...overlapKeys(0, A, B)];
     },
     count: 10,
     drop: (...a) => {

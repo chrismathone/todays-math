@@ -11,7 +11,16 @@
 import { eq, res } from "../../check";
 import type { Pt } from "../../plot";
 import { spec, type Marked } from "../../spec";
-import { dirKey, eliminate, ft, kLineText, lineText, scrub, type Line } from "./kit";
+import {
+  dirKey,
+  eliminate,
+  ft,
+  kLineText,
+  lineText,
+  overlapKeys,
+  scrub,
+  type Line,
+} from "./kit";
 import { all, bad, fixedParts, slips, type Args } from "./fixed-point";
 import { lineSum, qmeet, qpt, splitK } from "./read";
 
@@ -42,7 +51,7 @@ export const fixedPointProof = spec<Args>({
     same: (...a) => {
       const { A, B } = fixedParts(...a);
       // 항상 지나는 점이 6-6 과 같으면 비슷한 문항이다(검토 8).
-      return [`fp:${dirKey([A, B])}`, `fF:${a[0]},${a[1]}`];
+      return [`fp:${dirKey([A, B])}`, `fF:${a[0]},${a[1]}`, ...overlapKeys(0, A, B)];
     },
     count: 8,
     drop: (...a) => {
@@ -67,7 +76,7 @@ export const fixedPointProof = spec<Args>({
     const C1: Marked = [
       `주어진 식을 $k$에 대하여 정리하면 $(${tA})+k(${tB})=0$이므로, 실수 $k$의 값에 관계없이 성립하려면 $${tA}=0$, $${tB}=0$이어야 한다.`,
       "$k$에 대하여 정리했으나 두 식 가운데 하나의 항을 틀렸다.",
-      `$k$에 서로 다른 두 값을 넣어 얻은 두 직선의 식을 세워도 된다. 이 풀이는 두 식을 바르게 세우면 이 기준이 만점이다.`,
+      `$k$에 서로 다른 두 값을 넣어 얻은 두 직선의 식을 세워도 된다. 이 풀이는 두 식을 바르게 세우면 이 기준이 만점이고, 두 식 가운데 하나의 항을 틀렸으면 $1$점이다.`,
       `$k$가 곱해진 항을 모을 때 상수항의 부호를 반대로 하여 $${lineText(neg(B))}=0$으로 놓으면 점 $${P(s.kOnly!)}$을 얻는다. 이 답안은 이 기준에서 부분 점수를 받고, 그 식으로 다음 기준을 바르게 풀었으면 다음 기준은 만점, 답의 기준은 $0$점이다.`,
       undefined,
       { evidence: `$(${tA})+k(${tB})=0$, $${tA}=0$, $${tB}=0$` },
@@ -75,7 +84,7 @@ export const fixedPointProof = spec<Args>({
     const solved = eliminate(A, B);
     const C2: Marked = [
       solved,
-      "두 식을 연립했으나 계산이나 부호를 틀려 좌표를 잘못 구했다. 연립한 과정 없이 $x$, $y$의 값만 쓴 답안도 이 기준은 $1$점이다.",
+      "두 식을 연립했으나 계산이나 부호를 틀려 좌표를 잘못 구했다. 연립한 과정 없이 $x$, $y$의 값만 쓴 답안은 이 기준에서 $0$점이다.",
       `$k$에 두 값을 넣은 두 직선의 교점으로 구하고, 그 점에서 두 식 $${tA}$, $${tB}$의 값이 모두 $0$임을 보이거나 그 점을 주어진 식에 넣어 $k$의 값에 관계없이 $0$이 됨을 보이면 이 기준은 만점이다. 이 확인을 빠뜨렸으면 $1$점이다.`,
       `두 식의 상수항을 옮길 때 부호를 바꾸지 않아 점 $${P(s.both!)}$을 얻었다. 이 답안은 이 기준에서 부분 점수를 받고, 답의 기준은 $0$점이다.`,
       undefined,

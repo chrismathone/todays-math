@@ -27,6 +27,7 @@ import {
   lineText,
   meet,
   norm,
+  overlapKeys,
   pick,
   placeKey,
   plus,
@@ -258,7 +259,7 @@ export const meetPointIntercept = spec<Args>({
     },
     same: (...a) => {
       const s = solve(...a)!;
-      return [`qp:${placeKey([s.Q, s.Pp], FLIPS)}`];
+      return [`qp:${placeKey([s.Q, s.Pp], FLIPS)}`, ...overlapKeys(1, s.L1, s.L2, s.M)];
     },
     count: 10,
     drop: (...a) => `$${ft(solve(...a)!.miss)}$`,
