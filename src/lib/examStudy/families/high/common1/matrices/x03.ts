@@ -23,6 +23,7 @@ import { m03c } from "./m03c";
 import { x03extra } from "./x03extra";
 import { x03new } from "./x03new";
 import { x03new2 } from "./x03new2";
+import { x03new3 } from "./x03new3";
 import { draw, isMark, m2, marks, nonzero, pairKey, remark, span, squareKeys, steady, tableKey } from "./xkit";
 
 type Mark = Exclude<HighCase["steps"][number], string>;
@@ -137,7 +138,7 @@ export const x03: HighExpansion = {
   lesson: "HC10403",
   extra: x03extra,
   // 확장 판 x2의 새 유형. 앞에서 고른 문항이 바뀌지 않게 맨 뒤에 고른다.
-  late: [...x03new, ...x03new2],
+  late: [...x03new, ...x03new2, ...x03new3],
   // 늘리지 않는 공개 유형의 «같은 수» 열쇠. 세 행렬의 크기만으로 진술을 따지므로 크기의 묶음을 쓴다.
   same: {
     "product-claims": (A: M, B: M, C: M) => [

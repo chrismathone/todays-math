@@ -220,23 +220,23 @@ function idItem(a: number, b: number, c: number, d: number, form: number) {
   const sys = `ad=${p};a+c=${q};b+d=${r};bc=${s}`;
   const steps = [
     row(
-      `$AB$의 $(1, 1)$ 성분은 $x\\times x+a\\times d=x^2+ad$, $(1, 2)$ 성분은 $x\\times c+a\\times x=(a+c)x$, $(2, 1)$ 성분은 $b\\times x+x\\times d=(b+d)x$, $(2, 2)$ 성분은 $b\\times c+x\\times x=x^2+bc$이므로 ${ab}이다.`,
+      `$AB$의 $(1, 1)$ 성분은 $x^2+ad$, $(2, 2)$ 성분은 $x^2+bc$이므로 ${ab}이다.`,
       `$AB$의 네 성분 가운데 일부만 바르게 구했다.`,
-      [`$A$에 $B$의 제$1$열과 제$2$열을 각각 곱하여 $AB$의 두 열을 구해도 ${ab}이다.`, "ad;a+c;b+d;bc"],
+      [`$B$의 두 열에 $A$를 각각 곱하여 구해도 같다.`, "ad;a+c;b+d;bc"],
       [`곱하는 순서를 바꾸어 ${ba}로 구했다.`, "bc;a+c;b+d;ad"],
       "ad;a+c;b+d;bc",
     ),
     row(
-      `등식이 $x$에 대한 항등식이므로 성분마다 같은 차수의 항의 계수를 견주면 $ad=${p}$, $a+c=${q}$, $b+d=${r}$, $bc=${s}$이다.`,
+      `항등식이므로 계수를 견주면 $ad=${p}$, $a+c=${q}$, $b+d=${r}$, $bc=${s}$이다.`,
       `계수를 견주어 네 식 가운데 일부만 세웠다.`,
-      [`항등식은 모든 $x$에서 성립하므로 $x=0$과 $x=1$을 넣어 견주어도 같은 네 식을 얻는다.`, sys],
+      [`$x=0$, $x=1$을 넣어 견주어도 같다.`, sys],
       [`$x=0$만 넣어 $ad=${p}$, $bc=${s}$의 두 식만 세웠다.`, `ad=${p};bc=${s}`],
       sys,
     ),
     row(
-      `$c=${q}-a$, $d=${r}-b$를 넣으면 $a(${r}-b)=${p}$, $b(${q}-a)=${s}$이고, 두 식을 빼면 $${idTerm(r, "a")}${q < 0 ? "+" : "-"}${idTerm(Math.abs(q), "b")}=${p - s}$이다. 이를 정리하여 넣으면 $${idQuad(q, K, s * r)}=0$, 즉 $(b${idConst(-b)})(${idTerm(q, "b")}${idConst(-m)})=0$이므로 $b=${b}$ 또는 $b=${idFrac(m, q)}$이다. $b$는 정수이므로 $b=${b}$이다.`,
+      `$c=${q}-a$, $d=${r}-b$를 넣으면 $a(${r}-b)=${p}$, $b(${q}-a)=${s}$이고, 빼면 $${idTerm(r, "a")}${q < 0 ? "+" : "-"}${idTerm(Math.abs(q), "b")}=${p - s}$이다. 다시 넣으면 $${idQuad(q, K, s * r)}=0$, 즉 $(b${idConst(-b)})(${idTerm(q, "b")}${idConst(-m)})=0$이므로 $b=${b}$ 또는 $b=${idFrac(m, q)}$이다. $b$는 정수이므로 $b=${b}$이다.`,
       `$b$에 대한 이차방정식을 세웠으나 해를 바르게 고르지 못했다.`,
-      [`$a$를 먼저 남겨 $a$에 대한 이차방정식을 풀고 정수인 해를 골라도 $a=${a}$, $b=${b}$이다.`, `${b}`],
+      [`$a$에 대한 이차방정식을 풀어도 $a=${a}$, $b=${b}$이다.`, `${b}`],
       [`정수 조건을 쓰지 않고 $b=${idFrac(m, q)}$인 경우도 함께 답으로 두었다.`, `${b};${idFrac(m, q)}`],
       `${b}`,
     ),
@@ -249,7 +249,7 @@ function idItem(a: number, b: number, c: number, d: number, form: number) {
           : `$b=${r}-d$이므로 $ab=a(${r}-d)=${idTerm(r, "a")}-ad=${idTerm(r, "a")}${idConst(-p)}$에 $a=${a}$를 넣어도 $${r * a}${idConst(-p)}=${v}$이다.`,
         `${v}`,
       ],
-      [`곱하는 순서를 바꾼 풀이대로 ${form ? "$ab$" : "$cd$"}의 값 $${form ? a * b : c * d}$를 답으로 썼다.`, `${form ? a * b : c * d}`],
+      [`순서를 바꾼 풀이대로 ${form ? "$ab$" : "$cd$"}의 값 $${form ? a * b : c * d}$를 답으로 썼다.`, `${form ? a * b : c * d}`],
       `${v}`,
     ),
     `따라서 ${ID_ASK[form]}의 값은 $${v}$이다.`,
