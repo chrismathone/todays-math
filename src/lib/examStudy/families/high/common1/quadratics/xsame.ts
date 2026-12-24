@@ -6,6 +6,73 @@
  * 함숫값의 배수와 같다)를 지우면 두 거리의 비만 남는다. 비가 같은 두 문항은 «수만 바꾼 같은 문항»이다.
  */
 import { spread } from "../grid";
+import type { HighCase } from "../../spec";
+
+/**
+ * 축이 범위 안인지 밖인지 밝히는 해설 줄(`kit.ts`의 `compare`가 쓰는 «그래프의 축 …», «꼭짓점의 …좌표 …»)이 채점
+ * 줄 바로 앞에 따로 있으면 그 채점 줄의 만점 문장에 넣는다(HC10212 검토 — 꼭짓점을 왜 뺐는지 쓰지 않아도 만점이었다).
+ */
+export function axisInCriterion(item: HighCase): HighCase {
+  const out: HighCase["steps"][number][] = [];
+  const steps = item.steps;
+  for (let i = 0; i < steps.length; i++) {
+    const l = steps[i];
+    const next = steps[i + 1];
+    if (typeof l === "string" && next !== undefined && typeof next !== "string" && /^(그래프의 축 |꼭짓점의 \$|축 \$x=[^$]+\$가 범위 (안|밖)에 있으므로)/.test(l)) {
+      out.push([`${l} ${next[0]}`, ...next.slice(1)] as unknown as HighCase["steps"][number]);
+      i++;
+      continue;
+    }
+    out.push(l);
+  }
+  return keepFive({ ...item, steps: out });
+}
+
+/** 정수를 읽은 소리의 끝에 받침이 있으면 «을», 없으면 «를»(2 이 · 4 사 · 5 오 · 9 구만 받침이 없다). */
+export const eul = (n: number) => ([2, 4, 5, 9].includes(Math.abs(n) % 10) ? "를" : "을");
+
+/** 해설 줄 i(채점 줄이 아닌 줄)를 바로 앞의 채점 줄의 만점 문장 끝에 붙인다. 앞에 채점 줄이 없으면 그대로 둔다. */
+export function foldBack(item: HighCase, i: number): HighCase {
+  const l = item.steps[i];
+  const prev = item.steps[i - 1];
+  if (typeof l !== "string" || prev === undefined || typeof prev === "string") return item;
+  const steps = [...item.steps];
+  steps.splice(i - 1, 2, [`${prev[0]} ${l}`, ...prev.slice(1)] as unknown as HighCase["steps"][number]);
+  return keepFive({ ...item, steps });
+}
+
+/**
+ * 풀이는 다섯 줄 이상이어야 한다(`reasoning/adapter.ts`). 줄을 채점 줄에 합쳐 다섯 줄보다 적어지면, 채점 줄이 아닌 줄
+ * 가운데 «…$이므로 …» 꼴을 «…$이다.»와 «따라서 …»의 두 줄로 나눈다.
+ */
+export function keepFive(item: HighCase): HighCase {
+  const steps = [...item.steps];
+  while (steps.length < 5) {
+    // 두 문장이 든 줄이 있으면 문장에서 나눈다.
+    const two = steps.findIndex((l) => typeof l === "string" && /다\. (?=\S)/.test(l));
+    if (two >= 0) {
+      const l = steps[two] as string;
+      const at = l.search(/다\. (?=\S)/) + 2;
+      steps.splice(two, 1, l.slice(0, at), l.slice(at + 1));
+      continue;
+    }
+    // «$g(t)=전개식=완전제곱식$이다.»는 전개한 식과 완전제곱식을 두 줄로 나눈다.
+    const chain = /\$([^$=]+)=([^$]+)=([^$=]*\^2[^$=]*)\$이다\.$/;
+    const c = steps.findIndex((l) => typeof l === "string" && chain.test(l));
+    if (c >= 0) {
+      const l = steps[c] as string;
+      const m = l.match(chain)!;
+      steps.splice(c, 1, l.replace(m[0], `$${m[1]}=${m[2]}$이다.`), `완전제곱식으로 고치면 $${m[1]}=${m[3]}$이다.`);
+      continue;
+    }
+    const i = steps.findIndex((l) => typeof l === "string" && /\$이므로 /.test(l));
+    if (i < 0) break;
+    const l = steps[i] as string;
+    const at = l.indexOf("$이므로 ");
+    steps.splice(i, 1, `${l.slice(0, at)}$이다.`, `따라서 ${l.slice(at + "$이므로 ".length)}`);
+  }
+  return { ...item, steps };
+}
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 /**

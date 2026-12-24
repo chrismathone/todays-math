@@ -14,11 +14,11 @@
  * - largest-gap-between-graphs: 답이 이차항의 계수와 두 교점 사이의 거리로만 정해지고(|a|d²/4), 직선과 교점의 자리는
  *   답에 닿지 않는다. 계수와 거리를 바꾼 것은 모두 함숫값의 배수이다.
  */
-import { rewrong } from "../../more";
+import { reline, remark, retext, rewrong } from "../../more";
 import { more, type HighCase, type HighExpansion } from "../../spec";
 import { grid, span } from "../grid";
-import { at, ends, peak, split, top, type Tri } from "./kit";
-import { core, geo, pick, ranges, within } from "./xsame";
+import { at, compare, ends, factorT, lineT, peak, quadT, split, top, vertexT, type Tri } from "./kit";
+import { axisInCriterion, core, eul, foldBack, geo, keepFive, pick, ranges, within } from "./xsame";
 import { q12 } from "./q12";
 import { x12Extra } from "./x12extra";
 import { guarded } from "./xmut";
@@ -66,7 +66,9 @@ export const x12: HighExpansion = guarded(
         (!off(h, lo, hi) && "축이 끝") || (!within(30, ...values(peak(a, h, k), lo, hi)) && "값이 큼"),
       twin: (_a, h, _k, lo, hi) => core(h, lo, hi),
       same: (_a, h, _k, lo, hi) => [core(h, lo, hi)],
-      count: 3,
+      // 늘리지 않는다(HC10212 검토): 공개한 다섯 가운데 넷이 축이 범위 안이라 늘릴 수 있는 것은 축이 밖인 꼴뿐인데,
+      // 축이 밖이라 양 끝만 견주는 문항은 차시 전체에서 다섯까지이고 같은 꼴(`f:`)을 앞 유형들이 썼다.
+      count: 0,
     }),
     "range-read-from-graph": more<Six>({
       domain: "a는 ±1~3, 축 -3~4, k는 -5~5, 범위의 길이 2~6",
@@ -74,8 +76,13 @@ export const x12: HighExpansion = guarded(
       branch: "꼭짓점이 범위 안에 있음 / 없음",
       load: "함숫값의 절댓값 20 이하",
       each: () => basic("range-read-from-graph", 6),
+      // HC10212 검토: 범위의 끝이 0이면 그림의 원점에 «0»과 «O»가 함께 적힌다.
       test: (a, h, k, lo, hi) =>
-        (!off(h, lo, hi) && "축이 끝") || (!within(20, ...values(peak(a, h, k), lo, hi)) && "값이 큼"),
+        (!off(h, lo, hi) && "축이 끝") ||
+        (!within(20, ...values(peak(a, h, k), lo, hi)) && "값이 큼") ||
+        ((lo === 0 || hi === 0) && "끝이 0") ||
+        // 공개한 다섯 가운데 셋이 축이 범위 안이어서, 하나를 더하면 그 갈래가 절반을 넘는다.
+        (lo < h && h < hi && "축이 안(갈래 상한)"),
       twin: (_a, h, _k, lo, hi) => core(h, lo, hi),
       same: (_a, h, _k, lo, hi) => [core(h, lo, hi)],
       // 공개한 판의 «꼭짓점과 가까운 끝의 함숫값을 썼다» · 절댓값을 씌운 합과 곱은 설명대로 계산한 값이 아니다.
@@ -114,7 +121,10 @@ export const x12: HighExpansion = guarded(
           );
         }
       },
-      count: 3,
+      // 공개한 다섯 가운데 넷이 축이 범위 안이라 늘린 문항은 축이 밖인 꼴이다. 그림에서 범위를 읽는 문항이라 축이
+      // 밖인 다섯과 따로 센다(HC10212 검토). 그림의 높이(20 이하) 안에서 차시 전체 `f:` 꼴과 겹치지 않는 것은 하나인데,
+      // 공개한 다섯 가운데 넷이 축이 안이어서 여섯이 되면 그 갈래가 절반을 넘는다. 늘리지 않는다(검토 반영 뒤 0).
+      count: 0,
     }),
     "difference-when-axis-outside": more<[number, number, number, number, number]>({
       domain: "a는 ±1~3, 축 -3~4, k는 -5~5, 범위의 길이 2~6",
@@ -127,12 +137,16 @@ export const x12: HighExpansion = guarded(
             ([a, h, k, [lo, hi]]) => [a, h, k, lo, hi] as [number, number, number, number, number],
           ),
           "difference-when-axis-outside",
+          60000,
         ),
+      // 차시 전체 `f:` 꼴을 피하려고 축에서 먼 끝이 더 먼 꼴까지 본다(함숫값 50 이하).
       test: (a, h, k, lo, hi) =>
-        (!(h < lo || h > hi) && "축이 범위 안") || (!within(40, ...values(peak(a, h, k), lo, hi)) && "값이 큼"),
+        (!(h < lo || h > hi) && "축이 범위 안") || (!within(50, ...values(peak(a, h, k), lo, hi)) && "값이 큼"),
       twin: (_a, h, _k, lo, hi) => core(h, lo, hi),
       same: (_a, h, _k, lo, hi) => [core(h, lo, hi)],
-      count: 3,
+      // 축이 밖이라 양 끝만 견주는 문항은 차시 전체에서 다섯까지이다(HC10212 검토). 차시 전체 `f:` 꼴과 겹치지
+      // 않는 것은 하나이다.
+      count: 1,
     }),
     "minimum-from-given-maximum": more<[number, number, number, number, number]>({
       domain: "a는 ±1~2, 축 -3~3, 범위의 길이 2~6, k는 ±1~6",
@@ -152,8 +166,9 @@ export const x12: HighExpansion = guarded(
         (at(peak(a, h, 0), lo) === at(peak(a, h, 0), hi) && "두 끝 값이 같음"),
       twin: (_a, h, lo, hi) => core(h, lo, hi),
       same: (_a, h, lo, hi) => [core(h, lo, hi)],
-      // 축이 범위 안에 있는 «같은 꼴»은 앞 유형들이 먼저 썼다. 남는 것은 하나이다.
-      count: 1,
+      // 늘리지 않는다: 축이 범위 안에 있는 «같은 꼴»(`f:`)을 공개한 문항과 앞 유형들이 모두 썼다(HC10212 검토로
+      // 차시 전체 열쇠를 켠 뒤 남는 것이 없다).
+      count: 0,
     }),
     "extremes-with-positions": more<[number, number, number, number, number]>({
       domain: "a는 ±1~3, 축 -3~4, k는 -5~5, 범위의 길이 2~7",
@@ -166,18 +181,42 @@ export const x12: HighExpansion = guarded(
             ([a, h, k, [lo, hi]]) => [a, h, k, lo, hi] as [number, number, number, number, number],
           ),
           "extremes-with-positions",
+          60000,
         ),
       test: (a, h, k, lo, hi) => {
         const f = peak(a, h, k);
         return (
           (!off(h, lo, hi) && "축이 끝") ||
           (at(f, lo) === at(f, hi) && "두 끝 값이 같음") ||
-          (!within(30, ...values(f, lo, hi)) && "값이 큼")
+          (!within(50, ...values(f, lo, hi)) && "값이 큼")
         );
       },
       twin: (_a, h, _k, lo, hi) => core(h, lo, hi),
       same: (_a, h, _k, lo, hi) => [core(h, lo, hi)],
-      count: 3,
+      // 공개한 다섯이 축이 안 셋 · 밖 둘이라 하나를 더하면 축이 밖인 꼴이다. 축이 밖인 다섯에 든다(HC10212 검토).
+      // 축이 범위 밖이라 꼭짓점을 빼는 까닭을 채점 기준에 넣는다.
+      // 공개 판의 «최댓값 $33$를»은 조사가 수의 소리와 맞지 않는다. 늘린 판에서는 두 줄로 나누며 조사를 고친다.
+      patch: (item: HighCase, a: number, h: number, k: number, lo: number, hi: number) => {
+        const e = ends(peak(a, h, k), lo, hi);
+        const i = item.steps.findIndex((l) => typeof l === "string" && l.includes("를 가지고, $x="));
+        const steps = [...item.steps];
+        if (i >= 0)
+          steps.splice(
+            i,
+            1,
+            `$x=${e.maxAt}$에서 최댓값 $${e.max}$${eul(e.max)} 가진다.`,
+            `$x=${e.minAt}$에서 최솟값 $${e.min}$${eul(e.min)} 가진다.`,
+          );
+        // 이미 꼭짓점이 보이는 식(일차항이 없는 식)을 «완전제곱식으로 고치면»이라 하지 않는다(HC10212 검토 8).
+        const head = steps[0];
+        if (h === 0 && typeof head !== "string")
+          steps[0] = [
+            head[0].replace(/^완전제곱식으로 고치면 (\$f\(x\)=[^$]+\$)(이므로|이다\. 따라서)/, "$1에는 일차항이 없으므로"),
+            ...head.slice(1),
+          ] as unknown as HighCase["steps"][number];
+        return axisInCriterion({ ...item, steps });
+      },
+      count: 1,
     }),
     "open-endpoint-extremes": more<[number, number, number, number, number, "lo" | "hi"]>({
       // 발문에 이차항의 계수만 쓰이므로 계수가 같으면 발문이 같다(그림만 다름). 공개한 판이 쓰지 않은 계수만 쓴다.
@@ -218,7 +257,7 @@ export const x12: HighExpansion = guarded(
         (!off(h, lo, hi) && "축이 끝") ||
         (!within(30, ...values([a, -2 * a * h, b], lo, hi)) && "값이 큼"),
       twin: (_a, h, _b, lo, hi) => core(h, lo, hi),
-      same: (_a, h, _b, lo, hi) => [core(h, lo, hi)],
+      same: (_a, h, _b, lo, hi) => [`cf:${geo(h, lo, hi)}`],
       // 공개한 판의 «최솟값을 상수항으로 보았다» · «최댓값을 상수항으로 보았다»는 그 생각대로 a를 구하면 a가 달라져
       // 보기의 값에 이르지 않는다. 실제 잘못을 끝까지 풀어 얻은 값으로 다시 짓는다.
       patch: (item: HighCase, a: number, h: number, b: number, lo: number, hi: number, under: number) =>
@@ -248,7 +287,9 @@ export const x12: HighExpansion = guarded(
           "꼭짓점의 부호를 식에 그대로 옮겼다.",
           "꼭짓점의 $x$좌표의 부호를 바꾸어 식을 세우고 범위의 양 끝의 함숫값만 더했다.",
         ),
-      count: 3,
+      // 늘리지 않는다(HC10212 검토): 공개한 다섯이 축이 안 셋 · 밖 둘이라 늘릴 수 있는 것은 축이 밖인 꼴인데, 그림의
+      // 높이(20 이하) 안에서 차시 전체 `f:` 꼴과 겹치지 않는 것이 남지 않는다.
+      count: 0,
     }),
     "even-quartic-on-range": more<[number, number, number, number]>({
       domain: "범위의 양 끝 -4~4(길이 1~6), x²의 계수 p는 ±2~10의 짝수, 상수항 -10~10",
@@ -287,7 +328,9 @@ export const x12: HighExpansion = guarded(
       test: (c, h, k, lo, hi) =>
         (!off(h, lo, hi) && "축이 끝") || (!within(30, ...values(peak(c, h, k), lo, hi), peak(c, h, k)[1]) && "값이 큼"),
       twin: (_c, h, _k, lo, hi) => core(h, lo, hi),
-      same: (_c, h, _k, lo, hi) => [core(h, lo, hi)],
+      same: (_c, h, _k, lo, hi) => [`vc:${geo(h, lo, hi)}`],
+      // HC10212 검토: 축이 범위 안인지 밖인지 밝히는 판단을 채점 기준에 넣는다.
+      patch: (item: HighCase) => axisInCriterion(item),
       count: 3,
     }),
     "constant-below-difference": more<[number, number, number, number, number, number]>({
@@ -307,7 +350,47 @@ export const x12: HighExpansion = guarded(
         return (!off(h, lo, hi) && "축이 끝") || (!within(30, ...values(g, lo, hi), g[1] + m) && "값이 큼");
       },
       twin: (_a, h, _k, lo, hi) => core(h, lo, hi),
-      same: (_a, h, _k, lo, hi) => [core(h, lo, hi)],
+      same: (a, h, _k, lo, hi) => [`cb:${Math.sign(a)}|${geo(h, lo, hi)}`],
+      // HC10212 검토: 꼭짓점이 범위 밖인데 허용 풀이가 «꼭짓점과 양 끝을 표로 견준다»였다(그대로 하면 틀린다). 축의
+      // 위치를 밝히는 판단 · 조건을 최댓값(최솟값)으로 옮기는 판단 · k의 범위가 채점 기준에 없었다. 이미 완전제곱
+      // 꼴인 식을 «고치면»이라 하지 않는다.
+      patch: (item: HighCase, a: number, h: number, k0: number, lo: number, hi: number) => {
+        const g = peak(a, h, k0);
+        const e = ends(g, lo, hi);
+        const up = a > 0;
+        const v = up ? e.min : e.max;
+        const [where, vals] = compare(g, lo, hi, "g");
+        const name = up ? "최솟값" : "최댓값";
+        const side = up ? "이상" : "이하";
+        const first = item.steps[0];
+        const third = item.steps[3];
+        if (typeof first === "string" || typeof third === "string") throw Error("채점 줄이 아닙니다.");
+        return {
+          ...item,
+          steps: [
+            [
+              first[0].replace(
+                /라는 것이다\.$/,
+                `라는 것이고, 곧 범위에서 $g(x)$의 ${name}이 $k$ ${side}${up ? "이라는" : "라는"} 것이다.`,
+              ),
+              first[1],
+              first[2],
+              first[3],
+            ],
+            h === 0 ? `$g(x)=${vertexT(a, h, k0)}$에는 일차항이 없다.` : `완전제곱식으로 고치면 $g(x)=${vertexT(a, h, k0)}$이다.`,
+            `따라서 $g(x)$의 그래프의 축은 $x=${h}$이고 ${up ? "아래로" : "위로"} 볼록하다.`,
+            [
+              `${where} ${vals} 이 범위에서 $g(x)$의 ${name}은 $${v}$이므로 $k\\${up ? "le" : "ge"} ${v}$이다.`,
+              `함숫값을 견주어 $g(x)$의 ${name}을 구했으나 축이 범위에 속하는지 밝히지 않았다.`,
+              e.inside
+                ? `꼭짓점이 범위에 속함을 밝히고 꼭짓점과 양 끝의 함숫값을 표로 만들어 견주어도 된다.`
+                : `축이 범위 밖에 있음을 밝히고 양 끝의 함숫값만 견주어도 된다.`,
+              third[3],
+            ],
+            `따라서 구하는 $k$의 ${up ? "최댓값" : "최솟값"}은 $${v}$이다.`,
+          ],
+        };
+      },
       count: 3,
     }),
     "square-of-function-from-graph": more<[number, number, number, number, number, number, number, number]>({
@@ -338,11 +421,21 @@ export const x12: HighExpansion = guarded(
       same: (a, h, k, lo, hi, p) => [nestKey("sq", h, lo, hi, ends(peak(a, h, k), lo, hi), p)],
       // 공개한 판의 «새 문자의 범위를 생각하지 않았다»는 최댓값까지 범위 밖에서 구하는 것으로 읽힌다. 실제 값은
       // 꼭짓점의 함숫값을 최솟값으로 쓰고 최댓값은 바르게 구한 것이다.
+      // HC10212 검토: «함숫값의 범위 대신 양 끝의 함숫값만 넣었다»는 무엇의 양 끝인지 흐리고, «f(x)»가 수식으로
+      // 적히지 않았다.
       patch: (item: HighCase) =>
         rewrong(
-          item,
-          "새 문자의 범위를 생각하지 않았다.",
-          "새 문자의 꼭짓점이 범위에 드는지 확인하지 않고 꼭짓점의 함숫값을 최솟값으로 썼다.",
+          rewrong(
+            rewrong(
+              item,
+              "새 문자의 범위를 생각하지 않았다.",
+              "새 문자의 꼭짓점이 범위에 드는지 확인하지 않고 꼭짓점의 함숫값을 최솟값으로 썼다.",
+            ),
+            "함숫값의 범위 대신 양 끝의 함숫값만 넣었다.",
+            "$x$의 범위의 양 끝에서 얻은 $f(x)$의 값만 넣어 두 결과를 더했다.",
+          ),
+          "f(x)의 최댓값과 최솟값의 합을 답했다.",
+          "$f(x)$의 최댓값과 최솟값의 합을 답했다.",
         ),
       count: 3,
     }),
@@ -363,7 +456,10 @@ export const x12: HighExpansion = guarded(
       // k를 -k로(x를 -x로) 바꾸면 p의 부호가, k를 t배로 바꾸면 (p, q)가 (tp, t²q)가 된다. q/p²만 남는다.
       twin: (p, q) => `r2:${ratioKey(q, p * p)}`,
       same: (p, q) => [`r2:${ratioKey(q, p * p)}`],
-      count: 3,
+      // 늘리지 않는다(HC10212 검토): 꼭짓점이 실근의 조건에 맞는 갈래는 실근 조건을 빠뜨려도 답이 나오고 상수항만
+      // 다른 같은 문항이 된다(공개한 판에 둘). 조건이 답을 정하는 갈래(경계에서 최소)는 공개한 다섯 가운데 셋이라
+      // 갈래마다 절반을 넘지 않게 더할 수 있는 것이 없다.
+      count: 0,
     }),
     "maximum-of-the-minimum": more<[number, number, number, number, number]>({
       domain: "f(x)=x²-2kx+(uk²+pk+q)의 u는 -2, -1, 0, 2, 3, p는 ±1~8, q는 -6~6, 범위의 길이 2~6",
@@ -387,7 +483,7 @@ export const x12: HighExpansion = guarded(
         );
       },
       twin: (u, p, q, lo, hi) => core(top([u - 1, p, q])[0], lo, hi),
-      same: (u, p, q, lo, hi) => [core(top([u - 1, p, q])[0], lo, hi)],
+      same: (u, p, q, lo, hi) => [`mm:${geo(top([u - 1, p, q])[0], lo, hi)}`],
       count: 3,
     }),
     "absolute-value-on-range": more<[number, number, number, number]>({
@@ -407,6 +503,8 @@ export const x12: HighExpansion = guarded(
       },
       twin: (lo, hi, p) => `ab:${geo(-p / 2, 0, Math.max(-lo, hi))}`,
       same: (lo, hi, p) => [`ab:${geo(-p / 2, 0, Math.max(-lo, hi))}`],
+      // HC10212 검토: 새 문자의 축이 범위 밖이라 양 끝에서 최댓값과 최솟값을 가진다는 까닭을 채점 기준에 넣는다.
+      patch: (item: HighCase) => axisInCriterion(item),
       count: 3,
     }),
     "possible-right-ends": more<[number, number, number, number]>({
@@ -425,6 +523,28 @@ export const x12: HighExpansion = guarded(
       // 답은 축과 왼쪽 끝 사이의 거리로만 정해진다(평행이동 · 함숫값의 배수와 더하는 상수 · 볼록한 방향을 지운다).
       twin: (_c, lo, h) => `pr:${h - lo}`,
       same: (_c, lo, h) => [`pr:${h - lo}`],
+      // HC10212 검토: 구한 범위의 모든 a가 조건을 만족하는지 확인하는 마지막 단계를 보는 기준이 없었다. 이미 꼭짓점이
+      // 보이는 식(축 x=0)을 «완전제곱식으로 고치면»이라 하지 않는다.
+      patch: (item: HighCase, c: number, lo: number, h: number, k: number) => {
+        const f = peak(c, h, k);
+        const last = item.steps[4];
+        if (typeof last !== "string") throw Error("확인 줄이 채점 줄입니다.");
+        const head =
+          h === 0
+            ? `일차항이 없으므로 그래프의 꼭짓점은 $(0, ${k})$이고, 왼쪽 끝에서의 함숫값은 $f(${lo})=${at(f, lo)}$이다.`
+            : undefined;
+        const out = head ? reline(item, 0, head) : item;
+        // 확인 줄을 바로 앞 채점 줄의 만점 문장에 넣는다(공개 판의 검산이 채점 줄 수를 정해 새 채점 줄은 못 더한다).
+        return foldBack(
+          {
+            ...out,
+            steps: out.steps.map((l, i) =>
+              i === 4 ? `${last.replace(/조건을 만족한다\.$/, "")}조건을 만족한다. 곧 구한 범위의 모든 $a$에서 최댓값과 최솟값이 주어진 값이 된다.` : l,
+            ),
+          },
+          4,
+        );
+      },
       count: 3,
     }),
     "count-integers-two-roots": more<Six>({
@@ -440,6 +560,23 @@ export const x12: HighExpansion = guarded(
       // 답은 |a|와 축에서 가까운 끝까지의 거리로 정해진다(|a|d²).
       twin: (a, h, _k, lo, hi) => `ci:${Math.abs(a)},${Math.min(h - lo, hi - h)}`,
       same: (a, h, _k, lo, hi) => [`ci:${Math.abs(a)},${Math.min(h - lo, hi - h)}`],
+      // HC10212 검토: «한 점에서만 만나는 경우»는 꼭짓점을 지나는 직선도 들어 적힌 대로 세면 하나가 많다. 보기의 값은
+      // 두 끝 값 사이의 k, 곧 축의 한쪽에서만 만나는 경우이다. «4부터 4까지 1개»처럼 한 수뿐인 개수를 고친다.
+      patch: (item: HighCase) =>
+        retext(
+          rewrong(
+            rewrong(
+              item,
+              "한 점에서만 만나는 경우를 세었다.",
+              "축의 한쪽에서만 만나는 경우(두 끝 값 사이의 $k$)를 세었다.",
+            ),
+            "직선이 꼭짓점을 지나는 경우와 한 점에서만 만나는 경우까지 모두 세었다.",
+            "직선이 꼭짓점을 지나는 경우와 축의 한쪽에서만 만나는 경우(두 끝 값 사이의 $k$)까지 모두 세었다.",
+          ),
+          /정수 \$k\$는 \$(-?\d+)\$부터 \$\1\$까지 \$1\$개이다/,
+          // 바꿀 글의 `$$`는 `$` 하나, `$1`은 잡은 수이다.
+          "정수 $$k$$는 $$$1$$뿐이므로 $$1$$개이다",
+        ),
       count: 3,
     }),
     "nested-square-on-range": more<[number, number, number, number, number, number]>({
@@ -542,7 +679,7 @@ export const x12: HighExpansion = guarded(
         );
       },
       twin: (_a, h, _c, lo, hi) => core(h, lo, hi),
-      same: (_a, h, _c, lo, hi) => [core(h, lo, hi)],
+      same: (_a, h, _c, lo, hi) => [`fd:${geo(h, lo, hi)}`],
       count: 3,
     }),
     "product-of-four-factors": more<[number, number, number, number, number, number]>({
@@ -556,6 +693,8 @@ export const x12: HighExpansion = guarded(
             .filter(([r1, r2, r3]) => r1 < r2 && r1 < r3)
             .map(([r1, r2, r3, [lo, hi]]) => [r1, r2, r3, r1 + r2 - r3, lo, hi] as [number, number, number, number, number, number]),
           "product-of-four-factors",
+          // 간격 열쇠(pg:)로 거르면 남는 꼴이 적어, 섞은 앞 2000개로는 모자란다.
+          60000,
         ),
       test: (r1, r2, r3, r4, lo, hi) => {
         if (new Set([r1, r2, r3, r4]).size < 4 || r4 < -7 || r4 > 8) return "같은 수";
@@ -572,7 +711,15 @@ export const x12: HighExpansion = guarded(
         );
       },
       twin: (r1, r2, r3, r4, lo, hi) => fourKey(r1, r2, r3, r4, lo, hi),
-      same: (r1, r2, r3, r4, lo, hi) => [fourKey(r1, r2, r3, r4, lo, hi)],
+      // HC10212 검토: 공개한 문항을 평행이동한 것(x의 범위만 달라도 새 문자의 범위가 같으면 답이 같다)과 인수의 차례만
+      // 바꾸거나 옮긴 같은 함수를 막는다. 네 근의 간격(평행이동 · 좌우 대칭을 지운 것)이 같으면 범위만 다른 같은
+      // 함수이므로 한 번만 쓴다.
+      // 새 문자의 꼭짓점이 그 범위 안인지 밖인지는 판단이 달라 따로 센다.
+      same: (r1, r2, r3, r4, lo, hi) => {
+        const w = ends([1, -(r1 + r2), 0], lo, hi);
+        const t = -(r1 * r2 + r3 * r4) / 2;
+        return [`pg:${gapsKey([r1, r2, r3, r4])}|${w.min < t && t < w.max ? "in" : "out"}`];
+      },
       count: 3,
     }),
     "axis-cases-minimum": more<[number, number, number, number]>({
@@ -639,7 +786,14 @@ export const x12: HighExpansion = guarded(
         ),
       test: (a, p, r, m, k, lo, hi) => {
         const f: Tri = [a, -a * (p + r) + m, a * p * r + k];
-        return (r > 3 && "교점이 큼") || (!within(20, ...values(f, lo, hi), m * lo + k, m * hi + k) && "값이 큼") || (!Number.isInteger(top(f)[0] * 2) && "축");
+        return (
+          (r > 3 && "교점이 큼") ||
+          (!within(20, ...values(f, lo, hi), m * lo + k, m * hi + k) && "값이 큼") ||
+          (!Number.isInteger(top(f)[0] * 2) && "축") ||
+          // HC10212 검토: g(x)가 일정하면 공개한 판의 글이 «+(2)», «0×(-4)-2»가 되고 그림의 y축에 같은 수가 두 번
+          // 적히며, 최댓값 · 최솟값이 바로 읽혀 표시한 난도보다 쉽다.
+          (m === 0 && "직선이 x축에 평행")
+        );
       },
       // 평행이동(x와 y)과 좌우 대칭(기울기의 부호가 바뀌고 차례가 뒤집힌다)을 지운다.
       twin: (a, p, r, m, _k, lo, hi) =>
@@ -647,12 +801,58 @@ export const x12: HighExpansion = guarded(
       same: (a, p, r, m, _k, lo, hi) => [
         `lt:${a}|${[`${p - lo},${r - p},${hi - r},${m}`, `${hi - r},${r - p},${p - lo},${-m}`].sort()[0]}`,
       ],
-      patch: (item: HighCase) =>
-        rewrong(
-          item,
-          "두 함숫값 가운데 작은 값을 섞어 썼다.",
-          "왼쪽 끝에서는 두 함숫값 가운데 작은 것을, 오른쪽 끝에서는 큰 것을 써서 더했다.",
-        ),
+      // 공개한 판의 «두 함숫값 가운데 작은 값을 섞어 썼다»는 무엇을 섞었는지 흐리다. «꼭짓점이 새 함수의 그래프에
+      // 있는지 확인하지 않았다»는 적힌 대로 해도 그 값이 나오지 않는다(HC10212 검토 — 보기는 꼭짓점의 함숫값을 두 번
+      // 더한 값이었다). 오답을 실제 잘못대로 다시 짓고, f(x)를 세우는 까닭(f(x)-g(x)가 두 교점에서 0)을 적는다.
+      patch: (
+        item: HighCase,
+        a: number,
+        p: number,
+        r: number,
+        m: number,
+        k: number,
+        lo: number,
+        hi: number,
+        under: number,
+      ) => {
+        const f: Tri = [a, -a * (p + r) + m, a * p * r + k];
+        const g = (x: number) => m * x + k;
+        const big = (x: number) => Math.max(at(f, x), g(x));
+        const small = (x: number) => Math.min(at(f, x), g(x));
+        const [x0, y0] = top(f);
+        const up = a > 0;
+        const seen = x0 > lo && x0 < hi && (up ? x0 < p || x0 > r : x0 > p && x0 < r);
+        const vals = [lo, p, r, hi, ...(seen ? [x0] : [])].map(big);
+        const [M, m0] = [Math.max(...vals), Math.min(...vals)];
+        const v = M + m0;
+        const ends4 = [lo, p, r, hi].map(big);
+        // h(x)를 두 값 가운데 작은 것으로 보면 꼭짓점이 그 그래프에 있을 때 꼭짓점도 견준다.
+        const lows = [lo, p, r, hi, ...(x0 > lo && x0 < hi && !seen ? [x0] : [])].map(small);
+        const list: [number, string][] = [
+          [big(lo) + big(hi), "주어진 범위의 양 끝에서의 $h(x)$의 값만 더했다."],
+          [g(p) + g(r), "두 교점의 $y$좌표를 더했다."],
+          seen
+            ? [Math.max(...ends4) + Math.min(...ends4), "꼭짓점을 살피지 않고 각 부분의 양 끝에서의 값만 견주었다."]
+            : up
+              ? [M + y0, "꼭짓점이 $h(x)$의 그래프에 있는지 확인하지 않고 꼭짓점의 함숫값을 최솟값으로 썼다."]
+              : [y0 + m0, "꼭짓점이 $h(x)$의 그래프에 있는지 확인하지 않고 꼭짓점의 함숫값을 최댓값으로 썼다."],
+          [
+            Math.max(...lows) + Math.min(...lows),
+            "$h(x)$를 두 함숫값 가운데 크지 않은 값으로 잘못 보았다.",
+          ],
+          [M - m0, "두 값의 합이 아니라 차를 구했다."],
+          [M + Math.min(g(p), g(r)), "두 교점의 $y$좌표 가운데 작은 것을 최솟값으로 보았다."],
+          [M, "최댓값만 구했다."],
+          [m0, "최솟값만 구했다."],
+        ];
+        const line = `${lineT(m, k)}`;
+        return reline(
+          // 정답의 부호만 바꾼 값은 «부호만 다른 짝»이 정답을 드러내 뺀다.
+          resplit(item, () => split(v, list.filter(([x]) => x !== -v), under)),
+          0,
+          `그림에서 두 교점은 $(${p}, ${g(p)})$, $(${r}, ${g(r)})$이므로 $g(x)=${line}$이다. $f(x)-g(x)$는 이차항의 계수가 $${a}$이고 $x=${p}$, $x=${r}$에서 $0$이므로 $f(x)-g(x)=${factorT(a, p, r)}$이고, $f(x)=${factorT(a, p, r)}+(${line})=${quadT(f)}$이다.`,
+        );
+      },
       count: 3,
     }),
     "gap-of-extremes-fixed": more<[number, number, number]>({
@@ -664,12 +864,18 @@ export const x12: HighExpansion = guarded(
       test: (lo, hi, d) => {
         const L = hi - lo;
         const mid = (lo + hi) / 2;
+        // HC10212 검토: 두 a 가운데 하나가 0이면 곱이 0이어서 다른 하나를 놓쳐도 정답이 된다.
         if (d >= L * L) {
           const s = d / (2 * L);
-          return !within(15, mid - s, mid + s) && "정수가 아님";
+          return (!within(15, mid - s, mid + s) && "정수가 아님") || ((mid - s === 0 || mid + s === 0) && "곱이 0");
         }
         const r = Math.sqrt(d);
-        return (!Number.isInteger(r) && "제곱수가 아님") || (!within(15, hi - r, lo + r) && "정수가 아님") || (d === L * L && "경계");
+        return (
+          (!Number.isInteger(r) && "제곱수가 아님") ||
+          (!within(15, hi - r, lo + r) && "정수가 아님") ||
+          (d === L * L && "경계") ||
+          ((hi - r === 0 || lo + r === 0) && "곱이 0")
+        );
       },
       // 평행이동하면 두 a가 같은 수만큼 옮겨 곱만 바뀐다. 범위의 길이와 차만 남긴다.
       twin: (lo, hi, d) => `gf:${hi - lo},${d}`,
@@ -712,6 +918,24 @@ export const x12: HighExpansion = guarded(
       // 축의 자리 · 함숫값의 배수와 더하는 상수를 지운다. 볼록한 방향은 판단이 달라 남긴다.
       twin: (c, _h, _k, w, s) => `mr:${c > 0 ? "u" : "d"}|${w},${s}`,
       same: (c, _h, _k, w, s) => [`mr:${c > 0 ? "u" : "d"}|${w},${s}`],
+      // HC10212 검토: 위로 볼록할 때 «축이 범위에 속하는 경우를 버리는 까닭»이 채점 기준에 없었다(첫 경우의 기준에
+      // 넣는다). «축에서 0만큼 떨어져 있어»는 «축 위에 있어»로 쓴다. 이미 꼭짓점이 보이는 식을 «고치면»이라 하지 않는다.
+      patch: (item: HighCase, c: number, h: number, k: number) => {
+        let out = retext(item, /축에서 \$0\$만큼 떨어져 있어/g, "축 위에 있어");
+        if (h === 0)
+          out = reline(out, 0, `일차항이 없으므로 $f(x)=${quadT(peak(c, h, k))}$의 축은 $x=0$이고 그래프는 ${c > 0 ? "아래로" : "위로"} 볼록하다.`);
+        const why = out.steps[1];
+        const first = out.steps[2];
+        if (c > 0 || typeof why !== "string" || typeof first === "string") return out;
+        return keepFive({
+          ...out,
+          steps: [
+            out.steps[0],
+            [`${why} ${first[0]}`, ...first.slice(1)] as unknown as HighCase["steps"][number],
+            ...out.steps.slice(3),
+          ],
+        });
+      },
       count: 3,
     }),
     "symmetric-function-both-signs": more<[number, number, number, number, number]>({
@@ -734,10 +958,35 @@ export const x12: HighExpansion = guarded(
       },
       twin: (h, lo, hi) => `sy:${geo(h, lo, hi)}`,
       same: (h, lo, hi) => [`sy:${geo(h, lo, hi)}`],
+      // HC10212 검토: 축이 범위 밖(안)이라 어디서 최댓값과 최솟값을 가지는지의 까닭을 채점 기준에 넣는다. 두 경우
+      // 모두 최댓값과 최솟값의 자리를 바꾸면 두 답이 서로 뒤바뀌어 최종 답은 맞으므로, 구한 a의 부호를 확인하지 않은
+      // 것을 흔한 오류에 더한다.
+      patch: (item: HighCase) => {
+        // 끝 줄 «두 경우의 식을 전개하면 …, …이다.»를 경우마다 한 줄로 나눈다(채점 줄을 합쳐도 다섯 줄을 지킨다).
+        const end = /^두 경우의 식을 전개하면 (\$f\(x\)=[^$]+\$), (\$f\(x\)=[^$]+\$)이다\.$/;
+        const steps = item.steps.flatMap((l) => {
+          const m = typeof l === "string" ? l.match(end) : null;
+          return m ? [`$a$가 양수인 경우의 식을 전개하면 ${m[1]}이다.`, `$a$가 음수인 경우의 식을 전개하면 ${m[2]}이다.`] : [l];
+        });
+        const out = axisInCriterion({ ...item, steps });
+        const at = out.steps.map((l, i) => (typeof l === "string" ? -1 : i)).filter((i) => i > 0);
+        return at.reduce(
+          (acc, i) => {
+            const l = acc.steps[i];
+            if (typeof l === "string") return acc;
+            return remark(acc, i, 3, `${l[3].replace(/다\.$/, "거나,")} 구한 $a$의 부호가 그 경우의 조건과 어긋나는데 확인하지 않았다.`);
+          },
+          out,
+        );
+      },
       count: 3,
     }),
   },
   extra: x12Extra,
+  // 차시 전체 «같은 수» 열쇠를 켠다(HC10212 검토 — 묻는 값만 다르고 식과 범위가 이동 · 부호 · 배수로 겹치는 짝이
+  // 유형을 건너 나왔다). 범위에서 최댓값 · 최솟값을 구하기만 하는 유형끼리 `f:`를 함께 쓰고, 판단이 더 있는
+  // 유형은 제 머리글자를 쓴다.
+  same: {},
   },
   q12,
 );
@@ -765,6 +1014,13 @@ const fourKey = (r1: number, r2: number, r3: number, r4: number, lo: number, hi:
   const w = ends([1, -s, 0], lo, hi);
   const [A0, B0] = [r1 * r2, r3 * r4];
   return `pf:${geo(s / 2, lo, hi)}|${geo(-(A0 + B0) / 2, w.min, w.max)}`;
+};
+/** 네 근의 간격: 평행이동과 좌우 대칭을 지운 꼴 */
+const gapsKey = (roots: number[]) => {
+  const s = [...roots].sort((u, v) => u - v);
+  const one = s.map((r) => r - s[0]).join(",");
+  const two = s.map((r) => s[3] - r).sort((u, v) => u - v).join(",");
+  return [one, two].sort()[0];
 };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 const ratioKey = (n: number, d: number) => {

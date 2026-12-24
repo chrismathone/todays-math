@@ -55,7 +55,7 @@ import {
   vertexT,
   type Tri,
 } from "./kit";
-import { core, geo, pick, ranges, within } from "./xsame";
+import { axisInCriterion, core, eul, geo, pick, ranges, within } from "./xsame";
 
 const VERTEX = "m3-04-01-c15";
 const AXIS = "m3-04-01-c12";
@@ -90,23 +90,26 @@ const factoredForm = spec({
   prompt: `이차함수 $f(x)=@$에 대하여 $@\\le x\\le @$에서 $f(x)$의 최댓값과 최솟값의 합은?`,
   args: [],
   more: {
-    domain: "이차항의 계수 ±1, ±2, f(x)=0의 두 근 p<q(p는 -4~5, q-p는 2~8의 짝수), 범위의 길이 2~6",
+    domain: "이차항의 계수 ±1, ±2, f(x)=0의 두 근 p<q(p는 -4~5, q-p는 2~10의 짝수), 범위의 길이 2~7",
     when: "축이 범위의 끝에 있지 않고, 두 근이 범위의 두 끝과 같지 않다.",
     branch: "꼭짓점이 범위 안에 있음 / 없음",
-    load: "함숫값의 절댓값 30 이하",
+    // HC10212 검토로 범위에서 최댓값 · 최솟값만 구하는 유형끼리 `f:` 꼴을 차시 전체에서 함께 쓴다. 공개한 문항이
+    // 쓴 꼴을 피하려면 축에서 먼 끝이 더 멀어야 해서 함숫값의 상한을 50으로 둔다.
+    load: "함숫값의 절댓값 50 이하",
     each: () =>
       pick(
-        grid([1, -1, 2, -2], span(-4, 5), [2, 4, 6, 8], ranges(-4, 4, 6), UNDER).map(
+        grid([1, -1, 2, -2], span(-4, 5), [2, 4, 6, 8, 10], ranges(-4, 4, 7), UNDER).map(
           ([a, p, d, [lo, hi], u]) => [a, p, p + d, lo, hi, u] as [number, number, number, number, number, number],
         ),
         "extremes-from-factored-form",
+        60000,
       ),
     test: (a, p, q, lo, hi) => {
       const f = meeting(a, p, q);
       return (
         (!off((p + q) / 2, lo, hi) && "축이 끝") ||
         (p === lo && q === hi && "근이 끝") ||
-        (!within(30, ...values(f, lo, hi)) && "값이 큼")
+        (!within(50, ...values(f, lo, hi)) && "값이 큼")
       );
     },
     twin: (_a, p, q, lo, hi) => core((p + q) / 2, lo, hi),
@@ -126,17 +129,20 @@ const factoredForm = spec({
       [e.min, "최솟값만 구하고 최댓값을 더하지 않았다."],
     ];
     if (e.inside && f[2] !== e.k)
-      wrong.push([v - e.k + f[2], `꼭짓점의 함숫값 대신 $y$절편 $${f[2]}$를 ${a > 0 ? "최솟값" : "최댓값"}으로 썼다.`]);
+      wrong.push([v - e.k + f[2], `꼭짓점의 함숫값 대신 $y$절편 $${f[2]}$${eul(f[2])} ${a > 0 ? "최솟값" : "최댓값"}으로 썼다.`]);
     return {
       branch: branchOf(e),
       slots: [factorT(a, p, q), lo, hi],
       answer: `$${v}$`,
       steps: [
-        `곱을 전개하여 완전제곱식으로 고치면 $f(x)=${squared(f)}$이다.`,
+        p + q === 0
+          ? `곱을 전개하면 $f(x)=${squared(f)}$이고, 일차항이 없으므로 그래프의 축은 $x=0$이다.`
+          : `곱을 전개하여 완전제곱식으로 고치면 $f(x)=${squared(f)}$이다.`,
         ...compare(f, lo, hi),
         `따라서 최댓값과 최솟값의 합은 $${e.max}+${wrap(e.min)}=${v}$이다.`,
       ],
-      wrong: split(v, wrong, under),
+      // 정답의 부호만 바꾼 보기는 «부호만 다른 짝»이 정답을 드러낸다(highExpansion 시험 · HC10104 재검토 5).
+      wrong: split(v, wrong.filter(([x]) => x !== -v), under),
     };
   },
   check([f, lo, hi]) {
@@ -190,7 +196,8 @@ const throughTwoPoints = spec({
       );
     },
     twin: (_s, h, _k, _u, _v, lo, hi) => core(h, lo, hi),
-    same: (_s, h, _k, _u, _v, lo, hi) => [core(h, lo, hi)],
+    // 두 점으로 식을 먼저 정하는 판단이 더 있어 차시 전체 `f:` 꼴과 따로 센다(유형 안에서만 겹치지 않게).
+    same: (_s, h, _k, _u, _v, lo, hi) => [`tp:${geo(h, lo, hi)}`],
     count: 4,
   },
   make(s: number, h: number, k: number, u: number, v: number, lo: number, hi: number) {
@@ -290,7 +297,7 @@ const halfOpen = spec({
           `축 $x=${h}$가 범위보다 ${left ? "왼쪽" : "오른쪽"}에 있으므로 이 범위에서 $x$의 값이 커지면 $f(x)$의 값은 ${rise ? "커진다" : "작아진다"}. 양 끝에서의 함숫값은 $${got(f, lo)}$, $${got(f, hi)}$이다.`,
           "양 끝의 함숫값을 구했으나 축의 위치로 함숫값이 커지는지 작아지는지 밝히지 않았다.",
           "범위에서의 그래프를 그려 함숫값이 변하는 모양을 보여도 된다.",
-          `축이 범위 밖에 있는데도 꼭짓점의 함숫값 $${k}$를 ${near}으로 썼다.`,
+          `축이 범위 밖에 있는데도 꼭짓점의 함숫값 $${k}$${eul(k)} ${near}으로 썼다.`,
         ];
     const V = at(f, open);
     const keepMax = maxNone ? undefined : [e.maxAt, e.max];
@@ -303,10 +310,10 @@ const halfOpen = spec({
             `$x=${open}$은 범위에 속하지 않으므로 $f(x)$는 $${got(f, open)}$에 한없이 가까워질 뿐 이 값을 가지지 않는다. 이 값보다 ${maxNone ? "큰" : "작은"} 함숫값도 없으므로 ${maxNone ? "최댓값" : "최솟값"}은 없다. ${maxNone ? rest("최솟값", keepMin) : rest("최댓값", keepMax)}.`,
             "빠진 끝의 함숫값을 구했으나 그 값을 가지지 않는다는 것을 밝히지 않았다.",
             "빠진 끝을 빈 점으로 하여 그래프를 그리고 가장 높은 점과 가장 낮은 점이 있는지 살펴도 된다.",
-            `$x=${open}$에서의 함숫값 $${V}$를 ${maxNone ? "최댓값" : "최솟값"}으로 썼다.`,
+            `$x=${open}$에서의 함숫값 $${V}$${eul(V)} ${maxNone ? "최댓값" : "최솟값"}으로 썼다.`,
           ]
         : [
-            `$x=${open}$은 범위에 속하지 않으므로 $f(x)$는 $${got(f, open)}$를 가지지 않는다. 그런데 이 값은 $${e.min}$보다 크고 $${e.max}$보다 작아 ${far}이 될 수 없으므로, ${far}은 $x=${shut}$에서의 값 $${at(f, shut)}$이고 ${near}은 $${k}$이다.`,
+            `$x=${open}$은 범위에 속하지 않으므로 $f(x)$는 $${got(f, open)}$${eul(V)} 가지지 않는다. 그런데 이 값은 $${e.min}$보다 크고 $${e.max}$보다 작아 ${far}이 될 수 없으므로, ${far}은 $x=${shut}$에서의 값 $${at(f, shut)}$이고 ${near}은 $${k}$이다.`,
             "빠진 끝의 함숫값을 구했으나 그 값이 최댓값이나 최솟값의 자리가 아님을 밝히지 않았다.",
             "빠진 끝을 빈 점으로 하여 그래프를 그리고 가장 높은 점과 가장 낮은 점을 찾아도 된다.",
             `한쪽 끝이 빠졌으므로 ${far}이 없다고 판단했다.`,
@@ -319,8 +326,12 @@ const halfOpen = spec({
       steps: [
         `범위의 ${o ? "오른쪽" : "왼쪽"} 끝 $x=${open}$은 범위에 속하지 않고, ${o ? "왼쪽" : "오른쪽"} 끝 $x=${shut}$은 범위에 속한다.`,
         [
-          `완전제곱식으로 고치면 $f(x)=${squared(f)}$이므로 그래프의 축은 $x=${h}$이고 ${opens(a)}하다.`,
-          "완전제곱식으로 고쳤으나 축과 볼록한 방향을 밝히지 않았다.",
+          // HC10212 검토: 이미 완전제곱 꼴인 식(일차항이 없음)을 «고치면»이라 하지 않는다. 부분 점수는 발문의 식을
+          // 옮겨 적기만 해서는 받지 못하게 한다.
+          h === 0
+            ? `일차항이 없으므로 그래프의 축은 $x=0$이고 ${opens(a)}하다.`
+            : `완전제곱식으로 고치면 $f(x)=${squared(f)}$이므로 그래프의 축은 $x=${h}$이고 ${opens(a)}하다.`,
+          "축과 볼록한 방향 가운데 하나만 밝혔다.",
           "축의 방정식을 $x=-\\dfrac{b}{2a}$로 구해도 된다.",
           `이차항의 계수의 부호를 보지 않고 그래프가 ${opens(-a)}하다고 보았다.`,
         ],
@@ -429,7 +440,7 @@ const integerDomain = spec({
       [M, "최댓값만 구하고 최솟값을 더하지 않았다."],
       [mm, "최솟값만 구하고 최댓값을 더하지 않았다."],
       // 꼭짓점의 함숫값이 분수이면 그 오답은 정수들 사이에서 풀지 않고 지울 수 있어 넣지 않는다.
-      ...(four ? [[k + farV, `$x$가 정수인 것을 생각하지 않고 꼭짓점의 함숫값 $${k}$를 ${near}으로 썼다.`] as Wrong] : []),
+      ...(four ? [[k + farV, `$x$가 정수인 것을 생각하지 않고 꼭짓점의 함숫값 $${k}$${eul(k)} ${near}으로 썼다.`] as Wrong] : []),
       [at(f, lo) + at(f, hi), "꼭짓점 쪽을 살피지 않고 양 끝의 함숫값만 더했다."],
       [at(f, leftFar ? hi : lo) + nearV, `${far}을 축에서 더 가까운 끝 $x=${leftFar ? hi : lo}$에서 구했다.`],
     ];
@@ -438,7 +449,8 @@ const integerDomain = spec({
       slots: [lo, hi, quadT(f)],
       answer: `$${v}$`,
       steps,
-      wrong: split(v, wrong, under),
+      // 정답의 부호만 바꾼 값은 «부호만 다른 짝»이 정답을 드러내 뺀다.
+      wrong: split(v, wrong.filter(([x]) => x !== -v), under),
     };
   },
   check([lo, hi, f]) {
@@ -502,7 +514,7 @@ const innerLinear = spec({
       );
     },
     twin: (_a, h, _k, p, q, lo, hi) => core(h, ...tRange(p, q, lo, hi)),
-    same: (_a, h, _k, p, q, lo, hi) => [core(h, ...tRange(p, q, lo, hi))],
+    same: (_a, h, _k, p, q, lo, hi) => [`cl:${geo(h, ...tRange(p, q, lo, hi))}`],
     count: 4,
   },
   make(a: number, h: number, k: number, p: number, q: number, lo: number, hi: number) {
@@ -578,11 +590,13 @@ const differenceOfTwo = spec({
         (!within(30, ...values(d, lo, hi), ...g, b1, c1) && "값이 큼") ||
         (s && s.max === e.max && s.min === e.min && "합의 답이 같음") ||
         (at(d, lo) === at(d, hi) && "두 끝 값이 같음") ||
-        (b1 === 0 && "f의 일차항이 없음")
+        (b1 === 0 && "f의 일차항이 없음") ||
+        // HC10212 검토: 차에 일차항이 없으면(x²-1 꼴) 차를 구한 뒤가 기본 유형과 같다. 일차항이 남는 수만 쓴다.
+        (h === 0 && "차에 일차항이 없음")
       );
     },
     twin: (_a, h, _k, _a1, _b1, _c1, lo, hi) => core(h, lo, hi),
-    same: (_a, h, _k, _a1, _b1, _c1, lo, hi) => [core(h, lo, hi)],
+    same: (_a, h, _k, _a1, _b1, _c1, lo, hi) => [`dt:${geo(h, lo, hi)}`],
     count: 4,
   },
   make(a: number, h: number, k: number, a1: number, b1: number, c1: number, lo: number, hi: number) {
@@ -591,14 +605,16 @@ const differenceOfTwo = spec({
     const g: Tri = [a1 - a, b1 - d[1], c1 - d[2]];
     const e = ends(d, lo, hi);
     const [where, row] = scored(d, lo, hi, "축에서 두 끝까지의 거리를 견주어 함숫값의 크기를 정해도 된다.", "h");
-    return {
+    // HC10212 검토: 축이 범위 안인지 밖인지 밝히는 판단을 채점 기준에 넣는다(`axisInCriterion`).
+    return axisInCriterion({
       branch: branchOf(e),
       slots: [lo, hi, quadT(f), quadT(g)],
       answer: both(e.max, e.min),
       steps: [
+        `$f(x)-g(x)$에서 같은 차수의 항끼리 빼면 이차항의 계수는 $${a1}-${wrap(g[0])}=${d[0]}$, 일차항의 계수는 $${b1}-${wrap(g[1])}=${d[1]}$, 상수항은 $${c1}-${wrap(g[2])}=${d[2]}$이다.`,
         [
           `$h(x)=f(x)-g(x)$라 하면 $h(x)=(${quadT(f)})-(${quadT(g)})=${squared(d)}$이므로 그래프의 축은 $x=${h}$이고 ${opens(a)}하다.`,
-          "두 식의 차를 바르게 정리했으나 완전제곱식으로 고쳐 축을 밝히지 않았다.",
+          "두 식의 차를 바르게 정리했으나 축과 볼록한 방향을 밝히지 않았다.",
           "차를 정리한 뒤 축의 방정식 $x=-\\dfrac{b}{2a}$로 축을 구해도 된다.",
           "$g(x)$의 각 항의 부호를 바꾸지 않고 두 식을 더했다.",
         ],
@@ -607,7 +623,7 @@ const differenceOfTwo = spec({
         `최댓값은 $x=${e.maxAt}$에서, 최솟값은 $x=${e.minAt}$에서 가진다.`,
         `따라서 ${both(e.max, e.min)}이다.`,
       ],
-    };
+    });
   },
   check([lo, hi, f, g]) {
     const D = minus(E(f), E(g));
@@ -710,7 +726,8 @@ const outerAbsolute = spec({
           ? `따라서 최댓값과 최솟값의 합은 $${M}+${m}=${v}$이다.`
           : `따라서 최솟값이 $0$이므로 최댓값과 최솟값의 합은 최댓값과 같은 $${v}$이다.`,
       ],
-      wrong: split(v, wrong, under),
+      // HC10212 검토: 절댓값의 합은 음수일 수 없어 음수 보기는 풀지 않고 지울 수 있다.
+      wrong: split(v, wrong.filter(([x]) => x >= 0), under),
     };
   },
   check([lo, hi, f]) {
@@ -737,10 +754,15 @@ function absKey(a: number, h: number, k: number, lo: number, hi: number) {
 }
 
 /** 상수 k를 둔 이차함수에서 최댓값이 최솟값의 t배가 되는 k */
+/**
+ * 최댓값 A+k와 최솟값 B+k의 절댓값의 비가 t일 때의 k. 두 값의 부호가 같으면 A+k=t(B+k), 다르면 A+k=-t(B+k)이다.
+ * 두 경우 모두 최솟값이 0이 아니어서(차 A-B가 양수) 두 k가 모두 맞는다.
+ */
 function ratioK(a: number, h: number, lo: number, hi: number, t: number) {
   const g: Tri = [a, -2 * a * h || 0, 0];
   const e = ends(g, lo, hi);
-  return { g, e, A: e.max, B: e.min, k: (e.max - t * e.min) / (t - 1) };
+  const [A, B] = [e.max, e.min];
+  return { g, e, A, B, k1: (A - t * B) / (t - 1), k2: -(A + t * B) / (t + 1) };
 }
 /** `k-3`, 0이면 `k` */
 const kPlus = (v: number) => `k${sgn(v)}`;
@@ -748,44 +770,48 @@ const extremeRatio = spec({
   key: "constant-from-ratio-of-extremes",
   format: "단답형",
   difficulty: "심화하",
-  title: "최댓값이 최솟값의 몇 배인지로 정하는 상수항",
+  title: "최댓값과 최솟값의 절댓값의 비로 정하는 상수항",
   ability: "reasoning",
-  plan: "축의 위치로 최댓값과 최솟값을 가지는 x를 정해 두 값을 k의 식으로 나타내고, 배수 관계로 방정식을 세운다.",
-  why: "축이 범위에 드는지로 두 값의 자리를 정하는 판단과, 두 값의 관계를 식으로 옮기는 판단이 함께 필요하다.",
+  plan: "축의 위치로 최댓값과 최솟값을 가지는 x를 정해 두 값을 k의 식으로 나타내고, 두 값의 부호가 같은 경우와 다른 경우로 나누어 방정식을 세운다.",
+  // HC10212 검토: 최댓값이 최솟값의 몇 배인지만 주면 일차방정식 하나로 끝나 표시한 난도(심화하)보다 쉬웠다. 절댓값의
+  // 비로 주어 두 값의 부호를 나누는 판단을 더했다.
+  why: "축이 범위에 드는지로 두 값의 자리를 정하는 판단과, 절댓값의 관계를 두 값의 부호에 따라 두 식으로 옮기는 판단이 함께 필요하다.",
   concepts: [1, 2],
   pre: [MINIMUM, AXIS],
-  prompt: `$@\\le x\\le @$에서 이차함수 $f(x)=@+k$의 최댓값이 최솟값의 $@$배일 때, 상수 $k$의 값을 구하시오.`,
+  prompt: `$@\\le x\\le @$에서 이차함수 $f(x)=@+k$의 최댓값의 절댓값이 최솟값의 절댓값의 $@$배일 때, 모든 상수 $k$의 값의 합을 구하시오.`,
   args: [],
   more: {
-    domain: "f(x)=a(x-h)²-ah²+k(a는 ±1, ±2, h는 -3~4), 범위의 길이 2~6, 배수 t는 2, 3, 4, -2, -3",
-    when: "축이 범위의 끝에 있지 않고 k가 0이 아닌 정수이다.",
+    domain: "f(x)=a(x-h)²-ah²+k(a는 ±1, ±2, h는 -3~4), 범위의 길이 2~6, 배수 t는 2, 3, 4, 5",
+    when: "축이 범위의 끝에 있지 않고 두 경우의 k가 서로 다른 정수이다.",
     branch: "꼭짓점이 범위 안에 있음 / 없음",
     load: "k와 두 값의 절댓값 40 이하",
     each: () =>
       pick(
-        grid([1, -1, 2, -2], span(-3, 4), ranges(-4, 3, 6), [2, 3, 4, -2, -3]).map(
+        grid([1, -1, 2, -2], span(-3, 4), ranges(-4, 3, 6), [2, 3, 4, 5]).map(
           ([a, h, [lo, hi], t]) => [a, h, lo, hi, t] as [number, number, number, number, number],
         ),
         "constant-from-ratio-of-extremes",
       ),
     test: (a, h, lo, hi, t) => {
       if (!off(h, lo, hi)) return "축이 끝";
-      const { A, B, k } = ratioK(a, h, lo, hi, t);
+      const { A, B, k1, k2 } = ratioK(a, h, lo, hi, t);
       // 축이 범위 안이고 한 끝이 축에서 1만큼 떨어져 있으면, 그 끝을 축으로 옮긴 발문도 같은 답과 같은 함숫값을 낸다(변조 시험).
       if (lo < h && h < hi && Math.min(h - lo, hi - h) === 1) return "가까운 끝이 축 옆";
       return (
-        (!Number.isInteger(k) && "k가 정수가 아님") ||
-        (k === 0 && "k가 0") ||
-        (!within(40, k, A + k, B + k, a * h * h) && "값이 큼")
+        (!(Number.isInteger(k1) && Number.isInteger(k2)) && "k가 정수가 아님") ||
+        (k1 === k2 && "두 경우의 k가 같음") ||
+        (!within(40, k1, k2, A + k1, B + k1, A + k2, B + k2, a * h * h) && "값이 큼")
       );
     },
     twin: (_a, h, lo, hi) => core(h, lo, hi),
-    same: (_a, h, lo, hi) => [core(h, lo, hi)],
+    same: (_a, h, lo, hi) => [`rt:${geo(h, lo, hi)}`],
     count: 4,
   },
   make(a: number, h: number, lo: number, hi: number, t: number) {
-    const { g, e, A, B, k } = ratioK(a, h, lo, hi, t);
+    const { g, e, A, B, k1, k2 } = ratioK(a, h, lo, hi, t);
     const up = a > 0;
+    /** t(B+k) */
+    const times = B ? `${t}(${kPlus(B)})` : `${t}k`;
     const [near, far] = up ? ["최솟값", "최댓값"] : ["최댓값", "최솟값"];
     const vh = -a * h * h;
     const form = h ? `${cf(a)}(x${sgn(-h)})^2+${kPlus(vh)}` : `${cf(a)}x^2+k`;
@@ -802,23 +828,27 @@ const extremeRatio = spec({
     return {
       branch: branchOf(e),
       slots: [lo, hi, quadT(g), t],
-      answer: `$${k}$`,
+      answer: `$${k1 + k2}$`,
+      // HC10212 검토: 해설 끝의 M, m은 정한 적이 없는 문자였다. 문자 없이 쓴다.
       steps: [
         `$f(x)=${form}$이므로 그래프의 축은 $x=${h}$이다.`,
         ...place,
-        `최댓값이 최솟값의 $${t}$배이므로 $${kPlus(A)}=${t}${B ? `(${kPlus(B)})` : "k"}$이고, 이것을 풀면 $k=${k}$이다.`,
-        `이때 최댓값은 $M=${A + k}$, 최솟값은 $m=${B + k}$이고 $${A + k}=${t}\\times ${wrap(B + k)}$이다.`,
+        `(i) 최댓값과 최솟값의 부호가 같으면 $${kPlus(A)}=${times}$이고, 이것을 풀면 $k=${k1}$이다. 이때 최댓값은 $${A + k1}$, 최솟값은 $${B + k1}$이다.`,
+        `(ii) 최댓값과 최솟값의 부호가 다르면 최댓값은 양수, 최솟값은 음수이므로 $${kPlus(A)}=-${times}$이고, 이것을 풀면 $k=${k2}$이다. 이때 최댓값은 $${A + k2}$, 최솟값은 $${B + k2}$이다.`,
+        `따라서 모든 $k$의 값의 합은 $${k1}+${wrap(k2)}=${k1 + k2}$이다.`,
       ],
     };
   },
   check([lo, hi, g, t]) {
     const [L, H, T] = [int(lo), int(hi), int(t)];
     const [A, B] = pairOf(E(g), L, H).map((v) => int(rat(v)));
-    const k = (A - T * B) / (T - 1);
-    need(Number.isInteger(k), "k가 정수가 아닙니다.");
+    // |A+k|=T|B+k|를 k의 범위로 나누지 않고, 정수 k를 훑어 직접 찾는다.
+    const ks: number[] = [];
+    for (let k = -200; k <= 200; k++) if (Math.abs(A + k) === T * Math.abs(B + k)) ks.push(k);
+    need(ks.length === 2, "k가 둘이 아닙니다.");
     // 양 끝의 함숫값을 k의 식으로 적은 것까지 해설에서 찾는다(축이 범위 안이면 가까운 끝은 «어느 끝이 큰가»에만 닿는다).
     const tip = (x: number) => eq(`f(${x})`, plus(put(E(g), "x", x), E("k")));
-    return res(k, [eq("M", A + k), eq("m", B + k), tip(L), tip(H)]);
+    return res(ks[0] + ks[1], [eq("k", ks[0]), eq("k", ks[1]), tip(L), tip(H)]);
   },
 });
 
@@ -862,7 +892,9 @@ const bothSigns = spec({
       );
     },
     twin: (_a, h, _k, lo, hi) => core(h, lo, hi),
-    same: (_a, h, _k, lo, hi) => [core(h, lo, hi)],
+    // HC10212 검토: 답은 축에서 먼 끝까지의 거리와 최댓값 · 최솟값의 차(a×거리²)로 정해지고 가까운 끝은 답에 쓰이지
+    // 않는다. 먼 끝까지의 거리가 같으면 평행이동 · 좌우 대칭 · 배수만 다른 같은 문항이다.
+    same: (_a, h, _k, lo, hi) => [`bs:${Math.max(h - lo, hi - h)}`],
     count: 4,
   },
   make(a: number, h: number, k: number, lo: number, hi: number) {
@@ -884,8 +916,10 @@ const bothSigns = spec({
         `(${s > 0 ? "i" : "ii"}) $a${s > 0 ? ">" : "<"}0$이면 ${where}. $f(${xM})=${inA(u(xM))}=${M}$, $f(${xm})=${inA(u(xm))}=${m}$을 연립하면 $a=${av}$, $b=${bv}$이고, 이 값은 $a${s > 0 ? ">" : "<"}0$을 만족한다.`,
         `$a${s > 0 ? ">" : "<"}0$인 경우의 두 식을 바르게 세웠으나 연립하여 $a$, $b$를 구하지 않았다.`,
         "두 식을 빼어 $b$를 없애고 $a$를 먼저 구한 뒤 $b$를 구해도 된다.",
+        // HC10212 검토: 두 경우 모두 최댓값과 최솟값의 자리를 바꾸면 두 답이 서로 뒤바뀌어 최종 답은 맞는다. 그때
+        // 구한 a의 부호가 그 경우의 조건과 어긋나므로, 확인하지 않은 것을 오류로 적는다.
         e.inside
-          ? `$a${s > 0 ? ">" : "<"}0$인데 꼭짓점의 함숫값을 ${s > 0 ? "최댓값" : "최솟값"}으로 놓았다.`
+          ? `$a${s > 0 ? ">" : "<"}0$인데 꼭짓점의 함숫값을 ${s > 0 ? "최댓값" : "최솟값"}으로 놓았거나, 구한 $a$의 부호가 그 경우의 조건과 어긋나는데 확인하지 않았다.`
           : `$a${s > 0 ? ">" : "<"}0$인데 $x=${xm}$에서 최댓값을 가진다고 놓았다.`,
       ];
     };
@@ -901,9 +935,9 @@ const bothSigns = spec({
           `$f(x)$를 $a$로 묶은 식 $a(x^2${sgn(-2 * h)}x)+b$에서 축을 구해도 된다.`,
           "$a$가 양수인 경우만 생각하여 한 경우만 풀었다.",
         ],
-        `두 경우 모두 최댓값과 최솟값의 차는 $${M}-${wrap(m)}=${M - m}$이다.`,
         row(1, e.maxAt, e.minAt, a, b1),
         row(-1, e.minAt, e.maxAt, -a, b2),
+        "(i), (ii)에서 구한 $a$가 각 경우의 부호 조건을 만족하므로 두 쌍이 모두 조건에 맞는다.",
         `따라서 ${answer}이다.`,
       ],
     };
@@ -984,7 +1018,7 @@ const farSide = spec({
         `두 일차식에서 $t$의 계수는 $${-2 * s * hi}$, $${-2 * s * lo}$로 부호가 다르므로 $g(t)$는 $t\\le ${midT}$에서 ${s > 0 ? "작아지고" : "커지고"} $t\\ge ${midT}$에서 ${s > 0 ? "커진다" : "작아진다"}. 따라서 $t=${midT}$에서 ${best}을 가진다.`,
         `구하는 값은 $g(${midT})=${v}$이다.`,
       ],
-      wrong: split(v, farWrongs(s, lo, hi, c), under),
+      wrong: split(v, farWrongs(s, lo, hi, c).filter(([x]) => x !== -v), under),
     };
   },
   check([lo, hi, c], form) {
@@ -1176,7 +1210,9 @@ const rightEndGap = spec({
           `(i) $${lo}<a\\le ${h}$이면 범위에서 $x$의 값이 커질 때 $f(x)$의 값이 ${up ? "작아지므로" : "커지므로"} 두 값은 $${got(f, lo)}$와 ${fa}이고, 그 차는 $${D0}-${S === 1 ? "" : S}${A2}$이다. 이 값이 $${d}$이면 $${A2}=${q1}$인데, 제곱은 음수가 될 수 없으므로 이 경우에는 알맞은 $a$가 없다.`,
           "축의 왼쪽에 있는 경우의 식을 세웠으나 그 식을 만족하는 실수가 없음을 밝히지 않았다.",
           "$a$의 값에 따른 최댓값과 최솟값의 차를 그래프로 나타내어 살펴도 된다.",
-          `$${A2}=${q1}$에서 근호 안의 부호를 바꾸어 ${Number.isInteger(r1) ? `$a=${h - r1}$` : `$a=${H}-${surd(pull(-q1))}$`}을 답에 넣었다.`,
+          // HC10212 검토: 예전 오류 «근호 안의 부호를 바꾸어 a=h-√(…)를 넣었다»는 그 값이 단서 a>lo에서 바로 걸러져
+          // 답에 남지 않았다. 실제로 답을 바꾸는 잘못(차가 d가 되는 a를 이 경우에서 찾았다고 쓴 것)으로 적는다.
+          `$${A2}=${q1}$에서 제곱이 음수가 될 수 없음을 보지 않고 이 경우에서도 $a$의 값을 구해 답에 넣었다.`,
         ];
     const third: Marked = [
       `(iii) $a>${sym}$이면 축에서 더 먼 끝이 $x=a$이므로 두 값은 ${fa}와 $f(${h})=${k}$이고, 그 차는 $${S === 1 ? "" : S}${A2}$이다. 이 값이 $${d}$이면 $${A2}=${q3}$이므로 ${pair3}이고, ${left ? `$${q3}<${L * L}$이므로 두 값은 모두 $${sym}$보다 크지 않아 $a>${sym}$을 만족하지 않는다. 따라서 버린다` : `이 가운데 $a>${sym}$을 만족하는 것은 $a=${a}$이다`}.`,
@@ -1193,7 +1229,13 @@ const rightEndGap = spec({
       steps: [
         `$f(x)=${squared(f)}$이므로 그래프는 ${opens(s)}하고 축은 $x=${h}$이다. 축에 대하여 $x=${lo}$와 대칭인 점은 $x=${sym}$이다.`,
         first,
-        `(ii) $${h}<a\\le ${sym}$이면 축이 범위에 속하고 $x=${lo}$가 축에서 더 먼 끝이므로, 두 값은 $${got(f, lo)}$와 $f(${h})=${k}$이고 그 차는 $${D0}$로 일정하다. $${D0}\\ne ${d}$이므로 이 경우에는 알맞은 $a$가 없다.`,
+        // HC10212 검토: (ii)는 채점 기준이 없어 이 경우를 빠뜨려도 감점되지 않았다.
+        [
+          `(ii) $${h}<a\\le ${sym}$이면 축이 범위에 속하고 $x=${lo}$가 축에서 더 먼 끝이므로, 두 값은 $${got(f, lo)}$와 $f(${h})=${k}$이고 그 차는 $${D0}$로 일정하다. $${D0}\\ne ${d}$이므로 이 경우에는 알맞은 $a$가 없다.`,
+          `이 경우를 살폈으나 차가 $${D0}$로 일정한 까닭(두 값을 가지는 $x$가 $a$에 따라 바뀌지 않음)을 밝히지 않았다.`,
+          `$a$의 값에 따른 최댓값과 최솟값의 차를 그래프로 나타내어 이 구간에서 차가 일정함을 보여도 된다.`,
+          `축이 범위에 속하는 경우를 살피지 않았다.`,
+        ],
         third,
         `따라서 $a=${a}$이다.`,
       ],
@@ -1217,7 +1259,13 @@ const rightEndGap = spec({
     });
     const a = good.length === 1 ? good[0] : NaN;
     need(Number.isInteger(a), "답이 하나가 아닙니다.");
-    return res(`$a=${a}$`, [eq(`f(${L})`, put(F, "x", L))], [eq(`f(${h})`, put(F, "x", h))]);
+    // (ii)의 채점 줄에도 꼭짓점의 함숫값과 x=L의 함숫값이 함께 나온다.
+    return res(
+      `$a=${a}$`,
+      [eq(`f(${L})`, put(F, "x", L))],
+      [eq(`f(${h})`, put(F, "x", h))],
+      [eq(`f(${h})`, put(F, "x", h))],
+    );
   },
 });
 
@@ -1259,7 +1307,7 @@ const minimax = spec({
       );
     },
     twin: (_a, h, lo, hi) => core(h, lo, hi),
-    same: (_a, h, lo, hi) => [core(h, lo, hi)],
+    same: (_a, h, lo, hi) => [`la:${geo(h, lo, hi)}`],
     count: 4,
   },
   make(a: number, h: number, lo: number, hi: number, under: number) {
@@ -1294,7 +1342,8 @@ const minimax = spec({
         `두 값이 같아지는 것은 $${kPlus(A)}=-(${kPlus(B)})$, 곧 $k=${k0}$일 때이고 이때 $g(k)=${v}$이다. $k$가 이보다 크면 $|${kPlus(A)}|$가, 작으면 $|${kPlus(B)}|$가 $${v}$보다 커진다.`,
         `따라서 $g(k)$의 최솟값은 $${v}$이다.`,
       ],
-      wrong: split(v, wrong, under),
+      // HC10212 검토: 절댓값의 최댓값은 음수일 수 없어 음수 보기(k의 값 등)는 풀지 않고 지울 수 있다.
+      wrong: split(v, wrong.filter(([x]) => x >= 0), under),
     };
   },
   check([lo, hi, g]) {
@@ -1364,13 +1413,22 @@ const movingWindow = spec({
       form: up ? 0 : 1,
       slots: [w, quadT(f), p, q],
       answer: `$${M + m}$`,
+      // HC10212 검토: 주어진 a의 범위에 없는 경우를 풀어 결론의 근거로 쓰지 않는다. a의 범위와 겹치는 경우만 적는다.
       steps: [
         `$f(x)=${squared(f)}$이므로 그래프는 ${opens(c)}하고 축은 $x=${h}$이다. 범위에서의 ${name}은 범위에서 축에 가장 가까운 $x$에서 가진다.`,
-        `$a+${w}\\le ${h}$, 곧 $a\\le ${h - w}$이면 범위가 축의 왼쪽에 있으므로 $g(a)=f(a+${w})=${vertexT(c, h - w, k, "a")}$이다.`,
-        `$${h - w}<a<${h}$이면 범위에 축이 속하므로 $g(a)=f(${h})=${k}$이다.`,
-        `$a\\ge ${h}$이면 범위가 축의 오른쪽에 있으므로 $g(a)=f(a)=${vertexT(c, h, k, "a")}$이다.`,
-        `$${p}\\le a\\le ${q}$에서 $g(${p})=${piece(p)}=${g(p)}$, $g(${q})=${piece(q)}=${g(q)}$이고, ${meet ? `$g(a)=${k}$인 $a$가 이 범위에 있다` : "$g(a)$가 일정한 부분은 이 범위와 겹치지 않는다"}. $g(a)$는 $a\\le ${h - w}$에서 ${up ? "작아지고" : "커지고"} $a\\ge ${h}$에서 ${up ? "커지므로" : "작아지므로"} 최댓값은 $${M}$, 최솟값은 $${m}$이다.`,
-        `따라서 구하는 합은 $${M}+${wrap(m)}=${M + m}$이다.`,
+        ...(p <= h - w
+          ? [
+              `$${p}\\le a\\le ${h - w}$이면 $a+${w}\\le ${h}$이어서 범위가 축의 왼쪽에 있으므로 $g(a)=f(a+${w})=${vertexT(c, h - w, k, "a")}$이고, 이 부분에서 $g(a)$는 $a$가 커지면 ${up ? "작아진다" : "커진다"}.`,
+            ]
+          : []),
+        `$${Math.max(p, h - w)}${p <= h - w ? "<" : "\\le"} a${q >= h ? "<" : "\\le"} ${Math.min(q, h)}$이면 범위에 축이 속하므로 $g(a)=f(${h})=${k}$이다.`,
+        ...(q >= h
+          ? [
+              `$${h}\\le a\\le ${q}$이면 범위가 축의 오른쪽에 있으므로 $g(a)=f(a)=${vertexT(c, h, k, "a")}$이고, 이 부분에서 $g(a)$는 $a$가 커지면 ${up ? "커진다" : "작아진다"}.`,
+            ]
+          : []),
+        `따라서 견줄 값은 $g(${p})=${piece(p)}=${g(p)}$, $g(${q})=${piece(q)}=${g(q)}$, $${k}$이고, 최댓값은 $${M}$, 최솟값은 $${m}$이다.`,
+        `구하는 합은 $${M}+${wrap(m)}=${M + m}$이다.`,
       ],
     };
   },
@@ -1394,8 +1452,11 @@ function windowG(c: number, h: number, k: number, w: number) {
   return (a: number) => (a <= h - w ? at(f, a + w) : a >= h ? at(f, a) : k);
 }
 function windowKey(h: number, w: number, p: number, q: number) {
-  // 축을 원점으로 옮긴 a의 범위와 폭. x를 -x로 바꾸면 a는 -a-w가 된다.
-  return `mw:${w}|${[`${p - h},${q - h}`, `${h - q - w},${h - p - w}`].sort()[0]}`;
+  // HC10212 검토: 답은 a의 범위의 각 끝이 g(a)가 일정한 부분에서 얼마나 떨어져 있는지로 정해진다(일정한 부분에 든
+  // 끝은 답에 쓰이지 않는다). 폭 · 계수의 배수 · 평행이동 · 좌우 대칭을 지운다.
+  const left = p <= h - w ? `${h - w - p}` : "c";
+  const right = q >= h ? `${q - h}` : "c";
+  return `mw:${[left, right].sort().join(",")}`;
 }
 
 /** 두 범위의 최솟값으로 정하는 축: 다섯 경우의 후보 */
@@ -1454,6 +1515,10 @@ const twoRangeConditions = spec({
       const found = [...(c.I.ok ? [c.I.a] : []), ...c.II.ok, ...(c.III.ok ? [c.III.a] : []), ...c.IV.ok, ...(c.V.ok ? [c.V.a] : [])];
       const bad = (D: number) => D > 0 && !Number.isInteger(Math.sqrt(D));
       return (
+        // HC10212 검토: 답의 축이 범위의 끝에 있으면 그 끝에서 b-a²과 끝의 함숫값이 같아 «범위 밖인데 꼭짓점의
+        // 함숫값을 최솟값으로 놓았다»는 오류대로 해도 답이 나오고, 끝을 어느 경우에 넣느냐에 따라 맞는 풀이가
+        // 해설이 버린 경우에서 답을 얻는다.
+        ([l1, h1, l2, h2].includes(a) && "축이 범위의 끝") ||
         (found.length !== 1 && "해가 하나가 아님") ||
         (found[0] !== a && "해가 다름") ||
         ((bad(c.II.D) || bad(c.IV.D)) && "제곱수가 아님") ||
@@ -1497,7 +1562,14 @@ const twoRangeConditions = spec({
         : ["경우의 두 최솟값의 식은 바르게 세웠으나 연립하여 $a$의 값을 구하지 않았다.", "구한 값이 그 경우의 조건에 맞는지 확인하지 않고 답에 넣었다."];
     const rowOf = (i: number, text: string): Marked => {
       const [partial, error] = wrongRow(where === i);
-      return [text, partial, "(가)의 최솟값을 먼저 $a$의 식으로 나타낸 뒤 (나)의 조건과 견주어도 된다.", error];
+      // HC10212 검토: 최솟값은 (꼭짓점의 함숫값)+(축에서 범위까지의 거리)²이므로 두 최솟값의 크기를 견주면 축이 어느
+      // 범위에 더 가까운지 정해진다. 이 짧은 풀이도 만점으로 인정한다.
+      return [
+        text,
+        partial,
+        "(가)의 최솟값을 먼저 $a$의 식으로 나타낸 뒤 (나)의 조건과 견주어도 된다. 최솟값이 꼭짓점의 함숫값에 축에서 범위까지의 거리의 제곱을 더한 값임을 써서 두 최솟값의 크기로 축이 어느 범위에 더 가까운지 먼저 정하고, 남는 경우만 풀어도 된다.",
+        error,
+      ];
     };
     const answer = `$a=${a0}$, $b=${b0}$`;
     return {

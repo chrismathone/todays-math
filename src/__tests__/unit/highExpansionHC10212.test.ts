@@ -54,15 +54,17 @@ function rulesHold(
 }
 
 /** 공개한 문항과 합친 칸마다의 수. 바꾸면 보고서(high-common1-expand-i-20261224.md)의 표도 고친다. */
+// HC10212 검토 반영 뒤(차시 전체 «같은 수» 열쇠 · 축이 범위 밖인 단순 문항 다섯까지) 기본 칸은 공개한 꼴과 겹치지
+// 않는 후보가 거의 남지 않는다. 비슷한 문항으로 채우지 않는다.
 const HC10212_CELLS = {
-  "기본 객관식": 20,
-  "기본 단답형": 18,
-  "기본 서술형": 17,
-  "응용 객관식": 20,
+  "기본 객관식": 14,
+  "기본 단답형": 15,
+  "기본 서술형": 15,
+  "응용 객관식": 17,
   "응용 단답형": 17,
   "응용 서술형": 20,
   "심화하 객관식": 17,
-  "심화하 단답형": 20,
+  "심화하 단답형": 17,
   "심화하 서술형": 20,
   "심화중 객관식": 20,
   "심화중 단답형": 20,
@@ -226,12 +228,17 @@ describe("HC10212 확장 판", () => {
     }
   });
 
-  it("최댓값이 최솟값의 t배: 구한 k로 다시 재면 배수 관계가 맞는다", () => {
+  it("최댓값과 최솟값의 절댓값의 비: 정수 k를 훑어 비가 맞는 k가 둘이고 그 합이 답이다(HC10212 검토 — 조건 더함)", () => {
     for (const { a, m } of made("constant-from-ratio-of-extremes")) {
       const [s, h, lo, hi, t] = a;
-      const k = Number(m.answer.replaceAll("$", ""));
-      const r = range((x) => s * (x - h) ** 2 - s * h * h + k, lo, hi);
-      expect(r.max).toBe(t * r.min);
+      const ks = span(-200, 200).filter((k) => {
+        const r = range((x) => s * (x - h) ** 2 - s * h * h + k, lo, hi);
+        return Math.abs(r.max) === t * Math.abs(r.min);
+      });
+      expect(ks.length).toBe(2);
+      expect(m.answer).toBe(`$${ks[0] + ks[1]}$`);
+      // 부호가 같은 경우만 풀면(예전 발문) 답과 다르다.
+      expect(ks.some((k) => `$${k}$` === m.answer)).toBe(false);
     }
   });
 
@@ -260,8 +267,9 @@ describe("HC10212 확장 판", () => {
     expect(keys("least-of-largest-absolute-value", 1, 1, -1, 4, 0)).toEqual(
       keys("least-of-largest-absolute-value", 2, 3, 1, 6, 1),
     );
-    // 서로 다른 함수의 범위 문항이라도 범위의 꼴이 같으면 같은 열쇠(묻는 값만 다른 문항)
-    expect(keys("constant-from-ratio-of-extremes", 1, 1, -1, 4, 2)).toEqual(
+    // HC10212 검토 뒤 차시 전체에 «같은 수» 열쇠를 켰다. 판단이 다른 유형은 범위의 꼴이 같아도 머리글자로 가른다
+    // (가르지 않으면 한 범위 꼴이 차시 전체에서 한 번만 쓰여 유형이 모자란다). 단순 유형만 `f:`를 함께 쓴다.
+    expect(keys("constant-from-ratio-of-extremes", 1, 1, -1, 4, 2)).not.toEqual(
       keys("least-of-largest-absolute-value", 1, 1, -1, 4, 0),
     );
   });
