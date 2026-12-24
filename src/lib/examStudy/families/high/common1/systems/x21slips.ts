@@ -166,7 +166,8 @@ export function otherPairSlip(Q: N[], x0: N, y0: N, a: N, p: N, q: N, b: N): Sli
   const into = (M: N, K: N) => [Q[0] + Q[1] * M + Q[2] * M * M, Q[1] * K + 2 * Q[2] * M * K + q + b * M, Q[2] * K * K + b * K - c2];
   const tries: [boolean, N, N, string][] = [
     [nn !== 0, m, -nn, "두 식을 뺄 때 우변의 부호를 반대로 써서"],
-    [true, -m, -nn, "일차식을 $y$에 대하여 풀 때 $y$의 계수의 부호를 빠뜨려"],
+    // 뺀 식의 y 의 계수가 -1 일 때만 «부호를 빠뜨림»이 있다(+1 이면 빠뜨릴 부호가 없다 — 12-24 재검토).
+    [ly === -1, -m, -nn, "일차식을 $y$에 대하여 풀 때 $y$의 계수의 부호를 빠뜨려"],
     [m !== 0, -m, nn, "두 식을 뺄 때 $x$항의 부호를 반대로 써서"],
   ];
   for (const [ok, M, K, why] of tries) {
