@@ -22,6 +22,12 @@ import { quadrantCount } from "./quadrant-count";
 import { sumSquaresMin } from "./sum-squares-min";
 import { equidistantCentroid } from "./equidistant-centroid";
 import { medianTheorem } from "./median-theorem";
+import { sumSquaresEssay } from "./sum-squares-essay";
+import { divisionTriangle } from "./division-triangle";
+import { axisMin } from "./axis-min";
+import { centroidSquares } from "./centroid-squares";
+import { angleBisector } from "./angle-bisector";
+import { parallelogramArea } from "./parallelogram-area";
 import { vertexFromCentroid } from "./vertex-from-centroid";
 
 export const lesson: HighLessonSpecs = {
@@ -45,5 +51,11 @@ export const lesson: HighLessonSpecs = {
     sumSquaresMin,
     equidistantCentroid,
     medianTheorem,
+    sumSquaresEssay,
+    divisionTriangle,
+    axisMin,
+    centroidSquares,
+    angleBisector,
+    parallelogramArea,
   ],
 };
