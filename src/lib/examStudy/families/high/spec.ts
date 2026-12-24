@@ -121,6 +121,12 @@ export type HighExpansion = {
    * 늘린 모든 문항의 열쇠가 겹치지 않게 고른다.
    */
   same?: Readonly<Record<string, (...args: never[]) => readonly string[]>>;
+  /**
+   * 둘째 회차의 새 유형(2026-12-24 시범 — 수가 아니라 유형을 늘린다). `extra`처럼 `args`를 비우고 제 `more`로
+   * 조건을 고르되, 앞 회차(공개 · 늘린 판 · `extra`)를 모두 고른 뒤에 고른다. 그래서 앞 회차의 문항은 글자까지
+   * 그대로이고, 새 유형은 앞 회차의 모든 «같은 수» 열쇠를 피한다.
+   */
+  second?: readonly HighSpec[];
 };
 /** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
 export const more = <A extends readonly unknown[]>(m: More<A>) =>
