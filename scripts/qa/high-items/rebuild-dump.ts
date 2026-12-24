@@ -10,6 +10,8 @@
  *      (틀 탓일 수 있는 유형이 있으면 끝 코드 1 — `classifyDumps` 의 주석)
  *
  *   합칠 때: 틀(more.ts · spec.ts)은 바탕 것을, 늘린 판의 파일(common1/x*.ts)이 겹치면 가지 것을 쓴다 — 틀의 효과만 본다.
+ *   high/index.ts 가 겹치면 손으로 합친다(두 쪽의 import 와 `HIGH_EXPANSIONS` 를 차례대로 모두) — 한쪽 것을 쓰면
+ *   다른 가지의 늘린 판이 빠진다(expand-c 에서 겪음).
  *
  * 공개한 판(`highItemFamilies`)과 늘린 판(`highExpansionFamilies`)을 모두 적는다. 다른 차시는 고치지 않고 차시와
  * 까닭(빠진 유형 · 더한 유형 · 처음 다른 문항)을 보고한다(총괄 2026-12-24).

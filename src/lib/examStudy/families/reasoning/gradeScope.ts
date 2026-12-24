@@ -47,6 +47,7 @@ export function checkReasoningScope(
     task.answer,
     ...task.steps,
     ...task.methods.flatMap((m) => Object.values(m)),
+    ...(task.answerError !== undefined ? [task.answerError] : []),
     insight,
   ].join("\n");
   // D-100(3). Reading values on a function graph and distances on a

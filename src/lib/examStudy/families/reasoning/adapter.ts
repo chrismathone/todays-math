@@ -25,25 +25,28 @@ import {
 } from "./types";
 
 function buildRubric(entry: ReasoningCase): NativeRubricR2 {
+  // 칸(`points` · `evidence` · `answerError`)이 없으면 지금 값 그대로 — 공개한 문항의 채점 기준은 글자까지 같다.
   const criteria = entry.methods.map<NativeCriterionR2>((mark, i) => ({
     criterionId: `method-${i + 1}`,
     requirementId: REASONING_REQUIREMENT_ID,
     role: "method",
     factKey: `step-${i + 1}`,
-    points: 2,
+    points: mark.points ?? 2,
     expected: mark.full,
-    evidence: `풀이 근거 ${i + 1}`,
+    evidence: mark.evidence ?? `풀이 근거 ${i + 1}`,
     alternatives: [mark.alternative],
     errors: [mark.error],
     scoring: {
       full: mark.full,
-      partial: [{ points: 1, condition: mark.partial }],
+      // 1점 기준에 부분 점수 1점을 두면 만점과 같아진다.
+      partial:
+        mark.points === 1 ? [] : [{ points: 1, condition: mark.partial }],
       zero: "해당 판단의 근거를 찾을 수 없다.",
     },
     carryForward: {
-      fromFactKeys: (mark.after ?? entry.methods.slice(0, i).map((_, j) => j)).map(
-        (j) => `step-${j + 1}`,
-      ),
+      fromFactKeys: (
+        mark.after ?? entry.methods.slice(0, i).map((_, j) => j)
+      ).map((j) => `step-${j + 1}`),
       rule: "preserve-method-points",
       condition: "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우",
     },
@@ -57,7 +60,9 @@ function buildRubric(entry: ReasoningCase): NativeRubricR2 {
     expected: entry.answer,
     evidence: "발문에서 요구한 결론",
     alternatives: ["같은 뜻을 나타내는 다른 수학적 표현"],
-    errors: ["답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"],
+    errors: [
+      entry.answerError ?? "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함",
+    ],
     scoring: {
       full: "요구한 답을 빠짐없이 정확히 썼다.",
       partial: [],
@@ -71,7 +76,7 @@ function buildRubric(entry: ReasoningCase): NativeRubricR2 {
   });
   const rubric: NativeRubricR2 = {
     revision: 2,
-    totalPoints: 2 * entry.methods.length + 1,
+    totalPoints: criteria.reduce((n, c) => n + c.points, 0),
     criteria,
   };
   assertNativeRubric(rubric);
