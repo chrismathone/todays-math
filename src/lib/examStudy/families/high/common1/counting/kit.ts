@@ -75,7 +75,7 @@ export const ROWS = new WeakSet<object>();
  */
 export const ROW_VALUES = new WeakMap<
   object,
-  { right: string; alt: string; error: string; start: boolean }
+  { right: string; alt: string; error: string; start: boolean; final?: string }
 >();
 const STARTS = new WeakSet<object>();
 /**
@@ -91,6 +91,8 @@ export const startOf = (text: string, value: V): readonly [string, V] => {
 /**
  * 채점 줄. 다른 풀이로 실제 계산한 값은 이 줄이 구하는 값과 같아야 하고, 흔한 오류대로 계산한 값은
  * 달라야 한다. 맞지 않으면 생성이 멈춘다. 다른 방법의 첫 단계(`startOf`)만 값이 달라도 된다.
+ * `final`(확장 판에서 더함 — 없어도 동작은 그대로)은 흔한 오류를 저지른 채 끝까지 풀었을 때의 답이다. 확장 판의
+ * 시험이 이 값이 정답과 다른지 본다.
  */
 export function row(
   full: string,
@@ -98,6 +100,7 @@ export function row(
   alt: readonly [string, V],
   [error, byError]: readonly [string, V],
   right: V,
+  final?: V,
 ): Marked {
   const [alternative, byAlternative] = alt;
   if (!STARTS.has(alt) && keyOf(byAlternative) !== keyOf(right))
@@ -113,6 +116,7 @@ export function row(
     alt: keyOf(byAlternative),
     error: keyOf(byError),
     start: STARTS.has(alt),
+    ...(final === undefined ? {} : { final: keyOf(final) }),
   });
   return out;
 }

@@ -17,7 +17,7 @@ import { grid, span, spread } from "../grid";
 import { count, fresh, gcd, int, naturals, need, range, tuples } from "./check";
 import { placed, prodT, row, rows, startOf, sumT, type At } from "./kit";
 import { AND_RULE, CASE, DIVISORS, FACTORIZE, MULTIPLE, OR_RULE, OVERLAP } from "./names";
-import { factorize, powT, rowFault, withAt } from "./xkit";
+import { factorize, powT, rubricFault, withAt } from "./xkit";
 
 const DICE = range(1, 6);
 const divisorsOf = (v: number) => naturals(v, (d) => v % d === 0);
@@ -285,7 +285,7 @@ const productPairs = spec({
     },
     twin: (form, N) => [`N:${N}`, `e:${form}:${tauT(N)}:${Number.isInteger(Math.sqrt(N))}`],
     same: (form, N) => [DIV(N)],
-    audit: (form, N) => rowFault(tryMake(() => makePairs(form, N))),
+    audit: (form, N) => rubricFault(tryMake(() => makePairs(form, N))),
     count: 5,
   },
   make: (form: number, N: number) => makePairs(form, N),
@@ -305,8 +305,11 @@ function makePairs(form: number, N: number): HighCase {
     const square = r * r === N;
     const v = square ? (form === 0 ? (d + 1) / 2 : (d - 1) / 2) : d / 2;
     const small = divisorsOf(N).filter((x) => (form === 0 ? x * x <= N : x * x < N));
-    const added = f.reduce((s, [, e]) => s + e + 1, 0);
-    need(added !== d && added !== v, "흔한 오류의 값이 맞는 값과 같습니다.");
+    // 흔한 오류: 한 소인수의 지수만 골라 약수를 센다. 끝까지 짝지을 수 있게(제곱수면 홀수 개, 아니면 짝수 개) 그 소인수를 고른다.
+    const [p1, e1] = f.find(([, e]) => (square ? true : (e + 1) % 2 === 0)) ?? f[0];
+    const only = e1 + 1;
+    const onlyEnd = square ? (form === 0 ? (only + 1) / 2 : (only - 1) / 2) : only / 2;
+    need(only !== d && only !== v && onlyEnd !== v && Number.isInteger(onlyEnd), "흔한 오류의 값이 맞는 값과 같습니다.");
     const pairText = square
       ? `$${r}\\times ${r}$만 두 수가 같고 나머지 $${d - 1}$개의 약수는 서로 다른 두 수의 짝 $${(d - 1) / 2}$쌍으로 나뉜다.`
       : `$${N}$은 제곱수가 아니므로 두 수가 같은 짝은 없고, $${d}$개의 약수는 서로 다른 두 수의 짝 $${d / 2}$쌍으로 나뉜다.`;
@@ -327,21 +330,24 @@ function makePairs(form: number, N: number): HighCase {
     answer: `$${v}$`,
     steps: pairSteps(
       `$x$를 정하면 $y$가 하나로 정해지므로, 순서쌍의 개수는 조건에 맞는 $x$의 개수와 같다.`,
-      `약수 $x$와 $${N}\\div x$는 곱이 $${N}$인 짝을 이루고, 짝마다 두 수 가운데 작지 않은 쪽이 $y$이다.`,
+      form === 0
+        ? `약수 $x$와 $${N}\\div x$는 곱이 $${N}$인 짝을 이루고, 짝마다 두 수 가운데 작지 않은 쪽이 $y$이다.`
+        : `약수 $x$와 $${N}\\div x$는 곱이 $${N}$인 짝을 이루고, 서로 다른 두 수의 짝마다 큰 쪽이 $y$이다.`,
       `따라서 구하는 순서쌍의 개수는 $${v}$이다.`,
       rows(
         row(
           `$x$는 $${N}$의 양의 약수이고, $x$를 정하면 $y=${N}\\div x$가 하나로 정해진다. $${N}=${powT(f)}$이므로 양의 약수의 개수는 $${tauT(N)}$이다.`,
           `$x$가 $${N}$의 약수임은 밝혔으나 약수의 개수를 잘못 셌다.`,
+          startOf(
+            `$x$는 $${N}$의 약수이고 $${form === 0 ? "x\\leq y" : "x<y"}$이므로 $x^{2}${form === 0 ? "\\leq " : "<"}${N}$인 약수 $x$만 찾으면 됨을 밝혔다.`,
+            small.length,
+          ),
           [
-            `$${N}$의 양의 약수를 작은 것부터 늘어놓으면 ${divisorsOf(N).map((t) => `$${t}$`).join(", ")}의 $${d}$개이다.`,
-            d,
-          ],
-          [
-            `소인수마다 고르는 지수의 가짓수를 곱하지 않고 더해 $${sumT(f.map(([, e]) => e + 1))}$로 셌다.`,
-            added,
+            `$${p1}$의 지수만 골라 약수를 $${only}$개로 셌다.`,
+            only,
           ],
           d,
+          onlyEnd,
         ),
         row(
           `곱이 $${N}$인 두 약수를 짝지으면 ${pairText} ${finish}`,
@@ -354,6 +360,7 @@ function makePairs(form: number, N: number): HighCase {
           ],
           errorRow,
           v,
+          errorRow[1],
         ),
       ),
     ),
@@ -429,7 +436,10 @@ const squaresInGrid = spec({
     if (form > 0)
       slips.push(
         [all, `한 변의 칸 수의 조건을 빠뜨리고 크고 작은 정사각형을 모두 세어 $${counted(sizes)}$로 구했다.`],
-        [all - v, `조건에 맞지 않는 정사각형을 세어 $${counted(sizes.filter((s) => !keep(s)))}$로 구했다.`],
+        [
+          all - v,
+          `${form === 1 ? "한 변이 $1$칸인" : "한 변이 홀수 칸인"} 정사각형만 세어 $${counted(sizes.filter((s) => !keep(s)))}$로 구했다.`,
+        ],
       );
     return {
       branch: SQUARE_BRANCH[form],
@@ -499,7 +509,11 @@ const threeDiceSum = spec({
     const line = (a: number) => {
       const t = s - a;
       if (form === 1)
-        return `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $${t}$ 이하이고, 합이 $2$부터 $${t}$까지인 경우를 더해 $${sumT(range(1, t - 1))}$가지`;
+        return t === 2
+          ? `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $2$ 이하이므로 두 눈이 모두 $1$인 $1$가지`
+          : `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $${t}$ 이하이고, 합이 $2$부터 $${t}$까지인 경우를 더해 $${sumT(range(1, t - 1))}$가지`;
+      if (t === 2) return `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $2$이므로 두 눈이 모두 $1$인 $1$가지`;
+      if (t === 12) return `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $12$이므로 두 눈이 모두 $6$인 $1$가지`;
       return t > 7
         ? `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $${t}$이고, 다른 눈이 $6$ 이하이려면 한 눈은 $${t - 6}$부터 $6$까지이므로 $${ways(a)}$가지`
         : `첫째 눈이 $${a}$이면 나머지 두 눈의 합이 $${t}$이므로 한 눈은 $1$부터 $${t - 1}$까지 $${ways(a)}$가지`;
@@ -581,6 +595,10 @@ function makeSigma(form: number, N: number): HighCase {
         ? `홀수인 약수는 소인수 $2$를 갖지 않으므로, $2$를 뺀 소인수에서 지수를 하나씩 골라 곱한 수이다.`
         : `짝수인 약수는 $2$의 지수가 $1$ 이상이므로, $2$의 지수는 $1$부터 고르고 나머지 소인수는 $0$부터 골라 곱한 수이다.`;
   const sumsText = sums.map((x) => `$${x}$`).join(", ");
+  // 직접 늘어놓는 풀이: 해당하는 약수를 모두 적어 더한다.
+  const listed = divisorsOf(N).filter((x) => (form === 0 ? true : form === 1 ? x % 2 === 1 : x % 2 === 0));
+  const wrongEnd = wrongSums.reduce((s, x) => s * x, 1);
+  need(wrongEnd !== v && sums.reduce((s, x) => s + x, 0) !== v, "흔한 오류를 따라 풀어도 정답이 나옵니다.");
   return {
     branch: SIGMA_BRANCH[form],
     form,
@@ -592,21 +610,23 @@ function makeSigma(form: number, N: number): HighCase {
       `따라서 ${target}의 총합은 $${v}$이다.`,
       rows(
         row(
-          `$${N}=${powT(f)}$이므로 ${target}는 $${brT}$를 전개할 때 나오는 항이고, 괄호 안의 합은 차례로 ${sumsText}이다.`,
+          `$${N}=${powT(f)}$이므로 ${target}는 $${brT}$를 전개할 때 나오는 항이고, 곱하는 수는 차례로 ${sumsText}이다.`,
           `$${N}$을 바르게 소인수분해했으나 ${target}를 만드는 괄호를 잘못 세웠다.`,
           startOf(
-            `$${N}=${powT(f)}$의 ${target}를 $${lp}$의 지수로 묶으면, 묶음마다의 합은 차례로 ${groups.map((x) => `$${x}$`).join(", ")}이다.`,
+            `$${N}=${powT(f)}$의 ${target}를 $${lp}$의 지수로 묶으면, 묶음마다의 합은 차례로 ${groups.map((x) => `$${x}$`).join(", ")}이다. 또는 ${target}를 ${listed.map((t) => `$${t}$`).join(", ")}로 빠짐없이 늘어놓았다.`,
             groups.join(","),
           ),
           [wrongText, wrongSums.join(",")],
           sums.join(","),
+          wrongEnd,
         ),
         row(
-          `전개한 항의 합은 괄호 안의 합의 곱이므로 $${sums.length > 1 ? prodT(sums) : `${v}`}$이다.`,
-          `괄호 안의 합을 구했으나 곱하지 않고 더했다.`,
-          [`묶음마다의 합을 모두 더하면 $${sumT(groups)}$이다.`, groups.reduce((s, x) => s + x, 0)],
-          [`괄호 안의 합끼리 더해 $${sumT(sums)}$로 구했다.`, sums.reduce((s, x) => s + x, 0)],
+          `전개한 항의 합은 곱하는 수의 곱이므로 $${sums.length > 1 ? prodT(sums) : `${v}`}$이다.`,
+          `곱하는 수를 구했으나 곱하지 않고 더했다.`,
+          [`묶음마다의 합을 모두 더하거나 늘어놓은 약수를 모두 더하면 $${v}$이다.`, v],
+          [`곱하는 수끼리 더해 $${sumT(sums)}$로 구했다.`, sums.reduce((s, x) => s + x, 0)],
           v,
+          sums.reduce((s, x) => s + x, 0),
         ),
       ),
     ),
@@ -644,7 +664,7 @@ const divisorSum = spec({
     },
     twin: (form, N) => [`N:${N}`],
     same: (form, N) => [DIV(N)],
-    audit: (form, N) => rowFault(tryMake(() => makeSigma(form, N))),
+    audit: (form, N) => rubricFault(tryMake(() => makeSigma(form, N))),
     count: 5,
   },
   make: (form: number, N: number) => makeSigma(form, N),
@@ -734,7 +754,9 @@ const digitsUpToBound = spec({
       .map((len) =>
         len === 1
           ? `한 자리 수는 $${nz}$개`
-          : `${["", "", "두", "세"][len]} 자리 수는 맨 앞자리에 $0$이 아닌 숫자 $${nz}$가지, 나머지 자리에 $${k}$가지씩이므로 $${prodT([nz, ...Array(len - 1).fill(k)])}$개`,
+          : z
+            ? `${["", "", "두", "세"][len]} 자리 수는 맨 앞자리에 $0$이 아닌 숫자 $${nz}$가지, 나머지 자리에 $${k}$가지씩이므로 $${prodT([nz, ...Array(len - 1).fill(k)])}$개`
+            : `${["", "", "두", "세"][len]} 자리 수는 자리마다 $${k}$가지씩이므로 $${prodT(Array(len).fill(k))}$개`,
       )
       .join(", ");
     const selfText = S.includes(a)
@@ -743,7 +765,7 @@ const digitsUpToBound = spec({
         : ` 맨 앞자리가 $${a}$인 수는 $${X}$보다 크거나, $${X}$처럼 $0$을 써야 하므로 세지 않는다.`
       : ` 숫자 $${a}$는 쓸 수 없으므로 맨 앞자리가 $${a}$인 수는 없다.`;
     const slips: [number, string][] = [
-      [top + self, `자릿수가 $${X}$보다 작은 수를 빠뜨려 $${L}$자리 수만 세어 $${top + self}$로 구했다.`],
+      [top + self, `${["", "", "두", "세", "네"][L]} 자리보다 자릿수가 적은 수를 빠뜨려 $${L}$자리 수만 세어 $${top + self}$로 구했다.`],
       [below, `$${L}$자리 수를 빠뜨려 $${sumT(byLen)}$로 구했다.`],
       [v - nz, `한 자리 수를 빠뜨려 $${v}-${nz}=${v - nz}$로 구했다.`],
       [v - byLen[1], `두 자리 수를 빠뜨려 $${v}-${byLen[1]}=${v - byLen[1]}$로 구했다.`],
@@ -767,7 +789,9 @@ const digitsUpToBound = spec({
       slots: [X],
       answer: `$${v}$`,
       steps: [
-        `$${X}$은 $${L}$자리 수이므로 자릿수로 경우를 나눈다. 맨 앞자리에는 $0$을 쓸 수 없다.`,
+        z
+          ? `$${X}$은 $${L}$자리 수이므로 자릿수로 경우를 나눈다. 맨 앞자리에는 $0$을 쓸 수 없다.`
+          : `$${X}$은 $${L}$자리 수이므로 자릿수로 경우를 나눈다.`,
         `${lenText}이다.`,
         `$${L}$자리 수 가운데 맨 앞자리가 ${lessDigits.map((d) => `$${d}$`).join(", ")}인 것은 모두 $${X}$보다 작으므로 $${prodT([firstLess, ...Array(L - 1).fill(k)])}$개이다.${selfText}`,
         `따라서 구하는 개수는 $${sumT([...byLen, top, self])}$이다.`,
@@ -854,6 +878,21 @@ function makeContain(m: number, L: number, k: number): HighCase {
   const once = count(all, (t) => t.filter((d) => d === k).length === 1);
   const noneWrong = k === 0 ? (m - 1) * m ** (L - 1) : m ** L;
   const rest = L - 1;
+  // 다른 풀이: 숫자 k가 처음 나오는 자리 j로 나누어 바로 센다. 앞자리는 k를 쓰지 않고 뒤 자리는 아무 숫자나 쓴다.
+  const ORD = ["첫째", "둘째", "셋째", "넷째"];
+  const firstAt = range(k === 0 ? 2 : 1, L).map((j) => {
+    const before = j === 1 ? [] : [k === 0 ? m : m - 1, ...Array(j - 2).fill(m)];
+    const factors = [...before, ...Array(L - j).fill(m + 1)];
+    return { j, factors, value: factors.reduce((s, x) => s * x, 1) };
+  });
+  need(firstAt.reduce((s, t) => s + t.value, 0) === v, "처음 나오는 자리로 나눈 합이 맞지 않습니다.");
+  const firstText = firstAt
+    .map(({ j, factors, value }) =>
+      j === 1
+        ? `맨 앞자리가 $${k}$이면 $${factors.length ? prodT(factors) : "1"}$개`
+        : `${ORD[j - 1]} 자리에 처음 나오면 $${factors.length > 1 ? prodT(factors) : value}$개`,
+    )
+    .join(", ");
   return {
     branch: k === 0 ? "숫자 0을 포함" : L === 3 ? "0이 아닌 숫자, 세 자리" : "0이 아닌 숫자, 네 자리",
     slots: [m, L, k],
@@ -864,12 +903,13 @@ function makeContain(m: number, L: number, k: number): HighCase {
         row(
           `맨 앞자리에는 $1$부터 $${m}$까지의 $${m}$가지, 나머지 $${rest}$자리에는 $0$부터 $${m}$까지의 $${m + 1}$가지씩 쓸 수 있으므로 $${L}$자리 자연수는 $${prodT([m, ...Array(rest).fill(m + 1)])}$개이다.`,
           `맨 앞자리에 $0$을 쓸 수 없음은 밝혔으나 전체의 개수를 잘못 셌다.`,
-          [
-            `$0$부터 $${m}$까지의 숫자를 $${L}$자리에 늘어놓는 $${(m + 1) ** L}$가지에서 맨 앞자리가 $0$인 $${(m + 1) ** rest}$가지를 빼면 $${(m + 1) ** L}-${(m + 1) ** rest}=${T}$개이다.`,
+          startOf(
+            `$0$부터 $${m}$까지의 숫자를 $${L}$자리에 늘어놓는 $${(m + 1) ** L}$가지에서 맨 앞자리가 $0$인 $${(m + 1) ** rest}$가지를 빼면 $${(m + 1) ** L}-${(m + 1) ** rest}=${T}$개이다. 또는 숫자 $${k}$가 처음 나오는 자리로 경우를 나누었다.`,
             T,
-          ],
+          ),
           [`맨 앞자리에도 $0$을 쓸 수 있다고 보아 $${(m + 1) ** L}$개로 셌다.`, (m + 1) ** L],
           T,
+          (m + 1) ** L - none,
         ),
         row(
           k === 0
@@ -878,26 +918,25 @@ function makeContain(m: number, L: number, k: number): HighCase {
           k === 0
             ? `$0$을 쓰지 않는 수를 세려 했으나 자리마다의 가짓수를 잘못 셌다.`
             : `$${k}$를 쓰지 않는 수를 세려 했으나 맨 앞자리의 가짓수를 잘못 셌다.`,
-          k === 0
-            ? [
-                `$0$을 쓰지 않는 수는 맨 앞자리를 정하는 $${m}$가지 각각에 다음 자리가 $${m}$가지씩 이어지는 수형도로 세어 $${m ** L}$개이다.`,
-                m ** L,
-              ]
-            : [
-                `$${k}$를 뺀 $${m}$개의 숫자를 $${L}$자리에 늘어놓는 $${m ** L}$가지에서 맨 앞자리가 $0$인 $${m ** rest}$가지를 빼면 $${m ** L}-${m ** rest}=${none}$개이다.`,
-                none,
-              ],
+          startOf(
+            k === 0
+              ? `$0$을 쓰지 않는 수는 맨 앞자리를 정하는 $${m}$가지 각각에 다음 자리가 $${m}$가지씩 이어지는 수형도로 세어 $${m ** L}$개이다. 또는 처음 나오는 자리마다 그 앞자리에는 $0$을 쓰지 않고 뒤 자리에는 아무 숫자나 써서 ${firstText}로 세었다.`
+              : `$${k}$를 뺀 $${m}$개의 숫자를 $${L}$자리에 늘어놓는 $${m ** L}$가지에서 맨 앞자리가 $0$인 $${m ** rest}$가지를 빼면 $${m ** L}-${m ** rest}=${none}$개이다. 또는 처음 나오는 자리마다 그 앞자리에는 $${k}$를 쓰지 않고 뒤 자리에는 아무 숫자나 써서 ${firstText}로 세었다.`,
+            none,
+          ),
           k === 0
             ? [`맨 앞자리에서 $0$을 한 번 더 빼어 $${prodT([m - 1, ...Array(rest).fill(m)])}$개로 셌다.`, noneWrong]
             : [`맨 앞자리도 $${k}$만 빼어 $${m}$가지로 보아 $${prodT(Array(L).fill(m))}$개로 셌다.`, noneWrong],
           none,
+          T - noneWrong,
         ),
         row(
           `따라서 숫자 $${k}$를 적어도 하나 포함하는 수는 $${T}-${none}=${v}$개이다.`,
           `$${k}$를 포함하지 않는 수의 개수는 구했으나 전체에서 빼지 않았다.`,
-          [`전체 $${T}$개를 $${k}$를 포함하는 것과 포함하지 않는 $${none}$개로 나누면, 포함하는 것은 $${T}-${none}=${v}$개이다.`, v],
+          [`전체에서 빼거나, 처음 나오는 자리마다의 수를 더해 $${sumT(firstAt.map((t) => t.value))}$개이다.`, v],
           [`«적어도 하나»를 «하나만»으로 읽어 $${k}$가 꼭 한 번 나오는 수만 세어 $${once}$개로 구했다.`, once],
           v,
+          once,
         ),
       ),
       `$${k}$를 포함하는 수와 포함하지 않는 수는 겹치지 않고, 둘을 합하면 $${L}$자리 자연수 전체이다.`,
@@ -925,7 +964,7 @@ const digitContains = spec({
     each: () => spread(grid(span(3, 9), [3, 4], span(0, 9)), "numbers-containing-a-digit"),
     test: (m, L, k) => (k > m && "쓸 수 없는 숫자") || (m * (m + 1) ** (L - 1) > 3000 && "수가 많음"),
     twin: (m, L, k) => [`${m},${L},${k === 0}`],
-    audit: (m, L, k) => rowFault(tryMake(() => makeContain(m, L, k))),
+    audit: (m, L, k) => rubricFault(tryMake(() => makeContain(m, L, k))),
     count: 5,
   },
   make: (m: number, L: number, k: number) => makeContain(m, L, k),
@@ -1021,7 +1060,9 @@ const kDivisorNumbers = spec({
     const lastName = sh[sh.length - 1].name;
     slips.push([
       v + oneAsPrime,
-      `$1$을 소수로 보아 $${lastName}$의 꼴에서 한 소수가 $1$인 수 $${oneAsPrime}$개까지 더해 $${v}+${oneAsPrime}=${v + oneAsPrime}$로 구했다.`,
+      k === 6
+        ? `$1$을 소수로 보아 $${lastName}$의 꼴에서 $q$를 $1$로 둔 $p^{2}$의 꼴인 수 $${oneAsPrime}$개까지 더해 $${v}+${oneAsPrime}=${v + oneAsPrime}$로 구했다.`
+        : `$1$을 소수로 보아 $${lastName}$의 꼴에서 한 소수가 $1$인 수 $${oneAsPrime}$개까지 더해 $${v}+${oneAsPrime}=${v + oneAsPrime}$로 구했다.`,
     ]);
     if (k === 4) {
       const sq = pw(2);
@@ -1075,9 +1116,11 @@ const kDivisorNumbers = spec({
 const PASS_FORMS = [
   "$@$명이 공을 주고받는다. 처음에는 그 가운데 한 사람 A가 공을 가지고 있고, 공을 가진 사람은 자기를 뺀 나머지 사람 가운데 한 명에게 공을 던진다. 공을 $@$번 던진 뒤 공이 다시 A에게 있는 경우의 수를 구하시오.",
   "$@$명이 공을 주고받는다. 처음에는 그 가운데 한 사람 A가 공을 가지고 있고, 공을 가진 사람은 자기를 뺀 나머지 사람 가운데 한 명에게 공을 던진다. 공을 $@$번 던진 뒤 공이 A가 아닌 정해진 한 사람 B에게 있는 경우의 수를 구하시오.",
-  "$@$명이 공을 주고받는다. 처음에는 그 가운데 한 사람 A가 공을 가지고 있고, 공을 가진 사람은 자기를 뺀 나머지 사람 가운데 한 명에게 공을 던진다. 공을 $@$번 던졌을 때 처음으로 공이 다시 A에게 오는 경우의 수를 구하시오.",
+  "$@$명이 공을 주고받는다. 처음에는 그 가운데 한 사람 A가 공을 가지고 있고, 공을 가진 사람은 자기를 뺀 나머지 사람 가운데 한 명에게 공을 던진다. 공을 $@$번 던지는 동안 공이 A에게 꼭 두 번 오고, 그 두 번째가 마지막 던지기인 경우의 수를 구하시오.",
 ] as const;
-const PASS_BRANCH = ["다시 A에게", "정해진 다른 사람에게", "처음으로 다시 A에게"] as const;
+const PASS_BRANCH = ["다시 A에게", "정해진 다른 사람에게", "A에게 두 번 옴"] as const;
+/** A에게서 출발해 j번 던져 처음으로 A에게 돌아오는 경우의 수 */
+const firstBack = (k: number, j: number) => (k - 1) * (k - 2) ** (j - 2);
 
 const ballPassing = spec({
   key: "ball-passing-back-to-start",
@@ -1085,19 +1128,21 @@ const ballPassing = spec({
   difficulty: "심화중",
   title: "공을 주고받아 정해진 사람에게 오는 경우",
   ability: "reasoning",
-  plan: "던질 때마다 공이 A에게 있는 경우와 A가 아닌 사람에게 있는 경우의 수를 표로 이어 세고, 마지막 차례에서 묻는 사람의 경우를 고른다.",
+  plan: "던질 때마다 공이 A에게 있는 경우와 A가 아닌 사람에게 있는 경우의 수를 표로 이어 세고 마지막 차례에서 묻는 사람의 경우를 고르거나, 처음 A에게 돌아오는 때로 나누어 센다.",
   why: "한 번 던질 때마다 앞 단계의 두 경우가 어떻게 이어지는지(곱의 법칙과 합의 법칙)를 차례로 따져야 한다.",
   concepts: [1, 2, 3],
   pre: [OR_RULE, AND_RULE],
   prompt: PASS_FORMS,
   args: [],
   more: {
-    domain: "사람 수 k는 3~5, 던지는 횟수 n은 3~6",
-    when: "처음으로 돌아오는 틀은 k=3이면 답이 n에 상관없이 2여서 k는 4 이상이다.",
-    branch: "다시 A에게 / 정해진 다른 사람에게 / 처음으로 다시 A에게",
+    domain: "사람 수 k는 3~5, 던지는 횟수 n은 4~7",
+    // 검토(HC10301 115 · 116 · 118): 세 번 던지거나 «처음으로 돌아옴»은 곱 한 줄로 끝나 심화중이 아니었다.
+    // 그래서 네 번 이상 던지고, 셋째 틀은 «꼭 두 번 옴»(처음 돌아오는 때로 나눔 — 나눌 때가 둘 이상이게 다섯 번 이상)으로 바꾸었다.
+    when: "표로 이어 세거나 경우를 둘 이상으로 나누어야 한다.",
+    branch: "다시 A에게 / 정해진 다른 사람에게 / A에게 두 번 옴",
     load: "답 400 이하",
-    each: () => spread(grid([0, 1, 2], span(3, 5), span(3, 6)), "ball-passing-back-to-start"),
-    test: (form, k, n) => (form === 2 && k < 4 && "답이 일정함") || (passCount(form, k, n).v > 400 && "답이 큼"),
+    each: () => spread(grid([0, 1, 2], span(3, 5), span(4, 7)), "ball-passing-back-to-start"),
+    test: (form, k, n) => (form === 2 && n < 5 && "나눌 때가 하나뿐") || (passCount(form, k, n).v > 400 && "답이 큼"),
     twin: (form, k, n) => [`${k},${n}`],
     count: 5,
   },
@@ -1106,12 +1151,14 @@ const ballPassing = spec({
     const table = range(1, n)
       .map((t) => `$${t}$번 던진 뒤 A에게 있는 경우 $${a[t]}$, 다른 사람에게 있는 경우 $${o[t]}$`)
       .join(", ");
+    const js = range(2, n - 2);
     const steps =
       form === 2
         ? [
-            `처음으로 다시 A에게 오려면 첫째 던지기는 A가 아닌 사람에게, 마지막 던지기는 A에게 가고, 그 사이의 $${n - 2}$번의 던지기는 A도 공을 가진 사람 자신도 아닌 사람에게 가야 한다.`,
-            `첫째 던지기는 $${k - 1}$가지, 사이의 던지기는 한 번마다 $${k - 2}$가지, 마지막 던지기는 $1$가지이다.`,
-            `따라서 곱의 법칙에 의하여 $${prodT([k - 1, ...Array(n - 2).fill(k - 2)])}$이다.`,
+            `A에게서 출발해 $j$번 던졌을 때 처음으로 다시 A에게 오려면 첫째 던지기는 A가 아닌 사람에게, 마지막 던지기는 A에게 가고, 그 사이의 던지기는 A도 공을 가진 사람 자신도 아닌 사람에게 가야 하므로 $${k - 1}\\times ${k - 2}^{j-2}$가지이다.`,
+            `A에게 처음 다시 오는 때를 $j$번째라 하면, 거기서 남은 $${n}-j$번을 던져 처음으로 다시 A에게 와야 한다. A에게 돌아오려면 두 번 이상 던져야 하므로 $j$는 ${js.map((j) => `$${j}$`).join(", ")} 가운데 하나이다.`,
+            `${js.map((j) => `$j=${j}$이면 $${firstBack(k, j)}\\times ${firstBack(k, n - j)}=${firstBack(k, j) * firstBack(k, n - j)}$가지`).join(", ")}이다.`,
+            `따라서 합의 법칙에 의하여 $${sumT(js.map((j) => firstBack(k, j) * firstBack(k, n - j)))}$이다.`,
           ]
         : [
             `공이 A에게 있으면 다음에 A가 아닌 사람 $${k - 1}$명 가운데 한 명에게 가고, A가 아닌 사람에게 있으면 다음에 A에게 가는 $1$가지와 A도 자기도 아닌 사람에게 가는 $${k - 2}$가지가 있다.`,
@@ -1140,7 +1187,7 @@ const ballPassing = spec({
     const ok = [
       (p: number[]) => p[N] === 0,
       (p: number[]) => p[N] === 1,
-      (p: number[]) => p[N] === 0 && p.slice(1, N).every((q) => q !== 0),
+      (p: number[]) => p[N] === 0 && p.slice(1, N).filter((q) => q === 0).length === 1,
     ][form];
     return res(count(paths, ok));
   },
@@ -1152,7 +1199,12 @@ function passCount(form: number, k: number, n: number) {
     a.push(o[t - 1]);
     o.push(a[t - 1] * (k - 1) + o[t - 1] * (k - 2));
   }
-  const v = form === 0 ? a[n] : form === 1 ? o[n] / (k - 1) : (k - 1) * (k - 2) ** (n - 2);
+  const v =
+    form === 0
+      ? a[n]
+      : form === 1
+        ? o[n] / (k - 1)
+        : range(2, n - 2).reduce((s, j) => s + firstBack(k, j) * firstBack(k, n - j), 0);
   return { a, o, v };
 }
 
@@ -1222,12 +1274,13 @@ function makeSmallest(form: number, k: number): HighCase {
         row(
           `$${k}$를 곱으로 나타내는 방법은 ${listText}의 $${shapes.length}$가지이므로, 서로 다른 ${form === 1 ? "홀수인 " : ""}소수 ${letters}에 대하여 수는 ${formText}의 꼴이다.`,
           `곱으로 나타내는 방법을 찾았으나 빠뜨린 꼴이 있다.`,
-          [
-            `가장 큰 인수가 $${k}$, $${[...new Set(shapes.map((s) => s[0]))].filter((x) => x !== k).join("$, $")}$인 경우로 나누어 찾으면 수의 꼴은 $${shapes.length}$가지이다.`,
+          startOf(
+            `가장 큰 인수가 $${k}$, $${[...new Set(shapes.map((s) => s[0]))].filter((x) => x !== k).join("$, $")}$인 경우로 나누어 찾으면 수의 꼴은 $${shapes.length}$가지이다. 또는 작은 ${what}부터 빠짐없이 약수의 개수를 세어 나갔다.`,
             shapes.length,
-          ],
+          ),
           [missText, kept.length],
           shapes.length,
+          keptMin,
         ),
         row(
           `${minText}이고, 이 가운데 가장 작은 수는 $${N}$이다.`,
@@ -1238,6 +1291,7 @@ function makeSmallest(form: number, k: number): HighCase {
           ],
           [`큰 지수를 큰 소수에 주어 꼴마다의 수를 ${reversed.map((x) => `$${x}$`).join(", ")}로 구하고 가장 작은 $${bad}$를 골랐다.`, bad],
           N,
+          bad,
         ),
       ),
     ),
@@ -1267,10 +1321,12 @@ const smallestWithKDivisors = spec({
     test: (form, k) =>
       (splitsOf(k).length < 2 && "꼴이 하나") ||
       (tryMake(() => makeSmallest(form, k)) === null && "만들 수 없음") ||
-      (Number(makeSmallest(form, k).answer.replace(/\$/g, "")) > 1000 && "답이 큼"),
+      (Number(makeSmallest(form, k).answer.replace(/\$/g, "")) > 1000 && "답이 큼") ||
+      // 검토(HC10301 126): 답이 작으면 작은 수부터 약수를 세어 바로 찾아 심화중의 판단이 서지 않는다.
+      (Number(makeSmallest(form, k).answer.replace(/\$/g, "")) < 40 && "작은 수부터 세면 바로 나옴"),
     // 발문에 수 N이 나오지 않고 답으로 나오므로 «N의 약수» 열쇠(div:N)는 걸지 않는다.
     twin: (form, k) => [`${form},${k}`],
-    audit: (form, k) => rowFault(tryMake(() => makeSmallest(form, k))),
+    audit: (form, k) => rubricFault(tryMake(() => makeSmallest(form, k))),
     count: 5,
   },
   make: (form: number, k: number) => makeSmallest(form, k),
@@ -1345,12 +1401,14 @@ const lcmPairs = spec({
           ? `소인수마다의 경우를 곱하면 $${prodT(f.map(([, e]) => 2 * e + 1))}$이다.`
           : `순서쌍 $(a, b)$는 모두 $${prodT(f.map(([, e]) => 2 * e + 1))}$개이고, 이 가운데 $a=b$인 것은 $(${L}, ${L})$ 하나뿐이다. 나머지 $${T - 1}$개는 $a$, $b$를 맞바꾼 둘씩 짝을 이루므로 $a\\leq b$인 것은 $${(T - 1) / 2}+1=${v}$개이다.`,
       ];
+      // 검토(HC10301 133 · 135): a≤b 틀에서 아래 다섯은 a≤b를 쓰지 않은 값이므로 그것을 함께 적는다.
+      const nob = form === 1 ? "$a\\leq b$의 조건도 쓰지 않고 " : "";
       slips = [
-        [sq, `두 수를 $${L}$의 약수에서 아무렇게나 골라 $${prodT(f.map(([, e]) => (e + 1) ** 2))}$로 구했다.`],
-        [tauL, `$a$를 정하면 $b$가 하나로 정해진다고 보아 $${L}$의 약수의 개수 $${tauL}$로 구했다.`],
-        [f.reduce((s, [, e]) => s * (2 * e + 2), 1), `소인수마다 한쪽의 지수가 최대인 경우를 둘씩 세고 둘 다 최대인 경우를 빼지 않아 $${prodT(f.map(([, e]) => 2 * e + 2))}$로 구했다.`],
-        [f.reduce((s, [, e]) => s * (2 * e), 1), `소인수마다 둘 다 최대 지수인 경우를 빠뜨려 $${prodT(f.map(([, e]) => 2 * e))}$로 구했다.`],
-        [f.reduce((s, [, e]) => s + 2 * e + 1, 0), `소인수마다의 경우를 곱하지 않고 더해 $${sumT(f.map(([, e]) => 2 * e + 1))}$로 구했다.`],
+        [sq, `${nob}두 수를 $${L}$의 약수에서 아무렇게나 골라 $${prodT(f.map(([, e]) => (e + 1) ** 2))}$로 구했다.`],
+        [tauL, `${nob}$a$를 정하면 $b$가 하나로 정해진다고 보아 $${L}$의 약수의 개수 $${tauL}$로 구했다.`],
+        [f.reduce((s, [, e]) => s * (2 * e + 2), 1), `${nob}소인수마다 한쪽의 지수가 최대인 경우를 둘씩 세고 둘 다 최대인 경우를 빼지 않아 $${prodT(f.map(([, e]) => 2 * e + 2))}$로 구했다.`],
+        [f.reduce((s, [, e]) => s * (2 * e), 1), `${nob}소인수마다 둘 다 최대 지수인 경우를 빠뜨려 $${prodT(f.map(([, e]) => 2 * e))}$로 구했다.`],
+        [f.reduce((s, [, e]) => s + 2 * e + 1, 0), `${nob}소인수마다의 경우를 곱하지 않고 더해 $${sumT(f.map(([, e]) => 2 * e + 1))}$로 구했다.`],
         form === 0
           ? [(T + 1) / 2, `$a$, $b$를 맞바꾼 것을 같은 것으로 보아 $(${T}+1)\\div 2=${(T + 1) / 2}$로 구했다.`]
           : [T, `$a\\leq b$의 조건을 빠뜨리고 순서쌍을 모두 세어 $${T}$로 구했다.`],
@@ -1503,6 +1561,7 @@ function makeTilt(form: number, m: number, n: number): HighCase {
           ),
           [`크기 $s$의 자리를 가로 $${m}-s$개, 세로 $${n}-s$개로 보아 차례로 ${wrongBoxes.map((x) => `$${x}$`).join(", ")}개로 셌다.`, wrongBoxes.join(",")],
           boxes.join(","),
+          sizes.reduce((t, s, i) => t + inside(s) * wrongBoxes[i], 0),
         ),
         row(
           form === 0
@@ -1514,6 +1573,7 @@ function makeTilt(form: number, m: number, n: number): HighCase {
             ? [`변이 평행한 정사각형만 세어 $${sumT(boxes)}$로 구했다.`, axis]
             : [`변이 평행한 정사각형까지 세어 $${v}+${axis}=${wrongAll}$로 구했다.`, wrongAll],
           v,
+          form === 0 ? axis : wrongAll,
         ),
       ),
     ),
@@ -1541,7 +1601,7 @@ const tiltedSquares = spec({
     // 세로 2칸이면 기울어진 정사각형이 한 변 2칸의 둘러싼 정사각형 안에만 있어 심화상의 경우 나누기가 되지 않는다.
     test: (form, m, n) => (m < n && "차례") || (n < 3 && "기울어진 것이 적음"),
     twin: (form, m, n) => [`${m},${n}`],
-    audit: (form, m, n) => rowFault(tryMake(() => makeTilt(form, m, n))),
+    audit: (form, m, n) => rubricFault(tryMake(() => makeTilt(form, m, n))),
     count: 5,
   },
   make: (form: number, m: number, n: number) => makeTilt(form, m, n),

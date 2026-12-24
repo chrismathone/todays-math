@@ -19,12 +19,84 @@ import { gcd } from "./check";
 import { k01a } from "./k01a";
 import { k01b } from "./k01b";
 import { k01c } from "./k01c";
-import type { At } from "./kit";
+import { sumT, type At } from "./kit";
 import { xk01Extra } from "./xk01extra";
-import { AT, answerTwin, rowFault, specOf } from "./xkit";
+import { AT, answerTwin, carry, finals, mend, rowFault, specOf } from "./xkit";
+import { reline, retext, rewrong } from "../../more";
 import { grid, span } from "../grid";
 
+/** 공개한 round-trip-through-other-town 채점 줄의 흔한 오류를 끝까지 따라 푼 답(줄의 차례대로) */
+const roundTripFinals = finals("round-trip-through-other-town", (a: number, b: number, c: number, d: number) => [
+  2 * (a + b) * (c + d),
+  a * b * c * d,
+]);
+
+/** 공개한 divisors-not-multiple-of-k: 지수를 1부터 고름 · 겹친 것을 빼지 않음 */
+const divisorFinals = finals("divisors-not-multiple-of-k", (N: number, k: number) => {
+  const f = exps(N);
+  const g = exps(k);
+  const e = (p: number) => g.find(([q]) => q === p)?.[1] ?? 0;
+  const wrongAll = f.reduce((s, [, x]) => s * x, 1);
+  const wrongMult = f.reduce((s, [p, x]) => s * (e(p) ? x - e(p) + 1 : x), 1);
+  const [[p, kp], [q, kq]] = g;
+  const ex = (r: number) => f.find(([s]) => s === r)?.[1] ?? 0;
+  const rest = f.filter(([r]) => r !== p && r !== q).reduce((s, [, x]) => s * (x + 1), 1);
+  return [wrongAll - wrongMult, kp * (ex(q) + 1) * rest + kq * (ex(p) + 1) * rest];
+});
+
+/** 공개한 natural-triples-in-order-with-sum(기준 1의 오류는 늘린 판이 «x<y<z로 읽음»으로 바꾼 것) */
+const tripleFinals = finals("natural-triples-in-order-with-sum", (s: number) => {
+  const top = Math.floor(s / 3);
+  // x<y<z로 읽은 채 끝까지 세면 세 수가 모두 다른 순서쌍만 센다.
+  let strict = 0;
+  for (let x = 1; x <= top; x++) for (let y = x + 1; s - x - y > y; y++) strict++;
+  const fromOne = Array.from({ length: top }, (_, i) => Math.floor((s - i - 1) / 2)).reduce((a, b) => a + b, 0);
+  return [strict, fromOne, ((s - 1) * (s - 2)) / 2];
+});
+
 type Pt = readonly [number, number];
+/** 바둑판 길에서 from → to 가장 짧은 길의 수(끊긴 길 gone, 지나지 못하는 교차로 off) */
+const walks = (from: Pt, to: Pt, gone?: readonly [Pt, Pt], off: readonly Pt[] = []): number => {
+  const cutAt = (a: Pt, b: Pt) =>
+    !!gone &&
+    ((gone[0][0] === a[0] && gone[0][1] === a[1] && gone[1][0] === b[0] && gone[1][1] === b[1]) ||
+      (gone[1][0] === a[0] && gone[1][1] === a[1] && gone[0][0] === b[0] && gone[0][1] === b[1]));
+  const t = new Map<string, number>();
+  for (let y = from[1]; y <= to[1]; y++)
+    for (let x = from[0]; x <= to[0]; x++) {
+      if (off.some((p) => p[0] === x && p[1] === y)) t.set(`${x},${y}`, 0);
+      else if (x === from[0] && y === from[1]) t.set(`${x},${y}`, 1);
+      else {
+        const l = x > from[0] && !cutAt([x - 1, y], [x, y]) ? t.get(`${x - 1},${y}`)! : 0;
+        const d = y > from[1] && !cutAt([x, y - 1], [x, y]) ? t.get(`${x},${y - 1}`)! : 0;
+        t.set(`${x},${y}`, l + d);
+      }
+    }
+  return t.get(`${to[0]},${to[1]}`) ?? 0;
+};
+/** 공개한 grid-shortest-with-missing-street: 끊긴 길을 있다고 봄 · 끊긴 길의 양 끝을 모두 막음 */
+const shortFinals = finals("grid-shortest-with-missing-street", (w: number, h: number, g: [Pt, Pt]) => [
+  walks([0, 0], [w, h]),
+  walks([0, 0], [w, h], undefined, g),
+]);
+/** 공개한 grid-avoid-point-with-missing-street: 끊긴 길을 있다고 봄 · P의 길을 곱하지 않고 더함 · 끊긴 길을 둔 채 뺌 */
+const avoidFinals = finals("grid-avoid-point-with-missing-street", (w: number, h: number, g: [Pt, Pt], P: Pt) => {
+  const T = walks([0, 0], [w, h], g);
+  const full = walks([0, 0], [w, h]);
+  const fullS = walks([0, 0], P) * walks(P, [w, h]);
+  return [full - fullS, T - (walks([0, 0], P, g) + walks(P, [w, h], g)), full - fullS];
+});
+/** 공개한 dice-middle-compared: 앞 부등호의 등호를 잘못 읽음 · 곱하지 않고 더함 */
+const middleFinals = finals("dice-middle-compared", (r1: string, r2: string) => {
+  const rel = (r: string, x: number, y: number) => (r === "<" ? x < y : r === ">" ? x > y : r === "\\leq" ? x <= y : x >= y);
+  const swap = (r: string) => (r === "<" ? "\\leq" : r === "\\leq" ? "<" : r === ">" ? "\\geq" : ">");
+  const D = [1, 2, 3, 4, 5, 6];
+  const n = (r: string, b: number, left: boolean) => D.filter((x) => (left ? rel(r, x, b) : rel(r, b, x))).length;
+  return [
+    D.reduce((s, b) => s + n(swap(r1), b, true) * n(r2, b, false), 0),
+    D.reduce((s, b) => s + n(r1, b, true) + n(r2, b, false), 0),
+  ];
+});
 const LIST = [...k01a, ...k01b, ...k01c];
 /** 공개한 유형. `make`는 만들 수 없는 조건에서 던지지 않고 null을 돌려준다(검사 · 열쇠에서만 쓴다). */
 const S = (key: string) => {
@@ -118,14 +190,17 @@ export const xk01: HighExpansion = {
       count: 3,
     }),
     "coin-payment-methods": more<[number, number, number]>({
-      domain: "동전의 개수 a, b, c는 1~6",
+      domain: "500원 a개(1~6), 100원 b개(5~9), 10원 c개(1~6)",
       when: "0원을 빼는 판단이 쓰인다.",
       branch: "한 종류가 한 개뿐 / 모두 두 개 이상",
       load: "답 200 이하",
-      each: () => grid(span(1, 6), span(1, 6), span(1, 6)),
-      test: (a, b, c) => (a + 1) * (b + 1) * (c + 1) > 200 && "큼",
+      each: () => grid(span(1, 6), span(5, 9), span(1, 6)),
+      // 검토(HC10301 14 ~ 16): 100원짜리가 다섯 개 미만이면 겹치는 금액이 없어 발문의 «금액이 같더라도» 단서가 답에
+      // 쓰이지 않는다. 100원짜리 다섯 개가 500원짜리 한 개와 같은 금액이 되는 조건만 받는다(10원짜리는 6개까지라 겹치지 않음).
+      test: (a, b, c) => ((a + 1) * (b + 1) * (c + 1) > 200 && "큼") || (b < 5 && "겹치는 금액이 없음"),
       // 세 수를 곱하므로 개수의 차례만 바꾼 것은 세는 식이 같다.
-      twin: (a, b, c) => [sorted(a, b, c), ...ans("coin-payment-methods")(a, b, c)],
+      // 100원짜리의 개수는 겹침을 정하므로 차례를 바꾸지 않는다. 500원 · 10원은 곱에서만 쓰인다.
+      twin: (a, b, c) => [`${sorted(a, c)}|${b}`, ...ans("coin-payment-methods")(a, b, c)],
       count: 3,
     }),
     "natural-pairs-below-line": more<[number, number, number]>({
@@ -168,7 +243,17 @@ export const xk01: HighExpansion = {
         ];
       },
       same: (N) => [`div:${N}`],
-      audit: (N, k) => rowFault(S("divisors-not-multiple-of-k").make(N, k)),
+      audit: (N, k) => {
+        const item = S("divisors-not-multiple-of-k").make(N, k);
+        return rowFault(item) || divisorFinals(item, N, k);
+      },
+      // 검토(HC10301 28 · 31): 약수를 모두 늘어놓고 배수가 아닌 것을 고르는 풀이를 두 채점 줄의 다른 풀이에 짝지어 넣는다.
+      patch: (item, N, k) => {
+        const total = exps(N).reduce((s, [, e]) => s * (e + 1), 1);
+        const v = Number(item.answer.replace(/\$/g, ""));
+        const a = mend(item, 1, 2, (t) => `${t} 또는 $${N}$의 양의 약수 $${total}$개를 빠짐없이 늘어놓았다.`);
+        return mend(a, 3, 2, (t) => `${t} 또는 늘어놓은 약수 가운데 $${k}$의 배수가 아닌 것을 골라 세어 $${v}$개이다.`);
+      },
       count: 5,
     }),
     "round-trip-through-other-town": more<[number, number, number, number]>({
@@ -183,7 +268,11 @@ export const xk01: HighExpansion = {
         const [x, y] = [sorted(a, b), sorted(c, d)].sort();
         return [`${x}|${y}`, ...ans("round-trip-through-other-town")(a, b, c, d)];
       },
-      audit: (a, b, c, d) => rowFault(S("round-trip-through-other-town").make(a, b, c, d)),
+      // 흔한 오류를 끝까지 따라 푼 답: 합의 법칙을 쓰면 2(a+b)(c+d), 한 경우만 세면 ab×cd.
+      audit: (a, b, c, d) => {
+        const item = S("round-trip-through-other-town").make(a, b, c, d);
+        return rowFault(item) || roundTripFinals(item, a, b, c, d);
+      },
       count: 5,
     }),
     "three-digit-numbers-repeated-digits": more<[number, 2 | 5, At]>({
@@ -202,7 +291,14 @@ export const xk01: HighExpansion = {
       branch: "3학년이 가장 많음 / 가장 많지 않음",
       load: "답 120 이하",
       each: () => grid(span(2, 7), span(2, 7), span(2, 7), AT),
-      test: (a, b, c) => a * b + b * c + c * a > 120 && "큼",
+      // 검토(HC10301 52 · 53): 공개한 오답 «가장 많은 경우 하나만 세어»는 가장 많은 경우가 하나일 때만 뜻이 선다.
+      test: (a, b, c) => {
+        const ps = [a * b, b * c, c * a];
+        return (
+          (a * b + b * c + c * a > 120 && "큼") ||
+          (ps.filter((x) => x === Math.max(...ps)).length > 1 && "가장 많은 경우가 둘 이상")
+        );
+      },
       twin: (a, b, c) => [sorted(a, b, c), ...ans("two-reps-from-different-grades")(a, b, c, 1)],
       count: 5,
     }),
@@ -212,6 +308,10 @@ export const xk01: HighExpansion = {
       branch: "100원짜리로 500원을 만들 수 있음 / 없음",
       load: "답 80 이하",
       each: () => grid(span(1, 3), span(1, 4), span(1, 9)),
+      // 검토(HC10301 58 · 59 · 61): 500원짜리가 한 개이고 100원짜리가 네 개 이하이면 겹치는 금액이 없어 유형의 판단이
+      // 사라진다(공개한 기본 유형 coin-payment-methods 와 같은 식). 500원 두 개 = 1000원, 100원 다섯 개 = 500원으로
+      // 겹치는 조건만 받는다.
+      test: (a, b, c) => b < 2 && c < 5 && "겹치는 금액이 없음",
       twin: (a, b, c) => [`${a},${b},${c}`, ...ans("distinct-payment-amounts")(a, b, c)],
       count: 5,
     }),
@@ -229,7 +329,21 @@ export const xk01: HighExpansion = {
         return (sets < 2 && "묶음이 하나 이하") || (sets > 6 && "묶음이 많음");
       },
       twin: (P) => [`${P}`, ...ans("three-digit-digit-product")(P)],
-      // 수 하나의 발문이어서 공개한 곱의 배수 · 약수인 곱은 겹침 열쇠(`scaledKey`)가 막고, 남은 것은 공개한 답과 겹친다.
+      // 검토(HC10301 67): 공개한 풀이는 이 곱에서 나오지 않는 묶음의 꼴(«같은 숫자가 둘이면 …»)까지 적는다. 나오는
+      // 꼴만 남긴다.
+      patch: (item, P) => {
+        const sets: number[][] = [];
+        for (let a = 1; a <= 9; a++)
+          for (let b = a; b <= 9; b++) for (let c = b; c <= 9; c++) if (a * b * c === P) sets.push([a, b, c]);
+        const kinds = new Set(sets.map(([a, b, c]) => (a === c ? 1 : a === b || b === c ? 3 : 6)));
+        const parts = [
+          kinds.has(6) && `세 숫자가 모두 다르면 백의 자리에 $3$가지, 십의 자리에 남은 $2$가지, 일의 자리에 남은 숫자를 놓아 $6$개`,
+          kinds.has(3) && `같은 숫자가 둘이면 다른 숫자 하나가 놓일 자리를 정하는 $3$개`,
+          kinds.has(1) && `세 숫자가 모두 같으면 $1$개`,
+        ].filter(Boolean);
+        return carry(item, reline(item, 2, `한 묶음으로 만드는 수는 ${parts.join(", ")}이다.`));
+      },
+      // 정답 · 갈래 상한에 걸려 남는 조건이 하나다.
       count: 1,
     }),
     "natural-triples-in-order-with-sum": more<[number]>({
@@ -239,8 +353,24 @@ export const xk01: HighExpansion = {
       load: "x의 값 다섯 개 이하",
       each: () => span(7, 17).map((s) => [s] as [number]),
       twin: (s) => [`${s}`, ...ans("natural-triples-in-order-with-sum")(s)],
-      audit: (s) => rowFault(S("natural-triples-in-order-with-sum").make(s)),
-      // 공개한 판이 «세 수가 같을 수 없음» 갈래를 넷 썼다. 남은 갈래(3의 배수인 합)에서 흔한 오류가 맞는 값과 같지 않은 것 하나.
+      audit: (s) => {
+        const item = S("natural-triples-in-order-with-sum").make(s);
+        return rowFault(item) || tripleFinals(item, s);
+      },
+      // 검토(HC10301 68): 공개한 기준 1의 흔한 오류(«x≤s-2로 잡음»)는 늘어난 x마다 0개라 끝까지 따라가도 정답이 나온다.
+      // 범위를 좁히는 오류로 바꾼다. «5≤y≤5이므로»처럼 한 값뿐인 범위는 «y=5뿐이므로»로 쓴다.
+      patch: (item, s) => {
+        const top = Math.floor(s / 3);
+        const a = mend(
+          item,
+          1,
+          3,
+          `$x<y<z$로 잘못 읽어 $x+(x+1)+(x+2)\\leq ${s}$에서 $x\\leq ${top - 1}$로 잡았다.`,
+          top - 1,
+        );
+        return mend(a, 2, 0, (t) => t.replace(/\$(\d+)\\leq y\\leq (\d+)\$이므로/g, (m, lo, hi) => (lo === hi ? `$y=${lo}$뿐이므로` : m)));
+      },
+      // 정답 · 갈래 상한에 걸려 남는 조건이 하나다.
       count: 1,
     }),
     "dice-product-multiple-of-two-primes": more<[number, number, At]>({
@@ -297,7 +427,25 @@ export const xk01: HighExpansion = {
         // 모서리 끝의 길이 끊기면 한쪽 끝이 막혀 쉬워진다.
         ((g[0][0] === 0 && g[0][1] === 0) || (g[1][0] === w && g[1][1] === h) ? "끝의 길" : false),
       twin: (w, h, g) => [gridKey(w, h, g), ...ans("grid-shortest-with-missing-street")(w, h, g)],
-      audit: (w, h, g) => rowFault(S("grid-shortest-with-missing-street").make(w, h, g)),
+      // 검토(HC10301 98 · 122, 101 · 121): 같은 바둑판에 같은 길이 끊긴 그림은 P가 있든 없든 교차로의 수표가 같다.
+      // 돌리기 · 뒤집기까지 지운 그림의 열쇠를 차시 전체(공개 87 · 88 · 90 · 117 · 120 포함)에서 견준다.
+      same: (w, h, g) => [`grid:${gridKey(w, h, g)}`],
+      audit: (w, h, g) => {
+        const item = S("grid-shortest-with-missing-street").make(w, h, g);
+        return rowFault(item) || shortFinals(item, w, h, g);
+      },
+      // 검토(HC10301 98 ~ 102): 기준 2가 받는 «전체 - 끊긴 길을 지나는 길»의 첫 단계를 기준 1의 다른 풀이에 짝지어 넣는다.
+      patch: (item, w, h, g) => {
+        const before = walks([0, 0], g[0]);
+        const after = walks(g[1], [w, h]);
+        return mend(
+          item,
+          1,
+          2,
+          (t) =>
+            `${t} 또는 끊긴 길을 지나는 길만 따로 세어 끊긴 길이 없을 때의 길에서 빼기로 하고, A에서 끊긴 길의 시작 교차로까지 $${before}$가지, 끊긴 길의 끝 교차로에서 B까지 $${after}$가지를 구했다.`,
+        );
+      },
       count: 5,
     }),
     "dice-coefficients-quadratic-roots": more<[number, string]>({
@@ -320,7 +468,19 @@ export const xk01: HighExpansion = {
       load: "늘어놓을 수 1000개 이하",
       each: () => grid(span(2, 9), AT),
       twin: (d) => [`${d}`, ...ans("digit-sum-multiple-of-three")(d, 1)],
-      // d는 2~9뿐이고 공개한 판이 4~8을 썼다. 갈래(나머지마다 숫자의 개수가 같음 · 다름)의 절반 상한으로 하나.
+      // 검토(HC10301 108): 공개한 풀이의 «백의 자리에는 … 나머지가 0인 숫자는 k개만 쓴다»는 0을 아예 못 쓴다는 말로
+      // 읽힌다(0은 십 · 일의 자리에 온다). 백의 자리에 한한 말로 고친다.
+      patch: (item, d) => {
+        const c0 = Math.floor(d / 3);
+        return retext(
+          item,
+          /백의 자리에는 \$0\$이 올 수 없으므로 나머지가 \$0\$인 숫자는 \$\d+\$개만 쓴다\./,
+          c0
+            ? `백의 자리에는 $0$이 올 수 없으므로 백의 자리에 쓸 수 있는, 나머지가 $0$인 숫자는 $${c0}$개이다.`
+            : `백의 자리에는 $0$이 올 수 없으므로 백의 자리에 쓸 수 있는, 나머지가 $0$인 숫자는 없다.`,
+        );
+      },
+      // 정답 · 갈래 상한에 걸려 남는 조건이 하나다.
       count: 1,
     }),
     "exact-amount-with-limited-coins": more<[number, number, number, number]>({
@@ -340,7 +500,23 @@ export const xk01: HighExpansion = {
         return (X - 500 * top - 50 * c <= 0 && "50원짜리의 제한이 쓰이지 않음") || (100 * b >= X && "100원짜리의 제한이 쓰이지 않음") || (ways < 2 && "방법이 하나 이하");
       },
       twin: (a, b, c, X) => [`${a},${b},${c},${X}`, ...ans("exact-amount-with-limited-coins")(a, b, c, X)],
-      // 방법이 둘 이상인 조건은 답이 2~5에 몰려, 같은 답(공개한 판 포함) 열쇠와 갈래 절반 상한을 함께 지키면 하나만 남는다.
+      // 검토(HC10301 119): 공개한 풀이는 가진 500원짜리 가운데 금액을 넘는 개수의 경우를 말하지 않는다. 한 문장을 더한다.
+      patch: (item, a, b, c, X) => {
+        const over = Math.floor(X / 500) + 1;
+        if (over > a) return item;
+        const at = item.steps.findIndex((l) => typeof l === "string" && l.startsWith("$500$원짜리가 $0$개이면"));
+        if (at < 0) throw Error("500원짜리의 경우를 적은 줄이 없습니다.");
+        const text = item.steps[at] as string;
+        return carry(
+          item,
+          reline(
+            item,
+            at,
+            `${text} $500$원짜리가 $${over}$개${over < a ? " 이상" : ""}이면 그것만으로 $${500 * over}$원이 되어 $${X}$원을 넘으므로 지불할 수 없다.`,
+          ),
+        );
+      },
+      // 정답 · 갈래 상한에 걸려 남는 조건이 하나다.
       count: 1,
     }),
     "gifts-returned-to-owner": more<[number, number]>({
@@ -374,7 +550,25 @@ export const xk01: HighExpansion = {
         // P가 끊긴 길의 끝이면 «P를 지나는 길»이 끊긴 길과 섞여 판단이 흐려진다.
         (g.some((q) => q[0] === P[0] && q[1] === P[1]) && "P가 끊긴 길의 끝"),
       twin: (w, h, g, P) => [gridKey(w, h, g, P), ...ans("grid-avoid-point-with-missing-street")(w, h, g, P)],
-      audit: (w, h, g, P) => rowFault(S("grid-avoid-point-with-missing-street").make(w, h, g, P)),
+      same: (w, h, g) => [`grid:${gridKey(w, h, g)}`],
+      audit: (w, h, g, P) => {
+        const item = S("grid-avoid-point-with-missing-street").make(w, h, g, P);
+        return rowFault(item) || avoidFinals(item, w, h, g, P);
+      },
+      // 검토(HC10301 121 · 122): P를 0으로 두고 한 번에 더해 가는 풀이를 세 기준에 나눠 적는다 — 끊긴 길의 처리(기준 1),
+      // P의 수를 0으로 둠(기준 2), B까지 더함(기준 3).
+      patch: (item, w, h, g, P) => {
+        const v = walks([0, 0], [w, h], g, [P]);
+        const a = mend(
+          item,
+          2,
+          2,
+          (t) => `${t} 또는 P를 지나는 길을 따로 빼지 않고, 끊긴 길 쪽의 수는 더하지 않는다는 것을 지키며 A부터 교차로마다 더해 가기로 했다.`,
+        );
+        const b = mend(a, 3, 2, (t) => `${t} 또는 P를 지나는 길이 B까지 이어지지 않도록 교차로 P의 수를 $0$으로 두었다.`);
+        return mend(b, 4, 2, `P를 $0$으로 두고 끊긴 길 쪽의 수는 더하지 않으며 교차로마다 더해 B에 이르면 $${v}$이다.`);
+      },
+      // 그림의 열쇠(`same`) · 갈래 상한에 걸려 남는 조건이 둘이다.
       count: 2,
     }),
     "dice-middle-compared": more<[string, string]>({
@@ -393,8 +587,25 @@ export const xk01: HighExpansion = {
         ].map((x) => x.join("|"));
         return [forms.sort()[0], ...ans("dice-middle-compared")(r1, r2)];
       },
-      audit: (r1, r2) => rowFault(S("dice-middle-compared").make(r1, r2)),
-      // 부등호 두 개의 열여섯 짝은 대칭으로 묶으면 일곱 갈래이고, 공개한 판이 다섯을 썼다.
+      audit: (r1, r2) => {
+        const item = S("dice-middle-compared").make(r1, r2);
+        return rowFault(item) || middleFinals(item, r1, r2);
+      },
+      // 검토(HC10301 120): 기준 2가 받는 «a의 값으로 나누는 풀이»의 첫 단계를 기준 1에 넣고, 기준 2에는 그 합을 적는다.
+      patch: (item, r1, r2) => {
+        const rel = (r: string, x: number, y: number) => (r === "<" ? x < y : r === ">" ? x > y : r === "\\leq" ? x <= y : x >= y);
+        const D = [1, 2, 3, 4, 5, 6];
+        const perA = D.map((a) => D.reduce((s, b) => s + (rel(r1, a, b) ? D.filter((c) => rel(r2, b, c)).length : 0), 0));
+        const shown = perA.map((x) => `$${x}$`).join(", ");
+        const a = mend(
+          item,
+          1,
+          2,
+          (t) => `${t} 또는 $a$의 값으로 경우를 나누어, $a=1, 2, 3, 4, 5, 6$일 때 조건에 맞는 $(b, c)$를 차례로 ${shown}개로 셌다.`,
+        );
+        return mend(a, 2, 2, `$a$의 값으로 나눈 경우는 겹치지 않으므로 합의 법칙에 의하여 $${sumT(perA)}$이다.`);
+      },
+      // 부등호 두 개의 짝이 열여섯뿐이고 공개한 판이 다섯을 써서 남는 조건이 하나다.
       count: 1,
     }),
     "neighbouring-digits-close": more<[number, number, number, At]>({
@@ -403,6 +614,9 @@ export const xk01: HighExpansion = {
       branch: "차가 1 이하 / 2 이하",
       load: "답 1000 이하",
       each: () => grid(span(3, 6), span(3, 4), span(1, 2), AT),
+      // 검토(HC10301 130): 공개한 오답 «어느 숫자 다음에나 2k+1개가 올 수 있다»는 쓸 수 있는 숫자가 2k+1개보다 적으면
+      // 뜻이 서지 않는다.
+      test: (d, n, k) => 2 * k + 1 > d + 1 && "숫자가 2k+1개보다 적음",
       twin: (d, n, k) => [`${d},${n},${k}`, ...ans("neighbouring-digits-close")(d, n, k, 1)],
       count: 5,
     }),
@@ -412,7 +626,9 @@ export const xk01: HighExpansion = {
       branch: "한 번에 두 개까지 / 세 개까지",
       load: "답 300 이하",
       each: () => grid(span(6, 10), [2, 3], span(2, 8), [false, true], AT),
-      test: (n, m, k) => k > n - 2 && "끝에 가까움",
+      // 검토(HC10301 141): «반드시 밟는» 틀에서는 공개한 오답 «건너뛰는 것을 k-1번째에서 k+1번째로 가는 것만 보아»가
+      // 구하는 것과 반대쪽을 센 값이라 오류가 답으로 이어지지 않는다. «밟지 않는» 틀만 늘린다.
+      test: (n, m, k, must) => (k > n - 2 && "끝에 가까움") || (must && "반드시 밟는 틀"),
       // 아래에서 k번째와 위에서 k번째는 같은 개수이다.
       twin: (n, m, k, must) => [
         `${n},${m},${Math.min(k, n - k)},${must}`,
@@ -442,7 +658,28 @@ export const xk01: HighExpansion = {
       load: "늘어놓을 경우 7776개 이하",
       each: () => grid(span(3, 5), span(2, 5)),
       twin: (n, d) => [`${n},${d}`, ...ans("dice-largest-minus-smallest")(n, d)],
-      // 주사위 수와 차의 짝이 열둘뿐이고 «네 개 이상» 갈래를 공개한 판이 셋 썼다.
+      // 검토(HC10301 143): 차가 5이면 공개한 풀이가 «m은 1부터 1까지», «m이 1가지이므로 ×1»을 적는다. 가장 작은 수 1,
+      // 가장 큰 수 6뿐이라고 쓰고 m을 없앤다.
+      patch: (item, n, d) => {
+        if (d !== 5) return item;
+        let out = retext(item, `$m+${d}$`, "$6$");
+        out = retext(out, `$m+${d - 1}$`, "$5$");
+        out = retext(out, "$m+1$", "$2$");
+        out = retext(out, "$m$", "$1$");
+        const [inR, noEnd, neither] = [6 ** n, 5 ** n, 4 ** n];
+        const per = inR - 2 * noEnd + neither;
+        return {
+          ...out,
+          steps: out.steps.map((l, i) =>
+            i === 0
+              ? `가장 큰 수와 가장 작은 수의 차가 $${d}$이려면 가장 작은 수는 $1$, 가장 큰 수는 $6$뿐이다. 그러므로 $1$과 $6$이 모두 나오는 경우를 센다.`
+              : i === 3
+                ? `따라서 구하는 경우의 수는 $${inR}-${noEnd}-${noEnd}+${neither}=${per}$이다.`
+                : l,
+          ),
+        };
+      },
+      // 정답 · 갈래 상한에 걸려 남는 조건이 하나다.
       count: 1,
     }),
     "lattice-points-under-absolute-sum": more<[number, number, boolean]>({

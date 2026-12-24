@@ -11,7 +11,12 @@ import {
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
 import { xk01Extra } from "@/lib/examStudy/families/high/common1/counting/xk01extra";
-import { josaFault, rowFault } from "@/lib/examStudy/families/high/common1/counting/xkit";
+import {
+  FINALS,
+  finalFault,
+  josaFault,
+  rowFault,
+} from "@/lib/examStudy/families/high/common1/counting/xkit";
 
 const LESSON = "HC10301";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -82,6 +87,24 @@ const numeric = (tex: string): number | null => {
     return null;
   }
 };
+/**
+ * 수식 끝의 수 바로 뒤 조사. 끝자리를 읽은 소리로 받침을 본다 — 0(영 · 십 · 백 · 천 · 만) · 3 · 6은 받침, 1 · 7 · 8은 ㄹ,
+ * 2 · 4 · 5 · 9는 없음. ㄹ 받침은 «로»를 쓰고 «을 · 이 · 과 · 은»을 쓴다.
+ */
+const numberJosa = (text: string) => {
+  const kind = (n: string) => ("2459".includes(n.at(-1)!) ? "none" : "178".includes(n.at(-1)!) ? "l" : "yes");
+  return [...text.matchAll(/(\d+)\$(으로|로|을|를|이|가|과|와|은|는)(?![가-힣])/g)]
+    .filter(([, n, p]) => {
+      const k = kind(n);
+      return (
+        (p === "으로" && k !== "yes") ||
+        (p === "로" && k === "yes") ||
+        (["을", "이", "과", "은"].includes(p) && k === "none") ||
+        (["를", "가", "와", "는"].includes(p) && k !== "none")
+      );
+    })
+    .map(([m]) => m);
+};
 /** 적힌 «식=값»이 적힌 대로 나오는지 본다. */
 const arithmetic = (text: string) => {
   const faults: string[] = [];
@@ -147,6 +170,11 @@ describe("HC10301 확장 판 x1", () => {
       }
     expect(checked).toBeGreaterThan(800);
   });
+  it("수식 끝의 수 바로 뒤 조사가 그 수를 읽은 소리의 받침에 맞는다", () => {
+    expect(numberJosa("$314$으로 시작하고 $41$를 넘고 $5$과")).toHaveLength(3);
+    for (const { f, items } of xDrafts)
+      for (const item of items) expect(numberJosa(textOf(f, item)), f.id).toEqual([]);
+  });
   it("조사와 어미가 받침에 맞는다", () => {
     expect(josaFault("방향를 바꾼다")).toHaveLength(1);
     for (const { f, items } of xDrafts)
@@ -158,6 +186,46 @@ describe("HC10301 확장 판 x1", () => {
         const item = f.high.spec.make(...(args as unknown[]));
         expect(rowFault(item), `${f.id} ${JSON.stringify(args)}`).toBe(false);
       }
+  });
+  it("서술형의 채점 줄마다 흔한 오류를 끝까지 따라 푼 답이 있고, 그 답은 정답이 아니다", () => {
+    let seen = 0;
+    for (const { f } of xDrafts) {
+      if (f.formats[0] !== "서술형") continue;
+      const s = f.high.spec;
+      const fresh = xk01Extra.some((x) => x.key === s.key);
+      const of = FINALS.get(s.key.replace(/~\d+$/, ""));
+      for (const args of s.args) {
+        const item = s.make(...(args as unknown[]));
+        const given = fresh || !of ? undefined : of(...(args as never[]));
+        expect(finalFault(item, given), `${f.id} ${JSON.stringify(args)}`).toBe(false);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(40);
+  });
+  it("객관식의 오답 풀이는 적힌 대로 계산하면 그 보기의 값이 나온다", () => {
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      if (f.formats[0] !== "객관식") continue;
+      for (const item of items) {
+        const choices = new Map(
+          [...item.content.matchAll(/([①②③④⑤])\s*\$([^$]+)\$/g)].map(([, k, v]) => [k, v.replace(/\s/g, "")]),
+        );
+        const note = f.high.notes.get(stableStringify(item.parameters));
+        for (const d of note?.distractors ?? []) {
+          const k = d.trim()[0];
+          const value = choices.get(k);
+          expect(value, `${f.id} ${d}`).toBeDefined();
+          const tail = [...d.matchAll(/\$([^$]+)\$/g)].map(([, m]) => m.replace(/\s/g, ""));
+          expect(
+            tail.some((m) => m === value || m.endsWith(`=${value}`)),
+            `${f.id} ${d}`,
+          ).toBe(true);
+          seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
   });
   it("새 구조의 객관식은 다섯 문항의 정답 번호가 모두 다르고, 모든 새 구조의 다섯 정답이 서로 다르다", () => {
     for (const { f, items } of xDrafts) {

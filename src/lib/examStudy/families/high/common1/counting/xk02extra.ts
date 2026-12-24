@@ -15,9 +15,9 @@ import { res } from "../../check";
 import { spec, type HighCase, type HighSpec, type Marked } from "../../spec";
 import { grid, span, spread } from "../grid";
 import { count, fresh, int, kinds, lines, need, range } from "./check";
-import { P, fact, factEq, fallT, pEq, pT, placed, prodT, row, rows, sumT, type At } from "./kit";
+import { P, fact, factEq, fallT, pEq, pT, placed, prodT, row, rows, startOf, sumT, type At } from "./kit";
 import { LINE_UP, PART_LINE, PRODUCT_RULE, ROLES, SUM_RULE } from "./names";
-import { rowFault, withAt } from "./xkit";
+import { rowFault, rubricFault, withAt, withAtTurn } from "./xkit";
 
 /** 만들 수 없는 조건은 null(검사에서만 쓴다) */
 const tryMake = (f: () => HighCase): HighCase | null => {
@@ -54,22 +54,24 @@ const setT = (s: readonly number[]) => `$(${s.join(", ")})$`;
 /* ── 기본 객관식: 정해진 자리 ─────────────────────────────────────────── */
 
 const FIX_FORMS = [
-  "학생 $@$명이 한 줄로 설 때, 두 학생 A, B가 양 끝에 서는 경우의 수는?",
+  // 검토(HC10302 7 · 10): «A, B가 양 끝에»는 남녀 · 두 모둠의 «여학생이 양 끝에»(공개 42 · 45 · 44, 늘린 51 · 53)와
+  // 세는 식이 같아 «A가 양 끝 가운데 한 곳에»로 바꾸었다.
+  "학생 $@$명이 한 줄로 설 때, 학생 A가 맨 앞 또는 맨 뒤에 서는 경우의 수는?",
   "학생 $@$명이 한 줄로 설 때, 학생 A는 맨 앞에 서고 학생 B는 맨 뒤에 서지 않는 경우의 수는?",
   "학생 $@$명이 한 줄로 설 때, 학생 A가 학생 B의 바로 앞에 서는 경우의 수는?",
 ] as const;
-const FIX_BRANCH = ["양 끝에 둘", "맨 앞과 맨 뒤 아님", "바로 앞"] as const;
+const FIX_BRANCH = ["한 사람이 양 끝 가운데 한 곳", "맨 앞과 맨 뒤 아님", "바로 앞"] as const;
 const fixValue = (form: number, n: number) =>
-  [2 * fact(n - 2), (n - 2) * fact(n - 2), fact(n - 1)][form];
+  [2 * fact(n - 1), (n - 2) * fact(n - 2), fact(n - 1)][form];
 
 function makeFixed(form: number, n: number, pick: At): HighCase {
   const [fn, f1, f2] = [fact(n), fact(n - 1), fact(n - 2)];
   const v = fixValue(form, n);
   const steps = [
     [
-      `A, B가 양 끝에 서는 경우는 A가 맨 앞, B가 맨 뒤이거나 B가 맨 앞, A가 맨 뒤인 $2$가지이다.`,
-      `가운데 $${n - 2}$자리에 나머지 $${n - 2}$명을 세우는 경우는 $${factEq(n - 2)}$가지이다.`,
-      `따라서 곱의 법칙에 의하여 구하는 경우의 수는 $2\\times ${f2}=${v}$이다.`,
+      `A가 서는 자리는 맨 앞 또는 맨 뒤의 $2$가지이다.`,
+      `A가 선 자리를 뺀 $${n - 1}$자리에 나머지 $${n - 1}$명을 세우는 경우는 $${factEq(n - 1)}$가지이다.`,
+      `따라서 곱의 법칙에 의하여 구하는 경우의 수는 $2\\times ${f1}=${v}$이다.`,
     ],
     [
       `A가 맨 앞에 서면 B는 맨 앞과 맨 뒤를 뺀 $${n - 2}$자리 가운데 한 곳에 선다.`,
@@ -84,15 +86,14 @@ function makeFixed(form: number, n: number, pick: At): HighCase {
   ][form];
   const slips = [
     [
-      [f2, `A와 B가 자리를 바꾸는 경우를 빠뜨려 $${factEq(n - 2)}$로 구했다.`],
+      [f1, `A가 맨 앞에 서는 경우만 세어 $${factEq(n - 1)}$로 구했다.`],
+      [2, `A가 설 자리 $2$가지만 세고 나머지 학생을 세우는 경우를 곱하지 않았다.`],
+      [2 * f2, `나머지 학생을 $${n - 2}$명으로 잘못 세어 $2\\times ${f2}=${2 * f2}$로 구했다.`],
+      [2 * (n - 1), `나머지 학생의 차례를 생각하지 않고 A의 자리 $2$가지에 나머지 학생의 수 $${n - 1}$을 곱해 $2\\times ${n - 1}=${2 * (n - 1)}$로 구했다.`],
       [fn, `조건을 생각하지 않고 $${n}$명을 모두 세워 $${factEq(n)}$으로 구했다.`],
-      [2 * f1, `A만 양 끝 가운데 한 곳에 세우고 나머지 $${n - 1}$명을 세워 $2\\times ${f1}=${2 * f1}$로 구했다.`],
-      [4 * f2, `양 끝을 고르는 $2$가지와 A, B의 차례 $2$가지를 따로 곱해 $2\\times 2\\times ${f2}=${4 * f2}$로 구했다.`],
-      [f1, `A와 B를 한 사람처럼 묶어 $${factEq(n - 1)}$로 구했다.`],
-      [n - 1, `A, B가 설 두 자리를 이웃한 두 자리로 보아 그 쌍의 수 $${n - 1}$을 답으로 썼다.`],
-      [2, `A, B가 양 끝에 서는 차례 $2$가지만 세고 나머지 학생을 세우는 경우를 곱하지 않았다.`],
-      [2 * (n - 2), `가운데 학생들의 차례를 생각하지 않고 A, B의 차례 $2$가지에 가운데 자리의 수 $${n - 2}$를 곱해 $2\\times ${n - 2}=${2 * (n - 2)}$로 구했다.`],
-      [2 * fact(n - 3), `가운데 자리를 하나 덜 세어 나머지 $${n - 3}$명만 세워 $2\\times ${fact(n - 3)}=${2 * fact(n - 3)}$로 구했다.`],
+      [fn - f1, `A가 맨 앞에 서지 않는 경우를 세어 $${fn}-${f1}=${fn - f1}$로 구했다.`],
+      [fn - 2 * f1, `A가 양 끝에 서지 않는 경우를 세어 $${fn}-${2 * f1}=${fn - 2 * f1}$로 구했다.`],
+      [4 * f1, `«맨 앞 또는 맨 뒤»를 «양 끝과 그 바로 옆 자리»로 읽어 A가 설 자리를 $4$가지로 세어 $4\\times ${f1}=${4 * f1}$로 구했다.`],
     ],
     [
       [f1, `B의 조건을 쓰지 않아 $${factEq(n - 1)}$로 구했다.`],
@@ -111,7 +112,7 @@ function makeFixed(form: number, n: number, pick: At): HighCase {
       [f2, `묶음을 빼고 나머지 $${n - 2}$명만 세워 $${factEq(n - 2)}$로 구했다.`],
       [fn, `조건을 생각하지 않고 $${factEq(n)}$으로 구했다.`],
       [n - 1, `묶음이 설 자리만 세어 $${n - 1}$을 답으로 썼다.`],
-      [(n - 2) * f2, `묶음이 설 자리를 $${n - 2}$가지로 잘못 세어 $${n - 2}\\times ${f2}=${(n - 2) * f2}$로 구했다.`],
+      [(n - 2) * f2, `A가 설 자리에서 맨 뒤 자리뿐 아니라 그 바로 앞 자리까지 빼어 $${n - 2}$가지로 세고, 나머지 $${n - 2}$명을 세워 $${n - 2}\\times ${f2}=${(n - 2) * f2}$로 구했다.`],
       [2 * f2, `«바로 앞»을 «양 끝»으로 읽어 A, B가 양 끝에 서는 경우의 수 $2\\times ${f2}=${2 * f2}$를 답으로 썼다.`],
       [fn - f1, `A가 B의 바로 앞에 서지 않는 경우를 세어 $${fn}-${f1}=${fn - f1}$로 구했다.`],
     ],
@@ -144,6 +145,8 @@ const fixedPlaces = spec({
     branch: "양 끝에 둘 / 맨 앞과 맨 뒤 아님 / 바로 앞",
     load: "학생 여덟 명 이하",
     each: () => withAt(spread(grid([0, 1, 2], span(5, 8)), "people-in-fixed-places")),
+    // 첫째 틀은 학생 일곱 명 이상이어야 정답보다 큰 실제 잘못의 값 넷(n!, n!-(n-1)!, n!-2(n-1)!, 4(n-1)!)이 서로 다르다.
+    test: (form, n) => form === 0 && n < 7 && "큰 쪽 오답이 겹침",
     twin: (form, n) => [`${form},${n}`, `v:${fixValue(form, n)}`],
     count: 5,
   },
@@ -153,7 +156,7 @@ const fixedPlaces = spec({
     const N = int(n);
     need(N >= 4 && N <= 8, "학생 수가 알맞지 않습니다.");
     const ok = [
-      (p: readonly number[]) => (p[0] === 0 && p[N - 1] === 1) || (p[0] === 1 && p[N - 1] === 0),
+      (p: readonly number[]) => p[0] === 0 || p[N - 1] === 0,
       (p: readonly number[]) => p[0] === 0 && p[N - 1] !== 1,
       (p: readonly number[]) => at(p, 1) === at(p, 0) + 1,
     ][form];
@@ -169,6 +172,13 @@ const RATIO_FORMS = [
   "${}_{n}\\mathrm{P}_{r}=@$, ${}_{n-1}\\mathrm{P}_{r-1}=@$일 때, $r$의 값을 구하시오. (단, $n$, $r$은 $2$ 이상의 자연수이다.)",
 ] as const;
 const RATIO_BRANCH = ["다음 순열의 수로 n", "다음 순열의 수로 r", "앞 순열의 수로 r"] as const;
+/** 순열의 수가 X인 (m, s)(s는 2 이상)의 개수. 한 값만으로 n, r이 정해지는지 본다. */
+const permRoots = (X: number) => {
+  let hits = 0;
+  for (let s = 2; P(s, s) <= X || s === 2; s++)
+    for (let m = s; P(m, s) <= X; m++) if (P(m, s) === X) hits++;
+  return hits;
+};
 
 const consecutivePerm = spec({
   key: "consecutive-permutation-numbers",
@@ -183,12 +193,17 @@ const consecutivePerm = spec({
   prompt: RATIO_FORMS,
   args: [],
   more: {
-    domain: "n은 5~8, r은 2 이상 n-2 이하. 발문 틀 셋",
-    when: "주어진 두 수로 n과 r이 하나로 정해진다(검산이 n 8 이하에서 모두 늘어놓아 본다).",
+    domain: "n은 5~10, r은 2 이상 n-2 이하. 발문 틀 셋",
+    // 검토(HC10302 16 ~ 20): 큰 쪽 값 하나만으로 n, r이 정해지면 다른 조건이 쓰이지 않는다. 그 값이 순열의 수
+    // (r 2 이상)로 둘 이상 나타나는 조건만 받는다(작은 쪽 값은 r=1 또는 r-1=1의 꼴로 늘 둘 이상이다).
+    when: "주어진 두 수로 n과 r이 하나로 정해지고, 어느 한 수만으로는 정해지지 않는다.",
     branch: "다음 순열의 수로 n / 다음 순열의 수로 r / 앞 순열의 수로 r",
-    load: "n 8 이하",
-    each: () => spread(grid([0, 1, 2], span(5, 8), span(2, 6)), "consecutive-permutation-numbers"),
-    test: (form, n, r) => r > n - 2 && "r가 큼",
+    load: "답 30만 이하",
+    each: () => spread(grid([0, 1, 2], span(5, 10), span(2, 8)), "consecutive-permutation-numbers"),
+    test: (form, n, r) =>
+      (r > n - 2 && "r가 큼") ||
+      ((form === 2 ? P(n, r) : P(n, r + 1)) > 300000 && "수가 큼") ||
+      (permRoots(form === 2 ? P(n, r) : P(n, r + 1)) < 2 && "한 수만으로 정해짐"),
     // 같은 두 수로 n과 r을 묻는 것은 같은 문항이다. 정답이 같은 것도 고르지 않는다.
     twin: (form, n, r) => [`${form === 2 ? 2 : 0},${n},${r}`, `v:${form === 0 ? n : r}`],
     count: 5,
@@ -223,15 +238,16 @@ const consecutivePerm = spec({
   check([a, b], form) {
     fresh();
     const [A, B] = [int(a), int(b)];
-    const memo = new Map<string, number>();
+    need(A <= 300000 && B <= 300000, "수가 큽니다.");
+    // 순열의 수를 «n부터 하나씩 줄여 r개를 곱한 수»의 뜻대로 다시 곱해, n이 두 수보다 커질 때까지 모두 본다.
     const perm = (n: number, r: number) => {
-      const k = `${n},${r}`;
-      if (!memo.has(k)) memo.set(k, lines(range(1, n), r).length);
-      return memo.get(k)!;
+      let out = 1;
+      for (let i = 0; i < r; i++) out *= n - i;
+      return out;
     };
     const hits: [number, number][] = [];
-    for (const n of range(2, 8))
-      for (const r of range(form === 2 ? 2 : 1, form === 2 ? n : n - 1))
+    for (let n = 2; n <= Math.max(A, B) + 1; n++)
+      for (let r = form === 2 ? 2 : 1; r <= (form === 2 ? n : n - 1) && perm(n, r) <= A; r++)
         if (perm(n, r) === A && (form === 2 ? perm(n - 1, r - 1) : perm(n, r + 1)) === B) hits.push([n, r]);
     need(hits.length === 1, "n, r이 하나로 정해지지 않습니다.");
     return res(form === 0 ? hits[0][0] : hits[0][1]);
@@ -260,35 +276,38 @@ function makePassword(form: number, k: number, m: number): HighCase {
     () =>
       row(
         `숫자 부분은 서로 다른 $10$개 가운데 $${m}$개를 택하여 한 줄로 늘어놓으므로 $${pEq(10, m)}$가지이고, 곱의 법칙에 의하여 $${L}\\times ${D}=${v}$이다.`,
-        `숫자 부분의 경우의 수를 구했으나 영문자 부분과 곱의 법칙으로 합치지 않았다.`,
+        `숫자 부분의 경우의 수를 구했으나 영문자 부분과 곱의 법칙으로 합치지 않았거나, 두 부분을 곱했으나 숫자 부분을 잘못 세었다.`,
         [`숫자 부분을 첫 자리부터 차례로 정하면 $${fallT(10, m)}=${D}$가지이므로 $${L}\\times ${D}=${v}$이다.`, v],
         [
           `같은 숫자를 두 번 쓸 수 있다고 보아 숫자 부분을 $10^{${m}}=${10 ** m}$가지로 세어 $${L}\\times ${10 ** m}=${L * 10 ** m}$으로 구했다.`,
           L * 10 ** m,
         ],
         v,
+        L * 10 ** m,
       ),
     () =>
       row(
         `숫자 부분의 첫 자리는 $0$을 뺀 $9$가지, 나머지 $${m - 1}$자리는 남은 $9$개 가운데 택하여 늘어놓으므로 $${pEq(9, m - 1)}$가지이다. 숫자 부분은 $9\\times ${rest}=${D}$가지이므로 곱의 법칙에 의하여 $${L}\\times ${D}=${v}$이다.`,
-        `숫자 부분의 첫 자리에서 $0$을 뺐으나 나머지 자리를 늘어놓는 경우를 바르게 세지 못했다.`,
+        `숫자 부분의 첫 자리에서 $0$을 뺐으나 나머지 자리를 늘어놓는 경우를 바르게 세지 못했거나, 두 부분을 곱했으나 숫자 부분을 잘못 세었다.`,
         [
           `숫자 부분 전체 $${pEq(10, m)}$가지에서 첫 자리가 $0$인 $${rest}$가지를 빼면 $${P(10, m)}-${rest}=${D}$가지이므로 $${L}\\times ${D}=${v}$이다.`,
           v,
         ],
         [`첫 자리에 $0$이 오는 경우를 빼지 않아 $${L}\\times ${P(10, m)}=${L * P(10, m)}$으로 구했다.`, L * P(10, m)],
         v,
+        L * P(10, m),
       ),
     () =>
       row(
         `숫자 부분의 마지막 자리는 짝수 $0$, $2$, $4$, $6$, $8$의 $5$가지, 나머지 $${m - 1}$자리는 남은 $9$개 가운데 택하여 늘어놓으므로 $${pEq(9, m - 1)}$가지이다. 숫자 부분은 $5\\times ${rest}=${D}$가지이므로 곱의 법칙에 의하여 $${L}\\times ${D}=${v}$이다.`,
-        `숫자 부분의 마지막 자리를 짝수로 정했으나 나머지 자리를 늘어놓는 경우를 바르게 세지 못했다.`,
+        `숫자 부분의 마지막 자리를 짝수로 정했으나 나머지 자리를 늘어놓는 경우를 바르게 세지 못했거나, 두 부분을 곱했으나 숫자 부분을 잘못 세었다.`,
         [
           `마지막 자리가 $0$인 경우 $${rest}$가지와 $0$이 아닌 짝수인 경우 $4\\times ${rest}=${4 * rest}$가지를 더하면 $${rest}+${4 * rest}=${D}$가지이므로 $${L}\\times ${D}=${v}$이다.`,
           v,
         ],
         [`$0$을 짝수로 보지 않아 마지막 자리를 $4$가지로 세어 $${L}\\times ${4 * rest}=${L * 4 * rest}$로 구했다.`, L * 4 * rest],
         v,
+        L * 4 * rest,
       ),
   ][form]();
   return {
@@ -304,6 +323,7 @@ function makePassword(form: number, k: number, m: number): HighCase {
         [`영문자 부분의 첫째 자리는 $${k}$가지, 둘째 자리는 첫째에 쓴 것을 뺀 $${k - 1}$가지이므로 $${k}\\times ${k - 1}=${L}$가지이다.`, L],
         [`같은 영문자를 두 번 쓸 수 있다고 보아 $${k}\\times ${k}=${k * k}$가지로 셌다.`, k * k],
         L,
+        k * k * D,
       ),
       `영문자 부분을 어떻게 정하든 숫자 부분을 정하는 경우의 수는 같다.`,
       second,
@@ -331,7 +351,7 @@ const password = spec({
     load: "숫자 자리 넷 이하",
     each: () => spread(grid([0, 1, 2], span(4, 8), span(2, 4)), "password-letters-then-digits"),
     twin: (form, k, m) => [`${form},${k},${m}`, `v:${P(k, 2) * passDigits(form, m)}`],
-    audit: (form, k, m) => rowFault(tryMake(() => makePassword(form, k, m))),
+    audit: (form, k, m) => rubricFault(tryMake(() => makePassword(form, k, m))),
     count: 5,
   },
   make: (form: number, k: number, m: number) => makePassword(form, k, m),
@@ -352,66 +372,85 @@ const password = spec({
 
 /* ── 응용 객관식: 맞바꾸기로 짝짓기 ───────────────────────────────────── */
 
+// 검토(HC10302 45 · 47 · 48): 전체를 자리바꿈의 수로 나누는 풀이는 같은 것이 있는 순열의 셈과 같아 이 과목의 범위
+// 밖이다. 그래서 A가 서는 자리로 경우를 나누어 더하는 틀로 바꾸었다(«두 쌍의 앞뒤»는 나누지 않고 셀 길이 길어 뺐다).
 const SWAP_FORMS = [
-  "학생 $@$명이 한 줄로 설 때, 학생 A는 학생 B보다 앞에 서고 학생 C는 학생 D보다 앞에 서는 경우의 수는?",
   "학생 $@$명이 한 줄로 설 때, 학생 A가 두 학생 B, C보다 모두 앞에 서는 경우의 수는?",
+  "학생 $@$명이 한 줄로 설 때, 학생 A는 학생 C보다 뒤에 서고 학생 B보다 앞에 서는 경우의 수는?",
   "학생 $@$명이 한 줄로 설 때, 학생 A는 학생 B보다 앞에 서고 A와 B는 이웃하지 않는 경우의 수는?",
 ] as const;
-const SWAP_BRANCH = ["두 쌍의 앞뒤", "세 명 가운데 맨 앞", "앞뒤와 이웃하지 않음"] as const;
+const SWAP_BRANCH = ["세 명 가운데 맨 앞", "세 명 가운데 가운데", "앞뒤와 이웃하지 않음"] as const;
+/** A가 i번째에 설 때 조건에 든 다른 사람(B, C 또는 B)의 자리의 수. A가 설 수 있는 i만 */
+const swapCases = (form: number, n: number): [number, number][] =>
+  form === 0
+    ? range(1, n - 2).map((i) => [i, (n - i) * (n - i - 1)])
+    : form === 1
+      ? range(2, n - 1).map((i) => [i, (i - 1) * (n - i)])
+      : range(1, n - 2).map((i) => [i, n - i - 1]);
+/** 나머지 학생의 수 */
+const swapRest = (form: number, n: number) => (form === 2 ? n - 2 : n - 3);
 const swapValue = (form: number, n: number) =>
-  [fact(n) / 4, fact(n) / 3, fact(n) / 2 - fact(n - 1)][form];
+  swapCases(form, n).reduce((s, [, x]) => s + x, 0) * fact(swapRest(form, n));
 
 function makeSwap(form: number, n: number, pick: At): HighCase {
   const [fn, f1, f2] = [fact(n), fact(n - 1), fact(n - 2)];
   const v = swapValue(form, n);
+  const k = swapRest(form, n);
+  const fk = fact(k);
+  const cases = swapCases(form, n);
+  const S = cases.reduce((s, [, x]) => s + x, 0);
+  const caseT = (list: readonly [number, number][]) => list.map(([i, x]) => `A가 $${i}$번째이면 $${x}$가지`).join(", ");
+  const sumOf = (xs: readonly number[]) => xs.reduce((s, x) => s + x, 0);
   const steps = [
     [
-      `한 줄에서 A와 B를 맞바꾸거나 C와 D를 맞바꾸면 줄 $4$개가 한 묶음으로 짝지어지고, 묶음마다 A가 B보다 앞이고 C가 D보다 앞인 줄은 하나뿐이다.`,
-      `모든 경우는 $${factEq(n)}$가지이다.`,
-      `따라서 구하는 경우의 수는 $${fn}\\div 4=${v}$이다.`,
+      `A가 서는 자리로 경우를 나눈다. A가 $i$번째에 서면 B, C는 A의 뒤에 있는 $${n}-i$자리 가운데 두 곳에 차례로 서므로 $(${n}-i)\\times(${n - 1}-i)$가지이고, B, C가 A의 뒤에 둘 다 서려면 $i$는 $${n - 2}$ 이하이다.`,
+      `${caseT(cases)}이므로 B, C의 자리는 $${sumT(cases.map(([, x]) => x))}$가지이다.`,
+      `나머지 $${k}$명을 남은 자리에 세우는 경우는 $${factEq(k)}$가지이므로 구하는 경우의 수는 $${S}\\times ${fk}=${v}$이다.`,
     ],
     [
-      `A, B, C가 선 세 자리는 그대로 두고 세 명의 차례만 바꾸면 줄 $3!=6$개가 한 묶음으로 짝지어진다.`,
-      `묶음마다 A가 맨 앞인 차례는 A, B, C와 A, C, B의 $2$가지이다.`,
-      `모든 경우는 $${factEq(n)}$가지이므로 구하는 경우의 수는 $${fn}\\times 2\\div 6=${v}$이다.`,
+      `A가 서는 자리로 경우를 나눈다. A가 $i$번째에 서면 C는 A의 앞 $i-1$자리 가운데 하나, B는 A의 뒤 $${n}-i$자리 가운데 하나에 서므로 $(i-1)\\times(${n}-i)$가지이고, $i$는 $2$ 이상 $${n - 1}$ 이하이다.`,
+      `${caseT(cases)}이므로 B, C의 자리는 $${sumT(cases.map(([, x]) => x))}$가지이다.`,
+      `나머지 $${k}$명을 남은 자리에 세우는 경우는 $${factEq(k)}$가지이므로 구하는 경우의 수는 $${S}\\times ${fk}=${v}$이다.`,
     ],
     [
-      `A와 B를 맞바꾸면 A가 B보다 앞인 줄과 B가 A보다 앞인 줄이 하나씩 짝지어지므로, A가 B보다 앞인 경우는 모든 경우의 절반인 $${fn}\\div 2=${fn / 2}$가지이다.`,
-      `이 가운데 A가 B의 바로 앞에 서는 경우는 A, B를 이 차례로 묶어 $${factEq(n - 1)}$가지이다.`,
-      `따라서 구하는 경우의 수는 $${fn / 2}-${f1}=${v}$이다.`,
+      `A가 서는 자리로 경우를 나눈다. A가 $i$번째에 서면 B는 A의 바로 뒤를 뺀, A보다 뒤의 $${n - 1}-i$자리 가운데 하나에 서므로 $${n - 1}-i$가지이고, $i$는 $${n - 2}$ 이하이다.`,
+      `${caseT(cases)}이므로 B의 자리는 $${sumT(cases.map(([, x]) => x))}$가지이다.`,
+      `나머지 $${k}$명을 남은 자리에 세우는 경우는 $${factEq(k)}$가지이므로 구하는 경우의 수는 $${S}\\times ${fk}=${v}$이다.`,
     ],
   ][form];
+  const last = cases[cases.length - 1];
   const slips = [
     [
-      [fn / 2, `C와 D의 조건을 쓰지 않아 $${fn}\\div 2=${fn / 2}$로 구했다.`],
-      [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
-      [(3 * fn) / 4, `조건에 맞지 않는 경우를 세어 $${fn}-${v}=${(3 * fn) / 4}$로 구했다.`],
-      [fn / 24, `네 명의 차례가 하나로 정해진다고 보아 $${fn}\\div 24=${fn / 24}$로 구했다.`],
-      [f2, `A가 B의 바로 앞, C가 D의 바로 앞에 선다고 보아 두 묶음과 나머지를 세워 $${factEq(n - 2)}$로 구했다.`],
+      [sumOf(cases.map(([, x]) => x / 2)) * fk, `B, C가 A의 뒤에 서는 차례를 생각하지 않아 B, C의 자리를 $${sumT(cases.map(([, x]) => x / 2))}$가지로 세어 $${sumOf(cases.map(([, x]) => x / 2))}\\times ${fk}=${(S / 2) * fk}$로 구했다.`],
+      [S, `나머지 $${k}$명을 세우는 경우를 곱하지 않아 $${S}$로 구했다.`],
       [f1, `A가 맨 앞에 서는 경우만 세어 $${factEq(n - 1)}$로 구했다.`],
-      [4 * f2, `A와 B, C와 D를 저마다 묶고 묶음 안의 차례를 곱해 $2\\times 2\\times ${f2}=${4 * f2}$로 구했다.`],
-      [fn / 3, `C와 D의 조건을 «A가 C보다도 앞에 선다»로 읽어 A가 B, C보다 모두 앞인 경우 $${fn}\\times 2\\div 6=${fn / 3}$을 세었다.`],
+      [v - last[1] * fk, `A가 $${last[0]}$번째에 서는 경우를 빠뜨려 $${v}-${last[1] * fk}=${v - last[1] * fk}$로 구했다.`],
+      [2 * f2, `A의 바로 뒤에 B, C가 이웃해 선다고 보아 B, C의 차례 $2$가지에 세 사람의 묶음과 나머지를 세우는 $${factEq(n - 2)}$가지를 곱해 $2\\times ${f2}=${2 * f2}$로 구했다.`],
+      [sumOf(range(1, n - 1).map((i) => n - i)) * f2, `C의 조건을 쓰지 않아 A가 $i$번째일 때 B의 자리만 $${n}-i$가지로 세어 $${sumT(range(1, n - 1).map((i) => n - i))}$에 나머지 $${n - 2}$명의 $${f2}$가지를 곱해 $${sumOf(range(1, n - 1).map((i) => n - i)) * f2}$로 구했다.`],
+      [fn - v, `조건에 맞지 않는 경우를 세어 $${fn}-${v}=${fn - v}$로 구했다.`],
+      [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
+      [sumOf(cases.map(([i]) => (n - i) ** 2)) * fk, `B, C가 같은 자리에도 설 수 있다고 보아 자리를 $(${n}-i)\\times(${n}-i)$가지로 세어 $${sumT(cases.map(([i]) => (n - i) ** 2))}$에 $${fk}$를 곱해 $${sumOf(cases.map(([i]) => (n - i) ** 2)) * fk}$로 구했다.`],
     ],
     [
-      [fn / 2, `C의 조건을 쓰지 않아 A가 B보다 앞에 서는 경우만 세어 $${fn}\\div 2=${fn / 2}$로 구했다.`],
-      [(2 * fn) / 3, `A가 B, C 가운데 적어도 한 명보다 앞에 서는 경우를 세어 $${fn}\\times 4\\div 6=${(2 * fn) / 3}$으로 구했다.`],
+      [S, `나머지 $${k}$명을 세우는 경우를 곱하지 않아 $${S}$로 구했다.`],
+      [v - last[1] * fk, `A가 $${last[0]}$번째에 서는 경우를 빠뜨려 $${v}-${last[1] * fk}=${v - last[1] * fk}$로 구했다.`],
+      [f2, `C, A, B가 이 차례로 이웃해 선다고 보아 세 사람을 묶어 $${factEq(n - 2)}$로 구했다.`],
+      [sumOf(cases.map(([i]) => n - i)) * fk, `C가 A의 앞 어디에 서는지를 세지 않아 B의 자리만 $${sumT(cases.map(([i]) => n - i))}$가지로 세어 $${sumOf(cases.map(([i]) => n - i))}\\times ${fk}=${sumOf(cases.map(([i]) => n - i)) * fk}$로 구했다.`],
+      [2 * v, `«C보다 뒤, B보다 앞»을 «B, C 사이»로 읽어 B, C가 자리를 바꾼 경우까지 세어 $2\\times ${v}=${2 * v}$로 구했다.`],
+      [sumOf(range(1, n - 1).map((i) => n - i)) * f2, `C의 조건을 쓰지 않아 A가 $i$번째일 때 B의 자리만 $${n}-i$가지로 세어 $${sumT(range(1, n - 1).map((i) => n - i))}$에 나머지 $${n - 2}$명의 $${f2}$가지를 곱해 $${sumOf(range(1, n - 1).map((i) => n - i)) * f2}$로 구했다.`],
       [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
-      [fn / 6, `A, B, C의 차례가 하나로 정해진다고 보아 $${fn}\\div 6=${fn / 6}$으로 구했다.`],
-      [f1, `A가 맨 앞에 서는 경우만 세어 $${factEq(n - 1)}$로 구했다.`],
-      [fn / 4, `A가 B보다 앞에 서는 경우와 C보다 앞에 서는 경우를 저마다 절반으로 보아 $${fn}\\div 2\\div 2=${fn / 4}$로 구했다.`],
-      [f2, `A, B, C를 이 차례로 묶어 $${factEq(n - 2)}$로 구했다.`],
-      [fn - f1, `«B, C보다 모두 앞»을 «줄의 맨 뒤가 아님»으로 읽어 A가 맨 뒤에 서지 않는 경우 $${fn}-${f1}=${fn - f1}$을 세었다.`],
+      [sumOf(cases.map(([i]) => i * (n - i))) * fk, `A의 앞자리를 A의 자리까지 넣어 $i$자리로 세어 $${sumT(cases.map(([i]) => i * (n - i)))}$에 $${fk}$를 곱해 $${sumOf(cases.map(([i]) => i * (n - i))) * fk}$로 구했다.`],
     ],
     [
-      [fn / 2, `이웃하는 경우를 빼지 않아 $${fn}\\div 2=${fn / 2}$로 구했다.`],
-      [fn - 2 * f1, `앞뒤 조건을 쓰지 않아 A, B가 이웃하지 않는 경우 $${fn}-${2 * f1}=${fn - 2 * f1}$을 답으로 썼다.`],
-      [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
-      [fn / 2 + f1, `이웃하는 경우를 빼지 않고 더해 $${fn / 2}+${f1}=${fn / 2 + f1}$로 구했다.`],
-      [fn / 2 - 2 * f1, `A, B가 이웃하는 경우를 두 차례 모두 빼어 $${fn / 2}-${2 * f1}=${fn / 2 - 2 * f1}$로 구했다.`],
+      [S, `나머지 $${k}$명을 세우는 경우를 곱하지 않아 $${S}$로 구했다.`],
+      [S * fact(n - 3), `나머지 학생을 $${n - 3}$명으로 잘못 세어 $${S}\\times ${fact(n - 3)}=${S * fact(n - 3)}$으로 구했다.`],
       [f1, `A가 B의 바로 앞에 서는 경우의 수 $${factEq(n - 1)}$를 답으로 썼다.`],
-      [f2, `A, B를 빼고 나머지 학생만 세워 $${factEq(n - 2)}$로 구했다.`],
-      [fn / 4, `A가 B보다 앞인 경우와 이웃하지 않는 경우를 저마다 절반으로 보아 $${fn}\\div 4=${fn / 4}$로 구했다.`],
       [(n - 2) * f2, `A와 B 사이에 꼭 한 명이 서는 경우만 세어 $${n - 2}\\times ${f2}=${(n - 2) * f2}$로 구했다.`],
+      [v - last[1] * fk, `A가 $${last[0]}$번째에 서는 경우를 빠뜨려 $${v}-${last[1] * fk}=${v - last[1] * fk}$로 구했다.`],
+      [sumOf(range(1, n - 1).map((i) => n - i)) * f2, `이웃하는 경우도 세어 A가 $i$번째일 때 B의 자리를 $${n}-i$가지로 보아 $${sumT(range(1, n - 1).map((i) => n - i))}$에 $${f2}$를 곱해 $${sumOf(range(1, n - 1).map((i) => n - i)) * f2}$로 구했다.`],
+      [2 * v, `앞뒤 조건을 쓰지 않아 B가 A보다 앞인 경우까지 세어 $2\\times ${v}=${2 * v}$로 구했다.`],
+      [sumOf(range(1, n - 1).map((i) => n - i)) * f2 + f1, `이웃하는 경우를 빼야 하는데 더해 $${sumOf(range(1, n - 1).map((i) => n - i)) * f2}+${f1}=${sumOf(range(1, n - 1).map((i) => n - i)) * f2 + f1}$로 구했다.`],
+      [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
     ],
   ][form] as [number, string][];
   return {
@@ -430,8 +469,8 @@ const swapPairs = spec({
   difficulty: "응용",
   title: "앞뒤 조건이 있는 줄 세우기",
   ability: "reasoning",
-  plan: "조건에 든 사람끼리 자리를 맞바꾸어 줄을 같은 크기의 묶음으로 짝짓고, 묶음마다 조건에 맞는 줄의 수로 전체를 나눈다.",
-  why: "맞바꾸기로 짝지으면 줄 세우기 전체가 같은 크기의 묶음으로 나뉜다는 것을 보아야 한다.",
+  plan: "A가 서는 자리로 경우를 나누고, 자리마다 조건에 든 다른 사람이 설 수 있는 자리를 세어 더한 뒤 나머지 학생을 세우는 경우를 곱한다.",
+  why: "A의 자리를 정하면 앞뒤 조건에 든 사람이 설 수 있는 자리의 수가 정해져, 자리마다의 합과 나머지의 줄 세우기로 나뉜다.",
   concepts: [3, 4],
   pre: [LINE_UP, PRODUCT_RULE],
   prompt: SWAP_FORMS,
@@ -439,9 +478,16 @@ const swapPairs = spec({
   more: {
     domain: "학생 n은 5~8, 발문 틀 셋",
     when: "앞뒤 조건에 드는 사람이 모두 있다.",
-    branch: "두 쌍의 앞뒤 / 세 명 가운데 맨 앞 / 앞뒤와 이웃하지 않음",
+    branch: "세 명 가운데 맨 앞 / 세 명 가운데 가운데 / 앞뒤와 이웃하지 않음",
     load: "학생 여덟 명 이하",
     each: () => withAt(spread(grid([0, 1, 2], span(5, 8)), "order-by-swapping-people")),
+    audit: (form, n, pick) => {
+      // 오답 설명대로 센 값이 보기와 같은지, 서로 다른지 본다(자리마다의 수는 모두 늘어놓아 다시 센다).
+      const item = tryMake(() => makeSwap(form, n, pick));
+      if (!item) return false;
+      const vals = (item.wrong ?? []).map((w) => String(w[0]));
+      return new Set(vals).size !== vals.length && "오답의 값이 겹침";
+    },
     twin: (form, n) => [`${form},${n}`, `v:${swapValue(form, n)}`],
     count: 5,
   },
@@ -451,8 +497,8 @@ const swapPairs = spec({
     const N = int(n);
     need(N >= 4 && N <= 8, "학생 수가 알맞지 않습니다.");
     const ok = [
-      (p: readonly number[]) => at(p, 0) < at(p, 1) && at(p, 2) < at(p, 3),
       (p: readonly number[]) => at(p, 0) < at(p, 1) && at(p, 0) < at(p, 2),
+      (p: readonly number[]) => at(p, 2) < at(p, 0) && at(p, 0) < at(p, 1),
       (p: readonly number[]) => at(p, 0) < at(p, 1) && !next(p, 0, 1),
     ][form];
     return res(lineUps(N, ok));
@@ -485,11 +531,12 @@ const holdingDigits = spec({
   prompt: HOLD_FORMS,
   args: [],
   more: {
-    domain: "카드 n은 5~9, 자리 r은 2~4이고 r은 n-2 이하. 발문 틀 셋",
+    // 검토(HC10302 55 · 58): 두 자리 수는 «1의 자리 2가지 × 나머지»로 바로 끝난다. 세 자리 이상만 둔다.
+    domain: "카드 n은 5~9, 자리 r은 3~4이고 r은 n-2 이하. 발문 틀 셋",
     when: "r이 n-2 이하여야 1과 2를 모두 쓰지 않은 수가 있다.",
     branch: "1을 씀 / 1과 2를 모두 씀 / 1은 쓰고 2는 쓰지 않음",
     load: "카드 아홉 장 이하",
-    each: () => spread(grid([0, 1, 2], span(5, 9), span(2, 4)), "numbers-using-given-cards"),
+    each: () => spread(grid([0, 1, 2], span(5, 9), span(3, 4)), "numbers-using-given-cards"),
     test: (form, n, r) => r > n - 2 && "자리가 많음",
     twin: (form, n, r) => [`${form},${n},${r}`, `v:${holdValue(form, n, r)}`],
     count: 5,
@@ -553,6 +600,7 @@ function makeBond(form: number, n: number): HighCase {
         [`$${n - 1}$개를 세우는 $${factEq(n - 1)}$가지에서 C가 양 끝에 서는 $2\\times ${f2}=${2 * f2}$가지를 빼면 $${f1}-${2 * f2}=${X}$가지이다.`, X],
         [`C가 맨 앞에 서는 경우만 빼어 $${f1}-${f2}=${f1 - f2}$가지로 셌다.`, f1 - f2],
         X,
+        2 * (f1 - f2),
       ),
     () =>
       row(
@@ -561,6 +609,7 @@ function makeBond(form: number, n: number): HighCase {
         [`$${n - 1}$개를 세우는 $${factEq(n - 1)}$가지에서 C가 맨 앞에 서는 $${f2}$가지를 빼면 $${f1}-${f2}=${X}$가지이다.`, X],
         [`C가 양 끝에 서는 경우를 빼어 $${f1}-${2 * f2}=${f1 - 2 * f2}$가지로 셌다.`, f1 - 2 * f2],
         X,
+        2 * (f1 - 2 * f2),
       ),
     () =>
       row(
@@ -572,6 +621,7 @@ function makeBond(form: number, n: number): HighCase {
         ],
         [`C가 묶음의 한쪽에 붙는 경우만 빼어 $${f1}-${f2}=${f1 - f2}$가지로 셌다.`, f1 - f2],
         X,
+        2 * (f1 - f2),
       ),
   ][form]();
   return {
@@ -589,6 +639,7 @@ function makeBond(form: number, n: number): HighCase {
         [`A와 B의 차례를 먼저 정하면 $2$가지이고, 그때마다 나머지를 세우는 경우가 $${X}$가지이므로 $2\\times ${X}=${v}$이다.`, v],
         [`묶음 안의 차례 $2$가지를 곱하지 않고 더해 $${X}+2=${X + 2}$로 구했다.`, X + 2],
         v,
+        X + 2,
       ),
       `따라서 구하는 경우의 수는 $${v}$이다.`,
     ),
@@ -614,7 +665,7 @@ const bondAndOne = spec({
     load: "학생 여덟 명 이하",
     each: () => spread(grid([0, 1, 2], span(5, 8)), "pair-together-and-third-person"),
     twin: (form, n) => [`${form},${n}`, `v:${2 * bondUnits(form, n)}`],
-    audit: (form, n) => rowFault(tryMake(() => makeBond(form, n))),
+    audit: (form, n) => rubricFault(tryMake(() => makeBond(form, n))),
     count: 5,
   },
   make: (form: number, n: number) => makeBond(form, n),
@@ -641,13 +692,14 @@ const SEAT_NOTE = "(단, 앞뒤나 옆으로 바로 붙어 있는 두 의자를 
 const SEAT_FORMS = [
   `${SEAT_HEAD} 두 학생 A, B가 이웃한 의자에 앉는 경우의 수는? ${SEAT_NOTE}`,
   `${SEAT_HEAD} 두 학생 A, B가 이웃한 의자에 앉지 않는 경우의 수는? ${SEAT_NOTE}`,
-  `${SEAT_HEAD} 두 학생 A, B가 같은 줄에 앉는 경우의 수는?`,
+  // 검토(HC10302 77 · 79): «같은 줄에 앉는»은 곱 한 줄이다. 같은 줄에서 이웃한 경우를 빼는 판단을 더했다.
+  `${SEAT_HEAD} 두 학생 A, B가 같은 줄에 앉되 이웃한 의자에는 앉지 않는 경우의 수는? ${SEAT_NOTE}`,
 ] as const;
-const SEAT_BRANCH = ["이웃함", "이웃하지 않음", "같은 줄"] as const;
+const SEAT_BRANCH = ["이웃함", "이웃하지 않음", "같은 줄에서 이웃하지 않음"] as const;
 const seatValue = (form: number, c: number, r: number) => {
   const n = r * c;
   const E = r * (c - 1) + c * (r - 1);
-  return [2 * E * fact(n - 2), fact(n) - 2 * E * fact(n - 2), r * P(c, 2) * fact(n - 2)][form];
+  return [2 * E * fact(n - 2), fact(n) - 2 * E * fact(n - 2), r * (c - 1) * (c - 2) * fact(n - 2)][form];
 };
 
 function makeSeats(form: number, c: number, r: number, pick: At): HighCase {
@@ -658,6 +710,7 @@ function makeSeats(form: number, c: number, r: number, pick: At): HighCase {
   const E = side + down;
   const E2 = E + 2 * (r - 1) * (c - 1);
   const v = seatValue(form, c, r);
+  const same = r * (c - 1) * (c - 2);
   const pairs = `옆으로 이웃한 두 의자는 줄마다 $${c - 1}$쌍씩 $${side}$쌍, 앞뒤로 이웃한 두 의자는 이웃한 두 줄 사이마다 $${c}$쌍씩 $${down}$쌍이므로 이웃한 두 의자는 모두 $${side}+${down}=${E}$쌍이다.`;
   const rest = `나머지 $${n - 2}$명을 남은 의자에 앉히는 경우는 $${factEq(n - 2)}$가지이다.`;
   const steps = [
@@ -672,9 +725,9 @@ function makeSeats(form: number, c: number, r: number, pick: At): HighCase {
       `따라서 구하는 경우의 수는 $${fn}-${2 * E * f2}=${v}$이다.`,
     ],
     [
-      `A, B가 같은 줄에 앉으려면 $${r}$줄 가운데 한 줄을 고르고, 그 줄의 의자 $${c}$개 가운데 두 개에 A, B를 차례로 앉힌다.`,
-      `그러므로 A, B가 앉는 경우는 $${r}\\times ${P(c, 2)}=${r * P(c, 2)}$가지이고, ${rest}`,
-      `따라서 구하는 경우의 수는 $${r * P(c, 2)}\\times ${f2}=${v}$이다.`,
+      `A, B가 같은 줄에 앉으려면 $${r}$줄 가운데 한 줄을 고르고, 그 줄의 의자 $${c}$개 가운데 두 개에 A, B를 차례로 앉히므로 $${r}\\times ${P(c, 2)}=${r * P(c, 2)}$가지이다.`,
+      `같은 줄의 두 의자가 이웃하는 것은 옆으로 붙은 경우뿐이고 줄마다 $${c - 1}$쌍이다. A, B가 같은 줄에서 이웃한 의자에 앉는 경우는 $${r}\\times ${c - 1}\\times 2=${2 * side}$가지이므로, 같은 줄에서 이웃하지 않게 앉는 경우는 $${r * P(c, 2)}-${2 * side}=${same}$가지이다.`,
+      `${rest} 따라서 구하는 경우의 수는 $${same}\\times ${f2}=${v}$이다.`,
     ],
   ][form];
   const slips = [
@@ -688,6 +741,8 @@ function makeSeats(form: number, c: number, r: number, pick: At): HighCase {
       [2 * E, `나머지 학생을 앉히는 경우를 곱하지 않아 $${E}\\times 2=${2 * E}$로 구했다.`],
       [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
       [4 * E * f2, `의자마다 이웃한 의자를 세어 더해 이웃한 쌍을 두 번씩 세고 $${4 * E}\\times ${f2}=${4 * E * f2}$로 구했다.`],
+      // 가로 · 세로가 같은 배치(3×3)는 옆 · 앞뒤의 쌍 수가 같아 정답보다 작은 오답이 모자란다.
+      [2 * E * fact(n - 3), `나머지 학생의 수를 $${n - 3}$명으로 잘못 세어 $${2 * E}\\times ${fact(n - 3)}=${2 * E * fact(n - 3)}$으로 구했다.`],
     ],
     [
       [fn - E * f2, `이웃한 의자에 앉는 경우에서 A, B의 차례를 빠뜨려 $${fn}-${E * f2}=${fn - E * f2}$로 구했다.`],
@@ -701,16 +756,17 @@ function makeSeats(form: number, c: number, r: number, pick: At): HighCase {
       [v / 2, `A, B가 자리를 바꾼 것을 같은 경우로 보아 $${v}\\div 2=${v / 2}$로 구했다.`],
     ],
     [
-      [(r * P(c, 2) * f2) / 2, `A, B가 자리를 바꾸는 경우를 빠뜨려 $${(r * P(c, 2)) / 2}\\times ${f2}=${(r * P(c, 2) * f2) / 2}$로 구했다.`],
-      [P(c, 2) * f2, `줄을 고르는 경우를 빠뜨려 $${P(c, 2)}\\times ${f2}=${P(c, 2) * f2}$로 구했다.`],
-      [c * P(r, 2) * f2, `같은 세로줄에 앉는 경우를 세어 $${c * P(r, 2)}\\times ${f2}=${c * P(r, 2) * f2}$로 구했다.`],
-      [2 * side * f2, `같은 줄에서 이웃한 의자에 앉는 경우만 세어 $${2 * side}\\times ${f2}=${2 * side * f2}$로 구했다.`],
-      [2 * E * f2, `이웃한 의자에 앉는 경우를 세어 $${2 * E}\\times ${f2}=${2 * E * f2}$로 구했다.`],
-      [r * P(c, 2), `나머지 학생을 앉히는 경우를 곱하지 않아 $${r}\\times ${P(c, 2)}=${r * P(c, 2)}$로 구했다.`],
+      [r * P(c, 2) * f2, `같은 줄에서 이웃한 경우를 빼지 않아 $${r * P(c, 2)}\\times ${f2}=${r * P(c, 2) * f2}$로 구했다.`],
+      [(same / 2) * f2, `A, B가 자리를 바꾸는 경우를 빠뜨려 $${same / 2}\\times ${f2}=${(same / 2) * f2}$로 구했다.`],
+      [(r * P(c, 2) - side) * f2, `같은 줄에서 이웃한 경우의 A, B의 차례를 빠뜨려 $${side}$가지만 빼고 $${r * P(c, 2) - side}\\times ${f2}=${(r * P(c, 2) - side) * f2}$로 구했다.`],
+      [same, `나머지 학생을 앉히는 경우를 곱하지 않아 $${same}$으로 구했다.`],
+      [2 * side * f2, `같은 줄에서 이웃한 의자에 앉는 경우를 세어 $${2 * side}\\times ${f2}=${2 * side * f2}$로 구했다.`],
+      [(P(c, 2) - 2 * (c - 1)) * f2, `줄을 고르는 경우를 빠뜨려 $${P(c, 2) - 2 * (c - 1)}\\times ${f2}=${(P(c, 2) - 2 * (c - 1)) * f2}$로 구했다.`],
+      [fn - 2 * E * f2, `같은 줄의 조건을 쓰지 않아 A, B가 이웃하지 않는 경우 $${fn}-${2 * E * f2}=${fn - 2 * E * f2}$를 답으로 썼다.`],
+      ...(r * P(c, 2) - 2 * E > 0
+        ? ([[(r * P(c, 2) - 2 * E) * f2, `앞뒤로 이웃한 의자까지 빼어 $(${r * P(c, 2)}-${2 * E})\\times ${f2}=${(r * P(c, 2) - 2 * E) * f2}$로 구했다.`]] as [number, string][])
+        : []),
       [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
-      [fn - v, `A, B가 다른 줄에 앉는 경우를 세어 $${fn}-${v}=${fn - v}$로 구했다.`],
-      [(c * P(r, 2) + r * P(c, 2)) * f2, `같은 세로줄에 앉는 경우도 더해 $(${c * P(r, 2)}+${r * P(c, 2)})\\times ${f2}=${(c * P(r, 2) + r * P(c, 2)) * f2}$로 구했다.`],
-      [2 * v, `줄을 고르고 A, B를 차례로 앉힌 뒤 두 사람의 차례 $2$가지를 한 번 더 곱해 $2\\times ${v}=${2 * v}$로 구했다.`],
     ],
   ][form] as [number, string][];
   return {
@@ -738,13 +794,14 @@ const gridSeats = spec({
   more: {
     domain: "가로 c는 2~5, 줄 r은 2~3, 의자 6~10개. 발문 틀 셋",
     when: "줄이 둘 이상이어야 앞뒤로 이웃한 의자가 있다.",
-    branch: "이웃함 / 이웃하지 않음 / 같은 줄",
+    branch: "이웃함 / 이웃하지 않음 / 같은 줄에서 이웃하지 않음",
     load: "의자 열 개 이하",
-    each: () => withAt(spread(grid([0, 1, 2], span(2, 5), span(2, 3)), "seats-in-rows-neighbors")),
-    test: (form, c, r) => (r * c < 6 || r * c > 10) && "의자 수",
-    // 이웃함 · 이웃하지 않음은 가로와 세로를 맞바꾸어도(의자를 돌려 놓아도) 같은 문항이다.
+    each: () => withAtTurn(spread(grid([0, 1, 2], span(2, 5), span(2, 3)), "seats-in-rows-neighbors")),
+    test: (form, c, r) => ((r * c < 6 || r * c > 10) && "의자 수") || (form === 2 && c < 3 && "같은 줄에서 이웃하지 않을 자리가 없음"),
+    // 이웃함 · 이웃하지 않음은 가로와 세로를 맞바꾸어도(의자를 돌려 놓아도) 같은 문항이다. 또 같은 배치의 두 물음은
+    // 서로 나머지(모든 경우에서 뺀 것)여서 풀이를 그대로 품는다(검토 HC10302 80 · 81) — 한 배치에 하나만 둔다.
     twin: (form, c, r) => [
-      form === 2 ? `2,${c},${r}` : `${form},${[c, r].sort().join(",")}`,
+      form === 2 ? `2,${c},${r}` : `01,${[c, r].sort().join(",")}`,
       `v:${seatValue(form, c, r)}`,
     ],
     count: 5,
@@ -760,7 +817,7 @@ const gridSeats = spec({
     const ok = [
       ([x, y]: readonly number[]) => near(x, y),
       ([x, y]: readonly number[]) => !near(x, y),
-      ([x, y]: readonly number[]) => Math.floor(x / C) === Math.floor(y / C),
+      ([x, y]: readonly number[]) => Math.floor(x / C) === Math.floor(y / C) && !near(x, y),
     ][form];
     const seats = count(lines(range(0, N - 1), 2), ok);
     const rest = lines(range(1, N - 2)).length;
@@ -775,9 +832,10 @@ const PARITY_HEAD =
 const PARITY_FORMS = [
   `${PARITY_HEAD} 이웃한 두 자리의 숫자가 언제나 하나는 홀수이고 하나는 짝수인 수의 개수를 구하시오.`,
   `${PARITY_HEAD} 짝수가 적힌 카드끼리는 이웃하지 않는 수의 개수를 구하시오.`,
-  `${PARITY_HEAD} 각 자리의 숫자의 곱이 짝수인 수의 개수를 구하시오.`,
+  // 검토(HC10302 94): «곱이 짝수»는 한 번 빼면 끝난다. 일의 자리의 조건을 더했다.
+  `${PARITY_HEAD} 각 자리의 숫자의 곱이 짝수이고 일의 자리의 숫자는 홀수인 수의 개수를 구하시오.`,
 ] as const;
-const PARITY_BRANCH = ["홀짝이 번갈아", "짝수끼리 떨어짐", "곱이 짝수"] as const;
+const PARITY_BRANCH = ["홀짝이 번갈아", "짝수끼리 떨어짐", "곱이 짝수이고 일의 자리는 홀수"] as const;
 /** 짝수 두 개가 이웃하지 않게 놓일 두 자리 */
 const APART: Record<number, readonly string[]> = {
   3: ["첫째와 셋째"],
@@ -796,7 +854,7 @@ const parityValue = (form: number, n: number, r: number) => {
   return [
     P0(o, hi) * P0(e, lo) + P0(e, hi) * P0(o, lo),
     apartTerms(n, r).reduce((s, t) => s + t, 0),
-    P(n, r) - P0(o, r),
+    o * (P(n - 1, r - 1) - P0(o - 1, r - 1)),
   ][form];
 };
 
@@ -806,7 +864,7 @@ const parityDigits = spec({
   difficulty: "심화하",
   title: "홀수와 짝수가 놓이는 자리로 센 수",
   ability: "reasoning",
-  plan: "홀수가 올 자리와 짝수가 올 자리를 먼저 정하고, 홀수끼리 · 짝수끼리 따로 늘어놓아 곱한다. 짝수끼리 떨어지는 수는 쓰인 짝수의 개수로 나누고, 곱이 짝수인 수는 모두 홀수인 수를 뺀다.",
+  plan: "홀수가 올 자리와 짝수가 올 자리를 먼저 정하고, 홀수끼리 · 짝수끼리 따로 늘어놓아 곱한다. 짝수끼리 떨어지는 수는 쓰인 짝수의 개수로 나누고, 곱이 짝수이고 일의 자리가 홀수인 수는 일의 자리를 먼저 정한 뒤 나머지 자리에서 홀수만 쓴 것을 뺀다.",
   why: "맨 앞자리의 홀짝이나 쓰인 짝수의 개수로 경우를 나누거나, 여사건으로 바꾸는 판단이 든다.",
   concepts: [5, 2],
   pre: [PART_LINE, SUM_RULE, PRODUCT_RULE],
@@ -815,7 +873,7 @@ const parityDigits = spec({
   more: {
     domain: "카드 n은 5~9, 자리 r은 3~4. 발문 틀 셋",
     when: "홀수와 짝수가 모자라지 않는다(답이 0이 아니다).",
-    branch: "홀짝이 번갈아 / 짝수끼리 떨어짐 / 곱이 짝수",
+    branch: "홀짝이 번갈아 / 짝수끼리 떨어짐 / 곱이 짝수이고 일의 자리는 홀수",
     load: "카드 아홉 장 이하",
     each: () => spread(grid([0, 1, 2], span(5, 9), span(3, 4)), "odd-even-digit-patterns"),
     test: (form, n, r) => parityValue(form, n, r) <= 0 && "답이 0",
@@ -835,10 +893,9 @@ const parityDigits = spec({
       form === 2
         ? [
             head,
-            `각 자리의 숫자의 곱이 짝수인 것은 짝수가 적어도 하나 쓰인 것이므로, 모든 수에서 홀수만 쓴 수를 뺀다.`,
-            o >= r
-              ? `모든 수는 $${pEq(n, r)}$개이고 홀수만 쓴 수는 $${pEq(o, r)}$개이므로 구하는 수의 개수는 $${P(n, r)}-${P(o, r)}=${v}$이다.`
-              : `홀수가 $${o}$개뿐이어서 홀수만 쓴 $${r}$자리 수는 없으므로 구하는 수의 개수는 모든 수의 개수 $${pEq(n, r)}$이다.`,
+            `각 자리의 숫자의 곱이 짝수인 것은 짝수가 적어도 하나 쓰인 것이다. 일의 자리는 홀수이므로 그 짝수는 나머지 $${r - 1}$자리에 있어야 한다.`,
+            `일의 자리에 홀수를 놓는 경우는 $${o}$가지이다. 나머지 $${r - 1}$자리에 남은 $${n - 1}$장을 늘어놓는 $${pEq(n - 1, r - 1)}$가지 가운데 ${o - 1 >= r - 1 ? `홀수만 쓴 것은 남은 홀수 $${o - 1}$장으로 늘어놓은 $${pEq(o - 1, r - 1)}$가지이므로, 짝수가 적어도 하나 쓰인 것은 $${P(n - 1, r - 1)}-${P(o - 1, r - 1)}=${v / o}$가지이다.` : `홀수만 쓴 것은 남은 홀수가 $${o - 1}$장뿐이어서 없으므로, $${v / o}$가지 모두 짝수가 쓰인다.`}`,
+            `따라서 구하는 수의 개수는 $${o}\\times ${v / o}=${v}$이다.`,
           ]
         : form === 1
           ? (() => {
@@ -858,9 +915,9 @@ const parityDigits = spec({
           : [
               head,
               `이웃한 두 자리의 홀짝이 언제나 다르면 홀수와 짝수가 번갈아 놓이므로 맨 앞자리가 홀수인지 짝수인지로 경우를 나눈다.`,
-              `맨 앞자리가 홀수이면 홀수 $${hi}$개를 홀수가 올 자리에, 짝수 $${lo}$개를 짝수가 올 자리에 늘어놓으므로 $${P0(o, hi)}\\times ${P0(e, lo)}=${oddFirst}$개이다.`,
+              `맨 앞자리가 홀수이면 홀수가 올 $${hi}$자리에 홀수 $${o}$개 가운데 $${hi}$개를 늘어놓는 $${pEq(o, hi)}$가지, 짝수가 올 $${lo}$자리에 짝수 $${e}$개 가운데 $${lo}$개를 늘어놓는 $${pEq(e, lo)}$가지이므로 $${P0(o, hi)}\\times ${P0(e, lo)}=${oddFirst}$개이다.`,
               evenFirst > 0
-                ? `맨 앞자리가 짝수이면 같은 방법으로 $${P0(e, hi)}\\times ${P0(o, lo)}=${evenFirst}$개이다.`
+                ? `맨 앞자리가 짝수이면 짝수가 올 $${hi}$자리에 짝수를 늘어놓는 $${pEq(e, hi)}$가지, 홀수가 올 $${lo}$자리에 홀수를 늘어놓는 $${pEq(o, lo)}$가지이므로 $${P0(e, hi)}\\times ${P0(o, lo)}=${evenFirst}$개이다.`
                 : `맨 앞자리가 짝수이면 짝수 $${hi}$개가 필요한데 짝수가 $${e}$개뿐이므로 이런 수는 없다.`,
               `따라서 구하는 수의 개수는 $${sumT([oddFirst, evenFirst])}$이다.`,
             ];
@@ -873,7 +930,7 @@ const parityDigits = spec({
     const ok = [
       (d: readonly number[]) => d.every((x, i) => i === 0 || (x + d[i - 1]) % 2 === 1),
       (d: readonly number[]) => d.every((x, i) => i === 0 || x % 2 === 1 || d[i - 1] % 2 === 1),
-      (d: readonly number[]) => d.some((x) => x % 2 === 0),
+      (d: readonly number[]) => d.some((x) => x % 2 === 0) && d[R - 1] % 2 === 1,
     ][form];
     return res(count(lines(range(1, N), R), ok));
   },
@@ -883,14 +940,16 @@ const parityDigits = spec({
 
 const BOOK_HEAD = "서로 다른 국어책 $@$권, 수학책 $@$권, 영어책 $@$권을 책꽂이에 한 줄로 꽂을 때,";
 const BOOK_FORMS = [
-  `${BOOK_HEAD} 같은 과목의 책끼리 모두 이웃하도록 꽂는 경우의 수를 구하고, 그 과정을 서술하시오.`,
+  // 검토(HC10302 99): 세 묶음의 차례와 묶음 안의 차례를 곱할 뿐이라 공개 58(쌍둥이 3쌍)과 판단이 같다. 묶음의 자리에
+  // 조건을 더했다.
+  `${BOOK_HEAD} 같은 과목의 책끼리 모두 이웃하고 책꽂이의 맨 왼쪽 또는 맨 오른쪽에 수학책을 꽂는 경우의 수를 구하고, 그 과정을 서술하시오.`,
   `${BOOK_HEAD} 국어책끼리는 모두 이웃하고 수학책끼리는 어느 두 권도 이웃하지 않도록 꽂는 경우의 수를 구하고, 그 과정을 서술하시오.`,
   `${BOOK_HEAD} 국어책끼리, 수학책끼리 저마다 모두 이웃하고 국어책과 수학책은 이웃하지 않도록 꽂는 경우의 수를 구하고, 그 과정을 서술하시오.`,
 ] as const;
-const BOOK_BRANCH = ["과목마다 이웃", "국어는 이웃, 수학은 떨어짐", "두 묶음이 떨어짐"] as const;
+const BOOK_BRANCH = ["과목마다 이웃하고 수학책이 끝", "국어는 이웃, 수학은 떨어짐", "두 묶음이 떨어짐"] as const;
 const bookValue = (form: number, a: number, b: number, c: number) =>
   [
-    6 * fact(a) * fact(b) * fact(c),
+    4 * fact(a) * fact(b) * fact(c),
     fact(c + 1) * fact(a) * P0(c + 2, b),
     c * fact(c + 1) * fact(a) * fact(b),
   ][form];
@@ -906,21 +965,23 @@ function makeBooks(form: number, a: number, b: number, c: number): HighCase {
       slots: [a, b, c],
       answer: `$${v}$`,
       steps: twoRows(
-        `과목마다 책을 한 묶음으로 보고, 묶음을 꽂는 경우와 묶음 안에서 책을 꽂는 경우를 곱한다.`,
+        `과목마다 책을 한 묶음으로 보고, 묶음을 꽂는 경우와 묶음 안에서 책을 꽂는 경우를 곱한다. 맨 왼쪽 또는 맨 오른쪽에 수학책이 있으려면 수학책 묶음이 양 끝 가운데 한 곳에 와야 한다.`,
         row(
-          `국어책, 수학책, 영어책을 저마다 한 묶음으로 보면 세 묶음을 한 줄로 꽂는 경우는 $${factEq(3)}$가지이다.`,
-          `과목마다 묶음으로 보았으나 묶음을 늘어놓는 경우를 세지 못했다.`,
-          [`묶음 셋의 자리를 첫째부터 차례로 정하면 첫째 $3$가지, 둘째 $2$가지, 셋째 $1$가지이므로 $6$가지이다.`, 6],
-          [`묶음끼리의 차례를 생각하지 않고 $1$가지로 보았다.`, 1],
-          6,
+          `수학책 묶음은 맨 왼쪽 또는 맨 오른쪽의 $2$가지이고, 남은 두 자리에 국어책 묶음과 영어책 묶음을 꽂는 경우는 $${factEq(2)}$가지이므로 세 묶음을 꽂는 경우는 $2\\times 2=4$가지이다.`,
+          `과목마다 묶음으로 보았으나 수학책 묶음의 자리의 조건을 반영해 묶음을 꽂는 경우를 바르게 세지 못했다.`,
+          [`세 묶음을 꽂는 $${factEq(3)}$가지에서 수학책 묶음이 가운데에 오는 $${factEq(2)}$가지를 빼면 $6-2=4$가지이다.`, 4],
+          [`수학책의 자리의 조건을 쓰지 않아 세 묶음을 꽂는 경우를 $${factEq(3)}$가지로 셌다.`, 6],
+          4,
+          6 * fa * fb * fc,
         ),
         `묶음 안에서 책의 차례는 국어책 $${factEq(a)}$가지, 수학책 $${factEq(b)}$가지, 영어책 $${factEq(c)}$가지이다.`,
         row(
-          `곱의 법칙에 의하여 $6\\times ${fa}\\times ${fb}\\times ${fc}=${v}$이다.`,
+          `묶음 안의 차례는 국어책 $${fa}$가지, 수학책 $${fb}$가지, 영어책 $${fc}$가지이므로 곱의 법칙에 의하여 $4\\times ${fa}\\times ${fb}\\times ${fc}=${v}$이다.`,
           `묶음 안의 차례를 구했으나 묶음을 늘어놓는 경우와 곱하지 못했다.`,
-          [`묶음 안의 차례 $${fa}\\times ${fb}\\times ${fc}=${fa * fb * fc}$가지마다 묶음을 꽂는 $6$가지가 있으므로 $${fa * fb * fc}\\times 6=${v}$이다.`, v],
-          [`국어책 묶음 안의 차례만 곱해 $6\\times ${fa}=${6 * fa}$로 구했다.`, 6 * fa],
+          [`묶음 안의 차례 $${fa}\\times ${fb}\\times ${fc}=${fa * fb * fc}$가지마다 묶음을 꽂는 $4$가지가 있으므로 $${fa * fb * fc}\\times 4=${v}$이다.`, v],
+          [`국어책 묶음 안의 차례만 곱해 $4\\times ${fa}=${4 * fa}$로 구했다.`, 4 * fa],
           v,
+          4 * fa,
         ),
         last,
       ),
@@ -941,6 +1002,7 @@ function makeBooks(form: number, a: number, b: number, c: number): HighCase {
           [`국어책 묶음 안의 차례 $${fa}$가지마다 묶음과 영어책을 꽂는 $${fact(c + 1)}$가지가 있으므로 $${fa}\\times ${fact(c + 1)}=${X}$가지이다.`, X],
           [`국어책 묶음 안의 차례를 빠뜨려 $${factEq(c + 1)}$가지로 셌다.`, fact(c + 1)],
           X,
+          fact(c + 1) * Pm,
         ),
         `수학책끼리 이웃하지 않으려면 수학책은 앞에서 꽂은 $${c + 1}$개의 사이와 양 끝, 모두 $${c + 2}$곳 가운데 서로 다른 곳에 한 권씩 꽂아야 한다.`,
         row(
@@ -949,6 +1011,7 @@ function makeBooks(form: number, a: number, b: number, c: number): HighCase {
           [`수학책을 한 권씩 차례로 꽂으면 꽂을 곳이 $${fallT(c + 2, b)}=${Pm}$가지이므로 $${X}\\times ${Pm}=${v}$이다.`, v],
           [`양 끝 가운데 한쪽을 빠뜨려 $${c + 1}$곳에 꽂는다고 보아 $${X}\\times ${P(c + 1, b)}=${X * P(c + 1, b)}$로 구했다.`, X * P(c + 1, b)],
           v,
+          X * P(c + 1, b),
         ),
         last,
       ),
@@ -966,19 +1029,23 @@ function makeBooks(form: number, a: number, b: number, c: number): HighCase {
         `두 묶음과 영어책 $${c}$권, 모두 $${c + 2}$개를 꽂는 $${factEq(c + 2)}$가지에서 두 묶음이 이웃하는 경우를 뺀다. 두 묶음이 이웃하는 경우는 두 묶음을 다시 묶어 $${c + 1}$개를 꽂고 두 묶음의 차례 $2$가지를 곱한 $2\\times ${fact(c + 1)}=${2 * fact(c + 1)}$가지이므로 $${fact(c + 2)}-${2 * fact(c + 1)}=${Y}$가지이다.`,
         `두 묶음이 이웃하는 경우를 빼야 함을 밝혔으나 그 수를 바르게 세지 못했다.`,
         [
-          `영어책 $${c}$권을 먼저 꽂는 $${factEq(c)}$가지마다 그 사이와 양 끝 $${c + 1}$곳 가운데 서로 다른 두 곳에 두 묶음을 차례로 꽂는 $${pEq(c + 1, 2)}$가지가 있으므로 $${fc}\\times ${P(c + 1, 2)}=${Y}$가지이다.`,
+          c === 1
+            ? `영어책 $1$권을 먼저 꽂고 그 양옆 $2$곳에 두 묶음을 차례로 꽂는 $${pEq(2, 2)}$가지로 세어도 $${Y}$가지이다.`
+            : `영어책 $${c}$권을 먼저 꽂는 $${factEq(c)}$가지마다 그 사이와 양 끝 $${c + 1}$곳 가운데 서로 다른 두 곳에 두 묶음을 차례로 꽂는 $${pEq(c + 1, 2)}$가지가 있으므로 $${fc}\\times ${P(c + 1, 2)}=${Y}$가지이다.`,
           Y,
         ],
         [`두 묶음이 이웃하는 경우의 차례를 빠뜨려 $${fact(c + 2)}-${fact(c + 1)}=${fact(c + 2) - fact(c + 1)}$가지로 셌다.`, fact(c + 2) - fact(c + 1)],
         Y,
+        (fact(c + 2) - fact(c + 1)) * fa * fb,
       ),
       `묶음 안에서 국어책의 차례는 $${factEq(a)}$가지, 수학책의 차례는 $${factEq(b)}$가지이다.`,
       row(
-        `곱의 법칙에 의하여 $${Y}\\times ${fa}\\times ${fb}=${v}$이다.`,
+        `묶음 안의 차례는 국어책 $${fa}$가지, 수학책 $${fb}$가지이므로 곱의 법칙에 의하여 $${Y}\\times ${fa}\\times ${fb}=${v}$이다.`,
         `묶음 안의 차례를 구했으나 묶음을 꽂는 경우와 곱하지 못했다.`,
         [`묶음 안의 차례 $${fa}\\times ${fb}=${fa * fb}$가지마다 묶음과 영어책을 꽂는 $${Y}$가지가 있으므로 $${fa * fb}\\times ${Y}=${v}$이다.`, v],
         [`국어책 묶음 안의 차례만 곱해 $${Y}\\times ${fa}=${Y * fa}$로 구했다.`, Y * fa],
         v,
+        Y * fa,
       ),
       last,
     ),
@@ -1011,7 +1078,7 @@ const threeSubjects = spec({
       form === 0 ? `0:${[a, b, c].sort().join(",")}` : `${form},${a},${b},${c}`,
       `v:${bookValue(form, a, b, c)}`,
     ],
-    audit: (form, a, b, c) => rowFault(tryMake(() => makeBooks(form, a, b, c))),
+    audit: (form, a, b, c) => rubricFault(tryMake(() => makeBooks(form, a, b, c))),
     count: 5,
   },
   make: (form: number, a: number, b: number, c: number) => makeBooks(form, a, b, c),
@@ -1028,7 +1095,8 @@ const threeSubjects = spec({
     const touch = (p: readonly number[], s: string, t: string) =>
       p.some((x, i) => i > 0 && [subject(x), subject(p[i - 1])].sort().join() === [s, t].sort().join());
     const ok = [
-      (p: readonly number[]) => together(p, "K") && together(p, "M") && together(p, "E"),
+      (p: readonly number[]) =>
+        together(p, "K") && together(p, "M") && together(p, "E") && (subject(p[0]) === "M" || subject(p[N - 1]) === "M"),
       (p: readonly number[]) => together(p, "K") && !touch(p, "M", "M"),
       (p: readonly number[]) => together(p, "K") && together(p, "M") && !touch(p, "K", "M"),
     ][form];
@@ -1199,16 +1267,17 @@ const SUM_HEAD =
 const SUM_FORMS = [
   `${SUM_HEAD} 각 자리의 숫자의 합이 짝수인 수의 개수를 구하시오.`,
   `${SUM_HEAD} 각 자리의 숫자의 합이 홀수인 수의 개수를 구하시오.`,
-  `${SUM_HEAD} 백의 자리의 숫자와 일의 자리의 숫자의 합이 짝수인 수의 개수를 구하시오.`,
+  // 검토(HC10302 123): 양 끝만 보면 곱 한 줄이다. 세 숫자의 합의 조건을 더해 양 끝의 홀짝으로 경우를 나누게 했다.
+  `${SUM_HEAD} 백의 자리의 숫자와 일의 자리의 숫자의 합은 짝수이고, 각 자리의 숫자의 합은 홀수인 수의 개수를 구하시오.`,
 ] as const;
-const SUM_BRANCH = ["합이 짝수", "합이 홀수", "양 끝의 합이 짝수"] as const;
+const SUM_BRANCH = ["합이 짝수", "합이 홀수", "양 끝의 합은 짝수, 세 수의 합은 홀수"] as const;
 const sumValue = (form: number, n: number) => {
   const o = Math.ceil(n / 2);
   const e = Math.floor(n / 2);
   return [
     P0(e, 3) + 3 * e * P0(o, 2),
     P0(o, 3) + 3 * o * P0(e, 2),
-    (P0(o, 2) + P0(e, 2)) * (n - 2),
+    P0(o, 2) * (o - 2) + P0(e, 2) * o,
   ][form];
 };
 
@@ -1227,7 +1296,7 @@ const digitSumParity = spec({
   more: {
     domain: "카드 n은 5~9. 발문 틀 셋",
     when: "홀수와 짝수가 둘 이상씩 있다.",
-    branch: "합이 짝수 / 합이 홀수 / 양 끝의 합이 짝수",
+    branch: "합이 짝수 / 합이 홀수 / 양 끝의 합은 짝수, 세 수의 합은 홀수",
     load: "카드 아홉 장 이하",
     each: () => spread(grid([0, 1, 2], span(5, 9)), "digit-sum-parity-three-digits"),
     // 합이 짝수인 것과 홀수인 것은 같은 수로 조건만 맞바꾼 것이다.
@@ -1248,9 +1317,10 @@ const digitSumParity = spec({
         answer: `$${v}$`,
         steps: [
           head,
-          `두 수의 합이 짝수이려면 두 수가 모두 홀수이거나 모두 짝수여야 하므로, 백의 자리와 일의 자리에 홀수를 늘어놓는 $${pEq(o, 2)}$가지와 짝수를 늘어놓는 $${pEq(e, 2)}$가지가 있다.`,
-          `십의 자리에는 남은 $${n - 2}$개 가운데 하나가 온다.`,
-          `따라서 구하는 수의 개수는 $(${x}+${y})\\times ${n - 2}=${v}$이다.`,
+          `백의 자리와 일의 자리의 숫자의 합이 짝수이려면 두 숫자가 모두 홀수이거나 모두 짝수여야 한다. 이때 두 숫자의 합이 짝수이므로 세 숫자의 합이 홀수이려면 십의 자리의 숫자가 홀수여야 한다.`,
+          `백의 자리와 일의 자리가 모두 홀수이면 그 두 자리에 홀수를 늘어놓는 $${pEq(o, 2)}$가지, 십의 자리에는 남은 홀수 $${o - 2}$개 가운데 하나가 와 $${o - 2}$가지이므로 $${x}\\times ${o - 2}=${x * (o - 2)}$개이다.`,
+          `백의 자리와 일의 자리가 모두 짝수이면 그 두 자리에 짝수를 늘어놓는 $${pEq(e, 2)}$가지, 십의 자리에는 홀수 $${o}$개 가운데 하나가 와 $${o}$가지이므로 $${y}\\times ${o}=${y * o}$개이다.`,
+          `두 경우는 겹치지 않으므로 구하는 수의 개수는 $${x * (o - 2)}+${y * o}=${v}$이다.`,
         ],
       };
     }
@@ -1283,7 +1353,7 @@ const digitSumParity = spec({
     const ok = [
       (d: readonly number[]) => (d[0] + d[1] + d[2]) % 2 === 0,
       (d: readonly number[]) => (d[0] + d[1] + d[2]) % 2 === 1,
-      (d: readonly number[]) => (d[0] + d[2]) % 2 === 0,
+      (d: readonly number[]) => (d[0] + d[2]) % 2 === 0 && (d[0] + d[1] + d[2]) % 2 === 1,
     ][form];
     return res(count(lines(range(1, N), 3), ok));
   },
@@ -1291,24 +1361,32 @@ const digitSumParity = spec({
 
 /* ── 심화중 서술형: 부부가 이웃하는 줄 ───────────────────────────────── */
 
+// 검토(HC10302 134 ~ 136): «번갈아» · «양 끝이 남자»만으로는 묶음의 차례에 수 하나를 곱하면 끝난다. 묶음의 자리에도
+// 조건을 하나씩 더했다.
 const COUPLE_FORMS = [
-  "부부 $@$쌍이 한 줄로 설 때, 부부끼리는 서로 이웃하고 남자와 여자가 번갈아 서는 경우의 수를 구하고, 그 과정을 서술하시오.",
-  "부부 $@$쌍이 한 줄로 설 때, 부부끼리는 서로 이웃하고 양 끝에 모두 남자가 서는 경우의 수를 구하고, 그 과정을 서술하시오.",
+  "부부 $@$쌍이 한 줄로 설 때, 부부끼리는 서로 이웃하고 남자와 여자가 번갈아 서며 정해진 두 부부 A, B는 서로 이웃하지 않는 경우의 수를 구하고, 그 과정을 서술하시오.",
+  "부부 $@$쌍이 한 줄로 설 때, 부부끼리는 서로 이웃하고 양 끝에 모두 남자가 서며 정해진 부부 A는 양 끝에 서지 않는 경우의 수를 구하고, 그 과정을 서술하시오.",
   "부부 $@$쌍이 한 줄로 설 때, 부부끼리는 서로 이웃하고 정해진 두 부부 A, B는 서로 이웃하지 않는 경우의 수를 구하고, 그 과정을 서술하시오.",
   "부부 $@$쌍이 한 줄로 설 때, 부부끼리는 서로 이웃하고 남자끼리는 이웃하지 않는 경우의 수를 구하고, 그 과정을 서술하시오.",
 ] as const;
-const COUPLE_BRANCH = ["남녀가 번갈아", "양 끝이 남자", "두 부부가 떨어짐", "남자끼리 떨어짐"] as const;
-const coupleValue = (form: number, k: number) =>
-  [2 * fact(k), fact(k) * 2 ** (k - 2), (fact(k) - 2 * fact(k - 1)) * 2 ** k, (k + 1) * fact(k)][form];
+const COUPLE_BRANCH = ["번갈아 서고 두 부부가 떨어짐", "양 끝이 남자이고 A는 가운데", "두 부부가 떨어짐", "남자끼리 떨어짐"] as const;
+/** 묶음 안의 차례의 수(묶음의 차례와 따로 정해진다) */
+const coupleInner = (form: number, k: number) => [2, 2 ** (k - 2), 2 ** k, k + 1][form];
+/** 묶음을 세우는 경우의 수 */
+const coupleBlocks = (form: number, k: number) =>
+  form === 1 ? (k - 2) * fact(k - 1) : form === 3 ? fact(k) : fact(k) - 2 * fact(k - 1);
+const coupleValue = (form: number, k: number) => coupleBlocks(form, k) * coupleInner(form, k);
 
 function makeCouples(form: number, k: number): HighCase {
   const fk = fact(k);
   const v = coupleValue(form, k);
-  const X = form === 2 ? fk - 2 * fact(k - 1) : fk;
+  const X = coupleBlocks(form, k);
+  const I = coupleInner(form, k);
+  // 검토(HC10302 133 ~ 136): 기준 1의 흔한 오류는 다음 기준으로 이어져야 한다 — «묶음끼리의 차례를 1가지로 봄» 등.
   const blocks =
-    form === 2
+    form === 0 || form === 2
       ? row(
-          `$${k}$개의 묶음을 세우는 $${factEq(k)}$가지에서 A, B 부부의 묶음이 이웃하는 $2\\times ${fact(k - 1)}=${2 * fact(k - 1)}$가지를 빼면 $${fk}-${2 * fact(k - 1)}=${X}$가지이다.`,
+          `$${k}$개의 묶음을 세우는 $${factEq(k)}$가지에서 A, B 부부의 묶음이 이웃하는 경우를 뺀다. 두 묶음을 다시 하나로 보아 $${k - 1}$개를 세우는 $${factEq(k - 1)}$가지에 두 묶음의 차례 $2$가지를 곱한 $2\\times ${fact(k - 1)}=${2 * fact(k - 1)}$가지를 빼면 $${fk}-${2 * fact(k - 1)}=${X}$가지이다.`,
           `묶음을 세우는 경우에서 A, B 부부가 이웃하는 경우를 빼야 함을 밝혔으나 그 수를 바르게 세지 못했다.`,
           [
             `A, B를 뺀 $${k - 2}$개의 묶음을 먼저 세우는 $${factEq(k - 2)}$가지마다 그 사이와 양 끝 $${k - 1}$곳 가운데 서로 다른 두 곳에 A, B의 묶음을 차례로 세우는 $${pEq(k - 1, 2)}$가지가 있으므로 $${fact(k - 2)}\\times ${P(k - 1, 2)}=${X}$가지이다.`,
@@ -1316,36 +1394,49 @@ function makeCouples(form: number, k: number): HighCase {
           ],
           [`A, B 부부의 묶음이 이웃하는 경우의 차례를 빠뜨려 $${fk}-${fact(k - 1)}=${fk - fact(k - 1)}$가지로 셌다.`, fk - fact(k - 1)],
           X,
+          (fk - fact(k - 1)) * I,
         )
-      : row(
-          `$${k}$개의 묶음을 한 줄로 세우는 경우는 $${factEq(k)}$가지이다.`,
-          `부부를 묶음으로 보았으나 묶음을 늘어놓는 경우를 바르게 세지 못했다.`,
-          [`묶음이 설 자리를 앞에서부터 차례로 정하면 $${fallT(k, k)}=${fk}$가지이다.`, fk],
-          [`부부끼리 이웃하는 조건을 쓰지 않고 $${2 * k}$명을 모두 세워 $${factEq(2 * k)}$가지로 셌다.`, fact(2 * k)],
-          fk,
-        );
+      : form === 1
+        ? row(
+            `A 부부의 묶음은 양 끝을 뺀 $${k - 2}$자리 가운데 하나에 서고, 나머지 $${k - 1}$개의 묶음을 남은 자리에 세우는 $${factEq(k - 1)}$가지이므로 $${k - 2}\\times ${fact(k - 1)}=${X}$가지이다.`,
+            `A 부부의 묶음의 자리를 정했으나 나머지 묶음을 세우는 경우를 바르게 세지 못했다.`,
+            [`$${k}$개의 묶음을 세우는 $${factEq(k)}$가지에서 A 부부의 묶음이 양 끝에 서는 $2\\times ${fact(k - 1)}=${2 * fact(k - 1)}$가지를 빼면 $${fk}-${2 * fact(k - 1)}=${X}$가지이다.`, X],
+            [`A 부부의 조건을 쓰지 않아 묶음을 세우는 경우를 $${factEq(k)}$가지로 셌다.`, fk],
+            X,
+            fk * I,
+          )
+        : row(
+            `$${k}$개의 묶음을 한 줄로 세우는 경우는 $${factEq(k)}$가지이다.`,
+            `부부를 묶음으로 보았으나 묶음을 늘어놓는 경우를 바르게 세지 못했다.`,
+            [`묶음이 설 자리를 앞에서부터 차례로 정하면 $${fallT(k, k)}=${fk}$가지이다.`, fk],
+            [`묶음끼리의 차례를 생각하지 않고 묶음을 세우는 경우를 $1$가지로 보았다.`, 1],
+            fk,
+            I,
+          );
   const middle = [
     `남자와 여자가 번갈아 서려면 이웃한 두 묶음 사이에서도 남자와 여자가 만나야 한다.`,
-    `양 끝에 서는 사람은 맨 앞 묶음의 앞사람과 맨 뒤 묶음의 뒷사람이다.`,
+    `양 끝에 서는 사람은 맨 앞 묶음의 앞사람과 맨 뒤 묶음의 뒷사람이고, A 부부의 묶음은 양 끝에 오지 않으므로 그 차례에는 조건이 없다.`,
     `묶음마다 남편과 아내의 차례는 $2$가지씩이다.`,
     `남자끼리 이웃하는 것은 아내가 앞인 묶음 바로 뒤에 남편이 앞인 묶음이 올 때뿐이다.`,
   ][form];
   const inner = [
     () =>
       row(
-        `모든 묶음이 남편이 앞이거나 모든 묶음이 아내가 앞이어야 하므로 묶음 안의 차례는 $2$가지이고, 곱의 법칙에 의하여 $${fk}\\times 2=${v}$이다.`,
+        `모든 묶음이 남편이 앞이거나 모든 묶음이 아내가 앞이어야 하므로 묶음 안의 차례는 $2$가지이고, 곱의 법칙에 의하여 $${X}\\times 2=${v}$이다.`,
         `묶음 안의 차례를 생각했으나 번갈아 서는 조건에 맞는 것만 고르지 못했다.`,
-        [`맨 앞 묶음의 차례 $2$가지를 정하면 나머지 묶음의 차례는 하나로 정해지므로 $2\\times ${fk}=${v}$이다.`, v],
-        [`묶음마다 차례 $2$가지를 모두 곱해 $${fk}\\times ${2 ** k}=${fk * 2 ** k}$로 구했다.`, fk * 2 ** k],
+        [`맨 앞 묶음의 차례 $2$가지를 정하면 나머지 묶음의 차례는 하나로 정해지므로 $2\\times ${X}=${v}$이다.`, v],
+        [`묶음마다 차례 $2$가지를 모두 곱해 $${X}\\times ${2 ** k}=${X * 2 ** k}$로 구했다.`, X * 2 ** k],
         v,
+        X * 2 ** k,
       ),
     () =>
       row(
-        `맨 앞 묶음은 남편이 앞, 맨 뒤 묶음은 남편이 뒤로 정해지고, 가운데 $${k - 2}$개의 묶음은 차례가 $2$가지씩이므로 $${prodT(Array(k - 2).fill(2))}$가지이다. 곱의 법칙에 의하여 $${fk}\\times ${2 ** (k - 2)}=${v}$이다.`,
+        `맨 앞 묶음은 남편이 앞, 맨 뒤 묶음은 남편이 뒤로 정해지고, 가운데 $${k - 2}$개의 묶음은 차례가 $2$가지씩이므로 $${prodT(Array(k - 2).fill(2))}$가지이다. 곱의 법칙에 의하여 $${X}\\times ${2 ** (k - 2)}=${v}$이다.`,
         `양 끝 묶음의 차례가 정해짐을 밝혔으나 가운데 묶음의 차례를 바르게 곱하지 못했다.`,
-        [`가운데 묶음의 차례를 먼저 정하면 $${2 ** (k - 2)}$가지이고 그때마다 묶음을 세우는 $${fk}$가지가 있으므로 $${2 ** (k - 2)}\\times ${fk}=${v}$이다.`, v],
-        [`양 끝 묶음의 차례도 $2$가지씩 곱해 $${fk}\\times ${2 ** k}=${fk * 2 ** k}$로 구했다.`, fk * 2 ** k],
+        [`가운데 묶음의 차례를 먼저 정하면 $${2 ** (k - 2)}$가지이고 그때마다 묶음을 세우는 $${X}$가지가 있으므로 $${2 ** (k - 2)}\\times ${X}=${v}$이다.`, v],
+        [`양 끝 묶음의 차례도 $2$가지씩 곱해 $${X}\\times ${2 ** k}=${X * 2 ** k}$로 구했다.`, X * 2 ** k],
         v,
+        X * 2 ** k,
       ),
     () =>
       row(
@@ -1354,6 +1445,7 @@ function makeCouples(form: number, k: number): HighCase {
         [`묶음 안의 차례 $${2 ** k}$가지마다 묶음을 세우는 $${X}$가지가 있으므로 $${2 ** k}\\times ${X}=${v}$이다.`, v],
         [`A, B 부부의 차례만 곱해 $${X}\\times 4=${4 * X}$로 구했다.`, 4 * X],
         v,
+        4 * X,
       ),
     () =>
       row(
@@ -1362,6 +1454,7 @@ function makeCouples(form: number, k: number): HighCase {
         [`남편이 앞인 묶음의 수를 $0$부터 $${k}$까지 하나씩 정하면 묶음 안의 차례가 하나씩 정해지므로 $${k + 1}\\times ${fk}=${v}$이다.`, v],
         [`모든 묶음이 같은 차례인 경우만 세어 $${fk}\\times 2=${2 * fk}$로 구했다.`, 2 * fk],
         v,
+        2 * fk,
       ),
   ][form]();
   return {
@@ -1394,11 +1487,13 @@ const couples = spec({
   more: {
     domain: "부부 k는 3~4쌍. 발문 틀 넷",
     when: "k가 3 이상이어야 가운데 묶음과 A, B 밖의 묶음이 있다.",
-    branch: "남녀가 번갈아 / 양 끝이 남자 / 두 부부가 떨어짐 / 남자끼리 떨어짐",
+    branch: "번갈아 서고 두 부부가 떨어짐 / 양 끝이 남자이고 A는 가운데 / 두 부부가 떨어짐 / 남자끼리 떨어짐",
     load: "여덟 명 이하",
     each: () => spread(grid([0, 1, 2, 3], span(3, 4)), "couples-standing-together"),
+    // 부부 셋이면 조건 둘을 겹친 틀은 A의 자리 · 남은 묶음이 하나씩뿐이라 답이 한 자리 수로 떨어진다.
+    test: (form, k) => form < 2 && k < 4 && "부부 셋에서 조건 둘",
     twin: (form, k) => [`${form},${k}`, `v:${coupleValue(form, k)}`],
-    audit: (form, k) => rowFault(tryMake(() => makeCouples(form, k))),
+    audit: (form, k) => rubricFault(tryMake(() => makeCouples(form, k))),
     count: 5,
   },
   make: (form: number, k: number) => makeCouples(form, k),
@@ -1411,8 +1506,10 @@ const couples = spec({
     const paired = (p: readonly number[]) => range(0, K - 1).every((i) => next(p, 2 * i, 2 * i + 1));
     const N = 2 * K;
     const ok = [
-      (p: readonly number[]) => p.every((x, i) => i === 0 || man(x) !== man(p[i - 1])),
-      (p: readonly number[]) => man(p[0]) && man(p[N - 1]),
+      (p: readonly number[]) =>
+        p.every((x, i) => i === 0 || man(x) !== man(p[i - 1])) &&
+        p.every((x, i) => i === 0 || [couple(x), couple(p[i - 1])].sort().join() !== "0,1"),
+      (p: readonly number[]) => man(p[0]) && man(p[N - 1]) && couple(p[0]) !== 0 && couple(p[N - 1]) !== 0,
       (p: readonly number[]) =>
         p.every((x, i) => i === 0 || [couple(x), couple(p[i - 1])].sort().join() !== "0,1"),
       (p: readonly number[]) => p.every((x, i) => i === 0 || !(man(x) && man(p[i - 1]))),
@@ -1430,9 +1527,10 @@ const BENCH_HEAD =
 const BENCH_FORMS = [
   `${BENCH_HEAD} 학생 A와 B는 같은 의자에 앉고 학생 C와 D는 같은 의자에 앉지 않는 경우의 수는?`,
   `${BENCH_HEAD} 학생 A와 B도, 학생 C와 D도 같은 의자에 앉지 않는 경우의 수는?`,
-  `${BENCH_HEAD} 세 학생 A, B, C가 모두 다른 의자에 앉는 경우의 수는?`,
+  // 검토(HC10302 147): 차례로 곱하는 한 줄이었다. 맨 왼쪽 의자의 조건을 더해 «누가 앉나» 또는 여사건으로 세게 했다.
+  `${BENCH_HEAD} 세 학생 A, B, C가 모두 다른 의자에 앉고 맨 왼쪽 의자에는 세 학생 가운데 누군가가 앉는 경우의 수는?`,
 ] as const;
-const BENCH_BRANCH = ["한 쌍만 같은 의자", "두 쌍 모두 다른 의자", "세 명 모두 다른 의자"] as const;
+const BENCH_BRANCH = ["한 쌍만 같은 의자", "두 쌍 모두 다른 의자", "세 명 모두 다른 의자, 맨 왼쪽에 한 명"] as const;
 const benchParts = (k: number) => {
   const n = 2 * k;
   const S = 2 * k * fact(n - 2);
@@ -1441,15 +1539,15 @@ const benchParts = (k: number) => {
 };
 const benchValue = (form: number, k: number) => {
   const { n, S, D } = benchParts(k);
-  return [S - D, fact(n) - 2 * S + D, n * (n - 2) * (n - 4) * fact(n - 3)][form];
+  return [S - D, fact(n) - 2 * S + D, 6 * (n - 2) * (n - 4) * fact(n - 3)][form];
 };
 
 function makeBench(form: number, k: number, pick: At): HighCase {
   const { n, S, D } = benchParts(k);
   const [fn, f2, f3, f4] = [fact(n), fact(n - 2), fact(n - 3), fact(n - 4)];
   const v = benchValue(form, k);
-  const same = `A와 B가 같은 의자에 앉는 경우는 의자 $${k}$개 가운데 하나를 고르고 그 의자에서 두 사람의 차례 $2$가지를 정한 뒤 나머지 $${n - 2}$명을 앉히므로 $${k}\\times 2\\times ${f2}=${S}$가지이다.`;
-  const both = `A와 B, C와 D가 모두 같은 의자에 앉는 경우는 두 쌍이 앉을 의자를 차례로 고르는 $${k}\\times ${k - 1}=${k * (k - 1)}$가지, 의자마다 두 사람의 차례 $2\\times 2=4$가지, 나머지 $${n - 4}$명을 앉히는 $${f4}$가지이므로 $${k * (k - 1)}\\times 4\\times ${f4}=${D}$가지이다.`;
+  const same = `A와 B가 같은 의자에 앉는 경우는 의자 $${k}$개 가운데 하나를 고르고 그 의자에서 두 사람의 차례 $2$가지를 정한 뒤 나머지 $${n - 2}$명을 남은 자리에 앉히는 $${factEq(n - 2)}$가지를 곱하므로 $${k}\\times 2\\times ${f2}=${S}$가지이다.`;
+  const both = `A와 B, C와 D가 모두 같은 의자에 앉는 경우는 두 쌍이 앉을 의자를 차례로 고르는 $${k}\\times ${k - 1}=${k * (k - 1)}$가지, 의자마다 두 사람의 차례 $2\\times 2=4$가지, 나머지 $${n - 4}$명을 앉히는 $${factEq(n - 4)}$가지이므로 $${k * (k - 1)}\\times 4\\times ${f4}=${D}$가지이다.`;
   const steps = [
     [same, both, `따라서 구하는 경우의 수는 $${S}-${D}=${v}$이다.`],
     [
@@ -1458,9 +1556,10 @@ function makeBench(form: number, k: number, pick: At): HighCase {
       `두 쌍이 모두 같은 의자에 앉는 경우는 두 번 빠지므로 한 번 더하면 구하는 경우의 수는 $${fn}-${S}-${S}+${D}=${v}$이다.`,
     ],
     [
-      `A는 $${n}$자리 가운데 어디에나 앉을 수 있고, B는 A의 의자를 뺀 $${n - 2}$자리, C는 A, B의 의자를 뺀 $${n - 4}$자리에 앉을 수 있다.`,
-      `나머지 $${n - 3}$명을 남은 자리에 앉히는 경우는 $${factEq(n - 3)}$가지이다.`,
-      `따라서 구하는 경우의 수는 $${n}\\times ${n - 2}\\times ${n - 4}\\times ${f3}=${v}$이다.`,
+      `세 사람이 모두 다른 의자에 앉으므로 맨 왼쪽 의자에는 A, B, C 가운데 꼭 한 명이 앉는다. 그 한 명을 고르는 경우는 $3$가지이고, 맨 왼쪽 의자의 두 자리 가운데 한 곳에 앉는 경우는 $2$가지이다.`,
+      `남은 두 사람 가운데 한 명은 맨 왼쪽 의자를 뺀 $${n - 2}$자리, 다른 한 명은 맨 왼쪽 의자와 앞사람의 의자를 뺀 $${n - 4}$자리에 앉을 수 있고, 나머지 $${n - 3}$명을 남은 자리에 앉히는 경우는 $${factEq(n - 3)}$가지이다.`,
+      `따라서 구하는 경우의 수는 $3\\times 2\\times ${n - 2}\\times ${n - 4}\\times ${f3}=${v}$이다.`,
+      `한편 세 사람이 모두 다른 의자에 앉는 $${n}\\times ${n - 2}\\times ${n - 4}\\times ${f3}=${n * (n - 2) * (n - 4) * f3}$가지에서 맨 왼쪽 의자에 세 사람이 아무도 앉지 않는 $${n - 2}\\times ${n - 4}\\times ${n - 6}\\times ${f3}=${(n - 2) * (n - 4) * (n - 6) * f3}$가지를 빼어도 $${v}$이다.`,
     ],
   ][form];
   const k2 = 4 * k * k * f4;
@@ -1488,13 +1587,12 @@ function makeBench(form: number, k: number, pick: At): HighCase {
     ],
     [
       [fn, `조건을 쓰지 않아 $${factEq(n)}$으로 구했다.`],
-      [P(k, 3) * f3, `의자 안의 두 자리를 가르지 않아 의자를 고르는 $${P(k, 3)}$가지에 $${f3}$가지를 곱해 $${P(k, 3)}\\times ${f3}=${P(k, 3) * f3}$으로 구했다.`],
-      [n * (n - 2) * (n - 2) * f3, `C가 A의 의자만 피하면 된다고 보아 $${n}\\times ${n - 2}\\times ${n - 2}\\times ${f3}=${n * (n - 2) * (n - 2) * f3}$으로 구했다.`],
-      [S, `A와 B가 같은 의자에 앉는 경우의 수 $${S}$를 답으로 썼다.`],
-      [(n - 2) * (n - 4) * f3, `A가 앉는 경우를 빠뜨려 $${n - 2}\\times ${n - 4}\\times ${f3}=${(n - 2) * (n - 4) * f3}$으로 구했다.`],
-      [n * (n - 2) * (n - 4) * f4, `나머지 학생의 수를 $${n - 4}$명으로 잘못 세어 $${n}\\times ${n - 2}\\times ${n - 4}\\times ${f4}=${n * (n - 2) * (n - 4) * f4}$로 구했다.`],
-      [n * (n - 1) * (n - 4) * f3, `B는 A가 앉은 자리만 피하면 된다고 보아 $${n}\\times ${n - 1}\\times ${n - 4}\\times ${f3}=${n * (n - 1) * (n - 4) * f3}$으로 구했다.`],
-      [n * (n - 2) * (n - 3) * f3, `C가 앉을 수 있는 자리를 A, B의 의자 가운데 하나만 빼어 $${n - 3}$자리로 세어 $${n}\\times ${n - 2}\\times ${n - 3}\\times ${f3}=${n * (n - 2) * (n - 3) * f3}$으로 구했다.`],
+      [n * (n - 2) * (n - 4) * f3, `맨 왼쪽 의자의 조건을 쓰지 않아 $${n}\\times ${n - 2}\\times ${n - 4}\\times ${f3}=${n * (n - 2) * (n - 4) * f3}$으로 구했다.`],
+      [2 * (n - 2) * (n - 4) * f3, `맨 왼쪽 의자에 앉을 사람을 A로 정해 버려 $2\\times ${n - 2}\\times ${n - 4}\\times ${f3}=${2 * (n - 2) * (n - 4) * f3}$으로 구했다.`],
+      [3 * (n - 2) * (n - 4) * f3, `맨 왼쪽 의자의 두 자리를 가르지 않아 $3\\times ${n - 2}\\times ${n - 4}\\times ${f3}=${3 * (n - 2) * (n - 4) * f3}$으로 구했다.`],
+      [(n - 2) * (n - 4) * (n - 6) * f3, `맨 왼쪽 의자에 세 사람이 아무도 앉지 않는 경우의 수 $${(n - 2) * (n - 4) * (n - 6) * f3}$을 답으로 썼다.`],
+      [6 * (n - 2) * (n - 4) * f4, `나머지 학생의 수를 $${n - 4}$명으로 잘못 세어 $6\\times ${n - 2}\\times ${n - 4}\\times ${f4}=${6 * (n - 2) * (n - 4) * f4}$로 구했다.`],
+      [6 * (n - 2) * (n - 4) * f2, `나머지 학생의 수를 $${n - 2}$명으로 잘못 세어 $6\\times ${n - 2}\\times ${n - 4}\\times ${f2}=${6 * (n - 2) * (n - 4) * f2}$로 구했다.`],
     ],
   ][form] as [number, string][];
   return {
@@ -1522,9 +1620,11 @@ const benches = spec({
   more: {
     domain: "의자 k는 3~5개(학생 6~10명). 발문 틀 셋",
     when: "의자가 셋 이상이어야 세 명이 모두 다른 의자에 앉을 수 있다.",
-    branch: "한 쌍만 같은 의자 / 두 쌍 모두 다른 의자 / 세 명 모두 다른 의자",
+    branch: "한 쌍만 같은 의자 / 두 쌍 모두 다른 의자 / 세 명 모두 다른 의자, 맨 왼쪽에 한 명",
     load: "학생 열 명 이하",
     each: () => withAt(spread(grid([0, 1, 2], span(3, 5)), "two-seat-benches")),
+    // 의자가 셋이면 세 명이 모두 다른 의자에 앉을 때 맨 왼쪽 의자에 늘 한 명이 앉는다(조건을 안 쓴다).
+    test: (form, k) => form === 2 && k < 4 && "맨 왼쪽 의자의 조건을 안 씀",
     twin: (form, k) => [`${form},${k}`, `v:${benchValue(form, k)}`],
     count: 5,
   },
@@ -1540,7 +1640,8 @@ const benches = spec({
     const ok = [
       ([a, b, c, d]: readonly number[]) => bench(a) === bench(b) && bench(c) !== bench(d),
       ([a, b, c, d]: readonly number[]) => bench(a) !== bench(b) && bench(c) !== bench(d),
-      ([a, b, c]: readonly number[]) => new Set([bench(a), bench(b), bench(c)]).size === 3,
+      ([a, b, c]: readonly number[]) =>
+        new Set([bench(a), bench(b), bench(c)]).size === 3 && [a, b, c].some((s) => bench(s) === 0),
     ][form];
     const seats = count(lines(range(0, N - 1), named), ok);
     const rest = lines(range(1, N - named)).length;
@@ -1609,22 +1710,29 @@ const twoConditionNumbers = spec({
       `각 자리의 숫자의 합이 $3$의 배수이고 일의 자리가 홀수인 수를 센다.`,
       `$15$의 배수는 $3$의 배수이면서 $5$의 배수이므로 각 자리의 숫자의 합이 $3$의 배수이고 일의 자리가 $0$ 또는 $5$인 수이다.`,
     ][form];
-    const endName = ["짝수", "홀수", "$0$ 또는 $5$"][form];
-    /** 묶음을 만드는 수의 개수로 모아 «묶음 수×개수»의 합으로 */
-    const grouped = (list: readonly number[][]) => {
-      const m = new Map<number, number>();
-      for (const s of list) {
-        const t = endingIn(s, end);
-        if (t) m.set(t, (m.get(t) ?? 0) + 1);
-      }
-      return [...m].sort((a, b) => a[0] - b[0]);
+    // 검토(HC10302 160 ~ 164): 묶음마다 몇 개를 만드는지 적는다. 일의 자리에 놓는 숫자는 발문의 조건대로 적는다
+    // (홀수 · 15의 배수에서 «0을 놓으면»이나 «하나를 놓고»는 맞지 않는다).
+    /** 묶음마다 만드는 수의 개수(0개인 묶음은 뺀다) */
+    const listed = (list: readonly number[][]) => {
+      const made = list.map((s) => [s, endingIn(s, end)] as const).filter(([, t]) => t > 0);
+      const total = made.reduce((t, [, x]) => t + x, 0);
+      const body = made.map(([s, t]) => `${setT(s)}에서 $${t}$개`).join(", ");
+      const idle = made.length < list.length ? ` 일의 자리에 놓을 숫자가 없는 묶음은 수를 만들지 못한다.` : "";
+      need(total > 0, "수를 만드는 묶음이 없습니다.");
+      return { body, idle, sum: sumT(made.map(([, t]) => t)) };
     };
-    const expr = (g: readonly (readonly [number, number])[]) =>
-      g.map(([t, c]) => (c === 1 ? `${t}` : `${c}\\times ${t}`)).join("+");
-    const term = (g: readonly (readonly [number, number])[], total: number) =>
-      g.length === 1 && g[0][1] === 1 ? `${total}` : `${expr(g)}=${total}`;
-    const gz = grouped(withZero);
-    const gp = grouped(noZero);
+    const lz = listed(withZero);
+    const lp = listed(noZero);
+    const plainRule = [
+      `$0$이 없는 묶음은 일의 자리에 짝수인 숫자 하나를 놓고 남은 두 숫자를 $2$가지로 늘어놓으므로, 묶음마다 짝수의 개수의 $2$배만큼 수를 만든다.`,
+      `$0$이 없는 묶음은 일의 자리에 홀수인 숫자 하나를 놓고 남은 두 숫자를 $2$가지로 늘어놓으므로, 묶음마다 홀수의 개수의 $2$배만큼 수를 만든다.`,
+      `$0$이 없는 묶음은 일의 자리에 $5$를 놓고 남은 두 숫자를 $2$가지로 늘어놓으므로, $5$가 든 묶음마다 $2$개를 만든다.`,
+    ][form];
+    const zeroRule = [
+      `$0$이 든 묶음은 일의 자리에 $0$을 놓으면 남은 두 숫자를 $2$가지로 늘어놓고, $0$이 아닌 짝수를 놓으면 맨 앞자리에 $0$이 올 수 없어 $1$가지뿐이다.`,
+      `$0$이 든 묶음은 일의 자리에 홀수를 놓으면 맨 앞자리에 $0$이 올 수 없어 $1$가지뿐이다.`,
+      `$0$이 든 묶음은 일의 자리에 $0$을 놓으면 남은 두 숫자를 $2$가지로 늘어놓고, $5$를 놓으면 맨 앞자리에 $0$이 올 수 없어 $1$가지뿐이다.`,
+    ][form];
     return {
       branch: MULT_BRANCH[form],
       form,
@@ -1633,8 +1741,8 @@ const twoConditionNumbers = spec({
       steps: [
         rule,
         `합이 $3$의 배수인 서로 다른 세 숫자의 묶음은 $0$이 든 것이 ${withZero.map(setT).join(", ")}의 $${withZero.length}$개, $0$이 없는 것이 ${noZero.map(setT).join(", ")}의 $${noZero.length}$개이다.`,
-        `$0$이 없는 묶음은 일의 자리에 ${endName}인 숫자 하나를 놓고 남은 두 숫자를 $2$가지로 늘어놓으므로, 묶음마다 그런 숫자의 개수의 $2$배만큼 수를 만든다. 모두 더하면 $${term(gp, plainCount)}$개이다.`,
-        `$0$이 든 묶음은 일의 자리에 $0$을 놓으면 남은 두 숫자를 $2$가지로 늘어놓고, $0$이 아닌 숫자를 놓으면 맨 앞자리에 $0$이 올 수 없어 $1$가지뿐이다. 모두 더하면 $${term(gz, zeroCount)}$개이다.`,
+        `${plainRule} ${lp.body}를 만든다.${lp.idle} $0$이 없는 묶음으로 만드는 수는 모두 $${lp.sum}$개이다.`,
+        `${zeroRule} ${lz.body}를 만든다.${lz.idle} $0$이 든 묶음으로 만드는 수는 모두 $${lz.sum}$개이다.`,
         `따라서 구하는 수의 개수는 $${sumT([plainCount, zeroCount])}$이다.`,
       ],
     };
@@ -1659,16 +1767,23 @@ const ROLE_HEAD =
 const ROLE_NOTE = "(단, 한 학생이 두 가지 이상의 역할을 맡지 않는다.)";
 const ROLE_FORMS = [
   `${ROLE_HEAD} 남학생과 여학생이 적어도 한 명씩 뽑히는 경우의 수를 구하고, 그 과정을 서술하시오. ${ROLE_NOTE}`,
-  `${ROLE_HEAD} 회장이 남학생이면 부회장은 여학생인 경우의 수를 구하고, 그 과정을 서술하시오. ${ROLE_NOTE}`,
-  `${ROLE_HEAD} 여학생이 꼭 한 명만 뽑히는 경우의 수를 구하고, 그 과정을 서술하시오. ${ROLE_NOTE}`,
+  // 검토(HC10302 171): «회장이 남학생이면 부회장은 여학생인 경우»는 회장이 남학생인 경우만 세라는 말로도 읽혀 답이
+  // 갈린다. 거르는 경우를 바로 적는다.
+  `${ROLE_HEAD} 회장과 부회장이 모두 남학생인 경우는 없도록 뽑는 경우의 수를 구하고, 그 과정을 서술하시오. ${ROLE_NOTE}`,
+  // 검토(HC10302 170 · 173): «여학생 꼭 한 명»은 곱 한 줄이다. 여사건이 둘인 «적어도 두 명»으로 바꾸었다.
+  `${ROLE_HEAD} 여학생이 적어도 두 명 뽑히는 경우의 수를 구하고, 그 과정을 서술하시오. ${ROLE_NOTE}`,
 ] as const;
-const ROLE_BRANCH = ["남녀 모두 뽑힘", "회장이 남학생이면 부회장은 여학생", "여학생 한 명"] as const;
+const ROLE_BRANCH = ["남녀 모두 뽑힘", "회장과 부회장이 모두 남학생은 아님", "여학생 두 명 이상"] as const;
+/** 남학생 k명(나머지는 여학생)이 맡는 역할의 모양의 수(늘어놓아 센 것): 0명 1, 1명 4, 2명 6, 3명 4, 4명 1 */
+const SHAPES = [1, 4, 6, 4, 1] as const;
+/** 남학생이 꼭 k명 뽑히는 경우 */
+const boysExactly = (a: number, b: number, k: number) => SHAPES[k] * P0(a, k) * P0(b, 4 - k);
 const roleValue = (form: number, a: number, b: number) => {
   const n = a + b;
   return [
     P(n, 4) - P0(a, 4) - P0(b, 4),
-    a * b * P(n - 2, 2) + b * P(n - 1, 3),
-    4 * b * P0(a, 3),
+    P(n, 4) - a * (a - 1) * P(n - 2, 2),
+    P(n, 4) - P0(a, 4) - 4 * b * P0(a, 3),
   ][form];
 };
 
@@ -1676,17 +1791,33 @@ function makeRoles(form: number, a: number, b: number): HighCase {
   const n = a + b;
   const v = roleValue(form, a, b);
   const last = `따라서 구하는 경우의 수는 $${v}$이다.`;
+  /** 남학생 수 ks로 나누어 바로 더하는 풀이의 몫(모양의 수 × 남학생을 앉히는 수 × 여학생을 앉히는 수) */
+  const splitT = (ks: readonly number[], who: "남학생" | "여학생") =>
+    ks
+      .map((k) => {
+        const g = who === "남학생" ? k : 4 - k;
+        const parts = [SHAPES[k], ...(k ? [P(a, k)] : []), ...(4 - k ? [P(b, 4 - k)] : [])];
+        return `${who}이 $${g}$명이면 $${parts.join("\\times ")}=${boysExactly(a, b, k)}$가지`;
+      })
+      .join(", ");
+  const shapeT = (who: "남학생" | "여학생", gs: readonly number[]) =>
+    `${who}이 맡을 역할의 모양을 늘어놓아 ${gs.map((g) => `$${g}$명이면 $${SHAPES[who === "남학생" ? g : 4 - g]}$가지`).join(", ")}로 세었다`;
+  const splitStart = [
+    `뽑힌 남학생의 수로 경우를 나누기로 하고, ${shapeT("남학생", [1, 2, 3])}`,
+    `회장이 남학생인 경우와 여학생인 경우로 나누기로 하고, 회장이 남학생이면 부회장은 여학생이어야 하고 회장이 여학생이면 부회장에 대한 조건이 없음을 밝혔다`,
+    `뽑힌 여학생의 수로 경우를 나누기로 하고, ${shapeT("여학생", [2, 3, 4].filter((g) => g <= b))}`,
+  ][form];
+  const total = row(
+    `학생 $${n}$명 가운데 네 역할을 정하는 모든 경우는 $${pEq(n, 4)}$가지이다.`,
+    `모든 경우를 세려 했으나 한 학생이 한 역할만 맡는다는 조건을 반영하지 못했다.`,
+    startOf(`회장부터 차례로 정하면 $${fallT(n, 4)}=${P(n, 4)}$가지이다. 또는 ${splitStart}.`, P(n, 4)),
+    [`한 학생이 여러 역할을 맡을 수 있다고 보아 $${n}^{4}=${n ** 4}$가지로 셌다.`, n ** 4],
+    P(n, 4),
+    n ** 4 - (P(n, 4) - v),
+  );
   if (form === 0) {
-    const [Pa, Pb] = [P0(a, 4), P0(b, 4)];
-    const boys =
-      a >= 4
-        ? `남학생만 뽑히는 경우는 $${pEq(a, 4)}$가지`
-        : `남학생이 $${a}$명뿐이어서 남학생만 뽑히는 경우는 없고`;
-    const girls =
-      b >= 4
-        ? `여학생만 뽑히는 경우는 $${pEq(b, 4)}$가지이다`
-        : `여학생이 $${b}$명뿐이어서 여학생만 뽑히는 경우는 없다`;
-    const minus = [Pa, Pb].filter((x) => x > 0);
+    const [Pa, Pb] = [P(a, 4), P(b, 4)];
+    const ks = [1, 2, 3];
     return {
       branch: ROLE_BRANCH[0],
       form,
@@ -1694,20 +1825,43 @@ function makeRoles(form: number, a: number, b: number): HighCase {
       answer: `$${v}$`,
       steps: twoRows(
         `네 역할을 서로 다른 학생이 한 명씩 맡으므로 학생을 역할에 늘어놓는 순열로 센다.`,
+        total,
+        `이 가운데 남학생만 뽑히거나 여학생만 뽑히는 경우를 빼면 된다. 두 경우는 겹치지 않는다.`,
         row(
-          `학생 $${n}$명 가운데 네 역할을 정하는 모든 경우는 $${pEq(n, 4)}$가지이다.`,
-          `모든 경우를 세려 했으나 한 학생이 한 역할만 맡는다는 조건을 반영하지 못했다.`,
-          [`회장부터 차례로 정하면 $${fallT(n, 4)}=${P(n, 4)}$가지이다.`, P(n, 4)],
-          [`한 학생이 여러 역할을 맡을 수 있다고 보아 $${n}^{4}=${n ** 4}$가지로 셌다.`, n ** 4],
-          P(n, 4),
-        ),
-        `이 가운데 남학생만 뽑히거나 여학생만 뽑히는 경우를 빼면 된다.`,
-        row(
-          `${boys}, ${girls}. 그러므로 구하는 경우의 수는 $${[P(n, 4), ...minus].join("-")}=${v}$이다.`,
-          `빼야 할 경우를 찾았으나 남학생만 뽑히는 경우와 여학생만 뽑히는 경우를 바르게 세지 못했다.`,
-          [`한 성별만 뽑히는 경우 $${sumT(minus)}$가지를 모든 경우에서 빼면 $${P(n, 4)}-${Pa + Pb}=${v}$이다.`, v],
-          [`한 성별만 뽑히는 경우를 빼지 않고 더해 $${P(n, 4)}+${Pa + Pb}=${P(n, 4) + Pa + Pb}$로 구했다.`, P(n, 4) + Pa + Pb],
+          `남학생만 뽑히는 경우는 $${pEq(a, 4)}$가지, 여학생만 뽑히는 경우는 $${pEq(b, 4)}$가지이다. 그러므로 구하는 경우의 수는 $${P(n, 4)}-${Pa}-${Pb}=${v}$이다.`,
+          `빼야 할 경우를 찾았으나 남학생만 뽑히는 경우와 여학생만 뽑히는 경우 가운데 하나 이상을 바르게 세지 못했다.`,
+          [`뽑힌 남학생의 수로 나누면 ${splitT(ks, "남학생")}이고, 세 경우는 겹치지 않으므로 $${sumT(ks.map((k) => boysExactly(a, b, k)))}$이다.`, v],
+          [`여학생만 뽑히는 경우를 빠뜨리고 남학생만 뽑히는 경우만 빼어 $${P(n, 4)}-${Pa}=${P(n, 4) - Pa}$로 구했다.`, P(n, 4) - Pa],
           v,
+          P(n, 4) - Pa,
+        ),
+        last,
+      ),
+    };
+  }
+  if (form === 2) {
+    const none = P0(a, 4);
+    const one = 4 * b * P(a, 3);
+    const ks = [2, 1, 0].filter((k) => 4 - k <= b);
+    return {
+      branch: ROLE_BRANCH[2],
+      form,
+      slots: [a, b],
+      answer: `$${v}$`,
+      steps: twoRows(
+        `네 역할을 서로 다른 학생이 한 명씩 맡으므로 학생을 역할에 늘어놓는 순열로 센다.`,
+        total,
+        `여학생이 적어도 두 명 뽑히는 경우가 아닌 것은 여학생이 한 명도 뽑히지 않는 경우와 꼭 한 명 뽑히는 경우이고, 두 경우는 겹치지 않는다.`,
+        row(
+          `${a >= 4 ? `여학생이 한 명도 뽑히지 않는 경우는 $${pEq(a, 4)}$가지` : `남학생이 $${a}$명뿐이어서 여학생이 한 명도 뽑히지 않는 경우는 없고`}, 여학생이 꼭 한 명 뽑히는 경우는 그 여학생의 역할 $4$가지, 그 여학생 $${b}$가지, 나머지 세 역할을 남학생이 맡는 $${pEq(a, 3)}$가지로 $4\\times ${b}\\times ${P(a, 3)}=${one}$가지이다. 그러므로 구하는 경우의 수는 $${[P(n, 4), ...(none ? [none] : []), one].join("-")}=${v}$이다.`,
+          `빼야 할 경우를 찾았으나 여학생이 없는 경우와 꼭 한 명인 경우 가운데 하나 이상을 바르게 세지 못했다.`,
+          [`뽑힌 여학생의 수로 나누면 ${splitT(ks, "여학생")}이고, 경우끼리 겹치지 않으므로 $${sumT(ks.map((k) => boysExactly(a, b, k)))}$이다.`, v],
+          [
+            `여학생이 꼭 한 명인 경우에 그 여학생의 역할을 정하지 않아 $${b}\\times ${P(a, 3)}=${b * P(a, 3)}$가지로 세어 $${[P(n, 4), ...(none ? [none] : []), b * P(a, 3)].join("-")}=${P(n, 4) - none - b * P(a, 3)}$으로 구했다.`,
+            P(n, 4) - none - b * P(a, 3),
+          ],
+          v,
+          P(n, 4) - none - b * P(a, 3),
         ),
         last,
       ),
@@ -1716,95 +1870,67 @@ function makeRoles(form: number, a: number, b: number): HighCase {
   if (form === 1) {
     const x = a * b * P(n - 2, 2);
     const y = b * P(n - 1, 3);
+    const both = a * (a - 1) * P(n - 2, 2);
+    const girls = b * (b - 1) * P(n - 2, 2);
     return {
       branch: ROLE_BRANCH[1],
       form,
       slots: [a, b],
       answer: `$${v}$`,
       steps: twoRows(
-        `회장이 남학생인 경우와 여학생인 경우로 나눈다. 두 경우는 겹치지 않고 모든 경우를 덮는다.`,
+        `네 역할을 서로 다른 학생이 한 명씩 맡으므로 학생을 역할에 늘어놓는 순열로 센다.`,
+        total,
+        `이 가운데 회장과 부회장이 모두 남학생인 경우를 빼면 된다.`,
         row(
-          `회장이 남학생이면 회장은 $${a}$가지, 부회장은 여학생 $${b}$가지, 총무와 서기는 남은 $${n - 2}$명 가운데 $${pEq(n - 2, 2)}$가지이므로 $${a}\\times ${b}\\times ${P(n - 2, 2)}=${x}$가지이다.`,
-          `회장이 남학생인 경우를 나누었으나 부회장과 나머지 역할을 정하는 경우를 바르게 곱하지 못했다.`,
+          `회장과 부회장이 모두 남학생인 경우는 회장 $${a}$가지, 부회장 $${a - 1}$가지, 총무와 서기는 남은 $${n - 2}$명 가운데 $${pEq(n - 2, 2)}$가지이므로 $${a}\\times ${a - 1}\\times ${P(n - 2, 2)}=${both}$가지이다. 그러므로 구하는 경우의 수는 $${P(n, 4)}-${both}=${v}$이다.`,
+          `빼야 할 경우를 찾았으나 회장과 부회장이 모두 남학생인 경우를 바르게 세지 못했다.`,
           [
-            `회장이 남학생인 모든 경우 $${a}\\times ${P(n - 1, 3)}=${a * P(n - 1, 3)}$가지에서 부회장도 남학생인 $${a}\\times ${a - 1}\\times ${P(n - 2, 2)}=${a * (a - 1) * P(n - 2, 2)}$가지를 빼면 $${a * P(n - 1, 3)}-${a * (a - 1) * P(n - 2, 2)}=${x}$가지이다.`,
-            x,
-          ],
-          [`총무와 서기를 정하는 경우를 곱하지 않아 $${a}\\times ${b}=${a * b}$가지로 셌다.`, a * b],
-          x,
-        ),
-        `회장이 여학생이면 부회장에 대한 조건이 없다.`,
-        row(
-          `회장이 여학생이면 회장은 $${b}$가지, 부회장, 총무, 서기는 남은 $${n - 1}$명 가운데 $${pEq(n - 1, 3)}$가지이므로 $${b}\\times ${P(n - 1, 3)}=${y}$가지이고, 합의 법칙에 의하여 $${x}+${y}=${v}$이다.`,
-          `회장이 여학생인 경우를 나누었으나 부회장에게 조건이 없음을 바르게 반영하지 못했다.`,
-          [
-            `회장이 여학생인 경우는 모든 경우 $${P(n, 4)}$가지에서 회장이 남학생인 $${a * P(n - 1, 3)}$가지를 뺀 $${P(n, 4)}-${a * P(n - 1, 3)}=${y}$가지이므로 $${x}+${y}=${v}$이다.`,
+            `회장이 남학생이면 부회장은 여학생이고 총무와 서기는 남은 $${n - 2}$명 가운데 $${pEq(n - 2, 2)}$가지이므로 $${a}\\times ${b}\\times ${P(n - 2, 2)}=${x}$가지, 회장이 여학생이면 부회장, 총무, 서기는 남은 $${n - 1}$명 가운데 $${pEq(n - 1, 3)}$가지로 정해 $${b}\\times ${P(n - 1, 3)}=${y}$가지이고, 두 경우는 겹치지 않으므로 $${x}+${y}=${v}$이다.`,
             v,
           ],
           [
-            `회장이 여학생이면 부회장은 남학생이어야 한다고 보아 $${x}+${b}\\times ${a}\\times ${P(n - 2, 2)}=${x + a * b * P(n - 2, 2)}$로 구했다.`,
-            x + a * b * P(n - 2, 2),
+            `회장과 부회장이 모두 여학생인 경우까지 빼어 $${P(n, 4)}-${both}-${girls}=${v - girls}$로 구했다.`,
+            v - girls,
           ],
           v,
+          v - girls,
         ),
         last,
       ),
     };
   }
-  return {
-    branch: ROLE_BRANCH[2],
-    form,
-    slots: [a, b],
-    answer: `$${v}$`,
-    steps: twoRows(
-      `여학생 한 명이 맡을 역할과 그 여학생을 먼저 정하고, 나머지 역할에 남학생을 정한다.`,
-      row(
-        `여학생이 맡을 역할은 네 역할 가운데 하나이고 그 역할을 맡을 여학생은 $${b}$가지이므로 $4\\times ${b}=${4 * b}$가지이다.`,
-        `여학생 한 명을 정했으나 그 여학생이 맡을 역할을 정하지 않았다.`,
-        [`여학생을 먼저 $${b}$가지로 정하고 그 여학생의 역할을 $4$가지로 정하면 $${b}\\times 4=${4 * b}$가지이다.`, 4 * b],
-        [`여학생이 맡을 역할을 정하지 않아 $${b}$가지로 셌다.`, b],
-        4 * b,
-      ),
-      `나머지 세 역할은 남학생 $${a}$명 가운데 세 명이 맡는다.`,
-      row(
-        `세 역할을 남학생이 맡는 경우는 $${pEq(a, 3)}$가지이므로 곱의 법칙에 의하여 $${4 * b}\\times ${P(a, 3)}=${v}$이다.`,
-        `남학생이 맡는 경우를 세었으나 앞의 경우와 곱하지 못했다.`,
-        [`남학생이 맡을 세 역할을 차례로 정하면 $${fallT(a, 3)}=${P(a, 3)}$가지이므로 $${4 * b}\\times ${P(a, 3)}=${v}$이다.`, v],
-        [`나머지 세 역할을 남은 $${n - 1}$명 가운데 정해 $${4 * b}\\times ${P(n - 1, 3)}=${4 * b * P(n - 1, 3)}$으로 구했다.`, 4 * b * P(n - 1, 3)],
-        v,
-      ),
-      last,
-    ),
-  };
+  throw Error("발문 틀이 알맞지 않습니다.");
 }
 
 const mixedOfficers = spec({
   key: "officers-by-gender",
   format: "서술형",
-  difficulty: "심화상",
+  // 검토(HC10302 170 ~ 174): 한 번 빼거나 한 번 나누면 끝나 심화상보다 쉽다. 빼는 경우가 둘인 조건만 두고 심화하로 옮겼다.
+  difficulty: "심화하",
   title: "남녀 조건이 있는 임원 뽑기",
   ability: "reasoning",
-  plan: "«적어도»는 한 성별만 뽑히는 경우를 빼고, «~이면»은 회장의 성별로 경우를 나누며, «꼭 한 명»은 그 사람의 역할을 먼저 정한다.",
-  why: "조건의 말을 여사건 · 경우 나누기 · 자리 먼저 정하기 가운데 알맞은 것으로 옮겨야 한다.",
+  plan: "모든 경우에서 조건에 맞지 않는 경우를 찾아 빼거나, 뽑힌 남학생 · 여학생의 수나 회장의 성별로 경우를 나누어 더한다.",
+  why: "조건에 맞지 않는 경우가 무엇인지 빠짐없이 찾고, 그것들이 겹치지 않음을 보아야 한다.",
   concepts: [2, 1],
   pre: [ROLES, SUM_RULE, PRODUCT_RULE],
   prompt: ROLE_FORMS,
   args: [],
   more: {
     domain: "남학생 a, 여학생 b는 2~6, 모두 10명 이하. 발문 틀 셋",
-    when: "«적어도»는 한 성별이 넷 이상이어야 빼는 경우가 있고, «여학생 한 명»은 남학생이 셋 이상이다.",
-    branch: "남녀 모두 뽑힘 / 회장이 남학생이면 부회장은 여학생 / 여학생 한 명",
+    // 검토(HC10302 172 · 174): 한 성별이 셋 이하이면 그 성별만 뽑히는 경우가 없어 «적어도 한 명씩»의 한쪽이 쓰이지 않는다.
+    when: "«적어도 한 명씩»은 두 성별이 모두 넷 이상, «여학생 두 명 이상»은 남학생이 넷 이상이어서 빼는 경우가 둘이다.",
+    branch: "남녀 모두 뽑힘 / 회장과 부회장이 모두 남학생은 아님 / 여학생 두 명 이상",
     load: "학생 열 명 이하",
     each: () => spread(grid([0, 1, 2], span(2, 6), span(2, 6)), "officers-by-gender"),
     test: (form, a, b) =>
       (a + b > 10 && "학생이 많음") ||
-      (form === 0 && Math.max(a, b) < 4 && "빼는 경우가 없음") ||
-      (form === 2 && a < 3 && "남학생이 모자람"),
+      (form === 0 && Math.min(a, b) < 4 && "한 성별의 조건이 쓰이지 않음") ||
+      (form === 2 && a < 4 && "빼는 경우가 하나"),
     twin: (form, a, b) => [
       form === 0 ? `0:${[a, b].sort().join(",")}` : `${form},${a},${b}`,
       `v:${roleValue(form, a, b)}`,
     ],
-    audit: (form, a, b) => rowFault(tryMake(() => makeRoles(form, a, b))),
+    audit: (form, a, b) => rubricFault(tryMake(() => makeRoles(form, a, b))),
     count: 5,
   },
   make: (form: number, a: number, b: number) => makeRoles(form, a, b),
@@ -1818,14 +1944,10 @@ const mixedOfficers = spec({
     const ok = [
       (p: readonly number[]) => p.some(boy) && !p.every(boy),
       (p: readonly number[]) => !boy(p[0]) || !boy(p[1]),
-      (p: readonly number[]) => count(p, (x) => !boy(x)) === 1,
+      (p: readonly number[]) => count(p, (x) => !boy(x)) >= 2,
     ][form];
     const valid = all.filter(ok);
-    const first = [
-      all.length,
-      count(valid, (p) => boy(p[0])),
-      kinds(valid, (p) => p.map((x) => (boy(x) ? "m" : `${x}`)).join()),
-    ][form];
+    const first = all.length;
     return res(valid.length, [first], [valid.length]);
   },
 });

@@ -15,8 +15,82 @@ import { k02b } from "./k02b";
 import { k02c } from "./k02c";
 import type { At } from "./kit";
 import { xk02Extra } from "./xk02extra";
-import { AT, answerTwin, rowFault, specOf } from "./xkit";
+import { AT, answerTwin, carry, finals, mend, rowFault, specOf } from "./xkit";
+import { P, fact } from "./kit";
+import { retext, rewrong } from "../../more";
+import type { HighCase } from "../../spec";
+
+/** «$1$번째»를 «첫째»로(검토 HC10302 155 ~ 159) — 식 끝이 1이면 그 식을 앞으로 뺀다. */
+const firstPlace = (item: HighCase): HighCase => {
+  let out = retext(item, /가운데 \$1\$번째이다/g, "가운데 첫째이다");
+  // 앞에 «$305$로 시작하는 수»처럼 수식이 낀 꼴도 받는다.
+  out = retext(out, /이므로 구하는 수는 ([^.]*?) 가운데 \$([^$]+)=1\$번째이다/g, "이고 $$$2=1$이므로 구하는 수는 $1 가운데 첫째이다");
+  out = retext(out, /구하는 수는 ([^.]*?) 가운데 \$([^$]+)=1\$번째이다/g, "$$$2=1$이므로 구하는 수는 $1 가운데 첫째이다");
+  // 공개한 글은 «$314$으로 시작하고»처럼 끝 숫자의 받침과 상관없이 «으로»를 쓴다. 받침이 없거나 ㄹ인 수
+  // (1, 2, 4, 5, 7, 8, 9로 끝남) 뒤에는 «로»를 쓴다.
+  out = retext(out, /(\d*[1245789])\$으로 시작/g, "$1$$로 시작");
+  return carry(item, out);
+};
 import { grid, span, spread } from "../grid";
+
+/*
+ * 공개한 서술형 채점 줄의 흔한 오류를 끝까지 따라 푼 답(줄의 차례대로). 공개한 글은 바꾸지 않으므로 여기서 조건으로
+ * 다시 계산하고, 정답과 같아지는 조건은 고르지 않는다(공통 결정: 흔한 오류는 끝까지 이어져 다른 답이 나와야 한다).
+ */
+const oddEvenFinals = finals("odd-or-even-last-digit", (n: number, r: number, even: boolean) => {
+  const e = span(1, n).filter((d) => (d % 2 === 0) === even).length;
+  return [e * P(n, r - 1), P(n, r)];
+});
+const evenZeroFinals = finals("even-numbers-with-zero", (n: number, r: number) => {
+  const e = span(1, n).filter((d) => d % 2 === 0).length;
+  const mid = P(n - 1, r - 2);
+  const other = e * (n - 1) * mid;
+  return [(n - 1) * mid + other, P(n, r - 1) + e * P(n, r - 1)];
+});
+const threeFinals = finals("multiples-of-three-distinct-digits", (n: number, form: 0 | 1) => {
+  const sets: number[][] = [];
+  for (let x = 0; x <= n; x++)
+    for (let y = x + 1; y <= n; y++) for (let z = y + 1; z <= n; z++) if ((x + y + z) % 3 === 0) sets.push([x, y, z]);
+  const only = sets.filter((s) => s.every((d) => d % 3 === 0));
+  const m1 = 4 * only.filter((s) => s[0] === 0).length + 6 * only.filter((s) => s[0] !== 0).length;
+  const m2 = 6 * sets.length;
+  const total = n * P(n, 2);
+  return form ? [total - m1, total - m2] : [m1, m2];
+});
+const carFinals = finals("car-seats-parents-drive", (c: number, form: 0 | 1) => {
+  const head = 2 * (form ? 2 * c : 2 * (c - 1));
+  return [(form ? 2 * c : 2 * (c - 1)) * fact(c - 1), head * fact(c)];
+});
+/** 공개한 at-least-one-end(기준 2의 오류는 늘린 판이 «양 끝이 모두 시집인 경우를 뺌»으로 바꾼 것) */
+const endFinals = finals("at-least-one-end", (a: number, b: number) => {
+  const all = fact(a + b);
+  return [all - P(a, 2), all - P(b, 2) * fact(a + b - 2)];
+});
+/** 공개한 exactly-k-between: A와 B의 차례를 곱하지 않음 · 사이에 k명인 경우만 셈 */
+const betweenFinals = finals("exactly-k-between", (n: number, k: number) => {
+  const cs = span(1, k).map((j) => P(n - 2, j) * fact(n - j - 1) * 2);
+  return [cs.reduce((s, c) => s + c, 0) / 2, cs[k - 1]];
+});
+const timesT = (xs: readonly number[]) => xs.join("\\times ");
+const rowsFinals = finals("two-rows-photo", (n: number, p: number) => {
+  const q = n - p;
+  const rest = fact(n - 3);
+  const front = 2 * (p - 1) * (p - 2);
+  const back = 2 * (q - 1) * p;
+  return [(2 * (p - 1) * p + back) * rest, (front + (q - 1) * p) * rest];
+});
+const fourFinals = finals("multiples-of-four-distinct-digits", (n: number, r: number) => {
+  const mid = P(n - 2, r - 3);
+  let ends = 0;
+  let w0 = 0;
+  let w1 = 0;
+  for (let x = 0; x <= n; x++)
+    for (let y = 0; y <= n; y++) {
+      if (x !== y && (10 * x + y) % 4 === 0) ends++;
+      if (x !== y && y % 4 === 0) (x === 0 || y === 0 ? w0++ : w1++);
+    }
+  return [(w0 * (n - 1) + w1 * (n - 2)) * mid, ends * P(n - 1, r - 2)];
+});
 
 const LIST = [...k02a, ...k02b, ...k02c];
 /** 공개한 유형. `make`는 만들 수 없는 조건에서 던지지 않고 null을 돌려준다(검사 · 열쇠에서만 쓴다). */
@@ -120,7 +194,10 @@ export const xk02: HighExpansion = {
       // 두 자리 수는 대안 풀이가 «$7=7$가지»처럼 같은 식을 적어(공개한 판의 글 — 고치지 않는다) 받지 않는다.
       test: (n, r) => (r >= n && "자리가 많음") || (r === 2 && "남은 자리가 하나"),
       twin: (n, r, even) => [`${n},${r},${even}`, ...ans("odd-or-even-last-digit")(n, r, even)],
-      audit: fault("odd-or-even-last-digit"),
+      audit: (n, r, even) => {
+        const item = S("odd-or-even-last-digit").make(n, r, even);
+        return rowFault(item) || oddEvenFinals(item, n, r, even);
+      },
       count: 5,
     }),
     "alternate-two-groups": more<[number, number, At]>({
@@ -142,9 +219,11 @@ export const xk02: HighExpansion = {
       branch: "어린이가 두 명 / 세 명",
       load: "사람 여덟 명 이하",
       each: () => grid(span(2, 6), span(2, 3), AT),
-      test: (a, b) => a + b > 8 && "사람이 많음",
+      // 검토(HC10302 42): 어린이가 어른보다 한 명 많으면 어린이는 1, 3, 5, …번째에만 서서 «번갈아 서기»(공개 34)와 같다.
+      test: (a, b) => (a + b > 8 && "사람이 많음") || (b === a + 1 && "번갈아 서기와 같음"),
       twin: (a, b) => [`${a},${b}`, ...ans("gaps-not-adjacent")(a, b, 1)],
-      count: 5,
+      // 번갈아 서기와 같은 조건을 빼면 남는 조건이 셋이다.
+      count: 3,
     }),
     "rank-in-increasing-order": more<[number, number]>({
       domain: "1부터 n(4~5)까지의 숫자를 한 번씩 쓴 수",
@@ -174,7 +253,35 @@ export const xk02: HighExpansion = {
       each: () => grid(span(2, 6), span(2, 6)),
       test: (a, b) => (a + b > 8 && "책이 많음") || (!S("at-least-one-end").make(a, b) && "만들 수 없음"),
       twin: (a, b) => [`${a},${b}`, ...ans("at-least-one-end")(a, b)],
-      audit: fault("at-least-one-end"),
+      audit: (a, b) => {
+        const item = S("at-least-one-end").make(a, b);
+        return rowFault(item) || endFinals(item, a, b);
+      },
+      // 검토(HC10302 64 ~ 68): 양 끝이 (시집, 시집) · (시집, 소설책) · (소설책, 시집)인 세 경우를 더하는 맞는 풀이를 두
+      // 기준에 짝지어 넣는다. 기준 2의 흔한 오류 «양 끝이 모두 시집인 경우만 셈»은 그 풀이의 첫 몫과 같아 잘못 깎일 수
+      // 있으므로 «빼는 경우를 바꿔 잡음»으로 바꾼다.
+      patch: (item, a, b) => {
+        const mid = fact(a + b - 2);
+        const all = fact(a + b);
+        const both = P(b, 2) * mid;
+        const side = a * b * mid;
+        const v = all - P(a, 2) * mid;
+        const x = mend(item, 2, 2, (t) => `${t} 또는 양 끝이 모두 시집인 경우를 $${P(b, 2)}\\times ${mid}=${both}$가지로 바르게 세었다.`);
+        const y = mend(
+          x,
+          3,
+          2,
+          (t) =>
+            `${t} 또는 양 끝이 (시집, 시집)인 $${both}$가지, (시집, 소설책)인 $${timesT([b, a, mid])}=${side}$가지, (소설책, 시집)인 $${side}$가지는 서로 겹치지 않으므로 $${both}+${side}+${side}=${v}$이다.`,
+        );
+        return mend(
+          y,
+          3,
+          3,
+          `양 끝이 모두 소설책인 경우 대신 양 끝이 모두 시집인 경우를 빼어 $${all}-${both}=${all - both}$로 구했다.`,
+          all - both,
+        );
+      },
       count: 5,
     }),
     "twins-stand-together": more<[number, number]>({
@@ -216,7 +323,12 @@ export const xk02: HighExpansion = {
       load: "k는 200 이하",
       each: () => grid(span(3, 6), span(3, 7), span(10, 200)),
       test: (n, r, k) => (r > n + 1 && "자리가 많음") || (!S("kth-number-with-zero").make(n, r, k) && "만들 수 없음"),
-      twin: (n, r, k) => [`${n},${r},${k}`, ...ans("kth-number-with-zero")(n, r, k)],
+      // 검토(HC10302 85 · 86): 같은 카드 · 자리에서 답의 앞 두 자리가 같으면 풀이가 넷째 자리까지 같은 수로 이어진다.
+      twin: (n, r, k) => {
+        const a = S("kth-number-with-zero").make(n, r, k)?.answer.replace(/\D/g, "") ?? "";
+        return [`${n},${r},${k}`, `${n},${r},lead:${a.slice(0, 2)}`, ...ans("kth-number-with-zero")(n, r, k)];
+      },
+      patch: (item) => firstPlace(item),
       count: 5,
     }),
     "two-shelves-same-shelf": more<[number, number, 0 | 1]>({
@@ -236,15 +348,34 @@ export const xk02: HighExpansion = {
       count: 3,
     }),
     "exactly-k-between": more<[number, number]>({
-      domain: "사람 n은 4~7, 사이에 서는 사람 k는 2~3",
-      when: "갈래가 «경우 두 가지 / 세 가지»뿐이어서 k는 3 이하이다.",
-      branch: "경우 두 가지 / 세 가지",
+      domain: "사람 n은 4~7, 사이에 서는 사람 k는 2~4",
+      // 검토(HC10302 106): k=n-2이면 위 끝이 쓰이지 않아 «이웃하지 않음»과 같은 뜻이 되고 공개 38과 세는 것이 같다.
+      when: "위 끝 k가 n-2보다 작아 실제로 거르는 줄이 있다.",
+      branch: "경우 두 가지 / 세 가지 이상",
       load: "사람 일곱 명 이하",
-      each: () => grid(span(4, 7), span(2, 3)),
-      test: (n, k) => k > n - 2 && "사람이 모자람",
+      each: () => grid(span(4, 7), span(2, 4)),
+      test: (n, k) => k >= n - 2 && "위 끝이 쓰이지 않음",
       twin: (n, k) => [`${n},${k}`, ...ans("exactly-k-between")(n, k)],
-      audit: fault("exactly-k-between"),
-      // 남은 조건이 둘(4명 중 2명 · 5명 중 3명)인데 하나는 공개한 판과 답이 같다.
+      audit: (n, k) => {
+        const item = S("exactly-k-between").make(n, k);
+        return rowFault(item) || betweenFinals(item, n, k);
+      },
+      // 전체에서 «이웃함»과 «사이가 k명보다 많음»을 빼는 맞는 풀이를 두 기준에 짝지어 넣는다(검토 HC10302 106).
+      patch: (item, n, k) => {
+        const out = span(k + 1, n - 2);
+        const gapCount = (j: number) => (n - j - 1) * 2 * fact(n - 2);
+        const bad = [gapCount(0), ...out.map(gapCount)];
+        const v = Number(item.answer.replace(/\$/g, ""));
+        const outT = out.length === 1 ? `$${out[0]}$명` : `$${out[0]}$명부터 $${out[out.length - 1]}$명까지`;
+        const x = mend(
+          item,
+          1,
+          2,
+          (t) =>
+            `${t} 또는 거르는 줄을 세는 방법이면, A와 B가 이웃하는 경우 $2\\times ${fact(n - 1)}=${bad[0]}$가지와 사이에 ${outT} 서는 경우 ${out.map((j, i) => `$${n - j - 1}\\times 2\\times ${fact(n - 2)}=${bad[i + 1]}$가지`).join(", ")}를 세었다.`,
+        );
+        return mend(x, 2, 2, (t) => `${t} 또는 모든 경우 $${fact(n)}$가지에서 거르는 줄을 빼어 $${[fact(n), ...bad].join("-")}=${v}$이다.`);
+      },
       count: 1,
     }),
     "even-numbers-with-zero": more<[number, number]>({
@@ -254,8 +385,13 @@ export const xk02: HighExpansion = {
       load: "답 1500 이하",
       each: () => grid(span(3, 7), span(3, 4)),
       test: (n, r) => r > n && "자리가 많음",
+      // 검토(HC10302 104): 0이 아닌 짝수가 하나뿐이면 공개한 풀이 · 기준 2의 «일의 자리가 2 가운데 하나이면»이 어색하다.
+      patch: (item) => carry(item, retext(item, "일의 자리가 $2$ 가운데 하나이면", "일의 자리가 $2$이면")),
       twin: (n, r) => [`${n},${r}`, ...ans("even-numbers-with-zero")(n, r)],
-      audit: fault("even-numbers-with-zero"),
+      audit: (n, r) => {
+        const item = S("even-numbers-with-zero").make(n, r);
+        return rowFault(item) || evenZeroFinals(item, n, r);
+      },
       // 남은 조건 넷 가운데 하나는 갈래 절반 상한에 걸린다.
       count: 3,
     }),
@@ -314,7 +450,10 @@ export const xk02: HighExpansion = {
       load: "숫자 여덟 개 이하",
       each: () => grid(span(3, 8), [0, 1] as (0 | 1)[]),
       twin: (n, form) => [`${n},${form}`, ...ans("multiples-of-three-distinct-digits")(n, form)],
-      audit: fault("multiples-of-three-distinct-digits"),
+      audit: (n, form) => {
+        const item = S("multiples-of-three-distinct-digits").make(n, form);
+        return rowFault(item) || threeFinals(item, n, form);
+      },
       count: 5,
     }),
     "car-seats-parents-drive": more<[number, 0 | 1]>({
@@ -324,7 +463,10 @@ export const xk02: HighExpansion = {
       load: "자녀 여섯 명 이하",
       each: () => grid(span(3, 6), [0, 1] as (0 | 1)[]),
       twin: (c, form) => [`${c},${form}`, ...ans("car-seats-parents-drive")(c, form)],
-      audit: fault("car-seats-parents-drive"),
+      audit: (c, form) => {
+        const item = S("car-seats-parents-drive").make(c, form);
+        return rowFault(item) || carFinals(item, c, form);
+      },
       count: 3,
     }),
     "consecutive-cards-not-adjacent": more<[number, 0 | 1, At]>({
@@ -333,6 +475,19 @@ export const xk02: HighExpansion = {
       branch: "두 쌍 모두 이웃하지 않음 / 한 쌍은 이웃하고 한 쌍은 이웃하지 않음",
       load: "카드 여덟 장 이하",
       each: () => grid(span(5, 8), [0, 1] as (0 | 1)[], AT),
+      // 검토(HC10302 143 ④): «한 쌍은 이웃하고 한 쌍은 이웃하지 않음» 틀의 오답 «…빼어 30240-8640»은 앞의 수가
+      // 무엇인지 적지 않는다. 두 수가 무엇인지와 무엇을 센 것인지를 적는다.
+      patch: (item, n) => {
+        const all = fact(n);
+        const one = fact(n - 1);
+        const both = 2 * fact(n - 2);
+        const [x, y] = [all - 2 * one, 2 * one - both];
+        return rewrong(
+          item,
+          `$1$과 $2$가 이웃하지 않고 $2$와 $3$이 이웃하는 경우를 빼어 $${x}-${y}=${x - y}$로 구했다.`,
+          `$1$과 $2$가 이웃하지 않는 $${x}$가지에서 $1$과 $2$는 이웃하지 않고 $2$와 $3$은 이웃하는 $${y}$가지를 빼어, 두 쌍이 모두 이웃하지 않는 경우의 수 $${x}-${y}=${x - y}$를 답으로 썼다.`,
+        );
+      },
       twin: (n, form) => [`${n},${form}`, ...ans("consecutive-cards-not-adjacent")(n, form, 1)],
       count: 3,
     }),
@@ -355,6 +510,8 @@ export const xk02: HighExpansion = {
       load: "k는 400 이하",
       each: () => grid(span(4, 6), span(5, 400)),
       test: (n, k) => !S("kth-even-number").make(n, k) && "만들 수 없음",
+      // 검토(HC10302 155 ~ 159): 공개한 풀이의 «$1$번째»를 «첫째»로 쓴다.
+      patch: (item) => firstPlace(item),
       twin: (n, k) => [`${n},${k}`, ...ans("kth-even-number")(n, k)],
       count: 5,
     }),
@@ -376,7 +533,10 @@ export const xk02: HighExpansion = {
       each: () => grid(span(5, 8), span(3, 6)),
       test: (n, p) => n - p < 2 && "뒷줄이 모자람",
       twin: (n, p) => [`${n},${p}`, ...ans("two-rows-photo")(n, p)],
-      audit: fault("two-rows-photo"),
+      audit: (n, p) => {
+        const item = S("two-rows-photo").make(n, p);
+        return rowFault(item) || rowsFinals(item, n, p);
+      },
       // 사람 여덟 명 이하에서 «앞줄이 더 김» 갈래를 공개한 판이 셋 써서 셋까지만 늘린다.
       count: 3,
     }),
@@ -387,7 +547,10 @@ export const xk02: HighExpansion = {
       load: "숫자 아홉 개 이하",
       each: () => grid(span(4, 8), span(3, 4)),
       twin: (n, r) => [`${n},${r}`, ...ans("multiples-of-four-distinct-digits")(n, r)],
-      audit: fault("multiples-of-four-distinct-digits"),
+      audit: (n, r) => {
+        const item = S("multiples-of-four-distinct-digits").make(n, r);
+        return rowFault(item) || fourFinals(item, n, r);
+      },
       count: 5,
     }),
   }),

@@ -12,7 +12,12 @@ import {
 } from "@/lib/examStudy/families/high";
 import { machine as moreMachine } from "@/lib/examStudy/families/high/more";
 import { xk02Extra } from "@/lib/examStudy/families/high/common1/counting/xk02extra";
-import { josaFault, rowFault } from "@/lib/examStudy/families/high/common1/counting/xkit";
+import {
+  FINALS,
+  finalFault,
+  josaFault,
+  rowFault,
+} from "@/lib/examStudy/families/high/common1/counting/xkit";
 
 const LESSON = "HC10302";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -37,18 +42,18 @@ const HC10302_CELLS = {
   "기본 객관식": 25,
   "기본 단답형": 23,
   "기본 서술형": 20,
-  "응용 객관식": 20,
+  "응용 객관식": 18,
   "응용 단답형": 25,
   "응용 서술형": 20,
   "심화하 객관식": 21,
   "심화하 단답형": 23,
-  "심화하 서술형": 19,
+  "심화하 서술형": 24,
   "심화중 객관식": 23,
   "심화중 단답형": 19,
   "심화중 서술형": 23,
   "심화상 객관식": 18,
   "심화상 단답형": 25,
-  "심화상 서술형": 23,
+  "심화상 서술형": 18,
 };
 
 /** 글에 쓰면 안 되는 낱말(확률과 통계의 내용 포함) */
@@ -92,6 +97,24 @@ const numeric = (tex: string): number | null => {
   } catch {
     return null;
   }
+};
+/**
+ * 수식 끝의 수 바로 뒤 조사. 끝자리를 읽은 소리로 받침을 본다 — 0(영 · 십 · 백 · 천 · 만) · 3 · 6은 받침, 1 · 7 · 8은 ㄹ,
+ * 2 · 4 · 5 · 9는 없음. ㄹ 받침은 «로»를 쓰고 «을 · 이 · 과 · 은»을 쓴다.
+ */
+const numberJosa = (text: string) => {
+  const kind = (n: string) => ("2459".includes(n.at(-1)!) ? "none" : "178".includes(n.at(-1)!) ? "l" : "yes");
+  return [...text.matchAll(/(\d+)\$(으로|로|을|를|이|가|과|와|은|는)(?![가-힣])/g)]
+    .filter(([, n, p]) => {
+      const k = kind(n);
+      return (
+        (p === "으로" && k !== "yes") ||
+        (p === "로" && k === "yes") ||
+        (["을", "이", "과", "은"].includes(p) && k === "none") ||
+        (["를", "가", "와", "는"].includes(p) && k !== "none")
+      );
+    })
+    .map(([m]) => m);
 };
 /** 적힌 «식=값»이 적힌 대로 나오는지 본다. */
 const arithmetic = (text: string) => {
@@ -139,8 +162,10 @@ describe("HC10302 확장 판 x1", () => {
     const fresh = xDrafts.filter(({ f }) => isFresh(f.high.spec.key));
     expect(fresh).toHaveLength(15);
     for (const { f, items } of fresh) expect(items, f.id).toHaveLength(5);
+    // 검토(HC10302 170 ~ 174)로 임원 유형을 심화상에서 심화하로 옮겨 심화하 서술형에 새 구조가 둘이다.
     const cells = new Set(fresh.map(({ f }) => `${f.difficulties[0]} ${f.formats[0]}`));
-    expect(cells.size).toBe(15);
+    expect(cells.size).toBe(14);
+    expect(cells.has("심화상 서술형")).toBe(false);
   });
   it("쓰지 않는 낱말 · 뒤 차시의 기호(조합 · 조립제법) · 기계 표기가 없다", () => {
     for (const [bad, n] of [
@@ -172,6 +197,12 @@ describe("HC10302 확장 판 x1", () => {
       }
     expect(checked).toBeGreaterThan(800);
   });
+  it("수식 끝의 수 바로 뒤 조사가 그 수를 읽은 소리의 받침에 맞는다(«$314$로» · «$30$으로»)", () => {
+    expect(numberJosa("$314$으로 시작하고 $41$를 넘고 $5$과")).toHaveLength(3);
+    expect(numberJosa("$314$로 시작하고 $30$으로 $41$을 $6$과 $10$번")).toEqual([]);
+    for (const { f, items } of xDrafts)
+      for (const item of items) expect(numberJosa(textOf(f, item)), f.id).toEqual([]);
+  });
   it("조사와 어미가 받침에 맞는다", () => {
     expect(josaFault("방향를 바꾼다")).toHaveLength(1);
     for (const { f, items } of xDrafts)
@@ -183,6 +214,45 @@ describe("HC10302 확장 판 x1", () => {
         const item = f.high.spec.make(...(args as unknown[]));
         expect(rowFault(item), `${f.id} ${JSON.stringify(args)}`).toBe(false);
       }
+  });
+  it("서술형의 채점 줄마다 흔한 오류를 끝까지 따라 푼 답이 있고, 그 답은 정답이 아니다", () => {
+    let seen = 0;
+    for (const { f } of xDrafts) {
+      if (f.formats[0] !== "서술형") continue;
+      const s = f.high.spec;
+      const of = FINALS.get(s.key.replace(/~\d+$/, ""));
+      for (const args of s.args) {
+        const item = s.make(...(args as unknown[]));
+        const given = isFresh(s.key) || !of ? undefined : of(...(args as never[]));
+        expect(finalFault(item, given), `${f.id} ${JSON.stringify(args)}`).toBe(false);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(40);
+  });
+  it("객관식의 오답 풀이는 적힌 대로 계산하면 그 보기의 값이 나온다", () => {
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      if (f.formats[0] !== "객관식") continue;
+      for (const item of items) {
+        const choices = new Map(
+          [...item.content.matchAll(/([①②③④⑤])\s*\$([^$]+)\$/g)].map(([, k, v]) => [k, v.replace(/\s/g, "")]),
+        );
+        const note = f.high.notes.get(stableStringify(item.parameters));
+        for (const d of note?.distractors ?? []) {
+          const k = d.trim()[0];
+          const value = choices.get(k);
+          expect(value, `${f.id} ${d}`).toBeDefined();
+          const tail = [...d.matchAll(/\$([^$]+)\$/g)].map(([, m]) => m.replace(/\s/g, ""));
+          expect(
+            tail.some((m) => m === value || m.endsWith(`=${value}`)),
+            `${f.id} ${d}`,
+          ).toBe(true);
+          seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
   });
   it("새 구조의 객관식은 다섯 문항의 정답 번호가 모두 다르고, 모든 새 구조의 다섯 정답이 서로 다르다", () => {
     for (const { f, items } of xDrafts) {
