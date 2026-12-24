@@ -3,8 +3,13 @@
  *
  * 공개한 30유형과 «주어진 것 → 묻는 것»이 다른 구조만 둔다. `args`는 비우고 `more`로 조건을 고른다.
  * - 역행렬 · 행렬식 · 케일리-해밀턴 정리 · 일차변환은 풀이 · 검산 어디에도 쓰지 않는다. 이항정리(확률과 통계)도 쓰지
- *   않는다: 거듭제곱은 A^(k+1)=A^kA로 한 번씩 곱해 규칙을 찾는다.
+ *   않는다: 거듭제곱은 앞에서 구한 거듭제곱을 다시 곱해 구하고, «A^k이면 A^(k+1)도»처럼 일반 지수를 가정하는 줄은
+ *   쓰지 않는다(수학적 귀납법 — 이 차시의 범위 밖. HC10404 검토 43~46).
  * - 심화하 이상은 조건 해석이나 경우 나누기가 둘 이상이다.
+ * - 관계식의 거듭제곱(relation-power-combination)은 경우 나누기가 지수의 몫의 홀짝 하나라 심화상에서 심화중으로
+ *   옮겼다(검토 125~128). 심화상 단답형에는 늘린 공개 유형 둘이 남는다.
+ * - 교환법칙과 제곱의 두 성분(commuting-root-entries)은 공개한 commuting-square-root가 B² 전체를 주어 A와
+ *   AB=BA가 없어도 B가 정해지던 것(검토 88~92)을 고쳐, B²의 두 성분만 주는 구조로 다시 세웠다.
  * - 차시 전체 «같은 수» 열쇠로 답을 정하는 수가 같은 조건을 다시 쓰지 않는다.
  *
  * 검산(check)은 발문의 글만 읽고 풀이와 다른 길로 구한다: 거듭제곱은 행렬을 그 수만큼 곱하고, 개수는 성분을 넣어
@@ -12,60 +17,91 @@
  */
 import { int, need, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { mPow, readM } from "./check";
-import { mat, mul, pow, wrap, type M } from "./kit";
+import { ints, mPow, readM } from "./check";
+import { comboT, mat, mul, pow, same, sgn, wrap, type M } from "./kit";
 import { co, pt, readPlace } from "./m03a";
-import { EQUAL, FACTOR, MATRIX_POWER, PRODUCT } from "./names";
-import { draw, nonzero, span, steady } from "./xkit";
+import { EQUAL, FACTOR, MATRIX_POWER, PRODUCT, SQUARE_ROOT } from "./names";
+import { draw, nonzero, span, squareKey, steady } from "./xkit";
 
 const big = (vs: readonly number[], lim: number) => vs.some((v) => Math.abs(v) > lim);
+const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+/**
+ * B=(m, t; 0, m) 꼴의 «같은 수» 열쇠: 두 수 그대로와, 실수배를 지운 비(2B와 B는 답만 두 배인 같은 문항이다).
+ * 공개한 commuting-square-root~2(`x04.ts`)와 같이 쓴다.
+ */
+export const rootKeys = (m: number, t: number) => {
+  const g = gcd(m, t);
+  return [`csr:${Math.abs(m)},${Math.abs(t)}`, `csrS:${Math.abs(m) / g},${Math.abs(t) / g}`];
+};
 /** 자연수 n의 양의 약수 */
 const divisors = (n: number) => span(1, n).filter((d) => n % d === 0);
 
-/* ── 응용 · 단답형: 대각 성분이 같은 삼각행렬의 거듭제곱 ───────────────── */
+/* ── 응용 · 단답형: (1, 1) 성분과 (2, 2) 성분이 같고 한 성분이 0인 행렬의 거듭제곱 ───── */
+
+/** 곱 XY의 (i, j) 성분의 계산. 0이 든 곱은 쓰지 않는다(`0\times`, `+0`이 지면에 찍히지 않게). */
+function dotSkip(X: M, Y: M, i: number, j: number): string {
+  const parts = [0, 1].filter((k) => X[i][k] !== 0 && Y[k][j] !== 0);
+  const v = X[i][0] * Y[0][j] + X[i][1] * Y[1][j];
+  const say = parts.map((k, t) => {
+    const u = X[i][k];
+    const head = t === 0 ? `${u}` : u < 0 ? `-${-u}` : `+${u}`;
+    return `${head}\\times ${wrap(Y[k][j])}`;
+  });
+  return `${say.join("")}=${v}`;
+}
 
 const triPower = spec({
   key: "equal-diagonal-power",
   format: "단답형",
   difficulty: "응용",
-  title: "대각 성분이 같은 삼각행렬의 거듭제곱의 한 성분",
+  title: "(1, 1) 성분과 (2, 2) 성분이 같고 한 성분이 0인 행렬의 거듭제곱의 한 성분",
   ability: "reasoning",
-  plan: "A², A³을 계산해 대각 성분은 p의 거듭제곱, 남은 성분은 kp^(k-1)a가 되는 규칙을 찾고, A^(k+1)=A^kA로 규칙이 이어짐을 확인한다.",
-  why: "거듭제곱을 끝까지 곱하지 않고, 두세 번 곱한 결과에서 성분의 규칙을 찾아 지수에 맞게 써야 한다.",
+  plan: "A²=AA, A³=A²A, A⁴=A²A²를 차례로 구하고, 지수를 이미 구한 거듭제곱의 지수의 합으로 나누어(A⁷=A⁴A³) 묻는 성분만 행과 열로 구한다.",
+  why: "지수만큼 하나씩 곱하지 않고 앞에서 구한 거듭제곱을 다시 써서 곱하는 횟수를 줄여야 하고, 마지막 곱에서는 묻는 성분에 드는 행과 열만 골라 계산해야 한다.",
   concepts: [4],
   pre: [MATRIX_POWER],
   prompt: `행렬 $A=@$에 대하여 행렬 $A^{@}$의 $@$ 성분을 구하시오.`,
   args: [],
   more: {
-    domain: "대각 성분 p ±2 · ±3, 남은 성분 a ±1~4, 위 / 아래 삼각, 지수 4~7",
+    domain: "(1, 1) · (2, 2) 성분 p ±2 · ±3, 남은 성분 a ±1~4, (1, 2) / (2, 1) 성분이 0이 아님, 지수 4~7",
     when: "답의 절댓값이 600 이하(p가 ±3이면 지수가 작다).",
-    branch: "대각 성분이 양수 / 음수",
+    branch: "(1, 1) 성분이 양수 / 음수",
     load: "정답의 절댓값 600 이하",
     each: () => draw("x04-equal-diagonal", 600, [-3, -2, 2, 3], nonzero(4), [0, 1], span(4, 7)),
     test: (p: number, a: number, _up: number, n: number) => big([n * p ** (n - 1) * a], 600) && "수가 큼",
     // a를 바꾸면 답이 a의 배수로만 바뀌고, p의 부호를 바꾸면 답의 부호만 바뀐다. 위 / 아래는 전치한 같은 문항이다.
-    same: (p: number, _a: number, _up: number, n: number) => [`edp:${Math.abs(p)},${n}`],
+    // 행렬도 열쇠로 센다: 전치 · 부호 · 실수배가 같은 행렬은 지수가 달라도 같은 문항으로 본다(검토 44 · 45).
+    same: (p: number, a: number, up: number, n: number) => [
+      `edp:${Math.abs(p)},${n}`,
+      `edpA:${squareKey(up ? [[p, a], [0, p]] : [[p, 0], [a, p]])}`,
+    ],
     count: 4,
   },
   make(p: number, a: number, up: number, n: number) {
     const A = up ? [[p, a], [0, p]] : [[p, 0], [a, p]];
     const [i, j] = up ? [0, 1] : [1, 0];
     const at = pt(i + 1, j + 1);
-    const [A2, A3] = [pow(A, 2), pow(A, 3)];
+    const [A2, A3, A4] = [pow(A, 2), pow(A, 3), pow(A, 4)];
     const v = pow(A, n)[i][j];
-    need(v === n * p ** (n - 1) * a, "규칙이 맞지 않습니다.");
-    const pk = (k: number) => (k === 1 ? `${wrap(p)}` : `${wrap(p)}^{${k}}`);
-    // 남은 성분이 1이면 곱하는 1을 쓰지 않는다.
-    const ta = a === 1 ? "" : `\\times ${wrap(a)}`;
+    need(v === n * p ** (n - 1) * a && n >= 4 && n <= 7, "규칙이 맞지 않습니다.");
+    // 넷째 거듭제곱까지 구한 뒤 A^n = A^4 A^(n-4) 또는 A^3 A^3으로 한 번 더 곱한다(일반 지수의 규칙은 쓰지 않는다).
+    const [X, Y, xn, yn] =
+      n === 5 ? [A4, A, "A^4", "A"] : n === 6 ? [A3, A3, "A^3", "A^3"] : [A4, A3, "A^4", "A^3"];
+    const last =
+      n === 4
+        ? []
+        : [
+            `$A^{${n}}=${xn}${yn}$의 $${at}$ 성분은 $${xn}$의 제$${i + 1}$행과 $${yn}$의 제$${j + 1}$열로 구하므로 $${dotSkip(X, Y, i, j)}$이다.`,
+          ];
     return {
-      branch: p > 0 ? "대각 성분이 양수" : "대각 성분이 음수",
+      branch: p > 0 ? "(1, 1) 성분이 양수" : "(1, 1) 성분이 음수",
       slots: [mat(A), n, at],
       answer: `$${v}$`,
       steps: [
         `$A^2=AA=${mat(A2)}$, $A^3=A^2A=${mat(A3)}$이다.`,
-        `$A^2$, $A^3$의 대각 성분은 $${pk(2)}$, $${pk(3)}$이고, $${at}$ 성분은 $2\\times ${pk(1)}${ta}$, $3\\times ${pk(2)}${ta}$이다.`,
-        `$A^k$의 대각 성분이 $${pk(1)}^k$, $${at}$ 성분이 $k\\times ${pk(1)}^{k-1}${ta}$이면, $A^{k+1}=A^kA$의 $${at}$ 성분은 $${pk(1)}^k${ta}+k\\times ${pk(1)}^{k-1}${ta}\\times ${wrap(p)}=(k+1)\\times ${pk(1)}^k${ta}$이므로 이 규칙이 다음 거듭제곱에도 이어진다.`,
-        `따라서 $A^{${n}}$의 $${at}$ 성분은 $${n}\\times ${pk(n - 1)}${ta}=${v}$이다.`,
+        `$A^4=A^2A^2=${mat(A4)}$이다.`,
+        ...last,
+        `따라서 $A^{${n}}$의 $${at}$ 성분은 $${v}$이다.`,
       ],
     };
   },
@@ -150,12 +186,95 @@ const nilCount = spec({
   },
 });
 
-/* ── 심화상 · 단답형: 이차식의 관계로 정하는 거듭제곱 ──────────────────── */
+/* ── 심화중 · 단답형: 교환법칙과 제곱의 두 성분으로 정하는 행렬 ─────────── */
+
+const rootEntries = spec({
+  key: "commuting-root-entries",
+  format: "단답형",
+  difficulty: "심화중",
+  title: "곱셈의 교환법칙과 제곱의 두 성분으로 정하는 행렬",
+  ability: "problem_solving",
+  plan: "AB=BA의 성분을 견주어 B의 꼴을 정하고, B²의 주어진 두 성분에서 B의 두 후보를 구해 성분의 합을 견준다.",
+  why: "B²의 성분이 둘만 주어져 그것만으로는 B가 정해지지 않으므로 AB=BA로 B의 꼴을 먼저 줄여야 하고, 줄인 뒤에도 제곱의 조건에서 B가 두 개 나오므로 둘을 모두 구해 견주어야 한다.",
+  concepts: [1],
+  pre: [PRODUCT, SQUARE_ROOT],
+  idle: {
+    slots: [0],
+    why: "A의 (1, 1) 성분과 (2, 2) 성분이 같고 그 밖의 성분 하나만 0이 아니면, AB=BA인 B의 꼴은 A의 성분의 값에 관계없이 같다.",
+  },
+  prompt: `행렬 $A=@$와 이차정사각행렬 $B$가 $AB=BA$를 만족시키고, 행렬 $B^2$의 $(1, 1)$ 성분이 $@$, $@$ 성분이 $@$일 때, 행렬 $B$의 모든 성분의 합의 최댓값을 구하시오.`,
+  args: [],
+  more: {
+    domain: "A=(p, q; 0, p) 또는 (p, 0; q, p)의 p, q ±1~3, B의 (1, 1) 성분 m 1~6, 남은 성분 t ±1~6",
+    when: "두 합 ±(2m+t)가 0이 아니다(풀이 함수가 던진다).",
+    branch: "A의 (1, 2) / (2, 1) 성분이 0이 아님",
+    load: "주어진 성분 ±80",
+    each: () => draw("x04-root-entries", 2000, nonzero(3), nonzero(3), [0, 1], span(1, 6), nonzero(6)),
+    test: (_p: number, _q: number, _up: number, m: number, t: number) =>
+      (2 * m + t === 0 && "두 합이 0") || (big([m * m, 2 * m * t], 80) && "수가 큼"),
+    // B는 m, t로 정해지고 A는 B의 꼴만 정한다. 공개한 commuting-square-root와 같은 열쇠로 센다(B를 -B로 바꾼 것은
+    // 같은 B²이다).
+    same: (_p: number, _q: number, _up: number, m: number, t: number) => rootKeys(m, t),
+    // 갈래가 둘이라 한 갈래에 절반(둘)까지: 넷.
+    count: 4,
+  },
+  make(p: number, q: number, up: number, m: number, t: number) {
+    const A = up ? [[p, q], [0, p]] : [[p, 0], [q, p]];
+    const [o, zero] = up ? ["y", "z"] : ["z", "y"];
+    const at = up ? pt(1, 2) : pt(2, 1);
+    const B = up ? [[m, t], [0, m]] : [[m, 0], [t, m]];
+    const B2 = mul(B, B);
+    const off = up ? B2[0][1] : B2[1][0];
+    const sums = [2 * m + t, -2 * m - t];
+    need(sums[0] !== 0 && same(mul(A, B), mul(B, A)), "두 합이 0이거나 B가 A와 바꿀 수 없습니다.");
+    const v = Math.max(...sums);
+    // AB와 BA의 성분: 위 꼴은 (1, 1) · (1, 2), 아래 꼴은 (1, 1) · (2, 1)을 견준다.
+    // q=1이면 «z=0에서 z=0»이 되므로 한 번만 쓴다.
+    const nil = q === 1 ? `$${zero}=0$` : `$${co(q)}${zero}=0$에서 $${zero}=0$`;
+    const first = up
+      ? `$(1, 1)$ 성분은 각각 $${comboT([[p, "x"], [q, "z"]])}$, $${co(p)}x$이고 두 성분이 같으므로 ${nil}이다. $(1, 2)$ 성분은 각각 $${comboT([[p, "y"], [q, "w"]])}$, $${comboT([[q, "x"], [p, "y"]])}$이고 두 성분이 같으므로 $w=x$이다.`
+      : `$(1, 1)$ 성분은 각각 $${co(p)}x$, $${comboT([[p, "x"], [q, "y"]])}$이고 두 성분이 같으므로 ${nil}이다. $(2, 1)$ 성분은 각각 $${comboT([[q, "x"], [p, "z"]])}$, $${comboT([[p, "z"], [q, "w"]])}$이고 두 성분이 같으므로 $w=x$이다.`;
+    return {
+      branch: up ? "A의 (1, 2) 성분이 0이 아님" : "A의 (2, 1) 성분이 0이 아님",
+      slots: [mat(A), m * m, at, off],
+      answer: `$${v}$`,
+      steps: [
+        `$B=\\begin{pmatrix}x&y\\\\z&w\\end{pmatrix}$라 하면 $AB$와 $BA$의 ${first}`,
+        `$${zero}=0$, $w=x$이므로 $B^2=${up ? `\\begin{pmatrix}x^2&2xy\\\\0&x^2\\end{pmatrix}` : `\\begin{pmatrix}x^2&0\\\\2xz&x^2\\end{pmatrix}`}$이고, 주어진 두 성분에서 $x^2=${m * m}$, $2x${o}=${off}$이다.`,
+        `$x=${m}$이면 $${o}=${t}$이고, $x=${-m}$이면 $${o}=${-t}$이다.`,
+        `$B$의 모든 성분의 합은 $2x+${o}$이므로 $${2 * m}${sgn(t)}=${sums[0]}$ 또는 $${-2 * m}${sgn(-t)}=${sums[1]}$이다.`,
+        `따라서 구하는 최댓값은 $${v}$이다.`,
+      ],
+    };
+  },
+  check([a, n11, place, off]) {
+    const A = ints(readM(String(a)));
+    const [i, j] = readPlace(String(place));
+    const [u, w] = [Number(n11), Number(off)];
+    need(Number.isInteger(u) && Number.isInteger(w), "성분을 읽을 수 없습니다.");
+    // B의 네 성분을 넣어 보며 AB=BA이고 B²의 두 성분이 맞는 것을 모두 찾는다(풀이의 «B의 꼴»을 쓰지 않는다).
+    const found: number[] = [];
+    for (let x = -9; x <= 9; x++)
+      for (let y = -9; y <= 9; y++)
+        for (let z = -9; z <= 9; z++)
+          for (let d = -9; d <= 9; d++) {
+            const B = [[x, y], [z, d]];
+            if (!same(mul(A, B), mul(B, A))) continue;
+            const S = mul(B, B);
+            if (S[0][0] !== u || S[i][j] !== w) continue;
+            found.push(x + y + z + d);
+          }
+    need(found.length > 0, "B가 없습니다.");
+    return res(Math.max(...found));
+  },
+});
+
+/* ── 심화중 · 단답형: 이차식의 관계로 정하는 거듭제곱 ──────────────────── */
 
 const cycleRel: HighSpec = spec({
   key: "relation-power-combination",
   format: "단답형",
-  difficulty: "심화상",
+  difficulty: "심화중",
   title: "A²±A+E=O를 만족시키는 행렬의 거듭제곱을 A와 E로 나타내기",
   ability: "reasoning",
   plan: "(A±E)를 곱해 A³=∓E를 얻고, 지수를 3으로 나눈 나머지와 몫의 홀짝으로 각 거듭제곱을 줄인 뒤, A²을 관계식으로 바꾸어 pA+qE로 모은다.",
@@ -252,4 +371,4 @@ function reduce(s: number, n: number): [number, number] {
   return [g * base[0], g * base[1]];
 }
 
-export const x04extra: HighSpec[] = [triPower, nilCount, cycleRel];
+export const x04extra: HighSpec[] = [triPower, nilCount, rootEntries, cycleRel];

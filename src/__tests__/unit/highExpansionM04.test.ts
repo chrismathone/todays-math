@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
-import { add, eye, kx, mul, pow } from "@/lib/examStudy/families/high/common1/matrices/kit";
+import { add, eye, kx, mat, mul, pow, same, sub, type M } from "@/lib/examStudy/families/high/common1/matrices/kit";
 import { x04 } from "@/lib/examStudy/families/high/common1/matrices/x04";
 import { sameKeys } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
@@ -27,17 +27,17 @@ const CELLS = {
   "기본 객관식": 20,
   "기본 단답형": 16,
   "기본 서술형": 16,
-  "응용 객관식": 20,
+  "응용 객관식": 16,
   "응용 단답형": 24,
   "응용 서술형": 20,
   "심화하 객관식": 15,
-  "심화하 단답형": 20,
+  "심화하 단답형": 16,
   "심화하 서술형": 20,
-  "심화중 객관식": 16,
-  "심화중 단답형": 24,
-  "심화중 서술형": 20,
+  "심화중 객관식": 12,
+  "심화중 단답형": 23,
+  "심화중 서술형": 18,
   "심화상 객관식": 15,
-  "심화상 단답형": 22,
+  "심화상 단답형": 18,
   "심화상 서술형": 18,
 };
 
@@ -57,9 +57,10 @@ describe("HC10404 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(CELLS);
   });
 
-  it("새 구조는 응용 · 심화중 · 심화상에 있고 한 유형이 다섯 문항을 넘지 않는다", () => {
+  it("새 구조는 응용 · 심화중에 있고 한 유형이 다섯 문항을 넘지 않는다", () => {
+    // relation-power-combination은 경우 나누기가 하나라 심화상에서 심화중으로 옮겼다(검토 125~128).
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
-    expect([...levels].sort()).toEqual(["심화상", "심화중", "응용"].sort());
+    expect([...levels].sort()).toEqual(["심화중", "응용"].sort());
     for (const { f, items } of xs) expect(items.length, f.id).toBeLessThanOrEqual(5);
   });
 
@@ -141,7 +142,9 @@ describe("HC10404 확장 판", () => {
     expect(pow(C, 3)).toEqual(eye());
     expect(cup([C, 20])).toEqual(cup([C, 35]));
     expect(cup([C, 20])).toEqual(cup([kx(-1, C), 20]));
-    expect(cup([C, 20])).not.toEqual(cup([C, 21]));
+    // 행렬 하나에 한 문항: 전치하거나 지수만 바꾼 것도 같은 문항이다(검토 23 · 27).
+    expect(cup([C, 20])).toEqual(cup([C, 21]));
+    expect(cup([C, 20])).toEqual(cup([[[0, 1], [-1, -1]], 22]));
     // 계산하는 곱 (A-kE)B가 같으면 같은 문항이다.
     const sp = sameOf("shift-product-entry");
     expect(sp([A, B, 2, [0, 0], 0])).toEqual(sp([add(A, eye()), B, 3, [1, 1], 2]));
@@ -151,8 +154,10 @@ describe("HC10404 확장 판", () => {
     const spec = (key: string) => (x04.extra ?? []).find((s) => s.key === key)!;
     const same = (key: string, args: unknown[]) => sameKeys(spec(key) as never, args);
     // 대각 성분의 부호, 남은 성분, 위 / 아래 삼각은 답의 부호 · 배수만 바꾼다.
-    expect(same("equal-diagonal-power", [2, 3, 1, 5])).toEqual(same("equal-diagonal-power", [-2, -1, 0, 5]));
-    expect(same("equal-diagonal-power", [2, 3, 1, 5])).not.toEqual(same("equal-diagonal-power", [2, 3, 1, 6]));
+    expect(same("equal-diagonal-power", [2, 3, 1, 5])[0]).toEqual(same("equal-diagonal-power", [-2, -1, 0, 5])[0]);
+    expect(same("equal-diagonal-power", [2, 3, 1, 5])[0]).not.toEqual(same("equal-diagonal-power", [2, 3, 1, 6])[0]);
+    // 둘째 열쇠는 행렬: 전치하고 부호를 바꾼 행렬은 지수가 달라도 같은 문항이다(검토 44 · 45).
+    expect(same("equal-diagonal-power", [3, -1, 1, 5])[1]).toEqual(same("equal-diagonal-power", [-3, -1, 0, 4])[1]);
     // m²의 약수의 개수가 같으면(2와 3) 같은 계산이다.
     expect(same("nilpotent-entry-count", [2, 0])).toEqual(same("nilpotent-entry-count", [3, 1]));
     expect(same("nilpotent-entry-count", [2, 0])).not.toEqual(same("nilpotent-entry-count", [6, 0]));
@@ -177,6 +182,130 @@ describe("HC10404 확장 판", () => {
       expect(all, `m=${m}`).toBe(2 * divisors);
       expect(positive, `m=${m}`).toBe(divisors - 1);
     }
+  });
+
+  it("조건을 만족시키는 행렬이 실제로 있다(늘린 문항은 전부, 공개 문항은 센다)", () => {
+    // 행렬이 발문에 그대로 있거나 성분 몇 개만 감춘 유형은 공용 시험의 독립 검산(check)이 감춘 성분을 구해 모든 조건을
+    // 다시 확인한다. 여기서는 행렬을 관계식으로만 주는 유형을 본다.
+    const argsOf = (key: string, fs: typeof v1) =>
+      fs.filter(({ f }) => f.high.spec.key === key).flatMap(({ f }) => f.high.spec.args as unknown[][]);
+    const bad = (key: string, fs: typeof v1, ok: (a: unknown[]) => boolean) => argsOf(key, fs).filter((a) => !ok(a)).length;
+    // 세제곱의 합과 차: A±B=M, AB=N, AB=BA. B는 M과 바꿀 수 있어 M의 일차식이고, M의 고윳값 λ마다 B의 고윳값 b가
+    // 실수인 이차방정식(합 b²-λb+μ=0, 차 b²+λb-μ=0, μ는 N의 고윳값)을 풀어야 한다.
+    const realPair = ([form, M, N]: unknown[]) => {
+      const [m, n] = [M as number[][], N as number[][]];
+      const n1 = m[0][1] !== 0 ? n[0][1] / m[0][1] : n[1][0] / m[1][0];
+      const n0 = n[0][0] - n1 * m[0][0];
+      if (![0, 1].every((i) => [0, 1].every((j) => Math.abs(n[i][j] - (n0 * (i === j ? 1 : 0) + n1 * m[i][j])) < 1e-9)))
+        return false;
+      const [t, d] = [m[0][0] + m[1][1], m[0][0] * m[1][1] - m[0][1] * m[1][0]];
+      const s = form ? 1 : -1;
+      const D = (l: number) => l * l + 4 * s * (n0 + n1 * l);
+      const disc = t * t - 4 * d;
+      if (disc < 0) return true;
+      if (disc > 0) return [-1, 1].every((e) => D((t + e * Math.sqrt(disc)) / 2) >= -1e-9);
+      const g = D(t / 2);
+      return g > 1e-9 || (Math.abs(g) < 1e-9 && Math.abs(n1 + (s * t) / 4) < 1e-9);
+    };
+    // 검토의 114(A-B=(3, -1; 1, -2), AB=(8, -2; 2, -2))는 실수 행렬이 없고, 검토의 예는 있다.
+    expect(realPair([1, [[3, -1], [1, -2]], [[8, -2], [2, -2]]])).toBe(false);
+    const [A, B] = [[[5, -2], [2, -5]], [[2, -1], [1, -3]]];
+    expect(realPair([1, sub(A, B), mul(A, B)])).toBe(true);
+    expect(bad("commuting-cube-identity~2", xs, realPair)).toBe(0);
+    expect(argsOf("commuting-cube-identity~2", xs).length).toBe(5);
+    // 공개 문항: 다섯 모두 실수 행렬이 있다(세어 본 값).
+    expect(bad("commuting-cube-identity", v1, realPair)).toBe(0);
+    // AB=A, BA=B, A+B=S: S²=2S이면 A=B=S/2가 조건을 만족시킨다(AB=S²/4=S/2=A).
+    const absorbing = ([S]: unknown[]) => same(mul(S as M, S as M), kx(2, S as M));
+    expect(bad("absorbing-pair~2", xs, absorbing)).toBe(0);
+    expect(bad("absorbing-pair", v1, absorbing)).toBe(0);
+    // A+B=E, AB=O: A²=A이면 B=E-A가 조건을 만족시킨다.
+    const split = ([P]: unknown[]) => same(mul(P as M, P as M), P as M) && same(mul(P as M, sub(eye(), P as M)), kx(0, eye()));
+    expect(bad("complementary-idempotent~2", xs, split)).toBe(0);
+    expect(bad("complementary-idempotent", v1, split)).toBe(0);
+    // A²±A+E=O인 행렬: (0, -1; 1, ∓1).
+    for (const s of [1, -1]) {
+      const R = [[0, -1], [1, s]];
+      expect(add(add(mul(R, R), kx(-s, R)), eye())).toEqual([[0, 0], [0, 0]]);
+    }
+  });
+
+  it("검토의 해설 · 보기 고침이 들어 있다", () => {
+    const of = (key: string) => xs.filter(({ f }) => f.high.spec.key === key);
+    const bad: string[] = [];
+    // 57~61: 버리는 값을 밝히고, 인수의 차례를 x(x+1)로, 정답과 부호만 다른 보기를 넣는다.
+    for (const { f } of of("involution-product-power~2"))
+      for (const a of f.high.spec.args as [M, number, number, number, number, [number, number]][]) {
+        const item = f.high.spec.make(...a);
+        const t = item.steps.join("\n");
+        if (/않아 버린다|\(x[+-]\d+\)x=0/.test(t)) bad.push(`버리는 문장 ${JSON.stringify(a)}`);
+        const [Am, fq, g, x0, n] = a;
+        const P = mul(Am, [[x0, fq], [g, x0]]);
+        const c = mul(P, P)[0][0] ** Math.floor(n / 2);
+        if (!(item.wrong ?? []).some((w) => w[0] === mat(kx(-c, P)))) bad.push(`부호만 다른 보기 ${JSON.stringify(a)}`);
+      }
+    // 82~86: 버릴 a가 든 보기가 둘 이상이다.
+    for (const { f } of of("cube-condition-power~2"))
+      for (const a of f.high.spec.args as [M, [number, number], number, number][]) {
+        const item = f.high.spec.make(...a);
+        const right = Number(/a=(-?\d+)/.exec(item.answer)![1]);
+        const other = (item.wrong ?? []).filter((w) => /^\$a=(-?\d+)\$/.test(String(w[0])) && Number(/a=(-?\d+)/.exec(String(w[0]))![1]) !== right);
+        if (other.length < 2) bad.push(`버릴 a ${JSON.stringify(a)}`);
+      }
+    // 102 · 103 · 105: (1, 1) · (2, 2) 성분만 묻는다. 117~119: 홀수 지수, (2, 1) 성분은 묻지 않는다.
+    for (const { f, items } of of("nilpotent-shift-power~2"))
+      for (const d of items) if (!/\$\((1, 1|2, 2)\)\$ 성분을 구하고/.test(d.content)) bad.push(`${f.id} 묻는 자리`);
+    for (const { f, items } of of("anticommuting-power~2"))
+      for (const d of items) {
+        const n = Number(/\(A\+B\)\^\{(\d+)\}/.exec(d.content)![1]);
+        if (n % 2 === 0 || d.content.includes("$(2, 1)$ 성분")) bad.push(`${f.id} ${n}`);
+      }
+    // 47~51: 따로 계산하는 풀이를 네 기준 모두가 받는다. 111: 거듭제곱 기준의 다른 풀이는 직접 곱하는 것이다.
+    for (const { f, items } of of("difference-of-squares-unknown~2"))
+      for (const d of items) if ((JSON.stringify(d.rubric).match(/따로 계산하는 풀이/g) ?? []).length < 4) bad.push(`${f.id} 채점`);
+    for (const { f, items } of of("rank-one-power~2"))
+      for (const d of items) {
+        const r = JSON.stringify(d.rubric);
+        if (!r.includes("직접 거듭 곱하여") || r.includes("거듭 넣어도")) bad.push(`${f.id} 채점`);
+      }
+    expect(bad).toEqual([]);
+  });
+
+  it("교환법칙과 제곱의 두 성분: AB=BA가 없으면 B가 정해지지 않는다", () => {
+    const s = (x04.extra ?? []).find((t) => t.key === "commuting-root-entries")!;
+    const sums = (u: number, w: number, at: [number, number], A?: M) => {
+      const out = new Set<number>();
+      for (let x = -6; x <= 6; x++)
+        for (let y = -6; y <= 6; y++)
+          for (let z = -6; z <= 6; z++)
+            for (let d = -6; d <= 6; d++) {
+              const B = [[x, y], [z, d]];
+              if (A && !same(mul(A, B), mul(B, A))) continue;
+              const S = mul(B, B);
+              if (S[0][0] === u && S[at[0]][at[1]] === w) out.add(x + y + z + d);
+            }
+      return out;
+    };
+    for (const { f } of xs.filter(({ f }) => f.high.spec.key === "commuting-root-entries"))
+      for (const [p, q, up, m, t] of f.high.spec.args as number[][]) {
+        const A = up ? [[p, q], [0, p]] : [[p, 0], [q, p]];
+        const at: [number, number] = up ? [0, 1] : [1, 0];
+        expect(sums(m * m, 2 * m * t, at, A).size, JSON.stringify([p, q, up, m, t])).toBe(2);
+        expect(sums(m * m, 2 * m * t, at).size).toBeGreaterThan(2);
+      }
+    expect(s.difficulty).toBe("심화중");
+  });
+
+  it("두 차시의 늘린 문항에 «A^k이면 A^(k+1)도» 꼴의 줄과 뜻을 정하지 않은 «대각 성분»이 없다", () => {
+    const bad: string[] = [];
+    for (const f of highExpansionFamilies().filter((g) => g.high.lesson === "HC10403" || g.high.lesson === LESSON))
+      for (let v = 0; v < sizeOf(f); v++) {
+        const d = f.generate(0, v);
+        const t = [d.content, d.solution, JSON.stringify(d.rubric ?? "")].join("\n");
+        const hit = /A\^k|A\^\{k\+1\}|\^\{k-1\}|다음 거듭제곱에도|대각 성분/.exec(t);
+        if (hit) bad.push(`${f.id} ${v + 1}: ${hit[0]}`);
+      }
+    expect(bad).toEqual([]);
   });
 
   it("관계식의 거듭제곱은 두 지수가 같은 꼴이거나 부호만 다르면 쓰지 않는다", () => {
