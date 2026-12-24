@@ -10,6 +10,7 @@ import { conditionToRosterExplain } from "./condition-to-roster-explain";
 import { membershipTrue } from "./membership-true";
 import { rootIsAnElement } from "./root-is-an-element";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
+import { rosterToCondition } from "./roster-to-condition";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20201",
@@ -19,5 +20,6 @@ export const lesson: HighLessonSpecs = {
     rosterSumFromCondition,
     rootIsAnElement,
     conditionToRosterExplain,
+    rosterToCondition,
   ],
 };
