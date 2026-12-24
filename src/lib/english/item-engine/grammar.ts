@@ -877,8 +877,12 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         const person = who.tag === "subj" || who.tag === "name";
-        // he is tiring of noodles — tire 는 스스로 질린다는 뜻으로도 쓴다
-        if (own.forms.has("pp") && person && own.base !== "tire")
+        // he is tiring of noodles · he was worrying about it — 스스로 그런다는 뜻으로도 쓴다
+        if (
+          own.forms.has("pp") &&
+          person &&
+          !["tire", "worry"].includes(own.base)
+        )
           return [
             {
               at: i,

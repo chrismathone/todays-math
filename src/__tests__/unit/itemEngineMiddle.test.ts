@@ -189,6 +189,25 @@ describe("중학교 글에서 만든 배열 · 어형", () => {
     expect(made.length).toBeGreaterThan(0);
     for (const { marked } of made) expect(marked).not.toContain("(person)");
   });
+  it("«expects the class (read)» 는 will read 도 되어 어형으로 묻지 않는다", () => {
+    const asked = (start: string) =>
+      makeMany(
+        "word_form",
+        {
+          ...short,
+          text: short.text.replace(
+            "I am reading the biggest book in our house now.",
+            `My uncle ${start} to read them soon.`,
+          ),
+        },
+        20,
+        { seed: 1, grade: "중2" },
+      ).some(({ marked }) => marked.includes("|(read)|to read"));
+    expect(asked("expects the class")).toBe(false);
+    // 위가 헛돌지 않는다는 대조 — me will read 는 말이 되지 않는다
+    expect(asked("expects me")).toBe(true);
+    expect(asked("allows the class")).toBe(true);
+  });
   it("«is (bake)» 처럼 과거분사도 되는 자리는 묻지 않는다", () => {
     const text = short.text.replace(
       "I am reading the biggest book in our house now.",

@@ -1457,6 +1457,17 @@ function passiveFits(passage: Passage, { rule, sentence, from }: Placed) {
     tokens[at + 1]?.tag ?? "",
   );
 }
+/** «expects a lower volume (help)» — that 을 뺀 절로 읽어 will help 라고 쓴 답도 맞다 */
+function clauseFits(passage: Passage, { rule, sentence, from }: Placed) {
+  if (rule !== "object-to") return false;
+  const { tokens, start } = passage.sentences[sentence];
+  const before = tokens.filter((token) => start + token.start < from);
+  // me · him 은 주어가 될 수 없어 to 하나로 정해진다
+  return (
+    before.at(-1)?.tag !== "obj" &&
+    before.findLast(({ tag }) => tag === "verb")?.base === "expect"
+  );
+}
 const wordForm: Generator = (passage, ask, random) => {
   const pool = placedHits(passage, ask.grade).flatMap((hit) => {
     const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
@@ -1464,7 +1475,8 @@ const wordForm: Generator = (passage, ask, random) => {
       base !== hit.right.toLowerCase() &&
       base !== "person" &&
       !ableFits(passage, hit) &&
-      !passiveFits(passage, hit)
+      !passiveFits(passage, hit) &&
+      !clauseFits(passage, hit)
       ? [{ ...hit, base }]
       : [];
   });

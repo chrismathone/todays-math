@@ -198,6 +198,8 @@ describe("어법 — 물으면 안 되는 자리", () => {
       "grown → growing",
     );
     never("She wonders whether he is tired of noodles.", "tired → tiring");
+    // he was worrying about the test — 스스로 걱정한다는 뜻으로도 쓴다
+    never("He was worried about the test.", "worried → worrying");
     never("A company that has many buses can fix them.", "has → have");
     never(
       "They work independently of each other every day.",
