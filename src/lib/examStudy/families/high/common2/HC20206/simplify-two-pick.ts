@@ -31,6 +31,7 @@ import {
 
 type Args = [at: number];
 const D = "드모르간의 법칙";
+const DN = "드모르간의 법칙과 여집합의 성질";
 const S = "차집합의 성질";
 const P = "분배법칙";
 const N = "여집합의 성질";
@@ -51,7 +52,7 @@ const CHAINS: readonly Chain[] = [
     "A\\cap (A-B)^{C}",
     S,
     "A\\cap (A\\cap B^{C})^{C}",
-    D,
+    DN,
     "A\\cap (A^{C}\\cup B)",
     P,
     "(A\\cap A^{C})\\cup (A\\cap B)",
@@ -64,7 +65,7 @@ const CHAINS: readonly Chain[] = [
     "(A\\cup B)\\cap (A-B)^{C}",
     S,
     "(A\\cup B)\\cap (A\\cap B^{C})^{C}",
-    D,
+    DN,
     "(A\\cup B)\\cap (A^{C}\\cup B)",
     P,
     "(A\\cap A^{C})\\cup B",
@@ -136,7 +137,7 @@ const CHAINS: readonly Chain[] = [
   ),
   chainOf(
     "(A^{C}\\cap B)^{C}\\cap (A\\cup B)",
-    D,
+    DN,
     "(A\\cup B^{C})\\cap (A\\cup B)",
     P,
     "A\\cup (B^{C}\\cap B)",
@@ -147,7 +148,7 @@ const CHAINS: readonly Chain[] = [
   ),
   chainOf(
     "(A^{C}\\cup B^{C})^{C}\\cup (A-B)",
-    D,
+    DN,
     "(A\\cap B)\\cup (A-B)",
     S,
     "(A\\cap B)\\cup (A\\cap B^{C})",
@@ -206,7 +207,7 @@ const CHAINS: readonly Chain[] = [
     "(A-B)^{C}\\cup A",
     S,
     "(A\\cap B^{C})^{C}\\cup A",
-    D,
+    DN,
     "(A^{C}\\cup B)\\cup A",
     K,
     "A\\cup (A^{C}\\cup B)",
@@ -219,7 +220,7 @@ const CHAINS: readonly Chain[] = [
   ),
   chainOf(
     "(A\\cup B^{C})^{C}\\cup (A\\cup B)^{C}",
-    D,
+    DN,
     "(A^{C}\\cap B)\\cup (A^{C}\\cap B^{C})",
     P,
     "A^{C}\\cap (B\\cup B^{C})",
@@ -228,7 +229,7 @@ const CHAINS: readonly Chain[] = [
     O,
     "A^{C}",
   ),
-  chainOf("(A^{C}-B)^{C}", S, "(A^{C}\\cap B^{C})^{C}", D, "A\\cup B"),
+  chainOf("(A^{C}-B)^{C}", S, "(A^{C}\\cap B^{C})^{C}", DN, "A\\cup B"),
   chainOf("(A-B^{C})^{C}", S, "(A\\cap (B^{C})^{C})^{C}", N, "(A\\cap B)^{C}"),
 ];
 const answerOf = (c: Chain) => {

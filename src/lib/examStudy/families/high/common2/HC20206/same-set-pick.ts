@@ -24,6 +24,7 @@ import {
 
 type Args = [at: number];
 const D = "드모르간의 법칙";
+const DN = "드모르간의 법칙과 여집합의 성질";
 const S = "차집합의 성질";
 const P = "분배법칙";
 const N = "여집합의 성질";
@@ -76,14 +77,14 @@ export const TRUE: readonly Chain[] = [
     S,
     "A\\cap (B-C)",
   ),
-  chainOf("(A-B)^{C}", S, "(A\\cap B^{C})^{C}", D, "A^{C}\\cup B"),
+  chainOf("(A-B)^{C}", S, "(A\\cap B^{C})^{C}", DN, "A^{C}\\cup B"),
   chainOf(
     "A-(A-B)",
     S,
     "A\\cap (A-B)^{C}",
     S,
     "A\\cap (A\\cap B^{C})^{C}",
-    D,
+    DN,
     "A\\cap (A^{C}\\cup B)",
     P,
     "(A\\cap A^{C})\\cup (A\\cap B)",

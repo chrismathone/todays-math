@@ -10,7 +10,7 @@ import { deMorganCount } from "./de-morgan-count";
 import { deMorganExplain } from "./de-morgan-explain";
 import { countXAbsorb } from "./count-x-absorb";
 import { countXSize } from "./count-x-size";
-import { countXTwoConditions } from "./count-x-two-conditions";
+import { countXTwoConditions, countXTwoCount } from "./count-x-two-conditions";
 import { deMorganIntervalParam } from "./de-morgan-interval-param";
 import { hiddenRelationLetter } from "./hidden-relation-letter";
 import { recoverByDeMorgan } from "./recover-by-de-morgan";
@@ -50,5 +50,6 @@ export const lesson: HighLessonSpecs = {
     threeSetKnownSum,
     letterByLawExplain,
     lawLetterCases,
+    countXTwoCount,
   ],
 };

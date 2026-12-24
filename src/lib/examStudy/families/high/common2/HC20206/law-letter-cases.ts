@@ -12,8 +12,11 @@ import { int, need, res } from "../../check";
 import { spec } from "../../spec";
 import {
   chainEnd,
+  chainLabels,
   chainLines,
   holds,
+  lawLabel,
+  lawsOfLabel,
   parse,
   shapeKey,
   span,
@@ -24,8 +27,8 @@ import {
 
 /** 정리를 한 줄로 — 쓴 법칙을 차례로 적고 등식을 잇는다(별책 한 쪽 안에 두려고) */
 const oneLine = (c: Chain, fix: (s: string) => string = (s) => s) => {
-  const laws = [...new Set(c.slice(1).map((s) => (s as [Law, unknown])[0]))];
-  return `${laws.join(", ")}에 의하여 $${chainLines(c)
+  const laws = [...new Set(chainLabels(c).flatMap(lawsOfLabel))] as Law[];
+  return `${lawLabel(laws)}에 의하여 $${chainLines(c)
     .map((x) => fix(tex(x)))
     .join("=")}$이다.`;
 };

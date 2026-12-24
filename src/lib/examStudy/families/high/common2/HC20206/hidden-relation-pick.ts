@@ -29,6 +29,7 @@ type Args = [at: number];
 export type Rel =
   "AB" | "BA" | "disj" | "cover" | "eq" | "A0" | "B0" | "AU" | "BU";
 const D = "드모르간의 법칙";
+const DN = "드모르간의 법칙과 여집합의 성질";
 const S = "차집합의 성질";
 const P = "분배법칙";
 const N = "여집합의 성질";
@@ -68,7 +69,7 @@ export const ROWS: readonly (readonly [Chain, string, string])[] = [
       "(A-B)^{C}\\cap A",
       S,
       "(A\\cap B^{C})^{C}\\cap A",
-      D,
+      DN,
       "(A^{C}\\cup B)\\cap A",
       P,
       "(A^{C}\\cap A)\\cup (B\\cap A)",
@@ -81,11 +82,11 @@ export const ROWS: readonly (readonly [Chain, string, string])[] = [
     "$B\\cap A=A$이면 $A$의 원소는 모두 $B$의 원소이다",
   ],
   [
-    chainOf("(A^{C}\\cup B^{C})^{C}", D, "A\\cap B"),
+    chainOf("(A^{C}\\cup B^{C})^{C}", DN, "A\\cap B"),
     "A",
     "$A\\cap B=A$이면 $A$의 원소는 모두 $B$의 원소이다",
   ],
-  [chainOf("(A^{C}\\cap B^{C})^{C}", D, "A\\cup B"), "U", "$A\\cup B=U$이다"],
+  [chainOf("(A^{C}\\cap B^{C})^{C}", DN, "A\\cup B"), "U", "$A\\cup B=U$이다"],
   [
     chainOf(
       "(A\\cup B)\\cap B^{C}",
@@ -119,7 +120,7 @@ export const ROWS: readonly (readonly [Chain, string, string])[] = [
   [
     chainOf(
       "(A\\cup B^{C})^{C}",
-      D,
+      DN,
       "A^{C}\\cap B",
       "교환법칙",
       "B\\cap A^{C}",
@@ -178,7 +179,7 @@ export const ROWS: readonly (readonly [Chain, string, string])[] = [
       "A\\cap (A-B)^{C}",
       S,
       "A\\cap (A\\cap B^{C})^{C}",
-      D,
+      DN,
       "A\\cap (A^{C}\\cup B)",
       P,
       "(A\\cap A^{C})\\cup (A\\cap B)",

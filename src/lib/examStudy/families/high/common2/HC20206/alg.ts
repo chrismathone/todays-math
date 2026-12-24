@@ -388,68 +388,168 @@ export function lawsBetween(x: Ex, y: Ex): Set<Law> {
   return out;
 }
 
-/** 거들기만 하는 법칙(한 줄에 함께 써도 그 줄의 법칙 이름을 바꾸지 않는다) */
-const HELPERS: readonly Law[] = [
-  "교환법칙",
-  "여집합의 성질",
-  "전체집합과 공집합의 성질",
-];
-/**
- * 한 줄 → 다음 줄이 `law` 를 한 번 이상 쓰고, 그 밖에는 거드는 법칙만 써서 세 번 안에 되는가(풀이의 한 줄에 드모르간과
- * (Xᶜ)ᶜ=X 를 함께 쓰는 것처럼). 법칙 이름을 묻는 유형(B1)은 `lawsBetween` 으로 한 번만 쓴 줄을 쓴다.
- */
-export function stepOk(x: Ex, y: Ex, law: Law): boolean {
-  type Node = [Ex, boolean];
-  let front: Node[] = [[x, false]];
-  const want = key(y);
-  for (let d = 0; d < 3; d += 1) {
-    const next: Node[] = [];
-    const seen = new Set<string>();
-    for (const [e, used] of front)
-      for (const [l, z] of rewrites(e)) {
-        if (l !== law && !HELPERS.includes(l)) continue;
-        const u = used || l === law;
-        if (u && key(z) === want) return true;
-        const tag = `${key(z)}|${u}`;
-        if (!seen.has(tag)) {
-          seen.add(tag);
-          next.push([z, u]);
-        }
-      }
-    front = next;
-  }
-  return false;
+/* ── 한 줄에 쓴 법칙의 묶음 ─────────────────────────────────────────── */
+
+/** 같은 연산이 이어진 마디를 펼친 차례(괄호를 지운 것) */
+function flat(e: Ex, op: "cup" | "cap"): Ex[] {
+  return e.k === op ? [...flat(e.a, op), ...flat(e.b, op)] : [e];
 }
-/** 풀이 사슬: [처음 식, 법칙, 다음 식, 법칙, …] — 줄마다 `stepOk` 를 지나야 한다 */
-export type Chain = readonly [Ex, ...(readonly [Law, Ex])[]];
+/**
+ * 교환 · 결합 · X∩X=X 를 지운 열쇠(`set` 이 참이면 항의 차례도 지운다). 차례를 지우지 않은 열쇠가 같으면 결합법칙만으로
+ * 된다 — 결합법칙은 항의 차례를 그대로 두고 괄호만 옮기고, 이웃한 같은 항은 X∩X=X 로 하나가 된다.
+ */
+function acKey(e: Ex, set: boolean): string {
+  if (e.k === "cup" || e.k === "cap") {
+    const ks = flat(e, e.k).map((x) => acKey(x, set));
+    const xs = set
+      ? [...new Set(ks)].sort()
+      : ks.filter((k, i) => k !== ks[i - 1]);
+    return `${e.k}(${xs.join(",")})`;
+  }
+  if (e.k === "c") return `c(${acKey(e.a, set)})`;
+  if (e.k === "minus") return `m(${acKey(e.a, set)},${acKey(e.b, set)})`;
+  return key(e);
+}
+/** 마디마다 두 자식을 맞바꾸기만 해서 같아지는가(교환법칙만) */
+function swapOnly(p: Ex, q: Ex): boolean {
+  if (p.k !== q.k) return false;
+  if (p.k === "cup" || p.k === "cap") {
+    const r = q as typeof p;
+    return (
+      (swapOnly(p.a, r.a) && swapOnly(p.b, r.b)) ||
+      (swapOnly(p.a, r.b) && swapOnly(p.b, r.a))
+    );
+  }
+  if (p.k === "c") return swapOnly(p.a, (q as typeof p).a);
+  if (p.k === "minus") {
+    const r = q as typeof p;
+    return swapOnly(p.a, r.a) && swapOnly(p.b, r.b);
+  }
+  return key(p) === key(q);
+}
+/** 교환법칙 · 결합법칙만의 줄 — 적은 묶음이 꼭 필요한 것과 같은가 */
+function acOnly(x: Ex, y: Ex, laws: ReadonlySet<Law>): boolean {
+  if (key(x) === key(y)) return false;
+  const assoc = acKey(x, false) === acKey(y, false);
+  const swap = swapOnly(x, y);
+  if (laws.size === 1) return laws.has("결합법칙") ? assoc : swap;
+  return !assoc && !swap && acKey(x, true) === acKey(y, true);
+}
+const AC: readonly Law[] = ["교환법칙", "결합법칙"];
+/** 말없이 거들어도 되는 큰 법칙들 — 교환법칙은 이 법칙들을 쓰는 줄에서만 이름 없이 쓴다 */
+const BIG: readonly Law[] = ["분배법칙", "드모르간의 법칙"];
+const okMemo = new Map<string, boolean>();
+/**
+ * 한 줄 → 다음 줄이 꼭 `laws` 의 법칙들로 되는가 — 묶음 밖의 법칙은 쓰지 않고, 묶음의 법칙은 모두 한 번 이상 쓴다.
+ * 교환 · 결합만의 줄은 `acOnly` 로 가린다. 그 밖의 줄은 세 번 안에 찾고, 분배법칙이나 드모르간의 법칙을 적은 줄은
+ * 교환법칙을 이름 없이 거들게 쓴다.
+ */
+export function stepOk(x: Ex, y: Ex, laws: ReadonlySet<Law>): boolean {
+  const memo = `${key(x)}|${key(y)}|${[...laws].sort().join()}`;
+  const hit = okMemo.get(memo);
+  if (hit !== undefined) return hit;
+  let found = false;
+  if ([...laws].every((l) => AC.includes(l))) found = acOnly(x, y, laws);
+  else {
+    const silentSwap =
+      !laws.has("교환법칙") && [...laws].some((l) => BIG.includes(l));
+    type Node = [Ex, ReadonlySet<Law>];
+    let front: Node[] = [[x, new Set()]];
+    const want = key(y);
+    const seen = new Set<string>();
+    search: for (let d = 0; d < 3; d += 1) {
+      const next: Node[] = [];
+      for (const [e, used] of front)
+        for (const [l, z] of rewrites(e)) {
+          if (!laws.has(l) && !(silentSwap && l === "교환법칙")) continue;
+          const u = laws.has(l) ? new Set(used).add(l) : used;
+          if (key(z) === want && u.size === laws.size) {
+            found = true;
+            break search;
+          }
+          const tag = `${key(z)}|${[...u].sort().join()}`;
+          if (!seen.has(tag)) {
+            seen.add(tag);
+            next.push([z, u]);
+          }
+        }
+      front = next;
+    }
+  }
+  okMemo.set(memo, found);
+  return found;
+}
+/** 적은 묶음이 꼭 맞는가 — `stepOk` 를 지나고, 어느 법칙 하나를 빼도 되지 않는다(쓸모없는 이름을 적지 않는다) */
+export function stepExact(x: Ex, y: Ex, laws: ReadonlySet<Law>): boolean {
+  if (!stepOk(x, y, laws)) return false;
+  for (const l of laws) {
+    const less = new Set(laws);
+    less.delete(l);
+    if (less.size && stepOk(x, y, less)) return false;
+  }
+  return true;
+}
+/** 법칙의 묶음을 글로 — «드모르간의 법칙과 여집합의 성질», «차집합의 성질, 교환법칙과 결합법칙» */
+export function lawLabel(laws: readonly Law[]): string {
+  if (laws.length === 1) return laws[0]!;
+  return `${laws.slice(0, -1).join(", ")}과 ${laws[laws.length - 1]}`;
+}
+/** 글로 적은 묶음을 법칙들로 읽는다 */
+export function lawsOfLabel(label: string): Law[] {
+  const out: Law[] = [];
+  let rest = label;
+  while (rest) {
+    const l = LAWS.find((n) => rest.startsWith(n));
+    if (!l) throw Error(`법칙의 묶음이 아니다: ${label}`);
+    out.push(l);
+    rest = rest.slice(l.length).replace(/^(, |과 )/, "");
+  }
+  if (lawLabel(out) !== label) throw Error(`법칙의 묶음이 아니다: ${label}`);
+  return out;
+}
+/** 적은 묶음이 맞지 않을 때, 맞는 묶음들(작은 것부터) — 사슬을 고칠 때 알려 준다 */
+export function lawSetsFor(x: Ex, y: Ex): string[] {
+  const out: string[] = [];
+  for (let m = 1; m < 1 << LAWS.length; m += 1) {
+    const ls = LAWS.filter((_, i) => (m >> i) & 1);
+    if (ls.length > 3) continue;
+    if (stepExact(x, y, new Set(ls))) out.push(lawLabel(ls));
+  }
+  return out.sort((a, b) => a.length - b.length);
+}
+/** 풀이 사슬: [처음 식, 법칙의 묶음, 다음 식, …] — 줄마다 적은 묶음이 실제로 쓴 법칙과 같아야 한다(`stepOk`) */
+export type Chain = readonly [Ex, ...(readonly [string, Ex])[]];
 export function chainOf(first: string, ...rest: string[]): Chain {
   if (rest.length % 2) throw Error("사슬은 [식, 법칙, 식, …] 이다.");
-  const out: [Law, Ex][] = [];
+  const out: [string, Ex][] = [];
   let prev = parse(first);
   for (let i = 0; i < rest.length; i += 2) {
-    const law = rest[i] as Law;
-    if (!LAWS.includes(law)) throw Error(`법칙 이름이 아니다: ${law}`);
+    const label = rest[i]!;
+    const laws = lawsOfLabel(label);
     const next = parse(rest[i + 1]!);
-    if (!stepOk(prev, next, law))
+    if (!stepExact(prev, next, new Set(laws)))
       throw Error(
-        `법칙 «${law}»으로 ${tex(prev)} → ${tex(next)} 이 되지 않는다.`,
+        `«${label}»으로 ${tex(prev)} → ${tex(next)} 이 되지 않는다. 맞는 묶음: ${lawSetsFor(prev, next).join(" / ") || "없음"}`,
       );
-    out.push([law, next]);
+    out.push([label, next]);
     prev = next;
   }
   return [parse(first), ...out];
 }
 export const chainEnd = (c: Chain): Ex =>
-  c.length > 1 ? (c[c.length - 1] as [Law, Ex])[1] : c[0];
+  c.length > 1 ? (c[c.length - 1] as [string, Ex])[1] : c[0];
 /** 사슬의 줄들(처음 식 포함) */
 export const chainLines = (c: Chain): Ex[] => [
   c[0],
-  ...c.slice(1).map((s) => (s as [Law, Ex])[1]),
+  ...c.slice(1).map((s) => (s as [string, Ex])[1]),
 ];
+/** 사슬의 줄마다 적은 법칙의 묶음 */
+export const chainLabels = (c: Chain): string[] =>
+  c.slice(1).map((s) => (s as [string, Ex])[0]);
 /** 사슬을 해설의 글로 — 줄마다 «법칙에 의하여 $X=Y$» */
 export const chainSteps = (c: Chain): string[] =>
   c.slice(1).map((s, i) => {
-    const [law, y] = s as [Law, Ex];
+    const [law, y] = s as [string, Ex];
     const x = chainLines(c)[i]!;
     return `${law}에 의하여 $${tex(x)}=${tex(y)}$이다.`;
   });

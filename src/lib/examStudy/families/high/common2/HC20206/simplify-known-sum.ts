@@ -33,7 +33,7 @@ const P = "분배법칙";
 const N = "여집합의 성질";
 const O = "전체집합과 공집합의 성질";
 const S = "차집합의 성질";
-const D = "드모르간의 법칙";
+const DN = "드모르간의 법칙과 여집합의 성질";
 /** 꼴: [처음 식, 법칙, 다음 식, …] — X 와 C 를 넣어 쓴다 */
 const FORMS: readonly (readonly string[])[] = [
   [
@@ -73,7 +73,7 @@ const FORMS: readonly (readonly string[])[] = [
     "(X\\cup C)\\cap (C-X)^{C}",
     S,
     "(X\\cup C)\\cap (C\\cap X^{C})^{C}",
-    D,
+    DN,
     "(X\\cup C)\\cap (C^{C}\\cup X)",
     P,
     "X\\cup (C\\cap C^{C})",
