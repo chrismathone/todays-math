@@ -25,7 +25,10 @@ export const keyST = (S: number, T: number) => rootsKey(1, -S, T);
 export type C = readonly [re: number, im: number];
 export const cadd = (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]];
 export const csub = (a: C, b: C): C => [a[0] - b[0], a[1] - b[1]];
-export const cmul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+export const cmul = (a: C, b: C): C => [
+  a[0] * b[0] - a[1] * b[1],
+  a[0] * b[1] + a[1] * b[0],
+];
 export const cdiv = (a: C, b: C): C => {
   const s = b[0] * b[0] + b[1] * b[1];
   return [(a[0] * b[0] + a[1] * b[1]) / s, (a[1] * b[0] - a[0] * b[1]) / s];
@@ -41,7 +44,15 @@ export function rootsOf(a: number, b: number, c: number): [C, C] {
   const d = b * b - 4 * a * c;
   const h = -b / (2 * a);
   const r = Math.sqrt(Math.abs(d)) / (2 * a);
-  return d >= 0 ? [[h + r, 0], [h - r, 0]] : [[h, r], [h, -r]];
+  return d >= 0
+    ? [
+        [h + r, 0],
+        [h - r, 0],
+      ]
+    : [
+        [h, r],
+        [h, -r],
+      ];
 }
 /** 허수부가 거의 0인 실수 값. 아니면 NaN */
 export const real = (z: C) => (Math.abs(z[1]) < 1e-7 ? z[0] : NaN);
@@ -56,19 +67,24 @@ export function readValue(v: Wrong[0] | string): number {
 }
 /** 유리수 n/d의 보기 글(정수이면 정수) */
 export function q(n: number, d: number): string {
-  if (!Number.isInteger(n) || !Number.isInteger(d) || d === 0) throw Error(`분수가 아닙니다: ${n}/${d}`);
+  if (!Number.isInteger(n) || !Number.isInteger(d) || d === 0)
+    throw Error(`분수가 아닙니다: ${n}/${d}`);
   const g = gcd(n, d) || 1;
   const [a, b] = d < 0 ? [-n / g, -d / g] : [n / g, d / g];
   return b === 1 ? `${a}` : `${a < 0 ? "-" : ""}\\dfrac{${Math.abs(a)}}{${b}}`;
 }
 /** 같은 값 · 정답과 같은 값 · 값이 없는(분모 0) 오답을 뺀다. 오류의 값이 정답과 같으면 그 오답은 쓰지 않는다. */
-export function distinctQ(answer: string, list: readonly (Wrong | null)[]): Wrong[] {
+export function distinctQ(
+  answer: string,
+  list: readonly (Wrong | null)[],
+): Wrong[] {
   const seen = new Set([readValue(answer)]);
   const out: Wrong[] = [];
   for (const w of list) {
     if (!w) continue;
     const v = readValue(w[0]);
-    if (!Number.isFinite(v) || [...seen].some((s) => Math.abs(s - v) < 1e-9)) continue;
+    if (!Number.isFinite(v) || [...seen].some((s) => Math.abs(s - v) < 1e-9))
+      continue;
     seen.add(v);
     out.push(w);
   }
@@ -84,25 +100,40 @@ export function wq(n: number, d: number, why: string): Wrong | null {
  * 정답의 자리다. 그렇게 놓을 수 없으면 null(조건을 고르지 않는다). 부호만 다른 짝이 «정답과 그 부호를 바꾼 값»
  * 하나뿐이면 그 오답을 걷는다(HC10104 재검토 5).
  */
-export function aimQ(item: HighCase, args: readonly unknown[]): HighCase | null {
+export function aimQ(
+  item: HighCase,
+  args: readonly unknown[],
+): HighCase | null {
   const right = readValue(item.answer);
   if (!Number.isFinite(right)) return null;
-  let list = (item.wrong ?? []).filter((w) => Number.isFinite(readValue(w[0])) && !vague(w[1]));
+  let list = (item.wrong ?? []).filter(
+    (w) => Number.isFinite(readValue(w[0])) && !vague(w[1]),
+  );
   const want = seat(args);
   // 해시가 정한 자리에 놓을 수 없으면 가장 가까운 자리에 놓는다(고르는 단계가 유형 안에서 덜 쓰인 번호를 먼저 고른다).
   const place = (ws: readonly Wrong[]) => {
     const lo = ws.filter((w) => readValue(w[0]) < right);
     const hi = ws.filter((w) => readValue(w[0]) > right);
-    const ok = [0, 1, 2, 3, 4].filter((at) => at <= lo.length && 4 - at <= hi.length);
+    const ok = [0, 1, 2, 3, 4].filter(
+      (at) => at <= lo.length && 4 - at <= hi.length,
+    );
     if (!ok.length) return null;
-    const at = ok.reduce((x, y) => (Math.abs(y - want) < Math.abs(x - want) ? y : x));
+    const at = ok.reduce((x, y) =>
+      Math.abs(y - want) < Math.abs(x - want) ? y : x,
+    );
     return [...lo.slice(0, at), ...hi.slice(0, 4 - at)];
   };
   let head = place(list);
   if (!head) return null;
   const vals = [right, ...head.map((w) => readValue(w[0]))];
-  const pairs = vals.filter((v) => v > 0 && vals.some((u) => Math.abs(u + v) < 1e-9)).length;
-  if (right !== 0 && vals.some((v) => Math.abs(v + right) < 1e-9) && pairs < 2) {
+  const pairs = vals.filter(
+    (v) => v > 0 && vals.some((u) => Math.abs(u + v) < 1e-9),
+  ).length;
+  if (
+    right !== 0 &&
+    vals.some((v) => Math.abs(v + right) < 1e-9) &&
+    pairs < 2
+  ) {
     list = list.filter((w) => Math.abs(readValue(w[0]) + right) > 1e-9);
     head = place(list);
     if (!head) return null;
@@ -120,7 +151,10 @@ export function aimed(item: HighCase, args: readonly unknown[]): HighCase {
  * 오답 설명의 검산. `expect`는 설명 → 그 잘못대로 다시 계산한 값(두 근을 수치로 구해 계산한다). 보기로 쓰이는
  * 오답마다 값이 같은지 본다. 다르면 그 까닭.
  */
-export function mismatch(item: HighCase, expect: Readonly<Record<string, number>>): string | false {
+export function mismatch(
+  item: HighCase,
+  expect: Readonly<Record<string, number>>,
+): string | false {
   const ws = item.wrong ?? [];
   if (ws.length < 4) return "서로 다른 오답이 넷이 아님";
   for (const [v, why] of ws) {
@@ -128,7 +162,39 @@ export function mismatch(item: HighCase, expect: Readonly<Record<string, number>
     const want = expect[why];
     if (!Number.isFinite(want) || Math.abs(readValue(v) - want) > 1e-6)
       return `«${why}»대로 하면 ${want}인데 보기는 ${v}`;
-    if (Math.abs(want - readValue(item.answer)) < 1e-9) return `«${why}»의 값이 정답과 같음`;
+    if (Math.abs(want - readValue(item.answer)) < 1e-9)
+      return `«${why}»의 값이 정답과 같음`;
+  }
+  return false;
+}
+
+/**
+ * 서술형 채점 «오류»의 검산(HC10209~10211 검토 — 오류대로 끝까지 하면 정답과 다른 답이 나와야 한다). `ends`는 오류의
+ * 글 → 그 오류대로 끝까지 한 답(값 하나, 값의 묶음, 답이 나오지 않으면 `null`). 채점 줄의 오류가 모두 `ends`에 있어야
+ * 하고, 답이 나오지 않거나(모순 · 실수가 아님 · 끝없이 많음) 정답과 같으면 그 까닭을 돌려준다.
+ */
+export function slips(
+  item: HighCase,
+  answer: number | readonly number[],
+  ends: Readonly<Record<string, number | readonly number[] | null>>,
+): string | false {
+  const norm = (v: number | readonly number[]) =>
+    (typeof v === "number" ? [v] : [...v]).sort((a, b) => a - b);
+  const want = norm(answer);
+  for (const line of item.steps) {
+    if (typeof line === "string") continue;
+    const why = line[3];
+    if (!(why in ends)) return `계산으로 확인하지 못한 오류: ${why}`;
+    const end = ends[why];
+    if (end === null) return `«${why}»대로 하면 답이 나오지 않음`;
+    const got = norm(end);
+    if (!got.length || got.some((v) => !Number.isFinite(v)))
+      return `«${why}»대로 하면 답이 나오지 않음`;
+    if (
+      got.length === want.length &&
+      got.every((v, i) => Math.abs(v - want[i]) < 1e-9)
+    )
+      return `«${why}»대로 해도 정답`;
   }
   return false;
 }
@@ -150,8 +216,12 @@ export function settle(
       out[key] = m;
       continue;
     }
-    const patch = m.patch as unknown as (item: HighCase, ...a: unknown[]) => HighCase;
-    const test = m.test as unknown as ((...a: unknown[]) => unknown) | undefined;
+    const patch = m.patch as unknown as (
+      item: HighCase,
+      ...a: unknown[]
+    ) => HighCase;
+    const test = m.test as unknown as
+      ((...a: unknown[]) => unknown) | undefined;
     const make = s.make as (...a: unknown[]) => HighCase;
     out[key] = {
       ...m,
@@ -178,10 +248,12 @@ export function settle(
 }
 
 /* ── 조건 후보 ── */
-export const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+export const span = (a: number, b: number) =>
+  Array.from({ length: b - a + 1 }, (_, i) => a + i);
 export const nonzero = (k: number) => span(-k, k).filter((v) => v !== 0);
 /** 세 정수의 최대공약수가 1인가(같은 배로 늘인 식을 피한다) */
-export const primitive = (...v: readonly number[]) => v.reduce((g, x) => gcd(g, x), 0) === 1;
+export const primitive = (...v: readonly number[]) =>
+  v.reduce((g, x) => gcd(g, x), 0) === 1;
 /** 정수의 제곱근(정수가 아니면 NaN) */
 export const isqrt = (v: number) => {
   if (v < 0) return NaN;

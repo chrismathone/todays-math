@@ -62,6 +62,7 @@ import {
   real,
   rootsKey,
   rootsOf,
+  slips,
   wq,
 } from "./xhkit";
 
@@ -336,7 +337,8 @@ const otherByProduct = spec({
 const reciprocalPlus = spec({
   key: "product-of-root-plus-reciprocal",
   format: "단답형",
-  difficulty: "기본",
+  // 네 항 전개 · 통분 · 제곱의 합의 변형이 모두 들어 기본보다 어렵다(검토 HC10209 전반 5).
+  difficulty: "응용",
   title: "근과 그 역수의 합끼리의 곱",
   ability: "calculation",
   plan: "곱을 전개해 두 근의 곱과 제곱의 합으로 정리한 뒤 합과 곱을 넣는다.",
@@ -418,57 +420,71 @@ const productFromSquares = spec({
       );
     },
     same: (s, N) => [keyST(s, (s * s - N) / 2)],
+    // 세 오류(곱의 부호 · 2αβ를 더함 · 이항의 부호)는 모두 N=s²+2k가 되어 -k에 이른다(k≠0이면 정답과 다르다).
+    audit: (s, N) => {
+      const k = (s * s - N) / 2;
+      const item = constItem(s, N);
+      const errs = (
+        item.steps.filter(
+          (l) => typeof l !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((l) => l[3]);
+      return slips(item, k, Object.fromEntries(errs.map((e) => [e, -k])));
+    },
     count: 4,
   },
-  make(s: number, N: number) {
-    const k = (s * s - N) / 2;
-    return {
-      branch: k > 0 ? "상수가 양수" : "상수가 음수",
-      slots: [term(-s, "x"), N],
-      answer: `$k=${k}$`,
-      steps: [
-        [
-          `근과 계수의 관계에서 $\\alpha+\\beta=${s}$, $\\alpha\\beta=k$이다.`,
-          "두 근의 합과 곱 가운데 하나만 바르게 나타냈다.",
-          "$(x-\\alpha)(x-\\beta)$를 전개한 식과 계수를 견주어 두 근의 합과 곱을 구해도 된다.",
-          "두 근의 곱을 $-k$로 부호를 바꾸어 썼다.",
-        ],
-        "$(\\alpha+\\beta)^2=\\alpha^2+2\\alpha\\beta+\\beta^2$이므로 $\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta$이다.",
-        [
-          `$(\\alpha+\\beta)^2=${s * s}$이므로 주어진 값과 두 근의 곱을 넣으면 $${N}=${s * s}-2k$이다.`,
-          "곱셈 공식의 변형은 썼으나 주어진 값과 같다고 놓은 식을 세우지 못했다.",
-          `두 근이 방정식을 만족함을 이용하여 $\\alpha^2+\\beta^2=${head(s)}(\\alpha+\\beta)-2k$로 나타내어 식을 세워도 된다.`,
-          "$2\\alpha\\beta$를 빼지 않고 더했다.",
-        ],
-        [
-          `정리하면 $2k=${s * s - N}$이므로 $k=${k}$이다.`,
-          "$2k$의 값까지 구했으나 $k$를 구하지 못했다.",
-          `양변에서 $${s * s}$를 빼고 $-2$로 나누어 구해도 된다.`,
-          "$-2k$를 이항할 때 부호를 바꾸지 않았다.",
-        ],
-        `확인하면 $k=${k}$일 때 $\\alpha^2+\\beta^2=${powerBase(String(s))}^2-2\\times ${paren(String(k))}=${N}$이다.`,
-      ],
-    };
-  },
+  make: (s: number, N: number) => constItem(s, N),
   check([t, N0]) {
-    const s = -int(coef(E(`x^2${t}`), "x", 1));
-    const N = Number(N0);
-    const k = only(
-      range(-80, 80).filter((v) => {
-        const [z, w] = quadRoots(E(`x^2-(${s})x+(${v})`));
-        return sameValue(plus(mul(z, z), mul(w, w)), n(N));
-      }),
-    );
-    const [z, w] = quadRoots(E(`x^2-(${s})x+(${k})`));
-    const S = plus(z, w);
-    return res(
-      `$k=${k}$`,
-      [eq(SUM, S)],
-      [eq("(\\alpha+\\beta)^2", mul(S, S))],
-      [eq("k", k)],
-    );
+    return constCheck(String(t), Number(N0));
   },
 });
+function constItem(s: number, N: number): HighCase {
+  const k = (s * s - N) / 2;
+  return {
+    branch: k > 0 ? "상수가 양수" : "상수가 음수",
+    slots: [term(-s, "x"), N],
+    answer: `$k=${k}$`,
+    steps: [
+      [
+        `근과 계수의 관계에서 $\\alpha+\\beta=${s}$, $\\alpha\\beta=k$이다.`,
+        "두 근의 합과 곱 가운데 하나만 바르게 나타냈다.",
+        "$(x-\\alpha)(x-\\beta)$를 전개한 식과 계수를 견주어 두 근의 합과 곱을 구해도 된다.",
+        "두 근의 곱을 $-k$로 부호를 바꾸어 썼다.",
+      ],
+      "$(\\alpha+\\beta)^2=\\alpha^2+2\\alpha\\beta+\\beta^2$이므로 $\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta$이다.",
+      [
+        `$(\\alpha+\\beta)^2=${s * s}$이므로 주어진 값과 두 근의 곱을 넣으면 $${N}=${s * s}-2k$이다.`,
+        "곱셈 공식의 변형은 썼으나 주어진 값과 같다고 놓은 식을 세우지 못했다.",
+        `두 근이 방정식을 만족함을 이용하여 $\\alpha^2+\\beta^2=${head(s)}(\\alpha+\\beta)-2k$로 나타내어 식을 세워도 된다.`,
+        "$2\\alpha\\beta$를 빼지 않고 더했다.",
+      ],
+      [
+        `정리하면 $2k=${s * s - N}$이므로 $k=${k}$이다.`,
+        "$2k$의 값까지 구했으나 $k$를 구하지 못했다.",
+        `양변에서 $${s * s}$를 빼고 $-2$로 나누어 구해도 된다.`,
+        "$-2k$를 이항할 때 부호를 바꾸지 않았다.",
+      ],
+      `확인하면 $k=${k}$일 때 $\\alpha^2+\\beta^2=${powerBase(String(s))}^2-2\\times ${paren(String(k))}=${N}$이다.`,
+    ],
+  };
+}
+function constCheck(t: string, N: number) {
+  const s = -int(coef(E(`x^2${t}`), "x", 1));
+  const k = only(
+    range(-80, 80).filter((v) => {
+      const [z, w] = quadRoots(E(`x^2-(${s})x+(${v})`));
+      return sameValue(plus(mul(z, z), mul(w, w)), n(N));
+    }),
+  );
+  const [z, w] = quadRoots(E(`x^2-(${s})x+(${k})`));
+  const S = plus(z, w);
+  return res(
+    `$k=${k}$`,
+    [eq(SUM, S)],
+    [eq("(\\alpha+\\beta)^2", mul(S, S))],
+    [eq("k", k)],
+  );
+}
 
 const cubeTimes = spec({
   key: "cube-times-root-sum",
@@ -523,7 +539,8 @@ const cubeTimes = spec({
         [
           `$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=${u}$이다.`,
           "$\\alpha\\beta$로 묶었으나 $\\alpha^2+\\beta^2$의 값을 구하지 못했다.",
-          "근의 공식으로 구한 두 근을 각각 제곱하여 더해도 된다.",
+          // 검토(HC10209 전반 8): 차수를 낮추는 맞는 풀이도 허용한다.
+          "두 근이 방정식을 만족함을 이용하여 $\\alpha^2$, $\\beta^2$의 차수를 낮추어 구하거나, 근의 공식으로 구한 두 근을 각각 제곱하여 더해도 된다.",
           "$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2$으로 보았다.",
         ],
         "구한 두 값을 묶은 식에 넣는다.",
@@ -637,12 +654,16 @@ const fourthPower = spec({
 
 const RECIP = {
   sign: "두 근의 합의 부호를 바꾸지 않았다.",
-  topOnce: "통분한 분자에서 더하는 수를 한 번만 더했다.",
   noSq: "분모를 전개할 때 상수항을 빠뜨렸다.",
-  plain:
-    "더하는 수를 생각하지 않고 $\\dfrac{1}{\\alpha}+\\dfrac{1}{\\beta}$를 구했다.",
   flip: "통분한 분자와 분모를 바꾸어 썼다.",
 };
+// 식이 α-1처럼 빼는 꼴이면 «빼는 수»라 적는다(검토 HC10209 전반 6).
+const recipTopOnce = (p: number) =>
+  p > 0
+    ? "통분한 분자에서 더하는 수를 한 번만 더했다."
+    : "통분한 분자에서 빼는 수를 한 번만 뺐다.";
+const recipPlain = (p: number) =>
+  `${p > 0 ? "더하는" : "빼는"} 수를 생각하지 않고 $\\dfrac{1}{\\alpha}+\\dfrac{1}{\\beta}$를 구했다.`;
 function recipItem(b: number, c: number, p: number): HighCase {
   const top = -b + 2 * p;
   const low = c - b * p + p * p;
@@ -658,9 +679,9 @@ function recipItem(b: number, c: number, p: number): HighCase {
     ],
     wrong: distinctQ(`$${ans}$`, [
       wq(b + 2 * p, c + b * p + p * p, RECIP.sign),
-      wq(-b + p, low, RECIP.topOnce),
+      wq(-b + p, low, recipTopOnce(p)),
       wq(top, c - b * p, RECIP.noSq),
-      wq(-b, c, RECIP.plain),
+      wq(-b, c, recipPlain(p)),
       wq(low, top, RECIP.flip),
     ]),
   };
@@ -708,9 +729,9 @@ const reciprocalShift = spec({
         return "정답의 식이 두 근으로 구한 값과 다름";
       return mismatch(placed(recipItem(b, c, p), [b, c, p])!, {
         [RECIP.sign]: (-S + 2 * p) / (T - p * S + p * p),
-        [RECIP.topOnce]: (S + p) / (T + p * S + p * p),
+        [recipTopOnce(p)]: (S + p) / (T + p * S + p * p),
         [RECIP.noSq]: (S + 2 * p) / (T + p * S),
-        [RECIP.plain]: S / T,
+        [recipPlain(p)]: S / T,
         [RECIP.flip]: (T + p * S + p * p) / (S + 2 * p),
       });
     },
@@ -863,9 +884,27 @@ const linked = spec({
     },
     audit: (h, v) => {
       const a = (h * h - 2 * h - v) / h;
-      // 기준 1의 오류: 처음 두 근의 합을 a로 씀 → b=-a-2h, b+ha+h²=a+v
-      const bad = h === 2 ? NaN : (v + 2 * h - h * h) / (h - 2);
-      return Math.abs(bad - a) < 1e-9 && "오류대로 해도 정답";
+      const code = (x: number, y: number) => x * 1000 + y;
+      const item = linkedItem(h, v);
+      const [e1, e2, e3] = (
+        item.steps.filter(
+          (l) => typeof l !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((l) => l[3]);
+      // 기준 1의 오류: 처음 두 근의 합을 a로 씀 → b=-a-2h, b+ha+h²=a+v. h=2이면 모순이라 둘째 방정식의 합을 b로
+      // 쓴 오류를 둔다 → b=-a+2h, b-ha+h²=a+v.
+      const a1 =
+        h === 2 ? (2 * h + h * h - v) / (h + 2) : (v + 2 * h - h * h) / (h - 2);
+      const b1 = h === 2 ? -a1 + 2 * h : -a1 - 2 * h;
+      // 기준 2의 오류: 곱의 상수항 h²을 빠뜨림 → b-ha=a+v, b=a-2h
+      const a2 = -(v + 2 * h) / h;
+      // 기준 3의 오류: b=a+2h로 넣음 → a+2h-ha+h²=a+v
+      const a3 = (h * h + 2 * h - v) / h;
+      return slips(item, code(a, a - 2 * h), {
+        [e1]: code(a1, b1),
+        [e2]: code(a2, a2 - 2 * h),
+        [e3]: code(a3, a3 + 2 * h),
+      });
     },
     same: (h, v) => {
       const a = (h * h - 2 * h - v) / h;
@@ -873,61 +912,67 @@ const linked = spec({
     },
     count: 4,
   },
-  make(h: number, v: number) {
-    const a = (h * h - 2 * h - v) / h;
-    const b = a - 2 * h;
-    const H = sg(h);
-    return {
-      branch: h > 0 ? "옮긴 수가 양수" : "옮긴 수가 음수",
-      slots: [sg(v), H, H],
-      answer: `$a=${a}$, $b=${b}$`,
-      steps: [
-        [
-          `첫째 방정식에서 $\\alpha+\\beta=-a$, $\\alpha\\beta=b$이고, 둘째 방정식에서 $(\\alpha${H})+(\\beta${H})=-b$, $(\\alpha${H})(\\beta${H})=a${sg(v)}$이다.`,
-          "두 방정식 가운데 한 방정식에서만 근과 계수의 관계를 바르게 썼다.",
-          `둘째 방정식의 두 근에서 각각 $${h}$를 뺀 수가 첫째 방정식의 두 근이므로, 첫째 방정식의 $x$ 대신 $x${sg(-h)}$를 넣은 식이 둘째 방정식과 같다고 놓아도 된다.`,
-          "첫째 방정식의 두 근의 합을 $a$로 부호를 바꾸지 않고 썼다.",
-        ],
-        `둘째 방정식의 두 근의 합은 $(\\alpha+\\beta)${sg(2 * h)}$이고, 두 근의 곱은 $(\\alpha${H})(\\beta${H})=\\alpha\\beta${lead(h)}(\\alpha+\\beta)+${h * h}$이다.`,
-        [
-          `두 근의 합에서 $-a${sg(2 * h)}=-b$이므로 $b=a${sg(-2 * h)}$이다. 두 근의 곱에서 $b${term(-h, "a")}+${h * h}=a${sg(v)}$이다.`,
-          "두 근의 합과 곱 가운데 하나에서만 $a$, $b$의 관계식을 세웠다.",
-          "앞에서 놓은 항등식의 일차항의 계수와 상수항을 견주어 두 관계식을 얻어도 된다.",
-          `$(\\alpha${H})(\\beta${H})$를 전개할 때 상수항을 빠뜨렸다.`,
-        ],
-        [
-          h === -1
-            ? `$b=a${sg(-2 * h)}$를 둘째 식에 넣어 정리하면 $a=${a}$이고, $b=${b}$이다.`
-            : `$b=a${sg(-2 * h)}$를 둘째 식에 넣어 정리하면 $${head(-h)}a=${v + 2 * h - h * h}$이므로 $a=${a}$이고, $b=${b}$이다.`,
-          "$a$, $b$ 가운데 하나만 구했다.",
-          `$a=b${sg(2 * h)}$를 둘째 식에 넣어 $b$를 먼저 구해도 된다.`,
-          `$b=a${sg(-2 * h)}$를 넣을 때 $b=a${sg(2 * h)}$로 부호를 바꾸어 넣었다.`,
-        ],
-        `확인하면 $x^2${term(a, "x")}${sg(b)}=0$의 두 근의 합은 $${-a}$, 곱은 $${b}$이고, 둘째 방정식 $x^2${term(b, "x")}${sg(a + v)}=0$의 두 근의 합은 $${-a}${sg(2 * h)}=${-b}$, 곱은 $${b}${sg(-h * a)}+${h * h}=${a + v}$으로 맞다.`,
-      ],
-    };
-  },
+  make: (h: number, v: number) => linkedItem(h, v),
   check([v0, h0, h1]) {
-    const [v, h] = [Number(v0), Number(h0)];
-    // 두 근을 같은 수만큼 옮긴다는 조건 — 한쪽만 바꾼 발문은 거절한다(변조 시험).
-    need(Number(h1) === h);
-    const found: [number, number][] = [];
-    for (const a of range(-25, 25))
-      for (const b of range(-25, 25)) {
-        // 첫째 방정식의 두 근을 h만큼 옮긴 방정식은 x 대신 x-h를 넣은 식이다.
-        const moved = put(E(`x^2+(${a})x+(${b})`), "x", E(`x-(${h})`));
-        if (sameValue(moved, E(`x^2+(${b})x+(${a})+(${v})`)))
-          found.push([a, b]);
-      }
-    const [a, b] = only(found);
-    return res(
-      `$a=${a}$, $b=${b}$`,
-      [E(`a+(${v})`)],
-      [eq("b", plus(E("a"), n(b - a)))],
-      [eq("a", a), eq("b", b)],
-    );
+    return linkedCheck(Number(v0), Number(h0), Number(h1));
   },
 });
+function linkedItem(h: number, v: number): HighCase {
+  const a = (h * h - 2 * h - v) / h;
+  const b = a - 2 * h;
+  const H = sg(h);
+  return {
+    branch: h > 0 ? "옮긴 수가 양수" : "옮긴 수가 음수",
+    slots: [sg(v), H, H],
+    answer: `$a=${a}$, $b=${b}$`,
+    steps: [
+      [
+        `첫째 방정식에서 $\\alpha+\\beta=-a$, $\\alpha\\beta=b$이고, 둘째 방정식에서 $(\\alpha${H})+(\\beta${H})=-b$, $(\\alpha${H})(\\beta${H})=a${sg(v)}$이다.`,
+        "두 방정식 가운데 한 방정식에서만 근과 계수의 관계를 바르게 썼다.",
+        // 검토(HC10209 전반 7): «-1을 뺀 수» 대신 «1을 더한 수».
+        `둘째 방정식의 두 근에서 각각 ${h > 0 ? `$${h}$만큼 뺀` : `$${-h}$만큼 더한`} 수가 첫째 방정식의 두 근이므로, 첫째 방정식의 $x$ 대신 $x${sg(-h)}$를 넣은 식이 둘째 방정식과 같다고 놓아도 된다.`,
+        // h=2이면 «첫째 합을 a로»가 모순이 되어 답이 나오지 않는다(검토 HC10209 전반 2).
+        h === 2
+          ? "둘째 방정식의 두 근의 합을 $b$로 부호를 바꾸지 않고 썼다."
+          : "첫째 방정식의 두 근의 합을 $a$로 부호를 바꾸지 않고 썼다.",
+      ],
+      `둘째 방정식의 두 근의 합은 $(\\alpha+\\beta)${sg(2 * h)}$이고, 두 근의 곱은 $(\\alpha${H})(\\beta${H})=\\alpha\\beta${lead(h)}(\\alpha+\\beta)+${h * h}$이다.`,
+      [
+        `두 근의 합에서 $-a${sg(2 * h)}=-b$이므로 $b=a${sg(-2 * h)}$이다. 두 근의 곱에서 $b${term(-h, "a")}+${h * h}=a${sg(v)}$이다.`,
+        "두 근의 합과 곱 가운데 하나에서만 $a$, $b$의 관계식을 세웠다.",
+        "앞에서 놓은 항등식의 일차항의 계수와 상수항을 견주어 두 관계식을 얻어도 된다.",
+        `$(\\alpha${H})(\\beta${H})$를 전개할 때 상수항을 빠뜨렸다.`,
+      ],
+      [
+        h === -1
+          ? `$b=a${sg(-2 * h)}$를 둘째 식에 넣어 정리하면 $a=${a}$이고, $b=${b}$이다.`
+          : `$b=a${sg(-2 * h)}$를 둘째 식에 넣어 정리하면 $${head(-h)}a=${v + 2 * h - h * h}$이므로 $a=${a}$이고, $b=${b}$이다.`,
+        "$a$, $b$ 가운데 하나만 구했다.",
+        `$a=b${sg(2 * h)}$를 둘째 식에 넣어 $b$를 먼저 구해도 된다.`,
+        `$b=a${sg(-2 * h)}$를 넣을 때 $b=a${sg(2 * h)}$로 부호를 바꾸어 넣었다.`,
+      ],
+      `확인하면 $x^2${term(a, "x")}${sg(b)}=0$의 두 근의 합은 $${-a}$, 곱은 $${b}$이고, 둘째 방정식 $x^2${term(b, "x")}${sg(a + v)}=0$의 두 근의 합은 $${-a}${sg(2 * h)}=${-b}$, 곱은 $${b}${sg(-h * a)}+${h * h}=${a + v}$으로 맞다.`,
+    ],
+  };
+}
+function linkedCheck(v: number, h: number, h1: number) {
+  // 두 근을 같은 수만큼 옮긴다는 조건 — 한쪽만 바꾼 발문은 거절한다(변조 시험).
+  need(h1 === h);
+  const found: [number, number][] = [];
+  for (const a of range(-25, 25))
+    for (const b of range(-25, 25)) {
+      // 첫째 방정식의 두 근을 h만큼 옮긴 방정식은 x 대신 x-h를 넣은 식이다.
+      const moved = put(E(`x^2+(${a})x+(${b})`), "x", E(`x-(${h})`));
+      if (sameValue(moved, E(`x^2+(${b})x+(${a})+(${v})`))) found.push([a, b]);
+    }
+  const [a, b] = only(found);
+  return res(
+    `$a=${a}$, $b=${b}$`,
+    [E(`a+(${v})`)],
+    [eq("b", plus(E("a"), n(b - a)))],
+    [eq("a", a), eq("b", b)],
+  );
+}
 
 const squaresDifference = spec({
   key: "constant-from-difference-of-squares",
@@ -1321,71 +1366,96 @@ const oppositeSigns = spec({
       );
     },
     same: (u, m, w) => [`opposite-signs:${u},${m},${w}`],
+    // 오류대로 끝까지 세면 정답과 다른 유한한 개수가 나와야 한다(검토 HC10209 후반 3 — 합의 부호를 거꾸로 보면 정수가
+    // 끝없이 많아 개수를 답할 수 없었다).
+    audit: (u, m, w) => {
+      const item = oppositeItem(u, m, w);
+      const [e1, e2, e3] = (
+        item.steps.filter(
+          (l) => typeof l !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((l) => l[3]);
+      const count = (f: (k: number) => boolean) =>
+        range(-200, 200).filter(f).length;
+      const ans = count((k) => k > -u && m * k + w < 0);
+      return slips(item, ans, {
+        // 합이 0 이하: k≥-u
+        [e1]: count((k) => k >= -u && m * k + w < 0),
+        // -k-u<0을 -k<-u로 옮겨 k>u
+        [e2]: count((k) => k > u && m * k + w < 0),
+        // 양 끝을 포함
+        [e3]: count((k) => k >= -u && m * k + w <= 0),
+      });
+    },
     count: 4,
   },
-  make(u: number, m: number, w: number) {
-    const ks = range(-60, 60).filter((k) => k > -u && m * k + w < 0);
-    const T = `${head(m)}k${sg(w)}`;
-    return {
-      branch: w % m === 0 ? "위 끝이 정수" : "위 끝이 정수가 아님",
-      slots: [sg(u), term(m, "k") + sg(w)],
-      answer: `$${ks.length}$`,
-      steps: [
-        [
-          `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=-k${sg(-u)}$, $\\alpha\\beta=${T}$이다. 두 근의 부호가 서로 다르므로 두 근의 곱은 음수이고, 음수인 근의 절댓값이 양수인 근보다 크므로 두 근의 합은 음수이다.`,
-          "두 근의 곱이 음수라는 조건과 두 근의 합이 음수라는 조건 가운데 하나만 세웠다.",
-          "두 근을 $\\alpha<0<\\beta$로 놓고 $-\\alpha>\\beta$에서 $\\alpha+\\beta<0$을 끌어내어도 된다.",
-          "음수인 근의 절댓값이 더 크면 두 근의 합이 양수라고 보았다.",
-        ],
-        "두 근의 곱이 음수이면 판별식 $(\\alpha+\\beta)^2-4\\alpha\\beta$가 양수이므로 두 근은 서로 다른 실근이다.",
-        [
-          `두 근의 곱은 $${T}<0$이므로 $k<${q(-w, m)}$이고, 두 근의 합은 $-k${sg(-u)}<0$이므로 $k>${-u}$이다.`,
-          "두 부등식 가운데 하나만 바르게 풀었다.",
-          `두 근의 합이 음수인 조건을 $k${sg(u)}>0$으로 바로 써도 된다.`,
-          `두 근의 합을 $k${sg(u)}$로 부호를 바꾸어 썼다.`,
-        ],
-        [
-          `따라서 $${-u}<k<${q(-w, m)}$이고, 이를 만족하는 정수 $k$는 ${ints(ks)}로 $${ks.length}$개이다.`,
-          "두 범위를 하나로 나타냈으나 그 안의 정수를 잘못 셌다.",
-          "$k$에 정수를 하나씩 넣어 두 근의 곱과 합의 부호를 확인하며 세어도 된다.",
-          "범위의 양 끝을 포함하여 셌다.",
-        ],
-        `예를 들어 $k=${ks[0]}$이면 두 근의 곱은 $${m * ks[0] + w}$, 두 근의 합은 $${-(ks[0] + u)}$로 조건에 맞는다.`,
-      ],
-    };
-  },
+  make: (u: number, m: number, w: number) => oppositeItem(u, m, w),
   check([u0, t]) {
-    const u = Number(u0);
-    const T = E(`0${t}`);
-    const ks = range(-80, 80).filter((k) => {
-      const pair = realPair(
-        plus(plus(E("x^2"), times(n(k + u), E("x"))), put(T, "k", k)),
-      );
-      if (!pair) return false;
-      const [x, y] = sorted(pair);
-      return x < -1e-12 && y > 1e-12 && -x > y + 1e-12;
-    });
-    // 근과 계수의 관계와 범위의 양 끝은 발문의 계수에서 다시 읽는다(개수는 위에서 두 근을 구해 센 것).
-    const f = plus(plus(E("x^2"), times(plus(E("k"), n(u)), E("x"))), T);
-    const sum = times(coef(f, "x", 1), n(-1));
-    const prod = coef(f, "x", 0);
-    const tp = put(T, "k", 0);
-    const m = int(put(T, "k", 1)) - int(tp);
-    return res(
-      ks.length,
-      [eq(SUM, sum), eq(PROD, prod)],
-      [n(-int(tp), m), n(-u)],
-      [n(ks.length)],
-    );
+    return oppositeCheck(Number(u0), String(t));
   },
 });
+function oppositeItem(u: number, m: number, w: number): HighCase {
+  const ks = range(-60, 60).filter((k) => k > -u && m * k + w < 0);
+  const T = `${head(m)}k${sg(w)}`;
+  return {
+    branch: w % m === 0 ? "위 끝이 정수" : "위 끝이 정수가 아님",
+    slots: [sg(u), term(m, "k") + sg(w)],
+    answer: `$${ks.length}$`,
+    steps: [
+      [
+        `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=-k${sg(-u)}$, $\\alpha\\beta=${T}$이다. 두 근의 부호가 서로 다르므로 두 근의 곱은 음수이고, 음수인 근의 절댓값이 양수인 근보다 크므로 두 근의 합은 음수이다.`,
+        "두 근의 곱이 음수라는 조건과 두 근의 합이 음수라는 조건 가운데 하나만 세웠다.",
+        "두 근을 $\\alpha<0<\\beta$로 놓고 $-\\alpha>\\beta$에서 $\\alpha+\\beta<0$을 끌어내어도 된다.",
+        "두 근의 절댓값이 같은 경우까지 넣어 두 근의 합이 $0$ 이하라고 보았다.",
+      ],
+      "두 근의 곱이 음수이면 판별식 $(\\alpha+\\beta)^2-4\\alpha\\beta$가 양수이므로 두 근은 서로 다른 실근이다.",
+      [
+        `두 근의 곱은 $${T}<0$이므로 $k<${q(-w, m)}$이고, 두 근의 합은 $-k${sg(-u)}<0$이므로 $k>${-u}$이다.`,
+        "두 부등식 가운데 하나만 바르게 풀었다.",
+        `두 근의 합이 음수인 조건을 $k${sg(u)}>0$으로 바로 써도 된다.`,
+        "두 근의 합의 부등식에서 상수항을 옮길 때 부호를 바꾸지 않았다.",
+      ],
+      [
+        `따라서 $${-u}<k<${q(-w, m)}$이고, 이를 만족하는 정수 $k$는 ${ints(ks)}로 $${ks.length}$개이다.`,
+        "두 범위를 하나로 나타냈으나 그 안의 정수를 잘못 셌다.",
+        "$k$에 정수를 하나씩 넣어 두 근의 곱과 합의 부호를 확인하며 세어도 된다.",
+        "범위의 양 끝을 포함하여 셌다.",
+      ],
+      `예를 들어 $k=${ks[0]}$이면 두 근의 곱은 $${m * ks[0] + w}$, 두 근의 합은 $${-(ks[0] + u)}$로 조건에 맞는다.`,
+    ],
+  };
+}
+function oppositeCheck(u: number, t: string) {
+  const T = E(`0${t}`);
+  const ks = range(-80, 80).filter((k) => {
+    const pair = realPair(
+      plus(plus(E("x^2"), times(n(k + u), E("x"))), put(T, "k", k)),
+    );
+    if (!pair) return false;
+    const [x, y] = sorted(pair);
+    return x < -1e-12 && y > 1e-12 && -x > y + 1e-12;
+  });
+  // 근과 계수의 관계와 범위의 양 끝은 발문의 계수에서 다시 읽는다(개수는 위에서 두 근을 구해 센 것).
+  const f = plus(plus(E("x^2"), times(plus(E("k"), n(u)), E("x"))), T);
+  const sum = times(coef(f, "x", 1), n(-1));
+  const prod = coef(f, "x", 0);
+  const tp = put(T, "k", 0);
+  const m = int(put(T, "k", 1)) - int(tp);
+  return res(
+    ks.length,
+    [eq(SUM, sum), eq(PROD, prod)],
+    [n(-int(tp), m), n(-u)],
+    [n(ks.length)],
+  );
+}
 
 /* ── 심화중 · 단답형 ───────────────────────────────────────────────────── */
 
 const consecutive = spec({
   key: "consecutive-natural-roots",
   format: "단답형",
-  difficulty: "심화중",
+  // k를 없앤 방정식 하나를 풀고 음수를 버리는 판단 하나다(검토 HC10209 후반 난도).
+  difficulty: "심화하",
   title: "두 근이 연속하는 두 자연수일 때의 상수",
   ability: "reasoning",
   plan: "두 근을 α, α+1로 놓고 합과 곱의 두 식에서 k를 없앤 α의 이차방정식을 풀어 자연수가 아닌 값을 버린다.",
@@ -1450,7 +1520,8 @@ const consecutive = spec({
 const sumIsProduct = spec({
   key: "real-roots-with-equal-sum-and-product",
   format: "서술형",
-  difficulty: "심화중",
+  // k의 두 값을 구해 판별식으로 하나를 버리는, 같은 얼개의 86~89(심화하)와 같은 수준이다(검토 HC10209 후반 난도).
+  difficulty: "심화하",
   title: "두 실근의 합과 곱이 같을 때의 상수",
   ability: "reasoning",
   plan: "합과 곱이 같다는 식을 k의 이차방정식으로 풀고, 같은 값을 t로 놓아 판별식 t(t-4)의 부호로 한 값을 버린다.",
@@ -1484,10 +1555,29 @@ const sumIsProduct = spec({
       const v = 1 - p - q0;
       const w = u + p * q0;
       const good = [p, q0].find((k) => k + u < 0 || k + u > 4)!;
-      // 기준 1의 오류: 합을 -(k+u)로 씀 · 기준 2의 오류: k의 항을 이항할 때 부호를 바꾸지 않음
-      const e1 = good * good + (v + 1) * good + (w + u);
-      const e2 = good * good + (v + 1) * good + (w - u);
-      return (e1 === 0 || e2 === 0) && "오류대로 해도 정답";
+      const bad = good === p ? q0 : p;
+      // 오류대로 세운 k의 방정식 k²+Bk+C=0을 풀고, 그 오류의 합 t로 판별식 t(t-4)>0인 값만 남긴다(끝까지 한 답).
+      const ends = (B: number, C: number, t: (k: number) => number) => {
+        const D = B * B - 4 * C;
+        if (D < 0) return null;
+        const ks = [
+          ...new Set([(-B - Math.sqrt(D)) / 2, (-B + Math.sqrt(D)) / 2]),
+        ];
+        const left = ks.filter((k) => t(k) * (t(k) - 4) > 0);
+        return left.length ? left : null;
+      };
+      const [e1, e2, e3] = (
+        sumItem(p, q0, u).steps.filter(
+          (l) => typeof l !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((l) => l[3]);
+      return slips(sumItem(p, q0, u), good, {
+        // 합을 -(k+u)로 씀
+        [e1]: ends(v + 1, w + u, (k) => -(k + u)),
+        // k의 항을 이항할 때 부호를 바꾸지 않음
+        [e2]: ends(v + 1, w - u, (k) => k + u),
+        [e3]: bad,
+      });
     },
     same: (p, q0, u) => {
       const good = [p, q0].find((k) => k + u < 0 || k + u > 4)!;
@@ -1495,41 +1585,7 @@ const sumIsProduct = spec({
     },
     count: 4,
   },
-  make(p: number, q0: number, u: number) {
-    const v = 1 - p - q0;
-    const w = u + p * q0;
-    const kp = kPoly([1, v, w]);
-    const good = [p, q0].find((k) => k + u < 0 || k + u > 4)!;
-    const bad = good === p ? q0 : p;
-    const D = (k: number) => (k + u) * (k + u - 4);
-    return {
-      branch: bad === p ? "작은 값을 버림" : "큰 값을 버림",
-      slots: [sg(u), kp],
-      answer: `$k=${good}$`,
-      steps: [
-        [
-          `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k${sg(u)}$, $\\alpha\\beta=${kp}$이다.`,
-          "두 근의 합과 곱 가운데 하나만 바르게 나타냈다.",
-          "$(x-\\alpha)(x-\\beta)$를 전개한 식과 계수를 견주어 두 근의 합과 곱을 구해도 된다.",
-          `두 근의 합을 $-k${sg(-u)}$로 부호를 바꾸어 썼다.`,
-        ],
-        [
-          `합과 곱이 같으므로 $k${sg(u)}=${kp}$, 곧 $(k${sg(-p)})(k${sg(-q0)})=0$이다. 따라서 $k=${p}$ 또는 $k=${q0}$이다.`,
-          "합과 곱이 같다는 식은 세웠으나 $k$의 값을 구하지 못했다.",
-          "$k$에 대한 이차방정식을 근의 공식으로 풀어도 된다.",
-          "이항할 때 $k$의 항의 부호를 바꾸지 않았다.",
-        ],
-        "두 근이 실수인지는 판별식으로 확인한다. 같은 합과 곱을 $t$라 하면 방정식은 $x^2-tx+t=0$이고 판별식은 $t^2-4t=t(t-4)$이다.",
-        [
-          `$k=${bad}$이면 $t=${bad + u}$이고 판별식이 $${D(bad)}$로 음수여서 두 근이 실근이 아니므로 버린다. $k=${good}$이면 $t=${good + u}$이고 판별식이 $${D(good)}$로 양수이다.`,
-          "판별식으로 실근 조건을 세웠으나 두 값 가운데 하나에서만 확인했다.",
-          "두 값을 각각 넣은 방정식을 근의 공식으로 풀어 실근인지 확인해도 된다.",
-          "판별식이 음수인 값을 남기고 다른 값을 버렸다.",
-        ],
-        `따라서 $k=${good}$이다.`,
-      ],
-    };
-  },
+  make: (p: number, q0: number, u: number) => sumItem(p, q0, u),
   check([u0, kp]) {
     const u = Number(u0);
     const T = E(String(kp));
@@ -1537,21 +1593,60 @@ const sumIsProduct = spec({
       plus(E("x^2"), times(plus(E("k"), n(u)), times(E("x"), n(-1)))),
       T,
     );
-    const at = (v: number) => put(f, "k", v);
-    // 합과 곱이 같아지는 k는 두 근을 구해 더하고 곱한 값을 견주어 찾는다(근과 계수의 관계를 쓰지 않는다).
-    const equal = range(-30, 30).filter((v) => {
-      const [z, w] = quadRoots(at(v));
-      return sameValue(plus(z, w), mul(z, w));
-    });
-    const k = only(equal.filter((v) => realPair(at(v)) !== null));
-    return res(
-      `$k=${k}$`,
-      [eq(SUM, times(coef(f, "x", 1), n(-1))), eq(PROD, coef(f, "x", 0))],
-      equal.map((v) => eq("k", v)),
-      [eq("k", k)],
-    );
+    return sumCheck(f);
   },
 });
+function sumItem(p: number, q0: number, u: number): HighCase {
+  const v = 1 - p - q0;
+  const w = u + p * q0;
+  const kp = kPoly([1, v, w]);
+  const good = [p, q0].find((k) => k + u < 0 || k + u > 4)!;
+  const bad = good === p ? q0 : p;
+  const D = (k: number) => (k + u) * (k + u - 4);
+  return {
+    branch: bad === p ? "작은 값을 버림" : "큰 값을 버림",
+    slots: [sg(u), kp],
+    answer: `$k=${good}$`,
+    steps: [
+      [
+        `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k${sg(u)}$, $\\alpha\\beta=${kp}$이다.`,
+        "두 근의 합과 곱 가운데 하나만 바르게 나타냈다.",
+        "$(x-\\alpha)(x-\\beta)$를 전개한 식과 계수를 견주어 두 근의 합과 곱을 구해도 된다.",
+        `두 근의 합을 $-k${sg(-u)}$로 부호를 바꾸어 썼다.`,
+      ],
+      [
+        `합과 곱이 같으므로 $k${sg(u)}=${kp}$, 곧 $(k${sg(-p)})(k${sg(-q0)})=0$이다. 따라서 $k=${p}$ 또는 $k=${q0}$이다.`,
+        "합과 곱이 같다는 식은 세웠으나 $k$의 값을 구하지 못했다.",
+        "$k$에 대한 이차방정식을 근의 공식으로 풀어도 된다.",
+        "이항할 때 $k$의 항의 부호를 바꾸지 않았다.",
+      ],
+      "두 근이 실수인지는 판별식으로 확인한다. 같은 합과 곱을 $t$라 하면 방정식은 $x^2-tx+t=0$이고 판별식은 $t^2-4t=t(t-4)$이다.",
+      [
+        // 검토(HC10209 후반 5): 기준에도 t의 뜻을 적는다.
+        `같은 합과 곱을 $t$라 하면 판별식은 $t(t-4)$이다. $k=${bad}$이면 $t=${bad + u}$이고 판별식이 $${D(bad)}$로 음수여서 두 근이 실근이 아니므로 버린다. $k=${good}$이면 $t=${good + u}$이고 판별식이 $${D(good)}$로 양수이다.`,
+        "판별식으로 실근 조건을 세웠으나 두 값 가운데 하나에서만 확인했다.",
+        "두 값을 각각 넣은 방정식을 근의 공식으로 풀어 실근인지 확인해도 된다.",
+        "판별식이 음수인 값을 남기고 다른 값을 버렸다.",
+      ],
+      `따라서 $k=${good}$이다.`,
+    ],
+  };
+}
+function sumCheck(f: Sum) {
+  const at = (v: number) => put(f, "k", v);
+  // 합과 곱이 같아지는 k는 두 근을 구해 더하고 곱한 값을 견주어 찾는다(근과 계수의 관계를 쓰지 않는다).
+  const equal = range(-30, 30).filter((v) => {
+    const [z, w] = quadRoots(at(v));
+    return sameValue(plus(z, w), mul(z, w));
+  });
+  const k = only(equal.filter((v) => realPair(at(v)) !== null));
+  return res(
+    `$k=${k}$`,
+    [eq(SUM, times(coef(f, "x", 1), n(-1))), eq(PROD, coef(f, "x", 0))],
+    equal.map((v) => eq("k", v)),
+    [eq("k", k)],
+  );
+}
 
 /* ── 심화중 · 객관식 ───────────────────────────────────────────────────── */
 
@@ -1572,35 +1667,52 @@ const KDIFF = {
   noSq: "두 근의 차를 제곱하지 않고 그대로 넣었다.",
   sum: "$k$에 대한 이차방정식에서 두 근의 곱 대신 합을 구했다.",
   onlyK: "두 근의 곱을 상수항 전체가 아니라 $k$로만 보았다.",
-  move: "$d^2$을 이항할 때 부호를 바꾸지 않았다.",
+  // 검토(HC10209 후반 5): 발문과 해설에 없는 글자 d를 쓰지 않는다.
+  move: "두 근의 차의 제곱을 이항할 때 부호를 바꾸지 않았다.",
+  prodSign:
+    "$k$에 대한 이차방정식에서 두 근의 곱을 상수항의 부호를 바꾼 값으로 보았다.",
 };
+/** 잘못 세운 k의 방정식 k²+Bk+C=0이 서로 다른 두 실근을 가지는가(발문은 «모든 실수 k»의 곱이다 — 검토 후반 9) */
+const realK = (B: number, C: number) => B * B - 4 * C > 0;
 function kDiffItem(u: number, w: number, d: number): HighCase {
   const P = u * u - 4 * w - d * d;
   const disc = 16 - 16 * u + 16 * w + 4 * d * d;
   const kp = kPoly([1, 2 * u - 4, P]);
+  const B = 2 * u - 4;
+  const wrongs: [number, string][] = [
+    ...(realK(2 * u - 2, u * u - 2 * w - d * d)
+      ? [[u * u - 2 * w - d * d, KDIFF.two] as [number, string]]
+      : []),
+    ...(realK(B, u * u - 4 * w - d)
+      ? [[u * u - 4 * w - d, KDIFF.noSq] as [number, string]]
+      : []),
+    [4 - 2 * u, KDIFF.sum],
+    ...(realK(B, u * u - d * d)
+      ? [[u * u - d * d, KDIFF.onlyK] as [number, string]]
+      : []),
+    ...(realK(B, u * u - 4 * w + d * d)
+      ? [[u * u - 4 * w + d * d, KDIFF.move] as [number, string]]
+      : []),
+    [-P, KDIFF.prodSign],
+  ];
   return {
     branch: P > 0 ? "k의 두 값의 부호가 같음" : "k의 두 값의 부호가 다름",
     slots: [sg(u), sg(w), d],
     answer: `$${P}$`,
     steps: [
-      `근과 계수의 관계에서 $\\alpha+\\beta=k${sg(u)}$, $\\alpha\\beta=k${sg(w)}$이다.`,
+      `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k${sg(u)}$, $\\alpha\\beta=k${sg(w)}$이다.`,
       `$(\\alpha-\\beta)^2=(\\alpha+\\beta)^2-4\\alpha\\beta$이므로 $${d * d}=(k${sg(u)})^2-4(k${sg(w)})$, 곧 $${kp}=0$이다.`,
       `이 방정식의 판별식은 $${powerBase(String(2 * u - 4))}^2-4\\times ${paren(String(P))}=${disc}$로 양수이므로 실수 $k$는 두 개이다. 이때 처음 방정식의 판별식은 $(\\alpha-\\beta)^2=${d * d}$로 양수이므로 두 근은 서로 다른 실근이다.`,
       `따라서 $k$에 대한 이차방정식의 근과 계수의 관계에서 모든 실수 $k$의 값의 곱은 $${P}$이다.`,
     ],
-    wrong: distinctQ(`$${P}$`, [
-      [u * u - 2 * w - d * d, KDIFF.two],
-      [u * u - 4 * w - d, KDIFF.noSq],
-      [4 - 2 * u, KDIFF.sum],
-      [u * u - d * d, KDIFF.onlyK],
-      [u * u - 4 * w + d * d, KDIFF.move],
-    ]),
+    wrong: distinctQ(`$${P}$`, wrongs),
   };
 }
 const kDiff = spec({
   key: "product-of-k-for-root-difference",
   format: "객관식",
-  difficulty: "심화중",
+  // 차의 제곱의 식 하나를 세우고 곱을 읽는다. 버릴 값도 경우 나누기도 없다(검토 HC10209 후반 난도 · 총괄 2).
+  difficulty: "응용",
   title: "두 근의 차가 주어질 때 모든 실수 k의 값의 곱",
   ability: "reasoning",
   plan: "차의 제곱을 합과 곱으로 나타내어 k의 이차방정식을 세우고, 그 방정식의 실근 조건을 확인한 뒤 근과 계수의 관계로 곱을 구한다.",
@@ -1628,6 +1740,8 @@ const kDiff = spec({
         (disc <= 0 && "실수 k가 둘이 아님") ||
         (Math.round(Math.sqrt(disc)) ** 2 !== disc && "k가 무리수") ||
         (u === 2 && "k의 일차항이 없음") ||
+        // 1-(k+u)+(k+w)=0이면 k와 관계없이 한 근이 1이어서 근과 계수의 관계 없이 풀린다(검토 HC10209 후반 7).
+        (1 - u + w === 0 && "한 근이 늘 1") ||
         (P === 0 && "곱이 0") ||
         (Math.abs(P) > 80 && "값이 큼") ||
         (!placed(kDiffItem(u, w, d), [u, w, d]) && "보기를 놓을 수 없음")
@@ -1647,6 +1761,7 @@ const kDiff = spec({
         [KDIFF.sum]: -right.B / right.A,
         [KDIFF.onlyK]: prod((k) => (k + u) ** 2 - 4 * k - d * d),
         [KDIFF.move]: prod((k) => (k + u) ** 2 - 4 * (k + w) + d * d),
+        [KDIFF.prodSign]: -right.C / right.A,
       });
     },
     count: 4,
@@ -1685,7 +1800,8 @@ function posDiff(k1: number, k2: number, d: number) {
 const positiveDiff = spec({
   key: "positive-roots-with-difference",
   format: "단답형",
-  difficulty: "심화상",
+  // 차의 식에 합과 곱의 부호 확인이 하나 붙었다. 심화중을 넘지 않는다(검토 HC10209 후반 난도 · 총괄 2).
+  difficulty: "심화중",
   title: "두 근이 모두 양수이고 차가 주어질 때의 실수 k",
   ability: "reasoning",
   plan: "차의 조건으로 k의 이차방정식을 세워 두 값을 구하고, 두 근의 합과 곱의 부호로 두 근이 모두 양수인 값만 남긴다.",
@@ -1717,6 +1833,8 @@ const positiveDiff = spec({
         ((u === 0 || w === 0) && "더한 수가 0") ||
         ((Math.abs(u) > 40 || Math.abs(w) > 40) && "값이 큼") ||
         ((k2 + u === 0 || k2 + w === 0) && "버리는 값에서 근이 0") ||
+        // k와 관계없이 한 근이 1이면 근의 차를 바로 쓴다(검토 HC10209 후반 7).
+        (1 - u + w === 0 && "한 근이 늘 1") ||
         ((!ok(k1) || ok(k2)) && "남는 값이 k₁ 하나가 아님")
       );
     },
@@ -1743,7 +1861,7 @@ const positiveDiff = spec({
       slots: [sg(u), sg(w), d],
       answer: `$${k1}$`,
       steps: [
-        `근과 계수의 관계에서 $\\alpha+\\beta=k${sg(u)}$, $\\alpha\\beta=k${sg(w)}$이다.`,
+        `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k${sg(u)}$, $\\alpha\\beta=k${sg(w)}$이다.`,
         `$(\\alpha-\\beta)^2=(\\alpha+\\beta)^2-4\\alpha\\beta$이므로 $${d * d}=(k${sg(u)})^2-4(k${sg(w)})$, 곧 $${kp}=0$이다. 따라서 $(k${sg(-k1)})(k${sg(-k2)})=0$에서 $k=${k1}$ 또는 $k=${k2}$이다.`,
         `$k=${k2}$이면 $\\alpha+\\beta=${S2}$, $\\alpha\\beta=${T2}$이다. ${why} 버린다.`,
         `$k=${k1}$이면 $\\alpha+\\beta=${k1 + u}$, $\\alpha\\beta=${k1 + w}$로 모두 양수이고, 판별식은 $(\\alpha-\\beta)^2=${d * d}$로 양수이므로 두 근은 모두 양수이다.`,
@@ -1810,74 +1928,96 @@ const rightTriangle = spec({
       const k = r + l;
       const cB = r * l;
       const cA = l * k;
-      const ans = cB + (r > 3 * l ? cA : 0);
-      // 기준 3의 오류(제곱의 차를 차의 제곱으로 봄)의 값
-      const e3 = (k * k - h * h) / 4;
-      return (e3 === ans || e3 === cB) && "오류대로 해도 정답";
+      const okA = k * k - 4 * cA > 0;
+      const ans = cB + (okA ? cA : 0);
+      const item = triangleItem(r, l, h);
+      const [e1, e2, e3] = (
+        item.steps.filter(
+          (x) => typeof x !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((x) => x[3]);
+      return slips(item, ans, {
+        // 빗변을 h로만 봄(버리는 경우이면 판별식도 확인하지 않음)
+        [e1]: cA,
+        // 버리는 경우가 있으면: 판별식을 확인하지 않고 cA도 넣음. 없으면: 제곱의 합을 (합)²+2(곱)으로 보아 c=(h²-k²)/2<0
+        // 이 되어(곱이 음수 — 두 근의 부호가 다름) 그 경우를 버린다.
+        [e2]: okA ? cB : cA + cB,
+        // 제곱의 차를 차의 제곱으로 봄: α-β=h에서 c=(k²-h²)/4
+        [e3]: (okA ? cA : 0) + (k * k - h * h) / 4,
+      });
     },
     count: 4,
   },
-  make(r: number, l: number, h: number) {
-    const k = r + l;
-    const cA = l * k;
-    const cB = r * l;
-    const DA = k * k - 4 * cA;
-    const okA = DA > 0;
-    const ans = cB + (okA ? cA : 0);
-    return {
-      branch: okA ? "두 경우 모두 알맞음" : "한 경우를 버림",
-      slots: [k, h],
-      answer: `$${ans}$`,
-      steps: [
-        [
-          `근과 계수의 관계에서 $\\alpha+\\beta=${k}$, $\\alpha\\beta=c$이다. 두 근은 변의 길이이므로 양수이고, $\\alpha>\\beta$라 하면 빗변은 가장 긴 변이므로 $${h}$이거나 $\\alpha$이다.`,
-          "근과 계수의 관계를 썼으나 빗변이 될 수 있는 변으로 경우를 나누지 않았다.",
-          "빗변이 $\\beta$인 경우도 놓고 $\\beta<\\alpha$에 어긋남을 보여 버려도 된다.",
-          `빗변을 $${h}$로만 보았다.`,
-        ],
-        `$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=${k}^2-2c$이다.`,
-        [
-          `빗변이 $${h}$이면 $\\alpha^2+\\beta^2=${h * h}$이므로 $${k}^2-2c=${h * h}$, 곧 $c=${cA}$이다. 이때 $x^2-${k}x+${cA}=0$의 판별식은 $${k}^2-4\\times ${cA}=${DA}$` +
-            (okA
-              ? `로 양수이고 두 근의 합과 곱이 양수이므로 두 근은 서로 다른 양수이다. 또 $\\alpha^2+\\beta^2=${h * h}$에서 두 근은 $${h}$보다 작으므로 이 경우는 알맞다.`
-              : "로 음수이므로 두 근이 실수가 아니어서 이 경우는 없다."),
-          "제곱의 합으로 $c$를 구했으나 두 근이 양의 실수인지 확인하지 않았다.",
-          `$\\beta=${k}-\\alpha$를 $\\alpha^2+\\beta^2=${h * h}$에 넣은 $\\alpha$에 대한 이차방정식의 판별식으로 두 근이 실수인지 확인해도 된다.`,
-          "$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2+2\\alpha\\beta$로 보았다.",
-        ],
-        [
-          `빗변이 $\\alpha$이면 $\\alpha^2-\\beta^2=${h * h}$이고, $\\alpha^2-\\beta^2=(\\alpha+\\beta)(\\alpha-\\beta)$이므로 $\\alpha-\\beta=${r - l}$이다. $\\alpha+\\beta=${k}$와 연립하면 $\\alpha=${r}$, $\\beta=${l}$이므로 $c=${cB}$이고, 두 근은 모두 양수이다.`,
-          "합차 공식으로 $\\alpha-\\beta$의 값을 구했으나 $c$를 구하지 못했다.",
-          "$(\\alpha-\\beta)^2=(\\alpha+\\beta)^2-4\\alpha\\beta$에 넣어 $c$를 구해도 된다.",
-          "$\\alpha^2-\\beta^2$을 $(\\alpha-\\beta)^2$으로 보았다.",
-        ],
-        okA
-          ? `따라서 가능한 $c$의 값은 $${cA}$, $${cB}$이고 그 합은 $${ans}$이다.`
-          : `따라서 가능한 $c$의 값은 $${cB}$뿐이므로 구하는 합은 $${ans}$이다.`,
-      ],
-    };
-  },
+  make: (r: number, l: number, h: number) => triangleItem(r, l, h),
   check([k0, h0]) {
-    const [k, h] = [Number(k0), Number(h0)];
-    const found: Sum[] = [];
-    // 빗변이 h: α²+(k-α)²=h²의 두 해가 서로 다른 양의 실수이면 c=α(k-α)
-    const [z, w] = quadRoots(E(`2x^2-(${2 * k})x+(${k * k - h * h})`));
-    if (isReal(z) && !sameValue(z, w) && approx(z)[0] > 0 && approx(w)[0] > 0)
-      found.push(mul(z, w));
-    // 빗변이 큰 근 α: α²-(k-α)²=h²에서 α=(k²+h²)/(2k)
-    const a = n(k * k + h * h, 2 * k);
-    const b = minus1(n(k), a);
-    if (approx(b)[0] > 0) found.push(mul(a, b));
-    need(found.length >= 1);
-    const sum = found.reduce((x, y) => plus(x, y));
-    return res(
-      sum,
-      [eq(SUM, n(k)), eq(PROD, E("c"))],
-      [eq("c", mul(z, w))],
-      [eq("\\alpha-\\beta", minus1(a, b))],
-    );
+    return triangleCheck(Number(k0), Number(h0));
   },
 });
+function triangleItem(r: number, l: number, h: number): HighCase {
+  const k = r + l;
+  const cA = l * k;
+  const cB = r * l;
+  const DA = k * k - 4 * cA;
+  const okA = DA > 0;
+  const ans = cB + (okA ? cA : 0);
+  return {
+    branch: okA ? "두 경우 모두 알맞음" : "한 경우를 버림",
+    slots: [k, h],
+    answer: `$${ans}$`,
+    steps: [
+      [
+        `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=${k}$, $\\alpha\\beta=c$이다. 두 근은 변의 길이이므로 양수이고, $\\alpha>\\beta$라 하면 빗변은 가장 긴 변이므로 $${h}$이거나 $\\alpha$이다.`,
+        "근과 계수의 관계를 썼으나 빗변이 될 수 있는 변으로 경우를 나누지 않았다.",
+        "빗변이 $\\beta$인 경우도 놓고 $\\beta<\\alpha$에 어긋남을 보여 버려도 된다.",
+        // 검토(HC10209 후반 2): 버리는 경우가 있으면 그 판별식을 확인하지 않아야 끝까지 답이 나온다.
+        okA
+          ? `빗변을 $${h}$로만 보았다.`
+          : `빗변을 $${h}$로만 보고 판별식을 확인하지 않았다.`,
+      ],
+      `$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=${k}^2-2c$이다.`,
+      [
+        `빗변이 $${h}$이면 $\\alpha^2+\\beta^2=${h * h}$이므로 $${k}^2-2c=${h * h}$, 곧 $c=${cA}$이다. 이때 $x^2-${k}x+${cA}=0$의 판별식은 $${k}^2-4\\times ${cA}=${DA}$` +
+          (okA
+            ? `로 양수이고 두 근의 합과 곱이 양수이므로 두 근은 서로 다른 양수이다. 또 $\\alpha^2+\\beta^2=${h * h}$에서 두 근은 $${h}$보다 작으므로 이 경우는 알맞다.`
+            : "로 음수이므로 두 근이 실수가 아니어서 이 경우는 없다."),
+        "제곱의 합으로 $c$를 구했으나 두 근이 양의 실수인지 확인하지 않았다.",
+        `$\\beta=${k}-\\alpha$를 $\\alpha^2+\\beta^2=${h * h}$에 넣은 $\\alpha$에 대한 이차방정식의 판별식으로 두 근이 실수인지 확인해도 된다.`,
+        // 버리는 경우에 «(합)²+2(곱)»을 쓰면 c가 음수가 되어 그 경우를 버리므로 답이 그대로다(검토 HC10209 후반 2).
+        okA
+          ? "$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2+2\\alpha\\beta$로 보았다."
+          : `빗변이 $${h}$일 때 판별식을 확인하지 않고 $c=${cA}$도 답에 넣었다.`,
+      ],
+      [
+        `빗변이 $\\alpha$이면 $\\alpha^2-\\beta^2=${h * h}$이고, $\\alpha^2-\\beta^2=(\\alpha+\\beta)(\\alpha-\\beta)$이므로 $\\alpha-\\beta=${r - l}$이다. $\\alpha+\\beta=${k}$와 연립하면 $\\alpha=${r}$, $\\beta=${l}$이므로 $c=${cB}$이고, 두 근은 모두 양수이다.`,
+        "합차 공식으로 $\\alpha-\\beta$의 값을 구했으나 $c$를 구하지 못했다.",
+        "$(\\alpha-\\beta)^2=(\\alpha+\\beta)^2-4\\alpha\\beta$에 넣어 $c$를 구해도 된다.",
+        "$\\alpha^2-\\beta^2$을 $(\\alpha-\\beta)^2$으로 보았다.",
+      ],
+      okA
+        ? `따라서 가능한 $c$의 값은 $${cA}$, $${cB}$이고 그 합은 $${ans}$이다.`
+        : `따라서 가능한 $c$의 값은 $${cB}$뿐이므로 구하는 합은 $${ans}$이다.`,
+    ],
+  };
+}
+function triangleCheck(k: number, h: number) {
+  const found: Sum[] = [];
+  // 빗변이 h: α²+(k-α)²=h²의 두 해가 서로 다른 양의 실수이면 c=α(k-α)
+  const [z, w] = quadRoots(E(`2x^2-(${2 * k})x+(${k * k - h * h})`));
+  if (isReal(z) && !sameValue(z, w) && approx(z)[0] > 0 && approx(w)[0] > 0)
+    found.push(mul(z, w));
+  // 빗변이 큰 근 α: α²-(k-α)²=h²에서 α=(k²+h²)/(2k)
+  const a = n(k * k + h * h, 2 * k);
+  const b = minus1(n(k), a);
+  if (approx(b)[0] > 0) found.push(mul(a, b));
+  need(found.length >= 1);
+  const sum = found.reduce((x, y) => plus(x, y));
+  return res(
+    sum,
+    [eq(SUM, n(k)), eq(PROD, E("c"))],
+    [eq("c", mul(z, w))],
+    [eq("\\alpha-\\beta", minus1(a, b))],
+  );
+}
 
 /* ── 심화상 · 객관식: 두 근에서 같은 값을 갖는 식 ──────────────────────────── */
 
