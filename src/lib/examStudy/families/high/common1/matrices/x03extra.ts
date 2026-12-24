@@ -276,7 +276,9 @@ const chainProduct = spec({
           `$AB$의 성분은 $A$의 제$1$행과 $B$의 각 열을 곱하여 더한 것이므로 차례로 $${entryT(A, B, 0, 0)}$, $${entryT(A, B, 0, 1)}$, $${entryT(A, B, 0, 2)}$이고, $AB=${mat(P)}$이다.`,
           `$AB$의 크기를 바르게 정했으나 세 성분 가운데 일부만 바르게 구했다.`,
           [
-            `$B$의 두 행에 $A$의 두 성분을 각각 곱하여 더한 $${A[0][0]}\\times ${mat([B[0]])}${A[0][1] < 0 ? "-" : "+"}${Math.abs(A[0][1])}\\times ${mat([B[1]])}$로 계산해도 $AB=${mat(P)}$이다.`,
+            // 발문은 괄호의 차례대로 묻는다. 먼저 BC를 구하는 풀이가 같은 값이 되는 까닭은 뒤 차시의 성질이라 이 차시의
+            // 채점에서는 받지 않는다는 것을 적는다(HC10403x 검토 23~26).
+            `$B$의 두 행에 $A$의 두 성분을 각각 곱하여 더한 $${A[0][0]}\\times ${mat([B[0]])}${A[0][1] < 0 ? "-" : "+"}${Math.abs(A[0][1])}\\times ${mat([B[1]])}$로 계산해도 $AB=${mat(P)}$이다. 단, $BC$를 먼저 구한 풀이는 발문이 요구한 $AB$를 구하지 않았으므로 이 기준의 점수를 받지 않는다.`,
             P[0].join(";"),
           ],
           [`두 곱을 더하지 않고 빼어 $AB=${mat([minusP])}$로 구했다.`, minusP.join(";")],
@@ -286,7 +288,7 @@ const chainProduct = spec({
           `$(AB)C$의 성분은 $AB$의 제$1$행과 $C$의 제$1$열의 성분을 차례로 곱하여 더한 것이므로 $${dotT(P[0], col)}$이다.`,
           `$AB$의 성분과 $C$의 성분을 짝지었으나 곱하여 더하는 계산을 마치지 못했다.`,
           [
-            `$AB$의 성분과 $C$의 성분을 차례로 곱한 세 수 ${prods.map((x) => `$${x}$`).join(", ")}의 합을 구해도 $${sumT(prods)}=${v}$이다.`,
+            `$AB$의 성분과 $C$의 성분을 차례로 곱한 세 수 ${prods.map((x) => `$${x}$`).join(", ")}의 합을 구해도 $${sumT(prods)}=${v}$이다. 단, $BC$를 먼저 구한 풀이는 앞에서 구한 $AB$에 $C$를 곱한 것이 아니므로 이 기준의 점수를 받지 않는다.`,
             `${v}`,
           ],
           [`$C$의 성분을 거꾸로 짝지어 곱하여 더한 값을 $${reversed}$로 구했다.`, `${reversed}`],
@@ -384,7 +386,8 @@ const columnSystem = spec({
           `${toX.say} ${solved(toX.K, toX.R, "x", x)}이고, 이것을 첫째 등식에 넣으면 ${b === 1 ? `$y=${y}$이다.` : `$${co(b)}y=${u - a * x}$에서 $y=${y}$이다.`}`,
           `두 등식을 세웠으나 $x$, $y$ 가운데 하나만 구했다.`,
           [
-            `$x$를 먼저 없애도 된다. ${toY.say} ${solved(toY.K, toY.R, "y", y)}이고, 이것을 첫째 등식에 넣으면 $x=${x}$이다.`,
+            // 가감법만 적혀 있었다(HC10403x 검토 63~66) — 한 문자를 다른 문자로 나타내 넣는 대입법도 적는다.
+            `$x$를 먼저 없애도 된다. ${toY.say} ${solved(toY.K, toY.R, "y", y)}이고, 이것을 첫째 등식에 넣으면 $x=${x}$이다. 또 ${substitute(a, b, u, c, d, w, x, y)}`,
             `${x};${y}`,
           ],
           [`${toX.badSay} $x=${frT(bx)}$, $y=${frT(by)}$로 구했다.`, `${frT(bx)};${frT(by)}`],
@@ -418,7 +421,8 @@ function cancel(p1: number, q1: number, r1: number, p2: number, q2: number, r2: 
   const times = (k: number, name: string) => (k === 1 ? name : `${name}을 $${k}$배 한 식`);
   const say = sub
     ? `${times(m1, "첫째 등식")}에서 ${times(m2, "둘째 등식")}을 빼면`
-    : `${times(m1, "첫째 등식")}과 ${times(m2, "둘째 등식")}을 더하면`;
+    : // «첫째 등식과 둘째 등식을 2배 한 식을 더하면»은 두 등식을 모두 2배 한다고도 읽힌다(HC10403x 검토 63).
+      `${times(m1, "첫째 등식")}에 ${times(m2, "둘째 등식")}을 더하면`;
   // 잘못: 곱하는 수가 있으면 우변에는 곱하지 않았고, 없으면 좌변끼리는 바르게 빼고(더하고) 우변끼리는 거꾸로
   // 더했다(뺐다). 어느 쪽이든 t는 없어지고 s의 계수는 K 그대로이다.
   const plain = m1 === 1 && m2 === 1;
@@ -430,12 +434,43 @@ function cancel(p1: number, q1: number, r1: number, p2: number, q2: number, r2: 
     : `$${t}$를 없애려고 등식에 수를 곱할 때 우변에는 곱하지 않아`;
   return { K, R, say, badK: K, badR, badSay };
 }
+/**
+ * 두 등식 ax+by=u, cx+dy=w를 대입법으로 푸는 글. 계수가 ±1인 문자를 그 등식에서 다른 문자로 나타내 나머지 등식에
+ * 넣는다. 그런 문자가 없으면 방법만 적는다. 넣어 정리한 식의 해가 (x, y)와 다르면 던진다.
+ */
+function substitute(a: number, b: number, u: number, c: number, d: number, w: number, x: number, y: number) {
+  const eqs = [
+    { name: "첫째 등식", co: { x: a, y: b }, r: u },
+    { name: "둘째 등식", co: { x: c, y: d }, r: w },
+  ];
+  const val = { x, y };
+  for (const [i, j] of [
+    [0, 1],
+    [1, 0],
+  ])
+    for (const v of ["y", "x"] as const) {
+      const [e, f] = [eqs[i], eqs[j]];
+      const k = e.co[v];
+      if (Math.abs(k) !== 1) continue;
+      const o = v === "y" ? "x" : "y";
+      const q = e.co[o];
+      // v = k(r - q·o)이므로 f에 넣으면 (f의 o의 계수 - f의 v의 계수 · k · q)o = f.r - f의 v의 계수 · k · r
+      const K = f.co[o] - f.co[v] * k * q;
+      const R = f.r - f.co[v] * k * e.r;
+      if (K === 0 || R / K !== val[o]) throw Error("대입법의 해가 다릅니다.");
+      const expr = o === "x" ? linT([-k * q, 0, k * e.r]) : linT([0, -k * q, k * e.r]);
+      const got = K === 1 ? `$${o}=${val[o]}$` : `$${co(K)}${o}=${R}$이므로 $${o}=${val[o]}$`;
+      return `${e.name}에서 $${v}=${expr}$을 ${f.name}에 넣어 정리하면 ${got}이고, $${v}=${val[v]}$이다.`;
+    }
+  return `첫째 등식을 $y$에 대하여 풀어 둘째 등식에 넣는 대입법으로 풀어도 $x=${x}$, $y=${y}$이다.`;
+}
 
 /* ── 응용 · 단답형: 세 표의 곱 ─────────────────────────────────────────── */
 
 const THEMES: readonly (readonly [menus: string[], stuff: string[]])[] = [
   [
-    ["김밥", "유부초밥"],
+    // 유부초밥은 김으로 싸지 않는다(HC10403x 검토 49, 50) — 김이 드는 음식으로.
+    ["김밥", "주먹밥"],
     ["밥", "김"],
   ],
   [
@@ -618,11 +653,12 @@ const outerInner = spec({
 const squareMultiple = spec({
   key: "square-equals-multiple",
   format: "단답형",
-  difficulty: "심화중",
+  // 검토(HC10403x 108~111): (1, 1) 성분의 이차방정식 하나와 조건 하나로 끝나 심화중보다 쉽다 — 심화하로 옮긴다.
+  difficulty: "심화하",
   title: "제곱이 자신의 실수배인 행렬의 성분",
   ability: "reasoning",
   plan: "A^2과 kA의 (1, 2) 성분을 비교해 a+b=k를 얻고, (1, 1) 성분을 비교한 이차방정식의 두 근 가운데 조건에 맞는 것을 고른다.",
-  why: "(1, 2) 성분에서 0이 아닌 수로 나누어 a+b를 정해야 하고, (1, 1) 성분의 이차방정식이 두 경우를 내므로 주어진 조건으로 하나를 골라야 한다.",
+  why: "(1, 2) 성분에서 0이 아닌 수로 나누어 a+b를 정하는 해석과, (1, 1) 성분의 이차방정식이 내는 두 경우를 주어진 조건으로 가르는 판단이 함께 든다.",
   concepts: [1, 3],
   pre: [FACTOR, SYSTEM],
   prompt: `행렬 $A=\\begin{pmatrix}a&@\\\\@&b\\end{pmatrix}$에 대하여 $A^2=@A$이고 $@$일 때, 행렬 $A^2$의 $(1, 1)$ 성분을 구하시오. (단, $a$, $b$는 실수이다.)`,
@@ -713,11 +749,12 @@ const splitValue = (B: M, N: number, x: number) => {
 const bestSplit = spec({
   key: "best-split-product",
   format: "단답형",
-  difficulty: "심화상",
+  // 검토(HC10403x 132~135): 한 문자로 바꾼 이차식의 최댓값을 자연수에서 찾는 한 갈래라 심화상보다 쉽다 — 심화하로 옮긴다.
+  difficulty: "심화하",
   title: "합이 정해진 두 자연수로 만든 곱의 성분의 곱의 최댓값",
   ability: "reasoning",
   plan: "AB의 두 성분을 x, y의 식으로 쓰고 y=N-x를 넣어 uv를 x의 이차식으로 나타낸 뒤, 축에 가까운 두 자연수에서의 값을 견준다.",
-  why: "곱의 성분을 한 문자의 식으로 바꾸어야 하고, 이차식이 가장 큰 x가 자연수가 아니므로 x의 범위와 자연수 조건을 함께 따져야 한다.",
+  why: "자연수 조건으로 x의 범위를 정하는 해석과, 이차식이 가장 큰 x가 자연수가 아니어서 축 양쪽의 두 자연수를 견주는 판단이 함께 든다.",
   concepts: [1],
   pre: [QMAX, LINEAR],
   prompt: `두 행렬 $A=\\begin{pmatrix}x&y\\end{pmatrix}$, $B=@$에 대하여 $AB=\\begin{pmatrix}u&v\\end{pmatrix}$라 하자. 두 자연수 $x$, $y$에 대하여 $x+y=@$일 때, $uv$의 최댓값을 구하시오.`,

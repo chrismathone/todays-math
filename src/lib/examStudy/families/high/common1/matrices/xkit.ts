@@ -10,7 +10,7 @@
 import { sha256 } from "../../../../identity";
 import { vague } from "../../more";
 import type { HighCase, HighSpec, Wrong } from "../../spec";
-import type { M } from "./kit";
+import { ROWS, type M } from "./kit";
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 
@@ -187,6 +187,25 @@ export function steady(s: HighSpec, args: readonly unknown[]): string | false {
   }
   return false;
 }
+/* ── 채점 줄 손질(늘린 판의 `patch`) ─────────────────────────────────────── */
+
+type Line = HighCase["steps"][number];
+type Mark = Exclude<Line, string>;
+const isMark = (l: Line): l is Mark => typeof l !== "string";
+/**
+ * 공개한 판의 채점 줄의 글만 바꾼다. 값(다른 풀이 · 오류의 값)은 공개한 판의 `row`가 이미 계산으로 견주었으므로,
+ * 글을 바꿀 때도 그 뜻(다른 풀이는 정답, 오류는 정답이 아님)이 그대로인 바꿈만 쓴다. 바꾼 줄도 `ROWS`에 둔다.
+ */
+export function remark(m: Mark, change: Partial<Record<"full" | "partial" | "alternative" | "error", string>>): Mark {
+  const out = [change.full ?? m[0], change.partial ?? m[1], change.alternative ?? m[2], change.error ?? m[3], ...m.slice(4)] as unknown as Mark;
+  if (out[0] === out[1]) throw Error("부분 점수가 만점과 같습니다.");
+  ROWS.add(out);
+  return out;
+}
+/** 해설의 채점 줄(서술형의 배열인 줄)의 차례 */
+export const marks = (item: HighCase) => item.steps.flatMap((l, i) => (isMark(l) ? [i] : []));
+export { isMark };
+
 /** 정답 번호가 한쪽으로 몰리지 않게 조건마다 정한 0~4 */
 export const seatOf = (args: readonly unknown[]): number => {
   let h = 0;

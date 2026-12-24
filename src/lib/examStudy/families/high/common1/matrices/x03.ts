@@ -16,12 +16,27 @@
  */
 import { signSafe } from "../../more";
 import { more, type HighCase, type HighExpansion } from "../../spec";
-import { mul, type M } from "./kit";
-import { m03a } from "./m03a";
+import { linT, mul, wrap, type M } from "./kit";
+import { co, m03a } from "./m03a";
 import { m03b } from "./m03b";
 import { m03c } from "./m03c";
 import { x03extra } from "./x03extra";
-import { draw, m2, nonzero, pairKey, span, squareKey, steady, tableKey } from "./xkit";
+import { draw, isMark, m2, marks, nonzero, pairKey, remark, span, squareKey, steady, tableKey } from "./xkit";
+
+type Mark = Exclude<HighCase["steps"][number], string>;
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+/** 해설의 채점 줄 하나를 고친 해설 */
+const swap = (item: HighCase, at: number, line: HighCase["steps"][number]) => {
+  const steps = [...item.steps];
+  steps[at] = line;
+  return { ...item, steps };
+};
+const markAt = (item: HighCase, k: number) => {
+  const at = marks(item)[k];
+  const m = item.steps[at];
+  if (at === undefined || !isMark(m)) throw Error(`채점 줄 ${k + 1}이 없습니다.`);
+  return [at, m] as [number, Mark];
+};
 
 type Any = readonly unknown[];
 const published = [...m03a, ...m03b, ...m03c];
@@ -193,7 +208,8 @@ export const x03: HighExpansion = {
                 if (m !== k && r !== k) out.push([filled(m, k, m + r), filled(r, s, k + s)]);
         return out;
       },
-      same: (A, C) => [`ms:${A.length},${A[0].length},${C.length},${C[0].length}`],
+      // 답을 정하는 것은 A의 열의 수와 C의 크기뿐이다. A의 행의 수만 다른 것은 같은 문항이다(HC10403x 검토 30, 32).
+      same: (A, C) => [`ms:${A[0].length},${C.length},${C[0].length}`],
       count: 3,
     }),
     /* ── 응용 ── */
@@ -223,7 +239,8 @@ export const x03: HighExpansion = {
       branch: "모르는 성분이 양수 / 음수(판단은 같아 다섯까지)",
       load: "BA의 성분의 절댓값 30 이하",
       each: () => draw("x03-two-orders", 1500, ...Array(4).fill(nonzero(5)), UNDER) as [number, number, number, number, number][],
-      test: (p, k, q, a) => big([q * p + k * a], 30) && "수가 큼",
+      // p가 ±1이면 주어진 (1, 2) 성분이 곧 a(또는 -a)라 구할 값이 발문에 그대로 있다(HC10403x 검토 36).
+      test: (p, k, q, a) => (Math.abs(p) === 1 && "곱하는 성분이 ±1") || (big([q * p + k * a], 30) && "수가 큼"),
       same: (p, k, q, a) => [pairKey([[p], [k]], [[q, a]])],
       count: 5,
     }),
@@ -302,8 +319,12 @@ export const x03: HighExpansion = {
       branch: "ab가 양수 / 음수(판단은 같아 다섯까지)",
       load: "성분의 절댓값 30 이하",
       each: () => draw("x03-square-off", 1200, ...Array(4).fill(nonzero(4))) as [number, number, number, number][],
+      // p+q가 ±1이면 A^2의 (1, 2), (2, 1) 성분이 곧 ±a, ±b라 A^2을 A로 잘못 읽어도 답이 나온다(HC10403x 검토 58).
       test: (p, q, a, b) =>
-        (p + q === 0 && "a, b가 정해지지 않음") || (p === q && "대각선이 같음") || (big([(p + q) * a, (p + q) * b, p * p + a * b], 30) && "수가 큼"),
+        (p + q === 0 && "a, b가 정해지지 않음") ||
+        (Math.abs(p + q) === 1 && "대각선 성분의 합이 ±1") ||
+        (p === q && "대각선이 같음") ||
+        (big([(p + q) * a, (p + q) * b, p * p + a * b], 30) && "수가 큼"),
       same: (p, q, a, b) => [squareKey(m2(p, a, b, q))],
       count: 5,
     }),
@@ -335,6 +356,15 @@ export const x03: HighExpansion = {
         (B.some((r) => Math.abs(r[0] - r[1]) > 600 || r[0] === r[1]) && "두 가게의 값이 너무 다르거나 같음") ||
         (big(mul(A, B).flat(), 300000) && "수가 큼"),
       same: (_n, A, B) => [pairKey(A, B)],
+      // 발문이 «행렬 AB를 이용하여»를 요구하므로, 물품별 금액을 따로 더한 다른 풀이도 그 합이 AB의 성분임을
+      // 밝혀야 점수를 받는다(HC10403x 검토 53~57).
+      patch: (item) =>
+        marks(item).reduce((it, at, k) => {
+          const m = it.steps[at] as Mark;
+          const said = "처럼 따로 구해 더해도";
+          if (!m[2].includes(said)) throw Error("다른 풀이의 글이 다릅니다.");
+          return swap(it, at, remark(m, { alternative: m[2].replace(said, `처럼 따로 구해 더하고 그 두 합이 $AB$의 제$${k + 1}$행의 성분임을 밝혀도`) }));
+        }, item),
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -390,7 +420,12 @@ export const x03: HighExpansion = {
       test: (p, q, x, y) => {
         const s = p * y + q * x;
         const A = mul([[p], [x]], [[y, q]]);
-        return (s === 0 && "py+qx가 0") || (big([p * q * s, p * y * s * s, mul(mul(A, A), A)[1][1]], 400) && "수가 큼");
+        // s가 ±1이면 A^2=±A, A^3=A라 세제곱을 계산하지 않아도 답이 나온다(HC10403x 검토 71).
+        return (
+          (s === 0 && "py+qx가 0") ||
+          (Math.abs(s) === 1 && "py+qx가 ±1") ||
+          (big([p * q * s, p * y * s * s, mul(mul(A, A), A)[1][1]], 400) && "수가 큼")
+        );
       },
       same: (p, q, x, y) => [squareKey(mul([[p], [x]], [[y, q]]))],
       count: 5,
@@ -419,6 +454,19 @@ export const x03: HighExpansion = {
       },
       test: (_f, a, b) => a === b && "주문 수가 같음",
       same: (_f, a, b, p, q, [m1, k1, m2v, k2]) => [pairKey(m2(a, p, q, b), m2(m1, k1, m2v, k2))],
+      // 발문이 «행렬 AB를 이용하여»를 요구하는데 AB를 보는 기준이 없었다(HC10403x 검토 87~91). AB와 그 성분의
+      // 뜻을 첫 기준에 넣는다. 기준의 수(배점의 합)는 그대로이다.
+      patch: (item) => {
+        const [at, m] = markAt(item, 0);
+        const head = item.steps[0];
+        if (at !== 1 || typeof head !== "string" || !head.startsWith("$AB=")) throw Error("AB의 줄이 앞에 없습니다.");
+        const first = remark(m, {
+          full: `${head} ${m[0]}`,
+          partial: "$AB$를 구하고 그 성분의 뜻을 밝혔으나 금액의 차의 등식을 세우지 못했다.",
+          alternative: `$AB$의 제$1$열의 두 성분이 두 반의 금액임을 밝힌 뒤 ${m[2]}`,
+        });
+        return { ...item, steps: [first, ...item.steps.slice(2)] };
+      },
       count: 5,
     }),
     "square-root-integer": more<[number, number, number]>({
@@ -428,7 +476,39 @@ export const x03: HighExpansion = {
       load: "정답의 절댓값 200 이하",
       each: () => draw("x03-square-root", 800, nonzero(5), [2, 3, 4, 5, 6, -2, -3, -4, -5, -6], nonzero(4)) as [number, number, number][],
       test: (p, b, a) => (p + b === 0 && "a가 정해지지 않음") || (big([a * (p * p + p * b + b * b)], 200) && "수가 큼"),
-      same: (p, b, a) => [squareKey(m2(p, a, 0, b))],
+      // 답은 a의 배수이다(a(p²+pb+b²)). p, b가 같거나 함께 부호만 바뀐 것은 a만 배수로 바꾼 같은 문항이다
+      // (HC10403x 검토 84, 86).
+      same: (p, b, a) => [squareKey(m2(p, a, 0, b)), `sri:${[`${p},${b}`, `${-p},${-b}`].sort()[0]}`],
+      // A^3의 (1, 2) 성분을 계산하는 단계에 방법 점수가 없었다(HC10403x 검토 82~86). b의 두 값과 정수 조건의 두
+      // 기준을 하나로 묶고, A^3의 계산을 둘째 기준으로 둔다. 기준의 수(배점의 합)는 그대로이다.
+      patch: (item, p, b, a) => {
+        const [i1, r1] = markAt(item, 0);
+        const [i2, r2] = markAt(item, 1);
+        const cubeAt = item.steps.findIndex((l) => typeof l === "string" && l.includes("A^3=A^2A"));
+        if (i2 !== i1 + 1 || cubeAt !== i2 + 1) throw Error("해설의 차례가 다릅니다.");
+        const A = m2(p, a, 0, b);
+        const A2 = mul(A, A);
+        const v = mul(A2, A)[0][1];
+        if (a * (p * p + p * b + b * b) !== v) throw Error("다른 풀이의 값이 다릅니다.");
+        const slips: [number, string][] = [
+          [a ** 3, `$A^3$의 $(1, 2)$ 성분을 $A$의 $(1, 2)$ 성분의 세제곱으로 보아 $${wrap(a)}^3=${a ** 3}$으로 구했다.`],
+          [A2[0][0] * p, `$A^3=A^2A$의 $(1, 2)$ 성분을 $A^2$의 제$1$행과 $A$의 제$1$열로 계산하여 $${A2[0][0] * p}$로 구했다.`],
+        ];
+        const slip = slips.find(([w]) => w !== v);
+        if (!slip) throw Error("흔한 오류대로 해도 답이 나옵니다.");
+        // b의 두 값의 줄은 해설에 그대로 두고(서술형 해설은 다섯 줄 이상), 그 점수는 정수 조건의 기준이 함께 본다.
+        const merged = remark(r2, {
+          partial: "$b$의 두 값을 구했으나 정수 조건으로 $a$, $b$를 하나로 정하지 못했다.",
+          alternative: `${r1[2]} ${r2[2]}`,
+        });
+        const cube = remark(r1, {
+          full: `$a=${a}$, $b=${b}$에서 ${item.steps[cubeAt]}`,
+          partial: "$A$와 $A^2$을 바르게 구했으나 $A^3=A^2A$의 $(1, 2)$ 성분의 계산이 틀렸다.",
+          alternative: `$A^3=A^2A$의 $(1, 2)$ 성분을 문자로 계산한 $${co(p * p)}a+a(${linT([1, 0, p], "b")})b$에 $a=${a}$, $b=${b}$를 넣어도 $${v}$이다.`,
+          error: slip[1],
+        });
+        return { ...item, steps: [...item.steps.slice(0, i1), r1[0], merged, cube, ...item.steps.slice(cubeAt + 1)] };
+      },
       count: 5,
     }),
     /* ── 심화중 ── */
@@ -453,8 +533,14 @@ export const x03: HighExpansion = {
       },
       test: (a, b) => (Math.abs(a) === Math.abs(b) && "a+b나 a-b가 0") || (a * a + b * b > 50 && "수가 큼"),
       // 주어지는 것은 A²뿐이라, A²가 같으면(부호를 바꾼 2ab 포함) 조건과 묻는 식만 다른 같은 문항이다.
-      same: (a, b) => [squareKey(m2(a, b, b, a)), `ssc:${a * a + b * b},${Math.abs(2 * a * b)}`],
-      count: 5,
+      // 배수(a, b를 함께 k배 하면 A²은 k²배)도 같은 문항이다(HC10403x 검토 97, 99).
+      same: (a, b) => {
+        const [s, t] = [a * a + b * b, Math.abs(2 * a * b)];
+        const g = gcd(s, t);
+        return [squareKey(m2(a, b, b, a)), `ssc:${s / g},${t / g}`];
+      },
+      // 배수를 같은 것으로 세면 남는 조건으로 한 갈래가 절반을 넘지 않는 수는 셋.
+      count: 3,
     }),
     "delivery-fee-store": more<[number, string[], number[], M, number, number]>({
       domain: "개수 3~6, 값 900~2500(100 간격), 기준 18000~26000(1000 간격), 배송비 1500~3000(500 간격), 이름은 공개한 판의 다섯 묶음",
@@ -526,7 +612,8 @@ export const x03: HighExpansion = {
       load: "A^2의 성분 40 이하",
       each: () => draw("x03-square-given-whole", 1200, ...Array(3).fill(nonzero(5))) as [number, number, number][],
       test: (a, b, c) => big([a * a + b, b * (a + c), a + c, b + c * c], 40) && "수가 큼",
-      same: (a, b, c) => [squareKey(m2(a, b, 1, c))],
+      // (2, 1) 성분이 1로 고정이라 a, c가 같으면 b만 바꾼 같은 꼴이다(HC10403x 검토 115).
+      same: (a, b, c) => [squareKey(m2(a, b, 1, c)), `sgw:${a},${c}`],
       count: 5,
     }),
     "unknown-counts-sold": more<[string[], number, M, number, number, number, string]>({
@@ -567,6 +654,17 @@ export const x03: HighExpansion = {
       },
       test: (_g, _k, _B, x, y) => x === y && "개수가 같음",
       same: (_g, k, B, x, y) => [pairKey([[x, y, k]], B)],
+      // 해설이 쓰는 «x, y는 자연수»가 발문에 없었다(HC10403x 검토 117~121). 0을 허용하면 기준 2의 개수가 달라진다.
+      prompt: `${specOf("unknown-counts-sold").prompt as string} (단, $x$, $y$는 자연수이다.)`,
+      // 기준 4가 허용한 «개수의 대소를 먼저 쓰는» 풀이가 기준 3에서도 점수를 받게 한다.
+      patch: (item) => {
+        const [at, m] = markAt(item, 2);
+        return swap(
+          item,
+          at,
+          remark(m, { alternative: `${m[2]} 개수의 대소 조건을 먼저 써서 남긴 쌍에서만 원가의 합을 견주어 고른 풀이도 이 기준의 점수를 받는다.` }),
+        );
+      },
       count: 5,
     }),
     /* ── 심화상 ── */
@@ -581,8 +679,13 @@ export const x03: HighExpansion = {
         ),
       test: (_c, _a, _t, k) => (k === 0 && "k가 0") || (big([k], 200) && "수가 큼"),
       // a를 -a로 바꾸면(대각선 밖의 부호를 함께 바꾸고 전체에 -1을 곱함) ㄱ의 값과 ㄷ의 k만 부호가 바뀐다.
-      same: (c, a1, _t, k) => [`cpc:${c},${Math.abs(k)}`, `cpa:${c},${Math.abs(a1)}`],
-      count: 5,
+      // 행렬 (a, 1; c, 0)은 c 하나로 정해지고 ㄴ은 c만 쓴다. c가 같으면 행렬과 ㄴ이 공개 문항과 글자까지 같다
+      // (HC10403x 검토 129~131) — c로도 센다.
+      same: (c, a1, _t, k) => [`cpc:${c},${Math.abs(k)}`, `cpa:${c},${Math.abs(a1)}`, `cpm:${c}`],
+      // 공개 다섯이 c=-3, 5, -1, 2, 3을 쓰고 ㄴ이 옳음 2 : 옳지 않음 3이다. ㄴ이 옳은 c(0<c<4)로 남는 것은 c=1
+      // 하나뿐이라, 한 갈래가 절반을 넘지 않는 수는 하나(c=1). 이때 ㄷ은 a³+2a가 늘 증가하여 옳다 — ㄷ이 옳지 않은
+      // 문항은 공개한 판(c=-3)에 있어 묶음으로는 ㄷ의 참 거짓이 섞인다.
+      count: 1,
     }),
     "cubic-inequality-integers": more<[number, number, number, number, number]>({
       domain: "A=(p, a; a, p)의 p 1~4, 경계 m 2~6(k=(m²+3p²)/2p가 정수), R은 m+1~m+6, 정답 자리 0~4",
@@ -598,9 +701,14 @@ export const x03: HighExpansion = {
         return out;
       },
       test: (_f, p, _k, R) => big([p ** 3 + 3 * p * R * R], 300) && "수가 큼",
-      same: (_f, p, k, R) => [`cii:${p},${k},${R}`],
+      // 행렬 (p, a; a, p)는 p로 정해지고, a를 p배 하면 첫째 부등식은 k/p로만 정해진다. 같은 p와 배수(«14배»)이거나
+      // k/p가 같은 것은 범위만 옮긴 같은 문항이다(HC10403x 검토 122, 124, 126).
+      same: (_f, p, k, R) => [`cii:${p},${k},${R}`, `ciik:${p},${k}`, `ciir:${k / p}`],
       patch: unsigned,
-      count: 5,
+      // 위 열쇠로 남는 조건이 없다. k가 정수이려면 m이 p의 배수여야 해 m/p가 정수인데(p 1~4, m 2~9), m/p가
+      // 1~5인 것은 공개 다섯(m/p = 3, 2, 4, 5, 1)과 k/p가 같고, 나머지는 공개 문항과 행렬(p)이 같다. 비슷한 것으로
+      // 채우지 않고 늘리지 않는다.
+      count: 0,
     }),
     "exact-cost-pairs": more<[string[], M, number, number]>({
       domain: "값 500~2000(100 간격), 열량 100~400(50 간격), 금액 상한 5000~10000(500 간격), 열량 하한 800~2500(50 간격)",
@@ -616,6 +724,24 @@ export const x03: HighExpansion = {
       },
       test: (_f, B) => B[0][1] * B[1][0] === B[1][1] * B[0][0] && "열량과 값의 비가 같음",
       same: (_f, B, C, K) => [`ecp:${tableKey(B)}`, `ecp2:${B[0][0]},${B[1][0]},${C}`, `ecp3:${B[0][1]},${B[1][1]},${K}`],
+      // 공개한 판의 «y마다 x의 아래 끝은 열량의 조건에서 정해지므로»는 열량의 조건이 x≥1이면 늘 참인 y에서 거짓이다
+      // (HC10403x 검토 137, 139). y마다 아래 끝이 어느 조건에서 나오는지 사실대로 적고, «없고이다»도 없앤다(136, 138, 140).
+      patch: (item, _f, B, C, K) => {
+        const [[p1, k1], [p2, k2]] = B;
+        const yMax = Math.floor((C - p1) / p2);
+        const each = Array.from({ length: yMax }, (_, i) => {
+          const y = i + 1;
+          const heat = Math.ceil((K - k2 * y) / k1);
+          const lo = Math.max(1, heat);
+          const hi = Math.floor((C - p2 * y) / p1);
+          const from = heat > 1 ? `열량의 조건에서 자연수 $x$는 $${heat}$ 이상` : `열량의 조건은 $x\\geq 1$이면 늘 성립하여 $x$는 $1$ 이상`;
+          const got = hi < lo ? "없다" : lo === hi ? `$x=${lo}$의 $1$개이다` : `$${lo}\\leq x\\leq ${hi}$의 $${hi - lo + 1}$개이다`;
+          return `$y=${y}$이면 ${from}, 금액의 조건에서 $${hi}$ 이하이므로 ${got}.`;
+        });
+        const at = item.steps.findIndex((l) => typeof l === "string" && l.startsWith("$y$마다"));
+        if (at < 0) throw Error("y마다의 줄이 없습니다.");
+        return swap(item, at, `$y$마다 $x$의 아래 끝은 열량의 조건에서 얻은 수와 $1$ 가운데 큰 쪽이고, 위 끝은 금액의 조건에서 정해진다. ${each.join(" ")}`);
+      },
       count: 5,
     }),
     "product-range-min": more<[number, number, number, number, number, number, number]>({
@@ -669,8 +795,10 @@ export const x03: HighExpansion = {
       },
       // 경계를 1 옮겨도 고르는 근이 그대로인 조건은 그 경계가 답에 닿지 않는다(변조 시험). 미리 걸어 보고 버린다.
       audit: (...a) => steady(specOf("cube-entries-cubic"), a),
-      // 공개 다섯이 4 : 1이고 중근 꼴이 셋뿐이라, 한 갈래가 절반을 넘지 않는 수는 셋.
-      count: 3,
+      // 늘린 중근 꼴 셋이 공개-144의 배수였다(HC10403x 검토 146~148 — 근의 배수는 같은 문항이다).
+      // 공개 다섯이 4 : 1(세 근이 서로 다름 : 중근)이라 서로 다른 근의 갈래에는 더 둘 자리가 없고, 중근 꼴은 모두
+      // 공개-144(근 -1, -1, 2)의 배수이다. 비슷한 것으로 채우지 않고 늘리지 않는다.
+      count: 0,
     }),
     "profit-price-bound": more<[string[], number[][], number[], number[]]>({
       domain: "개수 8~30, 첫째 · 둘째 상품의 판매가 1000~3000과 원가(판매가의 55~70%), 셋째 상품의 원가 500~3000(100 간격)",
@@ -700,7 +828,10 @@ export const x03: HighExpansion = {
         return out;
       },
       same: (_g, H) => [tableKey(H)],
-      count: 3,
+      // 공개한 판의 풀이 함수는 이익이 가장 많아야 하는 가게가 셋째 상품을 가장 적게 판 경우만 만든다(그렇지 않으면
+      // 던진다). 그래서 두 이익 조건이 언제나 같은 쪽(위 끝)의 한계이고, 느슨한 쪽은 빼도 답이 같다(HC10403x 검토
+      // 149~151). 하나는 아래 끝, 하나는 위 끝이 되게 수를 바꿀 수 없어 늘리지 않는다.
+      count: 0,
     }),
   },
 };

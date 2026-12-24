@@ -31,14 +31,14 @@ const CELLS = {
   "응용 단답형": 24,
   "응용 서술형": 24,
   "심화하 객관식": 11,
-  "심화하 단답형": 24,
+  "심화하 단답형": 32,
   "심화하 서술형": 20,
-  "심화중 객관식": 20,
-  "심화중 단답형": 20,
+  "심화중 객관식": 18,
+  "심화중 단답형": 16,
   "심화중 서술형": 20,
-  "심화상 객관식": 20,
-  "심화상 단답형": 24,
-  "심화상 서술형": 16,
+  "심화상 객관식": 11,
+  "심화상 단답형": 20,
+  "심화상 서술형": 10,
 };
 
 const textOf = (f: (typeof xs)[number]["f"], d: (typeof xs)[number]["items"][number], v: number) => {
@@ -56,9 +56,28 @@ describe("HC10403 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(CELLS);
   });
 
-  it("새 구조가 다섯 난도에 모두 있다", () => {
+  it("새 구조는 기본 · 응용 · 심화하에 있다(검토가 심화중 · 심화상의 두 새 구조를 심화하로 옮겼다)", () => {
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
-    expect([...levels].sort()).toEqual(["기본", "심화상", "심화중", "심화하", "응용"].sort());
+    expect([...levels].sort()).toEqual(["기본", "심화하", "응용"].sort());
+  });
+
+  it("늘린 판이 모든 칸에 있고 심화중 · 심화상도 비지 않는다(심화상 서술형은 공개한 판만 — 검토 뒤 뺐다)", () => {
+    const cells = new Set(xs.filter(({ items }) => items.length).map(({ f }) => `${f.difficulties[0]} ${f.formats[0]}`));
+    for (const k of Object.keys(CELLS)) if (k !== "심화상 서술형") expect(cells.has(k), k).toBe(true);
+  });
+
+  it("검토가 고친 글이 남아 있다(y마다 아래 끝의 까닭 · 자연수 · AB의 기준 · 대입법)", () => {
+    const of = (key: string) => xs.find(({ f }) => f.id.endsWith(key))!;
+    const texts = (key: string) => of(key).items.map((d, v) => textOf(of(key).f, d, v));
+    for (const t of texts("exact-cost-pairs~2")) {
+      expect(t).not.toMatch(/아래 끝은 열량의 조건에서,/);
+      expect(t).toMatch(/열량의 조건에서 얻은 수와 \$1\$ 가운데 큰 쪽/);
+    }
+    for (const t of texts("unknown-counts-sold~2")) expect(t).toMatch(/\(단, \$x\$, \$y\$는 자연수이다\.\)/);
+    for (const d of of("unknown-count-calories~2").items) expect(JSON.stringify(d.rubric)).toMatch(/"expected":"\$AB=/);
+    for (const d of of("square-root-integer~2").items) expect(JSON.stringify(d.rubric)).toMatch(/"expected":"\$a=-?\d+\$, \$b=-?\d+\$에서 \$A=/);
+    for (const t of texts("unknown-column-system")) expect(t).toMatch(/넣어 정리하면|대입법/);
+    for (const t of texts("three-tables-cost")) expect(t).not.toMatch(/유부초밥/);
   });
 
   it("새 구조 한 유형은 다섯 문항을 넘지 않고, 늘린 판 한 유형도 다섯을 넘지 않는다", () => {
@@ -67,7 +86,8 @@ describe("HC10403 확장 판", () => {
 
   it("조사와 맺음이 깨진 곳이 없다", () => {
     // «$a^2=1$이 $c^2=4$보다»는 바른 글이라 «$이 $»는 보지 않는다(공개한 판 square-given-whole의 글).
-    const broken = /([가-힣])(를|을)는|방향를|이다이므로|다로 답|이다이다|이다\.이다|하였다했다|[을를]을|[을를]를 /;
+    // «없고이다»처럼 이음씨끝 뒤에 «이다»가 붙은 깨진 맺음(HC10403x 검토 136, 138, 140)도 본다.
+    const broken = /([가-힣])(를|을)는|방향를|이다이므로|다로 답|이다이다|이다\.이다|하였다했다|[을를]을|[을를]를 |[가-힣]고이다|[가-힣]다이다/;
     const doubled = /[가-힣](?<![길넓높깊])이가 /;
     const bad: string[] = [];
     for (const { f, items } of xs)

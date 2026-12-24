@@ -444,6 +444,7 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
+    ...(m.prompt && { prompt: m.prompt }),
     ...(guard && {
       check: ((slots: string[], ...rest: unknown[]) => {
         if (!guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
