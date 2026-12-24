@@ -22,10 +22,10 @@ type Args = [
   r: number,
   e: number,
 ];
-const BA_ROWS = ROWS.map((_, i) => i).filter(
+export const BA_ROWS = ROWS.map((_, i) => i).filter(
   (i) => onlyRel(ROWS[i]![0][0], parse(ROWS[i]![1])) === "BA",
 );
-const setsAt = (
+export const setsAt = (
   n: number,
   p: number,
   d: number,
@@ -42,7 +42,7 @@ const setsAt = (
   return ok ? { A, B } : null;
 };
 /** B⊂A 가 되는 a 들 */
-const solve = (n: number, p: number, d: number, r: number, e: number) =>
+export const solve = (n: number, p: number, d: number, r: number, e: number) =>
   span(1, n).filter((a) => {
     const s = setsAt(n, p, d, r, e, a);
     return s !== null && s.B.every((v) => s.A.includes(v));

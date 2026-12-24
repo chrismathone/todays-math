@@ -16,6 +16,8 @@ import { hiddenRelationLetter } from "./hidden-relation-letter";
 import { recoverByDeMorgan } from "./recover-by-de-morgan";
 import { intervalInclusionByLaw } from "./interval-inclusion-by-law";
 import { threeSetKnownSum } from "./three-set-known-sum";
+import { letterByLawExplain } from "./letter-by-law-explain";
+import { lawLetterCases } from "./law-letter-cases";
 import { hiddenRelationPick } from "./hidden-relation-pick";
 import { identityStatements } from "./identity-statements";
 import { lawAtStep } from "./law-at-step";
@@ -46,5 +48,7 @@ export const lesson: HighLessonSpecs = {
     recoverByDeMorgan,
     intervalInclusionByLaw,
     threeSetKnownSum,
+    letterByLawExplain,
+    lawLetterCases,
   ],
 };
