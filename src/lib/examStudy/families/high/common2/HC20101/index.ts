@@ -15,6 +15,7 @@ import { distancePlane } from "./distance-plane";
 import { equidistantThree } from "./equidistant-three";
 import { equidistantThreeWritten } from "./equidistant-three-written";
 import { isoscelesSum } from "./isosceles-sum";
+import { equidistantRadius } from "./equidistant-radius";
 import { equilateralVertex } from "./equilateral-vertex";
 import { obtuseCount } from "./obtuse-count";
 import { ratioAxisSum } from "./ratio-axis-sum";
@@ -44,5 +45,6 @@ export const lesson: HighLessonSpecs = {
     obtuseCount,
     triangleShapeWritten,
     equilateralVertex,
+    equidistantRadius,
   ],
 };
