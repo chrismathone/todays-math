@@ -14,7 +14,12 @@ import {
 } from "@/lib/examStudy/families/high/common1/roots/wording";
 import { E, put, rat, val, type Q } from "@/lib/examStudy/families/high/check";
 import { conditionLessons } from "@/lib/examStudy/families/high/common1/conditions";
-import { Qn, qNum, readIneq, tri } from "@/lib/examStudy/families/high/common1/conditions/check";
+import {
+  Qn,
+  qNum,
+  readIneq,
+  tri,
+} from "@/lib/examStudy/families/high/common1/conditions/check";
 import { after } from "@/lib/examStudy/families/high/common1/conditions/kit";
 import {
   HIGH_CONCEPTS,
@@ -67,37 +72,64 @@ const textOf = (item: ReturnType<(typeof families)[number]["generate"]>) =>
  */
 function quadKeys() {
   const four = val(E("4"));
-  const out: { f: (typeof families)[number]; v: number; math: string; key: string }[] = [];
+  const out: {
+    f: (typeof families)[number];
+    v: number;
+    math: string;
+    key: string;
+  }[] = [];
   for (const f of families)
     for (const [v, item] of itemsOf(f).entries()) {
       const body = item.content.split("①")[0];
       for (const [, whole] of body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)) {
         const math = whole.replace(/^(?:y|[fg]\(x\))=/, "");
-        const vars = new Set(math.replace(/\\[a-zA-Z]+/g, "").match(/[a-z]/g) ?? []);
+        const vars = new Set(
+          math.replace(/\\[a-zA-Z]+/g, "").match(/[a-z]/g) ?? [],
+        );
         const letter = [...vars].find((c) => c !== "x");
-        if (!letter || [...vars].some((c) => c !== "x" && c !== letter)) continue;
+        if (!letter || [...vars].some((c) => c !== "x" && c !== letter))
+          continue;
         try {
-          const poly = /[<>]|\\le|\\ge/.test(math) ? readIneq(math).f : E(math.replace(/^.*=/, ""));
+          const poly = /[<>]|\\le|\\ge/.test(math)
+            ? readIneq(math).f
+            : E(math.replace(/^.*=/, ""));
           const [A, B, C] = tri(poly);
           const at = (s: typeof A, k: Q) => val(put(s, letter, rat(k)));
           const fit = (d: (t: Q) => Q) => {
             const [d0, d1, d2] = [d(Qn(0)), d(Qn(1)), d(Qn(2))];
-            const c2 = d2.sub(d1.mul(Qn(2))).add(d0).div(Qn(2));
+            const c2 = d2
+              .sub(d1.mul(Qn(2)))
+              .add(d0)
+              .div(Qn(2));
             return [c2, d1.sub(d0).sub(c2), d0] as const;
           };
           const a0 = at(A, Qn(0));
           const alpha = at(A, Qn(1)).sub(a0);
-          if (!at(A, Qn(2)).sub(at(A, Qn(1))).eq(alpha)) continue;
+          if (
+            !at(A, Qn(2))
+              .sub(at(A, Qn(1)))
+              .eq(alpha)
+          )
+            continue;
           let key: string;
           if (alpha.eq(Qn(0))) {
-            const D = (k: Q) => at(B, k).mul(at(B, k)).sub(four.mul(a0).mul(at(C, k))).div(a0.mul(a0));
+            const D = (k: Q) =>
+              at(B, k)
+                .mul(at(B, k))
+                .sub(four.mul(a0).mul(at(C, k)))
+                .div(a0.mul(a0));
             const [c2, c1, c0] = fit(D);
-            key = !c2.eq(Qn(0)) ? `q ${c2} ${c1.mul(c1).sub(four.mul(c2).mul(c0)).div(c2.mul(c2))}` : `l ${c1}`;
+            key = !c2.eq(Qn(0))
+              ? `q ${c2} ${c1.mul(c1).sub(four.mul(c2).mul(c0)).div(c2.mul(c2))}`
+              : `l ${c1}`;
           } else {
             // s=αk+β 일 때 A=s. D(s)/α^2 의 계수
             const kOf = (s: Q) => s.sub(a0).div(alpha);
             const D = (s: Q) =>
-              at(B, kOf(s)).mul(at(B, kOf(s))).sub(four.mul(s).mul(at(C, kOf(s)))).div(alpha.mul(alpha));
+              at(B, kOf(s))
+                .mul(at(B, kOf(s)))
+                .sub(four.mul(s).mul(at(C, kOf(s))))
+                .div(alpha.mul(alpha));
             const [d2, d1, d0] = fit((u: Q) => D(u.mul(alpha)));
             const abs1 = d1.cmp(Qn(0)) < 0 ? d1.neg() : d1;
             key = `t ${d2} ${abs1} ${d0}`;
@@ -122,8 +154,17 @@ const fitK = (s: Parameters<typeof put>[0]): K3 => {
   return [v0, v1 - v0 - c2, c2];
 };
 /** p(k+t) */
-const shiftK = ([c0, c1, c2]: K3, t: number): K3 => [c0 + c1 * t + c2 * t * t, c1 + 2 * c2 * t, c2];
-const FLIP: Record<string, string> = { "\\ge": "\\le", "\\le": "\\ge", ">": "<", "<": ">" };
+const shiftK = ([c0, c1, c2]: K3, t: number): K3 => [
+  c0 + c1 * t + c2 * t * t,
+  c1 + 2 * c2 * t,
+  c2,
+];
+const FLIP: Record<string, string> = {
+  "\\ge": "\\le",
+  "\\le": "\\ge",
+  ">": "<",
+  "<": ">",
+};
 /** HC10229 에서 열쇠로 잰 문항들 */
 function rangeKeys() {
   const out: { f: (typeof families)[number]; v: number; key: string }[] = [];
@@ -145,7 +186,11 @@ function rangeKeys() {
  */
 function rangeKeyOf(body: string): string | undefined {
   // 범위: a≤x≤b, a<x<b, x≥a, x<b 등. 끝없는 쪽은 null
-  const ranges = [...body.matchAll(/\$(?:(-?\d+)(\\le |<))?x(?:(\\le |<|\\ge |>)(-?\d+))?\$/g)]
+  const ranges = [
+    ...body.matchAll(
+      /\$(?:(-?\d+)(\\le |<))?x(?:(\\le |<|\\ge |>)(-?\d+))?\$/g,
+    ),
+  ]
     .filter(([, a, , , b]) => a !== undefined || b !== undefined)
     .map(([, a, r1, r2, b]): [number | null, string, number | null, string] =>
       a !== undefined
@@ -154,7 +199,9 @@ function rangeKeyOf(body: string): string | undefined {
           ? [Number(b), r2 === ">" ? "<" : "\\le ", null, ""]
           : [null, "", Number(b), r2!],
     );
-  const ineqs = [...body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)].map(([, m]) => m);
+  const ineqs = [...body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)].map(
+    ([, m]) => m,
+  );
   if (!ranges.length || ineqs.length !== 1) return undefined;
   const math = ineqs[0];
   if (/[a-jl-wyz|]/.test(math.replace(/\\[a-zA-Z]+/g, ""))) return undefined;
@@ -171,12 +218,23 @@ function rangeKeyOf(body: string): string | undefined {
   const los = ranges.map((r) => r[0]);
   const his = ranges.map((r) => r[2]);
   const ends: [number, number][] = [];
-  if (los.every((x) => x !== null)) ends.push([Math.min(...(los as number[])), 1]);
-  if (his.every((x) => x !== null)) ends.push([Math.max(...(his as number[])), -1]);
+  if (los.every((x) => x !== null))
+    ends.push([Math.min(...(los as number[])), 1]);
+  if (his.every((x) => x !== null))
+    ends.push([Math.max(...(his as number[])), -1]);
   const keys = ends.map(([x0, s]) => {
     let b = B.map((c, j) => (s * (c + (j === 0 ? 2 * A * x0 : 0))) / A) as K3;
-    let c = C.map((cc, j) => (cc + B[j] * x0 + (j === 0 ? A * x0 * x0 : 0)) / A) as K3;
-    const t = b[1] !== 0 ? -b[0] / b[1] : c[2] !== 0 ? -c[1] / (2 * c[2]) : c[1] !== 0 ? -c[0] / c[1] : 0;
+    let c = C.map(
+      (cc, j) => (cc + B[j] * x0 + (j === 0 ? A * x0 * x0 : 0)) / A,
+    ) as K3;
+    const t =
+      b[1] !== 0
+        ? -b[0] / b[1]
+        : c[2] !== 0
+          ? -c[1] / (2 * c[2])
+          : c[1] !== 0
+            ? -c[0] / c[1]
+            : 0;
     b = shiftK(b, t);
     c = shiftK(c, t);
     if ((b[1] !== 0 ? b[1] : c[1]) < 0) {
@@ -185,10 +243,16 @@ function rangeKeyOf(body: string): string | undefined {
     }
     const at = (x: number | null) => (x === null ? "∞" : String(s * (x - x0)));
     const spans = ranges
-      .map(([p, pr, q, qr]) => (s > 0 ? [at(p), pr, qr, at(q)] : [at(q), qr, pr, at(p)]).join(":"))
+      .map(([p, pr, q, qr]) =>
+        (s > 0 ? [at(p), pr, qr, at(q)] : [at(q), qr, pr, at(p)]).join(":"),
+      )
       .sort();
     const rel = A < 0 ? FLIP[read.rel] : read.rel;
-    return [spans.join(","), rel, ...[...b, ...c].map((n) => String(Math.round(n * 1e6) / 1e6 + 0))].join(" ");
+    return [
+      spans.join(","),
+      rel,
+      ...[...b, ...c].map((n) => String(Math.round(n * 1e6) / 1e6 + 0)),
+    ].join(" ");
   });
   return keys.sort()[0];
 }
@@ -261,7 +325,9 @@ describe("값은 맞아도 지면에 남는 흠", () => {
     expect(count).toBe(150 * codes.length);
   });
   it("해설에 같은 식을 «곧»이나 등호로 되풀이하지 않는다", () => {
-    expect(repeated("$\\dfrac{D}{4}=k^2-1=k^2-1=0$, $k^2-1=0$")).toHaveLength(1);
+    expect(repeated("$\\dfrac{D}{4}=k^2-1=k^2-1=0$, $k^2-1=0$")).toHaveLength(
+      1,
+    );
     for (const f of families)
       for (const item of itemsOf(f)) {
         expect(
@@ -405,22 +471,25 @@ describe("이차부등식의 조건의 유형", () => {
       const who = `${f.high.spec.key}#${v + 1} ${math}`;
       const key = `${f.high.lesson} ${ASKS[f.high.spec.key] ?? f.high.spec.key} ${k}`;
       const seen = owner.get(key);
-      if (seen && !seen.startsWith(`${f.high.spec.key}#${v + 1} `)) clash.push(`${seen} = ${who}`);
+      if (seen && !seen.startsWith(`${f.high.spec.key}#${v + 1} `))
+        clash.push(`${seen} = ${who}`);
       else owner.set(key, who);
     }
     expect(clash).toEqual([]);
   });
   it("묻는 것이 다른 유형 사이에서도 같은 열쇠의 이차식은 검토에서 받아들인 짝만 쓴다", () => {
     // 리드 검토(4a4d5dc4d)가 «묻는 것이 다르다»로 받아들인 짝. 이 밖의 짝(해가 하나 ↔ 해가 없음, 해가 없음 ↔ 해를 가짐)은 같은 문항으로 본다.
-    const accepted = new Set([
-      "all-real-range-end-sum#4 judge-discriminant-range-statements#3",
-      "no-solution-integer-count#2 judge-discriminant-range-statements#4",
-      "all-real-range-end-sum#1 judge-discriminant-range-statements#5",
-      "all-real-range-end-sum#2 judge-discriminant-range-statements#1",
-      "single-solution-with-sign-of-k#1 judge-discriminant-range-statements#2",
-      "letter-leading-single-solution-value#1 no-solution-letter-leading-range-written#1",
-      "letter-leading-single-solution-value#2 no-solution-letter-leading-range-written#2",
-    ].map((p) => p.split(" ").sort().join(" ")));
+    const accepted = new Set(
+      [
+        "all-real-range-end-sum#4 judge-discriminant-range-statements#3",
+        "no-solution-integer-count#2 judge-discriminant-range-statements#4",
+        "all-real-range-end-sum#1 judge-discriminant-range-statements#5",
+        "all-real-range-end-sum#2 judge-discriminant-range-statements#1",
+        "single-solution-with-sign-of-k#1 judge-discriminant-range-statements#2",
+        "letter-leading-single-solution-value#1 no-solution-letter-leading-range-written#1",
+        "letter-leading-single-solution-value#2 no-solution-letter-leading-range-written#2",
+      ].map((p) => p.split(" ").sort().join(" ")),
+    );
     const owner = new Map<string, string>();
     const clash: string[] = [];
     const used = new Set<string>();
@@ -440,52 +509,73 @@ describe("이차부등식의 조건의 유형", () => {
     // 받아들인 짝이 실제로 있는지도 본다 — 문항을 바꾸어 짝이 사라지면 목록에서 지운다.
     expect([...accepted].filter((p) => !used.has(p))).toEqual([]);
   });
-  it("HC10229: 범위와 이차식을 함께 평행이동 · 부호 · 배수로 맞추어 같아지는 두 문항이 한 유형에 없다", () => {
-    // 열쇠가 같은 문항을 실제로 잡는지: x 평행이동 · x→-x · k 평행이동 · k 부호 · 양변의 배수로 만든 짝은 같고, 범위를 바꾼 것은 다르다.
-    const base = rangeKeyOf("$-1\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2x+k\\ge 0$");
-    expect(base).toBeTruthy();
-    for (const same of [
-      "$0\\le x\\le 3$인 모든 실수 $x$에 대하여 이차부등식 $x^2-4x+k\\ge 0$", // x→x+1 (상수는 k 가 흡수)
-      "$-2\\le x\\le 1$인 모든 실수 $x$에 대하여 이차부등식 $x^2+2x+k\\ge 0$", // x→-x
-      "$-1\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $-2x^2+4x-2k\\le 0$", // 양변에 -2
-      "$-1\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2x-k+3\\ge 0$", // k→-k+3
-    ])
-      expect(rangeKeyOf(same), same).toBe(base);
-    expect(rangeKeyOf("$-1\\le x\\le 3$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2x+k\\ge 0$")).not.toBe(base);
-    expect(rangeKeyOf("$x\\ge 1$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2kx+3\\ge 0$")).toBe(
-      rangeKeyOf("$x\\le -1$인 모든 실수 $x$에 대하여 이차부등식 $x^2+2kx+3\\ge 0$"),
-    );
-    const keys = rangeKeys();
-    // 열쇠가 재는 유형의 수. 그래프의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 곱 · 두 식의 유형은 재지 않는다
-    // (그 유형들은 유형 안에서 인자가 바뀌는 자리가 달라 손으로 견주었다). 줄면 열쇠가 문항을 놓치기 시작한 것이다.
-    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(13);
-    const owner = new Map<string, string>();
-    const clash: string[] = [];
-    for (const { f, v, key } of keys) {
-      const who = `${f.high.spec.key}#${v + 1}`;
-      const k = `${f.high.spec.key} ${key}`;
-      const seen = owner.get(k);
-      if (seen) clash.push(`${seen} = ${who}`);
-      else owner.set(k, who);
-    }
-    expect(clash).toEqual([]);
-  });
-  it("HC10229: 묻는 것이 다른 유형 사이에서도 같은 열쇠의 문항이 없다", () => {
-    const owner = new Map<string, string>();
-    const clash: string[] = [];
-    for (const { f, v, key } of rangeKeys()) {
-      const who = `${f.high.spec.key}#${v + 1}`;
-      const seen = owner.get(key);
-      if (!seen) owner.set(key, who);
-      else if (seen.split("#")[0] !== f.high.spec.key) clash.push(`${seen} = ${who}`);
-    }
-    expect(clash).toEqual([]);
-  });
+  it.runIf(codes.includes("HC10229"))(
+    "HC10229: 범위와 이차식을 함께 평행이동 · 부호 · 배수로 맞추어 같아지는 두 문항이 한 유형에 없다",
+    () => {
+      // 열쇠가 같은 문항을 실제로 잡는지: x 평행이동 · x→-x · k 평행이동 · k 부호 · 양변의 배수로 만든 짝은 같고, 범위를 바꾼 것은 다르다.
+      const base = rangeKeyOf(
+        "$-1\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2x+k\\ge 0$",
+      );
+      expect(base).toBeTruthy();
+      for (const same of [
+        "$0\\le x\\le 3$인 모든 실수 $x$에 대하여 이차부등식 $x^2-4x+k\\ge 0$", // x→x+1 (상수는 k 가 흡수)
+        "$-2\\le x\\le 1$인 모든 실수 $x$에 대하여 이차부등식 $x^2+2x+k\\ge 0$", // x→-x
+        "$-1\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $-2x^2+4x-2k\\le 0$", // 양변에 -2
+        "$-1\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2x-k+3\\ge 0$", // k→-k+3
+      ])
+        expect(rangeKeyOf(same), same).toBe(base);
+      expect(
+        rangeKeyOf(
+          "$-1\\le x\\le 3$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2x+k\\ge 0$",
+        ),
+      ).not.toBe(base);
+      expect(
+        rangeKeyOf(
+          "$x\\ge 1$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2kx+3\\ge 0$",
+        ),
+      ).toBe(
+        rangeKeyOf(
+          "$x\\le -1$인 모든 실수 $x$에 대하여 이차부등식 $x^2+2kx+3\\ge 0$",
+        ),
+      );
+      const keys = rangeKeys();
+      // 열쇠가 재는 유형의 수. 그래프의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 곱 · 두 식의 유형은 재지 않는다
+      // (그 유형들은 유형 안에서 인자가 바뀌는 자리가 달라 손으로 견주었다). 줄면 열쇠가 문항을 놓치기 시작한 것이다.
+      expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(13);
+      const owner = new Map<string, string>();
+      const clash: string[] = [];
+      for (const { f, v, key } of keys) {
+        const who = `${f.high.spec.key}#${v + 1}`;
+        const k = `${f.high.spec.key} ${key}`;
+        const seen = owner.get(k);
+        if (seen) clash.push(`${seen} = ${who}`);
+        else owner.set(k, who);
+      }
+      expect(clash).toEqual([]);
+    },
+  );
+  it.runIf(codes.includes("HC10229"))(
+    "HC10229: 묻는 것이 다른 유형 사이에서도 같은 열쇠의 문항이 없다",
+    () => {
+      const owner = new Map<string, string>();
+      const clash: string[] = [];
+      for (const { f, v, key } of rangeKeys()) {
+        const who = `${f.high.spec.key}#${v + 1}`;
+        const seen = owner.get(key);
+        if (!seen) owner.set(key, who);
+        else if (seen.split("#")[0] !== f.high.spec.key)
+          clash.push(`${seen} = ${who}`);
+      }
+      expect(clash).toEqual([]);
+    },
+  );
   it("다른 유형과 같은 이차식을 발문에 쓰지 않는다", () => {
     const owner = new Map<string, string>();
     for (const f of families)
       for (const item of itemsOf(f))
-        for (const [, math] of item.content.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)) {
+        for (const [, math] of item.content.matchAll(
+          /\$([^$\n]*x\^2[^$\n]*)\$/g,
+        )) {
           // 미정계수만 적은 식(x^2+ax+b 등)은 같은 식이 아니다.
           if (/[a-jl-wyz]/.test(math.replace(/\\[a-zA-Z]+/g, ""))) continue;
           const key = math.replace(/\s/g, "");
@@ -504,9 +594,13 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
       // 1/4 D = (k-m)^2-(k-m)(k-n) = (k-m)(n-m), 정답은 k=m 쪽 끝을 포함한 반직선
       const sign = n - m;
       const wrong = (k: number) => (k - m) * sign > 0 && (k - m) * (k - n) > 0;
-      const right = (k: number) => k === m || ((k - m) * sign < 0 && (k - m) * (k - n) > 0);
+      const right = (k: number) =>
+        k === m || ((k - m) * sign < 0 && (k - m) * (k - n) > 0);
       const probes = [m - 3, m - 1, m, m + 1, m + 3];
-      expect(probes.some((k) => wrong(k) !== right(k) && k !== m), `${m} ${n}`).toBe(true);
+      expect(
+        probes.some((k) => wrong(k) !== right(k) && k !== m),
+        `${m} ${n}`,
+      ).toBe(true);
     }
     // 계수를 거꾸로 찾는 유형: 두 근의 부호를 바꾸어 읽으면 a+b가 달라진다.
     const coef = specOf("coefficients-from-k-range-written");
@@ -533,43 +627,57 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
       expect(Math.abs(error - best), `${s} ${t}`).toBeGreaterThan(1e-9);
     }
   });
-  it("HC10229 서술형: 범위 안의 꼭짓점을 빠뜨리거나 한 끝만 보면 답이 달라진다", () => {
-    // 촘촘한 격자에서 직접 잰 극값(풀이의 공식을 쓰지 않는다)
-    const grid = (a: number, b: number, h: (x: number) => number) => {
-      const vs = Array.from({ length: 6001 }, (_, i) => h(a + ((b - a) * i) / 6000));
-      return [Math.min(...vs), Math.max(...vs)];
-    };
-    const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
-    // 원점을 지나는 직선이 두 포물선 사이: x^2+dx+e ≤ kx ≤ x^2+βx+γ (0<a≤x≤b) 는 k ≥ max(f/x), k ≤ min(g/x)
-    const line = specOf("line-through-origin-between-parabolas-written");
-    for (const [a, b, d, e, beta, gam] of line.args as number[][]) {
-      const L = r6(grid(a, b, (x) => (x * x + d * x + e) / x)[1]);
-      const U = r6(grid(a, b, (x) => (x * x + beta * x + gam) / x)[0]);
-      expect(line.make(a, b, d, e, beta, gam).answer, `${a} ${b}`).toContain(`${L}\\le k\\le ${U}`);
-      // 오류: 아래쪽 포물선을 한 끝에서만 본다 · 위쪽 포물선을 양 끝에서만 본다
-      const ends = [a, b].map((x) => (x * x + d * x + e) / x);
-      expect(Math.min(...ends), `${a} ${b}`).not.toBe(L);
-      const gEnds = Math.min(...[a, b].map((x) => (x * x + beta * x + gam) / x));
-      if (Math.sqrt(gam) > a && Math.sqrt(gam) < b) expect(r6(gEnds), `${a} ${b}`).not.toBe(U);
-    }
-    // 치환: t = x^2+px 의 범위를 잘못 잡는 세 길(양 끝의 값만 · 아래 끝만 · t 의 범위를 안 봄) 가운데 하나는 답을 바꾼다
-    const sub = specOf("substitution-quadratic-in-quadratic-written");
-    for (const [form, a, b, p, q] of sub.args as number[][]) {
-      const t = (x: number) => x * x + p * x;
-      const low = r6(-grid(a, b, (x) => t(x) * t(x) + q * t(x))[0]);
-      const ans = sub.make(form, a, b, p, q).answer;
-      if (Number.isInteger(low)) expect(ans, `${a} ${b}`).toContain(`k${form ? ">" : "\\ge "}${low}`);
-      const [t0, t1] = [t(a), t(b)].sort((m, n) => m - n);
-      const tLo = grid(a, b, t)[0];
-      const g = (s: number) => s * s + q * s;
-      const wrongs = [
-        r6(-grid(t0, t1, g)[0]),
-        r6(-grid(tLo, Math.max(tLo, -q / 2) + 50, g)[0]),
-        r6(q * q / 4),
-      ];
-      expect(wrongs.some((w) => w !== low), `${a} ${b}`).toBe(true);
-    }
-  });
+  it.runIf(codes.includes("HC10229"))(
+    "HC10229 서술형: 범위 안의 꼭짓점을 빠뜨리거나 한 끝만 보면 답이 달라진다",
+    () => {
+      // 촘촘한 격자에서 직접 잰 극값(풀이의 공식을 쓰지 않는다)
+      const grid = (a: number, b: number, h: (x: number) => number) => {
+        const vs = Array.from({ length: 6001 }, (_, i) =>
+          h(a + ((b - a) * i) / 6000),
+        );
+        return [Math.min(...vs), Math.max(...vs)];
+      };
+      const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
+      // 원점을 지나는 직선이 두 포물선 사이: x^2+dx+e ≤ kx ≤ x^2+βx+γ (0<a≤x≤b) 는 k ≥ max(f/x), k ≤ min(g/x)
+      const line = specOf("line-through-origin-between-parabolas-written");
+      for (const [a, b, d, e, beta, gam] of line.args as number[][]) {
+        const L = r6(grid(a, b, (x) => (x * x + d * x + e) / x)[1]);
+        const U = r6(grid(a, b, (x) => (x * x + beta * x + gam) / x)[0]);
+        expect(line.make(a, b, d, e, beta, gam).answer, `${a} ${b}`).toContain(
+          `${L}\\le k\\le ${U}`,
+        );
+        // 오류: 아래쪽 포물선을 한 끝에서만 본다 · 위쪽 포물선을 양 끝에서만 본다
+        const ends = [a, b].map((x) => (x * x + d * x + e) / x);
+        expect(Math.min(...ends), `${a} ${b}`).not.toBe(L);
+        const gEnds = Math.min(
+          ...[a, b].map((x) => (x * x + beta * x + gam) / x),
+        );
+        if (Math.sqrt(gam) > a && Math.sqrt(gam) < b)
+          expect(r6(gEnds), `${a} ${b}`).not.toBe(U);
+      }
+      // 치환: t = x^2+px 의 범위를 잘못 잡는 세 길(양 끝의 값만 · 아래 끝만 · t 의 범위를 안 봄) 가운데 하나는 답을 바꾼다
+      const sub = specOf("substitution-quadratic-in-quadratic-written");
+      for (const [form, a, b, p, q] of sub.args as number[][]) {
+        const t = (x: number) => x * x + p * x;
+        const low = r6(-grid(a, b, (x) => t(x) * t(x) + q * t(x))[0]);
+        const ans = sub.make(form, a, b, p, q).answer;
+        if (Number.isInteger(low))
+          expect(ans, `${a} ${b}`).toContain(`k${form ? ">" : "\\ge "}${low}`);
+        const [t0, t1] = [t(a), t(b)].sort((m, n) => m - n);
+        const tLo = grid(a, b, t)[0];
+        const g = (s: number) => s * s + q * s;
+        const wrongs = [
+          r6(-grid(t0, t1, g)[0]),
+          r6(-grid(tLo, Math.max(tLo, -q / 2) + 50, g)[0]),
+          r6((q * q) / 4),
+        ];
+        expect(
+          wrongs.some((w) => w !== low),
+          `${a} ${b}`,
+        ).toBe(true);
+      }
+    },
+  );
   it("HC10228 역수 계수 유형: 오답의 해설대로 다시 풀면 그 오답이 나온다", () => {
     // 해가 p ≤ x ≤ q 인 ax^2+bx+c ≥ 0 에서 a=-1 로 두면 b=p+q, c=-pq. 정수 x 마다 부호만 정확히 본다(p=pn/pd, pd>0).
     const s = specOf("reciprocal-coefficients-integer-sum");
@@ -580,11 +688,23 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
       const strict = form === 0;
       // 바른 식 cx^2-bx+a = -(px+1)(qx+1)
       const right = (x: number) => -sign((pn * x + pd) * (qn * x + qd));
-      const holds = (g: (x: number) => number, rel: "<" | "<=" | ">=" | ">") => (x: number) =>
-        rel === "<" ? g(x) < 0 : rel === "<=" ? g(x) <= 0 : rel === ">=" ? g(x) >= 0 : g(x) > 0;
-      const relOf = (flip: boolean) => (strict !== flip ? "<" : ">=") as "<" | ">=";
-      const flipped = (flip: boolean) => (strict ? (flip ? "<=" : "<") : flip ? ">" : ">=") as "<" | "<=" | ">=" | ">";
-      const sumBy = (ok: (x: number) => boolean) => xs.filter(ok).reduce((t, x) => t + x, 0);
+      const holds =
+        (g: (x: number) => number, rel: "<" | "<=" | ">=" | ">") =>
+        (x: number) =>
+          rel === "<"
+            ? g(x) < 0
+            : rel === "<="
+              ? g(x) <= 0
+              : rel === ">="
+                ? g(x) >= 0
+                : g(x) > 0;
+      const relOf = (flip: boolean) =>
+        (strict !== flip ? "<" : ">=") as "<" | ">=";
+      const flipped = (flip: boolean) =>
+        (strict ? (flip ? "<=" : "<") : flip ? ">" : ">=") as
+          "<" | "<=" | ">=" | ">";
+      const sumBy = (ok: (x: number) => boolean) =>
+        xs.filter(ok).reduce((t, x) => t + x, 0);
       const mirror = (x: number) => right(-x);
       const cases: readonly (readonly [RegExp, () => number])[] = [
         [/대신 \$bx\$로 계산하여/, () => sumBy(holds(mirror, relOf(false)))],
@@ -592,11 +712,16 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
         [/^등호가/, () => sumBy(holds(right, flipped(true)))],
         [/처음 해/, () => sumBy((x) => (pd * x - pn) * (qd * x - qn) <= 0)],
         [/역수를 구하면서/, () => sumBy(holds(mirror, relOf(false)))],
-        [/역수를 취하지 않고/, () => sumBy((x) => (pd * x + pn) * (qd * x + qn) <= 0)],
+        [
+          /역수를 취하지 않고/,
+          () => sumBy((x) => (pd * x + pn) * (qd * x + qn) <= 0),
+        ],
         [/개수를/, () => xs.filter(holds(right, relOf(false))).length],
       ];
       const made = s.make(...a);
-      expect(made.answer, `${a}`).toBe(`$${sumBy(holds(right, relOf(false)))}$`);
+      expect(made.answer, `${a}`).toBe(
+        `$${sumBy(holds(right, relOf(false)))}$`,
+      );
       for (const [shown, why] of made.wrong as [string, string][]) {
         const hit = cases.find(([re]) => re.test(why));
         expect(hit, `${a} ${why}`).toBeTruthy();
@@ -610,9 +735,13 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
     const s = specOf("letter-leading-all-real-range-written");
     for (const a of s.args) {
       const c = s.make(...a);
-      const rows = c.steps.filter((st) => typeof st !== "string") as unknown as string[][];
+      const rows = c.steps.filter(
+        (st) => typeof st !== "string",
+      ) as unknown as string[][];
       const err = rows.at(-1)![3];
-      expect(err.includes(c.answer.replaceAll("$", "")), `${a} ${err}`).toBe(false);
+      expect(err.includes(c.answer.replaceAll("$", "")), `${a} ${err}`).toBe(
+        false,
+      );
     }
   });
 });

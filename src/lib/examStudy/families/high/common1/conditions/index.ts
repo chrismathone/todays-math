@@ -5,13 +5,8 @@ import { c28b } from "./c28b";
 import { c28c } from "./c28c";
 import { c28d } from "./c28d";
 import { c28e } from "./c28e";
-import { c29a } from "./c29a";
-import { c29b } from "./c29b";
-import { c29c } from "./c29c";
-import { c29d } from "./c29d";
-import { c29e } from "./c29e";
 
 export const conditionLessons: readonly HighLessonSpecs[] = [
   { lesson: "HC10228", specs: [...c28a, ...c28b, ...c28c, ...c28d, ...c28e] },
-  { lesson: "HC10229", specs: [...c29a, ...c29b, ...c29c, ...c29d, ...c29e] },
+  // HC10229 는 재검토의 고침을 마친 뒤에 등록한다. 등록한 차시는 그대로 채택 명부에 들어간다.
 ];

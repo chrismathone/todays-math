@@ -360,6 +360,12 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
   const LESSONS = lessons.length;
   expect(batches).toHaveLength(LESSONS * 3);
   expect(mine).toHaveLength(LESSONS);
+  // 고른 범위에는 원작이 아직 없고 회복한 문항만 있는 차시도 들어 있다.
+  const span = units.slice(
+    units.indexOf(mine[0]!),
+    units.indexOf(mine.at(-1)!) + 1,
+  );
+  expect(mine.every((u) => span.includes(u))).toBe(true);
   for (const u of mine) {
     expect(u.problemCount).toBeGreaterThanOrEqual(150);
     for (const d of DIFFICULTIES)
@@ -396,7 +402,7 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
     );
     const chosen = await rowsOf(rows.map((r) => r.id));
     expect(chosen).toHaveLength(
-      mine.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
+      span.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
     );
     expectDistinct(chosen);
     const tiers: readonly string[] = QUICK_CREATE_DIFFICULTIES[difficulty];
@@ -409,16 +415,27 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
     };
   }
 
-  const exam = await composeUnifiedBankProblems(
-    {
-      identity: "question",
-      allocations: mine.map((u) => ({ unitId: u.id, count: 3 })),
-      filters: "sourceGroup=engine",
-      formats: { 객관식: LESSONS, 단답형: LESSONS, 서술형: LESSONS },
-    } as Parameters<typeof composeUnifiedBankProblems>[0],
-    { recentProblemIds: async () => [] },
-    true,
-  );
+  // 시험지 한 벌은 100문항까지다. 차시를 서른씩 나누어 만들고 합쳐서 본다.
+  const exam: {
+    problems: Awaited<
+      ReturnType<typeof composeUnifiedBankProblems>
+    >["problems"];
+  } = { problems: [] };
+  for (let at = 0; at < LESSONS; at += 30) {
+    const part = mine.slice(at, at + 30);
+    const n = part.length;
+    const { problems } = await composeUnifiedBankProblems(
+      {
+        identity: "question",
+        allocations: part.map((u) => ({ unitId: u.id, count: 3 })),
+        filters: "sourceGroup=engine",
+        formats: { 객관식: n, 단답형: n, 서술형: n },
+      } as Parameters<typeof composeUnifiedBankProblems>[0],
+      { recentProblemIds: async () => [] },
+      true,
+    );
+    exam.problems.push(...problems);
+  }
   const sheet = await rowsOf(exam.problems.map((p) => p.id));
   expect(sheet).toHaveLength(LESSONS * 3);
   expectDistinct(sheet);
