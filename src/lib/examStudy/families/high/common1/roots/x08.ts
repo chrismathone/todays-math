@@ -12,7 +12,6 @@ import { more, spec, type HighExpansion, type HighSpec } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
 import { factored } from "../equations/kit";
 import { PRE } from "./kit";
-import { x08Mix } from "./x08mix";
 
 /* ── 새 구조: 중근을 갖게 하는 k가 둘일 때의 큰 중근 ── */
 /**
@@ -351,6 +350,7 @@ export const x08: HighExpansion = {
       count: 5,
     }),
   },
-  // 통합 유형 시범(앞 차시의 판단과 함께 써야 풀린다)은 따로 둔다 — x08mix.ts.
-  extra: [largerDoubleRoot, swappedDouble, bothDouble, ...x08Mix],
+  // 통합 유형 시범(x08mix.ts)은 싣지 않는다 — 방정식과 부등식은 문항이 넉넉해 통합 유형은 경우의 수와 행렬에만
+  // 넣기로 했다(총괄 2026-12-24). 파일만 가지에 남긴다.
+  extra: [largerDoubleRoot, swappedDouble, bothDouble],
 };
