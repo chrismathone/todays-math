@@ -11,5 +11,6 @@ export const inequalityLessons: readonly HighLessonSpecs[] = [
   i24,
   i25,
   i26,
+  // HC10227(i27.ts)은 30유형을 마친 뒤 여기에 등록한다.
   i30,
 ];
