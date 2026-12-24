@@ -18,6 +18,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
+import { WORKSPACE_PRODUCT_ATTRIBUTE } from "@/components/unified/workspaceProductBoot";
 import userEvent from "@testing-library/user-event";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
 import { signOutAction } from "@/app/actions/auth";
@@ -416,7 +417,9 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     onNewExam,
     onNotice,
     renderLibrary,
+    readingTask,
   }: {
+    readingTask?: boolean;
     view: string;
     bankSeed?: EnglishBankMakerSeed;
     openSetRequest?: { id: string; version: number };
@@ -424,12 +427,15 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     newExamOpen: boolean;
     onNewExam: () => void;
     onNotice: (message: string, tone?: "status" | "alert") => void;
-    renderLibrary?: (sets: {
-      kind: { id: string; label: string };
-      rows: [];
-      loading: boolean;
-      onRefresh: () => void;
-    }) => ReactNode;
+    renderLibrary?: (
+      sets: {
+        kind: { id: string; label: string };
+        rows: [];
+        loading: boolean;
+        onRefresh: () => void;
+      },
+      headerActions?: ReactNode,
+    ) => ReactNode;
   }) {
     useEffect(() => {
       mocks.englishMount();
@@ -455,12 +461,15 @@ vi.mock("@/components/english/EnglishStudio", () => ({
           영어 알림
         </button>
         {view === "english-library" &&
-          renderLibrary?.({
-            kind: { id: "englishSet", label: "AI 제작 세트" },
-            rows: [],
-            loading: false,
-            onRefresh: () => undefined,
-          })}
+          renderLibrary?.(
+            {
+              kind: { id: "englishSet", label: "AI 제작 세트" },
+              rows: [],
+              loading: false,
+              onRefresh: () => undefined,
+            },
+            readingTask ? <button>지문 과제</button> : undefined,
+          )}
       </>
     );
   },
@@ -1906,15 +1915,19 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     render(
       <UnifiedWorkspace
         initialData={initialData}
-        allowedMenus={["studio", "english-library", "english-maker"]}
+        allowedMenus={["english-library", "english-maker"]}
         currentUser={{ ...user, isAdmin: false, isSuperAdmin: false }}
         storageScope={ENGLISH_EXTRACT_EARLY_ACCOUNTS[0]}
       />,
     );
-    fireEvent.click(brand());
-    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
     expect(labels()).toContain("문제 추출");
+    // 수학 메뉴가 없으니 제품 고르기도 없다 — 오늘 수학은 닫혀 있다(원장님 2026-12-23)
+    expect(screen.queryByRole("option", { name: "오늘 수학" })).toBeNull();
+    expect(document.documentElement).toHaveAttribute(
+      WORKSPACE_PRODUCT_ATTRIBUTE,
+      "english",
+    );
   });
 
   it("영어 «기출분석»은 수학과 같은 자리 · 같은 그림 · 같은 메뉴 값(examAnalysis) — 주소는 #english-exam-analysis(2026-12-08)", async () => {
@@ -2512,6 +2525,29 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       expect(screen.queryByTestId("studio-document-english")).toBeNull();
     });
   });
+
+  it.each([
+    [undefined, 0],
+    [true, 1],
+  ] as const)(
+    "지문 과제 스위치(%s)가 영어 화면까지 내려가고, 단추는 «내 시험지» 머리에 선다",
+    async (readingTask, count) => {
+      window.history.replaceState(null, "", "/#english-library");
+      render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={["english-library"]}
+          readingTask={readingTask}
+        />,
+      );
+      const region = within(
+        await screen.findByRole("region", { name: "내 시험지" }),
+      );
+      expect(
+        region.queryAllByRole("button", { name: "지문 과제" }),
+      ).toHaveLength(count);
+    },
+  );
 
   it("«문제 추출»(studio) 권한이 없으면 영어 옆 메뉴에 없고, 영어 메뉴가 없는 계정은 #english-studio 로 영어에 들어오지 못한다", async () => {
     window.history.replaceState(null, "", "/#english-studio");

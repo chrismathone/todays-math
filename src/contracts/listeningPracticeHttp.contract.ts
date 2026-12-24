@@ -49,23 +49,40 @@ export const practiceAfterRoundsSchema = z.enum([
   "stop",
 ]);
 
-export const practiceHomeworkStartSchema = z.discriminatedUnion("mode", [
-  z.strictObject({
-    mode: z.literal("round"),
-    grade: listeningPracticeGradeSchema,
-    year: z.union([z.literal(2025), z.literal(2026)]),
-    round: z.union([z.literal(1), z.literal(2)]),
-  }),
-  z.strictObject({
-    mode: z.literal("type"),
-    type: listeningQuestionTypeSchema.exclude(["unknown"]),
-    grades: z
-      .array(listeningPracticeGradeSchema)
-      .min(1)
-      .max(6)
-      .refine((g) => new Set(g).size === g.length, "학년이 겹칩니다."),
-  }),
-]);
+export const practiceHomeworkStartSchema = z
+  .discriminatedUnion("mode", [
+    z.strictObject({
+      mode: z.literal("round"),
+      grade: listeningPracticeGradeSchema,
+      year: z.union([z.literal(2025), z.literal(2026)]),
+      round: z.union([z.literal(1), z.literal(2)]),
+    }),
+    z.strictObject({
+      mode: z.literal("type"),
+      type: listeningQuestionTypeSchema.exclude(["unknown"]),
+      /**
+       * 유형을 둘 이상 고른 과제(원장님 2026-12-23) — `type` 까지 다 든 목록. 🔴 하나만 고르면 이 칸을 쓰지 않는다: 이 칸을 모르는
+       * 옛 판은 이 칸이 든 과제를 못 읽는다. 읽을 때는 `homeworkStartTypes` 를 지난다.
+       */
+      types: z
+        .array(listeningQuestionTypeSchema.exclude(["unknown"]))
+        .min(2)
+        .refine((t) => new Set(t).size === t.length, "유형이 겹칩니다.")
+        .optional(),
+      grades: z
+        .array(listeningPracticeGradeSchema)
+        .min(1)
+        .max(6)
+        .refine((g) => new Set(g).size === g.length, "학년이 겹칩니다."),
+    }),
+  ])
+  .refine(
+    (start) =>
+      start.mode === "round" ||
+      !start.types ||
+      start.types.includes(start.type),
+    "고른 유형이 서로 맞지 않습니다.",
+  );
 
 /**
  * 숙제 설정 — 서일 숙제 설정의 기능(분석 보고서 §4.1)을 교사 Wire A(원장님 2026-12-11)의 칸으로.
@@ -457,6 +474,48 @@ export interface PracticeHomeworkDay {
   exam?: PracticeHomeworkExamDay | null;
 }
 
+/** 학생 달력(원장님 2026-12-23 «미래에 숙제가 있다는 사실, 과거에 내가 뭐했다는 사실») */
+export const practiceCalendarQuerySchema = z.strictObject({
+  month: practiceMonthSchema,
+});
+/** `upcoming` 앞으로 · `open` 오늘 아직 · `partial` 하다 말았다 · `missed` 안 했다 · `late` 늦게 다 했다 · `done` 제날 다 했다 */
+export type PracticeCalendarState =
+  "upcoming" | "open" | "partial" | "missed" | "late" | "done";
+/** 과제 하나의 하루 — 문항 번호 · 정답은 싣지 않는다(앞날 몫을 미리 알리지 않는다) */
+export interface PracticeCalendarEntry {
+  homeworkId: string;
+  mode: PracticeHomeworkMode;
+  /** 그날 첫 문항의 자료 이름표 */
+  grade: string | null;
+  year: number | null;
+  round: number | null;
+  kind: string | null;
+  title?: string;
+  /** 그날 자료가 여럿이면 첫 자료 말고 몇 */
+  moreSets: number;
+  planned: number;
+  done: number;
+  /** 끝낸 문항 가운데 한 번에 맞힌 수 — 끝낸 것이 없으면 null */
+  firstTryCorrect: number | null;
+  /** «실전처럼» 낸 과제의 끝낸 판 점수 */
+  score: number | null;
+  state: PracticeCalendarState;
+  /** 지금 풀 수 있다 — 오늘 몫 · 받는 기한 안의 지난 몫 */
+  canDo: boolean;
+}
+export interface PracticeCalendarDay {
+  date: string;
+  homeworks: PracticeCalendarEntry[];
+}
+export interface PracticeStudentCalendar {
+  month: string;
+  today: string;
+  /** 과제가 있는 날만 · 날짜 차례 */
+  days: PracticeCalendarDay[];
+  /** 내일부터 가까운 과제 날 셋 — 보고 있는 달과 상관없다 */
+  upcoming: PracticeCalendarDay[];
+}
+
 /** 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균») — `setId` 를 주면 그 회차만 */
 export const practiceRecordsQuerySchema = z.strictObject({
   setId: practiceUuidSchema.optional(),
@@ -468,6 +527,62 @@ export type PracticeRecordsQuery = z.infer<typeof practiceRecordsQuerySchema>;
  * «한 번에 맞힘»은 그 문항을 **처음 푼 판**(혼자 연습 · 실전 · 숙제 어느 것이든)의 처음 고른 답으로 센다(원장님
  * 2026-12-11) — 교사 회차 리포트 · 검사표 · A4 와 한 셈. 받아쓰기 평균은 문항마다 마지막으로 끝낸 판의 점수.
  */
+/**
+ * 학생 «내 학습» 영역별 분석(원장님 2026-12-23 «내 영역별로 어떻게 되어 있고 잘했네 못했네를 메타데이터별로») — 끝낸 문항의 결과를
+ * 영어 문항 표(`english_item`)의 메타데이터에 묶어 센 것. «한 번에 맞힘»은 회차 기록과 같은 원천(첫 실행의 첫 답).
+ */
+export interface PracticeAnalysisRow {
+  key: string;
+  label: string;
+  /** 끝낸 문항 수 */
+  done: number;
+  firstTry: number;
+  /** 한 번에 맞힌 비율(0 ~ 100) — 끝낸 것이 없으면 null */
+  rate: number | null;
+  /** 그 문항들의 처음 받아쓰기 점수 평균 — 받아쓰기가 없으면 null */
+  dictation: number | null;
+}
+export interface PracticeAnalysisGroup {
+  axis: string;
+  title: string;
+  /** 한 문항이 여러 줄에 들 수 있는가(까다로운 점 · 말의 쓰임) */
+  multi: boolean;
+  rows: PracticeAnalysisRow[];
+}
+export interface PracticeAnalysisPick extends PracticeAnalysisRow {
+  axis: string;
+  axisTitle: string;
+}
+export interface PracticeStudentAnalysis {
+  done: number;
+  firstTry: number;
+  rate: number | null;
+  dictation: number | null;
+  studyMs: number;
+  /** 메타데이터를 못 찾은 끝낸 문항(분석에서 빠짐) */
+  unknown: number;
+  /** 강점 · 연습할 것에 드는 최소 문항 수 */
+  minCount: number;
+  strengths: PracticeAnalysisPick[];
+  weaknesses: PracticeAnalysisPick[];
+  groups: PracticeAnalysisGroup[];
+  /** 회차 기록 — 마지막으로 푼 때가 늦은 차례(한 줄씩 — 회차가 쌓여도 길어지지 않게 화면이 앞 몇 줄만 펼친다) */
+  rounds: PracticeAnalysisRound[];
+}
+export interface PracticeAnalysisRound {
+  setId: string;
+  grade: string;
+  year: number;
+  round: number;
+  kind: string;
+  total: number;
+  done: number;
+  firstTry: number;
+  dictation: number | null;
+  /** 이 회차를 마지막으로 연 때 */
+  lastAt: string;
+}
+
 export interface PracticeStudentRecords {
   rounds: {
     setId: string;

@@ -52,6 +52,11 @@ export type HighCase = {
   roots?: boolean;
   /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
   figure?: GraphSpec | ShapeSpec;
+  /**
+   * 이 문항의 난도 근거. 같은 유형 안에서 갈래에 따라 판단할 것이 다를 때만 쓴다
+   * (예: 종목이 두 개뿐이라 생기지 않는 경우). 없으면 유형의 `why`. 객관식 · 단답형만.
+   */
+  why?: string;
 };
 export type Fact = number | Sum | { name: string; value: number | Sum };
 /** 검산이 발문에서 다시 구한 답과, 해설에 있어야 하는 중간값 */
@@ -97,6 +102,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
     choices: readonly string[],
     /** 그림에서 읽은 수와 이름. 그림이 있는 유형에서만 온다. */
     graph: Graph,
+    /** 인쇄되는 그림 스펙 그대로. 점을 잇는 길처럼 `graph`가 담지 않는 것을 읽는 유형만 쓴다. */
+    figure?: unknown,
   ): Checked;
 };
 /** 조건값의 꼴을 추론하기 위한 껍데기 */
@@ -175,8 +182,19 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 검산이 던진다(공개한 판의 검산은 그대로). 만들기의 `test`와 같은 조건을 인쇄된 글로 한 번 더 지킨다.
    */
   guard?(slots: string[]): boolean;
+  /**
+   * 고를 때만 쓰는 판(검토 뒤 보기만 고칠 때 — HC10104 89047474a 재검토). 고르는 일은 객관식 정답 번호를 세어
+   * 후보를 견주므로(`pickMore`), 보기를 고치면 이 유형과 뒤에 고르는 유형들의 조건이 함께 바뀐다. 이미 낸 조건을
+   * 그대로 두려고 고치기 전의 오답(`wrong`) · 손질(`patch`) · 만들기(`make`, 새 구조)를 여기 옮겨 두면, 고를 때만
+   * 그것으로 정답 번호를 센다. 낸 문항은 고친 판으로 나간다. 옮겨 둔 칸만 바뀐다.
+   */
+  pickAs?: {
+    wrong?(...args: A): readonly Wrong[];
+    patch?(item: HighCase, ...args: A): HighCase;
+    make?(...args: A): HighCase;
+  };
 };
-export const marked = (m: Marked): MethodMark => ({
+export const marked =(m: Marked): MethodMark => ({
   full: m[0],
   partial: m[1],
   alternative: m[2],

@@ -1,7 +1,7 @@
 /**
  * 그림을 정적 import 하는 코드가 있으면, 그림 모듈의 형은 «저장소에 든» 파일에서 실린다.
  *
- * 2026-12-11 — 수학 오락실 안내 그림(`ArcadeGuide.tsx`)의 `.webp` import 가 로컬 타입 검사는 초록인데
+ * 2026-12-11 — 수학 학습실 안내 그림(`ArcadeGuide.tsx`)의 `.webp` import 가 로컬 타입 검사는 초록인데
  * Vercel 에서만 TS2307 로 죽어 main 배포가 실패했다. 운영 빌드는 tsc 를 next build «앞에» 따로 돌리고
  * (`scripts/deploy/build-next-plan.mjs`), 그 차례에는 Next 가 만드는 `next-env.d.ts`(.gitignore)가 아직 없다.
  * 그래서 형은 `src/static-images.d.ts` 가 직접 싣는다 — 이 시험은 그 파일이 살아 있고 유효한지 본다.

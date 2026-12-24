@@ -13,6 +13,7 @@ import {
 import { fitJosa, template } from "@/lib/examStudy/families/high/spec";
 
 const families = highItemFamilies();
+const lessons = [...new Set(families.map((f) => f.high.lesson))];
 const drafts = families.map((f) => ({
   f,
   items: Array.from(
@@ -67,25 +68,37 @@ describe("공통수학1 원작", () => {
       expect(c.plans.size, k).toBeGreaterThanOrEqual(2);
     }
   });
-  it("모든 문항이 발문을 다시 읽는 검산을 지나고 발문이 겹치지 않는다", () => {
+  // 차시가 늘어도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 본다.
+  it.each(lessons)(
+    "%s: 모든 문항이 발문을 다시 읽는 검산을 지난다",
+    (lesson) => {
+      const own = drafts.filter(({ f }) => f.high.lesson === lesson);
+      expect(own.length).toBeGreaterThan(0);
+      for (const { f, items } of own)
+        for (const item of items) {
+          const r = verifyDraft(f, item);
+          expect(r.valid, `${f.id} ${r.errors}`).toBe(true);
+        }
+    },
+    120_000,
+  );
+  it("차시가 달라도 발문이 겹치지 않는다", () => {
     const seen = new Set<string>();
-    for (const { f, items } of drafts)
+    for (const { items } of drafts)
       for (const item of items) {
-        const r = verifyDraft(f, item);
-        expect(r.valid, `${f.id} ${r.errors}`).toBe(true);
         const text = normalizeTaskText(item.content);
         expect(seen.has(text), item.content).toBe(false);
         seen.add(text);
       }
-  });
-  // 차시가 늘어도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 본다.
-  it.each([...new Set(families.map((f) => f.high.lesson))])(
+  }, 120_000);
+  it.each(lessons)(
     "%s: 발문의 수나 부호를 바꾸면 답이나 중간값이 맞지 않는다",
     (lesson) => {
       const own = drafts.filter(({ f }) => f.high.lesson === lesson);
       expect(own.length).toBeGreaterThan(0);
       expect(own.flatMap(({ f, items }) => mutations(f, items))).toEqual([]);
     },
+    300_000,
   );
   it("유형마다 풀이 갈래가 둘 이상이고 객관식에는 오답의 까닭 넷이 있다", () => {
     for (const { f } of drafts) {

@@ -39,7 +39,7 @@ import {
   WORKSPACE_MENUS,
   WORKSPACE_PRODUCTS,
   canOutputFrom,
-  englishExtractOpenFor,
+  englishExtractUsable,
   workspaceMenuInSidebar,
   workspaceMenusOf,
   type WorkspaceMenu,
@@ -516,6 +516,7 @@ export default function UnifiedWorkspace({
   allowedMenus,
   fadingGate = "off",
   listeningPractice = false,
+  readingTask = false,
   assignedPrint = false,
   examReportTestId,
   examPracticeAllowed = false,
@@ -529,6 +530,8 @@ export default function UnifiedWorkspace({
   fadingGate?: FadingGate;
   /** 듣기평가 연습 탭 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(기본 꺼짐) */
   listeningPractice?: boolean;
+  /** 영어 «내 시험지»의 «지문 과제» — 서버 스위치 `ENGLISH_READING_TASK`(기본 꺼짐) */
+  readingTask?: boolean;
   assignedPrint?: boolean;
   examReportTestId?: string;
   examPracticeAllowed?: boolean;
@@ -536,7 +539,16 @@ export default function UnifiedWorkspace({
 }) {
   const access = useWorkspaceAccess(currentUser, allowedMenus, storageScope);
   return (
-    <DevAiProvider enabled={access.allowedMenus.includes("studio")}>
+    <DevAiProvider
+      enabled={
+        access.allowedMenus.includes("studio") ||
+        englishExtractUsable({
+          id: storageScope,
+          isSuperAdmin: access.currentUser?.isSuperAdmin,
+          menus: access.allowedMenus,
+        })
+      }
+    >
       <UnifiedWorkspaceContent
         key={storageScope ?? "development"}
         initialData={initialData}
@@ -546,6 +558,7 @@ export default function UnifiedWorkspace({
         allowedMenus={access.allowedMenus}
         fadingGate={fadingGate}
         listeningPractice={listeningPractice}
+        readingTask={readingTask}
         assignedPrint={assignedPrint}
         examReportTestId={examReportTestId}
         examPracticeAllowed={examPracticeAllowed}
@@ -562,6 +575,7 @@ function UnifiedWorkspaceContent({
   allowedMenus,
   fadingGate,
   listeningPractice,
+  readingTask,
   assignedPrint,
   examReportTestId,
   examPracticeAllowed,
@@ -574,6 +588,7 @@ function UnifiedWorkspaceContent({
   allowedMenus: WorkspaceMenu[];
   fadingGate: FadingGate;
   listeningPractice: boolean;
+  readingTask: boolean;
   assignedPrint: boolean;
   examReportTestId?: string;
   examPracticeAllowed: boolean;
@@ -593,9 +608,10 @@ function UnifiedWorkspaceContent({
     enabledMenus.has(menu),
   );
   // `storageScope` 는 로그인한 계정의 번호다 — 서버 관문과 같은 «먼저 쓰는 계정» 판정을 화면도 쓴다
-  const englishExtractOpen = englishExtractOpenFor({
+  const englishExtractOpen = englishExtractUsable({
     id: storageScope,
     isSuperAdmin: currentUser?.isSuperAdmin,
+    menus: [...enabledMenus],
   });
   /** 영어 제품을 쓸 수 있나 — 메뉴 값이 수학과 같은 영어 «문제 추출»은 이것까지 본다. */
   const englishProduct = workspaceMenusOf("english").some((menu) =>
@@ -609,8 +625,8 @@ function UnifiedWorkspaceContent({
           ? canPractice
           : view === "english-studio"
             ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다.
-              // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
-              englishExtractOpen && englishProduct && enabledMenus.has("studio")
+              // 메뉴 · 열기 전 판정은 서버와 같은 `englishExtractUsable` 하나가 한다(먼저 쓰는 계정은 수학 메뉴 없이도)
+              englishExtractOpen
             : view === "english-exam-analysis"
               ? // 메뉴 값이 수학과 같은 examAnalysis 다 — 영어 메뉴가 하나는 있어야 영어 제품으로 들어온다.
                 // 열기 전(`EXAM_ANALYSIS_OPEN`)에는 서버가 최고관리자 밖의 메뉴에서 examAnalysis 를 이미 뺐다.
@@ -1614,12 +1630,16 @@ function UnifiedWorkspaceContent({
     active: view === "library" && canOutputFrom(allowedMenus),
     onOpen: (id) => router.push(`/tests/${id}`),
   });
-  const renderEnglishLibrary = (sets: LibraryExtraSource) => (
+  const renderEnglishLibrary = (
+    sets: LibraryExtraSource,
+    headerActions?: React.ReactNode,
+  ) => (
     <PrivateLibrary
       product="english"
+      headerActions={headerActions}
       storageScope={storageScope}
       branchId={branchId}
-      canExport={can("english-studio") && canOutputFrom(allowedMenus, "studio")}
+      canExport={can("english-studio")}
       canStudio={can("english-studio")}
       onOpenDraft={openEnglishDraft}
       onOpenExtraction={openEnglishExtraction}
@@ -2667,7 +2687,7 @@ function UnifiedWorkspaceContent({
                         setEnglishStage("export");
                         window.scrollTo({ top: 0, behavior: "instant" });
                       }}
-                      canExport={canOutputFrom(allowedMenus, "studio")}
+                      canExport={can("english-studio")}
                       stepRequest={englishStepRequest}
                       onCropCountChange={setEnglishCropCount}
                       onCropIdsChange={setEnglishCropIds}
@@ -2787,6 +2807,7 @@ function UnifiedWorkspaceContent({
                       }
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
+                      readingTask={readingTask}
                       storageScope={storageScope}
                       openSheetRequest={openEnglishSheet}
                       forgottenSheet={forgottenEnglishSheet}

@@ -23,6 +23,7 @@ import {
   rainTick,
   rainWaterPct,
   type RainDrop,
+  type RainPool,
   type RainState,
 } from "@/lib/math-arcade/rain";
 import type { ArcadeSummary } from "@/lib/math-arcade/types";
@@ -103,6 +104,7 @@ const clock = (ms: number) => {
  */
 export function RainGame({
   grade,
+  pool,
   mode = "choice",
   difficulty = "normal",
   seed,
@@ -112,6 +114,8 @@ export function RainGame({
   onDone,
 }: {
   grade: string;
+  /** 단원 재료 — 없으면 학년 식. */
+  pool?: RainPool;
   mode?: RainMode;
   difficulty?: RainDifficulty;
   seed: number;
@@ -121,7 +125,7 @@ export function RainGame({
   onDone: (summary: ArcadeSummary) => void;
 }) {
   const [{ state, effect }, commit] = useArcadeState<RainScene>(() => ({
-    state: rainStart(grade, seed, mode, difficulty),
+    state: rainStart(grade, seed, mode, difficulty, pool),
     effect: null,
   }));
   const id = useId();

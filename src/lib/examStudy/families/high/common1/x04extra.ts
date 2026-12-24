@@ -91,6 +91,60 @@ const DROPPED = new Set([
   "fraction-of-cubes-over-product",
 ]);
 
+/**
+ * fourth-power-gap-with-order 의 문항. `omit`은 «x+y를 빠뜨렸다» 오답의 부호다: 1이 맞는 값 (x²+y²)(x-y)이고,
+ * -1은 89047474a 의 판(-Qd로 적어 설명과 값이 어긋났다 — 재검토 1 · 2)이다. -1은 고를 때만 쓴다(`More.pickAs`).
+ */
+function fourthGap(Q: number, m: number, omit: 1 | -1): HighCase {
+  const [p, d] = [Math.sqrt(Q + 2 * m), Math.sqrt(Q - 2 * m)];
+  const v = -Q * p * d;
+  // 부호만 다른 짝이 정답 하나뿐인 보기를 두지 않는다(d77aaeef4 재검토 5와 같은 결함: 102~105).
+  return signSafe(
+    {
+      branch: m < 0 ? "x가 양수" : "x가 음수",
+      slots: [Q, m],
+      answer: `$${v}$`,
+      steps: [
+        `$x>y$이므로 $x-y>0$이다. $y\\ge 0$이면 $|x|<y$에서 $x<y$가 되어 $x>y$에 어긋나므로 $y<0$이고, $x\\le |x|<|y|=-y$이므로 $x+y<0$이다.`,
+        `$(x-y)^2=x^2+y^2-2xy=${Q}-2\\times ${wrap(m)}=${d * d}$이므로 $x-y=${d}$이다.`,
+        `$(x+y)^2=x^2+y^2+2xy=${Q}+2\\times ${wrap(m)}=${p * p}$이므로 $x+y=-${p}$이다.`,
+        `$x^4-y^4=(x^2+y^2)(x+y)(x-y)$이므로 그 값은 $${Q}\\times (-${p})\\times ${d}=${v}$이다.`,
+      ],
+      wrong: ([
+        ...fourthGapWrong(Q, p, d)
+          .map(([w, why]): Wrong => [why === OMIT_SUM ? omit * Number(w) : w, why])
+          // 89047474a 재검토 뒤에 더한 실제 잘못. 고칠 판에만 둔다(고를 때 쓰는 옛 판의 정답 번호를 바꾸지 않는다).
+          .filter(([, why]) => omit === 1 || why !== ADDED_SUM),
+        // |x|<|y|이면 x⁴<y⁴이라 답은 음수이다. 양수인 보기(부호만 바꾼 값 포함)는 조건 하나로 지워진다.
+      ] as Wrong[]).filter(([w]) => Number(w) < 0),
+    },
+    // 고른 네 조건의 [Q, m] 해시가 정답을 ② · ③에만 놓아 순서를 바꾸어 해시한다(HC10104 시험).
+    seat([m, Q]),
+  );
+}
+const OMIT_SUM = "$x^2-y^2=(x+y)(x-y)$에서 $x+y$를 빠뜨렸다.";
+/**
+ * fourth-power-gap-with-order 의 실제 잘못 모두(걸러 내기 전). 값은 설명대로 x+y=-p, x-y=d, x²+y²=Q 로 계산한다.
+ * 시험이 이 표를 설명마다 다시 계산해 견준다(89047474a 재검토 2).
+ */
+export function fourthGapWrong(Q: number, p: number, d: number): Wrong[] {
+  const [S, D] = [-p, d];
+  return [
+    [-Q * S * D, "$|x|<|y|$를 쓰지 않고 $x+y$를 양수로 골랐다."],
+    [S * S * S * D, "$x^2+y^2$ 대신 $(x+y)^2$의 값을 곱했다."],
+    [Q * S * D * D, "$x-y$ 대신 $(x-y)^2$의 값을 곱했다."],
+    [Q * S * S * D, "$x+y$ 대신 $(x+y)^2$의 값을 곱했다."],
+    [D * D * S * D, "$x^2+y^2$ 대신 $(x-y)^2$의 값을 곱했다."],
+    [(S * S + D * D) * S * D, "$x^2+y^2$ 대신 $(x+y)^2+(x-y)^2$의 값을 곱했다."],
+    // 정답보다 큰 실제 잘못이 모자라 정답이 ③ · ④에만 놓였다(d77aaeef4 재검토 반영 뒤 100~103).
+    [Q * D, OMIT_SUM],
+    [Q * S, "$x^2-y^2=(x+y)(x-y)$에서 $x-y$를 빠뜨렸다."],
+    // 정답보다 큰 실제 잘못이 둘뿐인 조건(74, 35)에서 정답이 ③에만 놓여 한 유형의 정답 자리가 둘이 되었다.
+    [Q * (S + D), ADDED_SUM],
+  ];
+}
+const ADDED_SUM = "$x^2-y^2=(x+y)(x-y)$에서 $x+y$와 $x-y$를 곱하지 않고 더했다.";
+
 const drafted: readonly HighSpec[] = [
   /* ── 기본 · 객관식 ──
    * 새로운 것: 합과 곱으로 세제곱의 합을 구한다(공개한 기본 객관식은 두 수의 차 · 곱을 구하는 제곱의 변형뿐이다). */
@@ -926,39 +980,10 @@ const drafted: readonly HighSpec[] = [
       twin: (Q, m) => ratio(m, Q),
       same: (Q, m) => [pair(Q + 2 * m, Q - 2 * m)],
       count: 4,
+      // 고른 조건은 89047474a 그대로 둔다(고칠 때 보기만 바꾼다 — 그때는 «x+y를 빠뜨렸다»의 값을 -Qd로 적었다).
+      pickAs: { make: (Q, m) => fourthGap(Q, m, -1) },
     },
-    make(Q, m) {
-      const [p, d] = [Math.sqrt(Q + 2 * m), Math.sqrt(Q - 2 * m)];
-      const v = -Q * p * d;
-      // 부호만 다른 짝이 정답 하나뿐인 보기를 두지 않는다(d77aaeef4 재검토 5와 같은 결함: 102~105).
-      return signSafe(
-        {
-          branch: m < 0 ? "x가 양수" : "x가 음수",
-          slots: [Q, m],
-          answer: `$${v}$`,
-          steps: [
-            `$x>y$이므로 $x-y>0$이다. $y\\ge 0$이면 $|x|<y$에서 $x<y$가 되어 $x>y$에 어긋나므로 $y<0$이고, $x\\le |x|<|y|=-y$이므로 $x+y<0$이다.`,
-            `$(x-y)^2=x^2+y^2-2xy=${Q}-2\\times ${wrap(m)}=${d * d}$이므로 $x-y=${d}$이다.`,
-            `$(x+y)^2=x^2+y^2+2xy=${Q}+2\\times ${wrap(m)}=${p * p}$이므로 $x+y=-${p}$이다.`,
-            `$x^4-y^4=(x^2+y^2)(x+y)(x-y)$이므로 그 값은 $${Q}\\times (-${p})\\times ${d}=${v}$이다.`,
-          ],
-          wrong: ([
-            [-v, "$|x|<|y|$를 쓰지 않고 $x+y$를 양수로 골랐다."],
-            [-(p ** 3) * d, "$x^2+y^2$ 대신 $(x+y)^2$의 값을 곱했다."],
-            [-Q * p * d * d, "$x-y$ 대신 $(x-y)^2$의 값을 곱했다."],
-            [Q * p * p * d, "$x+y$ 대신 $(x+y)^2$의 값을 곱했다."],
-            [-(d ** 3) * p, "$x^2+y^2$ 대신 $(x-y)^2$의 값을 곱했다."],
-            [-2 * Q * p * d, "$x^2+y^2$ 대신 $(x+y)^2+(x-y)^2$의 값을 곱했다."],
-            // 정답보다 큰 실제 잘못이 모자라 정답이 ③ · ④에만 놓였다(d77aaeef4 재검토 반영 뒤 100~103).
-            [-Q * d, "$x^2-y^2=(x+y)(x-y)$에서 $x+y$를 빠뜨렸다."],
-            [-Q * p, "$x^2-y^2=(x+y)(x-y)$에서 $x-y$를 빠뜨렸다."],
-            // |x|<|y|이면 x⁴<y⁴이라 답은 음수이다. 양수인 보기(부호만 바꾼 값 포함)는 조건 하나로 지워진다.
-          ] as Wrong[]).filter(([w]) => Number(w) < 0),
-        },
-        // 고른 네 조건의 [Q, m] 해시가 정답을 ② · ③에만 놓아 순서를 바꾸어 해시한다(HC10104 시험).
-        seat([m, Q]),
-      );
-    },
+    make: (Q, m) => fourthGap(Q, m, 1),
     check([q, m]) {
       const [Q, M] = [int(q), int(m)];
       const [p, d] = [squareRoot(Q + 2 * M), squareRoot(Q - 2 * M)];

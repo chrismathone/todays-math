@@ -1,5 +1,5 @@
-import { rainItem, rainNumber, type RainItem } from "./rainItems";
-import { arcadeRng } from "./rng";
+import { rainItem, rainItemOf, rainNumber, type RainItem } from "./rainItems";
+import { arcadeRng, type ArcadeRng } from "./rng";
 import type { ArcadeSummary, ArcadeWrongItem } from "./types";
 
 /**
@@ -107,8 +107,17 @@ export type RainFlash = {
   atMs: number;
 };
 
+/** 단원 재료 — 연산대장의 짧은 식(정수 답만). */
+export type RainPool = readonly {
+  text: string;
+  answer: number;
+  kind: string;
+}[];
+
 export type RainState = {
   grade: string;
+  /** 있으면 학년 식 대신 이 재료에서 뽑는다. */
+  pool?: RainPool;
   seed: number;
   difficulty?: RainDifficulty;
   timeMs: number;
@@ -150,26 +159,34 @@ const LANDED = 1 - 1e-9;
 const eased = (curve: Curve, n: number) =>
   Math.max(curve.min, curve.start - curve.step * n);
 
+type Source = Pick<RainState, "grade" | "pool">;
+function drawItem({ grade, pool }: Source, rng: ArcadeRng): RainItem {
+  if (!pool?.length) return rainItem(grade, rng);
+  // 유형을 먼저 고르게 뽑는다 — 식이 많은 유형만 내려오지 않게
+  const kind = rng.pick([...new Set(pool.map((item) => item.kind))]);
+  return rainItemOf(rng.pick(pool.filter((item) => item.kind === kind)), rng);
+}
+
 /**
  * n번째 방울의 식과 길 — `arcadeRng(seed + n × 7919)` 하나로 만든다.
  * 식을 먼저 뽑는다. 화면에 함께 떠 있을 수 있는 앞 방울(`recent`)과 글이 같으면 같은 난수에서 다시 뽑는다
  * — 같은 식 둘이 나란히 내려오면 고장처럼 보인다. 길은 바로 앞 방울과 다른 길 가운데 하나.
  */
 function makeDrop(
-  grade: string,
+  source: Source,
   seed: number,
   n: number,
   recent: readonly string[],
   previousLane: number,
 ): { item: RainItem; lane: number } {
   const rng = arcadeRng(seed + n * SEED_STRIDE);
-  let item = rainItem(grade, rng);
+  let item = drawItem(source, rng);
   for (
     let tries = 0;
     tries < REDRAW_LIMIT && recent.includes(item.text);
     tries++
   )
-    item = rainItem(grade, rng);
+    item = drawItem(source, rng);
   const lane = rng.pick(LANE_INDEXES.filter((i) => i !== previousLane));
   return { item, lane };
 }
@@ -178,25 +195,25 @@ function makeDrop(
  * `index` 번째 방울 — 앞 방울의 글과 길에 기대므로 0번부터 다시 지어 온다(한 판에 스무 남짓 · 방울이 날 때만).
  * 상태에 «앞 방울의 길»을 두지 않으려는 값이다: 방울 차례가 씨앗만의 함수라야 학생이 어떻게 풀든 같은 판이 된다.
  */
-function dropAt(grade: string, seed: number, index: number, flow: Flow) {
-  let made = makeDrop(grade, seed, 0, [], -1);
+function dropAt(source: Source, seed: number, index: number, flow: Flow) {
+  let made = makeDrop(source, seed, 0, [], -1);
   const texts = [made.item.text];
   for (let n = 1; n <= index; n++) {
     const recent = texts.slice(-(flow.maxDrops - 1));
-    made = makeDrop(grade, seed, n, recent, made.lane);
+    made = makeDrop(source, seed, n, recent, made.lane);
     texts.push(made.item.text);
   }
   return made;
 }
 
 function spawnDrop(
-  grade: string,
+  source: Source,
   seed: number,
   id: number,
   flow: Flow,
   ageMs: number,
 ): RainDrop {
-  const { item, lane } = dropAt(grade, seed, id, flow);
+  const { item, lane } = dropAt(source, seed, id, flow);
   const fallMs = eased(flow.fallMs, id);
   // 어려움은 동시에 나오는 두 방울을 좌우로 띄우고 이후에도 두 길을 번갈아 쓴다.
   const x =
@@ -213,16 +230,18 @@ export function rainStart(
   seed: number,
   mode: RainMode = "choice",
   difficulty: RainDifficulty = "normal",
+  pool: RainPool = [],
 ): RainState {
+  const source: Source = pool.length ? { grade, pool } : { grade };
   const flow = RAIN_DIFFICULTY_FLOW[difficulty];
   const opening = flow.firstDropMs === 0 ? flow.openingDrops : 0;
   return {
-    grade,
+    ...source,
     seed,
     ...(difficulty === "normal" ? {} : { difficulty }),
     timeMs: 0,
     drops: Array.from({ length: opening }, (_, id) =>
-      spawnDrop(grade, seed, id, flow, 0),
+      spawnDrop(source, seed, id, flow, 0),
     ),
     spawned: opening,
     nextSpawnMs: opening ? flow.gapMs.start : flow.firstDropMs,
@@ -286,7 +305,7 @@ function advance(s: RainState, stepMs: number): RainState {
     // 방울이 같은 때에 같은 자리에 있고, 다음 방울의 때가 프레임만큼 밀리지 않는다.
     // 조각이 시작하기 전부터 밀려 있었으면(화면이 꽉 차 있었다) 지금 맨 위에서 태어난다.
     const bornMs = nextSpawnMs > s.timeMs ? nextSpawnMs : timeMs;
-    drops.push(spawnDrop(s.grade, s.seed, spawned, flow, timeMs - bornMs));
+    drops.push(spawnDrop(s, s.seed, spawned, flow, timeMs - bornMs));
     // 다음 방울은 이 방울이 태어난 때에서 잰다 — 밀린 차례를 한꺼번에 쏟지 않는다
     nextSpawnMs = bornMs + eased(flow.gapMs, spawned);
     spawned += 1;

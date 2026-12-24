@@ -1,0 +1,12 @@
+/** 공통수학1 «2. 방정식과 부등식»의 이차부등식의 해의 조건과 근의 위치 차시(HC10228 · HC10229 · HC10231 · HC10232) 저작 목록 */
+import type { HighLessonSpecs } from "../../spec";
+import { c28a } from "./c28a";
+import { c28b } from "./c28b";
+import { c28c } from "./c28c";
+import { c28d } from "./c28d";
+import { c28e } from "./c28e";
+
+export const conditionLessons: readonly HighLessonSpecs[] = [
+  { lesson: "HC10228", specs: [...c28a, ...c28b, ...c28c, ...c28d, ...c28e] },
+  // HC10229 는 재검토의 고침을 마친 뒤에 등록한다. 등록한 차시는 그대로 채택 명부에 들어간다.
+];

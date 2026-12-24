@@ -171,8 +171,13 @@ export function fakePlayer(clock: ReturnType<typeof testClock>) {
     stop: () => {
       for (const p of plays) if (!p.settled) p.cancel();
     },
-    play(url, startMs, endMs, onTick): SegmentPlayback {
+    play(url, startMs, endMs, onTick, watch): SegmentPlayback {
       for (const p of plays) if (!p.settled) p.cancel();
+      // 지켜보는 손(학생 신호) — 소리가 곧바로 났다고 알린다(앞 재생의 끊김 알림 뒤에)
+      if (watch?.playing)
+        queueMicrotask(() => {
+          if (!play.settled) watch.playing?.(0);
+        });
       let resolve!: (v: boolean) => void;
       let reject!: (e: unknown) => void;
       const done = new Promise<boolean>((r, j) => {

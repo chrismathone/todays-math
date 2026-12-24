@@ -1,5 +1,5 @@
 /*
- * 수학 오락실 — 공통 모양 (05 §8.27 · 리드·codex 합의 2026-12-11).
+ * 수학 학습실 — 공통 모양 (05 §8.27 · 리드·codex 합의 2026-12-11).
  * 값의 출처: Hi-fi 시안 `scripts/design/math-arcade-hifi/{kit,base,skins}.mjs`(H1 흰 문제지 · H3 테마 띠 · 목록 · 한 판 끝).
  * 풀이와 채점 표시는 학생 앱의 `--learn-*`과 초등 연습의 값을 쓰고, 오락기와 계기판은 별도 색을 쓴다.
  * 폰 ↔ PC 는 학생 틀(`StudentAppShell`)과 같은 768px 에서 가른다.
@@ -70,7 +70,13 @@
   --arcade-play-height: max(375px, calc(100dvh - 188px));
   width: min(100%, 1100px);
 }
-.stage:is([data-game="truth"], [data-game="chosung"]) .screen {
+.stage:is(
+    [data-game="truth"],
+    [data-game="chosung"],
+    [data-game="drill"],
+    [data-game="example"]
+  )
+  .screen {
   width: min(100%, 878px);
 }
 @media (max-width: 767px) {
@@ -1246,6 +1252,47 @@ button.choice {
   color: var(--learn-muted, #596c86);
 }
 
+/* 학생 화면의 «단원 고르기» 창 — 틀은 공용 `PickerDialog` */
+.chapterPicker {
+  padding: 16px 20px 20px;
+}
+.chapterGroup + .chapterGroup {
+  margin-top: 18px;
+}
+.chapterGroup h3 {
+  margin: 0 0 8px;
+  color: var(--learn-ink, #172b4d);
+  font-size: 15px;
+  font-weight: 700;
+}
+.chapterGroup > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+button.chapter {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--learn-control, #b8c4d6);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+button.chapter:hover {
+  background: var(--learn-wash, #f5f9ff);
+}
+button.chapter[aria-pressed="true"] {
+  border-color: var(--learn-accent, #3b82f6);
+  background: var(--learn-accent, #3b82f6);
+  color: var(--learn-on-accent, #fff);
+  font-weight: 700;
+}
+
 /* ── 목록 ─────────────────────────────────────────────────── */
 .category + .category {
   margin-top: 20px;
@@ -1317,6 +1364,50 @@ button.choice {
   --cabinet-base: #57272c;
   --cover-wash: #ffe6d7;
   --cover-image: url("../../../public/images/arcade/crush-cover.webp");
+}
+:is(.game, .stage)[data-game="example"] {
+  --cabinet: #7c3f6b;
+  --cabinet-base: #562548;
+  --cover-wash: #f6dcee;
+  --cover-image: none;
+}
+:is(.game, .stage)[data-game="drill"] {
+  --cabinet: #3d6430;
+  --cabinet-base: #29481f;
+  --cover-wash: #dcefcf;
+  --cover-image: none;
+}
+/* 표지 그림이 아직 없는 두 게임 — 기호를 크게 */
+.game:is([data-game="example"], [data-game="drill"]) .cover {
+  align-items: center;
+  justify-content: center;
+}
+.game:is([data-game="example"], [data-game="drill"]) .thumb {
+  padding: 6px 14px;
+  font-size: clamp(24px, 7vw, 40px);
+}
+.review:has(.reviewLabel) {
+  align-content: start;
+}
+.reviewLabel {
+  margin-bottom: 4px;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  font-weight: 700;
+}
+.reviewFigure {
+  display: block;
+  max-width: 100%;
+  max-height: 190px;
+  margin-bottom: 8px;
+}
+.weakNext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 14px;
 }
 .cover {
   position: relative;

@@ -105,6 +105,26 @@ describe("듣기평가 연습 API", () => {
     expect(d.service.setOutline).toHaveBeenCalledTimes(1);
   });
 
+  it("학생 달력 — 달(YYYY-MM)이 있어야 · 모르는 쿼리는 400 · 교사에게는 없다", async () => {
+    const d = deps();
+    const get = (query: string, actor: PracticeActor = student) =>
+      handlePracticeHttp(
+        req("GET", `${BASE}/learn/listening/practice/calendar${query}`),
+        ["calendar"],
+        actor,
+        d,
+      );
+    const ok = await get("?month=2026-12");
+    expect(await ok.json()).toEqual({ called: "studentCalendar" });
+    expect(d.service.studentCalendar).toHaveBeenCalledWith(student.session, {
+      month: "2026-12",
+    });
+    for (const query of ["", "?month=2026-13", "?month=2026-12&x=1"])
+      expect((await get(query)).status, query).toBe(400);
+    expect((await get("?month=2026-12", teacher)).status).toBe(404);
+    expect(d.service.studentCalendar).toHaveBeenCalledTimes(1);
+  });
+
   it("학생 회차 기록 — 회차 하나만 고를 수 있다 · 모르는 쿼리 · 엉뚱한 id 는 400 · 교사에게는 없다", async () => {
     const d = deps();
     const get = (query: string, actor: PracticeActor = student) =>

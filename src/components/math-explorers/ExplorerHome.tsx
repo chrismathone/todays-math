@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   memo,
   useCallback,
@@ -39,6 +40,7 @@ import {
   baseStageName,
   baseUpgradeCost,
 } from "@/lib/math-explorers/starEconomy";
+import type { ArcadeToday } from "@/lib/math-arcade/today";
 import { ExplorerStudyBook } from "./ExplorerStudyBook";
 import { ExplorerMath } from "./ExplorerMath";
 import { ExplorerChests, TileStars } from "./ExplorerPieces";
@@ -47,6 +49,12 @@ import { SupplementLine, SupplementShelf } from "./ExplorerSupplementPieces";
 import r from "./chest-reward.module.css";
 import s from "./math-explorers.module.css";
 import a from "./explorer-home-atelier.module.css";
+
+const ArcadeHomeCard = dynamic(() =>
+  import("@/components/math-arcade/ArcadeLobby").then(
+    (module) => module.ArcadeHomeCard,
+  ),
+);
 
 export type ExplorerCard = ExplorerState["units"][number]["cards"][number];
 export const gradeLabel = (grade: number) =>
@@ -333,6 +341,8 @@ export default function ExplorerHome({
   studyBook = false,
   separateExpedition = false,
   dailyUnit,
+  arcadeToday,
+  onEnterArcade,
   readOnly = false,
   dailyStartAllowed,
   dailyStartNote,
@@ -362,6 +372,9 @@ export default function ExplorerHome({
   studyBook?: boolean;
   separateExpedition?: boolean;
   dailyUnit?: string;
+  /** 학습실 카드(§8.27) — 여는 학생에게만 온다. */
+  arcadeToday?: ArcadeToday;
+  onEnterArcade?: () => void;
   /** Read-only previews keep their action names instead of pretending to load. */
   readOnly?: boolean;
   dailyStartAllowed?: boolean;
@@ -636,6 +649,9 @@ export default function ExplorerHome({
           </section>
         </>
       )}
+      {studyBook && arcadeToday ? (
+        <ArcadeHomeCard today={arcadeToday} onEnter={() => onEnterArcade?.()} />
+      ) : null}
       {studyBook &&
       separateExpedition &&
       (activeReview || active || pendingRetry || !complete) ? (

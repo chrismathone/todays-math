@@ -3,7 +3,7 @@ import type { BoardDifficulty } from "./board";
 import { CRUSH_LEVELS, type CrushDifficulty, type CrushSummary } from "./crush";
 
 /**
- * 오락실의 «내 기록» — 그 브라우저에만 둔다(§8.27 «실제로 논 내 기록만» · 학생 공개 · DB 저장은 뒤의 일).
+ * 학습실의 «내 기록» — 그 브라우저에만 둔다(§8.27 «실제로 논 내 기록만» · 학생 공개 · DB 저장은 뒤의 일).
  *
  * - 같은 조건끼리만 견준다: A · B 는 대단원 열쇠, D 는 학년, E 는 한 벌, C(복습판 뒤집기) · F(계산 블록 깨기)는 학년 × 난이도(열쇠는 부르는 쪽이 정한다).
  * - 견주는 값은 **첫 답으로 맞힌 수**다(합의: 결과 수 · 눈금 · 최장 연속은 같은 판의 첫 답에서). 계산 블록 깨기는 묶음 · 연쇄 점수.
@@ -167,10 +167,19 @@ export function saveCrushRound(
   );
 }
 
-/** 브라우저의 저장소 — 없거나 막혀 있으면 null. */
-export function browserArcadeStore(): ArcadeRecordStore | null {
+/** 브라우저의 저장소 — 없거나 막혀 있으면 null. 학생이 있으면 그 학생의 칸만 쓴다(한 기기를 여럿이 써도 안 섞인다). */
+export function browserArcadeStore(
+  studentId?: string,
+): ArcadeRecordStore | null {
   try {
-    return typeof window === "undefined" ? null : window.localStorage;
+    if (typeof window === "undefined") return null;
+    const store = window.localStorage;
+    if (!studentId) return store;
+    const own = (key: string) => `${key}@${studentId}`;
+    return {
+      getItem: (key) => store.getItem(own(key)),
+      setItem: (key, value) => store.setItem(own(key), value),
+    };
   } catch {
     return null;
   }

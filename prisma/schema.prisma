@@ -189,6 +189,7 @@ model Branch {
 // ─────────────────────────────────────────────
 
 model User {
+  mathStudyHomeworks MathStudyHomework[]
   mathlabExamPapersTeacher MathlabExamPaper[] @relation("MathlabExamPaperTeacher")
   mathlabAnalyses MathlabExamAnalysis[] @relation("MathlabExamAnalysisAnalyzedBy")
   mathlabExtensions MathlabExamAnalysisExtension[] @relation("MathlabExamAnalysisExtensionLastRunBy")
@@ -507,9 +508,75 @@ model Student {
   examReports ExamReportDraft[]
   lectureWatchSessions LectureWatchSession[]
   lectureWatchSummaries LectureWatchSummary[]
+  mathArcadeRounds MathArcadeRound[]
+  mathStudyHomeworkTargets MathStudyHomeworkTarget[]
 
   @@index([classId])
   @@map("student")
+}
+
+/// 수학 오락실 한 판 — 필요한 것만(원장님 2026-12-23): 단원 · 난이도 · 점수 · 시간 · 유형마다의 맞음/틀림.
+/// 쓴 답의 글자는 남기지 않는다. 장기 복습 기록(`student_srs_state`)과 따로다. 계약 `mathArcade.contract.ts`.
+model MathArcadeRound {
+  /// 화면이 판마다 한 번 짓는다 — 다시 보내도 한 줄
+  id        String   @id @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  game      String   @db.VarChar(12)
+  /// `학년::대단원`, 학년 재료로 논 판은 `학년`
+  scope     String   @db.VarChar(120)
+  level     String?  @db.VarChar(8)
+  score     Int
+  /// 문항 수 — 점수제 게임은 NULL
+  total     Int?
+  elapsedMs Int?     @map("elapsed_ms")
+  /// `[{kind, label, right}]`
+  items     Json     @default("[]") @db.JsonB
+  playedAt  DateTime @default(now()) @map("played_at")
+  /// 과제의 몫으로 논 판 — 둘 다 있거나 둘 다 NULL(자유 연습). 외래 키는 걸지 않는다(과제를 지워도 판은 남는다).
+  homeworkId   String?   @map("homework_id") @db.Uuid
+  homeworkDate DateTime? @map("homework_date") @db.Date
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, playedAt])
+  @@index([homeworkId, homeworkDate])
+  @@map("math_arcade_round")
+}
+
+/// 수학 학습실 과제(2026-12-23 원장님 «영어듣기처럼 사전에 원하는 세팅으로 학생들에게 배정»).
+/// 설정은 `settings`(계약 `mathStudyHomeworkSettingsSchema`) — 단원 · 게임 · 하루 판 수 · 요일.
+model MathStudyHomework {
+  id          String                    @id @default(uuid()) @db.Uuid
+  userId      String                    @map("user_id") @db.Uuid
+  branchId    String?                   @map("branch_id") @db.Uuid
+  settings    Json                      @db.JsonB
+  startDate   DateTime                  @map("start_date") @db.Date
+  endDate     DateTime                  @map("end_date") @db.Date
+  /// 같은 «출제» 요청이 두 번 들어가지 않게
+  requestId   String                    @unique @map("request_id") @db.Uuid
+  cancelledAt DateTime?                 @map("cancelled_at")
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  updatedAt   DateTime                  @updatedAt @map("updated_at")
+  user        User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  targets     MathStudyHomeworkTarget[]
+
+  @@index([userId, createdAt])
+  @@map("math_study_homework")
+}
+
+/// 과제 × 학생. 반으로 낸 학생은 `classId` 가 붙는다. 빠진 학생은 `revokedAt`.
+model MathStudyHomeworkTarget {
+  id         String            @id @default(uuid()) @db.Uuid
+  homeworkId String            @map("homework_id") @db.Uuid
+  studentId  String            @map("student_id") @db.Uuid
+  classId    String?           @map("class_id") @db.Uuid
+  revokedAt  DateTime?         @map("revoked_at")
+  createdAt  DateTime          @default(now()) @map("created_at")
+  homework   MathStudyHomework @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  student    Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([homeworkId, studentId])
+  @@index([studentId])
+  @@map("math_study_homework_target")
 }
 
 /// One atomic practice state per real student. Revision compare-and-swap prevents lost answers.
@@ -4415,6 +4482,136 @@ model EnglishListeningPracticeSignalResult {
 
   @@id([targetId, rulesVersion, rulesDigest])
   @@map("english_listening_practice_signal_result")
+}
+
+// ── 오늘 영어 «지문 과제»(2026-12-24) — 거울 모델이다. 코드는 원시 SQL 로만 읽고 쓴다(`src/lib/english/reading/`).
+//    정본은 prisma/migrations/20261224033000 ~ 033200. SQL 에만 있는 것: CHECK · 부분 유일 색인(푸는 중인 차수 하나 · 도는 물음 하나 ·
+//    쓸 결과 하나) · 뺀 학생을 거른 색인 · 사용자 · 지점 · 학생 · 반으로 가는 외래 키(ON DELETE RESTRICT).
+
+model EnglishReadingTask {
+  id            String                 @id @db.Uuid
+  ownerId       String                 @map("owner_id") @db.Uuid
+  branchId      String?                @map("branch_id") @db.Uuid
+  requestId     String                 @map("request_id") @db.Uuid
+  requestDigest String                 @map("request_digest") @db.Char(64)
+  revision      Int                    @default(1)
+  title         String                 @db.VarChar(160)
+  /// 낼 때 얼린 지문 · 문항 · 정답 — 학생에게는 투영만 간다
+  snapshot      Json                   @db.JsonB
+  rules         Json                   @db.JsonB
+  startDate     DateTime               @map("start_date") @db.Date
+  endDate       DateTime?              @map("end_date") @db.Date
+  releasedAt    DateTime?              @map("released_at") @db.Timestamptz
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  cancelledAt   DateTime?              @map("cancelled_at") @db.Timestamptz
+  targets       EnglishReadingTarget[]
+
+  @@unique([ownerId, requestId], map: "english_reading_task_request_key")
+  @@index([ownerId, createdAt], map: "english_reading_task_owner_idx")
+  @@index([branchId, createdAt], map: "english_reading_task_branch_idx")
+  @@map("english_reading_task")
+}
+
+model EnglishReadingTarget {
+  taskId        String                       @map("task_id") @db.Uuid
+  studentId     String                       @map("student_id") @db.Uuid
+  classId       String?                      @map("class_id") @db.Uuid
+  extraAttempts Int                          @default(0) @map("extra_attempts")
+  revokedAt     DateTime?                    @map("revoked_at") @db.Timestamptz
+  task          EnglishReadingTask           @relation(fields: [taskId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attempts      EnglishReadingAttempt[]
+  reviewAnswers EnglishReadingReviewAnswer[]
+
+  @@id([taskId, studentId])
+  @@map("english_reading_target")
+}
+
+model EnglishReadingAttempt {
+  id          String                     @id @db.Uuid
+  taskId      String                     @map("task_id") @db.Uuid
+  studentId   String                     @map("student_id") @db.Uuid
+  ordinal     Int
+  revision    Int                        @default(1)
+  state       Json                       @db.JsonB
+  grade       Json?                      @db.JsonB
+  score       Int?
+  correct     Int?
+  pending     Int?
+  total       Int?
+  startedAt   DateTime                   @map("started_at") @db.Timestamptz
+  submittedAt DateTime?                  @map("submitted_at") @db.Timestamptz
+  target      EnglishReadingTarget       @relation(fields: [taskId, studentId], references: [taskId, studentId], onDelete: Restrict, onUpdate: NoAction)
+  suggestions EnglishReadingSuggestion[]
+
+  @@unique([taskId, studentId, ordinal], map: "english_reading_attempt_ordinal_key")
+  @@index([studentId, startedAt], map: "english_reading_attempt_student_idx")
+  @@map("english_reading_attempt")
+}
+
+/// 모델을 부른 기록 — 값의 예약 · 정산과 다시 쓰는 결과. 누구의 답인지는 적지 않는다
+model EnglishReadingSuggestionCall {
+  id              String                     @id @db.Uuid
+  month           String
+  askKey          String                     @map("ask_key") @db.Char(64)
+  model           String
+  promptVersion   String                     @map("prompt_version")
+  reservedNanoUsd BigInt                     @map("reserved_nano_usd")
+  costNanoUsd     BigInt?                    @map("cost_nano_usd")
+  startedAt       DateTime                   @map("started_at") @db.Timestamptz
+  expiresAt       DateTime                   @map("expires_at") @db.Timestamptz
+  settledAt       DateTime?                  @map("settled_at") @db.Timestamptz
+  expired         Boolean                    @default(false)
+  inputTokens     Int?                       @map("input_tokens")
+  outputTokens    Int?                       @map("output_tokens")
+  verdict         String?
+  category        String?
+  note            String?
+  suggestions     EnglishReadingSuggestion[]
+
+  @@index([askKey], map: "english_reading_suggestion_call_ask_idx")
+  @@index([month], map: "english_reading_suggestion_call_month_idx")
+  @@map("english_reading_suggestion_call")
+}
+
+/// 한 답에 붙은 제안과 교사의 처분 — 점수가 아니다
+model EnglishReadingSuggestion {
+  attemptId      String                        @map("attempt_id") @db.Uuid
+  questionId     String                        @map("question_id")
+  questionType   String                        @map("question_type")
+  verdict        String
+  category       String
+  note           String
+  promptVersion  String                        @map("prompt_version")
+  callId         String?                       @map("call_id") @db.Uuid
+  createdAt      DateTime                      @map("created_at") @db.Timestamptz
+  decidedAt      DateTime?                     @map("decided_at") @db.Timestamptz
+  decidedBy      String?                       @map("decided_by") @db.Uuid
+  decidedVerdict String?                       @map("decided_verdict")
+  decidedReason  String?                       @map("decided_reason")
+  attempt        EnglishReadingAttempt         @relation(fields: [attemptId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  call           EnglishReadingSuggestionCall? @relation(fields: [callId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([attemptId, questionId])
+  @@index([callId], map: "english_reading_suggestion_call_id_idx")
+  @@map("english_reading_suggestion")
+}
+
+/// «주간 오답»에서 다시 푼 답 — 더하기만 한다. 과제의 결과가 아니다
+model EnglishReadingReviewAnswer {
+  studentId  String               @map("student_id") @db.Uuid
+  requestId  String               @map("request_id") @db.Uuid
+  taskId     String               @map("task_id") @db.Uuid
+  questionId String               @map("question_id")
+  weekFrom   DateTime             @map("week_from") @db.Date
+  answer     String
+  verdict    String
+  by         String
+  answeredAt DateTime             @map("answered_at") @db.Timestamptz
+  target     EnglishReadingTarget @relation(fields: [taskId, studentId], references: [taskId, studentId], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([studentId, requestId, taskId, questionId])
+  @@index([studentId, answeredAt], map: "english_reading_review_answer_student_idx")
+  @@map("english_reading_review_answer")
 }
 
 /// 강의의 게시 영상·길이 스냅샷.

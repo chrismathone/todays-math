@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 영어 · 지문 과제 반별 결과 A4 · Wire 4안 (2026-12-23)</title>
+<style>
+/* 색은 제품 값 그대로 — src/app/globals.css 영어 블록 · practiceTeacher.module.css 의 --pt-* · 지면은 reportPaper.module.css.
+   글꼴은 저장소 파일을 쓰고, 이 파일만 따로 열면 시스템 글꼴로 그린다(두 경우 모두 칸을 재 두었다). */
+@font-face{font-family:PretendardMock;src:url("../../../public/fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:NotoSerifMock;src:url("../../../public/fonts/NotoSerifKR-subset.woff2") format("woff2");font-weight:100 900}
+:root{
+  --ink:#172b4d;--muted:#596c86;--accent:#f43f5e;--accent-h:#e11d48;--soft:#fff1f2;--line:#fecdd3;--wash:#fff8f9;
+  --control:#d5bdc3;--track:#e8dce0;--bg:#f8f5f6;--neutral:#edf0f6;--we:#f4f0f2;
+  --done:#1d7550;--done-bg:#e9f5ee;--warn:#8a5a06;--warn-bg:#fff4df;--danger:#b42318;--danger-bg:#fff0ee;
+  --sans:PretendardMock,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --serif:NotoSerifMock,"Noto Serif KR",AppleMyungjo,Batang,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ol,ul{margin:0}
+.doc{max-width:1320px;margin:0 auto;padding:32px 24px 72px}
+h1{font-size:27px;line-height:1.3;letter-spacing:-.02em}
+.lede{margin-top:8px;max-width:76ch}
+.rec{margin-top:18px;padding:16px 20px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:#fff}
+.rec b{color:var(--accent-h)}
+.rec p+p{margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px}
+.bar a{padding:7px 14px;border:1px solid var(--control);border-radius:8px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
+.bar a:hover{background:var(--soft)}
+.bar label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.bar input{width:17px;height:17px;accent-color:var(--accent)}
+.cmp{width:100%;margin-top:18px;border-collapse:collapse;background:#fff;font-size:14px}
+.cmp th,.cmp td{padding:10px 12px;border:1px solid var(--track);text-align:left;vertical-align:top}
+.cmp thead th{background:var(--bg);color:var(--muted);font-size:13px}
+.cmp tbody th{white-space:nowrap}
+.opt{margin-top:48px;padding-top:22px;border-top:2px solid var(--ink)}
+.opt h2{font-size:22px;line-height:1.35}
+.opt h2 em{margin-left:8px;padding:2px 9px;border-radius:6px;background:var(--accent);color:#fff;font-size:13px;font-style:normal;vertical-align:3px}
+.opt>p{margin-top:4px;max-width:88ch}
+.opt>p.size{color:var(--muted);font-size:14px}
+.pages{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;margin-top:16px}
+.side{display:grid;gap:20px}
+.side.row{grid-auto-flow:column}
+.sheet>header{display:flex;align-items:center;gap:10px;min-height:32px;margin-bottom:6px;color:var(--muted);font-size:13px}
+.sheet>header b{color:var(--ink)}
+.sheet>header button{margin-left:auto;padding:4px 10px;border:1px solid var(--control);border-radius:7px;background:#fff;color:var(--ink);font:600 13px/1.4 var(--sans);cursor:pointer}
+.sheet>header button:hover{background:var(--soft)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mini .a4{zoom:.5}
+.ask{margin-top:48px;padding:20px 24px;border:1px solid var(--track);border-radius:12px;background:#fff}
+.ask h2{font-size:19px}
+.ask ol,.ask ul{margin-top:8px;padding-left:22px}
+.ask li+li{margin-top:5px}
+.ask h2+p{margin-top:6px}
+.ask ul+h2,.ask ol+h2{margin-top:22px}
+dialog{max-width:none;max-height:94vh;padding:14px 18px 18px;border:0;border-radius:12px;background:var(--bg)}
+dialog::backdrop{background:#172b4d8c}
+dialog form{display:flex;justify-content:flex-end;margin-bottom:10px}
+dialog button{padding:6px 16px;border:1px solid var(--control);border-radius:8px;background:#fff;color:var(--ink);font:600 14px/1.4 var(--sans);cursor:pointer}
+body.gray .a4{filter:grayscale(1)}
+
+/* ── 지면 공통 — 학생 A4 리포트와 같은 판형(210 × 297mm · 여백 14 / 15 / 10mm) ── */
+.a4{--aink:#1a1a1a;--amut:#5c5c5c;--ahair:#dedede;--aline:#b4b4b4;
+  display:flex;flex-direction:column;gap:15px;width:210mm;height:297mm;padding:14mm 15mm 10mm;overflow:hidden;background:#fff;color:var(--aink);
+  box-shadow:0 1px 6px #38242c33;font:13.3px/1.45 var(--sans);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.a4 table{width:100%;border-collapse:collapse;table-layout:fixed}
+.a4 .n{font-variant-numeric:tabular-nums}
+.a4 small{color:var(--amut);font-size:10.7px;font-weight:500}
+.ah{padding:11px 0 10px;border-top:4px double var(--aink);border-bottom:1px solid var(--aink)}
+.ah .k{display:flex;justify-content:space-between;color:var(--amut);font-size:11.5px}
+.ah h3{margin:1px 0 3px;font:600 24px/1.35 var(--serif)}
+.ah .t{font-size:13.3px;font-weight:700;line-height:1.45}
+.ah .meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:5px;font-size:12px}
+.ah .meta b{margin-right:4px}
+.a4 h4{margin:0 0 6px;font-size:13.3px;font-weight:750}
+.a4 h4 small{margin-left:6px}
+.foot{display:flex;justify-content:space-between;gap:16px;margin-top:auto;padding-top:6px;border-top:1px solid var(--ahair);color:var(--amut);font-size:10.7px;line-height:1.4}
+.foot span:last-child{flex:none}
+.st{display:inline-block;font-size:12px;font-weight:650;white-space:nowrap}
+.st+.st{margin-left:6px}
+.st.ok{color:var(--done)}
+.st.low{color:var(--danger)}
+.st.none{padding:0 7px;border:1px solid var(--danger);border-radius:4px;background:var(--danger-bg);color:var(--danger);font-weight:750}
+.st.wait{padding:0 7px;border:1px dashed var(--warn);border-radius:4px;background:var(--warn-bg);color:var(--warn)}
+.st.ing,.st.out{color:var(--amut)}
+tr.gone td{color:var(--amut)}
+.memo{flex:1 1 auto;display:flex;flex-direction:column;min-height:70px;padding:9px 12px;border:1px solid var(--aink)}
+.memo div{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.memo i{display:block;border-bottom:1px solid var(--aline)}
+
+/* 가 — 학생 줄 */
+.nums{display:flex;padding-bottom:10px;border-bottom:1px solid var(--aline)}
+.nums div{flex:1;border-left:1px solid var(--ahair);text-align:center}
+.nums div:first-child{border-left:0}
+.nums p{color:var(--amut);font-size:12px}
+.nums strong{font-size:25px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
+.nums strong small{margin-left:2px;font-size:12px}
+.nums span{display:block;color:var(--amut);font-size:10.7px}
+.ga th{height:36px;border-bottom:1px solid var(--aink);color:var(--amut);font-size:11.5px;font-weight:600;text-align:right;vertical-align:bottom;padding:0 6px 4px 0}
+.ga td{height:30px;padding:0 6px 0 0;border-bottom:1px solid var(--ahair);text-align:right;white-space:nowrap}
+.ga th:first-child,.ga td:first-child,.ga th:last-child,.ga td:last-child{text-align:left}
+.ga th:last-child,.ga td:last-child{padding-left:12px}
+.ga td:first-child{font-size:14px;font-weight:700}
+.ga td.last{font-size:15px;font-weight:750}
+.ga td.bd{padding:0 8px 0 14px}
+.ga th.bd{padding:0 8px 5px 14px}
+.ga tr.sum td{height:28px;border-bottom:0;color:var(--amut);font-size:12px;font-weight:700}
+.band{position:relative;display:block;height:29px}
+.band::before{content:"";position:absolute;inset:14px 0 auto;height:3px;border-radius:2px;background:#ececec}
+.band .cut{position:absolute;top:-1px;bottom:-1px;border-left:1.3px dashed var(--accent)}
+.band u{position:absolute;top:14px;height:3px;background:#8f8f8f}
+.band s{position:absolute;top:10px;width:11px;height:11px;margin-left:-5.5px;border:1.6px solid var(--aink);border-radius:50%;background:#fff}
+.band s.f{background:var(--aink)}
+.band.ax{height:15px;font-size:10.7px;font-weight:500}
+.band.ax::before{display:none}
+.band.ax b{position:absolute;font-weight:500;white-space:nowrap;transform:translateX(-50%)}
+.key{color:var(--amut);font-size:10.7px}
+
+/* 나 — 문항 줄 */
+.na th{padding:0 6px 3px 0;border-bottom:1px solid var(--aink);color:var(--amut);font-size:10.7px;font-weight:600;text-align:left}
+.na td{padding:3px 6px 3px 0;border-bottom:1px solid var(--ahair);font-size:12.7px;line-height:1.35;vertical-align:middle}
+.na .r{text-align:right}
+.na tr.set td{padding:4px 6px;border-bottom:1px solid var(--track);background:var(--wash);font-weight:700}
+.na td.q{font-weight:750}
+.na .who{font-size:12px}
+.na .who span{display:inline-block;margin-right:8px}
+.na .g{position:relative;display:block;height:9px;border-radius:2px;background:#eee}
+.na .g i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:#4a4a4a}
+.na tr.low .g i{background:#fff;box-shadow:inset 0 0 0 1.4px var(--accent-h)}
+.na tr.low .p{color:var(--accent-h);font-weight:800}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stu th{padding:0 0 3px;border-bottom:1px solid var(--aink);color:var(--amut);font-size:10.7px;font-weight:600;text-align:right}
+.stu td{height:22px;padding:0;border-bottom:1px solid var(--ahair);font-size:12px;text-align:right;white-space:nowrap}
+.stu th:first-child,.stu td:first-child,.stu th:last-child,.stu td:last-child{text-align:left}
+.stu td:first-child{font-weight:700}
+.stu th:last-child,.stu td:last-child{padding-left:10px}
+.stu .st{font-size:11px;padding:0;border:0;background:none}
+.stu .st+.st{margin-left:4px}
+
+/* 다 — 듣기 검사표와 같은 틀(가로 · 여백 10mm · 31칸) */
+.a4.land{width:297mm;height:210mm;padding:10mm;gap:0}
+.land h3{font-size:16px;font-weight:750;line-height:1.4}
+.land .sub{margin-bottom:8px;color:#555;font-size:11px}
+.da{border:1px solid #c8c8c8}
+.da th,.da td{height:18px;padding:0;border-bottom:1px solid #d4d4d4;text-align:center;white-space:nowrap;font-size:10.5px;line-height:1.1}
+.da thead th{height:28px;color:var(--muted);font-size:9.5px;font-weight:600}
+.da thead b{display:block;color:var(--ink);font-size:10.5px}
+.da .nm{padding-left:6px;text-align:left;font-weight:650;color:var(--ink)}
+.da .we{background:var(--we)}
+.da thead .hw{background:var(--soft)}
+.da .due{border-right:2px solid var(--accent)}
+.da .m{padding-right:7px;text-align:right;font-variant-numeric:tabular-nums}
+.da .m1{border-left:1px solid #c8c8c8}
+.da td.m.last{font-size:11.5px;font-weight:750}
+.da .state{padding-left:6px;text-align:left}
+.da .st{font-size:10px;padding:0;border:0;background:none}
+.da .st+.st{margin-left:4px}
+.da tr.grp th{height:19px;padding-left:6px;background:var(--wash);color:var(--ink);font-size:11px;font-weight:700;text-align:left}
+.da tr.sum td,.da tr.sum th{color:var(--muted);font-size:9.5px;font-weight:600}
+.da .v{font-weight:750;font-variant-numeric:tabular-nums}
+.low-n{color:var(--danger);text-decoration:underline;text-underline-offset:2px}
+.x{display:inline-grid;place-items:center;width:17px;height:15px;border-radius:3px;background:var(--danger-bg);color:var(--danger);font-weight:800}
+.ing{color:var(--accent-h);font-weight:750}
+.soft{letter-spacing:-.5px}
+tr.gone .low-n{color:inherit;text-decoration:none}
+.land .foot{border-top:0}
+
+/* 라 — 한 달 */
+.ra th{padding:0 2px 4px;border-bottom:1px solid var(--aink);color:var(--amut);font-size:10.7px;font-weight:600;line-height:1.3;text-align:center;vertical-align:bottom}
+.ra th b{display:block;color:var(--aink);font-size:19px;font-weight:600;line-height:1.15}
+.ra td{height:35px;padding:0 2px;border-bottom:1px solid var(--ahair);text-align:center;line-height:1.25;white-space:nowrap}
+.ra th:first-child,.ra td:first-child{text-align:left}
+.ra td:first-child{font-size:13.3px;font-weight:700}
+.ra td:nth-child(n+2):nth-child(-n+6){border-left:1px solid var(--ahair)}
+.ra .sc{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+.ra td small{display:block}
+.ra td .in{display:inline;margin-left:4px}
+.ra tr.sum td{height:28px;border-bottom:0;color:var(--amut);font-size:12px;font-weight:700}
+.ra svg{display:block;margin:0 auto}
+.ls th{padding:0 6px 3px 0;border-bottom:1px solid var(--aline);color:var(--amut);font-size:10.7px;font-weight:600;text-align:left}
+.ls td{padding:3px 6px 3px 0;border-bottom:1px solid var(--ahair);font-size:12px;vertical-align:top}
+.ls td:first-child{font-size:16px;line-height:1.1}
+.ls .r{text-align:right;white-space:nowrap}
+
+@page tall{size:A4 portrait;margin:0}
+@page wide{size:A4 landscape;margin:0}
+@media print{
+  body{background:#fff}
+  .doc{max-width:none;padding:0}
+  .doc>*:not(#root),.opt>h2,.opt>p,.sheet>header,dialog{display:none}
+  .opt{margin:0;padding:0;border:0}
+  .pages,.side,.sheet{display:block;margin:0}
+  .a4,.mini .a4{zoom:1;box-shadow:none;page:tall;break-after:page}
+  .a4.land,.mini .a4.land{page:wide}
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>지문 과제 반별 결과 — A4 인쇄 지면 Wire 4안</h1>
+<p class="lede">«지문 과제» 화면에 있는 반별 결과 표를 종이로 뽑는 지면입니다. 네 안은 무엇을 먼저 읽게 하느냐가 다릅니다. 왼쪽 큰 지면은 화면에서 실제 A4 크기이고, 작은 지면은 둘째 반과 한 쪽을 넘을 때의 모습입니다.</p>
+<div class="rec">
+<p><b>추천은 가. 학생 줄입니다.</b> 이 종이를 뽑는 때는 대개 누가 안 냈고 누가 목표에 못 미쳤는지 볼 때이고, 그 답이 줄 끝에 바로 섭니다. 지금 서버가 주는 값만으로 지을 수 있습니다.</p>
+<p>문항별 정답률도 필요하시면 가를 먼저 짓고 나를 «문항별 결과» 한 장으로 뒤에 붙이는 순서를 권합니다.</p>
+</div>
+<div class="bar">
+<a href="#ga">가. 학생 줄</a><a href="#na">나. 문항 줄</a><a href="#da">다. 검사표 틀</a><a href="#ra">라. 한 달 묶음</a>
+<label><input type="checkbox" id="gray"> 흑백 프린터로 보기</label>
+</div>
+<table class="cmp">
+<thead><tr><th>안</th><th>먼저 읽히는 것</th><th>좋은 점</th><th>아쉬운 점</th><th>지금 없는 자료</th><th>두 반 28명이면</th></tr></thead>
+<tbody>
+<tr><th>가. 학생 줄</th><td>학생마다 목표선을 넘었나, 안 냈나</td><td>한 줄에서 1차부터 상태까지 끝난다. 아래에 손으로 적을 칸이 있다</td><td>반이 어느 문항에서 막혔는지는 안 보인다</td><td>없음</td><td>세로 2장</td></tr>
+<tr><th>나. 문항 줄</th><td>수업에서 다시 다룰 문항과 틀린 학생</td><td>그대로 들고 들어가 해설할 수 있다</td><td>학생 표가 작다. 반이 크거나 문항이 많으면 학생 표가 둘째 장으로 간다</td><td>반 전체의 문항별 정오. 저장은 돼 있고 묶어 읽는 길이 없다</td><td>세로 2장</td></tr>
+<tr><th>다. 검사표 틀</th><td>언제 냈나, 마감을 지켰나</td><td>듣기 검사표와 같은 모양이라 함께 철할 수 있고 두 반이 한 장에 든다</td><td>한 주짜리 과제는 31칸 가운데 스무 칸 넘게 빈다. 글자가 가장 작다</td><td>없음. 검사표 부품은 넓혀야 한다</td><td>가로 1장</td></tr>
+<tr><th>라. 한 달 묶음</th><td>과제마다 점수가 오르나</td><td>상담 때 한 장으로 이야기할 수 있다</td><td>과제 하나를 막 마감한 날에는 할 말이 적다. 한 칸이 빽빽하다</td><td>반과 달로 묶어 읽는 길. 값은 다 있다</td><td>세로 2장</td></tr>
+</tbody></table>
+<main id="root"></main>
+<section class="ask">
+<h2>여쭐 것</h2>
+<ol>
+<li><b>어느 안으로 갈까요.</b> 추천은 가입니다.</li>
+<li><b>이 종이를 학생도 보나요.</b> 네 안 모두 선생님만 보는 것으로 그렸습니다. 교실에 붙이신다면 이름과 점수를 함께 싣지 않는 지면이 따로 필요합니다.</li>
+<li><b>두 반에 낸 과제는 반마다 새 장으로 할까요.</b> 가 · 나 · 라 안은 그렇게 그렸고, 다 안만 한 장에 이어 실었습니다.</li>
+<li><b>학생 차례는 이름순으로 둘까요.</b> 화면과 같게 이름순이고, 대상에서 뺀 학생은 맨 끝입니다. 안 낸 학생을 위로 올리는 방법도 있습니다.</li>
+</ol>
+<h2>네 안이 같이 지킨 것</h2>
+<ul>
+<li>평균은 화면과 같은 셈입니다. 제출한 학생의 최근 점수로 내고, 대상에서 뺀 학생은 세지 않습니다.</li>
+<li>판정 대기가 남은 점수에는 잠정 표시가 붙습니다. 가는 «잠정»이라는 낱말, 칸이 좁은 나 · 다 · 라는 괄호입니다.</li>
+<li>상태는 색만으로 가르지 않습니다. 낱말, 밑줄, 테두리가 함께 있어 흑백에서도 읽힙니다.</li>
+<li>따로 고른 학생은 화면처럼 «개별 배정»이라는 한 반으로 묶입니다.</li>
+<li>확정된 듣기 검사표와 학생 A4 리포트는 바꾸지 않습니다.</li>
+</ul>
+<h2>예시 자료</h2>
+<p>학원, 반, 학생, 과제, 지문 제목과 점수는 모두 지어낸 것입니다. 가 · 나 · 다의 숫자와 라의 ③은 같은 답안 하나에서 셌습니다. 이 파일을 인쇄하면 지면만 A4로 나옵니다.</p>
+</section>
+</div>
+<dialog id="big"><form method="dialog"><button>닫기</button></form><div></div></dialog>
+
+<script>
+{
+/* ── 지어낸 자료 — 답안 한 벌에서 네 안의 숫자를 모두 센다 ── */
+const TASK={title:'12월 3주차 지문 과제 — 개구리의 겨울잠 · 도서관을 바꾼 사서 · 사라지는 시냇물 (중2 2학기 기말 대비)',from:14,to:20,pass:70};
+const PERIOD='12-14 (월) ~ 12-20 (일)',PRINTED='2026-12-23',ACADEMY='지어낸 영어학원';
+const SETS=[
+  ['개구리의 겨울잠',['주제','내용 일치','빈칸 추론','어휘','어법','서술형']],
+  ['도서관을 바꾼 사서',['주제','언급 없음','문장 삽입','어법','영영풀이','해석']],
+  ['사라지는 시냇물',['주제','내용 일치','빈칸 추론','어휘','단어 배열','서술형']]];
+/* [이름, [[낸 날, 답안(o 정답 · x 오답 · ? 판정 대기)]…], {open: 푸는 중인 차수를 연 날, out: 대상에서 뺌}] */
+const A=['중2 화목반',[
+  ['강가람',[[15,'ooxoxo oxoooo ooxooo']]],
+  ['고은솔',[[16,'oxxoxo ooxxoo oxxoxo'],[18,'ooxooo ooxooo ooxoxo']]],
+  ['김도담',[[19,'xxoxx? oxxxxo xxoxox'],[20,'oxoxx? oxoxxo xxooox']]],
+  ['나윤빛',[]],
+  ['노을찬',[[14,'oooooo oooxoo ooxooo']]],
+  ['문가온',[[17,'ooxox? oooxo? oxxoo?']]],
+  ['박다솜',[[18,'oxxoxx oxxooo oxxoxo'],[19,'ooxoxo oxoooo oxxoxo'],[20,'oooooo oxoooo ooxoxo']]],
+  ['서해든',[[20,'oxxxox oxxxxx xoxxxx']]],
+  ['손여울',[[16,'ooooxo ooxooo oxxooo']]],
+  ['송이든',[],{open:20}],
+  ['안초롱',[[15,'oxxoxo oxoxoo ooxxoo']],{open:22}],
+  ['유별하',[[21,'ooxoxo oxooo? oxxooo']]],
+  ['정마루',[[17,'ooxooo ooooo? ooxoo?']]],
+  ['한바다',[[14,'oxxoxo xxxooo oxxoxo']],{out:1}]]];
+const B=['중2 월수금 심화반',[
+  ['구슬아',[[14,'oooooo oooooo ooxooo']]],
+  ['권하람',[[15,'ooxooo oxoooo oxxooo']]],
+  ['남우리',[[18,'oxxoxx oxxxoo ooxxoo'],[20,'oxooo? oxxooo ooxooo']]],
+  ['도예솔',[]],
+  ['류한결',[[16,'ooxoo? ooxoo? ooxoo?']]],
+  ['민아름',[[17,'oxxooo oxoooo xxxooo'],[19,'ooxooo oooooo oxxooo']]],
+  ['배한울',[[20,'xxxoxx oxxxox xxxxox'],[22,'oxxooo oxxoox xxxoox']]],
+  ['신새벽',[[14,'oooooo ooxooo oooooo']]],
+  ['오늘찬',[[19,'ooxoxo oxxooo oxxoxx']]],
+  ['윤슬기',[[15,'oooooo oooxoo ooxooo']]],
+  ['임다운',[[16,'ooxxoo oxoooo oxooxo']]],
+  ['조은별',[[18,'oxxoxo oxxxoo oxxxxo'],[19,'oxxooo oxoxoo ooxxoo'],[20,'oxoooo oooxoo ooxooo']]],
+  ['차오름',[[17,'ooxooo oooooo ooxxoo']]],
+  ['하예나',[[21,'ooxooo oxoooo ooxoo?']]]]];
+/* 다의 둘째 쪽에만 쓰는 셋째 반 */
+const C=['중2 토요반',[
+  ['금나리',[[19,'ooxooo oxoooo oxxooo']]],['두리안',[[19,'oxxoxo oxxooo oxxoox'],[20,'ooxoxo oxoooo ooxoox']]],['라온휘',[]],
+  ['마도현',[[19,'ooxoo? oooxoo ooxooo']]],['백아린',[[15,'oooooo oooooo oooooo']]],['사공준',[[20,'xxxoxo oxxxox oxxxxx']]],
+  ['옥비단',[[16,'ooxooo ooxooo oxoooo']]],['초하늘',[],{open:19}],['탁온유',[[21,'ooxxoo oxoooo ooxxoo']]],['편가을',[[18,'ooooxo oxoooo ooxooo']]]]];
+
+const pct=(c,n)=>Math.round(c/n*100);
+/* 화면의 targetResult 와 같은 규칙 */
+function read([name,tries,o={}]){
+  const at=tries.map(([day,raw])=>{const v=raw.replace(/ /g,''),ok=[...v].filter(c=>c==='o').length,wait=[...v].filter(c=>c==='?').length;return{day,v,ok,wait,score:pct(ok,v.length)}});
+  const last=at.at(-1)??null,best=[...at].sort((a,b)=>b.score-a.score||!!a.wait-!!b.wait)[0]??null,n=at.length+(o.open?1:0);
+  const state=o.out?'대상에서 뺌':!n?'미제출':o.open?(last?'다시 푸는 중':'푸는 중'):last.score>=TASK.pass?'목표 도달':last.wait?null:'목표 미달';
+  return{name,at,first:at[0]??null,best,last,n,state,wait:o.out?0:last?.wait??0,out:!!o.out,open:o.open};
+}
+const cls=([title,rows])=>({title,rows:rows.map(read)});
+const a=cls(A),b=cls(B),c=cls(C);
+const both={title:'중2 통합반',rows:[...a.rows,...b.rows].sort((x,y)=>x.out-y.out||x.name.localeCompare(y.name,'ko'))};
+const mean=xs=>xs.length?Math.round(xs.reduce((s,x)=>s+x,0)/xs.length):null;
+function sum(g){
+  const live=g.rows.filter(r=>!r.out),done=live.filter(r=>r.last);
+  return{live:live.length,out:g.rows.length-live.length,done:done.length,wait:live.reduce((s,r)=>s+r.wait,0),reach:done.filter(r=>r.last.score>=TASK.pass).length,
+    none:live.filter(r=>!r.n).length,first:mean(done.map(r=>r.first.score)),best:mean(done.map(r=>r.best.score)),last:mean(done.map(r=>r.last.score)),soft:done.some(r=>r.last.wait)};
+}
+const people=(g,s=sum(g))=>`${s.live}명${s.out?` · 뺀 학생 ${s.out}명`:''}`;
+const TONE={'목표 도달':'ok','목표 미달':'low','미제출':'none','대상에서 뺌':'out'};
+const state=(r,short)=>`${r.state?`<span class="st ${TONE[r.state]??'ing'}">${r.state}</span>`:''}${r.wait?`<span class="st wait">${short&&r.state?'대기':'판정 대기'} ${r.wait}</span>`:''}`;
+const score=t=>t?`${t.wait?'<small>잠정</small> ':''}${t.score}`:'—';
+const tight=t=>t?t.wait?`(${t.score})`:t.score:'—';
+const foot=(text,p,n)=>`<div class="foot"><span>${text}</span><span>${PRINTED} · ${p} / ${n}</span></div>`;
+const RULE='평균 = 제출한 학생의 최근 점수, 뺀 학생은 세지 않음 · 잠정 = 판정 대기 문항이 남아 점수가 오를 수 있음';
+const head=(g,kind,more='')=>`<div class="ah"><div class="k"><span>${ACADEMY}</span><span>${kind}</span></div><h3>${g.title}${more?` <small>${more}</small>`:''}</h3><p class="t">${TASK.title}</p>
+  <div class="meta"><span><b>기간</b>${PERIOD}</span><span><b>목표</b>${TASK.pass}점</span><span><b>문항</b>지문 3 · 18문항</span><span><b>응시</b>3번까지</span><span><b>대상</b>${people(g)}</span></div></div>`;
+
+/* ── 가. 학생 줄 ── */
+function band(r){
+  if(!r.last)return`<span class="band"><i class="cut" style="left:${TASK.pass}%"></i></span>`;
+  const f=r.first.score,l=r.last.score;
+  return`<span class="band"><i class="cut" style="left:${TASK.pass}%"></i>${f===l?'':`<u style="left:${Math.min(f,l)}%;width:${Math.abs(l-f)}%"></u><s style="left:${f}%"></s>`}<s class="f" style="left:${l}%"></s></span>`;
+}
+function ga(g,p,n,{rows=g.rows,more='',nums=true,end=true}={}){
+  const s=sum(g);
+  return`<article class="a4">${head(g,'지문 과제 반별 결과',more)}
+  ${nums?`<div class="nums"><div><p>제출</p><strong>${s.done}<small>/ ${s.live}명</small></strong><span>미제출 ${s.none} · 푸는 중 ${s.live-s.done-s.none}</span></div><div><p>평균</p><strong>${s.last}<small>점</small></strong><span>최근 점수${s.soft?' · 잠정 포함':''}</span></div><div><p>목표 도달</p><strong>${s.reach}<small>명</small></strong><span>제출한 ${s.done}명 중</span></div><div><p>판정 대기</p><strong>${s.wait}<small>문항</small></strong><span>학생 ${g.rows.filter(r=>r.wait).length}명</span></div></div>`:''}
+  <div><table class="ga n"><colgroup><col style="width:74px"><col style="width:58px"><col style="width:66px"><col style="width:70px"><col style="width:44px"><col><col style="width:176px"></colgroup>
+  <thead><tr><th>학생</th><th>1차 점수</th><th>최고 점수</th><th>최근 점수</th><th>응시</th><th class="bd"><span class="band ax"><b style="left:0">0</b><b style="left:${TASK.pass}%">목표 ${TASK.pass}</b><b style="left:100%">100</b></span></th><th>상태</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr${r.out?' class="gone"':''}><td>${r.name}</td><td>${score(r.first)}</td><td>${score(r.best)}</td><td class="last">${score(r.last)}</td><td>${r.n}번</td><td class="bd">${band(r)}</td><td>${state(r)}</td></tr>`).join('')}
+  ${end?`<tr class="sum"><td>반 평균</td><td>${s.first}</td><td>${s.best}</td><td>${s.last}</td><td></td><td></td><td></td></tr>`:''}</tbody></table>
+  <p class="key">○ 1차 점수 · ● 최근 점수 · 점선 = 목표 점수</p></div>
+  ${end?`<div class="memo"><h4>메모</h4><div>${'<i></i>'.repeat(4)}</div></div>`:''}
+  ${foot(RULE,p,n)}</article>`;
+}
+
+/* ── 나. 문항 줄 — 1차 답안에서 센다 ── */
+const LOW=50;
+function items(g){
+  const done=g.rows.filter(r=>!r.out&&r.first);let i=-1;
+  return SETS.map(([title,types])=>({title,q:types.map((type,k)=>{i+=1;const at=i,hit=ch=>done.filter(r=>r.first.v[at]===ch);
+    const ok=hit('o').length,bad=hit('x').map(r=>r.name),wait=hit('?').length;return{no:k+1,type,ok,bad,wait,of:ok+bad.length,rate:pct(ok,ok+bad.length)}})}));
+}
+const NAMES=16;
+function itemTable(g){
+  return`<table class="na n"><colgroup><col style="width:28px"><col style="width:66px"><col style="width:104px"><col style="width:44px"><col style="width:52px"><col></colgroup>
+  <thead><tr><th>번호</th><th>유형</th><th>1차 정답률</th><th class="r"></th><th class="r">맞음</th><th style="padding-left:12px">틀린 학생</th></tr></thead><tbody>${items(g).map((s,k)=>`<tr class="set"><td colspan="6">지문 ${k+1} · ${s.title}</td></tr>${s.q.map(q=>`<tr class="${q.rate<=LOW?'low':''}"><td class="q">${q.no}</td><td>${q.type}</td><td><span class="g"><i style="width:${q.rate}%"></i></span></td><td class="r p">${q.rate}%</td><td class="r">${q.ok} / ${q.of}</td>
+  <td class="who" style="padding-left:12px">${q.bad.length||q.wait?'':'<small>없음</small>'}${q.bad.slice(0,NAMES).map(x=>`<span>${x}</span>`).join('')}${q.bad.length>NAMES?`<span>외 ${q.bad.length-NAMES}명</span>`:''}${q.wait?`<span class="st wait" style="font-size:10.7px;padding:0 5px">판정 대기 ${q.wait}</span>`:''}</td></tr>`).join('')}`).join('')}</tbody></table>`;
+}
+const half=rows=>`<table class="stu n"><colgroup><col style="width:52px"><col style="width:47px"><col style="width:47px"><col style="width:47px"><col style="width:32px"><col></colgroup><thead><tr><th>학생</th><th>1차</th><th>최고</th><th>최근</th><th>응시</th><th>상태</th></tr></thead><tbody>${rows.map(r=>`<tr${r.out?' class="gone"':''}><td>${r.name}</td><td>${tight(r.first)}</td><td>${tight(r.best)}</td><td><b>${tight(r.last)}</b></td><td>${r.n}번</td><td>${state(r,1)}</td></tr>`).join('')}</tbody></table>`;
+function students(g){
+  const s=sum(g),k=Math.ceil(g.rows.length/2);
+  return`<div><h4>학생별 점수 <small>제출 ${s.done} / ${s.live}명 · 평균 ${s.last}점${s.soft?'(잠정 포함)':''} · 판정 대기 ${s.wait}</small></h4><div class="duo">${half(g.rows.slice(0,k))}${half(g.rows.slice(k))}</div></div>`;
+}
+const NRULE=`정답률 = 1차에서 맞은 학생 ÷ 판정이 끝난 답 · 빈 막대 = ${LOW}% 이하 · 평균 = 제출한 학생의 최근 점수, 뺀 학생은 세지 않음 · 괄호 = 잠정(판정 대기 문항이 남아 점수가 오를 수 있음)`;
+const na=(g,p,n,{first=true,second=true,more=''}={})=>`<article class="a4" style="gap:12px">${head(g,'지문 과제 문항별 결과',more)}${first?itemTable(g):''}${second?students(g):''}${foot(NRULE,p,n)}</article>`;
+
+/* ── 다. 듣기 검사표와 같은 틀 — 31칸, 칸에는 그날 낸 점수 ── */
+const DAYS=Array.from({length:31},(_,i)=>i+1),WD='일월화수목금토',wd=d=>WD[(d+1)%7];
+const mark=t=>`<span class="v${t.score<TASK.pass?' low-n':''}${t.wait?' soft':''}">${tight(t)}</span>`;
+function da(groups,p,n,all=groups){
+  const day=(d,h)=>`${h&&d>=TASK.from&&d<=TASK.to?'hw':[0,6].includes((d+1)%7)?'we':''}${d===TASK.to?' due':''}`;
+  const cell=(r,d)=>{const t=r.at.filter(x=>x.day===d).at(-1);if(t)return mark(t);if(r.open===d)return'<span class="ing">중</span>';return!r.n&&!r.out&&d===TASK.to?'<span class="x">X</span>':''};
+  return`<article class="a4 land"><h3>${all.map(g=>g.title).join(' · ')} · 12월 지문 과제 검사표${p>1?' (이어서)':''}</h3>
+  <p class="sub">${TASK.title} · 기간 ${PERIOD} · 목표 ${TASK.pass}점 · 응시 3번까지</p>
+  <table class="da"><colgroup><col style="width:64px">${'<col>'.repeat(31)}<col style="width:38px"><col style="width:38px"><col style="width:42px"><col style="width:34px"><col style="width:112px"></colgroup>
+  <thead><tr><th class="nm">학생</th>${DAYS.map(d=>`<th class="${day(d,1)}"><b>${d}</b>${wd(d)}</th>`).join('')}<th class="m m1">1차</th><th class="m">최고</th><th class="m">최근</th><th class="m">응시</th><th class="state">상태</th></tr></thead>
+  <tbody>${groups.map(g=>{const s=sum(g);return`<tr class="grp"><th colspan="37">${g.title} · ${people(g)}</th></tr>${g.rows.map(r=>`<tr${r.out?' class="gone"':''}><th class="nm">${r.name}</th>${DAYS.map(d=>`<td class="${day(d)}">${cell(r,d)}</td>`).join('')}<td class="m m1">${tight(r.first)}</td><td class="m">${tight(r.best)}</td><td class="m last">${r.last?mark(r.last):'—'}</td><td class="m">${r.n}번</td><td class="state">${state(r,1)}</td></tr>`).join('')}
+  <tr class="sum"><th class="nm">반 · 낸 수</th>${DAYS.map(d=>`<td class="${day(d)}">${g.rows.filter(r=>!r.out).reduce((x,r)=>x+r.at.filter(t=>t.day===d).length,0)||''}</td>`).join('')}<td class="m m1">${s.first}</td><td class="m">${s.best}</td><td class="m">${s.last}</td><td class="m"></td><td class="state">제출 ${s.done} / ${s.live}명</td></tr>`}).join('')}</tbody></table>
+  ${foot('칸의 숫자 = 그날 낸 점수 · 밑줄 = 목표 미달 · 괄호 = 잠정(판정 대기가 남음) · 중 = 푸는 중 · X = 마감까지 안 냄 · 굵은 세로선 = 마감, 그 오른쪽은 늦게 낸 것 · 평균은 제출한 학생만',p,n)}</article>`;
+}
+
+/* ── 라. 한 달 묶음 — ③ 이 위의 과제, 나머지는 정해진 난수로 지어낸다 ── */
+const MONTH=[
+  {no:'①',title:'12월 1주차 지문 과제 — 별을 세는 사람들',from:1,to:6,n:12,pass:70},
+  {no:'②',title:'12월 2주차 지문 과제 — 종이의 여행 · 바다 밑의 우체국',from:7,to:13,n:15,pass:70},
+  {no:'③',title:TASK.title,from:14,to:20,n:18,pass:70,now:1},
+  {no:'④',title:'기말 어법 모음 — 모든 문항을 다시 푸는 과제',from:7,to:20,n:20,pass:80,full:1},
+  {no:'⑤',title:'12월 4주차 지문 과제 — 눈 오는 날의 규칙',from:21,to:27,n:12,pass:70,live:1}];
+const dates=t=>`12-${String(t.from).padStart(2,'0')} ~ 12-${String(t.to).padStart(2,'0')}`;
+let seed=20261223;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+for(const g of[a,b])for(const r of g.rows){
+  const skill=(r.last?.score??48)/100;
+  r.month=MONTH.map(t=>{
+    if(t.now)return r;
+    if(r.out)return t.live?null:{at:[{score:pct(6,t.n),wait:0}],n:1,...pack([{score:pct(6,t.n),wait:0}])};
+    if(rnd()<(t.live?.55:.07))return{at:[],n:0,first:null,best:null,last:null,wait:0,state:'미제출'};
+    let k=Math.max(3,Math.min(t.n,Math.round(t.n*(skill-.12+rnd()*.24))));const at=[{score:pct(k,t.n),wait:0}];
+    while(at.length<3&&at.at(-1).score<t.pass&&rnd()<.75){k=t.full&&rnd()<.3?Math.max(2,k-2):Math.min(t.n,k+1+Math.ceil((t.n-k)*(.25+rnd()*.4)));at.push({score:pct(k,t.n),wait:0})}
+    if(t.live&&rnd()<.4)at.at(-1).wait=1;
+    return{at,n:at.length,...pack(at)};
+  });
+}
+/* 모든 문항을 다시 푸는 과제에서는 최근이 최고보다 낮을 수 있다 — 그 경우를 한 명씩 */
+for(const[g,name]of[[a,'문가온'],[b,'오늘찬']]){const at=[{score:65,wait:0},{score:55,wait:0}];g.rows.find(r=>r.name===name).month[3]={at,n:2,...pack(at)}}
+function pack(at){return{first:at[0],best:[...at].sort((x,y)=>y.score-x.score)[0],last:at.at(-1),wait:at.at(-1).wait}}
+function cellOf(r,t){
+  if(!r)return'<small>대상 아님</small>';
+  if(t.now&&r.out)return`<span class="sc">${r.last.score}</span><small>뺌</small>`;
+  if(!r.last)return r.n?'<span class="st ing">푸는 중</span>':`<span class="st ${t.live?'ing':'none'}">미제출</span>`;
+  const low=r.last.score<t.pass?' low-n':'',more=r.best.score!==r.last.score?`<small class="in">최고 ${r.best.score}</small>`:r.wait?`<small class="in">대기 ${r.wait}</small>`:'';
+  return`<span class="sc${low}">${r.wait?`(${r.last.score})`:r.last.score}</span>${more}<small>${r.open?'다시 푸는 중':r.n>1?`1차 ${r.first.score} · ${r.n}번`:'1번'}</small>`;
+}
+function flow(r){
+  const X=i=>11+i*20.5,Y=v=>28-v*.23,p=r.month.map((m,i)=>m?.last?[X(i),Y(m.last.score),m.last.score>=MONTH[i].pass]:null),q=p.filter(Boolean);
+  return`<svg width="104" height="33" viewBox="0 0 104 33" aria-hidden="true">${MONTH.map((t,i)=>`<path d="M${X(i)-7} ${Y(t.pass)}h14" stroke="#f43f5e" stroke-dasharray="3 2"/>`).join('')}<path d="M${q.map(d=>d[0]+' '+d[1]).join('L')||'0 0'}" fill="none" stroke="#8f8f8f"/>${q.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="3.4" fill="${d[2]?'#1a1a1a':'#fff'}" stroke="#1a1a1a" stroke-width="1.3"/>`).join('')}</svg>`;
+}
+const taskSum=(g,i)=>{const live=g.rows.map(r=>r.month[i]).filter((m,k)=>m&&!g.rows[k].out),done=live.filter(m=>m.last);return{live:live.length,done:done.length,avg:mean(done.map(m=>m.last.score)),wait:live.reduce((x,m)=>x+m.wait,0),soft:done.some(m=>m.wait)}};
+function ra(g,p,n,{rows=g.rows,more='',end=true}={}){
+  return`<article class="a4"><div class="ah"><div class="k"><span>${ACADEMY}</span><span>지문 과제 한 달 결과</span></div><h3>${g.title} · 12월 지문 과제${more?` <small>${more}</small>`:''}</h3>
+  <div class="meta"><span><b>기간</b>2026-12-01 ~ 12-31</span><span><b>과제</b>${MONTH.length}개</span><span><b>대상</b>${people(g)}</span></div></div>
+  <div><table class="ra"><colgroup><col style="width:62px">${'<col>'.repeat(5)}<col style="width:110px"><col style="width:40px"><col style="width:40px"></colgroup>
+  <thead><tr><th>학생</th>${MONTH.map(t=>`<th><b>${t.no}</b>${dates(t).replaceAll('12-','12.').replace(' ~ 12.',' ~ ')}<br>목표 ${t.pass}</th>`).join('')}<th>최근 점수의 흐름</th><th>제출</th><th>도달</th></tr></thead>
+  <tbody>${rows.map(r=>{const has=r.month.filter(Boolean).length,done=r.month.filter(m=>m?.last).length,reach=r.month.filter((m,i)=>m?.last&&m.last.score>=MONTH[i].pass).length;
+    return`<tr${r.out?' class="gone"':''}><td>${r.name}</td>${r.month.map((m,i)=>`<td>${cellOf(m,MONTH[i])}</td>`).join('')}<td>${flow(r)}</td><td class="n">${done}/${has}</td><td class="n">${reach}/${has}</td></tr>`}).join('')}
+  ${end?`<tr class="sum"><td>반 평균</td>${MONTH.map((t,i)=>`<td>${taskSum(g,i).avg}</td>`).join('')}<td></td><td></td><td></td></tr>`:''}</tbody></table>
+  <p class="key">큰 숫자 = 최근 점수 · 밑줄 = 목표 미달 · 괄호 = 잠정 · 최고 = 최근보다 높을 때만 적음 · 테두리 없는 미제출 = 아직 마감 전<br>흐름: ● 목표 도달, ○ 목표 미달, 짧은 점선 = 그 과제의 목표</p></div>
+  ${end?`<div><h4>이 달의 과제</h4><table class="ls n"><colgroup><col style="width:26px"><col><col style="width:92px"><col style="width:44px"><col style="width:62px"><col style="width:88px"><col style="width:58px"></colgroup><thead><tr><th></th><th>과제</th><th>기간</th><th class="r">문항</th><th class="r">제출</th><th class="r">평균</th><th class="r">판정 대기</th></tr></thead><tbody>${MONTH.map((t,i)=>{const s=taskSum(g,i);return`<tr><td>${t.no}</td><td>${t.title}</td><td>${dates(t)}</td><td class="r">${t.n}</td><td class="r">${s.done} / ${s.live}명</td><td class="r">${s.soft?'<small>잠정</small> ':''}${s.avg}점</td><td class="r">${s.wait}</td></tr>`}).join('')}</tbody></table></div>`:''}
+  ${foot('평균 = 제출한 학생의 최근 점수, 뺀 학생은 세지 않음',p,n)}</article>`;
+}
+
+/* ── 붙이기 ── */
+const GA=23,RA=22;
+const cut=(g,k)=>({rows:g.rows.slice(k),more:'(이어서)'});
+const sheet=(cap,note,html)=>`<section class="sheet"><header><span><b>${cap}</b> ${note}</span><button type="button">크게 보기</button></header>${html}</section>`;
+const opt=(id,name,one,size,main,side,row)=>`<section class="opt" id="${id}"><h2>${name}</h2><p>${one}</p><p class="size">${size}</p><div class="pages">${main}<div class="side mini${row?' row':''}">${side}</div></div></section>`;
+document.getElementById('root').innerHTML=
+  opt('ga','가. 학생 줄<em>추천</em>','학생 한 명이 한 줄입니다. 1차에서 최근까지 얼마나 올랐고 목표선을 넘었는지가 점 두 개로 보이고, 줄 끝에 상태가 섭니다.','세로 A4 · 반마다 한 장 · 반 이름 18pt, 표 10pt, 최근 점수 11pt, 작은 글 8pt · 20명까지 한 장',
+    sheet('첫째 반','14명 · 실제 크기',ga(a,1,2)),sheet('둘째 반','반마다 새 장',ga(b,2,2))+sheet('한 반이 28명이면','둘째 쪽 — 머리와 표 머리를 다시 싣는다',ga(both,2,2,{...cut(both,GA),nums:false})))
+ +opt('na','나. 문항 줄','문항 하나가 한 줄입니다. 1차 정답률이 낮은 문항은 빈 막대로 도드라지고, 옆에 틀린 학생 이름이 있습니다. 학생별 점수는 아래에 작게 둡니다.','세로 A4 · 반마다 한 장 · 반 이름 18pt, 문항 표 9.5pt, 학생 이름과 학생 표 9pt, 작은 글 8pt · 18문항에 18명 안팎까지 한 장',
+    sheet('첫째 반','14명 · 실제 크기',na(a,1,2)),sheet('둘째 반','반마다 새 장',na(b,2,2))+sheet('한 반이 28명이면','둘째 쪽 — 문항이 첫 쪽을 채우고 학생 표가 넘어간다',na(both,2,2,{first:false,more:'(이어서)'})))
+ +opt('da','다. 검사표 틀','듣기 검사표와 같은 31칸 가로 틀입니다. ○ 대신 그날 낸 점수를 칸에 바로 적어, 언제 냈고 다시 풀어 얼마나 올랐는지가 왼쪽에서 오른쪽으로 읽힙니다.','가로 A4 · 두 반을 한 장에 · 제목 12pt, 표 7.9pt, 날짜 7.1 ~ 7.9pt(지금 듣기 검사표 인쇄와 같은 크기) · 두 반 30명까지 한 장, 달을 넘는 과제는 달마다 한 장',
+    sheet('두 반','28명 · 실제 크기',da([a,b],1,1)),sheet('세 반에 냈다면','둘째 쪽 — 반을 가르지 않고 넘기며, 날짜 머리를 다시 싣는다',da([c],2,2,[a,b,c])),1)
+ +opt('ra','라. 한 달 묶음','과제 하나가 한 열입니다. 한 학생의 한 달 점수가 한 줄에 서고, 오르내림이 점으로 이어집니다. 긴 과제 이름은 번호로 줄이고 아래 목록에 온전히 적습니다.','세로 A4 · 반마다 한 장 · 반 이름 18pt, 점수 11pt, 과제 번호 14pt, 작은 글 8pt · 16명까지 한 장, 과제 다섯까지',
+    sheet('첫째 반','14명 · 실제 크기',ra(a,1,2)),sheet('둘째 반','반마다 새 장',ra(b,2,2))+sheet('한 반이 28명이면','둘째 쪽 — 과제 목록은 마지막 쪽에만',ra(both,2,2,cut(both,RA))));
+
+const big=document.getElementById('big');
+document.querySelectorAll('.sheet button').forEach(x=>x.addEventListener('click',()=>{big.lastElementChild.replaceChildren(x.closest('.sheet').querySelector('.a4').cloneNode(true));big.showModal()}));
+document.getElementById('gray').addEventListener('change',e=>document.body.classList.toggle('gray',e.target.checked));
+/* 재는 스크립트가 쓴다 — 화면에 안 보인 첫 쪽과 한 장에 드는 명수를 확인 */
+window.WIRE={a,b,c,both,sum,items,ga,na,da,ra,GA,RA};
+}
+</script>
+</body>
+</html>

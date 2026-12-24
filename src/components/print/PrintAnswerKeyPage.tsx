@@ -2,6 +2,7 @@ import { MathText } from "@/components/math/MathText";
 import { A4Page } from "@/components/print/A4Page";
 import type { TestPrintProblem } from "@/components/print/types";
 import { formatShortProblemCode } from "@/contracts/problemCode.contract";
+import { quickAnswerSpan } from "@/lib/printOverflow";
 import { solutionForDisplay } from "@/lib/solutionSteps";
 
 import styles from "./TestPrint.module.css";
@@ -53,6 +54,9 @@ export function PrintAnswerKeyPage({
                   className={styles.quickAnswerCell}
                   data-testid={`quick-answer-${index + 1}`}
                   key={problem.id}
+                  style={{
+                    gridColumn: `span ${quickAnswerSpan(problem.answer)}`,
+                  }}
                 >
                   <strong>문 {numberOf?.(problem) ?? index + 1}</strong>
                   <MathText as="span" text={problem.answer} />

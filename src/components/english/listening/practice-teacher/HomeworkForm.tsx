@@ -30,7 +30,7 @@ import {
   nextMonday,
   planPreview,
   roundLabel,
-  typeLabel,
+  typesLabel,
   weekdayChar,
   weekdaysLabel,
 } from "./model";
@@ -81,7 +81,7 @@ import {
   type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 /**
  * 폼을 채워 여는 값 — 회차 통째(듣기 문항 «묶음»의 «과제에 쓰기») 또는 직접 담은 문항. `items` 는 `englishPickedItemsSchema` 를 지난
@@ -362,7 +362,7 @@ export function HomeworkForm({
   const what =
     range.scope === "round"
       ? `${gradeHead}${roundLabel(year, round)}부터`
-      : `${gradeHead}${typeLabel(range.type)}만`;
+      : `${gradeHead}${typesLabel({ type: range.types[0]!, types: [...range.types] })}만`;
   const next =
     range.scope === "round" ? afterText(range.after, grade, kind) : null;
 

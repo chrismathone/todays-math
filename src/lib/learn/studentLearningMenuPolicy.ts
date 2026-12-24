@@ -16,7 +16,10 @@ export function studentOptionalMenuForPath(
     return "textbook";
   if (
     under("/learn/english-listening") ||
-    under("/api/english/learn/listening")
+    under("/api/english/learn/listening") ||
+    // 지문 과제(2026-12-23) — 학생 메뉴 값은 그대로 `english-listening` 이다(저장 꼴이 엄격해 새 값은 옛 배포판이 못 읽는다)
+    under("/learn/english-reading") ||
+    under("/api/english/learn/reading")
   )
     return "english-listening";
   return null;
