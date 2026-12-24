@@ -7,6 +7,7 @@
  * 공개한 뒤에는 새 유형을 끝에만 더한다.
  */
 import type { HighLessonSpecs } from "../../spec";
+import { absIntervalSubset } from "./abs-interval-subset";
 import { atLeastOneExplain } from "./at-least-one-explain";
 import { closureSubsetsCount } from "./closure-subsets-count";
 import { containsOneOrTwo } from "./contains-one-or-two";
@@ -22,13 +23,16 @@ import { intervalSubsetCases } from "./interval-subset-cases";
 import { minMaxSubsets } from "./min-max-subsets";
 import { nestedPairsCount } from "./nested-pairs-count";
 import { properSubsetLetters } from "./proper-subset-letters";
+import { rootsInIntervalSubset } from "./roots-in-interval-subset";
 import { rootsSubsetOfPair } from "./roots-subset-of-pair";
 import { sandwichCount } from "./sandwich-count";
 import { sandwichWithSize } from "./sandwich-with-size";
 import { subsetLetter } from "./subset-letter";
 import { subsetsEvenSum } from "./subsets-even-sum";
 import { subsetsOfSize } from "./subsets-of-size";
+import { subsetsSumMod } from "./subsets-sum-mod";
 import { sumOfSubsetSums } from "./sum-of-subset-sums";
+import { twoSidedInterval } from "./two-sided-interval";
 import { vennNested } from "./venn-nested";
 
 export const lesson: HighLessonSpecs = {
@@ -59,5 +63,9 @@ export const lesson: HighLessonSpecs = {
     closureSubsetsCount,
     nestedPairsCount,
     subsetsEvenSum,
+    subsetsSumMod,
+    rootsInIntervalSubset,
+    absIntervalSubset,
+    twoSidedInterval,
   ],
 };
