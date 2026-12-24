@@ -119,6 +119,7 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "POST /api/english/learn/reading/tasks/{id}/submit",
       "POST /api/english/learn/reading/tasks/{id}/review",
       // 주간 오답(2026-12-24) — 정답을 연 과제에서 틀린 문항을 다시 풀고 채점받는다. 과제의 점수는 바뀌지 않는다
+      "GET /api/english/learn/reading/analysis",
       "GET /api/english/learn/reading/weekly",
       "POST /api/english/learn/reading/weekly/answers",
       "GET|HEAD /learn/math-explorers",

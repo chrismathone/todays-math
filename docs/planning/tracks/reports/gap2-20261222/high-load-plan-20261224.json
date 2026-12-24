@@ -1,0 +1,13 @@
+{
+  "label": "gap3-high-20261224",
+  "seedBase": 20261224,
+  "targets": [
+    {
+      "engine": "high-gap",
+      "grade": "대수",
+      "unitSection": "지수방정식",
+      "typeKeys": ["high-gap-20261222|지수방정식|AL-101"],
+      "variants": 10
+    }
+  ]
+}

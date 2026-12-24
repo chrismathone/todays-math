@@ -270,6 +270,7 @@ describe("과제 내기", () => {
       "/api/english/reading/sets",
       "/api/english/reading/suggestion-switch",
       "/api/english/reading/tasks",
+      "/api/english/student-menus",
     ]);
   });
 

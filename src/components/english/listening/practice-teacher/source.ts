@@ -49,6 +49,10 @@ import {
   practicePreviewPaths,
   type PracticeBodyStore,
 } from "@/lib/english/listening/practice/mediaPaths";
+import {
+  httpStudentMenus,
+  type StudentMenuSource,
+} from "../../student-menu/source";
 
 /** 다시 듣기에서 다음 문장으로 넘어가는 법 — 숙제(시험)를 만들 때 고르는 옵션(계약 5차 · 세트 칸이 아니다) */
 export type RelistenAdvance = PracticeRelistenAdvance;
@@ -279,6 +283,8 @@ export interface SetBody {
 }
 
 export interface TeacherPracticeSource {
+  /** 학생의 영어 메뉴가 열려 있나 — 과제 내기 폼의 안내. 없으면 안내하지 않는다 */
+  studentMenus?: StudentMenuSource;
   /** 학원 날짜(KST) 오늘 */
   today(): string;
   classes(signal?: AbortSignal): Promise<ClassOption[]>;
@@ -429,6 +435,7 @@ export function kstToday(now = new Date()): string {
 export function createHttpTeacherSource(): TeacherPracticeSource {
   const api = PRACTICE_TEACHER_API;
   const source: TeacherPracticeSource = {
+    studentMenus: httpStudentMenus,
     today: () => kstToday(),
     classes: async (signal) => {
       const response = await request<{ data: ClassOption[] }>(

@@ -144,22 +144,31 @@ export async function survey(tx: Tx, b: Batch, lock = true): Promise<Seen[]> {
 /**
  * 교체 대상 행을 일반 `write` · `release` 로 열지 않는다. 짝이 되는 옛 행(`olds`)이 아직 승인돼 있으면 멈춘다 —
  * 새 행을 열면 옛 행과 함께 출제된다. 교체는 `swap-*` 로 한다.
+ * 옛 행이 이미 출제되지 않으면(교체가 거두었거나 사람이 뺐다) 교체 원장(`--swap-out`)을 받아야 지나간다 — 원장 없이는
+ * 사람이 뺀 옛 행의 새 행(`held`)을 가를 수 없어, 열면 사람의 결정을 덮는다. `recorded` 가 없으면 원장을 받지 않은 것이다.
  */
 export async function assertNotReplacing(
   tx: Read,
   key: string,
   olds: readonly string[],
-  /** 교체 원장(`swap.ndjson`)에 줄이 있는 옛 행. 잠긴 채 승인으로 남은 옛 행을 «교체가 다룬 행»으로 본다. */
-  recorded: ReadonlySet<string> = new Set(),
+  /** 교체 원장(`swap.ndjson`)에 줄이 있는 옛 행. 없으면(`undefined`) 원장을 받지 않았다. */
+  recorded?: ReadonlySet<string>,
 ) {
   if (!olds.length) return;
-  const [n] = await tx.$queryRaw<{ live: number; locked: string[] }[]>(Prisma.sql`
-    SELECT count(*) FILTER (WHERE direct_use_allowed)::int AS live,
-      coalesce(array_agg(external_id) FILTER (WHERE NOT direct_use_allowed), '{}') AS locked
+  const [n] = await tx.$queryRaw<{ live: number; locked: string[]; closed: string[] }[]>(Prisma.sql`
+    SELECT count(*) FILTER (WHERE review_status = 'approved' AND direct_use_allowed)::int AS live,
+      coalesce(array_agg(external_id) FILTER (WHERE review_status = 'approved' AND NOT direct_use_allowed), '{}') AS locked,
+      coalesce(array_agg(external_id) FILTER (WHERE review_status <> 'approved'), '{}') AS closed
     FROM public.problem
-    WHERE external_id = ANY(${olds}::text[]) AND review_status = 'approved'`);
+    WHERE external_id = ANY(${olds}::text[])`);
   if (n?.live)
     stop(`${key}: 고쳐 바꾼 문항의 옛 행 ${n.live}개가 아직 출제 중이다 — swap 명령으로 바꾼다`);
+  if (!recorded) {
+    const done = [...(n?.locked ?? []), ...(n?.closed ?? [])];
+    if (done.length)
+      stop(`${key}: 교체가 다룬 문항이다(옛 행 ${done.length}개가 출제되지 않는다) — 교체 원장 폴더(--swap-out)를 준다`);
+    return;
+  }
   // 잠긴 옛 행은 출제되지 않는다. 교체가 그 행을 보고 적었으면 지나가고, 기록이 없으면 사람이 무엇을 할지 모르므로 멈춘다.
   const unknown = (n?.locked ?? []).filter((id) => !recorded.has(id));
   if (unknown.length)
@@ -236,8 +245,8 @@ export async function writeBatch(
   retired: Retired = NONE,
   /** 이 묶음의 새 행과 짝인 옛 행(`swap.ts`). 하나라도 아직 승인돼 있으면 멈춘다. */
   replacing: readonly string[] = [],
-  /** 교체 원장에 줄이 있는 옛 행(`assertNotReplacing`) */
-  recorded: ReadonlySet<string> = new Set(),
+  /** 교체 원장에 줄이 있는 옛 행(`assertNotReplacing`). 없으면 원장을 받지 않았다. */
+  recorded?: ReadonlySet<string>,
 ) {
   if (items.length !== b.rows.length) stop(`${b.key}: 문항 수가 다르다`);
   const { created, existing } = await storePendingAdoption(
@@ -277,7 +286,7 @@ export async function releaseBatch(
   approvalTable?: boolean,
   retired: Retired = NONE,
   replacing: readonly string[] = [],
-  recorded: ReadonlySet<string> = new Set(),
+  recorded?: ReadonlySet<string>,
 ) {
   return host.$transaction(
     (tx) => releaseIn(tx, m, b, { approvalTable, retired, replacing, recorded }),

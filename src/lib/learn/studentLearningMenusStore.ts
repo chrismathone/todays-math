@@ -9,9 +9,27 @@ import {
   type StudentOptionalMenu,
 } from "@/contracts/studentLearningMenus.contract";
 
+const KEY_PREFIX = "student.learning-menus.";
+
 /** One existing setting row per student; this does not change the SRS payload or database schema. */
 export function studentLearningMenusKey(studentId: string): string {
-  return `student.learning-menus.${uuidSchema.parse(studentId)}`;
+  return `${KEY_PREFIX}${uuidSchema.parse(studentId)}`;
+}
+
+/** 이 메뉴가 열린 학생 전부 — 볼 수 있는 학생으로 거르는 일은 부르는 쪽이 한다 */
+export async function readStudentIdsWithMenu(
+  menu: StudentOptionalMenu,
+): Promise<string[]> {
+  const rows = await db.appSetting.findMany({
+    where: { key: { startsWith: KEY_PREFIX } },
+    select: { key: true, value: true },
+  });
+  return rows.flatMap(({ key, value }) => {
+    const parsed = storedStudentLearningMenusSchema.safeParse(value);
+    return parsed.success && parsed.data.enabled.includes(menu)
+      ? [key.slice(KEY_PREFIX.length)]
+      : [];
+  });
 }
 
 export async function readStudentLearningMenus(

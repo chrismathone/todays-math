@@ -4,6 +4,7 @@
  *
  * 🔴 학생 화면은 영어 모듈과 교사 계약을 부르지 않는다(영어 울타리). 여기서 아는 꼴은 학생 계약 하나다.
  */
+import type { EnglishReadingAnalysis } from "@/contracts/englishReadingAnalysis.contract";
 import type {
   EnglishReadingStudentTask,
   EnglishReadingStudentView,
@@ -64,6 +65,15 @@ export interface ReadingWeeklySource {
     input: EnglishReadingWeeklyAnswers,
   ): Promise<EnglishReadingWeeklyResult>;
 }
+
+/** «내 학습»의 셈 — 풀이 화면은 부르지 않는다 */
+export interface ReadingAnalysisSource {
+  analysis(): Promise<EnglishReadingAnalysis>;
+}
+
+/** 네 주의 오답 가운데 아직 다시 맞히지 못한 문항 수 */
+export const readingWrongLeft = (view: EnglishReadingWeeklyView) =>
+  view.weeks.reduce((sum, week) => sum + week.count - week.solvedLater, 0);
 
 export class ReadingSourceError extends Error {
   constructor(

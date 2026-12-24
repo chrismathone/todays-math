@@ -1,7 +1,7 @@
 # 공통수학1 공개 문항 고침 · 한 문항씩 바꾸는 도구 (2026-12-24)
 
 가지 `chrismathone/bank-high-common1-pubfix-20261224`. 🔴 운영 DB 에는 아무것도 쓰지 않았다(읽기도 안 했다). main 에도 올리지 않았다.
-origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병합한 뒤의 값이다.
+origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개 · 마지막 병합은 `a1c286c85`)을 병합한 뒤의 값이다.
 
 바꾼 문항의 앞뒤 글:
 
@@ -21,7 +21,7 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병�
 | 새 행 / 옛 행 | 143 / 143 — 옛 행과 새 행은 유형 · 씨앗(자리)으로 하나씩 짝을 이룬다 |
 | 엔진 목록(`highItemEntries.json`) | 7,343행 = 7,200 + 옛 행 143 · 1,478무리 |
 | 얼린 유형(`published.json`) | 1,440 = `3f0406…` 의 870 + `a75dd82…` 에 새로 든 480 + `4594f7fd…` 에 새로 든 90(`pin.ts --add`) |
-| `OPEN_MANIFESTS` | 옛 지문 여섯(`a63421…` · `761ace…` · `b24267…` · `3f0406…` · `a75dd82…` · `4594f7fd…`) 그대로 + 새 지문 `4b3f061…`. 공개하지 않은 `dde607…` 은 빼고 보관 폴더에서도 지웠다 |
+| `OPEN_MANIFESTS` | 옛 지문 여섯(`a63421…` · `761ace…` · `b24267…` · `3f0406…` · `a75dd82…` · `4594f7fd…`) 그대로 + 새 지문 `4b3f061…` + main 의 다른 다섯 과목 보강 지문 `cd4c4415…`(main `a1c286c85` 병합 · 그 명부는 제 폴더 `high-gap-open/` 에만 있다). 공개하지 않은 `dde607…` 은 빼고 보관 폴더에서도 지웠다 |
 | 묶음별 바꾼 수 | HC10101 단답 1 · 서술 3 / HC10102 객관 3 / HC10103 서술 1 / HC10105 객관 15 · 서술 42 / HC10106 객관 21 · 서술 35 / HC10111 서술 1 / HC10201 서술 10 / HC10203 서술 1 / HC10204 단답 1 / HC10206 객관 4 · 서술 5 |
 
 141 에서 143 이 된 까닭: 공개 문항 전수(6,750)에서 분모가 1인 분수를 찾아 둘을 더 고쳤다(§2.3).
@@ -207,50 +207,71 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병�
 
 남은 것(사실): 옛 행에 붙은 문제 신고는 새 행으로 옮기지 않는다. `swap-revert` 는 한 거래에 약 140번 묻는다(왕복이 0.4초를 넘으면 60초 상한에 닿는다 — 묶음을 `--batches` 로 나누어 되돌릴 수 있다).
 
+### 3.5 교체 도구 셋째 검토(9db6ec899)의 반영
+
+막는 흠 하나 — 되돌리기가 원장을 적은 뒤 끊기면(시간 초과 · 접속 끊김 · 커밋 실패) 다시 돌릴 때 도구가 «사람이 뺀 옛 행 143개» 로 읽고 `--keep-out 143` 을 권해, 따르면 143문항이 옛 것 · 새 것 모두 빠졌다 — 를 시험으로 세워 고치기 전 코드에서 빨간 것을 본 뒤 고쳤다. 상태는 원장의 마지막 줄 하나로 정하지 않는다.
+
+| 검토 | 한 것 |
+|---|---|
+| 1. 원장 · DB 의 어긋남 | 원장의 줄은 거래마다 **작업 번호**(`op`)를 갖고, 거래가 끝난 뒤 «끝남»(`finished`) 줄을 적는다. 읽을 때(`settle`) 끝남이 없는 작업은 DB 와 견준다 — 줄대로인 것이 전부면 끝난 것, 하나도 없으면 되돌아간 것(줄을 버린다), 섞였으면 «끝났는지 모르는 작업» 으로 아무것도 바꾸지 않고 멈춘다(swap-check 로 보고 사람이 정한다). 정한 것은 바꾸는 명령이 원장에 적는다(«끝남» 줄의 `settle:끝남` · `settle:되돌아감`) — 적지 않으면 DB 가 뒤에 바뀌어 같은 작업이 다음에 «섞임» 으로 읽혔다(시험 (4) 가 처음에 이것으로 울었다) |
+| 1. 되돌리기의 갈래 | DB 의 두 행을 먼저 본다(`backKind`). 이 도구가 거둔 기록(`withdrawn`)이 있고 반려 그대로인 옛 행은 **짝인 새 행이 아직 출제 중이면**(되돌리기가 끝나지 않았다) 원장의 뒤 줄과 상관없이 다시 연다. «사람이 뺐다» 는 근거가 있을 때만이다: 바꾸기 전부터 빠져 있었다(`out`), 거둔 뒤 잠그거나 검수 대기로 돌렸다, 되돌린 뒤(새 행이 닫힌 뒤) 반려했다 |
+| 1. `--keep-out` | 되돌린 뒤 옛 것과 새 것이 **모두 나오지 않게 되는 문항** 수를 실행 전에 알리고(«되돌리면 옛 것과 새 것이 모두 나오지 않게 되는 문항 N개 …»), 그 수가 `--keep-out` 과 다르면 멈춘다. 그 수는 사람이 뺀 근거가 있는 행만 센다 |
+| 1. swap-check | 원장이 무엇이라 하든 **둘 다 나오지 않는 문항**(`dead`)의 수와 외부 ID 를 늘 보인다. 그 가운데 사람이 뺀 근거가 있는 것(`keptOut`)과 없는 것(`bothDead`)을 따로 센다. `bothDead` · `unsettled` 가 있으면 종료 코드 1 |
+| 2. 새 행이 반려된 짝 | 바꾸기는 DB 를 먼저 본다(`classify`). 둘 다 출제되지 않는데 새 행이 반려 · 잠금이거나, 같은 실행에 다른 폴더로 바꾼 짝(`elsewhere`)이 있는데 원장에 줄이 없으면 `stuck` — 아무것도 적지 않고 멈춘다(«가를 수 없다» · 처음 폴더로 다시 · swap-check). «처음부터 빠져 있던 옛 행» 은 `swap-write` 가 넣을 때 `out` · `held` 로 적어 둔다 |
+| 3. 일반 release 와 `held` | `assertNotReplacing` — 교체 원장을 받지 않았는데(`--swap-out` 없음) 짝인 옛 행이 이미 출제되지 않으면(교체가 거두었거나 사람이 뺐다) «교체가 다룬 문항이다 — --swap-out 을 준다» 로 멈춘다 |
+| 4. 끊긴 swap-reset | 1 과 같은 길이다. 끊기면 `pended` 줄은 끝남이 없고 DB 는 반려 그대로라 버려지고, 다시 돌리면 같은 행을 돌린다. 뒤 묶음에서 멈춰도 거래 전체가 되돌아가 같다 |
+| 5. main 병합 | 아래 §1 · 병합 커밋. `OPEN_MANIFESTS` 와 `.gitignore` 는 두 쪽을 모두 남긴다 |
+| 6. 운영 차례 | §4 를 다시 썼다 — 걸음마다 그대로 붙일 명령(셸 변수 없음 · zsh 도 된다) · `<C>` 는 40자 · 2 에 옛 행 `locked` 0 · `changed` 0 · 4 는 사람이 뺀 옛 행 수만큼의 `keptOut` 이면 지나감 · 6 에 새 행의 승인 지문 · 6a 화면에서 새 문항 · 옛 문항 · 8 은 외부 ID 로 겹침 없이 · 되돌리기는 처음부터 `--batches` 로 묶음 하나씩 · 폴더 둘의 경우 · 끊김 뒤에 할 일 |
+| 7. 얼림 시험 | `pin.ts --add` 가 새로 얼릴 유형이 없어도, 보관한 명부를 «유형 0» 으로 얼린 판에 적는다. 다음에 공개 문항을 고칠 때 `run.ts archive` 뒤 `pin.ts --add` 를 늘 돌린다 |
+
+시험(PGlite · 14묶음 · 143문항 전부): **새로** `src/__tests__/api/highItemsSwapInterruptPglite.test.ts` 6개 — 원장을 거래 안에서 적은 뒤 던져 «원장을 적은 뒤 커밋 전에 끊김 · 시간 초과» 를 만든다. (1) 바꾸기가 넷째 묶음에서 끊김 → 다시 돌려 143 (2) «다»: 사람이 새 행 하나를 반려한 뒤 빈 폴더로 바꾸기 → 멈춤 · 아무것도 안 적음 · 어느 원장으로 보든 그 문항이 `dead` (3) «라» · «마»: 되돌리기가 원장을 적은 뒤 끊김 → DB 그대로 → 같은 명령으로 143 · 143 · 0(`--keep-out` 없이) (4) 다시 대기가 끊김 → 다시 돌려 143 (5) «사»: A 로 되돌림 → A 로 다시 대기 → 다른 폴더 C 로 바꿈 → A 로 되돌리기 143 · 143 · 0 (6) 끝남 없는 작업의 일부만 DB 와 같으면 바꾸기 · 되돌리기 모두 멈춤. 모든 걸음 끝에 `silentDead` 하나로 «둘 다 빠진 문항 = 사람이 뺀 것» 을 DB 와 swap-check 둘로 본다. 고치기 전 코드(9db6ec899 의 `swap.ts` · `store.ts`)로 돌리면 6 가운데 5 가 운다(«다» · «라» 가 직접, 뒤는 그 상태를 이어서). 앞 두 시험 파일의 기대값도 새 문구(«모두 나오지 않게 되는 문항» · «교체가 다룬 문항이다»)로 고쳤다.
+
 ## 4. 운영 차례 (총괄이 한다)
 
-```
-T="npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts"
-OLD=4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39   # 운영에 공개된 명부(그때 main 의 명부)
-NEW=4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f
-OUT=<원장 폴더>        # 오래 남는 곳(이 맥의 저장소 밖 · 예: ~/todays-math-swap/20261224). 끝날 때마다 한 벌 더 복사한다
-S="--out $OUT --old-manifest-sha $OLD --expect 143"     # 모든 swap 명령에 같은 폴더(원장 swap.ndjson)
-```
+명령은 걸음마다 **그대로 붙여 넣는다**(zsh 에서도 된다 — 셸 변수에 명령을 담지 않는다). 바꿔 넣을 자리는 셋이다.
 
-원장(`$OUT/swap.ndjson`)은 되돌리기의 근거다. 처음 바꾼 폴더로만 되돌린다 — 다른 폴더로 돌리면 도구가 «이미 바뀜» · «모르는 옛 행» 으로 멈추지만, 원장을 잃으면 되돌리기는 손으로 해야 한다. 5 · 되돌리기 뒤에는 폴더를 다른 디스크에 복사해 둔다.
+- `<운영 .env>` — 운영 접속 파일.
+- `<원장 폴더>` — 오래 남는 곳(저장소 밖 · 예: `~/todays-math-swap/20261224`). **모든 swap 명령에 같은 폴더.** 걸음이 끝날 때마다 다른 디스크에 한 벌 복사한다.
+- `<C>` — 운영에 배포된 main 의 커밋을 **40자 그대로**(`git rev-parse <커밋>` 의 출력). 짧은 커밋을 주면 1a 의 배포 조회가 0건이다.
 
-| 차례 | 명령 | 기대하는 출력 | 멈출 때 |
+옛 명부 `4594f7fd…`(운영에 공개된 판) · 새 명부 `4b3f061c…` · 바꾸는 문항 143. 원장(`<원장 폴더>/swap.ndjson`)이 되돌리기의 근거다. 원장의 줄은 거래마다 작업 번호를 갖고, 거래가 끝나면 «끝남» 줄이 붙는다 — 끊긴 거래의 줄은 다음 명령이 DB 와 견주어 정한다(되돌아갔으면 버린다 · 섞였으면 «끝났는지 모르는 작업» 으로 멈춘다).
+
+| 걸음 | 붙여 넣을 명령 | 기대하는 출력 | 멈출 때 |
 |---|---|---|---|
-| 1. 병합 · 배포 | 이 가지를 main 에 병합해 민다. 배포된 커밋을 `C` 로 적는다 | `git merge-base --is-ancestor $C origin/main` 이 0 · `git show $C:src/lib/problem/engineApprovalManifests.ts` 에 `$NEW` | 둘 중 하나라도 아니면 멈춘다(도구도 멈춘다) |
-| 1a. 배포 상태 | `gh api "repos/{owner}/{repo}/deployments?sha=$C&environment=Production" --jq '.[0].id'` → `gh api "repos/{owner}/{repo}/deployments/<id>/statuses" --jq '.[0].state'` | `success`(Vercel 이 Ready) | `success` 가 아니면 기다린다. 실패면 Vercel 빌드 기록부터 |
-| 2. 보기 | `$T swap-check $S` | 묶음 14 · 새 행 `missing` 143 · 옛 행 `approved` 143(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다) · `bothLive` 0 · `bothDead` 0 · 종료 코드 0. `$T check --out $OUT` 도 겹침 0 · 형식 판 같음 | 옛 행 `approved` 가 143 이 아니면 아래 «옛 행이 다 승인돼 있지 않을 때» |
-| 3. 넣기 | `ALLOW_SHARED_IMPORT=1 $T swap-write $S --manifest-sha $NEW --apply` | 묶음마다 `created` 합 143 · `approved`(승인 표 행) 합 143 | 오류면 같은 명령을 다시(남은 묶음만 넣는다) |
-| 4. 확인 | `$T swap-check $S` | 새 행 `pending` 143 · 승인 표 `{4b3f061…: 143}` · `bothLive` 0 | 다르면 멈춘다 |
-| 4a. 새 행 읽기(원하면) | 문제은행 화면에서 «검수 대기» · 고등 공통수학1 로 걸러 새 외부 ID(items 문서)로 찾는다. 읽기만 하고 승인 단추는 누르지 않는다 | 글이 again2 · items 문서의 «+» 줄과 같다 | 다르면 멈추고 알린다 |
-| 5. 바꾸기 | `ALLOW_SHARED_IMPORT=1 $T swap-cutover $S --manifest-sha $NEW --apply --open-high-common1 --deployed-commit $C` | 묶음마다 `withdrawn` 합 = 143 − (사람이 뺀 옛 행 수) · `held` 빈 목록 · `elsewhere` 0 | «이미 바뀜» 이 나오면 다른 폴더로 돌린 것 — 처음 폴더를 찾는다. `held` 가 있으면 그 새 행은 사람이 읽고 정한다(도구는 열지 않는다). 끊기면 같은 명령을 다시 |
-| 6. 확인 | `$T swap-check $S` | 새 행 `approved` 143 − held · 옛 행 `rejected` = 거둔 수 · `bothLive` 0 · `bothDead` 0 · 종료 코드 0 | 종료 코드 1 이면 멈춘다(`bothLive` 는 함께 출제 · `bothDead` 는 둘 다 빠짐) |
-| 7. 범위 수 | `ENGINE_APPROVAL_TABLE=on ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/db/refresh-bank-scope-counts.ts --apply` (`prisma/drafts/engine-approval-20261223/README.md` 5단계와 같다) | 다시 센 단원 수가 나오고 오류가 없다. `ENGINE_APPROVAL_TABLE` 을 빼면 옛 조건으로 세어 소용이 없다 | 오류면 5분 cron 을 기다렸다가 다시 |
-| 8. 원장 보관 | `$OUT` 을 다른 디스크에 복사 | `swap.ndjson` 의 `withdrawn` 줄 수 = 5의 거둔 수 | — |
+| 1. 병합 · 배포 | 이 가지를 main 에 병합해 민다. `git fetch origin && git rev-parse origin/main` 을 `<C>` 로 적는다 | `git merge-base --is-ancestor <C> origin/main; echo $?` 가 `0`. `git show <C>:src/lib/problem/engineApprovalManifests.ts` 에 **main 의 지문 전부**(`cd4c4415…` 포함)와 새 지문 `4b3f061c…` 가 함께 있다 | 하나라도 없으면 멈춘다(도구도 멈춘다). main 의 지문이 빠졌으면 그 과목 문항이 출제에서 빠진다 |
+| 1a. 배포 상태 | `gh api "repos/{owner}/{repo}/deployments?sha=<C>&environment=Production" --jq '.[0].id'` → `gh api "repos/{owner}/{repo}/deployments/<id>/statuses" --jq '.[0].state'` | `success`(Vercel 이 Ready) | 빈 출력이면 `<C>` 가 40자인지 본다. `success` 가 아니면 기다린다. 실패면 Vercel 빌드 기록부터 |
+| 2. 보기 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` 와 `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts check --out <원장 폴더>` | 묶음 14 · 새 행 `missing` 143 · 옛 행 `approved` 143 · 옛 행 `locked` 0 · `changed` 0(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다) · `bothLive` 0 · `bothDead` 0 · 종료 코드 0. `check` 는 겹침 0 · 형식 판 같음 | 옛 행 `approved` 가 143 이 아니거나 `locked` 가 0 이 아니면 아래 «옛 행이 다 출제 중이 아닐 때». 그 수를 **K** 로 적어 둔다 |
+| 3. 넣기 | `ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-write --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143 --manifest-sha 4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f --apply` | 묶음마다 `created` 합 143 · `approved`(승인 표 행) 합 143 | 오류면 같은 명령을 다시(남은 묶음만 넣는다) |
+| 4. 확인 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` | 새 행 `pending` 143 · 새 행의 승인 표 `{4b3f061c…: 143}` · `bothLive` 0 · `unsettled` 빈 목록 · «모두 출제되지 않는 문항» 줄이 없다(K 가 0 일 때) | K 가 0 이 아니면 `bothDead` 0 · `keptOut` = K 이면 지나간다(넣을 때 «처음부터 빠져 있던 옛 행» 으로 적혔다). 그 밖은 멈춘다 |
+| 4a. 새 행 읽기(원하면) | 문제은행 화면에서 «검수 대기» · 고등 공통수학1 로 걸러 새 외부 ID(items 문서)로 찾는다. 승인 단추는 누르지 않는다 | 글이 again2 · items 문서의 «+» 줄과 같다 | 다르면 멈추고 알린다 |
+| 5. 바꾸기 | `ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-cutover --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143 --manifest-sha 4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f --apply --open-high-common1 --deployed-commit <C>` | 묶음마다 `withdrawn` 합 = 143 − K · `elsewhere` 0 · `held` 는 K 개(사람이 뺀 옛 행의 새 행 — 검수 대기로 남는다) | «이미 바뀜» 이면 다른 폴더다 — 처음 폴더를 찾는다. «가를 수 없다» · «끝났는지 모르는 작업» 이면 아무것도 바뀌지 않았다 — 알린다. 끊기거나 시간 초과면 **같은 명령을 다시** |
+| 6. 확인 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` | 새 행 `approved` 143 − K · 새 행의 승인 표 `{4b3f061c…: 143}` · 옛 행 `rejected` = (143 − K) + 사람이 먼저 반려한 수 · `bothLive` 0 · `bothDead` 0 · `keptOut` = K · `unsettled` 없음 · 종료 코드 0 | 종료 코드 1 이면 멈춘다 — 출력의 «모두 출제되지 않는 문항 N개 …» 줄과 외부 ID 를 그대로 알린다 |
+| 6a. 화면에서 보기 | 출제 화면(문제은행 · 시험지 만들기)에서 고등 공통수학1 · 엔진 문항으로 걸러, items 문서의 **새 외부 ID 하나**가 나오고 그 짝의 **옛 외부 ID** 는 나오지 않는지 본다 | 새 문항이 보이고 옛 문항은 없다 | 새 문항이 안 보이면 7 의 범위 수를 먼저 하고 다시 본다. 그래도 없으면 R 로 되돌린다 |
+| 7. 범위 수 | `ENGINE_APPROVAL_TABLE=on ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/db/refresh-bank-scope-counts.ts --apply` | 다시 센 단원 수가 나오고 오류가 없다(`ENGINE_APPROVAL_TABLE` 을 빼면 옛 조건으로 센다) | 오류면 5분 cron 을 기다렸다가 다시 |
+| 8. 원장 보관 | `<원장 폴더>` 를 다른 디스크에 복사 | `swap.ndjson` 의 `withdrawn` 줄의 **외부 ID 를 겹침 없이 센 수** = 5 의 거둔 수(끊겼다 이어 돌리면 줄이 더 많을 수 있다) | — |
 
-묶음을 나눠 하려면 3 · 5 · 되돌리기에 `--batches HC10105/객관식,…` 를 붙인다(기록의 범위가 그 묶음으로 남는다).
+교체가 끝난 뒤의 일반 `write` · `release` 에는 늘 `--swap-out <원장 폴더>` 를 준다 — 주지 않으면 «교체가 다룬 문항이다» 로 멈춘다(사람이 뺀 옛 행의 새 행을 말없이 열지 않는다).
 
-### 옛 행이 다 승인돼 있지 않을 때(2 에서 `approved` 가 143 이 아니다)
+### 옛 행이 다 출제 중이 아닐 때(2 에서 K > 0)
 
-- 사람이 이미 반려 · 잠근 옛 행이다. 그대로 해도 된다 — 5 에서 그 짝의 새 행은 열리지 않고 검수 대기로 남는다(`held` · 목록). 사람이 새 행을 읽고 승인할지 정한다.
+- 사람이 이미 반려 · 잠근 옛 행이다. 그대로 해도 된다 — 3 이 그 옛 행을 «처음부터 빠져 있던 행»(`out`)으로, 짝인 새 행을 «검수 대기로 둔다»(`held`)로 적고, 5 는 그 새 행을 열지 않는다. 사람이 새 행을 읽고 승인할지 정한다.
 - 지문이 명부와 다른 옛 행이면 도구가 처음부터 멈춘다(`changed`). 손대지 않고 알린다.
 
-### 되돌리기
+### 되돌리기 — 묶음마다 나누어(기본)
 
-| 차례 | 명령 | 기대하는 출력 | 멈출 때 |
+되돌리기는 고른 묶음 전체가 한 거래다. 거래를 짧게 하려고 **묶음 하나씩** `--batches` 로 돌린다. 묶음 열쇠는 14개다:
+`HC10101/단답형 · HC10101/서술형 · HC10102/객관식 · HC10103/서술형 · HC10105/객관식 · HC10105/서술형 · HC10106/객관식 · HC10106/서술형 · HC10111/서술형 · HC10201/서술형 · HC10203/서술형 · HC10204/단답형 · HC10206/객관식 · HC10206/서술형`.
+폴더 둘로 나누어 바꾸었으면, 폴더마다 **그 폴더가 바꾼 묶음만** 그 폴더로 되돌린다(다른 폴더의 묶음은 «모르는 옛 행» 으로 멈춘다).
+
+| 걸음 | 붙여 넣을 명령(묶음마다 `<묶음>` 만 바꾸어 14번) | 기대하는 출력 | 멈출 때 |
 |---|---|---|---|
-| R1. 되돌리기 | `ALLOW_SHARED_IMPORT=1 $T swap-revert $S --manifest-sha $NEW --apply --deployed-commit $C [--keep-out <사람이 뺀 옛 행 수>]` — 처음 바꾼 `$OUT` 으로 | 묶음마다 `closed` 합 = 승인돼 있던 새 행 수(143 − held) · `reopened` 합 = 143 − out · `kept` 합 = out | «모르는 옛 행 N개» 면 다른 폴더다 — 아무것도 안 바뀌었다. «사람이 뺀 옛 행 N개는 다시 열지 않는다» 면 그 목록을 읽고 그대로 둘 때만 `--keep-out N` |
-| R2. 확인 | `$T swap-check $S` | 새 행 `rejected` 143 − held · 옛 행 `approved` 143 − out · `bothLive` 0 · `bothDead` 0 | 종료 코드 1 이면 멈춘다 |
+| R1. 되돌리기 | `ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-revert --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143 --manifest-sha 4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f --apply --deployed-commit <C> --batches <묶음>` | 그 묶음의 `closed` = 승인돼 있던 새 행 수 · `reopened` = 옛 행 수 − 그 묶음의 K · `kept` = 그 묶음의 K | «되돌리면 옛 것과 새 것이 모두 나오지 않게 되는 문항 N개 …» 면 아무것도 바뀌지 않았다. 목록이 2 · 6 에서 적어 둔 사람이 뺀 옛 행과 같을 때만 같은 명령에 `--keep-out N` 을 붙여 다시. «모르는 옛 행» 이면 다른 폴더다. «끝났는지 모르는 작업» 이면 알린다. **끊기거나 시간 초과면 같은 명령을 다시**(원장의 끊긴 줄은 DB 와 견주어 버린다 — `--keep-out` 을 붙이지 않는다) |
+| R2. 확인 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` | 되돌린 묶음의 새 행 `rejected` · 옛 행 `approved` = 옛 행 수 − K · `bothLive` 0 · `bothDead` 0 · `keptOut` = K | 종료 코드 1 이면 멈추고 «모두 출제되지 않는 문항» 줄을 알린다 |
 | R3. 범위 수 · 원장 보관 | 7 · 8 과 같다 | | |
-| R4. 다시 바꾸려면 | `ALLOW_SHARED_IMPORT=1 $T swap-reset $S --manifest-sha $NEW --apply` 뒤 5 부터 | `pended` 합 = R1 의 `closed` 합 · `untouched` 빈 목록 | `untouched` 에 든 새 행은 사람이 반려 · 잠근 것 — 그대로 두고 알린다(5 가 «열 수 없는 새 행» 으로 멈춘다) |
+| R4. 다시 바꾸려면 | `ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-reset --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143 --manifest-sha 4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f --apply` 뒤 5 부터 | `pended` 합 = R1 의 `closed` 합 · `untouched` 빈 목록 | `untouched` 의 새 행은 사람이 반려 · 잠근 것 — 그대로 두고 알린다(5 가 «열 수 없는 새 행» 으로 멈춘다). 끊기면 같은 명령을 다시 |
 
 - 새 행은 지우지 않는다(시험지에 담겼을 수 있다).
 - 코드까지 되돌릴 때는 **DB 먼저(swap-revert) · 코드 나중**. 옛 코드의 `OPEN_MANIFESTS` · 목록에는 새 지문 · 새 행이 없다.
-- 교체 뒤 일반 `write` · `release` 를 돌릴 때 잠긴 채 승인으로 남은 옛 행이 있으면 `--swap-out $OUT` 을 준다(없으면 «교체 기록이 없다» 로 멈춘다).
 
 ## 5. 알아 둘 것(사실)
 

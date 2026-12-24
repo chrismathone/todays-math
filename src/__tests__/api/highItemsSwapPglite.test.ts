@@ -382,7 +382,7 @@ it("새 행만 넣고, 승인 표의 행도 같은 거래에서 넣는다 — �
 it("끊긴 뒤 다시 돌리면 남은 묶음만 넣고, 두 번 돌려도 늘지 않는다", async () => {
   let calls = 0;
   const failing = (lines: readonly SwapLine[]) => {
-    if (++calls === 2) throw new Error("끊김");
+    if (++calls === 3) throw new Error("끊김"); // 첫 묶음은 줄과 «끝남» 두 번 적는다
     ledger.push(...lines);
   };
   const [first, second] = swap.batches;
@@ -437,7 +437,7 @@ it("옛 행의 지문이 명부와 다르면 아무 묶음도 바꾸지 않는�
   ])
     await expect(run()).rejects.toThrow(`명부와 지문이 다른 옛 행 ${victim.externalId}`);
   expect(await snapshot()).toEqual(before);
-  expect(ledger.filter((l) => l.kind !== "added")).toEqual([]);
+  expect(ledger.filter((l) => l.kind !== "added" && l.kind !== "finished")).toEqual([]);
 }, 240_000);
 
 it("새 행만 승인하면 옛 행과 함께 출제된다 — swap-check 가 그 수를 센다", async () => {
@@ -497,7 +497,9 @@ it("묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로 �
     ),
   );
   expect(dirty.has(first!.next.unitId) && dirty.has(second!.next.unitId)).toBe(true);
-  // 고쳐 놓고 다시 돌리면 남은 것만 한다. 두 번 돌려도 같다.
+  // 고쳐 놓고 다시 돌리면 남은 것만 한다. 두 번 돌려도 같다. 검수 대기로 둔 새 행은 돌릴 때마다 다시 보인다(상태다).
+  const pairOf = (old: string) => second!.pairs.find((p) => p.old.externalId === old)!.next.externalId;
+  const kept = [pairOf(rejected), pairOf(locked)];
   await pg.query("DELETE FROM problem_engine_approval WHERE problem_id = $1::uuid", [
     await idOf(odd),
   ]);
@@ -506,13 +508,21 @@ it("묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로 �
     await swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED),
   ).toEqual([
     { batch: first!.key, withdrawn: 0, held: [], elsewhere: 0 },
-    { batch: second!.key, withdrawn: 0, held: [], elsewhere: 0 },
+    { batch: second!.key, withdrawn: 0, held: kept, elsewhere: 0 },
     { batch: third!.key, withdrawn: third!.retired.length, held: [], elsewhere: 0 },
   ]);
+  const n = ledger.length;
   expect(
     await swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED),
-  ).toEqual(swap.batches.map((s) => ({ batch: s.key, withdrawn: 0, held: [], elsewhere: 0 })));
-  const pairOf = (old: string) => second!.pairs.find((p) => p.old.externalId === old)!.next.externalId;
+  ).toEqual(
+    swap.batches.map((s) => ({
+      batch: s.key,
+      withdrawn: 0,
+      held: s.key === second!.key ? kept : [],
+      elsewhere: 0,
+    })),
+  );
+  expect(ledger).toHaveLength(n);
   expect(ledger.filter((l) => l.kind === "held").map((l) => l.externalId)).toEqual([
     pairOf(rejected),
     pairOf(locked),
@@ -557,7 +567,7 @@ it("되돌리기는 원장이 모자라면 아무것도 바꾸지 않는다 · �
   ).rejects.toThrow("다시 열 수 있는지 모르는 옛 행 1개 — 아무것도 바꾸지 않았다");
   // 사람이 뺀 옛 행 둘은 다시 열지 않는다 — 그 수를 확인받는다.
   await expect(swapRevert(host, swap, keep(), [...ledger], DEPLOYED)).rejects.toThrow(
-    "사람이 뺀 옛 행 2개는 다시 열지 않는다",
+    "되돌리면 옛 것과 새 것이 모두 나오지 않게 되는 문항 2개",
   );
   // 첫 묶음의 옛 행이 승인된 판(b24267…)이 배포된 코드에서 빠졌다.
   const narrow: Deployed = {

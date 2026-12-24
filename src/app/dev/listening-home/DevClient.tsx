@@ -8,9 +8,9 @@ import {
   type ListeningHomeLoaders,
 } from "@/components/learn/english-listening/home/ListeningHome";
 import {
-  ListeningMe,
-  type ListeningMeLoaders,
-} from "@/components/learn/english-listening/home/ListeningMe";
+  EnglishMe,
+  type EnglishMeSources,
+} from "@/components/learn/english-me/EnglishMe";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
 import learn from "@/components/learn/learn.module.css";
 import {
@@ -20,6 +20,7 @@ import {
   fixtureToday,
   type HomeScene,
 } from "./fixture";
+import { fixtureReadingMe } from "./readingMe";
 
 const SCENES: { id: HomeScene; label: string }[] = [
   { id: "busy", label: "밀린 과제가 있는 날" },
@@ -43,10 +44,17 @@ export function ListeningHomeDevClient({
     }),
     [today, scene],
   );
-  const meLoaders = useMemo<ListeningMeLoaders>(
+  const me = useMemo<EnglishMeSources>(
     () => ({
-      analysis: async () => fixtureAnalysis(),
-      calendar: async (month) => fixtureCalendar(month, today, "busy"),
+      listening: async () => ({
+        analysis: fixtureAnalysis(),
+        calendar: fixtureCalendar(today.slice(0, 7), today, "busy"),
+      }),
+      reading: () => fixtureReadingMe(today),
+      hrefs: {
+        task: () => "/dev/english-reading",
+        weekly: "/dev/english-reading",
+      },
     }),
     [today],
   );
@@ -88,7 +96,7 @@ export function ListeningHomeDevClient({
         }
       >
         {scene === "me" ? (
-          <ListeningMe loaders={meLoaders} month={today.slice(0, 7)} />
+          <EnglishMe {...me} />
         ) : (
           <ListeningHome
             key={`${scene}-${today}`}

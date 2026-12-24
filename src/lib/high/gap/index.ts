@@ -3,6 +3,7 @@ import { finishHighProblem, keySalt } from "../generate";
 import type { HighProblem, HighTypeEntry } from "../types";
 import { GAP2_ALGEBRA } from "../gap2/algebra";
 import { GAP2_ALGEBRA_2 } from "../gap2/algebra2";
+import { GAP2_ALGEBRA_3 } from "../gap2/algebra3";
 import { GAP2_CALCULUS } from "../gap2/calculus";
 import { GAP2_CALCULUS_2 } from "../gap2/calculus2";
 import { GAP2_COMMON_1 } from "../gap2/common1";
@@ -25,6 +26,7 @@ const ALL: HighTypeEntry[] = [
   ...GAP2_COMMON_3,
   ...GAP2_ALGEBRA,
   ...GAP2_ALGEBRA_2,
+  ...GAP2_ALGEBRA_3,
   ...GAP2_CALCULUS,
   ...GAP2_CALCULUS_2,
   ...GAP2_PROBABILITY,

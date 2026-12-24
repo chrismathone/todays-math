@@ -73,7 +73,7 @@ const TABS: Record<
       label: "지문 풀이",
       shown: (chrome) => hasEnglish(chrome) && chrome.reading === true,
     },
-    // 내가 한 듣기의 기록(원장님 2026-12-23 «내 학습 란»)
+    // 내가 한 듣기와 지문의 기록(원장님 2026-12-23 «내 학습 란» · 2026-12-24 «영어 듣기와 지문 풀이»)
     {
       id: "chart",
       href: `${ENGLISH_STUDENT_LISTENING}/me`,

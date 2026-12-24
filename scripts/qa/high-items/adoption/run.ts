@@ -24,12 +24,15 @@
  *   ALLOW_SHARED_IMPORT=1 $T swap-release … --apply --open-high-common1        (새 행만 승인 — 거둘 때까지 둘 다 출제)
  *   ALLOW_SHARED_IMPORT=1 $T swap-withdraw … --apply --deployed-commit <커밋>   새 행이 전부 승인된 뒤 옛 행을 반려로
  *   ALLOW_SHARED_IMPORT=1 $T swap-revert   … --apply --deployed-commit <커밋> [--keep-out <수>]
- *                                               한 거래에서 옛 행을 되살리고 새 행을 반려로. 사람이 뺀 옛 행이 있으면
- *                                               그 수를 --keep-out 으로 확인받아야 한다(그 행은 다시 열지 않는다)
+ *                                               한 거래에서 옛 행을 되살리고 새 행을 반려로(운영은 --batches 로 나누어).
+ *                                               되돌린 뒤 옛 것과 새 것이 모두 나오지 않게 될 문항(사람이 뺀 옛 행)의
+ *                                               수를 먼저 알리고, --keep-out 으로 확인받아야 한다(그 행은 다시 열지 않는다)
  *   ALLOW_SHARED_IMPORT=1 $T swap-reset    … --apply                  되돌린 뒤 다시 바꾸려고, 이 도구가 닫은 새 행을 검수 대기로
  * `<커밋>` 은 origin/main 에 들어 있어야 한다(도구가 git 으로 본다). 운영이 그 커밋을 내는지는 배포 상태로 따로 본다.
- * 일반 write · release 에 `--swap-out <교체 원장 폴더>` 를 주면 교체가 다룬 옛 행(잠긴 채 남은 것)을 지나가고,
- * 옛 행을 사람이 빼서 열지 않은 새 행(`held`)은 release 가 열지 않는다.
+ * 교체한 뒤의 일반 write · release 에는 늘 `--swap-out <교체 원장 폴더>` 를 준다 — 교체가 다룬 옛 행(잠긴 채 남은 것)을
+ * 지나가고, 옛 행을 사람이 빼서 열지 않은 새 행(`held`)은 release 가 열지 않는다. 주지 않으면 교체가 다룬 문항에서 멈춘다.
+ * 원장의 줄은 거래마다 작업 번호를 갖고, 거래가 끝나면 «끝남» 줄을 적는다. 끝남이 없는 줄은 DB 와 견주어 정한다.
+ * 바꾸는 명령은 정한 것(끝남 · 되돌아감)도 원장에 적는다. 섞였으면 아무것도 바꾸지 않고 멈춘다.
  * `<커밋>` 은 운영에 배포된 커밋이다. 그 커밋의 OPEN_MANIFESTS 에 새 지문이 있는지 git 으로 본다.
  * 🔴 원장(`swap.ndjson`)이 되돌리기의 근거다. 모든 swap 명령에 늘 같은 --out 폴더를 준다.
  */
@@ -187,11 +190,14 @@ async function main() {
     ? readSwapLines(path.join(path.resolve(arg("swap-out")!), "swap.ndjson"))
     : [];
   const { lastLines } = await import("./swap");
-  const recorded = new Set(
-    swapLines
-      .filter((l) => l.kind === "withdrawn" || l.kind === "out" || l.kind === "reopened")
-      .map((l) => l.externalId),
-  );
+  // 원장을 받지 않으면(`undefined`) 교체가 다룬 문항을 만날 때 멈춘다(`assertNotReplacing`).
+  const recorded = arg("swap-out")
+    ? new Set(
+        swapLines
+          .filter((l) => l.kind === "withdrawn" || l.kind === "out" || l.kind === "reopened")
+          .map((l) => l.externalId),
+      )
+    : undefined;
   const held = new Set(
     [...lastLines(swapLines).values()].filter((l) => l.kind === "held").map((l) => l.externalId),
   );
@@ -290,7 +296,17 @@ async function swap(
       append(path.join(out, "check.ndjson"), [line]);
       console.log(JSON.stringify(line, null, 1));
       // 같은 문항의 옛 판과 새 판이 함께 출제 중이거나, 지문이 다른 행이 있다.
+      // 둘 다 나오지 않는 문항은 원장이 무엇이라 하든 늘 수와 외부 ID 로 알린다. 사람이 뺀 근거가 있는 것은 따로 센다.
+      const dead = state.batches.flatMap((b) => b.dead);
+      const kept = state.batches.flatMap((b) => b.keptOut);
+      if (dead.length)
+        console.log(
+          `옛 것과 새 것이 모두 출제되지 않는 문항 ${dead.length}개(사람이 뺀 근거가 있는 것 ${kept.length}개 · 없는 것 ${dead.length - kept.length}개): ${dead.join(" ")}`,
+        );
+      if (state.unsettled.length) console.log(`끝났는지 모르는 작업: ${state.unsettled.join(", ")}`);
+      // 같은 문항의 옛 판과 새 판이 함께 출제 중이거나, 근거 없이 둘 다 빠졌거나, 지문이 다른 행이 있다.
       if (
+        state.unsettled.length ||
         state.batches.some(
           (b) => b.bothLive || b.bothDead || b.added.changed || b.retired.changed,
         )
@@ -343,7 +359,7 @@ async function swap(
       for (const s of plan.batches) {
         // 다시 만들기는 거래 밖에서 끝낸다.
         const items = await replayBatch(s.next);
-        const r = await tool.swapWrite(host, m, plan, s, items, write);
+        const r = await tool.swapWrite(host, m, plan, s, items, write, past());
         append(journal, [{ at: at(), command, batch: s.key, phase: "done", r }]);
         console.log(s.key, command, JSON.stringify(r));
         each.push({ batch: s.key, ...r });

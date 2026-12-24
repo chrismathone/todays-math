@@ -184,8 +184,28 @@ const AXES: readonly Axis[] = [
 
 const avg = (xs: readonly number[]) =>
   xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
-const rateOf = (firstTry: number, done: number) =>
+export const rateOf = (firstTry: number, done: number) =>
   done ? Math.round((firstTry / done) * 100) : null;
+
+/** 잘하는 것 · 더 연습할 것 — 내 평균 위에서 높은 셋, 아래에서 낮은 셋. `ANALYSIS_MIN_COUNT` 문항 아래는 고르지 않는다 */
+export function pickAreas<Row extends { done: number; rate: number | null }>(
+  rows: readonly Row[],
+  overall: number,
+): { strengths: Row[]; weaknesses: Row[] } {
+  const enough = rows.filter(
+    (r) => r.done >= ANALYSIS_MIN_COUNT && r.rate !== null,
+  );
+  return {
+    strengths: enough
+      .filter((r) => r.rate! >= overall)
+      .sort((a, b) => b.rate! - a.rate! || b.done - a.done)
+      .slice(0, PICKS),
+    weaknesses: enough
+      .filter((r) => r.rate! < overall)
+      .sort((a, b) => a.rate! - b.rate! || b.done - a.done)
+      .slice(0, PICKS),
+  };
+}
 
 function rowOf(key: string, label: string, items: readonly AnalysisItem[]) {
   const firstTry = items.filter((i) => i.firstTryCorrect).length;
@@ -240,23 +260,12 @@ export function buildAnalysis(
   const pickable = groups
     .filter((g) => !["difficulty", "theme", "function"].includes(g.axis))
     .flatMap((g) =>
-      g.rows
-        .filter((r) => r.done >= ANALYSIS_MIN_COUNT && r.rate !== null)
-        .map((r): PracticeAnalysisPick => ({
-          ...r,
-          axis: g.axis,
-          axisTitle: g.title,
-        })),
+      g.rows.map((r): PracticeAnalysisPick => ({
+        ...r,
+        axis: g.axis,
+        axisTitle: g.title,
+      })),
     );
-  const overall = rate ?? 0;
-  const strengths = pickable
-    .filter((r) => r.rate! >= overall)
-    .sort((a, b) => b.rate! - a.rate! || b.done - a.done)
-    .slice(0, PICKS);
-  const weaknesses = pickable
-    .filter((r) => r.rate! < overall)
-    .sort((a, b) => a.rate! - b.rate! || b.done - a.done)
-    .slice(0, PICKS);
 
   return {
     done: done.length,
@@ -270,8 +279,7 @@ export function buildAnalysis(
     studyMs: items.reduce((n, i) => n + (i.elapsedMs ?? 0), 0),
     unknown: done.length - known.length,
     minCount: ANALYSIS_MIN_COUNT,
-    strengths,
-    weaknesses,
+    ...pickAreas(pickable, rate ?? 0),
     groups,
     rounds,
   };

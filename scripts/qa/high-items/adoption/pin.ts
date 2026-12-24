@@ -4,7 +4,8 @@
  *   npx tsx --conditions=react-server scripts/qa/high-items/adoption/pin.ts            얼린 것과 명부를 견준다
  *   npx tsx --conditions=react-server scripts/qa/high-items/adoption/pin.ts --add      명부에 있고 아직 얼리지 않은 유형을 더한다
  *
- * 차시를 새로 공개할 때(명부에 묶음을 더해 `write` 하기 전에) `--add` 를 돌린다. 이미 얼린 유형은 고치지 않는다 —
+ * 차시를 새로 공개할 때(명부에 묶음을 더해 `write` 하기 전에), 그리고 공개한 명부를 `run.ts archive` 로 보관한 뒤에는
+ * 늘 `--add` 를 돌린다(새 유형이 없으면 그 명부를 «유형 0»으로 적는다). 이미 얼린 유형은 고치지 않는다 —
  * 얼린 지문이 «운영에 있는 글»의 기준이고, 공개한 뒤 글을 고친 문항은 그 지문과 달라 새 외부 ID 를 받는다.
  * 얼리는 때의 글은 명부와 같아야 하므로 먼저 명부를 다시 만들어(`replayBatch`) 견준다.
  */
@@ -46,7 +47,16 @@ async function main() {
     if (missing.length) process.exitCode = 1;
     return;
   }
-  if (!missing.length) return;
+  const sha = sha256(json);
+  if (!missing.length) {
+    // 새로 얼릴 유형이 없어도(공개한 문항의 글만 고친 판) 보관한 명부는 얼린 판에 적는다 — 얼림 시험이 보관한 명부마다
+    // 이 줄을 찾는다(셋째 검토 7).
+    if (!pins.manifests.some((x) => x.sha256 === sha)) {
+      pins.manifests.push({ sha256: sha, families: 0 });
+      writeFileSync(PIN_PATH, renderPins(pins));
+    }
+    return;
+  }
   // 얼리는 글이 명부 그대로인지: 새로 얼릴 유형이 든 묶음을 다시 만든다(다르면 던진다).
   for (const b of m.batches)
     if (b.familyIds.some((id) => missing.includes(id))) await replayBatch(b);
@@ -55,7 +65,7 @@ async function main() {
     if (!f) throw new Error(`등록부에 없는 유형: ${id}`);
     pins.families[id] = { version: f.version, cases: [...f.high.caseDigests] };
   }
-  pins.manifests.push({ sha256: sha256(json), families: missing.length });
+  pins.manifests.push({ sha256: sha, families: missing.length });
   writeFileSync(PIN_PATH, renderPins(pins));
 }
 /** 유형 하나가 한 줄이다. 차시를 더할 때 바뀐 줄만 보인다. */
