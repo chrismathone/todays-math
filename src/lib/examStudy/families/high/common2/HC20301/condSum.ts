@@ -289,8 +289,26 @@ export const condSum = spec<A>({
         ],
         [
           `$${aSum(n)}=${T}$를 만족시키는 $a_k$는 합 $${T}$를 나누는 꼴로 경우를 나눈다. ${r.parts.map((_, i) => caseText(i)).join(" ")}`,
-          `경우를 나누어 세었으나 ${r.parts.length === 2 ? "두" : "세"} 경우 가운데 하나가 빠졌다.`,
-          `$a_k$의 값을 원소 차례로 정해 나가는 나뭇가지 그림으로 세어도 된다.`,
+          // 재검토 msg_66e1fd822b45 7: 0가지인 경우는 적지 않아도 되므로 부분 점수는 남은 경우 가운데 하나가 빠진 것으로 쓴다.
+          (() => {
+            const live = r.parts
+              .map((_, i) => i)
+              .filter((i) => r.cases[i]!.length);
+            const dead = r.parts
+              .map((_, i) => i)
+              .filter((i) => !r.cases[i]!.length);
+            const josa = ["은", "는", "은"];
+            const which =
+              live.length === r.parts.length
+                ? `${r.parts.length === 2 ? "두" : "세"} 경우`
+                : live.map((i) => names[i]).join(", ");
+            const miss =
+              live.length === 1
+                ? `경우를 나누었으나 ${names[live[0]!]}의 경우를 세지 않았다.`
+                : `경우를 나누어 세었으나 ${which} 가운데 하나가 빠졌다.`;
+            return `${miss}${dead.length ? ` ${dead.map((i) => names[i]).join(", ")}${josa[dead.at(-1)!]} $0$가지이므로 적지 않아도 된다.` : ""}`;
+          })(),
+          `${xs.map((x) => `$f(${x})$`).join(", ")}의 값을 차례로 정해 빠짐없이 늘어놓아 세거나, $a_k$의 값을 원소 차례로 정해 나가는 나뭇가지 그림으로 세어도 된다.`,
           `$a_k=1$인 원소가 ${T === 2 ? "둘" : "셋"}인 경우를 빠뜨렸다. 끝까지 풀어 함수의 개수를 $${r.wrongs[1]}$로 답했다.`,
           undefined,
           { evidence: `합 $${T}$를 나누는 꼴마다의 수` },

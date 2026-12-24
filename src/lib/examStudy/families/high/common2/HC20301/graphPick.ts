@@ -14,7 +14,9 @@
  * 그 흠 하나만(«y 가 둘»이면 y 가 없는 x 는 없고, «y 가 없음»이면 y 가 둘인 x 는 없다) 있는지 센다.
  */
 import { poly, res } from "../../check";
+import { choiceFigureKey } from "../../figureKey";
 import type { Drawn } from "../../graph";
+import { FIXED } from "./fixed";
 import { plot, type GraphSpec, type Pt } from "../../plot";
 import { spec } from "../../spec";
 
@@ -108,24 +110,21 @@ const [
   END_OPEN,
   BOTH_OPEN,
 ] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-/** 까닭 넷의 묶음. 앞의 여섯은 경계의 두 점 짝(모두 찬 점 · 모두 빈 점)이 함께 든다. 묶음마다 «y 가 둘» · «y 가 없음»이 모두 있다. */
+/**
+ * 까닭 넷의 묶음 — 문항 여덟에 하나씩(재검토 msg_66e1fd822b45 4: 같은 그림이 두 문항에 나오지 않게 원은 두 번까지).
+ * 앞의 넷은 경계의 두 점 짝(모두 찬 점 · 모두 빈 점)이 함께 든다. 묶음마다 «y 가 둘» · «y 가 없음»이 모두 있다.
+ */
 const SETS = [
   [BOTH_FILLED, BOTH_OPEN, CIRCLE, GAP],
   [BOTH_FILLED, BOTH_OPEN, WEDGE_R, END_OPEN],
   [BOTH_FILLED, BOTH_OPEN, PARALLEL, OVERLAP],
   [BOTH_FILLED, BOTH_OPEN, WEDGE_L, VERTICAL],
-  [BOTH_FILLED, BOTH_OPEN, OVERLAP, END_OPEN],
-  [BOTH_FILLED, BOTH_OPEN, VERTICAL, GAP],
-  [CIRCLE, GAP, VERTICAL, END_OPEN],
-  [WEDGE_R, OVERLAP, END_OPEN, BOTH_OPEN],
-  [WEDGE_L, PARALLEL, GAP, BOTH_FILLED],
   [CIRCLE, VERTICAL, END_OPEN, OVERLAP],
-  [PARALLEL, WEDGE_L, BOTH_OPEN, GAP],
-  [WEDGE_R, VERTICAL, GAP, END_OPEN],
-  [CIRCLE, OVERLAP, BOTH_OPEN, END_OPEN],
-  [PARALLEL, BOTH_FILLED, END_OPEN, GAP],
+  [WEDGE_R, OVERLAP, GAP, BOTH_FILLED],
+  [WEDGE_L, PARALLEL, END_OPEN, BOTH_OPEN],
+  [PARALLEL, VERTICAL, GAP, END_OPEN],
 ] as const;
-const PAIRED = 6;
+const PAIRED = 4;
 const BRANCHES = [
   "경계의 두 점 짝이 함께 든 오답",
   "경계의 두 점 짝이 함께 들지 않은 오답",
@@ -185,6 +184,21 @@ function joined(a: A, endOpen?: number) {
 }
 /** 원 · 꺾은선 · 나란한 선분이 놓이는 높이(그래프의 높이에 따라 위 또는 아래로) */
 const lift = (a: A) => (a[1] + a[3] > 0 ? -1 : 1);
+/** 나란한 두 선분의 둘째를 뗄 높이 — 둘 다 −3 ~ 3 안에 드는 쪽(없으면 0) */
+const rise = (a: A) =>
+  Math.max(a[1], a[3]) <= 1 ? 2 : Math.min(a[1], a[3]) >= -1 ? -2 : 0;
+/** 겹친 두 조각이 겹친 구간 [x0−1, x0+1] 에서 서로 떨어진 가장 짧은 높이(끝에서 만나면 0) */
+function apart(a: A) {
+  const [x0, yL, sL, yR, kind, r] = a;
+  const L = leftC(x0, yL, sL);
+  const R = rightC(x0, yR, kind, r);
+  let gap = Infinity;
+  for (let k = 0; k <= 40; k++) {
+    const x = x0 - 1 + k / 20;
+    gap = Math.min(gap, Math.abs(at(L, x) - at(R, x)));
+  }
+  return gap;
+}
 /** 까닭 하나의 그림 */
 function wrongFigure(a: A, why: number): GraphSpec {
   const [x0, yL, sL, yR, kind, r] = a;
@@ -199,17 +213,19 @@ function wrongFigure(a: A, why: number): GraphSpec {
         circles: [{ center: [0, 3 * c], r: 3 }],
         x: [...ENDS],
       });
+    // 꺾은선 · 나란한 두 선분은 문항의 두 높이 yL · yR(서로 다름)와 기울기 sL 로 짓는다 — 문항마다 꼭짓점과 높이가 달라
+    // 같은 그림이 두 문항에 나오지 않는다(재검토 msg_66e1fd822b45 4).
     case WEDGE_R:
       return plot({
         ...VIEW,
         lines: [
           [
-            [LO, c],
-            [HI, c + 3],
+            [LO, sL],
+            [HI, yL],
           ],
           [
-            [LO, c],
-            [HI, c - 3],
+            [LO, sL],
+            [HI, yR],
           ],
         ],
         x: [...ENDS],
@@ -219,30 +235,30 @@ function wrongFigure(a: A, why: number): GraphSpec {
         ...VIEW,
         lines: [
           [
-            [LO, c + 3],
-            [HI, c],
+            [LO, yL],
+            [HI, sL],
           ],
           [
-            [LO, c - 3],
-            [HI, c],
+            [LO, yR],
+            [HI, sL],
           ],
         ],
         x: [...ENDS],
       });
     case PARALLEL: {
-      // 기울기 sL/3 인 두 선분을 위아래로 2 만큼 떼어 정의역 전체에 긋는다.
-      const m = sL / 3;
-      const b0 = c > 0 ? -0.5 : -1.5;
+      // (−3, yL)에서 (3, yR)로 가는 선분과, 그것을 위아래로 2 만큼 뗀 선분(그래프의 높이에 따라 위 또는 아래).
+      const d = rise(a);
+      if (!d) throw Error("나란한 두 선분이 지면에 안 듦");
       return plot({
         ...VIEW,
         lines: [
           [
-            [LO, b0 + m * LO],
-            [HI, b0 + m * HI],
+            [LO, yL],
+            [HI, yR],
           ],
           [
-            [LO, b0 + 2 + m * LO],
-            [HI, b0 + 2 + m * HI],
+            [LO, yL + d],
+            [HI, yR + d],
           ],
         ],
         x: [...ENDS],
@@ -395,26 +411,32 @@ const hasBatchim = (word: string) => {
   const c = word.charCodeAt(word.length - 1);
   return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
 };
-/** 문항에 쓰는 말: 경계가 정답 · 오답에서 하는 일 */
-function reasonText(a: A, why: number) {
+/** 문항에 쓰는 말: 그 그래프에 대해 한 말(주어 없이 — 주어는 `REASONS.say` 로 한 번만 쓴다) */
+function predicate(a: A, why: number) {
   const [x0] = a;
   const end = x0 > 0 ? LO : HI;
   return [
     "$-3<x<3$인 $x$의 값 하나에 $y$의 값이 두 개 대응한다.",
-    "꼭짓점 $x=-3$의 오른쪽에서 $x$의 값 하나에 $y$의 값이 두 개 대응한다.",
-    "꼭짓점 $x=3$의 왼쪽에서 $x$의 값 하나에 $y$의 값이 두 개 대응한다.",
-    "위아래로 나란한 두 선분이 있어 $x$의 값 하나에 $y$의 값이 두 개 대응한다.",
-    `$${x0 - 1}\\le x\\le ${x0 + 1}$에서 두 조각이 겹쳐 $x$의 값 하나에 $y$의 값이 두 개 대응한다.`,
+    "꼭짓점의 $x$좌표 $-3$보다 큰 $x$의 값 하나에 $y$의 값이 두 개 대응한다.",
+    "꼭짓점의 $x$좌표 $3$보다 작은 $x$의 값 하나에 $y$의 값이 두 개 대응한다.",
+    "$x$의 값 하나에 $y$의 값이 두 개 대응한다.",
+    `$${x0 - 1}\\le x\\le ${x0 + 1}$에서 $x$의 값 하나에 $y$의 값이 두 개 대응한다.`,
     `$x=${x0}$에 $y$의 값 두 개가 함께 대응한다.`,
-    `$x=${x0}$에서 $y$축에 평행한 선분이 있어 $x=${x0}$에 $y$의 값이 여러 개 대응한다.`,
-    `$${x0 - 1}<x<${x0 + 1}$에서 그래프가 없어 그 $x$에 대응하는 $y$의 값이 없다.`,
-    `끝점 $x=${end}$가 빈 점이라 정의역의 원소 $${end}$에 대응하는 $y$의 값이 없다.`,
-    `$x=${x0}$에 대응하는 $y$의 값이 없어 정의역의 원소 $${x0}$의 함숫값이 없다.`,
+    `$x=${x0}$에 $y$의 값이 여러 개 대응한다.`,
+    `$${x0 - 1}<x<${x0 + 1}$인 $x$에 대응하는 $y$의 값이 없다.`,
+    `정의역의 원소 $${end}$에 대응하는 $y$의 값이 없다.`,
+    `정의역의 원소 $${x0}$에 대응하는 $y$의 값이 없다.`,
   ][why]!;
 }
+/** 주어를 한 번 쓴 한 문장 «원은 …» */
+const reasonText = (a: A, why: number) => {
+  const say = REASONS[why]!.say;
+  return `${say}${hasBatchim(say) ? "은" : "는"} ${predicate(a, why)}`;
+};
 
+const KEY = "pick-graph-of-function-on-interval";
 export const graphPick = spec<A>({
-  key: "pick-graph-of-function-on-interval",
+  key: KEY,
   format: "객관식",
   difficulty: "기본",
   title: "함수의 그래프 고르기",
@@ -490,6 +512,30 @@ export const graphPick = spec<A>({
         // 두 조각이 모두 수평선이면 «구간마다 다른 식»이 한눈에 계단이라 경계의 점만 남는다 — 하나는 기울게.
         (!kind && !sL && !r && "두 조각이 모두 수평") ||
         (shape && !kind && r === sL && "끊기지 않은 정답이 한 직선") ||
+        // 재검토 msg_66e1fd822b45 1 · 2: 겹친 두 조각은 겹친 구간의 끝에서도 만나지 않고, 세로 선분은 y축 위에 두지 않는다.
+        (SETS[a[8]]!.includes(OVERLAP as never) &&
+          apart(a as unknown as A) < 0.5 &&
+          "겹친 두 조각이 만남") ||
+        (SETS[a[8]]!.includes(VERTICAL as never) &&
+          !x0 &&
+          "세로 선분이 y축 위") ||
+        (SETS[a[8]]!.includes(PARALLEL as never) &&
+          !rise(a as unknown as A) &&
+          "나란한 두 선분이 지면에 안 듦") ||
+        // 점이 x축 위이면 x축의 수가 그 점에 더 가까워진다(저장 직전 그림 검사 — 조각이 x축 위에 놓인 그래프).
+        (() => {
+          try {
+            return (
+              figures(a as unknown as A).some((g) =>
+                ((g as { points?: { at: Pt }[] }).points ?? []).some(
+                  (d) => Math.abs(d.at[1]) < 0.5,
+                ),
+              ) && "점이 x축 위"
+            );
+          } catch {
+            return false;
+          }
+        })() ||
         (() => {
           try {
             figures(a as unknown as A);
@@ -519,6 +565,22 @@ export const graphPick = spec<A>({
         set.every((w) => REASONS[w]!.two)
       )
         return "«y 가 둘»과 «y 가 없음»이 함께 들지 않음";
+      // 재검토 msg_66e1fd822b45 4: 고정표의 다른 문항과 같은 보기 그림이 없다(보기 그림 열쇠 — 정답 · 오답 모두).
+      const mine = figs.map(choiceFigureKey);
+      if (new Set(mine).size !== mine.length) return "한 문항 안에 같은 그림";
+      const own = a.join(",");
+      for (const row of FIXED[KEY] ?? []) {
+        if (row.join(",") === own) continue;
+        // 그릴 수 없는 줄은 그 줄의 검사가 따로 걸린다.
+        let theirs: string[] = [];
+        try {
+          theirs = figures(row as unknown as A).map(choiceFigureKey);
+        } catch {
+          continue;
+        }
+        if (mine.some((k) => theirs.includes(k)))
+          return `다른 문항과 같은 그림 ${row.join(",")}`;
+      }
       return false;
     },
     twin: (...args) => args.join("|"),
@@ -555,10 +617,7 @@ export const graphPick = spec<A>({
           ...whys.filter((w) => REASONS[w]!.two),
           ...whys.filter((w) => !REASONS[w]!.two),
         ]
-          .map(
-            (w) =>
-              `${REASONS[w]!.say}${hasBatchim(REASONS[w]!.say) ? "은" : "는"} ${reasonText(a, w)}`,
-          )
+          .map((w) => reasonText(a, w))
           .join(" "),
         shape
           ? "끊기지 않고 두 끝이 찬 점인 그래프는 정의역의 $x$마다 $y$의 값이 오직 하나이므로 함수의 그래프이다."

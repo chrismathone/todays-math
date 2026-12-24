@@ -2,7 +2,7 @@
  * 심화중 · 객관식 — 설계 27 «그래프에서 읽는 함숫값 · 치역». 정의역이 {x | −3 ≤ x ≤ 3} 인 함수의 그래프(직선 조각 셋, 구간이
  * 바뀌는 두 곳에서 끊김)를 보고 a = f(p)+f(q) 와 b = (치역에 속하는 정수의 개수)로 a+b 를 구한다.
  * 결정적인 판단(둘): 구간이 바뀌는 x 에서는 찬 점의 y좌표가 함숫값이다 · 치역은 조각마다의 y 의 범위를 합친 것이고, 빈 점의
- * y좌표는 다른 조각이 그 값을 가질 때만 치역에 든다.
+ * y좌표는 그래프의 다른 점(같은 조각의 안쪽 점일 수도 있다 — 가로 조각)이 그 값을 가질 때만 치역에 든다.
  * 오답(모두 끝까지 계산한 값): 빈 점까지 넣음 · 경계에서 빈 점의 값을 읽음 · 치역을 가장 낮은 점부터 가장 높은 점까지의 정수
  * 전부로 봄 · 다른 조각이 가져도 빈 점의 값은 뺌 · 한 경계만 빈 점의 값을 읽음 · 끝점의 y좌표만 셈.
  * 그림이 답을 보이지 않는다 — 그림에는 점의 좌표만 있고 a+b 는 두 판단을 거쳐야 나온다.
@@ -16,10 +16,20 @@ import { spread } from "../../common1/grid";
 import { listText, sumText } from "./kit";
 
 const VALUE = "m2-04-01-c3";
-const LO = -3;
-const HI = 3;
+/**
+ * 정의역과 끝점의 높이의 한계. 0: −3 ≤ x ≤ 3(높이 ±3 — 검토를 지난 210 의 판). 1: 0 ≤ x ≤ 4(높이 ±2) — 범위가 좁아 한 칸이
+ * 1.4배 안팎이 된다(재검토 msg_66e1fd822b45 6 — 총괄 답 msg_44dd265b858d 의 B). −2 ≤ x ≤ 2 이면 경계가 −1 · 1 로 y축 양쪽에
+ * 서서 점선이 y축의 수 자리를 양쪽에서 막는다. 그래서 경계가 모두 y축 오른쪽에 서는 0 ≤ x ≤ 4 로 했다.
+ */
+const DOMS = [
+  { lo: -3, hi: 3, top: 3 },
+  { lo: 0, hi: 4, top: 2 },
+] as const;
 
-/** 경계 p<q, 세 조각의 (시작 높이, 기울기), 경계에서 찬 점이 오른쪽 조각인가(c1 · c2), 정답이 서는 보기 자리 o(0 ~ 4) */
+/**
+ * 경계 p<q, 세 조각의 (시작 높이, 기울기), 경계에서 찬 점이 오른쪽 조각인가(c1 · c2), 정답이 서는 보기 자리 o(0 ~ 4),
+ * 정의역 d(`DOMS` — 없으면 0)
+ */
 type A = [
   p: number,
   q: number,
@@ -32,6 +42,7 @@ type A = [
   c1: number,
   c2: number,
   o: number,
+  d?: number,
 ];
 /** 조각: x 의 범위와 두 끝의 높이 · 그 끝이 찬 점인가 */
 type Piece = {
@@ -42,7 +53,10 @@ type Piece = {
   ca: boolean;
   cb: boolean;
 };
-function piecesOf(...[p, q, v0, s0, v2, s1, v4, s2, c1, c2]: A): Piece[] {
+export function piecesOf(
+  ...[p, q, v0, s0, v2, s1, v4, s2, c1, c2, , d]: A
+): Piece[] {
+  const { lo: LO, hi: HI } = DOMS[d ?? 0]!;
   return [
     { lo: LO, hi: p, a: v0, b: v0 + s0 * (p - LO), ca: true, cb: !c1 },
     { lo: p, hi: q, a: v2, b: v2 + s1 * (q - p), ca: !!c1, cb: !c2 },
@@ -129,7 +143,7 @@ const yText = (P: Piece) => {
 };
 const xText = (P: Piece) =>
   `${P.lo}${P.ca ? "\\le" : "<"} x${P.cb ? "\\le" : "<"} ${P.hi}`;
-function figureOf(ps: readonly Piece[]) {
+export function figureOf(ps: readonly Piece[]) {
   const dots = ps.flatMap((P) => [
     { at: [P.lo, P.a] as Pt, open: !P.ca, guide: "xy" as const },
     { at: [P.hi, P.b] as Pt, open: !P.cb, guide: "xy" as const },
@@ -137,11 +151,14 @@ function figureOf(ps: readonly Piece[]) {
   const ys = [...new Set(ps.flatMap((P) => [P.a, P.b]).filter((y) => y))].sort(
     (u, v) => u - v,
   );
+  const [LO, HI] = [ps[0]!.lo, ps[2]!.hi];
+  // 높이의 한계(±3 · ±2)에 반 칸을 더한 데까지 보인다.
+  const top = (DOMS.find((D) => D.lo === LO && D.hi === HI) ?? DOMS[0]).top;
   return plot({
     equal: true,
     reach: [
-      [LO, -3.5],
-      [HI, 3.5],
+      [LO, -top - 0.5],
+      [HI, top + 0.5],
     ],
     curves: ps.map((P) => ({
       c: [
@@ -151,7 +168,9 @@ function figureOf(ps: readonly Piece[]) {
       on: [P.lo, P.hi] as const,
     })),
     dots,
-    x: [...new Set([LO, ps[1]!.lo, ps[1]!.hi, HI].filter((x) => x))],
+    x: [...new Set([LO, ps[1]!.lo, ps[1]!.hi, HI].filter((x) => x))].sort(
+      (u, v) => u - v,
+    ),
     y: ys,
   });
 }
@@ -164,7 +183,7 @@ type Raw = {
  * 이름표가 제자리에 섰는가 — x축의 수는 축 아래 제 눈금 곁에, y축의 수는 y축의 왼쪽에. 자리를 못 찾아 축 위 · 오른쪽으로
  * 밀려난 이름표는 점선 · 다른 수와 섞여 어느 눈금의 수인지 읽히지 않는다(지면에서 본 첫 판 — 2026-12-24).
  */
-function tidy(figure: unknown) {
+export function tidy(figure: unknown) {
   const labels = (figure as Raw).labels ?? [];
   const xs = labels
     .filter((l) => l.at[1] === 0 && l.at[0] !== 0)
@@ -172,11 +191,12 @@ function tidy(figure: unknown) {
   return labels.every((l) => {
     if (l.text === "O" || !/^\$-?\d+\$$/.test(l.text)) return true;
     const [x, y] = l.at;
-    // x축의 수는 축 아래. 점선을 비켜 옆으로 반 칸 가까이(dx 17) 밀려난 것은 그쪽 1.5 칸 안에 다른 눈금이 없을 때만.
+    // x축의 수는 축 아래. 점선을 비켜 옆으로 밀려난 것(dx 11 · 17)은 그쪽 1.5 칸 안에 다른 눈금이 없을 때만 — 옆 눈금
+    // 쪽으로 밀리면 수가 두 점선 사이에 서서 어느 눈금의 수인지 흐리다(재검토 msg_66e1fd822b45 6).
     if (y === 0 && x !== 0)
       return (
         l.dy > 0 &&
-        (Math.abs(l.dx) <= 11 ||
+        (l.dx === 0 ||
           !xs.some(
             (u) =>
               u !== x &&
@@ -222,11 +242,28 @@ function fAt(ps: readonly Piece[], x: number) {
   need(vs.length === 1, `f(${x}) 의 값이 ${vs.length}개`);
   return vs[0]!;
 }
-/** 그림을 놓지 않고 가르는 거름(보기 차례와 그림 자리는 test 에서). 지나면 false */
-function cheap(a: A): string | false {
+/**
+ * 그래프에 적히는 x좌표끼리 · y좌표끼리가 모두 두 칸 이상 떨어졌는가(재검토 msg_66e1fd822b45 6 — 총괄 답 msg_44dd265b858d 의
+ * C). 한 칸 떨어진 수는 이름표가 옆 점선에 더 가까워진다. 후보(`each`)에만 건다 — 고정표의 210(경계 1 · 2)은 검토에서 제자리로
+ * 보아 그대로 둔다.
+ */
+function spaced(a: A): boolean {
   const ps = piecesOf(...a);
+  const far = (vs: readonly number[]) => {
+    const u = [...new Set(vs)].sort((s, t) => s - t);
+    return u.every((v, i) => !i || v - u[i - 1]! >= 2);
+  };
+  return (
+    far([ps[0]!.lo, ps[1]!.lo, ps[1]!.hi, ps[2]!.hi]) &&
+    far(ps.flatMap((P) => [P.a, P.b]).filter((y) => y))
+  );
+}
+/** 그림을 놓지 않고 가르는 거름(보기 차례와 그림 자리는 test 에서). 지나면 false */
+export function cheap(a: A): string | false {
+  const ps = piecesOf(...a);
+  const { lo: LO, hi: HI, top } = DOMS[a[11] ?? 0]!;
   const ys = ps.flatMap((P) => [P.a, P.b]);
-  if (ys.some((y) => Math.abs(y) > 3)) return "끝점이 지면 밖";
+  if (ys.some((y) => Math.abs(y) > top)) return "끝점이 지면 밖";
   // 끝점이 x축 위이면 점이 축 · 축의 수와 겹친다(정의역의 끝 −3 · 3 도).
   if (ys.includes(0)) return "끝점이 x축 위";
   if (ps[0]!.b === ps[1]!.a || ps[1]!.b === ps[2]!.a) return "경계에서 이어짐";
@@ -245,7 +282,7 @@ function cheap(a: A): string | false {
     (r.wrongs.some((w) => w === r.ans) && "틀리게 풀어도 같은 답") ||
     (r.b < 4 && "치역의 정수가 적음") ||
     // 답이 발문의 수(정의역의 −3 · 3, 묻는 x 둘)와 같으면 고르기(pickMore)가 버린다.
-    (echoes(`$${r.ans}$`, `-3 3 f(${ps[1]!.lo})+f(${ps[1]!.hi})`) &&
+    (echoes(`$${r.ans}$`, `${LO} ${HI} f(${ps[1]!.lo})+f(${ps[1]!.hi})`) &&
       "답이 발문에 보임") ||
     // 발문의 x 를 둘레의 정수로 바꾸어도 함숫값이 같으면 a 가 그대로라 그 칸을 읽지 않아도 맞는다(변조 0 → 1).
     ([ps[1]!.lo, ps[1]!.hi].some((s) =>
@@ -271,12 +308,12 @@ export const pieceRead = spec<A>({
   title: "그래프의 찬 점 · 빈 점에서 함숫값과 치역 읽기",
   ability: "reasoning",
   plan: "구간이 바뀌는 x 에서는 찬 점의 y좌표를 함숫값으로 읽고, 조각마다 y 의 범위를 구해 합친 뒤 그 안의 정수를 센다.",
-  why: "빈 점의 y좌표는 그 조각에서는 함숫값이 아니지만, 다른 조각이 그 값을 가지면 치역에 든다 — 점마다 찬 점인지와 다른 조각이 그 높이를 지나는지를 함께 보아야 한다.",
+  why: "빈 점의 y좌표는 그 점에서는 함숫값이 아니지만, 그래프의 다른 점이 그 값을 가지면 치역에 든다 — 점마다 찬 점인지와 그래프의 다른 점이 그 높이를 지나는지를 함께 보아야 한다.",
   concepts: [3, 2, 5],
   pre: [VALUE],
   figure: { only: "세 조각의 끝점의 좌표와 찬 점 · 빈 점" },
   prompt:
-    "정의역이 $\\{x\\mid -3\\le x\\le 3\\}$인 함수 $y=f(x)$의 그래프가 그림과 같이 주어져 있다. $f(@)+f(@)$의 값을 $a$, 함수 $f$의 치역에 속하는 정수의 개수를 $b$라 할 때, $a+b$의 값은? (단, 속이 빈 점은 그래프에 속하지 않는다.)",
+    "정의역이 $\\{x\\mid @\\le x\\le @\\}$인 함수 $y=f(x)$의 그래프가 그림과 같이 주어져 있다. $f(@)+f(@)$의 값을 $a$, 함수 $f$의 치역에 속하는 정수의 개수를 $b$라 할 때, $a+b$의 값은? (단, 속이 빈 점은 그래프에 속하지 않는다.)",
   args: [],
   more: {
     domain:
@@ -290,23 +327,28 @@ export const pieceRead = spec<A>({
       const slopes = [1, -1, 2, -2, 0, 3, -3];
       // 경계가 y축 위(0)인 것은 뺀다 — test 와 같은 거름을 앞으로 당겼다.
       // 이 후보 전체는 고정표를 고를 때만 돈다(고정표가 있으면 공용 시험은 고정표만 본다 — index.ts 의 freeze).
-      for (const [p, q] of [
-        [-1, 1],
-        [-2, 1],
-        [-1, 2],
-        [-2, 2],
-        [-2, -1],
-        [1, 2],
+      for (const [d, p, q] of [
+        [0, -1, 1],
+        [0, -2, 1],
+        [0, -1, 2],
+        [0, -2, 2],
+        [0, -2, -1],
+        [0, 1, 2],
+        [1, 1, 2],
+        [1, 1, 3],
+        [1, 2, 3],
       ]) {
-        // 끝점이 지면 안(−3 ~ 3)에 들고 경계에서 끊기는 조각만 늘어놓는다(test 의 첫 두 거름을 앞으로 당겼다 — 공용 시험
+        const { lo: LO, hi: HI, top } = DOMS[d!]!;
+        // 끝점이 지면 안에 들고 경계에서 끊기는 조각만 늘어놓는다(test 의 첫 두 거름을 앞으로 당겼다 — 공용 시험
         // 시간 안에 들게).
         const fits = (v: number, s: number, len: number) =>
-          Math.abs(v + s * len) <= 3;
-        for (const v0 of [-2, 2, -1, 1, 0, 3, -3])
+          Math.abs(v + s * len) <= top;
+        const tops = [-2, 2, -1, 1, 3, -3].filter((v) => Math.abs(v) <= top);
+        for (const v0 of tops)
           for (const s0 of slopes) {
             // 경계의 끝점이 x축 위(0)인 것도 여기서 뺀다.
             if (!fits(v0, s0, p! - LO) || v0 + s0 * (p! - LO) === 0) continue;
-            for (const v2 of [1, -1, 2, -2, 3, -3])
+            for (const v2 of tops)
               for (const s1 of slopes) {
                 if (
                   !fits(v2, s1, q! - p!) ||
@@ -314,7 +356,7 @@ export const pieceRead = spec<A>({
                   v2 + s1 * (q! - p!) === 0
                 )
                   continue;
-                for (const v4 of [-1, 2, 1, -2, 3, -3])
+                for (const v4 of tops)
                   for (const s2 of slopes) {
                     if (!fits(v4, s2, HI - q!) || v4 === v2 + s1 * (q! - p!))
                       continue;
@@ -336,9 +378,11 @@ export const pieceRead = spec<A>({
                         c1!,
                         c2!,
                         0,
+                        d!,
                       ];
                       // 그림을 놓지 않는 거름을 먼저 — 지난 것만 보기 차례 넷을 모두 늘어놓는다(정답 번호를 고를 수 있게).
-                      if (cheap(a)) continue;
+                      // −3 ≤ x ≤ 3 은 적는 수끼리 두 칸 이상 떨어져야 한다(0 ≤ x ≤ 4 는 한 칸이 넓다).
+                      if ((!d && !spaced(a)) || cheap(a)) continue;
                       // 그림 자리(축의 이름표)는 보기 차례와 상관이 없어 조각마다 한 번만 놓아 본다 — 그것도 둘에 하나만
                       // (그림 하나에 2ms 남짓이라 모두 놓으면 공용 시험 시간을 넘는다).
                       if (seen++ % 1) continue;
@@ -350,7 +394,7 @@ export const pieceRead = spec<A>({
                       const r = solve(piecesOf(...a));
                       for (const o of RANKS)
                         if (shown(o, r.wrongs, r.ans).length === 4)
-                          out.push([...a.slice(0, 10), o] as A);
+                          out.push([...a.slice(0, 10), o, d!] as A);
                     }
                   }
               }
@@ -399,16 +443,14 @@ export const pieceRead = spec<A>({
       for (const flipX of [false, true])
         for (const flipY of [1, -1]) {
           const qs = flipX
-            ? [...ps]
-                .reverse()
-                .map((P) => ({
-                  ...P,
-                  a: P.b,
-                  b: P.a,
-                  ca: P.cb,
-                  cb: P.ca,
-                  len: P.hi - P.lo,
-                }))
+            ? [...ps].reverse().map((P) => ({
+                ...P,
+                a: P.b,
+                b: P.a,
+                ca: P.cb,
+                cb: P.ca,
+                len: P.hi - P.lo,
+              }))
             : ps.map((P) => ({ ...P, len: P.hi - P.lo }));
           const lo = Math.min(...qs.flatMap((P) => [flipY * P.a, flipY * P.b]));
           forms.push(
@@ -436,22 +478,22 @@ export const pieceRead = spec<A>({
       `빈 점의 $y$좌표까지 치역에 넣어 치역의 정수를 $${r.wrongs[0]! - r.a}$개로 세었다.`,
       `구간이 바뀌는 $x=${p}$, $x=${q}$에서 빈 점의 $y$좌표를 읽어 $a=${sumText([r.gp, r.gq])}$로 보았다.`,
       `치역을 가장 낮은 점부터 가장 높은 점까지의 정수 전부로 보아 $b=${r.wrongs[2]! - r.a}$로 세었다.`,
-      `다른 조각이 그 값을 가지는데도 빈 점의 $y$좌표를 치역에서 빼 $b=${r.wrongs[3]! - r.a}$로 세었다.`,
+      `그래프의 다른 점이 그 값을 가지는데도 빈 점의 $y$좌표를 치역에서 빼 $b=${r.wrongs[3]! - r.a}$로 세었다.`,
       `$x=${p}$에서만 빈 점의 $y$좌표를 읽어 $a=${sumText([r.gp, r.fq])}$로 보았다.`,
       `조각의 끝점 가운데 찬 점의 $y$좌표만 세어 $b=${r.wrongs[5]! - r.a}$로 보았다.`,
     ];
     return {
       branch: SIDES[P0.cb === P1.cb ? 0 : 1]!,
-      slots: [p, q],
+      slots: [P0.lo, P2.hi, p, q],
       answer: `$${r.ans}$`,
       steps: [
         `$x=${p}$에서 찬 점은 $(${p}, ${r.fp})$이므로 $f(${p})=${r.fp}$이고, $x=${q}$에서 찬 점은 $(${q}, ${r.fq})$이므로 $f(${q})=${r.fq}$이다. 따라서 $a=${sumText([r.fp, r.fq])}$이다.`,
         `조각마다 $y$의 값의 범위를 구하면 $${xText(P0)}$에서 $${yText(P0)}$, $${xText(P1)}$에서 $${yText(P1)}$, $${xText(P2)}$에서 $${yText(P2)}$이다.`,
         `${
           covered.length
-            ? `빈 점의 $y$좌표 가운데 ${covered.map((y) => `$${y}$`).join(", ")}는 다른 조각이 그 값을 가지므로 치역에 들고, `
+            ? `빈 점의 $y$좌표 가운데 ${covered.map((y) => `$${y}$`).join(", ")}는 그래프의 다른 점이 그 값을 가지므로 치역에 들고, `
             : ""
-        }${missed.map((y) => `$${y}$`).join(", ")}는 어느 조각도 갖지 않으므로 치역에 들지 않는다.`,
+        }${missed.map((y) => `$${y}$`).join(", ")}는 그래프의 어느 점도 그 값을 갖지 않으므로 치역에 들지 않는다.`,
         `따라서 치역에 속하는 정수는 $${listText(r.R)}$의 $${r.b}$개이므로 $b=${r.b}$이고, $a+b=${sumText([r.a, r.b])}$이다.`,
       ],
       wrong: shown(a[10], r.wrongs, r.ans).map(
@@ -463,8 +505,16 @@ export const pieceRead = spec<A>({
   check(slots, _form, choices, g, figure) {
     // 인쇄되는 그림에서 조각과 찬 점 · 빈 점을 다시 읽고, 발문의 두 x 에서 함숫값을 구해 a, b 를 구한다.
     const ps = readPieces(figure);
+    // 발문의 정의역이 그림의 정의역과 같아야 한다(그림의 첫 조각의 왼쪽 끝 · 끝 조각의 오른쪽 끝).
+    need(
+      Number(slots[0]) === ps[0]!.lo && Number(slots[1]) === ps[2]!.hi,
+      "발문의 정의역이 그림과 다르다",
+    );
     const r = solve(ps);
-    const a = slots.map((t) => fAt(ps, Number(t))).reduce((s, v) => s + v, 0);
+    const a = slots
+      .slice(2)
+      .map((t) => fAt(ps, Number(t)))
+      .reduce((s, v) => s + v, 0);
     const ans = `$${a + r.b}$`;
     need(choices.map((c) => c.trim()).includes(ans), "정답이 보기에 없다");
     return withGraph(res(ans, [num(a), num(r.b)]), {
