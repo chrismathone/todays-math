@@ -64,19 +64,30 @@ const quads = (lo: number, hi: number) =>
     .filter(([a, b, c]) => a < b && b < c && b + c - a > c && b + c - a <= hi)
     .map(([a, b, c]) => [a, b, c, b + c - a]);
 /** 바깥 둘 · 안쪽 둘의 곱과 일차항의 계수 */
-const pairs = (u: readonly number[]) => ({ P: u[0] * u[3], Q: u[1] * u[2], s: u[0] + u[3] });
+const pairs = (u: readonly number[]) => ({
+  P: u[0] * u[3],
+  Q: u[1] * u[2],
+  s: u[0] + u[3],
+});
 /** 네 일차식 (x+u)의 곱의 글 */
 const fourText = (u: readonly number[]) => linear(u.map((v) => -v));
 /** √v i 의 글(v>0) */
 const imT = (v: number) => (sqrtT(v) === "1" ? "i" : `${sqrtT(v)}i`);
 /** 정답과 같은 값의 오답 · 같은 값을 걷는다(설명대로 하면 정답이 나오는 잘못은 오답이 아니다) */
 const clean = (v: number, list: readonly (readonly [number, string])[]) =>
-  list.filter(([w], i) => w !== v && Number.isFinite(w) && list.findIndex(([u]) => u === w) === i);
+  list.filter(
+    ([w], i) =>
+      w !== v && Number.isFinite(w) && list.findIndex(([u]) => u === w) === i,
+  );
 /**
  * `strictPlaced`와 같되, 고른 오답 넷과 정답 사이에 부호만 다른 짝이 «정답과 그 부호를 바꾼 값» 하나뿐이면 그
  * 오답을 걷고 다시 놓는다(HC10104 d77aaeef4 재검토 5 — 짝이 하나뿐이면 풀지 않고 그 둘 가운데서 고른다).
  */
-function seat(v: number, list: readonly (readonly [number, string])[], place: number) {
+function seat(
+  v: number,
+  list: readonly (readonly [number, string])[],
+  place: number,
+) {
   const out = strictPlaced(v, list, place);
   const vals = [v, ...out.map(([w]) => Number(w))];
   const pairs = vals.filter((x) => x > 0 && vals.includes(-x)).length;
@@ -104,7 +115,9 @@ function complexOf(text: string): [number, number] {
   const m = /^(-?\d+)?(?:([+-])?(\d*)i)?$/.exec(text.trim());
   need(Boolean(m), "복소수의 글이 아닙니다.");
   const re = m![1] ? Number(m![1]) : 0;
-  const im = text.includes("i") ? (m![2] === "-" ? -1 : 1) * (m![3] ? Number(m![3]) : 1) : 0;
+  const im = text.includes("i")
+    ? (m![2] === "-" ? -1 : 1) * (m![3] ? Number(m![3]) : 1)
+    : 0;
   return [re, im];
 }
 /** 유리수인 값의 수 */
@@ -141,7 +154,8 @@ const realSquareSum = spec({
     when: "t1>0이면 두 실근, t2<0이면 두 허근이다. 실근의 제곱의 합은 2t1이다.",
     branch: "실근이 정수 / 무리수(같은 판단 — 다섯까지)",
     load: "계수의 절댓값 60 이하",
-    each: () => seated(spread(grid(span(2, 15), span(-12, -1)), "x15-real-square-sum")),
+    each: () =>
+      seated(spread(grid(span(2, 15), span(-12, -1)), "x15-real-square-sum")),
     test: (t1: number, t2: number) => Math.abs(t1 * t2) > 60 && "계수가 큼",
     twin: (t1: number, t2: number) => ratioKey(t1, t2),
     same: (t1: number, t2: number) => [eqKey([1, 0, -(t1 + t2), 0, t1 * t2])],
@@ -152,13 +166,25 @@ const realSquareSum = spec({
     const r = sqrtT(t1);
     const z = imT(-t2);
     const wrong: [number, string][] = [
-      [2 * (t1 + t2), `허근 $\\pm ${z}$의 제곱 $${t2}$까지 네 근의 제곱을 모두 더했다.`],
+      [
+        2 * (t1 + t2),
+        `허근 $\\pm ${z}$의 제곱 $${t2}$까지 네 근의 제곱을 모두 더했다.`,
+      ],
       [t1, `두 실근 $\\pm ${r}$ 가운데 한 근의 제곱만 구했다.`],
-      [2 * (t1 - t2), `허근 $\\pm ${z}$의 제곱을 양수 $${-t2}$로 보아 네 근의 제곱을 모두 더했다.`],
+      [
+        2 * (t1 - t2),
+        `허근 $\\pm ${z}$의 제곱을 양수 $${-t2}$로 보아 네 근의 제곱을 모두 더했다.`,
+      ],
       [t1 + t2, `$x^2$의 두 값 $${t1}$, $${t2}$를 한 번씩만 더했다.`],
       [2 * t2, `실근 대신 두 허근 $\\pm ${z}$의 제곱을 더했다.`],
-      [t1 * t1 + t2 * t2, `$t$에 대한 이차방정식의 두 근 $${t1}$, $${t2}$의 제곱의 합을 구했다.`],
-      [2 * t1 * t1, `$x^2=${t1}$에서 제곱근을 취하지 않고 실근을 $\\pm ${t1}$로 보아 제곱하여 더했다.`],
+      [
+        t1 * t1 + t2 * t2,
+        `$t$에 대한 이차방정식의 두 근 $${t1}$, $${t2}$의 제곱의 합을 구했다.`,
+      ],
+      [
+        2 * t1 * t1,
+        `$x^2=${t1}$에서 제곱근을 취하지 않고 실근을 $\\pm ${t1}$로 보아 제곱하여 더했다.`,
+      ],
     ];
     return {
       branch: `${r.includes("sqrt") ? "실근이 무리수" : "실근이 정수"} · ${z.includes("sqrt") ? "허근의 허수부분이 무리수" : "허근의 허수부분이 정수"}`,
@@ -192,23 +218,33 @@ const imaginaryProductOfProduct = spec({
   prompt: `방정식 $@=@$의 두 허근의 곱을 구하시오.`,
   args: [],
   more: {
-    domain: "p는 ±1~5, 실근을 주는 값 tr과 허근을 주는 값 ti는 ±1~12(서로 다름), 왼쪽 괄호의 상수 a는 ±1~6",
+    domain:
+      "p는 ±1~5, 실근을 주는 값 tr과 허근을 주는 값 ti는 ±1~12(서로 다름), 왼쪽 괄호의 상수 a는 ±1~6",
     when: "우변이 0이 아니고 두 괄호의 상수가 서로 다르고 0이 아니다. tr에서 실근, ti에서 허근이 나온다.",
     branch: "실근인 쪽이 서로 다른 두 실근 / 중근",
     load: "우변의 절댓값 60 이하",
     each: () =>
       spread(
-        grid(nonzero(5), nonzero(12), nonzero(12), nonzero(6)).filter(([, a, b]) => a !== b),
+        grid(nonzero(5), nonzero(12), nonzero(12), nonzero(6)).filter(
+          ([, a, b]) => a !== b,
+        ),
         "x15-imaginary-product-of-product",
       ),
     test: (p: number, tr: number, ti: number, a: number) => {
       const b = -(tr + ti) - a;
       const k = a * b - tr * ti;
-      if (b === 0 || a === b || k === 0 || Math.abs(k) > 60) return "괄호 · 우변";
-      return !(discOf(p, tr) >= 0 && discOf(p, ti) < 0) && "tr이 실근, ti가 허근이 아님";
+      if (b === 0 || a === b || k === 0 || Math.abs(k) > 60)
+        return "괄호 · 우변";
+      return (
+        !(discOf(p, tr) >= 0 && discOf(p, ti) < 0) &&
+        "tr이 실근, ti가 허근이 아님"
+      );
     },
-    twin: (p: number, tr: number, ti: number) => eqTwin(nested(p, -(tr + ti), tr * ti)),
-    same: (p: number, tr: number, ti: number) => [eqKey(nested(p, -(tr + ti), tr * ti))],
+    twin: (p: number, tr: number, ti: number) =>
+      eqTwin(nested(p, -(tr + ti), tr * ti)),
+    same: (p: number, tr: number, ti: number) => [
+      eqKey(nested(p, -(tr + ti), tr * ti)),
+    ],
     count: 5,
   },
   make(p: number, tr: number, ti: number, a: number) {
@@ -276,11 +312,15 @@ const imaginarySquareSum = spec({
   prompt: `방정식 $@=@$의 두 허근을 $\\alpha$, $\\beta$라 할 때, $\\alpha^2+\\beta^2$의 값은?`,
   args: [],
   more: {
-    domain: "네 수 u는 -6~8에서 바깥 둘과 안쪽 둘의 합이 같은 것, 실근을 주는 값 tr은 ±1~15, 정답 자리 0~4",
+    domain:
+      "네 수 u는 -6~8에서 바깥 둘과 안쪽 둘의 합이 같은 것, 실근을 주는 값 tr은 ±1~15, 정답 자리 0~4",
     when: "치환한 한 값에서 두 실근, 다른 값에서 두 허근이 나온다. 공통부분의 일차항이 0이 아니다.",
     branch: "공통부분의 일차항이 양수 / 음수(같은 판단 — 다섯까지)",
     load: "우변의 절댓값 200 이하",
-    each: () => seated(spread(grid(quads(-6, 8), nonzero(15)), "x15-imaginary-square-sum")),
+    each: () =>
+      seated(
+        spread(grid(quads(-6, 8), nonzero(15)), "x15-imaginary-square-sum"),
+      ),
     test: (u: number[], tr: number) => fourTest(u, tr),
     twin: (u: number[], tr: number) => eqTwin(fourEq(u, fourCase(u, tr).k)),
     same: (u: number[], tr: number) => [eqKey(fourEq(u, fourCase(u, tr).k))],
@@ -291,9 +331,18 @@ const imaginarySquareSum = spec({
     const inner = `x^2${tm(s, "x")}`;
     const v = s * s + 2 * ti;
     const wrong: [number, string][] = [
-      [s * s - 2 * ti, `두 허근의 곱을 상수항의 부호를 바꾸지 않은 $${ti}$로 보았다.`],
-      [s * s + 2 * tr, `허근이 아닌 $x^2${tm(s, "x")}${sgn(-tr)}=0$의 두 근으로 계산했다.`],
-      [s * s, `$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2$으로 보아 $2\\alpha\\beta$를 빼지 않았다.`],
+      [
+        s * s - 2 * ti,
+        `두 허근의 곱을 상수항의 부호를 바꾸지 않은 $${ti}$로 보았다.`,
+      ],
+      [
+        s * s + 2 * tr,
+        `허근이 아닌 $x^2${tm(s, "x")}${sgn(-tr)}=0$의 두 근으로 계산했다.`,
+      ],
+      [
+        s * s,
+        `$\\alpha^2+\\beta^2$을 $(\\alpha+\\beta)^2$으로 보아 $2\\alpha\\beta$를 빼지 않았다.`,
+      ],
       [2 * ti, `두 허근의 합을 $0$으로 보아 $-2\\alpha\\beta$만 구했다.`],
       [2 * s * s + 2 * (tr + ti), `실근까지 네 근의 제곱을 모두 더했다.`],
       [s * s + 4 * ti, `$(\\alpha+\\beta)^2$에서 $4\\alpha\\beta$를 뺐다.`],
@@ -337,7 +386,12 @@ const realRootCount = spec({
     branch: "중근이 있음 / 허근이 있음 / 둘 다 있음 — 세는 판단이 다르다",
     load: "계수의 절댓값 60 이하",
     each: () =>
-      spread(grid(nonzero(6), span(-12, 12), span(-12, 12)).filter(([, a, b]) => a > b), "x15-real-count"),
+      spread(
+        grid(nonzero(6), span(-12, 12), span(-12, 12)).filter(
+          ([, a, b]) => a > b,
+        ),
+        "x15-real-count",
+      ),
     test: (p: number, t1: number, t2: number) => {
       const ds = [t1, t2].map((t) => discOf(p, t));
       if (ds.every((d) => d > 0)) return "모두 두 실근";
@@ -345,8 +399,11 @@ const realRootCount = spec({
       if (t1 + t2 === 0 || t1 * t2 === 0) return "항이 빠짐";
       return Math.abs(t1 * t2) > 60 && "계수가 큼";
     },
-    twin: (p: number, t1: number, t2: number) => eqTwin(nested(p, -(t1 + t2), t1 * t2)),
-    same: (p: number, t1: number, t2: number) => [eqKey(nested(p, -(t1 + t2), t1 * t2))],
+    twin: (p: number, t1: number, t2: number) =>
+      eqTwin(nested(p, -(t1 + t2), t1 * t2)),
+    same: (p: number, t1: number, t2: number) => [
+      eqKey(nested(p, -(t1 + t2), t1 * t2)),
+    ],
     // 답은 1, 2, 3뿐이다(0은 «실근이 없다», 4는 판단이 없다). 같은 답이 삼분의 일을 넘지 않으려면 셋까지다.
     count: 3,
   },
@@ -364,7 +421,12 @@ const realRootCount = spec({
     const hasDouble = ds.includes(0);
     const hasImag = ds.some((d) => d < 0);
     return {
-      branch: hasDouble && hasImag ? "중근과 허근이 모두 있음" : hasDouble ? "중근이 있음" : "허근이 있음",
+      branch:
+        hasDouble && hasImag
+          ? "중근과 허근이 모두 있음"
+          : hasDouble
+            ? "중근이 있음"
+            : "허근이 있음",
       slots: [nest(inner, -(t1 + t2), t1 * t2)],
       answer: `$${total}$`,
       steps: [
@@ -372,7 +434,9 @@ const realRootCount = spec({
         line(t1, ds[0]),
         line(t2, ds[1]),
         `$t$의 값이 다르면 $${inner}$의 값이 다르므로 두 이차방정식에 같은 근은 없다. 따라서 서로 다른 실근의 개수는 ${
-          cnt.every((c) => c > 0) ? `$${cnt[0]}+${cnt[1]}=${total}$` : `$${total}$`
+          cnt.every((c) => c > 0)
+            ? `$${cnt[0]}+${cnt[1]}=${total}$`
+            : `$${total}$`
         }이다.`,
       ],
     };
@@ -397,15 +461,19 @@ const realRootsOfFour = spec({
   prompt: `방정식 $@=@$의 실근을 모두 구하고, 그 과정을 서술하시오.`,
   args: [],
   more: {
-    domain: "네 수 u는 -6~8에서 바깥 둘과 안쪽 둘의 합이 같은 것, 실근을 주는 값 tr은 ±1~15",
+    domain:
+      "네 수 u는 -6~8에서 바깥 둘과 안쪽 둘의 합이 같은 것, 실근을 주는 값 tr은 ±1~15",
     when: "치환한 한 값에서 두 실근, 다른 값에서 두 허근이 나온다. 우변 · 공통부분의 일차항 · tr이 0이 아니다(0이면 «우변을 옮기지 않은» · «이항하지 않은» 오류가 정답이 된다).",
     branch: "실근이 유리수 / 무리수(같은 판단 — 다섯까지)",
     load: "우변의 절댓값 200 이하",
-    each: () => spread(grid(quads(-6, 8), nonzero(15)), "x15-real-roots-of-four"),
+    each: () =>
+      spread(grid(quads(-6, 8), nonzero(15)), "x15-real-roots-of-four"),
     test: (u: number[], tr: number) => {
       const { P, Q, k } = fourCase(u, tr);
       // 우변을 옮기지 않은 오류(t=k-P 또는 t=k-Q)가 실근을 주는 값과 같으면 그 오류가 정답에 닿는다.
-      return fourTest(u, tr) || ((k - P === tr || k - Q === tr) && "오류가 정답");
+      return (
+        fourTest(u, tr) || ((k - P === tr || k - Q === tr) && "오류가 정답")
+      );
     },
     twin: (u: number[], tr: number) => eqTwin(fourEq(u, fourCase(u, tr).k)),
     same: (u: number[], tr: number) => [eqKey(fourEq(u, fourCase(u, tr).k))],
@@ -462,7 +530,9 @@ const realRootsOfFour = spec({
     const p = halfCubic(f);
     const ts = commonValues(roots, p);
     const sides = pairConsts(ts, intOf(k)).map((c) => E(poly([1, p, c])));
-    const ti = ts.find((t) => !real.some((z) => same(sumOf([mul(z, z), mul(n(p), z)]), t)))!;
+    const ti = ts.find(
+      (t) => !real.some((z) => same(sumOf([mul(z, z), mul(n(p), z)]), t)),
+    )!;
     return res(rootsText(real), sides, ts, real, [p * p + 4 * num(ti)]);
   },
 });
@@ -492,7 +562,12 @@ const biquadraticFromRoot = spec({
     branch: "x²의 계수가 양수(d>c) / 음수(d<c)",
     load: "b=(c²+d²)² 900 이하",
     each: () =>
-      seated(spread(grid(span(1, 4), span(1, 5)).filter(([c, d]) => c !== d), "x15-biquadratic-from-root")),
+      seated(
+        spread(
+          grid(span(1, 4), span(1, 5)).filter(([c, d]) => c !== d),
+          "x15-biquadratic-from-root",
+        ),
+      ),
     test: (c: number, d: number) => (c * c + d * d) ** 2 > 900 && "계수가 큼",
     twin: (c: number, d: number) => ratioKey(c, d),
     same: (c: number, d: number) => {
@@ -509,13 +584,22 @@ const biquadraticFromRoot = spec({
     const z = cT(c, d);
     const s2 = c * c - d * d;
     const wrong: [number, string][] = [
-      [2 * s + 4 * c * c + b, `$(x^2+${s})^2$에서 $${4 * c * c}x^2$을 빼지 않고 더했다.`],
-      [2 * s2 - 4 * c * c + s2 * s2, `두 켤레근의 곱을 $${c * c}-${d * d}$로 계산했다.`],
+      [
+        2 * s + 4 * c * c + b,
+        `$(x^2+${s})^2$에서 $${4 * c * c}x^2$을 빼지 않고 더했다.`,
+      ],
+      [
+        2 * s2 - 4 * c * c + s2 * s2,
+        `두 켤레근의 곱을 $${c * c}-${d * d}$로 계산했다.`,
+      ],
       [a + s, `$b$를 두 허근 $${z}$, $${cT(c, -d)}$의 곱 $${s}$로만 보았다.`],
       [a, `$b$를 빠뜨리고 $a$만 구했다.`],
       [b, `$a$를 빠뜨리고 $b$만 구했다.`],
       [-a + b, `$x^2$의 계수의 부호를 바꾸어 $a=${-a}$로 썼다.`],
-      [s - 2 * c, `$x^2=t$로 놓은 $t$에 대한 이차방정식의 두 근을 $${z}$, $${cT(c, -d)}$로 보아 $a=${-2 * c}$, $b=${s}$로 구했다.`],
+      [
+        s - 2 * c,
+        `$x^2=t$로 놓은 $t$에 대한 이차방정식의 두 근을 $${z}$, $${cT(c, -d)}$로 보아 $a=${-2 * c}$, $b=${s}$로 구했다.`,
+      ],
     ];
     return {
       branch: `${a > 0 ? "x²의 계수가 양수" : "x²의 계수가 음수"} · 실수부분 ${c % 2 ? "홀수" : "짝수"}`,
@@ -544,7 +628,8 @@ const biquadraticFromRoot = spec({
 
 /** p·r 의 글(p=±1이면 계수를 쓰지 않는다) */
 const timesT = (p: number, r: number) => {
-  const body = p === 1 || p === -1 ? wrap(r) : `${Math.abs(p)}\\times ${wrap(r)}`;
+  const body =
+    p === 1 || p === -1 ? wrap(r) : `${Math.abs(p)}\\times ${wrap(r)}`;
   return p < 0 ? `-${body}` : `+${body}`;
 };
 
@@ -562,11 +647,16 @@ const productFromGivenRoot = spec({
   prompt: `사차방정식 $@+k=0$의 한 근이 $@$일 때, 이 방정식의 두 허근의 곱을 구하시오. (단, $k$는 실수이다.)`,
   args: [],
   more: {
-    domain: "공통부분 x²+px의 p는 ±1~5, (x²+px)의 계수 A는 ±1~20, 주어진 근 r는 ±1~6",
+    domain:
+      "공통부분 x²+px의 p는 ±1~5, (x²+px)의 계수 A는 ±1~20, 주어진 근 r는 ±1~6",
     when: "r가 주는 값 t0=r²+pr와 다른 값 t'=-A-t0가 다르고, t'에서 허근이 나온다.",
     branch: "주어진 근 쪽이 서로 다른 두 실근 / 중근",
     load: "k의 절댓값 400 이하",
-    each: () => spread(grid(nonzero(5), nonzero(20), nonzero(6)), "x15-product-from-root"),
+    each: () =>
+      spread(
+        grid(nonzero(5), nonzero(20), nonzero(6)),
+        "x15-product-from-root",
+      ),
     test: (p: number, A: number, r: number) => {
       const t0 = r * r + p * r;
       const tp = -A - t0;
@@ -603,7 +693,9 @@ const productFromGivenRoot = spec({
   check([lhs, r]) {
     lhs = `${lhs}+k`;
     const g = put(E(lhs), "x", n(intOf(r)));
-    const kv = val(coef(g, "k", 0)).neg().div(val(coef(g, "k", 1)));
+    const kv = val(coef(g, "k", 0))
+      .neg()
+      .div(val(coef(g, "k", 1)));
     const f = put(E(lhs), "k", n(Number(kv.n), Number(kv.d)));
     const ims = imags(distinct(rootsOf(f)));
     need(ims.length === 2, "허근이 둘이 아닙니다.");
@@ -619,16 +711,30 @@ function slipOf(u: readonly number[], r: number): [number, string] | null {
   const { P, Q, s } = pairs(u);
   const t0 = r * r + s * r;
   const tp = -(P + Q) - t0;
-  const ok = (w: number) => w !== t0 && w !== tp && !(discOf(s, w) < 0 && discOf(s, tp) < 0);
+  const ok = (w: number) =>
+    w !== t0 && w !== tp && !(discOf(s, w) < 0 && discOf(s, tp) < 0);
   const a = P + Q - t0;
-  if (ok(a)) return [a, `두 근의 합을 $${P + Q}$로 보아 다른 한 값을 $t=${a}$로 구했다.`];
+  if (ok(a))
+    return [
+      a,
+      `두 근의 합을 $${P + Q}$로 보아 다른 한 값을 $t=${a}$로 구했다.`,
+    ];
   const b = -(P + Q) + t0;
-  if (ok(b)) return [b, `두 근의 합에서 $${t0}$을 빼지 않고 더하여 다른 한 값을 $t=${-(P + Q)}${sgn(t0)}=${b}$로 구했다.`];
+  if (ok(b))
+    return [
+      b,
+      `두 근의 합에서 $${t0}$을 빼지 않고 더하여 다른 한 값을 $t=${-(P + Q)}${sgn(t0)}=${b}$로 구했다.`,
+    ];
   return null;
 }
 /** 내림차순 계수 cs를 x-r로 나눈 몫(조립제법) */
 const divideBy = (cs: readonly number[], r: number) =>
-  cs.slice(0, -1).reduce<number[]>((q, c) => [...q, c + (q.length ? r * q[q.length - 1] : 0)], []);
+  cs
+    .slice(0, -1)
+    .reduce<number[]>(
+      (q, c) => [...q, c + (q.length ? r * q[q.length - 1] : 0)],
+      [],
+    );
 
 const restOfFour = spec({
   key: "remaining-real-roots-of-four-factor-product-with-given-root",
@@ -643,7 +749,8 @@ const restOfFour = spec({
   prompt: `방정식 $@=k$의 한 근이 $@$일 때, 이 방정식의 나머지 실근을 모두 구하고, 그 과정을 서술하시오. (단, $k$는 실수이다.)`,
   args: [],
   more: {
-    domain: "네 수 u는 -6~8에서 바깥 둘과 안쪽 둘의 합이 같은 것, 주어진 근 r는 -8~8",
+    domain:
+      "네 수 u는 -6~8에서 바깥 둘과 안쪽 둘의 합이 같은 것, 주어진 근 r는 -8~8",
     when: "공통부분의 일차항 s, 두 짝의 상수항의 합, 주어진 근이 주는 값 t0이 0이 아니다(0이면 «합의 부호» · «이항하지 않은» 오류가 정답이 된다). r는 x=-s/2가 아니다. 다른 값 t'이 t0과 다르고 중근을 주지 않는다. 다른 값에서 허근이 나오면 «부호를 바꾼 합»으로 얻은 값에서는 실근이 나와야 그 오류가 정답과 다르다.",
     branch: "다른 값에서 실근이 나옴 / 나오지 않음 — 버리는 판단이 있고 없음",
     load: "k의 절댓값 300 이하",
@@ -652,7 +759,8 @@ const restOfFour = spec({
       const { P, Q, s } = pairs(u);
       const t0 = r * r + s * r;
       const tp = -(P + Q) - t0;
-      if (s === 0 || P + Q === 0 || P * Q === 0 || t0 === 0 || 2 * r === -s) return "0인 값";
+      if (s === 0 || P + Q === 0 || P * Q === 0 || t0 === 0 || 2 * r === -s)
+        return "0인 값";
       // 주어진 근이 한 일차식의 근이면 k=0이라 나머지 근을 식에서 그대로 읽는다(검토 2).
       if ((t0 + P) * (t0 + Q) === 0) return "주어진 근이 인수의 근";
       if (tp === t0 || discOf(s, tp) === 0) return "다른 값";
@@ -742,11 +850,19 @@ const restOfFour = spec({
     const t = (z: Sum) => sumOf([mul(z, z), mul(n(p), z)]);
     const ts = commonValues(roots, p);
     const t0 = t(n(x0));
-    const sides = pairConsts(ts, Number(kv.n) / Number(kv.d)).map((c) => E(poly([1, p, c])));
+    const sides = pairConsts(ts, Number(kv.n) / Number(kv.d)).map((c) =>
+      E(poly([1, p, c])),
+    );
     const mate = rest.filter((z) => same(t(z), t0));
     const far = rest.filter((z) => !same(t(z), t0));
     const tp = ts.find((v) => !same(v, t0))!;
-    return res(rootsText(rest), sides, ts, mate, far.length ? far : [p * p + 4 * num(tp)]);
+    return res(
+      rootsText(rest),
+      sides,
+      ts,
+      mate,
+      far.length ? far : [p * p + 4 * num(tp)],
+    );
   },
 });
 
@@ -779,11 +895,14 @@ const noRealCommonMin = spec({
   prompt: `사차방정식 $@+k=0$이 실근을 갖지 않도록 하는 정수 $k$의 최솟값은?`,
   args: [],
   more: {
-    domain: "공통부분 x²+px의 p는 ±1~6, (x²+px)의 계수 A는 ±1~12, 정답 자리 0~4",
+    domain:
+      "공통부분 x²+px의 p는 ±1~6, (x²+px)의 계수 A는 ±1~12, 정답 자리 0~4",
     when: "축이 경곗값의 오른쪽이면 판별식, 왼쪽이면 경곗값에서의 함숫값으로 정한다. 두 조건이 같은 최솟값을 주면 판단이 갈리지 않아 뺀다.",
-    branch: "축이 경곗값의 오른쪽(판별식) / 왼쪽(경곗값에서의 함숫값) — 세우는 조건이 다르다",
+    branch:
+      "축이 경곗값의 오른쪽(판별식) / 왼쪽(경곗값에서의 함숫값) — 세우는 조건이 다르다",
     load: "답의 절댓값 200 이하",
-    each: () => seated(spread(grid(nonzero(6), nonzero(12)), "x15-no-real-common")),
+    each: () =>
+      seated(spread(grid(nonzero(6), nonzero(12)), "x15-no-real-common")),
     test: (p: number, A: number) => {
       const { v, bD, bH } = noRealCommon(p, A);
       if (Math.abs(v) > 200) return "답이 큼";
@@ -801,13 +920,21 @@ const noRealCommonMin = spec({
     const half = `\\left(x${p > 0 ? "+" : "-"}${fx(Math.abs(p) / 2)}\\right)^2`;
     const wrong: [number, string][] = [
       right
-        ? [Math.floor(bH) + 1, `판별식을 따지지 않고 $t=${H}$에서의 함숫값이 양수인 것만으로 구했다.`]
-        : [Math.floor(bD) + 1, `축의 위치를 따지지 않고 판별식이 음수인 것만으로 구했다.`],
+        ? [
+            Math.floor(bH) + 1,
+            `판별식을 따지지 않고 $t=${H}$에서의 함숫값이 양수인 것만으로 구했다.`,
+          ]
+        : [
+            Math.floor(bD) + 1,
+            `축의 위치를 따지지 않고 판별식이 음수인 것만으로 구했다.`,
+          ],
       ...(Number.isInteger(bound)
         ? [
             [
               bound,
-              right ? `판별식이 $0$일 때도 실근이 없다고 보았다.` : `$t=${H}$에서의 함숫값이 $0$일 때도 실근이 없다고 보았다.`,
+              right
+                ? `판별식이 $0$일 때도 실근이 없다고 보았다.`
+                : `$t=${H}$에서의 함숫값이 $0$일 때도 실근이 없다고 보았다.`,
             ] as [number, string],
           ]
         : []),
@@ -818,15 +945,25 @@ const noRealCommonMin = spec({
             Math.floor(h * h - A * h) + 1,
             `$${fH}$를 계산할 때 $${H}$의 제곱을 $-${fx(h * h)}$로 계산했다.`,
           ],
-      [minWith(A, -p / 2), `$y=${inner}$의 그래프의 꼭짓점의 $x$좌표 $${fx(-p / 2)}$를 $t$의 경곗값으로 썼다.`],
-      [Math.ceil(bound) - 1, `실근을 갖지 않을 조건의 부등호를 거꾸로 세워 그 범위에서 가장 큰 정수를 골랐다.`],
-      [minWith(A, -h), `$${inner}=${half}-${fx(-h)}$에서 $t$의 경곗값의 부호를 바꾸어 $${fx(-h)}$로 썼다.`],
+      [
+        minWith(A, -p / 2),
+        `$y=${inner}$의 그래프의 꼭짓점의 $x$좌표 $${fx(-p / 2)}$를 $t$의 경곗값으로 썼다.`,
+      ],
+      [
+        Math.ceil(bound) - 1,
+        `실근을 갖지 않을 조건의 부등호를 거꾸로 세워 그 범위에서 가장 큰 정수를 골랐다.`,
+      ],
+      [
+        minWith(A, -h),
+        `$${inner}=${half}-${fx(-h)}$에서 $t$의 경곗값의 부호를 바꾸어 $${fx(-h)}$로 썼다.`,
+      ],
     ];
     const gh = h * h + A * h;
     // 축의 위치를 따지지 않은 값(이 유형의 핵심 잘못)은 늘 보기에 둔다(검토 11 — 빠지면 틀린 학생이 스스로 알아챈다).
     // 그 값은 축이 왼쪽이면 정답보다 크고 오른쪽이면 작으므로, 놓을 수 없는 정답 자리의 후보는 버린다.
     const choices = seat(v, clean(v, wrong), place);
-    if (!choices.some(([w]) => Number(w) === wrong[0][0])) throw Error("축의 위치를 따지지 않은 값이 보기에 없습니다.");
+    if (!choices.some(([w]) => Number(w) === wrong[0][0]))
+      throw Error("축의 위치를 따지지 않은 값이 보기에 없습니다.");
     return {
       branch: `${right ? "축이 경곗값의 오른쪽" : "축이 경곗값의 왼쪽"} · 일차항 ${p > 0 ? "양수" : "음수"}`,
       slots: [`(${inner})^2${tm(A, `(${inner})`)}`],
@@ -859,10 +996,17 @@ const noRealCommonMin = spec({
     const [, c3, c2, c1, c0] = at(0);
     const p = c3 / 2;
     const A = c2 - p * p;
-    need(Number.isInteger(p) && c1 === A * p && c0 === 0, "공통부분 꼴이 아닙니다.");
+    need(
+      Number.isInteger(p) && c1 === A * p && c0 === 0,
+      "공통부분 꼴이 아닙니다.",
+    );
     const right = -A / 2 >= -(p * p) / 4;
     // 축 t=−A/2도 맞춘다(축이 오른쪽이면 답이 A의 부호에 매이지 않는다).
-    return res(best!, [n(-p * p, 4), n(-A, 2), right ? n(A * A, 4) : n(4 * A * p * p - p ** 4, 16)]);
+    return res(best!, [
+      n(-p * p, 4),
+      n(-A, 2),
+      right ? n(A * A, 4) : n(4 * A * p * p - p ** 4, 16),
+    ]);
   },
 });
 
@@ -883,7 +1027,8 @@ const noRealSymmetricMin = spec({
     when: "|a|<4이면 축이 -2와 2 사이에 있어 t=±2에서의 값으로, |a|≥4이면 판별식으로 정한다.",
     branch: "축이 -2와 2 사이 / 바깥 — 세우는 조건이 다르다",
     load: "답 40 이하",
-    each: () => spread(nonzero(12), "x15-no-real-symmetric").map((a) => [a] as [number]),
+    each: () =>
+      spread(nonzero(12), "x15-no-real-symmetric").map((a) => [a] as [number]),
     twin: (a: number) => `${Math.abs(a)}`,
     same: (a: number) => [`sym4a:${Math.abs(a)}`],
     count: 5,
