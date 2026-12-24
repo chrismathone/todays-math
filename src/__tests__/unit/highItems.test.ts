@@ -31,6 +31,9 @@ describe("고등 원작의 발문 틀과 표기", () => {
     expect(fitJosa("$11x$, $x^{1}$, $\\dfrac{1}{2}x$")).toBe(
       "$11x$, $x^{1}$, $\\dfrac{1}{2}x$",
     );
+    expect(
+      fitJosa("$\\varnothing$를 $A\\cap B=\\varnothing$와 $\\emptyset$로"),
+    ).toBe("$\\varnothing$을 $A\\cap B=\\varnothing$과 $\\emptyset$으로");
   });
   it("지운 계수 1을 발문에서 다시 읽는다", () => {
     const t = template("$@A@B=@$을 만족한다.");
