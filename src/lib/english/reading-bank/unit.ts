@@ -194,6 +194,27 @@ const joined = (answers: readonly string[], labels: readonly string[]) =>
     )
     .join(" / ");
 
+/** 열쇠에 담는 인정 답의 수(계약의 상한) */
+const ACCEPTED_MAX = 12;
+/** 칸마다의 정답과 다른 답을 엮은 것 — 첫째가 정답이고, 다른 답이 적게 든 것부터 상한까지 */
+function combined(
+  answers: readonly string[],
+  others: readonly (readonly string[])[],
+): string[][] {
+  let rows: { row: string[]; swapped: number }[] = [{ row: [], swapped: 0 }];
+  answers.forEach((answer, i) => {
+    rows = rows.flatMap(({ row, swapped }) =>
+      [...new Set([answer, ...(others[i] ?? [])])].map((one) => ({
+        row: [...row, one],
+        swapped: swapped + Number(one !== answer),
+      })),
+    );
+    // 칸이 많아도 부풀지 않게 — 적게 바꾼 것부터 남긴다
+    rows = rows.sort((a, b) => a.swapped - b.swapped).slice(0, ACCEPTED_MAX);
+  });
+  return rows.map(({ row }) => row);
+}
+
 function keyOf(
   type: PassageType,
   shown: ShownQuestion,
@@ -207,7 +228,12 @@ function keyOf(
   if (open.answers.length > 1)
     return {
       grading: "exactOrJudge",
-      key: { kind: "text", accepted: [joined(open.answers, shown.labels)] },
+      key: {
+        kind: "text",
+        accepted: combined(open.answers, open.accepted).map((answers) =>
+          joined(answers, shown.labels),
+        ),
+      },
     };
   return {
     // 낱말을 다 준 배열은 글자로 갈린다. 조건 영작은 다른 옳은 문장이 있을 수 있어 다르면 선생님이 가린다
@@ -216,7 +242,7 @@ function keyOf(
       kind: "text",
       accepted: [
         ...new Set([open.answers[0]!, ...(open.accepted[0] ?? [])]),
-      ].slice(0, 12),
+      ].slice(0, ACCEPTED_MAX),
     },
   };
 }

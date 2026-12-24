@@ -203,6 +203,10 @@ const relativeKo: Record<string, string> = {
   who: "who를",
 };
 
+/** «a … of + 복수 명사» 가 수를 어림하는 말로도 읽히는 머리말 */
+const HEAPS = set(
+  "heap pile stack bunch handful load host array mass string swarm wave flood stream collection set series",
+);
 /** 무리의 사람들이 하는 일인가 — The town was choosing · has decided · decides. «The town was quiet» 는 아니다 */
 const groupActs = (noun: Token, verb: Token, next?: Token) =>
   GROUPS.has(noun.low) &&
@@ -226,6 +230,13 @@ export const RULES: readonly Rule[] = [
         const near = t[subject.near];
         if (head.number !== number || t[subject.from].tag === "num") return [];
         if (groupActs(head, v, t[i + 1])) return [];
+        // «a heap of sticks were» — 많은 막대기라고 읽으면 복수도 맞다
+        if (
+          HEAPS.has(head.low) &&
+          t[subject.head + 1]?.low === "of" &&
+          /^an?$/.test(t[subject.from].low)
+        )
+          return [];
         if (/^(?:if|as|whether)$/.test(t[subject.from - 1]?.low ?? ""))
           return []; // 가정법의 were
         const whole = text(s, t, subject.from, subject.head);

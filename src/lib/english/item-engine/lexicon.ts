@@ -254,3 +254,23 @@ export const adjectiveOf = (adverb: string): string | null =>
   adjectiveIndex.get(adverb.toLowerCase()) ?? null;
 export const isAdverb = (word: string) =>
   ADVERBS.has(word.toLowerCase()) || adjectiveIndex.has(word.toLowerCase());
+
+/** 뒤 자음을 영국에서는 겹쳐 쓰고 미국에서는 하나만 쓰는 동사 — controlled · compelled 는 두 나라가 같다 */
+const ONE_L =
+  "cancel|travel|label|model|signal|level|fuel|counsel|marvel|quarrel|channel|total|dial|equal|rival";
+/** 같은 낱말의 다른 철자 — organizing ↔ organising · canceled ↔ cancelled. 학생이 그렇게 써도 맞다 */
+export function otherSpellings(words: string): string[] {
+  const other = words
+    .replace(
+      /\b([a-z]{3,})iz(e|es|ed|ing)\b/gi,
+      (whole, stem: string, end: string) =>
+        // size · capsize 는 어느 나라에서나 z 다
+        /(?:downs|res|ups|caps|outs)$/i.test(stem) ? whole : `${stem}is${end}`,
+    )
+    .replace(
+      new RegExp(`\\b(${ONE_L})(l?)(ed|ing)\\b`, "gi"),
+      (_, stem: string, l: string, end: string) =>
+        `${stem}${l ? "" : "l"}${end}`,
+    );
+  return other === words ? [] : [other];
+}

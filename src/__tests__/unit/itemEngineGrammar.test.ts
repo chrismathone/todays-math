@@ -57,6 +57,24 @@ describe("수동태 — to 가 이어질 때", () => {
   });
 });
 
+describe("수 일치 — 복수로 읽어도 되는 머리말", () => {
+  const agree = (text: string) =>
+    grammarHits(text).filter(({ rule }) => rule === "agree");
+  it("a heap of sticks 는 were 도 되므로 묻지 않는다", () => {
+    expect(agree("In that shop, a heap of sticks was a poor record.")).toEqual(
+      [],
+    );
+    expect(agree("In that shop, a handful of coins was enough.")).toEqual([]);
+    // 이미 아는 그 더미는 하나다
+    expect(
+      agree("In that shop, the heap of sticks was a poor record."),
+    ).toHaveLength(1);
+    expect(
+      agree("In that shop, a record of debts was a poor guide."),
+    ).toHaveLength(1);
+  });
+});
+
 describe("전치사 뒤의 -ing", () => {
   const gerunds = (text: string) =>
     grammarHits(text).filter(({ rule }) => rule === "prep-gerund");

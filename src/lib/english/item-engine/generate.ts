@@ -27,7 +27,13 @@ import { broken, linksOf, strain, type Link } from "./cohesion";
 import { grammarHits, hitsBy, RULES, type GrammarHit } from "./grammar";
 import { EVERY_RULE } from "./grammarMiddle";
 import { middlePoint } from "./middlePoints";
-import { adjectiveOf, formsOf, gradedOf, verbReadings } from "./lexicon";
+import {
+  adjectiveOf,
+  formsOf,
+  gradedOf,
+  otherSpellings,
+  verbReadings,
+} from "./lexicon";
 import { basesOf, isOpen, isVague, oppositeAt, polesOf } from "./opposites";
 import {
   insideQuote,
@@ -1745,7 +1751,7 @@ const wordForm: Generator = (passage, ask, random) => {
           },
         ],
         answers: three.map(({ right }) => right),
-        accepted: [[], [], []],
+        accepted: three.map(({ right }) => otherSpellings(right)),
         criteria: three.map(({ right, point }, i) => ({
           what: `${right} — ${point}`,
           share: i === 2 ? 34 : 33,

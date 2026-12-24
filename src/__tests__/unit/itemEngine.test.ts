@@ -11,6 +11,7 @@ import {
   type Made,
 } from "@/lib/english/item-engine/generate";
 import { linksOf, strain } from "@/lib/english/item-engine/cohesion";
+import { otherSpellings } from "@/lib/english/item-engine/lexicon";
 import {
   insideQuote,
   josa,
@@ -387,6 +388,41 @@ describe("어형 바꾸기 — 난이도", () => {
       "making",
     ]);
     expect(item.level).toBe(3);
+  });
+});
+
+describe("어형 바꾸기 — 영국식 철자", () => {
+  it("-ise · -lled 로 쓴 답도 인정 답에 적는다", () => {
+    const item = makeItem(
+      "word_form",
+      {
+        id: "b",
+        text: "She thanked him for organizing the class notes. The trip was canceled by the school. The rain fell all night, making the road wet.",
+      },
+      { seed: 1 },
+    )!;
+    expect(item.question.open!.answers).toEqual([
+      "organizing",
+      "canceled",
+      "making",
+    ]);
+    expect(item.question.open!.accepted).toEqual([
+      ["organising"],
+      ["cancelled"],
+      [],
+    ]);
+  });
+  it.each([
+    ["to realize", ["to realise"]],
+    ["traveling", ["travelling"]],
+    ["labelled", ["labeled"]],
+    ["seizing", []],
+    ["downsized", []],
+    ["controlled", []],
+    ["compelling", []],
+    ["feeling", []],
+  ])("%s → %j", (word, other) => {
+    expect(otherSpellings(word)).toEqual(other);
   });
 });
 

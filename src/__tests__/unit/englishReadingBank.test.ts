@@ -240,6 +240,28 @@ describe("고른 문항만 드러낸 지문", () => {
     expect(judged("(B) finished (A) working (C) to share")).toBe("pending");
     expect(judged("")).toBe("wrong");
   });
+  it("칸마다 적어 둔 다른 답도 자동으로 맞게 센다", () => {
+    const unit = structuredClone(unitOf("고1-5-37"));
+    const word = unit.slot.questions.find(({ type }) => type === "word_form")!;
+    const { open } = unit.draft.questions.find(({ q }) => q === word.q)!;
+    open!.accepted = [["ended"], [], ["to give", "to split"]];
+    const [question] = bankUnitView(unit, [word.q]).questions;
+    const { accepted } = question!.key as { accepted: string[] };
+    // 학생에게 보이는 정답은 첫째다
+    expect(accepted[0]).toBe("(A) finished / (B) working / (C) to share");
+    expect(accepted).toHaveLength(6);
+    const judged = (answer: string) => judgeReadingAnswer(question!, answer);
+    expect(judged("ended, working, to split")).toBe("correct");
+    expect(judged("ended, to split, working")).toBe("pending");
+    // 열쇠에 담는 수에는 끝이 있다
+    open!.accepted = [
+      ["a", "b", "c"],
+      ["d", "e", "f"],
+      ["g", "h", "i"],
+    ];
+    const many = bankUnitView(unit, [word.q]).questions[0]!.key;
+    expect(many.kind === "text" && many.accepted).toHaveLength(12);
+  });
 });
 
 describe("얼리기 — 판 2", () => {
