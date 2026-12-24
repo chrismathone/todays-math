@@ -13,7 +13,10 @@ import { countXSize } from "./count-x-size";
 import { countXTwoConditions } from "./count-x-two-conditions";
 import { deMorganIntervalParam } from "./de-morgan-interval-param";
 import { hiddenRelationPick } from "./hidden-relation-pick";
+import { identityStatements } from "./identity-statements";
 import { lawAtStep } from "./law-at-step";
+import { pairsByLaw } from "./pairs-by-law";
+import { pairsLawSize } from "./pairs-law-size";
 import { sameSetPick } from "./same-set-pick";
 import { simplifyKnownSum } from "./simplify-known-sum";
 import { simplifyTwoPick } from "./simplify-two-pick";
@@ -32,5 +35,8 @@ export const lesson: HighLessonSpecs = {
     hiddenRelationPick,
     countXTwoConditions,
     countXSize,
+    identityStatements,
+    pairsByLaw,
+    pairsLawSize,
   ],
 };

@@ -29,7 +29,7 @@ const P = "분배법칙";
 const N = "여집합의 성질";
 const O = "전체집합과 공집합의 성질";
 /** 참인 등식 — 좌변에서 우변까지의 정리 사슬 */
-const TRUE: readonly Chain[] = [
+export const TRUE: readonly Chain[] = [
   chainOf(
     "A-(B\\cup C)",
     S,
@@ -168,8 +168,8 @@ const TRUE: readonly Chain[] = [
     "(B-A)-C",
   ),
 ];
-const left = (c: Chain) => c[0];
-const right = (c: Chain) =>
+export const left = (c: Chain) => c[0];
+export const right = (c: Chain) =>
   c.length > 1 ? (c[c.length - 1] as [string, Ex])[1] : c[0];
 
 /** 우변 한 자리를 흔한 잘못으로 바꾼 식과 그 까닭 */
@@ -215,7 +215,7 @@ function bends(e: Ex): { to: Ex; why: string }[] {
   return out;
 }
 /** 거짓인 등식 넷 — 칸 목록이 좌변과 다르고, 서로의 우변 칸 목록도 다르다 */
-function falsesOf(c: Chain) {
+export function falsesOf(c: Chain) {
   const l = left(c);
   const lm = mask(l, 3);
   const seen = new Set<number>([lm]);

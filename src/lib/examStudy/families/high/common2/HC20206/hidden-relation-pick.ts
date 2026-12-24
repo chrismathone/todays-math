@@ -26,14 +26,15 @@ import {
 } from "./alg";
 
 type Args = [at: number];
-type Rel = "AB" | "BA" | "disj" | "cover" | "eq" | "A0" | "B0" | "AU" | "BU";
+export type Rel =
+  "AB" | "BA" | "disj" | "cover" | "eq" | "A0" | "B0" | "AU" | "BU";
 const D = "드모르간의 법칙";
 const S = "차집합의 성질";
 const P = "분배법칙";
 const N = "여집합의 성질";
 const O = "전체집합과 공집합의 성질";
 /** [좌변의 정리 사슬, 우변, 정리한 조건을 관계로 읽는 글] */
-const ROWS: readonly (readonly [Chain, string, string])[] = [
+export const ROWS: readonly (readonly [Chain, string, string])[] = [
   [
     chainOf(
       "((A\\cap B)\\cup (A-B))\\cap B",
@@ -253,7 +254,7 @@ function implied(l: Ex, r: Ex): Rel[] {
   });
 }
 /** 하나로 정해지는 관계(같다는 A⊂B · B⊂A 를 함께 낳으므로 뺀다) */
-function onlyRel(l: Ex, r: Ex): Rel | null {
+export function onlyRel(l: Ex, r: Ex): Rel | null {
   const got = implied(l, r);
   return got.length === 1 && got[0] !== "eq" ? got[0]! : null;
 }
