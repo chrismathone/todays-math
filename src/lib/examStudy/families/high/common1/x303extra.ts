@@ -46,17 +46,26 @@ const cKey = (n: number, r: number) => `C${n},${Math.min(r, n - r)}`;
 /** 하나를 고를 때는 그 수만, 아무것도 고르지 않을 때는 1 */
 const cW = (n: number, r: number) => (r === 1 ? `${n}` : cEq(n, r));
 /** 객관식: 조건마다 정답 자리 다섯을 모두 후보로 낸다(`x303.ts`와 같음). */
-const withAt = <T extends readonly unknown[]>(list: readonly T[], salt: string) =>
+const withAt = <T extends readonly unknown[]>(
+  list: readonly T[],
+  salt: string,
+) =>
   spread(list, salt).flatMap((args) => {
     const s = seat(args);
-    return [0, 1, 2, 3, 4].map((i) => [...args, ((s + i) % 5) + 1] as [...T, number]);
+    return [0, 1, 2, 3, 4].map(
+      (i) => [...args, ((s + i) % 5) + 1] as [...T, number],
+    );
   });
 /** 잘못된 풀이의 값이 정답과 같으면 그 조건을 쓰지 않는다(특정한 수에서 «오류»가 맞는 계산이 되는 것). */
 const strict = (v: number, slips: readonly (readonly [number, string])[]) =>
   slips.filter(([x]) => x !== v);
 /** 채점 줄의 흔한 오류의 값이 정답이나 맞는 풀이의 중간값과 같으면 쓰지 않는다. */
 const apart = (facts: readonly number[], errors: readonly number[]) => {
-  for (const e of errors) need(!facts.includes(e), `흔한 오류의 값 ${e}가 맞는 풀이의 값과 같습니다.`);
+  for (const e of errors)
+    need(
+      !facts.includes(e),
+      `흔한 오류의 값 ${e}가 맞는 풀이의 값과 같습니다.`,
+    );
 };
 const people = (n: number) => range(1, n);
 const crowd = (a: number, b: number) => [
@@ -66,10 +75,17 @@ const crowd = (a: number, b: number) => [
 const girls = (xs: readonly string[]) => xs.filter((s) => s[0] === "b").length;
 /** 고를 수 있는 선이나 열의 범위: `$0$번부터 $2$번까지 $3$가지`, 하나뿐이면 `$0$번 한 가지` */
 const run = (a: number, b: number, unit: string) =>
-  a === b ? `$${a}$${unit} 한 가지` : `$${a}$${unit}부터 $${b}$${unit}까지 $${b - a + 1}$가지`;
+  a === b
+    ? `$${a}$${unit} 한 가지`
+    : `$${a}$${unit}부터 $${b}$${unit}까지 $${b - a + 1}$가지`;
 /** 세 점이 한 직선 위에 있는지 */
-const straight = (a: readonly number[], b: readonly number[], c: readonly number[]) =>
-  Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-9;
+const straight = (
+  a: readonly number[],
+  b: readonly number[],
+  c: readonly number[],
+) =>
+  Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) <
+  1e-9;
 
 export const x303Extra: readonly HighSpec[] = [
   /* ── 기본 ── */
@@ -92,7 +108,9 @@ export const x303Extra: readonly HighSpec[] = [
       load: "학생 10명 이하",
       each: () =>
         withAt(
-          grid(span(6, 10), span(3, 5), [1, 2]).filter(([n, r, k]) => k < r && n - k >= r && r < n - 1),
+          grid(span(6, 10), span(3, 5), [1, 2]).filter(
+            ([n, r, k]) => k < r && n - k >= r && r < n - 1,
+          ),
           "committee-then-leaders",
         ) as [number, number, number, At][],
       twin: (n, r, k) => `${cKey(n, r)},${cKey(r, k)}`,
@@ -108,7 +126,10 @@ export const x303Extra: readonly HighSpec[] = [
           x * C(n, k),
           `대표를 뽑힌 위원 가운데가 아니라 학생 $${n}$명 가운데에서 뽑아 $${x}\\times ${C(n, k)}=${x * C(n, k)}$로 구했다.`,
         ],
-        [x + y, `곱의 법칙 대신 합의 법칙을 써서 $${x}+${y}=${x + y}$로 구했다.`],
+        [
+          x + y,
+          `곱의 법칙 대신 합의 법칙을 써서 $${x}+${y}=${x + y}$로 구했다.`,
+        ],
         [x, `대표를 뽑는 경우를 곱하지 않아 $${x}$로 구했다.`],
         [
           C(n, k) * C(n - k, r),
@@ -168,7 +189,9 @@ export const x303Extra: readonly HighSpec[] = [
       load: "리그마다 9팀 이하",
       each: () =>
         withAt(
-          grid(span(4, 9), span(4, 9), [2, 3]).filter(([a, b, k]) => a < b && k < a),
+          grid(span(4, 9), span(4, 9), [2, 3]).filter(
+            ([a, b, k]) => a < b && k < a,
+          ),
           "league-two-divisions",
         ) as [number, number, number, At][],
       twin: (a, b, k) => `${[a, b].sort().join(",")},${k}`,
@@ -179,7 +202,10 @@ export const x303Extra: readonly HighSpec[] = [
       const [x, y, z] = [C(a, 2), C(b, 2), C(2 * k, 2)];
       const v = x + y + z;
       const slips: [number, string][] = [
-        [x + y, `다시 모인 팀끼리의 경기를 빠뜨려 $${x}+${y}=${x + y}$로 구했다.`],
+        [
+          x + y,
+          `다시 모인 팀끼리의 경기를 빠뜨려 $${x}+${y}=${x + y}$로 구했다.`,
+        ],
         [
           P(a, 2) + P(b, 2) + P(2 * k, 2),
           `두 팀이 맞붙는 경기를 팀의 차례까지 구별해 $${pT(a, 2)}+${pT(b, 2)}+${pT(2 * k, 2)}=${P(a, 2) + P(b, 2) + P(2 * k, 2)}$로 구했다.`,
@@ -240,7 +266,11 @@ export const x303Extra: readonly HighSpec[] = [
       when: "선분의 개수와 삼각형의 개수가 다르다(점이 5개이면 둘 다 10이다).",
       branch: "점이 홀수 개 / 짝수 개",
       load: "점 14개 이하",
-      each: () => spread(span(6, 14).map((n) => [n] as [number]), "segments-then-triangles"),
+      each: () =>
+        spread(
+          span(6, 14).map((n) => [n] as [number]),
+          "segments-then-triangles",
+        ),
       twin: (n) => `${n}`,
       same: (n) => [`seg3:${n}`],
       count: 4,
@@ -286,7 +316,9 @@ export const x303Extra: readonly HighSpec[] = [
       load: "점 12개 이하",
       each: () =>
         spread(
-          grid(span(3, 8), span(3, 8)).filter(([p, q]) => p !== q && p + q <= 12),
+          grid(span(3, 8), span(3, 8)).filter(
+            ([p, q]) => p !== q && p + q <= 12,
+          ),
           "quadrilaterals-on-parallel-lines",
         ),
       twin: (p, q) => [cKey(p, 2), cKey(q, 2)].sort().join("·"),
@@ -298,7 +330,12 @@ export const x303Extra: readonly HighSpec[] = [
       const v = x * y;
       const all = C(p + q, 4);
       // 전체에서 빼는 풀이: 한 직선에서 세 점 이상을 고른 경우
-      const bad = [p >= 4 ? C(p, 4) : 0, C(p, 3) * q, q >= 4 ? C(q, 4) : 0, C(q, 3) * p];
+      const bad = [
+        p >= 4 ? C(p, 4) : 0,
+        C(p, 3) * q,
+        q >= 4 ? C(q, 4) : 0,
+        C(q, 3) * p,
+      ];
       const badSum = bad.reduce((t, b) => t + b, 0);
       const badText = [
         ...(p >= 4 ? [`$l$에서 네 점 $${cT(p, 4)}=${C(p, 4)}$가지`] : []),
@@ -333,7 +370,10 @@ export const x303Extra: readonly HighSpec[] = [
               `남은 $m$에서 두 점을 고르는 $${y}$가지를 앞의 $${x}$가지와 곱하면 $${x}\\times ${y}=${v}$이다. 전체에서 빼는 방법이면 $${all}-${badSum}=${v}$이다.`,
               v,
             ],
-            [`곱의 법칙 대신 합의 법칙을 써서 $${x}+${y}=${x + y}$로 구했다.`, x + y],
+            [
+              `곱의 법칙 대신 합의 법칙을 써서 $${x}+${y}=${x + y}$로 구했다.`,
+              x + y,
+            ],
             v,
           ),
           `고른 네 점이 다르면 사각형도 다르므로 같은 사각형이 두 번 세어지지 않는다.`,
@@ -346,8 +386,13 @@ export const x303Extra: readonly HighSpec[] = [
       const [Pn, Q] = [int(p), int(q)];
       need(Pn >= 3 && Q >= 3 && Pn + Q <= 12, "조건이 알맞지 않습니다.");
       // l은 y=0, m은 y=1인 평행한 두 직선이다. 세 점이 한 직선 위에 있는 네 점은 사각형이 아니다.
-      const dots = [...range(1, Pn).map((i) => [i, 0]), ...range(1, Q).map((j) => [j, 1])];
-      const quads = picks(dots, 4).filter((t) => !picks(t, 3).some(([a, b, c]) => straight(a, b, c)));
+      const dots = [
+        ...range(1, Pn).map((i) => [i, 0]),
+        ...range(1, Q).map((j) => [j, 1]),
+      ];
+      const quads = picks(dots, 4).filter(
+        (t) => !picks(t, 3).some(([a, b, c]) => straight(a, b, c)),
+      );
       return res(
         quads.length,
         [picks(range(1, Pn), 2).length, picks(range(1, Q), 2).length],
@@ -370,19 +415,24 @@ export const x303Extra: readonly HighSpec[] = [
     prompt: `키가 모두 다른 학생 $@$명 가운데에서 $@$명을 뽑아 키가 작은 학생부터 차례로 한 줄로 세우려고 한다. 이 학생들 가운데 학생 A보다 키가 작은 학생은 $@$명이다. A가 앞에서 $@$번째에 서는 경우의 수는?`,
     args: [],
     more: more<[number, number, number, number, At]>({
-      domain: "학생 7~12명, 뽑는 학생 3~6명, A보다 작은 학생 2~10명, A의 자리 2~5번째",
+      domain:
+        "학생 7~12명, 뽑는 학생 3~6명, A보다 작은 학생 2~10명, A의 자리 2~5번째",
       when: "A의 앞과 뒤에 설 학생을 모두 고를 수 있고, 고르는 수가 후보보다 적다.",
       branch: "A 앞에 한 명 / 여러 명",
       load: "학생 12명 이하",
       each: () =>
         withAt(
           grid(span(7, 12), span(3, 6), span(2, 10), span(2, 5)).filter(
-            ([n, r, m, j]) => j < r && m > j - 1 && n - 1 - m > r - j && m <= n - 2,
+            ([n, r, m, j]) =>
+              j < r && m > j - 1 && n - 1 - m > r - j && m <= n - 2,
           ),
           "height-order-position",
         ) as [number, number, number, number, At][],
-      twin: (n, r, m, j) => [cKey(m, j - 1), cKey(n - 1 - m, r - j)].sort().join("·"),
-      same: (n, r, m, j) => [`height:${[cKey(m, j - 1), cKey(n - 1 - m, r - j)].sort().join("·")}`],
+      twin: (n, r, m, j) =>
+        [cKey(m, j - 1), cKey(n - 1 - m, r - j)].sort().join("·"),
+      same: (n, r, m, j) => [
+        `height:${[cKey(m, j - 1), cKey(n - 1 - m, r - j)].sort().join("·")}`,
+      ],
       count: 4,
     }),
     make(n: number, r: number, m: number, j: number, at: At) {
@@ -394,7 +444,10 @@ export const x303Extra: readonly HighSpec[] = [
           C(n - 1, r - 1),
           `A를 먼저 뽑아 두고 나머지 $${n - 1}$명 가운데에서 $${r - 1}$명을 아무렇게나 뽑아 $${cEq(n - 1, r - 1)}$로 구했다.`,
         ],
-        [x + y, `곱의 법칙 대신 합의 법칙을 써서 $${x}+${y}=${x + y}$로 구했다.`],
+        [
+          x + y,
+          `곱의 법칙 대신 합의 법칙을 써서 $${x}+${y}=${x + y}$로 구했다.`,
+        ],
         [
           v * fact(r),
           `키 순서로 세운다는 것을 쓰지 않고 뽑은 학생을 줄 세우는 $${r}!$가지를 더 곱하여 $${v}\\times ${fact(r)}=${v * fact(r)}$로 구했다.`,
@@ -411,7 +464,10 @@ export const x303Extra: readonly HighSpec[] = [
           C(m, j - 1) * C(n - m, r - j),
           `A보다 키가 큰 학생을 A까지 넣어 $${n - m}$명으로 세어 $${x}\\times ${C(n - m, r - j)}=${C(m, j - 1) * C(n - m, r - j)}$로 구했다.`,
         ],
-        [C(n, r), `A가 뽑히는지와 A의 자리를 생각하지 않고 $${cEq(n, r)}$로 구했다.`],
+        [
+          C(n, r),
+          `A가 뽑히는지와 A의 자리를 생각하지 않고 $${cEq(n, r)}$로 구했다.`,
+        ],
       ];
       return {
         branch: j === 2 ? "A 앞에 한 명" : "A 앞에 여러 명",
@@ -450,10 +506,11 @@ export const x303Extra: readonly HighSpec[] = [
     args: [],
     more: more<[number, number, number]>({
       domain: "n은 8~16, 더하는 수 a는 1~6, 빼는 수 b는 1~6",
-      when: "만족시키는 r이 있고, 두 경우의 r이 서로 다르다(같으면 «모든 값의 합»이 갈린다). 둘째 경우(아래 첨자의 합이 n)에서 알맞은 자연수 r이 꼭 나온다 — 나오지 않으면 첫째 경우만 생각해도 정답이 나온다(HC10303 검토).",
-      branch: "두 경우 모두 남음 / 둘째 경우만 남음",
+      when: "두 경우의 r이 서로 다르고(같으면 «모든 값의 합»이 갈린다) 둘 다 알맞다 — 한 경우만 알맞으면 다른 경우를 빠뜨려도 정답이 나온다(HC10303 검토 두 번).",
+      branch: "(i)의 r이 더 큼 / (ii)의 r이 더 큼",
       load: "n은 16 이하",
-      each: () => spread(grid(span(8, 16), span(1, 6), span(1, 6)), "symmetry-two-cases"),
+      each: () =>
+        spread(grid(span(8, 16), span(1, 6), span(1, 6)), "symmetry-two-cases"),
       test: (n, a, b) => {
         const rs = solveSym(n, a, b);
         if (!rs.length) return "만족시키는 r이 없음";
@@ -461,6 +518,7 @@ export const x303Extra: readonly HighSpec[] = [
         const r2 = (n - a + b) / 3;
         if (r1 === r2) return "두 경우의 r이 같음";
         if (!rs.includes(r2)) return "둘째 경우의 r이 없음";
+        if (!rs.includes(r1)) return "첫째 경우의 r이 알맞지 않음";
         return false;
       },
       twin: (n, a, b) => `${n},${a},${b}`,
@@ -486,7 +544,7 @@ export const x303Extra: readonly HighSpec[] = [
           ? `$3r=${t}$, $r=${r2}$이고, 이때 $r+${a}=${r2 + a}$, $2r-${b}=${2 * r2 - b}$로 둘 다 $0$ 이상 $${n}$ 이하이므로 알맞다.`
           : `$3r=${t}$, $r=${r2}$인데 이때 $2r-${b}=${2 * r2 - b}$로 $0$보다 작거나 아래 첨자가 $${n}$보다 커서 조합의 수가 정의되지 않으므로 알맞지 않다.`;
       return {
-        branch: ok1 && ok2 ? "두 경우 모두 남음" : "둘째 경우만 남음",
+        branch: r1 > r2 ? "(i)의 r이 더 큼" : "(ii)의 r이 더 큼",
         slots: [n, a, n, b],
         answer: `$${v}$`,
         steps: [
@@ -531,7 +589,9 @@ export const x303Extra: readonly HighSpec[] = [
       load: "합 12명 이하",
       each: () =>
         spread(
-          grid(span(4, 7), span(3, 6), span(3, 5)).filter(([a, b, r]) => a + b <= 12 && r <= a),
+          grid(span(4, 7), span(3, 6), span(3, 5)).filter(
+            ([a, b, r]) => a + b <= 12 && r <= a,
+          ),
           "include-one-at-least-one-girl",
         ),
       twin: (a, b, r) => `${a},${b},${r}`,
@@ -542,7 +602,9 @@ export const x303Extra: readonly HighSpec[] = [
       const x = C(a + b - 1, r - 1);
       const y = C(a - 1, r - 1);
       const v = x - y;
-      const cases = range(1, Math.min(b, r - 1)).map((i) => C(b, i) * C(a - 1, r - 1 - i));
+      const cases = range(1, Math.min(b, r - 1)).map(
+        (i) => C(b, i) * C(a - 1, r - 1 - i),
+      );
       const e1 = C(a + b, r - 1);
       const e2 = x - C(a, r - 1);
       apart([x, y, v], [e1, e2]);
@@ -571,7 +633,11 @@ export const x303Extra: readonly HighSpec[] = [
             [
               cases.length === 1
                 ? `여학생은 $1$명까지만 뽑힐 수 있으므로 구하는 경우의 수는 $${v}$이다.`
-                : `여학생이 ${range(2, cases.length).map((i) => `$${i}$명`).join(", ")} 뽑히는 경우도 같은 방법으로 세어 모두 더하면 $${sumT(cases)}$이다.`,
+                : `여학생이 ${range(2, cases.length)
+                    .map((i) => `$${i}$명`)
+                    .join(
+                      ", ",
+                    )} 뽑히는 경우도 같은 방법으로 세어 모두 더하면 $${sumT(cases)}$이다.`,
               v,
             ],
             [
@@ -591,7 +657,11 @@ export const x303Extra: readonly HighSpec[] = [
       need(R >= 3 && R <= A && A + B <= 12, "조건이 알맞지 않습니다.");
       // 남학생 a1이 A이다.
       const withA = picks(crowd(A, B), R).filter((t) => t.includes("a1"));
-      return res(count(withA, (t) => girls(t) >= 1), [withA.length], [count(withA, (t) => girls(t) >= 1)]);
+      return res(
+        count(withA, (t) => girls(t) >= 1),
+        [withA.length],
+        [count(withA, (t) => girls(t) >= 1)],
+      );
     },
   }),
 
@@ -669,7 +739,8 @@ export const x303Extra: readonly HighSpec[] = [
       need(R >= 3 && R <= N - 3 && N <= 12, "조건이 알맞지 않습니다.");
       // 1이 A, 2가 B, 3이 D
       const all = picks(people(N), R);
-      const ok = (t: number[]) => (!t.includes(1) || t.includes(2)) && (!t.includes(3) || t.includes(2));
+      const ok = (t: number[]) =>
+        (!t.includes(1) || t.includes(2)) && (!t.includes(3) || t.includes(2));
       return res(count(all, ok), [count(all, (t) => t.includes(2))]);
     },
   }),
@@ -692,7 +763,9 @@ export const x303Extra: readonly HighSpec[] = [
       load: "점 13개 이하",
       each: () =>
         spread(
-          grid(span(3, 7), span(3, 7)).filter(([a, b]) => a !== b && a + b <= 12),
+          grid(span(3, 7), span(3, 7)).filter(
+            ([a, b]) => a !== b && a + b <= 12,
+          ),
           "triangles-on-crossing-lines",
         ),
       twin: (a, b) => [a, b].sort().join(","),
@@ -720,7 +793,11 @@ export const x303Extra: readonly HighSpec[] = [
       const [A, B] = [int(a), int(b)];
       need(A >= 2 && B >= 2 && A + B <= 12, "조건이 알맞지 않습니다.");
       // O는 원점, l은 x축, m은 직선 y=2x이다.
-      const dots = [[0, 0], ...range(1, A).map((i) => [i, 0]), ...range(1, B).map((j) => [j, 2 * j])];
+      const dots = [
+        [0, 0],
+        ...range(1, A).map((i) => [i, 0]),
+        ...range(1, B).map((j) => [j, 2 * j]),
+      ];
       const tri = picks(dots, 3).filter(([p, q, s]) => !straight(p, q, s));
       return res(tri.length, [picks(dots, 3).length]);
     },
@@ -744,9 +821,20 @@ export const x303Extra: readonly HighSpec[] = [
       load: "6칸 이하",
       each: () =>
         spread(
-          grid(span(4, 6), span(3, 5), span(1, 6), span(1, 5), span(1, 6), span(1, 5)).filter(
+          grid(
+            span(4, 6),
+            span(3, 5),
+            span(1, 6),
+            span(1, 5),
+            span(1, 6),
+            span(1, 5),
+          ).filter(
             ([w, h, i1, j1, i2, j2]) =>
-              i1 <= w && i2 <= w && j1 <= h && j2 <= h && i1 < i2 &&
+              i1 <= w &&
+              i2 <= w &&
+              j1 <= h &&
+              j2 <= h &&
+              i1 < i2 &&
               Math.min(i1, i2) * (w - Math.max(i1, i2) + 1) > 1 &&
               Math.min(j1, j2) * (h - Math.max(j1, j2) + 1) > 1 &&
               !(Math.min(j1, j2) === 1 && Math.max(j1, j2) === h) &&
@@ -762,13 +850,21 @@ export const x303Extra: readonly HighSpec[] = [
           "rectangles-containing-two-cells",
         ),
       twin: (w, h, i1, j1, i2, j2) => {
-        const lr = [Math.min(i1, i2), w - Math.max(i1, i2) + 1].sort().join(",");
-        const bt = [Math.min(j1, j2), h - Math.max(j1, j2) + 1].sort().join(",");
+        const lr = [Math.min(i1, i2), w - Math.max(i1, i2) + 1]
+          .sort()
+          .join(",");
+        const bt = [Math.min(j1, j2), h - Math.max(j1, j2) + 1]
+          .sort()
+          .join(",");
         return [lr, bt].sort().join("|");
       },
       same: (w, h, i1, j1, i2, j2) => {
-        const lr = [Math.min(i1, i2), w - Math.max(i1, i2) + 1].sort().join(",");
-        const bt = [Math.min(j1, j2), h - Math.max(j1, j2) + 1].sort().join(",");
+        const lr = [Math.min(i1, i2), w - Math.max(i1, i2) + 1]
+          .sort()
+          .join(",");
+        const bt = [Math.min(j1, j2), h - Math.max(j1, j2) + 1]
+          .sort()
+          .join(",");
         return [`cell2:${[lr, bt].sort().join("|")}`];
       },
       count: 4,
@@ -826,12 +922,21 @@ export const x303Extra: readonly HighSpec[] = [
       fresh();
       const [W, H, I1, J1, I2, J2] = [w, h, i1, j1, i2, j2].map(int);
       need(
-        W <= 6 && H <= 6 && [I1, I2].every((i) => i >= 1 && i <= W) && [J1, J2].every((j) => j >= 1 && j <= H),
+        W <= 6 &&
+          H <= 6 &&
+          [I1, I2].every((i) => i >= 1 && i <= W) &&
+          [J1, J2].every((j) => j >= 1 && j <= H),
         "조건이 알맞지 않습니다.",
       );
       need(I1 !== I2 || J1 !== J2, "두 칸이 같습니다.");
-      const has = (x1: number, x2: number, y1: number, y2: number, i: number, j: number) =>
-        x1 <= i - 1 && x2 >= i && y1 <= j - 1 && y2 >= j;
+      const has = (
+        x1: number,
+        x2: number,
+        y1: number,
+        y2: number,
+        i: number,
+        j: number,
+      ) => x1 <= i - 1 && x2 >= i && y1 <= j - 1 && y2 >= j;
       let v = 0;
       let cols = 0;
       for (const [x1, x2] of picks(range(0, W), 2)) {
@@ -866,7 +971,10 @@ export const x303Extra: readonly HighSpec[] = [
       load: "세 수는 N 14 이하",
       each: () =>
         withAt(
-          [...grid(span(10, 20), [2]), ...grid(span(8, 14), [3])] as [number, number][],
+          [...grid(span(10, 20), [2]), ...grid(span(8, 14), [3])] as [
+            number,
+            number,
+          ][],
           "product-multiple-of-four",
         ) as [number, number, At][],
       twin: (N, r) => `${N},${r}`,
@@ -888,7 +996,10 @@ export const x303Extra: readonly HighSpec[] = [
       const slips: [number, string][] =
         r === 2
           ? [
-              [all - C(O, 2), `곱이 짝수인 경우를 구해 $${all}-${C(O, 2)}=${all - C(O, 2)}$로 구했다.`],
+              [
+                all - C(O, 2),
+                `곱이 짝수인 경우를 구해 $${all}-${C(O, 2)}=${all - C(O, 2)}$로 구했다.`,
+              ],
               [
                 all - C(N - F, 2),
                 `$4$의 배수가 적어도 하나 있는 경우만 세어 $${all}-${cT(N - F, 2)}=${all}-${C(N - F, 2)}=${all - C(N - F, 2)}$로 구했다. $4$의 배수가 아닌 짝수 두 개의 곱도 $4$의 배수이다.`,
@@ -897,15 +1008,24 @@ export const x303Extra: readonly HighSpec[] = [
                 v - C(T, 2),
                 `$4$의 배수가 아닌 짝수 두 개를 고른 경우까지 빼어 $${v}-${C(T, 2)}=${v - C(T, 2)}$로 구했다.`,
               ],
-              [all - O * T, `홀수 두 개를 고른 경우를 빼지 않아 $${all}-${O * T}=${all - O * T}$로 구했다.`],
+              [
+                all - O * T,
+                `홀수 두 개를 고른 경우를 빼지 않아 $${all}-${O * T}=${all - O * T}$로 구했다.`,
+              ],
               [
                 P(N, 2) - P(O, 2) - 2 * O * T,
                 `고르는 차례까지 구별해 $${P(N, 2)}-${P(O, 2)}-${2 * O * T}=${P(N, 2) - P(O, 2) - 2 * O * T}$로 구했다.`,
               ],
-              [F * (N - 1), `$4$의 배수 하나를 먼저 고르고 나머지 하나를 아무렇게나 골라 $${F}\\times ${N - 1}=${F * (N - 1)}$로 구했다. 이렇게 하면 $4$의 배수 두 개를 고른 경우가 두 번 세어지고, $4$의 배수가 아닌 짝수 두 개를 고른 경우는 빠진다.`],
+              [
+                F * (N - 1),
+                `$4$의 배수 하나를 먼저 고르고 나머지 하나를 아무렇게나 골라 $${F}\\times ${N - 1}=${F * (N - 1)}$로 구했다. 이렇게 하면 $4$의 배수 두 개를 고른 경우가 두 번 세어지고, $4$의 배수가 아닌 짝수 두 개를 고른 경우는 빠진다.`,
+              ],
             ]
           : [
-              [all - C(O, 3), `곱이 짝수인 경우를 구해 $${all}-${C(O, 3)}=${all - C(O, 3)}$으로 구했다.`],
+              [
+                all - C(O, 3),
+                `곱이 짝수인 경우를 구해 $${all}-${C(O, 3)}=${all - C(O, 3)}$으로 구했다.`,
+              ],
               [
                 all - C(N - F, 3),
                 `$4$의 배수가 적어도 하나 있는 경우만 세어 $${all}-${cT(N - F, 3)}=${all}-${C(N - F, 3)}=${all - C(N - F, 3)}$으로 구했다. $4$의 배수가 아닌 짝수 두 개를 곱해도 $4$의 배수이다.`,
@@ -914,7 +1034,10 @@ export const x303Extra: readonly HighSpec[] = [
                 v - C(T, 2) * O,
                 `$4$의 배수가 아닌 짝수 두 개와 홀수 하나를 고른 경우까지 빼어 $${v}-${C(T, 2) * O}=${v - C(T, 2) * O}$로 구했다.`,
               ],
-              [all - T * C(O, 2), `홀수 세 개를 고른 경우를 빼지 않아 $${all}-${T * C(O, 2)}=${all - T * C(O, 2)}$로 구했다.`],
+              [
+                all - T * C(O, 2),
+                `홀수 세 개를 고른 경우를 빼지 않아 $${all}-${T * C(O, 2)}=${all - T * C(O, 2)}$로 구했다.`,
+              ],
               [
                 all - C(O, 3) - T * O,
                 `$4$의 배수가 아닌 짝수 하나와 홀수 두 개를 고르는 경우를 $${T}\\times ${O}$가지로 세어 $${all}-${C(O, 3)}-${T * O}=${all - C(O, 3) - T * O}$로 구했다.`,
@@ -943,7 +1066,10 @@ export const x303Extra: readonly HighSpec[] = [
       const r = form === 0 ? 2 : 3;
       need(n >= 6 && n <= 20, "조건이 알맞지 않습니다.");
       const all = picks(range(1, n), r);
-      return res(count(all, (t) => t.reduce((s, x) => s * x, 1) % 4 === 0), [all.length]);
+      return res(
+        count(all, (t) => t.reduce((s, x) => s * x, 1) % 4 === 0),
+        [all.length],
+      );
     },
   }),
   spec({
@@ -961,11 +1087,14 @@ export const x303Extra: readonly HighSpec[] = [
     more: more<[number, number, number]>({
       domain: "평행한 묶음 2~4개씩, 나머지 직선 2~5개(합 12 이하)",
       when: "두 묶음의 직선 수가 다르다(같으면 묶음의 이름만 바꾼 짝).",
-      branch: "작은 묶음이 두 개(세 개를 고르는 경우가 한 묶음에만) / 두 묶음 모두 세 개 이상",
+      branch:
+        "작은 묶음이 두 개(세 개를 고르는 경우가 한 묶음에만) / 두 묶음 모두 세 개 이상",
       load: "직선 12개 이하",
       each: () =>
         spread(
-          grid(span(2, 4), span(2, 4), span(2, 5)).filter(([p, q, g]) => p > q && p + q + g <= 12),
+          grid(span(2, 4), span(2, 4), span(2, 5)).filter(
+            ([p, q, g]) => p > q && p + q + g <= 12,
+          ),
           "triangles-from-two-parallel-families",
         ),
       twin: (p, q, g) => `${p},${q},${g}`,
@@ -998,11 +1127,17 @@ export const x303Extra: readonly HighSpec[] = [
     check([n, p, q]) {
       fresh();
       const [N, Pn, Q] = [n, p, q].map(int);
-      need(Pn >= 2 && Q >= 2 && Pn + Q < N && N <= 12, "조건이 알맞지 않습니다.");
+      need(
+        Pn >= 2 && Q >= 2 && Pn + Q < N && N <= 12,
+        "조건이 알맞지 않습니다.",
+      );
       // 직선 i의 방향: 앞의 Pn개는 방향 0, 다음 Q개는 방향 1, 나머지는 저마다 다른 방향
       const dir = (i: number) => (i <= Pn ? 0 : i <= Pn + Q ? 1 : i);
       const all = picks(range(1, N), 3);
-      return res(count(all, (t) => new Set(t.map(dir)).size === 3), [all.length]);
+      return res(
+        count(all, (t) => new Set(t.map(dir)).size === 3),
+        [all.length],
+      );
     },
   }),
   spec({
@@ -1024,7 +1159,9 @@ export const x303Extra: readonly HighSpec[] = [
       load: "hi 20 이하",
       each: () =>
         spread(
-          grid(span(1, 9), span(8, 20)).filter(([lo, hi]) => hi - lo >= 7 && hi - lo <= 14),
+          grid(span(1, 9), span(8, 20)).filter(
+            ([lo, hi]) => hi - lo >= 7 && hi - lo <= 14,
+          ),
           "mean-of-two-triples",
         ),
       twin: (lo, hi) => {
@@ -1073,7 +1210,10 @@ export const x303Extra: readonly HighSpec[] = [
               `가운데 수가 $${lo + 1}$부터 $${hi - 1}$까지일 때 고를 수 있는 거리의 수를 차례로 더하면 $${sumT(mids)}$이다.`,
               v,
             ],
-            [`양 끝의 홀짝을 따지지 않고 두 수를 고르는 $${cEq(N, 2)}$가지로 구했다.`, e2],
+            [
+              `양 끝의 홀짝을 따지지 않고 두 수를 고르는 $${cEq(N, 2)}$가지로 구했다.`,
+              e2,
+            ],
             v,
           ),
           `양 끝이 다르면 고른 세 수도 다르므로 같은 고르기가 두 번 세어지지 않는다.`,
@@ -1113,7 +1253,8 @@ export const x303Extra: readonly HighSpec[] = [
       each: () =>
         spread(
           grid(span(3, 6), span(3, 6), span(3, 6)).filter(
-            ([a, b, c]) => a <= b && b <= c && a + b + c <= 14 && !(a === b && b === c),
+            ([a, b, c]) =>
+              a <= b && b <= c && a + b + c <= 14 && !(a === b && b === c),
           ),
           "triangles-from-points-on-triangle-sides",
         ),
@@ -1134,7 +1275,10 @@ export const x303Extra: readonly HighSpec[] = [
       const e2 = all - C(c, 3);
       apart([all, v, pairs.reduce((s, x) => s + x, 0)], [C(N + 3, 3), e2]);
       return {
-        branch: a < b && b < c ? "세 변의 점의 수가 모두 다름" : "두 변의 점의 수가 같음",
+        branch:
+          a < b && b < c
+            ? "세 변의 점의 수가 모두 다름"
+            : "두 변의 점의 수가 같음",
         slots: [a, b, c],
         answer: `$${v}$`,
         steps: [
@@ -1173,7 +1317,16 @@ export const x303Extra: readonly HighSpec[] = [
     check([a, b, c]) {
       fresh();
       const [A, B, Cc] = [a, b, c].map(int);
-      need(A >= 2 && B >= 2 && Cc >= 2 && A <= 11 && B <= 11 && Cc <= 11 && A + B + Cc <= 15, "조건이 알맞지 않습니다.");
+      need(
+        A >= 2 &&
+          B >= 2 &&
+          Cc >= 2 &&
+          A <= 11 &&
+          B <= 11 &&
+          Cc <= 11 &&
+          A + B + Cc <= 15,
+        "조건이 알맞지 않습니다.",
+      );
       // 꼭짓점이 (0,0), (12,0), (0,12)인 삼각형의 세 변 위에 점을 놓는다.
       const dots = [
         ...range(1, A).map((i) => [i, 0]),
@@ -1181,7 +1334,11 @@ export const x303Extra: readonly HighSpec[] = [
         ...range(1, Cc).map((k) => [0, k]),
       ];
       const all = picks(dots, 3);
-      return res(count(all, ([p, q, r]) => !straight(p, q, r)), [all.length], [count(all, ([p, q, r]) => !straight(p, q, r))]);
+      return res(
+        count(all, ([p, q, r]) => !straight(p, q, r)),
+        [all.length],
+        [count(all, ([p, q, r]) => !straight(p, q, r))],
+      );
     },
   }),
 
@@ -1206,7 +1363,8 @@ export const x303Extra: readonly HighSpec[] = [
       each: () =>
         spread(
           grid(span(2, 5), span(2, 5), span(2, 5)).filter(
-            ([a, b, c]) => a <= b && b <= c && a + b + c <= 12 && !(a === b && b === c),
+            ([a, b, c]) =>
+              a <= b && b <= c && a + b + c <= 12 && !(a === b && b === c),
           ),
           "quadrilaterals-from-points-on-triangle-sides",
         ),
@@ -1233,7 +1391,8 @@ export const x303Extra: readonly HighSpec[] = [
       const sum3 = bad3.reduce((s, t) => s + t, 0);
       apart([s1, v, all], [e1, e2]);
       return {
-        branch: a === 2 ? "점이 두 개뿐인 변이 있음" : "모든 변에 점이 세 개 이상",
+        branch:
+          a === 2 ? "점이 두 개뿐인 변이 있음" : "모든 변에 점이 세 개 이상",
         slots: [a, b, c],
         answer: `$${v}$`,
         steps: [
@@ -1274,14 +1433,25 @@ export const x303Extra: readonly HighSpec[] = [
     check([a, b, c]) {
       fresh();
       const [A, B, Cc] = [a, b, c].map(int);
-      need(A >= 2 && B >= 2 && Cc >= 2 && A <= 11 && B <= 11 && Cc <= 11 && A + B + Cc <= 13, "조건이 알맞지 않습니다.");
+      need(
+        A >= 2 &&
+          B >= 2 &&
+          Cc >= 2 &&
+          A <= 11 &&
+          B <= 11 &&
+          Cc <= 11 &&
+          A + B + Cc <= 13,
+        "조건이 알맞지 않습니다.",
+      );
       // 꼭짓점이 (0,0), (12,0), (0,12)인 삼각형의 세 변 위에 점을 놓는다.
       const dots = [
         ...range(1, A).map((i) => [i, 0]),
         ...range(1, B).map((j) => [12 - j, j]),
         ...range(1, Cc).map((k) => [0, k]),
       ];
-      const ok = picks(dots, 4).filter((t) => !picks(t, 3).some(([p, q, r]) => straight(p, q, r)));
+      const ok = picks(dots, 4).filter(
+        (t) => !picks(t, 3).some(([p, q, r]) => straight(p, q, r)),
+      );
       // 두 변에서 두 점씩: 네 점이 놓인 변이 둘뿐인 것
       const sideOf = (d: number[]) => (d[1] === 0 ? 0 : d[0] === 0 ? 2 : 1);
       const twoSides = count(ok, (t) => new Set(t.map(sideOf)).size === 2);
@@ -1295,7 +1465,7 @@ export const x303Extra: readonly HighSpec[] = [
     title: "부부 가운데에서 남자와 여자를 뽑을 때 함께 뽑히는 부부의 수",
     ability: "problem_solving",
     plan: "남자를 먼저 뽑으면 그 아내는 여자의 후보에서 빠진다. 함께 뽑힌 부부가 적어도 한 쌍이면 전체에서 함께 뽑힌 부부가 없는 경우를 빼고, 꼭 한 쌍이면 그 부부를 먼저 정하고 나머지에 «없음»을 쓴다.",
-    why: "남자를 고른 뒤 여자의 후보가 줄어든다는 판단에 더해, «적어도 한 쌍»은 쌍의 수로 나누면 여러 번 세어지므로 반대쪽을 빼는 판단이, «꼭 한 쌍»은 «한 쌍을 정하고 나머지에는 함께 뽑힌 부부가 없게»로 바꾸는 판단이 필요하다.",
+    why: "남자를 고른 뒤 여자의 후보가 줄어든다는 판단에 더해, «적어도 한 쌍»은 한 쌍을 정한 뒤 나머지를 아무렇게나 뽑으면 여러 번 세어지므로 반대쪽을 빼는 판단이, «꼭 한 쌍»은 «한 쌍을 정하고 나머지에는 함께 뽑힌 부부가 없게»로 바꾸는 판단이 필요하다.",
     concepts: [2, 1],
     pre: [PRODUCT_RULE, ROLES],
     prompt: [
@@ -1306,7 +1476,8 @@ export const x303Extra: readonly HighSpec[] = [
     more: more<[boolean, number, number, number, At]>({
       domain: "부부 4~8쌍, 남자 2~4명, 여자 2~4명",
       when: "함께 뽑히지 않게 고를 수 있다(남자 + 여자 ≤ 쌍의 수, 꼭 한 쌍이면 남자 + 여자 - 1 ≤ 쌍의 수). «없음»만 묻는 갈래는 두 단계 곱뿐이라 심화상에 못 미쳐 «적어도 한 쌍»으로 바꾸었다(HC10303 검토). 조건을 «함께 뽑히는 부부가 없다»로 잘못 읽은 값이 정답과 같은 조건은 쓰지 않는다.",
-      branch: "함께 뽑히는 부부가 적어도 한 쌍 / 꼭 한 쌍 — 적어도 한 쌍은 전체에서 «없음»을 빼고, 꼭 한 쌍은 그 부부를 정한 뒤 나머지에 «없음»을 쓴다",
+      branch:
+        "함께 뽑히는 부부가 적어도 한 쌍 / 꼭 한 쌍 — 적어도 한 쌍은 전체에서 «없음»을 빼고, 꼭 한 쌍은 그 부부를 정한 뒤 나머지에 «없음»을 쓴다",
       load: "부부 8쌍 이하",
       each: () =>
         withAt(
@@ -1315,8 +1486,15 @@ export const x303Extra: readonly HighSpec[] = [
               p >= q &&
               (one ? p + q - 1 < k : p + q < k) &&
               // 잘못 읽은 값(«없음», «꼭 한 쌍» · «적어도 한 쌍»을 서로 바꿈)이 정답과 같으면 쓰지 않는다.
-              ![C(k, p) * C(k - p, q), one ? C(k, p) * C(k, q) - C(k, p) * C(k - p, q) : k * C(k - 1, p - 1) * C(k - p, q - 1)].includes(
-                one ? k * C(k - 1, p - 1) * C(k - p, q - 1) : C(k, p) * C(k, q) - C(k, p) * C(k - p, q),
+              ![
+                C(k, p) * C(k - p, q),
+                one
+                  ? C(k, p) * C(k, q) - C(k, p) * C(k - p, q)
+                  : k * C(k - 1, p - 1) * C(k - p, q - 1),
+              ].includes(
+                one
+                  ? k * C(k - 1, p - 1) * C(k - p, q - 1)
+                  : C(k, p) * C(k, q) - C(k, p) * C(k - p, q),
               ),
           ),
           "couples-by-gender",
@@ -1348,16 +1526,28 @@ export const x303Extra: readonly HighSpec[] = [
               k * C(k - 1, p - 1) * C(k - p + 1, q - 1),
               `함께 뽑힌 부부를 정한 뒤 여자를 뽑을 때 다른 남자의 아내만 빼고 그 부부의 아내도 다시 후보에 넣어 $${k}\\times ${C(k - 1, p - 1)}\\times ${C(k - p + 1, q - 1)}=${k * C(k - 1, p - 1) * C(k - p + 1, q - 1)}$로 구했다.`,
             ],
-            [none, `함께 뽑히는 부부가 없는 경우를 구해 $${C(k, p)}\\times ${C(k - p, q)}=${none}$으로 구했다.`],
+            [
+              none,
+              `함께 뽑히는 부부가 없는 경우를 구해 $${C(k, p)}\\times ${C(k - p, q)}=${none}$으로 구했다.`,
+            ],
             [
               k * none,
               `함께 뽑히는 부부를 고르는 $${k}$가지에 함께 뽑히는 부부가 없는 경우를 곱해 $${k}\\times ${none}=${k * none}$으로 구했다.`,
             ],
           ]
         : [
-            [free, `함께 뽑히는 부부가 있는지를 생각하지 않고 $${C(k, p)}\\times ${C(k, q)}=${free}$로 구했다.`],
-            [none, `함께 뽑히는 부부가 없는 경우를 구해 $${C(k, p)}\\times ${C(k - p, q)}=${none}$으로 구했다.`],
-            [exact, `함께 뽑히는 부부가 꼭 한 쌍인 경우만 세어 $${k}\\times ${C(k - 1, p - 1)}\\times ${C(k - p, q - 1)}=${exact}$로 구했다.`],
+            [
+              free,
+              `함께 뽑히는 부부가 있는지를 생각하지 않고 $${C(k, p)}\\times ${C(k, q)}=${free}$로 구했다.`,
+            ],
+            [
+              none,
+              `함께 뽑히는 부부가 없는 경우를 구해 $${C(k, p)}\\times ${C(k - p, q)}=${none}$으로 구했다.`,
+            ],
+            [
+              exact,
+              `함께 뽑히는 부부가 꼭 한 쌍인 경우만 세어 $${k}\\times ${C(k - 1, p - 1)}\\times ${C(k - p, q - 1)}=${exact}$로 구했다.`,
+            ],
             [
               k * C(k - 1, p - 1) * C(k - 1, q - 1),
               `함께 뽑히는 부부 한 쌍을 정한 뒤 나머지 남자와 여자를 아무렇게나 뽑아 $${k}\\times ${C(k - 1, p - 1)}\\times ${C(k - 1, q - 1)}=${k * C(k - 1, p - 1) * C(k - 1, q - 1)}$로 구했다. 이렇게 하면 함께 뽑힌 부부가 두 쌍 이상인 경우가 여러 번 세어진다.`,
@@ -1384,7 +1574,7 @@ export const x303Extra: readonly HighSpec[] = [
               `곱의 법칙에 의하여 구하는 경우의 수는 $${k}\\times ${C(k - 1, p - 1)}\\times ${C(k - p, q - 1)}=${v}$이다.`,
             ]
           : [
-              `함께 뽑히는 부부의 수로 나누면 두 쌍 이상인 경우가 여러 번 세어지기 쉬우므로, 뽑는 모든 경우에서 함께 뽑히는 부부가 없는 경우를 뺀다.`,
+              `함께 뽑히는 부부 한 쌍을 정한 뒤 나머지를 아무렇게나 뽑으면 두 쌍 이상인 경우가 여러 번 세어지므로, 뽑는 모든 경우에서 함께 뽑히는 부부가 없는 경우를 뺀다.`,
               `남자 $${p}$명과 여자 $${q}$명을 뽑는 모든 경우는 $${C(k, p)}\\times ${C(k, q)}=${free}$가지이다.`,
               `함께 뽑히는 부부가 없으려면 남자 $${p}$명을 먼저 뽑고, 뽑힌 남자의 아내 $${p}$명을 뺀 나머지 $${k - p}$쌍의 아내 가운데에서 여자 $${q}$명을 뽑아야 하므로 $${C(k, p)}\\times ${C(k - p, q)}=${none}$가지이다.`,
               `따라서 구하는 경우의 수는 $${free}-${none}=${v}$이다.`,
@@ -1410,7 +1600,9 @@ export const x303Extra: readonly HighSpec[] = [
           if (c === 0) none++;
         }
       // 함께 뽑힐 부부를 정한 뒤 남은 남편에서 남자를 뽑는 수(꼭 한 쌍) 또는 함께 뽑힌 부부가 없는 수(적어도 한 쌍)
-      return res(v, [form === 1 ? picks(range(1, K - 1), Pn - 1).length : none]);
+      return res(v, [
+        form === 1 ? picks(range(1, K - 1), Pn - 1).length : none,
+      ]);
     },
   }),
   spec({
@@ -1430,8 +1622,13 @@ export const x303Extra: readonly HighSpec[] = [
       when: "두 소수의 배수가 모두 둘 이상이다.",
       branch: "6의 배수 / 10 또는 15의 배수",
       load: "N 20 이하",
-      each: () => spread(grid(span(10, 20), [6, 10, 15]), "pair-product-multiple-of-two-primes"),
-      test: (N, m) => (m === 15 && N < 15) || (m === 10 && N < 12) ? "배수가 모자람" : false,
+      each: () =>
+        spread(
+          grid(span(10, 20), [6, 10, 15]),
+          "pair-product-multiple-of-two-primes",
+        ),
+      test: (N, m) =>
+        (m === 15 && N < 15) || (m === 10 && N < 12) ? "배수가 모자람" : false,
       twin: (N, m) => `${N},${m}`,
       same: (N, m) => [`pq:${N},${m}`],
       count: 4,
@@ -1440,7 +1637,8 @@ export const x303Extra: readonly HighSpec[] = [
       const [p, q] = m === 6 ? [2, 3] : m === 10 ? [2, 5] : [3, 5];
       const notP = N - Math.floor(N / p);
       const notQ = N - Math.floor(N / q);
-      const notPQ = N - Math.floor(N / p) - Math.floor(N / q) + Math.floor(N / m);
+      const notPQ =
+        N - Math.floor(N / p) - Math.floor(N / q) + Math.floor(N / m);
       const all = C(N, 2);
       const [x, y, z] = [C(notP, 2), C(notQ, 2), C(notPQ, 2)];
       const bad = x + y - z;
@@ -1462,7 +1660,10 @@ export const x303Extra: readonly HighSpec[] = [
       const [n, M] = [int(N), int(m)];
       need(n <= 20 && [6, 10, 15].includes(M), "조건이 알맞지 않습니다.");
       const all = picks(range(1, n), 2);
-      return res(count(all, ([a, b]) => (a * b) % M === 0), [all.length]);
+      return res(
+        count(all, ([a, b]) => (a * b) % M === 0),
+        [all.length],
+      );
     },
   }),
   spec({
@@ -1482,7 +1683,11 @@ export const x303Extra: readonly HighSpec[] = [
       when: "꼭짓점이 홀수여서 지름의 양 끝이 되는 두 꼭짓점이 없다(중심이 변 위에 놓이는 삼각형이 없다).",
       branch: "꼭짓점을 4로 나눈 나머지가 1 / 3",
       load: "17각형 이하",
-      each: () => spread([7, 9, 11, 13, 15, 17].map((n) => [n] as [number]), "triangles-containing-center"),
+      each: () =>
+        spread(
+          [7, 9, 11, 13, 15, 17].map((n) => [n] as [number]),
+          "triangles-containing-center",
+        ),
       twin: (n) => `${n}`,
       same: (n) => [`center:${n}`],
       count: 4,
@@ -1498,7 +1703,10 @@ export const x303Extra: readonly HighSpec[] = [
       const e2 = n * C(n - 1, 2) - out;
       apart([all, out, v, per, n * per], [e1, e2]);
       return {
-        branch: n % 4 === 1 ? "꼭짓점을 4로 나눈 나머지가 1" : "꼭짓점을 4로 나눈 나머지가 3",
+        branch:
+          n % 4 === 1
+            ? "꼭짓점을 4로 나눈 나머지가 1"
+            : "꼭짓점을 4로 나눈 나머지가 3",
         slots: [n],
         answer: `$${v}$`,
         steps: [
@@ -1538,8 +1746,12 @@ export const x303Extra: readonly HighSpec[] = [
       fresh();
       const N = int(n);
       need(N >= 5 && N <= 17, "조건이 알맞지 않습니다.");
-      const dots = range(0, N - 1).map((i) => [Math.cos((2 * Math.PI * i) / N), Math.sin((2 * Math.PI * i) / N)]);
-      const side = (a: number[], b: number[]) => Math.sign(a[0] * b[1] - a[1] * b[0]);
+      const dots = range(0, N - 1).map((i) => [
+        Math.cos((2 * Math.PI * i) / N),
+        Math.sin((2 * Math.PI * i) / N),
+      ]);
+      const side = (a: number[], b: number[]) =>
+        Math.sign(a[0] * b[1] - a[1] * b[0]);
       const inside = ([i, j, l]: number[]) => {
         const [a, b, c] = [dots[i], dots[j], dots[l]];
         const sub = (u: number[], w: number[]) => [u[0] - w[0], u[1] - w[1]];

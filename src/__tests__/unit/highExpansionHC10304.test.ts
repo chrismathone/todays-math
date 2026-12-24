@@ -6,7 +6,11 @@
  * 흔한 오류의 값이 정답과 다른지, 뒤 차시의 도구와 쓰지 않는 말이 없는지.
  */
 import { describe, expect, it } from "vitest";
-import { HIGH_LESSON_SPECS, highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
+import {
+  HIGH_LESSON_SPECS,
+  highExpansionFamilies,
+  highItemFamilies,
+} from "@/lib/examStudy/families/high";
 import { sameKeys, widen } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 import { x304 } from "@/lib/examStudy/families/high/common1/x304";
@@ -16,9 +20,15 @@ import { C, P, fact } from "@/lib/examStudy/families/high/common1/counting/kit";
 const LESSON = "HC10304";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
 const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
-const sizeOf = (f: (typeof v1)[number]) => (f.paramDomain.kind === "finite" ? f.paramDomain.size : 0);
+const sizeOf = (f: (typeof v1)[number]) =>
+  f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
 const all = wide.flatMap((f) =>
-  Array.from({ length: sizeOf(f) }, (_, v) => ({ f, v, d: f.generate(0, v), note: [...f.high.notes.values()][v] })),
+  Array.from({ length: sizeOf(f) }, (_, v) => ({
+    f,
+    v,
+    d: f.generate(0, v),
+    note: [...f.high.notes.values()][v],
+  })),
 );
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
@@ -34,7 +44,8 @@ const HC10304_CELLS = {
   "심화하 서술형": 19,
   "심화중 객관식": 15,
   "심화중 단답형": 20,
-  "심화중 서술형": 19,
+  // 둘째 검토 96(공개 [3,2]의 남녀를 맞바꾼 [2,3])과 갈래 절반을 지키려고 95([5,1])를 뺐다.
+  "심화중 서술형": 17,
   "심화상 객관식": 24,
   "심화상 단답형": 15,
   "심화상 서술형": 20,
@@ -52,11 +63,16 @@ function value(tex: string): number | undefined {
     .replace(/\\div/g, "/")
     .replace(/\\left|\\right/g, "")
     .replace(/\s+/g, "");
-  for (let i = 0; i < 4; i++) s = s.replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
+  for (let i = 0; i < 4; i++)
+    s = s.replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
   s = s.replace(/\^\{(\d+)\}/g, "**$1");
   if (!/^[\d+\-*/().,CPF]+$/.test(s) || !/\d/.test(s)) return undefined;
   try {
-    const out = new Function("C", "P", "F", `return (${s});`)(C, P, fact) as number;
+    const out = new Function("C", "P", "F", `return (${s});`)(
+      C,
+      P,
+      fact,
+    ) as number;
     return Number.isFinite(out) ? out : undefined;
   } catch {
     return undefined;
@@ -108,8 +124,12 @@ describe("HC10304 확장 판", () => {
     // every-group-mixed(검토 85 ~ 87 — 두 조건이 모두 답을 가르는 조건이 둘뿐)는 지웠다(보고서 §12).
     expect(x304Extra).toHaveLength(14);
     // three-friends-equal-groups 를 심화하에서 응용으로 옮겨(검토 — 난이도) 응용 객관식에 둘, 심화하 · 심화중 객관식에 없다.
-    expect(new Set(x304Extra.map((s) => `${s.difficulty} ${s.format}`)).size).toBe(13);
-    expect(x304Extra.find((s) => s.key === "three-friends-equal-groups")!.difficulty).toBe("응용");
+    expect(
+      new Set(x304Extra.map((s) => `${s.difficulty} ${s.format}`)).size,
+    ).toBe(13);
+    expect(
+      x304Extra.find((s) => s.key === "three-friends-equal-groups")!.difficulty,
+    ).toBe("응용");
     for (const s of x304Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
       expect(f ? sizeOf(f) : 0, s.key).toBe(s.more!.count);
@@ -121,27 +141,109 @@ describe("HC10304 확장 판", () => {
     const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === LESSON)!.specs;
     const of = (key: string): HighSpec => {
       const base = specs.find((s) => s.key === key);
-      return base ? widen(base, x304.more[key]) : x304Extra.find((s) => s.key === key)!;
+      return base
+        ? widen(base, x304.more[key])
+        : x304Extra.find((s) => s.key === key)!;
     };
     const keys = (key: string, args: unknown[]) => sameKeys(of(key), args);
     const meets = (a: [string, unknown[]], b: [string, unknown[]]) =>
       keys(...a).some((k) => keys(...b).includes(k));
     // 나누기만 한 것과 나누어 준 것(검토 2 ~ 4 — 공개 1 ~ 3과 묶음의 크기가 같다)
-    expect(meets(["books-into-unequal-bundles", [2, 3, 5, true, 5]], ["books-into-unequal-bundles", [2, 3, 5, false, 2]])).toBe(true);
-    expect(meets(["books-into-unequal-bundles", [3, 4, 5, false, 2]], ["books-into-unequal-bundles", [3, 4, 5, true, 4]])).toBe(true);
+    expect(
+      meets(
+        ["books-into-unequal-bundles", [2, 3, 5, true, 5]],
+        ["books-into-unequal-bundles", [2, 3, 5, false, 2]],
+      ),
+    ).toBe(true);
+    expect(
+      meets(
+        ["books-into-unequal-bundles", [3, 4, 5, false, 2]],
+        ["books-into-unequal-bundles", [3, 4, 5, true, 4]],
+      ),
+    ).toBe(true);
     // 조 둘에서 두 학생이 서로 다른 조 = 반장 둘이 서로 다른 조(검토 45 — 공개 [8,4,2])
-    expect(meets(["two-friends-same-or-apart", [8, 4, 2, true, 4]], ["leaders-in-separate-groups", [8, 4, 2]])).toBe(true);
+    expect(
+      meets(
+        ["two-friends-same-or-apart", [8, 4, 2, true, 4]],
+        ["leaders-in-separate-groups", [8, 4, 2]],
+      ),
+    ).toBe(true);
     // 조 셋에서 세 학생이 모두 다른 조 = 반장 셋이 모두 다른 조(검토 65 — 공개 [12,4,3])
-    expect(meets(["three-friends-equal-groups", [4, 3, false, 1]], ["leaders-in-separate-groups", [12, 4, 3]])).toBe(true);
+    expect(
+      meets(
+        ["three-friends-equal-groups", [4, 3, false, 1]],
+        ["leaders-in-separate-groups", [12, 4, 3]],
+      ),
+    ).toBe(true);
     // 공 7개를 2개 이상씩 똑같은 상자 셋에 = 학생 7명을 2명, 2명, 3명의 세 조로(검토 75 — 공개 [2,3])
-    expect(meets(["identical-boxes-three-nonempty", [7, 2]], ["students-into-teams-some-equal", [2, 3, 3]])).toBe(true);
+    expect(
+      meets(
+        ["identical-boxes-three-nonempty", [7, 2]],
+        ["students-into-teams-some-equal", [2, 3, 3]],
+      ),
+    ).toBe(true);
     // 학생 8명을 3명 이상씩 몇 조로 = 두 조로(검토 98 = 89)
-    expect(meets(["groups-of-at-least-t", [8, 3]], ["two-groups-at-least-t", [8, 3, false, 1]])).toBe(true);
+    expect(
+      meets(
+        ["groups-of-at-least-t", [8, 3]],
+        ["two-groups-at-least-t", [8, 3, false, 1]],
+      ),
+    ).toBe(true);
     // 같은 인원에서 «적어도 두 명»과 «모두 다른 조»(검토 125 · 127, 130 · 공개 [4,3,0])
-    expect(meets(["three-friends-in-groups", [4, 3, 1, 1]], ["three-friends-in-groups", [4, 3, 0, 1]])).toBe(true);
-    expect(meets(["three-friends-in-groups", [5, 3, 1, 2]], ["three-friends-in-groups", [5, 3, 0, 1]])).toBe(true);
+    expect(
+      meets(
+        ["three-friends-in-groups", [4, 3, 1, 1]],
+        ["three-friends-in-groups", [4, 3, 0, 1]],
+      ),
+    ).toBe(true);
+    expect(
+      meets(
+        ["three-friends-in-groups", [5, 3, 1, 2]],
+        ["three-friends-in-groups", [5, 3, 0, 1]],
+      ),
+    ).toBe(true);
     // «두 명만 같은 조»는 «모두 다른 조»와 세는 식이 달라 막지 않는다.
-    expect(meets(["three-friends-in-groups", [2, 3, 2, 5]], ["three-friends-in-groups", [2, 3, 0, 3]])).toBe(false);
+    expect(
+      meets(
+        ["three-friends-in-groups", [2, 3, 2, 5]],
+        ["three-friends-in-groups", [2, 3, 0, 3]],
+      ),
+    ).toBe(false);
+  });
+
+  it("두 차시 모두 한 유형 안에서 두 무리를 맞바꾸었을 뿐인 문항(발문의 수와 정답이 같은 짝)이 없다(둘째 검토 HC10304 96)", () => {
+    const bad: string[] = [];
+    let count = 0;
+    for (const lesson of ["HC10303", "HC10304"]) {
+      const pool = [...highItemFamilies(), ...highExpansionFamilies()].filter(
+        (f) => f.high.lesson === lesson,
+      );
+      const seen = new Map<string, string>();
+      for (const f of pool) {
+        const base = f.high.spec.key.replace(/~\d+$/, "");
+        for (let v = 0; v < sizeOf(f); v++) {
+          const d = f.generate(0, v);
+          // 보기 줄은 빼고 발문의 수만 모은다(차례는 보지 않는다).
+          const stem = d.content
+            .split("\n")
+            .filter((l) => !/^[①②③④⑤] /u.test(l))
+            .join("\n");
+          const nums = (stem.match(/\d+/g) ?? [])
+            .map(Number)
+            .sort((a, b) => a - b)
+            .join(",");
+          // 객관식은 정답 번호가 아니라 그 보기의 값을 본다.
+          const mark = d.content.match(new RegExp(`^${d.answer} (.+)$`, "mu"));
+          const key = `${base}|${nums}|${(mark ? mark[1] : d.answer).replace(/\s/g, "")}`;
+          const who = `${f.high.spec.key} ${v + 1}`;
+          count++;
+          if (seen.has(key)) bad.push(`${lesson} ${who} = ${seen.get(key)}`);
+          else seen.set(key, who);
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(700);
+    expect(bad).toEqual([]);
   });
 
   it("늘린 공개 유형은 한 유형에서 열 개를 넘지 않고, 늘리지 않기로 한 유형은 비어 있다", () => {
@@ -170,8 +272,13 @@ describe("HC10304 확장 판", () => {
   it("해설 · 오답 · 채점 줄에 적은 식은 실제로 그 값이다", () => {
     const bad: string[] = [];
     for (const { f, v, d, note } of all) {
-      const texts = [d.solution, ...(note?.distractors ?? []), d.rubric ? JSON.stringify(d.rubric).replace(/\\\\/g, "\\") : ""];
-      for (const t of texts) for (const m of chainsAgree(t)) bad.push(`${f.id} ${v} ${m}`);
+      const texts = [
+        d.solution,
+        ...(note?.distractors ?? []),
+        d.rubric ? JSON.stringify(d.rubric).replace(/\\\\/g, "\\") : "",
+      ];
+      for (const t of texts)
+        for (const m of chainsAgree(t)) bad.push(`${f.id} ${v} ${m}`);
     }
     expect(bad).toEqual([]);
   });
@@ -181,7 +288,9 @@ describe("HC10304 확장 판", () => {
     for (const { f, v, d, note } of all) {
       if (f.formats[0] !== "객관식") continue;
       const choices = new Map(
-        [...d.content.matchAll(/^([①②③④⑤]) \$(-?\d+)\$$/gmu)].map((m) => [m[1], Number(m[2])] as const),
+        [...d.content.matchAll(/^([①②③④⑤]) \$(-?\d+)\$$/gmu)].map(
+          (m) => [m[1], Number(m[2])] as const,
+        ),
       );
       expect(choices.size, f.id).toBe(5);
       const right = choices.get(d.answer);
@@ -189,7 +298,8 @@ describe("HC10304 확장 판", () => {
         const mark = w[0];
         const shown = choices.get(mark);
         if (shown === right) bad.push(`${f.id} ${v} ${mark} 정답과 같음`);
-        if (shown === undefined || !reaches(w, shown)) bad.push(`${f.id} ${v} ${w.slice(0, 60)} → ${shown}에 안 닿음`);
+        if (shown === undefined || !reaches(w, shown))
+          bad.push(`${f.id} ${v} ${w.slice(0, 60)} → ${shown}에 안 닿음`);
       }
     }
     expect(bad).toEqual([]);
@@ -200,28 +310,52 @@ describe("HC10304 확장 판", () => {
     for (const { f, v, d } of all) {
       if (!d.rubric) continue;
       const answer = Number(d.answer.replace(/\$/g, ""));
-      const criteria = (d.rubric as { criteria: { errors?: string[]; alternatives?: string[]; role?: string }[] }).criteria;
+      const criteria = (
+        d.rubric as {
+          criteria: {
+            errors?: string[];
+            alternatives?: string[];
+            role?: string;
+          }[];
+        }
+      ).criteria;
       const methods = criteria.filter((c) => c.role === "method");
       for (const c of methods)
-        for (const e of c.errors ?? []) if (lastValue(e) === answer) bad.push(`${f.id} ${v} 오류가 정답: ${e.slice(0, 60)}`);
+        for (const e of c.errors ?? [])
+          if (lastValue(e) === answer)
+            bad.push(`${f.id} ${v} 오류가 정답: ${e.slice(0, 60)}`);
       const last = methods[methods.length - 1]?.alternatives?.[0];
-      if (last && !reaches(last, answer)) bad.push(`${f.id} ${v} 마지막 다른 풀이가 답에 안 닿음: ${last.slice(0, 60)}`);
+      if (last && !reaches(last, answer))
+        bad.push(
+          `${f.id} ${v} 마지막 다른 풀이가 답에 안 닿음: ${last.slice(0, 60)}`,
+        );
     }
     expect(bad).toEqual([]);
   });
 
   it("뒤 차시의 도구와 이 차시에서 쓰지 않는 말이 없다", () => {
-    const banned = /중복조합|중복순열|원순열|확률|같은 것이 있는 순열|\\binom|\\mathrm\{H\}|이항정리|최단 경로/;
+    const banned =
+      /중복조합|중복순열|원순열|확률|같은 것이 있는 순열|\\binom|\\mathrm\{H\}|이항정리|최단 경로/;
     for (const { f, v, d, note } of all) {
-      const text = [d.content, d.solution, ...(note?.distractors ?? []), JSON.stringify(d.rubric ?? "")].join("\n");
+      const text = [
+        d.content,
+        d.solution,
+        ...(note?.distractors ?? []),
+        JSON.stringify(d.rubric ?? ""),
+      ].join("\n");
       expect(text, `${f.id} ${v}`).not.toMatch(banned);
     }
   });
 
   it("깨진 조사 · 어미와 계수 1 · 부호 겹침이 없다", () => {
-    const broken = /방향를|이다이므로|[가-힣]다이므로|없다로|있다로|이다로 답|\$1[a-z]|\+\s*-|\+ -|\?\s*\(/;
+    const broken =
+      /방향를|이다이므로|[가-힣]다이므로|없다로|있다로|이다로 답|\$1[a-z]|\+\s*-|\+ -|\?\s*\(/;
     for (const { f, v, d, note } of all) {
-      const text = [d.solution, ...(note?.distractors ?? []), JSON.stringify(d.rubric ?? "")].join("\n");
+      const text = [
+        d.solution,
+        ...(note?.distractors ?? []),
+        JSON.stringify(d.rubric ?? ""),
+      ].join("\n");
       expect(text, `${f.id} ${v}`).not.toMatch(broken);
       expect(d.solution, `${f.id} ${v}`).not.toContain("?");
     }
@@ -230,9 +364,12 @@ describe("HC10304 확장 판", () => {
   it("발문에 정답이 그대로 들어 있지 않다", () => {
     for (const { f, v, d } of all) {
       const stem = d.content.split("\n\n①")[0];
-      const answer = f.formats[0] === "객관식"
-        ? d.content.match(new RegExp(`^${d.answer} \\$(-?\\d+)\\$$`, "mu"))?.[1]
-        : d.answer.replace(/\$/g, "");
+      const answer =
+        f.formats[0] === "객관식"
+          ? d.content.match(
+              new RegExp(`^${d.answer} \\$(-?\\d+)\\$$`, "mu"),
+            )?.[1]
+          : d.answer.replace(/\$/g, "");
       const numbers = [...stem.matchAll(/\$(\d+)\$/g)].map((m) => m[1]);
       expect(numbers, `${f.id} ${v}`).not.toContain(answer);
     }

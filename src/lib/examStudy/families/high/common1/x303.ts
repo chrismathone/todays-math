@@ -31,12 +31,20 @@ import { reviewed303 } from "./x303reviewed";
 const cKey = (n: number, r: number) => `C${n},${Math.min(r, n - r)}`;
 /** 곱으로 끝나는 셈의 열쇠(인수의 차례는 보지 않는다) */
 export const prodKey = (...terms: readonly string[]) =>
-  `prod:${[...terms].filter((t) => t !== "C1,0" && !/^C\d+,0$/.test(t)).sort().join("·")}`;
+  `prod:${[...terms]
+    .filter((t) => t !== "C1,0" && !/^C\d+,0$/.test(t))
+    .sort()
+    .join("·")}`;
 /** 객관식: 조건마다 정답 자리 다섯을 모두 후보로 낸다. 처음 자리는 조건의 해시로 돌린다. */
-const withAt = <T extends readonly unknown[]>(list: readonly T[], salt: string) =>
+const withAt = <T extends readonly unknown[]>(
+  list: readonly T[],
+  salt: string,
+) =>
   spread(list, salt).flatMap((args) => {
     const s = seat(args);
-    return [0, 1, 2, 3, 4].map((i) => [...args, ((s + i) % 5) + 1] as [...T, number]);
+    return [0, 1, 2, 3, 4].map(
+      (i) => [...args, ((s + i) % 5) + 1] as [...T, number],
+    );
   });
 /** 채점 줄 `at`의 다른 풀이 뒤에 다른 방법 하나를 더 적는다(늘린 판에서만 — HC10303 검토). */
 const addAlt = (item: HighCase, at: number, text: string): HighCase => {
@@ -45,7 +53,8 @@ const addAlt = (item: HighCase, at: number, text: string): HighCase => {
   return remark(item, at, 2, `${line[2]} ${text}`);
 };
 /** 평행한 두 줄(또는 l 위와 밖)의 점 p개, q개에서 세 점을 섞어 고르는 셈 p·qC2 + pC2·q 의 열쇠 */
-const twoRowsKey = (p: number, q: number) => `two3:${[p, q].sort((x, y) => x - y).join(",")}`;
+const twoRowsKey = (p: number, q: number) =>
+  `two3:${[p, q].sort((x, y) => x - y).join(",")}`;
 /** 1~n 에서 세 수의 합의 홀짝: 셋을 고르는 무리 a개와 둘을 고르는 무리 b개로 aC3 + a·bC2 */
 const parityKey = (n: number, odd: boolean) => {
   const [o, e] = [Math.ceil(n / 2), Math.floor(n / 2)];
@@ -61,15 +70,19 @@ export const x303: HighExpansion = reviewed303({
   // 발문의 수 하나를 1 늘려도 답이 같은 조건은 고르지 않는다(`steady.ts`).
   more: firm([...k03a, ...k03b, ...k03c], {
     /* ── 기본 ── */
-    "boys-and-girls-representatives": more<[number, number, number, number, number]>({
-      domain: "남학생 4~9명, 여학생 3~8명(합 14 이하), 뽑는 남학생 1~3명 · 여학생 1~3명",
+    "boys-and-girls-representatives": more<
+      [number, number, number, number, number]
+    >({
+      domain:
+        "남학생 4~9명, 여학생 3~8명(합 14 이하), 뽑는 남학생 1~3명 · 여학생 1~3명",
       when: "뽑는 인원이 무리의 인원보다 적다. 오답의 «남녀를 바꾸어 뽑음»이 성립하려면 q ≤ a, p ≤ b.",
       branch: "여학생 한 명 / 두 명 이상",
       load: "남녀 합 14명 이하",
       each: () =>
         withAt(
           grid(span(4, 9), span(3, 8), span(1, 3), span(1, 3)).filter(
-            ([a, b, p, q]) => a + b <= 14 && p < a && q < b && q <= a && p <= b && p + q >= 3,
+            ([a, b, p, q]) =>
+              a + b <= 14 && p < a && q < b && q <= a && p <= b && p + q >= 3,
           ),
           "boys-and-girls-representatives",
         ),
@@ -82,7 +95,8 @@ export const x303: HighExpansion = reviewed303({
       when: "점이 꼭짓점의 수보다 많다.",
       branch: "삼각형 / 사각형",
       load: "점 13개 이하",
-      each: () => withAt(grid(span(6, 13), [3, 4]), "polygons-from-points-on-circle"),
+      each: () =>
+        withAt(grid(span(6, 13), [3, 4]), "polygons-from-points-on-circle"),
       twin: (n, k) => cKey(n, k),
       same: (n, k) => [prodKey(cKey(n, k))],
       count: 5,
@@ -92,7 +106,11 @@ export const x303: HighExpansion = reviewed303({
       when: "n이 3 이상이고 다른 근은 음수이다. 곱하는 수가 1이면 «1×»로 찍히므로 쓰지 않는다.",
       branch: "n이 홀수 / 짝수",
       load: "n은 17 이하",
-      each: () => spread(span(2, 45).map((a) => [a] as [number]), "combination-equation-for-n"),
+      each: () =>
+        spread(
+          span(2, 45).map((a) => [a] as [number]),
+          "combination-equation-for-n",
+        ),
       test: (a) => {
         const n = span(3, 18).find((m) => (m - 1) * (m - 2) === 6 * a);
         return n === undefined && "n이 자연수가 아님";
@@ -108,7 +126,9 @@ export const x303: HighExpansion = reviewed303({
       load: "16개 이하",
       each: () =>
         spread(
-          grid(span(6, 16), [2, 3]).map(([n, m]) => [n, n - m] as [number, number]),
+          grid(span(6, 16), [2, 3]).map(
+            ([n, m]) => [n, n - m] as [number, number],
+          ),
           "choose-most-souvenirs",
         ),
       twin: (n, r) => cKey(n, r),
@@ -156,7 +176,11 @@ export const x303: HighExpansion = reviewed303({
       when: "대각선이 꼭짓점의 수와 다르다(오각형은 대각선이 5개라 정답이 발문에 있다).",
       branch: "꼭짓점이 홀수 개 / 짝수 개",
       load: "16각형 이하",
-      each: () => spread(span(6, 16).map((n) => [n] as [number]), "polygon-diagonals"),
+      each: () =>
+        spread(
+          span(6, 16).map((n) => [n] as [number]),
+          "polygon-diagonals",
+        ),
       twin: (n) => `${n}`,
       same: (n) => [`diag:${n}`],
       count: 1,
@@ -164,13 +188,16 @@ export const x303: HighExpansion = reviewed303({
 
     /* ── 응용 ── */
     "club-at-least-one": more<[number, number, number, number]>({
-      domain: "수학 동아리 3~9명, 과학 동아리 2~6명(합 12 이하), 뽑는 인원 3명 또는 4명",
+      domain:
+        "수학 동아리 3~9명, 과학 동아리 2~6명(합 12 이하), 뽑는 인원 3명 또는 4명",
       when: "뽑는 인원이 수학 동아리 인원 이하이다(과학 동아리 회원이 없는 뽑기가 있다).",
       branch: "세 명 / 네 명을 뽑음",
       load: "합 12명 이하",
       each: () =>
         withAt(
-          grid(span(3, 9), span(2, 6), [3, 4]).filter(([a, b, r]) => a + b <= 12 && r <= a),
+          grid(span(3, 9), span(2, 6), [3, 4]).filter(
+            ([a, b, r]) => a + b <= 12 && r <= a,
+          ),
           "club-at-least-one",
         ),
       twin: (a, b, r) => `${a},${b},${r}`,
@@ -214,7 +241,9 @@ export const x303: HighExpansion = reviewed303({
       load: "학생 9명 이하",
       each: () =>
         spread(
-          grid(span(5, 9), span(2, 4)).filter(([n, r]) => r <= n - 2 && r < n - 2),
+          grid(span(5, 9), span(2, 4)).filter(
+            ([n, r]) => r <= n - 2 && r < n - 2,
+          ),
           "officers-and-committee",
         ),
       twin: (n, r) => `${n},${cKey(n - 2, r)}`,
@@ -236,14 +265,16 @@ export const x303: HighExpansion = reviewed303({
       count: 3,
     }),
     "choose-performers-then-order": more<[number, number, number, number]>({
-      domain: "가수 3~6명, 무용수 3~6명(합 9 이하), 뽑는 가수 1~3명 · 무용수 1~2명(합 4 이하)",
+      domain:
+        "가수 3~6명, 무용수 3~6명(합 9 이하), 뽑는 가수 1~3명 · 무용수 1~2명(합 4 이하)",
       when: "뽑는 인원이 무리의 인원보다 적다.",
       branch: "무용수 한 명 / 두 명",
       load: "공연하는 사람 4명 이하",
       each: () =>
         spread(
           grid(span(3, 6), span(3, 6), span(1, 3), [1, 2]).filter(
-            ([a, b, p, q]) => a + b <= 9 && p < a && q < b && p + q <= 4 && p + q >= 3,
+            ([a, b, p, q]) =>
+              a + b <= 9 && p < a && q < b && p + q <= 4 && p + q >= 3,
           ),
           "choose-performers-then-order",
         ),
@@ -272,7 +303,8 @@ export const x303: HighExpansion = reviewed303({
     "more-teachers-than-students": more<[number, number, number, number]>({
       domain: "교사 3~7명, 학생 3~7명(합 11 이하), 위원 3~6명",
       when: "교사가 학생보다 많은 뽑기가 있다. 학생이 위원보다 적으면 «학생만 뽑는 경우»가 0이라 오답이 «0을 뺀» 식이 되므로 학생은 위원 이상이다.",
-      branch: "교사가 모자란 경우가 있음 / 없음 — 모자라면 그 경우를 지우는 판단이 더 든다",
+      branch:
+        "교사가 모자란 경우가 있음 / 없음 — 모자라면 그 경우를 지우는 판단이 더 든다",
       load: "합 11명 이하",
       each: () =>
         withAt(
@@ -290,7 +322,8 @@ export const x303: HighExpansion = reviewed303({
       when: "홀수와 짝수가 모두 셋 이상이거나 고를 수 있다.",
       branch: "합이 홀수 / 짝수",
       load: "N은 14 이하",
-      each: () => spread(grid(span(6, 14), [false, true]), "three-numbers-sum-parity"),
+      each: () =>
+        spread(grid(span(6, 14), [false, true]), "three-numbers-sum-parity"),
       // 세는 식 aC3 + a·bC2 의 (a, b)로 본다. 상한이 짝수이면 «합이 홀수»와 «합이 짝수»가 같은 셈이다(HC10303 검토).
       twin: (n, odd) => parityKey(n, odd),
       same: (n, odd) => [`par3:${parityKey(n, odd)}`],
@@ -303,11 +336,17 @@ export const x303: HighExpansion = reviewed303({
       load: "직선 14개 이하",
       each: () =>
         spread(
-          grid(span(7, 13), span(2, 5), span(3, 5)).filter(([n, k, t]) => k + t <= n - 1),
+          grid(span(7, 13), span(2, 5), span(3, 5)).filter(
+            ([n, k, t]) => k + t <= n - 1,
+          ),
           "intersections-with-parallel-lines",
         ),
       twin: (n, k, t) => `${n},${k},${t}`,
-      same: (n, k, t) => [`meet:${n},${k},${t}`],
+      // 교점의 수 C(n,2) − C(k,2) − (C(t,2) − 1)은 평행한 직선과 한 점에서 만나는 직선의 수를 맞바꾸어도 같다.
+      // 맞바꾼 것은 같은 문항으로 본다(공개 [12,4,5]와 늘린 [12,5,4] — 둘 다 51).
+      same: (n, k, t) => [
+        `meet:${n},${[k, t].sort((a, b) => a - b).join(",")}`,
+      ],
       count: 5,
     }),
     "triangles-from-points-on-two-lines": more<[number, number]>({
@@ -317,7 +356,9 @@ export const x303: HighExpansion = reviewed303({
       load: "점 11개 이하",
       each: () =>
         spread(
-          grid(span(3, 8), span(3, 8)).filter(([p, q]) => p + q <= 11 && p !== q),
+          grid(span(3, 8), span(3, 8)).filter(
+            ([p, q]) => p + q <= 11 && p !== q,
+          ),
           "triangles-from-points-on-two-lines",
         ),
       twin: (p, q) => [p, q].sort().join(","),
@@ -328,12 +369,14 @@ export const x303: HighExpansion = reviewed303({
     "at-least-two-subjects": more<[number, number, number, number]>({
       domain: "세 과목 문제집 2~6권(합 13 이하), 고르는 권수 3~4",
       when: "고르는 권수가 전체보다 적다.",
-      branch: "한 과목만으로 고를 수 없는 과목이 있음 / 없음 — 그 과목의 경우를 지우는 판단이 더 든다",
+      branch:
+        "한 과목만으로 고를 수 없는 과목이 있음 / 없음 — 그 과목의 경우를 지우는 판단이 더 든다",
       load: "합 13권 이하",
       each: () =>
         spread(
           grid(span(2, 6), span(2, 6), span(2, 6), [3, 4]).filter(
-            ([a, b, c, r]) => a + b + c <= 13 && a >= b && b >= c && r < a + b + c,
+            ([a, b, c, r]) =>
+              a + b + c <= 13 && a >= b && b >= c && r < a + b + c,
           ),
           "at-least-two-subjects",
         ),
@@ -350,7 +393,8 @@ export const x303: HighExpansion = reviewed303({
       when: "고르는 숫자의 수가 쓸 수 있는 숫자보다 적다.",
       branch: "0을 쓸 수 있음 / 없음",
       load: "8자리 이하",
-      each: () => withAt(grid([false, true], span(3, 8)), "monotone-digit-numbers"),
+      each: () =>
+        withAt(grid([false, true], span(3, 8)), "monotone-digit-numbers"),
       twin: (down, r) => (down ? cKey(10, r) : cKey(9, r)),
       same: (down, r) => [`mono:${down ? cKey(10, r) : cKey(9, r)}`],
       count: 1,
@@ -372,21 +416,27 @@ export const x303: HighExpansion = reviewed303({
     "points-with-one-collinear-row": more<[boolean, number, number]>({
       domain: "점 6~12개, 한 직선 위의 점 3~7개",
       when: "한 직선 위의 점이 전체보다 적다.",
-      branch: "직선 / 삼각형 — 직선은 l을 하나로 다시 세고, 삼각형은 l 위의 꼭짓점의 수로 나눈다",
+      branch:
+        "직선 / 삼각형 — 직선은 l을 하나로 다시 세고, 삼각형은 l 위의 꼭짓점의 수로 나눈다",
       load: "점 12개 이하",
       each: () =>
         spread(
-          grid([false, true], span(6, 12), span(3, 7)).filter(([, n, k]) => k < n - 1),
+          grid([false, true], span(6, 12), span(3, 7)).filter(
+            ([, n, k]) => k < n - 1,
+          ),
           "points-with-one-collinear-row",
         ),
       // 삼각형은 l 위 k개와 밖 n-k개에서 섞어 고르는 셈이라 두 무리의 수만 본다(HC10303 검토 — 둘을 맞바꾼 것,
       // 평행한 두 직선 위의 점의 삼각형과 같은 수).
       twin: (tri, n, k) => (tri ? twoRowsKey(k, n - k) : `${tri},${n},${k}`),
-      same: (tri, n, k) => [tri ? twoRowsKey(k, n - k) : `row1:${tri},${n},${k}`],
+      same: (tri, n, k) => [
+        tri ? twoRowsKey(k, n - k) : `row1:${tri},${n},${k}`,
+      ],
       count: 9,
     }),
     "two-classes-at-least-t": more<[number, number, number, number]>({
-      domain: "오전반 3~8명, 오후반 3~8명(합 12 이하), 뽑는 인원 4~7명, 반마다 2명 이상",
+      domain:
+        "오전반 3~8명, 오후반 3~8명(합 12 이하), 뽑는 인원 4~7명, 반마다 2명 이상",
       when: "두 반에서 각각 t명 이상 뽑는 경우가 있다.",
       branch: "오후반 학생 수가 경우를 줄임 / 인원 조건만으로 정해짐",
       load: "합 12명 이하",
@@ -415,7 +465,11 @@ export const x303: HighExpansion = reviewed303({
       when: "정답이 중간값과 다르다.",
       branch: "꼭짓점이 홀수 개 / 짝수 개",
       load: "13각형 이하",
-      each: () => spread(span(6, 13).map((n) => [n] as [number]), "triangles-sharing-no-side"),
+      each: () =>
+        spread(
+          span(6, 13).map((n) => [n] as [number]),
+          "triangles-sharing-no-side",
+        ),
       twin: (n) => `${n}`,
       same: (n) => [`noside:${n}`],
       count: 0,
@@ -444,7 +498,9 @@ export const x303: HighExpansion = reviewed303({
       each: () =>
         withAt(
           // 답이 10 이하이면 몇 가지를 적어 보기만 해도 정답이 남는다(HC10303 검토).
-          grid(span(7, 14), span(3, 6)).filter(([n, r]) => n >= 2 * r && C(n - r + 1, r) > 10),
+          grid(span(7, 14), span(3, 6)).filter(
+            ([n, r]) => n >= 2 * r && C(n - r + 1, r) > 10,
+          ),
           "no-two-consecutive-numbers",
         ),
       twin: (n, r) => cKey(n - r + 1, r),
@@ -454,7 +510,10 @@ export const x303: HighExpansion = reviewed303({
         ...item,
         wrong: (item.wrong ?? []).map((w): Wrong =>
           w[1].startsWith("자리를 $")
-            ? [w[0], `고르지 않은 수마다 자리를 하나씩 두고 양 끝의 자리 둘을 따로 더해 ${w[1]}`]
+            ? [
+                w[0],
+                `고르지 않은 수마다 자리를 하나씩 두고 양 끝의 자리 둘을 따로 더해 ${w[1]}`,
+              ]
             : w,
         ),
       }),
@@ -466,7 +525,10 @@ export const x303: HighExpansion = reviewed303({
       branch: "직각삼각형이 아닌 것 / 직각삼각형",
       load: "24각형 이하",
       each: () =>
-        withAt(grid([8, 12, 16, 20, 24], [false, true]), "right-triangles-in-regular-polygon"),
+        withAt(
+          grid([8, 12, 16, 20, 24], [false, true]),
+          "right-triangles-in-regular-polygon",
+        ),
       twin: (n, not) => `${n},${not}`,
       same: (n, not) => [`rtri:${n},${not}`],
       count: 0,
@@ -513,23 +575,31 @@ export const x303: HighExpansion = reviewed303({
       same: (a, b, c, r) => [`team3:${[a, b, c].sort().join(",")},${r}`],
       // 세 팀의 인원을 «짝»이라 하지 않는다(HC10303 검토).
       patch: (item) =>
-        retext(retext(item, /합이 (\$\d+\$)인 짝은/g, "합이 $1인 인원의 구성은"), "인원의 짝이", "인원의 구성이"),
+        retext(
+          retext(item, /합이 (\$\d+\$)인 짝은/g, "합이 $1인 인원의 구성은"),
+          "인원의 짝이",
+          "인원의 구성이",
+        ),
       count: 5,
     }),
     "choose-and-seat-children-apart": more<[number, number, number, number]>({
-      domain: "어른 3~7명, 어린이 3~6명(합 10 이하), 어른 2~4명 · 어린이 2~3명(합 6 이하)",
+      domain:
+        "어른 3~7명, 어린이 3~6명(합 10 이하), 어른 2~4명 · 어린이 2~3명(합 6 이하)",
       when: "어린이 수가 어른 수 + 1 이하이다.",
       branch: "어린이 두 명 / 세 명",
       load: "줄에 서는 사람 6명 이하",
       each: () =>
         spread(
           grid(span(3, 7), span(3, 6), span(2, 4), [2, 3]).filter(
-            ([a, b, p, q]) => a + b <= 10 && p + q <= 6 && q <= p + 1 && p < a && q < b,
+            ([a, b, p, q]) =>
+              a + b <= 10 && p + q <= 6 && q <= p + 1 && p < a && q < b,
           ),
           "choose-and-seat-children-apart",
         ),
       twin: (a, b, p, q) => `${cKey(a, p)},${cKey(b, q)},${p},${q}`,
-      same: (a, b, p, q) => [prodKey(cKey(a, p), cKey(b, q), `F${p}`, `P${p + 1},${q}`)],
+      same: (a, b, p, q) => [
+        prodKey(cKey(a, p), cKey(b, q), `F${p}`, `P${p + 1},${q}`),
+      ],
       // HC10303 검토: 뽑으면서 바로 세우는 맞는 풀이에는 «뽑는 경우의 수»가 나오지 않는다. 두 기준의 다른 풀이에 더한다.
       patch: (item, a, b, p, q) => {
         const out = addAlt(
@@ -550,7 +620,11 @@ export const x303: HighExpansion = reviewed303({
       when: "대각선이 둘 이상이고 검산의 같음 조건을 지난다.",
       branch: "꼭짓점이 홀수 개 / 짝수 개",
       load: "12각형 이하",
-      each: () => spread(span(5, 12).map((n) => [n] as [number]), "diagonal-pairs-not-crossing"),
+      each: () =>
+        spread(
+          span(5, 12).map((n) => [n] as [number]),
+          "diagonal-pairs-not-crossing",
+        ),
       twin: (n) => `${n}`,
       same: (n) => [`dcross:${n}`],
       count: 0,

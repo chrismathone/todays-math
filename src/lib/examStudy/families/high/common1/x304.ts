@@ -52,7 +52,10 @@ const assignCounts = (p: readonly number[], k: number) => {
     return { t, c };
   });
   const w = says.reduce((a, s) => a * s.c, 1);
-  need(w === fact(k) / repeatDiv(p), "개수를 학생에게 정하는 경우의 수가 다릅니다.");
+  need(
+    w === fact(k) / repeatDiv(p),
+    "개수를 학생에게 정하는 경우의 수가 다릅니다.",
+  );
   const text = !says.length
     ? "받는 개수가 모두 같아 개수를 정하는 $1$가지"
     : says.length === 1
@@ -62,10 +65,15 @@ const assignCounts = (p: readonly number[], k: number) => {
 };
 
 /** 객관식: 조건마다 정답 자리 다섯을 모두 후보로 낸다. 처음 자리는 조건의 해시로 돌린다. */
-const withAt = <T extends readonly unknown[]>(list: readonly T[], salt: string) =>
+const withAt = <T extends readonly unknown[]>(
+  list: readonly T[],
+  salt: string,
+) =>
   spread(list, salt).flatMap((args) => {
     const s = seat(args);
-    return [0, 1, 2, 3, 4].map((i) => [...args, ((s + i) % 5) + 1] as [...T, number]);
+    return [0, 1, 2, 3, 4].map(
+      (i) => [...args, ((s + i) % 5) + 1] as [...T, number],
+    );
   });
 /** 묶음의 크기(큰 것부터) */
 const sizes = (...xs: number[]) => [...xs].sort((a, b) => b - a).join(",");
@@ -76,7 +84,9 @@ const SIZE: Record<Part, number> = { "1": 1, "2": 2, "3": 3, "4": 4, "4u": 4 };
 const sides = (lo: number, hi: number) =>
   grid(PARTS, PARTS).filter(
     ([l, r]) =>
-      PARTS.indexOf(l) >= PARTS.indexOf(r) && SIZE[l] + SIZE[r] >= lo && SIZE[l] + SIZE[r] <= hi,
+      PARTS.indexOf(l) >= PARTS.indexOf(r) &&
+      SIZE[l] + SIZE[r] >= lo &&
+      SIZE[l] + SIZE[r] <= hi,
   ) as [Part, Part][];
 
 export const x304: HighExpansion = reviewed304({
@@ -84,10 +94,12 @@ export const x304: HighExpansion = reviewed304({
   // 발문의 수 하나를 1 늘려도 답이 같은 조건은 고르지 않는다(`steady.ts`).
   more: firm([...k04a, ...k04b, ...k04c], {
     /* ── 기본 ── */
-    "books-into-unequal-bundles": more<[number, number, number, boolean, number]>({
-      domain: "세 묶음 2~4권 · 3~6권 · 4~8권(모두 다름, 합 12 이하), 나누기만 / 세 사람에게 줌",
-      when:
-        "세 묶음의 크기가 모두 다르다. 나누기만 한 것과 나누어 준 것은 묶음의 크기가 같으면 같은 문항으로 본다(검토 2 ~ 4 — 나누어 준 값은 나눈 값에 3!을 곱했을 뿐이다). 그러면 공개한 판의 검산 한도(12권) 안에 남는 크기는 (2, 3, 7)과 (2, 4, 6)뿐이고, 공개한 판이 «나누기만»을 셋 써서 갈래 절반을 지키면 하나만 늘린다.",
+    "books-into-unequal-bundles": more<
+      [number, number, number, boolean, number]
+    >({
+      domain:
+        "세 묶음 2~4권 · 3~6권 · 4~8권(모두 다름, 합 12 이하), 나누기만 / 세 사람에게 줌",
+      when: "세 묶음의 크기가 모두 다르다. 나누기만 한 것과 나누어 준 것은 묶음의 크기가 같으면 같은 문항으로 본다(검토 2 ~ 4 — 나누어 준 값은 나눈 값에 3!을 곱했을 뿐이다). 그러면 공개한 판의 검산 한도(12권) 안에 남는 크기는 (2, 3, 7)과 (2, 4, 6)뿐이고, 공개한 판이 «나누기만»을 셋 써서 갈래 절반을 지키면 하나만 늘린다.",
       branch: "나누기만 함 / 나누어 줌",
       load: "책 12권 이하",
       each: () =>
@@ -98,7 +110,10 @@ export const x304: HighExpansion = reviewed304({
           "books-into-unequal-bundles",
         ) as [number, number, number, boolean, number][],
       twin: (a, b, c) => `${a},${b},${c}`,
-      same: (a, b, c, give) => [`bundle:${sizes(a, b, c)}`, `${give ? "named" : "split"}:${sizes(a, b, c)}`],
+      same: (a, b, c, give) => [
+        `bundle:${sizes(a, b, c)}`,
+        `${give ? "named" : "split"}:${sizes(a, b, c)}`,
+      ],
       count: 1,
     }),
     "students-into-teams-some-equal": more<[number, number, number]>({
@@ -108,7 +123,9 @@ export const x304: HighExpansion = reviewed304({
       load: "학생 10명 이하",
       each: () =>
         withAt(
-          grid(span(2, 4), span(2, 6)).filter(([s, t]) => s !== t && 2 * s + t <= 10),
+          grid(span(2, 4), span(2, 6)).filter(
+            ([s, t]) => s !== t && 2 * s + t <= 10,
+          ),
           "students-into-teams-some-equal",
         ) as [number, number, number][],
       twin: (s, t) => `${s},${t}`,
@@ -128,11 +145,14 @@ export const x304: HighExpansion = reviewed304({
           "rooms-for-equal-groups",
         ),
       twin: (n, m, k) => `${m},${k}`,
-      same: (n, m, k) => [`named:${sizes(...Array.from({ length: k }, () => m))}`],
+      same: (n, m, k) => [
+        `named:${sizes(...Array.from({ length: k }, () => m))}`,
+      ],
       count: 3,
     }),
     "bracket-count-basic": more<[Part, Part]>({
-      domain: "결승에서 맞붙는 두 쪽이 1 · 2 · 3 · 4팀(부전승 자리가 둘인 넷 포함), 팀 4~8개",
+      domain:
+        "결승에서 맞붙는 두 쪽이 1 · 2 · 3 · 4팀(부전승 자리가 둘인 넷 포함), 팀 4~8개",
       when: "공개한 판에 없는 대진표의 모양. 결승의 두 쪽(1 · 2 · 3 · 4팀, 부전승 자리가 둘인 넷)으로 짓는 모양을 공개한 판이 이미 다 써서 늘리지 않는다(모양을 더하려면 공용 `k04kit.ts`의 그림이 필요하다).",
       branch: "두 쪽의 모양이 같음 / 다름",
       load: "팀 8개 이하",
@@ -154,7 +174,9 @@ export const x304: HighExpansion = reviewed304({
           "equal-teams-why-divide",
         ),
       twin: (n, m, k) => `${m},${k}`,
-      same: (n, m, k) => [`split:${sizes(...Array.from({ length: k }, () => m))}`],
+      same: (n, m, k) => [
+        `split:${sizes(...Array.from({ length: k }, () => m))}`,
+      ],
       count: 5,
     }),
     "rooms-of-different-sizes": more<[number, number]>({
@@ -163,13 +185,20 @@ export const x304: HighExpansion = reviewed304({
       branch: "혼자 다른 방이 더 큼 / 더 작음",
       load: "학생 12명 이하",
       each: () =>
-        spread(grid(span(2, 8), span(2, 5)).filter(([a, b]) => a !== b && a + 2 * b <= 12), "rooms-of-different-sizes"),
+        spread(
+          grid(span(2, 8), span(2, 5)).filter(
+            ([a, b]) => a !== b && a + 2 * b <= 12,
+          ),
+          "rooms-of-different-sizes",
+        ),
       twin: (a, b) => `${a},${b}`,
       same: (a, b) => [`roomab:${a},${b}`],
       count: 3,
     }),
     /* ── 응용 ── */
-    "two-friends-same-or-apart": more<[number, number, number, boolean, number]>({
+    "two-friends-same-or-apart": more<
+      [number, number, number, boolean, number]
+    >({
       domain: "조 2~6개, 조마다 2~6명(학생 12명 이하), 같은 조 / 다른 조",
       when: "조와 조마다의 인원이 둘 이상이다.",
       branch: "같은 조 / 서로 다른 조",
@@ -178,12 +207,18 @@ export const x304: HighExpansion = reviewed304({
         withAt(
           grid(span(2, 6), span(2, 6), [false, true])
             .filter(([m, k]) => m * k <= 12)
-            .map(([m, k, apart]) => [m * k, m, k, apart] as [number, number, number, boolean]),
+            .map(
+              ([m, k, apart]) =>
+                [m * k, m, k, apart] as [number, number, number, boolean],
+            ),
           "two-friends-same-or-apart",
         ) as [number, number, number, boolean, number][],
       twin: (n, m, k, apart) => `${m},${k},${apart}`,
       // 조가 둘일 때 두 학생이 서로 다른 조에 드는 것은 반장 둘이 서로 다른 조에 드는 것과 같은 셈이다(검토 45 — 공개 [8,4,2]).
-      same: (n, m, k, apart) => [`friends:${m},${k},${apart}`, ...(apart && k === 2 ? [`lead:${m},2`] : [])],
+      same: (n, m, k, apart) => [
+        `friends:${m},${k},${apart}`,
+        ...(apart && k === 2 ? [`lead:${m},2`] : []),
+      ],
       count: 5,
     }),
     "hand-out-with-two-equal-shares": more<[number, number, number]>({
@@ -193,7 +228,9 @@ export const x304: HighExpansion = reviewed304({
       load: "공 10개 이하",
       each: () =>
         withAt(
-          grid(span(1, 6), span(2, 4)).filter(([a, b]) => a !== b && a + 2 * b <= 10),
+          grid(span(1, 6), span(2, 4)).filter(
+            ([a, b]) => a !== b && a + 2 * b <= 10,
+          ),
           "hand-out-with-two-equal-shares",
         ) as [number, number, number][],
       twin: (a, b) => `${a},${b}`,
@@ -214,7 +251,10 @@ export const x304: HighExpansion = reviewed304({
               .join(`$${first}\\times ${two}\\div`)
               .split(`${ft}times`)
               .join(`$${first}\\times ${two}\\times`)
-              .replace(`더한 $${first + two / 2}$에`, `더한 $${first}+${two / 2}=${first + two / 2}$에`),
+              .replace(
+                `더한 $${first + two / 2}$에`,
+                `더한 $${first}+${two / 2}=${first + two / 2}$에`,
+              ),
           ]),
         };
       },
@@ -233,7 +273,10 @@ export const x304: HighExpansion = reviewed304({
         ),
       twin: (n, m, k) => `${m},${k}`,
       // `lead:` — 반장 대신 이름 붙인 학생이 서로 다른 조에 드는 유형(two-friends-same-or-apart · three-friends-equal-groups)과 같은 셈.
-      same: (n, m, k) => [`named:${sizes(...Array.from({ length: k }, () => m - 1))}`, `lead:${m},${k}`],
+      same: (n, m, k) => [
+        `named:${sizes(...Array.from({ length: k }, () => m - 1))}`,
+        `lead:${m},${k}`,
+      ],
       count: 0,
     }),
     "choose-then-split-two-teams": more<[number, number]>({
@@ -241,7 +284,11 @@ export const x304: HighExpansion = reviewed304({
       when: "뽑지 않는 선수가 있다.",
       branch: "두 명씩 / 세 명 이상씩",
       load: "선수 12명 이하",
-      each: () => spread(grid(span(5, 12), span(2, 5)).filter(([n, k]) => n > 2 * k), "choose-then-split-two-teams"),
+      each: () =>
+        spread(
+          grid(span(5, 12), span(2, 5)).filter(([n, k]) => n > 2 * k),
+          "choose-then-split-two-teams",
+        ),
       twin: (n, k) => `${n},${k}`,
       same: (n, k) => [`chsplit:${n},${k}`],
       count: 5,
@@ -267,7 +314,11 @@ export const x304: HighExpansion = reviewed304({
       when: "두 조의 인원이 다르다.",
       branch: "두 조의 인원 차가 1 / 2 이상",
       load: "학생 12명 이하",
-      each: () => spread(grid(span(3, 5), span(4, 9)).filter(([a, b]) => a < b && a + b <= 12), "two-unequal-groups-apart"),
+      each: () =>
+        spread(
+          grid(span(3, 5), span(4, 9)).filter(([a, b]) => a < b && a + b <= 12),
+          "two-unequal-groups-apart",
+        ),
       twin: (a, b) => `${a},${b}`,
       same: (a, b) => [`apart2:${a},${b}`],
       count: 1,
@@ -310,15 +361,20 @@ export const x304: HighExpansion = reviewed304({
       when: "남녀의 인원이 다르다. 두 명뿐인 쪽은 뽑는 조건이 쓰이지 않아 뺀다. 남는 짝이 (3, 7) 하나뿐이고 공개한 판이 «남자 선수가 더 많음»을 넷 써서, 합쳐 한 갈래가 절반을 넘는다. 늘리지 않는다.",
       branch: "남자 선수가 더 많음 / 여자 선수가 더 많음",
       load: "선수 10명 이하",
-      each: () => spread(grid(span(3, 7), span(3, 7)).filter(([a, b]) => a !== b && a + b <= 10), "mixed-doubles-from-two-groups"),
+      each: () =>
+        spread(
+          grid(span(3, 7), span(3, 7)).filter(
+            ([a, b]) => a !== b && a + b <= 10,
+          ),
+          "mixed-doubles-from-two-groups",
+        ),
       twin: (a, b) => [a, b].sort().join(","),
       same: (a, b) => [`mixdbl:${[a, b].sort().join(",")}`],
       count: 0,
     }),
     "identical-boxes-three-nonempty": more<[number, number]>({
       domain: "공 5~9개, 상자마다 한 개 이상 / 두 개 이상",
-      when:
-        "나누는 모양이 둘 이상이다. 늘리지 않는다(검토 75): 공개한 판의 검산 한도(9개) 안에서 «두 개 이상씩»은 공 7개 하나가 남는데 나누는 모양이 (3, 2, 2) 하나뿐이고 공개한 «학생 7명을 2명, 2명, 3명의 세 조로»와 같은 셈이다. «빈 상자 없이»는 공개한 판이 셋을 써서 더하면 갈래 절반을 넘는다.",
+      when: "나누는 모양이 둘 이상이다. 늘리지 않는다(검토 75): 공개한 판의 검산 한도(9개) 안에서 «두 개 이상씩»은 공 7개 하나가 남는데 나누는 모양이 (3, 2, 2) 하나뿐이고 공개한 «학생 7명을 2명, 2명, 3명의 세 조로»와 같은 셈이다. «빈 상자 없이»는 공개한 판이 셋을 써서 더하면 갈래 절반을 넘는다.",
       branch: "빈 상자 없이 / 두 개 이상씩",
       load: "공 9개 이하(검산이 늘어놓는 한도)",
       each: () =>
@@ -327,7 +383,12 @@ export const x304: HighExpansion = reviewed304({
           "identical-boxes-three-nonempty",
         ),
       twin: (n, min) => `${n},${min}`,
-      same: (n, min) => [`ibox3:${n},${min}`, ...(sizePatterns(n, 3, min).length === 1 ? [`split:${sizes(...sizePatterns(n, 3, min)[0])}`] : [])],
+      same: (n, min) => [
+        `ibox3:${n},${min}`,
+        ...(sizePatterns(n, 3, min).length === 1
+          ? [`split:${sizes(...sizePatterns(n, 3, min)[0])}`]
+          : []),
+      ],
       count: 0,
     }),
     "hand-out-so-everyone-gets": more<[number, number]>({
@@ -352,7 +413,12 @@ export const x304: HighExpansion = reviewed304({
           const { text } = assignCounts(p, k);
           return `받는 개수가 ${sizeT(p)}일 때 ${text}마다 학생 차례로 사탕을 고르는 $${prodCT(p)}=${prodC(p)}$가지`;
         });
-        return remark(item, 1, 2, `학생마다 받을 사탕의 개수를 먼저 정하는 방법이면, ${parts.join(", ")}이다.`);
+        return remark(
+          item,
+          1,
+          2,
+          `학생마다 받을 사탕의 개수를 먼저 정하는 방법이면, ${parts.join(", ")}이다.`,
+        );
       },
     }),
     "pair-together-with-two-equal-groups": more<[number, number]>({
@@ -361,20 +427,28 @@ export const x304: HighExpansion = reviewed304({
       branch: "A, B가 혼자 다른 조에 드는 경우가 더 많음 / 적음",
       load: "학생 13명 이하",
       each: () =>
-        spread(grid(span(3, 7), span(3, 5)).filter(([a, b]) => a !== b && a + 2 * b <= 13), "pair-together-with-two-equal-groups"),
+        spread(
+          grid(span(3, 7), span(3, 5)).filter(
+            ([a, b]) => a !== b && a + 2 * b <= 13,
+          ),
+          "pair-together-with-two-equal-groups",
+        ),
       twin: (a, b) => `${a},${b}`,
       same: (a, b) => [`pairtog:${a},${b}`],
       count: 2,
     }),
     /* ── 심화중 ── */
     "two-groups-at-least-t": more<[number, number, boolean, number]>({
-      domain: "학생 6~12명, 조마다 2명 이상 ~ 절반 이하, 조로 나누기 / 방에 배정",
+      domain:
+        "학생 6~12명, 조마다 2명 이상 ~ 절반 이하, 조로 나누기 / 방에 배정",
       when: "조의 최소 인원이 둘 이상이고 절반보다 작다.",
       branch: "조로 나누기 / 방에 배정",
       load: "학생 12명 이하",
       each: () =>
         withAt(
-          grid(span(6, 12), span(2, 5), [false, true]).filter(([n, t]) => 2 * t < n),
+          grid(span(6, 12), span(2, 5), [false, true]).filter(
+            ([n, t]) => 2 * t < n,
+          ),
           "two-groups-at-least-t",
         ) as [number, number, boolean, number][],
       twin: (n, t, rooms) => `${n},${t},${rooms}`,
@@ -386,7 +460,11 @@ export const x304: HighExpansion = reviewed304({
       when: "검산의 조건을 지난다.",
       branch: "합이 짝수인 묶음이 두 개 / 합이 홀수인 묶음이 두 개",
       load: "카드 12장 이하",
-      each: () => withAt(grid([6, 8, 10, 12], [false, true]), "card-pairs-sum-parity") as [number, boolean, number][],
+      each: () =>
+        withAt(
+          grid([6, 8, 10, 12], [false, true]),
+          "card-pairs-sum-parity",
+        ) as [number, boolean, number][],
       twin: (n, even) => `${n},${even}`,
       same: (n, even) => [`cardpar:${n},${even}`],
       count: 0,
@@ -400,7 +478,10 @@ export const x304: HighExpansion = reviewed304({
         spread(
           grid(span(3, 5), span(3, 5), [false, true])
             .filter(([m, k]) => m * k <= 15)
-            .map(([m, k, pair]) => [m * k, m, k, pair] as [number, number, number, boolean]),
+            .map(
+              ([m, k, pair]) =>
+                [m * k, m, k, pair] as [number, number, number, boolean],
+            ),
           "pair-together-third-apart",
         ),
       twin: (n, m, k, pair) => `${m},${k},${pair}`,
@@ -409,17 +490,23 @@ export const x304: HighExpansion = reviewed304({
     }),
     "groups-of-at-least-t": more<[number, number]>({
       domain: "학생 5~11명, 조마다 2~4명 이상",
-      when:
-        "인원을 나누는 방법이 둘 이상 일곱 이하이다(검토 95 — 하나뿐이면 경우를 나누지 않는다 · 검토 94 · 96 — 열을 넘으면 늘어놓기만 길다). 나누는 방법이 모두 두 조이면(학생이 최소 인원의 세 배보다 적으면) «두 조로 나누기»(two-groups-at-least-t)와 같은 셈이다(검토 98).",
+      when: "인원을 나누는 방법이 둘 이상 일곱 이하이다(검토 95 — 하나뿐이면 경우를 나누지 않는다 · 검토 94 · 96 — 열을 넘으면 늘어놓기만 길다). 나누는 방법이 모두 두 조이면(학생이 최소 인원의 세 배보다 적으면) «두 조로 나누기»(two-groups-at-least-t)와 같은 셈이다(검토 98).",
       branch: "학생이 짝수 / 홀수",
       load: "학생 11명 이하",
-      each: () => spread(grid(span(5, 11), span(2, 4)).filter(([n, t]) => n >= 2 * t), "groups-of-at-least-t"),
+      each: () =>
+        spread(
+          grid(span(5, 11), span(2, 4)).filter(([n, t]) => n >= 2 * t),
+          "groups-of-at-least-t",
+        ),
       test: (n, t) => {
         const k = sizePatterns(n, 0, t).length;
         return (k < 2 || k > 7) && `인원을 나누는 방법이 ${k}가지`;
       },
       twin: (n, t) => `${n},${t}`,
-      same: (n, t) => [`atleastk:${n},${t}`, ...(n < 3 * t ? [`atleast2:${n},${t},false`] : [])],
+      same: (n, t) => [
+        `atleastk:${n},${t}`,
+        ...(n < 3 * t ? [`atleast2:${n},${t},false`] : []),
+      ],
       count: 3,
     }),
     "bracket-meet-only-in-final": more<[Part, Part]>({
@@ -437,32 +524,50 @@ export const x304: HighExpansion = reviewed304({
       when: "남학생과 여학생이 모두 짝수 명이다.",
       branch: "남학생이 더 많음 / 더 적거나 같음",
       load: "학생 14명 이하",
-      each: () => spread(grid(span(1, 5), span(1, 5)).filter(([a, b]) => a + b <= 7), "two-groups-same-makeup"),
-      twin: (a, b) => `${a},${b}`,
-      same: (a, b) => [`makeup:${a},${b}`],
-      count: 5,
+      each: () =>
+        spread(
+          grid(span(1, 5), span(1, 5)).filter(([a, b]) => a + b <= 7),
+          "two-groups-same-makeup",
+        ),
+      // 남녀를 맞바꾼 것은 같은 문항으로 본다(둘째 검토 96 — 공개 [3,2]와 늘린 [2,3]).
+      twin: (a, b) => [a, b].sort((x, y) => x - y).join(","),
+      same: (a, b) => [`makeup:${[a, b].sort((x, y) => x - y).join(",")}`],
+      count: 3,
       // 검토 112 ~ 116: 두 조의 남학생 수와 여학생 수가 같으면 인원은 저절로 같다. 쓰이지 않는 «인원이 같은»을 뺀다.
       prompt: `남학생 $@$명과 여학생 $@$명을 두 조로 나눌 때, 두 조의 남학생 수가 같고 여학생 수도 같은 경우의 수를 구하고, 그 과정을 서술하시오.`,
       // 검토 112 · 115: 남학생 4명이면 «차례까지 구별해 $4P2\div 2=6$»이 구별해 센 방법의 중간값 $4C2=6$과 같아진다.
       // 그 흔한 오류를 나누기 전의 순열의 수로 적는다.
       patch: (item, a) =>
-        a === 2 ? remark(item, 1, 3, `남학생 한 조를 고를 때 차례까지 구별해 $${pT(4, 2)}=12$가지로 셌다.`) : item,
+        a === 2
+          ? remark(
+              item,
+              1,
+              3,
+              `남학생 한 조를 고를 때 차례까지 구별해 $${pT(4, 2)}=12$가지로 셌다.`,
+            )
+          : item,
     }),
     /* ── 심화상 ── */
     "three-friends-in-groups": more<[number, number, 0 | 1 | 2, number]>({
-      domain: "혼자 다른 조 2~6명, 같은 두 조 2~5명(학생 12명 이하), 묻는 것 셋",
+      domain:
+        "혼자 다른 조 2~6명, 같은 두 조 2~5명(학생 12명 이하), 묻는 것 셋",
       when: "혼자 다른 조의 인원이 두 조와 다르다.",
-      branch: "모두 다른 조 / 적어도 두 명이 같은 조 / 두 명만 같은 조 — 묻는 것마다 판단이 다르다",
+      branch:
+        "모두 다른 조 / 적어도 두 명이 같은 조 / 두 명만 같은 조 — 묻는 것마다 판단이 다르다",
       load: "학생 12명 이하",
       each: () =>
         withAt(
-          grid(span(2, 6), span(2, 5), [0, 1, 2] as (0 | 1 | 2)[]).filter(([a, b]) => a !== b && a + 2 * b <= 12),
+          grid(span(2, 6), span(2, 5), [0, 1, 2] as (0 | 1 | 2)[]).filter(
+            ([a, b]) => a !== b && a + 2 * b <= 12,
+          ),
           "three-friends-in-groups",
         ) as [number, number, 0 | 1 | 2, number][],
       twin: (a, b, form) => `${a},${b},${form}`,
       // «모두 다른 조»와 «적어도 두 명이 같은 조»는 같은 인원에서 한쪽이 전체에서 다른 쪽을 뺀 것이라 같은 수로 본다
       // (검토 125 · 127, 130 · 공개 [4,3,0]).
-      same: (a, b, form) => [`friends3:${a},${b},${form === 2 ? "two" : "some"}`],
+      same: (a, b, form) => [
+        `friends3:${a},${b},${form === 2 ? "two" : "some"}`,
+      ],
       count: 8,
       // 검토 123: 두 명이 $2$명인 조에 들면 그 조는 두 명으로 채워진다. «${}_{5}\mathrm{C}_{0}=1$»과 «$3\times 1\times …$»를 쓰지 않는다.
       patch: (item, a, b, form) => {
@@ -484,7 +589,13 @@ export const x304: HighExpansion = reviewed304({
       load: "팀 8개 이하",
       each: () =>
         withAt(
-          sides(5, 8).flatMap(([l, r]) => [[l, r, false], [l, r, true]] as [Part, Part, boolean][]),
+          sides(5, 8).flatMap(
+            ([l, r]) =>
+              [
+                [l, r, false],
+                [l, r, true],
+              ] as [Part, Part, boolean][],
+          ),
           "bracket-strong-teams-not-paired",
         ) as [Part, Part, boolean, number][],
       twin: (l, r, four) => `${l},${r},${four}`,
@@ -496,7 +607,11 @@ export const x304: HighExpansion = reviewed304({
       when: "공이 상자보다 두 개 이상 많다(하나 많으면 나누는 모양이 하나뿐이다). 남는 조건이 공개한 판과 같은 수이거나 검산 한도를 넘어 늘리지 않는다.",
       branch: "상자 세 개 / 네 개",
       load: "공 7개 이하(검산이 늘어놓는 한도)",
-      each: () => spread(grid(span(4, 7), [3, 4]).filter(([n, k]) => n >= k + 2), "identical-boxes-two-balls-apart"),
+      each: () =>
+        spread(
+          grid(span(4, 7), [3, 4]).filter(([n, k]) => n >= k + 2),
+          "identical-boxes-two-balls-apart",
+        ),
       twin: (n, k) => `${n},${k}`,
       same: (n, k) => [`iboxab:${n},${k}`],
       count: 0,
@@ -512,7 +627,8 @@ export const x304: HighExpansion = reviewed304({
       count: 1,
     }),
     "girl-in-every-group": more<[number, number, number, number]>({
-      domain: "조 2~3개, 조마다 3~6명(학생 12명 이하), 남학생은 한 조 인원 이상 두 조 인원 미만",
+      domain:
+        "조 2~3개, 조마다 3~6명(학생 12명 이하), 남학생은 한 조 인원 이상 두 조 인원 미만",
       when: "여학생 없는 조가 생길 수 있다.",
       branch: "조 두 개 / 세 개",
       load: "학생 12명 이하",
@@ -520,7 +636,9 @@ export const x304: HighExpansion = reviewed304({
         spread(
           grid(span(3, 6), [2, 3], span(3, 11)).flatMap(([m, k, b]) => {
             const g = m * k - b;
-            return m * k <= 12 && b >= m && b < 2 * m && g >= k ? [[b, g, m, k] as [number, number, number, number]] : [];
+            return m * k <= 12 && b >= m && b < 2 * m && g >= k
+              ? [[b, g, m, k] as [number, number, number, number]]
+              : [];
           }),
           "girl-in-every-group",
         ),
@@ -535,7 +653,13 @@ export const x304: HighExpansion = reviewed304({
       when: "공개한 판이 조건을 거의 다 썼다.",
       branch: "남학생 세 명 / 네 명 이상",
       load: "학생 12명 이하",
-      each: () => spread(grid(span(3, 5), span(4, 9)).filter(([b, g]) => g > b && (b + g) % 2 === 0 && b + g <= 12), "exactly-one-boy-pair"),
+      each: () =>
+        spread(
+          grid(span(3, 5), span(4, 9)).filter(
+            ([b, g]) => g > b && (b + g) % 2 === 0 && b + g <= 12,
+          ),
+          "exactly-one-boy-pair",
+        ),
       twin: (b, g) => `${b},${g}`,
       same: (b, g) => [`oneboy:${b},${g}`],
       count: 1,
