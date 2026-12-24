@@ -346,8 +346,10 @@ export const middle17: readonly HighSpec[] = [
     concepts: [2, 4],
     pre: [PRE.identity, PRE.cubeOfSum],
     prompt: `삼차방정식 $x^3@x^2+ax+b=0$의 세 근을 작은 것부터 차례로 늘어놓으면 이웃한 두 근의 차가 같고, 세 근의 제곱의 합이 $@$이다. 상수 $a$, $b$의 값을 구하고, 그 과정을 서술하시오.`,
+    // 이웃한 두 근의 차 d 는 평행이동으로 바뀌지 않으므로 다섯 문항의 d^2 을 모두 다르게 둔다 — 옛 [1, 5] 는
+    // [-2, 5] 의 근을 옮긴 것이었다(2026-12-24 재검토 112).
     args: [
-      [1, 5],
+      [1, 7],
       [2, 3],
       [-1, 9],
       [3, 2],
@@ -465,48 +467,53 @@ export const middle17: readonly HighSpec[] = [
       const fs = at(cs, s);
       const ans = (8 * fh) / a;
       need(ans !== 0, "값이 0입니다.");
+      // 같은 결론을 두 줄로 적지 않는다(2026-12-24 재검토 116~120). 풀이는 다섯 줄이어야 하므로 셋째 기준 앞의
+      // 2^3 을 묶어 내는 식을 풀이 줄로 뗀다.
+      const [byS, byTwice, byHalf] = rows(
+        row(
+          `세 근이 ${ABG}이므로 $${poly(cs)}=${lead(a)}${FACTORS}$이고, 양변의 $x^2$의 계수를 비교하면 $${S3}=${s}$이다.`,
+          `계수를 비교했으나 세 근의 합을 바르게 구하지 못했다.`,
+          [
+            `$${lead(a)}${FACTORS}$를 전개하면 $x^2$의 계수는 $${a === 1 ? "-" : `-${a}`}(${S3})$이고 이것이 $${b}$이므로 $${S3}=${s}$이다.`,
+            s,
+          ],
+          [`$${S3}=${-s}$로 부호를 바꾸었다.`, -s],
+          s,
+        ),
+        row(
+          `$${S3}=${s}$이므로 $\\alpha+\\beta-\\gamma=(${S3})-2\\gamma=${s}-2\\gamma$이고, 같은 방법으로 $\\beta+\\gamma-\\alpha=${s}-2\\alpha$, $\\gamma+\\alpha-\\beta=${s}-2\\beta$이므로 구하는 값은 $(${s}-2\\alpha)(${s}-2\\beta)(${s}-2\\gamma)$이다.`,
+          `세 값을 세 근의 합으로 바꾸려 했으나 바르게 나타내지 못했다.`,
+          [
+            `$\\gamma=${s}-(\\alpha+\\beta)$이므로 $\\alpha+\\beta-\\gamma=2(\\alpha+\\beta)-${wrap(s)}=${s}-2\\gamma$이고, 나머지 두 값도 $${s}-2\\alpha$, $${s}-2\\beta$이다.`,
+            s,
+          ],
+          [
+            `$\\alpha+\\beta-\\gamma$를 $${s}-\\gamma$로 보아 구하는 값을 $(${s}-\\alpha)(${s}-\\beta)(${s}-\\gamma)=${fx(fs / a)}$로 바꾸었다.`,
+            fs / a,
+          ],
+          s,
+        ),
+        row(
+          `항등식에 $x=${h}$를 넣으면 $${a === 1 ? "" : a}(${h}-\\alpha)(${h}-\\beta)(${h}-\\gamma)=${evalT(cs, h, "f").replace(/^f\(-?\d+\)=/, "")}$이므로 ${a === 1 ? "" : `$(${h}-\\alpha)(${h}-\\beta)(${h}-\\gamma)=${fx(fh / a)}$이고, `}구하는 값은 $8\\times ${fwrap(fh / a)}=${ans}$이다.`,
+          `항등식에 값을 넣었으나 구하는 값을 바르게 계산하지 못했다.`,
+          [
+            `$${P3}=${fx(p)}$, $${R3}=${fx(r)}$이고 $(${s}-2\\alpha)(${s}-2\\beta)(${s}-2\\gamma)=${wrap(s)}^3-2\\times ${wrap(s)}^2(${S3})+4\\times ${wrap(s)}(${P3})-8${R3}$이므로 $${wrap(s)}^3-2\\times ${wrap(s)}^3+4\\times ${wrap(s)}\\times ${fwrap(p)}-8\\times ${fwrap(r)}=${ans}$이다.`,
+            ans,
+          ],
+          [`$2^3$을 곱하지 않아 $${fx(fh / a)}$로 구했다.`, fh / a],
+          ans,
+        ),
+      );
       return {
         branch: a === 1 ? "최고차항의 계수가 1" : "최고차항의 계수가 1이 아님",
         slots: [poly(cs)],
         answer: `$${ans}$`,
         steps: [
-          ...rows(
-            row(
-              `세 근이 ${ABG}이므로 $${poly(cs)}=${lead(a)}${FACTORS}$이고, 양변의 $x^2$의 계수를 비교하면 $${S3}=${s}$이다.`,
-              `계수를 비교했으나 세 근의 합을 바르게 구하지 못했다.`,
-              [
-                `$${lead(a)}${FACTORS}$를 전개하면 $x^2$의 계수는 $${a === 1 ? "-" : `-${a}`}(${S3})$이고 이것이 $${b}$이므로 $${S3}=${s}$이다.`,
-                s,
-              ],
-              [`$${S3}=${-s}$로 부호를 바꾸었다.`, -s],
-              s,
-            ),
-            row(
-              `$${S3}=${s}$이므로 $\\alpha+\\beta-\\gamma=(${S3})-2\\gamma=${s}-2\\gamma$이고, 같은 방법으로 $\\beta+\\gamma-\\alpha=${s}-2\\alpha$, $\\gamma+\\alpha-\\beta=${s}-2\\beta$이므로 구하는 값은 $(${s}-2\\alpha)(${s}-2\\beta)(${s}-2\\gamma)$이다.`,
-              `세 값을 세 근의 합으로 바꾸려 했으나 바르게 나타내지 못했다.`,
-              [
-                `$\\gamma=${s}-(\\alpha+\\beta)$이므로 $\\alpha+\\beta-\\gamma=2(\\alpha+\\beta)-${wrap(s)}=${s}-2\\gamma$이고, 나머지 두 값도 $${s}-2\\alpha$, $${s}-2\\beta$이다.`,
-                s,
-              ],
-              [
-                `$\\alpha+\\beta-\\gamma$를 $${s}-\\gamma$로 보아 구하는 값을 $(${s}-\\alpha)(${s}-\\beta)(${s}-\\gamma)=${fx(fs / a)}$로 바꾸었다.`,
-                fs / a,
-              ],
-              s,
-            ),
-            row(
-              `$(${s}-2\\alpha)(${s}-2\\beta)(${s}-2\\gamma)=8(${h}-\\alpha)(${h}-\\beta)(${h}-\\gamma)$이고, 항등식에 $x=${h}$를 넣으면 $${a === 1 ? "" : a}(${h}-\\alpha)(${h}-\\beta)(${h}-\\gamma)=${evalT(cs, h, "f").replace(/^f\(-?\d+\)=/, "")}$이므로 ${a === 1 ? "" : `$(${h}-\\alpha)(${h}-\\beta)(${h}-\\gamma)=${fx(fh / a)}$이고, `}구하는 값은 $8\\times ${fwrap(fh / a)}=${ans}$이다.`,
-              `항등식에 값을 넣었으나 구하는 값을 바르게 계산하지 못했다.`,
-              [
-                `$${P3}=${fx(p)}$, $${R3}=${fx(r)}$이고 $(${s}-2\\alpha)(${s}-2\\beta)(${s}-2\\gamma)=${wrap(s)}^3-2\\times ${wrap(s)}^2(${S3})+4\\times ${wrap(s)}(${P3})-8${R3}$이므로 $${wrap(s)}^3-2\\times ${wrap(s)}^3+4\\times ${wrap(s)}\\times ${fwrap(p)}-8\\times ${fwrap(r)}=${ans}$이다.`,
-                ans,
-              ],
-              [`$2^3$을 곱하지 않아 $${fx(fh / a)}$로 구했다.`, fh / a],
-              ans,
-            ),
-          ),
+          byS,
+          byTwice,
+          `$(${s}-2\\alpha)(${s}-2\\beta)(${s}-2\\gamma)=8(${h}-\\alpha)(${h}-\\beta)(${h}-\\gamma)$이다.`,
+          byHalf,
           `따라서 $(\\alpha+\\beta-\\gamma)(\\beta+\\gamma-\\alpha)(\\gamma+\\alpha-\\beta)=${ans}$이다.`,
-          `그러므로 구하는 값은 $${ans}$이다.`,
         ],
       };
     },

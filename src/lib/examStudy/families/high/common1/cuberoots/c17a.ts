@@ -472,7 +472,8 @@ export const basics17: readonly HighSpec[] = [
               r0 === undefined
                 ? [byNewton, q3]
                 : [
-                    `이차방정식 $${quad}=0$의 두 근의 세제곱의 합은 $${wrap(-b1)}^3-3\\times ${wrap(c1)}\\times ${wrap(-b1)}=${pairCu}$이므로 $${CU}=${wrap(r0)}^3${sgn(pairCu)}=${q3}$이다. ${byNewton}`,
+                    // 서로 다른 두 풀이를 한 칸에 이어 적을 때는 «또는»으로 잇는다(2026-12-24 재검토 26 · 28 · 30).
+                    `이차방정식 $${quad}=0$의 두 근의 세제곱의 합은 $${wrap(-b1)}^3-3\\times ${wrap(c1)}\\times ${wrap(-b1)}=${pairCu}$이므로 $${CU}=${wrap(r0)}^3${sgn(pairCu)}=${q3}$이다. 또는 ${byNewton}`,
                     r0 ** 3 + pairCu,
                   ],
               [
