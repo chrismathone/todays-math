@@ -931,6 +931,25 @@ describe("이음 — This year's", () => {
   });
 });
 
+describe("이음 — 말 속의 this", () => {
+  const says = (...texts: string[]) =>
+    linksOf(preparePassage({ id: "q", text: texts.join(" ") })).map(
+      (link) => link.says,
+    );
+  it("Help me with this bear 는 손에 든 것을 가리키지 앞 글을 받지 않는다", () => {
+    const before = "Aaron wanted the job at the toy shop.";
+    expect(
+      says(before, '"Help me with this bear," George said.'),
+    ).not.toContain("this bear");
+    // 말이 이어지는 가운데 문장도 같다
+    expect(
+      says(before, '"Come in. Help me with this bear first. Then sit down."'),
+    ).not.toContain("this bear");
+    // 말이 아니면 앞 문장을 묶어 받는다
+    expect(says(before, "George liked this plan.")).toContain("this plan");
+  });
+});
+
 describe("삽입 — 맨 This", () => {
   it("뒤 문장의 This 하나로 막히는 자리는 묻지 않는다 — 빠진 자리에서도 앞 문장을 받는다", () => {
     const text = [

@@ -966,7 +966,7 @@ const insertion: Generator = (passage, ask, random) => {
   for (const answer of answersFrom(ask, random))
     for (let out = 2; out < n - 1; out++) {
       const words = wordCount(sentences[out].text);
-      if (words < 8 || words > 34 || sentences[out].quoted) continue;
+      if (words < 8 || words > 34 || sentences[out].spoken) continue;
       const rest = all.filter((one) => one !== out);
       const spots = rest.filter(
         (one) =>

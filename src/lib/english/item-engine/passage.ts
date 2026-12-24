@@ -16,6 +16,8 @@ export interface Sentence {
   tokens: Token[];
   /** 따옴표 안의 말이 섞였는가 */
   quoted: boolean;
+  /** 말 속의 문장인가 — 말이 여러 문장이면 가운데 문장에는 따옴표가 없다 */
+  spoken: boolean;
   ko: string | null;
 }
 export interface Passage extends Source {
@@ -23,6 +25,12 @@ export interface Passage extends Source {
 }
 
 const SHORT = /\b(?:Mr|Mrs|Ms|Dr|St|a\.m|p\.m|vs|No|e\.g|i\.e|[A-Z])\.$/;
+/** 그 자리가 열린 따옴표 안인가 — 문단마다 새로 센다 */
+const inSpeech = (text: string, at: number) => {
+  const marks =
+    text.slice(text.lastIndexOf("\n\n", at) + 1, at).match(/["“”]/g) ?? [];
+  return marks.at(-1) === "“" || (marks.at(-1) === '"' && marks.length % 2 > 0);
+};
 const flat = (text: string) =>
   text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 
@@ -72,6 +80,7 @@ export function preparePassage(source: Source): Passage {
         text,
         tokens: tag(text),
         quoted: /["“”]/.test(text),
+        spoken: /["“”]/.test(text) || inSpeech(source.text, start),
         ko: lines.find(({ en }) => en === same)?.ko ?? null,
       };
     }),

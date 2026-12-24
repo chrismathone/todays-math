@@ -145,7 +145,8 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
               token.text,
           });
           // «both ideas» 는 바로 앞 문장이 아니라 글에서 말한 둘을 묶는다
-        } else if (noun.at < 8 && lead !== "both")
+          // "Help me with this bear" — 말 속의 this 는 눈앞의 것을 가리킨다
+        } else if (noun.at < 8 && lead !== "both" && !sentence.spoken)
           links.push({
             kind: "sums",
             to,
@@ -255,7 +256,7 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
     const subject = tokens[head + skip] ?? opener;
     // 따옴표 안의 they 는 앞 문장이 아니라 말하는 사람의 이야기를 받는다
     if (
-      !/^["“]/.test(text) &&
+      !(/^["“]/.test(text) || (sentence.spoken && !sentence.quoted)) &&
       /^(?:they|it|he|she|this|these|that|those|his|her|their|its)$/.test(
         subject.low,
       )
