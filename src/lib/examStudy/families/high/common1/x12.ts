@@ -249,6 +249,14 @@ export const x12: HighExpansion = {
           1,
           "남은 항을 제곱으로 보았으나 세 항을 묶는 까닭을 밝히지 않았다.",
         );
+        // 마지막 재검토 고칠 흠 1(23): 남은 항이 -y²이면 계수가 1이라 «계수를 제곱으로 고치지 않음»은 잘못이 아니다.
+        if (k === 1)
+          next = remark(
+            next,
+            2,
+            3,
+            "남은 항 $-y^2$의 부호를 빠뜨려 두 제곱의 합으로 보았다.",
+          );
         // 까닭을 기준 3으로 옮겼으므로 끝 줄은 되짚기로 바꾼다(같은 문장을 두 번 쓰지 않게).
         return reline(
           next,
@@ -295,6 +303,9 @@ export const x12: HighExpansion = {
         const q = rootOf(s * s - 4 * m) ?? 0;
         const rs = [(-s - q) / 2, (-s + q) / 2];
         const T = C(1, s, 0);
+        // 마지막 재검토 고칠 흠 2(30 ⑤): 끝의 상수를 «더한 상수를 빼고»라 하면 뺄셈으로 읽힌다 — 끝의 수를 그대로 적는다.
+        const e = m * k - u * w;
+        const end = e < 0 ? `끝에서 뺀 $${-e}$를` : `끝에 더한 $${e}$를`;
         const flips = rs
           .filter((r) => !rs.includes(-r))
           .map((r): Wrong => [
@@ -311,11 +322,11 @@ export const x12: HighExpansion = {
           [T.minus(k).tex, "이차식인 인수의 상수항의 부호를 반대로 썼다."],
           [
             T.plus(u).tex,
-            `주어진 식의 끝에 더한 상수를 빼고, 짝지은 $${X.plus(a).tex}$, $${X.plus(d).tex}$의 곱을 인수로 보았다.`,
+            `주어진 식의 ${end} 생각하지 않고, 짝지은 $${X.plus(a).tex}$, $${X.plus(d).tex}$의 곱을 그대로 인수로 보았다.`,
           ],
           [
             T.plus(w).tex,
-            `주어진 식의 끝에 더한 상수를 빼고, 짝지은 $${X.plus(b).tex}$, $${X.plus(c).tex}$의 곱을 인수로 보았다.`,
+            `주어진 식의 ${end} 생각하지 않고, 짝지은 $${X.plus(b).tex}$, $${X.plus(c).tex}$의 곱을 그대로 인수로 보았다.`,
           ],
         ];
         return { ...item, wrong };

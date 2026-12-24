@@ -375,11 +375,16 @@ describe("HC10112 확장 판", () => {
           expect(four([p, q, r, s], e, root), `${a} ${t}`).toBe(0);
           expect(four([p, q, r, s], e, -root), `${a} ${t}`).not.toBe(0);
         }
-        if (/끝에 더한 상수를 빼고/.test(String(why))) {
+        if (/생각하지 않고, 짝지은/.test(String(why))) {
           const [B, C] = quad(t);
           expect(B, `${a} ${t}`).toBe(p + s);
           expect([u, w], `${a} ${t}`).toContain(C);
+          // 마지막 재검토(30 ⑤): 끝의 수를 그 부호대로 적는다.
+          expect(String(why)).toContain(
+            e < 0 ? `끝에서 뺀 $${-e}$` : `끝에 더한 $${e}$`,
+          );
         }
+        expect(String(why)).not.toMatch(/더한 상수를 빼고/);
         expect(String(why)).not.toMatch(/잘못 찾았다/);
       }
     }
@@ -393,6 +398,14 @@ describe("HC10112 확장 판", () => {
       const text = m.steps.flat().join("\n");
       expect(text, String(a)).not.toMatch(/\(-\d*y\)\^2/);
       expect(a[1], String(a)).toBeGreaterThan(0);
+      // 마지막 재검토(23): 남은 항이 -y²이면 «계수를 제곱으로 고치지 않음»은 정답이 나오므로 잘못이 아니다.
+      // 오류대로 하면: 계수를 고치지 않으면 (x+p)²-(k²y)², 부호를 빠뜨리면 두 제곱의 합 — 모두 정답과 다르다.
+      if (a[1] === 1)
+        expect(crit(m, 2)[3]).toMatch(/부호를 빠뜨려 두 제곱의 합/);
+      else {
+        expect(crit(m, 2)[3]).toMatch(/계수를 제곱으로 고치지 않았다/);
+        expect(a[1] * a[1]).not.toBe(a[1]);
+      }
     }
     for (const { a, m } of made("complete-two-squares-at-once~2")) {
       expect(crit(m, 0)[2], String(a)).not.toContain("이차식으로 보고");
@@ -482,8 +495,8 @@ describe("HC10112 확장 판", () => {
         ))
           for (const x of [-3, 0, 2, 5])
             expect(
-              (x * x + s * x + Number(u)) * (x * x + s * x + Number(v)),
-            ).toBe(pq(s, p, q, x) + Number(k));
+              (x * x + s * x + Number(u)) * (x * x + s * x + Number(v)) + 0,
+            ).toBe(pq(s, p, q, x) + Number(k) + 0);
       }
     });
 
@@ -553,8 +566,8 @@ describe("HC10112 확장 판", () => {
         expect(found.length).toBeGreaterThan(0);
         for (const [, B, C, e, f] of found)
           for (const x of [-2, 1, 4])
-            expect(x * x + Number(B || "1") * x + Number(C)).toBe(
-              (x + Number(e)) * (x + Number(f)),
+            expect(x * x + Number(B || "1") * x + Number(C) + 0).toBe(
+              (x + Number(e)) * (x + Number(f)) + 0,
             );
         expect(text).toMatch(
           new RegExp(`\\(u-${al}\\)\\(u\\+${al + q - p}\\)=0`),
