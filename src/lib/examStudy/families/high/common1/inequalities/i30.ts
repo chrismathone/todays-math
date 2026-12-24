@@ -246,7 +246,7 @@ export const i30: HighLessonSpecs = {
           [-1, -2, 4, "\\ge"],
         ],
         [
-          [4, -7, "\\ge", 1, 5],
+          [4, -7, "\\le", 1, 5],
           [1, -3, 6, "\\le"],
         ],
         [
@@ -286,7 +286,7 @@ export const i30: HighLessonSpecs = {
             join(Lr, Qr),
           ),
           why(
-            `이차부등식 $${qText(s)}$의 부등호의 방향을 반대로 읽어 두 근의 ${outside ? "사이" : "바깥"}를 골랐다.`,
+            `이차부등식 $${qText(s)}$의 부등호의 방향을 반대로 읽어 두 근의 ${outside ? "사이를" : "바깥을"} 골랐다.`,
             meet(Lr, qRegion([Q[0], Q[1], Q[2], turn(Q[3])])),
           ),
           why(
@@ -471,7 +471,7 @@ export const i30: HighLessonSpecs = {
         [[0, 3], "\\le", [1, 2, 0], "\\le", [1, 12]],
         [[0, -3], "<", [1, -4, 0], "<", [0, 12]],
         [[2, -1], "\\le", [1, 1, -3], "<", [3, 12]],
-        [[-1, -1], "<", [-1, 3, 4], "\\le", [-2, 10]],
+        [[-1, -1], "<", [-1, 3, 4], "\\le", [-2, 8]],
       ] as [
         A: [number, number],
         r1: Rel,
@@ -558,8 +558,8 @@ export const i30: HighLessonSpecs = {
           [-1, -4, 6],
         ],
         [
-          [-1, -3, 3],
-          [1, 0, 1],
+          [-1, -4, 3],
+          [1, -1, 1],
         ],
         [
           [1, 0, 4],
@@ -723,7 +723,7 @@ export const i30: HighLessonSpecs = {
           ],
           [
             meetT(Ar, Qr, R),
-            `두 해는 구했으나 공통부분을 바르게 잡지 못했다.`,
+            `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지를 바르게 정하지 못했다.`,
             `두 해의 끝점 $${[...new Set(endVals(Ar).concat(endVals(Qr)))]
               .sort((u, v) => u - v)
               .map((v) => num(F(Math.round(v * m), m)))
@@ -900,7 +900,7 @@ export const i30: HighLessonSpecs = {
       args: [
         [20, 16, 2],
         [24, 20, 4],
-        [30, 36, 3],
+        [30, 44, 3],
         [28, 33, 1],
         [36, 65, 6],
       ] as [L: number, S: number, d: number][],
@@ -934,15 +934,8 @@ export const i30: HighLessonSpecs = {
           regionT(got),
           reached(t, got, R, eqs),
         ];
+        // 보기의 끝값이 정답과 같고 등호만 갈리는 것을 앞에 두어, 값 몇 개를 넣어 보는 것만으로 정답이 남지 않게 한다.
         const list: [string, string][] = [
-          why(
-            `두 변의 길이의 차에 대한 조건을 빠뜨리고 넓이의 조건과 $0<x<${h}$만 풀었다.`,
-            meet(Pos, Ar),
-          ),
-          why(
-            `세로의 길이가 가로의 길이보다 $${d}$ m 이상 길다고 거꾸로 읽어 $(${h}-x)-x\\ge ${d}$, 곧 $x\\le ${num(back)}$로 보았다.`,
-            meetAll(Pos, Ar, single("\\le", back)),
-          ),
           why(
             `등호를 빼어 두 변의 길이의 차가 정확히 $${d}$ m인 경우를 버리고 $x>${num(m)}$로 보았다.`,
             meetAll(Pos, Ar, single(">", m)),
@@ -952,8 +945,16 @@ export const i30: HighLessonSpecs = {
             meetAll(Pos, qRegion([1, p, q, "<"]), Dr),
           ),
           why(
-            `넓이의 조건을 정리하면서 부등호의 방향을 바꾸지 않아 $${quad}\\ge 0$으로 보았다.`,
-            meetAll(Pos, qRegion([1, p, q, "\\ge"]), Dr),
+            `두 조건에서 모두 등호를 빼어 $x>${num(m)}$, $${qFact(Q)}<0$으로 풀었다.`,
+            meetAll(Pos, qRegion([1, p, q, "<"]), single(">", m)),
+          ),
+          why(
+            `두 변의 길이의 차에 대한 조건을 빠뜨리고 넓이의 조건과 $0<x<${h}$만 풀었다.`,
+            meet(Pos, Ar),
+          ),
+          why(
+            `세로의 길이가 가로의 길이보다 $${d}$ m 이상 길다고 거꾸로 읽어 $(${h}-x)-x\\ge ${d}$, 곧 $x\\le ${num(back)}$로 보았다.`,
+            meetAll(Pos, Ar, single("\\le", back)),
           ),
         ].filter(([v]) => v !== "해는 없다");
         return {
@@ -990,17 +991,17 @@ export const i30: HighLessonSpecs = {
       difficulty: "응용",
       title: "절댓값 안이 이차식인 부등식을 만족시키는 정수의 개수",
       ability: "calculation",
-      plan: "|f(x)|<k 를 -k<f(x)<k 로 고쳐 두 이차부등식의 연립으로 풀고, 한쪽이 늘 성립하는지는 판별식으로 따진 뒤 공통부분의 정수를 센다.",
+      plan: "|f(x)|<k 를 -k<f(x)<k 로 고쳐 두 이차부등식의 연립으로 풀고, 두 해의 공통부분의 정수를 센다. 아래쪽 부등식 f(x)>-k 도 정수를 뺀다.",
       why: "절댓값을 연립이차부등식으로 바꾸고 두 이차부등식을 푸는 계산이다.",
       concepts: [2, 1],
       pre: [ABS, QSOLVE, QDISC],
       prompt: `부등식 $@$를 만족시키는 정수 $x$는 모두 몇 개인지 구하시오.`,
       args: [
         [-5, 0, "<", 6],
-        [-1, -1, "\\le", 5],
+        [-1, -7, "\\le", 5],
         [4, -1, "<", 4],
         [-3, -9, "\\le", 9],
-        [-2, -7, "\\le", 8],
+        [-2, -12, "\\le", 12],
       ] as [b: number, c: number, rel: Rel, k: number][],
       make(b: number, c: number, rel: Rel, k: number) {
         need(rel === "<" || rel === "\\le", "절댓값이 작은 쪽만 씁니다.");
@@ -1021,15 +1022,17 @@ export const i30: HighLessonSpecs = {
         const R = meet(Ur, Lr);
         const z = ints(R);
         need(z.length > 1, "정수가 너무 적습니다.");
+        need(
+          !!low && ints(Ur).length !== z.length,
+          "아래쪽 부등식을 빠뜨려도 정수의 개수가 같습니다.",
+        );
         const lowStep = low
           ? qSolveT([1, low[0], low[1], lowRel])
           : D < 0
             ? `$${lowT}$은 좌변의 판별식이 $${paren(b)}^2-4\\times ${paren(c + k)}=${D}<0$이므로 모든 실수 $x$에 대하여 성립한다.`
             : `$${lowT}$은 $(${expr([1, b / 2])})^2\\ge 0$이므로 모든 실수 $x$에 대하여 성립한다.`;
         return {
-          branch: low
-            ? "두 부등식이 모두 범위를 자름"
-            : "한 부등식이 늘 성립함",
+          branch: `${strict(rel) ? "등호 없음" : "등호 있음"}, ${runs(z).length === 1 ? "정수가 한 묶음" : "정수가 두 묶음"}`,
           slots: [`|${f}|${rs(rel)}${k}`],
           answer: `$${z.length}$`,
           steps: [
@@ -1119,8 +1122,8 @@ export const i30: HighLessonSpecs = {
       args: [
         [7, 8],
         [7, 9],
-        [21, 24],
-        [14, 18],
+        [17, 18],
+        [23, 25],
         [1, 9],
       ] as [a: number, b: number][],
       make(a: number, b: number) {
@@ -1155,7 +1158,7 @@ export const i30: HighLessonSpecs = {
             ],
             [
               `두 조건의 공통부분을 구하면 ${answer}이다.`,
-              `두 조건은 구했으나 공통부분을 바르게 잡지 못했다.`,
+              `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지를 바르게 정하지 못했다.`,
               `${regionT(Qr)} 가운데 삼각형이 되는 $x>${t}$만 남기면 ${answer}이다.`,
               `둔각의 조건과 $x>0$만 써서 ${regionT(meet(Qr, single(">", 0)))}로 답했다.`,
             ],
@@ -1190,7 +1193,7 @@ export const i30: HighLessonSpecs = {
         [-1, 2, 2, -2, 6],
         [1, 4, 2, 0, 4],
         [0, 5, -1, -3, 1],
-        [-3, 1, 3, 1, 5],
+        [-3, 1, -1, -4, 2],
       ] as [r1: number, r2: number, m: number, p: number, q: number][],
       make(r1: number, r2: number, m: number, p: number, q: number) {
         need(p + q === 2 * m, "둘째 판별식의 두 근의 합이 맞지 않습니다.");
@@ -1220,7 +1223,7 @@ export const i30: HighLessonSpecs = {
             `두 이차방정식이 모두 실근을 가지려면 두 판별식이 모두 $0$ 이상이어야 한다.`,
             [
               `$${eq1}=0$의 판별식을 $D_1$이라 할 때, $x$의 계수의 절반 $b'=-k$를 쓰면 $\\dfrac{D_1}{4}=(-k)^2-${less1}=${kq([1, -c1, -d1])}\\ge 0$이므로 $${kf(r1, r2)}\\ge 0$에서 ${regionT(R1, "k")}이다.`,
-              `$D_1\\ge 0$이어야 함은 알았으나 $D_1$을 $k$의 식으로 나타내지 못했다.`,
+              `$\\dfrac{D_1}{4}=${kq([1, -c1, -d1])}\\ge 0$까지 정리했으나 $k$의 범위를 구하지 못했다.`,
               `$D_1=4k^2-${four}\\ge 0$으로 계산하여 양변을 $4$로 나누어도 ${regionT(R1, "k")}를 얻는다.`,
               `짝수 공식과 일반 공식을 섞어 $\\dfrac{D_1}{4}=k^2-${four}$로 놓았다.`,
             ],
@@ -1232,7 +1235,7 @@ export const i30: HighLessonSpecs = {
             ],
             [
               `두 범위를 수직선 위에 함께 나타내면 공통부분은 ${answer}이다.${points.length ? ` 이때 $k=${points[0].lo!.t}$는 두 범위의 끝점이 만나는 곳으로 두 범위에 모두 들어가므로 빠뜨리지 않는다.` : ""}`,
-              `두 범위는 구했으나 공통부분을 바르게 잡지 못했다.`,
+              `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지${points.length ? "나 두 범위가 만나는 한 점" : ""}을 바르게 정하지 못했다.`,
               `둘째 조건의 범위 ${regionT(R2, "k")}에서 첫째 조건을 만족시키는 $k$만 남기면 ${answer}이다.`,
               `두 범위를 합쳐 ${regionT(join(R1, R2), "k")}로 답했다.`,
             ],
@@ -1353,7 +1356,7 @@ export const i30: HighLessonSpecs = {
                         ? rng(">", "<", p + w, q)
                         : rng("\\ge", "\\le", p + w, q),
                     ),
-                    `둘째 부등식의 두 근을 $a$, $a-${w}$로 잘못 보아 $a-${w}\\ge ${p}$, $a\\le ${q}$, 곧 $a\\ge ${p}+${w}$, $a\\le ${q - w}+${w}$인 ${said(tight ? rng(">", "<", p + w, q) : rng("\\ge", "\\le", p + w, q))}로 보았다.`,
+                    `둘째 부등식의 두 근을 $a$, $a-${w}$로 잘못 보아 $a-${w}${tight ? ">" : "\\ge "}${p}$, $a${tight ? "<" : "\\le "}${q}$, 곧 $a${tight ? ">" : "\\ge "}${p}+${w}$, $a${tight ? "<" : "\\le "}${q - w}+${w}$인 ${said(tight ? rng(">", "<", p + w, q) : rng("\\ge", "\\le", p + w, q))}로 보았다.`,
                   ],
                   [
                     said(single(tight ? ">" : "\\ge", p)),
@@ -1367,7 +1370,7 @@ export const i30: HighLessonSpecs = {
                         ? rng(">", "<", q, p + w)
                         : rng("\\ge", "\\le", q, p + w),
                     ),
-                    `둘째 부등식의 두 근을 $a-${w}$, $a$로 잘못 보아 $a-${w}\\le ${p}$, $a\\ge ${q}$, 곧 $a\\le ${p}+${w}$, $a\\ge ${q - w}+${w}$인 ${said(tight ? rng(">", "<", q, p + w) : rng("\\ge", "\\le", q, p + w))}로 보았다.`,
+                    `둘째 부등식의 두 근을 $a-${w}$, $a$로 잘못 보아 $a-${w}${tight ? "<" : "\\le "}${p}$, $a${tight ? ">" : "\\ge "}${q}$, 곧 $a${tight ? "<" : "\\le "}${p}+${w}$, $a${tight ? ">" : "\\ge "}${q - w}+${w}$인 ${said(tight ? rng(">", "<", q, p + w) : rng("\\ge", "\\le", q, p + w))}로 보았다.`,
                   ],
                   [
                     said(single(tight ? "<" : "\\le", p)),
@@ -1409,16 +1412,16 @@ export const i30: HighLessonSpecs = {
       difficulty: "심화하",
       title: "연립부등식의 해를 모두 품는 부등식의 정수인 상수의 개수",
       ability: "understanding",
-      plan: "연립부등식의 해를 구해 가장 작은 끝과 가장 큰 끝을 찾고, 문자가 든 부등식의 해 a-k, a+k 사이의 범위가 그 두 끝을 품을 조건을 끝점이 해에 드는지에 따라 등호까지 정한 뒤 정수 a 를 센다.",
-      why: "해가 두 범위로 나뉘어도 양 끝만 품으면 된다는 판단과, 끝점이 해에 드는지에 따라 등호를 정하는 판단이 있다.",
+      plan: "연립부등식의 해를 구해 두 끝을 찾고(두 부등식이 끝을 하나씩 정한다), 문자가 든 부등식의 해 a-k, a+k 사이의 범위가 그 두 끝을 품을 조건을 끝점이 해에 드는지에 따라 등호까지 정한 뒤 정수 a 를 센다.",
+      why: "두 부등식이 해의 끝을 하나씩 정한다는 판단과, 끝점이 해에 드는지에 따라 등호를 정하는 판단이 있다.",
       concepts: [1, 2],
       pre: [SYSTEM, QSOLVE, FACTOR],
       prompt: `연립부등식 ${SYS}의 해가 모두 부등식 $@$의 해에 속하도록 하는 정수 $a$의 개수는?`,
       args: [
-        [[1, -2, 3, "\\le"], [1, -1, 1, ">"], 4, "\\le", 0],
-        [[1, -4, 2, "\\le"], [1, -3, 0, ">"], 6, "<", 1],
-        [[1, -2, 4, "<"], [1, -2, 1, "\\ge"], 3, "<", 2],
-        [[1, -5, 3, "<"], [1, -1, 4, "\\le"], 5, "<", 3],
+        [[1, -2, 3, "\\le"], [1, -4, 1, ">"], 4, "\\le", 2],
+        [[1, -4, 2, "\\le"], [1, -3, 5, "<"], 5, "<", 0],
+        [[1, -2, 4, "<"], [1, -2, 1, "\\ge"], 3, "<", 1],
+        [[1, -5, 3, "<"], [1, -1, 4, "\\le"], 4, "<", 3],
         [[1, -5, 2, "\\le"], [1, -1, 7, "\\le"], 6, "\\le", 4],
       ] as [Q1: Qd, Q2: Qd, k: number, rel: Rel, under: number][],
       make(Q1: Qd, Q2: Qd, k: number, rel: Rel, under: number) {
@@ -1503,23 +1506,32 @@ export const i30: HighLessonSpecs = {
               : `$x=${hi.t}$ 쪽에서 등호가 성립하면 안 된다고 보아 $a+${k}>${hi.t}$로 놓고`,
           ),
           told(
-            by(k, toggle(rel)),
+            strict(rel) ? byEnds(k, false, false) : byEnds(k, true, true),
             strict(rel)
               ? `끝점에서도 등호가 성립해도 된다고 보아 $a-${k}\\le ${lo.t}$, $a+${k}\\ge ${hi.t}$로 놓고`
               : `끝점에서는 등호가 성립하면 안 된다고 보아 $a-${k}<${lo.t}$, $a+${k}>${hi.t}$로 놓고`,
           ),
           told(
             by(k * k, rel),
-            `둘째 부등식의 해를 $a-${k * k}${rs(rel)}x${rs(rel)}a+${k * k}$로 보아 $a-${k * k}${rs(rel)}${lo.t}$, $a+${k * k}${rs(strict(rel) ? ">" : "\\ge")}${hi.t}$로 놓고`,
+            `부등식 $x^2-2ax+a^2-${k * k}${rs(rel)}0$의 해를 $a-${k * k}${rs(rel)}x${rs(rel)}a+${k * k}$로 보아 $a-${k * k}${rs(loRel)}${lo.t}$, $a+${k * k}${rs(hiRel)}${hi.t}$로 놓고`,
           ),
-          ...(S.length > 1
-            ? S.map((iv) =>
-                told(
-                  by(k, rel, iv.lo!, iv.hi!),
-                  `연립부등식의 해 가운데 ${regionT([iv])}만 품도록 하여`,
-                ),
-              )
-            : []),
+          told(
+            byEnds(k, false, false, hi, lo),
+            `두 해가 겹치기만 하면 된다고 보아 $a-${k}\\le ${hi.t}$, $a+${k}\\ge ${lo.t}$로 놓고`,
+          ),
+          ...(() => {
+            const zs = ints(S);
+            if (zs.length < 2 || (zs[0] === lo.v && zs.at(-1) === hi.v))
+              return [];
+            const [z0, z1] = [zs[0], zs.at(-1)!];
+            const at = (v: number): E2 => ({ v, in: true, t: String(v) });
+            return [
+              told(
+                byEnds(k, false, false, at(z0), at(z1)),
+                `연립부등식의 해 가운데 정수 ${listT(zs)}만 품으면 된다고 보아 $a-${k}\\le ${z0}$, $a+${k}\\ge ${z1}$로 놓고`,
+              ),
+            ];
+          })(),
           ...(bounded(R1) && regionT(R1) !== regionT(S)
             ? [
                 told(
@@ -1542,11 +1554,17 @@ export const i30: HighLessonSpecs = {
           ] as [number, string],
           [
             z.length + 1,
-            `조건 ${regionT(aR, "a")}에서 정수의 개수를 $${less(z.at(-1)!, z[0])}+2=${z.length + 1}$개로 셌다.`,
+            `조건 ${regionT(aR, "a")}에서 끝의 수에서 처음의 수를 뺀 뒤 두 끝 $${z[0]}$, $${z.at(-1)!}$을 하나씩 더해야 한다고 보아 $${less(z.at(-1)!, z[0])}+2=${z.length + 1}$개로 셌다.`,
           ] as [number, string],
         ].filter((w): w is [number, string] => !!w);
+        need(
+          S.length === 1 &&
+            regionT(S) !== regionT(R1) &&
+            regionT(S) !== regionT(R2),
+          "두 부등식이 해의 끝을 하나씩 정해야 합니다.",
+        );
         return {
-          branch: `${S.length > 1 ? "연립부등식의 해가 두 범위" : "연립부등식의 해가 한 범위"}, ${strict(rel) ? "품는 부등식에 등호가 없음" : "품는 부등식에 등호가 있음"}`,
+          branch: `${lo.in ? "아래 끝이 해에 듦" : "아래 끝이 해에 안 듦"}, ${hi.in ? "위 끝이 해에 듦" : "위 끝이 해에 안 듦"}, ${strict(rel) ? "품는 부등식에 등호가 없음" : "품는 부등식에 등호가 있음"}`,
           slots: [qText(Q1), qText(Q2), `x^2-2ax+a^2-${k * k}${rs(rel)}0`],
           answer: `$${z.length}$`,
           steps: [
@@ -1575,16 +1593,16 @@ export const i30: HighLessonSpecs = {
       title: "높이가 두 값 사이에 있는 시간의 합",
       ability: "problem_solving",
       plan: "높이가 아래 값 이상인 조건과 위 값 이하인 조건을 각각 이차부등식으로 풀어 공통부분을 구하고, 날아가는 시간 안에 드는지 확인한 뒤 두 구간의 길이를 더한다.",
-      why: "두 조건을 연립하면 시간이 두 토막으로 나뉜다는 것을 보고 토막마다 길이를 더해야 하며, 위 값이 가장 높은 높이 이상이면 한 조건이 늘 성립한다는 판단도 있다.",
+      why: "두 조건을 연립하면 올라갈 때와 내려올 때의 두 토막으로 나뉜다는 것을 보고 토막마다 길이를 더해야 하며, 지면에 떨어질 때까지의 시간 안에 드는지도 따져야 한다.",
       concepts: [1],
       pre: [QAPPLY, QSOLVE, SYSTEM],
       prompt: `지면에서 위로 쏘아 올린 물로켓의 $t$초 후의 높이가 $(@)$ m일 때, 높이가 $@$ m 이상 $@$ m 이하인 시간은 모두 몇 초 동안인지 구하시오. (단, 지면에 떨어질 때까지만 생각한다.)`,
       args: [
         [30, 25, 40],
-        [50, 45, 105],
-        [40, 35, 85],
+        [50, 45, 120],
+        [80, 75, 300],
         [60, 55, 175],
-        [70, 120, 245],
+        [70, 120, 200],
       ] as [v: number, H1: number, H2: number][],
       make(v: number, H1: number, H2: number) {
         need(
@@ -1599,6 +1617,8 @@ export const i30: HighLessonSpecs = {
         const two = intRoots(-m, H2 / 5);
         const D = m * m - (4 * H2) / 5;
         need(!!two || D <= 0, "위 조건이 인수분해되지 않습니다.");
+        // 위 값이 가장 높은 높이 이상이면 위 조건이 늘 성립해 답을 가르지 않는다(검토 반영).
+        need(!!two && D > 0, "위 조건이 시간을 자르지 않습니다.");
         const A = qRegion([1, t1, t2, "\\le"]);
         const B: Region = two ? qRegion([1, two[0], two[1], "\\ge"]) : [{}];
         const R = meet(A, B);
@@ -1610,7 +1630,7 @@ export const i30: HighLessonSpecs = {
             ? `${parts[0][1]}-${parts[0][0]}`
             : parts.map(([a, b]) => `(${less(b, a)})`).join("+");
         return {
-          branch: two ? "위 조건이 시간을 둘로 나눔" : "위 조건이 늘 성립함",
+          branch: `토막 하나의 길이가 ${parts[0][1] - parts[0][0] === 1 ? "1" : "1보다 큼"}, ${t1 === 1 ? "아래 값을 1초에 지남" : "아래 값을 1초 뒤에 지남"}`,
           slots: [h, String(H1), String(H2)],
           answer: `$${total}$`,
           steps: [
@@ -1648,66 +1668,86 @@ export const i30: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "fraction-roots-integer-sum",
+      key: "exactly-one-integer-sum",
       format: "단답형",
       difficulty: "심화하",
-      title: "근이 분수인 두 이차부등식의 연립에서 정수인 해의 합",
-      ability: "calculation",
-      plan: "이차항의 계수가 1이 아닌 두 이차부등식을 인수분해하여 분수인 근을 구하고, 이차항의 계수가 음수이면 양변에 -1 을 곱해 부등호를 바꾼 뒤, 공통부분의 정수를 끝점이 분수인 것에 주의하여 골라 더한다.",
-      why: "근이 분수여서 공통부분의 끝 근처 정수를 하나씩 따져야 하고, 음수인 이차항의 계수를 처리하는 계산이 겹친다.",
+      title: "두 이차부등식 가운데 하나만 만족시키는 정수의 합",
+      ability: "reasoning",
+      plan: "두 이차부등식을 각각 풀고, «하나만 만족시킨다»를 «첫째는 만족시키고 둘째는 만족시키지 않는다» 또는 «둘째는 만족시키고 첫째는 만족시키지 않는다»의 두 경우로 나누어, 경우마다 한 부등식과 다른 부등식의 부정의 공통부분을 구한 뒤 정수를 모아 더한다.",
+      why: "«하나만»을 두 경우로 나누고, 경우마다 부등식의 부정을 등호까지 바르게 세워 공통부분을 잡아야 한다. 근이 분수인 끝에서 정수를 따지는 계산이 겹친다.",
       concepts: [2],
       pre: [QSOLVE, FACTOR, SYSTEM],
-      prompt: `연립부등식 ${SYS}의 해 가운데 정수인 것을 모두 더한 값을 구하시오.`,
+      prompt: `두 부등식 $@$, $@$ 가운데 하나만 만족시키는 정수 $x$의 값을 모두 더한 값을 구하시오.`,
       args: [
         [
-          [1, [-3, 2], [2, 1], "\\le"],
-          [1, [-1, 1], [1, 2], ">"],
+          [1, [-5, 2], [3, 1], "\\le"],
+          [1, [-1, 1], [9, 2], "<"],
         ],
         [
-          [-1, [-5, 2], [4, 1], "\\ge"],
-          [1, [-1, 3], [2, 1], "\\ge"],
+          [-1, [-4, 1], [3, 2], "\\ge"],
+          [1, [-2, 1], [7, 2], "<"],
         ],
         [
-          [1, [-7, 2], [5, 1], "<"],
-          [1, [-2, 1], [1, 3], ">"],
+          [1, [-7, 2], [1, 1], "<"],
+          [-1, [-2, 1], [5, 2], "\\ge"],
         ],
         [
-          [-1, [-4, 3], [3, 1], "<"],
-          [1, [-4, 1], [9, 2], "\\le"],
+          [1, [-1, 2], [5, 1], "\\le"],
+          [1, [2, 1], [15, 2], "<"],
         ],
         [
-          [1, [-8, 3], [7, 2], "\\le"],
-          [-1, [-2, 1], [5, 2], "\\le"],
+          [1, [-3, 1], [4, 3], "\\le"],
+          [-1, [-5, 2], [3, 1], ">"],
         ],
       ] as [Q1: Qf, Q2: Qf][],
       make(Q1: Qf, Q2: Qf) {
+        const not = (Q: Qf): Qf => [
+          Q[0],
+          Q[1],
+          Q[2],
+          ({ "<": "\\ge", ">": "\\le", "\\le": ">", "\\ge": "<" } as const)[
+            Q[3]
+          ],
+        ];
         const [R1, R2] = [qfRegion(Q1), qfRegion(Q2)];
-        const R = meet(R1, R2);
-        const z = ints(R);
-        need(z.length > 1, "정수가 너무 적습니다.");
+        const [A1, A2] = [
+          meet(R1, qfRegion(not(Q2))),
+          meet(qfRegion(not(Q1)), R2),
+        ];
+        const [z1, z2] = [ints(A1), ints(A2)];
         need(
-          [Q1, Q2].some(([, p, r]) => p[1] !== 1 || r[1] !== 1),
-          "분수인 근이 없습니다.",
+          z1.length > 0 && z2.length > 0,
+          "두 경우 가운데 하나에 정수가 없습니다.",
         );
+        need(
+          ints(meet(R1, R2)).length > 0,
+          "두 부등식을 모두 만족시키는 정수가 없습니다.",
+        );
+        const z = [...z1, ...z2].sort((u, v) => u - v);
+        const part = (which: string, other: string, A: Region, zz: number[]) =>
+          `${which} 부등식의 해 가운데 ${other} 부등식의 해에 들지 않는 것은 ${regionT(A)}이고, 이 범위의 정수는 ${listT(zz)}이다.`;
         return {
-          branch: `${[Q1, Q2].some(([k]) => k < 0) ? "이차항의 계수가 음수인 식이 있음" : "이차항의 계수가 모두 양수"}, ${runs(z).length === 1 ? "정수가 한 묶음" : "정수가 두 묶음"}`,
+          branch: `${[Q1, Q2].some(([k]) => k < 0) ? "이차항의 계수가 음수인 식이 있음" : "이차항의 계수가 모두 양수"}, ${z1.length === z2.length ? "두 경우의 정수의 개수가 같음" : "두 경우의 정수의 개수가 다름"}`,
           slots: [qfText(Q1), qfText(Q2)],
           answer: `$${sumOf(z)}$`,
           steps: [
             qfSolveT(Q1),
             qfSolveT(Q2),
-            meetT(R1, R2, R),
-            `이 범위의 정수 $x$는 ${listT(z)}이다.`,
+            `두 부등식 가운데 하나만 만족시키는 것은 첫째 부등식만 만족시키고 둘째 부등식은 만족시키지 않는 경우와, 둘째 부등식만 만족시키고 첫째 부등식은 만족시키지 않는 경우이다. 두 부등식을 모두 만족시키는 ${regionT(meet(R1, R2))}는 빠진다.`,
+            part("첫째", "둘째", A1, z1),
+            part("둘째", "첫째", A2, z2),
             `따라서 구하는 합은 $${addT(z)}$이다.`,
           ],
         };
       },
       check([t1, t2]) {
-        const r = solve([t1, t2]);
-        return res(sumOf(integers(r)), [
+        const A1 = solve([t1, negate(t2)]);
+        const A2 = solve([negate(t1), t2]);
+        return res(sumOf([...integers(A1), ...integers(A2)]), [
           posLead(leftOf(t1)),
           posLead(leftOf(t2)),
-          ...endsOf(r),
+          ...endsOf(A1),
+          ...endsOf(A2),
         ]);
       },
     }),
@@ -1841,16 +1881,16 @@ export const i30: HighLessonSpecs = {
         "철사를 잘라 만든 두 정사각형의 넓이의 합이 두 값 사이에 있을 조건",
       ability: "problem_solving",
       plan: "한 정사각형의 한 변을 x 로 놓아 다른 정사각형의 한 변을 나타내고, 넓이의 합이 아래 값 이상인 조건과 위 값 이하인 조건을 각각 이차부등식으로 풀어 변의 길이가 양수인 조건과 함께 공통부분을 구한다.",
-      why: "둘레와 한 변의 관계로 식을 세우고, 두 조건과 길이가 양수인 조건을 함께 따져야 하며 넓이의 합이 가장 작을 때보다 아래 값이 작으면 한 조건이 늘 성립한다는 판단도 있다.",
+      why: "둘레와 한 변의 관계로 식을 세우고, 아래 값의 조건이 가운데를 빼고 위 값의 조건이 양 끝을 정해 범위가 두 토막이 된다는 것을 두 조건과 길이가 양수인 조건을 함께 따져 읽어야 한다.",
       concepts: [1],
       pre: [QAPPLY, QSOLVE, SYSTEM],
       prompt: `길이가 $@$ cm인 철사를 두 도막으로 잘라 두 도막을 각각 모두 써서 정사각형을 하나씩 만들려고 한다. 한 정사각형의 한 변의 길이를 $x$ cm라 할 때, 두 정사각형의 넓이의 합이 $@$ cm$^2$ 이상 $@$ cm$^2$ 이하가 되도록 하는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [40, 52, 68],
-        [48, 74, 144],
-        [32, 34, 82],
+        [48, 80, 122],
+        [32, 34, 40],
         [56, 100, 148],
-        [60, 100, 153],
+        [60, 117, 173],
       ] as [L: number, A1: number, A2: number][],
       make(L: number, A1: number, A2: number) {
         need(L % 4 === 0, "철사의 길이가 4의 배수가 아닙니다.");
@@ -1866,6 +1906,11 @@ export const i30: HighLessonSpecs = {
         const up =
           upC === 0 ? ([0, m] as [number, number]) : intRoots(-m, upC / 2);
         need(!!up, "위 조건이 인수분해되지 않습니다.");
+        // 두 넓이의 조건이 모두 범위의 끝을 정해야 한다(검토 반영 — 늘 성립하는 조건을 두지 않는다).
+        need(
+          !!low && up![0] > 0 && up![0] < low[0],
+          "넓이의 조건 가운데 하나가 범위를 자르지 않습니다.",
+        );
         const Lr: Region = low ? qRegion([1, low[0], low[1], "\\ge"]) : [{}];
         const Ur = qRegion([1, up![0], up![1], "\\le"]);
         const Pos = meet(single(">", 0), single("<", m));
@@ -1884,7 +1929,7 @@ export const i30: HighLessonSpecs = {
         const half = (c: number) => qT(1, -m, c / 2);
         const fac = (u: number, v: number) => factL(u, v, "x");
         return {
-          branch: `${low ? "아래 조건이 범위를 자름" : "아래 조건이 늘 성립함"}, ${cut ? "길이가 양수인 조건이 끝을 정함" : "길이가 양수인 조건이 끝을 정하지 않음"}`,
+          branch: `넓이의 합이 가장 작을 때의 x 가 ${m % 2 === 0 ? "정수" : "정수가 아님"}, 두 토막의 길이가 ${low![0] - up![0] === 1 ? "1" : "1보다 큼"}`,
           slots: [String(L), String(A1), String(A2)],
           answer,
           steps: [
@@ -2707,7 +2752,7 @@ export const i30: HighLessonSpecs = {
           ),
           cand(
             pick((a) => cnt(a) >= 1 && cnt(a) <= k),
-            `정수 $x$가 $${k}$개 이하인 경우까지 넣어`,
+            `정수 $x$가 $1$개 이상 $${k}$개 이하인 경우까지 넣어`,
           ),
         ].filter((w): w is [number, string] => !!w);
         const counts = (vs: number[]) =>
@@ -3288,8 +3333,8 @@ function alwaysCase(P: [number, number, number, Rel], Q: Qd) {
         : `$D=0$이므로 이차함수 $y=${qT(A, B, C)}$의 그래프는 $x$축과 $x=${num(v)}$인 점에서 접하고, 그 밖에서는 $x$축보다 위쪽에 있다. 따라서 $${stdT}$의 해는 ${pSays}.`,
       `판별식의 부호는 구했으나 이 부등식의 해를 정하지 못했다.`,
       D < 0
-        ? `$x=0$일 때 좌변이 $${C}$${C > 0 ? "으로 양수" : ""}이고 그래프가 $x$축과 만나지 않으므로 좌변은 늘 양수라고 해도 된다.`
-        : `$x=${num(v)}$을 넣으면 좌변이 $0$이 되고 그 밖의 $x$에서는 완전제곱식이 양수임을 따로 확인해도 된다.`,
+        ? `$${qT(A, B, C)}=${sq}+${top}\\ge ${top}>0$에서 좌변이 늘 양수임을 보이고 바로 $${stdT}$의 해가 ${Preg.length ? "모든 실수임" : "없음"}을 써도 된다.`
+        : `$${qT(A, B, C)}=${sq}$에서 좌변이 $x=${num(v)}$일 때만 $0$이고 그 밖에서는 양수임을 보이고 바로 $${stdT}$의 해를 써도 된다.`,
       D < 0
         ? `판별식이 음수이면 해가 ${Preg.length ? "없다" : "모든 실수라"}고 보아 ${wrongAns === "해는 없다" ? "연립부등식의 해가 없다고 답했다" : `${wrongAns}로 답했다`}.`
         : regionT(wrongP) === "해는 없다"
@@ -3299,9 +3344,11 @@ function alwaysCase(P: [number, number, number, Rel], Q: Qd) {
     [
       `${qSolveT(Q)} ${Preg.length ? meetT(Preg, Qr, R) : "첫째 부등식의 해가 없으므로 공통부분도 없다."}`,
       `둘째 부등식의 해는 구했으나 첫째 부등식의 해와 공통부분을 잡지 못했다.`,
-      answer === "해는 없다"
-        ? `둘째 부등식의 해 가운데 첫째 부등식을 만족시키는 것이 없으므로 해가 없다고 해도 된다.`
-        : `둘째 부등식의 해 가운데 첫째 부등식을 만족시키는 것만 남기면 ${answer}이다.`,
+      !Preg.length
+        ? `첫째 부등식의 해가 없으므로 둘째 부등식을 풀지 않고 연립부등식의 해가 없다고 해도 된다.`
+        : answer === "해는 없다"
+          ? `둘째 부등식의 해 가운데 첫째 부등식을 만족시키는 것이 없으므로 해가 없다고 해도 된다.`
+          : `둘째 부등식의 해 가운데 첫째 부등식을 만족시키는 것만 남기면 ${answer}이다.`,
       `두 해를 합쳐 ${regionT(join(Preg, Qr))}로 답했다.`,
     ],
     answer === "해는 없다"
