@@ -368,7 +368,14 @@ describe("부등식의 유형", () => {
   });
   it("객관식 한 유형의 다섯 문항은 정답 자리 ①~⑤를 한 번씩 쓴다", () => {
     // 고침이 끝난 차시부터 지킨다 — 앞 차시는 고치면서 여기에 더한다.
-    const placed = ["HC10223", "HC10224", "HC10225", "HC10226", "HC10230"];
+    const placed = [
+      "HC10223",
+      "HC10224",
+      "HC10225",
+      "HC10226",
+      "HC10230",
+      "HC10227",
+    ];
     for (const f of families.filter(
       (f) => placed.includes(f.high.lesson) && f.formats[0] === "객관식",
     ))

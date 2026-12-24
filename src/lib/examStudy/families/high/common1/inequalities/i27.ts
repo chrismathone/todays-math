@@ -34,7 +34,7 @@ import {
   writeRegion,
   type Region as Found,
 } from "./check";
-import { coeffs, endsOf, factT, plotX, qT, signed, sumOf } from "./i26";
+import { coeffs, endsOf, factT, plotX, qT, signed } from "./i26";
 import {
   F,
   NONE,
@@ -63,6 +63,35 @@ const ABS_FORM = "h1-02-25-c2";
 const QSOLVE = "h1-02-26-c1";
 const QDISC = "h1-02-26-c3";
 const X_CUT = "m3-04-02-c4";
+
+/* ── 발문의 부등식 틀 — 식의 꼴을 발문에 드러내어 유형마다 발문의 뼈대가 갈린다 ── */
+
+const T_LETTER = "x^2@|x|@";
+const T_OUTER = "|x^2@|@";
+const T_X_ABS = "x|x@|@";
+const T_VS_ABS = "|x^2@|@|@|";
+const T_SUM_ABS = "|x^2@|+|x^2@|@";
+const T_BAND = "|x^2-@|@";
+const T_SHIFT = "x^2@|x@|@";
+const T_COMMON = "|x^2@x|@|x|";
+const T_SQ_ABS = "x^2@|x^2@|@";
+const T_ROOT = "x^2@\\sqrt{x^2@}";
+
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** 부등식의 글을 틀의 @ 자리마다 잘라 자리 글로 */
+function holes(tpl: string, text: string): string[] {
+  const m = new RegExp(`^${tpl.split("@").map(escRe).join("(.+?)")}$`).exec(
+    text,
+  );
+  need(!!m, `부등식이 발문의 틀에 맞지 않습니다. ${text}`);
+  return m!.slice(1);
+}
+/** 자리 글을 틀에 넣어 부등식의 글로 */
+function fillT(tpl: string, slots: readonly string[]): string {
+  const parts = tpl.split("@");
+  need(slots.length === parts.length - 1, "자리의 수가 틀과 맞지 않습니다.");
+  return parts.map((p, i) => (i ? slots[i - 1] : "") + p).join("");
+}
 
 /* ── 저작 쪽 도구 ─────────────────────────────────────────────────────────── */
 
@@ -188,7 +217,7 @@ export const i27: HighLessonSpecs = {
       why: "치환한 이차부등식을 풀고 |x|의 범위를 x로 되돌리는 두 걸음이다.",
       concepts: [1],
       pre: [ABS_MEAN, ABS_FORM, QSOLVE],
-      prompt: `부등식 $@$의 해는?`,
+      prompt: `부등식 $${T_LETTER}$의 해는?`,
       args: [
         [1, 4, "<"],
         [-2, 3, "\\le"],
@@ -277,13 +306,14 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${drop ? "t 의 근 하나가 음수" : p === 0 ? "t 의 근 하나가 0" : "t 의 두 근이 양수"}, ${above(rel) ? "바깥" : "사이"}`,
-          slots: [text],
+          slots: holes(T_LETTER, text),
           answer,
           steps,
           wrong: texts(answer, list),
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_LETTER, s);
         const r = solve([t]);
         const roots = realRoots(asT(t));
         need(roots.length === 2, "t 에 대한 이차식의 근이 둘이 아닙니다.");
@@ -300,7 +330,7 @@ export const i27: HighLessonSpecs = {
       why: "절댓값을 두 경우로 바꾸고 이차부등식 두 개를 푸는 계산이다.",
       concepts: [3],
       pre: [ABS_FORM, QSOLVE, QDISC],
-      prompt: `부등식 $@$의 해는?`,
+      prompt: `부등식 $${T_OUTER}$의 해는?`,
       args: [
         [-1, 6, 6, "\\ge"],
         [-2, 4, 4, ">"],
@@ -380,7 +410,7 @@ export const i27: HighLessonSpecs = {
               : D === 0
                 ? "안쪽이 한 점"
                 : "안쪽은 해가 없음",
-          slots: [text],
+          slots: holes(T_OUTER, text),
           answer,
           steps: [
             `$${text}$이면 $${f}${rs(le)}-${k}$ 또는 $${f}${rs(rel)}${k}$이다.`,
@@ -391,7 +421,8 @@ export const i27: HighLessonSpecs = {
           wrong: texts(answer, list),
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_OUTER, s);
         const r = solve([t]);
         const f = E(innerOf(t));
         const k = E(t.split(REL)[1]);
@@ -413,7 +444,7 @@ export const i27: HighLessonSpecs = {
       why: "x^2 의 범위를 |x| 의 범위로 바꾸고 정수를 세는 계산이다.",
       concepts: [3, 1],
       pre: [ABS_FORM, ABS_MEAN],
-      prompt: `부등식 $@$를 만족시키는 정수 $x$의 개수를 구하시오.`,
+      prompt: `부등식 $${T_BAND}$를 만족시키는 정수 $x$의 개수를 구하시오.`,
       args: [
         [10, 6, "\\le"],
         [5, 4, "<"],
@@ -460,7 +491,7 @@ export const i27: HighLessonSpecs = {
             : `$x^2\\ge ${lo}$는 모든 실수 $x$에서 성립하므로 $x^2${r}${hi}$, 곧 $|x|${r}${rt(hi)}$만 따지면 된다. 따라서 ${regionT(xR)}이다.`;
         return {
           branch: lo > 0 ? "x^2 의 아래 끝이 양수" : "x^2 의 아래 끝이 늘 성립",
-          slots: [text],
+          slots: holes(T_BAND, text),
           answer: `$${z.length}$`,
           steps: [
             `$${text}$에서 $-${b}${r}x^2-${a}${r}${b}$이므로 $${lo}${r}x^2${r}${hi}$이다.`,
@@ -469,7 +500,8 @@ export const i27: HighLessonSpecs = {
           ],
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_BAND, s);
         const r = solve([t]);
         const m = /^\|x\^2-(\d+)\|(?:\\le |<)(\d+)$/.exec(t);
         need(!!m, "|x^2-a| 꼴이 아닙니다.");
@@ -547,7 +579,7 @@ export const i27: HighLessonSpecs = {
       why: "범위를 나누어 이차부등식 두 개를 풀고 범위와 겹치는 부분을 합치는 계산이다.",
       concepts: [2],
       pre: [ABS_SPLIT, QSOLVE],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_SHIFT}$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [-3, 1, -7, "\\le"],
         [3, 3, -19, "\\le"],
@@ -600,12 +632,13 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${a > 0 ? "절댓값 앞이 양수" : "절댓값 앞이 음수"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
-          slots: [text],
+          slots: holes(T_SHIFT, text),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_SHIFT, s);
         const c = realRoots(E(innerOf(t)));
         need(c.length === 1, "절댓값 안이 일차식이 아닙니다.");
         const cT = write(c[0]);
@@ -632,7 +665,7 @@ export const i27: HighLessonSpecs = {
       why: "절댓값을 이어 쓴 부등식으로 바꾸고 두 이차부등식의 해를 겹치는 계산이다.",
       concepts: [3],
       pre: [ABS_FORM, QSOLVE],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_OUTER}$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [-2, 5, 5, "\\le"],
         [-1, 7, 6, "<"],
@@ -681,12 +714,13 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: strict(rel) ? "등호 없음" : "등호 있음",
-          slots: [text],
+          slots: holes(T_OUTER, text),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_OUTER, s);
         const r = solve([t]);
         const f = E(innerOf(t));
         const k = E(t.split(REL)[1]);
@@ -715,7 +749,7 @@ export const i27: HighLessonSpecs = {
       why: "범위를 나누면 두 범위에서 이차항의 부호가 달라지는 판단과, 한쪽 이차부등식이 판별식으로 늘 성립하거나 해가 없을 수 있는 판단이 겹친다.",
       concepts: [2],
       pre: [ABS_SPLIT, QSOLVE, QDISC],
-      prompt: `부등식 $@$의 해는?`,
+      prompt: `부등식 $${T_X_ABS}$의 해는?`,
       args: [
         [2, 3, "<"],
         [4, -5, ">"],
@@ -820,7 +854,7 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `경계의 오른쪽은 ${kR}, 왼쪽은 ${kL}`,
-          slots: [text],
+          slots: holes(T_X_ABS, text),
           answer,
           steps: [
             `절댓값 안의 식 $${inner}$가 $0$이 되는 $x=${a}$를 기준으로 범위를 나눈다.`,
@@ -832,7 +866,8 @@ export const i27: HighLessonSpecs = {
           wrong: texts(answer, list),
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_X_ABS, s);
         const r = solve([t]);
         const c = realRoots(E(innerOf(t)));
         need(c.length === 1, "절댓값 안이 일차식이 아닙니다.");
@@ -971,7 +1006,7 @@ export const i27: HighLessonSpecs = {
       why: "전개된 식에서 절댓값 안의 식의 제곱을 찾아내는 판단과, t≥0 으로 음수 범위를 버린 뒤 |x-c| 의 범위를 x 로 되돌리는 판단이 겹친다.",
       concepts: [1],
       pre: [ABS_FORM, QSOLVE],
-      prompt: `부등식 $@$를 만족시키는 정수 $x$의 개수를 구하시오.`,
+      prompt: `부등식 $${T_SHIFT}$를 만족시키는 정수 $x$의 개수를 구하시오.`,
       args: [
         [2, -2, 3, "<"],
         [-1, 1, 4, "\\le"],
@@ -1000,7 +1035,7 @@ export const i27: HighLessonSpecs = {
         const sq = `${expr([1, -2 * c, 0])}=(${inner})^2-${c * c}`;
         return {
           branch: `${p < 0 ? "t 의 근 하나가 음수" : p === 0 ? "t 의 근 하나가 0" : "t 의 두 근이 양수"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
-          slots: [text],
+          slots: holes(T_SHIFT, text),
           answer: `$${z.length}$`,
           steps: [
             `$${sq}$이고 $(${inner})^2=|${inner}|^2$이므로 $|${inner}|=t$로 놓으면 $t\\ge 0$이고, 주어진 부등식은 $${quad(B, C, "t")}${rs(rel)}0$이다.`,
@@ -1010,7 +1045,8 @@ export const i27: HighLessonSpecs = {
           ],
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_SHIFT, s);
         const r = solve([t]);
         const c = realRoots(E(innerOf(t)));
         need(c.length === 1, "절댓값 안이 일차식이 아닙니다.");
@@ -1111,7 +1147,7 @@ export const i27: HighLessonSpecs = {
       why: "절댓값 안이 이차식이라 부호가 바뀌는 범위가 두 근으로 정해지는 판단과, 범위마다 푼 해를 그 범위와 겹쳐 합치는 판단이 겹친다.",
       concepts: [3, 2],
       pre: [ABS_SPLIT, QSOLVE, QDISC],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_OUTER}$를 만족시키는 실수 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [-2, 2, 3, 0, "<"],
         [-1, 3, 1, 1, "<"],
@@ -1167,12 +1203,13 @@ export const i27: HighLessonSpecs = {
           s.kind === "all" ? "한쪽 식이 늘 성립" : "두 식 모두 인수분해";
         return {
           branch: `${A1.kind === "all" || A2.kind === "all" ? kindOf({ ...A1, kind: "all" }) : kindOf(A1)}, ${R.some((iv) => iv.lo && iv.hi && iv.lo.v === iv.hi.v) ? "한 점이 따로 듦" : strict(rel) ? "등호 없음" : "등호 있음"}`,
-          slots: [text],
+          slots: holes(T_OUTER, text),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_OUTER, s);
         const r = solve([t]);
         const [L, Rt] = t.split(REL);
         const f = E(L.replace(/\|/g, ""));
@@ -1202,7 +1239,7 @@ export const i27: HighLessonSpecs = {
       why: "|AB|=|A||B| 로 공통인 |x| 를 찾는 판단과, |x| 로 나누기 전에 x=0 인 경우를 따로 보아 해에 넣거나 빼는 판단이 겹친다.",
       concepts: [3],
       pre: [ABS_MEAN, ABS_FORM, FACTOR],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_COMMON}$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [5, 2, "\\le"],
         [2, 3, "<"],
@@ -1261,12 +1298,13 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${zeroOK ? "x=0 이 더해짐" : "x=0 이 빠짐"}, ${a > 0 ? "a 가 양수" : "a 가 음수"}`,
-          slots: [text],
+          slots: holes(T_COMMON, text),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_COMMON, s);
         const r = solve([t]);
         const roots = realRoots(E(innerOf(t)));
         const a = roots.find((v) => sign(v) !== 0);
@@ -1577,7 +1615,7 @@ export const i27: HighLessonSpecs = {
             ];
         const value = [a + b, a * b, b - a][form];
         const calc = [
-          `a+b=${a}+${paren(b)}=${a + b}`,
+          `a+b=${plusT(a, b)}=${a + b}`,
           `ab=${paren(a)}\\times ${paren(b)}=${a * b}`,
           `b-a=${b}-${paren(a)}=${b - a}`,
         ][form];
@@ -1599,8 +1637,8 @@ export const i27: HighLessonSpecs = {
             out
               ? `$${f}-b${rs(rel)}0$의 해는 이차방정식 $${f}-b=0$의 두 근의 바깥이고 $${f}+b${rs(turn(rel))}0$의 해는 $${f}+b=0$의 두 근 사이이므로, 바깥 끝 $${e1}$, $${e4}$는 $${f}-b=0$의 두 근이고 가운데 범위의 끝 $${e2}$, $${e3}$은 $${f}+b=0$의 두 근이다.`
               : `$${f}-b${rs(rel)}0$의 해는 이차방정식 $${f}-b=0$의 두 근 사이이고 $${f}+b${rs(turn(rel))}0$의 해는 $${f}+b=0$의 두 근의 바깥이므로, 바깥 끝 $${e1}$, $${e4}$는 $${f}-b=0$의 두 근이고 안쪽 끝 $${e2}$, $${e3}$은 $${f}+b=0$의 두 근이다.`,
-            `근과 계수의 관계에서 $${e1}+${paren(e4)}=${e1 + e4}=-a$이고 $${paren(e1)}\\times ${paren(e4)}=${e1 * e4}=${d}-b$이므로 $a=${a}$, $b=${b}$이다.`,
-            `이때 $${e2}+${paren(e3)}=${e2 + e3}=-a$, $${paren(e2)}\\times ${paren(e3)}=${e2 * e3}=${d}+b$이므로 다른 두 끝도 맞는다.`,
+            `근과 계수의 관계에서 $${plusT(e1, e4)}=${e1 + e4}=-a$이고 $${paren(e1)}\\times ${paren(e4)}=${e1 * e4}=${d}-b$이므로 $a=${a}$, $b=${b}$이다.`,
+            `이때 $${plusT(e2, e3)}=${e2 + e3}=-a$, $${paren(e2)}\\times ${paren(e3)}=${e2 * e3}=${d}+b$이므로 다른 두 끝도 맞는다.`,
             `따라서 $${calc}$이다.`,
           ],
         };
@@ -1759,7 +1797,7 @@ export const i27: HighLessonSpecs = {
       why: "절댓값 안의 식의 부호로 나눈 두 범위에서 부등식의 차수가 다르다는 판단과, 각 해를 제 범위와 겹치는 판단이 두 번 겹친다.",
       concepts: [2, 3],
       pre: [ABS_SPLIT, QSOLVE, FACTOR],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_SQ_ABS}$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [1, 4, 0, 6, "\\le"],
         [1, -4, -12, 18, "<"],
@@ -1831,12 +1869,13 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${s > 0 ? "x^2 에 절댓값을 더함" : "x^2 에서 절댓값을 뺌"}, ${above(rel) ? "큰 쪽" : "작은 쪽"}`,
-          slots: [`x^2${s > 0 ? "+" : "-"}|${A}|${rs(rel)}${m}`],
+          slots: holes(T_SQ_ABS, `x^2${s > 0 ? "+" : "-"}|${A}|${rs(rel)}${m}`),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(slots) {
+        const t = fillT(T_SQ_ABS, slots);
         const R = solve([t]);
         const inner = innerOf(t);
         const m = E(t.split(REL).at(-1)!);
@@ -1867,7 +1906,7 @@ export const i27: HighLessonSpecs = {
       why: "근호 안의 식이 완전제곱식임을 알아보고 √(A^2)=|A| 로 바꾸는 판단과, x-c 의 부호로 나눈 두 범위에서 해를 제 범위와 겹치는 판단이 겹친다.",
       concepts: [2],
       pre: [ABS_MEAN, ABS_SPLIT, QSOLVE],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_ROOT}$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
       args: [
         [-2, 2, 5, 6, "<"],
         [1, 3, 0, -7, "\\ge"],
@@ -1928,12 +1967,13 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${above(rel) ? "큰 쪽" : "작은 쪽"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
-          slots: [`${g}${rs(rel)}${kT}\\sqrt{${sq}}`],
+          slots: holes(T_ROOT, `${g}${rs(rel)}${kT}\\sqrt{${sq}}`),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_ROOT, s);
         const m = /\\sqrt\{([^{}]*)\}/.exec(t);
         need(!!m, "근호가 없습니다.");
         const inside = E(m![1]);
@@ -1971,7 +2011,7 @@ export const i27: HighLessonSpecs = {
       why: "양변이 0 이상임을 확인하고 제곱하는 판단과, 곱의 부호를 두 인수의 부호가 같은지 다른지로 나누어 두 경우를 합치는 판단이 겹친다.",
       concepts: [3, 2],
       pre: [ABS_MEAN, ABS_FORM, FACTOR],
-      prompt: `부등식 $@$의 해는?`,
+      prompt: `부등식 $${T_VS_ABS}$의 해는?`,
       // f+g 가 늘 양수이면 절댓값을 그냥 벗긴 풀이가 답을 내므로, 두 인수 모두 근이 둘이다.
       args: [
         [[-2, 3], [-5, 0], ">"],
@@ -1993,6 +2033,9 @@ export const i27: HighLessonSpecs = {
         );
         const f = quad(p, q);
         const g = expr([k, r]);
+        // 일차식의 계수가 음수이면 |−g| 로 적는다. 그러면 f−g 와 f+g 의 자리가 바뀐다.
+        const neg = k < 0;
+        const gS = neg ? expr([-k, -r]) : g;
         const fm = quad(-sa, pa);
         const fp = quad(-sb, pb);
         const roots = [a1, a2, ...b].sort((u, w) => u - w);
@@ -2026,8 +2069,8 @@ export const i27: HighLessonSpecs = {
         ];
         const list: [string, string][] = [
           [
-            regionT(minusR),
-            `양변의 절댓값을 그냥 벗겨 $${f}${rs(rel)}${g}$, 곧 $${fmF}${rs(rel)}0$만 풀어 두 인수 가운데 하나만 따졌다.`,
+            regionT(neg ? plusR : minusR),
+            `양변의 절댓값을 그냥 벗겨 $${f}${rs(rel)}${gS}$, 곧 $${neg ? fpF : fmF}${rs(rel)}0$만 풀어 두 인수 가운데 하나만 따졌다.`,
           ],
           [
             regionT(chart(roots, turn(rel))),
@@ -2052,24 +2095,23 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${above(rel) ? "곱이 양수" : "곱이 음수"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
-          slots: [`|${f}|${rs(rel)}|${g}|`],
+          slots: holes(T_VS_ABS, `|${f}|${rs(rel)}|${gS}|`),
           answer,
           steps: [
-            `양변이 모두 $0$ 이상이므로 양변을 제곱해도 부등호의 방향은 그대로이다. 곧 주어진 부등식은 $(${f})^2-(${g})^2${rs(rel)}0$과 같다.`,
-            `$(${f})^2-(${g})^2=\\{(${f})-(${g})\\}\\{(${f})+(${g})\\}=(${fm})(${fp})$이고, $${fm}=${fmF}$, $${fp}=${fpF}$이다.`,
+            `양변이 모두 $0$ 이상이므로 양변을 제곱해도 부등호의 방향은 그대로이다. 곧 주어진 부등식은 $(${f})^2-(${gS})^2${rs(rel)}0$과 같다.`,
+            `$(${f})^2-(${gS})^2=\\{(${f})-(${gS})\\}\\{(${f})+(${gS})\\}=(${neg ? fp : fm})(${neg ? fm : fp})$이고, $${fm}=${fmF}$, $${fp}=${fpF}$이다.`,
             ...signText,
             `따라서 두 경우를 합친 ${answer}이 구하는 해이다.`,
           ],
           wrong: texts(answer, list),
         };
       },
-      check([t]) {
-        const rel = relOfText(t);
+      check(s) {
+        const t = fillT(T_VS_ABS, s);
         const [L, Rt] = t.split(REL);
         const f = E(L.replace(/\|/g, ""));
         const g = E(Rt.replace(/\|/g, ""));
         const R = solve([t]);
-        void rel;
         return res(writeRegion(R), [
           ...realRoots(minus(f, g)),
           ...realRoots(plus(f, g)),
@@ -2230,7 +2272,7 @@ export const i27: HighLessonSpecs = {
           const prodT2 = `b${s * -c > 0 ? "+" : "-"}${cc === 1 ? "" : cc}a`;
           mid = [
             `해의 두 끝이 모두 $${c}$보다 ${s > 0 ? "크므로" : "작으므로"} 해는 $x${s > 0 ? "\\ge " : "<"}${c}$인 범위에 있고, 그 범위에서 $|${lin}|=${s > 0 ? lin : `-(${lin})`}$이다. 그 범위에서 부등식은 $x^2${s > 0 ? "+" : "-"}a(${lin})+b<0$, 곧 $x^2${s > 0 ? "+" : "-"}ax+${prodT2.replace(/^b/, "(b")})<0$이고, 그 해가 $${al}<x<${be}$이므로 $${al}$, $${be}$는 이차방정식 $x^2${s > 0 ? "+" : "-"}a(${lin})+b=0$의 두 근이다.`,
-            `근과 계수의 관계에서 두 근의 합은 $${al}+${paren(be)}=${al + be}=${s > 0 ? "-a" : "a"}$이므로 $a=${a}$이고, 두 근의 곱은 $${paren(al)}\\times ${paren(be)}=${al * be}=${prodT2}$이므로 $b=${b}$이다.`,
+            `근과 계수의 관계에서 두 근의 합은 $${plusT(al, be)}=${al + be}=${s > 0 ? "-a" : "a"}$이므로 $a=${a}$이고, 두 근의 곱은 $${paren(al)}\\times ${paren(be)}=${al * be}=${prodT2}$이므로 $b=${b}$이다.`,
           ];
         }
         // 되짚음: 두 범위의 이차부등식
@@ -2252,7 +2294,7 @@ export const i27: HighLessonSpecs = {
             ...mid,
             `되짚으면 $x\\ge ${c}$에서 부등식은 $${quad(a, b - a * c)}<0$이다. ${partT(right, single("\\ge", c), `$x\\ge ${c}$`)}`,
             `$x<${c}$에서 부등식은 $${quad(-a, b + a * c)}<0$이다. ${partT(left, single("<", c), `$x<${c}$`)} 두 범위를 합치면 $${al}<x<${be}$이므로 맞다.`,
-            `따라서 $a+b=${a}+${paren(b)}=${a + b}$이다.`,
+            `따라서 $a+b=${plusT(a, b)}=${a + b}$이다.`,
           ],
         };
       },
@@ -2371,7 +2413,7 @@ export const i27: HighLessonSpecs = {
       why: "g(x)<0 인 범위에서도 같은 바꿈이 성립함을 따지는 판단과, 두 이차부등식의 해를 «또는»으로 합치는 판단이 겹친다.",
       concepts: [3],
       pre: [ABS_MEAN, ABS_FORM, FACTOR],
-      prompt: `부등식 $@$를 만족시키는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      prompt: `부등식 $${T_OUTER}$의 해를 구하고, 그 과정을 서술하시오.`,
       args: [
         [[-1, 4], [-4, 1], "\\ge"],
         [[-2, 5], [-3, 0], "\\ge"],
@@ -2430,12 +2472,13 @@ export const i27: HighLessonSpecs = {
         ];
         return {
           branch: `${k > 0 ? "일차식의 기울기가 양수" : "일차식의 기울기가 음수"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
-          slots: [`|${f}|${rs(rel)}${g}`],
+          slots: holes(T_OUTER, `|${f}|${rs(rel)}${g}`),
           answer,
           steps,
         };
       },
-      check([t]) {
+      check(s) {
+        const t = fillT(T_OUTER, s);
         const R = solve([t]);
         const rel = relOfText(t);
         const [L, Rt] = t.split(REL);
@@ -2457,7 +2500,8 @@ export const i27: HighLessonSpecs = {
       key: "gauss-length-letter-reason",
       format: "서술형",
       difficulty: "심화중",
-      title: "[x]에 대한 이차부등식의 해의 길이로 정하는 상수의 범위",
+      title:
+        "한 근이 상수 a 인 [x]의 이차부등식에서 해의 길이로 정하는 a 의 범위",
       ability: "reasoning",
       plan: "[x]=t 로 놓으면 해의 길이는 부등식을 만족시키는 정수 t 의 개수이다. a 가 p 보다 클 때와 작을 때로 나누어 정수 t 가 어디부터 어디까지인지 정하고, 그 개수가 주어진 길이가 되도록 a 의 범위를 구해 두 경우를 합친다.",
       why: "해의 길이를 정수 [x] 의 개수로 바꾸는 판단과, a 와 p 의 크기로 나눈 두 경우마다 끝의 정수에서 등호를 따지는 판단이 겹친다.",
@@ -2561,6 +2605,713 @@ export const i27: HighLessonSpecs = {
           [R[1].lo.v, R[1].hi.v],
           [R[0].lo.v, R[0].hi.v],
           R.flatMap((iv) => [iv.lo.v, iv.hi.v]),
+        );
+      },
+    }),
+
+    /* ── 심화상 ── */
+    spec({
+      key: "nested-abs-band",
+      format: "객관식",
+      difficulty: "심화상",
+      title: "|x^2-a|x||와 상수의 부등식을 만족시키는 정수의 개수",
+      ability: "reasoning",
+      plan: "|x|=t 로 놓으면 t≥0 이고 부등식은 |t^2-at| (rel) b 이다. 이것을 t^2-at-b (rel) 0 과 t^2-at+b (반대 방향) 0 으로 바꾸어 둘 다 만족시키는 t 의 범위를 구하고, t≥0 인 부분의 정수 t 마다 x=±t 로 되돌려 센다(t=0 이면 x=0 하나).",
+      why: "|x|를 한 문자로 보고 절댓값을 두 이차부등식으로 바꾸어 둘 다 만족시키는 범위를 잡는 판단과, 음수인 t 를 버린 뒤 t 하나에 x 가 둘(t=0 이면 하나)씩 대응함을 따져 세는 판단이 겹친다.",
+      concepts: [1, 3],
+      pre: [ABS_MEAN, ABS_FORM, QSOLVE, QDISC],
+      prompt: `부등식 $\\left|x^2-@|x|\\right|@$를 만족시키는 정수 $x$의 개수는?`,
+      args: [
+        [5, 6, "<", 1],
+        [10, 24, "\\le", 3],
+        [4, 5, "<", 2],
+        [13, 30, "<", 0],
+        [6, 16, "\\le", 4],
+      ] as [a: number, b: number, rel: Rel, under: number][],
+      make(a: number, b: number, rel: Rel, under: number) {
+        need(!above(rel), "t 의 범위가 끝없이 넓습니다.");
+        const D1 = a * a + 4 * b;
+        const s1 = Math.round(Math.sqrt(D1));
+        need(s1 * s1 === D1 && (a + s1) % 2 === 0, "근이 정수가 아닙니다.");
+        const [n1, m1] = [(a - s1) / 2, (a + s1) / 2];
+        const up2 = turn(rel);
+        const D2 = a * a - 4 * b;
+        let s2: [number, number] | undefined;
+        if (D2 >= 0) {
+          const r = Math.round(Math.sqrt(D2));
+          need(
+            D2 > 0 && r * r === D2 && (a + r) % 2 === 0,
+            "근이 정수가 아닙니다.",
+          );
+          s2 = [(a - r) / 2, (a + r) / 2];
+        }
+        const upOf = (rr: Rel): Region =>
+          s2 ? monic(s2[0], s2[1], rr) : above(rr) ? [{}] : NONE;
+        const lowR = monic(n1, m1, rel);
+        const upR = upOf(up2);
+        const tZ = (R1: Region, R2: Region) =>
+          ints(meet(meet(R1, R2), single("\\ge", 0)));
+        const cnt = (z: readonly number[]) =>
+          z.length === 0 ? 0 : z[0] === 0 ? 2 * z.length - 1 : 2 * z.length;
+        const say = (z: readonly number[]) =>
+          z.length === 0
+            ? "$0$"
+            : z[0] === 0
+              ? `$1+2\\times ${z.length - 1}=${cnt(z)}$`
+              : `$2\\times ${z.length}=${cnt(z)}$`;
+        const tR = meet(lowR, upR);
+        const pos = meet(tR, single("\\ge", 0));
+        const z = ints(pos);
+        need(z[0] === 0, "t=0 이 해에 들지 않습니다.");
+        const count = cnt(z);
+        const q1 = quad(-a, -b, "t");
+        const q2 = quad(-a, b, "t");
+        const e = inT(rel);
+        const zT = (zs: readonly number[]) =>
+          zs.length
+            ? `정수 $t$를 ${spanT(zs)}로 보아`
+            : "정수 $t$가 없다고 보아";
+        const lens = runs(z).map((g) => g.length);
+        const raw: [number, string][] = [
+          [
+            z.length,
+            `정수 $t$의 개수를 그대로 정수 $x$의 개수로 보아 $${lens.length > 1 ? lens.join("+") : `${z.at(-1)}+1`}=${z.length}$개로 셌다.`,
+          ],
+          [
+            2 * z.length,
+            `$t=0$일 때에도 $x$가 두 개라고 보아 $2\\times ${z.length}=${2 * z.length}$개로 셌다.`,
+          ],
+          [
+            2 * (z.length - 1),
+            `$t=0$일 때의 $x=0$을 빠뜨려 $2\\times ${z.length - 1}=${2 * (z.length - 1)}$개로 셌다.`,
+          ],
+        ];
+        // 정수 t 가 없게 되는 오답은 셈이 없어 보기에 두지 않는다.
+        const add = (v: readonly number[], why: string) => {
+          if (v.length)
+            raw.push([cnt(v), `${why} ${zT(v)} ${say(v)}개로 셌다.`]);
+        };
+        add(
+          tZ(monic(n1, m1, toggle(rel)), upR),
+          `첫째 부등식 $${q1}${rs(rel)}0$의 등호를 거꾸로 따져`,
+        );
+        if (s2)
+          add(
+            tZ(lowR, upOf(toggle(up2))),
+            `둘째 부등식 $${q2}${rs(up2)}0$의 등호를 거꾸로 따져`,
+          );
+        add(
+          tZ(monic(-m1, -n1, rel), upR),
+          `첫째 부등식의 좌변을 $${factor(-m1, -n1, "t")}$로 잘못 인수분해하여`,
+        );
+        if (s2)
+          add(
+            tZ(lowR, [{}]),
+            `둘째 부등식 $${q2}${rs(up2)}0$을 빠뜨리고 첫째 부등식만 풀어`,
+          );
+        add(
+          tZ(lowR, upOf(rel)),
+          `둘째 부등식의 부등호의 방향을 반대로 하여 $${q2}${rs(rel)}0$을 풀어`,
+        );
+        add(
+          tZ(monic(n1, m1, toggle(rel)), upOf(toggle(up2))),
+          "두 부등식의 등호를 모두 거꾸로 따져",
+        );
+        return {
+          branch: `${s2 ? "두 부등식이 모두 범위를 자름" : "한 부등식이 늘 성립"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
+          slots: [`${a}`, `${rs(rel)}${b}`],
+          answer: `$${count}$`,
+          steps: [
+            `$|x|=t$로 놓으면 $t\\ge 0$이고 $x^2=t^2$이므로 주어진 부등식은 $|t^2-${a}t|${rs(rel)}${b}$, 곧 $-${b}${e}t^2-${a}t${e}${b}$이다. 따라서 $${q1}${rs(rel)}0$과 $${q2}${rs(up2)}0$을 둘 다 만족시키는 $t$의 범위를 구한다.`,
+            `$${q1}${rs(rel)}0$에서 $${factor(n1, m1, "t")}${rs(rel)}0$이므로 ${regionT(lowR, "t")}이다.`,
+            s2
+              ? `$${q2}${rs(up2)}0$에서 $${factor(s2[0], s2[1], "t")}${rs(up2)}0$이므로 ${regionT(upR, "t")}이다.`
+              : `이차방정식 $${q2}=0$의 판별식은 $D=(-${a})^2-4\\times ${b}=${D2}<0$이므로 $${q2}>0$이 모든 실수 $t$에서 성립한다. 곧 $${q2}${rs(up2)}0$은 늘 성립한다.`,
+            `두 부등식을 둘 다 만족시키는 범위는 ${regionT(tR, "t")}이고, $t\\ge 0$이므로 ${regionT(pos, "t")}이다. $x$가 정수이면 $t=|x|$도 정수이므로 $t$는 ${runs(z).some((g) => g.length > 2) ? `${spanT(z)}의 정수` : listT(z)}이다.`,
+            `$t=0$이면 $x=0$ 하나이고, $t$가 양의 정수이면 $x=t$, $x=-t$ 두 개이다. 따라서 정수 $x$의 개수는 $1+2\\times ${z.length - 1}=${count}$이다.`,
+          ],
+          wrong: ordered(count, raw, under),
+        };
+      },
+      check([aS, side]) {
+        const rel = relOfText(side);
+        const bS = side.replace(REL, "");
+        need(rel === "<" || rel === "\\le", "부등호가 «작다» 쪽이 아닙니다.");
+        const g = E(`x^2-${aS}x`);
+        const b = n(Number(bS));
+        let c = 0;
+        for (let v = -80; v <= 80; v++) {
+          const y = put(g, "x", n(Math.abs(v)));
+          const [lo, hi] = [sign(minus(y, b)), sign(plus(y, b))];
+          if (rel === "<" ? lo < 0 && hi > 0 : lo <= 0 && hi >= 0) {
+            need(Math.abs(v) < 80, "정수가 끝없이 많습니다.");
+            c++;
+          }
+        }
+        return res(n(c), realRoots(minus(g, b)));
+      },
+    }),
+    spec({
+      key: "abs-sum-equality",
+      format: "객관식",
+      difficulty: "심화상",
+      title:
+        "두 이차식의 절댓값의 합과 두 식에 부호를 붙여 더한 식을 견주는 부등식",
+      ability: "reasoning",
+      plan: "우변이 두 절댓값 안의 식에 부호를 붙여 더한 것임을 알아본다. |A|≥A, |A|≥-A 이므로 좌변은 늘 우변 이상이고, 같아지는 것은 부호를 붙인 두 식이 모두 0 이상일 때뿐이다. 부등호가 ≤ 이면 두 조건을 둘 다 만족시키는 범위를, > 이면 두 조건 가운데 적어도 하나가 깨지는 범위를 구한다.",
+      why: "우변을 두 절댓값 안의 식으로 나타내어 좌변이 늘 우변 이상임을 알아보는 판단과, 등호가 성립할 조건을 두 식의 부호로 바꾸어 «둘 다»와 «적어도 하나»를 가르는 판단이 겹친다.",
+      concepts: [3, 2],
+      pre: [ABS_MEAN, QSOLVE, FACTOR],
+      prompt: `부등식 $${T_SUM_ABS}$의 해는?`,
+      args: [
+        [[-1, 3], [1, 4], 1, -1, "\\le"],
+        [[-3, 2], [-2, 4], 1, -1, ">"],
+        [[-2, 2], [-1, 3], 1, 1, "\\le"],
+        [[-1, 2], [0, 4], -1, -1, "\\le"],
+        [[0, 3], [1, 4], -1, 1, ">"],
+      ] as [
+        f: [number, number],
+        g: [number, number],
+        sf: number,
+        sg: number,
+        rel: Rel,
+      ][],
+      make(
+        [p1, p2]: [number, number],
+        [q1, q2]: [number, number],
+        sf: number,
+        sg: number,
+        rel: Rel,
+      ) {
+        need(rel === "\\le" || rel === ">", "부등호는 ≤ 나 > 이다.");
+        const fT = quad(-(p1 + p2), p1 * p2);
+        const gT = quad(-(q1 + q2), q1 * q2);
+        const c = [
+          sf + sg,
+          -sf * (p1 + p2) - sg * (q1 + q2),
+          sf * p1 * p2 + sg * q1 * q2,
+        ];
+        const rhs = c[0] === 0 ? expr([c[1], c[2]]) : expr(c);
+        const hold = rel === "\\le";
+        // 등호가 성립하는 조건: sf·f ≥ 0, sg·g ≥ 0. > 이면 그 부정.
+        const relOf = (s: number, h: boolean): Rel =>
+          h ? (s > 0 ? "\\ge" : "\\le") : s > 0 ? "<" : ">";
+        const [rf, rg] = [relOf(sf, hold), relOf(sg, hold)];
+        const Af = monic(p1, p2, rf);
+        const Bg = monic(q1, q2, rg);
+        const R = hold ? meet(Af, Bg) : join(Af, Bg);
+        const answer = regionT(R);
+        need(
+          answer !== regionT(Af) && answer !== regionT(Bg),
+          "한 조건만으로 답이 정해집니다.",
+        );
+        const term = (s: number, t: string) => (s > 0 ? `(${t})` : `-(${t})`);
+        const splitT = `${term(sf, fT)}${sg > 0 ? "+" : ""}${term(sg, gT)}`;
+        const lowT = (s: number, t: string) => (s > 0 ? t : `-(${t})`);
+        const condT = (s: number, t: string) =>
+          `${t}${s > 0 ? "\\ge " : "\\le "}0`;
+        const cF = `${fT}${rs(rf)}0`;
+        const cG = `${gT}${rs(rg)}0`;
+        const both = (r1: Rel, r2: Rel, h: boolean) =>
+          h
+            ? meet(monic(p1, p2, r1), monic(q1, q2, r2))
+            : join(monic(p1, p2, r1), monic(q1, q2, r2));
+        const list: [string, string][] = [
+          [
+            regionT(hold ? join(Af, Bg) : meet(Af, Bg)),
+            hold
+              ? `두 조건 가운데 하나만 만족시켜도 등호가 성립한다고 보아 $${cF}$ 또는 $${cG}$인 범위를 답으로 썼다.`
+              : `두 조건이 모두 깨져야 한다고 보아 $${cF}$이고 $${cG}$인 범위만 답으로 썼다.`,
+          ],
+          [
+            regionT(Af),
+            `$${cG}$인 조건을 빠뜨리고 $${cF}$의 해만 답으로 썼다.`,
+          ],
+          [
+            regionT(Bg),
+            `$${cF}$인 조건을 빠뜨리고 $${cG}$의 해만 답으로 썼다.`,
+          ],
+          [
+            regionT(both(toggle(rf), toggle(rg), hold)),
+            `두 조건의 등호를 거꾸로 따져 $${fT}${rs(toggle(rf))}0$, $${gT}${rs(toggle(rg))}0$으로 풀었다.`,
+          ],
+          [
+            regionT(both(turn(rf), turn(rg), hold)),
+            `등호가 성립할 조건의 부등호의 방향을 반대로 보아 $${fT}${rs(turn(rf))}0$, $${gT}${rs(turn(rg))}0$으로 풀었다.`,
+          ],
+          hold
+            ? [
+                "해는 없다",
+                "좌변이 늘 우변 이상이므로 해가 없다고 보아 등호가 성립하는 경우를 빠뜨렸다.",
+              ]
+            : [
+                "모든 실수",
+                "좌변이 늘 우변 이상이므로 늘 성립한다고 보아 등호가 성립하는 경우를 빠뜨렸다.",
+              ],
+        ];
+        return {
+          branch: `${hold ? "등호가 성립하는 범위" : "등호가 성립하지 않는 범위"}, ${sf === sg ? "우변이 이차식" : "우변이 일차식"}`,
+          slots: holes(T_SUM_ABS, `|${fT}|+|${gT}|${rs(rel)}${rhs}`),
+          answer,
+          steps: [
+            `우변은 $${rhs}=${splitT}$이다.`,
+            `모든 실수 $x$에서 $|${fT}|\\ge ${lowT(sf, fT)}$, $|${gT}|\\ge ${lowT(sg, gT)}$이므로 두 식을 변끼리 더하면 좌변은 늘 우변 이상이다. 등호는 $${condT(sf, fT)}$이고 $${condT(sg, gT)}$일 때만 성립한다.`,
+            hold
+              ? `따라서 주어진 부등식은 좌변과 우변이 같을 때만 성립하므로, $${cF}$이고 $${cG}$인 범위를 구한다.`
+              : `따라서 주어진 부등식은 좌변과 우변이 같지 않을 때 성립하므로, $${cF}$ 또는 $${cG}$인 범위를 구한다.`,
+            `$${cF}$에서 $${factor(p1, p2)}${rs(rf)}0$이므로 ${regionT(Af)}이고, $${cG}$에서 $${factor(q1, q2)}${rs(rg)}0$이므로 ${regionT(Bg)}이다.`,
+            hold
+              ? `두 범위를 둘 다 만족시키는 범위는 ${answer}이다.`
+              : `두 범위를 합치면 ${answer}이다.`,
+          ],
+          wrong: texts(answer, list),
+        };
+      },
+      check(s) {
+        const t = fillT(T_SUM_ABS, s);
+        const m = /^\|([^|]+)\|\+\|([^|]+)\|/.exec(t);
+        need(!!m, "절댓값 둘의 합이 아닙니다.");
+        const R = solve([t]);
+        return res(writeRegion(R), realRoots(E(m![1])), realRoots(E(m![2])));
+      },
+    }),
+    spec({
+      key: "graph-abs-plus-f-sum",
+      format: "단답형",
+      difficulty: "심화상",
+      title:
+        "그래프로 정한 f(x)에 대하여 |f(x)|와 f(x)의 합이나 차가 일차식 이하인 정수의 합",
+      ability: "reasoning",
+      plan: "그림의 두 x절편과 y절편으로 f(x)를 정한다. |f(x)|+f(x)(또는 |f(x)|-f(x))는 f(x)(또는 -f(x))가 음수인 범위에서 0 이고 0 이상인 범위에서 그 식의 2배이므로, 두 범위로 나누어 한쪽은 일차부등식, 다른 쪽은 이차부등식을 풀고 각 범위와 겹치는 부분을 합친 뒤 정수를 더한다.",
+      why: "그래프에서 f(x)를 정하는 판단과, f(x)의 부호로 나눈 두 범위에서 좌변이 0 이 되는 쪽과 2배가 되는 쪽을 가려 서로 다른 부등식을 풀고 범위와 겹치는 판단이 겹친다.",
+      concepts: [5, 2],
+      pre: [X_CUT, ABS_SPLIT, QSOLVE],
+      figure: { only: "그래프가 x축과 만나는 두 점의 x좌표와 y절편" },
+      prompt: [
+        `이차함수 $y=f(x)$의 그래프가 그림과 같이 $x$축과 두 점에서 만날 때, 부등식 $|f(x)|+f(x)\\le @$를 만족시키는 모든 정수 $x$의 합을 구하시오.`,
+        `이차함수 $y=f(x)$의 그래프가 그림과 같이 $x$축과 두 점에서 만날 때, 부등식 $|f(x)|-f(x)\\le @$를 만족시키는 모든 정수 $x$의 합을 구하시오.`,
+      ],
+      args: [
+        [1, -1, 5, 4, -10],
+        [1, -3, 4, 6, 0],
+        [1, -6, -1, -6, -30],
+        [-1, -2, 3, -6, 4],
+        [-1, -2, 5, 6, -6],
+      ] as [a: number, p: number, r: number, m: number, k: number][],
+      make(a: number, p: number, r: number, m: number, k: number) {
+        need(Math.abs(a) === 1 && p * r !== 0, "그래프의 수가 맞지 않습니다.");
+        const up = a > 0;
+        const c0 = a * p * r;
+        const fE = expr([a, -a * (p + r), c0]);
+        const fF = prodT(a, p, r);
+        const gT = expr([m, k]);
+        // F = ±f 는 아래로 볼록하고 두 근이 p, r 이다.
+        const neg = monic(p, r, "<");
+        const pos = monic(p, r, "\\ge");
+        const G = single(m > 0 ? "\\ge" : "\\le", F(-k, m));
+        const part1 = meet(neg, G);
+        // 2F - g = 2x^2 - (2(p+r)+m)x + 2pr - k
+        const [B2, C2] = [-(2 * (p + r) + m), 2 * p * r - k];
+        const D = B2 * B2 - 8 * C2;
+        const sd = Math.round(Math.sqrt(Math.max(D, 0)));
+        need(
+          D > 0 && sd * sd === D && (-B2 - sd) % 4 === 0,
+          "근이 정수가 아닙니다.",
+        );
+        const [u, v] = [(-B2 - sd) / 4, (-B2 + sd) / 4];
+        const H = monic(u, v, "\\le");
+        const part2 = meet(pos, H);
+        const R = join(part1, part2);
+        const z = ints(R);
+        need(
+          z.length >= 3 && ints(part1).length > 0 && ints(part2).length > 0,
+          "두 범위에 모두 정수가 들지 않습니다.",
+        );
+        const total = z.reduce((t, x) => t + x, 0);
+        const hE = expr([2, B2, C2]);
+        // 좌변이 0 이 되는 쪽과 2배가 되는 쪽
+        const [zeroT, twiceT] = up
+          ? ["f(x)<0", "f(x)\\ge 0"]
+          : ["f(x)>0", "f(x)\\le 0"];
+        return {
+          branch: `${up ? "아래로 볼록 · 합" : "위로 볼록 · 차"}, ${p < 0 && r < 0 ? "두 근이 음수" : "두 근의 부호가 다름"}`,
+          form: up ? 0 : 1,
+          slots: [gT],
+          answer: `$${total}$`,
+          figure: plotX({
+            curves: [{ c: through(a, p, r), name: "y=f(x)" }],
+            x: [p, r],
+            y: [c0],
+          }),
+          steps: [
+            `그림에서 $f(x)=a${facX(p)}${facX(r)}$로 놓으면 $f(0)=a\\times ${paren(-p)}\\times ${paren(-r)}=${c0}$이므로 $a=${a}$이고, $f(x)=${fF}=${fE}$이다.`,
+            `$${zeroT}$, 곧 ${regionT(neg)}일 때 $|f(x)|=${up ? "-f(x)" : "f(x)"}$이므로 좌변은 $0$이고, 부등식은 $0\\le ${gT}$, 곧 ${regionT(G)}이다. 이 가운데 ${regionT(neg)}인 부분은 ${regionT(part1)}이다.`,
+            `$${twiceT}$, 곧 ${regionT(pos)}일 때 $|f(x)|=${up ? "f(x)" : "-f(x)"}$이므로 부등식은 $${up ? "2f(x)" : "-2f(x)"}\\le ${gT}$, 곧 $${up ? "2" : "-2"}(${fE})\\le ${gT}$이다. 정리하면 $${hE}\\le 0$이고, 양변을 $2$로 나누면 $${factor(u, v)}\\le 0$이므로 ${regionT(H)}이다. 이 가운데 ${regionT(pos)}인 부분은 ${regionT(part2)}이다.`,
+            `두 경우를 합치면 ${regionT(R)}이고, 이 범위의 정수는 ${spanT(z)}이므로 그 합은 $${sumT(z)}$이다.`,
+          ],
+        };
+      },
+      check([gS], form, _choices, g) {
+        const [p, r] = g.x;
+        const f = parabolaOf(p, r, only(g.y));
+        const ft = write(f);
+        const R = solve([`|${ft}|${form === 0 ? "+" : "-"}(${ft})\\le ${gS}`]);
+        const z = integers(R);
+        need(z.length > 0 && z.length < 60, "정수인 해가 끝없이 많습니다.");
+        const two = times(n(2), f);
+        const h = minus(form === 0 ? two : minus(n(0), two), E(gS));
+        return withGraph(
+          res(n(z.reduce((t, x) => t + x, 0)), realRoots(E(gS)), realRoots(h)),
+          { curves: [{ f, name: "y=f(x)" }], x: g.x, y: g.y },
+        );
+      },
+    }),
+    spec({
+      key: "gauss-window-letter",
+      format: "단답형",
+      difficulty: "심화상",
+      title: "[x]에 대한 이차부등식의 두 근이 함께 움직일 때 해로 정하는 상수",
+      ability: "reasoning",
+      plan: "[x]=t 로 놓고 좌변을 (t-a)(t-a-k) 로 인수분해한다. 부등식을 만족시키는 정수 t 는 a 가 정수일 때와 아닐 때 개수가 다르므로, 주어진 해에서 정수 t 의 개수를 읽어 a 가 정수인지 가리고 가장 작은 정수 t 로 a 의 값이나 범위를 정한다.",
+      why: "문자가 든 좌변을 두 근이 a, a+k 인 꼴로 인수분해하는 판단과, a 가 정수인지 아닌지에 따라 정수 t 의 개수가 달라지는 것을 가려 a 의 값이나 범위를 정하는 판단이 겹친다.",
+      concepts: [6, 4],
+      pre: [QSOLVE, FACTOR],
+      prompt: `실수 $x$에 대하여 $[x]$는 $x$보다 크지 않은 최대의 정수이다. 부등식 $[x]^2-(2a+@)[x]+a^2+@a@0$의 해가 $@$일 때, 실수 $a$의 값 또는 값의 범위를 구하시오.`,
+      args: [
+        [3, "<", 2, 5],
+        [3, "\\le", -1, 3],
+        [2, "\\le", 0, 2],
+        [4, "<", 1, 4],
+        [2, "<", -3, -1],
+      ] as [k: number, rel: Rel, m: number, M: number][],
+      make(k: number, rel: Rel, m: number, M: number) {
+        const lt = strict(rel);
+        const L = M - m;
+        // 정수인 a: < 이면 k-1 개, ≤ 이면 k+1 개 · 정수가 아닌 a: k 개
+        const whole = L !== k;
+        need(
+          L === k || L === (lt ? k - 1 : k + 1),
+          "정수 t 의 개수가 맞지 않습니다.",
+        );
+        const a0 = lt ? m - 1 : m;
+        const R: Region = whole
+          ? [{ lo: end(a0, true), hi: end(a0, true) }]
+          : [{ lo: end(m - 1, false), hi: end(m, false) }];
+        const answer = regionT(R, "a");
+        const zs: number[] = [];
+        for (let v = m; v < M; v++) zs.push(v);
+        const tR = lt ? `$a<t<a+${k}$` : `$a\\le t\\le a+${k}$`;
+        const intCount = lt ? k - 1 : k + 1;
+        const intT = lt
+          ? k === 2
+            ? "$a+1$ 하나"
+            : `$a+1$부터 $a+${k - 1}$까지 $${k - 1}$개`
+          : `$a$부터 $a+${k}$까지 $${k + 1}$개`;
+        return {
+          branch: whole ? "a 가 정수" : "a 가 정수가 아님",
+          slots: [`${k}`, `${k}`, rs(rel), `${m}\\le x<${M}`],
+          answer,
+          steps: [
+            `$[x]=t$로 놓으면 $t$는 정수이다. $t^2-(2a+${k})t+a^2+${k}a=t^2-\\{a+(a+${k})\\}t+a(a+${k})=(t-a)(t-a-${k})$이므로 부등식은 $(t-a)(t-a-${k})${rs(rel)}0$이고, $a<a+${k}$이므로 ${tR}이다.`,
+            `해가 $${m}\\le x<${M}$이므로 부등식을 만족시키는 정수 $t$는 ${listT(zs)}로 $${L}$개이다.`,
+            `$a$가 정수이면 ${tR}인 정수 $t$는 ${intT}이고, $a$가 정수가 아니면 $[a]+1$부터 $[a]+${k}$까지 $${k}$개이다.`,
+            whole
+              ? `정수 $t$가 $${intCount}$개이므로 $a$는 정수이고, 가장 작은 정수 $t$는 ${lt ? `$a+1$이므로 $a+1=${m}$, 곧 $a=${a0}$` : `$a$이므로 $a=${a0}$`}이다.`
+              : `정수 $t$가 $${k}$개이므로 $a$는 정수가 아니고, 가장 작은 정수 $t$가 $[a]+1=${m}$이므로 $[a]=${m - 1}$이다. $a$는 정수가 아니므로 $${m - 1}<a<${m}$이다.`,
+            `따라서 구하는 것은 ${answer}이다.`,
+          ],
+        };
+      },
+      check([k1, k2, relS, given]) {
+        need(k1 === k2, "두 계수의 수가 맞지 않습니다.");
+        const k = Number(k1);
+        const lt = relS.trim() === "<";
+        const G = solve([given]);
+        const zs: number[] = [];
+        for (let v = -40; v <= 40; v++) if (inRegion(G, v)) zs.push(v);
+        need(
+          zs.length > 0 && writeRegion(gaussFound(G)) === writeRegion(G),
+          "주어진 해가 [x]의 해의 꼴이 아닙니다.",
+        );
+        const want = zs.join(",");
+        const good: number[] = [];
+        for (let i = -200; i <= 200; i++) {
+          const a = i / 4;
+          const got: number[] = [];
+          for (let t = -60; t <= 60; t++) {
+            const v = (t - a) * (t - a - k);
+            if (lt ? v < 0 : v <= 0) got.push(t);
+          }
+          if (got.join(",") === want) good.push(i);
+        }
+        need(
+          good.length > 0 && good.at(-1)! - good[0] === good.length - 1,
+          "a 의 범위가 이어지지 않습니다.",
+        );
+        const mod = (i: number) => ((i % 4) + 4) % 4;
+        const [g0, g1] = [good[0], good.at(-1)!];
+        need(
+          mod(g0) <= 1 && (mod(g1) === 0 || mod(g1) === 3),
+          "a 의 끝이 정수가 아닙니다.",
+        );
+        const lo =
+          mod(g0) === 0
+            ? { v: n(g0 / 4), in: true }
+            : { v: n((g0 - 1) / 4), in: false };
+        const hi =
+          mod(g1) === 0
+            ? { v: n(g1 / 4), in: true }
+            : { v: n((g1 + 1) / 4), in: false };
+        return res(writeRegion([{ lo, hi }], "a"), [n(zs[0]), n(zs.at(-1)!)]);
+      },
+    }),
+    spec({
+      key: "abs-letter-param-count-reason",
+      format: "서술형",
+      difficulty: "심화상",
+      title: "|x|에 대한 이차부등식의 정수인 해의 개수로 정하는 상수의 범위",
+      ability: "reasoning",
+      plan: "|x|=t 로 놓으면 정수 x 마다 t 는 0 이상의 정수이고, t=0 이면 x 는 하나, t>0 이면 둘이다. a>p, a=p, 0≤a<p, a<0 으로 나누어 부등식을 만족시키는 정수 t 를 정하고, 정수 x 의 개수가 주어진 수가 되는 a 의 범위를 경우마다 구해 합친다.",
+      why: "t 하나에 x 가 둘(t=0 이면 하나)씩 대응해 개수의 홀짝이 갈리는 판단과, a 와 p 의 크기 · a 의 부호로 나눈 경우마다 끝의 정수에서 등호를 따지는 판단이 겹친다.",
+      concepts: [1, 4],
+      pre: [ABS_MEAN, QSOLVE, FACTOR],
+      prompt: `부등식 $(|x|-@)(|x|-a)<0$을 만족시키는 정수 $x$의 개수가 $@$일 때, 상수 $a$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      args: [
+        [3, 4],
+        [5, 6],
+        [2, 4],
+        [3, 5],
+        [4, 2],
+      ] as [p: number, N: number][],
+      make(p: number, N: number) {
+        need(p >= 2 && N >= 2, "수가 너무 작습니다.");
+        const even = N % 2 === 0;
+        const k = N / 2;
+        const upR: Region = even
+          ? [{ lo: end(p + k, false), hi: end(p + k + 1, true) }]
+          : NONE;
+        const midOk = even && k <= p - 1;
+        const midR: Region = midOk
+          ? [{ lo: end(p - k - 1, true), hi: end(p - k, false) }]
+          : NONE;
+        const negOk = N === 2 * p - 1;
+        const negR: Region = negOk ? single("<", 0) : NONE;
+        const R = join(join(negR, midR), upR);
+        need(R.length > 0, "알맞은 a 가 없습니다.");
+        const answer = regionT(R, "a");
+        const tsT = (lo: number, hi: number) =>
+          lo === hi
+            ? `$t=${lo}$ 하나`
+            : `$${lo}$부터 $${hi}$까지 $${hi - lo + 1}$개`;
+        const steps: (string | Marked)[] = [
+          [
+            `$|x|=t$로 놓으면 $t\\ge 0$이고 부등식은 $(t-${p})(t-a)<0$이다. 정수 $x$에 대하여 $t=0$이면 $x=0$ 하나, $t$가 양의 정수이면 $x=\\pm t$ 둘이므로, 해인 양의 정수 $t$가 $n$개이면 정수 $x$는 $t=0$이 해에 들 때 $2n+1$개, 아니면 $2n$개이고 이것이 $${N}$이다.`,
+            `$|x|=t$로 놓았으나 $t$ 하나에 정수 $x$가 둘($t=0$이면 하나)씩 대응함을 밝히지 못했다.`,
+            `정수 $x$를 차례로 넣어 보며 $x$와 $-x$가 함께 해가 되는 것을 써서 세어도 된다.`,
+            `$t=0$일 때에도 정수 $x$가 두 개라고 보았다.`,
+          ],
+          [
+            even
+              ? `$a>${p}$이면 $${p}<t<a$이고 $t=0$은 들지 않으므로 정수 $x$의 개수는 정수 $t$의 개수의 $2$배이다. $${N}=2\\times ${k}$이므로 정수 $t$는 ${tsT(p + 1, p + k)}이어야 하고, $t=${p + k}$는 $t<a$를 만족시키고 $t=${p + k + 1}$은 만족시키지 않아야 하므로 $${p + k}<a\\le ${p + k + 1}$이다.`
+              : `$a>${p}$이면 $${p}<t<a$이고 $t=0$은 들지 않으므로 정수 $x$의 개수는 짝수이다. $${N}$은 홀수이므로 이 경우에는 알맞은 $a$가 없다.`,
+            even
+              ? `$a>${p}$일 때 정수 $t$의 범위는 구했으나 $a$의 범위를 바르게 정하지 못했다.`
+              : `$a>${p}$일 때 $${p}<t<a$는 구했으나 정수 $x$의 개수가 짝수임을 밝히지 못했다.`,
+            `$a$에 값을 넣어 보며 정수 $x$가 $${N}$개가 되는 $a$를 찾아도 된다.`,
+            even
+              ? `$a=${p + k + 1}$이면 $t=${p + k + 1}$이 해에 든다고 보아 $${p + k}<a<${p + k + 1}$로 썼다.`
+              : `정수 $x$의 개수를 $2n+1$로 보아 $a>${p}$인 범위에서도 $a$를 찾았다.`,
+          ],
+          [
+            `$a=${p}$이면 $(t-${p})^2<0$이 되어 해가 없다. $0\\le a<${p}$이면 $a<t<${p}$이고 $t=0$은 들지 않으므로 정수 $x$의 개수는 짝수이다. ${
+              midOk
+                ? `정수 $t$는 ${tsT(p - k, p - 1)}이어야 하고, $t=${p - k}$는 $a<t$를 만족시키고 $t=${p - k - 1}$은 만족시키지 않아야 하므로 $${p - k - 1}\\le a<${p - k}$이다.`
+                : even
+                  ? `이때 정수 $t$는 많아야 ${tsT(1, p - 1)}이므로 정수 $x$는 많아야 $${2 * (p - 1)}$개이어서 $${N}$이 될 수 없다.`
+                  : `$${N}$은 홀수이므로 이 경우에는 알맞은 $a$가 없다.`
+            } $a<0$이면 $a<t<${p}$를 만족시키는 $0$ 이상의 정수 $t$는 $0$부터 $${p - 1}$까지이므로 정수 $x$의 개수는 $1+2\\times ${p - 1}=${2 * p - 1}$로 늘 같다. ${negOk ? `이것이 $${N}$이므로 $a<0$인 $a$는 모두 알맞다.` : `이것은 $${N}$이 아니므로 이 경우에는 알맞은 $a$가 없다.`}`,
+            `$a\\le ${p}$일 때 경우를 나누었으나 $t=0$이 해에 드는 $a<0$인 경우나 끝의 등호를 바르게 정하지 못했다.`,
+            `$0\\le a<${p}$인 경우와 $a<0$인 경우를 수직선 위에서 $t$의 범위를 움직여 보며 따져도 된다.`,
+            midOk
+              ? `$a=${p - k - 1}$이면 $t=${p - k - 1}$이 해에 든다고 보아 $${p - k - 1}<a<${p - k}$로 썼다.`
+              : `$t=0$에서도 $x$가 두 개라고 보아 $a<0$일 때 정수 $x$를 $2\\times ${p}=${2 * p}$개로 세었다.`,
+          ],
+          [
+            R.length > 1
+              ? `두 경우의 범위를 합치면 ${answer}이다.`
+              : `알맞은 경우는 하나뿐이므로 구하는 범위는 ${answer}이다.`,
+            `경우마다 $a$의 범위는 구했으나 합친 범위를 바르게 쓰지 못했다.`,
+            `수직선 위에 경우마다의 범위를 함께 나타내어 읽어도 된다.`,
+            R.length > 1
+              ? `한 경우의 범위 ${regionT(upR, "a")}만 답으로 썼다.`
+              : negOk
+                ? `$a<0$에 $a=0$도 넣어 $a\\le 0$으로 썼다.`
+                : `$a=${p + k}$도 넣어 $${p + k}\\le a\\le ${p + k + 1}$로 썼다.`,
+          ],
+          `따라서 구하는 범위는 ${answer}이다.`,
+        ];
+        return {
+          branch: `${negOk ? "개수가 홀수" : "개수가 짝수"}, ${R.length > 1 ? "두 경우가 됨" : "한 경우만 됨"}`,
+          slots: [`${p}`, `${N}`],
+          answer,
+          steps,
+        };
+      },
+      check([pS, NS]) {
+        const p = Number(pS);
+        const N = Number(NS);
+        const good: number[] = [];
+        for (let i = -160; i <= 160; i++) {
+          const a = i / 4;
+          let c = 0;
+          for (let x = -80; x <= 80; x++)
+            if ((Math.abs(x) - p) * (Math.abs(x) - a) < 0) c++;
+          if (c === N) good.push(i);
+        }
+        need(good.length > 0, "알맞은 a 가 없습니다.");
+        const mod = (i: number) => ((i % 4) + 4) % 4;
+        const parts: number[][] = [];
+        for (const i of good)
+          if (parts.length && parts.at(-1)!.at(-1)! + 1 === i)
+            parts.at(-1)!.push(i);
+          else parts.push([i]);
+        const R = parts.map((g) => {
+          const [g0, g1] = [g[0], g.at(-1)!];
+          return {
+            ...(g0 !== -160 && {
+              lo:
+                mod(g0) === 0
+                  ? { v: n(g0 / 4), in: true }
+                  : { v: n((g0 - 1) / 4), in: false },
+            }),
+            hi:
+              mod(g1) === 0
+                ? { v: n(g1 / 4), in: true }
+                : { v: n((g1 + 1) / 4), in: false },
+          };
+        });
+        const endsIn = (rs2: typeof R) =>
+          rs2.flatMap((iv) => [...(iv.lo ? [iv.lo.v] : []), iv.hi.v]);
+        const upper = R.filter((iv) => !!iv.lo && size(iv.lo.v) >= p);
+        const lower = R.filter((iv) => !iv.lo || size(iv.lo.v) < p);
+        return res(
+          writeRegion(R, "a"),
+          [n(N)],
+          upper.length ? endsIn(upper) : [n(p)],
+          lower.length ? endsIn(lower) : [n(p)],
+          endsIn(R),
+        );
+      },
+    }),
+    spec({
+      key: "abs-vs-linear-coefficients-reason",
+      format: "서술형",
+      difficulty: "심화상",
+      title: "해가 주어진 |x^2-a|와 bx 의 부등식의 계수",
+      ability: "reasoning",
+      plan: "|x^2-a|≥0 이므로 해에서 bx 가 0 이상이어야 함을 써서 b 의 부호를 정하고, 부등식을 x^2-bx-a 와 x^2+bx-a 의 두 이차부등식으로 바꾼다. a>0 이면 해의 두 끝이 서로 다른 이차방정식의 근이고, a<0 이면 |x^2-a|=x^2-a 라 두 끝이 한 이차방정식의 두 근이다. 경우마다 a, b 를 구하고 되짚어 둘 다 알맞음을 보인다.",
+      why: "해의 부호로 b 의 부호를 정하는 판단과, a 의 부호로 나눈 두 경우에서 해의 두 끝이 각각 어느 이차방정식의 근인지 가리는 판단이 겹친다.",
+      concepts: [4, 3],
+      pre: [ABS_FORM, QSOLVE, FACTOR],
+      prompt: `부등식 $|x^2-a|@bx$의 해가 $@$일 때, 두 상수 $a$, $b$의 값을 모두 구하고, 그 과정을 서술하시오.`,
+      args: [
+        [1, 4, "<"],
+        [2, 5, "\\le"],
+        [-6, -2, "<"],
+        [3, 4, "<"],
+        [-5, -1, "\\le"],
+      ] as [al: number, be: number, rel: Rel][],
+      make(al: number, be: number, rel: Rel) {
+        need(al * be > 0 && al < be, "해의 두 끝의 부호가 다릅니다.");
+        const posS = al > 0;
+        const lt = strict(rel);
+        const [a1, b1] = [al * be, posS ? be - al : al - be];
+        const [a2, b2] = [-al * be, al + be];
+        const answer = `$a=${a1}$, $b=${b1}$ 또는 $a=${a2}$, $b=${b2}$`;
+        const given = lt ? `${al}<x<${be}` : `${al}\\le x\\le ${be}`;
+        const ri = inT(rel);
+        const ro = rs(turn(rel));
+        const [e1, e2] = posS ? [be, al] : [al, be];
+        const cb = (v: number) =>
+          v === 1 ? "+b" : v === -1 ? "-b" : v > 0 ? `+${v}b` : `${v}b`;
+        // 되짚음: a1, b1 일 때 x^2-b1x-a1 의 근은 e1, -e2, x^2+b1x-a1 의 근은 e2, -e1
+        const r1 = monic(Math.min(e1, -e2), Math.max(e1, -e2), rel);
+        const r2 = monic(Math.min(e2, -e1), Math.max(e2, -e1), turn(rel));
+        const G = lt
+          ? meet(single(">", al), single("<", be))
+          : meet(single("\\ge", al), single("\\le", be));
+        need(
+          regionT(meet(r1, r2)) === regionT(G),
+          "되짚은 해가 맞지 않습니다.",
+        );
+        const sgnT = posS ? "양수" : "음수";
+        const steps: (string | Marked)[] = [
+          [
+            `$|x^2-a|\\ge 0$이므로 해에서 $bx${lt ? ">" : "\\ge "}0$이고, 해 $${given}$의 $x$는 모두 ${sgnT}이므로 $b${posS ? ">" : "<"}0$이다${lt ? "" : `($b=0$이면 해가 구간이 아니다)`}. 또 부등식은 $x^2-bx-a${ri}0$과 $x^2+bx-a${ro}0$을 둘 다 만족시키는 것과 같다.`,
+            `$x^2-bx-a${ri}0$과 $x^2+bx-a${ro}0$으로 바꾸었으나 $b$의 부호를 밝히지 못했다.`,
+            `$x^2-a\\ge 0$인 범위와 $x^2-a<0$인 범위로 나누어 풀어도 된다.`,
+            `$|x^2-a|${rs(rel)}bx$를 $x^2-a${rs(rel)}bx$로만 풀어 $a<0$인 경우만 구했다.`,
+          ],
+          [
+            `$a>0$이면 두 방정식 $x^2\\mp bx-a=0$의 근은 양수 · 음수 하나씩이고 서로 부호만 달라, 해는 두 방정식의 ${sgnT}인 근 사이이다. 곧 $x=${e1}$은 $x^2-bx-a=0$의, $x=${e2}$는 $x^2+bx-a=0$의 근이므로 $${e1 * e1}${cb(-e1)}-a=0$, $${e2 * e2}${cb(e2)}-a=0$이고, 빼면 $${e1 * e1 - e2 * e2}${cb(-(e1 + e2))}=0$이므로 $b=${b1}$, $a=${a1}$이다.`,
+            `$a>0$인 경우로 나누었으나 해의 두 끝이 각각 어느 방정식의 근인지 가리지 못했다.`,
+            `$a>0$일 때 해의 두 끝을 $x^2-a=bx$, $x^2-a=-bx$에 넣어 연립해도 된다.`,
+            `두 끝 $${al}$, $${be}$를 모두 $x^2-bx-a=0$의 근으로 보아 $a>0$인 경우에서 $a=${a2}$, $b=${b2}$를 얻었다.`,
+          ],
+          [
+            `$a<0$이면 $|x^2-a|=x^2-a$이므로 $${al}$, $${be}$는 $x^2-bx-a=0$의 두 근이고, $b=${plusT(al, be)}=${b2}$, $-a=${paren(al)}\\times ${paren(be)}=${al * be}$에서 $a=${a2}$이다. $a=0$이면 해의 한 끝이 $0$이어서 맞지 않는다.`,
+            `$a<0$인 경우로 나누었으나 근과 계수의 관계로 $a$, $b$를 바르게 구하지 못했다.`,
+            `$a<0$일 때 해의 두 끝을 $x^2-bx-a=0$에 넣어 연립해도 된다.`,
+            `$a\\le 0$인 경우를 따지지 않아 $a=${a1}$, $b=${b1}$만 구했다.`,
+          ],
+          [
+            `되짚으면 $a=${a1}$, $b=${b1}$일 때 ${regionT(r1)}와 ${regionT(r2)}를 둘 다 만족시키는 범위가 $${given}$이고, $a=${a2}$, $b=${b2}$일 때 부등식은 $${factor(al, be)}${rs(rel)}0$이므로 두 쌍 모두 알맞다.`,
+            `두 쌍을 구했으나 구한 값으로 해가 주어진 범위가 되는지 확인하지 못했다.`,
+            `구한 값을 넣어 해의 두 끝과 그 사이의 값 하나에서 부등식을 확인해도 된다.`,
+            `$a=${a1}$, $b=${b1}$일 때 $${quad(-b1, -a1)}${rs(rel)}0$의 해 ${regionT(r1)}만 보고 이 쌍을 버렸다.`,
+          ],
+          `따라서 ${answer}이다.`,
+        ];
+        return {
+          branch: `${posS ? "해가 양수" : "해가 음수"}, ${lt ? "등호 없음" : "등호 있음"}`,
+          slots: [rs(rel), given],
+          answer,
+          steps,
+        };
+      },
+      check([relS, given]) {
+        const rel = relS.trim() as Rel;
+        const G = solve([given]);
+        need(
+          G.length === 1 && !!G[0].lo && !!G[0].hi,
+          "주어진 해가 한 구간이 아닙니다.",
+        );
+        const [al, be] = [G[0].lo!.v, G[0].hi!.v];
+        const cands: [Sum, Sum][] = [
+          [times(al, be), minus(be, al)],
+          [times(al, be), minus(al, be)],
+          [minus(n(0), times(al, be)), plus(al, be)],
+        ];
+        const fit = cands.filter(([a, b]) => {
+          try {
+            return (
+              writeRegion(solve([`|x^2-a|${rs(rel)}bx`], { a, b })) ===
+              writeRegion(G)
+            );
+          } catch {
+            return false;
+          }
+        });
+        need(fit.length === 2, "알맞은 계수의 쌍이 둘이 아닙니다.");
+        const [[A1, B1], [A2, B2]] = [...fit].sort(
+          (u, w) => size(w[0]) - size(u[0]),
+        );
+        return res(
+          `$a=${write(A1)}$, $b=${write(B1)}$ 또는 $a=${write(A2)}$, $b=${write(B2)}$`,
+          [al, be],
+          [A1, B1],
+          [A2, B2],
+          [A1, B1, A2, B2],
         );
       },
     }),
@@ -2699,7 +3450,22 @@ function gaussFound(tR: Found): Found {
   }));
 }
 
-void ordered;
-void sumOf;
-void squareT;
+/** 정수의 목록을 이어지는 묶음마다 «$0$부터 $5$까지» 로 */
+function spanT(z: readonly number[]): string {
+  return runs(z)
+    .map((g) => (g.length > 2 ? `$${g[0]}$부터 $${g.at(-1)}$까지` : listT(g)))
+    .join(", ");
+}
+/** 두 수의 합의 식 «5-19». 음수를 괄호로 더하지 않는다. */
+function plusT(a: number, b: number): string {
+  return b < 0 ? `${a}-${-b}` : `${a}+${b}`;
+}
+/** 정수의 합의 식 «3+4+5=12». 0 은 더하지 않는다. */
+function sumT(z: readonly number[]): string {
+  const nz = z.filter((v) => v !== 0);
+  const total = nz.reduce((t, v) => t + v, 0);
+  if (nz.length <= 1) return `${total}`;
+  return `${nz.map((v, i) => (i === 0 || v < 0 ? `${v}` : `+${v}`)).join("")}=${total}`;
+}
+
 export type { Found };
