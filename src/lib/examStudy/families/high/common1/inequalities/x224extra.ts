@@ -94,7 +94,7 @@ const C2 = (
 const onlyOneInteger = spec({
   key: "only-one-of-two-integers",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용", // 2026-12-24 검토 81 ~ 84: 조건 해석이 하나이고 경우 나누기가 없어 응용으로 내린다.
   title: "두 부등식 가운데 하나만 만족시키는 정수의 개수",
   ability: "problem_solving",
   plan: "두 부등식을 각각 풀어 정수를 세고, 둘을 모두 만족시키는 정수를 빼서 한쪽만 만족시키는 정수를 센다.",
@@ -353,7 +353,8 @@ const naturalPairsCount = spec({
       const z = pairs([p, c1, in1, q, c2, in2, m, M]);
       return `${z.A.count}|${z.B.count}|${z.bindA}|${z.bindB}`;
     },
-    count: 4,
+    // 2026-12-24 검토 120 ~ 123: 판단이 integer-set-two-letters~2(85 ~ 89)와 같아 한 갈래로 세면 다섯을 넘는다. 그쪽 다섯을 두고 이것은 내지 않는다.
+    count: 0,
   },
   make(
     p: number,

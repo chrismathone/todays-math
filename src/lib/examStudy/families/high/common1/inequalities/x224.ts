@@ -13,8 +13,23 @@
  *
  * 늘리지 않는 유형과 까닭은 보고서(high-common1-expand-p-20261224.md)의 HC10224 절에 적는다.
  */
-import { more, type HighExpansion, type Marked } from "../../spec";
-import { F, fdiv, fsub, meet, type Frac, type Region } from "./kit";
+import { reline, remark, retext, rewrong } from "../../more";
+import {
+  more,
+  type HighCase,
+  type HighExpansion,
+  type Marked,
+} from "../../spec";
+import {
+  F,
+  fdiv,
+  fsub,
+  ints,
+  meet,
+  toggle,
+  type Frac,
+  type Region,
+} from "./kit";
 import {
   closed,
   endAt,
@@ -55,27 +70,110 @@ const flags = (...Ls: (Lin | Parts)[]) =>
 /** 첫째 부등식의 해가 위로 열리도록 x를 -x로 돌려 읽는다 */
 const orient = (L1: Lin, ...rest: Lin[]): [Lin, Lin[], boolean] =>
   isUp(L1) ? [L1, rest, false] : [negL(L1), rest.map(negL), true];
-/** 문자가 든 L1과 수만 있는 L2: 실수 범위만 따지는 문항(옮김은 모든 t, a는 정수만큼) */
+/**
+ * 해의 방향만(등호는 지운다). 2026-12-24 독립 검토(공통 결정 가): 문자의 일차 치환(a→αa+β), x의 옮김 · 뒤집음,
+ * 등호만 다른 것을 같은 문항으로 본다. 문자가 든 끝점의 식(기울기 · 끝점이 만나는 a의 값)은 a를 바꾸어 넣으면
+ * 아무 값이나 되므로 열쇠에 넣지 않는다(37 ↔ 공개-37 은 끝점 (a-3)/2 와 a/3 만 달랐다).
+ */
+const dirs = (...Ls: (Lin | Parts)[]) =>
+  Ls.map((L) => (isUp(L) ? "+" : "-")).join("");
+/** 문자가 든 L1과 수만 있는 L2: 실수 범위만 따지는 문항. 남는 것은 해의 방향과 고정된 쪽의 끝값이다(검토 23 · 17). */
 function keyReal(L1: Lin, L2: Lin, extra = "") {
   const [a, [b]] = orient(L1, L2);
-  return `R|${md(letterFor(a, endAt(b)))}|${slope(a)}|${flags(a, b)}|${extra}`;
+  return `R|${dirs(a, b)}|${qt(endAt(b))}|${extra}`;
 }
-/** 문자가 든 L1과 수만 있는 L2: 정수인 해를 따지는 문항(옮김은 정수 t만) */
+/** 문자가 든 L1과 수만 있는 L2: 정수인 해를 따지는 문항. 정수만큼 옮긴 것을 지우려고 고정된 끝의 소수 부분만 둔다(검토 37 · 104). */
 function keyInt(L1: Lin, L2: Lin, extra = "") {
   const [a, [b]] = orient(L1, L2);
-  const e = endAt(b);
-  return `I|${md(letterFor(a, F(fl(e))))}|${slope(a)}|${md(e)}|${flags(a, b)}|${extra}`;
+  return `I|${dirs(a, b)}|${md(endAt(b))}|${extra}`;
 }
-/** 두 부등식에 같은 문자 a가 든 문항. 두 끝점이 만나는 a의 값과 그때의 끝점(정수를 따지면 소수 부분) */
+/** a가 든 항의 부호를 바꾸지 않은 실수(i24 의 letterSlip 과 같다) */
+const slipA = ([x, l, c, r, X, C]: Lin): Lin => [x, -l, c, r, X, C];
+/**
+ * 정수 a 가운데 정수인 해가 k개인 것이 -30 ~ 30 밖에도 있는가. 공개한 풀이는 -40 ~ 40 만 보므로 그 밖에 이어지는
+ * 오답(검토 115 ⑤ — a=38 하나로 보았으나 41 ~ 55 에도 있다)을 미리 버린다.
+ */
+type Mark = Exclude<HighCase["steps"][number], string>;
+/**
+ * 채점 줄 바로 앞의 풀이 줄(re)을 그 채점 줄의 만점 문장 앞으로 옮긴다. 해설의 글은 그대로이고, 기준이 가리키는
+ * 범위가 기준 안에 든다(2026-12-24 검토 — 26 ~ 30 · 51 ~ 60 · 134 ~ 138).
+ */
+function fold(item: HighCase, re: RegExp): HighCase {
+  const s = item.steps;
+  const i = s.findIndex(
+    (l, j) =>
+      typeof l === "string" &&
+      re.test(l) &&
+      j + 1 < s.length &&
+      typeof s[j + 1] !== "string",
+  );
+  if (i < 0) return item;
+  const next = [...(s[i + 1] as Mark)] as unknown as string[];
+  next[0] = `${s[i] as string} ${next[0]}`;
+  return {
+    ...item,
+    steps: s
+      .filter((_, j) => j !== i)
+      .map((l, j) => (j === i ? (next as unknown as Mark) : l)),
+  };
+}
+/**
+ * 서술형은 풀이 줄이 다섯 줄 이상이어야 해서 줄을 지울 수 없을 때: 바로 앞 풀이 줄(re)의 수식을 채점 줄의 만점
+ * 문장에 넣는다(write 가 앞 줄의 첫 수식을 받아 새 만점 문장을 짓는다).
+ */
+function refer(
+  item: HighCase,
+  re: RegExp,
+  write: (crit: string, math: string) => string,
+): HighCase {
+  const s = item.steps;
+  const i = s.findIndex(
+    (l, j) =>
+      typeof l === "string" &&
+      re.test(l) &&
+      j + 1 < s.length &&
+      typeof s[j + 1] !== "string",
+  );
+  if (i < 0) return item;
+  const math = /\$[^$]+\$/.exec(s[i] as string)?.[0];
+  if (!math) return item;
+  return remark(item, i + 1, 0, write((s[i + 1] as Mark)[0] as string, math));
+}
+/** 만점 문장이 re 에 맞는 채점 줄의 한 칸(1 부분 · 2 대안) 뒤에 글을 잇거나(add) 바꾼다(set). */
+function mark(
+  item: HighCase,
+  re: RegExp,
+  part: 1 | 2,
+  text: string,
+  set = false,
+): HighCase {
+  const at = item.steps.findIndex(
+    (l) => typeof l !== "string" && re.test(l[0] as string),
+  );
+  if (at < 0) throw Error(`채점 줄을 찾지 못했습니다: ${re}`);
+  const line = item.steps[at] as Mark;
+  return remark(item, at, part, set ? text : `${line[part] as string} ${text}`);
+}
+function farCount(A: Lin, B: Lin, k: number) {
+  for (let v = -90; v <= 90; v++) {
+    if (Math.abs(v) <= 30) continue;
+    const r = meet(xRegion(A, v), xRegion(B, v));
+    // 한쪽으로 열린 해는 정수가 끝없이 많아 k개가 아니다.
+    if (r.some((p) => !p.lo || !p.hi)) continue;
+    if (ints(r, 100000).length === k) return true;
+  }
+  return false;
+}
+/** 두 부등식에 같은 문자 a가 든 문항. a를 바꾸어 넣어도 남는 것은 두 끝점의 기울기의 비와 방향이다. */
 function keyBoth(L1: Lin, L2: Lin, int: boolean, extra = "") {
   const [a, [b]] = orient(L1, L2);
   const [p, r] = [endForm(a), endForm(b)];
   const den = p.b * r.d - r.b * p.d;
-  if (!den)
-    return `B|평행|${slope(a)}|${md(F(r.k * p.d - p.k * r.d, p.d * r.d))}|${flags(a, b)}|${extra}`;
+  const ratio = q(r.b * p.d, r.d * p.b);
+  if (!den) return `B|평행|${ratio}|${dirs(a, b)}|${extra}`;
   const v = F(r.k * p.d - p.k * r.d, den);
   const at = endAt(a, v);
-  return `B|${md(v)}|${slope(a)}|${slope(b)}|${int ? md(at) : ""}|${flags(a, b)}|${extra}`;
+  return `B|${ratio}|${int ? md(at) : ""}|${dirs(a, b)}|${extra}`;
 }
 /** 끝점이 만나는 a의 값(문자가 든 L1과 수만 있는 L2)이 분모 den 이하, 절댓값 12 이하인가 */
 function critBad(L1: Lin, L2: Lin, den: number): string | false {
@@ -202,6 +300,13 @@ export const x224: HighExpansion = {
         critBad(L1, L2, 3) ||
         (isUp(L1) === isUp(L2) && "같은 쪽"),
       twin: (L1, L2) => keyReal(L1, L2),
+      // 검토 8⑤: 부등호의 방향을 바꾸지 않으면 무엇이 되는지까지 적는다.
+      patch: (item) =>
+        rewrong(item, "음수로 나누면서 부등호의 방향을 바꾸지 않았다.", (v) =>
+          /모든 실수/.test(String(v))
+            ? "음수로 나누면서 부등호의 방향을 바꾸지 않아 두 해가 같은 쪽으로 열린다고 보았다. 그러면 두 해는 늘 겹치므로 모든 실수 $a$에서 해가 있다고 답했다."
+            : "음수로 나누면서 부등호의 방향을 바꾸지 않아 첫째 부등식의 해가 거꾸로 열린다고 보고, 두 해가 겹치는 $a$의 범위를 구했다.",
+        ),
       count: 5,
     }),
     "single-point-solution-letter": more<[Lin, Lin]>({
@@ -244,6 +349,13 @@ export const x224: HighExpansion = {
       test: (L1, L2) =>
         plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
       twin: (L1, L2, k) => keyInt(L1, L2, `${k}`),
+      // 검토 36④ · 37⑤ · 38⑤ · 39⑤ · 40⑤: 까닭을 적는다.
+      patch: (item) =>
+        rewrong(
+          item,
+          "두 끝을 모두 등호로 썼다.",
+          "끝점이 해에 속하지 않아야 할 정수와 같은 경우까지 넣어 두 끝을 모두 등호로 썼다.",
+        ),
       count: 5,
     }),
     "no-integer-solution-range": more<[Lin, Lin]>({
@@ -255,7 +367,36 @@ export const x224: HighExpansion = {
       test: (L1, L2) =>
         plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
       twin: (L1, L2) => keyInt(L1, L2),
-      count: 5,
+      // 검토 51 ~ 55: 가장 큰 정수만 보면 되는 까닭과 끝점이 같을 때를 기준 2 가 본다.
+      // 풀이 줄은 다섯 줄 이상이어야 하므로, 앞 줄의 둘째 문장(끝점이 같을 때)만 기준 2 로 옮긴다.
+      patch: (item) => {
+        const i = item.steps.findIndex(
+          (l) =>
+            typeof l === "string" &&
+            /^첫째 부등식의 해는 .*열려 있으므로/.test(l),
+        );
+        const line = item.steps[i];
+        const next = item.steps[i + 1];
+        if (i < 0 || typeof line !== "string" || typeof next === "string")
+          return item;
+        const cut = line.indexOf(" 끝점이 그 정수와 같으면");
+        if (cut < 0) return item;
+        const moved = remark(
+          reline(item, i, line.slice(0, cut)),
+          i + 1,
+          0,
+          `${line.slice(cut + 1)} 그러므로 ${next[0] as string}`,
+        );
+        return mark(
+          moved,
+          /에 속하는 가장 큰 정수/,
+          1,
+          "식은 세웠으나 끝점이 그 정수와 같은 경우를 따지지 않은 것도 이 부분 점수로 본다.",
+        );
+      },
+      // 2026-12-24 검토의 열쇠(방향 · 고정된 끝의 소수 부분 — 문자의 일차 치환 · 정수만큼 옮김 · 등호를 지움)를
+      // 지나는 조건이 셋이다.
+      count: 3,
     }),
     "solution-inside-interval": more<[Lin, Lin, readonly [number, boolean]]>({
       domain:
@@ -277,6 +418,11 @@ export const x224: HighExpansion = {
       // 실수의 범위만 따지므로 x를 옮긴 것은 주어진 끝 j까지 함께 옮긴 것이다.
       twin: (L1, L2, [j, jin]) =>
         `${md(letterFor(L1, F(j)))}|${slope(L1)}|${qt(fsub(endAt(L2), F(j)))}|${flags(L1, L2)}|${jin}`,
+      // 검토 69: 두 부등식에 모두 등호가 없을 때 «한쪽에 등호가 없어»라고 쓰지 않는다.
+      patch: (item, L1, L2) =>
+        closed(L1) || closed(L2)
+          ? item
+          : retext(item, "한쪽에 등호가 없어", "두 부등식에 모두 등호가 없어"),
       count: 5,
     }),
     "integer-sum-two-starts": more<[Lin, Lin, number]>({
@@ -290,10 +436,15 @@ export const x224: HighExpansion = {
         ),
       test: (L1, L2) =>
         plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
-      // 합은 x를 옮기면 바뀌므로 위 끝의 값을 그대로 쓴다. a를 옮긴 것만 지운다.
-      twin: (L1, L2, S) =>
-        `${md(letterFor(L1, endAt(L2)))}|${slope(L1)}|${qt(endAt(L2))}|${flags(L1, L2)}|${S}`,
-      count: 5,
+      // 합은 x를 옮기면 바뀌므로 위 끝의 정수를 그대로 쓴다(x<5 와 x≤4 는 정수에서 같다 — 검토 90 ↔ 공개-91).
+      // 문자가 든 끝의 식과 등호는 지운다(검토 93 ↔ 공개-95, 94 ↔ 공개-92).
+      twin: (L1, L2, S) => {
+        const e = endAt(L2);
+        const top = closed(L2) || e.n % e.d !== 0 ? fl(e) : fl(e) - 1;
+        return `${dirs(L1, L2)}|${top}|${S}`;
+      },
+      // 위의 열쇠로 공개한 문항 · 앞서 고른 문항과 겹치지 않는 조건이 하나다(검토 90 · 92 · 93 · 94 를 걷음).
+      count: 1,
     }),
     "solution-but-no-integer": more<[Lin, Lin]>({
       domain: "문자가 든 부등식과 수만 있는 부등식(끝점이 분수)",
@@ -304,7 +455,8 @@ export const x224: HighExpansion = {
       test: (L1, L2) =>
         plain(L1, L2) || small(L1, L2) || (isUp(L1) === isUp(L2) && "같은 쪽"),
       twin: (L1, L2) => keyInt(L1, L2),
-      count: 5,
+      // 고정된 끝의 소수 부분이 공개한 문항과 다른 조건이 둘뿐이다(검토 104 ↔ 공개-104 — 끝이 정수에서 1/4).
+      count: 2,
     }),
     "both-ends-letter-no-solution": more<[Lin, Lin]>({
       domain: "두 부등식에 모두 a가 든다(a의 계수 ±1~3)",
@@ -318,6 +470,11 @@ export const x224: HighExpansion = {
         bothBad(L1, L2, 4) ||
         (isUp(L1) === isUp(L2) && "같은 쪽"),
       twin: (L1, L2) => keyBoth(L1, L2, false),
+      // 검토 41: 두 부등식에 모두 등호가 없을 때 «한쪽에 등호가 없어»라고 쓰지 않는다.
+      patch: (item, L1, L2) =>
+        closed(L1) || closed(L2)
+          ? item
+          : retext(item, "한쪽에 등호가 없어", "두 부등식에 모두 등호가 없어"),
       count: 5,
     }),
     "exactly-one-integer-union": more<[Lin, Lin]>({
@@ -347,6 +504,17 @@ export const x224: HighExpansion = {
         ),
       test: (L1, L2) => plain(L1, L2) || (isUp(L1) === isUp(L2) && "같은 쪽"),
       twin: (L1, L2) => keyBoth(L1, L2, true),
+      // 검토 124 ~ 128: p-1, p+1 이 속하지 않아야 하는 까닭을 적는다.
+      patch: (item) =>
+        retext(
+          retext(
+            item,
+            "$p$는 첫째 부등식의 해에 속하고 $p-1$은 속하지 않아야 하므로",
+            "$p$는 첫째 부등식의 해에 속해야 한다. 또 $p-1$은 $p$보다 작아 왼쪽으로 열린 둘째 부등식의 해에 속하므로, 첫째 부등식의 해에도 속하면 정수인 해가 둘이 된다. 그래서 $p-1$은 첫째 부등식의 해에 속하지 않아야 한다. 곧",
+          ),
+          "$p$는 둘째 부등식의 해에 속하고 $p+1$은 속하지 않아야 하므로",
+          "$p$는 둘째 부등식의 해에 속해야 한다. 또 $p+1$은 $p$보다 커서 오른쪽으로 열린 첫째 부등식의 해에 속하므로, 둘째 부등식의 해에도 속하면 정수인 해가 둘이 된다. 그래서 $p+1$은 둘째 부등식의 해에 속하지 않아야 한다. 곧",
+        ),
       count: 5,
     }),
     "integer-letter-both-ends": more<[Lin, Lin, number, number]>({
@@ -359,10 +527,54 @@ export const x224: HighExpansion = {
           ([L1, L2], i) =>
             [L1, L2, 1 + (i % 4), (i * 7) % 5] as [Lin, Lin, number, number],
         ),
-      test: (L1, L2) =>
-        plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
+      // 오답은 공개한 풀이가 -40 ~ 40 에서만 찾는다. 실수를 한 식(등호를 거꾸로 · a의 부호 · 개수 ±1)에서 그 밖에도
+      // 답이 이어지면 오답의 값이 설명과 어긋나므로(검토 115 ⑤) 버린다.
+      test: (L1, L2, k) => {
+        const bad =
+          plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향");
+        if (bad) return bad;
+        const tog = ([x, l, c, r, X, C]: Lin): Lin => [
+          x,
+          l,
+          c,
+          toggle(r),
+          X,
+          C,
+        ];
+        const forms: [Lin, Lin][] = [
+          [L1, L2],
+          [tog(L1), L2],
+          [L1, tog(L2)],
+          [tog(L1), tog(L2)],
+          [slipA(L1), L2],
+          [L1, slipA(L2)],
+        ];
+        return (
+          forms.some(([A, B]) =>
+            [k - 1, k, k + 1].some((n) => n > 0 && farCount(A, B, n)),
+          ) && "오답이 탐색 범위 밖으로 이어짐"
+        );
+      },
       // 답은 정수 a의 합이라 a를 옮기면 바뀌지만, 판단이 같으므로 옮긴 것을 같은 열쇠로 둔다.
       twin: (L1, L2, k) => keyBoth(L1, L2, true, `${k}`),
+      // 검토 115 ~ 119: 후보를 줄이는 사실의 까닭, 오답 설명의 «끝점 …에서»(끝점에 해가 있다는 말로 읽힘)를 고친다.
+      patch: (item) => {
+        const next = retext(
+          item,
+          "$\\ell+1$개 이하이므로 ",
+          "$\\ell+1$개 이하이다. 정수가 $n$개 들면 그 가운데 가장 작은 것과 가장 큰 것의 차 $n-1$이 길이 $\\ell$ 이하이고, 범위는 가장 작은 정수보다 $1$ 작은 정수와 가장 큰 정수보다 $1$ 큰 정수 사이에 들어 있어 $\\ell$이 $n+1$ 이하이기 때문이다. 그러므로 ",
+        );
+        return {
+          ...next,
+          wrong: (next.wrong ?? []).map((w) => [
+            w[0],
+            w[1].replace(
+              /일 때만 끝점 \$[^$]*\$에서 정수인 해가 \$(\d+)\$개라고 보고/,
+              "일 때만 정수인 해가 $$$1$개가 된다고 보고",
+            ),
+          ]),
+        };
+      },
       count: 5,
     }),
     "system-given-common-part": more<[Lin, Lin, number, number, number]>({
@@ -533,6 +745,14 @@ export const x224: HighExpansion = {
         const [lo, hi] = neg ? [-qq, -p] : [p, qq];
         return `${md(letterFor(a, F(lo)))}|${md(letterFor(b, F(hi)))}|${slope(a)}|${slope(b)}|${flags(a, b)}|${hi - lo}`;
       },
+      // 검토 85 ~ 89: 정수를 바로 넣는 맞는 풀이가 기준 1 의 점수를 잃지 않게 한다.
+      patch: (item) =>
+        mark(
+          item,
+          /./,
+          2,
+          "부등식을 풀지 않고 각 부등식의 해가 어느 쪽으로 열려 있는지 밝힌 뒤, 양 끝의 정수와 그 바로 바깥의 정수를 넣어 참 · 거짓의 조건을 세워도 이 기준의 점수를 준다.",
+        ),
       count: 5,
     }),
     "moving-window-integer-letters": more<
@@ -558,9 +778,14 @@ export const x224: HighExpansion = {
           range(-5, 6),
         ),
       test: () => false,
-      // x를 옮기면 p-M, r-qM은 그대로이고 정수 a는 바뀌지 않는다.
-      twin: (s1, s2, qq, r1, r2, p, r, k, M) =>
-        `${s1}|${s2}|${qq}|${r1}|${r2}|${k}|${p - M}|${r - qq * M}`,
+      // 정수에서 x - s1·a > p 는 x - s1·a ≥ p+1, qx - s2·a < r 은 qx - s2·a ≤ r-1 과 같다(검토 80 ↔ 공개-80).
+      // x를 m만큼 옮기면 P-M, R-qM은 그대로이고, a를 a+t로 바꾸면 P-M은 s1·t, R-qM은 s2·t만큼 바뀐다.
+      // 그래서 s2(P-M) - s1(R-qM)이 남는다. a를 -a로 바꾸면 s1, s2가 함께 바뀌므로 곱만 둔다.
+      twin: (s1, s2, qq, r1, r2, p, r, k, M) => {
+        const P = r1 === ">" ? p + 1 : r1 === "<" ? p - 1 : p;
+        const R = r2 === "<" ? r - 1 : r2 === ">" ? r + 1 : r;
+        return `${s1 * s2}|${qq}|${k}|${s2 * (P - M) - s1 * (R - qq * M)}`;
+      },
       count: 5,
     }),
     "two-coefficient-letters": more<[number, Rel, number, Rel, number, number]>(
@@ -681,14 +906,41 @@ export const x224: HighExpansion = {
       twin: (A, B, C, k) =>
         `${keyBoth(A, B, true)}|${md(endAt(C))}|${flags(C)}|${qt(fsub(endAt(C), F(fl(endAt(C)))))}|${k}`,
       // 경우의 범위가 그 경우의 조건 안에 다 들면 «X이므로 X이다»로 되풀이된다. 확장 판에서만 «조건을 만족시킨다»로 쓴다.
-      patch: (item) => ({
-        ...item,
-        steps: item.steps.map((s) =>
-          typeof s === "string"
-            ? unrepeat(s)
-            : ([unrepeat(s[0]), ...s.slice(1)] as unknown as Marked),
-        ),
-      }),
+      // 검토 134 ~ 138: 정수를 바로 넣는 맞는 풀이가 기준 1 · 2 의 점수를 잃지 않게 하고, 경우마다 a의 범위를
+      // 구하는 계산을 기준 3 이 본다(한 경우만 바르게 구한 답에 부분 점수).
+      patch: (item) => {
+        const plainer = {
+          ...item,
+          steps: item.steps.map((s) =>
+            typeof s === "string"
+              ? unrepeat(s)
+              : ([unrepeat(s[0]), ...s.slice(1)] as unknown as Marked),
+          ),
+        };
+        const cased = fold(fold(plainer, /일 때 \$/), /일 때 \$/);
+        return mark(
+          mark(
+            mark(
+              mark(
+                cased,
+                /두 경우를 합치면/,
+                1,
+                "한 경우의 범위만 바르게 구했거나, 두 경우의 범위는 각각 구했으나 합치지 못했다.",
+                true,
+              ),
+              /를 풀면 .*왼쪽 끝은/,
+              2,
+              "두 끝점을 견주지 않고, 가장 작은 정수인 해는 첫째 · 둘째 부등식을 모두 만족시키고 그 바로 앞의 정수는 적어도 하나를 만족시키지 않는다는 조건을 세워 $a$의 범위를 바로 구해도 된다. 이 풀이가 두 부등식을 빠짐없이 다루면 이 기준과 다음 기준의 점수를 함께 준다.",
+            ),
+            /^공통부분의 정수는/,
+            2,
+            "앞 기준에 적은 대로 정수를 바로 넣어 조건을 세웠으면 이 기준의 점수도 준다.",
+          ),
+          /두 경우를 합치면/,
+          2,
+          "정수를 바로 넣어 푼 경우에는 «또는»으로 이어진 조건을 풀어 구한 범위를 본다.",
+        );
+      },
       count: 5,
     }),
 
@@ -754,6 +1006,11 @@ export const x224: HighExpansion = {
         return (hi - lo < 1.5 || hi - lo > 8) && "개수";
       },
       twin: (p, qq, r, s, u, w) => `${q(qq + r, p - 1)}|${q(w - u, s + 1)}`,
+      // 검토 26 ~ 30: 기준 3 의 «이 범위»가 가리키는 공통부분을 기준 안에 둔다.
+      patch: (item) =>
+        refer(item, /^두 해의 공통부분은/, (c, m) =>
+          c.replace("이 범위에 속하는", `두 해의 공통부분 ${m}에 속하는`),
+        ),
       count: 5,
     }),
     "chairs-student-range": more<[number, number, number, number]>({
@@ -801,6 +1058,13 @@ export const x224: HighExpansion = {
         ),
       test: (h, f, g, F2, G) => (h <= g || g <= G || F2 <= f) && "금액의 차례",
       twin: (h, f, g, F2, G) => `${q(f, h - g)}|${q(F2 - f, g - G)}`,
+      // 검토 56 ~ 60: 두 조건을 함께 만족시키는 범위를 기준 3 안에 둔다.
+      patch: (item) =>
+        refer(
+          item,
+          /^두 조건을 함께 만족시키는 범위는/,
+          (c, m) => `두 조건을 함께 만족시키는 범위 ${m}에서 ${c}`,
+        ),
       count: 5,
     }),
     "group-ticket-advantage": more<[number, number, number, number, number]>({
@@ -876,7 +1140,10 @@ export const x224: HighExpansion = {
       },
       twin: (p1, B, p2, c, d, W) =>
         `${q(B * (c - p1), p2 - c)}|${q(B * (d - p1), p2 - d)}|${W - B}`,
-      count: 5,
+      // 2026-12-24 검토 61 ~ 65: 공개한 풀이는 «양의 제한이 위 끝»일 때만 만든다(i24 의 need). 그러면 농도의 위 끝
+      // 조건을 빼도 답이 같아 «조건 하나를 빼면 답이 바뀐다»를 못 지킨다. 농도가 위 끝을 정하는 꼴은 새 구조라
+      // (목표 변경으로 멈춤) 늘리지 않는다.
+      count: 0,
     }),
     "walk-run-time-range": more<[number, number, number, Hm, Hm]>({
       domain:
