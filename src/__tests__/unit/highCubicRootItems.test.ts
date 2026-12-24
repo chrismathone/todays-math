@@ -32,7 +32,7 @@ import {
 
 const codes = cubeRootLessons.map((l) => l.lesson);
 /** 서른 유형을 다 만든 차시. 저작 중인 차시는 칸마다 둘을 넘지 않는지만 본다. */
-const COMPLETE: readonly string[] = ["HC10216"];
+const COMPLETE: readonly string[] = ["HC10216", "HC10217"];
 const families = highItemFamilies().filter((f) =>
   codes.includes(f.high.lesson),
 );
