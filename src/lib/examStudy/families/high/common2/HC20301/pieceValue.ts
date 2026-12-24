@@ -111,6 +111,8 @@ export const pieceValue = spec<A>({
       const v = vals(a1, b1, b2, c2, p, up, q);
       return `${v.at}|${up ? v.lo : v.hi}|${v.fq}|${v.fr}`;
     },
+    // 아래 식과 경계가 같은 두 문항은 첫 식을 바꾼다(HC20301 첫 검토 21·27).
+    same: (a1, b1, _b2, _c2, p) => [`h2f1:piece:${a1}|${b1}|${p}`],
     count: 10,
   },
   make(a1, b1, b2, c2, p, up, q) {

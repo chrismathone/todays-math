@@ -9,7 +9,7 @@ import { withGraph } from "../../graph";
 import { mapping, type Mapping } from "../../mapping";
 import { spec } from "../../spec";
 import { grid, spread } from "../../common1/grid";
-import { distinct, listText, readList, sumText } from "./kit";
+import { distinct, lineShape, listText, readList, sumText } from "./kit";
 
 const FUNC = "m2-04-01-c2";
 const NOT = "m2-04-01-c7";
@@ -118,11 +118,23 @@ export const addArrow = spec<A>({
         // 닿은 수가 모두 다르고 가장 큰 수도 비어 있으면 «가장 큰 수로 긋고 닿은 수를 더함»으로 끝나 판단이 없다.
         (s.range.length === s.out.flat().length &&
           !s.range.includes(Math.max(...ys)) &&
-          "겹침도 없고 가장 큰 수도 비어 있음")
+          "겹침도 없고 가장 큰 수도 비어 있음") ||
+        // 가장 흔한 오해 «치역은 공역 Y 전체»로 풀면 답이 달라야 한다.
+        (ys.reduce((t, v) => t + v, 0) === s.total &&
+          "치역을 Y로 보아도 같은 답")
       );
     },
     twin: (xs, ys, miss, to) => `${xs}|${ys}|${miss}|${to}`,
-    same: (_xs, ys, _miss, to) => [`h2f1:arrow:${ys}|${[...to].sort()}`],
+    // 닿은 수의 모음(겹침 포함)과 Y를 함께 옮기거나 부호를 바꾸거나 배수로 맞춘 것은 같은 문항이다.
+    same: (_xs, ys, _miss, to) => [
+      `h2f1:arrow:${lineShape(
+        to
+          .filter((j) => j >= 0)
+          .map((j) => ys[j])
+          .sort((p, q) => p - q),
+        ys,
+      )}`,
+    ],
     count: 10,
   },
   make(xs, ys, miss, to) {

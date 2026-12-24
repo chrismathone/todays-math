@@ -55,6 +55,13 @@ export const innerValue = spec<A>({
       );
     },
     twin: (a, b, t, cs) => `${t}|${cs.join(",")}|${a}`,
+    // x를 옮기거나 뒤집고 함숫값을 옮기면 일차는 두 기울기의 크기만, 이차는 괄호 안의 기울기의 크기와 t가 축에서
+    // 떨어진 정도만 남는다(HC20301 첫 검토 43·49: f(3x−4)=5x+4, f(−3x+3)=5x+5).
+    same: (a, _b, t, cs) => [
+      cs.length === 2
+        ? `h2f1:inner:1|${Math.abs(a)}|${Math.abs(cs[0])}`
+        : `h2f1:inner:2|${Math.abs(a)}|${Math.abs(2 * t + cs[1])}`,
+    ],
     count: 10,
   },
   make(a, b, t, cs) {

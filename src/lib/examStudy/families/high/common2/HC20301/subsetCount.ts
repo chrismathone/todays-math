@@ -7,7 +7,14 @@
 import { E, eq, n, res } from "../../check";
 import { spec, type Fact } from "../../spec";
 import { grid, span, spread } from "../../common1/grid";
-import { cubicRealCount, diffCoefs, factorText, polyText, steady } from "./kit";
+import {
+  cubicRealCount,
+  diffCoefs,
+  factorText,
+  polyText,
+  rootsKey,
+  steady,
+} from "./kit";
 
 const PRODUCT = "h1-03-01-c2";
 const ABSEQ = "h1-02-07-c3";
@@ -93,9 +100,10 @@ export const subsetCount = spec<A>({
   concepts: [4, 2],
   pre: [FUNC, PRODUCT, ABSEQ],
   bundle: "같은 함수",
+  // «원소가 두 개 이상» · «홀수 개»는 공집합을 이미 뺀다. 모든 X를 세는 꼴에만 «공집합이 아닌»을 둔다.
   prompt: ASK.map(
-    (ask) =>
-      `정의역이 $X$인 두 함수 $f(x)=@$, $g(x)=@$에 대하여 $f=g$가 되도록 하는 ${ask} 구하시오. (단, $X$는 실수 전체의 집합의 공집합이 아닌 부분집합이다.)`,
+    (ask, i) =>
+      `정의역이 $X$인 두 함수 $f(x)=@$, $g(x)=@$에 대하여 $f=g$가 되도록 하는 ${ask} 구하시오. (단, $X$는 실수 전체의 집합의 ${i ? "" : "공집합이 아닌 "}부분집합이다.)`,
   ),
   args: [],
   more: {
@@ -137,6 +145,12 @@ export const subsetCount = spec<A>({
       );
     },
     twin: (kind, form, e, rs, c, d) => `${kind}|${form}|${e}|${rs}|${c}|${d}`,
+    // 식의 꼴과 해의 개수가 같으면 묻는 것을 달리한다(HC20301 첫 검토 82·85, 87·90).
+    // 삼차 꼴은 «서로 같은 두 함수의 나머지 원소»(sameElement)와 근의 모음 열쇠를 함께 쓴다.
+    same: (kind, form, _e, rs, c, d) => [
+      `h2f1:subset:${kind}|${rootsOf(kind, rs, c, d)}|${form}`,
+      ...(kind ? [] : [rootsKey(rs)]),
+    ],
     count: 10,
     drop: (kind, _form, _e, rs, c, d) => `$${rootsOf(kind, rs, c, d)}$`,
   },
@@ -154,10 +168,12 @@ export const subsetCount = spec<A>({
                 ? `$x^2=${c + d}$의 두 실근과 $x=0$이므로 해는 세 개이다.`
                 : `$x^2=${c - d}$는 실근이 없으므로 해는 $x^2=${c + d}$의 두 실근이다.`
           }`;
+    // 원소가 셋인 부분집합: 해가 셋이면 해 전체 하나, 넷이면 한 해를 빼는 것 넷
+    const three = k === 3 ? 1 : k === 4 ? 4 : 0;
     const count = [
       `$X$는 공집합이 아니므로 $2^${k}-1=${countOf(k, 0)}$`,
       `원소가 두 개 이상인 것은 공집합과 원소가 하나인 것 $${k}$개를 빼어 $2^${k}-1-${k}=${countOf(k, 1)}$`,
-      `원소의 개수가 홀수인 것은 전체 부분집합 $2^${k}$개의 절반이므로 $2^{${k - 1}}=${countOf(k, 2)}$`,
+      `원소의 개수가 홀수인 것은 원소가 $1$개인 것 $${k}$개와 원소가 $3$개인 것 $${three}$개이므로 $${k}+${three}=${countOf(k, 2)}$`,
     ][form];
     return {
       branch: ["", "", "해가 둘", "해가 셋", "해가 넷"][k],
@@ -167,7 +183,7 @@ export const subsetCount = spec<A>({
       steps: [
         `$f=g$이려면 정의역 $X$의 모든 원소 $x$에서 $f(x)=g(x)$이어야 한다.`,
         solve,
-        `따라서 $X$는 서로 다른 해 $${k}$개로 이루어진 집합의 부분집합이어야 하고, 그런 부분집합은 어느 것이나 정의역이 될 수 있다.`,
+        `따라서 $X$는 서로 다른 해 $${k}$개로 이루어진 집합의 부분집합이어야 하고, 공집합이 아닌 부분집합은 어느 것이나 정의역이 될 수 있다.`,
         `해마다 $X$에 넣거나 넣지 않으므로 부분집합은 $2^${k}=${2 ** k}$개이다.`,
         `${count}이다.`,
       ],

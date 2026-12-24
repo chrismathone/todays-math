@@ -5,11 +5,13 @@
  * (빼면) 사이의 a가 모두 들어와 합이 달라진다.
  */
 import { n, res } from "../../check";
+import { echoes } from "../../more";
 import { spec } from "../../spec";
 import { grid, span, spread } from "../../common1/grid";
 import {
   absText,
   distinct,
+  gcd,
   listText,
   polyText,
   readList,
@@ -29,6 +31,14 @@ const SETS = [
   [-1, 1, 2],
   [0, 1, 3],
   [-2, -1, 1],
+  [-2, -1, 0],
+  [-2, 0, 2],
+  [-1, 0, 3],
+  [1, 2, 3],
+  [-3, -1, 0],
+  [-2, 1, 2],
+  [0, 2, 3],
+  [-3, 0, 1],
 ];
 /** g 의 식들: x²+bx · −x²+bx · |x−p| (상수항은 a 가 맡는다) */
 const G = [
@@ -36,6 +46,9 @@ const G = [
   ...span(-3, 3).map((b) => polyText([-1, b, 0])),
   ...span(-2, 2).map((p) => absText(1, p, 0)),
   ...span(-2, 2).map((p) => absText(2, p, 0)),
+  ...span(-2, 2).map((b) => polyText([2, b, 0])),
+  ...span(-2, 2).map((b) => polyText([-2, b, 0])),
+  ...span(-2, 2).map((p) => absText(-1, p, 0)),
 ];
 /** X, g, a 의 두 값(서로 2 이상 떨어짐) */
 type A = [xs: number[], g: string, a1: number, a2: number];
@@ -55,6 +68,37 @@ function between(xs: readonly number[], ys: readonly number[], g: string) {
   const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
   const vs = xs.map((x) => valueAt(g, x));
   return span(lo - Math.min(...vs), hi - Math.max(...vs));
+}
+/** 함숫값이 가장 큰 원소와 가장 작은 원소 */
+function ends(xs: readonly number[], g: string) {
+  const vs = xs.map((x) => valueAt(g, x));
+  return xs.filter((x) =>
+    [Math.max(...vs), Math.min(...vs)].includes(valueAt(g, x)),
+  );
+}
+/** |x−p| 꼴에서 p의 양쪽에 X의 원소가 있는가(절댓값 안의 부호가 정의역에서 바뀜) */
+function turns(xs: readonly number[], g: string) {
+  const m = /\|x(?:([+-])(\d+))?\|/.exec(g);
+  if (!m) throw Error(`절댓값 식을 읽지 못했다: ${g}`);
+  const p = m[1] ? (m[1] === "-" ? +m[2] : -m[2]) : 0;
+  return xs.some((x) => x < p) && xs.some((x) => x > p);
+}
+/**
+ * 같은 문항의 열쇠: a가 g의 평행이동을 맡으므로 g의 함숫값 모음과 Y를 따로 옮기고, 함께 부호를 바꾸거나 배수로 맞춘다.
+ */
+function constKey(gs: readonly number[], ys: readonly number[]) {
+  const form = (us: readonly number[], vs: readonly number[]) => {
+    const a = [...us].map((u) => u - Math.min(...us)).sort((p, q) => p - q);
+    const b = [...vs].map((v) => v - Math.min(...vs)).sort((p, q) => p - q);
+    const g = [...a, ...b].reduce(gcd, 0) || 1;
+    return `${a.map((v) => v / g)}|${b.map((v) => v / g)}`;
+  };
+  const up = form(gs, ys);
+  const down = form(
+    gs.map((v) => -v),
+    ys.map((v) => -v),
+  );
+  return up < down ? up : down;
 }
 const solveSlots = ([xsText, ysText, ft]: readonly string[]) => {
   const g = String(ft).replace(/\+a$/, "");
@@ -82,10 +126,10 @@ export const codomainConst = spec<A>({
       "X는 원소 셋인 집합 일곱 가지, g는 x²+bx · −x²+bx(b는 −3~3) · |x−p| · 2|x−p|(p는 −2~2), a의 두 값은 −4~4 에서 2 이상 떨어짐",
     when: "Y는 두 a에서의 함숫값을 모은 것이고 원소는 여섯 이하. 함수가 되는 a는 그 둘뿐이다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
     branch: "g가 이차식 / 절댓값이 든 식",
-    load: "Y의 원소는 여섯 이하, 절댓값 9 이하",
+    load: "Y의 원소는 여섯 이하, 절댓값 12 이하",
     each: () =>
       spread(
-        grid(SETS, G, span(-4, 4), span(-4, 4)).filter(
+        grid(SETS, G, span(-5, 5), span(-5, 5)).filter(
           ([, , a1, a2]) => a2 - a1 >= 2,
         ),
         "h2-0301-codomain-const",
@@ -95,15 +139,30 @@ export const codomainConst = spec<A>({
       const as = allowed(xs, ys, g);
       return (
         (ys.length > 6 && "Y가 큼") ||
-        (ys.some((y) => Math.abs(y) > 9) && "Y의 수가 큼") ||
+        (ys.some((y) => Math.abs(y) > 12) && "Y의 수가 큼") ||
         (as.join() !== `${a1},${a2}` && "다른 a도 됨") ||
         (!(a1 + a2) && "답이 0") ||
+        // 답의 수가 발문에 그대로 보이면 고르지 않는다(공용 `echoes`와 같은 규칙).
+        (echoes(`$${a1 + a2}$`, `${listText(xs)} ${listText(ys)} ${g}`) &&
+          "답이 발문에 보임") ||
         (between(xs, ys, g).join() === as.join() && "구간으로 보아도 같음") ||
+        // 함숫값이 가장 큰 원소와 가장 작은 원소만 보아도 답이 나오면 «모든 원소»의 판단이 답에 드러나지 않는다.
+        (allowed(ends(xs, g), ys, g).join() === as.join() &&
+          "가운데 원소가 a를 떨어뜨리지 않음") ||
+        (g.includes("|") &&
+          !turns(xs, g) &&
+          "절댓값 안의 부호가 정의역에서 안 바뀜") ||
         (steady([listText(xs), listText(ys), fText(g)], solveSlots) &&
           "바꾸어도 답이 같은 칸")
       );
     },
     twin: (xs, g, a1, a2) => `${xs}|${g}|${a1}|${a2}`,
+    same: (xs, g, a1, a2) => [
+      `h2f1:const:${constKey(
+        xs.map((x) => valueAt(g, x)),
+        yOf(xs, g, [a1, a2]),
+      )}`,
+    ],
     count: 10,
     drop: (xs, g, a1, a2) => {
       const ys = yOf(xs, g, [a1, a2]);

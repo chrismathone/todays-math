@@ -56,12 +56,53 @@ export function absText(k: number, p: number, q: number) {
   return `${head}|${inner}|${q ? (q > 0 ? `+${q}` : `${q}`) : ""}`;
 }
 
-/** 합의 글 «a+b+(−c)=s». 0은 더하지 않는다. 더할 것이 하나면 «s»만. */
+/**
+ * 합의 글 «a+b+(−c)=s». 0은 더하지 않는다(바탕의 기계 검사가 «0을 더함»을 막는다 — 값을 나열하는 곳에는 0을 적는다).
+ * 더할 것이 하나면 «s»만.
+ */
 export function sumText(vs: readonly number[]) {
   const s = vs.reduce((a, v) => a + v, 0);
   const shown = vs.filter((v) => v);
   if (shown.length <= 1) return `${s}`;
   return `${shown.map((v, i) => (i && v < 0 ? `(${v})` : `${v}`)).join("+")}=${s}`;
+}
+export const gcd = (a: number, b: number): number =>
+  b ? gcd(b, a % b) : Math.abs(a);
+/** 수의 줄을 평행이동 · 부호 · 배수로 맞춘 글: 최솟값을 빼고 차의 최대공약수로 나눈 줄과 위아래를 뒤집은 줄 가운데 작은 것 */
+export function lineShape(
+  vs: readonly number[],
+  set: readonly number[] = [],
+): string {
+  const all = [...vs, ...set];
+  const lo = Math.min(...all);
+  const g = all.map((v) => v - lo).reduce(gcd, 0) || 1;
+  const hi = Math.max(...all.map((v) => (v - lo) / g));
+  const form = (f: (v: number) => number) =>
+    `${vs.map(f)}${set.length ? `/${set.map(f).sort((p, q) => p - q)}` : ""}`;
+  const a = form((v) => (v - lo) / g),
+    b = form((v) => hi - (v - lo) / g);
+  return a < b ? a : b;
+}
+/**
+ * 유한 정의역의 함숫값 표의 열쇠. 정의역과 식을 함께 평행이동 · 좌우 뒤집기 · 배수, 함숫값을 평행이동 · 부호 · 배수로
+ * 맞춘 뒤 견준다 — 같으면 같은 문항이다(«x²−1»과 «2x²»를 {0, 1}에서 묻는 것).
+ */
+export function tableKey(
+  xs: readonly number[],
+  ys: readonly number[],
+  /** 함숫값과 함께 옮기는 수의 집합(공역 따위) */
+  set: readonly number[] = [],
+): string {
+  const rows = xs
+    .map((x, i) => [x, ys[i]] as const)
+    .sort((p, q) => p[0] - q[0]);
+  const X = rows.map((r) => r[0]);
+  const Y = rows.map((r) => r[1]);
+  const gaps = X.slice(1).map((x, i) => x - X[i]);
+  const g = gaps.reduce(gcd, 0) || 1;
+  const fwd = `${gaps.map((v) => v / g)}|${lineShape(Y, set)}`;
+  const back = `${[...gaps].reverse().map((v) => v / g)}|${lineShape([...Y].reverse(), set)}`;
+  return fwd < back ? fwd : back;
 }
 /** 서로 다른 값만, 작은 것부터 */
 export const distinct = (vs: readonly number[]) =>
@@ -151,6 +192,18 @@ export function exprPool(): string[] {
   for (let p = -2; p <= 2; p++)
     for (let q = -2; q <= 2; q++) out.add(absText(1, p, q));
   return [...out];
+}
+/**
+ * f−g=(x−r₁)(x−r₂)(x−r₃) 꼴 문항이 함께 쓰는 열쇠: 근의 모음을 옮기고 뒤집어 맞춘다(sameElement · subsetCount).
+ */
+export function rootsKey(rs: readonly number[]) {
+  const s = [...rs].sort((p, q) => p - q);
+  const a = s.map((r) => r - s[0]).join(",");
+  const b = [...s]
+    .reverse()
+    .map((r) => s[s.length - 1] - r)
+    .join(",");
+  return `h2f1:cubic:${a < b ? a : b}`;
 }
 /** 음수를 괄호로 싼 수(식 안에 넣을 때) */
 export const wrap = (v: number) => (v < 0 ? `(${v})` : `${v}`);

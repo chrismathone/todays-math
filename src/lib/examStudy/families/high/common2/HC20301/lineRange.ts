@@ -61,19 +61,19 @@ export const lineRange = spec<A>({
   args: [],
   more: {
     domain:
-      "기울기 ±2 · ±3, 상수 −4~4, 정의역의 끝은 −3~3 에서 1~3 떨어짐, 한쪽 끝만 포함",
-    when: "답이 0 이 아니고 정의역의 정수만 넣은 합과 다르다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
+      "기울기 ±2 · ±3 · ±4, 상수 −4~4, 정의역의 끝은 −4~4 에서 1~5 떨어짐, 한쪽 끝만 포함",
+    when: "답이 0 이 아니고 정의역의 정수만 넣은 합과 다르다. 치역의 두 끝이 0이 아니어서 열린 끝을 넣거나 닫힌 끝을 빼면 답이 바뀐다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
     branch: "기울기가 양수 / 음수",
     load: "치역의 정수 열 개 이하",
     each: () =>
       spread(
         grid(
-          [2, 3, -2, -3],
+          [2, 3, 4, -2, -3, -4],
           span(-4, 4),
-          span(-3, 3),
-          span(-3, 3),
+          span(-4, 4),
+          span(-4, 4),
           [1, 0],
-        ).filter(([, , a, b]) => b - a >= 1 && b - a <= 3),
+        ).filter(([, , a, b]) => b - a >= 1 && b - a <= 5),
         "h2-0301-line-range",
       ) as A[],
     test: (p, q, a, b, left) => {
@@ -81,12 +81,16 @@ export const lineRange = spec<A>({
       return (
         (ys.length > 10 && "정수가 많음") ||
         (!total(ys) && "답이 0") ||
+        (!(p * a + q) && "치역의 끝이 0") ||
+        (!(p * b + q) && "치역의 끝이 0") ||
         (total(ys) === dropOf(p, q, a, b, left) && "정수만 넣어도 같음") ||
         (steady([domText(a, b, left), polyText([p, q])], solveSlots) &&
           "바꾸어도 답이 같은 칸")
       );
     },
     twin: (p, q, a, b, left) => `${p}|${q}|${a}|${b}|${left}`,
+    // 정의역과 식을 함께 옮기거나 뒤집고 함숫값을 옮기거나 부호를 바꾸면 기울기의 크기와 정의역의 길이만 남는다.
+    same: (p, _q, a, b) => [`h2f1:line:${Math.abs(p)}|${b - a}`],
     count: 10,
     drop: (p, q, a, b, left) => `$${dropOf(p, q, a, b, left)}$`,
   },
@@ -97,13 +101,14 @@ export const lineRange = spec<A>({
     const f = polyText([p, q]);
     const keep = left ? fa : fb;
     const range = keep === lo ? `${lo}\\le y<${hi}` : `${lo}<y\\le ${hi}`;
-    const put = (x: number) => f.replace(/x/g, wrap(x));
+    const put = (x: number) =>
+      f.replace(/(\d)x/, `$1\\times ${wrap(x)}`).replace(/x/, wrap(x));
     return {
       branch: p > 0 ? "기울기가 양수" : "기울기가 음수",
       slots: [domText(a, b, left), f],
       answer: `$${total(ys)}$`,
       steps: [
-        `$f(x)=${f}$의 기울기가 ${p > 0 ? "양수이므로 $x$의 값이 커지면 $f(x)$의 값도 커진다" : "음수이므로 $x$의 값이 커지면 $f(x)$의 값은 작아진다"}.`,
+        `함수 $y=${f}$의 그래프의 기울기가 ${p > 0 ? "양수이므로 $x$의 값이 커지면 $f(x)$의 값도 커진다" : "음수이므로 $x$의 값이 커지면 $f(x)$의 값은 작아진다"}.`,
         `$f(${a})=${put(a)}=${fa}$, $f(${b})=${put(b)}=${fb}$이다.`,
         `정의역은 $x=${left ? a : b}$를 포함하고 $x=${left ? b : a}$를 포함하지 않으므로 치역은 $\\{y\\mid ${range}\\}$이다.`,
         `이 범위의 정수는 ${ys.map((y) => `$${y}$`).join(", ")}이다.`,

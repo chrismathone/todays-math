@@ -7,7 +7,7 @@
 import { E, eq, plus, put, rat, res, solve } from "../../check";
 import { spec } from "../../spec";
 import { grid, span, spread } from "../../common1/grid";
-import { listText, polyText, readList, wrap } from "./kit";
+import { listText, polyText, readList, tableKey, wrap } from "./kit";
 
 const FUNC = "m2-04-01-c2";
 const VALUE = "m2-04-01-c3";
@@ -37,6 +37,54 @@ function through(xs: readonly number[], ys: readonly number[]): number[] {
   );
 }
 const fOf = (p: number, q: number) => polyText([1, 0, p, q]);
+/** «ka+mb»의 글 */
+function two(k: number, m: number) {
+  const term = (n: number, v: string, first: boolean) =>
+    `${n < 0 ? "-" : first ? "" : "+"}${Math.abs(n) === 1 ? "" : Math.abs(n)}${v}`;
+  return `${term(k, "a", true)}${term(m, "b", false)}`;
+}
+/**
+ * 채점 기준의 흔한 오류를 끝까지 풀어 나오는 a+b+c. 정수가 아니거나 정답과 같으면 undefined.
+ * cube: 음수인 원소의 세제곱의 부호를 틀림 · moved: 두 식을 뺄 때 좌변만 차례를 바꾸어 a의 부호를 반대로 얻고 그 값으로
+ * b를 구함(b=(F_u−u²a)/u 에 −a를 넣어 b+2ua) · added: 더할 때 b의 부호를 틀림.
+ */
+function mistakes(r: readonly number[], p: number, q: number) {
+  const [a, b, c] = coefsOf(r, p, q);
+  const right = a + b + c;
+  const f = (x: number) => x ** 3 + p * x + q;
+  const total = (ys: number[]) => through(r, ys).reduce((s, v) => s + v, 0);
+  const whole = (v: number) => Math.abs(v - Math.round(v)) < 1e-9;
+  // 대입의 실수: 음수의 세제곱의 부호 · px항의 부호. 끝까지 풀어 정수이고 정답과 다른 첫 실수를 쓴다.
+  const tries: (readonly [number[], string])[] = [
+    ...r
+      .filter((x) => x < 0)
+      .map(
+        (x) =>
+          [
+            r.map((z) => (z === x ? -(z ** 3) + p * z + q : f(z))),
+            `$${wrap(x)}^3$을 $${-(x ** 3)}$로 계산하고`,
+          ] as const,
+      ),
+    ...r
+      .filter((x) => x && p)
+      .map(
+        (x) =>
+          [
+            r.map((z) => (z === x ? z ** 3 - p * z + q : f(z))),
+            `$f(${x})$를 구할 때 $${polyText([p, 0])}$의 부호를 바꾸어 $f(${x})=${x ** 3 - p * x + q}$로 계산하고`,
+          ] as const,
+      ),
+  ];
+  const slip = tries
+    .map(([ys, how]) => [total(ys), how] as const)
+    .find(([v]) => whole(v) && Math.round(v) !== right);
+  if (!slip) return undefined;
+  const u = r.filter((x) => x)[0];
+  const moved = -a + (b + 2 * u * a) + c;
+  const added = a - b + c;
+  const out = { cube: Math.round(slip[0]), how: slip[1], moved, added };
+  return [out.moved, out.added].includes(right) ? undefined : out;
+}
 /** x에 수를 넣은 g의 글: x=−2 → «4a-2b+c», x=0 → «c» */
 function line(x: number) {
   const term = (k: number, v: string) =>
@@ -56,36 +104,56 @@ export const sameCoef = spec<A>({
   pre: [FUNC, VALUE],
   bundle: "같은 함수",
   prompt:
-    "정의역이 $X=\\{@\\}$인 두 함수 $f(x)=@$, $g(x)=ax^2+bx+c$가 서로 같은 함수일 때, 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하고, 그 과정을 서술하시오.",
+    "정의역이 $X=\\{@\\}$이고 공역이 실수 전체의 집합인 두 함수 $f(x)=@$, $g(x)=ax^2+bx+c$가 서로 같은 함수일 때, 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하고, 그 과정을 서술하시오.",
   args: [],
   more: {
     domain:
-      "정의역은 −3~3 에서 서로 다른 세 정수(1 은 넣지 않음 — a+b+c=g(1)=f(1)이 바로 나온다), p · q 는 −3~3",
-    when: "음수인 원소가 있고, 세 원소의 합 · a · b 가 0 이 아니다(오류 풀이가 다른 답으로 끝나게). a, b, c 의 절댓값 15 이하.",
-    branch: "0 이 정의역에 있음 / 없음",
-    load: "함숫값의 절댓값 30 이하",
+      "정의역은 0과 −4~4 에서 0 · 1 이 아닌 서로 다른 두 정수(1 은 넣지 않음 — a+b+c=g(1)=f(1)이 바로 나온다), p · q 는 −3~3",
+    when: "0이 정의역에 있어 c가 바로 정해진다(기본). 음수인 원소가 있고, 세 원소의 합 · a · b · c 가 0 이 아니다. 흔한 오류 셋을 끝까지 풀면 모두 정답과 다른 정수가 나온다. a, b, c 의 절댓값 15 이하.",
+    branch: "음수인 원소가 하나 / 둘",
+    load: "함숫값의 절댓값 70 이하",
     each: () =>
       spread(
-        grid(span(-3, 3), span(-3, 3), span(-3, 3), span(-3, 3), span(-3, 3))
-          .filter(([r1, r2, r3]) => r1 < r2 && r2 < r3)
-          .map(([r1, r2, r3, p, q]) => [[r1, r2, r3], p, q] as A),
+        grid(span(-4, 4), span(-4, 4), span(-3, 3), span(-3, 3))
+          .filter(([u, v]) => u < v && u && v)
+          .map(([u, v, p, q]) => [[u, 0, v].sort((s, t) => s - t), p, q] as A),
         "h2-0301-same-coef",
       ),
     test: (r, p, q) => {
       const [a, b, c] = coefsOf(r, p, q);
+      const w = mistakes(r, p, q);
       return (
+        (!r.includes(0) && "0 이 정의역에 없음") ||
         (r.includes(1) && "1 이 정의역에 있음") ||
         (!r.some((x) => x < 0) && "음수인 원소가 없음") ||
         (!sums(r)[0] && "세 원소의 합이 0") ||
-        (!a || !b ? "a 나 b 가 0" : false) ||
+        (!a || !b || !c ? "a, b, c 가운데 0" : false) ||
         ([a, b, c].some((v) => Math.abs(v) > 15) && "계수가 큼") ||
-        (r.some((x) => Math.abs(x ** 3 + p * x + q) > 30) && "함숫값이 큼") ||
+        (r.some((x) => Math.abs(x ** 3 + p * x + q) > 70) && "함숫값이 큼") ||
         (!(a + b + c) && "답이 0") ||
         (a + b + c === p + q && "항등식으로 견준 답과 같음") ||
-        (!p && !q && "f가 x³뿐")
+        (!p && !q && "f가 x³뿐") ||
+        (!w && "오류의 답이 정수가 아니거나 정답과 같음")
       );
     },
     twin: (r, p, q) => `${r}|${p}|${q}`,
+    // 0이 아닌 두 원소를 x→−x 로 뒤집은 것과 견준다(0은 제자리). f의 p, q 는 열쇠에 넣지 않는다 — 정의역이 같으면
+    // 연립의 짜임이 같다(HC20301 첫 검토 51·57, 52·56).
+    same: (r, p, q) => {
+      const a = r.join(","),
+        b = r
+          .map((x) => -x)
+          .sort((s, t) => s - t)
+          .join(",");
+      // 객관식 «같은 함수 고르기»(sameChoice)와 같은 값의 표 열쇠도 함께 쓴다(비슷한 유형은 함께 돌린다).
+      return [
+        `h2f1:coef:${a < b ? a : b}`,
+        `h2f1:same:${tableKey(
+          r,
+          r.map((x) => x ** 3 + p * x + q),
+        )}`,
+      ];
+    },
     count: 10,
     // 묶음 «같은 함수»에 더하는 판단: 등식은 정의역의 원소에서만 세운다. 빼면 두 식을 항등식으로 보아 계수를
     // 견주고(a=0, b=p, c=q) a+b+c=p+q 를 얻는다.
@@ -93,15 +161,9 @@ export const sameCoef = spec<A>({
     audit: (r, p, q) => {
       const [a, b, c] = coefsOf(r, p, q);
       const right = a + b + c;
-      // 오류 1: 음수인 원소의 세제곱을 양수로 — 그 등식으로 끝까지 풀면 답이 다르다.
-      const neg = r.find((x) => x < 0)!;
-      const ys = r.map((x) => (x === neg ? -(x ** 3) : x ** 3) + p * x + q);
-      const w1 = through(r, ys).reduce((s, v) => s + v, 0);
-      if (Math.abs(w1 - right) < 1e-9) return "세제곱의 부호 오류가 같은 답";
-      // 오류 2: x²의 계수를 견줄 때 a=−(r₁+r₂+r₃).
-      if (-a + b + c === right) return "a의 부호 오류가 같은 답";
-      // 오류 3: 더할 때 b의 부호.
-      if (a - b + c === right) return "b의 부호 오류가 같은 답";
+      const w = mistakes(r, p, q);
+      if (!w) return "오류의 답을 못 만듦";
+      if ([w.cube, w.moved, w.added].includes(right)) return "오류가 같은 답";
       // 대안: h(1)=(1−r₁)(1−r₂)(1−r₃) 로 a+b+c=f(1)−h(1).
       const h1 = r.reduce((s, x) => s * (1 - x), 1);
       if (1 + p + q - h1 !== right) return "대안의 답이 다름";
@@ -112,37 +174,41 @@ export const sameCoef = spec<A>({
     const [a, b, c] = coefsOf(r, p, q);
     const fx = fOf(p, q);
     const fs = r.map((x) => x ** 3 + p * x + q);
-    const neg = r.find((x) => x < 0)!;
     const eqs = r.map((x, i) => `$${line(x)}=${fs[i]}$`);
     const h = r
       .map((x) => `(x${x > 0 ? "-" : "+"}${Math.abs(x)})`.replace("(x+0)", "x"))
       .join("");
     const h1 = r.reduce((s, x) => s * (1 - x), 1);
-    const zero = r.includes(0);
+    const [u, v] = r.filter((x) => x);
+    const [Fu, Fv] = [u, v].map((x) => x ** 3 + p * x + q - c);
+    const w = mistakes(r, p, q)!;
     return {
-      branch: zero ? "0 이 정의역에 있음" : "0 이 정의역에 없음",
+      branch:
+        r.filter((x) => x < 0).length > 1
+          ? "음수인 원소가 둘"
+          : "음수인 원소가 하나",
       slots: [listText(r), fx],
       answer: `$${a + b + c}$`,
       steps: [
-        `두 함수가 서로 같으므로 정의역의 모든 원소에서 $f(x)=g(x)$이다.`,
+        `두 함수의 정의역은 $X$로 같고 공역도 실수 전체의 집합으로 같으므로, 서로 같은 함수이려면 정의역의 모든 원소에서 $f(x)=g(x)$이어야 한다.`,
         [
           `${r.map((x, i) => `$f(${x})=${fs[i]}$`).join(", ")}이므로 $x=${r.join(", ")}$을 넣으면 ${eqs.join(", ")}이다.`,
-          `세 원소 가운데 일부에서만 등식을 세웠다.`,
+          `정의역의 원소를 넣어 등식을 세웠으나 세 원소 가운데 한 원소의 등식이 빠졌다.`,
           `$h(x)=f(x)-g(x)$라 하면 $h$는 $x^3$의 계수가 $1$인 삼차식이고 $h(${r[0]})=h(${r[1]})=h(${r[2]})=0$이므로 $h(x)=${h}$이다.`,
-          `$${wrap(neg)}^3$을 $${-(neg ** 3)}$로 계산했다.`,
+          `${w.how} 끝까지 풀어 $a+b+c=${w.cube}$를 얻었다.`,
         ],
         [
-          `${zero ? `$x=0$의 식에서 $c=${c}$이고, ` : ""}세 식을 연립하여 풀면 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
-          `$a$, $b$, $c$ 가운데 일부만 구했다.`,
-          `$h(x)$를 전개하여 $f(x)-g(x)$와 계수를 견주면 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
-          `$x^2$의 계수를 견줄 때 부호를 바꾸어 $a=${-a}$로 구했다.`,
+          `$x=0$의 식에서 $c=${c}$이다. 나머지 두 식에 $c=${c}$를 넣어 정리하면 $${two(u * u, u)}=${Fu}$, $${two(v * v, v)}=${Fv}$이다. 첫째 식에 $${wrap(v)}$를, 둘째 식에 $${wrap(u)}$를 곱하여 빼면 $${u * u * v - u * v * v}a=${v * Fu - u * Fv}$이므로 $a=${a}$이고, 이것을 첫째 식에 넣으면 $b=${b}$이다.`,
+          `$c$를 구했으나 $a$, $b$ 가운데 하나 이상이 빠졌다.`,
+          `$h(x)$를 전개하여 $f(x)-g(x)$와 계수를 견주어 $a$, $b$, $c$를 구하거나, $a$, $b$, $c$를 구하지 않고 $a+b+c=g(1)=f(1)-h(1)$로 바로 구해도 된다.`,
+          `두 식을 뺄 때 좌변만 차례를 바꾸어 $${u * v * v - u * u * v}a=${v * Fu - u * Fv}$로 놓아 $a=${-a}$를 얻고, 첫째 식에서 $b=${b + 2 * u * a}$를 구해 $a+b+c=${w.moved}$를 얻었다.`,
         ],
         `이때 $g(x)=${polyText([a, b, c])}$이고 ${r.map((x, i) => `$g(${x})=${fs[i]}$`).join(", ")}이므로 정의역의 세 원소에서 모두 $f(x)=g(x)$이다.`,
         [
           `따라서 $a+b+c=${wrap(a)}+${wrap(b)}+${wrap(c)}=${a + b + c}$이다.`,
           `$a$, $b$, $c$를 구했으나 $a+b+c$를 계산하지 않았다.`,
           `$a+b+c=g(1)$이고 $g(1)=f(1)-h(1)=${1 + p + q}-${wrap(h1)}=${a + b + c}$로 구해도 된다.`,
-          `더할 때 $b$의 부호를 바꾸어 $${a - b + c}$를 얻었다.`,
+          `$a+b+c$에 값을 넣었으나 $b$의 부호를 바꾸어 계산해 $${w.added}$를 얻었다.`,
         ],
       ],
     };

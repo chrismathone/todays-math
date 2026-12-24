@@ -7,7 +7,15 @@
 import { need, res } from "../../check";
 import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
-import { distinct, exprPool, listText, readList, steady, valueAt } from "./kit";
+import {
+  distinct,
+  exprPool,
+  listText,
+  readList,
+  steady,
+  tableKey,
+  valueAt,
+} from "./kit";
 
 const FUNC = "m2-04-01-c2";
 const NOT = "m2-04-01-c7";
@@ -34,7 +42,27 @@ const readSet = (c: string) => {
   return readList(m[1]);
 };
 type Wrong = readonly [string, string];
-/** 오답 넷: 구간으로 봄 · 치역을 정의역으로 · 같은 함숫값의 짝을 빠뜨림 · Y 밖의 수를 넣음 */
+/**
+ * 흔한 계산 실수로 얻는 함숫값과 그 실수: 절댓값을 벗기지 않음 · 음수의 제곱을 음수로 계산함.
+ * 그 실수로 값이 달라지지 않는 자리면 undefined.
+ */
+function slip(f: string, u: number): readonly [number, string] | undefined {
+  if (f.includes("|")) {
+    const raw = valueAt(f.replace(/\|([^|]+)\|/, "($1)"), u);
+    return raw !== valueAt(f, u)
+      ? [raw, "절댓값을 벗기지 않고 계산해"]
+      : undefined;
+  }
+  const a = (valueAt(f, 1) + valueAt(f, -1)) / 2 - valueAt(f, 0);
+  if (u >= 0 || !a) return undefined;
+  return [valueAt(f, u) - 2 * a * u * u, `$(${u})^2$을 $${-u * u}$로 계산해`];
+}
+const rangeOf = (us: readonly number[], f: string, ys: readonly number[]) =>
+  distinct(best(us, f, ys).map((u) => valueAt(f, u)));
+/**
+ * 오답 넷: 구간으로 봄 · 정의역 대신 치역 · 정답의 진부분집합(같은 함숫값의 두 원소 가운데 하나만 · 계산 실수로 뺌)
+ * · 계산 실수로 넣음(없으면 U를 그대로). 오답의 까닭은 그 보기가 나오는 실수이다.
+ */
 function wrongs(
   us: readonly number[],
   f: string,
@@ -46,6 +74,7 @@ function wrongs(
     const t = setText(distinct(xs));
     if (xs.length && t !== setText(m) && !out.some((w) => w[0] === t))
       out.push([t, why]);
+    return out.some((w) => w[0] === t);
   };
   const b = between(us, f, ys);
   const gap = b.find((u) => !m.includes(u));
@@ -55,29 +84,47 @@ function wrongs(
       `$Y$를 $${Math.min(...ys)}$ 이상 $${Math.max(...ys)}$ 이하의 수로 보아 $f(${gap})=${valueAt(f, gap)}$인 $${gap}$까지 넣었다.`,
     );
   add(
-    m.map((u) => valueAt(f, u)),
-    `정의역 대신 함숫값을 모은 치역을 구했다.`,
+    rangeOf(us, f, ys),
+    `정의역 $X$의 원소를 구해야 하는데 $Y$에 드는 함숫값을 모은 치역을 구했다.`,
   );
-  // 함숫값이 같은 두 원소 가운데 하나를 빠뜨림
-  for (const u of m) {
-    const twin = m.find((v) => v !== u && valueAt(f, v) === valueAt(f, u));
-    if (twin !== undefined && u < 0) {
-      add(
-        m.filter((v) => v !== u),
-        `$f(${u})=${valueAt(f, u)}$도 $Y$의 원소인데 $${u}$을 빠뜨렸다.`,
-      );
-      break;
-    }
+  // 정답의 진부분집합: 같은 함숫값의 두 원소 가운데 하나만 넣거나, 계산 실수로 한 원소를 뺀다.
+  const twin = m.find((u) =>
+    m.some((v) => v < u && valueAt(f, v) === valueAt(f, u)),
+  );
+  let sub = false;
+  if (twin !== undefined) {
+    const other = m.find(
+      (v) => v < twin && valueAt(f, v) === valueAt(f, twin),
+    )!;
+    sub = add(
+      m.filter((v) => v !== twin),
+      `$f(${other})=f(${twin})=${valueAt(f, twin)}$인데 $Y$의 원소 $${valueAt(f, twin)}$에 대응하는 $x$를 하나만 골랐다.`,
+    );
   }
-  for (const u of us)
-    if (!m.includes(u) && u !== gap) {
+  for (const u of m) {
+    if (sub) break;
+    const s = slip(f, u);
+    if (s && !ys.includes(s[0]))
+      sub = add(
+        m.filter((v) => v !== u),
+        `${s[1]} $f(${u})=${s[0]}$로 보아 $${u}$를 뺐다.`,
+      );
+  }
+  for (const u of us) {
+    if (out.length >= 4) break;
+    const s = slip(f, u);
+    if (!m.includes(u) && s && ys.includes(s[0]))
       add(
         [...m, u],
-        `$f(${u})=${valueAt(f, u)}$은 $Y$의 원소가 아닌데 $${u}$를 넣었다.`,
+        `${s[1]} $f(${u})=${s[0]}$가 $Y$의 원소라고 보아 $${u}$까지 넣었다.`,
       );
-      if (out.length >= 4) break;
-    }
-  return out.slice(0, 4);
+  }
+  if (out.length < 4)
+    add(
+      [...us],
+      `함숫값이 $Y$의 원소인지 확인하지 않고 $U$를 그대로 정의역으로 보았다.`,
+    );
+  return sub ? out.slice(0, 4) : [];
 }
 const solveSlots = ([fText, ysText, usText]: readonly string[]) =>
   listText(best(readList(usText), String(fText), readList(ysText)));
@@ -121,8 +168,8 @@ export const domainChoice = spec<A>({
   more: {
     domain:
       "U는 연이은 정수 다섯 · 여섯, f는 이차식 · 절댓값이 든 식, Y는 함숫값 둘 · 셋과 그 사이의 함숫값이 아닌 수 하나",
-    when: "원소가 가장 많은 X가 둘 이상의 원소를 갖고 U와 같지 않다. Y를 구간으로 본 집합이 답과 다르다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
-    branch: "같은 함숫값을 갖는 두 원소가 답에 있음 / 없음",
+    when: "원소가 가장 많은 X가 둘 이상의 원소를 갖고 U와 같지 않다. Y를 구간으로 본 집합이 답과 다르다. 보기에 정답의 진부분집합과 치역이 있다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
+    branch: "치역 보기가 U의 부분집합 / 치역 보기에 U 밖의 수가 있음",
     load: "함숫값의 절댓값 9 이하",
     each: candidates,
     test: (us, f, ys) => {
@@ -133,11 +180,21 @@ export const domainChoice = spec<A>({
         ((m.length < 2 || m.length === us.length) && "답의 원소 수") ||
         (between(us, f, ys).length === m.length && "구간으로 보아도 같음") ||
         (wrongs(us, f, ys).length < 4 && "오답이 모자람") ||
+        (!wrongs(us, f, ys).some(([t]) => t === setText(rangeOf(us, f, ys))) &&
+          "치역 보기가 없음") ||
         (steady([f, listText(ys), listText(us)], solveSlots) &&
           "바꾸어도 답이 같은 칸")
       );
     },
     twin: (us, f, ys) => `${us}|${f}|${ys}`,
+    // U와 식을 함께 옮기거나 뒤집고, 함숫값과 Y를 함께 옮기거나 부호를 바꾸거나 배수로 한 것은 같은 문항이다.
+    same: (us, f, ys) => [
+      `h2f1:domain:${tableKey(
+        us,
+        us.map((u) => valueAt(f, u)),
+        ys,
+      )}`,
+    ],
     count: 10,
     drop: (us, f, ys) => setText(between(us, f, ys)),
     audit: (us, f, ys) => {
@@ -157,13 +214,10 @@ export const domainChoice = spec<A>({
     const m = best(us, f, ys);
     const rows = us.map((u) => `$f(${u})=${valueAt(f, u)}$`).join(", ");
     const out = us.filter((u) => !m.includes(u));
-    const pair = m.some((u) =>
-      m.some((v) => v !== u && valueAt(f, v) === valueAt(f, u)),
-    );
     return {
-      branch: pair
-        ? "같은 함숫값을 갖는 두 원소가 답에 있음"
-        : "같은 함숫값을 갖는 두 원소가 답에 없음",
+      branch: rangeOf(us, f, ys).every((v) => us.includes(v))
+        ? "치역 보기가 U의 부분집합"
+        : "치역 보기에 U 밖의 수가 있음",
       slots: [f, listText(ys), listText(us)],
       answer: setText(m),
       steps: [

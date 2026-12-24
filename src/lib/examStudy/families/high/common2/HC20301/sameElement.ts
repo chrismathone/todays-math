@@ -6,7 +6,14 @@
 import { E, eq, n, need, res } from "../../check";
 import { spec } from "../../spec";
 import { grid, span, spread } from "../../common1/grid";
-import { diffCoefs, factorText, polyText, steady, sumText } from "./kit";
+import {
+  diffCoefs,
+  factorText,
+  polyText,
+  rootsKey,
+  steady,
+  sumText,
+} from "./kit";
 
 const FUNC = "m2-04-01-c2";
 const FACTOR = "h1-02-04-c1";
@@ -26,6 +33,33 @@ function parts(r0: number, r1: number, r2: number, e: number) {
 /** t 의 값들: r₀ 이 아닌 서로 다른 해 */
 const others = (r0: number, r1: number, r2: number) =>
   [...new Set([r1, r2])].filter((r) => r !== r0).sort((p, q) => p - q);
+/**
+ * 채점 기준의 흔한 오류를 끝까지 풀어 나오는 답. 없으면 undefined.
+ * flip: 인수 (x−t)를 (x+t)로 잘못 써서 −t를 해로 얻음 · miss: 해 하나를 빠뜨림(t가 하나면 몫의 근의 부호를 틀림)
+ * · with0: t=r₀도 된다고 봄.
+ */
+function errors(r0: number, r1: number, r2: number) {
+  const ts = others(r0, r1, r2);
+  const right = ts.reduce((s, r) => s + r, 0);
+  const rs = roots(r0, r1, r2);
+  const two = ts.length === 2;
+  const flips = ts.flatMap((t) => {
+    const i = rs.indexOf(t);
+    const bad = [...new Set(rs.map((r, j) => (j === i ? -r : r)))].filter(
+      (r) => r !== r0,
+    );
+    const v = bad.reduce((s, r) => s + r, 0);
+    return bad.length && (two || bad.length === 1) && v !== right
+      ? [[t, v] as const]
+      : [];
+  });
+  if (!flips.length) return undefined;
+  const [flipped, flip] = flips[0];
+  const missed = two ? (ts.find((t) => t !== flipped) ?? ts[0]) : ts[0];
+  const miss = two ? right - missed : -ts[0];
+  if (!two && -ts[0] === r0) return undefined;
+  return { flipped, flip, missed, miss, with0: right + r0 };
+}
 /** 인쇄된 칸에서 f−g 의 정수근을 찾아 r₀을 뺀 합을 구한다. */
 function solveSlots([r0t, f, g]: readonly string[]) {
   const r0 = Number(r0t);
@@ -56,13 +90,15 @@ export const sameElement = spec<A>({
   concepts: [4, 2],
   pre: [FUNC, FACTOR],
   bundle: "같은 함수",
-  prompt:
-    "정의역이 $X=\\{@, t\\}$인 두 함수 $f(x)=@$, $g(x)=@$가 서로 같은 함수일 때, 실수 $t$의 값의 합을 구하고, 그 과정을 서술하시오.",
+  prompt: [
+    "정의역이 $X=\\{@, t\\}$이고 공역이 실수 전체의 집합인 두 함수 $f(x)=@$, $g(x)=@$가 서로 같은 함수일 때, 실수 $t$의 값을 구하고, 그 과정을 서술하시오.",
+    "정의역이 $X=\\{@, t\\}$이고 공역이 실수 전체의 집합인 두 함수 $f(x)=@$, $g(x)=@$가 서로 같은 함수일 때, 모든 실수 $t$의 값의 합을 구하고, 그 과정을 서술하시오.",
+  ],
   args: [],
   more: {
     domain:
       "r₀은 0 이 아닌 −3~3, 다른 두 근은 −3~3(r₀과 같으면 r₀이 중근), f(x)=x³+ex(e는 −2~2)",
-    when: "t의 값이 하나 이상이고 합이 0 이 아니다. g의 x²의 계수가 0 이 아니고 계수의 절댓값 12 이하. 발문의 수를 하나 바꾸면 답이 바뀐다.",
+    when: "t의 값이 하나 이상이고 합이 0 이 아니다. t에 0이 들지 않는다(양변을 x로 나누어 0을 잃어도 답이 같아지지 않게). g의 x²의 계수가 0 이 아니고 계수의 절댓값 12 이하. 발문의 수를 하나 바꾸면 답이 바뀐다. t가 하나면 «t의 값», 둘이면 «모든 t의 값의 합»을 묻는다.",
     branch: "t의 값이 둘 / 하나(중근)",
     load: "근 −3~3",
     each: () =>
@@ -85,31 +121,30 @@ export const sameElement = spec<A>({
       return (
         (!ts.length && "t가 없음") ||
         (!sum && "답이 0") ||
+        (ts.includes(0) && "t에 0이 듦") ||
         (!gs[0] && "g의 x²의 계수가 0") ||
         (gs.some((v) => Math.abs(v) > 12) && "g의 계수가 큼") ||
         (steady([String(r0), f, g], solveSlots) && "바꾸어도 답이 같은 칸")
       );
     },
     twin: (r0, r1, r2, e) => `${r0}|${r1}|${r2}|${e}`,
+    // f−g 의 근을 주어진 원소에서 본 자리로 맞추고(평행이동) 좌우를 뒤집은 것과 견준다. f의 x항 계수는 f−g를 안 바꾼다.
+    same: (r0, r1, r2) => {
+      const p = [r1 - r0, r2 - r0].sort((a, b) => a - b).join(",");
+      const q = [r0 - r1, r0 - r2].sort((a, b) => a - b).join(",");
+      return [`h2f1:element:${p < q ? p : q}`, rootsKey([r0, r1, r2])];
+    },
     count: 10,
     drop: (r0, r1, r2) => {
       const ts = others(r0, r1, r2);
       return `$${ts.reduce((s, r) => s + r, 0) + r0}$`;
     },
     audit: (r0, r1, r2) => {
-      const ts = others(r0, r1, r2);
-      const right = ts.reduce((s, r) => s + r, 0);
-      // 오류 1: 인수 (x−r) 를 (x+r) 로 — 0 이 아닌 다른 근이 부호를 바꾼다.
-      const flip = ts.find((t) => t !== 0);
-      if (flip === undefined) return "부호를 바꿀 근이 없음";
-      if (right - 2 * flip === right) return "부호 오류가 같은 답";
-      // 오류 2: r₀ 까지 더함.
-      if (right + r0 === right) return "r₀을 더해도 같은 답";
-      // 대안: 근과 계수의 관계 — 세 근의 합에서 r₀(중근이면 두 번)을 뺌.
-      const all = r0 + r1 + r2;
-      const dup = [r1, r2].filter((r) => r === r0).length + 1;
-      const extra = r1 === r2 && r1 !== r0 ? r1 : 0;
-      if (all - dup * r0 - extra !== right) return "대안의 답이 다름";
+      const w = errors(r0, r1, r2);
+      if (!w) return "오류의 답을 못 만듦";
+      const right = others(r0, r1, r2).reduce((s, r) => s + r, 0);
+      if ([w.flip, w.miss, w.with0].includes(right))
+        return "오류의 답이 정답과 같음";
       return false;
     },
   },
@@ -120,36 +155,45 @@ export const sameElement = spec<A>({
     const distinct = [...new Set(rs)].sort((p, q) => p - q);
     const d = polyText(diffCoefs(f, g));
     const sum = ts.reduce((s, r) => s + r, 0);
-    const flip = ts.find((t) => t !== 0)!;
+    const w = errors(r0, r1, r2)!;
     const fv = r0 ** 3 + e * r0;
-    const all = r0 + r1 + r2;
-    const twice = rs.filter((r) => r === r0).length > 1;
-    const double = r1 === r2 && r1 !== r0;
+    const quot = polyText([1, -(r1 + r2), r1 * r2]);
+    const two = ts.length === 2;
+    // 묻는 것: t가 하나면 «t의 값», 둘이면 «t의 값의 합»
+    const said = (v: number) =>
+      two ? `$t$의 값의 합을 $${v}$로 구했다` : `$t=${v}$로 구했다`;
     return {
-      branch: ts.length === 2 ? "t의 값이 둘" : "t의 값이 하나(중근)",
+      branch: two ? "t의 값이 둘" : "t의 값이 하나(중근)",
+      form: two ? 1 : 0,
       slots: [r0, f, g],
       answer: `$${sum}$`,
       steps: [
-        `두 함수가 서로 같으므로 정의역의 모든 원소 $x$에서 $f(x)=g(x)$이다. 곧 $${r0}$과 $t$는 모두 방정식 $f(x)=g(x)$의 해이다.`,
+        `두 함수의 정의역은 $X$로 같고 공역도 실수 전체의 집합으로 같으므로, 서로 같은 함수이려면 정의역의 모든 원소 $x$에서 $f(x)=g(x)$이어야 한다. 곧 $${r0}$과 $t$는 모두 방정식 $f(x)=g(x)$의 해이다.`,
         [
-          `$f(x)-g(x)=${d}$이고, $x=${r0}$을 넣으면 $0$이므로 $${factorText([r0])}$를 인수로 가져 $${d}=${factorText(rs)}$이다.`,
+          `$f(x)-g(x)=${d}$이고, $x=${r0}$을 넣으면 $0$이므로 $${factorText([r0])}$를 인수로 가져 $${d}=${factorText([r0])}(${quot})=${factorText(rs)}$이다.`,
           `$f(x)-g(x)$를 정리했으나 인수분해하지 않았다.`,
           `$f(${r0})=g(${r0})=${fv}$임을 확인하고 조립제법으로 $${factorText([r0])}$로 나누어 인수분해해도 된다.`,
-          `$${factorText([flip])}$를 $${factorText([-flip])}$로 잘못 써서 $x=${-flip}$을 해로 얻었다.`,
+          `$${factorText([w.flipped])}$를 $${factorText([-w.flipped])}$로 잘못 써서 $x=${-w.flipped}$을 해로 얻어 ${said(w.flip)}.`,
         ],
         [
           `방정식 $f(x)=g(x)$의 서로 다른 해는 ${distinct.map((r) => `$x=${r}$`).join(", ")}이다.`,
-          `인수분해한 식에서 해를 읽었으나 서로 다른 해를 정리하지 않았다.`,
-          `세 근의 합이 $${all}$임을 근과 계수의 관계로 구하고 ${twice ? `중근 $${r0}$을 두 번` : double ? `$${r0}$과 중근 $${r1}$을 한 번씩` : `$${r0}$을`} 빼어 나머지 해를 구해도 된다.`,
-          `$x=${flip}$을 해에서 빠뜨렸다.`,
+          `인수분해한 식에서 해를 읽었으나 해의 일부가 빠졌다.`,
+          `$f(x)-g(x)$를 $${factorText([r0])}$로 나눈 몫으로 이차방정식 $${quot}=0$을 세우고, 이것을 풀어 나머지 해를 구해도 된다.`,
+          two
+            ? `$x=${w.missed}$을 해에서 빠뜨려 ${said(w.miss)}.`
+            : `이차방정식 $${quot}=0$을 풀 때 부호를 잘못 보아 ${said(w.miss)}.`,
         ],
         [
           `$X=\\{${r0}, t\\}$에서 집합의 원소는 서로 다르므로 $t\\ne ${r0}$이고, $t$는 ${ts.map((t) => `$${t}$`).join(" 또는 ")}이다.`,
           `$t$가 될 수 있는 값을 구했으나 $t\\ne ${r0}$의 까닭을 쓰지 않았다.`,
-          `$t$의 값마다 $X$를 쓰고 두 원소에서 $f$와 $g$의 함숫값이 같은지 확인해도 된다.`,
-          `$t=${r0}$도 된다고 보아 $${r0}$까지 더했다.`,
+          `$t=${r0}$이면 $X$의 원소가 하나뿐이 되어 두 원소로 쓴 정의역과 맞지 않으므로 $t=${r0}$을 뺀다고 써도 된다.`,
+          two
+            ? `$t=${r0}$도 된다고 보아 $${r0}$까지 더해 ${said(w.with0)}.`
+            : `$t=${r0}$도 된다고 보아 $t$의 값을 $${r0}$, $${ts[0]}$ 둘로 답했다.`,
         ],
-        `따라서 $t$의 값의 합은 $${sumText(ts)}$이다.`,
+        two
+          ? `따라서 모든 실수 $t$의 값의 합은 $${sumText(ts)}$이다.`
+          : `따라서 $t=${sum}$이다.`,
       ],
     };
   },
