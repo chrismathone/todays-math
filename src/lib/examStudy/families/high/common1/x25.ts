@@ -37,6 +37,18 @@ const I25 = inequalityLessons.find((l) => l.lesson === "HC10225")!;
 const PUB = new Map(I25.specs.map((s) => [s.key, s]));
 /** 앞에서 n개(후보가 많으면 고르는 단계가 모두 만들어 보느라 느리다) */
 const few = <T>(list: readonly T[], n = 300) => list.slice(0, n);
+/** 공개한 two-abs-sum-cases 의 두 점과 x를 -x로 바꾼 두 점 */
+const TWO_ABS_PUBLIC = new Set(
+  (
+    PUB.get("two-abs-sum-cases")!.args as readonly (readonly number[])[]
+  ).flatMap(([a, b]) => [`${a}|${b}`, `${-b}|${-a}`]),
+);
+/** 공개한 bus-stop-two-distances 의 학교 위치와 배수 */
+const BUS_PUBLIC = new Set(
+  (
+    PUB.get("bus-stop-two-distances")!.args as readonly (readonly number[])[]
+  ).map(([b, k]) => `${b}|${k}`),
+);
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 const PLACES = span(0, 4);
@@ -114,6 +126,14 @@ const partOf = (item: HighCase, at: number, part: 0 | 1 | 2 | 3) => {
   if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
   return line[part];
 };
+/**
+ * 줄 `at` 앞에 배점 없는 풀이 줄을 넣는다. 별책 풀이 높이(228.6mm): 채점 줄 하나는 풀이 · 기준 · 만점에 세 번 찍히므로,
+ * 긴 셈은 이 줄로 옮겨 한 번만 찍히게 하고 채점 줄에는 점수를 주는 까닭과 결론을 남긴다(2026-12-25).
+ */
+const insertLine = (item: HighCase, at: number, text: string): HighCase => ({
+  ...item,
+  steps: [...item.steps.slice(0, at), text, ...item.steps.slice(at)],
+});
 /** 모든 줄 · 채점 칸의 글에서 from 을 to 로 바꾼다 */
 const swapAll = (item: HighCase, from: RegExp, to: string): HighCase => ({
   ...item,
@@ -216,9 +236,9 @@ export const x25: HighExpansion = {
     }),
     "two-abs-sum-cases": more<[number, number, string, number]>({
       domain: "두 점 a<b는 -6~8, 합과 비교하는 수 c는 b-a+1~14, 부등호 넷",
-      when: "c가 두 점 사이의 거리보다 커야 가운데 범위 밖에도 해가 있다.",
+      when: "c가 두 점 사이의 거리보다 커야 가운데 범위 밖에도 해가 있다. 끝점 (a+b±c)/2가 정수이다(a+b+c가 짝수).",
       branch: "합이 작다 / 크다",
-      load: "끝점의 분모 2",
+      load: "끝점이 정수",
       each: () =>
         spread(
           grid(span(-6, 8), span(-6, 8), ALL, span(2, 14)).filter(
@@ -226,6 +246,12 @@ export const x25: HighExpansion = {
           ),
           "x25-two-abs",
         ),
+      // 별책 풀이 높이(228.6mm): 끝점이 분수이면 분수가 든 줄이 열 줄 남짓이라 287.5mm였다(분수만으로 54mm). 끝점이
+      // 정수인 조건만 쓴다 — 고른 다섯 가운데 끝점이 분수였던 다섯째만 바뀐다(총괄 msg_43dc27fe61e6). 바뀐 수가 공개한
+      // 문항과 같은 두 점(또는 x를 -x로 바꾼 두 점)이 되지 않게 한다.
+      test: (a, b, _rel, c) =>
+        ((a + b + c) % 2 !== 0 && "끝점이 분수") ||
+        (TWO_ABS_PUBLIC.has(`${a}|${b}`) && "공개 문항과 같은 두 점"),
       twin: (a, b, rel, c) => `${b - a}|${c}|${rel}`,
       // 검토 4: 거리의 합을 한꺼번에 읽는 풀이(바깥으로 d만큼 나가면 합이 (b−a)+2d)를 바깥 두 범위의 기준과 합치는 기준의
       // 대안에 둔다.
@@ -418,8 +444,11 @@ export const x25: HighExpansion = {
         const c = F(-q, p);
         const R = num(F(k, p));
         const at = `두 해를 중심이 $${num(c)}$, 반지름이 $${R}$인 범위와 중심이 $a$, 반지름이 $${d}$인 범위로 읽고, 두 범위가 만날 조건 $${distT("a", c)}${both ? "\\le " : "<"}${R}+${d}$를 바로 세운 풀이는`;
-        let x = alsoAlt(item, 1, `${at} 이 기준의 점수를 준다.`);
-        x = alsoAlt(x, 2, `${at} 이 기준의 점수를 준다.`);
+        // 별책 풀이 높이(228.6mm — 231.8mm이던 것): 기준 1 · 2에는 같은 풀이를 수 없이 적는다. 중심과 반지름의 수(분수일 수
+        // 있다)를 적은 식은 그 식을 푸는 기준 3에만 둔다.
+        const brief = `두 해를 중심과 반지름으로 읽고 두 범위가 만날 조건(중심 사이의 거리가 반지름의 합${both ? " 이하" : "보다 작음"})을 바로 세운 풀이는 이 기준의 점수를 준다.`;
+        let x = alsoAlt(item, 1, brief);
+        x = alsoAlt(x, 2, brief);
         return alsoAlt(x, 3, `${at} 이 식을 풀어 $a$의 범위를 얻어도 된다.`);
       },
       count: 3,
@@ -715,15 +744,51 @@ export const x25: HighExpansion = {
           ),
           "x25-bus",
         ),
+      // 별책 풀이 높이(228.6mm): 두 조건의 해의 네 끝 b/(k-1) · b/(k+1) · (b±s)/2 가운데 셋 이상이 분수이면 분수가 든 줄이
+      // 풀이와 채점에 열 번 넘게 찍혀 글을 줄여도 234mm였다. 그런 수는 쓰지 않는다 — 고른 다섯 가운데 둘만 바뀐다
+      // (총괄 msg_43dc27fe61e6). 바뀐 수의 첫째 조건이 공개한 문항과 같아지지 않게 한다.
+      test: (b, k, s) =>
+        ((b % (k - 1) ? 1 : 0) +
+          (b % (k + 1) ? 1 : 0) +
+          ((b + s) % 2 ? 2 : 0) >=
+          3 &&
+          "분수인 끝이 많음") ||
+        (BUS_PUBLIC.has(`${b}|${k}`) && "공개 문항과 같은 첫째 조건"),
       twin: (b, k, s) => `${b}|${k}|${s}`,
       // 검토 4: 두 조건을 절댓값 부등식으로 옮긴 판단(해설 첫 줄)만 바르게 한 답도 기준 1의 부분 점수를 받는다.
-      patch: (item) =>
-        remark(
+      // 별책 풀이 높이(228.6mm — 242.7 ~ 270.4mm이던 것): 범위마다 벗겨 푼 셈은 조건마다 배점 없는 풀이 줄로 옮기고,
+      // 기준 1 · 2의 채점 줄에는 점수를 주는 까닭(가운데 범위에서 |x-b|의 부호 · 거리의 합이 b로 일정)과 두 조건의 해를
+      // 남긴다. 검산이 읽는 두 조건의 해의 끝은 그대로 그 줄에 있다.
+      patch: (item: HighCase, b: number, _k: number, s: number) => {
+        let out = remark(
           item,
           1,
           1,
           `${partOf(item, 1, 1).replace(/다\.$/, "")}거나, 두 조건을 절댓값 부등식으로 옮겼으나 범위를 나누지 못했다.`,
-        ),
+        );
+        const cut = (at: number) => {
+          const m = /^(.+) 따라서 (\S+ 조건의 해는 .+이다\.)$/.exec(
+            partOf(out, at, 0),
+          );
+          if (!m) throw Error(`${at}번 줄을 가를 수 없습니다.`);
+          return [m[1], m[2]] as const;
+        };
+        const [work1, end1] = cut(1);
+        const [work2, end2] = cut(2);
+        out = remark(
+          out,
+          1,
+          0,
+          `$0\\le x<${b}$에서 $|x-${b}|=${b}-x$임에 주의하여 세 범위의 해를 합치면 ${end1}`,
+        );
+        out = remark(
+          out,
+          2,
+          0,
+          `가운데 범위에서 일정한 좌변 $${b}$는 $${s}$ 이하라 모두 해이므로, 세 범위의 해를 합치면 ${end2}`,
+        );
+        return insertLine(insertLine(out, 2, work2), 1, work1);
+      },
       count: 5,
     }),
 
@@ -831,6 +896,20 @@ export const x25: HighExpansion = {
           ),
           500,
         ),
+      // 별책 풀이 높이(228.6mm): k의 범위의 끝이 분수이면 분수가 든 줄이 풀이와 채점에 열 번 넘게 찍혀 245.8mm였다(끝이
+      // 정수인 문항은 174.8mm). 끝이 분수인 수는 쓰지 않는다 — 고른 셋 가운데 하나만 바뀐다(총괄 msg_43dc27fe61e6).
+      test: (...args) => {
+        try {
+          const made = (
+            PUB.get("abs-below-line-k-range")!.make as (
+              ...a: unknown[]
+            ) => HighCase
+          )(...args);
+          return made.answer.includes("frac") && "k의 끝이 분수";
+        } catch {
+          return false;
+        }
+      },
       // 검토 1: x를 몇 배 하면 kx 의 k는 그대로이고 두 상수가 함께 배로 바뀐다. x를 −x로 바꾸면 상수의 부호가 바뀐다.
       // 등호도 지운다(|x+4|+|x−4|≤kx 와 |x−5|+|x+5|<kx 가 같다).
       // 두 무게를 함께 배로 늘인 것(3|x+4|+3|x−4|)도 k만 배가 되는 같은 문항이다.
