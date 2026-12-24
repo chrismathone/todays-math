@@ -399,7 +399,8 @@ export const x205: HighExpansion = {
             def,
             [
               first[0],
-              first[1],
+              // 재검토(12-24 셋째) 28~32: 부분 점수에 빠진 것을 적는다.
+              "음수의 제곱근을 $i$로 바르게 나타냈으나 곱의 값을 구하지 못했다.",
               "두 수를 먼저 간단한 꼴로 고친 뒤 곱해도 되고, 두 수가 모두 음수이면 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$, 그렇지 않으면 $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$임을 써서 바로 구해도 된다.",
               first[3],
             ],
@@ -1062,6 +1063,9 @@ export const x205: HighExpansion = {
             [1, vs[0] / d, -vs[1] / d].join(","),
             `1,${d},a:${vs[0]}`,
             `1,${d},b:${vs[1]}`,
+            // 재검토(12-24 셋째) 93 · 97: 분자의 두 수가 부호를 맞바꾼 자리에 있을 뿐이면(√20+√-80 · √80+√-20) 같은
+            // 문항이다. 분모와 분자의 두 절댓값으로도 짓는다.
+            `1,${d},abs:${[Math.abs(vs[0]), Math.abs(vs[1])].sort((p, q) => p - q).join(",")}`,
           ];
         }
         const g = gcd(vs[0], vs[1]);
@@ -1089,8 +1093,15 @@ export const x205: HighExpansion = {
         // 풀이는 다섯 줄 이상이어야 하므로, 증명의 둘째 줄을 «과정»과 «결론»으로 나누어 결론을 기준 1에 둔다.
         const cut = s1.indexOf("이다. ") + "이다.".length;
         const [mid, end] = [s1.slice(0, cut), s1.slice(cut + 1)];
+        // 재검토(12-24 셋째) 93~97 기준 1: «따라서 (발문이 준 결론)이다»는 만점의 근거가 아니다. 증명의 두 단계를 만점
+        // 문장에 적는다 — 몫은 b=-n으로 놓아 구한 두 값을, 곱은 a=-m, b=-n으로 놓아 구한 곱과 mn=ab를.
+        if (!/^(따라서 |\$ab=)/.test(end))
+          throw Error("증명의 결론 줄이 아닙니다.");
+        const proved = form
+          ? "$b=-n$으로 놓아 구한 두 값 $\\dfrac{\\sqrt{a}}{\\sqrt{b}}=-\\sqrt{\\dfrac{a}{n}}i$와 $\\sqrt{\\dfrac{a}{b}}=\\sqrt{\\dfrac{a}{n}}i$를 견주면 $\\dfrac{\\sqrt{a}}{\\sqrt{b}}=-\\sqrt{\\dfrac{a}{b}}$이다."
+          : "$a=-m$, $b=-n$으로 놓아 구한 $\\sqrt{a}\\sqrt{b}=-\\sqrt{mn}$에서 $mn=(-m)(-n)=ab$이므로 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$이다.";
         const proof: readonly [string, string, string, string] = [
-          `${end} ${use}`,
+          `${proved} ${use}`,
           form
             ? "좌변과 우변을 각각 $i$를 써서 나타내어 성질을 증명하는 일과 그 성질로 앞의 분수의 값을 구하는 일 가운데 하나만 바르게 했다."
             : "$a=-m$, $b=-n$으로 놓아 곱이 $-\\sqrt{mn}$이고 $mn=ab$임을 보이는 증명과 그 성질로 두 제곱근의 곱을 구하는 일 가운데 하나만 바르게 했다.",
@@ -1099,9 +1110,15 @@ export const x205: HighExpansion = {
             : "$\\sqrt{a}\\sqrt{b}$와 $-\\sqrt{ab}$를 각각 $\\sqrt{m}$, $\\sqrt{n}$과 $i$로 나타내어 두 식이 같음을 보여도 된다.",
           m1[3],
         ];
+        // 재검토(12-24 셋째): 부분 점수에 무엇이 빠진 답안인지 적는다.
+        if (!m2[1].endsWith("구했다."))
+          throw Error("기준 2의 부분 점수가 바뀌었습니다.");
         const rest: readonly [string, string, string, string] = [
           m2[0],
-          m2[1],
+          m2[1].replace(
+            /구했다\.$/,
+            "구했으나 주어진 식의 값을 구하지 못했다.",
+          ),
           form
             ? "분자를 하나의 복소수로 정리한 뒤 분모의 $i$를 써서 나누어 값을 구해도 이 기준의 점수를 준다. 이때는 증명한 성질을 쓰지 않았으므로 증명을 보는 기준에서는 증명한 만큼만 점수를 준다."
             : "두 제곱근을 먼저 더하여 하나의 순허수로 고친 뒤 제곱하여 값을 구해도 이 기준의 점수를 준다. 이때는 증명한 성질을 쓰지 않았으므로 증명을 보는 기준에서는 증명한 만큼만 점수를 준다.",
@@ -1109,7 +1126,9 @@ export const x205: HighExpansion = {
         ];
         return { ...item, steps: [s0, mid, proof, s2, rest] };
       },
-      count: 5,
+      // 재검토(12-24 셋째) 93 · 97: 분자의 두 수를 맞바꾼 것을 바꾸지 않고 뺀다. 공개 판(곱 셋 · 몫 둘)과 합친 아홉에서
+      // 한 갈래는 넷까지라 넷째(곱)를 고를 수 없어, 셋만 두고 뒤의 곱 문항(-6 · -96)도 함께 빠진다.
+      count: 3,
     }),
     "real-or-imaginary-with-roots": more<
       [number, number, number, number, 1 | -1]
@@ -1141,15 +1160,25 @@ export const x205: HighExpansion = {
       // 실수가 되는 x와 순허수가 되는 x가 같으면 같은 일차방정식 둘을 푸는 셈이다.
       // 재검토 98 · 102 · 공개-116: 식 전체의 부호(c와 e를 함께 바꿈), 둘째 인수의 허수부분의 부호, 근호 안의 m만 다른
       // 것은 같은 문항이다. c=rm으로 놓으면 m은 한쪽 답의 배수만 바꾸므로 (p, q, |c|/m)으로도 짓는다.
+      // 재검토(12-24 셋째) 101 · 102(공개-118 · 119): 둘째 인수 전체의 부호를 걷으면(c와 e를 함께 바꾸면) 근호 안의 m만
+      // 다른 것도 같은 문항이다. 부호를 걷은 (p, q, |c|, 둘째 근호의 부호)로도 짓는다.
       twin: (p, q, m, c, e) => [
         [e, (-p * c) / (e * q), (e * p * q * m) / c].join(","),
         `pqr:${p},${q},${Math.abs(c) / m}`,
+        `pqc:${p},${q},${Math.abs(c)},${e * Math.sign(c)}`,
       ],
       // 재검토 98~102: 기준 3의 흔한 오류 «허수부분이 0이 아님을 확인하지 않았다»대로 해도 정답이 나왔다. 확인을 빠뜨린
       // 것은 부분 점수로 옮기고, 오류는 답이 달라지는 것으로 바꾼다. 켤레와의 합이 0인 조건은 z=0일 때도 성립한다.
       patch: (item: HighCase) => {
+        // 재검토(12-24 셋째) 98~102 기준 2: 부분 점수에 빠진 것을 적는다.
         let out = remark(
           item,
+          2,
+          1,
+          "허수부분이 $0$이라는 조건은 세웠으나 $x$의 값을 구하지 못했다.",
+        );
+        out = remark(
+          out,
           3,
           1,
           "실수부분이 $0$이 되는 $x$의 값은 구했으나 그때 허수부분이 $0$이 아님을 확인하지 않았다.",
@@ -1167,7 +1196,8 @@ export const x205: HighExpansion = {
           "순허수가 되는 조건을 허수부분이 $0$인 것으로 바꾸어 썼다.",
         );
       },
-      count: 5,
+      // 재검토(12-24 셋째): 101 · 102를 바꾸지 않고 뺀다(다시 고른 조건이 들어오지 않게 수를 줄인다).
+      count: 3,
     }),
 
     /* ── 심화상 ── */
@@ -1226,18 +1256,20 @@ export const x205: HighExpansion = {
       // 재검토 117~121: 두 수가 모두 음수임을 정하는 까닭(곱이 양수 · 합이 음수)을 기준 1에, 제곱근의 합에서 i의 계수가
       // 양수인 것을 고르는 까닭을 기준 2에 넣는다. 비의 합에서 허용한 «√(y/x), √(x/y)로 고치는» 풀이는 기준 1에서도
       // 받고, 기준 2에서는 값이 양수임을 밝혀야 한다.
-      patch: (item: HighCase, form: number) => {
+      // 재검토(12-24 셋째) 117~119: 부호를 정하는 줄과 기준 1이 같은 까닭을 잇달아 두 번 적었다. 그 줄을 기준 1의 앞에
+      // 붙여 까닭을 한 번만 적고(기준 1에만 있다), 빠진 줄은 허수단위의 뜻(비의 합) · 제곱하여 그 값이 되는 두 수(합)로
+      // 채운다. 비의 합의 기준 2 부분 점수에는 빠진 것을 적는다.
+      patch: (item: HighCase, form: number, s: number, p: number) => {
         const st = [...item.steps];
         const [s0, m1] = st as [
           string,
           readonly [string, string, string, string],
         ];
-        // 풀이는 다섯 줄 이상이어야 하므로 부호를 정하는 줄은 그대로 두고, 기준 1의 글에 그 까닭을 다시 짧게 쓴다.
+        if (!m1[0].startsWith("두 수가 모두 음수이므로 "))
+          throw Error("기준 1의 글이 바뀌었습니다.");
+        const unit = "양수 $a$에 대하여 $\\sqrt{-a}=\\sqrt{a}i$이다.";
         const one = [
-          m1[0].replace(
-            "두 수가 모두 음수이므로 ",
-            "곱 $xy$가 양수이고 합 $x+y$가 음수라 두 수가 모두 음수이므로 ",
-          ),
+          `${s0} ${m1[0].replace("두 수가 모두 음수이므로 ", "그러므로 ")}`,
           "두 수가 모두 음수인 까닭(곱이 양수이고 합이 음수)과 두 제곱근의 곱 가운데 하나만 바르게 썼다.",
           form
             ? `${m1[2]} 두 수가 모두 음수이므로 각 분수를 $\\sqrt{\\dfrac{y}{x}}$, $\\sqrt{\\dfrac{x}{y}}$로 고칠 수 있음을 밝혔으면 두 제곱근의 곱을 구하지 않아도 이 기준의 점수를 준다.`
@@ -1252,14 +1284,18 @@ export const x205: HighExpansion = {
             string,
             readonly [string, string, string, string],
           ];
+          if (!m2[1].endsWith("고쳤다."))
+            throw Error("기준 2의 부분 점수가 바뀌었습니다.");
           const two = [
             m2[0],
-            m2[1],
+            m2[1].replace(/고쳤다\.$/, "고쳤으나 식의 값을 구하지 못했다."),
             "두 분수를 각각 $\\sqrt{\\dfrac{y}{x}}$, $\\sqrt{\\dfrac{x}{y}}$로 고친 뒤 제곱하여 구해도 되며, 이때는 두 분수가 모두 양수라 그 합이 양수임을 밝혀야 한다.",
             m2[3],
           ] as const;
-          return { ...item, steps: [s0, one, s2, s3, two] };
+          return { ...item, steps: [unit, one, s2, s3, two] };
         }
+        const K = 2 * Math.round(Math.sqrt(p)) - s;
+        const value = item.answer.replace(/^\$|\$$/g, "");
         const [, , m2, s3, s4] = st as [
           string,
           unknown,
@@ -1276,11 +1312,14 @@ export const x205: HighExpansion = {
         return {
           ...item,
           steps: [
-            "양수 $a$에 대하여 $\\sqrt{-a}=\\sqrt{a}i$이다.",
-            s0,
+            unit,
             one,
             two,
-            s4,
+            `제곱하여 $${-K}$이 되는 수는 $${value}$와 $-${value}$의 둘이다.`,
+            s4.replace(
+              `제곱하여 $${-K}$이 되는 두 수 가운데`,
+              "이 두 수 가운데",
+            ),
           ],
         };
       },

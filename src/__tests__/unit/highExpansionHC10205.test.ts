@@ -26,7 +26,7 @@ const wide = drafts(highExpansionFamilies());
 const CELLS = {
   "기본 객관식": 18,
   "기본 단답형": 20,
-  "기본 서술형": 24,
+  "기본 서술형": 20,
   "응용 객관식": 24,
   "응용 단답형": 18,
   "응용 서술형": 15,
@@ -35,7 +35,7 @@ const CELLS = {
   "심화하 서술형": 15,
   "심화중 객관식": 16,
   "심화중 단답형": 20,
-  "심화중 서술형": 24,
+  "심화중 서술형": 20,
   "심화상 객관식": 10,
   "심화상 단답형": 20,
   "심화상 서술형": 13,
@@ -388,7 +388,8 @@ describe("HC10205 확장 판", () => {
             bad.push(`${f.id} ${v + 1}: ${d.answer} / ${JSON.stringify(r)}`);
         }
       }
-    expect(seen).toBe(8);
+    // 재검토(12-24 셋째): «잘못 쓴 성질 찾기»(넷)를 뺐다 — 남은 것은 정수의 개수를 세는 넷이다.
+    expect(seen).toBe(4);
     expect(bad).toEqual([]);
   });
   it("정답의 분수는 모두 기약분수다(검토 44)", () => {
@@ -456,15 +457,18 @@ describe("HC10205 확장 판", () => {
         // 93~97: 발문이 증명을 요구하면 기준에 증명의 결론이 있다.
         if (
           /임을 증명하고/.test(d.content) &&
-          !/"expected":"[^"]*(?:ab=\(-m\)\(-n\)=mn|따라서 \$\\dfrac\{\\sqrt\{a\}\}\{\\sqrt\{b\}\}=)/.test(
+          // 재검토(12-24 셋째): 결론만이 아니라 증명의 두 단계(놓은 문자로 구한 값 · mn=ab)가 만점에 있다.
+          !/"expected":"[^"]*(?:\$a=-m\$, \$b=-n\$으로 놓아 구한 \$\\sqrt\{a\}\\sqrt\{b\}=-\\sqrt\{mn\}\$에서 \$mn=\(-m\)\(-n\)=ab|\$b=-n\$으로 놓아 구한 두 값)/.test(
             r,
           )
         )
           bad.push(`${at}: 증명을 보는 기준 없음`);
-        // 117~121: 두 수가 모두 음수인 까닭이 기준에 있다.
+        // 117~121: 두 수가 모두 음수인 까닭(곱이 양수 · 합이 음수)이 기준 1에 있다.
         if (
           /x\+y=-\d+\$, \$xy=\d+\$일 때/.test(d.content) &&
-          !/곱 \$xy\$가 양수이고 합 \$x\+y\$가 음수라/.test(r)
+          !/"expected":"\$xy=\d+\$[는은] 양수이므로 \$x\$, \$y\$의 부호는 같다\. 그런데 \$x\+y=-\d+\$[는은] 음수이므로 \$x\$, \$y\$는 모두 음수이다\. 그러므로/.test(
+            r,
+          )
         )
           bad.push(`${at}: 두 음수의 까닭 없음`);
         // 72~76: 두 식을 세우는 단계가 기준에 있다.
@@ -512,17 +516,107 @@ describe("HC10205 확장 판", () => {
         .map((d) => re.exec(d.content))
         .filter((m): m is RegExpExecArray => !!m)
         .map((m) => ratio(Number(m[1]), Number(m[2])));
+    // 재검토(12-24 셋째) 24: 공개 판의 두 방법으로 곱하기와 같은 두 수가 다시 나와 «잘못 쓴 성질 찾기»를 통째로 뺐다.
+    // 그 유형이 다시 들어오면 공개 판까지 견준다.
     const misused = pairs(
       "find-the-misused-root-rule",
       /\$\\sqrt\{(-\d+)\}\\times \\sqrt\{(-\d+)\}\$의 값을/,
     );
-    const twoWays = pairs(
-      "two-ways-of-multiplying-roots~2",
-      /^\$\\sqrt\{(-\d+)\}\\sqrt\{(-\d+)\}\$/,
-    );
-    expect(misused.length).toBeGreaterThan(0);
-    expect(twoWays.length).toBeGreaterThan(0);
+    const twoWays = [...v1, ...wide]
+      .filter(({ f }) => /two-ways-of-multiplying-roots(~2)?$/.test(f.id))
+      .flatMap(({ items }) => items)
+      .map((d) => /^\$\\sqrt\{(-\d+)\}\\sqrt\{(-\d+)\}\$/.exec(d.content))
+      .filter((m): m is RegExpExecArray => !!m)
+      .map((m) => ratio(Number(m[1]), Number(m[2])));
+    expect(
+      wide.some(({ f }) => f.id.endsWith("find-the-misused-root-rule")),
+    ).toBe(false);
+    expect(twoWays.length).toBeGreaterThan(3);
     expect(misused.filter((k) => twoWays.includes(k))).toEqual([]);
+  });
+  it("재검토(12-24 셋째): 부호를 걷거나 두 수를 맞바꾼 문항이 없고, 증명 · 부분 점수 · 까닭이 고쳐졌다", () => {
+    const bad: string[] = [];
+    const all = [...v1, ...wide];
+    const keysOf = (key: string, sign: (c: string) => string | null) => {
+      const seen = new Map<string, string>();
+      for (const { f, items } of all.filter(({ f }) =>
+        new RegExp(`${key}(~2)?$`).test(f.id),
+      ))
+        for (const [v, d] of items.entries()) {
+          const k = sign(d.content);
+          if (!k) continue;
+          const at = `${f.id} ${v + 1}`;
+          if (seen.has(k) && wide.some((w) => w.f === f))
+            bad.push(`${at} = ${seen.get(k)} («${k}»)`);
+          if (!seen.has(k)) seen.set(k, at);
+        }
+      return seen.size;
+    };
+    // 93 · 97: 분모가 같고 분자의 두 수가 자리만 바뀐 몫.
+    const quotients = keysOf("prove-sign-rule-then-use", (c) => {
+      const m =
+        /\\dfrac\{\\sqrt\{(-?\d+)\}\+\\sqrt\{(-?\d+)\}\}\{\\sqrt\{(-?\d+)\}\}/.exec(
+          c,
+        );
+      return m
+        ? [
+            m[3],
+            ...[m[1], m[2]]
+              .map((x) => Math.abs(Number(x)))
+              .sort((p, q) => p - q),
+          ].join(",")
+        : null;
+    });
+    // 101 · 102(공개-118 · 119): 둘째 인수 전체의 부호를 걷으면 근호 안의 m만 다른 식.
+    const free = (n: number) => {
+      let m = n;
+      for (let k = 2; k * k <= m; k++) while (m % (k * k) === 0) m /= k * k;
+      return m;
+    };
+    const roots = keysOf("real-or-imaginary-with-roots", (c) => {
+      const m =
+        /z=\(x\+\\sqrt\{-(\d+)\}\)\((-?\d+)([+-])\\sqrt\{-(\d+)\}\)/.exec(c);
+      if (!m) return null;
+      const [A, C, D] = [Number(m[1]), Number(m[2]), Number(m[4])];
+      const r = free(A);
+      const e = (m[3] === "+" ? 1 : -1) * Math.sign(C);
+      return [Math.sqrt(A / r), Math.sqrt(D / r), Math.abs(C), e].join(",");
+    });
+    // 몫은 공개 판 둘과 늘린 판 둘이다.
+    expect(quotients).toBe(4);
+    expect(roots).toBeGreaterThan(5);
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const at = `${f.id} ${v + 1}`;
+        const rubric = JSON.stringify(d.rubric ?? "");
+        if (f.id.endsWith("prove-sign-rule-then-use~2")) {
+          // 기준 1의 만점은 증명의 두 단계를 적는다(발문이 준 결론을 옮긴 «따라서 …이다»만으로는 안 된다).
+          if (!/으로 놓아 구한/.test(rubric)) bad.push(`${at}: 증명의 단계`);
+          if (!/구했으나 주어진 식의 값을 구하지 못했다/.test(rubric))
+            bad.push(`${at}: 기준 2의 부분 점수`);
+        }
+        if (
+          f.id.endsWith("real-or-imaginary-with-roots~2") &&
+          !/세웠으나 \$x\$의 값을 구하지 못했다/.test(rubric)
+        )
+          bad.push(`${at}: 기준 2의 부분 점수`);
+        if (
+          f.id.endsWith("two-ways-of-multiplying-roots~2") &&
+          !/나타냈으나 곱의 값을 구하지 못했다/.test(rubric)
+        )
+          bad.push(`${at}: 기준 1의 부분 점수`);
+        if (f.id.endsWith("roots-from-sum-and-product~2")) {
+          // 117~119: 두 수가 모두 음수인 까닭은 한 번만(기준 1에) 적는다.
+          if ((d.solution.match(/모두 음수/g) ?? []).length !== 1)
+            bad.push(`${at}: 까닭이 두 번`);
+          if (
+            /\\dfrac\{\\sqrt\{y\}\}/.test(d.content) &&
+            !/고쳤으나 식의 값을 구하지 못했다/.test(rubric)
+          )
+            bad.push(`${at}: 기준 2의 부분 점수`);
+        }
+      }
+    expect(bad).toEqual([]);
   });
   it("뒤 차시의 도구(판별식 · 이차부등식 · 근의 공식)를 쓰지 않는다", () => {
     const bad: string[] = [];
