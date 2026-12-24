@@ -19,6 +19,7 @@ import { P, p, sgn } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { division, remainders } from "./same";
+import { x06Second } from "./x06second";
 
 const X = P.v("x");
 const C = (cs: readonly number[]) => P.coef(cs);
@@ -911,4 +912,6 @@ export const x06: HighExpansion = {
     },
   },
   extra: [],
+  // 통합 유형 시범(2026-12-24): 앞 차시의 판단과 함께 써야 풀리는 유형. 앞 회차를 모두 고른 뒤에 고른다.
+  second: x06Second,
 };
