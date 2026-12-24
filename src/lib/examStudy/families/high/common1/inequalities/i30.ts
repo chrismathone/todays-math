@@ -2146,7 +2146,8 @@ export const i30: HighLessonSpecs = {
         [[1, -4, 5, "\\le"], 3, 3, 2],
         [[1, -3, 6, "\\le"], -1, 5, 1],
         [[1, -1, 11, "\\le"], 3, 6, 3],
-        [[-1, -6, 1, "\\ge"], -1, 3, 0],
+        // 공개 전 확인(94): 91 을 왼쪽으로 4 옮긴 것과 답에 안 쓰이는 왼쪽 끝만 달라 첫째 부등식과 길이를 바꿨다.
+        [[-1, -10, 1, "\\ge"], -1, 7, 0],
       ] as [F: Qd, r: number, L: number, under: number][],
       make(Fq: Qd, r: number, L: number, under: number) {
         const Fr = qRegion(Fq);

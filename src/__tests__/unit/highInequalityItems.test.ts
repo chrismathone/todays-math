@@ -645,10 +645,15 @@ describe("HC10230 검토(2026-12-24)에서 넣은 차시 전체의 검사 — �
       // 첫째 부등식의 왼쪽 끝(옮기면 -5 와 -4)은 답에 쓰이지 않으므로 갈리지 않는다(HC10230 검토 121 · 124).
       [["x^2-3x-10\\le 0", "x^2-(a+3)x+3a\\le 0", "4"], "$-1<a\\le 0$", []],
       [["x^2+2x-8\\le 0", "x^2-ax\\le 0", "4"], "$-4<a\\le -3$", []],
+      // 정수인 해의 합: 고정된 근 3 · 길이 3 · 0+1+2+3=6 을 왼쪽으로 4 옮기면 고정된 근 -1 · -4-3-2-1=-10 이다.
+      // 더한 정수가 넷이라 답은 4×(-4) 만큼 바뀐다(HC10230 공개 전 확인 91 · 94).
+      [["x^2-x-20\\le 0", "x^2-(a+3)x+3a\\le 0", "3"], "$6$", []],
+      [["-x^2-5x+6\\ge 0", "x^2-(a-1)x-a\\le 0", "3"], "$-10$", []],
     ]);
     expect(uselessConditions(L).join("\n")).toContain("x^2-9<0 를 빼도");
     expect(overlapPairs(L).join("\n")).toContain("fake #2 ~ fake #3");
     expect(overlapPairs(L).join("\n")).toContain("fake #5 ~ fake #6");
+    expect(overlapPairs(L).join("\n")).toContain("fake #7 ~ fake #8");
     expect(wrongRangeFaults(L).join("\n")).toContain("$-1<a\\le 3$");
   });
 });

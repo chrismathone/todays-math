@@ -272,8 +272,9 @@ export function rootKey(slots: readonly string[], answer: string) {
       both(inner, []),
     ]);
   }
-  // 수의 답(알맞은 a 의 값이나 그 합): a 가 m 개이면 옮길 때 답은 mK 만큼 바뀐다. m 을 1 ~ 3 으로 둔다.
-  return [1, 2, 3]
+  // 수의 답(알맞은 a 의 값이나 그 합, 정수인 해의 합): 더하는 수가 m 개이면 옮길 때 답은 mK 만큼 바뀐다.
+  // 정수인 해의 합은 m 이 해의 정수의 개수라 크다 — m 을 1 ~ 3 으로만 두어 HC10230 91 · 94(합한 정수 4개)를 놓쳤다.
+  return Array.from({ length: 12 }, (_, i) => i + 1)
     .map((m) => {
       const d = vs[0] - m * K;
       return pick(`${counts}|m${m}`, [
