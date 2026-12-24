@@ -21,6 +21,7 @@ import { m01c } from "./m01c";
 import { bag, digits, entriesOf, fn, gcdAll, matKey, mix, nz, seats, shape, signPair, signed, steady, sumTerms } from "./xkit";
 import { x401Cells } from "./x401cells";
 import { x401Extra } from "./x401extra";
+import { x401Fill } from "./x401fill";
 
 const SPECS: readonly HighSpec[] = [...m01a, ...m01b, ...m01c];
 const by = (key: string) => {
@@ -462,5 +463,5 @@ export const x401: HighExpansion = {
     }),
   },
   // 둘째 묶음(x401cells)은 맨 뒤에 붙인다 — 통과한 98문항의 고르기가 바뀌지 않는다.
-  extra: [...x401Extra, ...x401Cells],
+  extra: [...x401Extra, ...x401Cells, ...x401Fill],
 };

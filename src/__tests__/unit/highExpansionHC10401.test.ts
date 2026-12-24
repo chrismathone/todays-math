@@ -18,7 +18,8 @@ matrixLessonChecks(
     "응용 객관식": 19,
     // 둘째 묶음(x401cells): route-entries-count 6.
     "응용 단답형": 21,
-    "응용 서술형": 19,
+    // 마지막 채우기(x401fill): stop-distance-rows 9.
+    "응용 서술형": 28,
     "심화하 객관식": 20,
     // binary-row-count 4.
     "심화하 단답형": 19,
@@ -30,7 +31,8 @@ matrixLessonChecks(
     "심화상 객관식": 14,
     "심화상 단답형": 22,
     // 새 구조 equal-abs-sum-cases를 뺐다(검토 2026-12-24 — 심화중 distance-matrix-cases와 판단이 같다). entry-quad-param 6.
-    "심화상 서술형": 16,
+    // 마지막 채우기(x401fill): symmetric-row-sum-count 10.
+    "심화상 서술형": 26,
   },
   {
     name: "행렬의 덧셈 · 뺄셈 · 실수배 · 곱셈 · 역행렬 · 단위행렬",
