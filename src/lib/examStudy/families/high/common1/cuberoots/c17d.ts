@@ -64,7 +64,7 @@ export const middle17: readonly HighSpec[] = [
     pre: [PRE.identity, PRE.substitute, PRE.complexMultiply],
     prompt: `삼차방정식 $@=0$의 세 근을 ${ABG}라 할 때, $(\\alpha^2+@)(\\beta^2+@)(\\gamma^2+@)$의 값은?`,
     args: [
-      [-2, 3, -1, 1, 1],
+      [-2, 3, 1, 1, 2],
       [1, -2, 3, 2, 3],
       [-3, 2, 2, 1, 2],
       [2, -1, -4, 2, 4],
@@ -82,6 +82,8 @@ export const middle17: readonly HighSpec[] = [
       const R1 = d + b * m2;
       const I1 = c * m + m ** 3;
       const I3 = c * m + m ** 3;
+      // i 하나는 괄호 없이 i^2 로 쓴다.
+      const pw = m === 1 ? mi : `(${mi})`;
       return {
         branch: I > 0 ? "허수부분이 양수" : "허수부분이 음수",
         slots: [poly(cs), `${m2}`, `${m2}`, `${m2}`],
@@ -109,7 +111,7 @@ export const middle17: readonly HighSpec[] = [
               ],
               [
                 R * R + I3 * I3,
-                `$(${mi})^3=${cT(0, m ** 3)}$으로 계산하여 $f(${mi})=${cT(R, I3)}$로 구했다.`,
+                `$${pw}^3=${cT(0, m ** 3)}$으로 계산하여 $f(${mi})=${cT(R, I3)}$로 구했다.`,
               ],
               [
                 (R + I) ** 2,
@@ -123,7 +125,7 @@ export const middle17: readonly HighSpec[] = [
           `$f(x)=${poly(cs)}$라 하면 방정식 $f(x)=0$의 세 근이 ${ABG}이므로 $f(x)=${FACTORS}$이다.`,
           `$\\alpha^2+${m2}=(\\alpha-${mi})(\\alpha+${mi})$이므로 구하는 값은 $(\\alpha-${mi})(\\beta-${mi})(\\gamma-${mi})\\times (\\alpha+${mi})(\\beta+${mi})(\\gamma+${mi})$이다.`,
           `$f(${mi})=(${mi}-\\alpha)(${mi}-\\beta)(${mi}-\\gamma)=-(\\alpha-${mi})(\\beta-${mi})(\\gamma-${mi})$, $f(-${mi})=-(\\alpha+${mi})(\\beta+${mi})(\\gamma+${mi})$이므로 구하는 값은 $f(${mi})f(-${mi})$이다.`,
-          `$(${mi})^2=${-m2}$, $(${mi})^3=${cT(0, -(m ** 3))}$이므로 $f(${mi})=${cT(R, I)}$이고, 같은 방법으로 $f(-${mi})=${cT(R, -I)}$이다.`,
+          `$${pw}^2=${-m2}$, $${pw}^3=${cT(0, -(m ** 3))}$이므로 $f(${mi})=${cT(R, I)}$이고, 같은 방법으로 $f(-${mi})=${cT(R, -I)}$이다.`,
           `따라서 구하는 값은 $(${cT(R, I)})(${cT(R, -I)})=${wrap(R)}^2+${wrap(I)}^2=${ans}$이다.`,
         ],
       };
@@ -452,7 +454,7 @@ export const middle17: readonly HighSpec[] = [
       [1, 2, -3, 1],
       [2, -8, 3, 1],
       [1, 6, 2, -3],
-      [1, -2, -5, 4],
+      [1, -2, -5, 2],
     ] as [a: number, b: number, c: number, d: number][],
     make(a: number, b: number, c: number, d: number) {
       const cs = [a, b, c, d];

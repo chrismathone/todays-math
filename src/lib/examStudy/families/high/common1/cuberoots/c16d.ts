@@ -1,10 +1,10 @@
 /**
  * HC10216 삼차방정식의 근의 조건 — 심화중. 경우가 셋 이상이거나, 근의 자리와 근 사이의 관계를 함께 따진다.
  */
-import { put, res } from "../../check";
+import { need, put, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { row, rows } from "../counting/kit";
-import { strictPlaced } from "../cubics/kit";
+import { strictPlaced, tm } from "../cubics/kit";
 import { fx, kFactor } from "./c16a";
 import {
   atK,
@@ -17,7 +17,7 @@ import {
   rootsNum,
   sideOf,
 } from "./check";
-import { PRE, ints, kexpand, kpoly, lin, sgn, sumT, wrap, type L } from "./kit";
+import { PRE, ints, kexpand, kpoly, lin, sgn, sumT, type L } from "./kit";
 
 const ONE: L = [1, 0];
 const K: L = [0, 1];
@@ -40,7 +40,7 @@ export const middle16: readonly HighSpec[] = [
       [-1, 2, 3],
       [3, 2, 4],
       [1, -3, 0],
-      [-3, 4, 3],
+      [-3, 4, 4],
       [2, -5, 1],
     ] as [a: number, b: number, place: number][],
     make(a: number, b: number, place: number) {
@@ -131,7 +131,7 @@ export const middle16: readonly HighSpec[] = [
       [2, 24, 0],
       [3, 20, 3],
       [5, 15, 2],
-      [2, 35, 0],
+      [2, 35, 1],
     ] as [a: number, M: number, place: number][],
     make(a: number, M: number, place: number) {
       const ds = ints(1, M).filter((m) => m % 2 === 0 && (m * m) / 4 <= M);
@@ -163,23 +163,23 @@ export const middle16: readonly HighSpec[] = [
             ],
             [
               ss.length - t,
-              `$x=${a}$가 이차방정식의 근이 되는 경우만 세고 판별식이 $0$인 경우를 빠뜨렸다.`,
+              `${t ? "삼중근이 되는 순서쌍은 뺐으나 " : ""}$x=${a}$가 이차방정식의 근이 되는 경우만 세고 판별식이 $0$인 경우를 빠뜨렸다.`,
             ],
             [
               ds.length - t,
-              `판별식이 $0$인 경우만 세고 $x=${a}$가 이차방정식의 근이 되는 경우를 빠뜨렸다.`,
+              `${t ? "삼중근이 되는 순서쌍은 뺐으나 " : ""}판별식이 $0$인 경우만 세고 $x=${a}$가 이차방정식의 근이 되는 경우를 빠뜨렸다.`,
             ],
             [
               ds.length + plusA,
-              `$x=${a}$를 넣을 때 $-${a === 1 ? "" : a}m$의 부호를 바꾸어 $n=${a}(m+${a})$로 세었다.`,
+              `$x=${a}$를 넣은 식에서 $${a * a}$을 이항할 때 부호를 바꾸지 않아 $n=${a === 1 ? "" : a}m+${a * a}$로 세었다.`,
             ],
             [
               odd + ss.length - 2 * t,
-              `$n=\\dfrac{m^2}{4}$에서 $m$이 홀수일 때도 순서쌍으로 세었다.`,
+              `${t ? "삼중근이 되는 순서쌍은 두 경우에서 뺐으나 " : ""}$n=\\dfrac{m^2}{4}$에서 $m$이 홀수일 때도 순서쌍으로 세었다.`,
             ],
             [
               ds.length + (M - a) - 2 * t,
-              `$n=${rule}$에서 $n\\le ${M}$을 확인하지 않고 $${a + 1}\\le m\\le ${M}$을 모두 세었다.`,
+              `${t ? "삼중근이 되는 순서쌍은 두 경우에서 뺐으나 " : ""}$n=${rule}$에서 $n\\le ${M}$을 확인하지 않고 $${a + 1}\\le m\\le ${M}$을 모두 세었다.`,
             ],
           ].filter(([w]) => w !== v) as [number, string][],
           place,
@@ -249,9 +249,10 @@ export const middle16: readonly HighSpec[] = [
             `s^2-${p * p}`,
           ),
           `이때 세 근은 $x=k$, $x=${p}-s$, $x=${p}+s$이고, $s>0$이므로 뒤의 두 근은 서로 다르다.`,
-          clash.length
-            ? `세 근이 서로 다르려면 $k$가 $${p}\\pm s$와 달라야 한다. ${clash.map(([s, k]) => `$s=${s}$일 때 $k=${k}$는 $${p}${k === p + s ? "+" : "-"}${s}=${k}$와 같으므로`).join(" ")} 이 값은 뺀다.`
-            : `세 근이 서로 다르려면 $k$가 $${p}\\pm s$와 달라야 하는데, 위의 $k$는 모두 그렇다.`,
+          `세 근이 서로 다르려면 $k$가 $${p}\\pm s$와 달라야 한다. $s>${p}$이므로 $k>0>${p}-s$이어서 $k\\ne ${p}-s$이다. $k=${p}+s$이면 $s^2-${p * p}=${m === 1 ? `${p}+s` : `${m}(${p}+s)`}$에서 $(s+${p})(s-${p + m})=0$이고 $s>0$이므로 $s=${p + m}$뿐이다. ` +
+            (clash.length
+              ? `${clash.map(([s, k]) => `$s=${s}$일 때 $k=${k}$는 $${p}+${s}=${k}$와 같으므로`).join(" ")} 이 값만 뺀다.`
+              : `$s=${p + m}$일 때 $k=${2 * p + m}$은 $${N}$보다 크므로 뺄 값이 없다.`),
           `따라서 구하는 자연수 $k$는 $${v}$개이다.`,
         ],
       };
@@ -279,28 +280,37 @@ export const middle16: readonly HighSpec[] = [
     args: [
       [2, 6, 4],
       [-1, 2, 6],
-      [3, 1, 4],
-      [5, 1, 4],
-      [-2, 4, 6],
+      [3, 1, 6],
+      [5, 1, 2],
+      [6, 2, 6],
     ] as [a: number, b: number, d: number][],
     make(a: number, b: number, d: number) {
       const u = a - b;
       const e = Math.abs(u);
-      if (d !== e && d !== 2 * e)
-        throw Error("차는 거리와 같거나 그 두 배여야 합니다.");
-      const ts = (d === e ? [d / 2, 2 * e] : [3 * e]).sort((x, y) => x - y);
+      if (3 * d === 2 * e) throw Error("두 경우의 t가 겹칩니다.");
+      const ts = (
+        d === e
+          ? [d / 2, 2 * e]
+          : d === 2 * e
+            ? [3 * e]
+            : [d / 2, e + d, Math.abs(e - d)]
+      ).sort((x, y) => x - y);
       const ks = ts.map((t) => b * b - t * t);
       const v = ks.reduce((x, y) => x + y, 0);
       const other = Math.abs(e - d);
       return {
         branch:
-          d === e ? "중근이 되는 값을 버림" : "일차식의 근과 겹치는 값을 버림",
+          d === e
+            ? "중근이 되는 값을 버림"
+            : d === 2 * e
+              ? "일차식의 근과 겹치는 값을 버림"
+              : "버리는 값이 없음",
         slots: [`${lin(a)}(x^2-${2 * b}x+k)`, `${d}`],
         answer: `$${fx(v)}$`,
         steps: [
           `$t=\\sqrt{${b * b}-k}$라 하면 이차방정식 $x^2-${2 * b}x+k=0$의 두 근은 $x=${b}-t$, $x=${b}+t$이다. 서로 다른 세 실근을 가지려면 이 두 근이 서로 다른 실수이어야 하므로 $t>0$이고, $${a}\\ne ${b}\\pm t$이어야 하므로 $t\\ne ${e}$이다.`,
-          `두 근 $${b}-t$, $${b}+t$의 차가 $${d}$이면 $2t=${d}$에서 $t=${fx(d / 2)}$이다.${d === 2 * e ? ` 그런데 $t\\ne ${e}$이어야 하므로 이 값은 버린다. 실제로 $t=${e}$이면 근은 $${a}$, $${a}$, $${2 * b - a}$로 차가 $${d}$인 두 근이 있지만 서로 다른 세 실근이 아니다.` : ""}`,
-          `$x=${a}$와 $x=${b}\\pm t$의 차가 $${d}$이면 $|${u}\\mp t|=${d}$이므로 $t=${e}+${d}=${e + d}$ 또는 $t=|${e}-${d}|=${other}$이다. ${d === e ? `$t=0$이면 이차방정식이 중근 $x=${b}$를 가져 근이 $${a}$, $${b}$, $${b}$가 되므로 서로 다른 세 실근이 아니어서 버리고, $t=${e + d}$만 남는다.` : `$t=${e}$는 위에서처럼 버리고, $t=${e + d}$만 남는다.`}`,
+          `두 근 $${b}-t$, $${b}+t$의 차가 $${d}$이면 $2t=${d}$에서 $t=${fx(d / 2)}$이다.${d === 2 * e ? ` 그런데 $t\\ne ${e}$이어야 하므로 이 값은 버린다. 실제로 $t=${e}$이면 근은 $${a}$, $${a}$, $${2 * b - a}$로 차가 $${d}$인 두 근이 있지만 서로 다른 세 실근이 아니다.` : ` 이 값은 $0$도 $${e}$도 아니므로 남는다.`}`,
+          `$x=${a}$와 $x=${b}\\pm t$의 차가 $${d}$이면 $|${u}\\mp t|=${d}$이므로 $t=${e}+${d}=${e + d}$ 또는 $t=|${e}-${d}|=${other}$이다. ${d === e ? `$t=0$이면 이차방정식이 중근 $x=${b}$를 가져 근이 $${a}$, $${b}$, $${b}$가 되므로 서로 다른 세 실근이 아니어서 버리고, $t=${e + d}$만 남는다.` : d === 2 * e ? `$t=${e}$는 위에서처럼 버리고, $t=${e + d}$만 남는다.` : `두 값 모두 $0$도 $${e}$도 아니고 $t=${fx(d / 2)}$와도 다르므로 둘 다 남는다.`}`,
           `따라서 $t$는 ${ts.map((t) => `$${fx(t)}$`).join(", ")}이고, $k=${b * b}-t^2$은 ${ks.map((k) => `$${fx(k)}$`).join(", ")}이다.`,
           `그러므로 구하는 합은 $${ks.length > 1 ? `${ks.map((k, i) => (i ? (k < 0 ? fx(k) : `+${fx(k)}`) : fx(k))).join("")}=` : ""}${fx(v)}$이다.`,
         ],
@@ -327,98 +337,139 @@ export const middle16: readonly HighSpec[] = [
     key: "constant-when-three-roots-are-equally-spaced",
     format: "서술형",
     difficulty: "심화중",
-    title: "세 근을 늘어놓았을 때 이웃한 두 근의 차가 같아지게 하는 상수",
+    title: "세 근을 늘어놓았을 때 이웃한 두 근의 차가 같아지게 하는 상수의 값",
     ability: "reasoning",
-    plan: "이차식의 두 근을 b±t로 쓰고, 일차식의 근이 가운데에 올 수 있는지 먼저 따진 뒤, 끝에 오는 경우에서 이웃한 두 근의 차를 같게 놓아 t를 구한다.",
-    why: "일차식의 근이 가운데이면 이차식의 두 근의 평균과 같아야 하는데 그럴 수 없다는 것을 밝혀 경우를 줄이고, 남은 경우에서 어느 쪽 끝인지까지 정해야 한다.",
+    plan: "일차식의 근이 가운데 근인 경우와 끝의 근인 경우로 나눈다. 가운데이면 이차식의 두 근의 평균으로 k를 정하고 판별식으로 확인하며, 끝이면 가까운 근을 y로 두고 두 근의 곱에서 y를 구한 뒤 어느 쪽 끝인지 가려 k를 모은다.",
+    why: "일차식의 근이 가운데에 올 수 있는지는 판별식이 정하고, 끝에 오는 경우는 y의 값마다 가장 작은 근인지 가장 큰 근인지가 달라 두 쪽을 모두 따져야 한다.",
     concepts: [3],
-    pre: [PRE.formula, PRE.zeroProduct],
-    prompt: `삼차방정식 $@=0$이 서로 다른 세 실근을 갖고, 세 근을 작은 것부터 차례로 늘어놓을 때 이웃한 두 근의 차가 서로 같다. 상수 $k$의 값을 구하고, 그 과정을 서술하시오.`,
+    pre: [PRE.formula, PRE.disc, PRE.vieta],
+    prompt: `삼차방정식 $@=0$이 서로 다른 세 실근을 갖고, 세 근을 작은 것부터 차례로 늘어놓을 때 이웃한 두 근의 차가 서로 같다. 실수 $k$의 값을 모두 구하고, 그 과정을 서술하시오.`,
     args: [
-      [1, 4],
-      [-2, 4],
-      [7, 1],
-      [-1, 5],
-      [2, 8],
-    ] as [a: number, b: number][],
-    make(a: number, b: number) {
-      const e = Math.abs(a - b);
-      const t = e / 3;
-      const v = b * b - t * t;
-      const left = a < b;
-      const order = left ? [a, b - t, b + t] : [b - t, b + t, a];
+      [3, 2],
+      [6, -4],
+      [-5, -2],
+      [-1, 3],
+      [1, 6],
+    ] as [a: number, c: number][],
+    make(a: number, c: number) {
+      const r = Math.sqrt(a * a + 8 * c);
+      need(Number.isInteger(r) && r > 0, "y가 유리수 두 개여야 합니다.");
+      need(c !== 0 && a * a !== c, "y가 0이거나 일차식의 근과 같습니다.");
+      const ys = [(a - r) / 4, (a + r) / 4];
+      const alive = a * a > c;
+      const ends = ys.map((y) => ({ y, w: 2 * y - a, k: 3 * y - a }));
+      const ks = [...ends.map((e) => e.k), ...(alive ? [2 * a] : [])].sort(
+        (u, w) => u - w,
+      );
+      const ksT = (list: number[]) =>
+        list.length ? list.map((k) => `$k=${fx(k)}$`).join(", ") : "없음";
+      const endT = ksT(ends.map((e) => e.k));
+      const yT = ys.map((y) => `$y=${fx(y)}$`).join(" 또는 ");
+      const low = ends.some((e) => e.y < a);
+      const kept = ends
+        .filter((e) => (low ? e.y > a : e.y < a))
+        .map((e) => e.k);
+      const Q = `x^2-kx${sgn(c)}`;
+      const Q2 = `x^2${tm(-2 * a, "x")}${sgn(c)}`;
       return {
-        branch: left
-          ? "일차식의 근이 가장 작은 근"
-          : "일차식의 근이 가장 큰 근",
-        slots: [`${lin(a)}(x^2-${2 * b}x+k)`],
-        answer: `$${v}$`,
+        branch: !alive
+          ? "일차식의 근이 가운데일 수 없음"
+          : a > 0
+            ? "가운데 경우와 가장 큰 근인 경우"
+            : "가운데 경우와 가장 작은 근인 경우",
+        slots: [`${lin(a)}(${Q})`],
+        answer: ksT(ks),
         steps: [
           ...rows(
             row(
-              `이차방정식 $x^2-${2 * b}x+k=0$의 두 근을 $t>0$인 $t$에 대하여 $x=${b}-t$, $x=${b}+t$로 놓는다. $x=${a}$가 가운데 근이면 $${a}-(${b}-t)=(${b}+t)-${wrap(a)}$이고, 이를 정리하면 $x=${a}$가 두 근의 평균 $${b}$와 같아야 하는데 그렇지 않으므로, $x=${a}$는 가장 작은 근이거나 가장 큰 근이다.`,
-              `경우를 나누었으나 $x=${a}$가 가운데 근이 될 수 없는 까닭을 밝히지 못했다.`,
-              [
-                `이웃한 두 근의 차가 같으면 가운데 근은 양 끝 근의 평균이다. $x=${a}$가 가운데이면 $${a}$가 두 근의 평균 $\\dfrac{(${b}-t)+(${b}+t)}{2}=${b}$와 같아야 하는데 $${a}\\ne ${b}$이므로 그럴 수 없고, $x=${a}$는 끝의 근이다.`,
-                "끝",
-              ],
-              [
-                `$x=${a}$가 가운데 근인 경우도 있다고 보아 $t$를 정하지 못한 채 남겼다.`,
-                "가운데",
-              ],
-              "끝",
+              `$x=${a}$가 가운데 근이면 $${a}$가 이차방정식 $${Q}=0$의 두 근의 평균이므로 $\\dfrac{k}{2}=${a}$, 곧 $k=${2 * a}$이다. 이때 $${Q2}=0$의 판별식을 $D$라 하면 $\\dfrac{D}{4}=${a * a}${sgn(-c)}=${a * a - c}${alive ? `>0$이므로 서로 다른 두 실근이 $x=${a}$의 양쪽에 같은 거리로 있어 $k=${2 * a}$는 조건을 만족시킨다.` : `<0$이므로 실근이 없어 이 경우는 없다.`}`,
+              `가운데 근인 경우를 세웠으나 그때 이차방정식이 서로 다른 두 실근을 갖는지 밝히지 못했다.`,
+              alive
+                ? [
+                    `$k=${2 * a}$이면 $${Q2}=(x${sgn(-a)})^2${sgn(c - a * a)}$이므로 두 근 $x=${a}\\pm\\sqrt{${a * a - c}}$가 $${a}$의 양쪽에 같은 거리로 놓여, $k=${2 * a}$는 조건을 만족시킨다.`,
+                    `${2 * a}`,
+                  ]
+                : [
+                    `$k=${2 * a}$이면 $${Q2}=(x${sgn(-a)})^2+${c - a * a}>0$이므로 실근이 없어 이 경우는 없다.`,
+                    "없음",
+                  ],
+              alive
+                ? [
+                    `$x=${a}$는 가운데 근이 될 수 없다고 보아 이 경우를 버렸다.`,
+                    "없음",
+                  ]
+                : [
+                    `판별식을 확인하지 않고 $k=${2 * a}$도 답에 넣었다.`,
+                    `${2 * a}`,
+                  ],
+              alive ? `${2 * a}` : "없음",
             ),
             row(
-              left
-                ? `$${a}<${b}$이므로 $x=${a}$는 가장 작은 근이고, 세 근은 $${a}$, $${b}-t$, $${b}+t$의 차례이다. 이웃한 두 근의 차가 같으므로 $(${b}-t)-${wrap(a)}=2t$에서 $3t=${e}$, $t=${fx(t)}$이다.`
-                : `$${a}>${b}$이므로 $x=${a}$는 가장 큰 근이고, 세 근은 $${b}-t$, $${b}+t$, $${a}$의 차례이다. 이웃한 두 근의 차가 같으므로 $${a}-(${b}+t)=2t$에서 $3t=${e}$, $t=${fx(t)}$이다.`,
-              `끝의 근인 경우의 식을 세웠으나 $t$의 값을 바르게 구하지 못했다.`,
+              `$x=${a}$가 가장 작은 근이나 가장 큰 근이면, 이차방정식의 두 근 가운데 $${a}$에 가까운 근 $y$가 가운데 근이고 다른 근은 $2y${sgn(-a)}$이다. 두 근의 곱이 $${c}$이므로 $y(2y${sgn(-a)})=${c}$, 곧 $2y^2${tm(-a, "y")}${sgn(-c)}=0$이다. 근의 공식에서 $y=\\dfrac{${a}\\pm\\sqrt{${a * a + 8 * c}}}{4}=\\dfrac{${a}\\pm ${r}}{4}$이므로 ${yT}이다.`,
+              `가운데 근과 다른 근의 관계를 세웠으나 $y$의 값을 바르게 구하지 못했다.`,
               [
-                `세 근의 간격을 $2t$로 두면 가장 먼 두 근의 차는 $4t$이고, 그것이 $|${a}-${b}|+t=${e}+t$와 같으므로 $3t=${e}$, $t=${fx(t)}$이다.`,
-                t,
+                `세 근의 간격을 $d$ $(d\\ne 0)$라 하면 이차방정식의 두 근은 $${a}+d$, $${a}+2d$이고, 곱이 $${c}$이므로 $(${a}+d)(${a}+2d)=${c}$, 곧 $2d^2${tm(3 * a, "d")}${sgn(a * a - c)}=0$이다. 이를 풀면 $d=${fx(ys[0] - a)}$ 또는 $d=${fx(ys[1] - a)}$이므로 가운데 근 $y=${a}+d$는 ${yT}이다.`,
+                yT,
               ],
               [
-                `이웃한 두 근의 차를 $t$로 보아 ${left ? `$(${b}-t)-${wrap(a)}=t$` : `$${a}-(${b}+t)=t$`}에서 $t=${fx(e / 2)}$로 구했다.`,
-                e / 2,
+                `다른 근을 $2y${sgn(a)}$로 놓아 $y(2y${sgn(a)})=${c}$에서 $y=${fx(-ys[1])}$ 또는 $y=${fx(-ys[0])}$로 구했다.`,
+                `${-ys[1]},${-ys[0]}`,
               ],
-              t,
+              yT,
             ),
             row(
-              `$t=${fx(t)}$이면 세 근은 ${order.map((x) => `$${fx(x)}$`).join(", ")}로 서로 다르고 이웃한 두 근의 차가 $${fx(2 * t)}$로 같다. $\\sqrt{${b * b}-k}=${fx(t)}$에서 $k=${b * b}-${fx(t * t)}=${v}$이다.`,
-              `$t$를 구했으나 $k$의 값을 바르게 구하지 못했다.`,
+              ends
+                .map(
+                  (e) =>
+                    `$y=${fx(e.y)}$이면 다른 근은 $${fx(e.w)}$이고, 세 근은 ${[
+                      a,
+                      e.y,
+                      e.w,
+                    ]
+                      .sort((u, w) => u - w)
+                      .map((x) => `$${fx(x)}$`)
+                      .join(
+                        ", ",
+                      )}로 이웃한 두 근의 차가 $${fx(Math.abs(e.y - a))}$로 같으며 $x=${a}$는 가장 ${e.y > a ? "작은" : "큰"} 근이다. 이때 $k$는 두 근의 합이므로 $k=${fx(e.y)}+${e.w < 0 ? `(${fx(e.w)})` : fx(e.w)}=${fx(e.k)}$이다.`,
+                )
+                .join(" "),
+              `끝의 경우의 $y$를 구했으나 $k$의 값을 바르게 구하지 못했다.`,
               [
-                `이차방정식의 두 근이 $${fx(b - t)}$, $${fx(b + t)}$이므로 두 근의 곱으로 $k=${fx(b - t)}\\times ${fx(b + t)}=${v}$이다.`.replace(
-                  /\\times (-[\d]+)/,
-                  "\\times ($1)",
-                ),
-                v,
+                `두 근의 곱이 $${c}$이므로 다른 근은 $\\dfrac{${c}}{y}$이고, $k=y+\\dfrac{${c}}{y}$에 $y$의 두 값을 넣으면 ${endT}이다.`,
+                endT,
               ],
               [
-                `근호를 풀 때 부호를 바꾸어 $k=${b * b}+${fx(t * t)}=${fx(b * b + t * t)}$로 계산했다.`,
-                b * b + t * t,
+                `$x=${a}$가 가장 ${low ? "작은" : "큰"} 근인 경우만 따져 $y${low ? ">" : "<"}${a}$인 값만 남겼${kept.length ? `고 ${ksT(kept)}로 구했다` : `는데 그런 값이 없어 끝의 경우를 모두 버렸다`}.`,
+                ksT(kept),
               ],
-              v,
+              endT,
             ),
           ),
-          `이때 $${b * b}-k=${fx(t * t)}>0$이므로 이차방정식은 서로 다른 두 실근을 갖고, 세 근이 모두 실수라는 조건도 만족한다.`,
-          `따라서 구하는 상수 $k$의 값은 $${v}$이다.`,
+          `그러므로 조건을 만족시키는 $k$는 ${alive ? `가운데 경우의 $k=${2 * a}$와 ` : ""}끝의 경우의 ${endT}이다.`,
+          `따라서 구하는 실수 $k$의 값은 ${ksT(ks)}이다.`,
         ],
       };
     },
     check([s]) {
       const f = sideOf(s);
       const r = fixedRoot(f);
-      const ks = ints(-1600, 1600)
+      const ks = ints(-800, 800)
         .filter((j) => kindAt(f, j, 4).distinct === 3)
         .filter((j) => {
           const x = rootsNum(atK(f, j / 4), r)!;
           return Math.abs(x[1] - x[0] - (x[2] - x[1])) < 1e-9;
         })
         .map((j) => j / 4);
-      const k = ks[0];
-      const x = rootsNum(atK(f, k), r)!;
-      const b = (x[0] + x[1] + x[2] - r) / 2;
-      return res(k, [n(Math.round(b))], [rat((x[2] - x[0]) / 4)], [n(k)]);
+      const ends = ks.filter(
+        (k) => Math.abs(rootsNum(atK(f, k), r)![1] - r) > 1e-9,
+      );
+      const mids = ends.map((k) => rootsNum(atK(f, k), r)![1]);
+      return res(
+        ks.map((k) => `$k=${fx(k)}$`).join(", "),
+        [n(2 * r)],
+        [rat(Math.max(...mids))],
+        [rat(Math.max(...ends))],
+      );
     },
   }),
   spec({

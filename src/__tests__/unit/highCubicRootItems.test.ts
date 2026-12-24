@@ -18,6 +18,7 @@ import {
   kindAt,
   sideOf,
 } from "@/lib/examStudy/families/high/common1/cuberoots/check";
+import { overlapKey } from "@/lib/examStudy/families/high/common1/cuberoots/overlap";
 import { mul } from "@/lib/examStudy/families/high/common1/cubics/check";
 import { coef, n } from "@/lib/examStudy/families/high/check";
 import {
@@ -191,6 +192,125 @@ describe("값은 맞아도 지면에 남는 흠", () => {
           2,
         );
     }
+  });
+  it("근의 조건 차시의 객관식 정답 자리가 다섯 자리에 고르다(각 8~12)", () => {
+    const mc = families.filter(
+      (g) => g.high.lesson === "HC10216" && g.formats[0] === "객관식",
+    );
+    const places = mc.flatMap((f) => itemsOf(f).map((i) => i.answer));
+    expect(places.length).toBe(50);
+    for (const p of ["①", "②", "③", "④", "⑤"]) {
+      const c = places.filter((q) => q === p).length;
+      expect(c, `${p} ${c}`).toBeGreaterThanOrEqual(8);
+      expect(c, `${p} ${c}`).toBeLessThanOrEqual(12);
+    }
+  });
+  it("겹침 열쇠는 배수 · 부호 · 평행이동만 다른 문항을 잡는다", () => {
+    const spec = (key: string) =>
+      cubeRootLessons.flatMap((l) => l.specs).find((s) => s.key === key)!;
+    const keyOf = (key: string, ...a: unknown[]) => {
+      const s = spec(key);
+      const m = s.make(...a);
+      return overlapKey(s.prompt, m.slots, m.answer);
+    };
+    const same = (key: string, ...args: unknown[][]) => {
+      const ks = args.map((a) => keyOf(key, ...a));
+      expect(ks[0], key).not.toBeNull();
+      for (const k of ks)
+        expect(k, `${key} ${JSON.stringify(args)}`).toBe(ks[0]);
+    };
+    // 첫 검토가 찾은 쌍(옛 수)
+    same("sum-of-k-for-double-root-with-two-fixed-roots", [-6, -2], [-3, -1]);
+    same(
+      "sum-of-k-for-exactly-two-distinct-real-roots-with-k-in-linear-term",
+      [2, 4, 3],
+      [3, 6, 4],
+    );
+    same(
+      "all-k-for-double-root-when-linear-root-is-the-constant",
+      [1, 1],
+      [3, 3],
+      [2, 2],
+    );
+    same(
+      "sum-of-k-when-some-two-roots-differ-by-given-number",
+      [2, 6, 4],
+      [5, 1, 4],
+      [-2, 4, 6],
+    );
+    same(
+      "sum-of-k-when-some-two-roots-differ-by-given-number",
+      [-1, 2, 6],
+      [3, 1, 4],
+    );
+    expect(
+      keyOf("sum-of-k-when-some-two-roots-differ-by-given-number", 2, 6, 4),
+    ).not.toBe(
+      keyOf("sum-of-k-when-some-two-roots-differ-by-given-number", -1, 2, 6),
+    );
+    same(
+      "sum-of-k-for-three-elements-in-union-of-real-roots-of-two-cubics",
+      [1, 7, 4, 1],
+      [-5, 1, -2, 2],
+    );
+    // 새로 지은 세 유형의 옛 꼴
+    const least = `삼차방정식 $@=0$의 서로 다른 실근이 한 개뿐이도록 하는 실수 $k$의 최솟값을 구하시오.`;
+    const tri = (a: number) =>
+      kpoly(
+        kexpand(a, [
+          [1, 0],
+          [-2 * a, 0],
+          [0, 1],
+        ]),
+      );
+    expect(overlapKey(least, [tri(1)], "$1$")).not.toBeNull();
+    expect(overlapKey(least, [tri(1)], "$1$")).toBe(
+      overlapKey(least, [tri(-3)], "$9$"),
+    );
+    const equal = `삼차방정식 $@=0$의 이웃한 두 근의 차가 같다. 상수 $k$의 값을 구하시오.`;
+    expect(overlapKey(equal, ["(x-1)(x^2-8x+k)"], "$7$")).toBe(
+      overlapKey(equal, ["(x+2)(x^2-8x+k)"], "$-16$"),
+    );
+    const fewer = `실수 $a$에 대하여 삼차방정식 $@=0$의 서로 다른 실근의 개수가 $2$가 되도록 하는 실수 $k$의 개수를 $f(a)$라 할 때`;
+    const fa = (p: number) =>
+      [-2 * p, -p, 0]
+        .map((a, i) => `$a=${a}$일 때 $f(a)=${[2, 1, 2][i]}$`)
+        .join(", ");
+    expect(overlapKey(fewer, ["(x-k)(x^2-6x-ak)"], fa(3))).not.toBeNull();
+    expect(overlapKey(fewer, ["(x-k)(x^2-6x-ak)"], fa(3))).toBe(
+      overlapKey(fewer, ["(x-k)(x^2-2x-ak)"], fa(1)),
+    );
+    // 실근의 합을 묻는 문항은 배수만 다른 것을 잡고, 평행이동한 것은 답의 짜임이 달라 따로 본다
+    same(
+      "sum-of-all-values-of-the-sum-of-distinct-real-roots",
+      [-1, 2, 3],
+      [-2, 4, 3],
+    );
+    expect(
+      keyOf("sum-of-all-values-of-the-sum-of-distinct-real-roots", -1, 2, 3),
+    ).not.toBe(
+      keyOf("sum-of-all-values-of-the-sum-of-distinct-real-roots", 1, 4, 4),
+    );
+    // k가 자연수인 셈은 평행이동하면 다른 문항이다
+    const count = `삼차방정식 $@=0$이 서로 다른 세 실근을 갖도록 하는 자연수 $k$의 개수는?`;
+    expect(overlapKey(count, ["(x-1)(x^2-6x+k)"], "$7$")).not.toBe(
+      overlapKey(count, ["(x-3)(x^2-10x+k)"], "$23$"),
+    );
+  });
+  it("근의 조건 차시의 150문항에는 겹침 열쇠가 같은 문항이 한 유형 안에 없다", () => {
+    const { specs } = cubeRootLessons.find((l) => l.lesson === "HC10216")!;
+    let none = 0;
+    for (const s of specs) {
+      const keys = s.args.map((a) => {
+        const m = s.make(...a);
+        return overlapKey(s.prompt, m.slots, m.answer);
+      });
+      none += keys.filter((k) => k === null).length;
+      const got = keys.filter((k): k is string => k !== null);
+      expect(new Set(got).size, `${s.key}\n${got.join("\n")}`).toBe(got.length);
+    }
+    // 열쇠를 못 세우는 것은 두 자연수 m, n 의 순서쌍을 세는 유형 하나다.
+    expect(none).toBe(5);
   });
   it("단답형과 서술형은 한 유형 안에서 답이 되풀이되지 않는다", () => {
     for (const f of families.filter((g) => g.formats[0] !== "객관식")) {

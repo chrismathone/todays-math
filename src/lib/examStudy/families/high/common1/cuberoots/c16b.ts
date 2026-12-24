@@ -8,7 +8,8 @@ import { coef, need, res, val } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { row, rows } from "../counting/kit";
 import { strictPlaced } from "../cubics/kit";
-import { kFactor } from "./c16a";
+import { fx, kFactor } from "./c16a";
+import { fsg } from "./kit17";
 import {
   atK,
   discZeros,
@@ -24,6 +25,10 @@ import { PRE, ints, kexpand, kpoly, lin, sgn, wrap, type L } from "./kit";
 
 const ONE: L = [1, 0];
 const K: L = [0, 1];
+const num = (s: Parameters<typeof val>[0]) => {
+  const v = val(s);
+  return Number(v.n) / Number(v.d);
+};
 
 export const applied16: readonly HighSpec[] = [
   /* ── 응용 · 객관식 ── */
@@ -39,11 +44,11 @@ export const applied16: readonly HighSpec[] = [
     pre: [PRE.factorTheorem, PRE.synthetic, PRE.disc],
     prompt: `삼차방정식 $@=0$이 서로 다른 세 실근을 갖도록 하는 자연수 $k$의 개수는?`,
     args: [
-      [1, 3, 2],
-      [-2, 4, 1],
-      [3, 5, 3],
+      [1, 3, 1],
+      [3, 5, 4],
       [3, 6, 2],
-      [-1, 7, 1],
+      [6, 4, 4],
+      [2, 7, 3],
     ] as [a: number, b: number, place: number][],
     make(a: number, b: number, place: number) {
       const v2 = b * b;
@@ -63,11 +68,11 @@ export const applied16: readonly HighSpec[] = [
             ],
             [
               quarter,
-              `판별식을 $(-${2 * b})^2-4k$ 대신 $(-${b})^2-4k$로 계산하여 $k<\\dfrac{${v2}}{4}$인 자연수를 셌다.`,
+              `판별식을 $(-${2 * b})^2-4k$ 대신 $(-${b})^2-4k$로 계산하여 $k<\\dfrac{${v2}}{4}$인 자연수${shared < v2 / 4 ? `에서 $k=${shared}$를 뺀 것을` : "를"} 셌다.`,
             ],
             [
               twice,
-              `$\\dfrac{D}{4}=(-${b})^2-k$에서 $(-${b})^2$을 $${2 * b}$로 계산하여 $k<${2 * b}$인 자연수를 셌다.`,
+              `$\\dfrac{D}{4}=(-${b})^2-k$에서 $(-${b})^2$을 $${2 * b}$로 계산하여 $k<${2 * b}$인 자연수${shared < 2 * b ? `에서 $k=${shared}$를 뺀 것을` : "를"} 셌다.`,
             ],
             [
               shared - 1,
@@ -76,6 +81,14 @@ export const applied16: readonly HighSpec[] = [
             [
               4 * v2 - 2,
               `판별식을 $(-${2 * b})^2-k$로 계산하여 $k<${4 * v2}$인 자연수에서 $k=${shared}$를 뺐다.`,
+            ],
+            [
+              v2,
+              `판별식이 $0$인 $k=${v2}$까지 넣고, $x=${a}$가 이차방정식의 근이 되는 $k=${shared}$도 빼지 않아 $${v2}$ 이하의 자연수를 모두 셌다.`,
+            ],
+            [
+              v - 1,
+              `$k<${v2}$인 자연수 $${v2 - 1}$개에서 $k=${shared}$를 뺀 뒤, 판별식이 $0$인 $k=${v2}$는 이미 들지 않는데도 한 개를 더 뺐다.`,
             ],
           ]
         : [
@@ -102,9 +115,11 @@ export const applied16: readonly HighSpec[] = [
             ],
           ];
       return {
-        branch: inside
-          ? "일차식의 근이 이차식의 근이 되는 k가 자연수"
-          : "일차식의 근이 이차식의 근이 되는 k가 자연수가 아님",
+        branch: !inside
+          ? "일차식의 근이 이차식의 근이 되는 k가 자연수가 아님"
+          : a < b
+            ? "일차식의 근이 이차식의 두 근의 평균보다 작음"
+            : "일차식의 근이 이차식의 두 근의 평균보다 큼",
         slots: [kpoly(cs)],
         answer: `$${v}$`,
         wrong: strictPlaced(v, wrong, place),
@@ -135,12 +150,12 @@ export const applied16: readonly HighSpec[] = [
     why: "일차식의 근이 이차식의 두 근의 사이에 있다는 것을 근호가 든 부등식으로 옮기고, 양변이 양수인지 보고 제곱해야 한다.",
     concepts: [3],
     pre: [PRE.formula, PRE.zeroProduct],
-    prompt: `삼차방정식 $@=0$이 서로 다른 세 실근을 갖고 $x=@$가 그 가운데 근이 되도록 하는 자연수 $k$의 개수는?`,
+    prompt: `삼차방정식 $@=0$이 서로 다른 세 실근을 갖고, 세 근을 작은 것부터 차례로 늘어놓을 때 $x=@$가 두 번째가 되도록 하는 자연수 $k$의 개수는?`,
     args: [
       [1, 5, 0],
       [2, 5, 1],
       [3, 7, 2],
-      [5, 8, 1],
+      [5, 8, 2],
       [1, 6, 0],
     ] as [a: number, b: number, place: number][],
     make(a: number, b: number, place: number) {
@@ -166,7 +181,7 @@ export const applied16: readonly HighSpec[] = [
             ],
             [
               v2 - 1,
-              `서로 다른 두 실근을 가질 조건 $k<${v2}$만 쓰고 $x=${a}$가 가운데 오는 조건을 빠뜨렸다.`,
+              `서로 다른 두 실근을 가질 조건 $k<${v2}$만 쓰고 $x=${a}$가 두 번째에 오는 조건을 빠뜨렸다.`,
             ],
             [
               v2 - shared - 1,
@@ -185,7 +200,7 @@ export const applied16: readonly HighSpec[] = [
         ),
         steps: [
           `$x=${a}$는 실근이므로, 서로 다른 세 실근을 가지려면 이차방정식 $x^2-${2 * b}x+k=0$이 서로 다른 두 실근 $x=${b}\\pm\\sqrt{${v2}-k}$를 가져야 하고, $k<${v2}$이다.`,
-          `$x=${a}$가 가운데 근이 되려면 $${b}-\\sqrt{${v2}-k}<${a}<${b}+\\sqrt{${v2}-k}$이어야 한다. $${a}<${b}$이므로 오른쪽 부등식은 늘 성립하고, 왼쪽 부등식에서 $\\sqrt{${v2}-k}>${d}$이다.`,
+          `세 근을 작은 것부터 늘어놓을 때 $x=${a}$가 두 번째가 되려면 $${b}-\\sqrt{${v2}-k}<${a}<${b}+\\sqrt{${v2}-k}$이어야 한다. $${a}<${b}$이므로 오른쪽 부등식은 늘 성립하고, 왼쪽 부등식에서 $\\sqrt{${v2}-k}>${d}$이다.`,
           `양변이 모두 양수이므로 제곱하면 $${v2}-k>${d * d}$, 곧 $k<${shared}$이다. 이때 $k<${v2}$도 성립한다.`,
           `$k<${shared}$이면 $x=${a}$는 이차방정식의 근이 아니므로 세 근은 서로 다르다.`,
           `따라서 자연수 $k$는 $1$, $2$, $\\cdots$, $${v}$로 $${v}$개이다.`,
@@ -210,40 +225,49 @@ export const applied16: readonly HighSpec[] = [
     title:
       "일차항의 계수에 문자가 든 이차식으로 한 실근과 두 허근을 갖게 하는 정수의 개수",
     ability: "calculation",
-    plan: "인수정리로 일차식과 이차식의 곱으로 고친 뒤, 이차식의 판별식이 음수인 조건을 k의 제곱이 어떤 수보다 작은 조건으로 바꾸어 양수와 음수의 k를 함께 센다.",
-    why: "판별식의 조건이 k의 제곱에 대한 것이라 양수인 k와 음수인 k, 그리고 0을 함께 세어야 한다.",
+    plan: "인수정리로 일차식과 이차식의 곱으로 고친 뒤, 이차식의 판별식이 음수인 조건을 k의 제곱이 어떤 수보다 작은 조건으로 바꾸고, 근의 공식으로 쓴 두 허근의 실수부분의 부호로 k의 부호를 정하여 센다.",
+    why: "판별식의 조건은 k의 제곱에 대한 것이라 양수와 음수의 k가 함께 나오는데, 허근의 실수부분의 부호 조건이 그 가운데 한쪽만 남긴다.",
     concepts: [1, 4],
-    pre: [PRE.factorTheorem, PRE.synthetic, PRE.disc],
-    prompt: `삼차방정식 $@=0$이 한 개의 실근과 서로 다른 두 허근을 갖도록 하는 정수 $k$의 개수를 구하시오.`,
+    pre: [PRE.factorTheorem, PRE.synthetic, PRE.disc, PRE.formula],
+    prompt: `삼차방정식 $@=0$이 한 개의 실근과 서로 다른 두 허근을 갖고, 두 허근의 실수부분이 @가 되도록 하는 정수 $k$의 개수를 구하시오.`,
     args: [
-      [2, 5],
-      [-1, 7],
-      [3, 10],
-      [-2, 15],
-      [1, 20],
-    ] as [a: number, c: number][],
-    make(a: number, c: number) {
+      [2, 5, 1],
+      [-1, 7, -1],
+      [3, 10, 1],
+      [-2, 15, -1],
+      [1, 20, -1],
+    ] as [a: number, c: number, sign: number][],
+    make(a: number, c: number, sign: number) {
       const cs = kexpand(a, [ONE, K, [c, 0]]);
       const { find, divide } = kFactor(cs, a);
       const m = Math.floor(Math.sqrt(4 * c - 1));
-      const v = 2 * m + 1;
+      const v = m;
+      const word = sign > 0 ? "양수" : "음수";
       return {
-        branch: c % 2 ? "상수항이 홀수" : "상수항이 짝수",
-        slots: [kpoly(cs)],
+        branch: sign > 0 ? "실수부분이 양수" : "실수부분이 음수",
+        slots: [kpoly(cs), word],
         answer: `$${v}$`,
         steps: [
           find,
           divide,
           `$x=${a}$는 실근이고 허근은 이차방정식 $x^2+kx+${c}=0$에서만 나오므로, 이 이차방정식이 서로 다른 두 허근을 가지면 된다. 이 두 허근은 실수인 $x=${a}$와 겹치지 않는다.`,
           `판별식을 $D$라 하면 $D=k^2-${4 * c}<0$, 곧 $k^2<${4 * c}$이다. $${m}^2=${m * m}<${4 * c}\\le ${(m + 1) ** 2}=${m + 1}^2$이므로 이를 만족시키는 정수는 $-${m}\\le k\\le ${m}$이다.`,
-          `따라서 정수 $k$는 $${v}$개이다.`,
+          `이때 두 허근은 근의 공식으로 $x=\\dfrac{-k\\pm\\sqrt{${4 * c}-k^2}\\,i}{2}$이고 실수부분은 $-\\dfrac{k}{2}$이다. 이것이 ${word}이려면 $k${sign > 0 ? "<" : ">"}0$이므로 정수 $k$는 ${sign > 0 ? `$-${m}\\le k\\le -1$` : `$1\\le k\\le ${m}$`}의 $${v}$개이다.`,
         ],
       };
     },
-    check([s]) {
+    check([s, word]) {
       const f = sideOf(s);
-      const ks = scanK((k) => kindAt(f, k).imaginary);
-      return res(ks.length, [n(fixedRoot(f)), n(Math.max(...ks))]);
+      const a = fixedRoot(f);
+      const ks = scanK((k) => {
+        if (!kindAt(f, k).imaginary) return false;
+        // 두 허근의 합은 세 근의 합에서 실근을 뺀 것: 실수부분은 그 절반
+        const g = atK(f, k);
+        const sum = -num(coef(g, "x", 2)) / num(coef(g, "x", 3));
+        const re = (sum - a) / 2;
+        return word === "양수" ? re > 0 : re < 0;
+      });
+      return res(ks.length, [n(a), n(Math.max(...ks.map(Math.abs)))]);
     },
   }),
   spec({
@@ -262,8 +286,8 @@ export const applied16: readonly HighSpec[] = [
       [2, 48],
       [-3, 80],
       [4, 120],
-      [-6, 24],
-      [13, 143],
+      [-6, 63],
+      [13, 224],
     ] as [a: number, N: number][],
     make(a: number, N: number) {
       const top = Math.floor(Math.sqrt(N));
@@ -271,9 +295,7 @@ export const applied16: readonly HighSpec[] = [
       const v = top - (clash ? 1 : 0);
       const cs: L[] = [ONE, [-a, 0], [0, -1], [0, a]];
       return {
-        branch: clash
-          ? "일차식의 근과 겹치는 제곱수가 범위 안"
-          : "일차식의 근과 겹치는 제곱수가 범위 밖",
+        branch: a > 0 ? "일차식의 근이 양수" : "일차식의 근이 음수",
         slots: [kpoly(cs), `${N}`],
         answer: `$${v}$`,
         steps: [
@@ -301,21 +323,75 @@ export const applied16: readonly HighSpec[] = [
     key: "least-k-for-only-one-distinct-real-root-with-triple-root-boundary",
     format: "서술형",
     difficulty: "응용",
-    title: "서로 다른 실근이 하나뿐이도록 하는 상수의 최솟값",
+    title: "서로 다른 실근이 하나뿐이도록 하는 정수의 최솟값",
     ability: "reasoning",
-    plan: "인수정리로 일차식과 이차식의 곱으로 고친 뒤, 이차식이 허근을 갖는 경우와 판별식이 0인 경계에서 그 중근이 일차식의 근과 같아지는 경우를 함께 따진다.",
-    why: "판별식이 음수인 범위만 쓰면 최솟값이 없어 보이는데, 판별식이 0인 경계에서 삼중근이 되어 서로 다른 실근이 하나뿐이 됨을 밝혀야 한다.",
+    plan: "인수정리로 일차식과 이차식의 곱으로 고친 뒤, 이차식이 허근을 갖는 경우와 판별식이 0인 경계를 나누고, 경계에서 중근이 일차식의 근과 같은지, 경계가 정수인지를 따진다.",
+    why: "판별식이 음수인 범위만 쓰면 경계를 넣을지 정할 수 없다. 경계에서 중근이 일차식의 근과 같으면 삼중근이라 넣고, 다르면 서로 다른 실근이 둘이라 빼며, 경계가 정수가 아니면 그 위의 가장 작은 정수를 찾아야 한다.",
     concepts: [1, 2, 4],
     pre: [PRE.factorTheorem, PRE.synthetic, PRE.disc],
-    prompt: `삼차방정식 $@=0$의 서로 다른 실근이 한 개뿐이도록 하는 실수 $k$의 최솟값을 구하고, 그 과정을 서술하시오.`,
-    args: [[1], [2], [-3], [4], [-5]] as [a: number][],
-    make(a: number) {
-      const cs = kexpand(a, [ONE, [-2 * a, 0], K]);
+    prompt: `삼차방정식 $@=0$의 서로 다른 실근이 한 개뿐이도록 하는 정수 $k$의 최솟값을 구하고, 그 과정을 서술하시오.`,
+    args: [
+      [-3, 6],
+      [5, -4],
+      [-4, 6],
+      [-2, 7],
+      [4, -9],
+    ] as [a: number, p: number][],
+    make(a: number, p: number) {
+      const cs = kexpand(a, [ONE, [p, 0], K]);
       const { find, divide } = kFactor(cs, a);
-      const v = a * a;
-      const Q = `x^2${sgn(-2 * a)}x+k`;
+      const edge = (p * p) / 4;
+      const triple = p === -2 * a;
+      const even = p % 2 === 0;
+      const b = -p / 2;
+      const m = Math.floor(edge);
+      const v = triple ? edge : m + 1;
+      const Q = `x^2${sgn(p)}x+k`;
+      const E = fx(edge);
+      const third = triple
+        ? row(
+            `$k=${E}$이면 $${Q}=(x${sgn(-a)})^2$이므로 $P(x)=(x${sgn(-a)})^3$이 되어 $x=${a}$는 삼중근이고, 서로 다른 실근은 $x=${a}$ 하나뿐이다. 그러므로 $k=${E}$도 넣는다.`,
+            `$k=${E}$인 경우를 따졌으나 삼중근이 됨을 밝히지 못했다.`,
+            [
+              `$k=${E}$이면 이차방정식의 중근이 $x=${a}$로 일차식의 근과 같아 세 근이 모두 $${a}$가 되므로 $k=${E}$도 넣는다.`,
+              v,
+            ],
+            [
+              `판별식이 $0$이면 중근과 $x=${a}$의 서로 다른 두 실근이 생긴다고 보아 $k=${E}$를 빼고 $${v + 1}$을 답했다.`,
+              v + 1,
+            ],
+            v,
+          )
+        : even
+          ? row(
+              `$k=${E}$이면 $${Q}=(x${sgn(-b)})^2$의 중근 $x=${b}$가 $x=${a}$와 다르므로 서로 다른 실근이 $${a}$, $${b}$의 둘이다. 그러므로 $k=${E}$는 빼고, $k>${E}$인 가장 작은 정수는 $${v}$이다.`,
+              `$k=${E}$인 경우를 따졌으나 중근이 일차식의 근과 다름을 밝히지 못했다.`,
+              [
+                `$k=${E}$일 때 $P(x)=${lin(a)}(x${sgn(-b)})^2$의 서로 다른 근은 $${a}$, $${b}$의 둘이므로 $k=${E}$는 빼고, 가장 작은 정수는 $${v}$이다.`,
+                v,
+              ],
+              [
+                `판별식이 $0$이면 서로 다른 실근이 하나뿐이라고 보아 $k=${E}$까지 넣었다.`,
+                edge,
+              ],
+              v,
+            )
+          : row(
+              `$${E}$는 정수가 아니므로 판별식이 $0$이 되는 정수 $k$는 없다. $k=${m}$이면 $D=${p * p - 4 * m}>0$이고 $k=${v}$이면 $D=${p * p - 4 * v}<0$이므로, $k>${E}$인 가장 작은 정수는 $${v}$이다.`,
+              `경계가 정수가 아님을 썼으나 가장 작은 정수를 바르게 고르지 못했다.`,
+              [
+                `$4k>${p * p}$인 정수 $k$는 $k\\ge ${v}$이므로 가장 작은 정수는 $${v}$이다.`,
+                v,
+              ],
+              [`$${E}$의 정수 부분 $${m}$을 그대로 최솟값으로 답했다.`, m],
+              v,
+            );
       return {
-        branch: a > 0 ? "일차식의 근이 양수" : "일차식의 근이 음수",
+        branch: triple
+          ? "경계에서 삼중근"
+          : even
+            ? "경계의 중근이 일차식의 근과 다름"
+            : "경계가 정수가 아님",
         slots: [kpoly(cs)],
         answer: `$${v}$`,
         steps: [
@@ -324,63 +400,46 @@ export const applied16: readonly HighSpec[] = [
               `${find} ${divide}`,
               `$k$에 관계없는 근을 찾았으나 몫의 이차식을 바르게 구하지 못했다.`,
               [
-                `$k$에 대하여 정리하면 $P(x)=${kpoly(kexpand(a, [ONE, [-2 * a, 0], [0, 0]]))}+k${lin(a)}$이고, 앞의 식이 $x${lin(a)}(x${sgn(-2 * a)})$이므로 $P(x)=${lin(a)}(${Q})$이다.`,
+                `$k$에 대하여 정리하면 $P(x)=${kpoly(kexpand(a, [ONE, [p, 0], [0, 0]]))}+k${lin(a)}$이고, 앞의 식이 $x${lin(a)}(x${sgn(p)})$이므로 $P(x)=${lin(a)}(${Q})$이다.`,
                 Q,
               ],
               [
-                `몫의 일차항의 계수를 $${-3 * a}$로 그대로 내려 써서 $x^2${sgn(-3 * a)}x+k$로 구했다.`,
-                `x^2${sgn(-3 * a)}x+k`,
+                `몫의 일차항의 계수를 $P(x)$의 이차항의 계수 $${p - a}$로 그대로 내려 써서 $x^2${sgn(p - a)}x+k$로 구했다.`,
+                `x^2${sgn(p - a)}x+k`,
               ],
               Q,
             ),
             row(
-              `이차방정식 $${Q}=0$의 판별식을 $D$라 하면 $\\dfrac{D}{4}=${a * a}-k$이다. $k>${v}$이면 $D<0$이므로 이 이차방정식은 허근을 갖고, 실근은 $x=${a}$ 하나뿐이다. $k<${v}$이면 두 근 $x=${a}\\pm\\sqrt{${v}-k}$는 서로 다르고 둘 다 $${a}$와 같지 않으므로 서로 다른 실근이 세 개이다.`,
-              `판별식의 부호로 나누었으나 $k<${v}$일 때 실근이 셋임을 밝히지 못했다.`,
+              `이차방정식 $${Q}=0$의 판별식을 $D$라 하면 $D=${p * p}-4k$이다. $k>${E}$이면 $D<0$이므로 이 이차방정식은 허근을 갖고, 실근은 $x=${a}$ 하나뿐이다. $k<${E}$이면 이 이차방정식이 서로 다른 두 실근을 가져, 그 가운데 하나가 $x=${a}$와 같더라도 다른 하나가 남으므로 서로 다른 실근이 둘 이상이다.`,
+              `판별식의 부호로 나누었으나 $k<${E}$일 때 실근이 둘 이상임을 밝히지 못했다.`,
               [
-                `$k>${v}$이면 $${Q}=(x${sgn(-a)})^2+k-${v}>0$이므로 허근을 갖고 실근은 $x=${a}$ 하나뿐이며, $k<${v}$이면 $(x${sgn(-a)})^2=${v}-k$의 두 근 $x=${a}\\pm\\sqrt{${v}-k}$는 서로 다르고 둘 다 $${a}$와 같지 않아 서로 다른 실근이 셋이다.`,
-                "k>a²",
+                `$${Q}=\\left(x${fsg(p / 2)}\\right)^2+k-${E}$이므로 $k>${E}$이면 이 식은 늘 양수라 실근은 $x=${a}$ 하나뿐이고, $k<${E}$이면 이차방정식의 서로 다른 두 실근 가운데 적어도 하나는 $${a}$와 달라 서로 다른 실근이 둘 이상이다.`,
+                edge,
               ],
               [
-                `판별식을 $\\dfrac{D}{4}=${a * a}+k$로 계산하여 $k>${-v}$로 구했다.`,
-                "k>-a²",
+                `판별식을 $D=${p * p}+4k$로 계산하여 $k>${fx(-edge)}$로 구했다.`,
+                -edge,
               ],
-              "k>a²",
+              edge,
             ),
-            row(
-              `$k=${v}$이면 $${Q}=(x${sgn(-a)})^2$이므로 $P(x)=(x${sgn(-a)})^3$이 되어 $x=${a}$는 삼중근이고, 서로 다른 실근은 $x=${a}$ 하나뿐이다.`,
-              `$k=${v}$인 경우를 따졌으나 삼중근이 됨을 밝히지 못했다.`,
-              [
-                `$k=${v}$이면 이차방정식의 중근이 $x=${a}$로 일차식의 근과 같아 세 근이 모두 $${a}$가 되므로, 서로 다른 실근은 하나뿐이다.`,
-                "포함",
-              ],
-              [
-                `$D=0$이면 중근과 $x=${a}$의 서로 다른 두 실근이 생긴다고 보아 $k=${v}$를 뺐다.`,
-                "뺌",
-              ],
-              "포함",
-            ),
+            third,
           ),
-          `그러므로 서로 다른 실근이 한 개뿐인 것은 $k\\ge ${v}$일 때이다.`,
-          `따라서 실수 $k$의 최솟값은 $${v}$이다.`,
+          `그러므로 서로 다른 실근이 한 개뿐인 것은 ${triple ? `$k\\ge ${E}$` : `$k>${E}$`}일 때이다.`,
+          `따라서 정수 $k$의 최솟값은 $${v}$이다.`,
         ],
       };
     },
     check([s]) {
       const f = sideOf(s);
-      // k=j/4 를 넓게 넣어 서로 다른 실근이 하나뿐인 가장 작은 값을 찾고, 그 위로는 모두 하나뿐인지 본다.
-      const js = ints(-400, 400).filter((j) => kindAt(f, j, 4).distinct === 1);
-      const low = js[0];
+      // 정수 k를 넓게 넣어 서로 다른 실근이 하나뿐인 가장 작은 값을 찾고, 그 위로는 모두 하나뿐인지 본다.
+      const ks = ints(-400, 400).filter((k) => kindAt(f, k).distinct === 1);
+      const low = ks[0];
       need(
-        js.length === 400 - low + 1,
+        ks.length === 400 - low + 1,
         "서로 다른 실근이 하나뿐인 k가 이어지지 않습니다.",
       );
       const edge = discZeros(f, 4);
-      return res(
-        low / 4,
-        [n(fixedRoot(f))],
-        [rat(edge.at(-1)!)],
-        [rat(low / 4)],
-      );
+      return res(low, [n(fixedRoot(f))], [rat(edge.at(-1)!)], [n(low)]);
     },
   }),
   spec({
@@ -426,8 +485,8 @@ export const applied16: readonly HighSpec[] = [
                 `x^2-${2 * b}x+k`,
               ],
               [
-                `몫의 상수항의 부호를 바꾸어 $x^2-${2 * b}x-k$로 구했다.`,
-                `x^2-${2 * b}x-k`,
+                `몫의 일차항의 계수를 $P(x)$의 이차항의 계수 $${-2 * b - a}$로 그대로 내려 써서 $x^2${sgn(-2 * b - a)}x+k$로 구했다.`,
+                `x^2${sgn(-2 * b - a)}x+k`,
               ],
               `x^2-${2 * b}x+k`,
             ),
@@ -438,7 +497,10 @@ export const applied16: readonly HighSpec[] = [
                 `이차방정식의 두 근 $x=${b}\\pm\\sqrt{${v2}-k}$가 실수이려면 근호 안이 $0$ 이상이어야 하므로 $k\\le ${v2}$이다.`,
                 v2,
               ],
-              [`중근은 실근이 아니라고 보아 $k<${v2}$로 구했다.`, v2 - 1],
+              [
+                `판별식을 $D=(-${2 * b})^2-k$로 계산하여 $k\\le ${4 * v2}$로 구했다.`,
+                4 * v2,
+              ],
               v2,
             ),
             row(
@@ -449,7 +511,10 @@ export const applied16: readonly HighSpec[] = [
                 b,
               ],
               [
-                `$0$을 제곱수에서 빼고 $${v2}-k$가 $1$, $4$, $\\cdots$일 때만 빼서 $${b - 1}$개를 뺐다.`,
+                `$0$을 제곱수에서 빼고 $${v2}-k$가 ${squares
+                  .slice(1)
+                  .map((m) => `$${m}$`)
+                  .join(", ")}일 때만 빼서 $${b - 1}$개를 뺐다.`,
                 b - 1,
               ],
               b,
