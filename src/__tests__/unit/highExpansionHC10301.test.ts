@@ -60,7 +60,7 @@ const HC10301_CELLS = {
   "심화하 서술형": 20,
   "심화중 객관식": 22,
   "심화중 단답형": 20,
-  "심화중 서술형": 18,
+  "심화중 서술형": 28,
   "심화상 객관식": 25,
   "심화상 단답형": 27,
   "심화상 서술형": 25,
@@ -261,6 +261,8 @@ describe("HC10301 확장 판 x1", () => {
       "quadratic-coefficients-from-range": (_, [n]) => n * n,
       "coefficient-pairs-by-root-signs": (_, [p, q, k]) => (p + q + 1) * (2 * k + 1),
       "integer-pairs-absolute-inequality": (form, [n]) => (form >= 2 ? 2 * n * (n + 1) + 1 : null),
+      // 디지털 시계: 네 숫자가 모두 다른 시각 644 · 1시부터 n시까지의 시각 60n
+      "digital-clock-times": (form, [n]) => [null, 644, 60 * n][form],
     };
     let seen = 0;
     for (const { f, items } of xDrafts) {

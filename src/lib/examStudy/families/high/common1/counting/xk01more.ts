@@ -957,4 +957,242 @@ const rootSigns = spec({
   },
 });
 
-export const xk01More: readonly HighSpec[] = [paint, quadPick, absPairs, factorSolutions, expandTerms, rootSigns];
+/* ── 심화중 서술형: 디지털 시계의 시각 ─────────────────────────────────── */
+// 결정적인 판단: 시(00 ~ 23)와 분(00 ~ 59)은 자리마다 쓸 수 있는 숫자의 범위가 다르다. 그래서 숫자 네 개를 한꺼번에
+// 세지 않고 시와 분을 따로 세어 짝짓거나(합), 시의 십의 자리와 «시의 일의 자리가 분의 십의 자리 범위(0 ~ 5) 안인가»로
+// 나누거나(모두 다른 숫자), 시마다 나누어떨어지는 분을 센다(나누어떨어짐 — 0분 포함). 범위가 같은 숫자 카드 유형과 다르다.
+
+const CLOCK_HEAD =
+  "디지털 시계는 하루의 시각을 $00:00$부터 $23:59$까지 시를 나타내는 두 숫자와 분을 나타내는 두 숫자로 나타낸다. 예를 들어 오후 $3$시 $7$분은 $15:07$로 나타낸다.";
+const CLOCK_FORMS = [
+  `${CLOCK_HEAD} 이 시계에 나타나는 시각 가운데 네 숫자의 합이 $@$인 시각의 수를 구하고, 그 과정을 서술하시오.`,
+  `${CLOCK_HEAD} 이 시계에 나타나는 시각 가운데 네 숫자가 모두 다르고 숫자 $@$를 쓰지 않는 시각의 수를 구하고, 그 과정을 서술하시오.`,
+  `${CLOCK_HEAD} 이 시계가 $1$시 $0$분부터 $@$시 $59$분까지 나타내는 시각 가운데 분을 나타내는 수가 시를 나타내는 수로 나누어떨어지는 시각의 수를 구하고, 그 과정을 서술하시오. (단, $0$은 어떤 자연수로도 나누어떨어진다.)`,
+] as const;
+const CLOCK_BRANCH = ["시와 분의 숫자의 합을 짝짓기", "시의 일의 자리가 분의 십의 자리 범위 안인가", "시마다 나누어떨어지는 분"] as const;
+const digitSum = (v: number) => Math.floor(v / 10) + (v % 10);
+/** 시(00 ~ last)와 분(00 ~ 59)의 두 숫자의 합이 s인 것의 개수 */
+const hourSums = (last = 23) => range(0, 18).map((s) => range(0, last).filter((h) => digitSum(h) === s).length);
+const MINUTE_SUMS = range(0, 18).map((s) => range(0, 59).filter((m) => digitSum(m) === s).length);
+/** 네 숫자의 합이 k인 시각의 수(시를 00 ~ last로 볼 때) */
+const clockSum = (k: number, last = 23) => {
+  const H = hourSums(last);
+  return range(0, 18).reduce((t, a) => t + H[a] * (a <= k && k - a <= 18 ? MINUTE_SUMS[k - a] : 0), 0);
+};
+/** 네 숫자가 모두 다르고 d를 쓰지 않는 시각: 시의 십의 자리 p마다 [q ≤ 5인 q의 수, q ≥ 6인 q의 수, 분의 십의 자리 가짓수] */
+const distinctParts = (d: number, qTop: (p: number) => number = (p) => (p === 2 ? 3 : 9)) =>
+  [0, 1, 2]
+    .filter((p) => p !== d)
+    .map((p) => {
+      const qs = range(0, qTop(p)).filter((q) => q !== p && q !== d);
+      const r = 5 - (d <= 5 ? 1 : 0);
+      return { p, low: qs.filter((q) => q <= 5).length, high: qs.filter((q) => q >= 6).length, r };
+    });
+const distinctValue = (d: number, qTop?: (p: number) => number, flat = false) =>
+  distinctParts(d, qTop).reduce((t, { low, high, r }) => t + (flat ? (low + high) * r : low * (r - 1) + high * r) * 6, 0);
+/** 네 숫자가 모두 다른 시각의 수(쓰지 않는 숫자의 조건 없이) — 조건을 거꾸로 읽은 수를 셀 때 쓴다. */
+const ALL_DISTINCT = range(0, 23).reduce(
+  (t, h) => t + range(0, 59).filter((m) => new Set([Math.floor(h / 10), h % 10, Math.floor(m / 10), m % 10]).size === 4).length,
+  0,
+);
+/** 1시부터 n시까지, 분(0 ~ top)이 시로 나누어떨어지는 시각의 수 */
+const divisibleValue = (n: number, top = 59, zero = true) =>
+  range(1, n).reduce((t, h) => t + Math.floor(top / h) + (zero ? 1 : 0), 0);
+
+function makeClock(form: number, x: number): HighCase {
+  const last = (v: number) => `따라서 구하는 시각의 수는 $${v}$이다.`;
+  if (form === 0) {
+    const k = x;
+    const v = clockSum(k);
+    const H = hourSums();
+    const as = range(0, 10).filter((a) => a <= k && k - a <= 14 && H[a] > 0 && MINUTE_SUMS[k - a] > 0);
+    const hs = as.map((a) => H[a]);
+    const ms = as.map((a) => MINUTE_SUMS[k - a]);
+    const wrongH = hourSums(29);
+    const vWide = clockSum(k, 29);
+    const vAdd = as.reduce((t, a) => t + H[a] + MINUTE_SUMS[k - a], 0);
+    const terms = as.map((_, i) => `${hs[i]}\\times ${ms[i]}`).join("+");
+    const added = as.map((_, i) => `${hs[i]}+${ms[i]}`).join("+");
+    const aList = seq(as[0], as[as.length - 1]);
+    return {
+      branch: CLOCK_BRANCH[0],
+      form,
+      slots: [k],
+      answer: `$${v}$`,
+      steps: twoRows(
+        `시각은 시를 나타내는 $00$부터 $23$까지의 두 자리 수와 분을 나타내는 $00$부터 $59$까지의 두 자리 수를 하나씩 짝지은 것이다. 시의 두 숫자의 합을 $a$라 하면 분의 두 숫자의 합은 $${k}-a$이어야 한다. 시의 두 숫자의 합은 $0$부터 $10$까지($19$의 $1+9$가 가장 크다), 분의 두 숫자의 합은 $0$부터 $14$까지($59$의 $5+9$)이므로 $a$는 $${as[0]}$부터 $${as[as.length - 1]}$까지이고, $a$마다 시의 개수와 분의 개수를 곱하고 $a$끼리 더한다.`,
+        row(
+          `시의 두 숫자의 합이 $a$인 시는 십의 자리가 $2$이면 $20$부터 $23$까지뿐이므로, $a=${aList}$일 때 차례로 $${hs.join(", ")}$개이다.`,
+          `$a$마다 시의 개수를 세었으나 $20$시부터 $23$시까지뿐임을 반영하지 못했거나 어느 하나를 잘못 셌다.`,
+          startOf(`시의 십의 자리가 $0$, $1$, $2$인 경우로 나누어 일의 자리마다 바로 세기로 했다.`, hs.join(", ")),
+          [
+            `시를 $00$부터 $29$까지로 보아 $a=${aList}$일 때 시를 차례로 $${as.map((a) => wrongH[a]).join(", ")}$개로 세었다.`,
+            as.map((a) => wrongH[a]).join(", "),
+          ],
+          hs.join(", "),
+          vWide,
+        ),
+        `분의 두 숫자의 합이 $${k}-a$인 분은 십의 자리가 $0$부터 $5$까지이므로, $a=${aList}$일 때 차례로 $${ms.join(", ")}$개이다.`,
+        row(
+          `$a$마다 시와 분을 짝짓는 경우는 곱의 법칙에 의하여 시의 개수와 분의 개수의 곱이고, $a$끼리는 합의 법칙으로 더하므로 $${terms}=${v}$이다.`,
+          `$a$마다 시와 분의 개수를 구했으나 곱하지 않았거나 어느 한 $a$를 빠뜨렸다.`,
+          [`분의 두 숫자의 합 $b$마다 시의 두 숫자의 합이 $${k}-b$인 시의 개수를 곱해 더해도 $${v}$이다.`, v],
+          [`$a$마다 시의 개수와 분의 개수를 곱하지 않고 더해 $${added}=${vAdd}$${ro(vAdd)} 구했다.`, vAdd],
+          v,
+          vAdd,
+        ),
+        last(v),
+      ),
+    };
+  }
+  if (form === 1) {
+    const d = x;
+    const v = distinctValue(d);
+    const parts = distinctParts(d);
+    const r = parts[0].r;
+    const each = parts.map(({ low, high }) => (low * (r - 1) + high * r) * 6);
+    const flat = distinctValue(d, undefined, true);
+    const wide = distinctValue(d, () => 9);
+    const [first, ...rest] = parts;
+    const line = ({ p, low, high }: (typeof parts)[number], i: number) =>
+      high
+        ? `$p=${p}$이면 $q$가 $5$ 이하인 것이 $${low}$가지(이때 $r$는 $${r - 1}$가지), $6$ 이상인 것이 $${high}$가지(이때 $r$는 $${r}$가지)이므로 $(${low}\\times ${r - 1}+${high}\\times ${r})\\times 6=${each[i]}$가지`
+        : `$p=${p}$이면 $q$는 $3$ 이하여서 $5$ 이하인 것만 $${low}$가지이고 $r$는 $${r - 1}$가지이므로 $${low}\\times ${r - 1}\\times 6=${each[i]}$가지`;
+    const ps = parts.map((x) => x.p);
+    return {
+      branch: CLOCK_BRANCH[1],
+      form,
+      slots: [d],
+      answer: `$${v}$`,
+      steps: twoRows(
+        `시각을 $pq:rs$로 나타내면 $p$는 $${ps.join(", ")}$ 가운데 하나이고($${d}$를 쓰지 않는다) $p=2$이면 $q\\le 3$, 언제나 $r\\le 5$이다. $r$는 $0$부터 $5$까지에서 $p$${d <= 5 ? `, $${d}$` : ""}와 $q$를 빼야 하는데, $q$가 $5$ 이하이면 $r$에서 빠지고 $6$ 이상이면 빠지지 않으므로 $p$마다 $q$가 $5$ 이하인지로 나눈다. $s$는 $p$, $q$, $r$와 $${d}$를 뺀 $6$가지이다.`,
+        row(
+          `${line(first, 0)}이다.`,
+          `$p$를 정한 뒤 $q$, $r$, $s$를 세었으나 $q$가 $5$ 이하인지에 따라 $r$의 가짓수가 달라짐을 반영하지 못했다.`,
+          startOf(`$p$마다 $r$를 먼저 정한 뒤 $q$, $s$를 정하는 순서로 세기로 했다.`, each[0]),
+          [
+            `$q$가 $5$ 이하일 때도 $r$를 $${r}$가지로 세어 $p=${first.p}$이면 $${first.low + first.high}\\times ${r}\\times 6=${(first.low + first.high) * r * 6}$가지로 셌다.`,
+            (first.low + first.high) * r * 6,
+          ],
+          each[0],
+          flat,
+        ),
+        `같은 방법으로 ${rest.map((x, i) => line(x, i + 1)).join(", ")}이다.`,
+        row(
+          `합의 법칙에 의하여 구하는 시각의 수는 $${each.join("+")}=${v}$이다.`,
+          `$p$마다 센 수를 구했으나 더하지 못했거나 $p=2$일 때 $q\\le 3$임을 반영하지 못했다.`,
+          [`$q$를 먼저 $5$ 이하와 $6$ 이상으로 나누고 그 안에서 $p$마다 세어 더해도 $${v}$이다.`, v],
+          [`$p=2$일 때도 $q$를 $0$부터 $9$까지로 보아 $${wide}$${ro(wide)} 구했다.`, wide],
+          v,
+          wide,
+        ),
+        last(v),
+      ),
+    };
+  }
+  const n = x;
+  const v = divisibleValue(n);
+  const per = range(1, n).map((h) => Math.floor(59 / h) + 1);
+  const noZero = divisibleValue(n, 59, false);
+  const sixty = divisibleValue(n, 60);
+  return {
+    branch: CLOCK_BRANCH[2],
+    form,
+    slots: [n],
+    answer: `$${v}$`,
+    steps: twoRows(
+      `시를 나타내는 수를 $h$($h=${seq(1, n)}$)라 하면, 분을 나타내는 수 $0, 1, \\cdots, 59$ 가운데 $h$로 나누어떨어지는 것은 $0, h, 2h, \\cdots$이므로 $h$마다 그 개수를 세어 더한다.`,
+      row(
+        `$h$로 나누어떨어지는 분은 $0$과 $59$ 이하인 $h$의 배수이므로 $h=${seq(1, n)}$일 때 차례로 $${per.join(", ")}$개이다.`,
+        `$h$마다 나누어떨어지는 분을 세었으나 $0$분을 빠뜨렸거나 어느 하나를 잘못 셌다.`,
+        startOf(`분을 나타내는 수마다 그 수를 나누어떨어지게 하는 $h$를 세기로 했다.`, per.join(", ")),
+        [
+          `$0$분을 빠뜨리고 $59$ 이하인 $h$의 배수만 세어 차례로 $${per.map((c) => c - 1).join(", ")}$개로 셌다.`,
+          per.map((c) => c - 1).join(", "),
+        ],
+        per.join(", "),
+        noZero,
+      ),
+      `$h$가 다르면 시각이 다르므로 $h$마다 센 수는 겹치지 않는다.`,
+      row(
+        `합의 법칙에 의하여 구하는 시각의 수는 $${per.join("+")}=${v}$이다.`,
+        `$h$마다 센 수를 구했으나 더하지 못했거나 어느 한 $h$를 빠뜨렸다.`,
+        [`분을 나타내는 수 $m$마다 $m$을 나누어떨어지게 하는 $${n}$ 이하의 자연수 $h$의 개수를 더해도 $${v}$이다.`, v],
+        [`분을 $0$부터 $60$까지로 보아 $60$분까지 세어 $${sixty}$${ro(sixty)} 구했다.`, sixty],
+        v,
+        sixty,
+      ),
+      last(v),
+    ),
+  };
+}
+
+const clockTimes = spec({
+  key: "digital-clock-times",
+  format: "서술형",
+  difficulty: "심화중",
+  title: "디지털 시계에 나타나는 시각",
+  ability: "reasoning",
+  plan: "시와 분은 자리마다 쓸 수 있는 숫자의 범위가 다르므로 네 숫자를 한꺼번에 세지 않는다. 시와 분을 따로 세어 짝짓거나, 시의 십의 자리와 시의 일의 자리가 분의 십의 자리 범위 안인지로 나누거나, 시마다 나누어떨어지는 분을 세어 합의 법칙과 곱의 법칙으로 합친다.",
+  why: "시의 십의 자리가 2이면 일의 자리가 3 이하이고, 분의 십의 자리는 5 이하라서 같은 숫자라도 놓이는 자리에 따라 셀 수 있는 수가 달라진다.",
+  concepts: [1, 2],
+  pre: [CASE, OR_RULE, AND_RULE, DIVISORS],
+  prompt: CLOCK_FORMS,
+  args: [],
+  more: {
+    domain: "합 k는 4~20, 쓰지 않는 숫자 d는 0~9, 마지막 시 n은 4~12. 발문 틀 셋",
+    when: "합이 4 이상 20 이하이면 시의 두 숫자의 합이 여러 값이 되고, 마지막 시가 4 이상이면 시마다 나누어떨어지는 분의 개수가 갈린다.",
+    branch: "시와 분의 숫자의 합을 짝짓기 / 시의 일의 자리가 분의 십의 자리 범위 안인가 / 시마다 나누어떨어지는 분",
+    load: "시각 1440개를 늘어놓는다",
+    each: () =>
+      spread(
+        [
+          ...[7, 9, 16, 20, 12].map((k) => [0, k]),
+          ...[3, 5, 9, 1].map((d) => [1, d]),
+          ...[6, 9, 12, 5, 8].map((n) => [2, n]),
+        ],
+        "digital-clock-times",
+      ),
+    // 공통 변조 시험(2026-12-24): d와 d + 1의 답이 같은 d(0 · 4 · 6 ~ 8)는 쓰지 않는다 — 고정표로 고른다.
+    test: (form, x) =>
+      (form === 0 && x < 6 && "시를 29시까지로 본 오류가 같은 값을 냄") ||
+      (form === 1 && x === 2 && "시의 십의 자리 2가 빠져 q ≤ 3 조건이 쓰이지 않음") ||
+      (form === 1 && distinctValue(x) === (x < 9 ? distinctValue(x + 1) : -1) && "쓰지 않는 숫자를 하나 바꾸어도 답이 같음") ||
+      (form === 1 && 2 * distinctValue(x) === ALL_DISTINCT && "쓰는 경우와 쓰지 않는 경우가 같음") ||
+      (form === 2 && 2 * divisibleValue(x) === 60 * x && "나누어떨어지는 시각과 아닌 시각이 같음"),
+    twin: (form, x) => [`${form},${x}`, `v:${[clockSum, distinctValue, divisibleValue][form](x)}`],
+    audit: (form, x) => rubricFault(tryMake(() => makeClock(form, x))),
+    count: 10,
+  },
+  make: (form: number, x: number) => makeClock(form, x),
+  check([x], form) {
+    fresh();
+    const X = int(x);
+    need([X >= 0 && X <= 30, X >= 0 && X <= 9, X >= 1 && X <= 23][form], "발문의 수가 알맞지 않습니다.");
+    const times = tuples([range(0, 23), range(0, 59)]);
+    const digits = ([h, m]: readonly number[]) => [Math.floor(h / 10), h % 10, Math.floor(m / 10), m % 10];
+    const ok = [
+      (t: readonly number[]) => digits(t).reduce((s, v) => s + v, 0) === X,
+      (t: readonly number[]) => new Set(digits(t)).size === 4 && !digits(t).includes(X),
+      ([h, m]: readonly number[]) => h >= 1 && h <= X && m % h === 0,
+    ][form];
+    const all = count(times, ok);
+    const sumOf = (v: number) => Math.floor(v / 10) + (v % 10);
+    if (form === 0) {
+      // 시의 두 숫자의 합 a마다의 시의 개수(분이 짝지어지는 a만)
+      const hs = range(0, 18)
+        .filter((a) => range(0, 59).some((m) => sumOf(m) === X - a))
+        .map((a) => range(0, 23).filter((h) => sumOf(h) === a).length)
+        .filter((c) => c > 0);
+      return res(all, hs, [all]);
+    }
+    if (form === 1) {
+      // 시의 십의 자리가 가장 작은 경우의 시각 수
+      const p0 = [0, 1, 2].find((p) => p !== X)!;
+      return res(all, [count(times, (t) => ok(t) && Math.floor(t[0] / 10) === p0)], [all]);
+    }
+    return res(all, range(1, X).map((h) => range(0, 59).filter((m) => m % h === 0).length), [all]);
+  },
+});
+
+export const xk01More: readonly HighSpec[] = [paint, quadPick, absPairs, factorSolutions, expandTerms, rootSigns, clockTimes];

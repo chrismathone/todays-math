@@ -205,6 +205,18 @@ exports[`HC10301 확장 판 x1 > 고른 조건은 고정표와 같다(검토를 
   "reasoning-h1-0301-dice-middle-compared~2": [
     "{"form":0,"slots":["\\\\leq","<"]} → $35$",
   ],
+  "reasoning-h1-0301-digital-clock-times": [
+    "{"form":0,"slots":["12"]} → $125$",
+    "{"form":1,"slots":["9"]} → $492$",
+    "{"form":2,"slots":["9"]} → $171$",
+    "{"form":1,"slots":["1"]} → $204$",
+    "{"form":0,"slots":["20"]} → $25$",
+    "{"form":2,"slots":["8"]} → $164$",
+    "{"form":1,"slots":["5"]} → $390$",
+    "{"form":0,"slots":["9"]} → $107$",
+    "{"form":2,"slots":["5"]} → $137$",
+    "{"form":1,"slots":["3"]} → $372$",
+  ],
   "reasoning-h1-0301-divisors-not-multiple-of-k~2": [
     "{"form":0,"slots":["8100","18"]} → $27$",
     "{"form":0,"slots":["450","15"]} → $10$",
