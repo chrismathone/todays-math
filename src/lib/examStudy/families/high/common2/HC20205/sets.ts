@@ -53,3 +53,23 @@ export function pickFour<W extends readonly [number, string]>(list: readonly W[]
   const sorted = [...list].sort((a, b) => a[0] - b[0]);
   return t % 3 === 1 ? sorted.slice(0, 4) : t % 3 === 2 ? sorted.slice(-4) : list.slice(0, 4);
 }
+/** 값이 같은 오답은 앞의 것 하나만, 정답과 같은 값은 뺀다 */
+export function distinctWrongs<W extends readonly [number, string]>(list: readonly W[], right: number): W[] {
+  const seen = new Set([right]);
+  return list.filter((w) => !seen.has(w[0]) && !!seen.add(w[0]));
+}
+/**
+ * 보기가 수의 차례로 설 때 정답이 d 번째(0 부터)에 오도록 오답 넷을 고른다 — 정답보다 작은 오답 d 개와 큰 오답 4−d 개.
+ * 그렇게 고를 수 없으면 d 에서 가장 가까운 자리로(HC20203 `pickAt` 과 같다 — 값이 같은 오답은 먼저 걸러 둔다).
+ */
+export function pickAt<W extends readonly [number, string]>(list: readonly W[], right: number, d: number): W[] {
+  const all = distinctWrongs(list, right);
+  const lo = all.filter((w) => w[0] < right).sort((a, b) => b[0] - a[0]);
+  const hi = all.filter((w) => w[0] > right).sort((a, b) => a[0] - b[0]);
+  const fits = (k: number) => k >= 0 && k <= 4 && lo.length >= k && hi.length >= 4 - k;
+  const want = ((d % 5) + 5) % 5;
+  const order = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((x) => want + x).filter(fits);
+  if (!order.length) return all.slice(0, 4);
+  const k = order[0];
+  return [...lo.slice(0, k), ...hi.slice(0, 4 - k)];
+}

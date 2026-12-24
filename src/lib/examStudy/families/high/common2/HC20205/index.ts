@@ -6,12 +6,15 @@
 import type { HighLessonSpecs } from "../../spec";
 import { complementRoster } from "./complement-roster";
 import { complementDifferenceExplain } from "./complement-difference-explain";
+import { complementIntervalCount } from "./complement-interval-count";
 import { complementSum } from "./complement-sum";
+import { differenceGivenLetter } from "./difference-given-letter";
 import { differenceRoster } from "./difference-roster";
 import { sameSetExpression } from "./same-set-expression";
 import { vennRegionSum } from "./venn-region-sum";
+import { vennShadeTwo } from "./venn-shade-two";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20205",
-  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression],
+  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter],
 };
