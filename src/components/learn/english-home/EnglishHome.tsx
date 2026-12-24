@@ -33,10 +33,7 @@ export function EnglishHome(props: EnglishHomeSources) {
         <MonthCalendar {...calendar} />
       </div>
       <div className={s.narrow}>
-        <CalendarCard
-          {...calendar}
-          hint="날짜를 누르면 그날 과제가 보입니다. 지문 과제는 마감 날에 있습니다."
-        />
+        <CalendarCard {...calendar} />
       </div>
     </main>
   );

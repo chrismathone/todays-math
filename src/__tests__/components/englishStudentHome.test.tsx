@@ -31,12 +31,14 @@ const HREFS: EnglishHomeHrefs = {
   task: (id) => `/R/${id}`,
   weekly: "/R/weekly",
 };
-const SUBMITTED = {
-  status: "submitted",
-  attempts: 1,
-  score: 80,
-  best: 80,
-} as const;
+const submitted = (submittedOn: string) =>
+  ({
+    status: "submitted",
+    attempts: 1,
+    score: 80,
+    best: 80,
+    submittedOn,
+  }) as const;
 
 const task = (
   taskId: string,
@@ -51,6 +53,7 @@ const task = (
   attempts: 0,
   score: null,
   best: null,
+  submittedOn: null,
   closed: false,
   ...over,
 });
@@ -142,7 +145,7 @@ describe("영어 홈 — 할 과제", () => {
       "/L/assign-1",
       "/R/나중",
     ]);
-    expect(box).toHaveTextContent("내일지문푸는 중인 것");
+    expect(box).toHaveTextContent("내일까지지문푸는 중인 것");
     await userEvent.click(within(box).getByRole("button", { name: "접기" }));
     expect(within(box).getAllByRole("listitem")).toHaveLength(4);
   });
@@ -153,7 +156,7 @@ describe("영어 홈 — 할 과제", () => {
       tasks: [
         task("마감 없는 것"),
         task("나중", { dueDate: "2026-12-30" }),
-        task("낸 것", SUBMITTED),
+        task("낸 것", submitted("2026-12-22")),
         task("닫힌 것", { dueDate: "2026-12-02", closed: true }),
       ],
       week: { count: 7, solvedLater: 2 },
@@ -165,7 +168,7 @@ describe("영어 홈 — 할 과제", () => {
         .getAllByRole("listitem")
         .map((card) => card.textContent),
     ).toEqual([
-      "7일 뒤지문나중12월 30일 (수)까지 · 문항 5개시작",
+      "7일 남음지문나중12월 30일 (수)까지 · 문항 5개시작",
       "마감 없음지문마감 없는 것문항 5개시작",
       "주간 오답지문이번 주에 틀린 문항5문항 남음다시 풀기",
     ]);
@@ -190,11 +193,7 @@ describe("영어 홈 — 넓은 화면의 달력", () => {
 
   it("지금 할 수 있는 과제를 누르면 바로 그 과제로 — 듣기는 그 몫 · 지문은 그 과제", async () => {
     open({
-      tasks: [
-        task("마감 전 지문", { dueDate: "2026-12-26" }),
-        task("다음 달 것", { dueDate: "2027-01-05" }),
-        task("마감 없음"),
-      ],
+      tasks: [task("마감 전 지문", { dueDate: "2026-12-26" })],
     }).show();
     const cal = await month();
     const link = (name: string) => within(cal).findByRole("link", { name });
@@ -205,18 +204,90 @@ describe("영어 홈 — 넓은 화면의 달력", () => {
     expect(
       await link("12월 21일 (월) 듣기 변형 중 0/10 안 함"),
     ).toHaveAttribute("href", "/L/p?homework=hw-steps&date=2026-12-21");
-    // 마감 전의 지문 과제는 «예정»이어도 지금 풀 수 있다
-    expect(await link("12월 26일 (토) 지문 마감 전 지문 예정")).toHaveAttribute(
-      "href",
-      "/R/마감 전 지문",
-    );
-    expect(cal).not.toHaveTextContent("다음 달 것");
     expect(cal).toHaveTextContent(/지난 과제 날 \d+일 중 \d+일 다 함/);
+  });
+
+  // 원장님 2026-12-24 «마감인데 달력만 봐서는 31일날 풀것같이 되어있네»
+  it("안 푼 지문은 마감 날이 아니라 오늘 칸에 — 언제까지인지 적고, 누르면 바로 그 과제로", async () => {
+    setHeight(1400); // 다섯 줄이 접히지 않는 높이
+    open({
+      scene: "clear",
+      tasks: [
+        task("이달 마감", { dueDate: "2026-12-31", total: 8 }),
+        task("오늘 마감", { dueDate: "2026-12-23" }),
+        task("다음 달 마감", { dueDate: "2027-01-05" }),
+        task("마감 없는 것"),
+      ],
+    }).show();
+    const cal = await month();
+    for (const [title, until] of [
+      ["이달 마감", "31일까지"],
+      ["오늘 마감", "오늘까지"],
+      ["다음 달 마감", "1월 5일까지"],
+      ["마감 없는 것", "마감 없음"],
+    ])
+      expect(
+        await within(cal).findByRole("link", {
+          name: `12월 23일 (수) 지문 ${title} ${until}`,
+        }),
+      ).toHaveAttribute("href", `/R/${title}`);
+    // 마감 날의 칸은 «그날 할 것»으로 읽힌다 — 비워 둔다
+    expect(within(cal).queryByLabelText(/^12월 31일 .*지문/)).toBeNull();
+
+    await userEvent.click(await day(cal, "12월 23일 (수) 과제 5개 보기"));
+    expect(within(cal).getByRole("dialog")).toHaveTextContent(
+      "이달 마감31일까지 문항 8개시작",
+    );
+  });
+
+  it("푸는 중이면 «하는 중» · 낸 것은 낸 날에 «완료» · 안 푼 채 마감이 지난 것만 마감 날에 «안 함»", async () => {
+    open({
+      scene: "clear",
+      tasks: [
+        task("푸는 중", { dueDate: "2026-12-31", status: "open", attempts: 1 }),
+        task("일찍 낸 것", {
+          dueDate: "2026-12-31",
+          ...submitted("2026-12-22"),
+        }),
+        task("지난 것", { dueDate: "2026-12-20" }),
+      ],
+    }).show();
+    const cal = await month();
+    expect(
+      await within(cal).findByRole("link", {
+        name: "12월 23일 (수) 지문 푸는 중 하는 중",
+      }),
+    ).toBeInTheDocument();
+    await day(cal, "12월 22일 (화) 지문 일찍 낸 것 완료");
+    expect(
+      within(cal).getByRole("link", {
+        name: "12월 20일 (일) 지문 지난 것 안 함",
+      }),
+    ).toHaveAttribute("href", "/R/지난 것");
+    expect(within(cal).queryByLabelText(/^12월 31일 .*지문/)).toBeNull();
+  });
+
+  it("마감이 남은 지문은 «지난 과제 날»을 다 못 한 날로 만들지 않는다", async () => {
+    const tally = async () => {
+      const cal = await month();
+      await day(cal, "12월 21일 (월) 과제 1개 보기");
+      return within(cal).getByText(/지난 과제 날/).textContent;
+    };
+    const first = open({ scene: "clear" }).show();
+    const before = await tally();
+    first.unmount();
+    open({
+      scene: "clear",
+      tasks: [task("이달 마감", { dueDate: "2026-12-31" })],
+    }).show();
+    expect(await tally()).toBe(before);
   });
 
   it("끝낸 것 · 아직 날이 안 된 듣기를 누르면 그날이 펼쳐진다 — 할 수 없는 것에는 단추가 없다", async () => {
     open({
-      tasks: [task("낸 것", { dueDate: "2026-12-19", ...SUBMITTED })],
+      tasks: [
+        task("낸 것", { dueDate: "2026-12-31", ...submitted("2026-12-19") }),
+      ],
     }).show();
     const cal = await month();
     await userEvent.click(
@@ -241,7 +312,7 @@ describe("영어 홈 — 넓은 화면의 달력", () => {
   const five = {
     scene: "quiet",
     tasks: [
-      task("낸 것", { dueDate: "2026-12-14", ...SUBMITTED }),
+      task("낸 것", { dueDate: "2026-12-14", ...submitted("2026-12-14") }),
       task("하나", { dueDate: "2026-12-14" }),
       task("둘", { dueDate: "2026-12-14" }),
       task("셋", { dueDate: "2026-12-14" }),
@@ -315,7 +386,7 @@ describe("영어 홈 — 넓은 화면의 달력", () => {
     ).toBeInTheDocument();
   });
 
-  it("달을 넘기면 그 달의 듣기를 읽고 지문도 그 달 것만 · «이번 달»로 돌아온다", async () => {
+  it("달을 넘기면 그 달의 듣기를 읽고, 할 지문은 이번 달의 오늘에만 · «이번 달»로 돌아온다", async () => {
     const made = open({
       tasks: [task("새해 과제", { dueDate: "2027-01-05" })],
     });
@@ -326,12 +397,11 @@ describe("영어 홈 — 넓은 화면의 달력", () => {
     expect(back).toBeDisabled();
     await userEvent.click(within(cal).getByRole("button", { name: "다음 달" }));
     const next = await month("2027년 1월");
-    expect(
-      await within(next).findByRole("link", {
-        name: "1월 5일 (화) 지문 새해 과제 예정",
-      }),
-    ).toBeInTheDocument();
-    expect(made.listening.calendar).toHaveBeenLastCalledWith("2027-01");
+    await waitFor(() =>
+      expect(made.listening.calendar).toHaveBeenLastCalledWith("2027-01"),
+    );
+    await waitFor(() => expect(next).not.toHaveTextContent("불러오는 중"));
+    expect(next).not.toHaveTextContent("새해 과제");
     await userEvent.click(back);
     await day(await month(), "12월 21일 (월) 과제 1개 보기");
   });
@@ -342,9 +412,9 @@ describe("영어 홈 — 넓은 화면의 달력", () => {
     made.show();
     const cal = screen.getByRole("region", { name: "2026년 12월" });
     expect(cal).toHaveTextContent("달력을 불러오는 중입니다…");
-    await day(cal, "12월 26일 (토) 과제 1개 보기");
+    await day(cal, "12월 23일 (수) 과제 1개 보기");
     expect(cal).toHaveTextContent(
-      "2026년 12월남은 과제 날 1일듣기 과제를 달력에 불러오지 못했습니다.",
+      "2026년 12월듣기 과제를 달력에 불러오지 못했습니다.",
     );
     expect(cal).not.toHaveTextContent("불러오는 중");
     await userEvent.click(within(cal).getByRole("button", { name: "다음 달" }));
@@ -368,14 +438,12 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
   const cell = (cal: HTMLElement, name: string) =>
     within(cal).findByRole("button", { name });
 
-  it("듣기와 지문 과제가 한 달력에 — 지문은 마감 날의 칸 · 날을 누르면 그날 할 것이 아래에 선다", async () => {
+  it("듣기와 지문 과제가 한 달력에 — 할 지문은 오늘 칸 · 날을 누르면 그날 할 것이 아래에 선다", async () => {
     open({
       tasks: [
         task("듣기와 같은 날", { dueDate: "2026-12-21" }),
-        task("듣기 없는 날", { dueDate: "2026-12-26" }),
-        task("낸 것", { dueDate: "2026-12-19", ...SUBMITTED }),
-        task("다음 달 것", { dueDate: "2027-01-05" }),
-        task("마감 없음"),
+        task("마감이 남은 것", { dueDate: "2026-12-26" }),
+        task("낸 것", { dueDate: "2026-12-26", ...submitted("2026-12-19") }),
       ],
     }).show();
     const cal = await screen.findByRole("region", { name: "과제 달력" });
@@ -384,17 +452,17 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
     expect(await cell(cal, "12월 19일 (토) 완료")).toHaveTextContent(
       "지문 80점",
     );
-    expect(cal).not.toHaveTextContent("다음 달 것");
     await userEvent.click(both);
     expect(hrefs(cal)).toEqual([
       "/L/p?homework=hw-steps&date=2026-12-21",
       "/R/듣기와 같은 날",
     ]);
-    await userEvent.click(await cell(cal, "12월 26일 (토) 예정"));
+    await userEvent.click(await cell(cal, "12월 23일 (수) 하는 중 · 과제 2개"));
     expect(within(cal).getByRole("link", { name: "시작" })).toHaveAttribute(
       "href",
-      "/R/듣기 없는 날",
+      "/R/마감이 남은 것",
     );
+    expect(cal).toHaveTextContent("마감이 남은 것26일까지 문항 5개시작");
   });
 
   it("하루에 과제가 여럿이면 셋까지 한 줄씩 · 넘으면 둘과 «외 n개» — 남은 것이 먼저라 가려지는 것은 끝낸 쪽이다", async () => {
@@ -403,7 +471,10 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
       tasks: [
         task("셋 중 하나", { dueDate: "2026-12-21" }),
         task("셋 중 둘", { dueDate: "2026-12-21", total: 7 }),
-        task("넷 중 낸 것", { dueDate: "2026-12-14", ...SUBMITTED }),
+        task("넷 중 낸 것", {
+          dueDate: "2026-12-14",
+          ...submitted("2026-12-14"),
+        }),
         task("넷 중 안 낸 것", { dueDate: "2026-12-14", total: 6 }),
         task("넷 중 푸는 중", {
           dueDate: "2026-12-14",
@@ -433,7 +504,7 @@ describe("영어 홈 — 좁은 화면의 달력", () => {
       ],
     }).show();
     const cal = await screen.findByRole("region", { name: "과제 달력" });
-    await cell(cal, "12월 27일 (일) 하는 중");
+    await cell(cal, "12월 23일 (수) 하는 중 · 과제 2개");
     await userEvent.click(await cell(cal, "12월 6일 (일) 안 함"));
     expect(within(cal).queryByRole("link")).toBeNull();
   });

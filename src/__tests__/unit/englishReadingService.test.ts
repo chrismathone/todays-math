@@ -392,6 +392,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
       status: "new",
       attempts: 0,
       score: null,
+      submittedOn: null,
       closed: false,
     });
     expect(await w.service.studentTasks(park)).toEqual([]);
@@ -399,6 +400,25 @@ describe("지문 과제 — 학생이 받는 것", () => {
     w.at("2026-12-22T01:00:00.000Z");
     expect(await w.service.studentTasks(kim)).toEqual([]);
     await rejects(w.service.studentView(kim, taskId), 404, "NOT_FOUND");
+  });
+
+  it("낸 날은 서울의 날이다 — 자정을 넘겨 다시 내면 그날로", async () => {
+    w.at("2026-12-23T14:50:00.000Z"); // 서울 12-23 23:50
+    await solve(taskId, { q1: "4", q2: "1", q3: "x", q4: "x" });
+    expect((await w.service.studentTasks(kim))[0]).toMatchObject({
+      submittedOn: "2026-12-23",
+    });
+    w.at("2026-12-23T15:10:00.000Z"); // 서울 12-24 00:10
+    expect((await w.service.studentTasks(kim))[0]).toMatchObject({
+      submittedOn: "2026-12-23",
+    });
+    const other = (
+      await w.service.createTask(w.access(), w.input({ requestId: uuid(7001) }))
+    ).task.id;
+    await solve(other, { q1: "4", q2: "1", q3: "x", q4: "x" });
+    expect(
+      (await w.service.studentTasks(kim)).find((t) => t.taskId === other),
+    ).toMatchObject({ submittedOn: "2026-12-24" });
   });
 
   it("시작하면 첫 묶음만 오고, 어느 응답에도 정답 · 해설 · 근거가 없다", async () => {
@@ -990,24 +1010,61 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     });
     expect(opened(saved)).toEqual(order);
 
-    // 제출하면 학생의 결과도 교사의 기록도 종이 차례다
+    // 제출해도 학생의 결과는 푼 차례다. 교사의 기록은 세트 차례이고, 학생 화면의 번호를 같이 싣는다
     const done = await w.service.submit(kim, task.id, {
       ...attemptAt(saved),
       answers: {},
     });
-    const paper = ["s1q1", "s1q2", "s1q3", "s1q4"];
     expect(
       done.sets.flatMap((set) =>
         set.bundles.flatMap((bundle) => bundle.questions.map((x) => x.id)),
       ),
-    ).toEqual(paper);
+    ).toEqual(["s1q1", ...order]);
     const record = await w.service.studentRecord(w.access(), task.id, KIM);
-    expect(record.questions.map((x) => [x.id, x.answer])).toEqual([
-      ["s1q1", "4"],
-      ["s1q2", "1"],
-      ["s1q3", "discover"],
-      ["s1q4", null],
+    expect(
+      record.questions.map((x) => [x.id, x.number, x.shownAs, x.answer]),
+    ).toEqual([
+      ["s1q1", 1, 1, "4"],
+      ["s1q2", 2, 4, "1"],
+      ["s1q3", 3, 2, "discover"],
+      ["s1q4", 4, 3, null],
     ]);
+  });
+
+  it("도중에 나간 기록 — 판 번호를 올리지 않고 적히고, 교사의 학생 기록에만 실린다", async () => {
+    const { task } = await w.service.createTask(w.access(), w.input());
+    const first = await start(kim, task.id);
+    // 시작하지 않은 학생의 신호는 적을 데가 없다
+    await w.service.presence(lee, task.id, { attempt: 1, event: "away" });
+    await w.service.presence(kim, task.id, { attempt: 1, event: "exit" });
+    w.at("2026-12-23T01:03:00.000Z");
+    await w.service.presence(kim, task.id, { attempt: 1, event: "back" });
+    expect(await openedAt(task.id)).toEqual(attemptAt(first));
+    const moved = await w.service.save(kim, task.id, {
+      ...attemptAt(first),
+      answers: { s1q1: "4" },
+      advance: true,
+    });
+    expect(JSON.stringify(moved)).not.toContain("leaves");
+    const record = await w.service.studentRecord(w.access(), task.id, KIM);
+    expect(record.attempts[0]!.leaves).toEqual([
+      {
+        at: "2026-12-23T01:00:00.000Z",
+        back: "2026-12-23T01:03:00.000Z",
+        via: "exit",
+      },
+    ]);
+    // 받지 않은 과제 · 꼴이 틀린 신호
+    await rejects(
+      w.service.presence(park, task.id, { attempt: 1, event: "away" }),
+      404,
+      "NOT_FOUND",
+    );
+    await rejects(
+      w.service.presence(kim, task.id, { attempt: 1, event: "sleep" }),
+      400,
+      "VALIDATION_ERROR",
+    );
   });
 
   it("답만 넣는 과제와 같이 켠 요청은 400 이다", async () => {

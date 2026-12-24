@@ -4,6 +4,7 @@
  * 지문 과제 — 학생 화면의 문항 부품. 풀이 화면(`ReadingTaskApp`)과 주간 오답(`ReadingWeekly`)이 같이 쓴다.
  * 정답과 해설은 서버가 실어 준 때에만 있다 — 부품은 받은 것만 그린다.
  */
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import type { EnglishReadingStudentQuestion } from "@/contracts/englishReadingStudent.contract";
@@ -64,6 +65,22 @@ function Prompt({ parts }: { parts: NonNullable<Shown["prompt"]> }) {
     </p>
   );
 }
+
+/** 지문 카드 — 옆 문항 칸과 높이가 같고, 글은 문항을 내려가는 동안 따라 붙는다 */
+export function PassageCard({ passage }: { passage: string }) {
+  return (
+    <section className={s.passage} aria-label="지문">
+      <div className={s.passageBody}>
+        <h2>지문</h2>
+        <p className={s.passageText}>{passage}</p>
+      </div>
+    </section>
+  );
+}
+
+/** 지문이 없는 묶음의 카드 단 수 — 넓은 화면에서 같은 높이로 나란히 선다. 하나면 카드 안에서 발문과 답을 가른다 */
+export const cardColumns = (count: number) =>
+  count < 2 ? undefined : count % 3 === 0 ? 3 : 2;
 
 /** 보기 — 시험지 꼴(번호 원 + 글). 글이 없는 문항은 번호만 한 줄로 */
 function ChoiceList({
@@ -245,6 +262,80 @@ export function ReviewCard({
         </dl>
       ) : null}
     </fieldset>
+  );
+}
+
+/**
+ * 푸는 도중에 나가기 — 나가면 어떻게 되는지 먼저 알린다(원장님 2026-12-24 «막 끄고 나가면 안되니까»). 답이 저장돼야 나가는 길이 열린다.
+ */
+export function LeaveDialog({
+  lines,
+  saving,
+  listHref,
+  onRetry,
+  onStay,
+  onLeave,
+}: {
+  lines: readonly string[];
+  /** 마지막에 고친 답의 저장 — done 이어야 나갈 수 있다 */
+  saving: "done" | "busy" | "failed";
+  listHref: string;
+  onRetry: () => void;
+  onStay: () => void;
+  onLeave: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal?.();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={s.leave}
+      onClose={onStay}
+      aria-label="과제에서 나갈까요?"
+    >
+      <h2>과제에서 나갈까요?</h2>
+      <ul className={s.rules}>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      {saving === "failed" ? (
+        <p className={s.alert} role="alert">
+          답을 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 저장해 주세요.
+        </p>
+      ) : null}
+      <div className={s.leaveActions}>
+        {saving === "failed" ? (
+          <button type="button" className={s.btn} onClick={onRetry}>
+            다시 저장
+          </button>
+        ) : saving === "busy" ? (
+          <button type="button" className={s.btn} disabled>
+            답 저장 중
+          </button>
+        ) : (
+          <Link
+            className={s.btn}
+            href={listHref}
+            prefetch={false}
+            onClick={onLeave}
+          >
+            나가기
+          </Link>
+        )}
+        <button
+          type="button"
+          className={`${s.btn} ${s.pri}`}
+          autoFocus
+          onClick={onStay}
+        >
+          계속 풀기
+        </button>
+      </div>
+    </dialog>
   );
 }
 

@@ -64,9 +64,12 @@ export function ruleLines(view: EnglishReadingStudentView): string[] {
     rules.timeLimitMinutes === null
       ? null
       : `제한 시간 ${rules.timeLimitMinutes}분`,
-    rules.answerOnly
-      ? "문제는 종이로 보고 답만 넣습니다"
-      : "묶음을 넘기면 앞 묶음은 고칠 수 없습니다",
+    ...(rules.answerOnly
+      ? ["문제는 종이로 보고 답만 넣습니다"]
+      : [
+          "묶음을 넘기면 앞 묶음은 고칠 수 없습니다",
+          "푸는 도중에 나가면 나간 때와 돌아온 때가 선생님 기록에 남습니다",
+        ]),
   ].filter((line): line is string => line !== null);
 }
 

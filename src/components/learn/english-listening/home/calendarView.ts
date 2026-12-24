@@ -25,6 +25,10 @@ export interface CalendarItem {
   line: string;
   /** 지금 할 수 있을 때만 */
   link: { href: string; action: string } | null;
+  /** 상태 낱말 대신 적는 말 — 마감이 남은 지문의 «31일까지» */
+  word?: string;
+  /** 마감 전이라 오늘 칸에 따라다니는 것 — 오늘 몫이 아니므로 «다 한 날» 셈에 넣지 않는다 */
+  rolls?: boolean;
 }
 export interface CalendarDayView {
   date: string;
@@ -98,6 +102,9 @@ export function stateWord(
   }[state];
 }
 
+export const itemWord = (item: CalendarItem, date: string, today: string) =>
+  item.word ?? stateWord(item.state, date, today);
+
 /** 칸의 대표 상태 — 한 날에 과제가 둘이면 손이 더 가야 하는 쪽 */
 const WEIGHT: Record<PracticeCalendarState, number> = {
   missed: 5,
@@ -109,7 +116,7 @@ const WEIGHT: Record<PracticeCalendarState, number> = {
 };
 interface StatedDay {
   date: string;
-  homeworks: readonly { state: PracticeCalendarState }[];
+  homeworks: readonly { state: PracticeCalendarState; rolls?: boolean }[];
 }
 export const dayState = (day: StatedDay): PracticeCalendarState =>
   day.homeworks.reduce<PracticeCalendarState>(
@@ -162,12 +169,15 @@ export function entryLine(entry: PracticeCalendarEntry): string {
 }
 
 /** 그 달에서 다 한 날 / 지난 과제 날(오늘 포함) */
-export function monthTally(days: readonly StatedDay[], today: string) {
+export function monthTally(all: readonly StatedDay[], today: string) {
+  const days = all.filter((d) => d.homeworks.some((h) => !h.rolls));
   const past = days.filter((d) => d.date <= today);
   return {
     due: past.length,
     done: past.filter((d) =>
-      d.homeworks.every((h) => h.state === "done" || h.state === "late"),
+      d.homeworks.every(
+        (h) => h.rolls || h.state === "done" || h.state === "late",
+      ),
     ).length,
     ahead: days.length - past.length,
   };
