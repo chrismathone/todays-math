@@ -511,6 +511,12 @@ export const x15: HighExpansion = {
         const s = sqrtT(D);
         const m2 = 2 * p + q * q;
         let out: HighCase = { ...item, branch: q === 1 ? "일차항의 계수가 1" : "일차항의 계수가 1이 아님" };
+        // 재검토 msg_b72d5f9b4917: 뒤 기준이 허용한 두 길(α, β · 두 이차식의 곱)이 기준 1에서도 점수를 받게 한다.
+        out = alsoAlt(
+          out,
+          0,
+          `$x^2=t$로 놓아 $t^2-${m2}t+${p * p}=0$을 세우고 양수인 두 근 $\\alpha$, $\\beta$의 제곱이 그 두 근임을 밝혀도 된다. 좌변을 $(x^2+ax-${p})(x^2+bx-${p})$나 $(x^2+ax+${p})(x^2+bx+${p})$로 놓고 계수를 비교해도 된다.`,
+        );
         out = alsoAlt(
           out,
           1,

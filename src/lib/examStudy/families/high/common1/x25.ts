@@ -13,9 +13,11 @@
  *
  * 늘리지 않는 유형과 까닭은 아래 `x25` 머리에 적는다.
  */
-import { more, type HighExpansion } from "../spec";
+import { remark } from "../more";
+import { more, type HighCase, type HighExpansion } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { inequalityLessons } from "./inequalities";
+import { F, flip, fv, holds, lin, linear, meet, num, regionT, rs, type Frac, type Rel } from "./inequalities/kit";
 import { audited, x25Extra } from "./x25extra";
 
 const I25 = inequalityLessons.find((l) => l.lesson === "HC10225")!;
@@ -39,6 +41,56 @@ function lineKey(p: number, q: number, k: number) {
   const r = mod(Q, P);
   return `${P}|${Math.min(r, mod(-r, P))}|${K}`;
 }
+
+/* ── 독립 검토(msg_aaa5dff023b0) 뒤 고침의 도구 ───────────────────────────────── */
+
+/** a (rel) b */
+const holdsAt = (a: number, rel: string, b: number) => holds(a - b, rel as Rel);
+/** -60~60의 정수 가운데 ok 인 것 */
+const intsWhere = (ok: (x: number) => boolean) => span(-60, 60).filter(ok);
+const sumOf = (z: readonly number[]) => z.reduce((s, v) => s + v, 0);
+/** m (r1) |px+q| (r2) M 의 정수해의 합 */
+const betweenSum = (p: number, q: number, m: number, r1: string, M: number, r2: string) =>
+  sumOf(intsWhere((x) => holdsAt(m, r1, Math.abs(p * x + q)) && holdsAt(Math.abs(p * x + q), r2, M)));
+/** 기준 1의 흔한 오류(|px+q|≥m 을 -m≤px+q≤m 으로 풂)를 끝까지 따라간 합 */
+const betweenSlip = (p: number, q: number, m: number, r1: string, M: number, r2: string) =>
+  sumOf(intsWhere((x) => holdsAt(Math.abs(p * x + q), r1, m) && holdsAt(Math.abs(p * x + q), r2, M)));
+/** 기준 2의 흔한 오류(각 변에 -q 대신 q 를 더함): 그 해와, 첫째 해와의 공통부분의 정수의 합 */
+function addSlip(p: number, q: number, m: number, r1: Rel, M: number, r2: Rel) {
+  const W = meet(linear(p, flip(r2), -M + q), linear(p, r2, M + q));
+  const ok = (x: number) => holdsAt(p * x, flip(r2), -M + q) && holdsAt(p * x, r2, M + q);
+  const sum = sumOf(intsWhere((x) => ok(x) && holdsAt(m, r1, Math.abs(p * x + q))));
+  return { W, sum };
+}
+const alsoAlt = (item: HighCase, at: number, text: string): HighCase => {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  return remark(item, at, 2, `${line[2]} ${text}`);
+};
+const partOf = (item: HighCase, at: number, part: 0 | 1 | 2 | 3) => {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  return line[part];
+};
+/** 모든 줄 · 채점 칸의 글에서 from 을 to 로 바꾼다 */
+const swapAll = (item: HighCase, from: RegExp, to: string): HighCase => ({
+  ...item,
+  steps: item.steps.map((line) =>
+    typeof line === "string"
+      ? line.replace(from, to)
+      : (line.map((p) => (typeof p === "string" ? p.replace(from, to) : p)) as unknown as typeof line),
+  ),
+});
+/** 줄의 수 글(정수 · \dfrac{a}{b} · -\dfrac{a}{b}) */
+const valueOf = (s: string) => {
+  const f = /^(-?)\\dfrac\{(\d+)\}\{(\d+)\}$/.exec(s.trim());
+  return f ? ((f[1] ? -1 : 1) * Number(f[2])) / Number(f[3]) : Number(s);
+};
+/** 정수 x의 부등식에서 «<k»는 «≤k-1»이다 — 등호를 지운 위 끝 */
+const closedUpper = (rel: string, k: number) => (rel === "<" ? k - 1 : k);
+/** |x-c| 의 글(c는 분수일 수 있다) */
+const distT = (letter: string, c: Frac) =>
+  fv(c) === 0 ? `|${letter}|` : `\\left|${letter}${fv(c) < 0 ? "+" : "-"}${num(F(Math.abs(c.n), c.d))}\\right|`;
 
 /*
  * 늘리지 않는 유형과 까닭:
@@ -103,6 +155,14 @@ export const x25: HighExpansion = {
           "x25-two-abs",
         ),
       twin: (a, b, rel, c) => `${b - a}|${c}|${rel}`,
+      // 검토 4: 거리의 합을 한꺼번에 읽는 풀이(바깥으로 d만큼 나가면 합이 (b−a)+2d)를 바깥 두 범위의 기준과 합치는 기준의
+      // 대안에 둔다.
+      patch: (item, a, b, rel, c) => {
+        const at = `두 점 $${a}$, $${b}$ 사이에서는 거리의 합이 $${b - a}$로 일정하고, 두 점의 바깥으로 $d$만큼 떨어진 점에서는 합이 $${b - a}+2d$이므로 $${b - a}+2d${rs(rel as Rel)}${c}$, 곧 $d${rs(rel as Rel)}${num(F(c - (b - a), 2))}$에서 양쪽 바깥을 함께 읽은 풀이는`;
+        let x = alsoAlt(item, 1, `${at} 이 기준의 점수를 준다.`);
+        x = alsoAlt(x, 3, `${at} 이 기준의 점수를 준다.`);
+        return alsoAlt(x, 4, "양쪽 바깥을 함께 읽은 풀이는 그 범위와 가운데 범위의 판단을 합쳐 답을 적어도 된다.");
+      },
       count: 5,
     }),
     "abs-between-two-bounds": more<[number, number, number, string, number, string]>({
@@ -119,8 +179,36 @@ export const x25: HighExpansion = {
             "x25-between",
           ),
         ),
-      twin: (p, q, m, r1, M, r2) => `${lineKey(p, q, gcd(m, M) || 1)}|${m}|${M}|${r1}|${r2}`,
-      count: 5,
+      // 검토 msg_aaa5dff023b0 의 1: 정수 x에서 |px+q|도 정수이므로 «m<»은 «m+1≤», «<M»은 «≤M-1»이다 — 등호를 지우고
+      // 답에 쓰이는 절댓값의 정수 범위로 견준다(1<|x+6|<5 는 공개한 2≤|x-1|≤4 와 같다). 겹친 하나를 빼고 채우지 않는다.
+      twin: (p, q, m, r1, M, r2) => {
+        const [lo, hi] = [r1 === "<" ? m + 1 : m, r2 === "<" ? M - 1 : M];
+        const g = gcd(gcd(gcd(Math.abs(p), Math.abs(q)), lo), hi) || 1;
+        return `${lineKey(p / g, q / g, 0)}|${lo / g}|${hi / g}`;
+      },
+      // 검토 3: 기준 1의 흔한 오류대로 끝까지 해도 합이 같으면(|2x+1|≥5 를 −3≤x≤2 로) 버린다. 기준 2의 오류는 끝까지
+      // 이어지는 «각 변에 q를 더한» 잘못으로 바꾸고(합이 정답과 같으면 버린다), 한 번에 둘로 나누는 풀이를 이어지는
+      // 기준마다 대안에 둔다(검토 4).
+      test: (p, q, m, r1, M, r2) => {
+        const s = betweenSum(p, q, m, r1, M, r2);
+        if (betweenSlip(p, q, m, r1, M, r2) === s) return "기준 1의 오류가 정답";
+        return addSlip(p, q, m, r1 as Rel, M, r2 as Rel).sum === s && "기준 2의 오류가 정답";
+      },
+      patch: (item, p, q, m, r1, M, r2) => {
+        const e = lin(p, q);
+        const { W, sum } = addSlip(p, q, m, r1 as Rel, M, r2 as Rel);
+        const once = `$${m}${rs(r1 as Rel)}|${e}|${rs(r2 as Rel)}${M}$을 $${-M}${rs(r2 as Rel)}${e}${rs(r1 as Rel)}${-m}$ 또는 $${m}${rs(r1 as Rel)}${e}${rs(r2 as Rel)}${M}$로 한 번에 나누어 푼 풀이는`;
+        let x = alsoAlt(item, 1, `${once} 이 기준의 점수를 준다.`);
+        x = alsoAlt(x, 2, `${once} 이 기준의 점수를 준다.`);
+        x = alsoAlt(x, 3, `${once} 얻은 두 범위를 그대로 공통부분으로 써도 된다.`);
+        return remark(
+          x,
+          2,
+          3,
+          `$${-M}${rs(r2 as Rel)}${e}${rs(r2 as Rel)}${M}$의 각 변에 $${-q}$가 아니라 $${q}$를 더해 ${regionT(W)}를 얻고, 첫째 부등식의 해와의 공통부분에 있는 정수의 합을 $${sum}$로 구했다.`,
+        );
+      },
+      count: 3,
     }),
 
     /* ── 응용 ── */
@@ -168,6 +256,12 @@ export const x25: HighExpansion = {
         const t = Math.floor(q1 / p1);
         return [p1, q1 - p1 * t, r1, k1, p2, q2 - p2 * t, r2, k2].join("|");
       },
+      // 검토 3: 둘째 부등식이 첫째의 정수해에서 하나도 덜어 내지 않으면(빼는 구간에 정수가 없거나 두 구간이 만나지
+      // 않으면) 둘째가 답에 쓰이지 않는다.
+      test: (p1, q1, r1, k1, p2, q2, r2, k2) =>
+        !intsWhere((x) => holdsAt(Math.abs(p1 * x + q1), r1, k1)).some(
+          (x) => !holdsAt(Math.abs(p2 * x + q2), r2, k2),
+        ) && "둘째 부등식이 정수를 덜지 않음",
       count: 5,
     }),
     "abs-overlap-letter-range": more<[number, number, string, number, string, number]>({
@@ -176,8 +270,23 @@ export const x25: HighExpansion = {
       branch: "끝점 포함 / 제외",
       load: "끝점의 분모 3 이하",
       each: () => few(spread(grid(span(1, 3), nonzero(9), INSIDE, span(2, 10), INSIDE, span(1, 4)), "x25-overlap")),
-      twin: (p, q, r1, k, r2, d) => `${lineKey(p, q, k)}|${r1}|${r2}|${d}`,
-      count: 5,
+      // 검토 1: 실수 x라 평행이동 · 배수(x를 몇 배)로 같아지는 것은 두 반지름의 비뿐이다 — 등호도 지운다
+      // (|x+7|≤3, |x−a|≤1 과 |x+2|≤6, |x−a|≤2 가 같다). 겹친 것은 빼고 채우지 않는다.
+      twin: (p, _q, _r1, k, _r2, d) => {
+        const g = gcd(k, p * d) || 1;
+        return `${k / g}:${(p * d) / g}`;
+      },
+      // 검토 4: 중심과 반지름으로 바로 세우는 풀이(두 구간이 만날 조건 = 중심 사이의 거리와 반지름의 합)를 대안에 둔다.
+      patch: (item, p, q, r1, k, r2, d) => {
+        const both = r1 === "\\le" && r2 === "\\le";
+        const c = F(-q, p);
+        const R = num(F(k, p));
+        const at = `두 해를 중심이 $${num(c)}$, 반지름이 $${R}$인 범위와 중심이 $a$, 반지름이 $${d}$인 범위로 읽고, 두 범위가 만날 조건 $${distT("a", c)}${both ? "\\le " : "<"}${R}+${d}$를 바로 세운 풀이는`;
+        let x = alsoAlt(item, 1, `${at} 이 기준의 점수를 준다.`);
+        x = alsoAlt(x, 2, `${at} 이 기준의 점수를 준다.`);
+        return alsoAlt(x, 3, `${at} 이 식을 풀어 $a$의 범위를 얻어도 된다.`);
+      },
+      count: 3,
     }),
 
     /* ── 심화하 ── */
@@ -195,7 +304,11 @@ export const x25: HighExpansion = {
           400,
         ),
       twin: (a, b, rel, c) => `${a}|${b}|${rel}|${c}`,
-      count: 5,
+      // 검토 1 · 3: 해가 모두 양수이면 «자연수» 조건이 쓰이지 않고, 그러면 a를 옮긴 것은 평행이동이다(||x−8|−2|<2 는
+      // 공개한 ||x−2|−2|<2 와 같다). 0 이하의 정수가 해에 들어야 한다. 그렇게 빠진 하나는 채우지 않는다.
+      test: (a, b, rel, c) =>
+        !intsWhere((x) => x <= 0 && holdsAt(Math.abs(Math.abs(x - a) - b), rel, c)).length && "자연수 조건이 쓰이지 않음",
+      count: 2, // 셋이면 정답 자리가 두 곳에 몰린다(공용 시험 «세 곳 이상»).
     }),
     "abs-count-to-k-range": more<[number, number, string, number]>({
       domain: "p는 1~4, q는 ±1~9, 부등호 <, ≤, 정수의 개수 N은 2~9",
@@ -220,8 +333,10 @@ export const x25: HighExpansion = {
             "x25-three",
           ),
         ),
-      twin: (a, b, c, rel, m) => [[b - a, c - b].join(","), [c - b, b - a].join(",")].sort()[0] + `|${rel}|${m}`,
-      count: 5,
+      // 검토 1: 정수 x에서 좌변도 정수이므로 «<m»은 «≤m−1»이다 — 등호를 지운 위 끝으로 견준다(공개한 <10 과 ≤9).
+      twin: (a, b, c, rel, m) =>
+        [[b - a, c - b].join(","), [c - b, b - a].join(",")].sort()[0] + `|${closedUpper(rel, m)}`,
+      count: 3,
     }),
     "abs-letter-coefficient-from-solution": more<[number, string, number, number]>({
       domain: "상수항 m은 ±1~6, 부등호 <, ≤, 정할 두 수 a는 ±1~6, b는 2~9",
@@ -252,6 +367,22 @@ export const x25: HighExpansion = {
           500,
         ),
       twin: (p, c, B, t, S, form) => [c / p, B / p, t / p, S / p, form].join("|"),
+      // 검토 4: 한 경우에서 구한 범위의 자연수가 모두 그 경우의 조건을 만족시키면 «그 경우인 것만 고르지 못했다»는
+      // 일어날 수 없다 — 그때는 «그 안의 자연수를 빠뜨리거나 더 넣었다»로 둔다.
+      patch: (item) => {
+        let x = item;
+        item.steps.forEach((line, at) => {
+          if (typeof line === "string") return;
+          const m = /^\$x(<|\\ge )(\d+)\$일 때 \$x\$의 범위는 구했으나 /.exec(line[1]);
+          const r = /에서 \$(.+?)(\\le |<)x(\\le |<)(.+?)\$이므로/.exec(line[0]);
+          if (!m || !r || !line[1].endsWith("인 것만 고르지 못했다.")) return;
+          const [lo, hi, B] = [valueOf(r[1]), valueOf(r[4]), Number(m[2])];
+          const xs = span(1, 200).filter((v) => (r[2] === "<" ? v > lo : v >= lo) && (r[3] === "<" ? v < hi : v <= hi));
+          if (xs.every((v) => (m[1] === "<" ? v < B : v >= B)))
+            x = remark(x, at, 1, `$x${m[1]}${B}$일 때 $x$의 범위는 구했으나 그 안의 자연수를 빠뜨리거나 더 넣었다.`);
+        });
+        return x;
+      },
       count: 5,
     }),
 
@@ -329,6 +460,14 @@ export const x25: HighExpansion = {
           "x25-bus",
         ),
       twin: (b, k, s) => `${b}|${k}|${s}`,
+      // 검토 4: 두 조건을 절댓값 부등식으로 옮긴 판단(해설 첫 줄)만 바르게 한 답도 기준 1의 부분 점수를 받는다.
+      patch: (item) =>
+        remark(
+          item,
+          1,
+          1,
+          `${partOf(item, 1, 1).replace(/다\.$/, "")}거나, 두 조건을 절댓값 부등식으로 옮겼으나 범위를 나누지 못했다.`,
+        ),
       count: 5,
     }),
 
@@ -370,8 +509,9 @@ export const x25: HighExpansion = {
       branch: "(i) · (ii)의 경우(공개한 갈래)",
       load: "k 스물 이하",
       each: () => spread(grid(span(-3, 3), span(1, 5), INSIDE, span(6, 20)), "x25-nested-k"),
-      twin: (_p, q, rel, N) => `${q}|${rel}|${N}`,
-      count: 5,
+      // 검토 1: 정수 x에서 «<k»는 «≤k−1»이라 등호만 다른 둘은 답만 하나 다른 같은 문항이다 — 등호를 지운다.
+      twin: (_p, q, _rel, N) => `${q}|${N}`,
+      count: 3,
     }),
     "abs-ratio-solution-sum": more<[number, string, number, number]>({
       domain: "배수 m은 2~4, 부등호 넷, 해의 끝 s<t는 -4~10",
@@ -381,7 +521,9 @@ export const x25: HighExpansion = {
       each: () =>
         few(spread(grid(span(2, 4), ALL, span(-4, 10), span(-4, 10)).filter(([, , s, t]) => s < t), "x25-ratio-sum")),
       twin: (m, rel, s, t) => `${m}|${rel}|${s}|${t}`,
-      count: 5,
+      // 늘리지 않는다(검토 msg_aaa5dff023b0 의 1): |x−a| ? m|x−b| 는 끝점을 바꾸어도 평행이동 · 배수로 공개한 문항과
+      // 같고, 공개한 판이 배수 2, 3, 4 를 이미 쓴다. 다섯을 모두 빼고 채우지 않는다.
+      count: 0,
     }),
     "abs-below-line-k-range": more<[number, number, number, number, string]>({
       domain: "두 항 w₁|x+c₁|+w₂|x+c₂|(무게 1~3, 상수 -5~5), 부등호 <, ≤",
@@ -393,8 +535,36 @@ export const x25: HighExpansion = {
           spread(grid(span(1, 3), span(-5, 5), span(1, 3), span(-5, 5), ["\\le", "<"]).filter(([, a, , b]) => a !== b), "x25-below"),
           500,
         ),
-      twin: (w1, c1, w2, c2, rel) => `${w1}|${w2}|${c1}|${c2}|${rel}`,
-      count: 5,
+      // 검토 1: x를 몇 배 하면 kx 의 k는 그대로이고 두 상수가 함께 배로 바뀐다. x를 −x로 바꾸면 상수의 부호가 바뀐다.
+      // 등호도 지운다(|x+4|+|x−4|≤kx 와 |x−5|+|x+5|<kx 가 같다).
+      // 두 무게를 함께 배로 늘인 것(3|x+4|+3|x−4|)도 k만 배가 되는 같은 문항이다.
+      twin: (w1, c1, w2, c2) => {
+        const g = gcd(c1, c2) || 1;
+        const h = gcd(w1, w2) || 1;
+        const [u, v] = [w1 / h, w2 / h];
+        const forms = [
+          [u, c1 / g, v, c2 / g],
+          [v, c2 / g, u, c1 / g],
+          [u, -c1 / g, v, -c2 / g],
+          [v, -c2 / g, u, -c1 / g],
+        ].map((f) => f.join(","));
+        return forms.sort()[0];
+      },
+      // 검토 4 · 6: «해가 아니므로 두 경우를 합친 …이다»는 주어가 없다. x=0 을 밝히지 않고 두 범위를 바르게 합친 답은
+      // 부분 점수로 본다(다른 풀이에도 같이 적는다).
+      patch: (item) => {
+        const x = swapAll(item, /해가 아니므로 두 경우를 합친 /g, "해가 아니다. 두 경우를 합치면 ");
+        const at = x.steps.findIndex((l) => typeof l !== "string" && l[0].includes("두 경우를 합치면"));
+        if (at < 0) throw Error("두 경우를 합치는 줄이 없습니다.");
+        const y = remark(
+          x,
+          at,
+          1,
+          `${partOf(x, at, 1).replace(/다\.$/, "")}거나, 두 범위를 바르게 합쳤으나 $x=0$이 해가 아님을 밝히지 않았다.`,
+        );
+        return alsoAlt(y, at, "이때도 $x=0$이 해가 아님을 밝혀야 만점이다.");
+      },
+      count: 3,
     }),
     "turnaround-point-distance-time": more<[number, number, number, number, number]>({
       domain: "P의 빠르기 u는 2~4, 되돌아오는 점 L은 u의 배수 12~24, Q의 출발점 c는 -4~20, Q의 빠르기 v는 ±1~2, 거리 d는 1~4",
@@ -410,6 +580,8 @@ export const x25: HighExpansion = {
           500,
         ),
       twin: (...a) => a.join("|"),
+      // 검토 6: 더할 것이 하나이면 «모두 17/2=17/2(초)»처럼 같은 수를 등호로 잇는다 — 그 수만 쓴다.
+      patch: (item) => swapAll(item, /모두 \$([^$=]+)=\1\$\(초\)/g, "모두 $$$1$(초)"),
       count: 5,
     }),
   },

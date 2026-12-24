@@ -9,12 +9,12 @@
  * 검산(check)은 인쇄된 부등식을 `solve`로 다시 풀고(문자가 있으면 값을 넣어 가며) 정수를 센다. 해설에 있어야 하는
  * 중간값은 해의 끝점이나 문자의 범위의 끝이다(발문의 수를 하나 바꾸면 달라진다).
  */
-import { matches, n, pieceOf, plus, res, type Sum } from "../check";
+import { matches, n, pieceOf, res, type Sum } from "../check";
 import { inspectSpec } from "../family";
 import { spec, template, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { caseLines, countT, union, type Pw } from "./inequalities/abs";
-import { integers, size, solve, type Region as Found } from "./inequalities/check";
+import { integers, solve, type Region as Found } from "./inequalities/check";
 import { errorFault, shownWrong, wrongFault } from "./inequalities/explain";
 import {
   F,
@@ -49,18 +49,6 @@ const few = <T>(list: readonly T[], k = 300) => list.slice(0, k);
 
 /** 해의 끝점들 */
 const endsOf = (r: Found) => r.flatMap((iv) => [iv.lo?.v, iv.hi?.v].filter((v) => !!v)) as Sum[];
-/** 위 끝 e 아래에서 가장 큰 정수 */
-function greatest(e: { v: Sum; in: boolean }): number {
-  const v = size(e.v);
-  const f = Math.floor(v + 1e-9);
-  return Math.abs(f - v) < 1e-9 && !e.in ? f - 1 : f;
-}
-/** 아래 끝 e 위에서 가장 작은 정수 */
-function least(e: { v: Sum; in: boolean }): number {
-  const v = size(e.v);
-  const c = Math.ceil(v - 1e-9);
-  return Math.abs(c - v) < 1e-9 && !e.in ? c + 1 : c;
-}
 /* ── 저작 쪽 도구 ─────────────────────────────────────────────────────────── */
 
 /** 정수들의 합의 수식 `-2-1+1+2=0`(0은 뺀다). 더할 것이 둘 이상이어야 계산이 된다. */
@@ -70,84 +58,11 @@ function addT(z: readonly number[]): string {
 }
 /** 0이 아닌 수가 둘 이상인가(합의 수식이 계산이 되는가) */
 const summable = (z: readonly number[]) => z.filter((v) => v).length >= 2;
-/** a+b 를 두 수의 합으로 쓴 글 `3+(-5)` */
-const plusT = (a: number, b: number) => `${a}+${b < 0 ? `(${b})` : b}`;
 /** 정수 목록을 읽는 글 «$-2$, $-1$, $0$» */
 const listT = (z: readonly number[]) => z.map((v) => `$${v}$`).join(", ");
 /** 같은 값을 걷고 정답과 다른 오답만 */
 const distinct = (v: number, list: readonly (readonly [number, string])[]) =>
   list.filter(([w], i) => w !== v && list.findIndex(([u]) => u === w) === i);
-
-/* ── 기본 ─────────────────────────────────────────────────────────────── */
-
-/** |x-a| (<, ≤) |x-b| 를 만족시키는 정수의 최댓값(a<b) · 최솟값(a>b) */
-const nearerPoint = spec({
-  key: "nearer-point-extreme-integer",
-  format: "단답형",
-  difficulty: "기본",
-  title: "두 점까지의 거리를 비교하는 부등식의 끝 정수",
-  ability: "understanding",
-  plan: "|x-a|, |x-b|를 x와 두 점 사이의 거리로 읽어, 두 점의 가운데를 경계로 a에 더 가까운 쪽을 해로 잡는다.",
-  why: "거리의 뜻으로 가운데 한 점을 구하고 어느 쪽인지 한 번 판단하면 된다.",
-  concepts: [3, 1],
-  pre: [ABS, POINT, SOLVE],
-  prompt: [
-    `부등식 $@$를 만족시키는 정수 $x$의 최댓값을 구하시오.`,
-    `부등식 $@$를 만족시키는 정수 $x$의 최솟값을 구하시오.`,
-  ],
-  args: [],
-  more: {
-    domain: "두 점 a, b는 -9~9(서로 다름, 거리 14 이하, 가운데가 정수), 부등호 <, ≤",
-    // 가운데가 정수가 아니면(예: |x+8|≤|x+5|의 가운데 −13/2) 한 점을 1 옮겨도 끝 정수가 같아(|x+9|≤|x+5|도 −7) 그
-    // 수가 답에 닿지 않는다(변조 시험). 가운데가 정수인 조건만 쓴다 — 그때는 등호가 끝 정수를 가른다.
-    when: "a<b이면 해가 아래로 열려 최댓값을, a>b이면 위로 열려 최솟값을 묻는다. 가운데가 정수이다.",
-    branch: "등호 있음 · 없음과 최댓값 · 최솟값",
-    load: "가운데가 정수",
-    each: () =>
-      few(
-        spread(
-          grid(span(-9, 9), span(-9, 9), INSIDE).filter(
-            ([a, b]) => a !== b && Math.abs(a - b) <= 14 && (a + b) % 2 === 0,
-          ),
-          "x25-nearer",
-        ),
-      ),
-    // 두 점을 함께 옮기거나 좌우로 뒤집은 것은 같은 판단이다.
-    twin: (a: number, b: number, rel: Rel) => `${Math.abs(b - a)}|${rel}`,
-    count: 5,
-  },
-  make(a: number, b: number, rel: Rel) {
-    const m = F(a + b, 2);
-    const left = a < b;
-    const sol = single(left ? rel : rel === "<" ? ">" : "\\ge", m);
-    const e = sol[0][left ? "hi" : "lo"]!;
-    const ans = left
-      ? Number.isInteger(e.v) && !e.in
-        ? e.v - 1
-        : Math.floor(e.v)
-      : Number.isInteger(e.v) && !e.in
-        ? e.v + 1
-        : Math.ceil(e.v);
-    if (!Number.isInteger(fv(m))) throw Error("가운데가 정수가 아닙니다.");
-    return {
-      branch: `${strict(rel) ? "등호 없음" : "등호 있음"}, ${left ? "최댓값" : "최솟값"}`,
-      form: left ? 0 : 1,
-      slots: [`|${lin(1, -a)}|${rs(rel)}|${lin(1, -b)}|`],
-      answer: `$${ans}$`,
-      steps: [
-        `$|${lin(1, -a)}|$는 수직선 위에서 $x$와 $${a}$ 사이의 거리, $|${lin(1, -b)}|$는 $x$와 $${b}$ 사이의 거리이므로, 주어진 부등식은 점 $x$가 $${b}$보다 $${a}$에 ${strict(rel) ? "더 가깝다" : "더 가깝거나 두 점에서 같은 거리에 있다"}는 뜻이다.`,
-        `두 점 $${a}$, $${b}$에서 같은 거리에 있는 점은 가운데 $x=\\dfrac{${plusT(a, b)}}{2}=${num(m)}$이다.`,
-        `$${a}$이 $${b}$보다 ${left ? "왼쪽" : "오른쪽"}에 있으므로 $${a}$에 더 가까운 점은 가운데의 ${left ? "왼쪽" : "오른쪽"}에 있고, 해는 ${regionT(sol)}이다.`,
-        `따라서 이 범위에서 가장 ${left ? "큰" : "작은"} 정수는 $${ans}$이다.`,
-      ],
-    };
-  },
-  check([text]) {
-    const r = solve([text]);
-    const iv = r[0];
-    return res(iv.hi ? greatest(iv.hi) : least(iv.lo!), endsOf(r));
-  },
-});
 
 /* ── 응용 ─────────────────────────────────────────────────────────────── */
 
@@ -394,21 +309,51 @@ const letterCoefficient = spec({
       summable(w) ? [total(w), `${why} $a$를 ${listT(w)}로 보아 합을 $${addT(w)}$로 구했다.`] : null;
     const lo = -k - q;
     const hi = k - q;
+    // 검토 msg_aaa5dff023b0 의 5: «하나 더(덜) 세어»에는 어느 정수를 왜 더(덜) 세었는지를 적는다. 자연스러운 까닭(등호의
+    // 착각 · 끝을 반올림 · x=0 을 빠뜨림)이 없으면 그 보기를 쓰지 않는다.
+    const moreWhy = (a: number): string | null => {
+      for (const [e, up] of [[hi, true], [lo, false]] as const) {
+        const v = e / a;
+        if (Number.isInteger(v) && strict(rel)) return `등호가 없는데 끝 $x=${v}$를 넣어`;
+        const t = up ? Math.ceil(v) : Math.floor(v);
+        // 위 끝이 ○.5 이면 반올림해 올라간다(0.5 → 1).
+        if (!Number.isInteger(v) && (Math.abs(t - v) < 0.5 || (up && Math.abs(t - v - 0.5) < 1e-9))) return `끝 $${num(F(e, a))}$를 반올림해 $x=${t}$까지 넣어`;
+      }
+      return null;
+    };
+    const lessWhy = (a: number): string => {
+      for (const e of [hi, lo]) {
+        const v = e / a;
+        if (Number.isInteger(v) && !strict(rel)) return `등호가 있는데 끝 $x=${v}$를 빼고`;
+      }
+      return "$x=0$을 빠뜨리고";
+    };
+    const lastWhy = moreWhy(last);
+    const minWhy = moreWhy(Math.min(...hit));
     const list = [
       make(toggled, `부등호에 등호가 ${strict(rel) ? "없는데 넣어" : "있는데 빼고"} 세어`),
       make(signSlip, `각 변에 $${-q}$를 더해야 할 것을 $${q}$를 더해 $${-k + q}${rs(rel)}ax${rs(rel)}${k + q}$로 세어`),
       make(noZero, `$x=0$을 빠뜨리고 세어 실제 개수가 $${N}+1=${N + 1}$인`),
       make(upper, `음이 아닌 정수만 세어 $0\\le x${rs(rel)}\\dfrac{${hi}}{a}$에서`),
       // 실제 개수가 1 인 a 는 끝없이 이어져(x=0 하나) 합이 없다. 둘 이상일 때만 쓴다.
-      ...(N - 1 >= 2
-        ? [make(extraEnd, `범위의 끝 밖의 정수를 하나 더 세어 실제로는 정수가 $${N - 1}$개인`)]
+      ...(N - 1 >= 2 && extraEnd.every((a) => moreWhy(a))
+        ? [
+            make(
+              extraEnd,
+              `범위의 끝을 반올림하거나 등호가 없는 끝을 넣어 정수를 하나 더 세어 실제로는 정수가 $${N - 1}$개인`,
+            ),
+          ]
         : []),
-      // 경계의 a 하나에서 정수를 하나 덜 · 더 센 잘못
-      ...(countAt(last, rel, -k - q, k - q) === N - 1
-        ? [make([...hit, last], `$a=${last}$일 때의 정수를 하나 더 세어 $${N}$개로 보고`)]
+      // 경계의 a 하나에서 정수를 하나 덜 · 더 센 잘못(까닭을 적는다)
+      ...(countAt(last, rel, -k - q, k - q) === N - 1 && lastWhy
+        ? [make([...hit, last], `$a=${last}$일 때 ${lastWhy} 정수를 $${N}$개로 보고`)]
         : []),
-      ...(hit.length >= 3 ? [make(hit.slice(0, -1), `$a=${Math.max(...hit)}$일 때의 정수를 하나 덜 세어 빼고`)] : []),
-      ...(hit.length >= 3 ? [make(hit.slice(1), `$a=${Math.min(...hit)}$일 때의 정수를 하나 더 세어 빼고`)] : []),
+      ...(hit.length >= 3
+        ? [make(hit.slice(0, -1), `$a=${Math.max(...hit)}$일 때 ${lessWhy(Math.max(...hit))} 정수를 $${N - 1}$개로 세어 빼고`)]
+        : []),
+      ...(hit.length >= 3 && minWhy
+        ? [make(hit.slice(1), `$a=${Math.min(...hit)}$일 때 ${minWhy} 정수를 $${N + 1}$개로 세어 빼고`)]
+        : []),
     ].filter((w): w is [number, string] => !!w);
     const wrong = ordered(V, distinct(V, list), under);
     const rows = span(1, last).map((a) => {
@@ -474,8 +419,9 @@ const pointLetter = spec({
       spread(grid(nonzero(6), span(3, 8), INSIDE), "x25-point-letter").map(
         ([p, c, rel]) => [p, c, rel, rel === "<" ? c - 1 : c] as [number, number, Rel, number],
       ),
-    twin: (_p: number, c: number, rel: Rel) => `${c}|${rel}`,
-    count: 5,
+    // 정수 x에서 좌변도 정수이므로 «<c»는 «≤c−1»이다 — 등호를 지운 위 끝으로 견준다(검토 1: <6 과 ≤5).
+    twin: (_p: number, c: number, rel: Rel) => `${rel === "<" ? c - 1 : c}`,
+    count: 4,
   },
   make(p: number, c: number, rel: Rel, N: number) {
     const le = !strict(rel);
@@ -517,82 +463,16 @@ const pointLetter = spec({
   },
 });
 
-/** w|x-p|+|x-q| (<, ≤) k 의 해 α<x<β 에서 α+β */
-const endpointSum = spec({
-  key: "weighted-abs-endpoint-sum",
-  format: "단답형",
-  difficulty: "심화중",
-  title: "무게가 다른 두 절댓값의 합 부등식의 해의 양 끝",
-  ability: "calculation",
-  plan: "두 점으로 세 범위를 나누어 범위마다 일차부등식을 풀고, 해의 양 끝이 어느 범위에서 나오는지 따져 더한다.",
-  why: "왼쪽 끝과 오른쪽 끝이 각각 바깥 범위와 가운데 범위 가운데 어디서 정해지는지 두 번 판단해야 한다.",
-  concepts: [1],
-  pre: [ABS_SPLIT, SOLVE, SYSTEM],
-  prompt: [
-    `부등식 $@$의 해가 $\\alpha\\le x\\le \\beta$일 때, $\\alpha+\\beta$의 값을 구하시오.`,
-    `부등식 $@$의 해가 $\\alpha<x<\\beta$일 때, $\\alpha+\\beta$의 값을 구하시오.`,
-  ],
-  args: [],
-  more: {
-    domain: "무게 w는 2~4, 두 점 p, q는 -5~6(서로 다름), 상한 k는 |q-p|w+1이 아닌 |q-p|+1~|q-p|·w+12, 부등호 <, ≤",
-    when: "k가 가장 작은 값 |q-p|보다 커야 해가 있다. 답 α+β가 정수인 것만 쓴다.",
-    branch: "두 끝이 모두 바깥 범위 / 한 끝이 가운데 범위",
-    load: "끝점의 분모 5 이하",
-    each: () =>
-      few(
-        spread(
-          grid(span(2, 4), span(-5, 6), span(-5, 6), span(2, 30), INSIDE).filter(
-            ([, p, q, k]) => p !== q && k > Math.abs(q - p),
-          ),
-          "x25-endpoint",
-        ),
-        500,
-      ),
-    twin: (w: number, p: number, q: number, k: number, rel: Rel) => `${w}|${Math.abs(q - p)}|${k}|${rel}`,
-    count: 5,
-  },
-  make(w: number, p: number, q: number, k: number, rel: Rel) {
-    const f: Pw = {
-      terms: [
-        [w, 1, -p],
-        [1, 1, -q],
-      ],
-    };
-    const lines = caseLines(f, rel, k);
-    const r = union(lines);
-    if (r.length !== 1 || !r[0].lo || !r[0].hi) throw Error("막힌 한 범위가 아닙니다.");
-    const [lo, hi] = [r[0].lo.v, r[0].hi.v];
-    const s = lo + hi;
-    if (Math.abs(s - Math.round(s)) > 1e-9) throw Error("α+β가 정수가 아닙니다.");
-    const V = Math.round(s);
-    const [m, M] = [Math.min(p, q), Math.max(p, q)];
-    const outL = lo < m;
-    const outR = hi >= M;
-    return {
-      branch: outL && outR ? "두 끝이 모두 바깥 범위" : outL ? "오른쪽 끝이 가운데 범위" : "왼쪽 끝이 가운데 범위",
-      form: strict(rel) ? 1 : 0,
-      slots: [`${w}|${lin(1, -p)}|+|${lin(1, -q)}|${rs(rel)}${k}`],
-      answer: `$${V}$`,
-      steps: [
-        `절댓값 안의 식은 $x=${p}$, $x=${q}$에서 $0$이 되므로 $${lines.map((l) => l.piece.label).join("$, $")}$의 세 범위로 나눈다.`,
-        ...lines.map((l) => l.text),
-        `세 범위의 해를 합치면 ${regionT(r)}이므로 $\\alpha=${r[0].lo.t}$, $\\beta=${r[0].hi.t}$이고, $\\alpha+\\beta=${V}$이다.`,
-      ],
-    };
-  },
-  check([text]) {
-    const r = solve([text]);
-    return res(plus(r[0].lo!.v, r[0].hi!.v), endsOf(r));
-  },
-});
-
 export const x25Extra: HighSpec[] = [
-  nearerPoint,
+  // nearer-point-extreme-integer 는 늘리지 않는다(검토 msg_aaa5dff023b0 의 1): 가운데가 정수인 조건만 쓰므로 두 점을 옮기거나
+  // 거리를 배로 늘인 것이 모두 같아 남는 것은 등호 둘뿐인데, 공개 문항이 없는 새 구조는 셋 이상을 골라야 같은 답의 몫이
+  // 생긴다(`pickMore`의 삼분의 일). 둘만 남길 수 없어 다섯을 모두 뺀다.
   sumUnderLine,
   twoRods,
   letterCoefficient,
   pointLetter,
-  endpointSum,
+  // weighted-abs-endpoint-sum(w|x-p|+|x-q| 의 해의 끝점의 합)은 늘리지 않는다(검토 msg_aaa5dff023b0 의 2): 두 절댓값의 합을 세 범위로 나누어 푸는 판단이 기본의
+  // two-abs-sum-cases~2 와 같아 한 묶음이 다섯을 넘는다. 계수 2, 3 은 끝값을 더할 뿐이라 판단을 바꾸지 않는다.
 ].map((s) => ({ ...s, more: { ...s.more!, audit: audited(s) } }));
 
 /**

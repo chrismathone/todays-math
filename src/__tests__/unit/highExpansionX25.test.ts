@@ -28,21 +28,22 @@ const wide = draftsOf(highExpansionFamilies());
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const CELLS = {
+  // 독립 검토(msg_aaa5dff023b0) 뒤: 겹친 문항 · 상한을 넘은 묶음을 빼고 채우지 않았다(160 → 131).
   "기본 객관식": 20,
-  "기본 단답형": 25,
-  "기본 서술형": 20,
+  "기본 단답형": 20,
+  "기본 서술형": 18,
   "응용 객관식": 25,
   "응용 단답형": 20,
-  "응용 서술형": 15,
-  "심화하 객관식": 25,
-  "심화하 단답형": 20,
+  "응용 서술형": 13,
+  "심화하 객관식": 22,
+  "심화하 단답형": 18,
   "심화하 서술형": 15,
   "심화중 객관식": 20,
-  "심화중 단답형": 30,
+  "심화중 단답형": 24,
   "심화중 서술형": 20,
   "심화상 객관식": 15,
-  "심화상 단답형": 20,
-  "심화상 서술형": 20,
+  "심화상 단답형": 13,
+  "심화상 서술형": 18,
 };
 
 /** 발문의 첫 줄과 보기 · 오답 설명 */
@@ -97,15 +98,16 @@ const RECOMPUTE: Record<string, (stem: string) => readonly Rule[]> = {
     const [q, k, N, s] = [Number(qT), Number(kT), Number(NT), rel === "<"];
     const count = (a: number) => countAbs(a, q, s, k);
     const hit = AS.filter((a) => count(a) === N);
+    // 경계의 a 하나를 더(덜) 센 설명은 까닭(등호 · 반올림 · x=0)과 그때 센 개수를 함께 적는다(검토 msg_aaa5dff023b0 의 5).
     return [
+      [/^\$a=\d+\$일 때 .+ 정수를 \$\d+\$개로 보고/, sum(hit) + Math.max(...hit) + 1],
+      [new RegExp(`^\\$a=\\d+\\$일 때 .+ 정수를 \\$${N - 1}\\$개로 세어 빼고`), sum(hit) - Math.max(...hit)],
+      [new RegExp(`^\\$a=\\d+\\$일 때 .+ 정수를 \\$${N + 1}\\$개로 세어 빼고`), sum(hit) - Math.min(...hit)],
+      [/정수를 하나 더 세어 실제로는/, sum(AS.filter((a) => count(a) + 1 === N))],
       [/등호가/, sum(AS.filter((a) => countAbs(a, q, !s, k) === N))],
       [/더해야 할 것을/, sum(AS.filter((a) => countAbs(a, -q, s, k) === N))],
       [/\$x=0\$을 빠뜨리고/, sum(AS.filter((a) => count(a) - 1 === N))],
       [/음이 아닌 정수만/, sum(AS.filter((a) => countAbs(a, q, s, k, 0) === N))],
-      [/끝 밖의 정수를 하나 더/, sum(AS.filter((a) => count(a) + 1 === N))],
-      [/일 때의 정수를 하나 더 세어 \$\d+\$개로/, sum(hit) + Math.max(...hit) + 1],
-      [/일 때의 정수를 하나 덜 세어 빼고/, sum(hit) - Math.max(...hit)],
-      [/일 때의 정수를 하나 더 세어 빼고/, sum(hit) - Math.min(...hit)],
     ];
   },
 };
@@ -212,6 +214,78 @@ describe(`${LESSON} 확장 판`, () => {
         for (const [, math] of text.matchAll(/\$([^$\n]+)\$/g))
           expect(math.includes("?"), `${f.id} ${math}`).toBe(false);
       });
+  });
+
+  /* ── 독립 검토(msg_aaa5dff023b0) 뒤 고침 ── */
+  const itemsOf = (key: string) => wide.find(({ f }) => f.high.spec.key === key)!;
+  const textOf = (f: (typeof wide)[number]["f"], v: number, d: object) => JSON.stringify([d, noteOf(f, v)]);
+  const holdsAt = (a: number, rel: string, b: number) =>
+    rel === "<" ? a < b : rel === "\\le" ? a <= b : rel === ">" ? a > b : a >= b;
+  const ints = span(-80, 80);
+
+  it("뺀 세 유형은 늘린 판에 없다", () => {
+    for (const key of ["nearer-point-extreme-integer", "weighted-abs-endpoint-sum", "abs-ratio-solution-sum~2"])
+      expect(wide.some(({ f }) => f.high.spec.key === key), key).toBe(false);
+  });
+
+  it("두 수 사이의 절댓값: 기준 1 · 2 의 흔한 오류를 끝까지 따라가면 정답과 다른 합이 나온다", () => {
+    const { f, items } = itemsOf("abs-between-two-bounds~2");
+    items.forEach((d, v) => {
+      const [, m, r1, p, q, r2, M] = /\$(\d+)(<|\\le) ?\|(\d*)x([+-]\d+)\|(<|\\le) ?(\d+)\$/.exec(d.content)!;
+      const A = (x: number) => Math.abs((Number(p) || 1) * x + Number(q));
+      const answer = Number(d.answer.replaceAll("$", ""));
+      const slip = sum(ints.filter((x) => holdsAt(A(x), r1, +m) && holdsAt(A(x), r2, +M)));
+      expect(slip, d.content).not.toBe(answer);
+      const stated = /첫째 부등식의 해와의 공통부분에 있는 정수의 합을 \$(-?\d+)\$/.exec(textOf(f, v, d));
+      expect(stated, d.content).not.toBeNull();
+      expect(Number(stated![1]), d.content).not.toBe(answer);
+    });
+  });
+
+  it("연립부등식의 둘째 부등식은 첫째의 정수해에서 하나 이상을 덜어 낸다", () => {
+    for (const d of itemsOf("abs-system-integer-count~2").items) {
+      const m = /\|(\d*)x([+-]\d+)\|(<|\\le) ?(\d+)\\\\ \|(\d*)x([+-]\d+)\|(>|\\ge) ?(\d+)/.exec(d.content)!;
+      const [p1, q1, , k1, p2, q2, , k2] = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => Number(m[i]) || 1);
+      const first = ints.filter((x) => holdsAt(Math.abs(p1 * x + q1), m[3], k1));
+      expect(first.some((x) => !holdsAt(Math.abs(p2 * x + q2), m[7], k2)), d.content).toBe(true);
+    }
+  });
+
+  it("겹친 절댓값의 자연수해: 0 이하의 정수도 부등식을 만족시켜 «자연수» 조건이 답을 가른다", () => {
+    for (const d of itemsOf("nested-abs-integer-count~2").items) {
+      const [, a, b, rel, c] = /\|\|x-(\d+)\|-(\d+)\|(<|\\le) ?(\d+)\$/.exec(d.content)!;
+      const ok = (x: number) => holdsAt(Math.abs(Math.abs(x - +a) - +b), rel, +c);
+      expect(ints.some((x) => x <= 0 && ok(x)), d.content).toBe(true);
+    }
+  });
+
+  it("고친 문장: 같은 수를 등호로 잇지 않고, 주어 없는 «합친»이 없고, 일어날 수 없는 부분 점수가 없다", () => {
+    for (const { f, items } of wide)
+      items.forEach((d, v) => {
+        const text = textOf(f, v, d);
+        expect(/모두 \$([^$=]+)=\1\$/.test(text), d.content).toBe(false);
+        expect(text.includes("해가 아니므로 두 경우를 합친"), d.content).toBe(false);
+        expect(/일 때의 정수를 하나 (?:더|덜) 세어/.test(text), d.content).toBe(false);
+      });
+    // 배송비: «x<B(x≥B)인 것만 고르지 못했다»는 구한 범위에 그 경우가 아닌 자연수가 있을 때만 쓴다.
+    const value = (s: string) => {
+      const m = /^(-?)\\dfrac\{(\d+)\}\{(\d+)\}$/.exec(s);
+      return m ? ((m[1] ? -1 : 1) * +m[2]) / +m[3] : Number(s);
+    };
+    let checked = 0;
+    for (const d of itemsOf("budget-tolerance-naturals~2").items)
+      for (const c of (d.rubric as { criteria: { scoring: { full: string; partial: { condition: string }[] } }[] })
+        .criteria) {
+        const part = c.scoring.partial.map((p) => p.condition).join(" ");
+        const m = /\$x(<|\\ge )(\d+)\$일 때 \$x\$의 범위는 구했으나 \$x(?:<|\\ge )\d+\$인 것만 고르지 못했다/.exec(part);
+        if (!m) continue;
+        const r = /에서 \$(.+?)(\\le |<)x(\\le |<)(.+?)\$이므로/.exec(c.scoring.full)!;
+        const [lo, hi] = [value(r[1]), value(r[4])];
+        const xs = span(1, 200).filter((x) => (r[2] === "<" ? x > lo : x >= lo) && (r[3] === "<" ? x < hi : x <= hi));
+        expect(xs.some((x) => !(m[1] === "<" ? x < +m[2] : x >= +m[2])), d.content).toBe(true);
+        checked++;
+      }
+    expect(checked).toBeGreaterThan(0);
   });
 
   it("늘린 객관식은 한 유형 안에서 한 정답 번호가 둘을 넘지 않는다", () => {
