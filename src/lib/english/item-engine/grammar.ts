@@ -553,7 +553,14 @@ export const RULES: readonly Rule[] = [
         while (t[at]?.tag === "adj") at++;
         if (t[at]?.tag !== "noun") return [];
         const head = at;
-        while (t[at + 1]?.tag === "noun") at++;
+        while (
+          t[at + 1]?.tag === "noun" ||
+          // «whose flat tire you once fixed» — 단수 명사 뒤의 원형은 동사가 아니라 명사다
+          (t[at].number === "sg" &&
+            t[at + 1]?.form === "base" &&
+            ["subj", "it", "name"].includes(t[at + 2]?.tag ?? ""))
+        )
+          at++;
         // «a mill whose machines can run» — that 로 바꾸면 «기계가 돌리는 공장»으로 읽힌다
         const bare = t[at].number !== "sg";
         let verb = at + 1;
@@ -1762,10 +1769,21 @@ function nounEnd(t: Token[], from: number): number {
   while (
     t[at + 1] &&
     ["det", "poss", "adj", "adv", "num"].includes(t[at].tag) &&
-    ["det", "poss", "adj", "adv", "num", "noun", "name"].includes(t[at + 1].tag)
+    (["det", "poss", "adj", "adv", "num", "noun", "name"].includes(
+      t[at + 1].tag,
+    ) ||
+      // «a new one»
+      (t[at].tag === "adj" && /^ones?$/.test(t[at + 1].low)))
   )
     at++;
-  while (t[at]?.tag === "noun" && t[at + 1]?.tag === "noun") at++;
+  while (
+    t[at]?.tag === "noun" &&
+    (t[at + 1]?.tag === "noun" ||
+      // «the school chorus contest» — 목록에 없는 낱말이 명사 사이에 끼었다
+      (t[at + 1]?.tag === "?" && t[at + 2]?.tag === "noun"))
+  )
+    at++;
+  if (t[at]?.tag === "?" && t[at + 1]?.tag === "noun") at++;
   return Math.min(at, t.length - 1);
 }
 /** 그 낱말 뒤에 주어 + 동사가 이어지면 동사의 자리, 아니면 0 */

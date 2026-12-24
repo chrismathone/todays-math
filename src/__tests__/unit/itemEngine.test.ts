@@ -30,7 +30,10 @@ import {
   type UnitDraft,
 } from "@/lib/english/passage-engine/item";
 import type { UnitSlot } from "@/lib/english/passage-engine/plan";
-import { withDraft } from "../../../scripts/english-item-engine/explain";
+import {
+  printOf,
+  withDraft,
+} from "../../../scripts/english-item-engine/explain";
 import samples from "../fixtures/itemEnginePassages.json";
 
 const [warranty, password, branch] = samples as unknown as {
@@ -353,7 +356,7 @@ describe("순서 · 삽입 — 난이도와 해설", () => {
       "order",
       {
         id: "p",
-        text: "Many schools in the city banned phones during the lessons and in the halls last spring. This rule was easy to explain, and most of the parents were happy with it because their children talked more at the table. However, several students could not call home when the weather turned bad in the afternoon, and they had to wait for an hour in the rain. These problems led the teachers to meet and talk about a better way together. Nobody left the room until they had found one that was fair to all of them.",
+        text: "Many schools in the city banned phones during the lessons and in the halls last spring. This rule was easy to explain, and most of the parents were happy with it because their children talked more at the table. However, several students had no way to call home when the weather turned bad in the afternoon, and they had to wait for an hour in the rain. The students told their teachers about it, and they met to talk about a better way together. Nobody left the room until they had found one that was fair to all of them.",
       },
       { seed: 1, min: 1 },
     )!;
@@ -531,9 +534,9 @@ describe("따옴표 안", () => {
   });
 });
 
-const blush = {
-  id: "blush",
-  text: "A polite smile is easy for a person to produce. When a listener laughs at a sad story, blood rushes through the face. Many people regard this reaction as a weakness to hide. The first reason to trust it is that nobody can fake the color. Anyone can say sorry without meaning it at all. People who blush on purpose are very hard to find. The second reason lies in the mind behind the color. If the listener had noticed nothing wrong, his face would have stayed the same all along. This argument holds only to some extent, since faces turn red in hot weather. Observers should take note of the situation first.",
+const gorgeous = {
+  id: "gorgeous",
+  text: 'Why does a word learned yesterday seem to appear everywhere today? Imagine a student learns the adjective "gorgeous" in an English class. Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping. Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night. Each of these encounters is stored in her memory, making the next one easier to recognize. Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often. This is probably a mistake, because the word was just as common a month ago as it is now. What she lacked then was the necessary knowledge, so it went by without impressing her. In this regard, the language around her is still the same, and only her ability to recognize the word has changed.',
 };
 
 describe("문장 삽입 — 오답 자리의 까닭", () => {
@@ -552,7 +555,7 @@ describe("문장 삽입 — 오답 자리의 까닭", () => {
   };
   const each = (check: (why: string, spot: number, plain: string) => void) => {
     let count = 0;
-    for (const passage of [blush, passageOf(warranty), passageOf(branch)])
+    for (const passage of [gorgeous, passageOf(warranty), passageOf(branch)])
       for (const answer of [1, 2, 3, 4, 5])
         for (let seed = 1; seed <= 6; seed++) {
           const item = makeItem("insertion", passage, { seed, answer });
@@ -579,13 +582,12 @@ describe("문장 삽입 — 오답 자리의 까닭", () => {
     expect(claimed).toBeGreaterThan(3);
   });
   it("받는 말이 이미 앞에 나온 자리에서는 끊어지는 다른 이음을 댄다", () => {
-    const item = makeItem("insertion", blush, { seed: 1, answer: 5 })!;
-    expect(item.question.evidence).toContain(
-      "If the listener had noticed nothing wrong, his face would have stayed the same all along.",
-    );
-    for (const { why } of item.question.distractors) {
-      expect(why).not.toContain("the listener");
-      expect(why).toMatch(/달라진다|끊긴다/);
+    // the word 는 첫 문장의 a word 를 받는다 — 어느 자리에 넣어도 앞에 있다
+    const item = makeItem("insertion", gorgeous, { seed: 1, answer: 4 })!;
+    expect(item.question.explanation).toContain("주어진 문장의 ‘the word’");
+    for (const { n, why } of item.question.distractors) {
+      expect(why).not.toContain("the word");
+      expect(why).toMatch(n! < 4 ? /달라진다|끊긴다/ : /늦게 나온다/);
     }
   });
 });
@@ -602,18 +604,22 @@ describe("문장 삽입 — 증명할 수 있는 자리만", () => {
   });
   it("떨어진다고만 하지 않고, 그 자리에 넣으면 무엇이 앞에 오는지 보인다", () => {
     // 우리말 자리에 문장의 번호를 적어, 까닭이 어느 문장을 보이는지 읽는다
-    const lines = preparePassage(blush).sentences.map(({ text }) => text);
+    const lines = preparePassage(gorgeous).sentences.map(({ text }) => text);
     const passage = preparePassage({
-      ...blush,
+      ...gorgeous,
       translation: lines.map((en, i) => ({ en, ko: `${i}번째 문장` })),
     });
-    const argument = lines.findIndex((one) => one.startsWith("This argument"));
-    const item = makeItem("insertion", passage, { seed: 1, answer: 5 })!;
-    expect(item.marked).toContain(`||${lines[argument - 1]}]]`);
-    for (const { why } of item.question.distractors)
-      // 주어진 문장이 빠져나갔으니 This argument 앞에는 그 앞 문장이 온다
+    const mistake = lines.findIndex((one) =>
+      one.startsWith("This is probably"),
+    );
+    const item = makeItem("insertion", passage, { seed: 1, answer: 4 })!;
+    expect(item.marked).toContain(`||${lines[mistake - 1]}]]`);
+    const early = item.question.distractors.filter(({ n }) => n! < 4);
+    expect(early).toHaveLength(3);
+    for (const { why } of early)
+      // 주어진 문장이 빠져나갔으니 This 앞에는 그 앞 문장이 온다
       expect(why).toBe(
-        `이 자리에 넣으면 뒤에 나오는 ‘This argument’의 바로 앞이 «${argument - 2}번째 문장»라는 문장이 되어 가리키는 것이 달라진다.`,
+        `이 자리에 넣으면 뒤에 나오는 ‘This’의 바로 앞이 «${mistake - 2}번째 문장»라는 문장이 되어 가리키는 것이 달라진다.`,
       );
   });
 });
@@ -633,7 +639,7 @@ describe("순서 해설 — 무엇을 가리키는지 보인다", () => {
     // 그런 순간은 두 문장 앞의 일이다 — 바로 앞 문장은 비유다
     const hugo = {
       id: "s",
-      text: "Hugo rose from his sofa to get his glasses. In the kitchen he forgot why he had come. In one sense, his glasses were still on the sofa. People usually blame such moments on age or a lack of attention. Yet this judgment is difficult to accept at first. Students with sharp minds forget scarves as well. They walk upstairs and stand still. Nobody has shouted at them. The answer lies in the room itself.",
+      text: "Hugo rose from his sofa to get his glasses. In the kitchen he forgot why he had come. In one sense, his glasses were still on the sofa. People usually blame such moments on age or a lack of attention. They rarely think of the room itself. Students with sharp minds forget scarves as well. Some walk upstairs and stand still. Nobody has shouted at them. The answer lies in the room they have left.",
     };
     const said = Array.from(
       { length: 12 },
@@ -672,6 +678,76 @@ describe("어휘 — 반대말이 아닌 말", () => {
   });
 });
 
+describe("출처를 가리고 읽힌 뒤 고친 자리", () => {
+  const seeds = Array.from({ length: 24 }, (_, i) => i + 1);
+  const all = (type: EngineType, text: string) =>
+    seeds.flatMap((seed) => makeItem(type, { id: "s", text }, { seed }) ?? []);
+  const paper =
+    "Priya wanted to know how thick a single sheet of paper was, but her ruler, marked only in millimeters, was no help. Instead of searching the laboratory for a finer tool, she stacked one hundred sheets, measured the ten-millimeter pile, and divided by one hundred. What she had done, in effect, was shrink her error, since any mistake in reading the ruler was divided among all the sheets. For objects below a tool's limit, even an expert may do better to measure many together than to find a more precise instrument. The result, however, describes the stack as a whole, giving every sheet the same value even if some differ. Questions about one particular item, such as whether a certain screw will fit, demand individual measurement. Priya's answer, a tenth of a millimeter, was reasonable for ordinary paper. When she transferred the stack to a printer, though, it jammed halfway through. Hidden in the middle was a sheet twice as thick as the others, something her calculation had never revealed.";
+  it("맞서는 말로 시작하는 두 토막은 그 말만으로 차례를 정하지 않는다", () => {
+    // 재는 법 → 프린터 걸림 → 평균의 한계로 읽어도 말이 된다
+    for (const { marked } of all("order", paper))
+      expect(
+        marked.includes("[[1.cut]]The result, however") &&
+          marked.includes("[[1.cut]]When she transferred"),
+      ).toBe(false);
+    // Yet 과 The house, however 의 두 토막 — 패널 이야기 뒤에 어느 쪽이 먼저 와도 맞선다
+    const panels =
+      "A row of solar panels and a tube of window sealant seem to have little in common. One shines on the roof like a medal, while the other disappears into a crack and is forgotten. When Paul had panels installed last fall, neighbors stopped to admire them, and he proudly announced the monthly figures to anyone who asked. Yet once January settled in, his family still wore coats in the living room, where warm air slipped out around old window frames. The panels were a solid choice. The house, however, suffered from leaks that wasted a significant share of the heat their power helped produce. In a sense, Paul was pouring water into a bucket without checking it for holes. Sealing the gaps would have cost far less, but nobody stops on the sidewalk to praise a missing draft. That is why such work is easily put off, and why its value should be measured by the warmth that stays inside, not by the attention it draws.";
+    for (const { marked } of all("order", panels))
+      expect(
+        marked.includes("[[1.cut]]Yet once") &&
+          marked.includes("[[1.cut]]The house, however"),
+      ).toBe(false);
+  });
+  it("앞에 그 이름이 없는 ‘this argument’ 와 이음말만으로는 자리를 정하지 않는다", () => {
+    // 둘째 근거를 말한 문장도, 앞의 당황한 순간도 this argument · such moments 가 받을 수 있다
+    const blush =
+      "A polite smile is easy for a person to produce. When a listener laughs at a sad story, blood rushes through the face. Many people regard this reaction as a weakness to hide. The first reason to trust it is that nobody can fake the color. Anyone can say sorry without meaning it at all. People who blush on purpose are very hard to find. The second reason lies in the mind behind the color. If the listener had noticed nothing wrong, his face would have stayed the same all along. This argument holds only to some extent, since faces turn red in hot weather. Observers should take note of the situation first.";
+    const lost =
+      "Halfway through a film, Hugo rose from his sofa and walked towards the kitchen to get his glasses from a drawer. Once through the door, however, he stood there in total confusion, unable to say why he had come. In one sense, his glasses were still on the sofa. People usually blame such moments on age or a lack of attention, and Hugo, who is close to seventy, blamed both. Yet this judgment is difficult to accept if we consider who else has the experience. Students with excellent memories go upstairs for a scarf and, on arrival, forget why they came, even when no one has shouted and no dog has barked. Moreover, the intention often returns once they go back to where they formed it, just as Hugo remembered his glasses after sitting down again. A more reasonable explanation is that memory stores a decision together with the surroundings in which it was made. If those surroundings change, the decision becomes difficult to recall, although it remains in memory.";
+    expect(all("insertion", blush)).toHaveLength(0);
+    expect(all("insertion", lost)).toHaveLength(0);
+    // 낼 수 없는 사람 → 이 처지의 부모 로 이어 읽어도 말이 된다
+    const fines =
+      "Public libraries should stop charging fines for late books, because the penalty drives away the very people who depend on free access most. For a family that struggles to feed its children, a debt that increases over time can turn one forgotten picture book into a reason to stay away. Parents in this position often avoid the library altogether, which means that their children lose access to books as well. Fines also do little to bring books back. A small daily charge has no immediate effect on borrowers who can easily pay it, and some may treat it as a fair price for spending another week with a novel. Those who cannot pay, on the other hand, have a reason to keep the book, since returning it in person means facing the debt. The argument has a limit, however. When dozens of readers are waiting for the same title, one late return delays them all, and a fine on such books may still be justified.";
+    expect(all("order", fines)).toHaveLength(0);
+  });
+  it("주어진 문장이 지닌 This 는 어느 자리에서도 바로 앞 문장을 받아, 그것만으로 자리를 정하지 않는다", () => {
+    // 버스 이야기 뒤에 넣어도 This 는 자리를 고집하는 행동을 받고, however 는 그대로 맞선다
+    const seat =
+      "Why do people return to the same seat every day when nobody has assigned it to them? In classrooms without a seating chart, many students settle into fixed places and quietly object when someone else takes them. Regular bus riders seek out the same row even when closer seats are open. At home, families sit down to dinner in an order that no one remembers choosing. This may look like a stubborn wish to possess a private territory. What a familiar seat mainly does, however, is save people the effort of examining their surroundings again, which leaves more attention available for whatever they came to do. Anyone who takes an unfamiliar seat has to assess the noise and the lighting and figure out who is sitting nearby. This hidden effort became obvious in one class when the desks were rearranged. Students kept looking around, asked for instructions to be repeated, and left half the exercise unfinished when the bell rang.";
+    expect(all("insertion", seat)).toHaveLength(0);
+    // 뒤 문장의 They 가 주어진 문장의 말을 받으면 낸다
+    const vague =
+      "Imagine that Wendy is waiting for her friend Leo outside a theater on a winter evening. He texts that he will be there in seven minutes. When the seventh minute passes and nobody appears, Wendy feels fooled. If Leo had written that the traffic was bad, she would have gone inside and bought a hot drink. The looser answer would have been more helpful, because it would have shown her how little he knew. This is the quiet work that vague words do in conversation. They communicate a rough amount and, at the same time, the limits of the speaker's knowledge. A host who hears about a few friends prepares extra food for the evening. Of course, a mechanic who knows the price of a repair should name it. When we have the exact figure, we should give it.";
+    expect(
+      all("insertion", vague).filter(({ marked }) =>
+        marked.includes("||This is the quiet work"),
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+  it("삽입의 마지막 자리 뒤에도 문장이 있다 — 평가원 문항은 늘 그렇다", () => {
+    const items = [
+      ...all("insertion", gorgeous.text),
+      ...seeds.flatMap(
+        (seed) => makeItem("insertion", passageOf(warranty), { seed }) ?? [],
+      ),
+    ];
+    expect(items.length).toBeGreaterThan(0);
+    for (const { marked } of items)
+      expect(marked).not.toMatch(/\[\[1\.\d\|[^\]]*\]\]\s*$/);
+  });
+  it("-able 형용사로 써도 말이 되는 수동태는 어형으로 묻지 않는다", () => {
+    const fines =
+      "Public libraries should stop charging fines for late books, because the penalty drives away the very people who depend on free access most. Fines also do little to bring books back. A small daily charge has no immediate effect on borrowers who can easily pay it, and some may treat it as a fair price for spending another week with a novel. Those who cannot pay, on the other hand, have a reason to keep the book, since returning it in person means facing the debt. The argument has a limit, however. When dozens of readers are waiting for the same title, one late return delays them all, and a fine on such books may still be justified. The old desk was covered with letters that readers had written. The staff wanted to answer them quickly.";
+    const items = all("word_form", fines);
+    expect(items.length).toBeGreaterThan(0);
+    for (const { question } of items)
+      expect(question.open!.answers).not.toContain("justified");
+  });
+});
+
 describe("해설 초안을 얹는다", () => {
   const item = made("insertion");
   const record = {
@@ -688,6 +764,7 @@ describe("해설 초안을 얹는다", () => {
   it("해설과 까닭만 바뀌고 문항과 정답은 그대로다", () => {
     const next = withDraft(record, {
       id: record.slot.id,
+      print: printOf(record),
       explanation: "새 해설이다.",
       distractors: whys,
     });
@@ -704,12 +781,48 @@ describe("해설 초안을 얹는다", () => {
   });
   it("까닭이 하나라도 모자라거나 정답 자리에 까닭이 있으면 받지 않는다", () => {
     const put = (distractors: { n: number; why: string }[]) => () =>
-      withDraft(record, { id: "x", explanation: "새 해설이다.", distractors });
+      withDraft(record, {
+        id: "x",
+        print: printOf(record),
+        explanation: "새 해설이다.",
+        distractors,
+      });
     expect(put(whys.slice(1))).toThrow(/맞지 않습니다/);
     expect(
       put([...whys.slice(1), { n: item.answer, why: "정답이다" }]),
     ).toThrow(/맞지 않습니다/);
   });
+});
+
+it("넣을 자리가 바뀐 문항에는 전에 쓴 초안을 얹지 않는다", () => {
+  const unit = (seed: number, answer: number) => {
+    const item = made("insertion", seed, answer);
+    return {
+      ...asUnit(item, warranty.slot, warranty.draft),
+      type: "insertion" as const,
+      level: item.level,
+      score: item.score,
+      issues: [],
+    };
+  };
+  const units = [1, 2, 3, 4, 5].flatMap((answer) =>
+    makeItem("insertion", passageOf(warranty), { seed: 1, answer })
+      ? [unit(1, answer)]
+      : [],
+  );
+  const [one, other] = units;
+  expect(printOf(one)).not.toBe(printOf(other));
+  expect(() =>
+    withDraft(other, {
+      id: other.slot.id,
+      print: printOf(one),
+      explanation: "앞 문항의 해설이다.",
+      distractors: other.draft.questions[0].distractors.map(({ n }) => ({
+        n: n!,
+        why: "앞 문항의 까닭이다.",
+      })),
+    }),
+  ).toThrow(/이 문항에 쓴 초안이 아닙니다/);
 });
 
 describe("글의 순서 — 바꾸어도 이어지는 토막", () => {
@@ -751,8 +864,10 @@ describe("글의 순서 — 바꾸어도 이어지는 토막", () => {
         { seed: 1 },
       );
     expect(parts("In other words,", "For example,")).toBeNull();
-    // 가리키는 말이 차례를 정하면 만든다 — 위가 헛돌지 않는다는 대조
-    expect(parts("In other words,", "Under this rule,")).not.toBeNull();
+    // 앞에 나온 낱말을 다시 부르면 만든다 — 위가 헛돌지 않는다는 대조
+    expect(parts("In other words,", "When the seeds grow,")).not.toBeNull();
+    // this rule 은 무엇이 규칙인지 앞에 적혀 있지 않다
+    expect(parts("In other words,", "Under this rule,")).toBeNull();
   });
   it("시작하는 말이 서로 다르면 만든다", () => {
     expect(cuts("However,")).toHaveLength(4);

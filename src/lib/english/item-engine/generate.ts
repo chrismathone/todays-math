@@ -573,6 +573,12 @@ function linkWords(link: Link, front: string, said = ""): string {
       return `${says} ${front}의 ${said ? `끝말(${said})` : "내용"}에 이어 ${joinerSense(link.says)}`;
   }
 }
+/**
+ * 낱말로 확인되는 이음인가 — 받는 말이 앞 문장에 정말 있다. this argument 처럼 앞에 그 이름이 없는 말(sums)과 이음말은
+ * 무엇을 받는지 뜻으로만 정해져, 다른 토막이나 자리에서도 받을 것이 생긴다(순서 · 삽입의 «다른 답도 된다»가 모두 여기서 나왔다).
+ */
+const sure = ({ kind, weight }: Link) =>
+  kind !== "sums" && kind !== "joiner" && weight >= 1.5;
 const strongest = (links: Link[]) =>
   [...links].sort((a, b) => b.weight - a.weight);
 
@@ -647,6 +653,9 @@ const ORDER_SPREAD = 3;
 /** 덧붙이는 이음말 — 이 말로 시작하는 토막끼리는 서로 바꾸어도 이어진다. However · Therefore 는 방향이 있다 */
 const ADDING =
   /^(?:for example|for instance|in other words|also|moreover|furthermore|in addition|similarly|likewise|indeed|in short|still)$/i;
+/** 맞서는 말 — 무엇에 맞서는지는 뜻으로만 정해진다 */
+const AGAINST =
+  /^(?:however|but|yet|though|still|instead|nevertheless|even so|in contrast|by contrast|on the other hand|on the contrary)$/i;
 /** 앞을 받는 말로 시작하는 문장의 첫 낱말 — 두 토막이 같은 말로 시작하면 서로 바꾸어도 이어진다 */
 const LEAD =
   /^(?:however|but|yet|still|instead|therefore|thus|also|then|moreover|for|in|this|these|that|those|it|such)$/;
@@ -704,6 +713,12 @@ const order: Generator = (passage, ask, random) => {
             ]),
           ),
         );
+        // 두 토막이 다 맞서는 말로 시작하면 어느 쪽이 먼저 와도 앞말에 맞설 수 있다
+        const against = links.filter(
+          ({ kind, says, to }) =>
+            kind === "joiner" && AGAINST.test(says) && [a, b, c].includes(to),
+        );
+        if (against.length > 1) continue;
         // For example · In other words 는 서로 바꾸어도 이어진다 — 이음말 말고도 차례를 정하는 것이 있어야 한다
         const firm = links.filter(
           ({ kind, says }) => kind !== "joiner" || !ADDING.test(says),
@@ -715,6 +730,16 @@ const order: Generator = (passage, ask, random) => {
               ...turn.flatMap((part) => parts[part]),
             ]) >= 1.5,
         );
+        // 틀린 차례의 반 넘게가 낱말로 확인되는 이음 없이 막혀 있으면 «이 차례뿐»이라 할 수 없다
+        const certain = links.filter(sure);
+        const loose = PERMUTATIONS.filter(
+          (turn) =>
+            !broken(certain, [
+              ...parts[0],
+              ...turn.flatMap((part) => parts[part]),
+            ]).length,
+        );
+        if (loose.length > PERMUTATIONS.length / 2) continue;
         // 토막의 첫 문장마다 앞을 받는 말이 있어야 한다
         const led = [a, b, c].every((first) =>
           links.some(
@@ -869,6 +894,8 @@ const insertion: Generator = (passage, ask, random) => {
       const from = own - (answer - 1);
       const gaps = spots.slice(from, from + 5);
       if (own < 0 || from < 0 || gaps.length < 5) continue;
+      // 평가원 문항은 마지막 자리 뒤에도 늘 문장이 있다 — 글의 맨 끝은 읽지 않고도 지워진다
+      if (gaps[4] === n - 1) continue;
       const wrong = gaps.filter((gap) => gap !== out - 1);
       const weakest = Math.min(
         ...wrong.map((gap) => strain(links, placedAfter(n, out, gap))),
@@ -879,10 +906,14 @@ const insertion: Generator = (passage, ask, random) => {
         ({ to, from: source, weight }) =>
           source === out && to > out && to <= out + 2 && weight >= 1.5,
       );
+      // 주어진 문장이 지닌 This 는 어느 자리에 넣어도 바로 앞 문장을 받는다 — 그것만으로는 막지 못한다
+      const held = (link: Link) =>
+        sure(link) && !(link.to === out && /^(?:this|that)$/i.test(link.says));
       // 이음말로만 막히는 자리는 «왜 안 되는가»를 증명할 수 없다 — however 는 더 앞의 말에 맞서기도 한다
-      const proved = wrong.every(
-        (gap) => broken(firm, placedAfter(n, out, gap)).length,
-      );
+      const proved = wrong.every((gap) => {
+        const cut = broken(links, placedAfter(n, out, gap));
+        return cut.some((link) => firm.includes(link)) && cut.some(held);
+      });
       if (!back || !gap || !proved) continue;
       if (weakest < (ask.min ?? INSERTION_MIN)) continue;
       found.add(`${out}|${answer}`, { out, gaps, answer, score: weakest });
@@ -1309,10 +1340,22 @@ function plainForm(hit: GrammarHit): string | null {
   if (gradedOf(word) && !verbReadings(word).length) return null;
   return verbReadings(word)[0]?.base ?? null;
 }
+/**
+ * 조동사 뒤의 수동태 — «may still be justified» 에 justifiable 을 쓴 답은 틀렸다고 할 수 없다(«할 만하다»). 어형으로는 묻지 않는다.
+ */
+function ableFits(passage: Passage, { rule, sentence, from }: Placed) {
+  if (rule !== "passive") return false;
+  const { tokens, start } = passage.sentences[sentence];
+  let at = tokens.findIndex((token) => start + token.start === from) - 1;
+  while (["be", "adv", "not"].includes(tokens[at]?.tag ?? "")) at--;
+  return tokens[at]?.tag === "modal";
+}
 const wordForm: Generator = (passage, _ask, random) => {
   const pool = placedHits(passage).flatMap((hit) => {
     const base = FORMS[hit.rule] ? plainForm(hit) : null;
-    return base && base !== hit.right.toLowerCase() ? [{ ...hit, base }] : [];
+    return base && base !== hit.right.toLowerCase() && !ableFits(passage, hit)
+      ? [{ ...hit, base }]
+      : [];
   });
   const found = new Candidates<{ three: typeof pool; score: number }>();
   for (let turn = 0; turn < 30; turn++) {

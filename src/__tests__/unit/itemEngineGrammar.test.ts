@@ -131,6 +131,19 @@ describe("어법 — 물을 자리", () => {
     expect(
       why("I met a singer whose spring concert was full.", "whose"),
     ).toContain("뒤의 명사(spring concert)");
+    // 목록에 없는 낱말(chorus) · 대명사 one · 동사로도 쓰는 tire 에서 명사구를 자르지 않는다
+    expect(
+      why(
+        "Congratulations on winning the school chorus contest, and what a great photo!",
+        "winning",
+      ),
+    ).toContain("이어지는 말(the school chorus contest)");
+    expect(
+      why("Others offer only a link for creating a new one.", "creating"),
+    ).toContain("이어지는 말(a new one)");
+    expect(
+      why("Tessa is the girl whose flat tire you once fixed.", "whose"),
+    ).toContain("뒤의 명사(flat tire)");
     expect(
       why("If you noticed every sound, you might miss the call.", "might"),
     ).toContain("과거형(noticed)을");
