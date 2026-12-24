@@ -95,18 +95,27 @@ export const retiredMapOf = (batches: readonly SwapBatch[]): Retired =>
 export const replacingOf = (s: SwapBatch) =>
   new Map(s.pairs.map((p) => [p.next.externalId, p.old.externalId]));
 
-/** 묶음의 행마다 자리(유형 · 씨앗). 씨앗마다 유형 하나에 문항 하나다(`manifest.ts`의 `recipes`). */
+/**
+ * 묶음의 행마다 자리(유형 · 씨앗). 씨앗마다 유형 하나에 문항 하나다(`manifest.ts`의 `recipes`). 씨앗 안의 문항
+ * 차례는 유형 차례와 다를 수 있어(생성이 유형을 섞는다) 유형은 행의 것(`familyId`)을 쓴다.
+ */
 function slotsOf(b: Batch): Map<string, string> {
   const out = new Map<string, string>();
+  const family = new Map(b.rows.map((r) => [r.externalId, r.familyId]));
   for (const r of b.recipes) {
     const families = r.familyIds ?? b.familyIds;
     if (families.length !== r.externalIds.length)
       stop(`${b.key}: 씨앗 ${r.seed}의 유형과 문항 수가 다르다`);
-    r.externalIds.forEach((id, i) => {
-      const slot = `${families[i]}\n${r.seed}`;
+    const seen = new Set<string>();
+    for (const id of r.externalIds) {
+      const f = family.get(id);
+      if (!f || !families.includes(f) || seen.has(f))
+        stop(`${b.key}: 씨앗 ${r.seed}의 문항과 유형이 맞지 않다 ${id}`);
+      seen.add(f!);
+      const slot = `${f}\n${r.seed}`;
       if (out.has(id)) stop(`${b.key}: 한 행이 두 자리에 있다 ${id}`);
       out.set(id, slot);
-    });
+    }
   }
   for (const r of b.rows)
     if (!out.has(r.externalId)) stop(`${b.key}: 자리를 모르는 행 ${r.externalId}`);
@@ -258,6 +267,34 @@ export type SwapLine =
       externalId: string;
       rowDigest: string;
       problemId: string;
+    }
+  /** 되돌리며 이 옛 행을 다시 승인했다. 그 뒤의 반려 · 잠금은 사람이 한 것이다. */
+  | {
+      kind: "reopened";
+      batch: string;
+      externalId: string;
+      rowDigest: string;
+      problemId: string;
+    }
+  /**
+   * 바꿀 때 짝인 옛 행이 이미 출제되지 않아(사람이 뺐다 — `out`) 이 새 행을 열지 않고 검수 대기로 두었다.
+   * 사람이 읽고 정한다.
+   */
+  | {
+      kind: "held";
+      batch: string;
+      externalId: string;
+      rowDigest: string;
+      problemId: string;
+      old: string;
+    }
+  /** 다시 바꾸려고 이 도구가 닫았던(`closed`) 새 행을 검수 대기로 돌렸다(`swapReset`). */
+  | {
+      kind: "pended";
+      batch: string;
+      externalId: string;
+      rowDigest: string;
+      problemId: string;
     };
 export type SwapLedger = (lines: readonly SwapLine[]) => void;
 const lineKey = (batch: string, externalId: string, rowDigest: string) =>
@@ -268,6 +305,15 @@ const linesOf = (ledger: readonly SwapLine[], kind: SwapLine["kind"]) =>
       .filter((l) => l.kind === kind)
       .map((l) => lineKey(l.batch, l.externalId, l.rowDigest)),
   );
+/**
+ * 행마다 원장의 마지막 줄. 행의 지금 상태를 «이 도구가 한 것»으로 볼지는 마지막 줄로만 정한다 — 거둔 뒤 되돌리고
+ * 사람이 다시 반려했으면 마지막 줄은 `reopened` 이고, 그 반려는 사람의 결정이다.
+ */
+export const lastLines = (ledger: readonly SwapLine[]) => {
+  const out = new Map<string, SwapLine>();
+  for (const l of ledger) if (l.kind !== "added") out.set(lineKey(l.batch, l.externalId, l.rowDigest), l);
+  return out;
+};
 
 /* ── 배포 ─────────────────────────────────────────────────────────────── */
 
@@ -281,10 +327,18 @@ export type Deployed = {
 };
 const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
-/** 배포된 커밋을 git 으로 읽는다. 커밋이 없으면 멈춘다. */
+/**
+ * 배포된 커밋을 git 으로 읽는다. 커밋이 없거나 `origin/main` 에 들어 있지 않으면 멈춘다(가지의 커밋을 잘못 주면
+ * 운영이 모르는 지문으로 바꾸게 된다). 운영이 실제로 그 커밋을 내는지는 사람이 배포 상태로 본다(보고서 §4).
+ */
 export function deployedAt(commit: string, show = git): Deployed {
   if (!/^[0-9a-f]{7,40}$/.test(commit)) stop(`커밋이 아니다: ${commit}`);
   const full = show("rev-parse", "--verify", `${commit}^{commit}`).trim();
+  try {
+    show("merge-base", "--is-ancestor", full, "origin/main");
+  } catch {
+    stop(`커밋 ${full.slice(0, 9)}이 origin/main 에 없다 — 운영에 배포된 main 의 커밋을 준다(git fetch origin 뒤 다시)`);
+  }
   const manifests = [
     ...show("show", `${full}:src/lib/problem/engineApprovalManifests.ts`).matchAll(
       /sha256:\s*"([0-9a-f]{64})"/g,
@@ -299,13 +353,13 @@ export function deployedAt(commit: string, show = git): Deployed {
     listed: new Set((entries.groups ?? []).flatMap((g) => g.externalIds)),
   };
 }
-/** 새 명부의 지문(표) 또는 새 행(목록)이 배포됐는가. */
+/**
+ * 새 명부의 지문과 새 행의 엔진 목록이 배포됐는가. 승인 표로 판정해도 목록을 함께 본다 — 표를 끄고 되돌릴 때
+ * 목록이 새 행을 모르면 그 문항이 둘 다 빠진다.
+ */
 function assertDeployed(swap: Swap, deployed: Deployed, table: boolean) {
-  if (table) {
-    if (!deployed.manifests.includes(swap.newSha))
-      stop(`배포된 커밋 ${deployed.commit.slice(0, 9)}의 OPEN_MANIFESTS 에 새 명부가 없다`);
-    return;
-  }
+  if (table && !deployed.manifests.includes(swap.newSha))
+    stop(`배포된 커밋 ${deployed.commit.slice(0, 9)}의 OPEN_MANIFESTS 에 새 명부가 없다`);
   const absent = swap.batches.flatMap((s) =>
     s.added.filter((r) => !deployed.listed.has(r.externalId)),
   );
@@ -377,33 +431,70 @@ const rowsOf = (seen: readonly Seen[], key: string, what: string) =>
     if (s.kind === "changed") stop(`${key}: 명부와 지문이 다른 ${what} ${s.externalId}`);
     return (s as Extract<Seen, { kind: "ok" }>).row;
   });
-/** 옛 행 하나가 지금 출제되는가(`live`), 이 도구가 거두었는가(`withdrawn`), 이미 출제되지 않는가(`out`). */
-type OldState = "live" | "withdrawn" | "out";
-function stateOf(row: Row, withdrawn: boolean): OldState {
-  if (row.status === "approved" && row.direct) return "live";
-  if (withdrawn && row.status === "rejected") return "withdrawn";
-  return "out";
+const isLive = (r: Row) => r.status === "approved" && r.direct;
+/** 고른 새 행만 담은 묶음 */
+const addedOnly = (s: SwapBatch, ids: ReadonlySet<string>): Batch => ({
+  ...s.next,
+  rows: s.added.filter((r) => ids.has(r.externalId)),
+});
+
+/**
+ * 바꾸기 앞에서 짝 하나의 갈래. DB 의 두 행과 원장의 마지막 줄을 함께 본다.
+ *   swap       옛 행이 출제 중이다. 새 행을 열고 옛 행을 거둔다.
+ *   done       이 원장으로 이미 바꾸었다(옛 행의 마지막 줄이 `withdrawn` 이고 반려 그대로).
+ *   recorded   이 원장에 «옛 행이 이미 빠져 있어 새 행을 열지 않았다»(`out` · `held`)가 있다.
+ *   elsewhere  원장에 줄이 없는데 새 행은 이미 승인돼 있고 옛 행은 닫혀 있다 — 다른 폴더로 이미 바꾸었다.
+ *              아무것도 적지 않는다(«처음부터 빠져 있던 행»으로 적으면 되돌리기가 옛 행을 열지 않는다).
+ *   out        옛 행을 사람이 뺐다(반려 · 잠금 · 검수 대기 · 되돌린 뒤의 반려). 새 행을 열지 않고 검수 대기로 둔다.
+ */
+type PairKind = "swap" | "done" | "recorded" | "elsewhere" | "out";
+type PairPlan = { pair: SwapPair; old: Row; next: Row; kind: PairKind };
+async function classify(
+  tx: Tx,
+  s: SwapBatch,
+  past: readonly SwapLine[],
+  lock: boolean,
+): Promise<PairPlan[]> {
+  const last = lastLines(past);
+  const olds = new Map(
+    rowsOf(await survey(tx, retiredRowsOf(s), lock), s.key, "옛 행").map((r) => [r.externalId, r]),
+  );
+  const nexts = new Map(
+    rowsOf(await survey(tx, addedOf(s), lock), s.key, "새 행").map((r) => [r.externalId, r]),
+  );
+  return s.pairs.map((pair) => {
+    const old = olds.get(pair.old.externalId)!;
+    const next = nexts.get(pair.next.externalId)!;
+    const line = last.get(lineKey(s.key, pair.old.externalId, pair.old.rowDigest));
+    const held = last.get(lineKey(s.key, pair.next.externalId, pair.next.rowDigest));
+    let kind: PairKind;
+    if (isLive(old)) kind = "swap";
+    else if (line?.kind === "withdrawn" && old.status === "rejected" && old.direct) kind = "done";
+    else if (line?.kind === "out" || held?.kind === "held") kind = "recorded";
+    else if (isLive(next)) kind = "elsewhere";
+    else kind = "out";
+    return { pair, old, next, kind };
+  });
 }
 
-/** 묶음의 새 행이 모두 DB에 있고, 승인됐고, 배포된 코드의 자격 식을 지나는가. 아니면 멈춘다. */
+/** 새 행(`ids`)이 승인됐고, 승인 표가 새 명부와 맞고, 배포된 코드의 자격 식을 지나는가. 아니면 멈춘다. */
 async function assertLive(
   tx: Tx,
   swap: Swap,
   s: SwapBatch,
   deployed: Deployed,
   table: boolean,
-  { lock, approved }: { lock: boolean; approved: boolean },
+  ids: ReadonlySet<string>,
+  lock: boolean,
 ) {
-  const added = addedOf(s);
+  if (!ids.size) return;
+  const added = addedOnly(s, ids);
   const rows = rowsOf(await survey(tx, added, lock), s.key, "새 행");
-  const waiting = rows.find((r) =>
-    approved ? r.status !== "approved" || !r.direct : r.status === "rejected" || !r.direct,
-  );
-  if (waiting)
-    stop(`${s.key}: ${approved ? "승인되지 않은" : "열 수 없는"} 새 행 ${waiting.externalId}`);
-  const ids = rows.map((r) => r.id);
+  const waiting = rows.find((r) => !isLive(r));
+  if (waiting) stop(`${s.key}: 승인되지 않은 새 행 ${waiting.externalId}`);
+  const pids = rows.map((r) => r.id);
   if (table) {
-    const approvals = await approvalsOf(tx, ids);
+    const approvals = await approvalsOf(tx, pids);
     const digests = new Map(s.added.map((r) => [r.externalId, r.rowDigest]));
     const bad = rows.find((r) => {
       const a = approvals.get(r.id);
@@ -411,26 +502,8 @@ async function assertLive(
     });
     if (bad) stop(`${s.key}: 새 행의 승인이 새 명부와 맞지 않는다 ${bad.externalId}`);
   }
-  const n = await countEligible(tx, ids, eligibility(added, deployed, table));
-  if (n !== ids.length) stop(`${s.key}: 새 행의 자격 ${n}/${ids.length}`);
-}
-/** 옛 행을 읽어 상태를 가른다. 없거나 지문이 다르면 멈춘다. */
-async function oldStates(
-  tx: Tx,
-  s: SwapBatch,
-  ledger: readonly SwapLine[],
-  lock: boolean,
-) {
-  const withdrawn = linesOf(ledger, "withdrawn");
-  const rows = rowsOf(await survey(tx, retiredRowsOf(s), lock), s.key, "옛 행");
-  return rows.map((row, i) => {
-    const r = s.retired[i]!;
-    return {
-      r,
-      row,
-      state: stateOf(row, withdrawn.has(lineKey(s.key, r.externalId, r.rowDigest))),
-    };
-  });
+  const n = await countEligible(tx, pids, eligibility(added, deployed, table));
+  if (n !== pids.length) stop(`${s.key}: 새 행의 자격 ${n}/${pids.length}`);
 }
 
 /* ── 명령 ─────────────────────────────────────────────────────────────── */
@@ -483,11 +556,14 @@ export async function swapWrite(
   return { created, existing, approved };
 }
 
-/** 모든 묶음을 먼저 본다(읽기만): 새 행은 넣었고 열 수 있으며, 옛 행은 지문 그대로다. */
+/**
+ * 모든 묶음을 먼저 본다(읽기만): 새 행은 넣었고, 열 새 행은 열 수 있으며(거두기만 할 때는 이미 승인됐고), 옛 행은
+ * 지문 그대로다.
+ */
 async function precheck(
   host: Host,
   swap: Swap,
-  ledger: readonly SwapLine[],
+  past: readonly SwapLine[],
   deployed: Deployed | null,
   approved: boolean,
 ) {
@@ -495,13 +571,15 @@ async function precheck(
     const table = await approvalMode(tx);
     if (deployed) assertDeployed(swap, deployed, table);
     for (const s of swap.batches) {
-      if (deployed) await assertLive(tx, swap, s, deployed, table, { lock: false, approved });
-      else {
-        const rows = rowsOf(await survey(tx, addedOf(s), false), s.key, "새 행");
-        const bad = rows.find((r) => r.status === "rejected" || !r.direct);
-        if (bad) stop(`${s.key}: 열 수 없는 새 행 ${bad.externalId}`);
-      }
-      await oldStates(tx, s, ledger, false);
+      const plans = await classify(tx, s, past, false);
+      const opening = plans.filter((p) => p.kind === "swap");
+      const bad = opening.find((p) =>
+        approved ? !isLive(p.next) : p.next.status === "rejected" || !p.next.direct,
+      );
+      if (bad)
+        stop(`${s.key}: ${approved ? "승인되지 않은" : "열 수 없는"} 새 행 ${bad.pair.next.externalId}`);
+      if (deployed && approved)
+        await assertLive(tx, swap, s, deployed, table, new Set(opening.map((p) => p.pair.next.externalId)), false);
     }
     return table;
   }, OPTIONS);
@@ -509,23 +587,25 @@ async function precheck(
 
 /**
  * 새 행만 승인한다. 옛 행은 그대로라 이때부터 거둘 때까지 둘이 함께 출제된다. 운영에서는 `swapCutover`를 쓴다.
- * 먼저 모든 묶음의 새 행과 옛 행을 본다.
+ * 사람이 뺀 옛 행(`out`)의 새 행은 열지 않는다.
  */
 export async function swapRelease(
   host: Host,
   m: ItemManifest,
   swap: Swap,
-  ledger: readonly SwapLine[] = [],
+  past: readonly SwapLine[] = [],
 ) {
-  await precheck(host, swap, ledger, null, false);
+  await precheck(host, swap, past, null, false);
   const done: { batch: string; opened: number; rows: number }[] = [];
   for (const s of swap.batches)
     done.push({
       batch: s.key,
-      ...(await host.$transaction(
-        (tx) => releaseIn(tx, m, addedOf(s), { retired: retiredMapOf([s]) }),
-        OPTIONS,
-      )),
+      ...(await host.$transaction(async (tx) => {
+        const plans = await classify(tx, s, past, true);
+        const ids = new Set(plans.filter((p) => p.kind === "swap").map((p) => p.pair.next.externalId));
+        if (!ids.size) return { opened: 0, rows: 0 };
+        return releaseIn(tx, m, addedOnly(s, ids), { retired: retiredMapOf([s]) });
+      }, OPTIONS)),
     });
   return done;
 }
@@ -533,6 +613,14 @@ export async function swapRelease(
 export type SwitchOptions = {
   /** 시험만: 묶음의 거래를 열기 직전에 부른다(사전 확인과 거래 사이에 바뀐 것을 흉내 낸다). */
   between?: (key: string) => Promise<void>;
+};
+export type SwitchDone = {
+  batch: string;
+  withdrawn: number;
+  /** 옛 행이 이미 빠져 있어 열지 않고 검수 대기로 둔 새 행 — 사람이 읽고 정한다 */
+  held: string[];
+  /** 다른 폴더로 이미 바꾼 짝(이 원장에 줄이 없다). 아무것도 적지 않는다. */
+  elsewhere: number;
 };
 /** 한 묶음의 거래 안쪽: (승인하고) 새 행을 다시 확인한 뒤 옛 행을 거둔다. */
 async function switchIn(
@@ -544,51 +632,64 @@ async function switchIn(
   past: readonly SwapLine[],
   deployed: Deployed,
   release: boolean,
-) {
+): Promise<SwitchDone> {
   await begin(tx);
   const table = await approvalMode(tx);
-  if (release)
-    await releaseIn(tx, m, addedOf(s), {
+  const plans = await classify(tx, s, past, true);
+  const swapping = plans.filter((p) => p.kind === "swap");
+  const opening = new Set(swapping.map((p) => p.pair.next.externalId));
+  if (release && opening.size)
+    await releaseIn(tx, m, addedOnly(s, opening), {
       approvalTable: table,
       retired: retiredMapOf([s]),
       manifests: deployed.manifests,
     });
-  await assertLive(tx, swap, s, deployed, table, { lock: true, approved: true });
-  const olds = await oldStates(tx, s, past, true);
-  const known = linesOf(past, "out");
-  const live = olds.filter((o) => o.state === "live");
-  const out = olds.filter(
-    (o) =>
-      o.state === "out" &&
-      !known.has(lineKey(s.key, o.r.externalId, o.r.rowDigest)),
-  );
+  const done = plans.filter((p) => p.kind === "done").map((p) => p.pair.next.externalId);
+  await assertLive(tx, swap, s, deployed, table, new Set([...opening, ...done]), true);
+  const out = plans.filter((p) => p.kind === "out");
   const lines: SwapLine[] = [
-    ...live.map(({ r, row }) => ({
+    ...swapping.map(({ pair, old }) => ({
       kind: "withdrawn" as const,
       batch: s.key,
-      externalId: r.externalId,
-      rowDigest: r.rowDigest,
-      problemId: row.id,
+      externalId: pair.old.externalId,
+      rowDigest: pair.old.rowDigest,
+      problemId: old.id,
     })),
-    ...out.map(({ r, row }) => ({
-      kind: "out" as const,
-      batch: s.key,
-      externalId: r.externalId,
-      rowDigest: r.rowDigest,
-      problemId: row.id,
-      status: row.status,
-      locked: !row.direct,
-    })),
+    ...out.flatMap(({ pair, old, next }) => [
+      {
+        kind: "out" as const,
+        batch: s.key,
+        externalId: pair.old.externalId,
+        rowDigest: pair.old.rowDigest,
+        problemId: old.id,
+        status: old.status,
+        locked: !old.direct,
+      },
+      {
+        kind: "held" as const,
+        batch: s.key,
+        externalId: pair.next.externalId,
+        rowDigest: pair.next.rowDigest,
+        problemId: next.id,
+        old: pair.old.externalId,
+      },
+    ]),
   ];
   if (lines.length) ledger(lines);
-  if (!live.length) return 0;
+  const result = {
+    batch: s.key,
+    withdrawn: 0,
+    held: out.map((p) => p.pair.next.externalId),
+    elsewhere: plans.filter((p) => p.kind === "elsewhere").length,
+  };
+  if (!swapping.length) return result;
   const closed = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
     UPDATE public.problem SET review_status = 'rejected',
       updated_at = now() AT TIME ZONE 'UTC'
-    WHERE id = ANY(${live.map((o) => o.row.id)}::uuid[])
+    WHERE id = ANY(${swapping.map((o) => o.old.id)}::uuid[])
       AND review_status = 'approved' RETURNING id::text AS id`);
-  if (closed.length !== live.length) stop(`${s.key}: 거둔 행의 수가 다르다`);
-  return closed.length;
+  if (closed.length !== swapping.length) stop(`${s.key}: 거둔 행의 수가 다르다`);
+  return { ...result, withdrawn: closed.length };
 }
 async function switchAll(
   host: Host,
@@ -606,14 +707,15 @@ async function switchAll(
     ledger(lines);
     seen.push(...lines);
   };
-  const done: { batch: string; withdrawn: number }[] = [];
+  const done: SwitchDone[] = [];
   for (const s of swap.batches) {
     await between?.(s.key);
-    const withdrawn = await host.$transaction(
-      (tx) => switchIn(tx, m, swap, s, keep, seen, deployed, release),
-      OPTIONS,
+    done.push(
+      await host.$transaction(
+        (tx) => switchIn(tx, m, swap, s, keep, seen, deployed, release),
+        OPTIONS,
+      ),
     );
-    done.push({ batch: s.key, withdrawn });
   }
   return done;
 }
@@ -632,7 +734,10 @@ export const swapWithdraw = (
   options: SwitchOptions = {},
 ) => switchAll(host, m, swap, ledger, past, deployed, false, options);
 
-/** 묶음마다 한 거래에서 새 행을 승인하고 옛 행을 거둔다. 옛 행과 새 행이 함께 출제되는 때가 없다. */
+/**
+ * 묶음마다 한 거래에서 새 행을 승인하고 옛 행을 거둔다. 옛 행과 새 행이 함께 출제되는 때가 없다. 사람이 뺀 옛 행의
+ * 새 행은 열지 않고(`held`), 다른 폴더로 이미 바꾼 짝은 건드리지도 적지도 않는다(`elsewhere`).
+ */
 export const swapCutover = (
   host: Host,
   m: ItemManifest,
@@ -643,10 +748,30 @@ export const swapCutover = (
   options: SwitchOptions = {},
 ) => switchAll(host, m, swap, ledger, past, deployed, true, options);
 
+/** 되돌릴 때 옛 행 하나의 갈래. */
+type BackKind = "reopen" | "live" | "kept" | "unknown";
+function backKind(old: Row, line: SwapLine | undefined): { kind: BackKind; why: string } {
+  const now = old.direct ? old.status : "잠금";
+  if (isLive(old)) return { kind: "live", why: "" };
+  if (line?.kind === "withdrawn")
+    return old.status === "rejected" && old.direct
+      ? { kind: "reopen", why: "" }
+      : { kind: "kept", why: `거둔 뒤 사람이 ${now}` };
+  if (line?.kind === "reopened") return { kind: "kept", why: `되돌린 뒤 사람이 ${now}` };
+  if (line?.kind === "out")
+    return { kind: "kept", why: `바꾸기 전부터 ${line.locked ? "잠금" : line.status}` };
+  return { kind: "unknown", why: `원장에 기록이 없는데 ${now}` };
+}
+
 /**
- * 되돌린다. 고른 묶음 전체를 한 거래에서: 옛 행마다 지금 승인돼 있거나, 원장에 «거두었다»(반려로 돌림) 또는
- * «이미 출제되지 않았다»가 적혀 있어야 한다. 아니면 아무것도 바꾸지 않고 모자란 수를 알린다. 거둔 옛 행을 다시
- * 승인하고 새 행을 반려로 돌린다. 새 행은 지우지 않는다.
+ * 되돌린다. 고른 묶음 전체를 한 거래에서. 새 행을 닫기 전에 옛 행마다 다시 열 수 있는지를 원장의 마지막 줄과 DB 의
+ * 지금 상태로 함께 정한다:
+ *   reopen   이 도구가 거둔 그대로다(마지막 줄 `withdrawn` · 반려 · 잠기지 않음). 다시 승인한다.
+ *   live     이미 출제 중이다.
+ *   kept     사람이 뺐다(바꾸기 전부터 · 거둔 뒤 잠금 · 되돌린 뒤 반려). 다시 승인하지 않는다 — 그 수를
+ *            `keepOut` 으로 확인받아야 진행한다.
+ *   unknown  원장에 기록이 없는데 닫혀 있다(다른 폴더로 바꾸었다 등). 하나라도 있으면 멈춘다.
+ * 멈출 때는 아무것도 바꾸지 않고 행마다 까닭을 낸다. 새 행은 지우지 않고 반려로 둔다.
  */
 export async function swapRevert(
   host: Host,
@@ -654,45 +779,66 @@ export async function swapRevert(
   ledger: SwapLedger,
   past: readonly SwapLine[],
   deployed: Deployed,
+  { keepOut = 0 }: { keepOut?: number } = {},
 ) {
-  const out = linesOf(past, "out");
+  const last = lastLines(past);
   return host.$transaction(async (tx) => {
     await begin(tx);
     const table = await approvalMode(tx);
     const plan = [];
-    let unknown = 0;
+    const unknown: string[] = [];
+    const kept: string[] = [];
     for (const s of swap.batches) {
-      const olds = await oldStates(tx, s, past, true);
-      const back = olds.filter((o) => o.state === "withdrawn");
-      unknown += olds.filter(
-        (o) =>
-          o.state === "out" && !out.has(lineKey(s.key, o.r.externalId, o.r.rowDigest)),
-      ).length;
+      const olds = rowsOf(await survey(tx, retiredRowsOf(s), true), s.key, "옛 행");
+      const sorts = olds.map((row, i) => {
+        const r = s.retired[i]!;
+        const b = backKind(row, last.get(lineKey(s.key, r.externalId, r.rowDigest)));
+        if (b.kind === "unknown") unknown.push(`${r.externalId} (${b.why})`);
+        if (b.kind === "kept") kept.push(`${r.externalId} (${b.why})`);
+        return { r, row, ...b };
+      });
       const added = (await survey(tx, addedOf(s), true)).flatMap((x) => {
         if (x.kind === "changed") stop(`${s.key}: 명부와 지문이 다른 새 행 ${x.externalId}`);
         return x.kind === "ok" ? [x.row] : [];
       });
-      plan.push({ s, back, close: added.filter((r) => r.status === "approved") });
+      plan.push({
+        s,
+        back: sorts.filter((o) => o.kind === "reopen"),
+        close: added.filter((r) => r.status === "approved"),
+      });
     }
-    if (unknown)
-      stop(`원장에 거둔 기록이 없는 옛 행 ${unknown}개 — 아무것도 바꾸지 않았다(거둘 때의 --out 폴더를 준다)`);
+    if (unknown.length)
+      stop(
+        `다시 열 수 있는지 모르는 옛 행 ${unknown.length}개 — 아무것도 바꾸지 않았다(거둘 때의 --out 폴더를 준다): ${unknown.slice(0, 5).join(", ")}`,
+      );
+    if (kept.length !== keepOut)
+      stop(
+        `사람이 뺀 옛 행 ${kept.length}개는 다시 열지 않는다 — 아무것도 바꾸지 않았다. 그대로 두고 되돌리려면 --keep-out ${kept.length}: ${kept.slice(0, 5).join(", ")}`,
+      );
     for (const { s, back } of plan) {
       if (!back.length) continue;
       const ids = back.map((o) => o.row.id);
       const n = await countEligible(tx, ids, eligibility(retiredRowsOf(s), deployed, table));
       if (n !== ids.length) stop(`${s.key}: 되살릴 옛 행의 자격 ${n}/${ids.length}`);
     }
-    const lines = plan.flatMap(({ s, close }) =>
-      close.map((r) => ({
+    const lines: SwapLine[] = plan.flatMap(({ s, back, close }) => [
+      ...close.map((r) => ({
         kind: "closed" as const,
         batch: s.key,
         externalId: r.externalId,
         rowDigest: s.added.find((a) => a.externalId === r.externalId)!.rowDigest,
         problemId: r.id,
       })),
-    );
+      ...back.map((o) => ({
+        kind: "reopened" as const,
+        batch: s.key,
+        externalId: o.r.externalId,
+        rowDigest: o.r.rowDigest,
+        problemId: o.row.id,
+      })),
+    ]);
     if (lines.length) ledger(lines);
-    const done: { batch: string; closed: number; reopened: number }[] = [];
+    const done: { batch: string; closed: number; reopened: number; kept: number }[] = [];
     for (const { s, back, close } of plan) {
       const closed = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
         UPDATE public.problem SET review_status = 'rejected',
@@ -706,22 +852,84 @@ export async function swapRevert(
         RETURNING id::text AS id`);
       if (closed.length !== close.length || reopened.length !== back.length)
         stop(`${s.key}: 바꾼 행의 수가 다르다`);
-      // 끝난 뒤 옛 행은 «이미 출제되지 않았다»고 적힌 것 말고는 모두 승인돼 있다.
-      const after = await oldStates(tx, s, [], false);
+      // 끝난 뒤 옛 행은 사람이 뺀 것 말고는 모두 출제 중이다.
+      const after = rowsOf(await survey(tx, retiredRowsOf(s), false), s.key, "옛 행");
       const left = after.filter(
-        (o) => o.state !== "live" && !out.has(lineKey(s.key, o.r.externalId, o.r.rowDigest)),
+        (r) => !isLive(r) && !kept.some((k) => k.startsWith(`${r.externalId} `)),
       );
       if (left.length) stop(`${s.key}: 다시 열리지 않은 옛 행 ${left.length}개`);
-      done.push({ batch: s.key, closed: closed.length, reopened: reopened.length });
+      done.push({
+        batch: s.key,
+        closed: closed.length,
+        reopened: reopened.length,
+        kept: after.length - after.filter(isLive).length,
+      });
     }
     return done;
   }, OPTIONS);
 }
 
-/** 읽기만. 묶음마다 새 행과 옛 행의 상태와 승인을 센다. `bothLive` 가 0이 아니면 운영에서 같은 문항이 둘이다. */
+/**
+ * 되돌린 뒤 다시 바꾸려고 새 행을 검수 대기로 돌린다. 이 도구가 닫은 행(마지막 줄 `closed` · 반려 · 잠기지 않음)만
+ * 돌리고, 사람이 반려하거나 잠근 새 행은 건드리지 않고 목록으로 낸다. 한 거래다.
+ */
+export async function swapReset(
+  host: Host,
+  swap: Swap,
+  ledger: SwapLedger,
+  past: readonly SwapLine[],
+) {
+  const last = lastLines(past);
+  return host.$transaction(async (tx) => {
+    await begin(tx);
+    const done: { batch: string; pended: number; untouched: string[] }[] = [];
+    for (const s of swap.batches) {
+      const rows = rowsOf(await survey(tx, addedOf(s), true), s.key, "새 행");
+      const mine = rows.filter((r, i) => {
+        const a = s.added[i]!;
+        return (
+          last.get(lineKey(s.key, a.externalId, a.rowDigest))?.kind === "closed" &&
+          r.status === "rejected" &&
+          r.direct
+        );
+      });
+      const untouched = rows
+        .filter((r) => !mine.includes(r) && (r.status === "rejected" || !r.direct))
+        .map((r) => r.externalId);
+      if (mine.length)
+        ledger(
+          mine.map((r) => ({
+            kind: "pended" as const,
+            batch: s.key,
+            externalId: r.externalId,
+            rowDigest: s.added.find((a) => a.externalId === r.externalId)!.rowDigest,
+            problemId: r.id,
+          })),
+        );
+      const pended = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+        UPDATE public.problem SET review_status = 'pending',
+          updated_at = now() AT TIME ZONE 'UTC'
+        WHERE id = ANY(${mine.map((r) => r.id)}::uuid[]) AND review_status = 'rejected'
+        RETURNING id::text AS id`);
+      if (pended.length !== mine.length) stop(`${s.key}: 돌린 행의 수가 다르다`);
+      done.push({ batch: s.key, pended: pended.length, untouched });
+    }
+    return done;
+  }, OPTIONS);
+}
+
+/**
+ * 읽기만. 묶음마다 새 행과 옛 행의 상태와 승인을 센다.
+ *   bothLive  같은 문항의 옛 판과 새 판이 함께 출제 중이다.
+ *   bothDead  둘 다 출제되지 않는데 사람이 뺀 것이 아니다(원장에 근거가 없거나 이 도구가 거둔 뒤 새 판이 닫혔다).
+ *   held      옛 행을 사람이 빼서 열지 않고 검수 대기로 둔 새 행. 사람이 정한다.
+ *   keptOut   사람이 뺀 옛 행(바꾸기 전부터 · 거둔 뒤 잠금 · 되돌린 뒤 반려).
+ * `bothLive` 나 `bothDead` 가 0이 아니면 실패다.
+ */
 export async function swapState(tx: Tx, swap: Swap, ledger: readonly SwapLine[] = []) {
   const table = await tableExists(tx);
   const withdrawn = linesOf(ledger, "withdrawn");
+  const last = lastLines(ledger);
   const count = async (b: Batch) => {
     const seen = await survey(tx, b, false);
     const rows = seen.flatMap((x) => (x.kind === "missing" ? [] : [x.row]));
@@ -748,19 +956,38 @@ export async function swapState(tx: Tx, swap: Swap, ledger: readonly SwapLine[] 
       const x = list.find((y) => y.externalId === id);
       return x && x.kind !== "missing" ? x.row : undefined;
     };
-    const live = (r?: Row) => r?.status === "approved" && r.direct;
-    // 같은 문항의 옛 판과 새 판이 함께 출제 중인 짝. 새 행만 승인했거나, 거둔 옛 행을 누가 다시 승인했다.
-    const bothLive = s.pairs.filter(
-      (p) => live(row(added.seen, p.next.externalId)) && live(row(retired.seen, p.old.externalId)),
-    ).length;
-    // 그 가운데 이 도구가 거두었던 옛 행(검수 화면 등에서 다시 승인됐다)
-    const reapproved = s.pairs.filter(
-      (p) =>
-        withdrawn.has(lineKey(s.key, p.old.externalId, p.old.rowDigest)) &&
-        live(row(added.seen, p.next.externalId)) &&
-        live(row(retired.seen, p.old.externalId)),
-    ).length;
-    batches.push({ batch: s.key, added: added.counts, retired: retired.counts, bothLive, reapproved });
+    const live = (r?: Row) => !!r && isLive(r);
+    let bothLive = 0;
+    let reapproved = 0;
+    let bothDead = 0;
+    const held: string[] = [];
+    const keptOut: string[] = [];
+    for (const p of s.pairs) {
+      const [n, o] = [row(added.seen, p.next.externalId), row(retired.seen, p.old.externalId)];
+      if (live(n) && live(o)) {
+        bothLive++;
+        // 그 가운데 이 도구가 거두었던 옛 행(검수 화면 등에서 다시 승인됐다)
+        if (withdrawn.has(lineKey(s.key, p.old.externalId, p.old.rowDigest))) reapproved++;
+      }
+      if (!o || live(o) || live(n)) continue;
+      // 둘 다 출제되지 않는다. 사람이 뺀 옛 행이면 사람의 결정이다.
+      const b = backKind(o, last.get(lineKey(s.key, p.old.externalId, p.old.rowDigest)));
+      if (b.kind === "kept") {
+        keptOut.push(p.old.externalId);
+        if (last.get(lineKey(s.key, p.next.externalId, p.next.rowDigest))?.kind === "held")
+          held.push(p.next.externalId);
+      } else if (n) bothDead++;
+    }
+    batches.push({
+      batch: s.key,
+      added: added.counts,
+      retired: retired.counts,
+      bothLive,
+      reapproved,
+      bothDead,
+      held,
+      keptOut,
+    });
   }
   return { mode: table ? "승인 표" : "목록", batches };
 }

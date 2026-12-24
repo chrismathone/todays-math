@@ -42,6 +42,14 @@
     {
       "path": "/api/problems/scope-counts/cron",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/tests/auto-draft/cron?day=2026-12-23&classId=24d730eb-c444-43ee-a43b-7ce4e5155356&dry=1",
+      "schedule": "0 0 1 1 *"
+    },
+    {
+      "path": "/api/tests/auto-draft/cron?day=2026-12-23&classId=24d730eb-c444-43ee-a43b-7ce4e5155356",
+      "schedule": "0 0 1 1 *"
     }
   ]
 }

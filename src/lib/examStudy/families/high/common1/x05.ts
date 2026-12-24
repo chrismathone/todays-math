@@ -506,10 +506,19 @@ export const x05: HighExpansion = reviewedOnly({
               l[2],
               l[3],
             ];
-          if (l[0].startsWith("이를 대입하여 ")) return l[0].replace("이를 대입하여 ", "");
           return l;
         });
-        return { ...item, steps };
+        // 둘째 검토: 위의 만점 글이 묶은 식까지 쓰므로, 공개한 판의 «이를 대입하여 … 묶으면» 줄은 같은 말을
+        // 되풀이한다. 채점 기준이 아닌 줄이라 지운다.
+        // 풀이는 다섯 줄 이상이어야 하므로(`reasoning/adapter.ts`) 마지막 줄을 «끝났다»와 «따라서»로 가른다.
+        const end = /^(.+[은는]) 차수가 나누는 식보다 낮으므로 바른 몫은 (.+)$/;
+        const drop = steps.flatMap((l): HighCase["steps"][number][] => {
+          if (typeof l !== "string") return l[0].startsWith("이를 대입하여 ") ? [] : [l];
+          const m = l.match(end);
+          return m ? [`${m[1]} 차수가 나누는 식보다 낮으므로 나눗셈이 끝났다.`, `따라서 바른 몫은 ${m[2]}`] : [l];
+        });
+        if (drop.length !== steps.length) throw Error("unfinished-division: 지울 줄 · 가를 줄이 하나씩이 아니다");
+        return { ...item, steps: drop };
       },
       count: 5,
     }),
@@ -629,7 +638,8 @@ export const x05: HighExpansion = reviewedOnly({
             retext(
               out,
               "조건을 만족하는 값을 하나만 찾고 조사를 멈추었다.",
-              "처음 찾은 값에서 멈추어 나머지 후보가 안 됨을 확인하지 않았다.",
+              // 둘째 검토: 맞는 a가 하나뿐이면 «처음 찾은 값에서 멈춘» 답안도 정답이다. 답이 틀리는 잘못으로 쓴다.
+              `$a$의 값을 $b=a^2${m < 0 ? m : `+${m}`}$에 넣을 때 계산을 잘못하였다.`,
             ),
             "조건을 만족하는 $a$의 값을 하나 찾았다.",
             "등식이 성립하는 $a$를 찾았으나 $b$를 구하지 않았다.",
@@ -666,12 +676,32 @@ export const x05: HighExpansion = reviewedOnly({
       // 0c11f377d 검토는 구하는 나머지를 네 계수로 놓고 직접 나누는 길도 허용하라 했으나, 2026-12-24 검토와 총괄 결정으로
       // 뺀다: 모르는 계수를 놓고 견주는 것은 뒤 차시(HC10107)의 미정계수법이다. 옛 대안(«L을 ax+b로 놓고 전개»)도
       // 같은 까닭으로 차시 안의 다른 길(다른 쪽 나눗셈에서 시작하기)로 바꾼다.
-      patch: (item: HighCase, _c: number, _r: string, _s: string, d: number) =>
-        retext(
-          item,
-          "$L$을 $ax+b$로 놓고 전개하여 나누어도 된다.",
-          `$x^2-${d}$로 나눈 꼴에서 먼저 시작하여 같은 방법으로 구해도 된다.`,
-        ),
+      // 둘째 검토: 다른 쪽에서 시작하면 둘째 · 셋째 기준의 식이 달라진다(최종 답은 같다). 그 길의 식을 두 기준의
+      // 대안에도 적어 글자대로 채점해도 맞는 답안이 깎이지 않게 한다. 그 길에서 L은 x²-d로 나눈 몫이고, 이를
+      // x²+c로 나누면 나머지가 s-(c+d)L 이다.
+      patch: (item: HighCase, c: number, r: string, s: string, d: number) => {
+        const L = p(s).minus(p(r)).over(c + d);
+        const plus = (t: string) => (t.startsWith("-") ? t : `+${t}`);
+        const from = `$x^2-${d}$로 나눈 꼴에서 시작했으면`;
+        const two = "$x$의 계수와 상수항을 따로 견주어도 된다.";
+        const three = "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다.";
+        const out = retext(
+          retext(
+            retext(
+              item,
+              "$L$을 $ax+b$로 놓고 전개하여 나누어도 된다.",
+              `$x^2-${d}$로 나눈 꼴에서 먼저 시작하여 같은 방법으로 구해도 된다.`,
+            ),
+            two,
+            `${two} ${from} $-${c + d}L=${p(r).minus(p(s)).tex}$에서 $L$을 구해도 된다.`,
+          ),
+          three,
+          `${three} ${from} $(x^2-${d})(${L.tex})${plus(p(s).tex)}$을 전개해도 된다.`,
+        );
+        const said = (t: string) => out.steps.filter((l) => typeof l !== "string" && l[2].startsWith(t)).length;
+        if (said(two) !== 1 || said(three) !== 1) throw Error("remainder-by-product-of-quadratics: 대안의 자리");
+        return out;
+      },
       count: 5,
     }),
     "possible-common-divisors": more<[number, number, number]>({

@@ -55,9 +55,7 @@ async function source() {
 }
 
 const open = (from: ReadingSource) =>
-  render(
-    <ReadingTasks source={from} taskHref={(id) => `/t/${id}`} backHref="/b" />,
-  );
+  render(<ReadingTasks source={from} taskHref={(id) => `/t/${id}`} />);
 
 describe("지문 과제 — 받은 과제 목록", () => {
   it("할 과제 · 제출한 과제 · 지난 과제로 갈리고, 줄마다 단추 하나가 선다", async () => {
@@ -103,6 +101,9 @@ describe("지문 과제 — 받은 과제 목록", () => {
     // 줄은 누르는 것이 아니다 — 줄에 단추 · 링크 역할이 없다
     for (const row of screen.getAllByRole("listitem"))
       expect(row).not.toHaveAttribute("role");
+
+    // 영어듣기로 가는 길은 윗줄 메뉴다 — 이 화면에 따로 두지 않는다(원장님 2026-12-24 «보기 통일»)
+    expect(screen.queryByRole("link", { name: /영어\s?듣기/ })).toBeNull();
   });
 
   it("풀다 만 채 받는 기간이 지난 과제 — 더 풀 수 없으니 «이어서 풀기»라 하지 않지만, 열어서 제출할 수는 있다", async () => {

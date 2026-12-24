@@ -17,19 +17,8 @@
   padding: 0;
   list-style: none;
 }
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 12px;
-}
 .meta {
   color: var(--learn-muted);
-}
-.head h1 {
-  font-size: 26px;
-  line-height: 1.25;
 }
 .columns {
   display: grid;
@@ -186,202 +175,6 @@
   background: var(--home-late-bg);
 }
 
-/* 과제 달력 */
-.calendar {
-  display: grid;
-  gap: 10px;
-  padding: 20px;
-  border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
-  background: var(--learn-surface, #fff);
-}
-.calHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-/* 집계 한 줄은 달 단추 옆에 끼워 꺾지 않는다 — 좁으면 한 줄을 다 쓰고 단추는 아래 줄 오른쪽으로(폰 390) */
-.calHead .tally {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-.monthNav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-.monthNav button {
-  min-width: 44px;
-  min-height: 40px;
-  padding: 4px 10px;
-  border: 1px solid var(--learn-control);
-  border-radius: var(--learn-radius-sm);
-  background: var(--learn-surface, #fff);
-  color: var(--learn-ink);
-}
-.monthNav button:hover:not(:disabled) {
-  background: var(--learn-soft-hover);
-}
-.monthNav .monthName {
-  min-width: 9em;
-  font-weight: 700;
-}
-.monthNav .monthName:disabled {
-  cursor: default;
-  border-color: transparent;
-  background: transparent;
-}
-.tally {
-  color: var(--learn-muted);
-  font-size: 14px;
-}
-.tally strong {
-  color: var(--learn-done);
-}
-.grid {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 4px;
-}
-.grid th {
-  padding-bottom: 2px;
-  color: var(--learn-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-.grid th:first-child {
-  color: var(--learn-danger);
-}
-.day {
-  height: 64px;
-  padding: 0;
-  vertical-align: top;
-  border-radius: var(--learn-radius-sm);
-}
-.day > .dayNo {
-  display: block;
-  padding: 6px 8px;
-  color: var(--learn-muted);
-  font-size: 13px;
-}
-.dayButton {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
-  gap: 2px;
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--learn-radius-sm);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.dayButton .dayNo {
-  font-size: 13px;
-  font-weight: 700;
-}
-.mark {
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-/* 칸 윗줄 — 날짜 왼쪽 · 상태 오른쪽 */
-.dayTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px;
-}
-/* 그날 무엇을 · 얼마나(«변형 중 7/10») — 칸 폭을 넘으면 말줄임 */
-.chip {
-  overflow: hidden;
-  color: var(--learn-ink);
-  font-size: 12px;
-  line-height: 1.35;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.dayButton:hover {
-  filter: brightness(0.96);
-}
-.isToday > .dayNo,
-.isToday .dayButton {
-  box-shadow: inset 0 0 0 2px var(--learn-accent);
-}
-.isToday > .dayNo {
-  border-radius: var(--learn-radius-sm);
-}
-.isPicked .dayButton {
-  outline: 3px solid var(--learn-ink);
-  outline-offset: 0;
-}
-/* 상태 — 칸 · 띠 공용 */
-.st_done {
-  background: var(--learn-done-bg);
-  border-color: var(--learn-done-line);
-  color: var(--learn-done);
-}
-.st_late {
-  background: var(--home-late-bg);
-  border-color: var(--home-late-line);
-  color: var(--home-late);
-}
-.st_partial {
-  background: var(--home-late-bg);
-  border-color: var(--home-late-line);
-  color: var(--home-late);
-}
-.st_missed {
-  background: var(--learn-danger-bg);
-  border-color: #f3c2bc;
-  color: var(--learn-danger);
-}
-.st_open {
-  background: var(--learn-soft);
-  border-color: var(--learn-line);
-  color: var(--learn-accent-hover);
-}
-.st_upcoming {
-  background: var(--learn-surface, #fff);
-  border-color: var(--learn-control);
-  border-style: dashed;
-  color: var(--learn-muted);
-}
-.badge {
-  display: inline-block;
-  padding: 0 8px;
-  border: 1px solid;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.dayDetail {
-  padding-top: 12px;
-  border-top: 1px solid var(--learn-line-soft);
-}
-.dayDetail ul {
-  display: grid;
-  gap: 10px;
-  margin-top: 6px;
-}
-.dayDetail li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.detailDate {
-  font-weight: 700;
-}
-
 /* 좁은 화면 — 오늘 → 밀린 것 → 달력 → 배정한 듣기 · 앞으로(원장님께 보일 짜임) */
 @media (max-width: 1199px) {
   .main {
@@ -402,13 +195,14 @@
     padding: 12px 0 24px;
     font-size: 17px;
   }
-  .head h1 {
-    font-size: 32px;
-  }
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(480px, 40%);
     gap: 28px;
     align-items: start;
+  }
+  /* 달력이 없고 밀린 것도 배정한 것도 없는 날 — 오늘 과제가 한 줄을 다 쓴다 */
+  .single {
+    grid-template-columns: minmax(0, 1fr);
   }
   .section h2 {
     font-size: 20px;
@@ -427,36 +221,17 @@
     min-height: 64px;
     font-size: 21px;
   }
-  /* 칸 높이는 창 높이에 맞춘다 — 원장님 2026-12-23 «스크롤 없어도 될 것 같은데». 달력 밖(머리 · 달 머리 · 요일 · 고른 날)이
-     차지하는 높이를 빼고 여섯 주로 나눈다 · 큰 창에서는 84px 까지 */
-  .day {
-    height: clamp(
-      40px,
-      calc((100dvh - var(--home-cal-chrome, 520px)) / 6),
-      84px
-    );
-  }
-  .mark {
-    font-size: 14px;
-  }
-  .side {
+  .sticky {
     position: sticky;
     top: 12px;
-  }
-  .calendar {
-    padding: 24px;
   }
 }
 @media (max-width: 600px) {
   .page {
     padding: 16px 12px 105px;
   }
-  .head h1 {
-    font-size: 22px;
-  }
   .today,
-  .row,
-  .dayDetail li {
+  .row {
     flex-direction: column;
     align-items: stretch;
   }
@@ -466,28 +241,12 @@
   .start {
     width: 100%;
   }
-  .calendar {
-    padding: 14px 10px;
-  }
-  .grid {
-    border-spacing: 2px;
-  }
-  .day {
-    height: 52px;
-  }
-  .mark {
-    font-size: 11px;
-  }
 }
 
 /* 낮은 창(1366×768 · 1280×720) — 달력 밖 높이를 줄여 한 화면에 든다(원장님 2026-12-23 «스크롤 생기지 않도록») */
 @media (min-width: 1200px) and (max-height: 860px) {
   .page {
-    --home-cal-chrome: 530px;
     padding: 4px 0 12px;
-  }
-  .head h1 {
-    font-size: 26px;
   }
   .columns {
     gap: 24px;
@@ -495,16 +254,6 @@
   .main,
   .section {
     gap: 8px;
-  }
-  .calendar {
-    gap: 6px;
-    padding: 16px 20px;
-  }
-  .day {
-    padding: 4px 6px;
-  }
-  .dayDetail {
-    padding-top: 8px;
   }
 }
 

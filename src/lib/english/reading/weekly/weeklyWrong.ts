@@ -31,6 +31,7 @@ import { addDays, kstWeekOf } from "@/lib/achievement/period";
 import { kstDateOf } from "@/lib/kstDate";
 
 import { planEnglishBundles, type EnglishBundleKind } from "../../bundle";
+import { readingQuestionNumbers } from "../attempt";
 import { judgeReadingAnswer, tallyReadingGrade } from "../grade";
 import { readingReleased } from "../projection";
 import {
@@ -195,11 +196,11 @@ function historyByQuestion(
   return [...byQuestion.values()];
 }
 
-/** 그 과제의 문항들을 과제 화면과 같은 «그릴 꼴»로 — 정답을 열지 않은 채 답을 비운 차수를 투영해 문항만 꺼낸다 */
+/** 그 과제의 문항들을 과제 화면과 같은 «그릴 꼴»로(번호는 빼고) — 정답을 열지 않은 채 답을 비운 차수를 투영해 문항만 꺼낸다 */
 function shownQuestions(
   { task }: WeeklyReadingRecord,
   now: Date,
-): Map<string, WeeklyWrongItem["shown"]> {
+): Map<string, Omit<WeeklyWrongItem["shown"], "number">> {
   const questionIds = task.snapshot.sets.flatMap((set) =>
     set.questions.map((question) => question.id),
   );
@@ -225,9 +226,9 @@ function shownQuestions(
   return new Map(
     view.sets
       .flatMap((set) => set.bundles.flatMap((bundle) => bundle.questions))
-      .map(({ id, number, label, kind, choices, prompt, options }) => [
+      .map(({ id, label, kind, choices, prompt, options }) => [
         id,
-        { number, label, kind, choices, prompt, options },
+        { label, kind, choices, prompt, options },
       ]),
   );
 }
@@ -316,7 +317,15 @@ export function weeklyWrongWeeks(
           taskTitle: record.task.title,
           setTitle: set.title,
           question,
-          shown: shown.get(record)!.get(question.id)!,
+          shown: {
+            ...shown.get(record)!.get(question.id)!,
+            // 틀린 그 차수에서 학생이 본 번호
+            number: readingQuestionNumbers(
+              record.task.snapshot,
+              attempt.state.questionIds,
+              record.task.rules,
+            ).get(question.id)!,
+          },
           attempt: attempt.ordinal,
           submittedAt: attempt.submitted_at!,
           answer: attempt.state.answers[question.id] ?? null,

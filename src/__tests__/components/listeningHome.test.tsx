@@ -152,6 +152,25 @@ describe("ListeningHome", () => {
     await waitFor(() => expect(l.calendar).toHaveBeenLastCalledWith("2026-12"));
   });
 
+  it("영어 홈이 있으면 달력은 이 화면에 없다 — 밀린 과제와 배정한 듣기가 그 자리에 선다(원장님 2026-12-24 «달력도 홈으로 옮기고»)", async () => {
+    render(
+      <ListeningHome
+        loaders={loaders()}
+        portionHref={href}
+        assignmentHref={() => "#"}
+        withCalendar={false}
+      />,
+    );
+    await screen.findByRole("region", { name: "오늘 과제" });
+    expect(screen.queryByRole("region", { name: "과제 달력" })).toBeNull();
+    expect(
+      screen.getByRole("region", { name: "밀린 과제" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "선생님이 배정한 듣기" }),
+    ).toBeInTheDocument();
+  });
+
   it("오늘 과제가 없으면 다음 과제 날 · 오늘 몫을 다 하면 마쳤다는 한 줄", async () => {
     const empty = loaders("quiet");
     empty.today.mockResolvedValue({ date: TODAY, homeworks: [] });
@@ -179,7 +198,7 @@ describe("ListeningHome", () => {
     expect(screen.queryByRole("region", { name: "밀린 과제" })).toBeNull();
   });
 
-  it("지문 과제로 가는 길은 주소를 받았을 때만 선다(스위치가 꺼져 있으면 지금 화면 그대로)", async () => {
+  it("다른 화면으로 가는 단추는 이 화면에 없다 — 지문 풀이도 수학도 윗줄 메뉴가 그 길이다(원장님 2026-12-24 «헤더로 올려» · «철저히 구분»)", async () => {
     render(
       <ListeningHome
         loaders={loaders()}
@@ -188,21 +207,8 @@ describe("ListeningHome", () => {
       />,
     );
     await screen.findByRole("region", { name: "오늘 과제" });
-    expect(screen.queryByRole("link", { name: "지문 과제" })).toBeNull();
-    cleanup();
-    render(
-      <ListeningHome
-        loaders={loaders()}
-        portionHref={href}
-        assignmentHref={() => "#"}
-        readingLink="/learn/english-reading"
-      />,
-    );
-    await screen.findByRole("region", { name: "오늘 과제" });
-    expect(screen.getByRole("link", { name: "지문 과제" })).toHaveAttribute(
-      "href",
-      "/learn/english-reading",
-    );
+    expect(screen.queryByRole("link", { name: /지문/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "학습 홈" })).toBeNull();
   });
 
   it("읽기에 실패하면 다시 불러오기", async () => {

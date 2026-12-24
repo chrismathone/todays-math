@@ -229,9 +229,6 @@ function AssignmentSession({ assignmentId }: { assignmentId: string }) {
         <Link href="/learn/english-listening" prefetch={false}>
           듣기 목록
         </Link>
-        <Link href="/learn" prefetch={false}>
-          학습 홈
-        </Link>
       </nav>
       {notice ? (
         <p className={s.notice} role="status">

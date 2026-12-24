@@ -18,9 +18,13 @@ import path from "node:path";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { session, learningMenus } = vi.hoisted(() => ({
+const { session, learningMenus, homeWithoutMath } = vi.hoisted(() => ({
   session: vi.fn(),
   learningMenus: vi.fn(),
+  homeWithoutMath: vi.fn(),
+}));
+vi.mock("@/lib/learn/studentMathHidden", () => ({
+  getStudentHomeWithoutMath: homeWithoutMath,
 }));
 vi.mock("@/lib/learn/studentLearningMenusStore", () => ({
   getStudentLearningMenus: learningMenus,
@@ -275,7 +279,65 @@ beforeEach(() => {
     enabled: ["lectures", "textbook"],
     updatedAt: null,
   });
+  homeWithoutMath.mockReset().mockResolvedValue(null);
   vi.mocked(recordAudit).mockClear();
+});
+
+describe("영어만 하는 학생의 첫 화면 — 화면을 그리기 전에 넘긴다(원장님 2026-12-24 «오늘수학에 파란색으로 나오는 현상 … 명백히 수정»)", () => {
+  const to = (response: Response) =>
+    response.headers.get("location") &&
+    new URL(response.headers.get("location")!).pathname;
+
+  it.each(["/learn", "/learn/arcade", "/learn/fading"])(
+    "%s → 영어 홈(307) — 수학 화면의 틀이 한 번도 그려지지 않는다",
+    async (pathname) => {
+      session.mockReturnValue(studentSession(false));
+      homeWithoutMath.mockResolvedValue("/learn/english");
+      const response = await run("GET", pathname);
+      expect(response.status).toBe(307);
+      expect(to(response)).toBe("/learn/english");
+      expect(homeWithoutMath).toHaveBeenCalledWith(UUID);
+    },
+  );
+
+  it("로그인 화면을 다시 열어도 끝내 영어 홈이다 — /learn 을 거치지 않는다", async () => {
+    session.mockReturnValue(studentSession(false));
+    homeWithoutMath.mockResolvedValue("/learn/english");
+    // 관문이 /learn 으로 되돌리면 그 요청이 다시 관문을 지나 영어 홈으로 간다
+    const first = await run("GET", "/learn/login");
+    expect(to(first)).toBe("/learn");
+    expect(to(await run("GET", to(first)!))).toBe("/learn/english");
+  });
+
+  it("수학도 하는 학생은 그대로 수학 학습실이다", async () => {
+    session.mockReturnValue(studentSession(false));
+    expect(passed(await run("GET", "/learn"))).toBe(true);
+  });
+
+  it("수학 첫 화면이 아닌 주소에서는 묻지 않는다 — 요청마다 DB 를 한 번 더 읽지 않는다", async () => {
+    session.mockReturnValue(studentSession(false));
+    homeWithoutMath.mockResolvedValue("/learn/english");
+    learningMenus.mockResolvedValue({
+      enabled: ["lectures", "english-listening"],
+      updatedAt: null,
+    });
+    for (const pathname of [
+      "/learn/english",
+      "/learn/english-listening",
+      "/learn/lectures",
+      "/api/learn/math-srs",
+    ])
+      await run("GET", pathname);
+    expect(homeWithoutMath).not.toHaveBeenCalled();
+    expect(passed(await run("GET", "/learn/english"))).toBe(true);
+  });
+
+  it("첫 비밀번호를 바꾸기 전에는 비밀번호 화면이 먼저다", async () => {
+    session.mockReturnValue(studentSession(true));
+    homeWithoutMath.mockResolvedValue("/learn/english");
+    expect(to(await run("GET", "/learn"))).toBe("/learn/password");
+    expect(homeWithoutMath).not.toHaveBeenCalled();
+  });
 });
 
 describe("learning WAV proxy access", () => {

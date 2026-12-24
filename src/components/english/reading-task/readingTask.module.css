@@ -118,6 +118,38 @@
   color: var(--pt-muted);
   font-size: 12px;
 }
+.shownAs {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* 푸는 도중에 나간 기록 — 줄 수가 많을 수 있어 접어 둔다 */
+.leaves {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.leaves summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: disclosure-closed inside;
+}
+.leaves[open] summary {
+  list-style-type: disclosure-open;
+}
+.leaves ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+}
+.leaves p {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 13px;
+}
 .verdict b {
   margin-right: 6px;
 }

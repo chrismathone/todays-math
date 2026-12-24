@@ -10,6 +10,8 @@
  *  - 넘기기 · 제출은 누른 때의 차수 · 묶음에만 보낸다. 기다리는 사이 다른 기기에서 바뀌었으면 보내지 않고 알린다.
  *  - 제한 시간은 서버 시계로 센다(`serverNow` 와 기기 시계의 차를 뺀다). 0 이 되면 제출한다.
  *  - 시간이 끝났거나 받는 기간이 지났으면 아래 단추는 어느 묶음에서든 «제출»이다 — 다음 묶음으로 갈 수 없기 때문이다.
+ *  - 나가는 것은 막지 못한다. 대신 «나가기»는 답을 저장하고 어떻게 되는지 알린 뒤에 나가고, 창 닫기 · 새로 고침은 브라우저가 한 번 더
+ *    묻는다. 어떻게 벗어나든 그 순간 답을 저장하고, 나간 때와 돌아온 때를 적는다(종이로 푸는 과제는 적지 않는다).
  *  - 받는 기간이 지났으면(뷰의 `closed` · 저장이 `CLOSED` 로 거절) 답 칸을 잠근다 — 서버가 저장된 답으로만 채점한다.
  *
  * 원천은 주입이다 — 운영은 학생 API, `/dev/english-reading` 과 시험은 서버 없는 원천(같은 순수 함수).
@@ -39,6 +41,9 @@ import {
 import s from "./reading.module.css";
 import {
   blank,
+  cardColumns,
+  LeaveDialog,
+  PassageCard,
   PassageSheet,
   QuestionCard,
   RESULT_TONE,
@@ -97,6 +102,7 @@ export function ReadingTaskApp({
   const [confirm, setConfirm] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   /**
    * 받는 기간이 지났다 — 열 때 이미 지난 것은 뷰의 `attempt.closed` 가, 화면이 열려 있는 동안 지난 것은 서버의 거절(`CLOSED`)이 알린다.
@@ -117,6 +123,7 @@ export function ReadingTaskApp({
   /** 저장은 한 줄로 세운다 — 판 번호가 엇갈리지 않게 */
   const chainRef = useRef<Promise<void>>(Promise.resolve());
   const expiredRef = useRef<string | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const headId = useId();
 
   const close = useCallback(() => {
@@ -140,6 +147,7 @@ export function ReadingTaskApp({
         setSaveState("idle");
         setConfirm(false);
         setSheet(false);
+        setLeaving(false);
       }
       stepKeyRef.current = key;
       const device = Date.now();
@@ -319,6 +327,49 @@ export function ReadingTaskApp({
     send("submit", { ordinal });
   }, [endsAt, ordinal, send, timeUp]);
 
+  const recorded = solving && !view?.rules.answerOnly;
+  const tell = useCallback(
+    (event: "exit" | "away" | "back") => {
+      // 기록은 풀이를 막지 않는다 — 못 보내도 알리지 않는다
+      if (recorded)
+        void source
+          .presence(taskId, { attempt: ordinal, event })
+          .catch(() => {});
+    },
+    [ordinal, recorded, source, taskId],
+  );
+  // 푸는 동안 화면을 벗어나는 길 전부 — 다른 탭 · 앱(hidden) · 창 닫기와 새로 고침(pagehide) · 뒤로 가기(화면이 사라짐)
+  useEffect(() => {
+    if (!solving) return;
+    const leave = () => {
+      if (dirtyRef.current) void flush();
+      tell("away");
+    };
+    const turned = () =>
+      document.visibilityState === "hidden" ? leave() : tell("back");
+    const warn = (event: Event) => {
+      // 받는 기간이 지났으면 잃을 것이 없다
+      if (!closedRef.current) event.preventDefault();
+    };
+    tell("back"); // 나갔다가 다시 들어왔거나 새로 고친 것이면 돌아온 때를 적는다
+    document.addEventListener("visibilitychange", turned);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      document.removeEventListener("visibilitychange", turned);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("beforeunload", warn);
+      // 제출해서 끝난 것이면 걸음의 열쇠가 이미 비었다
+      if (stepKeyRef.current !== null) leave();
+    };
+  }, [flush, solving, tell]);
+
+  // 묶음을 넘기면 머리부터 보인다 — 아래 단추를 누른 자리에 머물면 다음 묶음을 중간부터 읽게 된다
+  const step = solving ? attempt.step : 0;
+  useEffect(() => {
+    if (step > 0) pageRef.current?.scrollIntoView?.({ block: "start" });
+  }, [step]);
+
   const bundle = useMemo(() => (view ? openBundleOf(view) : null), [view]);
 
   if (loadError)
@@ -373,7 +424,11 @@ export function ReadingTaskApp({
         ? `안 푼 문항 ${unanswered}개. `
         : "";
     return (
-      <div className={s.page} data-student-practice="true">
+      <div
+        className={`${s.page} ${s.solving}`}
+        data-student-practice="true"
+        ref={pageRef}
+      >
         {head}
         {closed ? (
           <p className={s.alert} role="alert">
@@ -391,7 +446,6 @@ export function ReadingTaskApp({
           {attempt.ordinal > 1 ? (
             <span className={s.chip}>{`${attempt.ordinal}차`}</span>
           ) : null}
-          {/* 문항 번호는 종이와 같이 세트마다 1번부터다 — 어느 세트인지를 같이 적는다 */}
           <span className={s.meta}>
             {[
               view.sets.find((set) => set.bundles.includes(bundle))?.title,
@@ -410,15 +464,21 @@ export function ReadingTaskApp({
               {clockLabel(remaining)}
             </span>
           ) : null}
+          <button
+            type="button"
+            className={`${s.btn} ${s.out}`}
+            onClick={() => {
+              setLeaving(true);
+              if (dirtyRef.current && !closed) void flush();
+            }}
+          >
+            나가기
+          </button>
         </div>
         <div className={bundle.passage ? s.split : undefined}>
-          {bundle.passage ? (
-            <section className={s.passage} aria-label="지문">
-              <h2>지문</h2>
-              <p className={s.passageText}>{bundle.passage}</p>
-            </section>
-          ) : null}
+          {bundle.passage ? <PassageCard passage={bundle.passage} /> : null}
           <div
+            data-cols={cardColumns(bundle.questions.length)}
             className={
               bundle.passage
                 ? s.questions
@@ -496,6 +556,35 @@ export function ReadingTaskApp({
             </>
           )}
         </div>
+        {leaving ? (
+          <LeaveDialog
+            lines={[
+              "답은 저장됩니다. 다시 들어오면 지금 묶음부터 이어서 풉니다.",
+              ...(remaining === null
+                ? []
+                : [
+                    `제한 시간은 나가 있는 동안에도 줄어듭니다. 남은 시간 ${clockLabel(remaining)}`,
+                  ]),
+              ...(recorded
+                ? ["나간 때와 돌아온 때가 선생님 기록에 남습니다."]
+                : []),
+            ]}
+            saving={
+              // 기간 · 시간이 끝났으면 더 저장할 수 없다 — 붙잡아 두지 않는다
+              closed || timeUp
+                ? "done"
+                : saveState === "failed"
+                  ? "failed"
+                  : saveState === "dirty" || saveState === "saving"
+                    ? "busy"
+                    : "done"
+            }
+            listHref={listHref}
+            onRetry={() => void flush()}
+            onStay={() => setLeaving(false)}
+            onLeave={() => tell("exit")}
+          />
+        ) : null}
         {sheet && bundle.passage ? (
           <PassageSheet
             passage={bundle.passage}
@@ -564,7 +653,6 @@ export function ReadingTaskApp({
             <div className={passage ? s.questions : `${s.questions} ${s.wide}`}>
               {set.bundles
                 .flatMap((item) => item.questions)
-                .sort((a, b) => a.number - b.number)
                 .map((question) => (
                   <ReviewCard key={question.id} question={question} />
                 ))}
@@ -575,10 +663,7 @@ export function ReadingTaskApp({
               <h2 className={s.setTitle}>{set.title}</h2>
               {passage ? (
                 <div className={s.split}>
-                  <section className={s.passage} aria-label="지문">
-                    <h2>지문</h2>
-                    <p className={s.passageText}>{passage}</p>
-                  </section>
+                  <PassageCard passage={passage} />
                   {cards}
                 </div>
               ) : (
@@ -625,7 +710,7 @@ export function ReadingTaskApp({
             </span>
           ) : null}
         </div>
-        {/* 번호는 세트마다 1번부터다(종이와 같다) — 세트가 둘 이상이면 세트 이름으로 갈라 적는다 */}
+        {/* 세트가 둘 이상이면 세트 이름으로 갈라 적는다 */}
         <div className={s.markSets}>
           {/* 정답을 열기 전에는 서버가 문항별 정오를 주지 않는다. 언제 열리는지는 뷰에 없어 적지 않는다 */}
           {released ? null : (
@@ -634,8 +719,7 @@ export function ReadingTaskApp({
           {view.sets.map((set) => {
             const marks = set.bundles
               .flatMap((item) => item.questions)
-              .filter((question) => question.result !== null)
-              .sort((a, b) => a.number - b.number);
+              .filter((question) => question.result !== null);
             if (marks.length === 0) return null;
             return (
               <div key={set.id} className={s.markSet}>

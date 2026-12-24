@@ -1,5 +1,5 @@
 /**
- * 지문 과제 — 학생 화면이 아는 원천. 화면은 이 여섯 가지만 안다: 받은 과제 · 한 과제 · 시작 · 답 저장 · 제출 · 해설 확인.
+ * 지문 과제 — 학생 화면이 아는 원천. 화면은 이 일곱 가지만 안다: 받은 과제 · 한 과제 · 시작 · 답 저장 · 제출 · 나가고 돌아옴 · 해설 확인.
  * 운영은 `httpReadingSource`(학생 API), 서버 없는 시연(`/dev/english-reading`)은 같은 순수 함수로 지은 메모리 원천이 붙는다.
  *
  * 🔴 학생 화면은 영어 모듈과 교사 계약을 부르지 않는다(영어 울타리). 여기서 아는 꼴은 학생 계약 하나다.
@@ -42,6 +42,11 @@ export interface ReadingSource {
     taskId: string,
     input: ReadingAttemptAt & { answers: ReadingAnswers },
   ): Promise<EnglishReadingStudentView>;
+  /** 푸는 도중에 화면을 나갔다 · 돌아왔다 — 시각은 서버가 적는다. 늦게 닿은 신호는 거절 없이 버려진다 */
+  presence(
+    taskId: string,
+    input: { attempt: number; event: "exit" | "away" | "back" },
+  ): Promise<void>;
   /** 해설을 본 것으로 적는다 — «해설을 본 뒤 재응시» 규칙이 이것을 본다. 보던 차수가 가장 최근 차수가 아니면 409 `CONFLICT` */
   review(
     taskId: string,

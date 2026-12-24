@@ -1423,6 +1423,10 @@ const prismaModels = {
     async findFirst() {
       return null;
     },
+    // 이 가짜 DB 에는 에이와 수강 등록이 없다 — 자동 출제의 «보고서가 온 반» 조회가 빈 목록을 받는다.
+    async findMany() {
+      return [];
+    },
   },
   class: {
     async findFirst({

@@ -1,0 +1,384 @@
+/* 과제 달력 — 영어 홈과 영어 듣기 첫 화면이 같이 쓴다(원장님 2026-12-24). 색은 학생 화면 낱말(--learn-*)만 */
+.section {
+  --home-late: #a15c07;
+  --home-late-bg: #fdf3e2;
+  --home-late-line: #f0d39f;
+  display: grid;
+  gap: 10px;
+  color: var(--learn-ink);
+}
+.section :where(h2, p, ul) {
+  margin: 0;
+}
+.section :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+.section h2 {
+  font-size: 17px;
+}
+.meta,
+.failed {
+  color: var(--learn-muted);
+}
+.failed {
+  margin-top: 4px;
+  color: var(--learn-danger);
+}
+.rowTitle {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* 단추 — 누르는 것만 손가락 · hover(D-30) */
+.button,
+.monthNav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--control-radius, var(--learn-radius-sm));
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink);
+}
+.button:hover {
+  background: var(--learn-soft-hover);
+}
+.section :where(a, button):focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 3px;
+}
+.calendar {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+}
+.calHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+/* 집계 한 줄은 달 단추 옆에 끼워 꺾지 않는다 — 좁으면 한 줄을 다 쓰고 단추는 아래 줄 오른쪽으로(폰 390) */
+.calHead .tally {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.monthNav button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--learn-radius-sm);
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink);
+}
+.monthNav button:hover:not(:disabled) {
+  background: var(--learn-soft-hover);
+}
+.monthNav .monthName {
+  min-width: 9em;
+  font-weight: 700;
+}
+.monthNav .monthName:disabled {
+  cursor: default;
+  border-color: transparent;
+  background: transparent;
+}
+.tally {
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+.tally strong {
+  color: var(--learn-done);
+}
+.grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+.grid th {
+  padding-bottom: 2px;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.grid th:first-child {
+  color: var(--learn-danger);
+}
+.day {
+  height: 64px;
+  padding: 0;
+  vertical-align: top;
+  border-radius: var(--learn-radius-sm);
+}
+/* 과제가 없는 날 — 단추와 같은 상자(높이 · 둥글기)다. 오늘 테두리가 여기에 선다 */
+.day > .dayNo {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 6px 8px;
+  border-radius: var(--learn-radius-sm);
+  color: var(--learn-muted);
+  font-size: 13px;
+}
+.dayButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 2px;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--learn-radius-sm);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dayButton .dayNo {
+  font-size: 13px;
+  font-weight: 700;
+}
+.mark {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* 칸 윗줄 — 날짜 왼쪽 · 상태 오른쪽 */
+.dayTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+/* 그날 무엇을 · 얼마나(«변형 중 7/10») — 칸 폭을 넘으면 말줄임 */
+.chip {
+  overflow: hidden;
+  color: var(--learn-ink);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 하루에 과제가 여럿일 때 — 줄마다(넓은 화면) 또는 점만(폰 · 낮은 창) 제 상태의 색 */
+.dots {
+  display: none;
+  gap: 3px;
+}
+.chip[data-state]::before,
+.dots span {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--learn-muted);
+  content: "";
+}
+.chip[data-state]::before {
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.chip[data-state="done"]::before,
+.dots span[data-state="done"] {
+  background: var(--learn-done);
+}
+.chip:is([data-state="late"], [data-state="partial"])::before,
+.dots span:is([data-state="late"], [data-state="partial"]) {
+  background: var(--home-late);
+}
+.chip[data-state="missed"]::before,
+.dots span[data-state="missed"] {
+  background: var(--learn-danger);
+}
+.chip[data-state="open"]::before,
+.dots span[data-state="open"] {
+  background: var(--learn-accent);
+}
+.dayButton:hover {
+  filter: brightness(0.96);
+}
+/* 오늘 테두리는 과제가 없는 날도 과제 칸과 같은 크기다(원장님 2026-12-24 «테두리를 항상 같은 크기로») — 빈 날의 숫자 상자를
+   단추와 같은 상자(칸 안쪽 가득)로 세워 거기에 그린다. 칸(td)에 그리면 칸에 안쪽 여백이 있는 낮은 창(1366)에서 더 커진다 */
+.isToday > .dayNo,
+.isToday .dayButton {
+  box-shadow: inset 0 0 0 2px var(--learn-accent);
+}
+.isPicked .dayButton {
+  outline: 3px solid var(--learn-ink);
+  outline-offset: 0;
+}
+/* 상태 — 칸 · 띠 공용 */
+.st_done {
+  background: var(--learn-done-bg);
+  border-color: var(--learn-done-line);
+  color: var(--learn-done);
+}
+.st_late {
+  background: var(--home-late-bg);
+  border-color: var(--home-late-line);
+  color: var(--home-late);
+}
+.st_partial {
+  background: var(--home-late-bg);
+  border-color: var(--home-late-line);
+  color: var(--home-late);
+}
+.st_missed {
+  background: var(--learn-danger-bg);
+  border-color: #f3c2bc;
+  color: var(--learn-danger);
+}
+.st_open {
+  background: var(--learn-soft);
+  border-color: var(--learn-line);
+  color: var(--learn-accent-hover);
+}
+.st_upcoming {
+  background: var(--learn-surface, #fff);
+  border-color: var(--learn-control);
+  border-style: dashed;
+  color: var(--learn-muted);
+}
+.badge {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dayDetail {
+  padding-top: 12px;
+  border-top: 1px solid var(--learn-line-soft);
+}
+.dayDetail ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.dayDetail li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.detailDate {
+  font-weight: 700;
+}
+
+/* 태블릿 — 한 날의 과제 세 줄이 드는 높이로 모든 주를 맞춘다. 과제 많은 주만 커지면 오늘 테두리의 크기가 달라진다 */
+@media (min-width: 601px) and (max-width: 1199px) {
+  .day {
+    height: 90px;
+  }
+}
+/* 넓은 화면 */
+@media (min-width: 1200px) {
+  .section h2 {
+    font-size: 20px;
+  }
+  .calendar {
+    padding: 24px;
+  }
+  /* 칸 높이는 창 높이에 맞춘다 — 원장님 2026-12-23 «스크롤 없어도 될 것 같은데». 달력 밖(머리 · 달 머리 · 요일 · 고른 날)이
+     차지하는 높이를 빼고 여섯 주로 나눈다 · 큰 창에서는 92px 까지(한 날의 과제 세 줄이 든다) */
+  .day {
+    height: clamp(
+      40px,
+      calc((100dvh - var(--home-cal-chrome, 520px)) / 6),
+      92px
+    );
+  }
+  .mark {
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .dayDetail li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .calendar {
+    padding: 14px 10px;
+  }
+  .grid {
+    border-spacing: 2px;
+  }
+  .day {
+    height: 58px;
+  }
+  /* 칸이 45px 안팎이라 옆에 두면 «하는 중»이 잘리고 과제 이름은 «변…»만 남는다 — 날짜 아래 상태만, 이름은 날을 눌러서 */
+  .dayButton {
+    padding: 5px 2px;
+  }
+  .dayTop {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .chip {
+    display: none;
+  }
+  .dots {
+    display: flex;
+    justify-content: center;
+  }
+  .day > .dayNo {
+    padding: 5px 2px;
+    text-align: center;
+  }
+  .mark {
+    font-size: 12px;
+  }
+}
+/* 낮은 창(1366×768 · 1280×720) — 달력 밖 높이를 줄여 한 화면에 든다(원장님 2026-12-23 «스크롤 생기지 않도록») */
+@media (min-width: 1200px) and (max-height: 860px) {
+  .section {
+    --home-cal-chrome: 530px;
+    gap: 8px;
+  }
+  .calendar {
+    gap: 6px;
+    padding: 16px 20px;
+  }
+  .dayButton {
+    gap: 1px;
+    padding: 3px 6px;
+  }
+  .day > .dayNo {
+    padding: 3px 6px;
+  }
+  /* 칸이 40px 안팎 — 줄은 반쯤 잘리므로 점으로 */
+  .chip {
+    display: none;
+  }
+  .dots {
+    display: flex;
+  }
+  .dayDetail {
+    padding-top: 8px;
+  }
+}

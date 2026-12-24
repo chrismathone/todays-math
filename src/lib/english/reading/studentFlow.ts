@@ -6,14 +6,17 @@
  *
  * 순수 함수다 — 읽기 · 쓰기 · 시계 · 난수가 없다(`now` · `random` 을 받는다). 거절은 `ReadingError` 로 던진다.
  */
-import type {
-  EnglishReadingAttemptState,
-  EnglishReadingGrade,
-  EnglishReadingQuestion,
-  EnglishReadingRules,
-  EnglishReadingSnapshot,
+import {
+  ENGLISH_READING_LEAVES_MAX,
+  type EnglishReadingAttemptState,
+  type EnglishReadingGrade,
+  type EnglishReadingLeave,
+  type EnglishReadingQuestion,
+  type EnglishReadingRules,
+  type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import type {
+  EnglishReadingStudentPresence,
   EnglishReadingStudentReview,
   EnglishReadingStudentSave,
   EnglishReadingStudentStart,
@@ -35,6 +38,12 @@ import { ReadingError, readingConflict, readingInvalid } from "./store";
 
 /** 제한 시간이 끝난 뒤에도 받는 유예 — 마지막 저장이 길에서 늦는 만큼 */
 export const READING_TIME_GRACE_MS = 30_000;
+
+/**
+ * 이 안에 돌아온 «벗어남»은 나간 것이 아니다 — 새로 고침 · 알림을 내려 본 것. 화면이 가려지는 순간의 마지막 저장이 신호보다 늦게
+ * 닿는 것도 이 안이다(그 저장을 «돌아왔다»로 읽지 않는다).
+ */
+export const READING_BLINK_MS = 5_000;
 
 /** 학생의 걸음을 정하는 데 드는 과제의 칸 — 저장 계층의 행(`StudentTaskRow`)이 그대로 맞는다 */
 export interface ReadingFlowTask {
@@ -100,6 +109,74 @@ const timeOver = (
   );
 };
 
+/** 나간 채인 기록 — 돌아왔으면 null */
+const awayOf = (state: EnglishReadingAttemptState) => {
+  const last = state.leaves?.at(-1);
+  return last && last.back === null ? last : null;
+};
+/** 마지막 기록을 바꾼다 — null 이면 지운다 */
+const withLastLeave = (
+  state: EnglishReadingAttemptState,
+  leave: EnglishReadingLeave | null,
+): EnglishReadingAttemptState => ({
+  ...state,
+  leaves: [...(state.leaves ?? []).slice(0, -1), ...(leave ? [leave] : [])],
+});
+
+/** 답이 왔으면 돌아온 것이다 — «돌아옴» 신호를 잃어 나가 있던 시간이 부풀지 않게 */
+function settled(
+  state: EnglishReadingAttemptState,
+  now: Date,
+): EnglishReadingAttemptState {
+  const away = awayOf(state);
+  return away && now.getTime() - Date.parse(away.at) >= READING_BLINK_MS
+    ? withLastLeave(state, { ...away, back: now.toISOString() })
+    : state;
+}
+
+/**
+ * 푸는 도중에 나가고 돌아온 신호를 적는다 — 적을 것이 없으면 null. 늦게 온 신호(제출한 차수 · 앞 차수)는 거절하지 않고 버린다:
+ * 닫히는 화면이 보내는 것이라 거절을 받을 이가 없다. 답과 걸음은 건드리지 않는다.
+ */
+export function readingFlowPresence<A extends ReadingFlowAttempt>(
+  attempts: readonly A[],
+  input: EnglishReadingStudentPresence,
+  now: Date,
+): { attempt: A; state: EnglishReadingAttemptState } | null {
+  const attempt = attempts.at(-1);
+  if (!attempt || attempt.grade || attempt.ordinal !== input.attempt)
+    return null;
+  const { state } = attempt;
+  const away = awayOf(state);
+  const write = (next: EnglishReadingAttemptState) => ({
+    attempt,
+    state: next,
+  });
+  if (input.event === "back") {
+    if (!away) return null;
+    const blink =
+      away.via === "away" &&
+      now.getTime() - Date.parse(away.at) < READING_BLINK_MS;
+    return write(
+      withLastLeave(state, blink ? null : { ...away, back: now.toISOString() }),
+    );
+  }
+  // 한 번 나가며 신호가 여럿 온다(단추 → 화면이 사라짐 → 창이 닫힘) — 한 번으로 적고, 단추로 나간 것을 남긴다
+  if (away)
+    return input.event === "exit" && away.via === "away"
+      ? write(withLastLeave(state, { ...away, via: "exit" }))
+      : null;
+  const leaves = state.leaves ?? [];
+  if (leaves.length >= ENGLISH_READING_LEAVES_MAX) return null;
+  return write({
+    ...state,
+    leaves: [
+      ...leaves,
+      { at: now.toISOString(), back: null, via: input.event },
+    ],
+  });
+}
+
 const historyOf = (attempts: readonly ReadingFlowAttempt[]) =>
   attempts.map((attempt) => ({
     grade: attempt.grade,
@@ -150,6 +227,7 @@ export function readingFlowSummary(
     open: boolean;
     lastScore: number | null;
     bestScore: number | null;
+    submittedOn: string | null;
   },
   today: string,
 ): EnglishReadingStudentTask {
@@ -163,6 +241,7 @@ export function readingFlowSummary(
     attempts: counts.attempts,
     score: counts.lastScore,
     best: counts.bestScore,
+    submittedOn: counts.submittedOn,
     closed: readingClosedOn(task, today),
   };
 }
@@ -295,7 +374,10 @@ export function readingFlowSave<A extends ReadingFlowAttempt>(
     throw readingInvalid("마지막 묶음입니다. 제출해 주세요.");
   return {
     attempt,
-    state: { ...merged.state, step: merged.step + (input.advance ? 1 : 0) },
+    state: settled(
+      { ...merged.state, step: merged.step + (input.advance ? 1 : 0) },
+      now,
+    ),
   };
 }
 
@@ -329,7 +411,7 @@ export function readingFlowSubmit<A extends ReadingFlowAttempt>(
     attempts.filter((entry) => entry.grade).at(-1)?.grade ?? null;
   return {
     attempt,
-    state: merged.state,
+    state: settled(merged.state, now),
     grade: gradeReadingAttempt(task.snapshot, merged.state, previous),
   };
 }

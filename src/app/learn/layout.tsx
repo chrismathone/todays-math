@@ -8,6 +8,7 @@ import { getStudentHomeWithoutMath } from "@/lib/learn/studentMathHidden";
 import { getStudentLearningMenus } from "@/lib/learn/studentLearningMenusStore";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import { getStudentSession } from "@/lib/learn/studentRequest";
+import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 import { testConsoleLoginId } from "@/lib/learn/testConsoleServer";
 
 /**
@@ -52,6 +53,7 @@ export default async function LearnLayout({
         student={student}
         enabled={menus.enabled}
         math={withoutMath === null}
+        reading={readingTaskEnabled()}
       >
         {children}
         {testConsole && <TestConsole />}

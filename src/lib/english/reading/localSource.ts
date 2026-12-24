@@ -10,6 +10,7 @@ import type {
   EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import {
+  englishReadingStudentPresenceSchema,
   englishReadingStudentReviewSchema,
   englishReadingStudentSaveSchema,
   englishReadingStudentStartSchema,
@@ -22,6 +23,7 @@ import {
 import { kstDateOf } from "@/lib/kstDate";
 
 import {
+  readingFlowPresence,
   readingFlowReview,
   readingFlowSave,
   readingFlowStart,
@@ -46,6 +48,10 @@ export interface LocalReadingTask {
   extraAttempts?: number;
 }
 
+interface LocalAttempt extends ReadingFlowAttempt {
+  submitted_at: string | null;
+}
+
 export function createLocalReadingSource(options: {
   tasks: readonly LocalReadingTask[];
   now?: () => Date;
@@ -65,7 +71,7 @@ export function createLocalReadingSource(options: {
       released_at: task.releasedAt ?? null,
       extra_attempts: task.extraAttempts ?? 0,
     } satisfies ReadingFlowTask,
-    attempts: [] as ReadingFlowAttempt[],
+    attempts: [] as LocalAttempt[],
   }));
 
   /** 받은 과제 — 시작 날 전이면 없는 것 */
@@ -87,7 +93,7 @@ export function createLocalReadingSource(options: {
   /** 마지막 차수를 바꾼다 — 판 번호를 올린다 */
   const replaceLast = (
     row: (typeof rows)[number],
-    patch: Partial<ReadingFlowAttempt>,
+    patch: Partial<LocalAttempt>,
   ) => {
     const last = row.attempts.at(-1)!;
     row.attempts = [
@@ -111,6 +117,7 @@ export function createLocalReadingSource(options: {
           )
           .map(({ row }) => {
             const graded = row.attempts.filter((attempt) => attempt.grade);
+            const submittedAt = graded.at(-1)?.submitted_at;
             return readingFlowSummary(
               { id: row.id, start_date: row.start_date, ...row.flow },
               {
@@ -123,6 +130,9 @@ export function createLocalReadingSource(options: {
                 lastScore: graded.at(-1)?.grade!.score ?? null,
                 bestScore: graded.length
                   ? Math.max(...graded.map((attempt) => attempt.grade!.score))
+                  : null,
+                submittedOn: submittedAt
+                  ? kstDateOf(new Date(submittedAt))
                   : null,
               },
               today,
@@ -155,6 +165,7 @@ export function createLocalReadingSource(options: {
               state: next.state,
               grade: null,
               started_at: at.toISOString(),
+              submitted_at: null,
             },
           ];
         return readingFlowView(row.flow, row.attempts, at);
@@ -184,8 +195,21 @@ export function createLocalReadingSource(options: {
           input.data,
           at,
         );
-        replaceLast(row, { state, grade });
+        replaceLast(row, { state, grade, submitted_at: at.toISOString() });
         return readingFlowView(row.flow, row.attempts, at);
+      }),
+    presence: (taskId, raw) =>
+      run((at) => {
+        const input = englishReadingStudentPresenceSchema.safeParse(raw);
+        if (!input.success) throw readingInvalid("요청이 올바르지 않습니다.");
+        const row = find(taskId, at);
+        const next = readingFlowPresence(row.attempts, input.data, at);
+        // 판 번호는 그대로다
+        if (next)
+          row.attempts = [
+            ...row.attempts.slice(0, -1),
+            { ...next.attempt, state: next.state },
+          ];
       }),
     review: (taskId, raw) =>
       run((at) => {

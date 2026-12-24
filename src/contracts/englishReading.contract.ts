@@ -194,7 +194,7 @@ export const englishReadingRulesSchema = z
     /** 제한 시간(분) — 없으면 null */
     timeLimitMinutes: z.number().int().min(1).max(180).nullable(),
     /**
-     * 문항 순서 섞기 — 묶음 안에서만, 차수를 열 때 한 번 섞는다(`studentFlow.ts` 의 `readingFlowStart`). 번호 · 보기 · 묶음과 세트의
+     * 문항 순서 섞기 — 묶음 안에서만, 차수를 열 때 한 번 섞는다(`studentFlow.ts` 의 `readingFlowStart`). 보기 · 묶음과 세트의
      * 차례는 그대로다. 기본값이 있는 까닭: 이 칸이 생기기 전에 저장된 규칙에는 칸이 없다.
      */
     shuffle: z.boolean().default(false),
@@ -242,6 +242,19 @@ export const ENGLISH_READING_DEFAULT_RULES: EnglishReadingRules = {
 // 한 차수 — 상태와 채점
 // ─────────────────────────────────────────────
 
+/** 한 차수에 적는 «도중에 나감»의 수 — 넘으면 더 적지 않는다 */
+export const ENGLISH_READING_LEAVES_MAX = 100;
+
+/** 푸는 도중에 나간 것 하나 — 시각은 서버 시계다 */
+export const englishReadingLeaveSchema = z.strictObject({
+  at: z.iso.datetime(),
+  /** 돌아온 때 — 아직이면 null */
+  back: z.iso.datetime().nullable(),
+  /** exit: «나가기» 단추 · away: 그 밖(창을 닫음 · 다른 탭이나 앱 · 뒤로 가기 · 화면이 꺼짐 — 브라우저는 이 넷을 가려 주지 않는다) */
+  via: z.enum(["exit", "away"]),
+});
+export type EnglishReadingLeave = z.infer<typeof englishReadingLeaveSchema>;
+
 export const englishReadingAttemptStateSchema = z.strictObject({
   /** 이번 차수에 내는 문항 — 오답만 다시면 얼린 묶음의 일부다. 섞는 과제면 이 차례가 푸는 차례다 */
   questionIds: z.array(englishReadingQuestionIdSchema).min(1).max(300),
@@ -251,6 +264,14 @@ export const englishReadingAttemptStateSchema = z.strictObject({
   step: z.number().int().min(0).max(300),
   /** 제출 뒤 해설을 열어 봤다 — 재응시 조건 */
   reviewed: z.boolean(),
+  /**
+   * 푸는 도중에 나간 기록 — 교사에게만 보인다. 없으면 나간 적이 없는 것이다.
+   * 🔴 되돌림의 하한: 이 칸을 모르는 판(2026-12-24 보다 앞)은 이 칸이 든 차수를 읽지 못한다
+   */
+  leaves: z
+    .array(englishReadingLeaveSchema)
+    .max(ENGLISH_READING_LEAVES_MAX)
+    .optional(),
 });
 export type EnglishReadingAttemptState = z.infer<
   typeof englishReadingAttemptStateSchema

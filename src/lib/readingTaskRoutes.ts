@@ -76,6 +76,11 @@ export const READING_STUDENT_ROUTES = [
   },
   { method: "POST", path: "tasks/{id}/start", why: "새 차수 시작" },
   { method: "POST", path: "tasks/{id}/answers", why: "지금 묶음의 답 저장" },
+  {
+    method: "POST",
+    path: "tasks/{id}/presence",
+    why: "푸는 도중에 나가고 돌아온 기록",
+  },
   { method: "POST", path: "tasks/{id}/submit", why: "제출 · 채점" },
   { method: "POST", path: "tasks/{id}/review", why: "해설 확인" },
   { method: "GET", path: "weekly", why: "본인의 주간 오답(정답 없음)" },

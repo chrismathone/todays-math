@@ -180,6 +180,10 @@ const STUDENT_HANDLERS: Record<
     ok(await c.service.start(c.session, c.ids[0]!, await body(c.request))),
   "POST tasks/{id}/answers": async (c) =>
     ok(await c.service.save(c.session, c.ids[0]!, await body(c.request))),
+  "POST tasks/{id}/presence": async (c) => {
+    await c.service.presence(c.session, c.ids[0]!, await body(c.request));
+    return ok(null);
+  },
   "POST tasks/{id}/submit": async (c) => {
     const view = await c.service.submit(
       c.session,

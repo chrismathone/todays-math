@@ -1,0 +1,27 @@
+.kind {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kind[data-kind="reading"] {
+  border-color: var(--learn-control);
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+}
+.kind svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

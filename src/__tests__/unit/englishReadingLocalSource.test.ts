@@ -77,6 +77,7 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
     save: (id, input) => service.save(session, id, input),
     submit: (id, input) => service.submit(session, id, input),
     review: (id, input) => service.review(session, id, input),
+    presence: (id, input) => service.presence(session, id, input),
   };
   const local = createLocalReadingSource({
     tasks: [
@@ -273,7 +274,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     await w.both((s) => s.tasks());
   });
 
-  it("문항 순서 섞기 — 풀 때의 차례 · 결과의 종이 차례 · 다음 차수의 새 차례", async () => {
+  it("문항 순서 섞기 — 풀 때의 차례 · 결과도 그 차례 · 다음 차수의 새 차례", async () => {
     const w = await pair({ shuffle: true, retryWrongOnly: false });
     const ids = (view: Awaited<ReturnType<ReadingSource["view"]>>) =>
       view.sets.flatMap((set) =>
@@ -298,12 +299,35 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
           s.submit(w.id, { ...attemptAt(view), answers: {} }),
         ),
       );
-      expect(ids(done)).toEqual(["s1q1", "s1q2", "s1q3", "s1q4"]);
+      expect(ids(done)).toEqual(order);
       return order;
     };
     expect(await solve(1)).toEqual(["s1q1", "s1q3", "s1q4", "s1q2"]);
     await w.both((s) => s.review(w.id, { attempt: 1 }));
     expect(await solve(2)).toEqual(["s1q1", "s1q3", "s1q2", "s1q4"]);
+  });
+
+  it("나가고 돌아온 신호 — 판 번호가 그대로라 풀던 화면의 저장이 거절되지 않는다", async () => {
+    const w = await pair();
+    const view = value(await w.both((s) => s.start(w.id, { attempt: 1 })));
+    value(await w.both((s) => s.presence(w.id, { attempt: 1, event: "away" })));
+    w.at("2026-12-23T01:01:00.000Z");
+    value(await w.both((s) => s.presence(w.id, { attempt: 1, event: "back" })));
+    value(
+      await w.both((s) =>
+        s.save(w.id, {
+          ...attemptAt(view),
+          answers: { s1q1: "4" },
+          advance: true,
+        }),
+      ),
+    );
+    // 다른 차수의 신호는 버리고, 꼴이 틀린 신호 · 없는 과제는 거절한다
+    value(await w.both((s) => s.presence(w.id, { attempt: 9, event: "away" })));
+    await w.both((s) =>
+      s.presence(w.id, { attempt: 1, event: "sleep" as "away" }),
+    );
+    await w.both((s) => s.presence(uuid(777), { attempt: 1, event: "away" }));
   });
 
   it("받는 기간이 지난 미완료 차수의 표지 · 정답을 열기 전 제출의 «열어 본 묶음까지»", async () => {
