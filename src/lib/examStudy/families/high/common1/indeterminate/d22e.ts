@@ -276,12 +276,13 @@ export const hardest22: readonly HighSpec[] = [
     why: "실수 쪽 판단(ab항 때문에 차례로 묶어야 하는 두 제곱의 합이 0)과 정수 쪽 판단(곱의 꼴과 음수까지의 약수의 짝)이 이어지고, 앞에서 정한 a, b의 부호가 뒤의 자연수 조건에서 음수의 짝을 남길지 가른다. 음수의 짝을 빼거나 자연수 조건을 빼면 답이 바뀐다.",
     concepts: [1, 4],
     pre: [COMPLETE_SQ, DIVISORS],
-    prompt: `두 실수 $a$, $b$가 $@=0$을 만족시킨다. 등식 $xy+ax+by=@$을 만족시키는 자연수 $x$, $y$의 순서쌍 $(x, y)$를 모두 찾을 때, 각 순서쌍에서 구한 $x+y$의 값의 합을 구하시오.`,
+    prompt: `두 실수 $a$, $b$가 $@=0$을 만족시킨다. 등식 $xy+ax+by=@$을 만족시키는 자연수 $x$, $y$의 순서쌍 $(x, y)$를 모두 찾을 때, 각 순서쌍에서 구한 $x+2y$의 값의 합을 구하시오.`,
     args: [
       // 첫 등식의 이차 부분은 응용 객관식 · 심화상 서술형과 다르게, 둘째 등식의 곱 N=c+ab는 기본 단답 · 서술의
       // N(2~10, 14)과 서로 다르게 둔다 — xy+ax+by=c는 평행이동하면 (x+b)(y+a)=N이라 N이 같으면 같은 꼴이다.
+      // 묻는 값이 x+2y라 (x+a)(y+b)로 잘못 묶으면(x와 y가 맞바뀐다) 답이 달라진다. a=b이면 그 잘못이 드러나지 않는다.
       [1, 4, -5, -2, -25],
-      [-1, 3, -6, -3, -24],
+      [-1, 3, -6, -2, -23],
       [3, 2, -5, -3, -29],
       [2, 4, -4, -4, -27],
       [-2, 2, -6, -4, -14],
@@ -290,6 +291,7 @@ export const hardest22: readonly HighSpec[] = [
       need(p !== 0 && m >= 1 && v !== 0, "ab항이 없습니다.");
       const [A, B] = [p * v + u, v];
       need(A * B !== 0, "0인 계수가 있습니다.");
+      need(A !== B, "a=b이면 (x+a)(y+b)로 잘못 묶어도 답이 같습니다.");
       const N = c + A * B;
       need(N !== 0, "곱이 0입니다.");
       const all = pairsOf(N);
@@ -302,8 +304,17 @@ export const hardest22: readonly HighSpec[] = [
       const drop = all.filter((q) => !ok(q));
       const sols = kept.map(([U, V]) => [U - B, V - A]);
       const total = (l: readonly number[][]) =>
-        l.reduce((t, [x, y]) => t + x + y, 0);
+        l.reduce((t, [x, y]) => t + x + 2 * y, 0);
       const S = total(sols);
+      // (x+a)(y+b)=N으로 잘못 묶으면 x=U−a, y=V−b이고 범위도 U ≥ 1+a, V ≥ 1+b가 된다
+      need(
+        total(
+          all
+            .filter(([U, V]) => U >= 1 + A && V >= 1 + B)
+            .map(([U, V]) => [U - A, V - B]),
+        ) !== S,
+        "(x+a)(y+b)로 잘못 묶어도 답이 같습니다.",
+      );
       need(
         sols.length >= 2 && drop.length >= 1,
         "자연수 조건이 거르는 짝이 없습니다.",
@@ -366,7 +377,7 @@ export const hardest22: readonly HighSpec[] = [
             [B, "y"],
           ])}=(${X})(${Y})${sgn(-A * B)}$이므로 $(${X})(${Y})=${N}$이다.`,
           `$x$, $y$는 자연수이므로 $${X}\\geq ${1 + B}$, $${Y}\\geq ${1 + A}$이다. 곱이 $${N}$인 정수의 짝 $(${X}, ${Y})$는 음수까지 ${pairList(all)}이고, 이 가운데 이 범위에 드는 것은 ${pairList(kept)}이다(나머지 ${pairList(drop)}에서는 $x$나 $y$가 자연수가 아니다).`,
-          `각 짝에서 $(x, y)$는 ${pairList(sols)}이므로, 구하는 합은 $${sols.map(([x, y]) => `${x + y}`).join("+")}=${S}$이다.`,
+          `각 짝에서 $(x, y)$는 ${pairList(sols)}이고 $x+2y$의 값은 차례로 ${sols.map(([x, y]) => `$${x + 2 * y}$`).join(", ")}이므로, 구하는 합은 $${sols.map(([x, y]) => `${x + 2 * y}`).join("+")}=${S}$이다.`,
         ],
       };
     },
@@ -396,7 +407,7 @@ export const hardest22: readonly HighSpec[] = [
       let S = 0;
       for (let x = 1; x <= 300; x++)
         for (let y = 1; y <= 300; y++)
-          if (x * y + a * x + b * y === c) S += x + y;
+          if (x * y + a * x + b * y === c) S += x + 2 * y;
       return res(S, [eq("b", b)], [c + a * b]);
     },
   }),
@@ -535,7 +546,7 @@ export const hardest22: readonly HighSpec[] = [
           ],
           [
             `$k>${F}$이면 모든 실수 $y$에서 $D\\leq ${four}(${F}-k)<0$이라 실수 $x$가 없다. $k\\leq ${F}$이면 $y=${t}$일 때 $D=${four}(${F}-k)\\geq 0$이라 실수 $x$가 있다. 따라서 $M=${F}$이다.`,
-            `$k\\leq ${F}$이면 실수인 해가 있음은 보였으나 $k>${F}$이면 해가 없음을 보이지 않았다.`,
+            `$k>${F}$이면 실수인 해가 없음($k\\leq ${F}$이어야 함)과 $k\\leq ${F}$이면 실수인 해가 있음 가운데 하나만 보였으나 나머지 하나를 보이지 않았다.`,
             `앞의 다른 풀이로 고친 경우에는 좌변이 $0$ 이상이라 $${F}-k\\geq 0$이어야 하고, 거꾸로 $k\\leq ${F}$이면 $y=${t}$으로 두어 $x$를 잡을 수 있다고 해도 된다. $y$에 대하여 정리한 경우에는 $k>${F}$이면 모든 실수 $x$에서 $D'<0$이고, $k\\leq ${F}$이면 $x=${x0}$일 때 $D'\\geq 0$이라 $M=${F}$이라 해도 된다.`,
             `$D>0$이어야 한다고 보아 $k<${F}$이라 최댓값이 없다고 했다.`,
           ],

@@ -192,32 +192,42 @@ export const deeper22: readonly HighSpec[] = [
       );
       const both = ks.filter(bothInt);
       need(sumOf(both) !== S, "두 근이 정수로 읽어도 답이 같습니다.");
-      const noP = distinct(
-        divisorsOf(c)
-          .flatMap((d) => [d, -d])
-          .map((d) => p * (d + 2) + c / d)
-          .filter((k) => k >= 1),
-      );
-      const flip = distinct(
-        ds.map((d) => p * (d + 2) - M / d).filter((k) => k >= 1),
-      );
+      const noP = divisorsOf(c)
+        .flatMap((d) => [d, -d])
+        .map((d) => p * (d + 2) + c / d)
+        .filter((k) => k >= 1);
+      /** 잘못된 계산에서 나온 k를 같은 값은 한 번만 더한 합과, 두 번 나온 값이 있으면 그 말 */
+      const once = (l: readonly number[]): [number, string] => {
+        const rep = distinct(l.filter((k, i) => l.indexOf(k) !== i));
+        return [
+          sumOf(distinct(l)),
+          rep.length
+            ? ` 두 번 나온 $k=${rep.join(", ")}$${rep.length > 1 ? "는" : "은"} 한 번만 더했다.`
+            : "",
+        ];
+      };
+      const wrong = (l: readonly number[], text: string): [number, string] => {
+        const [v, note] = once(l);
+        return [v, text + note];
+      };
+      const flip = ds.map((d) => p * (d + 2) - M / d).filter((k) => k >= 1);
       const wrongs: [number, string][] = [
-        [
-          sumOf(distinct(natural.filter((r) => r.d > 0).map((r) => r.k))),
+        wrong(
+          natural.filter((r) => r.d > 0).map((r) => r.k),
           `$\\alpha-1$이 $${M}$의 양의 약수인 경우만 생각했다.`,
-        ],
-        [
-          sumOf(distinct(rows.map((r) => r.k))),
+        ),
+        wrong(
+          rows.map((r) => r.k),
           "$k$가 자연수인지 확인하지 않고 모든 경우의 $k$를 더했다.",
-        ],
-        [
-          sumOf(noP),
+        ),
+        wrong(
+          noP,
           `$${p}\\alpha^2${sgn(c)}$을 $\\alpha-1$로 나눈 나머지를 $${c}$로 보아 $\\alpha-1$을 $${c}$의 약수에서 찾았다.`,
-        ],
-        [
-          sumOf(flip),
+        ),
+        wrong(
+          flip,
           `$${p}\\alpha^2${sgn(c)}$을 $\\alpha-1$로 나눈 나머지 $${M}$의 부호를 반대로 써서 $k=${p}(\\alpha+1)+\\dfrac{${-M}}{\\alpha-1}$로 놓았다.`,
-        ],
+        ),
       ];
       // 두 근이 모두 정수인 k가 없으면 그렇게 읽은 값이 0이라 풀지 않고 버릴 수 있어 보기로 쓰지 않는다.
       if (both.length)

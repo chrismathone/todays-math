@@ -1,6 +1,8 @@
 // @vitest-environment node
 /** HC10222 부정방정식의 유형 표 · 표기 · 채점 기준 · 정답 자리 · 독립 검산을 지킨다. 문항 전수 검산은 `highItems.test.ts`가 맡는다. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { highItemAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
+import { prepareHighAdoption } from "@/lib/examStudy/adoptHigh";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { indeterminateLessons } from "@/lib/examStudy/families/high/common1/indeterminate";
 import {
@@ -8,6 +10,9 @@ import {
   onlyRealPoint,
 } from "@/lib/examStudy/families/high/common1/indeterminate/kit";
 import { highLesson } from "@/lib/examStudy/families/reasoning/high/curriculum";
+import { generate } from "@/lib/examStudy/serve";
+
+vi.mock("server-only", () => ({}));
 
 const specs = indeterminateLessons.flatMap((l) => l.specs);
 const families = highItemFamilies().filter((f) => f.high.lesson === "HC10222");
@@ -763,14 +768,16 @@ describe("HC10222 부정방정식", () => {
         return o.dup ? sum(got) : sum(new Set(got));
       };
       expect(byRoot(c)).toBe(S);
-      const rules: [RegExp, () => number][] = [
-        [/양의 약수인 경우만/, () => byRoot(c, { positive: true })],
-        [/자연수인지 확인하지 않고/, () => byRoot(c, { any: true })],
+      // 계산에서 같은 k가 두 번 나오면 «한 번만 더했다»를 적어야 한다(적힌 대로 계산해 그 값이 나오게).
+      // 그 말이 있으면 한 번만 더한 합, 없으면 두 번 나온 k가 없어야 한다.
+      const rules: [RegExp, (dup: boolean) => number][] = [
+        [/양의 약수인 경우만/, (dup) => byRoot(c, { positive: true, dup })],
+        [/자연수인지 확인하지 않고/, (dup) => byRoot(c, { any: true, dup })],
         [/두 근이 모두 정수»로 읽어/, () => sum(ks(true))],
         // 나머지를 c로 본 잘못: k=p(α+1)+c/(α−1), 곧 k(α−1)=pα²−p+c
-        [/나머지를/, () => byRoot(c - p)],
+        [/나머지를/, (dup) => byRoot(c - p, { dup })],
         // 나머지 p+c의 부호를 바꾼 잘못: k=p(α+1)−(p+c)/(α−1), 곧 k(α−1)=pα²−2p−c
-        [/부호를 반대로/, () => byRoot(-2 * p - c)],
+        [/부호를 반대로/, (dup) => byRoot(-2 * p - c, { dup })],
         [/두 번 더했다/, () => byRoot(c, { dup: true })],
       ];
       expect(item.answer).toBeDefined();
@@ -778,8 +785,12 @@ describe("HC10222 부정방정식", () => {
       for (const [w, why] of item.wrong ?? []) {
         const rule = rules.find(([re]) => re.test(why));
         expect(rule, why).toBeDefined();
-        expect(Number(w), why).toBe(rule![1]());
+        expect(Number(w), why).toBe(rule![1](false));
         expect(Number(w), why).toBeGreaterThan(0);
+        if (!/두 번 더했다|두 근이 모두/.test(why))
+          expect(/한 번만 더했다/.test(why), why).toBe(
+            rule![1](true) !== rule![1](false),
+          );
       }
     }
     for (const item of byKey("parameter-when-one-root-is-an-integer"))
@@ -1150,20 +1161,25 @@ describe("HC10222 부정방정식", () => {
       expect(zero.length).toBe(1);
       const [a, b] = zero[0];
       const c = Number(/=(-?\d+)$/.exec(second)![1]);
-      const sols = (natural: boolean) => {
+      const sols = (natural: boolean, [p, q] = [a, b]) => {
         const out: number[][] = [];
         for (let x = -300; x <= 300; x++)
           for (let y = -300; y <= 300; y++)
-            if ((!natural || (x >= 1 && y >= 1)) && x * y + a * x + b * y === c)
+            if ((!natural || (x >= 1 && y >= 1)) && x * y + p * x + q * y === c)
               out.push([x, y]);
         return out;
       };
-      const total = (l: number[][]) => l.reduce((t, [x, y]) => t + x + y, 0);
+      expect(item.content).toMatch(/x\+2y\$의 값의 합/);
+      const total = (l: number[][]) =>
+        l.reduce((t, [x, y]) => t + x + 2 * y, 0);
       const nat = sols(true);
       expect(item.answer).toBe(`$${total(nat)}$`);
       // 자연수 조건을 빼면 답이 바뀌고, x+b가 음수인 짝에서 나온 자연수인 해가 있다
       expect(total(sols(false))).not.toBe(total(nat));
       expect(nat.some(([x]) => x + b < 0)).toBe(true);
+      // (x+b)(y+a) 대신 (x+a)(y+b)로 잘못 묶으면 a와 b를 맞바꾼 등식을 푼 것이라 답이 달라야 한다
+      expect(a).not.toBe(b);
+      expect(total(sols(true, [b, a]))).not.toBe(total(nat));
     }
   });
   it("심화하: 이차식의 값이 소수인 정수 — 넓게 넣어 다시 구하고, 두 인수가 모두 음수인 경우 · −1 · 소수인지 확인이 답을 가른다", () => {
@@ -1294,4 +1310,44 @@ describe("HC10222 부정방정식", () => {
       expect(B % (2 * A)).not.toBe(0);
     }
   });
+  it("150문항이 모두 제품의 생성 길(생성 · 출력 검산 · 채택 준비 — draft-rows.ts 와 같은 길)에서 만들어진다", async () => {
+    // `f.generate` 를 직접 부르면 출력 검산(`check`)을 지나지 않는다 — 검산이 던지면 제품에서는 문항이 하나도 안 나오는데
+    // 위의 시험은 초록이었다(0bb7aa009 에서 eq 불러오기가 빠진 일). 그래서 scripts/qa/high-items/adoption/manifest.ts 의
+    // replay 와 같은 차례로 만든다: 형식마다 유형을 모아 씨앗을 돌리고, 같은 외부 ID 는 한 번만 센다.
+    const made = new Set<string>();
+    for (const [format, list] of Map.groupBy(families, (f) => f.formats[0]!)) {
+      const ids = list.map((f) => f.id);
+      const size = Math.max(
+        ...list.map((f) =>
+          f.paramDomain.kind === "finite" ? f.paramDomain.size : 0,
+        ),
+      );
+      for (let seed = 0; seed < size; seed++) {
+        const current = await generate(
+          new Request("http://localhost/high"),
+          {
+            course: "공통수학1",
+            familyIds: ids,
+            seed,
+            count: ids.length,
+            format: format as "객관식",
+            maxPerFamily: 1,
+          },
+          list,
+        );
+        expect(current.questions.length, `${format} 씨앗 ${seed}`).toBe(
+          ids.length,
+        );
+        const input = highItemAdoptionRequestSchema.parse({
+          recipe: current.recipe,
+          expectedDigest: current.digest,
+          itemIds: current.questions.map((q) => q.id),
+        });
+        for (const item of prepareHighAdoption(list, input, current))
+          made.add(item.externalId);
+      }
+    }
+    expect(families.length).toBe(30);
+    expect(made.size).toBe(150);
+  }, 120_000);
 });
