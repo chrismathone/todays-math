@@ -14,7 +14,10 @@ import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
 import { spec, type Wrong } from "../../spec";
 import {
+  alignedWithA,
+  BIS_WHY,
   P,
+  ratioText,
   bent,
   bisKey,
   dist2,
@@ -23,6 +26,7 @@ import {
   figure,
   shows,
   foot,
+  ft,
   lengthRatio,
   LEGS,
   pick,
@@ -141,6 +145,8 @@ function bad(...a: Args): string | false {
   if (!d.some((v) => Number.isInteger(v)))
     return "점 D 의 두 좌표가 모두 분수이다";
   if (d[0] === d[1]) return "D 의 두 좌표가 같다";
+  if (alignedWithA(A, d))
+    return "점 D 가 A 와 x좌표나 y좌표가 같다(재검토 3회차 2)";
   if (Math.abs(C[0] - B[0]) === m + k && Math.abs(C[1] - B[1]) === m + k)
     return "두 좌표의 차가 모두 비의 합이다(재검토 1)";
   const w = distinct(...a);
@@ -167,7 +173,7 @@ export const bisectorFoot = spec<Args>({
   more: {
     domain:
       "세 꼭짓점의 좌표는 절댓값 2 이상 10 이하의 정수, 두 변 AB, AC 의 길이의 비는 합이 9 이하인 자연수의 비",
-    when: "AB ≠ AC(같으면 D 가 BC 의 중점). 점 D 의 두 좌표가 다르고 적어도 하나는 정수이다. 변 BC 가 축에 나란하지 않다. 정답을 넣어 보기 셋 이상이 선분 BC 위(두 끝점이 만드는 직사각형 안)에 있고, 정답과 부호만 다른 보기는 쓰지 않는다.",
+    when: "AB ≠ AC(같으면 D 가 BC 의 중점). 점 D 의 두 좌표가 다르고 적어도 하나는 정수이며, D 는 A 와 x좌표도 y좌표도 다르다. 변 BC 가 축에 나란하지 않다. 정답을 넣어 보기 셋 이상이 선분 BC 위(두 끝점이 만드는 직사각형 안)에 있고, 정답과 부호만 다른 보기는 쓰지 않는다.",
     branch: "AB 가 AC 보다 짧다 / AB 가 AC 보다 길다",
     load: "좌표의 절댓값 10 이하, 비의 합 9 이하",
     each: () => {
@@ -227,9 +233,9 @@ export const bisectorFoot = spec<Args>({
       slots: [...A, ...B, ...C],
       answer: pair(d),
       steps: [
-        `삼각형의 내각의 이등분선의 성질에 의해 $${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}$이다.`,
-        `$${seg("AB")}=${ab}$, $${seg("AC")}=${ac}$이므로 $${seg("BD")}:${seg("DC")}=${last(ab)}:${last(ac)}=${m}:${k}$이고, 점 $${P("D")}$는 선분 $${seg("BC")}$를 $${m}:${k}$로 내분하는 점이다.`,
-        `점 $${P("D")}$의 $x$좌표는 $${at(B[0], C[0])}=${d[0]}$, $y$좌표는 $${at(B[1], C[1])}=${d[1]}$이다.`,
+        BIS_WHY,
+        `$${seg("AB")}=${ab}$, $${seg("AC")}=${ac}$이므로 $${seg("BD")}:${seg("DC")}=${ratioText(last(ab), last(ac), m, k)}$이고, 점 $${P("D")}$는 선분 $${seg("BC")}$를 $${m}:${k}$로 내분하는 점이다.`,
+        `점 $${P("D")}$의 $x$좌표는 $${at(B[0], C[0])}=${ft(d[0])}$, $y$좌표는 $${at(B[1], C[1])}=${ft(d[1])}$이다.`,
         `따라서 점 $${P("D")}$의 좌표는 $${xy(d[0], d[1])}$이다.`,
       ],
       wrong,

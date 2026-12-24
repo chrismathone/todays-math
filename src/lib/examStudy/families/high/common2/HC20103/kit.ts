@@ -234,6 +234,16 @@ export function rootText(n: number): string {
   if (rest === 1) return `${out}`;
   return `${out === 1 ? "" : out}\\sqrt{${rest}}`;
 }
+/**
+ * 묶음 R 의 첫 해설 줄: 각의 이등분선의 성질을 까닭과 함께(재검토 3회차 1 — 이름만 쓰지 않는다).
+ * D 에서 두 변까지의 거리가 같아 넓이의 비가 AB:AC, 높이가 같아 넓이의 비가 BD:DC.
+ */
+export const BIS_WHY = `점 $${P("D")}$는 $\\angle ${P("A")}$의 이등분선 위의 점이므로 두 변 $${seg("AB")}$, $${seg("AC")}$까지의 거리가 같고, 따라서 두 삼각형 $${P("ABD")}$, $${P("ACD")}$의 넓이의 비는 $${seg("AB")}:${seg("AC")}$이다. 또 두 삼각형은 밑변 $${seg("BD")}$, $${seg("DC")}$가 한 직선 위에 있고 꼭짓점 $${P("A")}$를 같이 가지므로 높이가 같아, 넓이의 비는 $${seg("BD")}:${seg("DC")}$이기도 하다. 곧 $${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}$이다(삼각형의 내각의 이등분선의 성질).`;
+/** `길이:길이=비` — 길이가 이미 그 비면 한 번만 적는다(재검토 3회차 3 — «2:5=2:5») */
+export const ratioText = (x: string, y: string, u: number, v: number) =>
+  x === `${u}` && y === `${v}` ? `${u}:${v}` : `${x}:${y}=${u}:${v}`;
+/** 점 D 가 꼭짓점 A 와 x좌표나 y좌표가 같은가(재검토 3회차 2 — 이등분선을 세로선 · 가로선으로 잘못 알아도 맞힌다) */
+export const alignedWithA = (A: Pt, D: Pt) => D[0] === A[0] || D[1] === A[1];
 /** 묶음 R(각의 이등분선)의 열쇠: 꼭짓점 A 를 앞에 둔 삼각형의 모양(B, C 맞바꿈 · 대칭 · 평행이동 · 배수를 지운다) */
 export const bisKey = (a: Pt, b: Pt, c: Pt) =>
   `bis:${shapeKey([a, b, c], {

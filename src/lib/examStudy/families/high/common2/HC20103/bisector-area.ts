@@ -13,7 +13,11 @@ import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
 import {
+  alignedWithA,
+  BIS_WHY,
+  foot,
   P,
+  ratioText,
   bent,
   bisKey,
   distText,
@@ -60,6 +64,8 @@ function bad(...a: Args): string | false {
   if (!roomy(A, B, C)) return "점이 축에 붙는다";
   if (!bent(A, B, C)) return "세 점이 한 직선 위에 있다";
   if (B[0] === C[0] || B[1] === C[1]) return "변 BC 가 축에 나란하다";
+  if (alignedWithA(A, foot(A, B, C)))
+    return "점 D 가 A 와 x좌표나 y좌표가 같다(재검토 3회차 2)";
   return false;
 }
 const answerOf = (m: number, k: number, ask: number) =>
@@ -85,7 +91,7 @@ export const bisectorArea = spec<Args>({
   more: {
     domain:
       "세 꼭짓점의 좌표는 절댓값 2 이상 10 이하의 정수, AB:AC 는 합이 9 이하인 자연수의 비",
-    when: "AB ≠ AC. 세 점이 한 직선 위에 있지 않다. 변 BC 가 축에 나란하지 않다.",
+    when: "AB ≠ AC. 세 점이 한 직선 위에 있지 않다. 변 BC 가 축에 나란하지 않다. 점 D 는 A 와 x좌표도 y좌표도 다르다.",
     branch: "△ABD 를 묻는다 / △ADC 를 묻는다",
     load: "좌표의 절댓값 10 이하, 비의 합 9 이하",
     each: () => {
@@ -132,8 +138,8 @@ export const bisectorArea = spec<Args>({
       slots: [...A, ...B, ...C],
       answer: answerOf(m, k, ask),
       steps: [
-        `삼각형의 내각의 이등분선의 성질에 의해 $${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}$이다.`,
-        `$${seg("AB")}=${ab}$, $${seg("AC")}=${ac}$이므로 $${seg("BD")}:${seg("DC")}=${last(ab)}:${last(ac)}=${m}:${k}$이다.`,
+        BIS_WHY,
+        `$${seg("AB")}=${ab}$, $${seg("AC")}=${ac}$이므로 $${seg("BD")}:${seg("DC")}=${ratioText(last(ab), last(ac), m, k)}$이다.`,
         `두 삼각형 $${P(NAME[ask])}$, $${P("ABC")}$는 밑변 $${part}$, $${seg("BC")}$가 한 직선 위에 있고 꼭짓점 $${P("A")}$를 같이 가지므로 높이가 같다. 따라서 넓이의 비는 밑변의 길이의 비 $${part}:${seg("BC")}=${base}:(${m}+${k})=${base}:${m + k}$이다.`,
         `구하는 넓이의 비는 $${base}:${m + k}$이다.`,
       ],
