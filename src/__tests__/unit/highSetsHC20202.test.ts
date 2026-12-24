@@ -12,11 +12,14 @@
  * 8. venn-count · count-operation-set: 정답의 셈과 오답이 서로 다름.
  * 9. bounded-but-infinite: 원소의 종류로 따로 가른 판단 · count-two-remainders · count-ordered-pairs: 하나씩 센 개수와
  *    오류대로 센 값 · sum-of-counts-by-discriminant: 근을 직접 구해 센 개수.
+ * 10. count-to-range · divisor-count-equals · two-index-powers · abs-sum-classify: 하나씩 대어 센 값이 답이고 흔한 오류는 다른 답.
  */
 import { describe, expect, it } from "vitest";
 
 import { lesson } from "@/lib/examStudy/families/high/common2/HC20202";
 import { endsB4 } from "@/lib/examStudy/families/high/common2/HC20202/count-arithmetic-range";
+import { partsH5 } from "@/lib/examStudy/families/high/common2/HC20202/count-to-range";
+import { partsH6 } from "@/lib/examStudy/families/high/common2/HC20202/divisor-count-equals";
 import {
   L,
   pickText,
@@ -461,5 +464,107 @@ describe("HC20202", () => {
       ranks.add(vs.filter((v) => v < sum).length);
     }
     expect(ranks.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("count-to-range: k 를 하나씩 늘려 센 n(A) 로 찾은 최댓값이 답이고, 흔한 오류 셋은 다른 답이다", () => {
+    const s = spec("count-to-range");
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [p, b, r, m] = a;
+      let best = -1;
+      let n = 0;
+      for (let k = 1; k <= 400; k += 1) {
+        if (k % p === 0 || k % b === r) n += 1;
+        if (n === m) best = k;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${best}$`);
+      for (const e of Object.values(partsH5(...a).errors))
+        expect(e).not.toBe(best);
+    }
+  });
+
+  it("divisor-count-equals: 약수를 직접 센 수의 개수가 답이고, 흔한 오류 셋은 다른 답이다", () => {
+    const s = spec("divisor-count-equals");
+    for (const a of usable(s) as [number, number][]) {
+      const [d, N] = a;
+      let n = 0;
+      for (let k = 1; k <= N; k += 1) {
+        let c = 0;
+        for (let x = 1; x <= k; x += 1) if (k % x === 0) c += 1;
+        if (c === d) n += 1;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${n}$`);
+      for (const e of Object.values(partsH6(...a).errors))
+        expect(e).not.toBe(n);
+    }
+  });
+
+  it("two-index-powers: 복소수를 직접 곱해 센 서로 다른 값의 개수가 답이고, 짝의 수보다 적다", () => {
+    const s = spec("two-index-powers");
+    const pw = (k: number): [number, number] =>
+      [
+        [0, 1],
+        [-1, 0],
+        [0, -1],
+        [1, 0],
+      ][(k - 1) % 4] as [number, number];
+    const mul = (
+      x: [number, number],
+      y: [number, number],
+    ): [number, number] => [
+      x[0] * y[0] - x[1] * y[1],
+      x[0] * y[1] + x[1] * y[0],
+    ];
+    const add = (
+      x: [number, number],
+      y: [number, number],
+    ): [number, number] => [x[0] + y[0], x[1] + y[1]];
+    const f: ((
+      u: [number, number],
+      v: [number, number],
+    ) => [number, number])[] = [
+      (u, v) => add(u, v),
+      (u, v) => add(u, [-v[0], -v[1]]),
+      (u, v) => add(u, [2 * v[0], 2 * v[1]]),
+      (u, v) => add(mul(u, u), v),
+      (u, v) => mul(add(u, v), add(u, v)),
+      (u, v) => add(mul(u, v), u),
+      (u, v) => add(mul(u, u), mul(v, v)),
+    ];
+    for (const a of usable(s) as [number, number][]) {
+      const [fi, range] = a;
+      const top = range === 0 ? 20 : range;
+      const seen = new Set<string>();
+      for (let m = 1; m <= top; m += 1)
+        for (let n = 1; n <= top; n += 1)
+          seen.add(String(f[fi]!(pw(m), pw(n))));
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${seen.size}$`);
+      const K = range === 0 ? 4 : range;
+      expect(seen.size).toBeLessThan(K * K);
+    }
+  });
+
+  it("abs-sum-classify: k 마다 해를 따로 구해 센 합이 답이고, 흔한 오류 셋은 서로 다르고 정답과도 다르다", () => {
+    const s = spec("abs-sum-classify");
+    for (const a of usable(s) as [number, number, number][]) {
+      const [p, d, N] = a;
+      const q = p + d;
+      let sum = 0;
+      for (let k = 1; k <= N; k += 1) {
+        // 반정수 간격으로 대어 본다 — 구간 전체가 해이면 무한집합
+        let hits = 0;
+        for (let x = 2 * (p - N); x <= 2 * (q + N); x += 1)
+          if (Math.abs(x / 2 - p) + Math.abs(x / 2 - q) === k) hits += 1;
+        if (hits <= 2) sum += hits;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${sum}$`);
+      const errs = item.steps
+        .filter((l): l is [string, string, string, string] => Array.isArray(l))
+        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+      expect(new Set([...errs, sum]).size).toBe(4);
+    }
   });
 });

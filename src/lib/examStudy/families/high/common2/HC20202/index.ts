@@ -6,10 +6,14 @@
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { absQuadraticCount } from "./abs-quadratic-count";
+import { absSumClassify } from "./abs-sum-classify";
+import { twoIndexPowers } from "./two-index-powers";
 import { boundedButInfinite } from "./bounded-but-infinite";
 import { sumsetCountLetter } from "./sumset-count-letter";
 import { countArithmeticRange } from "./count-arithmetic-range";
 import { countLetterDedup } from "./count-letter-dedup";
+import { countToRange } from "./count-to-range";
+import { divisorCountEquals } from "./divisor-count-equals";
 import { emptyLinearParam } from "./empty-linear-param";
 import { countOrderedPairs } from "./count-ordered-pairs";
 import { countTwoRemainders } from "./count-two-remainders";
@@ -41,5 +45,9 @@ export const lesson: HighLessonSpecs = {
     emptyLinearParam,
     absQuadraticCount,
     sumsetCountLetter,
+    countToRange,
+    divisorCountEquals,
+    twoIndexPowers,
+    absSumClassify,
   ] as HighSpec[],
 };
