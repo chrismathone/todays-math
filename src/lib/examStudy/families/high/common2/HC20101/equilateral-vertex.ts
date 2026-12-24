@@ -19,7 +19,12 @@ import { P, gcd, pick, wr } from "./kit";
 const KEY = "equilateral-vertex";
 /** A(x1, y1), B(x1+d, y1+e) · axis: 조건을 거는 좌표(0 x · 1 y) */
 type Args = [x1: number, y1: number, d: number, e: number, axis: number];
-const BRANCH = ["밑변이 축 위", "밑변이 축에 나란함", "밑변이 비스듬함"];
+/** 축에 나란한 밑변은 하나만 두므로(재검토 3) 비스듬한 밑변을 «어느 문자를 나타내어 대입하는가»로 가른다 */
+const BRANCH = [
+  "밑변이 축에 나란함",
+  "밑변이 비스듬함 — x 를 y 의 식으로 나타내어 대입",
+  "밑변이 비스듬함 — y 를 x 의 식으로 나타내어 대입",
+];
 /** u + v√r */
 type Surd = readonly [u: number, v: number, r: number];
 const val = ([u, v, r]: Surd) => u + v * Math.sqrt(r);
@@ -42,9 +47,10 @@ const same = (a: Surd, b: Surd) => a[0] === b[0] && (a[1] === b[1] || (a[1] === 
 const samePt = (a: readonly [Surd, Surd], b: readonly [Surd, Surd]) => same(a[0], b[0]) && same(a[1], b[1]);
 
 const branchOf = (...x: Args) => {
-  const [x1, y1, d, e] = x;
-  if (d !== 0 && e !== 0) return 2;
-  return (e === 0 && y1 === 0) || (d === 0 && x1 === 0) ? 0 : 1;
+  const [, , d, e] = x;
+  if (d === 0 || e === 0) return 0;
+  // 풀이(`make`)와 같은 읽기: 일차방정식의 x 의 계수가 ±1 이면 x 를 나타낸다
+  return Math.abs(solve(...x).lin[0]) === 1 ? 1 : 2;
 };
 
 /** 풀이: 두 꼭짓점 C₁, C₂ 와 글 */
@@ -84,29 +90,38 @@ function slips(...x: Args): { at: readonly [Surd, Surd]; why: string }[] {
   const pick2 = chosen(...x)!;
   const [R, O] = [pick2.right, pick2.other];
   const [x1, y1, d, e] = x;
+  const k = x[4];
   const out: { at: readonly [Surd, Surd]; why: string }[] = [
     { at: O, why: `두 점 가운데 조건에 맞지 않는 점 $${pt(...O)}$을 골랐다.` },
-    { at: [R[1], R[0]], why: `구한 $x$, $y$의 값을 바꾸어 적었다.` },
   ];
+  const swap = { at: [R[1], R[0]] as const, why: `구한 $x$, $y$의 값을 바꾸어 적었다.` };
   if (d !== 0 && e !== 0) {
-    const [a, b] = s.lin;
-    // 엇갈린 짝: 고른 점의 한 좌표와 다른 점의 다른 좌표
-    out.push({ at: [R[0], O[1]], why: `두 근에서 얻은 $x$, $y$의 값을 엇갈려 짝지었다.` });
-    // 일차식에서 부호를 잘못 옮김: 풀린 문자의 값을 −(그 문자의 바른 값 − 상수) 로
+    const [a, b, c] = s.lin;
+    // 엇갈린 짝: 두 점의 x좌표 · y좌표를 엇갈려 짝지은 점 가운데 조건을 거는 좌표가 양수인 것(재검토 13 — 조건만으로 지워지는 보기는 하나)
+    const cross = ([[R[0], O[1]], [O[0], R[1]]] as const).find((p) => val(p[k]!) > 0);
+    if (cross)
+      out.push({ at: cross, why: `두 근에서 얻은 $x$, $y$의 값을 엇갈려 짝지었다.` });
+    out.push(swap);
+    // 한 좌표를 바르게 구한 뒤 일차방정식에 대입하고 이항할 때 부호를 바꾸지 않음(재검토 2)
     const solvedX = Math.abs(a) === 1; // x 를 일차식으로 나타냈다
-    const [mx, my] = [s.mx, s.my];
-    // x = (c − b y)/a 를 x = (c + b y)/a 로: x − mx' 의 무리 부분 부호와 유리 부분이 바뀐다 — 바른 값에서 계산
+    const times = (k0: number, v: Surd) =>
+      `${k0 < 0 ? "-" : "+"}${Math.abs(k0) === 1 ? "" : Math.abs(k0)}(${sv(v)})`;
+    const lead = (c0: number, rest: string) => (c0 === 0 ? rest.replace(/^\+/, "") : `${c0}${rest}`);
     if (solvedX) {
       const y = R[1];
-      const xx: Surd = [(s.lin[2] + b * y[0]) / a, (b * y[1]) / a, 3];
-      out.push({ at: [xx, y], why: `$${linText(...s.lin)}$에서 $x$를 나타낼 때 $y$의 항의 부호를 바꾸지 않고 옮겼다.` });
+      const xx: Surd = [(c + b * y[0]) / a, (b * y[1]) / a, 3];
+      out.push({
+        at: [xx, y],
+        why: `$y=${sv(y)}$를 구한 뒤 $${linText(...s.lin)}$에 대입하고 $${b === 1 ? "y" : b === -1 ? "-y" : `${b}y`}$의 값을 이항할 때 부호를 바꾸지 않아 $x=${lead(c, times(b, y))}=${sv(xx)}$를 얻었다.`,
+      });
     } else {
       const xv = R[0];
-      const yy: Surd = [(s.lin[2] + a * xv[0]) / b, (a * xv[1]) / b, 3];
-      out.push({ at: [xv, yy], why: `$${linText(...s.lin)}$에서 $y$를 나타낼 때 $x$의 항의 부호를 바꾸지 않고 옮겼다.` });
+      const yy: Surd = [(c + a * xv[0]) / b, (a * xv[1]) / b, 3];
+      out.push({
+        at: [xv, yy],
+        why: `$x=${sv(xv)}$를 구한 뒤 $${linText(...s.lin)}$에 대입하고 $${a === 1 ? "x" : `${a}x`}$의 값을 이항할 때 부호를 바꾸지 않아 $${b === 1 ? "y" : "-y"}=${lead(c, times(a, xv))}$에서 $y=${sv(yy)}$를 얻었다.`,
+      });
     }
-    void mx;
-    void my;
   } else {
     // 축에 나란함: 남는 좌표 t 에 대하여 (t − t1)² = N − (밑변의 반)² — 빼지 않음 / 더함
     const half = (d || e) / 2;
@@ -118,11 +133,45 @@ function slips(...x: Args): { at: readonly [Surd, Surd]; why: string }[] {
     const add: Surd = [t1, sign * Math.abs(half), 5];
     const mk = (t: Surd): readonly [Surd, Surd] => (tIdx === 1 ? [fix, t] : [t, fix]);
     const tv = tIdx === 1 ? "y" : "x";
-    out.push({ at: mk(noSub), why: `$${vsq(tv, t1)}=${s.N}$으로 놓아 $${half * half}$을 빼지 않았다.` });
-    out.push({ at: mk(add), why: `$${half * half}$을 빼지 않고 더하여 $${vsq(tv, t1)}=${s.N + half * half}$로 놓았다.` });
+    const fv = tIdx === 1 ? "x" : "y";
+    const h = Math.abs(half);
+    // 점 A 의 좌표의 부호를 잘못 넣음: (t + t1)² 로 써서 t = −t1 ± h√3 — 그 가운데 조건을 거는 좌표가 양수인 것
+    if (t1 !== 0) {
+      const flip = ([[-t1, h, 3], [-t1, -h, 3]] as Surd[]).find((t) => val(t) > 0);
+      if (flip)
+        out.push({
+          at: mk(flip),
+          why: `$${vsq(tv, t1)}$를 $${vsq(tv, -t1)}$로 잘못 써서 $${tv}=${sv([-t1, h, 3])}$ 또는 $${tv}=${sv([-t1, -h, 3])}$을 얻고 $${tv}$좌표가 양수인 것을 골랐다.`,
+        });
+    }
+    out.push({
+      at: mk(noSub),
+      why: `점 $${P("C")}$와 점 $${P("A")}$의 $${fv}$좌표의 차의 제곱 $${half * half}$을 빼지 않고 $${vsq(tv, t1)}=${s.N}$으로 놓았다.`,
+    });
+    out.push({
+      at: mk(add),
+      why: `점 $${P("C")}$와 점 $${P("A")}$의 $${fv}$좌표의 차의 제곱 $${half * half}$을 빼지 않고 더하여 $${vsq(tv, t1)}=${s.N + half * half}$로 놓았다.`,
+    });
+    out.push(swap);
   }
   return out;
 }
+/** 정답과 좌표마다 부호만 다른 점인가(유리 부분 · 무리 부분의 부호를 바꾼 것) */
+const signTwin = (a: readonly [Surd, Surd], R: readonly [Surd, Surd]) =>
+  !samePt(a, R) &&
+  a.every((q, i) => {
+    const r = R[i]!;
+    return Math.abs(q[0]) === Math.abs(r[0]) && Math.abs(q[1]) === Math.abs(r[1]) && (q[1] === 0 || q[2] === r[2]);
+  });
+/** 보기 넷의 꼴: 조건만으로 지워지는 것의 수 · 정답과 부호만 다른 것의 수 */
+const shape = (...x: Args) => {
+  const R = chosen(...x)!.right;
+  const four = distinct(...x).slice(0, 4);
+  return {
+    gone: four.filter((w) => val(w.at[x[4]]!) <= 0).length,
+    twins: four.filter((w) => signTwin(w.at, R)).length,
+  };
+};
 const distinct = (...x: Args) => {
   const R = chosen(...x)!.right;
   const seen: (readonly [Surd, Surd])[] = [R];
@@ -132,10 +181,15 @@ const distinct = (...x: Args) => {
     return true;
   });
 };
+/**
+ * 같은 수(재검토 3): 평행이동 · 배수 · 뒤집기 · x↔y 맞바꿈 · 90° 회전을 지우면 밑변의 두 좌표의 차의 비가 남는다.
+ * 축에 나란한 것(0:1)은 하나, 45° 인 것(1:1)도 하나.
+ */
 const keyOf = (...x: Args) => {
   const [, , d, e] = x;
-  const [p, q] = [Math.abs(d), Math.abs(e)].sort((u, v) => u - v);
-  return `eqtri:${p}:${q}:${branchOf(...x) === 0 ? "on" : "off"}`;
+  const g = gcd(Math.abs(d), Math.abs(e)) || 1;
+  const [p, q] = [Math.abs(d) / g, Math.abs(e) / g].sort((u, v) => u - v);
+  return `eqtri:${p}:${q}`;
 };
 
 export const equilateralVertex = spec<Args>({
@@ -154,13 +208,14 @@ export const equilateralVertex = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "A 의 좌표는 -4 ~ 4 의 정수, 밑변의 두 좌표의 차는 0 · ±2 · ±4 · ±6",
+    domain: "A 의 좌표는 -4 ~ 4 의 정수, 밑변의 두 좌표의 차는 0 · ±2 · ±4 · ±6 · ±8 · ±10",
     when: "두 점 C 의 조건을 거는 좌표의 부호가 서로 다르다. 비스듬한 밑변은 일차방정식의 한 계수가 ±1 이다(대입이 분수 없이 된다). 서로 다른 오답 넷.",
     branch: BRANCH.join(" / "),
     load: "꼭짓점의 좌표의 절댓값 9 이하",
     each: () => {
       const out: Args[] = [];
-      const D = [-6, -4, -2, 0, 2, 4, 6];
+      // 비가 서로 다른 밑변을 넉넉히(재검토 3 — 1:4 · 1:5 를 들인다)
+      const D = [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10];
       for (let x1 = -4; x1 <= 4; x1++)
         for (let y1 = -4; y1 <= 4; y1++)
           for (const d of D)
@@ -179,13 +234,16 @@ export const equilateralVertex = spec<Args>({
         (!chosen(...x) && "조건으로 두 점이 갈리지 않는다") ||
         (s.C.some((p) => p.some((q) => Math.abs(val(q)) > 9)) && "꼭짓점이 멀다") ||
         (distinct(...x).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+        (shape(...x).gone > 1 && "조건만으로 지워지는 보기가 둘 이상이다") ||
+        (shape(...x).twins === 1 && "정답과 부호만 다른 보기가 하나뿐이다") ||
         // 조건의 좌표가 0 인 점이 밑변의 끝이면 «양수» 판단이 A, B 에 기댄다 — 거르지 않는다
         false
       );
     },
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],
-    count: 10,
+    // 비가 서로 다른 밑변(0:1 · 1:1 · 1:2 · 1:3 · 1:4 · 1:5)만 — 일차방정식의 한 계수가 1 이려면 비가 1:n 이다(재검토 3 — 채우지 않는다)
+    count: 6,
     audit: (...x) => {
       // 다른 길: 고른 점에서 A, B 까지의 거리의 제곱이 AB² 와 같은가(수치)
       const s = solve(...x);

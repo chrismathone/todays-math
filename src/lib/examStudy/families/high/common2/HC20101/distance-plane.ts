@@ -30,7 +30,8 @@ const FIXED: readonly Args[] = [
   [3, 5, 5, 2, 0, 1],
   [3, 6, -3, -1, 0, 4],
   [3, 4, -3, 5, 1, 2],
-  [1, -2, 4, 2, 0, 3],
+  // 재검토 8: A(1, -2), B(4, 2) 는 두 좌표 모두 합을 써도 5 가 나와 바꿨다(발문에 답 5 가 없는 점으로)
+  [-6, -1, -2, 2, 0, 3],
   [6, -4, -2, 5, 0, 5],
 ];
 /** 약분한 좌표의 차의 쌍 — 거리를 주거나 묻는 유형의 같은 수 열쇠 */
@@ -85,7 +86,7 @@ function slips(ax: number, ay: number, bx: number, by: number, sq = 1) {
     });
   out.push({
     sq: bx * bx + by * by,
-    why: `두 점 사이의 거리 대신 점 $${P("B")}$와 원점 사이의 거리 $\\sqrt{${bx}^2+${wr(by)}^2}$를 구했다.`,
+    why: `두 점 사이의 거리 대신 점 $${P("B")}$와 원점 사이의 거리 $\\sqrt{${wr(bx)}^2+${wr(by)}^2}$를 구했다.`,
     again: (0 - bx) ** 2 + (0 - by) ** 2,
   });
   return out;
@@ -131,6 +132,8 @@ export const distancePlane = spec<Args>({
     test: (ax, ay, bx, by, sq, at) =>
       (ax === bx && ay === by && "두 점이 같다") ||
       ((Math.abs(bx - ax) > 9 || Math.abs(by - ay) > 9) && "두 점이 멀다") ||
+      ((ax + bx) ** 2 + (ay + by) ** 2 === (bx - ax) ** 2 + (by - ay) ** 2 &&
+        "두 좌표 모두 차 대신 합을 써도 정답이 나온다") ||
       (distinct(ax, ay, bx, by, sq, at).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
       (spot(ax, ay, bx, by, sq, at) !== at && "정답 번호가 정한 자리에 서지 않는다"),
     twin: (ax, ay, bx, by) => segKey(bx - ax, by - ay),

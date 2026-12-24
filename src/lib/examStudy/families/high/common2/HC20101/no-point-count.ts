@@ -41,6 +41,23 @@ function slips(...x: Args) {
   const out: { v: number; why: string }[] = [];
   if (isSquare(M))
     out.push({ v: below(M) + 2, why: `$k^2\\le ${M}$로 보아 경계 $k=\\pm${Math.sqrt(M)}$까지 셌다.` });
+  // 재검토 14 — 정답이 ① · ⑤ 에도 서도록 큰 쪽의 실수(제곱근의 어림 · 제곱근을 구하지 않음)를 더한다
+  if (!isSquare(M))
+    out.push({
+      v: 2 * (f + 1) + 1,
+      why: `$\\sqrt{${M}}$을 $${f + 1}$로 올려 어림하여 $k=\\pm${f + 1}$까지 셌다.`,
+    });
+  if (2 * M - 1 <= 15)
+    out.push({ v: 2 * M - 1, why: `$k^2<${M}$에서 제곱근을 구하지 않고 $|k|<${M}$인 정수를 셌다.` });
+  {
+    // 좌변의 PA² 를 우변으로 옮길 때 상수항 a² 의 부호를 바꾸지 않음 — 상수항이 Q + 2a²
+    const M4 = M + 2 * a * a;
+    if (below(M4) <= 17)
+      out.push({
+        v: below(M4),
+        why: `$\\overline{${P("PA")}}^2$의 상수항 $${a * a}$을 옮길 때 부호를 바꾸지 않아 상수항을 $${Q + 2 * a * a}-k^2$으로 놓고 $k^2<${M4}$를 얻었다.`,
+      });
+  }
   out.push({ v: f + 1, why: `$k\\ge 0$인 정수만 셌다.` });
   out.push({ v: f, why: `양의 정수 $k$만 셌다.` });
   const M2 = Q - 4 * S * S;
@@ -59,6 +76,14 @@ const distinct = (...x: Args) => {
   const { n } = partsOf(...x);
   const seen = new Set<number>([n]);
   return slips(...x).filter((w) => w.v > 0 && !seen.has(w.v) && !!seen.add(w.v));
+};
+/** `aim` 이 세울 정답 번호의 자리(0 ~ 4) */
+const place = (...x: Args) => {
+  const { n } = partsOf(...x);
+  const v = distinct(...x).map((w) => w.v);
+  const lo = v.filter((u) => u < n).length;
+  const hi = v.length - lo;
+  return Math.max(4 - hi, Math.min(x[5] - 1, lo));
 };
 const branchOf = (...x: Args) => {
   const { M } = partsOf(...x);
@@ -100,16 +125,27 @@ export const noPointCount = spec<Args>({
         for (const b of R)
           for (const p of R)
             for (const c of R)
-              for (const q of R) if (b < c || (b === c && p < q)) out.push([a, b, p, c, q, 1 + ((a + 2 * b + 3 * p + 5 * c + 7 * q + 40) % 5)]);
-      return pick(out, KEY, 9000);
+              for (const q of R)
+                if (b < c || (b === c && p < q))
+                  // 재검토 14: 정답 번호가 ④ 에 몰렸다 — 한 조건을 다섯 자리로 다 내고, 그 자리에 설 수 있는 것만 test 가 남긴다
+                  // (고르는 쪽이 덜 쓰인 번호를 먼저 고른다). 같은 조건은 열쇠가 같아 하나만 뽑힌다.
+                  for (let at = 1; at <= 5; at++) out.push([a, b, p, c, q, at]);
+      const list = pick(out, KEY, 30000);
+      // 정답이 ① · ⑤ 에 서는 후보는 드물다 — 앞으로 세운다
+      const ends = (x: Args) => (x[5] === 1 || x[5] === 5) && place(...x) === x[5] - 1;
+      return [...list.filter(ends), ...list.filter((x) => !ends(x))];
     },
     test: (...x) => {
+      const [a, b, , c] = x;
       const { S, M, n } = partsOf(...x);
       return (
+        // 재검토 10: A 와 x좌표가 같은 점이 있으면 그 항이 지워져 다른 점의 x좌표가 답에 쓰이지 않는다
+        ((a === b || a === c) && "A 와 x좌표가 같은 점이 있다") ||
         ((M < 2 || M > 40) && "M 이 맞지 않다") ||
         (S === 0 && "t 의 일차항이 없다") ||
         ((n < 3 || n > 13) && "개수가 맞지 않다") ||
-        (distinct(...x).length < 4 && "서로 다른 오답이 넷이 안 된다")
+        (distinct(...x).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+        (place(...x) !== x[5] - 1 && "정답 번호가 정한 자리에 서지 않는다")
       );
     },
     twin: (...x) => keyOf(...x),

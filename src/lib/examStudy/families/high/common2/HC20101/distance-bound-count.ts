@@ -97,6 +97,28 @@ function slips(...a: Args) {
         why: `$${t}^2${strict ? "<" : "\\le"} ${R2}$에서 제곱근을 구하지 않고 $|${t}|${strict ? "<" : "\\le"} ${R2}$인 정수를 세었다.`,
         again: 2 * (strict ? R2 - 1 : R2) + 1,
       });
+    // 재검토 14 — 정답이 ① · ⑤ 에도 서도록 큰 쪽 · 작은 쪽의 실수를 하나씩 더한다
+    out.push({
+      v: cnt(K + e2, strict),
+      why: `$(${c}-${wr(o)})^2=${e2}$을 이항할 때 부호를 바꾸지 않아 $${t}^2${strict ? "<" : "\\le"} ${K}+${e2}=${K + e2}$로 세었다.`,
+      again: 2 * lim(K + e2, strict) + 1,
+    });
+    {
+      // 거리의 제곱이 아니라 거리에서 좌표의 차를 빼어 |t| ≤ √K − |c − o| 로 봄
+      const gap = Math.sqrt(K) - Math.abs(c - o);
+      const exact = Math.abs(gap - Math.round(gap)) < 1e-12;
+      const lim0 = strict && exact ? Math.round(gap) - 1 : Math.floor(gap + (exact ? 1e-12 : 0));
+      if (gap > 0)
+        out.push({
+          v: 2 * lim0 + 1,
+          why: `거리의 제곱 대신 거리에서 좌표의 차 $${Math.abs(c - o)}$를 빼어 $|${t}|${strict ? "<" : "\\le"} ${rt(K)}-${Math.abs(c - o)}$인 정수를 세었다.`,
+          again: (() => {
+            let k = 0;
+            for (let s = -30; s <= 30; s++) if (strict ? Math.abs(s) < gap - 1e-12 : Math.abs(s) <= gap + 1e-12) k++;
+            return k;
+          })(),
+        });
+    }
     out.push({
       v: m + 1,
       why: `$${t}\\ge 0$인 쪽만 세어 음수인 $${t}$를 빠뜨렸다.`,
@@ -137,6 +159,14 @@ function slips(...a: Args) {
 const distinct = (...a: Args) => {
   const seen = new Set<number>([countOf(...a)]);
   return slips(...a).filter((s) => s.v > 0 && !seen.has(s.v) && !!seen.add(s.v));
+};
+/** `aim` 이 세울 정답 번호의 자리(0 ~ 4 — 정답보다 작은 보기의 수) */
+const place = (...a: Args) => {
+  const n = countOf(...a);
+  const v = distinct(...a).map((s) => s.v);
+  const lo = v.filter((x) => x < n).length;
+  const hi = v.length - lo;
+  return Math.max(4 - hi, Math.min(seat([...a]), lo));
 };
 const branchOf = (...a: Args) => {
   const [, c, , o, mode, K] = a;
@@ -195,7 +225,10 @@ export const distanceBoundCount = spec<Args>({
                   if (r1 < r2 - 2) out.push([side, c, m, o, 2, K, r1 + e2]);
               }
             }
-      return pick(out, KEY, 6000);
+      // 정답이 ① · ⑤ 에 서는 후보는 드물어 고르는 창에 들지 않았다 — 앞으로 세운다(재검토 14)
+      const ends = (a: Args) => [0, 4].includes(seat([...a])) && place(...a) === seat([...a]);
+      const list = pick(out, KEY, 6000);
+      return [...list.filter(ends), ...list.filter((a) => !ends(a))];
     },
     test: (...a) => {
       const [, c, m, o, mode, K, L] = a;
@@ -210,7 +243,9 @@ export const distanceBoundCount = spec<Args>({
         ((mode < 2 ? cnt(K, mode === 1) : cnt(K, false) - cnt(L, false)) === n &&
           "한 좌표의 차의 제곱을 빼지 않아도 개수가 같다") ||
         (mode === 2 && cnt(K - e2, false) - cnt(L - e2, true) === n && "안쪽 경계를 반대로 보아도 개수가 같다") ||
-        (distinct(...a).length < 4 && "서로 다른 오답이 넷이 안 된다")
+        (distinct(...a).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+        // 재검토 14: 정답 번호가 ③ 에 몰렸다 — 조건마다 정한 자리(`seat`)에 정답이 서는 것만(작은 오답 · 큰 오답이 그만큼 있는 것)
+        (place(...a) !== seat([...a]) && "정답 번호가 정한 자리에 서지 않는다")
       );
     },
     twin: (...a) => keyOf(...a),

@@ -5,20 +5,21 @@
  * ② 그 값을 한 식에 넣으면 (남은 좌표 − c)² = r² − (…)² 이고, 점이 하나뿐이려면 이 값이 0 이어야 한다 — 이차방정식의 중근
  * (판별식 0)과 같은 판단 → 두 경우 ±r. ③ k 가 양수이므로 k²=0 인 경우를 버린다.
  * 묻는 것은 모든 양수 k 의 곱이다(합은 2·max(AB, r) 로 한 경우를 빠뜨려도 드러나지 않는 수가 있다).
- * 갈래: r < AB / r > AB / r = AB(한 경우가 k=0 이라 버림).
+ * 갈래: r < AB / r > AB. r = AB 는 걷었다(재검토 6 — 한 경우가 k=0 이라 버려져 다른 한 경우만 풀어도 정답).
  * 원 · 두 원의 위치 관계(뒤 차시)를 쓰지 않는다.
  *
- * 같은 수: 평행이동 · 90° 회전 · 대칭은 쌍둥이 → 열쇠는 (AB, r).
+ * 같은 수: 평행이동 · 90° 회전 · 대칭 · 배수는 쌍둥이 → 열쇠는 약분한 (AB, r).
  */
 import { int, need, res } from "../../check";
 import { sgn } from "../../mp";
 import { spec } from "../../spec";
-import { P, pick } from "./kit";
+import { P, gcd, pick } from "./kit";
 
 const KEY = "unique-point-constant";
 /** A(a, c) · B 는 A 에서 축을 따라 d 만큼(form 0: x 방향, 1: y 방향) · r = PA */
 type Args = [form: number, a: number, c: number, d: number, r: number];
-const BRANCH = ["PA 가 AB 보다 짧다", "PA 가 AB 보다 길다", "PA 와 AB 가 같다(한 경우를 버림)"];
+/** PA 와 AB 가 같은 갈래는 걷었다(재검토 6 — 한 경우만 풀어도 정답) */
+const BRANCH = ["PA 가 AB 보다 짧다", "PA 가 AB 보다 길다"];
 
 function partsOf(...x: Args) {
   const [, , , d, r] = x;
@@ -29,7 +30,11 @@ function partsOf(...x: Args) {
   return { m, k2, ks, product };
 }
 const branchOf = (...x: Args) => (x[4] < x[3] ? 0 : x[4] > x[3] ? 1 : 2);
-const keyOf = (...x: Args) => `uk:${x[3]}:${x[4]}`;
+/** 같은 수(재검토 5): 평행이동 · 뒤집기 · x↔y 에 배수까지 지운 AB : PA */
+const keyOf = (...x: Args) => {
+  const g = gcd(x[3], x[4]) || 1;
+  return `uk:${x[3] / g}:${x[4] / g}`;
+};
 
 export const uniquePointConstant = spec<Args>({
   key: KEY,
@@ -56,8 +61,10 @@ export const uniquePointConstant = spec<Args>({
       return pick(out, KEY, 9000);
     },
     test: (...x) => {
-      const [, a, c, d] = x;
+      const [, a, c, d, r] = x;
       return (
+        // 재검토 6: AB=PA 이면 k=0 이 버려져 한 경우만 풀어도 정답이다(발문은 «모든 양수 k 의 곱»)
+        (d === r && "PA 와 AB 가 같아 한 경우만 남는다") ||
         ((a === 0 || c === 0 || a + d === 0) && "식에 0 의 제곱이나 0 에서 뺌이 나온다") ||
         (Math.abs(a + d) > 7 && "B 가 멀다") ||
         false
@@ -98,7 +105,7 @@ export const uniquePointConstant = spec<Args>({
     const eqB = form === 0 ? `${sq("x", b)}+${sq("y", c)}=k^2` : `${sq("x", c)}+${sq("y", b)}=k^2`;
     const frac = `\\dfrac{${s.m}-k^2}{${2 * d}}`;
     const [k2a, k2b] = s.k2 as [number, number];
-    const kept = s.ks.map((k) => `k=${k}`).join(", ");
+    const kept = s.ks.map((k) => `k=${k}`).join("$ 또는 $");
     const steps = [
       `점 $${P("P")}$의 좌표를 $(x, y)$라 하면 $\\overline{${P("PA")}}^2=${r * r}$, $\\overline{${P("PB")}}^2=k^2$이므로 $${eqA}$, $${eqB}$이다.`,
       `두 식을 빼면 $${sq(u, a)}-${sq(u, b)}=${r * r}-k^2$이고, 좌변을 정리하면 $${2 * d}(${u}${sgn(-a)})-${d * d}=${r * r}-k^2$이므로 $${u}${sgn(-a)}=${frac}$이다.`,

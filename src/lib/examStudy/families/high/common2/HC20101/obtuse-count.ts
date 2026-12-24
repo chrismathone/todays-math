@@ -19,7 +19,15 @@ const KEY = "obtuse-count";
 /** side 0: A(a, k) — B(b, p), C(c, q) · side 1: A(k, a) — B(p, b), C(q, c) */
 type Args = [side: number, k: number, b: number, p: number, c: number, q: number];
 const R = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
-const BRANCH = ["일직선인 정수가 범위 안에 있다", "일직선인 정수가 없고 경계가 정수", "일직선인 정수가 없고 경계가 무리수"];
+/**
+ * 재검토 11: 일직선 확인이 답을 가르는 문항이 절반을 넘게 — 그 갈래를 경계로 둘로 나누고 «없음»은 하나로 둔다
+ * (갈래를 고르게 뽑으므로 열 문항 가운데 여섯 이상이 일직선인 정수를 뺀다).
+ */
+const BRANCH = [
+  "일직선인 정수가 범위 안에 있다 · 경계가 정수",
+  "일직선인 정수가 범위 안에 있다 · 경계가 무리수",
+  "일직선인 정수가 범위 안에 없다",
+];
 
 /** (a−b)(a−c) + (k−p)(k−q) < 0 ⇔ a² − (b+c)a + (bc + P) < 0 — 두 배 한 것이 AB²+AC²−BC² */
 const coef = (...x: Args) => {
@@ -46,8 +54,8 @@ const countOf = (...x: Args) => {
 };
 const branchOf = (...x: Args) => {
   const a0 = lineA(...x);
-  if (a0 !== undefined && inside(...x).includes(a0)) return 0;
-  return isSquare(coef(...x).D) ? 1 : 2;
+  if (a0 !== undefined && inside(...x).includes(a0)) return isSquare(coef(...x).D) ? 0 : 1;
+  return 2;
 };
 const keyOf = (...x: Args) => {
   const [, k, b, p, c, q] = x;
@@ -168,6 +176,13 @@ export const obtuseCount = spec<Args>({
       const A0 = side === 0 ? [a0, k] : [k, a0];
       const [B0, C0] = side === 0 ? [[b, p], [c, q]] : [[p, b], [q, c]];
       const d = (X: number[], Y: number[]) => (X[0]! - Y[0]!) ** 2 + (X[1]! - Y[1]!) ** 2;
+      // 재검토 13(해설 16): 일직선인 값을 까닭과 함께 — 선분 BC 위에서 고정된 좌표가 k 인 점은 하나뿐이고 닮음으로 a 가 정해진다
+      const [axis, other] = side === 0 ? ["y", "x"] : ["x", "y"];
+      const [u, v] = [Math.abs(k - p), Math.abs(q - k)];
+      const g0 = gcd(u, v) || 1;
+      steps.push(
+        `세 점이 한 직선 위에 있으면서 이 부등식을 만족하는 것은 점 $${P("A")}$가 선분 $${P("BC")}$ 위에 있을 때뿐이다. 두 점 $${P("B")}$, $${P("C")}$의 $${axis}$좌표가 $${k}$의 양쪽에 있으므로 선분 $${P("BC")}$ 위에서 $${axis}$좌표가 $${k}$인 점은 하나뿐이다. 점 $${P("A")}$와 두 점 $${P("B")}$, $${P("C")}$의 $${axis}$좌표의 차가 $${u}$, $${v}$이므로 닮음에서 $${other}$좌표의 차도 $${u / g0}:${v / g0}$이고 $a=${a0}$이다.`,
+      );
       steps.push(
         `그런데 $a=${a0}$이면 점 $${P("A")}${pt(a0, k)}$에서 $\\overline{${P("AB")}}=${rt(d(A0, B0))}$, $\\overline{${P("AC")}}=${rt(d(A0, C0))}$, $\\overline{${P("BC")}}=${rt(bc)}$이고 $\\overline{${P("AB")}}+\\overline{${P("AC")}}=\\overline{${P("BC")}}$이므로 세 점이 한 직선 위에 있어 삼각형이 되지 않는다.`,
         `따라서 정수 $a$의 개수는 $${all.length}-1=${n}$이다.`,

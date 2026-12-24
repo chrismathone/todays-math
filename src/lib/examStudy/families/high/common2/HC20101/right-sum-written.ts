@@ -71,9 +71,10 @@ export const rightSumWritten = spec<Args>({
       const aB = p2 + ((q1 - q2) * q2) / (p1 - p2);
       if (aA !== c.aA || aB !== c.aB) return "다른 길로 구한 값이 다르다";
       // 오류 칸대로 계산한 합이 정답과 달라야 한다
+      // 재검토 16: 같은 값은 한 번만 더한다 — 빗변을 잘못 잡으면 그 경우의 값이 다른 경우의 값과 같아져 빠진다
       const wrongs = [
-        c.sum - c.aA + c.aB,
-        c.sum - c.aB + c.aA,
+        c.sum - c.aA,
+        c.sum - c.aB,
         c.nC === 2 ? c.aA + c.aB : c.aA + c.aB + c.s,
       ];
       const hit = wrongs.findIndex((w) => w === c.sum);
@@ -89,10 +90,10 @@ export const rightSumWritten = spec<Args>({
     const dText = `$D=${wr(-c.s)}^2-4\\times ${wr(c.t)}=${c.disc}$`;
     const third =
       c.nC === 2
-        ? `${dText}이고 $D>0$이므로 서로 다른 두 실근을 갖고, 두 근의 합은 $${c.s}$이다.`
+        ? `${dText.slice(0, -1)}>0$이므로 서로 다른 두 실근을 갖고, 두 근의 합은 $${c.s}$이다.`
         : c.nC === 1
           ? `${dText}이므로 중근 $a=${c.s / 2}$를 갖는다.`
-          : `${dText}이고 $D<0$이므로 실근이 없다.`;
+          : `${dText.slice(0, -1)}<0$이므로 실근이 없다.`;
     const cError =
       c.nC === 2
         ? `판별식의 부호를 잘못 보아 실근이 없다고 하고, 이 경우의 값을 더하지 않아 합을 $${c.aA + c.aB}$로 얻었다.`
@@ -111,7 +112,7 @@ export const rightSumWritten = spec<Args>({
           `(i) $\\angle ${P("A")}=90^{\\circ}$일 때 $\\overline{${P("AB")}}^2+\\overline{${P("AC")}}^2=\\overline{${P("BC")}}^2$에서 $${c.kA}a=${c.mA}$, 곧 $a=${c.aA}$이다.`,
           "$\\angle \\mathrm{A}=90^{\\circ}$인 경우의 식을 세웠으나 $a$의 값을 구하지 못했다.",
           "$\\overline{\\mathrm{BC}}^2-\\overline{\\mathrm{AC}}^2=\\overline{\\mathrm{AB}}^2$처럼 옮긴 꼴로 세워도 같은 값을 얻는다.",
-          `빗변을 $\\overline{${P("AC")}}$로 잡아 $\\overline{${P("AB")}}^2+\\overline{${P("BC")}}^2=\\overline{${P("AC")}}^2$을 세워 $a=${c.aB}$를 얻고, 합을 $${c.sum - c.aA + c.aB}$로 얻었다.`,
+          `빗변을 $\\overline{${P("AC")}}$로 잡아 $\\overline{${P("AB")}}^2+\\overline{${P("BC")}}^2=\\overline{${P("AC")}}^2$을 세워 (ii)와 같은 $a=${c.aB}$를 얻고, 같은 값은 한 번만 더해 합을 $${c.sum - c.aA}$로 얻었다.`,
           [],
           { evidence: "$\\angle \\mathrm{A}=90^{\\circ}$인 경우의 $a$의 값" },
         ],
@@ -119,14 +120,14 @@ export const rightSumWritten = spec<Args>({
           `(ii) $\\angle ${P("B")}=90^{\\circ}$일 때 $\\overline{${P("BA")}}^2+\\overline{${P("BC")}}^2=\\overline{${P("AC")}}^2$에서 $${c.kB}a=${c.mB}$, 곧 $a=${c.aB}$이다.`,
           "$\\angle \\mathrm{B}=90^{\\circ}$인 경우의 식을 세웠으나 $a$의 값을 구하지 못했다.",
           "$\\overline{\\mathrm{AC}}^2-\\overline{\\mathrm{BC}}^2=\\overline{\\mathrm{AB}}^2$처럼 옮긴 꼴로 세워도 같은 값을 얻는다.",
-          `빗변을 $\\overline{${P("BC")}}$로 잡아 $\\overline{${P("AB")}}^2+\\overline{${P("AC")}}^2=\\overline{${P("BC")}}^2$을 세워 $a=${c.aA}$를 얻고, 합을 $${c.sum - c.aB + c.aA}$로 얻었다.`,
+          `빗변을 $\\overline{${P("BC")}}$로 잡아 $\\overline{${P("AB")}}^2+\\overline{${P("AC")}}^2=\\overline{${P("BC")}}^2$을 세워 (i)과 같은 $a=${c.aA}$를 얻고, 같은 값은 한 번만 더해 합을 $${c.sum - c.aB}$로 얻었다.`,
           [],
           { evidence: "$\\angle \\mathrm{B}=90^{\\circ}$인 경우의 $a$의 값" },
         ],
         [
-          `(iii) $\\angle ${P("C")}=90^{\\circ}$일 때 $\\overline{${P("CA")}}^2+\\overline{${P("CB")}}^2=\\overline{${P("AB")}}^2$을 정리하면 $${quad}$이고, ${third}`,
+          `(iii) $\\angle ${P("C")}=90^{\\circ}$일 때 $\\overline{${P("CA")}}^2+\\overline{${P("CB")}}^2=\\overline{${P("AB")}}^2$을 정리하면 $${quad}$이다. ${third}`,
           "이차방정식을 세웠으나 판별식으로 실근의 개수를 가리지 못했다.",
-          "근의 공식으로 두 근을 직접 구해 실근인지 보아도 된다.",
+          "근의 공식이나 인수분해로 두 근을 직접 구해 실근인지 보아도 된다.",
           cError,
           [],
           { evidence: "$\\angle \\mathrm{C}=90^{\\circ}$인 경우의 이차방정식의 판별식" },

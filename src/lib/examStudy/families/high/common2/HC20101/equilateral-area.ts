@@ -1,12 +1,13 @@
 /**
- * 1-20 정삼각형의 넓이(꼭짓점 둘이 주어짐) (심화하 · 객관식 · 그림 없음). 설계 §1 #20.
+ * 1-20 정삼각형의 넓이(꼭짓점 둘이 주어짐) (응용 · 객관식 · 그림 없음). 설계 §1 #20.
+ * 재검토 14: 거리 공식 한 번과 넓이 공식 한 번으로 끝나고 꼭짓점이 두 곳인 것이 답을 가르지 않아 심화하에서 응용으로 내렸다.
  *
  * 판단 둘: ① 세 번째 꼭짓점을 구하지 않아도 정삼각형의 한 변은 두 점 사이의 거리이다 — 세 번째 꼭짓점이 두 경우여도 넓이는
  * 같다. ② 한 변이 a 인 정삼각형의 넓이 √3/4·a² 에 거리의 제곱을 넣는다(근호를 풀지 않고 AB² 를 그대로).
- * 갈래: 밑변이 축 위 · 축에 나란함 · 비스듬함. 넓이를 묻는다(둘레는 1-1 의 거리를 세 배 한 것이라 묻지 않는다).
+ * 갈래: 밑변이 축에 나란함 · 비스듬함(좌표의 부호가 같음 / 다른 좌표가 있음). 넓이를 묻는다(둘레는 1-1 의 거리를 세 배 한
+ * 것이라 묻지 않는다).
  *
- * 같은 수: 넓이는 AB² 로만 정해진다 → 열쇠는 (AB², 밑변이 축 위인가 · 축에 나란한가). 1-11(정삼각형의 꼭짓점)의 열쇠와는
- * 묻는 것이 달라 함께 쓰지 않는다.
+ * 같은 수: 열쇠는 밑변의 두 좌표의 차의 비(`keyOf`). 1-11(정삼각형의 꼭짓점)의 열쇠와는 묻는 것이 달라 함께 쓰지 않는다.
  * 보기(흔한 오류): 넓이를 √3/2·a² · a²/2(높이를 a 로) · √3/4·a(제곱을 빠뜨림) · √3/4·AB²에서 AB² 대신 두 차의 합의 제곱.
  */
 import { int, need, res } from "../../check";
@@ -17,7 +18,12 @@ import { P, gcd, pick, rootParts, rt, wr } from "./kit";
 const KEY = "equilateral-area";
 /** A(x1, y1), B(x2, y2) */
 type Args = [x1: number, y1: number, x2: number, y2: number];
-const BRANCH = ["밑변이 축 위", "밑변이 축에 나란함", "밑변이 비스듬함"];
+/** 축에 나란한 밑변은 하나만 두므로(재검토 4) 비스듬한 밑변을 좌표의 부호로 가른다(음수를 빼는 자리) */
+const BRANCH = [
+  "밑변이 축에 나란함",
+  "밑변이 비스듬함 — 두 점의 좌표의 부호가 같음",
+  "밑변이 비스듬함 — 부호가 다른 좌표가 있음",
+];
 const R = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
 
 /** p/q·√r 의 글 — r 은 제곱 인수가 없게, 분수는 약분 */
@@ -34,8 +40,8 @@ function frac(p: number, q: number, r: number) {
 const fv = (p: number, q: number, r: number) => (p / q) * Math.sqrt(r);
 const branchOf = (...x: Args) => {
   const [x1, y1, x2, y2] = x;
-  if (x1 !== x2 && y1 !== y2) return 2;
-  return (y1 === y2 && y1 === 0) || (x1 === x2 && x1 === 0) ? 0 : 1;
+  if (x1 === x2 || y1 === y2) return 0;
+  return x1 * x2 < 0 || y1 * y2 < 0 ? 2 : 1;
 };
 function slips(...x: Args) {
   const [x1, y1, x2, y2] = x;
@@ -62,15 +68,22 @@ function slips(...x: Args) {
     });
   return out;
 }
+/**
+ * 같은 수(재검토 3 · 4): 평행이동 · 배수 · 뒤집기 · x↔y 맞바꿈을 지우면 밑변의 두 좌표의 차의 비가 남는다.
+ * 축에 나란한 밑변(0:1)은 하나.
+ */
 const keyOf = (...x: Args) => {
   const [x1, y1, x2, y2] = x;
-  return `eqarea:${(x2 - x1) ** 2 + (y2 - y1) ** 2}:${branchOf(...x)}`;
+  const [u, v] = [Math.abs(x2 - x1), Math.abs(y2 - y1)];
+  const g = gcd(u, v) || 1;
+  const [p, q] = [u / g, v / g].sort((a, b) => a - b);
+  return `eqarea:${p}:${q}`;
 };
 
 export const equilateralArea = spec<Args>({
   key: KEY,
   format: "객관식",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "꼭짓점 둘이 주어진 정삼각형의 넓이",
   ability: "calculation",
   plan: "정삼각형의 한 변의 길이는 두 점 사이의 거리이므로 AB² 를 구하고, 넓이 √3/4·a² 에 a²=AB² 를 넣는다.",
@@ -99,8 +112,11 @@ export const equilateralArea = spec<Args>({
         (new Set(vals).size !== vals.length && "보기의 값이 겹친다") ||
         // 밑변이 축 위인데 다른 끝이 원점이면 «0에서 뺌»이 나온다
         ((x1 === 0 && y1 === 0) || (x2 === 0 && y2 === 0) ? "끝점이 원점" : false) ||
-        (branchOf(...x) === 1 && (x1 === 0 || y1 === 0 || x2 === 0 || y2 === 0) && "축에 나란한데 끝점이 축 위") ||
-        (branchOf(...x) === 2 && [x1, y1, x2, y2].includes(0) && "비스듬한데 끝점이 축 위") ||
+        (branchOf(...x) === 0 &&
+          !((y1 === y2 && y1 === 0) || (x1 === x2 && x1 === 0)) &&
+          [x1, y1, x2, y2].includes(0) &&
+          "축에 나란한데 끝점이 축 위") ||
+        (branchOf(...x) !== 0 && [x1, y1, x2, y2].includes(0) && "비스듬한데 끝점이 축 위") ||
         (x2 < x1 && "두 점의 차례")
       );
     },

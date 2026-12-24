@@ -47,6 +47,13 @@ export function kindOf(ps: readonly Pt[]) {
   return s[2]! < t ? 0 : s[2]! === t ? 1 : 2;
 }
 export const KIND = ["세 각이 모두 예각", "직각삼각형", "둔각삼각형"];
+/** 9a1a7d465 의 1-11 서술 가운데 고치지 않는 넷(79 · 80 · 82 · 83)의 삼각형 열쇠 — 이 유형을 다시 고를 때 피한다 */
+const KEPT_WRITTEN = new Set([
+  "otri:0,0;-1,-2;-4,-3",
+  "otri:0,0;-1,-1;-2,-3",
+  "otri:0,0;-2,-4;-5,-7",
+  "otri:0,0;-2,-4;-7,-7",
+]);
 /** ax+by=c 의 글(공약수로 나눈 꼴) */
 export function eqText(a: number, b: number, c: number) {
   // 공약수로 나누고 첫 계수를 양수로 둔다.
@@ -76,7 +83,8 @@ function slips(...a: Tri) {
   const ps = ptsOf(...a);
   const c = centerOf(ps)!;
   const [X, Y] = c;
-  const out: { v: Pt; why: string; again: Pt }[] = [];
+  /** `on` 0 이면 PA=PB 만, 1 이면 PA=PC 만 만족하는 점 */
+  const out: { v: Pt; why: string; again: Pt; on?: number }[] = [];
   const [l1, l2] = [reduced(lineOf(ps[0]!, ps[1]!)), reduced(lineOf(ps[0]!, ps[2]!))];
   const e = [eqText(...l1), eqText(...l2)];
   // 한 문자의 값을 바르게 구한 뒤 다른 일차방정식에 대입하고, 이항할 때 부호를 바꾸지 않음
@@ -100,16 +108,39 @@ function slips(...a: Tri) {
       });
     }
   });
-  // 한 식의 상수항: 이차항을 지우고 상수항을 우변으로 옮길 때 부호를 바꾸지 않음
-  [l1, l2].forEach((l, i) => {
-    const bad = [l[0], l[1], -l[2]] as const;
-    const q = meet(i === 0 ? bad : l1, i === 0 ? l2 : bad);
-    if (q)
-      out.push({
-        v: q,
-        why: `$${i === 0 ? `\\overline{${P("PA")}}^2=\\overline{${P("PB")}}^2` : `\\overline{${P("PA")}}^2=\\overline{${P("PC")}}^2`}$를 정리할 때 상수항을 옮기며 부호를 바꾸지 않아 $${eqText(...bad)}$로 놓고, $${e[1 - i]}$와 연립하여 $${xy(q[0], q[1])}$을 얻었다.`,
-        again: meet(i === 0 ? l2 : bad, i === 0 ? bad : l1) ?? q,
-      });
+  // 한 식만 잘못 세우고 다른 식은 바르게 세워 연립함 — 그 점은 바르게 세운 등식 하나만 만족한다(재검토 12).
+  // 잘못: 상수항을 옮기며 부호를 바꾸지 않음 / 우변의 x항 · y항을 좌변으로 옮기며 부호를 바꾸지 않음
+  [l1, l2].forEach((_, i) => {
+    const q0 = ps[i + 1]!;
+    const a0 = ps[0]!;
+    // 옮기는 항의 계수와 견주려면 나누기 전의 식으로
+    const l = lineOf(a0, q0);
+    const name =
+      i === 0
+        ? `\\overline{${P("PA")}}^2=\\overline{${P("PB")}}^2`
+        : `\\overline{${P("PA")}}^2=\\overline{${P("PC")}}^2`;
+    const bads: { bad: readonly [number, number, number]; how: string }[] = [
+      { bad: [l[0], l[1], -l[2]], how: "정리할 때 상수항을 옮기며 부호를 바꾸지 않아" },
+      {
+        bad: [-2 * a0[0] - 2 * q0[0], l[1], l[2]],
+        how: `전개한 뒤 우변의 $${co(-2 * q0[0], "x")}$를 좌변으로 옮길 때 부호를 바꾸지 않아`,
+      },
+      {
+        bad: [l[0], -2 * a0[1] - 2 * q0[1], l[2]],
+        how: `전개한 뒤 우변의 $${co(-2 * q0[1], "y")}$를 좌변으로 옮길 때 부호를 바꾸지 않아`,
+      },
+    ];
+    for (const { bad, how } of bads) {
+      if (!bad[0] && !bad[1]) continue;
+      const q = meet(i === 0 ? bad : l1, i === 0 ? l2 : bad);
+      if (q)
+        out.push({
+          v: q,
+          why: `$${name}$를 ${how} $${eqText(...bad)}$로 놓고, $${e[1 - i]}$와 연립하여 $${xy(q[0], q[1])}$을 얻었다.`,
+          again: meet(i === 0 ? l2 : bad, i === 0 ? bad : l1) ?? q,
+          on: 1 - i,
+        });
+    }
   });
   // 두 일차식의 x, y 의 계수에서 2 를 빠뜨림(몇 문항에만)
   if (halfGate(...a)) {
@@ -140,11 +171,27 @@ function distinct(...a: Tri) {
   const c = centerOf(ptsOf(...a))!;
   // 정답과 부호만 다른 보기는 쓰지 않는다(보기 규칙 나).
   const seen = new Set<string>([`${c[0]},${c[1]}`, `${-c[0]},${-c[1]}`]);
-  return slips(...a).filter((s) => {
+  const all = slips(...a).filter((s) => {
     const t = `${s.v[0]},${s.v[1]}`;
     return isInt(s.v) && !seen.has(t) && !!seen.add(t);
   });
+  // 보기 넷: 등식마다 그 등식만 만족하는 점 하나씩(재검토 12) → 정답과 한 좌표를 같이 쓰는 점 → 나머지
+  // 두 상수항 실수의 점은 늘 서로 부호만 다르다(일차식이 상수항에 선형) — 둘째 점은 첫째와 부호만 다르지 않은 것으로
+  const first = all.find((s) => s.on === 0);
+  const second = all.find(
+    (s) => s.on === 1 && !(first && s.v[0] === -first.v[0] && s.v[1] === -first.v[1]),
+  );
+  const head = [first, second].filter((s): s is (typeof all)[number] => !!s);
+  const share = all.filter((s) => !head.includes(s) && (s.v[0] === c[0] || s.v[1] === c[1]));
+  const lead = [...head, ...share];
+  return [...lead, ...all.filter((s) => !lead.includes(s))];
 }
+/** 보기 넷 가운데 등식 하나만 만족하는 점이 등식마다 있는가 */
+const onlyEach = (...a: Tri) => {
+  const four = distinct(...a).slice(0, 4);
+  const [p, q] = four;
+  return !!p && !!q && p.on === 0 && q.on === 1 && !(p.v[0] === -q.v[0] && p.v[1] === -q.v[1]);
+};
 /** 삼각형 후보(격자점 · 이름표가 붙지 않음 · 점 P 가 0 이 아닌 정수 좌표) */
 export function triangles(salt: string, slanted = false): Tri[] {
   const out: Tri[] = [];
@@ -228,8 +275,12 @@ export const equidistantThree = spec<Tri>({
         ((Math.abs(c[0]) > 9 || Math.abs(c[1]) > 9) && "구하는 점이 멀다") ||
         ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > SIDE2) && "변이 길다") ||
         (distinct(...a).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
-        (sharing(...a) < 3 && "정답과 한 좌표를 같이 쓰는 보기가 셋이 안 된다") ||
-        (flat >= 1 && "축에 나란한 변이 있다(한 좌표가 바로 나온다)")
+        (!onlyEach(...a) && "등식마다 그 등식만 만족하는 보기가 없다") ||
+        // 보기 넷 가운데 둘은 등식 하나만 만족하는 점이라, 한 좌표를 같이 쓰는 보기는 둘 남는다(재검토 12)
+        (sharing(...a) < 2 && "정답과 한 좌표를 같이 쓰는 보기가 둘이 안 된다") ||
+        (flat >= 1 && "축에 나란한 변이 있다(한 좌표가 바로 나온다)") ||
+        // 재검토 뒤 이 유형만 다시 골랐으므로, 고치지 않는 서술형(1-11 서술)이 이미 쓰는 삼각형은 피한다
+        (KEPT_WRITTEN.has("o" + triKey(ps)) && "서술형이 이미 쓰는 삼각형이다")
       );
     },
     // 같은 수는 같은 점을 묻는 서술형(1-11 서술)과만 함께 센다 — 둘레 · 모양은 변의 길이를 묻는 다른 판단이라

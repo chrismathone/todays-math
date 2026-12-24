@@ -14,7 +14,7 @@ import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
 import { shapeOf } from "./triangle-shape";
-import { P, clear, d2, drawnOf, figure, pick, triKey, wr } from "./kit";
+import { P, clear, d2, drawnOf, figure, numbersOk, pick, triKey, wr } from "./kit";
 
 const KEY = "triangle-shape-written";
 type Args = [ax: number, ay: number, bx: number, by: number, cx: number, cy: number];
@@ -106,7 +106,19 @@ export const triangleShapeWritten = spec<Args>({
     },
     test: (...a) => {
       const ps = ptsOf(...a);
-      return !sumSlip(ps) && "좌표의 합으로 구해도 모양이 같다";
+      if (!sumSlip(ps)) return "좌표의 합으로 구해도 모양이 같다";
+      // 재검토 8: 세 변 모두를 합으로 구한 답안도 정답과 같은 모양이 되면 안 된다(91)
+      const { right, apex } = shapeOf(ps);
+      const all = [0, 1, 2].map((i) => {
+        const [u, v] = [ps[(i + 1) % 3]!, ps[(i + 2) % 3]!];
+        return (u[0] + v[0]) ** 2 + (u[1] + v[1]) ** 2;
+      });
+      const got = shapeOfSq(all);
+      if (got.right === right && got.apex === apex) return "세 변을 모두 좌표의 합으로 구해도 모양이 같다";
+      // 재검토 17: 축의 수가 제 점의 좌표로 읽혀야 한다(81 · 91 · 93)
+      if (!numbersOk({ dots: ps.map((at, i) => ({ at, name: NAMES[i]! })), polygons: [ps] }))
+        return "축의 수가 다른 점선이나 축에 붙는다";
+      return false;
     },
     twin: (...a) => triKey(ptsOf(...a)),
     same: (...a) => [triKey(ptsOf(...a))],
@@ -153,7 +165,14 @@ export const triangleShapeWritten = spec<Args>({
       }
     } else {
       same = `세 변의 길이의 제곱 $${s[2]}$, $${s[0]}$, $${s[1]}$이 모두 다르므로 길이가 같은 두 변은 없다.`;
-      sameSlip = `길이가 같은 두 변이 없으므로 피타고라스 정리의 역을 보지 않고 ${answerOf(undefined, undefined)}이라 했다.`;
+      // 재검토 15: 서로 다른 두 제곱을 같다고 본 오류 — 가장 가까운 두 제곱
+      const [i, j] = [
+        [0, 1],
+        [1, 2],
+        [0, 2],
+      ].reduce((m, t) => (Math.abs(s[t[0]!]! - s[t[1]!]!) < Math.abs(s[m[0]!]! - s[m[1]!]!) ? t : m)) as [number, number];
+      const [ni, nj] = [opposite(i), opposite(j)];
+      sameSlip = `서로 다른 두 제곱 $\\overline{${P(ni)}}^2=${s[i]}$, $\\overline{${P(nj)}}^2=${s[j]}$을 같다고 보아 $\\overline{${P(ni)}}=\\overline{${P(nj)}}$인 이등변삼각형이라 했다.`;
     }
     // 셋째 줄: 피타고라스 정리의 역
     const big = [0, 1, 2].reduce((m, i) => (s[i]! > s[m]! ? i : m), 0);
@@ -164,11 +183,9 @@ export const triangleShapeWritten = spec<Args>({
       pyth = `$\\overline{${P(u!)}}^2+\\overline{${P(v!)}}^2=${s[(right + 1) % 3]! + s[(right + 2) % 3]!}=\\overline{${P(opposite(right))}}^2$이므로 피타고라스 정리의 역에 의하여 $\\angle ${P(NAMES[right]!)}=90^{\\circ}$이다.`;
       if (apex !== undefined)
         pythSlip = `길이가 같은 두 변만 보고 피타고라스 정리의 역을 보지 않아 ${answerOf(undefined, apex)}이라 했다.`;
-      else {
-        const k = [0, 1, 2].find((i) => i !== right)!;
-        const [p, q] = legs(k);
-        pythSlip = `가장 긴 변이 아닌 $\\overline{${P(opposite(k))}}$를 두 변 $\\overline{${P(p!)}}$, $\\overline{${P(q!)}}$와 견주어 $${s[(k + 1) % 3]! + s[(k + 2) % 3]!}\\ne ${s[k]}$이므로 직각삼각형이 아니라 하고 ${answerOf(undefined, undefined)}이라 했다.`;
-      }
+      // 재검토 15: 기준 2 의 판단(같은 두 변 없음)은 바르고 빠진 것은 이 기준이다 — 흔한 오류를 여기로 옮겼다
+      else
+        pythSlip = `길이가 같은 두 변이 없으므로 피타고라스 정리의 역을 보지 않고 ${answerOf(undefined, undefined)}이라 했다.`;
     } else {
       pyth = `가장 긴 변의 길이의 제곱은 $${s[big]}$이고 나머지 두 변의 길이의 제곱의 합은 $${s[(big + 1) % 3]! + s[(big + 2) % 3]!}$이므로 직각삼각형이 아니다.`;
       pythSlip = `피타고라스 정리의 역을 보지 않고 같은 두 변의 끼인각을 직각으로 여겨 ${answerOf(apex, apex)}이라 했다.`;
@@ -190,7 +207,9 @@ export const triangleShapeWritten = spec<Args>({
         ],
         [
           same,
-          "세 제곱 가운데 두 쌍만 견주었다.",
+          apex !== undefined
+            ? "같은 두 제곱을 찾았으나 어느 두 변의 길이가 같은지 밝히지 못했다."
+            : "세 제곱 가운데 두 쌍만 견주었다.",
           "세 변의 길이를 근호로 나타내어 견주어도 된다.",
           sameSlip,
           [0],

@@ -25,7 +25,7 @@ import {
   triangles,
   type Tri,
 } from "./equidistant-three";
-import { P, d2, drawnOf, figure, triKey, xy } from "./kit";
+import { P, d2, drawnOf, figure, numbersOk, triKey, xy } from "./kit";
 
 const KEY = "equidistant-three-written";
 const gcdOf = (s: number, t: number): number => (t ? gcdOf(t, s % t) : Math.abs(s));
@@ -77,6 +77,11 @@ export const equidistantThreeWritten = spec<Tri>({
         (c[0] === c[1] && "두 좌표가 같다") ||
         ((Math.abs(c[0]) > 9 || Math.abs(c[1]) > 9) && "구하는 점이 멀다") ||
         ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > SIDE2) && "변이 길다") ||
+        // 선분 AB 의 중점이 답이면(∠C 가 직각) 묶음에 더하는 판단을 빼도 답이 같다
+        (ps[0]![0] + ps[1]![0] === 2 * c[0] && ps[0]![1] + ps[1]![1] === 2 * c[1] && "선분 AB 의 중점이 답이다") ||
+        // 재검토 17: 축의 수가 제 점의 좌표로 읽혀야 한다(81)
+        (!numbersOk({ dots: ps.map((at, i) => ({ at, name: "ABC"[i]! })), polygons: [ps] }) &&
+          "축의 수가 다른 점선이나 축에 붙는다") ||
         ((!isInt(s.p1) || !isInt(s.p2)) && "흔한 오류의 점이 정수가 아니다") ||
         ((xy(...s.p1) === xy(...c) || xy(...s.p2) === xy(...c)) && "흔한 오류가 정답과 같다")
       );

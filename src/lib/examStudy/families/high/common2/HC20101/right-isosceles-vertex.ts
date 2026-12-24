@@ -59,10 +59,16 @@ function chosen(...x: Args) {
   if (u * v >= 0) return undefined;
   return u > 0 ? s.C[0]! : s.C[1]!;
 }
+const sameXY = (...x: Args) => {
+  const c0 = chosen(...x);
+  return !!c0 && c0[0] === c0[1];
+};
 const branchOf = (...x: Args) => (x[4] === 0 ? 0 : x[0] === x[2] || x[1] === x[3] ? 2 : 1);
 const keyOf = (...x: Args) => {
   const s = partsOf(...x);
-  const [u, v] = [Math.abs(s.d), Math.abs(s.e)].sort((a, b) => a - b);
+  // 재검토 5: 배수 · 부호까지 지운다(두 좌표의 차의 비)
+  const g = gcd(Math.abs(s.d), Math.abs(s.e)) || 1;
+  const [u, v] = [Math.abs(s.d) / g, Math.abs(s.e) / g].sort((a, b) => a - b);
   return `riso:${x[4]}:${u}:${v}`;
 };
 const angle = (k: number) => (k === 0 ? `\\angle ${P("A")}=90^{\\circ}` : `\\angle ${P("C")}=90^{\\circ}`);
@@ -111,6 +117,8 @@ export const rightIsoscelesVertex = spec<Args>({
         (kind === 0 && s.N < 5 && "변이 짧다") ||
         // 축에 나란한 일차식의 고정된 값이 A 의 좌표와 같으면 «0의 제곱»이 나온다
         (s.axisLine && s.C[0]![1 - s.fi] === s.A[1 - s.fi] && "고정된 좌표가 A 의 좌표와 같다") ||
+        // 재검토 5: 답의 두 좌표가 같으면 구한 x, y 를 뒤바꿔 적어도 정답이다
+        (sameXY(...x) && "답의 두 좌표가 같다") ||
         false
       );
     },
