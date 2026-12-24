@@ -29,7 +29,7 @@ function wrongM5(n: number, k: number): Wrong[] {
   const p = partsM5(n, k);
   const list: Wrong[] = [
     [2 ** p.b, "조건을 만족시키는 집합을 바르게 셌으나 공집합을 빼지 않았다."],
-    [3 ** p.pairs.length * 2 ** (p.self ? 1 : 0) - 1, "짝의 작은 쪽이 들어 있을 때만 큰 쪽을 넣어야 한다고 보아, 큰 쪽만 넣는 경우도 셌다."],
+    [3 ** p.pairs.length * 2 ** (p.self ? 1 : 0) - 1, "작은 쪽이 들어 있으면 큰 쪽도 넣어야 한다고만 보아, 큰 쪽만 넣는 경우도 셌다."],
     [2 ** (2 * p.pairs.length + (p.self ? 1 : 0)) - 1, "짝으로 묶지 않고 짝이 있는 원소를 하나씩 넣거나 넣지 않았다."],
     ...(p.banned.length ? [[2 ** (p.b + p.banned.length) - 1, `$${k}-x$가 $U$에 없는 원소도 마음대로 넣거나 넣지 않았다.`] as Wrong] : []),
     ...(p.self ? [[2 ** (p.b - 1) - 1, `$${p.self}$는 짝이 없다고 보아 넣지 않았다.`] as Wrong] : []),
@@ -76,11 +76,12 @@ export const closureSubsetsCount = spec<A>({
     count: 10,
     twin: (n, k) => {
       const p = partsM5(n, k);
-      return `${p.b}:${p.self ? 1 : 0}:${p.banned.length}`;
+      // 넣을 수 없는 원소를 빼면 남은 집합은 평행이동으로 같다 — 그 수만 다른 것은 같은 문항
+      return `${p.pairs.length}:${p.self ? 1 : 0}`;
     },
     same: (n, k) => {
       const p = partsM5(n, k);
-      return [`C:half:${p.b}:${p.self ? 1 : 0}:${p.banned.length}`];
+      return [`C:half:${p.pairs.length}:${p.self ? 1 : 0}`];
     },
     // 묶음 C 의 바탕(짝이 함께 움직인다)만 — 넣을 수 없는 원소도 덩어리로 본 수
     drop: (n, k) => {

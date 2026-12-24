@@ -9,40 +9,46 @@ import { int, need, res } from "../../check";
 import { spec } from "../../spec";
 import { listMath, rosterTex, sum, sumTex } from "./sets";
 
-/** [원소(«1,3,4,6» 꼴), 조건(0 없음 · 1 p 를 가짐 · 2 q 를 갖지 않음), p 또는 q] */
-type A = [string, number, number];
+/**
+ * [원소(«1,3,4,6» 꼴), 조건(0 없음 · 1 p 를 가짐 · 2 p 를 갖지 않음 · 3 p 를 갖고 q 를 갖지 않음), p, q]
+ * 조건이 없는 꼴(0)은 (원소의 합)×2^(n−1) 한 번이라 심화하에 맞지 않아 내지 않는다(검토 지적) — 계산 함수만 남긴다.
+ */
+type A = [string, number, number, number];
 const els = (s: string) => s.split(",").map(Number);
-export function totalH2(s: string, c: number, p: number) {
+export function totalH2(s: string, c: number, p: number, q = 0) {
   const xs = els(s);
   const n = xs.length;
   if (c === 0) return sum(xs) * 2 ** (n - 1);
   if (c === 1) return p * 2 ** (n - 1) + (sum(xs) - p) * 2 ** (n - 2);
+  if (c === 3) return p * 2 ** (n - 2) + (sum(xs) - p - q) * 2 ** (n - 3);
   return (sum(xs) - p) * 2 ** (n - 2);
 }
 /** 모든 원소를 같은 횟수로 센 값 */
-const evenH2 = (s: string, c: number) => {
+const evenH2 = (s: string, c: number, q = 0) => {
   const xs = els(s);
   const n = xs.length;
-  return c === 0 ? sum(xs) * 2 ** n : c === 1 ? sum(xs) * 2 ** (n - 2) : sum(xs) * 2 ** (n - 2);
+  return c === 0 ? sum(xs) * 2 ** n : c === 3 ? (sum(xs) - q) * 2 ** (n - 3) : sum(xs) * 2 ** (n - 2);
 };
 const PLAN: readonly A[] = [
-  ["1,2,3", 0, 0],
-  ["1,3,5,7", 1, 3],
-  ["2,4,5,8", 2, 5],
-  ["1,2,4,7,9", 0, 0],
-  ["2,3,6", 1, 6],
-  ["1,4,6,7,9", 2, 4],
-  ["3,5,8,9", 0, 0],
-  ["1,2,5,6,8", 1, 8],
-  ["2,3,7", 2, 3],
-  ["1,2,3,4,5,6", 1, 2],
-  ["1,3,4,5,8,9", 2, 9],
-  ["4,5,7,9,10,12", 0, 0],
+  ["1,2,4", 3, 2, 4],
+  ["1,3,5,7", 1, 3, 0],
+  ["2,4,5,8", 2, 5, 0],
+  ["1,2,4,7,9", 3, 4, 9],
+  ["2,3,6", 1, 6, 0],
+  ["1,4,6,7,9", 2, 4, 0],
+  ["3,5,8,9", 3, 8, 3],
+  ["1,2,5,6,8", 1, 8, 0],
+  ["2,3,7", 2, 3, 0],
+  ["1,2,3,4,5,6", 1, 2, 0],
+  ["1,3,4,5,8,9", 2, 9, 0],
+  ["4,5,7,9,10,12", 3, 5, 10],
 ];
+const EMPTY = " (단, 공집합의 원소의 합은 $0$으로 한다.)";
 const ASK = [
   "부분집합",
   "부분집합 가운데 $@$를 원소로 갖는 집합",
   "부분집합 가운데 $@$를 원소로 갖지 않는 집합",
+  "부분집합 가운데 $@$를 원소로 갖고 $@$를 원소로 갖지 않는 집합",
 ];
 
 export const sumOfSubsetSums = spec<A>({
@@ -56,8 +62,10 @@ export const sumOfSubsetSums = spec<A>({
   concepts: [6, 7],
   pre: [],
   bundle: "S1",
+  // 공집합이 드는 꼴(0 · 2)에는 공집합의 원소의 합을 정해 둔다
   prompt: ASK.map(
-    (a) => `집합 $A=\\{@\\}$의 ${a}을 모두 구하여 각 집합의 원소의 합을 모두 더한 값을 구하시오.`,
+    (a, c) =>
+      `집합 $A=\\{@\\}$의 ${a}을 모두 구하여 각 집합의 원소의 합을 모두 더한 값을 구하시오.${c === 0 || c === 2 ? EMPTY : ""}`,
   ),
   args: [],
   more: {
@@ -66,29 +74,37 @@ export const sumOfSubsetSums = spec<A>({
     branch: "조건 없음 / 한 원소를 가짐 / 한 원소를 갖지 않음",
     load: "부분집합 64 개 이하",
     each: () => PLAN,
-    test: (s, c, p) => {
+    test: (s, c, p, q) => {
       if (c && !els(s).includes(p)) return "조건의 원소가 없음";
-      return evenH2(s, c) === totalH2(s, c, p) && "같은 횟수로 세어도 같음";
+      if (c === 3 && (!els(s).includes(q) || p === q)) return "조건의 원소가 없음";
+      return evenH2(s, c, q) === totalH2(s, c, p, q) && "같은 횟수로 세어도 같음";
     },
     count: 10,
     twin: (s, c) => `${els(s).length}:${c}`,
     same: (s, c) => [`sumsub:${els(s).length}:${c}`],
     // 묶음 S1 의 바탕(고정 원소를 덜고 남은 원소로)만 — 원소마다의 기여를 보지 않고 «합 × 부분집합의 개수»
-    drop: (s, c) => evenH2(s, c),
+    drop: (s, c, _p, q) => evenH2(s, c, q),
   },
-  make(s, c, p) {
+  make(s, c, p, q) {
     const xs = els(s);
     const n = xs.length;
-    const total = totalH2(s, c, p);
+    const total = totalH2(s, c, p, q);
     const rest = xs.filter((x) => x !== p);
+    const rest2 = rest.filter((x) => x !== q);
     const S = sum(xs);
     return {
-      branch: ["조건 없음", "한 원소를 가짐", "한 원소를 갖지 않음"][c],
+      branch: ["조건 없음", "한 원소를 가짐", "한 원소를 갖지 않음", "한 원소를 갖고 한 원소를 갖지 않음"][c],
       form: c,
-      slots: c ? [xs.join(", "), p] : [xs.join(", ")],
+      slots: c === 3 ? [xs.join(", "), p, q] : c ? [xs.join(", "), p] : [xs.join(", ")],
       answer: `$${total}$`,
       steps:
-        c === 0
+        c === 3
+          ? [
+              `$${p}$를 원소로 갖고 $${q}$를 원소로 갖지 않는 부분집합은 나머지 $${n - 2}$개의 원소를 넣거나 넣지 않아 정해지므로 $2^{${n - 2}}=${2 ** (n - 2)}$개이고, $${p}$는 이 모두에 들어 있고 $${q}$는 하나에도 들어 있지 않다.`,
+              `나머지 원소 ${listMath(rest2)}는 각각, 그 원소를 넣고 남은 $${n - 3}$개를 넣거나 넣지 않는 $2^{${n - 3}}=${2 ** (n - 3)}$개의 집합에 들어 있다.`,
+              `따라서 구하는 값은 $${p}\\times ${2 ** (n - 2)}+(${sumTex(rest2)})\\times ${2 ** (n - 3)}=${p * 2 ** (n - 2)}+${(S - p - q) * 2 ** (n - 3)}=${total}$이다.`,
+            ]
+          : c === 0
           ? [
               `$A=${rosterTex(xs)}$의 부분집합은 $2^{${n}}=${2 ** n}$개이다.`,
               `원소 하나를 정하면 나머지 $${n - 1}$개를 넣거나 넣지 않는 방법이 $2^{${n - 1}}=${2 ** (n - 1)}$가지이므로, 원소마다 $${2 ** (n - 1)}$개의 부분집합에 들어 있다.`,
@@ -111,15 +127,19 @@ export const sumOfSubsetSums = spec<A>({
     const xs = slots[0].split(",").map((t) => int(t.trim()));
     need(new Set(xs).size === xs.length && xs.length <= 8);
     const p = form ? int(slots[1]) : 0;
+    const q = form === 3 ? int(slots[2]) : 0;
     need(!form || xs.includes(p));
+    need(form !== 3 || (xs.includes(q) && p !== q));
     let total = 0;
     for (let mask = 0; mask < 1 << xs.length; mask += 1) {
       const sub = xs.filter((_, i) => mask & (1 << i));
-      if (form === 1 && !sub.includes(p)) continue;
+      if ((form === 1 || form === 3) && !sub.includes(p)) continue;
       if (form === 2 && sub.includes(p)) continue;
+      if (form === 3 && sub.includes(q)) continue;
       total += sub.reduce((u, v) => u + v, 0);
     }
     const n = xs.length;
+    if (form === 3) return res(total, [2 ** (n - 2), 2 ** (n - 3)]);
     return res(total, form ? [2 ** (n - 1), 2 ** (n - 2)] : [2 ** (n - 1)]);
   },
 });

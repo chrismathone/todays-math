@@ -127,7 +127,7 @@ export const properSubsetLetters = spec<A>({
       steps: [
         [
           `$A\\subset B$이므로 $a^2${signed(s)}$는 $B$의 원소 $${p}$, $${q}$, $a${signed(t)}$ 가운데 하나와 같다. $a^2${signed(s)}=${p}$이면 $a^2=${p - s}$이므로 실수 $a$가 없다.`,
-          "경우를 나누었으나 $B$의 원소 가운데 하나와 같은 경우를 빠뜨렸다.",
+          `경우를 나누었으나 $a^2${signed(s)}$가 $${q}$와 같은 경우와 $a${signed(t)}$와 같은 경우 가운데 하나를 빠뜨렸다. $a^2${signed(s)}=${p}$인 경우를 적지 않은 것은 깎지 않는다.`,
           `$B$의 원소를 하나씩 $a^2${signed(s)}$와 같다고 놓고 따져도 된다.`,
           `$a^2${signed(s)}=a${signed(t)}$인 경우를 빠뜨렸다(답 $${e.cases}$).`,
           undefined,
@@ -136,7 +136,7 @@ export const properSubsetLetters = spec<A>({
         [
           `$a^2${signed(s)}=${q}$에서 $a^2=${q - s}$이므로 $a=${-r.k}$ 또는 $a=${r.k}$이고, $a^2${signed(s)}=a${signed(t)}$에서 $${quad}=0$, $${fac(r.m[0])}${fac(r.m[1])}=0$이므로 $a=${r.m[0]}$ 또는 $a=${r.m[1]}$이다.`,
           "두 경우의 방정식을 세웠으나 근을 하나 빠뜨렸다.",
-          "근의 공식으로 풀어도 된다.",
+          `근의 공식으로 풀어도 된다. $A\\ne B$이므로 $B$의 원소는 셋이고 $a${signed(t)}\\ne ${x + t}$, 곧 $a\\ne ${x}$임을 먼저 정해 $${r.ok.join(", ")}$만 구한 풀이도 이 기준을 만족한다.`,
           `$a^2=${q - s}$에서 $a=${x}$만 구했다(답 $${e.root}$).`,
           undefined,
           { points: 2, evidence: `후보 $${r.cand.join(", ")}$` },
@@ -144,13 +144,13 @@ export const properSubsetLetters = spec<A>({
         [
           `$a=${x}$이면 $a${signed(t)}=${x + t}$이므로 $B=\\{${[p, q].sort((m, n) => m - n).join(", ")}\\}$이고, $a^2${signed(s)}=${x * x + s}$이므로 $A=\\{${[p, x * x + s].sort((m, n) => m - n).join(", ")}\\}$이다. $A=B$이므로 이 값은 버린다. 나머지 $${r.ok.join(", ")}$에서는 $B$의 원소가 셋이고 $A\\subset B$, $A\\ne B$이다.`,
           "후보를 되넣어 보았으나 버릴 후보를 잘못 골랐다.",
-          "후보마다 두 집합을 원소나열법으로 나타내 견주어도 된다.",
+          `후보마다 두 집합을 원소나열법으로 나타내 견주어도 된다. $A\\ne B$에서 $a\\ne ${x}$임을 먼저 정해 이 후보를 처음부터 넣지 않은 풀이도 이 기준을 만족한다.`,
           `$A\\ne B$인지 보지 않아 후보를 버리지 않았다(답 $${e.back}$).`,
           undefined,
           { points: 3, evidence: `$a=${x}$이면 $A=B$` },
         ],
         [
-          `구하는 합은 $${sumTex(r.ok)}=${v}$이다.`,
+          `남는 후보를 모두 더하면 $${sumTex(r.ok)}=${v}$이다.`,
           "",
           "남는 후보를 차례로 더해도 된다.",
           neg

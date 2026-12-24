@@ -52,8 +52,9 @@ export const subsetLetter = spec<A>({
             const lose = side ? r1 : r2;
             for (const t of [1, 2, 3, -1, -2]) {
               const q = f(c, t, keep);
-              // r 은 버리는 후보에서의 값보다 1 작다 — r 이 하나라도 다르면 답이 바뀐다(쓸모없는 원소가 아니다)
-              const r = f(c, t, lose) - 1;
+              // r 은 버리는 후보에서의 값보다 조금 작다 — r 이 하나라도 다르면 답이 바뀐다(쓸모없는 원소가 아니다).
+              // ca+t 가 늘 홀수(c=2)이면 r 도 홀수로 둔다 — 짝수이면 «ca+t=r 인 정수 a 가 없다»만으로 되넣기 없이 답이 정해진다
+              const r = f(c, t, lose) - (c % 2 === 0 ? 2 : 1);
               if (q === p || r === p || r === q || [p, q, r].includes(f(c, t, lose))) continue;
               out.push([p, q, r, c, t, r1, r2, side]);
               break;
@@ -68,11 +69,18 @@ export const subsetLetter = spec<A>({
       if (!u || !w) return "계수가 0";
       if ([p, q, r].some((v) => Math.abs(v) > 12)) return "수가 큼";
       const s = shape(p, q, r, c, t, r1, r2);
-      return (s.ok.length !== 1 || s.bad.length !== 1) && "남는 후보가 하나가 아님";
+      if (s.ok.length !== 1 || s.bad.length !== 1) return "남는 후보가 하나가 아님";
+      // 일차식의 수를 하나 바꾸어도(상수항 ±1 · 부호) 같은 답이 하나로 남으면 그 수가 답에 닿지 않는다
+      for (const [c2, t2] of [[c, t + 1], [c, t - 1], [c, -t], [-c, t]]) {
+        const s2 = shape(p, q, r, c2, t2, r1, r2);
+        if (s2.ok.length === 1 && s2.bad.length === 1 && s2.ok[0] === s.ok[0]) return "일차식을 바꾸어도 같은 답";
+      }
+      return false;
     },
     count: 10,
-    twin: (_p, _q, _r, c, _t, r1, r2, side) => `${c}:${r2 - r1}:${side}`,
-    same: (_p, _q, _r, c, _t, r1, r2, side) => [`L:subset:${c}:${r2 - r1}:${side}`],
+    // a 를 −a 로 바꾼 문항(c 의 부호가 바뀌고 두 후보가 뒤집힌다)도 같은 문항이다
+    twin: (_p, _q, _r, c, _t, r1, r2, side) => (c < 0 ? `${-c}:${r2 - r1}:${1 - side}` : `${c}:${r2 - r1}:${side}`),
+    same: (_p, _q, _r, c, _t, r1, r2, side) => [`L:subset:${c < 0 ? `${-c}:${r2 - r1}:${1 - side}` : `${c}:${r2 - r1}:${side}`}`],
     // 되넣지 않은 답(후보 둘)
     drop: (_p, _q, _r, _c, _t, r1, r2) => `$${r1}$, $${r2}$`,
   },
@@ -81,7 +89,8 @@ export const subsetLetter = spec<A>({
     const w = r1 * r2 + p;
     const keep = side ? r2 : r1;
     const lose = side ? r1 : r2;
-    const fx = (a: number) => (c === 1 ? `${a}${signed(t)}` : c === -1 ? `-(${a})${signed(t)}` : `${c}\\times ${a < 0 ? `(${a})` : a}${signed(t)}`);
+    const neg = (a: number) => (a === 0 ? "0" : a > 0 ? `-${a}` : `-(${a})`);
+    const fx = (a: number) => (c === 1 ? `${a}${signed(t)}` : c === -1 ? `${neg(a)}${signed(t)}` : `${c}\\times ${a < 0 ? `(${a})` : a}${signed(t)}`);
     const fac = (x: number) => (x === 0 ? "a" : `(a${signed(-x)})`);
     return {
       branch: side ? "남는 후보가 큰 쪽" : "남는 후보가 작은 쪽",

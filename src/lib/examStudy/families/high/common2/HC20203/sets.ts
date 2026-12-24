@@ -91,6 +91,21 @@ export function subsetsOf<T>(xs: readonly T[]): T[][] {
  * 수 오답 후보에서 넷을 고른다. 보기는 크기 차례로 놓이므로, 늘 앞의 넷만 쓰면 정답 번호가 한두 자리에 몰린다.
  * t=0 은 앞의 넷 · 1 은 작은 넷 · 2 는 큰 넷. 고른 오답은 모두 그 설명대로 계산한 값이다.
  */
+/**
+ * 보기가 수의 차례로 설 때 정답이 d 번째(0 부터)에 오도록 오답 넷을 고른다 — 정답보다 작은 오답 d 개와 큰 오답 4−d 개.
+ * 그렇게 고를 수 없으면 d 에서 가장 가까운 자리로. 조건의 꼴로 정답 번호가 정해지지 않게 문항마다 d 를 달리 준다.
+ */
+export function pickAt<W extends readonly [number, string]>(list: readonly W[], right: number, d: number): W[] {
+  // 정답에 가까운 오답부터 쓴다(목록의 앞쪽 = 흔한 잘못이 먼저 오도록 목록 차례는 지키지 않는다)
+  const lo = list.filter((w) => w[0] < right).sort((a, b) => b[0] - a[0]);
+  const hi = list.filter((w) => w[0] > right).sort((a, b) => a[0] - b[0]);
+  const fits = (k: number) => k >= 0 && k <= 4 && lo.length >= k && hi.length >= 4 - k;
+  const want = ((d % 5) + 5) % 5;
+  const order = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((x) => want + x).filter(fits);
+  if (!order.length) return list.slice(0, 4) as W[];
+  const k = order[0];
+  return [...lo.slice(0, k), ...hi.slice(0, 4 - k)];
+}
 export function pickFour<W extends readonly [number, string]>(list: readonly W[], t: number): W[] {
   if (list.length <= 4) return [...list];
   const sorted = [...list].sort((a, b) => a[0] - b[0]);

@@ -116,7 +116,9 @@ export const subsetsEvenSum = spec<A>({
             [
               `${line}이다.`,
               "",
-              "고르는 원소를 나열해 세어도 된다.",
+              lines.length > 1
+                ? `고르는 원소를 나열해 세어도 된다. 전체에서 빼는 방법이면 고른 홀수의 개수가 ${WORD[1 - par]}인 경우를 조합의 곱으로 하나 바르게 셀 때마다 이 경우들의 기준을 앞에서부터 하나씩 준다.`
+                : `고르는 원소를 나열해 세어도 된다. 전체에서 빼는 방법이면 고른 홀수의 개수가 ${WORD[1 - par]}인 경우의 수를 조합의 곱으로 바르게 센 것으로 본다.`,
               `이 경우의 두 조합을 곱하지 않고 더했다(답 $${e.times[i]}$).`,
               undefined,
               { points: 1, evidence: `$${p.terms[i]}$가지` },
@@ -126,7 +128,7 @@ export const subsetsEvenSum = spec<A>({
           `따라서 구하는 개수는 $${p.terms.join("+")}=${p.total}$이다.`,
           "",
           `원소가 $${k}$개인 부분집합 $${c(n, k)}=${choose(n, k)}$개에서 합이 ${WORD[1 - par]}인 $${p.other}$개를 빼도 된다.`,
-          `합이 ${WORD[1 - par]}인 경우를 더했다(답 $${e.flip}$).`,
+          `합이 ${WORD[par]}인 경우 대신 합이 ${WORD[1 - par]}인 경우를 셌다(답 $${e.flip}$).`,
           undefined,
           { points: 1, evidence: `$${p.terms.join("+")}=${p.total}$` },
         ],

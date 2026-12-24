@@ -98,6 +98,11 @@ export const includeExcludeExplain = spec<A>({
     const rest = ds.filter((d) => !p.includes(d) && !q.includes(d));
     const value = 2 ** (m - k);
     const e = errorsB5(n, inc, exc);
+    // 빼는 풀이: 넣을 원소를 갖는 부분집합에서 넣지 않을 원소(하나)도 갖는 것을 뺀다
+    const sub =
+      q.length === 1
+        ? ` ${listMath(p)}를 원소로 갖는 부분집합 $2^{${m - p.length}}$개에서 ${listMath(q)}도 원소로 갖는 것 $2^{${m - k}}$개를 빼는 풀이도 이 기준을 만족한다.`
+        : "";
     return {
       branch: `고정 원소 ${["", "", "둘", "셋", "넷"][k]}`,
       form: FORMS.indexOf(`${p.length}:${q.length}`),
@@ -114,16 +119,18 @@ export const includeExcludeExplain = spec<A>({
         ],
         [
           `구하는 집합은 ${listMath(p)}를 반드시 원소로 가지므로 이 ${p.length === 1 ? "원소는" : "원소들은"} 넣는 것으로 정해져 있다.`,
-          "반드시 넣는 원소가 정해져 있다고 했으나 그 원소를 남은 원소에서 덜지 않았다.",
+          p.length > 1
+            ? "반드시 넣는 원소 가운데 일부만 넣는 것으로 정했다. 남은 원소에서 덜었는지는 다음 기준에서만 본다."
+            : "반드시 넣는 원소를 넣지 않는 원소로 잘못 읽었다. 남은 원소에서 덜었는지는 다음 기준에서만 본다.",
           `${listMath(p)}를 뺀 집합의 부분집합마다 ${listMath(p)}를 더하면 구하는 집합과 하나씩 대응한다고 보여도 된다.`,
-          `부분집합의 개수 $2^{${m - q.length}}$에서 반드시 넣는 원소의 수 $${p.length}$을 뺐다(답 $${e.include}$).`,
+          `${listMath(q)}를 원소로 갖지 않는 부분집합의 개수 $2^{${m - q.length}}$에서 반드시 넣는 원소의 수 $${p.length}$을 뺐다(답 $${e.include}$).`,
           undefined,
           { points: 2, evidence: `${listMath(p)}는 넣는 것으로 정해짐` },
         ],
         [
           `또 ${listMath(q)}는 원소로 갖지 않으므로 넣지 않는 것으로 정해져 있고, 넣거나 뺄 수 있는 원소는 ${listMath(rest)}의 $${m - k}$개이다.`,
           "넣지 않는 원소를 덜었으나 남은 원소의 개수를 잘못 셌다.",
-          `넣지 않는 원소를 먼저 $A$에서 지운 집합 $${rosterTex(ds.filter((d) => !q.includes(d)))}$에서 생각해도 된다.`,
+          `넣지 않는 원소를 먼저 $A$에서 지운 집합 $${rosterTex(ds.filter((d) => !q.includes(d)))}$에서 생각해도 된다. 나열하지 않고 $${m}-${p.length}-${q.length}=${m - k}$처럼 개수만 구한 것도 이 기준을 만족한다.${sub}`,
           `넣지 않는 원소를 덜지 않아 남은 원소를 $${m - p.length}$개로 보았다(답 $${e.exclude}$).`,
           undefined,
           { points: 2, evidence: `남은 원소 ${listMath(rest)}, $${m - k}$개` },
@@ -131,7 +138,7 @@ export const includeExcludeExplain = spec<A>({
         [
           `남은 $${m - k}$개의 원소는 각각 넣거나 넣지 않는 두 가지가 있으므로 구하는 개수는 $2^{${m - k}}=${value}$이다.`,
           "",
-          "남은 원소로 만든 부분집합을 빠짐없이 나열해 세어도 된다.",
+          `남은 원소로 만든 부분집합을 빠짐없이 나열해 세어도 된다.${sub}`,
           `남은 원소의 개수 $${m - k}$에 $2$를 곱했다(답 $${e.power}$).`,
           undefined,
           { points: 1, evidence: `$2^{${m - k}}=${value}$` },

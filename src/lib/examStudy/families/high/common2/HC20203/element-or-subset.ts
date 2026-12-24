@@ -18,7 +18,11 @@ function choose(i: number, ask: number) {
   const answers = all.filter((s) => s.truth === want);
   const others = all.filter((s) => s.truth !== want);
   if (!answers.length || others.length < 4) return undefined;
-  return { answer: answers[0], wrong: spread(others, 4) };
+  // 옳은 것을 고르는 문항의 절반은 집합인 원소나 공집합이 든 문장을 정답으로 한다 — 가장 쉬운 문장(수 하나의 ∈)만
+  // 고르면 맞는 일이 없게
+  const hard = answers.find((s) => /\\\{|varnothing/.test(s.tex.replace(/\\subset A\$$|\\in A\$$/, "")));
+  const answer = ask === 0 && i % 2 === 0 && hard ? hard : answers[0];
+  return { answer, wrong: spread(others, 4) };
 }
 /** ⊂ 를 «원소인가»로 읽은 풀이(묶음 E 의 바탕 판단만)에서 묻는 쪽에 드는 문장 */
 function naiveHits(i: number, ask: number) {

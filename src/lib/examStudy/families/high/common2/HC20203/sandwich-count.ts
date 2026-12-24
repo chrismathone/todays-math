@@ -7,7 +7,7 @@
 import { int, need, range, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import { DIVISORS } from "./pre";
-import { divisors, isPrime, listMath, rosterTex, span } from "./sets";
+import { divisors, isPrime, listMath, pickAt, rosterTex, span } from "./sets";
 
 /** [B 의 꼴(0 약수 · 1 소수), N, A 의 원소 차례(B 의 원소 목록에서, «13» 꼴), 뺄 것(0 없음 · 1 X≠B · 2 X≠A, X≠B)] */
 type A = [number, number, string, number];
@@ -34,11 +34,14 @@ function wrongA1(kind: number, n: number, at: string, c: number): Wrong[] {
         : []),
     [2 ** m - 2 ** k - c, `$B$의 부분집합의 개수 $2^{${m}}$에서 $A$의 부분집합의 개수 $2^{${k}}$를 뺐다.${tail}`],
     [2 * free - c, `남은 원소의 개수 $${free}$에 $2$를 곱했다.${tail}`],
+    [2 ** (free - 1) - c, `남은 원소 가운데 하나를 빠뜨려 $2^{${free - 1}}$으로 셌다.${tail}`],
+    [2 ** (free + 1) - c, `$A$의 원소 가운데 하나를 남은 원소로 보아 $2^{${free + 1}}$으로 셌다.${tail}`],
   ];
   const out: Wrong[] = [];
   for (const w of list)
     if (w[0] !== right && Number(w[0]) > 0 && !out.some((o) => o[0] === w[0])) out.push(w);
-  return out.slice(0, 4);
+  // 보기가 수의 차례로 서므로 정답보다 작은 오답의 수를 문항마다 달리해 정답 번호를 옮긴다(조건의 꼴로 번호가 정해지지 않게)
+  return pickAt(out as [number, string][], right, n + k * 2 + c * 3);
 }
 const ASK = ["", ", $X\\ne B$", ", $X\\ne A$, $X\\ne B$"];
 const BRANCH = ["뺄 것 없음", "X≠B", "X≠A, X≠B"];

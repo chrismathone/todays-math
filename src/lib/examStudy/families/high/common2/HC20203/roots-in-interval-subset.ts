@@ -35,19 +35,24 @@ function fits(u: number, w: number, p: number, q: number, a: number, drop: Set<s
   const d = a * a - u * a - w;
   if (d < 0) return !drop.has("empty");
   const axis = drop.has("axis") || (a >= p && a <= q);
-  const fp = drop.has("fp") || p * p - 2 * a * p + u * a + w >= 0;
-  const fq = drop.has("fq") || q * q - 2 * a * q + u * a + w >= 0;
+  const vp = p * p - 2 * a * p + u * a + w;
+  const vq = q * q - 2 * a * q + u * a + w;
+  // «strict» 는 끝의 등호를 뺀 풀이(근이 구간의 끝에 놓이는 a 를 버린다)
+  const fp = drop.has("fp") || (drop.has("strict") ? vp > 0 : vp >= 0);
+  const fq = drop.has("fq") || (drop.has("strict") ? vq > 0 : vq >= 0);
   return axis && fp && fq;
 }
-function countFits(u: number, w: number, p: number, q: number, drop: Set<string> = new Set()) {
-  return span(-60, 60).filter((a) => fits(u, w, p, q, a, drop));
+/** 세는 범위 ±R. 오류의 답은 R 을 두 배로 넓혀도 같아야 쓴다(끝없이 많은 것을 끊어 센 수가 아니다) */
+function countFits(u: number, w: number, p: number, q: number, drop: Set<string> = new Set(), R = 60) {
+  return span(-R, R).filter((a) => fits(u, w, p, q, a, drop));
 }
+const finite = (f: (R: number) => number) => (f(60) === f(120) ? f(60) : undefined);
 /**
  * 판별식 ≥ 0 을 빼고 셈: 축 · 두 끝만 맞으면 넣는다. 판별식이 음수인 a 가 앞의 경우에 이미 들어 있으므로
  * 공집합이 아닌 쪽의 범위가 (α, β) 쪽으로 넓어진다.
  */
-function countNoDisc(u: number, w: number, p: number, q: number) {
-  return span(-60, 60).filter((a) => {
+function countNoDisc(u: number, w: number, p: number, q: number, R = 60) {
+  return span(-R, R).filter((a) => {
     const d = a * a - u * a - w;
     const rest = a >= p && a <= q && p * p - 2 * a * p + u * a + w >= 0 && q * q - 2 * a * q + u * a + w >= 0;
     return d < 0 || rest;
@@ -67,16 +72,18 @@ export function partsT6(al: number, be: number, p: number, q: number) {
 }
 export function errorsT6(al: number, be: number, p: number, q: number) {
   const { u, w } = partsT6(al, be, p, q);
+  const by = (k: string) => finite((R) => countFits(u, w, p, q, new Set([k]), R).length);
+  // 끝없이 많아지는 오류는 undefined — 흔한 오류로 쓰지 않는다
   return {
     // 기준 1: 공집합인 경우를 빠뜨림
-    empty: countFits(u, w, p, q, new Set(["empty"])).length,
-    // 기준 2: 판별식 ≥ 0 을 보지 않음
-    disc: countNoDisc(u, w, p, q),
-    // 기준 3: 축의 조건을 보지 않음
-    axis: countFits(u, w, p, q, new Set(["axis"])).length,
-    // 기준 4: 끝 x=p 에서의 함숫값을 보지 않음 · 끝 x=q 에서의 함숫값을 보지 않음
-    fp: countFits(u, w, p, q, new Set(["fp"])).length,
-    fq: countFits(u, w, p, q, new Set(["fq"])).length,
+    empty: by("empty"),
+    // 기준 2: 판별식 ≥ 0 을 보지 않음 · 축의 조건을 보지 않음
+    disc: finite((R) => countNoDisc(u, w, p, q, R)),
+    axis: by("axis"),
+    // 기준 3: 끝 x=p · x=q 에서의 함숫값을 보지 않음 · 끝의 등호를 뺌
+    fp: by("fp"),
+    fq: by("fq"),
+    strict: by("strict"),
   };
 }
 /**
@@ -86,23 +93,26 @@ export function errorsT6(al: number, be: number, p: number, q: number) {
 function pickSlips(al: number, be: number, p: number, q: number) {
   const n = partsT6(al, be, p, q).ok.length;
   const e = errorsT6(al, be, p, q);
-  const two: [number, string][] = [
+  const two: [number | undefined, string][] = [
     [e.disc, `판별식의 조건을 보지 않았다(답 $${e.disc}$).`],
     [e.axis, `축의 조건을 보지 않았다(답 $${e.axis}$).`],
   ];
-  const three: [number, string][] = [
+  const three: [number | undefined, string][] = [
+    [e.strict, `끝의 함숫값이 $0$인 경우를 빼고 $f(${p})>0$, $f(${q})>0$으로 세웠다(답 $${e.strict}$).`],
     [e.fp, `$x=${p}$에서의 함숫값을 보지 않았다(답 $${e.fp}$).`],
     [e.fq, `$x=${q}$에서의 함숫값을 보지 않았다(답 $${e.fq}$).`],
   ];
-  const t2 = two.find(([v]) => v !== n);
-  const t3 = three.find(([v]) => v !== n);
-  return { two: t2 ?? two[0], three: t3 ?? three[0], ok: Boolean(t2 && t3) };
+  const t2 = two.find(([v]) => v !== undefined && v !== n) as [number, string] | undefined;
+  const t3 = three.find(([v]) => v !== undefined && v !== n) as [number, string] | undefined;
+  const none: [number, string] = [n, ""];
+  return { two: t2 ?? none, three: t3 ?? none, ok: Boolean(t2 && t3) };
 }
 /** 흔한 오류로 적는 것 셋(기준 1 · 2 · 3) */
 const slipsT6 = (al: number, be: number, p: number, q: number): [string, number][] => {
   const s = pickSlips(al, be, p, q);
+  const n = partsT6(al, be, p, q).ok.length;
   return [
-    ["empty", errorsT6(al, be, p, q).empty],
+    ["empty", errorsT6(al, be, p, q).empty ?? n],
     ["two", s.two[0]],
     ["three", s.three[0]],
   ];
@@ -125,15 +135,15 @@ export const rootsInIntervalSubset = spec<A>({
     "두 집합 $A=\\{x\\mid x^2-2ax+@a+@=0\\}$, $B=\\{x\\mid @\\le x\\le @\\}$에 대하여 $A\\subset B$가 되도록 하는 정수 $a$의 개수를 구하는 과정을 서술하시오. (단, $x$는 실수이다.)",
   args: [],
   more: {
-    domain: "α<β 는 −4 ~ 6, p<q 는 −3 ~ 8",
+    domain: "α<β 는 −6 ~ 8, p<q 는 −5 ~ 10",
     when: "공집합이 아닌 쪽의 범위가 β 또는 α 한쪽에만 붙고, 끝의 함숫값 조건이 범위를 정한다. 흔한 오류마다 개수가 정답과 다르다.",
     branch: "범위가 β 쪽으로 이어짐 / α 쪽으로 이어짐",
     load: "정수 a 120 개를 넣어 봄",
     each: () => {
       const out: A[] = [];
-      for (let al = -4; al <= 6; al += 1)
-        for (let be = al + 2; be <= 6; be += 1)
-          for (let p = -3; p <= 8; p += 1) for (let q = p + 2; q <= 8; q += 1) out.push([al, be, p, q]);
+      for (let al = -6; al <= 7; al += 1)
+        for (let be = al + 2; be <= 8; be += 1)
+          for (let p = -5; p <= 9; p += 1) for (let q = p + 2; q <= 10; q += 1) out.push([al, be, p, q]);
       return out;
     },
     test: (al, be, p, q) => {
@@ -145,18 +155,21 @@ export const rootsInIntervalSubset = spec<A>({
       const right = L <= be && be < U && L > al;
       const left = L < al && al <= U && U < be;
       if (!right && !left) return "한쪽에 붙지 않음";
-      // 범위를 정하는 끝이 끝의 함숫값에서 오고, 정수가 아니다
+      // 범위를 정하는 끝이 끝의 함숫값에서 온다(구간 B 의 끝이 아니다)
       const edge = right ? t.U : t.L;
-      if (edge.d === 1 || val(edge) % 1 === 0) return "끝이 정수";
+      if (val(edge) === (right ? q : p)) return "끝이 B 의 끝";
       const n = t.ok.length;
       if (slipsT6(al, be, p, q).some(([, v]) => v === n)) return "오류가 같은 개수";
+      // 근이 구간의 끝에 놓이는 정수 a 가 있어야 끝의 등호가 답에 드러난다
+      if (errorsT6(al, be, p, q).strict === n) return "근이 끝에 놓이지 않음";
       if (n < 3 || n > 12) return "개수";
       return false;
     },
     count: 10,
     twin: (al, be, p, q) => `${al}:${be}:${p}:${q}`,
-    same: (al, be, p, q) => [`Q:roots-in:${al + be}:${-al * be}:${p}:${q}`],
-    drop: (al, be, p, q) => errorsT6(al, be, p, q).empty,
+    // A 의 식 하나에 한 문항 — B 의 끝만 바꾼 것은 정수 a 의 목록까지 같아지기 쉽다
+    same: (al, be) => [`Q:roots-in:${al + be}:${-al * be}`],
+    drop: (al, be, p, q) => errorsT6(al, be, p, q).empty ?? "끝없음",
     audit: (al, be, p, q) => {
       const n = partsT6(al, be, p, q).ok.length;
       for (const [name, v] of slipsT6(al, be, p, q)) if (v === n) return `오류 «${name}»의 수가 정답과 같다`;
@@ -181,16 +194,19 @@ export const rootsInIntervalSubset = spec<A>({
       slots: [t.u, t.w, p, q],
       answer: `$${n}$`,
       steps: [
+        // 별책 한 쪽(228.6mm)을 넘지 않게 까닭은 배점 없는 줄에 두고, 채점 줄에는 결론과 중간값만 둔다
+        `$f(x)=${quad}$이라 하고 $f(x)=0$의 판별식을 $D$라 하면 $\\frac{D}{4}=a^2${signed(-t.u)}a${signed(-t.w)}=(a${signed(-al)})(a${signed(-be)})$이다. 공집합은 모든 집합의 부분집합이다.`,
         [
-          `$x^2-2ax${signed(t.u)}a${signed(t.w)}=0$의 판별식을 $D$라 하면 $\\frac{D}{4}=a^2${signed(-t.u)}a${signed(-t.w)}=(a${signed(-al)})(a${signed(-be)})$이다. $\\frac{D}{4}<0$, 곧 $${al}<a<${be}$이면 $A=\\varnothing$이고, 공집합은 모든 집합의 부분집합이므로 $A\\subset B$이다.`,
+          `$\\frac{D}{4}<0$, 곧 $${al}<a<${be}$이면 $A=\\varnothing$이므로 $A\\subset B$이다.`,
           "공집합인 경우를 세웠으나 판별식의 인수분해가 틀렸다.",
           "판별식 대신 그래프가 $x$축과 만나지 않을 조건으로 세워도 된다.",
           `공집합인 경우를 빠뜨렸다(답 $${e.empty}$).`,
           undefined,
           { points: 2, evidence: `$${al}<a<${be}$ · 공집합도 $B$의 부분집합` },
         ],
+        `$A\\ne\\varnothing$이면 $f(x)=0$의 두 근(중근 포함)이 $${p}\\le x\\le ${q}$에 있어야 한다.`,
         [
-          `$A\\ne\\varnothing$이면 $f(x)=${quad}$이라 할 때 $f(x)=0$의 두 근(중근 포함)이 $${p}\\le x\\le ${q}$에 있어야 하므로 $\\frac{D}{4}\\ge 0$에서 $a\\le ${al}$ 또는 $a\\ge ${be}$이고, 축 $x=a$에서 $${p}\\le a\\le ${q}$이다.`,
+          `$\\frac{D}{4}\\ge 0$에서 $a\\le ${al}$ 또는 $a\\ge ${be}$이고, 축 $x=a$에서 $${p}\\le a\\le ${q}$이다.`,
           "판별식과 축의 조건 가운데 하나만 세웠다.",
           "근의 공식으로 두 근을 구해 각각 범위 안에 있을 조건으로 세워도 된다.",
           s.two[1],
@@ -200,7 +216,7 @@ export const rootsInIntervalSubset = spec<A>({
         [
           `또 $${fpText}$에서 $${sol(t.fp)}$이고, $${fqText}$에서 $${sol(t.fq)}$이다.`,
           "끝의 함숫값 조건 하나의 부등호 방향이 틀렸다.",
-          "그래프를 그려 두 끝에서의 함숫값의 부호로 세워도 된다.",
+          `그래프에서 두 끝의 함숫값의 부호로 세워도, 축이 $${p}\\le a\\le ${q}$인 정수 $a$를 하나씩 넣어 두 근이 $B$에 드는지 확인해도 된다.`,
           s.three[1],
           undefined,
           { points: 2, evidence: `$${sol(t.fp)}$ · $${sol(t.fq)}$` },
@@ -208,7 +224,7 @@ export const rootsInIntervalSubset = spec<A>({
         [
           `네 조건을 모두 만족시키는 범위는 $${partText}$이다.`,
           "",
-          "수직선에 네 조건을 나타내어 겹치는 부분을 찾아도 된다.",
+          "수직선에서 겹치는 부분을 찾아도, 정수 $a$를 하나씩 넣어 공집합이 아니면서 $A\\subset B$인 것을 바르게 모아도 된다.",
           `중근인 경우를 빠뜨려 $a=${right ? be : al}$을 넣지 않았다(답 $${n - 1}$).`,
           undefined,
           { points: 1, evidence: `$${partText}$` },

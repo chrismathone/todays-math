@@ -83,7 +83,7 @@ export const complementRoster = spec<A>({
     count: 10,
     twin: (n, m, form) => `${n}:${m}:${form}`,
     same: (n, m, form) => [`B1:${n}:${m}:${form}`],
-    audit: (n, m, form) => wrongB1(n, m, form).some(([w]) => parseRoster(w)!.join() === minus(span(1, n), setA(n, m, form)).join()) && "오답이 정답과 같다",
+    audit: (n, m, form) => wrongB1(n, m, form).some(([w]) => parseRoster(String(w))!.join() === minus(span(1, n), setA(n, m, form)).join()) && "오답이 정답과 같다",
   },
   make(n, m, form) {
     const U = span(1, n);

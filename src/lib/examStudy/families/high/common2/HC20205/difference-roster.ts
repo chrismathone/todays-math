@@ -71,7 +71,7 @@ export const differenceRoster = spec<A>({
     count: 10,
     twin: (m, n, form) => `${m}:${n}:${form}`,
     same: (m, n, form) => [`B2:${m}:${n}:${form}`],
-    audit: (m, n, form) => wrongB2(m, n, form).some(([w]) => sameSet(parseRoster(w)!, parts(m, n, form).right)) && "오답이 정답과 같다",
+    audit: (m, n, form) => wrongB2(m, n, form).some(([w]) => sameSet(parseRoster(String(w))!, parts(m, n, form).right)) && "오답이 정답과 같다",
   },
   make(m, n, form) {
     const { a, b, ask, right } = parts(m, n, form);

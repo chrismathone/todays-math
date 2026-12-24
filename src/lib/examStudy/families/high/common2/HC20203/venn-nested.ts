@@ -1,5 +1,5 @@
 /**
- * HC20203 A2 — 원 B 가 원 A 안에 든 벤다이어그램에서 ∈ · ⊂ 문장의 옳고 그름(응용 객관식 · 묶음 V · 그림).
+ * HC20203 A2 — 원 B 가 원 A 안에 든 벤다이어그램에서 ∈ · ⊂ 문장의 옳고 그름(기본 객관식 · 묶음 V · 그림).
  * 그림에서 B 의 원소와 A 에만 있는 원소를 읽고, B⊂A 임을 써서 다섯 문장을 판단한다. 원소는 그림에만 있다.
  *
  * 같은 문항: 원소의 이름만 바꾼 그림, 옳은 것과 옳지 않은 것을 뒤집은 것 — 열쇠는 «칸의 원소 수 · 정답 문장의 꼴».
@@ -23,7 +23,7 @@ function pool(onlyA: number[], inB: number[]): St[] {
     { tex: "$B\\subset A$", truth: true, kind: 2, why: "안쪽 원과 바깥쪽 원의 포함관계를 거꾸로 읽었다." },
     { tex: `$\\{${x}\\}\\subset B$`, truth: true, kind: 3, why: `$${x}\\in B$이므로 $\\{${x}\\}\\subset B$는 아니라고 보았다.` },
     { tex: `$${y}\\in B$`, truth: false, kind: 4, why: `$A$의 원소는 모두 $B$의 원소라고 보아 포함관계를 거꾸로 읽었다.` },
-    { tex: `$\\{${x}, ${y}\\}\\subset B$`, truth: false, kind: 5, why: `$${x}\\in B$만 보고 $${y}$도 $B$의 원소라고 보았다.` },
+    { tex: `$\\{${Math.min(x, y)}, ${Math.max(x, y)}\\}\\subset B$`, truth: false, kind: 5, why: `$${x}\\in B$만 보고 $${y}$도 $B$의 원소라고 보았다.` },
     { tex: "$A\\subset B$", truth: false, kind: 6, why: "안쪽 원과 바깥쪽 원의 포함관계를 거꾸로 읽었다." },
     { tex: `$\\{${x}\\}\\in A$`, truth: false, kind: 7, why: `$${x}\\in A$이므로 $\\{${x}\\}\\in A$라고 보았다.` },
     { tex: `$${x}\\notin A$`, truth: false, kind: 8, why: `$${x}$는 원 $B$ 안에 있으므로 $A$의 원소가 아니라고 보았다.` },
@@ -60,7 +60,7 @@ const elems = (sa: string, sb: string) => [...nums(sa), ...nums(sb)].sort((p, q)
 export const vennNested = spec<A>({
   key: "venn-nested",
   format: "객관식",
-  difficulty: "응용",
+  difficulty: "기본",
   title: "안에 든 원의 벤다이어그램과 포함관계",
   ability: "understanding",
   plan: "그림에서 B 의 원소와 A 에만 있는 원소를 읽고, B 의 원은 A 의 원 안에 있으므로 B⊂A 임을 써서 문장을 판단한다.",
@@ -82,8 +82,9 @@ export const vennNested = spec<A>({
     each: () => PLAN,
     test: (sa, sb, ask, kind) => !choose(sa, sb, ask, kind) && "문장이 모자람",
     count: 10,
-    twin: (sa, sb, _ask, kind) => `${nums(sa).length}:${nums(sb).length}:${kind}`,
-    same: (sa, sb, _ask, kind) => [`V:${nums(sa).length}:${nums(sb).length}:${kind}`],
+    // 원소의 이름 · 수만 바꾼 그림은 같은 문항 — 정답 문장의 꼴 하나에 한 문항
+    twin: (_sa, _sb, _ask, kind) => `${kind}`,
+    same: (_sa, _sb, _ask, kind) => [`V:nested:${kind}`],
     // 묶음 V 의 바탕(그림의 원소 읽기)만 — 포함관계를 거꾸로(A⊂B) 읽은 풀이가 고르는 문장
     drop: (sa, sb, ask, kind) => {
       const c = choose(sa, sb, ask, kind)!;

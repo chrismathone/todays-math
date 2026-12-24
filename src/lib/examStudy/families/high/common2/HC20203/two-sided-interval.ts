@@ -21,7 +21,17 @@ export function partsT4(r: number, al: number, be: number, ga: number, de: numbe
   const ok = inner.filter((a) => outer.includes(a));
   return { inner, outer, ok };
 }
-const quad = (p: number, q: number) => `x^2${p + q === 0 ? "" : `${signed(-(p + q)).replace(/^([+-])1$/, "$1")}x`}${signed(p * q)}`;
+/**
+ * 겹침 열쇠 — 반지름 · C 의 폭 · 두 틈(γ−α, β−δ)을 크기 차례로. 평행이동과 좌우 뒤집기(x → c−x)로 같아지는 문항이
+ * 하나가 된다. 틈이 커서 B 의 그 끝이 a 의 범위를 정하지 않으면(틈 + 폭 > 2r) 틈을 «넉넉함» 하나로 둔다 — B 의 끝만
+ * 바꾼 문항도 하나가 된다.
+ */
+export function shapeT4(r: number, al: number, be: number, ga: number, de: number) {
+  const w = de - ga;
+  const gap = (g: number) => (g + w > 2 * r ? "넉넉" : `${g}`);
+  return `${r}:${w}:${[gap(ga - al), gap(be - de)].sort().join(",")}`;
+}
+const quad =(p: number, q: number) => `x^2${p + q === 0 ? "" : `${signed(-(p + q)).replace(/^([+-])1$/, "$1")}x`}${signed(p * q)}`;
 
 export const twoSidedInterval = spec<A>({
   key: "two-sided-interval",
@@ -71,8 +81,8 @@ export const twoSidedInterval = spec<A>({
       return false;
     },
     count: 10,
-    twin: (r, al, be, ga, de) => `${r}:${al}:${be}:${ga}:${de}`,
-    same: (r, al, be, ga, de) => [`I:two-sided:${r}:${al}:${be}:${ga}:${de}`],
+    twin: (r, al, be, ga, de) => shapeT4(r, al, be, ga, de),
+    same: (r, al, be, ga, de) => [`I:two-sided:${shapeT4(r, al, be, ga, de)}`],
     // 바탕 판단(A 의 끝이 B 에 든다)만 — 안쪽 포함 C⊂A 를 뺀 수
     drop: (r, al, be, ga, de) => partsT4(r, al, be, ga, de).outer.length,
   },

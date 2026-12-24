@@ -76,8 +76,9 @@ export const absIntervalSubset = spec<A>({
       return false;
     },
     count: 10,
-    twin: (m, k, al, be, ca, cb) => `${m}:${k}:${al}:${be}:${ca}:${cb}`,
-    same: (m, k, al, be, ca, cb) => [`I:abs:${m}:${k}:${al}:${be}:${ca}:${cb}`],
+    // A 가 열린 구간(ca=0)이면 A 의 끝이 A 에 들지 않아 B 의 부등호가 < 이든 ≤ 이든 판단 · 답이 같다 — 같은 문항
+    twin: (m, k, al, be, ca, cb) => `${m}:${k}:${al}:${be}:${ca}:${ca ? cb : "*"}`,
+    same: (m, k, al, be, ca, cb) => [`I:abs:${m}:${k}:${al}:${be}:${ca}:${ca ? cb : "*"}`],
     // 바탕 판단(A 의 끝이 B 에 든다)에서 계수 m 으로 나누는 판단을 뺀 수
     drop: (m, k, al, be, ca, cb) => noDivM4(m, k, al, be, ca, cb),
   },

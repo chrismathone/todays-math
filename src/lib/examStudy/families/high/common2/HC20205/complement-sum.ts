@@ -18,7 +18,7 @@ export const complementSum = spec<A>({
   format: "단답형",
   difficulty: "기본",
   title: "약수의 집합을 전체집합으로 한 여집합의 원소의 합",
-  ability: "computation",
+  ability: "calculation",
   plan: "U 를 n 의 약수로 나열하고, A 의 원소를 뺀 나머지를 더한다.",
   why: "여집합은 주어진 전체집합 안에서만 구한다 — U 가 약수의 집합이면 Aᶜ 도 약수 가운데에서 찾는다.",
   concepts: [1, 2],

@@ -78,6 +78,9 @@ export const intervalSubsetCases = spec<A>({
     },
     test: (k, l, r, ca, cb) => {
       if (!k || l + r === 0 || l * r === 0) return "계수가 0";
+      // 세 경우(a<k · a=k · a>k)마다 맞는 정수가 있어야 한 경우를 통째로 빠뜨린 답이 정답과 갈린다
+      const ok = count(k, l, r, ca, cb);
+      if (!ok.some((a) => a < k) || !ok.some((a) => a > k)) return "한쪽 경우에 정수가 없음";
       return wrongH1(k, l, r, ca, cb).length < 4 && "오답이 모자람";
     },
     count: 10,

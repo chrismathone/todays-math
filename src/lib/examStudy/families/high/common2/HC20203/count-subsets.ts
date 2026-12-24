@@ -66,7 +66,9 @@ export const countSubsets = spec<A>({
     each: () => PLAN,
     test: (kind, p, q) => {
       const n = members(kind, p, q).length;
-      return (n < 3 || n > 7) && "원소의 개수";
+      if (n < 3 || n > 7) return "원소의 개수";
+      // 원소가 4 개이면 2⁴ 대신 4² 으로 셈해도 같은 답이 나온다
+      return n === 4 && "2^n 과 n^2 이 같음";
     },
     count: 10,
     twin: (kind, p, q, ask) => `${members(kind, p, q).length}:${ask}`,

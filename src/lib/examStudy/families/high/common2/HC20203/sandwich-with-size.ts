@@ -43,7 +43,7 @@ function wrongM2(n: number, sa: string, k: number): Wrong[] {
 const PLAN: readonly A[] = [
   [7, "1,4", 4],
   [8, "2,6", 5],
-  [7, "3", 4],
+  [8, "3", 4],
   [8, "1,2,5", 5],
   [9, "2", 4],
   [9, "1,6", 5],
@@ -52,7 +52,7 @@ const PLAN: readonly A[] = [
   [7, "2,4", 5],
   [10, "1,3,8", 6],
   [9, "5", 5],
-  [10, "2,9", 5],
+  [9, "2,9", 5],
   [8, "4", 5],
   [10, "6", 4],
 ];
@@ -81,6 +81,9 @@ export const sandwichWithSize = spec<A>({
       const p = partsM2(n, sa, k);
       if (p.pick < 2 || p.pick > 4) return "고를 수";
       if (p.terms.length < 2) return "경우가 하나";
+      // 홀짝을 거꾸로 본 풀이(반대쪽 경우를 센 수)가 정답과 같으면 홀짝의 판단이 답에 드러나지 않는다
+      const other = span(0, p.pick).filter((j) => j % 2 !== p.aOdd).map((j) => choose(p.odd, j) * choose(p.even, p.pick - j));
+      if (sum(other) === p.total) return "홀짝을 거꾸로 보아도 같음";
       // 수 하나를 바꾸면 개수가 달라져야 한다(답에 닿지 않는 수가 없다)
       const near = [
         partsM2(n, sa, k + 1),

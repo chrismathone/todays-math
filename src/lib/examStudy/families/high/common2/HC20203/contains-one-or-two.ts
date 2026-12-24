@@ -7,7 +7,7 @@
 import { int, need, range, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import { SUM_RULE } from "./pre";
-import { divisors, pickFour, rosterTex, span } from "./sets";
+import { divisors, pickAt, rosterTex, span } from "./sets";
 
 /** [꼴(0 n 이하의 자연수 · 1 N 의 양의 약수), N, 조건(0 p 또는 q · 1 하나만 · 2 p 또는 q, r 없음 · 3 하나만, r 있음), p, q, r] */
 type A = [number, number, number, number, number, number];
@@ -113,7 +113,12 @@ export const containsOneOrTwo = spec<A>({
       form: kind * 4 + c,
       slots: c >= 2 ? [n, p, q, r] : [n, p, q],
       answer: `$${v}$`,
-      wrong: pickFour(wrongH3(m, c, p, q, r) as [number, string][], n + p + q),
+      // 계획의 차례로 정답 자리를 돌린다 — 조건의 꼴로 정답 번호가 정해지지 않게
+      wrong: pickAt(
+        wrongH3(m, c, p, q, r) as [number, string][],
+        v,
+        PLAN.findIndex((x) => x[0] === kind && x[1] === n && x[2] === c && x[3] === p && x[4] === q && x[5] === r),
+      ),
       steps: [
         `$A=${rosterTex(a)}$이므로 원소는 $${m}$개이다. ${rWord}$${p}$, $${q}$를 뺀 나머지 원소 $${rest}$개는 넣거나 넣지 않는 $2^{${rest}}=${g}$가지씩이다.`,
         c % 2 === 0

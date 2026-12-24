@@ -100,7 +100,7 @@ export const sameSetExpression = spec<A>({
       const [ac, bc] = [minus(W, a), minus(W, b)];
       return rosterTex([cap(ac, b), cap(ac, bc), cup(a, bc)][ask]);
     },
-    audit: (n, m, form) => wrongB6(n, m, form).some(([w]) => sameSet(parseRoster(w)!, parts(n, m, form).right)) && "오답이 정답과 같다",
+    audit: (n, m, form) => wrongB6(n, m, form).some(([w]) => sameSet(parseRoster(String(w))!, parts(n, m, form).right)) && "오답이 정답과 같다",
   },
   make(n, m, form) {
     const { U, a, b, ac, bc, ask, right } = parts(n, m, form);
