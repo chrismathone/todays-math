@@ -278,6 +278,8 @@ export const centroidOf = spec<Args>({
     twin: (...a) => twinsOf(...a),
     same: (...a) => [triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])],
     count: 10,
+    // 묶음의 판단(3 으로 나눈다)을 빼면 세 좌표의 합이 답이 된다.
+    drop: (...a) => pair([a[0] + a[2] + a[4], a[1] + a[3] + a[5]]),
     audit(...a) {
       const V: Pt[] = [
         [a[0], a[1]],

@@ -599,6 +599,30 @@ export function shareOne(ans: Pt, list: readonly Pt[]) {
   return { count: sx.length + sy.length, both: sx.length > 0 && sy.length > 0 };
 }
 
+/** √v = c√r (r 은 제곱인 약수가 1 뿐인 수) */
+export function rootParts(v: number): [c: number, r: number] {
+  let [c, r] = [1, v];
+  for (let k = 2; k * k <= r; k++)
+    while (r % (k * k) === 0) {
+      r /= k * k;
+      c *= k;
+    }
+  return [c, r];
+}
+/** (num/den)·√v 를 정리한 글: «5» · «2\sqrt{5}» · «\dfrac{3\sqrt{13}}{2}» */
+export function rootText(v: number, num = 1, den = 1): string {
+  const [c, r] = rootParts(v);
+  let [p, q] = [num * c, den];
+  const g = gcd(Math.abs(p), Math.abs(q)) || 1;
+  [p, q] = [p / g, q / g];
+  const sign = p * q < 0 ? "-" : "";
+  [p, q] = [Math.abs(p), Math.abs(q)];
+  const body = r === 1 ? `${p}` : `${p === 1 ? "" : p}\\sqrt{${r}}`;
+  return q === 1 ? `${sign}${body}` : `${sign}\\dfrac{${body}}{${q}}`;
+}
+export const isSquare = (v: number) =>
+  v >= 0 && Math.round(Math.sqrt(v)) ** 2 === v;
+
 /** 점 보기의 오답: 값 · 까닭 · 다른 길로 같은 잘못을 따라간 값(`audit` 가 둘이 같은지 본다) */
 export type Slip = { v: Pt; why: string; again: Pt };
 export const AXIS = ["x", "y"] as const;

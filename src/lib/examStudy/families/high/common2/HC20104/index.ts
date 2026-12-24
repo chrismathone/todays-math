@@ -6,9 +6,16 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { centroidOf } from "./centroid";
+import { centroidDistance } from "./centroid-distance";
 import { centroidOnAxis } from "./centroid-on-axis";
+import { lettersInCentroid } from "./letters-in-centroid";
+import { medianLength } from "./median-length";
 import { medianPoint } from "./median-point";
+import { midpointVertices } from "./midpoint-vertices";
+import { midpointsCentroid } from "./midpoints-centroid";
 import { originCentroid } from "./origin-centroid";
+import { originDistance } from "./origin-distance";
+import { parallelogramCentroid } from "./parallelogram-centroid";
 import { vertexFromCentroid } from "./vertex-from-centroid";
 
 export const lesson: HighLessonSpecs = {
@@ -19,5 +26,12 @@ export const lesson: HighLessonSpecs = {
     originCentroid,
     centroidOnAxis,
     medianPoint,
+    centroidDistance,
+    midpointVertices,
+    midpointsCentroid,
+    parallelogramCentroid,
+    medianLength,
+    lettersInCentroid,
+    originDistance,
   ],
 };
