@@ -160,10 +160,20 @@ export const PUBLISHED_FIXES: Readonly<Record<string, Readonly<Record<string, Fi
       make: (item, _s, t) =>
         t !== "x"
           ? item
-          : retext(
-              retext(item, "$(x)^2$", "$x^2$"),
-              "상수항의 부호를 잘못 정하였다.",
-              "세제곱을 제곱으로 계산하였다.",
+          : // 둘째 검토: 모서리가 x 이면 «세제곱으로 나타내었다»(부분)가 곧 만점이고, 셋째 기준의 오류 «뒤의 식의 첫째
+            // 항의 부호만 바꾸었다»는 항이 하나뿐인 x³ 이라 정답에 이른다.
+            retext(
+              retext(
+                retext(
+                  retext(item, "$(x)^2$", "$x^2$"),
+                  "상수항의 부호를 잘못 정하였다.",
+                  "세제곱을 제곱으로 계산하였다.",
+                ),
+                "작은 정육면체의 부피를 세제곱으로 나타내었다.",
+                "작은 정육면체의 부피가 한 모서리의 길이를 세 번 곱한 것임을 말로만 썼다.",
+              ),
+              "뒤의 식의 첫째 항의 부호만 바꾸었다.",
+              "작은 정육면체의 부피를 빼지 않고 더하였다.",
             ),
     }),
   },
@@ -234,7 +244,16 @@ export const PUBLISHED_FIXES: Readonly<Record<string, Readonly<Record<string, Fi
   HC10204: {
     "power-in-denominator": {
       why: DENOMINATOR_ONE,
-      make: (item: HighCase) => retext(item, ONE_OVER, "="),
+      make: (item: HighCase) => {
+        const out = retext(item, ONE_OVER, "=");
+        if (JSON.stringify(out) === JSON.stringify(item)) return item;
+        // 둘째 검토: 가운데의 분모 1 을 지우면 «분모가 실수이므로»와 결과가 바로 이어지지 않는다. 까닭을 값으로 쓴다.
+        const from = /분모가 실수이므로 \$\\dfrac\{([^{}]+)\}\{i\^\{(\d+)\}\}=/;
+        const step = out.steps.find((l) => typeof l === "string" && from.test(l));
+        const [, n, e] = (typeof step === "string" && step.match(from)) || [];
+        if (!n || !e) throw Error("power-in-denominator: 분모의 줄");
+        return retext(out, from, `$i^{${e}}=1$이므로 $\\dfrac{${n}}{i^{${e}}}=`);
+      },
     },
   },
   HC10206: {

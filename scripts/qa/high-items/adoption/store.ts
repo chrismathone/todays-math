@@ -145,13 +145,25 @@ export async function survey(tx: Tx, b: Batch, lock = true): Promise<Seen[]> {
  * 교체 대상 행을 일반 `write` · `release` 로 열지 않는다. 짝이 되는 옛 행(`olds`)이 아직 승인돼 있으면 멈춘다 —
  * 새 행을 열면 옛 행과 함께 출제된다. 교체는 `swap-*` 로 한다.
  */
-export async function assertNotReplacing(tx: Read, key: string, olds: readonly string[]) {
+export async function assertNotReplacing(
+  tx: Read,
+  key: string,
+  olds: readonly string[],
+  /** 교체 원장(`swap.ndjson`)에 줄이 있는 옛 행. 잠긴 채 승인으로 남은 옛 행을 «교체가 다룬 행»으로 본다. */
+  recorded: ReadonlySet<string> = new Set(),
+) {
   if (!olds.length) return;
-  const [live] = await tx.$queryRaw<{ n: number }[]>(Prisma.sql`
-    SELECT count(*)::int AS n FROM public.problem
+  const [n] = await tx.$queryRaw<{ live: number; locked: string[] }[]>(Prisma.sql`
+    SELECT count(*) FILTER (WHERE direct_use_allowed)::int AS live,
+      coalesce(array_agg(external_id) FILTER (WHERE NOT direct_use_allowed), '{}') AS locked
+    FROM public.problem
     WHERE external_id = ANY(${olds}::text[]) AND review_status = 'approved'`);
-  if (live?.n)
-    stop(`${key}: 고쳐 바꾼 문항의 옛 행 ${live.n}개가 아직 출제 중이다 — swap 명령으로 바꾼다`);
+  if (n?.live)
+    stop(`${key}: 고쳐 바꾼 문항의 옛 행 ${n.live}개가 아직 출제 중이다 — swap 명령으로 바꾼다`);
+  // 잠긴 옛 행은 출제되지 않는다. 교체가 그 행을 보고 적었으면 지나가고, 기록이 없으면 사람이 무엇을 할지 모르므로 멈춘다.
+  const unknown = (n?.locked ?? []).filter((id) => !recorded.has(id));
+  if (unknown.length)
+    stop(`${key}: 잠긴 채 승인으로 남은 옛 행 ${unknown.length}개의 교체 기록이 없다 — 교체 원장 폴더(--swap-out)를 준다`);
 }
 
 /** 묶음의 행을 읽는다. 명부의 지문과 다르거나 모르는 상태인 행이 있으면 멈춘다. */
@@ -224,6 +236,8 @@ export async function writeBatch(
   retired: Retired = NONE,
   /** 이 묶음의 새 행과 짝인 옛 행(`swap.ts`). 하나라도 아직 승인돼 있으면 멈춘다. */
   replacing: readonly string[] = [],
+  /** 교체 원장에 줄이 있는 옛 행(`assertNotReplacing`) */
+  recorded: ReadonlySet<string> = new Set(),
 ) {
   if (items.length !== b.rows.length) stop(`${b.key}: 문항 수가 다르다`);
   const { created, existing } = await storePendingAdoption(
@@ -232,7 +246,7 @@ export async function writeBatch(
     async (tx) => {
       await begin(tx);
       await assertFormat(tx, m);
-      await assertNotReplacing(tx, b.key, replacing);
+      await assertNotReplacing(tx, b.key, replacing, recorded);
       await assertNoTwin(tx, m, b, retired);
       const { missing } = await look(tx as Tx, b);
       const absent = new Set(missing);
@@ -263,9 +277,10 @@ export async function releaseBatch(
   approvalTable?: boolean,
   retired: Retired = NONE,
   replacing: readonly string[] = [],
+  recorded: ReadonlySet<string> = new Set(),
 ) {
   return host.$transaction(
-    (tx) => releaseIn(tx, m, b, { approvalTable, retired, replacing }),
+    (tx) => releaseIn(tx, m, b, { approvalTable, retired, replacing, recorded }),
     OPTIONS,
   );
 }
@@ -273,6 +288,8 @@ export type ReleaseOptions = {
   approvalTable?: boolean;
   retired?: Retired;
   replacing?: readonly string[];
+  /** 교체 원장에 줄이 있는 옛 행 */
+  recorded?: ReadonlySet<string>;
   /** 승인 표로 볼 때 열린 명부 지문. 없으면 이 코드의 `OPEN_MANIFESTS`. */
   manifests?: readonly string[];
 };
@@ -284,12 +301,12 @@ export async function releaseIn(
   tx: Tx,
   m: ItemManifest,
   b: Batch,
-  { approvalTable, retired = NONE, replacing = [], manifests }: ReleaseOptions = {},
+  { approvalTable, retired = NONE, replacing = [], recorded, manifests }: ReleaseOptions = {},
 ) {
   {
     await begin(tx);
     await assertFormat(tx, m);
-    await assertNotReplacing(tx, b.key, replacing);
+    await assertNotReplacing(tx, b.key, replacing, recorded);
     const { rows, missing } = await look(tx, b);
     if (missing.length) stop(`${b.key}: 아직 넣지 않은 행 ${missing.length}개`);
     await assertNoTwin(tx, m, b, retired);

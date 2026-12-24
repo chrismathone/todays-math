@@ -53,6 +53,7 @@ import {
   retiredRowsOf,
   swapCutover,
   swapRelease,
+  swapReset,
   swapRevert,
   swapState,
   swapWithdraw,
@@ -62,6 +63,7 @@ import {
   type SwapLine,
 } from "../../../scripts/qa/high-items/adoption/swap";
 import type { PendingAdoptionItem } from "@/lib/examStudy/storePendingAdoption";
+import entries from "@/lib/problem/highItemEntries.json";
 import { OPEN_MANIFESTS } from "@/lib/problem/engineApprovalManifests";
 import { openHighCommon1World } from "../helpers/highCommon1World";
 import { pglitePrisma } from "../helpers/pglitePrisma";
@@ -96,11 +98,13 @@ const ADDED = swap.batches.reduce((n, s) => n + s.added.length, 0);
 const RETIRED = swap.batches.reduce((n, s) => n + s.retired.length, 0);
 const { retired, olds } = replacementsAgainst(newJson, [oldJson]);
 const made = new Map<string, PendingAdoptionItem[]>();
-/** 운영에 배포된 코드: 지금의 OPEN_MANIFESTS(새 명부 포함) */
+/** 운영에 배포된 코드: 지금의 OPEN_MANIFESTS(새 명부 포함)와 엔진 목록(새 행 포함) */
 const DEPLOYED: Deployed = {
   commit: "test",
   manifests: OPEN_MANIFESTS.map((m) => m.sha256),
-  listed: new Set(),
+  listed: new Set(
+    (entries.groups as { externalIds: string[] }[]).flatMap((g) => g.externalIds),
+  ),
 };
 
 let pg: Db;
@@ -276,15 +280,21 @@ it("짝이 없으면 멈춘다 · 바꾸는 수가 확인한 수와 다르면 �
   expect(retired.size).toBe(EXPECT);
 });
 
-it("배포된 커밋을 git 으로 읽는다 — 커밋이 아니면 멈춘다", () => {
+it("배포된 커밋을 git 으로 읽는다 — 커밋이 아니거나 origin/main 에 없으면 멈춘다", () => {
   const files: Record<string, string> = {
     "src/lib/problem/engineApprovalManifests.ts": `export const OPEN_MANIFESTS = [{ sha256: "${OLD}", note: "" }, { sha256:  "${swap.newSha}" }];`,
     "src/lib/problem/highItemEntries.json": JSON.stringify({
       groups: [{ externalIds: ["a", "b"] }, { externalIds: ["c"] }],
     }),
   };
+  let onMain = true;
   const show = (...args: string[]) => {
     if (args[0] === "rev-parse") return "0123456789abcdef0123456789abcdef01234567\n";
+    if (args[0] === "merge-base") {
+      expect(args).toEqual(["merge-base", "--is-ancestor", "0123456789abcdef0123456789abcdef01234567", "origin/main"]);
+      if (!onMain) throw new Error("exit 1");
+      return "";
+    }
     const [, file] = args[1]!.split(":");
     return files[file!]!;
   };
@@ -293,6 +303,8 @@ it("배포된 커밋을 git 으로 읽는다 — 커밋이 아니면 멈춘다",
   expect(d.manifests).toEqual([OLD, swap.newSha]);
   expect([...d.listed]).toEqual(["a", "b", "c"]);
   expect(() => deployedAt("HEAD; rm", show)).toThrow("커밋이 아니다");
+  onMain = false;
+  expect(() => deployedAt("0123456", show)).toThrow("origin/main 에 없다");
 });
 
 it("겹침 검사의 예외는 «바꾸는 옛 행»으로 넘긴 것뿐이다 — 없으면 예외가 없고, 다른 유형이면 여전히 겹침이다", async () => {
@@ -325,6 +337,11 @@ it("순서가 틀리면 멈추고 아무것도 바꾸지 않는다 — 넣기 �
   await expect(
     swapWithdraw(host, newManifest, swap, keep(), [], stale),
   ).rejects.toThrow("OPEN_MANIFESTS 에 새 명부가 없다");
+  // 승인 표로 판정해도 엔진 목록에 새 행이 없으면 멈춘다(표를 끄면 그 문항이 옛 판 · 새 판 둘 다 빠진다).
+  const unlisted: Deployed = { ...DEPLOYED, listed: new Set() };
+  await expect(
+    swapCutover(host, newManifest, swap, keep(), [], unlisted),
+  ).rejects.toThrow("목록에 새 행이 없다");
   // 빈 묶음 목록은 아무것도 하지 않는다.
   const empty = only(full, []);
   expect(await swapCutover(host, newManifest, empty, keep(), [], DEPLOYED)).toEqual([]);
@@ -457,9 +474,11 @@ it("묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로 �
   await expect(
     swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED, { between }),
   ).rejects.toThrow(`새 행의 승인이 새 명부와 맞지 않는다 ${odd}`);
-  // 앞의 두 묶음은 바뀌었고 셋째 묶음은 그대로다(새 행도 승인되지 않았다).
+  // 앞의 두 묶음은 바뀌었고 셋째 묶음은 그대로다(새 행도 승인되지 않았다). 사람이 뺀 옛 행 둘의 새 행은 열지 않고
+  // 검수 대기로 두었다.
   expect(await statusOf([addedOf(first!), addedOf(second!)])).toMatchObject({
-    approved: first!.added.length + second!.added.length,
+    approved: first!.added.length + second!.added.length - 2,
+    pending: 2,
   });
   expect(await statusOf([retiredRowsOf(first!)])).toMatchObject({
     rejected: first!.retired.length,
@@ -483,13 +502,18 @@ it("묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로 �
   expect(
     await swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED),
   ).toEqual([
-    { batch: first!.key, withdrawn: 0 },
-    { batch: second!.key, withdrawn: 0 },
-    { batch: third!.key, withdrawn: third!.retired.length },
+    { batch: first!.key, withdrawn: 0, held: [], elsewhere: 0 },
+    { batch: second!.key, withdrawn: 0, held: [], elsewhere: 0 },
+    { batch: third!.key, withdrawn: third!.retired.length, held: [], elsewhere: 0 },
   ]);
   expect(
     await swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED),
-  ).toEqual(swap.batches.map((s) => ({ batch: s.key, withdrawn: 0 })));
+  ).toEqual(swap.batches.map((s) => ({ batch: s.key, withdrawn: 0, held: [], elsewhere: 0 })));
+  const pairOf = (old: string) => second!.pairs.find((p) => p.old.externalId === old)!.next.externalId;
+  expect(ledger.filter((l) => l.kind === "held").map((l) => l.externalId)).toEqual([
+    pairOf(rejected),
+    pairOf(locked),
+  ]);
   const withdrawn = ledger.filter((l) => l.kind === "withdrawn");
   expect(withdrawn).toHaveLength(RETIRED - 2);
   expect(
@@ -508,9 +532,11 @@ it("묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로 �
     locked: 1,
     n: RETIRED,
   });
-  expect(await statusOf(addedBatches())).toMatchObject({ approved: ADDED });
+  expect(await statusOf(addedBatches())).toMatchObject({ approved: ADDED - 2, pending: 2 });
   const seen = await host.$transaction((tx) => swapState(tx as Tx, swap, ledger));
-  expect(seen.batches.every((b) => b.bothLive === 0)).toBe(true);
+  expect(seen.batches.every((b) => b.bothLive === 0 && b.bothDead === 0)).toBe(true);
+  expect(seen.batches[1]!.held).toEqual([pairOf(rejected), pairOf(locked)]);
+  expect(seen.batches[1]!.keptOut).toEqual([rejected, locked]);
   expect(await outside()).toBe(untouched);
 }, 600_000);
 
@@ -525,30 +551,36 @@ it("되돌리기는 원장이 모자라면 아무것도 바꾸지 않는다 · �
       ledger.filter((l) => l !== missing),
       DEPLOYED,
     ),
-  ).rejects.toThrow("원장에 거둔 기록이 없는 옛 행 1개");
+  ).rejects.toThrow("다시 열 수 있는지 모르는 옛 행 1개 — 아무것도 바꾸지 않았다");
+  // 사람이 뺀 옛 행 둘은 다시 열지 않는다 — 그 수를 확인받는다.
+  await expect(swapRevert(host, swap, keep(), [...ledger], DEPLOYED)).rejects.toThrow(
+    "사람이 뺀 옛 행 2개는 다시 열지 않는다",
+  );
   // 첫 묶음의 옛 행이 승인된 판(b24267…)이 배포된 코드에서 빠졌다.
   const narrow: Deployed = {
     ...DEPLOYED,
     manifests: DEPLOYED.manifests.filter((m) => m !== EARLIER[0]),
   };
-  await expect(swapRevert(host, swap, keep(), [...ledger], narrow)).rejects.toThrow(
+  await expect(swapRevert(host, swap, keep(), [...ledger], narrow, { keepOut: 2 })).rejects.toThrow(
     "되살릴 옛 행의 자격",
   );
   expect(await snapshot()).toEqual(before);
   expect(ledger.filter((l) => l.kind === "closed")).toEqual([]);
 }, 240_000);
 
+
 it("되돌리면 한 거래에서 거둔 옛 행이 다시 열리고 새 행은 반려로 — 이미 빠져 있던 옛 행은 그대로 · 두 번 돌려도 같다", async () => {
   // 옛 행의 승인은 b24267… · 3f0406… · a75dd82… 로 갈려 있다.
-  expect(await swapRevert(host, swap, keep(), [...ledger], DEPLOYED)).toEqual(
+  expect(await swapRevert(host, swap, keep(), [...ledger], DEPLOYED, { keepOut: 2 })).toEqual(
     swap.batches.map((s, i) => ({
       batch: s.key,
-      closed: s.added.length,
+      closed: s.added.length - (i === 1 ? 2 : 0),
       reopened: s.retired.length - (i === 1 ? 2 : 0),
+      kept: i === 1 ? 2 : 0,
     })),
   );
-  expect(await swapRevert(host, swap, keep(), [...ledger], DEPLOYED)).toEqual(
-    swap.batches.map((s) => ({ batch: s.key, closed: 0, reopened: 0 })),
+  expect(await swapRevert(host, swap, keep(), [...ledger], DEPLOYED, { keepOut: 2 })).toEqual(
+    swap.batches.map((s, i) => ({ batch: s.key, closed: 0, reopened: 0, kept: i === 1 ? 2 : 0 })),
   );
   expect(await statusOf(retiredBatches())).toEqual({
     pending: 0,
@@ -557,7 +589,12 @@ it("되돌리면 한 거래에서 거둔 옛 행이 다시 열리고 새 행은 
     locked: 1,
     n: RETIRED,
   });
-  expect(await statusOf(addedBatches())).toMatchObject({ rejected: ADDED, approved: 0 });
+  // 검수 대기로 둔 새 행 둘은 그대로다.
+  expect(await statusOf(addedBatches())).toMatchObject({
+    rejected: ADDED - 2,
+    pending: 2,
+    approved: 0,
+  });
   // 되돌린 새 행은 다시 열지 않는다(사람이 정한다).
   await expect(
     swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED),
@@ -565,13 +602,17 @@ it("되돌리면 한 거래에서 거둔 옛 행이 다시 열리고 새 행은 
   expect(await outside()).toBe(untouched);
 }, 600_000);
 
-it("거둔 옛 행은 검수 대기 목록에 오르지 않는다 — 반려는 검수 대기가 아니다", async () => {
-  // 다시 한 번 바꾼다: 사람이 새 행을 검수 대기로 돌린 뒤.
-  await pg.query(
-    "UPDATE problem SET review_status = 'pending' WHERE external_id = ANY($1::text[])",
-    [ids(addedBatches())],
+it("다시 바꾸려면 도구가 닫은 새 행을 검수 대기로 돌린다 — 거둔 옛 행은 검수 대기 목록에 오르지 않는다", async () => {
+  const reset = await swapReset(host, swap, keep(), [...ledger]);
+  expect(reset.map((r) => r.pended)).toEqual(
+    swap.batches.map((s, i) => s.added.length - (i === 1 ? 2 : 0)),
   );
+  expect(reset.flatMap((r) => r.untouched)).toEqual([]);
   await swapCutover(host, newManifest, swap, keep(), [...ledger], DEPLOYED);
+  // 반려는 검수 대기가 아니다. 잠긴 옛 행 하나는 승인인 채로 출제되지 않는다.
   expect(await statusOf(retiredBatches())).toMatchObject({ pending: 0, approved: 1 });
-  expect(await statusOf(addedBatches())).toMatchObject({ approved: ADDED });
+  expect(await statusOf(addedBatches())).toMatchObject({ approved: ADDED - 2, pending: 2 });
+  const seen = await host.$transaction((tx) => swapState(tx as Tx, swap, ledger));
+  expect(seen.batches.every((b) => b.bothLive === 0 && b.bothDead === 0)).toBe(true);
+  expect(await outside()).toBe(untouched);
 }, 600_000);

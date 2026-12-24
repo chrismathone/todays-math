@@ -14,7 +14,7 @@
  * - why-the-table-works: 발문이 «전개한 식의 계수를 견주어» 설명하라고 한다. 계수 비교는 항등식(HC10107)의 도구이다.
  */
 import { divisors } from "../check";
-import { aim, remark, seat, signSafe } from "../more";
+import { aim, remark, retext, seat, signSafe } from "../more";
 import { P, p, sgn } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -306,13 +306,10 @@ export const x06: HighExpansion = {
       same: (a, b, q2, q1, q0, r) => [division(X.times(a).minus(b), C([q2, q1, q0]), P.num(r))],
       // 첫 기준의 대안 «x를 묶어 내지 않고»는 묶는 것이 일차항의 계수이다. 발문이 «조립제법을 이용하여»이므로
       // 직접 나누는 길을 대안으로 두지 않고, 조립제법으로 가는 다른 길을 쓴다(2026-12-24 검토).
-      patch: (item: HighCase, a: number) =>
-        remark(
-          item,
-          1,
-          2,
-          `주어진 식을 $${a}$로 나눈 식을 같은 수로 조립제법하고, 그 나머지에 $${a}$를 곱해도 된다.`,
-        ),
+      // 둘째 검토: «식을 a로 나눈 식을 조립제법»하는 길은 아래 줄이 곧 바른 몫이라 둘째 기준(«아래 줄의 식은 몫의
+      // a배라 그대로 쓸 수 없다»)이 거짓이 된다. 아래 줄을 본풀이와 같게 얻는 길만 둔다.
+      patch: (item: HighCase) =>
+        remark(item, 1, 2, "표를 그리지 않고 아래 줄의 수를 구하는 곱셈과 덧셈을 차례로 적어도 된다."),
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -407,9 +404,11 @@ export const x06: HighExpansion = {
       same: (q, k, r) => [byLinear(k, [q, q, q], r)],
       // 둘째 기준의 오류 «세 수가 같은 까닭을 쓰지 않았다»는 답이 맞을 수 있다. 실제로 답이 틀리는 잘못으로 쓴다.
       // 첫 기준의 오류 «둘째 줄의 수를 그대로 k로 보았다»는 x³의 계수가 1이면 둘째 줄의 수가 곧 k라 답이 맞는다.
+      // 둘째 검토: «k의 부호를 반대로»만 쓰면 둘째 기준이 허용한 «세 수가 같으면 k로 나눈 세 수도 같다»로 가서
+      // 정답이 나온다. 틀린 k로 둘째 줄을 나누는 데까지 써서 어느 길로도 답이 틀리게 한다(다섯 문항 모두 — 총괄 결정 4).
       patch: (item: HighCase, q: number, k: number) =>
         remark(
-          remark(item, 1, 3, "$k$의 부호를 반대로 정하였다."),
+          remark(item, 1, 3, "$k$의 부호를 반대로 정하고, 그 수로 둘째 줄의 수를 나누어 아래 줄을 구하였다."),
           2,
           3,
           `둘째 줄의 수 $${q * k}$를 아래 줄의 수로 그대로 옮겨 적었다.`,
@@ -553,8 +552,10 @@ export const x06: HighExpansion = {
       // «함께 0이 되는지 확인하지 않았다»는 답이 맞을 수 있다. 답이 틀리는 잘못으로 바꾼다.
       // 첫째 · 둘째 기준의 대안(전개한 식을 빼기 · 대입하여 전개)은 발문의 «조립제법을 거듭 이용하여»를 따르지
       // 않는다(2026-12-24 검토). 조립제법으로 가는 다른 길을 쓴다.
-      patch: (item: HighCase, k: number) =>
-        remark(
+      patch: (item: HighCase, k: number, _m: number, v: number) => {
+        // 둘째 검토: 상수가 1이면 고친 식의 계수(1, 0, m, 0, 1)가 거꾸로 놓아도 같아 둘째 기준의 오류 «나머지를 높은
+        // 차수의 계수부터 거꾸로 놓았다»가 정답에 이른다. 그때만 답이 틀리는 다른 잘못으로 쓴다.
+        const out = remark(
           remark(
             remark(
               remark(item, 0, 3, "왼쪽에 쓰는 수의 부호를 반대로 하였다."),
@@ -569,7 +570,15 @@ export const x06: HighExpansion = {
           3,
           3,
           "$t=0$이 아니라 $x=0$일 때 식의 값이 가장 작다고 보았다.",
-        ),
+        );
+        return v === 1
+          ? retext(
+              out,
+              "나머지를 높은 차수의 계수부터 거꾸로 놓았다.",
+              "나머지 $0$을 빠뜨리고 남은 수를 차례로 계수로 놓았다.",
+            )
+          : out;
+      },
       count: 5,
     }),
     "tables-with-the-same-last-row": more<[number, number, number, number, number, number]>({
@@ -724,7 +733,13 @@ export const x06: HighExpansion = {
         remark(
           remark(
             // 첫째 식과 셋째 식의 차는 풀이의 두 식과 다른 식이다(같은 것은 a, b의 값) — «같은 두 식»이라 쓰지 않는다.
-            remark(item, 2, 2, "첫째 식과 셋째 식의 차를 써서 $c$를 없앤 식을 세워도 된다."),
+            // 둘째 검토: 식 하나만 세운 답안이 부분 점수(«c를 없앤 식을 하나 얻었다»)와 겹쳐 읽히지 않게 연립까지 쓴다.
+            remark(
+              item,
+              2,
+              2,
+              "첫째 식과 셋째 식의 차를 써서 $c$를 없앤 식을 세우고, 다른 한 식과 연립하여 $a$, $b$를 구해도 된다.",
+            ),
             3,
             2,
             "구한 두 값을 둘째나 셋째 나머지의 식에 대입하여 $c$를 구하고, 조립제법으로 세 나머지를 확인해도 된다.",
@@ -763,7 +778,8 @@ export const x06: HighExpansion = {
                 remark(item, 0, 3, "$d$를 처음의 식의 상수항으로 보았다."),
                 0,
                 2,
-                `처음의 식을 $${X.minus(k).tex}$로 나눈 등식과 주어진 꼴을 견주어 $d$가 그 나머지임을 보여도 된다.`,
+                // 둘째 검토: 만점은 «하나로 정해진다»까지 요구하므로 대안도 거기까지 쓴다(부분 점수와 갈린다).
+                `처음의 식을 $${X.minus(k).tex}$로 나눈 등식과 주어진 꼴을 견주어도 된다. 이때 몫과 나머지가 하나로 정해지므로 $d$와 중괄호 안의 식도 하나로 정해짐을 밝힌다.`,
               ),
               1,
               3,

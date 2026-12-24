@@ -8,19 +8,20 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병�
 - [바꾼 문항 전부](high-common1-published-fixes-20261224-items.md) — 143문항 · 옛/새 외부 ID · 발문 · 해설 · 채점 기준 · **객관식 오답 설명**의 바뀐 줄
 - [첫 고침 뒤에 다시 바뀐 문항](high-common1-published-fixes-20261224-again.md) — 57문항(첫 고침 `937d7b29e` → 지금). 번호는 위 문서의 번호
 - [확장 판(x1)에서 바뀐 문항](high-common1-published-fixes-20261224-x1.md) — 48문항(유형 · 변형 번호). 아직 공개하지 않은 판
+- **[둘째 검토 뒤에 다시 바뀐 문항](high-common1-published-fixes-20261224-again2.md)** — 공개 35문항(`4282b2655` → 지금 · 번호는 items 문서의 번호) + 확장 판 32문항(§2.6)
 
 ## 1. 결과 한눈에
 
 | | 값 |
 |---|---|
 | 옛 명부(운영에 공개된 판) | `a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709` — 135묶음 6,750행 |
-| 새 명부 | `7cb2cc94d5af949294b4233042e1f533d6f483a90a0309517e45721a4859b08b` — 135묶음 6,750행 |
+| 새 명부 | `3f473c53690860bf43f0829deffcce0ebc9d556a507698f1c6d5532d1b27e3f9` — 135묶음 6,750행 (둘째 검토 반영 · §2.6. 그 앞의 `7cb2cc…` 는 공개하지 않아 `OPEN_MANIFESTS` 에서 바꿔 넣었다) |
 | 그대로인 행 | 6,607 — 외부 ID · 행 지문(`rowDigest`)까지 같다(`diffManifests` 가 견준다). 새 묶음(`fresh`) 0 |
 | 바꾼 문항 | **143** (38유형 · 14묶음 · 서술형 98 · 객관식 43 · 단답형 2) — **정답은 143개 모두 그대로**, 발문의 조건값(자리)도 그대로 |
 | 새 행 / 옛 행 | 143 / 143 — 옛 행과 새 행은 유형 · 씨앗(자리)으로 하나씩 짝을 이룬다 |
 | 엔진 목록(`highItemEntries.json`) | 6,893행 = 6,750 + 옛 행 143 · 1,388무리 |
 | 얼린 유형(`published.json`) | 1,350 = `3f0406…` 의 870 + `a75dd82…` 에 새로 든 480(`pin.ts --add`) |
-| `OPEN_MANIFESTS` | 옛 지문 다섯(`a63421…` · `761ace…` · `b24267…` · `3f0406…` · `a75dd82…`) 그대로 + 새 지문 `7cb2cc…`. 공개하지 않은 `dde607…` 은 빼고 보관 폴더에서도 지웠다 |
+| `OPEN_MANIFESTS` | 옛 지문 다섯(`a63421…` · `761ace…` · `b24267…` · `3f0406…` · `a75dd82…`) 그대로 + 새 지문 `3f473c…`. 공개하지 않은 `dde607…` 은 빼고 보관 폴더에서도 지웠다 |
 | 묶음별 바꾼 수 | HC10101 단답 1 · 서술 3 / HC10102 객관 3 / HC10103 서술 1 / HC10105 객관 15 · 서술 42 / HC10106 객관 21 · 서술 35 / HC10111 서술 1 / HC10201 서술 10 / HC10203 서술 1 / HC10204 단답 1 / HC10206 객관 4 · 서술 5 |
 
 141 에서 143 이 된 까닭: 공개 문항 전수(6,750)에서 분모가 1인 분수를 찾아 둘을 더 고쳤다(§2.3).
@@ -64,7 +65,7 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병�
 | HC10105 remainder-by-product-of-quadratics | 5 | 네 계수 대안(HC10107 의 미정계수법)을 뺐다. 대안은 차시 안의 다른 길 «$x^2-d$로 나눈 꼴에서 먼저 시작하여 같은 방법으로 구해도 된다.» | `x05.ts` |
 | HC10105 uniqueness-of-division | 5 | 대안 끝에 «이때 몫과 나머지가 하나뿐임을 근거로 든다.» | `x05.ts` |
 | HC10105 all-exact-quadratic-divisors | 5 | 부분 «$a$에 대한 식은 얻었으나 정수 $a$의 후보를 정하지 못했다.» | `x05.ts` |
-| HC10106 constant-middle-row | 5 | (앞선 흠 1) 기준 1 의 오류 «둘째 줄의 수를 그대로 $k$로 보았다» 는 공개 #88 · #89 에서 따라가면 정답이 나왔다 → 다섯 문항 모두 «$k$의 부호를 반대로 정하였다.» 기준 2 의 오류(«둘째 줄의 수 $qk$를 아래 줄의 수로 그대로 옮겨 적었다.»)는 첫 고침 그대로 | `x06.ts` |
+| HC10106 constant-middle-row | 5 | (앞선 흠 1) 기준 1 의 오류 «둘째 줄의 수를 그대로 $k$로 보았다» 는 공개 #88 · #91($x^3$의 계수가 $1$인 두 문항 — 둘째 검토가 바로잡은 번호) 에서 따라가면 정답이 나왔다 → 다섯 문항 모두 «$k$의 부호를 반대로 정하였다.» 기준 2 의 오류(«둘째 줄의 수 $qk$를 아래 줄의 수로 그대로 옮겨 적었다.»)는 첫 고침 그대로 | `x06.ts` |
 | HC10106 synthetic-for-scaled-divisor | 5 | (앞선 흠 2) 대안 «직접 나누어도 된다» → «주어진 식을 $a$로 나눈 식을 같은 수로 조립제법하고, 그 나머지에 $a$를 곱해도 된다.» | `x06.ts` |
 | HC10106 least-value-by-recentering | 5 | (앞선 흠 3) 기준 1 대안 «거듭하는 조립제법을 한 표에 이어 적어 계산해도 된다.» · 기준 2 대안 «각 줄의 나머지로 처음의 식을 $x-k$로 거듭 묶은 꼴로 나타낸 뒤 $t$로 바꾸어 써도 된다.» | `x06.ts` |
 | HC10106 only-one-recentered-form | 5 | (앞선 흠 3) 기준 1 대안 «처음의 식을 $x-k$로 나눈 등식과 주어진 꼴을 견주어 $d$가 그 나머지임을 보여도 된다.» | `x06.ts` |
@@ -100,6 +101,31 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병�
 ### 2.5 객관식 오답 설명은 따로 다시 계산해 본다
 
 `src/__tests__/unit/highPublishedDistractors.test.ts` — 바꾼 객관식 43문항(12유형)마다 발문에서 수를 읽어, 정답과 오답 넷을 **설명이 말한 잘못을 끝까지 따라** 따로 계산하고 그 보기와 견준다(엔진 함수를 부르지 않는다 · 모르는 설명이 나오면 실패). 43문항 모두 맞다. 시험을 쓰다 내 계산이 한 번 틀렸다 — unknowns-on-both-sides 의 «$x^2$의 계수» 를 몫의 것으로 읽었는데, 나뉘는 식의 것이다(앞 열의 아래 줄 대신 첫 줄의 수를 곱한 잘못). 문항이 아니라 시험을 고쳤다.
+
+### 2.6 둘째 검토(4282b2655)의 반영 — 다시 바뀐 35문항 · 확장 판 32문항
+
+총괄 결정 4 · 5 · 6 대로 했다. 정답 · 조건값 · 자리는 그대로이고, 붙임의 문장 말고는 바꾸지 않았다. 앞뒤 글은 [again2 문서](high-common1-published-fixes-20261224-again2.md).
+
+| 유형 | 공개 번호 | 고친 것 | 고친 곳 | 확장 판 |
+|---|---|---|---|---|
+| HC10106 only-one-recentered-form | 102~106 | (막는 흠 1) 기준 1 대안 «처음의 식을 $x-k$로 나눈 등식과 주어진 꼴을 견주어도 된다. 이때 몫과 나머지가 하나로 정해지므로 $d$와 중괄호 안의 식도 하나로 정해짐을 밝힌다.» | `x06.ts` | 1~5 |
+| HC10106 synthetic-for-scaled-divisor | 112~116 | (막는 흠 2) 기준 1 대안 «표를 그리지 않고 아래 줄의 수를 구하는 곱셈과 덧셈을 차례로 적어도 된다.» | `x06.ts` | 1~5 |
+| HC10105 unfinished-division | 56~60 | 넷째 줄(«…로 묶으면 좌변의 식은 …이다.»)을 지웠다. 🔴 **붙임과 다른 것**: 서술형 풀이는 다섯 줄 이상이어야 해서(`reasoning/adapter.ts` 가 거절한다) 마지막 줄을 «…은 차수가 나누는 식보다 낮으므로 나눗셈이 끝났다.» 와 «따라서 바른 몫은 …, 나머지는 …이다.» 두 줄로 갈랐다. 채점 기준 줄이 아니라 점수 · 기준은 그대로 | `x05.ts` | 1~5 |
+| HC10105 remainder-by-product-of-quadratics | 41~45 | 기준 2 대안 끝에 «$x^2-d$로 나눈 꼴에서 시작했으면 $-(c+d)L=r-s$에서 $L$을 구해도 된다.», 기준 3 대안 끝에 «… $(x^2-d)L+s$을 전개해도 된다.» — 식은 문항마다 계산(41 $-2L=-2x+2$ · 42 $-3L=3x-9$ · 43 $-3L=-6x+9$ · 44 $-4L=8x-8$ · 45 $-4L=-8x-8$, 붙임과 같다) | `x05.ts` | 1~5 |
+| HC10106 constant-middle-row | 87~91 | 기준 1 오류 «$k$의 부호를 반대로 정하고, 그 수로 둘째 줄의 수를 나누어 아래 줄을 구하였다.» — 결정 4 대로 다섯 문항 모두 | `x06.ts` | 1~5 |
+| HC10204 power-in-denominator | 134 | «$i^{12}=1$이므로 $\dfrac{6}{i^{12}}=6$이다.» | `fixes.ts` | — |
+| HC10106 same-remainder-for-three-divisors | 107~111 | 대안 «첫째 식과 셋째 식의 차를 써서 $c$를 없앤 식을 세우고, 다른 한 식과 연립하여 $a$, $b$를 구해도 된다.» | `x06.ts` | 1~5 |
+| HC10106 least-value-by-recentering | 100 | 기준 2 오류 «나머지 $0$을 빠뜨리고 남은 수를 차례로 계수로 놓았다.» — 상수가 $1$이라 고친 식의 계수가 거꾸로 놓아도 같은 문항에만(공개 100번 하나, 확장 판 없음) | `x06.ts` | — |
+| HC10105 all-exact-quadratic-divisors | 25 · 27 | 기준 3 오류 «$a$의 값을 $b=a^2+m$에 넣을 때 계산을 잘못하였다.» — 맞는 $a$가 하나인 문항(25 $b=a^2-1$ · 27 $b=a^2+2$) | `x05.ts` | 1($b=a^2-8$) · 3($b=a^2+7$) |
+| HC10103 volume-of-cut-cube | 8 | 기준 2 부분 «작은 정육면체의 부피가 한 모서리의 길이를 세 번 곱한 것임을 말로만 썼다.» · 기준 3 오류 «작은 정육면체의 부피를 빼지 않고 더하였다.» — 기준 3 대안의 세제곱의 차 공식은 HC10103 이라 둔다(결정 6) | `fixes.ts` | — |
+
+결정 5 대로 why-real-is-needed 기준 2 · two-divisions-in-a-row 의 배점 · 본풀이의 계수 견주기는 두었다.
+
+확인한 값(명부를 한 번만 다시 만든 뒤):
+
+- 새 명부 `3f473c…` 를 옛 명부 `a75dd82…` 와 견주면 그대로인 행 **6,607**(외부 ID · 행 지문까지 같음) · 바꾼 문항 **143** · 14묶음 · 새 묶음 0. 앞의 `7cb2cc…` 와 견주면 6,715행이 같고 새 ID 를 받은 것은 **35**(붙임의 문항 그대로).
+- 정답은 35문항 모두 그대로(문서 도구가 다르면 멈춘다). 확장 판의 정답 · 객관식 오답 설명도 그대로이고 바뀐 것은 32문항(7유형) — 검토가 짚은 수와 같다.
+- `pin.ts` — 얼린 유형 1,350 · 빠진 것 0 · 고친 유형 38 · 고친 문항 143. 엔진 목록 6,893행 · 1,388무리.
 
 ## 3. 한 문항씩 바꾸는 도구 — 총괄 결정 A ~ I 의 반영
 
@@ -158,29 +184,72 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병�
 함께 돌린 것(`--maxWorkers=2`, 나누어): 고등 단위 시험 17파일 2,204개 · `highPublishedPins` · `highPublishedDistractors` · `highItemsAdoptionPglite` · `highItemsReleasePglite`(142) · `engineApprovalSwitchPglite` · `reasoningAdoptionPglite` · `highCommon1RecoveryPglite` 통과, 타입 검사 통과.
 `highItemsReleasePglite` 는 승인 표가 있는 세계에서 목록 판정을 보던 시험이라, 이제 목록으로 판정하라고 적어서 부른다(`LIST`). 시간 초과 둘은 이번 고침과 상관없다: `highCommon1LinkPglite` «시험지도 같은 행만…» 은 origin/main 에서도 60초 상한을 넘는다(기계 부하 16 · main 62초 · 이 가지 60초) · `highReasoningAdoptionPglite` 는 혼자 돌리면 통과(20초 상한에 붙어 있다).
 
+### 3.4 교체 도구 검토(막는 흠)의 반영
+
+검토의 실험 — 다른 폴더로 `swap-cutover` 를 다시 돌리면 그 폴더의 원장에 거둔 옛 행 143개가 «처음부터 빠져 있던 행»(`out`)으로 적히고, 그 원장으로 되돌리면 새 행 143개를 닫고 옛 행은 하나도 열지 않았다 — 을 시험으로 세워 옛 도구에서 빨간 것을 본 뒤 고쳤다.
+
+| 검토 | 한 것 |
+|---|---|
+| 1. 되돌리기가 원장 폴더만 믿는다 | 짝마다 DB 의 두 행과 원장의 **마지막 줄**을 함께 본다(`classify` · `backKind`). 다른 폴더로 다시 바꾸면 원장에 줄이 없고 새 행은 승인 · 옛 행은 닫혀 있으므로 «이미 바뀜»(`elsewhere`)으로 세고 **아무것도 적지 않는다**(실행기가 «이미 바뀜 N개 — 되돌리기는 처음 바꾼 폴더로» 를 낸다). 되돌리기는 새 행을 닫기 전에 옛 행 전부를 «다시 연다 · 이미 출제 중 · 사람이 뺐다 · 모른다» 로 가르고, «모른다»(원장에 기록이 없는데 닫혀 있다)가 하나라도 있으면 아무것도 바꾸지 않고 행마다 까닭을 내고 멈춘다. 옛 행을 다시 열기와 새 행을 닫기는 한 거래 |
+| 1. `swap-check` 가 둘 다 닫힌 짝을 못 센다 | `bothDead` — 옛 행 · 새 행이 둘 다 출제되지 않는데 사람이 뺀 것이 아닌 짝. 하나라도 있으면 종료 코드 1 |
+| 2. 사람의 결정을 지킨다 | 되돌리며 다시 연 옛 행은 원장에 `reopened` 로 적는다. 그 뒤에 사람이 반려 · 잠금한 옛 행은 마지막 줄이 `reopened` 이라 «사람이 뺐다» 로 읽히고, 다시 되돌려도 열지 않는다. 사람이 뺀 옛 행의 수는 `--keep-out <수>` 로 확인받아야 되돌린다(다르면 멈춘다 — 그 행들은 열지 않는다) |
+| 2 · 5. 사람이 뺀 옛 행의 새 행 | 바꿀 때 짝인 옛 행이 이미 출제되지 않으면(사람이 뺐다) 새 행을 **열지 않고** 검수 대기로 둔다. 원장에 `out`(옛 행)과 `held`(새 행)를 적고, 실행기가 «검수 대기로 둔 새 행 N개: …» 목록을 낸다. `swap-check` 의 `held` · `keptOut`. 일반 `release` 도 `--swap-out <원장 폴더>` 를 주면 `held` 인 새 행을 열지 않는다 |
+| 3. `--deployed-commit` | `git merge-base --is-ancestor <커밋> origin/main` 이 아니면 멈춘다. 승인 표로 판정해도 그 커밋의 엔진 목록(`highItemEntries.json`)에 새 행이 다 있어야 한다(표를 끄면 두 판 다 빠지지 않게). 운영이 그 커밋을 내는지는 §4 의 배포 상태로 사람이 본다 |
+| 5. 잠긴 옛 행이 일반 `write` · `release` 를 영영 막는다 | `assertNotReplacing` 은 **출제 중인**(승인 · 잠기지 않음) 옛 행만 막는다. 잠긴 채 승인으로 남은 옛 행은 교체 원장(`--swap-out`)에 그 행의 줄이 있으면 지나가고, 없으면 «교체 기록이 없다» 로 멈춘다 |
+| 6. 되돌린 뒤 새 행을 검수 대기로 | `swap-reset` — 이 도구가 닫은 새 행(마지막 줄 `closed` · 반려 · 잠기지 않음)만 검수 대기로 돌리고 `pended` 를 적는다. 사람이 반려 · 잠근 새 행은 건드리지 않고 목록(`untouched`)으로 낸다. 한 거래 · 두 번 돌려도 같다 |
+| 사실: 짝의 유형 차례 | `slotsOf` 가 씨앗의 유형 차례와 문항 차례를 같다고 보던 것을 행의 `familyId` 로 바꿨다. 씨앗 안에서 문항과 유형이 맞지 않으면 멈춘다 |
+
+시험(PGlite · 드라이버가 보내는 형):
+
+- **새로** `src/__tests__/api/highItemsSwapCyclePglite.test.ts` 9개 — **14묶음 · 143문항 전부**: 넣기 → 바꾸기(폴더 A, 143 거둠) → 다른 폴더(B)로 바꾸기(이미 바뀜 143 · B 에 0줄 · DB 그대로) → B 로 되돌리기(«모르는 옛 행 143개» 로 멈춤 · DB 그대로) → A 로 되돌리기(새 143 반려 · 옛 143 승인) → 사람이 옛 행 하나 반려 → 다시 되돌리기(`--keep-out` 없으면 멈춤 · 주면 그 행을 열지 않음) → `swap-reset`(142 · 사람이 잠근 새 행 하나는 목록으로) → 다시 바꾸기(142 거둠 · 사람이 뺀 옛 행의 새 행 하나는 `held`) → 일반 검사의 잠긴 옛 행 · `bothDead` → 마지막 되돌리기(142 · 142 · 1). 36초. 옛 `swap.ts` · `store.ts` 로 돌리면 앞의 세 시험이 운다.
+- `highItemsSwapPglite.test.ts` 15개 — 위 동작에 맞춰 기대값을 고쳤다(사람이 뺀 옛 행 둘의 새 행은 `held` · 되돌리기 `--keep-out 2` · 배포 커밋이 origin/main 에 없으면 멈춤 · 목록에 새 행이 없으면 멈춤 · 마지막은 `swap-reset` 뒤 다시 바꾸기).
+
+남은 것(사실): 옛 행에 붙은 문제 신고는 새 행으로 옮기지 않는다. `swap-revert` 는 한 거래에 약 140번 묻는다(왕복이 0.4초를 넘으면 60초 상한에 닿는다 — 묶음을 `--batches` 로 나누어 되돌릴 수 있다).
+
 ## 4. 운영 차례 (총괄이 한다)
 
 ```
-T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/high-items/adoption/run.ts"
+T="npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts"
 OLD=a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709
-NEW=7cb2cc94d5af949294b4233042e1f533d6f483a90a0309517e45721a4859b08b
-S="--out <폴더> --old-manifest-sha $OLD --expect 143"     # 모든 swap 명령에 같은 폴더(원장 swap.ndjson)
+NEW=3f473c53690860bf43f0829deffcce0ebc9d556a507698f1c6d5532d1b27e3f9
+OUT=<원장 폴더>        # 오래 남는 곳(이 맥의 저장소 밖 · 예: ~/todays-math-swap/20261224). 끝날 때마다 한 벌 더 복사한다
+S="--out $OUT --old-manifest-sha $OLD --expect 143"     # 모든 swap 명령에 같은 폴더(원장 swap.ndjson)
 ```
 
-1. 이 가지를 병합 · 배포한다. 배포만으로는 운영이 바뀌지 않는다 — 새 행은 아직 DB 에 없고, 옛 행은 그대로 승인돼 있다. 배포된 커밋을 `<커밋>` 으로 적어 둔다(그 커밋의 `OPEN_MANIFESTS` 에 `NEW` 가 있어야 한다 — 도구가 git 으로 본다).
-2. `$T swap-check $S` — 읽기만. 새 행 143 은 `missing`, 옛 행 143 은 `approved`(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다). `$T check --out <폴더>` 도 겹침 0 · 형식 판 같음.
-3. `ALLOW_SHARED_IMPORT=1 $T swap-write $S --manifest-sha $NEW --apply` — 새 행만 검수 대기로, 승인 표의 행(새 지문)도 같은 거래에서.
-4. `swap-check` — 새 행 `pending` 143 · 승인 표 `7cb2cc…` 143 · `bothLive` 0. 원하면 새 행을 사람이 읽는다(items 문서).
-5. `ALLOW_SHARED_IMPORT=1 $T swap-cutover $S --manifest-sha $NEW --apply --open-high-common1 --deployed-commit <커밋>` — 묶음마다 한 거래에서 새 행 승인 + 옛 행 반려. 끊기면 같은 명령을 다시 돌린다(남은 묶음만).
-6. `swap-check`(새 행 `approved` 143 · 옛 행 `rejected` = 143 − 이미 빠져 있던 수 · `bothLive` 0 · 종료 코드 0) · `check` · 범위별 수량(트리거가 단원을 적어 두었다 — 읽을 때 다시 센다).
+원장(`$OUT/swap.ndjson`)은 되돌리기의 근거다. 처음 바꾼 폴더로만 되돌린다 — 다른 폴더로 돌리면 도구가 «이미 바뀜» · «모르는 옛 행» 으로 멈추지만, 원장을 잃으면 되돌리기는 손으로 해야 한다. 5 · 되돌리기 뒤에는 폴더를 다른 디스크에 복사해 둔다.
 
-묶음을 나눠 하려면 3 · 5 에 `--batches HC10105/객관식,…` 를 붙인다(기록의 범위가 그 묶음으로 남는다).
+| 차례 | 명령 | 기대하는 출력 | 멈출 때 |
+|---|---|---|---|
+| 1. 병합 · 배포 | 이 가지를 main 에 병합해 민다. 배포된 커밋을 `C` 로 적는다 | `git merge-base --is-ancestor $C origin/main` 이 0 · `git show $C:src/lib/problem/engineApprovalManifests.ts` 에 `$NEW` | 둘 중 하나라도 아니면 멈춘다(도구도 멈춘다) |
+| 1a. 배포 상태 | `gh api "repos/{owner}/{repo}/deployments?sha=$C&environment=Production" --jq '.[0].id'` → `gh api "repos/{owner}/{repo}/deployments/<id>/statuses" --jq '.[0].state'` | `success`(Vercel 이 Ready) | `success` 가 아니면 기다린다. 실패면 Vercel 빌드 기록부터 |
+| 2. 보기 | `$T swap-check $S` | 묶음 14 · 새 행 `missing` 143 · 옛 행 `approved` 143(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다) · `bothLive` 0 · `bothDead` 0 · 종료 코드 0. `$T check --out $OUT` 도 겹침 0 · 형식 판 같음 | 옛 행 `approved` 가 143 이 아니면 아래 «옛 행이 다 승인돼 있지 않을 때» |
+| 3. 넣기 | `ALLOW_SHARED_IMPORT=1 $T swap-write $S --manifest-sha $NEW --apply` | 묶음마다 `created` 합 143 · `approved`(승인 표 행) 합 143 | 오류면 같은 명령을 다시(남은 묶음만 넣는다) |
+| 4. 확인 | `$T swap-check $S` | 새 행 `pending` 143 · 승인 표 `{3f473c…: 143}` · `bothLive` 0 | 다르면 멈춘다 |
+| 4a. 새 행 읽기(원하면) | 문제은행 화면에서 «검수 대기» · 고등 공통수학1 로 걸러 새 외부 ID(items 문서)로 찾는다. 읽기만 하고 승인 단추는 누르지 않는다 | 글이 again2 · items 문서의 «+» 줄과 같다 | 다르면 멈추고 알린다 |
+| 5. 바꾸기 | `ALLOW_SHARED_IMPORT=1 $T swap-cutover $S --manifest-sha $NEW --apply --open-high-common1 --deployed-commit $C` | 묶음마다 `withdrawn` 합 = 143 − (사람이 뺀 옛 행 수) · `held` 빈 목록 · `elsewhere` 0 | «이미 바뀜» 이 나오면 다른 폴더로 돌린 것 — 처음 폴더를 찾는다. `held` 가 있으면 그 새 행은 사람이 읽고 정한다(도구는 열지 않는다). 끊기면 같은 명령을 다시 |
+| 6. 확인 | `$T swap-check $S` | 새 행 `approved` 143 − held · 옛 행 `rejected` = 거둔 수 · `bothLive` 0 · `bothDead` 0 · 종료 코드 0 | 종료 코드 1 이면 멈춘다(`bothLive` 는 함께 출제 · `bothDead` 는 둘 다 빠짐) |
+| 7. 범위 수 | `ENGINE_APPROVAL_TABLE=on ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/db/refresh-bank-scope-counts.ts --apply` (`prisma/drafts/engine-approval-20261223/README.md` 5단계와 같다) | 다시 센 단원 수가 나오고 오류가 없다. `ENGINE_APPROVAL_TABLE` 을 빼면 옛 조건으로 세어 소용이 없다 | 오류면 5분 cron 을 기다렸다가 다시 |
+| 8. 원장 보관 | `$OUT` 을 다른 디스크에 복사 | `swap.ndjson` 의 `withdrawn` 줄 수 = 5의 거둔 수 | — |
+
+묶음을 나눠 하려면 3 · 5 · 되돌리기에 `--batches HC10105/객관식,…` 를 붙인다(기록의 범위가 그 묶음으로 남는다).
+
+### 옛 행이 다 승인돼 있지 않을 때(2 에서 `approved` 가 143 이 아니다)
+
+- 사람이 이미 반려 · 잠근 옛 행이다. 그대로 해도 된다 — 5 에서 그 짝의 새 행은 열리지 않고 검수 대기로 남는다(`held` · 목록). 사람이 새 행을 읽고 승인할지 정한다.
+- 지문이 명부와 다른 옛 행이면 도구가 처음부터 멈춘다(`changed`). 손대지 않고 알린다.
 
 ### 되돌리기
 
-- `ALLOW_SHARED_IMPORT=1 $T swap-revert $S --manifest-sha $NEW --apply --deployed-commit <커밋>` — 한 거래: 원장에 «거두었다» 고 적힌 옛 행을 다시 승인하고 새 행을 반려로. 원장이 모자라면 아무것도 안 바꾸고 수를 알린다. 이미 빠져 있던 옛 행은 그대로 둔다. 새 행은 지우지 않는다(시험지에 담겼을 수 있다).
-- 되돌린 뒤 다시 바꾸려면 새 행을 사람이 검수 대기로 돌린 다음 5번부터.
+| 차례 | 명령 | 기대하는 출력 | 멈출 때 |
+|---|---|---|---|
+| R1. 되돌리기 | `ALLOW_SHARED_IMPORT=1 $T swap-revert $S --manifest-sha $NEW --apply --deployed-commit $C [--keep-out <사람이 뺀 옛 행 수>]` — 처음 바꾼 `$OUT` 으로 | 묶음마다 `closed` 합 = 승인돼 있던 새 행 수(143 − held) · `reopened` 합 = 143 − out · `kept` 합 = out | «모르는 옛 행 N개» 면 다른 폴더다 — 아무것도 안 바뀌었다. «사람이 뺀 옛 행 N개는 다시 열지 않는다» 면 그 목록을 읽고 그대로 둘 때만 `--keep-out N` |
+| R2. 확인 | `$T swap-check $S` | 새 행 `rejected` 143 − held · 옛 행 `approved` 143 − out · `bothLive` 0 · `bothDead` 0 | 종료 코드 1 이면 멈춘다 |
+| R3. 범위 수 · 원장 보관 | 7 · 8 과 같다 | | |
+| R4. 다시 바꾸려면 | `ALLOW_SHARED_IMPORT=1 $T swap-reset $S --manifest-sha $NEW --apply` 뒤 5 부터 | `pended` 합 = R1 의 `closed` 합 · `untouched` 빈 목록 | `untouched` 에 든 새 행은 사람이 반려 · 잠근 것 — 그대로 두고 알린다(5 가 «열 수 없는 새 행» 으로 멈춘다) |
+
+- 새 행은 지우지 않는다(시험지에 담겼을 수 있다).
 - 코드까지 되돌릴 때는 **DB 먼저(swap-revert) · 코드 나중**. 옛 코드의 `OPEN_MANIFESTS` · 목록에는 새 지문 · 새 행이 없다.
+- 교체 뒤 일반 `write` · `release` 를 돌릴 때 잠긴 채 승인으로 남은 옛 행이 있으면 `--swap-out $OUT` 을 준다(없으면 «교체 기록이 없다» 로 멈춘다).
 
 ## 5. 알아 둘 것(사실)
 
@@ -197,7 +266,7 @@ S="--out <폴더> --old-manifest-sha $OLD --expect 143"     # 모든 swap 명령
 
 ## 6. HC10104 ~ 10106 확장 작업자에게
 
-§2.2 의 유형(HC10105 unfinished-division · remainder-by-product-of-quadratics · uniqueness-of-division · all-exact-quadratic-divisors, HC10106 dividend-from-two-rows · same-remainder-for-three-divisors · constant-middle-row · synthetic-for-scaled-divisor · least-value-by-recentering · only-one-recentered-form)의 `x05.ts` · `x06.ts` `patch` · `wrong` 은 이 가지의 커밋을 받아서 쓰고 손대지 않는다. 확장 판의 해당 유형 48문항이 함께 바뀌었다(x1 문서).
+§2.2 의 유형(HC10105 unfinished-division · remainder-by-product-of-quadratics · uniqueness-of-division · all-exact-quadratic-divisors, HC10106 dividend-from-two-rows · same-remainder-for-three-divisors · constant-middle-row · synthetic-for-scaled-divisor · least-value-by-recentering · only-one-recentered-form)의 `x05.ts` · `x06.ts` `patch` · `wrong` 은 이 가지의 커밋을 받아서 쓰고 손대지 않는다. 확장 판의 해당 유형 48문항이 함께 바뀌었고(x1 문서), 둘째 검토로 32문항이 더 바뀌었다(again2 문서 · §2.6).
 
 ## 7. 하지 않은 것
 

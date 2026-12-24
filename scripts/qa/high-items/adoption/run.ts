@@ -23,7 +23,13 @@
  *                                               묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로(권장)
  *   ALLOW_SHARED_IMPORT=1 $T swap-release … --apply --open-high-common1        (새 행만 승인 — 거둘 때까지 둘 다 출제)
  *   ALLOW_SHARED_IMPORT=1 $T swap-withdraw … --apply --deployed-commit <커밋>   새 행이 전부 승인된 뒤 옛 행을 반려로
- *   ALLOW_SHARED_IMPORT=1 $T swap-revert   … --apply --deployed-commit <커밋>   한 거래에서 옛 행을 되살리고 새 행을 반려로
+ *   ALLOW_SHARED_IMPORT=1 $T swap-revert   … --apply --deployed-commit <커밋> [--keep-out <수>]
+ *                                               한 거래에서 옛 행을 되살리고 새 행을 반려로. 사람이 뺀 옛 행이 있으면
+ *                                               그 수를 --keep-out 으로 확인받아야 한다(그 행은 다시 열지 않는다)
+ *   ALLOW_SHARED_IMPORT=1 $T swap-reset    … --apply                  되돌린 뒤 다시 바꾸려고, 이 도구가 닫은 새 행을 검수 대기로
+ * `<커밋>` 은 origin/main 에 들어 있어야 한다(도구가 git 으로 본다). 운영이 그 커밋을 내는지는 배포 상태로 따로 본다.
+ * 일반 write · release 에 `--swap-out <교체 원장 폴더>` 를 주면 교체가 다룬 옛 행(잠긴 채 남은 것)을 지나가고,
+ * 옛 행을 사람이 빼서 열지 않은 새 행(`held`)은 release 가 열지 않는다.
  * `<커밋>` 은 운영에 배포된 커밋이다. 그 커밋의 OPEN_MANIFESTS 에 새 지문이 있는지 git 으로 본다.
  * 🔴 원장(`swap.ndjson`)이 되돌리기의 근거다. 모든 swap 명령에 늘 같은 --out 폴더를 준다.
  */
@@ -58,12 +64,27 @@ const COMMANDS = [
   "swap-withdraw",
   "swap-cutover",
   "swap-revert",
+  "swap-reset",
 ] as const;
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
   return i < 0 ? undefined : process.argv[i + 1];
 };
 const flag = (name: string) => process.argv.includes(`--${name}`);
+/** 교체 원장(`swap.ndjson`)을 읽는다. 없으면 빈 목록. 끊긴 줄이 있으면 멈춘다. */
+function readSwapLines(file: string): SwapLine[] {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l, i) => {
+      try {
+        return JSON.parse(l) as SwapLine;
+      } catch {
+        throw new Error(`원장 ${i + 1}번 줄이 끊겼다 — DB는 그대로다. 그 줄을 지우고 다시 돌린다`);
+      }
+    });
+}
 /** 한 줄마다 디스크까지 내린다. */
 function append(file: string, lines: readonly unknown[]) {
   appendFileSync(file, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
@@ -161,6 +182,19 @@ async function main() {
   const host = db as unknown as Host;
   const journal = path.join(out, "journal.ndjson");
   const ledger = path.join(out, "ledger.ndjson");
+  // 교체 원장(`--swap-out`): 교체가 다룬 옛 행은 지나가고, 사람이 뺀 옛 행의 새 행(`held`)은 열지 않는다.
+  const swapLines = arg("swap-out")
+    ? readSwapLines(path.join(path.resolve(arg("swap-out")!), "swap.ndjson"))
+    : [];
+  const { lastLines } = await import("./swap");
+  const recorded = new Set(
+    swapLines
+      .filter((l) => l.kind === "withdrawn" || l.kind === "out" || l.kind === "reopened")
+      .map((l) => l.externalId),
+  );
+  const held = new Set(
+    [...lastLines(swapLines).values()].filter((l) => l.kind === "held").map((l) => l.externalId),
+  );
   if (command === "revert" && !existsSync(ledger))
     throw new Error("이 폴더에 원장이 없다");
   try {
@@ -179,15 +213,17 @@ async function main() {
               (rows) => append(ledger, rows),
               retired,
               olds.get(b.key) ?? [],
+              recorded,
             )
           : command === "release"
             ? await store.releaseBatch(
                 host,
                 m,
-                b,
+                { ...b, rows: b.rows.filter((r) => !held.has(r.externalId)) },
                 undefined,
                 retired,
                 olds.get(b.key) ?? [],
+                recorded,
               )
             : command === "withdraw"
               ? await store.withdrawBatch(host, b)
@@ -244,19 +280,7 @@ async function swap(
   const ledger = path.join(out, "swap.ndjson");
   const journal = path.join(out, "journal.ndjson");
   const at = () => new Date().toISOString();
-  const past = (): SwapLine[] =>
-    existsSync(ledger)
-      ? readFileSync(ledger, "utf8")
-          .split("\n")
-          .filter(Boolean)
-          .map((l, i) => {
-            try {
-              return JSON.parse(l) as SwapLine;
-            } catch {
-              throw new Error(`원장 ${i + 1}번 줄이 끊겼다 — DB는 그대로다. 그 줄을 지우고 다시 돌린다`);
-            }
-          })
-      : [];
+  const past = () => readSwapLines(ledger);
 
   if (command === "swap-check") {
     const client = new PrismaClient({ log: [] });
@@ -268,7 +292,7 @@ async function swap(
       // 같은 문항의 옛 판과 새 판이 함께 출제 중이거나, 지문이 다른 행이 있다.
       if (
         state.batches.some(
-          (b) => b.bothLive || b.added.changed || b.retired.changed,
+          (b) => b.bothLive || b.bothDead || b.added.changed || b.retired.changed,
         )
       )
         process.exitCode = 1;
@@ -286,7 +310,7 @@ async function swap(
     !flag("open-high-common1")
   )
     throw new Error("공개하기로 정한 뒤 --open-high-common1");
-  if (command === "swap-revert" && !existsSync(ledger))
+  if ((command === "swap-revert" || command === "swap-reset") && !existsSync(ledger))
     throw new Error("이 폴더에 원장이 없다");
   // 거두기 · 되돌리기는 운영에 배포된 커밋을 받아 그 커밋의 OPEN_MANIFESTS(또는 목록)로 본다.
   const needsDeploy = ["swap-withdraw", "swap-cutover", "swap-revert"].includes(command);
@@ -307,7 +331,11 @@ async function swap(
     else if (command === "swap-cutover")
       done = await tool.swapCutover(host, m, plan, write, past(), deployed!);
     else if (command === "swap-revert")
-      done = await tool.swapRevert(host, plan, write, past(), deployed!);
+      done = await tool.swapRevert(host, plan, write, past(), deployed!, {
+        keepOut: Number(arg("keep-out") ?? 0),
+      });
+    else if (command === "swap-reset")
+      done = await tool.swapReset(host, plan, write, past());
     else if (command === "swap-release")
       done = await tool.swapRelease(host, m, plan, past());
     else {
@@ -324,6 +352,16 @@ async function swap(
     }
     append(journal, [{ at: at(), command, phase: "done", done }]);
     console.log(command, JSON.stringify(done));
+    if (command === "swap-cutover" || command === "swap-withdraw") {
+      const list = done as import("./swap").SwitchDone[];
+      const elsewhere = list.reduce((n, d) => n + d.elsewhere, 0);
+      const held = list.flatMap((d) => d.held);
+      // 다른 폴더의 원장으로 이미 바꾼 짝. 되돌리기는 그 폴더로 한다.
+      if (elsewhere)
+        console.log(`이미 바뀜 ${elsewhere}개 — 이 폴더의 원장에는 적지 않았다. 되돌리기는 처음 바꾼 폴더(--out)로 한다`);
+      // 옛 행을 사람이 빼서 새 행을 열지 않았다. 사람이 읽고 정한다.
+      if (held.length) console.log(`검수 대기로 둔 새 행 ${held.length}개: ${held.join(" ")}`);
+    }
   } finally {
     await db.$disconnect();
   }
