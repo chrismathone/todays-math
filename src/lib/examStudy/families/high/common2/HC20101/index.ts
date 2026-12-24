@@ -18,6 +18,7 @@ import { isoscelesSum } from "./isosceles-sum";
 import { equidistantRadius } from "./equidistant-radius";
 import { equilateralArea } from "./equilateral-area";
 import { equilateralVertex } from "./equilateral-vertex";
+import { noPointCount } from "./no-point-count";
 import { obtuseCount } from "./obtuse-count";
 import { ratioAxisSum } from "./ratio-axis-sum";
 import { rightIsoscelesVertex } from "./right-isosceles-vertex";
@@ -54,5 +55,6 @@ export const lesson: HighLessonSpecs = {
     rightIsoscelesVertex,
     rightSumWritten,
     uniquePointConstant,
+    noPointCount,
   ],
 };
