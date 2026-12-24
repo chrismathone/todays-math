@@ -10,15 +10,16 @@
  * 늘리지 않는 유형과 까닭:
  * - judge-statements-on-counts-of-factored-system: 조건이 <보기> 표의 차례(0~4)뿐이다. 표를 늘리는 것은 새 저작이다.
  */
-import { seat } from "../../more";
-import { more, type HighExpansion, type HighSpec } from "../../spec";
+import { remark, rewrong, seat } from "../../more";
+import { more, type HighExpansion, type HighSpec, type Marked } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
-import { rootsOf, xy } from "./kit";
+import { ft, quadIn, rootsOf, times1, xy } from "./kit";
 import { applied20, basics20, homo, kOf } from "./s20a";
 import { deep20 } from "./s20b";
 import { top20 } from "./s20c";
-import { keys, lonePair, slotKey, steady, systemKey } from "./xkit";
+import { keepAll, keepSpecs, keys, lonePair, retextBy, slotKey, steady, systemKey } from "./xkit";
 import { x20Extra } from "./x20extra";
+import { KEEP } from "./x20keep";
 
 type N = number;
 const pick = <T>(list: readonly T[], salt: string, cap = 1500): T[] => spread(list, salt).slice(0, cap);
@@ -57,7 +58,8 @@ const gcd = (a: N, b: N): N => (b ? gcd(b, a % b) : Math.abs(a));
 
 export const x20: HighExpansion = {
   lesson: "HC10220",
-  more: {
+  // 검토 12-24: 낼 조건을 고정표(`x20keep.ts`)로 묶는다 — 뺀 자리에 다른 조건이 저절로 들어오지 않는다.
+  more: keepAll({
     /* ── 기본 ── */
     "positive-pair-of-homogeneous-factor": more<[N, N, N[], N, N]>({
       domain: "첫째 식 (x-ay)(x-by)=0의 a는 1~4, b는 -4~4(0 제외), 둘째 식의 동차식 계수 g0은 1~3, g1 · g2는 -3~3, 양수인 y는 1~4",
@@ -173,6 +175,21 @@ export const x20: HighExpansion = {
           (gcd(gcd(g[0], g[1]), g[2]) !== 1 && "공약수")
         );
       },
+      // 검토 12-24: 기준 1 의 흔한 오류는 그대로 하면 답이 달라지는 것(버리는 경우만 봄)으로. x²=y² 이고 둘째 식에 x², y² 이
+      // 지워지면 xy 의 값이 바로 나와, 곱의 부호로 한 경우를 버리는 풀이를 기준 3 의 다른 풀이에 둔다.
+      patch: (item, a, b, g, t) => {
+        let out = remark(item, 1, 3, `두 경우 가운데 $x=${times1(b, "y")}$인 경우만 생각하여 실수인 해가 없다고 했다.`);
+        if (a === -b && Math.abs(a) === 1 && g[0] + g[2] === 0 && g[1]) {
+          const c = kOf(g, a) * t * t;
+          out = remark(
+            out,
+            3,
+            2,
+            `이 경우의 $y$에 대한 이차방정식의 판별식이 음수임을 보여도 된다. 또 첫째 식에서 $x^2=y^2$이므로 둘째 식은 $${times1(g[1], "xy")}=${c}$, 곧 $xy=${ft(c / g[1])}$이고, $xy${c / g[1] > 0 ? ">" : "<"}0$이므로 $x=${times1(b, "y")}$인 경우에는 해가 없다고 보아도 된다.`,
+          );
+        }
+        return out;
+      },
       same: bySlots("real-pairs-when-one-case-fails"),
       count: 5,
     }),
@@ -246,6 +263,24 @@ export const x20: HighExpansion = {
       count: 3,
     }),
     "four-pairs-from-square-of-difference": more<[N, N[], N]>({
+      // 검토 12-24(53 ~ 57): y 를 x 의 식으로 나타내 x 의 이차방정식을 푸는 길, 둘째 식에서 첫째 식을 빼 x² 이 바로 나오는 길을
+      // 기준 2 · 3 의 다른 풀이에 둔다.
+      patch: (item, d, g, c) => {
+        const [g0, g1, g2] = g;
+        const v = g0 !== g2 && g1 + 2 * g2 === 0 ? (c - g2 * d * d) / (g0 - g2) : NaN;
+        const r = Math.sqrt(v);
+        const direct =
+          v > 0 && Number.isInteger(r)
+            ? ` 또 둘째 식에서 첫째 식${g2 === 1 ? "을" : `의 $${g2}$배를`} 빼면 ${g0 - g2 === 1 ? "" : `$${times1(g0 - g2, "x^2")}=${c - g2 * d * d}$, 곧 `}$x^2=${v}$이므로 $x=${r}$ 또는 $x=${-r}$이고, 이것을 $x-y=${d}$, $x-y=-${d}$에 넣어 네 해를 한꺼번에 구해도 된다(이 길이면 다음 기준도 함께 채운다).`
+            : "";
+        const viaX = (e: N) => {
+          const raw = [g0 + g1 + g2, -g1 * e - 2 * g2 * e, g2 * e * e - c];
+          const s = (raw[0] < 0 ? -1 : 1) * (gcd(gcd(raw[0], raw[1]), raw[2]) || 1);
+          const q = quadIn(raw.map((v) => v / s) as [N, N, N]);
+          return `근의 공식으로 $y$의 값을 구해도 된다. $y=x${e > 0 ? "-" : "+"}${Math.abs(e)}$를 둘째 식에 넣어 $x$에 대한 이차방정식 $${q}=0$을 풀어 $x$의 값을 먼저 구해도 된다.`;
+        };
+        return remark(remark(item, 2, 2, viaX(d) + direct), 3, 2, viaX(-d) + (direct && " 앞 기준에서 네 해를 한꺼번에 구했으면 이 기준도 채운 것으로 본다."));
+      },
       domain: "첫째 식 (x-y)²=d²의 d는 1~4, 둘째 식의 동차식 계수 g0은 1~2, g1 · g2는 -2~2, 우변 c는 1~60",
       when: "x=y±d를 넣은 두 이차방정식이 모두 서로 다른 두 유리수 근을 가진다(풀이 함수가 확인한다).",
       branch: "해가 모두 정수 / 분수가 섞임",
@@ -290,6 +325,19 @@ export const x20: HighExpansion = {
       each: () => pick(seated(grid(nonzero(8), nonzero(8))), "real-common-root"),
       test: (c, m) => Math.abs(c * m) > 40 && "상수항이 큼",
       audit: lone("sum-of-constants-for-real-common-root"),
+      // 검토 12-24(74 ③): «k 의 계수로 나누지 않음» 의 값은 같아지는 경우(k=c)를 함께 뺀 값이다. 같아지는 경우가 남는 문항에서는
+      // 두 잘못을 함께 적는다(그대로면 k=c 와 더해져 다른 보기가 된다).
+      patch: (item, c, m) => {
+        const keep = c * c - 4 * c * m > 0;
+        const v = -m * m - c * m;
+        return keep
+          ? rewrong(
+              item,
+              `$k$의 계수 $${m}$로 나누지 않아 $k=${v}$를 얻었다.`,
+              `두 방정식이 같아지는 경우를 빼고, $\\alpha=${m}$인 경우에서 $k$의 계수 $${m}$로 나누지 않아 $k=${v}$를 얻었다.`,
+            )
+          : item;
+      },
       same: byPolys("sum-of-constants-for-real-common-root"),
       count: 5,
     }),
@@ -324,6 +372,8 @@ export const x20: HighExpansion = {
         ),
       // 답은 두 경우와 c의 부호로만 정해지므로 |c|만 다른 것은 배수로 같은 문항이다.
       same: keys((a: N, b: N, c: N) => [`ib:${Math.min(a, b)},${Math.max(a, b)}:${Math.sign(c)}`]),
+      // 검토 12-24(77 ~ 81): 그 k 에서도 다른 경우의 해는 있을 수 있다 — «이 경우의 해가 없다».
+      patch: (item) => retextBy(item, /이면 좌변이 \$0\$이 되어 해가 없다/g, () => "이면 좌변이 $0$이 되어 이 경우의 해가 없다"),
       count: 5,
     }),
     "two-digit-number-from-factored-relation": more<[N, N, N, N]>({
@@ -351,6 +401,18 @@ export const x20: HighExpansion = {
       // 둘째 식의 xy의 계수를 바꾸어도 같은 해가 나오는 조건을 버린다(변조 시험).
       audit: firm("three-solutions-with-a-shared-pair"),
       same: bySlots("three-solutions-with-a-shared-pair"),
+      // 검토 12-24(93 · 95): 둘째 식에 xy 항이 없으면 «xy 항의 부호» 오류는 일어날 수 없다. 그때는 근의 부호 오류로 바꾸고,
+      // y² 을 둘째 식에 바로 넣는 풀이를 기준 2 의 다른 풀이에 둔다.
+      patch: (item, p, m) => {
+        if (m !== 0) return item;
+        const sq = `(x${p > 0 ? "-" : "+"}${Math.abs(p)})^2`;
+        return remark(
+          remark(item, 2, 3, "$x$에 대한 이차방정식을 인수분해한 뒤 근의 부호를 바꾸어 다른 $x$의 값을 얻었다."),
+          2,
+          2,
+          `$x=${p}$이 한 근임을 확인한 뒤 근과 계수의 관계로 다른 근을 구해도 된다. 또 둘째 식에 $xy$항이 없으므로 첫째 식에서 얻은 $y^2=${sq}$을 둘째 식에 바로 넣어 $x$의 값을 구한 뒤 두 경우의 $y$의 값을 구해도 된다.`,
+        );
+      },
       count: 5,
     }),
     "rectangle-sides-from-diagonal-and-area": more<[N, N, N]>({
@@ -367,6 +429,24 @@ export const x20: HighExpansion = {
         ),
       // 같은 모양(가로 : 세로)은 넓이가 달라도 배수로 같은 문항이다.
       same: keys((m: N, n: N) => [`rs:${m},${n}`]),
+      // 검토 12-24(87 ~ 91): (x+y)² 으로 놓는 오류는 비 k 가 4 보다 작으면 실수인 비가 없어 끝까지 가지 않는다 — 그때는
+      // x²-y² 으로 놓는 오류로. xy 를 넣어 x²+y² 을 구한 뒤 (x+y)², (x-y)² 으로 푸는 풀이를 기준 2 의 다른 풀이에 둔다.
+      patch: (item, m, n, S) => {
+        const t = Math.sqrt(S / (m * n));
+        const k = m * m + n * n < 4 * m * n;
+        const kT = `\\dfrac{${m * m + n * n}}{${m * n}}`;
+        let out = k
+          ? remark(item, 1, 3, `대각선의 길이의 제곱을 $x^2-y^2$으로 놓아 $x^2-y^2=${kT}xy$로 세웠다.`)
+          : item;
+        const [sum, gap] = [(m + n) * t, (m - n) * t];
+        out = remark(
+          out,
+          2,
+          2,
+          `$x$에 대한 이차방정식으로 보고 근의 공식을 써도 같은 두 경우를 얻는다. 또 $xy=${S}$를 첫째 식에 넣어 $x^2+y^2=${(m * m + n * n) * t * t}$을 구한 뒤 $(x+y)^2=${sum * sum}$, $(x-y)^2=${gap * gap}$에서 $x>y>0$이므로 $x+y=${sum}$, $x-y=${gap}$으로 풀어도 된다(이 길이면 다음 기준도 함께 채운다).`,
+        );
+        return out;
+      },
       count: 5,
     }),
     /* ── 심화중 ── */
@@ -547,6 +627,30 @@ export const x20: HighExpansion = {
         ].map((v) => v.join(","));
         return [`rc:${n}:${vs.sort()[0]}`];
       }),
+      // 검토 12-24(147 ~ 151): 답을 정하는 판단(«D 는 k 가 커질수록 커지므로» · 두 경우의 개수를 더함)이 기준 밖의 글이었다 —
+      // 기준 2 · 3 에 넣는다(검산이 채점 줄마다 중간값을 맞추므로 기준을 더하지 않고 글을 옮긴다). 기준 1 의 오류는 그대로 하면
+      // 답이 달라지는 «상수항 없는 경우만»으로, k 가 둘째 끝값보다 크면 «적어도 세 쌍»만 밝혀도 되는 풀이를 기준 3 에 둔다.
+      patch: (item, c) => {
+        const [c1, c2, dText, c3, sum, last] = item.steps as [Marked, Marked, string, Marked, string, string];
+        const t = /\$k>([^$]+)\$일 때 두 쌍/.exec(dText)?.[1] ?? "";
+        const mark = (m: Marked, ...four: [string, string, string, string]) =>
+          (m.length > 4 ? [...four, m[4]] : four) as unknown as Marked;
+        const steps: (string | Marked)[] = [
+          "첫째 식을 인수분해하여 두 경우로 나누고, 경우마다 $k$의 값의 범위에 따른 해의 개수를 구한 뒤 두 경우의 개수를 더한다.",
+          mark(c1, c1[0], c1[1], c1[2], `$x=${times1(-c, "y")}$인 경우만 생각하여 해가 두 쌍인 범위를 $k>0$으로 답했다.`),
+          mark(c2, `${c2[0]} ${dText}`, c2[1], c2[2], c2[3]),
+          mark(
+            c3,
+            `${c3[0]} ${sum}`,
+            "두 경우의 해의 개수를 더했으나 두 경우에 함께 나오는 해를 두 번 세었다.",
+            `두 경우의 해의 개수를 표로 나란히 적어 더해도 된다. 또 $k>${t}$이면 두 경우가 각각 두 쌍이고 함께 나올 수 있는 해는 하나뿐이므로, 해가 적어도 세 쌍이라고만 밝혀도 된다(함께 나오는 해와 그때의 $k$를 구하지 않아도 된다).`,
+            c3[3],
+          ),
+          last,
+        ];
+        if (!t || typeof dText !== "string" || typeof sum !== "string") return item;
+        return { ...item, steps };
+      },
       count: 5,
     }),
     "common-roots-of-two-factored-equations-with-constant": more<[N, N, N]>({
@@ -556,9 +660,18 @@ export const x20: HighExpansion = {
       load: "b 25 이하",
       each: () => pick(grid(nonzero(5), span(1, 5), nonzero(3)), "two-factored"),
       same: slotKey(spec("common-roots-of-two-factored-equations-with-constant"), (s) => [String(s[0]), String(s[1])], true),
+      // 검토 12-24(142 ~ 146): «k≠0» 에 까닭을 붙인다. 기준 1 의 오류 «근을 k/b 로» 는 두 방정식이 늘 k 를 함께 가져 k 를 정하는
+      // 다음 단계가 없어진다 — 값이 나오는 «-b/k» 로.
+      patch: (item, _a, c, r) =>
+        remark(
+          retextBy(item, /둘째 방정식은 \$k\\ne 0\$이고/g, () => "둘째 방정식은 이차방정식이므로 $k\\ne 0$이고"),
+          1,
+          3,
+          `둘째 방정식을 인수분해할 때 부호를 잘못 넣어 근을 $${r}$, $-\\dfrac{${c * c}}{k}$로 구했다.`,
+        ),
       count: 5,
     }),
-  },
-  extra: x20Extra,
+  }, KEEP, "HC10220"),
+  extra: keepSpecs(x20Extra, KEEP, "HC10220"),
   same: {},
 };

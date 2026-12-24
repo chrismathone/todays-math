@@ -57,7 +57,8 @@ const positiveOf = (r: N, m: N) => {
 const blockPositive = spec({
   key: "positive-pairs-from-block-of-difference",
   format: "객관식",
-  difficulty: "기본",
+  // 검토 12-24(6 ~ 9): 덩어리로 인수분해하고 이차방정식을 두 번 풀어 양수인 해를 고른다 — 응용(이차방정식을 한 번 푸는 40 ~ 44 보다 일이 많다).
+  difficulty: "응용",
   title: "x-y를 한 문자로 보아 인수분해한 식과 xy의 값으로 구하는 양수인 해",
   ability: "calculation",
   plan: "첫째 식을 x-y에 대한 이차식으로 보아 인수분해하여 x-y의 두 값을 얻고, 각각을 xy=m에 대입하여 x, y가 모두 양수인 해를 고른다.",
@@ -180,6 +181,17 @@ const shiftedPairs = spec({
     const pair = pts(all.map(([x, y]) => [ft(x), ft(y)]));
     const s = a + b;
     const middle = s ? `${s > 0 ? "-" : "+"}${times1(Math.abs(s), `(${yc})x`)}` : "";
+    // 검토 12-24(63 ~ 66): y 를 x 의 식으로 나타내 x 에 대한 이차방정식을 푸는 길도 다른 풀이로 받는다.
+    const viaX = (t: N) => {
+      const cs = [t * t + 1, 2 * t * c, t * t * (c * c - r)];
+      const g = gcd(gcd(cs[0], cs[1]), cs[2]) || 1;
+      const q = quadIn(cs.map((v) => v / g) as [N, N, N]);
+      const into =
+        Math.abs(t) === 1
+          ? `$y=${linT(t, c, "x")}$를 둘째 식에 넣어 정리하면`
+          : `$y${c > 0 ? "-" : "+"}${Math.abs(c)}=${t < 0 ? "-" : ""}\\dfrac{x}{${Math.abs(t)}}$를 둘째 식에 넣고 양변에 $${t * t}$를 곱하여 정리하면`;
+      return `근의 공식으로 $y$의 값을 구해도 된다. 또 ${into} $x$에 대한 이차방정식 $${q}=0$을 얻으므로, 이것을 풀어 $x$의 값을 먼저 구해도 된다.`;
+    };
     const solveText = (t: N, C: ReturnType<typeof caseOf>) =>
       `$x=${lineOf(t)}$를 둘째 식에 대입하면 $(${lineOf(t)})^2+y^2=${r}$이고, 정리하면 ${C.text}이다. 좌변을 인수분해하면 $${factorT(C.cs, "y")}=0$이므로 ${rootsT(C.cs, "y")}이고, ${C.list.map(([x, y]) => `$y=${ft(y)}$이면 $x=${ft(x)}$`).join(", ")}이다.`;
     return {
@@ -197,13 +209,13 @@ const shiftedPairs = spec({
         [
           solveText(a, A),
           "대입하여 $y$에 대한 이차방정식을 세웠으나 풀지 못했다.",
-          "근의 공식으로 $y$의 값을 구해도 된다.",
+          viaX(a),
           `$(${lineOf(a)})^2$을 전개할 때 가운데 항 $${times1(-2 * a * a * c, "y")}$를 빠뜨렸다.`,
         ],
         [
           solveText(b, B),
           "대입하여 $y$에 대한 이차방정식을 세웠으나 풀지 못했다.",
-          "근의 공식으로 $y$의 값을 구해도 된다.",
+          viaX(b),
           `$(${lineOf(b)})^2$을 전개할 때 가운데 항 $${times1(-2 * b * b * c, "y")}$를 빠뜨렸다.`,
         ],
         `따라서 연립방정식의 해는 ${pair}이다.`,
