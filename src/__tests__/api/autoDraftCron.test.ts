@@ -138,7 +138,7 @@ describe("[매일 자동 출제 ③] GET /api/tests/auto-draft/cron — 아침 8
     expect(body.data.targets).toBe(3); // 반 A 학생 셋 — 아무도 오늘 진도를 안 적었다
     expect(body.data.created).toBe(2);
     expect(body.data.skips).toEqual([
-      { studentId: STUDENT_IDS[2]!, reason: "lacking" },
+      { studentId: STUDENT_IDS[2]!, testType: "review", reason: "lacking" },
     ]);
 
     const made = await madeOn(DAY);
@@ -214,7 +214,7 @@ describe("[매일 자동 출제 ③] GET /api/tests/auto-draft/cron — 아침 8
     const body = autoDraftRunResponseSchema.parse(await (await call()).json());
     expect(body.data.created).toBe(0);
     expect(body.data.skips).toEqual([
-      { studentId: student.id, reason: "lacking" },
+      { studentId: student.id, testType: "review", reason: "lacking" },
     ]);
     const made = await madeOn(DAY);
     expect(made).toEqual([]);
@@ -518,7 +518,7 @@ describe("[매일 자동 출제 ③] 아침 회차 — 부족은 갈래로 가�
     const body = autoDraftRunResponseSchema.parse(await (await call()).json());
     expect(body.data.created).toBe(0);
     expect(body.data.skips).toEqual([
-      { studentId: student.id, reason: "lacking" },
+      { studentId: student.id, testType: "review", reason: "lacking" },
     ]);
     expect(await madeOn(DAY)).toEqual([]);
   });
@@ -598,5 +598,123 @@ describe("[매일 자동 출제 ③] 아침 회차 — 경계", () => {
     >;
     expect(made).toHaveLength(1);
     expect(made[0]!.rangeEndUnitId).toBe(last.id);
+  });
+});
+
+/**
+ * 2026-12-24 — 수업보고서 진도로 자동 출제(원장님 «수업보고서로 발송한 진도에 맞춰서 일일테스트나 확인테스트»).
+ * 계획이 **없는** 반이라도 그날 보고서가 온 학생은 대상이고, 그날 진도 행이 서 있으면 일일테스트도 선다.
+ */
+describe("[보고서 진도] 계획 없이 그날 보고서로 — 일일테스트 + 확인테스트", () => {
+  beforeEach(() => {
+    resetPrismaTestDouble();
+    process.env.CRON_SECRET = SECRET;
+    process.env.AUTO_DRAFT_OWNER_EMAIL = MOCK_TEACHER.email;
+  });
+
+  async function seedReportToday() {
+    // 반 A 의 그날 진도(보고서가 남긴 것과 같은 꼴 — 반 진도) + s1·s2 의 그날 보고서 날짜
+    await prismaTestDouble.progress.create({
+      data: {
+        classId: CLASS_A_ID,
+        studentId: null,
+        unitId: MOCK_UNITS[3]!.id,
+        recordedAt: new Date(`${DAY}T00:00:00.000Z`),
+      },
+    });
+    for (const id of [STUDENT_IDS[0]!, STUDENT_IDS[1]!])
+      await prismaTestDouble.student.update({
+        where: { id },
+        data: {
+          eywaLastReportDate: new Date(`${DAY}T00:00:00.000Z`),
+          eywaLastReportText: "수학 순환소수를 포함한 식의 계산",
+        },
+      });
+  }
+
+  it("그날 보고서가 온 학생에게 일일 · 확인 초안이 하나씩 선다 — 보고서 없는 학생은 대상이 아니다", async () => {
+    await seedReportToday();
+    const body = autoDraftRunResponseSchema.parse(await (await call()).json());
+    const made = await madeOn(DAY);
+    // 가짜 풀은 얇아 앞 학생이 쓴 문항(D-20)이 뒤 학생의 상한에서 빠진다 — 한 학생은 둘 다 서고,
+    // 다른 학생은 둘 다 «lacking» 으로 **종류마다** 적힌다. 보고서 없는 s3 는 아예 대상이 아니다.
+    const byStudent = new Map<string, string[]>();
+    for (const t of made)
+      byStudent.set(t.studentId!, [
+        ...(byStudent.get(t.studentId!) ?? []),
+        t.testType,
+      ]);
+    expect([...byStudent.values()].map((k) => k.sort())).toEqual([
+      ["daily", "review"],
+    ]);
+    expect(
+      body.data.skips.map((s) => `${s.testType}/${s.reason}`).sort(),
+    ).toEqual(["daily/lacking", "review/lacking"]);
+    const touched = [
+      ...byStudent.keys(),
+      ...body.data.skips.map((s) => s.studentId),
+    ];
+    expect(touched).not.toContain(STUDENT_IDS[2]!);
+    expect(made.every((t) => t.status === "draft")).toBe(true);
+    // 대상은 «학생 × 종류» — 끝난 회차는 created + skipped = targets
+    expect(body.data.targets).toBe(4);
+    expect(body.data.created + body.data.skipped).toBe(body.data.targets);
+  });
+
+  it("두 번 돌려도 종류마다 하나 — 둘째는 일일 · 확인 모두 «already»", async () => {
+    await seedReportToday();
+    await call();
+    const second = autoDraftRunResponseSchema.parse(
+      await (await call()).json(),
+    );
+    expect(second.data.created).toBe(0);
+    const made = await madeOn(DAY);
+    expect(made.length).toBe(2);
+    // 이미 선 두 장은 종류마다 «already» — 다시 만들지 않는다
+    expect(
+      second.data.skips
+        .filter((s) => s.reason === "already")
+        .map((s) => s.testType)
+        .sort(),
+    ).toEqual(["daily", "review"]);
+  });
+
+  it("첫 수업이라 확인테스트 범위가 일일테스트와 같은 한 차시면 일일테스트 한 장만 선다", async () => {
+    const fresh = await prismaTestDouble.student.create({
+      data: {
+        classId: CLASS_A_ID,
+        name: "첫수업",
+        schoolLevel: null,
+        schoolGrade: null,
+        eywaStudentId: null,
+        eywaWithdrawnAt: null,
+        eywaLastReportDate: new Date(`${DAY}T00:00:00.000Z`),
+        eywaLastReportText: "수학 순환소수를 포함한 식의 계산",
+      },
+    });
+    // 보고서로 들어온 학생은 개별 진도다(eywa 동기화가 켜는 칸 — 가짜 DB 의 create 는 늘 false 로 만든다)
+    await prismaTestDouble.student.update({
+      where: { id: fresh.id },
+      data: { useIndividualProgress: true },
+    });
+    await prismaTestDouble.progress.create({
+      data: {
+        classId: CLASS_A_ID,
+        studentId: fresh.id,
+        unitId: MOCK_UNITS[3]!.id,
+        recordedAt: new Date(`${DAY}T00:00:00.000Z`),
+      },
+    });
+    const body = autoDraftRunResponseSchema.parse(await (await call()).json());
+    const made = (await madeOn(DAY)).filter((t) => t.studentId === fresh.id);
+    expect(made.map((t) => t.testType)).toEqual(["daily"]);
+    expect(body.data.targets).toBe(1);
+    expect(body.data.created).toBe(1);
+  });
+
+  it("계획만으로 수업일이 된 학생에게는 일일테스트를 내지 않는다 — 그날 실측 진도가 없다", async () => {
+    await seedClassAPlan();
+    await call();
+    expect((await madeOn(DAY)).some((t) => t.testType === "daily")).toBe(false);
   });
 });
