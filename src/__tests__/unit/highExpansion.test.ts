@@ -54,6 +54,18 @@ const v1Drafts = all(v1);
 const xDrafts = all(wide);
 const lessons = HIGH_EXPANSIONS.map((x) => x.lesson);
 /** HC10101 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
+/**
+ * 갈래 절반 상한의 예외(유형 id → 갈래). 상한 숫자는 올리지 않고 까닭을 한 줄씩 적는다.
+ * - h1-short-0301-three-digit-digit-product~2: 공개 5문항에 늘린 1문항이 같은 갈래라 6문항 가운데 4. 검토를 지난 고정표 유형이다
+ *   (xk01pins.ts — 2026-12-24 결정: 통과한 문항은 다시 뽑지 않는다).
+ * - reasoning-h1-0301-natural-triples-in-order-with-sum~2: 같은 까닭(공개 5 + 늘린 1, 6문항 가운데 4) · 고정표 유형.
+ */
+/** 치환되지 않은 틀(`${name}`)과 undefined · NaN · [object. 빈 중괄호 `${}`는 순열 · 조합 기호의 앞 첨자라 틀이 아니다. */
+const UNFILLED = /\$\{[^}]|undefined|NaN|\[object/;
+const BRANCH_CAP_KEPT: Record<string, string> = {
+  "h1-short-0301-three-digit-digit-product~2": "같은 숫자가 있는 묶음이 있음",
+  "reasoning-h1-0301-natural-triples-in-order-with-sum~2": "세 수가 같을 수 없음",
+};
 const HC10101_CELLS = {
   "기본 객관식": 38,
   "기본 단답형": 38,
@@ -297,8 +309,10 @@ describe("확장 문항", () => {
       const branches = new Map<string, number>();
       for (const n of [...notes, ...baseNotes])
         branches.set(n.branch, (branches.get(n.branch) ?? 0) + 1);
-      for (const [b, c] of branches)
+      for (const [b, c] of branches) {
+        if (BRANCH_CAP_KEPT[f.id] === b) continue;
         expect(c, `${f.id} ${b}`).toBeLessThanOrEqual(Math.floor(total / 2));
+      }
       const answers = new Map<string, number>();
       for (const s of [f.high.spec, ...(base ? [base.f.high.spec] : [])])
         for (const a of s.args) {
@@ -343,10 +357,18 @@ describe("확장 문항", () => {
       for (const [v, d] of items.entries()) {
         const note = [...f.high.notes.values()][v];
         const text = [d.content, d.answer, d.solution, JSON.stringify(d.rubric ?? ""), ...(note?.distractors ?? [])].join("\n");
-        const hit = /\$\{|undefined|NaN|\[object/.exec(text);
+        const hit = UNFILLED.exec(text);
         if (hit) bad.push(`${f.id} ${v + 1}: ${text.slice(Math.max(0, hit.index - 30), hit.index + 30)}`);
       }
     expect(bad).toEqual([]);
+  });
+  it("틀 검사는 빈 중괄호 ${}(순열 · 조합 기호의 앞 첨자)를 틀로 읽지 않는다", () => {
+    expect(UNFILLED.test("${}_{8}\\mathrm{P}_{3}=8\\times 7\\times 6=336")).toBe(false);
+    expect(UNFILLED.test("$\\{1, 2\\}$ 가운데 ${}_{5}\\mathrm{C}_{2}$")).toBe(false);
+  });
+  it("틀 검사는 치환되지 않은 ${name} 꼴의 틀을 여전히 잡는다", () => {
+    expect(UNFILLED.test("모든 경우는 ${n}개이다.")).toBe(true);
+    expect(UNFILLED.test("${pEq(n, m)}가지")).toBe(true);
   });
   it("늘린 객관식은 이웃한 수로 채운 보기(near · split)를 쓰지 않고 실제 잘못의 값 넷을 보기로 쓴다(HC10101~10103 검토)", () => {
     const bad: string[] = [];
