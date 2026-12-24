@@ -34,7 +34,7 @@ const changed = (slot: string): string[] => [
  * 서술형의 변조 미리 보기: 발문의 수 하나를 바꾸었을 때 답과 «해설에 있어야 하는 중간값»이 모두 그대로면 그 조건을 고르지
  * 않는다(공용 변조 시험과 같은 물음 — `steady`는 답만 보아, 답에 닿지 않지만 중간값에 닿는 수가 있는 서술형을 다 버린다).
  */
-const sturdy = (s: HighSpec) => {
+export const sturdy = (s: HighSpec) => {
   const forms = (typeof s.prompt === "string" ? [s.prompt] : s.prompt).map(template);
   return (...args: readonly unknown[]): string | false => {
     let item;
@@ -69,8 +69,8 @@ const sturdy = (s: HighSpec) => {
     return false;
   };
 };
-const steadyTest = (s: HighSpec) => steady(s);
-const withTest = (s: HighSpec, extra: (s: HighSpec) => (...a: readonly unknown[]) => string | false): HighSpec => {
+export const steadyTest = (s: HighSpec) => steady(s);
+export const withTest = (s: HighSpec, extra: (s: HighSpec) => (...a: readonly unknown[]) => string | false): HighSpec => {
   const more = extra(s);
   const test = s.more!.test;
   return { ...s, more: { ...s.more!, test: (...a: never[]) => test?.(...a) || more(...a) } };
@@ -162,8 +162,21 @@ const entrySumLinearity = spec({
         ),
         "entry-sum-linearity",
       ).slice(0, 4000),
-    test: (p: number, q: number, x: number, y: number) =>
-      (!p || !q || (p + q) % 2 !== 0 || Math.abs(x) === Math.abs(y) || Math.abs(p) === Math.abs(q)) && "조건 밖",
+    // 검토(2026-12-24 밤): 답이 0이면 «2로 나누지 않은» 잘못을 두 합에 다 해도 답이 0이 되어 정답에 닿았다(24) — 답이 0이 아니고,
+    // 흔한 잘못을 끝까지 계산한 값이 모두 정답과 다른 조건만 고른다.
+    test: (p: number, q: number, x: number, y: number) => {
+      if (!p || !q || (p + q) % 2 !== 0 || Math.abs(x) === Math.abs(y) || Math.abs(p) === Math.abs(q)) return "조건 밖";
+      const [sa, sb] = [(p + q) / 2, (p - q) / 2];
+      const v = x * sa + y * sb;
+      const slips = [
+        x * (p + q) + y * (p - q),
+        x * (p + q) + y * sb,
+        x * sa + y * (p - q),
+        x * ((p - q) / 2) + y * ((p + q) / 2),
+        y !== 1 ? x * sa + sb : sa + y * sb,
+      ];
+      return (v === 0 && "답이 0") || (slips.includes(v) && "흔한 잘못이 정답에 닿음");
+    },
     // 두 합 · 두 계수를 같은 배로 늘리거나 부호를 함께 바꾼 것, A와 B의 이름을 바꾼 것(q의 부호와 x, y가 바뀐다)은 같은 문항이다.
     twin: (p: number, q: number, x: number, y: number) => {
       const norm = (u: number, w: number) => {
@@ -200,14 +213,20 @@ const entrySumLinearity = spec({
         row(
           `$S(A+B)=S(A)+S(B)=${p}$, $S(A-B)=S(A)-S(B)=${q}$이다.`,
           `$S(A)$, $S(B)$에 대한 등식을 하나만 세웠다.`,
-          [`$A$, $B$의 성분을 문자로 놓고 $A+B$, $A-B$의 성분을 모두 더해도 같은 두 등식을 얻는다.`, `${p};${q}`],
+          [
+            `$A$, $B$의 성분을 문자로 놓고 $A+B$, $A-B$의 성분을 모두 더해도 같은 두 등식을 얻는다. 또 $${expr}$를 $A+B$, $A-B$의 실수배의 합 $u(A+B)+v(A-B)$로 나타내겠다고 놓고 계수의 등식 $u+v=${x}$, $u-v=${y}$를 세워도 된다.`,
+            `${p};${q}`,
+          ],
           [`$S(A-B)$를 $S(B)-S(A)$로 보아 $S(A)-S(B)=${-q}$로 놓았다.`, `${p};${-q}`],
           `${p};${q}`,
         ),
         row(
           `두 등식을 더하면 $2S(A)=${p}${sgn(q)}$이므로 $S(A)=${sa}$이고, 빼면 $2S(B)=${p}${sgn(-q)}$이므로 $S(B)=${sb}$이다.`,
           `두 등식을 연립했으나 $S(A)$, $S(B)$ 가운데 하나를 잘못 구했다.`,
-          [`$S(B)=${p}-S(A)$를 다른 등식에 넣어 풀어도 $S(A)=${sa}$, $S(B)=${sb}$이다.`, `${sa};${sb}`],
+          [
+            `$S(B)=${p}-S(A)$를 다른 등식에 넣어 풀어도 $S(A)=${sa}$, $S(B)=${sb}$이다. 또 앞의 계수의 등식을 풀어 $u=${frT(u)}$, $v=${frT(w)}$를 구해도 된다.`,
+            `${sa};${sb}`,
+          ],
           [`두 등식을 더한 뒤 $2$로 나누지 않아 $S(A)=${p + q}$로 놓았다.`, `${p + q};${sb}`],
           `${sa};${sb}`,
         ),
@@ -356,8 +375,14 @@ const systemPositiveRange = spec({
     },
     // 범위의 두 끝 값을 같은 정수만큼 옮긴 것(k를 평행이동한 것)은 같은 문항이다 — 범위의 폭과 아래 끝 값의 홀짝을 열쇠로
     // 한다(k가 없는 성분의 값은 판단에 들지 않는다).
-    twin: (a12: number, a22: number, m: number, b11: number, b12: number, b21: number) =>
-      `${2 * m + b21 + b11}|${(((-b11 % 2) + 2) % 2)}`,
+    // 검토(2026-12-24 밤): k 를 «상수 − k»로 바꾼 것(범위를 좌우로 뒤집은 것)도 같은 문항이다(76 · 78) — 아래 끝과 위 끝의 홀짝을
+    // 맞바꾼 것과 견주어 작은 쪽을 열쇠로 한다.
+    twin: (a12: number, a22: number, m: number, b11: number, b12: number, b21: number) => {
+      const W = 2 * m + b21 + b11;
+      const lo = ((-b11 % 2) + 2) % 2;
+      const hi = (((lo + W) % 2) + 2) % 2;
+      return `${W}|${Math.min(lo, hi)}${Math.max(lo, hi)}`;
+    },
     count: 10,
   },
   make(a12: number, a22: number, m: number, b11: number, b12: number, b21: number, b22: number) {
@@ -409,7 +434,12 @@ const systemPositiveRange = spec({
         row(
           `$${rangeT}$인 정수 $k$는 ${ks.map((k) => `$${k}$`).join(", ")}이므로 그 개수는 $${N}$이다.`,
           `$k$의 범위를 구했으나 끝 값이 범위에 드는지를 잘못 따져 정수의 개수를 잘못 셌다.`,
-          [`$${rangeT}$의 정수는 $${ks[0]}$부터 $${ks[N - 1]}$까지이므로 $${ks[N - 1]}-${wrap(ks[0])}+1=${N}$으로 세어도 된다.`, N],
+          [
+            N === 1
+              ? `$${rangeT}$에 드는 정수는 $${ks[0]}$ 하나뿐이다.`
+              : `$${rangeT}$의 정수는 $${ks[0]}$부터 $${ks[N - 1]}$까지이므로 $${ks[N - 1]}-${wrap(ks[0])}+1=${N}$으로 세어도 된다.`,
+            N,
+          ],
           [`끝 값의 정수도 범위에 넣어 $${closed}$개로 셌다.`, closed],
           N,
         ),
@@ -488,7 +518,10 @@ const equalEntriesT = spec({
         (dist.length === flat.length && "겹친 값이 없음") ||
         (dist.length < 2 && "값이 하나뿐") ||
         (flat.filter((v) => flat.indexOf(v) !== flat.lastIndexOf(v)).some((v) => v === 0) && "겹친 값이 0") ||
-        (b.every((v) => v === 0) && "B가 영행렬")
+        (b.every((v) => v === 0) && "B가 영행렬") ||
+        // 검토(2026-12-24 밤): 기준 1 의 흔한 잘못(계수가 같은 짝에서 «0×t=d» 를 t=d 로 푼다)이 합을 바꾸어야 한다 —
+        // 그 d 가 이미 있는 값이면 한 번만 세어 합이 그대로라 거른다.
+        (equalB.length === 1 && dist.includes(a[equalB[0][1]] - a[equalB[0][0]]) && "흔한 잘못이 합을 바꾸지 않음")
       );
     },
     // A와 B의 성분을 같은 자리끼리 함께 옮긴 것(전치 · 행이나 열의 맞바꿈), 두 행렬의 부호를 함께 바꾼 것,
@@ -547,18 +580,27 @@ const equalEntriesT = spec({
           `${pairT([bp, bq])}은 $t$의 계수가 $${b[bp]}$로 같고 상수항이 $${a[bp]}$, $${a[bq]}$로 달라, 어떤 $t$에서도 같아지지 않는다. 따라서 같아질 수 있는 짝은 $6-1=5$가지이다.`,
           `여섯 짝을 따졌으나 ${pairT([bp, bq])}이 같아지지 않는 까닭을 밝히지 못했다.`,
           [`두 성분의 차가 $${a[bp] - a[bq]}$로 $t$에 따르지 않고 $0$이 아니므로 같아지지 않는다고 보아도 된다.`, 5],
-          [`${pairT([bp, bq])}의 등식을 정리한 $0\\times t=${a[bq] - a[bp]}$에서 $t=0$으로 놓아 여섯 짝이 모두 같아진다고 보았다.`, 6],
+          [
+            `${pairT([bp, bq])}의 등식을 정리한 $0\\times t=${a[bq] - a[bp]}$에서 $t$의 계수를 $1$로 보아 $t=${a[bq] - a[bp]}$로 놓고, 여섯 짝이 모두 같아진다고 보아 합에 $${a[bq] - a[bp]}$를 더했다.`,
+            6,
+          ],
           5,
         ),
         row(
           `${solved.join(", ")}이다.`,
           `같아질 수 있는 다섯 짝의 등식을 세웠으나 그 가운데 $t$의 값을 잘못 구한 것이 있다.`,
           [`두 성분의 차를 $0$으로 놓아 짝마다 일차방정식을 풀어도 같은 값을 얻는다.`, keyOf(flat)],
-          [`${pairT(pairs[slipK])}의 등식에서 상수항을 이항할 때 부호를 바꾸지 않아 $t=${-ts[slipK]!}$로 구했다.`, keyOf(slipList)],
+          [
+            fitJosa(
+              `${pairT(pairs[slipK])}의 등식을 $${linT([b[pairs[slipK][0]] - b[pairs[slipK][1]], 0, a[pairs[slipK][0]] - a[pairs[slipK][1]]], "t")}=0$으로 정리한 뒤 상수항 $${a[pairs[slipK][0]] - a[pairs[slipK][1]]}$을 부호를 바꾸지 않고 이항하여 $t=${-ts[slipK]!}$로 구했다.`,
+            ),
+            keyOf(slipList),
+          ],
           keyOf(flat),
         ),
         row(
-          `${dupV.map((v, k) => `$t=${v}$에서는 ${share[k].map(pairT).join(", ")}이 함께 같아지므로`).join(", ")} 이 값은 한 번만 센다. 따라서 $t$의 값은 ${listT(dist)}이고, 그 합은 $${total}$이다.`,
+          // 검토(2026-12-24 밤 · 107): 겹친 값이 둘이면 «…같아지고, …같아지므로 두 값은 각각 한 번만 센다».
+          `${dupV.map((v, k) => `$t=${v}$에서는 ${share[k].map(pairT).join(", ")}이 함께 같아지`).join("고, ")}므로 ${dupV.length > 1 ? "두 값은 각각" : "이 값은"} 한 번만 센다. 따라서 $t$의 값은 ${listT(dist)}이고, 그 합은 $${total}$이다.`,
           `$t$의 값을 구했으나 겹친 값을 가려내지 못하고 합을 구했다.`,
           [`다섯 값을 모두 더한 $${all}$에서 겹쳐 더한 $${extra}$를 빼어 $${total}$로 구해도 된다.`, total],
           [`겹친 값을 짝마다 따로 세어 다섯 값을 모두 더해 $${all}$로 답했다.`, all],
@@ -610,7 +652,8 @@ const bestAt = (a1: number, b1: number, a2: number, b2: number) => {
 const productIntegerMin = spec({
   key: "product-integer-min",
   format: "객관식",
-  difficulty: "심화상",
+  // 검토(2026-12-24 밤): 곱을 전개해 축 양옆의 정수를 견주면 끝나 심화상에 못 미친다 — 심화하로 옮겼다.
+  difficulty: "심화하",
   title: "실수배를 더한 행렬의 두 성분의 곱이 가장 작은(큰) 정수",
   ability: "problem_solving",
   plan: "kA+B의 두 성분을 k의 일차식으로 쓰고, 두 성분의 곱을 k의 이차식으로 정리해 볼록한 방향과 축을 구한 뒤, 축의 양옆 정수에서의 값을 견준다.",
@@ -673,6 +716,22 @@ const productIntegerMin = spec({
     const quad = linT([L, 0, 0], "k^2", "s") + (Mc ? linT([Mc, 0, 0], "k", "s").replace(/^(?!-)/, "+") : "") + (C0 ? sgn(C0) : "");
     const quarter = Math.abs(fr - 0.5) < 1e-9;
     const word = up ? "최솟값" : "최댓값";
+    /** 잘못 구한 축 x 에 가까운 정수(한가운데이면 둘)에서의 값 가운데 묻는 쪽 */
+    const nearBest = (x: number, how: string): [number, string] => {
+      const near = [...new Set([Math.floor(x), Math.ceil(x)])].filter(
+        (k) => Math.abs(k - x) === Math.min(x - Math.floor(x), Math.ceil(x) - x),
+      );
+      const vals = near.map(f);
+      const w = up ? Math.min(...vals) : Math.max(...vals);
+      return [
+        w,
+        near.length === 2
+          ? `${how} 그 축의 양옆 $k=${near[0]}$, $k=${near[1]}$에서의 값 가운데 ${up ? "더 작은" : "더 큰"} 것을 답했다.`
+          : Number.isInteger(x)
+            ? `${how} $k=${x}$에서의 값을 답했다.`
+            : `${how} 그 축에 가까운 정수 $k=${near[0]}$에서의 값을 답했다.`,
+      ];
+    };
     // 정수가 아닌 값은 보기에 올리지 않는다(정수 k의 곱은 정수다).
     const real = (list: [number, string][]) => list.filter(([w]) => Number.isInteger(w));
     return {
@@ -690,8 +749,10 @@ const productIntegerMin = spec({
         m,
         real([
           [f(far), `축에 더 먼 정수 $k=${far}$에서의 값을 답했다.`],
-          [f(Math.round(-v)), `축의 부호를 반대로 하여 $k=${frT(-v)}$로 놓고, 그 축에 가까운 정수 $k=${Math.round(-v)}$에서의 값을 답했다.`],
-          [f(Math.round(2 * v)), `축을 구할 때 $2$로 나누지 않아 $k=${frT(2 * v)}$로 놓고, 그 축에 가까운 정수 $k=${Math.round(2 * v)}$에서의 값을 답했다.`],
+          // 검토(2026-12-24 밤 · 111 · 112 · 113): 잘못 구한 축이 두 정수의 한가운데이면 가까운 정수가 둘이다 — 그 둘에서의 값 가운데
+          // 묻는 쪽(더 작은 것 · 더 큰 것)을 끝까지 골라 보기로 쓴다.
+          nearBest(-v, fitJosa(`축의 부호를 반대로 하여 $k=${frT(-v)}$로 놓고,`)),
+          nearBest(2 * v, fitJosa(`축을 구할 때 $2$로 나누지 않아 $k=${frT(2 * v)}$로 놓고,`)),
           [C0, `$k=0$일 때의 값인 상수항을 ${word}으로 답했다.`],
           [bestAt(a1, -b1, a2, -b2), "$kA+B$를 $kA-B$로 계산하여 두 성분의 곱을 구했다."],
           [C0 - (Mc * Mc) / (4 * L), `$k$가 정수라는 조건을 빠뜨리고 축 $k=${frT(v)}$에서의 값을 답했다.`],
@@ -767,9 +828,10 @@ const trendNextMonth = spec({
     const S = C.flat().reduce((s, v) => s + v, 0);
     const down = D.flat().filter((v) => v < 0).length;
     const [sa, sb] = [A.flat().reduce((s, v) => s + v, 0), B.flat().reduce((s, v) => s + v, 0)];
-    // 잘못: 차를 거꾸로 하여 C=B+k(A−B)로 놓았다.
-    const back = B.flat().reduce((s, v) => s + v, 0) + k * (sa - sb);
     need(sa !== sb, "두 달의 합이 같아 흔한 오류의 합이 정답과 같습니다.");
+    // 잘못: C 의 제1행만 더했다(제2행의 합이 0 이면 정답과 같아 거른다).
+    const first = C[0][0] + C[0][1];
+    need(first !== S, "제2행의 합이 0입니다.");
     return {
       branch: down === 0 ? "줄어든 칸이 없음" : down === 1 ? "줄어든 칸이 하나" : "줄어든 칸이 둘 이상",
       slots: [mat(A), mat(B), k],
@@ -783,18 +845,24 @@ const trendNextMonth = spec({
           [`이번 달에서 지난달을 빼는 대신 지난달에서 이번 달을 빼어 $C=B+${k}(A-B)$로 놓았다.`, `${1 - k}B+${k}A`],
           `${1 + k}B-${k}A`,
         ),
+        // 검토(2026-12-24 밤): 만점 조건은 C 의 네 성분까지로 하고, 풀이를 돕는 문장(한 성분의 계산 · 줄어든 칸)은 해설의 줄로 뺐다.
+        // 기준 3 의 «합으로 바로» 길이 기준 2 에서도 점수를 받게 했고, 식을 세우는 잘못은 기준 1 에만 둔다.
         row(
-          `$C=${1 + k}${mat(B)}-${k}${mat(A)}=${mat(C)}$이다. 예를 들어 $(1, 1)$ 성분은 $${1 + k}\\times ${B[0][0]}-${k}\\times ${A[0][0]}=${C[0][0]}$이다.${down ? ` 줄어든 칸은 줄어든 양의 $${k}$배만큼 더 줄어든다.` : ""}`,
+          `$C=${1 + k}${mat(B)}-${k}${mat(A)}=${mat(C)}$이므로 $C$의 네 성분은 $${C.flat().join("$, $")}$이다.`,
           `$C$의 식은 바르게 세웠으나 성분을 계산하다 틀렸다.`,
-          [`$B-A$의 $${k}$배인 $${mat(D.map((r) => r.map((v) => k * v)))}$를 $B$에 더해도 $C=${mat(C)}$이다.`, mat(C)],
-          [`이번 달이 아닌 지난달의 개수에 더하여 $A+${k}(B-A)$를 계산했다.`, mat(A.map((r, i) => r.map((v, j) => v + k * D[i][j])))],
+          [
+            `$B-A$의 $${k}$배인 $${mat(D.map((r) => r.map((v) => k * v)))}$를 $B$에 더해도 $C=${mat(C)}$이다. 또 $C$의 성분을 구하지 않고 $A$, $B$의 모든 성분의 합 $${sa}$, $${sb}$를 구해도 된다.`,
+            mat(C),
+          ],
+          [`$${1 + k}B-${k}A$를 계산할 때 $${k}A$를 빼지 않고 더했다.`, mat(A.map((r, i) => r.map((v, j) => (1 + k) * B[i][j] + k * v)))],
           mat(C),
         ),
+        `예를 들어 $(1, 1)$ 성분은 $${1 + k}\\times ${B[0][0]}-${k}\\times ${A[0][0]}=${C[0][0]}$이다.${down ? ` 줄어든 칸은 줄어든 양의 $${k}$배만큼 더 줄어든다.` : ""}`,
         row(
           `행렬 $C$의 모든 성분의 합은 $${C.flat().join("+")}=${S}$이다.`,
           `$C$의 성분은 구했으나 모든 성분의 합을 잘못 더했다.`,
           [`$A$, $B$의 모든 성분의 합 $${sa}$, $${sb}$로 $${1 + k}\\times ${sb}-${k}\\times ${sa}=${S}$를 계산해도 된다.`, S],
-          [`$C=B+${k}(A-B)$로 놓아 $${back}$을 얻었다.`, back],
+          [`$C$의 제$1$행의 두 성분만 더해 $${first}$을 얻었다.`, first],
           S,
         ),
         `따라서 $C=${1 + k}B-${k}A$이고, 행렬 $C$의 모든 성분의 합은 $${S}$이다.`,
@@ -887,7 +955,8 @@ const stockLeft = spec({
 const vietaEntries = spec({
   key: "vieta-entries",
   format: "단답형",
-  difficulty: "심화하",
+  // 검토(2026-12-24 밤): 근의 합과 같다고 놓은 일차방정식 하나와 곱 하나라 응용으로 옮겼다.
+  difficulty: "응용",
   title: "두 성분이 이차방정식의 두 근일 때의 상수",
   ability: "reasoning",
   plan: "kA+B의 두 성분을 k의 식으로 쓰고, 근과 계수의 관계에서 두 성분의 합이 x의 계수의 부호를 바꾼 것임을 써 k를 구한 뒤, 두 성분의 곱으로 q를 구한다.",
@@ -1024,7 +1093,9 @@ const absScalarCases = spec({
         (!c && "c가 0") ||
         (cs.some((x) => !Number.isFinite(x.t) || !Number.isInteger(x.t)) && "경우의 t가 정수가 아님") ||
         (!good.length && "맞는 t가 없음") ||
-        (good.some((x) => absAt(a2, b2)(x.t) === 0) && "둘째 성분이 0")
+        (good.some((x) => absAt(a2, b2)(x.t) === 0) && "둘째 성분이 0") ||
+        // 검토(2026-12-24 밤 · 90 · 92): 버릴 경우의 둘째 성분이 0 이면 조건을 확인하지 않아도 정답이 나온다.
+        (cs.some((x) => !x.ok(x.t) && (x === cs[0] ? a2 + b2 : b2 - a2) * x.t === 0) && "버릴 경우의 둘째 성분이 0")
       );
     },
     // t를 −t로 바꾼 것(B의 부호가 바뀐다), 두 행렬과 c의 부호를 함께 바꾼 것은 같은 문항이다: 경우마다의 t의 크기 · 맞는지와
@@ -1041,7 +1112,6 @@ const absScalarCases = spec({
     const g2 = absAt(a2, b2);
     const good = cs.filter((x) => x.ok(x.t));
     const v = good.reduce((s, x) => s + g2(x.t), 0);
-    const all = cs.reduce((s, x) => s + g2(x.t), 0);
     const bad = cs.find((x) => !x.ok(x.t));
     const e1p = linT([a1 + b1, 0, 0], "t", "s");
     const e1n = linT([b1 - a1, 0, 0], "t", "s");
@@ -1051,10 +1121,14 @@ const absScalarCases = spec({
       const solved = lhs === "t" ? `$t=${c}$이고` : `$${lhs}=${c}$에서 $t=${x.t}$이고`;
       return `${name}이면 ${solved}, ${x.ok(x.t) ? `$${cond}$에 맞는다` : `$${cond}$에 맞지 않아 버린다`}`;
     };
-    // 잘못: |t|를 늘 t로 보아 t≥0인 경우의 식만 썼다(그 t가 음수여도 남겼다).
-    const onlyPos = g2(pos.t);
+    // 검토(2026-12-24 밤): 오해를 끝까지 이어 계산한 값을 보기로 쓴다 — 경우를 나눈 학생은 둘째 성분도 그 경우의 식으로 구한다.
+    const caseF = (x: (typeof cs)[number]) => (x === pos ? (a2 + b2) * x.t : (b2 - a2) * x.t);
+    // 잘못: 경우의 조건을 확인하지 않고 버릴 t 도 그 경우의 식으로 둘째 성분을 구해 더했다.
+    const all = cs.reduce((s, x) => s + caseF(x), 0);
+    // 잘못: |t|를 늘 t로 보아 (a₁+b₁)t=c 하나만 풀고 둘째 성분도 (a₂+b₂)t로 구했다.
+    const onlyPos = caseF(pos);
     // 잘못: |t|를 늘 −t로 보았다.
-    const onlyNeg = g2(neg.t);
+    const onlyNeg = caseF(neg);
     // 잘못: 둘째 성분을 경우를 나누지 않고 (a₂+b₂)t로 계산했다.
     const flat = good.reduce((s, x) => s + (a2 + b2) * x.t, 0);
     return {
@@ -1071,9 +1145,11 @@ const absScalarCases = spec({
       wrong: wrongs(
         v,
         [
-          ...(bad ? [[all, `경우의 조건을 확인하지 않고 $t=${bad.t}$일 때의 둘째 성분까지 더했다.`] as [number, string]] : []),
-          [onlyPos, "$|t|$를 늘 $t$로 보아 $t\\geq 0$인 경우의 식에서 구한 $t$ 하나만 썼다."],
-          [onlyNeg, "$|t|$를 늘 $-t$로 보아 $t<0$인 경우의 식에서 구한 $t$ 하나만 썼다."],
+          ...(bad
+            ? [[all, `경우의 조건을 확인하지 않고 $t=${bad.t}$도 남겨, 그 경우의 식으로 구한 둘째 성분까지 더했다.`] as [number, string]]
+            : []),
+          [onlyPos, `$|t|$를 늘 $t$로 보아 $${e1p}=${c}$ 하나만 ${e1p === "t" ? "얻고" : "풀고"}, 둘째 성분도 $${linT([a2 + b2, 0, 0], "t", "s")}$로 구했다.`],
+          [onlyNeg, `$|t|$를 늘 $-t$로 보아 $${e1n}=${c}$ 하나만 ${e1n === "t" ? "얻고" : "풀고"}, 둘째 성분도 $${linT([b2 - a2, 0, 0], "t", "s")}$로 구했다.`],
           [flat, "둘째 성분을 경우에 따라 나누지 않고 $t$의 계수를 더한 식으로 계산했다."],
           [good.reduce((s, x) => s + x.t, 0), "둘째 성분을 구하지 않고 맞는 $t$의 값을 더해 답했다."],
           [good.reduce((s, x) => s + a2 * Math.abs(x.t), 0), "둘째 성분에서 $tB$의 성분을 빠뜨리고 $|t|A$의 성분만 더했다."],
@@ -1224,7 +1300,9 @@ const integerEntriesDivisor = spec({
       return (
         (A.flat().some((v) => Math.abs(v) > 40) && "A의 성분이 크다") ||
         (M.some((v) => v === 0) && "성분이 0") ||
-        (gcdAll(M) < 2 && "최대공약수가 1")
+        (gcdAll(M) < 2 && "최대공약수가 1") ||
+        // 검토(2026-12-24 밤 · 34 · 35): 네 성분의 절댓값이 모두 같으면 공약수를 찾을 일이 없다.
+        (new Set(M.map((v) => Math.abs(v))).size < 2 && "성분의 절댓값이 모두 같음")
       );
     },
     // 최대공약수의 소인수분해의 꼴(지수의 모임)이 같으면 세는 식이 같다 — 그 꼴을 열쇠로 한다.
@@ -1236,7 +1314,8 @@ const integerEntriesDivisor = spec({
         .join(",");
     },
     // 36 이하의 최대공약수의 꼴은 아홉 가지이고, 소수 갈래가 하나뿐이라 갈래마다의 상한(절반)에 걸려 여덟에서 멈춘다.
-    count: 8,
+    // 네 성분의 절댓값이 둘 이상인 조건(검토 2026-12-24 밤)을 더하자 맞는 짝이 여섯이다.
+    count: 6,
   },
   make(A: number[][], B: number[][], p: number, q: number) {
     const M = A.map((r, i) => r.map((v, j) => p * v + q * B[i][j]));
@@ -1257,9 +1336,12 @@ const integerEntriesDivisor = spec({
         `$${expr}=${mat(M)}$이다.`,
         `$\\frac{1}{n}(${expr})$의 성분이 모두 정수이려면 $n$이 네 성분 $${M.flat().join("$, $")}$을 모두 나누어야 한다. 곧 $n$은 네 성분의 공약수이고, 공약수는 최대공약수의 약수이다.`,
         `네 성분의 절댓값의 최대공약수는 $${g}${ex.length > 1 || ex[0][1] > 1 ? `=${fac}` : ""}$이다.`,
-        ex.length > 1 || ex[0][1] > 1
+        // 검토(2026-12-24 밤 · 33 · 35 · 37 · 38): 소인수가 하나이면 곱하는 것이 없다 — «지수에 1을 더한 값»으로 쓴다.
+        ex.length > 1
           ? `$${g}$의 약수의 개수는 소인수분해의 지수에 $1$씩 더해 곱한 $${ex.map(([, e]) => `(${e}+1)`).join("\\times ")}=${d}$이다.`
-          : `$${g}$는 소수이므로 약수는 $1$과 $${g}$의 $2$개이다.`,
+          : ex[0][1] > 1
+            ? `$${g}=${ex[0][0]}^${ex[0][1]}$의 약수의 개수는 지수에 $1$을 더한 $${ex[0][1]}+1=${d}$이다.`
+            : `$${g}$는 소수이므로 약수는 $1$과 $${g}$의 $2$개이다.`,
         `따라서 구하는 자연수 $n$의 개수는 $${d}$이다.`,
       ],
     };
@@ -1311,8 +1393,8 @@ const productRootPick = spec({
   args: [],
   more: {
     domain: "두 근 r₁<r₂는 −5~5의 서로 다른 정수, B의 (1, 1) · (2, 2) · (2, 1) 성분은 ±1~2 · ±1~2 · ±1~3, 성분의 절댓값은 30 이하",
-    when: "두 근에서 (2, 1) 성분이 0이 아니고, 맞는 근이 하나 이상이며, 답이 0이 아니다.",
-    branch: "두 근이 다 맞음 / 작은 근만 맞음 / 큰 근만 맞음",
+    when: "두 근 가운데 꼭 하나에서만 (2, 1) 성분이 음수이고(다른 근은 걸러진다), 답이 0이 아니다.",
+    branch: "작은 근만 맞음 / 큰 근만 맞음 / 걸러지는 근에서 (2, 1) 성분이 0",
     load: "일차식 둘의 곱의 전개, 이차방정식의 인수분해, 근 두 개에서 일차식의 부호 확인",
     each: () =>
       span(0, 5999).map((t) => {
@@ -1347,15 +1429,18 @@ const productRootPick = spec({
       return (
         (r1 === r2 && "중근") ||
         ([...A.flat(), ...B.flat()].some((v) => Math.abs(v) > 30) && "성분이 크다") ||
-        ([r1, r2].some((r) => e21(r) === 0) && "근에서 성분이 0") ||
-        (!ok.length && "맞는 근이 없다") ||
+        // 검토(2026-12-24 밤 · 60 · 63): 두 근이 다 남으면 둘째 조건을 빠뜨려도 답이 같다 — 늘 한 근이 걸러진다.
+        // 걸러지는 근에서 (2, 1) 성분이 0 인 조건(«0 은 음수가 아니다»)은 따로 갈래로 둔다.
+        (ok.length !== 1 && "한 근만 남지 않는다") ||
+        // 버리는 근이 0 이면 조건을 빠뜨려 두 근을 더해도 합이 같다.
+        ([r1, r2].some((r) => !ok.includes(r) && r === 0) && "버릴 근이 0") ||
         (ok.reduce((s, r) => s + r, 0) === 0 && "답이 0")
       );
     },
     // 갈래와 k²의 계수의 크기(인수분해의 짜임)가 같으면 셈의 길이가 같다 — k를 옮기거나 부호를 바꾼 것도 같은 문항이다.
     twin: (A: M, B: M, r1: number, r2: number) => {
       const e21 = lin(A[1][0], B[1][0]);
-      return `${[r1, r2].map((r) => (e21(r) < 0 ? "+" : "-")).join("")}|${Math.abs(B[0][0] * B[1][1])}`;
+      return `${[r1, r2].map((r) => (e21(r) < 0 ? "+" : e21(r) === 0 ? "0" : "-")).join("")}|${Math.abs(B[0][0] * B[1][1])}`;
     },
     count: 6,
   },
@@ -1368,7 +1453,9 @@ const productRootPick = spec({
     const P = linT([L, 0, 0], "k^2") + (L * -(r1 + r2) ? linT([-L * (r1 + r2), 0, 0], "k").replace(/^(?!-)/, "+") : "") + (L * r1 * r2 ? sgn(L * r1 * r2) : "");
     const lead = L === 1 ? "" : L === -1 ? "-" : `${L}`;
     const at = (r: number) => `$k=${r}$일 때 $${e21(r)}$`;
-    const branch = ok.length === 2 ? "두 근이 다 맞음" : ok[0] === r1 ? "작은 근만 맞음" : "큰 근만 맞음";
+    const drop = ok[0] === r1 ? r2 : r1;
+    const zero = e21(drop) === 0;
+    const branch = zero ? "걸러지는 근에서 (2, 1) 성분이 0" : ok[0] === r1 ? "작은 근만 맞음" : "큰 근만 맞음";
     return {
       branch,
       slots: [mat(A), mat(B)],
@@ -1380,10 +1467,12 @@ const productRootPick = spec({
         ])}$이다.`,
         `$(1, 1)$ 성분과 $(2, 2)$ 성분의 곱이 $(1, 2)$ 성분과 같으므로 $${timesOf(e(0, 0), e(1, 1))}=${e(0, 1)}$이고, 정리하면 $${P}=0$, 곧 $${lead}${r2 === 0 ? `k${factorT(r1)}` : `${factorT(r1)}${factorT(r2)}`}=0$이다. 따라서 $k=${r1}$ 또는 $k=${r2}$이다.`,
         `$(2, 1)$ 성분 $${e(1, 0)}$의 값은 ${at(r1)}, ${at(r2)}이다.`,
-        ok.length === 2
-          ? `두 값이 모두 음수이므로 두 근이 모두 조건을 만족시킨다.`
-          : `음수인 것은 $k=${ok[0]}$일 때뿐이므로 $k=${ok[0] === r1 ? r2 : r1}$${/[2459]$/.test(String(ok[0] === r1 ? r2 : r1)) ? "는" : "은"} 버린다.`,
-        `따라서 구하는 합은 $${ok.length === 2 ? `${r1}+${r2 < 0 ? `(${r2})` : r2}=${v}` : v}$이다.`,
+        fitJosa(
+          zero
+            ? `$0$은 음수가 아니므로 음수인 것은 $k=${ok[0]}$일 때뿐이고, $k=${drop}$은 버린다.`
+            : `음수인 것은 $k=${ok[0]}$일 때뿐이므로 $k=${drop}$은 버린다.`,
+        ),
+        `따라서 조건을 만족시키는 $k$는 $${v}$ 하나이고, 구하는 합은 $${v}$이다.`,
       ],
     };
   },

@@ -16,18 +16,20 @@ matrixLessonChecks(
     "기본 서술형": 15,
     "응용 객관식": 15,
     // three-scalars-combination 넷을 심화하에서 옮겼다(검토 2차).
-    "응용 단답형": 27,
+    // vieta-entries 다섯을 심화하에서 옮겼고, integer-entries-divisor 는 여덟에서 여섯이 됐다(새 79문항 검토).
+    "응용 단답형": 30,
     "응용 서술형": 20,
     // 지어 본 negative-pair-count 는 조건이 모자라 뺐다(x402cells.ts · 보고서 §3).
-    "심화하 객관식": 10,
-    // 빈 자리를 product-root-pick 여섯으로 채웠다.
-    "심화하 단답형": 21,
+    // product-integer-min 열을 심화상에서 옮겼다(새 79문항 검토).
+    "심화하 객관식": 20,
+    // 빈 자리를 product-root-pick 여섯으로 채웠다. vieta-entries 다섯은 응용으로.
+    "심화하 단답형": 16,
     "심화하 서술형": 20,
     // abs-equal-entries를 늘리지 않고 묻는 것을 바꾼 새 구조 abs-equal-entry-value 넷으로 채웠다(검토 25~29).
     "심화중 객관식": 24,
     "심화중 단답형": 20,
     "심화중 서술형": 15,
-    "심화상 객관식": 20,
+    "심화상 객관식": 10,
     "심화상 단답형": 15,
     "심화상 서술형": 15,
   },
