@@ -23,7 +23,14 @@ export function partsH5(n: number, k: number) {
   const one = pairs.filter(([x, y]) => inA(x) !== inA(y));
   const none = pairs.filter(([x, y]) => !inA(x) && !inA(y));
   const a = span(1, n).filter(inA);
-  return { pairs, both, one, none, a, value: none.length ? 0 : 2 ** both.length };
+  return {
+    pairs,
+    both,
+    one,
+    none,
+    a,
+    value: none.length ? 0 : 2 ** both.length,
+  };
 }
 /** 발문의 세 수 [n, k, n+1] 로 U 의 부분집합을 모두 보아 정의대로 센 X 의 개수 */
 export function solveH5(n: number, k: number, m: number) {
@@ -61,15 +68,21 @@ export const complementByPairing = spec<A>({
     load: "원소 열넷 이하",
     each: () => {
       const out: A[] = [];
-      for (let n = 6; n <= 14; n += 2) for (let k = 2; k <= 7; k += 1) out.push([n, k]);
+      for (let n = 6; n <= 14; n += 2)
+        for (let k = 2; k <= 7; k += 1) out.push([n, k]);
       return out;
     },
     test: (n, k) => {
       if ((n + 1) % k === 0) return "두 원소가 모두 배수인 짝";
       const t = partsH5(n, k);
       if (!t.both.length || !t.one.length) return "짝의 꼴";
-      if ([2 ** (n / 2), 2 ** t.a.length].includes(t.value)) return "잘못해도 같음";
-      if (solveH5(n + 1, k, n + 1) === t.value || solveH5(n, k + 1, n + 1) === t.value) return "수 하나를 바꾸어도 같음";
+      if ([2 ** (n / 2), 2 ** t.a.length].includes(t.value))
+        return "잘못해도 같음";
+      if (
+        solveH5(n + 1, k, n + 1) === t.value ||
+        solveH5(n, k + 1, n + 1) === t.value
+      )
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
@@ -84,13 +97,16 @@ export const complementByPairing = spec<A>({
     const multiples = span(1, n).filter((x) => x % k === 0);
     const forced = t.one.map(([x, y]) => (x % k ? x : y));
     return {
-      branch: t.both.length <= 2 ? "고를 수 있는 짝이 하나 · 둘" : "고를 수 있는 짝이 셋 이상",
+      branch:
+        t.both.length <= 2
+          ? "고를 수 있는 짝이 하나 · 둘"
+          : "고를 수 있는 짝이 셋 이상",
       slots: [n, k, n + 1],
       answer: `$${t.value}$`,
       steps: [
         `$x\\in X$이면 $${n + 1}-x\\in X^{C}$이므로 $${n + 1}-x\\notin X$이다. $x\\notin X$이면 $x\\in X^{C}$이므로 $x=${n + 1}-y$인 $y\\in X$가 있고, 곧 $${n + 1}-x\\in X$이다.`,
         `따라서 짝 ${pairText}마다 꼭 하나만 $X$에 속한다.`,
-        `$X-A=\\varnothing$이면 $X\\subset A$이므로 $X$에는 $${k}$의 배수 ${listMath(multiples)}가 없다. 이들이 든 짝에서는 다른 원소 ${listMath(forced)}가 $X$에 속하고, $${k}$의 배수가 없는 짝 ${t.both.map(([x, y]) => `$(${x}, ${y})$`).join(", ")}에서는 어느 쪽이든 고를 수 있다.`,
+        `$X-A=\\varnothing$이면 $X\\subset A$이므로 $X$에는 $${k}$의 배수 ${listMath(multiples)}가 없다. ${multiples.length === 1 ? "이것이 든 짝에서는" : "이들이 든 짝에서는"} 다른 원소 ${listMath(forced)}가 $X$에 속하고, $${k}$의 배수가 없는 짝 ${t.both.map(([x, y]) => `$(${x}, ${y})$`).join(", ")}에서는 어느 쪽이든 고를 수 있다.`,
         `고를 수 있는 짝이 $${t.both.length}$개이므로 $X$의 개수는 $2^{${t.both.length}}=${t.value}$이다.`,
         `따라서 구하는 개수는 $${t.value}$이다.`,
       ],

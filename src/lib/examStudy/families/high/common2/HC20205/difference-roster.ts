@@ -7,11 +7,23 @@
 import { int, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import { DIVISORS } from "./pre";
-import { cap, cup, divisors, isPrime, listMath, minus, parseRoster, rosterTex, sameSet, span } from "./sets";
+import {
+  cap,
+  cup,
+  divisors,
+  isPrime,
+  listMath,
+  minus,
+  parseRoster,
+  rosterTex,
+  sameSet,
+  span,
+} from "./sets";
 
 /** [m, n, 꼴(0 · 1 은 소수와 A−B · B−A, 2 · 3 은 홀수와 A−B · B−A)] */
 type A = [number, number, number];
-const setB = (n: number, form: number) => span(1, n).filter((x) => (form < 2 ? isPrime(x) : x % 2 === 1));
+const setB = (n: number, form: number) =>
+  span(1, n).filter((x) => (form < 2 ? isPrime(x) : x % 2 === 1));
 function parts(m: number, n: number, form: number) {
   const a = divisors(m);
   const b = setB(n, form);
@@ -30,10 +42,18 @@ function wrongB2(m: number, n: number, form: number): Wrong[] {
   ];
   const out: Wrong[] = [];
   for (const [s, why] of slips)
-    if (s.length && !sameSet(s, right) && !out.some((o) => o[0] === `$${rosterTex(s)}$`)) out.push([`$${rosterTex(s)}$`, why]);
+    if (
+      s.length &&
+      !sameSet(s, right) &&
+      !out.some((o) => o[0] === `$${rosterTex(s)}$`)
+    )
+      out.push([`$${rosterTex(s)}$`, why]);
   return out;
 }
-const COND_B = ["x\\text{는 }@\\text{ 이하의 소수}", "x\\text{는 }@\\text{ 이하의 홀수}"];
+const COND_B = [
+  "x\\text{는 }@\\text{ 이하의 소수}",
+  "x\\text{는 }@\\text{ 이하의 홀수}",
+];
 
 export const differenceRoster = spec<A>({
   key: "difference-roster",
@@ -47,7 +67,7 @@ export const differenceRoster = spec<A>({
   pre: [DIVISORS],
   prompt: [0, 1, 2, 3].map(
     (f) =>
-      `두 집합 $A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$, $B=\\{x\\mid ${COND_B[f < 2 ? 0 : 1]}\\}$에 대하여 집합 $${f % 2 ? "B-A" : "A-B"}$는?`,
+      `두 집합 $A=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$, $B=\\{x\\mid ${COND_B[f < 2 ? 0 : 1]}\\}$에 대하여 집합 $${f % 2 ? "B-A" : "A-B"}$는?`,
   ),
   args: [],
   more: {
@@ -57,21 +77,37 @@ export const differenceRoster = spec<A>({
     load: "원소 열둘 이하",
     each: () => {
       const out: A[] = [];
-      for (const m of [6, 8, 10, 12, 14, 15, 18, 20, 21, 24, 28, 30]) for (let n = 5; n <= 12; n += 1) for (const f of [0, 1, 2, 3]) out.push([m, n, f]);
+      for (const m of [6, 8, 10, 12, 14, 15, 18, 20, 21, 24, 28, 30])
+        for (let n = 5; n <= 12; n += 1)
+          for (const f of [0, 1, 2, 3]) out.push([m, n, f]);
       return out;
     },
     test: (m, n, form) => {
       const p = parts(m, n, form);
-      if (!p.right.length || !minus(p.b, p.a).length || !minus(p.a, p.b).length || !cap(p.a, p.b).length) return "빈 칸";
+      if (
+        !p.right.length ||
+        !minus(p.b, p.a).length ||
+        !minus(p.a, p.b).length ||
+        !cap(p.a, p.b).length
+      )
+        return "빈 칸";
       if (p.right.length > 6) return "원소가 많음";
       if (wrongB2(m, n, form).length < 4) return "오답이 모자람";
-      if ([parts(m + 1, n, form).right, parts(m, n + 1, form).right].some((r) => sameSet(r, p.right))) return "수 하나를 바꾸어도 같음";
+      if (
+        [parts(m + 1, n, form).right, parts(m, n + 1, form).right].some((r) =>
+          sameSet(r, p.right),
+        )
+      )
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
     twin: (m, n, form) => `${m}:${n}:${form}`,
     same: (m, n, form) => [`B2:${m}:${n}:${form}`],
-    audit: (m, n, form) => wrongB2(m, n, form).some(([w]) => sameSet(parseRoster(String(w))!, parts(m, n, form).right)) && "오답이 정답과 같다",
+    audit: (m, n, form) =>
+      wrongB2(m, n, form).some(([w]) =>
+        sameSet(parseRoster(String(w))!, parts(m, n, form).right),
+      ) && "오답이 정답과 같다",
   },
   make(m, n, form) {
     const { a, b, ask, right } = parts(m, n, form);
@@ -83,7 +119,7 @@ export const differenceRoster = spec<A>({
       answer: `$${rosterTex(right)}$`,
       wrong: wrongB2(m, n, form),
       steps: [
-        `$${m}$의 약수는 ${listMath(a)}이므로 $A=${rosterTex(a)}$이다.`,
+        `$${m}$의 양의 약수는 ${listMath(a)}이므로 $A=${rosterTex(a)}$이다.`,
         `$${n}$ 이하의 ${form < 2 ? "소수" : "홀수"}는 ${listMath(b)}이므로 $B=${rosterTex(b)}$이다.`,
         `$${X}-${Y}$는 $${X}$의 원소 가운데 $${Y}$에 속하지 않는 것의 집합이므로 $${X}-${Y}=${rosterTex(right)}$이다.`,
       ],
@@ -97,7 +133,8 @@ export const differenceRoster = spec<A>({
     for (let x = 1; x <= m; x += 1) if (m % x === 0) a.push(x);
     const b: number[] = [];
     for (let x = 1; x <= n; x += 1) {
-      const prime = x > 1 && [...Array(x - 2)].every((_, i) => x % (i + 2) !== 0);
+      const prime =
+        x > 1 && [...Array(x - 2)].every((_, i) => x % (i + 2) !== 0);
       if (form < 2 ? prime : x % 2 === 1) b.push(x);
     }
     const [p, q] = form % 2 ? [b, a] : [a, b];

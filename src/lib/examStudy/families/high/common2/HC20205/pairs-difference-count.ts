@@ -20,7 +20,14 @@ export function partsT4(n: number, m: number) {
   const D = U.filter((x) => x % m === 0);
   const d = D.length;
   const rest = U.filter((x) => x % m !== 0);
-  return { U, D, d, rest, j: n - 2 * d, value: n - 2 * d < 0 ? 0 : choose(n - d, n - 2 * d) };
+  return {
+    U,
+    D,
+    d,
+    rest,
+    j: n - 2 * d,
+    value: n - 2 * d < 0 ? 0 : choose(n - d, n - 2 * d),
+  };
 }
 export function errorsT4(n: number, m: number) {
   const t = partsT4(n, m);
@@ -51,7 +58,8 @@ export function solveT4(n: number, m: number) {
       if ((inA && !inB) !== inD) continue;
       if (!inA && !inB) continue;
       const step = (inA ? 1 : 0) - (inB ? 1 : 0);
-      for (const [k, w] of ways) next.set(k + step, (next.get(k + step) ?? 0) + w);
+      for (const [k, w] of ways)
+        next.set(k + step, (next.get(k + step) ?? 0) + w);
     }
     ways = next;
   }
@@ -61,7 +69,7 @@ export function solveT4(n: number, m: number) {
 export const pairsDifferenceCount = spec<A>({
   key: "pairs-difference-count",
   format: "단답형",
-  difficulty: "심화상",
+  difficulty: "심화중",
   title: "차집합과 여집합의 조건을 함께 만족시키는 두 집합의 순서쌍의 개수",
   ability: "reasoning",
   plan: "Bᶜ⊂A 와 A−B=D 를 함께 읽어 B=U−D 를 얻고, n(A)=n(B) 로 A∩B 의 원소의 개수를 정해 D 밖에서 고른다.",
@@ -79,7 +87,8 @@ export const pairsDifferenceCount = spec<A>({
     load: "원소 열넷 이하",
     each: () => {
       const out: A[] = [];
-      for (let n = 8; n <= 14; n += 1) for (let m = 2; m <= 6; m += 1) out.push([n, m]);
+      for (let n = 8; n <= 14; n += 1)
+        for (let m = 2; m <= 6; m += 1) out.push([n, m]);
       return out;
     },
     test: (n, m) => {
@@ -88,7 +97,8 @@ export const pairsDifferenceCount = spec<A>({
       if (solveT4(n, m) !== t.value) return "셈이 어긋남";
       if (t.value > 3000) return "개수가 큼";
       if (errorsT4(n, m).includes(t.value)) return "잘못해도 같음";
-      if (solveT4(n + 1, m) === t.value || solveT4(n, m + 1) === t.value) return "수 하나를 바꾸어도 같음";
+      if (solveT4(n + 1, m) === t.value || solveT4(n, m + 1) === t.value)
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
@@ -100,13 +110,17 @@ export const pairsDifferenceCount = spec<A>({
   make(n, m) {
     const t = partsT4(n, m);
     return {
-      branch: 2 * t.j <= n - t.d ? "A∩B 의 원소가 D 밖의 절반 이하" : "A∩B 의 원소가 D 밖의 절반 넘음",
+      branch:
+        2 * t.j <= n - t.d
+          ? "A∩B 의 원소가 D 밖의 절반 이하"
+          : "A∩B 의 원소가 D 밖의 절반 넘음",
       slots: [n, m],
       answer: `$${t.value}$`,
       steps: [
         `$A-B$는 $${m}$의 배수 ${listMath(t.D)}의 집합이므로 이 $${t.d}$개는 $A$에만 속하고, 나머지 원소는 $A$에만 속할 수 없다.`,
         `$B^{C}\\subset A$이므로 $A$에도 $B$에도 속하지 않는 원소는 없다. 따라서 나머지 $${n - t.d}$개의 원소는 모두 $B$에 속하고 $B$는 $U$에서 $${m}$의 배수를 뺀 집합, $n(B)=${n - t.d}$이다.`,
-        `$n(A)=${t.d}+n(A\\cap B)$이므로 $n(A)=n(B)$에서 $n(A\\cap B)=${n - t.d}-${t.d}=${t.j}$이다. $A\\cap B$는 $B$의 원소 $${n - t.d}$개 가운데 $${t.j}$개를 고른 것이다.`,
+        // fix205a 1: n(A)=n(A−B)+n(A∩B) 꼴(HC20208)을 쓰지 않고 원소를 세는 말로 쓴다.
+        `$A$의 원소는 $A$에만 속하는 $${t.d}$개와 $B$에서 함께 고른 원소이다. $B$의 원소는 $${n - t.d}$개이므로 $A$의 원소도 $${n - t.d}$개가 되려면 $B$에서 $${t.j}$개를 고른다.`,
         `따라서 순서쌍 $(A, B)$의 개수는 $${"{}"}_{${n - t.d}}\\mathrm{C}_{${t.j}}=${t.value}$이다.`,
       ],
     };

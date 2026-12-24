@@ -9,12 +9,18 @@
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
 import { QUAD_INEQ } from "./pre";
-import { listMath, rosterTex, signed, span } from "./sets";
+import { rosterTex, signed, span } from "./sets";
 
 /** [부등호(0 ≤ · 1 <), U 의 아래 끝, 위 끝, 작은 근, 큰 근] */
 type A = [number, number, number, number, number];
 const REL = ["\\le", "<"];
-export function partsA2(s: number, lo: number, hi: number, p: number, q: number) {
+export function partsA2(
+  s: number,
+  lo: number,
+  hi: number,
+  p: number,
+  q: number,
+) {
   const U = span(lo, hi);
   const a = U.filter((x) => (s ? p < x && x < q : p <= x && x <= q));
   const c = U.filter((x) => !a.includes(x));
@@ -59,9 +65,14 @@ export const complementIntervalCount = spec<A>({
       for (const s of [0, 1])
         for (let lo = -6; lo <= -1; lo += 1)
           for (let hi = 2; hi <= 9; hi += 1)
-            for (let p = lo + 1; p < hi; p += 1) for (let q = p + 2; q < hi; q += 1) out.push([s, lo, hi, p, q]);
+            for (let p = lo + 1; p < hi; p += 1)
+              for (let q = p + 2; q < hi; q += 1) out.push([s, lo, hi, p, q]);
       // 갈래마다 고르는 차례가 한쪽으로 몰리지 않게 섞는다(결정적)
-      return out.sort((x, y) => ((x[1] * 7 + x[2] * 13 + x[3] * 5 + x[4] * 3) % 17) - ((y[1] * 7 + y[2] * 13 + y[3] * 5 + y[4] * 3) % 17));
+      return out.sort(
+        (x, y) =>
+          ((x[1] * 7 + x[2] * 13 + x[3] * 5 + x[4] * 3) % 17) -
+          ((y[1] * 7 + y[2] * 13 + y[3] * 5 + y[4] * 3) % 17),
+      );
     },
     test: (s, lo, hi, p, q) => {
       if (!p || !q || p + q === 0) return "계수가 0";
@@ -80,11 +91,17 @@ export const complementIntervalCount = spec<A>({
         [lo, hi, up(b), c],
         [lo, hi, b, up(c)],
       ];
-      return near.some(([w, x, y, z]) => countA2(s, w, x, y, z) === n) && "수 하나를 바꾸어도 같음";
+      return (
+        near.some(([w, x, y, z]) => countA2(s, w, x, y, z) === n) &&
+        "수 하나를 바꾸어도 같음"
+      );
     },
     count: 10,
-    twin: (s, lo, hi, p, q) => `${s}:${q - p}:${[p - lo, hi - q].sort((a, b) => a - b).join(",")}`,
-    same: (s, lo, hi, p, q) => [`A2:${s}:${q - p}:${[p - lo, hi - q].sort((a, b) => a - b).join(",")}`],
+    twin: (s, lo, hi, p, q) =>
+      `${s}:${q - p}:${[p - lo, hi - q].sort((a, b) => a - b).join(",")}`,
+    same: (s, lo, hi, p, q) => [
+      `A2:${s}:${q - p}:${[p - lo, hi - q].sort((a, b) => a - b).join(",")}`,
+    ],
   },
   make(s, lo, hi, p, q) {
     const t = partsA2(s, lo, hi, p, q);
@@ -101,7 +118,7 @@ export const complementIntervalCount = spec<A>({
         s
           ? `$A^{C}$의 원소는 $U$의 원소 가운데 $x\\le ${p}$ 또는 $x\\ge ${q}$인 것이다. 끝의 수 $${p}$, $${q}$도 $A^{C}$에 속한다.`
           : `$A^{C}$의 원소는 $U$의 원소 가운데 $x<${p}$ 또는 $x>${q}$인 것이다. 끝의 수 $${p}$, $${q}$는 $A^{C}$에 속하지 않는다.`,
-        `곧 $A^{C}=${rosterTex(t.c)}$이고, 그 원소는 ${listMath(t.c)}이다.`,
+        `곧 $A^{C}=${rosterTex(t.c)}$이다.`,
         `따라서 $A^{C}$의 원소의 개수는 $${t.c.length}$이다.`,
       ],
     };

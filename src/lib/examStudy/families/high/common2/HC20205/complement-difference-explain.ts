@@ -13,9 +13,13 @@ import { listMath, minus, rosterTex, span, sum, sumTex } from "./sets";
 /** [n, m, k, 꼴(A 가 배수이면 2 · B 가 k 의 배수이면 1 을 더함)] — B 가 홀수이면 k 는 0 */
 type A = [number, number, number, number];
 const setA = (n: number, m: number, form: number) =>
-  form >= 2 ? span(1, n).filter((x) => x % m === 0) : span(1, n).filter((x) => m % x === 0);
+  form >= 2
+    ? span(1, n).filter((x) => x % m === 0)
+    : span(1, n).filter((x) => m % x === 0);
 const setB = (n: number, k: number, form: number) =>
-  form % 2 ? span(1, n).filter((x) => x % k === 0) : span(1, n).filter((x) => x % 2 === 1);
+  form % 2
+    ? span(1, n).filter((x) => x % k === 0)
+    : span(1, n).filter((x) => x % 2 === 1);
 export function partsB5(n: number, m: number, k: number, form: number) {
   const U = span(1, n);
   const a = setA(n, m, form);
@@ -27,7 +31,8 @@ export function partsB5(n: number, m: number, k: number, form: number) {
 export function errorsB5(n: number, m: number, k: number, form: number) {
   const t = partsB5(n, m, k, form);
   // 기준 1: A 를 나열할 때 1(약수) 또는 m 자신을 빠뜨림
-  const a2 = form >= 2 ? t.a.filter((x) => x !== m) : t.a.filter((x) => x !== 1);
+  const a2 =
+    form >= 2 ? t.a.filter((x) => x !== m) : t.a.filter((x) => x !== 1);
   const d2 = minus(a2, t.b);
   return {
     roster: minus(t.U, a2).length + sum(d2),
@@ -41,7 +46,9 @@ export function errorsB5(n: number, m: number, k: number, form: number) {
 }
 const HEAD = (form: number) =>
   `전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 ${
-    form >= 2 ? "$A=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$" : "$A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$"
+    form >= 2
+      ? "$A=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$"
+      : "$A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$"
   }, ${form % 2 ? "$B=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$" : "$B=\\{x\\mid x\\in U,\\ x\\text{는 홀수}\\}$"}에 대하여`;
 const TAIL =
   " 집합 $A^{C}$의 원소의 개수를 $p$, 집합 $A-B$의 모든 원소의 합을 $q$라 할 때, $p+q$의 값을 구하는 과정을 서술하시오.";
@@ -60,7 +67,8 @@ export const complementDifferenceExplain = spec<A>({
   prompt: [0, 1, 2, 3].map((f) => HEAD(f) + TAIL),
   args: [],
   more: {
-    domain: "n 은 8 ~ 15, A 는 m(4 ~ n) 의 약수 또는 m(2 · 3) 의 배수, B 는 홀수 또는 k(3 · 4) 의 배수",
+    domain:
+      "n 은 8 ~ 15, A 는 m(4 ~ n) 의 약수 또는 m(2 · 3) 의 배수, B 는 홀수 또는 k(3 · 4) 의 배수",
     when: "Aᶜ · A−B · B−A 가 비지 않는다. 흔한 오류마다 정답과 다른 값이다. 수 하나를 바꾸면 값이 달라진다.",
     branch: "약수 · 홀수 / 약수 · 배수 / 배수 · 홀수 / 배수 · 배수",
     load: "원소 열다섯 이하",
@@ -80,14 +88,28 @@ export const complementDifferenceExplain = spec<A>({
     },
     test: (n, m, k, form) => {
       const t = partsB5(n, m, k, form);
-      if (t.a.length < 3 || t.d.length < 2 || !minus(t.b, t.a).length || t.p < 2) return "원소 수";
-      for (const [name, v] of Object.entries(errorsB5(n, m, k, form))) if (v === t.value) return name;
+      if (
+        t.a.length < 3 ||
+        t.d.length < 2 ||
+        !minus(t.b, t.a).length ||
+        t.p < 2
+      )
+        return "원소 수";
+      // fix205a 6: A∩B 가 비면 A−B=A 라 B 의 조건이 쓸모없다.
+      if (t.d.length === t.a.length) return "A−B 가 A 와 같음";
+      for (const [name, v] of Object.entries(errorsB5(n, m, k, form)))
+        if (v === t.value) return name;
       const near: [number, number, number][] = [
         [n + 1, m, k],
         [n, m + 1, k],
         ...(form % 2 ? ([[n, m, k + 1]] as [number, number, number][]) : []),
       ];
-      if (near.some(([a, b, c]) => b <= a && partsB5(a, b, c, form).value === t.value)) return "수 하나를 바꾸어도 같음";
+      if (
+        near.some(
+          ([a, b, c]) => b <= a && partsB5(a, b, c, form).value === t.value,
+        )
+      )
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
@@ -101,7 +123,8 @@ export const complementDifferenceExplain = spec<A>({
     },
     audit: (n, m, k, form) => {
       const v = partsB5(n, m, k, form).value;
-      for (const [name, w] of Object.entries(errorsB5(n, m, k, form))) if (w === v) return `오류 «${name}»의 수가 정답과 같다`;
+      for (const [name, w] of Object.entries(errorsB5(n, m, k, form)))
+        if (w === v) return `오류 «${name}»의 수가 정답과 같다`;
       return false;
     },
   },
@@ -119,14 +142,20 @@ export const complementDifferenceExplain = spec<A>({
           `$U=${rosterTex(t.U)}$이고, ${form >= 2 ? `$U$의 원소 가운데 $${m}$의 배수` : `$${m}$의 약수`}는 ${listMath(t.a)}이므로 $A=${rosterTex(t.a)}$, $B=${rosterTex(t.b)}$이다.`,
           "세 집합 가운데 하나를 잘못 나열했다.",
           "벤다이어그램에 원소를 써넣어 나타내도 된다.",
-          form >= 2 ? `$A$에서 $${m}$ 자신을 빠뜨렸다(답 $${e.roster}$).` : `$A$에서 $1$을 빠뜨렸다(답 $${e.roster}$).`,
+          form >= 2
+            ? `$A$에서 $${m}$ 자신을 빠뜨렸다(답 $${e.roster}$).`
+            : `$A$에서 $1$을 빠뜨렸다(답 $${e.roster}$).`,
           undefined,
-          { points: 2, evidence: `$A=${rosterTex(t.a)}$ · $B=${rosterTex(t.b)}$` },
+          {
+            points: 2,
+            evidence: `$U=${rosterTex(t.U)}$ · $A=${rosterTex(t.a)}$ · $B=${rosterTex(t.b)}$`,
+          },
         ],
         [
           `$U$의 원소 가운데 $A$에 속하지 않는 것이 $A^{C}$의 원소이므로 $A^{C}=${rosterTex(t.ac)}$이고 $p=${t.p}$이다.`,
           "$A^{C}$를 바르게 구했으나 원소의 개수를 잘못 셌다.",
-          `$U$의 원소의 개수 $${n}$에서 $A$의 원소의 개수 $${t.a.length}$를 빼어 $p$를 구해도 된다.`,
+          // fix205a 1: 개수 공식(뒤 차시) 대신 원소를 늘어놓아 세는 다른 풀이
+          "벤다이어그램에서 $A$의 원 밖, 네모 안에 있는 원소를 하나씩 세어 $p$를 구해도 된다.",
           `여집합 대신 $A$의 원소의 개수를 셌다(답 $${e.count}$).`,
           undefined,
           { points: 2, evidence: `$A^{C}=${rosterTex(t.ac)}$ · $p=${t.p}$` },
@@ -145,7 +174,11 @@ export const complementDifferenceExplain = spec<A>({
           "구한 $p$, $q$를 넣어 계산하면 된다.",
           `$q$ 대신 $A-B$의 원소의 개수를 더했다(답 $${e.size}$).`,
           undefined,
-          { points: 1, evidence: `$p+q=${t.value}$` },
+          // fix205a 13: 마지막 덧셈의 값 실수는 답의 기준에서만 깎는다.
+          {
+            points: 1,
+            evidence: `구한 $p$, $q$로 세운 $p+q=${t.p}+${t.q}$ — 셈의 과정이 맞으면 만점이고, 값의 실수는 답의 기준에서만 깎는다`,
+          },
         ],
         `구하는 값은 $${t.value}$이다.`,
       ],

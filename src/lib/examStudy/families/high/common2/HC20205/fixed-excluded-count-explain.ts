@@ -9,7 +9,15 @@
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
 import { COMBINATION, DIVISORS } from "./pre";
-import { choose, cap, divisors, listMath, minus, rosterTex, span } from "./sets";
+import {
+  choose,
+  cap,
+  divisors,
+  listMath,
+  minus,
+  rosterTex,
+  span,
+} from "./sets";
 
 /** [n, m, k, r] */
 type A = [number, number, number, number];
@@ -19,7 +27,15 @@ export function partsA7(n: number, m: number, k: number, r: number) {
   const b = U.filter((x) => x % k === 0);
   const free = minus(minus(U, a), b);
   const pick = r - a.length;
-  return { U, a, b, free, f: free.length, pick, value: choose(free.length, pick) };
+  return {
+    U,
+    a,
+    b,
+    free,
+    f: free.length,
+    pick,
+    value: choose(free.length, pick),
+  };
 }
 export function errorsA7(n: number, m: number, k: number, r: number) {
   const t = partsA7(n, m, k, r);
@@ -32,9 +48,11 @@ export function errorsA7(n: number, m: number, k: number, r: number) {
     sub: choose(t.f, t.pick - t.b.length),
     // 기준 4: 꼭 넣는 A 의 원소를 빼지 않고 r 개를 고름
     count: choose(t.f, r),
+    // fix205a 7: 꼭 넣는 집합과 빼는 집합을 바꿈 — B 를 넣고 A 를 뺀 뒤 나머지에서 r−n(B) 개를 고름
+    swapAB: choose(t.f, r - t.b.length),
   };
 }
-const ERR = ["roster", "flip", "sub", "count"] as const;
+const ERR = ["roster", "flip", "sub", "count", "swapAB"] as const;
 
 export const fixedExcludedCountExplain = spec<A>({
   key: "fixed-excluded-count-explain",
@@ -51,7 +69,8 @@ export const fixedExcludedCountExplain = spec<A>({
     "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$, $B=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$에 대하여 $A-X=\\varnothing$, $X-B=X$, $n(X)=@$를 만족시키는 $U$의 부분집합 $X$의 개수를 구하는 과정을 서술하시오.",
   args: [],
   more: {
-    domain: "n 8 ~ 12, m 4 ~ 10(약수 셋 · 넷), k 3 ~ 7(A 와 서로소인 배수), r 은 n(A)+1 ~",
+    domain:
+      "n 8 ~ 14, m 4 ~ 12(약수 셋 ~ 여섯), k 3 ~ 7(A 와 서로소인 배수), r 은 n(A)+1 ~",
     when: "남은 원소에서 둘 이상을 고름 · 흔한 오류마다 정답과 다른 값 · 수 하나를 1 키우면 개수가 달라진다.",
     branch: "고르는 수가 둘 / 셋 이상",
     load: "원소 열둘 이하",
@@ -59,13 +78,24 @@ export const fixedExcludedCountExplain = spec<A>({
       const out: A[] = [];
       for (let n = 8; n <= 12; n += 1)
         for (const m of [4, 6, 8, 9, 10])
-          for (let k = 3; k <= 7; k += 1) for (let r = 3; r <= 9; r += 1) out.push([n, m, k, r]);
+          for (let k = 3; k <= 7; k += 1)
+            for (let r = 3; r <= 9; r += 1) out.push([n, m, k, r]);
       const key = ([n, m, k, r]: A) => (n * 7 + m * 5 + k * 11 + r * 3) % 17;
-      return out.sort((x, y) => key(x) - key(y));
+      // fix205a 7 로 거른 뒤 모자라는 만큼 n 13 · 14 를 뒤에 잇는다(앞의 차례는 그대로).
+      const more: A[] = [];
+      for (let n = 13; n <= 14; n += 1)
+        for (const m of [4, 6, 8, 9, 10, 12])
+          for (let k = 3; k <= 7; k += 1)
+            for (let r = 3; r <= 9; r += 1) more.push([n, m, k, r]);
+      return [
+        ...out.sort((x, y) => key(x) - key(y)),
+        ...more.sort((x, y) => key(x) - key(y)),
+      ];
     },
     test: (n, m, k, r) => {
       const t = partsA7(n, m, k, r);
-      if (m > n || cap(t.a, t.b).length || t.b.length < 2) return "A, B 가 서로소가 아님";
+      if (m > n || cap(t.a, t.b).length || t.b.length < 2)
+        return "A, B 가 서로소가 아님";
       if (t.pick < 2 || t.pick > t.f - 1 || t.value > 300) return "고르는 수";
       const e = errorsA7(n, m, k, r);
       for (const name of ERR) if (e[name] === t.value) return name;
@@ -75,7 +105,8 @@ export const fixedExcludedCountExplain = spec<A>({
         [n, m, k + 1, r],
         [n, m, k, r + 1],
       ] as A[];
-      if (up.some((u) => solveA7(...u) === t.value)) return "수 하나를 바꾸어도 같음";
+      if (up.some((u) => solveA7(...u) === t.value))
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
@@ -92,7 +123,8 @@ export const fixedExcludedCountExplain = spec<A>({
     audit: (n, m, k, r) => {
       const v = partsA7(n, m, k, r).value;
       const e = errorsA7(n, m, k, r);
-      for (const name of ERR) if (e[name] === v) return `오류 «${name}»의 수가 정답과 같다`;
+      for (const name of ERR)
+        if (e[name] === v) return `오류 «${name}»의 수가 정답과 같다`;
       return false;
     },
   },
@@ -112,7 +144,10 @@ export const fixedExcludedCountExplain = spec<A>({
           "벤다이어그램에 원소를 써넣어 나타내도 된다.",
           `$A$에서 $${m}$ 자신을 빠뜨렸다(답 $${e.roster}$).`,
           undefined,
-          { points: 2, evidence: `$A=${rosterTex(t.a)}$ · $B=${rosterTex(t.b)}$` },
+          {
+            points: 2,
+            evidence: `$A=${rosterTex(t.a)}$ · $B=${rosterTex(t.b)}$`,
+          },
         ],
         [
           `$A-X=\\varnothing$이면 $A$의 원소가 모두 $X$에 속하므로 $A\\subset X$이다. 곧 ${listMath(t.a)}는 $X$에 꼭 속한다.`,
@@ -120,7 +155,10 @@ export const fixedExcludedCountExplain = spec<A>({
           "$A$의 원소 가운데 $X$에 속하지 않는 것이 없어야 한다고 써도 된다.",
           `$A-X=\\varnothing$인 조건을 $X\\subset A$로 보았다(답 $${e.flip}$).`,
           undefined,
-          { points: 2, evidence: `$A\\subset X$` },
+          {
+            points: 2,
+            evidence: `$A\\subset X$ · $X$에 꼭 속하는 원소 ${listMath(t.a)}`,
+          },
         ],
         [
           `$X-B=X$이면 $X$의 원소가 하나도 $B$에 속하지 않으므로 $X\\cap B=\\varnothing$이다. 곧 ${listMath(t.b)}는 $X$에 속하지 않는다.`,
@@ -128,16 +166,23 @@ export const fixedExcludedCountExplain = spec<A>({
           "$X$와 $B$가 서로소라고 써도 된다.",
           `$X-B=X$를 $B\\subset X$로 보았다(답 $${e.sub}$).`,
           undefined,
-          { points: 2, evidence: `$X\\cap B=\\varnothing$` },
+          {
+            points: 2,
+            evidence: `$X\\cap B=\\varnothing$ · $X$에 속하지 않는 원소 ${listMath(t.b)}`,
+          },
         ],
         `남은 원소는 ${listMath(t.free)}의 $${t.f}$개이고, $X$는 $A$의 원소 $${t.a.length}$개에 남은 원소 가운데 $${r}-${t.a.length}=${t.pick}$개를 더한 것이다.`,
         [
           `남은 원소 $${t.f}$개 가운데 $${t.pick}$개를 고르는 가짓수는 $${comb}=${t.value}$이다.`,
-          "고를 개수는 바르게 구했으나 가짓수를 잘못 계산했다.",
+          // fix205a 13: 가짓수의 값 실수는 답의 기준에서만 깎는다(이 기준은 셈의 과정을 본다).
+          "남은 원소에서 고르는 것으로 세었으나 남은 원소의 개수를 잘못 셌다.",
           "남은 원소에서 고르는 경우를 모두 나열해 세어도 된다.",
           `꼭 넣는 원소를 빼지 않고 $${r}$개를 골랐다(답 $${e.count}$).`,
           undefined,
-          { points: 2, evidence: `$${comb}=${t.value}$` },
+          {
+            points: 2,
+            evidence: `$${comb}$로 센 식 — 셈의 과정이 맞으면 만점이고, 값의 실수는 답의 기준에서만 깎는다`,
+          },
         ],
         `구하는 개수는 $${t.value}$이다.`,
       ],

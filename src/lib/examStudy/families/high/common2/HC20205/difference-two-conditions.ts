@@ -14,7 +14,14 @@ import { minus, norm, rosterTex, signed } from "./sets";
 /** [근 t, u, p, q] — v=t²−t−u */
 type A = [number, number, number, number];
 const sameSet = (x: number[], y: number[]) => norm(x).join() === norm(y).join();
-const setsT1 = (p: number, q: number, u: number, v: number, a: number, b: number) => ({
+const setsT1 = (
+  p: number,
+  q: number,
+  u: number,
+  v: number,
+  a: number,
+  b: number,
+) => ({
   A: norm([p, a * a, a + b]),
   B: norm([q, 2 * a + u, b + v]),
 });
@@ -28,7 +35,8 @@ export function solveT1([p, q, u, v, p2, q2]: readonly number[]) {
   for (let a = -40; a <= 40; a += 1)
     for (const b of a === v ? wide : norm([q - a, a + u, p - a, a * a - a])) {
       const { A, B } = setsT1(p, q, u, v, a, b);
-      if (sameSet(minus(A, B), [p2]) && sameSet(minus(B, A), [q2])) out.push([a, b]);
+      if (sameSet(minus(A, B), [p2]) && sameSet(minus(B, A), [q2]))
+        out.push([a, b]);
     }
   return out;
 }
@@ -37,16 +45,38 @@ export function partsT1(t: number, u: number, p: number, q: number) {
   const six = [p, q, u, v, p, q];
   const sol = solveT1(six);
   const pairs = [t, 1 - t].map((a) => [a, a + u] as [number, number]);
-  const okA = (a: number, b: number) => sameSet(minus(setsT1(p, q, u, v, a, b).A, setsT1(p, q, u, v, a, b).B), [p]);
-  return { v, six, sol, pairs, okA, value: sol.reduce((s, [a, b]) => s + a + b, 0) };
+  const okA = (a: number, b: number) =>
+    sameSet(minus(setsT1(p, q, u, v, a, b).A, setsT1(p, q, u, v, a, b).B), [p]);
+  return {
+    v,
+    six,
+    sol,
+    pairs,
+    okA,
+    value: sol.reduce((s, [a, b]) => s + a + b, 0),
+  };
 }
 export function errorsT1(t: number, u: number, p: number, q: number) {
   const T = partsT1(t, u, p, q);
   return {
     // 기준 3: A−B={p} 만 되넣음
-    keep: T.pairs.filter(([a, b]) => T.okA(a, b)).reduce((s, [a, b]) => s + a + b, 0),
-    // 기준 2: b=a−u 로 풂 — 근의 합이 1 이라 a+b 의 합은 2−2u
-    sign: 2 - 2 * u,
+    keep: T.pairs
+      .filter(([a, b]) => T.okA(a, b))
+      .reduce((s, [a, b]) => s + a + b, 0),
+    // 기준 2: a+b=2a+u 를 b=a−u 로 풂 — 그 실수로 a²=b+v 를 풀고 두 조건에 되넣은 답(fix205a 2 · 남는 값이 없으면 null)
+    sign: (() => {
+      const D = 1 - 4 * (u - T.v);
+      const r = Math.round(Math.sqrt(Math.max(0, D)));
+      if (D < 0 || r * r !== D || (1 + r) % 2) return null;
+      const both = (a: number, b: number) => {
+        const s = setsT1(p, q, u, T.v, a, b);
+        return sameSet(minus(s.A, s.B), [p]) && sameSet(minus(s.B, s.A), [q]);
+      };
+      const live = norm([(1 + r) / 2, (1 - r) / 2]).filter((a) =>
+        both(a, a - u),
+      );
+      return live.length ? live.reduce((s, a) => s + 2 * a - u, 0) : null;
+    })(),
     // 기준 4: a+b 대신 ab
     prod: T.sol.reduce((s, [a, b]) => s + a * b, 0),
   };
@@ -64,24 +94,31 @@ export const differenceTwoConditions = spec<A>({
   pre: [],
   bundle: "LD",
   signed: true,
+  // fix205a 18: «모든 순서쌍 (a, b)에 대하여 a+b 의 값을 모두 더한 값»
   prompt:
-    "두 정수 $a$, $b$와 두 집합 $A=\\{@, a^2, a+b\\}$, $B=\\{@, 2a+@, b+@\\}$에 대하여 $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 모든 $a+b$의 값의 합을 구하는 과정을 서술하시오.",
+    "두 정수 $a$, $b$와 두 집합 $A=\\{@, a^2, a+b\\}$, $B=\\{@, 2a+@, b+@\\}$에 대하여 $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 모든 순서쌍 $(a, b)$에 대하여 $a+b$의 값을 모두 더한 값을 구하는 과정을 서술하시오.",
   args: [],
   more: {
-    domain: "t −5 ~ 6, u · v 는 −6 ~ 6 의 0 이 아닌 수, p · q 는 1 ~ 15",
+    // fix205a 10: 이차식 a²−a−(u+v)=0 은 t 가 정한다 — t 마다 한 문항(t=5, 6 이 들도록 v 를 넓혔다).
+    domain:
+      "t 2 ~ 6, u 는 −6 ~ 6 의 0 이 아닌 수, v=t²−t−u 는 −30 ~ 30 의 0 이 아닌 수, p · q 는 1 ~ 15",
     when: "남는 (a, b) 가 하나이고 버리는 근은 A−B 는 맞고 B−A 가 틀림 · a=v 갈래는 거짓 · 흔한 오류가 모두 정답과 다르다 · 수 하나를 1 키우면 합이 달라진다.",
     branch: "남는 근이 t / 1−t",
     load: "갈래 둘 · 근 둘",
     each: () => {
       const out: A[] = [];
-      const nz = (lo: number, hi: number) => [...Array(hi - lo + 1)].map((_, i) => lo + i).filter((x) => x !== 0);
+      const nz = (lo: number, hi: number) =>
+        [...Array(hi - lo + 1)].map((_, i) => lo + i).filter((x) => x !== 0);
       for (let t = -5; t <= 6; t += 1)
         for (const u of nz(-6, 6)) {
           const v = t * t - t - u;
-          if (v === 0 || Math.abs(v) > 6) continue;
-          for (let p = 1; p <= 15; p += 1) for (let q = 1; q <= 15; q += 1) if (p !== q) out.push([t, u, p, q]);
+          if (v === 0 || Math.abs(v) > 30) continue;
+          for (let p = 1; p <= 15; p += 1)
+            for (let q = 1; q <= 15; q += 1)
+              if (p !== q) out.push([t, u, p, q]);
         }
-      const key = ([t, u, p, q]: A) => (t * 7 + u * 11 + p * 5 + q * 13 + 300) % 29;
+      const key = ([t, u, p, q]: A) =>
+        (t * 7 + u * 11 + p * 5 + q * 13 + 300) % 29;
       return out.sort((x, y) => key(x) - key(y));
     },
     test: (t, u, p, q) => {
@@ -94,33 +131,49 @@ export const differenceTwoConditions = spec<A>({
       };
       const [r1, r2] = [both(t), both(1 - t)];
       if (r1[0] && r1[1] === r2[0] && r2[1]) return "남는 값이 하나가 아님";
-      if (!(r1[0] && r2[0]) || r1[1] === r2[1]) return "버리는 근이 A−B 에서 버려짐";
+      if (!(r1[0] && r2[0]) || r1[1] === r2[1])
+        return "버리는 근이 A−B 에서 버려짐";
       const T = partsT1(t, u, p, q);
       if (T.v * T.v === 2 * T.v + u) return "a=v 갈래가 참";
+      // A 의 원소가 둘인 갈래(a²=a+b=2a+u)를 «정수 a 가 없다» 한 줄로 막으려면 a²−2a−u=0 에 정수근이 없어야 한다
+      if ([...Array(81)].some((_, i) => (i - 40) ** 2 - 2 * (i - 40) - u === 0))
+        return "A 의 원소가 둘인 갈래에 정수근";
       if (T.sol.length !== 1) return "남는 값이 하나가 아님";
       const [ok] = T.sol;
       const bad = T.pairs.find(([a]) => a !== ok[0]);
-      if (!bad || !T.pairs.some(([a, b]) => a === ok[0] && b === ok[1])) return "남는 값이 근에서 오지 않음";
+      if (!bad || !T.pairs.some(([a, b]) => a === ok[0] && b === ok[1]))
+        return "남는 값이 근에서 오지 않음";
       if (!T.okA(...bad)) return "버리는 근이 A−B 에서 버려짐";
       // 남는 값에서 A 와 B 의 원소가 셋씩 서로 다르다
       const s = setsT1(p, q, u, T.v, ...ok);
       if (s.A.length !== 3 || s.B.length !== 3) return "원소가 겹침";
       const e = errorsT1(t, u, p, q);
-      if ([e.keep, e.sign, e.prod].includes(T.value) || T.value === 0) return "오류가 정답과 같음";
+      if ([e.keep, e.sign, e.prod].includes(T.value) || T.value === 0)
+        return "오류가 정답과 같음";
       const up = (x: number) => (x < 0 ? x - 1 : x + 1);
-      const sumOf = (xs: [number, number][]) => xs.reduce((z, [a, b]) => z + a + b, 0);
-      if (T.six.some((_, i) => sumOf(solveT1(T.six.map((x, j) => (i === j ? up(x) : x)))) === T.value))
+      const sumOf = (xs: [number, number][]) =>
+        xs.reduce((z, [a, b]) => z + a + b, 0);
+      if (
+        T.six.some(
+          (_, i) =>
+            sumOf(solveT1(T.six.map((x, j) => (i === j ? up(x) : x)))) ===
+            T.value,
+        )
+      )
         return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
-    twin: (t, u) => `${t}:${u}`,
-    same: (t, u) => [`T1:${t}:${u}`],
+    twin: (t) => `${t}`,
+    same: (t) => [`T1:${t}`],
     // 묶음 LD 의 바탕(갈래 · 후보)만 하고 B−A 로 되넣지 않은 답
     drop: (t, u, p, q) => errorsT1(t, u, p, q).keep,
     audit: (t, u, p, q) => {
       const e = errorsT1(t, u, p, q);
-      return [e.keep, e.sign, e.prod].includes(partsT1(t, u, p, q).value) && "기준의 흔한 오류가 정답과 같다";
+      return (
+        [e.keep, e.sign, e.prod].includes(partsT1(t, u, p, q).value) &&
+        "기준의 흔한 오류가 정답과 같다"
+      );
     },
   },
   make(t, u, p, q) {
@@ -132,6 +185,10 @@ export const differenceTwoConditions = spec<A>({
     const so = setsT1(p, q, u, v, ...ok);
     const sb = setsT1(p, q, u, v, ...bad);
     const [x1, x2] = [`2a${signed(u)}`, `b${signed(v)}`];
+    const extraB = minus(sb.B, sb.A).filter((x) => x !== q);
+    const badWhy = extraB.length
+      ? `$B$의 원소 ${extraB.map((x) => `$${x}$`).join(", ")}가 $A$에 속하지 않아 `
+      : `$${q}\\in A$라서 `;
     return {
       branch: ok[0] === t ? "남는 근이 t" : "남는 근이 1−t",
       slots: T.six,
@@ -146,18 +203,26 @@ export const differenceTwoConditions = spec<A>({
           undefined,
           { points: 2, evidence: `$a^2$, $a+b$ ↔ $${x1}$, $${x2}$` },
         ],
-        `$a+b=${x2}$이면 $a=${v}$인데 $a^2=${v * v}$, $${x1}=${2 * v + u}$이므로 맞지 않는다. 따라서 $a+b=${x1}$, $a^2=${x2}$이고, $b=a${signed(u)}$를 넣으면 $a^2-a${signed(-(u + v))}=0$이다.`,
+        // fix205a 16: A 의 원소가 둘이 되는 경우를 한 줄로 막는다.
+        `$A$의 원소가 둘이면 $a^2=a+b$이고 이 수는 $${x1}$ 또는 $${x2}$이다. $a+b=${x2}$이면 아래와 같이 맞지 않고, $a^2=a+b=${x1}$이면 $a^2-2a${signed(-u)}=0$인 정수 $a$가 없다.`,
+        // fix205a 16: a+b=b+v 인 대응을 버리는 판단을 기준 2 에 넣는다.
         [
-          `$a=${T.pairs[0][0]}$, $b=${T.pairs[0][1]}$ 또는 $a=${T.pairs[1][0]}$, $b=${T.pairs[1][1]}$`,
-          "한 갈래의 값만 구했다.",
+          `$a+b=${x2}$이면 $a=${v}$인데 $a^2=${v * v}$, $${x1}=${2 * v + u}$이므로 맞지 않는다. 따라서 $a+b=${x1}$, $a^2=${x2}$이고, $b=a${signed(u)}$를 넣은 $a^2-a${signed(-(u + v))}=0$에서 $a=${T.pairs[0][0]}$, $b=${T.pairs[0][1]}$ 또는 $a=${T.pairs[1][0]}$, $b=${T.pairs[1][1]}$이다.`,
+          "두 근을 구했으나 $a+b=b" +
+            signed(v) +
+            "$인 대응을 버리는 까닭을 쓰지 않았거나, 한 근의 값만 구했다.",
           "근의 공식으로 풀어도 된다.",
-          `$b=a${signed(-u)}$로 풀었다(답 $${e.sign}$).`,
+          `$a+b=${x1}$을 $b=a${signed(-u)}$로 풀었다(${e.sign === null ? "맞는 값이 없다" : `답 $${e.sign}$`}).`,
           undefined,
-          { points: 2, evidence: `$a=${t}$ · $a=${1 - t}$` },
+          {
+            points: 2,
+            evidence: `$a=${v}$인 대응을 버림 · $a=${t}$ · $a=${1 - t}$`,
+          },
         ],
-        `$a=${ok[0]}$, $b=${ok[1]}$이면 $A=${rosterTex(so.A)}$, $B=${rosterTex(so.B)}$이다. $a=${bad[0]}$, $b=${bad[1]}$이면 $B-A=${rosterTex(minus(sb.B, sb.A))}$이다.`,
+        `$a=${ok[0]}$, $b=${ok[1]}$이면 $A=${rosterTex(so.A)}$, $B=${rosterTex(so.B)}$이다.`,
+        // fix205a 14: 버린 값에서 어느 원소가 어긋나는지 만점 문장에 적는다.
         [
-          `두 조건을 함께 만족시키는 것은 $a=${ok[0]}$, $b=${ok[1]}$뿐이다.`,
+          `$a=${bad[0]}$, $b=${bad[1]}$이면 ${badWhy}$B-A=${rosterTex(minus(sb.B, sb.A))}$이므로, 두 조건을 함께 만족시키는 것은 $a=${ok[0]}$, $b=${ok[1]}$뿐이다.`,
           "한 값만 되넣었다.",
           "구한 값마다 $A$, $B$를 나열해 견주어도 된다.",
           `$A-B=\\{${p}\\}$만 되넣었다(답 $${e.keep}$).`,
@@ -165,14 +230,18 @@ export const differenceTwoConditions = spec<A>({
           { points: 2, evidence: `$a=${ok[0]}$ · $b=${ok[1]}$` },
         ],
         [
-          `구하는 합은 $${T.value}$이다.`,
+          `구하는 값은 $${T.value}$이다.`,
           "",
           "남는 값의 $a+b$를 쓰면 된다.",
           `$ab$의 값을 썼다(답 $${e.prod}$).`,
           undefined,
-          { points: 1, evidence: `$${T.value}$` },
+          // fix205a 13: 값의 실수는 답의 기준에서만 깎는다.
+          {
+            points: 1,
+            evidence: `남는 순서쌍의 $a+b$를 더한 식 — 셈의 과정이 맞으면 만점이고, 값의 실수는 답의 기준에서만 깎는다`,
+          },
         ],
-        `따라서 모든 $a+b$의 값의 합은 $${T.value}$이다.`,
+        `따라서 모든 순서쌍 $(a, b)$에 대하여 $a+b$의 값을 모두 더한 값은 $${T.value}$이다.`,
       ],
     };
   },

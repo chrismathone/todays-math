@@ -20,7 +20,9 @@ export function countA6(form: number, b: number, c: number, L: number) {
   const [lo, hi] = [(-b - Math.sqrt(D)) / 2, (-b + Math.sqrt(D)) / 2];
   let n = 0;
   for (let a = Math.floor(lo - L) - 2; a <= Math.ceil(hi + L) + 2; a += 1) {
-    const meet = form ? a - L < hi - EPS && a + L > lo + EPS : a - L <= hi + EPS && a + L >= lo - EPS;
+    const meet = form
+      ? a - L < hi - EPS && a + L > lo + EPS
+      : a - L <= hi + EPS && a + L >= lo - EPS;
     if (meet) n += 1;
   }
   return n;
@@ -63,8 +65,10 @@ export const differenceEqualsAInterval = spec<A>({
       const out: A[] = [];
       for (const s of [0, 1])
         for (let al = -4; al <= 8; al += 1)
-          for (let be = al + 1; be <= 8; be += 1) for (let L = 1; L <= 5; L += 1) out.push([s, al, be, L]);
-      const key = ([s, a, b, l]: A) => (s * 3 + a * 7 + b * 5 + l * 11 + 50) % 19;
+          for (let be = al + 1; be <= 8; be += 1)
+            for (let L = 1; L <= 5; L += 1) out.push([s, al, be, L]);
+      const key = ([s, a, b, l]: A) =>
+        (s * 3 + a * 7 + b * 5 + l * 11 + 50) % 19;
       return out.sort((x, y) => key(x) - key(y));
     },
     test: (s, al, be, L) => {
@@ -72,9 +76,23 @@ export const differenceEqualsAInterval = spec<A>({
       const t = partsA6(s, al, be, L);
       if (t.value > 20 || t.value < 3) return "개수";
       if (t.sub === t.value || t.edge === t.value) return "잘못해도 같음";
+      // fix205a 7: B 의 폭을 보지 않고 a∈A 인 정수만 세어도 같으면(열린 B 의 반지름 1) 거른다.
+      if (be - al + 1 === t.value) return "B 의 폭을 안 보아도 같음";
       const up = (v: number) => (v < 0 ? v - 1 : v + 1);
       const three = [t.b, t.c, L];
-      if (three.some((_, i) => countA6(s, ...(three.map((x, j) => (i === j ? up(x) : x)) as [number, number, number])) === t.value))
+      if (
+        three.some(
+          (_, i) =>
+            countA6(
+              s,
+              ...(three.map((x, j) => (i === j ? up(x) : x)) as [
+                number,
+                number,
+                number,
+              ]),
+            ) === t.value,
+        )
+      )
         return "수 하나를 바꾸어도 같음";
       return false;
     },

@@ -15,7 +15,13 @@ import { spec } from "../../spec";
 type A = [number, number, number, number, number];
 const halfTex = (v: number) => (v % 2 ? `\\frac{${v}}{2}` : `${v / 2}`);
 /** 발문의 네 수와 B 의 꼴로 자연수 a 를 넉넉히 보아 A⊂B(=Aᶜ∪B=U) 인 것을 센다 */
-export function countT5(form: number, k: number, m: number, p: number, q: number) {
+export function countT5(
+  form: number,
+  k: number,
+  m: number,
+  p: number,
+  q: number,
+) {
   need(p < q && Math.abs(k) <= 80 && Math.abs(m) <= 80);
   let n = 0;
   for (let a = 1; a <= 300; a += 1) {
@@ -33,7 +39,13 @@ export function partsT5(s: number, k: number, m: number, p: number, q: number) {
   const last = s ? Math.ceil(up / 2) - 1 : Math.floor(up / 2);
   return { e, lo, up, first, last, value: countT5(s, k, m, p, q) };
 }
-export function errorsT5(s: number, k: number, m: number, p: number, q: number) {
+export function errorsT5(
+  s: number,
+  k: number,
+  m: number,
+  p: number,
+  q: number,
+) {
   const t = partsT5(s, k, m, p, q);
   return {
     // 기준 2: 공집합 갈래를 빠뜨림
@@ -58,7 +70,7 @@ export const complementUnionCases = spec<A>({
   bundle: "ID",
   prompt: [0, 1].map(
     (s) =>
-      `실수 전체의 집합 $U$의 두 부분집합 $A=\\{x\\mid a-@\\le x\\le 2a-@\\}$, $B=\\{x\\mid @${s ? "<" : "\\le"} x${s ? "<" : "\\le"} @\\}$에 대하여 $A^{C}\\cup B=U$가 되도록 하는 자연수 $a$의 개수를 구하는 과정을 서술하시오.`,
+      `실수 전체의 집합을 전체집합 $U$라 하고, $U$의 두 부분집합 $A=\\{x\\mid a-@\\le x\\le 2a-@\\}$, $B=\\{x\\mid @${s ? "<" : "\\le"} x${s ? "<" : "\\le"} @\\}$에 대하여 $A^{C}\\cup B=U$가 되도록 하는 자연수 $a$의 개수를 구하는 과정을 서술하시오.`,
   ),
   args: [],
   more: {
@@ -71,8 +83,10 @@ export const complementUnionCases = spec<A>({
       for (let s = 0; s < 2; s += 1)
         for (let k = 1; k <= 6; k += 1)
           for (let m = k + 2; m <= 12; m += 1)
-            for (let p = 1; p <= 8; p += 1) for (let q = p + 1; q <= 25; q += 1) out.push([s, k, m, p, q]);
-      const key = ([s, k, m, p, q]: A) => (s * 5 + k * 7 + m * 13 + p * 11 + q * 3 + 100) % 29;
+            for (let p = 1; p <= 8; p += 1)
+              for (let q = p + 1; q <= 25; q += 1) out.push([s, k, m, p, q]);
+      const key = ([s, k, m, p, q]: A) =>
+        (s * 5 + k * 7 + m * 13 + p * 11 + q * 3 + 100) % 29;
       return out.sort((x, y) => key(x) - key(y));
     },
     test: (s, k, m, p, q) => {
@@ -81,11 +95,13 @@ export const complementUnionCases = spec<A>({
       if (t.value !== t.e - 1 + t.last - t.first + 1) return "셈이 어긋남";
       if (t.value > 20) return "개수가 큼";
       const e = errorsT5(s, k, m, p, q);
-      if ([e.empty, e.eq, e.zero].includes(t.value)) return "오류가 정답과 같음";
+      if ([e.empty, e.eq, e.zero].includes(t.value))
+        return "오류가 정답과 같음";
       const v = [k, m, p, q];
       for (let i = 0; i < 4; i += 1) {
         const w = v.map((x, j) => (i === j ? x + 1 : x));
-        if (w[2] < w[3] && countT5(s, w[0], w[1], w[2], w[3]) === t.value) return "수 하나를 바꾸어도 같음";
+        if (w[2] < w[3] && countT5(s, w[0], w[1], w[2], w[3]) === t.value)
+          return "수 하나를 바꾸어도 같음";
       }
       return false;
     },
@@ -102,7 +118,10 @@ export const complementUnionCases = spec<A>({
     drop: (s, k, m, p, q) => errorsT5(s, k, m, p, q).empty,
     audit: (s, k, m, p, q) => {
       const e = errorsT5(s, k, m, p, q);
-      return [e.empty, e.eq, e.zero].includes(partsT5(s, k, m, p, q).value) && "기준의 흔한 오류가 정답과 같다";
+      return (
+        [e.empty, e.eq, e.zero].includes(partsT5(s, k, m, p, q).value) &&
+        "기준의 흔한 오류가 정답과 같다"
+      );
     },
   },
   make(s, k, m, p, q) {
@@ -116,9 +135,9 @@ export const complementUnionCases = spec<A>({
       slots: [k, m, p, q],
       answer: `$${t.value}$`,
       steps: [
-        `$A^{C}\\cup B=U$이면 $A$에 속하면서 $B$에 속하지 않는 원소가 없으므로, $A$의 원소는 모두 $B$에 속한다.`,
+        // fix205a 14: 기준 1 의 만점 문장에 왜 A⊂B 인지를 적는다.
         [
-          `곧 $A\\subset B$이고, $A$의 원소는 $${p}${le} x${le} ${q}$를 만족시켜야 한다.`,
+          `$A$의 원소는 $A^{C}$에 속하지 않으므로 $A^{C}\\cup B=U$이면 $B$에 속해야 한다. 곧 $A\\subset B$이고, $A$의 원소는 $${p}${le} x${le} ${q}$를 만족시켜야 한다.`,
           "$A\\subset B$로 바꾸었으나 $B$의 범위를 틀렸다.",
           "벤다이어그램의 칸으로 설명해도 된다.",
           "$B\\subset A$로 거꾸로 바꾸었다.",
@@ -133,11 +152,12 @@ export const complementUnionCases = spec<A>({
           undefined,
           { points: 2, evidence: `$a<${t.e}$ · $A=\\varnothing$` },
         ],
-        `$a\\ge ${t.e}$이면 $${p}${le} a-${k}$이고 $2a-${m}${le} ${q}$이어야 한다.`,
+        `$a\\ge ${t.e}$이면 $A\\ne\\varnothing$이므로 $A$의 두 끝이 $B$ 안에 있어야 한다.`,
+        // fix205a 14 · 15: 기준 3 의 만점 문장에 두 부등식을 적고, 자연수를 하나씩 넣는 풀이도 받는다.
         [
-          `$${t.lo}${le} a${le} ${top}$이다.`,
+          `$${p}${le} a-${k}$에서 $a${s ? ">" : "\\ge"} ${t.lo}$이고, $2a-${m}${le} ${q}$에서 $a${le} ${top}$이므로 $${t.lo}${le} a${le} ${top}$이다.`,
           "두 끝 가운데 하나의 조건만 썼다.",
-          "수직선에서 두 구간을 견주어도 된다.",
+          "자연수 $a$를 하나씩 넣어 $A$의 두 끝이 $B$ 안에 드는지 확인해도 된다.",
           `$B$의 끝의 등호를 거꾸로 두었다(답 $${e.eq}$).`,
           undefined,
           { points: 2, evidence: `$${t.lo}${le} a${le} ${top}$` },
@@ -148,7 +168,11 @@ export const complementUnionCases = spec<A>({
           "자연수를 하나씩 넣어 확인해도 된다.",
           `$0$도 넣어 셌다(답 $${e.zero}$).`,
           undefined,
-          { points: 1, evidence: `$${t.value}$` },
+          // fix205a 13: 개수의 값 실수는 답의 기준에서만 깎는다.
+          {
+            points: 1,
+            evidence: `두 범위의 자연수를 센 과정 — 셈의 과정이 맞으면 만점이고, 값의 실수는 답의 기준에서만 깎는다`,
+          },
         ],
         `따라서 자연수 $a$의 개수는 $${t.value}$이다.`,
       ],

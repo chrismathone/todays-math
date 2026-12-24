@@ -11,7 +11,8 @@ import { divisors, listMath, minus, rosterTex, sum, sumTex } from "./sets";
 
 /** [n, m, 꼴(0 m 의 약수 · 1 짝수)] — 꼴 1 은 m 을 쓰지 않고 0 으로 둔다 */
 type A = [number, number, number];
-const setA = (n: number, m: number, form: number) => (form ? divisors(n).filter((x) => x % 2 === 0) : divisors(m));
+const setA = (n: number, m: number, form: number) =>
+  form ? divisors(n).filter((x) => x % 2 === 0) : divisors(m);
 
 export const complementSum = spec<A>({
   key: "complement-sum",
@@ -24,8 +25,8 @@ export const complementSum = spec<A>({
   concepts: [1, 2],
   pre: [DIVISORS],
   prompt: [
-    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$의 부분집합 $A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$에 대하여 집합 $A^{C}$의 모든 원소의 합을 구하시오.",
-    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$의 부분집합 $A=\\{x\\mid x\\in U,\\ x\\text{는 짝수}\\}$에 대하여 집합 $A^{C}$의 모든 원소의 합을 구하시오.",
+    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$의 부분집합 $A=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$에 대하여 집합 $A^{C}$의 모든 원소의 합을 구하시오.",
+    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$의 부분집합 $A=\\{x\\mid x\\in U,\\ x\\text{는 짝수}\\}$에 대하여 집합 $A^{C}$의 모든 원소의 합을 구하시오.",
   ],
   args: [],
   more: {
@@ -35,7 +36,10 @@ export const complementSum = spec<A>({
     load: "약수 열둘 이하",
     each: () => {
       const out: A[] = [];
-      for (const n of [12, 18, 20, 24, 28, 30, 36, 40, 42, 44, 45, 48, 50, 52, 54, 56, 60, 63, 70, 72, 75, 80, 84, 90]) {
+      for (const n of [
+        12, 18, 20, 24, 28, 30, 36, 40, 42, 44, 45, 48, 50, 52, 54, 56, 60, 63,
+        70, 72, 75, 80, 84, 90,
+      ]) {
         out.push([n, 0, 1]);
         for (const m of divisors(n)) if (m > 3 && m < n) out.push([n, m, 0]);
       }
@@ -44,7 +48,8 @@ export const complementSum = spec<A>({
     test: (n, m, form) => {
       const a = setA(n, m, form);
       const c = minus(divisors(n), a);
-      if (a.length < 2 || c.length < 3 || divisors(n).length > 12) return "원소 수";
+      if (a.length < 2 || c.length < 3 || divisors(n).length > 12)
+        return "원소 수";
       return false;
     },
     count: 10,
@@ -61,10 +66,10 @@ export const complementSum = spec<A>({
       slots: form ? [n] : [n, m],
       answer: `$${sum(c)}$`,
       steps: [
-        `$${n}$의 약수는 ${listMath(U)}이므로 $U=${rosterTex(U)}$이다.`,
+        `$${n}$의 양의 약수는 ${listMath(U)}이므로 $U=${rosterTex(U)}$이다.`,
         form
           ? `$U$의 원소 가운데 짝수는 ${listMath(a)}이므로 $A=${rosterTex(a)}$이다.`
-          : `$${m}$의 약수는 ${listMath(a)}이므로 $A=${rosterTex(a)}$이다.`,
+          : `$${m}$의 양의 약수는 ${listMath(a)}이므로 $A=${rosterTex(a)}$이다.`,
         `$A^{C}$의 원소는 $U$의 원소 가운데 $A$에 속하지 않는 것이므로 $A^{C}=${rosterTex(c)}$이다.`,
         `따라서 모든 원소의 합은 $${sumTex(c)}=${sum(c)}$이다.`,
       ],

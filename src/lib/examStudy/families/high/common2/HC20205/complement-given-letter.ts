@@ -14,7 +14,8 @@ import { rosterTex, signed } from "./sets";
 type A = [number, number, number];
 const EPS = 1e-9;
 /** 실수의 모임 — 가까운 수는 하나로 */
-const setOf = (xs: number[]) => xs.filter((x, i) => xs.findIndex((y) => Math.abs(x - y) < EPS) === i);
+const setOf = (xs: number[]) =>
+  xs.filter((x, i) => xs.findIndex((y) => Math.abs(x - y) < EPS) === i);
 const has = (xs: number[], v: number) => xs.some((x) => Math.abs(x - v) < EPS);
 const roots = (b: number, c: number) => {
   const D = b * b - 4 * c;
@@ -74,7 +75,9 @@ export const complementGivenLetter = spec<A>({
     each: () => {
       const out: A[] = [];
       for (let ok = -5; ok <= 6; ok += 1)
-        for (let rej = -5; rej <= 6; rej += 1) for (let q = 1; q <= 12; q += 1) if (ok && rej && ok !== rej) out.push([ok, rej, q]);
+        for (let rej = -5; rej <= 6; rej += 1)
+          for (let q = 1; q <= 12; q += 1)
+            if (ok && rej && ok !== rej) out.push([ok, rej, q]);
       const key = ([a, b, c]: A) => (a * 7 + b * 11 + c * 5 + 100) % 23;
       return out.sort((x, y) => key(x) - key(y));
     },
@@ -82,17 +85,27 @@ export const complementGivenLetter = spec<A>({
       const t = partsA4(ok, rej, q);
       if (!t.s || !t.t || t.s === 1) return "계수가 0";
       if (t.p < 1 || t.p > 15 || t.p === q) return "p 의 자리";
-      if (t.sol.length !== 1 || Math.abs(t.sol[0] - ok) > EPS) return "남는 a 가 하나가 아님";
+      if (t.sol.length !== 1 || Math.abs(t.sol[0] - ok) > EPS)
+        return "남는 a 가 하나가 아님";
       if (ok + t.t === q) return "원소가 겹침";
       if (t.value === ok + rej) return "버리지 않아도 같음";
       const up = (v: number) => (v < 0 ? v - 1 : v + 1);
-      if (t.six.some((_, i) => Math.abs(sumOf(solveA4(t.six.map((x, j) => (i === j ? up(x) : x)))) - t.value) < EPS))
+      if (
+        t.six.some(
+          (_, i) =>
+            Math.abs(
+              sumOf(solveA4(t.six.map((x, j) => (i === j ? up(x) : x)))) -
+                t.value,
+            ) < EPS,
+        )
+      )
         return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
-    twin: (ok, rej) => `${ok}:${rej}`,
-    same: (ok, rej) => [`A4:${ok}:${rej}`],
+    // fix205a 8: 두 근이 같으면(남는 근과 버리는 근이 맞바뀌어도) 같은 이차식이므로 같은 문항이다.
+    twin: (ok, rej) => `${Math.min(ok, rej)}:${Math.max(ok, rej)}`,
+    same: (ok, rej) => [`A4:${Math.min(ok, rej)}:${Math.max(ok, rej)}`],
     // 묶음 LC 의 바탕(후보 구하기)만 하고 되넣어 버리지 않은 답
     drop: (ok, rej) => ok + rej,
   },

@@ -50,10 +50,11 @@ export const differenceEmptyLetters = spec<A>({
   pre: [DIVISORS],
   bundle: "L⊂",
   prompt:
-    "두 집합 $A=\\{x\\mid x\\text{는 }k\\text{의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$에 대하여 $A-B=\\varnothing$이고 집합 $B-A$의 원소가 $@$개일 때, 모든 자연수 $k$의 값의 합을 구하시오.",
+    "두 집합 $A=\\{x\\mid x\\text{는 }k\\text{의 양의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$에 대하여 $A-B=\\varnothing$이고 집합 $B-A$의 원소가 $@$개일 때, 모든 자연수 $k$의 값의 합을 구하시오.",
   args: [],
   more: {
-    domain: "m 은 약수가 여덟 ~ 열둘인 24 ~ 96, r 은 하나 ~ (m 의 약수의 개수 − 1)",
+    domain:
+      "m 은 약수가 여덟 ~ 열둘인 24 ~ 96, r 은 하나 ~ (m 의 약수의 개수 − 1)",
     when: "k 가 둘 이상 · 흔한 잘못이 모두 정답과 다르다 · 수 하나를 1 키우면 합이 달라진다.",
     branch: "k 가 둘 / 셋 이상",
     load: "약수 열둘 이하",
@@ -71,8 +72,10 @@ export const differenceEmptyLetters = spec<A>({
       if (ks.length < 2) return "k 가 모자람";
       const v = sum(ks);
       if (v === sum(divisors(m))) return "B−A 를 안 보아도 같음";
-      if (sum(divisors(m).filter((k) => divisors(k).length === r)) === v) return "A 를 r 개로 보아도 같음";
-      if (sum(solveA5(m + 1, r)) === v || sum(solveA5(m, r + 1)) === v) return "수 하나를 바꾸어도 같음";
+      if (sum(divisors(m).filter((k) => divisors(k).length === r)) === v)
+        return "A 를 r 개로 보아도 같음";
+      if (sum(solveA5(m + 1, r)) === v || sum(solveA5(m, r + 1)) === v)
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
@@ -92,7 +95,12 @@ export const differenceEmptyLetters = spec<A>({
       steps: [
         `$A-B=\\varnothing$이면 $A$의 원소가 모두 $B$에 속하므로 $A\\subset B$이다. $k\\in A$이므로 $k\\in B$, 곧 $k$는 $${m}$의 약수이다. 거꾸로 $k$가 $${m}$의 약수이면 $k$의 약수는 모두 $${m}$의 약수이므로 $A\\subset B$이다.`,
         `$B=${rosterTex(B)}$이고, $B-A$는 $B$의 원소 가운데 $A$에 속하지 않는 것이다. $A\\subset B$이므로 $B-A$의 원소가 $${r}$개이려면 $A$의 원소, 곧 $k$의 약수가 $${need_}$개여야 한다.`,
-        ks.map((k) => `$k=${k}$이면 $A=${rosterTex(divisors(k))}$이고 $B-A=${rosterTex(minus(B, divisors(k)))}$이다.`).join(" "),
+        ks
+          .map(
+            (k) =>
+              `$k=${k}$이면 $A=${rosterTex(divisors(k))}$이고 $B-A=${rosterTex(minus(B, divisors(k)))}$이다.`,
+          )
+          .join(" "),
         `$${m}$의 약수 가운데 약수가 $${need_}$개인 것은 ${listMath(ks)}뿐이다.`,
         `따라서 모든 자연수 $k$의 값의 합은 $${sumTex(ks)}=${sum(ks)}$이다.`,
       ],

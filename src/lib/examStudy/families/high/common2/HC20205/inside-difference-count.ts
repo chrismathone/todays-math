@@ -1,6 +1,6 @@
 /**
  * HC20205 H1 — A={x | x 는 m 의 약수}, B={x | x 는 k 의 배수} 에서 X−A=∅, B−X=B 인 집합 X(또는 공집합이 아닌 X)의
- * 개수(심화하 객관식 · 묶음 X1).
+ * 개수(응용 객관식 · 묶음 X1 — fix205a 12 로 심화하에서 내림).
  *
  * 판단 둘 이상(심화하): ① X−A=∅ 를 X⊂A 로, ② B−X=B 를 X∩B=∅ 로 따로 바꾸고, 둘을 합쳐 X⊂A−B 로 모은 뒤 A−B 를
  * 약수 가운데 k 의 배수가 아닌 것으로 구한다 — A 와 B 가 겹치므로 A−B 를 따로 구해야 한다. ③ 공집합을 넣는지의 갈래.
@@ -20,26 +20,51 @@ export function partsH1(m: number, k: number, form: number) {
   const value = 2 ** d.length - form;
   return { a, ab, d, value };
 }
-export function wrongsH1(m: number, k: number, form: number): [number, string][] {
+export function wrongsH1(
+  m: number,
+  k: number,
+  form: number,
+): [number, string][] {
   const t = partsH1(m, k, form);
   const [na, nab, nd] = [t.a.length, t.ab.length, t.d.length];
   return [
     [2 ** na - form, "$B-X=B$인 조건을 보지 않고 $A$의 부분집합을 모두 셌다."],
-    [2 ** nd - (1 - form), form ? "공집합도 넣어 셌다." : "공집합을 빼고 셌다."],
-    [2 ** nab - form, "$B-X=B$를 $X\\subset B$로 보아 $A\\cap B$의 부분집합을 셌다."],
+    [
+      2 ** nd - (1 - form),
+      form ? "공집합도 넣어 셌다." : "공집합을 빼고 셌다.",
+    ],
+    [
+      2 ** nab - form,
+      "$B-X=B$를 $X\\subset B$로 보아 $A\\cap B$의 부분집합을 셌다.",
+    ],
     [2 ** na - 2 ** nd, "$B$의 원소를 적어도 하나 갖는 $A$의 부분집합을 셌다."],
-    [2 ** (nd + 1) - form, `$A-B$의 원소의 개수를 하나 많게 $${nd + 1}$로 셌다.`],
-    [2 ** nd * nab, "$A-B$의 부분집합의 개수에 $A\\cap B$의 원소의 개수를 곱했다."],
-    [2 ** (nd - 1) - form, `$A-B$의 원소의 개수를 하나 적게 $${nd - 1}$로 셌다.`],
+    [
+      2 ** (nd + 1) - form,
+      `$A-B$의 원소의 개수를 하나 많게 $${nd + 1}$로 셌다.`,
+    ],
+    // fix205a 21: 까닭이 있는 실수 — 부분집합의 개수를 2ⁿ 대신 n² 으로 셈
+    [
+      nd * nd - form,
+      `$A-B$의 부분집합의 개수를 $2^{${nd}}$ 대신 $${nd}^2$으로 셌다.`,
+    ],
+    [
+      2 ** (nd - 1) - form,
+      `$A-B$의 원소의 개수를 하나 적게 $${nd - 1}$로 셌다.`,
+    ],
     [nd, "부분집합의 개수 대신 $A-B$의 원소의 개수를 구했다."],
-    [2 ** nd - 2, form ? "공집합과 함께 $A-B$ 자신도 뺐다." : "공집합과 $A-B$ 자신을 빼고 셌다."],
+    [
+      2 ** nd - 2,
+      form
+        ? "공집합과 함께 $A-B$ 자신도 뺐다."
+        : "공집합과 $A-B$ 자신을 빼고 셌다.",
+    ],
   ];
 }
 
 export const insideDifferenceCount = spec<A>({
   key: "inside-difference-count",
   format: "객관식",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "두 차집합의 조건을 만족시키는 집합의 개수",
   ability: "reasoning",
   plan: "X−A=∅ 를 X⊂A 로, B−X=B 를 X∩B=∅ 로 바꾸어 X⊂A−B 로 모으고, A−B 의 부분집합의 개수를 센다.",
@@ -48,8 +73,8 @@ export const insideDifferenceCount = spec<A>({
   pre: [DIVISORS, SUBSET_COUNT],
   bundle: "X1",
   prompt: [
-    "두 집합 $A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 배수}\\}$에 대하여 $X-A=\\varnothing$, $B-X=B$를 만족시키는 집합 $X$의 개수는?",
-    "두 집합 $A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 배수}\\}$에 대하여 $X-A=\\varnothing$, $B-X=B$를 만족시키는 공집합이 아닌 집합 $X$의 개수는?",
+    "두 집합 $A=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 양의 배수}\\}$에 대하여 $X-A=\\varnothing$, $B-X=B$를 만족시키는 집합 $X$의 개수는?",
+    "두 집합 $A=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 양의 배수}\\}$에 대하여 $X-A=\\varnothing$, $B-X=B$를 만족시키는 공집합이 아닌 집합 $X$의 개수는?",
   ],
   args: [],
   more: {
@@ -62,7 +87,8 @@ export const insideDifferenceCount = spec<A>({
       for (let m = 12; m <= 90; m += 1) {
         const d = divisors(m).length;
         if (d < 6 || d > 10) continue;
-        for (let k = 2; k <= 7; k += 1) for (const f of [0, 1]) out.push([m, k, f]);
+        for (let k = 2; k <= 7; k += 1)
+          for (const f of [0, 1]) out.push([m, k, f]);
       }
       const key = ([m, k, f]: A) => (m * 7 + k * 11 + f * 5) % 13;
       return out.sort((x, y) => key(x) - key(y));
@@ -70,9 +96,25 @@ export const insideDifferenceCount = spec<A>({
     test: (m, k, form) => {
       const t = partsH1(m, k, form);
       if (t.ab.length < 2 || t.d.length < 2) return "겹침";
-      const w = new Set(wrongsH1(m, k, form).map(([v]) => v).filter((v) => v !== t.value && v > 0));
+      // fix205a 7: 틀려도 정답이 되는 조건을 거른다 — 부분집합의 개수를 n² · 2n 으로 셈(n(A−B)=2, 4 이면 같다),
+      // B−X=B 를 X⊂B 로 거꾸로 읽음(n(A∩B)=n(A−B) 이면 같다).
+      const nd = t.d.length;
+      if (
+        [nd * nd - form, 2 * nd - form, 2 ** t.ab.length - form].includes(
+          t.value,
+        )
+      )
+        return "틀려도 정답";
+      const w = new Set(
+        wrongsH1(m, k, form)
+          .map(([v]) => v)
+          .filter((v) => v !== t.value && v > 0),
+      );
       if (w.size < 4) return "오답이 모자람";
-      if (partsH1(m + 1, k, form).value === t.value || partsH1(m, k + 1, form).value === t.value)
+      if (
+        partsH1(m + 1, k, form).value === t.value ||
+        partsH1(m, k + 1, form).value === t.value
+      )
         return "수 하나를 바꾸어도 같음";
       return false;
     },
@@ -89,7 +131,10 @@ export const insideDifferenceCount = spec<A>({
     drop: (m, k, form) => 2 ** partsH1(m, k, form).a.length - form,
     audit: (m, k, form) => {
       const t = partsH1(m, k, form);
-      return wrongsH1(m, k, form)[0][0] === t.value && "B−X=B 를 안 본 오답이 정답과 같다";
+      return (
+        wrongsH1(m, k, form)[0][0] === t.value &&
+        "B−X=B 를 안 본 오답이 정답과 같다"
+      );
     },
   },
   make(m, k, form) {

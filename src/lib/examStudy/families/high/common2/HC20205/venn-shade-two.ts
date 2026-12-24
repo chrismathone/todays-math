@@ -14,7 +14,11 @@ import { type Cell, cellWords, regionOf } from "./region";
 
 type A = [number];
 /** [빗금 칸, 정답 식, 오답 [식, 까닭] 넷 — 첫째는 A 와 B 를 바꾸거나 ∪ · ∩ 를 바꾼 것(묶음의 바탕만 한 풀이가 고른다)] */
-const PLAN: readonly [string, string, readonly (readonly [string, string])[]][] = [
+const PLAN: readonly [
+  string,
+  string,
+  readonly (readonly [string, string])[],
+][] = [
   [
     "a",
     "A\\cap B^{C}",
@@ -29,7 +33,7 @@ const PLAN: readonly [string, string, readonly (readonly [string, string])[]][] 
     "o",
     "U-(A\\cup B)",
     [
-      ["U-(A\\cap B)", "$\\cup$와 $\\cap$를 바꾸어 읽었다."],
+      ["U-(A\\cap B)", "$\\cup$ 기호와 $\\cap$ 기호를 바꾸어 읽었다."],
       ["A^{C}", "$B$에만 있는 부분까지 넣었다."],
       ["B^{C}", "$A$에만 있는 부분까지 넣었다."],
       ["A\\cup B", "$U$에서 빼지 않고 $A\\cup B$를 그대로 썼다."],
@@ -49,7 +53,7 @@ const PLAN: readonly [string, string, readonly (readonly [string, string])[]][] 
     "abo",
     "(A\\cap B)^{C}",
     [
-      ["(A\\cup B)^{C}", "$\\cup$와 $\\cap$를 바꾸어 읽었다."],
+      ["(A\\cup B)^{C}", "$\\cup$ 기호와 $\\cap$ 기호를 바꾸어 읽었다."],
       ["A\\cap B", "빗금 치지 않은 부분을 읽었다."],
       ["A^{C}", "$A$에만 있는 부분을 빠뜨렸다."],
       ["B^{C}", "$B$에만 있는 부분을 빠뜨렸다."],
@@ -57,7 +61,12 @@ const PLAN: readonly [string, string, readonly (readonly [string, string])[]][] 
   ],
 ];
 const BRANCH = ["A 에만", "두 원 밖", "A 의 바깥", "A∩B 의 바깥"];
-const SHADE: Record<Cell, string[]> = { a: ["A"], c: ["A", "B"], b: ["B"], o: [] };
+const SHADE: Record<Cell, string[]> = {
+  a: ["A"],
+  c: ["A", "B"],
+  b: ["B"],
+  o: [],
+};
 const CELL_OF: Record<string, Cell> = { A: "a", "A,B": "c", B: "b", "": "o" };
 const m = (t: string) => `$${t}$`;
 
@@ -73,7 +82,8 @@ export const vennShadeTwo = spec<A>({
   pre: [],
   bundle: "V",
   figure: { only: "네모 안 두 원과 빗금 친 칸" },
-  prompt: "그림과 같이 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 벤다이어그램의 빗금 친 부분을 나타내는 집합은?",
+  prompt:
+    "그림과 같이 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 벤다이어그램의 빗금 친 부분을 나타내는 집합은?",
   args: [],
   more: {
     domain: "빗금 갈래 넷",
@@ -85,7 +95,8 @@ export const vennShadeTwo = spec<A>({
       const [shade, answer, wrong] = PLAN[i];
       if (regionOf(answer) !== shade) return "정답 식의 칸이 빗금과 다름";
       const regions = wrong.map(([t]) => regionOf(t));
-      if (regions.some((r) => r === null || r === shade)) return "오답의 칸이 빗금과 같음";
+      if (regions.some((r) => r === null || r === shade))
+        return "오답의 칸이 빗금과 같음";
       return new Set(regions).size !== regions.length && "오답끼리 칸이 같음";
     },
     count: 10,
@@ -98,11 +109,17 @@ export const vennShadeTwo = spec<A>({
       const [shade, answer, wrong] = PLAN[i];
       const swap = wrong[0][0];
       const backs = [
-        swap.replace(/\\cup|\\cap/g, (w) => (w === "\\cup" ? "\\cap" : "\\cup")),
+        swap.replace(/\\cup|\\cap/g, (w) =>
+          w === "\\cup" ? "\\cap" : "\\cup",
+        ),
         swap.replace(/[AB]/g, (w) => (w === "A" ? "B" : "A")),
       ];
-      if (!backs.some((t) => regionOf(t) === shade)) return "바꾸어 읽은 식을 되돌려도 빗금이 아니다";
-      return regionOf(answer) === regionOf(swap) && "바꾸어 읽은 식의 칸이 정답과 같다";
+      if (!backs.some((t) => regionOf(t) === shade))
+        return "바꾸어 읽은 식을 되돌려도 빗금이 아니다";
+      return (
+        regionOf(answer) === regionOf(swap) &&
+        "바꾸어 읽은 식의 칸이 정답과 같다"
+      );
     },
   },
   make(i) {
@@ -132,14 +149,27 @@ export const vennShadeTwo = spec<A>({
   },
   check(_slots, _form, choices, graph) {
     const read = graph.venn;
-    need(!!read && read.universe === "U" && read.sets.join() === "A,B" && read.layout === "meet", "네모 안 두 원이 아니다");
+    need(
+      !!read &&
+        read.universe === "U" &&
+        read.sets.join() === "A,B" &&
+        read.layout === "meet",
+      "네모 안 두 원이 아니다",
+    );
     const cells = new Set(read!.shaded.map((k) => CELL_OF[k]));
     need(cells.size > 0 && ![...cells].includes(undefined as unknown as Cell));
-    const key = ["a", "c", "b", "o"].filter((c) => cells.has(c as Cell)).join("");
+    const key = ["a", "c", "b", "o"]
+      .filter((c) => cells.has(c as Cell))
+      .join("");
     const ok = choices.filter((ch) => regionOf(ch) === key);
     need(ok.length === 1, "빗금과 같은 보기가 하나가 아니다");
     return withGraph(res(ok[0]), {
-      venn: { universe: "U", sets: read!.sets, layout: "meet", shade: read!.shaded.map((k) => (k ? k.split(",") : [])) },
+      venn: {
+        universe: "U",
+        sets: read!.sets,
+        layout: "meet",
+        shade: read!.shaded.map((k) => (k ? k.split(",") : [])),
+      },
     });
   },
 });

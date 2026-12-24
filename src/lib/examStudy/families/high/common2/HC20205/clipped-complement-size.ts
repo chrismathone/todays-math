@@ -15,36 +15,62 @@ import { distinctWrongs, pickAt } from "./sets";
 /** [N, r, m] */
 type A = [number, number, number];
 /** n(A) — U=[−N, N] 의 정수 가운데 |x−a|≤r 인 것의 개수 */
-const sizeA = (n: number, r: number, a: number) => Math.max(0, Math.min(n, a + r) - Math.max(-n, a - r) + 1);
+const sizeA = (n: number, r: number, a: number) =>
+  Math.max(0, Math.min(n, a + r) - Math.max(-n, a - r) + 1);
 /** 발문의 세 수로 정수 a 를 넉넉한 범위에서 모두 보아 n(Aᶜ)≤m 인 것을 센다 */
 export function solveM3(n: number, r: number, m: number, nU = 2 * n + 1) {
   need(n >= 1 && r >= 0 && n <= 40 && r <= 40);
   let c = 0;
-  for (let a = -n - r - 5; a <= n + r + 5; a += 1) if (nU - sizeA(n, r, a) <= m) c += 1;
+  for (let a = -n - r - 5; a <= n + r + 5; a += 1)
+    if (nU - sizeA(n, r, a) <= m) c += 1;
   return c;
 }
 export function partsM3(n: number, r: number, m: number) {
   const k = 2 * n + 1 - m;
   const lo = -n - r - 1 + k;
   const hi = n + r + 1 - k;
-  return { k, lo, hi, inner: [-n + r, n - r] as const, value: solveM3(n, r, m) };
+  return {
+    k,
+    lo,
+    hi,
+    inner: [-n + r, n - r] as const,
+    value: solveM3(n, r, m),
+  };
 }
 export function wrongsM3(n: number, r: number, m: number): [number, string][] {
   const t = partsM3(n, r, m);
   const eqOnly = (() => {
     let c = 0;
-    for (let a = -n - r - 5; a <= n + r + 5; a += 1) if (2 * n + 1 - sizeA(n, r, a) === m) c += 1;
+    for (let a = -n - r - 5; a <= n + r + 5; a += 1)
+      if (2 * n + 1 - sizeA(n, r, a) === m) c += 1;
+    return c;
+  })();
+  // U 에서 0 을 빠뜨린 채 A 밖에 남는 정수를 센 답 — 실수를 끝까지 적용한다(fix205a 2)
+  const noZero = (() => {
+    let c = 0;
+    for (let a = -n - r - 5; a <= n + r + 5; a += 1) {
+      let out = 0;
+      for (let x = -n; x <= n; x += 1)
+        if (x !== 0 && Math.abs(x - a) > r) out += 1;
+      if (out <= m) c += 1;
+    }
     return c;
   })();
   return [
     [2 * n - 2 * r + 1, "$A$가 $U$ 안에 다 드는 가운데 경우만 셌다."],
     [eqOnly, "$n(A^{C})=" + m + "$인 경우만 셌다."],
-    [solveM3(n, r, m, 2 * n), "$n(U)$를 $" + 2 * n + "$로 셌다."],
+    [noZero, "$U$의 원소를 셀 때 $0$을 빠뜨렸다."],
     [solveM3(n, r - 1, m), "$|x-a|<" + r + "$로 보아 끝의 정수를 뺐다."],
     [t.value - 2, "$a$의 범위의 양 끝을 뺐다."],
     [t.value + 2, "$a$의 범위를 양쪽으로 하나씩 넓게 잡았다."],
-    [t.value + 2 * n - 2 * r + 1, "가운데 경우의 $a$를 잘린 경우와 겹쳐 두 번 셌다."],
-    [Math.min(t.hi, n) - Math.max(t.lo, -n) + 1, "$a$도 $U$의 원소인 것만 셌다."],
+    [
+      t.value + 2 * n - 2 * r + 1,
+      "가운데 경우의 $a$를 잘린 경우와 겹쳐 두 번 셌다.",
+    ],
+    [
+      Math.min(t.hi, n) - Math.max(t.lo, -n) + 1,
+      "$a$도 $U$의 원소인 것만 셌다.",
+    ],
     [t.value - 1, "$a$의 범위의 한쪽 끝을 뺐다."],
     [2 * n + 2 * r + 1, "$A$가 공집합만 아니면 된다고 보았다."],
   ];
@@ -56,8 +82,8 @@ export const clippedComplementSize = spec<A>({
   difficulty: "심화중",
   title: "여집합의 원소의 개수가 주어질 때 잘리는 구간의 중심",
   ability: "reasoning",
-  plan: "n(Aᶜ)≤m 을 n(A)≥k 로 바꾸고, A 가 U 의 끝에서 잘리는 경우까지 나누어 a 의 범위를 모은다.",
-  why: "여집합의 원소의 개수는 n(U)−n(A) 라 부등호가 뒤집히고, 구간이 U 밖으로 나가면 그만큼 원소가 줄어든다.",
+  plan: "A 가 U 안에 다 드는 경우와 U 의 끝에서 잘리는 경우로 나누어, 경우마다 A 밖에 남는 정수를 세어 a 의 범위를 모은다.",
+  why: "여집합의 원소는 U 에서 A 밖에 남는 정수이고, 구간이 U 밖으로 나가면 그만큼 A 가 줄어 남는 정수가 늘어난다.",
   concepts: [2, 7],
   pre: [ABS_INEQ],
   bundle: "IC",
@@ -72,7 +98,8 @@ export const clippedComplementSize = spec<A>({
     each: () => {
       const out: A[] = [];
       for (let n = 5; n <= 12; n += 1)
-        for (let r = 2; r < n; r += 1) for (let k = 1; k <= 2 * r; k += 1) out.push([n, r, 2 * n + 1 - k]);
+        for (let r = 2; r < n; r += 1)
+          for (let k = 1; k <= 2 * r; k += 1) out.push([n, r, 2 * n + 1 - k]);
       const key = ([n, r, m]: A) => (n * 7 + r * 11 + m * 5) % 13;
       return out.sort((x, y) => key(x) - key(y));
     },
@@ -81,9 +108,24 @@ export const clippedComplementSize = spec<A>({
       if (t.k < 1 || t.k > 2 * r) return "잘리지 않음";
       if (t.value !== t.hi - t.lo + 1) return "범위 셈이 어긋남";
       // 묶음의 판단을 빠뜨린 넷(가운데만 · 같음만 · n(U) · 끝)은 꼭 정답과 달라야 한다 — 나머지는 보기 고를 때 거른다
-      if (wrongsM3(n, r, m).slice(0, 4).some(([w]) => w === t.value)) return "잘못해도 같음";
-      if (distinctWrongs(wrongsM3(n, r, m).filter(([w]) => w > 0), t.value).length < 4) return "오답이 모자람";
-      if (solveM3(n + 1, r, m) === t.value || solveM3(n, r + 1, m) === t.value || solveM3(n, r, m + 1) === t.value)
+      if (
+        wrongsM3(n, r, m)
+          .slice(0, 4)
+          .some(([w]) => w === t.value)
+      )
+        return "잘못해도 같음";
+      if (
+        distinctWrongs(
+          wrongsM3(n, r, m).filter(([w]) => w > 0),
+          t.value,
+        ).length < 4
+      )
+        return "오답이 모자람";
+      if (
+        solveM3(n + 1, r, m) === t.value ||
+        solveM3(n, r + 1, m) === t.value ||
+        solveM3(n, r, m + 1) === t.value
+      )
         return "수 하나를 바꾸어도 같음";
       return false;
     },
@@ -93,7 +135,9 @@ export const clippedComplementSize = spec<A>({
     same: (n, r, m) => [`M3:${r}:${2 * n + 1 - m}`],
     // 묶음 IC 의 바탕(여집합의 개수를 바꿈)만 하고 잘리는 경우를 안 본 답
     drop: (n, r) => 2 * n - 2 * r + 1,
-    audit: (n, r, m) => wrongsM3(n, r, m)[0][0] === partsM3(n, r, m).value && "가운데만 센 오답이 정답과 같다",
+    audit: (n, r, m) =>
+      wrongsM3(n, r, m)[0][0] === partsM3(n, r, m).value &&
+      "가운데만 센 오답이 정답과 같다",
   },
   make(n, r, m) {
     const t = partsM3(n, r, m);
@@ -107,10 +151,12 @@ export const clippedComplementSize = spec<A>({
         t.value,
         n * 3 + r + m * 2,
       ),
+      // fix205a 1 · 21: 개수 공식(n(Aᶜ)=n(U)−n(A) — 뒤 차시) 대신 경우마다 A 밖에 남는 정수를 늘어놓아 센다.
       steps: [
-        `$n(U)=${2 * n + 1}$이므로 $n(A^{C})\\le ${m}$은 $n(A)\\ge ${2 * n + 1}-${m}=${t.k}$와 같다.`,
-        `$A$는 $${-r}+a\\le x\\le ${r}+a$인 정수 가운데 $U$에 속하는 것이다. $${t.inner[0]}\\le a\\le ${t.inner[1]}$이면 $n(A)=${2 * r + 1}$이므로 조건을 만족시킨다.`,
-        `$a>${t.inner[1]}$이면 $A$는 $a-${r}$부터 $${n}$까지의 정수이므로 $n(A)=${n + r + 1}-a$이고, $${n + r + 1}-a\\ge ${t.k}$에서 $a\\le ${t.hi}$이다. 같은 방법으로 $a<${t.inner[0]}$이면 $a\\ge ${t.lo}$이다.`,
+        `$U$는 $${-n}$부터 $${n}$까지의 정수의 집합이고, $A$는 $a-${r}\\le x\\le a+${r}$인 정수 가운데 $U$에 속하는 것이다. $A^{C}$의 원소는 $U$의 원소 가운데 $A$ 밖에 남는 정수이다.`,
+        `$${t.inner[0]}\\le a\\le ${t.inner[1]}$이면 $A$가 $U$ 안에 다 든다. $A$ 밖에 남는 정수는 $${-n}$부터 $a-${r + 1}$까지와 $a+${r + 1}$부터 $${n}$까지의 $${2 * n - 2 * r}$개이므로 조건을 만족시킨다.`,
+        `$${t.inner[1]}<a\\le ${n + r}$이면 $A$는 $a-${r}$부터 $${n}$까지의 정수이고, $A$ 밖에 남는 정수는 $${-n}$부터 $a-${r + 1}$까지의 $a+${n - r}$개이다. $a+${n - r}\\le ${m}$에서 $a\\le ${t.hi}$이다. $a>${n + r}$이면 $A=\\varnothing$이라 $A^{C}=U$의 원소가 $${2 * n + 1}$개이므로 조건에 맞지 않는다.`,
+        `$${-n - r}\\le a<${t.inner[0]}$이면 $A$는 $${-n}$부터 $a+${r}$까지의 정수이고, $A$ 밖에 남는 정수는 $a+${r + 1}$부터 $${n}$까지의 $${n - r}-a$개이다. $${n - r}-a\\le ${m}$에서 $a\\ge ${t.lo}$이다. $a<${-n - r}$이어도 $A=\\varnothing$이라 조건에 맞지 않는다.`,
         `따라서 $${t.lo}\\le a\\le ${t.hi}$이고, 정수 $a$의 개수는 $${t.value}$이다.`,
       ],
     };

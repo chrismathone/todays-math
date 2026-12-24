@@ -20,7 +20,13 @@ const NAME = ["A−B", "(A∪B)ᶜ", "Bᶜ"];
 function cellsOf(oa: string, ab: string, ob: string, out: string) {
   return { oa: nums(oa), ab: nums(ab), ob: nums(ob), out: nums(out) };
 }
-function regionB4(form: number, oa: string, ab: string, ob: string, out: string) {
+function regionB4(
+  form: number,
+  oa: string,
+  ab: string,
+  ob: string,
+  out: string,
+) {
   const c = cellsOf(oa, ab, ob, out);
   return [c.oa, c.out, [...c.oa, ...c.out]][form].sort((x, y) => x - y);
 }
@@ -28,13 +34,31 @@ function regionB4(form: number, oa: string, ab: string, ob: string, out: string)
 function slipB4(form: number, oa: string, ab: string, ob: string, out: string) {
   const c = cellsOf(oa, ab, ob, out);
   // A−B → A 전체 · (A∪B)ᶜ → (A∩B)ᶜ 로 읽음 · Bᶜ → 원 밖 칸을 빠뜨림
-  return [sum([...c.oa, ...c.ab]), sum([...c.oa, ...c.ob, ...c.out]), sum(c.oa)][form];
+  return [
+    sum([...c.oa, ...c.ab]),
+    sum([...c.oa, ...c.ob, ...c.out]),
+    sum(c.oa),
+  ][form];
+}
+/**
+ * fix205a 7: 다른 흔한 잘못 — A 와 B 를 바꿈(A−B → B−A · Bᶜ → Aᶜ), A−B 대신 두 원 밖을 더함.
+ * 이 값들도 정답과 달라야 한다.
+ */
+function swapsB4(
+  form: number,
+  oa: string,
+  ab: string,
+  ob: string,
+  out: string,
+) {
+  const c = cellsOf(oa, ab, ob, out);
+  return [[sum(c.ob), sum(c.out)], [], [sum([...c.ob, ...c.out])]][form];
 }
 /** 묻는 칸의 원소 수만 — 묻지 않는 칸의 수는 답에 닿지 않는다 */
 const keyB4 = (form: number, oa: string, out: string) =>
   `${form}:${form === 1 ? 0 : nums(oa).length}:${form === 0 ? 0 : nums(out).length}`;
 const PLAN: readonly A[] = [
-  [0, "2,5", "3", "4,7", "1,6"],
+  [0, "2,5", "3", "4,7", "1,8"],
   [0, "1,6,8", "2,4", "3", "5,7"],
   [0, "4,9", "1,6", "2,8", "3"],
   [1, "3,8", "2", "5,6", "1,4"],
@@ -42,7 +66,7 @@ const PLAN: readonly A[] = [
   [1, "1,5", "4", "3,7", "2,8"],
   [2, "1,7", "3", "2,5", "4"],
   [2, "4", "1,8", "3,6", "2,5"],
-  [2, "2,6", "5", "1,7", "3,9"],
+  [2, "2,6", "5", "1,8", "3,9"],
   [2, "3,5,8", "6", "4", "1,7"],
   [2, "5,9", "2,3", "8", "4,6"],
 ];
@@ -74,8 +98,18 @@ export const vennRegionSum = spec<A>({
       const all = [oa, ab, ob, out].flatMap(nums);
       if (new Set(all).size !== all.length) return "원소가 겹침";
       if (![oa, ab, ob, out].every((s) => nums(s).length)) return "빈 칸";
-      if (regionB4(form, oa, ab, ob, out).length < 2) return "묻는 칸의 원소가 적음";
-      return slipB4(form, oa, ab, ob, out) === sum(regionB4(form, oa, ab, ob, out)) && "칸을 잘못 골라도 같음";
+      if (regionB4(form, oa, ab, ob, out).length < 2)
+        return "묻는 칸의 원소가 적음";
+      if (
+        swapsB4(form, oa, ab, ob, out).includes(
+          sum(regionB4(form, oa, ab, ob, out)),
+        )
+      )
+        return "A 와 B 를 바꾸거나 원 밖을 더해도 같음";
+      return (
+        slipB4(form, oa, ab, ob, out) ===
+          sum(regionB4(form, oa, ab, ob, out)) && "칸을 잘못 골라도 같음"
+      );
     },
     count: 10,
     twin: (form, oa, _ab, _ob, out) => keyB4(form, oa, out),
@@ -117,7 +151,13 @@ export const vennRegionSum = spec<A>({
   },
   check(_slots, form, _choices, graph) {
     const read = graph.venn;
-    need(!!read && read.universe === "U" && read.sets.join() === "A,B" && read.layout === "meet", "네모 안 두 원이 아니다");
+    need(
+      !!read &&
+        read.universe === "U" &&
+        read.sets.join() === "A,B" &&
+        read.layout === "meet",
+      "네모 안 두 원이 아니다",
+    );
     const cell = (k: string) => (read!.cells[k] ?? []).map(Number);
     const U = ["A", "A,B", "B", ""].flatMap(cell);
     need(U.every(Number.isInteger) && new Set(U).size === U.length);
@@ -125,16 +165,29 @@ export const vennRegionSum = spec<A>({
     const inB = new Set([...cell("A,B"), ...cell("B")]);
     // 원소마다 정의대로 판정한다(칸의 이름을 쓰지 않는다)
     const keep = U.filter((x) =>
-      form === 0 ? inA.has(x) && !inB.has(x) : form === 1 ? !inA.has(x) && !inB.has(x) : !inB.has(x),
+      form === 0
+        ? inA.has(x) && !inB.has(x)
+        : form === 1
+          ? !inA.has(x) && !inB.has(x)
+          : !inB.has(x),
     ).sort((x, y) => x - y);
     need(keep.length > 0);
-    return withGraph(res(keep.reduce((s, x) => s + x, 0), [E(keep.join("+"))]), {
-      venn: {
-        universe: "U",
-        sets: read!.sets,
-        layout: "meet",
-        cells: Object.entries(read!.cells).map(([k, items]) => ({ in: k ? k.split(",") : [], items })),
+    return withGraph(
+      res(
+        keep.reduce((s, x) => s + x, 0),
+        [E(keep.join("+"))],
+      ),
+      {
+        venn: {
+          universe: "U",
+          sets: read!.sets,
+          layout: "meet",
+          cells: Object.entries(read!.cells).map(([k, items]) => ({
+            in: k ? k.split(",") : [],
+            items,
+          })),
+        },
       },
-    });
+    );
   },
 });
