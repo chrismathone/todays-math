@@ -80,8 +80,10 @@ export interface UnitSlot {
   grammarTopic: string;
   /** 글에 사람이 나오면 쓸 이름 — 여자 둘, 남자 둘. 맡겨 두면 한 이름으로 쏠린다(첫 묶음 38편에서 Mina 12편). */
   names: string[];
-  /** 설명문의 첫머리 — 맡겨 두면 «이름 있는 사람의 짧은 일화»로 몰린다. 다른 글은 null */
-  opening: string | null;
+  /** 글을 끌고 가는 법 — 첫머리 · 뼈대 · 말씨 · 끝. 맡겨 두면 모든 글이 한 가지로 간다(`MANNERS`) */
+  manner: string[];
+  /** 글에 사람 이름을 써도 되는가 — 설명문은 일곱에 하나만 */
+  named: boolean;
   questions: QuestionSlot[];
 }
 
@@ -314,23 +316,87 @@ const wordList = (grade: PassageGrade): string[] =>
   ].filter((word) => !NOT_TO_PLANT.has(word));
 export const PHRASES = idioms.map(([phrase]) => phrase as string);
 /**
- * 설명문이 들어야 할 읽기 학년(Flesch-Kincaid). 고1 의 바닥 7 은 영진고 고1 시험지 26편(4분위 4.8 · 9.0 · 12.1), 고3 의 10 은
- * 최근 평가원 6회분 44편(10.9 · 12.4 · 13.9)을 같은 자로 잰 값에서 잡았다. 고2 는 그 사이로 둔 값이고 재지 않았다.
+ * 설명문의 읽기 학년(Flesch-Kincaid) — [바닥, 겨냥, 천장]. 같은 자로 잰 영진고 고1 시험지 26편의 4분위가 4.8 · 9.0 · 12.1,
+ * 최근 평가원 6회분 44편이 10.9 · 12.4 · 13.9 다. 고2 는 그 사이로 둔 값이고 재지 않았다. 바닥만 주면 쓰는 이가 바닥에
+ * 맞춘다(바닥 7 로 지은 여섯 편의 가운데값이 7.4) — 겨냥을 같이 알린다.
  */
-export const READING_GRADES: Record<PassageGrade, readonly [number, number]> = {
-  고1: [7, 12],
-  고2: [8.5, 13],
-  고3: [10, 15],
+export const READING_GRADES: Record<
+  PassageGrade,
+  readonly [number, number, number]
+> = {
+  고1: [8, 9.5, 12],
+  고2: [9.5, 11, 13.5],
+  고3: [10.5, 12.5, 15],
 };
-const OPENINGS = [
-  "흔히 믿는 생각을 한 문장으로 말하고 바로 의심한다",
-  "눈앞의 장면이나 물건 하나를 이름 없이 그린다(사람 이름을 쓰지 않는다)",
-  "하려는 말의 앞쪽 절반을 일반 진술로 곧장 말한다",
-  "이름 있는 한 사람의 짧은 일로 연다",
-  "서로 달라 보이는 두 가지를 나란히 놓는다",
-  "뜻밖의 사실 하나를 말한다(널리 알려져 틀릴 일이 없는 것)",
-  "독자가 스스로 답해 볼 물음 하나를 던진다",
-];
+/**
+ * 글을 끌고 가는 법의 배정표. 이름표 없이 평가원 문항과 섞어 채점시키니 짜임 · 생각 · 영어는 뒤지지 않는데 «실제 시험 같음»이
+ * 50 대 89 였다(2026-12-24). 소재가 달라도 «뜻밖의 현상 → 통념 반박 → 한마디로 맺기»를 되풀이하고, 이름 있는 사람의 일화와
+ * 빗댐이 잦은 탓이다. 목록의 길이가 서로소에 가까워 같은 짝이 늦게 돌아온다.
+ */
+const NAMED_OPENING = "이름 있는 한 사람의 짧은 일로 연다";
+const MANNERS: Partial<Record<PassageTextType, Record<string, string[]>>> = {
+  expository: {
+    첫머리: [
+      "그 분야의 넓은 변화나 배경에서 시작해 두세 문장에 걸쳐 좁혀 들어간다",
+      "글쓴이의 판단을 첫 문장에서 곧장 말한다",
+      "널리 믿는 생각이 통하는 조건을 먼저 인정한다",
+      NAMED_OPENING,
+      "가까운 다른 개념이나 현상을 먼저 말하고 거기서 본론으로 옮겨 간다",
+      "두 가지를 나란히 놓고 견준다",
+      "물음 하나를 던지고 글 안에서 답한다",
+    ],
+    뼈대: [
+      "서로 다른 관찰 셋을 모아 하나의 변화나 경향을 보인다",
+      "한 현상에서 갈라져 나오는 결과를 차례로 따라간다(앞 결과가 뒤 결과를 낳는다)",
+      "주장 → 까닭 둘 → 그 주장이 통하는 범위",
+      "일이 돌아가는 과정을 단계로 풀고 그 뜻을 밝힌다",
+      "두 방식을 견주어 어느 때 어느 쪽이 나은지 가른다",
+      "널리 믿는 생각 → 맞지 않는 사례 → 다른 설명",
+    ],
+    말씨: [
+      "격식 있는 설명문. 분야의 추상 명사(influence · response · access 같은 것)를 주어로 세운다. 빗댐을 쓰지 않는다",
+      "격식 있는 논증문. 판단과 그 근거를 밝힌다. 빗댐을 쓰지 않는다",
+      "대중을 위한 책의 목소리. 짧은 단언을 문단 가운데에도 섞고, 소재에 맞는 빗댐 하나를 쓴다",
+      "격식 있는 설명문. 조건과 까닭을 한 문장 안에서 이어 가고, 짧은 선언문으로 전환을 알리지 않는다",
+      "잡지 글의 목소리. 독자에게 말을 걸어도 된다",
+    ],
+    끝: [
+      "사례에서 멈추지 않고 그것이 미칠 영향을 한 걸음 더 짚으며 끝낸다",
+      "설명하던 대상의 특성을 담담하게 한 번 더 말하며 끝낸다. 충고나 경구를 덧붙이지 않는다",
+      "그 생각이 어디까지 통하는지 밝히며 끝낸다",
+      "중심 생각을 다른 말로 한 번 더 말하며 끝낸다",
+    ],
+  },
+  letter: {
+    뼈대: [
+      "신분을 밝히고 용건을 앞쪽에서 말한 뒤 까닭을 잇는다",
+      "앞서 받은 초대 · 제안 · 문의에 답한다",
+      "축하나 감사로 시작해 뒤에서 용건을 말한다",
+      "겪은 일을 말하고 바라는 조치를 청한다",
+      "곧 있을 일을 소개하고 함께하자고 권한다",
+    ],
+    끝: [
+      "답신을 기다린다는 인사로 짧게 닫는다",
+      "상대에게 건네는 덕담으로 짧게 닫는다",
+    ],
+    이름: [
+      "받는 이와 보낸 이는 성과 이름을 다 쓰고 단체 일이면 직함을 붙인다. 첫 두 문장 안에 보낸 이의 신분이나 둘 사이의 앞일이 드러난다",
+    ],
+  },
+  narrative: {
+    전환점: [
+      "상대의 한마디로 마음이 바뀐다",
+      "눈앞에서 벌어진 일 하나로 뒤집힌다",
+      "기다리던 결과를 확인하는 순간 바뀐다",
+      "잘못 알았던 것이 풀리며 바뀐다",
+    ],
+    끝: [
+      "마음이 바뀐 자리에서 인물이 보이는 반응으로 끝난다",
+      "바라던 것을 얻었거나 잃었음을 확인하며 끝난다",
+      "짧은 혼잣말로 끝난다",
+    ],
+  },
+};
 const WOMEN =
   "Clara Priya Hana Lucy Zoe Amara Elena Ruth Yuna Ivy Leila Tessa Grace Mei Sofia Jade Nadia Holly Ingrid Paula Seoyeon Bella Carmen Dahye Esther Freya Gina Harin Iris Julia Kate Lena Megan Naomi Olive Rosa Sunny Talia Vera Wendy".split(
     " ",
@@ -380,6 +446,10 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
     const perBatch = BATCH.filter(
       (t) => (t.textType ?? "expository") === textType,
     ).length;
+    const manner = Object.entries(MANNERS[textType] ?? {}).map(
+      ([name, list]) =>
+        `${name}: ${list[(lap * perBatch + nth) % list.length]}`,
+    );
     return {
       id: `${grade}-${batch}-${String(index + 1).padStart(2, "0")}`,
       grade,
@@ -414,10 +484,8 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
           NAMES_PER_UNIT,
         ),
       ),
-      opening:
-        textType === "expository"
-          ? OPENINGS[(lap * perBatch + nth) % OPENINGS.length]
-          : null,
+      manner,
+      named: textType !== "expository" || manner[0].includes(NAMED_OPENING),
       questions: template.questions.map(([type, level], i) => ({
         q: i + 1,
         type,

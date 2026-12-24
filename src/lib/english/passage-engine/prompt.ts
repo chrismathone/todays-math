@@ -8,6 +8,11 @@
  * p3 (2026-12-24) — 첫 묶음을 다 읽고: 사람 이름을 배정한다(Mina 12편 · Nora 7편으로 쏠렸다) · 곳 이름의 Maple 을 피한다.
  *   설명문의 첫머리를 배정한다 · 읽기 학년의 바닥을 둔다(고1 가운데값 6.1 — 실제 고1 시험지는 9.0) · 글을 가려도 풀리던 목적 · 심경의
  *   오답을 고친다 · 해설을 줄인다.
+ * p4 (2026-12-24) — 평가원 문항과 이름표 없이 섞어 채점시켜 보고: 뼈대 · 말씨 · 끝을 배정하고(`MANNERS`), 설명문의 사람 이름은
+ *   일곱에 하나로 줄이고, 본문이 바로 반박하는 오답을 하나로 묶는다. 읽기 학년은 바닥과 함께 겨냥을 알린다.
+ * p5 (2026-12-24) — 한 번 더 견주고: 넓은 데서 좁혀 가는 첫머리 · 사례의 결말로 맺지 않는 끝 · 심경의 처음 마음을 일찍 밝히기 ·
+ *   «같은 소재의 다른 글이라면 정답이 될» 오답 · 보기 길이를 억지로 맞추지 않기.
+ * p6 (2026-12-24) — 글을 가린 시험을 평가원과 한 시험지에 섞어 재고: 목적의 정답은 한 가지 일만 말하고 오답 둘은 같은 대상을 둔다.
  */
 import {
   CONDITION_KINDS,
@@ -21,6 +26,7 @@ import {
 import {
   grammarExamples,
   PASSAGE_FIELDS,
+  READING_GRADES,
   type PassageTextType,
   type UnitSlot,
 } from "./plan";
@@ -33,7 +39,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p3";
+export const PASSAGE_PROMPT_VERSION = "p6";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   고1: "고등학교 1학년(공통영어) — 설명문은 한 문장 평균 16 ~ 21낱말. 짧은 문장과 스물다섯 낱말이 넘는 문장을 섞고, 관계사 · 분사구문 · 접속사로 생각을 이어 한 문장에 담는다. 쉬운 말로 토막토막 끊지 않는다. 이야기 · 편지 · 대화는 이보다 짧아도 된다",
@@ -47,13 +53,13 @@ const LEVEL_NOTE: Record<PassageLevel, string> = {
 };
 const TEXT_NOTE: Record<PassageTextType, string> = {
   expository:
-    "설명하거나 주장하는 글. 첫 문장부터 흔한 말(«In today's world», «Have you ever …»)로 시작하지 않는다. 뻔한 교훈이 아니라 한 번 뒤집어 보는 생각 하나를 구체적인 예로 끌고 간다",
+    "설명하거나 주장하는 글. 첫 문장부터 흔한 말(«In today's world», «Have you ever …»)로 시작하지 않는다. 뻔한 교훈이 아니라 읽을 값이 있는 생각 하나를 근거와 예로 끌고 간다",
   letter: "편지 · 이메일. 받는 이와 보낸 이의 이름은 지어낸다",
   narrative: "이야기. 사람 이름은 지어내고, 장면 · 소리 · 몸짓이 보이게 쓴다",
   notice:
     "안내문. 제목 한 줄, 소개 한두 문장, 그 아래 항목(Date · Place · Fee · Notes 같은 것)을 줄로 나눈다. 줄 앞에 «• » 를 쓴다",
   chart:
-    "도표를 읽어 주는 글. 도표는 지어낸 학교 · 동아리 · 마을의 조사이고, 실제 기관이나 나라의 통계처럼 보이게 하지 않는다",
+    "도표를 읽어 주는 글. 도표는 지어낸 학교 · 동아리 · 마을의 조사이고, 실제 기관이나 나라의 통계처럼 보이게 하지 않는다. 다만 글에서 imaginary · fictional 같은 말로 밝히지는 않는다",
   dialogue:
     "두 사람의 대화. «Name: …» 한 줄이 한 사람의 말. 여덟 줄에서 열두 줄",
 };
@@ -84,7 +90,7 @@ export const SCENARIO_SYSTEM = [
   "",
   "- situation: 무엇에 관한 글인지 한 줄(한국어 25 ~ 60자). 물건 · 일 · 현상까지 또렷하게.",
   "- point: 글이 하려는 말 하나(한국어 한 문장). 누구나 아는 교훈 말고, 읽고 나서 «그렇게 볼 수도 있구나» 할 생각.",
-  "- arc: 무엇으로 시작해 어디서 꺾이고 무엇으로 맺는지(한국어 80자 안쪽).",
+  "- arc: 무엇으로 시작해 어디로 가고 무엇으로 맺는지(한국어 80자 안쪽). 칸에 적힌 첫머리 · 뼈대 · 끝을 따릅니다. 모든 글을 «뜻밖의 현상 → 통념 반박 → 한마디»로 짜지 않습니다.",
   "- 칸의 분야 · 글의 종류 · 유형에 맞춥니다. 무관한 문장은 옆길로 샐 거리가, 글의 순서는 앞뒤가 정해지는 일이, 함축 의미는 빗댈 만한 그림이, 심경은 마음이 바뀌는 사건이 있어야 합니다.",
   "- 글 두 편인 칸은 같은 거리를 두고 생각이 갈리는 두 글(A 와 B)이고 point 에 두 생각을 다 적습니다.",
   "- 🔴 칸끼리, 그리고 «이미 쓴 글감»과 화제도 하려는 말도 겹치지 않습니다.",
@@ -99,7 +105,7 @@ export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
     `[칸 ${slots.length}개]`,
     ...slots.map(
       (slot) =>
-        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}`,
+        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}${slot.manner?.length ? ` · ${slot.manner.join(" / ")}` : ""}`,
     ),
     "",
     "[이미 쓴 글감]",
@@ -120,7 +126,7 @@ export const WRITER_SYSTEM = [
   "[글]",
   "- 기출 · 교재 · 기사의 글을 옮기거나 바꿔 쓰지 않습니다. 모두 처음부터 새로 씁니다.",
   `- ${NO_FAKE}`,
-  "- 원어민이 잡지에 실을 만한 자연스러운 미국식 영어. 문장의 길이와 시작을 바꿔 가며 씁니다. «not just A but B» · «In conclusion» · «Ultimately» 를 버릇처럼 쓰지 않습니다.",
+  "- 원어민이 잡지에 실을 만한 자연스러운 미국식 영어. 문장의 길이와 시작을 바꿔 가며 씁니다. 글마다 빗댐과 경구를 넣지 않고, 논지가 바뀔 때마다 짧은 선언문을 끼우지 않습니다. «not just A but B» · «In conclusion» · «Ultimately» 를 버릇처럼 쓰지 않습니다.",
   "- 익힐 낱말의 후보에서 어울리는 것 다섯에서 여덟 개, 숙어 하나에서 셋, 익힐 문법 한두 번을 글에 녹입니다. 억지로 끼운 티가 나면 그 낱말은 버립니다.",
   "- 어려운 낱말은 뜻을 가르는 자리에 쓰지 않습니다. 꼭 필요하면 notes(글 밑 주석, 셋까지)에 답니다. 문항이 묻는 낱말은 notes 에 달지 않습니다.",
   "",
@@ -133,7 +139,7 @@ export const WRITER_SYSTEM = [
   "[문항]",
   "- 발문은 정해져 있습니다. fill 에는 {X} 자리에 들어갈 말만 적습니다. {X} 가 없으면 null.",
   "- 정답은 하나뿐이고 글을 읽어야만 고를 수 있습니다. 어느 오답도 «이것도 맞다»고 우길 수 없어야 합니다.",
-  "- 글 보기는 correct 하나와 distractors 넷으로 냅니다. 정답 자리에 넣는 것은 기계가 합니다. 다섯은 결 · 길이 · 문장 꼴이 비슷해야 하고 정답만 길거나 자세하면 안 됩니다. 🔴 글을 가리고 보기만 읽어도 다섯이 똑같이 그럴듯해야 합니다. 정답만 «한 번 뒤집은 생각»이고 오답은 뻔한 말이면 읽지 않고 고릅니다 — 오답에도 뒤집은 생각을 둘 이상 섞습니다.",
+  "- 글 보기는 correct 하나와 distractors 넷으로 냅니다. 정답 자리에 넣는 것은 기계가 합니다. 다섯은 결과 문법 꼴이 같고 길이는 자연스럽게 다릅니다. 정답만 길거나 자세하면 안 됩니다. 🔴 글을 가리고 보기만 읽어도 다섯이 똑같이 그럴듯해야 합니다. 정답만 «한 번 뒤집은 생각»이고 오답은 뻔한 말이면 읽지 않고 고릅니다 — 오답에도 뒤집은 생각을 둘 이상 섞습니다.",
   "- 표시가 보기인 유형(어법 · 어휘 · 무관한 문장 · 문장 삽입 · 도표 · 지칭 · 어색한 말)은 정답이 준 번호의 표시에 오게 하고, distractors 에는 나머지 넷의 까닭을 n 으로 적습니다(text 는 null). 맞는 자리는 kind 를 fits 로.",
   `- kind: ${kinds(DISTRACTOR_KINDS)}. why 는 왜 답이 아닌지 한국어 한 문장.`,
   "- 내용 일치처럼 틀린 것을 고르는 문항의 distractors 는 글과 일치하는 문장이고 kind 는 fits 입니다. 글에 나온 차례로 적고, 정답은 준 번호째에 끼울 내용으로 씁니다.",
@@ -162,12 +168,24 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
     `글감: ${scenario.situation}`,
     `하려는 말: ${scenario.point}`,
     `전개: ${scenario.arc}`,
-    ...(slot.opening ? [`첫머리: ${slot.opening}`] : []),
+    ...(slot.manner?.length
+      ? [
+          "글을 끌고 가는 법(유형이 요구하는 것과 부딪히면 유형이 먼저다):",
+          ...slot.manner.map((line) => `  - ${line}`),
+        ]
+      : []),
+    ...(slot.textType === "expository"
+      ? [
+          `읽기 학년(Flesch-Kincaid): ${READING_GRADES[slot.grade][1]} 안팎. 문장을 이어 길이를 늘리고, 두세 음절의 기본 낱말(result · decision · attention 같은 것)을 섞으면 오릅니다. 기계가 재고 ${READING_GRADES[slot.grade][0]} 아래면 돌려보냅니다.`,
+        ]
+      : []),
     `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2)})`,
     `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic).join(" / ")}`,
-    `사람이 나오면 이름은 이 가운데서만: ${slot.names.slice(0, 2).join(" · ")}(여) / ${slot.names.slice(2).join(" · ")}(남). 학교 · 동네 · 모임의 이름은 새로 짓고 Maple · Oak · Green · River 처럼 흔한 말은 쓰지 않습니다`,
+    slot.named === false
+      ? "사람 이름을 쓰지 않습니다. 사례가 필요하면 물건 · 현상 · «a shopper» 처럼 씁니다"
+      : `사람이 나오면 이름은 이 가운데서만: ${slot.names.slice(0, 2).join(" · ")}(여) / ${slot.names.slice(2).join(" · ")}(남). 학교 · 동네 · 모임의 이름은 새로 짓고 Maple · Oak · Green · River 처럼 흔한 말은 쓰지 않습니다`,
     slot.grouping === "single"
       ? ""
       : `문항 ${slot.questions.length}개가 이 글 하나를 같이 봅니다. 표시가 서로 겹치지 않게 자리를 나누고, 한 문항이 다른 문항의 답을 알려 주지 않게 합니다.`,

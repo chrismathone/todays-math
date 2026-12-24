@@ -163,6 +163,18 @@ export function pairLeaks(choices: readonly string[], answer: number): boolean {
   return own > 1 && score.every((s, i) => i === answer - 1 || s < own);
 }
 
+/**
+ * 목적 문항에서 정답만 두 가지 일을 묶는가 — «A 대신 B» · «A 하고 B» · «A 와 B». 글을 가리고 찍게 했더니 우리 목적 문항은
+ * 24번 가운데 24번 맞혔고 까닭의 63%가 «단서를 다 묶은 보기라서»였다(평가원은 13%, 2026-12-24).
+ */
+const JOINS = /대신 |(?<![효결성])과 |와 |(?:하|되|리|치|기|주|받|내|놓|열)고 /;
+export function loneJoiner(
+  choices: readonly string[],
+  answer: number,
+): boolean {
+  return choices.every((text, i) => JOINS.test(text) === (i === answer - 1));
+}
+
 export function checkUnit(
   slot: UnitSlot,
   draft: UnitDraft,
@@ -209,7 +221,7 @@ export function checkUnit(
     if (HANGUL.test(text)) issues.push("원문 칸에 한글이 있습니다.");
   });
   const grade = readingGrade(texts);
-  const [easy, hard] = READING_GRADES[slot.grade];
+  const [easy, aim, hard] = READING_GRADES[slot.grade];
   const { words: total, averageSentenceWords } = textShape(texts);
   if (
     slot.textType === "expository" &&
@@ -219,7 +231,7 @@ export function checkUnit(
   )
     issues.push(
       grade < easy
-        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade}, ${easy} 이상이어야 합니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 관계사 · 분사구문 · 접속사로 이으세요. 목록 밖의 어려운 낱말을 넣지는 않습니다.`
+        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade} — ${aim} 안팎을 겨냥하고 ${easy} 아래는 안 됩니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 관계사 · 분사구문 · 접속사로 이으세요. 목록 밖의 어려운 낱말을 넣지는 않습니다.`
         : `글이 ${slot.grade} 에게 너무 어렵습니다(읽기 학년 ${grade}, ${hard} 까지). 긴 문장을 나누세요.`,
     );
   const vocabulary = vocabularyOf(texts);
@@ -269,6 +281,11 @@ export function checkUnit(
     )
   )
     issues.push("translation 의 ko 에 우리말이 없는 줄이 있습니다.");
+  const told = all.match(/\b(?:imaginary|fictional|made-up)\b/i)?.[0];
+  if (slot.textType === "chart" && told)
+    issues.push(
+      `도표 글에 «${told}»이 있습니다. 시험지처럼 이름만 말하고 지어낸 자료라고 밝히지 않습니다.`,
+    );
   if ((slot.textType === "chart") !== (draft.chart !== null))
     issues.push(
       slot.textType === "chart"
@@ -293,7 +310,11 @@ export function checkUnit(
     const single = slot.grouping === "single";
     if ((single ? stem : (inUnit ?? stem)).includes("{X}") && !written.fill)
       say("fill 이 비었습니다.");
-    if (type === "implication" && written.fill !== marks[0]?.shown)
+    if (type === "implication" && marks[0] && !marks[0].shown)
+      say(
+        "표시 u 의 앞 칸이 비어 지면에 밑줄만 남습니다. 두 칸에 같은 구절을 적으세요.",
+      );
+    else if (type === "implication" && written.fill !== marks[0]?.shown)
       say("fill 은 밑줄 친 구절과 글자까지 같아야 합니다.");
 
     if (shape === "mark") {
@@ -328,11 +349,22 @@ export function checkUnit(
         if (shape === "pair" && choices.some((text) => !/ …… /.test(text)))
           say("보기는 «낱말 …… 낱말» 꼴입니다.");
         if (
+          type === "topic" &&
+          choices.some((text) => /^[A-Z]/.test(text) || wordCount(text) > 10)
+        )
+          say(
+            "주제 보기는 소문자로 시작하는 명사구이고 열 낱말을 넘지 않습니다.",
+          );
+        if (
           (shape === "pair" || type === "mood") &&
           pairLeaks(choices, question.answer)
         )
           say(
             "정답의 앞말과 뒷말이 다른 보기에 가장 많이 겹쳐 나와 글 없이도 드러납니다. 다른 보기의 짝을 바꾸세요.",
+          );
+        if (type === "purpose" && loneJoiner(choices, question.answer))
+          say(
+            "정답만 두 가지 일을 묶어 글 없이도 드러납니다. 정답을 한 가지 일로 짧게 줄이세요.",
           );
         // 정답만 길면 읽지 않고 고른다.
         const size = (text: string) => text.length;

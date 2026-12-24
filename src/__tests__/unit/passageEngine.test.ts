@@ -5,6 +5,7 @@ import { englishTokens } from "@/lib/english/text/words";
 import {
   checkUnit,
   pairLeaks,
+  loneJoiner,
   hasPhrase,
   targetsIn,
 } from "@/lib/english/passage-engine/check";
@@ -119,18 +120,24 @@ describe("배정표", () => {
     }
     expect(Math.max(...count.values())).toBeLessThanOrEqual(2);
   });
-  it("설명문의 첫머리를 고루 나눈다", () => {
-    const openings = [1, 2].flatMap((batch) =>
-      planBatch("고1", batch).flatMap(({ opening, textType }) => {
-        expect(opening !== null).toBe(textType === "expository");
-        return opening ? [opening] : [];
-      }),
+  it("설명문의 첫머리 · 뼈대 · 말씨 · 끝을 고루 나누고 사람 이름은 일곱에 하나만 쓴다", () => {
+    const essays = [1, 2, 3].flatMap((batch) =>
+      planBatch("고1", batch).filter((s) => s.textType === "expository"),
     );
-    const counts = [...new Set(openings)].map(
-      (one) => openings.filter((other) => other === one).length,
+    for (const [at, kinds] of [7, 6, 5, 4].entries()) {
+      const lines = essays.map(({ manner }) => manner[at]);
+      const counts = [...new Set(lines)].map(
+        (one) => lines.filter((other) => other === one).length,
+      );
+      expect(counts).toHaveLength(kinds);
+      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    }
+    expect(new Set(essays.map(({ manner }) => manner.join())).size).toBe(
+      essays.length,
     );
-    expect(counts).toHaveLength(7);
-    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    expect(essays.filter(({ named }) => named).length).toBeLessThanOrEqual(
+      Math.ceil(essays.length / 7),
+    );
   });
   it("소재 · 단원 · 교육과정 보기가 모든 학년에서 이어진다", () => {
     for (const grade of PASSAGE_GRADES) {
@@ -168,7 +175,8 @@ const slotFor = (
   targetPhrases: ["at first", "from A to B"],
   grammarTopic: "분사구문",
   names: ["Clara", "Priya", "Omar", "Jake"],
-  opening: null,
+  manner: [],
+  named: true,
   questions,
   ...more,
 });
@@ -503,6 +511,65 @@ describe("기계 검사", () => {
       "deeper …… false",
     ];
     expect(pairLeaks(even, 3)).toBe(false);
+  });
+  it("함축의 밑줄이 지면에서 비면 어느 칸이 비었는지 말한다", () => {
+    const slot = slotFor([
+      { q: 1, type: "implication", level: "mid", answer: 1 },
+    ]);
+    const say = (mark: string) =>
+      issues(
+        slot,
+        draftOf(`At first the habit feels like effort. You ${mark}.`, [
+          question(1, { fill: "walk without a map" }),
+        ]),
+      );
+    expect(say("[[1.u||walk without a map]]")).toContain("앞 칸이 비어");
+    expect(say("[[1.u|walk without a map|walk without a map]]")).not.toContain(
+      "앞 칸이 비어",
+    );
+  });
+  it("도표 글은 지어낸 자료라고 글 안에서 말하지 않는다", () => {
+    const say = (city: string) =>
+      issues(
+        slotFor([{ q: 1, type: "chart", level: "low", answer: 1 }], {
+          textType: "chart",
+        }),
+        draftOf(`The graph above shows the habits of ${city}.`, [question(1)]),
+      );
+    expect(say("the imaginary city of Norvale")).toContain(
+      "도표 글에 «imaginary»",
+    );
+    expect(say("the city of Norvale")).not.toContain("도표 글에 «");
+  });
+  it("목적 보기에서 정답만 두 가지 일을 묶으면 드러난다", () => {
+    const plain = [
+      "공연 대본의 수정을 부탁하려고",
+      "연습 약속을 취소한 것을 사과하려고",
+      "연극부의 연습 요일을 알리려고",
+      "무대 장치의 대여를 문의하려고",
+    ];
+    for (const joined of [
+      "공연 대신 연습 교환 방문을 제안하려고",
+      "퇴임 행사를 사양하고 다른 마무리 방식을 청하려고",
+      "역에서의 촬영과 직원 면담을 부탁하려고",
+    ])
+      expect(loneJoiner([...plain, joined], 5)).toBe(true);
+    // 묶는 오답이 하나라도 있으면 그것만으로는 드러나지 않는다.
+    expect(
+      loneJoiner(
+        [
+          ...plain.slice(0, 3),
+          "연습 시간과 장소를 문의하려고",
+          "공연 대신 연습 교환 방문을 제안하려고",
+        ],
+        5,
+      ),
+    ).toBe(false);
+    // «해 달라고 · 하자고 · 다고»는 묶는 말이 아니다.
+    expect(loneJoiner([...plain, "촬영을 허락해 달라고 부탁하려고"], 5)).toBe(
+      false,
+    );
+    expect(loneJoiner([...plain, "순서를 바꾸자고 제안하려고"], 5)).toBe(false);
   });
   it("기출이나 은행의 다른 글과 여덟 낱말이 이어지면 막는다", () => {
     const [text] = originalsOf(grammarDraft);

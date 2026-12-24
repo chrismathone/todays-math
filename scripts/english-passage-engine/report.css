@@ -133,6 +133,13 @@ select {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
   }
+  /* 문항이 여럿이면 아래 문항을 볼 때도 글이 옆에 남는다 */
+  .sheet .passage {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 92px);
+    overflow-y: auto;
+  }
 }
 .passage {
   font-family: "Times New Roman", Times, "Apple SD Gothic Neo", serif;
