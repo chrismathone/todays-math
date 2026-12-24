@@ -8,6 +8,7 @@ import { complementRoster } from "./complement-roster";
 import { clippedComplementSize } from "./clipped-complement-size";
 import { complementByPairing } from "./complement-by-pairing";
 import { complementCapEmptyInterval } from "./complement-cap-empty-interval";
+import { complementIntervalSubset } from "./complement-interval-subset";
 import { complementLettersCases } from "./complement-letters-cases";
 import { complementDifferenceExplain } from "./complement-difference-explain";
 import { complementGivenLetter } from "./complement-given-letter";
@@ -31,5 +32,5 @@ import { vennShadeTwo } from "./venn-shade-two";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20205",
-  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter, complementGivenLetter, differenceEmptyLetters, differenceEqualsAInterval, fixedExcludedCountExplain, insideDifferenceCount, recoverFromRegions, complementCapEmptyInterval, differenceLettersCases, complementByPairing, vennShadeThree, differenceFixedSize, complementLettersCases, clippedComplementSize, outsideBSize, equivalentConditions],
+  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter, complementGivenLetter, differenceEmptyLetters, differenceEqualsAInterval, fixedExcludedCountExplain, insideDifferenceCount, recoverFromRegions, complementCapEmptyInterval, differenceLettersCases, complementByPairing, vennShadeThree, differenceFixedSize, complementLettersCases, clippedComplementSize, outsideBSize, equivalentConditions, complementIntervalSubset],
 };
