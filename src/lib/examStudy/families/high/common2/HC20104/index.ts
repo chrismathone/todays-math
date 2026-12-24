@@ -28,6 +28,11 @@ import { axisMin } from "./axis-min";
 import { centroidSquares } from "./centroid-squares";
 import { angleBisector } from "./angle-bisector";
 import { parallelogramArea } from "./parallelogram-area";
+import { minConstant } from "./min-constant";
+import { axisRange } from "./axis-range";
+import { twoCentroids } from "./two-centroids";
+import { areaMax } from "./area-max";
+import { quadrantDistance } from "./quadrant-distance";
 import { vertexFromCentroid } from "./vertex-from-centroid";
 
 export const lesson: HighLessonSpecs = {
@@ -57,5 +62,10 @@ export const lesson: HighLessonSpecs = {
     centroidSquares,
     angleBisector,
     parallelogramArea,
+    minConstant,
+    axisRange,
+    twoCentroids,
+    areaMax,
+    quadrantDistance,
   ],
 };
