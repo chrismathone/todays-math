@@ -161,7 +161,7 @@ export function mutations(
 ): string[] {
   const s = f.high.spec;
   const forms = (typeof s.prompt === "string" ? [s.prompt] : s.prompt).map(
-    template,
+    (p) => template(p, s.signed),
   );
   const out: string[] = [];
   for (const item of items) {

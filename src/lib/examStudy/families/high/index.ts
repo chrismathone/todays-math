@@ -25,6 +25,7 @@ import { matrixLessons } from "./common1/matrices";
 import { systemLessons } from "./common1/systems";
 import { conditionLessons } from "./common1/conditions";
 import { inequalityLessons } from "./common1/inequalities";
+import { fixPublished } from "./fixes";
 import { x01 } from "./common1/x01";
 import { x02 } from "./common1/x02";
 import { x03 } from "./common1/x03";
@@ -80,8 +81,11 @@ export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x0
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
 export function highItemFamilies(): readonly HighItemFamily[] {
+  // 공개한 판에만 글 고침을 덧씌운다(`fixes.ts`). 확장 판은 고치지 않은 풀이 함수를 그대로 쓴다.
   return (built ??= HIGH_LESSON_SPECS.flatMap(({ lesson, specs }) =>
-    specs.map((s) => createHighItemFamily(lesson, s)),
+    specs.map((s) =>
+      createHighItemFamily(lesson, fixPublished(lesson, s), undefined, true),
+    ),
   ));
 }
 

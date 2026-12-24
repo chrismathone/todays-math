@@ -435,11 +435,8 @@ export const EXPANSION_SUFFIX = "~2";
  * 걷어내고 그 자리에 실제 잘못된 풀이의 오답을 붙인다.
  */
 export function widen(s: HighSpec, m: More<never>): HighSpec {
-  const extra = m.wrong as ((...a: unknown[]) => readonly Wrong[]) | undefined;
-  const patch = m.patch as
-    | ((item: HighCase, ...a: unknown[]) => HighCase)
-    | undefined;
   const guard = m.guard;
+  const fix = amend(m);
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
@@ -451,18 +448,32 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
       }) as HighSpec["check"],
     }),
     ...({
-      make: (...args: unknown[]) => {
-        let item = s.make(...args);
-        if (extra) {
-          const w = item.wrong ?? [];
-          const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
-          item = { ...item, wrong: [...own, ...extra(...args)] };
-        }
-        // 이웃한 수로 채운 오답은 확장 판의 보기에 쓰지 않는다(HC10101~10103 검토 — 설명대로 해도 그 값이 나오지 않는다).
-        if (item.wrong) item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
-        return patch ? patch(item, ...args) : item;
-      },
+      make: (...args: unknown[]) => fix(s.make(...args), ...args),
     }),
+  };
+}
+
+/**
+ * 확장 판의 글 고침을 풀이 함수가 만든 문항에 쓴다: `m.wrong`이 있으면 이웃한 수로 채운 오답을 걷고 실제 잘못의
+ * 오답을 붙이며, 채운 오답을 걷은 뒤 `m.patch`를 부른다. 공개한 판의 고침(`fixes.ts`)도 같은 차례로 쓴다.
+ */
+export function amend(
+  m: More<never>,
+): (item: HighCase, ...args: unknown[]) => HighCase {
+  const extra = m.wrong as ((...a: unknown[]) => readonly Wrong[]) | undefined;
+  const patch = m.patch as
+    | ((item: HighCase, ...a: unknown[]) => HighCase)
+    | undefined;
+  return (made, ...args) => {
+    let item = made;
+    if (extra) {
+      const w = item.wrong ?? [];
+      const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
+      item = { ...item, wrong: [...own, ...extra(...args)] };
+    }
+    // 이웃한 수로 채운 오답은 확장 판의 보기에 쓰지 않는다(HC10101~10103 검토 — 설명대로 해도 그 값이 나오지 않는다).
+    if (item.wrong) item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
+    return patch ? patch(item, ...args) : item;
   };
 }
 
@@ -477,7 +488,7 @@ export type Look = {
 /** 조건 하나로 문항을 가볍게 만들어 본다. 풀이 함수가 던지면 `undefined`. */
 export function lookAt(s: HighSpec, args: readonly unknown[]): Look | undefined {
   const forms = (typeof s.prompt === "string" ? [s.prompt] : s.prompt).map(
-    template,
+    (p) => template(p, s.signed),
   );
   try {
     const item = s.make(...args);

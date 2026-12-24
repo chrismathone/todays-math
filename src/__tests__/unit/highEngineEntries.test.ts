@@ -22,7 +22,10 @@ import {
   ITEM_ENTRIES_PATH,
   readItemManifest,
   render,
+  withRetired,
 } from "../../../scripts/qa/high-items/adoption/entries";
+import type { ItemManifest } from "../../../scripts/qa/high-items/adoption/manifest";
+import { retiredOf } from "../../../scripts/qa/high-items/adoption/published";
 
 const json = readManifestJson();
 const manifest = JSON.parse(json) as Manifest;
@@ -94,13 +97,29 @@ it("옛 판과 고친 판은 한 유형으로 센다 — 원 키 78개가 48유�
   expect([...families.values()].filter((f) => f.size > 1)).toEqual([]);
 });
 
-it("새 원작의 목록은 비어 있거나 채택 명부에서 만든 3,900행 그대로다", () => {
-  const made = buildItemEntries(readItemManifest());
+it("새 원작의 목록은 비어 있거나, 채택 명부와 고쳐 바꾼 옛 행에서 만든 것 그대로다", () => {
+  const itemsJson = readItemManifest();
+  const made = withRetired(buildItemEntries(itemsJson), itemsJson);
   expect([render(EMPTY_ENTRIES), render(made)]).toContain(
     readFileSync(ITEM_ENTRIES_PATH, "utf8"),
   );
-  expect(made.source.rows).toBe(4350);
-  expect(made.groups).toHaveLength(870);
+  const items = JSON.parse(itemsJson) as ItemManifest;
+  const retired = retiredOf(itemsJson);
+  expect(made.source.rows).toBe(
+    items.batches.reduce((n, b) => n + b.rows.length, 0),
+  );
+  expect("retired" in made.source ? made.source.retired : 0).toBe(
+    retired.size,
+  );
+  // 지금 명부의 행과 옛 행이 하나씩, 빠짐 없이 있다.
+  const listed = made.groups.flatMap((g) => g.externalIds);
+  expect(new Set(listed).size).toBe(listed.length);
+  expect([...listed].sort()).toEqual(
+    [
+      ...items.batches.flatMap((b) => b.rows.map((r) => r.externalId)),
+      ...retired.keys(),
+    ].sort(),
+  );
   // 회복한 행과 외부 ID도 유형 키도 겹치지 않는다.
   const old = new Set(
     LIVE_HIGH_ENGINE_ENTRIES.flatMap((e) => [e.externalId, e.familyKey]),

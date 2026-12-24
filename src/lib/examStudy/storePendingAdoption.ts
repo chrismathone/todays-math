@@ -34,6 +34,18 @@ export type PendingAdoptionItem = {
 };
 type Match = { id: string; externalId: string; same: boolean; status: string };
 
+/** 엔진이 적은 문항의 논리 열쇠(유형 · 판 · 조건). 글을 고친 판에서도 같다. */
+function logicalKeyOf(metadata: ProblemMetadata): string | null {
+  const generation = (metadata.details as { generation?: unknown }).generation;
+  const key =
+    generation && typeof generation === "object"
+      ? (generation as { logicalKey?: unknown }).logicalKey
+      : undefined;
+  return metadata.provenance === "engine" && typeof key === "string"
+    ? key
+    : null;
+}
+
 export async function storePendingAdoption(
   /** 고른 교사. 채택 명부로 넣는 공용 문항에는 주인이 없다. */
   teacherId: string | null,
@@ -41,6 +53,14 @@ export async function storePendingAdoption(
   beforeInsert?: (
     tx: Pick<Prisma.TransactionClient, "$queryRaw">,
     units: (AdoptionLesson & { id: string })[],
+  ) => Promise<void>,
+  /**
+   * 행과 메타데이터를 넣은 뒤 같은 거래 안에서 부른다. 승인 표처럼 문항 행과 함께 들어가야 하는 기록을 넣는다.
+   * 던지면 거래 전체가 되돌아간다.
+   */
+  afterStore?: (
+    tx: Pick<Prisma.TransactionClient, "$queryRaw">,
+    stored: { externalId: string; problemId: string; created: boolean }[],
   ) => Promise<void>,
 ) {
   const result = await db.$transaction(
@@ -71,17 +91,25 @@ export async function storePendingAdoption(
           throw new PendingAdoptionConflict(
             "교재와 정확히 일치하는 단원을 하나로 확인할 수 없습니다.",
           );
-        return { ...item, unitId: matches[0].id };
+        return {
+          ...item,
+          unitId: matches[0].id,
+          logicalKey: logicalKeyOf(item.metadata),
+        };
       });
       await beforeInsert?.(tx, units);
       const candidates = Prisma.sql`jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS c(
         "externalId" text, "familyKey" text, "unitId" uuid, difficulty text,
         "problemType" text, "questionType" text, content text, answer text,
-        solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text)`;
+        solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text,
+        "logicalKey" text)`;
       // Also guard against a reused prompt under a different key. A hidden,
       // rejected, locked or edited row can never be silently replaced.
       // Verified reasoning variants in one family may share instructions while
       // their original diagrams carry different mathematical conditions.
+      // A published engine item whose solution was later corrected keeps its
+      // logical key and gets a new external ID: the earlier row stays as it was
+      // (printed tests still read it) and is no collision for the new one.
       const collision = Prisma.sql`(p.external_id = c."externalId"
         OR (
           p.unit_id = c."unitId" AND p.content = c.content
@@ -91,6 +119,13 @@ export async function storePendingAdoption(
             AND p.figure_source = 'engine'
             AND p.figure_svg <> c."figureSvg"
           ) IS NOT TRUE
+          AND NOT EXISTS (
+            SELECT 1 FROM public.problem_metadata earlier
+            WHERE earlier.problem_id = p.id AND c."logicalKey" IS NOT NULL
+              AND earlier.provenance = 'engine'
+              AND p.family_key = c."familyKey"
+              AND (earlier.details #>> '{generation,logicalKey}') = c."logicalKey"
+          )
         ))`;
 
       // Filter BEFORE INSERT: the D-105 code trigger takes a family sequence
@@ -163,6 +198,14 @@ export async function storePendingAdoption(
         rows.map(({ externalId, metadata }) => ({
           problemId: byId.get(externalId)!.id,
           metadata,
+        })),
+      );
+      await afterStore?.(
+        tx,
+        rows.map(({ externalId }) => ({
+          externalId,
+          problemId: byId.get(externalId)!.id,
+          created: created.has(externalId),
         })),
       );
       return {

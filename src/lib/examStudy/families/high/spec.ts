@@ -86,6 +86,11 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
    */
   figure?: { only?: string; both?: string };
   prompt: string | readonly string[];
+  /**
+   * 발문의 «+@» 자리에 음수가 들어가면 «+-6» 대신 «-6»으로 찍는다(`template`의 `signed`). 조건값(자리의 값)은
+   * 그대로이므로 양수인 문항의 글과 외부 ID는 바뀌지 않는다. 공개 판의 고침(`published.ts`)이 켠다.
+   */
+  signed?: boolean;
   /** 문항마다의 조건값. 공개한 유형에서는 얼린다. 늘릴 조건은 확장 판(`HighExpansion`)에 적는다. */
   args: readonly A[];
   /** 확장 판의 새 구조만. `args`를 비우고 이 칸으로 조건을 고른다(`more.ts`). */
@@ -258,17 +263,24 @@ const neutral = (text: string) =>
     "$~",
   );
 const literal = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-export function template(source: string) {
+/**
+ * `signed`이면 «+@» 자리에 음수가 오면 «+»를 지운다(«kA+-6B» → «kA-6B»). 읽을 때는 그 자리의 «+»를
+ * «+ 또는 뒤에 오는 -»로 읽어 자리의 값을 «-6» 그대로 돌려준다. 양수인 자리의 글은 `signed`가 없을 때와 같다.
+ */
+export function template(source: string, signed = false) {
   const parts = source.split("@");
   // 조사를 가린 뒤에도 자리의 차례는 같다.
   // 문자나 괄호 앞의 자리는 계수이므로 1이 지워져 비어 있을 수 있다.
   const bits = neutral(source).split("@");
   const coefficient = bits.map((bit, i) => i > 0 && /^[a-zA-Z(]/.test(bit));
+  const plus = (bit: string, i: number) =>
+    signed && i < bits.length - 1 && bit.endsWith("+");
   const pattern = new RegExp(
     `^${bits
       .map(
         (bit, i) =>
-          (i ? (coefficient[i] ? "([^$]*?)" : "([^$]+?)") : "") + literal(bit),
+          (i ? (coefficient[i] ? "([^$]*?)" : "([^$]+?)") : "") +
+          (plus(bit, i) ? `${literal(bit.slice(0, -1))}(?:\\+|(?=-))` : literal(bit)),
       )
       .join("")}$`,
   );
@@ -276,7 +288,16 @@ export function template(source: string) {
     if (slots.length !== parts.length - 1)
       throw Error(`발문의 자리 ${parts.length - 1}개, 값 ${slots.length}개`);
     return fitJosa(
-      parts.reduce((out, part, i) => out + String(slots[i - 1]) + part),
+      parts.reduce((out, part, i) => {
+        const value = String(slots[i - 1]);
+        return (
+          (signed && out.endsWith("+") && value.startsWith("-")
+            ? out.slice(0, -1)
+            : out) +
+          value +
+          part
+        );
+      }),
     );
   };
   return {

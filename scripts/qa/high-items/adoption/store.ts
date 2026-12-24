@@ -37,8 +37,8 @@ import {
   type Stored,
 } from "./manifest";
 
-type Read = Pick<Prisma.TransactionClient, "$queryRaw">;
-type Tx = Read & Pick<Prisma.TransactionClient, "$queryRawUnsafe">;
+export type Read = Pick<Prisma.TransactionClient, "$queryRaw">;
+export type Tx = Read & Pick<Prisma.TransactionClient, "$queryRawUnsafe">;
 export type Host = Tx & {
   $transaction<T>(
     work: (tx: Tx) => Promise<T>,
@@ -46,12 +46,12 @@ export type Host = Tx & {
   ): Promise<T>;
 };
 export class ItemConflict extends Error {}
-const stop = (why: string): never => {
+export const stop = (why: string): never => {
   throw new ItemConflict(why);
 };
-const OPTIONS = { timeout: 60_000, maxWait: 15_000 };
+export const OPTIONS = { timeout: 60_000, maxWait: 15_000 };
 
-type Row = Stored & { id: string; status: string; plain: boolean };
+export type Row = Stored & { id: string; status: string; plain: boolean };
 /** 넣기 직전에 적는 한 줄. 이 외부 ID의 행이 그때 DB에 없었다는 뜻이다. */
 export type Absent = { batch: string; externalId: string; rowDigest: string };
 export type Ledger = (rows: readonly Absent[]) => void;
@@ -69,11 +69,11 @@ export async function formatState(tx: Read, m: ItemManifest) {
   };
   return { ok: new Set(Object.values(seen)).size === 1, ...seen };
 }
-async function assertFormat(tx: Read, m: ItemManifest) {
+export async function assertFormat(tx: Read, m: ItemManifest) {
   const seen = await formatState(tx, m);
   if (!seen.ok) stop(`형식 판이 다르다: ${JSON.stringify(seen)}`);
 }
-const begin = (tx: Read) =>
+export const begin = (tx: Read) =>
   tx.$queryRaw(Prisma.sql`SELECT set_config('lock_timeout', '5s', true)`);
 
 async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
@@ -114,7 +114,7 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
 }
 
 /** 묶음의 행을 읽는다. 명부의 지문과 다르거나 모르는 상태인 행이 있으면 멈춘다. */
-async function look(tx: Tx, b: Batch, lock = true) {
+export async function look(tx: Tx, b: Batch, lock = true) {
   const rows = new Map((await read(tx, b, lock)).map((r) => [r.externalId, r]));
   const missing: string[] = [];
   for (const want of b.rows) {
@@ -130,25 +130,46 @@ async function look(tx: Tx, b: Batch, lock = true) {
   return { rows, missing };
 }
 
-type Other = { id: string; code: string | null; content: string };
+type Other = {
+  id: string;
+  code: string | null;
+  content: string;
+  externalId: string | null;
+  familyKey: string | null;
+};
+/**
+ * 앞선 명부에만 있던 행(`swap.ts`의 `retiredOf`) → 그 행의 유형 열쇠. 한 문항을 고쳐 바꾸면 해설이나 오답의
+ * 까닭만 고친 새 행은 옛 행과 발문이 같다. 같은 유형의 옛 행과 발문이 같은 것은 겹침으로 세지 않는다.
+ */
+export type Retired = ReadonlyMap<string, string>;
+const NONE: Retired = new Map();
+const excused = (o: Other, familyKey: string, retired: Retired) =>
+  o.externalId !== null && retired.get(o.externalId) === familyKey;
 /**
  * 같은 과목에서 명부 밖의 행을 모두 읽어 발문을 견준다. DB의 글자 비교는 `x^{2}`와 `x^2`를 다른
  * 문항으로 보므로 표기를 모은 열쇠를 쓴다.
  */
 const others = (tx: Read, m: ItemManifest) =>
   tx.$queryRaw<Other[]>(Prisma.sql`
-    SELECT p.id::text AS id, p.problem_code AS code, p.content
+    SELECT p.id::text AS id, p.problem_code AS code, p.content,
+      p.external_id AS "externalId", p.family_key AS "familyKey"
     FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
     WHERE u.grade = ${COURSE} AND (p.external_id IS NULL OR NOT p.external_id = ANY(
       ${m.batches.flatMap((b) => b.rows.map((r) => r.externalId))}::text[]))`);
-async function assertNoTwin(tx: Read, m: ItemManifest, b: Batch) {
-  const mine = new Map(b.rows.map((r) => [r.textDigest, r.externalId]));
-  const twin = (await others(tx, m)).find((o) =>
-    mine.has(textDigest(o.content)),
-  );
+export async function assertNoTwin(
+  tx: Read,
+  m: ItemManifest,
+  b: Pick<Batch, "rows">,
+  retired: Retired = NONE,
+) {
+  const mine = new Map(b.rows.map((r) => [r.textDigest, r]));
+  const twin = (await others(tx, m)).find((o) => {
+    const r = mine.get(textDigest(o.content));
+    return r && !excused(o, r.familyKey, retired);
+  });
   if (twin)
     stop(
-      `운영에 같은 발문이 있다: ${mine.get(textDigest(twin.content))} = ${twin.code ?? twin.id}`,
+      `운영에 같은 발문이 있다: ${mine.get(textDigest(twin.content))!.externalId} = ${twin.code ?? twin.id}`,
     );
 }
 
@@ -159,6 +180,7 @@ export async function writeBatch(
   b: Batch,
   items: readonly PendingAdoptionItem[],
   ledger: Ledger,
+  retired: Retired = NONE,
 ) {
   if (items.length !== b.rows.length) stop(`${b.key}: 문항 수가 다르다`);
   const { created, existing } = await storePendingAdoption(
@@ -167,7 +189,7 @@ export async function writeBatch(
     async (tx) => {
       await begin(tx);
       await assertFormat(tx, m);
-      await assertNoTwin(tx, m, b);
+      await assertNoTwin(tx, m, b, retired);
       const { missing } = await look(tx as Tx, b);
       const absent = new Set(missing);
       // 원장이 먼저다. 원장을 못 쓰면 거래가 끊겨 DB도 그대로다.
@@ -194,13 +216,14 @@ export async function releaseBatch(
   m: ItemManifest,
   b: Batch,
   approvalTable = ENGINE_APPROVAL_TABLE,
+  retired: Retired = NONE,
 ) {
   return host.$transaction(async (tx) => {
     await begin(tx);
     await assertFormat(tx, m);
     const { rows, missing } = await look(tx, b);
     if (missing.length) stop(`${b.key}: 아직 넣지 않은 행 ${missing.length}개`);
-    await assertNoTwin(tx, m, b);
+    await assertNoTwin(tx, m, b, retired);
     const ids = [...rows.values()].map((r) => r.id);
     // 교재가 쓰는 자격 식 그대로 센다. 승인 표로 바꾼 뒤에는 표에 넣고 지문까지 공개한 묶음만 지나간다.
     const { sql } = approvalTable
@@ -282,6 +305,7 @@ export async function inspect(
   m: ItemManifest,
   batches: readonly Batch[],
   contents: ReadonlyMap<string, string>,
+  retired: Retired = NONE,
 ) {
   const conflicts: string[] = [];
   const total = { missing: 0, pending: 0, approved: 0 };
@@ -296,17 +320,19 @@ export async function inspect(
       conflicts.push(`${b.key}: ${e.message}`);
     }
   const outside = await others(tx, m);
-  const texts = new Map(outside.map((o) => [textDigest(o.content), o]));
-  const shapes = new Map(outside.map((o) => [renamed(o.content), o]));
+  const texts = Map.groupBy(outside, (o) => textDigest(o.content));
+  const shapes = Map.groupBy(outside, (o) => renamed(o.content));
   /** 수와 문자만 바꾼 것은 멈추지 않고 알린다. 사람이 두 문항을 나란히 읽는다. */
   const sameShape: string[] = [];
   for (const b of batches)
     for (const r of b.rows) {
-      const twin = texts.get(r.textDigest);
+      const real = (list: Other[] | undefined) =>
+        list?.find((o) => !excused(o, r.familyKey, retired));
+      const twin = real(texts.get(r.textDigest));
       if (twin)
         conflicts.push(`같은 발문: ${r.externalId} = ${twin.code ?? twin.id}`);
       const content = contents.get(r.externalId);
-      const near = content && shapes.get(renamed(content));
+      const near = content && real(shapes.get(renamed(content)));
       if (near) sameShape.push(`${r.externalId} ~ ${near.code ?? near.id}`);
     }
   return {
