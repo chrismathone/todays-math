@@ -58,6 +58,11 @@ export interface DailyStudent {
   /** YYYY-MM-DD — 마지막 eywa 보고서 날짜(D-64). null 이면 보고서가 없는 학생. */
   lastReportDate: string | null;
   lastReportText: string | null;
+  /**
+   * 에이와 교시로 본 «오늘 이 학생의 수업일이다»(`lessonDay.ts`) — 자동 출제만 채운다. 참이면 그날 보고서가
+   * 없어도 수업한 학생으로 세고, 범위는 지금까지의 현재 진도(직전 수업 보고서)로 잡는다.
+   */
+  scheduledToday?: boolean;
   /** 담당(D-132) — 라우트가 관리자에게만 채운다. 없으면 응답 줄에도 키가 없다. */
   classOwner?: ClassOwner;
 }
@@ -230,7 +235,8 @@ export function planDailyReview(args: {
 
     const reportToday = st.lastReportDate === day;
     const lessonToday = planned?.lessonToday ?? false;
-    if (!reportToday && !lessonToday) continue;
+    const scheduledToday = st.scheduledToday === true;
+    if (!reportToday && !lessonToday && !scheduledToday) continue;
 
     attended += 1;
     attendedClassIds.add(st.classId);
@@ -257,6 +263,24 @@ export function planDailyReview(args: {
       examOrUnread.push({ ...entry, lines });
       continue;
     }
+    // 에이와 수업일 — 직전 보고서가 진도 줄 없이 왔으면(시험기간·미분류) 그 앞 진도로 내지 않는다(D-64 와 같은 결).
+    if (
+      scheduledToday &&
+      !reportToday &&
+      st.lastReportDate !== null &&
+      (current === null || current.recordedAt < st.lastReportDate)
+    ) {
+      const lines = [
+        ...new Set(
+          (st.lastReportText ?? "")
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean),
+        ),
+      ];
+      examOrUnread.push({ ...entry, lines });
+      continue;
+    }
 
     // 밀림 — 셈은 `resolveDailyPlan` 한 곳(계획이 그 차시를 나가라던 날 − 실제로 나간 날). 음수가 밀림.
     if (planned && planned.driftDays < 0)
@@ -264,9 +288,8 @@ export function planDailyReview(args: {
 
     // 범위의 끝 — 계획이 수업일이라 말하면 계획이 낸 차시(그 안에 «실제가 이긴다»가 이미
     // 들어 있다), 아니면 지금까지의 현재 진도.
-    const endUnitId = lessonToday
-      ? planned!.endUnitId
-      : (current?.unitId ?? null);
+    const endUnitId =
+      lessonToday && planned ? planned.endUnitId : (current?.unitId ?? null);
     if (!endUnitId) {
       noRange.push(entry);
       continue;

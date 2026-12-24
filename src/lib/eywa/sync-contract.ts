@@ -49,7 +49,7 @@ export const classSchema = z.object({
   id: uuidSchema, name: text, subject: text, grade: text.nullable(), active: z.boolean(),
   closedAt: timestampSchema.nullable(), teacherId: uuidSchema.nullable(), permissionRevision: revisionSchema,
   // 에이와 s2_0268 전의 스냅샷에는 없다 — 없으면 «모른다»(빈 배열 = 교시가 없다와 다르다).
-  schedules: z.array(classScheduleSchema).max(200).optional(),
+  schedules: z.array(classScheduleSchema).optional(),
 });
 export const membershipSchema = z.object({
   id: z.string().min(1).max(300), classId: uuidSchema, userId: uuidSchema,

@@ -399,6 +399,36 @@ describe("verified manifest relation application", () => {
     expect(progressRead).toHaveBeenCalledTimes(1 + rows.classes.length);
   });
 
+  it("stores class schedules (eywa s2_0268), writes nothing on the same schedules again and keeps them when a source omits the field", async () => {
+    const slot = {
+      id: "51000000-0000-4000-8000-000000000001",
+      dayOfWeek: "wed" as const,
+      startTime: "17:00",
+      endTime: "18:30",
+      validFrom: "2026-12-01",
+      validTo: null,
+      teacherId: otherTeacher,
+    };
+    rows.classes[0] = { ...rows.classes[0]!, schedules: [slot] };
+    await apply();
+    const stored = () =>
+      fixture.tables.class.find((row) => row.eywaClassId === classA)!
+        .eywaSchedules;
+    expect(stored()).toEqual([slot]);
+
+    rows = structuredClone(rows);
+    const update = vi.spyOn(fixture.tx.class, "upsert");
+    await apply();
+    expect(update).not.toHaveBeenCalled();
+
+    // 옛 에이와(칸 없음) 스냅샷은 받아 둔 교시를 지우지 않는다.
+    const older = { ...rows.classes[0]! };
+    delete older.schedules;
+    rows.classes[0] = older;
+    await apply();
+    expect(stored()).toEqual([slot]);
+  });
+
   it("applies only changed source-owned roster fields with exact date, bigint and array values", async () => {
     rows.enrollments[0].attendanceDays = ["월", "수"];
     await apply();
@@ -906,15 +936,15 @@ describe("verified manifest relation application", () => {
   it("does not import a new class without a linked teacher and records no conflict (원장님 2026-10-18)", async () => {
     rows.classes[1].teacherId = null;
     const unlinked = await apply();
-    expect(
-      fixture.tables.class.some((row) => row.eywaClassId === classB),
-    ).toBe(false);
+    expect(fixture.tables.class.some((row) => row.eywaClassId === classB)).toBe(
+      false,
+    );
     expect(unlinked.conflicts).toEqual([]);
     rows.classes[1].teacherId = id(77);
     await apply();
-    expect(
-      fixture.tables.class.some((row) => row.eywaClassId === classB),
-    ).toBe(false);
+    expect(fixture.tables.class.some((row) => row.eywaClassId === classB)).toBe(
+      false,
+    );
     rows.classes[1].teacherId = otherTeacher;
     await apply();
     expect(

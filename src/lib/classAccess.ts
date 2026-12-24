@@ -336,11 +336,12 @@ export async function loadOperationalRoster(
                 class: e.class,
                 eywaLastReportDate: e.eywaLastReportDate,
                 eywaLastReportText: e.eywaLastReportText,
+                attendanceDays: e.attendanceDays,
               },
             ]),
           ).values(),
         ]
-      : [student],
+      : [{ ...student, attendanceDays: [] as string[] }],
   );
 }
 
