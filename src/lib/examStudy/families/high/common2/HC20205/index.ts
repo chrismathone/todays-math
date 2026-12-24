@@ -11,6 +11,7 @@ import { complementCapEmptyInterval } from "./complement-cap-empty-interval";
 import { complementIntervalSubset } from "./complement-interval-subset";
 import { complementLettersCases } from "./complement-letters-cases";
 import { complementPairRuleCount } from "./complement-pair-rule-count";
+import { complementUnionCases } from "./complement-union-cases";
 import { complementDifferenceExplain } from "./complement-difference-explain";
 import { complementGivenLetter } from "./complement-given-letter";
 import { complementIntervalCount } from "./complement-interval-count";
@@ -35,5 +36,5 @@ import { vennShadeTwo } from "./venn-shade-two";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20205",
-  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter, complementGivenLetter, differenceEmptyLetters, differenceEqualsAInterval, fixedExcludedCountExplain, insideDifferenceCount, recoverFromRegions, complementCapEmptyInterval, differenceLettersCases, complementByPairing, vennShadeThree, differenceFixedSize, complementLettersCases, clippedComplementSize, outsideBSize, equivalentConditions, complementIntervalSubset, differenceTwoConditions, complementPairRuleCount, pairsDifferenceCount],
+  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter, complementGivenLetter, differenceEmptyLetters, differenceEqualsAInterval, fixedExcludedCountExplain, insideDifferenceCount, recoverFromRegions, complementCapEmptyInterval, differenceLettersCases, complementByPairing, vennShadeThree, differenceFixedSize, complementLettersCases, clippedComplementSize, outsideBSize, equivalentConditions, complementIntervalSubset, differenceTwoConditions, complementPairRuleCount, pairsDifferenceCount, complementUnionCases],
 };
