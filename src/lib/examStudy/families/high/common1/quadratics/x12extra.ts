@@ -1934,17 +1934,22 @@ const twoRangeConditions = spec({
     const t = twin(a0, b0, l1, h1, l2, h2);
     const { m1, m2 } = t;
     const c = twoRanges(t);
-    const keep = (ok: boolean, when: string) =>
-      ok ? `$${when}$를 만족한다` : `$${when}$를 만족하지 않으므로 버린다`;
+    // 별책 풀이 높이(228.6mm): 채점 줄 하나가 별책에 세 번 찍힌다. 경우마다 그 경우의 두 최솟값(점수를 주는 까닭)과
+    // 구한 값을 남기거나 버리는 결론만 한 문장으로 쓰고, «연립하면 · 이 값은 · 이때»로 늘어놓던 셈은 이어 쓴 등식과
+    // «~에서»로 줄였다. 끝값의 식은 처음 쓰는 경우에만 풀어 쓴다(검산은 기준 1에서 f(l₁) · f(l₂), 기준 2에서 f(h₁),
+    // 기준 3에서 f(h₂)의 식을 읽는다). 다른 풀이의 까닭(최솟값의 꼴)은 배점 없는 첫 풀이 줄에 한 번만 둔다.
+    const end = (x: number, m: number, open: boolean) =>
+      `$f(${x})=${open ? `${fAt(x)}=` : ""}${m}$`;
     const linear = (
       no: string,
       when: string,
       x: number,
       y: number,
       s: { a: number; text: string; ok: boolean },
+      open: [boolean, boolean],
     ) => {
       const b = m1 - (x * x - 2 * s.a * x);
-      return `(${no}) $${when}$이면 (가)의 최솟값은 $f(${x})=${fAt(x)}$, (나)의 최솟값은 $f(${y})=${fAt(y)}$이다. $${fAt(x)}=${m1}$, $${fAt(y)}=${m2}$를 연립하면 $a=${s.text}$이고, 이 값은 ${keep(s.ok, when)}${s.ok ? `. 이때 $b=${b}$이다` : ""}.`;
+      return `(${no}) $${when}$이면 두 최솟값 ${end(x, m1, open[0])}, ${end(y, m2, open[1])}에서 $a=${s.text}$는 조건에 ${s.ok ? `맞고 $b=${b}$이다` : "맞지 않는다"}.`;
     };
     const square = (
       no: string,
@@ -1955,15 +1960,15 @@ const twoRangeConditions = spec({
       list: number[],
       ok: number[],
     ) => {
-      const mv = vertexOf === "가" ? m1 : m2;
-      const head = `(${no}) $${when}$이면 (${vertexOf})의 최솟값은 $f(a)=b-a^2$, (${vertexOf === "가" ? "나" : "가"})의 최솟값은 $f(${x})=${fAt(x)}$이다. $b=a^2${sgn(mv)}$를 넣으면 $(a${sgn(-x)})^2=${D}$이므로`;
-      if (!list.length) return `${head} 이를 만족하는 실수 $a$는 없다.`;
+      const [mv, mo] = vertexOf === "가" ? [m1, m2] : [m2, m1];
+      const head = `(${no}) $${when}$이면 (${vertexOf})의 최솟값 $b-a^2=${mv}$와 $f(${x})=${mo}$에서 $(a${sgn(-x)})^2=${D}$`;
+      if (!list.length) return `${head}이므로 실수 $a$가 없다.`;
       const vals = list.map((v) => `$a=${v}$`).join(" 또는 ");
       return ok.length
-        ? `${head} ${vals}이고, 이 가운데 $${when}$를 만족하는 것은 $a=${ok[0]}$이다. 이때 $b=${ok[0] * ok[0] + mv}$이다.`
-        : `${head} ${vals}이고, ${list.length > 1 ? "두 값은 모두" : "이 값은"} ${keep(false, when)}.`;
+        ? `${head}이고, 조건에 맞는 $a=${ok[0]}$에서 $b=${ok[0] * ok[0] + mv}$이다.`
+        : `${head}이고, ${vals}${list.length > 1 ? "는 모두" : "는"} 조건에 맞지 않는다.`;
     };
-    const iText = linear("i", `a\\le ${l1}`, l1, l2, c.I);
+    const iText = linear("i", `a\\le ${l1}`, l1, l2, c.I, [true, true]);
     const iiText = square(
       "ii",
       `${l1}<a<${h1}`,
@@ -1973,7 +1978,10 @@ const twoRangeConditions = spec({
       c.II.list,
       c.II.ok,
     );
-    const iiiText = linear("iii", `${h1}\\le a\\le ${l2}`, h1, l2, c.III);
+    const iiiText = linear("iii", `${h1}\\le a\\le ${l2}`, h1, l2, c.III, [
+      true,
+      false,
+    ]);
     const ivText = square(
       "iv",
       `${l2}<a<${h2}`,
@@ -1983,7 +1991,7 @@ const twoRangeConditions = spec({
       c.IV.list,
       c.IV.ok,
     );
-    const vText = linear("v", `a\\ge ${h2}`, h1, h2, c.V);
+    const vText = linear("v", `a\\ge ${h2}`, h1, h2, c.V, [false, true]);
     const where = c.II.ok.length
       ? 0
       : c.IV.ok.length
@@ -1996,27 +2004,24 @@ const twoRangeConditions = spec({
     const truthLinear = c.I.ok || c.III.ok || c.V.ok;
     const wrongRow = (has: boolean): [string, string] =>
       has
-        ? truthLinear
-          ? [
-              "경우의 두 최솟값의 식은 바르게 세웠으나 연립하여 $a$, $b$를 구하지 않았다.",
-              "축이 범위 밖에 있는데도 꼭짓점의 함숫값 $b-a^2$을 그 범위의 최솟값으로 놓았다.",
-            ]
-          : [
-              "경우의 두 최솟값의 식은 바르게 세웠으나 $a$, $b$를 구하지 않았다.",
-              "제곱한 식에서 구한 두 값을 모두 답으로 남겼다.",
-            ]
+        ? [
+            "두 최솟값의 식은 맞으나 $a$, $b$를 구하지 않았다.",
+            truthLinear
+              ? "축이 범위 밖인데도 꼭짓점의 함숫값 $b-a^2$을 그 범위의 최솟값으로 놓았다."
+              : "제곱한 식에서 구한 두 값을 모두 답으로 남겼다.",
+          ]
         : [
-            "경우의 두 최솟값의 식은 바르게 세웠으나 연립하여 $a$의 값을 구하지 않았다.",
-            "구한 값이 그 경우의 조건에 맞는지 확인하지 않고 답에 넣었다.",
+            "두 최솟값의 식은 맞으나 $a$의 값을 구하지 않았다.",
+            "구한 값이 그 경우의 조건에 맞는지 보지 않고 답에 넣었다.",
           ];
     const rowOf = (i: number, text: string): Marked => {
       const [partial, error] = wrongRow(where === i);
       // HC10212 검토: 최솟값은 (꼭짓점의 함숫값)+(축에서 범위까지의 거리)²이므로 두 최솟값의 크기를 견주면 축이 어느
-      // 범위에 더 가까운지 정해진다. 이 짧은 풀이도 만점으로 인정한다.
+      // 범위에 더 가까운지 정해진다. 이 짧은 풀이도 만점으로 인정한다(그 까닭은 첫 풀이 줄에 있다).
       return [
         text,
         partial,
-        "(가)의 최솟값을 먼저 $a$의 식으로 나타낸 뒤 (나)의 조건과 견주어도 된다. 최솟값이 꼭짓점의 함숫값에 축에서 범위까지의 거리의 제곱을 더한 값임을 써서 두 최솟값의 크기로 축이 어느 범위에 더 가까운지 먼저 정하고, 남는 경우만 풀어도 된다.",
+        "(가)의 최솟값을 $a$의 식으로 나타내 (나)와 견주거나, 두 최솟값의 크기로 경우를 줄여 풀어도 된다.",
         error,
       ];
     };
@@ -2030,7 +2035,7 @@ const twoRangeConditions = spec({
       slots: [l1, h1, m1, l2, h2, m2],
       answer,
       steps: [
-        `$f(x)=(x-a)^2-a^2+b$이므로 그래프는 아래로 볼록하고 축은 $x=a$이다. 축이 두 범위에 대하여 어디에 있는지로 다섯 경우를 나눈다.`,
+        `$f(x)=(x-a)^2-a^2+b$이므로 그래프는 아래로 볼록하고 축은 $x=a$이며, 범위에서의 최솟값은 꼭짓점의 함숫값 $b-a^2$에 축에서 범위까지의 거리의 제곱을 더한 값이다. 축이 두 범위에 대하여 어디에 있는지로 다섯 경우를 나눈다.`,
         rowOf(0, `${iText} ${iiText}`),
         rowOf(1, iiiText),
         rowOf(2, `${ivText} ${vText}`),
