@@ -256,7 +256,8 @@ const realRootProduct = spec({
     const [A, B] = [`x${minusText(a)}`, form ? `${b}-x` : `x${minusText(b)}`];
     const inside = b - a - 1;
     const v = form ? b - a + 1 : 2 * N + 1 - inside;
-    const rule = `두 실수 $p$, $q$가 모두 $0$ 이상이면 $\\sqrt{p}\\sqrt{q}=\\sqrt{pq}$, 모두 음수이면 $\\sqrt{p}\\sqrt{q}=-\\sqrt{pq}$이므로 값이 실수이다. 한 수만 음수이고 다른 수가 양수이면 음수의 제곱근만 $i$를 품으므로 값은 $0$이 아닌 순허수이다.`;
+    // 재검토 69 · 71: 한 수가 0이고 다른 수가 음수인 경우가 어디에도 들지 않았다.
+    const rule = `두 실수 $p$, $q$가 모두 $0$ 이상이면 $\\sqrt{p}\\sqrt{q}=\\sqrt{pq}$, 모두 음수이면 $\\sqrt{p}\\sqrt{q}=-\\sqrt{pq}$이므로 값이 실수이다. 한 수가 $0$이면 그 제곱근이 $0$이라 곱이 $0$이므로 실수이다. 한 수만 음수이고 다른 수가 양수이면 음수의 제곱근만 $i$를 품으므로 값은 $0$이 아닌 순허수이다.`;
     return {
       branch: form ? "두 식의 x의 계수가 반대" : "두 식의 x의 계수가 같음",
       form,
@@ -334,6 +335,14 @@ const wrongStep = spec({
       const g = gcdOf(a, b);
       return form ? [1, a / -b].join(",") : [0, a / g, b / g].join(",");
     },
+    // 재검토 27 · 29: «두 방법으로 곱하기»(two-ways-of-multiplying-roots)의 늘린 문항과 같은 두 수의 곱이면 한쪽의
+    // 과정과 답이 다른 쪽을 다 준다. 이 차시는 차시 전체의 «같은 수» 열쇠를 쓰지 않으므로 그 두 음수의 짝을 여기서
+    // 뺀다(`highExpansionHC10205.test.ts`가 두 유형이 같은 짝을 쓰지 않는지 본다).
+    // 근호 안을 같은 수배 한 짝(비가 같은 짝)도 같은 계산이므로 비로 견준다.
+    test: (form, a, b) =>
+      !form &&
+      ["1,16", "4,9"].includes(`${-a / gcdOf(a, b)},${-b / gcdOf(a, b)}`) &&
+      "두 방법으로 곱하기와 같은 두 수",
     count: 4,
   },
   make(form: number, a: number, b: number) {

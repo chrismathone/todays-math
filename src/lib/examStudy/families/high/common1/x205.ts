@@ -117,9 +117,10 @@ const conj = (a: number, b: number, k: number, e: number) => {
           (A1 - c) ** 2,
           "한 수만 음수인 곱에도 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$를 썼다.",
         ],
+        // 재검토 42 · 43 · 45 ⑤: 앞의 곱에도 그렇게 하면 다른 값이 된다. 어느 근호인지 적는다.
         [
           (A1 + k * t * t) ** 2,
-          "근호 안의 제곱인 인수를 꺼낼 때 그 제곱근 대신 제곱인 수를 그대로 꺼냈다.",
+          `$\\sqrt{${e}}$에서 근호 안의 제곱인 인수 $${t * t}$를 꺼낼 때 그 제곱근 $${t}$ 대신 $${t * t}$를 그대로 꺼냈다.`,
         ],
       ] as Wrong[],
     };
@@ -140,7 +141,7 @@ const conj = (a: number, b: number, k: number, e: number) => {
       ],
       [
         r * r + k * k * t ** 4 * m,
-        "근호 안의 제곱인 인수를 꺼낼 때 그 제곱근 대신 제곱인 수를 그대로 꺼냈다.",
+        `$\\sqrt{${e}}$에서 근호 안의 제곱인 인수 $${t * t}$를 꺼낼 때 그 제곱근 $${t}$ 대신 $${t * t}$를 그대로 꺼냈다.`,
       ],
     ] as Wrong[],
   };
@@ -180,9 +181,11 @@ const signSums = (form: number, v: number) => {
   const values = factorPairs(N).map(([a, b]) => (form ? 1 : -1) * (a + b));
   const t = values.reduce((p, q) => p + q, 0);
   const [v0, last] = [values[0], values[values.length - 1]];
+  // 재검토 77~81: «쌍 가운데 하나»로는 값이 하나로 정해지지 않는다. 뺀 쌍을 적는다.
+  const near = factorPairs(N)[values.length - 1];
   const [flip, drop, one, twice, only]: Wrong[] = [
     [-t, "두 수의 부호를 반대로 정했다."],
-    [t - last, "약수의 쌍 가운데 하나를 빠뜨렸다."],
+    [t - last, `약수의 쌍 가운데 $${near[0]}$과 $${near[1]}$의 쌍을 빠뜨렸다.`],
     [t - v0, "1이 들어 있는 약수의 쌍을 빠뜨렸다."],
     [2 * t, "순서를 바꾼 쌍의 값을 두 번 더했다."],
     [v0, `$1$과 $${N}$의 쌍만 생각했다.`],
@@ -242,7 +245,8 @@ export const x205: HighExpansion = {
           [surd(by(-1, r)), "$\\sqrt{-a}$를 $-\\sqrt{a}$로 보았다."],
           [
             surd([A[0] * A[0] + c * B[0] * B[0], m], true),
-            "근호 안의 제곱인 인수를 꺼낼 때 그 제곱근 대신 제곱인 수를 그대로 꺼냈다.",
+            // 재검토 «가»: 어느 근호인지 정해지게 적는다(여기서는 두 근호 모두).
+            "두 근호 모두에서 근호 안의 제곱인 인수를 꺼낼 때 그 제곱근 대신 제곱인 수를 그대로 꺼냈다.",
           ],
         ];
         return { ...item, wrong: distinct(surd(r, true), list) };
@@ -402,7 +406,8 @@ export const x205: HighExpansion = {
             [
               `${second[0]} ${why}`,
               `뒤의 식의 값은 바르게 구했으나 두 값이 ${both ? "다른" : "같은"} 까닭을 $i$가 곱해지는 횟수로 설명하지 못했다.`,
-              second[2],
+              // 재검토 28~32: 기준 1이 허용한 «성질로 바로 구한» 답은 그 성질을 까닭으로 들어도 이 기준의 점수를 받는다.
+              `${second[2]} ${both ? "«두 수가 모두 음수이면 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$»" : "«한 수만 음수이면 $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$»"}라는 성질을 까닭으로 들어 두 값이 ${both ? "다름" : "같음"}을 밝혀도 이 기준의 점수를 준다.`,
               both
                 ? second[3]
                 : `근호 안의 곱의 부호를 빠뜨려 $\\sqrt{${Math.abs(a * b)}}=${size}$로 썼다.`,
@@ -535,8 +540,9 @@ export const x205: HighExpansion = {
         return [0, A[0] / g, c / g, m].join(",");
       },
       // 공개 판의 «잘못 계산했다»와 이웃한 값 대신 실제로 잘못 풀어 본 값으로 오답을 짓는다.
+      // 재검토 44: 양의 순허수를 곱할 때의 괄호는 필요 없다(«-4i×(4i)» → «-4i×4i»).
       patch: (item: HighCase, a: number, b: number, k: number, e: number) => ({
-        ...item,
+        ...retext(item, /\\times \((\d*i)\)/g, "\\times $1"),
         wrong: conj(a, b, k, e).list,
       }),
       count: 5,
@@ -654,14 +660,22 @@ export const x205: HighExpansion = {
               ([a, s, t]) => [a, s * Math.abs(a) * t * t] as [number, number],
             ),
           "radicand-from-product",
+          // 재검토 53은 공개-48과 겹친 한 문항만 바꾼다. 나머지 둘은 그대로 남게 앞에 둔다.
+        ).sort(
+          (u, v) =>
+            Number(["6,-150", "-6,150"].includes(v.join(","))) -
+            Number(["6,-150", "-6,150"].includes(u.join(","))),
         ),
       // 검토 39: a와 x의 부호와 x/a의 제곱근 t가 같으면 a만 다른 같은 계산이다.
-      twin: (a, x) =>
+      // 재검토 53(공개-48): 앞의 근호 √a가 같으면 우변만 다른 같은 문항이다.
+      twin: (a, x) => [
         [
           Math.sign(a),
           Math.sign(x),
           Math.round(Math.sqrt(Math.abs(x / a))),
         ].join(","),
+        `a:${a}`,
+      ],
       // 검토 36 · 37 · 39: x가 양수라는 판단에서 x=0인 경우가 빠졌다.
       patch: (item: HighCase) =>
         retext(
@@ -795,7 +809,12 @@ export const x205: HighExpansion = {
           "constant-from-root-condition",
         ),
       // 두 일차식을 함께 옮긴 조건은 같은 판단이고 값만 같다. 값(두 상수항의 차)이 같으면 같은 문항으로 본다.
-      twin: (form, a, b) => [form, form ? a - b : b - a].join(","),
+      // 재검토 65 · 66(공개-77 · 78): 두 일차식 가운데 하나가 같고 다른 하나의 상수만 다르면 같은 문항이다.
+      twin: (form, a, b) => [
+        [form, form ? a - b : b - a].join(","),
+        `${form},a:${a}`,
+        `${form},b:${b}`,
+      ],
       count: 5,
     }),
     "real-unknowns-with-root-values": more<
@@ -842,7 +861,7 @@ export const x205: HighExpansion = {
         const [d, e] = [args[3], args[4]];
         const flip = d > 0 && e < 0;
         const fixed = noInv(item, flip);
-        return flip
+        const done = flip
           ? fixed
           : remark(
               fixed,
@@ -852,6 +871,39 @@ export const x205: HighExpansion = {
                 ? "분자와 분모가 모두 음수인데 곱처럼 부호를 바꾸었다."
                 : "분모가 양수인데도 부호를 바꾸었다.",
             );
+        // 재검토 72~76: 기준 2의 부분 점수는 분모가 양수이면 «분자를»이고 무엇이 빠졌는지를 적는다. 대안에서 곱하는 것은
+        // 분모의 제곱근이 아니라 분모와 같은 수다.
+        let out = remark(
+          done,
+          2,
+          1,
+          e > 0
+            ? "분자를 허수단위로 바르게 나타냈으나 몫의 값을 구하지 못했다."
+            : "분자와 분모를 허수단위로 바르게 나타냈으나 몫의 값을 구하지 못했다.",
+        );
+        out = remark(
+          out,
+          2,
+          2,
+          "분모와 분자에 분모와 같은 수를 곱하여 정리해도 된다.",
+        );
+        // 재검토 72~76: 실수부분과 허수부분을 견주어 두 식을 세우는 단계가 기준에 없었다(HC10204 결정 3과 같은 흠).
+        // 배점 합을 지키려고 그 단계를 기준 3에 붙이고, 두 식까지 세운 답안에 부분 점수를 준다.
+        const [s0, m1, m2, s3, m3, last] = out.steps as [
+          string,
+          HighCase["steps"][number],
+          HighCase["steps"][number],
+          string,
+          readonly [string, string, string, string],
+          string,
+        ];
+        const solve = [
+          `${s3} ${m3[0]}`,
+          "실수부분과 허수부분을 견주어 두 식을 바르게 세웠으나 연립방정식을 끝까지 풀지 못했다.",
+          m3[2],
+          m3[3],
+        ] as const;
+        return { ...out, steps: [s0, m1, m2, solve, last] };
       },
       count: 5,
     }),
@@ -965,7 +1017,8 @@ export const x205: HighExpansion = {
         const { t, list } = signSums(form, v);
         return new Set([t, ...list.map(([w]) => w)]).size < 5 && "오답이 겹침";
       },
-      twin: (form, v) => [form, v].join(","),
+      // 재검토 79 · 80: 곱의 절댓값이 같으면 약수의 쌍이 모두 같고 답의 부호만 다르다.
+      twin: (form, v) => [[form, v].join(","), `abs:${Math.abs(v)}`],
       // 공개 판은 정답 자리를 이웃한 값으로 맞추었다. 늘린 판은 실제로 잘못 풀어 본 값만 쓴다.
       patch: (item: HighCase, form: number, v: number) => ({
         ...item,
@@ -1001,13 +1054,60 @@ export const x205: HighExpansion = {
           "prove-sign-rule-then-use",
         ),
       // 근호 안의 수를 같은 수배 하면 같은 계산이다. 곱은 두 수의 비로, 몫은 두 분수의 값으로 짓는다.
+      // 재검토 94 · 96(공개-113): 근호 안의 수 하나만 다른 것도 같은 문항이다. 근호 안의 수마다 열쇠를 둔다.
       twin: (form, vs) => {
         if (form) {
           const d = Math.abs(vs[2]);
-          return [1, vs[0] / d, -vs[1] / d].join(",");
+          return [
+            [1, vs[0] / d, -vs[1] / d].join(","),
+            `1,${d},a:${vs[0]}`,
+            `1,${d},b:${vs[1]}`,
+          ];
         }
         const g = gcd(vs[0], vs[1]);
-        return [0, vs[0] / g, vs[1] / g].join(",");
+        return [
+          [0, vs[0] / g, vs[1] / g].join(","),
+          `0,r:${vs[0]}`,
+          `0,r:${vs[1]}`,
+        ];
+      },
+      // 재검토 93~97(막는 흠): 발문이 요구한 증명을 보는 기준이 없어, 증명을 쓰지 않아도 만점이었다. 배점 합을 지키려고
+      // 증명과 «증명한 성질을 처음 쓰는 값»을 기준 1로 묶고, 남은 계산을 기준 2로 둔다. 발문이 «이를 이용하여»이므로
+      // 성질을 쓰지 않는 계산(직접 곱하기 · 먼저 더하기 · 분자를 먼저 정리하기)은 기준 2에서만 받고 기준 1은 증명까지만
+      // 받는다(재검토 4).
+      patch: (item: HighCase, form: number) => {
+        const [s0, s1, s2, m1, m2] = item.steps as [
+          string,
+          string,
+          string,
+          readonly [string, string, string, string],
+          readonly [string, string, string, string],
+        ];
+        const use = m1[0]
+          .replace("앞의 분수는 증명한 성질에서 ", "이 성질을 쓰면 ")
+          .replace("증명한 성질에서 ", "이 성질을 쓰면 ");
+        // 풀이는 다섯 줄 이상이어야 하므로, 증명의 둘째 줄을 «과정»과 «결론»으로 나누어 결론을 기준 1에 둔다.
+        const cut = s1.indexOf("이다. ") + "이다.".length;
+        const [mid, end] = [s1.slice(0, cut), s1.slice(cut + 1)];
+        const proof: readonly [string, string, string, string] = [
+          `${end} ${use}`,
+          form
+            ? "좌변과 우변을 각각 $i$를 써서 나타내어 성질을 증명하는 일과 그 성질로 앞의 분수의 값을 구하는 일 가운데 하나만 바르게 했다."
+            : "$a=-m$, $b=-n$으로 놓아 곱이 $-\\sqrt{mn}$이고 $mn=ab$임을 보이는 증명과 그 성질로 두 제곱근의 곱을 구하는 일 가운데 하나만 바르게 했다.",
+          form
+            ? "$\\dfrac{\\sqrt{a}}{\\sqrt{b}}$와 $-\\sqrt{\\dfrac{a}{b}}$를 각각 $\\sqrt{a}$, $\\sqrt{n}$과 $i$로 나타내어 두 식이 같음을 보여도 된다."
+            : "$\\sqrt{a}\\sqrt{b}$와 $-\\sqrt{ab}$를 각각 $\\sqrt{m}$, $\\sqrt{n}$과 $i$로 나타내어 두 식이 같음을 보여도 된다.",
+          m1[3],
+        ];
+        const rest: readonly [string, string, string, string] = [
+          m2[0],
+          m2[1],
+          form
+            ? "분자를 하나의 복소수로 정리한 뒤 분모의 $i$를 써서 나누어 값을 구해도 이 기준의 점수를 준다. 이때는 증명한 성질을 쓰지 않았으므로 증명을 보는 기준에서는 증명한 만큼만 점수를 준다."
+            : "두 제곱근을 먼저 더하여 하나의 순허수로 고친 뒤 제곱하여 값을 구해도 이 기준의 점수를 준다. 이때는 증명한 성질을 쓰지 않았으므로 증명을 보는 기준에서는 증명한 만큼만 점수를 준다.",
+          m2[3],
+        ];
+        return { ...item, steps: [s0, mid, proof, s2, rest] };
       },
       count: 5,
     }),
@@ -1039,8 +1139,34 @@ export const x205: HighExpansion = {
           "real-or-imaginary-with-roots",
         ),
       // 실수가 되는 x와 순허수가 되는 x가 같으면 같은 일차방정식 둘을 푸는 셈이다.
-      twin: (p, q, m, c, e) =>
+      // 재검토 98 · 102 · 공개-116: 식 전체의 부호(c와 e를 함께 바꿈), 둘째 인수의 허수부분의 부호, 근호 안의 m만 다른
+      // 것은 같은 문항이다. c=rm으로 놓으면 m은 한쪽 답의 배수만 바꾸므로 (p, q, |c|/m)으로도 짓는다.
+      twin: (p, q, m, c, e) => [
         [e, (-p * c) / (e * q), (e * p * q * m) / c].join(","),
+        `pqr:${p},${q},${Math.abs(c) / m}`,
+      ],
+      // 재검토 98~102: 기준 3의 흔한 오류 «허수부분이 0이 아님을 확인하지 않았다»대로 해도 정답이 나왔다. 확인을 빠뜨린
+      // 것은 부분 점수로 옮기고, 오류는 답이 달라지는 것으로 바꾼다. 켤레와의 합이 0인 조건은 z=0일 때도 성립한다.
+      patch: (item: HighCase) => {
+        let out = remark(
+          item,
+          3,
+          1,
+          "실수부분이 $0$이 되는 $x$의 값은 구했으나 그때 허수부분이 $0$이 아님을 확인하지 않았다.",
+        );
+        out = remark(
+          out,
+          3,
+          2,
+          "$z$와 켤레복소수의 합이 $0$이고 $z$가 $0$이 아니라는 조건을 써도 된다.",
+        );
+        return remark(
+          out,
+          3,
+          3,
+          "순허수가 되는 조건을 허수부분이 $0$인 것으로 바꾸어 썼다.",
+        );
+      },
       count: 5,
     }),
 
@@ -1091,12 +1217,76 @@ export const x205: HighExpansion = {
           "roots-from-sum-and-product",
         ),
       // x, y를 같은 수배 하면 s와 k가 함께 그 수배가 된다. 두 수를 s와 k의 최대공약수로 나누어 짓는다.
+      // 재검토 117 · 120 · 공개-146: 곱(xy=9)과 묻는 식이 같고 합만 다른 것은 같은 문항이다. 곱마다 하나만 둔다.
       twin: (form, s, p) => {
         const k = Math.round(Math.sqrt(p));
         const g = gcd(s, k);
-        return [form, s / g, k / g].join(",");
+        return [[form, s / g, k / g].join(","), `${form},p:${p}`];
       },
-      count: 5,
+      // 재검토 117~121: 두 수가 모두 음수임을 정하는 까닭(곱이 양수 · 합이 음수)을 기준 1에, 제곱근의 합에서 i의 계수가
+      // 양수인 것을 고르는 까닭을 기준 2에 넣는다. 비의 합에서 허용한 «√(y/x), √(x/y)로 고치는» 풀이는 기준 1에서도
+      // 받고, 기준 2에서는 값이 양수임을 밝혀야 한다.
+      patch: (item: HighCase, form: number) => {
+        const st = [...item.steps];
+        const [s0, m1] = st as [
+          string,
+          readonly [string, string, string, string],
+        ];
+        // 풀이는 다섯 줄 이상이어야 하므로 부호를 정하는 줄은 그대로 두고, 기준 1의 글에 그 까닭을 다시 짧게 쓴다.
+        const one = [
+          m1[0].replace(
+            "두 수가 모두 음수이므로 ",
+            "곱 $xy$가 양수이고 합 $x+y$가 음수라 두 수가 모두 음수이므로 ",
+          ),
+          "두 수가 모두 음수인 까닭(곱이 양수이고 합이 음수)과 두 제곱근의 곱 가운데 하나만 바르게 썼다.",
+          form
+            ? `${m1[2]} 두 수가 모두 음수이므로 각 분수를 $\\sqrt{\\dfrac{y}{x}}$, $\\sqrt{\\dfrac{x}{y}}$로 고칠 수 있음을 밝혔으면 두 제곱근의 곱을 구하지 않아도 이 기준의 점수를 준다.`
+            : m1[2],
+          m1[3],
+        ] as const;
+        if (form) {
+          const [, , s2, s3, m2] = st as [
+            string,
+            unknown,
+            string,
+            string,
+            readonly [string, string, string, string],
+          ];
+          const two = [
+            m2[0],
+            m2[1],
+            "두 분수를 각각 $\\sqrt{\\dfrac{y}{x}}$, $\\sqrt{\\dfrac{x}{y}}$로 고친 뒤 제곱하여 구해도 되며, 이때는 두 분수가 모두 양수라 그 합이 양수임을 밝혀야 한다.",
+            m2[3],
+          ] as const;
+          return { ...item, steps: [s0, one, s2, s3, two] };
+        }
+        const [, , m2, s3, s4] = st as [
+          string,
+          unknown,
+          readonly [string, string, string, string],
+          string,
+          string,
+        ];
+        const two = [
+          `${m2[0]} ${s3}`,
+          "제곱한 값은 바르게 구했으나 $\\sqrt{-x}+\\sqrt{-y}$가 양수라 $i$의 계수가 양수인 것을 고른다는 까닭을 쓰지 않았다.",
+          "$(\\sqrt{-x}+\\sqrt{-y})^2$을 구해 양수 $\\sqrt{-x}+\\sqrt{-y}$의 값을 정한 뒤 $i$를 곱해도 된다.",
+          m2[3],
+        ] as const;
+        return {
+          ...item,
+          steps: [
+            "양수 $a$에 대하여 $\\sqrt{-a}=\\sqrt{a}i$이다.",
+            s0,
+            one,
+            two,
+            s4,
+          ],
+        };
+      },
+      // 곱마다 하나만 두자, 비의 합은 곱 25 · 16 · 36 · 1이 남고 그 가운데 1은 답이 발문의 합과 같아(«-7»의 7) 쓸 수
+      // 없으며 36은 답이 앞의 둘과 겹친다. 공개 판과 합친 갈래의 상한까지 셋을 늘린다.
+      count: 3,
     }),
     "integer-pairs-with-root-equation": more<[number]>({
       domain: "우변 -8 ~ -30",

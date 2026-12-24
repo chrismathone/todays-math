@@ -38,7 +38,7 @@ const CELLS = {
   "심화중 서술형": 24,
   "심화상 객관식": 10,
   "심화상 단답형": 20,
-  "심화상 서술형": 15,
+  "심화상 서술형": 13,
 };
 const noteOf = (f: (typeof wide)[number]["f"], v: number) =>
   [...f.high.notes.values()][v];
@@ -102,7 +102,11 @@ const coef = (s: string) =>
   s === "+" || s === "" ? 1 : s === "-" ? -1 : Number(s);
 const dropI = (r: C, z: C): C => add(r, sc(-1, z), [z[1], 0]);
 
-const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
+/** 규칙은 오답 설명(«어느 근호 · 어느 쌍»까지 적은 글)을 받아 그대로 다시 계산한다(재검토 «가»). */
+const RECOMPUTE: Record<
+  string,
+  (content: string) => [RegExp, (because: string) => C][]
+> = {
   "sum-of-roots-of-negatives~2": (content) => {
     const m = /\$\\sqrt\{(-\d+)\}([+-]\d*)\\sqrt\{(-\d+)\}\$의 값은/.exec(
       content,
@@ -117,7 +121,7 @@ const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
       [/^전체의 부호를 반대로/, () => sc(-1, r)],
       [/^\$\\sqrt\{-a\}\$를 \$-\\sqrt\{a\}\$로/, () => [-r[1], 0]],
       [
-        /^근호 안의 제곱인 인수를 꺼낼 때/,
+        /^두 근호 모두에서 근호 안의 제곱인 인수를 꺼낼 때/,
         () => [0, (ka * ka + c * kb * kb) * unit],
       ],
     ];
@@ -172,9 +176,13 @@ const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
       [/^\$i\^2=-1\$을 쓰지 않아/, () => sc(-1, norm(z))],
       [/^허수부분의 두 항을 하나로/, () => add(norm(A), norm(D))],
       [/^한 수만 음수인 곱에도/, () => norm(add(sc(-1, sqrtc(a * b)), D))],
+      // 설명이 가리킨 근호에서만 제곱인 인수를 그대로 꺼낸 값이다. 다른 근호를 가리키면 맞지 않게 한다.
       [
-        /^근호 안의 제곱인 인수를 꺼낼 때/,
-        () => norm(add(A, sc(k * t, sqrtc(e)))),
+        /^\$\\sqrt\{-\d+\}\$에서 근호 안의 제곱인 인수 \$\d+\$[을를] 꺼낼 때/,
+        (because) =>
+          Number(/\\sqrt\{(-\d+)\}/.exec(because)![1]) === e
+            ? norm(add(A, sc(k * t, sqrtc(e))))
+            : [Number.NaN, 0],
       ],
       [/^허수부분의 제곱을 더하지 않고 뺐다/, () => [z[0] ** 2 - z[1] ** 2, 0]],
       [
@@ -204,7 +212,6 @@ const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
     const values = [...new Set(ordered)];
     const sum = (xs: number[]) => xs.reduce((p, q) => p + q, 0);
     const t = sum(values);
-    const near = values.reduce((p, q) => (Math.abs(q) < Math.abs(p) ? q : p));
     const withOne = values.find((x) => Math.abs(x) === N + 1)!;
     return [
       [
@@ -214,7 +221,17 @@ const RECOMPUTE: Record<string, (content: string) => [RegExp, () => C][]> = {
           0,
         ],
       ],
-      [/^약수의 쌍 가운데 하나를/, () => [t - near, 0]],
+      // 설명이 적은 쌍(p, q)을 뺀 값이다. 그 쌍의 값은 두 수의 부호를 붙여 다시 구한다.
+      [
+        /^약수의 쌍 가운데 \$\d+\$[과와] \$\d+\$의 쌍을 빠뜨렸다/,
+        (because) => {
+          const [p, q] = [...because.matchAll(/\$(\d+)\$/g)].map((m) =>
+            Number(m[1]),
+          );
+          const pair = values.find((x) => Math.abs(x) === p + q && p * q === N);
+          return pair === undefined ? [Number.NaN, 0] : [t - pair, 0];
+        },
+      ],
       [/^1이 들어 있는 약수의 쌍을|^\$1\$이 들어 있는/, () => [t - withOne, 0]],
       [/^순서를 바꾼 쌍의 값을 두 번/, () => [sum(ordered), 0]],
       [/^\$1\$과 \$\d+\$의 쌍만/, () => [withOne, 0]],
@@ -313,7 +330,7 @@ describe("HC10205 확장 판", () => {
             continue;
           }
           seen++;
-          const [want, shown] = [rule[1](), choices.get(mark)!];
+          const [want, shown] = [rule[1](because), choices.get(mark)!];
           if (!close(readC(shown), want))
             bad.push(
               `${f.id} ${v + 1} ${mark}: ${shown} ≠ ${JSON.stringify(want)} «${because}»`,
@@ -427,6 +444,85 @@ describe("HC10205 확장 판", () => {
           bad.push(`${f.id} ${v + 1}: 쓰지 않는 1/i`);
       }
     expect(bad).toEqual([]);
+  });
+  it("재검토(12-24 둘째): 증명 · 까닭 · 두 식을 보는 기준이 있고, 흔한 오류로는 정답이 나오지 않는다", () => {
+    const bad: string[] = [];
+    const rubricOf = (d: (typeof wide)[number]["items"][number]) =>
+      JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\");
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const r = rubricOf(d);
+        const at = `${f.id} ${v + 1}`;
+        // 93~97: 발문이 증명을 요구하면 기준에 증명의 결론이 있다.
+        if (
+          /임을 증명하고/.test(d.content) &&
+          !/"expected":"[^"]*(?:ab=\(-m\)\(-n\)=mn|따라서 \$\\dfrac\{\\sqrt\{a\}\}\{\\sqrt\{b\}\}=)/.test(
+            r,
+          )
+        )
+          bad.push(`${at}: 증명을 보는 기준 없음`);
+        // 117~121: 두 수가 모두 음수인 까닭이 기준에 있다.
+        if (
+          /x\+y=-\d+\$, \$xy=\d+\$일 때/.test(d.content) &&
+          !/곱 \$xy\$가 양수이고 합 \$x\+y\$가 음수라/.test(r)
+        )
+          bad.push(`${at}: 두 음수의 까닭 없음`);
+        // 72~76: 두 식을 세우는 단계가 기준에 있다.
+        if (
+          /x\(\\sqrt/.test(d.content) &&
+          !/"expected":"[^"]*실수부분에서[^"]*허수부분에서/.test(r)
+        )
+          bad.push(`${at}: 두 식을 세우는 기준 없음`);
+        // 98~102: 확인을 빠뜨린 것은 오류가 아니라 부분 점수다. 켤레와의 합은 z가 0이 아닌 조건과 함께.
+        if (
+          /허수부분이 \$0\$이 아님을 확인하지 않았다\."\]/.test(r) ||
+          /켤레복소수의 합이 \$0\$이라는 조건을/.test(r)
+        )
+          bad.push(`${at}: 순허수 기준`);
+        // 74 · 76: 분모가 양수이면 «분자와 분모를 허수단위로»가 아니다. 대안은 «분모와 같은 수를 곱하여».
+        if (/분모의 제곱근을 곱하여/.test(r)) bad.push(`${at}: 분모의 제곱근`);
+        const q = /\\dfrac\{\\sqrt\{-\d+\}\}\{\\sqrt\{(\d+)\}\}/.exec(
+          d.content,
+        );
+        if (q && /분자와 분모를 허수단위로/.test(r))
+          bad.push(`${at}: 분모는 실수`);
+        // 69 · 71: 한 수가 0인 경우.
+        if (
+          /의 값이 실수가 되는 정수 \$x\$/.test(d.content) &&
+          !/한 수가 \$0\$이면/.test(d.solution)
+        )
+          bad.push(`${at}: 0인 경우`);
+        // 44: 양의 순허수를 곱할 때의 괄호. 119 · 121: «제곱을 먼저 구한 뒤 i를 곱해도».
+        if (/\\times \(\d*i\)/.test(d.solution))
+          bad.push(`${at}: 필요 없는 괄호`);
+        if (/의 제곱을 먼저 구한 뒤 \$i\$를 곱해도/.test(r))
+          bad.push(`${at}: 대안의 글`);
+      }
+    expect(bad).toEqual([]);
+    // 27 · 29: «잘못 쓴 성질 찾기»와 «두 방법으로 곱하기»가 같은 비의 두 음수를 쓰지 않는다.
+    const ratio = (a: number, b: number) => {
+      let [x, y] = [Math.abs(a), Math.abs(b)];
+      while (y) [x, y] = [y, x % y];
+      return [Math.abs(a) / x, Math.abs(b) / x].sort((p, q) => p - q).join(":");
+    };
+    const pairs = (key: string, re: RegExp) =>
+      wide
+        .filter(({ f }) => f.id.endsWith(key))
+        .flatMap(({ items }) => items)
+        .map((d) => re.exec(d.content))
+        .filter((m): m is RegExpExecArray => !!m)
+        .map((m) => ratio(Number(m[1]), Number(m[2])));
+    const misused = pairs(
+      "find-the-misused-root-rule",
+      /\$\\sqrt\{(-\d+)\}\\times \\sqrt\{(-\d+)\}\$의 값을/,
+    );
+    const twoWays = pairs(
+      "two-ways-of-multiplying-roots~2",
+      /^\$\\sqrt\{(-\d+)\}\\sqrt\{(-\d+)\}\$/,
+    );
+    expect(misused.length).toBeGreaterThan(0);
+    expect(twoWays.length).toBeGreaterThan(0);
+    expect(misused.filter((k) => twoWays.includes(k))).toEqual([]);
   });
   it("뒤 차시의 도구(판별식 · 이차부등식 · 근의 공식)를 쓰지 않는다", () => {
     const bad: string[] = [];
