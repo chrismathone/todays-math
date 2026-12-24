@@ -33,10 +33,10 @@ const CELLS = {
   "심화하 객관식": 21,
   "심화하 단답형": 32,
   "심화하 서술형": 20,
-  "심화중 객관식": 18,
-  "심화중 단답형": 26,
+  "심화중 객관식": 28,
+  "심화중 단답형": 36,
   "심화중 서술형": 20,
-  "심화상 객관식": 11,
+  "심화상 객관식": 21,
   "심화상 단답형": 20,
   "심화상 서술형": 10,
 };
@@ -56,9 +56,9 @@ describe("HC10403 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(CELLS);
   });
 
-  it("새 구조는 기본 · 응용 · 심화하 · 심화중에 있다(심화중은 x2의 product-entry-always-positive)", () => {
+  it("새 구조는 기본 · 응용 · 심화하 · 심화중 · 심화상에 있다(심화중은 x2의 product-entry-always-positive · 심화상은 x2의 square-entry-zero-count)", () => {
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
-    expect([...levels].sort()).toEqual(["기본", "심화중", "심화하", "응용"].sort());
+    expect([...levels].sort()).toEqual(["기본", "심화상", "심화중", "심화하", "응용"].sort());
   });
 
   it("늘린 판이 모든 칸에 있고 심화중 · 심화상도 비지 않는다(심화상 서술형은 공개한 판만 — 검토 뒤 뺐다)", () => {

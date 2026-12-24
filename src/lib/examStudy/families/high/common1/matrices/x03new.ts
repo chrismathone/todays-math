@@ -95,10 +95,10 @@ function qKey(u: number, v: number, m: number, n: number, w: number, d: number) 
   const out: string[] = [];
   for (const sk of [1, -1])
     for (const sx of [1, -1]) {
-      let [U, V, Mm, N, W, Dd] = [u * sk, v, m * sk * sx, n * sx, w * sk, d];
+      const [U, Mm, W] = [u * sk, m * sk * sx, w * sk];
       // x²의 계수가 0이 되는 k를 0에 둔다(U=±1).
-      const t = V / U;
-      [V, N, Dd] = [0, N - Mm * t, Dd - W * t];
+      const t = v / U;
+      const [V, N, Dd] = [0, n * sx - Mm * t, d - W * t];
       const g = [U, V, Mm, N, W, Dd].reduce((s, x) => gcd(s, x), 0) || 1;
       out.push([U, V, Mm, N, W, Dd].map((x) => x / g + 0).join(","));
     }

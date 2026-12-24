@@ -318,6 +318,47 @@ function qsItem(...a: QsArgs) {
     ),
   };
 }
+/**
+ * 두 근의 배치 (r₁, r₁+w₁), (t₁, t₁+w₂)와 묻는 말(form 0~2)마다 α · δ · 성분의 짝을 차례로 대어, 성분이 모두
+ * 범위 안에 드는 첫 조합 하나를 돌려준다. 대어 보는 차례는 배치마다 돌려 같은 α가 몰리지 않게 한다.
+ */
+function qsOuter(): QsArgs[] {
+  const out: QsArgs[] = [];
+  const AL = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5];
+  const pair = (g: number, k: number) => {
+    const list = QS_ENTRY.filter((p) => g % p === 0 && QS_ENTRY.includes(g / p));
+    return list.length ? list[k % list.length] : undefined;
+  };
+  let n = 0;
+  for (let w1 = 2; w1 <= 9; w1++)
+    for (let r1 = -6; r1 + w1 <= 8; r1++)
+      for (let w2 = 1; w2 <= 9; w2++)
+        for (let t1 = -8; t1 + w2 <= 8; t1++)
+          for (let form = 0; form < QS_FORMS.length; form++) {
+            n++;
+            const [r2, t2] = [r1 + w1, t1 + w2];
+            // 성분이 맞는 조합을 셋까지(발문에 정답과 같은 수가 보이는 조합은 고를 때 빠지므로 여럿을 둔다)
+            const pick = (s: number, t: number, turn: number) => {
+              const got: (readonly [number, number, number, number])[] = [];
+              for (let i = 0; i < AL.length && got.length < 3; i++) {
+                const al = AL[(i + turn) % AL.length];
+                const be = -(s + t) - al;
+                if (!be || Math.abs(be) > 5) continue;
+                const pv = s * t - al * be;
+                const p = pair(pv, turn + i);
+                if (p) got.push([al, be, p, pv / p] as const);
+              }
+              return got;
+            };
+            const fs = pick(r1, r2, n);
+            const gs = pick(t1, t2, n * 7 + 3);
+            for (let i = 0; i < Math.min(fs.length, gs.length); i++) {
+              const [f, g] = [fs[i], gs[(i + 1) % gs.length]];
+              out.push([f[0], f[1], f[2], f[3], g[0], g[1], g[2], g[3], form, (n + i) % 5]);
+            }
+          }
+  return out;
+}
 const productSystemIneq = spec({
   key: "product-diagonal-system-inequality",
   format: "객관식",
@@ -336,8 +377,11 @@ const productSystemIneq = spec({
     branch: "가운데를 뺀 두 범위 / 한쪽 끝이 겹친 범위 / 두 구간의 공통부분",
     load: "정답 2~9, 근의 절댓값 8 이하",
     // 두 이차식의 근 (r₁, r₁+w₁), (t₁, t₁+w₂)와 α · δ · p · q를 고르면 β · v · ε · u가 정해진다.
-    each: () =>
-      draw("x03n2-product-system-ineq", 200000, span(-6, 6), span(1, 9), span(-6, 6), span(1, 9), nonzero(5), nonzero(5), span(0, 11), span(0, 11), span(0, 4), span(0, 4)).flatMap(
+    each: () => [
+      // (2, 2) 성분이 양수 · 0 이상인 꼴(가운데를 뺀 두 범위 · 한쪽 끝이 겹친 범위)은 뽑기로는 서로 다른 근의 배치가
+      // 몇 되지 않아, 근의 배치마다 α · δ를 차례로 대어 보아 성분이 맞는 첫 조합을 쓴다.
+      ...qsOuter(),
+      ...draw("x03n2-product-system-ineq", 200000, span(-6, 6), span(1, 9), span(-6, 6), span(1, 9), nonzero(5), nonzero(5), span(0, 11), span(0, 11), span(0, 4), span(0, 4)).flatMap(
         ([r1, w1, t1, w2, al, de, kp, kq, form, under]) => {
           const [r2, t2] = [r1 + w1, t1 + w2];
           const [be, ep] = [-(r1 + r2) - al, -(t1 + t2) - de];
@@ -352,6 +396,7 @@ const productSystemIneq = spec({
           return [[al, be, p, pv / p, de, ep, q, qu / q, form, under] as QsArgs];
         },
       ),
+    ],
     test: (...a: QsArgs) => {
       const [al, be, p, v, de, ep, q, u, form, under] = a;
       const P = qsPolys(al, be, p, v, de, ep, q, u);
