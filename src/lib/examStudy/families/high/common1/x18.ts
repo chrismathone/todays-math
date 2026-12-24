@@ -147,6 +147,14 @@ const reducedPoly = (a: number, b: number, c: number) => {
   cs[2 - (b % 3)] += 1;
   return poly(cs);
 };
+/** x²+x+1=0의 허근 ω에서 ωᵏ = [상수, ω의 계수] */
+const cycleOf = (k: number): [number, number] => [[1, 0], [0, 1], [-1, -1]][k % 3] as [number, number];
+/**
+ * «나머지를 상수로 놓은» 잘못을 끝까지 따라간 글: 상수 n으로 놓으면 좌변의 ω항을 맞출 수 없는데, 그 항을 버리고
+ * 상수항만 맞추면 나머지가 상수 n0이 된다(정답 mx+n0과 다르다 — 나머지가 상수가 아닌 조건만 쓴다).
+ */
+const constantSlip = (n0: number) =>
+  fitJosa(`나머지를 상수 $n$으로 놓고 좌변의 $\\omega$의 항을 버려 나머지를 $${n0}$으로 구했다.`);
 /** 차례 `drop`의 줄(채점 줄이 아닌 해설 줄)을 뺀다. */
 const dropLine = (item: HighCase, drop: number): HighCase => {
   if (typeof item.steps[drop] !== "string") throw Error(`${drop}번 줄은 채점 줄입니다.`);
@@ -170,7 +178,9 @@ const ALT = {
   cubeSum:
     "$\\omega^{n}=-1$이면 $\\omega^{2n}-\\omega^{n}+1=3$이므로, 앞의 식에서 조건은 $(-1)^{n}=-1$이고 $\\omega^{n}\\ne -1$인 것과 같다고 밝혀도 된다.",
   cubeSumResidue:
-    "앞의 풀이에서는 $n$이 홀수이면서 $\\omega^{n}=-1$이 되는 수, 곧 $6$으로 나눈 나머지가 $3$인 수가 아닌 것으로 정해도 된다.",
+    "앞의 풀이에서는 $n$은 홀수이고, $\\omega^{n}=-1$이 되는 수($6$으로 나눈 나머지가 $3$인 수)는 아니라고 정해도 된다.",
+  cubeStart:
+    "$\\omega^{3n}=(-1)^{n}$을 쓰는 풀이는 $\\omega^3=-1$만 밝히면 이 기준의 점수를 준다.",
   divisibleMiss:
     "인수정리로 $\\omega^{n}=\\omega^2$을 세웠으나 세 값이 서로 다름이나 $P(\\overline{\\omega})=0$도 됨을 밝히지 않았다.",
 };
@@ -330,12 +340,21 @@ export const x18: HighExpansion = {
       each: () => few(spread(grid(span(3, 30), span(3, 30), nonzero(9)).filter(([a, b]) => a > b), "x18-remainder"), 300),
       twin: (a, b, c) => `${a % 3},${b % 3},${c}`,
       // 좌변을 줄인 결과를 계수 비교 기준의 만점에 넣고, 줄인 다항식을 직접 나누는 길을 대안에 둔다(검토 8).
-      patch: (item, a, b, c) =>
-        alsoAlt(
+      // 줄인 다항식이 이미 일차 이하이면 나눌 것이 없다(재검토 3). 기준 1의 «나머지를 상수로 놓았다»는 그대로 하면
+      // 식이 맞지 않아 답에 이르지 않으므로, 끝까지 이어져 다른 답이 나오는 잘못으로 바꾼다(재검토 4).
+      patch: (item, a, b, c) => {
+        const reduced = reducedPoly(a, b, c);
+        const x = alsoAlt(
           foldInto(item, 2, ...splitReduced(item.steps[2] as string)),
           3,
-          fitJosa(`줄인 다항식 $${reducedPoly(a, b, c)}$를 $x^2+x+1$로 직접 나누어도 된다.`),
-        ),
+          fitJosa(
+            reduced.includes("x^2")
+              ? `줄인 다항식 $${reduced}$를 $x^2+x+1$로 직접 나누어도 된다.`
+              : `줄인 다항식 $${reduced}$는 차수가 $2$보다 작으므로 그대로 나머지로 읽어도 된다.`,
+          ),
+        );
+        return remark(x, 0, 3, constantSlip(cycleOf(a)[0] + cycleOf(b)[0] + c));
+      },
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -449,6 +468,8 @@ export const x18: HighExpansion = {
       branch: "이차항의 계수가 양수 / 음수",
       load: "계수 12 이하",
       each: () => few(spread(grid(span(-12, 12), nonzero(6), nonzero(6)), "x18-two-remainders"), 300),
+      // 이차항의 계수가 0이면 «나머지를 일차식으로 놓은» 풀이가 맞는 풀이가 된다.
+      test: (r, m, nn) => r - m - nn === 0 && "이차항이 없음",
       patch: (item, r, m, nn) => {
         const form = `a(x^2+x+1)${m < 0 ? "" : "+"}${poly([m, nn])}`;
         const x = alsoAlt(
@@ -458,11 +479,20 @@ export const x18: HighExpansion = {
             `$x^3-1$이 $x^2+x+1$로 나누어떨어지므로 $P(x)$를 $x^3-1$로 나눈 나머지를 다시 $x^2+x+1$로 나눈 나머지는 $${poly([m, nn])}$이다. 이것으로 나머지를 $${form}$로 놓은 까닭을 밝히면 이 기준의 점수를 준다.`,
           ),
         );
-        return alsoAlt(
-          x,
+        // 기준 1의 «나머지를 일차식으로 놓았다»는 그대로 하면 b+c가 맞지 않아 답에 이르지 않는다(재검토 4). ω를 넣은
+        // 식만으로 b, c를 정하고 x=1의 조건을 쓰지 않은 잘못으로 바꾼다(이차항의 계수가 0이 아니라 정답과 다르다).
+        return remark(
+          alsoAlt(
+            x,
+            3,
+            fitJosa(
+              `나머지를 $${form}$로 놓은 풀이는 $x=1$을 넣은 $3a${sgn(m + nn)}=${r}$을 풀어 $a=${(r - m - nn) / 3}$를 구하고 나머지를 정리해도 된다.`,
+            ),
+          ),
+          0,
           3,
           fitJosa(
-            `나머지를 $${form}$로 놓은 풀이는 $x=1$을 넣은 $3a${sgn(m + nn)}=${r}$을 풀어 $a=${(r - m - nn) / 3}$를 구하고 나머지를 정리해도 된다.`,
+            `나머지를 일차식 $bx+c$로 놓고 $\\omega$를 넣은 식만으로 $b=${m}$, $c=${nn}$을 정해, $x=1$의 조건을 쓰지 않고 나머지를 $${poly([m, nn])}$로 구했다.`,
           ),
         );
       },
@@ -478,7 +508,7 @@ export const x18: HighExpansion = {
       twin: answerOf("count-of-exponents-making-minus-one-quadratic-zero"),
       patch: (item, N) =>
         alsoAlt(
-          alsoAlt(alsoAlt(alsoAlt(item, 1, ALT.sixCases), 2, ALT.cubeSum), 3, ALT.cubeSumResidue),
+          alsoAlt(alsoAlt(alsoAlt(alsoAlt(item, 0, ALT.cubeStart), 1, ALT.sixCases), 2, ALT.cubeSum), 3, ALT.cubeSumResidue),
           4,
           fitJosa(`$${N}$ 이하의 홀수의 개수에서 $6$으로 나눈 나머지가 $3$인 수의 개수를 빼어 세어도 된다.`),
         ),
@@ -522,7 +552,12 @@ export const x18: HighExpansion = {
       load: "N 40 이하",
       each: () => spread(span(5, 40).map((N) => [N] as [number]), "x18-shifted-remainder"),
       twin: (N) => `${N}`,
-      patch: (item) => alsoAlt(alsoAlt(item, 2, ALT.shiftedSquare), 3, ALT.shiftedReduce),
+      // 기준 1의 «나머지를 상수로 놓았다»를 끝까지 이어지는 잘못으로(재검토 4). (1+ω)ᴺ=(−1)ᴺω²ᴺ의 상수항이 n0이다.
+      patch: (item, N) => {
+        const x = alsoAlt(alsoAlt(item, 2, ALT.shiftedSquare), 3, ALT.shiftedReduce);
+        const [n0, m] = cycleOf(2 * N).map((v) => (N % 2 ? -v : v));
+        return m === 0 ? x : remark(x, 0, 3, constantSlip(n0));
+      },
       count: 5,
     }),
   },

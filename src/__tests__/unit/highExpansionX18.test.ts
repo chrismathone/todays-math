@@ -180,6 +180,33 @@ describe(`${LESSON} 확장 판`, () => {
     expect(seen).toBeGreaterThanOrEqual(5);
   });
 
+  it("나머지를 구하는 서술형의 흔한 오류는 끝까지 따라가 정답과 다른 나머지가 나온다", () => {
+    // 재검토 msg_3daf71c0593f 의 4: «나머지를 상수로 · 일차식으로 놓았다»는 따라 하면 답에 이르지 않았다.
+    const slip = /나머지를 (?:상수 \$n\$으로|일차식 \$bx\+c\$로) .*나머지를 \$([^$]+)\$(?:으로|로) 구했다/;
+    let seen = 0;
+    for (const { f, items } of wide) {
+      if (f.formats[0] !== "서술형") continue;
+      items.forEach((d, v) => {
+        const text = JSON.stringify([d, noteOf(f, v)]);
+        expect(/나머지를 (?:상수로|일차식으로) 놓았다\./.test(text), `${f.id} ${d.content}`).toBe(false);
+        const m = slip.exec(text);
+        if (!m) return;
+        expect(`$${m[1]}$`, `${f.id} ${d.content}`).not.toBe(d.answer);
+        seen++;
+      });
+    }
+    expect(seen).toBeGreaterThanOrEqual(13);
+  });
+
+  it("일차 이하로 줄인 다항식은 «직접 나누라»고 하지 않는다", () => {
+    for (const { f, items } of wide)
+      items.forEach((d, v) => {
+        const text = JSON.stringify([d, noteOf(f, v)]);
+        for (const [, poly] of text.matchAll(/줄인 다항식 \$([^$]+)\$(?:를|을) \$x\^2\+x\+1\$로 직접 나누어도/g))
+          expect(poly, `${f.id} ${d.content}`).toContain("x^2");
+      });
+  });
+
   it("늘린 객관식은 한 유형 안에서 한 정답 번호가 둘을 넘지 않는다", () => {
     for (const { f, items } of wide) {
       if (f.formats[0] !== "객관식") continue;
