@@ -25,6 +25,7 @@ import { deep21 } from "./s21b";
 import { top21 } from "./s21c";
 import { familyKey, keys, lonePair, slotKey, steady, systemKey } from "./xkit";
 import { x21Extra } from "./x21extra";
+import { x21Mix } from "./x21mix";
 
 type N = number;
 const pick = <T>(list: readonly T[], salt: string, cap = 1500): T[] => spread(list, salt).slice(0, cap);
@@ -714,6 +715,7 @@ export const x21: HighExpansion = {
       count: 3,
     }),
   },
-  extra: x21Extra,
+  // 새 구조 뒤에 통합 유형 시범(앞 차시의 판단과 맞물리는 것 — x21mix.ts)
+  extra: [...x21Extra, ...x21Mix],
   same: {},
 };
