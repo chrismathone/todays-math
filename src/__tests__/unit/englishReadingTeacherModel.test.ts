@@ -49,6 +49,9 @@ const attempts = (
       total: open ? null : 10,
     };
   });
+/** 학생 기록의 차수 — 나간 적이 없다 */
+const recorded = (...rows: Parameters<typeof attempts>) =>
+  attempts(...rows).map((entry) => ({ ...entry, leaves: [] }));
 const target = (patch: Partial<ReadingTarget> = {}): ReadingTarget => ({
   studentId: "s",
   name: "김하나",
@@ -145,7 +148,7 @@ const record = (
   revokedAt: null,
   attempt: 2,
   revision: 1,
-  attempts: attempts(25, 50).map((entry) => ({ ...entry, leaves: [] })),
+  attempts: recorded(25, 50),
   questions: rows.map(([askedIn, verdict], index) => ({
     id: `s1q${index + 1}`,
     setId: "s1",
@@ -305,7 +308,7 @@ describe("마지막 응시에 나오지 않은 오답 — 횟수를 더 열면 �
       "더 열 수 있는 횟수까지 다 썼다 — 더 열어 줄 수 없다",
       {},
       {},
-      { extraAttempts: 20, attempts: attempts(25, ...Array(21).fill(50)) },
+      { extraAttempts: 20, attempts: recorded(25, ...Array(21).fill(50)) },
       today,
     ],
     ["목표에 이미 닿았다", { passMark: 50 }, {}, {}, today],
@@ -318,7 +321,7 @@ describe("마지막 응시에 나오지 않은 오답 — 횟수를 더 열면 �
       "마지막 차수를 아직 푸는 중",
       { maxAttempts: 3 },
       {},
-      { attempts: attempts(25, 50, null) },
+      { attempts: recorded(25, 50, null) },
       today,
     ],
   ] as const)("%s — 말하지 않는다", (_scene, rules, patch, over, day) => {
