@@ -27,6 +27,7 @@ import { rootOf } from "./factor";
 import { grid, nonzero, span, spread } from "./grid";
 import { split } from "./kit";
 import { C, X } from "./linear";
+import { x12Extra } from "./x12extra";
 import { gcd, least, turn } from "./x10kit";
 
 const sorted = (...vs: number[]) => [...vs].sort((x, y) => x - y).join(",");
@@ -508,5 +509,5 @@ export const x12: HighExpansion = {
       },
     }),
   },
-  extra: [],
+  extra: x12Extra,
 };

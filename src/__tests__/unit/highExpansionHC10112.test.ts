@@ -91,14 +91,48 @@ const HC10112_CELLS = {
   "심화하 객관식": 15,
   "심화하 단답형": 20,
   "심화하 서술형": 13,
-  // 심화중 · 심화상은 늘리지 못했다(보고서에 까닭).
+  // 심화중 객관식 · 단답형과 심화상 서술형은 마땅한 새 구조가 없어 비웠다(보고서 4.6절에 후보와 까닭).
   "심화중 객관식": 10,
   "심화중 단답형": 10,
-  "심화중 서술형": 10,
-  "심화상 객관식": 10,
-  "심화상 단답형": 10,
+  "심화중 서술형": 15,
+  "심화상 객관식": 14,
+  "심화상 단답형": 14,
   "심화상 서술형": 10,
 };
+const span = (a: number, b: number) =>
+  Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/** 새 구조(`x12extra.ts`)의 조건과 문항 */
+const extra = (key: string) => made(key);
+/** (x²+sx+p)(x²+sx+q)의 x에서의 값 */
+const pq = (s: number, p: number, q: number, x: number) =>
+  (x * x + s * x + p) * (x * x + s * x + q);
+/** 정수 r에서 0이 되는 k를 모으고, 그 k마다 정수근을 겹친 것까지 세어 넷인 k만 남긴다(나눗셈으로). */
+function fourLinear(s: number, p: number, q: number, roots = 25): number[] {
+  const coeffs = (k: number) => {
+    // (x²+sx+p)(x²+sx+q)+k 의 계수(높은 차부터)
+    const [a, b] = [p, q];
+    return [1, 2 * s, s * s + a + b, s * (a + b), a * b + k];
+  };
+  const ks = new Set<number>();
+  for (let r = -roots; r <= roots; r++) ks.add(-pq(s, p, q, r));
+  return [...ks].filter((k) => {
+    let c = coeffs(k);
+    let count = 0;
+    for (let r = -roots; r <= roots && count < 4; r++)
+      while (count < 4 && c.reduce((v, x) => v * r + x, 0) === 0) {
+        // x-r로 나눈 몫을 구한다.
+        const out: number[] = [];
+        let carry = 0;
+        for (const x of c.slice(0, -1)) {
+          carry = carry * r + x;
+          out.push(carry);
+        }
+        c = out;
+        count++;
+      }
+    return count === 4;
+  });
+}
 
 describe("HC10112 확장 판", () => {
   it("칸마다의 문항 수는 보고서의 표와 같다(모자란 칸은 비슷한 문항으로 채우지 않고 보고)", () => {
@@ -383,5 +417,165 @@ describe("HC10112 확장 판", () => {
           if (pub.has(k)) bad.push(`${f.id} ${JSON.stringify(a)}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  describe("새 구조(x12extra.ts)", () => {
+    const roots = (a: number, c: number) =>
+      [a * a - c * c, a * a + c * c].filter((B) => B > 0).sort((x, y) => x - y);
+
+    it("두 직각삼각형: 인수분해한 식을 다시 곱하면 처음 식이고, 답은 식을 직접 만족시키는 양수 b 전부다", () => {
+      for (const {
+        a: [a, c],
+        m,
+      } of extra("right-angle-from-a-squared-gap")) {
+        // (a²-b²-c²)(a²-b²+c²) = a⁴-2a²b²+b⁴-c⁴ 를 여러 b에서 본다.
+        for (const b of [1, 2, 3, 7])
+          expect((a * a - b * b - c * c) * (a * a - b * b + c * c)).toBe(
+            a ** 4 - 2 * a * a * b * b + b ** 4 - c ** 4,
+          );
+        const Bs = roots(a, c);
+        for (const B of Bs)
+          expect(Math.abs((a * a - B) ** 2 - c ** 4)).toBeLessThan(1e-9);
+        const n = (m.answer.match(/b=/g) ?? []).length;
+        expect(n, `${a},${c}`).toBe(Bs.length);
+      }
+    });
+
+    it("두 직각삼각형: 조건을 하나씩 빼면 답이 달라지고, 흔한 오류대로 하면 정답이 아니다", () => {
+      for (const {
+        a: [a, c],
+        m,
+      } of extra("right-angle-from-a-squared-gap")) {
+        const right = roots(a, c);
+        // 변의 길이(양수)라는 조건을 빼면 음수 b와 b=0이 들어온다.
+        const loose = [a * a - c * c, a * a + c * c]
+          .filter((B) => B >= 0)
+          .flatMap((B) => (B === 0 ? [0] : [Math.sqrt(B), -Math.sqrt(B)]));
+        expect(loose.length).toBeGreaterThan(right.length);
+        // a²-b²=c² 한 경우만 쓰면 답이 달라진다.
+        const one = [a * a - c * c].filter((B) => B > 0);
+        expect(one).not.toEqual(right);
+        // 오류 글의 값은 정답이 아니다.
+        expect(crit(m, 3)[3]).toContain(`b=a+c=${a + c}`);
+        expect(right).not.toContain((a + c) ** 2);
+      }
+      const branches = new Set(
+        extra("right-angle-from-a-squared-gap").map(({ m }) => m.branch),
+      );
+      expect(branches.size).toBe(3);
+    });
+
+    it("네 일차식이 되는 k: 나눗셈으로 센 k와 같고, 조건을 «일차식인 인수가 있다»로 줄이면 k가 늘어난다", () => {
+      for (const {
+        a: [s, p, q],
+        m,
+      } of extra("sum-of-constants-for-four-linear-factors")) {
+        const ks = fourLinear(s, p, q);
+        expect(ks.length, `${s},${p},${q}`).toBeGreaterThanOrEqual(2);
+        expect(num(m.answer)).toBe(ks.reduce((x, y) => x + y, 0));
+        const one = new Set(span(-25, 25).map((r) => -pq(s, p, q, r)));
+        expect(one.size).toBeGreaterThan(ks.length);
+        // 해설의 k마다 (x²+sx+u)(x²+sx+v)를 다시 곱하면 처음 식에 k를 더한 것이다.
+        const text = m.steps.join("\n");
+        for (const [, u, v, k] of text.matchAll(
+          /\$u=(-?\d+)\$, \$v=(-?\d+)\$일 때 \$k=[^$]*=(-?\d+)\$/g,
+        ))
+          for (const x of [-3, 0, 2, 5])
+            expect(
+              (x * x + s * x + Number(u)) * (x * x + s * x + Number(v)),
+            ).toBe(pq(s, p, q, x) + Number(k));
+      }
+    });
+
+    it("네 일차식이 되는 k: 오답 설명은 적힌 대로 계산한 값이고, 보기를 k에 넣어 보기만 해서는 답이 가려지지 않는다", () => {
+      for (const {
+        a: [s, p, q],
+        m,
+      } of extra("sum-of-constants-for-four-linear-factors")) {
+        const ks = fourLinear(s, p, q);
+        const sum = ks.reduce((x, y) => x + y, 0);
+        const P = p * q;
+        const pairs = ks.map((k) => k + P);
+        for (const [v, why] of m.wrong ?? []) {
+          const w = String(why);
+          const val = num(v);
+          expect(val).not.toBe(sum);
+          if (/인 경우만 찾았다/.test(w)) expect(ks).toContain(val);
+          else if (/uv\$의 값을 더했다/.test(w))
+            expect(val).toBe(pairs.reduce((x, y) => x + y, 0));
+          else if (/부호를 반대로/.test(w))
+            expect(val).toBe(pairs.reduce((x, y) => x + y + P, 0));
+          // u+v=p+q, uv=k+pq 이므로 u=v인지, u, v가 모두 0 이상인지는 k로 정해진다.
+          else if (/두 번 더했다/.test(w))
+            expect(val).toBe(
+              ks.reduce(
+                (x, k) => x + ((p + q) ** 2 === 4 * (k + P) ? 1 : 2) * k,
+                0,
+              ),
+            );
+          else if (/0\$ 이상인 것만/.test(w))
+            expect(val).toBe(
+              ks
+                .filter((k) => p + q >= 0 && k + P >= 0)
+                .reduce((x, k) => x + k, 0),
+            );
+          else throw Error(`규칙 없음: ${w}`);
+        }
+        // 보기의 값을 k로 넣어 네 일차식이 되는 것을 찾아도 정답 하나만 남지 않는다.
+        const good = new Set(ks);
+        const hits = [sum, ...(m.wrong ?? []).map(([v]) => num(v))].filter(
+          (c) => good.has(c),
+        );
+        expect(hits.length === 1 && hits[0] === sum).toBe(false);
+      }
+    });
+
+    it("치환한 곱: 정수 x를 직접 찾은 것과 같고, 음수인 u를 버리면 답이 달라진다", () => {
+      for (const {
+        a: [s, p, q, al],
+        m,
+      } of extra("integers-for-a-substituted-product")) {
+        const N = al * (al + q - p);
+        const xs = span(-60, 60).filter((x) => pq(s, p, q, x) === N);
+        expect(xs.length).toBeGreaterThan(0);
+        expect(num(m.answer)).toBe(xs.reduce((x, y) => x * y, 1));
+        // u=α 쪽(A=α-p)만 쓰면
+        const A1 = al - p;
+        const half = xs.filter((x) => x * (x + s) === A1);
+        expect(half.length).toBeLessThan(xs.length);
+        // 해설의 인수분해를 다시 곱한다.
+        const text = m.steps.join("\n");
+        const found = [
+          ...text.matchAll(
+            /\$x\^2\+(\d*)x([+-]\d+)=\(x([+-]\d+)\)\(x([+-]\d+)\)=0\$/g,
+          ),
+        ];
+        expect(found.length).toBeGreaterThan(0);
+        for (const [, B, C, e, f] of found)
+          for (const x of [-2, 1, 4])
+            expect(x * x + Number(B || "1") * x + Number(C)).toBe(
+              (x + Number(e)) * (x + Number(f)),
+            );
+        expect(text).toMatch(
+          new RegExp(`\\(u-${al}\\)\\(u\\+${al + q - p}\\)=0`),
+        );
+      }
+    });
+
+    it("새 서술형의 채점 기준: 발문이 묻는 경우마다 기준이 있고, 다른 풀이는 다음 기준을 모두 받는다", () => {
+      for (const { m } of extra("right-angle-from-a-squared-gap")) {
+        const marked = m.steps.filter((s) => Array.isArray(s)) as Crit[];
+        expect(marked.length).toBe(3);
+        expect(marked[1][0]).toContain("a^2-b^2-c^2=0");
+        expect(marked[2][0]).toContain("a^2-b^2+c^2=0");
+        // 기대는 앞 기준을 좁히지 않는다(after 없음) — 대안으로 받은 점수가 뒤 기준까지 이어진다.
+        for (const c of marked) {
+          expect(c.length).toBe(4);
+          for (const part of c) expect(String(part).length).toBeGreaterThan(5);
+          expect(c[3]).not.toBe(c[0]);
+        }
+        expect(marked[0][2]).toMatch(/a\^2-b\^2=c\^2\$ 또는 \$a\^2-b\^2=-c\^2/);
+      }
+    });
   });
 });

@@ -1184,7 +1184,156 @@ const drafted: HighSpec[] = [
       return res(`$${rad(D)}$`, eq("x-y", k), eq("(x+y)^2", D));
     },
   }),
+
+  /* ── 심화상 · 서술형 ──
+   * 새로운 것: 정수(음수 포함) 두 수의 세제곱의 합이 주어진 수일 때 순서쌍을 모두 구한다. 둘째 인수가 양수임에서
+   * x+y를 양의 약수로 정하고, 둘째 인수와 (x+y)²을 견주어 약수의 범위를 닫고, 약수마다 xy가 정수인지와 (x-y)²이
+   * 제곱수인지를 따진다. 공개한 naturals-with-cubes-over-the-sum은 x³+y³=k(x+y)인 자연수(둘째 인수가 k)이고,
+   * cube-gap-equals-a-number(이 판의 심화하)는 자연수의 차 하나를 묻는다 — 이 유형은 부호가 다른 짝까지 찾아야 하고
+   * 경우가 여럿 남는다. */
+  spec<[number]>({
+    key: "integer-pairs-with-a-cube-sum",
+    format: "서술형",
+    difficulty: "심화상",
+    title: "세제곱의 합이 주어진 두 정수",
+    ability: "problem_solving",
+    plan: "세제곱의 합을 인수분해하여 x+y를 양의 약수 d로 놓고, 둘째 인수와 견주어 d의 범위를 줄인 뒤 d마다 xy와 (x-y)²을 따진다.",
+    why: "둘째 인수의 부호로 경우를 줄이고, 범위를 닫는 부등식을 스스로 세우며, 남은 약수마다 두 조건을 따져 부호가 다른 짝까지 찾아야 한다.",
+    concepts: [2, 6],
+    pre: [DIVISORS, GAP, "m2-02-01-c7"],
+    prompt:
+      "$x^3+y^3=@$을 만족시키는 두 정수 $x$, $y$의 순서쌍 $(x, y)$를 모두 구하시오. 그 과정도 서술하시오.",
+    args: [],
+    more: {
+      domain: "세제곱의 합 N은 2~1800",
+      when: "x≥y인 짝이 둘 이상이고, 같은 수가 두 번 나오는 짝(x=y)이 없다.",
+      branch:
+        "부호가 같은 짝과 다른 짝이 섞임 / 부호가 다른 짝만 / 부호가 같은 짝만",
+      load: "x+y의 후보 넷 이하",
+      each: () =>
+        spread(
+          span(2, 1800)
+            .filter((N) => cubePairs(N).length >= 2)
+            .map((N) => [N] as [number]),
+          "integer-pairs-with-a-cube-sum",
+        ),
+      test: (N) =>
+        (cubePairs(N).some(([x, y]) => x === y) && "같은 두 수") ||
+        (cubeSums(N).length > 4 && "후보가 많음"),
+      count: 5,
+      // 두 수를 같은 배로 늘이면 N은 세제곱수배가 된다. 세제곱수로 나눈 나머지 수가 같으면 같은 열쇠다.
+      twin: (N) => `${cubeFree(N)}`,
+      same: (N) => [`x3y3:${cubeFree(N)}`],
+    },
+    make(N) {
+      const pairs = cubePairs(N);
+      const ds = cubeSums(N);
+      const good = pairs.map(([x, y]) => x + y);
+      const mixed = pairs.some(([x, y]) => x * y < 0);
+      const alike = pairs.some(([x, y]) => x * y > 0);
+      const branch =
+        mixed && alike
+          ? "부호가 같은 짝과 다른 짝이 섞임"
+          : mixed
+            ? "부호가 다른 짝만"
+            : "부호가 같은 짝만";
+      const say = (d: number) => {
+        const top = d * d - N / d;
+        const frac = `$xy=\\dfrac{${d * d}-${N / d}}{3}$`;
+        if (top % 3) return `$d=${d}$이면 ${frac}인데 정수가 아니다`;
+        const xy = top / 3;
+        const sq = d * d - 4 * xy;
+        const line = `$d=${d}$이면 $xy=\\dfrac{${d * d}-${N / d}}{3}=${xy}$이고 $(x-y)^2=d^2-4xy=${d * d}${sgn(-4 * xy)}=${sq}$`;
+        if (sq < 0) return `${line}인데 제곱은 음수가 될 수 없다`;
+        const r = squareRoot(sq);
+        return r === undefined
+          ? `${line}인데 정수의 제곱이 아니다`
+          : `${line}이므로 $x-y=\\pm ${r}$이다`;
+      };
+      const list = pairs.flatMap(([x, y]) => [
+        `$(${x}, ${y})$`,
+        `$(${y}, ${x})$`,
+      ]);
+      const [fx, fy] = pairs[0];
+      const t = fx + fy;
+      return {
+        branch,
+        slots: [N],
+        answer: list.join(", "),
+        steps: [
+          [
+            `$x^3+y^3=(x+y)(x^2-xy+y^2)=${N}$이다. $x$, $y$가 모두 $0$은 아니므로 $x^2-xy+y^2=\\dfrac{1}{2}\\{x^2+y^2+(x-y)^2\\}>0$이고, 따라서 $x+y$는 $${N}$의 양의 약수이다.`,
+            `인수분해하였으나 $x+y$가 양수인 까닭을 밝히지 않았다.`,
+            `$x^2-xy+y^2=\\left(x-\\dfrac{y}{2}\\right)^2+\\dfrac{3}{4}y^2$으로 고쳐 양수임을 보여도 된다.`,
+            // 부호가 같은 짝만인 수(1729)는 «자연수만»으로 풀어도 답이 같다 — 그 갈래에는 다른 오류를 둔다.
+            mixed
+              ? `$x$, $y$를 자연수로만 보고 부호가 다른 짝을 빠뜨렸다.`
+              : `둘째 인수를 $x^2+xy+y^2$으로 써서 $xy$를 잘못 구하였다.`,
+          ],
+          [
+            `$x+y=d$라 하면 $x^2-xy+y^2=d^2-3xy=\\dfrac{${N}}{d}$이다. 또 $4(x^2-xy+y^2)-(x+y)^2=3(x-y)^2\\ge 0$이므로 $\\dfrac{${N}}{d}\\ge \\dfrac{d^2}{4}$, 즉 $d^3\\le ${4 * N}$이다. 이러한 $${N}$의 양의 약수 $d$는 ${ds.map((d) => `$${d}$`).join(", ")}이다.`,
+            `$x^2-xy+y^2$을 $d$와 $xy$로 나타냈으나 $d$의 범위를 밝히지 않았다.`,
+            `$(x-y)^2=d^2-4xy=\\dfrac{1}{3}\\left(\\dfrac{${4 * N}}{d}-d^2\\right)\\ge 0$에서 $d^3\\le ${4 * N}$을 얻어도 된다.`,
+            `$d^2-3xy=\\dfrac{${N}}{d}$에서 $3xy=d^2+\\dfrac{${N}}{d}$로 옮겨 부호를 틀렸다.`,
+          ],
+          [
+            `${ds.map(say).join(". ")}.`,
+            `약수마다 $xy$를 구했으나 $(x-y)^2$이 정수의 제곱인지 따지지 않았다.`,
+            `$d$마다 $x$, $y$를 두 근으로 하는 식 $t^2-dt+xy$가 계수가 정수인 두 일차식의 곱으로 인수분해되는지 보아도 된다.`,
+            `$(x-y)^2$이 정수의 제곱이 되는 $d=${good[0]}$에서 멈추어 다른 경우를 빠뜨렸다.`,
+          ],
+          [
+            `${pairs
+              .map(
+                ([x, y]) =>
+                  `$x+y=${x + y}$, $x-y=\\pm ${x - y}$이면 $x=${x}$, $y=${y}$ 또는 $x=${y}$, $y=${x}$`,
+              )
+              .join("이고, ")}이다.`,
+            `$x+y$와 $x-y$의 값을 구했으나 $x$, $y$를 구하지 않았다.`,
+            `$t^2${t === 1 ? "-t" : `-${t}t`}${sgn(fx * fy)}=(t${sgn(-fx)})(t${sgn(-fy)})$처럼 인수분해하여 두 수를 구해도 된다.`,
+            `$x-y$의 값으로 양수만 생각하여 $x$와 $y$를 맞바꾼 순서쌍을 빠뜨렸다.`,
+          ],
+          `따라서 구하는 순서쌍 $(x, y)$는 ${list.join(", ")}의 $${list.length}$개이다.`,
+        ],
+      };
+    },
+    check([w]) {
+      const N = int(w);
+      // 두 정수를 직접 찾는다.
+      const found: [number, number][] = [];
+      for (const x of range(-60, 60))
+        for (const y of range(-60, 60))
+          if (x ** 3 + y ** 3 === N) found.push([x, y]);
+      need(found.length >= 2);
+      const half = found.filter(([x, y]) => x > y);
+      return res(
+        found.map(([x, y]) => `$(${x}, ${y})$`).join(", "),
+        times(E("x+y"), E("x^2-xy+y^2")),
+        4 * N,
+        half.map(([x, y]) => eq("(x-y)^2", (x - y) ** 2)),
+        half.flatMap(([x, y]) => [x, y]),
+      );
+    },
+  }),
 ];
+
+/** x³+y³=N인 정수의 짝(x>y). x+y가 작은 것부터 */
+function cubePairs(N: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let x = -60; x <= 60; x++)
+    for (let y = -60; y <= x; y++) if (x ** 3 + y ** 3 === N) out.push([x, y]);
+  return out.sort((a, b) => a[0] + a[1] - (b[0] + b[1]));
+}
+/** d³ ≤ 4N인 N의 양의 약수 d */
+function cubeSums(N: number): number[] {
+  return span(1, N).filter((d) => N % d === 0 && d ** 3 <= 4 * N);
+}
+/** N을 나누는 가장 큰 세제곱수로 나눈 몫 */
+function cubeFree(N: number): number {
+  let v = N;
+  for (let k = 2; k ** 3 <= v; k++) while (v % k ** 3 === 0) v /= k ** 3;
+  return v;
+}
 
 /* ── 도움 함수 ── */
 

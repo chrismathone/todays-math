@@ -70,7 +70,7 @@ const HC10111_CELLS = {
   "심화중 서술형": 18,
   "심화상 객관식": 10,
   "심화상 단답형": 13,
-  "심화상 서술형": 13,
+  "심화상 서술형": 18,
 };
 /** √R을 k√n 꼴로 적은 글(제곱수이면 정수) */
 function rad(R: number): string {
@@ -596,5 +596,91 @@ describe("HC10111 확장 판", () => {
       "two-reals-with-a-cubic-relation",
     ])
       expect(spec(key).difficulty, key).toBe("응용");
+  });
+
+  describe("새 구조: 세제곱의 합이 주어진 두 정수", () => {
+    const KEY = "integer-pairs-with-a-cube-sum";
+    const pairs = (N: number) => {
+      const out: [number, number][] = [];
+      for (let x = -80; x <= 80; x++)
+        for (let y = -80; y <= 80; y++)
+          if (x ** 3 + y ** 3 === N) out.push([x, y]);
+      return out;
+    };
+    const shown = (m: { answer: string }) =>
+      [...m.answer.matchAll(/\$\((-?\d+), (-?\d+)\)\$/g)].map(
+        ([, x, y]) => `${x},${y}`,
+      );
+
+    it("답은 식을 직접 만족시키는 순서쌍 전부이고, 인수분해를 다시 곱하면 처음 식이다", () => {
+      for (const {
+        a: [N],
+        m,
+      } of made(KEY)) {
+        const all = pairs(N).map(([x, y]) => `${x},${y}`);
+        expect(shown(m).sort(), String(N)).toEqual(all.sort());
+        for (const [x, y] of [
+          [2, -5],
+          [7, 3],
+          [-4, -1],
+        ])
+          expect((x + y) * (x * x - x * y + y * y)).toBe(x ** 3 + y ** 3);
+        // 범위 d³ ≤ 4N은 답의 x+y를 하나도 빼지 않는다.
+        for (const [x, y] of pairs(N))
+          expect((x + y) ** 3).toBeLessThanOrEqual(4 * N);
+      }
+    });
+
+    it("조건을 빼거나 흔한 오류대로 하면 답이 달라진다", () => {
+      const branches = new Set<string>();
+      for (const {
+        a: [N],
+        m,
+      } of made(KEY)) {
+        branches.add(m.branch);
+        const all = pairs(N);
+        // «정수»를 «자연수»로 읽으면(흔한 오류 1) 부호가 다른 짝이 빠진다 — 부호가 같은 짝만인 갈래는 0이 빠진다.
+        const naturals = all.filter(([x, y]) => x > 0 && y > 0);
+        if (m.branch !== "부호가 같은 짝만")
+          expect(naturals.length).toBeLessThan(all.length);
+        // 처음 맞은 d에서 멈추면 짝이 모자란다.
+        const ds = [...new Set(all.map(([x, y]) => x + y))];
+        expect(ds.length).toBeGreaterThanOrEqual(2);
+        // x-y의 양수만 쓰면 순서를 바꾼 쌍이 빠진다.
+        expect(all.filter(([x, y]) => x > y).length).toBe(all.length / 2);
+        // 채점 기준 넷: 인수분해 · 범위 · 약수마다 · 두 수
+        const marked = m.steps.filter((s) => Array.isArray(s));
+        expect(marked.length).toBe(4);
+        for (const c of marked) expect((c as string[]).length).toBe(4);
+      }
+      expect(branches.size).toBe(3);
+      // 채점 기준의 흔한 오류(xy를 구하는 식을 틀림)대로 순서쌍을 구하면 정답이 아니다.
+      const byRule = (N: number, xyOf: (d: number) => number) => {
+        const out: string[] = [];
+        for (let d = 1; d ** 3 <= 4 * N; d++) {
+          if (N % d) continue;
+          const xy = xyOf(d);
+          const r = Math.sqrt(d * d - 4 * xy);
+          if (!Number.isInteger(xy) || !Number.isInteger(r)) continue;
+          for (const t of new Set([r, -r]))
+            out.push(`${(d + t) / 2},${(d - t) / 2}`);
+        }
+        return out.sort();
+      };
+      for (const {
+        a: [N],
+        m,
+      } of made(KEY)) {
+        const right = shown(m).sort();
+        expect(byRule(N, (d) => (d * d - N / d) / 3)).toEqual(right);
+        expect(byRule(N, (d) => (d * d + N / d) / 3)).not.toEqual(right);
+        expect(byRule(N, (d) => d * d - N / d)).not.toEqual(right);
+      }
+      // 부호가 같은 짝만인 갈래에서도 자연수 오류는 «범위»나 «약수마다» 기준에서 걸리지 않으므로 다른 오류(멈춤)를 둔다.
+      for (const { m } of made(KEY))
+        expect((m.steps[2] as readonly string[])[3]).toMatch(
+          /멈추어 다른 경우를 빠뜨렸다/,
+        );
+    });
   });
 });
