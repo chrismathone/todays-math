@@ -223,13 +223,21 @@ export function sturdy<T extends Record<string, More<never>>>(
   return table;
 }
 /** 새 구조의 유형에도 같은 미리 보기를 단다 */
-export function sturdyAll<T extends readonly HighSpec[]>(list: T): T {
-  for (const s of list) if (s.more) audited(s, s.more as More<never>);
+export function sturdyAll<T extends readonly HighSpec[]>(
+  list: T,
+  /**
+   * 쌍 열쇠(`More.twin`)마다 지나게 할 후보의 수. 적으면 한 쌍이 `PLENTY`를 다 채우지 않아 드문 갈래의 후보까지
+   * 미리 보기에 든다. 고르기는 쌍마다 하나만 쓰므로 더 지나도 쓰이지 않는다. 없으면 쌍을 세지 않는다.
+   */
+  perTwin?: number,
+): T {
+  for (const s of list) if (s.more) audited(s, s.more as More<never>, perTwin);
   return list;
 }
-function audited(s: HighSpec, m: More<never>) {
+function audited(s: HighSpec, m: More<never>, perTwin?: number) {
   const own = m.audit as Audit | undefined;
   const seen = new Map<string, string | false>();
+  const twins = new Map<string, number>();
   let passed = 0;
   (m as { audit?: Audit }).audit = (...a: unknown[]) => {
     const first = own?.(...a);
@@ -238,9 +246,16 @@ function audited(s: HighSpec, m: More<never>) {
     const known = seen.get(k);
     if (known !== undefined) return known;
     if (passed >= PLENTY) return "후보가 넉넉함";
+    const twin =
+      perTwin && m.twin
+        ? String((m.twin as (...x: unknown[]) => unknown)(...a))
+        : undefined;
+    if (twin !== undefined && (twins.get(twin) ?? 0) >= perTwin!)
+      return "같은 쌍이 넉넉함";
     const v = loose(s, a);
     seen.set(k, v);
     if (!v) passed++;
+    if (!v && twin !== undefined) twins.set(twin, (twins.get(twin) ?? 0) + 1);
     return v;
   };
 }
