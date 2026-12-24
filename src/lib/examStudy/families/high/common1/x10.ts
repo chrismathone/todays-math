@@ -539,8 +539,18 @@ export const x10: HighExpansion = {
           3,
           `$R(x)$가 $${X.minus(r).tex}$로 나누어떨어짐을 쓰지 않고 $R(x)=ax+b$로만 놓아 미지수가 둘 남았다.`,
         );
-        return remark(
+        // 마지막 확인 고칠 흠 2(119): «f(r)의 값을 A로 보았다»는 R(r)=0과 바로 모순이다 — R(s)를 구할 때 x-r에
+        // x=s를 넣은 값을 s로 계산한 잘못으로(k가 정해지고 정답과 다르다).
+        const A = k * (s - r);
+        const sw = s === 0 ? r : s;
+        const wrong2 = remark(
           wrong,
+          1,
+          3,
+          `$${X.minus(r).tex}$에 $x=${s}$를 넣은 값을 $${sw}$로 계산하여 $${sw === 1 ? "" : sw === -1 ? "-" : sw}k=${A}$로 썼다.`,
+        );
+        return remark(
+          wrong2,
           3,
           2,
           `더한 식에 $x=${r}$, $x=${s}$를 대입하여 나머지를 구해도 된다. $R(x)$와 더한 식을 합친 $${sum.tex}$를 한꺼번에 $${expand([r, s]).tex}$로 나누어 나머지를 구해도 되고, 그 나머지가 맞으면 다음 기준의 점수도 준다.`,
@@ -790,14 +800,49 @@ export const x10: HighExpansion = {
           3,
           `$f(${s})=R(${s})$에서 $${lhs(s)}=k$를 $${lhs(wrongC)}=k$로 써서 $a$의 계수를 잘못 썼다.`,
         );
+        const right = countOf(r, A, s, lo, hi);
         // 재검토 막는 흠 1: x의 차가 1이면 «두 값의 차로 나누지 않았다»는 값을 바꾸지 않는다.
-        if (Math.abs(s - r) === 1)
+        // 마지막 확인 막는 흠 1(177): «빼는 순서를 바꾸어 a의 부호를 반대로»는 k를 2A-k로 바꾸는 것과 같아 개수가
+        // 늘 같다 — a의 계수의 차를 잘못 계산한 것으로(차를 두 계수의 절댓값의 합 등으로).
+        if (Math.abs(s - r) === 1) {
+          const D = s - r;
+          const Dw = [Math.abs(s) + Math.abs(r), s + r, 2 * D, 3 * D].find(
+            (v) =>
+              v !== 0 &&
+              Math.abs(v) !== Math.abs(D) &&
+              ![-1, right].includes(countWith(A, v, lo - r, hi - r)),
+          );
+          if (Dw === undefined)
+            throw Error(
+              "remainder-positive: 기준 2의 이어지는 잘못을 찾지 못했다",
+            );
+          const ka = `k${A < 0 ? `+${-A}` : `-${A}`}`;
           out = remark(
             out,
             1,
             3,
-            `두 식을 변끼리 뺄 때 빼는 순서를 다르게 하여 $a$의 부호를 반대로 구하였다.`,
+            `두 식을 변끼리 뺄 때 $${aTerm(s)}-(${aTerm(r)})$를 $${aTerm(Dw)}$로 계산하여 $a=${Dw < 0 ? "-" : ""}\\dfrac{${ka}}{${Math.abs(Dw)}}$로 구하였다.`,
           );
+        }
+        // 마지막 확인 고칠 흠 1(173~177): «음수로 나눌 때 부등호의 방향을 바꾸지 않았다»는 두 부등식이 모두 k의
+        // 아래쪽만 막아 개수가 끝없다 — 왼쪽 끝의 값 R(lo)를 잘못 계산한 것으로(x-r의 값을 잘못 넣음).
+        const el = lo - r;
+        const ew = [lo + r, el + 1, el - 1, el + 2].find(
+          (v) =>
+            v !== el &&
+            v < 0 &&
+            ![-1, right].includes(countWith(A, s - r, v, hi - r)),
+        );
+        if (ew === undefined)
+          throw Error(
+            "remainder-positive: 기준 3의 이어지는 잘못을 찾지 못했다",
+          );
+        out = remark(
+          out,
+          3,
+          3,
+          `$R(${lo})$를 구할 때 $${aTerm(el)}+${A}$를 $${aTerm(ew)}+${A}$로 계산하였다.`,
+        );
         return out;
       },
     }),
@@ -851,6 +896,14 @@ export const x10: HighExpansion = {
             2,
             3,
             `앞의 식을 뒤의 식에 대입할 때 상수의 부호를 틀려 $c=${k}$로 구하였다.`,
+          );
+          // 마지막 확인 고칠 흠 3(164~168): «몫에 곱해진 수를 나머지에 더하지 않았다»는 둘째 나머지가 ax+b로 남아
+          // a=b만 나오고 c가 정해지지 않는다 — 더할 식을 뺀 잘못으로(a, b가 정해지고 정답과 다르다).
+          out = remark(
+            out,
+            1,
+            3,
+            `몫에 수를 곱한 식을 나머지에 더하지 않고 뺐다.`,
           );
           // 고칠 흠 4: 삼차항의 계수가 1이면 «계수를 몫에 나타내지 않음»은 잘못이 아니다.
           if (k === 1)
@@ -1479,14 +1532,29 @@ export function wrongCount(
   lo: number,
   hi: number,
 ): number {
+  return countWith(A, c - r, lo - r, hi - r);
+}
+/**
+ * R(x)=a(x-r)+A, a=(k-A)/D에서 R(lo)=a·el+A>0, R(hi)=a·eh+A>0인 정수 k의 개수. 바른 풀이는 D=s-r, el=lo-r,
+ * eh=hi-r이다. 개수가 끝없이 많으면(한쪽만 막힘) -1.
+ */
+export function countWith(
+  A: number,
+  D: number,
+  el: number,
+  eh: number,
+): number {
   const ok = (k: number) =>
-    [lo, hi].every((v) => {
-      const top = A * (c - r) + (k - A) * (v - r);
-      return top !== 0 && Math.sign(top) === Math.sign(c - r);
+    [el, eh].every((e) => {
+      const top = A * D + (k - A) * e;
+      return top !== 0 && Math.sign(top) === Math.sign(D);
     });
-  return span(-3000, 3000).filter(ok).length;
+  const ks = span(-3000, 3000).filter(ok);
+  return ks.includes(-3000) || ks.includes(3000) ? -1 : ks.length;
 }
 const countOf = wrongCount;
+/** 일차식의 a의 계수 글(1 · -1은 숫자를 지운다) */
+const aTerm = (c: number) => (c === 1 ? "a" : c === -1 ? "-a" : `${c}a`);
 
 /** 세 근 xs에서 x=t의 값을 세 나머지로 나타낼 때의 계수(라그랑주 가중치) */
 function weights(xs: readonly number[], t: number): number[] {

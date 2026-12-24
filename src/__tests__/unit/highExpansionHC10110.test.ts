@@ -12,7 +12,10 @@ import {
 import { E, at, divide, same } from "@/lib/examStudy/families/high/check";
 import { twinKeys, sameKeys } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
-import { wrongCount } from "@/lib/examStudy/families/high/common1/x10";
+import {
+  countWith,
+  wrongCount,
+} from "@/lib/examStudy/families/high/common1/x10";
 
 const LESSON = "HC10110";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -515,6 +518,73 @@ describe("HC10110 확장 판", () => {
         expect(crit(m, 0)[3]).toMatch(
           /나누어떨어짐을 쓰지 않고 \$R\(x\)=ax\+b\$로만 놓아 미지수가 둘 남았다/,
         );
+    });
+
+    // 마지막 확인(기준 1 만이 아니라 뒤의 기준까지): 177 기준 2 · 173~177 기준 3 · 119 기준 2 · 164~168 기준 2.
+    const coefOfA = (t: string) =>
+      t === "a" ? 1 : t === "-a" ? -1 : Number(t.slice(0, -1));
+    it("remainder-positive-on-an-interval~2 기준 2 · 3: 오류대로 하면 k가 양쪽으로 막히고 개수가 정답과 다르다", () => {
+      for (const {
+        a: [r, A, s, lo, hi],
+        m,
+      } of made("remainder-positive-on-an-interval~2")) {
+        const right = Number(m.answer.replaceAll("$", ""));
+        expect(countWith(A, s - r, lo - r, hi - r)).toBe(right);
+        const two = crit(m, 1)[3];
+        if (Math.abs(s - r) === 1) {
+          const hit =
+            /로 계산하여 \$a=(-?)\\dfrac\{k[+-]\d+\}\{(\d+)\}\$로 구하였다/.exec(
+              two,
+            );
+          expect(hit, two).not.toBeNull();
+          const Dw = (hit![1] ? -1 : 1) * Number(hit![2]);
+          expect(Math.abs(Dw)).not.toBe(Math.abs(s - r));
+          const got = countWith(A, Dw, lo - r, hi - r);
+          expect(got, two).not.toBe(-1);
+          expect(got, two).not.toBe(right);
+        } else expect(two).toBe("두 값의 차로 나누지 않았다.");
+        const three = crit(m, 3)[3];
+        const hit =
+          /\$(-?\d*a)\+(\d+)\$를 \$(-?\d*a)\+(\d+)\$로 계산하였다/.exec(three);
+        expect(hit, three).not.toBeNull();
+        expect(coefOfA(hit![1])).toBe(lo - r);
+        expect(Number(hit![2])).toBe(A);
+        const got = countWith(A, s - r, coefOfA(hit![3]), hi - r);
+        expect(got, three).not.toBe(-1);
+        expect(got, three).not.toBe(right);
+      }
+    });
+    it("remainder-with-a-known-factor~2 기준 2: x-r에 x=s를 넣은 값을 잘못 쓰면 k가 정해지고 정답과 다르다", () => {
+      for (const {
+        a: [r, s, k],
+        m,
+      } of made("remainder-with-a-known-factor~2")) {
+        const two = crit(m, 1)[3];
+        const hit =
+          /넣은 값을 \$(-?\d+)\$로 계산하여 \$-?\d*k=(-?\d+)\$로 썼다/.exec(
+            two,
+          );
+        expect(hit, two).not.toBeNull();
+        expect(Number(hit![2])).toBe(k * (s - r));
+        expect(Number(hit![1])).not.toBe(s - r);
+        expect((k * (s - r)) / Number(hit![1])).not.toBe(k);
+      }
+    });
+    it("coefficients-trade-places~2 기준 2: 더할 식을 빼면 c는 같고 b · a가 정답과 다르다", () => {
+      for (const {
+        a: [mm, h, k, t, a],
+        m,
+      } of made("coefficients-trade-places~2")) {
+        expect(crit(m, 1)[3]).toBe(
+          "몫에 수를 곱한 식을 나머지에 더하지 않고 뺐다.",
+        );
+        // f(t)=(t²-m)(kt-k)+at+b, 바른 b=a+(h-m)k, 오류의 b=a-(h-m)k — a의 식이 (t+1)a=… 로 정해지고 달라진다.
+        const d = h - mm;
+        const w = (t * t - mm) * (k * t - k) + a * t + a + d * k;
+        const wrongA = (w - (t * t - mm) * (k * t - k) + d * k) / (t + 1);
+        expect(t + 1).not.toBe(0);
+        expect(wrongA).not.toBe(a);
+      }
     });
   });
 });
