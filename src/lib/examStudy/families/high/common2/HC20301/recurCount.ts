@@ -103,15 +103,15 @@ const choose = (n: number, r: number): number =>
  */
 function backward(a: number, p: number, q: number, N: number, v: number) {
   const L = Math.floor(Math.log2(N));
-  const pairs: { z: number; o: number; ns: number[] }[] = [];
+  const pairs: { z: number; o: number; ns: number[]; all: number[] }[] = [];
   for (let l = 0; l <= L; l++)
     for (let o = 0; o <= l; o++) {
       const z = l - o;
       if (a + p * z + q * o !== v) continue;
-      const ns: number[] = [];
-      for (let n = 2 ** l; n < 2 ** (l + 1) && n <= N; n++)
-        if (bits(n).zeros === z && bits(n).ones === o) ns.push(n);
-      pairs.push({ z, o, ns });
+      const all: number[] = [];
+      for (let n = 2 ** l; n < 2 ** (l + 1); n++)
+        if (bits(n).zeros === z && bits(n).ones === o) all.push(n);
+      pairs.push({ z, o, ns: all.filter((n) => n <= N), all });
     }
   return { L, pairs };
 }
@@ -134,7 +134,7 @@ function backSteps(
     `$${N}$ 이하이면 $z+o\\le ${L}$이고, 이 가운데 $${expr}=${v}$인 $(z, o)$는 ${pairs.map(({ z, o }) => `$(${z}, ${o})$`).join(", ")}이다.`,
   ];
   const parts: number[] = [];
-  for (const { z, o, ns } of pairs) {
+  for (const { z, o, ns, all } of pairs) {
     const l = z + o;
     parts.push(ns.length);
     if (l === 0) out.push(`$(z, o)=(0, 0)$이면 $n=1$이다.`);
@@ -142,12 +142,18 @@ function backSteps(
       out.push(
         `$(z, o)=(${z}, ${o})$이면 $n$은 $2^{${l}}$ 이상 $2^{${l + 1}}$ 미만이고, 내려가는 $${l}$번 가운데 홀수인 차례 $${o}$번을 고를 때마다 하나씩 정해지므로 $${"{}"}_{${l}}\\mathrm{C}_{${o}}=${choose(l, o)}$개이다.`,
       );
-    else
+    else {
+      // 그런 n 을 찾는 길(재검토 137 ~ 144): 1 에서 시작해 «2배 하기» z 번과 «2배 하고 1 더하기» o 번을 늘어놓아 만든
+      // 수를 작은 것부터 쓴다. N 을 넘는 첫 수까지 적고, 그 뒤에 더 있을 때만 «…»를 붙인다.
+      const shown = all.slice(0, ns.length + 1);
+      const list = `${shown.join(", ")}${all.length > shown.length ? ", \\ldots" : ""}`;
       out.push(
-        ns.length
-          ? `$(z, o)=(${z}, ${o})$이면 $n$은 $2^{${l}}$ 이상 $${N}$ 이하이고, 그 가운데 이렇게 내려가는 것은 $n=${ns.join("$, $")}$의 $${ns.length}$개이다.`
-          : `$(z, o)=(${z}, ${o})$이면 $n$은 $2^{${l}}$ 이상이어야 하는데, $${N}$ 이하에는 이렇게 내려가는 것이 없다.`,
+        `$(z, o)=(${z}, ${o})$이면 $n$은 $2^{${l}}$ 이상 $2^{${l + 1}}$ 미만이다. $1$에서 시작해 $2$배 하기 $${z}$번과 $2$배 하고 $1$ 더하기 $${o}$번을 늘어놓아 만든 수를 작은 것부터 쓰면 $${list}$이고, ` +
+          (ns.length
+            ? `$${N}$ 이하인 것은 $${ns.length}$개이다.`
+            : `가장 작은 것이 $${N}$보다 커서 $${N}$ 이하인 것은 없다.`),
       );
+    }
   }
   const seen = parts.filter((k) => k > 0);
   if (seen.length > 1)

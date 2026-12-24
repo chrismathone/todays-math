@@ -156,6 +156,26 @@ function shown(
   }
   return out;
 }
+/**
+ * 같은 문항의 열쇠(재검토 — 80 · 82 는 함수와 정의역이 같고 A 의 한 끝만 다르며, 84 는 함숫값에 2 를 더한 것, 81 은 79 를
+ * 옮긴 것): 정의역의 x 차례대로 «함숫값 − 가장 작은 함숫값»과 «그 값이 A 에 드는가»를 적고, 좌우로 뒤집거나(x 의 차례를
+ * 거꾸로) 위아래로 뒤집은(가장 큰 함숫값 − 함숫값) 넷 가운데 가장 작은 글을 쓴다. 옮기거나 뒤집어 함수와 정의역이 같고
+ * R∩A 의 모양도 같으면 같은 문항이다.
+ */
+function unionKey(vals: readonly number[], u: number, w: number) {
+  const lo = Math.min(...vals);
+  const hi = Math.max(...vals);
+  const inA = (y: number) => (u <= y && y <= w ? "+" : "-");
+  // A 의 두 끝도 같은 자로 잰다 — 함수가 같아도 A 의 크기나 자리가 다르면 다른 문항이다(재검토가 둔 85 · 87).
+  const forms = [
+    { s: vals.map((v) => `${v - lo}${inA(v)}`), a: `${u - lo}~${w - lo}` },
+    { s: vals.map((v) => `${hi - v}${inA(v)}`), a: `${hi - w}~${hi - u}` },
+  ].flatMap(({ s, a }) => [
+    `${s.join(",")}|${a}`,
+    `${[...s].reverse().join(",")}|${a}`,
+  ]);
+  return forms.sort()[0];
+}
 /** 보기 차례 o(0 ~ 3)는 조건의 칸이다 — 같은 조건이 차례 넷으로 나란히 서서, 고르는 쪽이 덜 쓰인 정답 번호를 고른다. */
 const orderOf = (o: number) => ORDERS[o];
 const PROMPT =
@@ -175,37 +195,49 @@ export const rangeUnion = spec<A>({
   args: [],
   more: {
     domain:
-      "정의역은 정수 s ~ t(원소 넷 ~ 일곱, −6 ~ 6), 식은 k(x−h)²+c(k=±1) 또는 k|x−h|+c(k=±1 · 2), h 는 −3 ~ 3, c 는 −4 ~ 4, A 는 정수 u ~ w(원소 셋 ~ 여섯)",
+      "정의역은 정수 s ~ t(원소 넷 ~ 일곱, −6 ~ 6), 식은 k(x−h)²+c(k=±1 · ±2) 또는 k|x−h|+c(k=±1 · ±2 · ±3), h 는 −3 ~ 3, c 는 −4 ~ 4, A 는 정수 u ~ w(원소 셋 ~ 여섯)",
     when: "정의역에 음수가 있고, 치역에 같은 함숫값이 모인 것이 있으며, R 와 A 가 겹치되 어느 쪽도 다른 쪽에 들지 않는다. 치역 대신 정의역으로 · 치역을 가장 작은 값 ~ 가장 큰 값의 정수 전체로 · 음수인 x 를 빠뜨리고 센 답이 정답과 다르다. 오답 가운데 n(A) · n(R) 이상이고 서로 다르며 정답과 다른 것이 넷 이상이다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
     branch: "이차함수 / 절댓값이 든 함수",
     load: "함숫값의 절댓값 12 이하",
-    each: () =>
-      spread(
+    // 고른 열은 고정표(fixed.ts)에 있다 — 재검토를 지난 일곱과 81 · 82 · 84 자리의 새 셋.
+    each: () => [
+      // 재검토: 원소의 간격이 다른 치역(이차항의 계수 ±2 · 절댓값의 계수 ±3)도 둔다.
+      // 함수만으로 갈리는 거름(함숫값이 큼 · 같은 함숫값이 없음 — test 와 같은 것)을 A 를 곱하기 전에 건다. 후보가
+      // 수백만이라 공용 시험(20초)이 넘쳤다.
+      ...(spread(
         grid(
           span(-6, -1),
           [3, 4, 5, 6],
           [0, 1],
-          [1, -1, 2],
+          [1, -1, 2, -2, 3, -3],
           span(-3, 3),
           span(-4, 4),
-          span(-6, 8),
-          [2, 3, 4, 5],
         )
-          .filter(
-            ([s, len, kind, k]) => s + len <= 6 && (kind === 1 || k !== 2),
-          )
-          .map(([s, len, kind, k, h, c, u, lenA]) => [
-            s,
-            s + len,
-            kind,
-            k,
-            h,
-            c,
-            u,
-            u + lenA,
-          ]),
+          .filter(([s, len, kind, k, h, c]) => {
+            if (s + len > 6 || (!kind && Math.abs(k) > 2)) return false;
+            const vals = range(s, s + len).map((x) =>
+              kind ? k * Math.abs(x - h) + c : k * (x - h) ** 2 + c,
+            );
+            return (
+              vals.every((v) => Math.abs(v) <= 12) &&
+              new Set(vals).size < vals.length
+            );
+          })
+          .flatMap(([s, len, kind, k, h, c]) =>
+            grid(span(-6, 8), [2, 3, 4, 5]).map(([u, lenA]) => [
+              s,
+              s + len,
+              kind,
+              k,
+              h,
+              c,
+              u,
+              u + lenA,
+            ]),
+          ),
         "h2-0301-range-union",
-      ).flatMap((a) => [0, 1, 2, 3].map((o) => [...a, o])) as A[],
+      ).flatMap((a) => [0, 1, 2, 3].map((o) => [...a, o])) as A[]),
+    ],
     test: (s, t, kind, k, h, c, u, w, o) => {
       const f = fText(kind, k, h, c);
       const xs = range(s, t);
@@ -261,14 +293,17 @@ export const rangeUnion = spec<A>({
       return false;
     },
     twin: (...args) => args.join("|"),
-    // 치역 R 와 A 를 함께 위아래로 옮기거나 뒤집어도(y → c − y) 같은 문항이다(검토 132 = 134 — 정의역이 달라도).
+    // 열쇠 둘: (1) 치역 R 와 A 를 함께 위아래로 옮기거나 뒤집어도(y → c − y) 같은 문항이다(검토 132 = 134 — 정의역이
+    // 달라도). (2) 함수와 정의역이 옮기거나 뒤집어 같고 R∩A 의 모양도 같으면 같은 문항이다(재검토 80 · 82 · 84, 79 · 81).
     same: (s, t, kind, k, h, c, u, w) => {
-      const R = [
-        ...new Set(range(s, t).map((x) => valueAt(fText(kind, k, h, c), x))),
-      ];
+      const vals = range(s, t).map((x) => valueAt(fText(kind, k, h, c), x));
+      const R = [...new Set(vals)];
       const fwd = `${R.map((v) => v - u).sort((p, q) => p - q)}|${w - u}`;
       const back = `${R.map((v) => w - v).sort((p, q) => p - q)}|${w - u}`;
-      return [`h2f1:rangeunion:${fwd < back ? fwd : back}`];
+      return [
+        `h2f1:rangeunion:${fwd < back ? fwd : back}`,
+        `h2f1:rangeunionfn:${unionKey(vals, u, w)}`,
+      ];
     },
     count: 10,
   },
