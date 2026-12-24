@@ -33,6 +33,7 @@ import { x05 } from "./common1/x05";
 import { x06 } from "./common1/x06";
 import { x223 } from "./common1/inequalities/x223";
 import { x224 } from "./common1/inequalities/x224";
+import { x228 } from "./common1/conditions/x228";
 import { verifyDraft } from "../../evidence";
 import {
   createHighItemFamily,
@@ -79,6 +80,7 @@ export const HIGH_EXPANSIONS: readonly HighExpansion[] = [
   x06,
   x223,
   x224,
+  x228,
 ];
 
 let built: readonly HighItemFamily[] | undefined;
