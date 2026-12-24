@@ -104,7 +104,8 @@ function slotsOf(b: Batch): Map<string, string> {
   const family = new Map(b.rows.map((r) => [r.externalId, r.familyId]));
   for (const r of b.recipes) {
     const families = r.familyIds ?? b.familyIds;
-    if (families.length !== r.externalIds.length)
+    // 이번 공개에서 뺀 문항(`withheld`)은 행이 없다 — 그 유형의 자리는 비어 있다.
+    if (families.length !== r.externalIds.length + (r.withheld?.length ?? 0))
       stop(`${b.key}: 씨앗 ${r.seed}의 유형과 문항 수가 다르다`);
     const seen = new Set<string>();
     for (const id of r.externalIds) {

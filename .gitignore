@@ -67,6 +67,10 @@ scripts/qa/reports/*
 scripts/qa/reports/high-common1-items/*
 !scripts/qa/reports/high-common1-items/manifest*.json.gz
 !scripts/qa/reports/high-common1-items/published/
+# 늘린 판(x1)의 명부 — 얼린 묶음(`publishedX1.json`)과 목록 · 시험이 읽고, 운영에 쓸 때 이 파일의 지문을 견준다.
+!scripts/qa/reports/high-common1-items-x1/
+scripts/qa/reports/high-common1-items-x1/*
+!scripts/qa/reports/high-common1-items-x1/manifest.json.gz
 !scripts/qa/reports/high-gap-open/
 # 변형 공간 자 — **「얼마나 더 늘릴 수 있나」의 유일한 근거**(2026-09-02).
 # `scripts/import/plans/…-대량확대*.json` 이 이 값에서 소단원별 벌 수를 정했다.

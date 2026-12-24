@@ -36,6 +36,14 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     note: "공통수학1 원작 7,200행 — 공개 문항 143개를 고쳐 새 ID 로 바꾼 판(4594f7fd… 위 · 옛 행은 swap-cutover 로 거둔다)",
   },
   {
+    sha256: "2459a9a08c3877282e816ccd19d515ad664e7ca7ef17da4c249941bfd4bb1902",
+    note: "공통수학1 원작 HC10216 · HC10222 까지 7,476행(4b3f061… 의 144묶음 그대로 · 첫 공개 두 차시 276행을 뒤에 — 별책 풀이가 한 쪽을 넘는 24행은 뺐다, withheld.json)",
+  },
+  {
+    sha256: "f2ca0977ccf7cd050ada357342b0d39e9c553b7587e8842c9166f561abccf583",
+    note: "공통수학1 늘린 판(x1) 25차시 4,392행 — 통과 표(2026-12-24 밤) 4,451 에서 별책 풀이가 한 쪽을 넘는 59행을 뺐다(withheld.json) · 차시마다 묶음을 나누어 얼렸다",
+  },
+  {
     // 되돌리기용 정확 목록에는 없다. ENGINE_APPROVAL_TABLE 을 끄면 이 행들은 엔진 문항에서 빠진다.
     sha256: "cd4c44156bc6a1c04c1dcc24d2150638edac2aa32f8aa0677d60dd0eb05318d1",
     note: "공통수학2 411 · 대수 351 · 미적분1 382 · 확률과 통계 459 · 기하 4 — 보강 문항 1,607행",

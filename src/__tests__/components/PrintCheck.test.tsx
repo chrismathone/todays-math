@@ -322,7 +322,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 218: english-reading-result-sheet — 영어 지문 과제의 반별 결과 A4.
     // 219: english-reading-weekly-sheet — 영어 지문 과제의 주간 오답 A4(학생용 · 교사용).
     // 220: high-common1-second-half-20261224 — 공통수학1 자체 문항(연립 · 부등식 · 경우의 수 · 행렬).
-    expect(ITEMS.length).toBe(220);
+    // 221: high-common1-x1-first-20261224 — 공통수학1 늘린 판 · 삼차방정식의 근의 조건 · 부정방정식.
+    expect(ITEMS.length).toBe(221);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

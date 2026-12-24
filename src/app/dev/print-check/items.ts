@@ -5347,6 +5347,26 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "공통수학1에서 연립이차방정식 · 이차부등식 · 조합 · 행렬의 곱셈을 고르고 난도와 형식을 섞어 열두 문항쯤 담아 문제지와 정답지를 인쇄한다. 그래프가 있는 이차부등식 문항을 꼭 넣는다.",
   },
+  {
+    id: "high-common1-x1-first-20261224",
+    changedOn: "2026-12-24",
+    title: "공통수학1 늘린 판 · 삼차방정식의 근의 조건 · 부정방정식",
+    changed:
+      "공통수학1 자체 문항이 4,751문항 늘었다 — 공개한 차시를 같은 꼴로 늘린 스물다섯 차시 4,451문항과 처음 공개하는 두 차시(삼차방정식의 근의 조건 · 부정방정식) 300문항. 조립제법의 표, 경우의 수 바둑판 그림, 정수 조건의 곱 꼴과 판별식 풀이가 새로 찍힌다.",
+    look: "조립제법 표의 칸과 선이 단 폭 안에 드는지, 바둑판 길 그림의 끊긴 길과 점 이름이 읽히는지, (일차식)(일차식)=(정수) 꼴의 표와 경우 나눔이 줄을 넘지 않는지, 행렬 · 연립식의 괄호가 끊기지 않는지, 긴 채점 기준이 정답지에서 잘리지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/examStudy/families/high/common1/cuberoots/",
+      "src/lib/examStudy/families/high/common1/indeterminate/",
+      "src/lib/examStudy/families/high/common1/counting/xk01.ts",
+      "src/lib/examStudy/families/high/common1/x06.ts",
+      "src/lib/examStudy/families/high/index.ts",
+    ],
+    scale: "공통수학1 늘린 판 25개 차시 4,451문항 + 첫 공개 2개 차시 300문항 — 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "공통수학1에서 조립제법(HC10105 · HC10106) · 바둑판 길(HC10301) · 삼차방정식의 근의 조건(HC10216) · 부정방정식(HC10222)을 고르고 객관식 · 단답형 · 서술형을 섞어 열두 문항쯤 담아 문제지와 정답지를 인쇄한다. 바둑판 그림이 있는 문항과 서술형 채점 기준을 꼭 넣는다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

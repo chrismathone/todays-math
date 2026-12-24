@@ -103,7 +103,8 @@ describe("늘린 판 얼리기", () => {
     const m1 = await build(pinned.next, wider);
     same(of(m1, "HC10106"), kept);
     expect(manifestFaults(m1)).toEqual([]);
-  }, 120_000);
+    // 통과 판 HC10105 · HC10106 을 들인 뒤(2026-12-24) 명부를 두 번 짓는 이 시험이 바쁜 맥에서 160초를 넘었다.
+  }, 300_000);
 
   it("올린 차시에 유형을 더하면 새 묶음이 되고, 올린 묶음은 그대로 · 새 문항은 올린 문항과 겹치지 않는다", async () => {
     const xs = small();

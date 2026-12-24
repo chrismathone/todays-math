@@ -17,6 +17,7 @@ import {
 } from "@/lib/examStudy/families/high/expansion";
 import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
 import { highLesson } from "@/lib/examStudy/families/reasoning/high/curriculum";
+import WITHHELD_JSON from "./withheld.json";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import {
   formatRuleVersion,
@@ -77,6 +78,14 @@ export function batchesOf(
   return out;
 }
 
+/**
+ * 이번 공개에서 뺀 문항(`withheld.json`) — 정답과 해설 별책에서 풀이 한 항목이 한 쪽을 넘어 교재 조판이 멈춘다
+ * (`solution-heights.ts` 로 잰 값 · 2026-12-25 총괄 msg_afaad724dde2). 글을 줄이지 않고 행만 뺀다.
+ */
+export const WITHHELD: ReadonlySet<string> = new Set(
+  (WITHHELD_JSON as { items: readonly { externalId: string }[] }).items.map((i) => i.externalId),
+);
+
 export async function buildManifest(
   units: readonly { id: string; chapter: string; section: string }[],
   /** 확장 판이면 `EXPANSION.edition`. 없으면 공개한 판이고, 그 결과는 이 칸이 생기기 전과 같다. */
@@ -128,12 +137,16 @@ export async function buildManifest(
       for (let seed = 0; seed < size; seed++) {
         // 문항 수가 다른 유형이 섞이면 이 씨앗에서 아직 남은 유형만 부른다.
         const ids = mine.filter((f) => sizeOf(f) > seed).map((f) => f.id);
-        const { digest, items } = await replay(ids, format, seed, families);
+        const { digest, items: made } = await replay(ids, format, seed, families);
+        // 별책 풀이가 한 쪽을 넘어 이번 공개에서 뺀 문항(`withheld.json`)은 행을 두지 않는다. 씨앗의 지문은 그대로다.
+        const items = made.filter((i) => !WITHHELD.has(i.externalId));
+        const withheld = made.filter((i) => WITHHELD.has(i.externalId)).map((i) => i.externalId);
         batch.recipes.push({
           seed,
           digest,
           externalIds: items.map((i) => i.externalId),
           ...(ids.length < familyIds.length && { familyIds: ids }),
+          ...(withheld.length && { withheld }),
         });
         batch.rows.push(...items.map((i) => rowOf(i, version)));
       }
@@ -150,6 +163,16 @@ export async function buildManifest(
   if (faults.length) throw new Error(faults.join("\n"));
   return manifest;
 }
+
+/**
+ * 공개한 명부에 아직 없는 단원(2026-12-24 밤 첫 공개 HC10216 · HC10222). 운영 `unit` 표의 ID — 총괄이 운영에서
+ * 읽기 전용으로 확인했다(HC10216 order 519 · HC10222 order 525, msg_b742f28f498f).
+ * `--offline` 은 이 단원을 더해 그 차시까지 만든다.
+ */
+export const FIRST_UNITS: readonly { id: string; chapter: string; section: string; lesson: string }[] = [
+  { id: "06c98940-7b9f-4cbb-b2dd-62041baf1812", chapter: "2. 방정식과 부등식", section: "삼차방정식의 근의 조건", lesson: "HC10216" },
+  { id: "13db45a2-8475-4d39-b13a-e6a6b726a188", chapter: "2. 방정식과 부등식", section: "부정방정식", lesson: "HC10222" },
+];
 
 /**
  * 저장된 명부에 적힌 단원 ID. 차시를 더하지 않고 글만 고쳐 다시 만들 때 DB 를 부르지 않는다(`--offline`).
@@ -174,11 +197,15 @@ async function main() {
     const saved = JSON.parse(
       gunzipSync(readFileSync(fresh ? MANIFEST_PATH : file)).toString("utf8"),
     ) as ItemManifest;
+    // 공개한 판은 저장된 차시에 첫 공개 차시(`FIRST_UNITS`)를 더한다. 앞 차시의 묶음은 그대로다.
+    const first = edition ? [] : FIRST_UNITS.filter((u) => !saved.batches.some((b) => b.lesson === u.lesson));
     return finish(
       file,
       edition,
-      unitsOf(saved),
-      edition ? undefined : new Set(saved.batches.map((b) => b.lesson)),
+      [...unitsOf(saved), ...first],
+      edition
+        ? undefined
+        : new Set([...saved.batches.map((b) => b.lesson), ...first.map((u) => u.lesson)]),
     );
   }
   const client = new PrismaClient({

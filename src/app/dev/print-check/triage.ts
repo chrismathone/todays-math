@@ -1574,6 +1574,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: `highSystemItems` · `highInequalityItems` · `highCountingItems` · `highMatrixItems` 시험이 답의 검산 · 변조 거절 · 그림과 발문의 일치를 본다. 종이에만 남는 것: 작은 첨자와 그래프 라벨이 프린터에서 읽히는가 · 행렬이 줄 간격에 눌리지 않는가.",
     hold: "여섯 줄의 견본에 이 차시들이 없다 — 한 벌을 따로 뽑아 본다.",
   },
+  "high-common1-x1-first-20261224": {
+    verdict: "실물",
+    sheet: "math-sheet",
+    line: "조립제법 표 · 바둑판 길 그림 · 정수 조건의 경우 나눔이 단 폭 안에서 또렷하다",
+    prep: "공통수학1에서 조립제법(HC10105 · HC10106) · 바둑판 길(HC10301) · 삼차방정식의 근의 조건(HC10216) · 부정방정식(HC10222)을 섞어 2단 시험지를 정답과 해설까지 출력",
+    how: "코드로 끝낸 것: 늘린 판 25차시를 통과본 덤프와 문항마다 견주었고(발문 · 정답 · 보기 같음), 첫 공개 두 차시는 모든 칸이 같다 · `highCubicRootItems` · `highIndeterminateItems` 시험이 표기와 검산을 본다. 종이에만 남는 것: 표와 그림이 단 폭에 드는가 · 긴 채점 기준이 정답지에서 잘리지 않는가.",
+    hold: "여섯 줄의 견본에 이 차시들이 없다 — 한 벌을 따로 뽑아 본다.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

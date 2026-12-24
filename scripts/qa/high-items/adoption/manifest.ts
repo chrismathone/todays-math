@@ -94,6 +94,11 @@ export type Batch = {
     digest: string;
     externalIds: string[];
     familyIds?: string[];
+    /**
+     * 이 씨앗이 만들지만 이번 공개에서 뺀 문항의 외부 ID(`withheld.json` — 별책 풀이가 한 쪽을 넘는 것).
+     * 행이 없고 `externalIds` 에도 없다. 다시 만들 때 이 문항은 건너뛴다.
+     */
+    withheld?: string[];
   }[];
   rows: ItemRow[];
   /** 확장 판의 묶음에만 있다. */
@@ -208,6 +213,7 @@ export async function replayBatch(
         `${b.key} 씨앗 ${recipe.seed}: 생성 결과가 명부와 다르다`,
       );
     for (const item of made.items) {
+      if (recipe.withheld?.includes(item.externalId)) continue;
       const want = wanted.get(item.externalId);
       if (
         !want ||

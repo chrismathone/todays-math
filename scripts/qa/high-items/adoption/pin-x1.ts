@@ -22,6 +22,7 @@ import {
   HIGH_EXPANSIONS,
   highExpansionFamilies,
 } from "@/lib/examStudy/families/high";
+import { EXPANSION_SUFFIX } from "@/lib/examStudy/families/high/more";
 import type { HighExpansion } from "@/lib/examStudy/families/high/spec";
 import {
   X1_PIN_PATH,
@@ -34,6 +35,16 @@ import { buildManifest, unitsOf } from "./build";
 import { EXPANSION, type ItemManifest } from "./manifest";
 
 const render = (m: ItemManifest) => JSON.stringify(m, null, 1) + "\n";
+
+/** 그 유형이 JSON 으로 적은 조건을 되살리는 길(`More.revive`)을 가졌는가 */
+function reviveOf(expansions: readonly HighExpansion[], lesson: string, key: string) {
+  const x = expansions.find((e) => e.lesson === lesson);
+  if (!x) return undefined;
+  const own = [...x.extra, ...(x.second ?? [])].find((s) => s.key === key);
+  // 공개한 유형을 늘린 것은 키 끝에 `EXPANSION_SUFFIX`(~2)가 붙어 있다.
+  const base = key.endsWith(EXPANSION_SUFFIX) ? key.slice(0, -EXPANSION_SUFFIX.length) : key;
+  return (x.more[base] ?? own?.more)?.revive;
+}
 
 /** 얼릴 값을 만든다. 저장은 하지 않는다. */
 export async function pinLessons(
@@ -68,9 +79,17 @@ export async function pinLessons(
     for (const id of b.familyIds) {
       if (next.families[id]) throw new Error(`${id}: 이미 다른 묶음에 얼린 유형`);
       const f = byId.get(id)!;
-      const args = f.high.spec.args;
-      // 조건은 JSON 으로 적는다. 다시 읽은 값이 같아야 한다.
-      if (stableStringify(JSON.parse(JSON.stringify(args))) !== stableStringify(args))
+      const raw = f.high.spec.args;
+      // 조건은 JSON 으로 적는다. 다시 읽은 값이 같아야 한다. JSON 으로 적을 수 없는 값(함수)은 그 유형이 되살리는
+      // 길(`More.revive`)을 가질 때만 받는다 — 되살린 값이 같은 문항을 내는지는 아래에서 얼린 값으로 다시 만들어 본다.
+      const args = JSON.parse(JSON.stringify(raw)) as typeof raw;
+      let plain = true;
+      try {
+        plain = stableStringify(args) === stableStringify(raw);
+      } catch {
+        plain = false;
+      }
+      if (!plain && !reviveOf(expansions, f.high.lesson, f.high.spec.key))
         throw new Error(`${id}: 조건을 JSON 으로 그대로 적을 수 없다`);
       next.families = {
         ...next.families,
@@ -79,7 +98,7 @@ export async function pinLessons(
       added++;
     }
   }
-  next.manifests.push({ sha256: sha256(json), lessons: [...lessons], families: added });
+  next.manifests = [...next.manifests, { sha256: sha256(json), lessons: [...lessons], families: added }];
   // 얼린 값으로 다시 만든다(얼린 조건을 고르기 전에 넣으므로 고르는 차례가 바뀐다).
   const again = await buildManifest(units, "x1", undefined, {
     families: highExpansionFamilies(next, expansions),
