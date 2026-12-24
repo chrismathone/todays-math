@@ -10,7 +10,7 @@
  * 응용 이상에만 둔다 · 공개분 고침(pubfix)이 만지는 일곱 유형은 건드리지 않는다 · 앞 회차를 모두 고른 뒤에 고르므로
  * (`HighExpansion.second`) 앞 회차의 문항은 글자까지 그대로다.
  */
-import { E, coef, degree, divide, int, isNil, need, plus, put, res, same, show, squareRoot, type Sum } from "../check";
+import { E, coef, degree, divide, eq, int, isNil, need, plus, put, res, same, show, squareRoot, type Sum } from "../check";
 import { P, wrap } from "../mp";
 import { spec, type HighSpec } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -27,6 +27,7 @@ const C = (cs: readonly number[]) => P.coef(cs);
 const low = (cs: readonly number[], k: number) =>
   cs.reduce<number[]>((r, c, i) => [...r, i ? c + k * r[i - 1] : c], []);
 /** 높은 차수부터의 계수 */
+const last = (l: readonly number[]) => l[l.length - 1];
 const coefs = (f: P) => Array.from({ length: f.deg() + 1 }, (_, i) => f.at("x", f.deg() - i).n);
 /** x 대신 t로 쓴 식 */
 const tt = (f: P) => f.tex.replaceAll("x", "t");
@@ -587,6 +588,164 @@ const rootValue = spec<[number, number, number, number, number, number, number, 
   },
 });
 
+/* ── 응용 · 단답형 ── 앞 차시(HC10103 공통부분의 치환)의 판단 + 조립제법
+ * 나누어지는 식이 (x²+sx+p)(x²+sx+q)의 곱으로, 나누는 식이 x²+sx-c로 주어진다. 공통부분 x²+sx를 t로 놓으면
+ * t에 대한 이차식을 t-c로 나누는 조립제법이 된다. squareBySubstitution과 달리 치환하는 것이 x²이 아니라 일차항이
+ * 있는 식이고, 곱을 전개하지 않고 t의 식으로 바로 옮긴다(정방향 치환 — 전개된 식에서 공통부분을 알아보는 일은 없다). */
+const commonPart = spec<[number, number, number, number]>({
+  key: "synthetic-division-by-substituting-common-part",
+  format: "단답형",
+  difficulty: "응용",
+  title: "공통부분을 한 문자로 놓고 조립제법으로 나눈 몫과 나머지",
+  ability: "problem_solving",
+  plan: "공통부분 x²+sx를 t로 놓아 나누어지는 식을 t의 이차식으로, 나누는 식을 t-c로 바꾸어 조립제법하고 t를 되돌린다.",
+  why: "나누는 식이 이차식이라 그대로는 조립제법을 쓸 수 없고, 두 식에 같이 있는 x²+sx를 한 문자로 보아야 일차식으로 나누는 꼴이 된다.",
+  concepts: [1, 2],
+  pre: [EXPAND, PUT],
+  prompt: "조립제법을 이용하여 $@$를 $@$로 나누었을 때의 몫과 나머지를 차례로 구하시오.",
+  args: [],
+  more: {
+    domain: "공통부분 x²+sx(s는 ±1~3), 두 인수의 상수 p<q(±1~5), 나누는 식의 상수 -c(c는 ±1~6)",
+    when: "나머지 (c+p)(c+q)가 0이 아니다(0이면 나누는 식이 인수와 같아진다).",
+    branch: "나누는 식의 상수항이 음수 / 양수 × 두 인수의 상수의 부호가 같음 / 다름",
+    load: "t의 식의 계수의 절댓값 30 이하",
+    each: () =>
+      spread(
+        grid(nonzero(3), nonzero(5), nonzero(5), nonzero(6)) as [number, number, number, number][],
+        "synthetic-division-by-substituting-common-part",
+      ),
+    test: (_s, p, q, c) =>
+      (p >= q && "맞바꿈") || ((c + p) * (c + q) === 0 && "나누어떨어짐") || (big([p * q, p + q + c, (c + p) * (c + q)], 30) && "값이 큼"),
+    same: (s, p, q, c) => {
+      const U = C([1, s, 0]);
+      return [division(U.minus(c), U.plus(p + q + c), P.num((c + p) * (c + q))), `cp:${Math.abs(s)},${p},${q},${c}`];
+    },
+    count: 5,
+  },
+  make(s, p, q, c) {
+    const U = C([1, s, 0]);
+    const ts = [1, p + q, p * q];
+    const row = low(ts, c);
+    const r = last(row);
+    const Qt = C([1, p + q + c]);
+    const Qx = U.plus(p + q + c);
+    const B = U.minus(c);
+    return {
+      branch: `${c > 0 ? "나누는 식의 상수항이 음수" : "나누는 식의 상수항이 양수"} · ${p * q > 0 ? "두 인수의 상수의 부호가 같음" : "두 인수의 상수의 부호가 다름"}`,
+      slots: [`(${U.plus(p).tex})(${U.plus(q).tex})`, B.tex],
+      answer: `$${Qx.tex}$, $${r}$`,
+      steps: [
+        `두 식에 공통으로 $${U.tex}$가 있으므로 $${U.tex}=t$로 놓으면 나누어지는 식은 $(${tt(X.plus(p))})(${tt(X.plus(q))})=${tt(C(ts))}$, 나누는 식은 $${tt(X.minus(c))}$가 되어 조립제법을 쓸 수 있다.`,
+        `${run(c, ts, row)} 따라서 몫은 $${tt(Qt)}$이고 나머지는 $${r}$이다.`,
+        `$t=${U.tex}$를 되돌리면 몫은 $${Qx.tex}$이고 나머지는 $${r}$이다.`,
+      ],
+    };
+  },
+  check([A0, B0]) {
+    const f = E(A0);
+    const b = E(B0);
+    need(degree(b) === 2 && int(coef(b, "x", 2)) === 1);
+    const s = int(coef(b, "x", 1));
+    need(s !== 0);
+    // 나누어지는 식이 x²+sx에 대한 이차식 u²+Au+B여야 한다: x³의 계수 2s, x의 계수 sA.
+    need(degree(f) === 4 && int(coef(f, "x", 4)) === 1 && int(coef(f, "x", 3)) === 2 * s);
+    const A = int(coef(f, "x", 2)) - s * s;
+    need(int(coef(f, "x", 1)) === s * A);
+    const [q, r] = divide(f, b);
+    need(degree(r) <= 0 && !isNil(r));
+    return res(`${show(q)}, ${show(r)}`, q, r);
+  },
+});
+
+/* ── 심화하 · 서술형 ── 앞 차시(HC10101 다항식의 정리 · HC10103 치환 · HC10105 나누어떨어짐)의 판단 + 조립제법
+ * x⁴+ax³+bx²+cx+d가 x²-k로 나누어떨어지게 하는 a, b. 짝수 차수 쪽(b가 있음)과 홀수 차수 쪽(a가 있음)으로 갈라
+ * 각각 x²에 대한 식으로 조립제법하면 나머지가 (ka+c)x+(kb+k²+d)이고, 이것이 0인 다항식이려면 두 수가 모두 0이다
+ * (조건 해석 둘). splitParity의 거꾸로이고 exactBySubstitution과 달리 미지수가 두 쪽에 하나씩 있다. */
+const exactSplit = spec<[number, number, number]>({
+  key: "two-coefficients-for-exact-division-by-splitting-parity",
+  format: "서술형",
+  difficulty: "심화하",
+  title: "짝수 차수와 홀수 차수의 항으로 갈라 x²-k로 나누어떨어지게 하는 두 계수",
+  ability: "reasoning",
+  plan: "짝수 차수의 항과 홀수 차수의 항으로 갈라 각각 x²에 대한 식으로 조립제법하고, 두 나머지가 모두 0이 되는 a, b를 구한 뒤 두 몫을 더한다.",
+  why: "a는 홀수 차수 쪽에만, b는 짝수 차수 쪽에만 있어서, 식을 갈라 정리해야 조건이 하나에 하나씩 맞물린다.",
+  concepts: [1, 2],
+  pre: [EXPAND, PUT],
+  prompt:
+    "$x^4+ax^3+bx^2@x@$가 $@$로 나누어떨어지도록 하는 상수 $a$, $b$의 값과 그때의 몫을 차례로 구하고, 그 과정을 서술하시오.",
+  args: [],
+  more: {
+    domain: "나누는 식 x²-k(k는 ±1~3), a는 ±1~4, b는 ±1~5(b≠-k — 상수항이 0이 되지 않게)",
+    when: "상수항 d=-k(k+b)와 x의 계수 c=-ak가 0이 아니다.",
+    branch: "x²-k로 나눔 / x²+k로 나눔 × a가 양수 / 음수",
+    load: "상수항의 절댓값 30 이하",
+    each: () =>
+      spread(grid(nonzero(3), nonzero(4), nonzero(5)) as [number, number, number][], "two-coefficients-for-exact-division-by-splitting-parity"),
+    test: (k, a, b) =>
+      (b === -k && "상수항이 0") ||
+      (Math.abs(a * k) === 1 && "x의 계수가 ±1(발문에 수가 없음)") ||
+      (Math.abs(k * (k + b)) > 30 && "값이 큼"),
+    same: (k, a, b) => [division(X.pow(2).minus(k), C([1, a, b + k]), P.num(0))],
+    count: 5,
+  },
+  make(k, a, b) {
+    const [c, d] = [-a * k, -k * (k + b)];
+    const B = X.pow(2).minus(k);
+    const cx = C([c, 0]);
+    const Q = C([1, a, b + k]);
+    const Qe = C([1, 0, b + k]);
+    const ax = C([a, 0]);
+    const evenRow = ["1", `b${add(k)}`, `${ca(k)}b${add(k * k + d)}`];
+    const oddRow = ["a", `${ca(k)}a${add(c)}`];
+    return {
+      branch: `${k > 0 ? "x²-k로 나눔" : "x²+k로 나눔"} · ${a > 0 ? "a가 양수" : "a가 음수"}`,
+      slots: [add(c), add(d), B.tex],
+      answer: `$${a}$, $${b}$, $${Q.tex}$`,
+      steps: [
+        `나누는 식 $${B.tex}$는 $x^2$에 대한 일차식이지만 나누어지는 식에는 차수가 홀수인 항이 있다. 차수가 짝수인 항과 홀수인 항으로 갈라 따로 나누면 나머지는 (홀수 쪽의 나머지)$\\times x$와 짝수 쪽의 나머지의 합이고, 이것이 $0$이려면 두 나머지가 모두 $0$이어야 한다.`,
+        [
+          `짝수인 항의 합은 $x^4+bx^2${add(d)}$, 홀수인 항의 합은 $ax^3${cx.tex.startsWith("-") ? "" : "+"}${cx.tex}=x(ax^2${add(c)})$이다. $x^2=t$로 놓으면 두 식은 $t^2+bt${add(d)}$와 $at${add(c)}$가 되고, 조립제법의 왼쪽에 쓸 수는 $${k}$이다.`,
+          `짝수인 항과 홀수인 항으로 갈랐으나 홀수인 항을 $x$로 묶어 $x^2$에 대한 식으로 고치지 않았다.`,
+          `$x^2=t$로 놓지 않고 $x^2$을 한 문자처럼 보아 두 식의 계수를 읽어도 된다.`,
+          `다섯 계수를 그대로 첫 줄에 써서 $x-${wrap(k)}$로 나누듯이 조립제법을 하였다.`,
+        ],
+        [
+          `짝수 쪽: 왼쪽에 $${k}$를, 첫 줄에 $1$, $b$, $${d}$를 쓰고 조립제법을 하면 아래 줄의 수는 차례로 ${list(evenRow)}이다. 나머지가 $0$이어야 하므로 $${ca(k)}b${add(k * k + d)}=0$에서 $b=${b}$이다.`,
+          `짝수 쪽의 조립제법을 하였으나 나머지를 $0$으로 놓아 $b$를 구하지 않았다.`,
+          `$x^4+bx^2${add(d)}$를 $${B.tex}$로 직접 나누어 나머지 $${ca(k)}b${add(k * k + d)}$를 구해 $0$으로 놓아도 된다.`,
+          `왼쪽에 $${-k}$를 써서 $b$를 구하였다.`,
+        ],
+        [
+          `홀수 쪽: 왼쪽에 $${k}$를, 첫 줄에 $a$, $${c}$를 쓰고 조립제법을 하면 아래 줄의 수는 차례로 ${list(oddRow)}이다. 나머지가 $0$이어야 하므로 $${ca(k)}a${add(c)}=0$에서 $a=${a}$이다.`,
+          `홀수 쪽의 조립제법을 하였으나 나머지를 $0$으로 놓아 $a$를 구하지 않았다.`,
+          `$ax^2${add(c)}=a(${B.tex})+(${ca(k)}a${add(c)})$로 고쳐 쓰고 나머지를 $0$으로 놓아도 된다.`,
+          `왼쪽에 $${-k}$를 써서 $a$를 구하였다.`,
+        ],
+        [
+          `이때 짝수 쪽의 몫은 $${tt(C([1, b + k]))}$에서 $${Qe.tex}$, 홀수 쪽의 몫은 $${a}$에 $x$를 곱한 $${ax.tex}$이므로 두 몫을 더하면 $${Q.tex}$이다.`,
+          `두 쪽의 몫을 구하였으나 더하지 않았다.`,
+          `구한 $a$, $b$를 넣은 식을 $${B.tex}$로 직접 나누어 몫을 구해도 된다.`,
+          `홀수 쪽에서 나온 $${ax.tex}$를 더하지 않아 몫을 $${Qe.tex}$로 썼다.`,
+        ],
+        `따라서 $a=${a}$, $b=${b}$이고 그때의 몫은 $${Q.tex}$이다.`,
+      ],
+    };
+  },
+  check([c0, d0, B0]) {
+    const b0 = E(B0);
+    const k = squareDivisor(b0);
+    const [c, d] = [int(c0), int(d0)];
+    need(k !== 0 && c % k === 0 && (k * k + d) % k === 0);
+    const a = -c / k;
+    const b = -(k * k + d) / k;
+    need(a !== 0 && b !== 0);
+    const f = E(`x^4+(${a})x^3+(${b})x^2+(${c})x+(${d})`);
+    const [q, r] = divide(f, b0);
+    need(isNil(r));
+    return res(`$${a}$, $${b}$, ${show(q)}`, [k], eq("b", b), eq("a", a), [q]);
+  },
+});
+
 /** HC10106 통합 유형(둘째 회차의 틀 `second`로 앞 회차 뒤에 고른다) */
 export const x06Second: readonly HighSpec[] = [
   squareBySubstitution,
@@ -595,4 +754,6 @@ export const x06Second: readonly HighSpec[] = [
   shiftedSquare,
   exactBySubstitution,
   rootValue,
+  commonPart,
+  exactSplit,
 ];

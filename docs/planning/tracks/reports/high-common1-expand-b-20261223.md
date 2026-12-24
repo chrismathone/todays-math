@@ -359,3 +359,12 @@ J4 조립제법을 거듭해 (x-k) 에 대한 식으로 고치기.
 - TS7 타입 검사 깨끗(앞서부터 있던 reasoningPrint · descriptiveUnifiedPrint 줄 뺌) · eslint 깨끗.
 - `expansion-dump.ts HC10106`: 앞 회차 131 은 `base-106` 과 빠짐 0 · 바뀜 0, 새것 30 · 합 311(공개 포함).
 - adoption verify `b2426755…` / 78 / 3900 그대로.
+
+### 9.7 마무리 — 채택하고 안 만든 둘을 만들었다 (2026-12-24, task_8acb51bc4f4f)
+- 7 → `synthetic-division-by-substituting-common-part`(응용 단답 · 56~60): (x²+sx+p)(x²+sx+q) 를 x²+sx-c 로. 검산은 나누어지는
+  식이 x²+sx 에 대한 이차식인지(x³ 의 계수 2s · x 의 계수 sA) 본다 — 두 인수의 공통부분이 다르면 거절한다.
+- 8 → `two-coefficients-for-exact-division-by-splitting-parity`(심화하 서술 · 116~120): x⁴+ax³+bx²+cx+d 가 x²-k 로 나누어떨어지는
+  a, b 와 몫. 짝수 쪽에서 b, 홀수 쪽에서 a 를 따로 정한다. «나머지 (ka+c)x+(…) 가 0 이려면 두 수가 0» 은 0 인 다항식의 뜻으로
+  썼다(계수 비교 · 항등식이라는 말은 쓰지 않았다 — 검토가 HC10107 의 도구로 본다면 이 유형은 걷는다).
+- HC10106 늘린 판 **171**(131 + 40, 공개 포함 321) · 앞 회차와 먼저 만든 여섯 유형은 빠짐 0 · 바뀜 0.
+- `highExpansion` 34 · `highIntegrated06` 9 · TS7 · eslint 깨끗. HC10108 시범은 목표 변경(공통수학2 바탕)으로 하지 않았다.

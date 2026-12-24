@@ -35,8 +35,36 @@ const rejects = (s: HighSpec, slots: readonly (string | number)[], form?: number
 };
 
 describe("HC10106 통합 유형", () => {
-  it("여섯 유형이 모두 응용 이상이고 뒤 차시의 낱말을 쓰지 않는다", () => {
-    expect(x06Second.map((s) => s.key)).toHaveLength(6);
+  it("공통부분 치환: 공통부분이 아닌 식은 거절하고, 왼쪽 수의 부호를 거꾸로 하면 몫과 나머지의 짝이 다르다", () => {
+    const s = byKey("synthetic-division-by-substituting-common-part");
+    // 두 인수의 공통부분이 다르면 x²+sx 에 대한 식이 아니다
+    expect(rejects(s, ["(x^2+2x+1)(x^2-x+3)", "x^2-x+2"])).toBe(true);
+    expect(rejects(s, ["(x^2-x+1)(x^2-x+3)", "x^2-x+2"])).toBe(false);
+    for (const [, p, q, c] of passing(s)) {
+      const right = [p + q + c, (c + p) * (c + q)];
+      expect([p + q - c, (p - c) * (q - c)]).not.toEqual(right);
+      // t 를 되돌리지 않으면 몫에 t 가 남는다
+      expect(s.make(...([1, p, q, c] as [number, number, number, number])).answer).not.toContain("t");
+    }
+  });
+
+  it("짝수 · 홀수로 갈라 두 계수: 왼쪽 수의 부호를 거꾸로 하면 a · b 가 다르고, 몫에 ax 를 빼면 다르다", () => {
+    const s = byKey("two-coefficients-for-exact-division-by-splitting-parity");
+    for (const [k, a, b] of passing(s)) {
+      const [c, d] = [-a * k, -k * (k + b)];
+      const [Q, R] = C([1, a, b, c, d]).div(X.pow(2).minus(k));
+      expect(R.zero).toBe(true);
+      expect(Q.tex).toBe(C([1, a, b + k]).tex);
+      expect(c / k).not.toBe(a);
+      expect((k * k + d) / k).not.toBe(b);
+      expect(C([1, 0, b + k]).tex).not.toBe(Q.tex);
+    }
+    // a 나 b 가 정수로 정해지지 않으면 거절
+    expect(rejects(s, ["+3", "+2", "x^2-2"])).toBe(true);
+  });
+
+  it("여덟 유형이 모두 응용 이상이고 뒤 차시의 낱말을 쓰지 않는다", () => {
+    expect(x06Second.map((s) => s.key)).toHaveLength(8);
     for (const s of x06Second) {
       expect(["응용", "심화하"]).toContain(s.difficulty);
       for (const a of passing(s, 30)) {
