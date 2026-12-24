@@ -5,7 +5,7 @@
  * 문자가 둘인 이차식의 인수분해와 짝마다의 정수 조건, 실수인 해가 있을 조건과 그 끝값에서의 해, 계수 사이의 관계를
  * 두 근의 곱의 꼴로 고치기와 중근 · 순서, 차례로 묶어야 하는 세 제곱의 합. 경우를 나누는 수는 여덟을 넘지 않는다.
  */
-import { int, need, res } from "../../check";
+import { eq, int, need, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { PYTHAGORAS } from "../systems/s19a";
 import { sgn, slips } from "../systems/kit";
