@@ -39,7 +39,7 @@ import {
 } from "../check";
 import { seat } from "../more";
 import { P, p, sgn, wrap } from "../mp";
-import { spec, type HighSpec, type Wrong } from "../spec";
+import { spec, type Fact, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { C, L, coefs, run, value } from "./linear";
 import { eulOf, iOf, roOf } from "./xkit";
@@ -267,6 +267,48 @@ function undoWrong([a, c, g, r, s]: Undo): Wrong[] {
   ];
   return fourAt(fs(a), all, seat([a, c, g, r, s]));
 }
+
+/* ── 응용 · 단답형 / 심화하 · 단답형 — 수의 나머지 ─────────────────────────── */
+/** 나누는 수 m에서 몫을 Q(x)로 둔 «m×Q(x₀)+R»를 0 이상 m 미만의 나머지로 고쳐 쓰는 줄 */
+function numberRest(m: number, x0: number, R: number): string[] {
+  const Qx = `Q(${x0})`;
+  if (R >= 0 && R < m) return [`$0\\leq ${R}<${m}$이므로 구하는 나머지는 $${R}$이다.`];
+  if (R < 0)
+    return [
+      `나머지는 $0$ 이상 $${m}$ 미만이어야 하므로 $${m}\\times ${Qx}${R}=${m}\\times\\{${Qx}-1\\}+${R + m}$${roOf(R + m)} 고쳐 쓴다. 따라서 구하는 나머지는 $${R + m}$이다.`,
+    ];
+  return [
+    `나머지는 $${m}$보다 작아야 하므로 $${m}\\times ${Qx}+${R}=${m}\\times\\{${Qx}+1\\}+${R - m}$${roOf(R - m)} 고쳐 쓴다. 따라서 구하는 나머지는 $${R - m}$이다.`,
+  ];
+}
+/** 0 이상 m 미만의 나머지 */
+const modOf = (v: bigint, m: bigint) => Number(((v % m) + m) % m);
+/** 지수의 글: 두 자리 이상이면 중괄호로 */
+const ex = (e: number) => (e > 9 ? `{${e}}` : `${e}`);
+/** (m, 지수 n, 계수 c, 지수 k, 상수 d): 밑은 m-1 */
+type Big = [m: number, n: number, c: number, k: number, d: number];
+const bigR = ([, n, c, k, d]: Big) => (-1) ** n + c * (-1) ** k + d;
+/** 나머지를 0 이상 m 미만으로 고치는 갈래 */
+const restBranch = (m: number, R: number) =>
+  R < 0 ? "나머지가 음수라 나누는 수를 더함" : R >= m ? "나머지가 나누는 수 이상이라 뺌" : "나머지를 그대로 씀";
+/** (밑 s, 묶는 지수 j, 나누는 수가 s^j보다 1 큰지(1) 작은지(-1), 묶은 지수 n, 남는 지수 r, 상수 d) */
+type Pow = [s: number, j: number, sg: number, n: number, r: number, d: number];
+/** s^j ± 1 꼴의 나누는 수 가운데 조사가 «로»인 것(발문의 «$@$로») */
+const POWS: [number, number, number][] = [
+  [2, 2, 1],
+  [2, 3, -1],
+  [2, 3, 1],
+  [2, 4, -1],
+  [2, 4, 1],
+  [2, 5, -1],
+  [3, 2, -1],
+  [3, 3, 1],
+  [5, 2, -1],
+  [6, 2, -1],
+  [6, 2, 1],
+  [7, 2, -1],
+];
+const powR = ([s, , sg, n, r, d]: Pow) => s ** r * (sg > 0 ? (-1) ** n : 1) + d;
 
 /* ── 심화상 · 서술형 (2) ─────────────────────────────────────────────────── */
 type Gap = [k: number, u: number, p: number, q: number];
@@ -1961,6 +2003,170 @@ export const x09Extra: HighSpec[] = [
       const [y, z] = ints([minus(put(g, "x", u), n(M)), minus(put(g, "x", w), n(M))], ["a", "b"]);
       need(k * c * c + y * c + z === -M);
       return res(`$M=${M}$, $f(x)=${C(k, y, z).tex}$`, [n(gap)], [n(M)], [eq(`f(${c})`, -M)]);
+    },
+  }),
+
+  /* ── 응용 · 단답형 (새 유형 찾기 2026-12-24) ──
+   * 새로운 것: 수의 나눗셈을 다항식의 나눗셈으로 옮긴다 — 밑을 x로 놓아 나누는 수가 x+1이 되게 하고, 다항식의 나머지
+   * f(-1)을 구한 뒤 «몫의 계수가 정수»를 써서 수의 식 m×Q(x₀)+R로 돌아오고, R이 0 이상 m 미만이 아니면 고쳐 쓴다.
+   * 공개한 remainder-with-large-exponents는 다항식을 x+1로 나눈 나머지만 묻고 수로 돌아오지 않는다. 앞 차시(HC10106)의
+   * «식을 고쳐 쓰고 구하는 큰 수의 값»은 나머지가 아니라 값을 구한다. 갈래는 R을 그대로 쓰는가 · 음수라 m을 더하는가 ·
+   * m 이상이라 빼는가이다. 밑은 늘 m-1이다(m+1이면 지수가 답에 닿지 않아 변조 시험이 막는다). */
+  guarded<Big>({
+    key: "remainder-of-a-large-number",
+    format: "단답형",
+    difficulty: "응용",
+    title: "다항식의 나머지로 구하는 큰 수의 나머지",
+    ability: "problem_solving",
+    plan: "밑을 $x$로 놓아 나누는 수를 $x+1$로 보고, 다항식의 나머지 $f(-1)$을 수의 나머지로 고쳐 쓴다.",
+    why: "수의 나눗셈을 다항식의 나눗셈으로 옮기고, 몫의 계수가 정수임을 써서 수로 돌아온 뒤 나머지가 $0$ 이상 나누는 수 미만이 되게 고쳐야 한다.",
+    concepts: [1],
+    pre: [VALUE, "m1-01-01-c5"],
+    prompt: "$@$의 값을 $@$로 나누었을 때의 나머지를 구하시오.",
+    args: [],
+    more: {
+      domain: "나누는 수 m은 7 · 9 · 11 · 12 · 15 · 19 · 21 · 25(조사 «로»), 밑은 m-1, 지수 n은 10 · 15 · 20 · 21, 계수 c는 절댓값 2~4, 지수 k는 3 · 5 · 8, 상수 d는 1~15",
+      when: "다항식의 나머지 R이 0이면(답이 0) 빼고, R이 -m 미만이거나 2m 이상이면(한 번 고쳐 쓰기로 끝나지 않음) 뺀다.",
+      branch: "나머지를 그대로 씀 / 나머지가 음수라 나누는 수를 더함 / 나머지가 나누는 수 이상이라 뺌",
+      load: "수의 자릿수는 40 이하",
+      each: () =>
+        spread(
+          grid([7, 9, 11, 12, 15, 19, 21, 25], [10, 15, 20, 21], [-4, -3, -2, 2, 3, 4], [3, 5, 8], [1, 2, 4, 6, 9, 12, 15]),
+          "remainder-of-a-large-number",
+        ) as Big[],
+      test(...g) {
+        const [m] = g;
+        const R = bigR(g);
+        if (R === 0 || R === m) return "나머지가 0";
+        if (R < -m || R >= 2 * m) return "한 번 고쳐 쓰기로 끝나지 않음";
+        return false;
+      },
+      count: 5,
+      // 나누는 수가 같으면 계수 · 지수 · 상수만 다른 같은 문항으로 본다.
+      twin: (m) => `${m}`,
+    },
+    make(...g) {
+      const [m, n, c, k, d] = g;
+      const b = m - 1;
+      const R = bigR(g);
+      const [t1, t2] = [(-1) ** n, c * (-1) ** k];
+      const F = `x^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}x^${k}+${d}`;
+      return {
+        branch: restBranch(m, R),
+        slots: [`${b}^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}\\times ${b}^${k}+${d}`, m],
+        answer: `$${modOf(BigInt(R), BigInt(m))}$`,
+        steps: [
+          `$x=${b}$${roOf(b)} 놓으면 주어진 수는 $f(x)=${F}$에 $x=${b}$${eulOf(b)} 넣은 값이고, 나누는 수 $${m}$${iOf(m) === "이" ? "은" : "는"} $x+1$에 $x=${b}$${eulOf(b)} 넣은 값이다.`,
+          `$f(x)$를 $x+1$로 나누었을 때의 몫을 $Q(x)$, 나머지를 $R$라 하면 $R=f(-1)$이다. $f(-1)=(-1)^${ex(n)}${c > 0 ? "+" : "-"}${Math.abs(c)}\\times(-1)^${k}+${d}=${t1}${sgn(t2)}+${d}=${R}$이다.`,
+          `$f(x)$와 $x+1$의 계수가 모두 정수이므로 $Q(x)$의 계수도 모두 정수이다. $f(x)=(x+1)Q(x)${sgn(R)}$에 $x=${b}$${eulOf(b)} 넣으면 주어진 수는 $${m}\\times Q(${b})${sgn(R)}$이고, $Q(${b})$는 정수이다.`,
+          ...numberRest(m, b, R),
+        ],
+      };
+    },
+    check([N, M]) {
+      const g = /^(\d+)\^\{?(\d+)\}?([+-])(\d+)\\times (\d+)\^\{?(\d+)\}?([+-])(\d+)$/.exec(N);
+      need(g !== null, "수의 꼴을 읽지 못했습니다.");
+      const [b1, n, s1, c, b2, k, s2, d] = g!.slice(1);
+      const big = (v: string) => BigInt(v);
+      const value =
+        big(b1) ** big(n) +
+        big(s1 === "+" ? "1" : "-1") * big(c) * big(b2) ** big(k) +
+        big(s2 === "+" ? "1" : "-1") * big(d);
+      const m = Number(M);
+      const facts =
+        Number(b1) === m - 1 && Number(b2) === m - 1
+          ? [eq("f(-1)", (-1) ** Number(n) + (s1 === "+" ? 1 : -1) * Number(c) * (-1) ** Number(k) + (s2 === "+" ? 1 : -1) * Number(d))]
+          : [];
+      return res(modOf(value, BigInt(m)), ...facts);
+    },
+  }),
+
+  /* ── 심화하 · 단답형 (새 유형 찾기 2026-12-24) ──
+   * 새로운 것: 밑이 나누는 수에 가깝지 않다 — 지수를 묶어 s^e = s^r×(s^j)^n으로 고쳐 써서 s^j가 나누는 수보다 1 크거나
+   * 작은 꼴을 먼저 찾아야 한다. 그다음은 remainder-of-a-large-number처럼 x = s^j로 놓은 다항식의 나머지를 수로 고쳐
+   * 쓴다. 나누는 수가 s^j-1이면 x-1로, s^j+1이면 x+1로 나누어 지수의 홀짝이 부호를 정한다 — 갈래는 셋이다. */
+  guarded<Pow>({
+    key: "remainder-after-regrouping-a-power",
+    format: "단답형",
+    difficulty: "심화하",
+    title: "지수를 묶어 구하는 거듭제곱의 나머지",
+    ability: "reasoning",
+    plan: "지수를 묶어 나누는 수보다 $1$ 크거나 작은 거듭제곱을 만들고, 그 거듭제곱을 $x$로 놓아 다항식의 나머지로 구한다.",
+    why: "밑을 그대로 $x$로 놓으면 나누는 수가 $x$의 일차식이 되지 않으므로, 먼저 지수를 나누어 나누는 수에 가까운 거듭제곱을 찾아야 한다.",
+    concepts: [1],
+    pre: [VALUE, "m1-01-01-c5"],
+    prompt: "$@$의 값을 $@$로 나누었을 때의 나머지를 구하시오.",
+    args: [],
+    more: {
+      domain: "나누는 수 s^j±1은 열둘(5 · 7 · 9 · 15 · 17 · 31 · 8 · 28 · 24 · 35 · 37 · 48 — 조사 «로»), 묶은 지수 n은 5~12, 남는 지수 r은 0~j-1, 상수 d는 1~12",
+      when: "나머지가 0이거나, 한 번 고쳐 쓰기로 0 이상 나누는 수 미만이 되지 않으면 뺀다. 지수가 40을 넘으면 뺀다.",
+      branch: "나누는 수가 거듭제곱보다 1 작음 / 1 큼 · 묶은 지수가 짝수 / 1 큼 · 묶은 지수가 홀수",
+      load: "지수 40 이하",
+      each: () =>
+        spread(
+          POWS.flatMap(([s, j, sg]) =>
+            grid(span(5, 12), span(0, j - 1), span(1, 12)).map(([nn, r, d]): Pow => [s, j, sg, nn, r, d]),
+          ),
+          "remainder-after-regrouping-a-power",
+        ) as Pow[],
+      test(...w) {
+        const [s, j, sg, nn, r] = w;
+        const m = s ** j + sg;
+        const R = powR(w);
+        if (j * nn + r > 40) return "지수가 큼";
+        if (R === 0 || R < -m || R >= 2 * m) return "한 번 고쳐 쓰기로 끝나지 않음";
+        if (modOf(BigInt(R), BigInt(m)) === 0) return "나머지가 0";
+        return false;
+      },
+      count: 5,
+      // 나누는 수가 같으면 지수 · 상수만 다른 같은 문항으로 본다.
+      twin: (s, j, sg) => `${s}|${j}|${sg}`,
+    },
+    make(...w) {
+      const [s, j, sg, nn, r, d] = w;
+      const x0 = s ** j;
+      const m = x0 + sg;
+      const e = j * nn + r;
+      const R = powR(w);
+      const head = s ** r;
+      const z = sg > 0 ? -1 : 1;
+      const F = `${lead(head)}x^${ex(nn)}+${d}`;
+      const D = sg > 0 ? "x+1" : "x-1";
+      const regroup =
+        r === 0
+          ? `$${s}^${ex(e)}=(${s}^${j})^${ex(nn)}=${x0}^${ex(nn)}$`
+          : `$${s}^${ex(e)}=${s}^${r}\\times(${s}^${j})^${ex(nn)}=${head}\\times ${x0}^${ex(nn)}$`;
+      const fv = sg > 0 ? `${lead(head)}${head === 1 ? "" : "\\times "}(-1)^${ex(nn)}+${d}` : `${head}+${d}`;
+      return {
+        branch:
+          sg < 0 ? "나누는 수가 거듭제곱보다 1 작음" : nn % 2 ? "1 큼 · 묶은 지수가 홀수" : "1 큼 · 묶은 지수가 짝수",
+        slots: [`${s}^${ex(e)}+${d}`, m],
+        answer: `$${modOf(BigInt(R), BigInt(m))}$`,
+        steps: [
+          `나누는 수 $${m}$${iOf(m) === "이" ? "은" : "는"} $${s}^${j}=${x0}$보다 $1$ ${sg > 0 ? "크다" : "작다"}. 지수를 묶으면 ${regroup}이다.`,
+          `$x=${x0}$${roOf(x0)} 놓으면 주어진 수는 $f(x)=${F}$에 $x=${x0}$${eulOf(x0)} 넣은 값이고, 나누는 수는 $${D}$에 $x=${x0}$${eulOf(x0)} 넣은 값이다.`,
+          `$f(x)$를 $${D}$로 나누었을 때의 몫을 $Q(x)$, 나머지를 $R$라 하면 $R=f(${z})$이다. $f(${z})=${fv}=${R}$이다.`,
+          `$f(x)$와 $${D}$의 계수가 모두 정수이므로 $Q(x)$의 계수도 모두 정수이다. $f(x)=(${D})Q(x)${sgn(R)}$에 $x=${x0}$${eulOf(x0)} 넣으면 주어진 수는 $${m}\\times Q(${x0})${sgn(R)}$이고, $Q(${x0})$는 정수이다.`,
+          ...numberRest(m, x0, R),
+        ],
+      };
+    },
+    check([N, M]) {
+      const g = /^(\d+)\^\{?(\d+)\}?([+-])(\d+)$/.exec(N);
+      need(g !== null, "수의 꼴을 읽지 못했습니다.");
+      const [s, e, sign, d] = g!.slice(1).map((v, i) => (i === 2 ? v : Number(v))) as [number, number, string, number];
+      const m = Number(M);
+      const value = BigInt(s) ** BigInt(e) + BigInt(sign === "+" ? d : -d);
+      // 나누는 수보다 1 크거나 작은 s의 거듭제곱을 따로 찾아 다항식의 나머지를 사실로 둔다.
+      const j = span(1, 8).find((t) => Math.abs(s ** t - m) === 1);
+      const facts: Fact[] = [];
+      if (j) {
+        const sg = m - s ** j;
+        const [nn, r] = [Math.floor(e / j), e % j];
+        const R = s ** r * (sg > 0 ? (-1) ** nn : 1) + (sign === "+" ? d : -d);
+        facts.push(eq(`f(${sg > 0 ? -1 : 1})`, R));
+      }
+      return res(modOf(value, BigInt(m)), ...facts);
     },
   }),
 ];

@@ -8,8 +8,10 @@
 | ---- | ---- | ---- | -- | -------------- | ------- |
 | HC10107 항등식 | 150 | 350 | 500 | 26 (190) | 17 (160) |
 | HC10108 다항식의 나눗셈 | 150 | 393 | 543 | 27 (221) | 18 (172) |
-| HC10109 나머지 · 인수 | 150 | 199 | 349 | 23 (113) | 20 (86) |
-| 합 | 450 | **942** | 1,392 | 76 | 55 |
+| HC10109 나머지 · 인수 | 150 | 209 | 359 | 23 (113) | 22 (96) |
+| 합 | 450 | **952** | 1,402 | 76 | 57 |
+
+HC10109의 새 구조 22는 독립 검토 반영 뒤 20(4.1절)에, 새 유형 찾기에서 더한 둘(9절, 10문항)을 합친 것이다.
 
 - 공개한 3,900문항의 글, 지문, 판 번호는 바뀌지 않았다. `adoption/run.ts verify`가 명부 sha `b24267554061…c821046`, 78묶음, 3,900행을 다시 만든다(4절).
 - HC10109는 총괄 답(«다섯은 늘린 문항만 센다 · 새 구조는 두 갈래면 5:5, 한 갈래면 5»)에 맞춰 처음부터 유형마다 다섯으로 만들었다. 그래서 칸이 37~38에 못 미친다. 비슷한 문항으로 채우지 않았다.
@@ -19,8 +21,8 @@
 | 난이도 | HC10107 | HC10108 | HC10109 |
 | ------ | ------- | ------- | ------- |
 | 기본 | 38 · 38 · 38 | 38 · 38 · 38 | 23 · 20 · 24 |
-| 응용 | 38 · 38 · 38 | 36 · 37 · 38 | 22 · 38 · 24 |
-| 심화하 | 26 · 32 · 32 | 34 · 34 · 39 | 23 · 22 · 28 |
+| 응용 | 38 · 38 · 38 | 36 · 37 · 38 | 22 · 43 · 24 |
+| 심화하 | 26 · 32 · 32 | 34 · 34 · 39 | 23 · 27 · 28 |
 | 심화중 | 32 · 30 · 37 | 33 · 38 · 39 | 19 · 24 · 20 |
 | 심화상 | 22 · 38 · 23 | 38 · 35 · 28 | 24 · 20 · 18 |
 
@@ -157,3 +159,69 @@
 - 칸 평균 37~38은 HC10107의 응용까지, HC10108의 기본 · 심화중 단답형 · 심화상 객관식에서만 이뤘다. HC10109는 «유형마다 다섯»이라 칸이 17~30이다. 칸을 채우려면 같은 칸에 새 유형을 더해야 한다(총괄 기준: 유형 수로 늘린다).
 - HC10109의 늘린 공개 유형은 갈래마다 하나씩만 읽었다. 나머지는 검산 · 변조 · 표기 시험으로만 지켰다.
 - 실물 인쇄 검수와 운영 적재는 이 일의 범위가 아니다.
+
+## 9. 새 유형 찾기(HC10109, 2026-12-24)
+
+총괄 요청: 고침을 커밋한 뒤 HC10109에 새 유형을 더 만들 수 있는지 잰다. 목표는 30이고, 풀이의 판단이 새로워야 센다(이름 · 상황 · 수만 바꾼 것은 세지 않는다). 유형마다 다섯 문항이고 처음부터 모든 기준을 적용하며, HC10110(이차식으로 나눈 나머지)에만 있는 꼴은 쓰지 않는다.
+
+**결과: 새 판단은 둘 찾았다(10문항). 목표 30에 한참 못 미친다.** 후보 스물둘을 공개 · 늘린 · 새 구조 52유형과, 이웃 차시(HC10106 · HC10107 · HC10108 · HC10110)의 공개 유형 제목 · 발문에 대어 보았다. 남은 후보 스물은 이미 있는 판단이거나 이미 있는 판단 둘을 이은 것이었다.
+
+### 9.1 지금 있는 유형을 풀이의 판단으로 묶은 표
+
+| 판단 | 공개 유형(늘린 것 포함) | 새 구조 |
+| ---- | ---------------------- | ------- |
+| 나머지는 나누는 식이 0이 되는 값의 함숫값 | which-value-is-the-remainder · remainder-with-large-exponents · why-the-remainder-is-a-value | remainder-of-a-composite · coefficient-from-a-fractional-root(일차항의 계수가 1이 아님) |
+| 한 나머지로 계수를 정하고 다른 나머지 | coefficient-then-another-remainder · undo-a-multiplier(곱한 식의 값으로 나눔) | undo-a-multiplier-then-another-remainder · two-remainders-fix-two-coefficients(연립) |
+| 인수 ⇔ 함숫값 0 | which-linear-factor · factor-in-two-letters · remainder-after-using-a-factor · third-factor-from-a-remainder · factor-and-equal-remainders | quotient-value-after-finding-a-factor(상수항의 약수로 인수 찾기) · quadratic-from-a-factor-and-two-remainders |
+| 계수의 합 = f(1), f(-1) | — | coefficient-sums-from-two-remainders |
+| 같은 나머지 · 숨은 식 → f−(식)의 인수 | two-divisors-same-remainder · remainders-on-a-line · factors-hidden-in-a-shift-rule | cubic-through-two-remainders-and-a-factor · two-polynomials-sharing-factors |
+| 값을 바꾸어 넣는 대입(부호 · 옮김 · 대칭 · 자기 대입 · 항등식) | remainder-at-the-opposite-number · substitute-into-itself · product-from-sum-and-difference | remainder-of-shifted-copies · remainder-from-a-mirrored-identity · remainder-from-a-product-identity · values-of-two-polynomials |
+| 나머지의 크기(부호 · 절댓값 · 최솟값 · 최댓값의 최소) | both-remainders-positive · least-sum-of-remainders · largest-of-three-remainders | remainders-of-equal-size · three-remainders-of-equal-size · least-remainder-over-all-divisors · largest-of-three-unequal-remainders |
+| 정수 계수: a−b가 f(a)−f(b)를 나눔 | which-remainder-is-possible · candidates-for-an-integer-factor · even-remainders-from-two-remainders · natural-root-and-integer-coefficient | — |
+| 계수를 큰 수의 자릿수로 읽음 | coefficients-from-two-remainders | — |
+| 나누는 식과 나머지가 서로 묶임 | all-divisors-with-a-remainder · divisor-uses-its-own-value · values-in-inverse-proportion · remainders-swap-the-numbers · shared-linear-factor(빼서 공통인 값) | — |
+| 몫을 다루는 나머지 | — | divide-in-the-other-order · sum-of-quotient-values-by-parity |
+| 경우 나누기(곱이 0 · 인수 나누기) | split-four-factors | factor-and-a-zero-product-of-remainders |
+| **수의 나머지 ↔ 다항식의 나머지(이번에 더함)** | — | **remainder-of-a-large-number · remainder-after-regrouping-a-power** |
+
+### 9.2 더한 둘
+
+| 유형 | 칸 | 새로운 판단 | 갈래 |
+| ---- | -- | ----------- | ---- |
+| remainder-of-a-large-number «다항식의 나머지로 구하는 큰 수의 나머지» | 응용 단답형 5 | 밑을 $x$로 놓아 나누는 수를 $x+1$로 보고, «몫의 계수가 정수»로 수의 식 $m\times Q(x_0)+R$로 돌아온 뒤 $R$를 $0$ 이상 $m$ 미만으로 고친다. 공개한 remainder-with-large-exponents는 다항식의 나머지만 묻는다. HC10106 «식을 고쳐 쓰고 구하는 큰 수의 값»은 값을 구한다 | 그대로 2 · 음수라 더함 1 · 넘쳐서 뺌 2 |
+| remainder-after-regrouping-a-power «지수를 묶어 구하는 거듭제곱의 나머지» | 심화하 단답형 5 | 밑이 나누는 수에 가깝지 않다 — 지수를 묶어 $s^j$가 나누는 수보다 $1$ 크거나 작은 꼴을 먼저 찾는다($3^{20}=9\times 27^6$, $28=27+1$). 그다음 위와 같다 | 1 작음(x−1) 2 · 1 큼 · 짝수 2 · 1 큼 · 홀수 1 |
+
+- 답은 검산이 발문의 수를 BigInt로 직접 계산해 낸다(다항식의 나머지를 거치지 않는다). X09 시험도 다른 길(항을 나누어 곱셈 · 거듭제곱만 계산)로 다시 견준다.
+- 밑은 늘 나누는 수보다 1 작게 둔다(첫 유형). 1 크면 지수가 답에 닿지 않아 변조 시험(지수 +1)이 막는다 — 그 꼴은 둘째 유형의 «1 작음» 갈래가 맡는다.
+- 나누는 수는 발문의 «$@$로»에 맞게 조사가 «로»인 수만 쓴다. 한 유형 안에서 나누는 수가 겹치지 않는다(`twin` · 시험).
+- 다섯 문항을 모두 읽었다.
+- 검사: dump --mut HC10109 실패 0 · 변조 통과 0 · 209문항, vitest `highExpansion.test.ts` + `highExpansionX09.test.ts` 37시험 통과, 타입 검사(TS7) 알려진 남의 오류 밖 0, `adoption/run.ts verify` 명부 sha · 78묶음 · 3,900행 그대로. 다른 차시는 건드리지 않았다.
+
+### 9.3 버린 후보와 까닭
+
+| 후보 | 버린 까닭 |
+| ---- | --------- |
+| 다른 점의 나머지로 몫의 값: $Q(b)=\frac{f(b)-R}{b-a}$ | HC10108 «함숫값으로 구하는 몫의 값»과 같은 판단 |
+| 몫의 계수의 합 $Q(1)$ | 위 판단과 coefficient-sums(계수의 합 = f(1))를 이은 것 |
+| 문자 $k$의 값에 관계없이 일정한 나머지($k$의 계수가 0) | HC10108 «문자의 값에 관계없이 일정한 나머지», HC10107 «문자의 값에 관계없이 고정된 근» |
+| 일차항의 계수가 1이 아닌 일차식으로 나눈 몫($Q=Q'/m$) | HC10106 «분수가 든 조립제법에서 고쳐 읽는 몫», «일차항의 계수가 1이 아닐 때 고치는 까닭» |
+| $(x-b)f(x)$를 $x-a$로 나눈 몫과 나머지(나머지 $R(x-b)$를 다시 나눔) | HC10108 «몫과 나머지에 관한 옳은 말», «곱하는 식을 수로 바꾸는 나머지» |
+| 분수식의 값이 정수가 되는 정수 $n$($n-a$가 나머지를 나눔) | HC10106 «제곱식으로 나눈 값이 정수가 되는 자연수»의 일차 꼴 |
+| 두 다항식을 같은 일차식으로 나눈 나머지가 같음($f-g$의 인수) | shared-linear-factor의 «빼서 공통인 값»과 같은 판단 |
+| 세 나머지가 모두 같은 삼차식 | remainders-on-a-line(숨은 직선이 상수), HC10106 «세 일차식으로 나눈 나머지가 모두 같은 삼차식» |
+| 나머지가 $k^2$ 무늬인 삼차식 | remainders-on-a-line의 숨은 식을 이차식으로만 바꾼 것 |
+| 조립제법 표의 빈칸 · 조립제법을 거듭해 $(x-a)$의 거듭제곱으로 정리 | HC10106의 조립제법 유형들 |
+| ㄱㄴㄷ «바꾼 식의 나머지» | 진술마다 remainder-of-shifted-copies · remainder-of-a-composite의 판단, 꼴은 HC10108 «몫과 나머지에 관한 옳은 말» |
+| 모든 $a$에서 나머지가 $a$의 식이면 $f$가 정해짐 | HC10107 항등식(무수히 많은 값에서 같다)의 판단 |
+| $(x-a)^2$로 나누어떨어짐 · 중근 | HC10110, HC10108 «어떤 일차식의 제곱으로 나누어떨어지는 삼차식» |
+| 무리수 · 허수 값을 넣는 나머지($x^2+x+1$ 등) | HC10110(이차식으로 나눔) |
+| 나머지가 음수가 되는 정수 $k$의 개수 | least-remainder-over-all-divisors와 같은 «나머지를 $k$의 함수로 본다», 이차부등식은 뒤 단원 |
+| 정수 계수 다항식의 3으로 나눈 나머지 무늬 | even-remainders-from-two-remainders(홀짝)의 법만 바꾼 것 |
+| $f(x+1)$, $f(x)$의 인수로 정하는 이차식 | remainder-of-shifted-copies + 인수의 이음 |
+| $f(p)=q$, $f(q)=p$ | remainders-swap-the-numbers |
+| 나머지의 합 $R_1+\cdots+R_n$ | 합의 기호가 공통수학1 밖 |
+| 밑이 둘인 큰 수($6^n+8^k$를 7로) | 밑이 나누는 수보다 1 큰 항은 지수가 답에 닿지 않는다(변조 시험). 판단은 9.2의 둘과 같다 |
+
+### 9.4 남은 여지
+
+일차식으로 나누는 HC10109에서, 위 표의 판단과 이웃 차시의 판단을 피하는 새 판단은 더 찾지 못했다. 남은 여지는 0~1로 본다. 칸을 더 채우려면 같은 판단에 수를 바꾼 문항을 더하게 되므로(총괄 기준에서 세지 않는다) 멈췄다.

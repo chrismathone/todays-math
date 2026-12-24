@@ -30,13 +30,15 @@ const HC10109_CELLS = {
   "응용 객관식": 22,
   // 새 구조 coefficient-sums-from-two-remainders(두 갈래 · 열)와 quadratic-from-a-factor-and-two-remainders가 기본 ·
   // 심화하에서 옮겨 왔다(총괄 2026-12-24 재검토)
-  "응용 단답형": 38,
+  // 새 유형 찾기(2026-12-24): remainder-of-a-large-number 5
+  "응용 단답형": 43,
   "응용 서술형": 24,
   // 공개 유형 both-remainders-positive는 늘리지 않는다(실제 잘못의 오답 넷을 둘 수 없다)
   "심화하 객관식": 23,
   // 공개 유형 natural-root-and-integer-coefficient는 상수배한 발문을 빼면 셋만 남는다. cubic-through-two-remainders-and-a-factor가
   // 심화상에서 옮겨 왔다
-  "심화하 단답형": 22,
+  // 새 유형 찾기(2026-12-24): remainder-after-regrouping-a-power 5
+  "심화하 단답형": 27,
   // least-remainder-over-all-divisors가 심화중에서 옮겨 왔다
   "심화하 서술형": 28,
   // 공개 유형 shared-linear-factor는 늘리지 않는다(남는 조건 하나가 변조를 통과했다)
@@ -53,6 +55,8 @@ const HC10109_CELLS = {
 /** 새 구조마다 고르는 수. 넷이 아닌 것만 따로 적는다. */
 const EXTRA_SIZES: Record<string, number> = {
   "coefficient-sums-from-two-remainders": 10,
+  "remainder-of-a-large-number": 5,
+  "remainder-after-regrouping-a-power": 5,
 };
 
 describe("HC10109 확장 판", () => {
@@ -64,8 +68,8 @@ describe("HC10109 확장 판", () => {
     }
     expect(Object.fromEntries(cells)).toEqual(HC10109_CELLS);
   });
-  it("새 구조는 스물이고 저마다 정한 수를 고른다", () => {
-    expect(x09Extra).toHaveLength(20);
+  it("새 구조는 스물둘이고 저마다 정한 수를 고른다", () => {
+    expect(x09Extra).toHaveLength(22);
     for (const s of x09Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
       expect(f, s.key).toBeDefined();
@@ -152,6 +156,33 @@ describe("HC10109 확장 판", () => {
       expect(asked, `${v} ${c}`).toBeTruthy();
       const [a, b, t] = [rootOf(m![1]), rootOf(m![2]), rootOf(asked![1])];
       expect(t - a + (t - b), `${v} ${c}`).toBe(0);
+    }
+  });
+  it("수의 나머지 두 구조는 문항마다 나누는 수가 다르고, 답이 0 이상 나누는 수 미만이며 실제 나머지와 같다", () => {
+    for (const key of ["remainder-of-a-large-number", "remainder-after-regrouping-a-power"]) {
+      const f = wide.find((g) => g.high.spec.key === key)!;
+      const seen = new Set<string>();
+      for (let v = 0; v < sizeOf(f); v++) {
+        const d = f.generate(0, v);
+        const m = d.content.match(/^\$(.+)\$의 값을 \$(\d+)\$로 나누었을 때의 나머지를 구하시오\.$/u);
+        expect(m, `${key} ${v} ${d.content}`).toBeTruthy();
+        const [N, M] = [m![1], BigInt(m![2])];
+        // 발문의 수를 직접 BigInt로 계산하여 견준다(검산과 다른 길: 항을 «+» · «-»로 나누어 곱셈 · 거듭제곱만 푼다).
+        const terms = N.replaceAll("\\times ", "*").match(/[+-]?[^+-]+/gu)!;
+        const value = terms.reduce((sum, t) => {
+          const sign = t.startsWith("-") ? BigInt(-1) : BigInt(1);
+          const body = t.replace(/^[+-]/u, "");
+          const prod = body.split("*").reduce((p, f2) => {
+            const [b, e] = f2.replace(/[{}]/gu, "").split("^");
+            return p * (e ? BigInt(b) ** BigInt(e) : BigInt(b));
+          }, BigInt(1));
+          return sum + sign * prod;
+        }, BigInt(0));
+        const want = ((value % M) + M) % M;
+        expect(d.answer, `${key} ${v}`).toBe(`$${want}$`);
+        expect(seen.has(m![2]), `${key} 나누는 수 ${m![2]} 겹침`).toBe(false);
+        seen.add(m![2]);
+      }
     }
   });
   it("새 구조의 묻는 값은 발문에 고정된 인수가 0이 되는 값이 아니다(핵심 단계를 건너뛰는 발문)", () => {
