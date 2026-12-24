@@ -1,5 +1,7 @@
 /**
- * 3-12 내분점이 제몇사분면에 있을 비의 범위 (응용 · 서술형 · 그림 ○ 두 점). 설계 §7.3(원 #17 · #14 · #24) · ★ HC10223.
+ * 3-12 내분점이 제몇사분면에 있을 비의 범위 (응용 · 서술형 · 그림 ✕). 설계 §7.3(원 #17 · #14 · #24) · ★ HC10223.
+ * 그림은 뺐다(총괄 확인 ca9511148): 두 점의 좌표가 발문에 다 있어 그림에서 읽을 것이 없고, 선분이 어느 축을 먼저
+ * 지나는지를 그림이 미리 알려 준다.
  *
  * 묶음 S «내분점이 사분면에 있을 조건»의 첫 유형. 선분 AB 를 t:(1-t) 로 내분하는 점 P 의 두 좌표를 t 의 일차식으로 쓰고,
  * 사분면의 부호로 일차부등식 둘을 세워 푼 뒤, 내분이라는 데서 오는 0<t<1 과의 공통부분을 구한다.
@@ -12,21 +14,9 @@
  * t ↔ 1-t 를 지운 꼴로 한 번만 쓴다.
  */
 import { E, int, n, need, res, scale, total } from "../../check";
-import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
 import { spec, type Marked } from "../../spec";
-import {
-  P,
-  drawnOf,
-  figure,
-  ft,
-  gcd,
-  pick,
-  scatter,
-  seg,
-  shows,
-  wr,
-} from "./kit";
+import { P, ft, gcd, pick, scatter, seg, wr } from "./kit";
 
 const KEY = "quadrant-range";
 /** 끝점 A, B 와 구하는 사분면(1 ~ 4) */
@@ -111,16 +101,6 @@ function bad(...a: Args): string | false {
   if (!(p.answer[0] < p.answer[1])) return "범위가 비었다";
   if (p.cuts.length === 2 && p.cuts[0].r === p.cuts[1].r)
     return "선분이 원점을 지난다";
-  // 선분이 두 축과 만나는 점이 원점에 가까우면 그림에서 원점을 지나는 것처럼 보여 사분면에 든 토막이 안 보인다
-  if (p.cuts.length === 2) {
-    const ty = p.cy.r;
-    const tx = p.cx.r;
-    if (
-      Math.abs(ax + ty * (bx - ax)) < 1.5 ||
-      Math.abs(ay + tx * (by - ay)) < 1.5
-    )
-      return "선분이 원점 가까이를 지난다";
-  }
   if (p.cuts.some((x) => Math.abs(x.k) > 12)) return "경계의 분모가 크다";
   if (Math.abs(p.answer[0] + p.answer[1] - 1) < 1e-9)
     return "범위가 t ↔ 1-t 에 대해 대칭이다(오답 1 이 정답이 된다)";
@@ -162,16 +142,15 @@ export const quadrantRange = spec<Args>({
   concepts: [2],
   pre: ["h1-02-23-c3", "h1-02-23-c4"],
   bundle: "내분점이 사분면에 있을 조건",
-  figure: { both: "두 끝점 A, B 의 좌표" },
   prompt: [1, 2, 3, 4].map(
     (q) =>
-      `그림과 같이 좌표평면 위에 두 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$가 있다. 선분 $${seg("AB")}$를 $t:(1-t)$로 내분하는 점 $${P("P")}$가 제$${q}$사분면 위에 있도록 하는 실수 $t$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
+      `좌표평면 위의 두 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$에 대하여 선분 $${seg("AB")}$를 $t:(1-t)$로 내분하는 점 $${P("P")}$가 제$${q}$사분면 위에 있도록 하는 실수 $t$의 값의 범위를 구하고, 그 과정을 서술하시오.`,
   ),
   args: [],
   more: {
     domain:
       "두 끝점의 좌표는 절댓값이 2 이상 8 이하인 정수, 구하는 사분면은 넷 가운데 하나",
-    when: "선분이 그 사분면을 지나되 선분 전체가 그 안에 있지는 않다. 두 끝점이 원점에 대해 맞서지 않고 선분이 원점을 지나지 않는다(두 경계가 같아진다). 선분이 두 축과 만나면 만나는 두 점은 원점에서 1.5 이상 떨어진다(그림에서 사분면에 든 토막이 보이게). 범위가 t ↔ 1-t 에 대해 대칭이면 비를 거꾸로 놓은 답이 같아 뺀다.",
+    when: "선분이 그 사분면을 지나되 선분 전체가 그 안에 있지는 않다. 두 끝점이 원점에 대해 맞서지 않고 선분이 원점을 지나지 않는다(두 경계가 같아진다). 범위가 t ↔ 1-t 에 대해 대칭이면 비를 거꾸로 놓은 답이 같아 뺀다.",
     branch:
       "두 조건이 양쪽을 자른다 / 한 조건만 자른다 / 두 조건이 같은 쪽을 자른다",
     load: "두 끝점의 좌표의 차는 12 이하",
@@ -265,7 +244,11 @@ export const quadrantRange = spec<Args>({
       ],
       [
         `세 범위의 공통부분은 $${answer}$이다.`,
-        "두 범위의 공통부분을 구했으나 $0<t<1$을 함께 보지 않았다.",
+        // 총괄 확인(ca9511148) 2: 두 조건이 양쪽을 자르면 0<t<1 을 보지 않아도 공통부분이 정답과 같다 — 맞는 범위를
+        // 얻은 답안을 깎지 않게 부분 점수의 조건을 끝을 틀린 것으로 둔다.
+        branch === "두 조건이 양쪽을 자른다"
+          ? "두 범위를 구했으나 공통부분의 한쪽 끝을 틀렸다."
+          : "두 범위의 공통부분을 구했으나 $0<t<1$을 함께 보지 않았다.",
         "세 범위를 수직선 위에 나타내어 찾아도 된다.",
         loose,
       ],
@@ -277,30 +260,11 @@ export const quadrantRange = spec<Args>({
       slots: [ax, ay, bx, by],
       answer: `$${answer}$`,
       steps,
-      figure: figure({
-        dots: [
-          { at: [ax, ay], name: "A" },
-          { at: [bx, by], name: "B" },
-        ],
-        lines: [
-          [
-            [ax, ay],
-            [bx, by],
-          ],
-        ],
-      }),
     };
   },
-  check(slots, form, _choices, g) {
+  check(slots, form) {
     const [AX, AY, BX, BY] = slots.map(int);
     const [sx, sy] = SIGN[form + 1];
-    need(
-      shows(g, [
-        { at: [AX, AY], name: "A" },
-        { at: [BX, BY], name: "B" },
-      ]),
-      "그림에 두 점 A, B 가 없습니다.",
-    );
     need(BX !== AX && BY !== AY, "선분이 축에 나란합니다.");
     // 다른 길: 점 P 의 좌표가 0 이 되는 t 로 0 ~ 1 을 나누고, 조각마다 가운데 t 에서 사분면에 드는지 본다.
     const frac = (u: number, d: number) => (d < 0 ? n(-u, -d) : n(u, d));
@@ -322,25 +286,11 @@ export const quadrantRange = spec<Args>({
     need(good.length === 1, "범위가 한 토막이 아닙니다.");
     const [lo, hi] = good[0];
     const t = E("t");
-    return withGraph(
-      res(
-        `$${ft(lo.v)}<t<${ft(hi.v)}$`,
-        [total(n(AX), scale(t, BX - AX)), total(n(AY), scale(t, BY - AY))],
-        [frac(-AX, BX - AX), frac(-AY, BY - AY)],
-        [lo.f, hi.f],
-      ),
-      drawnOf({
-        dots: [
-          { at: [AX, AY], name: "A" },
-          { at: [BX, BY], name: "B" },
-        ],
-        lines: [
-          [
-            [AX, AY],
-            [BX, BY],
-          ],
-        ],
-      }),
+    return res(
+      `$${ft(lo.v)}<t<${ft(hi.v)}$`,
+      [total(n(AX), scale(t, BX - AX)), total(n(AY), scale(t, BY - AY))],
+      [frac(-AX, BX - AX), frac(-AY, BY - AY)],
+      [lo.f, hi.f],
     );
   },
 });
