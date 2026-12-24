@@ -7,8 +7,13 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { deMorganCount } from "./de-morgan-count";
+import { deMorganExplain } from "./de-morgan-explain";
 import { countXAbsorb } from "./count-x-absorb";
+import { countXSize } from "./count-x-size";
+import { countXTwoConditions } from "./count-x-two-conditions";
 import { deMorganIntervalParam } from "./de-morgan-interval-param";
+import { hiddenRelationPick } from "./hidden-relation-pick";
+import { lawAtStep } from "./law-at-step";
 import { sameSetPick } from "./same-set-pick";
 import { simplifyKnownSum } from "./simplify-known-sum";
 import { simplifyTwoPick } from "./simplify-two-pick";
@@ -22,5 +27,10 @@ export const lesson: HighLessonSpecs = {
     sameSetPick,
     countXAbsorb,
     deMorganIntervalParam,
+    deMorganExplain,
+    lawAtStep,
+    hiddenRelationPick,
+    countXTwoConditions,
+    countXSize,
   ],
 };
