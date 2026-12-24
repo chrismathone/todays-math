@@ -568,12 +568,16 @@ export const top17: readonly HighSpec[] = [
     concepts: [4, 5],
     pre: [PRE.conjPair, PRE.identity, PRE.factorTheorem],
     prompt: `실수 $a$에 대하여 삼차방정식 $x^3+ax^2@x@=0$이 한 실근과 두 허근을 갖는다. 실근이 두 허근의 실수부분의 $@$배일 때, $a$의 값을 구하고, 그 과정을 서술하시오.`,
+    // u 의 후보가 분수인 옛 [2, -6, 1, 5, 2] · [2, 7, -1, -6, 2] · [4, -2, 1, 1, 2] 는 별책 풀이가 한 쪽(228.7mm)을
+    // 넘었다(318 · 327 · 300mm, 2026-12-25). 정수 후보로 바꿨다 — 둘은 후보가 둘인 [5, -2, 1, 1, 1] · [4, 2, -1, -1, 1],
+    // 하나는 «u의 값이 셋» 갈래를 남기려고 후보가 셋인 정수 [2, -5, -1, 6, 1]. k 가 같은 [2, -2, 1, 1, 1] 과
+    // [2, -5, -1, 6, 1] 은 후보의 꼴이 달라, x 를 -x 로 바꾸거나 근을 배로 늘린 짝이 유형 안에 없다.
     args: [
       [2, -2, 1, 1, 1],
-      [2, -6, 1, 5, 2],
-      [2, 7, -1, -6, 2],
+      [5, -2, 1, 1, 1],
+      [4, 2, -1, -1, 1],
       [3, -2, 1, 1, 1],
-      [4, -2, 1, 1, 2],
+      [2, -5, -1, 6, 1],
     ] as [k: number, h1: number, h2: number, h3: number, den: number][],
     make(k: number, h1: number, h2: number, h3: number, den: number) {
       need(h1 + h2 + h3 === 0, "후보의 합이 0이 아닙니다.");
@@ -604,8 +608,12 @@ export const top17: readonly HighSpec[] = [
       const bigT = poly(big, "u");
       const primT = poly(prim, "u");
       const facT = factorsOf(us, "u");
-      const listT = cands.map((x) => `$u=${fx(x)}$`).join(" 또는 ");
-      const uSolve = `$${bigT}=0$${G > 1 ? `, 곧 $${primT}=0$` : ""}이고, $${facT}=0$에서 ${listT}이다`;
+      // u 의 값은 «u=-5, -1, 6» 처럼 늘어놓는다(2026-12-25 — 별책 한 쪽에 들도록).
+      const listT = cands
+        .map((x, i) => (i ? `$${fx(x)}$` : `$u=${fx(x)}$`))
+        .join(", ");
+      // 같은 방정식을 나누기 전 · 뒤로 두 번 적지 않는다 — 별책에는 기준 글이 세 번 찍힌다(2026-12-25).
+      const uSolve = `$${G > 1 ? primT : bigT}=0$이고, $${facT}=0$에서 ${listT}이다`;
       const errBig = poly([k * k, 0, -k * b, -c], "u");
       // 흔한 오류는 끝까지 이어 가야 다른 답에 닿는다. 그 삼차식에 유리수인 근이 없으면 이어 갈 수 없으므로,
       // 세 근의 곱의 부호를 바꾼 오류를 쓴다. 그 식의 근은 바른 u 의 -1배이고 v^2 으로 고르면 a 의 부호가 바뀐다.
@@ -649,9 +657,11 @@ export const top17: readonly HighSpec[] = [
         slots: [sgn(b), sgn(c), `${k}`],
         answer: `$a=${a}$`,
         steps: [
+          // 전개식은 배점 없는 앞줄에 한 번만 둔다 — 기준 글에 두면 별책에 세 번 찍힌다(2026-12-25).
+          `세 근을 ${ABG}라 하면 $${EXPANDED}$이다.`,
           ...rows(
             row(
-              `두 허근을 $u+vi$, $u-vi$($u$, $v$는 실수, $v\\neq 0$)라 하면 실근은 $${k}u$이다. $${EXPANDED}$에서 $\\alpha=${k}u$, $\\beta=u+vi$, $\\gamma=u-vi$로 놓고 계수를 비교하면 $${S3}=${k + 2}u=-a$, $${P3}=u^2+v^2+${2 * k}u^2=${b}$, $${R3}=${k}u(u^2+v^2)=${-c}$이다. 둘째 식의 $u^2+v^2=${b}-${2 * k}u^2$을 셋째 식에 넣으면 $${k}u(${b}-${2 * k}u^2)=${-c}$, 곧 ${uSolve}.`,
+              `실근을 $\\alpha=${k}u$, 두 허근을 $\\beta=u+vi$, $\\gamma=u-vi$($u$, $v$는 실수, $v\\neq 0$)라 하면 계수를 비교하여 $${S3}=${k + 2}u=-a$, $${P3}=u^2+v^2+${2 * k}u^2=${b}$, $${R3}=${k}u(u^2+v^2)=${-c}$이다. 둘째 식의 $u^2+v^2=${b}-${2 * k}u^2$을 셋째 식에 넣으면 $${k}u(${b}-${2 * k}u^2)=${-c}$, 곧 ${uSolve}.`,
               `세 근을 놓고 계수를 비교했으나 $u$의 값을 바르게 구하지 못했다.`,
               [
                 `세 근이 $${k}u$, $u\\pm vi$이므로 $x^3+ax^2${sgn(b)}x${sgn(c)}=(x-${k}u)(x^2-2ux+u^2+v^2)$이다. 우변을 전개하여 $x$의 계수와 상수항을 비교하면 $u^2+v^2+${2 * k}u^2=${b}$, $${k}u(u^2+v^2)=${-c}$이다. 첫 식의 양변에 $${k}u$를 곱하고 둘째 식을 넣으면 $${-c}+${2 * k * k}u^3=${k * b}u$, 곧 ${uSolve}.`,
@@ -715,9 +725,14 @@ export const top17: readonly HighSpec[] = [
       }
       need(hits.length === 1, `a가 하나가 아닙니다. ${hits}`);
       const [a, u] = hits[0];
+      // 기준 1 은 u 의 후보를 구하는 단계이고, 후보는 «u=가장 작은 것, …» 으로 적는다(2026-12-25). 그래서 기준 1 의
+      // 중간값은 가장 작은 후보다 — 세 근의 곱 ku(u^2+v^2)=-c 에 u^2+v^2=b-2ku^2 을 넣은 식의 유리수 근.
+      const least = Math.min(
+        ...rationalZeros((t) => k * t * (b - 2 * k * t * t) + c, 3),
+      );
       return res(
         `$a=${a}$`,
-        [eq("u", realQ([u, 0]))],
+        [eq("u", realQ([least, 0]))],
         [eq("u", realQ([u, 0]))],
         [eq("a", a)],
       );
