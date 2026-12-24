@@ -241,6 +241,9 @@ export const x14: HighExpansion = guarded(
       }),
     },
     extra: x14Extra,
+    // 차시 전체 «같은 수» 열쇠를 켠다(HC10212 · HC10213 검토와 같은 기준). 좌변의 꼴이 같은 유형끼리는 위의
+    // `rq` · `dq` · `qq` · `triple` 열쇠를 함께 쓰므로, 다른 유형이라도 좌변이 같은 수이면 고르지 않는다.
+    same: {},
   },
   c14,
 );

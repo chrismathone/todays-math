@@ -203,6 +203,58 @@ describe("HC10214 확장 판", () => {
     }
   });
 
+  // HC10213 검토와 같은 기준: 늘린 객관식 유형의 오답을 모두 적힌 잘못대로 다시 계산한다. 규칙은 더 좁은 문장을 앞에 둔다.
+  it("한 근으로 상수를 구한 뒤 나머지 두 근의 곱: 오답의 값은 그 설명대로 계산한 값이다", () => {
+    for (const { a, m } of made("constant-from-root-then-product-of-others~2")) {
+      const [r, s, t] = a;
+      // (x-r)(x²+sx+t) = x³+(s-r)x²+(t-rs)x-rt
+      expect(m.answer).toBe(`$${t}$`);
+      rulesHold(m.answer, m.wrong, [
+        [/상수 \$k\$의 값/, s - r],
+        [/부호도 바꾸지 않았다/, s],
+        [/두 근의 합을 구했다/, -s],
+        [/세 근의 곱/, r * t],
+        [/상수항의 부호를 바꾸었다/, -t],
+        [/상수항을 그대로/, -r * t],
+        [/일차항의 계수/, t - r * s],
+      ]);
+    }
+  });
+
+  it("켤레인 두 허근의 합과 곱의 합: 오답의 값은 그 설명대로 계산한 값이다", () => {
+    for (const { a, m } of made("conjugate-sum-plus-product-in-quartic~2")) {
+      const [p, q, b, c] = a;
+      // 허근은 x²+bx+c=0의 두 근: 합 -b, 곱 c
+      expect(m.answer).toBe(`$${-b + c}$`);
+      rulesHold(m.answer, m.wrong, [
+        [/곱의 부호를 바꾸어/, -b - c],
+        [/\\alpha\\overline\{\\alpha\}\$의 값만/, c],
+        [/\\alpha\+\\overline\{\\alpha\}\$의 값만/, -b],
+        [/두 실근의 합과 곱/, p + q + p * q],
+        [/곱했다/, -b * c],
+        [/두 번 더했다/, -2 * b + c],
+        [/계수 그대로/, b + c],
+      ]);
+    }
+  });
+
+  it("중근과 계수 비교로 구한 나머지 두 근의 제곱의 합: 오답의 값은 그 설명대로 계산한 값이다", () => {
+    for (const { a, m } of made("double-root-quartic-by-coefficient-comparison~2")) {
+      const [r, s, t] = a;
+      // (x-r)²(x²+sx+t) = x⁴+(s-2r)x³+(t-2rs+r²)x²+…, α+β=-s, αβ=t
+      expect(m.answer).toBe(`$${s * s - 2 * t}$`);
+      rulesHold(m.answer, m.wrong, [
+        [/상수 \$a\$의 값/, s - 2 * r],
+        [/상수 \$b\$의 값/, t - 2 * r * s + r * r],
+        [/한 번만 뺐다/, s * s - t],
+        [/곱을 빼지 않았다/, s * s],
+        [/합의 제곱을 빠뜨렸다/, -2 * t],
+        [/곱을 더했다/, s * s + 2 * t],
+        [/차의 제곱/, s * s - 4 * t],
+      ]);
+    }
+  });
+
   it("중근이 되는 k의 합: 답은 발문의 식에서 중근(값과 기울기가 함께 0)이 생기는 k를 훑어 구한 값이다", () => {
     const list = made("k-values-for-a-double-root");
     expect(list.length).toBeGreaterThan(0);
