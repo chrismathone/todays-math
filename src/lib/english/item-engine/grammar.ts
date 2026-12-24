@@ -38,6 +38,9 @@ export interface GrammarHit {
   wrong: string;
   /** 바른 꼴이 바른 까닭 — 정답 해설의 앞부분이고, 다른 표시의 «맞는 까닭»이다. «…한다» 로 끝난다 */
   why: string;
+  /** 중학교 — 아래 학년의 복습이 아니라 그 학년에서 배우는 문법인가 */
+  own?: boolean;
+  loose?: boolean;
 }
 export interface Found {
   at: number;
@@ -48,6 +51,8 @@ export interface Found {
   level?: number;
   /** 같은 규칙이라도 문법 이름이 다를 때 */
   point?: string;
+  /** 틀리게 낸 꼴도 드물게 쓰인다 — 밑줄 · 배열로는 쓰되 어법의 정답으로는 쓰지 않는다 */
+  loose?: boolean;
 }
 export interface Rule {
   id: string;
@@ -848,6 +853,14 @@ export const RULES: readonly Rule[] = [
         if (!by && !STRICT_PASSIVE.has(base)) return [];
         // «is hiding by a curtain» · «is growing by 3%» — 스스로 하는 뜻도 있으면 -ing 도 말이 된다
         if (by && BOTH_WAYS.has(base)) return [];
+        // «was choosing to play» — to부정사를 목적어로 받는 동사면 -ing 도 말이 된다
+        if (
+          next?.low === "to" &&
+          t[i + 2]?.tag === "verb" &&
+          t[i + 2].form === "base" &&
+          TAKES_TO.has(base)
+        )
+          return [];
         if (
           EMOTION.has(base) ||
           (next &&
@@ -1797,6 +1810,12 @@ const BOTH_WAYS = new Set(
     " ",
   ),
 );
+/** to부정사를 목적어로 받는 동사 — was chosen to play 와 was choosing to play 가 다 맞다 */
+const TAKES_TO = new Set(
+  "choose plan ask expect prepare promise decide learn need want hope agree offer refuse".split(
+    " ",
+  ),
+);
 /** -ly 없이도 동사 뒤에서 부사로 쓰는 말 — «whistled soft» · «drive slow» */
 const FLAT = new Set(
   "independent bad soft loud slow quick clear close deep direct wide tight cheap fair fine high hard late near right wrong sure bright smooth easy clean light short rough steady sharp strong quiet free firm safe real different".split(
@@ -1866,7 +1885,7 @@ export function hitsBy(rules: readonly Rule[], sentence: string): GrammarHit[] {
   return rules.flatMap((rule) =>
     rule
       .find(t, sentence)
-      .flatMap(({ at, to = at, wrong, why, level, point }) => {
+      .flatMap(({ at, to = at, wrong, why, level, point, loose }) => {
         const start = t[at].start;
         const end = t[to].end;
         const right = sentence.slice(start, end);
@@ -1883,6 +1902,7 @@ export function hitsBy(rules: readonly Rule[], sentence: string): GrammarHit[] {
                 right,
                 wrong,
                 why,
+                ...(loose ? { loose } : {}),
               },
             ];
       }),

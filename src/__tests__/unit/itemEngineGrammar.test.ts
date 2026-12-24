@@ -46,6 +46,17 @@ describe("사전", () => {
   });
 });
 
+describe("수동태 — to 가 이어질 때", () => {
+  it("was choosing to play 도 맞으므로 was chosen to play 는 묻지 않는다", () => {
+    const passive = (text: string) =>
+      grammarHits(text).filter(({ rule }) => rule === "passive");
+    expect(passive("I was chosen to play the piano for our class.")).toEqual(
+      [],
+    );
+    expect(passive("The letter was sent to the school.")).toHaveLength(1);
+  });
+});
+
 describe("품사", () => {
   const tagOf = (sentence: string, word: string) =>
     tag(sentence).find(({ low }) => low === word)?.tag;
@@ -85,6 +96,15 @@ describe("품사", () => {
     ["We learned from past mistakes.", "past", "adj"],
     ["He is upset due to the silence.", "due", "prep"],
     ["The train is due to arrive at noon.", "due", "adj"],
+    // 깡통 can 은 조동사가 아니다
+    ["Where does your empty aluminum can go after that?", "can", "noun"],
+    ["It comes back as a new can.", "can", "noun"],
+    ["The old tin can was in the box.", "can", "noun"],
+    ["The can is empty.", "can", "noun"],
+    ["This can help you.", "can", "modal"],
+    ["Nobody runs as fast as you can.", "can", "modal"],
+    ["A big dog can swim well.", "can", "modal"],
+    ["What can a small child do?", "can", "modal"],
     // 첫머리의 -ed 는 뒤에 주어와 동사가 오면 명사를 꾸민다
     ["Hooked fruits can bother people.", "hooked", "adj"],
     ["He hooked fruits on the wire.", "hooked", "verb"],

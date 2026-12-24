@@ -208,6 +208,39 @@ describe("중학교 배정표", () => {
       ]),
     ).toEqual([]);
   });
+  it("주제의 정답과 첫말이 같은 오답이 하나도 없으면 돌려보낸다", () => {
+    const issuesOf = (right: string, wrong: string[]) =>
+      checkUnit(
+        slotFor({
+          questions: [{ q: 1, type: "topic", level: "low", answer: 2 }],
+        }),
+        draftOf("Mina has a small garden. It has a pond.", undefined, {
+          correct: right,
+          distractors: wrong.map((text) => ({
+            n: null,
+            text,
+            kind: "absent" as const,
+            why: "글에 없다.",
+          })),
+        }),
+      ).filter((issue) => issue.includes("첫말"));
+    const wrong = [
+      "effects of cold air on a small pond",
+      "reasons plants need more light in winter",
+      "difficulties of growing food in a town",
+      "how snails find food at night",
+    ];
+    expect(issuesOf("benefits of keeping a garden pond", wrong)).toHaveLength(
+      1,
+    );
+    // 앞의 관사 · 꾸미는 말과 단수 · 복수는 가리지 않는다
+    for (const right of [
+      "the reason a garden needs a pond",
+      "different effects of a pond on a garden",
+      "how a pond helps a small garden",
+    ])
+      expect(issuesOf(right, wrong), right).toEqual([]);
+  });
   it("배정하지 않은 «→ relieved»는 돌려보낸다", () => {
     const issuesOf = (mood: string, right: string) =>
       checkUnit(

@@ -124,6 +124,37 @@ const NOMINAL: readonly Tag[] = ["noun", "name", "obj", "it", "self", "num"];
 const clauseStart = (tag: Tag | undefined) =>
   tag === undefined || tag === "p" || tag === "conj" || tag === "sub";
 
+/** 깡통 can — a can · as a new can. · Where does your aluminum can go …. 앞의 낱말에는 품사가 달려 있다 */
+function isTin(tokens: readonly Token[], i: number): boolean {
+  const prev = tokens[i - 1];
+  if (!prev) return false;
+  if (/^(?:an?|the|my|your|our|his|its|their|every|another)$/.test(prev.low))
+    return true;
+  const next = tokens[i + 1];
+  const closes =
+    !next ||
+    !/[a-z]/i.test(next.text) ||
+    /^(?:is|are|was|were|has|had)$/.test(next.low) ||
+    CLOSED.get(next.low) === "prep";
+  if (
+    closes &&
+    (prev.tag === "adj" ||
+      /^(?:aluminum|tin|soda|trash|garbage|paint|watering|spray)$/.test(
+        prev.low,
+      ))
+  )
+    return true;
+  // 앞에 이미 do · 조동사가 있으면 그 주어의 일부다
+  let at = i - 1;
+  while (["det", "poss", "num", "adj", "noun"].includes(tokens[at]?.tag ?? ""))
+    at--;
+  return (
+    at < i - 1 &&
+    ["do", "modal"].includes(tokens[at]?.tag ?? "") &&
+    ["det", "poss"].includes(tokens[at + 1].tag)
+  );
+}
+
 /** 한 문장의 낱말에 품사를 단다. */
 export function tag(sentence: string): Token[] {
   const tokens = tokenize(sentence);
@@ -159,6 +190,11 @@ export function tag(sentence: string): Token[] {
   });
   // ② 열린 갈래 — 왼쪽부터, 앞에서 정한 것과 뒤 낱말을 본다
   tokens.forEach((token, i) => {
+    if (token.low === "can" && isTin(tokens, i)) {
+      token.tag = "noun";
+      token.number = "sg";
+      return;
+    }
     if (token.tag !== "?" || /'/.test(token.low)) return;
     const { low } = token;
     let at = i - 1;

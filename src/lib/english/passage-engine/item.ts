@@ -134,7 +134,10 @@ export function mergeDraft(
 /* ───────────── 표시 ───────────── */
 
 /** 지면을 그리는 데 드는 배정의 칸 — 은행에 저장한 지문은 이것만 있으면 된다 */
-export type ShownSlot = Pick<UnitSlot, "id" | "grouping" | "questions">;
+export type ShownSlot = Pick<
+  UnitSlot,
+  "id" | "grouping" | "textType" | "questions"
+>;
 
 export interface Mark {
   q: number;
@@ -434,10 +437,20 @@ export function showUnit(
   const parts = chosen.some(({ type }) => type === "order")
     ? partOrder(slot)
     : null;
+  // 순서 · 삽입은 문단이 바뀌는 자리가 답을 알려 준다 — 실제 시험지처럼 이어 보인다. 편지의 줄 바꿈은 꼴이라 둔다
+  const joined =
+    slot.textType !== "letter" &&
+    chosen.some(({ type }) => type === "order" || type === "insertion");
+  const seen = (marked: string) =>
+    piecesOf(marked).map((piece) =>
+      joined && typeof piece === "string"
+        ? piece.replace(/\s*\n\s*\n\s*/g, " ")
+        : piece,
+    );
   let texts: ShownText[];
   if (parts) {
     const split: Piece[][] = [[]];
-    for (const piece of piecesOf(draft.texts[0].marked))
+    for (const piece of seen(draft.texts[0].marked))
       if (typeof piece !== "string" && piece.key === "cut") split.push([]);
       else split.at(-1)!.push(piece);
     texts = parts.map((part, i) => ({
@@ -448,7 +461,7 @@ export function showUnit(
     texts = draft.texts.map(({ label, marked }) => ({
       label,
       spans: spansOf(
-        piecesOf(marked).filter(
+        seen(marked).filter(
           (piece) => typeof piece === "string" || piece.key !== "cut",
         ),
         order,

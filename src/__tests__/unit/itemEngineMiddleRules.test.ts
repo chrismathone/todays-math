@@ -53,7 +53,7 @@ describe("찾는다", () => {
     ["plural", "I have three small dogs.", "dogs → dog"],
     ["plural", "Many people came to the party.", "people → person"],
     ["prep-object", "I went to the park with him.", "him → he"],
-    ["too-to", "The soup was too hot to eat.", "too → so"],
+    ["too-to", "The soup was too hot to eat.", "to eat → eat"],
     [
       "enough",
       "He is tall enough to touch the ceiling.",

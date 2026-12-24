@@ -31,6 +31,8 @@
  * p16 (2026-12-25) — 유형마다 정답을 모아서 세어 보고: 답할 수 없는 질문에서 색 · 이름을 묻는 보기 일곱 가운데 여섯이 정답이었다.
  * p17 (2026-12-25) — 한 물건의 두 가지 일을 말한 글에서 주제의 정답만 둘을 다 담아 글 없이 여덟 번에 여덟 번 맞았다(중1-5-25).
  *   견주는 말(two · different)이 정답에 몰린 주제는 기계가 돌려보낸다(`loneContrast`).
+ * p18 (2026-12-25) — 주제 45문항 가운데 36이 정답과 첫말이 같은 오답이 없었다(benefits 는 정답에, effects · difficulties 는 오답에 몰렸다).
+ *   오답 하나나 둘을 정답과 같은 첫말로 시작하게 하고 기계가 돌려보낸다(`loneHead`).
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -64,7 +66,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p17";
+export const PASSAGE_PROMPT_VERSION = "p18";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",

@@ -96,6 +96,9 @@ describe("글을 문장으로", () => {
     ["quiet", "을/를", "quiet를"],
     ["good", "으로/로", "good으로"],
     ["covered", "으로/로", "covered로"],
+    ["am", "과/와", "am과"],
+    ["to type", "과/와", "to type과"],
+    ["are", "과/와", "are와"],
   ] as const)("조사 %s", (word, pair, want) => {
     expect(josa(word, pair)).toBe(want);
   });
@@ -914,6 +917,48 @@ describe("글의 순서 — 바꾸어도 이어지는 토막", () => {
   });
 });
 
+describe("이음 — This year's", () => {
+  it("올해의 this 는 앞말을 받지 않는다", () => {
+    const says = (...texts: string[]) =>
+      linksOf(preparePassage({ id: "y", text: texts.join(" ") })).map(
+        (link) => link.says,
+      );
+    const before = "Naomi put the calendars on a shelf.";
+    expect(
+      says(before, "This year's calendar hung by the window."),
+    ).not.toContain("This");
+    expect(says(before, "This made her grandfather smile.")).toContain("This");
+  });
+});
+
+describe("삽입 — 맨 This", () => {
+  it("뒤 문장의 This 하나로 막히는 자리는 묻지 않는다 — 빠진 자리에서도 앞 문장을 받는다", () => {
+    const text = [
+      "Kevin is standing by the school flagpole with a rope in both hands.",
+      "The students behind him are waiting for the flag.",
+      "He pulls the rope down, and the flag goes up.",
+      "The rope goes over a small wheel at the top.",
+      "This is a pulley.",
+      "It stays there and changes the direction for you.",
+      "You don't need to climb up.",
+      "Some pulleys are different from this one.",
+      "They can move up with a heavy box.",
+      "Two parts of the rope share the weight.",
+      "So your hands hold about half of the weight.",
+    ].join(" ");
+    for (let seed = 0; seed < 12; seed++) {
+      const made = makeItem(
+        "insertion",
+        { id: "중1-5-96", text, translation: [] },
+        { seed, grade: "중1" },
+      );
+      expect(made?.marked ?? "").not.toContain(
+        "||The rope goes over a small wheel at the top.",
+      );
+    }
+  });
+});
+
 describe("단어 배열", () => {
   const order = (en: string, ko = "뜻") =>
     makeItem(
@@ -985,6 +1030,35 @@ describe("단어 배열", () => {
         "If you want everything to stop, you can manage it with one finger.",
       ),
     ).toBeNull();
+    // as evidence I am sending you a photo
+    expect(middle("I am sending you a photo as evidence.")).toBeNull();
+    // it sleeps when the old cat is tired
+    expect(middle("The old cat can sleep when it is tired.")).toBeNull();
+    expect(
+      middle("Where does your empty aluminum can go after you recycle it?"),
+    ).toBeNull();
+    expect(
+      middle("Drawing can be hard if you lack confidence."),
+    ).not.toBeNull();
+    // 동명사와 그 목적어 · that one exception 은 한 마디다
+    expect(
+      JSON.stringify(middle("Pushing them can hurt my throat.")),
+    ).toContain("Pushing them / can hurt");
+    expect(
+      JSON.stringify(middle("Your brother wants to find that one exception.")),
+    ).toContain("to find / that one exception");
+    // …, and when you asked me to draw one I was thankful — 앞에 말이 있으면 첫 글자가 차례를 알려 주지 않는다
+    expect(
+      middle(
+        "I like my small town, and I was thankful when you asked me to draw it.",
+      ),
+    ).toBeNull();
+    // each other 는 한 마디다
+    expect(
+      JSON.stringify(
+        middle("Some old neighbors want to know each other well."),
+      ),
+    ).toContain("to know / each other / well");
     // than one long night 은 한 마디다
     expect(
       JSON.stringify(

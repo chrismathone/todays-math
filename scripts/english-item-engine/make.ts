@@ -10,7 +10,7 @@ import {
   asUnit,
   ENGINE_TYPES,
   GRAMMAR_RULES,
-  makeItem,
+  makeInTurn,
   type EngineType,
 } from "../../src/lib/english/item-engine/generate";
 import { preparePassage } from "../../src/lib/english/item-engine/passage";
@@ -69,7 +69,8 @@ export function makeAll(
 ) {
   const units = bankTexts(grade, batches);
   const out: EngineRecord[] = [];
-  const turn = new Map<string, number>();
+  /** 유형마다 지금까지 쓴 정답 자리 — 서술형은 첫 칸에만 센다 */
+  const seats = new Map<string, number[]>();
   /** 가까이 낸 어법의 문법 — 같은 것만 잇달아 묻지 않는다 */
   const lately: string[] = [];
   for (const { slot, draft } of units) {
@@ -81,22 +82,17 @@ export function makeAll(
     });
     for (const type of types) {
       const own = hash(`${slot.id}|${type}|${seed}`);
-      // 정답 자리를 돌려 가며 부르고, 그 자리로 안 되면 되는 자리로
-      const next = turn.get(type) ?? 0;
       const open = typeSpec(type).shape === "open";
-      const made =
-        (open
-          ? null
-          : makeItem(type, passage, {
-              seed: own,
-              answer: (next % 5) + 1,
-              avoid: lately,
-              min,
-              grade: at,
-            })) ??
-        makeItem(type, passage, { seed: own, avoid: lately, min, grade: at });
+      const used = seats.get(type) ?? [0, 0, 0, 0, 0];
+      const made = makeInTurn(
+        type,
+        passage,
+        { seed: own, avoid: lately, min, grade: at },
+        used,
+      );
       if (!made) continue;
-      turn.set(type, next + 1);
+      used[open ? 0 : made.answer - 1]++;
+      seats.set(type, used);
       if (type === "grammar") {
         lately.push(made.question.skills[0]);
         if (lately.length > 8) lately.shift();

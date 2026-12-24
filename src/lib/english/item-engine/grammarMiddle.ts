@@ -256,7 +256,7 @@ export const MIDDLE_RULES: readonly Rule[] = [
           {
             at,
             wrong: t[at].base!,
-            why: `be동사 ${be.text}와 함께 ${now ? "지금" : "그때"} 하고 있는 일을 나타내므로 「be동사 + 동사-ing」로 써야 한다.`,
+            why: `be동사 ${josa(be.text, "과/와")} 함께 ${now ? "지금" : "그때"} 하고 있는 일을 나타내므로 「be동사 + 동사-ing」로 써야 한다.`,
           },
         ];
       }),
@@ -422,6 +422,8 @@ export const MIDDLE_RULES: readonly Rule[] = [
         return [
           {
             at: i,
+            // give to them a peaceful home — 물건이 길면 뒤로 보낸 말도 쓰인다
+            loose: end - i - 1 > 2,
             wrong: `${to ? "to" : "for"} ${person.text}`,
             why: `동사 ${josa(verb.text, "은/는")} 「사람 + 물건」의 차례로 목적어 둘을 받으므로 사람 앞에 전치사를 쓰지 않는다.`,
           },
@@ -470,9 +472,11 @@ export const MIDDLE_RULES: readonly Rule[] = [
         if (!isVerb(t[i + 3], "base")) return [];
         return [
           {
-            at: i,
-            wrong: "so",
-            why: `뒤의 to ${josa(t[i + 3].text, "과/와")} 이어져 «너무 ~해서 …할 수 없다»는 뜻이므로 too를 써야 한다.`,
+            // too 를 so · very 로 바꾸면 «무척 ~하다»로도 읽힌다(so heavy to raise) — to부정사 쪽을 묻는다
+            at: i + 2,
+            to: i + 3,
+            wrong: t[i + 3].text,
+            why: `앞의 too ${josa(word!.text, "과/와")} 이어져 «너무 ~해서 …할 수 없다»는 뜻이므로 to부정사를 써야 한다.`,
           },
         ];
       }),

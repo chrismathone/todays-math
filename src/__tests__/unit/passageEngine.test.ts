@@ -425,6 +425,38 @@ describe("글 속 표시", () => {
     expect(markName(slot, draft, 2, 2)).toBe("(e)");
     expect(reviewPrompt([{ slot, draft }])).toContain("글 속 (e): ");
   });
+  it("순서 · 삽입은 문단을 이어 보인다 — 문단이 바뀌는 자리가 답을 알려 주지 않게", () => {
+    const textOf = (slot: UnitSlot, marked: string) =>
+      showUnit(slot, draftOf(marked, [question(1)])).texts.map(({ spans }) =>
+        spans.map((s) => ("text" in s ? s.text : s.label)).join(""),
+      );
+    const cut =
+      "One.\n\n[[1.cut]]Two.\n\nThree. [[1.cut]]Four. [[1.cut]]Five.\n\nSix.";
+    const order = slotFor([{ q: 1, type: "order", level: "low", answer: 1 }]);
+    expect(textOf(order, cut).sort()).toEqual([
+      "Five. Six.",
+      "Four.",
+      "One.",
+      "Two. Three.",
+    ]);
+    const gaps =
+      "One. [[1.1||]]\n\nTwo. [[1.2||]] Three. [[1.3||Gone.]]\n\nFour. [[1.4||]] Five. [[1.5||]] Six.";
+    const insertion = [
+      { q: 1, type: "insertion" as const, level: "low" as const, answer: 3 },
+    ];
+    expect(textOf(slotFor(insertion), gaps)[0]).not.toContain("\n");
+    // 편지의 줄 바꿈은 꼴이다
+    expect(
+      textOf(slotFor(insertion, { textType: "letter" }), gaps)[0],
+    ).toContain("\n\n");
+    // 다른 유형의 글은 그대로다
+    expect(
+      textOf(
+        slotFor([{ q: 1, type: "gist", level: "low", answer: 1 }]),
+        "One.\n\nTwo.",
+      ),
+    ).toEqual(["One.\n\nTwo."]);
+  });
   it("문장 삽입은 빼낸 문장을 상자에 두고 글에는 자리만 남긴다", () => {
     const slot = slotFor([
       { q: 1, type: "insertion", level: "low", answer: 3 },

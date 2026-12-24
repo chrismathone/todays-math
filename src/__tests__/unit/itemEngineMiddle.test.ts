@@ -4,6 +4,7 @@ import { MIDDLE_RULES } from "@/lib/english/item-engine/grammarMiddle";
 import {
   asUnit,
   GRAMMAR_RULES,
+  makeInTurn,
   makeItem,
   makeMany,
   type Made,
@@ -91,8 +92,24 @@ describe("중학교 글에서 만든 어법", () => {
       expect(question.skills[0]).not.toBe("a와 an의 구별");
   });
   it("막 배운 문법은 한 칸 어렵게, 아래 학년의 복습은 중을 넘기지 않게 매긴다", () => {
+    // 중3 문법이 없는 글이라야 중3 에서도 복습을 묻는다
+    const plain = [
+      "There are many small shops on my street.",
+      "Mr. Kim sells bread, and his bread smells wonderful.",
+      "He enjoys making new cakes every morning.",
+      "Baking bread is harder than washing dishes.",
+      "He is good at teaching young people.",
+      "Now I want to open a shop, too.",
+    ].join(" ");
     const levels = (grade: "중1" | "중3") =>
-      new Map(all(grade).map((m) => [m.question.skills[0], m.level]));
+      new Map(
+        makeMany(
+          "grammar",
+          { id: "중1-1-93", text: plain, translation: [] },
+          12,
+          { seed: 3, grade },
+        ).map((m) => [m.question.skills[0], m.level]),
+      );
     const [first, third] = [levels("중1"), levels("중3")];
     const both = [...first.keys()].filter((point) => third.has(point));
     expect(both.length).toBeGreaterThan(0);
@@ -124,6 +141,117 @@ describe("중학교 글에서 만든 어법", () => {
       asUnit(made, { ...slot, grade: "고1" }, {} as UnitDraft).slot
         .grammarTopic,
     ).toBe("감탄문");
+  });
+});
+
+describe("제 학년 문법", () => {
+  it("물을 자리가 있으면 아래 학년의 복습보다 먼저 묻는다", () => {
+    const text = [
+      "Mr. Kim sells bread, and his bread smells wonderful.",
+      "I was walking home when I saw his shop.",
+      "He told me to come in.",
+      "The bread was so good that I ate three pieces.",
+      "It is much better than my bread.",
+      "Although he is old, he works every day.",
+      "Now I want to open a shop, too.",
+    ].join(" ");
+    const grades = Array.from({ length: 24 }, (_, seed) =>
+      makeItem(
+        "grammar",
+        { id: "중2-1-92", text, translation: [] },
+        {
+          seed,
+          grade: "중2",
+        },
+      ),
+    ).map((made) => MIDDLE_POINTS[made!.question.skills[0]]![0]);
+    expect(grades.filter((grade) => grade === "중2").length).toBeGreaterThan(
+      20,
+    );
+  });
+});
+
+describe("과거형이 원형과 같은 동사", () => {
+  it("lets 를 let 으로 틀리게 내지 않는다 — 과거로 읽으면 맞다", () => {
+    const text = [
+      "There are many small shops on my street.",
+      "Mr. Kim has a simple tool that lets doctors listen to the heart.",
+      "He puts it on the table every morning.",
+      "He enjoys making new cakes for young people.",
+      "He is good at teaching his son.",
+      "Now I want to open a shop, too.",
+    ].join(" ");
+    for (let seed = 0; seed < 30; seed++) {
+      const made = makeItem(
+        "grammar",
+        { id: "중3-1-95", text, translation: [] },
+        { seed, grade: "중3" },
+      )!;
+      expect(made.marked).not.toMatch(/\|(?:let|put)\|(?:lets|puts)\]/);
+    }
+  });
+});
+
+describe("give to them a peaceful home", () => {
+  it("물건이 세 낱말을 넘으면 어법의 정답으로 쓰지 않는다 — 뒤로 보낸 말도 쓰인다", () => {
+    const asked = (thing: string) =>
+      Array.from({ length: 30 }, (_, seed) =>
+        makeItem(
+          "grammar",
+          {
+            id: "중2-1-96",
+            text: [
+              "There are many small shops on my street.",
+              `My kind uncle gave me ${thing}.`,
+              "He enjoys making new cakes every morning.",
+              "Baking bread is harder than washing dishes.",
+              "He is good at teaching young people.",
+              "Now I want to open a shop, too.",
+            ].join(" "),
+            translation: [],
+          },
+          { seed, grade: "중2" },
+        ),
+      ).map((made) => made!.question.skills[0]);
+    expect(asked("a book")).toContain("수여동사의 어순");
+    expect(asked("a very old book")).not.toContain("수여동사의 어순");
+    expect(asked("a peaceful home")).not.toContain("수여동사의 어순");
+  });
+});
+
+describe("정답 자리 돌리기", () => {
+  // 중2 문법(enough 의 자리)은 첫 문장에만 있다
+  const text = [
+    "The box is light enough to carry.",
+    "Mr. Kim sells bread, and his bread smells wonderful.",
+    "There are many small shops on my street.",
+    "He is good at teaching young people.",
+    "My sister can bake very well.",
+    "Baking bread is harder than washing dishes.",
+  ].join(" ");
+  const source = { id: "중2-1-94", text, translation: [] };
+  const turned = (used: number[], grade: "중2" | "고1" = "중2") =>
+    makeInTurn("grammar", source, { seed: 5, grade }, used)!;
+  const ownOf = (made: Made) => MIDDLE_POINTS[made.question.skills[0]]?.[0];
+
+  it("그 차례의 자리로 제 학년 문법을 못 물으면 덜 쓴 다른 자리에서 찾는다", () => {
+    // 앞에 셋을 냈으니 넷째 자리 차례다 — 거기서는 복습밖에 못 묻는다
+    expect(
+      ownOf(makeItem("grammar", source, { seed: 5, grade: "중2", answer: 4 })!),
+    ).toBe("중1");
+    const made = turned([1, 1, 1, 0, 0]);
+    expect(ownOf(made)).toBe("중2");
+    expect(made.answer).toBeLessThan(4);
+  });
+  it("한 자리에 몰리게 하지는 않는다", () => {
+    const made = turned([3, 3, 3, 1, 1]);
+    expect(made.answer).toBeGreaterThan(3);
+  });
+  it("고등학교는 차례의 자리 그대로다", () => {
+    expect(turned([1, 1, 1, 0, 0], "고1")).toEqual(
+      makeItem("grammar", source, { seed: 5, grade: "고1", answer: 4 }) ??
+        makeItem("grammar", source, { seed: 5, grade: "고1" }),
+    );
   });
 });
 

@@ -18,6 +18,7 @@ import {
 } from "../passage-engine/plan";
 import {
   isMiddle,
+  typeSpec,
   type PassageGrade,
   type PassageLevel,
   type PassageType,
@@ -186,7 +187,7 @@ const hitsIn = (text: string, grade?: PassageGrade): GrammarHit[] => {
         ? Math.min(5, hit.level + 1)
         : Math.min(3, hit.level);
     const asked = hit.rule === "past-time" ? pastBefore(grade, hit) : hit;
-    return asked ? [{ ...asked, level }] : [];
+    return asked ? [{ ...asked, level, own: learned[0] === grade }] : [];
   });
 };
 const placedHits = (passage: Passage, grade?: PassageGrade): Placed[] =>
@@ -204,6 +205,22 @@ const placedHits = (passage: Passage, grade?: PassageGrade): Placed[] =>
 const apart = (a: Placed, b: Placed, gap: number) =>
   a.to + gap <= b.from || b.to + gap <= a.from;
 
+/**
+ * 제 학년 문법에 얹는 점수 — 어법은 후보를 6점 안에서 뽑으므로, 물을 자리가 있으면 아래 학년의 복습은 밀린다. 이 점수가 없을 때 중2 어법
+ * 91 가운데 66, 중3 81 가운데 49 가 중1 문법을 물었다(2026-12-25).
+ */
+const OWN_GRAMMAR = 8;
+const OWN_ORDER = 3;
+
+/** lets → let · puts → put — 과거형이 원형과 같은 동사는 틀리게 낸 꼴이 과거로 읽혀 맞는 문장이 된다 */
+const readsAsPast = ({ right, wrong }: GrammarHit) =>
+  verbReadings(wrong.toLowerCase()).some(
+    ({ base, forms }) =>
+      base === wrong.toLowerCase() &&
+      forms.has("past") &&
+      formsOf(base).s === right.toLowerCase(),
+  );
+
 const fixes = (wrong: string, right: string) =>
   `따라서 ${josa(wrong, "을/를")} ${josa(right, "으로/로")} 고쳐야 한다.`;
 
@@ -215,7 +232,9 @@ const grammar: Generator = (passage, ask, random) => {
     answer: number;
     score: number;
   }>();
-  const odds = hits.filter(({ rule }) => !FILLER.has(rule));
+  const odds = hits.filter(
+    (hit) => !FILLER.has(hit.rule) && !hit.loose && !readsAsPast(hit),
+  );
   // despite the change is … 은 is 를 being 으로 고쳐도 되므로, 접속사가 답이면 그 절에는 다른 밑줄을 두지 않는다
   const inItsClause = (odd: Placed, hit: Placed) =>
     odd.rule === "because" &&
@@ -253,6 +272,7 @@ const grammar: Generator = (passage, ask, random) => {
         const five = [...before, odd, ...after].sort((a, b) => a.from - b.from);
         const score =
           odd.level * 2 +
+          (odd.own ? OWN_GRAMMAR : 0) +
           five.reduce((sum, { level }) => sum + level, 0) +
           new Set(five.map(({ sentence }) => sentence)).size * 1.5 -
           five.filter(({ rule }) => FILLER.has(rule)).length * 2 -
@@ -926,6 +946,8 @@ function whyNotHere(
   return `이 자리에 넣으면 주어진 문장의 바로 앞이 ${ahead(out)}라는 문장이 되어 ${josa(quote(cut[0].says), "이/가")} 가리키는 것이 달라진다.`;
 }
 
+const NAMING =
+  /^(?:This|That) (?:is|was) (?:called )?(?:an?|the) (?:\w+ )?\w+\.$/;
 const insertion: Generator = (passage, ask, random) => {
   const { sentences, text } = passage;
   const n = sentences.length;
@@ -966,9 +988,14 @@ const insertion: Generator = (passage, ask, random) => {
         ({ to, from: source, weight }) =>
           source === out && to > out && to <= out + 2 && weight >= 1.5,
       );
-      // 주어진 문장이 지닌 This 는 어느 자리에 넣어도 바로 앞 문장을 받는다 — 그것만으로는 막지 못한다
+      // 주어진 문장이 지닌 This 는 어느 자리에 넣어도 바로 앞 문장을 받는다 — 그것만으로는 막지 못한다.
+      // 뒤 문장의 This 도 «This is a pulley.»처럼 이름만 붙이면 앞 문장이 바뀌어도 받는다
       const held = (link: Link) =>
-        sure(link) && !(link.to === out && /^(?:this|that)$/i.test(link.says));
+        sure(link) &&
+        !(
+          /^(?:this|that)$/i.test(link.says) &&
+          (link.to === out || NAMING.test(sentences[link.to].text))
+        );
       // 이음말로만 막히는 자리는 «왜 안 되는가»를 증명할 수 없다 — however 는 더 앞의 말에 맞서기도 한다
       const proved = wrong.every((gap) => {
         const cut = broken(links, placedAfter(n, out, gap));
@@ -1250,6 +1277,32 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     )
   )
     return true;
+  // I am sending you a photo as evidence ↔ as evidence I am sending you a photo
+  const role = lows.lastIndexOf("as");
+  if (
+    role > 2 &&
+    lows.indexOf("as") === role &&
+    span.slice(role + 1).every(({ tag }) => ["adj", "noun"].includes(tag))
+  )
+    return true;
+  // the old cat can sleep when it is tired ↔ it can sleep when the old cat is tired
+  const joint = span.findIndex(({ tag }) => tag === "sub");
+  if (joint > 0) {
+    const says = (part: Word1[]) => part.some(({ tag }) => tag === "noun");
+    const refers = (part: Word1[]) =>
+      part.some(({ low }) => /^(?:it|they|them|he|she|him)$/.test(low));
+    const [main, rest] = [span.slice(0, joint), span.slice(joint)];
+    if ((says(main) && refers(rest)) || (says(rest) && refers(main)))
+      return true;
+    // …, and I was thankful when you asked ↔ and when you asked I was thankful — 문장의 첫머리면 대문자가 차례를 알려 준다
+    if (
+      /^(?:when|if|because|although|though|while|as|since|before|after|until)$/.test(
+        span[joint].low,
+      ) &&
+      (/^[a-z]/.test(span[0].text) || span[0].text === "I")
+    )
+      return true;
+  }
   // «어느 단계에서 ~인지» — at which stage 로도 쓸 수 있다
   if (hit.rule === "prep-which" && /어느|어떤|무슨/.test(ko)) return true;
   // 뒤로도 앞으로도 가는 전치사구 — the phone that buzzed in his pocket
@@ -1298,12 +1351,18 @@ function chunksOf(span: Word1[]): string[] {
   span.forEach((token, i) => {
     const last = out.at(-1);
     const prev = span[i - 1];
+    // each other · one another 는 한 마디고, 그 뒷말은 따로다 — know / each other / well
+    const mutual = (at: number) =>
+      (span[at]?.low === "other" && span[at - 1]?.low === "each") ||
+      (span[at]?.low === "another" && span[at - 1]?.low === "one");
     const joins =
       last &&
-      ((PHRASE.includes(token.tag) &&
-        !["det", "poss"].includes(token.tag) &&
-        PHRASE.includes(prev.tag) &&
-        prev.tag !== "noun") ||
+      !mutual(i - 1) &&
+      (mutual(i) ||
+        (PHRASE.includes(token.tag) &&
+          !["det", "poss"].includes(token.tag) &&
+          PHRASE.includes(prev.tag) &&
+          prev.tag !== "noun") ||
         (token.tag === "noun" && prev.tag === "noun") ||
         // one side · one long night — one 은 혼자서도 서는 말이라 갈래가 «num»이 아니다
         (["noun", "adj"].includes(token.tag) && prev.low === "one") ||
@@ -1317,6 +1376,12 @@ function chunksOf(span: Word1[]): string[] {
           span[i - 2]?.tag === "prep" &&
           !(i > 2 && clings(span[i - 2], span[i - 3], prev)) &&
           [...PHRASE, "obj", "it", "self"].includes(token.tag)) ||
+        // pushing them can hurt … — 첫머리의 동명사와 그 목적어
+        (i === 1 &&
+          prev.form === "ing" &&
+          ["obj", "it", "self"].includes(token.tag)) ||
+        // that one exception
+        (prev.low === "that" && token.low === "one") ||
         // to the old store · because of
         (prev.low === "to" &&
           [
@@ -1444,15 +1509,12 @@ const wordOrder: Generator = (passage, ask, random) => {
           continue;
         const adjectives = span.filter(({ tag }) => tag === "adj").length;
         if (adjectives > 2) continue;
-        const hit = [...inside].sort(
-          (a, b) => STRUCTURES[b.rule] - STRUCTURES[a.rule],
-        )[0];
+        const worth = ({ rule, own }: GrammarHit) =>
+          STRUCTURES[rule] * 2 + (own ? OWN_ORDER : 0);
+        const hit = [...inside].sort((a, b) => worth(b) - worth(a))[0];
         if (twoWays(span, hit, sentence.ko)) continue;
         const score =
-          STRUCTURES[hit.rule] * 2 -
-          adjectives * 0.5 -
-          Math.abs(size - 9) * 0.5 +
-          random();
+          worth(hit) - adjectives * 0.5 - Math.abs(size - 9) * 0.5 + random();
         found.add(`${sentence.index}|${hit.start}`, {
           from,
           to,
@@ -1738,6 +1800,41 @@ export function makeItem(
   // 어떤 길로 만들었든 원문으로 되돌아가야 한다
   if (made) made.question.explanation = made.question.explanation.trim();
   return made;
+}
+
+/**
+ * 여러 글에서 이어 낼 때 — 정답 자리를 돌려 가며 부르고, 그 자리로 안 되면 되는 자리로. `used` 는 이 유형에서 지금까지 쓴 자리의 수(다섯).
+ * 중학교 어법은 덜 쓴 자리 가운데 제 학년 문법을 물을 수 있는 자리를 먼저 찾는다. 한 자리가 다른 자리보다 둘 넘게 앞서지 않는 안에서만이다.
+ */
+export function makeInTurn(
+  type: EngineType,
+  source: Source | Passage,
+  ask: Omit<Ask, "answer">,
+  used: readonly number[],
+): Made | null {
+  const passage = "sentences" in source ? source : preparePassage(source);
+  const { grade } = ask;
+  if (type === "grammar" && grade && isMiddle(grade)) {
+    const least = Math.min(...used);
+    const seats = used
+      .map((count, i) => ({ count, answer: i + 1 }))
+      .filter(({ count }) => count < least + 2)
+      .sort((a, b) => a.count - b.count);
+    let review: Made | null = null;
+    for (const { answer } of seats) {
+      const made = makeItem(type, passage, { ...ask, answer });
+      if (made && middlePoint(grade, made.question.skills[0])?.[0] === grade)
+        return made;
+      review ??= made;
+    }
+    if (review) return review;
+  }
+  const turn = used.reduce((sum, count) => sum + count, 0);
+  const seat =
+    typeSpec(type).shape === "open"
+      ? null
+      : makeItem(type, passage, { ...ask, answer: (turn % 5) + 1 });
+  return seat ?? makeItem(type, passage, ask);
 }
 
 /** 그 문항이 묻는 것 — 어법 · 어휘는 틀린 자리, 나머지는 표시한 글. 같으면 같은 문항이다 */

@@ -265,6 +265,8 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
       const follows = tokens[head + skip + 1]?.tag;
       const alone = /^(?:this|these|that|those)$/.test(subject.low);
       if (alone && ["noun", "adj", "num"].includes(follows ?? "")) return;
+      // This year's calendar — 뒷말을 꾸미는 this 다
+      if (alone && /['’]s$/.test(tokens[head + skip + 1]?.text ?? "")) return;
       // «Those who …» · «This is Tessa» · «It is easy to …» 는 앞말을 받는 말이 아니다
       if (
         /^th[eo]se$/.test(subject.low) &&

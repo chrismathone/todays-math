@@ -339,6 +339,27 @@ export const loneContrast = (
   CONTRAST.test(choices[answer - 1]) &&
   choices.filter((text) => CONTRAST.test(text)).length < 3;
 
+/** 보기의 첫말 — 관사 · 꾸미는 말을 걷고 단수로 */
+const headOf = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(
+      /^(?:(?:the|an?|two|some|different|main|real|best|common|new|hidden) )+/,
+      "",
+    )
+    .split(/\s+/)[0]
+    .replace(/ies$/, "y")
+    .replace(/s$/, "");
+/**
+ * 주제의 정답과 첫말이 같은 오답이 하나도 없는가 — 중학교 묶음 1 ~ 5 의 주제 45 가운데 36 이 그랬다(2026-12-25). benefits · ways 는 정답에,
+ * effects · difficulties · use 는 오답에 몰려(정답 1/28 · 0/12 · 0/8) 첫말만 보고 지울 수 있었다.
+ */
+export const loneHead = (choices: readonly string[], answer: number): boolean =>
+  !choices.some(
+    (text, i) =>
+      i !== answer - 1 && headOf(text) === headOf(choices[answer - 1]),
+  );
+
 const MODALS = /\b(?:can|could|will|would|may|might|shall|should|must)\b/gi;
 
 /** 어법 문항이 묻는 자리마다 아직 안 배운 문법인가 — 어법은 정답 표시, 어형은 세 자리 모두 */
@@ -639,6 +660,10 @@ export function checkUnit(
         if (type === "topic" && loneContrast(choices, question.answer))
           say(
             "견주는 말(two · both · different …)이 정답에 몰려 글 없이도 드러납니다. 정답에서 그 말을 빼거나 오답 둘에도 넣으세요.",
+          );
+        if (type === "topic" && loneHead(choices, question.answer))
+          say(
+            "정답과 첫말(benefits · ways · how …)이 같은 오답이 없어 첫말만 보고 가릴 수 있습니다. 오답 하나나 둘을 정답과 같은 첫말로 시작하게 고치세요. 정답과 나머지 문항은 그대로 둡니다.",
           );
         if (type === "purpose" && loneJoiner(choices, question.answer))
           say(
