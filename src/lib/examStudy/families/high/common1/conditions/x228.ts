@@ -222,6 +222,13 @@ const TEST: Record<string, (...a: never[]) => string | false> = {
     p: number,
     q: number,
   ) => p + q === 0 && "두 끝이 0에 대하여 대칭") as never,
+  // 13 · 16(2026-12-24 재검토): a=±1 이면 상수항이 두 근의 곱(의 부호만 바꾼 것)이라 a를 놓지 않고 바로 인수분해해도
+  // 답이 나온다. 기준 2가 보는 «a를 구하는 판단»이 가려진다(공개한 다섯은 모두 |a|≥2).
+  "coefficients-from-outside-solution-written": ((
+    c: number,
+    p: number,
+    q: number,
+  ) => Math.abs(c) === Math.abs(p * q) && "a가 ±1") as never,
 };
 
 /** 주어진 해가 문항을 정하는 유형(주어진 해의 열쇠 `setKeys`를 함께 쓴다) */
@@ -256,6 +263,33 @@ const SPECIAL: Record<string, (...a: never[]) => string[]> = {
     const r = Math.abs(ca) / Math.abs(cb) / (form ? 2 : 1);
     return [`최솟값|${r}`];
   }) as never,
+  // 2026-12-24 재검토 23 = 24 · 25 = 공개-37. f(x)≥0 이 p≤x≤q 일 때만 성립하고(두 꼴 모두) 넣는 식이 mx+c 이면,
+  // f 의 변수를 옮기거나 뒤집은 것(h(u)=f(±u+t))과 맞바꾸어 같은 문항이 된다. 남는 것은 x의 해 (p-c)/m ~ (q-c)/m 이고,
+  // x를 정수만큼 옮기거나 뒤집어도 같은 문항으로 본다 — |m|, 범위의 폭 q-p, 끝의 소수 부분.
+  // f 의 조건이 같고 넣는 식만 다른 것도 같은 문항이다(조건이 같고 묻는 것만 다름).
+  "solution-set-then-linear-substitution-sum": ((
+    _form: number,
+    p: number,
+    q: number,
+    m: number,
+    c: number,
+  ) => {
+    const [lo, hi] = [(p - c) / m, (q - c) / m].sort((x, y) => x - y);
+    const frac = (v: number) => {
+      const f = Math.round((v - Math.floor(v)) * 1e6) / 1e6;
+      return f === 1 ? 0 : f;
+    };
+    const end = Math.min(frac(lo), frac(-hi));
+    return [`대입|${Math.abs(m)}|${q - p}|${end}`, `대입조건|${p}|${q}`];
+  }) as never,
+  // 2026-12-24 재검토 91 = 공개-143: k를 옮기면(k→k+t) 범위의 두 끝이 함께 옮겨지고, 등호는 꼴만 바꾼다.
+  // 남는 것은 두 끝의 차 하나다.
+  "coefficients-from-k-range-written": ((
+    _form: number,
+    _h: number,
+    p: number,
+    q: number,
+  ) => [`k범위의차|${Math.abs(q - p)}`]) as never,
 };
 /** 차시 전체에서 견주는 «같은 문항» 열쇠(공개한 문항 포함) */
 export function sameOf(s: HighSpec, args: readonly unknown[]): string[] {
@@ -396,7 +430,11 @@ function endSumWrongs(item: HighCase, s: number, B: Co, C: Co): HighCase {
     }),
   };
 }
+/** 9(2026-12-24 재검토): 두 끝이 같은 정수 하나를 «-4부터 -4까지 1개»로 쓰지 않는다. */
+const onlyOne = (item: HighCase) =>
+  retext(item, /\$(-?\d+)\$부터 \$\1\$까지 \$1\$개/g, "$$$1$$뿐이므로 $$1$$개");
 const PATCH: Record<string, (item: HighCase, ...a: never[]) => HighCase> = {
+  "no-solution-integer-count": ((item: HighCase) => onlyOne(item)) as never,
   "all-real-range-end-sum": ((item: HighCase, s: number, B: Co, C: Co) =>
     endSumWrongs(item, s, B, C)) as never,
   // 16~18 기준 1 · 3: 발문은 등호를 빼는 까닭을 따로 묻지 않는다.
@@ -498,7 +536,7 @@ const PATCH: Record<string, (item: HighCase, ...a: never[]) => HighCase> = {
     reword(
       item,
       /^\$D=(.+?)\$를 \$4\$로 나누지 않고 \$(.+?)\$로 놓았다\.$/,
-      "판별식 $D=$1$를 $4$로 나눌 때 $4b$만 $b$로 나누고 $a^2$의 항은 그대로 두어 $$$2$로 놓았다.",
+      "판별식 $D=$1$를 $4$로 나눌 때 $4b$만 $4$로 나누어 $b$로 고치고 $a^2$의 항은 그대로 두어 $$$2$로 놓았다.",
     )) as never,
 };
 /** 손질한 글에서만 생기는 흠(바꾼 오답이 정답 · 다른 보기와 같음) */
