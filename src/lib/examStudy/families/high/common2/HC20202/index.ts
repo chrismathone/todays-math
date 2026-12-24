@@ -5,8 +5,12 @@
  * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 4절(차례 B1 … T6).
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
+import { absQuadraticCount } from "./abs-quadratic-count";
 import { boundedButInfinite } from "./bounded-but-infinite";
+import { sumsetCountLetter } from "./sumset-count-letter";
 import { countArithmeticRange } from "./count-arithmetic-range";
+import { countLetterDedup } from "./count-letter-dedup";
+import { emptyLinearParam } from "./empty-linear-param";
 import { countOrderedPairs } from "./count-ordered-pairs";
 import { countTwoRemainders } from "./count-two-remainders";
 import { sumOfCountsByDiscriminant } from "./sum-of-counts-by-discriminant";
@@ -33,5 +37,9 @@ export const lesson: HighLessonSpecs = {
     countTwoRemainders,
     countOrderedPairs,
     sumOfCountsByDiscriminant,
+    countLetterDedup,
+    emptyLinearParam,
+    absQuadraticCount,
+    sumsetCountLetter,
   ] as HighSpec[],
 };

@@ -361,4 +361,105 @@ describe("HC20202", () => {
       expect(complex).not.toBe(total);
     }
   });
+
+  it("count-letter-dedup: 근의 공식으로 구한 후보를 되넣어 센 합이 답이고, 되넣지 않은 합은 다르다", () => {
+    const s = spec("count-letter-dedup");
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [P, Q, u, v] = a;
+      const sols = (b: number, c: number) => {
+        const D = b * b - 4 * c;
+        return D < 0 ? [] : [(-b - Math.sqrt(D)) / 2, (-b + Math.sqrt(D)) / 2];
+      };
+      const cands = [
+        ...sols(u, -P),
+        ...sols(u, -Q),
+        P - v,
+        Q - v,
+        ...sols(u - 1, -v),
+      ];
+      const uniq = [...new Set(cands.map((x) => Math.round(x * 1e9) / 1e9))];
+      const n = (x: number) =>
+        new Set([P, Q, x * x + u * x, x + v].map((y) => Math.round(y * 1e9)))
+          .size;
+      const kept = uniq.filter((x) => n(x) === 3);
+      const sum = kept.reduce((t, x) => t + x, 0);
+      expect(s.make(...a).answer).toBe(`$${Math.round(sum)}$`);
+      expect(Math.round(uniq.reduce((t, x) => t + x, 0))).not.toBe(
+        Math.round(sum),
+      );
+    }
+  });
+
+  it("empty-linear-param: x 에 수를 대어 본 해의 꼴로 가른 참 거짓이 정답과 맞는다", () => {
+    const s = spec("empty-linear-param");
+    for (const a of usable(s)) {
+      const item = s.make(...a);
+      const read = (t: string) => {
+        const co = [0, 0, 0];
+        for (const m of t.matchAll(/([+-]?)(\d*)(a\^2|a)?/g)) {
+          if (!m[0]) continue;
+          const k = m[3] === "a^2" ? 0 : m[3] === "a" ? 1 : 2;
+          co[k]! += (m[1] === "-" ? -1 : 1) * (m[2] ? Number(m[2]) : 1);
+        }
+        return (x: number) => co[0]! * x * x + co[1]! * x + co[2]!;
+      };
+      const C = read(String(item.slots[0]));
+      const R = read(String(item.slots[1]));
+      // 해의 개수: 여러 x 를 대어 맞는 것의 수(0 · 1 · 전부)
+      const kind = (v: number) => {
+        const xs = [-3, -2, -1, 0, 0.5, 1, 2, 3, 7];
+        const hit = xs.filter((x) => C(v) * x === R(v)).length;
+        if (hit === xs.length) return "inf";
+        if (hit === 0) return C(v) === 0 ? "empty" : "one";
+        return "one";
+      };
+      const vs = item.slots.slice(2).map(Number);
+      const tr = [
+        kind(vs[0]!) === "inf",
+        kind(vs[1]!) === "empty",
+        kind(vs[2]!) === "one",
+      ];
+      expect(item.answer).toBe(pickText([0, 1, 2].filter((k) => tr[k])));
+    }
+  });
+
+  it("abs-quadratic-count: 정수마다 직접 잰 개수가 답이고, 흔한 오류 셋의 답은 정답과 다르다", () => {
+    const s = spec("abs-quadratic-count");
+    for (const a of usable(s)) {
+      const item = s.make(...a);
+      const m = /^x\^2-(\d+)x([+-]\d+)$/.exec(String(item.slots[0]))!;
+      const [p, c, k] = [Number(m[1]), Number(m[2]), Number(item.slots[1])];
+      let n = 0;
+      for (let x = -50; x <= 50; x += 1) {
+        const v = Math.abs(x * x - p * x + c);
+        if (a[0] === 0 ? v < k : v <= k) n += 1;
+      }
+      expect(item.answer).toBe(`$${n}$`);
+      const errs = item.steps
+        .filter((l): l is [string, string, string, string] => Array.isArray(l))
+        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+      for (const e of errs) expect(e).not.toBe(n);
+    }
+  });
+
+  it("sumset-count-letter: 자연수 a 를 하나씩 대어 n(B)=5 인 것의 합이 답이고, 정답의 자리가 고르게 돈다", () => {
+    const s = spec("sumset-count-letter");
+    const ranks = new Set<number>();
+    for (const a of usable(s) as [number, number][]) {
+      const [p, q] = a;
+      let sum = 0;
+      for (let x = 1; x <= 100; x += 1) {
+        if (x === p || x === q) continue;
+        const B = new Set<number>();
+        for (const y of [p, q, x]) for (const z of [p, q, x]) B.add(y + z);
+        if (B.size === 5) sum += x;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${sum}$`);
+      const vs = item.wrong!.map(([v]) => Number(String(v).replace(/\$/g, "")));
+      expect(new Set([...vs, sum]).size).toBe(5);
+      ranks.add(vs.filter((v) => v < sum).length);
+    }
+    expect(ranks.size).toBeGreaterThanOrEqual(3);
+  });
 });
