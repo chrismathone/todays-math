@@ -94,7 +94,8 @@ export function buildLectureBatch(reviews: unknown = {}) {
         rows: questions.map((q) => q.row),
       };
     } catch (cause) {
-      throw new LoadError(id + " 원천·검수·그림 대조 실패", { cause });
+      const why = cause instanceof Error ? cause.message.split("\n")[0] : "";
+      throw new LoadError(`${id} 원천·검수·그림 대조 실패 · ${why}`, { cause });
     }
   });
   const keys = lectures.flatMap((l) => l.rows.map((r) => r.external_id));

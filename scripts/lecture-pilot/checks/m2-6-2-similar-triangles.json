@@ -8,7 +8,7 @@
     "section": "삼각형의 닮음 조건"
   },
   "sourceRevision": "ca2bb9fc65e79334a80d6f79a93040d05602d804d36d2b90797fda25d19568e5",
-  "editionRevision": "8b1578b6f3986441735569ad83096fec9ca42ce6c8f1b7f5df5c7dea86a98e58",
+  "editionRevision": "279e496562bf81de298da7de7899840675b169a2bad9b37c5ed468152730f369",
   "video": {
     "registrationJobId": "lecture-pilot:m2-6-2-similar-triangles",
     "conceptLectureId": null,
@@ -99,7 +99,7 @@
         }
       ],
       "id": "lecture:m2-6-2-similar-triangles:1",
-      "externalId": "lecture:m2-6-2-similar-triangles:1:8b1578b6f3986441735569ad",
+      "externalId": "lecture:m2-6-2-similar-triangles:1:279e496562bf81de298da7de",
       "questionType": "단답형",
       "problemType": "개념",
       "difficulty": "기본",
@@ -194,7 +194,7 @@
         }
       ],
       "id": "lecture:m2-6-2-similar-triangles:2",
-      "externalId": "lecture:m2-6-2-similar-triangles:2:8b1578b6f3986441735569ad",
+      "externalId": "lecture:m2-6-2-similar-triangles:2:279e496562bf81de298da7de",
       "questionType": "단답형",
       "problemType": "개념",
       "difficulty": "기본",
@@ -299,7 +299,7 @@
         }
       ],
       "id": "lecture:m2-6-2-similar-triangles:3",
-      "externalId": "lecture:m2-6-2-similar-triangles:3:8b1578b6f3986441735569ad",
+      "externalId": "lecture:m2-6-2-similar-triangles:3:279e496562bf81de298da7de",
       "questionType": "단답형",
       "problemType": "활용",
       "difficulty": "기본",
@@ -414,8 +414,8 @@
               }
             }
           },
-          "svg": "<svg viewBox=\"0 0 284.372 202.326\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"284.372\" height=\"202.326\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"25.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"259.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"25.186\" y1=\"151.226\" x2=\"259.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"129.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <path d=\"M 121.119 43.969 L 130.138 52.035 L 138.205 43.017\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n    <path d=\"M 129.186 139.126 L 141.286 139.126 L 141.286 151.226\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n  </g>\n  <g>\n    <text x=\"129.186\" y=\"29.602\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"129.186\" data-py=\"34.95\" data-mj=\"A\"><tspan font-style=\"normal\">A</tspan></text>\n    <text x=\"17.603\" y=\"164.185\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"25.186\" data-py=\"151.226\" data-mj=\"B\"><tspan font-style=\"normal\">B</tspan></text>\n    <text x=\"266.769\" y=\"164.185\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"259.186\" data-py=\"151.226\" data-mj=\"C\"><tspan font-style=\"normal\">C</tspan></text>\n    <text x=\"129.186\" y=\"167.326\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"129.186\" data-py=\"151.226\" data-mj=\"D\"><tspan font-style=\"normal\">D</tspan></text>\n    <text x=\"53.462\" y=\"98.464\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"64.186\" data-py=\"93.088\" data-mj=\"6 cm\"><tspan font-style=\"normal\">6 cm</tspan></text>\n    <text x=\"142.186\" y=\"190.326\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"142.186\" data-py=\"174.226\" data-mj=\"9 cm\"><tspan font-style=\"normal\">9 cm</tspan></text>\n  </g>\n</svg>",
-          "sha256": "a0c90c75c6b80c780302f938c48858657be0be3335a8b169e44bf96256e0977c"
+          "svg": "<svg viewBox=\"0 0 284.372 202.326\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"284.372\" height=\"202.326\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"25.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"259.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"25.186\" y1=\"151.226\" x2=\"259.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"129.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <path d=\"M 121.119 43.969 L 130.138 52.035 L 138.205 43.017\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n    <path d=\"M 129.186 139.126 L 141.286 139.126 L 141.286 151.226\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n  </g>\n  <g>\n    <text x=\"129.186\" y=\"29.602\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"129.186\" data-py=\"34.95\" data-mj=\"A\"><tspan font-style=\"normal\">A</tspan></text>\n    <text x=\"17.603\" y=\"164.185\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"25.186\" data-py=\"151.226\" data-mj=\"B\"><tspan font-style=\"normal\">B</tspan></text>\n    <text x=\"266.769\" y=\"164.185\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"259.186\" data-py=\"151.226\" data-mj=\"C\"><tspan font-style=\"normal\">C</tspan></text>\n    <text x=\"129.186\" y=\"167.326\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"129.186\" data-py=\"151.226\" data-mj=\"D\"><tspan font-style=\"normal\">D</tspan></text>\n    <text x=\"53.462\" y=\"98.464\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"64.186\" data-py=\"93.088\" data-mj=\"6 cm\"><tspan font-style=\"normal\">6 cm</tspan></text>\n    <text x=\"142.186\" y=\"190.326\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"142.186\" data-py=\"174.226\" data-mj=\"9 cm\"><tspan font-style=\"normal\">9 cm</tspan></text>\n  </g>\n  <path d=\"M 26.136 151.226 26.136 152.176 25.186 152.176 24.478 150.592 25.111 149.884 25.819 150.517 Z M 128.552 35.658 127.844 35.025 128.478 34.317 128.74 34.023 129.526 33.98 129.819 34.242 130.527 34.875 129.894 35.583 Z M 258.478 150.592 259.111 149.884 259.819 150.517 259.186 152.176 258.236 152.176 258.236 151.226 Z\" fill=\"#111111\" stroke=\"none\" data-figure-role=\"corner-join\" />\n</svg>",
+          "sha256": "8819998c4815ea5f0990bb50a99e9defe652b617cc9973458047e7e227446e34"
         }
       ],
       "answer": {

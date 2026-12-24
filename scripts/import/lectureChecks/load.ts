@@ -72,12 +72,16 @@ const enums = new Set([
   "solution_source",
   "difficulty",
 ]);
-const projection = columns
+export const bankProjection = columns
   .map((name) => (enums.has(name) ? name + "::text AS " + name : name))
   .join(", ");
 const list = "(SELECT jsonb_array_elements_text($1::jsonb))";
 
-async function matchUnits(tx: TextbookSql, batch: LectureBatch, lock: string) {
+export async function matchUnits(
+  tx: TextbookSql,
+  batch: LectureBatch,
+  lock: string,
+) {
   const units = await tx.query<Unit>(
     `SELECT id, problem_code_prefix, grade, chapter, section FROM "unit"
       WHERE problem_code_prefix IN ${list}${lock}`,
@@ -125,7 +129,7 @@ async function compareBank(
 ) {
   const remaining = new Map(expected.map((r) => [r.external_id, r]));
   const stored = await tx.query<BankRow>(
-    `SELECT ${projection} FROM "problem" WHERE external_id IN ${list}${lock}`,
+    `SELECT ${bankProjection} FROM "problem" WHERE external_id IN ${list}${lock}`,
     [JSON.stringify([...remaining.keys()])],
   );
   const images = new Map<string, string>();
