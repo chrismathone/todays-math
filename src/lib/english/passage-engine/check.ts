@@ -168,7 +168,7 @@ export function tidyQuotes(text: string): string {
   const stray =
     next !== text && /'(?![A-Za-z])/.test(next.replace(/‘[^’]*’/g, ""));
   return (stray ? text : next).replace(
-    /(?<=[A-Za-z’]) (?=(?:은|는|을|를|와|과|의|로|으로|이?라는|이?라고)(?:[ ,.]|$))/g,
+    /(?<=[A-Za-z’]) (?=(?:은|는|을|를|와|과|의|로|으로|이?라는|이?라고|가|에|에서|에게|처럼|보다|이고|이며|이므로|이다)(?:[ ,.]|$))/g,
     "",
   );
 }

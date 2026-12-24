@@ -526,6 +526,8 @@ describe("학년에 맞는가", () => {
         "‘The twinkling, then’으로 시작하는",
       ],
       ["Megan 이 글을 쓴 까닭", "Megan 이 글을 쓴 까닭"],
+      ["They 에 이어지는 try 가 나란히", "They에 이어지는 try가 나란히"],
+      ["동사는 can lead 이고 뒤에서", "동사는 can lead이고 뒤에서"],
     ])("%s", (from, to) => {
       expect(tidyQuotes(from)).toBe(to);
       expect(tidyQuotes(to)).toBe(to);
