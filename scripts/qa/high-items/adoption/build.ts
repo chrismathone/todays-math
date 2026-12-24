@@ -3,6 +3,7 @@
  *   npx tsx --conditions=react-server --env-file=<env> scripts/qa/high-items/adoption/build.ts [--write]
  *
  * --write 가 없으면 저장된 명부와 같은지만 본다. `--edition x1`은 확장 판의 명부(`EXPANSION.path`)를 다룬다.
+ * `--offline`이면 단원 ID를 DB 대신 저장된 명부에서 읽는다(차시는 그대로이고 글만 고쳤을 때).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -39,11 +40,14 @@ export async function buildManifest(
   units: readonly { id: string; chapter: string; section: string }[],
   /** 확장 판이면 `EXPANSION.edition`. 없으면 공개한 판이고, 그 결과는 이 칸이 생기기 전과 같다. */
   edition?: Edition,
+  /** 이 차시만 만든다(`--offline` — 공개한 차시의 글만 고칠 때). 없으면 코드의 모든 차시다. */
+  only?: ReadonlySet<string>,
 ): Promise<ItemManifest> {
   const families = edition ? highExpansionFamilies() : highItemFamilies();
   const version = edition ? EXPANSION.version : ITEMS_VERSION;
   const batches: Batch[] = [];
   for (const lesson of new Set(families.map((f) => f.high.lesson)))
+    if (!only || only.has(lesson))
     for (const format of Object.keys(FORMATS) as Format[]) {
       const { chapter, section } = highLesson(lesson);
       const unit = units.filter(
@@ -96,7 +100,34 @@ export async function buildManifest(
   return manifest;
 }
 
+/**
+ * 저장된 명부에 적힌 단원 ID. 차시를 더하지 않고 글만 고쳐 다시 만들 때 DB 를 부르지 않는다(`--offline`).
+ * 명부에 없는 차시가 있으면 `buildManifest`가 «단원을 하나로 정할 수 없다»로 멈춘다.
+ */
+export function unitsOf(m: ItemManifest) {
+  const seen = new Map<string, { id: string; chapter: string; section: string }>();
+  for (const b of m.batches)
+    seen.set(b.unitId, { id: b.unitId, chapter: b.chapter, section: b.section });
+  return [...seen.values()];
+}
+
 async function main() {
+  const at = process.argv.indexOf("--edition");
+  const edition = at < 0 ? undefined : process.argv[at + 1];
+  const file = manifestPath(edition);
+  if (process.argv.includes("--offline")) {
+    if (formatRuleVersion() !== ACTUAL_FORMAT_VERSION)
+      throw new Error("형식 판이 다르다");
+    const saved = JSON.parse(
+      gunzipSync(readFileSync(file)).toString("utf8"),
+    ) as ItemManifest;
+    return finish(
+      file,
+      edition,
+      unitsOf(saved),
+      new Set(saved.batches.map((b) => b.lesson)),
+    );
+  }
   const client = new PrismaClient({
     log: [],
     datasources: { db: { url: process.env.DIRECT_URL } },
@@ -117,12 +148,18 @@ async function main() {
   } finally {
     await client.$disconnect();
   }
-  const at = process.argv.indexOf("--edition");
-  const edition = at < 0 ? undefined : process.argv[at + 1];
-  const file = manifestPath(edition);
+  return finish(file, edition, units);
+}
+
+async function finish(
+  file: string,
+  edition: string | undefined,
+  units: readonly { id: string; chapter: string; section: string }[],
+  only?: ReadonlySet<string>,
+) {
   const text =
     JSON.stringify(
-      await buildManifest(units, edition as Edition | undefined),
+      await buildManifest(units, edition as Edition | undefined, only),
       null,
       1,
     ) + "\n";
@@ -146,6 +183,8 @@ async function main() {
 }
 if (process.argv[1]?.endsWith("adoption/build.ts"))
   main().catch((e: unknown) => {
-    console.error(safeCode(e), e instanceof Error ? e.name : "");
+    // Prisma 오류의 문장에는 접속 정보가 섞일 수 있다. 우리 오류는 문장을 그대로 낸다.
+    const own = e instanceof Error && !("clientVersion" in e);
+    console.error(own ? (e as Error).message : safeCode(e));
     process.exitCode = 1;
   });

@@ -7,7 +7,7 @@
  *
  *   교사 `/api/english/reading/…`        — 과제 내기 · 목록 · 한 벌 · 취소 · 정답 열기 · 학생의 답과 판정 · 횟수 더 열기 · 대상에서 빼기 ·
  *                                          학생의 주간 오답 · AI 판정 제안 켜고 끄기
- *   학생 `/api/english/learn/reading/…`  — 받은 과제 · 본인 과제 · 시작 · 답 저장 · 제출 · 해설 확인 · 주간 오답과 다시 풀기
+ *   학생 `/api/english/learn/reading/…`  — 받은 과제 · 본인 과제 · 시작 · 답 저장 · 제출 · 해설 확인 · 내 학습 · 주간 오답과 다시 풀기
  *
  * 스위치(`ENGLISH_READING_TASK`)가 꺼져 있으면 전부 404. 쓰기는 같은 사이트 요청만. 응답은 `{ data }`, 거절은 `{ error: { code, message } }`.
  */
@@ -195,6 +195,7 @@ const STUDENT_HANDLERS: Record<
   },
   "POST tasks/{id}/review": async (c) =>
     ok(await c.service.review(c.session, c.ids[0]!, await body(c.request))),
+  "GET analysis": async (c) => ok(await c.service.studentAnalysis(c.session)),
   "GET weekly": async (c) => ok(await c.service.weekly(c.session)),
   // 다시 푼 답은 과제의 결과가 아니다 — `graded` 를 부르지 않는다
   "POST weekly/answers": async (c) =>

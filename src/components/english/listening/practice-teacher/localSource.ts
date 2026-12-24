@@ -62,6 +62,7 @@ import {
   type DemoRecord,
   type DemoSet,
 } from "./demoData";
+import { localStudentMenus } from "../../student-menu/source";
 import { createDemoItems, type DemoItems } from "./demoItems";
 import { DEFAULT_RELISTEN } from "./model";
 import {
@@ -560,6 +561,11 @@ export function createLocalTeacherSource(
 
   const source: TeacherPracticeSource & { created: HomeworkCreateInput[] } = {
     created,
+    // 반마다 둘째 · 셋째 학생은 영어 메뉴가 닫혀 있다 — 과제 내기 폼의 안내를 눌러 보는 자리
+    studentMenus: localStudentMenus(
+      classes.flatMap((c) => c.students.map((st) => st.id)),
+      classes.flatMap((c) => c.students.slice(1, 3).map((st) => st.id)),
+    ),
     today: () => today,
     classes: (signal) => wait(classes, signal),
     homeworks: (signal) =>

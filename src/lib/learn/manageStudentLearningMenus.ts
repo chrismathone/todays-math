@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { forbiddenError } from "@/lib/apiResponse";
 import { requireOwnedStudent } from "@/lib/ownership";
 import {
+  accessibleStudentsWhere,
   assertClassWrite,
   assertStudentEnrollment,
   ClassAccessDenied,
@@ -18,6 +19,7 @@ import {
   studentAccountViewer,
 } from "./studentAccountPolicy";
 import {
+  readStudentIdsWithMenu,
   readStudentLearningMenus,
   writeStudentLearningMenus,
 } from "./studentLearningMenusStore";
@@ -60,7 +62,10 @@ export async function readManagedStudentLearningMenus(
 export async function saveManagedStudentLearningMenus(
   viewer: ScopeViewer,
   studentId: string,
-  enabled: readonly StudentOptionalMenu[],
+  /** 새 목록, 또는 지금 목록에서 짓는 함수 — 받은 목록을 그대로 돌려주면 아무것도 쓰지 않는다 */
+  enabled:
+    | readonly StudentOptionalMenu[]
+    | ((now: readonly StudentOptionalMenu[]) => readonly StudentOptionalMenu[]),
 ) {
   const owned = await authorizeStudent(viewer, studentId);
   if (!owned.ok) return owned;
@@ -91,9 +96,12 @@ export async function saveManagedStudentLearningMenus(
       const table = (tx as unknown as { appSetting: AppSettingTable })
         .appSetting;
       const previous = await readStudentLearningMenus(studentId, table);
+      const next =
+        typeof enabled === "function" ? enabled(previous.enabled) : enabled;
+      if (next === previous.enabled) return { ...previous, canManage: true };
       const saved = await writeStudentLearningMenus(
         studentId,
-        enabled,
+        next,
         viewer.id,
         table,
       );
@@ -118,4 +126,30 @@ export async function saveManagedStudentLearningMenus(
       return { ok: false as const, response: forbiddenError() };
     throw error;
   }
+}
+
+/** 메뉴 하나를 더한다 — 열려 있는 다른 메뉴는 그대로 둔다. 이미 열려 있으면 쓰지 않는다 */
+export const grantManagedStudentMenu = (
+  viewer: ScopeViewer,
+  studentId: string,
+  menu: StudentOptionalMenu,
+) =>
+  saveManagedStudentLearningMenus(viewer, studentId, (now) =>
+    now.includes(menu) ? now : [...now, menu],
+  );
+
+/** 이 메뉴가 열린 학생 — 보는 사람이 볼 수 있는 학생만 */
+export async function studentsWithMenu(
+  viewer: ScopeViewer,
+  menu: StudentOptionalMenu,
+): Promise<string[]> {
+  const ids = await readStudentIdsWithMenu(menu);
+  if (!ids.length) return [];
+  const students = await db.student.findMany({
+    where: {
+      AND: [{ id: { in: ids } }, await accessibleStudentsWhere(viewer)],
+    },
+    select: { id: true },
+  });
+  return students.map(({ id }) => id);
 }

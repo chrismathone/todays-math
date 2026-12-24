@@ -230,7 +230,10 @@ describe("확장 판의 틀", () => {
   it("공개한 유형의 조건과 id는 바뀌지 않는다", () => {
     for (const { lesson, specs } of HIGH_LESSON_SPECS)
       for (const s of specs) {
-        const f = v1.find((g) => g.high.spec === s);
+        // 공개 판의 글 고침(`fixes.ts`)은 유형의 틀을 새로 짓지만 조건(`args`)은 얼린 그 배열 그대로다.
+        const f = v1.find(
+          (g) => g.high.spec.key === s.key && g.high.spec.args === s.args,
+        );
         expect(f, `${lesson} ${s.key}`).toBeDefined();
         expect(sizeOf(f!)).toBe(s.args.length);
       }

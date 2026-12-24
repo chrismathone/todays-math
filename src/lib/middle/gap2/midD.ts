@@ -15,9 +15,9 @@ import { midGapEntry, type MidGapBody } from "./shared";
 // ── 근호가 든 수 ─────────────────────────────────────────────────────
 
 /** 근호 안의 수 → 계수. 근호 안은 제곱인수가 없다(1 이면 유리수). */
-type Rad = ReadonlyMap<number, Q>;
+export type Rad = ReadonlyMap<number, Q>;
 
-function rad(coef: number | Q, inside = 1): Rad {
+export function rad(coef: number | Q, inside = 1): Rad {
   let k = typeof coef === "number" ? q(coef) : coef;
   let n = inside;
   for (let p = 2; p * p <= n; p += 1) {
@@ -28,13 +28,13 @@ function rad(coef: number | Q, inside = 1): Rad {
   }
   return new Map(k.n === 0 ? [] : [[n, k]]);
 }
-function add(...xs: readonly Rad[]): Rad {
+export function add(...xs: readonly Rad[]): Rad {
   const out = new Map<number, Q>();
   for (const x of xs)
     for (const [n, k] of x) out.set(n, qAdd(out.get(n) ?? q(0), k));
   return new Map([...out].filter(([, k]) => k.n !== 0));
 }
-function mul(...xs: readonly Rad[]): Rad {
+export function mul(...xs: readonly Rad[]): Rad {
   return xs.reduce(
     (a, b) =>
       add(
@@ -45,9 +45,9 @@ function mul(...xs: readonly Rad[]): Rad {
     rad(1),
   );
 }
-const neg = (x: Rad): Rad => mul(x, rad(-1));
+export const neg = (x: Rad): Rad => mul(x, rad(-1));
 /** 항이 하나인 수의 역수. */
-function inv(x: Rad): Rad {
+export function inv(x: Rad): Rad {
   const [term, ...rest] = [...x];
   if (!term || rest.length > 0) throw new Error("항이 하나인 수만 뒤집는다");
   return rad(qDiv(q(1), qMul(term[1], q(term[0]))), term[0]);
@@ -57,7 +57,7 @@ const val = (x: Rad): number =>
 const whole = (...xs: readonly Rad[]): boolean =>
   xs.every((x) => [...x.values()].every((k) => k.d === 1));
 
-function tex(x: Rad): string {
+export function tex(x: Rad): string {
   if (x.size === 0) return "0";
   const den = [...x.values()].reduce((l, k) => (l * k.d) / gcd(l, k.d), 1);
   const terms = [...x]
@@ -81,7 +81,7 @@ const an = (a: string, v: string, b: string) =>
   `\\angle ${a < b ? a + v + b : b + v + a}`;
 
 /** 값이 서로 다르고 양수인 오답 넷 — 앞에 적은 것(틀리기 쉬운 결과)부터 쓴다. */
-function choices(
+export function choices(
   ans: Rad,
   wrongs: readonly Rad[],
   unit = "",
@@ -120,7 +120,7 @@ function angleChoices(ans: number, wrongs: readonly number[]) {
 
 // ── 특수각 ───────────────────────────────────────────────────────────
 
-type Fn = "sin" | "cos" | "tan";
+export type Fn = "sin" | "cos" | "tan";
 const SPECIAL = [30, 45, 60] as const;
 type Special = (typeof SPECIAL)[number];
 const SIN: Record<number, Rad> = {
@@ -130,7 +130,7 @@ const SIN: Record<number, Rad> = {
   60: rad(q(1, 2), 3),
   90: rad(1),
 };
-function trig(f: Fn, d: number): Rad {
+export function trig(f: Fn, d: number): Rad {
   if (f === "sin") return SIN[d]!;
   if (f === "cos") return SIN[90 - d]!;
   return d === 0 ? rad(0) : mul(SIN[d]!, inv(SIN[90 - d]!));

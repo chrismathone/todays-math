@@ -2,8 +2,9 @@
   "course": "공통수학1",
   "source": {
     "version": "high-common1-items-v1",
-    "sha256": "4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39",
-    "rows": 7200
+    "sha256": "4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f",
+    "rows": 7200,
+    "retired": 143
   },
   "groups": [
     {
@@ -235,9 +236,9 @@
       "externalIds": [
         "high:49fff0663f928e9a948869f8ca3e198450c35847241f87f69bacb72e87185e44",
         "high:62771fecdb1f3010b76eee258c55e92a146b51320c2b2d03328cdadbb7169a9d",
+        "high:6a10f94ab74e32e06331d066906216eb5ad6bd5fb07bfbcce19e536bea51390a",
         "high:7b70f8b609c9f8f1fe1a1bf4f427202cfa7f273e7244b42c1dc2022ff6f75887",
-        "high:8043ccda30ed12a963bd2873b5e2f7fbff1f7833eb08a612ff8d084cafbe6a5b",
-        "high:8855bdd61bd7a5c3a36fd9589faabbd1ed72c6411d38a60b92a46f53e50bd67c"
+        "high:8043ccda30ed12a963bd2873b5e2f7fbff1f7833eb08a612ff8d084cafbe6a5b"
       ]
     },
     {
@@ -351,10 +352,10 @@
       "questionType": "서술형",
       "externalIds": [
         "reasoning:1ba81931fe95697e96144676f6ad408e68a525392ffa87defc8f180e91f86f51",
-        "reasoning:729e75a30f677ba96578c2ba824639a4de4ed9a7610fd9e21fe813e7822900c8",
+        "reasoning:3740a305dd01885b13359bf50adb574ea3355fc54e76f5e8f572739ecc07a3ca",
         "reasoning:7ed2d1e3b7c4f6bc8da1d4635efd579b68f52f21a76e22a14a6b525e79c0f2ff",
-        "reasoning:e96e0bb915988a773e698b122d41db24ebff72d2c975df1f092cde2461b2e210",
-        "reasoning:fe620b2d983b3de588b57c011d1b453e6cf853012e8a1508f7728cb316d4c7be"
+        "reasoning:b8f1e100bf6a87626e9549968847a6e4810b6bb5022e272e528b8fd234b0e20d",
+        "reasoning:e96e0bb915988a773e698b122d41db24ebff72d2c975df1f092cde2461b2e210"
       ]
     },
     {
@@ -392,8 +393,8 @@
         "reasoning:062e31130b66037803e3cc4ce3ad5a2a80fb9134f5d1dcfa90add48fe2344270",
         "reasoning:8dc7587082bdd9fa2c39181f42708c58bda8de5a26d8afe3c00dc977b97e092b",
         "reasoning:98467ad8aa2648ad4b8db895b84037fbba973eaa8fe6649c49742b8c0bd3a762",
-        "reasoning:b0eb8d3421cf7aa0ed5f1e46832c1e6be147e7a16862bffb8b5c80e6d1907294",
-        "reasoning:caa8f877e4ab35d5c199121861b45048aebe79b4d6dffea87147a9293b93b746"
+        "reasoning:a638c3155716c391988b7fa0f257d0742c28160e9f10c70e545f04b02aba7cda",
+        "reasoning:b0eb8d3421cf7aa0ed5f1e46832c1e6be147e7a16862bffb8b5c80e6d1907294"
       ]
     },
     {
@@ -493,11 +494,11 @@
       "difficulty": "심화중",
       "questionType": "객관식",
       "externalIds": [
+        "high:13d90fe50d38806bde0ebc59caf105e373fc7971af338c7f0045858d37845300",
+        "high:1eba85ae8934e95e1a11539429088122e934e0c5a604a9faefc1a1232f12cc61",
         "high:280a2c4315194479f8a6462e7b3974dc1391475ab0066643c0a814f06d112bdb",
         "high:41819f858161306d5bfd73015e6367a028190cefcad44fe4bf9fe2194e6ed90a",
-        "high:584dc1880d6ff5ec870b1c8bab71790fb166bb1819041c652087b7db35b9cf31",
-        "high:dec20d218ad89061248ae28599efdbeb3ae9c43a02148764577d6c8d263dcea4",
-        "high:ebd6a9ff9918e15c9cb1c24350833943234533d14bd21a9028a84bad99bc35e3"
+        "high:d2cc20b203ad0f370e1be63673883e485ae0fdec6ec08775d6b934716a017c7b"
       ]
     },
     {
@@ -1065,7 +1066,7 @@
       "difficulty": "기본",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:384226f7d8b2da1811e18baa4a70cfda8bcbb8419615ea263e5b476fab56110d",
+        "reasoning:18fb3f514fbf2c143a05fe237f897a8a5afe55b4d936047ebf45b1781a8b5d0b",
         "reasoning:6681a5f584e76de7e3803e6c5f4eed99e967045381299ca000793d1f7353adda",
         "reasoning:6abad72801aa2281be6235c0d5877adae39d7f6d17f3e6413ed7f95f370640c5",
         "reasoning:9c571a64f0b5f4e091901830db917450e96f2e15b0fa678506ba8ca0f435a5f3",
@@ -1573,10 +1574,10 @@
       "questionType": "객관식",
       "externalIds": [
         "high:3d9e8147a6801053704256bda5d4346951108128bb1eb1b57b41deb8de817aef",
-        "high:3dda21c37e25cb2c31c414dba84c762fed1aedf4ce0472b19959383e1c5db02b",
         "high:61c306c8cafa30ff96d3f048691867aece3af952e1c66088c9c1b07d70c8f57f",
-        "high:924b113c0ab67065e3270147aa6946060ebec11acfd796c020c5f933995df364",
-        "high:d45c2c09b11f9a91b4a34d8707ed169848726e86b8e6308da413a6f82d144110"
+        "high:6806a9b5371ae0b439ee30c140b10610b7732f4f442c650bfe08508b8a31a2cb",
+        "high:937eafbcf55102487122403e4e380a94909f913a82b36e9f65789bfa5123d4df",
+        "high:a8a4dc56e2dcbfbecb6271e393160c18ec570f1f99cfba936479786aca743b98"
       ]
     },
     {
@@ -1585,11 +1586,11 @@
       "difficulty": "기본",
       "questionType": "객관식",
       "externalIds": [
-        "high:1255b54a4f489f8c4768df7c6f75230d68bf82dd4729f1d9be55946807252ac6",
-        "high:cdb4936e84b59f3943cb97f0c149894e4f8ec6cae386fdb2bcd32fd8fffffcf7",
-        "high:d3fac277d60667cbca3b0faece2369e920e0a6234764e2dcf89292815a3bef89",
-        "high:dc2c2b9e1dfa0deb7eab5a39d7ec50ffa5a49ada6a23cd1c3ee51ffc5f40c161",
-        "high:deb2f15a23d8faeadeb119812802eb2d287ced0a25da76185f55382a990070da"
+        "high:10abb21ae5b0eb9edfbdaf526342b1e30c756703d55a2f82cf0fde61e3e612fc",
+        "high:7af6895422febd4c73a22946e881efb4000169da0ac24b043bf24d843df3e875",
+        "high:81ab09e4a26dc0a3535385cc3d9e38c6fa9a11e05da6bbac87af83c9b2875a7b",
+        "high:a3a11f63cd734137ce00aae404506a425965c2b432a07f9a66656b7c2bed783a",
+        "high:ba67993d9f15ef01fe0869e83d09c6c62692388df8f7ca7996640d19c105d320"
       ]
     },
     {
@@ -1611,11 +1612,11 @@
       "difficulty": "응용",
       "questionType": "객관식",
       "externalIds": [
+        "high:3e37a172d29dfd964aa2c15a3239d46d4caeed3659e3f17d70ee42cd39e2fb6d",
         "high:6ada50b881ad525522fa91e2e7661ef292407e1b0458c78999cc4ba2c56b0444",
-        "high:8a940a0256ddccc86aa7ac54e3dee87ae7e46af5cec40912e55c5854ec7ac0da",
-        "high:ac6502bd8769c806d4c9832c5e02e35670a17f09650655786fd4b708891f85df",
-        "high:adecde8bd521df3e9ed16dbcdeb135a88f166fd364cf03b26eae9a3278d493ce",
-        "high:db1f48f8ae30dedd4388ac9ff5ad16070ab9a50cafb401d05e5da331ba8eca3b"
+        "high:ade98e9766bfa284d4075339f4d00c6d16ea2dbfb7f671320d2c47d8c6426ddd",
+        "high:e8af3c787336479a87842c8fceef03c3da6f359d1860a0af91c7cf6314d756c1",
+        "high:f64014a3fdccfd1ab4478f1b76fe315f45205b13b5ae049618a8ed861dd1a117"
       ]
     },
     {
@@ -1664,10 +1665,10 @@
       "questionType": "객관식",
       "externalIds": [
         "high:165f82cf5039fec88cac9e4a76e0b7d9ebfe48afecfab16cac53047bcc235c11",
-        "high:61b353fd955317a62bc9e21ab5a3ba51a3f4097f60b42d2cbc8d0aaf20000402",
-        "high:71a3d4e237a576cec14a8e3df63b28cd9da0f82c5c393e8676092e6341f6ee3e",
-        "high:731147136421ca5ee26131f23832c1032228cde0c15685ebcc08d187f0bc0b49",
-        "high:dedf57b69855017cb7c1841710166db38b1b32a4de11ee3ab2b1166288e71e2f"
+        "high:b7bd677ff02cc5ef5651ea008b082ec65cbcb3cd702346e5080de7c07c658860",
+        "high:ca66f99cf3f385a2ea8f7605e25b413c0914714db9f2f8aaa41ec99f8c2023b4",
+        "high:dedf57b69855017cb7c1841710166db38b1b32a4de11ee3ab2b1166288e71e2f",
+        "high:f24dd86c9aaf47df6a27a5a00094264bad74edafa1214c32f6f20d13c1ea96a5"
       ]
     },
     {
@@ -1832,11 +1833,11 @@
       "difficulty": "기본",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:0379e6c35f4b0c88076b3e1146a6303fc666886addec6a7235ec0ed1739fa6b2",
-        "reasoning:68c48c8bbc319524c4a71e5e1556d4d776fa00637d879cb018c4170413855335",
-        "reasoning:71d14bf17ce84b32da73b6abdb6c29b27b616097f0064f7026020505dc71a798",
-        "reasoning:c771c3cdc91d1b815965cf387949314ed0eae4a97b14db2fc7b4e256517b7abf",
-        "reasoning:ffe8a9a5bccd20da0fa1bf1b108f52db11018cd24994d74fbaf8d253c8845831"
+        "reasoning:19ce3fa131bccb70b1105721a15a6486489a9a4828c99ecd5935477cab6449ef",
+        "reasoning:1e30b47c0dcb92d1172fd72b0aace1a4239936b3b1c38c09705850f813878c5e",
+        "reasoning:64b9138c81747f89bcaa861c4e236e16617a87abf608a3e18367af145006970b",
+        "reasoning:8f6eec4f9488b9106712fed7104416de4b06f16aa86167619f0ea0bfb860fb2f",
+        "reasoning:c012adca4d088eac37b8c947f0bec59a7f7f6c7561883670fe593d4be2e9ccc5"
       ]
     },
     {
@@ -1846,9 +1847,9 @@
       "questionType": "서술형",
       "externalIds": [
         "reasoning:1bdd6f3bf365863b92974e383e617d59f86105b3299cf01cc5701b7abc8d5125",
-        "reasoning:253f79414f91183a4ddb16776175b29a02c6064364a5733ac83c3d197f6c0837",
-        "reasoning:4c590e09b70fcfca891b425505db1fda54e0c25d3f8500d55757b89272463c64",
+        "reasoning:2f6e9daf7af165ec36abcea45a8e6837d046d11a78063883e4292bcffdb39cd4",
         "reasoning:5d069d739b219b99c59d2db6e4441b4a1c1aaaa685fb299fff412da3d4858ba3",
+        "reasoning:885ea4c8bba1889d32395e3c6cc0748ad344b51f1d8707185cb2d078d8e0b40d",
         "reasoning:ce847a63dfb2adcd7a96d8c552da1632fd793a3296b00fd09b9c8062dcd8d101"
       ]
     },
@@ -1858,11 +1859,11 @@
       "difficulty": "응용",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:3fce7f5f3f0bafd9cc393d2db7dc80741201b39c507ed2d2f9381392115b5eda",
-        "reasoning:5a2b4d653dc499ce2445cd9a32fcedf4b5c9740cecc405c025f81d0dda6476ab",
-        "reasoning:7454654d51145753589ccd8b66bdc8ea9922263a6179cfc6b15f5bf798c7c122",
-        "reasoning:978840117106494923714966236bbb6c216994afb649c9eb7f50e56122ca910b",
-        "reasoning:e587a423bf5be16761df59f608df559bf4ada5ff14fbac590e9a26a6e204506d"
+        "reasoning:23ccde8119dd75c2c54052b268f6b4ab54e42b33777463c3aac6c9e31a557c19",
+        "reasoning:3acf85c3eaa10e6af8f98a89103cfa8e74df889cb18397dc58652de0a9f4dd06",
+        "reasoning:e3202d26f10b3457b7ed313e850be52d4675d058821ef3c704804ea6b7ad79a8",
+        "reasoning:f0941642cc527b20dcdded935381687bb38ab36b8bf3ae7da270066d45c30967",
+        "reasoning:f60089e5f83d9997ca12a512e64b0bfc29236f5a827d412bf794c0fbac9c5be5"
       ]
     },
     {
@@ -1871,11 +1872,11 @@
       "difficulty": "응용",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:2401a9460e617093a9d4607ac47d554825ceb43399814d5d04f3143d521fa891",
-        "reasoning:878cc0fde02ab1d4458ce5dd7285a61788efcbf1bb8344f44c9533ccc7f45421",
-        "reasoning:a57cbb1d473b5bbe333abfbb35f6ee91e5d4b13ad040866ca43a8afac2f0b2ad",
-        "reasoning:eb60583721abd2e959043537a4f23b7c049d9a55c89c57dbd7c230b9eb0d5b63",
-        "reasoning:ed0d8c2fe41e96b4eaafb3944ea5d965c8c9ecddd09c4dcfdaffdd3f3ff8a407"
+        "reasoning:05717d66c9af8eacd226d853ac63ea741f40fc5223258852a77db4e2ef053f68",
+        "reasoning:1e1537cd6968d48617a6263ce6eede9e9c39498580c26f7c453703a1a16fc453",
+        "reasoning:731e16dca768c5503bd81703a22428b881ba5ef808f8ae29d1d2afa551b9fc80",
+        "reasoning:9d5bf3211acad101731f9538f02defb997a949326e33d7c1a464ee35906bb51b",
+        "reasoning:b30f53f9f46fb571f02171d5121e947b4bc4257c5c9ed12da78635a0faffcadc"
       ]
     },
     {
@@ -1884,11 +1885,11 @@
       "difficulty": "심화하",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:2284380263d32b3baaaf0461acc8c5d404425755f9ce01cdf00f124bad085771",
-        "reasoning:44c2328d20e7f06e14127a8d5467ad7b9f221d30e6219d2e26fed46e5fc52ea8",
-        "reasoning:92b7d32abf8ec6e8a08325fdfe3c4bea52a36b9715b1ea24cec37ed36b4a3ce2",
-        "reasoning:9382a7131182676e0bfbd5316d10bd33a0b04d9e323708f0523b1b76dc366d71",
-        "reasoning:98be32725be9b691299bf5198069e6c6df9e523a7086932c67a188d4420a2332"
+        "reasoning:455a9739299621eda1050ccd8f107d25783b49843dd80ab65e6293472ceb98cf",
+        "reasoning:5dea5a51c41994e0d0997893b317e4aeb220cda2e1fbe4006c8760ff69d39fbb",
+        "reasoning:8399eda979ecf7a9f01371b8febfabadf5ac1cd1db6d706cae6d81440eb2e105",
+        "reasoning:9c945760335fb4cb11bd0b5332bc019495a0827cc2ce8dcff2fbd6906bbc842b",
+        "reasoning:cd288cbe96a48e15cbebe40051962ed26cffb166538d634c5d66aaa5930b28a5"
       ]
     },
     {
@@ -1897,11 +1898,11 @@
       "difficulty": "심화하",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:0ef7f36a6b2984f44c578c79c25594715adba1dafd1945c7585c7ef5bf61806f",
-        "reasoning:6f65dc6a9de6cf0d8ffac98632649f430552bfd75c45360160253d4bb0d93022",
-        "reasoning:7eed0f1fc99ec6606375abd0a44158f64159a59802c8619c4a7b5ff9d8f79ab5",
-        "reasoning:88579fe9a1a4f3a24b0cea0a8960a09547497599e1a17610d3b7b70e642bccee",
-        "reasoning:8defaac138f4d4d3d213d76cb2a3da8d384ade9cd97d58da49ba301140eff71f"
+        "reasoning:0249b3f887ae4348841daac7b61b243b073a6254d5c1cce8c5922ae557178e47",
+        "reasoning:4ef7b7cd456cb11d5fb7714be79e33f8f009dfc03d0c2697deee4c28068523bd",
+        "reasoning:9a951d72eeec473973ca79da46b6fba4c60e305852537bc98ebb569ac37c9acd",
+        "reasoning:d3707290fb4f779c4ce14d206ded4cb53792c353cf4f167fc34363a2f3947242",
+        "reasoning:fa005ec7b5461d91f0a88bde0e0c24735a1a9d9b68537c859be65267fcaeba10"
       ]
     },
     {
@@ -1910,11 +1911,11 @@
       "difficulty": "심화중",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:025ab7656e6f70489e1b3ab32eec5ab50f178a82fc115be3334abf5eb3216d4f",
-        "reasoning:292de1e3e3be2d8879c1699ac416fcf748144197d89a3d8173c50a023d40d5aa",
-        "reasoning:53049271b78f566f5155121fd02f50c5291fe471d57d686f091be2d8f744c646",
-        "reasoning:95bfc8bf56bacdb2fa8482bd0fe9d25c123fbae3d07aea7bff9d1fe1a5ae2865",
-        "reasoning:97fc157c275044deebfaffb711ed157d40ee88fbe7de64e4824d6f65c7ca1f1c"
+        "reasoning:0ec19ae949f6a2e69b9b7ed4b1feaf9e2dac98f2affe9539dcb9f6110a350980",
+        "reasoning:1485ee4a6dbd0788821cd24384a9c53ec0d1cfa908c5a0c5a1669973b5d32893",
+        "reasoning:15689fbec651d970ed44fb46e2e8237aea6f8d823f7022804e0869f619db6a21",
+        "reasoning:bf28aa57c77cc7af5a4994678f33e8d3e2f989e21d426fa4fd498768a2c6b592",
+        "reasoning:d6e93aaf6f1b231ea2e26256fd9f1df5f12e87918d49dc42fe2efed6360b7359"
       ]
     },
     {
@@ -1923,11 +1924,11 @@
       "difficulty": "심화중",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:1973a2de82e42e08f1aa9f83b04a835813a3df9cd4bdd6a6ed83bafd6437cbbe",
-        "reasoning:6b4bc986f7341245a5c4a0e20dbb9dcb592caf78ce985a6cef99f141693b184e",
-        "reasoning:841bb94137db40d4223ff9d3de185f26758db83ce495a011d766fbc61be63e51",
-        "reasoning:9b3e5a19125b366d76b7f3e3bb29959880437c054170481a998703a65f6ff417",
-        "reasoning:b12b6ae3bd450153d417f8bc824c0ffd0a4e8dd9f7b581fa0eaf051191826cf5"
+        "reasoning:4ecb78fb606ed03667dd546c1527c9acd9540568c39b78fa69950c564d633a19",
+        "reasoning:c58bc55031f8db2653429e68f7ed8eb28be1e849897ffda079b996c2f7441dc8",
+        "reasoning:cd6aca13047827dca117d976a6195890cec54cd7b594601a4ab9e2f0ee64fdf6",
+        "reasoning:cee9b36ac031cbd058849113683574e01f18c07f4046dd2fbd93ef507ab1bf68",
+        "reasoning:d6faf9c77c31b5ae836d9c5839365d327070f978229ffe74f12058892ddb387e"
       ]
     },
     {
@@ -1936,11 +1937,11 @@
       "difficulty": "심화상",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:76170284e5ccf680e507aa223cdd502e58294ca8047f98b052ffef5aff7dd299",
-        "reasoning:92873d4cd3326dd2b13f6552f3b795c0f5b0007cecd7fb25aab379494028738a",
-        "reasoning:9f9d31517ca1c319088ded4ff2752380edcd17bdca2f90bdf519f0c4058ffc38",
-        "reasoning:b81ab57e6cd5d196e9e5ab8b8f9353b9ae3986553ba608fc5db6b4150f6586d7",
-        "reasoning:f4c875190b4d82c7eacce5a7b09a379fc95e21a64ba2ebcc4ee8343efcf67836"
+        "reasoning:55c1c5043066209152f13ece1c5796d893233d302acd8fe5fd3f85db8b5f2360",
+        "reasoning:9c2326078ca3c19297bc00ae78b153746b65f142a9d0d6b7669c74078b9af2be",
+        "reasoning:bdb2577abc0ec572a875f88a20a5366684f4a6f8e9b80f1dda31aca80253fd07",
+        "reasoning:ca82f1df2a7d672cae82a392ed17bf668c81906956a4208888a4e319d7f27f35",
+        "reasoning:eb4987ab41411273f1c36e2b45d1c362d97b1a5c9ffbf4792b88c22d2727c038"
       ]
     },
     {
@@ -1962,11 +1963,11 @@
       "difficulty": "기본",
       "questionType": "객관식",
       "externalIds": [
-        "high:17c86828b82ef6dde72d3695b590f8b21618cf188844f4cc06604135a2bc45a4",
-        "high:4928c0fc78f2f8eb13ee5ee2d386f4e7c3190759e52aed0c20b0f3e71a2b1758",
-        "high:cf6efcaaee47bf8ce8e4291434825bc7d6dfb7985af7ac2079ad4eb5f68aebc0",
-        "high:ed08e2dfaed1b12795fc73d1aaffc7838a9fff0828ce7a5695f6d8de0c1847c8",
-        "high:f8f0f21d2db76783b26d417192121357e9ea924a8074a03a900874af65d9d035"
+        "high:1c42009fc5e348ba3b28c9063a46fe74b3077b625b16b2a0f7d84cac0c4c6327",
+        "high:1d1460dfac71cfffe3aaa1a0fb4379c85775cee00a7623f129993243a543807e",
+        "high:62ef0332f713e8fbbd7d4ecdfc76da2c5795bc075c93092f987060befa5be687",
+        "high:d9fd3e87625d01889b11e30af5872b2630186e6c93de2b273a6c8c1a2e0c9b9f",
+        "high:f52b6fe820cae0a552dab121126ddc648f6bc50403ec3d580cc5c1da7f42a33a"
       ]
     },
     {
@@ -1975,11 +1976,11 @@
       "difficulty": "기본",
       "questionType": "객관식",
       "externalIds": [
-        "high:0c4202af7919f1ca502adb492ccd56141b5ad7cb5bc146fa4628cec487637288",
-        "high:426828434de16badfb84ddda08c9170c588fb67ae91a88f80ac0cbf118d71010",
-        "high:466a2889f98251b6e7883657548b64610750173a098554889edc078a7281d313",
+        "high:0074a9cd9cb804633e71a069f3659fa0a4fbcda14a2810f35af03ee33dca36ca",
         "high:8cbebe7f01b0820e219df9b8e762ae03877c7e95d0bf91872453908c1d72ac2b",
-        "high:ecd1909b3ff2986b318f1b5e0995f063f3eaed33efcaf96d072e375b3f91e392"
+        "high:97d56edbf69c654b1c5907058df9b3abc1d6d7499dbb62d2338a33856de92b30",
+        "high:9a1e9f1ee03f5e8a0ddab22df72c1fe5953ee604373a4cf0d17b74e96a250fca",
+        "high:b02b2f093c8bd55807a7e70fbfb217ab96c037e2fcb1b1b719dcc7336d742a15"
       ]
     },
     {
@@ -1988,11 +1989,11 @@
       "difficulty": "응용",
       "questionType": "객관식",
       "externalIds": [
-        "high:4d782f8d8b101b6b2adc6b142cb6ad312d6d9e02da1a2c38833655e834435a6f",
-        "high:5aaf631ae922c6ff892acd899edf8deef880832ea64227d665d33a5fd9ecad94",
+        "high:2bd63da74d45dabba0e722e492e4219dfb90dab47ee6a772464850eaa32c98a1",
         "high:6c5127e849320957a5711702ce7c025b51a5ef08aebd2fb6a612712fb5e538ef",
-        "high:9f3b007d1bbae1e8c546788751cf68a6c01cac1cbf9bf7de996f65e36d63d983",
-        "high:c19da8c2fc8d74a04df2b3814eb657a983007b2a79f72caedd7788eabcea7218"
+        "high:7e73053e1db432ef0bb6204cfb63e64b195fb330c311fb57e3383ae6ddd59ed6",
+        "high:d27a797957e263194dff6ebbf6ce1abcb894a8db3c9decf3f403c95dd27c0af6",
+        "high:e94337418e75dc0deacf441482cbc0e013261fa69822f340f815a0aaab9f7af2"
       ]
     },
     {
@@ -2014,11 +2015,11 @@
       "difficulty": "심화하",
       "questionType": "객관식",
       "externalIds": [
-        "high:8bfb968803de90639862e39d69407fb647247c5be0f64a16c90a3f66146f216f",
-        "high:94d1b348a8c88e5501dcec7264bfa60caa2aa016173fb6f3eb3a22ac8adb7a02",
-        "high:a6ea6a9374f66c886d5b9d243b2fe07227141e84398b8827e1e63e41599c575e",
-        "high:aff4b0cb4cb900381b6ed06ecdf7d1689246fbaeca3b7e11c3336dfa40e06525",
-        "high:d3d1954fbca00e1f0ac7f7bf182116d092283c65220c7d1a7d5aa6dcee9b8e3e"
+        "high:14faed12ae906512175b22449fe18fcc60c8f5654eb5a63f98892dcc6df7a755",
+        "high:b1e6b2348b19ec947fa00edf57ef8f0586434f05a3f9d26ba86dee3b240b251f",
+        "high:d3d1954fbca00e1f0ac7f7bf182116d092283c65220c7d1a7d5aa6dcee9b8e3e",
+        "high:daca52633ad40da65381b3e4a8dea6c326efac239c05eb006650f55ccc871a44",
+        "high:fa647eb2195070b6cd2cee5cc3a10599eb206837d49902f5d254e85909b52a25"
       ]
     },
     {
@@ -2041,10 +2042,10 @@
       "questionType": "객관식",
       "externalIds": [
         "high:4dd3579e94088ecbe5029585fc94d4c475c591de080cf6d5226f8b144cbb1806",
-        "high:6aa973eecb28e7f4a661e44955fba1896b49a9cfa26d48bf35e910861856a8f1",
-        "high:80219b7820091cffc3cf06b3c9621c22face562ce34875370b85b2e378172a90",
         "high:9fd319f5e9649d509ced3beb800896d70a3ecebdcd46b480c9a4d0d84df60558",
-        "high:facffef163708b263ecfe8684589b32bda9294bf0eb0863b2b3ff19920fd1efd"
+        "high:e7b61f08f3f46ccd075837b08bf04eb3b1bb99bc4fa400f2b062a94efc202822",
+        "high:f6154e812990f010e191be569af6f833672cf8f9d7b1135f01ff9f6d64044ed8",
+        "high:ff51a2f0c7825467bb0b819b29bea246f767661e84b4105ef8238ae6a7ac6f69"
       ]
     },
     {
@@ -2080,8 +2081,8 @@
       "questionType": "객관식",
       "externalIds": [
         "high:1961ef744448c2de9b59f98bcae2ee0144b3fd8b49d07364a9fb328b2d1733f8",
+        "high:5de29a09f0711365017201ce62e209cd7d5cb93368ecf825c175e25db9bad59f",
         "high:90353039b8ee563650692db0c18eae47a6b58012c34cf4ca963840fbb8912b6c",
-        "high:a4511e19fddc878f05e6acfefbc033e4fb020bc808bd6baf17358a0f5a1d04d0",
         "high:e339a92cd716abd01ff2921d7be7e743c6ec95401953c2fc71375dc2a7a32f35",
         "high:edf7c4c7119eb704cb88d0faf575deaf2fe61857aabc3931b780e6bfe4d91edb"
       ]
@@ -2222,11 +2223,11 @@
       "difficulty": "기본",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:7cf495b7dc92216f5c019c73db40eb1364054b4d3c1ecd0361f29689f6be891b",
-        "reasoning:96a04bb1e972373bf0fa482365ef5c2943875581240011ff62781b103b17a4e0",
-        "reasoning:b2a745ed08310fc66bc17302a0c23ef2e64a56c4e8a1c6001b8c4cc6bba556e8",
-        "reasoning:d47fd833cc0374007bd60b4cec689b615b0d7773cd9aa656cbe56331034480c9",
-        "reasoning:f20ccf3747cd423ee554a00da8bdbba3c442e693cdf58f25a379ab26697a7de1"
+        "reasoning:37b65856a2e181833c44910c11d20806369faa684617f68eba697a9e2cb1d9a6",
+        "reasoning:93c87b4d24acd363725fd206f22e8e7b7708fe78f2b1fa7199d7850b9e38c65b",
+        "reasoning:a647b755cf20f49d189bf25d791b26f710af14797ee7df8e2d09a79c0e6227f5",
+        "reasoning:aa2deecf5b45b364a8519f9fe99e4286c73995b7a0a5d2e534a0b173d9571209",
+        "reasoning:dc555d1ba795e05cfb6b85cad68733a397cde2ff4ac6783ea27e4d0d003b5d07"
       ]
     },
     {
@@ -2248,11 +2249,11 @@
       "difficulty": "응용",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:066d749e78634915f5f0b48aab60283901ba09a7966cd2a45374c49837f017b4",
-        "reasoning:0b0586403a762e73ab563d0e2be561b8221e2e02a17ad024944806b9bce68462",
-        "reasoning:3284230b0bb489302fedd787da46a3d4da200b68995a1b8e7ba91dcbcdb2eab3",
-        "reasoning:b4841303a0c2995a92489917138bdd78993bcc4c5935b47298efccd3e64ba524",
-        "reasoning:d51696bd4bc4351d14553f8cd05a478259f742630f5d437bd651f58c511b822d"
+        "reasoning:46456ecd9e65733f355e2146ec58f7a6eebf6be4edc8d4dd3af1c4bc96cd4cc3",
+        "reasoning:50e44b1f42a4cc62e810d4193c915283bfa287b9f714e0759cc81668cdb4f63a",
+        "reasoning:51fa3a588854087011892e406ce4281b8a9edb91442de2a8c8c7643f4e276e26",
+        "reasoning:57d45f38e8041a39002bd90bb36a81a5d433bb16ed39ea151e74a478c3541128",
+        "reasoning:742446d3926ca57385ab5857f8b5f203e9ca6bd0797eff4563fc21e2318128df"
       ]
     },
     {
@@ -2287,11 +2288,11 @@
       "difficulty": "심화하",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:32c554e8933cb1a755783219eedc044461c70fff82710bdef2d403494bade65c",
-        "reasoning:3316d40650529d16c0e36cc7c99c566006715d0c972afe3de5d30361291aec8e",
-        "reasoning:71915695ddd307e4586d1fc12124dbdc5bf729221a605a354d9f8bc7b6f8a8ff",
-        "reasoning:79c9a406ad427d6a6ebd937d7340d63337c556bd3fd42c8327422a663cdfc33e",
-        "reasoning:a3dbd7184d0db7d3562c067a0503200a0949683970b38dd9d38f5b3110d7a824"
+        "reasoning:0ab7737307d779fe477ea8fe283e5ceb25f7c45c1bb6734509632d2542475f96",
+        "reasoning:116375f26d8a29a5e2f63604fecb7855dc95e673f0d6e81f4fef23814ee00134",
+        "reasoning:94fb8a4c6648227ad958070e6bc55c958badc07860a85086288ab146aaa4565e",
+        "reasoning:dbc168be11945c00b55138ba2d501c05eafe6524948a70269c6e8a45efe31ac2",
+        "reasoning:e8affcacef9fcbc9f92036800a19530e9d14f3cb5758f5a98d76d3968a5dcf10"
       ]
     },
     {
@@ -2300,11 +2301,11 @@
       "difficulty": "심화중",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:3802f4f46812a1905757879011216158512cba908a8ff4dcc79f4ba9e64e52ee",
-        "reasoning:75311c5ccfa5e57dbaf3601b2bf36667d5a960a54ab343dd85897d5153588e68",
-        "reasoning:af91c6d74b2a5b75534e494c834fc830e73346ba25d580f796965b158622d389",
-        "reasoning:ba7effd603fb7f7ad184f4f8ed9bf6b2b3c4a9ecc84aa885607e17e9e21599ab",
-        "reasoning:d3cb4eff0568c8ed329e1579a1cb25c33e90e0748ba6ff92db32d4f28e2b8b70"
+        "reasoning:4b78b0089189ca8222088ec9a0b0bcf629a021e328b9d5760a877867c2eed965",
+        "reasoning:6cd819f76b1a504209aa5f044159f2c1b6379b6069e6da72f566816b836e88ed",
+        "reasoning:d64cbd8eac0c413d0471132ae9bbdb77517d3731ff48634dbe44c5061b1cb5df",
+        "reasoning:df687360041014bda44ea1d39a396ef05e4148afa1dccea51281413fba835c84",
+        "reasoning:eda791ae0e538b163204ca1394ab0cf702f2770e37e69d2994f073b97a40711d"
       ]
     },
     {
@@ -2313,11 +2314,11 @@
       "difficulty": "심화중",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:5e99511fc20fb081c1257455e22089d0e7249b394dcdd66b6d49a057fb89fc25",
-        "reasoning:7c3b33a7140b614583790f675d10c1dd0c2c361aebe5a3b49f40510f092000b0",
-        "reasoning:bcf86bf71bc75d31eea3c3a678a3a27adf8213f9e55a9695f1711ccc65088f8f",
-        "reasoning:d2f9dd2a05d9091bc96f3f752f0f9c73ff66475cccfffda610bdeb78d968e4be",
-        "reasoning:f2fba41ac486221285485684c91a7f100a533768495f110005c079f56396aacb"
+        "reasoning:2eb9df472f0a023c6cf683a7d9e804f737d376456590b8e7d01f5d40d447ddb8",
+        "reasoning:85e49924d2b56875e272b76f508a2434c1f355a1c8823b9187efed146bd4215e",
+        "reasoning:f29d8ae8a496f6dbd2ea59094d060eb3fed84ff08ad72ebd6a4366e91c8d19d7",
+        "reasoning:f4389d6b1293cbea1c9fad4f29ac6ad244a5c9d6eaa9b07f149337fb1932ef3d",
+        "reasoning:f649645c21ea8559dec87c821178ff24f03f178de66911085e223f4b810951c2"
       ]
     },
     {
@@ -2326,11 +2327,11 @@
       "difficulty": "심화상",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:4baef18605a02f14cec8a5250a95c28b7de661a92f55c128fd6016e0353c1486",
-        "reasoning:67a5f0d14e615bfc28f79900d4bcbec7ff814ee8c39b9dafca4e38883c79a043",
-        "reasoning:9cda612b89410a84757e79fab1990e09ffa85ceca927601ba479c863e3b767a5",
-        "reasoning:b274f43f8ce59d31d298e298ee8f50fd143d531f6017215cdbfd47a75674f893",
-        "reasoning:ee5f16fd943c9e671ae308802cb737b8cfe5bc50097ee4223e3170ceebc9195b"
+        "reasoning:25fc7c45e96e48f79555f220412e50b94267464199244ca8f2ee80fda7eb80a5",
+        "reasoning:54867c0ec4b472aa0db0bb7f53cf66484c062d3ec736e5a78b4f42556f8d1210",
+        "reasoning:8b2b674636ff64d66b7985120c95d3b260139d88add9e5ba4bafba83d8c8906a",
+        "reasoning:b4de8e284d5eaa1e36f8d1f705c282e98b4c7901286e60be8a9a3c8ea501dbcd",
+        "reasoning:bdd91656f3e6f78afc7fc9895ab5a047f3633435ea0914c9da6dc5c7741144fb"
       ]
     },
     {
@@ -2339,11 +2340,11 @@
       "difficulty": "심화상",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:6c25b3c115dd455caddd210858d641f62baebfda7352ff633f1fda91c86e956c",
-        "reasoning:718c126b7ee95f1a3a4513cd342fead3ee880fcc0085d8371ce796ed707c4dc9",
-        "reasoning:b85f71f3f2f677756d2e776b6f073e60bf98022536c3f895046091ae8da5b645",
-        "reasoning:d8322fd0017128e738a791b7646f0cda6d2272ba23d112776578d7f3a8001709",
-        "reasoning:da6bf9e49a0dcd6428ef0821f73a6c4b50a08ab8b2c2f6bc2d0206221aad3bed"
+        "reasoning:2509223f797c962b7ceb45d62026d5847163288d342de2c0254e801878ba3e37",
+        "reasoning:500c04973e9eedd14e4879435431e594c10c9d174507f313a4f6277cda2bae25",
+        "reasoning:acab27c5a5c67b3b9d14a3f1b6ead56f5358e3217d124652ef5e6dac7df33065",
+        "reasoning:d00335a9989cb59469459248888a5fea7d37406dc7b93fb0efba906131789e9a",
+        "reasoning:e0fae9dfc46c0ee7ae1b23f5bb40eeaef5d3a5029bb13e742c3c08628c9dcd64"
       ]
     },
     {
@@ -4172,9 +4173,9 @@
       "difficulty": "기본",
       "questionType": "서술형",
       "externalIds": [
+        "reasoning:030eab1726d7b672a089120db9a5a09b539884fef76f1ab0ec70ea0f24fbfe93",
         "reasoning:1b964b6ae869173a2d1fcff5928f61d94f2f1f66e95e626dcddccdb2dce63114",
         "reasoning:9217e5412a3318a13e02573345c03f8a56057b18eb208ccf42bc3c793891fa12",
-        "reasoning:98c4d73a6b62a01935dbe0f369a816903ddfbfb253956ae06693b1ea0011188d",
         "reasoning:ab863e29d377a5c97d6e7d1b4c80db5e2c3be120df99f8555c087b50946511e4",
         "reasoning:e731e00860963f964d5d1c35b378c6942bd77e61be3341f6e0099c64afbd3cc8"
       ]
@@ -5342,11 +5343,11 @@
       "difficulty": "기본",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:09b47af03bf145490203cce164c8151eb51ecc6de3c9b01aabdb0992eb52eace",
-        "reasoning:2b985c2eb2c4138987fce9435d9fb52c97679e74e39d526a3ee1d693459c0baa",
-        "reasoning:32d7d436b64dac4dff357625bcfa9a66fffbb5497f5e4288d4603879696d4a03",
-        "reasoning:6822cb374c71bffbd25b9761dd5cd681d7712298822613daf909c227c4c86c13",
-        "reasoning:6939f62d22449e1998dbab0f97afc351ba798bb804f9a6929d592ba7bcb49e09"
+        "reasoning:0de09092bdcb6853c7b7c8c86039fc896a99821286a3c66359776bf047d4205e",
+        "reasoning:23959596c185212fa7b14573ec632a7533bb28eea1e978d812fb685503f7d321",
+        "reasoning:3e8c47969848dc84ca32ccbbc098bc8b921c272cf779dfd3c2a1e3cfc696c669",
+        "reasoning:5585a91e8a1634f61be1eb9fb040dca22b2bd9bb28accea401b161b0b89171de",
+        "reasoning:99dece40544dc9b69c2ab4cf61372e86f0fad85202886dec733cb6bfa0406720"
       ]
     },
     {
@@ -5407,11 +5408,11 @@
       "difficulty": "심화하",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:2ebf3b78f4d41a5ccd23490ded65e024783cd33361de865221c9063c1e54db9a",
-        "reasoning:33e59f7cea79c0b4ed7f90b0196bc4afe2019f572d7f7329c0cf3ab7c045de5e",
-        "reasoning:9da5df8d80fc425b98267ec2b84307ebc31487ace3643d49ad2202b8ae6a2d75",
-        "reasoning:a2cb10b7ab7c8406cf14a98215df8ee14615fccc2099ba8fccf58f5f4a74af77",
-        "reasoning:f1f36a706747e32efb04948c4c3bb4a3f3f8ab67ebb3414e004cb70b2a5c523f"
+        "reasoning:01c8652d23304eaad0949b22864b330ba50ad38a3fa1174d6cc7de4452301eee",
+        "reasoning:0f35e374c2046e7918c50dad90f048b2ed0859b094cadbacac1f77db0d8b37a0",
+        "reasoning:7f5a6dfedecdad8cc26eb2fd685e276c2c4a3f4a30c1e38f20d5c0f83920b980",
+        "reasoning:997c7584f899e3cd7dbfbfda05b1c0c4f3777b629038be2a63d749cad09b338a",
+        "reasoning:b11812c7aa5ccebf750d40c2793396dc76b6cdf0f9e467692c046e74dc2d1bfb"
       ]
     },
     {
@@ -6174,9 +6175,9 @@
       "difficulty": "심화하",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:486c0c9ba4c12fb1a69362da90e1087512c241caaf0df029429047abcda30f4d",
         "reasoning:7e0266f2775704da3ad5e1125444a3e74da1712d9e36e4461641a45548a5c30a",
         "reasoning:9412c61e591f18c67eac41b431ca29b5b071755557380ea1bf0cffc52ecf6967",
+        "reasoning:98a86afb5d7a96eb092b7df050aa19f3a81462b794ce4fb1134eec6364cb7fd1",
         "reasoning:b5dc56fd304e917fa977aedc00ae4f80fb908ee97ec287c410af0fcbecf86a1f",
         "reasoning:b66b3000e61f99de862a0edf8853c7e0b4d92e780b44b0b072952c7259fb6433"
       ]
@@ -6382,8 +6383,8 @@
       "difficulty": "기본",
       "questionType": "단답형",
       "externalIds": [
-        "high:20c57d8a0d6095b7f7132de8e2eb01d9c8d87cd12e959f2cdbb56894d39afae8",
         "high:52dd44a038db41ea1cefa750e4d03d1145f95807f3f5c4c660cdff8fa71c3dd2",
+        "high:612269e816624aac1717049ede31294ab53941267e943f65af056989a79e5d50",
         "high:ac978291ae8cab68148ae9f79dd011787b5733c648705fde1ed3f25fc9e237ce",
         "high:b6cd7722037b82e154a0d96dad6ee8a9afc65db35e91e61d047cb25c71c736ce",
         "high:e5b582f2abd6911e316e79650d7d4a7b19bed15ab90693318bda29b162066fdc"
@@ -7136,11 +7137,11 @@
       "difficulty": "심화상",
       "questionType": "객관식",
       "externalIds": [
+        "high:3113138fe4100a31e3604bb0d3ea5d022e153dc14c13ec09e481b9626375b976",
         "high:430be61cc991cc7de6ed9df6fa911d113f557f9fc909215e6091b30e967d3721",
-        "high:5014313b7aed7952b81f0c8f5b217e1bc8d6286c71ca25e7ec8821d496c454aa",
-        "high:b2771a7fec79f51576caabd9f31ff53a5a72657b1f95e8b5bc69b9ff8d64c67e",
-        "high:ea293051b67b27d8d68d957333cabb340c87b48bab746fb75fa1e214dc7d499f",
-        "high:ecebc3d55b1572c312607ff5452059c17e7e87eccd6120a5a939ff1b547d44b8"
+        "high:64d0c14aca5f80d7335097649ae8124d7c29e6276281021d6a117e8a7b1b9f88",
+        "high:bd7bba441eb9493cf66dbf0b2da74caa73ed80d1e8a2679edfb20ac98d309302",
+        "high:d21dab25430ed15e41a4e3ddef7c69ae4018c587adee5a49ddb455ec046a7a01"
       ]
     },
     {
@@ -7383,11 +7384,11 @@
       "difficulty": "심화중",
       "questionType": "서술형",
       "externalIds": [
-        "reasoning:2576bb202dbc1e2421d2024d6db4351df27fe88758b8390fb4460a4b06693b9e",
-        "reasoning:522252bd793d26d202348fd6c0eae2293ab02fd94e50edc751f7dab2e2b8a670",
-        "reasoning:5a71b1db20752f84b6c5a885695a5e89a8697f8c2625f8e8ffb52523d746f11d",
-        "reasoning:801720b071c35c7cf18067fefba2c9d0f5eb31cb2970c77891309fc66e7124eb",
-        "reasoning:847899a192cc942e96932e4df2791f3bfc618edd088e149242777cd8bb882fe0"
+        "reasoning:09ea0b3573e8d4277c83ae4ee46e1a690f47440d45122158de8dc7cb321dbfe4",
+        "reasoning:7bd24553cc5820a7f7d9662f76aeb4f97c6ff2db8c1dd2048c94d75363be82c1",
+        "reasoning:99cc6655491c0480416a1d28f27002204bc01f0d279c1775208e85a83c715d7c",
+        "reasoning:bc0477e256e6ab84a1a741374543f44293fbb90bc83a9bd15de23f8edeba5465",
+        "reasoning:e90021b395905dd14c1bf24db5ecc157411b3bed8be48d4b2d38bee8bb2db12f"
       ]
     },
     {
@@ -18724,6 +18725,453 @@
         "reasoning:8369dc942ae41d15a82fd149fadf4b7c980265e5513a3afa3562e3ebc675e5d8",
         "reasoning:88182086d8b0dadb9abc86ae4d1b5b86e9665febe4eda5df783e1546d98adccc",
         "reasoning:aa809d1dfba979d0a459c96441aae3a77695ab67265ca8674d3d50401c6ba0e4"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0101-total-is-constant",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:8855bdd61bd7a5c3a36fd9589faabbd1ed72c6411d38a60b92a46f53e50bd67c"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0101-only-one-multiplier",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:729e75a30f677ba96578c2ba824639a4de4ed9a7610fd9e21fe813e7822900c8",
+        "reasoning:fe620b2d983b3de588b57c011d1b453e6cf853012e8a1508f7728cb316d4c7be"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0101-expressible-parameter",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:caa8f877e4ab35d5c199121861b45048aebe79b4d6dffea87147a9293b93b746"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0102-four-linear-pair-sum",
+      "unitId": "86714a61-b080-426b-bed1-b936b442536c",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:584dc1880d6ff5ec870b1c8bab71790fb166bb1819041c652087b7db35b9cf31",
+        "high:dec20d218ad89061248ae28599efdbeb3ae9c43a02148764577d6c8d263dcea4",
+        "high:ebd6a9ff9918e15c9cb1c24350833943234533d14bd21a9028a84bad99bc35e3"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0103-volume-of-cut-cube",
+      "unitId": "3da6d66d-32e6-474a-ab80-bfb069b90988",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:384226f7d8b2da1811e18baa4a70cfda8bcbb8419615ea263e5b476fab56110d"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0105-remainder-by-quadratic",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:1255b54a4f489f8c4768df7c6f75230d68bf82dd4729f1d9be55946807252ac6",
+        "high:cdb4936e84b59f3943cb97f0c149894e4f8ec6cae386fdb2bcd32fd8fffffcf7",
+        "high:d3fac277d60667cbca3b0faece2369e920e0a6234764e2dcf89292815a3bef89",
+        "high:dc2c2b9e1dfa0deb7eab5a39d7ec50ffa5a49ada6a23cd1c3ee51ffc5f40c161",
+        "high:deb2f15a23d8faeadeb119812802eb2d287ced0a25da76185f55382a990070da"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0105-divisor-from-quotient",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:8a940a0256ddccc86aa7ac54e3dee87ae7e46af5cec40912e55c5854ec7ac0da",
+        "high:ac6502bd8769c806d4c9832c5e02e35670a17f09650655786fd4b708891f85df",
+        "high:adecde8bd521df3e9ed16dbcdeb135a88f166fd364cf03b26eae9a3278d493ce",
+        "high:db1f48f8ae30dedd4388ac9ff5ad16070ab9a50cafb401d05e5da331ba8eca3b"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0105-quadratic-divisors-of-quartic",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:61b353fd955317a62bc9e21ab5a3ba51a3f4097f60b42d2cbc8d0aaf20000402",
+        "high:71a3d4e237a576cec14a8e3df63b28cd9da0f82c5c393e8676092e6341f6ee3e",
+        "high:731147136421ca5ee26131f23832c1032228cde0c15685ebcc08d187f0bc0b49"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0105-dividend-from-quotient",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:3dda21c37e25cb2c31c414dba84c762fed1aedf4ce0472b19959383e1c5db02b",
+        "high:924b113c0ab67065e3270147aa6946060ebec11acfd796c020c5f933995df364",
+        "high:d45c2c09b11f9a91b4a34d8707ed169848726e86b8e6308da413a6f82d144110"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-height-from-volume",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0379e6c35f4b0c88076b3e1146a6303fc666886addec6a7235ec0ed1739fa6b2",
+        "reasoning:68c48c8bbc319524c4a71e5e1556d4d776fa00637d879cb018c4170413855335",
+        "reasoning:71d14bf17ce84b32da73b6abdb6c29b27b616097f0064f7026020505dc71a798",
+        "reasoning:c771c3cdc91d1b815965cf387949314ed0eae4a97b14db2fc7b4e256517b7abf",
+        "reasoning:ffe8a9a5bccd20da0fa1bf1b108f52db11018cd24994d74fbaf8d253c8845831"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-division-and-its-check",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:253f79414f91183a4ddb16776175b29a02c6064364a5733ac83c3d197f6c0837",
+        "reasoning:4c590e09b70fcfca891b425505db1fda54e0c25d3f8500d55757b89272463c64"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-remainder-after-multiplying",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:3fce7f5f3f0bafd9cc393d2db7dc80741201b39c507ed2d2f9381392115b5eda",
+        "reasoning:5a2b4d653dc499ce2445cd9a32fcedf4b5c9740cecc405c025f81d0dda6476ab",
+        "reasoning:7454654d51145753589ccd8b66bdc8ea9922263a6179cfc6b15f5bf798c7c122",
+        "reasoning:978840117106494923714966236bbb6c216994afb649c9eb7f50e56122ca910b",
+        "reasoning:e587a423bf5be16761df59f608df559bf4ada5ff14fbac590e9a26a6e204506d"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-repair-of-wrong-divisor",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2401a9460e617093a9d4607ac47d554825ceb43399814d5d04f3143d521fa891",
+        "reasoning:878cc0fde02ab1d4458ce5dd7285a61788efcbf1bb8344f44c9533ccc7f45421",
+        "reasoning:a57cbb1d473b5bbe333abfbb35f6ee91e5d4b13ad040866ca43a8afac2f0b2ad",
+        "reasoning:eb60583721abd2e959043537a4f23b7c049d9a55c89c57dbd7c230b9eb0d5b63",
+        "reasoning:ed0d8c2fe41e96b4eaafb3944ea5d965c8c9ecddd09c4dcfdaffdd3f3ff8a407"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-unfinished-division",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2284380263d32b3baaaf0461acc8c5d404425755f9ce01cdf00f124bad085771",
+        "reasoning:44c2328d20e7f06e14127a8d5467ad7b9f221d30e6219d2e26fed46e5fc52ea8",
+        "reasoning:92b7d32abf8ec6e8a08325fdfe3c4bea52a36b9715b1ea24cec37ed36b4a3ce2",
+        "reasoning:9382a7131182676e0bfbd5316d10bd33a0b04d9e323708f0523b1b76dc366d71",
+        "reasoning:98be32725be9b691299bf5198069e6c6df9e523a7086932c67a188d4420a2332"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-two-divisions-in-a-row",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:0ef7f36a6b2984f44c578c79c25594715adba1dafd1945c7585c7ef5bf61806f",
+        "reasoning:6f65dc6a9de6cf0d8ffac98632649f430552bfd75c45360160253d4bb0d93022",
+        "reasoning:7eed0f1fc99ec6606375abd0a44158f64159a59802c8619c4a7b5ff9d8f79ab5",
+        "reasoning:88579fe9a1a4f3a24b0cea0a8960a09547497599e1a17610d3b7b70e642bccee",
+        "reasoning:8defaac138f4d4d3d213d76cb2a3da8d384ade9cd97d58da49ba301140eff71f"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-remainder-by-product-of-quadratics",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:025ab7656e6f70489e1b3ab32eec5ab50f178a82fc115be3334abf5eb3216d4f",
+        "reasoning:292de1e3e3be2d8879c1699ac416fcf748144197d89a3d8173c50a023d40d5aa",
+        "reasoning:53049271b78f566f5155121fd02f50c5291fe471d57d686f091be2d8f744c646",
+        "reasoning:95bfc8bf56bacdb2fa8482bd0fe9d25c123fbae3d07aea7bff9d1fe1a5ae2865",
+        "reasoning:97fc157c275044deebfaffb711ed157d40ee88fbe7de64e4824d6f65c7ca1f1c"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-all-exact-quadratic-divisors",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:1973a2de82e42e08f1aa9f83b04a835813a3df9cd4bdd6a6ed83bafd6437cbbe",
+        "reasoning:6b4bc986f7341245a5c4a0e20dbb9dcb592caf78ce985a6cef99f141693b184e",
+        "reasoning:841bb94137db40d4223ff9d3de185f26758db83ce495a011d766fbc61be63e51",
+        "reasoning:9b3e5a19125b366d76b7f3e3bb29959880437c054170481a998703a65f6ff417",
+        "reasoning:b12b6ae3bd450153d417f8bc824c0ffd0a4e8dd9f7b581fa0eaf051191826cf5"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0105-uniqueness-of-division",
+      "unitId": "e416e34e-023a-459a-bcb8-65c7d4226f3f",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:76170284e5ccf680e507aa223cdd502e58294ca8047f98b052ffef5aff7dd299",
+        "reasoning:92873d4cd3326dd2b13f6552f3b795c0f5b0007cecd7fb25aab379494028738a",
+        "reasoning:9f9d31517ca1c319088ded4ff2752380edcd17bdca2f90bdf519f0c4058ffc38",
+        "reasoning:b81ab57e6cd5d196e9e5ab8b8f9353b9ae3986553ba608fc5db6b4150f6586d7",
+        "reasoning:f4c875190b4d82c7eacce5a7b09a379fc95e21a64ba2ebcc4ee8343efcf67836"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0106-read-the-table",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:17c86828b82ef6dde72d3695b590f8b21618cf188844f4cc06604135a2bc45a4",
+        "high:4928c0fc78f2f8eb13ee5ee2d386f4e7c3190759e52aed0c20b0f3e71a2b1758",
+        "high:cf6efcaaee47bf8ce8e4291434825bc7d6dfb7985af7ac2079ad4eb5f68aebc0",
+        "high:ed08e2dfaed1b12795fc73d1aaffc7838a9fff0828ce7a5695f6d8de0c1847c8",
+        "high:f8f0f21d2db76783b26d417192121357e9ea924a8074a03a900874af65d9d035"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0106-quotient-with-missing-terms",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:0c4202af7919f1ca502adb492ccd56141b5ad7cb5bc146fa4628cec487637288",
+        "high:426828434de16badfb84ddda08c9170c588fb67ae91a88f80ac0cbf118d71010",
+        "high:466a2889f98251b6e7883657548b64610750173a098554889edc078a7281d313",
+        "high:ecd1909b3ff2986b318f1b5e0995f063f3eaed33efcaf96d072e375b3f91e392"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0106-dividend-from-two-rows",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:4d782f8d8b101b6b2adc6b142cb6ad312d6d9e02da1a2c38833655e834435a6f",
+        "high:5aaf631ae922c6ff892acd899edf8deef880832ea64227d665d33a5fd9ecad94",
+        "high:9f3b007d1bbae1e8c546788751cf68a6c01cac1cbf9bf7de996f65e36d63d983",
+        "high:c19da8c2fc8d74a04df2b3814eb657a983007b2a79f72caedd7788eabcea7218"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0106-unknowns-on-both-sides",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:8bfb968803de90639862e39d69407fb647247c5be0f64a16c90a3f66146f216f",
+        "high:94d1b348a8c88e5501dcec7264bfa60caa2aa016173fb6f3eb3a22ac8adb7a02",
+        "high:a6ea6a9374f66c886d5b9d243b2fe07227141e84398b8827e1e63e41599c575e",
+        "high:aff4b0cb4cb900381b6ed06ecdf7d1689246fbaeca3b7e11c3336dfa40e06525"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0106-least-coefficient-by-divisors",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:6aa973eecb28e7f4a661e44955fba1896b49a9cfa26d48bf35e910861856a8f1",
+        "high:80219b7820091cffc3cf06b3c9621c22face562ce34875370b85b2e378172a90",
+        "high:facffef163708b263ecfe8684589b32bda9294bf0eb0863b2b3ff19920fd1efd"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0106-exact-twice-by-the-same-divisor",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:a4511e19fddc878f05e6acfefbc033e4fb020bc808bd6baf17358a0f5a1d04d0"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-larger-remainder",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:7cf495b7dc92216f5c019c73db40eb1364054b4d3c1ecd0361f29689f6be891b",
+        "reasoning:96a04bb1e972373bf0fa482365ef5c2943875581240011ff62781b103b17a4e0",
+        "reasoning:b2a745ed08310fc66bc17302a0c23ef2e64a56c4e8a1c6001b8c4cc6bba556e8",
+        "reasoning:d47fd833cc0374007bd60b4cec689b615b0d7773cd9aa656cbe56331034480c9",
+        "reasoning:f20ccf3747cd423ee554a00da8bdbba3c442e693cdf58f25a379ab26697a7de1"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-synthetic-for-scaled-divisor",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "응용",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:066d749e78634915f5f0b48aab60283901ba09a7966cd2a45374c49837f017b4",
+        "reasoning:0b0586403a762e73ab563d0e2be561b8221e2e02a17ad024944806b9bce68462",
+        "reasoning:3284230b0bb489302fedd787da46a3d4da200b68995a1b8e7ba91dcbcdb2eab3",
+        "reasoning:b4841303a0c2995a92489917138bdd78993bcc4c5935b47298efccd3e64ba524",
+        "reasoning:d51696bd4bc4351d14553f8cd05a478259f742630f5d437bd651f58c511b822d"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-constant-middle-row",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:32c554e8933cb1a755783219eedc044461c70fff82710bdef2d403494bade65c",
+        "reasoning:3316d40650529d16c0e36cc7c99c566006715d0c972afe3de5d30361291aec8e",
+        "reasoning:71915695ddd307e4586d1fc12124dbdc5bf729221a605a354d9f8bc7b6f8a8ff",
+        "reasoning:79c9a406ad427d6a6ebd937d7340d63337c556bd3fd42c8327422a663cdfc33e",
+        "reasoning:a3dbd7184d0db7d3562c067a0503200a0949683970b38dd9d38f5b3110d7a824"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-least-value-by-recentering",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:3802f4f46812a1905757879011216158512cba908a8ff4dcc79f4ba9e64e52ee",
+        "reasoning:75311c5ccfa5e57dbaf3601b2bf36667d5a960a54ab343dd85897d5153588e68",
+        "reasoning:af91c6d74b2a5b75534e494c834fc830e73346ba25d580f796965b158622d389",
+        "reasoning:ba7effd603fb7f7ad184f4f8ed9bf6b2b3c4a9ecc84aa885607e17e9e21599ab",
+        "reasoning:d3cb4eff0568c8ed329e1579a1cb25c33e90e0748ba6ff92db32d4f28e2b8b70"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-tables-with-the-same-last-row",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:5e99511fc20fb081c1257455e22089d0e7249b394dcdd66b6d49a057fb89fc25",
+        "reasoning:7c3b33a7140b614583790f675d10c1dd0c2c361aebe5a3b49f40510f092000b0",
+        "reasoning:bcf86bf71bc75d31eea3c3a678a3a27adf8213f9e55a9695f1711ccc65088f8f",
+        "reasoning:d2f9dd2a05d9091bc96f3f752f0f9c73ff66475cccfffda610bdeb78d968e4be",
+        "reasoning:f2fba41ac486221285485684c91a7f100a533768495f110005c079f56396aacb"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-same-remainder-for-three-divisors",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:4baef18605a02f14cec8a5250a95c28b7de661a92f55c128fd6016e0353c1486",
+        "reasoning:67a5f0d14e615bfc28f79900d4bcbec7ff814ee8c39b9dafca4e38883c79a043",
+        "reasoning:9cda612b89410a84757e79fab1990e09ffa85ceca927601ba479c863e3b767a5",
+        "reasoning:b274f43f8ce59d31d298e298ee8f50fd143d531f6017215cdbfd47a75674f893",
+        "reasoning:ee5f16fd943c9e671ae308802cb737b8cfe5bc50097ee4223e3170ceebc9195b"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0106-only-one-recentered-form",
+      "unitId": "d0eddff9-935c-42eb-888b-11a613d28610",
+      "difficulty": "심화상",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:6c25b3c115dd455caddd210858d641f62baebfda7352ff633f1fda91c86e956c",
+        "reasoning:718c126b7ee95f1a3a4513cd342fead3ee880fcc0085d8371ce796ed707c4dc9",
+        "reasoning:b85f71f3f2f677756d2e776b6f073e60bf98022536c3f895046091ae8da5b645",
+        "reasoning:d8322fd0017128e738a791b7646f0cda6d2272ba23d112776578d7f3a8001709",
+        "reasoning:da6bf9e49a0dcd6428ef0821f73a6c4b50a08ab8b2c2f6bc2d0206221aad3bed"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0111-match-the-three-letter-formula",
+      "unitId": "3d835f30-fd94-47d1-a966-993332ba841c",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:98c4d73a6b62a01935dbe0f369a816903ddfbfb253956ae06693b1ea0011188d"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0201-real-pure-never-zero",
+      "unitId": "df5668f8-6b55-4334-a0ea-ca40046c92b4",
+      "difficulty": "기본",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:09b47af03bf145490203cce164c8151eb51ecc6de3c9b01aabdb0992eb52eace",
+        "reasoning:2b985c2eb2c4138987fce9435d9fb52c97679e74e39d526a3ee1d693459c0baa",
+        "reasoning:32d7d436b64dac4dff357625bcfa9a66fffbb5497f5e4288d4603879696d4a03",
+        "reasoning:6822cb374c71bffbd25b9761dd5cd681d7712298822613daf909c227c4c86c13",
+        "reasoning:6939f62d22449e1998dbab0f97afc351ba798bb804f9a6929d592ba7bcb49e09"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0201-why-real-is-needed",
+      "unitId": "df5668f8-6b55-4334-a0ea-ca40046c92b4",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2ebf3b78f4d41a5ccd23490ded65e024783cd33361de865221c9063c1e54db9a",
+        "reasoning:33e59f7cea79c0b4ed7f90b0196bc4afe2019f572d7f7329c0cf3ab7c045de5e",
+        "reasoning:9da5df8d80fc425b98267ec2b84307ebc31487ace3643d49ad2202b8ae6a2d75",
+        "reasoning:a2cb10b7ab7c8406cf14a98215df8ee14615fccc2099ba8fccf58f5f4a74af77",
+        "reasoning:f1f36a706747e32efb04948c4c3bb4a3f3f8ab67ebb3414e004cb70b2a5c523f"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0203-system-after-taking-conjugate",
+      "unitId": "999f00cf-2467-4ff1-a320-81332502a8a6",
+      "difficulty": "심화하",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:486c0c9ba4c12fb1a69362da90e1087512c241caaf0df029429047abcda30f4d"
+      ]
+    },
+    {
+      "familyKey": "short:공통수학1:h1-short-0204-power-in-denominator",
+      "unitId": "62cc2375-8c9e-4df0-88d6-d621ae1c523f",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "high:20c57d8a0d6095b7f7132de8e2eb01d9c8d87cd12e959f2cdbb56894d39afae8"
+      ]
+    },
+    {
+      "familyKey": "mcq:공통수학1:h1-mcq-0206-real-cube-of-imaginary-root",
+      "unitId": "62019154-e782-41d5-9adc-f26ad3154512",
+      "difficulty": "심화상",
+      "questionType": "객관식",
+      "externalIds": [
+        "high:5014313b7aed7952b81f0c8f5b217e1bc8d6286c71ca25e7ec8821d496c454aa",
+        "high:b2771a7fec79f51576caabd9f31ff53a5a72657b1f95e8b5bc69b9ff8d64c67e",
+        "high:ea293051b67b27d8d68d957333cabb340c87b48bab746fb75fa1e214dc7d499f",
+        "high:ecebc3d55b1572c312607ff5452059c17e7e87eccd6120a5a939ff1b547d44b8"
+      ]
+    },
+    {
+      "familyKey": "reasoning:reasoning-h1-0206-prove-conjugate-is-root",
+      "unitId": "62019154-e782-41d5-9adc-f26ad3154512",
+      "difficulty": "심화중",
+      "questionType": "서술형",
+      "externalIds": [
+        "reasoning:2576bb202dbc1e2421d2024d6db4351df27fe88758b8390fb4460a4b06693b9e",
+        "reasoning:522252bd793d26d202348fd6c0eae2293ab02fd94e50edc751f7dab2e2b8a670",
+        "reasoning:5a71b1db20752f84b6c5a885695a5e89a8697f8c2625f8e8ffb52523d746f11d",
+        "reasoning:801720b071c35c7cf18067fefba2c9d0f5eb31cb2970c77891309fc66e7124eb",
+        "reasoning:847899a192cc942e96932e4df2791f3bfc618edd088e149242777cd8bb882fe0"
       ]
     }
   ]

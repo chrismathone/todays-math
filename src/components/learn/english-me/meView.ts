@@ -4,7 +4,7 @@ import {
   type ListeningPracticeGrade,
   type ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
-import { KIND_LONG, roundTitle } from "../practice/labels";
+import { KIND_LONG, roundTitle } from "../english-listening/practice/labels";
 
 /** 회차 이름 «2025 봄 · 변형 중» */
 export function meRoundTitle(round: {

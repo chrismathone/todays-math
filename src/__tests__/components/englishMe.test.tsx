@@ -1,14 +1,12 @@
 /**
- * 학생 «내 학습»(원장님 2026-12-23 «내 영역별로 어떻게 되어 있고 · 잘했네 못했네 · 메타데이터별로») — 영역별 분석 ·
- * 잘하는 영역 · 더 연습할 영역 · 최근 회차(쌓여도 다섯 줄 · 모두 보기). 자료는 `/dev/listening-home?scene=me` 와 같은 지어낸 것.
+ * 학생 «내 학습»(원장님 2026-12-23 «내 영역별로 어떻게 되어 있고 · 잘했네 못했네 · 메타데이터별로» · 2026-12-24 «영어 듣기와 지문
+ * 풀이») — 두 과목의 분석 · 잘하는 것 · 더 연습할 것 · 최근 기록. 자료는 `/dev/listening-home?scene=me` 와 같은 지어낸 것.
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ListeningMe } from "@/components/learn/english-listening/home/ListeningMe";
-import {
-  meRoundTitle,
-  studyTime,
-} from "@/components/learn/english-listening/home/meView";
+import { EnglishMe } from "@/components/learn/english-me/EnglishMe";
+import type { ListeningMeData } from "@/components/learn/english-me/ListeningMe";
+import { meRoundTitle, studyTime } from "@/components/learn/english-me/meView";
 import {
   analysisMetaFromRow,
   buildAnalysis,
@@ -20,6 +18,8 @@ import {
   fixtureAnalysis,
   fixtureCalendar,
 } from "@/app/dev/listening-home/fixture";
+import { fixtureReadingMe } from "@/app/dev/listening-home/readingMe";
+import { buildReadingAnalysis } from "@/lib/english/reading/studentAnalysis";
 import type { PracticeAnalysisRound } from "@/contracts/listeningPracticeHttp.contract";
 
 const meta = (over: Partial<AnalysisMeta> = {}): AnalysisMeta => ({
@@ -135,17 +135,20 @@ describe("내 학습 — 영역별 셈", () => {
   });
 });
 
+const HREFS = { task: (id: string) => `/t/${id}`, weekly: "/w" };
+const heard = async (): Promise<ListeningMeData> => ({
+  analysis: fixtureAnalysis(),
+  calendar: fixtureCalendar("2026-12", "2026-12-23", "busy"),
+});
+const read = () => fixtureReadingMe("2026-12-23");
+const tab = (name: RegExp) =>
+  within(screen.getByRole("group", { name: "과목" })).getByRole("button", {
+    name,
+  });
+
 describe("내 학습 — 화면", () => {
   it("잘하는 영역 · 더 연습할 영역 · 영역별 카드 · 이번 달 과제", async () => {
-    render(
-      <ListeningMe
-        month="2026-12"
-        loaders={{
-          analysis: async () => fixtureAnalysis(),
-          calendar: async (m) => fixtureCalendar(m, "2026-12-23", "busy"),
-        }}
-      />,
-    );
+    render(<EnglishMe listening={heard} reading={null} hrefs={HREFS} />);
     const good = await screen.findByRole("region", { name: "잘하는 영역" });
     expect(within(good).getAllByRole("listitem").length).toBeGreaterThan(0);
     expect(screen.getByRole("region", { name: "더 연습할 영역" })).toBeTruthy();
@@ -162,6 +165,8 @@ describe("내 학습 — 화면", () => {
     expect(
       screen.getByRole("region", { name: "이번 달 과제" }),
     ).toHaveTextContent(/일 다 함/);
+    // 지문 과제가 꺼져 있으면 고를 과목이 없다
+    expect(screen.queryByRole("group", { name: "과목" })).toBeNull();
   });
 
   it("회차가 쌓여도 다섯 줄만 · 모두 보기로 펼친다", async () => {
@@ -175,15 +180,11 @@ describe("내 학습 — 화면", () => {
         lastAt: `2026-12-${String(20 - i).padStart(2, "0")}T00:00:00Z`,
       }),
     );
-    render(
-      <ListeningMe
-        month="2026-12"
-        loaders={{
-          analysis: async () => ({ ...base, rounds }),
-          calendar: async () => null,
-        }}
-      />,
-    );
+    const listening = async () => ({
+      analysis: { ...base, rounds },
+      calendar: null,
+    });
+    render(<EnglishMe listening={listening} reading={null} hrefs={HREFS} />);
     const region = await screen.findByRole("region", { name: "최근 회차" });
     expect(within(region).getAllByRole("listitem")).toHaveLength(5);
     fireEvent.click(
@@ -193,20 +194,115 @@ describe("내 학습 — 화면", () => {
   });
 
   it("푼 것이 없으면 안내 · 못 불러오면 다시 불러오기", async () => {
-    const analysis = vi
+    const listening = vi
       .fn()
       .mockRejectedValueOnce(new Error("기록을 불러오지 못했습니다."))
-      .mockResolvedValue(buildAnalysis([]));
-    render(
-      <ListeningMe
-        month="2026-12"
-        loaders={{ analysis, calendar: async () => null }}
-      />,
-    );
+      .mockResolvedValue({ analysis: buildAnalysis([]), calendar: null });
+    render(<EnglishMe listening={listening} reading={null} hrefs={HREFS} />);
     fireEvent.click(
       await screen.findByRole("button", { name: "다시 불러오기" }),
     );
     expect(await screen.findByText(/아직 끝낸 문항이 없습니다/)).toBeTruthy();
     expect(screen.getByText("아직 푼 회차가 없습니다.")).toBeTruthy();
+  });
+});
+
+// 원장님 2026-12-24 «내 학습에서도 영어 듣기와 지문 풀이 학습을 볼 수 있나? 지금 듣기만 있어 보이네»
+describe("내 학습 — 지문 풀이", () => {
+  it("두 과목이 맨 위에 나란히 서고, 누르면 그 과목의 기록이 선다", async () => {
+    const onSide = vi.fn();
+    render(
+      <EnglishMe
+        listening={heard}
+        reading={read}
+        hrefs={HREFS}
+        onSide={onSide}
+      />,
+    );
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    expect(tab(/영어 듣기/)).toHaveAttribute("aria-pressed", "true");
+    expect(tab(/지문 풀이/)).toHaveTextContent(/한 번에 맞힘 \d+%/);
+    expect(tab(/지문 풀이/)).toHaveTextContent("낸 과제 4개");
+
+    fireEvent.click(tab(/지문 풀이/));
+    expect(onSide).toHaveBeenCalledWith("reading");
+    expect(tab(/지문 풀이/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("region", { name: "최근 회차" })).toBeNull();
+    for (const title of [
+      "잘하는 유형",
+      "더 연습할 유형",
+      "문제 유형",
+      "답하는 방법",
+    ])
+      expect(screen.getByRole("region", { name: title })).toBeTruthy();
+    expect(screen.getByLabelText("모아 보기")).toHaveTextContent("4개");
+    // 세지 않은 것은 세지 않았다고 적는다
+    expect(
+      screen.getByText(/정답이 아직 열리지 않은 과제 1개는 유형별에서/),
+    ).toBeTruthy();
+    expect(screen.getByText(/선생님 확인을 기다리는 문항 1개/)).toBeTruthy();
+  });
+
+  it("최근 과제는 낸 차례의 뒤에서부터 · 결과로 이어지고, 틀린 문항은 다시 풀기로 이어진다", async () => {
+    const data = await read();
+    const again = {
+      ...data.tasks.find((task) => task.submittedOn === "2026-12-18")!,
+      status: "open" as const,
+      attempts: 2,
+    };
+    const reading = async () => ({
+      ...data,
+      tasks: data.tasks.map((task) =>
+        task.taskId === again.taskId ? again : task,
+      ),
+    });
+    render(<EnglishMe listening={null} reading={reading} hrefs={HREFS} />);
+    const region = await screen.findByRole("region", { name: "최근 과제" });
+    const rows = within(region).getAllByRole("listitem");
+    // 아직 내지 않은 과제는 여기에 없다
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toHaveTextContent("80점");
+    expect(rows[0]).toHaveTextContent("다시 푸는 중");
+    expect(rows[0]).not.toHaveTextContent("번 풀어");
+    expect(within(rows[0]!).getByRole("link")).toHaveTextContent("이어서 풀기");
+    expect(within(rows[1]!).getByRole("link")).toHaveTextContent("결과 보기");
+    expect(within(rows[0]!).getByRole("link")).toHaveAttribute(
+      "href",
+      `/t/${again.taskId}`,
+    );
+    const wrong = screen.getByRole("region", { name: "다시 풀 오답" });
+    expect(wrong).toHaveTextContent("4 문항");
+    expect(within(wrong).getByRole("link")).toHaveAttribute("href", "/w");
+  });
+
+  it("하나를 못 읽어도 다른 하나는 선다", async () => {
+    render(
+      <EnglishMe
+        listening={heard}
+        reading={async () => {
+          throw new Error("지문 기록을 불러오지 못했습니다.");
+        }}
+        hrefs={HREFS}
+      />,
+    );
+    await screen.findByRole("region", { name: "잘하는 영역" });
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(tab(/지문 풀이/));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "지문 기록을 불러오지 못했습니다.",
+    );
+  });
+
+  it("낸 과제가 없으면 안내만 — 오답 칸도 없다", async () => {
+    const reading = async () => ({
+      analysis: buildReadingAnalysis([], "2026-12-23"),
+      tasks: [],
+      wrongLeft: 0,
+    });
+    render(<EnglishMe listening={null} reading={reading} hrefs={HREFS} />);
+    expect(
+      await screen.findByText(/지문 과제를 풀면 문제 유형마다/),
+    ).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "다시 풀 오답" })).toBeNull();
   });
 });

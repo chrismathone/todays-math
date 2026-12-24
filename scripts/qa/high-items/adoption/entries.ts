@@ -5,6 +5,7 @@
  * 회복한 849행의 목록(`highEngineEntries.json`)은 건드리지 않고 `highItemEntries.json`만 다룬다.
  * 🔴 --write 한 파일을 배포하면 교재와 시험지가 이 문항을 엔진 문항으로 센다. 검수 대기로 저장하고
  *    공개하기로 정한 뒤에 쓴다. --clear 는 빈 목록으로 돌린다.
+ * 고쳐 바꾼 문항의 옛 행(`published.ts`)도 --write 한 목록에 함께 든다(`withRetired`).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -15,8 +16,10 @@ import {
   manifestFaults,
   manifestPath,
   MANIFEST_PATH,
+  type Batch,
   type ItemManifest,
 } from "./manifest";
+import { retiredBatches } from "./published";
 
 export const ITEM_ENTRIES_PATH = "src/lib/problem/highItemEntries.json";
 export const EMPTY_ENTRIES = { course: COURSE, source: null, groups: [] };
@@ -42,11 +45,8 @@ export function buildItemEntries(json: string, ...more: string[]) {
     groups,
   };
 }
-function entriesFrom(json: string) {
-  const m = JSON.parse(json) as ItemManifest;
-  const faults = manifestFaults(m);
-  if (faults.length) throw new Error(faults.join("\n"));
-  const groups = m.batches.flatMap((b) =>
+const groupsOf = (batches: readonly Batch[]) =>
+  batches.flatMap((b) =>
     [
       ...Map.groupBy(
         entriesOf(b),
@@ -57,6 +57,37 @@ function entriesFrom(json: string) {
       return { ...rest, externalIds: list.map((e) => e.externalId).sort() };
     }),
   );
+
+/**
+ * 고쳐 바꾼 문항의 옛 행(`published.ts`)도 목록에 둔다. 옛 행은 검수 대기로 돌려 출제에서 빠지지만, 되돌릴 때
+ * 다시 엔진 문항으로 열려야 한다. 출제에 나가는지는 검수 상태가 정한다. `published`는 시험용이다.
+ */
+export function withRetired(
+  made: ReturnType<typeof buildItemEntries>,
+  json: string,
+  published?: readonly string[],
+) {
+  const old = retiredBatches(json, published);
+  if (!old.length) return made;
+  const groups = groupsOf(old);
+  const ids = [...made.groups, ...groups].flatMap((g) => g.externalIds);
+  if (new Set(ids).size !== ids.length)
+    throw new Error("옛 행과 지금 행에 같은 외부 ID가 있다");
+  return {
+    ...made,
+    source: {
+      ...made.source,
+      retired: groups.reduce((n, g) => n + g.externalIds.length, 0),
+    },
+    groups: [...made.groups, ...groups],
+  };
+}
+
+function entriesFrom(json: string) {
+  const m = JSON.parse(json) as ItemManifest;
+  const faults = manifestFaults(m);
+  if (faults.length) throw new Error(faults.join("\n"));
+  const groups = groupsOf(m.batches);
   return {
     course: COURSE,
     source: {
@@ -71,15 +102,19 @@ function entriesFrom(json: string) {
 if (process.argv[1]?.endsWith("adoption/entries.ts")) {
   // `--with x1`: 확장 판의 명부까지 함께 목록에 올린다.
   const at = process.argv.indexOf("--with");
-  const made = buildItemEntries(
-    readItemManifest(),
-    ...(at < 0
-      ? []
-      : [
-          gunzipSync(readFileSync(manifestPath(process.argv[at + 1]))).toString(
-            "utf8",
-          ),
-        ]),
+  const json = readItemManifest();
+  const made = withRetired(
+    buildItemEntries(
+      json,
+      ...(at < 0
+        ? []
+        : [
+            gunzipSync(
+              readFileSync(manifestPath(process.argv[at + 1])),
+            ).toString("utf8"),
+          ]),
+    ),
+    json,
   );
   if (process.argv.includes("--write"))
     writeFileSync(ITEM_ENTRIES_PATH, render(made));

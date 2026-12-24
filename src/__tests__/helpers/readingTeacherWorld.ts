@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { vi } from "vitest";
 
 import type { EnglishQuestion } from "@/contracts/english.contract";
+import { ENGLISH_STUDENT_MENUS_PATH } from "@/contracts/englishStudentMenus.contract";
 import type { ReadingSourceSet } from "@/lib/english/reading/freeze";
 import { handleReadingHttp } from "@/lib/english/reading/http";
 import {
@@ -167,6 +168,14 @@ export async function readingTeacherWorld(
           },
         },
       );
+    // 과제 내기 폼의 안내 — 여기 학생은 모두 영어 메뉴가 열려 있다(안내의 시험은 `englishClosedMenuNotice.test.tsx`)
+    if (pathname === ENGLISH_STUDENT_MENUS_PATH)
+      return Response.json({
+        data: {
+          open: CLASSES.flatMap((cls) => cls.students),
+          canOpen: false,
+        },
+      });
     throw new Error(`시험이 모르는 주소: ${method} ${pathname}`);
   });
   vi.stubGlobal("fetch", fetcher);
