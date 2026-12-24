@@ -751,8 +751,8 @@ export const x03: HighExpansion = {
           remark(m1, {
             error:
               p.noK.length === 1
-                ? `${m1[3]} 이대로 이어 풀면 ${rest} ${end(p.noK)}`
-                : `${X}${iga(X) === "이" ? "과" : "와"} ${Y} 한 개의 이익 $${ga}$, $${gb}$를 서로 바꾸어 곱하여 $${gb}x+${ga}y=${gr}$로 놓았다. 이대로 이어 풀면 ${rest} ${end(p.swapC)}`,
+                ? `${m1[3]} 이대로 이어 풀어 ${rest} ${end(p.noK)}`
+                : `${X}${iga(X) === "이" ? "과" : "와"} ${Y} 한 개의 이익 $${ga}$, $${gb}$를 서로 바꾸어 곱하여 $${gb}x+${ga}y=${gr}$로 놓았다. 이대로 이어 풀어 ${rest} ${end(p.swapC)}`,
           }),
         );
         const [i2, m2_] = markAt(out, 1);

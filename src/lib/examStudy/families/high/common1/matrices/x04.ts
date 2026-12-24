@@ -84,6 +84,35 @@ function ropSlip(k: number, p: number, q: number, n: number, [i]: readonly numbe
   const b = sum - a;
   return { a, b, v: k ** (n - 1) * (i ? b : a) };
 }
+/**
+ * absorbing-pair: AB=A, BA=B, A+B=S(S²=2S)에서 채점 기준 1~4의 흔한 오류를 끝까지 이은 모든 성분의 합
+ * (HC10404 재검토 1~3). 정답은 (2^(p-1)+1)×(S의 성분의 합)이다.
+ * - 기준 1 «B=E»: A=S-E이고 A²=E이다. 기준 2 «A=E»: B=S-E이다. 두 행렬로 식을 직접 계산한다.
+ * - 기준 3: p=2이면 (A+B)²을 A²+B²=A+B로, p≥3이면 (A+B)^p를 2^p(A+B)로 본다.
+ * - 기준 4: A, B의 거듭제곱(곱)의 합을 빠뜨린다.
+ */
+export function absorbSlips(S: M, form: number, p: number, ks: readonly number[]) {
+  const t = total(S);
+  const c = 2 ** (p - 1);
+  const end = (A: M, B: M) => {
+    const rest =
+      form === 0 ? add(pow(A, ks[0]), pow(B, ks[1])) : add(mul(pow(A, ks[0]), pow(B, ks[1])), mul(pow(B, ks[2]), pow(A, ks[3])));
+    return total(add(pow(add(A, B), p), rest));
+  };
+  const S1 = sub(S, eye());
+  return {
+    answer: (c + 1) * t,
+    S1,
+    ends: [end(S1, eye()), end(eye(), S1), p === 2 ? 2 * t : (2 ** p + 1) * t, c * t] as const,
+  };
+}
+/** commuting-cube-identity: 한 성분을 비운 열쇠(전치 · 부호를 지운다). 한 성분만 다른 두 행렬이 열쇠 하나를 함께 갖는다. */
+const oneOff = (X: M) =>
+  [X, m2(X[0][0], X[1][0], X[0][1], X[1][1])]
+    .flatMap((Y) => [Y.flat(), Y.flat().map((v) => -v)])
+    .flatMap((f) => f.map((_, i) => `cci1:${f.map((v, j) => (j === i ? "*" : v)).join(",")}`));
+/** 수 뒤의 «로/으로»: 끝자리 0 · 3 · 6(영 · 삼 · 육)은 «으로» */
+const ro = (n: number) => ("036".includes(String(n).slice(-1)) ? "으로" : "로");
 /** commuting-form: A의 꼴과 두 합 T(모든 성분), S(제1행 또는 제1열)로 정해지는 B */
 const cfB = (A: M, T: number, S: number) => {
   const [x, o] = [T - S, 2 * S - T];
@@ -488,7 +517,35 @@ export const x04: HighExpansion = {
           ([i, form, p, k, l, m, n]) => [Ss[i], form, p, form === 0 ? [k, l] : [m, n, m, n]] as [M, number, number, number[]],
         );
       },
-      test: (S, _f, p) => big([(2 ** (p - 1) + 1) * total(S)], 400) && "수가 큼",
+      // 흔한 오류 넷은 끝까지 이으면 정답과 다른 합에 닿아야 한다(HC10404 재검토 1~2 — 지수의 홀짝이 다르면 기준 1,
+      // 2의 오류가 늘 정답을 내고, 성분의 합이 4이면 둘 다 짝수여도 정답을 낸다).
+      test: (S, f, p, ks) => {
+        const s = absorbSlips(S, f, p, ks);
+        return (big([s.answer], 400) && "수가 큼") || (s.ends.includes(s.answer) && "흔한 오류의 끝이 정답");
+      },
+      // 기준 1~4의 오류에 끝까지 이은 합을 적는다. 기준 3은 답이 하나로 정해지는 오류로, 기준 4(곱의 합)는 빠뜨린 오류로
+      // 바꾼다(재검토 1~3). 공개한 조건(고를 때 갈래를 세려고 이 판으로도 만든다)은 손대지 않는다.
+      patch: (item, S, f, p, ks) => {
+        const s = absorbSlips(S, f, p, ks);
+        if (s.ends.includes(s.answer)) return item;
+        const [e1, e2, e3, e4] = s.ends;
+        const end = (v: number) => `이대로 이어 풀면 구하는 합을 $${v}$${ro(v)} 구한다.`;
+        const rest = f === 0 ? `A^{${ks[0]}}+B^{${ks[1]}}` : `A^{${ks[0]}}B^{${ks[1]}}+B^{${ks[2]}}A^{${ks[3]}}`;
+        const errors = [
+          `$AB=A$에서 $B=E$라고 보았다. 이대로 이어 풀면 $A=(A+B)-E=${mat(s.S1)}$이 되어 구하는 합을 $${e1}$${ro(e1)} 구한다.`,
+          `$BA=B$에서 $A=E$라고 보았다. 이대로 이어 풀면 $B=(A+B)-E=${mat(s.S1)}$이 되어 구하는 합을 $${e2}$${ro(e2)} 구한다.`,
+          p === 2
+            ? `$(A+B)^2$을 펼치면서 $AB+BA$를 빠뜨려 $A^2+B^2=A+B$로 보았다. ${end(e3)}`
+            : `$(A+B)^2=2(A+B)$에서 $(A+B)^{${p}}=2^{${p}}(A+B)=${2 ** p}(A+B)$로 보았다. ${end(e3)}`,
+          `$${rest}$를 빠뜨려 $${2 ** (p - 1)}(A+B)$의 성분의 합 $${e4}$${ro(e4)} 놓았다.`,
+        ];
+        let out = item;
+        for (const [k, error] of errors.entries()) {
+          const [at, m] = markAt(out, k);
+          out = swap(out, at, remark(m, { error }));
+        }
+        return out;
+      },
       // 답은 (2^(p-1)+1)×(S의 성분의 합)이라, 성분의 합과 p가 같으면 같은 계산이다.
       same: (S, _f, p) => [...squareKeys(S), `abs:${total(S)},${p}`],
       // 대각합 2, 행렬식 0이면 bc=a(2-a)라 대각선 밖의 수만 배수인 행렬을 하나로 보는 열쇠(재검토 4)로는 (1, 1) 성분
@@ -757,7 +814,9 @@ export const x04: HighExpansion = {
           (big(v.flat(), 150) && "수가 큼")
         );
       },
-      same: (_f, Mx) => squareKeys(shifted(Mx), "cci:"),
+      // 준 A±B가 한 성분만 다른 두 조건도 같은 문항으로 본다(HC10404 재검토 4 — (-6, 6; -3, 0)과 (-6, 6; -3, 6)은
+      // A²+B²의 (1, 1) 성분과 답의 세 성분까지 같았다). 한 자리를 비운 열쇠를 전치 · 부호마다 만든다.
+      same: (_f, Mx) => [...squareKeys(shifted(Mx), "cci:"), ...oneOff(Mx)],
       count: 5,
     }),
     "anticommuting-power": more<[M, number, number, [number, number]]>({

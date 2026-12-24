@@ -301,6 +301,55 @@ describe("HC10404 확장 판", () => {
     expect(bad).toEqual([]);
   });
 
+  it("재검토(HC10404z) 1~3: AB=A, BA=B의 흔한 오류 넷은 끝까지 이으면 적힌 합에 닿고 그 합은 정답이 아니다", () => {
+    const bad: string[] = [];
+    const sum = (X: M) => X.flat().reduce((a, b) => a + b, 0);
+    const list = xs.filter(({ f }) => f.high.spec.key === "absorbing-pair~2");
+    expect(list.length).toBeGreaterThan(0);
+    for (const { f, items } of list)
+      for (const [v, a] of (f.high.spec.args as [M, number, number, number[]][]).entries()) {
+        const [S, form, p, ks] = a;
+        const E = eye();
+        // 기준 1 «B=E» · 기준 2 «A=E»: 남은 행렬은 S-E. 식을 두 행렬로 직접 계산한다.
+        const value = (A: M, B: M) => {
+          const rest = form === 0 ? add(pow(A, ks[0]), pow(B, ks[1])) : add(mul(pow(A, ks[0]), pow(B, ks[1])), mul(pow(B, ks[2]), pow(A, ks[3])));
+          return sum(add(pow(add(A, B), p), rest));
+        };
+        const right = value(kx(0.5, S), kx(0.5, S)); // A=B=S/2는 조건을 만족시킨다.
+        const t = sum(S);
+        const ends = [value(sub(S, E), E), value(E, sub(S, E)), p === 2 ? 2 * t : (2 ** p + 1) * t, 2 ** (p - 1) * t];
+        const d = items[v];
+        if (d.answer !== `$${right}$`) bad.push(`${f.id} ${v + 1}: 정답 ${d.answer} ≠ ${right}`);
+        const text = JSON.stringify(d.rubric ?? "");
+        for (const [k, e] of ends.entries()) {
+          if (e === right) bad.push(`${f.id} ${v + 1}: 기준 ${k + 1}의 오류가 정답 ${right}`);
+          if (!text.includes(`$${e}$`)) bad.push(`${f.id} ${v + 1}: 기준 ${k + 1}의 끝 ${e}가 글에 없음`);
+        }
+        if (text.includes("3A+B") || text.includes("2AB=2A")) bad.push(`${f.id} ${v + 1}: 옛 오류 글`);
+      }
+    expect(bad).toEqual([]);
+  });
+
+  it("재검토(HC10404z) 4: 세제곱의 합과 차에서 준 A±B가 한 성분만 다른 두 문항이 없다(공개 문항 포함)", () => {
+    const given = (t: string) => {
+      const m = /A[+-]B=\\begin\{pmatrix\}(-?\d+)&(-?\d+)\\\\(-?\d+)&(-?\d+)\\end\{pmatrix\}/.exec(t);
+      return m ? m.slice(1).map(Number) : undefined;
+    };
+    const all = [...v1, ...xs]
+      .filter(({ f }) => f.high.spec.key.startsWith("commuting-cube-identity"))
+      .flatMap(({ f, items }) => items.map((d) => ({ x: given(d.content)!, wide: f.id.includes("~2") })));
+    expect(all.every((a) => a.x)).toBe(true);
+    expect(all.filter((a) => a.wide).length).toBe(5);
+    const variants = (x: number[]) => [x, [x[0], x[2], x[1], x[3]]].flatMap((y) => [y, y.map((u) => -u)]);
+    const bad: string[] = [];
+    // 공개 문항끼리는 견주지 않는다(공개한 글은 바꾸지 않는다).
+    for (let i = 0; i < all.length; i++)
+      for (let j = i + 1; j < all.length; j++)
+        if ((all[i].wide || all[j].wide) && variants(all[j].x).some((y) => y.filter((u, k) => u !== all[i].x[k]).length <= 1))
+          bad.push(`${all[i].x} · ${all[j].x}`);
+    expect(bad).toEqual([]);
+  });
+
   it("재검토 4: 대각선 밖의 수만 배수인 행렬 · A가 같은 문항을 한 유형에 두지 않는다(공개 문항 포함)", () => {
     const firstA = (t: string) => {
       const m = /A=\\begin\{pmatrix\}(-?\d+)&(-?\d+)\\\\(-?\d+)&(-?\d+)\\end\{pmatrix\}/.exec(t);
