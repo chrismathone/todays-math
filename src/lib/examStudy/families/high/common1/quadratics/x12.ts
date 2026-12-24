@@ -13,12 +13,15 @@
  * - statements-on-moving-axis: 발문 다섯이 공개한 판의 `movings` 표에 얼려 있어 조건으로 늘릴 수 없다.
  * - largest-gap-between-graphs: 답이 이차항의 계수와 두 교점 사이의 거리로만 정해지고(|a|d²/4), 직선과 교점의 자리는
  *   답에 닿지 않는다. 계수와 거리를 바꾼 것은 모두 함숫값의 배수이다.
+ * - larger-of-two-functions(HC10212 재검토 4로 뺐다): 위로 볼록한 늘린 문항은 h(x)의 최댓값과 최솟값이 모두 범위의 양
+ *   끝(직선 위)에서 나와 직선의 양 끝 값만 더하면 답이었다. 꼭짓점이 최댓값을 정하는 조건은 그림의 정수 끝과 정수 답으로는
+ *   없고(꼭짓점의 값이 분수이거나 직선의 끝 값과 같다), 아래로 볼록인 «꼭짓점이 없음» 갈래는 공개한 판이 이미 반을 채웠다.
  */
 import { reline, remark, retext, rewrong } from "../../more";
 import { more, type HighCase, type HighExpansion } from "../../spec";
 import { grid, span } from "../grid";
-import { at, compare, ends, factorT, lineT, peak, quadT, split, top, vertexT, type Tri } from "./kit";
-import { axisInCriterion, core, eul, foldBack, geo, keepFive, pick, ranges, within } from "./xsame";
+import { at, compare, ends, factorT, lineT, opens, peak, quadT, split, top, vertexT, type Tri } from "./kit";
+import { axisInCriterion, core, eul, geo, keepFive, pick, ranges, within } from "./xsame";
 import { q12 } from "./q12";
 import { x12Extra } from "./x12extra";
 import { guarded } from "./xmut";
@@ -212,7 +215,11 @@ export const x12: HighExpansion = guarded(
         if (h === 0 && typeof head !== "string")
           steps[0] = [
             head[0].replace(/^완전제곱식으로 고치면 (\$f\(x\)=[^$]+\$)(이므로|이다\. 따라서)/, "$1에는 일차항이 없으므로"),
-            ...head.slice(1),
+            // HC10212 재검토 2: 식을 옮겨 적기만 해서 받는 부분 점수, 일어나지 않는 오류(상수항 보정)를 두지 않는다.
+            "축과 볼록한 방향 가운데 하나만 밝혔다.",
+            head[2],
+            `이차항의 계수의 부호를 보지 않고 그래프가 ${opens(-a)}하다고 보았다.`,
+            ...head.slice(4),
           ] as unknown as HighCase["steps"][number];
         return axisInCriterion({ ...item, steps });
       },
@@ -534,16 +541,26 @@ export const x12: HighExpansion = guarded(
             ? `일차항이 없으므로 그래프의 꼭짓점은 $(0, ${k})$이고, 왼쪽 끝에서의 함숫값은 $f(${lo})=${at(f, lo)}$이다.`
             : undefined;
         const out = head ? reline(item, 0, head) : item;
-        // 확인 줄을 바로 앞 채점 줄의 만점 문장에 넣는다(공개 판의 검산이 채점 줄 수를 정해 새 채점 줄은 못 더한다).
-        return foldBack(
-          {
-            ...out,
-            steps: out.steps.map((l, i) =>
-              i === 4 ? `${last.replace(/조건을 만족한다\.$/, "")}조건을 만족한다. 곧 구한 범위의 모든 $a$에서 최댓값과 최솟값이 주어진 값이 된다.` : l,
-            ),
-          },
-          4,
+        // 확인 줄을 바로 앞 채점 줄(기준 2)의 만점 문장에 넣는다(공개 판의 검산이 채점 줄 수를 정해 새 채점 줄은 못
+        // 더한다). HC10212 재검토 3: 앞 판은 확인 줄 앞에 채점 줄이 아닌 줄이 있어 합쳐지지 않았다.
+        const [s0, m1, m2, both] = out.steps;
+        if (typeof m2 === "string" || typeof both !== "string") throw Error("기준 2의 자리가 다릅니다.");
+        const full = `${m2[0]} ${both.replace(/이다\.$/, "이고,")} ${last}`;
+        const partial = m2[1].replace(
+          /까닭을 밝히지 않았다\.$/,
+          "까닭이나, 구한 범위의 모든 $$a$$에서 조건을 만족하는지를 밝히지 않았다.",
         );
+        if (partial === m2[1]) throw Error("기준 2의 부분 점수가 다릅니다.");
+        return {
+          ...out,
+          steps: [
+            s0,
+            m1,
+            [full, partial, ...m2.slice(2)] as unknown as HighCase["steps"][number],
+            "곧 구한 범위의 모든 $a$에서 최댓값과 최솟값이 주어진 값이 된다.",
+            `따라서 구하는 $a$의 값의 범위는 ${out.answer}이다.`,
+          ],
+        };
       },
       count: 3,
     }),
@@ -720,6 +737,26 @@ export const x12: HighExpansion = guarded(
         const t = -(r1 * r2 + r3 * r4) / 2;
         return [`pg:${gapsKey([r1, r2, r3, r4])}|${w.min < t && t < w.max ? "in" : "out"}`];
       },
+      // HC10212 재검토 8: 양 끝의 함숫값이 같으면 «양 끝 가운데 작은 것» · «양 끝만으로 정한 범위»가 수와 맞지 않는다.
+      // 그때는 그 같은 값만 보고 꼭짓점을 빠뜨린 잘못으로 적는다.
+      patch: (item: HighCase, r1: number, r2: number, r3: number, r4: number, lo: number, hi: number) => {
+        const s = r1 + r2;
+        const u: Tri = [1, -s, 0];
+        const [ul, uh, uk] = [at(u, lo), at(u, hi), top(u)[1]];
+        const w = ends(u, lo, hi);
+        const G: Tri = [1, r1 * r2 + r3 * r4, r1 * r2 * r3 * r4];
+        const [gl, gh] = [at(G, w.min), at(G, w.max)];
+        const row = (it: HighCase, text: string) =>
+          it.steps.findIndex((l) => typeof l !== "string" && l[3] === text);
+        let out = item;
+        const i = row(out, "양 끝의 함숫값만으로 새 문자의 범위를 정했다.");
+        if (ul === uh && i >= 0)
+          out = remark(out, i, 3, `양 끝의 함숫값 $${ul}$만 보고 꼭짓점의 값 $${uk}$${eul(uk)} 빠뜨렸다.`);
+        const j = row(out, "꼭짓점을 살피지 않고 양 끝의 함숫값 가운데 작은 것을 최솟값으로 썼다.");
+        if (gl === gh && j >= 0)
+          out = remark(out, j, 3, `양 끝의 함숫값이 모두 $${gl}$이므로 최솟값도 그 값으로 보았다.`);
+        return out;
+      },
       count: 3,
     }),
     "axis-cases-minimum": more<[number, number, number, number]>({
@@ -771,89 +808,6 @@ export const x12: HighExpansion = guarded(
       // «한쪽 구간에서 값이 일정함»은 축이 범위의 끝에 있는 꼴 하나뿐인데(평행이동 · 배수를 지우면 모두 같다) 공개한
       // 판이 썼다.
       count: 0,
-    }),
-    "larger-of-two-functions": more<[number, number, number, number, number, number, number, number]>({
-      domain: "a는 ±1~2, 두 교점의 x좌표 p<r(-3~3), 직선 y=mx+k(m은 -2~2, k는 -3~5), 범위 [lo, hi]는 두 교점을 감싼다",
-      when: "lo<p<r<hi. 그림의 높이 20 이하",
-      branch: "꼭짓점이 새 함수의 그래프에 있음 / 없음",
-      load: "함숫값의 절댓값 20 이하",
-      each: () =>
-        pick(
-          grid([1, -1, 2, -2], span(-3, 2), span(1, 4), span(-2, 2), span(-3, 5), span(1, 2), span(1, 2), UNDER).map(
-            ([a, p, d, m, k, l, r, u]) => [a, p, p + d, m, k, p - l, p + d + r, u] as [number, number, number, number, number, number, number, number],
-          ),
-          "larger-of-two-functions",
-        ),
-      test: (a, p, r, m, k, lo, hi) => {
-        const f: Tri = [a, -a * (p + r) + m, a * p * r + k];
-        return (
-          (r > 3 && "교점이 큼") ||
-          (!within(20, ...values(f, lo, hi), m * lo + k, m * hi + k) && "값이 큼") ||
-          (!Number.isInteger(top(f)[0] * 2) && "축") ||
-          // HC10212 검토: g(x)가 일정하면 공개한 판의 글이 «+(2)», «0×(-4)-2»가 되고 그림의 y축에 같은 수가 두 번
-          // 적히며, 최댓값 · 최솟값이 바로 읽혀 표시한 난도보다 쉽다.
-          (m === 0 && "직선이 x축에 평행")
-        );
-      },
-      // 평행이동(x와 y)과 좌우 대칭(기울기의 부호가 바뀌고 차례가 뒤집힌다)을 지운다.
-      twin: (a, p, r, m, _k, lo, hi) =>
-        `lt:${a}|${[`${p - lo},${r - p},${hi - r},${m}`, `${hi - r},${r - p},${p - lo},${-m}`].sort()[0]}`,
-      same: (a, p, r, m, _k, lo, hi) => [
-        `lt:${a}|${[`${p - lo},${r - p},${hi - r},${m}`, `${hi - r},${r - p},${p - lo},${-m}`].sort()[0]}`,
-      ],
-      // 공개한 판의 «두 함숫값 가운데 작은 값을 섞어 썼다»는 무엇을 섞었는지 흐리다. «꼭짓점이 새 함수의 그래프에
-      // 있는지 확인하지 않았다»는 적힌 대로 해도 그 값이 나오지 않는다(HC10212 검토 — 보기는 꼭짓점의 함숫값을 두 번
-      // 더한 값이었다). 오답을 실제 잘못대로 다시 짓고, f(x)를 세우는 까닭(f(x)-g(x)가 두 교점에서 0)을 적는다.
-      patch: (
-        item: HighCase,
-        a: number,
-        p: number,
-        r: number,
-        m: number,
-        k: number,
-        lo: number,
-        hi: number,
-        under: number,
-      ) => {
-        const f: Tri = [a, -a * (p + r) + m, a * p * r + k];
-        const g = (x: number) => m * x + k;
-        const big = (x: number) => Math.max(at(f, x), g(x));
-        const small = (x: number) => Math.min(at(f, x), g(x));
-        const [x0, y0] = top(f);
-        const up = a > 0;
-        const seen = x0 > lo && x0 < hi && (up ? x0 < p || x0 > r : x0 > p && x0 < r);
-        const vals = [lo, p, r, hi, ...(seen ? [x0] : [])].map(big);
-        const [M, m0] = [Math.max(...vals), Math.min(...vals)];
-        const v = M + m0;
-        const ends4 = [lo, p, r, hi].map(big);
-        // h(x)를 두 값 가운데 작은 것으로 보면 꼭짓점이 그 그래프에 있을 때 꼭짓점도 견준다.
-        const lows = [lo, p, r, hi, ...(x0 > lo && x0 < hi && !seen ? [x0] : [])].map(small);
-        const list: [number, string][] = [
-          [big(lo) + big(hi), "주어진 범위의 양 끝에서의 $h(x)$의 값만 더했다."],
-          [g(p) + g(r), "두 교점의 $y$좌표를 더했다."],
-          seen
-            ? [Math.max(...ends4) + Math.min(...ends4), "꼭짓점을 살피지 않고 각 부분의 양 끝에서의 값만 견주었다."]
-            : up
-              ? [M + y0, "꼭짓점이 $h(x)$의 그래프에 있는지 확인하지 않고 꼭짓점의 함숫값을 최솟값으로 썼다."]
-              : [y0 + m0, "꼭짓점이 $h(x)$의 그래프에 있는지 확인하지 않고 꼭짓점의 함숫값을 최댓값으로 썼다."],
-          [
-            Math.max(...lows) + Math.min(...lows),
-            "$h(x)$를 두 함숫값 가운데 크지 않은 값으로 잘못 보았다.",
-          ],
-          [M - m0, "두 값의 합이 아니라 차를 구했다."],
-          [M + Math.min(g(p), g(r)), "두 교점의 $y$좌표 가운데 작은 것을 최솟값으로 보았다."],
-          [M, "최댓값만 구했다."],
-          [m0, "최솟값만 구했다."],
-        ];
-        const line = `${lineT(m, k)}`;
-        return reline(
-          // 정답의 부호만 바꾼 값은 «부호만 다른 짝»이 정답을 드러내 뺀다.
-          resplit(item, () => split(v, list.filter(([x]) => x !== -v), under)),
-          0,
-          `그림에서 두 교점은 $(${p}, ${g(p)})$, $(${r}, ${g(r)})$이므로 $g(x)=${line}$이다. $f(x)-g(x)$는 이차항의 계수가 $${a}$이고 $x=${p}$, $x=${r}$에서 $0$이므로 $f(x)-g(x)=${factorT(a, p, r)}$이고, $f(x)=${factorT(a, p, r)}+(${line})=${quadT(f)}$이다.`,
-        );
-      },
-      count: 3,
     }),
     "gap-of-extremes-fixed": more<[number, number, number]>({
       domain: "범위 [lo, hi]는 -4~7(길이 2~8), 차 d는 1~80",
