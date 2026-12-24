@@ -17,6 +17,8 @@
  *     하나씩 대어 본 다른 길로 센 개수가 답 · 흔한 오류와 보기가 서로 다름.
  * 12. count-of-two-quadratics · abs-equation-counts · ordered-pairs-recover · letter-dedup-two: 근의 공식이나 하나씩 대어
  *     센 값이 답 · 묶음의 판단을 뺀 값(drop)과 흔한 오류는 다른 답.
+ * 13. equal-counts-two-quadratics: a 마다 두 방정식의 근을 집합으로 모아 센 개수가 같은 a 의 수가 답 · 흔한 오류 셋은 서로
+ *     다르고 정답과 다르다.
  */
 import { describe, expect, it } from "vitest";
 
@@ -735,6 +737,33 @@ describe("HC20202", () => {
         if (new Set([t + u, t * t + v, w * t]).size === 2) sum += t;
       expect(item.answer).toBe(`$${sum}$`);
       expect(s.more!.drop!(...a)).not.toBe(`$${sum}$`);
+    }
+  });
+
+  it("equal-counts-two-quadratics: a 마다 두 방정식의 실근을 따로 세어 개수가 같은 a 의 수가 답이고, 흔한 오류 셋은 다른 답이다", () => {
+    const s = spec("equal-counts-two-quadratics");
+    for (const a of usable(s) as [number, number, number][]) {
+      const item = s.make(...a);
+      const [fa, fb, n] = item.slots.map(String);
+      const [, sa, ca] = /^x\^2-2ax\+(\d+)a-(\d+)$/.exec(fa!)!.map(Number);
+      const b = Number(/^x\^2-(\d+)x\+a$/.exec(fb!)![1]);
+      const N = Number(n);
+      // 근을 집합으로 모아 센다(판별식의 부호를 보지 않는다)
+      const roots = (B: number, C: number) => {
+        const D = B * B - 4 * C;
+        if (D < 0) return 0;
+        return new Set([(-B + Math.sqrt(D)) / 2, (-B - Math.sqrt(D)) / 2]).size;
+      };
+      let count = 0;
+      for (let t = -N; t <= N; t += 1)
+        if (roots(-2 * t, sa! * t - ca!) === roots(-b, t)) count += 1;
+      expect(item.answer).toBe(`$${count}$`);
+      const errors = item.steps
+        .filter((x) => Array.isArray(x))
+        .map((row) => /답 \$(-?\d+)\$/.exec(String(row[3]))![1]);
+      expect(new Set(errors).size).toBe(3);
+      expect(errors).not.toContain(String(count));
+      expect(s.more!.drop!(...a)).not.toBe(`$${count}$`);
     }
   });
 });
