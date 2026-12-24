@@ -57,6 +57,7 @@ const FEATURE: Row[] = [
   ["exam-report-v2", "월말평가 성적표 v2", PROD],
   ["listening-practice", "듣기평가 연습 · 학생 화면", PROD],
   ["listening-practice-teacher", "듣기평가 연습 · 교사 화면", PROD],
+  ["english-home", "오늘 영어 · 학생 홈(듣기와 지문 과제 한눈에)"],
   ["listening-home", "영어듣기 · 학생 홈과 과제 달력"],
   ["english-reading", "영어 지문 과제 · 학생 풀이 화면"],
   ["english-reading-teacher", "영어 지문 과제 · 교사 화면"],

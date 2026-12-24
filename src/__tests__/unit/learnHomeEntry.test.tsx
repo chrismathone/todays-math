@@ -159,10 +159,10 @@ describe("학생 아래 메뉴", () => {
         <StudentMobileNav />
       </StudentChromeContext.Provider>,
     );
+    // 과목을 섞지 않는다(원장님 2026-12-24) — 수학 쪽에서는 «오늘 영어»로 가는 칸 하나다
     expect(tabs()).toEqual([
       ["수학 학습실", "/learn"],
-      ["영어 듣기", "/learn/english-listening"],
-      ["내 학습", "/learn/english-listening/me"],
+      ["오늘 영어", "/learn/english-listening"],
     ]);
     view.rerender(
       <StudentChromeContext.Provider
@@ -171,7 +171,7 @@ describe("학생 아래 메뉴", () => {
         <StudentMobileNav />
       </StudentChromeContext.Provider>,
     );
-    expect(screen.queryByRole("link", { name: "영어 듣기" })).toBeNull();
+    expect(tabs()).toEqual([["수학 학습실", "/learn"]]);
   });
 
   it("수학을 숨긴 학생에게는 수학 학습실이 없다", () => {

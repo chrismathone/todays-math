@@ -34,6 +34,7 @@ const menus = (...enabled: string[]) =>
 beforeEach(() => {
   store.rows.clear();
   store.fail = false;
+  vi.unstubAllEnvs();
 });
 
 describe("수학을 숨긴 학생의 첫 화면", () => {
@@ -50,6 +51,22 @@ describe("수학을 숨긴 학생의 첫 화면", () => {
     );
     menus("lectures");
     expect(await getStudentHomeWithoutMath(ID)).toBe("/learn/lectures");
+  });
+
+  it("지문 과제가 켜져 있으면 영어 홈으로 — 듣기 · 지문 과제를 한눈에 보는 화면(원장님 2026-12-24 «홈을 만들어»)", async () => {
+    hide();
+    menus("lectures", "english-listening");
+    vi.stubEnv("ENGLISH_READING_TASK", "on");
+    expect(await getStudentHomeWithoutMath(ID)).toBe("/learn/english");
+    // 영어가 닫힌 학생은 스위치와 상관없이 강의로
+    menus("lectures");
+    expect(await getStudentHomeWithoutMath(ID)).toBe("/learn/lectures");
+    // 글자 그대로 on 이 아니면 꺼진 것이다 — 듣기 화면이 첫 화면
+    menus("english-listening");
+    vi.stubEnv("ENGLISH_READING_TASK", "ON");
+    expect(await getStudentHomeWithoutMath(ID)).toBe(
+      "/learn/english-listening",
+    );
   });
 
   it("🔴 갈 곳이 없거나 · 값이 true 가 아니거나 · 못 읽으면 수학 그대로 — 빈 화면이나 되돌이를 만들지 않는다", async () => {

@@ -4,7 +4,12 @@ import { cache } from "react";
 import { uuidSchema } from "@/contracts/common.contract";
 import type { StudentOptionalMenu } from "@/contracts/studentLearningMenus.contract";
 import { db } from "@/lib/db";
+import {
+  ENGLISH_STUDENT_HOME,
+  ENGLISH_STUDENT_LISTENING,
+} from "@/lib/englishStudentHome";
 import type { AppSettingTable } from "@/lib/journeyThemeStore";
+import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 
 import { getStudentLearningMenus } from "./studentLearningMenusStore";
 
@@ -29,11 +34,16 @@ export async function readStudentMathHidden(
   return row?.value === true;
 }
 
-/** 수학을 숨긴 학생의 첫 화면 — 갈 곳이 열려 있을 때만. 없으면 `null`(수학을 그대로 보여 준다). */
+/**
+ * 수학을 숨긴 학생의 첫 화면 — 갈 곳이 열려 있을 때만. 없으면 `null`(수학을 그대로 보여 준다).
+ * 영어는 지문 과제가 켜져 있으면(`englishHome`) 듣기 · 지문 과제를 함께 보는 영어 홈이고, 아니면 영어 듣기다.
+ */
 export function studentHomeWithoutMath(
   enabled: readonly StudentOptionalMenu[],
+  englishHome = false,
 ): string | null {
-  if (enabled.includes("english-listening")) return "/learn/english-listening";
+  if (enabled.includes("english-listening"))
+    return englishHome ? ENGLISH_STUDENT_HOME : ENGLISH_STUDENT_LISTENING;
   if (enabled.includes("lectures")) return "/learn/lectures";
   return null;
 }
@@ -45,6 +55,7 @@ export const getStudentHomeWithoutMath = cache(
       if (!(await readStudentMathHidden(studentId))) return null;
       return studentHomeWithoutMath(
         (await getStudentLearningMenus(studentId)).enabled,
+        readingTaskEnabled(),
       );
     } catch {
       return null;

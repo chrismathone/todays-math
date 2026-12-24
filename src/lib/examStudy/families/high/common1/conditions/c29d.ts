@@ -24,6 +24,7 @@ import {
   type Piece,
 } from "./check";
 import { SOLVE_QUAD } from "./c28a";
+import { and as kAnd, not as kNot, setT, type KSet } from "./c31kit";
 import { axisOf, endFacts } from "./c29a";
 import {
   H_AXIS,
@@ -38,6 +39,7 @@ import {
   vtxK,
 } from "./c29kit";
 import {
+  after,
   ft,
   linK,
   outsideT,
@@ -45,7 +47,6 @@ import {
   pick,
   polyT,
   rangeT,
-  ranges,
   sgn,
 } from "./kit";
 
@@ -576,8 +577,8 @@ export const c29d: readonly HighSpec[] = [
         const what = lead < 0 ? "최댓값" : "최솟값";
         const ends = `$${name}(${lo})=${show(v(lo) + off, hasK)}$, $${name}(${hi})=${show(v(hi) + off, hasK)}$`;
         return h > lo && h < hi
-          ? `$${lo}\\le x\\le ${hi}$에서 $${name}(x)$의 그래프는 ${lead < 0 ? "위로" : "아래로"} 볼록하고 축 $x=${ft(h)}$가 범위 안에 있으므로, 양 끝에서의 값 ${ends}보다 꼭짓점에서의 값 $${name}(${ft(h)})=${show(v(h) + off, hasK)}$이 더 ${lead < 0 ? "크다" : "작다"}. 그러므로 ${what}은 $${show(v(h) + off, hasK)}$이다.`
-          : `$${lo}\\le x\\le ${hi}$에서 $${name}(x)$의 그래프는 ${lead < 0 ? "위로" : "아래로"} 볼록하고 축 $x=${ft(h)}$가 범위의 ${side(h > hi)}에 있다. 양 끝에서의 값이 ${ends}이므로 ${what}은 축에 가까운 끝에서의 값 $${show(v(x) + off, hasK)}$이다.`;
+          ? `$${lo}\\le x\\le ${hi}$에서 $${name}(x)$의 그래프는 ${lead < 0 ? "위로" : "아래로"} 볼록하고 축 $x=${ft(h)}$${after(h)} 범위 안에 있으므로, 양 끝에서의 값 ${ends}보다 꼭짓점에서의 값 $${name}(${ft(h)})=${show(v(h) + off, hasK)}$이 더 ${lead < 0 ? "크다" : "작다"}. 그러므로 ${what}은 $${show(v(h) + off, hasK)}$이다.`
+          : `$${lo}\\le x\\le ${hi}$에서 $${name}(x)$의 그래프는 ${lead < 0 ? "위로" : "아래로"} 볼록하고 축 $x=${ft(h)}$${after(h)} 범위의 ${side(h > hi)}에 있다. 양 끝에서의 값이 ${ends}이므로 ${what}은 축에 가까운 끝에서의 값 $${show(v(x) + off, hasK)}$이다.`;
       };
       const [Mt, mt] = [show(M, kInF), show(m, !kInF)];
       return {
@@ -661,12 +662,12 @@ export const c29d: readonly HighSpec[] = [
       }.`;
       const vtxCase =
         c > 0
-          ? `$0<k<${ft(kStar)}$이면 축 $x=${axisT}$가 범위 안에 있으므로 최솟값은 꼭짓점에서의 값 $${c}-\\dfrac{${h0 * h0}}{k}$이다. $${c}-\\dfrac{${h0 * h0}}{k}${r}0$의 양변에 양수 $k$를 곱하면 $${linK(c, -h0 * h0)}${r}0$, 곧 $k${ge}${ft(kV)}$이므로, $0<k<${ft(kStar)}$와 함께 보면 ${
+          ? `$0<k<${ft(kStar)}$이면 축 $x=${axisT}$${after(h0)} 범위 안에 있으므로 최솟값은 꼭짓점에서의 값 $${c}-\\dfrac{${h0 * h0}}{k}$이다. $${c}-\\dfrac{${h0 * h0}}{k}${r}0$의 양변에 양수 $k$를 곱하면 $${linK(c, -h0 * h0)}${r}0$, 곧 $k${ge}${ft(kV)}$이므로, $0<k<${ft(kStar)}$와 함께 보면 ${
               fromV
                 ? `$${ft(kV)}${strict ? "<" : "\\le "}k<${ft(kStar)}$이다`
                 : "이를 만족시키는 $k$는 없다"
             }.`
-          : `$0<k<${ft(kStar)}$이면 축 $x=${axisT}$가 범위 안에 있으므로 최솟값은 꼭짓점에서의 값 $${c}-\\dfrac{${h0 * h0}}{k}$인데, 이 값은 음수이므로 성립하지 않는다.`;
+          : `$0<k<${ft(kStar)}$이면 축 $x=${axisT}$${after(h0)} 범위 안에 있으므로 최솟값은 꼭짓점에서의 값 $${c}-\\dfrac{${h0 * h0}}{k}$인데, 이 값은 음수이므로 성립하지 않는다.`;
       const set = `k${strict ? ">" : "\\ge "}${ft(v)}`;
       return {
         branch: fromV
@@ -710,30 +711,32 @@ export const c29d: readonly HighSpec[] = [
     format: "서술형",
     difficulty: "심화중",
     title:
-      "k에 따라 움직이는 닫힌 범위에서 항상 성립하는 이차부등식의 k의 범위",
+      "k에 따라 움직이는 두 범위 가운데 한 범위에서는 항상 성립하고 다른 범위에서는 성립하지 않는 x가 있는 이차부등식의 k의 범위",
     ability: "reasoning",
-    plan: "이차부등식의 해를 먼저 구하고, 움직이는 범위가 끊어지지 않은 한 구간이므로 해의 두 조각 가운데 한쪽에 통째로 들어가야 함을 써서 두 경우의 조건을 세운다.",
-    why: "부등식의 해를 구하는 일, 범위가 해의 어느 조각에 들어가는지로 경우를 나누는 일, 경우마다 범위의 어느 끝으로 조건을 세우는지를 판단한다.",
+    plan: "이차부등식의 해를 먼저 구하고, 앞의 범위는 해의 두 조각 가운데 한쪽에 통째로 들어가야 함을, 뒤의 범위는 그렇게 되지 않아야 함을 써서 두 조건을 세운 뒤 공통부분을 구한다.",
+    why: "부등식의 해를 구하는 일, 범위가 해의 어느 조각에 들어가는지로 경우를 나누는 일, «성립하지 않는 x가 있다»를 «항상 성립한다»의 부정으로 읽고 등호를 뒤집는 일, 두 조건의 공통부분을 구하는 일을 판단한다.",
     concepts: [1],
     pre: [SOLVE_QUAD],
     prompt: [
-      "$k$에 따라 움직이는 범위 $@\\le x\\le @$에 속하는 모든 실수 $x$에 대하여 이차부등식 $@>0$이 성립하도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
-      "$k$에 따라 움직이는 범위 $@\\le x\\le @$에 속하는 모든 실수 $x$에 대하여 이차부등식 $@\\ge 0$이 성립하도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
-      "$k$에 따라 움직이는 범위 $@\\le x\\le @$에 속하는 모든 실수 $x$에 대하여 이차부등식 $@<0$이 성립하도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
-      "$k$에 따라 움직이는 범위 $@\\le x\\le @$에 속하는 모든 실수 $x$에 대하여 이차부등식 $@\\le 0$이 성립하도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
+      "$k$에 따라 움직이는 두 범위 $@\\le x\\le @$, $@\\le x\\le @$에 대하여, 앞의 범위에 속하는 모든 실수 $x$에서 이차부등식 $@>0$이 성립하고, 뒤의 범위에는 이 부등식이 성립하지 않는 $x$가 있도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
+      "$k$에 따라 움직이는 두 범위 $@\\le x\\le @$, $@\\le x\\le @$에 대하여, 앞의 범위에 속하는 모든 실수 $x$에서 이차부등식 $@\\ge 0$이 성립하고, 뒤의 범위에는 이 부등식이 성립하지 않는 $x$가 있도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
+      "$k$에 따라 움직이는 두 범위 $@\\le x\\le @$, $@\\le x\\le @$에 대하여, 앞의 범위에 속하는 모든 실수 $x$에서 이차부등식 $@<0$이 성립하고, 뒤의 범위에는 이 부등식이 성립하지 않는 $x$가 있도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
+      "$k$에 따라 움직이는 두 범위 $@\\le x\\le @$, $@\\le x\\le @$에 대하여, 앞의 범위에 속하는 모든 실수 $x$에서 이차부등식 $@\\le 0$이 성립하고, 뒤의 범위에는 이 부등식이 성립하지 않는 $x$가 있도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
     ],
     args: [
-      [0, 1, [-1, 3], -1, 3],
-      [1, 1, [2, 5], 1, 1],
-      [2, -1, [-3, 2], 2, 1],
-      [3, -2, [1, 4], -1, 4],
-      [0, 2, [-4, 1], 3, -1],
+      [0, 1, [-1, 3], -1, 3, 1, 4],
+      [1, 1, [2, 5], 1, 1, 2, 3],
+      [2, -1, [-3, 2], 2, 1, 4, 1],
+      [3, -2, [1, 4], -1, 4, 0, 6],
+      [0, 2, [-4, 1], 3, -1, 5, 1],
     ] as [
       form: number,
       a: number,
       roots: [number, number],
       u: number,
       w: number,
+      u2: number,
+      w2: number,
     ][],
     make(
       form: number,
@@ -741,6 +744,8 @@ export const c29d: readonly HighSpec[] = [
       [r1, r2]: [number, number],
       u: number,
       w: number,
+      u2: number,
+      w2: number,
     ) {
       const strict = form % 2 === 0;
       need(a > 0 === form < 2, "볼록한 방향과 부등호가 맞지 않습니다.");
@@ -756,12 +761,25 @@ export const c29d: readonly HighSpec[] = [
       const [loT, hiT] = [end(-u), end(w)];
       const rel = ([">", "\\ge ", "<", "\\le "] as const)[form];
       const [lt, gt] = strict ? ["<", ">"] : ["\\le ", "\\ge "];
+      // 앞의 범위가 해의 한쪽에 통째로 들어갈 조건과, 뒤의 범위가 그렇지 않을 조건
       const [L, U] = [r1 - w, r2 + u];
-      need(L < U, "두 경우가 겹칩니다.");
-      const ans = ranges([
-        [null, [L, !strict]],
-        [[U, !strict], null],
-      ]);
+      const [L2, U2] = [r1 - w2, r2 + u2];
+      need(L < U && L2 < U2, "두 경우가 겹칩니다.");
+      need(-u2 < w2, "뒤의 범위가 한 점입니다.");
+      const fit = (l: number, h: number): KSet => [
+        [-Infinity, false, l, !strict],
+        [h, !strict, Infinity, false],
+      ];
+      const A = fit(L, U);
+      const B = kNot(fit(L2, U2));
+      const S = kAnd(A, B);
+      need(S.length > 0, "k가 없습니다.");
+      need(
+        kAnd(A, kNot(B)).length > 0 && kAnd(B, kNot(A)).length > 0,
+        "한 조건만으로 답이 정해집니다.",
+      );
+      const ans = setT(S);
+      const [lo2T, hi2T] = [end(-u2), end(w2)];
       const sol = outsideT(r1, r2, !strict);
       if (!Number.isInteger(r1) || !Number.isInteger(r2))
         need(
@@ -777,61 +795,82 @@ export const c29d: readonly HighSpec[] = [
           : a > 0
             ? `$${fT}${rel}0$의 좌변을 인수분해하면 $${twoX}${rel}0$이므로 해는 ${sol}이다.`
             : `$${fT}${rel}0$의 양변을 $${a}$로 나누면 부등호의 방향이 바뀌어 $${polyT([1, -(r1 + r2), r1 * r2], "x")}${gt}0$이고, 좌변을 인수분해하면 $${pairT(r1, r2)}${gt}0$이므로 해는 ${sol}이다.`;
-      const eqNote = (r: number) =>
-        strict
-          ? `$x=${ft(r)}$에서는 좌변이 $0$이므로 등호는 빠진다`
-          : `$x=${ft(r)}$에서는 좌변이 $0$이어서 성립하므로 등호가 들어간다`;
+      const [oLe, oGe] = strict ? ["\\le ", "\\ge "] : ["<", ">"];
+      const ext = a > 0 ? "최솟값" : "최댓값";
+      /** 수(분수는 분자)로 끝나는 식 뒤의 «로/으로» — 받침이 ㄹ 이 아닌 영 · 삼 · 육 뒤에만 «으로» */
+      const ro = (v: number) => {
+        const abs = Math.abs(v);
+        let num = abs;
+        if (!Number.isInteger(abs))
+          for (let d = 2; d <= 1000; d++)
+            if (Math.abs(abs * d - Math.round(abs * d)) < 1e-9) {
+              num = Math.round(abs * d);
+              break;
+            }
+        return "036".includes(String(num).at(-1)!) ? "으로" : "로";
+      };
+      const flipB = strict
+        ? `$${rangeT([L2, true], [U2, true])}$`
+        : `$${rangeT([L2, false], [U2, false])}$`;
+      const wrongB = strict
+        ? `$${rangeT([L2, false], [U2, false])}$`
+        : `$${rangeT([L2, true], [U2, true])}$`;
       return {
-        branch: a > 0 ? "아래로 볼록" : "위로 볼록",
+        branch: S.length === 2 ? "두 조각이 남음" : "한 조각만 남음",
         form,
-        slots: [loT, hiT, fT],
+        slots: [loT, hiT, lo2T, hi2T, fT],
         answer: ans,
         steps: [
           [
             solveT,
             "좌변을 인수분해하였으나 해를 바르게 쓰지 못했다.",
-            `이차함수 $y=${fT}$의 그래프가 $x$축과 만나는 점을 구하고, 그래프가 ${a > 0 ? "위쪽" : "아래쪽"}에 있는 $x$의 범위를 읽어도 된다.`,
+            `해를 구하지 않고 움직이는 범위에서 좌변의 ${a > 0 ? "최솟값" : "최댓값"}을 축의 위치로 나누어 구해 조건을 세워도, 뒤의 기준에서 같은 $k$의 범위를 얻으면 만점이다.`,
             a > 0
               ? `해를 두 근 사이로 잡아 $${rangeT([r1, !strict], [r2, !strict], "x")}$로 보았다.`
               : `음수로 나누면서 부등호의 방향을 바꾸지 않아 해를 $${rangeT([r1, !strict], [r2, !strict], "x")}$로 보았다.`,
           ],
-          `$${loT}\\le x\\le ${hiT}$는 끊어지지 않은 한 구간이므로, 이 범위의 모든 $x$가 해가 되려면 범위 전체가 $x${lt}${ft(r1)}$ 쪽에 있거나 $x${gt}${ft(r2)}$ 쪽에 있어야 한다.`,
+          `두 범위는 모두 끊어지지 않은 한 구간이므로, 한 범위의 모든 $x$가 해가 되는 것은 그 범위 전체가 $x${lt}${ft(r1)}$ 쪽에 있거나 $x${gt}${ft(r2)}$ 쪽에 있을 때뿐이다.`,
           [
-            `범위 전체가 $x${lt}${ft(r1)}$ 쪽에 있으려면 오른쪽 끝이 $${hiT}${lt}${ft(r1)}$이어야 하므로 $k${lt}${ft(L)}$이다. ${eqNote(r1)}.`,
-            "범위 전체가 한쪽에 있어야 함은 밝혔으나 범위의 오른쪽 끝으로 조건을 세우지 못했다.",
-            `수직선에 해와 범위를 함께 그려 오른쪽 끝의 자리를 읽어도 된다.`,
-            `범위의 왼쪽 끝으로 조건을 세워 $${loT}${lt}${ft(r1)}$로 놓았다.`,
+            `앞의 범위 $${loT}\\le x\\le ${hiT}$ 전체가 $x${lt}${ft(r1)}$ 쪽에 있으려면 $${hiT}${lt}${ft(r1)}$, 곧 $k${lt}${ft(L)}$이고, $x${gt}${ft(r2)}$ 쪽에 있으려면 $${loT}${gt}${ft(r2)}$, 곧 $k${gt}${ft(U)}$이다. 따라서 앞의 조건은 ${setT(A)}이다.`,
+            "앞의 범위가 해의 한쪽에 있어야 함은 밝혔으나 두 경우 가운데 한 경우만 바르게 세웠다.",
+            `수직선에 해와 앞의 범위를 함께 그려 읽거나, 좌변의 ${ext}으로 같은 범위를 얻어도 만점이다.`,
+            `$x${lt}${ft(r1)}$ 쪽의 조건을 범위의 왼쪽 끝으로 세워 $${loT}${lt}${ft(r1)}$${after(r1, "을를")} 조건으로 놓았다.`,
           ],
           [
-            `범위 전체가 $x${gt}${ft(r2)}$ 쪽에 있으려면 왼쪽 끝이 $${loT}${gt}${ft(r2)}$이어야 하므로 $k${gt}${ft(U)}$이다. ${eqNote(r2)}.`,
-            "범위의 왼쪽 끝으로 조건을 세워야 함은 밝혔으나 $k$에 대하여 풀지 못했다.",
-            `수직선에 해와 범위를 함께 그려 왼쪽 끝의 자리를 읽어도 된다.`,
-            `범위의 오른쪽 끝으로 조건을 세워 $${hiT}${gt}${ft(r2)}$로 놓았다.`,
+            `뒤의 범위 $${lo2T}\\le x\\le ${hi2T}$에 성립하지 않는 $x$가 있다는 것은, 이 범위의 모든 $x$에서 성립하지는 않는다는 것이다. 모든 $x$에서 성립하는 $k$는 같은 방법으로 $k${lt}${ft(L2)}$ 또는 $k${gt}${ft(U2)}$이므로, 뒤의 조건은 그 나머지 ${flipB}이다.`,
+            "«성립하지 않는 $x$가 있다»를 «모든 $x$에서 성립하지는 않는다»로 바꾸었으나 그 $k$의 범위를 바르게 구하지 못했다.",
+            `뒤의 범위가 두 근 사이 $${rangeT([r1, strict], [r2, strict], "x")}$와 겹칠 조건 $${lo2T}${oLe}${ft(r2)}$, $${hi2T}${oGe}${ft(r1)}$${after(r1, "을를")} 바로 세우거나, 좌변의 ${ext}으로 같은 범위를 얻어도 만점이다.`,
+            `나머지를 잡으면서 등호를 거꾸로 다루어 뒤의 조건을 ${wrongB}${ro(U2)} 놓았다.`,
           ],
-          `두 경우를 모으면 구하는 $k$의 값의 범위는 ${ans}이다.`,
+          [
+            `두 조건 ${setT(A)}${after(U) === "가" ? "와" : "과"} ${flipB}의 공통부분을 구하면, 구하는 $k$의 값의 범위는 ${ans}이다.`,
+            "두 조건을 세웠으나 공통부분을 바르게 구하지 못했다.",
+            "두 조건을 수직선에 함께 나타내어 겹치는 부분을 읽어도 된다.",
+            "두 조건의 공통부분이 아니라 합을 답으로 썼다.",
+          ],
         ],
       };
     },
-    check([loT, hiT, f], form) {
+    check([loT, hiT, lo2T, hi2T, f], form) {
       const rel = ([">", "\\ge", "<", "\\le"] as const)[form];
       const g = E(f);
       const off = (t: string) => qNum(val(put(E(t), "k", rat(Qn(0)))));
       const moved = put(g, "x", E("x+k"));
-      const ps = kOnSpan(
-        moved,
-        rel,
-        spanN(off(loT), true, off(hiT), true),
-        "all",
-        true,
-      );
-      need(ps.length === 2, "k의 범위가 두 조각이 아닙니다.");
+      const all = (lo: string, hi: string) =>
+        kOnSpan(moved, rel, spanN(off(lo), true, off(hi), true), "all", true);
+      const toSet = (ps: readonly Piece[]): KSet =>
+        ps.map((p) => [
+          p.lo === null ? -Infinity : qNum(p.lo),
+          p.loIn,
+          p.hi === null ? Infinity : qNum(p.hi),
+          p.hiIn,
+        ]);
+      const A = toSet(all(loT, hiT));
+      const S = kAnd(A, kNot(toSet(all(lo2T, hi2T))));
+      need(S.length > 0, "k가 없습니다.");
       const xs = [...zerosOf(g, "x").exact].sort((p, q) => p.cmp(q));
-      return res(
-        regionText(ps),
-        xs.map(rat),
-        [rat(ps[0].hi!)],
-        [rat(ps[1].lo!)],
-      );
+      const ends = (s: KSet) => s.flatMap(([l, , h]) => [l, h]).filter(Number.isFinite).map((v) => rat(Qn(v)));
+      return res(setT(S), xs.map(rat), ends(A), ends(kNot(toSet(all(lo2T, hi2T)))), ends(S));
     },
   }),
   spec({
@@ -850,11 +889,11 @@ export const c29d: readonly HighSpec[] = [
       "부등식 $@\\ge 0$을 만족시키는 $x$가 $@\\le x\\le @$인 범위에 적어도 하나 있도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
     ],
     args: [
-      [0, 1, 6, -1],
+      [0, 2, 8, -12],
       [1, -1, -6, -9],
-      [0, 2, 8, -4],
+      [0, -2, -16, -20],
       [1, -1, -8, -2],
-      [0, 1, 8, -1],
+      [0, -2, -8, -32],
     ] as [form: number, m: number, b: number, c: number][],
     make(form: number, m: number, b: number, c: number) {
       const strict = form === 0;
@@ -884,8 +923,13 @@ export const c29d: readonly HighSpec[] = [
           : `$k${r}${ft(kE)}$이다`;
       const endPart = cap([kS, true, 0, false], [kE, !strict, Infinity, false]);
       const endT = endPart
-        ? `$${ivT(endPart)}$이다`
-        : "$k$가 없다";
+        ? `$k${r}${ft(kE)}$이므로 이 경우는 $${ivT(endPart)}$이다`
+        : `$k${r}${ft(kE)}$인데 $${ft(kS)}\\le k<0$과 겹치지 않으므로 이 경우는 $k$가 없다`;
+      const vtxT = fromV
+        ? `$k${r}${ft(kV)}$이므로 이 경우는 $${rangeT([kV, !strict], [kS, false])}$이다`
+        : `$k${r}${ft(kV)}$인데 $k<${ft(kS)}$${after(kS) === "가" ? "와" : "과"} 겹치지 않으므로 이 경우는 $k$가 없다`;
+      const endFirst = `$f(${m})${r}0$인 $k${r}${ft(kE)}$를 먼저 넣고 나머지 $k$에서만 꼭짓점의 값을 따져도 만점이다.`;
+      const tAlt = `$x=0$은 해가 아니므로 양변을 $x^2$으로 나누고 $\\dfrac{1}{x}=t$로 놓아 $${polyT([c, b, 0], "t")}+k${r}0$인 $t$가 $t${m > 0 ? "\\ge " : "\\le "}${ft(1 / m)}$에 있을 조건으로 풀어도 만점이다.`;
       return {
         branch: fromV
           ? "꼭짓점의 경우가 답을 정함"
@@ -898,20 +942,20 @@ export const c29d: readonly HighSpec[] = [
         steps: [
           `$f(x)=${fT}$라 하면, 범위에 $f(x)${r}0$인 $x$가 있으려면 범위에서 $f(x)$의 최댓값이 ${strict ? "양수" : "$0$ 이상"}이면 된다.`,
           [
-            `$k=0$이면 $f(x)=${b}x${c}$의 최댓값이 $f(${m})=${b * m + c}$이므로 ${zeroOk ? "조건을 만족시킨다" : "조건을 만족시키지 않는다"}. $k>0$이면 아래로 볼록하여 최댓값은 양 끝 가운데 한 곳의 값이고, $f(0)=${c}$은 음수이므로 $f(${m})=${fm}${r}0$이어야 하며 ${pos}.`,
+            `$k=0$이면 $f(x)=${b}x${c}$의 최댓값이 $f(${m})=${b * m + c}$이므로 ${zeroOk ? "조건을 만족시킨다" : "조건을 만족시키지 않는다"}. $k>0$이면 아래로 볼록하여 최댓값은 양 끝 가운데 한 곳의 값이고, $f(0)=${c}$${after(c, "은는")} 음수이므로 $f(${m})=${fm}${r}0$이어야 하며 ${pos}.`,
             "$k=0$과 $k>0$을 나누었으나 최댓값이 생기는 끝을 밝히지 못했다.",
-            "$k>0$일 때 양 끝에서의 값을 모두 구해 견주어도 된다.",
+            `${
+              zeroOk
+                ? `$f(${m})${r}0$에서 $k${r}${ft(kE)}$를 먼저 얻고 여기에 $k\\ge 0$이 들어감을 밝혔으면 나누지 않아도 만점이다.`
+                : `$f(${m})${r}0$에서 $k${r}${ft(kE)}$를 먼저 얻고 남은 $k$에서 $k=0$과 $k>0$을 다루었으면 만점이다.`
+            } ${tAlt}`,
             "$k>0$일 때 아래로 볼록한 그래프의 최댓값을 꼭짓점에서의 값으로 보았다.",
           ],
-          `$k<0$이면 그래프가 위로 볼록하고 축은 직선 $x=${axisT}$이다. 이 축은 $k<0$일 때 언제나 $x=0$보다 ${m > 0 ? "오른쪽" : "왼쪽"}에 있고, $${axisT}${m > 0 ? "<" : ">"}${m}$의 양변에 음수 $k$를 곱하면 $k<${ft(kS)}$를 얻는다.`,
+          `$k<0$이면 그래프가 위로 볼록하고 축은 직선 $x=${axisT}$이다. 이 축은 $k<0$일 때 언제나 $x=0$보다 ${m > 0 ? "오른쪽" : "왼쪽"}에 있고, $${axisT}${m > 0 ? "<" : ">"}${m}$의 양변에 음수 $k$를 곱하면 $k<${ft(kS)}$이다.`,
           [
-            `$k<${ft(kS)}$이면 축이 범위 안에 있어 최댓값은 $${vT}$이고, 양변에 음수 $k$를 곱하면 $${linK(c, -h0 * h0)}${flip}0$, 음수 $${c}$로 나누면 $k${r}${ft(kV)}$이므로 이 경우는 ${
-              fromV
-                ? `$${rangeT([kV, !strict], [kS, false])}$이다`
-                : "$k$가 없다"
-            }. $${ft(kS)}\\le k<0$이면 최댓값은 $f(${m})=${fm}$이고 $k${r}${ft(kE)}$이므로 이 경우는 ${endT}.`,
+            `$k<${ft(kS)}$이면 축이 범위 안에 있어 최댓값은 $${vT}$이고, $${vT}${r}0$의 양변에 음수 $k$를 곱하면 $${linK(c, -h0 * h0)}${flip}0$, 곧 ${vtxT}. $${ft(kS)}\\le k<0$이면 최댓값은 $f(${m})=${fm}$이고 $${fm}${r}0$에서 ${endT}.`,
             "축이 범위 안에 있는 경우와 밖에 있는 경우 가운데 한 경우만 바르게 다루었다.",
-            `$\\dfrac{${linK(c, -h0 * h0)}}{k}${r}0$으로 고쳐 분모 $k$가 음수이므로 분자가 ${strict ? "음수" : "$0$ 이하"}라고 보아도 된다.`,
+            `${endFirst} $\\dfrac{1}{x}=t$로 놓는 풀이도 만점이다.`,
             fromV
               ? `음수 $k$를 곱하면서 부등호의 방향을 바꾸지 않아 $k${strict ? "<" : "\\le "}${ft(kV)}$로 놓았다.`
               : "축이 범위 밖에 있을 때도 최댓값을 꼭짓점에서의 값으로 보았다.",
