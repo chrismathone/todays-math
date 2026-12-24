@@ -36,6 +36,7 @@ import {
   real,
   rootsKey,
   rootsOf,
+  slips,
   wq,
   type C,
 } from "./xhkit";
@@ -155,7 +156,7 @@ const sumDifference = spec({
   concepts: [1, 2],
   pre: [PRE.sumProduct, PRE.symmetric],
   prompt:
-    "두 근의 합이 $@$이고 두 근의 차가 $@$인 이차방정식이 $x^2+ax+b=0$일 때, 상수 $b$의 값을 구하시오.",
+    "두 근의 합이 $@$이고 두 근의 차가 $@$인 이차방정식이 $x^2+ax+b=0$일 때, 두 상수 $a$, $b$에 대하여 $b$의 값을 구하시오.",
   args: [],
   more: {
     domain:
@@ -238,38 +239,25 @@ const scaledRoots = spec({
       (b % a === 0 && c % a === 0 && "합과 곱이 정수") ||
       (Math.abs(a * c) > 40 && "값이 큼"),
     same: (a, b, c) => [rootsKey(a, b, c)],
+    // 오류마다 끝까지 따라 한 방정식 x²+Ux+V의 (U, V). 합의 부호 → (b, ac), 합에 a를 곱하지 않음 → (b/a, ac),
+    // 곱에 a를 한 번만 → (b, c).
+    audit: (a, b, c) => {
+      const item = scaledItem(a, b, c);
+      const [e1, e2, e3] = (
+        item.steps.filter(
+          (l) => typeof l !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((l) => l[3]);
+      const code = (U: number, V: number) => [U, 1000 + V];
+      return slips(item, code(b, a * c), {
+        [e1]: code(-b, a * c),
+        [e2]: code(b / a, a * c),
+        [e3]: code(b, c),
+      });
+    },
     count: 4,
   },
-  make(a: number, b: number, c: number) {
-    const answer = `$${tri(1, b, a * c)}=0$`;
-    return {
-      branch: c > 0 ? "두 근의 곱이 양수" : "두 근의 곱이 음수",
-      slots: [tri(a, b, c), a, a],
-      answer,
-      steps: [
-        [
-          vieta(a, b, c),
-          "처음 두 근의 합과 곱 가운데 하나만 바르게 구했다.",
-          "근의 공식으로 두 근을 직접 구해도 된다.",
-          "두 근의 합의 부호를 바꾸지 않았다.",
-        ],
-        [
-          `새 두 근의 합은 $${a}\\alpha+${a}\\beta=${a}(\\alpha+\\beta)=${-b}$이다.`,
-          "새 두 근의 합을 처음 두 근의 합으로 나타냈으나 값을 잘못 계산했다.",
-          `구한 두 근에 각각 $${a}$를 곱하여 더해도 된다.`,
-          `새 두 근의 합에 $${a}$를 곱하지 않았다.`,
-        ],
-        [
-          `새 두 근의 곱은 $${a}\\alpha\\times ${a}\\beta=${a * a}\\alpha\\beta=${a * c}$이다.`,
-          "새 두 근의 곱을 처음 두 근의 곱으로 나타냈으나 값을 잘못 계산했다.",
-          `구한 두 근에 각각 $${a}$를 곱하여 곱해도 된다.`,
-          `새 두 근의 곱에 $${a}$를 한 번만 곱했다.`,
-        ],
-        `따라서 구하는 이차방정식은 ${answer}이다.`,
-        `확인하면 처음 방정식에 $x=\\dfrac{t}{${a}}$를 넣고 양변에 $${a}$를 곱하여 정리한 식 $${tri(1, b, a * c, "t")}=0$과 같다.`,
-      ],
-    };
-  },
+  make: (a: number, b: number, c: number) => scaledItem(a, b, c),
   check([s, k1, k2]) {
     const f = E(s);
     const [z, w] = quadRoots(f);
@@ -278,6 +266,38 @@ const scaledRoots = spec({
     return res(equation(g), both(f), [u], [v]);
   },
 });
+function scaledItem(a: number, b: number, c: number): HighCase {
+  const answer = `$${tri(1, b, a * c)}=0$`;
+  // 검토(HC10210 전반 2): x=t/a를 넣는 풀이도 기준마다 이어지게 허용한다.
+  const put = `처음 방정식에 $x=\\dfrac{t}{${a}}$를 넣고 양변에 $${a}$를 곱하여`;
+  return {
+    branch: c > 0 ? "두 근의 곱이 양수" : "두 근의 곱이 음수",
+    slots: [tri(a, b, c), a, a],
+    answer,
+    steps: [
+      [
+        vieta(a, b, c),
+        "처음 두 근의 합과 곱 가운데 하나만 바르게 구했다.",
+        `근의 공식으로 두 근을 직접 구하거나, 새 근을 $t$라 하면 $x=\\dfrac{t}{${a}}$가 처음 방정식의 근임을 써도 된다.`,
+        "두 근의 합의 부호를 바꾸지 않았다.",
+      ],
+      [
+        `새 두 근의 합은 $${a}\\alpha+${a}\\beta=${a}(\\alpha+\\beta)=${-b}$이다.`,
+        "새 두 근의 합을 처음 두 근의 합으로 나타냈으나 값을 잘못 계산했다.",
+        `구한 두 근에 각각 $${a}$를 곱하여 더하거나, ${put} 정리한 식의 일차항의 계수로 구해도 된다.`,
+        `새 두 근의 합에 $${a}$를 곱하지 않았다.`,
+      ],
+      [
+        `새 두 근의 곱은 $${a}\\alpha\\times ${a}\\beta=${a * a}\\alpha\\beta=${a * c}$이다.`,
+        "새 두 근의 곱을 처음 두 근의 곱으로 나타냈으나 값을 잘못 계산했다.",
+        `구한 두 근에 각각 $${a}$를 곱하여 곱하거나, ${put} 정리한 식의 상수항으로 구해도 된다.`,
+        `새 두 근의 곱에 $${a}$를 한 번만 곱했다.`,
+      ],
+      `따라서 구하는 이차방정식은 ${answer}이다.`,
+      `확인하면 처음 방정식에 $x=\\dfrac{t}{${a}}$를 넣고 양변에 $${a}$를 곱하여 정리한 식 $${tri(1, b, a * c, "t")}=0$과 같다.`,
+    ],
+  };
+}
 
 /* ── 응용 · 객관식: 두 근의 합과 한 함숫값으로 구하는 두 근의 곱 ─────────── */
 
@@ -504,63 +524,83 @@ const ratioDifference = spec({
     test: (m, l, t) => (m * l * t * t > 80 || (m + l) * t > 30) && "값이 큼",
     // t를 바꾸면 두 근을 같은 배로 늘인 것이어서 비마다 한 문항이다.
     same: (m, l) => [`ratio-diff:${m}:${l}`, rootsKey(1, -(m + l), m * l)],
+    // 답은 두 방정식 x²+Bx+C의 묶음. 오류마다 끝까지 따라 한 묶음이 정답과 다른지 본다.
+    audit: (m, l, t) => {
+      const item = ratioItem(m, l, t);
+      const [e1, e2, e3] = (
+        item.steps.filter(
+          (x) => typeof x !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((x) => x[3]);
+      const code = (B: number, C: number) => B * 10000 + C;
+      const [s, p] = [(m + l) * t, m * l * t * t];
+      return slips(item, [code(-s, p), code(s, p)], {
+        [e1]: [code(-s, p)],
+        [e2]: [code(-p, s), code(s, p)],
+        [e3]: [code(-s, p), code(s, -p)],
+      });
+    },
     count: 4,
   },
-  make(m: number, l: number, t: number) {
-    const d = (l - m) * t;
-    const [up, down] = [eqOf(m * t, l * t), eqOf(-m * t, -l * t)];
-    return {
-      branch:
-        l - m === 1 ? "비의 두 수의 차가 1" : "비의 두 수의 차가 1보다 큼",
-      slots: [m, l, d],
-      answer: `${up} 또는 ${down}`,
-      steps: [
-        `두 근의 비가 $${m}:${l}$이므로 두 근을 $${head(m)}t$, $${l}t$로 놓을 수 있다. (단, $t\\ne 0$)`,
-        [
-          `두 근의 차가 $${d}$이므로 $|${l}t-${head(m)}t|=${d}$, 곧 $${head(l - m)}|t|=${d}$에서 $t=${t}$ 또는 $t=${-t}$이다.`,
-          "두 근의 차로 식을 세웠으나 $t$의 값을 하나만 구했다.",
-          "큰 근에서 작은 근을 뺀 값이 차이므로, $t$가 양수인 경우와 음수인 경우로 나누어 풀어도 된다.",
-          "$t$가 음수일 수 있음을 생각하지 않았다.",
-        ],
-        [
-          `$t=${t}$이면 두 근은 $${m * t}$, $${l * t}$이고, 합이 $${(m + l) * t}$, 곱이 $${m * l * t * t}$이므로 ${up}이다.`,
-          "한 경우의 두 근은 바르게 구했으나 이차방정식을 세우지 못했다.",
-          `두 근이 양수인 경우를 $(x-${m * t})(x-${l * t})=0$으로 놓고 전개해도 된다.`,
-          "두 근의 합의 부호를 바꾸지 않고 일차항의 계수로 썼다.",
-        ],
-        [
-          `$t=${-t}$이면 두 근은 $${-m * t}$, $${-l * t}$이고, 합이 $${-(m + l) * t}$, 곱이 $${m * l * t * t}$이므로 ${down}이다.`,
-          "다른 경우의 두 근은 바르게 구했으나 이차방정식을 세우지 못했다.",
-          `두 근이 음수인 경우를 $(x+${m * t})(x+${l * t})=0$으로 놓고 전개해도 된다.`,
-          "두 근이 음수일 때 두 근의 곱의 부호를 음수로 썼다.",
-        ],
-        `따라서 구하는 이차방정식은 ${up} 또는 ${down}이다.`,
-      ],
-    };
-  },
+  make: (m: number, l: number, t: number) => ratioItem(m, l, t),
   check([m0, l0, d0]) {
-    const [m, l, d] = [
-      int(E(String(m0))),
-      int(E(String(l0))),
-      int(E(String(d0))),
-    ];
-    need(l !== m, "비가 같음");
-    const t = d / (l - m);
-    need(t > 0, "차가 양수가 아님");
-    // 두 근 mt, lt의 차가 d인 t는 ±d/(l-m)이다.
-    const [up, down] = [t, -t].map((v) =>
-      through(times(n(m), E(`${v}`)), times(n(l), E(`${v}`))),
-    );
-    const [u1, v1] = sumProduct(up);
-    const [u2, v2] = sumProduct(down);
-    return res(
-      `${equation(up)} 또는 ${equation(down)}`,
-      [eq("t", t)],
-      [u1, v1],
-      [u2, v2],
-    );
+    return ratioCheck(m0, l0, d0);
   },
 });
+function ratioItem(m: number, l: number, t: number): HighCase {
+  const d = (l - m) * t;
+  const [up, down] = [eqOf(m * t, l * t), eqOf(-m * t, -l * t)];
+  return {
+    branch: l - m === 1 ? "비의 두 수의 차가 1" : "비의 두 수의 차가 1보다 큼",
+    slots: [m, l, d],
+    answer: `${up} 또는 ${down}`,
+    steps: [
+      `두 근의 비가 $${m}:${l}$이므로 두 근을 $${head(m)}t$, $${l}t$로 놓을 수 있다. (단, $t\\ne 0$)`,
+      [
+        `두 근의 차가 $${d}$이므로 $|${l}t-${head(m)}t|=${d}$, 곧 $${head(l - m)}|t|=${d}$에서 $t=${t}$ 또는 $t=${-t}$이다.`,
+        "두 근의 차로 식을 세웠으나 $t$의 값을 하나만 구했다.",
+        "큰 근에서 작은 근을 뺀 값이 차이므로, $t$가 양수인 경우와 음수인 경우로 나누어 풀어도 된다.",
+        "$t$가 음수일 수 있음을 생각하지 않았다.",
+      ],
+      [
+        `$t=${t}$이면 두 근은 $${m * t}$, $${l * t}$이고, 합이 $${(m + l) * t}$, 곱이 $${m * l * t * t}$이므로 ${up}이다.`,
+        "한 경우의 두 근은 바르게 구했으나 이차방정식을 세우지 못했다.",
+        `두 근이 양수인 경우를 $(x-${m * t})(x-${l * t})=0$으로 놓고 전개해도 된다.`,
+        // 검토(HC10210 후반 2): «합의 부호»는 두 경우에 함께 쓰면 두 방정식이 자리만 바뀌어 답이 그대로다.
+        "두 근의 합과 곱의 자리를 바꾸어 썼다.",
+      ],
+      [
+        `$t=${-t}$이면 두 근은 $${-m * t}$, $${-l * t}$이고, 합이 $${-(m + l) * t}$, 곱이 $${m * l * t * t}$이므로 ${down}이다.`,
+        "다른 경우의 두 근은 바르게 구했으나 이차방정식을 세우지 못했다.",
+        `두 근이 음수인 경우를 $(x+${m * t})(x+${l * t})=0$으로 놓고 전개해도 된다.`,
+        "두 근이 음수일 때 두 근의 곱의 부호를 음수로 썼다.",
+      ],
+      `따라서 구하는 이차방정식은 ${up} 또는 ${down}이다.`,
+    ],
+  };
+}
+function ratioCheck(m0: unknown, l0: unknown, d0: unknown) {
+  const [m, l, d] = [
+    int(E(String(m0))),
+    int(E(String(l0))),
+    int(E(String(d0))),
+  ];
+  need(l !== m, "비가 같음");
+  const t = d / (l - m);
+  need(t > 0, "차가 양수가 아님");
+  // 두 근 mt, lt의 차가 d인 t는 ±d/(l-m)이다.
+  const [up, down] = [t, -t].map((v) =>
+    through(times(n(m), E(`${v}`)), times(n(l), E(`${v}`))),
+  );
+  const [u1, v1] = sumProduct(up);
+  const [u2, v2] = sumProduct(down);
+  return res(
+    `${equation(up)} 또는 ${equation(down)}`,
+    [eq("t", t)],
+    [u1, v1],
+    [u2, v2],
+  );
+}
 function gcdOf(x: number, y: number): number {
   return y ? gcdOf(y, x % y) : Math.abs(x);
 }
@@ -713,67 +753,100 @@ const integerRoots = spec({
       );
     },
     same: (m, nn) => [`int-roots:${m}:${nn}`],
+    // 오류마다 끝까지 따라 한 k의 값들. 곱이 P인 두 정수 x, y마다 k=x+y+(더한 수).
+    audit: (m, nn) => {
+      const item = intItem(m, nn);
+      const [e1, e2, e3] = (
+        item.steps.filter(
+          (x) => typeof x !== "string",
+        ) as readonly (readonly string[])[]
+      ).map((x) => x[3]);
+      const ksOf = (P: number, add: number, pos = false) => [
+        ...new Set(
+          span(-Math.abs(P), Math.abs(P))
+            .filter(
+              (x) =>
+                x !== 0 &&
+                P % x === 0 &&
+                (!pos || x > 0) &&
+                (!pos || P / x > 0),
+            )
+            .map((x) => x + P / x + add),
+        ),
+      ];
+      const N = nn + m * m;
+      return slips(item, ksOf(N, 2 * m), {
+        [e1]: ksOf(nn, 2 * m),
+        [e2]: ksOf(N, 2 * m, true),
+        [e3]: ksOf(N, 0),
+      });
+    },
     count: 4,
   },
-  make(m: number, nn: number) {
-    const N = nn + m * m;
-    const pairs = divisorPairs(N);
-    const ks = pairs
-      .flatMap(([d, e]) => [d + e + 2 * m, -(d + e) + 2 * m])
-      .sort((x, y) => x - y);
-    const lead = m === 1 ? "" : `${m}`;
-    const all = pairs
-      .flatMap(([d, e]) => [`$${d}$, $${e}$`, `$${-d}$, $${-e}$`])
-      .join(" 또는 ");
-    const answer = `$k=${ks.join("$ 또는 $k=")}$`;
-    return {
-      branch: ks.length === 2 ? "k의 값이 둘" : "k의 값이 넷",
-      slots: [`${lead}k${sgn(nn)}`],
-      answer,
-      steps: [
-        `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k$, $\\alpha\\beta=${lead}k${sgn(nn)}$이다.`,
-        [
-          `두 식에서 $k$를 없애면 $\\alpha\\beta-${lead}(\\alpha+\\beta)=${nn}$이고, 양변에 $${m * m}$을 더하면 $(\\alpha-${m})(\\beta-${m})=${N}$이다.`,
-          "$k$를 없앤 식은 세웠으나 곱의 꼴로 바꾸지 못했다.",
-          `$\\alpha$를 $\\beta$의 식으로 나타내어 $\\beta-${m}$의 값이 $${N}$의 약수여야 함을 써도 된다.`,
-          "양변에 더할 수를 잘못 정했다.",
-        ],
-        [
-          `$\\alpha-${m}$, $\\beta-${m}$은 곱이 $${N}$인 두 정수이므로 그 짝은 ${all}이다. (두 수의 순서만 바꾼 짝은 같은 $k$를 준다.)`,
-          "곱이 주어진 수인 두 정수의 짝을 양수끼리만 찾았다.",
-          `$${N}$의 약수를 하나씩 $\\beta-${m}$에 넣어 짝을 찾아도 된다.`,
-          "음수끼리의 짝을 빠뜨렸다.",
-        ],
-        [
-          `$k=\\alpha+\\beta=(\\alpha-${m})+(\\beta-${m})+${2 * m}$이므로 짝마다 $k$의 값은 ${ks.map((v) => `$${v}$`).join(", ")}이다.`,
-          "짝은 모두 찾았으나 $k$를 구할 때 틀린 값이 있다.",
-          "짝마다 두 근을 구한 뒤 두 근의 합으로 $k$를 구해도 된다.",
-          `짝의 두 수의 합을 그대로 $k$로 보아 $${2 * m}$을 더하지 않았다.`,
-        ],
-        `따라서 구하는 정수 $k$의 값은 ${answer}이다.`,
-      ],
-    };
-  },
+  make: (m: number, nn: number) => intItem(m, nn),
   check([s]) {
-    const c = E(String(s));
-    // 상수항 mk+n을 k에 넣어 보며 두 근이 정수인지 판별식으로 직접 가린다.
-    const ks = span(-60, 60).filter((k) => {
-      const t = int(put(c, "k", k));
-      const D = k * k - 4 * t;
-      return D >= 0 && isSquare(D) && (k + Math.sqrt(D)) % 2 === 0;
-    });
-    need(ks.length > 0, "정수 근이 되는 k가 없음");
-    const N =
-      int(put(c, "k", 0)) +
-      Math.pow(int(minus(put(c, "k", 1), put(c, "k", 0))), 2);
-    return res(
-      `$k=${ks.join("$ 또는 $k=")}$`,
-      [n(N)],
-      [n(N)],
-      ks.map((v) => n(v)),
-    );
+    return intCheck(s);
   },
 });
+function intItem(m: number, nn: number): HighCase {
+  const N = nn + m * m;
+  const pairs = divisorPairs(N);
+  // 검토(HC10210 후반 13): 풀이의 «짝마다 k의 값»은 앞에 적은 짝의 차례대로 쓴다. 답은 작은 수부터.
+  const byPair = pairs.flatMap(([d, e]) => [d + e + 2 * m, -(d + e) + 2 * m]);
+  const ks = [...byPair].sort((x, y) => x - y);
+  const lead = m === 1 ? "" : `${m}`;
+  const all = pairs
+    .flatMap(([d, e]) => [`$${d}$, $${e}$`, `$${-d}$, $${-e}$`])
+    .join(" 또는 ");
+  const answer = `$k=${ks.join("$ 또는 $k=")}$`;
+  return {
+    branch: ks.length === 2 ? "k의 값이 둘" : "k의 값이 넷",
+    slots: [`${lead}k${sgn(nn)}`],
+    answer,
+    steps: [
+      `두 근을 $\\alpha$, $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k$, $\\alpha\\beta=${lead}k${sgn(nn)}$이다.`,
+      [
+        `두 식에서 $k$를 없애면 $\\alpha\\beta-${lead}(\\alpha+\\beta)=${nn}$이고, 양변에 $${m * m}$을 더하면 $(\\alpha-${m})(\\beta-${m})=${N}$이다.`,
+        "$k$를 없앤 식은 세웠으나 곱의 꼴로 바꾸지 못했다.",
+        // 검토(HC10210 후반 12): 판별식이 제곱수여야 함을 쓰는 풀이도 허용한다.
+        `$\\alpha$를 $\\beta$의 식으로 나타내어 $\\beta-${m}$의 값이 $${N}$의 약수여야 함을 쓰거나, 판별식 $k^2-4(${lead}k${sgn(nn)})=(k-${2 * m})^2-${4 * N}$이 제곱수여야 함을 써도 된다.`,
+        `$k$를 없앤 식의 양변에 더하는 수를 빠뜨리고 $(\\alpha-${m})(\\beta-${m})$의 값을 $${nn}$ 그대로 두었다.`,
+      ],
+      [
+        `$\\alpha-${m}$, $\\beta-${m}$은 곱이 $${N}$인 두 정수이므로 그 짝은 ${all}이다. (두 수의 순서만 바꾼 짝은 같은 $k$를 준다.)`,
+        "곱이 주어진 수인 두 정수의 짝을 양수끼리만 찾았다.",
+        `$${N}$의 약수를 하나씩 $\\beta-${m}$에 넣어 짝을 찾거나, $(k-${2 * m})^2-${4 * N}=j^2$을 $(k-${2 * m}-j)(k-${2 * m}+j)=${4 * N}$으로 고쳐 곱이 $${4 * N}$인 두 정수의 짝을 찾아도 된다.`,
+        "음수끼리의 짝을 빠뜨렸다.",
+      ],
+      [
+        `$k=\\alpha+\\beta=(\\alpha-${m})+(\\beta-${m})+${2 * m}$이므로 짝마다 $k$의 값은 ${byPair.map((v) => `$${v}$`).join(", ")}이다.`,
+        "짝은 모두 찾았으나 $k$를 구할 때 틀린 값이 있다.",
+        "짝마다 두 근을 구한 뒤 두 근의 합으로 $k$를 구해도 된다.",
+        `짝의 두 수의 합을 그대로 $k$로 보아 $${2 * m}$을 더하지 않았다.`,
+      ],
+      `따라서 구하는 정수 $k$의 값은 ${answer}이다.`,
+    ],
+  };
+}
+function intCheck(s: unknown) {
+  const c = E(String(s));
+  // 상수항 mk+n을 k에 넣어 보며 두 근이 정수인지 판별식으로 직접 가린다.
+  const ks = span(-60, 60).filter((k) => {
+    const t = int(put(c, "k", k));
+    const D = k * k - 4 * t;
+    return D >= 0 && isSquare(D) && (k + Math.sqrt(D)) % 2 === 0;
+  });
+  need(ks.length > 0, "정수 근이 되는 k가 없음");
+  const N =
+    int(put(c, "k", 0)) +
+    Math.pow(int(minus(put(c, "k", 1), put(c, "k", 0))), 2);
+  return res(
+    `$k=${ks.join("$ 또는 $k=")}$`,
+    [n(N)],
+    [n(N)],
+    ks.map((v) => n(v)),
+  );
+}
 /** 곱이 N인 두 자연수의 짝(작은 수가 앞) */
 function divisorPairs(N: number): [number, number][] {
   return span(1, Math.floor(Math.sqrt(N)))
@@ -798,23 +871,26 @@ const squarePair = spec({
   args: [],
   more: {
     domain: "일차항의 계수의 부호를 바꾼 수 S는 1~20(S=2는 두 근이 같아 뺀다)",
-    when: "t²+t-S=0의 판별식 1+4S가 양수여서 t가 서로 다른 두 실수이고, t와 t²이 다르다(S≠0, 2).",
-    branch: "t가 유리수 / 무리수",
+    when: "t²+t-S=0의 판별식 1+4S가 양수이고 제곱수가 아니어서 t가 서로 다른 두 무리수이고, t와 t²이 다르다(S≠0, 2).",
+    branch: "일차항의 계수가 홀수 / 짝수",
     load: "답의 절댓값 61 이하",
     each: () =>
       spread(
         span(1, 20).map((S) => [S]),
         "constant-when-one-root-is-square-of-other",
       ),
+    // 검토(HC10210 후반 14): t가 정수이면 t²+t=S를 바로 인수분해해 세제곱을 더하면 끝나 차수를 낮추는 판단이
+    // 없어진다. t가 무리수인 것만 둔다.
     test: (S) =>
-      (S === 2 && "두 근이 같음") || (-3 * S - 1 === S && "발문의 수가 답"),
+      (S === 2 && "두 근이 같음") ||
+      (isSquare(1 + 4 * S) && "t가 정수") ||
+      (-3 * S - 1 === S && "발문의 수가 답"),
     same: (S) => [`square-pair:${S}`],
     count: 4,
   },
   make(S: number) {
-    const rational = isSquare(1 + 4 * S);
     return {
-      branch: rational ? "t가 유리수" : "t가 무리수",
+      branch: S % 2 ? "일차항의 계수가 홀수" : "일차항의 계수가 짝수",
       slots: [S],
       answer: `$${-3 * S - 1}$`,
       steps: [

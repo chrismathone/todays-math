@@ -16,7 +16,8 @@
  * - count-surd-roots-with-product: 실제 잘못으로 만든 오답이 «무리수가 아닌 경우를 빼지 않음» · «그 경우만 셈» ·
  *   «n이 자연수라는 조건을 쓰지 않음» 셋뿐이고, 곱이 음수이면 셋째가 첫째와 같아진다(보기 넷이 서지 않는다).
  */
-import { remark, seat, widen } from "../../more";
+import { remark, rewrong, seat, widen } from "../../more";
+import { sgn as sg } from "../../mp";
 import { basics } from "./c10a";
 import { advanced } from "./c10b";
 import { more, type HighCase, type HighExpansion } from "../../spec";
@@ -38,6 +39,7 @@ import {
   rootsKey,
   rootsOf,
   settle,
+  slips,
   type C,
 } from "./xhkit";
 import { x10Extra } from "./x10extra";
@@ -82,11 +84,38 @@ function eqMismatch(
 /* ── coefficients-from-given-pair ── */
 const PAIR = {
   sign: "일차항의 계수의 부호를 바꾸지 않고 두 근의 합을 $a$로 썼다.",
-  sq: "두 근의 곱을 구할 때 근호나 허수단위가 든 부분의 제곱의 부호를 잘못 썼다.",
   onlyB: "$b-a$ 대신 상수항 $b$만 답했다.",
   onlyA: "$b-a$ 대신 일차항의 계수 $a$만 답했다.",
   rev: "$b-a$ 대신 $a-b$를 구했다.",
-  half: "두 근의 합을 구할 때 유리수 부분을 한 번만 더했다.",
+};
+// 검토(HC10210 전반 9): 근이 무리수이면 «근호가 든 부분», 허수이면 «허수부분이 든 항» · «실수부분».
+const pairSq = (v: number) =>
+  v > 0
+    ? "두 근의 곱을 구할 때 근호가 든 부분의 제곱의 부호를 잘못 썼다."
+    : "두 근의 곱을 구할 때 허수부분이 든 항의 제곱의 부호를 잘못 썼다.";
+const pairHalf = (v: number) =>
+  `두 근의 합을 구할 때 ${v > 0 ? "유리수 부분" : "실수부분"}을 한 번만 더했다.`;
+/** equation-from-two-rational-roots: 보기는 바른 식의 두 계수를 맞바꾼 것이다(검토 HC10210 전반 1). */
+const SWAP = "일차항의 계수와 상수항의 자리를 바꾸었다.";
+/* ── roots-as-reciprocals-of-shifted ── */
+const RS = {
+  top: "새 두 근의 합의 분자를 $\\alpha+\\beta$로만 계산했다.",
+  once: (h: number) =>
+    h > 0
+      ? `새 두 근의 합의 분자에서 $${h}$만큼 한 번만 뺐다.`
+      : `새 두 근의 합의 분자에 $${-h}$만큼 한 번만 더했다.`,
+};
+/** 채점 줄(표시가 붙은 줄)의 오류 글, 차례대로 */
+const errs = (item: HighCase) =>
+  item.steps
+    .filter((l) => typeof l !== "string")
+    .map((l) => (l as readonly string[])[3]);
+/** n번째(0부터) 채점 줄의 steps 자리 */
+const markAt = (item: HighCase, n: number) => {
+  let seen = -1;
+  for (const [i, l] of item.steps.entries())
+    if (typeof l !== "string" && ++seen === n) return i;
+  throw Error(`채점 줄 ${n}이 없습니다.`);
 };
 /* ── roots-squared-coefficient-sum ── */
 const SQ = {
@@ -110,7 +139,9 @@ const FRAC = {
 const RECV = {
   times: "$P(@)$ 대신 $xP(x)$에 $x=@$를 넣은 값을 답했다.",
   noK: "몫의 일차식의 일차항의 계수를 $1$로 보아 이차항의 계수를 쓰지 않았다.",
-  minus: "$x=0$을 넣을 때 좌변 $xP(x)-1$의 값을 $-1$ 대신 $1$로 보았다.",
+  // 검토(HC10210 후반 9): 이 보기의 값은 xP(x)+1을 인수분해한 것이다.
+  minus:
+    "조건을 $\\alpha P(\\alpha)+1=0$으로 잘못 옮겨 $xP(x)+1$을 인수분해했다.",
   flipF:
     "두 근으로 인수를 만들 때 $(x-\\alpha)(x-\\beta)$ 대신 $(x+\\alpha)(x+\\beta)$로 썼다.",
 };
@@ -145,6 +176,8 @@ export const x10: HighExpansion = {
         );
       },
       same: (_m, u, d, s) => [rootsKey(d, -(u + s * d), u * s)],
+      patch: (item: HighCase) =>
+        rewrong(item, "두 근의 합과 곱의 자리를 바꾸었다.", SWAP),
       audit: (m, u, d, s) => {
         const [S, T] = [u / d + s, (u / d) * s];
         const item = x10Base("equation-from-two-rational-roots", m, u, d, s);
@@ -152,7 +185,7 @@ export const x10: HighExpansion = {
           "두 근의 합의 부호를 바꾸지 않았다.": [m, m * S, m * T],
           "두 근의 곱의 부호를 바꾸었다.": [m, -m * S, -m * T],
           "두 근의 합과 곱의 부호를 모두 잘못 썼다.": [m, m * S, -m * T],
-          "두 근의 합과 곱의 자리를 바꾸었다.": [m, m * T, -m * S],
+          [SWAP]: [m, m * T, -m * S],
         });
       },
       count: 5,
@@ -182,11 +215,11 @@ export const x10: HighExpansion = {
             ...item,
             wrong: distinctQ(item.answer, [
               [b + a, PAIR.sign],
-              [p * p + v - a, PAIR.sq],
+              [p * p + v - a, pairSq(v)],
               [b, PAIR.onlyB],
               [a, PAIR.onlyA],
               [a - b, PAIR.rev],
-              [b + p, PAIR.half],
+              [b + p, pairHalf(v)],
             ]),
           },
           [p, v, less],
@@ -198,11 +231,11 @@ export const x10: HighExpansion = {
         const part = real(cmul(csub(z[0], cr(S / 2)), csub(z[0], cr(S / 2))));
         return mismatch(x10Base("coefficients-from-given-pair", p, v, less), {
           [PAIR.sign]: T - S,
-          [PAIR.sq]: (S / 2) ** 2 + part + S,
+          [pairSq(v)]: (S / 2) ** 2 + part + S,
           [PAIR.onlyB]: T,
           [PAIR.onlyA]: -S,
           [PAIR.rev]: -S - T,
-          [PAIR.half]: T + S / 2,
+          [pairHalf(v)]: T + S / 2,
         });
       },
       count: 5,
@@ -256,10 +289,53 @@ export const x10: HighExpansion = {
         const [U, V] = [S + 2 * h, c + h * S + h * h];
         return (
           ((U === 0 || V === 0) && "새 계수가 0") ||
+          // 검토(HC10210 전반 6): 중근이면 새 근을 바로 써서 근과 계수의 관계가 필요 없다.
+          (b * b === 4 * c && "중근") ||
           (Math.abs(V) > 60 && "값이 큼")
         );
       },
       same: (b, c) => [rootsKey(1, b, c)],
+      // 검토(HC10210 전반 3 · 8): 대입하는 풀이와 두 근을 직접 구하는 풀이를 기준마다 이어지게 적는다.
+      patch: (item: HighCase, _b: number, _c: number, h: number) => {
+        const put = `$x$ 대신 $x${sg(-h)}$를 처음 방정식에 넣어 전개한 식`;
+        const [i1, i2, i3] = [0, 1, 2].map((n) => markAt(item, n));
+        let next = remark(
+          item,
+          i1,
+          1,
+          "처음 두 근의 합과 곱 가운데 하나만 바르게 구했다.",
+        );
+        next = remark(
+          next,
+          i1,
+          2,
+          `${put}을 새 방정식으로 바로 세우거나, 근의 공식으로 두 근을 직접 구해도 된다.`,
+        );
+        next = remark(
+          next,
+          i2,
+          2,
+          `${put}의 일차항의 계수로 새 두 근의 합을 구하거나, 두 근을 직접 구하여 더해도 된다.`,
+        );
+        return remark(
+          next,
+          i3,
+          2,
+          `${put}의 상수항으로 새 두 근의 곱을 구하거나, 두 근을 직접 구하여 곱해도 된다.`,
+        );
+      },
+      // 답 x²-Ux+V를 (U, V)로 적는다. 합의 부호 → S=b, 한 번만 → U=S+h, 합이 든 항을 빠뜨림 → V=c+h².
+      audit: (b, c, h) => {
+        const item = x10Base("roots-shifted-by-constant", b, c, h);
+        const [e1, e2, e3] = errs(item);
+        const S = -b;
+        const code = (U: number, V: number) => [U, 1000 + V];
+        return slips(item, code(S + 2 * h, c + h * S + h * h), {
+          [e1]: code(b + 2 * h, c + h * b + h * h),
+          [e2]: code(S + h, c + h * S + h * h),
+          [e3]: code(S + 2 * h, c + h * h),
+        });
+      },
       count: 5,
     }),
     "factor-over-complex-numbers": more<[number, number]>({
@@ -278,6 +354,24 @@ export const x10: HighExpansion = {
         ),
       test: (p, v) => Math.abs(p * p - v) > 50 && "값이 큼",
       same: (p, v) => [rootsKey(1, -2 * p, p * p - v)],
+      // 검토(HC10210 전반 4): 제곱의 차의 꼴로 바로 인수분해한 풀이가 기준 1을 잃지 않게 한다.
+      patch: (item: HighCase) =>
+        remark(
+          item,
+          markAt(item, 0),
+          2,
+          "완전제곱식으로 고쳐 두 근을 구해도 되고, 완전제곱식을 써서 제곱의 차의 꼴로 고쳤으면 두 근을 따로 쓰지 않아도 된다.",
+        ),
+      // 답 (x-p-√v)(x-p+√v)를 (p, v)로 적는다. 근호 안의 상수항 부호 → 근호 안이 p²+(p²-v), 근의 부호 → -p.
+      audit: (p, v) => {
+        const item = x10Base("factor-over-complex-numbers", p, v);
+        const [e1, e2] = errs(item);
+        const code = (x: number, y: number) => x * 1000 + y;
+        return slips(item, code(p, v), {
+          [e1]: code(p, 2 * p * p - v),
+          [e2]: code(-p, v),
+        });
+      },
       count: 5,
     }),
     /* ── 응용 ── */
@@ -441,8 +535,46 @@ export const x10: HighExpansion = {
       load: "새 일차항의 계수의 절댓값 80 이하",
       each: () =>
         spread(grid(nonzero(8), span(1, 8)), "roots-plus-crossed-reciprocals"),
-      test: (b, c) => Math.abs(b * (c + 1)) > 80 && "값이 큼",
+      test: (b, c) =>
+        // 검토(HC10210 전반 7): 곱이 1이면 1/β=α라 새 근이 2α, 2β로 무너진다.
+        (c === 1 && "두 근의 곱이 1") ||
+        (Math.abs(b * (c + 1)) > 80 && "값이 큼"),
       same: (b, c) => [rootsKey(1, b, c)],
+      // 검토(HC10210 전반 5 · 8): 새 근을 통분하는 변형은 새 합을 보는 기준 2의 다른 풀이다.
+      patch: (item: HighCase) => {
+        const [i1, i2] = [markAt(item, 0), markAt(item, 1)];
+        let next = remark(
+          item,
+          i1,
+          1,
+          "처음 두 근의 합과 곱 가운데 하나만 바르게 구했다.",
+        );
+        next = remark(
+          next,
+          i1,
+          2,
+          "근의 공식으로 두 근을 직접 구하여 합과 곱을 구해도 된다.",
+        );
+        return remark(
+          next,
+          i2,
+          2,
+          "$\\alpha+\\dfrac{1}{\\beta}=\\dfrac{\\alpha\\beta+1}{\\beta}$처럼 두 수를 각각 통분한 뒤 더해도 된다.",
+        );
+      },
+      // 답 cx²-(c+1)Sx+(c+1)²=0(x²의 계수는 c)을 (일차항, 상수항)으로 적는다.
+      audit: (b, c) => {
+        const item = x10Base("roots-plus-crossed-reciprocals", b, c);
+        const [e1, e2, e3] = errs(item);
+        const S = -b;
+        const code = (U: number, V: number) => [c * U, 1000 + c * V];
+        const [U, V] = [S + S / c, c + 2 + 1 / c];
+        return slips(item, code(U, V), {
+          [e1]: code(-U, V),
+          [e2]: code(S + 1 / S, V),
+          [e3]: code(U, c + 1 / c),
+        });
+      },
       count: 5,
     }),
     "swap-coefficients-after-surd-root": more<[number, number]>({
@@ -494,6 +626,13 @@ export const x10: HighExpansion = {
         );
       },
       same: (b, c) => [rootsKey(1, b, c)],
+      // 검토(HC10210 후반 11): 더하는 문항에 «뺀 수»라고 적었고, «정리하지 않았다»로는 무엇을 했는지 모른다.
+      patch: (item: HighCase, _b: number, _c: number, h: number) =>
+        rewrong(
+          rewrong(item, "분자에서 뺀 수를 정리하지 않았다.", RS.top),
+          "분자에서 수를 한 번만 뺐다.",
+          RS.once(h),
+        ),
       audit: (b, c, h) => {
         const z = rootsOf(1, b, c);
         const low = cmul(csub(z[0], cr(h)), csub(z[1], cr(h)));
@@ -505,8 +644,8 @@ export const x10: HighExpansion = {
           [W, -top, 1],
           {
             "새 두 근의 합의 부호를 바꾸지 않았다.": [W, top, 1],
-            "분자에서 뺀 수를 정리하지 않았다.": [W, -S, 1],
-            "분자에서 수를 한 번만 뺐다.": [W, -(S - h), 1],
+            [RS.top]: [W, -S, 1],
+            [RS.once(h)]: [W, -(S - h), 1],
             "새 두 근의 곱을 1로 보았다.": [W, -top, W],
           },
         );
@@ -582,6 +721,19 @@ export const x10: HighExpansion = {
         );
       },
       same: (p, v) => [rootsKey(1, -2 * p, p * p - v)],
+      // 답 bx²+Lx+C=0을 (L/b, C/b)로 적는다. 부호를 모두 바꾼 수를 다른 근으로 → 새 두 근이 모두 -1이라 x²+2x+1,
+      // 제곱의 합을 합의 제곱으로 → 합 S²/T, 상수항에 계수를 곱하지 않음 → C=1.
+      audit: (p, v) => {
+        const item = x10Base("ratio-of-conjugate-roots-as-new-roots", p, v);
+        const [e1, e2, e3] = errs(item);
+        const [S, T] = [2 * p, p * p - v];
+        const code = (L: number, C: number) => [L, 1000 + C];
+        return slips(item, code(-(S * S - 2 * T) / T, 1), {
+          [e1]: code(2, 1),
+          [e2]: code(-(S * S) / T, 1),
+          [e3]: code(-(S * S - 2 * T) / T, 1 / T),
+        });
+      },
       count: 5,
     }),
     "two-numbers-with-same-relation": more<[number, number]>({
@@ -605,6 +757,27 @@ export const x10: HighExpansion = {
         );
       },
       same: (b, c) => [rootsKey(1, b, c)],
+      // 검토(HC10210 후반 3): «서로 다르다는 조건을 쓰지 않았다»는 까닭을 빠뜨린 것일 뿐 값이 그대로다.
+      patch: (item: HighCase) =>
+        remark(
+          item,
+          markAt(item, 0),
+          3,
+          "$p$, $q$를 같은 근으로 보아 $p=q$로 두고 계산했다.",
+        ),
+      // p=q이면 값은 2p(두 근 가운데 어느 것이든), 합의 부호 → -답, 세제곱의 합을 (p+q)³으로 → S³/P.
+      audit: (b, c) => {
+        const item = x10Base("two-numbers-with-same-relation", b, c);
+        const [e1, e2, e3] = errs(item);
+        const [S, P] = [-b, c];
+        const ans = (S ** 3 - 3 * P * S) / P;
+        const r = Math.sqrt(b * b - 4 * c);
+        return slips(item, ans, {
+          [e1]: [-b + r, -b - r],
+          [e2]: -ans,
+          [e3]: S ** 3 / P,
+        });
+      },
       // 곱이 양수인 갈래는 앞 유형이 같은 방정식을 먼저 쓰고, 음수 갈래는 공개한 판이 이미 절반이다(--probe 1/5).
       count: 1,
     }),
@@ -689,7 +862,7 @@ export const x10: HighExpansion = {
           {
             ...item,
             wrong: distinctQ(item.answer, [
-              [fracSum(all), FRAC.noFit],
+              [fracSum(all), fracNoFit(h)],
               [Math.max(...fit.map(([k, r]) => k * k + r)), FRAC.max],
               [fit.reduce((s, [k]) => s + k * k, 0), FRAC.k2],
               [fracSum(all.filter(([k, r]) => r < 2 * k)), FRAC.strict],
@@ -713,7 +886,7 @@ export const x10: HighExpansion = {
         const sum = (ns: number[]) => ns.reduce((s, n) => s + n, 0);
         const k2 = (n: number) => Math.floor(Math.sqrt(n)) ** 2;
         return mismatch(x10Base("root-from-fractional-part", h, less), {
-          [FRAC.noFit]: fracSum(fracPairs(h)),
+          [fracNoFit(h)]: fracSum(fracPairs(h)),
           [FRAC.max]: Math.max(...good),
           [FRAC.k2]: sum(good.map(k2)),
           [FRAC.strict]: sum(
@@ -832,6 +1005,33 @@ export const x10: HighExpansion = {
         ),
       test: (p, v) => 2 * p * p + 2 * v > 200 && "값이 큼",
       same: (p, v) => [rootsKey(1, -2 * p, p * p - v)],
+      // 검토(HC10210 후반 6): «제곱의 합을 합의 제곱과 같다고»는 곱이 사라져 모순이 된다.
+      patch: (item: HighCase) =>
+        remark(
+          item,
+          markAt(item, 1),
+          3,
+          "곱셈 공식의 $2\\alpha\\beta$를 $4\\alpha\\beta$로 썼다.",
+        ),
+      // 답은 두 길이 p±√v. 철사의 길이를 합으로 → 합 8p, 곱 (64p²-N)/2: 판별식이 음수라 «그런 두 길이가 없다»는
+      // 답에 이른다(정답과 다른 끝 — 아래 -1). 4αβ → 곱 (p²-v)/2, 합의 부호 → 두 길이가 -p±√v.
+      audit: (p, v) => {
+        const item = x10Base("two-squares-from-one-wire", p, v);
+        const [e1, e2, e3] = errs(item);
+        const r = Math.sqrt(v);
+        const N = 2 * p * p + 2 * v;
+        const lengths = (s: number, t: number) => {
+          const D = s * s - 4 * t;
+          return D < 0
+            ? [-1]
+            : [(s - Math.sqrt(D)) / 2, (s + Math.sqrt(D)) / 2];
+        };
+        return slips(item, [p - r, p + r], {
+          [e1]: lengths(8 * p, (64 * p * p - N) / 2),
+          [e2]: lengths(2 * p, (4 * p * p - N) / 4),
+          [e3]: [-p - r, -p + r],
+        });
+      },
       count: 5,
     }),
     /* ── 심화상 ── */
@@ -991,6 +1191,40 @@ export const x10: HighExpansion = {
           "equation-unchanged-by-squaring-roots",
         ),
       same: (q) => [`unchanged:${q}`],
+      // 검토(HC10210 후반 1 · 4 · 5): 기준 2의 «한 등식을 다른 등식에 대입»은 사차방정식이 되어 뒤 차시 도구다 —
+      // 이 차시 안의 풀이로 바꾼다. 오류 둘은 끝까지 따라 하면 정답과 다른 방정식이 나오는 것으로.
+      patch: (item: HighCase) => {
+        const [i2, i3] = [markAt(item, 1), markAt(item, 2)];
+        let next = remark(
+          item,
+          i2,
+          2,
+          "$\\alpha^2-\\beta^2=\\beta-\\alpha$를 $(\\alpha-\\beta)(\\alpha+\\beta+1)=0$으로 고친 뒤 $\\alpha-\\beta\\ne 0$에서 합을 구해도 된다.",
+        );
+        next = remark(
+          next,
+          i2,
+          3,
+          "양변을 나눌 때 부호를 빠뜨려 $\\alpha+\\beta=1$로 썼다.",
+        );
+        return remark(
+          next,
+          i3,
+          3,
+          "두 식을 더할 때 상수를 한 번만 더하거나 뺐다.",
+        );
+      },
+      // 답은 x²+Bx+C=0 둘. 한 경우만 → 첫째만, α+β=1 → αβ=q라 첫째와 같은 식 하나, 상수를 한 번만 → αβ=(q+2)/2.
+      audit: (q) => {
+        const item = x10Base("equation-unchanged-by-squaring-roots", q);
+        const [e1, e2, e3] = errs(item);
+        const code = (B: number, C: number) => B * 1000 + C;
+        return slips(item, [code(-1, q), code(1, q + 1)], {
+          [e1]: [code(-1, q)],
+          [e2]: [code(-1, q)],
+          [e3]: [code(-1, q), code(1, (q + 2) / 2)],
+        });
+      },
       count: 5,
     }),
     "range-of-third-real-number": more<[number, number]>({
@@ -1005,7 +1239,9 @@ export const x10: HighExpansion = {
         const g = gcd(Math.abs(h), r);
         return [`third:${Math.abs(h) / g},${r / g}`];
       },
-      count: 5,
+      // 늘리지 않는다(검토 HC10210 후반 «겹침»): 최댓값과 최솟값이 정수가 되게 하면 세 수에 같은 수를 더하거나 같은
+      // 배로 늘인 것만 남아 공개한 문항과 한 문항이 된다. 2026-12-24 결정 «겹치는 문항은 채우지 말고 뺀다».
+      count: 0,
     }),
   }),
   same: {
@@ -1028,6 +1264,12 @@ function fracPairs(h: number): [number, number][] {
 }
 const fracSum = (pairs: readonly (readonly [number, number])[]) =>
   pairs.reduce((s, [k, r]) => s + k * k + r, 0);
+/** 검토(HC10210 후반 10): r=2k+1인 짝은 n=(k+1)²이라 발문이 이미 뺀 제곱수다 — 그 수까지 더한 값이면 그렇게 적는다. */
+function fracNoFit(h: number): string {
+  return fracPairs(h).some(([k, r]) => r === 2 * k + 1)
+    ? "나머지의 조건을 쓰지 않고, 제곱수인 $n$도 빼지 않았다."
+    : FRAC.noFit;
+}
 
 /** 공개한 유형의 풀이 함수에 늘린 판의 손질까지 한 문항(`audit`이 쓴다 — 보기로 나가는 오답을 그대로 견준다) */
 function x10Base(key: string, ...args: unknown[]): HighCase {

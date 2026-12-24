@@ -15,7 +15,7 @@ import {
 import { slips } from "@/lib/examStudy/families/high/common1/roots/xhkit";
 import type { HighCase } from "@/lib/examStudy/families/high/spec";
 
-const LESSONS = ["HC10209"];
+const LESSONS = ["HC10209", "HC10210"];
 
 describe("HC10209~10211 늘린 판의 오답 · 오류 검산", () => {
   it.each(LESSONS)(
