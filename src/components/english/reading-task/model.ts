@@ -9,7 +9,6 @@ import {
 import { planNextReadingAttempt } from "@/lib/english/reading/attempt";
 import { readingClosedOn } from "@/lib/english/reading/studentFlow";
 
-import { md } from "../listening/practice-teacher/model";
 import { circled } from "../listening/practice-teacher/parts";
 import type {
   ReadingRecordQuestion,
@@ -20,11 +19,13 @@ import type {
 
 export const NO_NAME = "이름을 읽을 수 없음";
 
+/** «26.12.24» — 과제 기간은 해를 넘길 수 있어 해까지 적는다(원장님 2026-12-24) */
+const ymd = (date: string) => date.slice(2, 10).replaceAll("-", ".");
 export const periodText = (task: {
   startDate: string;
   endDate: string | null;
 }) =>
-  `${md(task.startDate)} ~ ${task.endDate === null ? "마감 없음" : md(task.endDate)}`;
+  `${ymd(task.startDate)} ~ ${task.endDate === null ? "마감 없음" : ymd(task.endDate)}`;
 
 export const RELEASE_OPTIONS: readonly (readonly [
   EnglishReadingRelease,

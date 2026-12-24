@@ -130,7 +130,7 @@ describe("지면의 말", () => {
     ]);
     all.forEach((sheet, index) => {
       expect(sheet).toHaveTextContent(task.title);
-      expect(sheet).toHaveTextContent("기간12-14 ~ 12-20");
+      expect(sheet).toHaveTextContent("기간26.12.14 ~ 26.12.20");
       expect(
         within(sheet).getByRole("columnheader", { name: "최근 점수" }),
       ).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe("지면의 말", () => {
   it("목표 점수가 없는 과제는 목표선 · 도달을 말하지 않고 «제출»이라 적는다", () => {
     open("nogoal");
     const [sheet] = sheets();
-    expect(sheet).toHaveTextContent("기간12-14 ~ 마감 없음목표없음");
+    expect(sheet).toHaveTextContent("기간26.12.14 ~ 마감 없음목표없음");
     expect(sheet).toHaveTextContent("목표 도달—목표 점수 없음");
     expect(sheet).toHaveTextContent("○ 1차 점수 · ● 최근 점수");
     expect(sheet).not.toHaveTextContent("점선");

@@ -17,7 +17,6 @@ export function ReadingTasksLive() {
       source={source}
       weekly={{ source, href: `${READING_STUDENT_PAGE}/weekly` }}
       taskHref={(id) => `${READING_STUDENT_PAGE}/${id}`}
-      backHref="/learn/english-listening"
     />
   );
 }

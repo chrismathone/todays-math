@@ -111,14 +111,14 @@ describe("낸 과제 목록", () => {
 
     await screen.findByText("개구리 과제");
     const a = rowOf("개구리 과제");
-    expect(a).toHaveTextContent("12-23 ~ 12-30");
+    expect(a).toHaveTextContent("26.12.23 ~ 26.12.30");
     expect(a).toHaveTextContent("4문항");
     expect(a).toHaveTextContent("1 / 2명");
     expect(a).toHaveTextContent("판정 대기 1");
     expect(a).not.toHaveTextContent("취소됨");
     expect(a).not.toHaveTextContent("정답 열림");
     const b = rowOf("마감 없는 과제");
-    expect(b).toHaveTextContent("12-23 ~ 마감 없음");
+    expect(b).toHaveTextContent("26.12.23 ~ 마감 없음");
     expect(b).toHaveTextContent("8문항");
     expect(b).toHaveTextContent("0 / 1명");
     expect(b).not.toHaveTextContent("판정 대기");
@@ -687,7 +687,7 @@ describe("과제 한 벌", () => {
     ).toBeVisible();
     const info = screen.getByRole("list", { name: "과제 규칙" });
     for (const text of [
-      "12-23 ~ 12-30",
+      "26.12.23 ~ 26.12.30",
       "목표 70점",
       "3번까지",
       "틀린 문항만 다시",

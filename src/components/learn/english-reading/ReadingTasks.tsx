@@ -99,14 +99,11 @@ export function ReadingTasks({
   source,
   weekly,
   taskHref,
-  backHref,
 }: {
   source: ReadingSource;
   /** 주간 오답의 원천과 그 화면의 주소 — 없으면 그 줄을 그리지 않는다 */
   weekly?: { source: ReadingWeeklySource; href: string };
   taskHref: (taskId: string) => string;
-  /** 영어 첫 화면 — 없으면 돌아가는 줄을 그리지 않는다 */
-  backHref?: string | null;
 }) {
   const [tasks, setTasks] = useState<EnglishReadingStudentTask[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -146,14 +143,10 @@ export function ReadingTasks({
     <div className={s.page}>
       <header className={s.head}>
         <div>
-          <h1>지문 과제</h1>
+          <h1>지문 풀이</h1>
           <span className={s.meta}>선생님이 낸 지문 · 문법 과제입니다.</span>
         </div>
-        {backHref ? (
-          <Link className={s.back} href={backHref}>
-            영어듣기
-          </Link>
-        ) : null}
+        {/* 영어듣기로 가는 길은 윗줄 메뉴다(원장님 2026-12-24 «보기 통일») */}
       </header>
       {weekly ? <WeeklyLine source={weekly.source} href={weekly.href} /> : null}
       {error ? (

@@ -368,6 +368,8 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/page.tsx → src/lib/math-study/studentHome.ts",
   "src/app/learn/page.tsx → src/lib/learn/testConsoleServer.ts",
   "src/app/learn/english-listening/layout.tsx → src/lib/learn/studentRequest.ts",
+  // 영어 홈의 학생 틀(2026-12-24) — 위 layout 과 같은 세션 읽기 하나다. 화면은 두 메뉴의 학생 API 만 읽는다.
+  "src/app/learn/english/layout.tsx → src/lib/learn/studentRequest.ts",
   // 지문 과제의 학생 틀(2026-12-23) — 위 layout 과 같은 세션 읽기 하나다(스위치가 꺼져 있으면 그 전에 404).
   // 화면 부품(`src/components/learn/english-reading/**`)은 그대로 막힌다 — 발문 · 보기의 그릴 꼴도 서버 투영이 내준다.
   "src/app/learn/english-reading/layout.tsx → src/lib/learn/studentRequest.ts",
