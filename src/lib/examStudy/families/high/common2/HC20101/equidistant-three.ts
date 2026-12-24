@@ -16,7 +16,9 @@ import { P, clear, d2, drawnOf, figure, gcd, pick, triKey, xy } from "./kit";
 
 const KEY = "equidistant-three";
 export type Tri = [ax: number, ay: number, bx: number, by: number, cx: number, cy: number];
-const R = [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6];
+const R = [-7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7];
+/** 변의 길이의 제곱의 상한(1-10 · 1-15 가 함께 쓴다) */
+export const SIDE2 = 130;
 export const ptsOf = (...a: Tri): Pt[] => [
   [a[0], a[1]],
   [a[2], a[3]],
@@ -54,42 +56,85 @@ export function eqText(a: number, b: number, c: number) {
     k === 0 ? "" : `${k < 0 ? "-" : first ? "" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${x}`;
   return `${term(u, "x", true)}${term(v, "y", u === 0)}=${w}`;
 }
-const NAMES = ["A", "B", "C"];
-const SIDES: readonly [number, number][] = [
-  [0, 1],
-  [1, 2],
-  [2, 0],
-];
-const segName = (i: number, j: number) => [NAMES[i]!, NAMES[j]!].sort().join("");
+/** 계수 붙은 문자의 글(1 · −1 은 숫자를 쓰지 않는다) */
+const co = (k: number, v: string) => (k === 1 ? v : k === -1 ? `-${v}` : `${k}${v}`);
+/** 우변 w + t 의 글 */
+const plusText = (w: number, t: number) => `${w}${t < 0 ? "" : "+"}${t}`;
 
-/** 오답마다 값 · 까닭 · 다른 길로 같은 잘못을 따라간 값 */
+/** 공약수로 나누고 첫 계수를 양수로 둔 일차식의 계수(글 `eqText` 와 같은 꼴) */
+const reduced = ([a, b, c]: readonly number[]) => {
+  const g = (gcd(gcd(a!, b!), c!) || 1) * ((a || b)! < 0 ? -1 : 1);
+  return [a! / g, b! / g, c! / g] as const;
+};
+/** «2 를 빠뜨림» 보기는 몇 문항에만 둔다(검토 1 — 아홉 문항에서 되풀이되었다) */
+const halfGate = (...a: Tri) => a.reduce((s, v, i) => s + v * (i + 3), 0) % 4 === 0;
+/**
+ * 오답마다 값 · 까닭 · 다른 길로 같은 잘못을 따라간 값. 이 차시의 실수만 쓴다(검토 1 — 중점은 HC20103 의 도구).
+ * 앞의 넷이 보기가 되므로 정답과 한 좌표를 같이 쓰는 것(대입한 뒤 이항할 때의 부호 실수)을 앞에 둔다 — 식 하나로 끝나지 않게.
+ */
 function slips(...a: Tri) {
   const ps = ptsOf(...a);
   const c = centerOf(ps)!;
+  const [X, Y] = c;
   const out: { v: Pt; why: string; again: Pt }[] = [];
-  // 두 일차식의 x, y 의 계수에서 2 를 빠뜨림
-  const [l1, l2] = [lineOf(ps[0]!, ps[1]!), lineOf(ps[0]!, ps[2]!)];
-  const half = meet([l1[0] / 2, l1[1] / 2, l1[2]], [l2[0] / 2, l2[1] / 2, l2[2]])!;
-  out.push({
-    v: half,
-    why: "거리의 제곱을 전개할 때 $x$, $y$의 계수의 $2$를 빠뜨려 두 일차방정식을 세웠다.",
-    again: [2 * c[0], 2 * c[1]],
+  const [l1, l2] = [reduced(lineOf(ps[0]!, ps[1]!)), reduced(lineOf(ps[0]!, ps[2]!))];
+  const e = [eqText(...l1), eqText(...l2)];
+  // 한 문자의 값을 바르게 구한 뒤 다른 일차방정식에 대입하고, 이항할 때 부호를 바꾸지 않음
+  [l1, l2].forEach(([u, v, w], i) => {
+    if (u && v) {
+      const x = (w + v * Y) / u;
+      out.push({
+        v: [x, Y],
+        why: `$y=${Y}$를 $${e[i]}$에 대입하고 $${co(v, "y")}$의 값을 이항할 때 부호를 바꾸지 않아 $${co(u, "x")}=${plusText(w, v * Y)}$에서 $x=${x}$를 얻었다.`,
+        again: [(w - v * Y + 2 * v * Y) / u, Y],
+      });
+    }
   });
-  for (const [i, j] of SIDES) {
-    const m: Pt = [(ps[i]![0] + ps[j]![0]) / 2, (ps[i]![1] + ps[j]![1]) / 2];
+  [l1, l2].forEach(([u, v, w], i) => {
+    if (u && v) {
+      const y = (w + u * X) / v;
+      out.push({
+        v: [X, y],
+        why: `$x=${X}$를 $${e[i]}$에 대입하고 $${co(u, "x")}$의 값을 이항할 때 부호를 바꾸지 않아 $${co(v, "y")}=${plusText(w, u * X)}$에서 $y=${y}$를 얻었다.`,
+        again: [X, (w - u * X + 2 * u * X) / v],
+      });
+    }
+  });
+  // 한 식의 상수항: 이차항을 지우고 상수항을 우변으로 옮길 때 부호를 바꾸지 않음
+  [l1, l2].forEach((l, i) => {
+    const bad = [l[0], l[1], -l[2]] as const;
+    const q = meet(i === 0 ? bad : l1, i === 0 ? l2 : bad);
+    if (q)
+      out.push({
+        v: q,
+        why: `$${i === 0 ? `\\overline{${P("PA")}}^2=\\overline{${P("PB")}}^2` : `\\overline{${P("PA")}}^2=\\overline{${P("PC")}}^2`}$를 정리할 때 상수항을 옮기며 부호를 바꾸지 않아 $${eqText(...bad)}$로 놓고, $${e[1 - i]}$와 연립하여 $${xy(q[0], q[1])}$을 얻었다.`,
+        again: meet(i === 0 ? l2 : bad, i === 0 ? bad : l1) ?? q,
+      });
+  });
+  // 두 일차식의 x, y 의 계수에서 2 를 빠뜨림(몇 문항에만)
+  if (halfGate(...a)) {
+    const [m1, m2] = [lineOf(ps[0]!, ps[1]!), lineOf(ps[0]!, ps[2]!)];
+    const half = meet([m1[0] / 2, m1[1] / 2, m1[2]], [m2[0] / 2, m2[1] / 2, m2[2]])!;
     out.push({
-      v: m,
-      why: `$\\overline{${P("PA")}}=\\overline{${P("PB")}}=\\overline{${P("PC")}}$ 가운데 점 $${P(NAMES[i]!)}$, $${P(NAMES[j]!)}$까지의 거리만 보고 선분 $${P(segName(i, j))}$의 중점을 답했다.`,
-      again: [ps[i]![0] + (ps[j]![0] - ps[i]![0]) / 2, ps[i]![1] + (ps[j]![1] - ps[i]![1]) / 2],
+      v: half,
+      why: `거리의 제곱을 전개할 때 $x$, $y$의 계수의 $2$를 빠뜨려 두 일차방정식을 세웠고, 그 해는 정답 $${xy(X, Y)}$의 두 배인 $${xy(half[0], half[1])}$이다.`,
+      again: [2 * X, 2 * Y],
     });
   }
   out.push({
-    v: [c[1], c[0]],
-    why: "연립방정식의 해 $x$, $y$를 바꾸어 적었다.",
-    again: [c[1], c[0]],
+    v: [Y, X],
+    why: `연립방정식의 해 $x=${X}$, $y=${Y}$를 바꾸어 적었다.`,
+    again: [Y, X],
   });
   return out;
 }
+/** 보기가 될 앞 넷 가운데 정답과 한 좌표를 같이 쓰는 것의 수 */
+const sharing = (...a: Tri) => {
+  const c = centerOf(ptsOf(...a))!;
+  return distinct(...a)
+    .slice(0, 4)
+    .filter((s) => s.v[0] === c[0] || s.v[1] === c[1]).length;
+};
 const isInt = (p: Pt) => Number.isInteger(p[0]) && Number.isInteger(p[1]);
 function distinct(...a: Tri) {
   const c = centerOf(ptsOf(...a))!;
@@ -123,6 +168,12 @@ export function triangles(salt: string, slanted = false): Tri[] {
                 continue;
               const c = centerOf(ps);
               if (!c || !isInt(c)) continue;
+              if (slanted) {
+                // 그림의 점선이 겹치지 않게(x좌표 · y좌표가 모두 다른 세 점) · 두 유형이 함께 거르는 것을 먼저
+                if (new Set(ps.map((p) => p[0])).size < 3 || new Set(ps.map((p) => p[1])).size < 3) continue;
+                if (c[0] === 0 || c[1] === 0 || Math.abs(c[0]) > 9 || Math.abs(c[1]) > 9) continue;
+                if ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > SIDE2)) continue;
+              }
               out.push([ax, ay, bx, by, cx, cy]);
             }
   return pick(out, salt);
@@ -163,7 +214,7 @@ export const equidistantThree = spec<Tri>({
     when: "세 점이 한 직선 위에 있지 않고, 구하는 점의 좌표가 0 이 아닌 정수이다. 정수인 서로 다른 오답 넷 이상.",
     branch: KIND.join(" / "),
     load: "구하는 점의 좌표의 절댓값 9 이하, 변의 길이의 제곱 100 이하",
-    each: () => triangles(KEY),
+    each: () => triangles(KEY, true),
     test: (...a) => {
       const ps = ptsOf(...a);
       const c = centerOf(ps)!;
@@ -175,12 +226,16 @@ export const equidistantThree = spec<Tri>({
         (flat >= 2 && "축에 나란한 두 변으로 직각이 보인다") ||
         ((c[0] === 0 || c[1] === 0) && "구하는 점이 좌표축 위에 있다") ||
         ((Math.abs(c[0]) > 9 || Math.abs(c[1]) > 9) && "구하는 점이 멀다") ||
-        ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > 100) && "변이 길다") ||
-        (distinct(...a).length < 4 && "서로 다른 오답이 넷이 안 된다")
+        ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > SIDE2) && "변이 길다") ||
+        (distinct(...a).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+        (sharing(...a) < 3 && "정답과 한 좌표를 같이 쓰는 보기가 셋이 안 된다") ||
+        (flat >= 1 && "축에 나란한 변이 있다(한 좌표가 바로 나온다)")
       );
     },
-    twin: (...a) => triKey(ptsOf(...a)),
-    same: (...a) => [triKey(ptsOf(...a))],
+    // 같은 수는 같은 점을 묻는 서술형(1-11 서술)과만 함께 센다 — 둘레 · 모양은 변의 길이를 묻는 다른 판단이라
+    // 같은 삼각형을 써도 같은 문항이 아니다(함께 세면 외심이 정수인 삼각형이 거의 다 막힌다).
+    twin: (...a) => "o" + triKey(ptsOf(...a)),
+    same: (...a) => ["o" + triKey(ptsOf(...a))],
     count: 10,
     audit: (...a) => {
       const ps = ptsOf(...a);

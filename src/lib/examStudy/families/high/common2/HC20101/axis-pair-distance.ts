@@ -12,7 +12,6 @@ import { E, int, need, res } from "../../check";
 import { withGraph } from "../../graph";
 import { sgn } from "../../mp";
 import { spec } from "../../spec";
-import { axisKey } from "./axis-equidistant";
 import { P, clear, drawnOf, figure, gcd, pick, rt, wr, xy } from "./kit";
 
 const KEY = "axis-pair-distance";
@@ -67,7 +66,7 @@ export const axisPairDistance = spec<Args>({
   pre: [],
   bundle: "축 위의 같은 거리",
   figure: { both: "두 점 A, B 의 좌표" },
-  prompt: `그림과 같이 좌표평면 위의 두 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$에서 같은 거리에 있는 $x$축 위의 점을 $${P("P")}$, $y$축 위의 점을 $${P("Q")}$라 할 때, 선분 $\\overline{${P("PQ")}}$의 길이를 구하시오.`,
+  prompt: `그림과 같이 좌표평면 위의 두 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$에서 같은 거리에 있는 $x$축 위의 점을 $${P("P")}$, $y$축 위의 점을 $${P("Q")}$라 할 때, 두 점 $${P("P")}$, $${P("Q")}$ 사이의 거리를 구하시오.`,
   args: [],
   more: {
     domain: "두 점의 좌표는 절댓값 2 ~ 6 의 정수",
@@ -78,7 +77,12 @@ export const axisPairDistance = spec<Args>({
       pick(
         R.flatMap((ax) =>
           R.flatMap((ay) => R.flatMap((bx) => R.map((by): Args => [ax, ay, bx, by]))),
-        ),
+        ).filter(([ax, ay, bx, by]) => {
+          // 수가 맞지 않는 후보를 먼저 거른다(시험의 시간 한도)
+          if (ax === bx || ay === by || Math.abs(ax) === Math.abs(bx) || Math.abs(ay) === Math.abs(by)) return false;
+          const { p, q } = feet(ax, ay, bx, by);
+          return Number.isInteger(p) && Number.isInteger(q) && p * q !== 0 && Math.abs(p) <= 9 && Math.abs(q) <= 9 && Math.abs(p) !== Math.abs(q);
+        }),
         KEY,
       ),
     test: (ax, ay, bx, by) => {
@@ -90,6 +94,8 @@ export const axisPairDistance = spec<Args>({
         ((!Number.isInteger(p) || !Number.isInteger(q)) && "좌표가 정수가 아니다") ||
         ((p === 0 || q === 0 || Math.abs(p) > 9 || Math.abs(q) > 9) &&
           "구하는 점이 원점이거나 멀다") ||
+        // 검토 6: P, Q 의 좌표의 절댓값이 같으면 한 축만 풀고 √2 를 곱해 끝난다
+        (Math.abs(p) === Math.abs(q) && "P, Q 의 좌표의 절댓값이 같다") ||
         (!clear([
           [ax, ay],
           [bx, by],
@@ -97,7 +103,12 @@ export const axisPairDistance = spec<Args>({
       );
     },
     twin: (...a) => pairKey(...a),
-    same: (...a) => [...new Set([pairKey(...a), axisKey(...a, 0), axisKey(...a, 1)])],
+    // 제 배치의 열쇠와 답(같은 답의 문항을 두지 않는다 — 검토 6). 1-5 의 열쇠(footKey)는 함께 쓰지 않는다: 두 축 모두
+    // 정수가 나오는 배치는 모양이 몇 갈래뿐이라, 1-5 가 먼저 고른 여섯이 후보 176 줄 가운데 164 줄을 막는다.
+    same: (...a) => {
+      const { p, q } = feet(...a);
+      return [pairKey(...a), `pq-answer:${p * p + q * q}`];
+    },
     count: 10,
     drop: (ax, ay, bx, by) => `$${Math.abs(feet(ax, ay, bx, by).p)}$`,
   },

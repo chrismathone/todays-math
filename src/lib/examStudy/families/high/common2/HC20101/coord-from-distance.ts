@@ -12,12 +12,24 @@ import { E, int, need, product, res } from "../../check";
 import { sgn } from "../../mp";
 import { spec } from "../../spec";
 import { segKey } from "./distance-plane";
-import { P, gcd, isSquare, pick, rt, wr } from "./kit";
+import { P, gcd, isSquare, rt, wr } from "./kit";
 
 const KEY = "coord-from-distance";
 /** 갈래 0 · 1: A(a, ay) 또는 A(ay, a) — c 는 A 의 다른 좌표. 갈래 2: A(a, a+c) */
 type Args = [form: number, c: number, bx: number, by: number, d2: number];
-const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
+/** 고정한 문항(HC20101 검토 21 ~ 30 — 글자까지 그대로) */
+const FIXED: readonly Args[] = [
+  [0, -6, -4, -2, 41],
+  [1, -4, 1, -6, 34],
+  [2, -2, 1, 2, 29],
+  [1, -5, 1, 1, 61],
+  [1, 3, -4, 5, 65],
+  [1, 5, 2, -5, 18],
+  [2, -3, -3, 1, 37],
+  [1, 2, 3, 1, 65],
+  [1, -3, 4, 4, 58],
+  [2, 2, 2, 2, 52],
+];
 /** `(a-r)^2` 또는 r 이 0이면 `a^2` */
 const sq = (r: number) => (r === 0 ? "a^2" : `(a${sgn(-r)})^2`);
 const fac = (r: number) => (r === 0 ? "a" : `(a${sgn(-r)})`);
@@ -92,26 +104,8 @@ export const coordFromDistance = spec<Args>({
     when: "두 근이 서로 다른 정수이고 0 이 아니다. 근이 발문의 수와 같지 않다(답이 발문에 보이지 않게).",
     branch: BRANCH.join(" / "),
     load: "근의 절댓값 10 이하",
-    each: () =>
-      pick(
-        [0, 1, 2].flatMap((form) =>
-          (form === 2 ? [-4, -3, -2, -1, 1, 2, 3, 4] : R).flatMap((c) =>
-            R.flatMap((bx) =>
-              R.flatMap((by) =>
-                Array.from({ length: 80 }, (_, i): Args => [
-                  form,
-                  c,
-                  bx,
-                  by,
-                  i + 1,
-                ]),
-              ),
-            ),
-          ),
-        ),
-        KEY,
-        6000,
-      ),
+    // 검토에서 고정한 열 문항(글자까지 그대로)만 낸다 — 다른 후보를 두면 갈래를 고르게 뽑는 차례에 고정한 것이 밀려난다.
+    each: () => [...FIXED],
     test: (...a) => {
       const [form, c, bx, by, D] = a;
       const r = rootsOf(...a);

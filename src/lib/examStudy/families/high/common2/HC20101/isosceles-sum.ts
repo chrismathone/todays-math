@@ -56,7 +56,15 @@ function casesOf(p1: number, q1: number, p2: number, q2: number) {
   const careless = all.reduce((s, v) => s + v, 0) + (r2 < 0 ? 2 * p1 : 0) + (r3 < 0 ? 2 * p2 : 0);
   // 버린 값이 나온 경우(0: CA=CB, 1: AB=AC, 2: BA=BC)
   const flatCase = hasFlat ? list.findIndex((l) => l.some((v) => close(v, flat!))) : -1;
-  return { ab, lin, r2, r3, flat, list, kept, sum, noFlat, twice, imag, drop, hasFlat, hasDup, noRoot, careless, flatCase };
+  // 흔한 오류(검토 3): 음의 제곱근을 빠뜨림 — 두 근인 경우에 p+√r 만 얻고 나머지는 바르게 가린다
+  const plusOnly = (() => {
+    const vs = [lin, ...[[p1, r2] as const, [p2, r3] as const].flatMap(([p, r]) => (r < 0 ? [] : [p + Math.sqrt(r)]))];
+    const rest: number[] = [];
+    for (const v of vs)
+      if (!(flat !== undefined && close(v, flat)) && !rest.some((t) => close(t, v))) rest.push(v);
+    return rest.reduce((s, v) => s + v, 0);
+  })();
+  return { ab, lin, r2, r3, flat, list, kept, sum, noFlat, twice, imag, drop, hasFlat, hasDup, noRoot, careless, flatCase, plusOnly };
 }
 const BRANCH = [
   "세 점이 한 직선 위에 놓이는 값을 버린다",
@@ -81,7 +89,8 @@ function rootText(p: number, r: number) {
 export const isoscelesSum = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "응용",
+  // 검토 10: 세 경우로 나누고 경우마다 실근 · 버릴 값까지 따진다 — 심화하
+  difficulty: "심화하",
   title: "이등변삼각형이 되도록 하는 꼭짓점의 모든 값의 합",
   ability: "reasoning",
   plan: "길이가 같은 두 변을 세 경우로 나누어 거리의 제곱으로 방정식을 세우고, 실근이 없는 경우 · 세 점이 한 직선 위에 놓이는 값 · 겹친 값을 가려 서로 다른 값만 더한다.",
@@ -123,6 +132,10 @@ export const isoscelesSum = spec<Args>({
         (c.hasDup && close(c.twice, c.sum) && "겹친 값을 두 번 더해도 합이 같다") ||
         (c.noRoot && close(c.imag, c.sum) && "근이 없는 경우를 더해도 합이 같다") ||
         (wrongs.some((w) => close(w, c.sum)) && "흔한 오류의 합이 정답과 같다") ||
+        // 검토 3: 근이 있는 경우를 통째로 빠뜨려도(버릴 값만 나오는 경우 포함) · 음의 제곱근을 빠뜨려도 같은 합
+        ([0, 1, 2].some((k) => c.list[k]!.length > 0 && close(c.drop(k), c.sum)) &&
+          "근이 있는 경우를 빠뜨려도 합이 같다") ||
+        (close(c.plusOnly, c.sum) && "음의 제곱근을 빠뜨려도 합이 같다") ||
         (close(c.careless, c.sum) && "하나도 가리지 않은 합이 정답과 같다") ||
         (c.kept.length < 2 && "값이 하나뿐이다(합을 묻지 않는다)") ||
         (Math.abs(q1) === Math.abs(q2) && q1 === q2 && "두 점이 x축에 나란하다")

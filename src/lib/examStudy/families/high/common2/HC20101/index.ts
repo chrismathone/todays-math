@@ -16,6 +16,7 @@ import { equidistantThreeWritten } from "./equidistant-three-written";
 import { isoscelesSum } from "./isosceles-sum";
 import { rightSum } from "./right-sum";
 import { triangleShape } from "./triangle-shape";
+import { twoDistances } from "./two-distances";
 import { trianglePerimeter } from "./triangle-perimeter";
 
 export const lesson: HighLessonSpecs = {
@@ -32,5 +33,6 @@ export const lesson: HighLessonSpecs = {
     isoscelesSum,
     rightSum,
     equidistantThreeWritten,
+    twoDistances,
   ],
 };

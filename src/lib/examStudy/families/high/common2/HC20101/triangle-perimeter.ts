@@ -7,7 +7,7 @@
  * 같은 수: 세 꼭짓점의 이름 · 차례 · 평행이동 · 대칭 · 회전 · 배수를 지운 삼각형의 열쇠(`triKey`). 삼각형을 주는 다른
  * 유형(모양 판정 · 세 점에서 같은 거리)과 같은 열쇠를 써서 같은 삼각형에 묻는 것만 바꾼 문항을 고르지 않는다.
  */
-import { E, int, need, plus, res, type Sum } from "../../check";
+import { E, need, plus, res, type Sum } from "../../check";
 import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
@@ -28,11 +28,19 @@ import {
 const KEY = "triangle-perimeter";
 type Args = [ax: number, ay: number, bx: number, by: number, cx: number, cy: number];
 const R = [-6, -4, -2, 2, 4, 6, -5, -3, 3, 5];
-const ptsOf = (...a: Args): [Pt, Pt, Pt] => [
-  [a[0], a[1]],
-  [a[2], a[3]],
-  [a[4], a[5]],
-];
+/**
+ * 세 꼭짓점. 발문에 좌표를 적지 않고 그림에서 읽게 하므로(검토 12) 이름은 왼쪽부터 A, B, C 로 붙인다 — 검산이 그림의
+ * 점만으로 이름까지 다시 세운다.
+ */
+const ptsOf = (...a: Args): [Pt, Pt, Pt] => {
+  const ps: Pt[] = [
+    [a[0], a[1]],
+    [a[2], a[3]],
+    [a[4], a[5]],
+  ];
+  ps.sort((p, q) => p[0] - q[0]);
+  return [ps[0]!, ps[1]!, ps[2]!];
+};
 const area2 = ([a, b, c]: readonly Pt[]) =>
   (b![0] - a![0]) * (c![1] - a![1]) - (b![1] - a![1]) * (c![0] - a![0]);
 const sides = (ps: readonly [Pt, Pt, Pt]) =>
@@ -64,8 +72,8 @@ export const trianglePerimeter = spec<Args>({
   why: "두 점 사이의 거리의 공식을 세 번 쓰고 근호를 정리한다. 경우를 나누는 판단은 없다.",
   concepts: [2],
   pre: [],
-  figure: { both: "세 꼭짓점 A, B, C 의 좌표" },
-  prompt: `그림과 같이 좌표평면 위의 세 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$, $${P("C")}(@, @)$을 꼭짓점으로 하는 삼각형 $${P("ABC")}$의 둘레의 길이를 구하시오.`,
+  figure: { only: "세 꼭짓점 A, B, C 의 좌표" },
+  prompt: `그림과 같이 좌표평면 위에 세 점 $${P("A")}$, $${P("B")}$, $${P("C")}$가 있다. 삼각형 $${P("ABC")}$의 둘레의 길이를 구하시오.`,
   args: [],
   more: {
     domain: "꼭짓점의 좌표는 절댓값 2 ~ 6 의 정수",
@@ -86,15 +94,26 @@ export const trianglePerimeter = spec<Args>({
                     [cx, cy],
                   ];
                   if (!area2(ps) || !clear(ps)) continue;
+                  // 그림의 점선이 겹치지 않게(x좌표 · y좌표가 모두 다른 세 점) · 변의 길이를 먼저 거른다
+                  if (new Set(ps.map((p) => p[0])).size < 3 || new Set(ps.map((p) => p[1])).size < 3) continue;
+                  if (sides(ps as [Pt, Pt, Pt]).some((v) => v > 100 || rootParts(v)[1] > 30)) continue;
                   out.push([ax, ay, bx, by, cx, cy]);
                 }
       return pick(out, KEY);
     },
     test: (...a) => {
-      const s = sides(ptsOf(...a));
+      const ps = ptsOf(...a);
+      const s = sides(ps);
+      // 검토 3: 두 좌표 모두 차 대신 합을 써서 구한 둘레
+      const sumSides = [0, 1, 2].map((i) => {
+        const [p, q] = [ps[i]!, ps[(i + 1) % 3]!];
+        return (p[0] + q[0]) ** 2 + (p[1] + q[1]) ** 2;
+      });
       return (
+        (new Set(ps.map((p) => p[0])).size < 3 && "x좌표가 같은 꼭짓점이 있다(이름을 왼쪽부터 붙인다)") ||
         (s.some((v) => v > 100) && "변이 길다") ||
-        (s.some((v) => rootParts(v)[1] > 30) && "근호 안의 수가 크다")
+        (s.some((v) => rootParts(v)[1] > 30) && "근호 안의 수가 크다") ||
+        (rootSum(sumSides) === rootSum(s) && "좌표의 차 대신 합을 써도 같은 둘레이다")
       );
     },
     twin: (...a) => triKey(ptsOf(...a)),
@@ -118,7 +137,7 @@ export const trianglePerimeter = spec<Args>({
     const total = rootSum(s);
     return {
       branch: BRANCH[branchOf(...a)]!,
-      slots: [...a],
+      slots: [],
       answer: `$${total}$`,
       steps: [
         `세 변의 길이를 두 점 사이의 거리의 공식으로 구한다.`,
@@ -135,18 +154,15 @@ export const trianglePerimeter = spec<Args>({
       }),
     };
   },
-  check(slots, _form, _choices, g) {
-    const v = slots.map(int);
-    const ps: Pt[] = [
-      [v[0]!, v[1]!],
-      [v[2]!, v[3]!],
-      [v[4]!, v[5]!],
-    ];
-    need(!!area2(ps), "세 점이 한 직선 위에 있습니다.");
+  check(_slots, _form, _choices, g) {
+    // 발문에 좌표가 없다: 그림에서 두 좌표를 다 읽을 수 있는 점 셋을 왼쪽부터 A, B, C 로 읽는다.
     need(
       ["A", "B", "C"].every((n) => g.names.includes(n)) && g.marks.length === 3,
-      "그림에 세 꼭짓점이 없습니다.",
+      "그림에서 세 꼭짓점의 좌표를 읽을 수 없습니다.",
     );
+    const ps: Pt[] = g.marks.map(([x, y]) => [x, y] as const);
+    need(new Set(ps.map((p) => p[0])).size === 3, "x좌표가 같은 꼭짓점이 있습니다.");
+    need(!!area2(ps), "세 점이 한 직선 위에 있습니다.");
     // 다른 길: 변마다 √(Δx²+Δy²) 를 그대로 더한다(정리는 검산의 파서가 한다).
     let sum: Sum = new Map();
     for (let i = 0; i < 3; i++) {

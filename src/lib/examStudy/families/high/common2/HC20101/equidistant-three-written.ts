@@ -20,6 +20,7 @@ import {
   lineOf,
   meet,
   ptsOf,
+  SIDE2,
   solveLines,
   triangles,
   type Tri,
@@ -75,13 +76,14 @@ export const equidistantThreeWritten = spec<Tri>({
         ((c[0] === 0 || c[1] === 0) && "구하는 점이 좌표축 위에 있다") ||
         (c[0] === c[1] && "두 좌표가 같다") ||
         ((Math.abs(c[0]) > 9 || Math.abs(c[1]) > 9) && "구하는 점이 멀다") ||
-        ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > 100) && "변이 길다") ||
+        ([0, 1, 2].some((i) => d2(ps[i]!, ps[(i + 1) % 3]!) > SIDE2) && "변이 길다") ||
         ((!isInt(s.p1) || !isInt(s.p2)) && "흔한 오류의 점이 정수가 아니다") ||
         ((xy(...s.p1) === xy(...c) || xy(...s.p2) === xy(...c)) && "흔한 오류가 정답과 같다")
       );
     },
-    twin: (...a) => triKey(ptsOf(...a)),
-    same: (...a) => [triKey(ptsOf(...a))],
+    // 같은 점을 묻는 객관식과만 함께 센다(둘레 · 모양은 다른 판단 — equidistant-three 의 주석)
+    twin: (...a) => "o" + triKey(ptsOf(...a)),
+    same: (...a) => ["o" + triKey(ptsOf(...a))],
     count: 10,
     drop: (...a) => {
       const ps = ptsOf(...a);
@@ -112,23 +114,23 @@ export const equidistantThreeWritten = spec<Tri>({
         [
           L.ab,
           "$\\overline{\\mathrm{PA}}^2=\\overline{\\mathrm{PB}}^2$을 좌표로 세웠으나 전개하여 일차방정식으로 정리하지 못했다.",
-          `$\\overline{${P("PA")}}^2=\\overline{${P("PB")}}^2$ 대신 $\\overline{${P("PB")}}^2=\\overline{${P("PC")}}^2$를 세워 다른 두 짝으로 연립해도 된다.`,
+          `세 등식 $\\overline{${P("PA")}}^2=\\overline{${P("PB")}}^2$, $\\overline{${P("PB")}}^2=\\overline{${P("PC")}}^2$, $\\overline{${P("PA")}}^2=\\overline{${P("PC")}}^2$ 가운데 서로 다른 둘을 골라 그 하나를 전개하여 일차방정식으로 정리해도 된다.`,
           `$x$, $y$의 계수의 $2$를 빠뜨려 $${eqText(...s.half1)}$로 정리하고 점 $${xy(...s.p1)}$을 얻었다.`,
           undefined,
-          { evidence: "$\\overline{\\mathrm{PA}}^2=\\overline{\\mathrm{PB}}^2$을 전개하여 얻은 일차방정식" },
+          { evidence: "같은 거리의 등식 하나를 전개하여 얻은 일차방정식" },
         ],
         [
           L.ac,
           "$\\overline{\\mathrm{PA}}^2=\\overline{\\mathrm{PC}}^2$을 좌표로 세웠으나 전개하여 일차방정식으로 정리하지 못했다.",
-          `$\\overline{${P("PA")}}^2=\\overline{${P("PC")}}^2$에서 양변의 $x^2$, $y^2$을 먼저 지우고 남은 일차항과 상수항만 정리해도 된다.`,
+          `세 등식 가운데 서로 다른 둘을 고른 풀이에서는 앞의 기준에서 쓰지 않은 다른 하나를 전개하여 일차방정식으로 정리해도 된다.`,
           `상수항을 옮길 때 부호를 바꾸지 않아 $${eqText(...s.flip2)}$로 정리하고 점 $${xy(...s.p2)}$을 얻었다.`,
           undefined,
-          { evidence: "$\\overline{\\mathrm{PA}}^2=\\overline{\\mathrm{PC}}^2$을 전개하여 얻은 일차방정식" },
+          { evidence: "앞의 것과 다른 같은 거리의 등식을 전개하여 얻은 일차방정식" },
         ],
         [
           L.both,
           "한 문자를 소거하여 그 문자의 값은 구했으나 다른 문자의 값을 구하지 못했다.",
-          "한 일차방정식을 한 문자에 대하여 풀어 다른 일차방정식에 대입해도 된다.",
+          "다른 짝의 등식에서 얻은 두 일차방정식을 연립해도 같은 점을 얻는다. 한 일차방정식을 한 문자에 대하여 풀어 다른 일차방정식에 대입해도 된다.",
           `연립하여 구한 값을 바꾸어 적어 점 $${xy(c[1], c[0])}$을 얻었다.`,
           undefined,
           { evidence: "두 일차방정식을 연립하여 구한 $x$, $y$의 값" },

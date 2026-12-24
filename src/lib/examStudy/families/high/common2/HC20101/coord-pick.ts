@@ -79,6 +79,8 @@ export const coordPick = spec<Args>({
       const [, c, bx, by] = a;
       const s = partsOf(...a);
       if (!Number.isFinite(s.k)) return "정수인 두 근이 없다";
+      // 검토 3: 음의 제곱근을 빠뜨린 풀이(a = mid + k)가 정답이 되면 안 된다 — 답은 늘 mid − k 쪽
+      if (a[5] !== 0) return "음의 제곱근을 빠뜨려도 정답이 나온다";
       const shown = [c, bx, by];
       return (
         (s.diff === 0 && "두 점이 축에 나란한 자리") ||
@@ -136,19 +138,19 @@ export const coordPick = spec<Args>({
         ],
         [
           `$(${lin})^2=${s.rest}$이므로 $${lin}=${s.k}$ 또는 $${lin}=-${s.k}$, 곧 $a=${s.mid + s.k}$ 또는 $a=${s.mid - s.k}$이다.`,
-          `$(${lin})^2=${s.rest}$까지 정리했으나 $a$의 두 값을 구하지 못했다.`,
+          `$(${lin})^2=${s.rest}$에서 $a$의 두 값 가운데 하나만 구했다.`,
           `전개하여 $a^2${sgn(p)}a${sgn(q)}=0$, 곧 $(a${sgn(-s.lo)})(a${sgn(-s.hi)})=0$으로 인수분해해도 된다.`,
           `$${lin}=${s.lo - s.mid}$인 경우를 빠뜨려 $a=${s.hi}$ 하나만 얻었다.`,
           undefined,
           { evidence: `$(${lin})^2=${s.rest}$에서 구한 두 값` },
         ],
         [
-          `$${cond}$이므로 $a=${s.lo}$이다.`,
-          "두 값을 구했으나 조건으로 하나를 고르지 않고 두 값을 모두 답했다.",
+          `두 값 가운데 $a=${s.hi}$는 조건 $${cond}$를 만족하지 않으므로 버린다.`,
+          `두 값을 구했으나 조건으로 하나를 고르지 않고 두 값을 모두 답했다. 또는 한 값 $a=${s.hi}$만 구하고 그 값이 조건 $${cond}$에 맞지 않음을 밝혔다.`,
           `두 값을 차례로 조건 $${cond}$에 넣어 보아 만족하는 것을 골라도 된다.`,
           `조건을 거꾸로 읽어 $a=${s.hi}$를 골랐다.`,
           undefined,
-          { evidence: `조건 $${cond}$로 고른 값` },
+          { evidence: `조건 $${cond}$로 버린 값` },
         ],
         `따라서 $a=${s.lo}$이다.`,
       ],
@@ -168,6 +170,6 @@ export const coordPick = spec<Args>({
     need(hits.length === 2, "정수인 두 값이 아닙니다.");
     const ok = hits.filter((v) => (pos ? v > 0 : v < 0));
     need(ok.length === 1, "조건을 만족하는 값이 하나가 아닙니다.");
-    return res(`$a=${ok[0]}$`, [D], [hits[0]!, hits[1]!], [ok[0]!]);
+    return res(`$a=${ok[0]}$`, [D], [hits[0]!, hits[1]!], hits.filter((v) => v !== ok[0]));
   },
 });

@@ -51,7 +51,8 @@ const keyOf = (...a: Args) => axisKey(...a, 0).replace("axis:", "rt:");
 export const rightSum = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "응용",
+  // 검토 10: 세 경우로 나누고 근의 개수를 판별식으로 가린다 — 심화하
+  difficulty: "심화하",
   title: "직각삼각형이 되도록 하는 꼭짓점의 모든 값의 합",
   ability: "reasoning",
   plan: "직각인 꼭짓점을 세 경우로 나누어 피타고라스 정리로 방정식을 세우고, 이차방정식이 되는 경우는 판별식으로 실근의 개수를 가려 서로 다른 값을 모두 더한다.",
@@ -80,7 +81,9 @@ export const rightSum = spec<Args>({
         (c.aA === c.aB && "두 값이 같다") ||
         (c.ab > 90 && "두 점이 멀다") ||
         (!Number.isInteger(c.sum) && "합이 정수가 아니다") ||
-        (c.wrongs.some((w) => w === c.sum) && "흔한 오류의 합이 정답과 같다")
+        (c.wrongs.some((w) => w === c.sum) && "흔한 오류의 합이 정답과 같다") ||
+        // 검토 3: a²−sa=0 을 a 로 나누어 근 0 을 잃어도 합이 같다
+        (c.t === 0 && c.nC === 2 && "C 에서 직각인 경우의 근에 0 이 있다")
       );
     },
     twin: (...a) => keyOf(...a),

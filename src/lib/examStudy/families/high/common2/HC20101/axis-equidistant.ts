@@ -57,7 +57,31 @@ export const axisKey = (...a: Args) => {
       }
   return `axis:${best}`;
 };
+/**
+ * 축 위의 점까지의 거리만 보는 문항의 열쇠: 한 점을 그 축에 대하여 뒤집어도 축 위의 점까지의 거리는 같으므로 두 점의
+ * 축까지의 좌표를 절댓값으로 바꾸어 `axisKey` 를 잡는다(HC20101 검토 5 — 16 과 19 가 같은 문항).
+ */
+export const footKey = (...a: Args) => {
+  const [ax, ay, bx, by, axis] = a;
+  return axis === 0
+    ? axisKey(ax, Math.abs(ay), bx, Math.abs(by), 0)
+    : axisKey(Math.abs(ax), ay, Math.abs(bx), by, 1);
+};
 const names = ["x", "y"];
+/** 고정한 문항(HC20101 검토 — 글자까지 그대로): 검토 차례 11 · 13 · 14 · 16 · 17 · 20 */
+const FIXED: readonly Args[] = [
+  [5, 5, 3, -3, 1],
+  [-6, 4, -2, 6, 1],
+  [3, -4, -3, 2, 0],
+  [2, 2, 4, -4, 0],
+  [3, 5, 6, 2, 0],
+  [5, -4, -3, -2, 1],
+];
+/** 흔한 실수: x좌표와 y좌표를 뒤바꾸어 넣음 — 다른 축의 점을 구한 셈이다 */
+const swapped = (...a: Args) => {
+  const [ax, ay, bx, by, axis] = a;
+  return footOf(ax, ay, bx, by, 1 - axis);
+};
 
 export const axisEquidistant = spec<Args>({
   key: KEY,
@@ -81,8 +105,9 @@ export const axisEquidistant = spec<Args>({
     when: "구하는 점의 좌표가 0 이 아닌 정수이다. 두 점이 그 축에 수직인 한 직선 위에 있지 않다. 두 점에서 그 축까지의 거리가 다르다(같으면 구하는 점이 두 점의 가운데).",
     branch: "두 점이 그 축의 같은 쪽 / 반대쪽",
     load: "구하는 점의 좌표의 절댓값 9 이하",
-    each: () =>
-      pick(
+    each: () => [
+      ...FIXED,
+      ...pick(
         [0, 1].flatMap((axis) =>
           R.flatMap((ax) =>
             R.flatMap((ay) =>
@@ -92,8 +117,9 @@ export const axisEquidistant = spec<Args>({
         ),
         KEY,
       ),
+    ],
     test: (...a) => {
-      const [ax, ay, bx, by, axis] = a;
+      const [ax, ay, bx, by] = a;
       const [[u1, v1], [u2, v2]] = along(...a);
       if (u1 === u2) return "두 점이 축에 수직인 한 직선 위에 있다";
       const p = footOf(...a);
@@ -105,11 +131,12 @@ export const axisEquidistant = spec<Args>({
           [ax, ay],
           [bx, by],
         ]) && "그림의 이름표가 붙는다") ||
-        (p === (u1 + u2) / 2 && "두 점의 가운데와 같다")
+        (p === (u1 + u2) / 2 && "두 점의 가운데와 같다") ||
+        (swapped(...a) === p && "x좌표와 y좌표를 뒤바꾸어도 같은 답이다")
       );
     },
-    twin: (...a) => axisKey(...a),
-    same: (...a) => [axisKey(...a)],
+    twin: (...a) => footKey(...a),
+    same: (...a) => [footKey(...a)],
     count: 10,
     // 묶음에 더하는 판단을 빼면(거리의 제곱을 같게 놓지 않고) 두 점의 그 축 좌표의 가운데를 답한다.
     drop: (...a) => {

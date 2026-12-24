@@ -62,7 +62,7 @@ export const triangleShape = spec<Args>({
   pre: [],
   bundle: "삼각형의 모양 판정",
   figure: { both: "세 꼭짓점 A, B, C 의 좌표" },
-  prompt: `그림과 같이 좌표평면 위의 세 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$, $${P("C")}(@, @)$을 꼭짓점으로 하는 삼각형 $${P("ABC")}$는 어떤 삼각형인지 말하시오.`,
+  prompt: `그림과 같이 좌표평면 위의 세 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$, $${P("C")}(@, @)$을 꼭짓점으로 하는 삼각형 $${P("ABC")}$에서 길이가 같은 두 변이나 직각인 꼭짓점이 있으면 함께 밝혀, 변의 길이와 직각의 유무에 따라 어떤 삼각형인지 말하시오.`,
   args: [],
   more: {
     domain: "꼭짓점의 좌표는 절댓값 2 ~ 6 의 정수",
@@ -96,7 +96,21 @@ export const triangleShape = spec<Args>({
         const [p, q] = [ps[i]!, ps[(i + 1) % 3]!];
         return p[0] === q[0] || p[1] === q[1];
       }).length;
-      return (s.some((v) => v > 100) && "변이 길다") || (flat >= 2 && "축에 나란한 두 변으로 직각이 보인다");
+      // 검토 3: 두 좌표 모두 차 대신 합을 써서 구한 모양이 정답과 같으면 버린다
+      const sum3 = [0, 1, 2].map((i) => {
+        const [u, v] = [ps[(i + 1) % 3]!, ps[(i + 2) % 3]!];
+        return (u[0] + v[0]) ** 2 + (u[1] + v[1]) ** 2;
+      });
+      const wr3 = {
+        right: [0, 1, 2].find((i) => sum3[i] === sum3[(i + 1) % 3]! + sum3[(i + 2) % 3]!),
+        apex: [0, 1, 2].find((i) => sum3[(i + 1) % 3] === sum3[(i + 2) % 3]),
+      };
+      const { right, apex } = shapeOf(ps);
+      return (
+        (s.some((v) => v > 100) && "변이 길다") ||
+        (flat >= 2 && "축에 나란한 두 변으로 직각이 보인다") ||
+        (wr3.right === right && wr3.apex === apex && "좌표의 차 대신 합을 써도 같은 모양이다")
+      );
     },
     twin: (...a) => triKey(ptsOf(...a)),
     same: (...a) => [triKey(ptsOf(...a))],
