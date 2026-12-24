@@ -12,11 +12,22 @@
  * 늘리지 않는 유형과 까닭:
  * - judge-position-statements: 보기 묶음(명제 셋)이 공개한 판에 얼려 있어 새 묶음을 더할 수 없다.
  */
-import { remark, retext, rewrong } from "../../more";
+import { reline, remark, retext, rewrong } from "../../more";
+import { sgn } from "../../mp";
+import { plot } from "../../plot";
 import { more, type HighCase, type HighExpansion, type More } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
 import { mismatch, settle, slips } from "../roots/xhkit";
-import { factorT, lineT, meeting, peak, quadT, vertexT, type Tri } from "./kit";
+import {
+  factorT,
+  less,
+  lineT,
+  meeting,
+  peak,
+  quadT,
+  vertexT,
+  type Tri,
+} from "./kit";
 import { q11 } from "./q11";
 import { x11Extra } from "./x11extra";
 
@@ -80,29 +91,91 @@ const CT = {
 /** tangent-with-given-slope의 오답 설명(검토 HC10211 전반 40~44 — 어느 항을 어떻게 틀렸는지 적는다) */
 const TG = {
   sign: "이항할 때 부호를 바꾸지 않았다.",
-  signNew:
-    "판별식을 $n$에 대하여 정리할 때 상수항을 이항하면서 부호를 바꾸지 않았다.",
+  /**
+   * 검토(HC10211 마감 26 ③): 해설대로 정리한 일차식에서 상수항을 그대로 옮기면 다른 보기가 된다. 이 보기는 판별식의
+   * 첫 항(일차항의 계수의 제곱)을 이항하면서 부호를 바꾸지 않은 값이다. B는 연립한 식의 일차항의 계수이다.
+   */
+  signNew: (B: number, a: number, c: number) =>
+    `$${B * B}${sgn(-4 * a)}(${less(c, "n")})=0$에서 $${B * B}$를 이항할 때 부호를 바꾸지 않았다.`,
   four: "판별식에서 $4$배한 것을 빠뜨렸다.",
   fourNew: "판별식을 세울 때 상수항에 $4$와 이차항의 계수를 곱하지 않았다.",
 };
-const tgPatch = (item: HighCase) =>
-  rewrong(rewrong(item, TG.sign, TG.signNew), TG.four, TG.fourNew);
-/** touching-x-axis-through-point: 접점이 원점이면 «y=-2x²=-2x²»처럼 같은 식을 두 번 쓴다(검토 HC10211 전반 60 · 61). */
+const tgPatch = (item: HighCase, m: number, a: number, b: number, c: number) =>
+  rewrong(rewrong(item, TG.sign, TG.signNew(b - m, a, c)), TG.four, TG.fourNew);
+/**
+ * touching-x-axis-through-point: 접점이 원점이면 «y=-2x²=-2x²»처럼 같은 식을 두 번 쓴다(검토 HC10211 전반 60 · 61).
+ * 검토(HC10211 마감 50~52 기준 1 · 2): 기준 1이 허용한 «판별식과 점의 좌표를 연립»은 h 없이 a를 바로 구하므로, 기준 1의
+ * 부분 점수와 기준 2의 다른 풀이에 그 길을 함께 적는다.
+ */
 function tpPatch(item: HighCase, k: number): HighCase {
   const [sq, ex] = [vertexT(k, 0, 0), quadT([k, 0, 0])];
-  return sq === ex ? retext(item, `y=${sq}=${ex}`, `y=${ex}`) : item;
+  let out = sq === ex ? retext(item, `y=${sq}=${ex}`, `y=${ex}`) : item;
+  out = remark(
+    out,
+    markAt(out, 0),
+    1,
+    "$h$에 대한 식은 바르게 세웠으나 $h$의 값을 하나만 구했다(연립하여 푼 경우에는 $a$의 값을 하나만 구했다).",
+  );
+  const i2 = markAt(out, 1);
+  const alt = (out.steps[i2] as readonly string[])[2];
+  return remark(
+    out,
+    i2,
+    2,
+    alt.replace(
+      "$h$의 값을 넣어도 된다.",
+      "$h$의 값을 넣거나, 연립하여 구한 $a$의 값마다 $b$의 값을 구해도 된다.",
+    ),
+  );
 }
 /** every-line-through-inner-point의 기준 1 오류 */
 const EL = {
   sign: "직선의 식을 전개할 때 $m$이 곱해진 상수항의 부호를 반대로 썼다.",
 };
 /**
+ * tangent-to-graph-with-labeled-cuts의 그림(검토 HC10211 마감 85): y절편의 수가 곡선을 피하느라 점 아래(dy 18)로 밀리면
+ * 곡선과 y축이 만나는 자리보다 낮게 읽힌다. 그때만 y축의 오른쪽 위부터 자리를 찾아 다시 그린다(공개 판의 그림 호출과 같은
+ * 입력에 자리 후보만 더한다).
+ */
+function relabel(item: HighCase, a: number, p: number, r: number): HighCase {
+  const f = meeting(a, p, r);
+  const labels = (item.figure as { labels?: { at: number[]; dy: number }[] })
+    ?.labels;
+  const y = labels?.find((l) => l.at[0] === 0 && l.at[1] === f[2]);
+  if (!y || y.dy !== 18) return item;
+  return {
+    ...item,
+    figure: plot({
+      curves: [{ c: f, name: "y=f(x)" }],
+      x: [p, r],
+      y: [f[2]],
+      // 위의 자리가 모두 막히면 처음 그림의 자리(점 아래)로 돌아간다 — 다시 그려서 고를 수 없게 되는 조건은 없다.
+      ySpots: [
+        [7, -6, "start"],
+        [-7, -6, "end"],
+        [7, 6, "start"],
+        [-7, 6, "end"],
+        [-7, 18, "end"],
+        [7, 18, "start"],
+      ],
+    }),
+  };
+}
+/**
  * tangent-to-graph-with-labeled-cuts: 기준 1의 만점 문장에 a를 놓는 식을 넣고(검토 HC10211 후반 85~87 기준 1), 기준 2의
  * «최댓값 또는 최솟값» 대안은 뒤 차시(HC10212)라 완전제곱식 · 중근으로 바꾼다(총괄 3).
  */
-function lcPatch(item: HighCase, p: number, r: number): HighCase {
+function lcPatch(item: HighCase, a: number, p: number, r: number): HighCase {
   const [i1, i2] = [markAt(item, 0), markAt(item, 1)];
   const full = (item.steps[i1] as readonly string[])[0];
+  // 검토(HC10211 마감 84~86): 첫 줄의 «f(x)=…로 놓을 수 있다» 바로 뒤에 같은 식이 기준 1에서 되풀이된다. 첫 줄은 근만 말한다.
+  const first = item.steps.findIndex((l) => typeof l === "string");
+  item = reline(
+    item,
+    first,
+    `그림에서 그래프가 $x$축과 만나는 점의 $x$좌표는 $${p}$, $${r}$이다.`,
+  );
+  item = relabel(item, a, p, r);
   const out = remark(
     item,
     i1,
@@ -163,12 +236,19 @@ function pairCount(N: number, m: number) {
  * «다른 직선은 확인하지 않았다»는 a, b가 그대로라 오류가 아니다 — 끝이 달라지는 «a의 부호를 바꾸어 대입»으로 바꾼다.
  */
 function ptPatch(item: HighCase): HighCase {
-  const first = /므로 \$([^$]+)\$이다\.$/.exec(item.steps[0] as string);
+  const line0 = item.steps[0] as string;
+  const first = /므로 \$([^$]+)\$이다\.$/.exec(line0);
   const i1 = markAt(item, 0);
   const full = (item.steps[i1] as readonly string[])[0];
   if (!first) throw Error("첫째 직선의 조건식을 찾지 못했습니다.");
-  const out = remark(
+  // 검토(HC10211 마감 102~106): 같은 조건식이 첫 줄과 기준 1에 거듭 나온다. 첫 줄은 중근을 가진다는 데서 끝낸다.
+  let out = reline(
     item,
+    0,
+    line0.replace(/이 중근을 가지므로 \$[^$]+\$이다\.$/, "이 중근을 가진다."),
+  );
+  out = remark(
+    out,
     i1,
     0,
     full.replace(
@@ -176,11 +256,19 @@ function ptPatch(item: HighCase): HighCase {
       `첫째 직선에 접할 조건은 $${first[1]}$이고, 둘째 직선에서도`,
     ),
   );
-  return remark(
+  const i2 = markAt(out, 1);
+  out = remark(
     out,
-    markAt(out, 1),
+    i2,
     3,
     "구한 $a$의 값의 부호를 바꾸어 대입하여 $b$를 구했다.",
+  );
+  // 기준 1이 허용한 «접점의 x좌표를 문자로 두고 완전제곱식과 비교»는 b를 상수항에서 바로 얻는다(검토 마감 102~106 기준 2).
+  return remark(
+    out,
+    i2,
+    2,
+    "둘째 식에 대입하거나, 접점의 $x$좌표를 넣은 완전제곱식의 상수항을 비교하여 $b$의 값을 구해도 된다.",
   );
 }
 /** remainder-from-line-intersections: 기준 1의 만점 문장에 a를 놓는 식을 넣는다(검토 HC10211 후반 117~121 기준 1). */
@@ -194,13 +282,21 @@ function rmPatch(
 ): HighCase {
   const i1 = markAt(item, 0);
   const full = (item.steps[i1] as readonly string[])[0];
-  return remark(
+  // 검토(HC10211 마감 107~111): 첫 줄의 «f(x)=…로 놓을 수 있다» 바로 뒤에 같은 식이 기준 1에서 되풀이된다. 첫 줄은 근만
+  // 말하고, 식은 기준 1에서 놓는다. 직선의 식이 음수로 시작하면 «+(-x-3)»의 괄호를 뺀다(107 · 109 · 110).
+  const line = lineT(m, k);
+  const out = reline(
     item,
+    0,
+    `$f(x)-(${line})=0$의 두 근은 $${p}$, $${r}$이다.`,
+  );
+  return remark(
+    out,
     i1,
     0,
     full.replace(
       `$x=${w}$를 대입하면`,
-      `$f(x)=a${factorT(1, p, r)}+(${lineT(m, k)})$에 $x=${w}$를 대입하면`,
+      `$f(x)=a${factorT(1, p, r)}${line.startsWith("-") ? line : `+(${line})`}$로 놓고 $x=${w}$를 대입하면`,
     ),
   );
 }
@@ -345,6 +441,16 @@ function judgePatch(
 /** 여러 표현 가운데 사전 차례로 가장 앞의 것(뒤집은 것과 원래 것을 같은 열쇠로) */
 const canon = (...forms: readonly (readonly unknown[])[]) =>
   forms.map((f) => JSON.stringify(f)).sort()[0];
+/**
+ * 검토(HC10211 마감 총괄 1): 그래프와 직선을 함께 배로 하면 같은 문항이다. 배로 해도 그대로인 값(계수를 이차항의 계수로 나눈
+ * 값)을 약분한 분수의 글로 견준다. 옛 열쇠는 그대로 두고 이 값으로 지은 열쇠를 하나 더 둔다.
+ */
+const per = (n: number, d: number) => {
+  const gcd = (x: number, y: number): number =>
+    y ? gcd(y, x % y) : Math.abs(x);
+  const g = gcd(n, d) * Math.sign(d) || 1;
+  return `${n / g}/${d / g}`;
+};
 /** 서로 다른 두 수 p<r */
 const pairs = (lo: number, hi: number) =>
   grid(span(lo, hi), span(lo, hi)).filter(([p, r]) => p < r);
@@ -379,7 +485,12 @@ export const x11: HighExpansion = {
           (b % (2 * a) !== 0 && "접점이 정수 아님") ||
           (Math.abs((b * b) / (4 * a)) > 40 && "값이 큼"),
         // 검토(HC10211 전반 5=8, 6=9): x, y의 부호를 바꾸면(a, b의 부호) 같은 문항이다.
-        same: (a, b) => [`touch:${Math.abs(a)},${Math.abs(b)}`],
+        // 검토(HC10211 마감 총괄 1): 배로 한 것도 같은 문항이다. 늘린 5(-2x²-12x+k)는 공개 1(x²-6x+k)을 -2배하고 좌우로
+        // 뒤집은 것이었다.
+        same: (a, b) => [
+          `touch:${Math.abs(a)},${Math.abs(b)}`,
+          `touch-k:${per(Math.abs(b), Math.abs(a))}`,
+        ],
         // 검토(HC10211 전반 6 ④ · 7 ⑤ · 8 ④): 적힌 대로면 식에 k가 남지 않는다. 보기는 그 판별식의 값이다.
         patch: (item: HighCase) => rewrong(item, CT.noK, CT.noKNew),
         audit: (a, b, under) => {
@@ -398,9 +509,12 @@ export const x11: HighExpansion = {
             [CT.noKNew]: b * b - 4 * a,
           });
         },
-        // 옮긴 것 · 배수를 같은 문항으로 거르면 남는 조건의 정답 번호가 ③에 몰려 다섯째는 셋째 ③이 되고, 넷이면 넷째가
-        // 갈래 상한(합 9 의 절반 4)에 걸린다. 셋.
-        count: 3,
+        // 검토(HC10211 마감 5): 배수까지 같은 문항으로 거르면 남는 것은 b/a가 8 · 10 · 12인 조건뿐이고, 셋 모두 정답보다 작은
+        // 오답 값이 둘이라 정답이 ②나 ③에만 놓인다. 셋을 두면 한 번호가 둘이 된다. 둘이면 합이 7이라 갈래 상한이 3인데
+        // 공개 판이 아래로 볼록 3이어서 앞 판의 7(아래로 볼록)을 둘 수 없다. 하나(앞 판의 6)만 둔다(늘린 5 · 7을 뺐다).
+        count: 1,
+        // 뺀 7 · 5의 번호 ② · ①을 차시 전체의 수에 그대로 더해 뒤에 고르는 객관식이 그대로이게 한다(총괄 결정 (나)).
+        keepMarks: ["②", "①"],
       }),
       "shifted-roots-from-graph": more<
         [number, number, number, number, number]
@@ -475,7 +589,17 @@ export const x11: HighExpansion = {
         },
         // 검토(HC10211 전반 18=20, 총괄 4): 그래프와 직선을 함께 위아래로 옮기면(c) 답만 그만큼 옮겨지고, y의 부호를 바꾸면
         // 최댓값과 최솟값이 바뀔 뿐이다.
-        same: (a, b, _c, m) => [`extreme:${Math.abs(a)},${Math.abs(b - m)}`],
+        // 검토(HC10211 마감 총괄 1): 배로 한 것도 같은 문항이다. 늘린 14(-2x²-7x-5와 x+k, 연립하면 -2x²-8x)는 공개
+        // 1(x²-2x+5와 2x+k, 연립하면 x²-4x)을 -2배하고 좌우로 뒤집은 것이었다.
+        same: (a, b, _c, m) => [
+          `extreme:${Math.abs(a)},${Math.abs(b - m)}`,
+          `extreme-k:${per(Math.abs(b - m), Math.abs(a))}`,
+        ],
+        // 검토(HC10211 마감 14, 결정 9의 군더더기 괄호): 상수항이 음수이면 «+(-5-k)»를 «-5-k»로 쓴다.
+        patch: (item: HighCase, _a: number, _b: number, c: number) =>
+          c < 0
+            ? retext(item, `+(${less(c, "k")})=0`, `${less(c, "k")}=0`)
+            : item,
         // 이 열쇠로는 공개한 다섯과 다른 것이 하나뿐이다(--probe). 채우지 않는다.
         count: 1,
       }),
@@ -595,7 +719,12 @@ export const x11: HighExpansion = {
         },
         // 검토(HC10211 전반 21 · 23, 총괄 4): 연립한 식은 a(x-p)(x-r)=0이라 a의 배수, 좌우 · 위아래로 옮긴 것(p, r, k)은
         // 같은 문항이다. 남는 것은 두 근의 차와 직선의 기울기(x를 -x로 바꾸면 부호만 바뀐다)이다.
-        same: (_a, p, r, m) => [`cross:${r - p},${Math.abs(m)}`],
+        // 검토(HC10211 마감 총괄 1): 그래프와 직선을 함께 배로 한 것도 같은 문항이다. 늘린 15(-2(x-2)²+2x+2와 2x+2)는 공개
+        // 5((x+4)²+x+3과 x+3)를 -2배하고 좌우로 뒤집어 옮긴 것이었다.
+        same: (a, p, r, m) => [
+          `cross:${r - p},${Math.abs(m)}`,
+          `cross-k:${r - p},${per(Math.abs(m), Math.abs(a))}`,
+        ],
         // 갈래(접함)의 상한과 이 열쇠로 하나만 남는다(--probe). 채우지 않는다.
         count: 1,
       }),
@@ -625,11 +754,20 @@ export const x11: HighExpansion = {
           );
         },
         // 총괄 4(평행이동 · 부호): 위아래로 옮기면(c) 답만 그만큼 옮겨지고, y의 부호를 바꾸면 답의 부호만 바뀐다.
-        same: (m, a, b) => [`slope:${Math.abs(a)},${Math.abs(b - m)}`],
-        patch: (item: HighCase) => tgPatch(item),
+        same: (m, a, b) => [
+          `slope:${Math.abs(a)},${Math.abs(b - m)}`,
+          // 검토(HC10211 마감 총괄 1): 배로 한 것
+          `slope-k:${per(Math.abs(b - m), Math.abs(a))}`,
+        ],
+        patch: (item: HighCase, m: number, a: number, b: number, c: number) =>
+          tgPatch(item, m, a, b, c),
         audit: (m, a, b, c, under) => {
           const item = tgPatch(
             x11Base("tangent-with-given-slope", m, a, b, c, under),
+            m,
+            a,
+            b,
+            c,
           );
           // 연립한 ax²+Bx+(c-n)=0이 중근을 가질 조건 B²-4a(c-n)=0을 설명대로 바꾸어 다시 푼다.
           const B = b - m;
@@ -637,7 +775,8 @@ export const x11: HighExpansion = {
           const t = -B / (2 * a);
           return (
             mismatch(item, {
-              [TG.signNew]: c + (B * B) / (4 * a),
+              // B²을 이항하며 부호를 그대로 두면 -4a(c-n)=B², n=c+B²/(4a)
+              [TG.signNew(B, a, c)]: c + (B * B) / (4 * a),
               "이차함수의 $y$절편을 그대로 답했다.": c,
               [TG.fourNew]: c - B * B,
               "$y$절편의 부호를 반대로 썼다.": -n,
@@ -744,11 +883,12 @@ export const x11: HighExpansion = {
         // 바꾸면 부호만 바뀐다. 두 기울기와 |a|가 같으면 같은 문항이다.
         same: (a, b, _c, s, t) => {
           const ms = [2 * a * s + b, 2 * a * t + b].sort((x, y) => x - y);
+          const back = ms.map((v) => -v).sort((x, y) => x - y);
+          const k = (v: readonly number[]) => v.map((x) => per(x, Math.abs(a)));
           return [
-            `twotan:${Math.abs(a)},${canon(
-              ms,
-              ms.map((v) => -v).sort((x, y) => x - y),
-            )}`,
+            `twotan:${Math.abs(a)},${canon(ms, back)}`,
+            // 검토(HC10211 마감 총괄 1): 배로 하면 두 기울기도 같은 배가 된다.
+            `twotan-k:${canon(k(ms), k(back))}`,
           ];
         },
         count: 5,
@@ -780,6 +920,8 @@ export const x11: HighExpansion = {
         // 총괄 4(평행이동 · 부호): 꼭짓점과 직선을 함께 위아래로 옮기거나 y의 부호를 바꾸어도 두 근의 곱은 그대로다.
         same: (a, h, k, v) => [
           `vertex:${Math.abs(a)},${Math.abs(h)},${(k - v) * Math.sign(a)}`,
+          // 검토(HC10211 마감 총괄 1): 배로 한 것
+          `vertex-k:${Math.abs(h)},${per(k - v, a)}`,
         ],
         // 검토(HC10211 전반 55~59): «꼭짓점의 x좌표의 부호를 그대로 옮김»은 a와 상수항이 그대로라 끝까지 해도 정답이
         // 나온다. 끝이 달라지는 «y좌표의 부호를 반대로»로 바꾼다.
@@ -811,21 +953,25 @@ export const x11: HighExpansion = {
       }),
       "touching-x-axis-through-point": more<[number, number, number]>({
         domain:
-          "이차항의 계수 k는 ±1, ±2, 지나는 점의 x좌표 p는 -5~5, 접점과의 거리 r은 1~4",
-        when: "지나는 점의 x좌표의 부호만 바꾼 것은 같은 문항이다.",
+          "이차항의 계수 k는 ±1, ±2, 지나는 점의 x좌표 p는 -5~5, 접점과의 거리 r은 1~7",
+        when: "지나는 점의 x좌표의 부호만 바꾼 것은 같은 문항이다. 점이 y축 위에 있으면 b를 바로 읽으므로 뺀다.",
         branch: "아래로 볼록 / 위로 볼록",
         load: "계수의 절댓값 60 이하",
         each: () =>
           spread(
-            grid([1, -1, 2, -2], span(-5, 5), span(1, 4)),
+            grid([1, -1, 2, -2], span(-5, 5), span(1, 7)),
             "touching-x-axis-through-point",
           ),
         test: (k, p, r) =>
-          [p - r, p + r].some(
+          ([p - r, p + r].some(
             (h) => Math.abs(k * h * h) > 60 || Math.abs(2 * k * h) > 60,
-          ) && "값이 큼",
+          ) &&
+            "값이 큼") ||
+          (p === 0 && "점이 y축 위"),
         // 검토(HC10211 전반 62=63 · 60 · 64 · 63=공개 60, 총괄 4): y의 부호를 바꾼 것(k), 좌우로 옮긴 것(p)은 같은 문항이다.
-        same: (k, _p, r) => [`touchpt:${Math.abs(k)},${r}`],
+        // 검토(HC10211 마감 52=공개 56, 총괄 1): 이차함수를 배로 한 것도 같은 문항이다. 식 k(x-h)²과 점 (p, kr²)은 옮기고
+        // 배로 하면 접점과의 거리 r 하나만 남는다. 공개 판이 r=1~5를 모두 썼다(늘린 50=공개 57 · 51=공개 60 도 같다).
+        same: (_k, _p, r) => [`touchpt:${r}`],
         patch: (item: HighCase, k: number) => tpPatch(item, k),
         audit: (k, p, r) => {
           const item = tpPatch(
@@ -844,7 +990,9 @@ export const x11: HighExpansion = {
             },
           );
         },
-        count: 3,
+        // 계수 60 이하로 남는 거리는 6뿐이다(7은 점이 y축 위). 공개 판이 아래로 볼록 3 · 위로 볼록 2라 하나를 더하면
+        // 위로 볼록 갈래가 상한(합 6의 절반)에 닿는다. 하나.
+        count: 1,
       }),
       /* ── 심화하 ── */
       "difference-function-from-graph": more<
@@ -881,6 +1029,8 @@ export const x11: HighExpansion = {
         // 총괄 4(부호): y의 부호를 바꾸면(a, v의 부호) 두 근의 곱이 그대로다.
         same: (a, p, r, _m, _k, v) => [
           `diff:${Math.abs(a)},${v * Math.sign(a)},${canon([p, r], [-r, -p])}`,
+          // 검토(HC10211 마감 총괄 1): 배로 한 것
+          `diff-k:${per(v, a)},${canon([p, r], [-r, -p])}`,
         ],
         audit: (a, p, r, m, k, v, under) => {
           const w = p * r - v / a;
@@ -924,12 +1074,14 @@ export const x11: HighExpansion = {
             "값이 큼"),
         same: (a, s, t, m, k) => [
           `common:${a},${k},${canon([s, t, m], [-t, -s, -m])}`,
+          // 검토(HC10211 마감 총괄 1): 배로 한 것
+          `common-k:${per(k, a)},${canon([s, t, per(m, a)], [-t, -s, per(-m, a)])}`,
         ],
         count: 5,
       }),
       "integers-between-two-lines": more<[number, number, number]>({
         domain: "일차항의 계수 b는 ±1~6, 두 직선의 기울기 m, w는 ±1~8",
-        when: "만나는 직선 쪽의 경계가 만나지 않는 직선 쪽의 경계보다 크고, 정수 k가 1개 이상 15개 이하이다. 답은 (b-m)², (b-w)²로만 정해진다.",
+        when: "만나는 직선 쪽의 경계가 만나지 않는 직선 쪽의 경계보다 크고, 정수 k가 1개 이상 15개 이하이다. 두 경계 가운데 하나 이상이 정수이다. 답은 (b-m)², (b-w)²로만 정해진다.",
         branch: "경계가 분수 / 정수",
         load: "정수의 개수 15 이하",
         each: () =>
@@ -943,7 +1095,10 @@ export const x11: HighExpansion = {
           return (
             (m === w && "두 직선이 같음") ||
             (count < 1 && "정수가 없음") ||
-            (count > 15 && "값이 큼")
+            (count > 15 && "값이 큼") ||
+            // 검토(HC10211 마감 72, 총괄 2): 두 경곗값 U/4, L/4가 모두 정수가 아니면 «서로 다른 두 점»과 «만나지 않는다»에
+            // 등호를 넣어도 같은 개수가 나온다. 경곗값 하나 이상이 정수인 것만 쓴다.
+            (U % 4 !== 0 && L % 4 !== 0 && "등호를 넣어도 같은 개수")
           );
         },
         same: (b, m, w) => [`between:${(b - m) ** 2},${(b - w) ** 2}`],
@@ -1009,16 +1164,18 @@ export const x11: HighExpansion = {
             (Math.abs(k) > 40 && "값이 큼")
           );
         },
+        // 검토(HC10211 마감 총괄 1): 이차함수와 직선을 함께 배로 하면(a, m) 같은 문항이다. 기울기는 a로 나눈 값으로 견준다.
         same: (a, p, r, m) => [
-          `labeled:${a},${canon([p, r, m], [-r, -p, -m])}`,
-          // 검토(HC10211 후반 85 · 87): 그림의 이차함수가 같고 기울기만 다른 것도 막는다.
-          `labeled-f:${a},${canon([p, r], [-r, -p])}`,
+          `labeled:${canon([p, r, m / a], [-r, -p, -m / a])}`,
+          // 검토(HC10211 후반 85 · 87): 그림의 이차함수가 같고(배수 포함) 기울기만 다른 것도 막는다.
+          `labeled-f:${canon([p, r], [-r, -p])}`,
         ],
         patch: (item: HighCase, a: number, p: number, r: number) =>
-          lcPatch(item, p, r),
+          lcPatch(item, a, p, r),
         audit: (a, p, r, m) => {
           const item = lcPatch(
             x11Base("tangent-to-graph-with-labeled-cuts", a, p, r, m),
+            a,
             p,
             r,
           );
@@ -1073,6 +1230,8 @@ export const x11: HighExpansion = {
         // 총괄 4(평행이동): 처음 두 근과 w를 함께 옮기면 새 두 근이 그대로다. 남는 것은 u, s-2w, t-ws+w²이다.
         same: (s, t, u, w) => [
           `compose:${u},${s - 2 * w},${t - w * s + w * w}`,
+          // 검토(HC10211 마감 총괄 1): f의 그래프를 좌우로 뒤집으면 (s, t, u, w)가 (-s, t, -u, -w)가 되고 방정식은 그대로다.
+          `compose-k:${Math.abs(u)},${(s - 2 * w) * Math.sign(u)},${t - w * s + w * w}`,
         ],
         patch: (item: HighCase, s: number, t: number, u: number, w: number) =>
           rcPatch(item, s, t, u, w),
@@ -1129,7 +1288,16 @@ export const x11: HighExpansion = {
             ((reversed === v || near === v) && "부등호를 반대로 해도 정답")
           );
         },
-        same: (N, m) => [`pairs:${N},${m}`],
+        // 검토(HC10211 마감 89=91, 총괄 1): 식과 직선이 같고 살피는 a의 값이 같으면 N만 다른 같은 문항이다.
+        same: (N, m) => [
+          `pairs:${m},${pairCount(N, m)
+            .rows.map(([a]) => a)
+            .join("+")}`,
+        ],
+        // 91(28, 6)을 막으면 그 자리의 후보 가운데 (15, 2)와 (19, 4)가 ④로 나간다. 고를 때만 둘을 바꾸기 전 91의 번호
+        // ①로 세어, 앞에 선 (15, 2)가 고르고 뒤에 고르는 객관식이 그대로이게 한다(총괄 결정 (나)).
+        pickMark: (N: number, m: number) =>
+          (N === 15 && m === 2) || (N === 19 && m === 4) ? "①" : undefined,
         patch: (item: HighCase) => rewrong(item, CP.reverse, CP.meet),
         audit: (N, m, under) => {
           const item = rewrong(
@@ -1176,7 +1344,11 @@ export const x11: HighExpansion = {
             (Math.abs(k) > 60 && "값이 큼")
           );
         },
-        same: (a, p, s, m) => [`complex:${a},${s},${canon([p, m], [-p, -m])}`],
+        same: (a, p, s, m) => [
+          `complex:${a},${s},${canon([p, m], [-p, -m])}`,
+          // 검토(HC10211 마감 총괄 1): 그래프와 직선을 함께 배로 한 것
+          `complex-k:${s},${canon([p, per(m, a)], [-p, per(-m, a)])}`,
+        ],
         count: 5,
       }),
       "sum-of-two-functions-from-graph": more<
@@ -1247,11 +1419,12 @@ export const x11: HighExpansion = {
           ) && "값이 큼",
         // 총괄 4(평행이동 · 부호): 이차항의 계수가 같은 포물선은 서로 평행이동한 것이다. 축에서 두 접점까지의 자리와 |k|가
         // 같으면 같은 문항이다.
+        // 검토(HC10211 마감 102=103, 총괄 1): 그래프와 두 직선을 함께 배로 하면(k) 같은 문항이다. |k|를 열쇠에서 뺀다.
+        // 공개 판의 조건은 두 접점이 큰 차례로 적힌 것도 있어 차례를 정렬해 견준다.
         same: (k, a, _b, s, t) => {
           const h = -a / (2 * k);
-          return [
-            `twoline:${Math.abs(k)},${canon([s - h, t - h], [h - t, h - s])}`,
-          ];
+          const up = (v: number[]) => v.sort((x, y) => x - y);
+          return [`twoline:${canon(up([s - h, t - h]), up([h - t, h - s]))}`];
         },
         patch: (item: HighCase) => ptPatch(item),
         audit: (k, a, b, s, t) => {
@@ -1316,9 +1489,17 @@ export const x11: HighExpansion = {
               "f(x)를 정하지 않아도 나머지가 나옴")
           );
         },
-        same: (m, k, p, r, w, a, s, t) => [
-          `remainder:${[m, k, p, r, w, a, s, t].join(",")}`,
-        ],
+        same: (m, k, p, r, w, a, s, t) => {
+          // 검토(HC10211 마감 총괄 1): 그래프와 직선을 함께 배로 한 것(m, k, a), 좌우로 뒤집은 것(p, r, w, s, t, m의 부호)
+          const up = (v: number[]) => v.sort((x, y) => x - y);
+          return [
+            `remainder:${[m, k, p, r, w, a, s, t].join(",")}`,
+            `remainder-k:${canon(
+              [per(m, a), per(k, a), ...up([p, r]), w, ...up([s, t])],
+              [per(-m, a), per(k, a), ...up([-p, -r]), -w, ...up([-s, -t])],
+            )}`,
+          ];
+        },
         patch: (
           item: HighCase,
           m: number,
@@ -1450,7 +1631,14 @@ export const x11: HighExpansion = {
           const up = [s - k, t - k]
             .map((v) => v * Math.sign(a))
             .sort((x, y) => x - y);
-          return [`inner-fn:${Math.abs(h)},${up.join(",")}`];
+          // 검토(HC10211 마감 총괄 1): 그래프와 두 가로선을 함께 배로 한 것
+          const k2 = [s - k, t - k]
+            .sort((x, y) => x / a - y / a)
+            .map((v) => per(v, a));
+          return [
+            `inner-fn:${Math.abs(h)},${up.join(",")}`,
+            `inner-fn-k:${Math.abs(h)},${k2.join(",")}`,
+          ];
         },
         patch: (item: HighCase) => rewrong(item, QF.one, QF.oneNew),
         audit: (a, h, k, s, t, under) => {
@@ -1578,7 +1766,9 @@ export const x11: HighExpansion = {
             ((p === 0 || r === 0) && "교점이 y축 위")
           );
         },
-        same: (a, p, r, m, k, u) => [`parallel:${a},${p},${r},${m},${k},${u}`],
+        // 검토(HC10211 마감 132=135, 총괄 1): 새 두 교점은 p, r, u로만 정해지고(f(x)에서 직선을 뺀 식의 배수 a와 직선은 n만
+        // 옮긴다), 그림의 두 교점도 p, r이다. p, r, u가 같으면 같은 문항이다.
+        same: (_a, p, r, _m, _k, u) => [`parallel:${p},${r},${u}`],
         patch: (
           item: HighCase,
           a: number,

@@ -318,7 +318,7 @@ const cancelSquare = spec({
   args: [],
   more: {
     domain: "괄호 안의 수 p는 ±1~4, 상수항 q는 ±1~15",
-    when: "p²≠q이다(그러면 판별식이 k에만 비례한다).",
+    when: "p²≠q이다(그러면 판별식이 k에만 비례한다). 경곗값 (q-p²)/(2p)가 정수이다(등호를 넣은 실수가 다른 답에 이른다).",
     branch: "정수 k의 최댓값 / 최솟값",
     load: "답의 절댓값 20 이하",
     each: () =>
@@ -328,11 +328,15 @@ const cancelSquare = spec({
       return (
         (p * p === qq && "상수항이 0") ||
         (Math.abs(v) > 20 && "값이 큼") ||
-        ([p, qq].includes(v) && "발문의 수가 답")
+        ([p, qq].includes(v) && "발문의 수가 답") ||
+        // 검토(HC10211 마감 32 · 34 · 35, 총괄 2): 경곗값 (q-p²)/(2p)가 정수가 아니면 «만나지 않는다»에 등호를 넣어
+        // D/4≤0으로 풀어도 같은 답이 나온다. 그 실수가 다른 답에 이르는 조건만 쓴다.
+        (extreme(p, ckD(p, qq), false) === v && "등호를 넣어도 같은 답")
       );
     },
-    // 정답 자리의 씨앗 s는 단답형에서 쓰지 않는다. 같은 p, q는 한 문항.
-    same: (p, qq) => [`cancel:${p},${qq}`],
+    // 정답 자리의 씨앗 s는 단답형에서 쓰지 않는다. x를 -x로, k를 -k로 바꾸면 (p, q)가 (-p, q)가 되고 최댓값과 최솟값이
+    // 맞바뀐다(검토 마감 총괄 1의 좌우 뒤집기). |p|와 q로 견준다.
+    same: (p, qq) => [`cancel:${Math.abs(p)},${qq}`],
     count: 4,
   },
   make: (p: number, qq: number) => ({ ...ckItem(p, qq), wrong: undefined }),
@@ -459,7 +463,14 @@ const leadVanish: HighSpec = spec({
         (Math.abs(k0) > 20 && "값이 큼")
       );
     },
-    same: (p, v) => [`lead-vanish:${p},${v}`],
+    // 검토(HC10211 마감 81=82 · 80=83, 총괄 1): k에 ck를 넣으면 (ck-p)x²-2ckx+ck+v=c{(k-p/c)x²-2kx+k+v/c}로 함수의 c배가
+    // 된다. 그래서 (p, v)와 (p/c, v/c)는 같은 문항이다(답도 c배). p:v의 비를 약분하고 p를 양수로 둔 것으로 견준다.
+    same: (p, v) => {
+      const gcd = (x: number, y: number): number =>
+        y ? gcd(y, x % y) : Math.abs(x);
+      const g = gcd(p, v) * Math.sign(p);
+      return [`lead-vanish:${p / g},${v / g}`];
+    },
     audit: (p, v) => {
       const item = (leadVanish.make as (p: number, v: number) => HighCase)(
         p,
@@ -579,6 +590,18 @@ const meetCount = spec({
     },
     // 답은 4c-(b-m)²과 L로만 정해진다(x를 -x로 바꾸면 b, m의 부호만 바뀐다).
     same: (b, c, m, L) => [`meet-count:${4 * c - (b - m) ** 2},${L}`],
+    // 검토(HC10211 마감 77 · 79, 총괄 2): 접하는 k가 정수가 아니면 접할 때를 2개나 0개로 세어도 같은 답이 나온다. 그런
+    // 문항(«N(k)=1인 정수가 없다»를 묻는 것)은 하나만 두고, 나머지는 접하는 k가 정수인 것으로 고른다(원장님 결정 — 넷 가운데
+    // 있음 3 · 없음 1).
+    caps: { "접하는 k가 있음": 3, "접하는 k가 없음": 1 },
+    audit: (b, c, m, L) => {
+      // 접하는 경우를 빠뜨린 셈(D>0만 2개)과 등호를 바꾼 셈(D≥0이면 2개)을 k마다 다시 세어 정답과 견준다.
+      const { T4, one, sum } = meetCounts(b, c, m, L);
+      const recount = (two: (D: number) => boolean) =>
+        span(1, L).reduce((s, k) => s + (two(4 * k - T4) ? 2 : 0), 0);
+      const slipped = [recount((D) => D > 0), recount((D) => D >= 0)];
+      return one === 1 && slipped.includes(sum) && "실수한 셈이 정답과 같음";
+    },
     count: 4,
   },
   make(b: number, c: number, m: number, L: number) {

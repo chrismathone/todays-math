@@ -145,6 +145,11 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
   /** 더할 문항 수 */
   count: number;
   /**
+   * 갈래마다 둘 수 있는 문항 수(공개한 판과 함께 센다). 적은 갈래만 바꾸고, 적지 않은 갈래와 이 칸이 없는 유형은 지금까지와
+   * 같이 전체의 절반이다. 한 갈래를 일부러 적게 둘 때 쓴다(HC10211 마감 77 · 79 — «접하는 k가 없음»은 한 문항만).
+   */
+  caps?: Readonly<Record<string, number>>;
+  /**
    * 객관식만. 확장 판에서 이웃한 수로 채운 오답(`near`) 대신 쓸, 실제 잘못된 풀이에서 나오는 오답.
    * 풀이 함수가 적은 오답 뒤에 붙는다. 공개한 판의 보기는 바뀌지 않는다.
    */
@@ -186,8 +191,20 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
     patch?(item: HighCase, ...args: A): HighCase;
     make?(...args: A): HighCase;
   };
+  /**
+   * 고를 때만 쓰는 정답 번호(객관식). 검토 뒤 한 자리의 조건을 바꾸면 그 정답 번호가 달라져, 차시 전체의 정답 번호를
+   * 세는 고르기(`pickMore`)가 뒤에 고르는 유형까지 바꾼다. 바꾼 자리의 조건에 바꾸기 전 문항의 번호를 돌려주면 고를
+   * 때만 그 번호로 센다. 낸 문항은 제 번호로 나간다. 돌려주지 않는(undefined) 조건과 이 칸이 없는 유형은 지금과 같다
+   * (HC10211 마감 5 · 91).
+   */
+  pickMark?(...args: A): string | undefined;
+  /**
+   * 검토 뒤 뺀 문항의 정답 번호(객관식). 이 유형을 다 고른 뒤 차시 전체의 정답 번호 수에 그대로 더해, 뺀 문항 때문에
+   * 뒤에 고르는 유형이 바뀌지 않게 한다. 낸 문항에는 없다. 없으면 지금과 같다(HC10211 마감 5).
+   */
+  keepMarks?: readonly string[];
 };
-export const marked =(m: Marked): MethodMark => ({
+export const marked = (m: Marked): MethodMark => ({
   full: m[0],
   partial: m[1],
   alternative: m[2],
