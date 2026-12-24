@@ -1,5 +1,7 @@
 /**
- * HC20201 M4 — A={x ∣ |x−a|+|x−b| ≤ k (또는 < k), x 는 정수} 의 원소의 개수(심화중 단답형 · 공통수학1 절댓값 부등식).
+ * HC20201 M4 — A={x ∣ |x−a|+|x−b| ≤ k (또는 < k), x 는 정수} 의 모든 원소의 합(심화중 단답형 · 공통수학1 절댓값 부등식).
+ * 원소의 개수는 HC20202 의 물음이라 합을 묻는다 — 해는 (a+b)/2 를 두고 맞서 합은 개수 × (a+b)/2 이므로 a+b=0 은 뺐고,
+ * 원소가 없는 공집합 갈래도 뺐다.
  * a<b 로 x<a · a≤x≤b · x>b 세 구간으로 나누어 푼다. 가운데 구간에서 식의 값은 늘 b−a 라, k 와 b−a 의 크기가 해의
  * 꼴을 정한다: k<b−a(또는 < 꼴에서 k=b−a)이면 A=∅, ≤ 꼴에서 k=b−a 이면 a ≤ x ≤ b 뿐, 그보다 크면
  * (a+b−k)/2 와 (a+b+k)/2 사이(끝이 정수인지 · 등호가 있는지에 따라 끝의 정수가 들고 난다).
@@ -8,6 +10,8 @@
  */
 import { int, need, q, rat, res } from "../../check";
 import { spec } from "../../spec";
+import { span } from "../sets/core";
+import { sumTex } from "../sets/fmt";
 import { ABS_CASES, LINEAR_INEQ } from "./pre";
 
 /** [a, b, k, 꼴(0 ≤ · 1 <)] (a<b) */
@@ -31,6 +35,11 @@ export function rangeM4(
 export const countM4 = (a: number, b: number, k: number, strict: number) => {
   const [l, r] = rangeM4(a, b, k, strict);
   return Math.max(0, r - l + 1);
+};
+/** 정수해의 합 */
+export const sumM4 = (a: number, b: number, k: number, strict: number) => {
+  const [l, r] = rangeM4(a, b, k, strict);
+  return r < l ? 0 : ((l + r) * (r - l + 1)) / 2;
 };
 /** 판단의 꼴(같은 문항 열쇠 · 갈래) */
 export function shapeM4(
@@ -74,8 +83,8 @@ export const absInequalityRoster = spec<A>({
   concepts: [3, 4],
   pre: [ABS_CASES, LINEAR_INEQ],
   prompt: [
-    "집합 $A=\\{x\\mid |@|+|@|\\le @,\\ x\\text{는 정수}\\}$의 원소의 개수를 구하시오.",
-    "집합 $A=\\{x\\mid |@|+|@|< @,\\ x\\text{는 정수}\\}$의 원소의 개수를 구하시오.",
+    "집합 $A=\\{x\\mid |@|+|@|\\le @,\\ x\\text{는 정수}\\}$의 모든 원소의 합을 구하시오.",
+    "집합 $A=\\{x\\mid |@|+|@|< @,\\ x\\text{는 정수}\\}$의 모든 원소의 합을 구하시오.",
   ],
   args: [],
   more: {
@@ -94,12 +103,16 @@ export const absInequalityRoster = spec<A>({
     },
     test: (a, b, k, f) => {
       const n = countM4(a, b, k, f);
+      const s = sumM4(a, b, k, f);
       return (
         (n > 15 && "원소가 많음") ||
         (b === 0 && "절댓값 안이 x") ||
-        (k < b - a - 2 && "공집합이 너무 쉬움") ||
+        (n === 0 && "공집합(원소의 합을 묻지 않는다)") ||
+        (a + b === 0 && "합이 늘 0") ||
+        // 개수가 다르면 합도 다르다(정수해는 (a+b)/2 를 두고 맞선다 — 합은 개수 × (a+b)/2)
         Object.entries(slipsM4(a, b, k, f)).find(([, v]) => v === n)?.[0] ||
-        ([Math.abs(a), Math.abs(b), k].includes(n) && "답이 발문의 수") ||
+        ([Math.abs(a), Math.abs(b), k].includes(Math.abs(s)) &&
+          "답이 발문의 수") ||
         false
       );
     },
@@ -111,6 +124,7 @@ export const absInequalityRoster = spec<A>({
   make(a, b, k, f) {
     const [l, r] = rangeM4(a, b, k, f);
     const n = countM4(a, b, k, f);
+    const s = sumM4(a, b, k, f);
     const w = b - a;
     const empty = n === 0;
     const odd = (a + b + k) % 2 !== 0;
@@ -145,13 +159,7 @@ export const absInequalityRoster = spec<A>({
               : f && k > w
                 ? `, 등호가 없어 양 끝은 들지 않으므로`
                 : ""
-          } 정수 $x$는 $${l}$부터 $${r}$까지이다. 따라서 $A$의 원소의 개수는 $${
-            l === 0
-              ? `${r}+1`
-              : r === 0
-                ? `${-l}+1`
-                : `${r}-${l < 0 ? `(${l})` : l}+1`
-          }=${n}$이다.`,
+          } 정수 $x$는 $${l}$부터 $${r}$까지이다. 따라서 $A$의 모든 원소의 합은 $${sumTex(span(l, r))}=${s}$이다.`,
     ];
     return {
       branch: shape.startsWith("공집합")
@@ -163,7 +171,7 @@ export const absInequalityRoster = spec<A>({
             : "끝이 정수",
       form: f,
       slots: [lin(a), lin(b), k],
-      answer: `$${n}$`,
+      answer: `$${s}$`,
       steps,
     };
   },
@@ -183,13 +191,15 @@ export const absInequalityRoster = spec<A>({
       return form ? v < k : v <= k;
     };
     const xs = Array.from({ length: 201 }, (_, i) => i - 100).filter(ok);
-    // 해설의 중간값: 두 바깥 구간의 끝 · 가운데 구간의 값 · 개수
+    need(xs.length > 0, "정수해가 없다");
+    const total = xs.reduce((u, v) => u + v, 0);
+    // 해설의 중간값: 두 바깥 구간의 끝 · 가운데 구간의 값 · 합
     return res(
-      xs.length,
+      total,
       [rat(q(a + b - k, 2))],
       [b - a],
       [rat(q(a + b + k, 2))],
-      [xs.length],
+      [total],
     );
   },
 });
