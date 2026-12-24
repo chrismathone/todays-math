@@ -22,6 +22,7 @@ import { rootIsAnElement } from "./root-is-an-element";
 import { absInequalityRoster } from "./abs-inequality-roster";
 import { closurePairsMinimal } from "./closure-pairs-minimal";
 import { closureTwoRules } from "./closure-two-rules";
+import { elementSumTwoQuadratics } from "./element-sum-two-quadratics";
 import { periodicComplexRoster } from "./periodic-complex-roster";
 import { productSetWithLetter } from "./product-set-with-letter";
 import { rootSumWithDouble } from "./root-sum-with-double";
@@ -70,5 +71,6 @@ export const lesson: HighLessonSpecs = {
     absInequalityRoster,
     periodicComplexRoster,
     vennLettersSums,
+    elementSumTwoQuadratics,
   ],
 };
