@@ -24,6 +24,7 @@ import { ratioAxisSum } from "./ratio-axis-sum";
 import { rightIsoscelesVertex } from "./right-isosceles-vertex";
 import { rightSumWritten } from "./right-sum-written";
 import { triangleShapeWritten } from "./triangle-shape-written";
+import { twoPointGapWritten } from "./two-point-gap-written";
 import { uniquePointConstant } from "./unique-point-constant";
 import { rightSum } from "./right-sum";
 import { triangleShape } from "./triangle-shape";
@@ -56,5 +57,6 @@ export const lesson: HighLessonSpecs = {
     rightSumWritten,
     uniquePointConstant,
     noPointCount,
+    twoPointGapWritten,
   ],
 };
