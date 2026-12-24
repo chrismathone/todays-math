@@ -156,7 +156,8 @@ export function trimGlossary(slot: UnitSlot, draft: UnitDraft): UnitDraft {
 }
 /**
  * 해설이 글에서 따온 말의 따옴표를 ‘ ’ 하나로 — 쓰는 이가 글마다 다섯 꼴(« » · “ ” · " " · ' ' · ‘ ’)을 섞어 냈다. 바깥 것만 바꾸고
- * 줄임표(Don't)와 소유격은 둔다. 짝이 안 맞는 ' 가 남으면 어디까지 따온 말인지 모르므로 그대로 둔다.
+ * 줄임표(Don't)와 소유격은 둔다. 짝이 안 맞는 ' 가 남으면 어디까지 따온 말인지 모르므로 그대로 둔다. 영어 뒤에 띄운 조사도 붙인다
+ * (points 와 → points와) — 관형사와 헷갈리는 «이 · 그»는 두고 조사로만 읽히는 것만.
  */
 export function tidyQuotes(text: string): string {
   const next = text.replace(
@@ -166,7 +167,10 @@ export function tidyQuotes(text: string): string {
   );
   const stray =
     next !== text && /'(?![A-Za-z])/.test(next.replace(/‘[^’]*’/g, ""));
-  return stray ? text : next;
+  return (stray ? text : next).replace(
+    /(?<=[A-Za-z’]) (?=(?:은|는|을|를|와|과|의|로|으로|이?라는|이?라고)(?:[ ,.]|$))/g,
+    "",
+  );
 }
 /** 받은 원고에서 기계가 고칠 수 있는 것 — 많은 뜻풀이 · 해설의 따옴표 */
 export const tidyDraft = (slot: UnitSlot, draft: UnitDraft): UnitDraft => ({

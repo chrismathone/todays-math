@@ -142,6 +142,12 @@ describe("중학교 배정표", () => {
     ] as const)
       expect(guessable(type), type).toBe(false);
   });
+  it("짐작으로 되돌린 문항에서 배운 것을 처음 쓸 때 일러 준다", () => {
+    const told = (type: keyof typeof PASSAGE_TYPES) => PASSAGE_TYPES[type].note;
+    expect(told("detail")).toContain("상식이나 이야기의 흐름으로는");
+    expect(told("unanswerable")).toContain("같은 갈래");
+    expect(told("summary")).toContain("어느 짝을 넣어도 말이 되는");
+  });
   it("함축 의미는 단원표에 있는 중3 에만 있다", () => {
     const has = (grade: (typeof MIDDLE_GRADES)[number]) =>
       planBatch(grade, 1).some((u) =>
@@ -498,11 +504,17 @@ describe("학년에 맞는가", () => {
         "‘Don't look’이라는 말과 ‘Go this way.’",
       ],
       [
-        "Freya's cat 과 the students' desks",
-        "Freya's cat 과 the students' desks",
+        "Freya's cat과 the students' desks",
+        "Freya's cat과 the students' desks",
       ],
       ['«"Trust me," Vera said»에서', '‘"Trust me," Vera said’에서'],
       ["이미 ‘the best clock’이다", "이미 ‘the best clock’이다"],
+      ["points 와 pictures 라는 말", "points와 pictures라는 말"],
+      [
+        "«The twinkling, then» 으로 시작하는",
+        "‘The twinkling, then’으로 시작하는",
+      ],
+      ["Megan 이 글을 쓴 까닭", "Megan 이 글을 쓴 까닭"],
     ])("%s", (from, to) => {
       expect(tidyQuotes(from)).toBe(to);
       expect(tidyQuotes(to)).toBe(to);
