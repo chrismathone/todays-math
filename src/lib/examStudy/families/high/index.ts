@@ -71,8 +71,10 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...countingLessons,
   ...matrixLessons,
   ...systemLessons,
-  ...conditionLessons,
+  // 공개된 HC10228 은 제자리에 두고, 그 뒤에 더한 조건 차시(HC10229 · HC10231)는 공개된 부등식 차시 뒤에 둔다.
+  ...conditionLessons.filter((l) => l.lesson === "HC10228"),
   ...inequalityLessons,
+  ...conditionLessons.filter((l) => l.lesson !== "HC10228"),
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
 export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05, x06];

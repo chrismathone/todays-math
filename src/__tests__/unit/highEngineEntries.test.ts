@@ -99,8 +99,8 @@ it("새 원작의 목록은 비어 있거나 채택 명부에서 만든 행 그�
   expect([render(EMPTY_ENTRIES), render(made)]).toContain(
     readFileSync(ITEM_ENTRIES_PATH, "utf8"),
   );
-  expect(made.source.rows).toBe(6750);
-  expect(made.groups).toHaveLength(1350);
+  expect(made.source.rows).toBe(7200);
+  expect(made.groups).toHaveLength(1440);
   // 회복한 행과 외부 ID도 유형 키도 겹치지 않는다.
   const old = new Set(
     LIVE_HIGH_ENGINE_ENTRIES.flatMap((e) => [e.externalId, e.familyKey]),
