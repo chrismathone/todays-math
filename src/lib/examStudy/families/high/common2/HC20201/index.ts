@@ -17,6 +17,7 @@ import { powersOfIRoster } from "./powers-of-i-roster";
 import { rootIsAnElement } from "./root-is-an-element";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
+import { vennReadTwo } from "./venn-read-two";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20201",
@@ -27,6 +28,7 @@ export const lesson: HighLessonSpecs = {
     rootIsAnElement,
     conditionToRosterExplain,
     rosterToCondition,
+    vennReadTwo,
     operationSetPick,
     integerSolutionsRoster,
     powersOfIRoster,
