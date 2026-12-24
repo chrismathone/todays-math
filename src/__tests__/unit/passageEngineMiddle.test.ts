@@ -155,6 +155,7 @@ describe("중학교 배정표", () => {
   });
   it("짐작으로 되돌린 문항에서 배운 것을 처음 쓸 때 일러 준다", () => {
     const told = (type: keyof typeof PASSAGE_TYPES) => PASSAGE_TYPES[type].note;
+    expect(told("topic")).toContain("오답도 둘을 함께");
     expect(told("detail")).toContain("상식이나 이야기의 흐름으로는");
     expect(told("unanswerable")).toContain("같은 갈래");
     expect(told("summary")).toContain("어느 짝을 넣어도 말이 되는");
