@@ -27,7 +27,7 @@ const CELLS = {
   "기본 객관식": 22,
   "기본 단답형": 20,
   "기본 서술형": 20,
-  "응용 객관식": 16,
+  "응용 객관식": 26,
   "응용 단답형": 24,
   "응용 서술형": 24,
   "심화하 객관식": 21,
@@ -316,6 +316,28 @@ describe("HC10403 확장 판", () => {
         return n;
       };
       if (count(s === 1) === count(s !== 1)) bad.push(`always ${[u, v, m1, n1, m2, n2, d, s]}: 끝점`);
+    }
+    // computable-product-pairs: 같은 행렬을 두 번 고르는 판단과 차례의 판단이 모두 답을 바꾼다.
+    const pp = argsOf("computable-product-pairs") as unknown as [number[][], number][];
+    expect(pp.length).toBe(10);
+    for (const [sz, form] of pp) {
+      const n = (self: boolean, ordered: boolean, both: boolean) => {
+        let c = 0;
+        for (let i = 0; i < 5; i++)
+          for (let j = ordered ? 0 : i; j < 5; j++) {
+            if (i === j && !self) continue;
+            const xy = sz[i][1] === sz[j][0];
+            const yx = sz[j][1] === sz[i][0];
+            c += Number(both ? xy && yx : ordered ? xy : xy || yx);
+          }
+        return c;
+      };
+      const right = form === 2 ? n(false, false, true) : n(form === 1, true, false);
+      const slips =
+        form === 2
+          ? [n(false, false, false), 2 * right]
+          : [n(form !== 1, true, false), n(form === 1, false, false)];
+      if (slips.includes(right)) bad.push(`pairs ${JSON.stringify(sz)} ${form}`);
     }
     expect(bad).toEqual([]);
   });

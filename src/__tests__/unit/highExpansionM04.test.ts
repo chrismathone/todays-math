@@ -32,7 +32,7 @@ const CELLS = {
   "응용 단답형": 24,
   "응용 서술형": 20,
   "심화하 객관식": 15,
-  "심화하 단답형": 20,
+  "심화하 단답형": 30,
   "심화하 서술형": 18,
   "심화중 객관식": 12,
   "심화중 단답형": 19,
@@ -63,7 +63,45 @@ describe("HC10404 확장 판", () => {
     // (재검토 6).
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
     expect([...levels].sort()).toEqual(["심화중", "심화하", "응용"].sort());
-    for (const { f, items } of xs) expect(items.length, f.id).toBeLessThanOrEqual(5);
+    // x2의 새 유형(`x04.late`)은 한 유형 열까지.
+    const late = new Set((x04.late ?? []).map((s) => s.key));
+    for (const { f, items } of xs)
+      expect(items.length, f.id).toBeLessThanOrEqual(late.has(f.high.spec.key) ? 10 : 5);
+  });
+
+  it("x2 새 유형 commuting-natural-count: 판단 하나를 빠뜨린 풀이는 정답과 다른 값에 닿는다(발문의 수로 따로 계산)", () => {
+    const found = fresh.find(({ f }) => f.high.spec.key === "commuting-natural-count");
+    expect(found).toBeDefined();
+    const args = found!.f.high.spec.args as unknown as number[][];
+    expect(args.length).toBe(10);
+    const bad: string[] = [];
+    for (const [p, q, r, s, N] of args) {
+      // 네 성분을 모두 견준 바른 셈 · 둘째 등식(1, 2)을 빠뜨린 셈 · z의 범위를 보지 않은 셈(z는 자연수이기만)
+      const count = (useSecond: boolean, zCap: number) => {
+        let n = 0;
+        for (let x = 1; x <= N; x++)
+          for (let y = 1; y <= N; y++)
+            for (let z = 1; z <= zCap; z++)
+              for (let w = 1; w <= N; w++) {
+                const first = q * z === r * y;
+                const second = q * (w - x) === (s - p) * y;
+                n += Number(first && (!useSecond || second));
+              }
+        return n;
+      };
+      const right = count(true, N);
+      if (count(false, N) === right) bad.push(`${[p, q, r, s, N]}: 둘째 등식`);
+      // 차가 정해진 (x, w)를 N가지로 센 셈
+      let allN = 0;
+      for (let y = 1; y <= N; y++) {
+        const z = (r * y) / q;
+        const d = ((s - p) * y) / q;
+        if (Number.isInteger(z) && z >= 1 && z <= N && Number.isInteger(d) && Math.abs(d) < N) allN += N;
+      }
+      if (allN === right) bad.push(`${[p, q, r, s, N]}: (x, w)의 개수`);
+      if (right < 4) bad.push(`${[p, q, r, s, N]}: 개수`);
+    }
+    expect(bad).toEqual([]);
   });
 
   it("조사와 맺음이 깨진 곳이 없다", () => {

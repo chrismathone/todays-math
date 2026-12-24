@@ -14,7 +14,7 @@ import { spec, type HighSpec } from "../../spec";
 import { mMul, readM } from "./check";
 import { frT, linT, mat, wrongs } from "./kit";
 import { polyT } from "./m03c";
-import { DISCRIMINANT, QUAD_INEQUALITY, VIETA } from "./names";
+import { DISCRIMINANT, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE, VIETA } from "./names";
 import { draw, mismatch, span } from "./xkit";
 
 /** 모든 실수에서 성립하는 이차부등식(HC10228) */
@@ -451,4 +451,282 @@ const entrySumReal = spec({
   },
 });
 
-export const x03new: HighSpec[] = [quadPositive, entrySumReal];
+/* ── 응용 · 객관식: 곱을 계산할 수 있는 두 행렬의 개수(곱의 법칙 · 합의 법칙) ─────────── */
+
+type Sz = [number, number];
+const PC_NAMES = ["A", "B", "C", "D", "E"];
+/** 앞 행렬의 열의 수와 뒤 행렬의 행의 수가 같다 */
+const canMul = (x: Sz, y: Sz) => x[1] === y[0];
+/**
+ * form 0: 서로 다른 두 행렬로 만든 순서쌍 (X, Y)에서 XY를 계산할 수 있는 것.
+ * form 1: 같은 행렬을 두 번 골라도 되는 순서쌍. form 2: XY와 YX를 모두 계산할 수 있는 서로 다른 두 행렬의 묶음.
+ * `ok`를 바꾸면 잘못 읽은 곱셈 조건으로 센다. `unordered`이면 (X, Y)와 (Y, X)를 한 번만 센다.
+ */
+function pcCount(sz: readonly Sz[], form: number, ok = canMul, unordered = false) {
+  let n = 0;
+  for (let i = 0; i < sz.length; i++)
+    for (let j = 0; j < sz.length; j++) {
+      if (i === j && form !== 1) continue;
+      if (form === 2) {
+        if (i < j && ok(sz[i], sz[j]) && ok(sz[j], sz[i])) n++;
+      } else if (unordered) {
+        if (i <= j && (ok(sz[i], sz[j]) || ok(sz[j], sz[i]))) n++;
+      } else if (ok(sz[i], sz[j])) n++;
+    }
+  return n;
+}
+/**
+ * 해설이 더하는 항을 `식=값`으로(같은 수끼리 묶어 곱의 법칙으로 센 수). 검산이 해설에서 그 식 그대로 찾는다.
+ * form 0 · 1 은 맞닿는 수마다 `(열의 수가 j인 행렬 수)×(행의 수가 j인 행렬 수)`,
+ * form 2 는 p×q · q×p 의 짝마다 `(p×q 수)×(q×p 수)`, 정사각행렬은 `k×(k-1)÷2`.
+ */
+function pcGroups(sz: readonly Sz[], form: number): [string, number][] {
+  const n = (f: (s: Sz) => boolean) => sz.filter(f).length;
+  const out: [string, number][] = [];
+  if (form === 2) {
+    for (let p = 1; p <= 4; p++)
+      for (let q = p; q <= 4; q++) {
+        const a = n((s) => s[0] === p && s[1] === q);
+        if (p === q) {
+          if (a >= 2) out.push([`${a}\\times ${a - 1}\\div 2`, (a * (a - 1)) / 2]);
+          continue;
+        }
+        const b = n((s) => s[0] === q && s[1] === p);
+        if (a && b) out.push([`${a}\\times ${b}`, a * b]);
+      }
+    return out;
+  }
+  for (let j = 1; j <= 4; j++) {
+    const [a, b] = [n((s) => s[1] === j), n((s) => s[0] === j)];
+    if (a && b) out.push([`${a}\\times ${b}`, a * b]);
+  }
+  return out;
+}
+/** 크기 하나만 바꾸어도 개수나 해설이 더하는 항이 바뀌어야 한다(발문의 모든 크기가 계산에 쓰인다). */
+function pcEveryUsed(sz: readonly Sz[], form: number) {
+  const at = (list: readonly Sz[]) =>
+    `${pcCount(list, form)}|${pcGroups(list, form).map(String).sort().join(";")}`;
+  const base = at(sz);
+  for (let i = 0; i < sz.length; i++)
+    for (const k of [0, 1])
+      for (let v = 1; v <= 4; v++) {
+        if (v === sz[i][k]) continue;
+        const next = sz.map((s, j) => (j === i ? (k ? [s[0], v] : [v, s[1]]) : s) as Sz);
+        if (at(next) === base) return false;
+        // 같은 크기를 한꺼번에 바꾼 것(발문의 같은 글자를 모두 바꿈)도 본다.
+        const all = sz.map((s) => (szT(s) === szT(sz[i]) ? (k ? [s[0], v] : [v, s[1]]) : s) as Sz);
+        if (at(all) === base) return false;
+      }
+  return true;
+}
+const PC = {
+  self0: "같은 행렬을 두 번 고른 순서쌍 $(X, X)$도 세었다.",
+  self1: "같은 행렬을 두 번 고른 순서쌍 $(X, X)$를 빠뜨렸다.",
+  unordered: "$(X, Y)$와 $(Y, X)$를 같은 것으로 보아 한 번만 세었다.",
+  either: "$XY$와 $YX$ 가운데 하나만 계산할 수 있어도 세었다.",
+  ordered: "두 행렬의 묶음을 $(X, Y)$와 $(Y, X)$로 두 번 세었다.",
+  same: "덧셈처럼 크기가 같은 두 행렬만 곱할 수 있다고 보았다.",
+  rows: "$X$의 행의 수와 $Y$의 행의 수가 같으면 $XY$를 계산할 수 있다고 보았다.",
+  cols: "$X$의 열의 수와 $Y$의 열의 수가 같으면 $XY$를 계산할 수 있다고 보았다.",
+  eitherOrd: "$XY$는 계산할 수 없고 $YX$만 계산할 수 있는 순서쌍도 세었다.",
+  squares: "두 행렬이 모두 정사각행렬일 때만 곱할 수 있다고 보았다.",
+  oneWay: "$XY$와 $YX$ 가운데 $XY$만 계산할 수 있으면 되는 것으로 보고 차례대로 세었다.",
+  selfPair: "같은 정사각행렬을 두 번 고른 것도 묶음으로 세었다.",
+};
+function pcWrongs(sz: readonly Sz[], form: number): Record<string, number> {
+  const right = pcCount(sz, form);
+  const sameSize = (x: Sz, y: Sz) => x[0] === y[0] && x[1] === y[1];
+  const out: Record<string, number> = {
+    [PC.same]: pcCount(sz, form, sameSize),
+    [PC.rows]: pcCount(sz, form, (x, y) => x[0] === y[0]),
+    [PC.cols]: pcCount(sz, form, (x, y) => x[1] === y[1]),
+  };
+  const sqOnly = (x: Sz, y: Sz) => x[0] === x[1] && y[0] === y[1] && canMul(x, y);
+  const anyWay = (x: Sz, y: Sz) => canMul(x, y) || canMul(y, x);
+  if (form === 0) {
+    out[PC.self0] = pcCount(sz, 1);
+    out[PC.unordered] = pcCount(sz, 0, canMul, true);
+    out[PC.eitherOrd] = pcCount(sz, 0, anyWay);
+    out[PC.squares] = pcCount(sz, 0, sqOnly);
+  } else if (form === 1) {
+    out[PC.self1] = pcCount(sz, 0);
+    out[PC.unordered] = pcCount(sz, 1, canMul, true);
+    out[PC.eitherOrd] = pcCount(sz, 1, anyWay);
+    out[PC.squares] = pcCount(sz, 1, sqOnly);
+  } else {
+    out[PC.either] = pcCount(sz, 0, canMul, true);
+    out[PC.ordered] = 2 * right;
+    out[PC.oneWay] = pcCount(sz, 0);
+    out[PC.selfPair] = right + sz.filter((s) => s[0] === s[1]).length;
+  }
+  return out;
+}
+const PC_PROMPT = [
+  `다섯 행렬 $A$, $B$, $C$, $D$, $E$의 크기가 차례로 $@$, $@$, $@$, $@$, $@$이다. 이 다섯 행렬 가운데 서로 다른 두 행렬 $X$, $Y$를 차례로 골라 곱 $XY$를 계산할 수 있는 순서쌍 $(X, Y)$의 개수는?`,
+  `다섯 행렬 $A$, $B$, $C$, $D$, $E$의 크기가 차례로 $@$, $@$, $@$, $@$, $@$이다. 이 다섯 행렬 가운데 $X$, $Y$를 차례로 골라 곱 $XY$를 계산할 수 있는 순서쌍 $(X, Y)$의 개수는? (단, $X$와 $Y$는 같은 행렬이어도 된다.)`,
+  `다섯 행렬 $A$, $B$, $C$, $D$, $E$의 크기가 차례로 $@$, $@$, $@$, $@$, $@$이다. 이 다섯 행렬 가운데 서로 다른 두 행렬 $X$, $Y$를 골라 두 곱 $XY$, $YX$를 모두 계산할 수 있게 하는 방법의 수는? (단, 고르는 차례는 생각하지 않는다.)`,
+];
+const szT = ([r, c]: Sz) => `${r}\\times ${c}`;
+function pcItem(sz: readonly Sz[], form: number, under: number) {
+  const v = pcCount(sz, form);
+  const named = sz.map((s, i) => [PC_NAMES[i], s] as const);
+  const list = (f: (s: Sz) => boolean) => named.filter(([, s]) => f(s)).map(([n]) => n);
+  const namesT = (ns: string[]) => ns.map((n) => `$${n}$`).join(", ");
+  const steps: string[] = [];
+  if (form === 2) {
+    steps.push(
+      `$X$가 $p\\times q$ 행렬일 때 $XY$를 계산할 수 있으려면 $Y$의 행의 수가 $q$이고, $YX$를 계산할 수 있으려면 $Y$의 열의 수가 $p$여야 한다. 따라서 $Y$는 $q\\times p$ 행렬이어야 한다.`,
+    );
+    const parts: string[] = [];
+    const terms: number[] = [];
+    for (let p = 1; p <= 3; p++)
+      for (let q = p; q <= 3; q++) {
+        const P = list((s) => s[0] === p && s[1] === q);
+        if (p === q) {
+          if (P.length < 2) continue;
+          const n = (P.length * (P.length - 1)) / 2;
+          parts.push(
+            `$${p}\\times ${p}$ 행렬 ${namesT(P)} 가운데 두 행렬을 고르는 $${P.length}\\times ${P.length - 1}\\div 2=${n}$가지`,
+          );
+          terms.push(n);
+        } else {
+          const Q = list((s) => s[0] === q && s[1] === p);
+          if (!P.length || !Q.length) continue;
+          parts.push(
+            `$${p}\\times ${q}$ 행렬 ${namesT(P)}에서 하나, $${q}\\times ${p}$ 행렬 ${namesT(Q)}에서 하나를 고르는 $${P.length}\\times ${Q.length}=${P.length * Q.length}$가지`,
+          );
+          terms.push(P.length * Q.length);
+        }
+      }
+    steps.push(`이런 두 행렬의 묶음은 ${parts.join(", ")}이다.`);
+    steps.push(`합의 법칙에 의하여 구하는 방법의 수는 $${terms.length > 1 ? `${terms.join("+")}=` : ""}${v}$이다.`);
+  } else {
+    steps.push(`곱 $XY$를 계산할 수 있으려면 $X$의 열의 수와 $Y$의 행의 수가 같아야 한다.`);
+    const parts: string[] = [];
+    const terms: number[] = [];
+    for (let j = 1; j <= 3; j++) {
+      const X = list((s) => s[1] === j);
+      const Y = list((s) => s[0] === j);
+      if (!X.length || !Y.length) continue;
+      parts.push(
+        `열의 수가 $${j}$인 행렬은 ${namesT(X)}, 행의 수가 $${j}$인 행렬은 ${namesT(Y)}이므로 곱의 법칙에 의하여 $${X.length}\\times ${Y.length}=${X.length * Y.length}$가지`,
+      );
+      terms.push(X.length * Y.length);
+    }
+    const all = terms.reduce((s, t) => s + t, 0);
+    steps.push(`${parts.join(", ")}이다.`);
+    const sq = list((s) => s[0] === s[1]);
+    if (form === 0) {
+      steps.push(
+        `이 $${all}$가지에는 같은 행렬을 두 번 고른 $(X, X)$가 정사각행렬 ${namesT(sq)}의 $${sq.length}$가지만큼 들어 있으므로 이를 뺀다.`,
+      );
+      steps.push(`따라서 구하는 순서쌍의 개수는 $${terms.join("+")}-${sq.length}=${v}$이다.`);
+    } else {
+      steps.push(
+        `같은 행렬을 두 번 골라도 되므로 정사각행렬 ${namesT(sq)}의 $(X, X)$도 이미 이 가운데 들어 있다. 따라서 구하는 순서쌍의 개수는 $${terms.length > 1 ? `${terms.join("+")}=` : ""}${v}$이다.`,
+      );
+    }
+  }
+  const w = pcWrongs(sz, form);
+  return {
+    branch: ["서로 다른 두 행렬의 순서쌍", "같은 행렬도 되는 순서쌍", "두 곱을 모두 계산하는 묶음"][form],
+    form,
+    slots: sz.map(szT),
+    answer: `$${v}$`,
+    steps,
+    wrong: wrongs(
+      v,
+      Object.entries(w).map(([why, x]) => [x, why] as const),
+      under,
+    ),
+  };
+}
+const productPairs = spec({
+  key: "computable-product-pairs",
+  format: "객관식",
+  difficulty: "응용",
+  title: "곱을 계산할 수 있는 두 행렬의 순서쌍의 개수",
+  ability: "problem_solving",
+  plan: "곱할 수 있는 크기의 조건으로 앞 행렬의 열의 수와 뒤 행렬의 행의 수를 맞춘 경우마다 곱의 법칙으로 세어 더하고, 같은 행렬을 두 번 고른 것과 고르는 차례를 묻는 말에 맞게 다룬다.",
+  why: "곱할 수 있는 크기의 조건을 순서쌍마다 적용하되, 같은 수끼리 묶어 곱의 법칙 · 합의 법칙으로 세어야 하고, 같은 행렬을 두 번 고르는 경우와 차례를 생각하는지를 묻는 말에서 읽어야 한다.",
+  concepts: [2],
+  pre: [PRODUCT_RULE, SUM_RULE],
+  prompt: PC_PROMPT,
+  args: [],
+  more: {
+    domain: "다섯 행렬의 행 · 열의 수 1~3, 묻는 말 셋(서로 다른 순서쌍 · 같은 행렬도 되는 순서쌍 · 두 곱을 모두 계산하는 묶음), 정답 자리 0~4",
+    when: "정사각행렬이 하나 이상이고(같은 행렬을 두 번 고르는 판단이 쓰인다), 두 곱을 묻는 말은 묶음이 둘 이상이다. 행렬 다섯이 모두 정사각행렬이거나 크기가 모두 같으면 쓰지 않는다. 잘못대로 센 서로 다른 오답이 넷 이상이다.",
+    branch: "서로 다른 두 행렬의 순서쌍 / 같은 행렬도 되는 순서쌍 / 두 곱을 모두 계산하는 묶음",
+    load: "정답 2~20",
+    each: () =>
+      // 정답 자리는 후보의 차례로 돌린다(`draw`의 열두째 축은 해시 조각이 크기의 축과 겹쳐 크기에 묶인다).
+      draw("x03n-product-pairs", 20000, ...Array(10).fill(span(1, 3)), [0, 1, 2]).map((a, k) => [
+        Array.from({ length: 5 }, (_, i) => [a[2 * i], a[2 * i + 1]] as Sz),
+        a[10],
+        k % 5,
+      ]),
+    test: (sz: Sz[], form: number, u: number) => {
+      const sq = sz.filter((s) => s[0] === s[1]).length;
+      if (!sq || sq === 5) return "정사각행렬";
+      if (new Set(sz.map(szT)).size < 3) return "크기가 고르지 않음";
+      const v = pcCount(sz, form);
+      if (v < 2 || v > 20) return "정답";
+      // 두 곱을 묻는 말은 정사각행렬 쌍만으로 끝나지 않게(p×q와 q×p의 짝이 하나 이상).
+      if (form === 2 && !sz.some((s, i) => s[0] !== s[1] && sz.some((t, j) => j !== i && t[0] === s[1] && t[1] === s[0])))
+        return "q×p의 짝이 없음";
+      const w = pcWrongs(sz, form);
+      // 같은 행렬을 두 번 고르는 판단과 차례의 판단을 빠뜨린 풀이는 정답과 다른 값이어야 한다.
+      // (서로 곱할 수 있는 두 행렬이 없으면 «차례를 무시»한 개수가 정답과 같다.)
+      const key = form === 2 ? [PC.either, PC.ordered] : [form ? PC.self1 : PC.self0, PC.unordered];
+      if (key.some((k) => w[k] === v)) return "빠뜨려도 정답";
+      if (!pcEveryUsed(sz, form)) return "쓰이지 않는 크기";
+      const ws = [...new Set(Object.values(w).filter((x) => x !== v && x >= 0))];
+      if (ws.length < 4) return "오답이 모자람";
+      // 정답 자리(u = 정답보다 작은 오답의 수)가 실제 오답으로 채워져야 한다. 아니면 자리가 한쪽에 몰린다.
+      const small = ws.filter((x) => x < v).length;
+      return (small < u || ws.length - small < 4 - u) && "정답 자리";
+    },
+    // 답은 크기의 모음으로만 정해진다. 이름의 차례와 전치(모든 크기의 행 · 열을 바꿈)는 같은 계산이다.
+    same: (sz: Sz[], form: number) => {
+      const key = (list: Sz[]) => list.map(szT).sort().join(",");
+      return [`pcp:${form}:${[key(sz), key(sz.map(([r, c]) => [c, r] as Sz))].sort()[0]}`];
+    },
+    audit: (sz: Sz[], form: number, u: number) => {
+      const w = pcWrongs(sz, form);
+      try {
+        return mismatch(pcItem(sz, form, u), (why) => w[why]);
+      } catch (err) {
+        return `만들 수 없음: ${(err as Error).message}`;
+      }
+    },
+    count: 10,
+  },
+  make: (sz: Sz[], form: number, u: number) => pcItem(sz, form, u),
+  check(slots, form) {
+    const sz = slots.slice(0, 5).map((t) => {
+      const m = /^(\d)\\times (\d)$/.exec(String(t).trim());
+      need(m !== null, "크기를 읽을 수 없습니다.");
+      return [Number(m![1]), Number(m![2])] as Sz;
+    });
+    // 크기대로 성분이 1인 행렬을 만들어 실제로 곱해 본다(곱할 수 없으면 mMul이 던진다).
+    const ones = ([r, c]: Sz) => Array.from({ length: r }, () => Array.from({ length: c }, () => E("1")));
+    const tries = (i: number, j: number) => {
+      try {
+        mMul(ones(sz[i]), ones(sz[j]));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    let n = 0;
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 5; j++) {
+        if (form === 2) n += Number(i < j && tries(i, j) && tries(j, i));
+        else if (i !== j || form === 1) n += Number(tries(i, j));
+      }
+    // 개수는 크기 하나를 바꾸어도 그대로일 수 있어, 해설이 더하는 항(같은 수끼리 묶은 곱의 법칙)을 함께 건다.
+    return res(n, pcGroups(sz, form).map(([name, g]) => eq(name, g)));
+  },
+});
+
+export const x03new: HighSpec[] = [quadPositive, entrySumReal, productPairs];
