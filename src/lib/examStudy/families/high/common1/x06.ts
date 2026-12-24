@@ -242,7 +242,12 @@ export const x06: HighExpansion = {
           wrong: distinct(item.answer.replace(/\$/g, ""), [
             [String(last(l)), "처음의 표에 있는 나머지를 그대로 썼다."],
             [String(cs[3]), "$f(x)$의 상수항을 나머지로 썼다."],
-            [String(last(low(top(l, -k), k))), "둘째 줄의 첫 수에서 $k$를 구할 때 부호를 반대로 정하였다."],
+            // 부호만 틀린 k로 찍힌 둘째 줄을 쓰면 f(x)는 바르게 나오고 나머지는 처음의 나머지(첫째 오답)가 된다.
+            // 이 값은 틀린 k로 둘째 줄까지 다시 계산해 첫 줄을 되찾아야 나오므로 그 길을 적는다.
+            [
+              String(last(low(top(l, -k), k))),
+              "$k$의 부호를 반대로 정하고, 그 수로 둘째 줄을 다시 계산하여 첫 줄을 되찾은 뒤 $x+k$로 나누었다.",
+            ],
             [String(last(low(l, -k))), "첫 줄을 되찾지 않고 아래 줄의 수를 첫 줄에 써서 조립제법을 하였다."],
             [String(-last(l)), "처음의 나머지의 부호만 바꾸었다."],
           ]),
@@ -299,9 +304,15 @@ export const x06: HighExpansion = {
         return (big([3, 2, 1, 0].map((e) => f.at("x", e).n), 30) && "수가 큼") || (r % a === 0 && "나머지가 a의 배수");
       },
       same: (a, b, q2, q1, q0, r) => [division(X.times(a).minus(b), C([q2, q1, q0]), P.num(r))],
-      // 첫 기준의 대안 «x를 묶어 내지 않고»는 묶는 것이 일차항의 계수이다.
-      patch: (item: HighCase, a: number, b: number) =>
-        remark(item, 1, 2, `일차항의 계수를 묶어 내지 않고 $${X.times(a).minus(b).tex}$로 직접 나누어도 된다.`),
+      // 첫 기준의 대안 «x를 묶어 내지 않고»는 묶는 것이 일차항의 계수이다. 발문이 «조립제법을 이용하여»이므로
+      // 직접 나누는 길을 대안으로 두지 않고, 조립제법으로 가는 다른 길을 쓴다(2026-12-24 검토).
+      patch: (item: HighCase, a: number) =>
+        remark(
+          item,
+          1,
+          2,
+          `주어진 식을 $${a}$로 나눈 식을 같은 수로 조립제법하고, 그 나머지에 $${a}$를 곱해도 된다.`,
+        ),
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -395,8 +406,14 @@ export const x06: HighExpansion = {
       test: (q, k, r) => big([q - q * k, r - q * k], 20) && "수가 큼",
       same: (q, k, r) => [byLinear(k, [q, q, q], r)],
       // 둘째 기준의 오류 «세 수가 같은 까닭을 쓰지 않았다»는 답이 맞을 수 있다. 실제로 답이 틀리는 잘못으로 쓴다.
+      // 첫 기준의 오류 «둘째 줄의 수를 그대로 k로 보았다»는 x³의 계수가 1이면 둘째 줄의 수가 곧 k라 답이 맞는다.
       patch: (item: HighCase, q: number, k: number) =>
-        remark(item, 2, 3, `둘째 줄의 수 $${q * k}$를 아래 줄의 수로 그대로 옮겨 적었다.`),
+        remark(
+          remark(item, 1, 3, "$k$의 부호를 반대로 정하였다."),
+          2,
+          3,
+          `둘째 줄의 수 $${q * k}$를 아래 줄의 수로 그대로 옮겨 적었다.`,
+        ),
       count: 5,
     }),
     "wrong-number-on-the-left": more<[number, number, number, number, number]>({
@@ -534,9 +551,21 @@ export const x06: HighExpansion = {
       same: (_k, m, v) => [recentered([1, 0, m, 0, v])],
       // 첫 기준의 오류 «빠진 항이 있는지 살피지 않았다»는 빠진 항이 없는 식이라 일어나지 않는다. 넷째 기준의 오류
       // «함께 0이 되는지 확인하지 않았다»는 답이 맞을 수 있다. 답이 틀리는 잘못으로 바꾼다.
-      patch: (item: HighCase) =>
+      // 첫째 · 둘째 기준의 대안(전개한 식을 빼기 · 대입하여 전개)은 발문의 «조립제법을 거듭 이용하여»를 따르지
+      // 않는다(2026-12-24 검토). 조립제법으로 가는 다른 길을 쓴다.
+      patch: (item: HighCase, k: number) =>
         remark(
-          remark(item, 0, 3, "왼쪽에 쓰는 수의 부호를 반대로 하였다."),
+          remark(
+            remark(
+              remark(item, 0, 3, "왼쪽에 쓰는 수의 부호를 반대로 하였다."),
+              0,
+              2,
+              "거듭하는 조립제법을 한 표에 이어 적어 계산해도 된다.",
+            ),
+            2,
+            2,
+            `각 줄의 나머지로 처음의 식을 $${X.minus(k).tex}$로 거듭 묶은 꼴로 나타낸 뒤 $t$로 바꾸어 써도 된다.`,
+          ),
           3,
           3,
           "$t=0$이 아니라 $x=0$일 때 식의 값이 가장 작다고 보았다.",
@@ -694,7 +723,8 @@ export const x06: HighExpansion = {
       patch: (item: HighCase) =>
         remark(
           remark(
-            remark(item, 2, 2, "$c$를 없앨 때 첫째 식과 셋째 식의 차를 써도 같은 두 식을 얻는다."),
+            // 첫째 식과 셋째 식의 차는 풀이의 두 식과 다른 식이다(같은 것은 a, b의 값) — «같은 두 식»이라 쓰지 않는다.
+            remark(item, 2, 2, "첫째 식과 셋째 식의 차를 써서 $c$를 없앤 식을 세워도 된다."),
             3,
             2,
             "구한 두 값을 둘째나 셋째 나머지의 식에 대입하여 $c$를 구하고, 조립제법으로 세 나머지를 확인해도 된다.",
@@ -723,11 +753,18 @@ export const x06: HighExpansion = {
       same: (k, ...cs) => [recentered(recenter(cs, k))],
       // 셋째 기준의 대안 «x=k를 대입하여 d를 구한다»는 나머지정리(HC10107), 넷째 기준의 대안 «전개하여 계수를
       // 견준다»는 항등식(HC10107)이다. 첫째 · 둘째 기준의 오류는 답이 맞을 수 있는 «쓰지 않았다»이다.
+      // 첫째 기준의 대안 «두 식의 차의 최고차항»은 발문의 «나눗셈의 몫과 나머지를 이용하여»를 따르지 않는다
+      // (2026-12-24 검토).
       patch: (item: HighCase, k: number) =>
         remark(
           remark(
             remark(
-              remark(item, 0, 3, "$d$를 처음의 식의 상수항으로 보았다."),
+              remark(
+                remark(item, 0, 3, "$d$를 처음의 식의 상수항으로 보았다."),
+                0,
+                2,
+                `처음의 식을 $${X.minus(k).tex}$로 나눈 등식과 주어진 꼴을 견주어 $d$가 그 나머지임을 보여도 된다.`,
+              ),
               1,
               3,
               "$c$를 첫째 몫의 상수항으로 보았다.",

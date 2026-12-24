@@ -1,109 +1,207 @@
 # 공통수학1 공개 문항 고침 · 한 문항씩 바꾸는 도구 (2026-12-24)
 
 가지 `chrismathone/bank-high-common1-pubfix-20261224`. 🔴 운영 DB 에는 아무것도 쓰지 않았다(읽기도 안 했다). main 에도 올리지 않았다.
-바꾼 문항의 앞뒤 글 전부는 [high-common1-published-fixes-20261224-items.md](high-common1-published-fixes-20261224-items.md) 에 있다(141문항 · 옛/새 외부 ID · 바뀐 줄).
+origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개)을 병합한 뒤의 값이다.
+
+바꾼 문항의 앞뒤 글:
+
+- [바꾼 문항 전부](high-common1-published-fixes-20261224-items.md) — 143문항 · 옛/새 외부 ID · 발문 · 해설 · 채점 기준 · **객관식 오답 설명**의 바뀐 줄
+- [첫 고침 뒤에 다시 바뀐 문항](high-common1-published-fixes-20261224-again.md) — 57문항(첫 고침 `937d7b29e` → 지금). 번호는 위 문서의 번호
+- [확장 판(x1)에서 바뀐 문항](high-common1-published-fixes-20261224-x1.md) — 48문항(유형 · 변형 번호). 아직 공개하지 않은 판
 
 ## 1. 결과 한눈에
 
 | | 값 |
 |---|---|
-| 옛 명부(운영에 공개된 판) | `3f0406ce26cb9e651e1cc8572a75b2cf1e4fcdc20fa3ab7b4baa5aae0c26eab4` — 87묶음 4,350행 |
-| 새 명부 | `dde607fabc933df5d59b74f60bfd29b9e65bd6a49ef3641d87e2d670204218f1` — 87묶음 4,350행 |
-| 그대로인 행 | 4,209 — 외부 ID · 행 지문(`rowDigest`)까지 같다(`diffManifests` 가 견준다) |
-| 바꾼 문항 | 141 (36유형 · 12묶음) — **정답은 141개 모두 그대로**, 발문의 조건값(자리)도 그대로 |
-| 새 행 / 옛 행 | 141 / 141 — 새 행은 새 외부 ID, 옛 행은 운영에 남아 출제에서만 빠진다 |
-| 표기 전수(4,350문항, `scan.ts`) | 68건(43행) → 58건(37행). «겹친 부호» 4 → 0 · «문자 하나에 괄호» 5 → 0 · «0에서 뺌» 3 → 2. 남은 «0을 더함» 48 · «0의 제곱» 6 · «0에서 뺌» 2 · «소수점» 2 는 풀이가 일부러 보이는 계산 줄이다(앞선 전수에서 하나씩 읽음) |
-| 계수 «1x» · «0x» | 0건(고치기 전에도 0) |
+| 옛 명부(운영에 공개된 판) | `a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709` — 135묶음 6,750행 |
+| 새 명부 | `7cb2cc94d5af949294b4233042e1f533d6f483a90a0309517e45721a4859b08b` — 135묶음 6,750행 |
+| 그대로인 행 | 6,607 — 외부 ID · 행 지문(`rowDigest`)까지 같다(`diffManifests` 가 견준다). 새 묶음(`fresh`) 0 |
+| 바꾼 문항 | **143** (38유형 · 14묶음 · 서술형 98 · 객관식 43 · 단답형 2) — **정답은 143개 모두 그대로**, 발문의 조건값(자리)도 그대로 |
+| 새 행 / 옛 행 | 143 / 143 — 옛 행과 새 행은 유형 · 씨앗(자리)으로 하나씩 짝을 이룬다 |
+| 엔진 목록(`highItemEntries.json`) | 6,893행 = 6,750 + 옛 행 143 · 1,388무리 |
+| 얼린 유형(`published.json`) | 1,350 = `3f0406…` 의 870 + `a75dd82…` 에 새로 든 480(`pin.ts --add`) |
+| `OPEN_MANIFESTS` | 옛 지문 다섯(`a63421…` · `761ace…` · `b24267…` · `3f0406…` · `a75dd82…`) 그대로 + 새 지문 `7cb2cc…`. 공개하지 않은 `dde607…` 은 빼고 보관 폴더에서도 지웠다 |
+| 묶음별 바꾼 수 | HC10101 단답 1 · 서술 3 / HC10102 객관 3 / HC10103 서술 1 / HC10105 객관 15 · 서술 42 / HC10106 객관 21 · 서술 35 / HC10111 서술 1 / HC10201 서술 10 / HC10203 서술 1 / HC10204 단답 1 / HC10206 객관 4 · 서술 5 |
+
+141 에서 143 이 된 까닭: 공개 문항 전수(6,750)에서 분모가 1인 분수를 찾아 둘을 더 고쳤다(§2.3).
 
 ### 어떻게 «그대로인 문항은 한 글자도 안 바뀌게» 했나
 
-행 지문에는 유형의 판 번호와 그 묶음 전체의 명부 판이 들어 있어, 유형 하나의 글을 고치면 같은 묶음의 고치지 않은 49행까지 지문이 바뀐다. 그래서
+행 지문에는 유형의 판 번호와 그 묶음 전체의 명부 판이 들어 있어, 유형 하나의 글을 고치면 같은 묶음의 고치지 않은 행까지 지문이 바뀐다. 그래서
 
-- `src/lib/examStudy/families/high/published.json` — 공개한 870유형의 판 번호와 문항별 글 지문을 얼렸다(`scripts/qa/high-items/adoption/pin.ts` 가 쓴다 · 얼릴 때 명부를 다시 만들어 견준다). 차시를 새로 공개할 때 `pin.ts --add`.
-- `family.ts` — 공개한 유형은 얼린 판 번호를 쓰고, 글 지문이 얼린 것과 다른 문항만 `revisions` 로 모은다. `adoptHigh.ts` 는 그 문항의 외부 ID 에 새 글 지문을 더한다 → 새 행. 고치지 않은 문항은 글 · 외부 ID · 지문이 그대로다.
-- 고침은 공개 차시 파일(`common1/p01.ts` …)을 건드리지 않고 `families/high/fixes.ts` 의 층으로 `highItemFamilies()` 에만 덧씌운다(확장 판은 같은 풀이 함수를 쓰므로). 조건값 · 정답 · 발문 틀 차례 · 그림이 바뀌면 던진다. 객관식은 고친 오답이 넷이 안 되거나 정답 번호를 지킬 수 없으면 그 문항은 고치지 않는다(`FIX_SKIPS`).
-- 확장 판(x1)의 문항은 고치기 전과 글자까지 같다(확장 판 전 유형을 기준 커밋과 견줌).
+- `src/lib/examStudy/families/high/published.json` — 공개한 유형의 판 번호와 문항별 글 지문을 얼렸다(`scripts/qa/high-items/adoption/pin.ts` · 얼릴 때 명부를 다시 만들어 견준다). 차시를 새로 공개할 때 `pin.ts --add`. **공개한 유형이 모두 얼려 있는지는 이제 시험이 지킨다**(`highPublishedPins.test.ts` — 명부의 유형 전부가 얼려 있고, 얼린 판마다 보관한 명부가 있고 유형 수가 맞고, 보관 폴더에 공개하지 않은 명부가 없다).
+- `family.ts` — 공개한 유형은 얼린 판 번호를 쓰고, 글 지문이 얼린 것과 다른 문항만 `revisions` 로 모은다 → 그 문항만 새 외부 ID.
+- 고침은 공개 차시 파일(`common1/p01.ts` …)을 건드리지 않고 `families/high/fixes.ts` 의 층으로 `highItemFamilies()` 에만 덧씌운다. HC10105 · HC10106 의 고침은 확장 판과 같은 함수(`x05.ts` · `x06.ts` 의 `patch` · `wrong`, `more.ts` 의 `amend`)에서 나온다. 조건값 · 정답 · 발문 틀 차례 · 그림이 바뀌면 던진다.
 
 ## 2. 바꾼 문항 — 유형별
 
+### 2.1 첫 고침(`937d7b29e`)의 141문항
+
 | 차시/형식 · 유형 | 수 | 무엇이 틀렸고 무엇을 고쳤나 |
 |---|---|---|
-| HC10101/서술형 · only-one-multiplier | 2 | 발문 «$kA+-6B$» · «$kA+-9B$» → «$kA-6B$» · «$kA-9B$». 틀 «$kA+@B$» 에 `signed` 를 켰다(음수 자리 앞의 «+»를 지운다 · 양수 문항의 글은 그대로라 바뀌지 않는다). **같은 꼴의 틀을 다른 파일에서 찾아 본 결과**: 공개한 4,350문항 전수에서 «+-» 는 이 두 문항뿐이었다 |
+| HC10101/서술형 · only-one-multiplier | 2 | 발문 «$kA+-6B$» · «$kA+-9B$» → «$kA-6B$» · «$kA-9B$» |
 | HC10101/단답형 · total-is-constant | 1 | 해설 «$(a)x^2$» → «$ax^2$» |
 | HC10101/서술형 · expressible-parameter | 1 | 채점 기준 대안 «$n=0-m$» → «$n=-m$» |
-| HC10102/객관식 · four-linear-pair-sum | 3 | 공개-91: 오답 «$a$가 들지 않은 곱의 합에 $a$를 더한 값» 의 설명이 «$a$를 다른 한 상수항과만 곱했다» 여서 그 값에 이르지 않았다 → «$a$와 다른 상수항의 합을 곱하지 않고 $a$만 더했다». 발문은 같다 |
-| HC10103/서술형 · volume-of-cut-cube | 1 | 채점 기준 대안 «$(x)^2$» → «$x^2$» |
+| HC10102/객관식 · four-linear-pair-sum | 3 | 오답 설명이 그 값에 이르지 않았다 → «$a$와 다른 상수항의 합을 곱하지 않고 $a$만 더했다» |
+| HC10103/서술형 · volume-of-cut-cube | 1 | 채점 기준 대안 «$(x)^2$» → «$x^2$» (이번에 오류 문장도 고침 — §2.2) |
 | HC10111/서술형 · match-the-three-letter-formula | 1 | «$y^3=(y)^3$, » → «$y^3$은 $y$의 세제곱이고 » |
-| HC10201/서술형 · real-pure-never-zero | 5 | 발문이 «$z=0$이 되는 실수 $k$가 없는 **이유**» 를 묻는데 그 이유를 보는 채점 기준이 없었다 → 풀이 넷째 줄을 채점 기준으로(부분 «$z=0$이려면 … 모두 $0$이어야 함을 썼다» · 대안 «두 식을 연립하여 만족하는 $k$가 없음을 보여도 된다» · 오류 «하나만 $0$이 되어도 $z=0$이라고 하였다») |
-| HC10201/서술형 · why-real-is-needed | 5 | «항상 옳은 것은 아님을 설명» 하라는데 첫 기준은 $x$ 의 값만 봤다 → 반례인 까닭(수호의 말과 다름)까지 한 기준으로. 부분 «주어진 $y$의 값을 대입하여 $x$의 값을 구하였으나 수호의 말과 다름을 밝히지 않았다» |
-| HC10201 의 나머지 «이유» 서술형 | 0 | prove-zero-needs-both-zero · never-pure-imaginary 는 첫 기준이 이미 까닭을 채점한다 — 고치지 않았다 |
-| HC10206/서술형 · prove-conjugate-is-root | 5 | 증명하라는데 증명을 보는 기준이 없어 증명 없이 만점이었고, 첫 기준의 부분 점수(«실수 계수라는 조건을 썼다»)가 증명의 일을 다시 셌으며, 대안(«한 근만 대입»)이 «이를 이용하여» 를 따르지 않았다 → 증명 기준 · 적용 기준을 나누고 같은 일을 두 번 세지 않게. 총점 7점 |
-| HC10206/객관식 · real-cube-of-imaginary-root | 4 | 모자란 오답을 정답 옆의 수로 채우고 까닭을 «음수인 값만 답으로 보았다» 로 되풀이했다 → 실제 잘못의 값(합의 부호 · 절댓값 합 · 큰 값/작은 값만 · 곱 · $b=a^2/k$ 의 $k$ 실수 · 제곱합 · 세제곱합). 정답 번호는 그대로(①③④⑤). 다섯째 문항은 고칠 것이 없어 그대로 |
-| HC10105 · HC10106 (p05 · p06) | 113 | 확장 판 보고서(`high-common1-expand-b-20261223.md` §1 · §3)가 짚은 «공개분의 흠» — 실제 잘못의 값이 아닌 오답 설명 · 차수로 지울 수 있는 보기 · 뒤 차시의 대안 · 답이 맞아도 깎이는 «쓰지 않았다» 오류 · 부분 점수가 «맞게 한 일» 을 적은 것. 확장 판의 `patch` · `wrong` 고침(`x05.ts` · `x06.ts`)을 같은 함수(`more.ts` 의 `amend`)로 공개한 판에 썼다. 객관식 32 · 서술형 81 — 유형별 수는 아래 |
+| HC10201/서술형 · real-pure-never-zero | 5 | «이유» 를 보는 채점 기준이 없었다 → 풀이 넷째 줄을 기준으로 |
+| HC10201/서술형 · why-real-is-needed | 5 | 반례인 까닭까지 한 기준으로(이번에 대안도 고침 — §2.2) |
+| HC10206/서술형 · prove-conjugate-is-root | 5 | 증명 기준 · 적용 기준을 나누고 같은 일을 두 번 세지 않게. 총점 7점 |
+| HC10206/객관식 · real-cube-of-imaginary-root | 4 | 이웃한 수로 채운 오답 → 실제 잘못의 값 |
+| HC10105 · HC10106 (p05 · p06) | 113 | 확장 판 보고서가 짚은 «공개분의 흠» 을 확장 판의 고침 함수로 공개 판에 썼다. 객관식 32 · 서술형 81 |
 
-p05 · p06 유형별: HC10105 객관식 dividend-from-quotient 3 · divisor-from-quotient 4 · quadratic-divisors-of-quartic 3 · remainder-by-quadratic 5, 서술형 all-exact-quadratic-divisors 5 · division-and-its-check 2 · height-from-volume 5 · remainder-after-multiplying 5 · remainder-by-product-of-quadratics 5 · repair-of-wrong-divisor 5 · two-divisions-in-a-row 5 · unfinished-division 5 · uniqueness-of-division 5. HC10106 객관식 dividend-from-two-rows 4 · exact-twice-by-the-same-divisor 1 · least-coefficient-by-divisors 3 · quotient-with-missing-terms 4 · read-the-table 5 · unknowns-on-both-sides 4, 서술형 constant-middle-row 5 · larger-remainder 5 · least-value-by-recentering 5 · only-one-recentered-form 5 · same-remainder-for-three-divisors 5 · synthetic-for-scaled-divisor 5 · tables-with-the-same-last-row 5.
+### 2.2 텍스트 검토(총괄 결정)의 반영 — 다시 바뀐 55문항
 
-### 실제 흠이 아니라서 · 고칠 수 없어서 그대로 둔 것
+모두 답 · 조건값 · 자리를 그대로 두었다. 고침의 근원이 `x05.ts` · `x06.ts` 의 `patch` · `wrong` 이면 거기서 고쳤고, 확장 판(x1)도 함께 바뀌었다([x1 문서](high-common1-published-fixes-20261224-x1.md) — 10유형 48문항).
 
-| 대상 | 까닭 |
+| 유형 | 수 | 고친 것 | 고친 곳 |
+|---|---|---|---|
+| HC10106 dividend-from-two-rows (객관식) | 4 | 넷째 오답의 설명과 값이 어긋났다. 값(`last(low(top(l, -k), k))`)은 두고 설명을 그 값에 이르는 길로: «$k$의 부호를 반대로 정하고, 그 수로 둘째 줄을 다시 계산하여 첫 줄을 되찾은 뒤 $x+k$로 나누었다.» | `x06.ts` |
+| HC10106 same-remainder-for-three-divisors | 5 | 대안 «첫째 식과 셋째 식의 차를 써서 $c$를 없앤 식을 세워도 된다.» | `x06.ts` |
+| HC10105 unfinished-division | 5 | 만점 글에 합친 식까지: «…이므로 좌변의 식은 $(b)(Q)+(b)(k)+r=(b)(Q+k)+r$이다.» | `x05.ts` |
+| HC10201 why-real-is-needed | 5 | 대안 끝에 «이때 $x$, $y$가 수호가 말한 값과 다름을 밝힌다.» | `fixes.ts` |
+| HC10105 remainder-by-product-of-quadratics | 5 | 네 계수 대안(HC10107 의 미정계수법)을 뺐다. 대안은 차시 안의 다른 길 «$x^2-d$로 나눈 꼴에서 먼저 시작하여 같은 방법으로 구해도 된다.» | `x05.ts` |
+| HC10105 uniqueness-of-division | 5 | 대안 끝에 «이때 몫과 나머지가 하나뿐임을 근거로 든다.» | `x05.ts` |
+| HC10105 all-exact-quadratic-divisors | 5 | 부분 «$a$에 대한 식은 얻었으나 정수 $a$의 후보를 정하지 못했다.» | `x05.ts` |
+| HC10106 constant-middle-row | 5 | (앞선 흠 1) 기준 1 의 오류 «둘째 줄의 수를 그대로 $k$로 보았다» 는 공개 #88 · #89 에서 따라가면 정답이 나왔다 → 다섯 문항 모두 «$k$의 부호를 반대로 정하였다.» 기준 2 의 오류(«둘째 줄의 수 $qk$를 아래 줄의 수로 그대로 옮겨 적었다.»)는 첫 고침 그대로 | `x06.ts` |
+| HC10106 synthetic-for-scaled-divisor | 5 | (앞선 흠 2) 대안 «직접 나누어도 된다» → «주어진 식을 $a$로 나눈 식을 같은 수로 조립제법하고, 그 나머지에 $a$를 곱해도 된다.» | `x06.ts` |
+| HC10106 least-value-by-recentering | 5 | (앞선 흠 3) 기준 1 대안 «거듭하는 조립제법을 한 표에 이어 적어 계산해도 된다.» · 기준 2 대안 «각 줄의 나머지로 처음의 식을 $x-k$로 거듭 묶은 꼴로 나타낸 뒤 $t$로 바꾸어 써도 된다.» | `x06.ts` |
+| HC10106 only-one-recentered-form | 5 | (앞선 흠 3) 기준 1 대안 «처음의 식을 $x-k$로 나눈 등식과 주어진 꼴을 견주어 $d$가 그 나머지임을 보여도 된다.» | `x06.ts` |
+| HC10103 volume-of-cut-cube | 1 | (앞선 흠 7) 공개 #8 의 기준 2 오류 «상수항의 부호를 잘못 정하였다» 는 $x^3$ 에서 일어날 수 없다 → «세제곱을 제곱으로 계산하였다.» (다른 넷은 «$(x)^2$» 가 없어 그대로) | `fixes.ts` |
+
+앞선 흠 가운데 고치지 않은 것(까닭):
+
+| 흠 | 까닭 |
 |---|---|
-| p05 · p06 객관식 17문항(divisor-from-quotient 1 · quadratic-divisors-of-quartic 2 · quotient-with-missing-terms 1 · unknowns-on-both-sides 1 · dividend-from-two-rows 1 · least-coefficient-by-divisors 2 · exact-twice-by-the-same-divisor 4 · integer-value-by-two-divisions 5) | 확장 판의 고침은 확장 판의 조건에서 오답 넷이 남도록 지어졌다. 공개한 조건에서는 실제 잘못의 오답이 넷이 안 되거나, 넷이어도 정답 번호를 지킬 수 없다(번호를 바꾸면 «정답 그대로» 가 깨진다). 문항별 까닭은 `FIX_SKIPS` 가 낸다. 지금 글 그대로 둔다 |
-| HC10105 square-values-of-quartic | 짚인 «$n$이 자연수이면 (일차식)은 양수» 는 일차식이 늘 양수(공개한 다섯 문항 모두 $n+1$ 꼴)일 때는 참이다. 공개한 문항에서는 흠이 아니다 |
-| HC10105 common-remainder · HC10106 table-for-scaled-divisor | 고침을 써도 공개한 문항의 글이 같다(흠은 확장 판의 조건에서만 났다) |
-| HC10206 real-cube-of-imaginary-root 의 «답이 $-m$ 의 되풀이» | 발문의 조건을 바꿔야 고친다 — «조건값 그대로» 를 벗어나 하지 않았다 |
-| HC10206 prove-conjugate 의 «답 기준 + 마지막 줄에 $m, n$» | 저장소의 다른 서술형과 같은 관례다(최종 답 기준). 같은 일을 두 번 세는 것은 아니라 두었다 |
-| HC10102 확장 판 보고서의 나머지 지적 | 확장 판의 고침에 관한 것이다. 공개분의 지적은 공개-91 하나였다(위에서 고침) |
-| HC10103 | 확장 판 보고서에 «공개분의 흠» 목록이 없다(독립 검토 전). `x03.ts` 의 주석이 공개분의 흠 몇 가지(167 · 199 · 255 · 450 · 589 · 620 행 근처)를 적어 두었는데 이번에는 다루지 않았다 — volume-of-cut-cube 의 «$(x)^2$» 만 고쳤다. 다음 차례로 남긴다 |
-| 다른 차시의 «채운 오답의 까닭 되풀이» | 같은 꼴(이웃한 수로 채운 오답에 같은 까닭)이 다른 차시에도 있을 수 있다. 이번 범위(지시서의 차시 · 보고서의 공개분 흠) 밖이라 세지 않았다 |
+| 4. why-real 기준 2 가 «쓰시오» 인데 «충분한 까닭» 을 묻는다 | 기준 2 의 확인 사실($x=a$, $y=b$)이 그 기준에 묶여 있고 발문은 바꿀 수 없다. 바꾸면 자리 · 점수 틀이 움직인다 |
+| 5. two-divisions-in-a-row 기준 2 가 차수 확인에 2점 | 배점을 옮기면 채점 기준의 점수 틀이 바뀐다(자리 그대로 · 총점 그대로 원칙 밖) |
+| 6. all-exact · quadratic-divisors-of-quartic 의 본풀이가 계수 비교 | 총괄 결정 대기 — 손대지 않았다 |
 
-## 3. 한 문항씩 바꾸는 도구
+### 2.3 분모가 1인 분수 — 전수로 세어 둘
 
-`scripts/qa/high-items/adoption/swap.ts` · `published.ts`, 명령은 `run.ts` 의 `archive` · `swap-*` 다섯. 기존 `withdraw` 는 묶음 전체만 거둔다 — 이 도구는 문항 단위다.
+`scan.ts` 에 규칙 «분모 1»(`\frac{…}{1}` · `\dfrac` · `\tfrac`)을 더해 공개 6,750문항 전부를 셌다. 4건 · 2문항:
 
-- **차이는 명부끼리 외부 ID 로** 견준다(`diffManifests`). 그대로 · 새 행 · 옛 행으로 나누고, 같은 ID 인데 지문이 다르면 멈춘다. 수나 지문을 코드에 적지 않는다 — 옛 명부는 `scripts/qa/reports/high-common1-items/published/<지문>.json.gz` 에 보관하고(`run.ts archive` · 이번에 `3f0406…` 과 `dde607…` 둘), 지금 명부와 견준다. 명부가 차시를 더해 커지면 새 묶음은 `fresh` 로 따로 알리고 이 도구는 건드리지 않는다(`write` · `release` 의 몫).
-- **swap-write** — 새 행만 검수 대기로 넣는다. 옛 행이 옛 지문 그대로 DB 에 있어야 한다. 승인 표(`problem_engine_approval`)가 있으면 **같은 거래에서** 새 행의 승인(새 명부 지문)을 넣는다(`storePendingAdoption` 의 `afterStore`). 승인을 못 넣으면 문항도 들어가지 않는다(시험).
-- **swap-release** — 새 행만 묶음마다 한 거래에서 승인(`releaseBatch` 를 새 행만으로).
-- **swap-withdraw** — 먼저 **모든 묶음**의 새 행이 DB 에 있고 · 승인됐고 · 교재 자격 식을 지나는지 본다. 하나라도 아니면 아무것도 거두지 않는다. 그 뒤 묶음마다 한 거래에서 그 묶음의 새 행을 다시 잡아 보고, 승인돼 있던 옛 행만 원장에 적은 뒤 검수 대기로 돌린다. **지우지 않는다.**
-- **swap-revert** — 묶음마다 한 거래에서 새 행을 검수 대기로 돌리고, 원장에 «거두었다» 고 적힌 옛 행 가운데 지문이 그대로이고 검수 대기인 것만 자격을 다시 본 뒤 승인한다(원장에 없는 행은 되살리지 않는다). 새 행은 지우지 않는다.
-- 원장 `swap.ndjson` 은 쓰기 전에 적는다. 끊긴 뒤 다시 돌리면 남은 것만 하고, 두 번 돌려도 결과가 같다.
-- 겹침 검사: 해설 · 채점 기준만 고친 새 행은 옛 행과 발문이 같다. **같은 유형의 옛 행**과 같은 발문은 겹침으로 세지 않는다(`store.ts` 의 `Retired` — 다른 유형이면 그대로 겹침). 같은 예외를 제품의 저장 함수에도 넣었다(`storePendingAdoption` 의 충돌 규칙 — 같은 `logicalKey` 의 엔진 행).
-- 엔진 문항 목록(`highItemEntries.json`)은 지금 명부 + 옛 행이다(`entries.ts` 의 `withRetired`, 906무리 = 4,350 + 141). 옛 행은 검수 대기라 출제에 안 나가고, 되돌리면 다시 엔진 문항으로 열린다. `OPEN_MANIFESTS` 에 새 지문을 더했다(더하기만).
+| 문항 | 고친 것 |
+|---|---|
+| HC10203/서술형 · system-after-taking-conjugate (공개 1문항) | 넷째 조건 해설의 «$=\dfrac{-2-i}{1}=$» 셋 → «$=$» (곧 «$-2-i$») |
+| HC10204/단답형 · power-in-denominator (공개 1문항) | «$\dfrac{6}{i^{12}}=\dfrac{6}{1}=6$» → «$\dfrac{6}{i^{12}}=6$» |
 
-### 시험지 · 교재에 담긴 옛 문항은 그대로 보이고 인쇄된다(코드로 따라감)
+`fixes.ts` 의 층에서 고쳤다(정규식 `=\dfrac{X}{1}=` → `=`). 엔진 키트는 고치지 않았다. 고친 뒤 «분모 1» 은 0건.
 
-- 시험지 인쇄 `src/app/(main)/tests/[id]/print/page.tsx:25-45` — `testProblems → problem` 을 검수 상태 조건 없이 읽고, 스냅숏이 있으면 스냅숏이 이긴다(`hydrateTestSnapshots`, `src/lib/tests/loadSnapshotAssets.ts:58`).
-- 교재는 발행 때 고정한 `textbook_problem_snapshot`(`src/lib/textbook/server/items.ts:239 · 273 · 362`)을 읽는다 — 문항 행의 상태와 상관없다.
-- 다시 발행(`src/lib/textbook/server/reissue.ts:125`)은 `problemIneligibleReason` 으로 검수 대기 문항을 막는다 — 거둔 옛 행이 새 교재에 다시 들어가지 않는 것이 맞는 동작이다.
-- 거두기는 `review_status` 만 바꾼다. 승인 표의 취소 트리거는 이 칸을 보지 않으므로 옛 행의 승인도 남아 되돌릴 수 있다.
+### 2.4 표기 전수(6,750문항, `scan.ts`) — 사실만
 
-### 시험
+고친 뒤 1,644건(448행). 규칙별: «빈 묶음» 1,549 · «0을 더함» 48 · «소수점» 23 · «문자 하나에 괄호» 15 · «0의 제곱» 6 · «0에서 뺌» 3 · «분모 1» 0.
 
-`src/__tests__/api/highItemsSwapPglite.test.ts`(PGlite · SQL 형은 모두 명시 변환) — 옛 명부의 세 묶음(내용이 바뀐 행 · 발문이 같은 행 · 서술형 기준)을 공개한 운영에서 시작한다. 옛 행은 고치기 전에 받아 둔 고정본(`published/3f0406….retired-items.json.gz`)에서 넣고 옛 지문과 견주므로 고정본이 운영 글 그대로인지도 본다. 9개:
-차이 셈 · 같은 ID 다른 지문은 멈춤 / 같은 유형 옛 행의 겹침 예외(다른 유형이면 겹침) / **틀린 차례**(넣기 전 승인 · 넣기 전 거두기) / 승인 표와 한 거래(승인이 실패하면 문항도 없음) / **끊김**(넣기 · 거두기 둘 다, 다시 돌리면 남은 것만 · 두 번 같음) / **새 행 빠짐 · 미승인**이면 하나도 안 거둠 / **되돌리기**(두 번 같음 · 원장에 없는 행은 안 살림) / 승인 표 모드의 같은 차례 · 옛 승인이 없으면 되살리지 않음. 바꾸는 묶음 밖의 문항 · 메타데이터 · 승인은 지문까지 그대로인지 매번 본다. 전체 확인을 빼는 변이를 넣으면 4개가 운다(확인함).
+- «빈 묶음» 1,549 와 «문자 하나에 괄호» 15 는 새 차시의 순열 · 확률 표기(`{}_{4}\mathrm{P}_{1}` · 점 `\mathrm{P}(x)` — HC10225 · 0302 · 0303 · 0304)를 잘못 센 것이다. 규칙이 표기를 모른다.
+- «소수점» 23(HC10213 · 0223 · 0224 · 0303)과 «0에서 뺌» 3(HC10201 둘 · 0225 하나)은 풀이가 일부러 보이는 계산 줄이거나 이번 범위 밖이다. 고치지 않았다.
+- «0을 더함» 48 · «0의 제곱» 6 은 앞선 전수에서 하나씩 읽은 «일부러 보이는 계산 줄» 이다.
 
-함께 돌린 것: 관련 단위 시험 16파일 2,200개 · `highItemsAdoptionPglite` · `highItemsReleasePglite` · `engineApprovalSwitchPglite` · `highReasoningAdoptionPglite` 전부 통과, 타입 검사 통과. `highReasoningAdoptionPglite` 의 첫 시험은 기준 커밋에서도 18~19초로 20초 상한에 붙어 있어, 기계가 바쁘면 시간 초과로 떨어진다(이번 고침과 상관없음).
+### 2.5 객관식 오답 설명은 따로 다시 계산해 본다
+
+`src/__tests__/unit/highPublishedDistractors.test.ts` — 바꾼 객관식 43문항(12유형)마다 발문에서 수를 읽어, 정답과 오답 넷을 **설명이 말한 잘못을 끝까지 따라** 따로 계산하고 그 보기와 견준다(엔진 함수를 부르지 않는다 · 모르는 설명이 나오면 실패). 43문항 모두 맞다. 시험을 쓰다 내 계산이 한 번 틀렸다 — unknowns-on-both-sides 의 «$x^2$의 계수» 를 몫의 것으로 읽었는데, 나뉘는 식의 것이다(앞 열의 아래 줄 대신 첫 줄의 수를 곱한 잘못). 문항이 아니라 시험을 고쳤다.
+
+## 3. 한 문항씩 바꾸는 도구 — 총괄 결정 A ~ I 의 반영
+
+`scripts/qa/high-items/adoption/swap.ts` · `store.ts` · `run.ts`, 제품 쪽은 `src/lib/examStudy/storePendingAdoption.ts` 하나.
+
+| 결정 | 한 것 |
+|---|---|
+| A. 판정 방식 · 배포 확인 | 승인 표가 DB 에 있으면 환경 변수와 상관없이 **늘 표로** 판정한다(`approvalMode` — `releaseBatch` 의 기본도 같다). 거두기 · 바꾸기 · 되돌리기는 `--deployed-commit <커밋>` 을 꼭 받고 `git show <커밋>:src/lib/problem/engineApprovalManifests.ts`(와 `highItemEntries.json`)를 읽어 그 커밋의 `OPEN_MANIFESTS` 에 새 지문이 있는지 본다(`deployedAt`). 거두기 전에 새 행마다 승인 표의 행 · `manifest_sha`(= 새 지문) · `row_digest`(= 새 명부)를 보고, 배포된 지문들로 교재 자격 식을 센다 |
+| B. 되돌리기 | 고른 묶음 전체를 **한 거래**에서. 옛 행마다 «지금 승인» · «원장에 거두었다 + 반려» · «원장에 이미 빠져 있었다» 가운데 하나여야 한다 — 아니면 아무것도 바꾸지 않고 모자란 수를 알린다(«원장에 거둔 기록이 없는 옛 행 N개»). 다시 열 옛 행은 배포된 지문들로 자격을 본다 |
+| C. 옛 행의 상태 | 모든 명령이 먼저 **모든 묶음**의 옛 행을 읽는다(읽기만). 이미 반려 · 잠금 · 검수 대기인 옛 행은 «이미 빠져 있었다»(`out` — 상태 · 잠금을 원장에 적는다)로 세고 되돌려도 승인하지 않는다. 지문이 명부와 다른 옛 행이 하나라도 있으면 멈춘다 |
+| D. 거둔 옛 행의 상태 | **반려(`rejected`)** 로 둔다 — 아래 §3.1 |
+| E. `--batches` | 모든 swap 명령이 따른다. 없으면 기록의 범위가 «전체». 모르는 묶음이면 멈춘다 |
+| F. 짝 | 옛 행과 새 행을 유형 · 씨앗(명부의 `recipes`)으로 하나씩 짝짓는다. 짝이 없거나 유형이 다르면 멈춘다. `--expect 143` 을 꼭 받고 명부 전체의 새 행 · 옛 행 수가 그와 같아야 한다 |
+| G. 일반 `write` · `release` | 보관한 명부들과 지금 명부의 짝을 세어(`replacementsAgainst`), 교체 대상 묶음에서 짝의 옛 행이 아직 승인돼 있으면 새 행을 넣지도 열지도 않고 «swap 명령으로 바꾼다» 로 멈춘다(`assertNotReplacing`) |
+| H. 얼림 | `highPublishedPins.test.ts`(§1) |
+| I. 겹침 예외 | 제품의 `storePendingAdoption` 에서 `logicalKey` 예외를 걷고, 부른 쪽이 넘긴 «새 외부 ID → 대신하는 옛 외부 ID» 짝(같은 유형)에만 예외를 준다. 넘기지 않으면 예외가 없다. 도구의 겹침 검사도 짝의 옛 행에만 예외 |
+
+명령: `swap-check` · `swap-write` · **`swap-cutover`(새로)** · `swap-release` · `swap-withdraw` · `swap-revert`. `swap-check` 는 묶음마다 새 행 · 옛 행의 상태(검수 대기 · 승인 · 반려 · 잠금 · 없음 · 지문 다름), 승인 표의 지문별 수, **같은 문항의 옛 판과 새 판이 함께 출제 중인 짝**(`bothLive`)과 그 가운데 이 도구가 거두었다가 다시 승인된 것(`reapproved`)을 내고, `bothLive` · 지문 다름이 하나라도 있으면 종료 코드 1 이다.
+
+원장(`swap.ndjson`)의 마지막 줄이 끊겼으면 JSON 을 못 읽는 줄 번호를 알리고 멈춘다(DB 는 그대로 · 그 줄을 지우고 다시 돌린다).
+
+### 3.1 거둔 옛 행을 «반려» 로 두는 까닭과 맞바꾸는 것(결정 D)
+
+기존 상태 값은 `pending` · `approved` · `rejected` 셋이다. 새 화면 · 새 칸은 만들지 않았다.
+
+- **검수 대기 목록에 오르지 않는다.** 검수 목록(`src/lib/review/queues.ts`)의 «사람이 아직 안 봤다» 는 `reviewStatus: "pending"` 만 고르고, `rejected` 를 고르는 목록은 없다. 그래서 검수 화면에서 실수로 다시 승인될 길이 닫힌다(옛 판처럼 `pending` 으로 두면 그 목록에 143개가 올라간다).
+- **시험지 인쇄 · 반에 낸 시험 · 발행한 교재는 그대로다.** 시험지 인쇄(`src/app/(main)/tests/[id]/print/page.tsx`)는 검수 상태를 보지 않고 스냅숏이 이긴다. 교재는 발행 때 고정한 `textbook_problem_snapshot` 을 읽는다.
+- **새로 담는 일은 막힌다** — 시험 공개 · 바구니 · 교재 다시 발행 · 문항 더하기는 `approved` 아닌 행을 `pending` 과 똑같이 거절한다(`problemIneligibleReason`). 그대로 맞는 동작이다.
+- **승인 표의 취소 트리거는 `review_status` 를 보지 않는다**(내용 칸만). 옛 행의 승인 행이 남아 되돌릴 수 있다.
+- 맞바꾸는 것 ① — 문제은행 카드(`src/components/problem/ProblemCard.tsx:353`)는 `approved` 가 아닌 모든 문항에 «승인» 단추를 보인다. 은행을 훑던 사람이 거둔 옛 행을 승인할 수 있다. 막지는 않았다 — `swap-check` 가 그런 짝을 `bothLive` · `reapproved` 로 세고 실패한다.
+- 맞바꾸는 것 ② — 화면의 «반려» 가 «사람이 반려함» 과 «고쳐 바꿔서 거둠» 을 가르지 않는다. 가르는 것은 원장(`withdrawn` · `out`)이다.
+
+### 3.2 범위별 수량 · 옛 행과 새 행이 함께 출제되는 틈
+
+- **범위 수는 다시 센다 — 고칠 것이 없다.** 마이그레이션 `20261222120000_bank_scope_counts` 의 트리거가 공용 문항의 어떤 칸이 바뀌어도(`review_status` 포함) 그 단원을 `bank_scope_dirty_unit` 에 적고, 승인 표의 행이 들고 날 때도 적는다. 읽는 쪽은 적힌 단원을 한 스냅숏에서 바로 다시 세므로 낡은 값이 보이는 틈이 없다(5분 cron 은 덤). 교체 시험이 바꾼 묶음의 단원이 적히는 것을 본다. 배포로 엔진 목록 · `OPEN_MANIFESTS` 가 바뀌면 정의 지문(`bankScopeCounts.ts` — 자격 SQL 의 글과 값이 든다)이 바뀌어, 다시 세기 전까지는 옛 길로 센다 — 평소 배포와 같다.
+- **함께 출제되는 틈은 없앴다 — `swap-cutover`.** 전에는 `swap-release`(새 행 승인)와 `swap-withdraw`(옛 행 거두기) 사이에 같은 문항의 두 판이 함께 나갔다. `swap-cutover` 는 먼저 모든 묶음을 읽기만으로 보고(새 행 · 옛 행 · 배포), 묶음마다 **한 거래**에서 새 행을 승인하고 · 그 묶음의 새 행을 다시 잡아 승인 표까지 보고 · 옛 행을 반려로 돌린다. 거래가 끝나는 순간 그 묶음은 새 판만 나간다. `swap-release` · `swap-withdraw` 는 남겨 두었다(묶음을 나눠 사람이 보며 할 때).
+
+### 3.3 시험
+
+`src/__tests__/api/highItemsSwapPglite.test.ts`(PGlite · 드라이버가 보내는 형 · SQL 은 명시 변환) 15개. 운영처럼 승인 표가 있고, 옛 명부 `a75dd82…` 의 세 묶음을 공개한 운영에서 시작한다. **옛 행의 승인은 묶음마다 다른 옛 지문**(`b24267…` · `3f0406…` · `a75dd82…`)으로 넣었다 — 이 상태에서 `swap-check` · 바꾸기 · 되돌리기가 맞게 돈다(지시 3). 옛 행은 고치기 전에 받아 둔 고정본(`published/a75dd82….retired-items.json.gz`, 143문항)에서 넣고 옛 지문과 견주므로 고정본이 운영 글 그대로인지도 본다. 옛 고정본 `3f0406….retired-items.json.gz` 는 걷었다.
+
+- 차이 셈 · 짝(유형 · 씨앗) · 같은 ID 다른 지문은 멈춤 / **F** 짝 없음(씨앗을 바꾼 명부) · `--expect 141` 은 멈춤 · `--batches` 빈 목록 · 모르는 묶음 / **A** `deployedAt` 이 git 출력을 읽음 · 커밋이 아니면 멈춤
+- 겹침 예외는 넘긴 짝의 옛 행에만(**I**)
+- 틀린 차례: 넣기 전 승인 · 거두기 · 바꾸기 / **A** 배포된 커밋에 새 지문이 없으면 멈춤 / 빈 묶음 목록은 아무것도 안 함
+- **G** 일반 `write` · `release` 는 옛 행이 출제 중인 교체 묶음을 넣지도 열지도 않는다
+- 승인 표와 한 거래(승인이 실패하면 문항도 없음) · 끊긴 뒤 다시 돌리면 남은 것만 · 두 번 같음
+- **C** 옛 행의 지문이 다르면 바꾸기 · 승인 · 되돌리기 모두 아무 묶음도 바꾸지 않는다
+- 새 행만 승인하면 `bothLive` 가 그 짝 수
+- **바꾸기**: 이미 반려된 옛 행 하나 · 잠긴 옛 행 하나는 `out` 으로 적히고 손대지 않는다. 사전 확인 뒤 셋째 묶음의 새 행 승인이 옛 지문으로 바뀌면 그 묶음에서 멈춘다(앞의 두 묶음은 끝, 셋째는 새 행도 승인 안 됨). 범위 수 표시 · 다시 돌리면 남은 것만 · `bothLive` 0
+- **B** 원장 한 줄이 모자라면 · 첫 묶음 옛 행의 승인 지문(`b24267…`)이 배포에서 빠지면 되돌리기는 아무것도 안 바꾼다
+- 되돌리기: 한 거래 · `out` 행은 그대로 · 두 번 같음 · 되돌린 새 행(반려)은 다시 바꾸기에서 «열 수 없는 새 행» 으로 멈춤 / 사람이 새 행을 검수 대기로 돌리면 다시 바꿀 수 있다
+- 바꾸는 묶음 밖의 문항 · 메타데이터 · 승인은 지문까지 그대로인지 매번 본다.
+
+**변이로 확인**(하나씩 빼고 돌림): ① 묶음 거래 안의 새 행 다시 보기(`assertLive`)를 빼면 2개가 운다(사전 확인 뒤에 바뀐 묶음 · 다시 바꾸기) ② 바꾸기 · 거두기 앞의 전체 사전 확인을 빼면 6개가 운다(틀린 차례 · 옛 행 지문 다름 · 함께 출제 · 바꾸기 · 되돌리기 뒤) ③ 되돌리기의 «원장 모자람» 검사를 빼면 1개가 운다. 셋 다 되돌려 놓았다.
+
+함께 돌린 것(`--maxWorkers=2`, 나누어): 고등 단위 시험 17파일 2,204개 · `highPublishedPins` · `highPublishedDistractors` · `highItemsAdoptionPglite` · `highItemsReleasePglite`(142) · `engineApprovalSwitchPglite` · `reasoningAdoptionPglite` · `highCommon1RecoveryPglite` 통과, 타입 검사 통과.
+`highItemsReleasePglite` 는 승인 표가 있는 세계에서 목록 판정을 보던 시험이라, 이제 목록으로 판정하라고 적어서 부른다(`LIST`). 시간 초과 둘은 이번 고침과 상관없다: `highCommon1LinkPglite` «시험지도 같은 행만…» 은 origin/main 에서도 60초 상한을 넘는다(기계 부하 16 · main 62초 · 이 가지 60초) · `highReasoningAdoptionPglite` 는 혼자 돌리면 통과(20초 상한에 붙어 있다).
 
 ## 4. 운영 차례 (총괄이 한다)
 
-`T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/high-items/adoption/run.ts"`, `OLD=3f0406ce26cb9e651e1cc8572a75b2cf1e4fcdc20fa3ab7b4baa5aae0c26eab4`, `NEW=dde607fabc933df5d59b74f60bfd29b9e65bd6a49ef3641d87e2d670204218f1`. 다섯 명령에 늘 같은 `--out` 폴더(원장 `swap.ndjson` 이 거기 쌓인다).
+```
+T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/high-items/adoption/run.ts"
+OLD=a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709
+NEW=7cb2cc94d5af949294b4233042e1f533d6f483a90a0309517e45721a4859b08b
+S="--out <폴더> --old-manifest-sha $OLD --expect 143"     # 모든 swap 명령에 같은 폴더(원장 swap.ndjson)
+```
 
-1. 이 가지를 병합 · 배포한다. 배포만으로는 운영이 바뀌지 않는다 — 목록에 옛 행이 그대로 있고, 새 행은 아직 DB 에 없다. (승인 표로 출제 중이면 `OPEN_MANIFESTS` 의 `NEW` 가 배포된 뒤에 3번.)
-2. `$T swap-check --out <폴더> --old-manifest-sha $OLD` — 읽기만. 새 행 141 은 `missing`, 옛 행 141 은 `approved` 여야 한다. `$T check --out <폴더>` 도 겹침 0 · 형식 판 같음.
-3. `ALLOW_SHARED_IMPORT=1 $T swap-write --out <폴더> --old-manifest-sha $OLD --manifest-sha $NEW --apply`
-4. `swap-check` — 새 행 `pending` 141. 원하면 새 행을 사람이 읽는다(앞뒤 글은 items 문서).
-5. `ALLOW_SHARED_IMPORT=1 $T swap-release --out <폴더> --old-manifest-sha $OLD --manifest-sha $NEW --apply --open-high-common1`
-6. `ALLOW_SHARED_IMPORT=1 $T swap-withdraw --out <폴더> --old-manifest-sha $OLD --manifest-sha $NEW --apply`
-7. `swap-check`(새 행 `approved` 141 · 옛 행 `pending` 141) · `check` · 범위별 수량 다시 세기(평소 `release` 뒤와 같다).
+1. 이 가지를 병합 · 배포한다. 배포만으로는 운영이 바뀌지 않는다 — 새 행은 아직 DB 에 없고, 옛 행은 그대로 승인돼 있다. 배포된 커밋을 `<커밋>` 으로 적어 둔다(그 커밋의 `OPEN_MANIFESTS` 에 `NEW` 가 있어야 한다 — 도구가 git 으로 본다).
+2. `$T swap-check $S` — 읽기만. 새 행 143 은 `missing`, 옛 행 143 은 `approved`(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다). `$T check --out <폴더>` 도 겹침 0 · 형식 판 같음.
+3. `ALLOW_SHARED_IMPORT=1 $T swap-write $S --manifest-sha $NEW --apply` — 새 행만 검수 대기로, 승인 표의 행(새 지문)도 같은 거래에서.
+4. `swap-check` — 새 행 `pending` 143 · 승인 표 `7cb2cc…` 143 · `bothLive` 0. 원하면 새 행을 사람이 읽는다(items 문서).
+5. `ALLOW_SHARED_IMPORT=1 $T swap-cutover $S --manifest-sha $NEW --apply --open-high-common1 --deployed-commit <커밋>` — 묶음마다 한 거래에서 새 행 승인 + 옛 행 반려. 끊기면 같은 명령을 다시 돌린다(남은 묶음만).
+6. `swap-check`(새 행 `approved` 143 · 옛 행 `rejected` = 143 − 이미 빠져 있던 수 · `bothLive` 0 · 종료 코드 0) · `check` · 범위별 수량(트리거가 단원을 적어 두었다 — 읽을 때 다시 센다).
+
+묶음을 나눠 하려면 3 · 5 에 `--batches HC10105/객관식,…` 를 붙인다(기록의 범위가 그 묶음으로 남는다).
 
 ### 되돌리기
 
-- `ALLOW_SHARED_IMPORT=1 $T swap-revert --out <같은 폴더> --old-manifest-sha $OLD --manifest-sha $NEW --apply` — 옛 행이 다시 승인되고 새 행은 검수 대기. 새 행은 지우지 않는다(이미 시험지에 담겼을 수 있다).
-- 코드까지 되돌릴 때는 **DB 먼저(swap-revert) · 코드 나중**. 옛 코드의 목록에는 새 행이 없어, 새 행이 승인된 채로 코드를 먼저 되돌리면 엔진 목록 밖의 승인된 고등 행이 생긴다.
-- 6번 전(옛 행을 거두기 전)에 멈추면 운영의 출제는 옛 행 그대로다. 새 행만 승인된 상태(5번 뒤)는 같은 문항의 옛 판과 새 판이 함께 출제될 수 있으니 5 → 6 은 잇달아 한다.
+- `ALLOW_SHARED_IMPORT=1 $T swap-revert $S --manifest-sha $NEW --apply --deployed-commit <커밋>` — 한 거래: 원장에 «거두었다» 고 적힌 옛 행을 다시 승인하고 새 행을 반려로. 원장이 모자라면 아무것도 안 바꾸고 수를 알린다. 이미 빠져 있던 옛 행은 그대로 둔다. 새 행은 지우지 않는다(시험지에 담겼을 수 있다).
+- 되돌린 뒤 다시 바꾸려면 새 행을 사람이 검수 대기로 돌린 다음 5번부터.
+- 코드까지 되돌릴 때는 **DB 먼저(swap-revert) · 코드 나중**. 옛 코드의 `OPEN_MANIFESTS` · 목록에는 새 지문 · 새 행이 없다.
 
-## 5. 하지 않은 것
+## 5. 알아 둘 것(사실)
 
-- 운영 DB 에 쓰기 · 읽기(위 차례는 총괄 몫). main 병합.
-- 실물 인쇄 검수 — 지면의 꼴은 바꾸지 않았고 글만 바뀌었다. 바뀐 141문항이 든 시험지를 한 번 뽑아 보면 좋다.
-- §2 «그대로 둔 것» 의 항목(특히 HC10103 `x03.ts` 주석의 공개분 흠, 다른 차시의 같은 꼴 전수).
-- 확장 판(x1) 명부는 다시 만들지 않았다 — 확장 판 문항이 고치기 전과 글자까지 같음을 견주었다.
+1. `storePendingAdoption` 의 겹침 예외는 이제 부른 쪽이 넘긴 짝에만 있다(결정 I). 넘기는 곳은 `swap-write` 하나다.
+2. 옛 지문이 여럿이어도(`761ace…` · `b24267…` · `3f0406…` · `a75dd82…`) 거두기 · 되돌리기는 그 지문들이 배포된 `OPEN_MANIFESTS` 에 남아 있는 동안 돈다. 하나라도 빠지면 그 지문으로 승인된 옛 행은 되살릴 수 없다(되돌리기가 멈춘다 — 시험).
+3. 취소 트리거는 `review_status` · `updated_at` 변경에는 돌지 않는다. 옛 행의 승인 행만 사라지면 그것을 다시 넣는 도구는 없다(`backfill` 은 지금 명부만 읽는다).
+4. 같은 문항을 두 번 고쳐도 된다. 처음 글로 돌아가면 처음 ID 로 돌아간다. 공개한 명부는 늘 `archive` 로 보관한다(이번에 `a75dd82…` 보관).
+5. 공개한 묶음에 유형을 더하거나 `EXAM_STUDY_ENGINE_VERSION` 을 올리면 모든 행 지문이 바뀌어 도구가 멈춘다.
+6. `dde607…` 은 공개되지 않은 채 `published/` 에 있었다 — 지웠다. 이제 시험이 보관 폴더와 얼린 판을 맞대 본다.
+7. 교체 시험의 고정본은 병합 뒤 `a75dd82…` 로 바뀌었다(이번에 함).
+8. 원장 마지막 줄이 끊기면 이제 줄 번호를 알리고 멈춘다(지우는 것은 손으로).
+9. 학생 기록(`recentProblemIds` · 다시 내기)은 문항 ID 로 센다. 옛 행을 푼 학생이 발문이 같은 새 행을 받을 수 있다 — 143짝 가운데 발문 · 보기 글이 같은 짝 105. 두 행을 한 `question_group_key` 로 묶으면 막을 수도 있으나 시험하지 않았다.
+10. 시험지 인쇄는 그대로 된다. 바구니 · 시험 공개 · 교재 다시 발행은 거둔 옛 행에 422, 교재 문항 더하기는 그 행을 뺀다.
+
+## 6. HC10104 ~ 10106 확장 작업자에게
+
+§2.2 의 유형(HC10105 unfinished-division · remainder-by-product-of-quadratics · uniqueness-of-division · all-exact-quadratic-divisors, HC10106 dividend-from-two-rows · same-remainder-for-three-divisors · constant-middle-row · synthetic-for-scaled-divisor · least-value-by-recentering · only-one-recentered-form)의 `x05.ts` · `x06.ts` `patch` · `wrong` 은 이 가지의 커밋을 받아서 쓰고 손대지 않는다. 확장 판의 해당 유형 48문항이 함께 바뀌었다(x1 문서).
+
+## 7. 하지 않은 것
+
+- 운영 DB 에 쓰기 · 읽기(위 차례는 총괄 몫). main 병합. `prisma generate`(이 폴더의 `node_modules` 는 다른 작업 폴더로 가는 링크).
+- 실물 인쇄 검수 — 지면의 꼴은 바꾸지 않았고 글만 바뀌었다.
+- §2.2 의 앞선 흠 4 · 5 · 6, HC10103 `x03.ts` 주석의 공개분 흠, 다른 차시의 «채운 오답의 까닭 되풀이» 전수.
+- 확장 판(x1) 명부는 다시 만들지 않았다.

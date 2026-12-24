@@ -87,6 +87,11 @@ import { pgliteTextbookDb } from "../helpers/textbookServerWorld";
 
 const manifest = JSON.parse(readItemManifest()) as ItemManifest;
 const { batches } = manifest;
+/**
+ * 이 시험은 승인 표가 없는 운영(엔진 목록으로 판정)을 본다. 표가 DB 에 있으면 공개 도구는 늘 표로 판정하므로
+ * (`approvalMode`) 목록으로 판정하라고 적어서 부른다. 표로 판정하는 길은 `engineApprovalSwitchPglite`.
+ */
+const LIST = false;
 /** 명부가 커져도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 돈다. */
 const lessons = [...new Set(batches.map((b) => b.lesson))];
 const batchesOf = (lesson: string) =>
@@ -234,7 +239,7 @@ it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지
     "UPDATE problem SET direct_use_allowed = false WHERE external_id = $1",
     [id],
   );
-  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("다른 상태");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
   await pg.query(
     "UPDATE problem SET direct_use_allowed = true WHERE external_id = $1",
     [id],
@@ -243,11 +248,11 @@ it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지
     "UPDATE problem SET answer = answer || ' ' WHERE external_id = $1",
     [id],
   );
-  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("다른 상태");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
   await expect(revertBatch(host, b, ledger)).rejects.toThrow("다른 상태");
   expect(await statusOf(b)).toEqual({ pending: 50, approved: 0 });
   await pg.query("DELETE FROM problem WHERE external_id = $1", [id]);
-  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("넣지 않은 행");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("넣지 않은 행");
   expect(await write(b)).toEqual({ created: 1, existing: 49 });
 }, 240_000);
 
@@ -265,15 +270,15 @@ it("그림이 있는 문항은 엔진이 그린 그림 그대로일 때만 열�
     ]);
   for (const wrong of [null, "scan"]) {
     await set("figure_source", wrong);
-    await expect(releaseBatch(host, manifest, b)).rejects.toThrow("다른 상태");
+    await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
   }
   await set("figure_source", "engine");
   await set("figure_svg", `${figureSvg} `);
-  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("다른 상태");
+  await expect(releaseBatch(host, manifest, b, LIST)).rejects.toThrow("다른 상태");
   // 그림을 고친 행은 형식 판정도 함께 지워진다. 지우고 다시 넣으면 열린다.
   await pg.query("DELETE FROM problem WHERE external_id = $1", [externalId]);
   expect(await write(b)).toEqual({ created: 1, existing: 49 });
-  expect(await releaseBatch(host, manifest, b)).toEqual({
+  expect(await releaseBatch(host, manifest, b, LIST)).toEqual({
     opened: 50,
     rows: 50,
   });
@@ -284,7 +289,7 @@ it("그림이 있는 문항은 엔진이 그린 그림 그대로일 때만 열�
     "UPDATE problem SET figure_source = 'engine' WHERE external_id = $1",
     [plain],
   );
-  await expect(releaseBatch(host, manifest, batches[0]!)).rejects.toThrow(
+  await expect(releaseBatch(host, manifest, batches[0]!, LIST)).rejects.toThrow(
     "다른 상태",
   );
   await pg.query(
@@ -297,7 +302,7 @@ it("되돌리기는 원장에 적힌 검수 대기 행만 지우고, 다시 넣�
   const b = batches[5]!;
   const before = await outside();
   expect(await revertBatch(host, b, [])).toEqual({ removed: 0, kept: 50 });
-  await releaseBatch(host, manifest, b);
+  await releaseBatch(host, manifest, b, LIST);
   await expect(revertBatch(host, b, ledger)).rejects.toThrow("withdraw");
   expect(await withdrawBatch(host, b)).toEqual({ withdrawn: 50 });
   expect(await revertBatch(host, b, ledger)).toEqual({ removed: 50, kept: 0 });
@@ -338,7 +343,7 @@ it.each(lessons)(
   "%s: 승인하면 묶음이 열린다",
   async (lesson) => {
     for (const b of batchesOf(lesson))
-      expect(await releaseBatch(host, manifest, b)).toEqual({
+      expect(await releaseBatch(host, manifest, b, LIST)).toEqual({
         opened: 50,
         rows: 50,
       });
@@ -347,7 +352,7 @@ it.each(lessons)(
 );
 
 it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진다", async () => {
-  expect(await releaseBatch(host, manifest, batches[0]!)).toEqual({
+  expect(await releaseBatch(host, manifest, batches[0]!, LIST)).toEqual({
     opened: 0,
     rows: 50,
   });
@@ -360,6 +365,12 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
   const LESSONS = lessons.length;
   expect(batches).toHaveLength(LESSONS * 3);
   expect(mine).toHaveLength(LESSONS);
+  // 고른 범위에는 원작이 아직 없고 회복한 문항만 있는 차시도 들어 있다.
+  const span = units.slice(
+    units.indexOf(mine[0]!),
+    units.indexOf(mine.at(-1)!) + 1,
+  );
+  expect(mine.every((u) => span.includes(u))).toBe(true);
   for (const u of mine) {
     expect(u.problemCount).toBeGreaterThanOrEqual(150);
     for (const d of DIFFICULTIES)
@@ -396,7 +407,7 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
     );
     const chosen = await rowsOf(rows.map((r) => r.id));
     expect(chosen).toHaveLength(
-      mine.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
+      span.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
     );
     expectDistinct(chosen);
     const tiers: readonly string[] = QUICK_CREATE_DIFFICULTIES[difficulty];
@@ -409,16 +420,27 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
     };
   }
 
-  const exam = await composeUnifiedBankProblems(
-    {
-      identity: "question",
-      allocations: mine.map((u) => ({ unitId: u.id, count: 3 })),
-      filters: "sourceGroup=engine",
-      formats: { 객관식: LESSONS, 단답형: LESSONS, 서술형: LESSONS },
-    } as Parameters<typeof composeUnifiedBankProblems>[0],
-    { recentProblemIds: async () => [] },
-    true,
-  );
+  // 시험지 한 벌은 100문항까지다. 차시를 서른씩 나누어 만들고 합쳐서 본다.
+  const exam: {
+    problems: Awaited<
+      ReturnType<typeof composeUnifiedBankProblems>
+    >["problems"];
+  } = { problems: [] };
+  for (let at = 0; at < LESSONS; at += 30) {
+    const part = mine.slice(at, at + 30);
+    const n = part.length;
+    const { problems } = await composeUnifiedBankProblems(
+      {
+        identity: "question",
+        allocations: part.map((u) => ({ unitId: u.id, count: 3 })),
+        filters: "sourceGroup=engine",
+        formats: { 객관식: n, 단답형: n, 서술형: n },
+      } as Parameters<typeof composeUnifiedBankProblems>[0],
+      { recentProblemIds: async () => [] },
+      true,
+    );
+    exam.problems.push(...problems);
+  }
   const sheet = await rowsOf(exam.problems.map((p) => p.id));
   expect(sheet).toHaveLength(LESSONS * 3);
   expectDistinct(sheet);

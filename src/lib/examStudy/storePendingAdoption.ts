@@ -34,18 +34,6 @@ export type PendingAdoptionItem = {
 };
 type Match = { id: string; externalId: string; same: boolean; status: string };
 
-/** 엔진이 적은 문항의 논리 열쇠(유형 · 판 · 조건). 글을 고친 판에서도 같다. */
-function logicalKeyOf(metadata: ProblemMetadata): string | null {
-  const generation = (metadata.details as { generation?: unknown }).generation;
-  const key =
-    generation && typeof generation === "object"
-      ? (generation as { logicalKey?: unknown }).logicalKey
-      : undefined;
-  return metadata.provenance === "engine" && typeof key === "string"
-    ? key
-    : null;
-}
-
 export async function storePendingAdoption(
   /** 고른 교사. 채택 명부로 넣는 공용 문항에는 주인이 없다. */
   teacherId: string | null,
@@ -62,6 +50,12 @@ export async function storePendingAdoption(
     tx: Pick<Prisma.TransactionClient, "$queryRaw">,
     stored: { externalId: string; problemId: string; created: boolean }[],
   ) => Promise<void>,
+  /**
+   * 고쳐 바꾸는 문항만(`scripts/qa/high-items/adoption/swap.ts`): 새 외부 ID → 그 문항이 대신하는 옛 행의 외부 ID.
+   * 해설만 고친 새 행은 옛 행과 발문이 같다. 여기 적힌 옛 행(같은 유형)과의 같은 발문만 겹침으로 세지 않는다.
+   * 없으면 예외가 없다.
+   */
+  replacing?: ReadonlyMap<string, string>,
 ) {
   const result = await db.$transaction(
     async (tx) => {
@@ -94,7 +88,7 @@ export async function storePendingAdoption(
         return {
           ...item,
           unitId: matches[0].id,
-          logicalKey: logicalKeyOf(item.metadata),
+          replaces: replacing?.get(item.externalId) ?? null,
         };
       });
       await beforeInsert?.(tx, units);
@@ -102,14 +96,14 @@ export async function storePendingAdoption(
         "externalId" text, "familyKey" text, "unitId" uuid, difficulty text,
         "problemType" text, "questionType" text, content text, answer text,
         solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text,
-        "logicalKey" text)`;
+        replaces text)`;
       // Also guard against a reused prompt under a different key. A hidden,
       // rejected, locked or edited row can never be silently replaced.
       // Verified reasoning variants in one family may share instructions while
       // their original diagrams carry different mathematical conditions.
-      // A published engine item whose solution was later corrected keeps its
-      // logical key and gets a new external ID: the earlier row stays as it was
-      // (printed tests still read it) and is no collision for the new one.
+      // A corrected published item gets a new external ID while the earlier
+      // row stays (printed tests still read it). Only the caller-named earlier
+      // row of the same family is no collision for it (`replacing`).
       const collision = Prisma.sql`(p.external_id = c."externalId"
         OR (
           p.unit_id = c."unitId" AND p.content = c.content
@@ -119,13 +113,7 @@ export async function storePendingAdoption(
             AND p.figure_source = 'engine'
             AND p.figure_svg <> c."figureSvg"
           ) IS NOT TRUE
-          AND NOT EXISTS (
-            SELECT 1 FROM public.problem_metadata earlier
-            WHERE earlier.problem_id = p.id AND c."logicalKey" IS NOT NULL
-              AND earlier.provenance = 'engine'
-              AND p.family_key = c."familyKey"
-              AND (earlier.details #>> '{generation,logicalKey}') = c."logicalKey"
-          )
+          AND (p.external_id = c.replaces AND p.family_key = c."familyKey") IS NOT TRUE
         ))`;
 
       // Filter BEFORE INSERT: the D-105 code trigger takes a family sequence

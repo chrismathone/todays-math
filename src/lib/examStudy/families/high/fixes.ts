@@ -114,6 +114,16 @@ function fromExpansion(
   return out;
 }
 
+/* ── 분모가 1인 분수 ───────────────────────────────────────────────────── */
+
+/**
+ * 복소수의 나눗셈(`kit.ts`의 `quotient`)과 거듭제곱의 값이 분모가 1인 분수(«$=\dfrac{-2-i}{1}=-2-i$»)를 낸다.
+ * 다른 차시의 공개 글이 바뀌지 않도록 `kit.ts`는 고치지 않고, 공개 6,750문항 전수(`scan.ts`의 «분모 1»)에서 찾은
+ * 두 유형만 등식 가운데의 그 분수를 지운다.
+ */
+const ONE_OVER = /=\\dfrac\{[^{}]+\}\{1\}=/g;
+const DENOMINATOR_ONE = "해설에 분모가 $1$인 분수(«$\\dfrac{-2-i}{1}$» · «$\\dfrac{6}{1}$»)가 찍혔다.";
+
 /* ── 고침 목록 ───────────────────────────────────────────────────────── */
 
 export const PUBLISHED_FIXES: Readonly<Record<string, Readonly<Record<string, Fix>>>> = {
@@ -145,10 +155,17 @@ export const PUBLISHED_FIXES: Readonly<Record<string, Readonly<Record<string, Fi
     },
   },
   HC10103: {
-    "volume-of-cut-cube": {
-      why: "작은 모서리가 $x$이면 채점 기준의 대안에 «$(x)^2$»이 찍혔다.",
-      make: (item: HighCase) => retext(item, "$(x)^2$", "$x^2$"),
-    },
+    "volume-of-cut-cube": fix<[string, string]>({
+      why: "작은 모서리가 $x$이면 채점 기준의 대안에 «$(x)^2$»이 찍혔고, 둘째 기준의 오류 «상수항의 부호를 잘못 정하였다»는 $x^3$에 상수항이 없어 일어날 수 없었다.",
+      make: (item, _s, t) =>
+        t !== "x"
+          ? item
+          : retext(
+              retext(item, "$(x)^2$", "$x^2$"),
+              "상수항의 부호를 잘못 정하였다.",
+              "세제곱을 제곱으로 계산하였다.",
+            ),
+    }),
   },
   HC10111: {
     "match-the-three-letter-formula": {
@@ -198,13 +215,26 @@ export const PUBLISHED_FIXES: Readonly<Record<string, Readonly<Record<string, Fi
             [
               `${first[0]} ${text(s[2])}`,
               "주어진 $y$의 값을 대입하여 $x$의 값을 구하였으나 수호의 말과 다름을 밝히지 않았다.",
-              first[2],
+              // 2026-12-24 검토: 옛 대안(값을 넣어 등식이 성립함만 보이기)이 남으면 다름을 밝히지 않고도 만점이다.
+              `${first[2]} 이때 $x$, $y$가 수호가 말한 값과 다름을 밝힌다.`,
               first[3],
             ],
             ...s.slice(3),
           ],
         };
       },
+    },
+  },
+  HC10203: {
+    "system-after-taking-conjugate": {
+      why: DENOMINATOR_ONE,
+      make: (item: HighCase) => retext(item, ONE_OVER, "="),
+    },
+  },
+  HC10204: {
+    "power-in-denominator": {
+      why: DENOMINATOR_ONE,
+      make: (item: HighCase) => retext(item, ONE_OVER, "="),
     },
   },
   HC10206: {

@@ -14,13 +14,18 @@
  * 🔴 원장(`ledger.ndjson`)은 되돌릴 때 필요하다. 네 명령에 늘 같은 --out 폴더를 준다.
  *
  * 공개한 문항을 고쳐 바꿀 때(`swap.ts`). `<옛>`은 앞서 공개한 명부의 지문이다(`published/<옛>.json.gz`).
+ * 모든 swap 명령은 `--old-manifest-sha <옛> --expect <바꾸는 문항 수> --out <폴더>` 를 받고, `--batches` 를 주면
+ * 그 묶음만(없으면 전체) 다룬다. 승인 표가 DB에 있으면 환경 변수와 상관없이 표로 판정한다.
  *   $T archive                                  지금 명부를 `published/`에 보관한다 (공개한 뒤 한 번)
- *   $T swap-check --out <폴더> --old-manifest-sha <옛>      바뀐 행을 세고 운영 상태를 읽는다
- *   ALLOW_SHARED_IMPORT=1 $T swap-write    --out <폴더> --old-manifest-sha <옛> --manifest-sha <새> --apply
- *   ALLOW_SHARED_IMPORT=1 $T swap-release  … --apply --open-high-common1     (목록 · 지문 배포 뒤)
- *   ALLOW_SHARED_IMPORT=1 $T swap-withdraw … --apply      새 행이 전부 승인된 뒤에만 옛 행을 검수 대기로
- *   ALLOW_SHARED_IMPORT=1 $T swap-revert   … --apply      거둔 옛 행을 되살리고 새 행을 검수 대기로
- * 🔴 원장(`swap.ndjson`)이 되돌리기의 근거다. 다섯 명령에 늘 같은 --out 폴더를 준다.
+ *   $T swap-check …                             바뀐 행 · 짝 · 운영 상태 · 승인을 읽는다(같은 문항이 둘 열려 있으면 실패)
+ *   ALLOW_SHARED_IMPORT=1 $T swap-write   … --manifest-sha <새> --apply
+ *   ALLOW_SHARED_IMPORT=1 $T swap-cutover … --manifest-sha <새> --apply --open-high-common1 --deployed-commit <커밋>
+ *                                               묶음마다 한 거래에서 새 행을 승인하고 옛 행을 반려로(권장)
+ *   ALLOW_SHARED_IMPORT=1 $T swap-release … --apply --open-high-common1        (새 행만 승인 — 거둘 때까지 둘 다 출제)
+ *   ALLOW_SHARED_IMPORT=1 $T swap-withdraw … --apply --deployed-commit <커밋>   새 행이 전부 승인된 뒤 옛 행을 반려로
+ *   ALLOW_SHARED_IMPORT=1 $T swap-revert   … --apply --deployed-commit <커밋>   한 거래에서 옛 행을 되살리고 새 행을 반려로
+ * `<커밋>` 은 운영에 배포된 커밋이다. 그 커밋의 OPEN_MANIFESTS 에 새 지문이 있는지 git 으로 본다.
+ * 🔴 원장(`swap.ndjson`)이 되돌리기의 근거다. 모든 swap 명령에 늘 같은 --out 폴더를 준다.
  */
 import {
   appendFileSync,
@@ -51,6 +56,7 @@ const COMMANDS = [
   "swap-write",
   "swap-release",
   "swap-withdraw",
+  "swap-cutover",
   "swap-revert",
 ] as const;
 const arg = (name: string) => {
@@ -94,14 +100,19 @@ async function main() {
     console.log(JSON.stringify({ archived: published.archivePublished(json) }));
     return;
   }
-  // 고쳐 바꾼 문항의 옛 행. 같은 유형의 옛 행과 발문이 같은 것은 겹침이 아니다.
-  const retired = arg("edition")
-    ? new Map<string, string>()
-    : published.retiredOf(json);
   if (command.startsWith("swap-")) {
-    await swap(command, json, m, manifestSha, retired);
+    await swap(command, json, m, manifestSha);
     return;
   }
+  // 고쳐 바꾸는 문항의 옛 행(보관한 명부와 지금 명부의 짝). 일반 명령은 그 짝의 옛 행이 아직 승인돼 있으면
+  // 새 행을 넣거나 열지 않고(`assertNotReplacing`), 겹침 검사는 그 짝의 옛 행에만 예외를 준다.
+  const { replacementsAgainst } = await import("./swap");
+  const { retired, olds } = arg("edition")
+    ? { retired: new Map<string, string>(), olds: new Map<string, string[]>() }
+    : replacementsAgainst(
+        json,
+        published.publishedShas().map(published.readPublished),
+      );
 
   const contents = new Map<string, string>();
   if (command === "verify" || command === "check") {
@@ -167,9 +178,17 @@ async function main() {
               items,
               (rows) => append(ledger, rows),
               retired,
+              olds.get(b.key) ?? [],
             )
           : command === "release"
-            ? await store.releaseBatch(host, m, b, undefined, retired)
+            ? await store.releaseBatch(
+                host,
+                m,
+                b,
+                undefined,
+                retired,
+                olds.get(b.key) ?? [],
+              )
             : command === "withdraw"
               ? await store.withdrawBatch(host, b)
               : await store.revertBatch(
@@ -189,25 +208,31 @@ async function main() {
     await db.$disconnect();
   }
 }
-/** 공개한 문항을 고쳐 바꾸는 다섯 명령(`swap.ts`) */
+/** 공개한 문항을 고쳐 바꾸는 명령(`swap.ts`) */
 async function swap(
   command: string,
   json: string,
   m: ItemManifest,
   manifestSha: string,
-  retired: ReadonlyMap<string, string>,
 ) {
   if (arg("edition")) throw new Error("공개한 판의 명부만 바꾼다");
   const oldSha = arg("old-manifest-sha");
   if (!oldSha) throw new Error("--old-manifest-sha 가 필요하다");
+  const expected = Number(arg("expect"));
+  if (!Number.isInteger(expected) || expected <= 0)
+    throw new Error("--expect <바꾸는 문항 수> 가 필요하다(보고서의 수)");
   const { readPublished } = await import("./published");
   const { replayBatch } = await import("./manifest");
   const tool = await import("./swap");
-  const plan = tool.diffManifests(readPublished(oldSha), json);
+  const full = tool.diffManifests(readPublished(oldSha), json);
+  tool.assertExpected(full, expected);
+  // `--batches` 를 주면 그 묶음만, 없으면 바뀐 묶음 전체.
+  const plan = tool.only(full, arg("batches")?.split(","));
   const summary = {
     oldSha,
     newSha: manifestSha,
     kept: plan.kept,
+    scope: arg("batches") ? plan.batches.map((s) => s.key) : "전체",
     added: plan.batches.reduce((n, s) => n + s.added.length, 0),
     retired: plan.batches.reduce((n, s) => n + s.retired.length, 0),
     batches: plan.batches.map((s) => s.key),
@@ -219,14 +244,34 @@ async function swap(
   const ledger = path.join(out, "swap.ndjson");
   const journal = path.join(out, "journal.ndjson");
   const at = () => new Date().toISOString();
+  const past = (): SwapLine[] =>
+    existsSync(ledger)
+      ? readFileSync(ledger, "utf8")
+          .split("\n")
+          .filter(Boolean)
+          .map((l, i) => {
+            try {
+              return JSON.parse(l) as SwapLine;
+            } catch {
+              throw new Error(`원장 ${i + 1}번 줄이 끊겼다 — DB는 그대로다. 그 줄을 지우고 다시 돌린다`);
+            }
+          })
+      : [];
 
   if (command === "swap-check") {
     const client = new PrismaClient({ log: [] });
     try {
-      const state = await readOnly(client, (tx) => tool.swapState(tx, plan));
+      const state = await readOnly(client, (tx) => tool.swapState(tx, plan, past()));
       const line = { at: at(), command, ...summary, state };
       append(path.join(out, "check.ndjson"), [line]);
       console.log(JSON.stringify(line, null, 1));
+      // 같은 문항의 옛 판과 새 판이 함께 출제 중이거나, 지문이 다른 행이 있다.
+      if (
+        state.batches.some(
+          (b) => b.bothLive || b.added.changed || b.retired.changed,
+        )
+      )
+        process.exitCode = 1;
     } finally {
       await client.$disconnect();
     }
@@ -236,36 +281,41 @@ async function swap(
     throw new Error("ALLOW_SHARED_IMPORT=1 과 --apply 가 둘 다 있어야 쓴다");
   if (arg("manifest-sha") !== manifestSha)
     throw new Error(`--manifest-sha 가 다르다 (지금 명부: ${manifestSha})`);
-  if (command === "swap-release" && !flag("open-high-common1"))
+  if (
+    (command === "swap-release" || command === "swap-cutover") &&
+    !flag("open-high-common1")
+  )
     throw new Error("공개하기로 정한 뒤 --open-high-common1");
   if (command === "swap-revert" && !existsSync(ledger))
     throw new Error("이 폴더에 원장이 없다");
+  // 거두기 · 되돌리기는 운영에 배포된 커밋을 받아 그 커밋의 OPEN_MANIFESTS(또는 목록)로 본다.
+  const needsDeploy = ["swap-withdraw", "swap-cutover", "swap-revert"].includes(command);
+  const commit = arg("deployed-commit");
+  if (needsDeploy && !commit)
+    throw new Error("--deployed-commit <운영에 배포된 커밋> 이 필요하다");
+  const deployed = needsDeploy ? tool.deployedAt(commit!) : null;
   const write = (lines: readonly SwapLine[]) => append(ledger, lines);
   const { db } = await import("@/lib/db");
   const host = db as unknown as Host;
-  append(journal, [{ at: at(), command, phase: "intent", ...summary }]);
+  append(journal, [
+    { at: at(), command, phase: "intent", ...summary, deployed: deployed?.commit ?? null },
+  ]);
   try {
     let done: unknown;
     if (command === "swap-withdraw")
-      done = await tool.swapWithdraw(host, plan, write);
+      done = await tool.swapWithdraw(host, m, plan, write, past(), deployed!);
+    else if (command === "swap-cutover")
+      done = await tool.swapCutover(host, m, plan, write, past(), deployed!);
     else if (command === "swap-revert")
-      done = await tool.swapRevert(
-        host,
-        plan,
-        readFileSync(ledger, "utf8")
-          .split("\n")
-          .filter(Boolean)
-          .map((l) => JSON.parse(l) as SwapLine),
-      );
+      done = await tool.swapRevert(host, plan, write, past(), deployed!);
+    else if (command === "swap-release")
+      done = await tool.swapRelease(host, m, plan, past());
     else {
       const each: unknown[] = [];
       for (const s of plan.batches) {
         // 다시 만들기는 거래 밖에서 끝낸다.
-        const items = command === "swap-write" ? await replayBatch(s.next) : [];
-        const r =
-          command === "swap-write"
-            ? await tool.swapWrite(host, m, plan, s, items, write, retired)
-            : await tool.swapRelease(host, m, s, retired);
+        const items = await replayBatch(s.next);
+        const r = await tool.swapWrite(host, m, plan, s, items, write);
         append(journal, [{ at: at(), command, batch: s.key, phase: "done", r }]);
         console.log(s.key, command, JSON.stringify(r));
         each.push({ batch: s.key, ...r });

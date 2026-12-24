@@ -52,6 +52,11 @@ export type HighCase = {
   roots?: boolean;
   /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
   figure?: GraphSpec | ShapeSpec;
+  /**
+   * 이 문항의 난도 근거. 같은 유형 안에서 갈래에 따라 판단할 것이 다를 때만 쓴다
+   * (예: 종목이 두 개뿐이라 생기지 않는 경우). 없으면 유형의 `why`. 객관식 · 단답형만.
+   */
+  why?: string;
 };
 export type Fact = number | Sum | { name: string; value: number | Sum };
 /** 검산이 발문에서 다시 구한 답과, 해설에 있어야 하는 중간값 */

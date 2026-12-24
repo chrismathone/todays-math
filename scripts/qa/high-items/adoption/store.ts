@@ -16,11 +16,11 @@ import {
 } from "@/lib/examStudy/storePendingAdoption";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import {
-  ENGINE_APPROVAL_TABLE,
   engineProvenanceFromApprovals,
   engineProvenanceWith,
 } from "@/lib/problem/engineProvenance";
 import { formatRuleVersion } from "../../../db/problem-actual-format";
+import { tableExists } from "../../engine-approval/rows";
 import {
   discoverReferences,
   referenceCounts,
@@ -51,7 +51,17 @@ export const stop = (why: string): never => {
 };
 export const OPTIONS = { timeout: 60_000, maxWait: 15_000 };
 
-export type Row = Stored & { id: string; status: string; plain: boolean };
+/**
+ * `plain` = 명부가 넣은 그대로이고 잠기지 않았다(`shape` 이고 `direct`). `shape` 은 잠금(`direct_use_allowed`)만 빼고
+ * 같은 것을 본다 — 잠긴 옛 행을 «이미 출제되지 않는 행»으로 가르는 데 쓴다(`swap.ts`).
+ */
+export type Row = Stored & {
+  id: string;
+  status: string;
+  plain: boolean;
+  shape: boolean;
+  direct: boolean;
+};
 /** 넣기 직전에 적는 한 줄. 이 외부 ID의 행이 그때 DB에 없었다는 뜻이다. */
 export type Absent = { batch: string; externalId: string; rowDigest: string };
 export type Ledger = (rows: readonly Absent[]) => void;
@@ -88,14 +98,14 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
       JOIN public.problem p ON p.id = m.problem_id
       WHERE p.external_id = ANY(${ids}::text[]) ORDER BY m.problem_id FOR UPDATE OF m`);
   }
-  return tx.$queryRaw<Row[]>(Prisma.sql`
+  const rows = await tx.$queryRaw<Omit<Row, "plain">[]>(Prisma.sql`
     SELECT p.id::text AS id, p.external_id AS "externalId", p.family_key AS "familyKey",
       u.grade, u.chapter, u.section, p.difficulty::text AS difficulty,
       p.problem_type AS "problemType", p.question_type AS "questionType",
       p.content, p.answer, p.solution, p.figure_svg AS "figureSvg",
       p.actual_format AS "actualFormat", p.actual_format_digest AS "actualFormatDigest",
-      p.review_status::text AS status,
-      (p.unit_id = ${b.unitId}::uuid AND p.direct_use_allowed
+      p.review_status::text AS status, p.direct_use_allowed AS direct,
+      (p.unit_id = ${b.unitId}::uuid
         AND p.source = 'manual' AND p.pool = 'shared' AND p.solution_source = 'original'
         AND p.actual_format_version = ${ACTUAL_FORMAT_VERSION}
         AND p.origin_problem_id IS NULL AND p.source_material_id IS NULL
@@ -103,7 +113,7 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
         AND p.figure_source IS NOT DISTINCT FROM
           CASE WHEN p.figure_svg IS NOT NULL THEN 'engine' END
         AND cardinality(p.figure_urls) = 0
-        AND cardinality(p.choice_figure_index) = 0) AS plain,
+        AND cardinality(p.choice_figure_index) = 0) AS shape,
       CASE WHEN m.problem_id IS NOT NULL THEN jsonb_build_object(
         'schemaVersion', m.schema_version, 'contentDomain', m.content_domain,
         'abilityDomain', m.ability_domain, 'typeKey', m.type_key,
@@ -111,6 +121,37 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
     FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
     LEFT JOIN public.problem_metadata m ON m.problem_id = p.id
     WHERE p.external_id = ANY(${ids}::text[]) ORDER BY p.id`);
+  return rows.map((r) => ({ ...r, plain: r.shape && r.direct }));
+}
+
+/** 행 하나를 명부와 견준 상태. `look` 과 달리 멈추지 않는다. */
+export type Seen =
+  | { kind: "missing"; externalId: string }
+  /** 지문이 다르거나 명부가 넣은 꼴이 아니다(글 고침 · 단원 옮김 …) */
+  | { kind: "changed"; externalId: string; row: Row }
+  | { kind: "ok"; externalId: string; row: Row };
+/** 묶음의 행을 읽어 하나씩 견준다. 반려 · 잠금 · 검수 대기도 멈추지 않고 그대로 돌려준다. */
+export async function survey(tx: Tx, b: Batch, lock = true): Promise<Seen[]> {
+  const rows = new Map((await read(tx, b, lock)).map((r) => [r.externalId, r]));
+  return b.rows.map((want) => {
+    const row = rows.get(want.externalId);
+    if (!row) return { kind: "missing", externalId: want.externalId };
+    const same = row.shape && rowDigest(row, versionOf(b)) === want.rowDigest;
+    return { kind: same ? "ok" : "changed", externalId: want.externalId, row };
+  });
+}
+
+/**
+ * 교체 대상 행을 일반 `write` · `release` 로 열지 않는다. 짝이 되는 옛 행(`olds`)이 아직 승인돼 있으면 멈춘다 —
+ * 새 행을 열면 옛 행과 함께 출제된다. 교체는 `swap-*` 로 한다.
+ */
+export async function assertNotReplacing(tx: Read, key: string, olds: readonly string[]) {
+  if (!olds.length) return;
+  const [live] = await tx.$queryRaw<{ n: number }[]>(Prisma.sql`
+    SELECT count(*)::int AS n FROM public.problem
+    WHERE external_id = ANY(${olds}::text[]) AND review_status = 'approved'`);
+  if (live?.n)
+    stop(`${key}: 고쳐 바꾼 문항의 옛 행 ${live.n}개가 아직 출제 중이다 — swap 명령으로 바꾼다`);
 }
 
 /** 묶음의 행을 읽는다. 명부의 지문과 다르거나 모르는 상태인 행이 있으면 멈춘다. */
@@ -181,6 +222,8 @@ export async function writeBatch(
   items: readonly PendingAdoptionItem[],
   ledger: Ledger,
   retired: Retired = NONE,
+  /** 이 묶음의 새 행과 짝인 옛 행(`swap.ts`). 하나라도 아직 승인돼 있으면 멈춘다. */
+  replacing: readonly string[] = [],
 ) {
   if (items.length !== b.rows.length) stop(`${b.key}: 문항 수가 다르다`);
   const { created, existing } = await storePendingAdoption(
@@ -189,6 +232,7 @@ export async function writeBatch(
     async (tx) => {
       await begin(tx);
       await assertFormat(tx, m);
+      await assertNotReplacing(tx, b.key, replacing);
       await assertNoTwin(tx, m, b, retired);
       const { missing } = await look(tx as Tx, b);
       const absent = new Set(missing);
@@ -215,19 +259,44 @@ export async function releaseBatch(
   host: Host,
   m: ItemManifest,
   b: Batch,
-  approvalTable = ENGINE_APPROVAL_TABLE,
+  /** 없으면 DB에 승인 표가 있는지로 정한다(환경 변수 `ENGINE_APPROVAL_TABLE` 와 상관없다). */
+  approvalTable?: boolean,
   retired: Retired = NONE,
+  replacing: readonly string[] = [],
 ) {
-  return host.$transaction(async (tx) => {
+  return host.$transaction(
+    (tx) => releaseIn(tx, m, b, { approvalTable, retired, replacing }),
+    OPTIONS,
+  );
+}
+export type ReleaseOptions = {
+  approvalTable?: boolean;
+  retired?: Retired;
+  replacing?: readonly string[];
+  /** 승인 표로 볼 때 열린 명부 지문. 없으면 이 코드의 `OPEN_MANIFESTS`. */
+  manifests?: readonly string[];
+};
+/** 승인 표로 판정하는가. 표가 DB에 있으면 늘 표로 본다. */
+export const approvalMode = async (tx: Read, given?: boolean) =>
+  given ?? (await tableExists(tx));
+/** `releaseBatch` 의 거래 안쪽. 교체 도구가 같은 거래에서 옛 행을 거두려고 따로 부른다. */
+export async function releaseIn(
+  tx: Tx,
+  m: ItemManifest,
+  b: Batch,
+  { approvalTable, retired = NONE, replacing = [], manifests }: ReleaseOptions = {},
+) {
+  {
     await begin(tx);
     await assertFormat(tx, m);
+    await assertNotReplacing(tx, b.key, replacing);
     const { rows, missing } = await look(tx, b);
     if (missing.length) stop(`${b.key}: 아직 넣지 않은 행 ${missing.length}개`);
     await assertNoTwin(tx, m, b, retired);
     const ids = [...rows.values()].map((r) => r.id);
     // 교재가 쓰는 자격 식 그대로 센다. 승인 표로 바꾼 뒤에는 표에 넣고 지문까지 공개한 묶음만 지나간다.
-    const { sql } = approvalTable
-      ? engineProvenanceFromApprovals()
+    const { sql } = (await approvalMode(tx, approvalTable))
+      ? engineProvenanceFromApprovals(manifests)
       : engineProvenanceWith(entriesOf(b));
     const [ok] = await tx.$queryRaw<{ n: number; codes: number }[]>(Prisma.sql`
       SELECT count(*)::int AS n, count(DISTINCT p.problem_code)::int AS codes
@@ -243,7 +312,7 @@ export async function releaseBatch(
     if ([...after.rows.values()].some((r) => r.status !== "approved"))
       stop(`${b.key}: 열리지 않은 행`);
     return { opened: opened.length, rows: ids.length };
-  }, OPTIONS);
+  }
 }
 
 /** 묶음 하나를 출제에서 뺀다. 이미 만든 교재 · 시험지는 그대로다. */

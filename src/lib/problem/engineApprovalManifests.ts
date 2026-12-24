@@ -24,7 +24,11 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     note: "공통수학1 원작 HC10214 · HC10215 · HC10218 까지 4,350행",
   },
   {
-    sha256: "dde607fabc933df5d59b74f60bfd29b9e65bd6a49ef3641d87e2d670204218f1",
-    note: "공통수학1 원작 4,350행 — 공개 문항 141개를 고쳐 새 ID 로 바꾼 판(옛 행은 swap-withdraw 로 거둔다)",
+    sha256: "a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709",
+    note: "공통수학1 원작 HC10219~10221 · 10223~10226 · 10228 · 10301~10304 · 10401~10404 까지 6,750행",
+  },
+  {
+    sha256: "7cb2cc94d5af949294b4233042e1f533d6f483a90a0309517e45721a4859b08b",
+    note: "공통수학1 원작 6,750행 — 공개 문항 143개를 고쳐 새 ID 로 바꾼 판(옛 행은 swap-cutover 로 거둔다)",
   },
 ];

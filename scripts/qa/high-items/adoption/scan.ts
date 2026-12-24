@@ -14,6 +14,8 @@ import { manifestPath, replayBatch, type ItemManifest } from "./manifest";
 /** `machine` 에 없는 꼴. */
 const MORE: readonly (readonly [string, RegExp])[] = [
   ["계수 0", /(?<![\d.^_{,])0(?=[a-zA-Z(])/],
+  // 2026-12-24: 복소수의 나눗셈(`kit.ts`의 `quotient`)이 분모가 1인 분수 «\dfrac{-2-i}{1}»을 낸다.
+  ["분모 1", /\\[dt]?frac\{[^{}]*\}\{1\}/],
 ];
 export function marks(text: string, solution = false): string[] {
   const extra = [...text.matchAll(/\$([^$\n]+)\$/g)].flatMap(([, math]) =>
