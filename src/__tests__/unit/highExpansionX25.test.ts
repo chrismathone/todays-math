@@ -29,13 +29,14 @@ const wide = draftsOf(highExpansionFamilies());
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const CELLS = {
   // 독립 검토(msg_aaa5dff023b0) 뒤: 겹친 문항 · 상한을 넘은 묶음을 빼고 채우지 않았다(160 → 131).
+  // 마지막 고침: nested-abs-integer-count~2 의 둘을 뺐다(131 → 129 — 공개한 «두 조각» 넷이 갈래 상한을 넘는다).
   "기본 객관식": 20,
   "기본 단답형": 20,
   "기본 서술형": 18,
   "응용 객관식": 25,
   "응용 단답형": 20,
   "응용 서술형": 13,
-  "심화하 객관식": 22,
+  "심화하 객관식": 20,
   "심화하 단답형": 18,
   "심화하 서술형": 15,
   "심화중 객관식": 20,
@@ -223,8 +224,13 @@ describe(`${LESSON} 확장 판`, () => {
     rel === "<" ? a < b : rel === "\\le" ? a <= b : rel === ">" ? a > b : a >= b;
   const ints = span(-80, 80);
 
-  it("뺀 세 유형은 늘린 판에 없다", () => {
-    for (const key of ["nearer-point-extreme-integer", "weighted-abs-endpoint-sum", "abs-ratio-solution-sum~2"])
+  it("뺀 네 유형은 늘린 판에 없다", () => {
+    for (const key of [
+      "nearer-point-extreme-integer",
+      "weighted-abs-endpoint-sum",
+      "abs-ratio-solution-sum~2",
+      "nested-abs-integer-count~2",
+    ])
       expect(wide.some(({ f }) => f.high.spec.key === key), key).toBe(false);
   });
 
@@ -248,14 +254,6 @@ describe(`${LESSON} 확장 판`, () => {
       const [p1, q1, , k1, p2, q2, , k2] = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => Number(m[i]) || 1);
       const first = ints.filter((x) => holdsAt(Math.abs(p1 * x + q1), m[3], k1));
       expect(first.some((x) => !holdsAt(Math.abs(p2 * x + q2), m[7], k2)), d.content).toBe(true);
-    }
-  });
-
-  it("겹친 절댓값의 자연수해: 0 이하의 정수도 부등식을 만족시켜 «자연수» 조건이 답을 가른다", () => {
-    for (const d of itemsOf("nested-abs-integer-count~2").items) {
-      const [, a, b, rel, c] = /\|\|x-(\d+)\|-(\d+)\|(<|\\le) ?(\d+)\$/.exec(d.content)!;
-      const ok = (x: number) => holdsAt(Math.abs(Math.abs(x - +a) - +b), rel, +c);
-      expect(ints.some((x) => x <= 0 && ok(x)), d.content).toBe(true);
     }
   });
 
