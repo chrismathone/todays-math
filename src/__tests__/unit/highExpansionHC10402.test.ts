@@ -13,7 +13,8 @@ matrixLessonChecks(
   {
     "기본 객관식": 20,
     "기본 단답형": 20,
-    "기본 서술형": 15,
+    // 마지막 채우기(x402fill): bracket-expand-fix 9.
+    "기본 서술형": 24,
     "응용 객관식": 15,
     // three-scalars-combination 넷을 심화하에서 옮겼다(검토 2차).
     // vieta-entries 다섯을 심화하에서 옮겼고, integer-entries-divisor 는 여덟에서 여섯이 됐다(새 79문항 검토).
