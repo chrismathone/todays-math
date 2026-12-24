@@ -38,9 +38,18 @@ export const eventSchema = z.object({
   entityType: z.string().min(1).max(100), entityId: z.string().max(200).nullable(),
 });
 export type SyncEvent = z.infer<typeof eventSchema>;
+export const DAYS_OF_WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+/** 반의 교시 한 줄(class_schedules) — 에이와 s2_0268 부터. teacherId 가 null 이면 반 담임이 맡는다. */
+export const classScheduleSchema = z.object({
+  id: uuidSchema, dayOfWeek: z.enum(DAYS_OF_WEEK),
+  startTime: z.string().regex(/^[0-2][0-9]:[0-5][0-9]$/), endTime: z.string().regex(/^[0-2][0-9]:[0-5][0-9]$/),
+  validFrom: dateSchema, validTo: dateSchema.nullable(), teacherId: uuidSchema.nullable(),
+});
 export const classSchema = z.object({
   id: uuidSchema, name: text, subject: text, grade: text.nullable(), active: z.boolean(),
   closedAt: timestampSchema.nullable(), teacherId: uuidSchema.nullable(), permissionRevision: revisionSchema,
+  // 에이와 s2_0268 전의 스냅샷에는 없다 — 없으면 «모른다»(빈 배열 = 교시가 없다와 다르다).
+  schedules: z.array(classScheduleSchema).max(200).optional(),
 });
 export const membershipSchema = z.object({
   id: z.string().min(1).max(300), classId: uuidSchema, userId: uuidSchema,
