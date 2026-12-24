@@ -978,6 +978,11 @@ describe("지시문", () => {
     expect(READING_GRADES.고2[1]).toBe(11.5);
     expect(WORD_HEIGHTS.고2![1]).toBe(0.06);
   });
+  it("낱말의 높이에 보기 낱말을 적지 않는다 — 적었더니 열두 편 가운데 넷에 그 말이 그대로 들었다", () => {
+    const essay = planBatch("고3", 1).find((s) => s.textType === "expository")!;
+    const line = /낱말의 높이.*/.exec(writerPrompt(essay, scenario))![0];
+    expect(line).not.toMatch(/[a-z]{3}/);
+  });
   it("글을 가린 시험에는 발문과 보기만 준다", () => {
     const slot = slotFor([{ q: 1, type: "topic", level: "mid", answer: 1 }]);
     const draft = draftOf(originalOf(HABIT), [
