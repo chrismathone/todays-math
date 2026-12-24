@@ -235,12 +235,13 @@ export const condSum = spec<A>({
     const caseText = (i: number) => {
       const part = r.parts[i]!;
       const got = r.cases[i]!;
+      // 별책 높이: «나머지는 0» 은 합이 정해 주므로 머리에서 뺀다
       const head =
         part.length === 1
-          ? `${names[i]} $a_k=${part[0]}$인 원소가 하나이고 나머지는 $0$인 경우`
+          ? `${names[i]} $a_k=${part[0]}$인 원소가 하나인 경우`
           : part.every((v) => v === 1)
-            ? `${names[i]} $a_k=1$인 원소가 ${part.length === 2 ? "둘" : "셋"}이고 나머지는 $0$인 경우`
-            : `${names[i]} $a_k=2$인 원소가 하나, $a_k=1$인 원소가 하나이고 나머지는 $0$인 경우`;
+            ? `${names[i]} $a_k=1$인 원소가 ${part.length === 2 ? "둘" : "셋"}인 경우`
+            : `${names[i]} $a_k=2$, $a_k=1$인 원소가 하나씩인 경우`;
       const allow = (v: number) => xs.filter((_, k) => cap[k]! >= v);
       if (!got.length)
         return `${head}, 모든 $a_k$가 $${Math.max(...cap)}$ 이하이므로 $a_k=${part[0]}$인 원소가 없다.`;
@@ -249,18 +250,18 @@ export const condSum = spec<A>({
           .map((k) => `$${k}$`)
           .join(", ")}이므로 $${got.length}$가지이다.`;
       if (part.every((v) => v === 1))
-        return `${head}, $a_k\\ge 1$일 수 있는 원소는 ${allow(1)
+        return `${head}, $a_k\\ge 1$일 수 있는 원소 ${allow(1)
           .map((k) => `$${k}$`)
           .join(
             ", ",
-          )}이므로 $a_k=1$인 원소의 모임은 ${got.map((ks) => `$${setText(ks.map((k) => xs[k]!))}$`).join(", ")}의 $${got.length}$가지이다.`;
+          )}에서 고른 모임은 ${got.map((ks) => `$${setText(ks.map((k) => xs[k]!))}$`).join(", ")}의 $${got.length}$가지이다.`;
       const two = allow(2);
-      return `${head}, $a_k=2$일 수 있는 원소는 ${two.map((k) => `$${k}$`).join(", ")}이고 그 각각에 대하여 $a_k=1$인 원소는 나머지 가운데 $a_k\\ge 1$일 수 있는 것이므로 ${two
-        .map(
-          (j) =>
-            `$k=${j}$일 때 $${got.filter((g) => xs[g[0]!] === j).length}$가지`,
-        )
-        .join(", ")}, 모두 $${got.length}$가지이다.`;
+      const each = two.map((j) => got.filter((g) => xs[g[0]!] === j).length);
+      // 별책 높이: 원소마다의 수가 같으면 «각각 c가지씩» 으로 한 번만 적는다
+      const per = each.every((c) => c === each[0])
+        ? `각각 $${each[0]}$가지씩`
+        : `차례로 ${each.map((c) => `$${c}$`).join(", ")}가지`;
+      return `${head}, $a_k=2$일 수 있는 원소 ${two.map((k) => `$${k}$`).join(", ")}마다 $a_k=1$인 원소는 나머지 가운데 $a_k\\ge 1$일 수 있는 것이므로 ${per}, 모두 $${got.length}$가지이다.`;
     };
     const nonzero = r.counts.filter(Boolean);
     const total = r.total;
@@ -278,7 +279,7 @@ export const condSum = spec<A>({
       slots: slotsOf(n, low, T),
       answer: `$${total}$`,
       steps: [
-        `(가)에서 $f(x)$의 값은 $${L}$ 이상이고, $f$의 공역이 $X$이므로 $f(x)$의 값은 $1$ 이상 $${n}$ 이하이다. 따라서 ${fRanges}이다.`,
+        `(가)의 하한과 공역 $X$에서 ${fRanges}이다.`,
         [
           `${xs.map((x, k) => `$a_${x}=f(${x})-${base[k]}$`).join(", ")}로 놓으면 ${ranges}이고, (나)에서 $${aSum(n)}=${r.sum}-${baseSum}=${T}$이다.`,
           `$a_k$의 합이 $${T}$임은 구했으나 공역에서 오는 $a_k$의 상한을 밝히지 않았다.`,
