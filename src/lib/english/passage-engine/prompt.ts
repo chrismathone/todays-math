@@ -34,6 +34,9 @@
  * p18 (2026-12-25) — 주제 45문항 가운데 36이 정답과 첫말이 같은 오답이 없었다(benefits 는 정답에, effects · difficulties 는 오답에 몰렸다).
  *   오답 하나나 둘을 정답과 같은 첫말로 시작하게 하고 기계가 돌려보낸다(`loneHead`).
  * p19 (2026-12-25) — 중학교 요지 17문항 가운데 8이 정답이 가장 긴 보기였고 가장 짧은 적은 없었다(고1 은 12 가운데 1). 중학교 지시문에만 한 줄.
+ * p20 (2026-12-25) — 고3 첫 원고 일곱을 평가원 설명문 24편과 같은 자로 재고: 길이가 192 대 158낱말, 기본 어휘 밖의 낱말이 1% 대 7%
+ *   였다. 길이의 폭을 고치고, 목표 낱말을 쓰는 쪽의 버릇(1.15배)만큼 낮춰 알리고, 고2 · 고3 설명문에 낱말의 높이를 둔다.
+ * p21 (2026-12-25) — 고2 학력평가 한 회를 재어 고2 의 기준을 올리고, 기본 어휘 밖의 말을 glossary 에 싣는 것을 미리 알린다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -53,6 +56,7 @@ import {
   grammarExamples,
   PASSAGE_FIELDS,
   READING_GRADES,
+  WORD_HEIGHTS,
   type PassageTextType,
   type UnitSlot,
 } from "./plan";
@@ -67,7 +71,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p19";
+export const PASSAGE_PROMPT_VERSION = "p21";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -266,6 +270,29 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
   ];
 }
 
+/** 고등학교 글에 붙는 줄 — 뜻을 실을 말, 그리고 고2 · 고3 설명문은 낱말이 얼마나 어려워야 하는가 */
+function heightLines(slot: UnitSlot): string[] {
+  if (isMiddle(slot.grade)) return [];
+  // 고3 첫 원고 열넷이 모두 이것으로 한 번씩 되돌아왔다 — 쓰는 이는 semester 가 목록 밖인 줄 모른다
+  const gloss =
+    "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
+  return [gloss, ...heightLine(slot)];
+}
+function heightLine({ grade, textType, textCount, words }: UnitSlot): string[] {
+  const height = WORD_HEIGHTS[grade];
+  if (!height || textType !== "expository") return [];
+  const [low, aim, high] = height.map((share) => Math.round(share * 100));
+  // 이름과 기능어를 뺀 낱말은 글의 절반쯤이다(평가원 설명문 158낱말에 여든다섯)
+  const count = Math.round(
+    ((words[0] + words[1]) / 2) * textCount * 0.53 * height[1],
+  );
+  return [
+    `낱말의 높이: 이름과 기능어를 뺀 낱말 가운데 ${aim}% 안팎(이 길이면 ${count}번쯤)은 교육과정 기본 어휘 3,000 밖의 말입니다 — 실제 시험 글이 그렇습니다. 그 분야에서 정말 쓰는 정확한 말(scrutiny · coherent · threshold · discrepancy 같은 것)을 고르고 앞뒤에서 짐작되게 둡니다. 쉬운 말을 갈아 끼운 티를 내거나 물건 이름으로 채우지 않습니다. 기계가 재고 ${low}% 아래나 ${high}% 위면 돌려보냅니다`,
+  ];
+}
+/** 쓰는 쪽은 목표보다 길게 쓴다 — 중1 부터 고3 까지 669편이 대개 목표의 1.1 ~ 1.2배였다(12-25). 그만큼 낮춰 알린다 */
+const OVERSHOOT = 1.15;
+
 export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
   const [min, max] = slot.words;
   return [
@@ -286,7 +313,8 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
         ]
       : []),
     ...middleLimits(slot),
-    `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2)})`,
+    ...heightLines(slot),
+    `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2 / OVERSHOOT)})`,
     `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic, slot.grade).join(" / ")}`,

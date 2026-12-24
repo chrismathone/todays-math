@@ -50,11 +50,11 @@ const batches = (grade: (typeof MIDDLE_GRADES)[number], n: number) =>
 
 describe("고등학교 배정표는 그대로다", () => {
   // 고1 묶음은 이미 지어 놓았다 — 배정이 바뀌면 지은 글과 표가 어긋난다. 고1 은 중학교를 더하기 전(933cedf2a)에 뜬 값이고,
-  // 고2 · 고3 은 첫 묶음을 짓기 직전(12-25, `NOT_IN_HIGH` 를 넣은 뒤)에 뜬 값이다.
+  // 고2 · 고3 은 첫 묶음을 짓기 직전(12-25, `NOT_IN_HIGH` 를 넣고 한 문항짜리의 길이를 평가원 글에 맞춘 뒤)에 뜬 값이다.
   it.each([
     ["고1", "db0badbf04f6f81d"],
-    ["고2", "c3a46d615bfa5ed2"],
-    ["고3", "32f6aa0a6540ffb0"],
+    ["고2", "a515e7ef2914debf"],
+    ["고3", "2bbadb5ce6b0009c"],
   ] as const)("%s", (grade, digest) => {
     const plans = Array.from({ length: 12 }, (_, i) => planBatch(grade, i + 1));
     const topics = plans

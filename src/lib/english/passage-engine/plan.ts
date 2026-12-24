@@ -91,7 +91,11 @@ export interface UnitSlot {
 
 export type Length = readonly [number, number];
 export type LengthKey = "essay" | "short" | "title" | "story" | "pool" | "pair";
-/** 학년마다의 길이. 고1 · 고3 은 잰 값에서, 고2 는 그 사이(재지 않았다). */
+/**
+ * 학년마다의 길이. 고3 의 한 문항짜리는 평가원 6회분 36편을 다시 재어 고쳤다(12-25 — 설명문 가운데값 158, 편지 114, 심경 121.
+ * 앞의 폭 135 ~ 200 으로는 첫 원고 일곱이 179 ~ 194 였다). 고2 는 인천교육청 2020년 9월 고2 학력평가 한 회를 잰 값이다(설명문 17편의
+ * 가운데값 160, 편지 117, 심경 141, 도표 148, 장문 239 · 351).
+ */
 const LENGTHS: Record<HighGrade, Record<LengthKey, Length>> = {
   고1: {
     essay: [115, 170],
@@ -102,16 +106,16 @@ const LENGTHS: Record<HighGrade, Record<LengthKey, Length>> = {
     pair: [95, 140],
   },
   고2: {
-    essay: [125, 185],
-    short: [100, 160],
+    essay: [128, 182],
+    short: [100, 152],
     title: [230, 300],
     story: [285, 365],
     pool: [165, 230],
     pair: [105, 150],
   },
   고3: {
-    essay: [135, 200],
-    short: [110, 170],
+    essay: [130, 186],
+    short: [95, 145],
     title: [235, 310],
     story: [310, 385],
     pool: [180, 245],
@@ -313,7 +317,7 @@ export const PHRASES = idioms
   .filter((phrase) => !EASY_PHRASES.has(phrase));
 /**
  * 설명문의 읽기 학년(Flesch-Kincaid) — [바닥, 겨냥, 천장]. 같은 자로 잰 영진고 고1 시험지 26편의 4분위가 4.8 · 9.0 · 12.1,
- * 최근 평가원 6회분 44편이 10.9 · 12.4 · 13.9 다. 고2 는 그 사이로 둔 값이고 재지 않았다. 바닥만 주면 쓰는 이가 바닥에
+ * 최근 평가원 6회분 44편이 10.9 · 12.4 · 13.9, 고2 학력평가 한 회(인천 2020-09) 17편이 9.8 · 11.8 · 12.4 다. 바닥만 주면 쓰는 이가 바닥에
  * 맞춘다(바닥 7 로 지은 여섯 편의 가운데값이 7.4) — 겨냥을 같이 알린다.
  */
 export const READING_GRADES: Record<
@@ -322,9 +326,17 @@ export const READING_GRADES: Record<
 > = {
   ...MIDDLE_READING,
   고1: [8, 9.5, 12],
-  고2: [9.5, 11, 13.5],
+  고2: [9.5, 11.5, 14],
   고3: [10.5, 12.5, 15],
 };
+/**
+ * 설명문에서 교육과정 기본 어휘 3,000 밖의 낱말이 차지하는 몫(이름과 기능어를 뺀 낱말 가운데) — [바닥, 겨냥, 천장].
+ * 평가원 설명문 24편의 4분위가 3 · 7 · 10% 인데 우리 고3 첫 원고 일곱은 0 ~ 4% 였다. 고2 학력평가 한 회의 17편은 4 · 6 · 10% 다.
+ * 고1 과 중학교는 바닥이 없다(천장은 `BEYOND_BASIC_MAX` · `BEYOND_GRADE_MAX`).
+ */
+export const WORD_HEIGHTS: Partial<
+  Record<PassageGrade, readonly [number, number, number]>
+> = { 고2: [0.02, 0.06, 0.12], 고3: [0.03, 0.07, 0.13] };
 /**
  * 글을 끌고 가는 법의 배정표. 이름표 없이 평가원 문항과 섞어 채점시키니 짜임 · 생각 · 영어는 뒤지지 않는데 «실제 시험 같음»이
  * 50 대 89 였다(2026-12-24). 소재가 달라도 «뜻밖의 현상 → 통념 반박 → 한마디로 맺기»를 되풀이하고, 이름 있는 사람의 일화와

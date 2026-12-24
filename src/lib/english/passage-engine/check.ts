@@ -32,7 +32,7 @@ import {
   knownWords,
   middleWordList,
 } from "./middle";
-import { READING_GRADES, type UnitSlot } from "./plan";
+import { READING_GRADES, WORD_HEIGHTS, type UnitSlot } from "./plan";
 import {
   isMiddle,
   isOpen,
@@ -448,7 +448,7 @@ export function checkUnit(
   )
     issues.push(
       grade < easy
-        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade} — ${aim} 안팎을 겨냥하고 ${easy} 아래는 안 됩니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 ${middle ? "and · because · when 같은 접속사" : "관계사 · 분사구문 · 접속사"}로 이으세요. 목록 밖의 어려운 낱말을 넣지는 않습니다.`
+        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade} — ${aim} 안팎을 겨냥하고 ${easy} 아래는 안 됩니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 ${middle ? "and · because · when 같은 접속사" : "관계사 · 분사구문 · 접속사"}로 이으세요.${WORD_HEIGHTS[slot.grade] ? "" : " 목록 밖의 어려운 낱말을 넣지는 않습니다."}`
         : `글이 ${slot.grade} 에게 너무 어렵습니다(읽기 학년 ${grade}, ${hard} 까지). 긴 문장을 나누세요.`,
     );
   if (middle) {
@@ -473,7 +473,14 @@ export function checkUnit(
     texts,
     middle ? knownWords(middle) : undefined,
   );
-  const hardMax = middle ? BEYOND_GRADE_MAX[middle] : BEYOND_BASIC_MAX;
+  const height = essay ? WORD_HEIGHTS[slot.grade] : undefined;
+  const hardMax = middle
+    ? BEYOND_GRADE_MAX[middle]
+    : (height?.[2] ?? BEYOND_BASIC_MAX);
+  if (height && (vocabulary.beyondBasicShare ?? 0) < height[0])
+    issues.push(
+      `낱말이 ${slot.grade} 시험 글보다 쉽습니다(기본 어휘 밖의 낱말 ${Math.round((vocabulary.beyondBasicShare ?? 0) * 100)}% — ${Math.round(height[1] * 100)}% 안팎을 겨냥하고 ${Math.round(height[0] * 100)}% 아래는 안 됩니다). 뭉뚱그린 말 몇을 뜻이 더 정확한 말로 바꾸고, 바꾼 말은 앞뒤에서 짐작되게 두세요. 표시 · 해석 · 근거 · glossary 도 같이 고칩니다.`,
+    );
   if (
     (vocabulary.beyondBasicShare ?? 0) > hardMax &&
     !(middle && vocabulary.hardWords.length <= 3)

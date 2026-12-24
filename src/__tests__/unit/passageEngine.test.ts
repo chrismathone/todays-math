@@ -30,7 +30,9 @@ import {
   PASSAGE_FIELDS,
   PHRASES,
   planBatch,
+  READING_GRADES,
   type UnitSlot,
+  WORD_HEIGHTS,
 } from "@/lib/english/passage-engine/plan";
 import {
   blindPrompt,
@@ -48,6 +50,7 @@ import {
   topicOf,
   type PassageType,
 } from "@/lib/english/passage-engine/types";
+import { vocabularyOf } from "@/lib/english/text/measure";
 
 const questionsOf = (units: UnitSlot[]) => units.flatMap((u) => u.questions);
 
@@ -639,6 +642,33 @@ describe("기계 검사", () => {
       ),
     ).toContain("뜻이 glossary 에 없습니다");
   });
+  it("고3 설명문은 낱말이 너무 쉬워도 돌려보낸다 — 평가원 글의 가운데값은 7%, 우리 첫 원고는 1% 였다", () => {
+    const essay = (word: string) =>
+      draftOf(
+        `The school uses the ${word}money that people save to help students learn. `
+          .repeat(12)
+          .trim(),
+        [question(1)],
+      );
+    const high = { ...grammarSlot, grade: "고3" as const };
+    expect(issues(high, essay(""))).toContain(
+      "낱말이 고3 시험 글보다 쉽습니다",
+    );
+    expect(issues(high, essay("arbitrary "))).not.toMatch(
+      /낱말이 고3 시험 글보다|기본 어휘 밖의 낱말이/,
+    );
+    // 고1 은 앞과 같다 — 바닥이 없고 천장은 10%
+    expect(issues(grammarSlot, essay(""))).not.toContain(
+      "낱말이 고1 시험 글보다",
+    );
+    expect(issues(grammarSlot, essay("arbitrary "))).toContain(
+      "기본 어휘 밖의 낱말이 11%",
+    );
+    // 이야기 · 편지는 평가원 글도 한둘뿐이라 재지 않는다
+    expect(issues({ ...high, textType: "narrative" }, essay(""))).not.toContain(
+      "시험 글보다 쉽습니다",
+    );
+  });
   it("설명문이 학년의 시험 글보다 쉽거나 어려우면 막고, 이야기는 재지 않는다", () => {
     const easy = draftOf("The cat sat on the mat. ".repeat(20).trim(), [
       question(1),
@@ -907,6 +937,46 @@ describe("지시문", () => {
         for (const { type } of slot.questions)
           expect(prompt).toContain(PASSAGE_TYPES[type as PassageType].ko);
       }
+  });
+  it("목표 낱말은 배정한 폭의 가운데보다 낮게 알린다 — 쓰는 쪽이 늘 목표의 1.15배로 쓴다", () => {
+    for (const grade of PASSAGE_GRADES)
+      for (const slot of planBatch(grade, 1)) {
+        const goal = Number(
+          /목표 (\d+)/.exec(writerPrompt(slot, scenario))![1],
+        );
+        const middle = (slot.words[0] + slot.words[1]) / 2;
+        expect(goal * 1.15).toBeGreaterThan(middle * 0.98);
+        expect(goal * 1.15).toBeLessThan(middle * 1.02);
+      }
+  });
+  it("고2 · 고3 설명문에만 기본 어휘 밖의 낱말을 얼마나 쓸지 알린다", () => {
+    for (const grade of PASSAGE_GRADES)
+      for (const slot of planBatch(grade, 1))
+        expect(/낱말의 높이/.test(writerPrompt(slot, scenario))).toBe(
+          (grade === "고2" || grade === "고3") &&
+            slot.textType === "expository",
+        );
+  });
+  it("고등학교 글에는 쉬워 보여도 기본 어휘 밖인 말을 glossary 에 실으라고 미리 알린다", () => {
+    const said = /기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — (.+?) 처럼/;
+    for (const grade of PASSAGE_GRADES)
+      for (const slot of planBatch(grade, 1))
+        expect(said.test(writerPrompt(slot, scenario))).toBe(
+          grade.startsWith("고"),
+        );
+    // 보기로 든 말은 정말 목록 밖이어야 한다
+    const words = said.exec(writerPrompt(planBatch("고3", 1)[0], scenario))![1];
+    for (const word of words.split(" · "))
+      expect(vocabularyOf([`it is ${word} here`]).hardWords).toEqual([word]);
+  });
+  it("고2 설명문의 기준은 고1 과 고3 사이에 있고 고3 쪽에 가깝다 — 학력평가 한 회를 잰 값", () => {
+    for (const at of [0, 1, 2]) {
+      expect(READING_GRADES.고2[at]).toBeGreaterThan(READING_GRADES.고1[at]);
+      expect(READING_GRADES.고2[at]).toBeLessThan(READING_GRADES.고3[at]);
+      expect(WORD_HEIGHTS.고2![at]).toBeLessThan(WORD_HEIGHTS.고3![at]);
+    }
+    expect(READING_GRADES.고2[1]).toBe(11.5);
+    expect(WORD_HEIGHTS.고2![1]).toBe(0.06);
   });
   it("글을 가린 시험에는 발문과 보기만 준다", () => {
     const slot = slotFor([{ q: 1, type: "topic", level: "mid", answer: 1 }]);
