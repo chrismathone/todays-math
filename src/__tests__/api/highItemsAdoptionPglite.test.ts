@@ -107,65 +107,82 @@ async function prepare(
   };
 }
 
-it("세 형식의 모든 조건이 검수 대기로 한 번씩 들어가고, 올린 행만 출제 자격을 얻는다", async () => {
-  const all: PendingAdoptionItem[] = [];
-  for (const format of FORMATS) {
-    const ids = families
-      .filter((f) => f.formats[0] === format)
-      .map((f) => f.id);
-    for (let at = 0; at < ids.length; at += 30) {
-      const part = ids.slice(at, at + 30);
+type StoredRow = Record<string, unknown>;
+const storedRows = async (lessonIds: readonly string[] | null) =>
+  (
+    await pg.query<StoredRow>(
+      `SELECT p.*, u.grade, u.chapter, u.section, m.content_domain, m.ability_domain, m.type_key, m.provenance, m.details
+     FROM problem p JOIN unit u ON u.id = p.unit_id JOIN problem_metadata m ON m.problem_id = p.id
+     WHERE $1::text[] IS NULL OR p.external_id = ANY($1::text[])
+     ORDER BY p.external_id`,
+      [lessonIds],
+    )
+  ).rows;
+const sizeOf = (list: typeof families) =>
+  list.reduce(
+    (n, f) => n + (f.paramDomain.kind === "finite" ? f.paramDomain.size : 0),
+    0,
+  );
+
+// 차시가 늘어도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 넣고 본다.
+it.each([...new Set(families.map((f) => f.high.lesson))])(
+  "%s: 세 형식의 모든 조건이 검수 대기로 한 번씩 들어간다",
+  async (lesson) => {
+    const own = families.filter((f) => f.high.lesson === lesson);
+    const all: PendingAdoptionItem[] = [];
+    for (const format of FORMATS) {
+      const part = own.filter((f) => f.formats[0] === format);
       const size = Math.max(
-        ...families
-          .filter((f) => part.includes(f.id))
-          .map((f) =>
-            f.paramDomain.kind === "finite" ? f.paramDomain.size : 0,
-          ),
+        ...part.map((f) =>
+          f.paramDomain.kind === "finite" ? f.paramDomain.size : 0,
+        ),
       );
       for (let seed = 0; seed < size; seed++) {
-        const { rows } = await prepare(format, part, seed);
+        const { rows } = await prepare(
+          format,
+          part.map((f) => f.id),
+          seed,
+        );
         await storePendingAdoption(teacherId, rows);
         all.push(...rows);
       }
     }
-  }
-  const total = families.reduce(
-    (n, f) => n + (f.paramDomain.kind === "finite" ? f.paramDomain.size : 0),
-    0,
-  );
-  const { rows: stored } = await pg.query<Record<string, never>>(
-    `SELECT p.*, u.grade, u.chapter, u.section, m.content_domain, m.ability_domain, m.type_key, m.provenance, m.details
-     FROM problem p JOIN unit u ON u.id = p.unit_id JOIN problem_metadata m ON m.problem_id = p.id
-     ORDER BY p.external_id`,
-  );
-  expect(stored).toHaveLength(total);
-  const wanted = new Map(all.map((r) => [r.externalId, r]));
-  expect(wanted.size).toBe(total);
-  for (const row of stored as unknown as Record<string, unknown>[]) {
-    const item = wanted.get(row.external_id as string)!;
-    expect(row).toMatchObject({
-      grade: "공통수학1",
-      review_status: "pending",
-      question_type: item.questionType,
-      actual_format: item.actualFormat,
-      actual_format_digest: item.actualFormatDigest,
-      content: item.content,
-      answer: item.answer,
-      provenance: "engine",
-      content_domain: item.metadata.contentDomain,
-      ability_domain: item.metadata.abilityDomain,
-    });
-    const details = row.details as PendingAdoptionItem["metadata"]["details"];
-    expect(details.approvalKey).toMatch(/^[a-f0-9]{64}$/);
-    expect(details.solutionStrategy).toBeTruthy();
-    expect(details.achievementStandards!.length).toBeGreaterThan(0);
-    expect(details.conceptLinks!.some((c) => c.role === "target")).toBe(true);
-    expect(details.conceptLinks!.some((c) => c.role === "prerequisite")).toBe(
-      true,
-    );
-    if (item.questionType === "객관식")
-      expect(details.distractorMarks).toHaveLength(4);
-  }
+    const wanted = new Map(all.map((r) => [r.externalId, r]));
+    expect(wanted.size).toBe(sizeOf(own));
+    const stored = await storedRows([...wanted.keys()]);
+    expect(stored).toHaveLength(wanted.size);
+    for (const row of stored) {
+      const item = wanted.get(row.external_id as string)!;
+      expect(row).toMatchObject({
+        grade: "공통수학1",
+        review_status: "pending",
+        question_type: item.questionType,
+        actual_format: item.actualFormat,
+        actual_format_digest: item.actualFormatDigest,
+        content: item.content,
+        answer: item.answer,
+        provenance: "engine",
+        content_domain: item.metadata.contentDomain,
+        ability_domain: item.metadata.abilityDomain,
+      });
+      const details = row.details as PendingAdoptionItem["metadata"]["details"];
+      expect(details.approvalKey).toMatch(/^[a-f0-9]{64}$/);
+      expect(details.solutionStrategy).toBeTruthy();
+      expect(details.achievementStandards!.length).toBeGreaterThan(0);
+      expect(details.conceptLinks!.some((c) => c.role === "target")).toBe(true);
+      expect(details.conceptLinks!.some((c) => c.role === "prerequisite")).toBe(
+        true,
+      );
+      if (item.questionType === "객관식")
+        expect(details.distractorMarks).toHaveLength(4);
+    }
+  },
+  120_000,
+);
+
+it("모든 차시를 넣은 뒤, 올린 행만 출제 자격을 얻는다", async () => {
+  const stored = await storedRows(null);
+  expect(stored).toHaveLength(sizeOf(families));
 
   // 형식마다 절반만 올린다.
   const entries = (stored as unknown as Record<string, string>[])

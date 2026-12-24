@@ -23,4 +23,8 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     sha256: "3f0406ce26cb9e651e1cc8572a75b2cf1e4fcdc20fa3ab7b4baa5aae0c26eab4",
     note: "공통수학1 원작 HC10214 · HC10215 · HC10218 까지 4,350행",
   },
+  {
+    sha256: "a75dd82cfa304ec11afdffa3d0beab26301766edfd1b9c21867948fb4bcb4709",
+    note: "공통수학1 원작 HC10219~10221 · 10223~10226 · 10228 · 10301~10304 · 10401~10404 까지 6,750행",
+  },
 ];

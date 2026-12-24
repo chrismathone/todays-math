@@ -1,13 +1,16 @@
 /** 공통수학1 저작 파일이 함께 쓰는 작은 도구 */
 import type { P } from "../mp";
-import type { Slot, Wrong } from "../spec";
+import { FILLED, type Slot, type Wrong } from "../spec";
 
+const fill = <T extends Wrong>(w: T): T => {
+  FILLED.add(w);
+  return w;
+};
 /** 저작한 오답이 서로 겹칠 때 채우는 이웃한 값. 까닭은 그 유형의 실제 계산 실수로 적는다. */
 export const near = (v: number, ...why: readonly string[]): Wrong[] =>
-  [v + 1, v - 1, v + 2, v - 2, v + 3, v - 3].map((w, i) => [
-    w,
-    why[i % why.length],
-  ]);
+  [v + 1, v - 1, v + 2, v - 2, v + 3, v - 3].map((w, i) =>
+    fill([w, why[i % why.length]]),
+  );
 /**
  * 정답이 놓일 자리를 고르기 위해 두 무리의 오답을 섞는다. 앞 무리에서 count개를 먼저 쓴다.
  * 보기는 크기 순으로 놓이므로, 앞 무리가 정답보다 작은 값이면 정답은 count+1번이 된다.
@@ -31,7 +34,7 @@ export function split(
   const all = [
     ...slips,
     ...[1, -1, 2, -2, 3, -3, 4, -4].map(
-      (e) => [v + e, slips[slips.length - 1][1]] as const,
+      (e) => fill([v + e, slips[slips.length - 1][1]] as const),
     ),
   ];
   const once = all.filter(([w], i) => all.findIndex(([u]) => u === w) === i);
