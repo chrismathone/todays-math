@@ -5,6 +5,7 @@
 import { kstDateOf } from "@/lib/kstDate";
 import { READING_TEACHER_BASE } from "@/lib/readingTaskRoutes";
 
+import { httpStudentMenus } from "../student-menu/source";
 import {
   ReadingRequestError,
   type EnglishReadingSuggestionSwitch,
@@ -68,6 +69,7 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
     `tasks/${taskId}/students/${studentId}`;
 
   return {
+    studentMenus: httpStudentMenus,
     today: () => kstDateOf(new Date()),
     classes: (signal) => read<ReadingClassOption[]>("classes", signal),
     sets: (signal) => read<ReadingSetOption[]>("sets", signal),

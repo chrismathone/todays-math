@@ -21,6 +21,13 @@ import {
 } from "../high-gap-audit/adoption/manifest";
 import { MANIFEST_PATH as RECOVERY_PATH } from "../high-gap-audit/adoption/live-entries";
 import {
+  digestOf,
+  openEntry,
+  openFaults,
+  OPEN_PATH,
+  type OpenManifest,
+} from "../high-gap-audit/open/manifest";
+import {
   entriesOf,
   manifestFaults,
   MANIFEST_PATH as ITEMS_PATH,
@@ -29,7 +36,12 @@ import {
   type Stored,
 } from "../high-items/adoption/manifest";
 
-export const SOURCES = { recovery: RECOVERY_PATH, items: ITEMS_PATH } as const;
+export const SOURCES = {
+  recovery: RECOVERY_PATH,
+  items: ITEMS_PATH,
+  /** 공통수학1 밖 다섯 과목의 보강 문항. 되돌리기용 정확 목록에는 없다. */
+  gap: OPEN_PATH,
+} as const;
 export type Source = keyof typeof SOURCES;
 
 /** DB 에서 읽은 문항. 두 명부의 지문이 보는 칸을 모두 담는다. */
@@ -80,6 +92,25 @@ export function wantedOf(source: Source, json: string): Wanted[] {
           out.push("메타데이터 지문");
         return [...out, ...rowFaults(want, r)];
       },
+    }));
+  }
+  if (source === "gap") {
+    const m = JSON.parse(json) as OpenManifest;
+    const broken = openFaults(m);
+    if (broken.length) throw new Error(broken.slice(0, 20).join("\n"));
+    return m.rows.map((want) => ({
+      ...openEntry(want),
+      manifestSha,
+      rowDigest: want.rowDigest,
+      faults: (r) => [
+        ...(r.unitId === want.unitId ? [] : ["차시"]),
+        ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
+        // 적재기(load-engine-problems.ts)는 해설 출처를 늘 none 으로 넣는다.
+        r.solutionSource === "none"
+          ? []
+          : ["그림 · 해설 출처"]),
+        ...(digestOf(r) === want.rowDigest ? [] : ["행 지문"]),
+      ],
     }));
   }
   const m = JSON.parse(json) as ItemManifest;

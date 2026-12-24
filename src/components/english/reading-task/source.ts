@@ -22,6 +22,8 @@ import type {
   SuggestionRoundResult,
 } from "@/lib/english/reading/suggestions/round";
 
+import type { StudentMenuSource } from "../student-menu/source";
+
 export type {
   EnglishReadingSuggestionSwitch,
   ReadingRecordSuggestion,
@@ -40,6 +42,8 @@ export type ReadingTarget = ReadingTaskDetail["targets"][number];
 export type ReadingRecordQuestion = ReadingStudentRecord["questions"][number];
 
 export interface ReadingTaskSource {
+  /** 학생의 영어 메뉴가 열려 있나 — 과제 내기 폼의 안내. 없으면 안내하지 않는다 */
+  studentMenus?: StudentMenuSource;
   /** 학원 날짜 오늘(YYYY-MM-DD) */
   today(): string;
   classes(signal?: AbortSignal): Promise<ReadingClassOption[]>;

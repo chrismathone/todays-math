@@ -63,11 +63,13 @@ import {
   savedChoice,
   type TemplateChoice,
 } from "./templates";
+import { ClosedMenuNotice } from "../../student-menu/ClosedMenuNotice";
 import {
   EMPTY_TARGET,
   TargetPicker,
   targetCount,
   targetGroups,
+  targetStudents,
   type Target,
 } from "./TargetPicker";
 import {
@@ -511,6 +513,10 @@ export function HomeworkForm({
               </div>
             </Field>
           </div>
+          <ClosedMenuNotice
+            menus={source.studentMenus}
+            students={targetStudents(target, classes)}
+          />
 
           <div className={s.sep} />
           <p className={s.secH}>

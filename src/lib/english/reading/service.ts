@@ -36,6 +36,7 @@ import {
   englishReadingSuggestionSwitchSchema,
   type EnglishReadingSuggestionSwitch,
 } from "@/contracts/englishReadingSuggestion.contract";
+import type { EnglishReadingAnalysis } from "@/contracts/englishReadingAnalysis.contract";
 import { kstDateOf } from "@/lib/kstDate";
 
 import { readingQuestionNumbers } from "./attempt";
@@ -65,6 +66,7 @@ import {
   readingConflict,
   readingInvalid,
   readingNotFound,
+  studentAnalysisTasks,
   studentTaskSummaries,
   taskAttempts,
   taskTargets,
@@ -90,6 +92,7 @@ import { decideSuggestions } from "./suggestions/store";
 import { setSuggestionSwitch, suggestionSwitchOn } from "./suggestions/switch";
 import type { SuggestionSend } from "./suggestions/transport.server";
 
+import { buildReadingAnalysis } from "./studentAnalysis";
 import { createReadingWeeklyService } from "./weekly/service";
 
 export { READING_TIME_GRACE_MS } from "./studentFlow";
@@ -905,6 +908,16 @@ export function createReadingService(deps: ReadingServiceDeps) {
           },
           today,
         ),
+      );
+    },
+
+    /** «내 학습» — 유형마다 처음에 맞힌 비율. 정답이 열린 과제에서만 센다 */
+    async studentAnalysis(
+      session: ReadingStudentSession,
+    ): Promise<EnglishReadingAnalysis> {
+      return buildReadingAnalysis(
+        await studentAnalysisTasks(db, session.studentId),
+        kstDateOf(deps.now()),
       );
     },
 

@@ -13,6 +13,7 @@ import {
   type ReadingTaskSource,
 } from "@/components/english/reading-task/source";
 import { unsuggested } from "@/components/english/reading-task/suggestionModel";
+import { localStudentMenus } from "@/components/english/student-menu/source";
 import {
   ENGLISH_READING_DEFAULT_RULES,
   ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
@@ -476,6 +477,11 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
   }
 
   return {
+    // 박나래 · 정라희는 영어 메뉴가 닫혀 있다 — 과제 내기의 안내를 눌러 보는 자리
+    studentMenus: localStudentMenus(
+      CLASSES.flatMap((cls) => cls.students.map((st) => st.id)),
+      [id(22), id(24)],
+    ),
     today: () => today,
     classes: async () => CLASSES,
     sets: async () =>
