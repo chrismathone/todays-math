@@ -28,6 +28,9 @@ import { periodPiece } from "./periodPiece";
 import { condCount } from "./condCount";
 import { absRange } from "./absRange";
 import { minCoef } from "./minCoef";
+import { rangeUnion } from "./rangeUnion";
+import { recurCount } from "./recurCount";
+import { rangeLength } from "./rangeLength";
 
 /**
  * 고정표(`fixed.ts`)가 있는 유형은 후보 대신 그 표에서 고른다 — 검토를 지난 문항은 유형의 후보 · 열쇠를 고쳐도 그대로다.
@@ -63,5 +66,8 @@ export const lesson: HighLessonSpecs = {
     // 아래는 셋째 검토 뒤에 더한 심화(고정표 없음 — 검토를 지나면 고정표에 넣는다). 맨 뒤에 두어 위의 고르기를 바꾸지 않는다.
     absRange,
     minCoef,
+    rangeUnion,
+    recurCount,
+    rangeLength,
   ].map(freeze),
 };

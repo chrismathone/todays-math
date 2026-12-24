@@ -207,6 +207,23 @@ export function rootsKey(rs: readonly number[]) {
 }
 /** 음수를 괄호로 싼 수(식 안에 넣을 때) */
 export const wrap = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/** √d 를 k√q 꼴로(d 가 제곱수면 정수) */
+export function rootText(d: number) {
+  let k = 1;
+  let q = d;
+  for (let p = 2; p * p <= q; p++)
+    while (q % (p * p) === 0) {
+      q /= p * p;
+      k *= p;
+    }
+  return q === 1 ? `${k}` : `${k > 1 ? k : ""}\\sqrt{${q}}`;
+}
+/** 분수 n/m 의 글(기약분수, 정수면 정수) */
+export function fracText(n: number, m: number) {
+  const g = gcd(Math.abs(n), Math.abs(m)) || 1;
+  const [a, b] = [(n / g) * Math.sign(m), Math.abs(m) / g];
+  return b === 1 ? `${a}` : `${a < 0 ? "-" : ""}\\frac{${Math.abs(a)}}{${b}}`;
+}
 /**
  * 식의 x에 수를 넣은 글. 계수 뒤에는 곱셈 기호를 넣는다: «2x+4»에 −3 → «2\times (-3)+4», «-x»에 −1 → «-(-1)»
  * (HC20301 재검토 10 — «2(-3)»으로 쓰지 않는다).
