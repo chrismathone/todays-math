@@ -15,6 +15,8 @@
  * 10. count-to-range · divisor-count-equals · two-index-powers · abs-sum-classify: 하나씩 대어 센 값이 답이고 흔한 오류는 다른 답.
  * 11. indeterminate-pairs-count · finite-by-leading-coefficient · inequality-set-count · system-integer-count: 꼭짓점의 값이나
  *     하나씩 대어 본 다른 길로 센 개수가 답 · 흔한 오류와 보기가 서로 다름.
+ * 12. count-of-two-quadratics · abs-equation-counts · ordered-pairs-recover · letter-dedup-two: 근의 공식이나 하나씩 대어
+ *     센 값이 답 · 묶음의 판단을 뺀 값(drop)과 흔한 오류는 다른 답.
  */
 import { describe, expect, it } from "vitest";
 
@@ -649,6 +651,90 @@ describe("HC20202", () => {
       expect(s.make(...a).answer).toBe(`$${n}$`);
       const [al, be, m, c, N] = a;
       expect(count(al, be, m, c, N + 1)).not.toBe(n);
+    }
+  });
+
+  it("count-of-two-quadratics: 두 식의 근을 근의 공식으로 구해 센 n(A) 로 고른 a 의 합이 답이고, 흔한 오류 셋은 서로 다른 답이다", () => {
+    const s = spec("count-of-two-quadratics");
+    for (const a of usable(s) as [number, number][]) {
+      const [c, k] = a;
+      let sum = 0;
+      for (let x = -150; x <= 150; x += 1) {
+        const rs: number[] = [];
+        for (const [p, q] of [
+          [x, c],
+          [c, x],
+        ]) {
+          const D = p * p - 4 * q;
+          if (D >= 0) rs.push((-p + Math.sqrt(D)) / 2, (-p - Math.sqrt(D)) / 2);
+        }
+        const n = rs.filter(
+          (r, i) => rs.findIndex((y) => Math.abs(y - r) < 1e-9) === i,
+        ).length;
+        if (n === k) sum += x;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${sum}$`);
+      const errs = item.steps
+        .filter((l): l is [string, string, string, string] => Array.isArray(l))
+        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+      expect(new Set([...errs, sum]).size).toBe(4);
+    }
+  });
+
+  it("abs-equation-counts: 근의 공식으로 f(x)=±k 를 풀어 센 합이 답이고, 보기 다섯은 서로 다르다", () => {
+    const s = spec("abs-equation-counts");
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [r1, w, K, start] = a;
+      const r2 = r1 + w;
+      let sum = 0;
+      for (let k = start; k <= K; k += 1) {
+        const xs: number[] = [];
+        for (const v of [k, -k]) {
+          const D = (r1 + r2) ** 2 - 4 * (r1 * r2 - v);
+          if (D >= 0)
+            xs.push((r1 + r2 + Math.sqrt(D)) / 2, (r1 + r2 - Math.sqrt(D)) / 2);
+        }
+        sum += xs.filter(
+          (x, i) => xs.findIndex((y) => Math.abs(y - x) < 1e-9) === i,
+        ).length;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${sum}$`);
+      const vs = item.wrong!.map(([v]) => Number(String(v).replace(/\$/g, "")));
+      expect(new Set([...vs, sum]).size).toBe(5);
+    }
+  });
+
+  it("ordered-pairs-recover: k 를 늘리며 순서쌍을 직접 센 최댓값이 답이고, 같은 합을 한 번만 센 값(drop)은 다르다", () => {
+    const s = spec("ordered-pairs-recover");
+    for (const a of usable(s) as [number, number, number][]) {
+      const [p, q, m] = a;
+      let best = -1;
+      for (let k = 1; k <= 200; k += 1) {
+        let n = 0;
+        for (let x = 1; x <= k; x += 1)
+          for (let y = 1; y <= k; y += 1) if (p * x + q * y <= k) n += 1;
+        if (n === m) best = k;
+      }
+      expect(s.make(...a).answer).toBe(`$${best}$`);
+      expect(s.more!.drop!(...a)).not.toBe(`$${best}$`);
+    }
+  });
+
+  it("letter-dedup-two: a 를 하나씩 대어 n(A)=2 인 것의 합이 답이고, 셋이 같아지는 값을 넣은 합(drop)은 다르다", () => {
+    const s = spec("letter-dedup-two");
+    for (const a of usable(s) as [number, number][]) {
+      const item = s.make(...a);
+      const [x, y, z] = item.slots.map(String);
+      const u = Number(/^a([+-]\d+)?$/.exec(x!)![1] ?? 0);
+      const v = Number(/^a\^2([+-]\d+)?$/.exec(y!)![1] ?? 0);
+      const w = z === "-a" ? -1 : Number(z!.replace("a", ""));
+      let sum = 0;
+      for (let t = -60; t <= 60; t += 1)
+        if (new Set([t + u, t * t + v, w * t]).size === 2) sum += t;
+      expect(item.answer).toBe(`$${sum}$`);
+      expect(s.more!.drop!(...a)).not.toBe(`$${sum}$`);
     }
   });
 });

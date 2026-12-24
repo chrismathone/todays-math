@@ -6,10 +6,14 @@
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { absQuadraticCount } from "./abs-quadratic-count";
+import { absEquationCounts } from "./abs-equation-counts";
 import { absSumClassify } from "./abs-sum-classify";
 import { finiteByLeadingCoefficient } from "./finite-by-leading-coefficient";
+import { countOfTwoQuadratics } from "./count-of-two-quadratics";
 import { indeterminatePairsCount } from "./indeterminate-pairs-count";
 import { inequalitySetCount } from "./inequality-set-count";
+import { letterDedupTwo } from "./letter-dedup-two";
+import { orderedPairsRecover } from "./ordered-pairs-recover";
 import { systemIntegerCount } from "./system-integer-count";
 import { twoIndexPowers } from "./two-index-powers";
 import { boundedButInfinite } from "./bounded-but-infinite";
@@ -57,5 +61,9 @@ export const lesson: HighLessonSpecs = {
     finiteByLeadingCoefficient,
     inequalitySetCount,
     systemIntegerCount,
+    countOfTwoQuadratics,
+    absEquationCounts,
+    orderedPairsRecover,
+    letterDedupTwo,
   ] as HighSpec[],
 };
