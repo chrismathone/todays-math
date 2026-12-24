@@ -75,6 +75,9 @@ const FORMS: readonly (readonly string[])[] = [
     "(X\\cup C)\\cap (C\\cap X^{C})^{C}",
     DN,
     "(X\\cup C)\\cap (C^{C}\\cup X)",
+    // 재검토 HC20206b-9: 묶기 전에 C^C∪X 의 차례를 바꾸는 줄을 따로 둔다
+    "교환법칙",
+    "(X\\cup C)\\cap (X\\cup C^{C})",
     P,
     "X\\cup (C\\cap C^{C})",
     N,

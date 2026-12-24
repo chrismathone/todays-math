@@ -6,7 +6,7 @@
  *
  * 유형 둘로 나눈다(총괄 결정 4 · 6): X 의 개수만 묻는 것은 «넣는 원소»와 «넣지 못하는 원소»를 바꿔 읽어도 답이 같아 그 잘못을
  * 가르지 못한다 — 응용(`countXTwoCount`)에 둔다. 원소 k 를 갖는 X 의 개수, X 의 원소의 합의 최댓값 · 최솟값을 묻는 것은
- * 두 조건이 정한 방향이 모두 답을 가른다 — 심화하(`countXTwoConditions`).
+ * 두 조건이 정한 방향이 모두 답을 가른다(`countXTwoConditions`) — 재검토 HC20206b 에서 응용으로 내렸다.
  * 흔한 잘못 읽기(`x-cond.ts` 의 `misreads` — 조건 하나를 빠뜨림 포함)의 답이 정답과 같은 문항은 만들지 않는다.
  * 같은 문항: X 를 Xᶜ 로 바꾼 것까지 같게 친 «원소마다의 뜻»과 묻는 것이 같은 것.
  */
@@ -24,6 +24,7 @@ import {
 } from "./alg";
 import { PRODUCT_RULE } from "./pre";
 import {
+  condText,
   answer,
   chainEq,
   clsKey,
@@ -169,7 +170,7 @@ function make(
         : [w.n, rosterTex(w.a), rosterTex(w.b)],
     answer: `$${v}$`,
     steps: [
-      `${chainEq(f.chain)}이므로 첫 조건은 $${endTex(f)}=${toX(f.rhs)}$이고, 이것은 $${relTex(f)}$와 같다. 그러므로 ${fixLine(w, f, rosterTex)}.`,
+      `${chainEq(f.chain)}이므로 첫 조건은 ${condText(f)}. 그러므로 ${fixLine(w, f, rosterTex)}.`,
       `$${toX(SECONDS[second]!.lhs)}=X$는 $X$에서 $${h.s}$의 원소를 빼도 $X$ 그대로라는 뜻이므로 $${relTex(h)}$이다. 그러므로 ${fixLine(w, h, rosterTex)}.`,
       last,
     ],
@@ -254,11 +255,12 @@ const drop = (
 export const countXTwoConditions = spec<Args>({
   key: "count-x-two-conditions",
   format: "단답형",
-  difficulty: "심화하",
+  // 재검토 HC20206b-24: 69~73(응용)과 판단이 같고 경우가 더 생기지 않아 응용으로 내렸다(조건을 더해 끌어올리지 않는다)
+  difficulty: "응용",
   title: "조건식 둘을 법칙으로 정리해 집합 X 의 원소의 합의 최댓값 구하기",
   ability: "reasoning",
   plan: "첫 조건을 법칙으로 정리해 반드시 넣는 원소나 넣지 못하는 원소를 정하고, 둘째 조건을 «X 와 서로소»로 읽어 넣지 못하는 원소를 정한다. 합이 가장 크려면 넣지 못하는 원소만 빼고 모두 넣는다.",
-  why: "조건 해석이 둘이고, 묻는 것이 두 조건의 방향을 모두 가른다 — 첫 조건은 법칙으로 정리해야 포함의 방향이 드러나고, 둘째 조건은 차집합이 그대로인 뜻을 «넣지 못하는 원소»로 읽어야 한다. 어느 조건이든 넣는 원소와 넣지 못하는 원소를 바꿔 읽거나 빠뜨리면 최댓값이 달라진다.",
+  why: "조건식 둘을 각각 정리해 넣는 원소와 넣지 못하는 원소를 가르는 것까지가 판단이고, 그 뒤는 넣지 못하는 원소만 빼고 더하면 된다. 어느 조건이든 넣는 원소와 넣지 못하는 원소를 바꿔 읽거나 빠뜨리면 최댓값이 달라진다.",
   concepts: [2, 4, 6, 8],
   pre: [PRODUCT_RULE],
   bundle: "X",
@@ -310,7 +312,12 @@ export const countXTwoCount = spec<Args>({
     branch:
       "첫 조건이 반드시 넣는 원소를 정한다 / 두 조건 모두 넣지 못하는 원소를 정한다",
     load: "부분집합은 2¹¹ 개를 넘지 않는다",
-    each: each([0]),
+    // 재검토 HC20206b-5: 70 · 72 는 109 · 112 와 U · A · B · 두 조건이 글자까지 같아 뺐다(남은 셋은 앞 판 그대로)
+    each: () => [
+      [0, 0, 0, 0, 0],
+      [0, 1, 0, 10, 0],
+      [0, 0, 0, 3, 0],
+    ],
     test,
     count: 6,
     twin: keyOf,

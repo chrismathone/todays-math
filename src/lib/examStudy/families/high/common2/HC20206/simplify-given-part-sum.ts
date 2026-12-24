@@ -239,7 +239,7 @@ export const simplifyGivenPartSum = spec<Args>({
       answer: `$${v}$`,
       steps: [
         ...chainSteps(c),
-        `따라서 집합 $${tex(c[0])}$는 $C$의 원소 가운데 $B\\cap C$의 것만 써서 $${tex(end)}$와 같다.`,
+        `따라서 $C$를 몰라도 $B\\cap C$만 알면 구할 수 있고, 집합 $${tex(c[0])}$는 $${tex(end)}$와 같다.`,
         `$A=${rosterTex(a)}$, $B=${rosterTex(b)}$, $B\\cap C=${rosterTex(y)}$이므로 $${tex(end)}=${rosterTex(els)}$이다.`,
         `구하는 합은 $${sumTex(els)}=${v}$이다.`,
       ],

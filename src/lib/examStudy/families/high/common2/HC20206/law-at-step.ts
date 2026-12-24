@@ -60,6 +60,8 @@ const PARTIAL = new Set([
   "(A\\cup B)-(A\\cap C)",
   "(A\\cap B^{C})\\cup A^{C}",
   "(A\\cup B)\\cap (A^{C}\\cup C)",
+  // 재검토 HC20206b(참고 1): A∩(Bᶜ∪Cᶜ) 에서 멈춘다
+  "(A-B)\\cup (A-C)",
 ]);
 
 type Args = [at: number];

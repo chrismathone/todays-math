@@ -90,6 +90,128 @@ export const BA_EXTRA: readonly (readonly [
 const LROWS = [...BA_ROWS.map((i) => ROWS[i]!), ...BA_EXTRA].filter(
   (r) => onlyRel(r[0][0], parse(r[1])) === "BA" && !slipKeeps(r),
 );
+/**
+ * 정리하면 «A∩B=∅» 이 되는 조건식(재검토 HC20206b-15). 관계 고르기의 서로소 조건식과 검토가 든 (A∪B)∩Bᶜ=A 는 정리하다
+ * 잘못 하나를 써도 서로소가 되어(`slipKeeps`) 쓰지 않는다. 차례는 `LROWS` 뒤에 붙어, 앞 판 문항의 조건식 번호는 그대로다.
+ */
+type Row = readonly [ReturnType<typeof chainOf>, string, string];
+const DROWS: readonly Row[] = (
+  [
+    [
+      chainOf(
+        "(A^{C}\\cup B^{C})^{C}",
+        "드모르간의 법칙과 여집합의 성질",
+        "A\\cap B",
+      ),
+      "\\varnothing",
+      "$A$와 $B$에 함께 드는 원소가 없다",
+    ],
+    [
+      chainOf("A^{C}\\cup B^{C}", "드모르간의 법칙", "(A\\cap B)^{C}"),
+      "U",
+      "양변의 여집합을 취하면 $A\\cap B=\\varnothing$이다",
+    ],
+  ] as Row[]
+).filter((r) => onlyRel(r[0][0], parse(r[1])) === "disj" && !slipKeeps(r));
+/** 조건식 차례 row 의 [사슬, 우변, 뜻] — 앞은 B⊂A, 뒤는 서로소 */
+const rowOf = (row: number) =>
+  row < LROWS.length ? LROWS[row] : DROWS[row - LROWS.length];
+const isDis = (row: number) => row >= LROWS.length;
+/** A∩B=∅ 이 되는 a 들 */
+const solveDis = (
+  n: number,
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+  k: number,
+) =>
+  span(1, n).filter((a) => {
+    const s = setsAt(n, p, d, r, e, a, k);
+    return s !== null && s.B.every((v) => !s.A.includes(v));
+  });
+/** 서로소 문항: U 의 원소 다섯이 A(셋) · B(둘)로 나뉘므로, p · r 를 뺀 셋이 a, a+d, ka−e 이다. a 가 될 수 있는 값 */
+const disCases = (n: number, p: number, d: number, r: number) => {
+  const rest = span(1, n).filter((v) => v !== p && v !== r);
+  return {
+    rest,
+    as: rest.filter((x) => rest.includes(x + d)),
+  };
+};
+/** 서로소 문항의 거름 — 맞으면 false */
+function disBad(
+  n: number,
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+  k: number,
+  q: number,
+): string | false {
+  if (n !== 5) return "U 가 다섯 원소가 아니다";
+  if (r === p) return "r 가 고정 원소";
+  const { as } = disCases(n, p, d, r);
+  if (as.length < 2) return "나누는 경우가 하나 이하";
+  // 버리는 경우의 ka−e 가 0 이나 음수이면 바로 지워진다 — 자연수인 것만
+  if (as.some((x) => k * x - e < 1)) return "한 경우의 ka−e 가 자연수가 아니다";
+  const sol = solveDis(n, p, d, r, e, k);
+  if (sol.length !== 1 || !as.includes(sol[0]!))
+    return "a 가 하나로 정해지지 않는다";
+  const v = valueOf(q, p, d, sol[0]!);
+  // «작은 집합 ⊂ 큰 집합»으로 B⊂A 라 읽은 풀이가 같은 답을 내면 조건식을 안 읽어도 풀린다
+  if (solve(n, p, d, r, e, k).some((a) => valueOf(q, p, d, a) === v))
+    return "B⊂A 로 읽어도 같은 답";
+  // 인쇄된 수 하나를 1 늘리거나 ka−e 를 ka+e 로 읽은 발문
+  const tampered: [number, number, number, number][] = [
+    [p + 1, d, r, e],
+    [p, d + 1, r, e],
+    [p, d, r + 1, e],
+    [p, d, r, e + 1],
+    [p, d, r, -e],
+  ];
+  for (const t of tampered) {
+    const got = solveDis(n, ...t, k);
+    if (got.length === 1 && valueOf(q, t[0], t[1], got[0]!) === v)
+      return "인쇄된 수 하나를 바꾸어도 같은 답";
+  }
+  return false;
+}
+/** 재검토 HC20206b 에서 그대로 둔 B⊂A 다섯(119 · 120 · 122 · 123 · 124) */
+const KEEP: Args[] = [
+  [0, 15, 14, 1, 4, 6, 3, 1],
+  [0, 15, 14, 1, 5, 9, 3, 1],
+  [1, 15, 14, 2, 5, 1, 3, 1],
+  [0, 15, 3, 2, 6, 9, 3, 1],
+  [2, 15, 14, 2, 8, 2, 2, 1],
+];
+/**
+ * 서로소 후보 — U 의 원소 다섯에서 a 를 두 경우로 나누고 버리는 경우의 ka−e 도 자연수인 것은 «남은 셋 · 남는 a · k» 로
+ * 넷뿐이다(p · r 를 맞바꾼 것은 같은 문항으로 친다). 넷을 두 조건식에 번갈아 싣고, 묻는 것도 번갈아 둔다.
+ */
+const DIS: readonly [
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+  k: number,
+  q: number,
+][] = [
+  [1, 1, 2, 1, 2, 1],
+  [2, 1, 1, 5, 2, 0],
+  [2, 1, 1, 4, 3, 1],
+  [5, 1, 1, 2, 3, 1],
+];
+const disCandidates = (): Args[] =>
+  DIS.map(([p, d, r, e, k, q], i) => [
+    LROWS.length + (i % DROWS.length),
+    5,
+    p,
+    d,
+    r,
+    e,
+    k,
+    q,
+  ]);
 export const setsAt = (
   n: number,
   p: number,
@@ -129,6 +251,45 @@ const hitOf = (p: number, d: number, e: number, a: number, k: number) => {
   return v === p ? "p" : v === a ? "a" : v === a + d ? "ad" : "none";
 };
 
+const sortedText = (xs: number[]) => [...xs].sort((u, v) => u - v).join(", ");
+/** 서로소 문항의 풀이 */
+function makeDis(
+  row: number,
+  n: number,
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+  k: number,
+  q: number,
+) {
+  const [c, rhs, mean] = rowOf(row)!;
+  const a = solveDis(n, p, d, r, e, k)[0]!;
+  const { rest, as } = disCases(n, p, d, r);
+  const caseText = (x: number) => {
+    const left = rest.filter((v) => v !== x && v !== x + d)[0]!;
+    const v = k * x - e;
+    return v === left
+      ? `$a=${x}$이면 $a+${d}=${x + d}$이고 $${k}a-${e}=${v}$이 남은 원소 $${left}$와 같다. 이때 $A=\\{${sortedText([p, x, x + d])}\\}$, $B=\\{${sortedText([r, v])}\\}$이고 $A\\cap B=\\varnothing$이다.`
+      : `$a=${x}$이면 $a+${d}=${x + d}$이고 $${k}a-${e}=${v}$인데 남은 원소는 $${left}$이므로 맞지 않는다.`;
+  };
+  return {
+    branch: "서로소라 원소가 나뉨",
+    form: (k - 2) * 2 + q,
+    slots: [n, p, d, r, e, tex(c[0]), rhs],
+    answer: `$${valueOf(q, p, d, a)}$`,
+    steps: [
+      ...chainSteps(c),
+      `그러므로 조건은 $${tex(chainEnd(c))}=${rhs}$이다. ${mean}.${mean.includes("=\\varnothing") || rhs === "\\varnothing" ? "" : " 곧 $A\\cap B=\\varnothing$이다."}`,
+      `$A$의 원소 셋과 $B$의 원소 둘은 모두 다르고 $U$의 원소는 다섯이므로, $U$의 원소는 $A$와 $B$ 가운데 꼭 한쪽에 든다. $${p}\\in A$, $${r}\\in B$이므로 $a$, $a+${d}$, $${k}a-${e}$는 남은 $${rest.join(", ")}$이다. $a$와 $a+${d}$가 모두 이 가운데 있으려면 $a=${as.join("$ 또는 $a=")}$이다.`,
+      ...as.map(caseText),
+      q
+        ? `따라서 $a=${a}$이고 $A=\\{${sortedText([p, a, a + d])}\\}$이므로 모든 원소의 합은 $${[p, a, a + d].sort((u, v) => u - v).join("+")}=${valueOf(q, p, d, a)}$이다.`
+        : `따라서 $a=${a}$이다.`,
+    ],
+  };
+}
+
 export const hiddenRelationLetter = spec<Args>({
   key: "hidden-relation-letter",
   format: "단답형",
@@ -156,41 +317,14 @@ export const hiddenRelationLetter = spec<Args>({
     domain:
       "정리하면 B⊂A 가 되는 조건식 × U 는 15 이하의 자연수 × p 는 1 ~ 14, d 는 1 ~ 4, r 는 2 ~ 14, e 는 1 ~ 9(B 의 둘째 원소는 2a−e · 3a−e)",
     when: "r ≠ p 이고, r=a · r=a+d 의 두 경우 모두 집합이 바르게 서며, 꼭 하나만 B⊂A 를 만족시킨다. 인쇄된 수 p · d · r · e 를 하나씩 1 늘리면 답이 달라지거나 a 가 하나로 정해지지 않는다. 조건식을 정리하다 잘못 하나를 써도 같은 관계가 되는 조건식은 쓰지 않는다.",
-    branch: "r=a 인 경우가 남음 / r=a+d 인 경우가 남음",
+    branch: "r=a 인 경우가 남음 / r=a+d 인 경우가 남음 / 서로소라 원소가 나뉨",
     load: "a 는 15 이하",
-    each: () => {
-      // 남는 경우(r=a · r=a+d) · ka−e 가 같아지는 원소 · k 마다 갈래를 나눠 번갈아 늘어놓는다 — 한 갈래가 앞을 다 차지하지 않게
-      const groups = new Map<string, Args[]>();
-      let s = 0;
-      for (const p of span(1, 14))
-        for (const d of [1, 2, 3, 4])
-          for (const r of span(2, 14))
-            for (const e of span(1, 9))
-              for (const k of [2, 3])
-                for (const q of [0, 1]) {
-                  const row = (s * 7 + k + q) % LROWS.length;
-                  s += 1;
-                  const sol = solve(15, p, d, r, e, k);
-                  const g =
-                    sol.length === 1
-                      ? `${k}:${q}:${sol[0] === r}:${hitOf(p, d, e, sol[0]!, k)}`
-                      : "x";
-                  groups.set(g, [
-                    ...(groups.get(g) ?? []),
-                    [row, 15, p, d, r, e, k, q],
-                  ]);
-                }
-      const lists = [...groups.values()].map((l) =>
-        // 고정 원소 p 가 앞쪽 수에 몰리지 않게 p 를 섞은 차례로
-        [...l].sort((x, y) => ((x[2] * 5) % 14) - ((y[2] * 5) % 14)),
-      );
-      const out: Args[] = [];
-      for (let i = 0; lists.some((l) => i < l.length); i += 1)
-        for (const l of lists) if (i < l.length) out.push(l[i]!);
-      return out;
-    },
+    // 재검토 HC20206b-2 · 3 · 15: 앞 판의 열 가운데 평행이동으로 같은 것과 121 을 빼고 B⊂A 다섯을 두었다. 남은 다섯은
+    // 정리하면 서로소가 되는 조건식으로 — «작은 것 ⊂ 큰 것»으로 읽어서는 풀리지 않는다.
+    each: () => [...KEEP, ...disCandidates()],
     test: (row, n, p, d, r, e, k, q) => {
-      if (!LROWS[row]) return "조건식이 없다";
+      if (!rowOf(row)) return "조건식이 없다";
+      if (isDis(row)) return disBad(n, p, d, r, e, k, q);
       if (r === p) return "r 가 고정 원소";
       if ([r, r - d].some((a) => !setsAt(n, p, d, r, e, a, k)))
         return "한 경우의 집합이 서지 않는다";
@@ -218,22 +352,37 @@ export const hiddenRelationLetter = spec<Args>({
     },
     count: 10,
     twin: (row, n, p, d, r, e, k) => {
+      if (isDis(row)) {
+        const a = solveDis(n, p, d, r, e, k)[0]!;
+        return `hrl-d:${disCases(n, p, d, r).rest.join()}:${a}:${k}`;
+      }
       const a = solve(n, p, d, r, e, k)[0]!;
       return `hrl:${shapeKey(LROWS[row]![0][0])}=${LROWS[row]![1]}:${a === r ? "a" : "ad"}:${hitOf(p, d, e, a, k)}:${k}`;
     },
     same: (row, n, p, d, r, e, k) => {
+      if (isDis(row)) {
+        const a = solveDis(n, p, d, r, e, k)[0]!;
+        return [`hrl-d:${disCases(n, p, d, r).rest.join()}:${a}:${k}`];
+      }
       const a = solve(n, p, d, r, e, k)[0]!;
       return [
         `hrl:${shapeKey(LROWS[row]![0][0])}=${LROWS[row]![1]}:${d}:${a === r ? "a" : "ad"}:${hitOf(p, d, e, a, k)}:${p}:${k}`,
       ];
     },
     // 묶음 R 의 바탕(정리한 조건을 B⊂A 로)만 하고 버려야 할 경우의 값을 답한 풀이
-    drop: (_row, n, p, d, r, e, k, q) => {
+    drop: (row, n, p, d, r, e, k, q) => {
+      if (isDis(row)) {
+        // 바탕(정리한 조건을 서로소로)만 하고 a 의 다른 경우를 답한 풀이
+        const a = solveDis(n, p, d, r, e, k)[0]!;
+        const other = disCases(n, p, d, r).as.find((x) => x !== a)!;
+        return valueOf(q, p, d, other);
+      }
       const a = solve(n, p, d, r, e, k)[0]!;
       return valueOf(q, p, d, a === r ? r - d : r);
     },
   },
   make(row, n, p, d, r, e, k, q) {
+    if (isDis(row)) return makeDis(row, n, p, d, r, e, k, q);
     const [c, rhs, mean] = LROWS[row]!;
     const a = solve(n, p, d, r, e, k)[0]!;
     const caseText = (x: number) => {

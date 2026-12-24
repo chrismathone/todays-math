@@ -23,6 +23,7 @@ import {
 } from "./alg";
 import { PRODUCT_RULE } from "./pre";
 import {
+  condText,
   answer,
   chainEq,
   clsKey,
@@ -57,6 +58,9 @@ const SETS: readonly (readonly [
   [9, [1, 2, 3], [2, 3, 5, 8]],
   [10, [2, 3, 5, 7], [1, 2, 3, 4, 6]],
   [7, [1, 2, 4], [2, 3, 4]],
+  // 재검토 HC20206b-4: 60 · 68 을 바꾼 집합
+  [9, [1, 3, 6, 8], [2, 3, 5, 8]],
+  [10, [1, 4, 5, 9], [4, 6, 7, 9]],
 ];
 const world = (at: number): World => {
   const [n, a, b] = SETS[at]!;
@@ -101,21 +105,21 @@ export const countXAbsorb = spec<Args>({
     when: "거듭제곱의 지수는 3 · 5 · 6 · 7. 답은 0 이 아니다. 흔한 잘못 읽기의 답이 정답과 다르다.",
     branch: "X 의 개수를 묻는다 / 원소의 합이나 정해진 원소를 묻는다",
     load: "부분집합은 2¹⁰ 개 이하",
-    each: () => {
-      const out: Args[] = [];
-      const all = FIRSTS.length * SETS.length;
-      for (let i = 0; i < all; i += 1) {
-        const form = i % FIRSTS.length;
-        const at = (i + Math.floor(i / FIRSTS.length)) % SETS.length;
-        for (let ask = 0; ask < 4; ask += 1) {
-          if (ask === 1)
-            for (let k = 1; k <= SETS[at]![0]; k += 1)
-              out.push([form, ask, at, k]);
-          else out.push([form, ask, at, 0]);
-        }
-      }
-      return out;
-    },
+    // 재검토 HC20206b-4: 60(3∈X) · 68(2∈X) 은 그 원소가 A∩B 에 들어 빼도 답이 같았다. 67 은 두고 둘을 «합의 최솟값»으로
+    // 바꾸었다 — 60 은 U 9 이하 · A={1, 3, 6, 8} · B={2, 3, 5, 8}(같은 조건식), 68 은 U 10 이하 · A={1, 4, 5, 9} · B={4, 6, 7, 9}
+    // 와 (A−X)∩(B−X)=∅. 나머지 여덟은 앞 판 그대로다.
+    each: () => [
+      [4, 0, 4, 0],
+      [0, 3, 7, 0],
+      [9, 0, 2, 0],
+      [1, 2, 1, 0],
+      [2, 0, 6, 0],
+      [3, 3, 3, 0],
+      [6, 0, 3, 0],
+      [5, 3, 5, 0],
+      [0, 0, 0, 0],
+      [4, 3, 8, 0],
+    ],
     test: (form, ask, at, k) => {
       const w = world(at);
       const f = FIRSTS[form]!;
@@ -134,7 +138,8 @@ export const countXAbsorb = spec<Args>({
       if (ask === 3 && !els(c, 1).length) return "반드시 넣는 원소가 없다";
       if (ask === 2 && !els(c, -1).length)
         return "넣지 못하는 원소가 없다(최댓값이 U 의 모든 원소의 합)";
-      if (ask >= 2 && (free < 2 || free > 7))
+      // 최솟값은 정해지지 않은 원소에 닿지 않아 여덟까지 둔다(68)
+      if (ask >= 2 && (free < 2 || free > (ask === 3 ? 8 : 7)))
         return "정해지지 않은 원소의 수가 범위 밖";
       return sameWrong(w, [f], q);
     },
@@ -179,7 +184,7 @@ export const countXAbsorb = spec<Args>({
       answer: `$${v}$`,
       steps: [
         `${chainEq(f.chain)}이다.`,
-        `그러므로 조건은 $${endTex(f)}=${toX(f.rhs)}$이고, 이것은 $${relTex(f)}$와 같다.`,
+        `그러므로 조건은 ${condText(f)}.`,
         `${fixLine(w, f, rosterTex)}.`,
         last,
       ],

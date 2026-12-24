@@ -328,9 +328,14 @@ export function sameWrong(
 export function chainProse(c: Chain): string {
   const xs = chainLines(c).map((e) => toX(tex(e)));
   const ls = chainLabels(c);
+  const head = idemHead(c);
   return (
-    ls.map((l, i) => `${l}에 의하여 $${xs[i]}=${xs[i + 1]}$`).join("이고, ") +
-    "이다."
+    ls
+      .map(
+        (l, i) =>
+          `${l === KA ? head : ""}${l}에 의하여 $${xs[i]}=${xs[i + 1]}$`,
+      )
+      .join("이고, ") + "이다."
   );
 }
 /** 사슬에 쓴 법칙을 모두 — 해설 머리의 «쓰는 법칙» */
@@ -344,13 +349,35 @@ export function relTex(f: Form): string {
   if (f.rel === "in") return `X\\subset ${f.s}`;
   return `X\\cap ${binTop(f.s) ? `(${f.s})` : f.s}=\\varnothing`;
 }
+/**
+ * 교환 · 결합법칙으로 같은 집합 둘을 하나로 묶는 줄(재검토 HC20206b-9)에는 X∩X=X(또는 Xᶜ∩Xᶜ=Xᶜ)도 쓴다 — 그 글을 앞에 둔다.
+ * 묶는 줄이 없으면 빈 글.
+ */
+function idemHead(c: Chain): string {
+  const ls = chainLabels(c);
+  const at = ls.indexOf(KA);
+  if (at < 0) return "";
+  const line = tex(chainLines(c)[at]!);
+  const twice = (line.match(/C\^\{C\}/g) ?? []).length >= 2;
+  return twice ? "$X^{C}\\cap X^{C}=X^{C}$이고 " : "$X\\cap X=X$이고 ";
+}
 /** 정리하는 사슬을 «법칙들에 의하여 $L=M=…$» 로(마침표 없이) — 줄마다 적은 법칙을 모두 적는다 */
 export const chainEq = (c: Chain): string =>
-  `${chainLaws(c)}에 의하여 $${chainLines(c)
+  `${idemHead(c)}${chainLaws(c)}에 의하여 $${chainLines(c)
     .map((e) => toX(tex(e)))
     .join("=")}$`;
 /** 정리한 끝 식(X 로) */
 export const endTex = (f: Form) => toX(tex(chainLines(f.chain).at(-1)!));
+/**
+ * «조건은 $끝 식=우변$이고, 이것은 $관계$와 같다» — 끝 식이 곧 관계의 글이면 되풀이하지 않고 «…이다» 로 끝낸다
+ * (재검토 HC20206b-11). 마침표 없이 돌려준다.
+ */
+export function condText(f: Form): string {
+  const eq = `${endTex(f)}=${toX(f.rhs)}`;
+  return eq === relTex(f)
+    ? `$${eq}$이다`
+    : `$${eq}$이고, 이것은 $${relTex(f)}$와 같다`;
+}
 /** 우변 뒤의 조사(를/을) */
 export const objJosa = (rhs: string) => (rhs === "\\varnothing" ? "을" : "를");
 /** 관계에 드는 집합의 원소들 */

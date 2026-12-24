@@ -139,10 +139,13 @@ export const pairsLawSize = spec<Args>({
               for (let mode = 0; mode < 4; mode += 1)
                 out.push([row, n, j, k, mode]);
       // 차례가 한쪽으로 쏠리지 않게 섞는다(결정적)
+      // 재검토 HC20206b-14: 161(n=6, B 의 원소 3, A 의 원소 1 이상)은 «드모르간을 한쪽에만» 읽어도 답이 같았다(U 의 절반이
+      // B). 같은 자리에서 U 만 7 이하의 자연수로 바꾼다(정답 245, 그 실수의 답 525).
       return out
         .map((a, i) => [a, (i * 7919) % out.length] as const)
         .sort((x, y) => x[1] - y[1])
-        .map((x) => x[0]);
+        .map((x) => x[0])
+        .map((a): Args => (a.join() === "3,6,3,1,3" ? [3, 7, 3, 1, 3] : a));
     },
     test: (row, n, j, k, mode) => {
       const rel = relOf(row);
@@ -189,8 +192,8 @@ export const pairsLawSize = spec<Args>({
         : `$${small}\\subset ${big}$이므로 $${small}$의 원소의 개수는 $${j}$ 이하이다. 그러므로 $${small}$의 원소의 개수는 $${xs.join(", ")}$ 가운데 하나이다.`;
     const how =
       mode < 2
-        ? `$${big}$의 원소가 $b$개이면 $${big}$를 고르는 $${C(n, "b")}$가지마다 $${small}$는 $${big}$의 원소 $b$개에서 $${j}$개를 고르는 $${C("b", j)}$가지이다.`
-        : `$${big}$를 고르는 $${C(n, j)}=${comb(n, j)}$가지마다 $${small}$는 $${big}$의 원소 $${j}$개에서 고르므로, 원소가 $a$개인 $${small}$는 $${C(j, "a")}$가지이다.`;
+        ? `$${big}$의 원소가 $k$개이면 $${big}$를 고르는 $${C(n, "k")}$가지마다 $${small}$는 $${big}$의 원소 $k$개에서 $${j}$개를 고르는 $${C("k", j)}$가지이다.`
+        : `$${big}$를 고르는 $${C(n, j)}=${comb(n, j)}$가지마다 $${small}$는 $${big}$의 원소 $${j}$개에서 고르므로, 원소가 $k$개인 $${small}$는 $${C(j, "k")}$가지이다.`;
     const sumTex = terms
       .map(([b, a]) => `${C(n, b)}\\times ${C(b, a)}`)
       .join("+");
@@ -215,7 +218,7 @@ export const pairsLawSize = spec<Args>({
   check([n, l, r, j, k], form) {
     const [N, J, K] = [int(n!), int(j!), int(k!)];
     need(
-      N >= 2 && N <= 6 && J >= 0 && J <= N && K >= 0 && K <= N,
+      N >= 2 && N <= 7 && J >= 0 && J <= N && K >= 0 && K <= N,
       "수가 범위 밖입니다.",
     );
     need(form >= 0 && form < 4);

@@ -411,6 +411,10 @@ function witness(l: Ex, r: Ex): string {
   }
   throw Error("양변이 같은 집합입니다.");
 }
+/** 성립하는 등식을 버린 까닭을 첫 식의 잘못으로 적는 것(등식 차례 → 글) */
+const FIRST_SLIP = new Map<number, string>([
+  [2, "연산을 바꾸지 않고 $A^{C}\\cap B^{C}$을 $(A\\cap B)^{C}$으로 바꾸었다."],
+]);
 /** 등식 하나의 글과, 그 등식을 반대로 판단한 까닭 */
 function statement(at: number, truthy: boolean, label: string) {
   const c: Chain = IDS[at]!;
@@ -424,9 +428,11 @@ function statement(at: number, truthy: boolean, label: string) {
       .flatMap((x) => faults(x))
       .find((g) => mask(g.to, 3) !== mask(r, 3) && !onRight.has(mask(g.to, 3)));
     if (!f) return null;
+    // 재검토 HC20206b-10: 이 좌변에는 처음부터 (A∪B)ᶜ 이 없어, 사슬 가운데 줄의 잘못보다 첫 식의 잘못을 적는다
+    const why = FIRST_SLIP.get(at) ?? f.why;
     return {
       text: `$${tex(l)}=${tex(r)}$`,
-      flip: `${label}의 좌변을 정리하면서 ${f.why} 그래서 좌변이 우변과 다르다고 보아 성립하지 않는다고 판단했다.`,
+      flip: `${label}의 좌변을 정리하면서 ${why} 그래서 좌변이 우변과 다르다고 보아 성립하지 않는다고 판단했다.`,
     };
   }
   const fs = falsesOf(c);
@@ -475,29 +481,15 @@ export const identityStatements = spec<Args>({
     when: "성립하는 등식이 하나 이상이고 묶음이 보기 틀 안에 있다. 세 등식의 좌변은 서로 다르고, 등식 하나는 이 유형 안에서 한 번만 쓴다.",
     branch: "성립하는 것이 하나 / 둘 이상",
     load: "등식마다 정리는 여덟 줄 이하",
-    each: () => {
-      // 등식 하나를 한 번만 쓰므로, 서로 겹치지 않는 세 짝이 앞쪽에 고루 나오게 모든 세 짝을 결정적으로 섞는다
-      const out: Args[] = [];
-      const n = IDS.length;
-      let s = 0;
-      for (let i = 0; i < n; i += 1)
-        for (let j = 0; j < n; j += 1)
-          for (let k = 0; k < n; k += 1) {
-            if (i === j || j === k || i === k) continue;
-            s += 1;
-            const tpl = s % 3;
-            out.push([i, j, k, TEMPLATES[tpl]![(s >> 1) % 5]!, tpl]);
-          }
-      const mixed = out
-        .map((a, x) => [a, (x * 7919) % out.length] as const)
-        .sort((x, y) => x[1] - y[1])
-        .map((x) => x[0])
-        .slice(0, 3000);
-      // fix206a 9: «ㄱ, ㄴ, ㄷ»(⑤)가 정답인 문항이 뽑히게, 모두 성립하는 짝 하나를 맨 앞에 둔다 — 고르는 단계는 정답
-      // 번호를 차시 전체에서 덜 쓰인 것부터 고르므로, 섞인 차례로는 ⑤ 후보가 뒤의 겹침 열쇠에 걸려 다 떨어졌다.
-      const all = mixed.filter((a) => a[3] === 0b111).slice(0, FIRST_ALL);
-      return [...all, ...mixed.filter((a) => !all.includes(a))];
-    },
+    // 재검토 HC20206b-8: 107 의 ㄴ(((A∩B)−C)ᶜ)은 108 ㄷ 과, ㄷ((Aᶜ∪B)ᶜ∪(A∩C))은 106 ㄱ 과 같은 등식을 견주었다. 두 자리를
+    // 104 ~ 108 에 없는 등식((A−(B∪C))ᶜ · (A∪C)−(B−C) — A−(Bᶜ∩C) 는 106 의 A−(B−C) 와, (A∩Bᶜ)∪(A∩Cᶜ) 는 1 의 (A−B)∪(A−C) 와 꼴이 같아 걸렸다)으로 바꾸고 참 · 거짓의 묶음과 보기 틀은 그대로 둔다. 나머지 넷은 앞 판 그대로다.
+    each: () => [
+      [26, 18, 25, 3, 2],
+      [8, 28, 30, 2, 0],
+      [1, 11, 27, 7, 2],
+      [2, 22, 17, 5, 1],
+      [24, 32, 31, 2, 2],
+    ],
     test: (i, j, k, truth, tpl) => {
       if (new Set([i, j, k]).size < 3) return "좌변이 겹친다";
       if (!TEMPLATES[tpl]!.includes(truth)) return "묶음이 틀 밖";

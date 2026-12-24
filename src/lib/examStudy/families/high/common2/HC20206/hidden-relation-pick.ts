@@ -304,8 +304,28 @@ const FIXES2: readonly number[] = [
   0b1100, // B=∅
   0b0011, // B=U
 ];
+/**
+ * 이 유형이 고르는 조건식 — `ROWS` 뒤에 이 유형만 쓰는 것을 붙인다(다른 유형은 `ROWS` 의 차례로 고르므로 그 표는 그대로).
+ * 재검토 HC20206b-7: 50((Aᶜ∩Bᶜ)ᶜ=U)의 자리에 A∪(Aᶜ∩B)=U 를 둔다.
+ */
+const PROWS: readonly (readonly [Chain, string, string])[] = [
+  ...ROWS,
+  [
+    chainOf(
+      "A\\cup (A^{C}\\cap B)",
+      "분배법칙",
+      "(A\\cup A^{C})\\cap (A\\cup B)",
+      "여집합의 성질",
+      "U\\cap (A\\cup B)",
+      "전체집합과 공집합의 성질",
+      "A\\cup B",
+    ),
+    "U",
+    "$A\\cup B=U$이면 $A$에 들지 않는 원소는 모두 $B$에 든다",
+  ],
+];
 function wrongsOf(at: number): { rel: WRel; why: string }[] {
-  const [c, rhs] = ROWS[at]!;
+  const [c, rhs] = PROWS[at]!;
   const [l, r] = [c[0], parse(rhs)];
   const ans = onlyRel(l, r)!;
   const out: { rel: WRel; why: string }[] = [];
@@ -382,7 +402,7 @@ function wrongsOf(at: number): { rel: WRel; why: string }[] {
  * 고른다(fix206a 5). 그런 넷이 없으면 null.
  */
 function fourOf(at: number) {
-  const [c, rhs] = ROWS[at]!;
+  const [c, rhs] = PROWS[at]!;
   const allowed = [...Array(16).keys()].filter((p) =>
     okIn(p, c[0], parse(rhs), false),
   );
@@ -407,7 +427,7 @@ const textOf = (rel: WRel, at: number, k: number) => {
   return `$${ts[(at + k) % ts.length]!}$`;
 };
 const keyOf = (at: number) => {
-  const [c, rhs] = ROWS[at]!;
+  const [c, rhs] = PROWS[at]!;
   return `${shapeKey(c[0])}=${rhs}`;
 };
 
@@ -430,9 +450,11 @@ export const hiddenRelationPick = spec<Args>({
     when: "조건이 성립하는 모든 경우에 늘 맞는 관계가 꼭 하나이고, 오답 넷이 잘못 하나나 포함의 방향으로 나오며 서로 다르다. 오답은 두 집합 사이의 관계이고, 집합 하나를 ∅ 이나 U 로 놓아도 보기가 둘 이상 남는다.",
     branch: "포함관계가 드러남 / 서로소이거나 합집합이 전체집합",
     load: "정리는 여섯 줄 이하",
-    each: () => ROWS.map((_, i): Args => [i]),
+    // 재검토 HC20206b-7: 48(B−(A∩B)=B)은 44 와, 50((Aᶜ∩Bᶜ)ᶜ=U)은 46 과 이름 · 연산을 맞바꾸면 같다. 두 자리에
+    // A−(A−B)=∅ 과 A∪(Aᶜ∩B)=U 를 둔다 — 같은 자리라 다른 여덟 문항의 차례와 정답 번호가 그대로다.
+    each: () => [0, 1, 2, 3, 13, 5, 6, 7, 8, 12, 10, 11].map((i): Args => [i]),
     test: (at) => {
-      const [c, rhs] = ROWS[at]!;
+      const [c, rhs] = PROWS[at]!;
       if (!onlyRel(c[0], parse(rhs))) return "관계가 하나로 정해지지 않는다";
       if (tex(chainEnd(c)) === rhs) return "정리하면 늘 성립";
       if (wrongsOf(at).length < 4) return "오답이 넷이 안 된다";
@@ -444,7 +466,7 @@ export const hiddenRelationPick = spec<Args>({
     // 묶음 R 의 바탕(정리한 조건을 관계로 읽기)을 빼고 포함의 방향 · 잘못 하나로 고른 답
     drop: (at) => textOf(fourOf(at)![0]!.rel, at, 1),
     audit: (at) => {
-      const [c, rhs] = ROWS[at]!;
+      const [c, rhs] = PROWS[at]!;
       const l = c[0];
       const r = parse(rhs);
       const allowed = [...Array(16).keys()].filter((p) => okIn(p, l, r, false));
@@ -457,7 +479,7 @@ export const hiddenRelationPick = spec<Args>({
     },
   },
   make(at) {
-    const [c, rhs, mean] = ROWS[at]!;
+    const [c, rhs, mean] = PROWS[at]!;
     const l = c[0];
     const ans = onlyRel(l, parse(rhs))!;
     const wrong: Wrong[] = fourOf(at)!.map((w) => [
@@ -474,7 +496,10 @@ export const hiddenRelationPick = spec<Args>({
       answer,
       steps: [
         ...chainSteps(c),
-        `그러므로 조건은 $${tex(chainEnd(c))}=${rhs}$이다. ${mean}.`,
+        // 뜻이 조건 문장 그대로이면 되풀이하지 않는다(재검토 HC20206b-11)
+        mean === `$${tex(chainEnd(c))}=${rhs}$이다`
+          ? `그러므로 조건은 $${tex(chainEnd(c))}=${rhs}$이다.`
+          : `그러므로 조건은 $${tex(chainEnd(c))}=${rhs}$이다. ${mean}.`,
         `따라서 항상 옳은 것은 ${answer}이다.`,
       ],
       wrong,

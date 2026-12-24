@@ -15,6 +15,7 @@ import { spec } from "../../spec";
 import { holds, parse, readRoster, rosterTex, span, tex } from "./alg";
 import { COMBINATION } from "./pre";
 import {
+  condText,
   answer,
   chainEq,
   clsKey,
@@ -184,7 +185,7 @@ export const countXSize = spec<Args>({
       slots: [w.n, rosterTex(w.a), rosterTex(w.b), m],
       answer: `$${v}$`,
       steps: [
-        `${chainEq(f.chain)}이므로 첫 조건은 $${endTex(f)}=${toX(f.rhs)}$이고, 이것은 $${relTex(f)}$와 같다. 그러므로 $${f.s}=${rosterTex(sEls(w, f))}$의 원소 $${k}$개는 $X$에 반드시 넣는다.`,
+        `${chainEq(f.chain)}이므로 첫 조건은 ${condText(f)}. 그러므로 $${f.s}=${rosterTex(sEls(w, f))}$의 원소 $${k}$개는 $X$에 반드시 넣는다.`,
         `$${toX(SECONDS[second]!.lhs)}=X$는 $${relTex(h)}$이라는 뜻이므로 $${h.s}=${rosterTex(ban)}$의 원소는 $X$에 넣지 못한다.`,
         `나머지 원소는 $${w.n}-${k}-${w.n - k - free}=${free}$개이다.`,
         `$X$의 원소는 $${m}$개이고 그 가운데 $${k}$개는 정해져 있으므로, 나머지 원소 $${free}$개에서 $${r}$개를 더 고른다.`,

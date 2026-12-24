@@ -53,6 +53,46 @@ const hitOf = (p: number, d: number, e: number, a: number) => {
 const sorted = (xs: readonly number[]) =>
   [...xs].sort((u, v) => u - v).join(", ");
 
+/** 재검토 HC20206b 까지의 다섯(156 ~ 160) — 뒤에 붙는 후보 없이 이것만 둔다 */
+const KEEP: Args[] = [
+  [7, 15, 1, 3, 7, 15],
+  [10, 15, 1, 4, 7, 8],
+  [1, 15, 2, 2, 6, 14],
+  [10, 15, 1, 2, 5, 8],
+  [7, 15, 1, 2, 6, 15],
+];
+
+function bad(
+  row: number,
+  n: number,
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+): string | false {
+  if (!BA_ROWS.includes(row)) return "조건식이 B⊂A 가 아니다";
+  if (r === p) return "r 가 고정 원소";
+  if ([r, r - d].some((a) => !setsAt(n, p, d, r, e, a)))
+    return "한 경우의 집합이 서지 않는다";
+  const sol = solve(n, p, d, r, e);
+  if (sol.length !== 1 || ![r, r - d].includes(sol[0]!))
+    return "a 가 하나로 정해지지 않는다";
+  const base = [p, d, r, e];
+  const same = base.some((_, i) =>
+    [-1, 1].some((s) => {
+      const t = base.map((v, j) => (j === i ? v + s : v)) as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      const got = solve(n, ...t);
+      return got.length === 1 && got[0] === sol[0];
+    }),
+  );
+  return same && "인쇄된 수 하나를 바꾸어도 같은 답";
+}
+
 export const letterByLawExplain = spec<Args>({
   key: "letter-by-law-explain",
   format: "서술형",
@@ -78,41 +118,10 @@ export const letterByLawExplain = spec<Args>({
     when: "r ≠ p 이고, a=r · a+d=r 의 두 경우 모두 집합이 바르게 서며, 꼭 하나만 B⊂A 를 만족시킨다. 인쇄된 수 p · d · r · e 를 하나씩 1 바꾸면 답이 달라지거나 a 가 하나로 정해지지 않는다.",
     branch: "a=r 인 경우가 남음 / a+d=r 인 경우가 남음",
     load: "a 는 15 이하",
-    each: () => {
-      const out: Args[] = [];
-      let s = 0;
-      for (const p of span(1, 14))
-        for (const d of [1, 2, 3, 4])
-          for (const r of span(2, 14))
-            for (const e of span(1, 20)) {
-              out.push([BA_ROWS[s % BA_ROWS.length]!, 15, p, d, r, e]);
-              s += 1;
-            }
-      return out;
-    },
-    test: (row, n, p, d, r, e) => {
-      if (!BA_ROWS.includes(row)) return "조건식이 B⊂A 가 아니다";
-      if (r === p) return "r 가 고정 원소";
-      if ([r, r - d].some((a) => !setsAt(n, p, d, r, e, a)))
-        return "한 경우의 집합이 서지 않는다";
-      const sol = solve(n, p, d, r, e);
-      if (sol.length !== 1 || ![r, r - d].includes(sol[0]!))
-        return "a 가 하나로 정해지지 않는다";
-      const base = [p, d, r, e];
-      const same = base.some((_, i) =>
-        [-1, 1].some((s) => {
-          const t = base.map((v, j) => (j === i ? v + s : v)) as [
-            number,
-            number,
-            number,
-            number,
-          ];
-          const got = solve(n, ...t);
-          return got.length === 1 && got[0] === sol[0];
-        }),
-      );
-      return same && "인쇄된 수 하나를 바꾸어도 같은 답";
-    },
+    // 재검토 HC20206b-10 은 «첫째 경우(a=r)가 남는 둘» 을 바랐으나 이 꼴에서는 지을 수 없다 — a=r 이면 A={p, r, r+d} 에서
+    // r²−e 가 p 와 같으면 d 가, r+d 와 같으면 p 가 답에 쓰이지 않는다(인쇄된 수를 1 바꾸어도 같은 답). 그래서 다섯을 그대로 둔다.
+    each: () => [...KEEP],
+    test: (...x) => bad(...x),
     count: 10,
     twin: (row, n, p, d, r, e) => {
       const a = solve(n, p, d, r, e)[0] ?? 0;
@@ -152,14 +161,14 @@ export const letterByLawExplain = spec<Args>({
       steps: [
         ...chainSteps(c),
         [
-          `그러므로 조건은 $${tex(chainEnd(c))}=${rhs}$이다. ${mean}. 곧 $B\\subset A$이므로, $B$의 원소 $${r}$와 $a^{2}-${e}$는 모두 $A$의 원소이어야 한다.`,
+          `조건식을 연산 법칙으로 정리하면 $${tex(chainEnd(c))}=${rhs}$이다. ${mean}. 곧 $B\\subset A$이므로, $B$의 원소 $${r}$와 $a^{2}-${e}$는 모두 $A$의 원소이어야 한다.`,
           "조건식을 정리해 포함관계를 얻었으나, 포함의 방향을 밝히지 않았거나 $B$의 원소가 $A$에 들어야 한다는 것을 쓰지 않았다.",
           "$U$의 원소가 $A$, $B$에 드는 네 경우마다 조건식의 양변을 견주어 $B-A=\\varnothing$을 얻어도 된다.",
           "포함의 방향을 거꾸로 읽어 $A\\subset B$로 보았다(원소가 셋인 $A$가 원소가 둘인 $B$에 들 수 없어 답을 내지 못한다).",
           undefined,
           {
             points: 2,
-            evidence: `조건을 정리한 $${tex(chainEnd(c))}=${rhs}$에서 $B\\subset A$를 얻고, 그 까닭으로 $${r}\\in A$를 쓴다.`,
+            evidence: `조건식을 연산 법칙으로 정리한 $${tex(chainEnd(c))}=${rhs}$와 거기서 얻은 $B\\subset A$, $${r}\\in A$`,
           },
         ],
         [
@@ -170,7 +179,7 @@ export const letterByLawExplain = spec<Args>({
           undefined,
           {
             points: 2,
-            evidence: `$${r}\\ne ${p}$라는 까닭과 함께 $a=${r}$, $a=${r - d}$의 두 경우를 쓴다.`,
+            evidence: `$${r}\\ne ${p}$이라는 까닭과 함께 $a=${r}$, $a=${r - d}$의 두 경우를 쓴다.`,
           },
         ],
         [
