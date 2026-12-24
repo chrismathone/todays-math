@@ -226,6 +226,20 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개 · 마지
 
 시험(PGlite · 14묶음 · 143문항 전부): **새로** `src/__tests__/api/highItemsSwapInterruptPglite.test.ts` 6개 — 원장을 거래 안에서 적은 뒤 던져 «원장을 적은 뒤 커밋 전에 끊김 · 시간 초과» 를 만든다. (1) 바꾸기가 넷째 묶음에서 끊김 → 다시 돌려 143 (2) «다»: 사람이 새 행 하나를 반려한 뒤 빈 폴더로 바꾸기 → 멈춤 · 아무것도 안 적음 · 어느 원장으로 보든 그 문항이 `dead` (3) «라» · «마»: 되돌리기가 원장을 적은 뒤 끊김 → DB 그대로 → 같은 명령으로 143 · 143 · 0(`--keep-out` 없이) (4) 다시 대기가 끊김 → 다시 돌려 143 (5) «사»: A 로 되돌림 → A 로 다시 대기 → 다른 폴더 C 로 바꿈 → A 로 되돌리기 143 · 143 · 0 (6) 끝남 없는 작업의 일부만 DB 와 같으면 바꾸기 · 되돌리기 모두 멈춤. 모든 걸음 끝에 `silentDead` 하나로 «둘 다 빠진 문항 = 사람이 뺀 것» 을 DB 와 swap-check 둘로 본다. 고치기 전 코드(9db6ec899 의 `swap.ts` · `store.ts`)로 돌리면 6 가운데 5 가 운다(«다» · «라» 가 직접, 뒤는 그 상태를 이어서). 앞 두 시험 파일의 기대값도 새 문구(«모두 나오지 않게 되는 문항» · «교체가 다룬 문항이다»)로 고쳤다.
 
+### 3.6 교체 도구 넷째 검토(9518a7414)의 반영
+
+막는 흠 하나 — 이미 바꾼 뒤 원장이 없는 다른 폴더(B)에서 `swap-write` 를 돌리면 도구가 거둔 옛 행을 «처음부터 빠져 있던 행»(`out`)으로 적어, B 로 되돌리면 `--keep-out 143`(다섯 묶음만 바꾼 뒤면 23)을 권했다.
+
+| 검토 | 한 것 |
+|---|---|
+| 1. 짝인 새 행이 출제 중 | `swapWrite` 는 짝인 새 행이 이미 출제 중이면 `out` · `held` 를 적지 않는다 |
+| 2. 원장이 없는 폴더 | 이 원장에 줄이 없는데 새 행이 이미 출제 중인 짝이 이 교체(14묶음 전체)에 하나라도 있으면, 아무것도 적지 않고 «다른 폴더로 넣고 바꾼 것이다 — 처음 바꾼 폴더(--out)를 준다» 로 멈춘다(새 행이 검수 대기로 돌아간 짝도 이것으로 막힌다) |
+| 3. 시험 | `highItemsSwapInterruptPglite` 에 둘 — «다섯 묶음만 바꾼 뒤» · «전부 바꾼 뒤» B 에서 넣기: 멈춤 · B 에 0줄 · B 로 되돌리기는 `--keep-out` 0 · N 모두 «모르는 옛 행» 으로 멈춤 · DB 그대로 · 처음 폴더로 잇거나 되돌리면 143. 9518a7414 의 `swap.ts` 로 돌리면 둘 다 운다 |
+| 4. 운영 차례 2 | 새 행 `missing` 이 143 이 아니면 멈춘다(이미 넣었거나 바꾼 것). «그대로 해도 된다» 는 `missing` 143 일 때만 |
+| 5. 문구 | 묶음의 거래 안에서 «가를 수 없다» 로 멈출 때는 «이 묶음은 바꾸지 않았다(앞 묶음 N개는 이미 바뀌었다)» 로 적는다 |
+
+나중에 고쳐도 되는 셋은 §5.1 에 한 줄씩 적었다.
+
 ## 4. 운영 차례 (총괄이 한다)
 
 명령은 걸음마다 **그대로 붙여 넣는다**(zsh 에서도 된다 — 셸 변수에 명령을 담지 않는다). 바꿔 넣을 자리는 셋이다.
@@ -240,7 +254,7 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개 · 마지
 |---|---|---|---|
 | 1. 병합 · 배포 | 이 가지를 main 에 병합해 민다. `git fetch origin && git rev-parse origin/main` 을 `<C>` 로 적는다 | `git merge-base --is-ancestor <C> origin/main; echo $?` 가 `0`. `git show <C>:src/lib/problem/engineApprovalManifests.ts` 에 **main 의 지문 전부**(`cd4c4415…` 포함)와 새 지문 `4b3f061c…` 가 함께 있다 | 하나라도 없으면 멈춘다(도구도 멈춘다). main 의 지문이 빠졌으면 그 과목 문항이 출제에서 빠진다 |
 | 1a. 배포 상태 | `gh api "repos/{owner}/{repo}/deployments?sha=<C>&environment=Production" --jq '.[0].id'` → `gh api "repos/{owner}/{repo}/deployments/<id>/statuses" --jq '.[0].state'` | `success`(Vercel 이 Ready) | 빈 출력이면 `<C>` 가 40자인지 본다. `success` 가 아니면 기다린다. 실패면 Vercel 빌드 기록부터 |
-| 2. 보기 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` 와 `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts check --out <원장 폴더>` | 묶음 14 · 새 행 `missing` 143 · 옛 행 `approved` 143 · 옛 행 `locked` 0 · `changed` 0(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다) · `bothLive` 0 · `bothDead` 0 · 종료 코드 0. `check` 는 겹침 0 · 형식 판 같음 | 옛 행 `approved` 가 143 이 아니거나 `locked` 가 0 이 아니면 아래 «옛 행이 다 출제 중이 아닐 때». 그 수를 **K** 로 적어 둔다 |
+| 2. 보기 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` 와 `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts check --out <원장 폴더>` | 묶음 14 · 새 행 `missing` 143 · 옛 행 `approved` 143 · 옛 행 `locked` 0 · `changed` 0(승인 표의 지문은 옛 지문 여럿에 갈려 있어도 된다) · `bothLive` 0 · `bothDead` 0 · 종료 코드 0. `check` 는 겹침 0 · 형식 판 같음 | 🔴 새 행 `missing` 이 143 이 아니면 **멈춘다** — 이미 넣었거나 바꾼 것이다. 처음 폴더를 찾는다(K 를 정하지 않는다). `missing` 이 143 이고 옛 행 `approved` 가 143 이 아니거나 `locked` 가 0 이 아니면 아래 «옛 행이 다 출제 중이 아닐 때». 그 수를 **K** 로 적어 둔다 |
 | 3. 넣기 | `ALLOW_SHARED_IMPORT=1 npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-write --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143 --manifest-sha 4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f --apply` | 묶음마다 `created` 합 143 · `approved`(승인 표 행) 합 143 | 오류면 같은 명령을 다시(남은 묶음만 넣는다) |
 | 4. 확인 | `npx tsx --conditions=react-server --env-file=<운영 .env> scripts/qa/high-items/adoption/run.ts swap-check --out <원장 폴더> --old-manifest-sha 4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39 --expect 143` | 새 행 `pending` 143 · 새 행의 승인 표 `{4b3f061c…: 143}` · `bothLive` 0 · `unsettled` 빈 목록 · «모두 출제되지 않는 문항» 줄이 없다(K 가 0 일 때) | K 가 0 이 아니면 `bothDead` 0 · `keptOut` = K 이면 지나간다(넣을 때 «처음부터 빠져 있던 옛 행» 으로 적혔다). 그 밖은 멈춘다 |
 | 4a. 새 행 읽기(원하면) | 문제은행 화면에서 «검수 대기» · 고등 공통수학1 로 걸러 새 외부 ID(items 문서)로 찾는다. 승인 단추는 누르지 않는다 | 글이 again2 · items 문서의 «+» 줄과 같다 | 다르면 멈추고 알린다 |
@@ -252,9 +266,9 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개 · 마지
 
 교체가 끝난 뒤의 일반 `write` · `release` 에는 늘 `--swap-out <원장 폴더>` 를 준다 — 주지 않으면 «교체가 다룬 문항이다» 로 멈춘다(사람이 뺀 옛 행의 새 행을 말없이 열지 않는다).
 
-### 옛 행이 다 출제 중이 아닐 때(2 에서 K > 0)
+### 옛 행이 다 출제 중이 아닐 때(2 에서 새 행 `missing` 143 · K > 0)
 
-- 사람이 이미 반려 · 잠근 옛 행이다. 그대로 해도 된다 — 3 이 그 옛 행을 «처음부터 빠져 있던 행»(`out`)으로, 짝인 새 행을 «검수 대기로 둔다»(`held`)로 적고, 5 는 그 새 행을 열지 않는다. 사람이 새 행을 읽고 승인할지 정한다.
+- 새 행이 하나도 들어가지 않았는데(`missing` 143) 출제되지 않는 옛 행이면 사람이 이미 반려 · 잠근 옛 행이다. 그때만 그대로 해도 된다 — 3 이 그 옛 행을 «처음부터 빠져 있던 행»(`out`)으로, 짝인 새 행을 «검수 대기로 둔다»(`held`)로 적고, 5 는 그 새 행을 열지 않는다. 사람이 새 행을 읽고 승인할지 정한다.
 - 지문이 명부와 다른 옛 행이면 도구가 처음부터 멈춘다(`changed`). 손대지 않고 알린다.
 
 ### 되돌리기 — 묶음마다 나누어(기본)
@@ -285,6 +299,12 @@ origin/main(`2a611db91` 이후 — 새 차시 16개 2,400문항 공개 · 마지
 8. 원장 마지막 줄이 끊기면 이제 줄 번호를 알리고 멈춘다(지우는 것은 손으로).
 9. 학생 기록(`recentProblemIds` · 다시 내기)은 문항 ID 로 센다. 옛 행을 푼 학생이 발문이 같은 새 행을 받을 수 있다 — 143짝 가운데 발문 · 보기 글이 같은 짝 105. 두 행을 한 `question_group_key` 로 묶으면 막을 수도 있으나 시험하지 않았다.
 10. 시험지 인쇄는 그대로 된다. 바구니 · 시험 공개 · 교재 다시 발행은 거둔 옛 행에 422, 교재 문항 더하기는 그 행을 뺀다.
+
+### 5.1 알려진 한계(넷째 검토 — 이번에 고치지 않음 · 한 번만 쓰는 도구라 고칠 자리를 넓히지 않는다)
+
+- «끝났는지 모르는 작업» 하나가 `--batches` 와 상관없이 모든 묶음을 막고, 멈춤 문구는 빠져나올 길(사람이 바꾼 행을 끊기기 직전 상태로 돌려놓고 같은 명령을 다시)을 적지 않는다.
+- 짝이 하나뿐인 묶음(다섯)은 커밋 전에 끊긴 바꾸기와 그 뒤 사람의 옛 행 반려를 가르지 못한다(바꾸기의 작업은 옛 행의 상태만 견준다).
+- 낡은 원장(A 로 되돌림 → A 로 다시 대기 → 다른 폴더 C 로 바꿈 → 사람이 새 행 반려)으로 보면 그 문항을 `keptOut` 으로 세어 종료 코드 0 이다(C · 빈 폴더로 보면 `bothDead` 1). 수와 외부 ID 는 어느 원장으로 보든 `dead` 로 나온다.
 
 ## 6. HC10104 ~ 10106 확장 작업자에게
 

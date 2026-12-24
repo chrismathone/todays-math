@@ -542,11 +542,15 @@ async function classify(
     return plan("out");
   });
 }
-function assertNotStuck(key: string, plans: readonly PairPlan[]) {
+/** `changed` 는 묶음의 거래 안에서 멈출 때, 앞 거래에서 이미 바뀐 묶음의 수(사전 확인에서 멈추면 없다). */
+function assertNotStuck(key: string, plans: readonly PairPlan[], changed?: number) {
   const stuck = plans.filter((p) => p.kind === "stuck");
   if (stuck.length)
     stop(
-      `${key}: 옛 것과 새 것이 모두 출제되지 않는 문항 ${stuck.length}개를 가를 수 없다 — 아무것도 바꾸지 않았다. ` +
+      `${key}: 옛 것과 새 것이 모두 출제되지 않는 문항 ${stuck.length}개를 가를 수 없다 — ` +
+        (changed === undefined
+          ? "아무것도 바꾸지 않았다. "
+          : `이 묶음은 바꾸지 않았다(앞 묶음 ${changed}개는 이미 바뀌었다). `) +
         `처음 바꾼 폴더(--out)로 다시 돌리거나, swap-check 로 보고 사람이 정한다: ` +
         stuck.slice(0, 5).map((p) => `${p.pair.old.externalId} (${p.why})`).join(", "),
     );
@@ -616,6 +620,27 @@ export async function swapWrite(
         rowsOf(await survey(tx as Tx, retiredRowsOf(s)), s.key, "옛 행").map((r) => [r.externalId, r]),
       );
       const { missing, rows } = await look(tx as Tx, added);
+      // 넷째 검토 1: 원장(이 폴더)에 줄이 없는데 새 행이 이미 출제 중인 짝이 이 교체에 하나라도 있으면 다른 폴더로 이미
+      // 넣고 바꾼 것이다. 이 폴더에 «처음부터 빠져 있던 옛 행»을 적으면 되돌리기가 거둔 옛 행을 사람이 뺀 것으로 읽는다.
+      const live: string[] = [];
+      for (const b of swap.batches) {
+        const seen = b.key === s.key ? rows : (await look(tx as Tx, addedOf(b), false)).rows;
+        for (const { old: o, next: n } of b.pairs) {
+          const r = seen.get(n.externalId);
+          if (
+            r &&
+            isLive(r) &&
+            !last.has(lineKey(b.key, o.externalId, o.rowDigest)) &&
+            !last.has(lineKey(b.key, n.externalId, n.rowDigest))
+          )
+            live.push(n.externalId);
+        }
+      }
+      if (live.length)
+        stop(
+          `${s.key}: 이 원장에 기록이 없는데 이미 출제 중인 새 행 ${live.length}개 — 다른 폴더로 넣고 바꾼 것이다. ` +
+            `아무것도 적지 않았다. 처음 바꾼 폴더(--out)를 준다: ${live.slice(0, 5).join(", ")}`,
+        );
       const lines: SwapLine[] = s.added
         .filter((r) => missing.includes(r.externalId))
         .map(({ externalId, rowDigest }) => ({
@@ -627,8 +652,14 @@ export async function swapWrite(
         }));
       for (const { old: o, next: n } of s.pairs) {
         const row = olds.get(o.externalId)!;
-        if (isLive(row) || last.has(lineKey(s.key, o.externalId, o.rowDigest))) continue;
         const nextRow = rows.get(n.externalId);
+        // 짝인 새 행이 이미 출제 중이면 옛 행은 사람이 뺀 것이 아니라 바꾸기가 거둔 것이다.
+        if (
+          isLive(row) ||
+          (nextRow && isLive(nextRow)) ||
+          last.has(lineKey(s.key, o.externalId, o.rowDigest))
+        )
+          continue;
         lines.push(
           {
             kind: "out",
@@ -753,11 +784,12 @@ async function switchIn(
   release: boolean,
   elsewhereSeen: boolean,
   op: string,
+  changed: number,
 ): Promise<SwitchDone> {
   await begin(tx);
   const table = await approvalMode(tx);
   const plans = await classify(tx, s, lines, true, elsewhereSeen);
-  assertNotStuck(s.key, plans);
+  assertNotStuck(s.key, plans, changed);
   const swapping = plans.filter((p) => p.kind === "swap");
   const opening = new Set(swapping.map((p) => p.pair.next.externalId));
   if (release && opening.size)
@@ -844,7 +876,20 @@ async function switchAll(
     const before = seen.length;
     done.push(
       await host.$transaction(
-        (tx) => switchIn(tx, m, swap, s, keep, seen, deployed, release, elsewhere, op),
+        (tx) =>
+          switchIn(
+            tx,
+            m,
+            swap,
+            s,
+            keep,
+            seen,
+            deployed,
+            release,
+            elsewhere,
+            op,
+            done.filter((d) => d.withdrawn > 0).length,
+          ),
         OPTIONS,
       ),
     );
