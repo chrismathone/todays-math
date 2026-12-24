@@ -20,11 +20,13 @@ import { operationSetPick } from "./operation-set-pick";
 import { powersOfIRoster } from "./powers-of-i-roster";
 import { rootIsAnElement } from "./root-is-an-element";
 import { closurePairsMinimal } from "./closure-pairs-minimal";
+import { closureTwoRules } from "./closure-two-rules";
 import { productSetWithLetter } from "./product-set-with-letter";
 import { rootSumWithDouble } from "./root-sum-with-double";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
 import { vennReadTwo } from "./venn-read-two";
+import { sumsetRecover } from "./sumset-recover";
 import { vennReadThree } from "./venn-read-three";
 import { vennSumBoth } from "./venn-sum-both";
 
@@ -60,5 +62,7 @@ export const lesson: HighLessonSpecs = {
     vennReadThree,
     productSetWithLetter,
     closurePairsMinimal,
+    sumsetRecover,
+    closureTwoRules,
   ],
 };
