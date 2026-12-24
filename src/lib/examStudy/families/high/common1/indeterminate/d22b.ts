@@ -23,7 +23,7 @@ import {
 } from "./kit";
 
 /** 이차방정식의 근과 계수의 관계 */
-const VIETA = "h1-02-09-c1";
+export const VIETA = "h1-02-09-c1";
 
 const sumOf = (list: readonly number[]) => list.reduce((s, v) => s + v, 0);
 /** 계수 1을 지운 글 `2`, `` */

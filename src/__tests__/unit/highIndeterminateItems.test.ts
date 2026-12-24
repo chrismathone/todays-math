@@ -292,4 +292,154 @@ describe("HC10222 부정방정식", () => {
       }
     }
   });
+  it("심화하: 직각삼각형 — 정답과 오답을 적힌 대로 넓게 세어 다시 구하고, «빗변이 아닌»을 빼면 답이 바뀐다", () => {
+    const s = specs.find((t) => t.key === "right-triangles-with-a-given-leg")!;
+    for (const args of s.args) {
+      const a = Number(args[0]);
+      // 빗변이 아닌 한 변이 a인 삼각형: b를 넓게 넣어 c가 자연수인 것
+      const legs: [number, number][] = [];
+      for (let b = 1; b <= a * a; b++) {
+        const c = Math.round(Math.sqrt(a * a + b * b));
+        if (c * c === a * a + b * b) legs.push([b, c]);
+      }
+      let hyp = 0;
+      for (let b = 1; b < a; b++) {
+        const c = Math.round(Math.sqrt(a * a - b * b));
+        if (c * c === a * a - b * b && b < c) hyp++;
+      }
+      expect(hyp, `${a}는 빗변이 될 수 있다`).toBeGreaterThan(0);
+      const S = legs.reduce((t, [, c]) => t + c, 0);
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${S}$`);
+      const sumC = (ok: (b: number, c: number) => boolean) =>
+        legs.filter(([b, c]) => ok(b, c)).reduce((t, [, c]) => t + c, 0);
+      const rules: [RegExp, () => number][] = [
+        [/^빗변 대신 나머지 한 변/, () => legs.reduce((t, [b]) => t + b, 0)],
+        [
+          /^\$c\^2-b\^2\$을 \$\d+\$로 놓아/,
+          () => {
+            let t = 0;
+            for (let b = 1; b <= a; b++)
+              for (let c = b + 1; c <= a; c++) if (c * c - b * b === a) t += c;
+            return t;
+          },
+        ],
+        [/^\$c-b=1\$인 경우를 빠뜨렸다/, () => sumC((b, c) => c - b !== 1)],
+        [/의 약수 가운데서만 찾았다/, () => sumC((b, c) => a % (c - b) === 0)],
+        [/\(\$b=0\$\)도 넣어/, () => S + a],
+        [/\$2\$로 나누지 않았다/, () => 2 * S],
+        [/빗변으로 하는 직각삼각형/, () => S + a * hyp],
+      ];
+      for (const [w, why] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(why));
+        expect(rule, why).toBeDefined();
+        expect(Number(w), why).toBe(rule![1]());
+      }
+    }
+  });
+  it("심화하: 한 근이 정수인 k — 정답과 오답을 적힌 관계대로 k를 넓게 넣어 다시 구한다", () => {
+    const s = specs.find(
+      (t) => t.key === "parameter-when-one-root-is-an-integer",
+    )!;
+    for (const args of s.args) {
+      const [m, c] = args as number[];
+      // 이차방정식 x²−kx+(mk+c)=0이 정수인 근을 가지는 k(넓은 범위)
+      const ks = (from: number) => {
+        const out: number[] = [];
+        for (let k = from; k <= 3000; k++) {
+          const D = k * k - 4 * (m * k + c);
+          const r = Math.round(Math.sqrt(Math.max(D, 0)));
+          if (D >= 0 && r * r === D && (k + r) % 2 === 0) out.push(k);
+        }
+        return out;
+      };
+      const sum = (l: number[]) => l.reduce((t, v) => t + v, 0);
+      const S = sum(ks(1));
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${S}$`);
+      // 자연수 조건은 거른다
+      expect(sum(ks(-3000))).not.toBe(S);
+      // 곱의 꼴을 잘못 놓은 오답: (α+s)(β+s)=P에서 k=α+β가 자연수인 것(α ≤ β)
+      const byProduct = (
+        P: number,
+        s: number,
+        o: { ordered?: boolean; positive?: boolean; any?: boolean } = {},
+      ) => {
+        let t = 0;
+        for (let u = -Math.abs(P); u <= Math.abs(P); u++)
+          if (
+            u !== 0 &&
+            P % u === 0 &&
+            (o.ordered || u <= P / u) &&
+            (!o.positive || u > 0)
+          ) {
+            const k = u + P / u - 2 * s;
+            if (o.any || k >= 1) t += k;
+          }
+        return t;
+      };
+      const N = m * m + c;
+      expect(byProduct(N, -m)).toBe(S);
+      const rules: [RegExp, () => number][] = [
+        [/^양수인 약수의 짝만/, () => byProduct(N, -m, { positive: true })],
+        [/자연수인지 확인하지 않고/, () => byProduct(N, -m, { any: true })],
+        [/을 더하지 않고/, () => byProduct(c, -m)],
+        [/으로 묶어/, () => byProduct(N, m)],
+        [/을 빼/, () => byProduct(c - m * m, -m)],
+        [/한 번 더 더했다/, () => byProduct(N, -m, { ordered: true })],
+      ];
+      for (const [w, why] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(why));
+        expect(rule, why).toBeDefined();
+        expect(Number(w), why).toBe(rule![1]());
+      }
+    }
+  });
+  it("심화하: 정수 근과 계수의 관계 · 세 제곱 — 답을 넓게 넣어 다시 구하고, «서로 다른»을 빼면 답이 바뀐다", () => {
+    const s = specs.find(
+      (t) => t.key === "coefficients-from-integer-roots-and-a-relation",
+    )!;
+    for (const args of s.args) {
+      const [form, c] = args as number[];
+      const solve = (distinct: boolean) => {
+        const out: string[] = [];
+        for (let p = -300; p <= 300; p++)
+          for (let q = p + (distinct ? 1 : 0); q <= 300; q++) {
+            const [a, b] = [-(p + q), p * q];
+            if ((form ? b - a : a + b) === c) out.push(`$(${a}, ${b})$`);
+          }
+        return out;
+      };
+      const item = s.make(...args);
+      expect(item.answer.split(", $").length).toBe(solve(true).length);
+      for (const p of solve(true)) expect(item.answer).toContain(p);
+      expect(solve(false).length).toBeGreaterThan(solve(true).length);
+    }
+    const t = specs.find((x) => x.key === "three-reals-from-chained-squares")!;
+    for (const args of t.args) {
+      const [a, b, c] = args as number[];
+      const item = t.make(...args);
+      const [z, y] = [c, b * c];
+      const x = a * y;
+      // 인쇄된 식에 그 값을 넣으면 0, 한 문자를 1 바꾸면 양수
+      const poly = String(item.slots[0]);
+      const f = (X: number, Y: number, Z: number) =>
+        X * X -
+        2 * a * X * Y +
+        (a * a + 1) * Y * Y -
+        2 * b * Y * Z +
+        (b * b + 1) * Z * Z -
+        2 * c * Z +
+        c * c;
+      expect(poly).toContain(`${a * a + 1}y^2`.replace(/^1y/, "y"));
+      expect(f(x, y, z)).toBe(0);
+      for (const [dx, dy, dz] of [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ])
+        expect(f(x + dx, y + dy, z + dz)).toBeGreaterThan(0);
+      expect(item.answer).toBe(`$${x + y + z}$`);
+    }
+  });
 });

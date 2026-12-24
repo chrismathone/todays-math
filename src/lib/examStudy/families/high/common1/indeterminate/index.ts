@@ -2,7 +2,8 @@
 import type { HighLessonSpecs } from "../../spec";
 import { basics22 } from "./d22a";
 import { applied22 } from "./d22b";
+import { deeper22 } from "./d22c";
 
 export const indeterminateLessons: readonly HighLessonSpecs[] = [
-  { lesson: "HC10222", specs: [...basics22, ...applied22] },
+  { lesson: "HC10222", specs: [...basics22, ...applied22, ...deeper22] },
 ];
