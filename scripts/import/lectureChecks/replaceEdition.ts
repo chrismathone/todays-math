@@ -36,7 +36,12 @@ import { buildLectureBatch, repo, type LectureBatch } from "./source";
 type Stored = BankRow & { id: string };
 type Move = { id: string; old: Stored; next: BankRow };
 
-async function requireUnreferenced(tx: TextbookSql, ids: string[]) {
+/** `allowed` 는 «표.칸» — 글을 따로 얼려 두어 문항을 고쳐도 달라지지 않는 참조만 적는다. */
+export async function requireUnreferenced(
+  tx: TextbookSql,
+  ids: string[],
+  allowed: readonly string[] = [],
+) {
   const links = await tx.query<{ tab: string; col: string }>(
     `SELECT c.conrelid::regclass::text AS tab, a.attname::text AS col
        FROM pg_constraint c
@@ -57,7 +62,9 @@ async function requireUnreferenced(tx: TextbookSql, ids: string[]) {
       .join(" UNION ALL "),
     [JSON.stringify(ids)],
   );
-  const used = counts.filter((r) => r.count).map((r) => `${r.link} ${r.count}`);
+  const used = counts
+    .filter((r) => r.count && !allowed.includes(r.link))
+    .map((r) => `${r.link} ${r.count}`);
   requireValid(
     !used.length,
     `이미 쓰이는 문항이라 옮기지 않습니다. ${used.join(" · ")}`,
