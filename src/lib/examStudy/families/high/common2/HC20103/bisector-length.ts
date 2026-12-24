@@ -10,7 +10,7 @@
 import { int, n, need, res } from "../../check";
 import { withGraph } from "../../graph";
 import type { Pt } from "../../plot";
-import { spec } from "../../spec";
+import { spec, type Marked } from "../../spec";
 import {
   alignedWithA,
   BIS_WHY,
@@ -223,39 +223,55 @@ export const bisectorLength = spec<Args>({
     const ac = sideText("AC", A, C);
     const at = (s: number, t: number) =>
       `\\dfrac{${m}\\times ${wr(t)}+${k}\\times ${wr(s)}}{${m}+${k}}`;
-    const go = (s: number, t: number) =>
-      `${ft(s)}+\\dfrac{${m}}{${m + k}}\\times ${wr(t - s)}`;
     const [ex, ey] = [D[0] - A[0], D[1] - A[1]];
     const sum = `${sqOf(ex)}+${sqOf(ey)}`;
+    // 두 길이가 다 자연수가 아니면 제곱의 비로 바로 간다(근호가 든 길이를 적는 글이 별책에서 길다).
+    const whole = [p.s, p.t].every((v) => Number.isInteger(Math.sqrt(v)));
+    const sq = (name: string, q: Pt, len: { text: string; len: string }) => {
+      const [dx, dy] = [q[0] - A[0], q[1] - A[1]];
+      return dx === 0 || dy === 0
+        ? len.text
+        : `$${seg(name)}^2=${wr(dx)}^2+${wr(dy)}^2=${dx * dx + dy * dy}$`;
+    };
+    const bd = `${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}`;
+    const why = "위의 까닭을 적지 않고 성질의 이름만 써도 되고, ";
+    // 성질로 비를 세우는 것까지 한 기준(3점)이다 — 까닭은 앞의 배점 없는 줄에 있다.
+    const first: Marked = whole
+      ? [
+          `${ab.text}, ${ac.text}이므로 $${bd}=${ratioText(ab.len, ac.len, m, k)}$이다.`,
+          `$${seg("AB")}$, $${seg("AC")}$의 길이를 구했으나 성질로 $${seg("BD")}:${seg("DC")}=${m}:${k}$를 세우지 않았다.`,
+          `${why}$${seg("AB")}^2:${seg("AC")}^2=${m * m}:${k * k}$로 비를 구해도 된다.`,
+          `$${seg("BD")}:${seg("DC")}$를 $${seg("AC")}:${seg("AB")}$로 거꾸로 놓거나 제곱의 비 $${p.s}:${p.t}$를 썼다.`,
+          undefined,
+          { points: 3 },
+        ]
+      : [
+          `${sq("AB", B, ab)}, ${sq("AC", C, ac)}이므로 $${seg("AB")}^2:${seg("AC")}^2=${m * m}:${k * k}$, 곧 $${bd}=${m}:${k}$이다.`,
+          `제곱의 비 $${m * m}:${k * k}$를 구했으나 성질로 $${seg("BD")}:${seg("DC")}=${m}:${k}$를 세우지 않았다.`,
+          `${why}$${seg("AB")}=${ab.len}$, $${seg("AC")}=${ac.len}$을 구해 비를 구해도 된다.`,
+          `$${seg("BD")}:${seg("DC")}$를 $${seg("AC")}:${seg("AB")}$로 거꾸로 놓거나 제곱의 비 $${m * m}:${k * k}$를 썼다.`,
+          undefined,
+          { points: 3 },
+        ];
     return {
       branch: m < k ? "AB 가 AC 보다 짧다" : "AB 가 AC 보다 길다",
       slots: [...A, ...B, ...C],
       answer: `$${p.ad}$`,
       steps: [
+        // 별책 한 쪽(약 228.6mm): 채점 줄의 만점 문장은 별책에 세 번 찍힌다. 성질의 까닭은 배점 없는 줄에 두고, 길이와
+        // 성질로 비를 세우는 것을 한 기준으로 본다. 분수가 든 줄은 두 배로 높아 오답 글에 점의 좌표를 적지 않는다.
+        BIS_WHY,
+        first,
         [
-          `${ab.text}, ${ac.text}이므로 $${seg("AB")}:${seg("AC")}=${ratioText(ab.len, ac.len, m, k)}$이다.`,
-          `두 점 사이의 거리의 식에 좌표의 차를 넣었으나 $${seg("AB")}$, $${seg("AC")}$의 길이를 구해 가장 간단한 비 $${m}:${k}$로 나타내지 않았다.`,
-          `$${seg("AB")}^2:${seg("AC")}^2=${ratioText(`${p.s}`, `${p.t}`, m * m, k * k)}$이므로 $${seg("AB")}:${seg("AC")}=${m}:${k}$로 바로 구해도 된다.`,
-          `두 변의 길이 대신 그 제곱 $${seg("AB")}^2=${p.s}$, $${seg("AC")}^2=${p.t}$의 비 $${p.s}:${p.t}$를 길이의 비로 써서 점 $${P("D")}$를 ${pair(p.squared)}로 구했다.`,
+          `내분점 $${P("D")}$의 $x$좌표는 $${at(B[0], C[0])}=${ft(D[0])}$, $y$좌표는 $${at(B[1], C[1])}=${ft(D[1])}$이다.`,
+          `선분 $${seg("BC")}$를 $${m}:${k}$로 내분하는 점의 공식을 세웠으나 두 좌표 가운데 하나만 구했다.`,
+          `점 $${P("B")}$에서 $${seg("BD")}:${seg("BC")}=${m}:${m + k}$이 되게 점 $${P("C")}$ 쪽으로 가서 구해도 된다.`,
+          `분자를 $${m}+${k}$로 나누지 않았다.`,
+          undefined,
+          { points: 3 },
         ],
-        [
-          `${BIS_WHY} 앞에서 구한 비를 넣으면 $${seg("BD")}:${seg("DC")}=${m}:${k}$, 곧 $\\dfrac{${seg("BD")}}{${seg("BC")}}=\\dfrac{${m}}{${m + k}}$이다.`,
-          `$${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}$를 세웠으나 앞에서 구한 길이를 넣어 $${seg("BD")}:${seg("DC")}=${m}:${k}$로 나타내지 않았다.`,
-          `까닭을 적지 않고 «삼각형의 내각의 이등분선의 성질»이라는 이름만 쓴 뒤 $${seg("BD")}:${seg("DC")}=${seg("AB")}:${seg("AC")}=${m}:${k}$를 바르게 세워도 이 기준의 만점이다.`,
-          `$${seg("BD")}:${seg("DC")}$를 $${seg("AC")}:${seg("AB")}=${k}:${m}$으로 거꾸로 놓아 점 $${P("D")}$를 ${pair(p.reversed)}로 구했다.`,
-        ],
-        [
-          `점 $${P("D")}$는 선분 $${seg("BC")}$를 $${m}:${k}$로 내분하는 점이므로 $x$좌표는 $${at(B[0], C[0])}=${ft(D[0])}$, $y$좌표는 $${at(B[1], C[1])}=${ft(D[1])}$이고, 점 $${P("D")}$의 좌표는 $${xy(D[0], D[1])}$이다.`,
-          `내분점의 공식을 세웠으나 점 $${P("D")}$의 $x$좌표와 $y$좌표 가운데 하나만 구했다.`,
-          `점 $${P("B")}$에서 점 $${P("C")}$ 쪽으로 선분 $${seg("BC")}$의 $\\dfrac{${m}}{${m + k}}$만큼 가서 $x$좌표 $${go(B[0], C[0])}=${ft(D[0])}$, $y$좌표 $${go(B[1], C[1])}=${ft(D[1])}$로 구해도 된다.`,
-          `분자 $${m}\\times ${wr(C[0])}+${k}\\times ${wr(B[0])}$, $${m}\\times ${wr(C[1])}+${k}\\times ${wr(B[1])}$를 $${m}+${k}$로 나누지 않아 점 $${P("D")}$를 ${pair(p.undivided)}로 구했다.`,
-        ],
-        [
-          `$${seg("AD")}^2=${sum}=${ft(p.ad2)}$이므로 $${seg("AD")}=${p.ad}$이다.`,
-          `두 점 $${P("A")}$, $${P("D")}$ 사이의 거리의 제곱 $${seg("AD")}^2=${ft(p.ad2)}$까지 구했으나 제곱근을 구하지 않았다.`,
-          `각의 이등분선의 길이에 대한 식 $${seg("AD")}^2=${seg("AB")}\\times ${seg("AC")}-${seg("BD")}\\times ${seg("DC")}$로 구해도 된다. $${seg("AB")}\\times ${seg("AC")}=${ft(p.prod)}$, $${seg("BD")}\\times ${seg("DC")}=${ft(p.bdc)}$이므로 $${seg("AD")}^2=${ft(p.prod)}-${wr(p.bdc)}=${ft(p.ad2)}$이다.`,
-          `선분 $${seg("AD")}$ 대신 선분 $${seg("BD")}$의 길이 $${seg("BD")}=\\dfrac{${m}}{${m + k}}\\times ${seg("BC")}=${p.bd}$를 구했다.`,
-        ],
+        // 두 점 사이의 거리는 답의 기준이 본다(기준이 넷이면 별책 한 쪽을 넘는다).
+        `$${seg("AD")}^2=${sum}=${ft(p.ad2)}$이므로 $${seg("AD")}=${p.ad}$이다.`,
         `따라서 선분 $${seg("AD")}$의 길이는 $${p.ad}$이다.`,
       ],
       figure: figure({
@@ -309,9 +325,7 @@ export const bisectorLength = spec<Args>({
       res(
         `$${lenText(1 / w, top)}$`,
         [side(A, B), side(A, C)],
-        [n(m, w)],
         [n(nx, w), n(ny, w)],
-        [n(top, w * w)],
       ),
       drawnOf({
         dots: [
