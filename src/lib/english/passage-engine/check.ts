@@ -37,7 +37,7 @@ const HANGUL = /[가-힣]/;
 /** 해설에 쓰지 않는 말 — 번호와 글 속 이름은 지면에서 바뀐다. 만드는 사정도 적지 않는다. */
 const SYMBOLS = /[①-⑤㉠-㉤]|\([a-e]\)|(?:^|[^\d])[1-5]번/;
 const BACKSTAGE =
-  /정답 자리|배정|쓰는 이|출제자|오답으로 만들|칸 조건|표시 [1-5]/;
+  /정답 자리|배정(?:표|(?:한|된|받은) (?:낱말|숙어|문법|유형|자리|이름|길이))|쓰는 이(?=[가는를의도에\s.,]|$)|출제자|오답으로 만들|칸 조건|표시 [1-5]/;
 
 const flat = (text: string) =>
   text
@@ -175,6 +175,8 @@ export function loneJoiner(
   return choices.every((text, i) => JOINS.test(text) === (i === answer - 1));
 }
 
+const MODALS = /\b(?:can|could|will|would|may|might|shall|should|must)\b/gi;
+
 export function checkUnit(
   slot: UnitSlot,
   draft: UnitDraft,
@@ -286,6 +288,11 @@ export function checkUnit(
     issues.push(
       `도표 글에 «${told}»이 있습니다. 시험지처럼 이름만 말하고 지어낸 자료라고 밝히지 않습니다.`,
     );
+  const leaning = JSON.stringify(draft.chart).match(/\b[ap]\.m\./i)?.[0];
+  if (leaning)
+    issues.push(
+      `도표 이름의 «${leaning}»은 수식 글꼴로 기울어 찍힙니다. 도표에는 AM · PM 으로 적습니다(글에는 a.m. · p.m. 그대로).`,
+    );
   if ((slot.textType === "chart") !== (draft.chart !== null))
     issues.push(
       slot.textType === "chart"
@@ -362,6 +369,14 @@ export function checkUnit(
           say(
             "정답의 앞말과 뒷말이 다른 보기에 가장 많이 겹쳐 나와 글 없이도 드러납니다. 다른 보기의 짝을 바꾸세요.",
           );
+        if (
+          type === "detail" &&
+          slot.textType === "narrative" &&
+          !choices.some((text) => /[A-Z][a-z]+/.test(text))
+        )
+          say(
+            "보기에 적는 사람 이름은 글의 영어 그대로입니다(«Olive는»). 한글로 옮겨 적지 않습니다.",
+          );
         if (type === "purpose" && loneJoiner(choices, question.answer))
           say(
             "정답만 두 가지 일을 묶어 글 없이도 드러납니다. 정답을 한 가지 일로 짧게 줄이세요.",
@@ -426,6 +441,17 @@ export function checkUnit(
         say("answers 는 (A) (B) 둘입니다.");
       if (criteria.reduce((sum, { share }) => sum + share, 0) !== 100)
         say("criteria 의 share 를 더하면 100 이어야 합니다.");
+      const given = conditions.map(({ text }) => text).join(" ");
+      const modal =
+        type === "write_condition"
+          ? answers[0]
+              ?.match(MODALS)
+              ?.find((word) => !new RegExp(`\\b${word}\\b`, "i").test(given))
+          : undefined;
+      if (modal)
+        say(
+          `조건에 조동사 ${modal}가 없어 다른 조동사로 써도 맞습니다. 쓸 낱말에 넣으세요.`,
+        );
       for (const { kind, text } of conditions) {
         const count = /(\d+)\s*(?:낱말|단어)/.exec(text);
         if (kind === "words" && type === "write_condition" && count) {
@@ -450,8 +476,10 @@ export function checkUnit(
       say(
         "해설과 까닭에 번호나 기호(① · (a) · 3번)를 쓰지 않습니다. 말을 그대로 옮겨 가리키세요.",
       );
-    if (told.some((text) => BACKSTAGE.test(text)))
-      say("해설에 만드는 사정을 적지 않습니다.");
+    const backstage = told
+      .map((text) => text.match(BACKSTAGE)?.[0])
+      .find(Boolean);
+    if (backstage) say(`해설에 만드는 사정(«${backstage}»)을 적지 않습니다.`);
     if (written.explanation.length > 320)
       say(
         `해설이 ${written.explanation.length}자입니다. 250자 안팎으로 줄이세요.`,

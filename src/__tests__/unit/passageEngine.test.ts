@@ -139,6 +139,22 @@ describe("배정표", () => {
       Math.ceil(essays.length / 7),
     );
   });
+  it("편지의 용건을 고루 나눠 부탁하는 편지가 한 묶음에 하나를 넘지 않는다", () => {
+    const acts = Array.from({ length: 10 }, (_, i) =>
+      planBatch("고1", i + 1)
+        .filter((s) => s.textType === "letter")
+        .map(({ manner }) => manner.find((m) => m.startsWith("용건: "))!),
+    );
+    const counts = [...new Set(acts.flat())].map(
+      (one) => acts.flat().filter((other) => other === one).length,
+    );
+    expect(counts).toEqual(Array(10).fill(3));
+    // 정답이 늘 «부탁하려고»면 글을 안 읽고도 고른다.
+    for (const batch of acts)
+      expect(
+        batch.filter((act) => /부탁한다|제안한다|권한다/.test(act)).length,
+      ).toBeLessThanOrEqual(1);
+  });
   it("소재 · 단원 · 교육과정 보기가 모든 학년에서 이어진다", () => {
     for (const grade of PASSAGE_GRADES) {
       for (const topic of grammarTopics(grade))
@@ -443,6 +459,27 @@ describe("기계 검사", () => {
       ),
     ).toContain(said);
   });
+  it("해설에 만드는 사정을 적으면 걸린 말을 짚고, 같은 글자의 평범한 말은 둔다", () => {
+    const say = (explanation: string) =>
+      issues(
+        grammarSlot,
+        draftOf(HABIT, [
+          question(1, { distractors: fits(1, 2, 3, 5), explanation }),
+        ]),
+      );
+    for (const [told, word] of [
+      ["쓰는 이가 정한 자리라 답이다.", "쓰는 이"],
+      ["배정한 낱말을 넣은 문장이다.", "배정한 낱말"],
+      ["출제자가 고른 말이다.", "출제자"],
+    ])
+      expect(say(told)).toContain(`만드는 사정(«${word}»)`);
+    for (const plain of [
+      "두 재료를 함께 쓰는 이점은 말하지 않는다.",
+      "이 말을 쓰는 이유가 뒤에 나온다.",
+      "객실 배정을 바꿔 달라는 글이다.",
+    ])
+      expect(say(plain)).not.toContain("만드는 사정");
+  });
   it("길이 · 해석 · 익힐 것 · 어려운 낱말을 잰다", () => {
     expect(
       issues({ ...grammarSlot, words: [115, 170] }, grammarDraft),
@@ -540,6 +577,67 @@ describe("기계 검사", () => {
       "도표 글에 «imaginary»",
     );
     expect(say("the city of Norvale")).not.toContain("도표 글에 «");
+  });
+  it("도표 이름의 a.m. · p.m. 은 기울어 찍히므로 AM · PM 으로 적는다", () => {
+    const say = (category: string) =>
+      issues(
+        slotFor([{ q: 1, type: "chart", level: "low", answer: 1 }], {
+          textType: "chart",
+        }),
+        {
+          ...draftOf("The graph above shows visitors from 6 a.m. to 9 a.m.", [
+            question(1),
+          ]),
+          chart: { kind: "barChart", categories: [category] },
+        },
+      );
+    expect(say("6–9 a.m.")).toContain("도표 이름의 «a.m.»");
+    // 글에는 시험지처럼 a.m. 을 그대로 쓴다.
+    expect(say("6–9 AM")).not.toContain("도표 이름의 «");
+  });
+  it("이야기의 한국어 보기에는 사람 이름을 영어 그대로 적는다", () => {
+    const say = (name: string) =>
+      issues(
+        slotFor([{ q: 1, type: "detail", level: "low", answer: 1 }], {
+          textType: "narrative",
+        }),
+        draftOf("At first Omar kept the habit quiet.", [
+          question(1, {
+            correct: `${name} 습관을 자랑했다.`,
+            distractors: ["가", "나", "다", "라"].map((text) => ({
+              n: null,
+              text: `${name} ${text}를 했다.`,
+              kind: "fits" as const,
+              why: "글과 일치한다.",
+            })),
+          }),
+        ]),
+      );
+    expect(say("오마르는")).toContain("이름은 글의 영어 그대로");
+    expect(say("Omar는")).not.toContain("이름은 글의 영어 그대로");
+  });
+  it("조건 영작의 답에 든 조동사는 조건에도 있어야 답이 하나다", () => {
+    const say = (given: string) =>
+      issues(
+        slotFor([{ q: 1, type: "write_condition", level: "high", answer: 0 }]),
+        draftOf(
+          "At first the habit feels like effort. [[1.k|어떤 책도 습관을 가르칠 수 없다|No book can teach a habit]].",
+          [
+            question(1, {
+              open: {
+                conditions: [{ kind: "words", text: given }],
+                answers: ["No book can teach a habit"],
+                accepted: [[]],
+                criteria: [{ what: "모두", share: 100 }],
+              },
+            }),
+          ],
+        ),
+      );
+    expect(say("no book, teach, a habit를 쓸 것")).toContain("조동사 can");
+    expect(say("no book, can, teach, a habit를 쓸 것")).not.toContain(
+      "조동사 can",
+    );
   });
   it("목적 보기에서 정답만 두 가지 일을 묶으면 드러난다", () => {
     const plain = [
