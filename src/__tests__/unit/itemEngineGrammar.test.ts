@@ -57,6 +57,89 @@ describe("수동태 — to 가 이어질 때", () => {
   });
 });
 
+describe("전치사 뒤의 -ing", () => {
+  const gerunds = (text: string) =>
+    grammarHits(text).filter(({ rule }) => rule === "prep-gerund");
+  it.each([
+    "They warn companions of approaching danger.",
+    "She stepped back on shaking legs.",
+    "The bubbles in a pot of boiling water are steam.",
+    "The shop closed because of increasing costs.",
+  ])("명사를 꾸미는 분사는 동명사로 묻지 않는다 — %s", (text) => {
+    expect(gerunds(text)).toEqual([]);
+  });
+  it("from planting to delivery 는 from plant to delivery 도 되므로 묻지 않는다", () => {
+    expect(
+      gerunds("The burden spans every stage from planting to delivery."),
+    ).toEqual([]);
+  });
+  it.each([
+    [
+      "Thank you for holding the songpyeon event last fall.",
+      "the songpyeon event",
+    ],
+    [
+      "Thank you for rewriting the recycling notice posted here.",
+      "the recycling notice",
+    ],
+    [
+      "Some owners complained about losing the parking spaces.",
+      "the parking spaces",
+    ],
+    ["The effort of coloring its petals would be wasted.", "its petals"],
+    ["How about trying a new hanbok top with your jeans?", "a new hanbok top"],
+    ["Thank you for organizing the class notes for me.", "the class notes"],
+    ["We can remember long lists by making small groups.", "small groups"],
+    ["Thank you for putting Korean dishes on the menu.", "Korean dishes"],
+    [
+      "A mask can keep the camera from seeing most of your face.",
+      "most of your face",
+    ],
+    ["Thank you for listening to our new student.", "to our new student"],
+    ["I reached the end without knowing that he was lying.", "that …"],
+    ["You learn it by writing it again.", "it"],
+  ])("해설은 뒤에 이어지는 말을 끝까지 옮긴다 — %s", (text, said) => {
+    expect(
+      gerunds(text).map(({ why }) => /말\(([^)]*)\)/.exec(why)?.[1]),
+    ).toEqual([said]);
+  });
+  it("let 의 목적어 뒤에 오는 동사까지 옮기지 않는다", () => {
+    expect(
+      gerunds(
+        "I blamed the town for letting such a lovely place fall apart.",
+      )[0].why,
+    ).toContain("(such a lovely place)");
+  });
+  it("동사 바로 앞에 주어가 따로 있으면 동명사구를 주어로 보지 않는다", () => {
+    const subject = (text: string) =>
+      grammarHits(text).filter(({ rule }) => rule === "agree-gerund");
+    expect(subject("Voting used to be much louder than it is now.")).toEqual(
+      [],
+    );
+    expect(subject("Making paper prints is a classic art.")).toHaveLength(1);
+  });
+  it("끝을 못 찾으면 토막 난 말을 보이지 않는다", () => {
+    expect(
+      gerunds("I shared the photos without checking the “To” box.")[0].why,
+    ).toContain("뒤에 이어지는 말을 거느리므로");
+  });
+});
+
+describe("전치사 + 관계대명사", () => {
+  const why = (text: string) =>
+    grammarHits(text).find(({ rule }) => rule === "prep-which")?.why;
+  it("to부정사가 이어지면 «완전한 절»이라 하지 않는다", () => {
+    expect(
+      why("The customer had no matching half with which to persuade a judge."),
+    ).toBe(
+      "뒤에 절이 아니라 to부정사(to persuade)가 이어지므로 관계대명사만으로는 이어지지 않고 전치사 with가 함께 있어야 한다.",
+    );
+    expect(why("It is an act by which speakers create a duty.")).toContain(
+      "완전한 절이 오므로",
+    );
+  });
+});
+
 describe("품사", () => {
   const tagOf = (sentence: string, word: string) =>
     tag(sentence).find(({ low }) => low === word)?.tag;

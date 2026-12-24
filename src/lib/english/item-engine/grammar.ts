@@ -288,6 +288,8 @@ export const RULES: readonly Rule[] = [
       for (let i = start + 1; i < t.length; i++) {
         if (["p", "wh", "that", "sub", "conj"].includes(t[i].tag)) return [];
         if (!finite(t[i])) continue;
+        // «Voting used to be much louder than it is now» — is 의 주어는 it 이다
+        if (["subj", "it"].includes(t[i - 1].tag)) return [];
         const number = verbNumber(t[i]);
         if (number !== "sg" || i - start < 2) return [];
         return [
@@ -550,7 +552,12 @@ export const RULES: readonly Rule[] = [
             at: i - 1,
             to: i,
             wrong: which.low,
-            why: `뒤에 빠진 것이 없는 완전한 절이 오므로 관계대명사만으로는 이어지지 않고 전치사 ${josa(prep.low, "이/가")} 함께 있어야 한다.`,
+            why: `${
+              // «half with which to persuade a judge»
+              t[i + 1]?.low === "to" && t[i + 2]?.form === "base"
+                ? `뒤에 절이 아니라 to부정사(to ${t[i + 2].low})가 이어지므로`
+                : "뒤에 빠진 것이 없는 완전한 절이 오므로"
+            } 관계대명사만으로는 이어지지 않고 전치사 ${josa(prep.low, "이/가")} 함께 있어야 한다.`,
           },
         ];
       }),
@@ -763,7 +770,7 @@ export const RULES: readonly Rule[] = [
         {
           at: i,
           wrong: caseLike(v.text, pp),
-          why: `뒤에 목적어(${text(s, t, i + 1, nounEnd(t, i + 1))})가 있고 주어가 스스로 하는 동작이므로 현재분사로 시작하는 분사구문을 써야 한다.`,
+          why: `뒤에 목적어${inParens(phraseText(s, t, i + 1))}가 있고 주어가 스스로 하는 동작이므로 현재분사로 시작하는 분사구문을 써야 한다.`,
         },
       ];
     },
@@ -809,7 +816,7 @@ export const RULES: readonly Rule[] = [
             {
               at: i,
               wrong: formsOf(v.base!).pp,
-              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어(${text(s, t, i + 1, nounEnd(t, i + 1))})가 있으므로 현재분사로 꾸며야 한다.`,
+              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어${inParens(phraseText(s, t, i + 1))}가 있으므로 현재분사로 꾸며야 한다.`,
             },
           ];
         }
@@ -1024,13 +1031,10 @@ export const RULES: readonly Rule[] = [
           return [];
         if (next.tag === "noun" && nounReading(v.low)) return [];
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
-        if (
-          /^(?:lasting|growing|rising|falling|living|sleeping|existing|remaining|missing|working|running|changing|moving|leading)$/.test(
-            v.low,
-          ) &&
-          ["noun", "adj"].includes(next.tag)
-        )
+        if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
           return [];
+        // «from planting to delivery» — from plant to delivery 도 된다
+        if (prep.low === "from" && next.tag === "to") return [];
         if (
           /^(?:in|on|by|about)$/.test(prep.low) &&
           /^(?:walk|come|go|move|keep|rush|run|carry|get)$/.test(
@@ -1043,7 +1047,7 @@ export const RULES: readonly Rule[] = [
             at: i,
             wrong: v.base!,
             level: 2,
-            why: `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말(${text(s, t, i + 1, nounEnd(t, i + 1))})을 거느리므로 동명사를 써야 한다.`,
+            why: `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말${inParens(phraseText(s, t, i + 1))}을 거느리므로 동명사를 써야 한다.`,
           },
         ];
       }),
@@ -1559,7 +1563,7 @@ export const RULES: readonly Rule[] = [
               at: i,
               to: i + 1,
               wrong: caseLike(word.text, "because"),
-              why: `뒤에 절이 아니라 명사구(${text(s, t, i + 2, nounEnd(t, i + 2))})가 오므로 전치사구 because of를 써야 한다.`,
+              why: `뒤에 절이 아니라 명사구${inParens(phraseText(s, t, i + 2))}가 오므로 전치사구 because of를 써야 한다.`,
             },
           ];
         const clause = clauseAfter(t, i);
@@ -1849,6 +1853,80 @@ function nounEnd(t: Token[], from: number): number {
   if (t[at]?.tag === "?" && t[at + 1]?.tag === "noun") at++;
   return Math.min(at, t.length - 1);
 }
+/** 명사 앞에서 그 명사를 꾸미는 -ing — «approaching danger» 는 위험이 다가오는 것이지 위험에 다가가는 것이 아니다 */
+const MODIFYING_ING = new Set(
+  "lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
+    " ",
+  ),
+);
+/** 해설에 옮겨 적을 때 — 목록에 없는 낱말 · -ing · 동사로 읽힌 복수 명사까지 이어 명사구를 끝까지 옮긴다. 못 하면 빈 글 */
+function phraseText(s: string, t: Token[], from: number): string {
+  const first = t[from];
+  if (!first) return "";
+  if (first.tag === "wh" || first.tag === "that") return `${first.low} …`;
+  if (first.tag === "to") {
+    const next = t[from + 1];
+    if (!next || next.tag === "p") return "to";
+    if (next.form === "base") return `to ${next.low} …`;
+    const rest = phraseText(s, t, from + 1);
+    return rest && `to ${rest}`;
+  }
+  let at = nounEnd(t, from);
+  for (;;) {
+    const here = t[at];
+    const next = t[at + 1];
+    const after = t[at + 2];
+    if (!next || next.tag === "p") break;
+    const open = ["det", "poss", "adj", "num", "name", "?"].includes(here.tag);
+    const closes = !after || after.tag === "p" || after.tag === "prep";
+    if (open && next.tag === "?") at++;
+    else if (open && next.tag === "noun") at++;
+    // «the parking spaces»
+    else if (open && next.form === "ing" && after?.tag === "noun") at += 2;
+    // «the class notes for me» · «small groups.»
+    else if (
+      (open || here.tag === "noun") &&
+      next.tag === "verb" &&
+      next.form === "s" &&
+      closes
+    )
+      at++;
+    // «most of your face»
+    else if (here.tag === "det" && at === from && next.low === "of" && after)
+      at = nounEnd(t, at + 2);
+    else break;
+  }
+  // «letting such a lovely place fall apart» — fall 은 동사다
+  if (
+    /^(?:apart|away|down|off|over|out|up|together)$/.test(
+      t[at + 1]?.low ?? "",
+    ) &&
+    t[at].tag === "noun" &&
+    t[at - 1]?.tag === "noun" &&
+    at > from
+  )
+    at--;
+  return ["det", "poss"].includes(t[at].tag) && !PRONOUN_LIKE.has(t[at].low)
+    ? ""
+    : text(s, t, from, at);
+}
+/** 홀로 목적어가 되는 한정사 */
+const PRONOUN_LIKE = new Set([
+  "this",
+  "these",
+  "those",
+  "some",
+  "any",
+  "all",
+  "both",
+  "each",
+  "much",
+  "many",
+  "most",
+  "another",
+  "enough",
+]);
+const inParens = (words: string) => (words ? `(${words})` : "");
 /** 그 낱말 뒤에 주어 + 동사가 이어지면 동사의 자리, 아니면 0 */
 function clauseAfter(t: Token[], i: number): number {
   let at = i + 1;
