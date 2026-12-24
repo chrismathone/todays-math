@@ -1,9 +1,117 @@
 // @vitest-environment node
 /**
- * HC10302(순열) 확장 판 x1을 지킨다. 공통 시험(`highExpansion.test.ts`)이 검산 · 변조 · 겹침 · 상한을 본다.
+ * HC10302(순열) 확장 판 x1(`counting/xk02.ts` · `counting/xk02extra.ts`)을 지킨다.
+ * 공통 시험(`highExpansion.test.ts`)이 검산 · 변조 · 겹침 · 상한을 보고, 여기서는 이 차시의 칸 수 · 쓰지 않는 낱말 ·
+ * 뒤 차시의 기호 · 적힌 계산 · 조사 · 채점 줄의 흔한 오류 · 새 구조의 정답 자리 · 순열의 수의 앞 첨자 표기를 본다.
  */
 import { describe, expect, it } from "vitest";
-import { machine } from "@/lib/examStudy/families/high/more";
+import { stableStringify } from "@/lib/examStudy/identity";
+import {
+  highExpansionFamilies,
+  highItemFamilies,
+} from "@/lib/examStudy/families/high";
+import { machine as moreMachine } from "@/lib/examStudy/families/high/more";
+import { xk02Extra } from "@/lib/examStudy/families/high/common1/counting/xk02extra";
+import { josaFault, rowFault } from "@/lib/examStudy/families/high/common1/counting/xkit";
+
+const LESSON = "HC10302";
+const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
+const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
+const sizeOf = (f: (typeof v1)[number]) => (f.paramDomain.kind === "finite" ? f.paramDomain.size : 0);
+const draftsOf = (f: (typeof v1)[number]) => Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v));
+const xDrafts = wide.map((f) => ({ f, items: draftsOf(f) }));
+const textOf = (f: (typeof v1)[number], item: ReturnType<(typeof v1)[number]["generate"]>) => {
+  const note = f.high.notes.get(stableStringify(item.parameters));
+  return [
+    item.content,
+    item.answer,
+    item.solution,
+    ...(note?.distractors ?? []),
+    JSON.stringify(item.rubric ?? "").replaceAll("\\\\", "\\"),
+  ].join("\n");
+};
+const isFresh = (key: string) => xk02Extra.some((s) => s.key === key);
+
+/** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서(high-common1-expand-k-20261224.md)의 표도 고친다. */
+const HC10302_CELLS = {
+  "기본 객관식": 25,
+  "기본 단답형": 23,
+  "기본 서술형": 20,
+  "응용 객관식": 20,
+  "응용 단답형": 25,
+  "응용 서술형": 20,
+  "심화하 객관식": 21,
+  "심화하 단답형": 23,
+  "심화하 서술형": 19,
+  "심화중 객관식": 23,
+  "심화중 단답형": 19,
+  "심화중 서술형": 23,
+  "심화상 객관식": 18,
+  "심화상 단답형": 25,
+  "심화상 서술형": 23,
+};
+
+/** 글에 쓰면 안 되는 낱말(확률과 통계의 내용 포함) */
+const BANNED =
+  /\?|필요충분조건|필요조건|충분조건|원순열|중복순열|중복조합|같은 것이 있는 순열|이항정리|이항계수|확률|\\binom|\\mathrm\{H\}|\\Pi/;
+/** 이 차시보다 뒤에 배우는 것(조합)과 조립제법(HC10106 — `p06.ts:1`. 이 차시의 풀이에는 쓰지 않는다) */
+const LATER = /\\mathrm\{C\}|조합|조립제법/;
+/** 인쇄되면 안 되는 기계 표기. 수식 안만 본다. */
+const MACHINE: readonly (readonly [string, RegExp])[] = [
+  ["계수 1", /(?<![\d.^_{,])1(?=[a-zA-Z(])/],
+  ["겹친 부호", /[+-]\s*[+-]/],
+  ["0을 더함", /[+-]0(?![\d.])/],
+  ["빈 묶음", /\(\)|\{\}(?!_)/],
+  ["괄호 친 수의 거듭제곱", /\(\d+\)\^/],
+];
+const machine = (text: string) =>
+  [...text.matchAll(/\$([^$\n]+)\$/g)].flatMap(([, math]) =>
+    MACHINE.filter(([, at]) => at.test(math)).map(([k]) => `${k}: ${math}`),
+  );
+/** n부터 하나씩 줄여 r개를 곱한 값 */
+const fall = (n: number, r: number) => {
+  let v = 1;
+  for (let i = 0; i < r; i++) v *= n - i;
+  return v;
+};
+/** 수만 있는 TeX 식의 값. 순열의 수 `{}_{n}\mathrm{P}_{r}`와 계승 `n!`도 셈한다. 읽지 못하면 null */
+const numeric = (tex: string): number | null => {
+  let s = tex
+    .replace(/\{\}_\{(\d+)\}\\mathrm\{P\}_\{(\d+)\}/g, (_, n, r) => `(${fall(+n, +r)})`)
+    .replace(/(\d+)!/g, (_, n) => `(${fall(+n, +n)})`)
+    .replace(/\\times|\\cdot/g, "*")
+    .replace(/\\div/g, "/")
+    .replace(/\\dfrac/g, "\\frac")
+    .replace(/\s/g, "");
+  for (let i = 0; i < 5; i++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
+  s = s.replace(/\^\{([^{}]*)\}/g, "**($1)").replace(/\^(\d)/g, "**$1");
+  if (!/^[-+*/().\d]+$/.test(s) || !/\d/.test(s)) return null;
+  try {
+    const v = Function(`return (${s});`)() as unknown;
+    return typeof v === "number" && Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
+  }
+};
+/** 적힌 «식=값»이 적힌 대로 나오는지 본다. */
+const arithmetic = (text: string) => {
+  const faults: string[] = [];
+  let checked = 0;
+  for (const [, math] of text.matchAll(/\$([^$\n]+)\$/g)) {
+    const parts = math.split("=");
+    for (let k = 0; k + 1 < parts.length; k++) {
+      const a = parts[k].trim();
+      const b = parts[k + 1].trim();
+      if (a && a === b && !/^[a-z]$/.test(a)) faults.push(`같은 식: ${math}`);
+      const va = numeric(a.replace(/^.*(?:\\leq|\\geq|<|>|,)/, ""));
+      const vb = numeric(b.replace(/(?:\\leq|\\geq|<|>|,).*$/, ""));
+      if (va === null || vb === null) continue;
+      checked++;
+      if (Math.abs(va - vb) > 1e-9) faults.push(`계산: ${math}`);
+    }
+  }
+  return { faults, checked };
+};
 
 describe("HC10302 확장 판 x1 — 표기 검사", () => {
   it("순열 · 조합의 수의 앞 첨자 자리 «{}_»는 지나가고, 아래첨자가 없는 빈 묶음은 여전히 막는다", () => {
@@ -12,8 +120,84 @@ describe("HC10302 확장 판 x1 — 표기 검사", () => {
       "${}_{n}\\mathrm{P}_{3}=2\\times {}_{n}\\mathrm{P}_{2}+4\\times {}_{n}\\mathrm{P}_{1}$",
       "${}_{6}\\mathrm{C}_{2}=15$",
     ])
-      expect(machine(ok), ok).toEqual([]);
+      expect(moreMachine(ok), ok).toEqual([]);
     for (const bad of ["$x^{}+1$", "$f()=3$", "${}+2$", "$a{}b$"])
-      expect(machine(bad).some((m) => m.startsWith("빈 묶음")), bad).toBe(true);
+      expect(moreMachine(bad).some((m) => m.startsWith("빈 묶음")), bad).toBe(true);
+  });
+});
+
+describe("HC10302 확장 판 x1", () => {
+  it("칸마다의 문항 수는 보고서의 표와 같다(모자란 칸은 채우지 않고 보고)", () => {
+    const cells = new Map<string, number>();
+    for (const f of [...v1, ...wide]) {
+      const k = `${f.difficulties[0]} ${f.formats[0]}`;
+      cells.set(k, (cells.get(k) ?? 0) + sizeOf(f));
+    }
+    expect(Object.fromEntries(cells)).toEqual(HC10302_CELLS);
+  });
+  it("새 구조는 열다섯이고 저마다 다섯 문항이다(심화중 · 심화상 칸이 비지 않는다)", () => {
+    const fresh = xDrafts.filter(({ f }) => isFresh(f.high.spec.key));
+    expect(fresh).toHaveLength(15);
+    for (const { f, items } of fresh) expect(items, f.id).toHaveLength(5);
+    const cells = new Set(fresh.map(({ f }) => `${f.difficulties[0]} ${f.formats[0]}`));
+    expect(cells.size).toBe(15);
+  });
+  it("쓰지 않는 낱말 · 뒤 차시의 기호(조합 · 조립제법) · 기계 표기가 없다", () => {
+    for (const [bad, n] of [
+      ["$(3)^{2}-2^{2}=5$", 1],
+      ["$x+-3$", 1],
+      ["$1x+2$", 1],
+      ["${}_{5}\\mathrm{P}_{2}=20$", 0],
+    ] as const)
+      expect(machine(bad), bad).toHaveLength(n);
+    for (const { f, items } of xDrafts)
+      for (const item of items) {
+        const text = textOf(f, item);
+        expect(machine(text), f.id).toEqual([]);
+        expect(text.replace(item.content, ""), f.id).not.toMatch(BANNED);
+        expect(item.content.replace(/\?/g, ""), f.id).not.toMatch(BANNED);
+        expect(text, f.id).not.toMatch(LATER);
+      }
+  });
+  it("해설 · 오답 풀이 · 채점 기준의 수 계산은 적힌 대로 나온다(순열의 수와 계승 포함)", () => {
+    expect(arithmetic("$3\\times 4=13$").faults).toHaveLength(1);
+    expect(arithmetic("${}_{5}\\mathrm{P}_{2}=5\\times 4=21$").faults).toHaveLength(1);
+    expect(arithmetic("$4!=4\\times 3\\times 2\\times 1=24$").faults).toHaveLength(0);
+    let checked = 0;
+    for (const { f, items } of xDrafts)
+      for (const item of items) {
+        const r = arithmetic(textOf(f, item));
+        checked += r.checked;
+        expect(r.faults, f.id).toEqual([]);
+      }
+    expect(checked).toBeGreaterThan(800);
+  });
+  it("조사와 어미가 받침에 맞는다", () => {
+    expect(josaFault("방향를 바꾼다")).toHaveLength(1);
+    for (const { f, items } of xDrafts)
+      for (const item of items) expect(josaFault(textOf(f, item)), f.id).toEqual([]);
+  });
+  it("채점 줄의 흔한 오류대로 계산한 값이 정답이나 맞는 중간값이 아니다", () => {
+    for (const { f } of xDrafts)
+      for (const args of f.high.spec.args) {
+        const item = f.high.spec.make(...(args as unknown[]));
+        expect(rowFault(item), `${f.id} ${JSON.stringify(args)}`).toBe(false);
+      }
+  });
+  it("새 구조의 객관식은 다섯 문항의 정답 번호가 모두 다르고, 모든 새 구조의 다섯 정답이 서로 다르다", () => {
+    for (const { f, items } of xDrafts) {
+      if (!isFresh(f.high.spec.key)) continue;
+      const answers = items.map((d) => d.answer.trim());
+      expect(new Set(answers).size, f.id).toBe(items.length);
+      if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
+    }
+  });
+  it("새 구조마다 갈래가 셋 이상이다", () => {
+    for (const { f } of xDrafts) {
+      const s = f.high.spec;
+      if (!isFresh(s.key)) continue;
+      const branches = new Set(s.args.map((a) => s.make(...(a as unknown[])).branch));
+      expect(branches.size, s.key).toBeGreaterThanOrEqual(3);
+    }
   });
 });
