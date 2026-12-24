@@ -11,6 +11,7 @@ import {
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
+import { badDoubles } from "./doubleOrder";
 
 const LESSON = "HC10223";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -39,17 +40,17 @@ const HC10223_CELLS = {
   "기본 단답형": 20,
   "기본 서술형": 15,
   "응용 객관식": 24,
-  "응용 단답형": 19,
-  "응용 서술형": 19,
+  "응용 단답형": 23,
+  "응용 서술형": 17,
   "심화하 객관식": 15,
-  "심화하 단답형": 24,
+  "심화하 단답형": 20,
   "심화하 서술형": 20,
   "심화중 객관식": 15,
   "심화중 단답형": 24,
   "심화중 서술형": 20,
   "심화상 객관식": 18,
   "심화상 단답형": 24,
-  "심화상 서술형": 20,
+  "심화상 서술형": 16,
 };
 
 /** 해의 글 «x<-\dfrac{1}{4}»을 부등호와 끝값으로 */
@@ -81,6 +82,20 @@ describe("HC10223 확장 판", () => {
       cells.set(k, (cells.get(k) ?? 0) + items.length);
     }
     expect(Object.fromEntries(cells)).toEqual(HC10223_CELLS);
+  });
+
+  it("겹부등식의 왼쪽 끝이 오른쪽 끝보다 크지 않다(늘린 문항 · 공개한 문항, 발문 · 해설 · 보기 · 채점 기준 — 2026-12-24 검토 공통 결정 나)", () => {
+    const bad: string[] = [];
+    for (const { f, items } of [...xDrafts, ...v1Drafts])
+      for (const [v, d] of items.entries()) {
+        const note = [...f.high.notes.values()][v];
+        const text = [
+          JSON.stringify(d).replace(/\\\\/g, "\\"),
+          ...(note?.distractors ?? []),
+        ].join("\n");
+        for (const b of badDoubles(text)) bad.push(`${f.id} ${v + 1} ${b}`);
+      }
+    expect(bad).toEqual([]);
   });
 
   it("객관식 한 유형에서 한 정답 번호가 삼분의 일을 넘지 않는다(공개한 판과 합쳐)", () => {

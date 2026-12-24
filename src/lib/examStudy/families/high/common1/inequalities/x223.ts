@@ -15,7 +15,8 @@
  * - zero-coefficient-conditions: 수 두 개(p, q)가 답을 옮기기만 하고(더하는 상수), 판단은 네 꼴(모든 실수 · 해가
  *   없음 × 등호)뿐인데 공개한 다섯 문항이 네 꼴을 모두 썼다.
  */
-import { more, type HighExpansion } from "../../spec";
+import { remark, retext, rewrong } from "../../more";
+import { more, type HighCase, type HighExpansion } from "../../spec";
 import { X223_EXTRA } from "./x223extra";
 import { i23 } from "./i23";
 import { F as KF, type Frac } from "./kit";
@@ -84,6 +85,20 @@ function count2(p: ReturnType<typeof ray>, r: ReturnType<typeof ray>): number {
   }
   return n;
 }
+/** 만점 문장이 re 에 맞는 채점 줄의 대안 뒤에 글을 잇는다(2026-12-24 검토). */
+function alt(item: HighCase, re: RegExp, text: string): HighCase {
+  const at = item.steps.findIndex(
+    (l) => typeof l !== "string" && re.test(l[0] as string),
+  );
+  if (at < 0) return item;
+  const line = item.steps[at] as Exclude<HighCase["steps"][number], string>;
+  return remark(item, at, 2, `${line[2] as string} ${text}`);
+}
+/** 오답 설명 모두에 바꾸기를 한다. */
+const rewords = (item: HighCase, from: RegExp, to: string): HighCase => ({
+  ...item,
+  wrong: (item.wrong ?? []).map((w) => [w[0], w[1].replace(from, to)]),
+});
 const sideSum = (s: Side, i: 1 | 2) => s.reduce((v, p) => v + p[0] * p[i], 0);
 const collect = ([l, rel, r]: Ineq) =>
   ray(sideSum(l, 1) - sideSum(r, 1), rel, sideSum(r, 2) - sideSum(l, 2));
@@ -377,6 +392,13 @@ export const x223: HighExpansion = {
       },
       // 답에 쓰이는 값: 정리한 상수 K=r-p, 끝점 m, q. 같은 K/m에 q만 다른 것(더하는 상수)도 같게 본다.
       twin: (form, p, q, r, m) => `${form}|${(r - p) / m}|${Math.abs(m)}`,
+      // 검토 32④ · 33⑤ · 34③: 적힌 식은 끝점을 상수항으로 나눈 것이다.
+      patch: (item) =>
+        rewords(
+          item,
+          /^끝점을 계수로 나눈 것이 아니라 계수를 끝점으로 나눈 것으로 보아/,
+          "상수항을 끝점으로 나누어야 하는데 거꾸로 끝점을 상수항으로 나누어",
+        ),
       count: 5,
     }),
     "range-of-two-variable-expression": more<[Box, Box, number, number]>({
@@ -498,7 +520,14 @@ export const x223: HighExpansion = {
         };
         const [lo, li, hi, hi2] =
           k.n > 0 ? [a, x[1], b, x[3]] : [b, x[3], a, x[1]];
-        return spanKey(F(lo.n, lo.d), li, F(hi.n, hi.d), hi2);
+        // 끝값이 정수가 아니면 그 끝의 등호는 답에 쓰이지 않는다(검토 36 ↔ 39).
+        const whole = (v: { n: number; d: number }) => v.n % v.d === 0;
+        return spanKey(
+          F(lo.n, lo.d),
+          whole(lo) && li,
+          F(hi.n, hi.d),
+          whole(hi) && hi2,
+        );
       },
       count: 5,
     }),
@@ -560,16 +589,29 @@ export const x223: HighExpansion = {
         if (!all.some((x) => x.up) || all.every((x) => x.up))
           return "한쪽으로 열림";
         // 세 해에 모두 드는 정수를 직접 센다.
-        let n = 0;
-        for (let k = -30; k <= 30; k++)
-          if (
-            all.every((x) =>
-              Math.abs(k - x.e) < 1e-9 ? x.in : x.up ? k > x.e : k < x.e,
+        const countOf = (xs: typeof all) => {
+          let n = 0;
+          for (let k = -30; k <= 30; k++)
+            if (
+              xs.every((x) =>
+                Math.abs(k - x.e) < 1e-9 ? x.in : x.up ? k > x.e : k < x.e,
+              )
             )
-          )
-            n++;
-        return (n < 2 || n > 9) && "정수의 개수";
+              n++;
+          return n;
+        };
+        const n = countOf(all);
+        if (n < 2 || n > 9) return "정수의 개수";
+        // 2026-12-24 검토 44 ~ 48: 분수 부등식을 지워도 답이 같으면 쓸모없는 조건이다.
+        return countOf(all.slice(0, 2)) === n && "분수 부등식이 답에 안 쓰임";
       },
+      // 검토 44: 하나 바깥의 정수는 세 부등식 가운데 «적어도 하나»를 만족시키지 않는다.
+      patch: (item) =>
+        retext(
+          item,
+          "어느 하나를 만족시키지 않는다",
+          "적어도 하나를 만족시키지 않는다",
+        ),
       twin: ([A, r1, B, r2, C], [u, p, m, rel, v, r, d]) => {
         const all = [
           onePair(A, r1, B),
@@ -586,7 +628,8 @@ export const x223: HighExpansion = {
           ? spanKey(F(lo.n, lo.d), lo.in, F(hi.n, hi.d), hi.in)
           : "없음";
       },
-      count: 5,
+      // 분수 부등식이 답을 줄이는 조건(검토 44 ~ 48)으로 고르면 셋이다.
+      count: 3,
     }),
     "transfer-given-solution": more<[Rel, Rel, number, Pair, Pair, Rel]>({
       domain:
@@ -633,6 +676,17 @@ export const x223: HighExpansion = {
         const kD = d[0] - d[1] * m;
         return rayKey(aNeg ? -kC : kC, rel, aNeg ? -kD : kD);
       },
+      // 검토 55 · 56: «a<0이므로 a는 음수이고»의 되풀이, 53⑤: 뜻 없는 괄호.
+      patch: (item) =>
+        rewords(
+          retext(
+            item,
+            /\$a[<>]0\$이므로 \$a\$는 (음수|양수)이고, 양변을/,
+            "$a$는 $1이므로 양변을",
+          ),
+          /-\\left\(([^$]*)\\right\)\$/,
+          "-$1$",
+        ),
       count: 5,
     }),
     "system-constants-from-number-line": more<
@@ -722,6 +776,21 @@ export const x223: HighExpansion = {
         (Math.abs(fx) === Math.abs(fy) && "한 식"),
       twin: (u, v, [fx, fy]) => boxKey(u, (fx + fy) / 2, v, (fx - fy) / 2),
       same: (u, v) => [boxesKey(u, v)],
+      // 검토 72 ~ 76: 기준 2 · 3 이 인정하는 «끝값 네 쌍» 풀이가 기준 1 에서 점수를 잃지 않게 한다.
+      patch: (item) => {
+        const at = item.steps.findIndex((l) => typeof l !== "string");
+        if (at < 0) return item;
+        const line = item.steps[at] as Exclude<
+          HighCase["steps"][number],
+          string
+        >;
+        return remark(
+          item,
+          at,
+          2,
+          `${line[2] as string} $x+y$, $x-y$의 끝값 네 쌍마다 $x$, $y$를 구해 식의 값을 구할 준비를 해도 된다. 다만 최솟값과 최댓값이 끝값에서 나오는 까닭을 밝혀야 한다.`,
+        );
+      },
       count: 5,
     }),
     "range-of-product": more<[Box, Box]>({
@@ -831,6 +900,28 @@ export const x223: HighExpansion = {
       // p는 양변에서 지워진다. 답에 쓰이는 값: k, 방향이 바뀌는가, 끝점 m, 등호
       twin: (k, p, rel, s, m) =>
         `${k}|${big(rel) === big(s)}|${m}|${closed(rel)}`,
+      // 검토 94 ↔ 공개-111: 부등식이 글자까지 같고 주어진 해만 다르면 같은 문항이다(등호만 다른 것도).
+      same: (k, p, rel) => [`부등식|${k}|${p}|${big(rel)}`],
+      // 검토 96: 계수가 1이면 «부등식은 x≥-3이고, 해는 x≥-3»으로 되풀이된다. 넣은 식을 그대로 적는다.
+      // 넣은 a는 그 줄에서 읽는다(줄이 되풀이할 때만 바꾼다).
+      patch: (item, k, p, rel) => {
+        const lin = (c: number, d: number) =>
+          `${c === 1 ? "" : c === -1 ? "-" : c}x${d > 0 ? `+${d}` : d < 0 ? d : ""}`;
+        const re =
+          /\$a=(-?\d+)\$을 넣으면 부등식은 \$([^$]*)\$이고, 해는 \$\2\$이 된다\./;
+        return {
+          ...item,
+          steps: item.steps.map((l) =>
+            typeof l === "string"
+              ? l.replace(re, (_w, at: string, sol: string) => {
+                  const a = Number(at);
+                  const put = `$${lin(a, p)}${rel === "<" || rel === ">" ? rel : `${rel} `}${lin(k, a * a + p - k * k)}$`;
+                  return `$a=${a}$을 넣으면 ${put}이고, 정리하면 $${sol}$이다.`;
+                })
+              : l,
+          ),
+        };
+      },
       count: 5,
     }),
     "range-of-quotient": more<[Box, Box]>({
@@ -867,6 +958,15 @@ export const x223: HighExpansion = {
       same: ([a, b], [c, d]) => [
         boxesKey([a, true, b, true], [c, true, d, true]),
       ],
+      // 검토 102 ~ 106: 두 끝값 사이의 값이 모두 나오는 까닭을 적는다.
+      patch: (item, [x0, x1], [y0, y1]) => ({
+        ...item,
+        steps: item.steps.map((l) =>
+          typeof l === "string" && /^두 범위는 모두/.test(l)
+            ? `${l} 그 사이의 값도 모두 나온다. $x$의 값을 $${x1}$에 두고 $y$를 $${y0}$부터 $${y1}$까지 움직이면 $${x1 * y0}$부터 $${x1 * y1}$까지, $x$의 값을 $${x0}$에 두면 $${x0 * y1}$부터 $${x0 * y0}$까지의 값이 모두 나오고, 두 범위가 모두 $0$을 포함하므로 합치면 빈틈이 없다.`
+            : l,
+        ),
+      }),
       count: 5,
     }),
     "square-coefficient-four-cases": more<[number, Rel, number]>({
@@ -875,9 +975,11 @@ export const x223: HighExpansion = {
       branch: "남는 부등식이 참 / 거짓",
       load: "k 6 이하",
       each: () => sample(60, 21, range(1, 6), RELS, [1, -1]),
-      // a를 -a로 바꾸면 s의 부호가 바뀐다.
-      twin: (k, rel) => `${k}|${rel}`,
-      count: 5,
+      // a를 -a로 바꾸면 s의 부호가 바뀌고, x를 -x로 함께 바꾸면 부등호의 방향이 바뀐다. 등호만 다른 것도 같은
+      // 문항으로 본다(2026-12-24 검토 107 ↔ 108, 111 ↔ 공개-141). 남는 것은 k 하나다.
+      twin: (k) => `${k}`,
+      // 공개한 문항이 쓰지 않은 k가 하나뿐이다(k 하나만 남는 열쇠).
+      count: 1,
     }),
     // ── 2차(2026-12-24 총괄 지시 1): 까닭을 적지 않았던 다섯 유형을 재어 늘린다 ──
     "relation-letter-end-count": more<

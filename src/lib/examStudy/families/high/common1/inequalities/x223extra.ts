@@ -310,6 +310,14 @@ const expressionRangeInverse = spec({
       if (x.xLo.d > 4 || x.xHi.d > 4) return "분모";
       // 등호를 따지는 끝이 하나는 있게 한다(정수 끝).
       if (x.yLo.d !== 1 && x.yHi.d !== 1) return "정수 끝 없음";
+      // 2026-12-24 검토 49: 구하는 식이 주어진 식의 배수이면(2x+2 와 4x+4) 각 변을 나누기만 해도 되어 x의 범위를
+      // 거치는 뜻이 없다.
+      if (r * q === p * c) return "주어진 식의 배수";
+      // 기준 1 의 흔한 오류(상수를 없애지 않고 p로 나눔)대로 해도 정답이 나오면 버린다.
+      if (p > 0) {
+        const slip = exprRange(lo, li, hi, hiIn, p, 0, r, c);
+        if (slip.count === x.count) return "오류대로 해도 정답";
+      }
       return (x.count < 3 || x.count > 15) && "개수";
     },
     twin: (lo, li, hi, hiIn, p, q, r, c) => {
@@ -376,7 +384,7 @@ const expressionRangeInverse = spec({
               : `각 변을 음수 $${p}$로 나누면 부등호의 방향이 바뀌어 $${xRange}$이다.`
           }`,
           `각 변에서 상수를 없앴으나 $${p}$로 나누어 $x$의 범위를 바르게 구하지 못했다.`,
-          `$${lo}${loIn ? "\\le " : "<"}${P}$와 $${P}${hiIn ? "\\le " : "<"}${hi}$를 각각 풀어 공통부분으로 $x$의 범위를 구해도 된다.`,
+          `$${lo}${loIn ? "\\le " : "<"}${P}$와 $${P}${hiIn ? "\\le " : "<"}${hi}$를 각각 풀어 공통부분으로 $x$의 범위를 구해도 된다. $x$의 범위를 따로 쓰지 않고, 주어진 범위를 구하는 식의 $x$항의 범위로 바로 바꾸어도(예: 각 변을 같은 수로 나누거나 같은 수를 곱함) 이 기준과 다음 기준의 점수를 모두 준다.`, // 2026-12-24 검토 49 ~ 52
           p < 0
             ? `음수 $${p}$로 나누면서 부등호의 방향을 바꾸지 않았다.`
             : `각 변의 상수를 없애지 않고 $${p}$로 나누었다.`,
@@ -603,7 +611,7 @@ const twoT = (al: number, be: number) =>
 const substitutionRange = spec({
   key: "substitution-range-count",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용", // 2026-12-24 검토 58 ~ 61: 경우 나누기가 없고 대입이 한 번 더 있을 뿐이라 응용으로 내린다.
   title: "합이 정해진 두 수의 조건으로 구하는 식의 값의 정수",
   ability: "problem_solving",
   plan: "관계식으로 y를 x의 식으로 바꿔 y의 조건을 x의 위 끝으로 옮기고, x의 조건과 함께 x의 범위를 정한 뒤 식의 범위를 구한다.",
