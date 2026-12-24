@@ -24,6 +24,7 @@ import { closurePairsMinimal } from "./closure-pairs-minimal";
 import { closureTwoRules } from "./closure-two-rules";
 import { closureCyclesProof } from "./closure-cycles-proof";
 import { elementSumTwoQuadratics } from "./element-sum-two-quadratics";
+import { intervalRosterParameter } from "./interval-roster-parameter";
 import { periodicComplexRoster } from "./periodic-complex-roster";
 import { productSetRecover } from "./product-set-recover";
 import { productSetWithLetter } from "./product-set-with-letter";
@@ -76,5 +77,6 @@ export const lesson: HighLessonSpecs = {
     elementSumTwoQuadratics,
     productSetRecover,
     closureCyclesProof,
+    intervalRosterParameter,
   ],
 };
