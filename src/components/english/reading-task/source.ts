@@ -8,6 +8,11 @@ import type {
   EnglishReadingTaskCreateInput,
 } from "@/contracts/englishReading.contract";
 import type { EnglishReadingSuggestionSwitch } from "@/contracts/englishReadingSuggestion.contract";
+import type {
+  EnglishItemPage,
+  EnglishItemQuery,
+} from "@/contracts/englishItem.contract";
+import type { StoredReadingUnit } from "@/lib/english/reading-bank/store";
 import type { ReadingFreezeIssue } from "@/lib/english/reading/freeze";
 import type {
   ReadingClassOption,
@@ -48,6 +53,13 @@ export interface ReadingTaskSource {
   today(): string;
   classes(signal?: AbortSignal): Promise<ReadingClassOption[]>;
   sets(signal?: AbortSignal): Promise<ReadingSetOption[]>;
+  /** 지문 문항 은행에서 찾기 — 지문 · 문항 · 칸마다의 개수(`englishItem.contract.ts`) */
+  items(
+    query: EnglishItemQuery,
+    signal?: AbortSignal,
+  ): Promise<EnglishItemPage>;
+  /** 은행 지문 한 벌(정답 · 해설까지) — 고르기 창의 미리보기 */
+  bankUnit(unitId: string, signal?: AbortSignal): Promise<StoredReadingUnit>;
   tasks(signal?: AbortSignal): Promise<ReadingTaskSummary[]>;
   task(taskId: string, signal?: AbortSignal): Promise<ReadingTaskDetail>;
   /** `created` 가 거짓이면 같은 열쇠 · 같은 내용의 앞 요청이 이미 들어가 있었다 */

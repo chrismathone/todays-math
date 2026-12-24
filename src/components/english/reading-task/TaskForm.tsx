@@ -34,7 +34,10 @@ import {
   targetText,
   type Target,
 } from "../listening/practice-teacher/TargetPicker";
+import type { EnglishItemRow } from "@/contracts/englishItem.contract";
 import { ClosedMenuNotice } from "../student-menu/ClosedMenuNotice";
+import { BankPicker } from "./BankPicker";
+import { pickedUnits, typesText } from "./bankPicks";
 import { periodText, rulesText } from "./model";
 import t from "./readingTask.module.css";
 import { effectiveRules, RulesFields } from "./RulesFields";
@@ -81,21 +84,25 @@ export function TaskForm({
   const [fresh, setFresh] = useState(false);
   const [title, setTitle] = useState("");
   const [setIds, setSetIds] = useState<string[]>(set ? [set.id] : []);
+  /** 은행에서 담은 문항 — 담은 차례 */
+  const [bank, setBank] = useState<EnglishItemRow[]>([]);
   const [target, setTarget] = useState<Target>(EMPTY_TARGET);
   const [startDate, setStartDate] = useState(today);
   const [dueDate, setDueDate] = useState(() => addDays(today, 7));
   const [due, setDue] = useState<"on" | "off">("on");
   const [picked, setPicked] = useState(ENGLISH_READING_DEFAULT_RULES);
-  const [dialog, setDialog] = useState<"sets" | "target" | null>(null);
+  const [dialog, setDialog] = useState<"sets" | "bank" | "target" | null>(null);
   const [error, setError] = useState<{ text: string; lines: string[] } | null>(
     null,
   );
   // 보관함에서 쓰던 과제와 세트에서 연 과제가 같이 살아 있을 수 있다 — 고정 id 면 이름표가 숨은 쪽 칸을 가리킨다
   const titleId = useId();
   const setsRef = useRef<HTMLButtonElement>(null);
+  const bankRef = useRef<HTMLButtonElement>(null);
   const targetRef = useRef<HTMLButtonElement>(null);
 
-  const rules = effectiveRules(picked);
+  const units = pickedUnits(bank);
+  const rules = effectiveRules(picked, units.length > 0);
   const endDate = due === "on" ? dueDate : null;
   const chosen = setIds
     .map((id) => [...(sets.value ?? []), set].find((one) => one?.id === id))
@@ -108,7 +115,12 @@ export function TaskForm({
       .filter((cls) => target.classIds.includes(cls.id))
       .flatMap((cls) => cls.students.map((student) => student.id)),
   ]).size;
-  const questions = chosen.reduce((sum, set) => sum + set.questions, 0);
+  const setQuestions = chosen.reduce((sum, set) => sum + set.questions, 0);
+  const questions = setQuestions + bank.length;
+  // 은행이 붙인 지문 이름은 글의 내용을 말한다 — 학생이 보는 제목으로 쓰지 않는다
+  const name =
+    title.trim() ||
+    (chosen[0]?.title ?? (bank.length ? `지문 문항 ${bank.length}개` : ""));
   const periodDays = endDate === null ? 0 : daysBetween(startDate, endDate);
   const badPeriod =
     periodDays < 0
@@ -123,7 +135,7 @@ export function TaskForm({
         ? `따로 고르는 학생은 ${ENGLISH_READING_STUDENTS_MAX}명까지입니다.`
         : "";
   const ready =
-    chosen.length > 0 &&
+    questions > 0 &&
     students > 0 &&
     !badPeriod &&
     !tooMany &&
@@ -136,8 +148,9 @@ export function TaskForm({
     try {
       const { task, created } = await source.create({
         requestId,
-        title: title.trim() || chosen[0]!.title,
+        title: name,
         setIds: chosen.map((set) => set.id),
+        items: units.flatMap(({ rows }) => rows.map(({ ref }) => ref)),
         classIds: target.classIds,
         studentIds: target.studentIds,
         startDate,
@@ -151,16 +164,31 @@ export function TaskForm({
         setRequestId(newRequestId());
         setFresh(true);
       }
+      const issues = refused?.issues ?? [];
+      // 바뀐 지문은 옛 판을 쥐고 있다 — 담은 것에서 빼야 다시 고를 때 새 판이 담긴다
+      const changed = refused?.code === "ITEM_CHANGED";
+      if (changed) {
+        const gone = new Set(
+          issues.map((issue) => units[issue.set! - chosen.length]?.setId),
+        );
+        setBank((now) => now.filter(({ ref }) => !gone.has(ref.setId)));
+      }
+      // 서버의 자리는 세트 뒤에 은행 지문을 이은 차례다
+      const titles = [...chosen, ...units].map((one) => one.title);
       setError({
         text: readingErrorText(e),
-        lines: (refused?.issues ?? []).map((issue) =>
+        lines: issues.map((issue) =>
           [
-            issue.set === null ? "" : (chosen[issue.set]?.title ?? ""),
+            issue.set === null ? "" : (titles[issue.set] ?? ""),
             issue.question === null ? "" : `${issue.question + 1}번`,
           ]
             .filter(Boolean)
             .join(" · ")
-            .concat(issue.set === null ? "" : " — ", issue.message),
+            .concat(
+              issue.set === null ? "" : " — ",
+              issue.message,
+              changed ? " 담은 것에서 뺐습니다." : "",
+            ),
         ),
       });
     } finally {
@@ -217,7 +245,7 @@ export function TaskForm({
                   {chosen.length ? (
                     <>
                       <b>{chosen.length}세트</b>
-                      <em>{questions}문항 · 적힌 차례대로 풉니다</em>
+                      <em>{setQuestions}문항 · 적힌 차례대로 풉니다</em>
                     </>
                   ) : (
                     <em>아직 고르지 않음</em>
@@ -259,13 +287,66 @@ export function TaskForm({
                   </ol>
                 ) : null}
               </Field>
+              <Field label="은행 문항" span>
+                <div className={`${s.pick} ${units.length ? "" : s.pickEmpty}`}>
+                  {units.length ? (
+                    <>
+                      <b>{bank.length}문항</b>
+                      <em>
+                        지문 {units.length}편
+                        {chosen.length ? " · 세트 뒤에 풉니다" : ""}
+                      </em>
+                    </>
+                  ) : (
+                    <em>아직 고르지 않음</em>
+                  )}
+                  <button
+                    ref={bankRef}
+                    type="button"
+                    className={`${s.btn} ${s.sm}`}
+                    onClick={() => setDialog("bank")}
+                  >
+                    문항 고르기
+                  </button>
+                </div>
+                {units.length ? (
+                  <ol className={s.sent} aria-label="고른 은행 문항">
+                    {units.map((unit, index) => (
+                      <li key={unit.setId}>
+                        <em>{index + 1}</em>
+                        <p>
+                          {unit.title}
+                          <small>
+                            {unit.grade} ·{" "}
+                            {typesText(unit.rows.map(({ type }) => type))}
+                          </small>
+                        </p>
+                        <button
+                          type="button"
+                          className={`${s.btn} ${s.xs}`}
+                          aria-label={`${unit.title} 빼기`}
+                          onClick={() =>
+                            setBank((now) =>
+                              now.filter(({ ref }) => ref.setId !== unit.setId),
+                            )
+                          }
+                        >
+                          빼기
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+              </Field>
               <Field label="제목" htmlFor={titleId} span>
                 <input
                   id={titleId}
                   className={s.input}
                   maxLength={TITLE_MAX}
                   value={title}
-                  placeholder={chosen[0]?.title ?? "비우면 첫 세트의 제목"}
+                  placeholder={
+                    title.trim() ? "" : name || "비우면 첫 세트의 제목"
+                  }
                   onChange={(e) => setTitle(e.target.value)}
                 />
               </Field>
@@ -357,6 +438,7 @@ export function TaskForm({
             <RulesFields
               rules={picked}
               noDue={endDate === null}
+              bank={units.length > 0}
               onChange={setPicked}
             />
           </div>
@@ -371,14 +453,14 @@ export function TaskForm({
             <div className={s.sideBody}>
               <ul>
                 <li>
-                  {chosen.length ? (
+                  {questions ? (
                     <>
-                      <b>{title.trim() || chosen[0]!.title}</b> · {questions}
+                      <b>{name}</b> · {questions}
                       문항
                     </>
                   ) : (
                     <>
-                      세트 <b>아직 고르지 않음</b>
+                      문항 <b>아직 고르지 않음</b>
                     </>
                   )}
                 </li>
@@ -431,6 +513,18 @@ export function TaskForm({
           returnFocus={setsRef}
           onApply={(ids) => {
             setSetIds(ids.slice(0, ENGLISH_READING_SETS_MAX));
+            setDialog(null);
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog === "bank" ? (
+        <BankPicker
+          source={source}
+          initial={bank}
+          returnFocus={bankRef}
+          onApply={(rows) => {
+            setBank(rows);
             setDialog(null);
           }}
           onCancel={() => setDialog(null)}

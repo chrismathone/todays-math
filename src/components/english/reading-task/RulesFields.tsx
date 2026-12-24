@@ -17,15 +17,21 @@ import s from "@/components/check-sheet/checkSheet.module.css";
 import { RELEASE_OPTIONS } from "./model";
 import t from "./readingTask.module.css";
 
-/** 계약이 거절하는 조합을 걷어 낸 보낼 규칙 */
+/** 계약이 거절하는 조합을 걷어 낸 보낼 규칙. `bank` — 은행 문항이 들었다(종이가 없어 답만 넣을 수 없다) */
 export const effectiveRules = (
   rules: EnglishReadingRules,
-): EnglishReadingRules => ({
-  ...rules,
-  retryWrongOnly: rules.retryWrongOnly && rules.release === "afterSubmit",
-  reviewBeforeRetry: rules.reviewBeforeRetry && rules.release === "afterSubmit",
-  shuffle: rules.shuffle && !rules.answerOnly,
-});
+  bank = false,
+): EnglishReadingRules => {
+  const answerOnly = rules.answerOnly && !bank;
+  return {
+    ...rules,
+    answerOnly,
+    retryWrongOnly: rules.retryWrongOnly && rules.release === "afterSubmit",
+    reviewBeforeRetry:
+      rules.reviewBeforeRetry && rules.release === "afterSubmit",
+    shuffle: rules.shuffle && !answerOnly,
+  };
+};
 
 const ON_OFF = [
   ["on", "있음"],
@@ -35,16 +41,20 @@ const ON_OFF = [
 export function RulesFields({
   rules,
   noDue,
+  bank,
   onChange,
 }: {
   rules: EnglishReadingRules;
   /** 마감이 없다 — «마감 뒤» 공개는 열리지 않는다 */
   noDue: boolean;
+  /** 은행 문항이 들었다 — «답만 넣기»는 열리지 않는다 */
+  bank: boolean;
   onChange: (rules: EnglishReadingRules) => void;
 }) {
   const set = (patch: Partial<EnglishReadingRules>) =>
     onChange({ ...rules, ...patch });
   const afterSubmit = rules.release === "afterSubmit";
+  const answerOnly = rules.answerOnly && !bank;
   return (
     <div className={`${s.g2} ${t.fields}`}>
       <Field label="목표 점수">
@@ -151,19 +161,26 @@ export function RulesFields({
       </Field>
       <Field label="푸는 방법">
         <Switch
-          checked={rules.answerOnly}
+          checked={answerOnly}
+          disabled={bank}
           onChange={(answerOnly) => set({ answerOnly })}
           title="종이로 풀고 답만 넣기"
           detail="화면에 지문과 발문을 보이지 않습니다"
         />
+        {bank ? (
+          <p className={s.pathRule} role="note">
+            은행 문항이 든 과제는 화면에서 풉니다. 종이로 풀고 답만 넣을 수
+            없습니다.
+          </p>
+        ) : null}
         <Switch
-          checked={rules.shuffle && !rules.answerOnly}
-          disabled={rules.answerOnly}
+          checked={rules.shuffle && !answerOnly}
+          disabled={answerOnly}
           onChange={(shuffle) => set({ shuffle })}
           title="문항 순서 섞기"
           detail="묶음 안에서만 섞습니다"
         />
-        {rules.answerOnly ? (
+        {answerOnly ? (
           <p className={s.pathRule} role="note">
             종이로 풀고 답만 넣는 과제는 종이의 문항 차례를 따르므로 섞을 수
             없습니다.

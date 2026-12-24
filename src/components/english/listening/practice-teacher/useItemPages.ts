@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «듣기 문항» 목록 읽기 — 조건이 바뀌면 처음부터, 아래로 내리면 이어서(2026-12-22).
+ * 문항 목록 읽기(«듣기 문항» · 지문 은행의 «문항 고르기») — 조건이 바뀌면 처음부터, 아래로 내리면 이어서(2026-12-22).
  * 새 조건을 읽는 동안 앞의 목록을 흐리게 두고, 늦게 온 옛 조건의 답은 버린다.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -42,9 +42,10 @@ const EMPTY: State = {
   error: null,
 };
 
-const errorOf = (cause: unknown): PagesError => ({
+type ErrorText = (cause: unknown) => string;
+const errorOf = (cause: unknown, text: ErrorText): PagesError => ({
   waiting: cause instanceof PracticeRequestError && cause.status === 503,
-  message: practiceErrorText(cause),
+  message: text(cause),
 });
 const heads = (s: Pick<State, "items" | "sets">, n: number) =>
   [
@@ -53,10 +54,12 @@ const heads = (s: Pick<State, "items" | "sets">, n: number) =>
   ].join();
 
 export function useItemPages(
-  source: TeacherPracticeSource,
+  source: Pick<TeacherPracticeSource, "items">,
   query: EnglishItemQuery,
   active: boolean,
   refresh = 0,
+  /** 못 읽은 까닭의 말 — 모듈의 함수 하나를 준다(그릴 때마다 새로 짓지 않는다) */
+  errorText: ErrorText = practiceErrorText,
 ) {
   const key = JSON.stringify(query);
   const [state, setState] = useState<State>(EMPTY);
@@ -99,12 +102,12 @@ export function useItemPages(
           ...EMPTY,
           key,
           facets: prev.facets,
-          error: errorOf(cause),
+          error: errorOf(cause, errorText),
         }));
       },
     );
     return () => abort.abort();
-  }, [source, key, active, refresh, again]);
+  }, [source, key, active, refresh, again, errorText]);
 
   const loadMore = useCallback(() => {
     if (state.key !== key || !state.nextCursor) return;
@@ -144,14 +147,13 @@ export function useItemPages(
           setMore(null);
         },
         (cause: unknown) => {
-          if (!abort.signal.aborted)
-            setMore({ key, error: practiceErrorText(cause) });
+          if (!abort.signal.aborted) setMore({ key, error: errorText(cause) });
         },
       )
       .finally(() => {
         if (loadingMore.current === abort) loadingMore.current = null;
       });
-  }, [source, key, state.key, state.nextCursor]);
+  }, [source, key, state.key, state.nextCursor, errorText]);
   useEffect(() => () => loadingMore.current?.abort(), []);
 
   const current = state.key === key;

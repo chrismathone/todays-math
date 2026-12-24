@@ -52,7 +52,7 @@ export const STALE_LINE = {
 
 /** 규칙 한 줄들 — 시작 전에 보인다 */
 export function ruleLines(view: EnglishReadingStudentView): string[] {
-  const { rules } = view;
+  const { rules, bank } = view;
   return [
     rules.passMark === null ? null : `목표 ${rules.passMark}점`,
     `${rules.maxAttempts}번까지 풀 수 있습니다`,
@@ -67,11 +67,34 @@ export function ruleLines(view: EnglishReadingStudentView): string[] {
     ...(rules.answerOnly
       ? ["문제는 종이로 보고 답만 넣습니다"]
       : [
-          "묶음을 넘기면 앞 묶음은 고칠 수 없습니다",
+          bank === "all"
+            ? "지문을 오가며 풀고, 제출하기 전까지 고칠 수 있습니다"
+            : "묶음을 넘기면 앞 묶음은 고칠 수 없습니다",
+          bank === "mixed" ? "은행 지문은 서로 오가며 풉니다" : null,
           "푸는 도중에 나가면 나간 때와 돌아온 때가 선생님 기록에 남습니다",
         ]),
   ].filter((line): line is string => line !== null);
 }
+
+/** 안 푼 문항 — 지문이 여럿이면 어느 문항인지 번호까지(다섯 개까지) */
+export const unansweredLine = (numbers: readonly number[], many: boolean) =>
+  numbers.length
+    ? `안 푼 문항 ${numbers.length}개${
+        many
+          ? `(${numbers
+              .slice(0, 5)
+              .map((number) => `${number}번`)
+              .join(" · ")}${numbers.length > 5 ? " …" : ""})`
+          : ""
+      }. `
+    : "";
+
+/** 한 지문의 문항 번호 — «4» · «2 ~ 3» */
+export const numberRange = (questions: readonly { number: number }[]) => {
+  const first = questions[0]!.number;
+  const last = questions.at(-1)!.number;
+  return first === last ? String(first) : `${first} ~ ${last}`;
+};
 
 /** 목록 줄의 상태 */
 export function taskStatus(task: EnglishReadingStudentTask): {

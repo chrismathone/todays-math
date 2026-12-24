@@ -26,7 +26,8 @@ import s from "./items.module.css";
 
 type Facets = EnglishItemPage["facets"];
 
-function Facet<V extends string | number>({
+/** 거르기의 한 칸 — 지문 은행의 «문항 고르기»도 쓴다 */
+export function Facet<V extends string | number>({
   title,
   options,
   selected,

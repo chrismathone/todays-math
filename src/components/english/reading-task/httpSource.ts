@@ -2,6 +2,11 @@
  * 지문 과제 교사 화면의 운영 원천 — `/api/english/reading/…`(`readingTaskRoutes.ts` 의 교사 표). `{ data }` 봉투, 거절은
  * `{ error: { code, message } }`.
  */
+import {
+  englishItemPaths,
+  type EnglishItemPage,
+} from "@/contracts/englishItem.contract";
+import type { StoredReadingUnit } from "@/lib/english/reading-bank/store";
 import { kstDateOf } from "@/lib/kstDate";
 import { READING_TEACHER_BASE } from "@/lib/readingTaskRoutes";
 
@@ -73,6 +78,11 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
     today: () => kstDateOf(new Date()),
     classes: (signal) => read<ReadingClassOption[]>("classes", signal),
     sets: (signal) => read<ReadingSetOption[]>("sets", signal),
+    items: async (query, signal) =>
+      dataOf<EnglishItemPage>(
+        await call(englishItemPaths.list(query), { signal }),
+      ),
+    bankUnit: (id, signal) => read<StoredReadingUnit>(`bank/${id}`, signal),
     tasks: (signal) => read<ReadingTaskSummary[]>("tasks", signal),
     task: (id, signal) => read<ReadingTaskDetail>(`tasks/${id}`, signal),
     async create(input) {

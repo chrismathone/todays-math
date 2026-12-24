@@ -45,7 +45,7 @@ export function ReadingDevClient({
           borderBottom: "1px solid #eadfa8",
         }}
       >
-        시연 화면 ({today}) — 지어낸 과제 다섯과 네 주의 오답. 새로 고치면
+        시연 화면 ({today}) — 지어낸 과제 일곱과 네 주의 오답. 새로 고치면
         처음으로 돌아갑니다.
       </p>
       <StudentAppShell

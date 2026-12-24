@@ -225,3 +225,174 @@
   list-style: disc;
   font-weight: 500;
 }
+
+/*
+ * 문항 고르기 — 거르기 | 지문 목록 | 고른 지문. 단추 · 거르기 · 줄의 모양은 «듣기 문항»(`items.module.css` 의 `.board`)의 것이고, 여기는
+ * 창 안에 놓는 짜임과 글을 읽는 칸만 둔다. 짜임은 창의 폭으로 가른다.
+ */
+div.bank {
+  container-type: inline-size;
+  display: block;
+  height: 100%;
+}
+.bank > * {
+  min-width: 0;
+}
+.bankFilters,
+.bankMain,
+.bankUnit {
+  float: left;
+  height: 100%;
+}
+form.bankFilters {
+  width: 232px;
+  align-content: start;
+  padding: 16px;
+  border-right: 1px solid var(--pt-track);
+  overflow-y: auto;
+}
+.bankMain {
+  display: flex;
+  flex-direction: column;
+  width: calc((100% - 232px) * 0.44);
+}
+.bankUnit {
+  width: calc((100% - 232px) * 0.56);
+  border-left: 1px solid var(--pt-track);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bankMain p.bankTotal {
+  padding: 14px 14px 10px;
+}
+.bankRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-bottom: 1px solid var(--pt-we);
+}
+.bankRow[data-selected] {
+  background: var(--pt-soft);
+  box-shadow: inset 3px 0 0 var(--pt-accent);
+}
+/* 지문의 이름은 두 줄까지 — 글을 고르는 근거라 한 줄로 자르지 않는다 */
+.bankRow .bankName b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.bankPassage {
+  margin: 14px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--pt-track);
+  border-radius: 10px;
+  background: var(--pt-wash);
+}
+.bankPassage img {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto 12px;
+}
+.bankPassage p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+.bankPassage u,
+.bankPrompt u {
+  text-underline-offset: 3px;
+}
+.bankUnit p.bankRule {
+  margin: 0 16px 10px;
+  color: var(--pt-accent-h);
+  font-size: 13px;
+  font-weight: 650;
+}
+.bankQuestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bankQuestions > li {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--pt-track);
+}
+.bankQuestions > li > label {
+  width: fit-content;
+  min-height: 32px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.bankQuestions p.bankPrompt {
+  margin: 2px 0 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.bankQuestions ol.bankOptions {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.bankOptions li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 4px;
+}
+.bankQuestions p.bankAnswer {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.bankAnswer b {
+  margin-right: 4px;
+  color: var(--pt-ink);
+}
+/* 창이 좁으면 거르기를 위로, 더 좁으면 셋을 차례로 */
+@container (max-width: 940px) {
+  form.bankFilters {
+    float: none;
+    width: auto;
+    height: auto;
+    max-height: 210px;
+    border-right: 0;
+    border-bottom: 1px solid var(--pt-track);
+  }
+  .bankMain,
+  .bankUnit {
+    height: calc(100% - 210px);
+  }
+  .bankMain {
+    width: 44%;
+  }
+  .bankUnit {
+    width: 56%;
+  }
+}
+@container (max-width: 640px) {
+  .bankMain,
+  .bankUnit {
+    float: none;
+    width: auto;
+    height: auto;
+  }
+  .bankMain {
+    max-height: 360px;
+  }
+  .bankUnit {
+    border-top: 1px solid var(--pt-track);
+    border-left: 0;
+  }
+}

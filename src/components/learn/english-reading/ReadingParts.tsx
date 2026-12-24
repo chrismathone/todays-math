@@ -7,7 +7,11 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-import type { EnglishReadingStudentQuestion } from "@/contracts/englishReadingStudent.contract";
+import type {
+  EnglishReadingStudentQuestion,
+  EnglishReadingStudentView,
+} from "@/contracts/englishReadingStudent.contract";
+import { svgDataUrl } from "@/lib/svgDataUrl";
 
 import { answerRows, CIRCLED, COMPARE_LINE, RESULT_TEXT } from "./labels";
 import s from "./reading.module.css";
@@ -66,13 +70,41 @@ function Prompt({ parts }: { parts: NonNullable<Shown["prompt"]> }) {
   );
 }
 
+/** 보일 지문 — 은행 지문은 서버가 밑줄을 가른 조각과 도표가 같이 온다 */
+export type ShownPassage = Pick<
+  EnglishReadingStudentView["sets"][number]["bundles"][number],
+  "passage" | "marked" | "figure"
+>;
+
+function PassageText({ passage, marked: parts, figure }: ShownPassage) {
+  return (
+    <>
+      {figure ? (
+        // eslint-disable-next-line @next/next/no-img-element -- 지문에 딸린 도표(SVG 데이터 주소)다. 최적화 길을 타지 않는다
+        <img className={s.figure} src={svgDataUrl(figure)} alt="도표" />
+      ) : null}
+      <p className={s.passageText}>
+        {parts
+          ? parts.map((part, order) =>
+              part.underline ? (
+                <u key={order}>{part.text}</u>
+              ) : (
+                <span key={order}>{marked(part.text)}</span>
+              ),
+            )
+          : passage}
+      </p>
+    </>
+  );
+}
+
 /** 지문 카드 — 옆 문항 칸과 높이가 같고, 글은 문항을 내려가는 동안 따라 붙는다 */
-export function PassageCard({ passage }: { passage: string }) {
+export function PassageCard({ shown }: { shown: ShownPassage }) {
   return (
     <section className={s.passage} aria-label="지문">
       <div className={s.passageBody}>
         <h2>지문</h2>
-        <p className={s.passageText}>{passage}</p>
+        <PassageText {...shown} />
       </div>
     </section>
   );
@@ -341,10 +373,10 @@ export function LeaveDialog({
 
 /** 폰 — 문항을 풀다가 지문을 다시 본다(아래에서 올라오는 창) */
 export function PassageSheet({
-  passage,
+  shown,
   onClose,
 }: {
-  passage: string;
+  shown: ShownPassage;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -360,7 +392,7 @@ export function PassageSheet({
           닫기
         </button>
       </div>
-      <p className={s.passageText}>{passage}</p>
+      <PassageText {...shown} />
     </dialog>
   );
 }

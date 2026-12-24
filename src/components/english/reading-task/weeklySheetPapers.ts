@@ -4,6 +4,7 @@
  *  - 걸음 하나가 «문제 묶음» 하나이고 지면 한 벌이다. 차례는 받은 그대로 — 변형이 앞, 원 지문이 든 독해가 뒤(`weeklyWrong.ts`).
  *  - 문항을 한 줄로 이어 붙인 세트 하나를 묶음마다 나눠 싣는다. 그래서 번호가 그 주의 처음부터 1번이고, 배부 순서 · 밑줄 알림의 번호도 같다.
  *  - 🔴 원 지문은 그 묶음의 지면에만 넣는다. 학생 답은 교사용에만 넣는다.
+ *  - 은행 지문의 문항은 싣지 않고 몇 개인지만 알린다 — 영어 지면은 글 속 밑줄과 도표를 아직 그리지 못한다.
  */
 import type { EnglishQuestion } from "@/contracts/english.contract";
 import {
@@ -44,11 +45,14 @@ export interface WeeklySheet {
   handout: string | null;
   /** 밑줄 표기가 어긋난 문항 — 얼린 문항이라 고칠 수 없다. 없으면 null */
   underline: string | null;
+  /** 싣지 못한 은행 지문의 문항 수 */
+  skipped: number;
 }
 
 /** 얼린 문항을 지면이 읽는 꼴로 — 고르기의 정답은 번호, 쓰기는 받는 답 전부 */
 const paperQuestion = ({ question }: Item): EnglishQuestion => ({
-  type: question.type,
+  // 은행 지문의 문항은 앞에서 뺐다 — 세트의 유형뿐이다
+  type: question.type as EnglishQuestion["type"],
   prompt: question.prompt,
   options: question.options,
   answer:
@@ -78,12 +82,16 @@ export function weeklySheet({
   /** 다시 맞힌 문항까지 */
   all: boolean;
 }): WeeklySheet {
-  const steps = week.steps
+  const asked = week.steps
     .map((step) => ({
       ...step,
       items: all ? step.items : step.items.filter((item) => !item.solvedLater),
     }))
     .filter((step) => step.items.length);
+  const steps = asked.filter((step) => !step.bank);
+  const skipped = asked
+    .filter((step) => step.bank)
+    .reduce((sum, step) => sum + step.items.length, 0);
   const items = steps.flatMap((step) => step.items);
   const questions = items.map(paperQuestion);
   let next = 0;
@@ -149,5 +157,6 @@ export function weeklySheet({
     })),
     handout,
     underline,
+    skipped,
   };
 }

@@ -24,6 +24,8 @@ import {
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import type { EnglishReadingSuggestion } from "@/contracts/englishReadingSuggestion.contract";
+import { bankItemNumber } from "@/contracts/englishReadingBank.contract";
+import type { EnglishItemRef } from "@/contracts/englishItem.contract";
 import { readingQuestionNumbers } from "@/lib/english/reading/attempt";
 import {
   freezeReadingTask,
@@ -39,6 +41,8 @@ import {
   type WeeklyReadingRecord,
 } from "@/lib/english/reading/weekly/weeklyWrong";
 
+import { searchReadingDevItems } from "../english-reading/bankItems";
+import { READING_DEV_UNITS } from "../english-reading/bankUnits";
 import { READING_DEV_SETS } from "../english-reading/fixture";
 
 const id = (n: number) =>
@@ -132,10 +136,18 @@ const MADE_UP: EnglishReadingSuggestion[] = [
 function freeze(
   setIds: readonly string[],
   rules: EnglishReadingRules = ENGLISH_READING_DEFAULT_RULES,
+  items: readonly EnglishItemRef[] = [],
 ): EnglishReadingSnapshot {
+  const unitIds = [...new Set(items.map(({ setId }) => setId))];
   const frozen = freezeReadingTask(
     setIds.map((setId) => SETS.find((set) => set.id === setId)!),
     rules,
+    unitIds.map((unitId) => ({
+      ...READING_DEV_UNITS.find((unit) => unit.id === unitId)!,
+      picked: items
+        .filter(({ setId }) => setId === unitId)
+        .map(({ itemId }) => bankItemNumber(itemId)!),
+    })),
   );
   if (!frozen.ok)
     throw new ReadingRequestError(
@@ -493,6 +505,17 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         status: index === 2 ? "초안" : "검토 완료",
         questions: set.questions.length,
       })),
+    items: async (query) => searchReadingDevItems(query),
+    async bankUnit(unitId) {
+      const unit = READING_DEV_UNITS.find((entry) => entry.id === unitId);
+      if (!unit)
+        throw new ReadingRequestError(
+          "은행 지문을 찾을 수 없습니다.",
+          404,
+          "NOT_FOUND",
+        );
+      return unit;
+    },
     tasks: async () =>
       tasks.map((task) => {
         const live = task.targets.filter((entry) => !entry.revokedAt);
@@ -544,7 +567,7 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         cancelledAt: null,
         releasedAt: null,
         rules: input.rules,
-        snapshot: freeze(input.setIds, input.rules),
+        snapshot: freeze(input.setIds, input.rules, input.items),
         targets: [
           ...[...classStudents].map((studentId) => target(studentId)),
           // 따로 고른 학생은 건 반이 없다(서비스와 같다)

@@ -451,6 +451,42 @@ describe("weeklySheet", () => {
   });
 });
 
+describe("은행 지문의 문항", () => {
+  /** 독해 묶음을 은행 지문의 것으로 — 글에 밑줄 표시가 들어 있다 */
+  const withBank = (only = false): WeeklyWrongWeek => {
+    const week = weeklySheetWeek("weekly");
+    const bank = {
+      ...week.steps.at(-1)!,
+      bank: true as const,
+      passage: "The otter ①<u>sleeps</u> on its back.",
+    };
+    return {
+      ...week,
+      steps: only ? [bank] : [...week.steps.slice(0, -1), bank],
+    };
+  };
+
+  it("종이에 싣지 않고 몇 개를 뺐는지 알린다 — 나머지의 번호는 1번부터 잇는다", async () => {
+    await open("weekly", withBank());
+    expect(numbersIn(strip())).toEqual(["1", "2"]);
+    expect(strip()).not.toHaveTextContent("The otter");
+    expect(
+      screen.getByText(/은행 지문의 문항 3개는 종이에 싣지 않습니다/),
+    ).toBeVisible();
+    expect(printButton()).toBeEnabled();
+  });
+
+  it("은행 문항뿐인 주는 인쇄가 막히고, «남은 문항이 없다»고 하지 않는다", async () => {
+    await open("weekly", withBank(true));
+    expect(pagesIn(strip())).toHaveLength(0);
+    expect(printButton()).toBeDisabled();
+    expect(
+      screen.getByText(/은행 지문의 문항 3개는 종이에 싣지 않습니다/),
+    ).toBeVisible();
+    expect(screen.queryByText(/남은 문항이 없습니다/)).toBeNull();
+  });
+});
+
 describe("주간 오답 화면의 단추", () => {
   it("시연 화면에서 주마다 A4 단추가 서고, 오답이 없는 주는 막힌 채 까닭이 보인다", async () => {
     vi.stubGlobal(

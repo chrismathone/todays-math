@@ -383,7 +383,7 @@ function WeekPage({
         )}
       </div>
       <div className={page.passage ? s.split : undefined}>
-        {page.passage ? <PassageCard passage={page.passage} /> : null}
+        {page.passage ? <PassageCard shown={page} /> : null}
         <div
           className={page.passage ? s.questions : `${s.questions} ${s.wide}`}
           data-cols={cardColumns(page.questions.length)}
@@ -485,7 +485,7 @@ function WeekPage({
         )}
       </div>
       {sheet && page.passage ? (
-        <PassageSheet passage={page.passage} onClose={() => setSheet(false)} />
+        <PassageSheet shown={page} onClose={() => setSheet(false)} />
       ) : null}
     </div>
   );

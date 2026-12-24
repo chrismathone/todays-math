@@ -5,6 +5,8 @@
  *
  * 화면이 지키는 것:
  *  - 묶음은 종이의 차례다. 넘어간 묶음은 다시 그리지 않는다(뒤 묶음의 원 지문이 앞 묶음의 답을 보여 준다) — 서버도 막는다.
+ *  - 은행 지문은 다르다 — 이어진 지문이 한꺼번에 열려 온다(`state: "open"` 이 여럿). 화면에는 하나씩 세우고 앞뒤로 오간다. 제출은 마지막
+ *    지문에서 하고, 다른 지문에 안 푼 문항이 있으면 번호로 알린다.
  *  - 정답 · 해설은 서버가 실어 준 때에만 있다(`review`). 화면은 정답을 모른다.
  *  - 답은 고칠 때마다 잠깐 뒤 저장하고, 넘기기 · 제출은 그 답을 실어 보낸다. 저장이 실패하면 화면의 답은 그대로 둔다.
  *  - 넘기기 · 제출은 누른 때의 차수 · 묶음에만 보낸다. 기다리는 사이 다른 기기에서 바뀌었으면 보내지 않고 알린다.
@@ -35,7 +37,9 @@ import {
   dueLabel,
   RESULT_TEXT,
   ruleLines,
+  numberRange,
   STALE_LINE,
+  unansweredLine,
   unsavedLine,
 } from "./labels";
 import s from "./reading.module.css";
@@ -72,10 +76,19 @@ const SAVE_LINE: Record<SaveState, string> = {
   failed: "저장하지 못했습니다",
 };
 
-const openBundleOf = (view: View): Bundle | null =>
+/** 지금 열린 묶음 — 세트의 묶음은 하나, 은행 지문은 이어진 전부 */
+const openBundlesOf = (view: View): Bundle[] =>
   view.sets
     .flatMap((set) => set.bundles)
-    .find((bundle) => bundle.state === "open") ?? null;
+    .filter((bundle) => bundle.state === "open");
+/** 이어 풀 자리 — 아직 안 푼 문항이 있는 첫 지문. 다 풀었으면 처음 */
+const resumeAt = (view: View) =>
+  Math.max(
+    0,
+    openBundlesOf(view).findIndex((bundle) =>
+      bundle.questions.some((question) => blank(question.answer)),
+    ),
+  );
 
 const stepKey = (ordinal: number, step: number) => `${ordinal}:${step}`;
 /** 푸는 중인 걸음의 열쇠 — 바뀌면 화면의 답을 서버의 답으로 다시 읽는다 */
@@ -99,6 +112,8 @@ export function ReadingTaskApp({
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<ReadingAnswers>({});
+  /** 같이 열린 지문 가운데 보고 있는 것 */
+  const [at, setAt] = useState(0);
   const [confirm, setConfirm] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -124,6 +139,7 @@ export function ReadingTaskApp({
   const chainRef = useRef<Promise<void>>(Promise.resolve());
   const expiredRef = useRef<string | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
+  const hoppedRef = useRef(false);
   const headId = useId();
 
   const close = useCallback(() => {
@@ -139,11 +155,14 @@ export function ReadingTaskApp({
       revisionRef.current = next.attempt?.revision ?? 0;
       if (key === null || key !== stepKeyRef.current) {
         const answers: ReadingAnswers = {};
-        for (const question of openBundleOf(next)?.questions ?? [])
-          if (question.answer !== null) answers[question.id] = question.answer;
+        for (const { questions } of openBundlesOf(next))
+          for (const question of questions)
+            if (question.answer !== null)
+              answers[question.id] = question.answer;
         draftRef.current = answers;
         dirtyRef.current = false;
         setDraft(answers);
+        setAt(resumeAt(next));
         setSaveState("idle");
         setConfirm(false);
         setSheet(false);
@@ -364,13 +383,21 @@ export function ReadingTaskApp({
     };
   }, [flush, solving, tell]);
 
-  // 묶음을 넘기면 머리부터 보인다 — 아래 단추를 누른 자리에 머물면 다음 묶음을 중간부터 읽게 된다
+  // 묶음을 넘기거나 다른 지문으로 가면 머리부터 보인다 — 아래 단추를 누른 자리에 머물면 다음 글을 중간부터 읽게 된다
   const step = solving ? attempt.step : 0;
   useEffect(() => {
-    if (step > 0) pageRef.current?.scrollIntoView?.({ block: "start" });
-  }, [step]);
+    if (step > 0 || hoppedRef.current)
+      pageRef.current?.scrollIntoView?.({ block: "start" });
+  }, [step, at]);
 
-  const bundle = useMemo(() => (view ? openBundleOf(view) : null), [view]);
+  const wave = useMemo(() => (view ? openBundlesOf(view) : []), [view]);
+  const bundle = wave[at] ?? wave[0];
+  const hop = (to: number) => {
+    hoppedRef.current = true;
+    setConfirm(false);
+    setSheet(false);
+    setAt(to);
+  };
 
   if (loadError)
     return (
@@ -406,23 +433,30 @@ export function ReadingTaskApp({
 
   // ── 푸는 중 ──────────────────────────────────────────────
   if (solving && bundle) {
-    const last = attempt.step >= attempt.steps - 1 || timeUp || closed;
+    const here = wave.indexOf(bundle);
+    const many = wave.length > 1;
+    const last =
+      attempt.step + wave.length >= attempt.steps || timeUp || closed;
+    /** 뒤에 지문이 더 있다 — 여기서는 제출하지 않고 다음 지문으로 간다 */
+    const moving = here < wave.length - 1 && !timeUp && !closed;
+    const asked = wave.flatMap(({ questions }) => questions);
     // 받는 기간이 지나면 서버는 지금 화면의 답을 버리고 저장된 답으로 채점한다 — 안 푼 문항이 아니라 저장되지 않은 답을 세어 알린다
     const unsaved = closed
-      ? bundle.questions.filter(
+      ? asked.filter(
           (question) =>
             (draft[question.id] ?? "").trim() !==
             (question.answer ?? "").trim(),
         ).length
       : 0;
     const unanswered = closed
-      ? 0
-      : bundle.questions.filter((question) => blank(draft[question.id])).length;
+      ? []
+      : asked.filter((question) => blank(draft[question.id]));
     const missing = closed
       ? `${unsaved ? `${unsavedLine(unsaved)} ` : ""}저장된 답으로 제출합니다. `
-      : unanswered
-        ? `안 푼 문항 ${unanswered}개. `
-        : "";
+      : unansweredLine(
+          unanswered.map(({ number }) => number),
+          many,
+        );
     return (
       <div
         className={`${s.page} ${s.solving}`}
@@ -437,12 +471,34 @@ export function ReadingTaskApp({
         ) : null}
         {alertLine}
         <div className={s.bar}>
-          <b>{`묶음 ${attempt.step + 1} / ${attempt.steps}`}</b>
-          <span className={s.steps} aria-hidden="true">
-            {Array.from({ length: attempt.steps }, (_, i) => (
-              <i key={i} data-on={i <= attempt.step ? "true" : undefined} />
-            ))}
-          </span>
+          <b>{`묶음 ${bundle.step + 1} / ${attempt.steps}`}</b>
+          {many ? (
+            <nav className={s.hops} aria-label="지문 고르기">
+              {wave.map(({ step: key, questions }, index) => {
+                const range = numberRange(questions);
+                const done = questions.every(({ id }) => !blank(draft[id]));
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={s.hop}
+                    data-done={done ? "true" : undefined}
+                    aria-current={index === here ? "step" : undefined}
+                    aria-label={`${range}번 지문${done ? "" : " · 안 푼 문항 있음"}`}
+                    onClick={() => hop(index)}
+                  >
+                    {range}
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <span className={s.steps} aria-hidden="true">
+              {Array.from({ length: attempt.steps }, (_, i) => (
+                <i key={i} data-on={i <= attempt.step ? "true" : undefined} />
+              ))}
+            </span>
+          )}
           {attempt.ordinal > 1 ? (
             <span className={s.chip}>{`${attempt.ordinal}차`}</span>
           ) : null}
@@ -476,7 +532,7 @@ export function ReadingTaskApp({
           </button>
         </div>
         <div className={bundle.passage ? s.split : undefined}>
-          {bundle.passage ? <PassageCard passage={bundle.passage} /> : null}
+          {bundle.passage ? <PassageCard shown={bundle} /> : null}
           <div
             data-cols={cardColumns(bundle.questions.length)}
             className={
@@ -524,7 +580,11 @@ export function ReadingTaskApp({
                   })
                 }
               >
-                {last ? (unanswered ? "그대로 제출" : "제출하기") : "넘어가기"}
+                {last
+                  ? unanswered.length
+                    ? "그대로 제출"
+                    : "제출하기"
+                  : "넘어가기"}
               </button>
             </>
           ) : (
@@ -545,21 +605,43 @@ export function ReadingTaskApp({
                   지문 보기
                 </button>
               ) : null}
-              <button
-                type="button"
-                className={`${s.btn} ${s.pri}`}
-                disabled={busy}
-                onClick={() => setConfirm(true)}
-              >
-                {last ? "제출" : "다음 묶음"}
-              </button>
+              {many ? (
+                <button
+                  type="button"
+                  className={s.btn}
+                  disabled={here === 0}
+                  onClick={() => hop(here - 1)}
+                >
+                  이전 지문
+                </button>
+              ) : null}
+              {moving ? (
+                <button
+                  type="button"
+                  className={`${s.btn} ${s.pri}`}
+                  onClick={() => hop(here + 1)}
+                >
+                  다음 지문
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={`${s.btn} ${s.pri}`}
+                  disabled={busy}
+                  onClick={() => setConfirm(true)}
+                >
+                  {last ? "제출" : "다음 묶음"}
+                </button>
+              )}
             </>
           )}
         </div>
         {leaving ? (
           <LeaveDialog
             lines={[
-              "답은 저장됩니다. 다시 들어오면 지금 묶음부터 이어서 풉니다.",
+              many
+                ? "답은 저장됩니다. 다시 들어오면 안 푼 지문부터 이어서 풉니다."
+                : "답은 저장됩니다. 다시 들어오면 지금 묶음부터 이어서 풉니다.",
               ...(remaining === null
                 ? []
                 : [
@@ -586,10 +668,7 @@ export function ReadingTaskApp({
           />
         ) : null}
         {sheet && bundle.passage ? (
-          <PassageSheet
-            passage={bundle.passage}
-            onClose={() => setSheet(false)}
-          />
+          <PassageSheet shown={bundle} onClose={() => setSheet(false)} />
         ) : null}
       </div>
     );
@@ -646,32 +725,38 @@ export function ReadingTaskApp({
             결과로
           </button>
         </div>
-        {view.sets.map((set) => {
-          const passage =
-            set.bundles.find((item) => item.passage)?.passage ?? null;
-          const cards = (
-            <div className={passage ? s.questions : `${s.questions} ${s.wide}`}>
-              {set.bundles
-                .flatMap((item) => item.questions)
-                .map((question) => (
-                  <ReviewCard key={question.id} question={question} />
-                ))}
-            </div>
-          );
-          return (
-            <section key={set.id}>
-              <h2 className={s.setTitle}>{set.title}</h2>
-              {passage ? (
-                <div className={s.split}>
-                  <PassageCard passage={passage} />
+        {view.sets.map((set) => (
+          <section key={set.id} className={s.reviewSet}>
+            <h2 className={s.setTitle}>{set.title}</h2>
+            {/* 세트는 원 지문 하나를 온 문항이 같이 보고, 은행 지문은 지문마다 제 문항이 옆에 선다 */}
+            {(set.bundles.some((item) => item.marked)
+              ? set.bundles.map((item) => [item])
+              : [set.bundles]
+            ).map((bundles) => {
+              const shown = bundles.find((item) => item.passage);
+              const cards = (
+                <div
+                  key={bundles[0]!.step}
+                  className={shown ? s.questions : `${s.questions} ${s.wide}`}
+                >
+                  {bundles
+                    .flatMap((item) => item.questions)
+                    .map((question) => (
+                      <ReviewCard key={question.id} question={question} />
+                    ))}
+                </div>
+              );
+              return shown ? (
+                <div key={bundles[0]!.step} className={s.split}>
+                  <PassageCard shown={shown} />
                   {cards}
                 </div>
               ) : (
                 cards
-              )}
-            </section>
-          );
-        })}
+              );
+            })}
+          </section>
+        ))}
       </div>
     );
 

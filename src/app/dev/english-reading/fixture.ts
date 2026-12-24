@@ -1,6 +1,7 @@
 /**
- * `/dev/english-reading` 의 지어낸 과제 — 운영 자료가 아니다. 세트 둘을 제품 함수(`freezeReadingSnapshot`)로 얼려 과제 다섯을 세운다:
+ * `/dev/english-reading` 의 지어낸 과제 — 운영 자료가 아니다. 제품 함수로 얼려 과제 일곱을 세운다. 세트 둘로 다섯:
  * 기본 규칙 · 제한 시간 10분 · 선생님이 정답을 여는 과제 · 답만 넣는 과제(종이로 풀고 답만) · 풀다 만 채 받는 기간이 지난 과제.
+ * 은행 지문으로 둘: 은행 지문뿐인 과제(지문 넷을 오간다) · 세트 뒤에 은행 지문이 붙은 과제.
  */
 import type { ReadingSource } from "@/components/learn/english-reading/source";
 import {
@@ -10,12 +11,16 @@ import {
 import type { EnglishQuestion } from "@/contracts/english.contract";
 import {
   freezeReadingSnapshot,
+  freezeReadingTask,
   type ReadingSourceSet,
+  type ReadingSourceUnit,
 } from "@/lib/english/reading/freeze";
 import {
   createLocalReadingSource,
   type LocalReadingTask,
 } from "@/lib/english/reading/localSource";
+
+import { pickDevUnit } from "./bankUnits";
 
 const FROG =
   "Scientists discovered a new kind of frog in the mountains last spring. " +
@@ -160,6 +165,13 @@ function freeze(sets: ReadingSourceSet[]) {
   return frozen.snapshot;
 }
 
+function freezeBank(sets: ReadingSourceSet[], units: ReadingSourceUnit[]) {
+  const frozen = freezeReadingTask(sets, ENGLISH_READING_DEFAULT_RULES, units);
+  if (!frozen.ok)
+    throw new Error(`시연 은행 과제를 얼리지 못했습니다: ${frozen.message}`);
+  return frozen.snapshot;
+}
+
 const rules = (patch: Partial<EnglishReadingRules>): EnglishReadingRules => ({
   ...ENGLISH_READING_DEFAULT_RULES,
   ...patch,
@@ -214,6 +226,33 @@ export function readingDevTasks(today: string): LocalReadingTask[] {
       dueDate: null,
       snapshot: freeze([SETS[0]!]),
       rules: rules({ answerOnly: true }),
+    },
+    {
+      id: "7a000000-0000-4000-8000-000000000006",
+      title: "지문 문항 6개",
+      startDate: today,
+      dueDate: due(4),
+      snapshot: freezeBank(
+        [],
+        [
+          pickDevUnit("고1-5-15"),
+          pickDevUnit("고1-5-37", [2, 6]),
+          pickDevUnit("고1-5-07"),
+          pickDevUnit("고1-5-38", [4, 6]),
+        ],
+      ),
+      rules: rules({}),
+    },
+    {
+      id: "7a000000-0000-4000-8000-000000000007",
+      title: "개구리 · 이어서 지문 문항",
+      startDate: today,
+      dueDate: due(6),
+      snapshot: freezeBank(
+        [SETS[0]!],
+        [pickDevUnit("고1-5-36"), pickDevUnit("고1-5-26")],
+      ),
+      rules: rules({}),
     },
     {
       id: LATE_TASK,

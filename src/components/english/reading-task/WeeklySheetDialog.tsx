@@ -163,7 +163,13 @@ export function WeeklySheetDialog({
                   주세요.
                 </p>
               ) : null}
-              {!sheet.papers.length ? (
+              {sheet.skipped ? (
+                <p className={s.note}>
+                  은행 지문의 문항 {sheet.skipped}개는 종이에 싣지 않습니다.
+                  «주간 오답» 화면에서 봅니다.
+                </p>
+              ) : null}
+              {!sheet.papers.length && !sheet.skipped ? (
                 <p className={s.note}>
                   남은 문항이 없습니다. «전부»를 고르면 다시 맞힌 문항까지
                   뽑습니다.
