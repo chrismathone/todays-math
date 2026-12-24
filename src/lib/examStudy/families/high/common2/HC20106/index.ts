@@ -6,6 +6,7 @@
 import type { HighLessonSpecs } from "../../spec";
 import { concurrentLetter } from "./concurrent-letter";
 import { fixedPoint } from "./fixed-point";
+import { fixedPointLetter } from "./fixed-point-letter";
 import { fixedPointProof } from "./fixed-point-proof";
 import { meetPointIntercept } from "./meet-point-intercept";
 import { meetPointLine } from "./meet-point-line";
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     concurrentLetter,
     unrepresentable,
     unreachableSlope,
+    fixedPointLetter,
   ],
 };
