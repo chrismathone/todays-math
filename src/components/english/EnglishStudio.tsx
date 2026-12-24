@@ -57,6 +57,7 @@ import MakerKinds, { type MakerKind } from "./maker/MakerKinds";
 import MakerTabs from "./maker/MakerTabs";
 import m from "./maker/maker.module.css";
 import EnglishPrepView from "./EnglishPrepView";
+import type { ReadingSetOption } from "./reading-task/source";
 import {
   SOURCE_LABEL,
   examLabel,
@@ -78,6 +79,11 @@ export type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
 const ListeningMaker = dynamic(() => import("./maker/ListeningMaker"), {
   ssr: false,
 });
+/** «지문 과제» — 열 때만 싣는다 */
+const ReadingTaskPanel = dynamic(
+  () => import("./reading-task/ReadingTaskPanel"),
+  { ssr: false },
+);
 
 export type EnglishStudioProps = {
   view: EnglishPanelView;
@@ -106,7 +112,15 @@ export type EnglishStudioProps = {
    * 하나에 계정 자료(영어 «문제 추출»의 작업 · ④ 시험지)와 AI 제작 세트를 같이 세운다. 셸이 계정 자료 쪽(열기 · 지우기 ·
    * 저장소)을 붙여 그리고, 이 화면은 AI 제작 세트 줄(`sets`)을 넘긴다. 없으면(시험 틀 · 계정 저장소 없음) 세트만 선다.
    */
-  renderLibrary?: (sets: LibraryExtraSource) => ReactNode;
+  renderLibrary?: (
+    sets: LibraryExtraSource,
+    headerActions?: ReactNode,
+  ) => ReactNode;
+  /**
+   * «내 시험지» 머리에 «지문 과제»로 들어가는 길을 둘까 — 서버 스위치 `ENGLISH_READING_TASK`(`readingTaskEnabled`)가
+   * 정한다. 기본은 꺼짐이고, 꺼져 있으면 단추도 요청도 없다.
+   */
+  readingTask?: boolean;
   /**
    * «시험지 만들기»의 계정 저장(원장님 2026-12-09 «저장되게 만든다») — 셸의 계정 저장소. 없으면 그 화면에만 둔다.
    * `openSheetRequest` 는 영어 «내 시험지»의 «시험지»(시험지 만들기에서 만든 것) 줄을 눌렀을 때, `forgottenSheet` 는 지웠을 때.
@@ -119,7 +133,13 @@ export type EnglishStudioProps = {
   onSheetOpened?: (version: number) => void;
 };
 
-type EditorSeed = { id: string; examId: string; set?: EnglishSet };
+type EditorSeed = {
+  id: string;
+  examId: string;
+  set?: EnglishSet;
+  /** 이 세트로 «과제 내기»를 열었다 — 편집 화면은 숨길 뿐이라 돌아오면 보던 그대로다 */
+  assign?: ReadingSetOption;
+};
 
 /** Mount on first visit, then keep drafts and in-flight saves across menu changes. */
 function PersistentView({
@@ -174,6 +194,7 @@ export default function EnglishStudio({
   onBankSeedHandled,
   onNotice,
   renderLibrary,
+  readingTask = false,
   storageScope,
   openSheetRequest,
   forgottenSheet,
@@ -205,6 +226,7 @@ export default function EnglishStudio({
   const [sets, setSets] = useState<
     Record<string, Load<EnglishSetSummary[]> | undefined>
   >({});
+  const [taskOpen, setTaskOpen] = useState(false);
   const [editor, setEditor] = useState<EditorSeed | null>(null);
   const editorRef = useRef<EnglishEditorHandle>(null);
   const editorId = useRef<string | null>(null);
@@ -300,11 +322,19 @@ export default function EnglishStudio({
     examList[0] ||
     null;
   const examId = exam?.id ?? null;
+  /** 열어 둔 세트의 시험 */
+  const editorExam =
+    (editor && examList.find((item) => item.id === editor.examId)) || exam;
 
   const selectExam = useCallback((id: string | null) => {
     setRequestedExamId(id);
     storeExam(id);
   }, []);
+  /** 세트에서 연 «과제 내기»를 닫는다 — 보던 세트가 선다 */
+  const closeAssign = useCallback(
+    () => setEditor((now) => now && { ...now, assign: undefined }),
+    [],
+  );
   const requestEditor = useCallback(
     (next: EditorSeed) => {
       const open = () => {
@@ -314,6 +344,7 @@ export default function EnglishStudio({
       };
       // Reopening the same set only reveals its preserved draft.
       if (editorId.current === next.id) {
+        closeAssign();
         callbacks.current.onNavigate("english-library");
       } else if (editorRef.current) {
         editorRef.current.requestLeave(open);
@@ -321,7 +352,7 @@ export default function EnglishStudio({
         open();
       }
     },
-    [selectExam],
+    [selectExam, closeAssign],
   );
   const acceptBankSeed = useCallback(
     (id?: string) => {
@@ -540,12 +571,23 @@ export default function EnglishStudio({
       })),
     };
   }, [exams, sets, requestEditor, refreshSets, loadExams]);
+  // «지문 과제»는 시험 목록을 읽은 뒤에만 — 읽는 중의 화면은 갈래가 달라, 열어 둔 과제가 도중에 걷힌다.
+  const canTask = readingTask && canLibrary && exams.status === "ready";
+  const showTask = canTask && taskOpen && view === "english-library" && !editor;
+  const assign = canTask ? editor?.assign : undefined;
+  const showAssign = !!assign && view === "english-library";
+  const libraryActions = canTask ? (
+    <button type="button" onClick={() => setTaskOpen(true)}>
+      지문 과제
+    </button>
+  ) : undefined;
   // 셸이 계정 자료 쪽을 붙여 그린다. 없으면(시험 틀 · 계정 저장소 없음) 같은 부품에 세트 줄만.
   const library = renderLibrary ? (
-    renderLibrary(setSource)
+    renderLibrary(setSource, libraryActions)
   ) : (
     <PrivateLibrary
       product="english"
+      headerActions={libraryActions}
       canExport={false}
       canStudio={false}
       onOpenDraft={() => undefined}
@@ -707,7 +749,36 @@ export default function EnglishStudio({
           />
         </PersistentView>
       )}
-      <div hidden={view === "english-questions" || view === "english-maker"}>
+      {/* 시험이 있든 없든 같은 자리에 — 숨길 뿐 걷지 않아 쓰던 과제가 남는다 */}
+      {canTask && (
+        <PersistentView active={showTask}>
+          <ReadingTaskPanel
+            active={showTask}
+            backLabel={libraryLabel}
+            onBack={() => setTaskOpen(false)}
+          />
+        </PersistentView>
+      )}
+      {/* 세트에서 연 것은 따로 산다 — 보관함에서 쓰던 과제를 덮지 않는다 */}
+      {assign && (
+        <div hidden={!showAssign}>
+          <ReadingTaskPanel
+            key={assign.id}
+            active={showAssign}
+            set={assign}
+            backLabel="보던 세트"
+            onBack={closeAssign}
+          />
+        </div>
+      )}
+      <div
+        hidden={
+          view === "english-questions" ||
+          view === "english-maker" ||
+          showTask ||
+          showAssign
+        }
+      >
         {!exam && view === "english-library" ? (
           library
         ) : !exam ? (
@@ -751,18 +822,32 @@ export default function EnglishStudio({
           </>
         ) : (
           <>
-            {canLibrary && editor && (
+            {canLibrary && editor && editorExam && (
               <div hidden={view !== "english-library"}>
                 <EnglishEditor
                   ref={editorRef}
                   key={editor.id}
                   setId={editor.id}
                   initialSet={editor.set}
-                  exam={
-                    examList.find((item) => item.id === editor.examId) ?? exam
-                  }
+                  exam={editorExam}
                   onBack={() => setEditor(null)}
                   onNotice={(message) => onNotice(message)}
+                  onAssign={
+                    canTask
+                      ? (set) =>
+                          setEditor({
+                            ...editor,
+                            assign: {
+                              id: set.id,
+                              title: set.title,
+                              examId: set.examId,
+                              exam: `${editorExam.school} · ${examLabel(editorExam)}`,
+                              status: set.status,
+                              questions: set.questions.length,
+                            },
+                          })
+                      : undefined
+                  }
                   onSaved={(saved) => {
                     setBankVersion((version) => version + 1);
                     setEditor((current) =>

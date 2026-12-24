@@ -1077,6 +1077,17 @@ function finish(
   };
 }
 
+/** 정해진 식과 답(단원 재료)에 보기 넷을 붙인다 — 배치 규칙은 학년 식과 같다. */
+export function rainItemOf(
+  item: { text: string; answer: number; kind: string },
+  rng: ArcadeRng,
+): RainItem {
+  const { text, answer, kind } = item;
+  // 음수가 보이는 식이거나 답이 작으면 0 · 음수 보기도 그럴듯하다
+  const floor = answer < 1 || text.includes("(−") ? null : 1;
+  return finish(kind, { text, answer, floor }, rng.int(0, 3), rng);
+}
+
 /**
  * 그 학년의 식 하나 — 종류 · 정답이 설 자리 · 수를 차례로 뽑는다. 모르는 학년은 초5.
  * 같은 난수(같은 씨앗의 `arcadeRng`)면 같은 식이다.

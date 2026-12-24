@@ -427,104 +427,19 @@ describe("교재 학생 개념백지 활동", () => {
     expect(posts()).toHaveLength(0);
   });
 
-  it("복습을 한 번 요청하고 기존 도감으로 이동하면서 교재로 돌아올 주소를 보존한다", async () => {
+  it("복습이 열려 있어도 탐험 · 도감으로 가는 단추와 링크가 없다(원장님 2026-12-23 «탐험/도감은 연결시키지마»)", async () => {
     concept.reviewAccess = { available: true, reasonCode: null };
-    let finish!: (response: Response) => void;
-    review = () =>
-      new Promise<Response>((resolve) => {
-        finish = resolve;
-      });
     await openActivity();
-    expect(posts()).toHaveLength(0);
-    const button = screen.getByRole("button", { name: "개념 복습 이어가기" });
-    fireEvent.click(button);
-    await waitFor(() => expect(posts()).toHaveLength(1));
-    expect(button).toBeDisabled();
-    fireEvent.click(button);
-    expect(posts()).toHaveLength(1);
-    expect(posts()[0][0]).toBe(`${BASE}/review`);
-    expect(JSON.parse(String(posts()[0][1]?.body))).toEqual({
-      requestId: FIRST_REQUEST,
-    });
-    expect(new Headers(posts()[0][1]?.headers).get("x-student-id")).toBe(
-      STUDENT_ID,
-    );
-    expect(push).not.toHaveBeenCalled();
-    await act(async () => {
-      finish(
-        json({
-          status: "started",
-          reasonCode: null,
-          replayed: false,
-          href: "/learn?view=collection",
-        }),
-      );
-    });
-    expect(push).toHaveBeenCalledTimes(1);
-    const destination = new URL(push.mock.calls[0][0], "https://school.test");
-    expect(destination.pathname).toBe("/learn");
-    expect(destination.searchParams.get("view")).toBe("collection");
-    expect(destination.searchParams.get("fromTextbook")).toBe(
-      `/learn/textbook/${EDITION_ID}/concepts/${KEY}`,
-    );
-    expect(posts().some(([url]) => String(url).endsWith("/attempts"))).toBe(
+    expect(
+      screen.queryByRole("button", { name: "개념 복습 이어가기" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "내 개념 도감" }),
+    ).not.toBeInTheDocument();
+    for (const link of screen.queryAllByRole("link"))
+      expect(link.getAttribute("href")).not.toContain("view=collection");
+    expect(posts().some(([url]) => String(url).endsWith("/review"))).toBe(
       false,
     );
-  });
-
-  it("복습 시작 응답이 유실되면 같은 UUID로 재시도하고 재개 응답으로 이동한다", async () => {
-    concept.reviewAccess = { available: true, reasonCode: null };
-    let count = 0;
-    review = async () => {
-      if (++count === 1)
-        throw new TypeError("복습 시작 응답을 받지 못했습니다.");
-      return json({
-        status: "resumed",
-        reasonCode: "continue-current-concepts",
-        replayed: true,
-        href: "/learn?view=collection",
-      });
-    };
-    await openActivity();
-    fireEvent.click(screen.getByRole("button", { name: "개념 복습 이어가기" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "복습 시작 응답을 받지 못했습니다.",
-    );
-    expect(push).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "개념 복습 이어가기" }));
-    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
-    expect(posts()).toHaveLength(2);
-    expect(posts().map(([url]) => url)).toEqual([
-      `${BASE}/review`,
-      `${BASE}/review`,
-    ]);
-    expect(JSON.parse(String(posts()[0][1]?.body))).toEqual({
-      requestId: FIRST_REQUEST,
-    });
-    expect(posts()[1][1]?.body).toBe(posts()[0][1]?.body);
-    expect(crypto.randomUUID).toHaveBeenCalledTimes(1);
-  });
-
-  it("복습 요청 충돌은 안내하고 현재 답변을 유지하며 도감으로 이동하지 않는다", async () => {
-    concept.reviewAccess = { available: true, reasonCode: null };
-    const message = "같은 요청 번호로 다른 답을 보낼 수 없어요.";
-    review = async () =>
-      new Response(JSON.stringify({ error: { code: "CONFLICT", message } }), {
-        status: 409,
-        headers: { "content-type": "application/json" },
-      });
-    await openActivity();
-    writeAnswer();
-    fireEvent.click(screen.getByRole("button", { name: "개념 복습 이어가기" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(message);
-    expect(screen.getByRole("textbox", { name: "나의 설명" })).toHaveValue(
-      ownText,
-    );
-    expect(
-      screen.getByRole("button", { name: "개념 복습 이어가기" }),
-    ).toBeEnabled();
-    expect(push).not.toHaveBeenCalled();
-    expect(posts()).toHaveLength(1);
-    expect(posts()[0][0]).toBe(`${BASE}/review`);
   });
 });

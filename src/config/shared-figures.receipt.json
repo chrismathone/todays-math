@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "status": "verified",
-  "manifestSha256": "38e348813620920ff062b120d4e79fe57ee0deb4fbc21e3b974e3e0e6c5dc43f",
-  "sourceCommit": "fbb5d5c84e731437b0d4f2ec11a0a8101fb6dac0",
-  "verifiedCommit": "fbb5d5c84e731437b0d4f2ec11a0a8101fb6dac0",
+  "manifestSha256": "cc3f75234c5a77d6227ce1113f884308356db7ebc94274490f9597929e2b7271",
+  "sourceCommit": "70a87edad97192bd832c7f5ac348c9dce785837a",
+  "verifiedCommit": "70a87edad97192bd832c7f5ac348c9dce785837a",
   "target": {
     "supabaseUrl": "https://jyaguxwuaxgdnovtulna.supabase.co",
     "bucket": "todays-math-shared-figures"
   },
   "publicBaseUrl": "https://jyaguxwuaxgdnovtulna.supabase.co/storage/v1/object/public/todays-math-shared-figures",
-  "count": 27221,
-  "totalBytes": 568223445,
-  "uploaded": 135,
-  "reused": 27086,
-  "verifiedAt": "2026-12-23T04:40:05.929Z"
+  "count": 28101,
+  "totalBytes": 577696483,
+  "uploaded": 371,
+  "reused": 27730,
+  "verifiedAt": "2026-12-23T07:23:25.315Z"
 }

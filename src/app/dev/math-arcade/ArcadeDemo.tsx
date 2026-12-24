@@ -3,6 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import { GUIDE_IDS } from "@/contracts/mathSrsGuide.contract";
+import type { CrushItem } from "@/lib/math-arcade/crushItems";
+import type { DrillItem } from "@/lib/math-arcade/drill";
 import type { ArcadeChapter } from "@/lib/math-arcade/pool";
 import {
   ARCADE_GAMES,
@@ -54,7 +56,10 @@ export function ArcadeDemo({
   chapters,
   chapterKey,
   pool,
+  calcPool,
+  drillPool,
   boardCards,
+  boardLead,
   theme,
   guide,
   today,
@@ -68,7 +73,10 @@ export function ArcadeDemo({
   chapters: { grade: string; chapters: ArcadeChapter[] }[];
   chapterKey: string;
   pool: ArcadePool;
+  calcPool: readonly CrushItem[];
+  drillPool: readonly DrillItem[];
   boardCards: ArcadeBoardCard[];
+  boardLead: number;
   theme: JourneyTheme;
   guide: GuideId | null;
   today: ArcadeToday;
@@ -99,7 +107,7 @@ export function ArcadeDemo({
   return (
     <div className={s.demo}>
       <details className={s.settings}>
-        <summary className={s.settingsToggle}>수학 오락실 · 시연 설정</summary>
+        <summary className={s.settingsToggle}>수학 학습실 · 시연 설정</summary>
         <div className={s.bar}>
           <label className={s.field}>
             <span>학년</span>
@@ -179,7 +187,7 @@ export function ArcadeDemo({
               onChange={(event) => set("start", event.target.value)}
             >
               <option value="home">탐험 홈 카드</option>
-              <option value="lobby">오락실 목록</option>
+              <option value="lobby">학습실 목록</option>
               {ARCADE_GAME_IDS.map((id) => (
                 <option key={id} value={id}>
                   {ARCADE_GAMES[id].name}
@@ -218,7 +226,7 @@ export function ArcadeDemo({
             </label>
           ) : null}
           <span className={s.note}>
-            기록은 이 브라우저에만 남아요 · 학생에게는 아직 열지 않았어요
+            시연 화면이에요 · 기록은 이 브라우저에만 남아요
           </span>
         </div>
       </details>
@@ -231,7 +239,10 @@ export function ArcadeDemo({
           <ArcadeApp
             key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${startCrushDifficulty}|${startBoardDifficulty}|${seed}`}
             pool={pool}
+            calcPool={calcPool}
+            drillPool={drillPool}
             boardCards={boardCards}
+            boardLead={boardLead}
             theme={theme}
             guide={guide}
             today={today}

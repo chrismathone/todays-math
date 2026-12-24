@@ -108,7 +108,8 @@ export function prepareHighItem(
     )
   )
     throw new Error("본문, 정답 또는 해설을 그대로 보관할 수 없습니다.");
-  const familyKey = highFamilyKey(family.id, format);
+  // 확장 판의 유형은 원래 유형과 같은 묶음 열쇠를 쓴다. 한 시험지에 같은 구조가 두 번 나오지 않는다.
+  const familyKey = highFamilyKey(family.high.base ?? family.id, format);
   const fields = {
     ...text,
     familyKey,

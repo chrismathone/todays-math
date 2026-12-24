@@ -18,6 +18,11 @@
  */
 import { CLIENT_LOG_ENDPOINT } from "@/contracts/errorLogValues";
 import { STUDENT_SELF_PASSWORD_CHANGE } from "@/lib/learn/studentPasswordPolicy";
+import {
+  READING_STUDENT_BASE,
+  READING_STUDENT_PAGE,
+  READING_STUDENT_ROUTES,
+} from "@/lib/readingTaskRoutes";
 import { compileRoutePattern, normalizeRoutePathname } from "@/lib/routeAccess";
 
 export type LearnGate =
@@ -241,6 +246,16 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["GET"],
+    path: "/api/english/learn/listening/practice/calendar",
+    why: "본인의 듣기 과제 달력 — 지난 날 한 것 · 앞으로 할 날(원장님 2026-12-23)",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/analysis",
+    why: "본인의 듣기 영역별 분석 — 내 학습(원장님 2026-12-23)",
+  },
+  {
+    methods: ["GET"],
     path: "/api/english/learn/listening/practice/records",
     why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
   },
@@ -299,6 +314,23 @@ const ACTIVE_RULES: readonly Rule[] = [
     path: "/api/english/learn/listening/practice/media/sets/{id}/images/**",
     why: "보이는 연습 회차의 그림 — 실전 중이면 지금 문항의 것만",
   },
+  // 지문 과제(2026-12-23) — 서버 스위치(`ENGLISH_READING_TASK`)가 꺼져 있으면 화면도 라우트도 404 로 답한다.
+  // API 줄은 경로 표(`readingTaskRoutes.ts`)에서 그대로 편다 — 라우터와 관문이 같은 표를 읽는다.
+  {
+    methods: PAGE,
+    path: READING_STUDENT_PAGE,
+    why: "받은 지문 과제 목록",
+  },
+  {
+    methods: PAGE,
+    path: `${READING_STUDENT_PAGE}/{id}`,
+    why: "본인의 지문 과제 풀이 · 결과",
+  },
+  ...READING_STUDENT_ROUTES.map((route) => ({
+    methods: [route.method],
+    path: `${READING_STUDENT_BASE}/${route.path}`,
+    why: route.why,
+  })),
   {
     methods: PAGE,
     path: "/learn/math-explorers",
@@ -413,6 +445,21 @@ const ACTIVE_RULES: readonly Rule[] = [
     methods: ["GET"],
     path: "/api/learn/fading/daily",
     why: "오늘의 기억 — 본인의 오늘 할 일 조회(읽기뿐)",
+  },
+  {
+    methods: PAGE,
+    path: "/learn/arcade",
+    why: "수학 학습실 — 그날 공부를 마친 뒤",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/learn/math-arcade/rounds",
+    why: "수학 학습실 — 본인의 한 판 기록 남기기(보내기뿐)",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/learn/math-study/today",
+    why: "수학 학습실 과제 — 본인의 오늘 몫 · 밀린 몫(읽기뿐)",
   },
   { methods: ["GET"], path: "/api/learn/lectures", why: "강의 목록" },
   { methods: ["GET"], path: "/api/learn/lectures/{id}", why: "강의 하나" },

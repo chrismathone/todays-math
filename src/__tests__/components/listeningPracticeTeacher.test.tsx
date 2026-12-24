@@ -85,18 +85,18 @@ function setup(options?: Parameters<typeof createLocalTeacherSource>[0]) {
   return source;
 }
 const group = (name: string) => screen.getByRole("group", { name });
-const pressed = (name: string) =>
-  within(group(name))
-    .getAllByRole("button")
-    .filter((b) => b.getAttribute("aria-pressed") === "true")
-    .map((b) => b.textContent);
 
 async function openCheck(month?: string) {
   fireEvent.click(screen.getByRole("tab", { name: "검사표" }));
   await screen.findByRole("table", { name: "검사표" });
   if (month) {
-    fireEvent.click(within(group("달")).getByRole("button", { name: month }));
-    await waitFor(() => expect(pressed("달")).toEqual([month]));
+    // 화살표로 그 달까지 — 가운데 이름이 그 달이 될 때까지(오늘은 12월)
+    const shown = () =>
+      within(group("달")).getAllByRole("button")[1]!.textContent!;
+    while (!shown().endsWith(` ${month}`))
+      fireEvent.click(
+        within(group("달")).getByRole("button", { name: "이전 달" }),
+      );
     await screen.findByRole("table", { name: "검사표" });
   }
 }
@@ -212,9 +212,15 @@ describe("숙제 — 숙제 출제 폼", () => {
     fireEvent.click(
       within(group("범위")).getByRole("button", { name: "유형만" }),
     );
-    fireEvent.change(screen.getByRole("combobox", { name: "유형" }), {
-      target: { value: "detail" },
-    });
+    // 여러 개를 고른다(원장님 2026-12-23) — 켜고 · 끄고 · 마지막 하나는 남는다
+    const pick = (name: string) =>
+      within(group("유형")).getByRole("button", { name });
+    expect(pick("세부 내용")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(pick("세부 내용"));
+    expect(pick("세부 내용")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(pick("적절한 응답"));
+    fireEvent.click(pick("목적"));
+    fireEvent.click(pick("적절한 응답"));
     fireEvent.click(
       within(group("받아쓰기")).getByRole("button", { name: "없음" }),
     );
@@ -239,7 +245,12 @@ describe("숙제 — 숙제 출제 폼", () => {
       classIds: [],
       studentIds: mid2.students.slice(0, 2).map((s) => s.id),
       settings: {
-        start: { mode: "type", type: "detail", grades: ["middle1"] },
+        start: {
+          mode: "type",
+          type: "purpose",
+          types: ["purpose", "detail"],
+          grades: ["middle1"],
+        },
         weekdays: [1, 3],
         dictationScope: "none",
         relistenAdvance: "manual",
@@ -280,7 +291,10 @@ describe("검사표", () => {
     const sum = within(table).getByText("반 · 한 학생").closest("tr")!;
     const doneOn = (date: string) =>
       sheet.rows.filter((r) => r.marks[date] === "done").length;
-    // 이름 칸은 줄 머리(th) — 첫 칸(cell)이 첫 날
+    // 이름 칸은 줄 머리(th) — 칸(cell)은 늘 31칸 자리(30일까지인 11월도), 뒤에 셈 셋.
+    // 배정일(11-02) 앞 1일은 날짜 없이 첫 줄의 «배정 전» 한 덩어리가 덮는다(원장님 2026-12-23) — 합계 줄에는 30 + 3
+    expect(within(table).getByText("배정 전")).toBeInTheDocument();
+    expect(within(sum).getAllByRole("cell")).toHaveLength(33);
     expect(within(sum).getAllByRole("cell")[0]).toHaveTextContent(
       String(doneOn("2026-11-02")),
     );
@@ -301,6 +315,28 @@ describe("검사표", () => {
         "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 과제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("달을 넘겨도 늘 31칸 — 다음 달 숙제 날도 보이고, 가운데를 누르면 이번 달", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    await openCheck();
+    const nav = within(group("달"));
+    const label = () => nav.getAllByRole("button")[1]!;
+    const cols = () =>
+      screen.getByRole("table", { name: "검사표" }).querySelectorAll("col")
+        .length;
+    const here = cols();
+    expect(label()).toHaveTextContent("2026년 12월");
+    fireEvent.click(nav.getByRole("button", { name: "다음 달" }));
+    expect(label()).toHaveTextContent("2027년 1월");
+    await screen.findByRole("table", { name: "검사표" });
+    expect(cols()).toBe(here);
+    fireEvent.click(label());
+    expect(label()).toHaveTextContent("2026년 12월");
+    fireEvent.click(nav.getByRole("button", { name: "이전 달" }));
+    await screen.findByRole("table", { name: "검사표" });
+    expect(cols()).toBe(here);
   });
 
   it("칸을 누르면 그날 기록 작은 창 — 처음 답 · 맞음 · 다시 들음 · 받아쓰기", async () => {
@@ -581,7 +617,10 @@ describe("검사표 — 달 첫날 띠 · 이름 줄 머리 · 옆 창 초점(�
     const table = screen.getByRole("table", { name: "검사표" });
     const heads = within(table).getAllByRole("rowheader");
     expect(heads.map((h) => h.textContent)).toEqual([
-      ...mid2.students.map((st) => st.name),
+      // 이름 가나다순(원장님 2026-12-23 «검사표에서 ㄱㄴㄷ 정렬»)
+      ...mid2.students
+        .map((st) => st.name)
+        .sort(new Intl.Collator("ko", { numeric: true }).compare),
       "반 · 한 학생",
     ]);
     for (const h of heads) expect(h).toHaveAttribute("scope", "row");
@@ -1339,11 +1378,11 @@ describe("반 전체 A4", () => {
     render(<PracticeTeacher source={source} />);
     await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck("11월");
-    fireEvent.click(screen.getByRole("button", { name: "반 전체 A4" }));
-    const dialog = await screen.findByRole("dialog", { name: "반 전체 A4" });
+    fireEvent.click(screen.getByRole("button", { name: "반별 리포트" }));
+    const dialog = await screen.findByRole("dialog", { name: "반별 리포트" });
     await within(dialog).findByRole("button", { name: "12장 인쇄하기" });
     const strip = within(dialog).getByRole("region", {
-      name: "반 전체 A4 지면",
+      name: "반별 리포트 지면",
     });
     await waitFor(() =>
       expect(strip.querySelectorAll("figure")).toHaveLength(12),
@@ -1370,7 +1409,7 @@ describe("반 전체 A4", () => {
       within(dialog).getByRole("button", { name: "12장 인쇄하기" }),
     );
     await waitFor(() => expect(print).toHaveBeenCalled());
-    expect(screen.queryByRole("dialog", { name: "반 전체 A4" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "반별 리포트" })).toBeNull();
     expect(document.querySelectorAll("[data-print-root] article")).toHaveLength(
       12,
     );
@@ -1667,8 +1706,8 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     await waitFor(() => expect(dialogOf("김도현")).toBeNull());
     expect(saveNote).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "반 전체 A4" }));
-    const dialog = await screen.findByRole("dialog", { name: "반 전체 A4" });
+    fireEvent.click(screen.getByRole("button", { name: "반별 리포트" }));
+    const dialog = await screen.findByRole("dialog", { name: "반별 리포트" });
     await waitFor(() => expect(dialog).toHaveTextContent("한마디 있음 1명"));
     expect(
       within(dialog)

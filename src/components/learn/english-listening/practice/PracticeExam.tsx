@@ -44,6 +44,12 @@ import { practiceExamPassLine } from "@/contracts/listeningPracticeSteps.contrac
 import { clock as clockText, KIND_LONG, KINDS } from "./labels";
 import { AlertLine, Choices, SolveHeader, stemText } from "./parts";
 import { ResultTop, Tiles, TypeBars } from "./PracticeResult";
+import { usePracticeSignals } from "./usePracticeSignals";
+import {
+  eventFailStatus,
+  NO_SIGNAL_TRANSPORT,
+  playWithSignals,
+} from "./signalPlayback";
 import s from "./practice.module.css";
 
 export const EXAM_WINDOW_MS = 10_000;
@@ -256,6 +262,24 @@ export function ExamRun({
     },
     [clock],
   );
+  // 학생 신호(보고서 signals.md §5) — 운영 원천만(실전 id 가 서버의 것). 판 번호가 1 이 아니면 앞서 연 실전을 이어 연 것
+  const signals = usePracticeSignals(
+    source.signals
+      ? {
+          kind: "exam",
+          id: initial.examId,
+          resume: initial.revision > 1,
+        }
+      : null,
+    source.signals ?? NO_SIGNAL_TRANSPORT,
+  );
+  // 걸음(서버 실전 상태의 `current` — 묶음은 한 걸음)이 보였다
+  const shownStep = exam.finished ? null : exam.current;
+  useEffect(() => {
+    if (shownStep === null) return;
+    signals.begin("exam", shownStep);
+    signals.record({ type: "shown" });
+  }, [shownStep, signals]);
   const [error, setError] = useState("");
   // 음원을 못 틀었다(검토 B2) — 그 걸음 · 까닭 한 줄 · [다시 듣기]를 둘지. 밖에서 멈췄으면(2차 F2-1 · 3차 3F1) 처음부터 다시
   // 틀지 않고 서버 마감까지 실제 남은 초를 단추에 보인다 — 멈춘 지 5초 안쪽이면 멈춘 자리부터 [이어 듣기]
@@ -337,6 +361,12 @@ export function ExamRun({
             return view;
           } catch (reason) {
             if (!alive.current) throw reason;
+            if (transientFailure(reason))
+              signals.record({
+                type: "netFail",
+                what: "event",
+                status: eventFailStatus(reason),
+              });
             if (reason instanceof PracticeSourceError) {
               if (reason.exam) apply(reason.exam);
               // 시간이 지나 넘어갔거나 끝났다 — 새 상태로 갈아 끼우고 이어 간다(«이르다»는 부른 쪽이 기다려 다시).
@@ -372,75 +402,77 @@ export function ExamRun({
       queue.current = run.catch(() => undefined);
       return run;
     },
-    [apply, pause, source],
+    [apply, pause, signals, source],
   );
 
   const playClip = useCallback(
-    (index: number, from = 0) => {
+    /** `auto` — 걸음이 떠서 화면이 저절로 틀었다 · [듣기 시작] · [이어 듣기] · [다시 듣기]는 false */
+    (index: number, from = 0, auto = false) => {
       const view = examRef.current;
       const clip = source.examClip(view);
       if (!clip || view.current !== index) return;
       heard.current = { index, ms: from };
       const start = Math.min(clip.endMs, clip.startMs + from);
-      player
-        .play(clip.url, start, clip.endMs, (ms) => {
+      playWithSignals(signals, player, clip.url, start, clip.endMs, {
+        auto,
+        onTick: (ms) => {
           heard.current = { index, ms: from + ms };
-        })
-        .done.then(
-          async (finished) => {
-            if (!finished || !alive.current) return;
-            const at = clock.now();
-            setEnded({ index, at });
-            setNow(at);
-            for (let attempt = 0; attempt < 5; attempt++) {
-              try {
-                await send(
-                  { type: "audioEnded", index },
-                  {
-                    quiet: true,
-                    landed: (v) => v.current !== index || !!v.step?.audioEnded,
-                  },
-                );
+        },
+      }).done.then(
+        async (finished) => {
+          if (!finished || !alive.current) return;
+          const at = clock.now();
+          setEnded({ index, at });
+          setNow(at);
+          for (let attempt = 0; attempt < 5; attempt++) {
+            try {
+              await send(
+                { type: "audioEnded", index },
+                {
+                  quiet: true,
+                  landed: (v) => v.current !== index || !!v.step?.audioEnded,
+                },
+              );
+              return;
+            } catch (reason) {
+              if (
+                !(reason instanceof PracticeSourceError) ||
+                reason.code !== "TOO_EARLY"
+              )
                 return;
-              } catch (reason) {
-                if (
-                  !(reason instanceof PracticeSourceError) ||
-                  reason.code !== "TOO_EARLY"
-                )
-                  return;
-                await new Promise<void>((r) => clock.after(1000, r));
-              }
+              await new Promise<void>((r) => clock.after(1000, r));
             }
-          },
-          async (reason: unknown) => {
-            const trouble = await playFailure(source, reason);
-            if (!alive.current) return;
-            if (trouble.blocked) setBlocked(index);
-            else
-              setAudioTrouble({
-                index,
-                line: trouble.line,
-                retry: trouble.retry && !trouble.paused,
-                paused: trouble.paused
-                  ? (() => {
-                      const resumeAt =
-                        heard.current.index === index ? heard.current.ms : from;
-                      return {
-                        at: clock.now(),
-                        resumeAt,
-                        rest: Math.max(0, clip.endMs - clip.startMs - resumeAt),
-                      };
-                    })()
-                  : undefined,
-              });
-          },
-        );
+          }
+        },
+        async (reason: unknown) => {
+          const trouble = await playFailure(source, reason);
+          if (!alive.current) return;
+          if (trouble.blocked) setBlocked(index);
+          else
+            setAudioTrouble({
+              index,
+              line: trouble.line,
+              retry: trouble.retry && !trouble.paused,
+              paused: trouble.paused
+                ? (() => {
+                    const resumeAt =
+                      heard.current.index === index ? heard.current.ms : from;
+                    return {
+                      at: clock.now(),
+                      resumeAt,
+                      rest: Math.max(0, clip.endMs - clip.startMs - resumeAt),
+                    };
+                  })()
+                : undefined,
+            });
+        },
+      );
     },
-    [clock, player, send, source],
+    [clock, player, send, signals, source],
   );
 
   const begin = useCallback(
-    async (index: number) => {
+    async (index: number, auto = false) => {
       setPlayedFailed(null);
       try {
         await send(
@@ -456,7 +488,7 @@ export function ExamRun({
           setPlayedFailed(index);
         return;
       }
-      if (examRef.current.current === index) playClip(index);
+      if (examRef.current.current === index) playClip(index, 0, auto);
     },
     [playClip, send],
   );
@@ -468,17 +500,24 @@ export function ExamRun({
   useEffect(() => {
     if (!unplayed || startedFor.current === shown) return;
     startedFor.current = shown;
-    void begin(shown);
+    void begin(shown, true);
   }, [unplayed, shown, begin]);
 
   const skewRef = useRef(skew);
   skewRef.current = skew;
+  const finishRecorded = useRef(false);
   useEffect(() => {
     if (exam.finished) {
       player.stop();
+      // 학생 신호 — 실전 끝(시간으로 닫혔나) · 한 번만. 화면이 닫히며 훅이 남은 것을 보낸다
+      if (!finishRecorded.current) {
+        finishRecorded.current = true;
+        signals.record({ type: "finish", timeUp: exam.timeUp });
+        signals.flush();
+      }
       onFinished(exam, clock.now() + skewRef.current);
     }
-  }, [exam, clock, onFinished, player]);
+  }, [exam, clock, onFinished, player, signals]);
 
   const index = exam.current;
   const step = exam.step;
@@ -507,6 +546,9 @@ export function ExamRun({
   const autoFor = useRef(-1);
   const autoNext = useCallback(
     async function go(at: number, tries = 0): Promise<void> {
+      // 학생 신호 — 저절로 넘어감(안 고름 · 마감). 다시 보내기는 같은 넘김이라 처음 한 번만
+      if (tries === 0 && examRef.current.current === at)
+        signals.record({ type: "next", by: "auto" });
       try {
         await send(
           { type: "next", index: at },
@@ -539,7 +581,7 @@ export function ExamRun({
         });
       }
     },
-    [clock, send],
+    [clock, send, signals],
   );
   // 망이 돌아오면 끝내 못 보낸 저절로 넘기기를 다시
   const stuckAgain = stuck?.index === index ? stuck.again : undefined;
@@ -560,6 +602,12 @@ export function ExamRun({
       if (exam.finished || n < 1 || n > question.choices.length) return;
       if (leaving.current === index) return;
       setError("");
+      // 학생 신호 — 고름(묶음 걸음은 어느 물음인지 — 묶음 안 푼 차례)
+      signals.record({
+        type: "choose",
+        choice: n,
+        ...(questions.length > 1 ? { item: question.itemId } : {}),
+      });
       setPending((before) => ({
         index,
         choices: {
@@ -587,7 +635,7 @@ export function ExamRun({
         setError(ANSWER_FAILED);
       });
     },
-    [exam.finished, index, send],
+    [exam.finished, index, questions.length, send, signals],
   );
 
   useEffect(() => {
@@ -614,6 +662,7 @@ export function ExamRun({
     autoFor.current = index;
     leaving.current = index;
     player.stop();
+    signals.record({ type: "next", by: "student" });
     send(
       { type: "next", index },
       { landed: (v) => v.current !== index || v.finished },
@@ -626,6 +675,11 @@ export function ExamRun({
           reason instanceof PracticeSourceError &&
           reason.code === "NOT_YET"
         ) {
+          // 학생 신호 — 잠긴 «다음»(서버에 답이 아직 없다) · 받기까지 남은 ms
+          signals.record({
+            type: "locked",
+            left: Math.max(0, Math.round(reason.remainingMs ?? 0)),
+          });
           setPending(null);
           setError(ANSWER_FAILED);
         } else setError(practiceErrorLine(reason));

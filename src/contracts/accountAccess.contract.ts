@@ -87,20 +87,33 @@ export function examAnalysisPreviewer(account: {
  * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다.** 시험 `englishExtractRoutes.test.ts` · `UnifiedWorkspace.access.test.tsx`.
  */
 export const ENGLISH_EXTRACT_OPEN = false;
+/**
+ * 모두에게 열기 전에 먼저 쓰는 계정의 번호(원장님 2026-12-23). 이 계정은 영어 메뉴만 있으면 된다 — 메뉴 `studio` 를 켜면
+ * 수학 «문제 추출»까지 열려 오늘 수학이 보인다(«오늘영어만 열고 싶어 … 오늘수학은 닫혀있어야함»). 그래서 `studio` 를 묻지 않는다.
+ * `ENGLISH_EXTRACT_OPEN` 을 true 로 바꾸면 이 목록은 지운다.
+ */
+export const ENGLISH_EXTRACT_EARLY_ACCOUNTS: readonly string[] = [
+  "e8b1d2d9-8dcf-4e2d-be69-8bea2fb09948",
+];
 export function englishExtractOpenFor(
-  account: { isSuperAdmin?: boolean | null },
+  account: { id?: string | null; isSuperAdmin?: boolean | null },
   open: boolean = ENGLISH_EXTRACT_OPEN,
 ): boolean {
-  return open || account.isSuperAdmin === true;
+  return (
+    open ||
+    account.isSuperAdmin === true ||
+    (!!account.id && ENGLISH_EXTRACT_EARLY_ACCOUNTS.includes(account.id))
+  );
 }
 
 /**
- * 영어 «문제 추출»을 쓸 수 있나 — 열렸고(또는 최고관리자) · 메뉴 `studio` · 영어 메뉴가 하나는 있다.
+ * 영어 «문제 추출»을 쓸 수 있나 — 열렸고(또는 최고관리자) · 메뉴 `studio`(먼저 쓰는 계정은 없어도 된다) · 영어 메뉴가 하나는 있다.
  * 셸의 `can("english-studio")` 와 같은 판정이다. 영어 작업 · ④ 시험지를 계정에 저장하는 길(`/api/library/documents` 의
  * 영어 종류)이 이것으로 쓰기를 연다(2026-12-08).
  */
 export function englishExtractUsable(
   account: {
+    id?: string | null;
     isSuperAdmin?: boolean | null;
     menus: readonly WorkspaceMenu[];
   },
@@ -108,7 +121,8 @@ export function englishExtractUsable(
 ): boolean {
   return (
     englishExtractOpenFor(account, open) &&
-    account.menus.includes("studio") &&
+    (account.menus.includes("studio") ||
+      (!!account.id && ENGLISH_EXTRACT_EARLY_ACCOUNTS.includes(account.id))) &&
     account.menus.some(
       (menu) => menu.startsWith("english-") || menu === "english",
     )

@@ -26,7 +26,8 @@ export async function createQuestionBankFixture() {
   await pg.exec(`
     CREATE TABLE english_exam (
       id uuid PRIMARY KEY, user_id uuid NOT NULL, branch_id uuid,
-      school text NOT NULL, grade text NOT NULL, title text NOT NULL
+      school text NOT NULL, grade text NOT NULL, title text NOT NULL,
+      created_at timestamp NOT NULL
     );
     CREATE TABLE english_question_set (
       id uuid PRIMARY KEY, exam_id uuid NOT NULL REFERENCES english_exam(id),
@@ -50,16 +51,21 @@ export async function createQuestionBankFixture() {
       grade?: string;
       school?: string;
       title?: string;
+      createdAt?: string;
     } = {},
   ) {
-    await pg.query(`INSERT INTO english_exam VALUES ($1, $2, $3, $4, $5, $6)`, [
-      id,
-      options.userId ?? BANK_TEACHER,
-      options.branchId === undefined ? BANK_BRANCH : options.branchId,
-      options.school ?? "Fixture school",
-      options.grade ?? "중2",
-      options.title ?? "Fixture exam",
-    ]);
+    await pg.query(
+      `INSERT INTO english_exam VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        id,
+        options.userId ?? BANK_TEACHER,
+        options.branchId === undefined ? BANK_BRANCH : options.branchId,
+        options.school ?? "Fixture school",
+        options.grade ?? "중2",
+        options.title ?? "Fixture exam",
+        options.createdAt ?? "2026-10-07T01:00:00.000Z",
+      ],
+    );
   }
   async function set(
     id: string,

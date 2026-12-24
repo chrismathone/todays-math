@@ -1,4 +1,3 @@
-import type { StudioProblem } from "@/components/unified/types";
 import type { ArithmeticSheetPayload } from "@/contracts/arithmeticSheet.contract";
 import type { ArithmeticV2SheetPayload } from "@/contracts/arithmeticV2.contract";
 import type { ArithmeticSkillSelection } from "@/contracts/arithmetic.contract";
@@ -38,10 +37,40 @@ function vertical(left: number, right: number, operator: string) {
   return `\\begin{array}{r} ${left} \\\\ ${operatorLatex(operator)}\\;${right} \\\\ \\hline \\phantom{${Math.max(Math.abs(left), Math.abs(right))}} \\end{array}`;
 }
 
+/**
+ * `StudioProblem` 가운데 연산 학습지가 내는 칸만. 그 형을 빌려 쓰지 않는 까닭: 영어 문항 칸이 들어 있어,
+ * 이 투영을 쓰는 학생 화면(수학 학습실)이 교사 영어 계약에 이어진다(`englishFence.test.ts`).
+ */
+type ArithmeticStudioProblem = {
+  id: string;
+  questionType: "short-answer";
+  content: string;
+  answer: string;
+  solution: string;
+  grade: string;
+  chapter: string;
+  section: string;
+  difficulty: string;
+  problemCode: string;
+  figureUrls: string[];
+  figureSvg: string | null;
+  figureDims: number[];
+  figureSourceMm: number[];
+  sourceLabel: string;
+  arithmetic: {
+    round: number;
+    number: number;
+    groupKey: string;
+    groupTitle: string;
+    groupInstruction?: string;
+  };
+  source: unknown;
+};
+
 /** Output is a deterministic projection of the saved snapshot, never a generation request. */
 export function arithmeticToStudioProblems(
   sheet: ArithmeticOutputSheet,
-): StudioProblem[] {
+): ArithmeticStudioProblem[] {
   let number = 0;
   const base = {
     questionType: "short-answer" as const,

@@ -386,12 +386,54 @@ describe("account approval and menu route policy", () => {
       );
     },
   );
+  it("수학 학습실 과제의 교사 API 넷은 «srs» 메뉴로만 · 그 밖의 메서드 · 하위 길은 닫힌다", () => {
+    const open = [
+      ["GET", "/api/math-study/classes"],
+      ["GET", "/api/math-study/homeworks"],
+      ["POST", "/api/math-study/homeworks"],
+      ["POST", "/api/math-study/homeworks/h1/cancel"],
+    ];
+    for (const [method, path] of open) {
+      expect(
+        accountRouteAllowed({ ...account, menus: ["srs"] }, method!, path!),
+        `${method} ${path}`,
+      ).toBe(true);
+      expect(
+        accountRouteAllowed(
+          { ...account, menus: ["teaching"] },
+          method!,
+          path!,
+        ),
+        `${method} ${path}`,
+      ).toBe(false);
+      expect(
+        accountRouteAllowed(
+          { ...account, approvalStatus: "pending" },
+          method!,
+          path!,
+        ),
+      ).toBe(false);
+    }
+    for (const [method, path] of [
+      ["POST", "/api/math-study/classes"],
+      ["DELETE", "/api/math-study/homeworks"],
+      ["GET", "/api/math-study/homeworks/h1/cancel"],
+      ["PUT", "/api/math-study/homeworks/h1"],
+      ["GET", "/api/math-study/other"],
+      ["POST", "/api/math-study/homeworks/h1/cancel/x"],
+    ])
+      expect(
+        accountRouteAllowed(account, method!, path!),
+        `${method} ${path}`,
+      ).toBe(false);
+  });
   it("limits menu-disabled superadmin SRS access to the established management methods", () => {
     const paths = [
       ["GET", "/api/math-srs/course"],
       ["GET", "/api/students/student/math-srs/course"],
       ["POST", "/api/students/student/math-srs/course"],
       ["GET", "/api/students/student/math-srs/explorers"],
+      ["GET", "/api/students/student/math-srs/arcade"],
     ];
     for (const [method, path] of paths) {
       expect(
@@ -424,6 +466,8 @@ describe("account approval and menu route policy", () => {
     for (const [method, path] of [
       ["POST", "/api/math-srs/course"],
       ["POST", "/api/students/student/math-srs/explorers"],
+      ["POST", "/api/students/student/math-srs/arcade"],
+      ["PUT", "/api/students/student/math-srs/arcade"],
       ["DELETE", "/api/students/student/math-srs/course"],
       ["GET", "/api/math-srs/unrelated"],
     ]) {

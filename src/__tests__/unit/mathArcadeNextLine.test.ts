@@ -1,5 +1,5 @@
 /**
- * 수학 오락실 E «다음 줄 고르기» — 한 판의 계산(`src/lib/math-arcade/nextLine.ts`).
+ * 수학 학습실 E «다음 줄 고르기» — 한 판의 계산(`src/lib/math-arcade/nextLine.ts`).
  *
  * 화면 없이 판만 돌린다. 정답 번호는 판이 쓰는 값(`answerIndex`)이 아니라 엔진의 바른 풀이(`solvePath`)에서
  * 따로 구한다 — 판이 «맞다»고 한 줄이 정말 다음 줄인지를 같은 값으로 되묻지 않으려고.

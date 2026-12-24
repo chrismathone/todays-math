@@ -41,7 +41,9 @@ function buildRubric(entry: ReasoningCase): NativeRubricR2 {
       zero: "해당 판단의 근거를 찾을 수 없다.",
     },
     carryForward: {
-      fromFactKeys: entry.methods.slice(0, i).map((_, j) => `step-${j + 1}`),
+      fromFactKeys: (mark.after ?? entry.methods.slice(0, i).map((_, j) => j)).map(
+        (j) => `step-${j + 1}`,
+      ),
       rule: "preserve-method-points",
       condition: "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우",
     },

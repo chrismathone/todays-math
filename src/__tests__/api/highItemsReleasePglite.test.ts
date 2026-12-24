@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 공통수학1 원작 3,900행의 채택 도구를 메모리 PostgreSQL에서 끝까지 돌린다. 운영 DB는 부르지 않는다.
+ * 공통수학1 원작 명부 전체의 채택 도구를 메모리 PostgreSQL에서 끝까지 돌린다. 운영 DB는 부르지 않는다.
  *
  * 회복한 849행이 이미 열린 운영 위에서 시작하고, «엔진 문항» 목록은 채택 명부로 연 상태를 흉내 낸다.
  * 저장소의 목록 파일은 바꾸지 않는다.
@@ -87,6 +87,11 @@ import { pgliteTextbookDb } from "../helpers/textbookServerWorld";
 
 const manifest = JSON.parse(readItemManifest()) as ItemManifest;
 const { batches } = manifest;
+/** 명부가 커져도 시험 하나의 제한 시간에 걸리지 않게 차시마다 나누어 돈다. */
+const lessons = [...new Set(batches.map((b) => b.lesson))];
+const batchesOf = (lesson: string) =>
+  batches.filter((b) => b.lesson === lesson);
+const ITEM_ROWS = batches.reduce((n, b) => n + b.rows.length, 0);
 const scope: QuickCreateScope = { schoolLevel: "high", grade: 1, semester: 1 };
 const DIFFICULTIES = ["basic", "standard", "challenge"] as const;
 const made = new Map<string, PendingAdoptionItem[]>();
@@ -97,6 +102,8 @@ let db: TextbookDb;
 let actor: TextbookActor;
 let client: PrismaClient;
 let host: Host;
+/** 명부의 행을 넣기 전, 명부 밖의 지문 */
+let untouched: Awaited<ReturnType<typeof outside>>;
 
 const one = async <T>(sql: string, values: unknown[] = []) =>
   (await pg.query<T>(sql, values)).rows[0]!;
@@ -144,12 +151,24 @@ beforeAll(async () => {
      ON CONFLICT (id) DO UPDATE SET format_version = $1`,
     [manifest.formatVersion],
   );
-  for (const b of batches) made.set(b.key, await replayBatch(b));
+  untouched = await outside();
 }, 240_000);
 afterAll(async () => {
   await client?.$disconnect();
   await pg?.close();
 });
+
+it.each(lessons)(
+  "%s: 명부의 문항이 글자까지 그대로 다시 만들어진다",
+  async (lesson) => {
+    for (const b of batchesOf(lesson)) {
+      const items = await replayBatch(b);
+      expect(items).toHaveLength(b.rows.length);
+      made.set(b.key, items);
+    }
+  },
+  120_000,
+);
 
 it("형식 판이 다르거나, 표기만 다른 같은 발문이 이미 있으면 넣지 않는다", async () => {
   const b = batches[0]!;
@@ -178,27 +197,35 @@ it("형식 판이 다르거나, 표기만 다른 같은 발문이 이미 있으�
   const wrong = structuredClone(b);
   wrong.rows[0]!.rowDigest = "0".repeat(64);
   await expect(replayBatch(wrong)).rejects.toThrow("명부와 다른 문항");
-}, 60_000);
+}, 240_000);
 
-it("3,900행이 검수 대기로 들어가고, 다시 돌려도 늘지 않으며, 다른 행은 그대로다", async () => {
-  const before = await outside();
-  for (const b of batches)
-    expect(await write(b)).toEqual({ created: 50, existing: 0 });
-  expect(new Set(ledger.map((l) => l.externalId)).size).toBe(3900);
+it.each(lessons)(
+  "%s: 명부의 행이 검수 대기로 들어간다",
+  async (lesson) => {
+    for (const b of batchesOf(lesson))
+      expect(await write(b)).toEqual({ created: 50, existing: 0 });
+  },
+  120_000,
+);
+
+it("명부의 모든 행이 들어간 뒤에는 다시 돌려도 늘지 않고, 다른 행은 그대로다", async () => {
+  expect(new Set(ledger.map((l) => l.externalId)).size).toBe(ITEM_ROWS);
   for (const b of batches.slice(0, 3))
     expect(await write(b)).toEqual({ created: 0, existing: 50 });
-  expect(ledger).toHaveLength(3900);
-  expect(await outside()).toEqual(before);
+  expect(ledger).toHaveLength(ITEM_ROWS);
+  expect(await outside()).toEqual(untouched);
   const report = await inspect(client, manifest, batches, new Map());
-  expect(report).toMatchObject({ missing: 0, pending: 3900, approved: 0 });
+  expect(report).toMatchObject({ missing: 0, pending: ITEM_ROWS, approved: 0 });
   expect(report.conflicts).toEqual([]);
-  // 출처는 849 + 3,900으로 인정되지만, 검수 대기라 교재 범위에는 849만 보인다.
-  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(4749);
-  expect(await engineCount()).toBe(4749);
-  expect(await client.problem.count({ where: engineProblemWhere })).toBe(4749);
+  // 출처는 849 + 명부의 행 수로 인정되지만, 검수 대기라 교재 범위에는 849만 보인다.
+  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(849 + ITEM_ROWS);
+  expect(await engineCount()).toBe(849 + ITEM_ROWS);
+  expect(await client.problem.count({ where: engineProblemWhere })).toBe(
+    849 + ITEM_ROWS,
+  );
   const { units } = await listQuickCreateUnits(db, scope);
   expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(849);
-}, 180_000);
+}, 600_000);
 
 it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지 않는다", async () => {
   const b = batches[4]!;
@@ -222,7 +249,7 @@ it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지
   await pg.query("DELETE FROM problem WHERE external_id = $1", [id]);
   await expect(releaseBatch(host, manifest, b)).rejects.toThrow("넣지 않은 행");
   expect(await write(b)).toEqual({ created: 1, existing: 49 });
-}, 60_000);
+}, 240_000);
 
 it("그림이 있는 문항은 엔진이 그린 그림 그대로일 때만 열린다", async () => {
   const b = batches.find((x) =>
@@ -264,7 +291,7 @@ it("그림이 있는 문항은 엔진이 그린 그림 그대로일 때만 열�
     "UPDATE problem SET figure_source = NULL WHERE external_id = $1",
     [plain],
   );
-}, 60_000);
+}, 240_000);
 
 it("되돌리기는 원장에 적힌 검수 대기 행만 지우고, 다시 넣을 수 있다", async () => {
   const b = batches[5]!;
@@ -276,7 +303,7 @@ it("되돌리기는 원장에 적힌 검수 대기 행만 지우고, 다시 넣�
   expect(await revertBatch(host, b, ledger)).toEqual({ removed: 50, kept: 0 });
   expect(await outside()).toEqual(before);
   expect(await write(b)).toEqual({ created: 50, existing: 0 });
-}, 60_000);
+}, 240_000);
 
 type Chosen = {
   id: string;
@@ -304,24 +331,41 @@ function expectDistinct(rows: readonly Chosen[]) {
   expect(new Set(rows.map(familyIdOf)).size).toBe(rows.length);
 }
 
-it("승인하면 26차시의 교재와 시험지가 만들어지고, 거둬도 만든 교재는 남는다", async () => {
-  const before = await outside();
-  for (const b of batches)
-    expect(await releaseBatch(host, manifest, b)).toEqual({
-      opened: 50,
-      rows: 50,
-    });
+const books: Record<string, { id: string; editionId: string; rows: Chosen[] }> =
+  {};
+
+it.each(lessons)(
+  "%s: 승인하면 묶음이 열린다",
+  async (lesson) => {
+    for (const b of batchesOf(lesson))
+      expect(await releaseBatch(host, manifest, b)).toEqual({
+        opened: 50,
+        rows: 50,
+      });
+  },
+  120_000,
+);
+
+it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진다", async () => {
   expect(await releaseBatch(host, manifest, batches[0]!)).toEqual({
     opened: 0,
     rows: 50,
   });
-  expect(await outside()).toEqual(before);
+  expect(await outside()).toEqual(untouched);
 
   const { units } = await listQuickCreateUnits(db, scope);
-  expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(4749);
+  expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(849 + ITEM_ROWS);
   const ids = new Set(batches.map((b) => b.unitId));
   const mine = units.filter((u) => ids.has(u.id));
-  expect(mine).toHaveLength(26);
+  const LESSONS = lessons.length;
+  expect(batches).toHaveLength(LESSONS * 3);
+  expect(mine).toHaveLength(LESSONS);
+  // 고른 범위에는 원작이 아직 없고 회복한 문항만 있는 차시도 들어 있다.
+  const span = units.slice(
+    units.indexOf(mine[0]!),
+    units.indexOf(mine.at(-1)!) + 1,
+  );
+  expect(mine.every((u) => span.includes(u))).toBe(true);
   for (const u of mine) {
     expect(u.problemCount).toBeGreaterThanOrEqual(150);
     for (const d of DIFFICULTIES)
@@ -331,10 +375,6 @@ it("승인하면 26차시의 교재와 시험지가 만들어지고, 거둬도 �
       );
   }
 
-  const books: Record<
-    string,
-    { id: string; editionId: string; rows: Chosen[] }
-  > = {};
   for (const difficulty of DIFFICULTIES) {
     const created = await createQuickTextbook(
       db,
@@ -362,7 +402,7 @@ it("승인하면 26차시의 교재와 시험지가 만들어지고, 거둬도 �
     );
     const chosen = await rowsOf(rows.map((r) => r.id));
     expect(chosen).toHaveLength(
-      mine.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
+      span.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
     );
     expectDistinct(chosen);
     const tiers: readonly string[] = QUICK_CREATE_DIFFICULTIES[difficulty];
@@ -375,28 +415,39 @@ it("승인하면 26차시의 교재와 시험지가 만들어지고, 거둬도 �
     };
   }
 
-  const exam = await composeUnifiedBankProblems(
-    {
-      identity: "question",
-      allocations: mine.map((u) => ({ unitId: u.id, count: 3 })),
-      filters: "sourceGroup=engine",
-      formats: { 객관식: 26, 단답형: 26, 서술형: 26 },
-    } as Parameters<typeof composeUnifiedBankProblems>[0],
-    { recentProblemIds: async () => [] },
-    true,
-  );
+  // 시험지 한 벌은 100문항까지다. 차시를 서른씩 나누어 만들고 합쳐서 본다.
+  const exam: {
+    problems: Awaited<
+      ReturnType<typeof composeUnifiedBankProblems>
+    >["problems"];
+  } = { problems: [] };
+  for (let at = 0; at < LESSONS; at += 30) {
+    const part = mine.slice(at, at + 30);
+    const n = part.length;
+    const { problems } = await composeUnifiedBankProblems(
+      {
+        identity: "question",
+        allocations: part.map((u) => ({ unitId: u.id, count: 3 })),
+        filters: "sourceGroup=engine",
+        formats: { 객관식: n, 단답형: n, 서술형: n },
+      } as Parameters<typeof composeUnifiedBankProblems>[0],
+      { recentProblemIds: async () => [] },
+      true,
+    );
+    exam.problems.push(...problems);
+  }
   const sheet = await rowsOf(exam.problems.map((p) => p.id));
-  expect(sheet).toHaveLength(78);
+  expect(sheet).toHaveLength(LESSONS * 3);
   expectDistinct(sheet);
   for (const f of ["객관식", "단답형", "서술형"])
-    expect(sheet.filter((r) => r.type === f)).toHaveLength(26);
+    expect(sheet.filter((r) => r.type === f)).toHaveLength(LESSONS);
 
   if (process.env.HIGH_ITEMS_SAMPLE) {
     const out = path.resolve(process.env.HIGH_ITEMS_SAMPLE);
     mkdirSync(out, { recursive: true });
     writeFileSync(
-      path.join(out, "시험지-26차시-3문항씩.md"),
-      `# 공통수학1 다항식·방정식과 부등식 시험지 구성 — 형식마다 26문항\n\n${exam.problems
+      path.join(out, `시험지-${LESSONS}차시-3문항씩.md`),
+      `# 공통수학1 다항식·방정식과 부등식 시험지 구성 — 형식마다 ${LESSONS}문항\n\n${exam.problems
         .map(
           (p, i) =>
             `## ${i + 1}. ${p.problemCode} · ${p.difficulty}\n\n${p.content}\n\n정답: ${p.answer}\n`,
@@ -483,7 +534,10 @@ it("승인하면 26차시의 교재와 시험지가 만들어지고, 거둬도 �
       JSON.stringify(report, null, 2) + "\n",
     );
   }
+}, 600_000);
 
+it("거두면 새 출제에서 빠지고, 이미 만든 교재는 그대로 남는다", async () => {
+  expect(Object.keys(books)).toHaveLength(DIFFICULTIES.length);
   // 거두면 새 출제에서 빠지고, 이미 만든 교재의 문항은 그대로 남는다. 쓰인 문항은 지우지도 않는다.
   const kept = () =>
     one<{ hash: string }>(

@@ -1,4 +1,4 @@
-import { crushItem, type CrushItem } from "./crushItems";
+import { crushItem, crushPoolItem, type CrushItem } from "./crushItems";
 import { arcadeRng } from "./rng";
 
 export const CRUSH_COLUMNS = 6;
@@ -168,6 +168,8 @@ export type CrushState = CrushCounts & {
   readonly columns: CrushBoard;
   readonly seed: number;
   readonly grade: string;
+  /** 고른 대단원의 연산대장 재료(`calcStandard.ts`). 없으면 학년 식으로 논다. */
+  readonly pool?: readonly CrushItem[];
   readonly difficulty: CrushDifficulty;
   readonly nextId: number;
   readonly elapsedMs: number;
@@ -309,7 +311,9 @@ function addBlock(
     id: state.nextId,
     color,
     ...(also ? { also } : {}),
-    item: crushItem(state.grade, rng, taken),
+    item:
+      (state.pool && crushPoolItem(state.pool, rng, taken)) ??
+      crushItem(state.grade, rng, taken),
     lit: false,
   };
   const columns = state.columns.map((blocks, i) =>
@@ -344,10 +348,12 @@ export function crushStart(
   grade: string,
   seed: number,
   difficulty: CrushDifficulty = "normal",
+  pool: readonly CrushItem[] = [],
 ): CrushState {
   const { startRows, dropMs } = CRUSH_DIFFICULTIES[difficulty];
   let state: CrushState = {
     grade,
+    ...(pool.length ? { pool } : {}),
     seed,
     difficulty,
     columns: Array.from({ length: CRUSH_COLUMNS }, () => []),
@@ -527,9 +533,9 @@ export function normalizeCrushAnswer(raw: string): number | null {
     .trim()
     .replace(/[０-９]/g, (digit) => String(digits.indexOf(digit)))
     .replace(/^[−－]/, "-");
-  if (!/^[+-]?\d+$/.test(value)) return null;
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) return null;
   const number = Number(value);
-  return Number.isSafeInteger(number) ? number + 0 : null;
+  return Math.abs(number) <= Number.MAX_SAFE_INTEGER ? number + 0 : null;
 }
 
 function answerPosition(

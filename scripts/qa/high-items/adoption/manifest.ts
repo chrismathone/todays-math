@@ -9,7 +9,11 @@ import type { Difficulty } from "@/contracts/difficulty";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { highItemAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { prepareHighAdoption } from "@/lib/examStudy/adoptHigh";
-import { highItemFamilies } from "@/lib/examStudy/families/high";
+import {
+  highExpansionFamilies,
+  highItemFamilies,
+} from "@/lib/examStudy/families/high";
+import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
 import { generate } from "@/lib/examStudy/serve";
 import type { PendingAdoptionItem } from "@/lib/examStudy/storePendingAdoption";
 import type { HighEngineEntry } from "@/lib/problem/engineProvenance";
@@ -20,6 +24,25 @@ import { textKey } from "../shape";
 export const ITEMS_VERSION = "high-common1-items-v1";
 export const MANIFEST_PATH =
   "scripts/qa/reports/high-common1-items/manifest.json.gz";
+/**
+ * 확장 판(`highExpansionFamilies`)의 명부. 공개한 판의 명부는 지문(`--manifest-sha`)이 저장 · 공개 · 되돌리기의
+ * 근거이므로 묶음을 더하지 않고 따로 적는다. 확장 판의 묶음에만 `edition` 칸이 있다.
+ */
+export const EXPANSION = {
+  edition: "x1",
+  version: "high-common1-items-x1",
+  path: "scripts/qa/reports/high-common1-items-x1/manifest.json.gz",
+} as const;
+export type Edition = typeof EXPANSION.edition;
+export function manifestPath(edition?: string): string {
+  if (edition === undefined) return MANIFEST_PATH;
+  if (edition === EXPANSION.edition) return EXPANSION.path;
+  throw new Error(`모르는 판: ${edition}`);
+}
+export const versionOf = (b: { edition?: Edition }) =>
+  b.edition ? EXPANSION.version : ITEMS_VERSION;
+export const poolOf = (b: { edition?: Edition }) =>
+  b.edition ? highExpansionFamilies() : highItemFamilies();
 export const COURSE = "공통수학1";
 export const FORMATS = {
   객관식: "multiple_choice",
@@ -64,23 +87,33 @@ export type Batch = {
   unitId: string;
   format: Format;
   familyIds: string[];
-  /** 씨앗마다 생성 결과의 지문. 문항은 familyIds의 유형마다 하나씩이다. */
-  recipes: { seed: number; digest: string; externalIds: string[] }[];
+  /**
+   * 씨앗마다 생성 결과의 지문. 문항은 familyIds의 유형마다 하나씩이다. 확장 판은 유형마다 문항 수가 다를 수
+   * 있어, 그 씨앗에서 부른 유형만 `familyIds`에 적는다.
+   */
+  recipes: {
+    seed: number;
+    digest: string;
+    externalIds: string[];
+    familyIds?: string[];
+  }[];
   rows: ItemRow[];
+  /** 확장 판의 묶음에만 있다. */
+  edition?: Edition;
 };
 export type ItemManifest = {
-  version: typeof ITEMS_VERSION;
+  version: typeof ITEMS_VERSION | typeof EXPANSION.version;
   course: typeof COURSE;
   formatVersion: string;
   batches: Batch[];
 };
 
-export const rowDigest = (r: Stored) =>
+export const rowDigest = (r: Stored, version: string = ITEMS_VERSION) =>
   sha256(
     stableJson(
       JSON.parse(
         JSON.stringify([
-          ITEMS_VERSION,
+          version,
           r.externalId,
           r.familyKey,
           r.grade,
@@ -107,12 +140,15 @@ export const storedOf = ({ unit, ...item }: PendingAdoptionItem): Stored => ({
   chapter: unit.chapter,
   section: unit.section,
 });
-export const rowOf = (item: PendingAdoptionItem): ItemRow => ({
+export const rowOf = (
+  item: PendingAdoptionItem,
+  version: string = ITEMS_VERSION,
+): ItemRow => ({
   externalId: item.externalId,
   familyId: item.metadata.typeKey!,
   familyKey: item.familyKey,
   difficulty: item.difficulty,
-  rowDigest: rowDigest(storedOf(item)),
+  rowDigest: rowDigest(storedOf(item), version),
   textDigest: textDigest(item.content),
 });
 
@@ -124,9 +160,10 @@ export async function replay(
   familyIds: readonly string[],
   format: Format,
   seed: number,
+  pool: readonly HighItemFamily[] = highItemFamilies(),
 ) {
   const families = familyIds.map((id) => {
-    const family = highItemFamilies().find((f) => f.id === id);
+    const family = pool.find((f) => f.id === id);
     if (!family) throw new Error(`등록부에 없는 유형: ${id}`);
     return family;
   });
@@ -158,7 +195,12 @@ export async function replayBatch(b: Batch): Promise<PendingAdoptionItem[]> {
   const wanted = new Map(b.rows.map((r) => [r.externalId, r]));
   const out: PendingAdoptionItem[] = [];
   for (const recipe of b.recipes) {
-    const made = await replay(b.familyIds, b.format, recipe.seed);
+    const made = await replay(
+      recipe.familyIds ?? b.familyIds,
+      b.format,
+      recipe.seed,
+      poolOf(b),
+    );
     if (made.digest !== recipe.digest)
       throw new Error(
         `${b.key} 씨앗 ${recipe.seed}: 생성 결과가 명부와 다르다`,
@@ -169,7 +211,7 @@ export async function replayBatch(b: Batch): Promise<PendingAdoptionItem[]> {
         !want ||
         !recipe.externalIds.includes(item.externalId) ||
         item.unit.section !== b.section ||
-        stableJson(want) !== stableJson(rowOf(item))
+        stableJson(want) !== stableJson(rowOf(item, versionOf(b)))
       )
         throw new Error(`${item.externalId}: 명부와 다른 문항이다`);
       wanted.delete(item.externalId);
@@ -184,7 +226,11 @@ export async function replayBatch(b: Batch): Promise<PendingAdoptionItem[]> {
 /** 명부 안의 앞뒤가 맞는가. DB도 생성 코드도 부르지 않는다. */
 export function manifestFaults(m: ItemManifest): string[] {
   const out: string[] = [];
-  if (m.version !== ITEMS_VERSION || m.course !== COURSE)
+  if (
+    ![ITEMS_VERSION, EXPANSION.version].includes(m.version) ||
+    m.course !== COURSE ||
+    m.batches.some((b) => versionOf(b) !== m.version)
+  )
     out.push("명부의 판이나 과목이 다르다");
   const rows = m.batches.flatMap((b) => b.rows);
   for (const [name, values] of [
@@ -201,7 +247,12 @@ export function manifestFaults(m: ItemManifest): string[] {
       b.rows.some((r) => !ids.includes(r.externalId))
     )
       out.push(`${b.key}: 생성 요청과 문항이 맞지 않다`);
-    if (b.rows.some((r) => !b.familyIds.includes(r.familyId)))
+    if (
+      b.rows.some((r) => !b.familyIds.includes(r.familyId)) ||
+      b.recipes.some((r) =>
+        r.familyIds?.some((id) => !b.familyIds.includes(id)),
+      )
+    )
       out.push(`${b.key}: 요청에 없는 유형`);
     if (!(b.format in FORMATS) || !b.key.endsWith(b.format))
       out.push(`${b.key}: 형식`);
