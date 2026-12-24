@@ -631,4 +631,214 @@ describe("HC10222 부정방정식", () => {
       expect(solve(true).length).toBeLessThan(solve(false).length);
     }
   });
+  it("심화상: 두 제곱의 합의 곱 — 격자에서 해가 두 쌍뿐이고, 오답은 적힌 잘못대로 다시 구해 나온다", () => {
+    const s = specs.find(
+      (t) => t.key === "reals-from-a-product-of-two-sums-of-squares",
+    )!;
+    for (const args of s.args) {
+      const item = s.make(...args);
+      const [P, Q, R] = item.slots as number[];
+      const g = (x: number, y: number, r = R) =>
+        (x * x + P) * (y * y + Q) - r * x * y;
+      // 0.25 간격의 격자에서 g는 0 이상이고, 0이 되는 점은 두 개뿐이다
+      const zero = (r: number) => {
+        const out: number[][] = [];
+        for (let i = -60; i <= 60; i++)
+          for (let j = -60; j <= 60; j++) {
+            const [x, y] = [i / 4, j / 4];
+            expect(g(x, y, r)).toBeGreaterThanOrEqual(-1e-9);
+            if (Math.abs(g(x, y, r)) < 1e-9) out.push([x, y]);
+          }
+        return out;
+      };
+      const T = ([x, y]: number[]) => x + 2 * y;
+      const hit = zero(R);
+      expect(hit.length).toBe(2);
+      const sums = hit.map(T);
+      const V = sums[0] * sums[1];
+      expect(item.answer).toBe(`$${V}$`);
+      const flipped = zero(-R).map(T);
+      const [p, q] = [Math.sqrt(P), Math.sqrt(Q)];
+      const four = [p, -p].flatMap((x) => [q, -q].map((y) => T([x, y])));
+      // 둘째 식 qx ∓ py = 0 을 px ∓ qy = 0 으로 잘못 옮긴 연립방정식을 격자에서 푼다
+      const e = Math.sign(R);
+      const swapped: number[] = [];
+      for (let x = -15; x <= 15; x++)
+        for (let y = -15; y <= 15; y++)
+          if (x * y === e * p * q && p * x - e * q * y === 0)
+            swapped.push(T([x, y]));
+      expect(swapped.length).toBe(2);
+      const rules: [RegExp, () => number][] = [
+        [/양수인 것만/, () => T(hit.find(([x]) => x > 0)!)],
+        [/부호를 잘못 써/, () => -V],
+        [/반대로 읽어/, () => flipped[0] * flipped[1]],
+        [/네 쌍/, () => four.reduce((u, v) => u * v, 1)],
+        [/더했다/, () => sums[0] + sums[1]],
+        [/잘못 옮겨/, () => swapped[0] * swapped[1]],
+      ];
+      for (const [w, why] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(why));
+        expect(rule, why).toBeDefined();
+        expect(Number(w), why).toBe(rule![1]());
+      }
+    }
+  });
+  it("심화상: 완전제곱식의 차 — 정답과 오답을 넓은 격자에서 다시 구하고, 음수의 짝이 끝값을 바꾼다", () => {
+    const s = specs.find(
+      (t) =>
+        t.key === "integer-pairs-of-difference-of-squares-with-linear-terms",
+    )!;
+    for (const args of s.args) {
+      const [form, p, q, c] = args as number[];
+      const ext = (l: number[]) =>
+        l.length === 0 ? Number.NaN : form ? Math.min(...l) : Math.max(...l);
+      const sols = (g: (x: number, y: number) => number) => {
+        const out: number[][] = [];
+        for (let x = -80; x <= 80; x++)
+          for (let y = -80; y <= 80; y++) if (g(x, y) === 0) out.push([x, y]);
+        return out;
+      };
+      const all = sols((x, y) => x * x - y * y + 2 * p * x - 2 * q * y + c);
+      const M = ext(all.map(([x, y]) => x + y));
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${M}$`);
+      const N = p * p - q * q - c;
+      const at = (n: number, sp = 1) =>
+        ext(
+          sols((x, y) => (x + sp * p) ** 2 - (y + sp * q) ** 2 - n).map(
+            ([x, y]) => x + y,
+          ),
+        );
+      const pos = ext(
+        all.filter(([x, y]) => x + p - (y + q) > 0).map(([x, y]) => x + y),
+      );
+      expect(pos).not.toBe(M);
+      const rules: [RegExp, () => number][] = [
+        [/양수인 짝만/, () => pos],
+        [/부호를 잘못 써서/, () => at(N, -1)],
+        [/생각하지 않아/, () => at(-c)],
+        [
+          /대신/,
+          () => (form ? Math.max : Math.min)(...all.map(([x, y]) => x + y)),
+        ],
+        [/부호를 바꾸어/, () => at(q * q - p * p - c)],
+        [/X-Y=m/, () => at(N / 4)],
+      ];
+      for (const [w, why] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(why));
+        expect(rule, why).toBeDefined();
+        expect(Number(w), why).toBe(rule![1]());
+      }
+    }
+  });
+  it("심화상: 합(차)과 곱이 셋째 문자로 주어진 세 실수 — z를 촘촘히 넣어 x, y가 실수인 자리가 하나뿐이고, 상수를 바꾸면 해가 없다", () => {
+    const s = specs.find(
+      (t) => t.key === "reals-from-a-sum-and-a-product-in-a-third-letter",
+    )!;
+    for (const args of s.args) {
+      const [form, p, r] = args as number[];
+      const item = s.make(...args);
+      const G = Number(item.slots[0]);
+      const e = form ? -1 : 1;
+      const P = (z: number, shift = 0) =>
+        e * z * z - 2 * e * r * z + e * (p * p + r * r) + shift;
+      // 합이 G, 곱이 P인 실수 x, y(또는 x와 −y)가 있으려면 t에 대한 이차방정식이 실근을 가져야 한다
+      const real = (shift: number) => {
+        const out: number[] = [];
+        for (let i = -2000; i <= 2000; i++) {
+          const z = i / 100;
+          const prod = form ? -P(z, shift) : P(z, shift);
+          if (G * G - 4 * prod >= -1e-9) out.push(z);
+        }
+        return out;
+      };
+      const zs = real(0);
+      expect(zs).toEqual([r]);
+      const x = G / 2;
+      const y = form ? -G / 2 : G / 2;
+      expect(x * y).toBeCloseTo(P(r), 9);
+      expect(item.answer).toBe(`$${x * y * r}$`);
+      // 곱의 상수를 바꾸면 한쪽으로는 해가 없고, 다른 쪽으로는 z가 하나로 정해지지 않는다
+      expect(real(e)).toEqual([]);
+      expect(real(-e).length).toBeGreaterThan(1);
+    }
+  });
+  it("심화상: 세제곱의 차 · 넓이와 둘레 — 답을 넓게 넣어 다시 구하고, 버리는 후보와 제곱하면서 생긴 해가 답을 가른다", () => {
+    const s = specs.find((t) => t.key === "natural-pairs-of-cube-difference")!;
+    for (const args of s.args) {
+      const [N] = args as number[];
+      let V = 0;
+      let count = 0;
+      for (let x = 1; x <= 500; x++)
+        for (let y = 1; y < x; y++)
+          if (x ** 3 - y ** 3 === N) {
+            V += x * y;
+            count++;
+          }
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${V}$`);
+      let cands = 0;
+      for (let d = 1; d ** 3 < N; d++) if (N % d === 0) cands++;
+      expect(cands).toBeLessThanOrEqual(8);
+      expect(count).toBeLessThan(cands);
+      expect(item.steps.join("\n")).not.toMatch(/[^\d.+\-](\d+)=\1\$/);
+    }
+    const t = specs.find(
+      (x) => x.key === "right-triangles-whose-area-is-a-multiple-of-perimeter",
+    )!;
+    let fakes = 0;
+    for (const args of t.args) {
+      const [m] = args as number[];
+      let V = 0;
+      for (let a = 1; a <= 400; a++)
+        for (let b = a; b <= 5000; b++) {
+          const c = Math.round(Math.hypot(a, b));
+          if (c * c === a * a + b * b && a * b === m * (a + b + c))
+            V += a + b + c;
+        }
+      const item = t.make(...args);
+      expect(item.answer).toBe(`$${V}$`);
+      // 제곱한 식 (a−2m)(b−2m)=2m²은 만족시키지만 빗변이 0 이하인 자연수 a ≤ b
+      for (let a = 1; a < 2 * m; a++)
+        for (let b = a; b < 2 * m; b++)
+          if ((a - 2 * m) * (b - 2 * m) === 2 * m * m) {
+            expect(a + b - 2 * m).toBeLessThanOrEqual(0);
+            fakes++;
+          }
+    }
+    expect(fakes).toBeGreaterThan(0);
+    for (const item of byKey(
+      "right-triangles-whose-area-is-a-multiple-of-perimeter",
+    ))
+      expect(item.content).not.toMatch(/\$1\$배/);
+  });
+  it("심화상: 상수가 든 판별식 — k의 끝값을 격자로 다시 구하고, 끝값을 넘으면 해가 없다", () => {
+    const s = specs.find(
+      (t) => t.key === "real-pair-and-constant-by-discriminant",
+    )!;
+    for (const args of s.args) {
+      const [A, B, C, x0, t] = args as number[];
+      const D = -2 * A * x0 - B * t;
+      const Ey = -B * x0 - 2 * C * t;
+      const f = (x: number, y: number) =>
+        A * x * x + B * x * y + C * y * y + D * x + Ey * y;
+      // 좌변(k 없이)의 최솟값이 −M이다 — 0.05 간격 격자에서 최솟값과 그 자리를 찾는다
+      let low = Infinity;
+      let at: number[] = [];
+      for (let i = -400; i <= 400; i++)
+        for (let j = -400; j <= 400; j++) {
+          const [x, y] = [i / 20, j / 20];
+          const v = f(x, y);
+          if (v < low - 1e-12) {
+            low = v;
+            at = [x, y];
+          }
+        }
+      const M = -low;
+      const item = s.make(...args);
+      expect(at).toEqual([x0, t]);
+      expect(item.answer).toBe(`$${M + x0 * t}$`);
+      expect(B % (2 * A)).not.toBe(0);
+    }
+  });
 });
