@@ -33,6 +33,11 @@ export type Marked = readonly [
    * 않는 기준은 `[]`(HC10104 검토 83~91: 겉넓이 식은 모서리의 합을 쓰지 않는다).
    */
   after?: readonly number[],
+  /**
+   * 선택 칸(맨 끝). `points` 는 이 기준의 배점(1 · 2 · 3, 없으면 2 — 1점이면 부분 점수 없음), `evidence` 는 채점
+   * 기준표의 «근거» 글(없으면 «풀이 근거 n»). `after` 를 안 쓰면 그 자리에 `undefined` 를 둔다.
+   */
+  extra?: { points?: 1 | 2 | 3; evidence?: string },
 ];
 export type HighCase = {
   /** 풀이가 갈라지는 조건. 수만 다른 것은 같은 갈래이다. */
@@ -43,6 +48,8 @@ export type HighCase = {
   answer: string;
   /** 문단형 해설. 서술형에서 배열인 줄은 채점 기준이 된다. */
   steps: readonly (string | Marked)[];
+  /** 서술형만. 답 기준의 흔한 오류(없으면 공통 글). 답 기준의 배점 1점은 그대로. */
+  answerError?: string;
   /** 객관식만. 서로 다르고 정답과도 다른 넷이 남아야 한다. */
   wrong?: readonly Wrong[];
   /**
@@ -231,12 +238,14 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
     make?(...args: A): HighCase;
   };
 };
-export const marked =(m: Marked): MethodMark => ({
+export const marked = (m: Marked): MethodMark => ({
   full: m[0],
   partial: m[1],
   alternative: m[2],
   error: m[3],
   ...(m[4] ? { after: m[4] } : {}),
+  ...(m[5]?.points !== undefined && { points: m[5].points }),
+  ...(m[5]?.evidence !== undefined && { evidence: m[5].evidence }),
 });
 
 /* ── 조사 ─────────────────────────────────────────────────────────────── */
@@ -317,7 +326,9 @@ export function template(source: string, signed = false) {
       .map(
         (bit, i) =>
           (i ? (coefficient[i] ? "([^$]*?)" : "([^$]+?)") : "") +
-          (plus(bit, i) ? `${literal(bit.slice(0, -1))}(?:\\+|(?=-))` : literal(bit)),
+          (plus(bit, i)
+            ? `${literal(bit.slice(0, -1))}(?:\\+|(?=-))`
+            : literal(bit)),
       )
       .join("")}$`,
   );

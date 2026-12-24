@@ -121,6 +121,20 @@ describe("벤 그림", () => {
     expect(
       graphFaults(spec, { venn: { ...v, universe: undefined } }).join(),
     ).toMatch("전체집합");
+    type Seg = { from: [number, number]; to: [number, number] };
+    const segs = spec.segments as Seg[];
+    const seg = segs[0]!;
+    const short = {
+      ...spec,
+      segments: [
+        ...segs,
+        {
+          ...seg,
+          to: [seg.from[0] + 2, seg.from[1] + 2] as [number, number],
+        },
+      ],
+    };
+    expect(graphFaults(short, { venn: v }).join()).toMatch("짧은 빗금");
   });
   it("모양에 없는 칸은 멈춘다", () => {
     expect(() =>
