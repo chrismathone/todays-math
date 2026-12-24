@@ -2,7 +2,20 @@
  * 공통수학2 HC20202 «원소의 개수에 따른 집합의 분류» — 10공수2-02-01.
  * 유형 하나는 이 폴더의 파일 하나(`<이름>.ts`)로 두고 아래 `specs`에 더한다. 이 폴더 밖은 고치지 않는다.
  * 안내: docs/planning/tracks/high-item-authoring.md
+ * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 4절(차례 B1 … T6).
  */
-import type { HighLessonSpecs } from "../../spec";
+import type { HighLessonSpecs, HighSpec } from "../../spec";
+import { countArithmeticRange } from "./count-arithmetic-range";
+import { countFromCondition } from "./count-from-condition";
+import { countTraps } from "./count-traps";
+import { finiteInfiniteEmpty } from "./finite-infinite-empty";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20202", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20202",
+  specs: [
+    finiteInfiniteEmpty,
+    countTraps,
+    countFromCondition,
+    countArithmeticRange,
+  ] as HighSpec[],
+};
