@@ -22,6 +22,7 @@ import { rootIsAnElement } from "./root-is-an-element";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
 import { vennReadTwo } from "./venn-read-two";
+import { vennSumBoth } from "./venn-sum-both";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20201",
@@ -42,6 +43,8 @@ export const lesson: HighLessonSpecs = {
       operationSetExplain,
       integerQuotientSet,
     ].map((s) => fixed(s as HighSpec)),
+    // 응용 벤(두 집합을 모두 읽는다)
+    vennSumBoth,
     // 심화 — 고정표 뒤에 둔다(앞 유형의 고른 조건에 닿지 않게).
     closureForcedElements,
     twoMembershipLetter,
