@@ -122,8 +122,8 @@ export function twoProbesDecide(right: KSet, wrongs: readonly KSet[]): boolean {
  * 범위 보기의 오답 넷 (독립 검토 2026-12-24): 보기의 끝값 두 개만 넣어 보아 정답이 정해지지 않도록,
  * 어떤 k 둘을 넣어도 정답과 같은 판정을 내는 오답이 하나는 남는 넷을 목록의 차례대로 고른다.
  */
-export function spreadWrong(right: KSet, list: readonly (readonly [KSet, string])[]): (readonly [string, string])[] {
-  const key = (s: KSet) => setT(s).replace(/\s/g, "");
+export function spreadWrong(right: KSet, list: readonly (readonly [KSet, string])[], v = "k"): (readonly [string, string])[] {
+  const key = (s: KSet) => setT(s, v).replace(/\s/g, "");
   const all = (s: KSet) => s.length === 1 && s[0][0] === -Infinity && s[0][2] === Infinity;
   const pool: (readonly [KSet, string])[] = [];
   for (const [s, why] of list) {
@@ -136,7 +136,7 @@ export function spreadWrong(right: KSet, list: readonly (readonly [KSet, string]
       for (let c = b + 1; c < m; c++)
         for (let d = c + 1; d < m; d++) {
           const pick = [pool[a], pool[b], pool[c], pool[d]];
-          if (!twoProbesDecide(right, pick.map(([s]) => s))) return pick.map(([s, why]) => [setT(s), why] as const);
+          if (!twoProbesDecide(right, pick.map(([s]) => s))) return pick.map(([s, why]) => [setT(s, v), why] as const);
         }
   throw Error("끝값 두 개로 정답이 정해지지 않는 오답 넷이 없습니다.");
 }

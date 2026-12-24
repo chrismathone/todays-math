@@ -28,10 +28,18 @@ const P3 = (s: Parameters<typeof put>[0]): number[] => {
   return [v0, v1 - v0 - c2, c2];
 };
 /** x 의 식(문자 x, k 만)을 c[i][j] 로. x^4 · |x| 는 t 로 읽는다 */
-function polyOf(text: string): { poly: Poly; kind: string } | undefined {
+function polyOf(text: string): { poly: Poly; kind: string; low?: number } | undefined {
   let kind = "x";
   let t = text;
-  if (/x\^4/.test(t)) {
+  let low: number | undefined;
+  // (x^2+bx) 를 한 문자 t 로 읽는다. t 의 최솟값 -b^2/4 를 경계로 둔다(평행이동 · 배율을 맞출 기준).
+  const sub = t.match(/\(x\^2([+-]\d*)x\)/);
+  if (sub) {
+    const b = sub[1] === "+" ? 1 : sub[1] === "-" ? -1 : Number(sub[1]);
+    kind = "s";
+    low = -(b * b) / 4;
+    t = t.split(sub[0]).join("t");
+  } else if (/x\^4/.test(t)) {
     kind = "t";
     t = t.replace(/x\^4/g, "(x^2)^2").replace(/x\^2/g, "t").replace(/\(t\)\^2/g, "t^2");
   } else if (/\|x\|/.test(t)) {
@@ -41,7 +49,7 @@ function polyOf(text: string): { poly: Poly; kind: string } | undefined {
   if (/[a-jl-su-z]/.test(t.replace(/\\[a-zA-Z]+/g, ""))) return undefined;
   try {
     const [A, B, C] = tri(E(t), "t");
-    return { poly: [P3(C), P3(B), P3(A)], kind };
+    return { poly: [P3(C), P3(B), P3(A)], kind, low };
   } catch {
     return undefined;
   }
@@ -57,6 +65,8 @@ export function readItem(content: string, mode: Mode): PosItem {
   let body = content
     .split("①")[0]
     .split("<보기>")[0]
+    // «모든 실수 $k$에 대하여»의 k 는 경계(x=k)가 아니다
+    .replace(/모든 실수 \$k\$에 대하여/g, "모든 실수 k에 대하여")
     // 연립부등식은 식마다 따로
     .replace(/\\begin\{cases\}(.*?)\\end\{cases\}/gs, (_, inner: string) => inner.split("\\\\").join("$, $"));
   // 문자가 k 가 아닌 하나(a, m …)뿐이면 k 로 읽는다
@@ -78,6 +88,7 @@ export function readItem(content: string, mode: Mode): PosItem {
       if (p && p.poly[2].some((c) => Math.abs(c) > EPS)) {
         polys.push(p.poly);
         kinds.push(p.kind);
+        if (p.low !== undefined) bounds.push({ u: 0, v: p.low });
       }
     };
     const y = s.match(/^(?:y|f\(x\))=(.+)$/);
@@ -116,11 +127,17 @@ export function readItem(content: string, mode: Mode): PosItem {
       kinds.push(p.kind);
     } else {
       const q = polyOf(`${ys[1]}-(${ys[0]})`);
-      if (q) (polys.push(q.poly), kinds.push(q.kind));
+      if (q) {
+        polys.push(q.poly);
+        kinds.push(q.kind);
+      }
     }
   } else if (ys.length === 1) {
     const p = polyOf(ys[0]);
-    if (p) (polys.push(p.poly), kinds.push(p.kind));
+    if (p) {
+      polys.push(p.poly);
+      kinds.push(p.kind);
+    }
   }
   if (mode === "sign") bounds.push({ u: 0, v: 0 });
   const seen = new Set<string>();

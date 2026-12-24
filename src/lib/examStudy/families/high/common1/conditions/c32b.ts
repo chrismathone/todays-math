@@ -2,15 +2,15 @@
  * HC10232 이차방정식의 실근의 위치 — 응용.
  *
  * 수 둘 이상과 견주는 위치(두 근 사이에 두 수 · 두 수 사이에 두 근 · 근이 하나씩 · 한 근만 넘김)와
- * 이차함수의 그래프와 직선의 교점의 위치를 다룬다.
+ * 이차함수의 그래프와 직선의 교점의 위치는 독립 검토(2026-12-24) 뒤 뺐다.
  */
 import { n, need, rat, res, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { endsOf, integersIn, kPos, lohi, readEq, regionText, tri, zerosOf, type RootPos } from "./check";
+import { integersIn, kPos, lohi, readEq, regionText, tri, zerosOf, type RootPos } from "./check";
 import { P, coP, texts, type Co } from "./kit";
 import { and, andAll, eqT, intsIn, or, sameSet, setT, solveK } from "./c31kit";
 import { allBind, intList } from "./c31a";
-import { DISC, DOUBLE, GRAPH_LINE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisCond, discCond, fDef, polyK, prodAt, spreadWrong, valCond, type K2 } from "./c32kit";
+import { DISC, DOUBLE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisCond, discCond, fDef, polyK, prodAt, spreadWrong, valCond, type K2 } from "./c32kit";
 import { axisZeros, minusD, numQ, valFact, valZeros } from "./c32a";
 
 /** 두 근이 모두 열린 범위 (ps[i], ps[j]) 안에 있는가(중근은 두 근으로 본다). strict 이면 중근을 뺀다. */
@@ -38,7 +38,6 @@ export const straddle = (r: RootPos) => {
   const t = lohi(r);
   return !!t && t[0][0] < 0 && t[1][0] > 0 && t[1][1] < 0;
 };
-const word = (s: number) => (s > 0 ? "크" : "작으");
 /** 검산 쪽: k 의 식이 0 이 되는 값 */
 const valZerosOf = (f: Sum) => zerosOf(f).exact.map(rat);
 
@@ -224,73 +223,8 @@ export const c32b: readonly HighSpec[] = [
       return res(n(integersIn(ps).length), valZeros(g, p), valZeros(g, q));
     },
   }),
-  spec({
-    key: "line-parabola-points-beyond-p-count",
-    format: "단답형",
-    difficulty: "응용",
-    title: "이차함수의 그래프와 직선의 두 교점의 x좌표가 모두 주어진 수보다 크거나 작도록 하는 정수 k의 개수",
-    ability: "problem_solving",
-    plan: "두 식에서 y를 없앤 이차방정식의 서로 다른 두 실근이 모두 p보다 크거나 작을 세 조건을 세워 정수를 센다.",
-    why: "교점의 x좌표를 이차방정식의 근으로 옮긴 뒤 판별식 · 축 · 함숫값의 세 조건을 세워야 한다.",
-    concepts: [2],
-    pre: [GRAPH_LINE, DISC, SOLVE_QUAD],
-    prompt: [
-      "이차함수 $y=@$의 그래프와 직선 $y=@$가 서로 다른 두 점에서 만나고, 두 교점의 $x$좌표가 모두 $@$보다 크도록 하는 정수 $k$의 개수를 구하시오.",
-      "이차함수 $y=@$의 그래프와 직선 $y=@$가 서로 다른 두 점에서 만나고, 두 교점의 $x$좌표가 모두 $@$보다 작도록 하는 정수 $k$의 개수를 구하시오.",
-    ],
-    args: [
-      [-1, -3, -4, 3, [1, -3, -9], -2],
-      [1, 2, 2, 7, [1, 2, -6], -2],
-      [1, 1, 0, 3, [1, -3, -4], 4],
-      [1, -1, -4, 5, [1, -3, 1], -2],
-      [-1, -1, -2, 3, [1, 3, -9], 4],
-    ] as [s: 1 | -1, p: number, b: number, c: number, N: Co, m?: number, q?: number][],
-    make(s: 1 | -1, p: number, b: number, c: number, N0: Co, m = 2, q = 0) {
-      // 직선 y=mkx-qk^2+N 과 이차함수 y=x^2+bx+c 의 교점: x^2+(b-mk)x+c+qk^2-N=0
-      const N = coP(N0).minus(P.v("k").times(P.v("k")).times(q));
-      const A = P.num(1);
-      const M = P.v("k").times(m);
-      const B = P.num(b).minus(M);
-      const C = P.num(c).minus(N);
-      const D = discCond(A, B, C, ">");
-      const X = axisCond(1, B, p, s > 0 ? ">" : "<");
-      const F = valCond(A, B, C, p, ">");
-      const ans = andAll(D.set, X.set, F.set);
-      allBind([D.set, X.set, F.set], ans);
-      const ks = intsIn(ans);
-      need(ks.length >= 2 && ks.length <= 12, "정수의 개수가 알맞지 않습니다.");
-      const line = `${M.tex}x${N.tex.startsWith("-") ? N.tex : `+${N.tex}`}`;
-      const par = eqT(A, P.num(b), P.num(c));
-      return {
-        branch: s > 0 ? "교점이 모두 p보다 오른쪽" : "교점이 모두 p보다 왼쪽",
-        form: s > 0 ? 0 : 1,
-        slots: [par, line, p],
-        answer: `$${ks.length}$`,
-        steps: [
-          `두 식에서 $y$를 없애면 $${par}=${line}$, 곧 $${eqT(A, B, C)}=0$이다. 두 교점의 $x$좌표는 이 이차방정식의 서로 다른 두 실근이다.`,
-          `${fDef(A, B, C)}라 하면 두 실근이 모두 $${p}$보다 ${word(s)}려면 판별식 $D$가 $D>0$이고, 축이 직선 $x=${p}$보다 ${s > 0 ? "오른쪽" : "왼쪽"}에 있고, $f(${p})>0$이어야 한다.`,
-          `${D.text}이다.`,
-          `${X.text}이고, ${F.text}이다.`,
-          `세 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이다.`,
-        ],
-      };
-    },
-    check([par, line, t], form) {
-      const g = readEq(`${par}=${line}`);
-      const p = numQ(t);
-      const s = form ? -1 : 1;
-      const ps = kPos(
-        g,
-        [p],
-        (r) => {
-          const two = lohi(r);
-          return !!two && r.kind === "roots" && !r.double && two[0][0] === s && two[1][0] === s;
-        },
-        true,
-      );
-      return res(n(integersIn(ps).length), endsOf(ps).map(rat));
-    },
-  }),
+  // 독립 검토(2026-12-24): line-parabola-points-beyond-p-count(46~50)는 뺐다 — 두 식을 합친 이차식이 비 하나로
+  // 정해지는 꼴이라 작은 수의 문항은 이 차시의 다른 유형과 HC10229 · HC10231 이 다 썼다(조정자 결정).
   spec({
     key: "both-in-interval-written",
     format: "서술형",

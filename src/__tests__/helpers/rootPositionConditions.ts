@@ -26,6 +26,8 @@ export type Desc = {
   extra?: Cond[];
   alts?: { name: string; pred: Pred }[];
   groups?: string[][];
+  /** 답이 k 가 아닌 값(문자 a · 두 근의 곱 …)의 범위일 때: 답의 글에 든 그 이름과, k 에서 그 값으로 가는 일대일 함수 */
+  of?: { name: string; map: Fn };
 };
 
 const EPS = 1e-9;
@@ -108,10 +110,6 @@ export const conditionsOf: Record<string, (slots: string[], form: number) => Des
     const q = quad(f);
     return { kind: "count", conds: [cD(q, ">"), cX(q, num(p), form ? ">" : "<"), cF(q, num(p), ">")] };
   },
-  "line-parabola-points-beyond-p-count": ([par, line, p], form) => {
-    const q = quad(`${par}-(${line})`);
-    return { kind: "count", conds: [cD(q, ">"), cX(q, num(p), form ? "<" : ">"), cF(q, num(p), ">")] };
-  },
   "interval-between-roots-range": ([f, p, r]) => {
     const q = quad(f);
     const [a, b] = [num(p), num(r)];
@@ -147,15 +145,6 @@ export const conditionsOf: Record<string, (slots: string[], form: number) => Des
     return {
       kind: "range",
       conds: [cD(q, ">="), cXX(q, a, b), cF(q, a, ">", "f(p)"), cF(q, b, ">", "f(q)")],
-      groups: [["f(p)", "f(q)"]],
-    };
-  },
-  "both-in-interval-quadratic-value-integer-count": ([f, p, r]) => {
-    const q = quad(f);
-    const [a, b] = [num(p), num(r)];
-    return {
-      kind: "sum",
-      conds: [cD(q, ">"), cXX(q, a, b), cF(q, a, ">", "f(p)"), cF(q, b, ">", "f(q)")],
       groups: [["f(p)", "f(q)"]],
     };
   },
@@ -207,6 +196,87 @@ export const conditionsOf: Record<string, (slots: string[], form: number) => Des
       implied: [cD(q, ">")],
       // 독립 검토의 124: 축이 x=k 이면 «두 근 사이에 k»가 «서로 다른 두 실근»과 같아진다
       alts: [{ name: "f(k)<0 대신 판별식 D>0", pred: (k) => holds(q.D(k), ">") && holds(q.f(a, k), ">") && k > a + EPS }],
+    };
+  },
+  /* ── 판단 둘을 잇는 유형(c32f) ── */
+  "quartic-shift-four-roots-integer-count": ([f]) => {
+    const m0 = f.match(/\(x\^2([+-]\d*)x\)/);
+    if (!m0) throw Error(`치환할 식이 없습니다: ${f}`);
+    const b = m0[1] === "+" ? 1 : m0[1] === "-" ? -1 : Number(m0[1]);
+    const m = -(b * b) / 4;
+    // t 에 대한 이차식(x 를 t 로 읽는다)
+    const q = quad(f.split(m0[0]).join("(x)"));
+    return {
+      kind: "count",
+      conds: [cD(q, ">"), cX(q, m, ">"), cF(q, m, ">", "g(t의 최솟값)")],
+      alts: [
+        { name: "t 의 범위를 보지 않고 서로 다른 두 실근만", pred: (k) => holds(q.D(k), ">") },
+        { name: "t 의 최솟값 대신 0 과 견줌", pred: (k) => holds(q.D(k), ">") && q.X(k) > EPS && holds(q.f(0, k), ">") },
+      ],
+    };
+  },
+  "vieta-value-then-position-written": ([f, p, c], form) => {
+    const q = quad(f);
+    const [a, v] = [num(p), num(c)];
+    const side = form ? -1 : 1;
+    const roots = (k: number) => {
+      const d = q.D(k);
+      if (d < -EPS) return null;
+      const s = Math.sqrt(Math.max(d, 0));
+      return [(-q.B(k) - s) / (2 * q.A(k)), (-q.B(k) + s) / (2 * q.A(k))];
+    };
+    const sq = (k: number) => (q.B(k) / q.A(k)) ** 2 - (2 * q.C(k)) / q.A(k);
+    return {
+      kind: "range",
+      conds: [
+        // 등식의 조건: -(값-c)^2 ≥ 0
+        { name: "제곱의 합", g: (k) => -((sq(k) - v) ** 2), rel: ">=" },
+        {
+          name: "두 근의 위치",
+          g: (k) => {
+            const r = roots(k);
+            return r && r.every((x) => side * (x - a) > EPS) ? 1 : -1;
+          },
+          rel: ">",
+          flipFree: "참 · 거짓의 표지(±1)라 0 이 되지 않는다",
+        },
+      ],
+      alts: [{ name: "실근을 가지는지만 봄", pred: (k) => Math.abs(sq(k) - v) < 1e-7 && q.D(k) > -EPS }],
+    };
+  },
+  "all-k-between-a-range": ([f]) => {
+    const q = quad(f);
+    // f(a) 를 k 의 이차식으로: c2 k^2 + c1 k + c0 (a 의 식) — 세 점에서 맞춘다
+    const coef = (a: number) => {
+      const [v0, v1, v2] = [0, 1, 2].map((k) => q.f(a, k));
+      const c2 = (v2 - 2 * v1 + v0) / 2;
+      return [c2, v1 - v0 - c2, v0];
+    };
+    const Dk = (a: number) => {
+      const [c2, c1, c0] = coef(a);
+      return c1 * c1 - 4 * c2 * c0;
+    };
+    return {
+      kind: "range",
+      of: { name: "a", map: (k) => k },
+      conds: [{ name: "판별식(k 에 대한) < 0", g: Dk, rel: "<" }],
+      alts: [
+        { name: "k=0 일 때만 봄", pred: (a) => holds(q.f(a, 0), "<") },
+        { name: "판별식의 4 를 빠뜨림", pred: (a) => { const [c2, c1, c0] = coef(a); return holds(c1 * c1 - c2 * c0, "<"); } },
+      ],
+    };
+  },
+  "both-side-sum-product-range-written": ([f, p], form) => {
+    const q = quad(f);
+    const a = num(p);
+    const sum = form === 1;
+    const map: Fn = sum ? (k) => -q.B(k) / q.A(k) : (k) => q.C(k) / q.A(k);
+    const conds = [cD(q, ">="), cX(q, a, ">"), cF(q, a, ">")];
+    return {
+      kind: "range",
+      of: { name: sum ? "\\alpha+\\beta" : "\\alpha\\beta", map },
+      conds,
+      alts: [{ name: "k 의 범위를 그대로 묻는 값의 범위로", pred: (k) => conds.every((c) => holds(c.g(map(k)), c.rel)) }],
     };
   },
 };
@@ -305,7 +375,13 @@ export function conditionFaults(key: string, slots: string[], form: number, answ
   const faults: string[] = [];
   // 자가 유형을 바르게 옮겼는가
   if (d.kind === "range") {
-    const want = parseRange(answer);
+    const of = d.of;
+    let want: Pred;
+    if (of) {
+      const esc = of.name.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+      const w = parseRange(answer.replace(new RegExp(`(?<![\\\\a-zA-Z])${esc}(?![a-zA-Z])`, "g"), "k"));
+      want = (k) => w(of.map(k));
+    } else want = parseRange(answer);
     if (shape(d, want, pts) !== base) faults.push("조건을 모두 둔 범위가 정답과 다르다(자의 조건을 고칠 것)");
   } else if (`$${base}$` !== answer.replace(/\s/g, "")) faults.push(`조건을 모두 둔 값 ${base} 가 정답 ${answer} 와 다르다`);
   const differs = (name: string, pred: Pred) => {

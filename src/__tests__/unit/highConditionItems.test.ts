@@ -25,6 +25,8 @@ import {
   type RootSigns,
 } from "@/lib/examStudy/families/high/common1/conditions/check";
 import { itemKeysOf } from "../helpers/rootSignItemKey";
+import { positionKeyOf, type Mode } from "../helpers/rootPositionItemKey";
+import { conditionFaults, conditionsOf, parseRange } from "../helpers/rootPositionConditions";
 import { after } from "@/lib/examStudy/families/high/common1/conditions/kit";
 import {
   HIGH_CONCEPTS,
@@ -32,6 +34,28 @@ import {
 } from "@/lib/examStudy/families/reasoning/high/curriculum";
 
 const codes = conditionLessons.map((l) => l.lesson);
+/**
+ * 차시의 문항 수. HC10232 만 실제 수로 고정한다(독립 검토 2026-12-24 · 조정자 결정 «(다)»): 기준을 지키는 짜임이 없는
+ * 유형을 빼고 빈자리를 새 유형으로 채우지 않았다 — 방정식과 부등식 단원은 더 늘리지 않고, 공개 도구도 차시당 150 을 요구하지 않는다.
+ */
+const itemCount = (lesson: string) => (lesson === "HC10232" ? 120 : 150);
+/** HC10232 의 난도 · 형식 칸마다의 유형 수(심화상 단답형은 비어 있다) */
+const HC10232_TYPES: Record<string, number> = {
+  "기본 객관식": 2,
+  "기본 단답형": 2,
+  "기본 서술형": 2,
+  "응용 객관식": 2,
+  "응용 단답형": 1,
+  "응용 서술형": 2,
+  "심화하 객관식": 2,
+  "심화하 단답형": 1,
+  "심화하 서술형": 1,
+  "심화중 객관식": 2,
+  "심화중 단답형": 2,
+  "심화중 서술형": 2,
+  "심화상 객관식": 2,
+  "심화상 서술형": 1,
+};
 const families = highItemFamilies().filter((f) =>
   codes.includes(f.high.lesson),
 );
@@ -348,7 +372,7 @@ describe("값은 맞아도 지면에 남는 흠", () => {
         expect(looseDiscriminant(item.content), f.id).toEqual([]);
         expect(givenAnswer(item.content, item.answer), f.id).toEqual([]);
       }
-    expect(count).toBe(150 * codes.length);
+    expect(count).toBe(codes.reduce((s, c) => s + itemCount(c), 0));
   });
   it("해설에 같은 식을 «곧»이나 등호로 되풀이하지 않는다", () => {
     expect(repeated("$\\dfrac{D}{4}=k^2-1=k^2-1=0$, $k^2-1=0$")).toHaveLength(1);
@@ -370,7 +394,7 @@ describe("값은 맞아도 지면에 남는 흠", () => {
 
 describe("이차부등식의 조건의 유형", () => {
   it("차시마다 서른 유형이고 제목 · 전략 · 발문의 뼈대가 다른 차시와도 겹치지 않는다", () => {
-    for (const { specs } of conditionLessons) expect(specs.length).toBe(30);
+    for (const { lesson, specs } of conditionLessons) expect(specs.length, lesson).toBe(itemCount(lesson) / 5);
     const seen = new Map<string, string>();
     for (const { lesson, specs } of HIGH_LESSON_SPECS)
       for (const s of specs) {
@@ -394,6 +418,10 @@ describe("이차부등식의 조건의 유형", () => {
           `${s.difficulty} ${s.format}`,
           (cells.get(`${s.difficulty} ${s.format}`) ?? 0) + 1,
         );
+      if (lesson === "HC10232") {
+        expect(Object.fromEntries(cells), lesson).toEqual(HC10232_TYPES);
+        continue;
+      }
       expect(cells.size, lesson).toBe(15);
       for (const [cell, n] of cells) expect(n, `${lesson} ${cell}`).toBe(2);
     }
@@ -1016,5 +1044,100 @@ describe("실근의 부호: 같은 문항과 노는 조건", () => {
     expect(Object.keys(IMPLIED).filter((k) => !used.has(k))).toEqual([]);
     // 읽기마다 닿은 문항이 있어야 이 시험이 헛돌지 않는다.
     for (const name of Object.keys(FAULTS)) expect(touched.get(name) ?? 0, name).toBeGreaterThan(5);
+  });
+});
+
+/* ── HC10232 첫 독립 검토(2026-12-24): 같은 문항 열쇠 · 노는 조건 · 끝값 두 개로 정해지는 보기 ── */
+
+const POS = conditionLessons.find((l) => l.lesson === "HC10232");
+/** 차시마다 열쇠를 읽는 방식 */
+const modeOf = (lesson: string): Mode => (lesson === "HC10231" ? "sign" : "range");
+/** 조건을 빼거나 등호를 바꾸는 자가 닿지 않는 유형과 그 까닭 */
+const NO_CONDITIONS: Record<string, string> = {
+  "judge-position-claims": "<보기>의 참 · 거짓을 가리는 유형이라 답이 조건의 범위가 아니다. 거짓 보기는 조건 하나를 빠뜨린 범위로 지었다.",
+};
+const cases32 = () =>
+  (POS?.specs ?? []).flatMap((s) =>
+    s.args.map((a, i) => {
+      const c = s.make(...(a as never[]));
+      return { s, i, c, body: fillPrompt(s, c) };
+    }),
+  );
+const NUM32 = /-?\\dfrac\{\d+\}\{\d+\}|-?\d+/g;
+const numOf32 = (t: string) => {
+  const m = t.match(/^(-?)\\dfrac\{(\d+)\}\{(\d+)\}$/);
+  return m ? ((m[1] ? -1 : 1) * Number(m[2])) / Number(m[3]) : Number(t);
+};
+
+describe.runIf(POS)("실근의 위치(HC10232): 같은 문항 · 노는 조건 · 보기", () => {
+  it("열쇠는 x^2+bx 를 한 문자로 읽고, «모든 실수 k 에 대하여»의 k 를 경계로 읽지 않는다", () => {
+    const q = (f: string) => `$x$에 대한 사차방정식 $${f}=0$이 서로 다른 네 실근을 갖도록`;
+    const base = positionKeyOf(q("(x^2-2x)^2-2(k+4)(x^2-2x)-3k-8"), "position");
+    expect(base).toBeDefined();
+    expect(positionKeyOf(q("(x^2+2x)^2-2(k+4)(x^2+2x)-3k-8"), "position")).toBe(base); // x→-x
+    expect(positionKeyOf(q("(x^2-2x)^2-2(k+3)(x^2-2x)-3k-5"), "position")).toBe(base); // k→k-1
+    expect(positionKeyOf(q("(x^2-2x)^2-2(k+4)(x^2-2x)-3k-9"), "position")).not.toBe(base);
+    const all = (f: string) => `모든 실수 $k$에 대하여 $x$에 대한 이차방정식 $${f}=0$의 두 근 사이에 실수 $a$가 있도록`;
+    expect(positionKeyOf(all("x^2-2(k+2)x-k^2-2k-5"), "position")).toBe(positionKeyOf(all("x^2+2(k+2)x-k^2-2k-5"), "position"));
+  });
+  it("문항마다 열쇠가 있고, 이 차시 안 · 앞 차시(HC10228 · HC10229 · HC10231)와 같은 열쇠가 없다", () => {
+    // HC10230 은 이 가지의 conditionLessons 에 없다 — main 의 행으로 따로 대 보았고(겹침 0), 합친 뒤에는 이 시험이 함께 잰다.
+    const owner = new Map<string, string>();
+    for (const l of conditionLessons)
+      if (l.lesson !== "HC10232")
+        for (const s of l.specs)
+          s.args.forEach((a, i) => {
+            const k = positionKeyOf(fillPrompt(s, s.make(...(a as never[]))), modeOf(l.lesson));
+            if (k) owner.set(k, `${l.lesson} ${s.key}#${i + 1}`);
+          });
+    const clash: string[] = [];
+    const unread: string[] = [];
+    for (const { s, i, body } of cases32()) {
+      const k = positionKeyOf(body, "position");
+      const who = `${s.key}#${i + 1}`;
+      if (!k) {
+        if (!NO_CONDITIONS[s.key]) unread.push(who);
+        continue;
+      }
+      if (owner.has(k)) clash.push(`${owner.get(k)} = ${who}`);
+      else owner.set(k, `HC10232 ${who}`);
+    }
+    expect(unread).toEqual([]);
+    expect(clash).toEqual([]);
+  });
+  it("조건 하나를 빼거나 등호를 바꾸면 답이 바뀌고, 필요 없는 조건은 해설이 까닭을 적는다", () => {
+    const faults: string[] = [];
+    let measured = 0;
+    for (const { s, i, c } of cases32()) {
+      if (NO_CONDITIONS[s.key]) continue;
+      expect(conditionsOf[s.key], s.key).toBeDefined();
+      measured++;
+      const solution = (c.steps as unknown[]).flat().join(" ");
+      for (const f of conditionFaults(s.key, c.slots.map(String), c.form ?? 0, c.answer, solution)) faults.push(`${s.key}#${i + 1} ${f}`);
+    }
+    expect(measured).toBe(120 - 5);
+    expect(faults).toEqual([]);
+  });
+  it("범위를 고르는 객관식은 끝값 두 개를 넣어 보는 것만으로 정답이 정해지지 않는다", () => {
+    const decided: string[] = [];
+    let measured = 0;
+    for (const { s, i, c } of cases32()) {
+      if (s.format !== "객관식" || NO_CONDITIONS[s.key] || !c.wrong) continue;
+      const letter = s.key === "all-k-between-a-range" ? "a" : "k";
+      const read = (t: string) => parseRange(letter === "a" ? t.replace(/(?<![\\a-zA-Z])a(?![a-zA-Z])/g, "k") : t);
+      const right = read(c.answer);
+      const wrongs = c.wrong.map(([t]) => read(String(t)));
+      const ends = [...new Set([c.answer, ...c.wrong.map(([t]) => String(t))].flatMap((t) => [...t.matchAll(NUM32)].map((m) => numOf32(m[0]))))].sort((x, y) => x - y);
+      const probes = [ends[0] - 1, ...ends, ends[ends.length - 1] + 1, ...ends.slice(1).map((e, j) => (e + ends[j]) / 2)];
+      measured++;
+      const agree = (w: (k: number) => boolean, v: number) => w(v) === right(v);
+      let found = false;
+      for (let x = 0; x < probes.length && !found; x++)
+        for (let y = x; y < probes.length && !found; y++)
+          if (!wrongs.some((w) => agree(w, probes[x]) && agree(w, probes[y]))) found = true;
+      if (found) decided.push(`${s.key}#${i + 1}`);
+    }
+    expect(measured).toBeGreaterThan(30);
+    expect(decided).toEqual([]);
   });
 });

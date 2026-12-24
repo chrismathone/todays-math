@@ -1,10 +1,10 @@
 /**
  * HC10232 이차방정식의 실근의 위치 — 심화중.
  *
- * 두 근이 모두 k 자신보다 큼(견줄 수가 움직인다) · 위치에 대한 <보기> 셋 · 두 방정식의 위치 조건을 함께 ·
- * 이차항의 계수가 문자일 때 두 수가 모두 두 근 사이.
+ * 위치에 대한 <보기> 셋 · 두 방정식의 위치 조건을 함께 · 이차항의 계수가 문자일 때 두 수가 모두 두 근 사이.
+ * (판단 둘을 잇는 심화중 유형은 `c32f.ts` 에 있다.)
  */
-import { E, minus, n, need, put, rat, res, scale, times, type Sum } from "../../check";
+import { n, need, put, rat, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import {
   atK,
@@ -13,7 +13,6 @@ import {
   intBelow,
   integersIn,
   kPos,
-  kPosAt,
   kPosMany,
   readEq,
   regionText,
@@ -21,29 +20,14 @@ import {
   tri,
   zerosOf,
 } from "./check";
-import { P, coP, judged, prodT, relT, texts, type Claim, type Co, type Sign } from "./kit";
-import { and, andAll, bounded, eqT, intsIn, lineK, setT, solveK, type KSet } from "./c31kit";
-import { allBind, intList, setChoices } from "./c31a";
-import { DISC, DOUBLE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisOf, discCond, fDef, polyK, valCond, type K2 } from "./c32kit";
-import { between, bothSide, numQ, valZeros } from "./c32a";
+import { P, coP, judged, prodT, relT, type Claim, type Co, type Sign } from "./kit";
+import { and, andAll, bounded, eqT, intsIn, setT, solveK, type KSet } from "./c31kit";
+import { allBind, intList } from "./c31a";
+import { DISC, GRAPH_X, ROOT_X, SOLVE_QUAD, fDef, polyK, valCond, type K2 } from "./c32kit";
+import { between, numQ, valZeros } from "./c32a";
 import { allBetween, straddle } from "./c32b";
 import { linRoot, onlyOne, onlyOneParts } from "./c32c";
 
-const K = P.v("k");
-/** x 에 k 를 넣은 f(k) */
-const atSelf = (B: P, C: P) => K.times(K).plus(B.times(K)).plus(C);
-/** 두 근이 모두 k 보다 클 세 조건(이차항의 계수 1) */
-function selfThree(B: P, C: P, strict: boolean) {
-  const A = P.num(1);
-  const D = discCond(A, B, C, strict ? ">" : ">=");
-  const axis = axisOf(1, B);
-  const xs = solveK(axis.minus(K), ">");
-  const xLine = `$${axis.tex}>k$`;
-  const X = { set: xs, text: `축의 방정식은 $x=${axis.tex}$이므로 ${xLine}에서 ${setT(xs)}` };
-  const Fk = atSelf(B, C);
-  const F = lineK(Fk, ">", "f(k)");
-  return { A, D, X, Fk, F, ans: andAll(D.set, X.set, F.set) };
-}
 /** 이차항의 계수와 f(t) 의 곱 rel 0 */
 export function leadVal(A: P, B: P, C: P, t: number, r: Sign) {
   const v = A.times(t * t).plus(B.times(t)).plus(C);
@@ -54,58 +38,7 @@ export function leadVal(A: P, B: P, C: P, t: number, r: Sign) {
 
 export const c32d: readonly HighSpec[] = [
   /* ── 심화중 ── */
-  spec({
-    key: "both-greater-than-k-range",
-    format: "객관식",
-    difficulty: "심화중",
-    title: "서로 다른 두 실근이 모두 k 자신보다 크도록 하는 k의 범위",
-    ability: "reasoning",
-    plan: "견줄 수가 k이므로 판별식, 축과 직선 x=k의 위치, f(k)의 부호의 세 조건을 모두 k의 부등식으로 세워 공통부분을 잡는다.",
-    why: "견줄 수가 움직이므로 축의 조건과 함숫값의 조건이 모두 k에 대한 식이 되고, f(k)는 k의 이차식이 된다.",
-    concepts: [2],
-    pre: [DISC, GRAPH_X, SOLVE_QUAD],
-    prompt: "$x$에 대한 이차방정식 $@=0$의 서로 다른 두 실근이 모두 $k$보다 크도록 하는 실수 $k$의 값의 범위는?",
-    args: [
-      [[1, 0, -8], [1, -1, 8]],
-      [[1, 0, -6], [1, -2, -9]],
-      [[1, 0, -4], [1, -3, -8]],
-      [[1, 0, -6], [1, -4, -11]],
-      [[1, 0, -6], [1, -5, -26]],
-    ] as [B: Co, C: Co][],
-    make(B0: Co, C0: Co) {
-      const [B, C] = [coP(B0), coP(C0)];
-      const t = selfThree(B, C, true);
-      allBind([t.D.set, t.X.set, t.F.set], t.ans);
-      const right = setT(t.ans);
-      return {
-        branch: t.ans[t.ans.length - 1][2] > 0 ? "범위에 양수가 듦" : "범위가 모두 음수",
-        slots: [eqT(t.A, B, C)],
-        answer: right,
-        steps: [
-          `${fDef(t.A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 서로 다른 두 실근이 모두 $k$보다 크려면 판별식 $D$가 $D>0$이고, 축이 직선 $x=k$보다 오른쪽에 있고, $f(k)>0$이어야 한다.`,
-          `${t.D.text}이다.`,
-          `${t.X.text}이다.`,
-          `$x$에 $k$를 넣으면 ${t.F.text}이다.`,
-          `세 범위의 공통부분을 구하면 ${right}이다.`,
-        ],
-        wrong: texts(
-          right,
-          setChoices([
-            thru(and(t.X.set, t.F.set), "판별식의 조건을 빠뜨리고 축의 위치와 $f(k)>0$의 조건만으로"),
-            thru(and(t.D.set, t.F.set), "축의 위치의 조건을 빠뜨리고 판별식과 $f(k)>0$의 조건만으로"),
-            thru(and(t.D.set, t.X.set), "$f(k)>0$의 조건을 빠뜨리고 판별식과 축의 위치의 조건만으로"),
-            thru(andAll(t.D.set, t.X.set, solveK(t.Fk, "<")), "$f(k)<0$으로 부호를 거꾸로 세워"),
-            thru(andAll(t.D.set, solveK(axisOf(1, B).minus(K), "<"), t.F.set), "축이 직선 $x=k$보다 왼쪽에 있어야 한다고 보고"),
-          ]),
-        ),
-      };
-    },
-    check([f]) {
-      const g = readEq(`${f}=0`);
-      const ps = kPosAt(g, [E("k")], bothSide(0, 1, true), true);
-      return res(regionText(ps), endsOf(ps).map(rat));
-    },
-  }),
+  // 독립 검토(2026-12-24): both-greater-than-k-range · both-at-least-k-written 은 이름보다 쉬워 뺐다(새 유형은 `c32f.ts`).
   spec({
     key: "judge-position-claims",
     format: "객관식",
@@ -327,67 +260,6 @@ export const c32d: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "both-at-least-k-written",
-    format: "서술형",
-    difficulty: "심화중",
-    title: "두 근이 모두 k 자신보다 클 세 조건을 세워 k의 범위 구하기",
-    ability: "reasoning",
-    plan: "중근도 두 근으로 보므로 판별식은 0 이상, 축은 직선 x=k의 오른쪽, f(k)는 양수로 세우고 공통부분을 잡는다.",
-    why: "견줄 수가 k 자신이어서 세 조건이 모두 k의 부등식이 되고, 등호를 넣을 자리와 뺄 자리를 가려야 한다.",
-    concepts: [2],
-    pre: [DISC, GRAPH_X, SOLVE_QUAD],
-    prompt: `$x$에 대한 이차방정식 $@=0$의 두 근이 모두 $k$보다 크도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오. ${DOUBLE}`,
-    args: [
-      [[1, 0, -6], [1, -1, 6]],
-      [[1, 0, 2], [1, -1, -20]],
-      [[1, 0, -6], [1, -2, 7]],
-      [[1, 0, -6], [1, -8, -15]],
-      [[1, 0, -2], [1, -4, -7]],
-    ] as [B: Co, C: Co][],
-    make(B0: Co, C0: Co) {
-      const [B, C] = [coP(B0), coP(C0)];
-      const t = selfThree(B, C, false);
-      allBind([t.D.set, t.X.set, t.F.set], t.ans);
-      const right = setT(t.ans);
-      const strict = selfThree(B, C, true).ans;
-      need(setT(strict) !== right, "중근인 경우가 답을 바꾸지 않습니다.");
-      return {
-        branch: t.ans[t.ans.length - 1][2] > 0 ? "범위에 양수가 듦" : "범위가 모두 음수",
-        slots: [eqT(t.A, B, C)],
-        answer: right,
-        steps: [
-          `${fDef(t.A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 중근도 두 근으로 보므로 두 근이 모두 $k$보다 크려면 판별식 $D$가 $D\\ge 0$이고, 축이 직선 $x=k$보다 오른쪽에 있고, $f(k)>0$이어야 한다.`,
-          [
-            `${t.D.text}이다.`,
-            "판별식을 구했으나 부등식을 풀지 못했다.",
-            "중근일 때와 서로 다른 두 실근일 때를 나누어 범위를 구한 뒤 합쳐도 된다.",
-            `판별식을 $D>0$으로 세워 ${setT(solveK(t.D.d.poly, ">"))}로 구했다.`,
-          ],
-          [
-            `${t.X.text}이다.`,
-            "축의 방정식을 구했으나 직선 $x=k$와 견주지 못했다.",
-            "두 근의 합이 $2k$보다 커야 한다는 조건을 근과 계수의 관계로 세워도 같은 부등식을 얻는다.",
-            `축이 직선 $x=k$보다 왼쪽에 있어야 한다고 보아 ${setT(solveK(axisOf(1, B).minus(K), "<"))}로 구했다.`,
-          ],
-          [
-            `$x$에 $k$를 넣으면 ${t.F.text}이다.`,
-            "$f(k)>0$의 조건을 세웠으나 $f(k)$를 $k$의 식으로 정리하지 못했다.",
-            "두 근을 $\\alpha$, $\\beta$라 할 때 $(\\alpha-k)(\\beta-k)>0$을 근과 계수의 관계로 세워도 같은 부등식을 얻는다.",
-            `$f(k)\\ge 0$으로 세워 ${setT(solveK(t.Fk, ">="))}로 구했다.`,
-          ],
-          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
-          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
-        ],
-      };
-    },
-    check([f]) {
-      const g = readEq(`${f}=0`);
-      const ps = kPosAt(g, [E("k")], bothSide(0, 1, false), true);
-      const [, B, C] = tri(g);
-      return res(regionText(ps), discEnds(B, C), axisEnd(B), selfEnds(g));
-    },
-  }),
-  spec({
     key: "letter-leading-both-numbers-between-written",
     format: "서술형",
     difficulty: "심화중",
@@ -467,16 +339,3 @@ export function thru(w: KSet, how: string) {
   return [w, w.length ? `${how} 공통부분을 구해 ${setT(w)}로 보았다.` : how] as const;
 }
 
-/* 검산 쪽(풀이의 식을 쓰지 않고 다시 구한다) */
-/** 이차항의 계수 1 일 때 판별식이 0 이 되는 k */
-function discEnds(B: Sum, C: Sum) {
-  return zerosOf(minus(times(B, B), scale(C, 4))).exact.map(rat);
-}
-/** 축이 직선 x=k 가 되는 k */
-function axisEnd(B: Sum) {
-  return zerosOf(minus(scale(E("k"), -2), B)).exact.map(rat);
-}
-/** f(k)=0 인 k */
-function selfEnds(g: Sum) {
-  return zerosOf(put(g, "x", E("k"))).exact.map(rat);
-}

@@ -2,26 +2,24 @@
  * HC10232 이차방정식의 실근의 위치 — 심화상.
  *
  * 함숫값이 k 의 이차식일 때 세 수로 두 근을 가르기 · 두 근이 모두 한 수보다 크고 그 사이에 k 자신 ·
- * 움직이는 두 수가 모두 두 근 사이 · 함숫값이 k 의 이차식일 때 두 근이 모두 두 수 사이 · 한 근은 두 수 사이, 다른 근은 한 수 너머.
+ * 한 근은 두 수 사이, 다른 근은 한 수 너머.
+ * (함숫값이 k 의 이차식일 때 두 근이 모두 두 수 사이 · 움직이는 두 수가 모두 두 근 사이 · 그 서술형은
+ * 독립 검토(2026-12-24) 뒤 뺐다.)
  */
-import { E, n, need, put, rat, res, type Sum } from "../../check";
+import { E, need, rat, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { endsOf, integersIn, kPlus, kPos, kPosAt, lohi, readEq, regionText, zerosOf, type RootPos } from "./check";
+import { endsOf, kPos, kPosAt, lohi, readEq, regionText, type RootPos } from "./check";
 import { P, coP, texts, type Co } from "./kit";
-import { and, andAll, bounded, eqT, intsIn, lineK, setT, solveK, type KSet } from "./c31kit";
-import { allBind, intList, setChoices } from "./c31a";
-import { DISC, GRAPH_X, ROOT_X, SOLVE_QUAD, axisOf, discCond, fDef, polyK, valCond, type K2 } from "./c32kit";
+import { and, andAll, eqT, lineK, setT, solveK, type KSet } from "./c31kit";
+import { allBind, setChoices } from "./c31a";
+import { GRAPH_X, ROOT_X, SOLVE_QUAD, discCond, fDef, polyK, valCond, type K2 } from "./c32kit";
 import { numQ, valZeros } from "./c32a";
-import { allBetween, bothIn, eachIn3 } from "./c32b";
+import { eachIn3 } from "./c32b";
 import { thru } from "./c32d";
 
 const K = P.v("k");
 /** f(x)=x^2+Bx+C 에 x=k 를 넣은 식 */
 const atSelf = (B: P, C: P) => K.times(K).plus(B.times(K)).plus(C);
-/** f(x)=x^2+Bx+C 에 x=k+c 를 넣은 식 */
-const atShift = (B: P, C: P, c: number) => K.plus(c).times(K.plus(c)).plus(B.times(K.plus(c))).plus(C);
-/** 검산 쪽: 식이 0 이 되는 k */
-const kZeros = (s: Sum) => zerosOf(s).exact.map(rat);
 /** 서로 다른 두 실근이 모두 ps[0] 보다 크고, 그 사이에 ps[1] */
 const aboveAround = (r: RootPos) => {
   const t = lohi(r);
@@ -174,109 +172,11 @@ export const c32e: readonly HighSpec[] = [
       return res(regionText(ps), endsOf(ps).map(rat));
     },
   }),
-  spec({
-    key: "two-moving-numbers-between-integer-count",
-    format: "단답형",
-    difficulty: "심화상",
-    title: "k와 k에 수를 더한 값이 모두 두 근 사이에 있을 정수 k의 개수",
-    ability: "reasoning",
-    plan: "두 수 k와 k+c에서의 함숫값을 모두 음수로 놓으면 x에 k의 식을 넣은 두 함숫값이 k의 이차식이 되므로, 이차부등식 둘을 풀어 공통부분의 정수를 센다.",
-    why: "견줄 두 수가 모두 k와 함께 움직여 x에 k의 식을 넣어 정리해야 하고, 두 이차부등식의 공통부분을 잡아야 한다.",
-    concepts: [1],
-    pre: [GRAPH_X, ROOT_X, SOLVE_QUAD],
-    prompt: "$x$에 대한 이차방정식 $@=0$의 두 근 사이에 $k$와 $k+@$가 모두 있도록 하는 정수 $k$의 개수를 구하시오.",
-    args: [
-      [1, [1, 1, -2], [4, 1, -6]],
-      [1, [2, 1, 3], [-4, 1, 4]],
-      [2, [2, 1, -3], [3, 1, -20]],
-      [2, [1, 2, -1], [4, 1, -9]],
-      [3, [1, 1, -3], [3, 1, -6]],
-    ] as [c: number, B: Co, C: Co][],
-    make(c: number, B0: Co, C0: Co) {
-      const A = P.num(1);
-      const [B, C] = [coP(B0), coP(C0)];
-      need(atSelf(B, C).deg("k") === 2 && atSelf(B, C).at("k", 2).n > 0, "f(k) 가 아래로 볼록한 이차식이 아닙니다.");
-      const F1 = lineK(atSelf(B, C), "<", "f(k)");
-      const F2 = lineK(atShift(B, C, c), "<", `f(k+${c})`);
-      const ans = and(F1.set, F2.set);
-      allBind([F1.set, F2.set], ans);
-      const ks = intsIn(ans);
-      need(ks.length >= 2 && ks.length <= 12, `정수의 개수가 알맞지 않습니다: ${ks.length}`);
-      return {
-        branch: Number.isInteger(ans[0][0]) && Number.isInteger(ans[0][2]) ? "두 끝이 모두 정수" : "끝에 정수가 아닌 수가 있음",
-        slots: [eqT(A, B, C), c],
-        answer: `$${ks.length}$`,
-        steps: [
-          `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하므로 두 수가 모두 두 근 사이에 있으려면 $f(k)<0$, $f(k+${c})<0$이어야 하고, 이때 서로 다른 두 실근을 가진다.`,
-          `$x$에 $k$를 넣으면 ${F1.text}이다.`,
-          `$x$에 $k+${c}$를 넣으면 ${F2.text}이다.`,
-          `두 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이다.`,
-        ],
-      };
-    },
-    check([f, c]) {
-      const g = readEq(`${f}=0`);
-      const ps = kPosAt(g, [E("k"), kPlus(numQ(c))], allBetween, true);
-      return res(n(integersIn(ps).length), endsOf(ps).map(rat));
-    },
-  }),
-  spec({
-    key: "both-in-interval-quadratic-value-integer-count",
-    format: "단답형",
-    difficulty: "심화상",
-    title: "함숫값이 k의 이차식일 때 서로 다른 두 실근이 모두 두 수 사이에 있을 정수 k의 값의 합",
-    ability: "reasoning",
-    plan: "판별식, 축의 위치, 양 끝 함숫값의 네 조건을 세우되 두 함숫값이 k의 이차식이므로 이차부등식 둘과 판별식 · 축의 부등식을 풀어 공통부분의 정수를 모두 더한다.",
-    why: "네 조건이 모두 범위를 좁히므로 하나라도 빠뜨리면 답이 달라지고, 이차부등식의 해가 두 구간으로 갈려 공통부분이 떨어진 두 구간이 된다.",
-    concepts: [3],
-    pre: [DISC, GRAPH_X, SOLVE_QUAD],
-    prompt: "$x$에 대한 이차방정식 $@=0$의 서로 다른 두 실근이 모두 $@$와 $@$ 사이에 있도록 하는 모든 정수 $k$의 값의 합을 구하시오.",
-    // 판별식이 일차식인 둘(이차항의 계수가 축의 계수의 제곱)과 이차식인 셋
-    // 독립 검토(2026-12-24): 앞의 다섯은 두 함숫값의 조건이나 판별식을 빼도 답이 같았고, 0 · 1번은 both-in-interval-written 과
-    // 같은 문항이었다. 네 조건을 하나씩 빼거나 등호를 바꾸면 합이 바뀌고 실수 범위로도 넷 다 좁히는 수를 찾으면
-    // 평행이동 · 배율로 같아지는 한 문항뿐이었다(p ∈ [-8,0], 축의 계수 ±1~±12, 이차항의 계수 1~24 를 다 보았다).
-    args: [[-7, 4, [-3, 1, -1], [3, -2, -12]]] as [p: number, q: number, B: Co, C: K2][],
-    make(p: number, q: number, B0: Co, C0: K2) {
-      const A = P.num(1);
-      const [B, C] = [coP(B0), polyK(C0)];
-      const D = discCond(A, B, C, ">");
-      const axis = axisOf(1, B);
-      // 축의 식이 분수 계수여도 풀리도록 2 를 곱해 푼다(범위는 같다)
-      const xs = and(solveK(axis.minus(p).times(2), ">"), solveK(axis.minus(q).times(2), "<"));
-      const Fp = valCond(A, B, C, p, ">");
-      const Fq = valCond(A, B, C, q, ">");
-      need([Fp.poly, Fq.poly].every((x) => x.deg("k") === 2) && D.d.poly.deg("k") >= 1, "두 함숫값이 k의 이차식이 아닙니다.");
-      const ans = andAll(D.set, xs, Fp.set, Fq.set);
-      allBind([D.set, xs, Fp.set, Fq.set], ans);
-      need(bounded(ans), "범위가 막혀 있지 않습니다.");
-      const ks = intsIn(ans);
-      need(ks.length >= 2 && ks.length <= 12, `정수의 개수가 알맞지 않습니다: ${ks.length}`);
-      // 네 조건이 모두 범위를 좁히면 정수가 두세 개뿐이라 개수 대신 값의 합을 묻는다. 0 을 더하는 항은 적지 않는다.
-      const total = ks.reduce((s, k) => s + k, 0);
-      const filled = ans.filter((piece) => intsIn([piece]).length > 0).length;
-      return {
-        branch: filled === 1 ? "정수가 한 구간에만 있음" : "두 구간에 모두 정수가 있음",
-        slots: [eqT(A, B, C), p, q],
-        answer: `$${total}$`,
-        steps: [
-          `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 서로 다른 두 실근이 모두 $${p}$와 $${q}$ 사이에 있으려면 판별식 $D$가 $D>0$이고, 축이 두 직선 $x=${p}$, $x=${q}$ 사이에 있고, $f(${p})>0$, $f(${q})>0$이어야 한다.`,
-          `${D.text}이다.`,
-          // 독립 검토(2026-12-24): 축이 x=k 이면 «-2<k<6에서 -2<k<6»처럼 같은 식을 되풀이했다.
-          `$${p}<${axis.tex}<${q}$` === setT(xs)
-            ? `축의 방정식은 $x=${axis.tex}$이므로 $${p}<${axis.tex}<${q}$이다.`
-            : `축의 방정식은 $x=${axis.tex}$이므로 $${p}<${axis.tex}<${q}$에서 ${setT(xs)}이다.`,
-          `${Fp.text}이다.`,
-          `${Fq.text}이다.`,
-          `네 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이고, 그 합은 $${total}$이다.`,
-        ],
-      };
-    },
-    check([f, t, u]) {
-      const g = readEq(`${f}=0`);
-      const ps = kPos(g, [numQ(t), numQ(u)], bothIn(0, 1, true), true);
-      return res(n(integersIn(ps).reduce((s: number, k: number) => s + k, 0)), endsOf(ps).map(rat));
-    },
-  }),
+  // 독립 검토(2026-12-24): two-moving-numbers-between-integer-count(136~140) · above-p-around-k-written(141~145)는
+  // 이름보다 쉬워 뺐다. 심화상에서 이 차시 · HC10229 ~ HC10231 과 판단이 겹치지 않는 새 짜임은 찾지 못해 채우지 않았다.
+  // 독립 검토(2026-12-24): both-in-interval-quadratic-value-integer-count(131~135)는 뺐다 — 네 조건을 하나씩 빼거나
+  // 등호를 바꾸면 합이 바뀌고 실수 범위로도 넷 다 좁히는 수가 평행이동 · 배율로 같아지는 한 문항뿐이었고(p ∈ [-8,0],
+  // 축의 계수 ±1~±12, 이차항의 계수 1~24), 한 문항으로는 풀이 갈래 둘을 세울 수 없다(조정자 결정).
   spec({
     key: "in-then-beyond-quadratic-value-written",
     format: "서술형",
@@ -344,72 +244,8 @@ export const c32e: readonly HighSpec[] = [
       const g = readEq(`${f}=0`);
       const ps = [t1, t2, t3].map(numQ);
       const pos = kPos(g, ps, inThenBeyond, true);
-      return res(regionText(pos), [], ...ps.map((p) => valZeros(g, p)));
-    },
-  }),
-  spec({
-    key: "above-p-around-k-written",
-    format: "서술형",
-    difficulty: "심화상",
-    title: "함숫값이 k의 이차식일 때 두 근이 모두 한 수보다 크고 두 근 사이에 k 자신이 있을 조건 세우기",
-    ability: "reasoning",
-    plan: "k가 두 근 사이에 있을 조건 f(k)<0과, 그 수가 두 근 밖에 있고 k보다 작을 조건을 세우고, 두 함숫값이 k의 이차식이므로 이차부등식 둘과 k>p의 공통부분을 잡는다.",
-    why: "판별식과 축의 조건 대신 두 근 사이에 있는 k를 기준으로 방향을 가려야 하고, x에 k를 넣은 식과 함숫값이 모두 k의 이차식이다.",
-    concepts: [1, 2],
-    pre: [GRAPH_X, ROOT_X, SOLVE_QUAD],
-    prompt:
-      "$x$에 대한 이차방정식 $@=0$의 두 근이 모두 $@$보다 크고, 두 근 사이에 $k$가 있도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오.",
-    args: [
-      [-3, [-3, 1, -1], [1, -2, 6]],
-      [-3, [-3, 1, 1], [1, 2, 0]],
-      // x^2-2(2k-1)x+k^2-k 는 일차항의 계수 2 를 3 으로 바꾸어도 f(k) 의 두 근이 0, 1/2 그대로였다.
-      [-2, [-2, 2, 2], [2, 3, 0]],
-      [-1, [-1, 2, -1], [2, 3, -12]],
-      [1, [-1, 2, 1], [2, -3, -12]],
-    ] as [p: number, B: Co, C: K2][],
-    make(p: number, B0: Co, C0: K2) {
-      const [B, C] = [coP(B0), polyK(C0)];
-      const t = aroundSelf(B, C, p);
-      need(t.Fk.deg("k") === 2 && t.Fp.poly.deg("k") === 2, "이차식이 아닌 조건이 있습니다.");
-      allBind([t.F1.set, t.Fp.set, t.Kp], t.ans);
-      const right = setT(t.ans);
-      const noSq = B.times(K).plus(C);
-      const badK = solveK(noSq, "<");
-      need(setT(andAll(badK, t.Fp.set, t.Kp)) !== right, "k^2 을 빠뜨린 실수가 답을 바꾸지 않습니다.");
-      return {
-        branch: intEnds(t.ans) ? "범위의 두 끝이 정수" : "범위의 끝에 분수가 있음",
-        slots: [eqT(t.A, B, C), p],
-        answer: right,
-        steps: [
-          `${fDef(t.A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. $k$가 두 근 사이에 있으려면 $f(k)<0$이어야 하고, 이때 서로 다른 두 실근을 가진다.`,
-          [
-            `$x$에 $k$를 넣으면 ${t.F1.text}이다.`,
-            "$f(k)<0$의 조건을 세웠으나 $f(k)$를 $k$의 식으로 정리하지 못했다.",
-            "두 근을 $\\alpha$, $\\beta$라 할 때 $(\\alpha-k)(\\beta-k)<0$을 근과 계수의 관계로 세워도 같은 부등식을 얻는다.",
-            `$x^2$에 $k$를 넣은 $k^2$을 빠뜨려 $${noSq.tex}<0$에서 ${setT(badK)}로 구했다.`,
-          ],
-          [
-            `${t.Fp.text}이다.`,
-            `$f(${p})$를 $k$의 식으로 나타냈으나 부등식을 풀지 못했다.`,
-            `두 근을 $\\alpha$, $\\beta$라 할 때 $(\\alpha-${p < 0 ? `(${p})` : p})(\\beta-${p < 0 ? `(${p})` : p})>0$을 근과 계수의 관계로 세워도 같은 부등식을 얻는다.`,
-            `부등식을 거꾸로 풀어 ${setT(solveK(t.Fp.poly, "<"))}로 구했다.`,
-          ],
-          [
-            `${aroundWhy(p)} 따라서 $k>${p}$이어야 한다.`,
-            `$${p}$가 두 근 밖에 있음은 밝혔으나 두 근의 어느 쪽에 있는지 가리지 못했다.`,
-            `$${p}$가 두 근 밖에 있을 때 축이 직선 $x=${p}$보다 오른쪽에 있다는 조건으로 가려도 같은 답을 얻는다.`,
-            `$${p}$가 큰 근보다 오른쪽에 있다고 보아 $k<${p}$로 세웠다.`,
-          ],
-          // «공통부분은 (답)»은 정답 기준과 같아 따로 기준을 두지 않는다(HC10231 검토의 교훈).
-          `따라서 세 범위의 공통부분을 구하면 구하는 $k$의 값의 범위는 ${right}이다.`,
-        ],
-      };
-    },
-    check([f, t]) {
-      const g = readEq(`${f}=0`);
-      const p = numQ(t);
-      const ps = kPosAt(g, [rat(p), E("k")], aboveAround, true);
-      return res(regionText(ps), kZeros(put(g, "x", E("k"))), valZeros(g, p), [rat(p)]);
+      // 조건을 세우는 기준은 세 수를 두 근과 견준 글이다 — 그 글에 세 수가 모두 든다.
+      return res(regionText(pos), ps.map(rat), ...ps.map((p) => valZeros(g, p)));
     },
   }),
 ];
