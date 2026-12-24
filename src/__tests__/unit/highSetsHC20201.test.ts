@@ -14,7 +14,13 @@ import {
   made,
   SMALL,
 } from "@/lib/examStudy/families/high/common2/HC20201/ops";
-import { nums, sum } from "@/lib/examStudy/families/high/common2/sets/core";
+import { forcedH1 } from "@/lib/examStudy/families/high/common2/HC20201/closure-forced-elements";
+import {
+  divisors,
+  nums,
+  sum,
+} from "@/lib/examStudy/families/high/common2/sets/core";
+import { twinKeys } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 
 /** 유형의 `more`가 고를 수 있는 조건(시험 · 감사를 지난 것) */
@@ -127,6 +133,45 @@ describe("HC20201", () => {
           `${key} ${JSON.stringify(a)}`,
         ).toBe(false);
       }
+    }
+  });
+
+  it("심화: 한 문항의 풀이가 다른 문항 풀이에 들어 있으면 같은 문항 열쇠(twin)가 겹친다(재검토 — 들어 있음)", () => {
+    const shared = (s: HighSpec, x: unknown[], y: unknown[]) => {
+      const kx = new Set(twinKeys(s, x));
+      return twinKeys(s, y).some((k) => kx.has(k));
+    };
+    const sub = <T>(xs: readonly T[], ys: readonly T[]) =>
+      xs.every((v) => ys.includes(v));
+    // 문항마다 «푼 것»: H1 은 반드시 속하는 원소(k−x · k/x 는 같은 k 에서), H2 는 같은 s · c 에서 N 의 양의 약수
+    const work: Record<string, (a: number[]) => { at: string; set: string[] }> =
+      {
+        "closure-forced-elements": ([form, a, b, k]) => ({
+          at: form === 0 ? "0" : `${form},${k}`,
+          set: forcedH1(form, a, b, k).map(([p, q]) => `${p}/${q}`),
+        }),
+        "two-membership-letter": ([n, s, c]) => ({
+          at: `${s},${c}`,
+          set: divisors(n).map(String),
+        }),
+      };
+    for (const [key, of] of Object.entries(work)) {
+      const s = lesson.specs.find((x) => x.key === key)!;
+      const all = usable(s) as number[][];
+      let nested = 0;
+      for (const x of all)
+        for (const y of all) {
+          if (x === y) continue;
+          const [wx, wy] = [of(x), of(y)];
+          if (wx.at !== wy.at || !sub(wx.set, wy.set)) continue;
+          nested += 1;
+          expect(
+            shared(s, x, y),
+            `${key} ${JSON.stringify(x)} ⊂ ${JSON.stringify(y)}`,
+          ).toBe(true);
+        }
+      // 들어 있는 짝이 실제로 있어야 이 시험이 무엇을 지킨다
+      expect(nested, key).toBeGreaterThan(0);
     }
   });
 });

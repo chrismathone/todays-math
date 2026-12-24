@@ -5,7 +5,10 @@
  * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 3절(차례 B1 … T5).
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
+import { closureForcedElements } from "./closure-forced-elements";
+import { distinctLetterElements } from "./distinct-letter-elements";
 import { fixed } from "./fixed";
+import { twoMembershipLetter } from "./two-membership-letter";
 import { absValuesSet } from "./abs-values-set";
 import { collectionIsASet } from "./collection-is-a-set";
 import { conditionToRosterExplain } from "./condition-to-roster-explain";
@@ -39,5 +42,9 @@ export const lesson: HighLessonSpecs = {
       operationSetExplain,
       integerQuotientSet,
     ].map((s) => fixed(s as HighSpec)),
+    // 심화 — 고정표 뒤에 둔다(앞 유형의 고른 조건에 닿지 않게).
+    closureForcedElements,
+    twoMembershipLetter,
+    distinctLetterElements,
   ],
 };
