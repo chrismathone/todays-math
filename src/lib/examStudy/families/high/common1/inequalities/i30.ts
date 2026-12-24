@@ -725,7 +725,10 @@ export const i30: HighLessonSpecs = {
           ],
           [
             meetT(Ar, Qr, R),
-            `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지를 바르게 정하지 못했다.`,
+            // 공통부분에 한 점이 있으면 그 점을 빠뜨린 답안도 이 부분 점수로 정한다(검토 23).
+            R.some((iv) => !!iv.lo && !!iv.hi && iv.lo.v === iv.hi.v)
+              ? `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지나 두 범위가 만나는 한 점을 바르게 정하지 못했다.`
+              : `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지를 바르게 정하지 못했다.`,
             `두 해의 끝점 $${[...new Set(endVals(Ar).concat(endVals(Qr)))]
               .sort((u, v) => u - v)
               .map((v) => num(F(Math.round(v * m), m)))
@@ -1237,7 +1240,7 @@ export const i30: HighLessonSpecs = {
             ],
             [
               `두 범위를 수직선 위에 함께 나타내면 공통부분은 ${answer}이다.${points.length ? ` 이때 $k=${points[0].lo!.t}$는 두 범위의 끝점이 만나는 곳으로 두 범위에 모두 들어가므로 빠뜨리지 않는다.` : ""}`,
-              `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지${points.length ? "나 두 범위가 만나는 한 점" : ""}을 바르게 정하지 못했다.`,
+              `공통부분의 범위는 바르게 잡았으나 끝점이 포함되는지${points.length ? "나 두 범위가 만나는 한 점을" : "를"} 바르게 정하지 못했다.`,
               `둘째 조건의 범위 ${regionT(R2, "k")}에서 첫째 조건을 만족시키는 $k$만 남기면 ${answer}이다.`,
               `두 범위를 합쳐 ${regionT(join(R1, R2), "k")}로 답했다.`,
             ],
@@ -1274,7 +1277,9 @@ export const i30: HighLessonSpecs = {
     spec({
       key: "no-solution-moving-interval",
       format: "객관식",
-      difficulty: "심화하",
+      // 둘째 검토: 정수의 개수 유형(판단 하나 + 등호)과 난도를 맞바꾸었다 — 이 유형은 «해가 없다»를
+      // «빠진 범위 안에 든다»로 바꾸어 두 끝 a, a+w 를 따로 묶는 판단과 끝값의 등호 판단이 있다.
+      difficulty: "심화중",
       title: "연립부등식의 해가 없도록 하는 상수의 범위",
       ability: "reasoning",
       plan: "고정된 이차부등식의 해를 구하고, 문자가 든 이차부등식의 해를 두 근 a, a+w 로 나타낸 뒤, 두 해가 겹치지 않으려면 한쪽 해가 다른 쪽 해에서 빠진 범위 안에 들어가야 함을 쓰고, 양 끝값에서 두 해가 한 점에서 겹치는지 따로 따진다.",
@@ -1421,9 +1426,11 @@ export const i30: HighLessonSpecs = {
       prompt: `연립부등식 ${SYS}의 해가 모두 부등식 $@$의 해에 속하도록 하는 정수 $a$의 개수는?`,
       args: [
         [[1, -2, 3, "\\le"], [1, -4, 1, ">"], 4, "\\le", 2],
-        [[1, -4, 2, "\\le"], [1, -3, 5, "<"], 5, "<", 0],
+        // 반지름이 해의 길이와 같던 63 · 64 · 65 를 가른다(검토 4): 63 은 반지름 7, 65 는 5.
+        // 붙임의 36(반지름 6)은 답이 7 로 62 와 같아 49 로 했다.
+        [[1, -4, 2, "\\le"], [1, -3, 5, "<"], 7, "<", 0],
         [[1, -2, 4, "<"], [1, -2, 1, "\\ge"], 3, "<", 1],
-        [[1, -5, 3, "<"], [1, -1, 4, "\\le"], 4, "<", 3],
+        [[1, -5, 3, "<"], [1, -1, 4, "\\le"], 5, "<", 3],
         [[1, -5, 2, "\\le"], [1, -1, 7, "\\le"], 6, "\\le", 4],
       ] as [Q1: Qd, Q2: Qd, k: number, rel: Rel, under: number][],
       make(Q1: Qd, Q2: Qd, k: number, rel: Rel, under: number) {
@@ -1485,7 +1492,9 @@ export const i30: HighLessonSpecs = {
           zz.length > 0 && runs(zz).length === 1
             ? [
                 zz.length,
-                `${why} 정수 $a$를 $${zz[0]}$부터 $${zz.at(-1)!}$까지 $${countT(zz)}$개로 셌다.`,
+                zz.length === 1
+                  ? `${why} 정수 $a$는 $${zz[0]}$의 $1$개로 셌다.`
+                  : `${why} 정수 $a$를 $${zz[0]}$부터 $${zz.at(-1)!}$까지 $${countT(zz)}$개로 셌다.`,
               ]
             : undefined;
         const edge = (r: Region) => ({
@@ -1519,7 +1528,7 @@ export const i30: HighLessonSpecs = {
           ),
           told(
             byEnds(k, false, false, hi, lo),
-            `두 해가 겹치기만 하면 된다고 보아 $a-${k}\\le ${hi.t}$, $a+${k}\\ge ${lo.t}$로 놓고`,
+            `두 해의 끝이 맞닿기만 해도 된다고 보아 $a-${k}\\le ${hi.t}$, $a+${k}\\ge ${lo.t}$로 놓고`,
           ),
           ...(() => {
             const zs = ints(S);
@@ -1527,10 +1536,14 @@ export const i30: HighLessonSpecs = {
               return [];
             const [z0, z1] = [zs[0], zs.at(-1)!];
             const at = (v: number): E2 => ({ v, in: true, t: String(v) });
+            // 품는 부등식에 등호가 없으면 정수 끝을 품는 데에도 등호가 없어야 하므로, 등호를 넣은 오류까지 적는다
+            // (정수만 품는 오류 하나로는 정답이 나온다).
             return [
               told(
                 byEnds(k, false, false, at(z0), at(z1)),
-                `연립부등식의 해 가운데 정수 ${listT(zs)}만 품으면 된다고 보아 $a-${k}\\le ${z0}$, $a+${k}\\ge ${z1}$로 놓고`,
+                strict(rel)
+                  ? `연립부등식의 해 가운데 정수 ${listT(zs)}만 품으면 되고 그 끝에서는 등호가 성립해도 된다고 보아 $a-${k}\\le ${z0}$, $a+${k}\\ge ${z1}$로 놓고`
+                  : `연립부등식의 해 가운데 정수 ${listT(zs)}만 품으면 된다고 보아 $a-${k}\\le ${z0}$, $a+${k}\\ge ${z1}$로 놓고`,
               ),
             ];
           })(),
@@ -1685,9 +1698,10 @@ export const i30: HighLessonSpecs = {
           [1, [-5, 2], [3, 1], "\\le"],
           [1, [-1, 1], [9, 2], "<"],
         ],
+        // 함께 드는 정수의 합이 0 이면 «적어도 하나» · «따로 더함» 이 정답과 같아지므로 둘째를 2x^2-5x-7<0 으로(검토 75).
         [
           [-1, [-4, 1], [3, 2], "\\ge"],
-          [1, [-2, 1], [7, 2], "<"],
+          [1, [-1, 1], [7, 2], "<"],
         ],
         [
           [1, [-7, 2], [1, 1], "<"],
@@ -1956,7 +1970,12 @@ export const i30: HighLessonSpecs = {
               low
                 ? `세 범위 $0<x<${m}$, ${regionT(Lr)}, ${regionT(Ur)}의 공통부분은 ${answer}이다.${cutSay}`
                 : `넓이의 합이 $${A1}$ 이상인 조건은 늘 성립하므로 두 범위 $0<x<${m}$, ${regionT(Ur)}의 공통부분을 구하면 ${answer}이다.`,
-              `두 조건은 구했으나 $0<x<${m}$과의 공통부분을 바르게 잡지 못했다.`,
+              // 두 조건의 점수는 기준 1, 2 에서 주었으므로 이 기준 안에서 이룬 것을 적는다(검토 86 · 88 · 90).
+              !low
+                ? `두 조건은 구했으나 $0<x<${m}$과의 공통부분을 바르게 잡지 못했다.`
+                : R.length > 1
+                  ? `공통부분의 두 토막 가운데 하나는 구했으나 다른 하나를 구하지 못했다.`
+                  : `공통부분을 잡았으나 그 한 끝을 바르게 정하지 못했다.`,
               `두 이차부등식의 해를 수직선 위에 함께 나타내고 $0<x<${m}$인 부분만 남기면 ${answer}이다.`,
               cut
                 ? `$0<x<${m}$을 빠뜨려 ${regionT(meet(Lr, Ur))}로 답했다.`
@@ -1978,7 +1997,8 @@ export const i30: HighLessonSpecs = {
     spec({
       key: "linear-letter-integer-count-range",
       format: "객관식",
-      difficulty: "심화중",
+      // 둘째 검토(96~100): 조건 해석이 하나이고 경우 나누기가 없어 심화하로 옮겼다.
+      difficulty: "심화하",
       title: "정수인 해의 개수로 정하는 일차부등식의 상수의 범위",
       ability: "reasoning",
       plan: "이차부등식의 해에 드는 정수를 늘어놓고, 문자가 든 일차부등식을 x 에 대하여 풀어 어느 쪽 정수가 남는지 정한 뒤, 남는 정수가 주어진 개수가 되는 끝값의 범위를 등호까지 따져 a 의 범위로 바꾼다.",
@@ -2057,22 +2077,38 @@ export const i30: HighLessonSpecs = {
             `각 변에 $${c}$를 곱하면${c < 0 ? " 부등호의 방향이 바뀌어" : ""} ${answer}이다.`,
           ],
           // 보기의 끝값과 등호가 함께 갈리게: 등호만 다른 보기와 끝값이 다른 보기를 섞어 앞에 둔다.
-          wrong: texts(answer, [
-            [
-              regionT(flipEnds(A), "a"),
-              `끝값 $a=${A[0].lo!.t}$, $a=${A[0].hi!.t}$에서 등호가 들어가는지를 모두 거꾸로 따졌다.`,
-            ],
-            ...oneMore,
-            [
+          // 양 끝이 모두 빠진 보기보다 양 끝에 등호가 든 보기를 먼저 보인다 — 끝값 하나만 넣어 보아도
+          // 정답만 남지 않게(검토 96 · 100).
+          wrong: (() => {
+            const lowFlip: [string, string] = [
               regionT(flipEnds(A, true, false), "a"),
               `끝값 $a=${A[0].lo!.t}$에서 등호가 들어가는지를 거꾸로 따졌다.`,
-            ],
-            ...wrongSide,
-            [
+            ];
+            const highFlip: [string, string] = [
               regionT(flipEnds(A, false, true), "a"),
               `끝값 $a=${A[0].hi!.t}$에서 등호가 들어가는지를 거꾸로 따졌다.`,
-            ],
-          ]),
+            ];
+            const lowOpens =
+              !flipEnds(A, true, false)[0].lo!.in &&
+              !flipEnds(A, true, false)[0].hi!.in;
+            const listOf = ([first, last]: [string, string][]) =>
+              texts(answer, [
+                [
+                  regionT(flipEnds(A), "a"),
+                  `끝값 $a=${A[0].lo!.t}$, $a=${A[0].hi!.t}$에서 등호가 들어가는지를 모두 거꾸로 따졌다.`,
+                ],
+                ...oneMore,
+                first,
+                ...wrongSide,
+                last,
+              ]);
+            const plain = listOf([lowFlip, highFlip]);
+            // 양 끝에 등호가 든 보기가 보이는 넷에서 잘려 나갈 때만 차례를 바꾼다.
+            return lowOpens &&
+              !plain.slice(0, 4).some(([v]) => v === highFlip[0])
+              ? listOf([highFlip, lowFlip])
+              : plain;
+          })(),
         };
       },
       check([t1, t2, k]) {
@@ -2094,21 +2130,23 @@ export const i30: HighLessonSpecs = {
       key: "common-length-letter-values",
       format: "객관식",
       difficulty: "심화중",
-      title: "공통부분의 길이가 주어진 연립이차부등식의 상수",
+      title: "공통부분의 길이가 주어진 연립이차부등식의 정수인 해의 합",
       ability: "reasoning",
-      plan: "고정된 이차부등식을 풀고, 문자가 든 이차부등식을 (x-r)(x-a) 로 인수분해해 a 와 r 의 크기로 경우를 나눈 뒤, 경우마다 공통부분의 길이를 a 의 식으로 나타내어 주어진 길이와 같게 놓고 첫째 부등식의 해의 끝을 넘지 않는지 확인한다.",
+      plan: "고정된 이차부등식을 풀고, 문자가 든 이차부등식을 (x-r)(x-a) 로 인수분해해 a 와 r 의 크기로 경우를 나눈 뒤, 경우마다 공통부분의 길이를 a 의 식으로 나타내어 주어진 길이와 같게 놓고 첫째 부등식의 해의 끝을 넘지 않는지 확인한다. 남은 a 로 공통부분을 끝까지 정해 그 안의 정수를 더한다.",
       why: "두 근의 크기로 경우를 나누는 판단과, 구한 a 가 첫째 부등식의 해의 끝을 넘어 공통부분이 잘리는지 확인하는 판단이 겹친다.",
       concepts: [1],
       pre: [QSOLVE, SYSTEM, FACTOR],
-      prompt: `연립부등식 ${SYS}의 해가 $\\alpha\\le x\\le \\beta$이고 $\\beta-\\alpha=@$일 때, 모든 실수 $a$의 값의 합은?`,
-      // 검토 반영(2026-12-24): 두 경우가 다 되는 꼴은 첫째 부등식을 빼도 합이 같아, 다섯 문항 모두
-      // 첫째 부등식의 끝이 한쪽 경우를 자르게 했다.
+      prompt: `연립부등식 ${SYS}의 해가 $\\alpha\\le x\\le \\beta$이고 $\\beta-\\alpha=@$일 때, 이 연립부등식을 만족시키는 모든 정수 $x$의 합은?`,
+      // 검토 반영(2026-12-24): 두 경우가 다 되는 꼴은 첫째 부등식을 빼도 답이 같아, 다섯 문항 모두
+      // 첫째 부등식의 끝이 한쪽 경우를 자르게 했다. 둘째 검토(91~95): a 가 하나뿐이면 보기를 a 에 넣어
+      // 정답이 가려지므로 «a 의 값의 합» 대신 «정수인 해의 합»을 묻는다. 91 · 95, 93 · 94 가 옮기거나
+      // 뒤집으면 같던 것은 길이와 남는 쪽을 바꾸어 가른다.
       args: [
-        [[1, -1, 12, "\\le"], 2, 4, 2],
-        [[1, -4, 5, "\\le"], 3, 4, 0],
-        [[1, -3, 6, "\\le"], -1, 5, 4],
-        [[1, -1, 11, "\\le"], 3, 5, 3],
-        [[-1, -6, 1, "\\ge"], -1, 3, 1],
+        [[1, -1, 12, "\\le"], 2, 4, 4],
+        [[1, -4, 5, "\\le"], 3, 3, 2],
+        [[1, -3, 6, "\\le"], -1, 5, 1],
+        [[1, -1, 11, "\\le"], 3, 6, 3],
+        [[-1, -6, 1, "\\ge"], -1, 3, 0],
       ] as [F: Qd, r: number, L: number, under: number][],
       make(Fq: Qd, r: number, L: number, under: number) {
         const Fr = qRegion(Fq);
@@ -2140,8 +2178,19 @@ export const i30: HighLessonSpecs = {
             good(k / 2) === vals.includes(k / 2),
             "a 의 값이 맞지 않습니다.",
           );
-        const valsT = regionT(pointsOf(vals), "a");
-        const total = sumOf(vals);
+        need(vals.length === 1, "알맞은 a 가 하나가 아닙니다.");
+        const a0 = vals[0];
+        const bad = right ? r - L : r + L;
+        const [lo0, hi0] = [Math.min(r, a0), Math.max(r, a0)];
+        const zs = (lo: number, hi: number) =>
+          Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+        const keepZ = zs(lo0, hi0);
+        const total = sumOf(keepZ);
+        /** 정수의 합의 계산식. 0 은 더하지 않는다. */
+        const nzSumT = (vs: readonly number[]) => {
+          const nz = vs.filter((v) => v !== 0);
+          return nz.length ? sumEqT(nz) : "0";
+        };
         const add = (u: number) => `${u}+${L}=${u + L}`;
         const sub = (u: number) => `${u}-${L}=${u - L}`;
         const side = (big: boolean) => {
@@ -2161,35 +2210,44 @@ export const i30: HighLessonSpecs = {
             `둘째 부등식의 좌변을 인수분해하면 $${xrT(r)}(x-a)\\le 0$이다. $a=${r}$이면 해가 $x=${r}$뿐이어서 $\\beta-\\alpha=0$이므로 맞지 않는다.`,
             side(true),
             side(false),
-            vals.length > 1
-              ? `따라서 $a$의 값은 ${valsT}이고, 그 합은 $${sumEqT(vals)}$이다.`
-              : `따라서 $a$의 값은 ${valsT}뿐이므로 그 합은 $${total}$이다.`,
+            `따라서 $a=${a0}$이고, 연립부등식의 해는 $${lo0}\\le x\\le ${hi0}$이다. 이 범위의 정수 $x$는 ${listT(keepZ)}이므로 그 합은 $${nzSumT(keepZ)}$이다.`,
           ],
           wrong: ordered(
             total,
             [
               [
-                2 * r,
-                `첫째 부등식의 해를 생각하지 않고 두 근 사이의 길이만 따져 $a=${add(r)}$ 또는 $a=${sub(r)}$로 보아 합을 $${sumEqT([r + L, r - L])}$로 구했다.`,
-              ],
-              [r + L, `$a>${r}$인 경우 하나만 따져 $a=${add(r)}$로 보았다.`],
-              [r - L, `$a<${r}$인 경우 하나만 따져 $a=${sub(r)}$로 보았다.`],
-              [
-                p + q,
-                `공통부분의 한 끝을 첫째 부등식의 해의 끝으로 보아 $a=${add(p)}$ 또는 $a=${sub(q)}$로 놓고 합을 $${sumEqT([p + L, q - L])}$로 구했다.`,
+                sumOf(zs(Math.min(r, bad), Math.max(r, bad))),
+                `첫째 부등식의 해의 끝을 따지지 않고 $a=${right ? sub(r) : add(r)}$로 골라 공통부분을 $${Math.min(r, bad)}\\le x\\le ${Math.max(r, bad)}$로 보고, 그 안의 정수를 더해 $${nzSumT(zs(Math.min(r, bad), Math.max(r, bad)))}$로 구했다.`,
               ],
               [
-                p + L,
-                `공통부분을 $${p}\\le x\\le a$로 보아 $a=${add(p)}$로 보았다.`,
+                total - r - a0,
+                `공통부분의 두 끝 $x=${lo0}$, $x=${hi0}$에서 등호를 빠뜨려 $${lo0}<x<${hi0}$의 정수만 더해 $${nzSumT(zs(lo0 + 1, hi0 - 1))}$로 구했다.`,
               ],
               [
-                q - L,
-                `공통부분을 $a\\le x\\le ${q}$로 보아 $a=${sub(q)}$로 보았다.`,
+                total - a0,
+                `공통부분의 한 끝 $x=${a0}$에서 등호를 빠뜨려 $x=${a0}$을 빼고 더해 $${nzSumT(keepZ.filter((v) => v !== a0))}$로 구했다.`,
               ],
               [
-                vals.length,
-                `$a$의 값의 합 대신 $a$의 값의 개수 $${vals.length}$를 답으로 썼다.`,
+                sumOf(zs(Math.min(bad, a0), Math.max(bad, a0))),
+                `$a=${add(r)}$, $a=${sub(r)}$를 모두 알맞다고 보아 두 공통부분을 합친 $${Math.min(bad, a0)}\\le x\\le ${Math.max(bad, a0)}$의 정수를 더해 $${nzSumT(zs(Math.min(bad, a0), Math.max(bad, a0)))}$로 구했다.`,
               ],
+              [
+                total - r,
+                `공통부분의 한 끝 $x=${r}$에서 등호를 빠뜨려 $x=${r}$을 빼고 더해 $${nzSumT(keepZ.filter((v) => v !== r))}$로 구했다.`,
+              ],
+              [
+                sumOf(right ? zs(r, q) : zs(p, r)),
+                `공통부분을 $a$까지가 아니라 첫째 부등식의 해의 끝까지로 보아 $${right ? r : p}\\le x\\le ${right ? q : r}$의 정수를 더해 $${nzSumT(right ? zs(r, q) : zs(p, r))}$로 구했다.`,
+              ],
+              [
+                sumOf(zs(p, q)),
+                `둘째 부등식을 따지지 않고 첫째 부등식의 해 $${p}\\le x\\le ${q}$의 정수를 모두 더해 $${nzSumT(zs(p, q))}$로 구했다.`,
+              ],
+              [
+                keepZ.length,
+                `공통부분 $${lo0}\\le x\\le ${hi0}$의 정수의 합 대신 그 개수 $${keepZ.length}$를 답으로 썼다.`,
+              ],
+              [a0, `정수 $x$의 합 대신 $a$의 값 $${a0}$을 답으로 썼다.`],
             ],
             under,
           ),
@@ -2217,10 +2275,14 @@ export const i30: HighLessonSpecs = {
         );
         // 한 점인 범위는 끝값이 둘로 읽히므로 한 번만 센다.
         const vs = A.map((iv) => iv.lo!.v);
+        need(vs.length === 1, "알맞은 a 가 하나가 아닙니다.");
+        const S = solve([t1, t2], { a: vs[0] });
+        const zs = integers(S);
         return res(
-          vs.reduce<Sum>((s, v) => plus(s, v), n(0)),
+          zs.reduce((s, v) => s + v, 0),
           [...endsOf(solve([t1])), fixedRoot(t2)],
           vs,
+          endsOf(S),
         );
       },
     }),
@@ -2459,7 +2521,8 @@ export const i30: HighLessonSpecs = {
               cuts
                 ? `넓이의 조건 $${num(x1)}\\le x\\le ${num(x2)}$ 가운데 $x\\ge ${num(wallMin)}$인 부분만 남으므로 세 조건의 공통부분은 ${answer}이다.`
                 : `$${num(x1)}\\le x\\le ${num(x2)}$은 모두 $${num(wallMin)}\\le x<${num(F(L, 2))}$에 속하므로 세 조건의 공통부분은 ${answer}이다.`,
-              `두 조건은 구했으나 함께 만족시키는 범위를 정하지 못했다.`,
+              // 두 조건의 점수는 기준 1, 2 에서 주었으므로 이 기준 안에서 이룬 것을 적는다(검토 116~120).
+              `세 조건의 공통부분을 잡았으나 그 한 끝을 바르게 정하지 못했다.`,
               `넓이의 조건과 길이의 조건을 수직선 위에 함께 나타내어 겹치는 부분을 읽으면 ${answer}이다.`,
               cuts
                 ? `벽의 조건을 빠뜨리고 $${num(x1)}\\le x\\le ${num(x2)}$로 답했다.`
@@ -2527,10 +2590,11 @@ export const i30: HighLessonSpecs = {
           slots: [qText(Fq), `${rootLetterT(r)}\\le 0`],
           answer,
           steps: [
-            `첫째 부등식을 풀고, 둘째 부등식의 두 근의 크기에 따라 경우를 나누어 공통부분이 한 점이 되는 $a$를 찾는다.`,
+            `첫째 부등식을 풀고, $a$와 $${r}$의 크기에 따라 경우를 나누어 공통부분이 한 점이 되는 $a$를 찾는다.`,
             [
               `${qSolveT(Fq)} 둘째 부등식의 좌변을 인수분해하면 $${xrT(r)}(x-a)\\le 0$이다. $a=${r}$이면 해는 $x=${r}$뿐인데, $${p}<${r}<${q}$이므로 이 값은 첫째 부등식을 만족시키지 않아 연립부등식의 해가 없다.`,
-              `첫째 부등식의 해와 둘째 부등식의 인수분해는 구했으나 $a$와 $${r}$의 크기에 따라 경우를 나누지 못했다.`,
+              // 두 근이 같은 경우만 틀린 답안과 첫째 부등식만 틀린 답안의 점수도 정한다(검토 111~115).
+              `첫째 부등식의 해와 둘째 부등식의 인수분해는 구했으나 $a$와 $${r}$의 크기에 따라 경우를 나누지 못했거나 두 근이 같은 $a=${r}$인 경우를 빠뜨렸거나 잘못 판단했다. 첫째 부등식의 해는 틀렸으나 둘째 부등식의 인수분해와 두 근이 같은 경우의 판단은 바르게 한 답안도 이 점수를 받는다.`,
               `근의 공식으로 이차방정식 $${xrT(r)}(x-a)=0$의 두 근 $${r}$, $a$를 구하고, 두 근이 같을 때를 따로 보아도 된다.`,
               `$a=${r}$일 때 해가 $x=${r}$ 하나라고 보아 $a=${r}$도 답에 넣었다.`,
             ],
@@ -2577,7 +2641,9 @@ export const i30: HighLessonSpecs = {
       // 검토 반영(2026-12-24): 두 경우가 다 되는 꼴은 첫째 부등식을 빼도 범위가 같아, 다섯 문항 모두
       // 첫째 부등식의 끝이 한쪽 경우를 없애게 했다.
       args: [
-        [[1, -2, 5, "\\le"], 3, "\\le", 4],
+        // 121 을 옮긴 것과 답에 안 쓰이는 왼쪽 끝만 달랐다(검토) — 왼쪽 끝 -3, 정수 6개로
+        // (붙임의 5개는 답이 125 와 같은 -2<a≤-1 이 된다).
+        [[1, -3, 5, "\\le"], 3, "\\le", 6],
         [[1, -3, 6, "<"], -1, "<", 3],
         [[-1, -4, 2, "\\ge"], 0, "\\le", 4],
         [[1, -1, 7, "\\le"], 1, "<", 4],
@@ -3072,7 +3138,8 @@ export const i30: HighLessonSpecs = {
             `첫째 부등식을 풀고, 둘째 부등식의 해를 $a$의 부호로 나누어 구한 뒤 두 해가 겹치지 않을 조건을 찾는다.`,
             [
               `${qSolveT(Fq)} 이차방정식 $(x-a)(x-${m}a)=0$의 두 근은 $a$, $${m}a$이고, 그 크기는 $a$의 부호에 따라 달라진다. $a>0$이면 $a<${m}a$이므로 둘째 부등식의 해는 $a${rr}x${rr}${m}a$, $a<0$이면 $${m}a<a$이므로 해는 $${m}a${rr}x${rr}a$이다.`,
-              `첫째 부등식의 해와 두 근 $a$, $${m}a$는 구했으나 그 크기를 $a$의 부호에 따라 나누지 못했다.`,
+              // 첫째 부등식만 틀린 답안의 점수도 정한다(검토 146~150).
+              `첫째 부등식의 해와 두 근 $a$, $${m}a$는 구했으나 그 크기를 $a$의 부호에 따라 나누지 못했다. 첫째 부등식의 해는 틀렸으나 두 근의 크기를 $a$의 부호에 따라 바르게 나눈 답안도 이 점수를 받는다.`,
               `$a$에 양수 하나와 음수 하나를 넣어 두 근의 차례가 바뀌는 것을 확인하고 경우를 나누어도 된다.`,
               `$a$의 부호를 따지지 않고 해를 늘 $a${rr}x${rr}${m}a$로 놓았다.`,
             ],
@@ -3218,10 +3285,11 @@ export const i30: HighLessonSpecs = {
           slots: [qText(Fq), `ax^2-(a+1)x+1${r}0`, String(n)],
           answer,
           steps: [
-            `첫째 부등식을 풀고, 둘째 부등식의 두 근의 크기를 $a$와 $1$의 크기로 나누어 견준 뒤 정수가 $${n}$개가 되는 범위를 찾는다.`,
+            `첫째 부등식을 풀고, 이차방정식 $(ax-1)(x-1)=0$의 두 근의 크기를 $a$와 $1$의 크기로 나누어 견준 뒤 정수가 $${n}$개가 되는 범위를 찾는다.`,
             [
               `${qSolveT(Fq)} 이 범위의 정수는 ${listT(Z)}이다. 둘째 부등식은 $(ax-1)(x-1)${r}0$이고 $a>0$이므로 이차방정식 $(ax-1)(x-1)=0$의 두 근은 $\\dfrac{1}{a}$, $1$이다. 이제 $t=\\dfrac{1}{a}$로 놓는다.`,
-              `첫째 부등식의 해와 두 근 가운데 $1$은 구했으나 다른 근 $\\dfrac{1}{a}$을 구하지 못했다.`,
+              // 첫째 부등식만 틀린 답안의 점수도 정한다(검토 141~145).
+              `첫째 부등식의 해와 두 근 가운데 $1$은 구했으나 다른 근 $\\dfrac{1}{a}$을 구하지 못했다. 첫째 부등식의 해는 틀렸으나 두 근 $\\dfrac{1}{a}$, $1$은 바르게 구한 답안도 이 점수를 받는다.`,
               `근의 공식으로 이차방정식 $ax^2-(a+1)x+1=0$의 두 근 $\\dfrac{1}{a}$, $1$을 구해도 된다.`,
               `좌변을 $(x-a)(x-1)$로 잘못 인수분해했다.`,
             ],
@@ -3396,7 +3464,8 @@ function alwaysCase(P: [number, number, number, Rel], Q: Qd) {
       D < 0
         ? `$D<0$이므로 이차함수 $y=${qT(A, B, C)}$의 그래프는 $x$축보다 늘 위쪽에 있다. 따라서 $${stdT}$의 해는 ${pSays}.`
         : `$D=0$이므로 이차함수 $y=${qT(A, B, C)}$의 그래프는 $x$축과 $x=${num(v)}$인 점에서 접하고, 그 밖에서는 $x$축보다 위쪽에 있다. 따라서 $${stdT}$의 해는 ${pSays}.`,
-      `판별식의 부호는 구했으나 이 부등식의 해를 정하지 못했다.`,
+      // 부호는 기준 1 의 값에서 바로 나오므로 같은 일에 두 번 주지 않는다(검토 26~30).
+      `그래프와 $x$축의 위치는 바르게 말했으나 이 부등식의 해를 정하지 못했다.`,
       D < 0
         ? `$${qT(A, B, C)}=${sq}+${top}\\ge ${top}>0$에서 좌변이 늘 양수임을 보이고 바로 $${stdT}$의 해가 ${Preg.length ? "모든 실수임" : "없음"}을 써도 된다.`
         : `$${qT(A, B, C)}=${sq}$에서 좌변이 $x=${num(v)}$일 때만 $0$이고 그 밖에서는 양수임을 보이고 바로 $${stdT}$의 해를 써도 된다.`,

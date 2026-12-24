@@ -8,10 +8,19 @@
  * 3. 등호가 든 오답 설명 — 까닭에 적힌 a 의 일차부등식을 적힌 대로 풀어, 그 보기의 범위(또는 정수 a 의
  *    개수)가 나오지 않으면 알린다.
  */
-import { answerKey } from "../../check";
+import { E, answerKey, put } from "../../check";
 import type { Checked, HighLessonSpecs } from "../../spec";
 import { key } from "../../../reasoning/high/equivalence";
-import { chain, inside, integers, n, size, solve, type Region } from "./check";
+import {
+  chain,
+  inside,
+  integers,
+  n,
+  realRoots,
+  size,
+  solve,
+  type Region,
+} from "./check";
 
 const GRAPH = {
   x: [],
@@ -185,18 +194,111 @@ export function overlapKey(slots: readonly string[], answer: string) {
     .join("");
   return `${norm < flip ? norm : flip}|${strictness}`;
 }
+/**
+ * 발문의 «(x-K)(x-a) (부등호) 0» 에서 a 와 상관없는 근 K. a 에 두 값을 넣어 둘 다에 남는 근으로 찾는다
+ * (값이 크면 근호의 범위를 넘으므로 발문에 잘 안 나오는 37, 53 을 쓴다).
+ */
+function fixedRootOf(t: string): number | undefined {
+  if (!/a/.test(t) || !hasRel(t)) return undefined;
+  const [left, right] = t.split(REL).filter((_, i) => i % 2 === 0);
+  if (right?.trim() !== "0") return undefined;
+  try {
+    const rootsAt = (a: number) =>
+      realRoots(put(E(left), "a", n(a))).map((v) => +size(v).toFixed(9));
+    const [r1, r2] = [rootsAt(37), rootsAt(53)];
+    const K = r1.filter((v) => v !== 37 && r2.includes(v));
+    return K.length === 1 && r1.length === 2 ? K[0] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+/**
+ * 2-2. 고정된 근의 열쇠. a 의 값에 쓰이는 것은 고정된 근 K, 발문의 길이나 개수, 답뿐이므로
+ * K 를 0 으로 옮기고(평행이동) 좌우를 뒤집은 것과 견준다. 첫째 부등식의 끝은 넣지 않는다 —
+ * 답에 쓰이면 답이 달라져 그것으로 갈린다.
+ */
+export function rootKey(slots: readonly string[], answer: string) {
+  const roots = slots.map(fixedRootOf).filter((k) => k !== undefined);
+  if (roots.length !== 1) return undefined;
+  const K = roots[0]!;
+  const counts = slots
+    .filter((s) => /^\s*-?\d+(?:\/\d+)?\s*$/.test(s))
+    .map(Number)
+    .join(",");
+  // 끝값이 포함되는지는 옮기거나 뒤집어도 그대로이다.
+  const strictness = slots
+    .filter(hasRel)
+    .map((t) => (/\\le|\\ge/.test(t) ? "=" : "<"))
+    .sort()
+    .join("");
+  const fmt = (xs: number[]) => xs.map((v) => +v.toFixed(6)).join(",");
+  const relsOf = (t: string) =>
+    [...t.matchAll(/\\le|\\ge|<|>|또는/g)].map((m) => m[0]);
+  /** 옮긴 것과 뒤집은 것: 수의 목록을 K 에 견주고, 뒤집으면 부호와 차례가 바뀐다 */
+  const both = (vs: number[], rels: string[]) => [
+    `${fmt(vs.map((v) => v - K))}|${rels.join("")}`,
+    `${fmt(vs.map((v) => K - v).reverse())}|${[...rels].reverse().join("")}`,
+  ];
+  // 주어진 해처럼 x 의 일차 범위로 쓴 발문의 조건은 답에 쓰인다.
+  const given = slots.filter((t) => xOnly(t) && !/\^2/.test(t));
+  const givenBoth = given.map((t) => both(numbersIn(t), relsOf(t)));
+  const pick = (head: string, d: [string, string], extra: string[][] = []) => {
+    const [s, f] = [
+      [d[0], ...givenBoth.map((g) => g[0]), ...extra.map((e) => e[0])].join(
+        "/",
+      ),
+      [d[1], ...givenBoth.map((g) => g[1]), ...extra.map((e) => e[1])].join(
+        "/",
+      ),
+    ];
+    return `${head}|${strictness}|${s < f ? s : f}`;
+  };
+  const bare = answer.replace(/\$/g, " ");
+  const vs = numbersIn(bare);
+  if (!vs.length) return undefined;
+  if (/a/.test(bare)) {
+    // 범위의 답: 끝값과 부등호의 차례. 이차부등식의 끝은 답과 K 가 걸친 범위 안에 들 때만 쓰인다.
+    const span = [Math.min(K, ...vs), Math.max(K, ...vs)];
+    const inner: number[] = [];
+    for (const t of slots.filter((u) => xOnly(u) && /\^2/.test(u)))
+      try {
+        for (const v of endsOf(solve([t])))
+          if (v > span[0] + 1e-9 && v < span[1] - 1e-9) inner.push(v);
+      } catch {
+        // 읽지 못하는 부등식은 열쇠에 넣지 않는다.
+      }
+    inner.sort((u, w) => u - w);
+    return pick(counts, both(vs, relsOf(bare)) as [string, string], [
+      both(inner, []),
+    ]);
+  }
+  // 수의 답(알맞은 a 의 값이나 그 합): a 가 m 개이면 옮길 때 답은 mK 만큼 바뀐다. m 을 1 ~ 3 으로 둔다.
+  return [1, 2, 3]
+    .map((m) => {
+      const d = vs[0] - m * K;
+      return pick(`${counts}|m${m}`, [
+        `${+d.toFixed(6)}`,
+        `${+(-d).toFixed(6)}`,
+      ]);
+    })
+    .join(" ");
+}
 /** 같은 유형 안에서 겹침 열쇠가 같은 두 문항 */
 export function overlapPairs(l: HighLessonSpecs): string[] {
   const seen = new Map<string, string>();
   const out: string[] = [];
-  for (const it of itemsOf(l)) {
-    const k0 = overlapKey(it.slots, it.answer);
-    if (!k0) continue;
-    const k = `${it.key}|${k0}`;
-    const name = `${it.key} #${it.no}`;
+  const meet = (k: string, name: string) => {
     const before = seen.get(k);
     if (before) out.push(`${l.lesson} ${before} ~ ${name} (열쇠 ${k})`);
     else seen.set(k, name);
+  };
+  for (const it of itemsOf(l)) {
+    const name = `${it.key} #${it.no}`;
+    const k0 = overlapKey(it.slots, it.answer);
+    if (k0) meet(`${it.key}|${k0}`, name);
+    const r0 = rootKey(it.slots, it.answer);
+    // 수의 답은 m 마다 열쇠를 하나씩 둔다. 같은 m 에서 같으면 겹친다.
+    if (r0) for (const k of r0.split(" ")) meet(`${it.key}|근|${k}`, name);
   }
   return out;
 }

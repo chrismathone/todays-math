@@ -2016,7 +2016,7 @@ export const i27: HighLessonSpecs = {
           "두 경우를 합친 해가 다릅니다.",
         );
         const caseT = (ra: Rel, rb: Rel, C: Region) =>
-          `$${fm}${rs(ra)}0$이고 $${fp}${rs(rb)}0$인 경우: $${fmF}${rs(ra)}0$에서 ${regionT(monic(a1, a2, ra))}, $${fpF}${rs(rb)}0$에서 ${regionT(monic(b[0], b[1], rb))}이므로 둘 다 만족시키는 범위는 ${regionT(C)}이다.`;
+          `$${fm}${rs(ra)}0$이고 $${fp}${rs(rb)}0$인 경우: $${fmF}${rs(ra)}0$에서 ${regionT(monic(a1, a2, ra))}, $${fpF}${rs(rb)}0$에서 ${regionT(monic(b[0], b[1], rb))}이므로 ${C.length ? `둘 다 만족시키는 범위는 ${regionT(C)}이다` : "둘 다 만족시키는 $x$는 없다"}.`;
         const signText = [
           strict(rel)
             ? `곱이 ${up ? "양수" : "음수"}이려면 두 인수의 부호가 ${up ? "같아야" : "달라야"} 한다.`
