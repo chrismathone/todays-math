@@ -280,6 +280,7 @@ export function lastSound(tex: string): 0 | 1 | 8 | null {
   const fraction =
     /\\d?frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}$/.exec(t);
   if (fraction) return lastSound(fraction[1]);
+  if (/\\(?:varnothing|emptyset)$/.test(t)) return 1; // 공집합
   const m = /(\^)?\{?([0-9]+|[a-zA-Z])[)}\]|]*$/.exec(t);
   if (!m) return null;
   if (m[1]) return 1; // 제곱, 세제곱, 네제곱
