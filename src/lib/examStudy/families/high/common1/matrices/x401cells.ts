@@ -18,11 +18,13 @@ import { span } from "../grid";
 import { readM } from "./check";
 import { at, linT, mat, row, sgn, sumT } from "./kit";
 import { putIJ } from "./m01a";
-import { COMBINATION, FACTOR, INEQUALITY, OMEGA, PERMUTATION, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE, VALUE } from "./names";
+import { COMBINATION, FACTOR, INEQUALITY, OMEGA, PERMUTATION, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE, VALUE, VIETA } from "./names";
 import { digits } from "./xkit";
 import { steadyTest, sturdy, withTest } from "./x402cells";
 
 const mod3 = (v: number) => ((v % 3) + 3) % 3;
+/** 음수는 괄호로 */
+const wrapN = (v: number) => (v < 0 ? `(${v})` : `${v}`);
 const OMEGA_T = ["1", "\\omega", "\\omega^2"];
 const SIZE = /^(\d+)\\times (\d+)$/;
 
@@ -874,10 +876,145 @@ const wrongValueSlip = spec({
   },
 });
 
+/* ── 심화중 단답형(둘째) ─────────────────────────────────────────────── */
+
+const VIETA_FORM = ["\\alpha^{i}+\\beta^{j}", "\\alpha^{i}\\beta^{j}", "\\alpha^{i+j}+\\beta^{i+j}", "\\alpha^{i}+\\beta^{j}"];
+const VIETA_SIZE = [2, 2, 2, 3];
+const VIETA_NAME = ["2×2 · 거듭제곱의 합", "2×2 · 거듭제곱의 곱", "2×2 · 지수가 i+j", "3×3 · 거듭제곱의 합"];
+/** α+β=s, αβ=t 일 때 αⁿ+βⁿ */
+const powSum = (s: number, t: number, n: number): number => (n === 0 ? 2 : n === 1 ? s : s * powSum(s, t, n - 1) - t * powSum(s, t, n - 2));
+function vietaTotal(f: number, s: number, t: number) {
+  const P = (n: number) => powSum(s, t, n);
+  return f === 0 ? 2 * (P(1) + P(2)) : f === 1 ? t * (1 + s + t) : f === 2 ? P(2) + 2 * P(3) + P(4) : 3 * (P(1) + P(2) + P(3));
+}
+
+/**
+ * 통합(이차방정식의 근과 계수의 관계, 공통수학1 Ⅱ): 성분이 두 근 α, β 의 거듭제곱으로 정해진다. 두 근은 무리수이거나 허수라
+ * 하나씩 구해 넣는 길은 막혀 있고, 모든 성분의 합이 α, β 의 대칭식이 됨을 보고 α+β, αβ 로 나타내야 한다. 결정적인 판단은
+ * «합을 대칭식으로 묶기»다 — 합의 꼴(거듭제곱의 합 · 곱 · 지수 i+j · 3×3)에 따라 쓰는 곱셈 공식의 변형이 다르다.
+ */
+const vietaEntriesSum = spec({
+  key: "vieta-entries-sum",
+  format: "단답형",
+  difficulty: "심화중",
+  title: "두 근의 거듭제곱으로 정한 성분의 합",
+  ability: "problem_solving",
+  plan: "모든 성분의 합을 α, β 의 대칭식으로 묶은 뒤, 근과 계수의 관계로 α+β, αβ 를 넣어 곱셈 공식의 변형으로 계산한다.",
+  why: "두 근이 무리수 · 허수라 하나씩 구해 넣지 않고, 성분의 합이 대칭식이 됨을 보아 α+β, αβ 로 나타내야 한다.",
+  concepts: [2],
+  pre: [VIETA],
+  prompt: `이차방정식 $@=0$의 두 근을 $\\alpha$, $\\beta$라 하자. $@$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=@$일 때, 행렬 $A$의 모든 성분의 합을 구하시오.`,
+  args: [],
+  more: {
+    domain: "x²−sx+t=0(s 는 ±1~5, t 는 ±1~6, 판별식이 제곱수가 아님), 성분은 α^i+β^j · α^iβ^j · α^{i+j}+β^{i+j}(2×2) · α^i+β^j(3×3)",
+    when: "두 근이 유리수가 아니고(판별식이 제곱수가 아님), 합의 절댓값이 999 이하이며, α²+β² 을 (α+β)² 으로 잘못 본 답이 정답과 다르다.",
+    branch: VIETA_NAME.join(" / "),
+    load: "대칭식으로 묶기, 근과 계수의 관계, 곱셈 공식의 변형(거듭제곱의 합 둘 ~ 넷)",
+    each: () =>
+      span(0, 2999).map((t) => {
+        const d = digits("vieta-entries-sum", t, 3, 12);
+        const S = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5][d[0] % 10];
+        const T = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6][d[1] % 12];
+        return [S, T, d[2] % 4] as [number, number, number];
+      }),
+    test: (s: number, t: number, f: number) => {
+      const D = s * s - 4 * t;
+      const v = vietaTotal(f, s, t);
+      // α²+β² 을 (α+β)² 로 본 잘못: t 를 0 으로 본 셈과 같지 않게 — 곱의 꼴은 αβ 를 직접 쓰므로 그 잘못을 2αβ 를 빼지 않은 것으로 센다.
+      const slip = f === 1 ? t * (1 + s) : vietaTotal(f, s, 0);
+      return (
+        (D >= 0 && Number.isInteger(Math.sqrt(D)) && "두 근이 유리수") ||
+        (Math.abs(v) > 999 && "합이 크다") ||
+        (v === 0 && "합이 0") ||
+        (slip === v && "잘못 본 답이 같다") ||
+        // 거듭제곱의 합이 0 이면 풀이에 «0을 더함»이 생긴다.
+        ([2, 3, 4].some((k) => (f === 2 || k < 4) && (f !== 1 || k < 2) && powSum(s, t, k) === 0) && "거듭제곱의 합이 0") ||
+        (f === 1 && 1 + s + t === 0 && "1+α+β+αβ 가 0")
+      );
+    },
+    // 계수만 다른 것은 같은 문항이다 — 합의 꼴(갈래)이 열쇠다.
+    twin: (s: number, t: number, f: number) => `${f}`,
+    count: 4,
+  },
+  make(s: number, t: number, f: number) {
+    const quad = linT([1, -s, t], "x^2", "x");
+    const n = VIETA_SIZE[f];
+    const v = vietaTotal(f, s, t);
+    const P = (k: number) => powSum(s, t, k);
+    const p2 = `\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=${wrapN(s)}^2-2\\times ${wrapN(t)}=${P(2)}`;
+    const p3 = `\\alpha^3+\\beta^3=(\\alpha+\\beta)^3-3\\alpha\\beta(\\alpha+\\beta)=${wrapN(s)}^3-3\\times ${wrapN(t)}\\times ${wrapN(s)}=${P(3)}`;
+    const p4 = `\\alpha^4+\\beta^4=(\\alpha^2+\\beta^2)^2-2(\\alpha\\beta)^2=${wrapN(P(2))}^2-2\\times ${wrapN(t)}^2=${P(4)}`;
+    const body =
+      f === 0
+        ? [
+            `모든 성분의 합은 $(\\alpha+\\beta)+(\\alpha+\\beta^2)+(\\alpha^2+\\beta)+(\\alpha^2+\\beta^2)=2(\\alpha+\\beta)+2(\\alpha^2+\\beta^2)$이다.`,
+            `$${p2}$이다.`,
+            `따라서 구하는 합은 $2\\times ${wrapN(s)}+2\\times ${wrapN(P(2))}=${v}$이다.`,
+          ]
+        : f === 1
+          ? [
+              `모든 성분의 합은 $\\alpha\\beta+\\alpha\\beta^2+\\alpha^2\\beta+\\alpha^2\\beta^2=(\\alpha+\\alpha^2)(\\beta+\\beta^2)=\\alpha\\beta(1+\\alpha)(1+\\beta)$이다.`,
+              `$(1+\\alpha)(1+\\beta)=1+(\\alpha+\\beta)+\\alpha\\beta=1${sgn(s)}${sgn(t)}=${1 + s + t}$이다.`,
+              `따라서 구하는 합은 $${wrapN(t)}\\times ${wrapN(1 + s + t)}=${v}$이다.`,
+            ]
+          : f === 2
+            ? [
+                `$a_{11}=\\alpha^2+\\beta^2$, $a_{12}=a_{21}=\\alpha^3+\\beta^3$, $a_{22}=\\alpha^4+\\beta^4$이므로 모든 성분의 합은 $(\\alpha^2+\\beta^2)+2(\\alpha^3+\\beta^3)+(\\alpha^4+\\beta^4)$이다.`,
+                `$${p2}$, $${p3}$, $${p4}$이다.`,
+                `따라서 구하는 합은 $${P(2)}+2\\times ${wrapN(P(3))}+${wrapN(P(4))}=${v}$이다.`,
+              ]
+            : [
+                `모든 성분을 더하면 $\\alpha$의 거듭제곱은 행마다 세 번, $\\beta$의 거듭제곱은 열마다 세 번 더해지므로 모든 성분의 합은 $3(\\alpha+\\alpha^2+\\alpha^3)+3(\\beta+\\beta^2+\\beta^3)=3\\{(\\alpha+\\beta)+(\\alpha^2+\\beta^2)+(\\alpha^3+\\beta^3)\\}$이다.`,
+                `$${p2}$, $${p3}$이다.`,
+                `따라서 구하는 합은 $3\\times (${sumT([s, P(2), P(3)])})=${v}$이다.`,
+              ];
+    return {
+      branch: VIETA_NAME[f],
+      slots: [quad, `${n}\\times ${n}`, VIETA_FORM[f]],
+      answer: `$${v}$`,
+      steps: [
+        `이차방정식의 근과 계수의 관계에 의해 $\\alpha+\\beta=${s}$, $\\alpha\\beta=${t}$이다. 두 근은 ${s * s - 4 * t < 0 ? "허수" : "무리수"}이므로 하나씩 구해 넣지 않고 성분의 합을 $\\alpha$, $\\beta$에 대한 대칭식으로 묶는다.`,
+        ...body,
+      ],
+    };
+  },
+  check([eqn, size, form]) {
+    const g = E(String(eqn));
+    const c0 = int(put(g, "x", 0));
+    const b = int(put(g, "x", 1)) - 1 - c0;
+    need(int(put(g, "x", -1)) === 1 - b + c0, "이차식이 아닙니다.");
+    const sz = SIZE.exec(String(size));
+    need(!!sz && sz[1] === sz[2], "행렬이 정사각이 아닙니다.");
+    const n = Number(sz![1]);
+    const k = VIETA_FORM.findIndex((x, i) => x === String(form) && VIETA_SIZE[i] === n);
+    need(k >= 0, "성분의 식을 읽을 수 없습니다.");
+    // 두 근을 복소수로 직접 구해 성분을 하나씩 더한다(근과 계수의 관계를 쓰지 않는다).
+    const D = b * b - 4 * c0;
+    const re = -b / 2;
+    const im = Math.sqrt(Math.abs(D)) / 2;
+    const roots: [number, number][] = D < 0 ? [[re, im], [re, -im]] : [[re + im, 0], [re - im, 0]];
+    const mul = (u: [number, number], w: [number, number]): [number, number] => [u[0] * w[0] - u[1] * w[1], u[0] * w[1] + u[1] * w[0]];
+    const pw = (u: [number, number], e: number) => span(1, e).reduce<[number, number]>((acc) => mul(acc, u), [1, 0]);
+    const [al, be] = roots;
+    let tot: [number, number] = [0, 0];
+    for (const i of span(1, n))
+      for (const j of span(1, n)) {
+        const e =
+          VIETA_FORM[k] === "\\alpha^{i}\\beta^{j}"
+            ? mul(pw(al, i), pw(be, j))
+            : VIETA_FORM[k] === "\\alpha^{i+j}+\\beta^{i+j}"
+              ? [pw(al, i + j)[0] + pw(be, i + j)[0], pw(al, i + j)[1] + pw(be, i + j)[1]]
+              : [pw(al, i)[0] + pw(be, j)[0], pw(al, i)[1] + pw(be, j)[1]];
+        tot = [tot[0] + e[0], tot[1] + e[1]];
+      }
+    const v = Math.round(tot[0]);
+    need(Math.abs(tot[0] - v) < 1e-6 && Math.abs(tot[1]) < 1e-6, "합이 정수가 아닙니다.");
+    return res(v);
+  },
+});
+
 /* ── 기본 서술형 ─────────────────────────────────────────────────────── */
 
-/** 음수는 괄호로 */
-const wrapN = (v: number) => (v < 0 ? `(${v})` : `${v}`);
 const CONST_NAME = ["수로 준 성분으로 c", "c 가 양쪽에 든 성분", "c 의 이차식인 성분 — (2, 2) 로 가림", "c 와 x 가 함께 든 성분 — x 먼저"];
 
 /**
@@ -1073,4 +1210,5 @@ export const x401Cells: readonly HighSpec[] = [
   withTest(onesRowsCount, steadyTest),
   withTest(wrongValueSlip, steadyTest),
   withTest(constEntriesEqual, steadyTest),
+  withTest(vietaEntriesSum, steadyTest),
 ];
