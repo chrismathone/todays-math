@@ -4,5 +4,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { complementRoster } from "./complement-roster";
+import { complementSum } from "./complement-sum";
+import { differenceRoster } from "./difference-roster";
+import { sameSetExpression } from "./same-set-expression";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20205", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20205",
+  specs: [complementRoster, differenceRoster, complementSum, sameSetExpression],
+};
