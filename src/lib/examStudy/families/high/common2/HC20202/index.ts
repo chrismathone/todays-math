@@ -9,6 +9,8 @@ import { absQuadraticCount } from "./abs-quadratic-count";
 import { absEquationCounts } from "./abs-equation-counts";
 import { absSumClassify } from "./abs-sum-classify";
 import { equalCountsTwoQuadratics } from "./equal-counts-two-quadratics";
+import { latticeDiamondCount } from "./lattice-diamond-count";
+import { powerRemainderSet } from "./power-remainder-set";
 import { finiteByLeadingCoefficient } from "./finite-by-leading-coefficient";
 import { countOfTwoQuadratics } from "./count-of-two-quadratics";
 import { indeterminatePairsCount } from "./indeterminate-pairs-count";
@@ -67,5 +69,7 @@ export const lesson: HighLessonSpecs = {
     orderedPairsRecover,
     letterDedupTwo,
     equalCountsTwoQuadratics,
+    latticeDiamondCount,
+    powerRemainderSet,
   ] as HighSpec[],
 };

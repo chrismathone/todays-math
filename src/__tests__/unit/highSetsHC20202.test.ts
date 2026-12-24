@@ -19,6 +19,8 @@
  *     센 값이 답 · 묶음의 판단을 뺀 값(drop)과 흔한 오류는 다른 답.
  * 13. equal-counts-two-quadratics: a 마다 두 방정식의 근을 집합으로 모아 센 개수가 같은 a 의 수가 답 · 흔한 오류 셋은 서로
  *     다르고 정답과 다르다.
+ * 14. lattice-diamond-count: 정수 순서쌍을 하나씩 대어 센 개수 · power-remainder-set: 거듭제곱을 직접 구해 나눈 나머지를
+ *     모은 개수가 답이고, 되풀이 밖에 남는 나머지가 있는 문항이 든다.
  */
 import { describe, expect, it } from "vitest";
 
@@ -765,5 +767,41 @@ describe("HC20202", () => {
       expect(errors).not.toContain(String(count));
       expect(s.more!.drop!(...a)).not.toBe(`$${count}$`);
     }
+  });
+
+  it("lattice-diamond-count: 정수 순서쌍을 하나씩 대어 센 개수가 답이다", () => {
+    const s = spec("lattice-diamond-count");
+    const forms = new Set<number>();
+    for (const a of usable(s) as [number, number][]) {
+      const [form, k] = a;
+      forms.add(form);
+      let n = 0;
+      for (let x = -10; x <= 10; x += 1)
+        for (let y = -10; y <= 10; y += 1) {
+          const inside =
+            form === 2
+              ? Math.abs(x) + 2 * Math.abs(y) <= k
+              : Math.abs(x) + Math.abs(y) <= k && (form === 0 || x * y !== 0);
+          if (inside) n += 1;
+        }
+      expect(s.make(...a).answer).toBe(`$${n}$`);
+    }
+    expect(forms.size).toBe(3);
+  });
+
+  it("power-remainder-set: 거듭제곱을 직접 구해 나눈 나머지를 모은 개수가 답이고, 되풀이 밖의 나머지가 남는 문항이 있다", () => {
+    const s = spec("power-remainder-set");
+    let withTail = 0;
+    for (const a of usable(s) as [number, number][]) {
+      const [base, m] = a;
+      const seen: number[] = [];
+      for (let k = 1; k <= 50; k += 1)
+        seen.push(Number(BigInt(base) ** BigInt(k) % BigInt(m)));
+      const set = new Set(seen);
+      expect(s.make(...a).answer).toBe(`$${set.size}$`);
+      // 처음 나머지가 다시 나오지 않으면 되풀이 밖에 남는 나머지가 있다
+      if (!seen.slice(1).includes(seen[0]!)) withTail += 1;
+    }
+    expect(withTail).toBeGreaterThan(0);
   });
 });
