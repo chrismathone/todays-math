@@ -131,6 +131,15 @@ const REVIEWED: Readonly<Record<string, readonly string[]>> = {
   // 검토 132 ~ 137 · 136(부부 네 쌍 — 4×2): 부부 네 쌍인 둘을 뺐다(다섯은 두 갈래로 절반을 지킬 수 없다).
   "mixed-pairs-no-couple": ["[5,true]", "[6,false]", "[6,true]", "[5,false]"],
   "nested-pairs-into-groups": ["[[3,3]]", "[[3,2]]", "[[2,2]]", "[[4,2]]"],
+  // ── 채우기 묶음(`x304fill.ts`) — 만든 차례의 조건을 그대로 잠근다(독립 검토 전). 팀 12개 이하에서 쓸 수 있는 것은 이 여섯뿐이다. ──
+  "league-games-fix-group-sizes": [
+    "[1,12,4,15]",
+    "[1,12,3,25]",
+    "[0,12,3,21]",
+    "[1,10,4,9]",
+    "[1,9,3,12]",
+    "[1,11,4,13]",
+  ],
 };
 
 const NOT_REVIEWED = "검토하지 않은 조건";

@@ -31,6 +31,7 @@ import {
 import { grid, span, spread } from "./grid";
 import { firm, firmSpecs } from "./steady";
 import { x304Extra } from "./x304extra";
+import { x304Fill } from "./x304fill";
 import { reviewed304 } from "./x304reviewed";
 
 /**
@@ -665,6 +666,6 @@ export const x304: HighExpansion = reviewed304({
       count: 1,
     }),
   }),
-  extra: firmSpecs(x304Extra),
+  extra: firmSpecs([...x304Extra, ...x304Fill]),
   same: {},
 });
