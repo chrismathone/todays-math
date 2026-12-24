@@ -12,6 +12,7 @@ import {
 } from "@/lib/examStudy/families/high";
 import { xk01Extra } from "@/lib/examStudy/families/high/common1/counting/xk01extra";
 import { xk01More } from "@/lib/examStudy/families/high/common1/counting/xk01more";
+import { xk01Fill } from "@/lib/examStudy/families/high/common1/counting/xk01fill";
 import {
   FINALS,
   finalFault,
@@ -22,10 +23,15 @@ import {
 const LESSON = "HC10301";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
 const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
-const sizeOf = (f: (typeof v1)[number]) => (f.paramDomain.kind === "finite" ? f.paramDomain.size : 0);
-const draftsOf = (f: (typeof v1)[number]) => Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v));
+const sizeOf = (f: (typeof v1)[number]) =>
+  f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
+const draftsOf = (f: (typeof v1)[number]) =>
+  Array.from({ length: sizeOf(f) }, (_, v) => f.generate(0, v));
 const xDrafts = wide.map((f) => ({ f, items: draftsOf(f) }));
-const textOf = (f: (typeof v1)[number], item: ReturnType<(typeof v1)[number]["generate"]>) => {
+const textOf = (
+  f: (typeof v1)[number],
+  item: ReturnType<(typeof v1)[number]["generate"]>,
+) => {
   const note = f.high.notes.get(stableStringify(item.parameters));
   return [
     item.content,
@@ -47,7 +53,10 @@ const NARROWED: Record<string, readonly [number, number]> = {
   "coefficient-pairs-by-root-signs": [8, 2],
 };
 
-/** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서(high-common1-expand-k-20261224.md)의 표도 고친다. */
+/**
+ * 칸마다 공개한 문항과 합친 수. 바꾸면 보고서(high-common1-expand-k-20261224.md · 마지막 채우기
+ * high-common1-count-fill-20261225.md)의 표도 고친다. 마지막 채우기가 심화하 단답 · 서술, 심화중 객관 · 단답에 열씩 더했다.
+ */
 const HC10301_CELLS = {
   "기본 객관식": 23,
   "기본 단답형": 23,
@@ -56,10 +65,10 @@ const HC10301_CELLS = {
   "응용 단답형": 21,
   "응용 서술형": 22,
   "심화하 객관식": 24,
-  "심화하 단답형": 28,
-  "심화하 서술형": 20,
-  "심화중 객관식": 22,
-  "심화중 단답형": 20,
+  "심화하 단답형": 38,
+  "심화하 서술형": 30,
+  "심화중 객관식": 32,
+  "심화중 단답형": 30,
   "심화중 서술형": 28,
   "심화상 객관식": 25,
   "심화상 단답형": 27,
@@ -89,7 +98,8 @@ const numeric = (tex: string): number | null => {
     .replace(/\\div/g, "/")
     .replace(/\\dfrac/g, "\\frac")
     .replace(/\s/g, "");
-  for (let i = 0; i < 5; i++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
+  for (let i = 0; i < 5; i++)
+    s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
   s = s.replace(/\^\{([^{}]*)\}/g, "**($1)").replace(/\^(\d)/g, "**$1");
   if (!/^[-+*/().\d]+$/.test(s) || !/\d/.test(s)) return null;
   try {
@@ -104,8 +114,15 @@ const numeric = (tex: string): number | null => {
  * 2 · 4 · 5 · 9는 없음. ㄹ 받침은 «로»를 쓰고 «을 · 이 · 과 · 은»을 쓴다.
  */
 const numberJosa = (text: string) => {
-  const kind = (n: string) => ("2459".includes(n.at(-1)!) ? "none" : "178".includes(n.at(-1)!) ? "l" : "yes");
-  return [...text.matchAll(/(\d+)\$(으로|로|을|를|이|가|과|와|은|는)(?![가-힣])/g)]
+  const kind = (n: string) =>
+    "2459".includes(n.at(-1)!)
+      ? "none"
+      : "178".includes(n.at(-1)!)
+        ? "l"
+        : "yes";
+  return [
+    ...text.matchAll(/(\d+)\$(으로|로|을|를|이|가|과|와|은|는)(?![가-힣])/g),
+  ]
     .filter(([, n, p]) => {
       const k = kind(n);
       return (
@@ -147,10 +164,14 @@ describe("HC10301 확장 판 x1", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10301_CELLS);
   });
   it("새 구조는 열다섯이고 저마다 다섯 문항이다(심화중 · 심화상 칸이 비지 않는다)", () => {
-    const fresh = xDrafts.filter(({ f }) => xk01Extra.some((s) => s.key === f.high.spec.key));
+    const fresh = xDrafts.filter(({ f }) =>
+      xk01Extra.some((s) => s.key === f.high.spec.key),
+    );
     expect(fresh).toHaveLength(15);
     for (const { f, items } of fresh) expect(items, f.id).toHaveLength(5);
-    const cells = new Set(fresh.map(({ f }) => `${f.difficulties[0]} ${f.formats[0]}`));
+    const cells = new Set(
+      fresh.map(({ f }) => `${f.difficulties[0]} ${f.formats[0]}`),
+    );
     expect(cells.size).toBe(15);
   });
   it("쓰지 않는 낱말 · 뒤 차시의 기호(순열 · 조합 · 계승 · 조립제법) · 기계 표기가 없다", () => {
@@ -185,12 +206,14 @@ describe("HC10301 확장 판 x1", () => {
   it("수식 끝의 수 바로 뒤 조사가 그 수를 읽은 소리의 받침에 맞는다", () => {
     expect(numberJosa("$314$으로 시작하고 $41$를 넘고 $5$과")).toHaveLength(3);
     for (const { f, items } of xDrafts)
-      for (const item of items) expect(numberJosa(textOf(f, item)), f.id).toEqual([]);
+      for (const item of items)
+        expect(numberJosa(textOf(f, item)), f.id).toEqual([]);
   });
   it("조사와 어미가 받침에 맞는다", () => {
     expect(josaFault("방향를 바꾼다")).toHaveLength(1);
     for (const { f, items } of xDrafts)
-      for (const item of items) expect(josaFault(textOf(f, item)), f.id).toEqual([]);
+      for (const item of items)
+        expect(josaFault(textOf(f, item)), f.id).toEqual([]);
   });
   it("채점 줄의 흔한 오류대로 계산한 값이 정답이나 맞는 중간값이 아니다", () => {
     for (const { f } of xDrafts)
@@ -209,7 +232,9 @@ describe("HC10301 확장 판 x1", () => {
       for (const args of s.args) {
         const item = s.make(...(args as unknown[]));
         const given = fresh || !of ? undefined : of(...(args as never[]));
-        expect(finalFault(item, given), `${f.id} ${JSON.stringify(args)}`).toBe(false);
+        expect(finalFault(item, given), `${f.id} ${JSON.stringify(args)}`).toBe(
+          false,
+        );
         seen++;
       }
     }
@@ -221,14 +246,18 @@ describe("HC10301 확장 판 x1", () => {
       if (f.formats[0] !== "객관식") continue;
       for (const item of items) {
         const choices = new Map(
-          [...item.content.matchAll(/([①②③④⑤])\s*\$([^$]+)\$/g)].map(([, k, v]) => [k, v.replace(/\s/g, "")]),
+          [...item.content.matchAll(/([①②③④⑤])\s*\$([^$]+)\$/g)].map(
+            ([, k, v]) => [k, v.replace(/\s/g, "")],
+          ),
         );
         const note = f.high.notes.get(stableStringify(item.parameters));
         for (const d of note?.distractors ?? []) {
           const k = d.trim()[0];
           const value = choices.get(k);
           expect(value, `${f.id} ${d}`).toBeDefined();
-          const tail = [...d.matchAll(/\$([^$]+)\$/g)].map(([, m]) => m.replace(/\s/g, ""));
+          const tail = [...d.matchAll(/\$([^$]+)\$/g)].map(([, m]) =>
+            m.replace(/\s/g, ""),
+          );
           expect(
             tail.some((m) => m === value || m.endsWith(`=${value}`)),
             `${f.id} ${d}`,
@@ -244,78 +273,118 @@ describe("HC10301 확장 판 x1", () => {
       if (!xk01Extra.some((s) => s.key === f.high.spec.key)) continue;
       const answers = items.map((d) => d.answer.trim());
       expect(new Set(answers).size, f.id).toBe(items.length);
-      if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
+      if (f.formats[0] === "객관식")
+        expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
   });
   it("고른 조건은 고정표와 같다(검토를 지난 문항을 다시 뽑지 않는다 — 2026-12-24 결정)", () => {
     // 표를 바꾸는 것은 문항을 바꾸는 것이다. 새 유형을 더할 때만 그 유형의 줄이 늘고, 있던 줄이 바뀌면 다시 검토에 넣는다.
     const table = Object.fromEntries(
-      xDrafts.map(({ f, items }) => [f.id, items.map((d) => `${stableStringify(d.parameters)} → ${d.answer}`)]),
+      xDrafts.map(({ f, items }) => [
+        f.id,
+        items.map((d) => `${stableStringify(d.parameters)} → ${d.answer}`),
+      ]),
     );
     expect(table).toMatchSnapshot();
   });
   it("조건을 거꾸로 읽은 수(전체에서 답을 뺀 수)가 정답과 같은 단답형 · 서술형은 없다(검토 HC10302 53을 둘째 묶음에도)", () => {
     // 유형마다 «조건이 없을 때의 전체»(발문의 수만으로). 틀 form 과 발문의 수 slots 를 받는다.
-    const TOTAL: Record<string, (form: number, p: number[]) => number | null> = {
-      "painting-neighbouring-regions": (form, [n]) => n ** (form === 2 ? 5 : 4),
-      "quadratic-coefficients-from-range": (_, [n]) => n * n,
-      "coefficient-pairs-by-root-signs": (_, [p, q, k]) => (p + q + 1) * (2 * k + 1),
-      "integer-pairs-absolute-inequality": (form, [n]) => (form >= 2 ? 2 * n * (n + 1) + 1 : null),
-      // 디지털 시계: 네 숫자가 모두 다른 시각 644 · 1시부터 n시까지의 시각 60n
-      "digital-clock-times": (form, [n]) => [null, 644, 60 * n][form],
-    };
+    const TOTAL: Record<string, (form: number, p: number[]) => number | null> =
+      {
+        "painting-neighbouring-regions": (form, [n]) =>
+          n ** (form === 2 ? 5 : 4),
+        "quadratic-coefficients-from-range": (_, [n]) => n * n,
+        "coefficient-pairs-by-root-signs": (_, [p, q, k]) =>
+          (p + q + 1) * (2 * k + 1),
+        "integer-pairs-absolute-inequality": (form, [n]) =>
+          form >= 2 ? 2 * n * (n + 1) + 1 : null,
+        // 디지털 시계: 네 숫자가 모두 다른 시각 644 · 1시부터 n시까지의 시각 60n
+        "digital-clock-times": (form, [n]) => [null, 644, 60 * n][form],
+        // 약수 고치기의 둘째 틀(m의 배수인 약수): 전체는 N의 양의 약수의 개수
+        "fix-divisor-count": (form, [N]) =>
+          form === 1
+            ? Array.from({ length: N }, (_, i) => i + 1).filter(
+                (d) => N % d === 0,
+              ).length
+            : null,
+      };
     let seen = 0;
     for (const { f, items } of xDrafts) {
       const total = TOTAL[f.high.spec.key];
       if (!total) continue;
       for (const d of items) {
-        const { form, slots } = d.parameters as { form: number; slots: string[] };
+        const { form, slots } = d.parameters as {
+          form: number;
+          slots: string[];
+        };
         const t = total(form, slots.map(Number));
         if (t === null) continue;
         seen++;
-        expect(2 * Number(d.answer.replace(/[^0-9]/g, "")), `${f.id} ${slots}`).not.toBe(t);
+        expect(
+          2 * Number(d.answer.replace(/[^0-9]/g, "")),
+          `${f.id} ${slots}`,
+        ).not.toBe(t);
       }
     }
     expect(seen).toBeGreaterThan(20);
   });
   it("근의 부호: 두 근의 합의 부호를 거꾸로 읽은 수(a > 0 쪽을 쓴 것)가 정답과 같지 않다(검토 HC10301w 8)", () => {
     const pos = (p: number, k: number) =>
-      Array.from({ length: p }, (_, i) => Math.min(k, Math.floor(((i + 1) * (i + 1)) / 4))).reduce((s, x) => s + x, 0);
-    const items = xDrafts.filter(({ f }) => f.high.spec.key === "coefficient-pairs-by-root-signs").flatMap(({ items }) => items);
+      Array.from({ length: p }, (_, i) =>
+        Math.min(k, Math.floor(((i + 1) * (i + 1)) / 4)),
+      ).reduce((s, x) => s + x, 0);
+    const items = xDrafts
+      .filter(({ f }) => f.high.spec.key === "coefficient-pairs-by-root-signs")
+      .flatMap(({ items }) => items);
     expect(items.length).toBeGreaterThanOrEqual(5);
     for (const d of items) {
       const { form, slots } = d.parameters as { form: number; slots: string[] };
       const [p, q, k] = slots.map(Number);
       expect(p, JSON.stringify(slots)).not.toBe(q);
-      const [right, reversed] = form === 1 ? [pos(p, k), pos(q, k)] : [p * k, q * k];
+      const [right, reversed] =
+        form === 1 ? [pos(p, k), pos(q, k)] : [p * k, q * k];
       expect(d.answer).toBe(`$${right}$`);
       expect(reversed).not.toBe(right);
     }
   });
-  it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
+  it("둘째 묶음 · 마지막 채우기는 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
     let seen = 0;
     for (const { f, items } of xDrafts) {
-      if (!xk01More.some((s) => s.key === f.high.spec.key)) continue;
+      if (![...xk01More, ...xk01Fill].some((s) => s.key === f.high.spec.key))
+        continue;
       seen++;
       expect(items.length, f.id).toBeLessThanOrEqual(10);
-      expect(items.length, f.id).toBeGreaterThanOrEqual(NARROWED[f.high.spec.key]?.[0] ?? 6);
+      expect(items.length, f.id).toBeGreaterThanOrEqual(
+        NARROWED[f.high.spec.key]?.[0] ?? 6,
+      );
       if (f.formats[0] === "객관식") {
         const marks = new Map<string, number>();
-        for (const d of items) marks.set(d.answer.trim(), (marks.get(d.answer.trim()) ?? 0) + 1);
-        for (const [mark, n] of marks) expect(n, `${f.id} ${mark}`).toBeLessThanOrEqual(Math.floor(items.length / 3));
+        for (const d of items)
+          marks.set(d.answer.trim(), (marks.get(d.answer.trim()) ?? 0) + 1);
+        for (const [mark, n] of marks)
+          expect(n, `${f.id} ${mark}`).toBeLessThanOrEqual(
+            Math.floor(items.length / 3),
+          );
       } else {
         const answers = items.map((d) => d.answer.trim());
         expect(new Set(answers).size, f.id).toBe(items.length);
       }
     }
-    expect(seen).toBe(xk01More.length);
+    expect(seen).toBe(xk01More.length + xk01Fill.length);
   });
   it("새 구조마다 갈래가 셋 이상이다", () => {
     for (const { f } of xDrafts) {
       const s = f.high.spec;
-      if (!xk01Extra.some((x) => x.key === s.key) && !xk01More.some((x) => x.key === s.key)) continue;
-      const branches = new Set(s.args.map((a) => s.make(...(a as unknown[])).branch));
-      expect(branches.size, s.key).toBeGreaterThanOrEqual(NARROWED[s.key]?.[1] ?? 3);
+      if (
+        ![...xk01Extra, ...xk01More, ...xk01Fill].some((x) => x.key === s.key)
+      )
+        continue;
+      const branches = new Set(
+        s.args.map((a) => s.make(...(a as unknown[])).branch),
+      );
+      expect(branches.size, s.key).toBeGreaterThanOrEqual(
+        NARROWED[s.key]?.[1] ?? 3,
+      );
     }
   });
 });
