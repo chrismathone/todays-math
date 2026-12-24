@@ -4,7 +4,11 @@
  * (총괄 2026-12-24 — HC20301 담당이 대응 그림 유형에서 막혔다). 발문이 같아도 그림이 다르면 다른 문항이고, 그림의
  * 내용이 같으면(집합 이름 맞바꿈 포함) 전처럼 멈춘다. 그림이 없는 문항은 발문만으로 견준다.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import {
+  lessonFaults,
+  made,
+} from "../../../scripts/qa/high-items/courseChecks";
 import { n, res } from "@/lib/examStudy/families/high/check";
 import { createHighItemFamily } from "@/lib/examStudy/families/high/family";
 import { spec, type HighCase } from "@/lib/examStudy/families/high/spec";
@@ -20,11 +24,15 @@ const v = (cells: Venn["cells"], sets: string[] = ["A", "B"]): Venn => ({
   cells,
   shade: [],
 });
-const build = (figures: (Venn | null)[], slots: readonly string[] = SLOTS) =>
+const build = (
+  figures: (Venn | null)[],
+  slots: readonly string[] = SLOTS,
+  key = "figure-duplicate-test",
+) =>
   createHighItemFamily(
     LESSON,
     spec<[number]>({
-      key: "figure-duplicate-test",
+      key,
       format: "객관식",
       difficulty: "기본",
       title: "그림 중복 시험",
@@ -124,5 +132,41 @@ describe("발문의 자리가 같은 그림 문항의 조건값", () => {
     expect(() => build([FIRST, FIRST], ["A", "A"])).toThrow(
       "조건 또는 발문 중복",
     );
+  });
+});
+
+vi.mock("server-only", () => ({}));
+
+describe("공용 검사(courseChecks)의 같은 발문", () => {
+  const OTHER = v([
+    { in: ["A"], items: ["1"] },
+    { in: ["A", "B"], items: ["2", "3"] },
+    { in: ["B"], items: ["4"] },
+  ]);
+  /** 서로 다른 유형 둘 — 발문은 글자까지 같고 그림만 고른다. */
+  const overlaps = (a: Venn, b: Venn) =>
+    lessonFaults(
+      "공통수학2",
+      LESSON,
+      made([
+        build([a], ["A"], "figure-dup-one"),
+        build([b], ["A"], "figure-dup-two"),
+      ]),
+    ).faults.겹침!.filter((m) => m.includes("같은 발문"));
+
+  it("발문이 같아도 그림의 내용이 다르면 겹침에 오르지 않는다", () => {
+    expect(overlaps(FIRST, OTHER)).toEqual([]);
+  });
+  it("그림의 내용도 같으면(집합 이름만 맞바꾼 것 포함) 여전히 겹침에 오른다", () => {
+    // «꼴이 같은 발문»(lookAt) 말고 «같은 발문»(글 열쇠) 줄을 집어 본다.
+    const sameText = (list: string[]) =>
+      list.some((m) => /^\S+ 같은 발문:/.test(m));
+    expect(sameText(overlaps(FIRST, FIRST))).toBe(true);
+    const swapped = v([
+      { in: ["B"], items: ["1", "2"] },
+      { in: ["A", "B"], items: ["3"] },
+      { in: ["A"], items: ["4"] },
+    ]);
+    expect(sameText(overlaps(FIRST, swapped))).toBe(true);
   });
 });

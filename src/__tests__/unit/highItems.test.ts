@@ -3,6 +3,7 @@ import { mutations } from "../../../scripts/qa/high-items/mutations";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { normalizeTaskText } from "@/lib/examStudy/identity";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { stemWithFigure } from "@/lib/examStudy/families/high/figureKey";
 import {
   answerKey,
   E,
@@ -86,7 +87,10 @@ describe("공통수학1 원작", () => {
     const seen = new Set<string>();
     for (const { items } of drafts)
       for (const item of items) {
-        const text = normalizeTaskText(item.content);
+        const text = stemWithFigure(
+          normalizeTaskText(item.content),
+          item.figureSpec,
+        );
         expect(seen.has(text), item.content).toBe(false);
         seen.add(text);
       }
