@@ -212,7 +212,8 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
  * px+my=s에서 y=pt+r(p=1이면 r=0, t=y), x=X0-mt(X0=(s-mr)/p)일 때 G(t)=Ax²+By²의 계수와 축, 축에 가까운 정수 t.
  */
 function integerPair(p: number, m: number, s: number, A: number, B: number) {
-  const r = p === 1 ? 0 : ((s % 2) + 2) % 2;
+  // HC10213 재검토 5: p는 2, 3. x가 정수이려면 s-my가 p의 배수이어야 하므로 y를 p로 나눈 나머지 r이 정해진다.
+  const r = span(0, p - 1).find((t) => (((s - m * t) % p) + p) % p === 0) ?? 0;
   const X0 = (s - m * r) / p;
   const G: Tri = [A * m * m + B * p * p, 2 * (-A * X0 * m + B * p * r), A * X0 * X0 + B * r * r];
   const num = -G[1];
@@ -243,13 +244,15 @@ const integerOnLine = spec({
   prompt: `두 정수 $x$, $y$가 $@x@y=@$를 만족할 때, $@$의 최솟값을 구하시오.`,
   args: [],
   more: {
-    domain: "px+my=s(p는 1, 2 · p=2이면 m은 홀수 · m은 ±1~±3, s는 2~9), 식 Ax²+By²(A, B는 1~3)",
-    when: "축이 정수도 두 정수의 한가운데도 아니다. 실수일 때의 최솟값을 올리거나 내린 정수가 답과 다르고, p=2이면 홀짝을 생각하지 않고 y만 정수로 고른 값도 답과 다르다.",
-    branch: "모든 정수 y가 가능 / y의 홀짝이 정해짐",
+    // HC10213 재검토 5: x, y의 계수의 절댓값이 모두 2 이상이어야 «x가 정수가 되는 y»를 따로 세워야 한다(계수가 1이면
+    // 다른 문자가 저절로 정수이다).
+    domain: "px+my=s(p는 2, 3 · m은 ±2~±5이고 p와 서로소, s는 2~9), 식 Ax²+By²(A, B는 1~3)",
+    when: "축이 정수도 두 정수의 한가운데도 아니다. 실수일 때의 최솟값을 올리거나 내린 정수가 답과 다르고, y를 p로 나눈 나머지를 생각하지 않고 y만 정수로 고른 값도 답과 다르다.",
+    branch: "y의 홀짝이 정해짐 / y를 3으로 나눈 나머지가 정해짐",
     load: "값의 절댓값 60 이하",
-    each: () => pick(grid([1, 2], [1, -1, 2, -2, 3, -3], span(2, 9), [1, 2, 3], [1, 2, 3]), "integer-pair-on-line"),
+    each: () => pick(grid([2, 3], [2, -2, 3, -3, 4, -4, 5, -5], span(2, 9), [1, 2, 3], [1, 2, 3]), "integer-pair-on-line"),
     test: (p, m, s, A, B) => {
-      if (p === 2 && m % 2 === 0) return "x가 정수인 y가 없거나 홀짝이 정해지지 않음";
+      if (gcd(p, m) !== 1) return "p와 m이 서로소가 아님";
       const { G, h, near, v, x, y } = integerPair(p, m, s, A, B);
       const real = realMin(p, m, s, A, B);
       // 홀짝을 생각하지 않고 y만 정수로 골랐을 때의 값(x가 정수가 아닐 수 있다)
@@ -264,7 +267,7 @@ const integerOnLine = spec({
         (!within(60, v, G[2], at(G, near + 1), at(G, near - 1)) && "값이 큼") ||
         // 실수일 때의 최솟값을 올리거나 내리면 정답이 나오는 문항은 정수 조건이 답에 쓰이지 않는다.
         ((Math.ceil(real - 1e-9) === v || Math.floor(real + 1e-9) === v) && "꼭짓점의 값을 올려도 답") ||
-        (p === 2 && Math.abs(loose - v) < 1e-9 && "홀짝을 보지 않아도 답") ||
+        (Math.abs(loose - v) < 1e-9 && "나머지를 보지 않아도 답") ||
         ([near, x, y].includes(v) && "답이 문자의 값과 같음") ||
         ((x === 0 || y === 0) && "최소가 되는 문자가 0")
       );
@@ -275,20 +278,21 @@ const integerOnLine = spec({
     count: 4,
   },
   make(p: number, m: number, s: number, A: number, B: number) {
-    const { G, r, X0, num, den, h, n, near, v, x, y } = integerPair(p, m, s, A, B);
+    const { G, r, X0, num, den, n, near, v, x, y } = integerPair(p, m, s, A, B);
     const d = gcd(num, den);
     const [a, b] = [num / d, den / d];
-    const u = p === 1 ? "y" : "t";
+    const u = "t";
     const axisT = `${a * b < 0 ? "-" : ""}\\dfrac{${Math.abs(a)}}{${Math.abs(b)}}`;
     const text = `${cf(A)}x^2${lead(B)}y^2`;
     const [g1, g2] = [at(G, n), at(G, n + 1)];
-    const first =
-      p === 1
-        ? `$x${lead(m)}y=${s}$에서 $x=${lineT(-m, s, "y")}$이고, $y$가 정수이면 $x$도 정수이다.`
-        : `$2x${lead(m)}y=${s}$에서 $2x=${lineT(-m, s, "y")}$이다. $x$가 정수이려면 $${lineT(-m, s, "y")}$가 짝수이어야 하므로 $y$는 ${r ? "홀수" : "짝수"}이다. 정수 $t$에 대하여 $y=${lineT(2, r, "t")}$라 하면 $x=${lineT(-m, X0, "t")}$이다.`;
+    const kind =
+      p === 2
+        ? `짝수이어야 하므로 $y$는 ${r ? "홀수" : "짝수"}이다`
+        : `$3$의 배수이어야 한다. $y$를 $3$으로 나눈 나머지가 $0$, $1$, $2$일 때 $${lineT(-m, s, "y")}$를 $3$으로 나눈 나머지를 차례로 따지면, 이 값이 $3$의 배수가 되는 것은 $y$를 $3$으로 나눈 나머지가 $${r}$일 때뿐이다`;
+    const first = `$${p}x${lead(m)}y=${s}$에서 $${p}x=${lineT(-m, s, "y")}$이다. $x$가 정수이려면 $${lineT(-m, s, "y")}$가 ${kind}. 정수 $t$에 대하여 $y=${lineT(p, r, "t")}$라 하면 $x=${lineT(-m, X0, "t")}$이다.`;
     return {
-      branch: p === 1 ? "모든 정수 y가 가능" : "y의 홀짝이 정해짐",
-      slots: [p === 1 ? "" : "2", lead(m), s, text],
+      branch: p === 2 ? "y의 홀짝이 정해짐" : "y를 3으로 나눈 나머지가 정해짐",
+      slots: [String(p), lead(m), s, text],
       answer: `$${v}$`,
       steps: [
         first,
@@ -303,7 +307,7 @@ const integerOnLine = spec({
     // 발문의 «2x+3y», «x-y»에서 x, y의 계수를 읽는다.
     const pp = p === "" ? 1 : Number(p);
     const mm = m === "+" ? 1 : m === "-" ? -1 : Number(m);
-    need(Number.isInteger(mm) && mm !== 0 && (pp === 1 || pp === 2), "계수를 읽을 수 없습니다.");
+    need(Number.isInteger(mm) && mm !== 0 && (pp === 2 || pp === 3), "계수를 읽을 수 없습니다.");
     const S = int(s);
     const F = E(f);
     // x가 정수인 정수 y를 모두 훑는다.

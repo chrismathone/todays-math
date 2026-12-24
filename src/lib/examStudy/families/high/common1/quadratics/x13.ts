@@ -364,8 +364,9 @@ export const x13: HighExpansion = guarded(
             ((r.min === xs || r.min === r.minAt) && "답이 문자의 값과 같음")
           );
         },
-        twin: (_j, _e, _A, h, _k, lo, hi) => `ct:${geo(h, lo, hi)}`,
-        same: (_j, _e, _A, h, _k, lo, hi) => [`ct:${geo(h, lo, hi)}`],
+        // HC10213 재검토 5: 상수항 · 평행이동 · 부호를 빼고 이차항의 계수와 꼭짓점이 범위 안인지로 견준다(33 = 공개-126).
+        twin: (j, _e, A, h, _k, lo, hi) => ctKey(j, A, h, lo, hi),
+        same: (j, _e, A, h, _k, lo, hi) => [ctKey(j, A, h, lo, hi)],
         // HC10213 검토: 오답을 적힌 잘못대로 다시 계산한다. «축이 범위에 드는지 살피지 않았다»는 축이 안일 때와 밖일 때를
         // 나누고, «더한 수를 빼지 않았다»는 상수 e²만 빼지 않은 것으로 좁히며, 최댓값은 G(y)의 최댓값이라고 적는다.
         patch: (item: HighCase, j: number, e: number, A: number, h: number, k: number, lo: number, hi: number, under: number) => {
@@ -420,6 +421,10 @@ function psKey(p: number, c: number, d: number, e: number, way: number) {
   const [h] = top(product2(p, way * d, c, -way * e));
   const limit = way > 0 ? c / e : p / d;
   return `ps:${way}|${h}|${limit}`;
+}
+/** cross-term-two-steps: x를 없앤 뒤 y의 이차식의 계수(A)와 x의 짝(|j|), 꼭짓점이 범위 안인지만 남긴다 */
+function ctKey(j: number, A: number, h: number, lo: number, hi: number) {
+  return `ct:${A}|${Math.abs(j)}|${lo < h && h < hi ? "in" : "out"}`;
 }
 function nnKey(m: number, s: number, A: number, B: number, C: number) {
   const g: Tri = [A + B * m * m, -2 * B * s * m + C, B * s * s];
