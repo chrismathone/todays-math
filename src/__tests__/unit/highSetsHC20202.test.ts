@@ -13,6 +13,8 @@
  * 9. bounded-but-infinite: 원소의 종류로 따로 가른 판단 · count-two-remainders · count-ordered-pairs: 하나씩 센 개수와
  *    오류대로 센 값 · sum-of-counts-by-discriminant: 근을 직접 구해 센 개수.
  * 10. count-to-range · divisor-count-equals · two-index-powers · abs-sum-classify: 하나씩 대어 센 값이 답이고 흔한 오류는 다른 답.
+ * 11. indeterminate-pairs-count · finite-by-leading-coefficient · inequality-set-count · system-integer-count: 꼭짓점의 값이나
+ *     하나씩 대어 본 다른 길로 센 개수가 답 · 흔한 오류와 보기가 서로 다름.
  */
 import { describe, expect, it } from "vitest";
 
@@ -565,6 +567,88 @@ describe("HC20202", () => {
         .filter((l): l is [string, string, string, string] => Array.isArray(l))
         .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
       expect(new Set([...errs, sum]).size).toBe(4);
+    }
+  });
+
+  it("indeterminate-pairs-count: 완전제곱식의 꼭짓점 값으로 센 순서쌍이 답이고, 경계를 넣은 개수(drop)는 다르다", () => {
+    const s = spec("indeterminate-pairs-count");
+    const forms = [
+      [1, 1],
+      [2, 1],
+      [1, 2],
+      [2, 3],
+    ];
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [fi, ask, N, M] = a;
+      const [c, e] = forms[fi]!;
+      let n = 0;
+      for (let x = 1; x <= N; x += 1)
+        for (let y = 1; y <= M; y += 1) {
+          // 꼭짓점의 y 값 e·y − (c·x)²/4 의 부호 — 양수면 실근 없음, 음수면 두 실근 (4 배 하여 정수로)
+          const low = 4 * e * y - c * c * x * x;
+          if (ask === 0 ? low > 0 : low < 0) n += 1;
+        }
+      expect(s.make(...a).answer).toBe(`$${n}$`);
+      expect(s.more!.drop!(...a)).not.toBe(`$${n}$`);
+    }
+  });
+
+  it("finite-by-leading-coefficient: x 를 촘촘히 대어 정한 유한집합의 개수가 답이고, 보기 다섯은 서로 다르며 정답의 자리가 돈다", () => {
+    const s = spec("finite-by-leading-coefficient");
+    const ranks = new Set<number>();
+    for (const a of usable(s) as [number, number][]) {
+      const [m, N] = a;
+      let n = 0;
+      for (let k = -N; k <= N; k += 1) {
+        let hits = 0;
+        for (let j = -2000; j <= 2000; j += 1) {
+          const x = j / 10;
+          if (k * x * x - 2 * m * x + k <= 0) hits += 1;
+        }
+        if (hits <= 1) n += 1;
+      }
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${n}$`);
+      const vs = item.wrong!.map(([v]) => Number(String(v).replace(/\$/g, "")));
+      expect(new Set([...vs, n]).size).toBe(5);
+      ranks.add(vs.filter((v) => v < n).length);
+    }
+    expect(ranks.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("inequality-set-count: 꼭짓점의 값이 음수인 k 를 센 개수가 답이고, 흔한 오류 셋은 서로 다르고 정답과도 다르다", () => {
+    const s = spec("inequality-set-count");
+    for (const a of usable(s) as [number, number, number][]) {
+      const [r1, r2, N] = a;
+      const [sk, t] = [r1 + r2, -r1 * r2];
+      let n = 0;
+      // x² − 2kx + sk + t 의 꼭짓점의 값 sk + t − k² 이 음수이면 두 근 사이가 해(무한집합)
+      for (let k = -N; k <= N; k += 1) if (sk * k + t - k * k < 0) n += 1;
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${n}$`);
+      const errs = item.steps
+        .filter((l): l is [string, string, string, string] => Array.isArray(l))
+        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+      expect(new Set([...errs, n]).size).toBe(4);
+    }
+  });
+
+  it("system-integer-count: 정수 a, x 를 하나씩 대어 센 개수가 답이고, a 의 범위를 넓히면 답이 달라진다", () => {
+    const s = spec("system-integer-count");
+    const count = (al: number, be: number, m: number, c: number, N: number) => {
+      let n = 0;
+      for (let a = -N; a <= N; a += 1) {
+        let k = 0;
+        for (let x = al; x <= be; x += 1) if ((x - m) * (x - a) < 0) k += 1;
+        if (k === c) n += 1;
+      }
+      return n;
+    };
+    for (const a of usable(s) as [number, number, number, number, number][]) {
+      const n = count(...a);
+      expect(s.make(...a).answer).toBe(`$${n}$`);
+      const [al, be, m, c, N] = a;
+      expect(count(al, be, m, c, N + 1)).not.toBe(n);
     }
   });
 });

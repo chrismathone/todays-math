@@ -7,6 +7,10 @@
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { absQuadraticCount } from "./abs-quadratic-count";
 import { absSumClassify } from "./abs-sum-classify";
+import { finiteByLeadingCoefficient } from "./finite-by-leading-coefficient";
+import { indeterminatePairsCount } from "./indeterminate-pairs-count";
+import { inequalitySetCount } from "./inequality-set-count";
+import { systemIntegerCount } from "./system-integer-count";
 import { twoIndexPowers } from "./two-index-powers";
 import { boundedButInfinite } from "./bounded-but-infinite";
 import { sumsetCountLetter } from "./sumset-count-letter";
@@ -49,5 +53,9 @@ export const lesson: HighLessonSpecs = {
     divisorCountEquals,
     twoIndexPowers,
     absSumClassify,
+    indeterminatePairsCount,
+    finiteByLeadingCoefficient,
+    inequalitySetCount,
+    systemIntegerCount,
   ] as HighSpec[],
 };
