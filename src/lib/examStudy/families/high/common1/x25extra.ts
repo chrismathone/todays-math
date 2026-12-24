@@ -340,7 +340,15 @@ const letterCoefficient = spec({
         ? [
             make(
               extraEnd,
-              `범위의 끝을 반올림하거나 등호가 없는 끝을 넣어 정수를 하나 더 세어 실제로는 정수가 $${N - 1}$개인`,
+              // 등호가 있는 부등식에는 «등호가 없는 끝»이 없으므로, 그 a 들에서 실제로 일어난 까닭만 적는다.
+              `${[
+                extraEnd.some((a) => moreWhy(a)!.includes("반올림")) ? "범위의 끝을 반올림하" : "",
+                extraEnd.some((a) => moreWhy(a)!.includes("등호가 없는데")) ? "등호가 없는 끝을 넣" : "",
+              ]
+                .filter(Boolean)
+                .join("거나 ")
+                .replace(/하$/, "해")
+                .replace(/넣$/, "넣어")} 정수를 하나 더 세어 실제로는 정수가 $${N - 1}$개인`,
             ),
           ]
         : []),
