@@ -30,6 +30,7 @@ import { addDays, HOMEWORK_LATE_DAYS } from "../listening/practice/homework";
 import {
   planNextReadingAttempt,
   readingSteps,
+  readingWaveEnd,
   shuffleReadingQuestions,
 } from "./attempt";
 import { gradeReadingAttempt } from "./grade";
@@ -269,19 +270,22 @@ export const isReadingChoice = (
 ) => /^[1-5]$/.test(value) && Number(value) <= question.options.length;
 
 /**
- * 보낸 답을 지금 걸음에 얹는다 — 지금 걸음의 문항이 아니거나 번호 문항에 번호가 아닌 답이면 거절한다.
- * 빈 답은 지운다.
+ * 보낸 답을 지금 열린 걸음(이어진 은행 지문은 그 전부)에 얹는다 — 열린 걸음의 문항이 아니거나 번호 문항에 번호가 아닌 답이면 거절한다.
+ * 빈 답은 지운다. `end` 는 같이 열린 마지막 걸음이다.
  */
 function mergeAnswers(
   task: ReadingFlowTask,
   attempt: ReadingFlowAttempt,
   answers: Record<string, string>,
-): { state: EnglishReadingAttemptState; steps: number; step: number } {
+): { state: EnglishReadingAttemptState; steps: number; end: number } {
   const steps = readingSteps(task.snapshot, attempt.state.questionIds, {
     single: task.rules.answerOnly,
   });
   const step = Math.min(attempt.state.step, steps.length - 1);
-  const here = new Set(steps[step]!.questionIds);
+  const end = readingWaveEnd(steps, step);
+  const here = new Set(
+    steps.slice(step, end + 1).flatMap(({ questionIds }) => questionIds),
+  );
   const questionOf = new Map(
     task.snapshot.sets.flatMap((set) =>
       set.questions.map((question) => [question.id, question] as const),
@@ -304,7 +308,7 @@ function mergeAnswers(
   return {
     state: { ...attempt.state, answers: merged, step },
     steps: steps.length,
-    step,
+    end,
   };
 }
 
@@ -370,12 +374,12 @@ export function readingFlowSave<A extends ReadingFlowAttempt>(
       "제한 시간이 끝났습니다. 제출해 주세요.",
     );
   const merged = mergeAnswers(task, attempt, input.answers);
-  if (input.advance && merged.step >= merged.steps - 1)
+  if (input.advance && merged.end >= merged.steps - 1)
     throw readingInvalid("마지막 묶음입니다. 제출해 주세요.");
   return {
     attempt,
     state: settled(
-      { ...merged.state, step: merged.step + (input.advance ? 1 : 0) },
+      input.advance ? { ...merged.state, step: merged.end + 1 } : merged.state,
       now,
     ),
   };
@@ -405,7 +409,7 @@ export function readingFlowSubmit<A extends ReadingFlowAttempt>(
   // 유예까지 지났으면 그때 보낸 답은 받지 않는다
   const tooLate = closed || timeOver(task, attempt, now);
   const merged = mergeAnswers(task, attempt, tooLate ? {} : input.answers);
-  if (!(expired || closed) && merged.step < merged.steps - 1)
+  if (!(expired || closed) && merged.end < merged.steps - 1)
     throw new ReadingError(409, "NOT_LAST", "아직 풀지 않은 묶음이 있습니다.");
   const previous =
     attempts.filter((entry) => entry.grade).at(-1)?.grade ?? null;

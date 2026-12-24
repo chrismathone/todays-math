@@ -9,13 +9,15 @@
  *    보여 주고, 중간 묶음에서 시간이 끝나 제출된 차수는 아직 안 본 묶음이 있는데 다음 차수에 그 문항들을 다시 풀기 때문이다.
  *  - 답만 넣는 과제는 발문 · 보기 글 · 지문을 싣지 않는다(종이로 푼다).
  */
-import type {
-  EnglishReadingAttemptState,
-  EnglishReadingGrade,
-  EnglishReadingQuestion,
-  EnglishReadingRelease,
-  EnglishReadingRules,
-  EnglishReadingSnapshot,
+import {
+  isBankReadingSet,
+  type EnglishReadingAttemptState,
+  type EnglishReadingGrade,
+  type EnglishReadingQuestion,
+  type EnglishReadingRelease,
+  type EnglishReadingRules,
+  type EnglishReadingSet,
+  type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import {
   englishReadingStudentViewSchema,
@@ -31,6 +33,7 @@ import {
   planNextReadingAttempt,
   readingQuestionNumbers,
   readingSteps,
+  readingWaveEnd,
 } from "./attempt";
 
 /** 정답 · 해설을 이 학생에게 열었나 — 제출하지 않은 학생에게는 어느 방식이든 열지 않는다 */
@@ -121,6 +124,24 @@ function promptParts(
   return pieces;
 }
 
+/** 학생이 보는 은행 지문의 제목 — 단위의 제목은 «무엇에 관한 글인가»라 요지 · 주제 문항의 답을 말한다. 교사에게만 보인다 */
+export const READING_BANK_STUDENT_TITLE = "지문 문항";
+
+/** 은행 지문을 그릴 꼴로 — 꺾쇠 없는 글, 그것을 밑줄로 가른 조각, 도표 */
+export function bankPassageView({
+  passage,
+  figure,
+}: Pick<EnglishReadingSet, "passage" | "figure">) {
+  const marked = splitEnglishUnderline(passage) ?? [
+    { text: passage, underline: false },
+  ];
+  return {
+    passage: marked.map(({ text }) => text).join(""),
+    marked,
+    ...(figure ? { figure } : {}),
+  };
+}
+
 /** 보기에 그릴 글 — 지면(`englishOptionLayout`)과 같은 규칙: 자기 번호는 걷고, 번호뿐이면 빈 글 */
 const optionTexts = (question: EnglishReadingQuestion) =>
   englishOptionLayout(question).lines.map((line) => line.text);
@@ -172,13 +193,16 @@ export function projectReadingStudentView(input: {
     );
     stepCount = Math.max(steps.length, 1);
     const at = Math.min(current.state.step, stepCount - 1);
+    const end = readingWaveEnd(steps, at);
+    // 은행 지문은 한 세트로 모은다 — 지문마다 제목을 달 것이 없다
+    const bankId = snapshot.sets.find(isBankReadingSet)?.id;
     const questionOf = new Map(
       snapshot.sets.flatMap((set) =>
         set.questions.map((question) => [question.id, question] as const),
       ),
     );
     steps.forEach((step, index) => {
-      if (!released && index > at) return;
+      if (!released && index > end) return;
       const source = snapshot.sets.find((set) => set.id === step.setId)!;
       const questions = step.questionIds.map(
         (id): EnglishReadingStudentQuestion => {
@@ -204,25 +228,39 @@ export function projectReadingStudentView(input: {
           };
         },
       );
-      let set = sets.find((entry) => entry.id === source.id);
+      const setId = step.bank ? bankId! : source.id;
+      let set = sets.find((entry) => entry.id === setId);
       if (!set) {
-        set = { id: source.id, title: source.title, bundles: [] };
+        set = {
+          id: setId,
+          title: step.bank ? READING_BANK_STUDENT_TITLE : source.title,
+          bundles: [],
+        };
         sets.push(set);
       }
       set.bundles.push({
         step: index,
         kind: step.kind,
-        state: !submitted && index === at ? "open" : "locked",
-        passage: step.passage && !rules.answerOnly ? source.passage : null,
+        state: !submitted && index >= at && index <= end ? "open" : "locked",
+        ...(step.bank
+          ? bankPassageView(source)
+          : {
+              passage:
+                step.passage && !rules.answerOnly ? source.passage : null,
+            }),
         questions,
       });
     });
   }
 
+  const banks = snapshot.sets.filter(isBankReadingSet).length;
   return englishReadingStudentViewSchema.parse({
     serverNow: input.now.toISOString(),
     title: input.title,
     dueDate: input.dueDate,
+    ...(banks
+      ? { bank: banks === snapshot.sets.length ? "all" : "mixed" }
+      : {}),
     rules: {
       passMark: rules.passMark,
       maxAttempts: rules.maxAttempts,

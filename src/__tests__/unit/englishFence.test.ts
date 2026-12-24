@@ -124,6 +124,7 @@ const NEVER_FORBIDDEN = [
   // 리드 · 사람만 돌리고, 두 폴더끼리 말고는 어디서도 import 되지 않는다.
   "scripts/english-passage-engine/",
   "scripts/english-item-engine/",
+  "scripts/english-reading-bank/",
   // 오늘 영어 «문제 추출» 실물 점검(2026-12-07) — 영어 쪽 도구 폴더. 라우트와 같은 서버 함수를 부르고 어디서도 import 되지 않는다
   // (리드 · 사람만 실행 — 실제 모델을 부른다).
   "scripts/qa/english-extract/",
@@ -172,6 +173,7 @@ const TABLE_ALLOWED = [
   "prisma/migrations/20261224033000_english_reading_task/",
   "prisma/migrations/20261224033100_english_reading_suggestion/",
   "prisma/migrations/20261224033200_english_reading_weekly/",
+  "prisma/migrations/20261225120000_english_reading_bank/",
   "scripts/qa/apply-english-reading-migrations.ts",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",

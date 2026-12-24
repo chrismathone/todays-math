@@ -54,10 +54,17 @@ export const englishReadingStudentBundleSchema = z.strictObject({
   step: z.number().int().min(0),
   /** 변형 · 독해 · 답안(답만 넣는 과제) */
   kind: z.enum(["변형", "독해", "답안"]),
-  /** open: 지금 푸는 묶음 · locked: 지나온 묶음(고칠 수 없다) */
+  /** open: 지금 푸는 묶음 · locked: 지나온 묶음(고칠 수 없다). 은행 지문은 여럿이 같이 open 이고 그 사이를 오간다 */
   state: z.enum(["open", "locked"]),
   /** 원 지문 — 독해 묶음에 닿았을 때만 */
   passage: z.string().nullable(),
+  /** 은행 지문의 밑줄 — `passage` 를 조각으로 가른 것. 세트의 지문에는 없다 */
+  marked: z
+    .array(z.strictObject({ text: z.string(), underline: z.boolean() }))
+    .min(1)
+    .optional(),
+  /** 은행 지문의 도표 그림(SVG) */
+  figure: z.string().min(1).max(200_000).optional(),
   questions: z.array(englishReadingStudentQuestionSchema).min(1),
 });
 
@@ -91,6 +98,11 @@ export const englishReadingStudentViewSchema = z.strictObject({
     answerOnly: z.boolean(),
     timeLimitMinutes: z.number().int().nullable(),
   }),
+  /**
+   * 은행 지문이 든 과제 — `all` 은행 지문뿐(처음부터 끝까지 오간다) · `mixed` 세트의 묶음 뒤에 은행 지문. 세트뿐이면 칸이 없다 —
+   * 이 칸을 모르는 열린 화면이 세트 과제를 그대로 읽는다
+   */
+  bank: z.enum(["all", "mixed"]).optional(),
   /** 가장 최근 차수 — 시작 전이면 null */
   attempt: z
     .strictObject({
@@ -167,9 +179,11 @@ export type EnglishReadingStudentTask = z.infer<
 // 학생이 보내는 것
 // ─────────────────────────────────────────────
 
+/** 한 번에 보내는 답의 수 — 세트의 묶음은 30문항까지, 이어진 은행 지문은 과제에 담은 은행 문항 전부(100)까지다 */
+const ANSWERS_MAX = 100;
 const answersSchema = z
   .record(questionId, z.string().max(3_000))
-  .refine((answers) => Object.keys(answers).length <= 30, {
+  .refine((answers) => Object.keys(answers).length <= ANSWERS_MAX, {
     message: "한 번에 보낼 수 있는 답의 수를 넘었습니다.",
   });
 

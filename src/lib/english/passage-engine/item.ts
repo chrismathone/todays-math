@@ -8,7 +8,8 @@
  */
 import { z } from "zod";
 import { englishTokens } from "../text/words";
-import { seeded, shuffled, type QuestionSlot, type UnitSlot } from "./plan";
+import type { QuestionSlot, UnitSlot } from "./plan";
+import { seeded, shuffled } from "./random";
 import { typeSpec, type PassageType } from "./types";
 
 export const DISTRACTOR_KINDS = {
@@ -132,6 +133,9 @@ export function mergeDraft(
 
 /* ───────────── 표시 ───────────── */
 
+/** 지면을 그리는 데 드는 배정의 칸 — 은행에 저장한 지문은 이것만 있으면 된다 */
+export type ShownSlot = Pick<UnitSlot, "id" | "grouping" | "questions">;
+
 export interface Mark {
   q: number;
   key: string;
@@ -213,7 +217,7 @@ const sentenceOdd: readonly PassageType[] = [
 ];
 
 /** 글을 나눈 문항이 있으면, 화면에 놓이는 토막의 차례(원문 토막 번호). 첫 토막은 늘 앞. */
-export function partOrder(slot: UnitSlot): number[] | null {
+export function partOrder(slot: ShownSlot): number[] | null {
   const order = slot.questions.find(({ type }) => type === "order");
   if (!order) return null;
   const labels = orderLabels(order.answer, slot.grouping !== "single");
@@ -227,7 +231,7 @@ export function partOrder(slot: UnitSlot): number[] | null {
 }
 
 /** 표시 다섯이 화면에 놓이는 차례 — 토막이 섞이면 표시의 차례도 바뀐다. */
-function shownMarks(slot: UnitSlot, draft: UnitDraft, q: number): Mark[] {
+function shownMarks(slot: ShownSlot, draft: UnitDraft, q: number): Mark[] {
   const parts = partOrder(slot);
   if (!parts) return marksOf(draft, q);
   const split: Mark[][] = [[]];
@@ -263,13 +267,13 @@ export function oddMark(
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
 const LETTERS = ["(a)", "(b)", "(c)", "(d)", "(e)"];
 /** 표시 다섯의 이름 — 여러 문항이 한 글을 볼 때 어휘 · 지칭은 (a) ~ (e) 로 적어 어법의 ① ~ ⑤ 와 가른다. */
-const markNames = (slot: UnitSlot, type: PassageType) =>
+const markNames = (slot: ShownSlot, type: PassageType) =>
   slot.grouping !== "single" && (type === "reference" || type === "vocabulary")
     ? LETTERS
     : CIRCLED;
 /** 쓰는 이가 붙인 표시 번호 → 지면의 이름 */
 export function markName(
-  slot: UnitSlot,
+  slot: ShownSlot,
   draft: UnitDraft,
   q: number,
   n: number,
@@ -282,7 +286,7 @@ export function markName(
 }
 
 /** 화면에 보이는 정답 번호. 서술형은 0 */
-export function answerOf(slot: UnitSlot, draft: UnitDraft, q: number): number {
+export function answerOf(slot: ShownSlot, draft: UnitDraft, q: number): number {
   const question = slot.questions.find((one) => one.q === q)!;
   if (typeSpec(question.type).shape !== "mark") return question.answer;
   const marks = shownMarks(slot, draft, q);
@@ -312,6 +316,8 @@ export interface ShownQuestion {
   choices: string[];
   /** 글 속 표시가 보기인 문항 — 그 이름 다섯 */
   marks: string[];
+  /** 답을 쓰는 자리의 이름 — «(B)» «(D)». 이름 없이 하나뿐이면 빈 배열 */
+  labels: string[];
   answer: number;
   answerText: string;
 }
@@ -337,7 +343,7 @@ export function scrambled(id: string, phrase: string): string[] {
 }
 
 export function choicesOf(
-  slot: UnitSlot,
+  slot: ShownSlot,
   draft: UnitDraft,
   q: number,
 ): string[] {
@@ -362,11 +368,13 @@ export function choicesOf(
 
 /** 고른 문항만 드러낸 지면. `picked` 가 없으면 모두. */
 export function showUnit(
-  slot: UnitSlot,
+  whole: ShownSlot,
   draft: UnitDraft,
-  picked: readonly number[] = slot.questions.map(({ q }) => q),
+  picked: readonly number[] = whole.questions.map(({ q }) => q),
 ): ShownUnit {
-  const chosen = slot.questions.filter(({ q }) => picked.includes(q));
+  const chosen = whole.questions.filter(({ q }) => picked.includes(q));
+  // 표시의 차례는 고른 문항만으로 정한다 — 고르지 않은 순서 문항이 글을 나눈 것처럼 번호가 섞이지 않게
+  const slot = { ...whole, questions: chosen };
   const typeOf = new Map(chosen.map(({ q, type }) => [q, type]));
   const single = slot.grouping === "single";
   // 빈칸 · 밑줄 우리말의 이름은 고른 문항 안에서 다시 매긴다 — 이름이 비면 «빠진 문항»이 보인다.
@@ -472,6 +480,7 @@ export function showUnit(
         box,
         choices,
         marks: names,
+        labels,
         answer,
         answerText: written.open
           ? written.open.answers.join(" / ")

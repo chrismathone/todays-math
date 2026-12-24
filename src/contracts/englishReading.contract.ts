@@ -13,13 +13,25 @@
  *
  * 🔴 저장되는 JSON 이다. 칸을 더하거나 값을 넓히면 옛 배포판이 그 행을 못 읽는다 — 판 번호(`version`)를 올리고
  *    되돌림의 하한을 적는다.
+ * 🔴 판이 둘이다(2026-12-25). 세트만 담은 과제는 판 1 그대로라 옛 배포판도 읽는다. 은행 지문을 담은 과제만 판 2다 — 그런 과제를 낸
+ *    뒤에는 판 2를 읽는 배포판보다 앞으로 되돌리지 않는다.
  */
 import { z } from "zod";
 
 import { isoDateSchema, uuidSchema } from "./common.contract";
 import { englishQuestionTypeSchema } from "./english.contract";
+import {
+  ENGLISH_PICKED_ITEMS_MAX,
+  englishItemRefSchema,
+} from "./englishItem.contract";
+import {
+  ENGLISH_READING_UNITS_MAX,
+  englishReadingTypeSchema,
+} from "./englishReadingBank.contract";
 
 export const ENGLISH_READING_SNAPSHOT_VERSION = 1;
+/** 은행 지문을 담은 과제의 판 */
+export const ENGLISH_READING_BANK_SNAPSHOT_VERSION = 2;
 /** 한 과제에 담는 세트 수의 상한 */
 export const ENGLISH_READING_SETS_MAX = 10;
 /** 학생이 쓰는 답 한 칸의 상한(글자) */
@@ -66,7 +78,7 @@ export const englishReadingQuestionSchema = z
     id: englishReadingQuestionIdSchema,
     /** 세트 안 번호(1부터) — 종이의 문항 번호와 같다 */
     number: z.number().int().min(1).max(30),
-    type: englishQuestionTypeSchema,
+    type: englishReadingTypeSchema,
     prompt: z.string().min(1).max(12_000),
     options: z.array(z.string().min(1).max(1_500)).max(5),
     grading: englishReadingGradingSchema,
@@ -111,13 +123,30 @@ export type EnglishReadingBundle = z.infer<typeof englishReadingBundleSchema>;
 export const englishReadingSetSchema = z
   .strictObject({
     id: setIdSchema,
-    /** 어느 세트의 어느 판에서 떴나 — 기록일 뿐이다. 과제는 이 세트를 다시 읽지 않는다 */
-    source: z.strictObject({
-      setId: uuidSchema,
-      revision: z.number().int().min(1),
-    }),
+    /** 어느 세트(은행이면 지문)의 어느 판에서 떴나 — 기록일 뿐이다. 과제는 원본을 다시 읽지 않는다 */
+    source: z.union([
+      z.strictObject({
+        setId: uuidSchema,
+        revision: z.number().int().min(1),
+      }),
+      z.strictObject({
+        unitId: uuidSchema,
+        version: z.number().int().min(1),
+        /** 담은 문항의 이름(`q3`) — 얼린 문항과 같은 차례. 어느 은행 문항을 과제로 냈는지 셀 때 쓴다 */
+        items: z
+          .array(z.string().regex(/^q[1-8]$/))
+          .min(1)
+          .max(8),
+      }),
+    ]),
     title: z.string().min(1).max(160),
+    /**
+     * 지문. 은행 지문은 담은 문항의 표시(밑줄 `<u>` · 번호 · 빈칸 · 나눈 토막의 이름)가 든 글이라 묶음이 하나이고 문항마다 늘
+     * 이 글을 같이 보인다
+     */
     passage: z.string().min(1).max(24_000),
+    /** 은행 지문의 도표 그림(SVG) */
+    figure: z.string().min(1).max(200_000).optional(),
     questions: z.array(englishReadingQuestionSchema).min(1).max(30),
     bundles: z.array(englishReadingBundleSchema).min(1).max(30),
   })
@@ -143,15 +172,61 @@ export const englishReadingSetSchema = z
         path: ["bundles"],
         message: "묶음이 문항을 빠짐없이 한 번씩 담지 않습니다.",
       });
+    if (
+      isBankReadingSet(set)
+        ? set.bundles.length !== 1 || !set.bundles[0]!.passage
+        : set.figure !== undefined
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["bundles"],
+        message: "은행 지문은 문항을 한 묶음으로 지문과 같이 냅니다.",
+      });
   });
 export type EnglishReadingSet = z.infer<typeof englishReadingSetSchema>;
+/** 은행에서 온 지문인가 — 세트의 묶음 규칙(`bundle.ts`)을 타지 않고, 지문이 표시가 든 글이다 */
+export const isBankReadingSet = (set: {
+  source: { setId: string } | { unitId: string };
+}): boolean => "unitId" in set.source;
 
 export const englishReadingSnapshotSchema = z
   .strictObject({
-    version: z.literal(ENGLISH_READING_SNAPSHOT_VERSION),
-    sets: z.array(englishReadingSetSchema).min(1).max(ENGLISH_READING_SETS_MAX),
+    version: z.union([
+      z.literal(ENGLISH_READING_SNAPSHOT_VERSION),
+      z.literal(ENGLISH_READING_BANK_SNAPSHOT_VERSION),
+    ]),
+    sets: z
+      .array(englishReadingSetSchema)
+      .min(1)
+      .max(ENGLISH_READING_SETS_MAX + ENGLISH_READING_UNITS_MAX),
   })
   .superRefine((snapshot, ctx) => {
+    const banks = snapshot.sets.filter(isBankReadingSet).length;
+    // 판 1 은 옛 배포판이 읽는 꼴 그대로여야 한다 — 은행 지문도 은행의 유형도 들지 않는다
+    if (
+      snapshot.version === ENGLISH_READING_SNAPSHOT_VERSION
+        ? banks > 0 ||
+          snapshot.sets.some((set) =>
+            set.questions.some(
+              ({ type }) => !englishQuestionTypeSchema.safeParse(type).success,
+            ),
+          )
+        : banks === 0
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["version"],
+        message: "판 번호가 담은 지문과 어긋납니다.",
+      });
+    if (
+      banks > ENGLISH_READING_UNITS_MAX ||
+      snapshot.sets.length - banks > ENGLISH_READING_SETS_MAX
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["sets"],
+        message: "한 과제에 담을 수 있는 수를 넘었습니다.",
+      });
     snapshot.sets.forEach((set, index) => {
       if (set.id !== `s${index + 1}`)
         ctx.addIssue({
@@ -322,7 +397,12 @@ export const englishReadingTaskCreateSchema = z
     requestId: uuidSchema,
     title: z.string().trim().min(1).max(160),
     /** 담을 세트 — 차례가 푸는 차례다 */
-    setIds: z.array(uuidSchema).min(1).max(ENGLISH_READING_SETS_MAX),
+    setIds: z.array(uuidSchema).max(ENGLISH_READING_SETS_MAX).default([]),
+    /** 담을 은행 문항 — 세트 뒤에 고른 차례로 낸다. 같은 지문의 문항은 한 지문으로 모인다 */
+    items: z
+      .array(englishItemRefSchema)
+      .max(ENGLISH_PICKED_ITEMS_MAX)
+      .default([]),
     classIds: z.array(uuidSchema).max(ENGLISH_READING_CLASSES_MAX).default([]),
     studentIds: z
       .array(uuidSchema)
@@ -333,6 +413,43 @@ export const englishReadingTaskCreateSchema = z
     rules: englishReadingRulesSchema.default(ENGLISH_READING_DEFAULT_RULES),
   })
   .superRefine((input, ctx) => {
+    if (!input.setIds.length && !input.items.length)
+      ctx.addIssue({
+        code: "custom",
+        path: ["setIds"],
+        message: "낼 문제 세트나 은행 문항을 고르세요.",
+      });
+    if (input.items.some(({ store }) => store !== "reading_unit"))
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: "지문 과제에는 지문 은행의 문항만 담을 수 있습니다.",
+      });
+    if (
+      new Set(input.items.map(({ setId, itemId }) => `${setId}/${itemId}`))
+        .size !== input.items.length
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: "같은 문항이 두 번 들어 있습니다.",
+      });
+    if (
+      new Set(input.items.map(({ setId }) => setId)).size >
+      ENGLISH_READING_UNITS_MAX
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: `은행 지문은 한 과제에 ${ENGLISH_READING_UNITS_MAX}개까지 담습니다.`,
+      });
+    if (input.items.length && input.rules.answerOnly)
+      ctx.addIssue({
+        code: "custom",
+        path: ["rules", "answerOnly"],
+        message:
+          "은행 문항은 아직 종이로 뽑을 수 없어 «답만 넣기»로 낼 수 없습니다.",
+      });
     if (new Set(input.setIds).size !== input.setIds.length)
       ctx.addIssue({
         code: "custom",

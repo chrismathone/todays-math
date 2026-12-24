@@ -126,6 +126,7 @@ async function world(options: { weeklyTable?: boolean } = {}) {
   const access = (id = TEACHER): ReadingTeacherAccess => ({
     viewer: { id, branchId: BRANCH },
     sets: async (ids) => ids.flatMap((setId) => sets.get(setId) ?? []),
+    units: async () => [],
     setOptions: async () => [],
     classStudentIds: async () => null,
     students: async (ids) =>

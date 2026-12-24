@@ -1,5 +1,5 @@
 /**
- * 문항 표의 원본 넷을 읽어 표에 맞춘다 — 저장한 뒤(`capture.ts`)와 채우기 도구(`scripts/english-items/backfill.ts`)가 같은 길을 쓴다.
+ * 문항 표의 원본 다섯을 읽어 표에 맞춘다 — 저장한 뒤(`capture.ts`)와 채우기 도구(`scripts/english-items/backfill.ts`)가 같은 길을 쓴다.
  *
  * 저장하는 쪽은 «이 자료가 바뀌었다»만 알리고, 값은 여기서 원본 표를 다시 읽어 짓는다. 그래서 알림이 겹치거나 늦어도 표에는 그때의
  * 원본이 남는다. 읽을 수 없는 원본은 던지지 않고 까닭을 돌려준다 — 이미 있던 줄은 거둔다.
@@ -22,6 +22,8 @@ import type {
   PracticeDatabase,
   PracticeSql,
 } from "../listening/practice/store";
+import { readingUnitItemDrafts } from "../reading-bank/itemDrafts";
+import { readCurrentReadingUnit } from "../reading-bank/store";
 import {
   listeningItemDrafts,
   practiceItemDrafts,
@@ -147,11 +149,24 @@ async function readQuestionSet(
     : { state: "skipped", reason: UNREADABLE };
 }
 
+/** 은행 지문 — 거둔 지문은 없는 원본이다 */
+async function readBankUnit(
+  db: PracticeSql,
+  unitId: string,
+): Promise<EnglishItemSource> {
+  const found = await readCurrentReadingUnit(db, unitId);
+  if (!found) return { state: "gone" };
+  return found.unit
+    ? { state: "ready", set: readingUnitItemDrafts(found) }
+    : { state: "skipped", reason: UNREADABLE };
+}
+
 const READ = {
   practice_set: (db, setId) => readSharedSet(db, setId, "practice"),
   bank_set: (db, setId) => readSharedSet(db, setId, "bank"),
   listening_set: readListeningSet,
   question_set: readQuestionSet,
+  reading_unit: readBankUnit,
 } satisfies Record<
   EnglishItemStore,
   (db: PracticeSql, setId: string) => Promise<EnglishItemSource>
@@ -206,6 +221,7 @@ export async function listEnglishItemSets(
     bank_set: `SELECT id, 0 AS at FROM english_listening_bank_set WHERE retired_at IS NULL`,
     listening_set: `SELECT id, 0 AS at FROM english_listening_set WHERE deleted_at IS NULL`,
     question_set: `SELECT id, 0 AS at FROM english_question_set`,
+    reading_unit: `SELECT id, 0 AS at FROM english_reading_bank_unit WHERE retired_at IS NULL`,
   };
   const rows = await db.query<{ id: string }>(
     `SELECT id::text AS id FROM (

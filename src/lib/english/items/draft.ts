@@ -61,6 +61,8 @@ export interface EnglishItemDraft {
   number: number;
   type: ItemType;
   difficulty: EnglishItemRow["difficulty"];
+  /** 만들 때 정한 소재 — 없으면 분류가 채운다 */
+  theme?: EnglishItemRow["theme"];
   origin: EnglishItemOrigin;
   prompt: string;
   assignable: boolean;
@@ -82,7 +84,7 @@ export interface EnglishItemSetDraft {
   store: EnglishItemRef["store"];
   setId: string;
   version: number;
-  /** 연습 세트 · 은행 묶음은 서비스 전체의 것이라 null */
+  /** 연습 세트 · 은행 묶음 · 은행 지문은 서비스 전체의 것이라 null */
   ownerId: string | null;
   branchId: string | null;
   /** 실제 기출이 들어 있다 — `ENGLISH_LISTENING_NATIONAL_IMPORT` 가 켜졌을 때만 보인다 */
@@ -111,7 +113,10 @@ const mean = (values: number[]) =>
     ? round(values.reduce((sum, value) => sum + value, 0) / values.length)
     : null;
 
-/** 유형이 곧 평가 요소다(수능 이원분류표의 행동영역 — `exam-analysis/english/prompt-builder.ts` 의 가름과 같게) */
+/**
+ * 유형이 곧 평가 요소다(수능 이원분류표의 행동영역 — `exam-analysis/english/prompt-builder.ts` 의 가름과 같게).
+ * 은행에만 있는 유형은 지문 엔진의 유형표(`passage-engine/types.ts`)와 같다 — 시험이 지킨다.
+ */
 const ABILITY: Partial<Record<ItemType, Ability>> = {
   gist: "main_idea",
   purpose: "main_idea",
@@ -139,15 +144,29 @@ const ABILITY: Partial<Record<ItemType, Ability>> = {
   서술형: "production",
   "문장 전환": "production",
   "단어 배열": "production",
+  목적: "main_idea",
+  요지: "main_idea",
+  제목: "main_idea",
+  요약문: "main_idea",
+  도표: "detail",
+  "지칭 추론": "detail",
+  심경: "inference",
+  "함축 의미": "inference",
+  "무관한 문장": "inference",
+  "글의 순서": "inference",
+  "어형 바꾸기": "form",
+  "대화·상황 표현": "production",
+  "조건 영작": "production",
+  "요약문 완성": "production",
 };
 export const abilityOf = (type: ItemType): Ability => ABILITY[type] ?? null;
 
-const NEGATIVE_STEM =
+export const NEGATIVE_STEM =
   /(?:않는|않은|아닌|없는|틀린|어색한|잘못된)\s*(?:것|문장|부분|낱말|단어|표현|내용)/;
 
 type ChoiceKind = EnglishItemMetadata["answer"]["choiceKind"];
 /** 보기 글의 갈래 — 한글이 있으면 한국어, 숫자 · 금액 · 시각뿐이면 수, 번호나 기호뿐이면 표지, 그 밖의 영어 */
-function choiceKindOf(choices: readonly string[]): ChoiceKind {
+export function choiceKindOf(choices: readonly string[]): ChoiceKind {
   if (!choices.length) return null;
   const all = (test: (choice: string) => boolean) => choices.every(test);
   const mark = /^[\s(（[]*(?:[①-⑤ⓐ-ⓔ㉠-㉤]|[A-Ea-e1-5])[\s)）\].]*$/;
@@ -161,7 +180,7 @@ function choiceKindOf(choices: readonly string[]): ChoiceKind {
 }
 
 /** 정답 · 오답 보기의 낱말이 글에 그대로 나오는 몫 — 글을 가리키는 보기(어법 · 어휘 · 자리 표지)에는 쓰지 않는다 */
-function overlaps(
+export function overlaps(
   choices: readonly string[],
   answer: number | null,
   texts: readonly string[],

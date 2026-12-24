@@ -37,10 +37,18 @@ import {
   type EnglishReadingSuggestionSwitch,
 } from "@/contracts/englishReadingSuggestion.contract";
 import type { EnglishReadingAnalysis } from "@/contracts/englishReadingAnalysis.contract";
+import type { EnglishItemRef } from "@/contracts/englishItem.contract";
+import { bankItemNumber } from "@/contracts/englishReadingBank.contract";
 import { kstDateOf } from "@/lib/kstDate";
 
 import { readingQuestionNumbers } from "./attempt";
-import { freezeReadingTask, type ReadingSourceSet } from "./freeze";
+import type { StoredReadingUnit } from "../reading-bank/store";
+import {
+  freezeReadingTask,
+  type ReadingFreezeIssue,
+  type ReadingSourceSet,
+  type ReadingSourceUnit,
+} from "./freeze";
 import { judgeReadingAttempts } from "./grade";
 import {
   readingFlowPresence,
@@ -102,6 +110,8 @@ export interface ReadingTeacherAccess {
   viewer: ReadingViewer;
   /** 이 교사가 쓸 수 있는 세트 — 범위 밖이거나 없는 것은 빠진다 */
   sets(ids: readonly string[]): Promise<ReadingSourceSet[]>;
+  /** 은행 지문의 지금 판 — 거둔 것 · 없는 것 · 읽히지 않는 것은 빠진다. 은행은 지점을 가리지 않고 모든 교사가 쓴다 */
+  units(ids: readonly string[]): Promise<StoredReadingUnit[]>;
   /** 같은 범위의 세트 전부 — 과제 내기 창의 고르기 목록. 문항 · 정답 · 지문은 없다 */
   setOptions(): Promise<ReadingSetOption[]>;
   /**
@@ -249,12 +259,14 @@ function canonical(value: unknown): string {
 }
 
 /**
- * 과제 만들기 요청의 내용 지문 — 멱등 열쇠와 같이 둔다. 반 · 학생은 차례 · 겹침 없이, 세트는 차례대로(푸는 차례다),
- * 규칙은 서버가 기본값을 채운 뒤의 값이다. 열쇠 자체는 넣지 않는다.
+ * 과제 만들기 요청의 내용 지문 — 멱등 열쇠와 같이 둔다. 반 · 학생은 차례 · 겹침 없이, 세트와 은행 문항은 차례대로(푸는 차례다),
+ * 규칙은 서버가 기본값을 채운 뒤의 값이다. 열쇠 자체는 넣지 않는다. 은행 문항이 없으면 그 칸을 빼고 센다 — 은행 문항이 생기기 전의
+ * 배포판이 센 값과 같다.
  */
 export function readingRequestDigest(input: {
   title: string;
   setIds: readonly string[];
+  items: readonly EnglishItemRef[];
   classIds: readonly string[];
   studentIds: readonly string[];
   startDate: string;
@@ -268,6 +280,14 @@ export function readingRequestDigest(input: {
       canonical({
         title: input.title,
         setIds: input.setIds.map((id) => id.toLowerCase()),
+        ...(input.items.length
+          ? {
+              items: input.items.map(
+                ({ setId, version, itemId }) =>
+                  `${setId.toLowerCase()}/${version}/${itemId}`,
+              ),
+            }
+          : {}),
         classIds: ids(input.classIds),
         studentIds: ids(input.studentIds),
         startDate: input.startDate,
@@ -276,6 +296,55 @@ export function readingRequestDigest(input: {
       }),
     )
     .digest("hex");
+}
+
+/**
+ * 고른 은행 문항을 지문마다 모은다 — 지문은 처음 고른 차례다. 고른 뒤에 새 판이 실렸거나 거둔 지문이면 409: 그 판의 문항이 교사가 본
+ * 문항과 다를 수 있다. `offset` 은 앞에 선 세트의 수다(자리를 알릴 때 세트 뒤로 잇는다).
+ */
+async function pickedUnits(
+  access: ReadingTeacherAccess,
+  items: readonly EnglishItemRef[],
+  offset: number,
+): Promise<ReadingSourceUnit[]> {
+  const byUnit = new Map<string, EnglishItemRef[]>();
+  for (const item of items)
+    byUnit.set(item.setId, [...(byUnit.get(item.setId) ?? []), item]);
+  if (!byUnit.size) return [];
+  const found = new Map(
+    (await access.units([...byUnit.keys()])).map((unit) => [unit.id, unit]),
+  );
+  const issues: ReadingFreezeIssue[] = [];
+  const units = [...byUnit].flatMap(([id, refs], index) => {
+    const now = found.get(id);
+    if (!now || refs.some(({ version }) => version !== now.version)) {
+      issues.push({
+        set: offset + index,
+        question: null,
+        message: now
+          ? "고른 뒤에 지문이 고쳐졌습니다."
+          : "더는 쓰지 않는 지문입니다.",
+      });
+      return [];
+    }
+    return [
+      {
+        id,
+        version: now.version,
+        unit: now.unit,
+        // 문항의 이름이 아니면 0 — 얼릴 때 «이 지문에 없는 문항»이 된다
+        picked: refs.map(({ itemId }) => bankItemNumber(itemId) ?? 0),
+      },
+    ];
+  });
+  if (issues.length)
+    throw new ReadingError(
+      409,
+      "ITEM_CHANGED",
+      "고른 뒤에 바뀐 지문이 있습니다. 문항을 다시 골라 주세요.",
+      { issues },
+    );
+  return units;
 }
 
 /**
@@ -513,7 +582,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
 
     /**
      * 과제를 낸다. 같은 열쇠 · 같은 내용의 두 번째 요청은 처음 과제를 돌려준다(`created: false`).
-     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기.
+     * 차례: 요청 꼴 → 세트(교사의 범위) · 은행 문항(지금 판) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기.
      * 넣는 트랜잭션의 차례: 과제 → 반 · 학생 잠금(지점 대조) → 지금 권한 · 명단 → 대상.
      */
     async createTask(
@@ -541,6 +610,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
           "SET_NOT_FOUND",
           "담은 세트를 찾을 수 없습니다.",
         );
+      const units = await pickedUnits(access, input.items, sets.length);
 
       const targets = await resolveTargets(access, input);
       const classIds = [...new Set(input.classIds)];
@@ -556,7 +626,11 @@ export function createReadingService(deps: ReadingServiceDeps) {
         );
       const [branchId = null] = branches;
 
-      const frozen = freezeReadingTask(sets as ReadingSourceSet[], input.rules);
+      const frozen = freezeReadingTask(
+        sets as ReadingSourceSet[],
+        input.rules,
+        units,
+      );
       if (!frozen.ok)
         throw new ReadingError(400, "SET_INVALID", frozen.message, {
           issues: frozen.issues,
@@ -627,6 +701,21 @@ export function createReadingService(deps: ReadingServiceDeps) {
         access,
         await readDetail(db, await ownTask(db, access, taskId)),
       );
+    },
+
+    /** 은행 지문 한 벌 — 고르기 창의 미리보기. 고른 문항만 드러낸 꼴은 화면이 같은 함수(`bankUnitView`)로 만든다 */
+    async bankUnit(
+      access: ReadingTeacherAccess,
+      id: string,
+    ): Promise<StoredReadingUnit> {
+      const [unit] = await access.units([id]);
+      if (!unit)
+        throw new ReadingError(
+          404,
+          "NOT_FOUND",
+          "은행 지문을 찾을 수 없습니다.",
+        );
+      return unit;
     },
 
     /** 과제를 걸 수 있는 반과 그 학생 — 과제 내기 창의 고르기 목록 */

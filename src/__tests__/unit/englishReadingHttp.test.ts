@@ -81,6 +81,7 @@ async function world(enabled = true, branch: string | null = BRANCH) {
       viewer: { id: userId, branchId: branch },
       sets: async (ids) =>
         ids.includes(readingSourceSet(1).id) ? [readingSourceSet(1)] : [],
+      units: async () => [],
       setOptions: async () => [SET_OPTION],
       classStudentIds: async (classId) => (classId === CLASS ? [KIM] : null),
       students: async (ids) => ids.map((id) => ({ id, name: "학생" })),

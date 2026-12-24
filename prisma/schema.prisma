@@ -4614,6 +4614,38 @@ model EnglishReadingReviewAnswer {
   @@map("english_reading_review_answer")
 }
 
+// ── 지문 문항 은행(2026-12-25) — 거울 모델이다. 코드는 원시 SQL 로만 읽고 쓴다(`src/lib/english/reading-bank/store.ts`).
+//    정본은 prisma/migrations/20261225120000_english_reading_bank. SQL 에만 있는 것: CHECK · 지금 판을 가리키는 미룬 외래 키 ·
+//    실은 사람으로 가는 외래 키(ON DELETE RESTRICT).
+
+model EnglishReadingBankUnit {
+  id             String                          @id @db.Uuid
+  name           String                          @unique(map: "english_reading_bank_unit_name_key") @db.VarChar(80)
+  grade          String                          @db.VarChar(4)
+  passageKey     String                          @map("passage_key") @db.Char(64)
+  currentVersion Int                             @map("current_version")
+  retiredAt      DateTime?                       @map("retired_at") @db.Timestamptz
+  createdAt      DateTime                        @map("created_at") @db.Timestamptz
+  updatedAt      DateTime                        @map("updated_at") @db.Timestamptz
+  versions       EnglishReadingBankUnitVersion[]
+
+  @@index([passageKey], map: "english_reading_bank_unit_passage_idx")
+  @@map("english_reading_bank_unit")
+}
+
+model EnglishReadingBankUnitVersion {
+  unitId        String                 @map("unit_id") @db.Uuid
+  version       Int
+  document      Json                   @db.JsonB
+  contentSha256 String                 @map("content_sha256") @db.Char(64)
+  importedAt    DateTime               @map("imported_at") @db.Timestamptz
+  importedBy    String                 @map("imported_by") @db.Uuid
+  unit          EnglishReadingBankUnit @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([unitId, version])
+  @@map("english_reading_bank_unit_version")
+}
+
 /// 강의의 게시 영상·길이 스냅샷.
 model LectureVideoRevision {
   id              String    @id @default(uuid()) @db.Uuid

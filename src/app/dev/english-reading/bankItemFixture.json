@@ -1,0 +1,2720 @@
+[
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "주제",
+   "difficulty": "mid",
+   "theme": "history",
+   "prompt": "윗글의 주제로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "main_idea",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "english",
+     "position": 4,
+     "negativeStem": false
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 6,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "역사 · 문화 · 인류",
+     "area": "reading",
+     "subtype": "main_idea",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 주제·요지",
+     "level": 3,
+     "skills": [
+      "글의 주제 파악하기",
+      "대조 구조 읽기",
+      "세부와 중심 내용 가르기"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.192,
+      "evidenceSentences": 3,
+      "answerOverlap": 0.2,
+      "distractorOverlap": 0.597
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q2",
+   "number": 2,
+   "type": "어법",
+   "difficulty": "low",
+   "theme": "history",
+   "prompt": "윗글의 밑줄 친 ① ~ ⑤ 중, 어법상 틀린 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "form",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 5,
+     "negativeStem": true
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 6,
+     "questionIndex": 2,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "역사 · 문화 · 인류",
+     "area": "grammar",
+     "subtype": "grammar_error",
+     "thinking": "apply",
+     "topic": "고1 영어 > 문법 > 형용사절 (관계대명사 심화)",
+     "level": 2,
+     "skills": [
+      "관계대명사와 관계부사 구별하기",
+      "완전한 절 판단하기"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.931,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q3",
+   "number": 3,
+   "type": "어휘",
+   "difficulty": "low",
+   "theme": "history",
+   "prompt": "윗글의 밑줄 친 (a) ~ (e) 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "form",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 5,
+     "negativeStem": true
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 6,
+     "questionIndex": 3,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "역사 · 문화 · 인류",
+     "area": "vocabulary",
+     "subtype": "contextual_word",
+     "thinking": "infer",
+     "topic": "고1 영어 > 어휘 > 교육과정 기본 어휘 (공통영어)",
+     "level": 2,
+     "skills": [
+      "문맥에 맞는 낱말 판단하기",
+      "앞뒤 논리 관계 파악하기"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.967,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q4",
+   "number": 4,
+   "type": "빈칸 추론",
+   "difficulty": "mid",
+   "theme": "history",
+   "prompt": "윗글의 빈칸에 들어갈 말로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "inference",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "english",
+     "position": 4,
+     "negativeStem": false
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 6,
+     "questionIndex": 4,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "역사 · 문화 · 인류",
+     "area": "reading",
+     "subtype": "blank",
+     "thinking": "infer",
+     "topic": "고1 영어 > 독해 > 빈칸 추론 (단어·구)",
+     "level": 3,
+     "skills": [
+      "빈칸 내용 추론하기",
+      "두 근거 묶기",
+      "대조 관계 활용하기"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.605,
+      "evidenceSentences": 2,
+      "answerOverlap": 1,
+      "distractorOverlap": 0.258
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": "phrase",
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q5",
+   "number": 5,
+   "type": "조건 영작",
+   "difficulty": "high",
+   "theme": "history",
+   "prompt": "윗글의 밑줄 친 우리말을 <조건>에 맞게 영작하시오.",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "production",
+    "standards": [],
+    "answer": {
+     "format": "sentence",
+     "choiceCount": null,
+     "choiceKind": null,
+     "position": null,
+     "negativeStem": false
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 6,
+     "questionIndex": 5,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "역사 · 문화 · 인류",
+     "area": "writing",
+     "subtype": "conditional_writing",
+     "thinking": "produce",
+     "topic": "고1 영어 > 문법 > 형용사절 (관계대명사 심화)",
+     "level": 4,
+     "skills": [
+      "주격 관계대명사절 쓰기",
+      "목적격 관계대명사절 쓰기",
+      "주어와 동사의 수 일치",
+      "no를 쓴 부정 표현"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.605,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": {
+      "conditions": 3,
+      "wordsGiven": true,
+      "answerWords": 15
+     }
+    }
+   }
+  },
+  {
+   "itemId": "q6",
+   "number": 6,
+   "type": "어형 바꾸기",
+   "difficulty": "mid",
+   "theme": "history",
+   "prompt": "윗글의 (A) · (B) · (C) 괄호 안에 주어진 낱말을 어법에 맞는 꼴로 고쳐 쓰시오.",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "form",
+    "standards": [],
+    "answer": {
+     "format": "short",
+     "choiceCount": null,
+     "choiceKind": null,
+     "position": null,
+     "negativeStem": false
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 6,
+     "questionIndex": 6,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "역사 · 문화 · 인류",
+     "area": "writing",
+     "subtype": "word_form",
+     "thinking": "apply",
+     "topic": "고1 영어 > 문법 > 형용사절 (관계대명사 심화)",
+     "level": 3,
+     "skills": [
+      "과거분사와 현재분사 구별하기",
+      "find의 목적격 보어",
+      "형용사 뒤 to부정사"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.178,
+      "evidenceSentences": 3,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": {
+      "conditions": 2,
+      "wordsGiven": false,
+      "answerWords": 4
+     }
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "요지",
+   "difficulty": "mid",
+   "theme": "humanities",
+   "prompt": "윗글의 요지로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "main_idea",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "korean",
+     "position": 5,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "worry",
+     "rehearsal",
+     "preparation",
+     "future"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "3fd025a984dd7c03646711d0b95a936b816afa7313d65407bfb5ce68d6427900",
+     "questionCount": 6,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 2,
+     "readingGrade": 9.3,
+     "words": 265,
+     "sentences": 14,
+     "averageSentenceWords": 18.9,
+     "longestSentenceWords": 29,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 138,
+      "uniqueWords": 109,
+      "beyondBasicShare": 0.007,
+      "hardWords": [
+       "rehearse"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "심리 · 행동 · 뇌",
+     "area": "reading",
+     "subtype": "main_idea",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 주제·요지",
+     "level": 3,
+     "skills": [
+      "두 글의 주장 비교하기",
+      "세부와 요지 가려내기",
+      "공통점과 쟁점 구별하기"
+     ],
+     "words": [
+      "thick",
+      "capable",
+      "step",
+      "due",
+      "sample"
+     ],
+     "phrases": [
+      "work on"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.466,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q2",
+   "number": 2,
+   "type": "함축 의미",
+   "difficulty": "low",
+   "theme": "humanities",
+   "prompt": "윗글의 밑줄 친 a door painted on a wall가 의미하는 바로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "inference",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "english",
+     "position": 4,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "worry",
+     "rehearsal",
+     "preparation",
+     "future"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "3fd025a984dd7c03646711d0b95a936b816afa7313d65407bfb5ce68d6427900",
+     "questionCount": 6,
+     "questionIndex": 2,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 2,
+     "readingGrade": 9.3,
+     "words": 265,
+     "sentences": 14,
+     "averageSentenceWords": 18.9,
+     "longestSentenceWords": 29,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 138,
+      "uniqueWords": 109,
+      "beyondBasicShare": 0.007,
+      "hardWords": [
+       "rehearse"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "심리 · 행동 · 뇌",
+     "area": "reading",
+     "subtype": "inference",
+     "thinking": "infer",
+     "topic": "고1 영어 > 독해 > 함축적 의미",
+     "level": 2,
+     "skills": [
+      "비유의 뜻 파악하기",
+      "앞뒤 문맥에서 근거 찾기"
+     ],
+     "words": [
+      "thick",
+      "capable",
+      "step",
+      "due",
+      "sample"
+     ],
+     "phrases": [
+      "work on"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.965,
+      "evidenceSentences": 2,
+      "answerOverlap": 0.6,
+      "distractorOverlap": 0.15
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q3",
+   "number": 3,
+   "type": "지칭 추론",
+   "difficulty": "high",
+   "theme": "humanities",
+   "prompt": "밑줄 친 (a) ~ (e) 중, 가리키는 대상이 나머지 넷과 다른 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "detail",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 2,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "worry",
+     "rehearsal",
+     "preparation",
+     "future"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "3fd025a984dd7c03646711d0b95a936b816afa7313d65407bfb5ce68d6427900",
+     "questionCount": 6,
+     "questionIndex": 3,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 2,
+     "readingGrade": 9.3,
+     "words": 265,
+     "sentences": 14,
+     "averageSentenceWords": 18.9,
+     "longestSentenceWords": 29,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 138,
+      "uniqueWords": 109,
+      "beyondBasicShare": 0.007,
+      "hardWords": [
+       "rehearse"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "심리 · 행동 · 뇌",
+     "area": "reading",
+     "subtype": "reference",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 세부 정보 파악",
+     "level": 4,
+     "skills": [
+      "대명사의 앞말 찾기",
+      "수동태의 주어 파악하기",
+      "글의 흐름 따라가기"
+     ],
+     "words": [
+      "thick",
+      "capable",
+      "step",
+      "due",
+      "sample"
+     ],
+     "phrases": [
+      "work on"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.767,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q4",
+   "number": 4,
+   "type": "문장 삽입",
+   "difficulty": "mid",
+   "theme": "humanities",
+   "prompt": "윗글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "inference",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 5,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "worry",
+     "rehearsal",
+     "preparation",
+     "future"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "3fd025a984dd7c03646711d0b95a936b816afa7313d65407bfb5ce68d6427900",
+     "questionCount": 6,
+     "questionIndex": 4,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 2,
+     "readingGrade": 9.3,
+     "words": 265,
+     "sentences": 14,
+     "averageSentenceWords": 18.9,
+     "longestSentenceWords": 29,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 138,
+      "uniqueWords": 109,
+      "beyondBasicShare": 0.007,
+      "hardWords": [
+       "rehearse"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "심리 · 행동 · 뇌",
+     "area": "reading",
+     "subtype": "insertion",
+     "thinking": "infer",
+     "topic": "고1 영어 > 독해 > 글의 구조",
+     "level": 3,
+     "skills": [
+      "지시어가 가리키는 말 찾기",
+      "문장 사이의 연결 파악하기",
+      "사례의 흐름 이해하기"
+     ],
+     "words": [
+      "thick",
+      "capable",
+      "step",
+      "due",
+      "sample"
+     ],
+     "phrases": [
+      "work on"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.316,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q5",
+   "number": 5,
+   "type": "요약문 완성",
+   "difficulty": "high",
+   "theme": "humanities",
+   "prompt": "두 글의 내용을 요약한 문장이다. 빈칸 (A), (B)에 들어갈 말을 <조건>에 맞게 쓰시오.",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "production",
+    "standards": [],
+    "answer": {
+     "format": "short",
+     "choiceCount": null,
+     "choiceKind": null,
+     "position": null,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "worry",
+     "rehearsal",
+     "preparation",
+     "future"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "3fd025a984dd7c03646711d0b95a936b816afa7313d65407bfb5ce68d6427900",
+     "questionCount": 6,
+     "questionIndex": 5,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 2,
+     "readingGrade": 9.3,
+     "words": 265,
+     "sentences": 14,
+     "averageSentenceWords": 18.9,
+     "longestSentenceWords": 29,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 138,
+      "uniqueWords": 109,
+      "beyondBasicShare": 0.007,
+      "hardWords": [
+       "rehearse"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "심리 · 행동 · 뇌",
+     "area": "writing",
+     "subtype": "summary_writing",
+     "thinking": "produce",
+     "topic": "고1 영어 > 독해 > 주제·요지",
+     "level": 4,
+     "skills": [
+      "두 글의 핵심어 찾기",
+      "바꿔 말한 표현 알아보기",
+      "동사를 명사형으로 바꾸기"
+     ],
+     "words": [
+      "thick",
+      "capable",
+      "step",
+      "due",
+      "sample"
+     ],
+     "phrases": [
+      "work on"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.444,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": {
+      "conditions": 3,
+      "wordsGiven": false,
+      "answerWords": 2
+     }
+    }
+   }
+  },
+  {
+   "itemId": "q6",
+   "number": 6,
+   "type": "단어 배열",
+   "difficulty": "mid",
+   "theme": "humanities",
+   "prompt": "윗글의 빈칸에 들어갈 말을 <보기>의 낱말을 모두 한 번씩만 써서 바르게 배열하시오.",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "production",
+    "standards": [],
+    "answer": {
+     "format": "word_order",
+     "choiceCount": null,
+     "choiceKind": null,
+     "position": null,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "worry",
+     "rehearsal",
+     "preparation",
+     "future"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "3fd025a984dd7c03646711d0b95a936b816afa7313d65407bfb5ce68d6427900",
+     "questionCount": 6,
+     "questionIndex": 6,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 2,
+     "readingGrade": 9.3,
+     "words": 265,
+     "sentences": 14,
+     "averageSentenceWords": 18.9,
+     "longestSentenceWords": 29,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 138,
+      "uniqueWords": 109,
+      "beyondBasicShare": 0.007,
+      "hardWords": [
+       "rehearse"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "pool",
+     "field": "심리 · 행동 · 뇌",
+     "area": "writing",
+     "subtype": "sentence_order",
+     "thinking": "produce",
+     "topic": "고1 영어 > 문법 > 관계부사",
+     "level": 3,
+     "skills": [
+      "관계부사 where 쓰기",
+      "접속사 before 로 절 잇기",
+      "목적어 두 개의 어순 알기"
+     ],
+     "words": [
+      "thick",
+      "capable",
+      "step",
+      "due",
+      "sample"
+     ],
+     "phrases": [
+      "work on"
+     ],
+     "grammar": "관계부사"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.46,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": {
+      "conditions": 3,
+      "wordsGiven": true,
+      "answerWords": 12
+     }
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "글의 순서",
+   "difficulty": "mid",
+   "theme": "daily",
+   "prompt": "주어진 글 (A)에 이어질 내용을 순서에 맞게 배열한 것으로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "inference",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "english",
+     "position": 3,
+     "negativeStem": false
+    },
+    "topics": [],
+    "keywords": [
+     "grandmother",
+     "phone call",
+     "meal",
+     "family"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "0ecfb4c963149d925af48fb368a3f631288cd39f6d70226e31390436786e3837",
+     "questionCount": 3,
+     "questionIndex": 1,
+     "textType": "narrative",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 5.9,
+     "words": 340,
+     "sentences": 20,
+     "averageSentenceWords": 17,
+     "longestSentenceWords": 28,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 143,
+      "uniqueWords": 107,
+      "beyondBasicShare": 0.035,
+      "hardWords": [
+       "noodles",
+       "shrug",
+       "apron",
+       "pumpkin"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "together",
+     "field": null,
+     "area": "reading",
+     "subtype": "sequence",
+     "thinking": "infer",
+     "topic": "고1 영어 > 독해 > 글의 구조",
+     "level": 3,
+     "skills": [
+      "대명사의 앞말 찾기",
+      "시간 표현으로 차례 잡기",
+      "사건의 원인과 반응 잇기"
+     ],
+     "words": [
+      "strange",
+      "lab",
+      "plain",
+      "university",
+      "admire"
+     ],
+     "phrases": [
+      "at first",
+      "spend 시간 -ing"
+     ],
+     "grammar": "부사절"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.303,
+      "evidenceSentences": 3,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q2",
+   "number": 2,
+   "type": "지칭 추론",
+   "difficulty": "mid",
+   "theme": "daily",
+   "prompt": "밑줄 친 (a) ~ (e) 중, 가리키는 대상이 나머지 넷과 다른 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "detail",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 5,
+     "negativeStem": false
+    },
+    "topics": [],
+    "keywords": [
+     "grandmother",
+     "phone call",
+     "meal",
+     "family"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "0ecfb4c963149d925af48fb368a3f631288cd39f6d70226e31390436786e3837",
+     "questionCount": 3,
+     "questionIndex": 2,
+     "textType": "narrative",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 5.9,
+     "words": 340,
+     "sentences": 20,
+     "averageSentenceWords": 17,
+     "longestSentenceWords": 28,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 143,
+      "uniqueWords": 107,
+      "beyondBasicShare": 0.035,
+      "hardWords": [
+       "noodles",
+       "shrug",
+       "apron",
+       "pumpkin"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "together",
+     "field": null,
+     "area": "reading",
+     "subtype": "reference",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 세부 정보 파악",
+     "level": 3,
+     "skills": [
+      "대명사의 앞말 찾기",
+      "인물의 행동 구별하기",
+      "떨어진 단서 묶기"
+     ],
+     "words": [
+      "strange",
+      "lab",
+      "plain",
+      "university",
+      "admire"
+     ],
+     "phrases": [
+      "at first",
+      "spend 시간 -ing"
+     ],
+     "grammar": "부사절"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.593,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  },
+  {
+   "itemId": "q3",
+   "number": 3,
+   "type": "내용 일치",
+   "difficulty": "high",
+   "theme": "daily",
+   "prompt": "윗글에 관한 내용으로 적절하지 않은 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "detail",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "korean",
+     "position": 1,
+     "negativeStem": true
+    },
+    "topics": [],
+    "keywords": [
+     "grandmother",
+     "phone call",
+     "meal",
+     "family"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "0ecfb4c963149d925af48fb368a3f631288cd39f6d70226e31390436786e3837",
+     "questionCount": 3,
+     "questionIndex": 3,
+     "textType": "narrative",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 5.9,
+     "words": 340,
+     "sentences": 20,
+     "averageSentenceWords": 17,
+     "longestSentenceWords": 28,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 143,
+      "uniqueWords": 107,
+      "beyondBasicShare": 0.035,
+      "hardWords": [
+       "noodles",
+       "shrug",
+       "apron",
+       "pumpkin"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "together",
+     "field": null,
+     "area": "reading",
+     "subtype": "detail",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 세부 정보 파악",
+     "level": 4,
+     "skills": [
+      "세부 내용 확인하기",
+      "분사구문의 뜻 읽기",
+      "바꿔 말한 표현 알아보기",
+      "떨어진 정보 견주기"
+     ],
+     "words": [
+      "strange",
+      "lab",
+      "plain",
+      "university",
+      "admire"
+     ],
+     "phrases": [
+      "at first",
+      "spend 시간 -ing"
+     ],
+     "grammar": "부사절"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.119,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "도표",
+   "difficulty": "low",
+   "theme": "leisure",
+   "prompt": "다음 도표의 내용과 일치하지 않는 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "detail",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 5,
+     "negativeStem": true
+    },
+    "topics": [],
+    "keywords": [
+     "pool",
+     "visitors",
+     "weekdays",
+     "weekends"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "bd784bc0b58f622e63a462570a1bb9da5e60ccc161a03d9840288666a73db83b",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "chart",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 10.5,
+     "words": 141,
+     "sentences": 6,
+     "averageSentenceWords": 23.5,
+     "longestSentenceWords": 31,
+     "negatives": 0,
+     "vocabulary": {
+      "contentWords": 58,
+      "uniqueWords": 43,
+      "beyondBasicShare": 0,
+      "hardWords": []
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "single",
+     "field": null,
+     "area": "reading",
+     "subtype": "chart",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 세부 정보 파악",
+     "level": 2,
+     "skills": [
+      "도표 수치 읽기",
+      "최상급과 배수 표현 이해",
+      "두 항목의 차이 계산하기"
+     ],
+     "words": [
+      "fortunate",
+      "establish",
+      "fit",
+      "plenty",
+      "count"
+     ],
+     "phrases": [
+      "as for"
+     ],
+     "grammar": "강조, 도치"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.89,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "문장 삽입",
+   "difficulty": "low",
+   "theme": "humanities",
+   "prompt": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "inference",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 5,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "vocabulary",
+     "notice",
+     "memory",
+     "recognize"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "f4c685a1772a789d8f9a4619ea63977ede7c45a1a693284a61e0c817812e77f3",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 9.1,
+     "words": 166,
+     "sentences": 9,
+     "averageSentenceWords": 18.4,
+     "longestSentenceWords": 32,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 77,
+      "uniqueWords": 70,
+      "beyondBasicShare": 0.013,
+      "hardWords": [
+       "adjective"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "single",
+     "field": "심리 · 행동 · 뇌",
+     "area": "reading",
+     "subtype": "insertion",
+     "thinking": "infer",
+     "topic": "고1 영어 > 독해 > 글의 구조",
+     "level": 2,
+     "skills": [
+      "지시어가 가리키는 내용 찾기",
+      "시간 표현의 연결 파악하기",
+      "글의 흐름이 끊긴 곳 찾기"
+     ],
+     "words": [
+      "impress",
+      "gorgeous",
+      "regard",
+      "local",
+      "still"
+     ],
+     "phrases": [
+      "turn to"
+     ],
+     "grammar": "분사구문"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.643,
+      "evidenceSentences": 3,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "요지",
+   "difficulty": "low",
+   "theme": "school",
+   "prompt": "다음 글의 요지로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "main_idea",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "korean",
+     "position": 2,
+     "negativeStem": false
+    },
+    "topics": [
+     "교육 · 양육"
+    ],
+    "keywords": [
+     "notebook",
+     "mistakes",
+     "neatness",
+     "learning"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "6231358eebb25597a706cd0083667e46d82bb28b4aa2cee684650c5a1326ff96",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 9.6,
+     "words": 156,
+     "sentences": 8,
+     "averageSentenceWords": 19.5,
+     "longestSentenceWords": 28,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 87,
+      "uniqueWords": 72,
+      "beyondBasicShare": 0,
+      "hardWords": []
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "passage",
+     "grouping": "single",
+     "field": "교육 · 양육",
+     "area": "reading",
+     "subtype": "main_idea",
+     "thinking": "understand",
+     "topic": "고1 영어 > 독해 > 주제·요지",
+     "level": 1,
+     "skills": [
+      "요지 문장 찾기",
+      "주장과 뒷받침 사례 구별하기",
+      "글 전체를 아우르는 내용 파악하기"
+     ],
+     "words": [
+      "soon",
+      "awkward",
+      "estimate",
+      "secret",
+      "measure",
+      "inform",
+      "aim"
+     ],
+     "phrases": [
+      "so + 형용사 + that"
+     ],
+     "grammar": "강조, 도치"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.215,
+      "evidenceSentences": 2,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "어법",
+   "difficulty": "low",
+   "theme": "humanities",
+   "prompt": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "form",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 2,
+     "negativeStem": true
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "vocabulary",
+     "notice",
+     "memory",
+     "recognize"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "f4c685a1772a789d8f9a4619ea63977ede7c45a1a693284a61e0c817812e77f3",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 9.1,
+     "words": 166,
+     "sentences": 9,
+     "averageSentenceWords": 18.4,
+     "longestSentenceWords": 32,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 77,
+      "uniqueWords": 70,
+      "beyondBasicShare": 0.013,
+      "hardWords": [
+       "adjective"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "item",
+     "grouping": "single",
+     "field": "심리 · 행동 · 뇌",
+     "area": "grammar",
+     "subtype": "grammar_error",
+     "thinking": "apply",
+     "topic": "고1 영어 > 문법 > 분사구문",
+     "level": 2,
+     "skills": [
+      "접속사와 전치사의 구별"
+     ],
+     "words": [
+      "impress",
+      "gorgeous",
+      "regard",
+      "local",
+      "still"
+     ],
+     "phrases": [
+      "turn to"
+     ],
+     "grammar": "분사구문"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.732,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "글의 순서",
+   "difficulty": "mid",
+   "theme": "humanities",
+   "prompt": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "inference",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "english",
+     "position": 2,
+     "negativeStem": false
+    },
+    "topics": [
+     "심리 · 행동 · 뇌"
+    ],
+    "keywords": [
+     "vocabulary",
+     "notice",
+     "memory",
+     "recognize"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "f4c685a1772a789d8f9a4619ea63977ede7c45a1a693284a61e0c817812e77f3",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 9.1,
+     "words": 166,
+     "sentences": 9,
+     "averageSentenceWords": 18.4,
+     "longestSentenceWords": 32,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 77,
+      "uniqueWords": 70,
+      "beyondBasicShare": 0.013,
+      "hardWords": [
+       "adjective"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "item",
+     "grouping": "single",
+     "field": "심리 · 행동 · 뇌",
+     "area": "reading",
+     "subtype": "sequence",
+     "thinking": "infer",
+     "topic": "고1 영어 > 독해 > 글의 구조",
+     "level": 3,
+     "skills": [
+      "글의 짜임",
+      "가리키는 말"
+     ],
+     "words": [
+      "impress",
+      "gorgeous",
+      "regard",
+      "local",
+      "still"
+     ],
+     "phrases": [
+      "turn to"
+     ],
+     "grammar": "분사구문"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.357,
+      "evidenceSentences": 3,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "단어 배열",
+   "difficulty": "mid",
+   "theme": "history",
+   "prompt": "윗글의 빈칸에 들어갈 말을 <보기>의 낱말을 모두 한 번씩만 써서 바르게 배열하시오.",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "production",
+    "standards": [],
+    "answer": {
+     "format": "word_order",
+     "choiceCount": null,
+     "choiceKind": null,
+     "position": null,
+     "negativeStem": false
+    },
+    "topics": [
+     "역사 · 문화 · 인류"
+    ],
+    "keywords": [
+     "stone bridge",
+     "grass bridge",
+     "tradition",
+     "community"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "05770fea72ff2f24d53688dd63b985ed87bd9255a5c9c00d2d0d38c50ad881d1",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 8.9,
+     "words": 209,
+     "sentences": 10,
+     "averageSentenceWords": 20.9,
+     "longestSentenceWords": 29,
+     "negatives": 4,
+     "vocabulary": {
+      "contentWords": 112,
+      "uniqueWords": 91,
+      "beyondBasicShare": 0.027,
+      "hardWords": [
+       "arch",
+       "weaken",
+       "seldom"
+      ]
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "item",
+     "grouping": "single",
+     "field": "역사 · 문화 · 인류",
+     "area": "writing",
+     "subtype": "sentence_order",
+     "thinking": "produce",
+     "topic": "고1 영어 > 문법 > 형용사절 (관계대명사 심화)",
+     "level": 3,
+     "skills": [
+      "It ~ that 강조 구문",
+      "어순"
+     ],
+     "words": [
+      "disadvantage",
+      "reason",
+      "remove",
+      "bare",
+      "transport"
+     ],
+     "phrases": [
+      "care for",
+      "It ~ that 강조 · 가주어"
+     ],
+     "grammar": "형용사절 (관계대명사 심화)"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.548,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": {
+      "conditions": 2,
+      "wordsGiven": true,
+      "answerWords": 8
+     }
+    }
+   }
+  }
+ ],
+ [
+  {
+   "itemId": "q1",
+   "number": 1,
+   "type": "어법",
+   "difficulty": "mid",
+   "theme": "school",
+   "prompt": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?",
+   "metadata": {
+    "schemaVersion": 1,
+    "ability": "form",
+    "standards": [],
+    "answer": {
+     "format": "choice",
+     "choiceCount": 5,
+     "choiceKind": "mark",
+     "position": 2,
+     "negativeStem": true
+    },
+    "topics": [
+     "교육 · 양육"
+    ],
+    "keywords": [
+     "notebook",
+     "mistakes",
+     "neatness",
+     "learning"
+    ],
+    "source": {
+     "label": "지문 문항 은행",
+     "provider": null,
+     "school": null,
+     "textbook": null,
+     "year": null,
+     "round": null,
+     "month": null,
+     "number": null,
+     "parentCode": null
+    },
+    "generation": {
+     "model": null,
+     "promptVersion": null,
+     "mode": "bank",
+     "generatedAt": null
+    },
+    "provenance": {
+     "type": "generated",
+     "difficulty": "generated",
+     "theme": "generated",
+     "topics": "generated",
+     "keywords": "generated",
+     "passage.textType": "generated",
+     "passage.text": "generated",
+     "bank": "generated"
+    },
+    "skill": "reading",
+    "passage": {
+     "key": "6231358eebb25597a706cd0083667e46d82bb28b4aa2cee684650c5a1326ff96",
+     "questionCount": 1,
+     "questionIndex": 1,
+     "textType": "expository",
+     "organization": null,
+     "abstractness": null,
+     "paragraphs": 1,
+     "readingGrade": 9.6,
+     "words": 156,
+     "sentences": 8,
+     "averageSentenceWords": 19.5,
+     "longestSentenceWords": 28,
+     "negatives": 3,
+     "vocabulary": {
+      "contentWords": 87,
+      "uniqueWords": 72,
+      "beyondBasicShare": 0,
+      "hardWords": []
+     },
+     "grammar": [],
+     "text": "new"
+    },
+    "bank": {
+     "engine": "item",
+     "grouping": "single",
+     "field": "교육 · 양육",
+     "area": "grammar",
+     "subtype": "grammar_error",
+     "thinking": "apply",
+     "topic": "고1 영어 > 문법 > 강조, 도치",
+     "level": 3,
+     "skills": [
+      "관계절 동사의 수 일치"
+     ],
+     "words": [
+      "soon",
+      "awkward",
+      "estimate",
+      "secret",
+      "measure",
+      "inform",
+      "aim"
+     ],
+     "phrases": [
+      "so + 형용사 + that"
+     ],
+     "grammar": "강조, 도치"
+    },
+    "question": {
+     "path": {
+      "explicitness": null,
+      "evidenceAt": 0.653,
+      "evidenceSentences": 1,
+      "answerOverlap": null,
+      "distractorOverlap": null
+     },
+     "grammarTargets": [],
+     "vocabularyTargets": [],
+     "blankUnit": null,
+     "open": null
+    }
+   }
+  }
+ ]
+]

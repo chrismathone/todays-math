@@ -6,7 +6,10 @@
  */
 import { z } from "zod";
 
-import { englishReadingStudentQuestionSchema } from "./englishReadingStudent.contract";
+import {
+  englishReadingStudentBundleSchema,
+  englishReadingStudentQuestionSchema,
+} from "./englishReadingStudent.contract";
 
 /** 되돌리는 주의 수 — 이번 주를 넣어 센다 */
 export const ENGLISH_READING_WEEKLY_WEEKS = 4;
@@ -39,6 +42,9 @@ export const englishReadingWeeklyStepSchema = z.strictObject({
   kind: z.enum(["변형", "독해"]),
   /** 원 지문 — 독해 걸음에만 */
   passage: z.string().min(1).nullable(),
+  /** 은행 지문의 밑줄 조각과 도표 — 과제 화면과 같은 꼴 */
+  marked: englishReadingStudentBundleSchema.shape.marked,
+  figure: englishReadingStudentBundleSchema.shape.figure,
   questions: z.array(englishReadingWeeklyQuestionSchema).min(1),
 });
 

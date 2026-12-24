@@ -71,7 +71,7 @@ const empty = (value: unknown) =>
 
 /** `provenance` 의 칸 이름은 메타데이터 안의 자리다(«script.situation») — 줄에 따로 있는 칸은 이름 그대로(«theme» · «difficulty») */
 export function composeEnglishItem(
-  draft: Pick<EnglishItemDraft, "type" | "difficulty" | "metadata">,
+  draft: Pick<EnglishItemDraft, "type" | "difficulty" | "theme" | "metadata">,
   classified: EnglishItemClassification | null,
   edits: EnglishItemPatch | Record<string, never>,
 ): ComposedEnglishItem {
@@ -80,7 +80,7 @@ export function composeEnglishItem(
   const row = {
     type: draft.type,
     difficulty: draft.difficulty,
-    theme: null as EnglishItemRow["theme"],
+    theme: draft.theme ?? (null as EnglishItemRow["theme"]),
   };
   const ai = <T extends object, K extends keyof T & string>(
     target: T,

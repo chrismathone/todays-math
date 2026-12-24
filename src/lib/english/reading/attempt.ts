@@ -3,11 +3,13 @@
  *
  * 걸음(step)은 얼린 묶음의 묶음 차례를 과제 전체로 이은 것이다. 학생은 앞 걸음으로 돌아가 고칠 수 없다 —
  * 뒤 묶음의 지문이 앞 묶음의 답을 보여 주기 때문이다(`freeze.ts` 머리말).
+ * 은행 지문은 다르다 — 지문마다 다른 글이라 서로 답을 보여 주지 않는다. 이어진 은행 지문은 한 덩어리로 열려 앞뒤로 오간다(`readingWaveEnd`).
  */
-import type {
-  EnglishReadingGrade,
-  EnglishReadingRules,
-  EnglishReadingSnapshot,
+import {
+  isBankReadingSet,
+  type EnglishReadingGrade,
+  type EnglishReadingRules,
+  type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 
 export interface ReadingStep {
@@ -17,6 +19,18 @@ export interface ReadingStep {
   passage: boolean;
   /** 이 걸음에서 푸는 문항 — 세트 안 차례. `asGiven` 이면 받은 차례 */
   questionIds: string[];
+  /** 은행 지문 — 이어진 은행 지문끼리는 잠그지 않는다 */
+  bank?: true;
+}
+
+/** `at` 번째 걸음과 같이 열리는 마지막 걸음 — 세트의 묶음은 저 하나고, 은행 지문은 이어진 끝까지다 */
+export function readingWaveEnd(
+  steps: readonly Pick<ReadingStep, "bank">[],
+  at: number,
+): number {
+  let end = at;
+  if (steps[at]?.bank) while (steps[end + 1]?.bank) end += 1;
+  return end;
 }
 
 /**
@@ -55,6 +69,7 @@ export function readingSteps(
           kind: bundle.kind,
           passage: bundle.passage,
           questionIds: ids,
+          ...(isBankReadingSet(set) ? { bank: true as const } : {}),
         });
     }
   }

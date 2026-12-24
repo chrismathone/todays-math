@@ -11,15 +11,17 @@
  * 🔴 묶음에 있다는 것이 곧 «틀렸다»는 뜻이다 — 정답을 그 학생에게 열지 않은 과제는 통째로 뺀다(`readingReleased`).
  * 🔴 한 주의 변형 걸음이 모두 앞서고 원 지문이 든 독해 걸음은 뒤에 선다. 같은 지문을 쓴 과제가 여럿이면 문항을 한 지문으로 모아 종이와 같은
  *    규칙(`planEnglishBundles`)으로 다시 묶는다 — 과제마다 따로 묶으면 앞 과제의 원 지문이 뒤 과제의 어법 · 빈칸 답을 보여 준다.
+ *    은행 지문은 문항의 표시가 글에 들어 있어 다시 가르지 않는다 — 지문 하나가 독해 걸음 하나다.
  *
  * 답만 넣는 과제(종이로 푼 것)의 문항도 지문 · 발문 · 보기와 함께 든다 — 몇 주 뒤에는 그 종이가 없을 수 있고, 정답을 연 뒤라 가릴 것이 없다.
  */
 import type { EnglishQuestion } from "@/contracts/english.contract";
-import type {
-  EnglishReadingGrade,
-  EnglishReadingQuestion,
-  EnglishReadingSet,
-  EnglishReadingVerdict,
+import {
+  isBankReadingSet,
+  type EnglishReadingGrade,
+  type EnglishReadingQuestion,
+  type EnglishReadingSet,
+  type EnglishReadingVerdict,
 } from "@/contracts/englishReading.contract";
 import type { EnglishReadingStudentQuestion } from "@/contracts/englishReadingStudent.contract";
 import {
@@ -33,7 +35,11 @@ import { kstDateOf } from "@/lib/kstDate";
 import { planEnglishBundles, type EnglishBundleKind } from "../../bundle";
 import { readingQuestionNumbers } from "../attempt";
 import { judgeReadingAnswer, tallyReadingGrade } from "../grade";
-import { readingReleased } from "../projection";
+import {
+  bankPassageView,
+  READING_BANK_STUDENT_TITLE,
+  readingReleased,
+} from "../projection";
 import {
   readingClosedOn,
   readingFlowView,
@@ -82,8 +88,11 @@ export interface WeeklyWrongItem {
 export interface WeeklyWrongStep {
   step: number;
   kind: EnglishBundleKind;
-  /** 원 지문 — 독해 걸음에만 */
+  /** 원 지문 — 독해 걸음에만. `bank` 면 표시(`<u>` · 번호 · 빈칸)가 든 글이다 */
   passage: string | null;
+  /** 은행 지문 · 그 도표(SVG) */
+  bank?: true;
+  figure?: string;
   items: WeeklyWrongItem[];
 }
 
@@ -235,7 +244,8 @@ function shownQuestions(
 
 /** 묶음 규칙이 읽는 세트의 꼴로 되돌린다 — 얼릴 때 바꾼 것은 정답뿐이다 */
 const sourceQuestion = (question: EnglishReadingQuestion): EnglishQuestion => ({
-  type: question.type,
+  // 은행 지문은 이 길을 지나지 않는다 — 세트의 유형뿐이다(얼린 묶음의 판 1)
+  type: question.type as EnglishQuestion["type"],
   prompt: question.prompt,
   options: question.options,
   answer:
@@ -246,25 +256,38 @@ const sourceQuestion = (question: EnglishReadingQuestion): EnglishQuestion => ({
   evidence: question.evidence,
 });
 
-type Found = { item: WeeklyWrongItem; passage: string };
+type Found = { item: WeeklyWrongItem; set: EnglishReadingSet };
 
 function planSteps(found: readonly Found[]): WeeklyWrongStep[] {
   const byPassage = new Map<string, Found[]>();
   for (const entry of found) {
-    const key = passageKey(entry.passage);
+    const key = passageKey(entry.set.passage);
     byPassage.set(key, [...(byPassage.get(key) ?? []), entry]);
   }
-  const bundles = [...byPassage.values()].flatMap((group) => {
-    const { passage } = group[0]!;
-    return planEnglishBundles({
-      passage,
-      questions: group.map(({ item }) => sourceQuestion(item.question)),
-    }).bundles.map((bundle) => ({
-      kind: bundle.kind,
-      passage: bundle.passage ? passage : null,
-      items: bundle.questions.map((index) => group[index]!.item),
-    }));
-  });
+  const bundles = [...byPassage.values()].flatMap(
+    (group): Omit<WeeklyWrongStep, "step">[] => {
+      const { set } = group[0]!;
+      const { passage, figure } = set;
+      if (isBankReadingSet(set))
+        return [
+          {
+            kind: "독해",
+            passage,
+            bank: true,
+            ...(figure ? { figure } : {}),
+            items: group.map(({ item }) => item),
+          },
+        ];
+      return planEnglishBundles({
+        passage,
+        questions: group.map(({ item }) => sourceQuestion(item.question)),
+      }).bundles.map((bundle) => ({
+        kind: bundle.kind,
+        passage: bundle.passage ? passage : null,
+        items: bundle.questions.map((index) => group[index]!.item),
+      }));
+    },
+  );
   // 지문이 달라도 변형이 모두 앞이다 — 한두 낱말만 고친 같은 글은 위에서 한 지문으로 모이지 않는다
   return (["변형", "독해"] as const)
     .flatMap((kind) => bundles.filter((bundle) => bundle.kind === kind))
@@ -310,7 +333,7 @@ export function weeklyWrongWeeks(
     byWeek.set(week, [
       ...(byWeek.get(week) ?? []),
       {
-        passage: set.passage,
+        set,
         item: {
           id: `${record.task.id}:${question.id}`,
           taskId: record.task.id,
@@ -361,11 +384,13 @@ export function weeklyWrongStudentView(
       steps: week.steps.map((step) => ({
         step: step.step,
         kind: step.kind,
-        passage: step.passage,
+        ...(step.bank
+          ? bankPassageView({ passage: step.passage!, figure: step.figure })
+          : { passage: step.passage }),
         questions: step.items.map((item) => ({
           id: item.id,
           taskTitle: item.taskTitle,
-          setTitle: item.setTitle,
+          setTitle: step.bank ? READING_BANK_STUDENT_TITLE : item.setTitle,
           number: item.shown.number,
           label: item.shown.label,
           kind: item.shown.kind,

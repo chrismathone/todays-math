@@ -1,12 +1,12 @@
 /**
- * 영어 문항 표(`english_item`) 채우기 — 연습 세트 · 은행 묶음 · 듣기 자료 · 지문 세트를 다시 읽어 문항마다 한 줄로 맞춘다.
+ * 영어 문항 표(`english_item`) 채우기 — 연습 세트 · 은행 묶음 · 듣기 자료 · 지문 세트 · 은행 지문을 다시 읽어 문항마다 한 줄로 맞춘다.
  *
  * 🔴 리드 · 사람만 실행한다. 기본은 **계획만** — 읽기 전용 거래로 원본과 표를 읽어 «새로 · 바뀜 · 그대로 · 거둠»을 센다.
  *    `--write` 일 때만 쓴다. 같은 것을 두 번 돌려도 문항마다 한 줄이고, 바뀐 것이 없으면 쓰지 않는다. 코드와 교사가 고친 칸은 남는다.
  * 계획 줄에는 글(대본 · 발문 · 보기)을 찍지 않는다. 키 값도 찍지 않는다.
  *
  *   npx tsx --conditions=react-server --env-file=.env scripts/english-items/backfill.ts \
- *     [--store practice_set|bank_set|listening_set|question_set] [--set <원본 id>] [--write]
+ *     [--store practice_set|bank_set|listening_set|question_set|reading_unit] [--set <원본 id>] [--write]
  *
  * `--classify` 는 이미 표에 있는 문항의 «읽어야 아는 칸»(소재 · 상황 · 문법 …)을 이 컴퓨터의 구독(claude · sonnet)으로 가른다.
  * 이것도 기본은 계획만 — 문항 수와 부를 횟수를 센다. `--write` 면 부르고 적는다. `--limit <문항 수>` 로 끊어 할 수 있고, 다시 돌리면
@@ -35,6 +35,7 @@ const LABEL: Record<EnglishItemStore, string> = {
   bank_set: "은행 묶음",
   listening_set: "듣기 자료",
   question_set: "지문 세트",
+  reading_unit: "은행 지문",
 };
 
 /** 계획은 쓸 수 없는 거래에서 읽는다 — 셈이 틀려도 표가 바뀌지 않는다 */

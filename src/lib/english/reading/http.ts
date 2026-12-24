@@ -5,7 +5,7 @@
  * 표의 줄을 빠짐없이 요구하므로, 표에 줄을 더하고 손잡이를 잊으면 타입 검사가 운다. 관문(교사 `accountRouteAccess.ts` · 학생
  * `studentRouteAccess.ts`)도 같은 표를 읽는다.
  *
- *   교사 `/api/english/reading/…`        — 과제 내기 · 목록 · 한 벌 · 취소 · 정답 열기 · 학생의 답과 판정 · 횟수 더 열기 · 대상에서 빼기 ·
+ *   교사 `/api/english/reading/…`        — 은행 지문 미리보기 · 과제 내기 · 목록 · 한 벌 · 취소 · 정답 열기 · 학생의 답과 판정 · 횟수 더 열기 · 대상에서 빼기 ·
  *                                          학생의 주간 오답 · AI 판정 제안 켜고 끄기
  *   학생 `/api/english/learn/reading/…`  — 받은 과제 · 본인 과제 · 시작 · 답 저장 · 제출 · 해설 확인 · 내 학습 · 주간 오답과 다시 풀기
  *
@@ -49,10 +49,10 @@ export interface ReadingHttpDeps {
 }
 
 /**
- * 본문 상한 — 학생이 한 번에 보내는 답은 30개 × 3,000자까지다(계약 `englishReadingStudentSaveSchema`). 한글은 글자마다 3바이트라
- * 가득 채우면 270 KiB 를 넘는다. 계약이 받는 것을 이 문이 먼저 자르지 않게 넉넉히 둔다(교훈 2026-10-21 «본문 상한»).
+ * 본문 상한 — 학생이 한 번에 보내는 답은 100개 × 3,000자까지다(계약 `englishReadingStudentSaveSchema`). 한글은 글자마다 3바이트라
+ * 가득 채우면 900 KiB 에 가깝다. 계약이 받는 것을 이 문이 먼저 자르지 않게 넉넉히 둔다(교훈 2026-10-21 «본문 상한»).
  */
-const MAX_BODY_BYTES = 512 * 1024;
+const MAX_BODY_BYTES = 1024 * 1024;
 const HEADERS = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
@@ -111,6 +111,8 @@ const TEACHER_HANDLERS: Record<
 > = {
   "GET classes": async (c) => ok(await c.service.classes(c.access)),
   "GET sets": async (c) => ok(await c.access.setOptions()),
+  "GET bank/{id}": async (c) =>
+    ok(await c.service.bankUnit(c.access, c.ids[0]!)),
   "GET tasks": async (c) => ok(await c.service.listTasks(c.access)),
   "POST tasks": async (c) => {
     const result = await c.service.createTask(c.access, await body(c.request));

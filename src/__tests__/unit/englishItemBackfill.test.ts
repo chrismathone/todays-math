@@ -54,11 +54,12 @@ describe("문항 표 채우기", () => {
       "은행 묶음 0개 — 새로 0 · 바뀜 0 · 그대로 0 · 거둠 0",
       "듣기 자료 1개 — 새로 1 · 바뀜 0 · 그대로 0 · 거둠 0",
       "지문 세트 1개 — 새로 2 · 바뀜 0 · 그대로 0 · 거둠 0",
+      "은행 지문 0개 — 새로 0 · 바뀜 0 · 그대로 0 · 거둠 0",
       "계획만 세웠습니다. 쓰려면 --write 를 붙입니다.",
     ]);
     expect(await rows()).toEqual([]);
     const written = await run(true);
-    expect(written.lines.slice(0, 4)).toEqual(plan.lines.slice(0, 4));
+    expect(written.lines.slice(0, 5)).toEqual(plan.lines.slice(0, 5));
     const first = await rows();
     expect(first).toHaveLength(9);
     // 실제 기출을 먼저 넣어 변형이 한 번에 원본의 코드를 찾는다
@@ -163,6 +164,7 @@ describe("문항 표 채우기", () => {
           "은행 묶음 0개 — 가를 문항 0 · 부를 횟수 0",
           "듣기 자료 1개 — 가를 문항 1 · 부를 횟수 1",
           "지문 세트 1개 — 가를 문항 2 · 부를 횟수 1",
+          "은행 지문 0개 — 가를 문항 0 · 부를 횟수 0",
           "계획만 세웠습니다. 가르려면 --write 를 붙입니다.",
         ],
       });

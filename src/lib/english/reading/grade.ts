@@ -129,6 +129,26 @@ export function asksSeveralAnswers(
   );
 }
 
+const labelsIn = (text: string) =>
+  (text.match(BOXED_LABEL) ?? [])
+    .map((name) =>
+      name
+        .normalize("NFKC")
+        .replace(/[^\p{L}\p{N}]/gu, "")
+        .toLowerCase(),
+    )
+    .join();
+const withoutLabels = (text: string) =>
+  normalizeReadingAnswer(text.replace(BOXED_LABEL, " ").replace(/\//g, " "));
+/**
+ * 여러 칸의 답(«(A) finished / (B) working»)을 칸의 차례대로 다 쓴 것인가 — 칸 이름 · 빗금 · 쉼표는 답이 아니다. 이름을 적었으면 그 이름도
+ * 차례대로여야 한다. 은행 문항만 이 꼴의 답을 글자로 견준다(세트의 여러 칸 답은 얼릴 때 `judge` 가 된다).
+ */
+const samePartsInOrder = (accepted: string, answer: string) =>
+  labelsIn(accepted) !== "" &&
+  ["", labelsIn(accepted)].includes(labelsIn(answer)) &&
+  withoutLabels(accepted) === withoutLabels(answer);
+
 /** 한 문항의 판정 — 빈 답은 어느 유형이든 오답이다 */
 export function judgeReadingAnswer(
   question: Pick<EnglishReadingQuestion, "grading" | "key">,
@@ -140,7 +160,9 @@ export function judgeReadingAnswer(
     return typed === String(question.key.choice) ? "correct" : "wrong";
   if (question.grading === "judge") return "pending";
   const matched = question.key.accepted.some(
-    (accepted) => normalizeReadingAnswer(accepted) === typed,
+    (accepted) =>
+      normalizeReadingAnswer(accepted) === typed ||
+      samePartsInOrder(accepted, answer ?? ""),
   );
   if (matched) return "correct";
   return question.grading === "exactOrJudge" ? "pending" : "wrong";

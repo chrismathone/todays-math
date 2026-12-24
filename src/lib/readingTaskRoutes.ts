@@ -16,6 +16,11 @@ export const READING_STUDENT_PAGE = "/learn/english-reading";
 export const READING_TEACHER_ROUTES = [
   { method: "GET", path: "classes", why: "과제를 걸 수 있는 반과 학생" },
   { method: "GET", path: "sets", why: "과제에 담을 수 있는 세트(본문 없음)" },
+  {
+    method: "GET",
+    path: "bank/{id}",
+    why: "은행 지문 한 벌 — 문항 고르기의 미리보기(정답 · 해설까지)",
+  },
   { method: "GET", path: "tasks", why: "낸 지문 과제 목록" },
   { method: "POST", path: "tasks", why: "지문 과제 내기" },
   {

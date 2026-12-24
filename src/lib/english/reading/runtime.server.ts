@@ -3,7 +3,7 @@
  *
  * 표의 정본은 `prisma/migrations/20261224033000_english_reading_task/migration.sql` 이다. 표가 없는 서버에서는 스위치를 켜도 503 이다.
  * 권한:
- *  - 교사는 «문제 보관함»(`english-library`) 메뉴가 켜진 계정 — 세트를 읽는 권한과 같다. 세트는 부모 시험의 소유 범위로 거른다
+ *  - 교사는 «문제 보관함»(`english-library`) 메뉴가 켜진 계정 — 세트를 읽는 권한과 같다. 은행 지문은 그런 계정이면 다 읽는다. 세트는 부모 시험의 소유 범위로 거른다
  *    (`ownedRowsWhere` — 세트 API 와 같은 판정). 과제를 거는 반은 `assertClassWrite(…, "test:write")`, 학생은
  *    `accessibleStudentsWhere(…, "test:write")` — 듣기 과제와 같다. 과제를 넣는 트랜잭션 안에서 한 번 더 본다(`writableClassesIn`).
  *  - 학생은 기존 학생 듣기와 같은 계정 판정(`listening/runtime/database.ts` 의 `student`)을 지난다. 학생 메뉴 값이 같기 때문이다.
@@ -45,6 +45,7 @@ import {
   student as listeningStudent,
 } from "../listening/runtime/database";
 import { listEnglishSetOptions } from "../questionBank";
+import { readCurrentReadingUnits } from "../reading-bank/store";
 import type { ReadingSourceSet } from "./freeze";
 import type { ReadingHttpDeps } from "./http";
 import { createReadingService, type ReadingTeacherAccess } from "./service";
@@ -249,6 +250,8 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
           : [];
       });
     },
+    // 은행의 표가 아직 없는 서버에서는 503 이다 — 세트만 담은 과제는 이 표를 읽지 않는다
+    units: (ids) => readCurrentReadingUnits(readingDatabase, ids),
     setOptions: () => listEnglishSetOptions(db, account),
     async classStudentIds(classId, tx) {
       if (tx) {

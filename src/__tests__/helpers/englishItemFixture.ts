@@ -44,6 +44,8 @@ export async function englishItemPglite() {
   await pg.exec(`ALTER TABLE english_exam ADD COLUMN branch_id uuid`);
   await pg.exec(migration("20261222150000_english_item"));
   await pg.exec(migration("20261222180100_english_item_bank"));
+  await pg.exec(migration("20261224033000_english_reading_task"));
+  await pg.exec(migration("20261225120000_english_reading_bank"));
 
   return {
     ...fixture,

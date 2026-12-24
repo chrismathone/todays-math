@@ -1,0 +1,46 @@
+/**
+ * 지문 문항 은행 — 엔진이 만든 것을 저장할 단위로 싼다. 두 엔진(지문 엔진 · 문항 엔진)의 결과가 같은 꼴(`slot` · `draft`)이라 길이 하나다.
+ * 싣는 도구만 부른다 — 낱말 목록까지 읽는 엔진의 검사(`passage-engine/check.ts`)에 기댄다.
+ */
+import { targetsIn } from "../passage-engine/check";
+import { originalsOf, type UnitDraft } from "../passage-engine/item";
+import type { UnitSlot } from "../passage-engine/plan";
+import {
+  readingBankUnitSchema,
+  type READING_BANK_ENGINES,
+  type ReadingBankUnit,
+} from "./unit";
+
+/**
+ * 배정표에서 짓는 데만 쓴 칸(이름 후보 · 글을 끌고 가는 법 · 길이)은 싣지 않는다. 익힐 낱말 · 숙어는 후보 가운데 글에 쓰인 것만 남긴다.
+ * 꼴이 어긋나면 던진다
+ */
+export function packReadingUnit(
+  { slot, draft }: { slot: UnitSlot; draft: UnitDraft },
+  more: {
+    engine: (typeof READING_BANK_ENGINES)[number];
+    title: string;
+    figure: string | null;
+  },
+): ReadingBankUnit {
+  const used = targetsIn(slot, originalsOf(draft));
+  return readingBankUnitSchema.parse({
+    schemaVersion: 1,
+    engine: more.engine,
+    title: more.title.trim().slice(0, 160),
+    slot: {
+      id: slot.id,
+      grade: slot.grade,
+      grouping: slot.grouping,
+      textType: slot.textType,
+      field: slot.field,
+      theme: slot.theme,
+      targetWords: used.words,
+      targetPhrases: used.phrases,
+      grammarTopic: slot.grammarTopic,
+      questions: slot.questions,
+    },
+    draft,
+    figure: more.figure,
+  });
+}

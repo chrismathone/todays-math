@@ -151,6 +151,7 @@ async function world(options: { tables?: boolean } = {}) {
   ): ReadingTeacherAccess => ({
     viewer,
     sets: async () => [readingSourceSet(1)],
+    units: async () => [],
     setOptions: async () => [],
     classStudentIds: async (classId) =>
       targets.filter(([, cls]) => cls === classId).map(([id]) => id),

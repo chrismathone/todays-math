@@ -1,0 +1,2808 @@
+[
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "수백 년을 버티는 돌다리와 마을 사람들이 해마다 풀을 엮어 새로 놓는 산골의 풀다리",
+  "slot": {
+   "id": "고1-5-37",
+   "grade": "고1",
+   "grouping": "pool",
+   "textType": "expository",
+   "field": "history",
+   "theme": "history",
+   "targetWords": [
+    "disadvantage",
+    "reason",
+    "remove",
+    "bare",
+    "transport"
+   ],
+   "targetPhrases": [
+    "care for",
+    "It ~ that 강조 · 가주어"
+   ],
+   "grammarTopic": "형용사절 (관계대명사 심화)",
+   "questions": [
+    {
+     "q": 1,
+     "type": "topic",
+     "level": "mid",
+     "answer": 4
+    },
+    {
+     "q": 2,
+     "type": "grammar",
+     "level": "low",
+     "answer": 5
+    },
+    {
+     "q": 3,
+     "type": "vocabulary",
+     "level": "low",
+     "answer": 5
+    },
+    {
+     "q": 4,
+     "type": "blank",
+     "level": "mid",
+     "answer": 4
+    },
+    {
+     "q": 5,
+     "type": "write_condition",
+     "level": "high",
+     "answer": 0
+    },
+    {
+     "q": 6,
+     "type": "word_form",
+     "level": "mid",
+     "answer": 0
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-37",
+   "texts": [
+    {
+     "label": null,
+     "marked": "What makes a bridge last? The obvious answer is stone, and for good reason: where heavy loads are transported from morning to night, a bridge of rope or grass could not support the traffic. A stone arch, once [[6.w1|(finish)|finished]], can stand for centuries with hardly anyone to care for it, which [[2.1|suits|suits]] a town too busy for repairs. In some mountain villages, however, where suitable stone is [[3.1|scarce|scarce]] but helpers are not, people weave a bridge of grass with their bare hands. [[2.2|Because|Because]] moisture and sunlight gradually [[3.2|weaken|weaken]] the ropes, the old bridge is [[2.3|removed|removed]] and a replacement is constructed every year. Although this may look like a [[3.3|disadvantage|disadvantage]], it is the annual labor that keeps the tradition [[2.4|alive|alive]]. [[5.k|조부모 곁에서 줄을 꼬는 아이들은 어떤 책도 가르쳐 줄 수 없는 기술을 배운다|Children who twist cords beside their grandparents learn a skill that no book can teach]], while neighbors who seldom meet find themselves [[6.w2|(work)|working]] side by side. A stone bridge preserves an object long after its builders are [[3.4|forgotten|forgotten]], whereas a grass bridge preserves [[4.b||the know-how and the bonds of its makers]]. This holds true, though, only as long as there is a community willing [[6.w3|(share)|to share]] the labor. In a village [[2.5|which|where]] few young people remain, the ropes would soon become dangerous, and stone would be the [[3.5|riskier|safer]] alternative."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "arch",
+     "ko": "아치, 활 모양의 구조물"
+    },
+    {
+     "word": "moisture",
+     "ko": "습기"
+    }
+   ],
+   "translation": [
+    {
+     "en": "What makes a bridge last?",
+     "ko": "무엇이 다리를 오래가게 할까?"
+    },
+    {
+     "en": "The obvious answer is stone, and for good reason: where heavy loads are transported from morning to night, a bridge of rope or grass could not support the traffic.",
+     "ko": "뻔한 답은 돌이고, 거기에는 그럴 만한 까닭이 있다. 아침부터 밤까지 무거운 짐이 운반되는 곳에서는 밧줄이나 풀로 만든 다리는 그 통행을 떠받칠 수 없을 것이기 때문이다."
+    },
+    {
+     "en": "A stone arch, once finished, can stand for centuries with hardly anyone to care for it, which suits a town too busy for repairs.",
+     "ko": "돌 아치는 일단 완성되면 돌보는 사람이 거의 없어도 수백 년을 서 있을 수 있는데, 이는 너무 바빠서 수리할 틈이 없는 마을에 알맞다."
+    },
+    {
+     "en": "In some mountain villages, however, where suitable stone is scarce but helpers are not, people weave a bridge of grass with their bare hands.",
+     "ko": "그러나 알맞은 돌은 드물지만 도울 사람은 부족하지 않은 일부 산골 마을에서는 사람들이 맨손으로 풀다리를 엮는다."
+    },
+    {
+     "en": "Because moisture and sunlight gradually weaken the ropes, the old bridge is removed and a replacement is constructed every year.",
+     "ko": "습기와 햇빛이 밧줄을 서서히 약하게 만들기 때문에, 해마다 낡은 다리를 걷어 내고 그것을 대신할 다리를 놓는다."
+    },
+    {
+     "en": "Although this may look like a disadvantage, it is the annual labor that keeps the tradition alive.",
+     "ko": "이것이 단점처럼 보일지 모르지만, 전통을 살아 있게 하는 것은 바로 해마다 하는 그 노동이다."
+    },
+    {
+     "en": "Children who twist cords beside their grandparents learn a skill that no book can teach, while neighbors who seldom meet find themselves working side by side.",
+     "ko": "조부모 곁에서 줄을 꼬는 아이들은 어떤 책도 가르쳐 줄 수 없는 기술을 배우고, 좀처럼 만나지 않던 이웃들은 어느새 나란히 일하게 된다."
+    },
+    {
+     "en": "A stone bridge preserves an object long after its builders are forgotten, whereas a grass bridge preserves the know-how and the bonds of its makers.",
+     "ko": "돌다리는 그것을 지은 사람들이 잊힌 뒤에도 오래도록 물건을 보존하는 반면, 풀다리는 만드는 사람들의 솜씨와 유대를 보존한다."
+    },
+    {
+     "en": "This holds true, though, only as long as there is a community willing to share the labor.",
+     "ko": "하지만 이는 기꺼이 그 노동을 나누려는 공동체가 있는 동안에만 통하는 말이다."
+    },
+    {
+     "en": "In a village where few young people remain, the ropes would soon become dangerous, and stone would be the safer alternative.",
+     "ko": "젊은 사람이 거의 남지 않은 마을에서라면 밧줄은 곧 위험해질 것이고, 돌이 더 안전한 대안일 것이다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "transport",
+     "ko": "운반하다, 수송하다"
+    },
+    {
+     "word": "reason",
+     "ko": "까닭, 이유"
+    },
+    {
+     "word": "bare",
+     "ko": "맨, 아무것도 걸치지 않은"
+    },
+    {
+     "word": "remove",
+     "ko": "없애다, 걷어 내다"
+    },
+    {
+     "word": "disadvantage",
+     "ko": "단점, 불리한 점"
+    },
+    {
+     "word": "care for",
+     "ko": "~을 돌보다"
+    },
+    {
+     "word": "scarce",
+     "ko": "드문, 부족한"
+    },
+    {
+     "word": "weaken",
+     "ko": "약하게 만들다"
+    },
+    {
+     "word": "replacement",
+     "ko": "대신하는 것, 교체물"
+    },
+    {
+     "word": "cord",
+     "ko": "줄, 끈"
+    },
+    {
+     "word": "seldom",
+     "ko": "좀처럼 ~하지 않는"
+    },
+    {
+     "word": "preserve",
+     "ko": "보존하다"
+    },
+    {
+     "word": "know-how",
+     "ko": "솜씨, 실제로 해내는 방법에 대한 지식"
+    },
+    {
+     "word": "bond",
+     "ko": "유대, 끈끈한 관계"
+    },
+    {
+     "word": "alternative",
+     "ko": "대안"
+    }
+   ],
+   "structures": [
+    {
+     "en": "it is the annual labor that keeps the tradition alive",
+     "ko": "It is ~ that 강조 구문: 전통을 살아 있게 하는 것은 바로 해마다 하는 노동이다"
+    },
+    {
+     "en": "A stone arch ... can stand for centuries ..., which suits a town too busy for repairs.",
+     "ko": "앞 절 전체를 받는 계속적 용법의 관계대명사 which: 그리고 이 점은 ~에 알맞다"
+    }
+   ],
+   "keywords": [
+    "stone bridge",
+    "grass bridge",
+    "tradition",
+    "community"
+   ],
+   "claims": [
+    "밧줄이나 풀로 만든 다리는 무거운 짐이 온종일 오가는 통행을 떠받치지 못한다.",
+    "돌 아치 다리는 수백 년 동안 서 있을 수 있다.",
+    "일부 산골 마을에서는 풀을 엮어 다리를 놓고 해마다 새것으로 바꾼다.",
+    "습기와 햇빛은 풀로 만든 밧줄을 서서히 약하게 만든다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": "different senses in which two kinds of bridges endure",
+     "distractors": [
+      {
+       "n": null,
+       "text": "reasons stone bridges suit places with heavy traffic",
+       "kind": "narrow",
+       "why": "돌다리가 알맞은 곳은 앞부분의 세부일 뿐, 풀다리가 남기는 것을 담지 못한다."
+      },
+      {
+       "n": null,
+       "text": "physical strengths that let grass bridges outlast stone ones",
+       "kind": "opposite",
+       "why": "풀다리는 밧줄이 약해져 해마다 새로 놓아야 하므로, 튼튼해서 돌다리보다 오래간다는 말은 글과 반대이다."
+      },
+      {
+       "n": null,
+       "text": "changing roles of stone and grass bridges in trade",
+       "kind": "borrowed",
+       "why": "돌다리와 풀다리라는 말만 빌렸을 뿐, 교역에서 맡은 역할이 바뀌어 온 과정은 다루지 않는다."
+      },
+      {
+       "n": null,
+       "text": "benefits of combining stone and grass in one bridge",
+       "kind": "absent",
+       "why": "글은 두 다리를 따로 견줄 뿐, 돌과 풀을 한 다리에 함께 쓰는 이점은 말하지 않는다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "A stone arch, once finished, can stand for centuries with hardly anyone to care for it",
+      "it is the annual labor that keeps the tradition alive",
+      "A stone bridge preserves an object long after its builders are forgotten, whereas a grass bridge preserves the know-how and the bonds of its makers."
+     ],
+     "explanation": "«can stand for centuries»에서 돌다리는 구조물이 오래 남는다는 것을 알 수 있다. 반면 «keeps the tradition alive»에서 풀다리는 해마다 하는 노동을 통해 전통이 이어진다는 것을 알 수 있다. 따라서 두 다리가 서로 다른 의미에서 오래간다는 것이 글의 주제이다.",
+     "level": 3,
+     "levelReason": "돌다리와 풀다리를 설명한 두 부분을 묶어야 하고, 두 다리를 함께 다루거나 견주는 선지가 여럿이라 무엇을 견주는지까지 가려야 한다.",
+     "skills": [
+      "글의 주제 파악하기",
+      "대조 구조 읽기",
+      "세부와 중심 내용 가르기"
+     ]
+    },
+    {
+     "q": 2,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "fits",
+       "why": "which가 앞 절 전체를 받으므로 단수 동사 suits가 맞다."
+      },
+      {
+       "n": 2,
+       "text": null,
+       "kind": "fits",
+       "why": "뒤에 주어와 동사를 갖춘 절이 오므로 접속사 Because가 맞다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "fits",
+       "why": "낡은 다리는 걷어 내지는 대상이므로 수동태를 이루는 removed가 맞다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "fits",
+       "why": "keep의 목적격 보어 자리이므로 형용사 alive가 맞다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "In a village where few young people remain, the ropes would soon become dangerous"
+     ],
+     "explanation": "«few young people remain»은 주어와 자동사를 갖춘 완전한 절이다. 관계대명사 which는 뒤에 주어나 목적어가 빠진 절이 와야 하므로 여기에 쓸 수 없다. 장소를 나타내는 a village를 꾸미면서 완전한 절을 이끄는 관계부사 where로 고쳐야 한다.",
+     "level": 2,
+     "levelReason": "관계사 뒤의 절이 완전한지만 확인하면 한 문장 안에서 답이 나온다.",
+     "skills": [
+      "관계대명사와 관계부사 구별하기",
+      "완전한 절 판단하기"
+     ]
+    },
+    {
+     "q": 3,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "fits",
+       "why": "돌 대신 풀로 다리를 엮는 까닭이므로 알맞은 돌이 드물다는 말이 맞다."
+      },
+      {
+       "n": 2,
+       "text": null,
+       "kind": "fits",
+       "why": "해마다 다리를 바꾸는 까닭이므로 밧줄이 약해진다는 말이 맞다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "fits",
+       "why": "Although로 이어져 전통을 살린다는 좋은 점과 맞서므로 단점이라는 말이 맞다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "fits",
+       "why": "사람은 사라져도 물건은 남는다는 흐름이므로 지은 이들이 잊힌다는 말이 맞다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "the ropes would soon become dangerous, and stone would be the safer alternative"
+     ],
+     "explanation": "젊은 사람이 거의 남지 않은 마을에서는 밧줄이 곧 위험해진다고(«would soon become dangerous») 했다. 그렇다면 돌은 풀다리보다 더 안전한 대안이어야 한다. 따라서 더 위험하다는 뜻의 riskier를 safer로 고쳐야 흐름에 맞다.",
+     "level": 2,
+     "levelReason": "같은 문장의 dangerous와 견주면 반대되는 낱말임이 바로 드러난다.",
+     "skills": [
+      "문맥에 맞는 낱말 판단하기",
+      "앞뒤 논리 관계 파악하기"
+     ]
+    },
+    {
+     "q": 4,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": null,
+       "text": "the original materials chosen by its first builders",
+       "kind": "opposite",
+       "why": "해마다 낡은 다리를 걷어 내고 새로 놓으므로 처음의 재료는 남지 않는다."
+      },
+      {
+       "n": null,
+       "text": "the natural beauty of the river it crosses",
+       "kind": "absent",
+       "why": "강의 자연미에 관한 내용은 글에 없다."
+      },
+      {
+       "n": null,
+       "text": "the time and labor that repairs would demand",
+       "kind": "opposite",
+       "why": "풀다리는 해마다 노동을 들여야 하므로 시간과 노동을 아껴 준다는 말은 글과 반대이다."
+      },
+      {
+       "n": null,
+       "text": "the memory of a village that has disappeared",
+       "kind": "borrowed",
+       "why": "마을이라는 말만 빌렸을 뿐, 풀다리는 사라진 마을이 아니라 지금 함께 일하는 마을의 것이다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Children who twist cords beside their grandparents learn a skill that no book can teach",
+      "neighbors who seldom meet find themselves working side by side"
+     ],
+     "explanation": "빈칸에는 돌다리가 남기는 물건과 대비되는, 풀다리가 남기는 것이 들어가야 한다. 앞 문장에서 아이들은 조부모 곁에서 기술을 배우고, 이웃들은 «side by side» 일하게 된다고 했다. 이 둘을 묶으면 만드는 사람들의 솜씨와 유대가 된다.",
+     "level": 3,
+     "levelReason": "기술의 전수와 이웃의 협력이라는 두 근거를 묶어 바꿔 말한 표현을 찾아야 한다.",
+     "skills": [
+      "빈칸 내용 추론하기",
+      "두 근거 묶기",
+      "대조 관계 활용하기"
+     ]
+    },
+    {
+     "q": 5,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": null,
+     "open": {
+      "conditions": [
+       {
+        "kind": "include",
+        "text": "child, twist, cord, beside, their, grandparent, learn, a skill, no book, can, teach를 모두 쓰되, no book과 can은 그대로 쓰고 child · cord · grandparent는 복수로 쓸 것"
+       },
+       {
+        "kind": "words",
+        "text": "15낱말로 쓸 것"
+       },
+       {
+        "kind": "grammar",
+        "text": "관계대명사 who와 that을 한 번씩 쓸 것"
+       }
+      ],
+      "answers": [
+       "Children who twist cords beside their grandparents learn a skill that no book can teach"
+      ],
+      "accepted": [
+       []
+      ],
+      "criteria": [
+       {
+        "what": "who가 이끄는 관계절로 주어 Children을 바르게 꾸몄다",
+        "share": 35
+       },
+       {
+        "what": "that이 이끄는 관계절로 a skill을 바르게 꾸미고 no book can teach의 어순을 지켰다",
+        "share": 35
+       },
+       {
+        "what": "Children, cords, grandparents의 복수형과 본동사 learn의 수 일치가 바르다",
+        "share": 20
+       },
+       {
+        "what": "주어진 낱말을 모두 쓰고 낱말 수를 지켰다",
+        "share": 10
+       }
+      ]
+     },
+     "evidence": [
+      "Children who twist cords beside their grandparents learn a skill that no book can teach"
+     ],
+     "explanation": "주어 Children을 who twist cords beside their grandparents가 꾸미고, 본동사는 복수 주어에 맞춘 learn이다. 목적어 a skill 뒤에는 teach의 목적어가 빠진 관계절 that no book can teach가 온다. «어떤 책도 ~ 없는»의 부정은 no book에 담기므로 can을 부정형으로 쓰지 않는다.",
+     "level": 4,
+     "levelReason": "관계절 두 개를 한 문장에 넣고 본동사와 관계절의 동사를 구별하며 no로 부정을 나타내야 한다.",
+     "skills": [
+      "주격 관계대명사절 쓰기",
+      "목적격 관계대명사절 쓰기",
+      "주어와 동사의 수 일치",
+      "no를 쓴 부정 표현"
+     ]
+    },
+    {
+     "q": 6,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": null,
+     "open": {
+      "conditions": [
+       {
+        "kind": "form",
+        "text": "주어진 낱말의 어형을 바꿀 것"
+       },
+       {
+        "kind": "words",
+        "text": "저마다 한두 낱말로 쓸 것"
+       }
+      ],
+      "answers": [
+       "finished",
+       "working",
+       "to share"
+      ],
+      "accepted": [
+       [],
+       [],
+       []
+      ],
+      "criteria": [
+       {
+        "what": "finish를 과거분사 finished로 고쳤다",
+        "share": 34
+       },
+       {
+        "what": "work를 현재분사 working으로 고쳤다",
+        "share": 33
+       },
+       {
+        "what": "share를 to부정사 to share로 고쳤다",
+        "share": 33
+       }
+      ]
+     },
+     "evidence": [
+      "A stone arch, once finished, can stand for centuries",
+      "neighbors who seldom meet find themselves working side by side",
+      "a community willing to share the labor"
+     ],
+     "explanation": "돌 아치는 완성되는 대상이므로 once 뒤에는 수동의 뜻인 과거분사 finished가 온다. «find themselves» 뒤에는 이웃들이 스스로 일하고 있는 상태를 나타내는 현재분사 working이 온다. willing은 to부정사와 함께 쓰여 «기꺼이 ~하려는»을 뜻하므로 to share가 맞다.",
+     "level": 3,
+     "levelReason": "분사의 능동과 수동을 의미상 주어로 가르고 willing 뒤의 꼴까지 알아야 한다.",
+     "skills": [
+      "과거분사와 현재분사 구별하기",
+      "find의 목적격 보어",
+      "형용사 뒤 to부정사"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "아직 일어나지 않은 일을 머릿속에서 미리 겪어 보는 걱정을 두고 생각이 갈리는 두 글",
+  "slot": {
+   "id": "고1-5-38",
+   "grade": "고1",
+   "grouping": "pool",
+   "textType": "expository",
+   "field": "psychology",
+   "theme": "humanities",
+   "targetWords": [
+    "thick",
+    "capable",
+    "step",
+    "due",
+    "sample"
+   ],
+   "targetPhrases": [
+    "work on"
+   ],
+   "grammarTopic": "관계부사",
+   "questions": [
+    {
+     "q": 1,
+     "type": "gist",
+     "level": "mid",
+     "answer": 5
+    },
+    {
+     "q": 2,
+     "type": "implication",
+     "level": "low",
+     "answer": 4
+    },
+    {
+     "q": 3,
+     "type": "reference",
+     "level": "high",
+     "answer": 2
+    },
+    {
+     "q": 4,
+     "type": "insertion",
+     "level": "mid",
+     "answer": 5
+    },
+    {
+     "q": 5,
+     "type": "summary_writing",
+     "level": "high",
+     "answer": 0
+    },
+    {
+     "q": 6,
+     "type": "word_order",
+     "level": "mid",
+     "answer": 0
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-38",
+   "texts": [
+    {
+     "label": "A",
+     "marked": "Long before calendars existed, human beings were learning to picture days that had not yet arrived. [[4.1||]] That skill helped them prepare food for winter, but it also taught them to suffer over disasters in advance. [[4.2||]] Because many of the disasters we imagine never happen, worry is commonly dismissed as useless pain. [[4.3||]] Yet consider a cook who lies awake before a wedding dinner, imagining a broken oven and a sauce that becomes too thick. [[4.4||]] By morning, the cook has borrowed a second oven and practiced thinning a sample of the sauce. [[4.5||None of these steps would have occurred to someone who had slept peacefully, certain of success.]] Such confidence misses the real value of worry, which lets the mind rehearse in an empty theater, [[6.o||a place where we can make mistakes before they cost us anything]]."
+    },
+    {
+     "label": "B",
+     "marked": "Savings accounts and umbrellas exist because people learned to consider the possibilities of tomorrow. Worry grew from the same root, which may be the reason why many of us mistake [[3.1|it|it]] for preparation. Now picture a student with a report due on Friday, who spends three evenings imagining a disappointed teacher. By Thursday the report is still only a title, yet the student feels as exhausted as if [[3.2|it|it]] had been worked on for hours. Worry produces the feeling of effort, and [[3.3|it|it]] does this so convincingly that the real task is put off. Unlike a plan, which moves from step to step, [[3.4|it|it]] keeps returning to the same scene. However capable we may feel, worry is [[2.u|a door painted on a wall|a door painted on a wall]], and [[3.5|it|it]] leaves the actual work untouched."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "dismiss",
+     "ko": "(고려할 가치가 없다고) 일축하다"
+    },
+    {
+     "word": "convincingly",
+     "ko": "그럴듯하게, 설득력 있게"
+    }
+   ],
+   "translation": [
+    {
+     "en": "Long before calendars existed, human beings were learning to picture days that had not yet arrived.",
+     "ko": "달력이 있기 훨씬 전부터 인간은 아직 오지 않은 날들을 머릿속에 그리는 법을 배워 가고 있었다."
+    },
+    {
+     "en": "That skill helped them prepare food for winter, but it also taught them to suffer over disasters in advance.",
+     "ko": "그 능력은 겨울에 먹을 것을 준비하는 데 도움이 되었지만, 재난을 두고 미리 괴로워하는 법도 가르쳐 주었다."
+    },
+    {
+     "en": "Because many of the disasters we imagine never happen, worry is commonly dismissed as useless pain.",
+     "ko": "우리가 상상하는 재난 가운데 많은 것이 결코 일어나지 않기 때문에, 걱정은 흔히 쓸모없는 고통으로 일축된다."
+    },
+    {
+     "en": "Yet consider a cook who lies awake before a wedding dinner, imagining a broken oven and a sauce that becomes too thick.",
+     "ko": "그러나 결혼식 만찬을 앞두고 고장 난 오븐과 너무 걸쭉해진 소스를 상상하며 잠 못 드는 요리사를 생각해 보라."
+    },
+    {
+     "en": "By morning, the cook has borrowed a second oven and practiced thinning a sample of the sauce.",
+     "ko": "아침이 되면 요리사는 오븐을 하나 더 빌려 놓고, 소스를 조금 덜어 묽게 만드는 연습까지 해 둔 상태이다."
+    },
+    {
+     "en": "None of these steps would have occurred to someone who had slept peacefully, certain of success.",
+     "ko": "성공을 확신하며 평화롭게 잠든 사람이라면 이런 조치 가운데 어느 것도 떠올리지 못했을 것이다."
+    },
+    {
+     "en": "Such confidence misses the real value of worry, which lets the mind rehearse in an empty theater, a place where we can make mistakes before they cost us anything.",
+     "ko": "그런 자신감은 걱정의 진짜 가치를 놓치는데, 걱정은 마음이 텅 빈 극장, 곧 실수가 우리에게 어떤 대가를 치르게 하기 전에 실수해 볼 수 있는 곳에서 예행연습을 하게 해 준다."
+    },
+    {
+     "en": "Savings accounts and umbrellas exist because people learned to consider the possibilities of tomorrow.",
+     "ko": "예금 계좌와 우산은 사람들이 내일의 가능성을 헤아리는 법을 배웠기 때문에 존재한다."
+    },
+    {
+     "en": "Worry grew from the same root, which may be the reason why many of us mistake it for preparation.",
+     "ko": "걱정도 같은 뿌리에서 자라났는데, 아마 이것이 우리 가운데 많은 이가 걱정을 준비로 착각하는 이유일 것이다."
+    },
+    {
+     "en": "Now picture a student with a report due on Friday, who spends three evenings imagining a disappointed teacher.",
+     "ko": "이제 금요일까지 내야 할 보고서가 있는데, 실망한 선생님을 상상하며 사흘 저녁을 보내는 학생을 떠올려 보라."
+    },
+    {
+     "en": "By Thursday the report is still only a title, yet the student feels as exhausted as if it had been worked on for hours.",
+     "ko": "목요일이 되어도 보고서는 여전히 제목뿐인데, 학생은 마치 그것을 몇 시간 동안 작업하기라도 한 것처럼 지쳐 있다."
+    },
+    {
+     "en": "Worry produces the feeling of effort, and it does this so convincingly that the real task is put off.",
+     "ko": "걱정은 노력했다는 느낌을 만들어 내는데, 그 일을 너무나 그럴듯하게 해내서 진짜 과제는 미뤄지고 만다."
+    },
+    {
+     "en": "Unlike a plan, which moves from step to step, it keeps returning to the same scene.",
+     "ko": "한 단계 한 단계 나아가는 계획과 달리, 걱정은 같은 장면으로 자꾸 되돌아온다."
+    },
+    {
+     "en": "However capable we may feel, worry is a door painted on a wall, and it leaves the actual work untouched.",
+     "ko": "우리가 아무리 유능하다고 느낄지라도, 걱정은 벽에 그려진 문이며, 실제 일은 손도 대지 않은 채로 남겨 둔다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "thick",
+     "ko": "걸쭉한, 진한"
+    },
+    {
+     "word": "thin",
+     "ko": "묽게 하다"
+    },
+    {
+     "word": "sample",
+     "ko": "(시험 삼아 덜어 낸) 소량, 견본"
+    },
+    {
+     "word": "step",
+     "ko": "조치, 단계"
+    },
+    {
+     "word": "due",
+     "ko": "(제출) 기한이 된, ~까지 내야 하는"
+    },
+    {
+     "word": "capable",
+     "ko": "유능한, 할 수 있는"
+    },
+    {
+     "word": "work on",
+     "ko": "~을 작업하다, ~에 공을 들이다"
+    },
+    {
+     "word": "put off",
+     "ko": "미루다"
+    },
+    {
+     "word": "in advance",
+     "ko": "미리, 앞서"
+    },
+    {
+     "word": "rehearse",
+     "ko": "예행연습을 하다"
+    },
+    {
+     "word": "exhausted",
+     "ko": "몹시 지친"
+    },
+    {
+     "word": "untouched",
+     "ko": "손대지 않은"
+    }
+   ],
+   "structures": [
+    {
+     "en": "a place where we can make mistakes before they cost us anything",
+     "ko": "관계부사 where 가 이끄는 절이 a place 를 꾸며 «우리가 ~할 수 있는 곳»이라는 뜻을 나타낸다."
+    },
+    {
+     "en": "the student feels as exhausted as if it had been worked on for hours",
+     "ko": "as if + 과거완료: 실제로는 그러지 않았지만 «마치 ~했던 것처럼»이라는 뜻을 나타낸다."
+    }
+   ],
+   "keywords": [
+    "worry",
+    "rehearsal",
+    "preparation",
+    "future"
+   ],
+   "claims": [
+    "인간은 달력이 생기기 훨씬 전부터 앞날을 머릿속에 그릴 수 있었다.",
+    "앞날을 그려 보는 능력은 사람들이 겨울에 먹을 것을 준비하는 데 도움이 되었다.",
+    "사람들이 상상하는 재난 가운데 많은 것은 실제로 일어나지 않는다.",
+    "예금 계좌와 우산은 사람들이 앞날의 가능성을 생각했기 때문에 생겨났다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": "걱정이 닥칠 일에 대한 실제 대비가 되는지를 두고 견해가 갈린다.",
+     "distractors": [
+      {
+       "n": null,
+       "text": "앞날을 그려 보는 능력이 걱정의 뿌리인지를 두고 견해가 갈린다.",
+       "kind": "opposite",
+       "why": "두 글 모두 걱정이 앞날을 내다보는 능력에서 나왔다고 보므로 이 점에서는 견해가 갈리지 않는다."
+      },
+      {
+       "n": null,
+       "text": "일이 잘못될 때를 위해 여분을 마련해 둘 필요가 있는지를 두고 견해가 갈린다.",
+       "kind": "narrow",
+       "why": "여분의 오븐을 빌리는 것은 A의 요리사 사례에만 나오는 세부이고, B는 이를 다루지 않는다."
+      },
+      {
+       "n": null,
+       "text": "계획을 꼼꼼히 세울수록 걱정이 도리어 늘어나는지를 두고 견해가 갈린다.",
+       "kind": "borrowed",
+       "why": "계획은 B에서 걱정과 견주려고 꺼낸 말일 뿐, 계획이 걱정을 늘리는지는 어느 글도 따지지 않는다."
+      },
+      {
+       "n": null,
+       "text": "걱정이 많은 사람이 자신의 능력을 실제보다 낮추어 보는지를 두고 견해가 갈린다.",
+       "kind": "absent",
+       "why": "걱정하는 사람이 자기 능력을 어떻게 평가하는지는 두 글 모두 쟁점으로 삼지 않는다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Such confidence misses the real value of worry, which lets the mind rehearse in an empty theater, a place where we can make mistakes before they cost us anything.",
+      "Worry produces the feeling of effort, and it does this so convincingly that the real task is put off."
+     ],
+     "explanation": "A는 «the real value of worry»라는 말로 걱정이 닥칠 일을 미리 연습하게 해 준다고 본다. B는 걱정이 «the feeling of effort»만 만들고 진짜 과제는 미루게 한다고 본다. 따라서 두 글은 걱정이 실제 대비가 되는지를 두고 맞선다.",
+     "level": 3,
+     "levelReason": "선지가 모두 쟁점의 꼴이라 두 글의 결론을 저마다 찾아 견주어야 하고, 두 글이 함께 인정하는 내용과 한쪽 글의 세부가 함정으로 섞여 있다.",
+     "skills": [
+      "두 글의 주장 비교하기",
+      "세부와 요지 가려내기",
+      "공통점과 쟁점 구별하기"
+     ]
+    },
+    {
+     "q": 2,
+     "fill": "a door painted on a wall",
+     "correct": "a feeling of readiness that moves no work forward",
+     "distractors": [
+      {
+       "n": null,
+       "text": "a fear that looks far greater than the danger behind it",
+       "kind": "absent",
+       "why": "걱정이 실제 위험보다 부풀려진다는 내용은 B에 없고, B는 일이 진척되지 않는 점을 문제 삼는다."
+      },
+      {
+       "n": null,
+       "text": "a limit that we set for ourselves and blame on others",
+       "kind": "absent",
+       "why": "스스로 한계를 정하거나 남을 탓한다는 내용은 글에 없다."
+      },
+      {
+       "n": null,
+       "text": "a pleasant dream that hides how hard a task will be",
+       "kind": "opposite",
+       "why": "B의 학생은 즐거운 꿈이 아니라 실망한 선생님이라는 괴로운 장면을 떠올린다."
+      },
+      {
+       "n": null,
+       "text": "a chance that most people pass by without noticing",
+       "kind": "absent",
+       "why": "사람들이 기회를 알아보지 못한다는 내용은 글에 없다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "However capable we may feel, worry is a door painted on a wall, and it leaves the actual work untouched.",
+      "Worry produces the feeling of effort, and it does this so convincingly that the real task is put off."
+     ],
+     "explanation": "벽에 그려진 문은 문처럼 보여도 지나갈 수 없다. 글에서 걱정은 «mistake it for preparation»이라는 말처럼 준비로 착각되지만, 바로 뒤의 «leaves the actual work untouched»처럼 실제 일은 그대로 남긴다. 따라서 준비된 듯한 느낌만 줄 뿐 일을 나아가게 하지 못한다는 뜻이다.",
+     "level": 2,
+     "levelReason": "비유만으로는 여러 뜻이 가능하지만 같은 문장의 뒷부분이 뜻을 바로 좁혀 주어 추론 단계가 짧다.",
+     "skills": [
+      "비유의 뜻 파악하기",
+      "앞뒤 문맥에서 근거 찾기"
+     ]
+    },
+    {
+     "q": 3,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "fits",
+       "why": "많은 사람이 준비로 착각하는 것은 문장의 주어인 걱정이다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "fits",
+       "why": "노력했다는 느낌을 그럴듯하게 만들어 내는 것은 앞 절의 주어인 걱정이다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "fits",
+       "why": "계획과 달리 같은 장면으로 되돌아오는 것은 걱정이다."
+      },
+      {
+       "n": 5,
+       "text": null,
+       "kind": "fits",
+       "why": "실제 일을 손대지 않은 채 남겨 두는 것은 앞 절의 주어인 걱정이다."
+      }
+     ],
+     "refers": [
+      "걱정",
+      "보고서",
+      "걱정",
+      "걱정",
+      "걱정"
+     ],
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "By Thursday the report is still only a title, yet the student feels as exhausted as if it had been worked on for hours.",
+      "Worry produces the feeling of effort, and it does this so convincingly that the real task is put off."
+     ],
+     "explanation": "«had been worked on for hours»의 주어는 사람이 몇 시간 동안 작업할 대상이므로 앞에 나온 the report를 가리킨다. 나머지는 준비로 착각되고, 노력했다는 느낌을 만들고, 같은 장면으로 되돌아오며, 일을 그대로 남겨 두는 것이므로 모두 worry를 가리킨다.",
+     "level": 4,
+     "levelReason": "다섯 자리가 모두 같은 꼴의 it이고 가까이에 다른 단수 명사가 있어, 문장마다 서술어의 뜻과 글의 흐름으로 앞말을 가려야 한다.",
+     "skills": [
+      "대명사의 앞말 찾기",
+      "수동태의 주어 파악하기",
+      "글의 흐름 따라가기"
+     ]
+    },
+    {
+     "q": 4,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "misplaced",
+       "why": "앞에 these steps가 가리킬 조치가 없고, 뒤의 That skill은 앞날을 그리는 능력을 곧바로 받는다."
+      },
+      {
+       "n": 2,
+       "text": null,
+       "kind": "misplaced",
+       "why": "아직 구체적인 조치가 나오지 않았고, 재난을 미리 걱정한다는 말이 다음 문장으로 바로 이어진다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "misplaced",
+       "why": "걱정이 쓸모없다는 통념을 말한 뒤 Yet으로 반박이 시작되는 자리라 조치를 가리킬 수 없다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "misplaced",
+       "why": "요리사가 상상한 일만 나왔을 뿐 실제로 취한 조치는 다음 문장에 나온다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "By morning, the cook has borrowed a second oven and practiced thinning a sample of the sauce.",
+      "Such confidence misses the real value of worry, which lets the mind rehearse in an empty theater, a place where we can make mistakes before they cost us anything."
+     ],
+     "explanation": "주어진 문장의 «these steps»는 오븐을 하나 더 빌리고 소스를 묽게 만드는 연습을 한 일을 가리키므로 그 문장 뒤에 와야 한다. 또 뒤 문장의 «Such confidence»는 주어진 문장의 «certain of success»를 받는다. 이 문장이 없으면 «Such confidence»가 가리킬 말이 앞에 없어 흐름이 끊긴다.",
+     "level": 3,
+     "levelReason": "these steps와 Such confidence라는 두 단서를 앞뒤에서 함께 확인해야 한다.",
+     "skills": [
+      "지시어가 가리키는 말 찾기",
+      "문장 사이의 연결 파악하기",
+      "사례의 흐름 이해하기"
+     ]
+    },
+    {
+     "q": 5,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": "According to A, picturing trouble beforehand serves as a ___(A)___ for what may come, whereas B claims that it offers only a sense of ___(B)___ and delays what truly needs doing.",
+     "open": {
+      "conditions": [
+       {
+        "kind": "from_text",
+        "text": "글에서 찾아 한 낱말로 쓸 것"
+       },
+       {
+        "kind": "form",
+        "text": "(A)는 어형을 바꾸고, (B)는 글에 나온 꼴 그대로 쓸 것"
+       },
+       {
+        "kind": "initial",
+        "text": "(A)는 r로, (B)는 e로 시작할 것"
+       }
+      ],
+      "answers": [
+       "rehearsal",
+       "effort"
+      ],
+      "accepted": [
+       [],
+       []
+      ],
+      "criteria": [
+       {
+        "what": "(A)에 rehearse를 명사형 rehearsal로 바꾸어 바르게 썼다",
+        "share": 50
+       },
+       {
+        "what": "(B)에 effort를 글에 나온 꼴 그대로 바르게 썼다",
+        "share": 50
+       }
+      ]
+     },
+     "evidence": [
+      "Such confidence misses the real value of worry, which lets the mind rehearse in an empty theater",
+      "Worry produces the feeling of effort, and it does this so convincingly that the real task is put off."
+     ],
+     "explanation": "A는 걱정이 마음을 «rehearse»하게 한다고 하므로, 관사 a 뒤에는 이 동사의 명사형 rehearsal이 온다. B는 걱정이 «the feeling of effort»를 만들고 진짜 과제를 미루게 한다고 하므로, a sense of 뒤에는 글에 나온 명사 effort가 그대로 온다.",
+     "level": 4,
+     "levelReason": "두 글의 핵심을 저마다 한 낱말로 잡아야 하고, 요약문이 본문을 바꿔 말한 데다 한 낱말은 품사까지 바꾸어야 한다.",
+     "skills": [
+      "두 글의 핵심어 찾기",
+      "바꿔 말한 표현 알아보기",
+      "동사를 명사형으로 바꾸기"
+     ]
+    },
+    {
+     "q": 6,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": null,
+     "open": {
+      "conditions": [
+       {
+        "kind": "include",
+        "text": "<보기>의 낱말을 모두 한 번씩만 쓸 것"
+       },
+       {
+        "kind": "no_extra",
+        "text": "낱말을 더하거나 어형을 바꾸지 말 것"
+       },
+       {
+        "kind": "grammar",
+        "text": "관계부사가 이끄는 절이 앞의 명사를 꾸미게 할 것"
+       }
+      ],
+      "answers": [
+       "a place where we can make mistakes before they cost us anything"
+      ],
+      "accepted": [
+       []
+      ],
+      "criteria": [
+       {
+        "what": "a place 뒤에 관계부사 where 가 이끄는 절을 바르게 이었다",
+        "share": 40
+       },
+       {
+        "what": "we can make mistakes 를 바른 어순으로 썼다",
+        "share": 30
+       },
+       {
+        "what": "before they cost us anything 을 바른 어순으로 썼다",
+        "share": 30
+       }
+      ]
+     },
+     "evidence": [
+      "which lets the mind rehearse in an empty theater",
+      "By morning, the cook has borrowed a second oven and practiced thinning a sample of the sauce."
+     ],
+     "explanation": "빈칸은 바로 앞의 «an empty theater»를 다시 설명하는 말이므로 a place로 시작하고, 관계부사 where가 이끄는 절이 이를 꾸민다. 미리 연습하는 곳이니 실수해 볼 수 있다는 말이 먼저 온다. they는 mistakes를 받고, cost 뒤에는 us와 anything이 차례로 온다.",
+     "level": 3,
+     "levelReason": "관계부사절 안에 before 절이 다시 들어 있고, cost 뒤에 목적어 두 개를 차례대로 놓아야 한다.",
+     "skills": [
+      "관계부사 where 쓰기",
+      "접속사 before 로 절 잇기",
+      "목적어 두 개의 어순 알기"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "저녁마다 전화해 무엇을 먹었느냐고만 묻는 할머니를 귀찮아하던 대학생 손자 노아의 일",
+  "slot": {
+   "id": "고1-5-36",
+   "grade": "고1",
+   "grouping": "together",
+   "textType": "narrative",
+   "field": null,
+   "theme": "daily",
+   "targetWords": [
+    "strange",
+    "lab",
+    "plain",
+    "university",
+    "admire"
+   ],
+   "targetPhrases": [
+    "at first",
+    "spend 시간 -ing"
+   ],
+   "grammarTopic": "부사절",
+   "questions": [
+    {
+     "q": 1,
+     "type": "order",
+     "level": "mid",
+     "answer": 3
+    },
+    {
+     "q": 2,
+     "type": "reference",
+     "level": "mid",
+     "answer": 1
+    },
+    {
+     "q": 3,
+     "type": "detail",
+     "level": "high",
+     "answer": 1
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-36",
+   "texts": [
+    {
+     "label": null,
+     "marked": "Every evening at seven, Noah's phone rang in his room at the university, and it was always his grandmother with the same question: \"What did you eat today?\" \"Noodles,\" he would say, or \"Plain rice and two eggs,\" still typing his lab report while she waited for more. One night his roommate, Felix, who admired her for never missing a day, asked why [[2.1|he|he]] always sounded so bored. \"It's like answering a survey,\" Noah said with a shrug. \"I don't think she's curious about my life at all.\" [[1.cut]]That Saturday, the two of them took the bus to her house because the shelf above her stove had come loose. Noah spent an hour fixing it while Felix held the screws, and then his grandmother called them to the table. At first Noah saw only an ordinary lunch, but then a strange feeling came over [[2.2|him|him]]. Next to the noodles stood a bowl of plain rice with two eggs, and behind it was the bean soup he had eaten on Thursday. [[1.cut]]\"Grandma, this is everything I ate this week,\" he said, pointing from one dish to the next. Felix leaned over the rice and started to laugh, since [[2.3|he|he]] had heard every one of those calls from the next bed. The old woman wiped her hands on her apron and looked a little shy. \"Whatever you tell me, I cook the next day,\" she said. \"If I eat what you ate, it feels as if we're sitting at the same table.\" [[1.cut]]Her words made Noah put down the spoon he had just picked up. He thought of all the evenings when [[2.4|he|he]] had said \"Nothing special\" just to end the call. The next evening, ten minutes before seven, he pushed his laptop aside and picked up the phone himself. \"Grandma, what did you eat today?\" For a few seconds there was only the tick of her kitchen clock. Then she laughed and began describing a pumpkin soup, and Noah reached for a pen so that [[2.5|he|he]] could write it all down."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "screw",
+     "ko": "나사"
+    },
+    {
+     "word": "apron",
+     "ko": "앞치마"
+    }
+   ],
+   "translation": [
+    {
+     "en": "Every evening at seven, Noah's phone rang in his room at the university, and it was always his grandmother with the same question: \"What did you eat today?\"",
+     "ko": "매일 저녁 일곱 시면 대학 기숙사 방에서 노아의 전화가 울렸고, 전화를 건 사람은 언제나 할머니였으며 질문도 늘 같았다. \"오늘 뭐 먹었니?\""
+    },
+    {
+     "en": "\"Noodles,\" he would say, or \"Plain rice and two eggs,\" still typing his lab report while she waited for more.",
+     "ko": "할머니가 말이 더 이어지기를 기다리는 동안에도 그는 계속 실험 보고서를 타자하면서 \"국수요.\"라거나 \"맨밥에 달걀 두 개요.\"라고 말하곤 했다."
+    },
+    {
+     "en": "One night his roommate, Felix, who admired her for never missing a day, asked why he always sounded so bored.",
+     "ko": "어느 날 밤, 하루도 거르지 않는 할머니를 대단하게 여기던 룸메이트 펠릭스가 그에게 왜 늘 그렇게 지루한 목소리냐고 물었다."
+    },
+    {
+     "en": "\"It's like answering a survey,\" Noah said with a shrug.",
+     "ko": "\"설문 조사에 답하는 것 같거든.\" 노아가 어깨를 으쓱하며 말했다."
+    },
+    {
+     "en": "\"I don't think she's curious about my life at all.\"",
+     "ko": "\"할머니는 내 생활이 전혀 궁금하지 않으신 것 같아.\""
+    },
+    {
+     "en": "That Saturday, the two of them took the bus to her house because the shelf above her stove had come loose.",
+     "ko": "그 주 토요일, 할머니 댁 가스레인지 위의 선반이 헐거워져서 두 사람은 버스를 타고 그곳으로 갔다."
+    },
+    {
+     "en": "Noah spent an hour fixing it while Felix held the screws, and then his grandmother called them to the table.",
+     "ko": "펠릭스가 나사를 들고 있는 동안 노아는 한 시간을 들여 선반을 고쳤고, 그러고 나자 할머니가 두 사람을 식탁으로 불렀다."
+    },
+    {
+     "en": "At first Noah saw only an ordinary lunch, but then a strange feeling came over him.",
+     "ko": "처음에 노아의 눈에는 그저 평범한 점심으로 보였지만, 곧 이상한 느낌이 그에게 밀려왔다."
+    },
+    {
+     "en": "Next to the noodles stood a bowl of plain rice with two eggs, and behind it was the bean soup he had eaten on Thursday.",
+     "ko": "국수 옆에는 달걀 두 개를 얹은 맨밥 한 그릇이 있었고, 그 뒤에는 그가 목요일에 먹었던 콩 수프가 있었다."
+    },
+    {
+     "en": "\"Grandma, this is everything I ate this week,\" he said, pointing from one dish to the next.",
+     "ko": "\"할머니, 이거 전부 제가 이번 주에 먹은 거잖아요.\" 그가 음식을 하나하나 가리키며 말했다."
+    },
+    {
+     "en": "Felix leaned over the rice and started to laugh, since he had heard every one of those calls from the next bed.",
+     "ko": "펠릭스는 밥그릇 위로 몸을 숙이더니 웃기 시작했는데, 옆 침대에서 그 통화를 빠짐없이 들어 왔기 때문이었다."
+    },
+    {
+     "en": "The old woman wiped her hands on her apron and looked a little shy.",
+     "ko": "할머니는 앞치마에 손을 닦으며 조금 수줍은 표정을 지었다."
+    },
+    {
+     "en": "\"Whatever you tell me, I cook the next day,\" she said.",
+     "ko": "\"네가 말해 주는 건 뭐든 다음 날 내가 해 먹는단다.\" 할머니가 말했다."
+    },
+    {
+     "en": "\"If I eat what you ate, it feels as if we're sitting at the same table.\"",
+     "ko": "\"네가 먹은 걸 나도 먹으면, 우리가 한 상에 앉아 있는 것 같거든.\""
+    },
+    {
+     "en": "Her words made Noah put down the spoon he had just picked up.",
+     "ko": "그 말에 노아는 막 집어 든 숟가락을 내려놓았다."
+    },
+    {
+     "en": "He thought of all the evenings when he had said \"Nothing special\" just to end the call.",
+     "ko": "그는 그저 전화를 끊으려고 \"별거 안 먹었어요.\"라고 말했던 모든 저녁을 떠올렸다."
+    },
+    {
+     "en": "The next evening, ten minutes before seven, he pushed his laptop aside and picked up the phone himself.",
+     "ko": "다음 날 저녁 일곱 시 십 분 전, 그는 노트북을 옆으로 밀어 놓고 직접 전화기를 들었다."
+    },
+    {
+     "en": "\"Grandma, what did you eat today?\"",
+     "ko": "\"할머니, 오늘 뭐 드셨어요?\""
+    },
+    {
+     "en": "For a few seconds there was only the tick of her kitchen clock.",
+     "ko": "몇 초 동안 할머니 댁 부엌 시계의 똑딱거리는 소리만 들렸다."
+    },
+    {
+     "en": "Then she laughed and began describing a pumpkin soup, and Noah reached for a pen so that he could write it all down.",
+     "ko": "이윽고 할머니가 웃으며 호박 수프 이야기를 시작했고, 노아는 그 말을 모두 받아 적으려고 펜으로 손을 뻗었다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "university",
+     "ko": "대학교"
+    },
+    {
+     "word": "noodle",
+     "ko": "국수, 면"
+    },
+    {
+     "word": "plain",
+     "ko": "아무것도 넣지 않은, 담백한"
+    },
+    {
+     "word": "lab",
+     "ko": "실험실, 실험"
+    },
+    {
+     "word": "admire",
+     "ko": "대단하게 여기다, 감탄하다"
+    },
+    {
+     "word": "strange",
+     "ko": "이상한, 묘한"
+    },
+    {
+     "word": "survey",
+     "ko": "설문 조사"
+    },
+    {
+     "word": "shrug",
+     "ko": "어깨를 으쓱하기"
+    },
+    {
+     "word": "pumpkin",
+     "ko": "호박"
+    },
+    {
+     "word": "come loose",
+     "ko": "헐거워지다"
+    },
+    {
+     "word": "at first",
+     "ko": "처음에는"
+    },
+    {
+     "word": "spend 시간 -ing",
+     "ko": "~하는 데 시간을 들이다"
+    },
+    {
+     "word": "come over",
+     "ko": "(감정이) ~에게 밀려오다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "If I eat what you ate, it feels as if we're sitting at the same table.",
+     "ko": "조건의 부사절 if(~하면)와 as if(마치 ~인 것처럼)가 함께 쓰였고, what you ate는 '네가 먹은 것'이라는 뜻의 명사절이다."
+    },
+    {
+     "en": "Noah reached for a pen so that he could write it all down",
+     "ko": "so that + 주어 + could: '~할 수 있도록'이라는 목적을 나타내는 부사절이다."
+    }
+   ],
+   "keywords": [
+    "grandmother",
+    "phone call",
+    "meal",
+    "family"
+   ],
+   "claims": [],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "That Saturday, the two of them took the bus to her house because the shelf above her stove had come loose.",
+      "\"Grandma, this is everything I ate this week,\" he said, pointing from one dish to the next.",
+      "Her words made Noah put down the spoon he had just picked up."
+     ],
+     "explanation": "the two of them는 주어진 글에서 이야기를 나눈 Noah와 Felix를 받으므로 할머니 댁을 찾아간 장면이 먼저 온다. this is everything I ate this week의 this는 식탁에 놓인 국수와 밥, 콩 수프를 가리키므로 그 뒤에 이어진다. Her words는 네가 먹은 것을 나도 먹는다는 할머니의 말을 받으므로 숟가락을 내려놓는 장면이 마지막이다.",
+     "level": 3,
+     "levelReason": "the two of them, this, Her words가 받는 내용을 앞 토막에서 하나씩 찾아 이어야 한다.",
+     "skills": [
+      "대명사의 앞말 찾기",
+      "시간 표현으로 차례 잡기",
+      "사건의 원인과 반응 잇기"
+     ]
+    },
+    {
+     "q": 2,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "fits",
+       "why": "Felix의 물음에 Noah가 자기 이야기로 답하므로 지루한 목소리를 낸 사람은 Noah이다."
+      },
+      {
+       "n": 2,
+       "text": null,
+       "kind": "fits",
+       "why": "평범한 점심이라고 여기다가 이상한 느낌을 받은 사람은 같은 문장의 주어인 Noah이다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "fits",
+       "why": "전화를 끊으려고 별거 없다고 답했던 사람은 할머니의 전화를 받아 온 Noah이다."
+      },
+      {
+       "n": 5,
+       "text": null,
+       "kind": "fits",
+       "why": "펜으로 손을 뻗어 할머니의 말을 받아 적으려는 사람은 Noah이다."
+      }
+     ],
+     "refers": [
+      "Noah",
+      "Noah",
+      "Felix",
+      "Noah",
+      "Noah"
+     ],
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Felix leaned over the rice and started to laugh, since he had heard every one of those calls from the next bed.",
+      "One night his roommate, Felix, who admired her for never missing a day, asked why he always sounded so bored."
+     ],
+     "explanation": "had heard every one of those calls from the next bed의 주어는 옆 침대에서 통화를 들어 온 사람이다. 앞에서 Felix를 his roommate라고 했으므로 이 he는 Felix를 가리킨다. 나머지는 모두 할머니의 전화를 받고, 음식을 알아보고, 먼저 전화를 건 Noah를 가리킨다.",
+     "level": 3,
+     "levelReason": "두 남자가 같은 장면에 나와, 룸메이트라는 앞의 정보와 옆 침대라는 단서를 묶어야 가리키는 사람이 갈린다.",
+     "skills": [
+      "대명사의 앞말 찾기",
+      "인물의 행동 구별하기",
+      "떨어진 단서 묶기"
+     ]
+    },
+    {
+     "q": 3,
+     "fill": null,
+     "correct": "Noah는 저녁마다 걸려 온 할머니의 전화에 하던 일을 멈추고 대답했다.",
+     "distractors": [
+      {
+       "n": null,
+       "text": "Felix는 날마다 빠짐없이 전화하는 할머니를 대단하게 여겼다.",
+       "kind": "fits",
+       "why": "who admired her for never missing a day와 일치한다."
+      },
+      {
+       "n": null,
+       "text": "Noah가 할머니 댁을 찾은 데에는 손봐야 할 것이 있다는 사정이 있었다.",
+       "kind": "fits",
+       "why": "선반이 헐거워져서 버스를 타고 갔다는 내용과 일치한다."
+      },
+      {
+       "n": null,
+       "text": "할머니가 차린 점심은 처음에 Noah의 눈에 별다를 것이 없어 보였다.",
+       "kind": "fits",
+       "why": "At first Noah saw only an ordinary lunch와 일치한다."
+      },
+      {
+       "n": null,
+       "text": "Noah가 직접 전화를 건 때는 평소 할머니의 전화가 오던 시각보다 일렀다.",
+       "kind": "fits",
+       "why": "할머니의 전화는 일곱 시에 왔고 Noah는 일곱 시 십 분 전에 전화기를 들었으므로 일치한다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "\"Noodles,\" he would say, or \"Plain rice and two eggs,\" still typing his lab report while she waited for more."
+     ],
+     "explanation": "still typing his lab report는 Noah가 실험 보고서를 계속 쓰면서 대답했다는 뜻이므로, 하던 일을 멈추고 대답했다는 말은 글과 어긋난다. 직접 전화를 건 시각은 처음의 at seven과 끝의 ten minutes before seven을 견주면 평소보다 일렀음을 알 수 있다.",
+     "level": 4,
+     "levelReason": "선지가 본문을 바꿔 말하고, 분사구문의 동시 동작을 정확히 읽으며 글의 처음과 끝에 나온 시각까지 견주어야 한다.",
+     "skills": [
+      "세부 내용 확인하기",
+      "분사구문의 뜻 읽기",
+      "바꿔 말한 표현 알아보기",
+      "떨어진 정보 견주기"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "동네 수영장을 찾은 이용객 비율을 시간대별로 평일과 주말로 나누어 견준 막대 도표",
+  "slot": {
+   "id": "고1-5-15",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "chart",
+   "field": null,
+   "theme": "leisure",
+   "targetWords": [
+    "fortunate",
+    "establish",
+    "fit",
+    "plenty",
+    "count"
+   ],
+   "targetPhrases": [
+    "as for"
+   ],
+   "grammarTopic": "강조, 도치",
+   "questions": [
+    {
+     "q": 1,
+     "type": "chart",
+     "level": "low",
+     "answer": 5
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-15",
+   "texts": [
+    {
+     "label": null,
+     "marked": "The graph above shows the percentage of visitors counted during five time periods on weekdays and weekends at Tilbrook Pool, which was established to help residents keep fit. [[1.1|On weekdays, it was from 6 p.m. to 9 p.m. that the pool was busiest, drawing 38 percent of its visitors.|On weekdays, it was from 6 p.m. to 9 p.m. that the pool was busiest, drawing 38 percent of its visitors.]] [[1.2|As for weekends, the largest share came from 9 a.m. to noon, when the percentage was twice the weekday figure.|As for weekends, the largest share came from 9 a.m. to noon, when the percentage was twice the weekday figure.]] [[1.3|The gap between weekdays and weekends was widest from 6 p.m. to 9 p.m., with a difference of 26 percentage points.|The gap between weekdays and weekends was widest from 6 p.m. to 9 p.m., with a difference of 26 percentage points.]] [[1.4|From 3 p.m. to 6 p.m., however, the two percentages were nearly the same, differing by only 2 percentage points.|From 3 p.m. to 6 p.m., however, the two percentages were nearly the same, differing by only 2 percentage points.]] [[1.5|Swimmers fortunate enough to have a flexible schedule can find plenty of space from noon to 3 p.m., when the percentage of visitors was lowest on both weekdays and weekends.|Swimmers fortunate enough to have a flexible schedule can find plenty of space from 6 a.m. to 9 a.m., when the percentage of visitors was lowest on both weekdays and weekends.]]"
+    }
+   ],
+   "chart": {
+    "version": "elem-1",
+    "kind": "groupedBarChart",
+    "title": "Visitors to Tilbrook Pool by Time of Day",
+    "categories": [
+     "6–9 AM",
+     "9 AM–noon",
+     "Noon–3 PM",
+     "3–6 PM",
+     "6–9 PM"
+    ],
+    "series": [
+     {
+      "name": "Weekdays",
+      "values": [
+       10,
+       16,
+       14,
+       22,
+       38
+      ]
+     },
+     {
+      "name": "Weekends",
+      "values": [
+       6,
+       32,
+       26,
+       24,
+       12
+      ]
+     }
+    ],
+    "yLabel": "(%)",
+    "yMax": 40,
+    "yStep": 10,
+    "valueLabels": true
+   },
+   "notes": [
+    {
+     "word": "flexible",
+     "ko": "융통성 있는, 조절하기 쉬운"
+    }
+   ],
+   "translation": [
+    {
+     "en": "The graph above shows the percentage of visitors counted during five time periods on weekdays and weekends at Tilbrook Pool, which was established to help residents keep fit.",
+     "ko": "위 그래프는 주민들의 건강 유지를 돕기 위해 세워진 Tilbrook 수영장에서 평일과 주말에 다섯 시간대별로 집계한 이용객의 비율을 보여 준다."
+    },
+    {
+     "en": "On weekdays, it was from 6 p.m. to 9 p.m. that the pool was busiest, drawing 38 percent of its visitors.",
+     "ko": "평일에 수영장이 가장 붐빈 것은 바로 오후 6시부터 9시까지로, 이용객의 38퍼센트가 이때 찾아왔다."
+    },
+    {
+     "en": "As for weekends, the largest share came from 9 a.m. to noon, when the percentage was twice the weekday figure.",
+     "ko": "주말의 경우에는 오전 9시부터 정오까지 가장 많은 비율이 찾아왔는데, 이때의 비율은 평일 수치의 두 배였다."
+    },
+    {
+     "en": "The gap between weekdays and weekends was widest from 6 p.m. to 9 p.m., with a difference of 26 percentage points.",
+     "ko": "평일과 주말의 격차는 오후 6시부터 9시까지가 가장 커서, 26퍼센트포인트의 차이가 났다."
+    },
+    {
+     "en": "From 3 p.m. to 6 p.m., however, the two percentages were nearly the same, differing by only 2 percentage points.",
+     "ko": "하지만 오후 3시부터 6시까지는 두 비율이 거의 같아서, 겨우 2퍼센트포인트밖에 차이 나지 않았다."
+    },
+    {
+     "en": "Swimmers fortunate enough to have a flexible schedule can find plenty of space from 6 a.m. to 9 a.m., when the percentage of visitors was lowest on both weekdays and weekends.",
+     "ko": "운 좋게 일정을 자유롭게 조절할 수 있는 사람이라면 오전 6시부터 9시까지 넉넉한 공간에서 수영할 수 있는데, 이때는 평일과 주말 모두 이용객 비율이 가장 낮았다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "count",
+     "ko": "(수를) 세다, 집계하다"
+    },
+    {
+     "word": "establish",
+     "ko": "세우다, 설립하다"
+    },
+    {
+     "word": "fit",
+     "ko": "(몸이) 건강한, 탄탄한"
+    },
+    {
+     "word": "fortunate",
+     "ko": "운 좋은"
+    },
+    {
+     "word": "plenty",
+     "ko": "많음, 충분한 양(plenty of: 많은)"
+    },
+    {
+     "word": "as for",
+     "ko": "~의 경우에는, ~에 관해서는"
+    },
+    {
+     "word": "resident",
+     "ko": "주민"
+    },
+    {
+     "word": "share",
+     "ko": "몫, 비율"
+    },
+    {
+     "word": "differ",
+     "ko": "다르다, 차이가 나다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "it was from 6 p.m. to 9 p.m. that the pool was busiest",
+     "ko": "「it was ~ that …」 강조 구문: …한 것은 바로 ~였다(시간을 나타내는 부사구를 강조)"
+    },
+    {
+     "en": "from 6 a.m. to 9 a.m., when the percentage of visitors was lowest",
+     "ko": "「시간, when …」 관계부사의 계속적 용법: 그런데 그때는 …하다"
+    }
+   ],
+   "keywords": [
+    "pool",
+    "visitors",
+    "weekdays",
+    "weekends"
+   ],
+   "claims": [],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "fits",
+       "why": "평일 막대는 오후 6시부터 9시까지가 38퍼센트로 가장 높으므로 도표와 일치한다."
+      },
+      {
+       "n": 2,
+       "text": null,
+       "kind": "fits",
+       "why": "주말 막대는 오전 9시부터 정오까지가 32퍼센트로 가장 높고 평일 16퍼센트의 두 배이므로 도표와 일치한다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "fits",
+       "why": "오후 6시부터 9시까지 평일 38퍼센트와 주말 12퍼센트의 차이는 26퍼센트포인트로 다섯 시간대 가운데 가장 크므로 도표와 일치한다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "fits",
+       "why": "오후 3시부터 6시까지 평일은 22퍼센트, 주말은 24퍼센트로 2퍼센트포인트 차이이므로 도표와 일치한다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Swimmers fortunate enough to have a flexible schedule can find plenty of space from 6 a.m. to 9 a.m., when the percentage of visitors was lowest on both weekdays and weekends."
+     ],
+     "explanation": "이용객 비율이 평일과 주말 모두 가장 낮은(lowest on both weekdays and weekends) 때는 평일 10퍼센트, 주말 6퍼센트인 오전 6시부터 9시까지다. 정오부터 오후 3시까지는 평일 14퍼센트, 주말 26퍼센트로 어느 쪽에서도 가장 낮지 않다. 따라서 from noon to 3 p.m.이라고 한 문장이 도표와 일치하지 않는다.",
+     "level": 2,
+     "levelReason": "막대의 높이를 견주면 바로 확인되지만, 순위와 배수, 차이를 평일과 주말 두 계열에서 모두 따져야 한다.",
+     "skills": [
+      "도표 수치 읽기",
+      "최상급과 배수 표현 이해",
+      "두 항목의 차이 계산하기"
+     ]
+    }
+   ]
+  },
+  "figure": "<svg viewBox=\"0 0 360 256.7\" xmlns=\"http://www.w3.org/2000/svg\"><g data-label=\"Visitors to Tilbrook Pool by Time of Day\" data-anchor=\"middle\" data-x=\"180.000\" data-y=\"9.280\" data-base=\"13.609\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"254.670\" data-a=\"9.100\" data-d=\"2.600\" transform=\"translate(52.665 13.609) scale(0.013000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"1D415\" d=\"M592 686H604Q615 685 631 685T666 684T700 684T724 683Q829 683 835 686H843V624H744L611 315Q584 254 546 165Q492 40 482 19T461 -6L460 -7H409Q398 -4 391 9Q385 20 257 315L124 624H25V686H36Q57 683 190 683Q340 683 364 686H377V624H289L384 403L480 185L492 212Q504 240 529 298T575 405L670 624H582V686H592Z\"></path><path data-c=\"1D422\" d=\"M72 610Q72 649 98 672T159 695Q193 693 217 670T241 610Q241 572 217 549T157 525Q120 525 96 548T72 610ZM46 442L136 446L226 450H232V62H294V0H286Q271 3 171 3Q67 3 49 0H40V62H109V209Q109 358 108 362Q103 380 55 380H43V442H46Z\" transform=\"translate(869,0)\"></path><path data-c=\"1D42C\" d=\"M38 315Q38 339 45 360T70 404T127 440T223 453Q273 453 320 436L338 445L357 453H366Q380 453 383 447T386 403V387V355Q386 331 383 326T365 321H355H349Q333 321 329 324T324 341Q317 406 224 406H216Q123 406 123 353Q123 334 143 321T188 304T244 294T285 286Q305 281 325 273T373 237T412 172Q414 162 414 142Q414 -6 230 -6Q154 -6 117 22L68 -6H58Q44 -6 41 0T38 42V73Q38 85 38 101T37 122Q37 144 42 148T68 153H75Q87 153 91 151T97 147T103 132Q131 46 220 46H230Q257 46 265 47Q330 58 330 108Q330 127 316 142Q300 156 284 162Q271 168 212 178T122 202Q38 243 38 315Z\" transform=\"translate(1188,0)\"></path><path data-c=\"1D422\" d=\"M72 610Q72 649 98 672T159 695Q193 693 217 670T241 610Q241 572 217 549T157 525Q120 525 96 548T72 610ZM46 442L136 446L226 450H232V62H294V0H286Q271 3 171 3Q67 3 49 0H40V62H109V209Q109 358 108 362Q103 380 55 380H43V442H46Z\" transform=\"translate(1642,0)\"></path><path data-c=\"1D42D\" d=\"M272 49Q320 49 320 136V145V177H382V143Q382 106 380 99Q374 62 349 36T285 -2L272 -5H247Q173 -5 134 27Q109 46 102 74T94 160Q94 171 94 199T95 245V382H21V433H25Q58 433 90 456Q121 479 140 523T162 621V635H224V444H363V382H224V239V207V149Q224 98 228 81T249 55Q261 49 272 49Z\" transform=\"translate(1961,0)\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(2408,0)\"></path><path data-c=\"1D42B\" d=\"M405 293T374 293T324 312T305 361Q305 378 312 394Q315 397 315 399Q305 399 294 394T266 375T238 329T222 249Q221 241 221 149V62H308V0H298Q280 3 161 3Q47 3 38 0H29V62H98V210V303Q98 353 96 363T83 376Q69 380 42 380H29V442H32L118 446Q204 450 205 450H210V414L211 378Q247 449 315 449H321Q384 449 413 422T442 360Q442 332 424 313Z\" transform=\"translate(2983,0)\"></path><path data-c=\"1D42C\" d=\"M38 315Q38 339 45 360T70 404T127 440T223 453Q273 453 320 436L338 445L357 453H366Q380 453 383 447T386 403V387V355Q386 331 383 326T365 321H355H349Q333 321 329 324T324 341Q317 406 224 406H216Q123 406 123 353Q123 334 143 321T188 304T244 294T285 286Q305 281 325 273T373 237T412 172Q414 162 414 142Q414 -6 230 -6Q154 -6 117 22L68 -6H58Q44 -6 41 0T38 42V73Q38 85 38 101T37 122Q37 144 42 148T68 153H75Q87 153 91 151T97 147T103 132Q131 46 220 46H230Q257 46 265 47Q330 58 330 108Q330 127 316 142Q300 156 284 162Q271 168 212 178T122 202Q38 243 38 315Z\" transform=\"translate(3457,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(3911,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(4078,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D42D\" d=\"M272 49Q320 49 320 136V145V177H382V143Q382 106 380 99Q374 62 349 36T285 -2L272 -5H247Q173 -5 134 27Q109 46 102 74T94 160Q94 171 94 199T95 245V382H21V433H25Q58 433 90 456Q121 479 140 523T162 621V635H224V444H363V382H224V239V207V149Q224 98 228 81T249 55Q261 49 272 49Z\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(447,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(5100,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(5267,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D413\" d=\"M41 425Q41 426 51 545T62 669V675H737V669Q738 665 748 546T758 425V419H696V425Q687 517 669 555T595 607Q578 612 522 613H478V62H631V0H615Q585 3 399 3Q214 3 184 0H168V62H321V613H277H263Q164 613 134 561Q113 527 103 425V419H41V425Z\"></path><path data-c=\"1D422\" d=\"M72 610Q72 649 98 672T159 695Q193 693 217 670T241 610Q241 572 217 549T157 525Q120 525 96 548T72 610ZM46 442L136 446L226 450H232V62H294V0H286Q271 3 171 3Q67 3 49 0H40V62H109V209Q109 358 108 362Q103 380 55 380H43V442H46Z\" transform=\"translate(800,0)\"></path><path data-c=\"1D425\" d=\"M43 686L134 690Q225 694 226 694H232V62H301V0H292Q274 3 170 3Q67 3 49 0H40V62H109V332Q109 387 109 453T110 534Q110 593 108 605T94 620Q80 624 53 624H40V686H43Z\" transform=\"translate(1119,0)\"></path><path data-c=\"1D41B\" d=\"M32 686L123 690Q214 694 215 694H221V409Q289 450 378 450Q479 450 539 387T600 221Q600 122 535 58T358 -6H355Q272 -6 203 53L160 1L129 0H98V301Q98 362 98 435T99 525Q99 591 97 604T83 620Q69 624 42 624H29V686H32ZM227 105L232 99Q237 93 242 87T258 73T280 59T306 49T339 45Q380 45 411 66T451 131Q457 160 457 230Q457 264 456 284T448 329T430 367T396 389T343 398Q282 398 235 355L227 348V105Z\" transform=\"translate(1438,0)\"></path><path data-c=\"1D42B\" d=\"M405 293T374 293T324 312T305 361Q305 378 312 394Q315 397 315 399Q305 399 294 394T266 375T238 329T222 249Q221 241 221 149V62H308V0H298Q280 3 161 3Q47 3 38 0H29V62H98V210V303Q98 353 96 363T83 376Q69 380 42 380H29V442H32L118 446Q204 450 205 450H210V414L211 378Q247 449 315 449H321Q384 449 413 422T442 360Q442 332 424 313Z\" transform=\"translate(2077,0)\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(2551,0)\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(3126,0)\"></path><path data-c=\"1D424\" d=\"M32 686L123 690Q214 694 215 694H221V255L377 382H346V444H355Q370 441 476 441Q544 441 556 444H562V382H476L347 277L515 62H587V0H579Q564 3 476 3Q370 3 352 0H343V62H358L373 63L260 206L237 189L216 172V62H285V0H277Q259 3 157 3Q46 3 37 0H29V62H98V332Q98 387 98 453T99 534Q99 593 97 605T83 620Q69 624 42 624H29V686H32Z\" transform=\"translate(3701,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(9575,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(9742,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D40F\" d=\"M400 0Q376 3 226 3Q75 3 51 0H39V62H147V624H39V686H253Q435 686 470 685T536 678Q585 668 621 648T675 605T705 557T718 514T721 483T718 451T704 409T673 362T616 322T530 293Q500 288 399 287H304V62H412V0H400ZM553 475Q553 554 537 582T459 622Q451 623 373 624H298V343H372Q457 344 480 350Q527 362 540 390T553 475Z\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(786,0)\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(1361,0)\"></path><path data-c=\"1D425\" d=\"M43 686L134 690Q225 694 226 694H232V62H301V0H292Q274 3 170 3Q67 3 49 0H40V62H109V332Q109 387 109 453T110 534Q110 593 108 605T94 620Q80 624 53 624H40V686H43Z\" transform=\"translate(1936,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(11997,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(12164,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D41B\" d=\"M32 686L123 690Q214 694 215 694H221V409Q289 450 378 450Q479 450 539 387T600 221Q600 122 535 58T358 -6H355Q272 -6 203 53L160 1L129 0H98V301Q98 362 98 435T99 525Q99 591 97 604T83 620Q69 624 42 624H29V686H32ZM227 105L232 99Q237 93 242 87T258 73T280 59T306 49T339 45Q380 45 411 66T451 131Q457 160 457 230Q457 264 456 284T448 329T430 367T396 389T343 398Q282 398 235 355L227 348V105Z\"></path><path data-c=\"1D432\" d=\"M84 -102Q84 -110 87 -119T102 -138T133 -149Q148 -148 162 -143T186 -131T206 -114T222 -95T234 -76T243 -59T249 -45T252 -37L269 0L96 382H26V444H34Q49 441 146 441Q252 441 270 444H279V382H255Q232 382 232 380L337 151L442 382H394V444H401Q413 441 495 441Q568 441 574 444H580V382H510L406 152Q298 -84 297 -87Q269 -139 225 -169T131 -200Q85 -200 54 -172T23 -100Q23 -64 44 -50T87 -35Q111 -35 130 -50T152 -92V-100H84V-102Z\" transform=\"translate(639,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(13410,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(13577,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D413\" d=\"M41 425Q41 426 51 545T62 669V675H737V669Q738 665 748 546T758 425V419H696V425Q687 517 669 555T595 607Q578 612 522 613H478V62H631V0H615Q585 3 399 3Q214 3 184 0H168V62H321V613H277H263Q164 613 134 561Q113 527 103 425V419H41V425Z\"></path><path data-c=\"1D422\" d=\"M72 610Q72 649 98 672T159 695Q193 693 217 670T241 610Q241 572 217 549T157 525Q120 525 96 548T72 610ZM46 442L136 446L226 450H232V62H294V0H286Q271 3 171 3Q67 3 49 0H40V62H109V209Q109 358 108 362Q103 380 55 380H43V442H46Z\" transform=\"translate(800,0)\"></path><path data-c=\"1D426\" d=\"M40 442Q217 450 218 450H224V365Q226 367 235 378T254 397T278 416T314 435T362 448Q376 450 400 450H406Q503 450 534 393Q545 376 545 370Q545 368 555 379Q611 450 716 450Q774 450 809 434Q850 414 861 379T873 276V213V198V62H942V0H933Q915 3 809 3Q702 3 684 0H675V62H744V194V275Q744 348 735 373T690 399Q645 399 607 370T557 290Q555 281 554 171V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z\" transform=\"translate(1119,0)\"></path><path data-c=\"1D41E\" d=\"M32 225Q32 332 102 392T272 452H283Q382 452 436 401Q494 343 494 243Q494 226 486 222T440 217Q431 217 394 217T327 218H175V209Q175 177 179 154T196 107T236 69T306 50Q312 49 323 49Q376 49 410 85Q421 99 427 111T434 127T442 133T463 135H468Q494 135 494 117Q494 110 489 97T468 66T431 32T373 5T292 -6Q181 -6 107 55T32 225ZM383 276Q377 346 348 374T280 402Q253 402 230 390T195 357Q179 331 176 279V266H383V276Z\" transform=\"translate(2077,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(16181,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(16348,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\"></path><path data-c=\"1D41F\" d=\"M308 0Q290 3 172 3Q58 3 49 0H40V62H109V382H42V444H109V503L110 562L112 572Q127 625 178 658T316 699Q318 699 330 699T348 700Q381 698 404 687T436 658T449 629T452 606Q452 576 432 557T383 537Q355 537 335 555T314 605Q314 635 328 649H325Q311 649 293 644T253 618T227 560Q226 555 226 498V444H340V382H232V62H318V0H308Z\" transform=\"translate(575,0)\"></path></g></g><g data-mml-node=\"mstyle\" transform=\"translate(17375,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(17542,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D403\" d=\"M39 624V686H270H310H408Q500 686 545 680T638 649Q768 584 805 438Q817 388 817 338Q817 171 702 75Q628 17 515 2Q504 1 270 0H39V62H147V624H39ZM655 337Q655 370 655 390T650 442T639 494T616 540T580 580T526 607T451 623Q443 624 368 624H298V62H377H387H407Q445 62 472 65T540 83T606 129Q629 156 640 195T653 262T655 337Z\"></path><path data-c=\"1D41A\" d=\"M64 349Q64 399 107 426T255 453Q346 453 402 423T473 341Q478 327 478 310T479 196V77Q493 63 529 62Q549 62 553 57T558 31Q558 9 552 5T514 0H497H481Q375 0 367 56L356 46Q300 -6 210 -6Q130 -6 81 30T32 121Q32 188 111 226T332 272H350V292Q350 313 348 327T337 361T306 391T248 402T194 399H189Q204 376 204 354Q204 327 187 306T134 284Q97 284 81 305T64 349ZM164 121Q164 89 186 67T238 45Q274 45 307 63T346 108L350 117V226H347Q248 218 206 189T164 121Z\" transform=\"translate(882,0)\"></path><path data-c=\"1D432\" d=\"M84 -102Q84 -110 87 -119T102 -138T133 -149Q148 -148 162 -143T186 -131T206 -114T222 -95T234 -76T243 -59T249 -45T252 -37L269 0L96 382H26V444H34Q49 441 146 441Q252 441 270 444H279V382H255Q232 382 232 380L337 151L442 382H394V444H401Q413 441 495 441Q568 441 574 444H580V382H510L406 152Q298 -84 297 -87Q269 -139 225 -169T131 -200Q85 -200 54 -172T23 -100Q23 -64 44 -50T87 -35Q111 -35 130 -50T152 -92V-100H84V-102Z\" transform=\"translate(1441,0)\"></path></g></g></g></g></g><rect x=\"90.72\" y=\"24.78\" width=\"14\" height=\"9\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><g data-label=\"Weekdays\" data-anchor=\"start\" data-x=\"108.720\" data-y=\"29.280\" data-base=\"33.276\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"61.308\" data-a=\"8.328\" data-d=\"2.400\" transform=\"translate(108.720 33.276) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"1D416\" d=\"M915 686L1052 683Q1142 683 1157 686H1164V624H1073L957 320Q930 249 900 170T855 52T839 10Q834 0 826 -5Q821 -7 799 -7H792Q777 -7 772 -5T759 10Q759 11 748 39T716 122T676 228L594 442L512 228Q486 159 455 78Q433 19 428 9T416 -5Q411 -7 389 -7H379Q356 -7 349 10Q349 12 334 51T288 170T231 320L116 624H24V686H35Q44 683 183 683Q331 683 355 686H368V624H323Q278 624 278 623L437 207L499 369L561 531L526 624H434V686H445Q454 683 593 683Q741 683 765 686H778V624H733Q688 624 688 623L847 207Q848 207 927 415T1006 624H905V686H915Z\"></path><path data-c=\"1D41E\" d=\"M32 225Q32 332 102 392T272 452H283Q382 452 436 401Q494 343 494 243Q494 226 486 222T440 217Q431 217 394 217T327 218H175V209Q175 177 179 154T196 107T236 69T306 50Q312 49 323 49Q376 49 410 85Q421 99 427 111T434 127T442 133T463 135H468Q494 135 494 117Q494 110 489 97T468 66T431 32T373 5T292 -6Q181 -6 107 55T32 225ZM383 276Q377 346 348 374T280 402Q253 402 230 390T195 357Q179 331 176 279V266H383V276Z\" transform=\"translate(1189,0)\"></path><path data-c=\"1D41E\" d=\"M32 225Q32 332 102 392T272 452H283Q382 452 436 401Q494 343 494 243Q494 226 486 222T440 217Q431 217 394 217T327 218H175V209Q175 177 179 154T196 107T236 69T306 50Q312 49 323 49Q376 49 410 85Q421 99 427 111T434 127T442 133T463 135H468Q494 135 494 117Q494 110 489 97T468 66T431 32T373 5T292 -6Q181 -6 107 55T32 225ZM383 276Q377 346 348 374T280 402Q253 402 230 390T195 357Q179 331 176 279V266H383V276Z\" transform=\"translate(1716,0)\"></path><path data-c=\"1D424\" d=\"M32 686L123 690Q214 694 215 694H221V255L377 382H346V444H355Q370 441 476 441Q544 441 556 444H562V382H476L347 277L515 62H587V0H579Q564 3 476 3Q370 3 352 0H343V62H358L373 63L260 206L237 189L216 172V62H285V0H277Q259 3 157 3Q46 3 37 0H29V62H98V332Q98 387 98 453T99 534Q99 593 97 605T83 620Q69 624 42 624H29V686H32Z\" transform=\"translate(2243,0)\"></path><path data-c=\"1D41D\" d=\"M351 686L442 690Q533 694 534 694H540V389Q540 327 540 253T539 163Q539 97 541 83T555 66Q569 62 596 62H609V31Q609 0 608 0Q588 0 510 -3T412 -6Q411 -6 411 16V38L401 31Q337 -6 265 -6Q159 -6 99 58T38 224Q38 265 51 303T92 375T165 429T272 449Q359 449 417 412V507V555Q417 597 415 607T402 620Q388 624 361 624H348V686H351ZM411 350Q362 399 291 399Q278 399 256 392T218 371Q195 351 189 320T182 238V221Q182 179 183 159T191 115T212 74Q241 46 288 46Q358 46 404 100L411 109V350Z\" transform=\"translate(2850,0)\"></path><path data-c=\"1D41A\" d=\"M64 349Q64 399 107 426T255 453Q346 453 402 423T473 341Q478 327 478 310T479 196V77Q493 63 529 62Q549 62 553 57T558 31Q558 9 552 5T514 0H497H481Q375 0 367 56L356 46Q300 -6 210 -6Q130 -6 81 30T32 121Q32 188 111 226T332 272H350V292Q350 313 348 327T337 361T306 391T248 402T194 399H189Q204 376 204 354Q204 327 187 306T134 284Q97 284 81 305T64 349ZM164 121Q164 89 186 67T238 45Q274 45 307 63T346 108L350 117V226H347Q248 218 206 189T164 121Z\" transform=\"translate(3489,0)\"></path><path data-c=\"1D432\" d=\"M84 -102Q84 -110 87 -119T102 -138T133 -149Q148 -148 162 -143T186 -131T206 -114T222 -95T234 -76T243 -59T249 -45T252 -37L269 0L96 382H26V444H34Q49 441 146 441Q252 441 270 444H279V382H255Q232 382 232 380L337 151L442 382H394V444H401Q413 441 495 441Q568 441 574 444H580V382H510L406 152Q298 -84 297 -87Q269 -139 225 -169T131 -200Q85 -200 54 -172T23 -100Q23 -64 44 -50T87 -35Q111 -35 130 -50T152 -92V-100H84V-102Z\" transform=\"translate(4048,0)\"></path><path data-c=\"1D42C\" d=\"M38 315Q38 339 45 360T70 404T127 440T223 453Q273 453 320 436L338 445L357 453H366Q380 453 383 447T386 403V387V355Q386 331 383 326T365 321H355H349Q333 321 329 324T324 341Q317 406 224 406H216Q123 406 123 353Q123 334 143 321T188 304T244 294T285 286Q305 281 325 273T373 237T412 172Q414 162 414 142Q414 -6 230 -6Q154 -6 117 22L68 -6H58Q44 -6 41 0T38 42V73Q38 85 38 101T37 122Q37 144 42 148T68 153H75Q87 153 91 151T97 147T103 132Q131 46 220 46H230Q257 46 265 47Q330 58 330 108Q330 127 316 142Q300 156 284 162Q271 168 212 178T122 202Q38 243 38 315Z\" transform=\"translate(4655,0)\"></path></g></g></g></g></g><rect x=\"186.84\" y=\"24.78\" width=\"14\" height=\"9\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><path d=\"M186.84 26.99 L189.05 24.78 M186.84 32.08 L194.14 24.78 M190.23 33.78 L199.23 24.78 M195.32 33.78 L200.84 28.27 M200.41 33.78 L200.84 33.36\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\" /><g data-label=\"Weekends\" data-anchor=\"start\" data-x=\"204.840\" data-y=\"29.280\" data-base=\"33.276\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"61.308\" data-a=\"8.328\" data-d=\"0.084\" transform=\"translate(204.840 33.276) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"1D416\" d=\"M915 686L1052 683Q1142 683 1157 686H1164V624H1073L957 320Q930 249 900 170T855 52T839 10Q834 0 826 -5Q821 -7 799 -7H792Q777 -7 772 -5T759 10Q759 11 748 39T716 122T676 228L594 442L512 228Q486 159 455 78Q433 19 428 9T416 -5Q411 -7 389 -7H379Q356 -7 349 10Q349 12 334 51T288 170T231 320L116 624H24V686H35Q44 683 183 683Q331 683 355 686H368V624H323Q278 624 278 623L437 207L499 369L561 531L526 624H434V686H445Q454 683 593 683Q741 683 765 686H778V624H733Q688 624 688 623L847 207Q848 207 927 415T1006 624H905V686H915Z\"></path><path data-c=\"1D41E\" d=\"M32 225Q32 332 102 392T272 452H283Q382 452 436 401Q494 343 494 243Q494 226 486 222T440 217Q431 217 394 217T327 218H175V209Q175 177 179 154T196 107T236 69T306 50Q312 49 323 49Q376 49 410 85Q421 99 427 111T434 127T442 133T463 135H468Q494 135 494 117Q494 110 489 97T468 66T431 32T373 5T292 -6Q181 -6 107 55T32 225ZM383 276Q377 346 348 374T280 402Q253 402 230 390T195 357Q179 331 176 279V266H383V276Z\" transform=\"translate(1189,0)\"></path><path data-c=\"1D41E\" d=\"M32 225Q32 332 102 392T272 452H283Q382 452 436 401Q494 343 494 243Q494 226 486 222T440 217Q431 217 394 217T327 218H175V209Q175 177 179 154T196 107T236 69T306 50Q312 49 323 49Q376 49 410 85Q421 99 427 111T434 127T442 133T463 135H468Q494 135 494 117Q494 110 489 97T468 66T431 32T373 5T292 -6Q181 -6 107 55T32 225ZM383 276Q377 346 348 374T280 402Q253 402 230 390T195 357Q179 331 176 279V266H383V276Z\" transform=\"translate(1716,0)\"></path><path data-c=\"1D424\" d=\"M32 686L123 690Q214 694 215 694H221V255L377 382H346V444H355Q370 441 476 441Q544 441 556 444H562V382H476L347 277L515 62H587V0H579Q564 3 476 3Q370 3 352 0H343V62H358L373 63L260 206L237 189L216 172V62H285V0H277Q259 3 157 3Q46 3 37 0H29V62H98V332Q98 387 98 453T99 534Q99 593 97 605T83 620Q69 624 42 624H29V686H32Z\" transform=\"translate(2243,0)\"></path><path data-c=\"1D41E\" d=\"M32 225Q32 332 102 392T272 452H283Q382 452 436 401Q494 343 494 243Q494 226 486 222T440 217Q431 217 394 217T327 218H175V209Q175 177 179 154T196 107T236 69T306 50Q312 49 323 49Q376 49 410 85Q421 99 427 111T434 127T442 133T463 135H468Q494 135 494 117Q494 110 489 97T468 66T431 32T373 5T292 -6Q181 -6 107 55T32 225ZM383 276Q377 346 348 374T280 402Q253 402 230 390T195 357Q179 331 176 279V266H383V276Z\" transform=\"translate(2850,0)\"></path><path data-c=\"1D427\" d=\"M40 442Q217 450 218 450H224V407L225 365Q233 378 245 391T289 422T362 448Q374 450 398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z\" transform=\"translate(3377,0)\"></path><path data-c=\"1D41D\" d=\"M351 686L442 690Q533 694 534 694H540V389Q540 327 540 253T539 163Q539 97 541 83T555 66Q569 62 596 62H609V31Q609 0 608 0Q588 0 510 -3T412 -6Q411 -6 411 16V38L401 31Q337 -6 265 -6Q159 -6 99 58T38 224Q38 265 51 303T92 375T165 429T272 449Q359 449 417 412V507V555Q417 597 415 607T402 620Q388 624 361 624H348V686H351ZM411 350Q362 399 291 399Q278 399 256 392T218 371Q195 351 189 320T182 238V221Q182 179 183 159T191 115T212 74Q241 46 288 46Q358 46 404 100L411 109V350Z\" transform=\"translate(4016,0)\"></path><path data-c=\"1D42C\" d=\"M38 315Q38 339 45 360T70 404T127 440T223 453Q273 453 320 436L338 445L357 453H366Q380 453 383 447T386 403V387V355Q386 331 383 326T365 321H355H349Q333 321 329 324T324 341Q317 406 224 406H216Q123 406 123 353Q123 334 143 321T188 304T244 294T285 286Q305 281 325 273T373 237T412 172Q414 162 414 142Q414 -6 230 -6Q154 -6 117 22L68 -6H58Q44 -6 41 0T38 42V73Q38 85 38 101T37 122Q37 144 42 148T68 153H75Q87 153 91 151T97 147T103 132Q131 46 220 46H230Q257 46 265 47Q330 58 330 108Q330 127 316 142Q300 156 284 162Q271 168 212 178T122 202Q38 243 38 315Z\" transform=\"translate(4655,0)\"></path></g></g></g></g></g><g data-label=\"(%)\" data-anchor=\"end\" data-x=\"24.270\" data-y=\"48.720\" data-base=\"52.716\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"22.224\" data-a=\"9.000\" data-d=\"2.994\" transform=\"translate(2.046 52.716) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\" transform=\"translate(0 -0.5)\"><path data-c=\"28\" d=\"M103 166T103 251T121 412T165 541T225 639T287 708T341 750H356H361Q382 750 382 736Q382 732 365 714T323 661T274 576T232 439T214 250Q214 -62 381 -229Q382 -231 382 -234Q382 -249 360 -249H356H341Q314 -231 287 -207T226 -138T165 -41T121 89Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(447,0)\"><path data-c=\"25\" d=\"M65 549Q65 609 84 652T132 714T187 742T236 750Q265 750 296 734T355 697T431 661T541 644Q662 644 736 730Q751 749 767 749T790 739T797 719Q797 710 768 672T504 329Q212 -47 211 -48Q203 -55 191 -55Q161 -55 161 -25Q161 -17 163 -12L642 609Q608 595 542 595Q515 595 488 599T441 608T405 619T381 628L373 632Q373 630 375 619T380 589T383 548Q383 455 343 401T235 347Q217 347 198 351T154 368T110 403T78 462T65 549ZM320 549Q320 633 295 665T235 698H234Q214 698 196 674Q182 650 182 549Q182 509 183 486T190 441T207 409T238 399Q269 399 294 431T320 549ZM745 -56Q727 -56 708 -52T664 -35T620 0T588 59T575 146T588 232T620 291T663 325T708 343T747 347Q810 347 851 294T893 146Q893 89 879 48T841 -15T794 -46T745 -56ZM830 146Q830 230 805 262T745 295H744Q724 295 706 271Q692 247 692 146Q692 106 693 83T700 38T717 6T748 -4Q779 -4 804 28T830 146Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(1405,0) translate(0 -0.5)\"><path data-c=\"29\" d=\"M231 251Q231 354 214 439T173 575T123 661T81 714T64 735Q64 744 73 749H75Q77 749 79 749T84 750T90 750H105Q132 732 159 708T220 639T281 542T325 413T343 251T325 89T281 -40T221 -138T159 -207T105 -249H90Q80 -249 76 -249T68 -245T64 -234Q64 -230 81 -212T123 -160T172 -75T214 61T231 251Z\"></path></g></g></g></g><line x1=\"18.83\" y1=\"220.26\" x2=\"22.83\" y2=\"220.26\" stroke=\"#111111\" stroke-width=\"0.9\" /><g data-label=\"0\" data-anchor=\"end\" data-x=\"15.830\" data-y=\"220.260\" data-base=\"224.256\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.848\" data-d=\"0.120\" transform=\"translate(8.930 224.256) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\"></path></g></g></g></g><line x1=\"22.83\" y1=\"182.76\" x2=\"354\" y2=\"182.76\" stroke=\"#111111\" stroke-width=\"0.4\" stroke-dasharray=\"3 3\" /><line x1=\"18.83\" y1=\"182.76\" x2=\"22.83\" y2=\"182.76\" stroke=\"#111111\" stroke-width=\"0.9\" /><g data-label=\"10\" data-anchor=\"end\" data-x=\"15.830\" data-y=\"182.760\" data-base=\"186.756\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"13.800\" data-a=\"7.860\" data-d=\"0.120\" transform=\"translate(2.030 186.756) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><line x1=\"22.83\" y1=\"145.26\" x2=\"354\" y2=\"145.26\" stroke=\"#111111\" stroke-width=\"0.4\" stroke-dasharray=\"3 3\" /><line x1=\"18.83\" y1=\"145.26\" x2=\"22.83\" y2=\"145.26\" stroke=\"#111111\" stroke-width=\"0.9\" /><g data-label=\"20\" data-anchor=\"end\" data-x=\"15.830\" data-y=\"145.260\" data-base=\"149.256\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"13.800\" data-a=\"7.848\" data-d=\"0.120\" transform=\"translate(2.030 149.256) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><line x1=\"22.83\" y1=\"107.76\" x2=\"354\" y2=\"107.76\" stroke=\"#111111\" stroke-width=\"0.4\" stroke-dasharray=\"3 3\" /><line x1=\"18.83\" y1=\"107.76\" x2=\"22.83\" y2=\"107.76\" stroke=\"#111111\" stroke-width=\"0.9\" /><g data-label=\"30\" data-anchor=\"end\" data-x=\"15.830\" data-y=\"107.760\" data-base=\"111.756\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"13.800\" data-a=\"7.860\" data-d=\"0.132\" transform=\"translate(2.030 111.756) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><line x1=\"22.83\" y1=\"70.26\" x2=\"354\" y2=\"70.26\" stroke=\"#111111\" stroke-width=\"0.4\" stroke-dasharray=\"3 3\" /><line x1=\"18.83\" y1=\"70.26\" x2=\"22.83\" y2=\"70.26\" stroke=\"#111111\" stroke-width=\"0.9\" /><g data-label=\"40\" data-anchor=\"end\" data-x=\"15.830\" data-y=\"70.260\" data-base=\"74.256\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"13.800\" data-a=\"7.872\" data-d=\"0.120\" transform=\"translate(2.030 74.256) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D2\" d=\"M531 0Q510 3 381 3Q238 3 214 0H201V62H313V155H32V217L205 434Q342 606 362 630T387 655L391 656Q395 656 401 656T414 656H427Q447 656 451 645Q453 641 453 429V217H542V155H453V62H542V0H531ZM324 217V494L103 218L213 217H324Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><rect x=\"29.45\" y=\"182.76\" width=\"26.49\" height=\"37.5\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><rect x=\"55.94\" y=\"197.76\" width=\"26.49\" height=\"22.5\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><path d=\"M55.94 198.61 L56.8 197.76 M55.94 203.7 L61.89 197.76 M55.94 208.8 L66.98 197.76 M55.94 213.89 L72.07 197.76 M55.94 218.98 L77.16 197.76 M59.75 220.26 L82.25 197.76 M64.85 220.26 L82.44 202.67 M69.94 220.26 L82.44 207.76 M75.03 220.26 L82.44 212.85 M80.12 220.26 L82.44 217.94\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\" /><rect x=\"95.69\" y=\"160.26\" width=\"26.49\" height=\"60\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><rect x=\"122.18\" y=\"100.26\" width=\"26.49\" height=\"120\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><path d=\"M122.18 101.83 L123.75 100.26 M122.18 106.92 L128.84 100.26 M122.18 112.01 L133.93 100.26 M122.18 117.11 L139.02 100.26 M122.18 122.2 L144.12 100.26 M122.18 127.29 L148.67 100.79 M122.18 132.38 L148.67 105.89 M122.18 137.47 L148.67 110.98 M122.18 142.56 L148.67 116.07 M122.18 147.65 L148.67 121.16 M122.18 152.74 L148.67 126.25 M122.18 157.83 L148.67 131.34 M122.18 162.93 L148.67 136.43 M122.18 168.02 L148.67 141.52 M122.18 173.11 L148.67 146.61 M122.18 178.2 L148.67 151.71 M122.18 183.29 L148.67 156.8 M122.18 188.38 L148.67 161.89 M122.18 193.47 L148.67 166.98 M122.18 198.56 L148.67 172.07 M122.18 203.66 L148.67 177.16 M122.18 208.75 L148.67 182.25 M122.18 213.84 L148.67 187.34 M122.18 218.93 L148.67 192.44 M125.94 220.26 L148.67 197.53 M131.03 220.26 L148.67 202.62 M136.12 220.26 L148.67 207.71 M141.21 220.26 L148.67 212.8 M146.3 220.26 L148.67 217.89\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\" /><rect x=\"161.92\" y=\"167.76\" width=\"26.49\" height=\"52.5\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><rect x=\"188.41\" y=\"122.76\" width=\"26.49\" height=\"97.5\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><path d=\"M188.41 127.24 L192.89 122.76 M188.41 132.33 L197.98 122.76 M188.41 137.42 L203.07 122.76 M188.41 142.51 L208.17 122.76 M188.41 147.6 L213.26 122.76 M188.41 152.69 L214.91 126.2 M188.41 157.79 L214.91 131.29 M188.41 162.88 L214.91 136.38 M188.41 167.97 L214.91 141.47 M188.41 173.06 L214.91 146.57 M188.41 178.15 L214.91 151.66 M188.41 183.24 L214.91 156.75 M188.41 188.33 L214.91 161.84 M188.41 193.42 L214.91 166.93 M188.41 198.52 L214.91 172.02 M188.41 203.61 L214.91 177.11 M188.41 208.7 L214.91 182.2 M188.41 213.79 L214.91 187.29 M188.41 218.88 L214.91 192.39 M192.12 220.26 L214.91 197.48 M197.22 220.26 L214.91 202.57 M202.31 220.26 L214.91 207.66 M207.4 220.26 L214.91 212.75 M212.49 220.26 L214.91 217.84\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\" /><rect x=\"228.15\" y=\"137.76\" width=\"26.49\" height=\"82.5\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><rect x=\"254.65\" y=\"130.26\" width=\"26.49\" height=\"90\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><path d=\"M254.65 132.28 L256.67 130.26 M254.65 137.37 L261.76 130.26 M254.65 142.46 L266.85 130.26 M254.65 147.55 L271.94 130.26 M254.65 152.65 L277.03 130.26 M254.65 157.74 L281.14 131.24 M254.65 162.83 L281.14 136.33 M254.65 167.92 L281.14 141.42 M254.65 173.01 L281.14 146.52 M254.65 178.1 L281.14 151.61 M254.65 183.19 L281.14 156.7 M254.65 188.28 L281.14 161.79 M254.65 193.37 L281.14 166.88 M254.65 198.47 L281.14 171.97 M254.65 203.56 L281.14 177.06 M254.65 208.65 L281.14 182.15 M254.65 213.74 L281.14 187.25 M254.65 218.83 L281.14 192.34 M258.31 220.26 L281.14 197.43 M263.4 220.26 L281.14 202.52 M268.49 220.26 L281.14 207.61 M273.58 220.26 L281.14 212.7 M278.67 220.26 L281.14 217.79\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\" /><rect x=\"294.39\" y=\"77.76\" width=\"26.49\" height=\"142.5\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><rect x=\"320.88\" y=\"175.26\" width=\"26.49\" height=\"45\" rx=\"0\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"1\" /><path d=\"M320.88 178.05 L323.67 175.26 M320.88 183.14 L328.77 175.26 M320.88 188.23 L333.86 175.26 M320.88 193.33 L338.95 175.26 M320.88 198.42 L344.04 175.26 M320.88 203.51 L347.38 177.01 M320.88 208.6 L347.38 182.11 M320.88 213.69 L347.38 187.2 M320.88 218.78 L347.38 192.29 M324.5 220.26 L347.38 197.38 M329.59 220.26 L347.38 202.47 M334.68 220.26 L347.38 207.56 M339.77 220.26 L347.38 212.65 M344.86 220.26 L347.38 217.74\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\" /><line x1=\"22.83\" y1=\"70.26\" x2=\"22.83\" y2=\"220.26\" stroke=\"#111111\" stroke-width=\"1.3\" /><line x1=\"22.83\" y1=\"220.26\" x2=\"354\" y2=\"220.26\" stroke=\"#111111\" stroke-width=\"1.3\" /><g data-label=\"10\" data-anchor=\"middle\" data-x=\"42.700\" data-y=\"174.600\" data-base=\"178.263\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.205\" data-d=\"0.110\" transform=\"translate(36.375 178.263) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"6\" data-anchor=\"middle\" data-x=\"69.190\" data-y=\"189.600\" data-base=\"193.263\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"6.325\" data-a=\"7.205\" data-d=\"0.121\" transform=\"translate(66.028 193.263) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D4\" d=\"M48 318Q48 395 68 456T120 553T193 613T273 646T350 655Q425 655 461 616T497 524Q497 485 475 468T428 451Q399 451 378 470T357 521Q357 565 403 588Q375 601 351 601Q313 601 282 584Q242 565 222 526Q199 473 199 367Q201 369 210 380T227 396T246 410T275 422T312 426Q438 426 494 332Q526 285 526 208V199Q526 112 465 53Q428 17 388 3T285 -11Q236 -11 195 7T135 43T104 80Q48 165 48 318ZM375 231V244V268Q375 295 373 310T364 342T341 366T299 374H297Q231 374 208 287Q200 257 200 196Q201 120 209 100Q231 47 288 47Q351 47 368 90Q375 112 375 231Z\"></path></g></g></g></g><g data-label=\"16\" data-anchor=\"middle\" data-x=\"108.930\" data-y=\"152.100\" data-base=\"155.763\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.205\" data-d=\"0.121\" transform=\"translate(102.605 155.763) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7D4\" d=\"M48 318Q48 395 68 456T120 553T193 613T273 646T350 655Q425 655 461 616T497 524Q497 485 475 468T428 451Q399 451 378 470T357 521Q357 565 403 588Q375 601 351 601Q313 601 282 584Q242 565 222 526Q199 473 199 367Q201 369 210 380T227 396T246 410T275 422T312 426Q438 426 494 332Q526 285 526 208V199Q526 112 465 53Q428 17 388 3T285 -11Q236 -11 195 7T135 43T104 80Q48 165 48 318ZM375 231V244V268Q375 295 373 310T364 342T341 366T299 374H297Q231 374 208 287Q200 257 200 196Q201 120 209 100Q231 47 288 47Q351 47 368 90Q375 112 375 231Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"32\" data-anchor=\"middle\" data-x=\"135.430\" data-y=\"92.100\" data-base=\"95.763\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.205\" data-d=\"0.121\" transform=\"translate(129.105 95.763) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"14\" data-anchor=\"middle\" data-x=\"175.170\" data-y=\"159.600\" data-base=\"163.263\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.216\" data-d=\"0.000\" transform=\"translate(168.845 163.263) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7D2\" d=\"M531 0Q510 3 381 3Q238 3 214 0H201V62H313V155H32V217L205 434Q342 606 362 630T387 655L391 656Q395 656 401 656T414 656H427Q447 656 451 645Q453 641 453 429V217H542V155H453V62H542V0H531ZM324 217V494L103 218L213 217H324Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"26\" data-anchor=\"middle\" data-x=\"201.660\" data-y=\"114.600\" data-base=\"118.263\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.205\" data-d=\"0.121\" transform=\"translate(195.335 118.263) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path><path data-c=\"1D7D4\" d=\"M48 318Q48 395 68 456T120 553T193 613T273 646T350 655Q425 655 461 616T497 524Q497 485 475 468T428 451Q399 451 378 470T357 521Q357 565 403 588Q375 601 351 601Q313 601 282 584Q242 565 222 526Q199 473 199 367Q201 369 210 380T227 396T246 410T275 422T312 426Q438 426 494 332Q526 285 526 208V199Q526 112 465 53Q428 17 388 3T285 -11Q236 -11 195 7T135 43T104 80Q48 165 48 318ZM375 231V244V268Q375 295 373 310T364 342T341 366T299 374H297Q231 374 208 287Q200 257 200 196Q201 120 209 100Q231 47 288 47Q351 47 368 90Q375 112 375 231Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"22\" data-anchor=\"middle\" data-x=\"241.400\" data-y=\"129.600\" data-base=\"133.263\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.194\" data-d=\"0.000\" transform=\"translate(235.075 133.263) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"24\" data-anchor=\"middle\" data-x=\"267.900\" data-y=\"122.100\" data-base=\"125.763\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.216\" data-d=\"0.000\" transform=\"translate(261.575 125.763) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path><path data-c=\"1D7D2\" d=\"M531 0Q510 3 381 3Q238 3 214 0H201V62H313V155H32V217L205 434Q342 606 362 630T387 655L391 656Q395 656 401 656T414 656H427Q447 656 451 645Q453 641 453 429V217H542V155H453V62H542V0H531ZM324 217V494L103 218L213 217H324Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"38\" data-anchor=\"middle\" data-x=\"307.640\" data-y=\"69.600\" data-base=\"73.263\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.205\" data-d=\"0.121\" transform=\"translate(301.315 73.263) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path><path data-c=\"1D7D6\" d=\"M80 474Q80 561 139 607T278 654Q357 654 411 632Q490 593 494 509Q494 424 416 376L407 371L418 364Q432 356 447 345T481 312T513 260T526 192Q526 100 461 45T285 -11Q184 -11 116 32T48 164Q48 181 50 196T58 225T69 249T84 270T100 286T117 300T134 311T149 321T162 329L152 336Q120 360 100 397T80 474ZM347 404Q404 446 404 503Q404 579 317 599Q309 600 276 600Q178 600 170 538Q170 532 171 527T173 518T178 509T184 501T194 492T205 484T219 476T235 467T254 456T275 445L347 404ZM289 47Q323 47 351 54T402 82T425 137Q425 147 421 161Q411 183 391 197T303 249Q224 293 223 293Q220 291 215 288T197 273T175 248T157 213T149 167Q149 109 188 78T289 47Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"12\" data-anchor=\"middle\" data-x=\"334.130\" data-y=\"167.100\" data-base=\"170.763\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"11.000\" data-w=\"12.650\" data-a=\"7.205\" data-d=\"0.000\" transform=\"translate(327.805 170.763) scale(0.011000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"6–9 AM\" data-anchor=\"middle\" data-x=\"55.940\" data-y=\"232.980\" data-base=\"236.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"45.336\" data-a=\"8.376\" data-d=\"0.132\" transform=\"translate(33.272 236.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D4\" d=\"M48 318Q48 395 68 456T120 553T193 613T273 646T350 655Q425 655 461 616T497 524Q497 485 475 468T428 451Q399 451 378 470T357 521Q357 565 403 588Q375 601 351 601Q313 601 282 584Q242 565 222 526Q199 473 199 367Q201 369 210 380T227 396T246 410T275 422T312 426Q438 426 494 332Q526 285 526 208V199Q526 112 465 53Q428 17 388 3T285 -11Q236 -11 195 7T135 43T104 80Q48 165 48 318ZM375 231V244V268Q375 295 373 310T364 342T341 366T299 374H297Q231 374 208 287Q200 257 200 196Q201 120 209 100Q231 47 288 47Q351 47 368 90Q375 112 375 231Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(575,0)\"><path data-c=\"2013\" d=\"M0 248V285H499V248H0Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(1075,0)\"><path data-c=\"1D7D7\" d=\"M178 59Q206 48 238 48Q311 48 345 102Q370 138 375 259V278Q374 278 369 271T350 252T322 232Q297 220 258 220Q172 220 110 275T48 438V446Q54 561 146 618Q199 654 278 654Q321 654 329 653Q526 621 526 330Q526 252 507 190T457 92T388 31T312 -2T240 -11Q165 -11 121 25T77 120Q77 159 99 176T147 193T194 177T217 122Q217 113 216 106T211 92T205 82T198 73T191 67T184 62T178 59ZM374 446V465Q374 523 364 552T315 598Q309 600 293 601Q227 601 210 562Q199 539 199 433Q199 343 204 319T235 279Q250 272 274 271H282Q293 271 303 274T327 288T353 323T371 385Q374 403 374 446Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(1650,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(1817,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D400\" d=\"M296 0Q278 3 164 3Q58 3 49 0H40V62H92Q144 62 144 64Q388 682 397 689Q403 698 434 698Q463 698 471 689Q475 686 538 530T663 218L724 64Q724 62 776 62H828V0H817Q796 3 658 3Q509 3 485 0H472V62H517Q561 62 561 63L517 175H262L240 120Q218 65 217 64Q217 62 261 62H306V0H296ZM390 237L492 238L440 365Q390 491 388 491Q287 239 287 237H390Z\"></path><path data-c=\"1D40C\" d=\"M314 0Q296 3 181 3T48 0H39V62H147V624H39V686H305Q316 679 323 667Q330 653 434 414L546 157L658 414Q766 662 773 674Q778 681 788 686H1052V624H944V62H1052V0H1040Q1016 3 874 3T708 0H696V62H804V341L803 618L786 580Q770 543 735 462T671 315Q540 13 536 9Q528 1 507 1Q485 1 477 9Q472 14 408 162T281 457T217 603Q215 603 215 334V62H323V0H314Z\" transform=\"translate(869,0)\"></path></g></g></g></g></g><g data-label=\"9\" data-anchor=\"middle\" data-x=\"122.180\" data-y=\"232.980\" data-base=\"236.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.848\" data-d=\"0.132\" transform=\"translate(118.730 236.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D7\" d=\"M178 59Q206 48 238 48Q311 48 345 102Q370 138 375 259V278Q374 278 369 271T350 252T322 232Q297 220 258 220Q172 220 110 275T48 438V446Q54 561 146 618Q199 654 278 654Q321 654 329 653Q526 621 526 330Q526 252 507 190T457 92T388 31T312 -2T240 -11Q165 -11 121 25T77 120Q77 159 99 176T147 193T194 177T217 122Q217 113 216 106T211 92T205 82T198 73T191 67T184 62T178 59ZM374 446V465Q374 523 364 552T315 598Q309 600 293 601Q227 601 210 562Q199 539 199 433Q199 343 204 319T235 279Q250 272 274 271H282Q293 271 303 274T327 288T353 323T371 385Q374 403 374 446Z\"></path></g></g></g></g><g data-label=\"AM–noon\" data-anchor=\"middle\" data-x=\"122.180\" data-y=\"247.980\" data-base=\"251.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"58.668\" data-a=\"8.376\" data-d=\"0.060\" transform=\"translate(92.846 251.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"1D400\" d=\"M296 0Q278 3 164 3Q58 3 49 0H40V62H92Q144 62 144 64Q388 682 397 689Q403 698 434 698Q463 698 471 689Q475 686 538 530T663 218L724 64Q724 62 776 62H828V0H817Q796 3 658 3Q509 3 485 0H472V62H517Q561 62 561 63L517 175H262L240 120Q218 65 217 64Q217 62 261 62H306V0H296ZM390 237L492 238L440 365Q390 491 388 491Q287 239 287 237H390Z\"></path><path data-c=\"1D40C\" d=\"M314 0Q296 3 181 3T48 0H39V62H147V624H39V686H305Q316 679 323 667Q330 653 434 414L546 157L658 414Q766 662 773 674Q778 681 788 686H1052V624H944V62H1052V0H1040Q1016 3 874 3T708 0H696V62H804V341L803 618L786 580Q770 543 735 462T671 315Q540 13 536 9Q528 1 507 1Q485 1 477 9Q472 14 408 162T281 457T217 603Q215 603 215 334V62H323V0H314Z\" transform=\"translate(869,0)\"></path></g></g><g data-mml-node=\"mtext\" transform=\"translate(1961,0)\"><path data-c=\"2013\" d=\"M0 248V285H499V248H0Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(2461,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D427\" d=\"M40 442Q217 450 218 450H224V407L225 365Q233 378 245 391T289 422T362 448Q374 450 398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(639,0)\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(1214,0)\"></path><path data-c=\"1D427\" d=\"M40 442Q217 450 218 450H224V407L225 365Q233 378 245 391T289 422T362 448Q374 450 398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z\" transform=\"translate(1789,0)\"></path></g></g></g></g></g><g data-label=\"Noon–3\" data-anchor=\"middle\" data-x=\"188.410\" data-y=\"232.980\" data-base=\"236.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"45.168\" data-a=\"8.232\" data-d=\"0.132\" transform=\"translate(165.826 236.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"1D40D\" d=\"M314 0Q296 3 181 3T48 0H39V62H147V624H39V686H171H265Q288 686 297 686T309 684T315 679Q317 676 500 455T684 233V624H576V686H585Q603 683 718 683T851 686H860V624H752V319Q752 15 750 11Q747 4 742 2T718 0H712Q708 0 706 0T700 0T696 1T693 2T690 4T687 7T684 11T679 16T674 23Q671 27 437 311L215 579V62H323V0H314Z\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(900,0)\"></path><path data-c=\"1D428\" d=\"M287 -5Q228 -5 182 10T109 48T63 102T39 161T32 219Q32 272 50 314T94 382T154 423T214 446T265 452H279Q319 452 326 451Q428 439 485 376T542 221Q542 156 514 108T442 33Q384 -5 287 -5ZM399 230V250Q399 280 398 298T391 338T372 372T338 392T282 401Q241 401 212 380Q190 363 183 334T175 230Q175 202 175 189T177 153T183 118T195 91T215 68T245 56T287 50Q348 50 374 84Q388 101 393 132T399 230Z\" transform=\"translate(1475,0)\"></path><path data-c=\"1D427\" d=\"M40 442Q217 450 218 450H224V407L225 365Q233 378 245 391T289 422T362 448Q374 450 398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z\" transform=\"translate(2050,0)\"></path></g></g><g data-mml-node=\"mtext\" transform=\"translate(2689,0)\"><path data-c=\"2013\" d=\"M0 248V285H499V248H0Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(3189,0)\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path></g></g></g></g><g data-label=\"PM\" data-anchor=\"middle\" data-x=\"188.410\" data-y=\"247.980\" data-base=\"251.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"22.536\" data-a=\"8.232\" data-d=\"0.000\" transform=\"translate(177.142 251.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"1D40F\" d=\"M400 0Q376 3 226 3Q75 3 51 0H39V62H147V624H39V686H253Q435 686 470 685T536 678Q585 668 621 648T675 605T705 557T718 514T721 483T718 451T704 409T673 362T616 322T530 293Q500 288 399 287H304V62H412V0H400ZM553 475Q553 554 537 582T459 622Q451 623 373 624H298V343H372Q457 344 480 350Q527 362 540 390T553 475Z\"></path><path data-c=\"1D40C\" d=\"M314 0Q296 3 181 3T48 0H39V62H147V624H39V686H305Q316 679 323 667Q330 653 434 414L546 157L658 414Q766 662 773 674Q778 681 788 686H1052V624H944V62H1052V0H1040Q1016 3 874 3T708 0H696V62H804V341L803 618L786 580Q770 543 735 462T671 315Q540 13 536 9Q528 1 507 1Q485 1 477 9Q472 14 408 162T281 457T217 603Q215 603 215 334V62H323V0H314Z\" transform=\"translate(786,0)\"></path></g></g></g></g></g><g data-label=\"3–6 PM\" data-anchor=\"middle\" data-x=\"254.650\" data-y=\"232.980\" data-base=\"236.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"44.340\" data-a=\"8.232\" data-d=\"0.132\" transform=\"translate(232.480 236.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(575,0)\"><path data-c=\"2013\" d=\"M0 248V285H499V248H0Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(1075,0)\"><path data-c=\"1D7D4\" d=\"M48 318Q48 395 68 456T120 553T193 613T273 646T350 655Q425 655 461 616T497 524Q497 485 475 468T428 451Q399 451 378 470T357 521Q357 565 403 588Q375 601 351 601Q313 601 282 584Q242 565 222 526Q199 473 199 367Q201 369 210 380T227 396T246 410T275 422T312 426Q438 426 494 332Q526 285 526 208V199Q526 112 465 53Q428 17 388 3T285 -11Q236 -11 195 7T135 43T104 80Q48 165 48 318ZM375 231V244V268Q375 295 373 310T364 342T341 366T299 374H297Q231 374 208 287Q200 257 200 196Q201 120 209 100Q231 47 288 47Q351 47 368 90Q375 112 375 231Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(1650,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(1817,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D40F\" d=\"M400 0Q376 3 226 3Q75 3 51 0H39V62H147V624H39V686H253Q435 686 470 685T536 678Q585 668 621 648T675 605T705 557T718 514T721 483T718 451T704 409T673 362T616 322T530 293Q500 288 399 287H304V62H412V0H400ZM553 475Q553 554 537 582T459 622Q451 623 373 624H298V343H372Q457 344 480 350Q527 362 540 390T553 475Z\"></path><path data-c=\"1D40C\" d=\"M314 0Q296 3 181 3T48 0H39V62H147V624H39V686H305Q316 679 323 667Q330 653 434 414L546 157L658 414Q766 662 773 674Q778 681 788 686H1052V624H944V62H1052V0H1040Q1016 3 874 3T708 0H696V62H804V341L803 618L786 580Q770 543 735 462T671 315Q540 13 536 9Q528 1 507 1Q485 1 477 9Q472 14 408 162T281 457T217 603Q215 603 215 334V62H323V0H314Z\" transform=\"translate(786,0)\"></path></g></g></g></g></g><g data-label=\"6–9 PM\" data-anchor=\"middle\" data-x=\"320.880\" data-y=\"232.980\" data-base=\"236.976\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"44.340\" data-a=\"8.232\" data-d=\"0.132\" transform=\"translate(298.710 236.976) scale(0.012000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D4\" d=\"M48 318Q48 395 68 456T120 553T193 613T273 646T350 655Q425 655 461 616T497 524Q497 485 475 468T428 451Q399 451 378 470T357 521Q357 565 403 588Q375 601 351 601Q313 601 282 584Q242 565 222 526Q199 473 199 367Q201 369 210 380T227 396T246 410T275 422T312 426Q438 426 494 332Q526 285 526 208V199Q526 112 465 53Q428 17 388 3T285 -11Q236 -11 195 7T135 43T104 80Q48 165 48 318ZM375 231V244V268Q375 295 373 310T364 342T341 366T299 374H297Q231 374 208 287Q200 257 200 196Q201 120 209 100Q231 47 288 47Q351 47 368 90Q375 112 375 231Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(575,0)\"><path data-c=\"2013\" d=\"M0 248V285H499V248H0Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(1075,0)\"><path data-c=\"1D7D7\" d=\"M178 59Q206 48 238 48Q311 48 345 102Q370 138 375 259V278Q374 278 369 271T350 252T322 232Q297 220 258 220Q172 220 110 275T48 438V446Q54 561 146 618Q199 654 278 654Q321 654 329 653Q526 621 526 330Q526 252 507 190T457 92T388 31T312 -2T240 -11Q165 -11 121 25T77 120Q77 159 99 176T147 193T194 177T217 122Q217 113 216 106T211 92T205 82T198 73T191 67T184 62T178 59ZM374 446V465Q374 523 364 552T315 598Q309 600 293 601Q227 601 210 562Q199 539 199 433Q199 343 204 319T235 279Q250 272 274 271H282Q293 271 303 274T327 288T353 323T371 385Q374 403 374 446Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(1650,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(1817,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D40F\" d=\"M400 0Q376 3 226 3Q75 3 51 0H39V62H147V624H39V686H253Q435 686 470 685T536 678Q585 668 621 648T675 605T705 557T718 514T721 483T718 451T704 409T673 362T616 322T530 293Q500 288 399 287H304V62H412V0H400ZM553 475Q553 554 537 582T459 622Q451 623 373 624H298V343H372Q457 344 480 350Q527 362 540 390T553 475Z\"></path><path data-c=\"1D40C\" d=\"M314 0Q296 3 181 3T48 0H39V62H147V624H39V686H305Q316 679 323 667Q330 653 434 414L546 157L658 414Q766 662 773 674Q778 681 788 686H1052V624H944V62H1052V0H1040Q1016 3 874 3T708 0H696V62H804V341L803 618L786 580Q770 543 735 462T671 315Q540 13 536 9Q528 1 507 1Q485 1 477 9Q472 14 408 162T281 457T217 603Q215 603 215 334V62H323V0H314Z\" transform=\"translate(786,0)\"></path></g></g></g></g></g></svg>"
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "처음 배운 영어 낱말이 그날부터 간판과 노래와 책에서 자꾸 눈에 띄는 경험",
+  "slot": {
+   "id": "고1-5-26",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "expository",
+   "field": "psychology",
+   "theme": "humanities",
+   "targetWords": [
+    "impress",
+    "gorgeous",
+    "regard",
+    "local",
+    "still"
+   ],
+   "targetPhrases": [
+    "turn to"
+   ],
+   "grammarTopic": "분사구문",
+   "questions": [
+    {
+     "q": 1,
+     "type": "insertion",
+     "level": "low",
+     "answer": 5
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-26",
+   "texts": [
+    {
+     "label": null,
+     "marked": "Why does a word learned yesterday seem to appear everywhere today? Imagine a student learns the adjective \"gorgeous\" in an English class. [[1.1||]] Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping. [[1.2||]] Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night. [[1.3||]] Each of these encounters is stored in her memory, making the next one easier to recognize. [[1.4||]] Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often. [[1.5||This is probably a mistake, because the word was just as common a month ago as it is now.]] What she lacked then was the necessary knowledge, so it went by without impressing her. In this regard, the language around her is still the same, and only her ability to recognize the word has changed."
+    }
+   ],
+   "chart": null,
+   "notes": [],
+   "translation": [
+    {
+     "en": "Why does a word learned yesterday seem to appear everywhere today?",
+     "ko": "왜 어제 배운 낱말이 오늘은 어디에나 나타나는 것처럼 보일까?"
+    },
+    {
+     "en": "Imagine a student learns the adjective \"gorgeous\" in an English class.",
+     "ko": "한 학생이 영어 수업에서 형용사 'gorgeous'를 배운다고 상상해 보자."
+    },
+    {
+     "en": "Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping.",
+     "ko": "그 수업 전에 그것은 그녀의 눈이 멈추지 않고 지나친 낯선 글자의 나열일 뿐이었다."
+    },
+    {
+     "en": "Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night.",
+     "ko": "그러나 일단 뜻을 알고 나면, 그 낱말이 동네 광고에 나오든, 노래에 나오든, 밤에 펼쳐 드는 소설에 나오든, 그녀는 의식적으로 애쓰지 않아도 그것을 알아차린다."
+    },
+    {
+     "en": "Each of these encounters is stored in her memory, making the next one easier to recognize.",
+     "ko": "이러한 만남 하나하나가 기억에 저장되어 다음번 만남을 더 알아보기 쉽게 만든다."
+    },
+    {
+     "en": "Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often.",
+     "ko": "며칠 사이에 그 낱말을 여러 번 만나고 나면, 그녀는 사람들이 갑자기 그 낱말을 더 자주 쓰기 시작했다고 확신할지도 모른다."
+    },
+    {
+     "en": "This is probably a mistake, because the word was just as common a month ago as it is now.",
+     "ko": "이것은 아마 착각일 텐데, 그 낱말은 한 달 전에도 지금과 똑같이 흔했기 때문이다."
+    },
+    {
+     "en": "What she lacked then was the necessary knowledge, so it went by without impressing her.",
+     "ko": "그때 그녀에게 없었던 것은 필요한 지식이었고, 그래서 그 낱말은 그녀에게 인상을 남기지 못한 채 지나갔다."
+    },
+    {
+     "en": "In this regard, the language around her is still the same, and only her ability to recognize the word has changed.",
+     "ko": "이 점에서 그녀를 둘러싼 언어는 여전히 그대로이며, 그 낱말을 알아보는 능력만이 달라진 것이다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "adjective",
+     "ko": "형용사"
+    },
+    {
+     "word": "gorgeous",
+     "ko": "아주 멋진, 매우 아름다운"
+    },
+    {
+     "word": "conscious",
+     "ko": "의식적인"
+    },
+    {
+     "word": "effort",
+     "ko": "노력, 애씀"
+    },
+    {
+     "word": "local",
+     "ko": "지역의, 동네의"
+    },
+    {
+     "word": "impress",
+     "ko": "깊은 인상을 주다"
+    },
+    {
+     "word": "regard",
+     "ko": "(in this regard로) 점, 측면"
+    },
+    {
+     "word": "still",
+     "ko": "여전히"
+    },
+    {
+     "word": "turn to",
+     "ko": "(책 등을) 찾아 펼치다, ~에 눈을 돌리다"
+    },
+    {
+     "word": "unfamiliar",
+     "ko": "낯선, 익숙하지 않은"
+    },
+    {
+     "word": "encounter",
+     "ko": "만남, 마주침"
+    },
+    {
+     "word": "certain",
+     "ko": "확신하는"
+    },
+    {
+     "word": "lack",
+     "ko": "~이 없다, 부족하다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "Having met the word several times in a few days, she may feel certain that ...",
+     "ko": "완료 분사구문(Having p.p.): 주절보다 앞서 일어난 일을 나타내어 '~하고 나면, ~했기 때문에'로 해석한다."
+    },
+    {
+     "en": "What she lacked then was the necessary knowledge",
+     "ko": "관계대명사 what이 이끄는 절이 주어로 쓰여 '그때 그녀에게 없었던 것은 ~이었다'라는 뜻이다."
+    }
+   ],
+   "keywords": [
+    "vocabulary",
+    "notice",
+    "memory",
+    "recognize"
+   ],
+   "claims": [
+    "낱말의 뜻을 알게 되면 의식적으로 애쓰지 않아도 그 낱말을 알아차리게 된다.",
+    "낱말을 만난 경험이 기억에 쌓이면 다음에 그 낱말을 알아보기가 더 쉬워진다.",
+    "새로 배운 낱말이 갑자기 자주 보이는 것은 대개 그 낱말의 쓰임이 늘어서가 아니라 알아보게 되었기 때문이다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "misplaced",
+       "why": "앞에는 학생이 낱말을 배우는 상황만 나와 착각이라고 할 만한 생각이 없다."
+      },
+      {
+       "n": 2,
+       "text": null,
+       "kind": "misplaced",
+       "why": "앞 문장은 배우기 전에 낱말을 그냥 지나쳤다는 사실을 말할 뿐이어서 This가 가리킬 잘못된 생각이 없다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "misplaced",
+       "why": "뒤의 these encounters가 앞 문장의 광고, 노래, 소설에서의 만남을 바로 받으므로 끼울 틈이 없다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "misplaced",
+       "why": "앞 문장은 만남이 기억에 쌓이는 과정의 설명이고, 학생의 잘못된 생각은 그다음 문장에서야 나온다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "she may feel certain that people have suddenly begun using it more often",
+      "This is probably a mistake, because the word was just as common a month ago as it is now.",
+      "What she lacked then was the necessary knowledge"
+     ],
+     "explanation": "주어진 문장은 낱말이 한 달 전에도 똑같이 흔했다는 근거로 어떤 생각을 착각이라고 한다. 따라서 This는 사람들이 그 낱말을 갑자기 더 자주 쓰기 시작했다는 학생의 확신을 가리킨다. 또 What she lacked then의 then은 a month ago를 받으므로, 주어진 문장은 이 두 문장 사이에 들어가야 한다.",
+     "level": 2,
+     "levelReason": "착각의 내용이 바로 앞 문장에 드러나고 a month ago와 then이 이어져 추론 단계는 짧지만, This가 가리키는 생각을 뜻으로 찾아야 한다.",
+     "skills": [
+      "지시어가 가리키는 내용 찾기",
+      "시간 표현의 연결 파악하기",
+      "글의 흐름이 끊긴 곳 찾기"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "틀린 풀이를 지우개로 말끔히 지운 공책과 줄만 그어 그대로 남겨 둔 공책",
+  "slot": {
+   "id": "고1-5-07",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "expository",
+   "field": "education",
+   "theme": "school",
+   "targetWords": [
+    "soon",
+    "awkward",
+    "estimate",
+    "secret",
+    "measure",
+    "inform",
+    "aim"
+   ],
+   "targetPhrases": [
+    "so + 형용사 + that"
+   ],
+   "grammarTopic": "강조, 도치",
+   "questions": [
+    {
+     "q": 1,
+     "type": "gist",
+     "level": "low",
+     "answer": 2
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-07",
+   "texts": [
+    {
+     "label": null,
+     "marked": "One student erases every wrong solution until the page looks perfect, while another simply crosses out each mistake and leaves it there. Teachers often praise the first notebook, but that praise costs students their most valuable record of where they went wrong. Looking back a month later, the owner of the clean notebook cannot identify the step at which her reasoning failed. Her teacher, who sees only correct answers, can hardly estimate how much support she needs or decide where it should begin. The consequences also reach the entire classroom. Students who aim for a spotless page soon become so careful that they avoid any method that seems uncertain. Rarely do they show an awkward first attempt, although it is such attempts that inform both learner and teacher. If neatness remains the measure of a good notebook, students may learn to keep their confusion secret and hesitate to ask for help when they need it most."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "spotless",
+     "ko": "티 하나 없이 깨끗한"
+    }
+   ],
+   "translation": [
+    {
+     "en": "One student erases every wrong solution until the page looks perfect, while another simply crosses out each mistake and leaves it there.",
+     "ko": "한 학생은 페이지가 완벽해 보일 때까지 틀린 풀이를 모두 지우는 반면, 다른 학생은 틀린 것마다 그저 줄을 긋고 그 자리에 남겨 둔다."
+    },
+    {
+     "en": "Teachers often praise the first notebook, but that praise costs students their most valuable record of where they went wrong.",
+     "ko": "교사들은 흔히 첫 번째 공책을 칭찬하지만, 그 칭찬 때문에 학생들은 자신이 어디에서 틀렸는지에 관한 가장 귀중한 기록을 잃는다."
+    },
+    {
+     "en": "Looking back a month later, the owner of the clean notebook cannot identify the step at which her reasoning failed.",
+     "ko": "한 달 뒤에 되돌아볼 때, 깨끗한 공책의 주인은 자신의 추론이 어느 단계에서 잘못되었는지 알아낼 수 없다."
+    },
+    {
+     "en": "Her teacher, who sees only correct answers, can hardly estimate how much support she needs or decide where it should begin.",
+     "ko": "맞은 답만 보는 교사는 그 학생에게 얼마나 많은 도움이 필요한지 가늠하거나 그 도움을 어디에서 시작해야 할지 정하기가 어렵다."
+    },
+    {
+     "en": "The consequences also reach the entire classroom.",
+     "ko": "그 결과는 교실 전체에도 미친다."
+    },
+    {
+     "en": "Students who aim for a spotless page soon become so careful that they avoid any method that seems uncertain.",
+     "ko": "티 하나 없는 페이지를 목표로 하는 학생들은 곧 너무 조심스러워져서 확실해 보이지 않는 방법은 무엇이든 피한다."
+    },
+    {
+     "en": "Rarely do they show an awkward first attempt, although it is such attempts that inform both learner and teacher.",
+     "ko": "그들은 서툰 첫 시도를 좀처럼 보여 주지 않는데, 배우는 사람과 가르치는 사람 모두에게 정보를 주는 것은 바로 그런 시도이다."
+    },
+    {
+     "en": "If neatness remains the measure of a good notebook, students may learn to keep their confusion secret and hesitate to ask for help when they need it most.",
+     "ko": "깔끔함이 계속 좋은 공책의 척도로 남는다면, 학생들은 자신이 헷갈린다는 사실을 숨기는 법을 배우고 도움이 가장 필요할 때 도움을 청하기를 망설이게 될지도 모른다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "estimate",
+     "ko": "가늠하다, 추정하다"
+    },
+    {
+     "word": "aim",
+     "ko": "목표로 하다"
+    },
+    {
+     "word": "soon",
+     "ko": "곧, 머지않아"
+    },
+    {
+     "word": "awkward",
+     "ko": "서툰, 어색한"
+    },
+    {
+     "word": "inform",
+     "ko": "정보를 주다, 알려 주다"
+    },
+    {
+     "word": "measure",
+     "ko": "척도, 기준"
+    },
+    {
+     "word": "secret",
+     "ko": "비밀의, 숨겨진"
+    },
+    {
+     "word": "so + 형용사 + that",
+     "ko": "너무 ~해서 …하다"
+    },
+    {
+     "word": "cross out",
+     "ko": "줄을 그어 지우다"
+    },
+    {
+     "word": "attempt",
+     "ko": "시도"
+    },
+    {
+     "word": "reasoning",
+     "ko": "추론, 논리적 사고"
+    },
+    {
+     "word": "consequence",
+     "ko": "결과, 영향"
+    },
+    {
+     "word": "hesitate",
+     "ko": "망설이다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "Rarely do they show an awkward first attempt",
+     "ko": "부정의 뜻을 지닌 부사 rarely가 문장 앞에 나와 「do + 주어 + 동사원형」으로 도치된 구문: 그들은 서툰 첫 시도를 좀처럼 보여 주지 않는다"
+    },
+    {
+     "en": "it is such attempts that inform both learner and teacher",
+     "ko": "「it is ~ that …」 강조 구문: 배우는 사람과 가르치는 사람 모두에게 정보를 주는 것은 바로 그런 시도이다"
+    }
+   ],
+   "keywords": [
+    "notebook",
+    "mistakes",
+    "neatness",
+    "learning"
+   ],
+   "claims": [],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": "깨끗한 공책을 칭찬하면 틀린 자취가 드러나지 않아 배움에 해가 된다.",
+     "distractors": [
+      {
+       "n": null,
+       "text": "교사는 맞은 답만 보아서는 학생에게 필요한 도움을 가늠하기 어렵다.",
+       "kind": "narrow",
+       "why": "깨끗한 공책이 낳는 여러 문제 가운데 교사가 겪는 어려움 하나만 말한다."
+      },
+      {
+       "n": null,
+       "text": "틀린 문제는 시간이 지난 뒤 처음부터 다시 풀어 보아야 실력이 는다.",
+       "kind": "absent",
+       "why": "틀린 문제를 다시 풀라는 학습 방법은 글에 나오지 않는다."
+      },
+      {
+       "n": null,
+       "text": "공책 정리 방식은 교사가 정하기보다 학생이 스스로 선택하게 해야 한다.",
+       "kind": "absent",
+       "why": "공책 정리 방식을 누가 정해야 하는지는 글에서 다루지 않는다."
+      },
+      {
+       "n": null,
+       "text": "공책을 깔끔하게 정리하는 습관은 학생이 자신의 약점을 빨리 찾게 해 준다.",
+       "kind": "opposite",
+       "why": "글은 깨끗한 공책의 주인이 추론이 잘못된 단계를 알아낼 수 없다고 하여 반대로 말한다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Teachers often praise the first notebook, but that praise costs students their most valuable record of where they went wrong.",
+      "If neatness remains the measure of a good notebook, students may learn to keep their confusion secret and hesitate to ask for help when they need it most."
+     ],
+     "explanation": "글쓴이는 \"that praise costs students their most valuable record of where they went wrong\"에서 깨끗한 공책을 칭찬하면 틀린 기록이 사라진다고 말한다. 마지막 문장의 \"hesitate to ask for help\"는 그 칭찬이 배우는 태도까지 해친다는 점을 보여 준다. 교사가 도움을 가늠하기 어렵다는 말은 이 생각을 뒷받침하는 사례 하나일 뿐이다.",
+     "level": 1,
+     "levelReason": "요지가 둘째 문장에 드러나고 뒤의 사례가 모두 같은 방향을 가리켜, 세부 사례 하나만 말한 선지를 가려내면 된다.",
+     "skills": [
+      "요지 문장 찾기",
+      "주장과 뒷받침 사례 구별하기",
+      "글 전체를 아우르는 내용 파악하기"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "item",
+  "title": "처음 배운 영어 낱말이 그날부터 간판과 노래와 책에서 자꾸 눈에 띄는 경험",
+  "slot": {
+   "id": "고1-5-26-grammar",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "expository",
+   "field": "psychology",
+   "theme": "humanities",
+   "targetWords": [
+    "impress",
+    "gorgeous",
+    "regard",
+    "local",
+    "still"
+   ],
+   "targetPhrases": [
+    "turn to"
+   ],
+   "grammarTopic": "분사구문",
+   "questions": [
+    {
+     "q": 1,
+     "type": "grammar",
+     "level": "low",
+     "answer": 2
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-26-grammar",
+   "texts": [
+    {
+     "label": null,
+     "marked": "Why does a word learned yesterday seem to appear everywhere today? Imagine a student learns the adjective \"gorgeous\" in an English class. Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping. Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night. Each of these encounters is [[1.1|stored|stored]] in her memory, making the next one easier to recognize. Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often. This is probably a mistake, [[1.2|because of|because]] the word was just as common a month ago as it is now. [[1.3|What|What]] she lacked then [[1.4|was|was]] the necessary knowledge, so it went by without [[1.5|impressing|impressing]] her. In this regard, the language around her is still the same, and only her ability to recognize the word has changed."
+    }
+   ],
+   "chart": null,
+   "notes": [],
+   "translation": [
+    {
+     "en": "Why does a word learned yesterday seem to appear everywhere today?",
+     "ko": "왜 어제 배운 낱말이 오늘은 어디에나 나타나는 것처럼 보일까?"
+    },
+    {
+     "en": "Imagine a student learns the adjective \"gorgeous\" in an English class.",
+     "ko": "한 학생이 영어 수업에서 형용사 'gorgeous'를 배운다고 상상해 보자."
+    },
+    {
+     "en": "Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping.",
+     "ko": "그 수업 전에 그것은 그녀의 눈이 멈추지 않고 지나친 낯선 글자의 나열일 뿐이었다."
+    },
+    {
+     "en": "Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night.",
+     "ko": "그러나 일단 뜻을 알고 나면, 그 낱말이 동네 광고에 나오든, 노래에 나오든, 밤에 펼쳐 드는 소설에 나오든, 그녀는 의식적으로 애쓰지 않아도 그것을 알아차린다."
+    },
+    {
+     "en": "Each of these encounters is stored in her memory, making the next one easier to recognize.",
+     "ko": "이러한 만남 하나하나가 기억에 저장되어 다음번 만남을 더 알아보기 쉽게 만든다."
+    },
+    {
+     "en": "Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often.",
+     "ko": "며칠 사이에 그 낱말을 여러 번 만나고 나면, 그녀는 사람들이 갑자기 그 낱말을 더 자주 쓰기 시작했다고 확신할지도 모른다."
+    },
+    {
+     "en": "This is probably a mistake, because the word was just as common a month ago as it is now.",
+     "ko": "이것은 아마 착각일 텐데, 그 낱말은 한 달 전에도 지금과 똑같이 흔했기 때문이다."
+    },
+    {
+     "en": "What she lacked then was the necessary knowledge, so it went by without impressing her.",
+     "ko": "그때 그녀에게 없었던 것은 필요한 지식이었고, 그래서 그 낱말은 그녀에게 인상을 남기지 못한 채 지나갔다."
+    },
+    {
+     "en": "In this regard, the language around her is still the same, and only her ability to recognize the word has changed.",
+     "ko": "이 점에서 그녀를 둘러싼 언어는 여전히 그대로이며, 그 낱말을 알아보는 능력만이 달라진 것이다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "adjective",
+     "ko": "형용사"
+    },
+    {
+     "word": "gorgeous",
+     "ko": "아주 멋진, 매우 아름다운"
+    },
+    {
+     "word": "conscious",
+     "ko": "의식적인"
+    },
+    {
+     "word": "effort",
+     "ko": "노력, 애씀"
+    },
+    {
+     "word": "local",
+     "ko": "지역의, 동네의"
+    },
+    {
+     "word": "impress",
+     "ko": "깊은 인상을 주다"
+    },
+    {
+     "word": "regard",
+     "ko": "(in this regard로) 점, 측면"
+    },
+    {
+     "word": "still",
+     "ko": "여전히"
+    },
+    {
+     "word": "turn to",
+     "ko": "(책 등을) 찾아 펼치다, ~에 눈을 돌리다"
+    },
+    {
+     "word": "unfamiliar",
+     "ko": "낯선, 익숙하지 않은"
+    },
+    {
+     "word": "encounter",
+     "ko": "만남, 마주침"
+    },
+    {
+     "word": "certain",
+     "ko": "확신하는"
+    },
+    {
+     "word": "lack",
+     "ko": "~이 없다, 부족하다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "Having met the word several times in a few days, she may feel certain that ...",
+     "ko": "완료 분사구문(Having p.p.): 주절보다 앞서 일어난 일을 나타내어 '~하고 나면, ~했기 때문에'로 해석한다."
+    },
+    {
+     "en": "What she lacked then was the necessary knowledge",
+     "ko": "관계대명사 what이 이끄는 절이 주어로 쓰여 '그때 그녀에게 없었던 것은 ~이었다'라는 뜻이다."
+    }
+   ],
+   "keywords": [
+    "vocabulary",
+    "notice",
+    "memory",
+    "recognize"
+   ],
+   "claims": [
+    "낱말의 뜻을 알게 되면 의식적으로 애쓰지 않아도 그 낱말을 알아차리게 된다.",
+    "낱말을 만난 경험이 기억에 쌓이면 다음에 그 낱말을 알아보기가 더 쉬워진다.",
+    "새로 배운 낱말이 갑자기 자주 보이는 것은 대개 그 낱말의 쓰임이 늘어서가 아니라 알아보게 되었기 때문이다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "rule",
+       "why": "주어가 그 동작을 하는 것이 아니라 당하는 대상이고 뒤에 목적어가 없으므로 「be동사 + 과거분사」의 수동태로 써야 한다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "rule",
+       "why": "앞에 선행사가 없고 뒤에 목적어나 보어가 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "rule",
+       "why": "주어가 명사절(What she lacked then)이므로 단수 동사를 써야 한다."
+      },
+      {
+       "n": 5,
+       "text": null,
+       "kind": "rule",
+       "why": "전치사 without의 목적어 자리이고 뒤에 이어지는 말(her)을 거느리므로 동명사를 써야 한다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "This is probably a mistake, because the word was just as common a month ago as it is now."
+     ],
+     "explanation": "뒤에 주어와 동사를 갖춘 절(the word was …)이 오므로 전치사가 아니라 접속사 because를 써야 한다. 따라서 because of를 because로 고쳐야 한다.",
+     "level": 2,
+     "levelReason": "접속사와 전치사의 구별을 문장 구조에 대어 본다.",
+     "skills": [
+      "접속사와 전치사의 구별"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "item",
+  "title": "처음 배운 영어 낱말이 그날부터 간판과 노래와 책에서 자꾸 눈에 띄는 경험",
+  "slot": {
+   "id": "고1-5-26-order",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "expository",
+   "field": "psychology",
+   "theme": "humanities",
+   "targetWords": [
+    "impress",
+    "gorgeous",
+    "regard",
+    "local",
+    "still"
+   ],
+   "targetPhrases": [
+    "turn to"
+   ],
+   "grammarTopic": "분사구문",
+   "questions": [
+    {
+     "q": 1,
+     "type": "order",
+     "level": "mid",
+     "answer": 2
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-26-order",
+   "texts": [
+    {
+     "label": null,
+     "marked": "Why does a word learned yesterday seem to appear everywhere today? Imagine a student learns the adjective \"gorgeous\" in an English class. Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping. [[1.cut]]Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night. [[1.cut]]Each of these encounters is stored in her memory, making the next one easier to recognize. Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often. [[1.cut]]This is probably a mistake, because the word was just as common a month ago as it is now. What she lacked then was the necessary knowledge, so it went by without impressing her. In this regard, the language around her is still the same, and only her ability to recognize the word has changed."
+    }
+   ],
+   "chart": null,
+   "notes": [],
+   "translation": [
+    {
+     "en": "Why does a word learned yesterday seem to appear everywhere today?",
+     "ko": "왜 어제 배운 낱말이 오늘은 어디에나 나타나는 것처럼 보일까?"
+    },
+    {
+     "en": "Imagine a student learns the adjective \"gorgeous\" in an English class.",
+     "ko": "한 학생이 영어 수업에서 형용사 'gorgeous'를 배운다고 상상해 보자."
+    },
+    {
+     "en": "Before that lesson, it was only an unfamiliar row of letters that her eyes passed over without stopping.",
+     "ko": "그 수업 전에 그것은 그녀의 눈이 멈추지 않고 지나친 낯선 글자의 나열일 뿐이었다."
+    },
+    {
+     "en": "Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night.",
+     "ko": "그러나 일단 뜻을 알고 나면, 그 낱말이 동네 광고에 나오든, 노래에 나오든, 밤에 펼쳐 드는 소설에 나오든, 그녀는 의식적으로 애쓰지 않아도 그것을 알아차린다."
+    },
+    {
+     "en": "Each of these encounters is stored in her memory, making the next one easier to recognize.",
+     "ko": "이러한 만남 하나하나가 기억에 저장되어 다음번 만남을 더 알아보기 쉽게 만든다."
+    },
+    {
+     "en": "Having met the word several times in a few days, she may feel certain that people have suddenly begun using it more often.",
+     "ko": "며칠 사이에 그 낱말을 여러 번 만나고 나면, 그녀는 사람들이 갑자기 그 낱말을 더 자주 쓰기 시작했다고 확신할지도 모른다."
+    },
+    {
+     "en": "This is probably a mistake, because the word was just as common a month ago as it is now.",
+     "ko": "이것은 아마 착각일 텐데, 그 낱말은 한 달 전에도 지금과 똑같이 흔했기 때문이다."
+    },
+    {
+     "en": "What she lacked then was the necessary knowledge, so it went by without impressing her.",
+     "ko": "그때 그녀에게 없었던 것은 필요한 지식이었고, 그래서 그 낱말은 그녀에게 인상을 남기지 못한 채 지나갔다."
+    },
+    {
+     "en": "In this regard, the language around her is still the same, and only her ability to recognize the word has changed.",
+     "ko": "이 점에서 그녀를 둘러싼 언어는 여전히 그대로이며, 그 낱말을 알아보는 능력만이 달라진 것이다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "adjective",
+     "ko": "형용사"
+    },
+    {
+     "word": "gorgeous",
+     "ko": "아주 멋진, 매우 아름다운"
+    },
+    {
+     "word": "conscious",
+     "ko": "의식적인"
+    },
+    {
+     "word": "effort",
+     "ko": "노력, 애씀"
+    },
+    {
+     "word": "local",
+     "ko": "지역의, 동네의"
+    },
+    {
+     "word": "impress",
+     "ko": "깊은 인상을 주다"
+    },
+    {
+     "word": "regard",
+     "ko": "(in this regard로) 점, 측면"
+    },
+    {
+     "word": "still",
+     "ko": "여전히"
+    },
+    {
+     "word": "turn to",
+     "ko": "(책 등을) 찾아 펼치다, ~에 눈을 돌리다"
+    },
+    {
+     "word": "unfamiliar",
+     "ko": "낯선, 익숙하지 않은"
+    },
+    {
+     "word": "encounter",
+     "ko": "만남, 마주침"
+    },
+    {
+     "word": "certain",
+     "ko": "확신하는"
+    },
+    {
+     "word": "lack",
+     "ko": "~이 없다, 부족하다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "Having met the word several times in a few days, she may feel certain that ...",
+     "ko": "완료 분사구문(Having p.p.): 주절보다 앞서 일어난 일을 나타내어 '~하고 나면, ~했기 때문에'로 해석한다."
+    },
+    {
+     "en": "What she lacked then was the necessary knowledge",
+     "ko": "관계대명사 what이 이끄는 절이 주어로 쓰여 '그때 그녀에게 없었던 것은 ~이었다'라는 뜻이다."
+    }
+   ],
+   "keywords": [
+    "vocabulary",
+    "notice",
+    "memory",
+    "recognize"
+   ],
+   "claims": [
+    "낱말의 뜻을 알게 되면 의식적으로 애쓰지 않아도 그 낱말을 알아차리게 된다.",
+    "낱말을 만난 경험이 기억에 쌓이면 다음에 그 낱말을 알아보기가 더 쉬워진다.",
+    "새로 배운 낱말이 갑자기 자주 보이는 것은 대개 그 낱말의 쓰임이 늘어서가 아니라 알아보게 되었기 때문이다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Once she knows its meaning, however, she notices it without any conscious effort, whether it appears on a local advertisement, in a song, or in a novel she turns to at night.",
+      "Each of these encounters is stored in her memory, making the next one easier to recognize.",
+      "This is probably a mistake, because the word was just as common a month ago as it is now."
+     ],
+     "explanation": "주어진 글은 어제 배운 gorgeous를 전에는 지나쳤다는 예를 들어 오늘 어디서나 보이는 까닭을 묻는다. Once she knows로 시작하는 글은 뜻을 안 뒤 광고·노래·소설에서 애쓰지 않고 눈에 띈다고 뒤집는다. Each of these encounters로 시작하는 글은 만남이 기억에 쌓여 인식이 쉬워지고 갑자기 더 자주 쓰인다고 확신할 수도 있다고 잇는다. This is probably로 시작하는 글은 이를 착각으로 반박하며 변한 것은 인식 능력뿐이라고 맺는다.",
+     "level": 3,
+     "levelReason": "가리키는 말이 무엇을 받는지 찾아 차례를 정한다.",
+     "skills": [
+      "글의 짜임",
+      "가리키는 말"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "item",
+  "title": "수백 년을 버티는 돌다리와 마을 사람들이 해마다 풀을 엮어 새로 놓는 산골의 풀다리",
+  "slot": {
+   "id": "고1-5-37-word_order",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "expository",
+   "field": "history",
+   "theme": "history",
+   "targetWords": [
+    "disadvantage",
+    "reason",
+    "remove",
+    "bare",
+    "transport"
+   ],
+   "targetPhrases": [
+    "care for",
+    "It ~ that 강조 · 가주어"
+   ],
+   "grammarTopic": "형용사절 (관계대명사 심화)",
+   "questions": [
+    {
+     "q": 1,
+     "type": "word_order",
+     "level": "mid",
+     "answer": 0
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-37-word_order",
+   "texts": [
+    {
+     "label": null,
+     "marked": "What makes a bridge last? The obvious answer is stone, and for good reason: where heavy loads are transported from morning to night, a bridge of rope or grass could not support the traffic. A stone arch, once finished, can stand for centuries with hardly anyone to care for it, which suits a town too busy for repairs. In some mountain villages, however, where suitable stone is scarce but helpers are not, people weave a bridge of grass with their bare hands. Because moisture and sunlight gradually weaken the ropes, the old bridge is removed and a replacement is constructed every year. Although this may look like a disadvantage, it is [[1.o||the annual labor that keeps the tradition alive]]. Children who twist cords beside their grandparents learn a skill that no book can teach, while neighbors who seldom meet find themselves working side by side. A stone bridge preserves an object long after its builders are forgotten, whereas a grass bridge preserves the know-how and the bonds of its makers. This holds true, though, only as long as there is a community willing to share the labor. In a village where few young people remain, the ropes would soon become dangerous, and stone would be the safer alternative."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "arch",
+     "ko": "아치, 활 모양의 구조물"
+    },
+    {
+     "word": "moisture",
+     "ko": "습기"
+    }
+   ],
+   "translation": [
+    {
+     "en": "What makes a bridge last?",
+     "ko": "무엇이 다리를 오래가게 할까?"
+    },
+    {
+     "en": "The obvious answer is stone, and for good reason: where heavy loads are transported from morning to night, a bridge of rope or grass could not support the traffic.",
+     "ko": "뻔한 답은 돌이고, 거기에는 그럴 만한 까닭이 있다. 아침부터 밤까지 무거운 짐이 운반되는 곳에서는 밧줄이나 풀로 만든 다리는 그 통행을 떠받칠 수 없을 것이기 때문이다."
+    },
+    {
+     "en": "A stone arch, once finished, can stand for centuries with hardly anyone to care for it, which suits a town too busy for repairs.",
+     "ko": "돌 아치는 일단 완성되면 돌보는 사람이 거의 없어도 수백 년을 서 있을 수 있는데, 이는 너무 바빠서 수리할 틈이 없는 마을에 알맞다."
+    },
+    {
+     "en": "In some mountain villages, however, where suitable stone is scarce but helpers are not, people weave a bridge of grass with their bare hands.",
+     "ko": "그러나 알맞은 돌은 드물지만 도울 사람은 부족하지 않은 일부 산골 마을에서는 사람들이 맨손으로 풀다리를 엮는다."
+    },
+    {
+     "en": "Because moisture and sunlight gradually weaken the ropes, the old bridge is removed and a replacement is constructed every year.",
+     "ko": "습기와 햇빛이 밧줄을 서서히 약하게 만들기 때문에, 해마다 낡은 다리를 걷어 내고 그것을 대신할 다리를 놓는다."
+    },
+    {
+     "en": "Although this may look like a disadvantage, it is the annual labor that keeps the tradition alive.",
+     "ko": "이것이 단점처럼 보일지 모르지만, 전통을 살아 있게 하는 것은 바로 해마다 하는 그 노동이다."
+    },
+    {
+     "en": "Children who twist cords beside their grandparents learn a skill that no book can teach, while neighbors who seldom meet find themselves working side by side.",
+     "ko": "조부모 곁에서 줄을 꼬는 아이들은 어떤 책도 가르쳐 줄 수 없는 기술을 배우고, 좀처럼 만나지 않던 이웃들은 어느새 나란히 일하게 된다."
+    },
+    {
+     "en": "A stone bridge preserves an object long after its builders are forgotten, whereas a grass bridge preserves the know-how and the bonds of its makers.",
+     "ko": "돌다리는 그것을 지은 사람들이 잊힌 뒤에도 오래도록 물건을 보존하는 반면, 풀다리는 만드는 사람들의 솜씨와 유대를 보존한다."
+    },
+    {
+     "en": "This holds true, though, only as long as there is a community willing to share the labor.",
+     "ko": "하지만 이는 기꺼이 그 노동을 나누려는 공동체가 있는 동안에만 통하는 말이다."
+    },
+    {
+     "en": "In a village where few young people remain, the ropes would soon become dangerous, and stone would be the safer alternative.",
+     "ko": "젊은 사람이 거의 남지 않은 마을에서라면 밧줄은 곧 위험해질 것이고, 돌이 더 안전한 대안일 것이다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "transport",
+     "ko": "운반하다, 수송하다"
+    },
+    {
+     "word": "reason",
+     "ko": "까닭, 이유"
+    },
+    {
+     "word": "bare",
+     "ko": "맨, 아무것도 걸치지 않은"
+    },
+    {
+     "word": "remove",
+     "ko": "없애다, 걷어 내다"
+    },
+    {
+     "word": "disadvantage",
+     "ko": "단점, 불리한 점"
+    },
+    {
+     "word": "care for",
+     "ko": "~을 돌보다"
+    },
+    {
+     "word": "scarce",
+     "ko": "드문, 부족한"
+    },
+    {
+     "word": "weaken",
+     "ko": "약하게 만들다"
+    },
+    {
+     "word": "replacement",
+     "ko": "대신하는 것, 교체물"
+    },
+    {
+     "word": "cord",
+     "ko": "줄, 끈"
+    },
+    {
+     "word": "seldom",
+     "ko": "좀처럼 ~하지 않는"
+    },
+    {
+     "word": "preserve",
+     "ko": "보존하다"
+    },
+    {
+     "word": "know-how",
+     "ko": "솜씨, 실제로 해내는 방법에 대한 지식"
+    },
+    {
+     "word": "bond",
+     "ko": "유대, 끈끈한 관계"
+    },
+    {
+     "word": "alternative",
+     "ko": "대안"
+    }
+   ],
+   "structures": [
+    {
+     "en": "it is the annual labor that keeps the tradition alive",
+     "ko": "It is ~ that 강조 구문: 전통을 살아 있게 하는 것은 바로 해마다 하는 노동이다"
+    },
+    {
+     "en": "A stone arch ... can stand for centuries ..., which suits a town too busy for repairs.",
+     "ko": "앞 절 전체를 받는 계속적 용법의 관계대명사 which: 그리고 이 점은 ~에 알맞다"
+    }
+   ],
+   "keywords": [
+    "stone bridge",
+    "grass bridge",
+    "tradition",
+    "community"
+   ],
+   "claims": [
+    "밧줄이나 풀로 만든 다리는 무거운 짐이 온종일 오가는 통행을 떠받치지 못한다.",
+    "돌 아치 다리는 수백 년 동안 서 있을 수 있다.",
+    "일부 산골 마을에서는 풀을 엮어 다리를 놓고 해마다 새것으로 바꾼다.",
+    "습기와 햇빛은 풀로 만든 밧줄을 서서히 약하게 만든다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [],
+     "refers": null,
+     "summary": null,
+     "open": {
+      "conditions": [
+       {
+        "kind": "no_extra",
+        "text": "꼴을 바꾸거나 낱말을 더하지 말 것"
+       },
+       {
+        "kind": "meaning",
+        "text": "문장의 뜻: 이것이 단점처럼 보일지 모르지만, 전통을 살아 있게 하는 것은 바로 해마다 하는 그 노동이다."
+       }
+      ],
+      "answers": [
+       "the annual labor that keeps the tradition alive"
+      ],
+      "accepted": [
+       [
+        "the annual labor that keeps alive the tradition"
+       ]
+      ],
+      "criteria": [
+       {
+        "what": "It ~ that 강조 구문을 바르게 썼다",
+        "share": 50
+       },
+       {
+        "what": "나머지 낱말의 차례가 바르다",
+        "share": 50
+       }
+      ]
+     },
+     "evidence": [
+      "the annual labor that keeps the tradition alive"
+     ],
+     "explanation": "It is와 that 사이에 강조하는 말(the annual labor)을 넣은 강조 구문이므로 that을 써야 한다. 목적어(the tradition) 뒤에 그 상태를 말하는 alive를 놓는다. 마디로 끊으면 the annual labor / that / keeps / the tradition / alive이다.",
+     "level": 3,
+     "levelReason": "8낱말이고 It ~ that 강조 구문을 알아야 차례가 정해진다.",
+     "skills": [
+      "It ~ that 강조 구문",
+      "어순"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "item",
+  "title": "틀린 풀이를 지우개로 말끔히 지운 공책과 줄만 그어 그대로 남겨 둔 공책",
+  "slot": {
+   "id": "고1-5-07-grammar",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "expository",
+   "field": "education",
+   "theme": "school",
+   "targetWords": [
+    "soon",
+    "awkward",
+    "estimate",
+    "secret",
+    "measure",
+    "inform",
+    "aim"
+   ],
+   "targetPhrases": [
+    "so + 형용사 + that"
+   ],
+   "grammarTopic": "강조, 도치",
+   "questions": [
+    {
+     "q": 1,
+     "type": "grammar",
+     "level": "mid",
+     "answer": 2
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-07-grammar",
+   "texts": [
+    {
+     "label": null,
+     "marked": "One student erases every wrong solution until the page looks perfect, while another simply crosses out each mistake and leaves it there. Teachers often praise the first notebook, but that praise costs students their most valuable record of where they went wrong. Looking back a month later, the owner of the clean notebook cannot identify the step [[1.1|at which|at which]] her reasoning failed. Her teacher, who sees only correct answers, can hardly estimate how much support she needs or decide where it should begin. The consequences also reach the entire classroom. Students who aim for a spotless page soon become so careful that they avoid any method that [[1.2|seem|seems]] uncertain. Rarely do they show an awkward first attempt, although it is such attempts [[1.3|that|that]] inform both learner [[1.4|and|and]] teacher. If neatness remains the measure of a good notebook, students may learn to keep their confusion secret and hesitate [[1.5|to ask|to ask]] for help when they need it most."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "spotless",
+     "ko": "티 하나 없이 깨끗한"
+    }
+   ],
+   "translation": [
+    {
+     "en": "One student erases every wrong solution until the page looks perfect, while another simply crosses out each mistake and leaves it there.",
+     "ko": "한 학생은 페이지가 완벽해 보일 때까지 틀린 풀이를 모두 지우는 반면, 다른 학생은 틀린 것마다 그저 줄을 긋고 그 자리에 남겨 둔다."
+    },
+    {
+     "en": "Teachers often praise the first notebook, but that praise costs students their most valuable record of where they went wrong.",
+     "ko": "교사들은 흔히 첫 번째 공책을 칭찬하지만, 그 칭찬 때문에 학생들은 자신이 어디에서 틀렸는지에 관한 가장 귀중한 기록을 잃는다."
+    },
+    {
+     "en": "Looking back a month later, the owner of the clean notebook cannot identify the step at which her reasoning failed.",
+     "ko": "한 달 뒤에 되돌아볼 때, 깨끗한 공책의 주인은 자신의 추론이 어느 단계에서 잘못되었는지 알아낼 수 없다."
+    },
+    {
+     "en": "Her teacher, who sees only correct answers, can hardly estimate how much support she needs or decide where it should begin.",
+     "ko": "맞은 답만 보는 교사는 그 학생에게 얼마나 많은 도움이 필요한지 가늠하거나 그 도움을 어디에서 시작해야 할지 정하기가 어렵다."
+    },
+    {
+     "en": "The consequences also reach the entire classroom.",
+     "ko": "그 결과는 교실 전체에도 미친다."
+    },
+    {
+     "en": "Students who aim for a spotless page soon become so careful that they avoid any method that seems uncertain.",
+     "ko": "티 하나 없는 페이지를 목표로 하는 학생들은 곧 너무 조심스러워져서 확실해 보이지 않는 방법은 무엇이든 피한다."
+    },
+    {
+     "en": "Rarely do they show an awkward first attempt, although it is such attempts that inform both learner and teacher.",
+     "ko": "그들은 서툰 첫 시도를 좀처럼 보여 주지 않는데, 배우는 사람과 가르치는 사람 모두에게 정보를 주는 것은 바로 그런 시도이다."
+    },
+    {
+     "en": "If neatness remains the measure of a good notebook, students may learn to keep their confusion secret and hesitate to ask for help when they need it most.",
+     "ko": "깔끔함이 계속 좋은 공책의 척도로 남는다면, 학생들은 자신이 헷갈린다는 사실을 숨기는 법을 배우고 도움이 가장 필요할 때 도움을 청하기를 망설이게 될지도 모른다."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "estimate",
+     "ko": "가늠하다, 추정하다"
+    },
+    {
+     "word": "aim",
+     "ko": "목표로 하다"
+    },
+    {
+     "word": "soon",
+     "ko": "곧, 머지않아"
+    },
+    {
+     "word": "awkward",
+     "ko": "서툰, 어색한"
+    },
+    {
+     "word": "inform",
+     "ko": "정보를 주다, 알려 주다"
+    },
+    {
+     "word": "measure",
+     "ko": "척도, 기준"
+    },
+    {
+     "word": "secret",
+     "ko": "비밀의, 숨겨진"
+    },
+    {
+     "word": "so + 형용사 + that",
+     "ko": "너무 ~해서 …하다"
+    },
+    {
+     "word": "cross out",
+     "ko": "줄을 그어 지우다"
+    },
+    {
+     "word": "attempt",
+     "ko": "시도"
+    },
+    {
+     "word": "reasoning",
+     "ko": "추론, 논리적 사고"
+    },
+    {
+     "word": "consequence",
+     "ko": "결과, 영향"
+    },
+    {
+     "word": "hesitate",
+     "ko": "망설이다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "Rarely do they show an awkward first attempt",
+     "ko": "부정의 뜻을 지닌 부사 rarely가 문장 앞에 나와 「do + 주어 + 동사원형」으로 도치된 구문: 그들은 서툰 첫 시도를 좀처럼 보여 주지 않는다"
+    },
+    {
+     "en": "it is such attempts that inform both learner and teacher",
+     "ko": "「it is ~ that …」 강조 구문: 배우는 사람과 가르치는 사람 모두에게 정보를 주는 것은 바로 그런 시도이다"
+    }
+   ],
+   "keywords": [
+    "notebook",
+    "mistakes",
+    "neatness",
+    "learning"
+   ],
+   "claims": [],
+   "questions": [
+    {
+     "q": 1,
+     "fill": null,
+     "correct": null,
+     "distractors": [
+      {
+       "n": 1,
+       "text": null,
+       "kind": "rule",
+       "why": "뒤에 빠진 것이 없는 완전한 절이 오므로 관계대명사만으로는 이어지지 않고 전치사 at이 함께 있어야 한다."
+      },
+      {
+       "n": 3,
+       "text": null,
+       "kind": "rule",
+       "why": "It is와 that 사이에 강조하는 말(such attempts)을 넣은 강조 구문이므로 that을 써야 한다."
+      },
+      {
+       "n": 4,
+       "text": null,
+       "kind": "rule",
+       "why": "앞의 both와 짝을 이루어 「both A and B」로 써야 한다."
+      },
+      {
+       "n": 5,
+       "text": null,
+       "kind": "rule",
+       "why": "동사 hesitate 뒤에는 동명사가 아니라 to부정사가 온다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "Students who aim for a spotless page soon become so careful that they avoid any method that seems uncertain."
+     ],
+     "explanation": "관계대명사의 선행사가 단수 명사(any method)이므로 단수 동사를 써야 한다. 따라서 seem을 seems로 고쳐야 한다.",
+     "level": 3,
+     "levelReason": "관계절 동사의 수 일치을 문장 구조에 대어 본다.",
+     "skills": [
+      "관계절 동사의 수 일치"
+     ]
+    }
+   ]
+  },
+  "figure": null
+ }
+]

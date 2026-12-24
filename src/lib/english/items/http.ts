@@ -3,7 +3,7 @@
  *
  * 교사만 부른다. 학생 세션은 `requireEnglishSession` 이 401 로 돌려보내고, 학생 API 는 이 모듈을 부르지 않는다(시험이 지킨다).
  * 듣기 문항은 영어듣기 메뉴, 지문 문항은 문제 보관함이나 문제 만들기 메뉴가 있어야 보인다.
- * 연습 세트의 문항은 모든 지점이 같이 쓰므로 서비스 관리자만 고친다.
+ * 연습 세트와 은행의 문항은 모든 지점이 같이 쓰므로 서비스 관리자만 고친다.
  */
 import "server-only";
 import { z, ZodError } from "zod";
@@ -17,8 +17,8 @@ import {
   englishItemRowSchema,
   type EnglishItemSkill,
 } from "@/contracts/englishItem.contract";
-import { englishQuestionTypeSchema } from "@/contracts/english.contract";
 import { listeningQuestionTypeSchema } from "@/contracts/englishListeningMetadata.contract";
+import { englishReadingTypeSchema } from "@/contracts/englishReadingBank.contract";
 import {
   jsonError,
   jsonOk,
@@ -127,7 +127,7 @@ export async function getEnglishItem(
 }
 
 const typeOf = {
-  reading: englishQuestionTypeSchema,
+  reading: englishReadingTypeSchema,
   listening: listeningQuestionTypeSchema,
 } as const;
 

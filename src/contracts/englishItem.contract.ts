@@ -17,6 +17,7 @@ import {
   englishQuestionTypeSchema,
 } from "./english.contract";
 import { listeningQuestionTypeSchema } from "./englishListeningMetadata.contract";
+import { englishBankTypeSchema } from "./englishReadingBank.contract";
 import { PROBLEM_CODE_ALPHABET } from "./problemCode.contract";
 
 const label = z.string().trim().min(1).max(100);
@@ -270,6 +271,31 @@ export const englishReadingMetadataSchema = z.strictObject({
     /** 원문 그대로 · 고친 글 · 새로 쓴 글 */
     text: z.enum(["original", "modified", "new"]).nullable(),
   }),
+  /**
+   * 지문 은행의 문항에만 있다. 영역 · 세부 유형 · 요구 사고 · 단원은 기출분석과 같은 열쇠다(`exam-analysis/english`) — 시험지에서
+   * 나온 약한 자리를 같은 열쇠로 찾는다. 🔴 이 칸을 모르는 배포판은 은행 지문의 줄을 읽지 않는다(원본 표를 모른다)
+   */
+  bank: z
+    .strictObject({
+      /** 글까지 AI 가 쓴 것 · 그 글로 코드가 만든 것 */
+      engine: z.enum(["passage", "item"]),
+      /** 한 문항 · 늘 같이 내는 장문 · 골라서 내는 묶음 */
+      grouping: z.enum(["single", "together", "pool"]),
+      field: label.nullable(),
+      area: label,
+      subtype: label,
+      thinking: label,
+      /** «고1 영어 > 독해 > 주제·요지» */
+      topic: label.nullable(),
+      /** 지을 때 정한 난이도 1 ~ 5 */
+      level: z.number().int().min(1).max(5),
+      skills: z.array(label).max(4),
+      /** 익히라고 배정한 것 가운데 글에 실제로 쓰인 것 */
+      words: z.array(label).max(40),
+      phrases: z.array(label).max(20),
+      grammar: label,
+    })
+    .optional(),
   question: z.strictObject({
     path: answerPathSchema,
     /** 어법 문항이 묻는 항목 */
@@ -348,12 +374,14 @@ export type EnglishListeningMetadata = z.infer<
   typeof englishListeningMetadataSchema
 >;
 
-/** 원본이 있는 자리. 연습 세트 · 은행 묶음은 판까지, 나머지는 그 문서의 revision 을 적는다. */
+/** 원본이 있는 자리. 연습 세트 · 은행 묶음 · 은행 지문은 판까지, 나머지는 그 문서의 revision 을 적는다. */
 export const ENGLISH_ITEM_STORES = [
   "practice_set",
   "bank_set",
   "listening_set",
   "question_set",
+  /** 지문 문항 은행의 지문 하나 — 문항은 하나에서 여덟 */
+  "reading_unit",
 ] as const;
 export const englishItemRefSchema = z.strictObject({
   store: z.enum(ENGLISH_ITEM_STORES),
@@ -365,6 +393,7 @@ export type EnglishItemRef = z.infer<typeof englishItemRefSchema>;
 
 export const englishItemTypeSchema = z.union([
   englishQuestionTypeSchema,
+  englishBankTypeSchema,
   listeningQuestionTypeSchema,
 ]);
 

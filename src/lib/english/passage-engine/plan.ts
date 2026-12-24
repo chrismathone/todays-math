@@ -11,6 +11,8 @@ import curriculumGrammar from "./data/curriculumGrammar.json";
 import easyWords from "./data/easyWords.json";
 import examWords from "./data/examWords.json";
 import idioms from "./data/idioms.json";
+import { PASSAGE_FIELDS, type PassageField } from "./fields";
+import { seeded, shuffled } from "./random";
 import {
   grammarTopics,
   isOpen,
@@ -19,28 +21,11 @@ import {
   type PassageType,
 } from "./types";
 
+export { PASSAGE_FIELDS, seeded, shuffled };
+export type { PassageField };
+
 type Theme = keyof typeof ENGLISH_ITEM_THEMES;
 
-/** 분야 열셋 — [이름, 고1 · 고2 · 고3 논설 지문에서 차지한 %, 듣기와 같이 쓰는 소재 16 가운데 하나] */
-export const PASSAGE_FIELDS = {
-  psychology: ["심리 · 행동 · 뇌", [30, 28, 16], "humanities"],
-  living: ["동식물 · 진화", [9, 9, 14], "nature"],
-  economy: ["경제 · 경영 · 직장", [6, 15, 11], "society"],
-  digital: ["디지털 · 미디어 · 기술", [7, 13, 8], "science"],
-  history: ["역사 · 문화 · 인류", [6, 7, 9], "history"],
-  arts: ["예술 · 문학 · 건축", [4, 6, 11], "arts"],
-  society: ["사회 · 정치 · 법 · 도시", [4, 6, 7], "society"],
-  thought: ["철학 · 언어 · 논리", [11, 4, 3], "humanities"],
-  education: ["교육 · 양육", [6, 2, 7], "school"],
-  life: ["삶의 태도 · 소통", [7, 4, 3], "social"],
-  physical: ["수학 · 물리 · 천문 · 공학", [6, 2, 6], "science"],
-  environment: ["환경 · 에너지", [4, 4, 3], "environment"],
-  health: ["건강 · 의학", [2, 2, 2], "health"],
-} as const satisfies Record<
-  string,
-  readonly [string, readonly [number, number, number], Theme]
->;
-export type PassageField = keyof typeof PASSAGE_FIELDS;
 const FIELD_KEYS = Object.keys(PASSAGE_FIELDS) as PassageField[];
 const GRADE_COLUMN: Record<PassageGrade, 0 | 1 | 2> = {
   고1: 0,
@@ -237,25 +222,6 @@ const THEMES: Record<Exclude<PassageTextType, "expository">, Theme[]> = {
   chart: ["society", "health", "leisure", "science", "food_shopping"],
   dialogue: ["school", "daily", "leisure", "food_shopping", "health"],
 };
-
-/** 씨앗 있는 난수(mulberry32) */
-export function seeded(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-export function shuffled<T>(values: readonly T[], random: () => number): T[] {
-  const out = [...values];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 /** 끝없는 차례에서 `from` 번째부터 `count` 개 — 목록을 다 쓰면 다시 섞어 처음부터. */
 function stretch<T>(

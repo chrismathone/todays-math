@@ -112,6 +112,7 @@ export async function readingTeacherWorld(
       isSuperAdmin: options.superAdmin === true,
     },
     sets: async (ids) => sets.filter((set) => ids.includes(set.id)),
+    units: async () => [],
     setOptions: async () =>
       sets.map((set) => ({
         id: set.id,

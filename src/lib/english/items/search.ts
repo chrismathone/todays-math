@@ -3,8 +3,9 @@
  *
  * 🔴 누가 볼 수 있는지는 **원본 표의 소유자**로 가른다(`open_set`). 문항 표의 owner_id 는 옮겨 적은 값이라 낡을 수 있다 — 그 값으로
  *    가르면 자료의 지점이 바뀐 날 남의 문항이 보인다. 판정은 `ownedRowsWhere` 와 같은 꼴이다: 서비스 관리자는 전부 · 지점 관리자는 그
- *    지점 · 그 밖은 내 것(내 지점이거나 지점 없음). 연습 세트와 은행 묶음은 서비스 전체의 것이라 모두 본다.
+ *    지점 · 그 밖은 내 것(내 지점이거나 지점 없음). 연습 세트와 은행(듣기 묶음 · 지문)은 서비스 전체의 것이라 모두 본다.
  * 🔴 개수 · 묶음 · 이어 보기도 같은 `open_set` 위에서만 센다 — 남의 문항은 줄이 아니라 수로도 새지 않는다.
+ * 🔴 지문의 표(은행 지문 · 지문 과제)는 지문을 찾을 때만 읽는다 — 듣기 찾기가 그 표에 기대지 않는다.
  * 🔴 실제 기출은 서버 스위치가 켜졌을 때만 센다. 과제로 쓴 횟수와 정답률도 보는 사람의 범위 안에서만 낸다.
  */
 import { z } from "zod";
@@ -30,6 +31,12 @@ export interface EnglishItemAccess {
   /** `ENGLISH_LISTENING_PRACTICE` — 꺼지면 연습 세트와 은행의 문항이 없는 것이 된다 */
   practiceOpen: boolean;
 }
+/** 서비스 전체의 것 — 메타데이터는 서비스 관리자만 고친다 */
+const SHARED_STORES: ReadonlySet<EnglishItemRow["ref"]["store"]> = new Set([
+  "practice_set",
+  "bank_set",
+  "reading_unit",
+]);
 type Query = z.output<typeof englishItemQuerySchema>;
 type Sort = NonNullable<Query["sort"]>;
 
@@ -54,6 +61,7 @@ function scope(viewer: ScopeViewer, p: Params, owner: string, branch: string) {
 /** 볼 수 있는 원본과, 보는 사람이 그것을 과제로 낸 횟수 */
 function sources(access: EnglishItemAccess, p: Params) {
   const { viewer } = access;
+  const reading = access.skills.includes("reading");
   const practiceOpen = p.add(access.practiceOpen, "boolean");
   return `open_set AS MATERIALIZED (
     SELECT 'practice_set'::text AS store, s.id AS set_id, NULL::uuid AS owner_id
@@ -65,7 +73,13 @@ function sources(access: EnglishItemAccess, p: Params) {
       WHERE s.deleted_at IS NULL AND ${scope(viewer, p, "s.owner_id", "s.branch_id")}
     UNION ALL
     SELECT 'question_set', q.id, e.user_id FROM english_question_set q JOIN english_exam e ON e.id = q.exam_id
-      WHERE ${scope(viewer, p, "e.user_id", "e.branch_id")}
+      WHERE ${scope(viewer, p, "e.user_id", "e.branch_id")}${
+        reading
+          ? `
+    UNION ALL
+    SELECT 'reading_unit', b.id, NULL FROM english_reading_bank_unit b WHERE b.retired_at IS NULL`
+          : ""
+      }
   ), assigned AS MATERIALIZED (
     SELECT DISTINCT h.id, h.created_at, (e.value->>'setId')::uuid AS set_id, (e.value->>'itemId')::uuid AS item_id
     FROM english_listening_practice_homework h CROSS JOIN LATERAL jsonb_array_elements(h.sequence) AS e(value)
@@ -78,7 +92,18 @@ function sources(access: EnglishItemAccess, p: Params) {
     -- 직접 만든 듣기는 과제에 발행본의 번호로 적힌다 — 자료의 문항으로 되돌리고, 두 번 발행해 한 과제에 든 것은 한 번으로
     SELECT DISTINCT a.id, a.created_at, coalesce(b.set_id, a.set_id)::text AS set_id,
       coalesce(b.item_id, a.item_id::text) AS item_id
-    FROM assigned a LEFT JOIN published b ON b.id = a.set_id AND b.played_id = a.item_id
+    FROM assigned a LEFT JOIN published b ON b.id = a.set_id AND b.played_id = a.item_id${
+      reading
+        ? `
+    UNION ALL
+    -- 은행 지문은 지문 과제의 얼린 묶음에 적힌다(판 2 에만 있다)
+    SELECT DISTINCT t.id, t.created_at, s.value->'source'->>'unitId', i.value
+    FROM english_reading_task t
+      CROSS JOIN LATERAL jsonb_array_elements(t.snapshot->'sets') AS s(value)
+      CROSS JOIN LATERAL jsonb_array_elements_text(s.value->'source'->'items') AS i(value)
+    WHERE t.snapshot->>'version' = '2' AND t.cancelled_at IS NULL AND ${scope(viewer, p, "t.owner_id", "t.branch_id")}`
+        : ""
+    }
   ), used_item AS MATERIALIZED (
     SELECT set_id, item_id, count(*)::int AS assignments, max(created_at) AS last_at FROM used GROUP BY 1, 2
   )`;
@@ -310,10 +335,16 @@ interface ItemRow {
 /** 볼 수 있는 문항만 — 코드를 안다고 남의 것이 나오지 않는다. 받은 코드의 차례로 돌려준다 */
 export async function loadEnglishItems(
   db: PracticeSql,
-  access: EnglishItemAccess,
+  { skills, ...rest }: EnglishItemAccess,
   codes: readonly string[],
 ): Promise<EnglishItemRow[]> {
-  if (!codes.length) return [];
+  // 코드의 둘째 글자가 갈래다(`EL21-…` 듣기 · `ER21-…` 지문)
+  const asked = new Set(codes.map((code) => code[1]));
+  const access = {
+    ...rest,
+    skills: skills.filter((s) => asked.has(s === "listening" ? "L" : "R")),
+  };
+  if (!access.skills.length) return [];
   const p = new Params();
   const wanted = p.add([...codes], "text[]");
   const rows = await db.query<ItemRow>(
@@ -372,8 +403,7 @@ export async function loadEnglishItems(
         prompt: row.prompt,
         mine: row.mine,
         editable:
-          (row.store !== "practice_set" && row.store !== "bank_set") ||
-          access.viewer.isSuperAdmin === true,
+          !SHARED_STORES.has(row.store) || access.viewer.isSuperAdmin === true,
         assignable: row.assignable,
         blockedReason: row.blocked_reason,
         use: {
@@ -501,9 +531,10 @@ function countMemo(
 
 export async function searchEnglishItems(
   db: PracticeSql,
-  access: EnglishItemAccess,
+  { skills, ...rest }: EnglishItemAccess,
   query: Query,
 ): Promise<EnglishItemPage> {
+  const access = { ...rest, skills: skills.filter((s) => s === query.skill) };
   const memo = countMemo(db, access, query);
   const known = query.cursor ? memo.get() : undefined;
   const { places, counts } = await readPage(db, access, query, !known);
