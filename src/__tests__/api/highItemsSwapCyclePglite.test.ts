@@ -249,7 +249,7 @@ it("되돌린 뒤 사람이 반려한 옛 행은 다시 되돌려도 열지 않�
   await set(x, "review_status = 'rejected'");
   const before = await snapshot();
   await expect(swapRevert(host, swap, into(A), [...A], DEPLOYED)).rejects.toThrow(
-    "사람이 뺀 옛 행 1개는 다시 열지 않는다",
+    "되돌리면 옛 것과 새 것이 모두 나오지 않게 되는 문항 1개",
   );
   expect(await snapshot()).toEqual(before);
   const done = await swapRevert(host, swap, into(A), [...A], DEPLOYED, { keepOut: 1 });
@@ -299,7 +299,9 @@ it("일반 write · release 의 옛 행 검사: 잠긴 채 승인으로 남은 �
   const olds = s.retired.map((r) => r.externalId);
   const run = (recorded?: ReadonlySet<string>) =>
     host.$transaction((tx) => assertNotReplacing(tx as Tx, s.key, olds, recorded));
-  await expect(run()).rejects.toThrow("교체 기록이 없다");
+  // 원장을 받지 않으면 교체가 다룬 문항에서 멈춘다(검토 3 — 사람이 뺀 옛 행의 새 행을 말없이 열지 않는다).
+  await expect(run()).rejects.toThrow("교체가 다룬 문항이다");
+  await expect(run(new Set())).rejects.toThrow("교체 기록이 없다");
   await expect(run(new Set([w]))).resolves.toBeUndefined();
   // 출제 중인 옛 행은 기록이 있어도 멈춘다.
   await set(w, "direct_use_allowed = true");
