@@ -32,7 +32,9 @@ const KEYS = {
   fixed: "tangent-line-through-a-fixed-point-on-the-graph",
 } as const;
 
-describe("HC10211 통합 유형 시범", () => {
+// 총괄 결정(2026-12-24): 시범은 멈추고 쓰지 않는다 — `x11mix`를 등록하지 않아 이 시험도 돌리지 않는다.
+// 멈출 때 11 가운데 9가 통과했고 둘이 빨갛다(가지 chrismathone/bank-high-common1-expand-c-20261223 의 5ac3ff21f).
+describe.skip("HC10211 통합 유형 시범", () => {
   it("여섯 유형이 저마다 다섯 문항을 고르고, 모두 응용 이상이며 심화하 이상은 서로 다른 조건 둘 이상을 쓴다", () => {
     expect(x11mix.extra.map((s) => s.key)).toEqual(Object.values(KEYS));
     for (const s of x11mix.extra) {
