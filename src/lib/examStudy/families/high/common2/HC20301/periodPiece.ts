@@ -1,0 +1,190 @@
+/**
+ * 심화하 · 객관식 — f(x+p)=f(x)와 한 주기에서 구간을 나누어 정의한 함수의 함숫값의 합.
+ * 결정적인 판단(둘): 주기로 묻는 수를 0 ≤ x < p 안으로 옮기는데, 음수는 p의 배수를 더해 올린다(−n은 n을 p로 나눈
+ * 나머지로 가지 않는다). 옮긴 자리가 경계 q이면 등호가 붙은 위 식을 쓴다.
+ * 흔한 오해 «−n을 n을 p로 나눈 나머지로 옮긴다» · «경계에서 아래 식을 쓴다»는 모든 문항에서 다른 보기를 고르게 한다(test).
+ */
+import { eq, n as num, need, res } from "../../check";
+import { echoes } from "../../more";
+import { spec } from "../../spec";
+import { grid, spread } from "../../common1/grid";
+import { gcd, polyText, steady, valueAt } from "./kit";
+
+const VALUE = "m2-04-01-c3";
+const SYMBOL = "m2-04-01-c5";
+
+/** 주기 p, 경계 q, 아래 식 a1x+b1, 위 식 a2x+b2, 양수 N1 = q + k·p(k 차례), 음수 −m */
+type A = [
+  p: number,
+  q: number,
+  a1: number,
+  b1: number,
+  a2: number,
+  b2: number,
+  k: number,
+  m: number,
+];
+const mod = (x: number, p: number) => ((x % p) + p) % p;
+/** 0 ≤ r < p 에서의 값 */
+const at = (q: number, e1: string, e2: string, r: number) =>
+  valueAt(r < q ? e1 : e2, r);
+function readSlots([p1, p2, e1, q1, e2, q2, p3, n1, n2]: readonly string[]) {
+  const [p, q, P2, P3, N1, N2] = [p1, q1, p2, p3, n1, n2].map(Number);
+  need([p, q, N1, N2].every(Number.isInteger), "정수가 아니다");
+  need(
+    p === P2 && p === P3 && q === Number(q2) && 0 < q && q < p,
+    "주기 · 경계가 맞지 않는다",
+  );
+  return { p, q, e1: String(e1), e2: String(e2), N1, N2 };
+}
+function solve(slots: readonly string[]) {
+  const { p, q, e1, e2, N1, N2 } = readSlots(slots);
+  const [r1, r2] = [mod(N1, p), mod(N2, p)];
+  return { r1, r2, f1: at(q, e1, e2, r1), f2: at(q, e1, e2, r2) };
+}
+const slotsOf = (
+  p: number,
+  q: number,
+  a1: number,
+  b1: number,
+  a2: number,
+  b2: number,
+  k: number,
+  m: number,
+) => [
+  String(p),
+  String(p),
+  polyText([a1, b1]),
+  String(q),
+  polyText([a2, b2]),
+  String(q),
+  String(p),
+  String(q + k * p),
+  String(-m),
+];
+/** 보기의 값: 정답 · 음수를 나머지로 옮김 · 경계에서 아래 식 · 둘 다 · 음수를 옮긴 자리에서 다른 식 */
+function values(...args: A) {
+  const [p, q, a1, b1, a2, b2, , m] = args;
+  const { r2, f1, f2 } = solve(slotsOf(...args));
+  const [e1, e2] = [polyText([a1, b1]), polyText([a2, b2])];
+  const slip = at(q, e1, e2, m % p);
+  const low = valueAt(e1, q);
+  const other = valueAt(r2 < q ? e2 : e1, r2);
+  return {
+    r2,
+    f1,
+    f2,
+    ans: f1 + f2,
+    wrongs: [
+      [
+        f1 + slip,
+        `$f(${-m})$을 $${m}$을 $${p}$로 나눈 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
+      ],
+      [low + f2, `$x=${q}$에서 등호가 붙지 않은 아래 식 $${e1}$에 넣었다.`],
+      [
+        low + slip,
+        `경계 $x=${q}$에서 아래 식을 쓰고, $f(${-m})$도 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
+      ],
+      [f1 + other, `$${-m}$을 옮긴 $x=${r2}$를 다른 구간의 식에 넣었다.`],
+    ] as [number, string][],
+  };
+}
+
+export const periodPiece = spec<A>({
+  key: "periodic-piecewise-value",
+  format: "객관식",
+  difficulty: "심화하",
+  title: "주기 조건과 구간별 식으로 정의한 함수의 함숫값",
+  ability: "reasoning",
+  plan: "f(x+p)=f(x)로 묻는 수를 0 ≤ x < p 안으로 옮기고(음수는 p의 배수를 더한다), 옮긴 자리가 든 구간의 식에 넣는다.",
+  why: "주기가 p이면 x에 p의 배수를 더하거나 빼도 함숫값이 같으므로 음수 −m은 −m+(p의 배수)로 0 이상 p 미만에 옮기고, 경계에서는 등호가 붙은 쪽의 식을 쓴다.",
+  concepts: [3],
+  pre: [VALUE, SYMBOL],
+  prompt:
+    "실수 전체의 집합에서 정의된 함수 $f$가 모든 실수 $x$에 대하여 $f(x+@)=f(x)$를 만족시키고, $0\\le x<@$에서 $f(x)=\\begin{cases} @ & (0\\le x<@) \\\\ @ & (@\\le x<@) \\end{cases}$일 때, $f(@)+f(@)$의 값은?",
+  args: [],
+  more: {
+    domain:
+      "주기 p는 3 ~ 5, 경계 q는 1 ~ p−1, 두 일차식의 기울기 ±1 · ±2, 양수 N = q + kp(k는 3 · 5), 음수 −m(m은 5 ~ 9, p의 배수가 아님)",
+    when: "양수는 경계 q로 옮겨지고 음수는 나머지로 옮기면 다른 자리가 된다. 두 식은 경계에서 값이 다르다. 오해 넷의 보기가 정답과도 서로도 다르다. 답이 0 이 아니고 발문에 보이지 않는다.",
+    branch: "음수를 옮긴 자리가 아래 식 / 위 식",
+    load: "함숫값의 절댓값 15 이하",
+    each: () =>
+      spread(
+        grid(
+          [3, 4, 5],
+          [1, 2, 3, 4],
+          [1, 2, -1, -2],
+          [-2, -1, 1, 2, 3],
+          [1, -1, 2, -2],
+          [-5, -3, -1, 1, 3, 5, 7],
+          [3, 5],
+          [5, 6, 7, 8, 9],
+        ).filter(
+          ([p, q, , , , , , m]) => q < p && m % p !== 0 && mod(-m, p) !== m % p,
+        ),
+        "h2-0301-period-piece",
+      ) as A[],
+    test: (...args) => {
+      const [p, q, a1, b1, a2, b2] = args;
+      const v = values(...args);
+      const nums = [v.ans, ...v.wrongs.map(([w]) => w)];
+      const slots = slotsOf(...args);
+      return (
+        (a1 * q + b1 === a2 * q + b2 && "경계에서 두 식이 같음") ||
+        ([...Array(p).keys()].some(
+          (r) =>
+            Math.abs(at(q, polyText([a1, b1]), polyText([a2, b2]), r)) > 15,
+        ) &&
+          "함숫값이 큼") ||
+        (!v.ans && "답이 0") ||
+        (new Set(nums).size < 5 && "보기가 겹침") ||
+        (echoes(`$${v.ans}$`, slots.join(" ")) && "답이 발문에 보임") ||
+        (steady(slots, (s) => {
+          const r = solve(s);
+          return `${r.f1 + r.f2}|${r.f1}|${r.f2}`;
+        }) &&
+          "바꾸어도 답이 같은 칸")
+      );
+    },
+    twin: (...args) => args.join("|"),
+    // 두 식을 함께 상수배하거나 같은 수만큼 올려도 판단은 같다 — 기울기 · 경계의 차를 gcd 로 맞춘 열쇠.
+    same: (p, q, a1, b1, a2, b2, _k, m) => {
+      const jump = a2 * q + b2 - (a1 * q + b1);
+      const g = gcd(gcd(a1, a2), jump) || 1;
+      const s = a1 > 0 ? 1 : -1;
+      return [
+        `h2f1:period:${p}|${q}|${mod(-m, p)}|${(s * a1) / g},${(s * a2) / g},${(s * jump) / g}`,
+      ];
+    },
+    count: 10,
+  },
+  make(...args) {
+    const [p, q, a1, b1, a2, b2, k, m] = args;
+    const v = values(...args);
+    const [e1, e2] = [polyText([a1, b1]), polyText([a2, b2])];
+    const N1 = q + k * p;
+    const up = Math.ceil(m / p);
+    return {
+      branch:
+        v.r2 < q ? "음수를 옮긴 자리가 아래 식" : "음수를 옮긴 자리가 위 식",
+      slots: slotsOf(...args),
+      answer: `$${v.ans}$`,
+      steps: [
+        `모든 실수 $x$에 대하여 $f(x+${p})=f(x)$이므로 $x$에 $${p}$의 배수를 더하거나 빼도 함숫값은 같다.`,
+        `$${N1}=${q}+${p}\\times ${k}$이므로 $f(${N1})=f(${q})$이고, $x=${q}$는 $${q}\\le x<${p}$에 들므로 $f(${q})=${v.f1}$이다.`,
+        `$${-m}+${p}\\times ${up}=${v.r2}$이므로 $f(${-m})=f(${v.r2})$이고, $x=${v.r2}$는 $${v.r2 < q ? `0\\le x<${q}` : `${q}\\le x<${p}`}$에 들므로 $f(${v.r2})=${v.f2}$이다.`,
+        `따라서 $f(${N1})+f(${-m})=${v.f1}${v.f2 < 0 ? "" : "+"}${v.f2}=${v.ans}$이다.`,
+      ],
+      wrong: v.wrongs.map(([w, why]) => [`$${w}$`, why] as const),
+    };
+  },
+  check(slots, _form, choices) {
+    // 인쇄된 주기 · 경계 · 두 식 · 묻는 수를 읽어, 0 이상 p 미만으로 옮긴 자리의 식에 넣는다.
+    const { f1, f2 } = solve(slots.map(String));
+    const { N1, N2 } = readSlots(slots.map(String));
+    const ans = `$${f1 + f2}$`;
+    need(choices.map((c) => c.trim()).includes(ans), "정답이 보기에 없다");
+    return res(ans, [eq(`f(${N1})`, num(f1)), eq(`f(${N2})`, num(f2))]);
+  },
+});

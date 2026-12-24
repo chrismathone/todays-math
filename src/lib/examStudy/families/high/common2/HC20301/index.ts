@@ -20,6 +20,9 @@ import { quadRange } from "./quadRange";
 import { subsetCount } from "./subsetCount";
 import { sameElement } from "./sameElement";
 import { addArrow } from "./addArrow";
+import { mapStatements } from "./mapStatements";
+import { addEquation } from "./addEquation";
+import { halfRecursion } from "./halfRecursion";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
@@ -37,5 +40,8 @@ export const lesson: HighLessonSpecs = {
     subsetCount,
     sameElement,
     addArrow,
+    mapStatements,
+    addEquation,
+    halfRecursion,
   ],
 };
