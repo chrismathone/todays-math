@@ -17,7 +17,7 @@ import {
   type UnitSlot,
 } from "../passage-engine/plan";
 import type { PassageLevel, PassageType } from "../passage-engine/types";
-import { linksOf, strain, type Link } from "./cohesion";
+import { broken, linksOf, strain, type Link } from "./cohesion";
 import { grammarHits, RULES, type GrammarHit } from "./grammar";
 import { adjectiveOf, gradedOf, verbReadings } from "./lexicon";
 import { basesOf, isOpen, isVague, oppositeAt, polesOf } from "./opposites";
@@ -690,6 +690,34 @@ const order: Generator = (passage, ask, random) => {
 };
 
 const INSERTION_MIN = 2.5;
+/** `out` 문장을 빼내 `gap` 번째 문장 뒤에 끼운 차례 — 원래 자리는 out - 1 뒤 */
+const placedAfter = (n: number, out: number, gap: number) => {
+  const rest = Array.from({ length: n }, (_, i) => i).filter(
+    (one) => one !== out,
+  );
+  const at = rest.indexOf(gap) + 1;
+  return [...rest.slice(0, at), out, ...rest.slice(at)];
+};
+/**
+ * 그 자리에 넣으면 안 되는 까닭 — 거기 넣을 때 실제로 깨지는 이음에서만 말한다. 받는 말이 앞에 이미 나온 자리에
+ * «아직 나오지 않았다»고 하면 틀린 해설이 된다. 글에서 바로 확인되는 것부터 고른다.
+ */
+function whyNotHere(links: Link[], order: number[], out: number): string {
+  const cut = strongest(broken(links, order));
+  const place = (sentence: number) => order.indexOf(sentence);
+  const later = cut.find(({ to, next, about }) => to === out && !next && about);
+  if (later)
+    return `주어진 문장의 ${josa(quote(later.says), "이/가")} 받는 ${josa(quote(later.about), "이/가")} 이 자리보다 뒤에 나온다.`;
+  const ahead = cut.find(({ from }) => from === out);
+  if (ahead)
+    return place(ahead.to) < place(out)
+      ? `${josa(quote(ahead.says), "이/가")} 받을 말이 주어진 문장에 있는데, 이 자리에 넣으면 그 말보다 늦게 나온다.`
+      : `뒤에 나오는 ${josa(quote(ahead.says), "이/가")} 주어진 문장을 받는데, 이 자리에 넣으면 둘이 떨어진다.`;
+  const parted = cut.find(({ to }) => to !== out);
+  if (parted)
+    return `바로 뒤의 ${josa(quote(parted.says), "이/가")} 앞 문장을 받고 있어, 그 사이에 넣으면 이음이 끊긴다.`;
+  return `주어진 문장의 ${josa(quote(cut[0].says), "이/가")} 받을 내용이 이 자리 바로 앞에 없다.`;
+}
 const insertion: Generator = (passage, ask, random) => {
   const { sentences, text } = passage;
   const n = sentences.length;
@@ -707,11 +735,6 @@ const insertion: Generator = (passage, ask, random) => {
       const words = wordCount(sentences[out].text);
       if (words < 8 || words > 34 || sentences[out].quoted) continue;
       const rest = all.filter((one) => one !== out);
-      /** 빼낸 문장을 `gap` 번째 문장 뒤에 끼운 차례 — 원래 자리는 out - 1 뒤 */
-      const placed = (gap: number) => {
-        const at = rest.indexOf(gap) + 1;
-        return [...rest.slice(0, at), out, ...rest.slice(at)];
-      };
       const spots = rest.filter(
         (one) =>
           (one >= 1 || out <= 2) && !insideQuote(text, sentences[one].end),
@@ -722,7 +745,7 @@ const insertion: Generator = (passage, ask, random) => {
       if (own < 0 || from < 0 || gaps.length < 5) continue;
       const wrong = gaps.filter((gap) => gap !== out - 1);
       const weakest = Math.min(
-        ...wrong.map((gap) => strain(links, placed(gap))),
+        ...wrong.map((gap) => strain(links, placedAfter(n, out, gap))),
       );
       // 앞을 받는 말이 주어진 문장에 있어야 하고, 뺀 자리에도 틈이 남아야 한다
       const back = links.some(({ to, weight }) => to === out && weight >= 2.5);
@@ -775,10 +798,7 @@ const insertion: Generator = (passage, ask, random) => {
                 n: i + 1,
                 text: null,
                 kind: "misplaced" as const,
-                why:
-                  gap < out
-                    ? `아직 ${josa(quote(back.says), "이/가")} 가리킬 내용이 나오지 않았다.`
-                    : `${josa(quote(ahead.says), "이/가")} 받을 말이 주어진 문장에 있으므로 그보다 뒤에는 올 수 없다.`,
+                why: whyNotHere(links, placedAfter(n, out, gap), out),
               },
             ],
       ),

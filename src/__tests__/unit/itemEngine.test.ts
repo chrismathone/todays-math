@@ -402,6 +402,64 @@ describe("따옴표 안", () => {
   });
 });
 
+describe("문장 삽입 — 오답 자리의 까닭", () => {
+  /** 표시를 걷은 글과 ① ~ ⑤ 의 자리 */
+  const spotsOf = (marked: string) => {
+    const spots: number[] = [];
+    let plain = "";
+    let last = 0;
+    for (const found of marked.matchAll(/ ?\[\[1\.(\d)\|\|([^\]]*)\]\]/g)) {
+      plain += marked.slice(last, found.index);
+      spots[Number(found[1])] = plain.trimEnd().length;
+      // 정답 자리에 있던 문장은 도로 넣지 않는다 — 학생이 보는 글에는 없다
+      last = found.index + found[0].length;
+    }
+    return { spots, plain: plain + marked.slice(last) };
+  };
+  const blush = {
+    id: "blush",
+    text: "A polite smile is easy for a person to produce. When a listener laughs at a sad story, blood rushes through the face. Many people regard this reaction as a weakness to hide. The first reason to trust it is that nobody can fake the color. Anyone can say sorry without meaning it at all. People who blush on purpose are very hard to find. The second reason lies in the mind behind the color. If the listener had noticed nothing wrong, his face would have stayed the same all along. This argument holds only to some extent, since faces turn red in hot weather. Observers should take note of the situation first.",
+  };
+  const each = (check: (why: string, spot: number, plain: string) => void) => {
+    let count = 0;
+    for (const passage of [blush, passageOf(warranty), passageOf(branch)])
+      for (const answer of [1, 2, 3, 4, 5])
+        for (let seed = 1; seed <= 6; seed++) {
+          const item = makeItem("insertion", passage, { seed, answer });
+          if (!item) continue;
+          const { spots, plain } = spotsOf(item.marked);
+          for (const { n, why } of item.question.distractors) {
+            count++;
+            check(why, spots[n!], plain);
+          }
+        }
+    return count;
+  };
+  it("«뒤에 나온다»고 한 말은 정말 그 자리보다 뒤에만 있다", () => {
+    let claimed = 0;
+    const count = each((why, spot, plain) => {
+      expect(why).not.toContain("나오지 않았다");
+      const about = /받는 ‘(.+?)’[이가] 이 자리보다 뒤에 나온다/.exec(why)?.[1];
+      if (!about) return;
+      claimed++;
+      expect(plain.slice(0, spot)).not.toContain(about);
+      expect(plain.slice(spot)).toContain(about);
+    });
+    expect(count).toBeGreaterThan(40);
+    expect(claimed).toBeGreaterThan(3);
+  });
+  it("받는 말이 이미 앞에 나온 자리에서는 끊어지는 다른 이음을 댄다", () => {
+    const item = makeItem("insertion", blush, { seed: 1, answer: 5 })!;
+    expect(item.question.evidence).toContain(
+      "If the listener had noticed nothing wrong, his face would have stayed the same all along.",
+    );
+    for (const { why } of item.question.distractors) {
+      expect(why).not.toContain("the listener");
+      expect(why).toMatch(/떨어진다|끊긴다/);
+    }
+  });
+});
+
 describe("글의 순서 — 바꾸어도 이어지는 토막", () => {
   const text = (second: string) =>
     [

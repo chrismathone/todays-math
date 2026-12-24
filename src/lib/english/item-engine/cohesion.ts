@@ -271,18 +271,19 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
   });
 }
 
-/** 문장을 그 차례로 늘어놓으면 깨지는 이음의 무게 */
-export function strain(
+/** 문장을 그 차례로 늘어놓으면 깨지는 이음 */
+export function broken(
   links: readonly Link[],
   order: readonly number[],
-): number {
+): Link[] {
   const at = new Map(order.map((sentence, i) => [sentence, i]));
-  let sum = 0;
-  for (const { from, to, weight, next } of links) {
+  return links.filter(({ from, to, next }) => {
     const a = at.get(from);
     const b = at.get(to);
-    if (a === undefined || b === undefined) continue;
-    if (next ? a !== b - 1 : a > b) sum += weight;
-  }
-  return sum;
+    if (a === undefined || b === undefined) return false;
+    return next ? a !== b - 1 : a > b;
+  });
 }
+/** 깨지는 이음의 무게 */
+export const strain = (links: readonly Link[], order: readonly number[]) =>
+  broken(links, order).reduce((sum, { weight }) => sum + weight, 0);
