@@ -158,6 +158,7 @@ export const top17: readonly HighSpec[] = [
         ),
         steps: [
           ...vietaSteps(cs),
+          `상수항이 $0$이 아니므로 $${R3}\\ne 0$이고, 세 근은 모두 $0$이 아니다.`,
           `세 근의 역수의 합을 $t$라 하면 $t=${inv.join("+")}=\\dfrac{${P3}}{${R3}}=${fx(X)}$이다. $${inv[0]}+${inv[1]}=t-${inv[2]}$이고, 같은 방법으로 새 세 근은 $t-${inv[2]}$, $t-${inv[0]}$, $t-${inv[1]}$이다.`,
           `세 역수의 두 수씩 곱한 것의 합은 $\\dfrac{${S3}}{${R3}}=${fx(Y)}$, 세 역수의 곱은 $\\dfrac{1}{${R3}}=${fx(Z)}$이므로, 새 세 근의 곱 $\\left(t-${inv[0]}\\right)\\left(t-${inv[1]}\\right)\\left(t-${inv[2]}\\right)$를 전개하면 $t^3-t\\times t^2${Y === 1 ? "+" : Y === -1 ? "-" : fsg(Y)}t${fsg(-Z)}=${fx(X)}\\times ${fwrap(Y)}${fsg(-Z)}=${fx(prod)}$이다.`,
           `새 삼차방정식은 $x^3$의 계수가 $1$이므로 세 근을 $p$, $q$, $r$라 하면 좌변은 $(x-p)(x-q)(x-r)$이고, 상수항은 $-pqr$이다.`,
@@ -290,7 +291,7 @@ export const top17: readonly HighSpec[] = [
     args: [
       [-2, 3, -4, 0, 6, 2],
       [1, -2, 5, 0, -5, 1],
-      [-3, 1, 5, 1, 4, 3],
+      [-4, 3, 4, 1, 4, 2],
       [2, 2, -1, 1, 0, -1],
       [-1, -1, 4, 0, 3, 2],
     ] as [b: number, c: number, d: number, x0: number, m: number, t: number][],
@@ -335,69 +336,89 @@ export const top17: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "integer-k-when-one-root-squared-equals-the-sum-of-the-other-two",
+    key: "sum-of-two-coefficients-when-two-roots-squared-equal-sums-of-the-others",
     format: "단답형",
     difficulty: "심화상",
-    title: "한 근의 제곱이 나머지 두 근의 합과 같은 삼차방정식의 정수인 계수",
+    title:
+      "두 근의 제곱이 각각 나머지 두 근의 합과 같은 삼차방정식의 두 계수의 합",
     ability: "reasoning",
-    plan: "세 근의 합으로 나머지 두 근의 합을 그 근으로 나타내어 그 근의 이차방정식을 세우고, 두 근 각각을 방정식에 넣어 $k$를 구한 뒤 정수인 것을 고른다.",
-    why: "조건을 세 근의 합과 이어 그 근이 두 값으로 나온다는 것과, 두 경우 가운데 $k$가 정수인 것만 남는다는 것을 함께 따져야 한다.",
+    plan: "두 조건을 빼서 두 근의 합을 구하고, 세 근의 합 $s$로 두 근을 이차방정식 $x^2+x-s=0$의 두 근으로 나타낸 뒤, 세 근의 곱으로 $s$의 두 값을 구하고 근의 조건으로 하나를 고른다.",
+    why: "두 조건을 빼면 서로 다른 두 근이라는 조건으로 $\\alpha+\\beta=-1$이 나오고, 그 두 근이 $x^2+x-s=0$의 근이라는 것과 세 근의 곱에서 나오는 $s$의 두 값을 판별식의 부호로 가려야 한다.",
     concepts: [2, 4],
-    pre: [PRE.identity, PRE.factor, PRE.substitute],
-    prompt: `정수 $k$에 대하여 삼차방정식 $x^3@x^2+kx@=0$의 한 근의 제곱이 나머지 두 근의 합과 같을 때, $k$의 값을 구하시오.`,
+    pre: [PRE.identity, PRE.factor, PRE.vieta, PRE.disc],
+    prompt: `삼차방정식 $x^3+ax^2+bx@=0$의 서로 다른 세 근 ${ABG}가 $\\alpha^2=\\beta+\\gamma$, $\\beta^2=\\gamma+\\alpha$를 만족시킨다. 이 방정식이 @ 때, 실수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+    // [m, 근의 조건]: 상수항은 m(m+1)이고, 세 근의 합 s 는 m 또는 -(m+1)이다.
+    // 실근만 가지는 쪽은 1+4m 이 제곱수가 아니어서 근이 정수로 보이지 않는다.
     args: [
-      [2, 3],
-      [6, 3],
-      [12, 6],
-      [6, -2],
-      [12, 4],
-    ] as [s: number, d: number][],
-    make(s: number, d: number) {
-      const m = Math.round((Math.sqrt(1 + 4 * s) - 1) / 2);
-      need(m * (m + 1) === s && m > 0, "근이 정수로 나오지 않습니다.");
-      const cand = [m, -(m + 1)].map((al) => ({
-        al,
-        k: -(al ** 3 - s * al * al + d) / al,
-      }));
-      const ok = cand.filter((x) => Number.isInteger(x.k));
-      need(ok.length === 1, "정수인 k가 하나가 아닙니다.");
-      const { al, k } = ok[0];
-      const quad = [1, al - s, al * al - s * al + k];
-      const line = ({ al: v, k: w }: { al: number; k: number }) =>
-        `$\\alpha=${v}$이면 $${v ** 3}${sgn(-s * v * v)}${tm(v, "k")}${sgn(d)}=0$${v === 1 ? "" : `, 곧 $${tm(v, "k", true)}=${-(v ** 3 - s * v * v + d)}$`}이므로 $k=${fx(w)}$이다.`;
+      [1, "real"],
+      [2, "imag"],
+      [3, "real"],
+      [4, "imag"],
+      [5, "real"],
+    ] as [m: number, kind: "real" | "imag"][],
+    make(m: number, kind: "real" | "imag") {
+      const N = m * (m + 1);
+      const s = kind === "real" ? m : -(m + 1);
+      const D = 1 + 4 * s;
+      need(kind === "real" ? D > 0 : D < 0, "근의 조건이 맞지 않습니다.");
+      need(
+        kind === "imag" || Math.round(Math.sqrt(D)) ** 2 !== D,
+        "두 근이 정수로 보입니다.",
+      );
+      const a = -s;
+      const b = -2 * s - 1;
+      const ans = a + b;
+      need(ans !== 1, "두 경우를 더한 값과 같습니다.");
+      const word = kind === "real" ? "실근만 가질" : "허근을 가질";
       return {
-        branch: al > 0 ? "양수인 근의 제곱" : "음수인 근의 제곱",
-        slots: [sgn(-s), sgn(d)],
-        answer: `$${k}$`,
+        branch: kind === "real" ? "세 근이 모두 실수" : "두 근이 허근",
+        slots: [sgn(N), word],
+        answer: `$${ans}$`,
         steps: [
-          `세 근을 ${ABG}라 하고 $\\alpha^2=\\beta+\\gamma$라 하면, 방정식의 좌변이 $${FACTORS}$와 같으므로 $${EXPANDED}$의 $x^2$의 계수와 비교하여 $${S3}=${s}$이다.`,
-          `$\\beta+\\gamma=${s}-\\alpha$이므로 $\\alpha^2=${s}-\\alpha$, 곧 $\\alpha^2+\\alpha-${s}=0$이고 $${lin(m, "\\alpha")}${lin(-(m + 1), "\\alpha")}=0$이므로 $\\alpha=${m}$ 또는 $\\alpha=${-(m + 1)}$이다.`,
-          `$\\alpha$는 방정식의 근이므로 $\\alpha^3-${s}\\alpha^2+k\\alpha${sgn(d)}=0$이다. ${line(cand[0])}`,
-          line(cand[1]),
-          `$k$는 정수이므로 $\\alpha=${al}$, $k=${k}$이다. 이때 $x^3${tm(-s, "x^2")}${tm(k, "x")}${sgn(d)}=${lin(al)}(${poly(quad)})$이고, 나머지 두 근의 합은 $\\alpha^2$과 같은 $${s - al}$이다.`,
-          `따라서 $k=${k}$이다.`,
+          `세 근이 ${ABG}이므로 $x^3+ax^2+bx${sgn(N)}=${FACTORS}$이고, $${EXPANDED}$이다. 양변의 계수를 비교하면 $${S3}=-a$, $${P3}=b$, $${R3}=${-N}$이다.`,
+          `두 조건을 빼면 $\\alpha^2-\\beta^2=(\\beta+\\gamma)-(\\gamma+\\alpha)=\\beta-\\alpha$이므로 $(\\alpha-\\beta)(\\alpha+\\beta+1)=0$이다. $\\alpha\\ne \\beta$이므로 $\\alpha+\\beta=-1$이다.`,
+          `$${S3}=s$라 하면 $\\beta+\\gamma=s-\\alpha$, $\\gamma+\\alpha=s-\\beta$이므로 $\\alpha^2+\\alpha-s=0$, $\\beta^2+\\beta-s=0$이다. 따라서 $\\alpha$, $\\beta$는 이차방정식 $x^2+x-s=0$의 두 근이고, $\\alpha\\beta=-s$, $\\gamma=s-(\\alpha+\\beta)=s+1$이다.`,
+          `세 근의 곱은 $${R3}=-s(s+1)=${-N}$이므로 $s^2+s-${N}=0$, $${lin(m, "s")}${lin(-(m + 1), "s")}=0$에서 $s=${m}$ 또는 $s=${-(m + 1)}$이다.`,
+          `이차방정식 $x^2+x-s=0$의 판별식은 $1+4s$이다. $s=${m}$이면 $1+4s=${1 + 4 * m}>0$이라 세 근이 모두 실수이고, $s=${-(m + 1)}$이면 $1+4s=${-4 * m - 3}<0$이라 $\\alpha$, $\\beta$가 허수이다. 이 방정식은 ${kind === "real" ? "실근만 가지므로" : "허근을 가지므로"} $s=${s}$이다.`,
+          `$a=-s=${a}$이고, $b=\\alpha\\beta+\\gamma(\\alpha+\\beta)=-s-(s+1)=${b}$이다.`,
+          `따라서 $a+b=${a}${sgn(b)}=${ans}$이다.`,
         ],
       };
     },
-    check([sT, dT]) {
-      const s = -Number(sT);
-      const d = Number(dT);
-      const hits: [number, number][] = [];
-      for (let k = -600; k <= 600; k++) {
-        const z = rootsCs([1, -s, k, d]);
-        const sum = csum(z);
-        for (const w of z) {
-          const rest = csub(sum, w);
-          const sq = cmul(w, w);
-          if (Math.hypot(sq[0] - rest[0], sq[1] - rest[1]) < 1e-6) {
-            hits.push([k, w[0]]);
-            break;
-          }
+    check([nT, word]) {
+      const N = Number(nT);
+      const near = (u: C, v: C) => Math.hypot(u[0] - v[0], u[1] - v[1]) < 1e-6;
+      const orders = [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+      ];
+      const hits: [number, number, number][] = [];
+      for (let a = -60; a <= 60; a++)
+        for (let b = -60; b <= 60; b++) {
+          const z = rootsCs([1, a, b, N]);
+          if (!distinct(z)) continue;
+          const imaginary = z.some((w) => Math.abs(w[1]) > 1e-7);
+          if (imaginary !== (word === "허근을 가질")) continue;
+          const fit = orders.some(
+            ([i, j, k]) =>
+              near(cmul(z[i], z[i]), csum([z[j], z[k]])) &&
+              near(cmul(z[j], z[j]), csum([z[k], z[i]])),
+          );
+          if (fit) hits.push([a, b, realOf(csum(z))]);
         }
-      }
-      need(hits.length === 1, `k가 하나가 아닙니다. ${hits}`);
-      const [k, al] = hits[0];
-      return res(k, [eq("\\alpha", Math.round(al))]);
+      need(hits.length === 1, `a, b가 하나가 아닙니다. ${hits}`);
+      const [a, b, s] = hits[0];
+      return res(
+        a + b,
+        [eq("\\alpha+\\beta", -1)],
+        [eq("s", s)],
+        [eq("a", a)],
+        [eq("b", b)],
+      );
     },
   }),
 
@@ -586,6 +607,29 @@ export const top17: readonly HighSpec[] = [
       const listT = cands.map((x) => `$u=${fx(x)}$`).join(" 또는 ");
       const uSolve = `$${bigT}=0$${G > 1 ? `, 곧 $${primT}=0$` : ""}이고, $${facT}=0$에서 ${listT}이다`;
       const errBig = poly([k * k, 0, -k * b, -c], "u");
+      // 흔한 오류는 끝까지 이어 가야 다른 답에 닿는다. 그 삼차식에 유리수인 근이 없으면 이어 갈 수 없으므로,
+      // 세 근의 곱의 부호를 바꾼 오류를 쓴다. 그 식의 근은 바른 u 의 -1배이고 v^2 으로 고르면 a 의 부호가 바뀐다.
+      const ratRoot = (cs: readonly number[]) => {
+        const divs = (v: number) =>
+          Array.from({ length: Math.abs(v) }, (_, i) => i + 1).filter(
+            (t) => Math.abs(v) % t === 0,
+          );
+        return divs(cs[3]).some((p) =>
+          divs(cs[0]).some((q) =>
+            [p / q, -p / q].some((x) => Math.abs(at(cs, x)) < 1e-9),
+          ),
+        );
+      };
+      const flipBig = poly([2 * k * k, 0, -k * b, c], "u");
+      const slip: readonly [string, string] = ratRoot([k * k, 0, -k * b, -c])
+        ? [
+            `두 근씩 곱한 것의 합에서 $${k}u(u+vi)+${k}u(u-vi)$를 $${k}u^2$으로 계산하여 $${errBig}=0$을 얻었다.`,
+            `${errBig}=0`,
+          ]
+        : [
+            `세 근의 곱의 부호를 바꾸어 $${k}u(u^2+v^2)=${c}$로 놓아 $${flipBig}=0$을 얻었다.`,
+            `${flipBig}=0`,
+          ];
       const sq = (x: number) => fx(x * x);
       const vLine = cands
         .map(
@@ -613,10 +657,7 @@ export const top17: readonly HighSpec[] = [
                 `세 근이 $${k}u$, $u\\pm vi$이므로 $x^3+ax^2${sgn(b)}x${sgn(c)}=(x-${k}u)(x^2-2ux+u^2+v^2)$이다. 우변을 전개하여 $x$의 계수와 상수항을 비교하면 $u^2+v^2+${2 * k}u^2=${b}$, $${k}u(u^2+v^2)=${-c}$이다. 첫 식의 양변에 $${k}u$를 곱하고 둘째 식을 넣으면 $${-c}+${2 * k * k}u^3=${k * b}u$, 곧 ${uSolve}.`,
                 listT,
               ],
-              [
-                `두 근씩 곱한 것의 합에서 $${k}u(u+vi)+${k}u(u-vi)$를 $${k}u^2$으로 계산하여 $${errBig}=0$을 얻었다.`,
-                `${errBig}=0`,
-              ],
+              slip,
               listT,
             ),
             row(

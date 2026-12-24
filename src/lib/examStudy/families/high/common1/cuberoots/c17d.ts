@@ -181,7 +181,7 @@ export const middle17: readonly HighSpec[] = [
               ],
               [-ans, `$g(${s})=-${R3}$로 보아 부호를 바꾸었다.`],
               [-D, `새 세 근의 곱 $${-D}$를 그대로 $${R3}$로 보았다.`],
-              [at(g, s) + 2 * s, `$g(${s})$에 $${S3}$를 더했다.`],
+              [at(g, s) + s, `$g(${s})$에 $${S3}$를 더했다.`],
             ] as [number, string][]
           ).filter(([w]) => w !== ans),
           place,
@@ -297,15 +297,15 @@ export const middle17: readonly HighSpec[] = [
       );
       const twoNeg = ok.every((t) => t.filter((x) => x < 0).length === 2);
       need(twoNeg, "음수인 근이 둘이 아닌 것이 있습니다.");
-      const shown = ok
-        .map(
-          (t) =>
-            `$${t[0]}$, $${t[1]}$, $${t[2]}$일 때 $b=${pairSum(t)}$, 합 $${sum3(t)}$`,
-        )
-        .join(" · ");
-      const dropped = all
-        .filter((t) => t.filter((x) => x < 0).length === 2 && pairSum(t) >= 0)
-        .map((t) => `$${t[0]}$, $${t[1]}$, $${t[2]}$($b=${pairSum(t)}$)`);
+      // 음수가 둘인 경우를 하나씩 문장으로 따진다.
+      const cases = all
+        .filter((t) => t.filter((x) => x < 0).length === 2)
+        .map((t) => {
+          const head = `세 근이 $${t[0]}$, $${t[1]}$, $${t[2]}$이면 $b=${pairSum(t)}$`;
+          return pairSum(t) < 0
+            ? `${head}이고 세 근의 합은 $${sum3(t)}$이다.`
+            : `${head}이므로 $b<0$에 맞지 않는다.`;
+        });
       return {
         branch:
           ok.length <= 5 ? "남는 경우가 다섯 이하" : "남는 경우가 여섯 이상",
@@ -314,7 +314,7 @@ export const middle17: readonly HighSpec[] = [
         steps: [
           `세 근을 ${ABG}라 하면 $${EXPANDED}$이므로 계수를 비교하여 $${R3}=${N}$, $${P3}=b<0$, $a=-(${S3})$이다. 따라서 $a$가 가장 작은 것은 세 근의 합이 가장 클 때이다.`,
           `세 근의 곱이 양수이므로 음수인 근은 $0$개 또는 $2$개이다. 모두 양수이면 두 근씩 곱한 것이 모두 양수라 $b>0$이므로 맞지 않는다. 그러므로 음수인 근이 $2$개이다.`,
-          `곱이 $${N}$이고 음수가 둘인 서로 다른 세 정수 가운데 ${dropped.length ? `${dropped.join(", ")}은 $b\\geq 0$이라 맞지 않고, ` : ""}$b<0$인 것은 ${shown}이다.`,
+          `곱이 $${N}$이고 음수가 둘인 서로 다른 세 정수를 모두 따진다. ${cases.join(" ")}`,
           `이 가운데 세 근의 합이 가장 큰 것은 $${top[0][0]}$, $${top[0][1]}$, $${top[0][2]}$이고, 그 합은 $${best}$이다.`,
           `따라서 $a$의 최솟값은 $${-best}$이다.`,
         ],
@@ -347,7 +347,7 @@ export const middle17: readonly HighSpec[] = [
     pre: [PRE.identity, PRE.cubeOfSum],
     prompt: `삼차방정식 $x^3@x^2+ax+b=0$의 세 근을 작은 것부터 차례로 늘어놓으면 이웃한 두 근의 차가 같고, 세 근의 제곱의 합이 $@$이다. 상수 $a$, $b$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [1, 4],
+      [1, 5],
       [2, 3],
       [-1, 9],
       [3, 2],
@@ -505,8 +505,8 @@ export const middle17: readonly HighSpec[] = [
               ans,
             ),
           ),
-          `$f(x)=${poly(cs)}$라 하면 $${evalT(cs, h, "f")}$이다.`,
-          `따라서 구하는 값은 $${ans}$이다.`,
+          `따라서 $(\\alpha+\\beta-\\gamma)(\\beta+\\gamma-\\alpha)(\\gamma+\\alpha-\\beta)=${ans}$이다.`,
+          `그러므로 구하는 값은 $${ans}$이다.`,
         ],
       };
     },

@@ -5,7 +5,7 @@
  */
 import { E, coef, eq, n, res, val, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { row, rows } from "../counting/kit";
+import { row, rows, startOf } from "../counting/kit";
 import { strictPlaced } from "../cubics/kit";
 import {
   cprod,
@@ -230,21 +230,26 @@ export const basics17: readonly HighSpec[] = [
       const cs = [a, b, c, d];
       const { p, r } = vieta(cs);
       const v = p / r;
+      const [one, , three, four] = vieta4(cs);
       return {
         branch: Number.isInteger(v) ? "역수의 합이 정수" : "역수의 합이 분수",
         slots: [poly(cs)],
         answer: `$${fx(v)}$`,
         steps: [
-          ...vieta4(cs),
+          one,
+          three,
+          four,
+          `상수항이 $0$이 아니므로 $${R3}\\ne 0$이고, 세 근은 모두 $0$이 아니다.`,
           `통분하면 $\\dfrac{1}{\\alpha}+\\dfrac{1}{\\beta}+\\dfrac{1}{\\gamma}=\\dfrac{\\beta\\gamma+\\gamma\\alpha+\\alpha\\beta}{${R3}}=\\dfrac{${p}}{${r}}=${fx(v)}$이다.`,
         ],
       };
     },
     check([text]) {
       const z = rootsText(text);
-      const [s, p, r] = sym3(z).map((t) => realQ(t));
+      const [, p, r] = sym3(z).map((t) => realQ(t));
       const v = csum(z.map((t) => cdiv(cnum(1), t)));
-      return res(realQ(v), [eq(S3, s)], [eq(P3, p)], [eq(R3, r)]);
+      // 답은 x²의 계수에 닿지 않으므로, 해설이 발문의 식을 그대로 옮겼는지를 함께 본다.
+      return res(realQ(v), [E(text)], [eq(P3, p)], [eq(R3, r)]);
     },
   }),
   spec({
@@ -345,7 +350,7 @@ export const basics17: readonly HighSpec[] = [
               -s,
             ),
             row(
-              `$\\beta\\gamma=(${beta})(${gamma})=${m}$이고 $\\gamma\\alpha+\\alpha\\beta=\\alpha(\\beta+\\gamma)=${t}\\times ${wrap(2 * u)}=${2 * u * t}$이므로 두 근씩 곱한 것의 합은 $${m}${sgn(2 * u * t)}=${p}$이고 $b=${p}$이다.`,
+              `$\\beta\\gamma=(${beta})(${gamma})=${m}$이고 $\\gamma\\alpha+\\alpha\\beta=\\alpha(\\beta+\\gamma)=${t}\\times ${wrap(2 * u)}=${2 * u * t}$이므로 두 근씩 곱한 것의 합은 $${u * t === 0 ? `${p}` : `${m}${sgn(2 * u * t)}=${p}`}$이고 $b=${p}$이다.`,
               `두 근씩 곱한 것의 합을 세웠으나 켤레인 두 근의 곱을 바르게 계산하지 못했다.`,
               [`전개한 식의 $x$의 계수에서 $b=${p}$이다.`, p],
               [
@@ -400,6 +405,33 @@ export const basics17: readonly HighSpec[] = [
       const [one, two, three, four] = vieta4(cs);
       const SQ = "\\alpha^2+\\beta^2+\\gamma^2";
       const CU = "\\alpha^3+\\beta^3+\\gamma^3";
+      const at3 = (t: number) => ((a * t + b) * t + c) * t + d;
+      // 정수인 근이 있으면 바로 인수분해하는 풀이가 모든 기준에서 점수를 받게 한다.
+      const r0 = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].find(
+        (t) => a === 1 && at3(t) === 0,
+      );
+      const b1 = r0 === undefined ? 0 : b + r0;
+      const c1 = r0 === undefined ? 0 : c + b1 * r0;
+      const quad = poly([1, b1, c1]);
+      const pairSq = b1 * b1 - 2 * c1;
+      const pairCu = -(b1 ** 3) + 3 * c1 * b1;
+      const byNewton = `각 근은 방정식을 만족시키므로 $\\alpha^3=${poly([-b, -c, -d], "\\alpha")}$이고 $\\beta$, $\\gamma$도 같다. 세 식을 더하면 $${CU}=${combo(
+        [
+          [-b, `(${SQ})`],
+          [-c, `(${S3})`],
+        ],
+        -3 * d,
+      )}=${q3}$이다.`;
+      const alt1: readonly [string, number | string] =
+        r0 === undefined
+          ? [
+              `항등식 $${poly(cs)}=${FACTORS}$의 양변에 $x=0$, $x=1$, $x=-1$을 넣으면 $${R3}=${r}$, $1-(${S3})+(${P3})-${R3}=${at3(1)}$, $-1-(${S3})-(${P3})-${R3}=${at3(-1)}$이다. 뒤의 두 식을 연립하면 $${S3}=${s}$, $${P3}=${p}$이다.`,
+              `${s},${p},${r}`,
+            ]
+          : startOf(
+              `$x=${r0}$일 때 $${poly(cs)}$의 값이 $0$이므로 $${poly(cs)}=${lin(r0)}(${quad})$이다. 세 근은 $${r0}$과 이차방정식 $${quad}=0$의 두 근이다.`,
+              `${r0};${b1};${c1}`,
+            );
       return {
         branch: r > 0 ? "세 근의 곱이 양수" : "세 근의 곱이 음수",
         slots: [poly(cs)],
@@ -407,12 +439,9 @@ export const basics17: readonly HighSpec[] = [
         steps: [
           ...rows(
             row(
-              `${one} ${two.replace("양변의", "또")} ${three.replace("양변의", "또")} ${four.replace("양변의", "또")}`,
+              `${one} ${two} ${three} ${four}`,
               `전개하여 계수를 비교했으나 세 값의 부호를 바르게 정하지 못했다.`,
-              [
-                `세 근을 직접 구하지 않고, 세 일차식의 곱으로 쓴 꼴과 주어진 식이 항등식이므로 같은 차수의 계수를 하나씩 맞추어 $${S3}=${s}$, $${P3}=${p}$, $${R3}=${r}$을 얻는다.`,
-                `${s},${p},${r}`,
-              ],
+              alt1,
               [
                 `상수항을 그대로 세 근의 곱으로 보아 $${R3}=${d}$로 썼다.`,
                 `${s},${p},${d}`,
@@ -422,10 +451,15 @@ export const basics17: readonly HighSpec[] = [
             row(
               `$(${S3})^2=${SQ}+2(${P3})$이므로 $${SQ}=${wrap(s)}^2-2\\times ${wrap(p)}=${q2}$이다.`,
               `제곱의 합을 세 근의 합과 두 근씩 곱한 것의 합으로 나타냈으나 값을 바르게 계산하지 못했다.`,
-              [
-                `$(${S3})^2=${s * s}$를 전개한 식에서 $2(${P3})=${2 * p}$를 빼서 $${SQ}=${q2}$를 얻는다.`,
-                q2,
-              ],
+              r0 === undefined
+                ? [
+                    `$(${S3})^2=${s * s}$를 전개한 식에서 $2(${P3})=${2 * p}$를 빼서 $${SQ}=${q2}$를 얻는다.`,
+                    q2,
+                  ]
+                : [
+                    `이차방정식 $${quad}=0$의 두 근의 합은 $${-b1}$, 곱은 $${c1}$이므로 두 근의 제곱의 합은 $${wrap(-b1)}^2-2\\times ${wrap(c1)}=${pairSq}$이다. 따라서 $${SQ}=${wrap(r0)}^2${sgn(pairSq)}=${q2}$이다.`,
+                    r0 * r0 + pairSq,
+                  ],
               [
                 `$(${S3})^2$에서 $${P3}$만 빼서 $${s * s - p}$로 구했다.`,
                 s * s - p,
@@ -435,16 +469,12 @@ export const basics17: readonly HighSpec[] = [
             row(
               `$${CU}-3${R3}=(${S3})\\{${SQ}-(${P3})\\}$이므로 $${CU}=${wrap(s)}\\times (${q2}${sgn(-p)})+3\\times ${wrap(r)}=${q3}$이다.`,
               `세제곱의 합의 곱셈공식을 썼으나 값을 바르게 계산하지 못했다.`,
-              [
-                `각 근은 방정식을 만족시키므로 $\\alpha^3=${poly([-b, -c, -d], "\\alpha")}$이고 $\\beta$, $\\gamma$도 같다. 세 식을 더하면 $${CU}=${combo(
-                  [
-                    [-b, `(${SQ})`],
-                    [-c, `(${S3})`],
+              r0 === undefined
+                ? [byNewton, q3]
+                : [
+                    `이차방정식 $${quad}=0$의 두 근의 세제곱의 합은 $${wrap(-b1)}^3-3\\times ${wrap(c1)}\\times ${wrap(-b1)}=${pairCu}$이므로 $${CU}=${wrap(r0)}^3${sgn(pairCu)}=${q3}$이다. ${byNewton}`,
+                    r0 ** 3 + pairCu,
                   ],
-                  -3 * d,
-                )}=${q3}$이다.`,
-                q3,
-              ],
               [
                 `$${CU}-3${R3}$의 $3${R3}$를 빠뜨려 $${s * (q2 - p)}$로 구했다.`,
                 s * (q2 - p),

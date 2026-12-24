@@ -10,10 +10,10 @@ import { evalT, fracAnswer, strictPlaced, tm } from "../cubics/kit";
 import { rootsOf, rootsText as rootsAnswer, sideOf } from "../cubics/check";
 import {
   cmul,
+  csum,
   rationalZeros,
   realQ,
   rootsCs,
-  rootsText,
   sym3,
   type C,
 } from "./check17";
@@ -114,37 +114,52 @@ export const lower17: readonly HighSpec[] = [
       const word = kind === "imag" ? "허근" : "실근";
       const disc = (k: number, D: number) =>
         `${wrap(u)}^2-4\\times ${wrap(k)}=${D}`;
+      const unpicked: [number, string] = [
+        -(u + other.g) + other.k,
+        `판별식으로 고르지 않고 $\\gamma=${other.g}$인 경우를 답으로 했다.`,
+      ];
+      need(unpicked[0] !== ans, "고르지 않은 경우도 답이 같습니다.");
+      const slips = (
+        [
+          [
+            u + pick.g + pick.k,
+            `$a$의 부호를 바꾸어 $a=${u + pick.g}$로 구했다.`,
+          ],
+          [a - pick.k, `$a+k$ 대신 $a-k$를 구했다.`],
+          [
+            -pick.g + pick.k,
+            `$a$를 나머지 한 근에 $-1$을 곱한 값으로 보아 $a=${-pick.g}$로 구했다.`,
+          ],
+          [
+            a + u * pick.g,
+            `$k$를 $\\gamma(\\alpha+\\beta)$로 보아 $k=${u * pick.g}$로 구했다.`,
+          ],
+        ] as [number, string][]
+      ).filter(([w]) => w !== ans && w !== unpicked[0]);
+      const both: [number, string][] = [
+        [ans + unpicked[0], `두 경우의 $a+k$의 값을 더했다.`],
+      ].filter(
+        ([w]) =>
+          w !== ans && w !== unpicked[0] && slips.every(([v]) => v !== w),
+      ) as [number, string][];
+      // 판별식으로 고르지 않은 값은 늘 보기에 들고, 두 경우를 더한 값은 모자랄 때만 든다.
+      // 보기는 정답보다 작은 것을 목록의 뒤에서, 큰 것을 앞에서 고른다.
+      const lo = (list: [number, string][]) => list.filter(([w]) => w < ans);
+      const hi = (list: [number, string][]) => list.filter(([w]) => w > ans);
       return {
         branch: kind === "imag" ? "두 근이 허근" : "두 근이 실근",
         slots: [tm(-u, "x"), word, sgn(b), sgn(c)],
         answer: `$${ans}$`,
         wrong: strictPlaced(
           ans,
-          (
-            [
-              [
-                -(u + other.g) + other.k,
-                `판별식으로 고르지 않고 $\\gamma=${other.g}$인 경우를 답으로 했다.`,
-              ],
-              [
-                u + pick.g + pick.k,
-                `$a$의 부호를 바꾸어 $a=${u + pick.g}$로 구했다.`,
-              ],
-              [a - pick.k, `$a+k$ 대신 $a-k$를 구했다.`],
-              [
-                -pick.g + pick.k,
-                `$a$를 나머지 한 근에 $-1$을 곱한 값으로 보아 $a=${-pick.g}$로 구했다.`,
-              ],
-              [
-                a + u * pick.g,
-                `$k$를 $\\gamma(\\alpha+\\beta)$로 보아 $k=${u * pick.g}$로 구했다.`,
-              ],
-              [
-                ans + (-(u + other.g) + other.k),
-                `두 경우의 $a+k$의 값을 더했다.`,
-              ],
-            ] as [number, string][]
-          ).filter(([w]) => w !== ans),
+          [
+            ...hi([unpicked]),
+            ...hi(slips),
+            ...hi(both),
+            ...lo(both),
+            ...lo(slips),
+            ...lo([unpicked]),
+          ],
           place,
         ),
         steps: [
@@ -179,19 +194,21 @@ export const lower17: readonly HighSpec[] = [
     key: "product-of-roots-after-substituting-a-linear-expression",
     format: "객관식",
     difficulty: "심화하",
-    title: "x 대신 일차식을 넣은 삼차방정식의 세 근의 곱",
+    title:
+      "x 대신 일차식을 넣은 삼차방정식의 세 근의 합으로 정한 상수와 세 근의 곱",
     ability: "reasoning",
-    plan: "새 방정식의 근이 처음 방정식의 근에서 어떻게 바뀌는지 보고, 그 곱을 처음 다항식에 한 값을 넣은 것으로 나타낸다.",
-    why: "새 근이 $\\frac{\\alpha-n}{m}$ 꼴이라는 것과, $(\\alpha-n)(\\beta-n)(\\gamma-n)$을 $f(n)$과 최고차항의 계수로 나타내는 것을 함께 써야 한다.",
+    plan: "새 방정식의 근이 처음 방정식의 근에서 어떻게 바뀌는지 보고, 새 근의 합으로 상수를 정한 뒤, 새 근의 곱을 처음 다항식에 그 상수를 넣은 값으로 나타낸다.",
+    why: "새 근이 $\\frac{\\alpha-k}{m}$ 꼴이라는 것을 세 근의 합에 먼저 써서 $k$를 정하고, $(\\alpha-k)(\\beta-k)(\\gamma-k)$를 $f(k)$와 최고차항의 계수로 나타내야 한다.",
     concepts: [1, 3],
     pre: [PRE.identity, PRE.substitute],
-    prompt: `다항식 $f(x)=@$에 대하여 방정식 $f(@)=0$의 세 근의 곱은?`,
+    prompt: `상수 $k$와 다항식 $f(x)=@$에 대하여 방정식 $f(@x+k)=0$의 세 근의 합이 $@$일 때, 이 방정식의 세 근의 곱은?`,
+    // [a, b, c, d, m, k, 정답의 자리]. f(x)=0 은 유리수인 근이 없고, 세 근의 합은 정수이다.
     args: [
-      [1, -2, 3, 4, 2, 1, 3],
-      [2, 1, -4, 3, 2, -1, 2],
-      [1, 3, -1, -6, 3, 2, 1],
-      [1, -1, -5, 4, 2, -3, 2],
-      [3, -2, 1, -5, 2, -2, 0],
+      [1, -1, 6, -4, 2, 1, 3],
+      [2, -6, 3, 7, 2, -1, 2],
+      [1, 6, 6, -2, 3, -1, 1],
+      [3, -3, -5, -7, 2, 1, 2],
+      [1, -5, -2, -2, 2, 1, 0],
     ] as [
       a: number,
       b: number,
@@ -212,61 +229,87 @@ export const lower17: readonly HighSpec[] = [
     ) {
       const cs = [a, b, c, d];
       const at = (v: number) => cs.reduce((s, t) => s * v + t, 0);
+      const { s } = vieta(cs);
+      need(Number.isInteger(s), "처음 세 근의 합이 정수가 아닙니다.");
+      // 새 근은 (α-k)/m 이므로 그 합은 (s-3k)/m 이다.
+      const S = (s - 3 * k) / m;
+      need(
+        Number.isInteger(S) && S !== 0,
+        "새 세 근의 합이 0이 아닌 정수가 아닙니다.",
+      );
       const fn = at(k);
       const m3 = m ** 3;
       const ans = -fn / (a * m3);
-      const inner = `${m}x${sgn(k)}`;
       const shifted = (x: string) => `(${x}${sgn(-k)})`;
       const all = shifted("\\alpha") + shifted("\\beta") + shifted("\\gamma");
       const prod = -fn / a;
+      need(Number.isInteger(prod), "(α-k)(β-k)(γ-k)가 정수가 아닙니다.");
+      // 세 근의 합에서 k를 한 번만 빼면 (s-k)/m=S 에서 k=s-mS 이다.
+      const once = s - m * S;
+      const key: [number, string] = [
+        -at(once) / (a * m3),
+        `새 방정식의 세 근의 합을 $\\dfrac{(${S3})-k}{${m}}$로 보아 $k=${once}$로 구했다.`,
+      ];
+      const slips = (
+        [
+          [prod, `세 근의 곱을 $${all}$로 보아 $${m3}$으로 나누지 않았다.`],
+          [-fn / (a * m), `$${m3}$ 대신 $${m}$으로 나누었다.`],
+          [
+            fn / (a * m3),
+            `$(${k}-\\alpha)(${k}-\\beta)(${k}-\\gamma)$와 $${all}$의 부호를 같다고 보았다.`,
+          ],
+          ...(a === 1
+            ? []
+            : ([[-fn / m3, `최고차항의 계수 $${a}$로 나누지 않았다.`]] as [
+                number,
+                string,
+              ][])),
+          [-d / a, `방정식 $f(x)=0$의 세 근의 곱을 그대로 답했다.`],
+        ] as [number, string][]
+      ).filter(([w]) => w !== ans && w !== key[0]);
+      need(key[0] !== ans, "k를 잘못 구해도 답이 같습니다.");
+      // k를 잘못 구한 값은 늘 보기에 든다. 보기는 정답보다 작은 것을 목록의 뒤에서, 큰 것을 앞에서 고른다.
+      const lo = (list: [number, string][]) => list.filter(([w]) => w < ans);
+      const hi = (list: [number, string][]) => list.filter(([w]) => w > ans);
       return {
         branch: a === 1 ? "최고차항의 계수가 1" : "최고차항의 계수가 1이 아님",
-        slots: [poly(cs), inner],
+        slots: [poly(cs), `${m}`, `${S}`],
         answer: fracAnswer(ans),
         wrong: strictPlaced(
           ans,
-          (
-            [
-              [prod, `세 근의 곱을 $${all}$로 보아 $${m3}$으로 나누지 않았다.`],
-              [-fn / (a * m), `$${m3}$ 대신 $${m}$으로 나누었다.`],
-              [
-                fn / (a * m3),
-                `$(${k}-\\alpha)(${k}-\\beta)(${k}-\\gamma)$와 $${all}$의 부호를 같다고 보았다.`,
-              ],
-              [
-                -at(-k) / (a * m3),
-                `세 근을 $\\dfrac{\\alpha${sgn(k)}}{${m}}$ 꼴로 보았다.`,
-              ],
-              ...(a === 1
-                ? []
-                : ([[-fn / m3, `최고차항의 계수 $${a}$로 나누지 않았다.`]] as [
-                    number,
-                    string,
-                  ][])),
-              [-d / a, `방정식 $f(x)=0$의 세 근의 곱을 그대로 답했다.`],
-            ] as [number, string][]
-          ).filter(([w]) => w !== ans),
+          [...hi([key]), ...hi(slips), ...lo(slips), ...lo([key])],
           place,
         ),
         steps: [
           `방정식 $f(x)=0$의 세 근을 ${ABG}라 하면 $f(x)=${lead(a)}${FACTORS}$이다.`,
-          `$f(${inner})=0$이 되는 것은 $${inner}$가 $\\alpha$, $\\beta$, $\\gamma$ 가운데 하나일 때이므로, 새 방정식의 세 근은 $\\dfrac{\\alpha${sgn(-k)}}{${m}}$, $\\dfrac{\\beta${sgn(-k)}}{${m}}$, $\\dfrac{\\gamma${sgn(-k)}}{${m}}$이다.`,
+          `$f(${m}x+k)=0$이 되는 것은 $${m}x+k$가 $\\alpha$, $\\beta$, $\\gamma$ 가운데 하나일 때이므로, 새 방정식의 세 근은 $\\dfrac{\\alpha-k}{${m}}$, $\\dfrac{\\beta-k}{${m}}$, $\\dfrac{\\gamma-k}{${m}}$이다.`,
+          `$${EXPANDED}$를 써서 ${vieta4(cs)[1]}`,
+          `새 방정식의 세 근의 합은 $\\dfrac{(${S3})-3k}{${m}}=\\dfrac{${s}-3k}{${m}}$이고 이것이 $${S}$이므로 $${s}-3k=${m * S}$, $k=${k}$이다.`,
           `따라서 새 방정식의 세 근의 곱은 $\\dfrac{${all}}{${m3}}$이다.`,
           `$f(x)=${lead(a)}${FACTORS}$에 $x=${k}$를 넣으면 $f(${k})=${lead(a)}(${k}-\\alpha)(${k}-\\beta)(${k}-\\gamma)=-${lead(a)}${all}$이고, $${evalT(cs, k, "f")}$이므로 $${all}=${prod}$이다.`,
           `그러므로 구하는 세 근의 곱은 $${frac(prod, m3)}${frac(prod, m3) === fx(ans) ? "" : `=${fx(ans)}`}$이다.`,
         ],
       };
     },
-    check([fText, inner]) {
-      const f = E(fText.replace(/x/g, `(${inner})`));
-      const cs = [3, 2, 1, 0].map((e) => num(coef(f, "x", e)));
-      const z = rootsCs(cs);
-      const prod = realQ(sym3(z)[2]);
+    check([fText, mT, sumT]) {
+      const [m, S] = [Number(mT), Number(sumT)];
+      const sub = (k: number) =>
+        E(fText.replace(/x/g, `(${m}x${k === 0 ? "" : sgn(k)})`));
+      const cubic = (k: number) =>
+        [3, 2, 1, 0].map((e) => num(coef(sub(k), "x", e)));
+      // f(mx+k)=0 의 세 근의 합은 k 에 대한 일차식이다.
+      const sumAt = (k: number) => {
+        const z = rootsCs(cubic(k));
+        return num(realQ(sym3(z)[0]));
+      };
+      const [s0, s1] = [sumAt(0), sumAt(1)];
+      const raw = (S - s0) / (s1 - s0);
+      const k = Math.round(raw);
+      need(Math.abs(k - raw) < 1e-9, "k가 정수가 아닙니다.");
+      const prod = realQ(sym3(rootsCs(cubic(k)))[2]);
       const at = (v: number) =>
         num(coef(E(fText.replace(/x/g, `(${v})`)), "x", 0));
-      const [, kT] = /x([+-]\d+)$/.exec(inner)!;
-      const k = Number(kT);
-      return res(prod, [eq(`f(${k})`, at(k))]);
+      return res(prod, [eq("k", k)], [eq(`f(${k})`, at(k))]);
     },
   }),
 
@@ -275,46 +318,61 @@ export const lower17: readonly HighSpec[] = [
     key: "coefficient-sum-of-cubic-whose-roots-are-squares-of-roots",
     format: "단답형",
     difficulty: "심화하",
-    title: "세 근의 제곱을 세 근으로 하는 삼차방정식의 계수의 합",
+    title:
+      "세 근의 제곱을 세 근으로 하는 삼차방정식의 이차항의 계수로 양수 계수를 정한 뒤 구한 두 계수의 합",
     ability: "understanding",
-    plan: "처음 세 근의 합 · 두 근씩 곱한 것의 합 · 곱을 구하고, 곱셈공식으로 새 세 근의 합 · 두 근씩 곱한 것의 합 · 곱을 그 셋으로 나타낸다.",
-    why: "제곱한 두 근씩 곱한 것의 합에 $(\\alpha\\beta+\\beta\\gamma+\\gamma\\alpha)^2$을 그대로 쓰면 $2\\alpha\\beta\\gamma(\\alpha+\\beta+\\gamma)$가 남는다는 것을 보아야 한다.",
+    plan: "새 세 근의 합이 주어진 값이라는 것에서 $k^2$을 구해 양수인 $k$를 고르고, 곱셈공식으로 새 세 근을 두 개씩 곱한 것의 합과 새 세 근의 곱을 처음 세 값으로 나타낸다.",
+    why: "새 방정식의 이차항의 계수에서는 $k^2$만 정해지므로 $k$가 양수라는 조건으로 하나를 골라야 하고, 제곱한 두 근씩 곱한 것의 합에 $(\\alpha\\beta+\\beta\\gamma+\\gamma\\alpha)^2$을 그대로 쓰면 $2\\alpha\\beta\\gamma(\\alpha+\\beta+\\gamma)$가 남는다는 것도 보아야 한다.",
     concepts: [1, 3],
     pre: [PRE.identity, PRE.cubeOfSum],
-    prompt: `삼차방정식 $@=0$의 세 근을 ${ABG}라 할 때, $\\alpha^2$, $\\beta^2$, $\\gamma^2$을 세 근으로 하는 삼차방정식은 $x^3+ax^2+bx+c=0$이다. 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하시오.`,
+    prompt: `삼차방정식 $x^3+kx^2@=0$의 세 근을 ${ABG}라 할 때, $\\alpha^2$, $\\beta^2$, $\\gamma^2$을 세 근으로 하는 삼차방정식은 $x^3@+bx+c=0$이다. 양수 $k$와 상수 $b$, $c$에 대하여 $b+c$의 값을 구하시오.`,
+    // [k, p, q]: x^3+kx^2+px+q=0 은 유리수인 근이 없다. k 를 음수로 골라도 답이 달라진다.
     args: [
-      [1, -3, 2, 4],
-      [1, 2, -1, -3],
-      [1, -1, -3, 2],
-      [1, 4, 3, 2],
-      [1, -2, -5, 3],
-    ] as [a: number, b: number, c: number, d: number][],
-    make(a: number, b: number, c: number, d: number) {
-      const cs = [a, b, c, d];
-      const { s, p, r } = vieta(cs);
+      [2, -4, -2],
+      [3, -4, -3],
+      [1, 4, 5],
+      [4, -3, 4],
+      [5, 5, -1],
+    ] as [k: number, p: number, q: number][],
+    make(k: number, p: number, q: number) {
+      const cs = [1, k, p, q];
+      const { s, r } = vieta(cs);
       const q2 = s * s - 2 * p;
       const B = p * p - 2 * r * s;
-      const [A, C] = [-q2, -r * r];
-      const ans = A + B + C;
+      const C = -r * r;
+      const ans = B + C;
+      need(ans !== p * p + 2 * r * s + C, "k를 음수로 골라도 답이 같습니다.");
       return {
-        branch: r * s > 0 ? "곱과 합의 부호가 같음" : "곱과 합의 부호가 다름",
-        slots: [poly(cs)],
+        branch: q2 > 0 ? "새 세 근의 합이 양수" : "새 세 근의 합이 음수",
+        slots: [`${tm(p, "x")}${sgn(q)}`, tm(-q2, "x^2")],
         answer: `$${ans}$`,
         steps: [
-          ...vieta4(cs),
-          `새 세 근의 합은 $\\alpha^2+\\beta^2+\\gamma^2=(${S3})^2-2(${P3})=${wrap(s)}^2-2\\times ${wrap(p)}=${q2}$이다.`,
+          `방정식의 세 근이 ${ABG}이므로 $x^3+kx^2${tm(p, "x")}${sgn(q)}=${FACTORS}$이고, $${EXPANDED}$이다.`,
+          `양변의 계수를 비교하면 $${S3}=-k$, $${P3}=${p}$, $${R3}=${r}$이다.`,
+          `$\\alpha^2+\\beta^2+\\gamma^2=(${S3})^2-2(${P3})=(-k)^2-2\\times ${wrap(p)}=k^2${sgn(-2 * p)}$이다.`,
+          `새 방정식의 좌변은 $(x-\\alpha^2)(x-\\beta^2)(x-\\gamma^2)$이므로 $x^2$의 계수를 비교하면 $\\alpha^2+\\beta^2+\\gamma^2=${q2}$이다. 따라서 $k^2${sgn(-2 * p)}=${q2}$, $k^2=${k * k}$이고, $k$는 양수이므로 $k=${k}$이다.`,
           `$(${P3})^2=\\alpha^2\\beta^2+\\beta^2\\gamma^2+\\gamma^2\\alpha^2+2${R3}(${S3})$이므로 새 세 근을 두 개씩 곱한 것의 합은 $\\alpha^2\\beta^2+\\beta^2\\gamma^2+\\gamma^2\\alpha^2=${wrap(p)}^2-2\\times ${wrap(r)}\\times ${wrap(s)}=${B}$이다.`,
           `새 세 근의 곱은 $\\alpha^2\\beta^2\\gamma^2=(${R3})^2=${r * r}$이다.`,
-          `새 방정식에서도 $(x-\\alpha^2)(x-\\beta^2)(x-\\gamma^2)$을 전개하여 계수를 비교하면 $a=${A}$, $b=${B}$, $c=${C}$이므로 $a+b+c=${A}${sgn(B)}${sgn(C)}=${ans}$이다.`,
+          `새 방정식의 $x$의 계수와 상수항을 비교하면 $b=${B}$, $c=${C}$이므로 $b+c=${B}${sgn(C)}=${ans}$이다.`,
         ],
       };
     },
-    check([text]) {
-      const z = rootsText(`${text}=0`);
-      const [s, p, r] = sym3(z).map((t) => realQ(t));
-      const sq = z.map((w) => cmul(w, w));
-      const [S, P, R] = sym3(sq).map(realOf);
-      return res(-S + P - R, [eq(S3, s)], [eq(P3, p)], [eq(R3, r)]);
+    check([tail, aT]) {
+      const low = E(`x^3${tail}`);
+      const p = num(coef(low, "x", 1));
+      const q = num(coef(low, "x", 0));
+      const A = -num(coef(E(`x^3${aT}`), "x", 2));
+      // 양수 k 를 하나씩 넣어 세 근의 제곱의 합이 A 인 것을 찾는다.
+      const hits = Array.from({ length: 40 }, (_, i) => i + 1).filter((k) => {
+        const z = rootsCs([1, k, p, q]);
+        const sq = csum(z.map((w) => cmul(w, w)));
+        return Math.abs(sq[0] - A) < 1e-6 && Math.abs(sq[1]) < 1e-6;
+      });
+      need(hits.length === 1, `k가 하나가 아닙니다. ${hits}`);
+      const k = hits[0];
+      const sq = rootsCs([1, k, p, q]).map((w) => cmul(w, w));
+      const [, P, R] = sym3(sq).map(realOf);
+      return res(P - R, [eq("k", k)], [eq("b", P)], [eq("c", -R)]);
     },
   }),
   spec({
@@ -533,8 +591,8 @@ export const lower17: readonly HighSpec[] = [
                 m,
               ],
               [
-                `켤레인 근을 $${-u}+\\sqrt{${v}}$로 보아 두 근의 곱을 $${v - u * u}$로 구했다.`,
-                v - u * u,
+                `$(${root})(${other})$를 $${wrap(u)}^2+${v}$로 계산하여 두 근의 곱을 $${u * u + v}$로 구했다.`,
+                u * u + v,
               ],
               m,
             ),

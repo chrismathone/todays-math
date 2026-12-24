@@ -7,7 +7,14 @@ import { E, coef, eq, n, need, res, show, val, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { row, rows } from "../counting/kit";
 import { strictPlaced } from "../cubics/kit";
-import { rootsOf, rootsText as rootsAnswer, sideOf } from "../cubics/check";
+import {
+  ascending,
+  byImag,
+  isReal,
+  rootsOf,
+  sideOf,
+  write,
+} from "../cubics/check";
 import {
   cmul,
   rationalZeros,
@@ -324,7 +331,8 @@ export const applied17: readonly HighSpec[] = [
         answer: `$${a + b}$`,
         steps: [
           `계수가 모두 유리수이고 $${root}$가 근이므로, 켤레인 무리수 $${other}$도 근이다.`,
-          `나머지 한 근을 $t$라 하면 $${EXPANDED}$이므로, 세 근이 $${root}$, $${other}$, $t$인 우변과 좌변의 계수를 비교하면 세 근의 곱은 $${-c0}$, 세 근의 합은 $-a$, 두 근씩 곱한 것의 합은 $b$이다.`,
+          `나머지 한 근을 $t$라 하면 $x^3+ax^2+bx${sgn(c0)}=(x${sgn(-u)}-\\sqrt{${v}})(x${sgn(-u)}+\\sqrt{${v}})(x-t)$이다.`,
+          `$${EXPANDED}$이므로, 세 수 $\\alpha$, $\\beta$, $\\gamma$ 대신 $${root}$, $${other}$, $t$를 넣어 양변의 계수를 비교하면 세 근의 곱은 $${-c0}$, 세 근의 합은 $-a$, 두 근씩 곱한 것의 합은 $b$이다.`,
           `$(${root})(${other})=${m}$이므로 세 근의 곱에서 $${lead(m)}t=${-c0}$${m === 1 ? "" : `, \$t=${t}\$`}이다.`,
           `세 근의 합은 $(${root})+(${other})+${wrap(t)}=${2 * u + t}$이므로 $a=${a}$이고, 두 근씩 곱한 것의 합은 $${m}+${wrap(t)}\\times ${wrap(2 * u)}=${b}$이므로 $b=${b}$이다.`,
           `따라서 $a+b=${a}${sgn(b)}=${a + b}$이다.`,
@@ -431,10 +439,16 @@ export const applied17: readonly HighSpec[] = [
       const plug = `${g ** 3}${sgn(-s * g * g)}${kT(g)}${sgn(-r)}`;
       const wrongSum = poly([1, -s, m]);
       const ws = s * s - 4 * m;
+      // 좌변을 (x^2+ux+m)(x-γ)로 놓은 풀이의 u
+      const U = g - s;
+      const byU =
+        U === 0
+          ? `좌변을 $(x^2+ux${sgn(m)})(x-\\gamma)$로 놓았으면 $x^2$의 계수에서 $u-${wrap(g)}=${-s}$, $u=0$이고, $x$의 계수에서 $k=${k}$이다.`
+          : `좌변을 $(x^2+ux${sgn(m)})(x-\\gamma)$로 놓았으면 $x^2$의 계수에서 $u-${wrap(g)}=${-s}$, $u=${U}$이고, $x$의 계수에서 $k=${m}-${wrap(U)}\\times ${wrap(g)}=${k}$이다.`;
       return {
         branch: w * w - m > 0 ? "두 근이 무리수" : "두 근이 허근",
         slots: [sgn(-s), sgn(-r), `${m}`, `${m}`],
-        answer: `$k=${k}$, $x=${x1}$ 또는 $x=${x2}$`,
+        answer: `$k=${k}$, 두 근 $${x1}$, $${x2}$`,
         steps: [
           ...rows(
             row(
@@ -454,7 +468,7 @@ export const applied17: readonly HighSpec[] = [
               `$x=${g}$가 근이므로 방정식에 넣으면 $${plug}=0$이고, $k=${k}$이다.`,
               `$x=${g}$를 넣었으나 $k$의 값을 바르게 구하지 못했다.`,
               [
-                `$\\alpha+\\beta=${s}-${wrap(g)}=${u}$이므로 두 근씩 곱한 것의 합에서 $k=\\alpha\\beta+\\gamma(\\alpha+\\beta)=${m}+${wrap(g)}\\times ${wrap(u)}=${k}$이다.`,
+                `$\\alpha+\\beta=${s}-${wrap(g)}=${u}$이므로 두 근씩 곱한 것의 합에서 $k=\\alpha\\beta+\\gamma(\\alpha+\\beta)=${m}+${wrap(g)}\\times ${wrap(u)}=${k}$이다. ${byU}`,
                 k,
               ],
               [
@@ -464,10 +478,10 @@ export const applied17: readonly HighSpec[] = [
               k,
             ),
             row(
-              `$\\alpha+\\beta=${s}-${wrap(g)}=${u}$, $\\alpha\\beta=${m}$이므로 $\\alpha$, $\\beta$는 이차방정식 $${quad}=0$의 두 근이고, 근의 공식으로 $x=${x1}$ 또는 $x=${x2}$이다.`,
+              `$\\alpha+\\beta=${s}-${wrap(g)}=${u}$, $\\alpha\\beta=${m}$이므로 $\\alpha$, $\\beta$는 이차방정식 $${quad}=0$의 두 근이고, ${w === 0 ? "이를 풀면" : "근의 공식으로"} $x=${x1}$ 또는 $x=${x2}$이다.`,
               `두 근의 합과 곱을 구했으나 이차방정식을 바르게 풀지 못했다.`,
               [
-                `조립제법으로 $${poly([1, -s, k, -r])}$를 $${lin(g).replace(/^\(|\)$/g, "")}$로 나누면 몫이 $${quad}$이므로, $${quad}=0$을 풀면 $x=${x1}$ 또는 $x=${x2}$이다.`,
+                `조립제법으로 $${poly([1, -s, k, -r])}$를 $${lin(g).replace(/^\(|\)$/g, "")}$로 나누면 몫이 $${quad}$이다. 좌변을 $(x^2+ux${sgn(m)})(x-\\gamma)$로 놓아 $u=${U}$를 구했으면 $x^2+ux${sgn(m)}$이 이 몫이다. $${quad}=0$을 풀면 $x=${x1}$ 또는 $x=${x2}$이다.`,
                 `${x1},${x2}`,
               ],
               [
@@ -478,7 +492,7 @@ export const applied17: readonly HighSpec[] = [
             ),
           ),
           `이때 $${poly([1, -s, k, -r])}=${lin(g)}(${quad})$이다.`,
-          `따라서 $k=${k}$이고, 곱이 $${m}$인 두 근은 $x=${x1}$ 또는 $x=${x2}$이다.`,
+          `따라서 $k=${k}$이고, 곱이 $${m}$인 두 근은 $${x1}$과 $${x2}$이다.`,
         ],
       };
     },
@@ -511,8 +525,10 @@ export const applied17: readonly HighSpec[] = [
         }
       })!;
       const two = all.filter((t) => t !== g);
+      // 지면은 실근이면 작은 것부터, 허근이면 허수부분이 양수인 것부터 쓴다.
+      const [z1, z2] = two.every(isReal) ? ascending(two) : byImag(two);
       return res(
-        `$k=${k}$, ${rootsAnswer(two)}`,
+        `$k=${k}$, 두 근 $${write(z1)}$, $${write(z2)}$`,
         [eq("\\gamma", g)],
         [eq("k", k)],
         [two[0]],
@@ -589,8 +605,8 @@ export const applied17: readonly HighSpec[] = [
                 diag,
               ],
               [
-                `$${P3}$를 한 번만 빼서 대각선의 길이를 $\\sqrt{${s * s - p}}$로 구했다.`,
-                `\\sqrt{${s * s - p}}`,
+                `$${P3}$를 한 번만 빼서 대각선의 길이를 $${rootT(s * s - p)}$로 구했다.`,
+                rootT(s * s - p),
               ],
               diag,
             ),

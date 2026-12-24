@@ -327,6 +327,30 @@ describe("값은 맞아도 지면에 남는 흠", () => {
       expect(s.make(...flipped).answer, `${a}`).not.toBe(s.make(...a).answer);
     }
   });
+  it("핵심 판단을 빼먹고 끝까지 계산한 값이 유형의 다섯 문항 모두 보기에 있다", () => {
+    const slips: readonly (readonly [key: string, why: string])[] = [
+      [
+        "cubic-coefficient-and-quadratic-constant-when-both-roots-are-shared",
+        "판별식으로 고르지 않고",
+      ],
+      [
+        "product-of-roots-after-substituting-a-linear-expression",
+        "새 방정식의 세 근의 합을",
+      ],
+    ];
+    const specs = cubeRootLessons.flatMap((l) => l.specs);
+    for (const [key, why] of slips) {
+      const s = specs.find((t) => t.key === key)!;
+      expect(s.args.length, key).toBe(5);
+      for (const a of s.args) {
+        const wrong = s.make(...a).wrong ?? [];
+        expect(
+          wrong.some(([, w]) => w.includes(why)),
+          `${key} ${a}`,
+        ).toBe(true);
+      }
+    }
+  });
   it("단답형과 서술형은 한 유형 안에서 답이 되풀이되지 않는다", () => {
     for (const f of families.filter((g) => g.formats[0] !== "객관식")) {
       const answers = itemsOf(f).map((i) => i.answer);
