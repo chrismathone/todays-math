@@ -4,6 +4,52 @@
 이 맥이 느려져 총괄이 멈추라고 했다(msg_a1db7216194d). 크게 늘리는 일은 다른 맥미니에서 이어받는다.
 앞 판의 기록은 [high-common1-expand-n-20261224.md](high-common1-expand-n-20261224.md)(1~9절)에 있다.
 
+## 0.1 2026-12-25 아침 — HC10403 · HC10404 마감(task_3244f9b30830)
+
+총괄이 사용량 7%라 알려 이어서 했다. 0절의 «멈춘 자리»는 지나간 기록이다.
+
+| 차시 | 늘린 판 | 합(공개 150) | 이 묶음에서 더한 유형 |
+|---|---|---|---|
+| HC10403 | 234 | 384 | 여섯(60문항) |
+| HC10404 | 153 | 303 | 둘(20문항) |
+
+HC10403 에 더한 유형:
+- square-entry-zero-count(심화상 객관식)
+- product-diagonal-system-inequality(심화중 객관식)
+- arrangement-square-extreme(심화중 단답형)
+- complex-entry-product-sum(기본 단답형, HC10202)
+- product-identity-integer-entries(심화하 서술형, HC10107)
+- wrong-square-fix(기본 서술형, 틀린 풀이 고치기)
+
+HC10404 에 더한 유형:
+- product-square-fix(기본 서술형, 틀린 풀이 고치기)
+- idempotent-two-towns(응용 객관식, 실생활)
+
+커밋 eb2ae9a2f · 30df3381a · b7898ef5f · eb5cdfeaf · f12715883(모두 푸시)이다. 앞 문항은 유형마다 글자까지 같다. 서술형 별책은 모두 넘침 0이다.
+
+**판단이 다른 후보는 여기서 다 썼다.** 써 보지 않고 버린 후보와 그 까닭:
+
+HC10403:
+- 곱의 성분에 나머지정리(HC10109): x=1을 넣는 한 걸음뿐이라 곱의 성분 구하기와 판단이 같다.
+- 곱의 성분의 절댓값 부등식(HC10225): «곱의 성분 → 부등식 → 정수 세기»가 product-diagonal-system-inequality 와 같다.
+- 곱의 한 행만 묻기: product-entry 와 같다.
+- 미지수가 A · B 에 갈라 든 곱의 성분: unknown-column-system 과 같다.
+- 거듭제곱 풀이 고치기: wrong-square-fix 와 같다.
+- 곱이 양수인 정수(연립일차부등식): product-entry-always-positive · 연립이차부등식 유형과 같다.
+- 표의 곱 ㄱㄴㄷ: product-claims 와 같다.
+- A² 성분의 대칭 연립방정식: symmetric-square-cases 와 같다.
+
+HC10404:
+- A²=A, B²=B, (A+B)²=A+B: 이차정사각행렬에서는 AB=BA=O 이고 A+B=E 로 줄어 complementary-idempotent 와 같다.
+- A²=A 와 AB=BA 로 정하는 A: commuting-root-entries 와 판단이 같다.
+- A²=A 일 때 (pA+qE)ⁿ: 관계식으로 거듭제곱을 줄이며 곱해 나가는 것이 nilpotent-shift-power · relation-power-combination 과 같다.
+- AB=O 인 정수 행렬 세기: nilpotent-entry-count · zero-product-* 와 같다.
+- Aⁿ의 성분 합이 처음 넘는 n: rank-one-power 에 부등식만 더한 것이다.
+- (A+B)³ 의 펼침 조건: square-of-sum-gap 과 같다.
+- 교환법칙과 실생활 표: 표의 곱(HC10403)과 판단이 같다.
+
+다음은 HC10401 · HC10402 마지막 채우기다(msg_00677f2d72dd, 새 가지 `chrismathone/bank-high-common1-matrix-fill-20261225`).
+
 ## 0. 2026-12-25 새벽 — 사용량 50% 지시로 멈춘 자리(task_3244f9b30830)
 
 - 독립 검토 반영 `9269387bd`(푸시함) · HC10403 새 유형 셋 등록 `eb2ae9a2f`(푸시함). HC10403 늘린 판은 **204**(합 354), HC10404 는 133 그대로다.
