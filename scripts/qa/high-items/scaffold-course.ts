@@ -11,7 +11,10 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { HIGH_COURSE_TABLE, highCourse } from "@/lib/examStudy/families/reasoning/high/courses";
+import {
+  HIGH_COURSE_TABLE,
+  highCourse,
+} from "@/lib/examStudy/families/reasoning/high/courses";
 import { COURSE_ROWS } from "@/lib/examStudy/families/reasoning/high/courses/rows";
 
 export const HIGH_DIR = "src/lib/examStudy/families/high";
@@ -22,12 +25,14 @@ export type ScaffoldLesson = {
   section: string;
   standards: string;
   review?: string;
+  extension?: string;
 };
 /** 폴더를 두는 차시(정규 출제에서 빼는 차시는 없다). 차례는 차시 표 그대로다. */
 export function scaffoldLessons(course: string): ScaffoldLesson[] {
   const info = highCourse(course);
   const rows = COURSE_ROWS[course];
-  if (!rows || !info.folder) throw Error(`한 판으로 만드는 과목이 아니다: ${course}`);
+  if (!rows || !info.folder)
+    throw Error(`한 판으로 만드는 과목이 아니다: ${course}`);
   return rows.flatMap(([, list], c) =>
     list.flatMap(([section, standards, scope], i) =>
       scope && "closed" in scope
@@ -38,19 +43,24 @@ export function scaffoldLessons(course: string): ScaffoldLesson[] {
               section,
               standards,
               ...(scope && "review" in scope && { review: scope.review }),
+              ...(scope &&
+                "extension" in scope && { extension: scope.extension }),
             },
           ],
     ),
   );
 }
-const HEAD = "// 이 파일은 scripts/qa/high-items/scaffold-course.ts 가 차시 표에서 만든다. 손으로 고치지 않는다.\n";
+const HEAD =
+  "// 이 파일은 scripts/qa/high-items/scaffold-course.ts 가 차시 표에서 만든다. 손으로 고치지 않는다.\n";
 const name = (code: string) => `l${code.slice(3)}`;
 const termName = (code: string) => `t${code.slice(3)}`;
 
 /** 모음 파일들: 경로 → 글. */
 export function scaffoldIndexes(): Map<string, string> {
   const out = new Map<string, string>();
-  const courses = HIGH_COURSE_TABLE.filter((c) => c.folder && COURSE_ROWS[c.course]);
+  const courses = HIGH_COURSE_TABLE.filter(
+    (c) => c.folder && COURSE_ROWS[c.course],
+  );
   for (const info of courses) {
     const list = scaffoldLessons(info.course);
     const dir = path.join(HIGH_DIR, info.folder!);
@@ -101,7 +111,10 @@ ${courses.map((c) => `  ${c.course}: ${c.folder},`).join("\n")}
 }
 
 /** 새 차시 폴더의 두 파일. */
-export function lessonStub(course: string, l: ScaffoldLesson): Map<string, string> {
+export function lessonStub(
+  course: string,
+  l: ScaffoldLesson,
+): Map<string, string> {
   const info = highCourse(course);
   const dir = path.join(HIGH_DIR, info.folder!, l.code);
   const standards = l.standards
@@ -111,7 +124,11 @@ export function lessonStub(course: string, l: ScaffoldLesson): Map<string, strin
     .join(" · ");
   const scope = l.review
     ? ` * 🔴 범위 정밀검토 차시다 — 유형을 등록하지 않는다(시험이 막는다). ${l.review}\n`
-    : ` * 유형 하나는 이 폴더의 파일 하나(\`<이름>.ts\`)로 두고 아래 \`specs\`에 더한다. 이 폴더 밖은 고치지 않는다.\n`;
+    : ` * 유형 하나는 이 폴더의 파일 하나(\`<이름>.ts\`)로 두고 아래 \`specs\`에 더한다. 이 폴더 밖은 고치지 않는다.\n${
+        l.extension
+          ? ` * 🔴 성취기준의 직접 범위가 아니라 연 범위 안에서만 낸다(문항의 메타데이터에 남는다):\n *   ${l.extension}\n`
+          : ""
+      }`;
   return new Map([
     [
       path.join(dir, "index.ts"),
@@ -156,7 +173,9 @@ function main() {
     stale.push(file);
     if (!check) writeFileSync(file, text);
   }
-  console.log(JSON.stringify({ course, made, [check ? "stale" : "rewritten"]: stale }));
+  console.log(
+    JSON.stringify({ course, made, [check ? "stale" : "rewritten"]: stale }),
+  );
   if (check && stale.length) process.exitCode = 1;
 }
 if (process.argv[1]?.endsWith("scaffold-course.ts"))

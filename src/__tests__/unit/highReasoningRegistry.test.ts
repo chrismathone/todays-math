@@ -73,10 +73,16 @@ it("공통수학2 50차시의 이름 · 차례 · 코드가 교육과정 시드�
     expect(l.standards.length, l.code).toBeGreaterThan(0);
     for (const s of l.standards) expect(official, l.code).toContain(s);
   }
-  expect(new Set(common2.flatMap((l) => l.standards))).toEqual(new Set(official));
-  // 시드가 교육과정 외라고 적은 차시만 닫고, 범위 정밀검토 차시는 근거를 적는다(2026-12-24 준비표).
-  expect(common2.filter((l) => l.scope === "closed").map((l) => l.code)).toEqual(["HC20114"]);
-  expect(common2.filter((l) => l.scope === "review").map((l) => l.code)).toEqual([
+  expect(new Set(common2.flatMap((l) => l.standards))).toEqual(
+    new Set(official),
+  );
+  // 시드가 교육과정 외라고 적은 차시만 닫는다. 준비표의 범위 정밀검토 여덟 차시는 총괄이 정한 범위로 연다 —
+  // 확장이라는 사실과 그 범위가 문항의 메타데이터에 남는다(2026-12-24).
+  expect(
+    common2.filter((l) => l.scope === "closed").map((l) => l.code),
+  ).toEqual(["HC20114"]);
+  expect(common2.filter((l) => l.scope === "review")).toEqual([]);
+  expect(common2.filter((l) => l.extension).map((l) => l.code)).toEqual([
     "HC20101",
     "HC20102",
     "HC20109",
@@ -86,8 +92,11 @@ it("공통수학2 50차시의 이름 · 차례 · 코드가 교육과정 시드�
     "HC20207",
     "HC20216",
   ]);
-  for (const l of common2)
-    if (l.scope !== "linked") expect(l.reason?.length, l.code).toBeGreaterThan(20);
+  for (const l of common2) {
+    if (l.scope === "closed")
+      expect(l.reason?.length, l.code).toBeGreaterThan(20);
+    if (l.extension) expect(l.extension, l.code).toMatch(/연 범위|연다/);
+  }
   expect(highLesson("HC20103").section).toBe("선분의 내분점");
 });
 
@@ -226,11 +235,28 @@ it("공통수학2 는 제 말(명제 · 함수 · 좌표평면의 거리와 넓�
   const entry = author.cases[0];
   const withText = (grade: "공통수학1" | "공통수학2", text: string) => () =>
     checkReasoningScope({ ...author, grade }, { ...entry, content: text }, "");
-  for (const word of ["필요충분조건", "대우", "귀류법", "합성함수", "유리함수", "무리함수", "나머지정리"])
+  for (const word of [
+    "필요충분조건",
+    "대우",
+    "귀류법",
+    "합성함수",
+    "유리함수",
+    "무리함수",
+    "나머지정리",
+  ])
     expect(withText("공통수학2", word), word).not.toThrow();
   const plane = "좌표평면 위의 세 점으로 만든 삼각형의 넓이";
   expect(withText("공통수학2", plane)).not.toThrow();
   expect(withText("공통수학1", plane)).toThrow("좌표평면");
-  for (const word of ["도함수", "등차수열", "삼각함수", "타원", "벡터", "$\\log 2$", "$\\sin x$", "$\\vec{a}$"])
+  for (const word of [
+    "도함수",
+    "등차수열",
+    "삼각함수",
+    "타원",
+    "벡터",
+    "$\\log 2$",
+    "$\\sin x$",
+    "$\\vec{a}$",
+  ])
     expect(withText("공통수학2", word), word).toThrow();
 });
