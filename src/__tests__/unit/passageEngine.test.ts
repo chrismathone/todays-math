@@ -404,6 +404,19 @@ describe("글 속 표시", () => {
     expect(shown.questions[0].box).toEqual(["It was missing."]);
     expect(shown.questions[0].answer).toBe(3);
     expect(plainSheet(shown).split("문항 1.")[0]).not.toContain("missing");
+    expect(plainSheet(shown)).toContain("One is here. ( ① ) Two is here.");
+  });
+  it("무관한 문장의 번호는 시험지처럼 문장 바로 앞에 붙는다 — 괄호는 문장을 넣을 자리만", () => {
+    const slot = slotFor([
+      { q: 1, type: "irrelevant", level: "low", answer: 3 },
+    ]);
+    const draft = draftOf(
+      "One is here. [[1.1|Two is here.|Two is here.]] [[1.2|Three is here.|Three is here.]] [[1.3|It is odd.|It is odd.]] [[1.4|Four is here.|Four is here.]] [[1.5|Five is here.|Five is here.]]",
+      [question(1, { distractors: fits(1, 2, 4, 5) })],
+    );
+    const sheet = plainSheet(showUnit(slot, draft));
+    expect(sheet).toContain("One is here. ① Two is here. ② Three is here.");
+    expect(sheet).not.toContain("( ① )");
   });
   it("배열할 낱말은 같은 낱말을 다른 차례로, 늘 같게 섞는다", () => {
     const phrase = "that small steps can lead to real change.";

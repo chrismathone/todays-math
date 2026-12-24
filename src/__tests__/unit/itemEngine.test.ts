@@ -956,6 +956,12 @@ describe("단어 배열", () => {
     ).toBeNull();
     // the place where people last saw them
     expect(middle("It is the last place where people saw them.")).toBeNull();
+    // If you want to stop everything
+    expect(
+      middle(
+        "If you want everything to stop, you can manage it with one finger.",
+      ),
+    ).toBeNull();
     // without hurting it we can learn its age
     expect(middle("We can learn its age without hurting it.")).toBeNull();
     // the roots will end up all pointing down
@@ -980,6 +986,17 @@ describe("단어 배열", () => {
     expect(
       middle("He hoped to learn its age without hurting it."),
     ).not.toBeNull();
+    expect(
+      middle(
+        "If you want everything to disappear, you can manage it with one finger.",
+      ),
+    ).not.toBeNull();
+    // 전치사 뒤의 -ing 는 그 목적어까지 한 마디다
+    expect(
+      JSON.stringify(
+        middle("Last month, we were making a poster about saving water."),
+      ),
+    ).toContain("a poster / about saving water");
     expect(middle("I do not know the old signs.")).not.toBeNull();
     expect(middle("It can tell that its body may be small.")).not.toBeNull();
     expect(middle("He practiced the speech he would give.")).not.toBeNull();

@@ -504,13 +504,17 @@ function trimmed(spans: Span[]): Span[] {
 
 /** 정답 없이 글자로만 적은 지면 — 푸는 이에게 준다. */
 export function plainSheet(shown: ShownUnit): string {
+  // ( ① ) 는 문장을 넣을 자리다. 무관한 문장까지 그렇게 적으면 번호가 앞 문장의 것인지 뒤 문장의 것인지 갈린다
+  const gaps = shown.questions.some(({ type }) => type === "insertion");
   const spanText = (span: Span) =>
     span.kind === "text"
       ? span.text
       : span.kind === "under"
         ? `${span.label}<u>${span.text}</u>`
         : span.kind === "point"
-          ? ` ( ${span.label} ) `
+          ? gaps
+            ? ` ( ${span.label} ) `
+            : ` ${span.label} `
           : `${span.label}__________`;
   return [
     ...shown.texts.map(

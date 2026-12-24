@@ -263,6 +263,20 @@ export function tag(sentence: string): Token[] {
       ["that", "det", "poss", "it", "wh"].includes(next ?? "")
     )
       return void asVerb("s");
+    // What does each number mean? — 물음에서 do · can 뒤의 주어 다음은 동사원형이다
+    if (prev === "noun" && tokens.some(({ text }) => text === "?")) {
+      let aux = i - 1;
+      while (
+        ["det", "poss", "num", "adj", "noun"].includes(tokens[aux]?.tag ?? "")
+      )
+        aux--;
+      if (
+        ["do", "modal"].includes(tokens[aux]?.tag ?? "") &&
+        [undefined, "wh", "p", "conj"].includes(tokens[aux - 1]?.tag) &&
+        asVerb("base")
+      )
+        return;
+    }
     // will all end up — 조동사 뒤에 낀 all · both 다음은 동사원형이다
     if (
       /^(?:all|both|each)$/.test(word(i - 1) ?? "") &&

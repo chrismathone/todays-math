@@ -1153,6 +1153,21 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     )
   )
     return true;
+  // want everything to stop ↔ want to stop everything
+  const last = span.at(-1)!;
+  const asks = span.findIndex(({ base }) =>
+    /^(?:want|need|expect|like|ask|help|wish|love)$/.test(base ?? ""),
+  );
+  if (
+    asks >= 0 &&
+    last.tag === "verb" &&
+    span.at(-2)?.low === "to" &&
+    span.length - asks > 3 &&
+    !/^(?:go|come|sleep|arrive|happen|stay|smile|laugh|live|die|rise|fall|sit|stand|lie|appear|disappear|wait|look|work|rest|cry|agree)$/.test(
+      last.base ?? "",
+    )
+  )
+    return true;
   // the last place where people saw them ↔ the place where people last saw them
   if (
     span.some(
@@ -1261,6 +1276,11 @@ function chunksOf(span: Word1[]): string[] {
           ACTION.includes(prev.tag) &&
           prev.tag !== "verb") ||
         clings(token, prev, span[i + 1]) ||
+        // about saving water — keeps on swinging 의 on 은 동사에 붙은 말이다
+        (prev.form === "ing" &&
+          span[i - 2]?.tag === "prep" &&
+          !(i > 2 && clings(span[i - 2], span[i - 3], prev)) &&
+          [...PHRASE, "obj", "it", "self"].includes(token.tag)) ||
         // similar enough
         (token.low === "enough" && ["adj", "adv"].includes(prev.tag)) ||
         // too obvious · long gone

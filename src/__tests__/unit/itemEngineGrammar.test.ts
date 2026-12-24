@@ -74,6 +74,11 @@ describe("품사", () => {
     ["We need 12 stops on this line.", "stops", "noun"],
     // 조동사 뒤의 all · both 다음은 동사원형이다
     ["The birds may all leave early.", "leave", "verb"],
+    // 물음은 do · can 뒤에 주어가 오고 그 뒤가 동사다
+    ["What does each number mean?", "mean", "verb"],
+    ["Did the old clock stop?", "stop", "verb"],
+    ["Does your brother run fast?", "run", "verb"],
+    ["They do a mean trick.", "mean", "adj"],
     ["The roots will all end up there.", "end", "verb"],
   ])("%s — %s 는 %s", (sentence, word, want) => {
     expect(tagOf(sentence, word)).toBe(want);
