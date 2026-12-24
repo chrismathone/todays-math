@@ -12,6 +12,7 @@ import {
 import { E, at, divide, same } from "@/lib/examStudy/families/high/check";
 import { twinKeys, sameKeys } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
+import { wrongCount } from "@/lib/examStudy/families/high/common1/x10";
 
 const LESSON = "HC10110";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -446,6 +447,75 @@ describe("HC10110 확장 판", () => {
         }
       }
     expect(bad).toEqual([]);
+  });
+
+  describe("흔한 오류는 그대로 따라 하면 끝까지 이어져 정답과 다른 답이 된다(마지막 재검토 4)", () => {
+    const crit = (m: { steps: readonly unknown[] }, at: number) =>
+      m.steps[at] as readonly string[];
+
+    it("remainder-positive-on-an-interval~2: 둘째 식의 a의 계수를 잘못 쓰면 개수가 정해지고 정답과 다르다", () => {
+      for (const {
+        a: [r, A, s, lo, hi],
+        m,
+      } of made("remainder-positive-on-an-interval~2")) {
+        const right = Number(m.answer.replaceAll("$", ""));
+        expect(wrongCount(r, A, s, lo, hi), String([r, A, s])).toBe(right);
+        const err = crit(m, 0)[3];
+        const hit = /\$(-?\d*)a\+b=k\$로 써서|\$b=k\$로 써서/.exec(err);
+        expect(hit, err).not.toBeNull();
+        const c =
+          hit![1] === undefined
+            ? 0
+            : hit![1] === ""
+              ? 1
+              : hit![1] === "-"
+                ? -1
+                : Number(hit![1]);
+        expect(c).not.toBe(r);
+        expect(c).not.toBe(s);
+        expect(wrongCount(r, A, c, lo, hi), err).not.toBe(right);
+      }
+    });
+
+    it("square-remainder-then-a-linear: 제곱을 빠뜨리면 a가 정해지고 나머지가 일차식이 되어 정답과 다르다", () => {
+      for (const {
+        a: [r, mm, b, s, w],
+        m,
+      } of made("square-remainder-then-a-linear")) {
+        expect(crit(m, 1)[3]).toMatch(/제곱을 빠뜨렸다/);
+        const Rs = mm * s + b;
+        const k = (w - Rs) / (s - r) ** 2;
+        const a2 = (w - Rs) / (s - r);
+        const right = (x: number) => k * (x - r) ** 2 + mm * x + b;
+        const wrong = (x: number) => a2 * (x - r) + mm * x + b;
+        expect(k).not.toBe(0);
+        expect([r - 1, r + 2, s + 1].some((x) => right(x) !== wrong(x))).toBe(
+          true,
+        );
+      }
+    });
+
+    it("coefficients-trade-places~2: c의 부호를 틀리면 a가 정답과 다르고, 계수 1인 문항의 첫 오류는 실제 잘못이다", () => {
+      for (const {
+        a: [mm, , k, t],
+        m,
+      } of made("coefficients-trade-places~2")) {
+        expect(crit(m, 2)[3]).toContain(`$c=${k}$로 구하였다`);
+        // f(t)의 식에서 a의 계수 t+1과 c를 바꾸어 생기는 차 2k(t²-m)이 0이 아니다.
+        expect(t + 1).not.toBe(0);
+        expect(2 * k * (t * t - mm)).not.toBe(0);
+        if (k === 1) expect(crit(m, 0)[3]).toMatch(/미지수가 하나 더 남았다/);
+        else
+          expect(crit(m, 0)[3]).toBe("삼차항의 계수를 몫에 나타내지 않았다.");
+      }
+    });
+
+    it("remainder-with-a-known-factor~2: 나누어떨어짐을 쓰지 않은 오류는 다음 기준과 모순되지 않는다(미지수가 남는다)", () => {
+      for (const { m } of made("remainder-with-a-known-factor~2"))
+        expect(crit(m, 0)[3]).toMatch(
+          /나누어떨어짐을 쓰지 않고 \$R\(x\)=ax\+b\$로만 놓아 미지수가 둘 남았다/,
+        );
+    });
   });
 });
 

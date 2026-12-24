@@ -531,11 +531,13 @@ export const x10: HighExpansion = {
           .plus(C(...hs));
         // 재검토 2: R(x)에 더한 식을 합친 이차식을 한꺼번에 나누는 풀이도 같은 점수로 둔다.
         // 마지막 글 고침 3: «나머지를 상수로 놓았다»는 R(r)=0과 맞지 않아 뒤로 이어지지 않는다 — 인수의 부호를 바꾼 잘못으로.
+        // 마지막 재검토 고칠 흠 2: 인수의 부호를 바꾸면 R(s)=0이 되어 다음 기준(f(s)=R(s))과 바로 어긋난다 —
+        // 254~258과 같은 꼴(나누어떨어짐을 쓰지 않아 미지수가 둘 남음)으로.
         const wrong = remark(
           item,
           0,
           3,
-          `$R(x)$를 $a(${X.plus(r).tex})$로 놓아 인수의 부호를 반대로 보았다.`,
+          `$R(x)$가 $${X.minus(r).tex}$로 나누어떨어짐을 쓰지 않고 $R(x)=ax+b$로만 놓아 미지수가 둘 남았다.`,
         );
         return remark(
           wrong,
@@ -738,7 +740,7 @@ export const x10: HighExpansion = {
       },
       count: 5,
       twin: (r, A, s, lo, hi) => `${A}|${s - r}|${lo - r}|${hi - r}`,
-      patch: (item, r, _A, s) => {
+      patch: (item, r, A, s, lo, hi) => {
         // 재검토 5: «R(x)가 일차 이하이므로 양 끝에서 양수이면 사이에서도 양수»가 어느 기준에도 없었다 — 해설의
         // 이 줄을 기준 3의 만점 글 앞에 넣는다.
         const reason = item.steps[2];
@@ -769,11 +771,24 @@ export const x10: HighExpansion = {
           `양 끝 값 가운데 하나만 $k$로 나타냈거나, $R(x)$가 일차 이하이므로 양 끝에서 양수이면 사이에서도 양수라는 까닭을 밝히지 않았다.`,
         );
         // 마지막 글 고침 3: «나머지를 상수로 놓았다»는 k의 범위로 이어지지 않는다 — 이어지는 잘못으로.
+        // 마지막 재검토 막는 흠 1 · 고칠 흠 1: «두 값을 맞바꿈»은 범위의 가운데가 두 점의 가운데와 같으면 정답이
+        // 나오고(175), 아니면 k가 한쪽만 막혀 개수가 없다(174 · 176 · 177). 둘째 식의 a의 계수를 잘못 쓴 것으로 —
+        // 계수 1(첫째 식의 계수이면 -s)로 써서 끝까지 이어지고 개수가 정답과 다른 것을 고른다.
+        const wrongC = [1, -s, -1, s + 1, s - 1, 2 * s].find(
+          (c) =>
+            c !== r &&
+            c !== s &&
+            wrongCount(r, A, c, lo, hi) !== countOf(r, A, s, lo, hi),
+        );
+        if (wrongC === undefined)
+          throw Error("remainder-positive: 이어지는 잘못을 찾지 못했다");
+        const lhs = (c: number) =>
+          c === 0 ? "b" : `${c === 1 ? "" : c === -1 ? "-" : c}a+b`;
         out = remark(
           out,
           0,
           3,
-          `$R(x)=ax+b$로 놓고 $x=${r}$와 $x=${s}$에서의 값을 서로 바꾸어 두 식을 세웠다.`,
+          `$f(${s})=R(${s})$에서 $${lhs(s)}=k$를 $${lhs(wrongC)}=k$로 써서 $a$의 계수를 잘못 썼다.`,
         );
         // 재검토 막는 흠 1: x의 차가 1이면 «두 값의 차로 나누지 않았다»는 값을 바꾸지 않는다.
         if (Math.abs(s - r) === 1)
@@ -829,6 +844,22 @@ export const x10: HighExpansion = {
             3,
             `구한 $a$, $b$의 값을 서로 바꾸어 넣었다.`,
           );
+          // 마지막 재검토 고칠 흠 3: «두 나머지의 계수를 바꾸지 않고 견주었다»는 일차항에서 a+…=a가 되어 c를 구할
+          // 수 없다 — c가 정해지는 잘못으로. 두 나머지를 견주면 언제나 c=-k이다.
+          out = remark(
+            out,
+            2,
+            3,
+            `앞의 식을 뒤의 식에 대입할 때 상수의 부호를 틀려 $c=${k}$로 구하였다.`,
+          );
+          // 고칠 흠 4: 삼차항의 계수가 1이면 «계수를 몫에 나타내지 않음»은 잘못이 아니다.
+          if (k === 1)
+            out = remark(
+              out,
+              0,
+              3,
+              `몫의 일차항의 계수가 $1$임을 쓰지 않고 몫을 $rx+c$로 놓아 미지수가 하나 더 남았다.`,
+            );
           // 재검토 (가): f(x)를 미정계수로 놓고 두 이차식으로 직접 나누는 풀이도 기준 1 · 2에 짝을 둔다. 기준 5의
           // «두 나눗셈을 직접 해서 확인»은 검산이지 다른 풀이가 아니라 뺀다.
           out = remark(
@@ -1436,6 +1467,26 @@ function branchJosa(
     }),
   );
 }
+
+/**
+ * remainder-positive-on-an-interval: R(x)=ax+b에서 ra+b=A, ca+b=k로 놓았을 때 lo≤x≤hi에서 R(x)>0인 정수 k의 개수.
+ * c=s이면 바른 풀이, 다른 c는 «둘째 식의 a의 계수를 잘못 쓴» 풀이다. lo<r<hi이므로 k는 양쪽으로 막힌다.
+ */
+export function wrongCount(
+  r: number,
+  A: number,
+  c: number,
+  lo: number,
+  hi: number,
+): number {
+  const ok = (k: number) =>
+    [lo, hi].every((v) => {
+      const top = A * (c - r) + (k - A) * (v - r);
+      return top !== 0 && Math.sign(top) === Math.sign(c - r);
+    });
+  return span(-3000, 3000).filter(ok).length;
+}
+const countOf = wrongCount;
 
 /** 세 근 xs에서 x=t의 값을 세 나머지로 나타낼 때의 계수(라그랑주 가중치) */
 function weights(xs: readonly number[], t: number): number[] {
