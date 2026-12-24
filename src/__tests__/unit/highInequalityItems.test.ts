@@ -19,9 +19,16 @@ import {
 import { key } from "@/lib/examStudy/families/reasoning/high/equivalence";
 import { inequalityLessons } from "@/lib/examStudy/families/high/common1/inequalities";
 import {
+  keyedItems,
   overlapPairs,
+  sameProblemPairs,
+  sameShape,
+  shapeOf as problemShape,
+  truthOf,
   uselessConditions,
   wrongRangeFaults,
+  wrongWayFaults,
+  type WrongPlan,
 } from "@/lib/examStudy/families/high/common1/inequalities/probe";
 import type { HighLessonSpecs } from "@/lib/examStudy/families/high/spec";
 import {
@@ -662,6 +669,197 @@ describe("HC10230 검토(2026-12-24)에서 넣은 차시 전체의 검사 — �
     expect(overlapPairs(L).join("\n")).toContain("fake #5 ~ fake #6");
     expect(overlapPairs(L).join("\n")).toContain("fake #7 ~ fake #8");
     expect(wrongRangeFaults(L).join("\n")).toContain("$-1<a\\le 3$");
+  });
+});
+
+describe("HC10227 검토(2026-12-24) — 같은 문제의 열쇠와 유형마다의 틀린 풀이", () => {
+  const l = inequalityLessons.find((x) => x.lesson === "HC10227")!;
+  /** 문항의 자리를 채운 발문 · 답(저작 차례의 번호는 1부터) */
+  const itemsOf = (key: string) => {
+    const s = l.specs.find((x) => x.key === key)!;
+    return s.args.map((args) => {
+      const c = s.make(...(args as never[]));
+      const tpl =
+        typeof s.prompt === "string" ? s.prompt : s.prompt[c.form ?? 0];
+      const slots = c.slots.map(String);
+      return {
+        prompt: tpl.split("@").reduce((o, p, j) => o + slots[j - 1] + p),
+        answer: c.answer,
+      };
+    });
+  };
+  const nums = (t: string) => (t.match(/-?\d+/g) ?? []).map(Number);
+  // 계수를 묻는 유형은 답의 계수를 넣으면 다른 유형의 부등식과 같아진다 — 거꾸로 묻는 문제라 같은 문제로 치지 않되
+  // 늘지 않게 묶어 둔다(어느 한쪽이 공개 판에서 통과로 굳은 문항이다).
+  const COEF_PAIRS = [
+    "HC10227 abs-letter-solution #3 ~ abs-letter-coefficients #2",
+    "HC10227 abs-letter-solution #1 ~ abs-letter-coefficients #3",
+    "HC10227 abs-quad-outer-solution #2 ~ abs-band-coefficients #1",
+    "HC10227 abs-quad-band-reason #4 ~ abs-band-coefficients #2",
+    "HC10227 abs-square-band-count #1 ~ abs-band-coefficients #3",
+    "HC10227 abs-quad-outer-solution #5 ~ abs-band-coefficients #4",
+    "HC10227 abs-quad-band-reason #3 ~ abs-band-coefficients #5",
+    "HC10227 abs-inner-split-reason #4 ~ abs-split-coefficients #1",
+    "HC10227 abs-quad-vs-linear-reason #1 ~ abs-vs-linear-coefficients-reason #1",
+    "HC10227 abs-ge-linear-reason #4 ~ abs-vs-linear-coefficients-reason #3",
+  ];
+  it("옮기기 · 뒤집기 · 배율 · 부호만 다르거나 부등호의 방향 · 등호만 다른 두 문항이 차시 안에 없다", () => {
+    const pairs = sameProblemPairs(l);
+    expect(pairs.filter((p) => !p.coef).map((p) => p.pair)).toEqual([]);
+    expect(
+      pairs
+        .filter((p) => p.coef)
+        .map((p) => p.pair)
+        .sort(),
+    ).toEqual([...COEF_PAIRS].sort());
+  });
+  it("열쇠를 못 짓는 것은 x 의 범위가 문자에 달린 다섯 유형뿐이다", () => {
+    const missed = keyedItems(l).missed.map((m) => m.replace(/ #\d+$/, ""));
+    expect([...new Set(missed)].sort()).toEqual([
+      "abs-letter-param-count-reason",
+      "gauss-length-letter-reason",
+      "gauss-root-letter-range",
+      "gauss-symmetric-length",
+      "gauss-window-letter",
+    ]);
+    expect(missed).toHaveLength(25);
+  });
+  it("열쇠는 옮기고 뒤집은 쌍과 x^2 을 옮긴 띠를 같은 문제로 본다", () => {
+    // 검토에서 걸러 낸 실제 쌍 — 넓이 문항의 띠와 |x^2-26|<10, 그래프 문항 둘
+    expect(
+      sameShape(
+        problemShape("|x^2-26|<10")!,
+        problemShape("|x^2-2x-25|\\le 10")!,
+      ),
+    ).toBe(true);
+    expect(
+      sameShape(
+        problemShape("|(-x^2+3x+10)|<(-x^2+3x+10)-4x+4")!,
+        problemShape("|(-x^2+x+12)|-(-x^2+x+12)\\le 4x-4")!,
+      ),
+    ).toBe(true);
+    expect(
+      sameShape(
+        problemShape("|x^2-26|<10")!,
+        problemShape("|x^2-x-24|\\le 18")!,
+      ),
+    ).toBe(false);
+  });
+  // 유형마다 그 유형의 핵심 오류 방식. 번호는 저작 차례(1부터)이다.
+  const PLANS: Record<string, WrongPlan> = {
+    "abs-letter-solution": { ask: "region", ways: ["drop", "keepPos"] },
+    // 셋째(검토 6번)는 통과로 굳은 문항이다 — 절댓값을 그냥 벗겨도 보기 하나와 같아지지만 그대로 둔다.
+    "abs-quad-outer-solution": { ask: "region", ways: ["drop"], except: [3] },
+    "abs-square-band-count": { ask: "count", ways: ["drop"] },
+    "abs-self-sign-count": { ask: "count", ways: ["drop"] },
+    "abs-inner-split-reason": {
+      ask: "region",
+      ways: ["merge", "keepPos", "drop"],
+    },
+    "abs-quad-band-reason": { ask: "region", ways: ["drop", "merge"] },
+    "x-abs-shift-solution": { ask: "region", ways: ["merge", "keepPos"] },
+    "gauss-quadratic-solution": { ask: "region", ways: ["gaussAsX"] },
+    "abs-shift-substitution-count": { ask: "count", ways: ["keepPos", "drop"] },
+    "abs-quad-vs-linear-reason": { ask: "region", ways: ["drop", "merge"] },
+    "abs-common-factor-reason": {
+      ask: "region",
+      ways: ["drop"],
+      custom: [
+        {
+          name: "x=0 을 따로 보지 않음",
+          truth: (s) =>
+            truthOf(`|x${s[0].length === 1 ? `${s[0]}1` : s[0]}|${s[1]}`),
+        },
+      ],
+    },
+    "graph-abs-vs-shift": { ask: "region", ways: ["minusAll", "drop"] },
+    "gauss-abs-letter": {
+      ask: (form) => ({
+        ends: [
+          (e: readonly number[]) => e[0] * e[1],
+          (e: readonly number[]) => e[1] * e[3],
+          (e: readonly number[]) => e[0] * e[2],
+          (e: readonly number[]) => e[1] + e[3],
+          (e: readonly number[]) => e[2] * e[3],
+        ][form],
+      }),
+      ways: ["gaussAsX"],
+    },
+    "root-of-square-split-reason": {
+      ask: "region",
+      ways: ["merge", "drop", "loosePos", "looseNeg", "keepPos"],
+    },
+    "square-plus-abs-square-reason": {
+      ask: "region",
+      ways: [
+        "merge",
+        "drop",
+        "minusAll",
+        "loosePos",
+        "looseNeg",
+        "keepPos",
+        "keepNeg",
+      ],
+    },
+    "abs-vs-abs-product": { ask: "count", ways: ["drop"] },
+    "area-tolerance-sum": { ask: "sum", ways: ["dropOuter"] },
+    "abs-ge-linear-reason": { ask: "region", ways: ["drop"] },
+    "abs-sum-equality": { ask: "count", ways: ["drop"] },
+    "nested-abs-band": { ask: "count", ways: ["dropOuter", "keepPos"] },
+    "graph-abs-plus-f-sum": {
+      ask: "sum",
+      ways: ["keepPos", "merge", "minusAll", "drop"],
+    },
+  };
+  it("유형마다 핵심 오류 방식으로 다시 풀면 묻는 것이 정답과 다르다", () => {
+    expect(wrongWayFaults(l, PLANS)).toEqual([]);
+  });
+  it("통과로 굳힌 문항을 빼지 않으면 그 문항을 짚는다", () => {
+    const strict = { ...PLANS["abs-quad-outer-solution"], except: [] };
+    expect(
+      wrongWayFaults(l, { "abs-quad-outer-solution": strict }).join("\n"),
+    ).toContain("abs-quad-outer-solution #3 drop");
+  });
+  it("계수 · 문자 유형도 핵심 오류 방식으로는 정답이 나오지 않는다", () => {
+    // x^2+a|x-c|+b<0 의 해 α<x<β 에서 a+b: 절댓값을 그냥 벗기면 x^2+ax+(b-ac)=(x-α)(x-β) 이다.
+    // 끝값이 c 에서 1 떨어져 있으면 그 끝값 하나만 넣어도 a+b 가 나온다.
+    for (const it of itemsOf("abs-split-coefficients")) {
+      const c = -nums(/\|x([+-]\d+)\|/.exec(it.prompt)![1])[0];
+      const [al, be] = nums(/\$(-?\d+)<x<(-?\d+)\$/.exec(it.prompt)![0]);
+      const [ans] = nums(it.answer);
+      const a = -(al + be);
+      expect(a + al * be + a * c, it.prompt).not.toBe(ans);
+      expect([Math.abs(al - c), Math.abs(be - c)], it.prompt).not.toContain(1);
+    }
+    // 문자를 정수로만 보거나 [x]를 x로 읽으면 a 는 값 하나이거나 없다 — 답은 길이가 있는 범위여야 한다.
+    for (const key of ["gauss-root-letter-range", "gauss-window-letter"])
+      for (const it of itemsOf(key)) {
+        const [lo, hi] = nums(it.answer);
+        expect(it.answer, it.prompt).toMatch(/a/);
+        expect(hi - lo, it.prompt).toBeGreaterThan(0);
+      }
+    // 정수 t 의 개수를 그대로 x 의 개수로 보면 a 의 범위가 달라진다.
+    for (const it of itemsOf("abs-letter-param-count-reason")) {
+      const p = Number(/\|x\|-(\d+)\)/.exec(it.prompt)![1]);
+      const N = Number(/개수가 \$(\d+)\$/.exec(it.prompt)![1]);
+      const fits = (count: (a: number) => number) =>
+        Array.from({ length: 161 }, (_, i) => (i - 80) / 4)
+          .filter((a) => count(a) === N)
+          .join(",");
+      const inX = (a: number) =>
+        Array.from({ length: 81 }, (_, i) => i - 40).filter(
+          (x) => (Math.abs(x) - p) * (Math.abs(x) - a) < 0,
+        ).length;
+      const inT = (a: number) =>
+        Array.from({ length: 41 }, (_, t) => t).filter(
+          (t) => (t - p) * (t - a) < 0,
+        ).length;
+      expect(fits(inX), it.prompt).not.toBe("");
+      expect(fits(inT), it.prompt).not.toBe(fits(inX));
+    }
+    // 절댓값을 그냥 벗기거나 a>0 인 경우만 보면 계수의 쌍이 하나만 나온다 — 답은 두 쌍이다.
+    for (const it of itemsOf("abs-vs-linear-coefficients-reason"))
+      expect(it.answer.split("또는"), it.prompt).toHaveLength(2);
   });
 });
 
