@@ -17,8 +17,21 @@ import type {
   THINKING_LABELS,
 } from "@/lib/exam-analysis/english/question-evidence";
 
-export const PASSAGE_GRADES = ["고1", "고2", "고3"] as const;
+export const MIDDLE_GRADES = ["중1", "중2", "중3"] as const;
+export const HIGH_GRADES = ["고1", "고2", "고3"] as const;
+export const PASSAGE_GRADES = [...MIDDLE_GRADES, ...HIGH_GRADES] as const;
 export type PassageGrade = (typeof PASSAGE_GRADES)[number];
+export type MiddleGrade = (typeof MIDDLE_GRADES)[number];
+export type HighGrade = (typeof HIGH_GRADES)[number];
+export const isMiddle = (grade: PassageGrade): grade is MiddleGrade =>
+  (MIDDLE_GRADES as readonly string[]).includes(grade);
+/** 같은 학교급에서 그 학년까지 — 그 학년이 앞. 고1 의 배정에 중학교 단원이 섞이지 않게 학교급을 넘지 않는다. */
+const downFrom = (grade: PassageGrade): PassageGrade[] => {
+  const school: readonly PassageGrade[] = isMiddle(grade)
+    ? MIDDLE_GRADES
+    : HIGH_GRADES;
+  return school.slice(0, school.indexOf(grade) + 1).reverse();
+};
 export const PASSAGE_LEVELS = ["low", "mid", "high"] as const;
 export type PassageLevel = (typeof PASSAGE_LEVELS)[number];
 export const LEVEL_KO: Record<PassageLevel, string> = {
@@ -58,6 +71,16 @@ interface TypeSpec {
 const MAIN = ["독해", ["주제·요지"]] as const;
 const DETAIL = ["독해", ["세부 정보 파악"]] as const;
 const IMPLIED = ["독해", ["함축적 의미"]] as const;
+const FEELING = [
+  "독해",
+  ["필자 의도·심정", "함축적 의미", "세부 정보 파악"],
+] as const;
+/** 단원표에 «글의 구조»가 없는 중학교에서는 «논리적 관계»(중2)나 «주제·요지»(중1) */
+const FLOW = ["글의 구조", "논리적 관계", "주제·요지"] as const;
+const WORDS = [
+  "어휘",
+  ["문맥상 적절한 어휘", "교육과정 기본 어휘 (공통영어)", "교육과정 기본 어휘"],
+] as const;
 const BEST = "가장 적절한 것은?";
 
 export const PASSAGE_TYPES = {
@@ -79,7 +102,7 @@ export const PASSAGE_TYPES = {
     ability: "inference",
     subtype: "purpose_mood",
     thinking: "infer",
-    topic: IMPLIED,
+    topic: FEELING,
     stem: `다음 글에 드러난 {X}의 심경 변화로 ${BEST}`,
     note: "한 사람이 겪은 짧은 이야기. 첫 두 문장 안에 인물이 놓인 처지와 처음 마음이 드러나고, 앞과 뒤의 마음이 뚜렷이 바뀐다. 긴 배경 문장 사이에 한 동작이나 혼잣말만 담은 짧은 문장을 섞는다. 앞에 나온 물건을 끝에서 되살리는 재치는 부리지 않는다. 마음을 나타내는 낱말을 글에 직접 쓰지 않고 몸짓 · 행동 · 장면으로 드러낸다. 보기는 «worried → relieved» 꼴 다섯. 바뀌는 계기는 대사나 눈앞의 일로 뚜렷하다. 오답 가운데 둘이나 셋은 앞이나 뒤 한쪽 마음이 이 글에서 그럴듯하다 — 정답의 낱말을 다시 쓰지 말고 가까운 다른 마음으로. 나머지는 다른 상황에 어울리는 짝이다. 정답이 나쁜 마음에서 좋은 마음으로 가면 오답 둘 이상도 같은 방향으로 간다. 짝 전체로는 모두 분명히 틀려야 한다. 정답의 앞말과 뒷말이 둘 다 다른 보기에 또 나오면 겹치는 짝만 찾아도 답이 보인다. {X} 는 인물 이름이나 «I»",
   },
@@ -143,6 +166,18 @@ export const PASSAGE_TYPES = {
     inUnit: "윗글에 관한 내용으로 적절하지 않은 것은?",
     note: "보기는 한국어 문장 다섯이고 글에 나온 차례다. 넷은 글과 일치하고 하나만 어긋난다(어긋난 곳은 하나). 사람 이름은 글의 영어 그대로 적는다(«Olive는»). 안내문이면 {X} 는 «Riverside Bike Repair Day 안내문» 꼴",
   },
+  unanswerable: {
+    ko: "답할 수 없는 질문",
+    shape: "en",
+    area: "reading",
+    ability: "detail",
+    subtype: "detail",
+    thinking: "understand",
+    topic: DETAIL,
+    stem: "다음 글을 읽고 답할 수 없는 질문은?",
+    inUnit: "윗글을 읽고 답할 수 없는 질문은?",
+    note: "보기는 영어 물음 다섯(5 ~ 10낱말)이고 글에 나온 차례다. correct 는 글에 답이 없는 물음 하나, distractors 넷은 답이 글에 또렷이 있는 물음이고 kind 는 fits — why 에는 글의 어느 말이 답인지 적는다. 답이 없는 물음도 글에 나온 사람 · 물건 · 일을 두고 묻고, 읽지 않으면 답이 있는 것처럼 보인다. 짐작하면 답할 수 있는 물음은 정답으로 쓰지 않는다. 의문사를 섞는다(Who · What · Where · Why · How). evidence 는 답이 있는 물음의 근거 문장 가운데 가장 헷갈리는 것",
+  },
   chart: {
     ko: "도표",
     shape: "mark",
@@ -173,10 +208,22 @@ export const PASSAGE_TYPES = {
     ability: "form",
     subtype: "contextual_word",
     thinking: "infer",
-    topic: ["어휘", ["문맥상 적절한 어휘", "교육과정 기본 어휘 (공통영어)"]],
+    topic: WORDS,
     stem: "다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?",
     inUnit: "윗글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?",
     note: "표시 1 ~ 5 는 낱말 하나. 하나만 글의 흐름과 반대되는 낱말(앞 칸 틀린 낱말, 뒤 칸 바른 낱말), 넷은 두 칸이 같다. 다섯 모두 앞뒤를 읽어야 맞는지 알 수 있는 낱말이다",
+  },
+  definition: {
+    ko: "영영풀이",
+    shape: "en",
+    area: "vocabulary",
+    ability: "form",
+    subtype: "english_definition",
+    thinking: "understand",
+    topic: WORDS,
+    stem: `다음 글의 밑줄 친 {X}의 영영풀이로 ${BEST}`,
+    inUnit: `윗글의 밑줄 친 {X}의 영영풀이로 ${BEST}`,
+    note: "글의 낱말 하나에 표시 u(두 칸이 글자까지 같다 — `[[1.u|낱말|낱말]]`). 익힐 낱말 가운데 뜻이 또렷한 명사 · 동사 · 형용사로 고른다. 보기는 영영사전 꼴의 쉬운 영어 풀이 다섯(5 ~ 12낱말, 소문자로 시작)이고 모두 같은 품사의 풀이다. 풀이에 그 낱말이나 같은 뿌리의 말을 쓰지 않는다. 오답 넷은 다른 낱말의 온전한 풀이이고, 하나나 둘은 그 낱말의 다른 뜻이거나 뜻이 가까운 낱말이다(글에서는 맞지 않는다). {X} 는 밑줄 친 낱말을 글자 그대로",
   },
   blank: {
     ko: "빈칸 추론",
@@ -185,7 +232,10 @@ export const PASSAGE_TYPES = {
     ability: "inference",
     subtype: "blank",
     thinking: "infer",
-    topic: ["독해", ["빈칸 추론", "빈칸 추론 (단어·구)"]],
+    topic: [
+      "독해",
+      ["빈칸 추론", "빈칸 추론 (단어·구)", "논리적 관계", "세부 정보 파악"],
+    ],
     stem: `다음 빈칸에 들어갈 말로 ${BEST}`,
     inUnit: `윗글의{L} 빈칸에 들어갈 말로 ${BEST}`,
     note: "글의 핵심을 담은 자리에 표시 b(앞 칸은 비우고 뒤 칸에 정답 구절). 정답은 글의 다른 두 곳을 묶어야 나온다. 같은 말이 글의 다른 자리에 그대로 있으면 안 된다. 정답 보기는 뒤 칸의 구절 그대로라 correct 는 null. 오답 넷도 그 자리에 문법으로는 다 들어간다",
@@ -197,7 +247,7 @@ export const PASSAGE_TYPES = {
     ability: "inference",
     subtype: "irrelevant",
     thinking: "infer",
-    topic: ["독해", ["글의 구조"]],
+    topic: ["독해", FLOW],
     stem: "다음 글에서 전체 흐름과 관계 없는 문장은?",
     note: "첫 한두 문장이 화제를 세우고, 이어지는 다섯 문장이 저마다 표시 1 ~ 5(문장째)다. 하나는 글의 낱말을 쓰지만 논지에서 벗어난 문장(앞 칸에 그 문장, 뒤 칸은 비움). 그 문장을 빼면 앞뒤가 매끄럽게 이어진다. 나머지 넷은 두 칸이 같다",
   },
@@ -208,7 +258,7 @@ export const PASSAGE_TYPES = {
     ability: "inference",
     subtype: "sequence",
     thinking: "infer",
-    topic: ["독해", ["글의 순서", "글의 구조"]],
+    topic: ["독해", ["글의 순서", ...FLOW]],
     stem: `주어진 글 다음에 이어질 글의 순서로 ${BEST}`,
     inUnit: `주어진 글 (A)에 이어질 내용을 순서에 맞게 배열한 것으로 ${BEST}`,
     note: "글을 바른 차례로 쓰고, 나눌 자리 세 곳에 [[q.cut]] 을 넣는다(네 토막 — 첫 토막이 주어진 글). (A)(B)(C) 이름은 기계가 붙인다. 토막마다 앞을 받는 말(대명사 · 이음말 · 다시 부르는 이름)이 있어 차례가 하나로만 정해진다",
@@ -220,7 +270,7 @@ export const PASSAGE_TYPES = {
     ability: "inference",
     subtype: "insertion",
     thinking: "infer",
-    topic: ["독해", ["문장 삽입", "글의 구조"]],
+    topic: ["독해", ["문장 삽입", ...FLOW]],
     stem: "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?",
     inUnit: "윗글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?",
     note: "문장과 문장 사이 다섯 곳에 표시 1 ~ 5. 정답 자리의 표시만 뒤 칸에 빼낸 문장을 적고(앞 칸은 비움), 나머지 넷은 두 칸을 모두 비운다. 빼낸 자리에는 틈(가리킬 것이 없는 대명사 · 뒤집힌 흐름)이 남는다",
@@ -344,9 +394,8 @@ export function topicOf(
   if (topic === null) return null;
   const [area, wanted] =
     topic === "grammar" ? (["문법", [grammarTopic]] as const) : topic;
-  const upTo = PASSAGE_GRADES.slice(0, PASSAGE_GRADES.indexOf(grade) + 1);
   for (const name of wanted)
-    for (const at of [...upTo].reverse())
+    for (const at of downFrom(grade))
       if (ENGLISH_TOPICS[at][area]?.includes(name))
         return `${at} 영어 > ${area} > ${name}`;
   throw new Error(`단원표에 없습니다: ${grade} ${area} ${wanted.join(" · ")}`);
@@ -354,6 +403,4 @@ export function topicOf(
 
 /** 익힐 문법 — 그 학년까지의 문법 단원. 그 학년 것을 앞에 둔다. */
 export const grammarTopics = (grade: PassageGrade): string[] =>
-  PASSAGE_GRADES.slice(0, PASSAGE_GRADES.indexOf(grade) + 1)
-    .reverse()
-    .flatMap((at) => ENGLISH_TOPICS[at]["문법"]);
+  downFrom(grade).flatMap((at) => ENGLISH_TOPICS[at]["문법"]);

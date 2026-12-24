@@ -18,9 +18,12 @@
  *   오답도 정답만큼 구체적인 관계를 담는다.
  * p9 (2026-12-24) — 원장님이 물으신 것을 재 보고: 해설만 따로 보는 이를 둔다(검수를 지난 158문항 가운데 여덟의 해설에 글과 다른 말이
  *   있었다) · 도표의 종류를 배정한다(여섯이 모두 묶음 막대였다) · 쉬운 낱말 · 숙어는 익힐 말로 주지 않는다.
+ * p10 (2026-12-25) — 중학교를 더한다(지시문의 «고등학생용» · 문장 길이 · 익힐 낱말 수를 학년에 맞춘다, 유형 둘: 답할 수 없는 질문 ·
+ *   영영풀이). 고등학교의 지시문은 글자까지 그대로다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
+import { HARD_GRAMMAR, type HardGrammar } from "./beyondGrammar";
 import {
   CONDITION_KINDS,
   DISTRACTOR_KINDS,
@@ -30,6 +33,7 @@ import {
   showUnit,
   type UnitDraft,
 } from "./item";
+import { HARD_GRAMMAR_MAX } from "./middle";
 import {
   grammarExamples,
   PASSAGE_FIELDS,
@@ -38,6 +42,7 @@ import {
   type UnitSlot,
 } from "./plan";
 import {
+  isMiddle,
   LEVEL_KO,
   LEVEL_STEPS,
   typeSpec,
@@ -46,9 +51,12 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p9";
+export const PASSAGE_PROMPT_VERSION = "p10";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
+  중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
+  중2: "중학교 2학년 — 한 문장 평균 8 ~ 11낱말. to부정사 · 동명사 · if · although · 비교급으로 문장을 잇는다. 구체적인 일에서 시작해 쉬운 생각 하나로 간다. 추상 명사를 주어로 세우지 않는다",
+  중3: "중학교 3학년 — 한 문장 평균 10 ~ 14낱말. 관계대명사 · 현재완료 · 수동태 · 간접의문문을 자연스럽게 섞는다. 생각 하나를 까닭과 예로 끌고 가되 정보를 빽빽이 담지 않는다",
   고1: "고등학교 1학년(공통영어) — 설명문은 한 문장 평균 16 ~ 21낱말. 짧은 문장과 스물다섯 낱말이 넘는 문장을 섞고, 관계사 · 분사구문 · 접속사로 생각을 이어 한 문장에 담는다. 쉬운 말로 토막토막 끊지 않는다. 이야기 · 편지 · 대화는 이보다 짧아도 된다",
   고2: "고등학교 2학년 — 설명문은 한 문장 평균 18 ~ 23낱말. 긴 주어와 끼어든 절이 나온다",
   고3: "고등학교 3학년(수능) — 설명문은 한 문장 평균 20 ~ 25낱말. 정보가 촘촘하고 앞뒤 관계를 스스로 이어야 한다",
@@ -92,7 +100,7 @@ const asks = (slot: UnitSlot) =>
 const NO_FAKE =
   "실존 인물 · 실제 연구 · 대학 · 기관 · 상표의 이름을 쓰지 않고, 있지도 않은 실험과 수치를 지어내지 않습니다(«Researchers found that 73% …» 금지). 널리 알려져 틀릴 일이 없는 사실과 누구나 겪는 일, 이름만 붙인 가상의 사람으로 씁니다.";
 
-export const SCENARIO_SYSTEM = [
+const SCENARIO_SYSTEM = [
   "당신은 한국 고등학생용 영어 독해 문항 은행을 짜는 사람입니다. 글을 쓰기 전에 칸마다 서로 다른 글감을 정합니다.",
   "",
   "- situation: 무엇에 관한 글인지 한 줄(한국어 25 ~ 60자). 물건 · 일 · 현상까지 또렷하게. 사람 이름은 적지 않습니다(글의 이름은 따로 정합니다).",
@@ -105,6 +113,28 @@ export const SCENARIO_SYSTEM = [
   `- ${NO_FAKE}`,
   '- JSON 배열 하나만 냅니다: [{"id":"…","situation":"…","point":"…","arc":"…"}]',
 ].join("\n");
+/** 고등학생용 글을 중학생용으로 — 바꿀 말이 없으면(윗글을 고쳤으면) 바로 알린다 */
+const forMiddle = (
+  text: string,
+  pairs: readonly (readonly [string, string])[],
+) =>
+  pairs.reduce((now, [from, to]) => {
+    if (!now.includes(from)) throw new Error(`지시문에 없는 말: ${from}`);
+    return now.replace(from, () => to);
+  }, text);
+const MIDDLE_SCENARIO_SYSTEM = forMiddle(SCENARIO_SYSTEM, [
+  ["한국 고등학생용", "한국 중학생용"],
+  [
+    "누구나 아는 교훈 말고, 읽고 나서 «그렇게 볼 수도 있구나» 할 생각.",
+    "중학생이 읽고 «아, 그렇구나» 할 새로운 사실이나 쉬운 생각. 누구나 아는 교훈(«정직해야 한다»)은 피합니다.",
+  ],
+  [
+    "칸에 적힌 첫머리",
+    "사건이나 사실 두세 가지면 됩니다 — 짧은 글에 담길 만큼만. 칸에 적힌 첫머리",
+  ],
+]);
+export const scenarioSystem = (grade: PassageGrade) =>
+  isMiddle(grade) ? MIDDLE_SCENARIO_SYSTEM : SCENARIO_SYSTEM;
 export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
   [
     `학년: ${GRADE_NOTE[slots[0].grade]}`,
@@ -131,7 +161,7 @@ const kinds = (of: Record<string, string>) =>
   Object.entries(of)
     .map(([key, ko]) => `${key}(${ko})`)
     .join(" · ");
-export const WRITER_SYSTEM = [
+const WRITER_SYSTEM = [
   "당신은 한국 고등학생용 영어 독해 문항을 쓰는 출제자입니다. 정해 준 글감으로 영어 글을 새로 쓰고 거기 딸린 문항을 만듭니다.",
   "",
   "[글]",
@@ -171,6 +201,42 @@ export const WRITER_SYSTEM = [
   '서술형의 open: {"conditions":[{"kind":"words","text":"9낱말로 쓸 것"}],"answers":["…"],"accepted":[["…"]],"criteria":[{"what":"…","share":50}]}',
 ].join("\n");
 
+const MIDDLE_WRITER_SYSTEM = forMiddle(WRITER_SYSTEM, [
+  ["한국 고등학생용", "한국 중학생용"],
+  [
+    "원어민이 잡지에 실을 만한 자연스러운 미국식 영어.",
+    "중학교 교과서나 청소년 책에 실을 만한 쉽고 자연스러운 미국식 영어. 쉬운 낱말로 쓰되 아기 말처럼 토막 내지 않습니다.",
+  ],
+  [
+    "후보에서 어울리는 것 다섯에서 여덟 개, 숙어 하나에서 셋,",
+    "후보에서 어울리는 것 넷에서 일곱 개, 숙어 하나나 둘,",
+  ],
+]);
+export const writerSystem = (grade: PassageGrade) =>
+  isMiddle(grade) ? MIDDLE_WRITER_SYSTEM : WRITER_SYSTEM;
+
+/** 중학교 글에만 붙는 줄 — 쓰지 않을 문법과 낱말의 울타리 */
+function middleLimits({ grade }: UnitSlot): string[] {
+  if (!isMiddle(grade)) return [];
+  const { per100, kinds } = HARD_GRAMMAR_MAX[grade];
+  const barred = (Object.keys(HARD_GRAMMAR) as HardGrammar[]).filter(
+    (kind) => !kinds.includes(kind),
+  );
+  return [
+    ...(barred.length
+      ? [
+          `아직 안 배운 문법(쓰지 않습니다, 기계가 셉니다): ${barred.map((kind) => HARD_GRAMMAR[kind]).join(" · ")}`,
+        ]
+      : []),
+    ...(kinds.length && per100 < 3
+      ? [
+          `어려운 문법(${kinds.map((kind) => HARD_GRAMMAR[kind]).join(" · ")})은 100낱말에 ${Math.floor(per100)}번까지`,
+        ]
+      : []),
+    "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 쓰고 glossary 에 답니다",
+  ];
+}
+
 export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
   const [min, max] = slot.words;
   return [
@@ -187,13 +253,14 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
       : []),
     ...(slot.textType === "expository"
       ? [
-          `읽기 학년(Flesch-Kincaid): ${READING_GRADES[slot.grade][1]} 안팎. 문장을 이어 길이를 늘리고, 두세 음절의 기본 낱말(result · decision · attention 같은 것)을 섞으면 오릅니다. 기계가 재고 ${READING_GRADES[slot.grade][0]} 아래면 돌려보냅니다.`,
+          `읽기 학년(Flesch-Kincaid): ${READING_GRADES[slot.grade][1]} 안팎. ${isMiddle(slot.grade) ? `문장을 접속사로 이으면 오르고 짧게 끊으면 내립니다. 기계가 재고 ${READING_GRADES[slot.grade][0]} 아래나 ${READING_GRADES[slot.grade][2]} 위면 돌려보냅니다.` : `문장을 이어 길이를 늘리고, 두세 음절의 기본 낱말(result · decision · attention 같은 것)을 섞으면 오릅니다. 기계가 재고 ${READING_GRADES[slot.grade][0]} 아래면 돌려보냅니다.`}`,
         ]
       : []),
+    ...middleLimits(slot),
     `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2)})`,
     `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
-    `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic).join(" / ")}`,
+    `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic, slot.grade).join(" / ")}`,
     slot.named === false
       ? "사람 이름을 쓰지 않습니다. 사례가 필요하면 물건 · 현상 · «a shopper» 처럼 씁니다"
       : `사람이 나오면 이름은 이 가운데서만: ${slot.names.slice(0, 2).join(" · ")}(여) / ${slot.names.slice(2).join(" · ")}(남). 학교 · 동네 · 모임의 이름은 새로 짓고 Maple · Oak · Green · River 처럼 흔한 말은 쓰지 않습니다`,
@@ -289,7 +356,10 @@ export const blindPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
     "",
     ...units.flatMap(({ slot, draft }) =>
       showUnit(slot, draft).questions.flatMap(({ q, stem, box, choices }) =>
-        choices.length && typeSpec(typeOf(slot, q)).shape !== "order"
+        choices.length &&
+        typeSpec(typeOf(slot, q)).shape !== "order" &&
+        // 낱말의 뜻을 알면 글 없이도 풀리는 것이 맞다
+        typeOf(slot, q) !== "definition"
           ? [
               `■ ${slot.id} 문항 ${q}. ${stem}`,
               ...box,

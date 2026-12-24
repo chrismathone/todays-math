@@ -187,6 +187,7 @@ export const marksOf = (draft: Pick<UnitDraft, "texts">, q: number): Mark[] =>
 /** 표시가 드러나는 꼴 */
 const ONE_MARK: Partial<Record<PassageType, readonly string[]>> = {
   implication: ["u"],
+  definition: ["u"],
   blank: ["b"],
   dialogue_blank: ["b"],
   write_condition: ["k"],

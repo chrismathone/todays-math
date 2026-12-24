@@ -47,12 +47,12 @@ import {
   REVIEW_KINDS,
   REVIEW_SCHEMA,
   reviewPrompt,
-  SCENARIO_SYSTEM,
   scenarioPrompt,
+  scenarioSystem,
   SOLVER_SCHEMA,
   solverPrompt,
-  WRITER_SYSTEM,
   writerPrompt,
+  writerSystem,
   type Scenario,
 } from "../../src/lib/english/passage-engine/prompt";
 import {
@@ -225,7 +225,10 @@ export class BatchRun {
     const made = await patiently("글감", async () => {
       const list = scenarioSchema.parse(
         jsonFrom(
-          await this.pool.claude(SCENARIO_SYSTEM, scenarioPrompt(open, used)),
+          await this.pool.claude(
+            scenarioSystem(open[0].grade),
+            scenarioPrompt(open, used),
+          ),
         ),
       );
       const lack = open.filter(({ id }) => !list.some((s) => s.id === id));
@@ -264,7 +267,7 @@ export class BatchRun {
           )
         : writerPrompt(slot, scenario);
     const answer = await patiently(slot.id, async () =>
-      jsonFrom(await this.pool.claude(WRITER_SYSTEM, prompt)),
+      jsonFrom(await this.pool.claude(writerSystem(slot.grade), prompt)),
     );
     const patch = draft ? unitPatchSchema.safeParse(answer) : null;
     const parsed = !draft
@@ -523,7 +526,7 @@ async function main() {
   const grade = PASSAGE_GRADES.find((g) => g === argValue("--grade"));
   const batch = Number(argValue("--batch"));
   if (!grade || !batch)
-    throw new Error("--grade 고1|고2|고3 과 --batch 번호를 주세요.");
+    throw new Error("--grade 중1 ~ 고3 과 --batch 번호를 주세요.");
   const pool = new CliPool(Number(argValue("--jobs") ?? 4));
   const run = new BatchRun(grade, batch, pool);
   try {

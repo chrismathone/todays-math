@@ -23,17 +23,27 @@ import {
   tidy,
   type UnitDraft,
 } from "./item";
+import { HARD_GRAMMAR, hardGrammarIn } from "./beyondGrammar";
+import { BEYOND_GRADE_MAX, HARD_GRAMMAR_MAX, knownWords } from "./middle";
 import { READING_GRADES, type UnitSlot } from "./plan";
-import { isOpen, LEVEL_KO, LEVEL_STEPS, typeSpec } from "./types";
+import { isMiddle, isOpen, LEVEL_KO, LEVEL_STEPS, typeSpec } from "./types";
 
 /** 교육과정이 권한 «기본 어휘 90% 이상» */
 export const BEYOND_BASIC_MAX = 0.1;
 /** 길이는 배정한 폭에서 이만큼까지 벗어나도 된다 */
 const LENGTH_SLACK = 0.05;
-const MIN_TARGET_WORDS = 4;
-/** 이보다 짧은 글은 읽기 학년이 크게 흔들려 재지 않는다 */
-const SHAPE_WORDS = 100;
+/** 익힐 낱말의 바닥 [고등학교, 중학교] — 중학교 글은 짧다 */
+const MIN_TARGET_WORDS = [4, 3] as const;
+/** 이보다 짧은 글은 읽기 학년이 크게 흔들려 재지 않는다 [고등학교, 중학교] */
+const SHAPE_WORDS = [100, 50] as const;
 const HANGUL = /[가-힣]/;
+/** 정답이 글의 낱말을 빌리는지가 뜻을 갖지 않는 유형 */
+const NOT_REWORDED: readonly string[] = [
+  "mood",
+  "dialogue_blank",
+  "definition",
+  "unanswerable",
+];
 /** 해설에 쓰지 않는 말 — 번호와 글 속 이름은 지면에서 바뀐다. 만드는 사정도 적지 않는다. */
 const SYMBOLS = /[①-⑤㉠-㉤]|\([a-e]\)|(?:^|[^\d])[1-5]번/;
 const BACKSTAGE =
@@ -239,23 +249,51 @@ export function checkUnit(
     if (HANGUL.test(text)) issues.push("원문 칸에 한글이 있습니다.");
   });
   const grade = readingGrade(texts);
+  const middle = isMiddle(slot.grade) ? slot.grade : null;
+  const school = middle ? 1 : 0;
+  const essay = slot.textType === "expository";
   const [easy, aim, hard] = READING_GRADES[slot.grade];
   const { words: total, averageSentenceWords } = textShape(texts);
   if (
-    slot.textType === "expository" &&
-    total >= SHAPE_WORDS &&
+    (essay || (middle && /^(?:letter|narrative)$/.test(slot.textType))) &&
+    total >= SHAPE_WORDS[school] &&
     grade !== null &&
-    (grade < easy || grade > hard)
+    ((essay && grade < easy) || grade > hard)
   )
     issues.push(
       grade < easy
-        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade} — ${aim} 안팎을 겨냥하고 ${easy} 아래는 안 됩니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 관계사 · 분사구문 · 접속사로 이으세요. 목록 밖의 어려운 낱말을 넣지는 않습니다.`
+        ? `글이 ${slot.grade} 시험 글보다 쉽습니다(읽기 학년 ${grade} — ${aim} 안팎을 겨냥하고 ${easy} 아래는 안 됩니다. 지금 한 문장 평균 ${averageSentenceWords}낱말). 토막 난 짧은 문장을 ${middle ? "and · because · when 같은 접속사" : "관계사 · 분사구문 · 접속사"}로 이으세요. 목록 밖의 어려운 낱말을 넣지는 않습니다.`
         : `글이 ${slot.grade} 에게 너무 어렵습니다(읽기 학년 ${grade}, ${hard} 까지). 긴 문장을 나누세요.`,
     );
-  const vocabulary = vocabularyOf(texts);
-  if ((vocabulary.beyondBasicShare ?? 0) > BEYOND_BASIC_MAX)
+  if (middle) {
+    const { per100, kinds } = HARD_GRAMMAR_MAX[middle];
+    const hits = hardGrammarIn(texts);
+    const barred = hits.filter(({ kind }) => !kinds.includes(kind));
+    const room = Math.floor((total * per100) / 100);
+    const told = (list: typeof hits) =>
+      list
+        .map(({ kind, text }) => `«${text}»(${HARD_GRAMMAR[kind]})`)
+        .join(" · ");
+    if (barred.length)
+      issues.push(
+        `${middle} 에서 아직 안 배운 문법이 있습니다: ${told(barred)}. 배운 문법으로 풀어 쓰세요.`,
+      );
+    else if (hits.length > room)
+      issues.push(
+        `${middle} 글에 어려운 문법이 ${hits.length}번 나옵니다(이 길이면 ${room}번까지): ${told(hits)}. 몇은 쉬운 문장 둘로 나누세요.`,
+      );
+  }
+  const vocabulary = vocabularyOf(
+    texts,
+    middle ? knownWords(middle) : undefined,
+  );
+  const hardMax = middle ? BEYOND_GRADE_MAX[middle] : BEYOND_BASIC_MAX;
+  if (
+    (vocabulary.beyondBasicShare ?? 0) > hardMax &&
+    !(middle && vocabulary.hardWords.length <= 3)
+  )
     issues.push(
-      `기본 어휘 밖의 낱말이 ${Math.round((vocabulary.beyondBasicShare ?? 0) * 100)}%입니다(10%까지): ${vocabulary.hardWords.join(", ")}. 쉬운 말로 바꾸세요.`,
+      `${middle ? `${middle} 까지의 낱말 밖` : "기본 어휘 밖의 낱말"}이 ${Math.round((vocabulary.beyondBasicShare ?? 0) * 100)}%입니다(${Math.round(hardMax * 100)}%까지): ${vocabulary.hardWords.join(", ")}. 쉬운 말로 바꾸세요.`,
     );
   const explained = new Set(
     [...draft.glossary, ...draft.notes].flatMap(({ word }) =>
@@ -270,9 +308,10 @@ export function checkUnit(
       `어려운 낱말의 뜻이 glossary 에 없습니다: ${silent.join(", ")}`,
     );
   const targets = targetsIn(slot, texts);
-  if (targets.words.length < MIN_TARGET_WORDS)
+  const least = MIN_TARGET_WORDS[school];
+  if (targets.words.length < least)
     issues.push(
-      `익힐 낱말이 ${targets.words.length}개뿐입니다(${targets.words.join(", ") || "없음"}). 후보에서 글에 어울리는 것을 ${MIN_TARGET_WORDS}개 이상 쓰세요.`,
+      `익힐 낱말이 ${targets.words.length}개뿐입니다(${targets.words.join(", ") || "없음"}). 후보에서 글에 어울리는 것을 ${least}개 이상 쓰세요.`,
     );
   if (!targets.phrases.length)
     issues.push("익힐 숙어가 하나도 없습니다. 후보에서 하나 이상 쓰세요.");
@@ -344,11 +383,12 @@ export function checkUnit(
     const single = slot.grouping === "single";
     if ((single ? stem : (inUnit ?? stem)).includes("{X}") && !written.fill)
       say("fill 이 비었습니다.");
-    if (type === "implication" && marks[0] && !marks[0].shown)
+    const underlined = wanted.includes("u");
+    if (underlined && marks[0] && !marks[0].shown)
       say(
         "표시 u 의 앞 칸이 비어 지면에 밑줄만 남습니다. 두 칸에 같은 구절을 적으세요.",
       );
-    else if (type === "implication" && written.fill !== marks[0]?.shown)
+    else if (underlined && written.fill !== marks[0]?.shown)
       say("fill 은 밑줄 친 구절과 글자까지 같아야 합니다.");
 
     if (shape === "mark") {
@@ -419,7 +459,7 @@ export function checkUnit(
           say(
             "정답 보기의 길이가 다른 보기와 너무 다릅니다. 비슷하게 맞추세요.",
           );
-        if (shape === "en" && type !== "mood" && type !== "dialogue_blank") {
+        if (shape === "en" && !NOT_REWORDED.includes(type)) {
           const own = wordOverlap(choices[question.answer - 1], texts) ?? 0;
           const most = Math.max(
             ...choices

@@ -3,7 +3,7 @@
  *
  * 분야 · 글의 종류 · 정답 자리 · 익힐 낱말과 숙어를 **짓기 전에** 정한다. 모델에게 맡기면 쏠린다(듣기 은행에서 겪음).
  * 비율과 길이의 근거는 `docs/planning/english-external-passage-trends-20261224.md` §4 · §5, 낱말 · 숙어 · 문법은
- * `docs/planning/english-essential-language-20261224.md`.
+ * `docs/planning/english-essential-language-20261224.md`. 중학교의 값은 `middle.ts` 에 있다.
  */
 import type { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { CURRICULUM_COMMON, CURRICULUM_OTHER } from "../text/basicWords";
@@ -12,10 +12,23 @@ import easyWords from "./data/easyWords.json";
 import examWords from "./data/examWords.json";
 import idioms from "./data/idioms.json";
 import { PASSAGE_FIELDS, type PassageField } from "./fields";
+import {
+  MIDDLE_GRAMMAR,
+  MIDDLE_LENGTHS,
+  MIDDLE_READING,
+  middleBatch,
+  middleGrammar,
+  middleManners,
+  middlePhraseList,
+  middleWordList,
+} from "./middle";
+import { NOT_IN_CLASS } from "./notInClass";
 import { seeded, shuffled } from "./random";
 import {
   grammarTopics,
+  isMiddle,
   isOpen,
+  type HighGrade,
   type PassageGrade,
   type PassageLevel,
   type PassageType,
@@ -27,7 +40,10 @@ export type { PassageField };
 type Theme = keyof typeof ENGLISH_ITEM_THEMES;
 
 const FIELD_KEYS = Object.keys(PASSAGE_FIELDS) as PassageField[];
-const GRADE_COLUMN: Record<PassageGrade, 0 | 1 | 2> = {
+const GRADE_COLUMN: Record<PassageGrade, 0 | 1 | 2 | 3> = {
+  중1: 3,
+  중2: 3,
+  중3: 3,
   고1: 0,
   고2: 1,
   고3: 2,
@@ -73,12 +89,10 @@ export interface UnitSlot {
   questions: QuestionSlot[];
 }
 
-type Length = readonly [number, number];
+export type Length = readonly [number, number];
+export type LengthKey = "essay" | "short" | "title" | "story" | "pool" | "pair";
 /** 학년마다의 길이. 고1 · 고3 은 잰 값에서, 고2 는 그 사이(재지 않았다). */
-const LENGTHS: Record<
-  PassageGrade,
-  Record<"essay" | "short" | "title" | "story" | "pool" | "pair", Length>
-> = {
+const LENGTHS: Record<HighGrade, Record<LengthKey, Length>> = {
   고1: {
     essay: [115, 170],
     short: [95, 150],
@@ -105,11 +119,11 @@ const LENGTHS: Record<
   },
 };
 
-interface Template {
+export interface Template {
   grouping?: PassageGrouping;
   textCount?: 2;
   textType?: PassageTextType;
-  length?: keyof (typeof LENGTHS)["고1"];
+  length?: LengthKey;
   questions: [PassageType, PassageLevel][];
 }
 const single = (
@@ -261,16 +275,12 @@ function fieldRun(grade: PassageGrade, from: number, count: number) {
   return out;
 }
 
-/** 익힐 낱말로 주지 않는 말 — 목록에는 있으나 일부러 심을 까닭이 없는 기능어 · 너무 쉬운 말, 교재에 어울리지 않는 말 */
-const NOT_TO_PLANT = new Set([
+/** 고등학생에게 익힐 낱말로 주지 않는 말 — 너무 쉬운 말과 `notInClass.ts` 의 말 */
+const NOT_TO_PLANT: ReadonlySet<string> = new Set([
   // 초등 수준(CEFR-J A1) — frog · hungry 를 고등학생의 익힐 낱말로 주지 않는다. The CEFR-J Wordlist Version 1.5. Compiled by
   // Yukio Tono, Tokyo University of Foreign Studies. 글에는 얼마든지 쓴다.
   ...easyWords,
-  ...(
-    "among apart aside each else even ever few forth just lay let list main maybe mean nor none odd off once other ought own pair per " +
-    "since shall should such than then thus till toe until upon via which while whole will within without would yet zero " +
-    "ant bar bay beg bet bin bow bug cop fur jaw log oak pan pot pub rat rob tie tin van beer bomb gun hell kill naked nude sex sew suicide"
-  ).split(" "),
+  ...NOT_IN_CLASS,
 ]);
 /** 중학교에서 이미 익힌 숙어. 하나만 쓰면 되니 맡겨 두면 쓰는 이가 이쪽을 고른다(5묶음에서 at home · next to · each other) */
 const EASY_PHRASES = new Set(
@@ -281,8 +291,9 @@ const EASY_PHRASES = new Set(
     "turn on/take care of/make money/write down/by the way/do one's best/fall asleep/go ahead/laugh at/on foot/on time/right away/so far"
   ).split("/"),
 );
-const wordList = (grade: PassageGrade): string[] =>
-  [
+const wordList = (grade: PassageGrade): string[] => {
+  if (isMiddle(grade)) return middleWordList(grade);
+  return [
     ...new Set([
       ...CURRICULUM_COMMON.split(" "),
       ...(grade === "고1"
@@ -293,6 +304,7 @@ const wordList = (grade: PassageGrade): string[] =>
           ]),
     ]),
   ].filter((word) => !NOT_TO_PLANT.has(word));
+};
 export const PHRASES = idioms
   .map(([phrase]) => phrase as string)
   .filter((phrase) => !EASY_PHRASES.has(phrase));
@@ -305,6 +317,7 @@ export const READING_GRADES: Record<
   PassageGrade,
   readonly [number, number, number]
 > = {
+  ...MIDDLE_READING,
   고1: [8, 9.5, 12],
   고2: [9.5, 11, 13.5],
   고3: [10.5, 12.5, 15],
@@ -414,6 +427,9 @@ const PHRASES_PER_UNIT = 6;
 const seedOf = (grade: PassageGrade, salt: number) =>
   2027 + PASSAGE_GRADE_SEED[grade] * 1009 + salt * 104729;
 const PASSAGE_GRADE_SEED: Record<PassageGrade, number> = {
+  중1: 4,
+  중2: 5,
+  중3: 6,
   고1: 1,
   고2: 2,
   고3: 3,
@@ -424,13 +440,19 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
   if (!Number.isInteger(batch) || batch < 1)
     throw new Error("묶음 번호는 1 이상의 정수입니다.");
   const lap = batch - 1;
+  const middle = isMiddle(grade);
+  const sheet = middle ? middleBatch(grade) : BATCH;
+  const lengths = middle ? MIDDLE_LENGTHS[grade] : LENGTHS[grade];
+  const phrases = middle ? middlePhraseList(grade) : PHRASES;
+  const manners = middle
+    ? { ...MANNERS, expository: middleManners(NAMED_OPENING) }
+    : MANNERS;
   const random = seeded(seedOf(grade, 0) + batch * 15485863);
-  const essays = BATCH.filter(({ textType }) => !textType).length;
+  const essays = sheet.filter(({ textType }) => !textType).length;
   const fields = shuffled(fieldRun(grade, lap * essays, essays), random);
-  const choices =
-    BATCH_QUESTIONS -
-    BATCH.flatMap(({ questions }) => questions).filter(([type]) => isOpen(type))
-      .length;
+  const choices = sheet
+    .flatMap(({ questions }) => questions)
+    .filter(([type]) => !isOpen(type)).length;
   const answers = shuffled(
     Array.from({ length: choices }, (_, i) => (i % 5) + 1),
     random,
@@ -438,17 +460,17 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
   const words = wordList(grade);
   const topics = grammarTopics(grade);
   const turn = new Map<PassageTextType, number>();
-  return BATCH.map((template, index) => {
+  return sheet.map((template, index) => {
     const textType = template.textType ?? "expository";
     const nth = turn.get(textType) ?? 0;
     turn.set(textType, nth + 1);
     const field = textType === "expository" ? fields.pop()! : null;
-    const at = lap * BATCH.length + index;
+    const at = lap * sheet.length + index;
     const list = textType === "expository" ? null : THEMES[textType];
-    const perBatch = BATCH.filter(
+    const perBatch = sheet.filter(
       (t) => (t.textType ?? "expository") === textType,
     ).length;
-    const manner = Object.entries(MANNERS[textType] ?? {}).map(
+    const manner = Object.entries(manners[textType] ?? {}).map(
       ([name, list]) =>
         `${name}: ${list[(lap * perBatch + nth) % list.length]}`,
     );
@@ -464,7 +486,7 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
       theme: field
         ? PASSAGE_FIELDS[field][2]
         : list![(lap * perBatch + nth) % list!.length],
-      words: LENGTHS[grade][template.length ?? "essay"],
+      words: lengths[template.length ?? "essay"]!,
       targetWords: stretch(
         words,
         seedOf(grade, 1),
@@ -472,12 +494,14 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
         WORDS_PER_UNIT,
       ),
       targetPhrases: stretch(
-        PHRASES,
+        phrases,
         seedOf(grade, 2),
         at * PHRASES_PER_UNIT,
         PHRASES_PER_UNIT,
       ),
-      grammarTopic: topics[at % topics.length],
+      grammarTopic: middle
+        ? middleGrammar(grade, at)
+        : topics[at % topics.length],
       names: [WOMEN, MEN].flatMap((list, i) =>
         stretch(
           list,
@@ -514,13 +538,30 @@ const GRAMMAR_CATEGORIES: Record<string, readonly number[]> = {
   "준동사 종합": [16, 18, 32],
   "복합 구문": [39, 30],
 };
-/** 그 단원의 교육과정 보기 문장 — 고등학교에서 시작하라고 한 것을 앞에. */
-export function grammarExamples(topic: string): string[] {
+const examplesOf = (no: number) =>
+  curriculumGrammar.find((row) => row.no === no)!.examples;
+/**
+ * 그 단원의 교육과정 보기 문장. 고등학교는 고등학교에서 시작하라고 한 것을 앞에, 중학교는 그것을 빼고 우리가 쓴 쉬운 보기를 앞에 둔다.
+ */
+export function grammarExamples(topic: string, grade: PassageGrade): string[] {
+  if (isMiddle(grade)) {
+    const spec = MIDDLE_GRAMMAR[topic];
+    if (!spec) throw new Error(`교육과정 범주가 없는 단원: ${topic}`);
+    return [
+      ...(spec.own ?? []),
+      ...spec.numbers
+        .flatMap(examplesOf)
+        .flatMap(([text, level]) => (level === "high" ? [] : [text!]))
+        .filter(
+          (text) => (spec.only?.test(text) ?? true) && !spec.not?.test(text),
+        ),
+    ].slice(0, 6);
+  }
   const numbers = GRAMMAR_CATEGORIES[topic];
   if (!numbers) throw new Error(`교육과정 범주가 없는 단원: ${topic}`);
   const rank = { high: 0, middle: 1, elementary: 2 } as Record<string, number>;
   return numbers
-    .flatMap((no) => curriculumGrammar.find((row) => row.no === no)!.examples)
+    .flatMap(examplesOf)
     .map(([text, level]) => ({ text: text!, at: rank[level ?? ""] ?? 1 }))
     .sort((a, b) => a.at - b.at)
     .slice(0, 6)

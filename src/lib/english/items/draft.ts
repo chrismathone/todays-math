@@ -133,6 +133,7 @@ const ABILITY: Partial<Record<ItemType, Ability>> = {
   주제: "main_idea",
   "내용 일치": "detail",
   "언급 없음": "detail",
+  "답할 수 없는 질문": "detail",
   해석: "detail",
   "빈칸 추론": "inference",
   "문장 삽입": "inference",
@@ -162,7 +163,7 @@ const ABILITY: Partial<Record<ItemType, Ability>> = {
 export const abilityOf = (type: ItemType): Ability => ABILITY[type] ?? null;
 
 export const NEGATIVE_STEM =
-  /(?:않는|않은|아닌|없는|틀린|어색한|잘못된)\s*(?:것|문장|부분|낱말|단어|표현|내용)/;
+  /(?:않는|않은|아닌|없는|틀린|어색한|잘못된)\s*(?:것|문장|부분|낱말|단어|표현|내용|질문)/;
 
 type ChoiceKind = EnglishItemMetadata["answer"]["choiceKind"];
 /** 보기 글의 갈래 — 한글이 있으면 한국어, 숫자 · 금액 · 시각뿐이면 수, 번호나 기호뿐이면 표지, 그 밖의 영어 */

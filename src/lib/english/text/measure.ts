@@ -122,13 +122,17 @@ const contentTokens = (text: string) =>
       !FUNCTION_WORDS.has(token),
   );
 
-export function vocabularyOf(texts: readonly string[]) {
+/** `known` 을 주면 «기본 어휘» 대신 그 목록 밖을 어려운 낱말로 센다(중학교 글 — 그 학년까지의 낱말). */
+export function vocabularyOf(
+  texts: readonly string[],
+  known: Map<string, KrLevel> = BASIC,
+) {
   const names = namesIn(texts);
   const content = texts
     .flatMap(contentTokens)
     .map((token) => token.replace(/'s$/, ""))
     .filter((token) => !names.has(token) && !KR_NOT_COUNTED.has(token));
-  const hard = content.filter((token) => !isBasic(token));
+  const hard = content.filter((token) => krBand(token, known) === "off");
   return {
     contentWords: content.length,
     uniqueWords: new Set(content.map(lemmaOf)).size,

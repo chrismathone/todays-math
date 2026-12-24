@@ -42,6 +42,7 @@ import {
 } from "@/lib/english/passage-engine/prompt";
 import {
   grammarTopics,
+  HIGH_GRADES,
   PASSAGE_GRADES,
   PASSAGE_TYPES,
   topicOf,
@@ -66,7 +67,12 @@ describe("배정표", () => {
       "summary_writing",
       "word_order",
     ];
-    for (const type of Object.keys(PASSAGE_TYPES))
+    // 내신에서만 묻는 둘은 중학교 묶음에 있다
+    const middleOnly = ["unanswerable", "definition"];
+    for (const type of middleOnly) expect(count.has(type), type).toBe(false);
+    for (const type of Object.keys(PASSAGE_TYPES).filter(
+      (one) => !middleOnly.includes(one),
+    ))
       if (extra.includes(type)) expect(count.get(type), type).toHaveLength(1);
       else
         expect([...count.get(type)!].sort(), type).toEqual([
@@ -86,7 +92,7 @@ describe("배정표", () => {
     );
   });
   it("정답 자리는 다섯이 고르다", () => {
-    for (const grade of PASSAGE_GRADES) {
+    for (const grade of HIGH_GRADES) {
       const answers = questionsOf(planBatch(grade, 2)).map((q) => q.answer);
       for (const n of [1, 2, 3, 4, 5])
         expect(answers.filter((a) => a === n)).toHaveLength(10);
@@ -119,7 +125,7 @@ describe("배정표", () => {
       for (const phrase of targetPhrases) expect(PHRASES).toContain(phrase);
   });
   it("이미 배운 쉬운 말은 익힐 낱말 · 숙어로 주지 않는다", () => {
-    for (const grade of PASSAGE_GRADES) {
+    for (const grade of HIGH_GRADES) {
       const units = Array.from({ length: 8 }, (_, i) =>
         planBatch(grade, i + 1),
       ).flat();
@@ -190,7 +196,7 @@ describe("배정표", () => {
   it("소재 · 단원 · 교육과정 보기가 모든 학년에서 이어진다", () => {
     for (const grade of PASSAGE_GRADES) {
       for (const topic of grammarTopics(grade))
-        expect(grammarExamples(topic).length, topic).toBeGreaterThan(2);
+        expect(grammarExamples(topic, grade).length, topic).toBeGreaterThan(1);
       for (const unit of planBatch(grade, 1)) {
         expect(ENGLISH_ITEM_THEMES).toHaveProperty(unit.theme);
         for (const { type } of unit.questions)

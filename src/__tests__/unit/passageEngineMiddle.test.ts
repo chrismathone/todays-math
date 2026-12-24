@@ -1,0 +1,412 @@
+/** 지문 엔진의 중학교 — 배정표 · 단원 · 익힐 말 · 학년에 맞는가의 기계 검사(2026-12-25). 바깥 부름은 없다. */
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
+import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
+import { checkUnit } from "@/lib/english/passage-engine/check";
+import {
+  showUnit,
+  plainSheet,
+  unitDraftSchema,
+  type UnitDraft,
+} from "@/lib/english/passage-engine/item";
+import {
+  grammarExamples,
+  planBatch,
+  READING_GRADES,
+  type UnitSlot,
+} from "@/lib/english/passage-engine/plan";
+import {
+  blindPrompt,
+  scenarioSystem,
+  writerPrompt,
+  writerSystem,
+} from "@/lib/english/passage-engine/prompt";
+import {
+  grammarTopics,
+  HIGH_GRADES,
+  MIDDLE_GRADES,
+  PASSAGE_TYPES,
+  topicOf,
+} from "@/lib/english/passage-engine/types";
+
+const batches = (grade: (typeof MIDDLE_GRADES)[number], n: number) =>
+  Array.from({ length: n }, (_, i) => planBatch(grade, i + 1)).flat();
+
+describe("고등학교 배정표는 그대로다", () => {
+  // 고1 묶음은 이미 지어 놓았다 — 배정이 바뀌면 지은 글과 표가 어긋난다. 중학교를 더하기 전(933cedf2a)에 뜬 값.
+  it.each([
+    ["고1", "db0badbf04f6f81d"],
+    ["고2", "22898533cccc9e83"],
+    ["고3", "d2635b616f88db4d"],
+  ] as const)("%s", (grade, digest) => {
+    const plans = Array.from({ length: 12 }, (_, i) => planBatch(grade, i + 1));
+    const topics = plans
+      .flat()
+      .flatMap((u) =>
+        u.questions.map(({ type }) => topicOf(grade, type, u.grammarTopic)),
+      );
+    expect(
+      createHash("sha256")
+        .update(JSON.stringify([plans, topics]))
+        .digest("hex")
+        .slice(0, 16),
+    ).toBe(digest);
+  });
+});
+
+describe("중학교 배정표", () => {
+  it.each(MIDDLE_GRADES)(
+    "%s 한 묶음은 객관식 50에 서술형 10이고 정답 자리가 고르다",
+    (grade) => {
+      const all = planBatch(grade, 1).flatMap((u) => u.questions);
+      expect(all).toHaveLength(60);
+      for (const n of [1, 2, 3, 4, 5])
+        expect(all.filter((q) => q.answer === n)).toHaveLength(10);
+      expect(all.filter((q) => q.answer === 0)).toHaveLength(10);
+    },
+  );
+  it.each(MIDDLE_GRADES)(
+    "%s 의 자주 나오는 유형은 하 · 중 · 상이 모두 있다",
+    (grade) => {
+      const all = planBatch(grade, 1).flatMap((u) => u.questions);
+      for (const type of [
+        "purpose",
+        "mood",
+        "topic",
+        "title",
+        "detail",
+        "unanswerable",
+        "definition",
+        "vocabulary",
+        "grammar",
+        "blank",
+        "irrelevant",
+        "reference",
+        "dialogue_blank",
+        "word_form",
+        "word_order",
+        "write_condition",
+      ])
+        expect(
+          [
+            ...new Set(all.filter((q) => q.type === type).map((q) => q.level)),
+          ].sort(),
+          type,
+        ).toEqual(["high", "low", "mid"]);
+    },
+  );
+  it("함축 의미는 단원표에 있는 중3 에만 있다", () => {
+    const has = (grade: (typeof MIDDLE_GRADES)[number]) =>
+      planBatch(grade, 1).some((u) =>
+        u.questions.some(({ type }) => type === "implication"),
+      );
+    expect([has("중1"), has("중2"), has("중3")]).toEqual([false, false, true]);
+  });
+  it("학년이 오르면 글이 길어지고 어려워지며 고1 을 넘지 않는다", () => {
+    const essay = (grade: UnitSlot["grade"]) =>
+      planBatch(grade, 1).find((u) => u.questions[0].type === "irrelevant")!
+        .words;
+    const ladder = (["중1", "중2", "중3", "고1"] as const).map((grade) => ({
+      words: essay(grade),
+      level: READING_GRADES[grade],
+    }));
+    for (const [i, now] of ladder.slice(1).entries())
+      for (const at of [0, 1] as const) {
+        expect(now.words[at]).toBeGreaterThan(ladder[i].words[at]);
+        expect(now.level[at]).toBeGreaterThan(ladder[i].level[at]);
+      }
+  });
+  it("익힐 낱말은 그 학년의 것이고 학년끼리 겹치지 않는다", () => {
+    const given = MIDDLE_GRADES.map(
+      (grade) => new Set(batches(grade, 4).flatMap((u) => u.targetWords)),
+    );
+    for (const [i, words] of given.entries()) {
+      expect(words.size).toBeGreaterThan(150);
+      for (const other of given.slice(i + 1))
+        expect([...words].filter((word) => other.has(word))).toEqual([]);
+      for (const word of [
+        "which",
+        "would",
+        "beer",
+        "let",
+        "although",
+        "favour",
+        "cigarette",
+        "yeah",
+      ])
+        expect(words.has(word), word).toBe(false);
+    }
+  });
+  it("익힐 숙어는 그 학년의 것이고, 고등학교의 어려운 숙어는 주지 않는다", () => {
+    const given = MIDDLE_GRADES.map(
+      (grade) => new Set(batches(grade, 6).flatMap((u) => u.targetPhrases)),
+    );
+    expect(given[0].has("take care of")).toBe(true);
+    expect(given[1].has("give up")).toBe(true);
+    expect(given[2].has("as a result")).toBe(true);
+    for (const phrases of given) {
+      expect(phrases.size).toBeGreaterThan(60);
+      expect(phrases.has("account for")).toBe(false);
+      expect(phrases.has("by virtue of")).toBe(false);
+    }
+  });
+  it("익힐 문법은 셋 가운데 둘이 그 학년의 단원이고 나머지는 아래 학년의 복습이다", () => {
+    for (const [i, grade] of MIDDLE_GRADES.entries()) {
+      const own = new Set(grammarTopics(grade).slice(0, [19, 8, 6][i]));
+      const topics = batches(grade, 6).map((u) => u.grammarTopic);
+      const share =
+        topics.filter((topic) => own.has(topic)).length / topics.length;
+      expect(share, grade).toBeCloseTo(i === 0 ? 1 : 2 / 3, 1);
+      expect(
+        [...own].every((topic) => topics.includes(topic)),
+        grade,
+      ).toBe(true);
+    }
+  });
+  it("고등학교의 단원은 섞이지 않고, 고등학교에도 중학교 단원이 섞이지 않는다", () => {
+    expect(grammarTopics("중3")).not.toContain("분사구문");
+    expect(grammarTopics("중2")).not.toContain("현재완료");
+    for (const grade of HIGH_GRADES)
+      expect(grammarTopics(grade)).not.toContain("수여동사");
+  });
+  it("소재 · 단원 · 교육과정 보기가 이어진다", () => {
+    for (const grade of MIDDLE_GRADES) {
+      for (const topic of grammarTopics(grade)) {
+        expect(grammarExamples(topic, grade).length, topic).toBeGreaterThan(1);
+        // 고등학교에서 시작하라고 한 문장은 중학생에게 보기로 주지 않는다
+        expect(grammarExamples(topic, grade)).not.toContain(
+          "If Joe should have time, he would go to Spain.",
+        );
+      }
+      for (const unit of planBatch(grade, 1)) {
+        expect(ENGLISH_ITEM_THEMES).toHaveProperty(unit.theme);
+        for (const { type } of unit.questions)
+          expect(() => topicOf(grade, type, unit.grammarTopic)).not.toThrow();
+      }
+    }
+    expect(topicOf("중1", "gist", "")).toBe("중1 영어 > 독해 > 주제·요지");
+    expect(topicOf("중2", "blank", "")).toBe("중2 영어 > 독해 > 논리적 관계");
+    expect(topicOf("중3", "mood", "")).toBe("중3 영어 > 독해 > 필자 의도·심정");
+    expect(topicOf("중2", "definition", "")).toBe(
+      "중2 영어 > 어휘 > 교육과정 기본 어휘",
+    );
+  });
+  it.each([
+    ["be동사 (am, is, are)", /\b(?:am|is|are)\b/i],
+    ["There is/are", /\b(?:there (?:is|are)|is there)\b/i],
+    ["현재진행형", /(?:\b(?:am|is|are)|’m)(?: \w+){0,2} \w+ing\b/i],
+    ["명령문", /^(?:Don’t |Never |Please )?[A-Z]\w+/],
+    ["감각동사", /\b(?:look|sound|smell|taste|feel)/i],
+    ["수여동사", /\b(?:gave|give|sent|send|bought|show|told|made)\b/i],
+    ["too ~ to / enough to", /\b(?:too|enough)\b/],
+    ["수동태", /\b(?:is|was|were|are|be)\b/],
+    ["일반동사 (과거시제)", /ed\b|went|found|didn’t/],
+    ["현재완료", /\b(?:has|have)\b/i],
+    ["관계대명사 (who, which, that)", /\b(?:who|which|that|whose|whom)\b/],
+  ] as const)("«%s»의 보기 문장은 그 문법이 든 것뿐이다", (topic, has) => {
+    for (const text of grammarExamples(topic, "중3")) expect(text).toMatch(has);
+  });
+});
+
+describe("어려운 문법 세기", () => {
+  it.each([
+    ["The girl who is playing the piano is my sister.", ["relative"]],
+    ["This is a book that has many pictures.", ["relative"]],
+    ["She has an old watch which belonged to her aunt.", ["relative"]],
+    ["I have already finished my homework.", ["perfect"]],
+    ["The house was built in 1880.", ["passive"]],
+    ["Walking along the street, I met an old friend.", ["participial"]],
+    ["If I were a bird, I would fly home.", ["unreal"]],
+  ] as const)("센다 — %s", (text, kinds) => {
+    expect(hardGrammarIn([text]).map(({ kind }) => kind)).toEqual(kinds);
+  });
+  it.each([
+    "Do you know who she is?",
+    "She told her mom that she was happy.",
+    "Oh, that sounds great!",
+    "I am interested in music and I was very tired.",
+    "I have a red bag. We have to go now.",
+    "Making a cake is fun.",
+    "Making a game was hard, but we did it.",
+    "I’ve got a new bike.",
+    "During the summer, we swim every day.",
+    "If it rains, we will stay home.",
+    "Which color do you like?",
+    "He was running in the park.",
+  ])("세지 않는다 — %s", (text) => {
+    expect(hardGrammarIn([text])).toEqual([]);
+  });
+});
+
+/* ───────────── 원고 ───────────── */
+
+const TEXT =
+  "Mina has a small garden at home. Every morning she goes there and looks at her plants. She gives them water and talks to them. One day she finds a tiny snail on a leaf. The snail is slow, but it is very cute. Mina does not touch it. She sits down and watches it for a long time. It eats a little and then it sleeps. Now Mina has a new friend in her garden.";
+const slotFor = (more: Partial<UnitSlot> = {}): UnitSlot => ({
+  id: "중1-1-99",
+  grade: "중1",
+  batch: 1,
+  number: 99,
+  grouping: "single",
+  textCount: 1,
+  textType: "expository",
+  field: "living",
+  theme: "nature",
+  words: [60, 95],
+  targetWords: ["garden", "plant", "leaf", "touch", "shadow"],
+  targetPhrases: ["look at", "for a long time"],
+  grammarTopic: "일반동사 (현재시제)",
+  names: ["Clara", "Priya", "Omar", "Jake"],
+  manner: [],
+  named: true,
+  questions: [{ q: 1, type: "unanswerable", level: "low", answer: 2 }],
+  ...more,
+});
+const draftOf = (
+  marked: string,
+  original = marked,
+  question: Partial<UnitDraft["questions"][number]> = {},
+): UnitDraft =>
+  unitDraftSchema.parse({
+    id: "중1-1-99",
+    texts: [{ label: null, marked }],
+    chart: null,
+    notes: [],
+    translation: original
+      .split(/(?<=[.!?])\s+/)
+      .map((en) => ({ en, ko: "우리말 해석" })),
+    glossary: ["garden", "plant", "leaf", "touch", "snail", "tiny", "cute"].map(
+      (word) => ({ word, ko: "뜻" }),
+    ),
+    structures: [{ en: "looks at her plants", ko: "식물을 본다" }],
+    keywords: ["garden"],
+    claims: [],
+    questions: [
+      {
+        q: 1,
+        fill: null,
+        correct: "What color is the snail?",
+        distractors: [
+          "Where is the garden?",
+          "What does Mina give her plants?",
+          "Where does she find the snail?",
+          "What does the snail do after eating?",
+        ].map((text) => ({
+          n: null,
+          text,
+          kind: "fits" as const,
+          why: "글에 답이 있다.",
+        })),
+        refers: null,
+        summary: null,
+        open: null,
+        evidence: ["One day she finds a tiny snail on a leaf."],
+        explanation: "달팽이의 색깔은 글에 나오지 않는다.",
+        level: 1,
+        levelReason: "한 문장씩 찾으면 된다.",
+        skills: ["세부 정보 찾기"],
+        ...question,
+      },
+    ],
+  });
+const issues = (slot: UnitSlot, draft: UnitDraft) =>
+  checkUnit(slot, draft).join("\n");
+
+describe("학년에 맞는가", () => {
+  it("쉬운 중1 글은 지난다", () => {
+    expect(issues(slotFor(), draftOf(TEXT))).toBe("");
+  });
+  it("같은 글이 중3 · 고1 에게는 너무 쉽다", () => {
+    expect(issues(slotFor({ grade: "중3" }), draftOf(TEXT))).toContain(
+      "쉽습니다",
+    );
+  });
+  it("중1 글에 완료 · 관계사절이 있으면 돌려보내고 그 구절을 짚는다", () => {
+    const text = TEXT.replace(
+      "The snail is slow, but it is very cute.",
+      "The snail has eaten the leaf that was green.",
+    );
+    const found = issues(slotFor(), draftOf(text));
+    expect(found).toContain("has eaten");
+    expect(found).toContain("완료");
+    expect(found).toContain("관계사절");
+  });
+  it("같은 구문이 중3 글에서는 걸리지 않는다", () => {
+    const text = TEXT.replace(
+      "The snail is slow, but it is very cute.",
+      "The snail has eaten the leaf that was green.",
+    );
+    expect(issues(slotFor({ grade: "중3" }), draftOf(text))).not.toContain(
+      "has eaten",
+    );
+  });
+  it("그 학년까지의 낱말 밖이 많으면 돌려보낸다", () => {
+    const text = TEXT.replace(
+      "She gives them water and talks to them.",
+      "She examines their fragile stems and monitors the moisture and temperature.",
+    );
+    expect(issues(slotFor(), draftOf(text))).toMatch(/중1 까지의 낱말 밖/);
+  });
+  it("영영풀이는 밑줄 친 낱말과 fill 이 같아야 한다", () => {
+    const marked = TEXT.replace("a tiny snail", "a [[1.u|tiny|tiny]] snail");
+    const slot = slotFor({
+      questions: [{ q: 1, type: "definition", level: "low", answer: 2 }],
+    });
+    const choices = {
+      correct: "very small",
+      distractors: ["very old", "very loud", "very hot", "very slow"].map(
+        (text) => ({
+          n: null,
+          text,
+          kind: "absent" as const,
+          why: "다른 낱말의 뜻이다.",
+        }),
+      ),
+    };
+    expect(
+      issues(slot, draftOf(marked, TEXT, { ...choices, fill: "tiny" })),
+    ).toBe("");
+    expect(
+      issues(slot, draftOf(marked, TEXT, { ...choices, fill: "small" })),
+    ).toContain("밑줄 친");
+    const sheet = plainSheet(
+      showUnit(slot, draftOf(marked, TEXT, { ...choices, fill: "tiny" })),
+    );
+    expect(sheet).toContain("밑줄 친 tiny의 영영풀이");
+  });
+});
+
+describe("중학교 지시문", () => {
+  const scenario = { id: "x", situation: "글감", point: "말", arc: "전개" };
+  it("모든 칸의 지시문에 빈 자리가 없고 고등학생용 말이 섞이지 않는다", () => {
+    for (const grade of MIDDLE_GRADES) {
+      for (const slot of planBatch(grade, 1)) {
+        const prompt = writerPrompt(slot, scenario);
+        expect(prompt).not.toMatch(/undefined|\{L\}|NaN|고등학/);
+        for (const { type } of slot.questions)
+          expect(prompt).toContain(PASSAGE_TYPES[type].ko);
+      }
+      for (const system of [writerSystem(grade), scenarioSystem(grade)]) {
+        expect(system).toContain("한국 중학생용");
+        expect(system).not.toContain("고등학생");
+      }
+    }
+    expect(writerSystem("고1")).toContain("한국 고등학생용");
+  });
+  it("아직 안 배운 문법과 낱말을 쓰지 말라고 알린다", () => {
+    const [slot] = planBatch("중1", 1);
+    expect(writerPrompt(slot, scenario)).toMatch(/관계사절.*완료.*수동태/);
+  });
+  it("글을 가린 시험에 영영풀이는 넣지 않는다 — 낱말만 알면 글 없이 풀린다", () => {
+    const marked = TEXT.replace("a tiny snail", "a [[1.u|tiny|tiny]] snail");
+    const slot = slotFor({
+      questions: [{ q: 1, type: "definition", level: "low", answer: 2 }],
+    });
+    const draft = draftOf(marked, TEXT, {
+      fill: "tiny",
+      correct: "very small",
+    });
+    expect(blindPrompt([{ slot, draft }])).not.toContain("very small");
+  });
+});
