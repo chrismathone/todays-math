@@ -130,13 +130,13 @@ export const applied22: readonly HighSpec[] = [
     pre: [COMPLETE_SQ],
     prompt: `두 실수 $x$, $y$가 $@=0$을 만족시킬 때, $xy$의 값은?`,
     args: [
-      [1, 2, 3, 3],
-      [2, -1, 2, 1],
-      [-1, 3, -2, 3],
-      [3, -2, 1, 1],
-      [-2, -1, 3, 2],
-    ] as [a: number, u: number, v: number, under: number][],
-    make(a: number, u: number, v: number, under: number) {
+      [1, 2, 3, 3, 1],
+      [2, -1, 2, 1, 1],
+      [-1, 3, -2, 0, 2],
+      [3, -2, 1, 1, 1],
+      [-2, -1, 3, 2, 3],
+    ] as [a: number, u: number, v: number, under: number, k: number][],
+    make(a: number, u: number, v: number, under: number, k: number) {
       need(a !== 0 && u !== 0 && v !== 0, "0인 값이 있습니다.");
       const X = a * v + u;
       const P = X * v;
@@ -151,24 +151,25 @@ export const applied22: readonly HighSpec[] = [
       ]);
       const py = shift("y", -v);
       const rest = polyT([
-        [a * a + 1, "y^2"],
-        [2 * a * u - 2 * v, "y"],
-        [u * u + v * v, ""],
+        [a * a + k, "y^2"],
+        [2 * a * u - 2 * k * v, "y"],
+        [u * u + k * v * v, ""],
       ]);
+      const kpy = k === 1 ? `(${py})^2` : `${k}(${py})^2`;
       return {
         branch: a > 0 ? "xy의 계수가 음수" : "xy의 계수가 양수",
         slots: [
           xyz([
             1,
-            a * a + 1,
+            a * a + k,
             0,
             -2 * a,
             0,
             0,
             -2 * u,
-            2 * a * u - 2 * v,
+            2 * a * u - 2 * k * v,
             0,
-            u * u + v * v,
+            u * u + k * v * v,
           ]),
         ],
         answer: `$${P}$`,
@@ -183,12 +184,12 @@ export const applied22: readonly HighSpec[] = [
             [2 * a * u, "y"],
             [u * u, ""],
           ])})=${polyT([
-            [1, "y^2"],
-            [-2 * v, "y"],
-            [v * v, ""],
-          ])}=(${py})^2$이다.`,
-          `따라서 주어진 식은 $(${px})^2+(${py})^2=0$이다.`,
-          `$x$, $y$가 실수이므로 $(${px})^2\\geq 0$, $(${py})^2\\geq 0$이고, 두 수의 합이 $0$이므로 $${px}=0$, $${py}=0$이다.`,
+            [k, "y^2"],
+            [-2 * k * v, "y"],
+            [k * v * v, ""],
+          ])}=${kpy}$이다.`,
+          `따라서 주어진 식은 $(${px})^2+${kpy}=0$이다.`,
+          `$x$, $y$가 실수이므로 $(${px})^2\\geq 0$, $${kpy}\\geq 0$이고, 두 수의 합이 $0$이므로 $${px}=0$, $${py}=0$이다.`,
           `$y=${v}$이고, 이것을 $${px}=0$에 넣으면 $x=${X}$이다. 따라서 $xy=${P}$이다.`,
         ],
         wrong: slips(
@@ -239,74 +240,72 @@ export const applied22: readonly HighSpec[] = [
     key: "integer-pairs-after-multiplying-to-factor",
     format: "단답형",
     difficulty: "응용",
-    title: "양변에 2를 곱해 인수분해하고 홀짝으로 가리는 정수인 해의 개수",
+    title: "양변에 3을 곱해 인수분해하고 3의 배수로 가리는 정수인 해의 개수",
     ability: "reasoning",
-    plan: "xy의 계수가 2라 양변에 2를 곱해 (2x+b)(2y+a)=N으로 고치고, 2x+b와 2y+a의 홀짝으로 정수가 되는 짝만 남겨 음수의 짝까지 센다.",
-    why: "곱의 꼴로 고친 뒤 모든 약수의 짝이 해가 되지 않으므로, 짝마다 x, y가 정수인지 홀짝으로 가리는 판단이 든다.",
+    plan: "xy의 계수가 3이고 x, y의 계수가 3의 배수가 아니라 그대로는 묶이지 않으므로 양변에 3을 곱해 (3x+b)(3y+a)=N으로 고치고, 음수의 짝까지 모든 짝을 본 뒤 (3x+b)−b와 (3y+a)−a가 3의 배수인 짝만 남겨 센다.",
+    why: "수를 곱해야만 곱의 꼴이 되는 판단과, 곱의 꼴로 고친 뒤 약수의 짝 가운데 x, y가 정수가 되지 않는 짝을 버리는 판단이 든다.",
     concepts: [1],
     pre: [COMMON, DIVISORS],
     prompt: `$@$를 만족시키는 정수 $x$, $y$의 순서쌍 $(x, y)$의 개수를 구하시오.`,
     args: [
-      [4, 3, 3],
-      [3, 2, 4],
-      [6, -3, 6],
-      [5, -4, 1],
-      [4, 1, 13],
+      [1, 2, 4],
+      [4, -1, -2],
+      [2, 5, 5],
+      [5, 4, -3],
+      [5, -2, -1],
     ] as [a: number, b: number, c: number][],
     make(a: number, b: number, c: number) {
       need(
-        a !== 0 && b !== 0 && (a % 2 === 0) !== (b % 2 === 0),
-        "x, y의 계수 가운데 하나만 짝수여야 합니다.",
+        a % 3 !== 0 && b % 3 !== 0,
+        "x, y의 계수가 3의 배수이면 3을 곱하지 않아도 묶입니다.",
       );
-      const N = 2 * c + a * b;
+      const N = 3 * c + a * b;
       need(N !== 0, "곱이 0입니다.");
-      const list = pairsOf(N).filter(
-        ([u, v]) => (u - b) % 2 === 0 && (v - a) % 2 === 0,
-      );
+      const all = pairsOf(N);
+      need(all.length <= 8, "짝이 여덟을 넘습니다.");
+      const ok = ([u, v]: readonly number[]) =>
+        (u - b) % 3 === 0 && (v - a) % 3 === 0;
+      const list = all.filter(ok);
       need(
-        list.length >= 4 && list.length <= 8,
-        "짝이 넷에서 여덟이 아닙니다.",
+        list.length >= 2 && list.length < all.length,
+        "버리는 짝이 없습니다.",
       );
-      const sols = list.map(([u, v]) => [(u - b) / 2, (v - a) / 2]);
-      const [X2, Y2] = [
+      const sols = list.map(([u, v]) => [(u - b) / 3, (v - a) / 3]);
+      const [X3, Y3] = [
         polyT([
-          [2, "x"],
+          [3, "x"],
           [b, ""],
         ]),
         polyT([
-          [2, "y"],
+          [3, "y"],
           [a, ""],
         ]),
       ];
-      const xOdd = b % 2 !== 0;
-      const [odd, even] = xOdd ? [X2, Y2] : [Y2, X2];
-      const odds = divisorsOf(N).filter((d) => d % 2 !== 0);
+      const nine = polyT([
+        [9, "xy"],
+        [3 * a, "x"],
+        [3 * b, "y"],
+      ]);
+      const verdict = ([u, v]: readonly number[]) =>
+        ok([u, v])
+          ? `$(${u}, ${v})$에서는 $x=${(u - b) / 3}$, $y=${(v - a) / 3}$`
+          : `$(${u}, ${v})$에서는 $${u}${sgn(-b)}=${u - b}$${(u - b) % 3 !== 0 ? "" : `는 $3$의 배수이지만 $${v}${sgn(-a)}=${v - a}$`}가 $3$의 배수가 아니라 버린다`;
       return {
-        branch: xOdd ? "2x+b가 홀수" : "2y+a가 홀수",
+        branch: N > 0 ? "곱이 양수" : "곱이 음수",
         slots: [
           `${polyT([
-            [2, "xy"],
+            [3, "xy"],
             [a, "x"],
             [b, "y"],
           ])}=${c}`,
         ],
         answer: `$${list.length}$`,
         steps: [
-          `양변에 $2$를 곱하면 $${polyT([
-            [4, "xy"],
-            [2 * a, "x"],
-            [2 * b, "y"],
-          ])}=${2 * c}$이다.`,
-          `$(${X2})(${Y2})=${polyT([
-            [4, "xy"],
-            [2 * a, "x"],
-            [2 * b, "y"],
-            [a * b, ""],
-          ])}$이므로, ${a * b > 0 ? `양변에 $${a * b}$를 더하면` : `양변에서 $${-a * b}$을 빼면`} $(${X2})(${Y2})=${N}$이다.`,
-          `$x$, $y$가 정수이면 $${b}$가 ${xOdd ? "홀수" : "짝수"}이므로 $${X2}$는 ${xOdd ? "홀수" : "짝수"}이고, $${a}$가 ${xOdd ? "짝수" : "홀수"}이므로 $${Y2}$는 ${xOdd ? "짝수" : "홀수"}이다. 거꾸로 $${X2}$와 $${Y2}$가 이 홀짝을 가진 정수이면 $x$, $y$는 정수이다.`,
-          `$${N}$의 양의 약수 가운데 홀수는 $${odds.join(", ")}$이므로 $${odd}$는 음수까지 $${odds.flatMap((d) => [d, -d]).join(", ")}$ 가운데 하나이고, $${N}$이 짝수이므로 이때 $${even}$는 늘 짝수이다. 따라서 $(${X2}, ${Y2})$는 ${pairList(list)}이다.`,
-          `각각 $x$, $y$를 구하면 순서쌍 $(x, y)$는 ${pairList(sols)}이다.`,
-          `따라서 구하는 순서쌍의 개수는 $${list.length}$이다.`,
+          `$x$, $y$의 계수 $${a}$, $${b}$가 $3$의 배수가 아니라 이대로는 두 일차식의 곱으로 묶이지 않는다. 양변에 $3$을 곱하면 $${nine}=${3 * c}$이다.`,
+          `$(${X3})(${Y3})=${nine}${sgn(a * b)}$이므로, ${a * b > 0 ? `양변에 $${a * b}$를 더하면` : `양변에서 $${-a * b}$을 빼면`} $(${X3})(${Y3})=${N}$이다.`,
+          `$x$, $y$가 정수이면 $${X3}$, $${Y3}$도 정수이므로 $(${X3}, ${Y3})$는 곱이 $${N}$인 두 정수의 짝 ${pairList(all)} 가운데 하나이다.`,
+          `$x=\\dfrac{(${X3})${sgn(-b)}}{3}$, $y=\\dfrac{(${Y3})${sgn(-a)}}{3}$이므로 $x$, $y$가 정수이려면 $(${X3})${sgn(-b)}$와 $(${Y3})${sgn(-a)}$가 모두 $3$의 배수여야 한다. ${all.map(verdict).join(", ")}이다.`,
+          `따라서 순서쌍 $(x, y)$는 ${pairList(sols)}이고, 구하는 개수는 $${list.length}$이다.`,
         ],
       };
     },
@@ -315,7 +314,9 @@ export const applied22: readonly HighSpec[] = [
       const a = f(1, 0) - f(0, 0);
       const b = f(0, 1) - f(0, 0);
       const c = -f(0, 0);
-      return res(lattice(f, 120).length, [2 * c + a * b]);
+      const p = f(1, 1) - f(1, 0) - f(0, 1) + f(0, 0);
+      need(p === 3, "xy의 계수가 3이 아닙니다.");
+      return res(lattice(f, 120).length, [3 * c + a * b]);
     },
   }),
   spec({
@@ -462,6 +463,14 @@ export const applied22: readonly HighSpec[] = [
       need(n >= 2, "n이 2보다 작습니다.");
       const sq = n * n;
       const X = shift("x", -n);
+      /** (x−p)(y−q)=M 의 자연수인 해 — 흔한 오류를 끝까지 따라간 답 */
+      const naturals = (p: number, q: number, M: number) =>
+        pairsOf(M)
+          .filter(([u, v]) => u >= 1 - p && v >= 1 - q)
+          .map(([u, v]) => [u + p, v + q])
+          .sort((s, t) => s[0] - t[0] || s[1] - t[1]);
+      const listOr = (l: number[][]) =>
+        l.length ? `${pairList(l)}로 구했다` : "없다고 했다";
       if (!form) {
         const pos = divisorsOf(sq).map((d): [number, number] => [d, sq / d]);
         need(
@@ -481,20 +490,20 @@ export const applied22: readonly HighSpec[] = [
             [
               `$xy-${n}x-${n}y=(${X})(${Y})-${sq}$이므로 $(${X})(${Y})=${sq}$이다.`,
               "분모는 없앴으나 두 일차식의 곱으로 고치지 못했다.",
-              `$y$에 대하여 풀어 $y=${n}+\\dfrac{${sq}}{${X}}$로 나타내고 $${X}$가 $${sq}$의 약수임을 보아도 된다.`,
-              `상수항을 옮기지 않고 $(${X})(${Y})=0$으로 놓았다.`,
+              `$x=${n}$이면 $\\dfrac{1}{y}=0$이 되어 성립하지 않으므로 $x\\neq ${n}$이다. 그래서 $y$에 대하여 풀어 $y=\\dfrac{${n}x}{${X}}=${n}+\\dfrac{${sq}}{${X}}$로 나타내고 $${X}$가 $${sq}$의 약수임을 보아도 되고, 이 식에 $x$의 값을 하나씩 넣어도 된다.`,
+              `상수항의 부호를 반대로 옮겨 $(${X})(${Y})=${-sq}$으로 놓아 순서쌍을 ${listOr(naturals(n, n, -sq))}.`,
             ],
             [
               `$x$, $y$는 자연수이므로 $${X}\\geq ${1 - n}$, $${Y}\\geq ${1 - n}$이다. 두 수가 모두 음수이면 둘 다 $${1 - n}$ 이상 $-1$ 이하이므로 $(${X})(${Y})\\leq ${timesT(1 - n, 1 - n)}=${(n - 1) ** 2}$이고, 곱이 $${sq}$이 될 수 없다. 따라서 $${X}$, $${Y}$는 모두 자연수이다.`,
               "양수인 약수의 짝만 생각하고 두 수가 모두 음수인 짝은 따져 보지 않았다.",
-              `$\\dfrac{1}{y}>0$이므로 $\\dfrac{1}{x}<\\dfrac{1}{${n}}$, 곧 $x>${n}$이고, 같은 방법으로 $y>${n}$이므로 $${X}$, $${Y}$가 모두 자연수임을 보여도 된다.`,
+              `$\\dfrac{1}{y}>0$이므로 $\\dfrac{1}{x}<\\dfrac{1}{${n}}$, 곧 $x>${n}$이고, 같은 방법으로 $y>${n}$이므로 $${X}$, $${Y}$가 모두 자연수임을 보여도 된다. 하나씩 넣는 풀이에서는 $x\\leq y$로 두면 $\\dfrac{1}{${n}}=\\dfrac{1}{x}+\\dfrac{1}{y}\\leq\\dfrac{2}{x}$이므로 $${n}<x\\leq ${2 * n}$이다.`,
               `두 수가 모두 음수인 짝까지 넣어 $(${n - 1}, ${n - sq})$도 답에 넣었다.`,
             ],
             [
               `곱이 $${sq}$인 두 자연수의 짝 $(${X}, ${Y})$는 ${pairList(pos)}이므로, 순서쌍 $(x, y)$는 ${answer}로 모두 $${sols.length}$개이다.`,
               "순서쌍을 일부만 구했다.",
-              `$${X}=d$로 놓아 $x=d+${n}$, $y=\\dfrac{${sq}}{d}+${n}$을 차례로 구해도 된다.`,
-              "$x$와 $y$를 바꾼 순서쌍은 같은 것으로 보아 한 번만 썼다.",
+              `$${X}=d$로 놓아 $x=d+${n}$, $y=\\dfrac{${sq}}{d}+${n}$을 차례로 구해도 된다. 하나씩 넣는 풀이에서는 $x=${n + 1}$부터 $${2 * n}$까지 넣어 $y=\\dfrac{${n}x}{${X}}$가 자연수인 것을 찾고, $x$와 $y$를 바꾼 순서쌍을 더해도 된다.`,
+              `$x$와 $y$를 바꾼 순서쌍은 같은 것으로 보아 한 번만 써서 ${pairList(sols.filter(([x, y]) => x <= y))}만 구했다.`,
             ],
             `그러므로 구하는 순서쌍은 ${answer}이다.`,
           ],
@@ -518,20 +527,20 @@ export const applied22: readonly HighSpec[] = [
           [
             `$xy+${n}x-${n}y=(${X})(${Y})+${sq}$이므로 $(${X})(${Y})=${-sq}$이다.`,
             "분모는 없앴으나 두 일차식의 곱으로 고치지 못했다.",
-            `$y$에 대하여 풀어 $y=\\dfrac{${sq}}{${n}-x}-${n}$으로 나타내고 $${n}-x$가 $${sq}$의 약수임을 보아도 된다.`,
-            `상수항을 옮기지 않고 $(${X})(${Y})=0$으로 놓았다.`,
+            `$x=${n}$이면 $\\dfrac{1}{y}=0$이 되어 성립하지 않으므로 $x\\neq ${n}$이다. 그래서 $y$에 대하여 풀어 $y=\\dfrac{${n}x}{${n}-x}=\\dfrac{${sq}}{${n}-x}-${n}$으로 나타내고 $${n}-x$가 $${sq}$의 약수임을 보아도 되고, 이 식에 $x$의 값을 하나씩 넣어도 된다.`,
+            `상수항의 부호를 반대로 옮겨 $(${X})(${Y})=${sq}$으로 놓아 순서쌍을 ${listOr(naturals(n, -n, sq))}.`,
           ],
           [
             `$y$는 자연수이므로 $${Y}\\geq ${n + 1}$로 양수이고, 곱이 음수이므로 $${X}$는 음수이다. 또 $x\\geq 1$이므로 $${1 - n}\\leq ${X}\\leq -1$이다.`,
             `$${X}$가 음수임은 보였으나 $${X}\\geq ${1 - n}$임을 쓰지 않았다.`,
-            `$\\dfrac{1}{x}=\\dfrac{1}{${n}}+\\dfrac{1}{y}>\\dfrac{1}{${n}}$이므로 $x<${n}$이고, $x\\geq 1$이므로 $${1 - n}\\leq ${X}\\leq -1$임을 보여도 된다.`,
+            `$\\dfrac{1}{x}=\\dfrac{1}{${n}}+\\dfrac{1}{y}>\\dfrac{1}{${n}}$이므로 $x<${n}$이고, $x\\geq 1$이므로 $${1 - n}\\leq ${X}\\leq -1$임을 보여도 된다. 하나씩 넣는 풀이에서는 이것으로 $x$가 $1$부터 $${n - 1}$까지의 자연수임을 얻는다.`,
             `$${X}$가 양수인 짝까지 넣어 $(${n + 1}, ${-sq - n})$도 답에 넣었다.`,
           ],
           [
             `$${X}=-d$라 하면 $d$는 $${sq}$의 약수 가운데 $${n - 1}$ 이하인 $${ds.join(", ")}$이고, 이때 $${Y}=\\dfrac{${sq}}{d}$이다. 따라서 순서쌍 $(x, y)$는 ${answer}로 모두 $${sols.length}$개이다.`,
             "순서쌍을 일부만 구했다.",
-            `$${n}-x=d$로 놓아 $x=${n}-d$, $y=\\dfrac{${sq}}{d}-${n}$을 차례로 구해도 된다.`,
-            `$${X}=-d$에서 $x=${n}+d$로 계산했다.`,
+            `$${n}-x=d$로 놓아 $x=${n}-d$, $y=\\dfrac{${sq}}{d}-${n}$을 차례로 구해도 된다. 하나씩 넣는 풀이에서는 $x=1$부터 $${n - 1}$까지 넣어 $y=\\dfrac{${n}x}{${n}-x}$가 자연수인 것만 남겨도 된다.`,
+            `$${Y}=\\dfrac{${sq}}{d}$에서 $y=\\dfrac{${sq}}{d}+${n}$으로 계산해 순서쌍을 ${pairList(ds.map((d) => [n - d, sq / d + n]).sort((p, q) => p[0] - q[0]))}로 구했다.`,
           ],
           `그러므로 구하는 순서쌍은 ${answer}이다.`,
         ],
@@ -596,8 +605,8 @@ export const applied22: readonly HighSpec[] = [
           [
             `조건에서 $(m-2)(n-2)=(2m+2n-4)${sgn(c)}$, 곧 $mn-4m-4n${sgn(8 - c)}=0$이고, $mn-4m-4n=(m-4)(n-4)-16$이므로 $(m-4)(n-4)=${N}$이다.`,
             "타일의 수로 등식은 세웠으나 두 일차식의 곱으로 고치지 못했다.",
-            `$n$에 대하여 풀어 $n=4+\\dfrac{${N}}{m-4}$로 나타내고 $m-4$가 $${N}$의 약수임을 보아도 된다.`,
-            "가장자리에 있는 타일을 $2m+2n$개로 세어 네 모퉁이의 타일을 두 번 셌다.",
+            `$m=4$이면 $(m-4)(n-4)=0$이라 $${N}$이 될 수 없으므로 $m\\neq 4$이다. 그래서 $n$에 대하여 풀어 $n=4+\\dfrac{${N}}{m-4}$로 나타내고 $m-4$가 $${N}$의 약수임을 보아도 된다.`,
+            `가장자리에 있는 타일을 $2m+2n$개로 세어 네 모퉁이의 타일을 두 번 세는 바람에 $(m-4)(n-4)=${N + 4}$로 놓아 $(m, n)$을 ${tilesFor(N + 4).length ? `${pairList(tilesFor(N + 4))}로 구했다` : "없다고 했다"}.`,
           ],
           N > 0
             ? [

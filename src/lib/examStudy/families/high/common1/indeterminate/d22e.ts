@@ -50,9 +50,9 @@ export const hardest22: readonly HighSpec[] = [
     args: [
       [0, 2, 3, 0],
       [0, 4, 1, 1],
-      [1, 5, 2, 2],
-      [1, 6, 1, 1],
-      [1, 7, 2, 0],
+      [1, 1, 3, 0],
+      [1, 6, 1, 3],
+      [0, 1, 4, 0],
     ] as [form: number, p: number, q: number, under: number][],
     make(form: number, p: number, q: number, under: number) {
       need(p > 0 && q > 0 && p !== q, "두 수가 같습니다.");
@@ -81,30 +81,46 @@ export const hardest22: readonly HighSpec[] = [
         [e * q, p],
         [-e * q, -p],
       ];
-      const four = [p, -p].flatMap((x) => [q, -q].map((y) => T([x, y])));
+      // 두 쌍은 서로의 부호를 바꾼 것이라 답은 −(x+2y)²으로 0 이하이다. 양수인 오답은 풀지 않고 버릴 수 있으므로,
+      // 실제 잘못을 끝까지 따라가 0 이하가 나오는 것만 둔다.
+      const xKeep = [
+        [e * p, q],
+        [e * p, -q],
+      ];
+      const yKeep = [
+        [e * p, q],
+        [-e * p, q],
+      ];
+      const xKeepV = T(xKeep[0]) * T(xKeep[1]);
       const wrongs: [number, string][] = [
-        [
-          T(plusX),
-          "두 쌍 가운데 $x$가 양수인 것만 보아 그 $x+2y$의 값을 답했다.",
-        ],
-        [
-          -V,
-          `$x+2y$의 두 값 $${s1}$, $${s2}$를 곱하며 부호를 잘못 써 $${-V}$로 구했다.`,
-        ],
         [
           flip[0] * flip[1],
           `우변의 부호를 반대로 읽어 $x$, $y$의 부호가 ${form ? "같은" : "다른"} 두 쌍으로 구했다.`,
-        ],
-        [
-          four.reduce((u, v) => u * v, 1),
-          `$x^2=${p * p}$, $y^2=${q * q}$에서 나오는 네 쌍을 모두 넣어 곱했다.`,
         ],
         [0, "$x+2y$의 값을 모두 곱하지 않고 더했다."],
         [
           T(swap[0]) * T(swap[1]),
           `둘째 식을 $x=${ratioT(e * q, p)}y$로 잘못 옮겨 $(x, y)$를 ${pairList(swap)}로 구했다.`,
         ],
+        xKeepV < 0
+          ? [
+              xKeepV,
+              `$y$의 부호를 바꾼 쌍에서 $x$의 부호를 함께 바꾸지 않아 $(x, y)$를 ${pairList(xKeep)}로 구했다.`,
+            ]
+          : [
+              T(yKeep[0]) * T(yKeep[1]),
+              `$x$의 부호를 바꾼 쌍에서 $y$의 부호를 함께 바꾸지 않아 $(x, y)$를 ${pairList(yKeep)}로 구했다.`,
+            ],
       ];
+      if (T(plusX) < 0)
+        wrongs.push([
+          T(plusX),
+          "두 쌍 가운데 $x$가 양수인 것만 보아 그 $x+2y$의 값을 답했다.",
+        ]);
+      need(
+        wrongs.every(([w]) => w <= 0),
+        "양수인 오답은 풀지 않고 버릴 수 있습니다.",
+      );
       return {
         branch: form ? "우변이 음수배" : "우변이 양수배",
         slots: [p * p, q * q, 4 * e * pq],
@@ -152,7 +168,7 @@ export const hardest22: readonly HighSpec[] = [
     args: [
       [0, -2, -3, 3, 4],
       [1, 3, 1, -4, 0],
-      [0, 1, 5, -4, 2],
+      [0, 1, 5, -4, 4],
       [1, -3, -2, -11, 1],
       [0, -1, 5, 12, 3],
     ] as [form: number, p: number, q: number, c: number, under: number][],
@@ -179,7 +195,7 @@ export const hardest22: readonly HighSpec[] = [
       const word = form ? "최솟값" : "최댓값";
       const [X, Y] = [shift("x", p), shift("y", q)];
       const wrongs: [number, string][] = [
-        [pos, "$m$, $n$이 양수인 짝만 생각했다."],
+        [pos, "$m$이 양수인 짝만 생각하고 $m$이 음수인 짝을 빠뜨렸다."],
         [
           ext(sums(N, -1)),
           `$x=m+n${sgn(p)}$, $y=n-m${sgn(q)}$로 부호를 잘못 써서 구했다.`,
@@ -242,78 +258,136 @@ export const hardest22: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "reals-from-a-sum-and-a-product-in-a-third-letter",
+    key: "natural-pairs-with-coefficients-from-real-condition",
     format: "단답형",
     difficulty: "심화상",
-    title: "두 수의 합(차)과 곱이 셋째 문자의 식으로 주어진 세 실수",
+    title:
+      "실수 조건으로 정한 계수를 넣은 부정방정식의 자연수인 해 — 음수의 짝이 살아남는 경우",
     ability: "reasoning",
-    plan: "(x−y)²=(x+y)²−4xy 또는 (x+y)²=(x−y)²+4xy로 곱의 조건을 넣어 z의 식으로 나타내고, z에 대하여 완전제곱식으로 묶어 (두 제곱의 합)=0으로 고친 뒤, 각 제곱이 0이라는 것과 처음의 합(차)의 조건을 연립해 세 값을 정한다.",
-    why: "두 조건을 곱셈공식의 변형으로 한 등식에 모으는 판단(합이 주어지면 차의 제곱, 차가 주어지면 합의 제곱)과, 그 등식을 z의 완전제곱식과 함께 두 제곱의 합이 0인 꼴로 읽는 판단이 겹친다.",
-    concepts: [4],
-    pre: [SQUARE_CHANGE, COMPLETE_SQ],
-    prompt: [
-      `실수 $x$, $y$, $z$가 $x+y=@$, $xy=@$를 만족시킬 때, $xyz$의 값을 구하시오.`,
-      `실수 $x$, $y$, $z$가 $x-y=@$, $xy=@$를 만족시킬 때, $xyz$의 값을 구하시오.`,
-    ],
+    plan: "a, b의 등식을 a가 든 항부터 b를 품은 완전제곱식으로 차례로 묶어 (a−pb−u)²+m(b−v)²=0으로 고쳐 a, b를 정하고(실수 조건), 그 값을 넣은 xy+ax+by=c를 (x+b)(y+a)=c+ab로 고친 뒤, x, y가 자연수라 x+b ≥ 1+b, y+a ≥ 1+a인 짝만 남긴다(정수 조건). a, b가 음수라 음수의 짝 가운데 살아남는 것이 있다.",
+    why: "실수 쪽 판단(ab항 때문에 차례로 묶어야 하는 두 제곱의 합이 0)과 정수 쪽 판단(곱의 꼴과 음수까지의 약수의 짝)이 이어지고, 앞에서 정한 a, b의 부호가 뒤의 자연수 조건에서 음수의 짝을 남길지 가른다. 음수의 짝을 빼거나 자연수 조건을 빼면 답이 바뀐다.",
+    concepts: [1, 4],
+    pre: [COMPLETE_SQ, DIVISORS],
+    prompt: `두 실수 $a$, $b$가 $@=0$을 만족시킨다. 등식 $xy+ax+by=@$을 만족시키는 자연수 $x$, $y$의 순서쌍 $(x, y)$를 모두 찾을 때, 각 순서쌍에서 구한 $x+y$의 값의 합을 구하시오.`,
     args: [
-      [0, 1, 2],
-      [0, 3, -1],
-      [0, -2, 3],
-      [1, 2, 1],
-      [1, 1, -3],
-    ] as [form: number, p: number, r: number][],
-    make(form: number, p: number, r: number) {
-      need(p * r !== 0, "0인 값이 있습니다.");
-      // 합의 꼴: xy = z² − 2rz + p² + r², 차의 꼴: xy = −z² + 2rz − p² − r²
-      const e = form ? -1 : 1;
-      const c = e * (p * p + r * r);
-      const prod = polyT([
-        [e, "z^2"],
-        [-2 * e * r, "z"],
-        [c, ""],
+      [1, 1, -1, -2, -16],
+      [-1, 3, -6, -2, -14],
+      [1, 2, 2, -5, -11],
+      [2, 1, 1, -3, -23],
+      [2, 2, 5, -4, -6],
+    ] as [p: number, m: number, u: number, v: number, c: number][],
+    make(p: number, m: number, u: number, v: number, c: number) {
+      need(p !== 0 && m >= 1 && v !== 0, "ab항이 없습니다.");
+      const [A, B] = [p * v + u, v];
+      need(A * B !== 0, "0인 계수가 있습니다.");
+      const N = c + A * B;
+      need(N !== 0, "곱이 0입니다.");
+      const all = pairsOf(N);
+      need(
+        all.length >= 4 && all.length <= 8,
+        "경우가 넷에서 여덟이 아닙니다.",
+      );
+      const ok = ([U, V]: readonly number[]) => U >= 1 + B && V >= 1 + A;
+      const kept = all.filter(ok);
+      const drop = all.filter((q) => !ok(q));
+      const sols = kept.map(([U, V]) => [U - B, V - A]);
+      const total = (l: readonly number[][]) =>
+        l.reduce((t, [x, y]) => t + x + y, 0);
+      const S = total(sols);
+      need(
+        sols.length >= 2 && drop.length >= 1,
+        "자연수 조건이 거르는 짝이 없습니다.",
+      );
+      need(
+        kept.some(([U]) => U < 0),
+        "음수의 짝 가운데 살아남는 것이 없습니다.",
+      );
+      need(
+        total(all.map(([U, V]) => [U - B, V - A])) !== S,
+        "자연수 조건을 빼도 답이 같습니다.",
+      );
+      const pb = polyT([
+        [p, "b"],
+        [u, ""],
       ]);
-      const [x, y, z] = [p, form ? -p : p, r];
-      const V = x * y * z;
-      const given = 2 * p;
-      const four = 4 * p * p;
-      const out = polyT([
-        [-4, "z^2"],
-        [8 * r, "z"],
-        [-4 * r * r, ""],
+      const pa = polyT([
+        [1, "a"],
+        [-p, "b"],
+        [-u, ""],
       ]);
-      const pz = shift("z", -r);
-      const [sq, other] = form ? ["x+y", "x-y"] : ["x-y", "x+y"];
+      const qb = shift("b", -v);
+      const mqb = m === 1 ? `(${qb})^2` : `${m}(${qb})^2`;
+      const bPart = polyT([
+        [p * p + m, "b^2"],
+        [2 * p * u - 2 * m * v, "b"],
+        [u * u + m * v * v, ""],
+      ]);
+      const [X, Y] = [shift("x", B), shift("y", A)];
       return {
-        form,
-        branch: form ? "차가 주어짐" : "합이 주어짐",
-        slots: [given, prod],
-        answer: `$${V}$`,
+        branch: N > 0 ? "곱이 양수" : "곱이 음수",
+        slots: [
+          polyT([
+            [1, "a^2"],
+            [-2 * p, "ab"],
+            [p * p + m, "b^2"],
+            [-2 * u, "a"],
+            [2 * p * u - 2 * m * v, "b"],
+            [u * u + m * v * v, ""],
+          ]),
+          c,
+        ],
+        answer: `$${S}$`,
         steps: [
-          form
-            ? `$(x+y)^2=(x-y)^2+4xy$이므로 $(x+y)^2=${four}+4(${prod})=${out}$이다.`
-            : `$(x-y)^2=(x+y)^2-4xy$이므로 $(x-y)^2=${four}-4(${prod})=${out}$이다.`,
-          `$${out}=-4(${pz})^2$이므로 $(${sq})^2=-4(${pz})^2$, 곧 $(${sq})^2+4(${pz})^2=0$이다.`,
-          `$x$, $y$, $z$가 실수이므로 두 제곱이 모두 $0$이고, $${sq}=0$, $${pz}=0$이다. 따라서 $z=${z}$이다.`,
-          `$${sq}=0$과 $${other}=${given}$을 연립하면 $x=${x}$, $y=${y}$이다.`,
-          `따라서 $xyz=${timesT(x, y)}\\times ${z < 0 ? `(${z})` : z}=${V}$이다.`,
+          `첫 등식의 좌변을 $a$에 대하여 정리하면 $a^2-2(${pb})a+${bPart}$이고, $a^2-2(${pb})a=(${pa})^2-(${pb})^2$이다. 남는 $b$의 식은 $${bPart}-(${polyT(
+            [
+              [p * p, "b^2"],
+              [2 * p * u, "b"],
+              [u * u, ""],
+            ],
+          )})=${mqb}$이므로, 첫 등식은 $(${pa})^2+${mqb}=0$이다.`,
+          `$a$, $b$가 실수이므로 두 제곱은 모두 $0$ 이상이고 합이 $0$이므로 $${qb}=0$, $${pa}=0$, 곧 $b=${B}$, $a=${pb}=${A}$이다.`,
+          `따라서 둘째 등식은 $${polyT([
+            [1, "xy"],
+            [A, "x"],
+            [B, "y"],
+          ])}=${c}$이고, $${polyT([
+            [1, "xy"],
+            [A, "x"],
+            [B, "y"],
+          ])}=(${X})(${Y})${sgn(-A * B)}$이므로 $(${X})(${Y})=${N}$이다.`,
+          `$x$, $y$는 자연수이므로 $${X}\\geq ${1 + B}$, $${Y}\\geq ${1 + A}$이다. 곱이 $${N}$인 정수의 짝 $(${X}, ${Y})$는 음수까지 ${pairList(all)}이고, 이 가운데 이 범위에 드는 것은 ${pairList(kept)}이다(나머지 ${pairList(drop)}에서는 $x$나 $y$가 자연수가 아니다).`,
+          `각 짝에서 $(x, y)$는 ${pairList(sols)}이므로, 구하는 합은 $${sols.map(([x, y]) => `${x + y}`).join("+")}=${S}$이다.`,
         ],
       };
     },
-    check([g, s], form) {
-      // x, y를 두 근으로 하는 이차방정식의 판별식으로 따로 푼다. 합의 꼴이면 t²−gt+P(z)=0의 판별식 g²−4P(z),
-      // 차의 꼴이면 x와 −y가 t²−gt−P(z)=0의 두 근이라 판별식 g²+4P(z)가 0 이상이어야 한다.
-      const G = int(g);
-      const P = numeric(`${s}=0`);
-      const D = (z: number) => G * G + (form ? 4 : -4) * P(0, 0, z);
-      const a = (D(1) + D(-1) - 2 * D(0)) / 2;
-      const b = (D(1) - D(-1)) / 2;
-      need(a < 0, "판별식이 위로 볼록하지 않습니다.");
-      const z = -b / (2 * a);
-      need(Math.abs(D(z)) < 1e-9, "판별식의 최댓값이 0이 아닙니다.");
-      const x = G / 2;
-      const y = form ? -G / 2 : G / 2;
-      need([x, y, z].every(Number.isInteger), "값이 정수가 아닙니다.");
-      return res(x * y * z, [eq("z", z)], [eq("y", y)]);
+    check([s, cs]) {
+      // a, b를 x, y로 읽어 첫 등식의 이차 부분에서 기울기가 0인 점을 구하고(그 점의 값이 0이어야 실수인 해가 그 점
+      // 하나다), 그 a, b를 넣은 둘째 등식을 자연수 1~300에서 모두 넣는다.
+      const f = numeric(`${s.replace(/a/g, "x").replace(/b/g, "y")}=0`);
+      const F0 = f(0, 0);
+      const qa = (f(1, 0) + f(-1, 0)) / 2 - F0;
+      const qc = (f(0, 1) + f(0, -1)) / 2 - F0;
+      const qb = f(1, 1) - f(1, 0) - f(0, 1) + F0;
+      const D = (f(1, 0) - f(-1, 0)) / 2;
+      const E2 = (f(0, 1) - f(0, -1)) / 2;
+      const det = 4 * qa * qc - qb * qb;
+      need(
+        qa > 0 && det > 0 && Math.abs(qb) > 1e-9,
+        "ab항이 있는 양의 정부호가 아닙니다.",
+      );
+      const a = (-D * 2 * qc + E2 * qb) / det;
+      const b = (-E2 * 2 * qa + D * qb) / det;
+      need(Math.abs(f(a, b)) < 1e-9, "첫 등식의 실수인 해가 한 점이 아닙니다.");
+      need(
+        Number.isInteger(a) && Number.isInteger(b),
+        "a, b가 정수가 아닙니다.",
+      );
+      const c = int(cs);
+      let S = 0;
+      for (let x = 1; x <= 300; x++)
+        for (let y = 1; y <= 300; y++)
+          if (x * y + a * x + b * y === c) S += x + y;
+      return res(S, [eq("b", b)], [c + a * b]);
     },
   }),
   spec({
@@ -395,7 +469,7 @@ export const hardest22: readonly HighSpec[] = [
     args: [
       [1, 1, 3, 2, -1],
       [1, 3, 4, -1, 1],
-      [3, 1, 1, 1, 2],
+      [3, 2, 1, 1, 2],
       [2, 1, 2, -2, 1],
       [1, 5, 7, 3, -1],
     ] as [A: number, B: number, C: number, x0: number, t: number][],
@@ -420,6 +494,10 @@ export const hardest22: readonly HighSpec[] = [
       const py = shift("y", -t);
       const mid = B * t + Dc;
       const four = 4 * A;
+      // y에 대한 이차방정식으로 본 판별식 D'=(Bx+Ey)²−4C(Ax²+Dc·x+k)=−kk(x−x0)²+4C(F−k)
+      const [e1, e0] = [2 * B * Ey - 4 * C * Dc, Ey * Ey];
+      const px = shift("x", -x0);
+      need(four * F !== F, "흔한 오류로도 답이 같습니다.");
       return {
         branch: A === 1 ? "x²의 계수가 1" : "x²의 계수가 1이 아님",
         slots: [xyz([A, C, 0, B, 0, 0, Dc, Ey, 0, 0])],
@@ -435,20 +513,26 @@ export const hardest22: readonly HighSpec[] = [
               ],
             )}-${four}k=${-kk}(${py})^2+${four}(${F}-k)$이다.`,
             "판별식은 세웠으나 $y$에 대한 완전제곱식과 상수로 나누어 정리하지 못했다.",
-            `$x$에 대하여 완전제곱식으로 묶어 $${cf(A)}\\left(x+\\dfrac{${lin}}{${2 * A}}\\right)^2+\\dfrac{${kk}}{${four}}(${py})^2=${F}-k$로 고쳐도 된다.`,
-            `판별식을 $${sqLin}-${four}(${quadY})$로 써 $k$를 빠뜨렸다.`,
+            `$x$에 대하여 완전제곱식으로 묶어 $${cf(A)}\\left(x+\\dfrac{${lin}}{${2 * A}}\\right)^2+\\dfrac{${kk}}{${four}}(${py})^2=${F}-k$로 고쳐도 된다. 또 문자를 바꾸어 $y$에 대하여 정리하면 $y$에 대한 이차방정식의 판별식은 $D'=${polyT(
+              [
+                [B * B - four * C, "x^2"],
+                [e1, "x"],
+                [e0, ""],
+              ],
+            )}-${4 * C}k=${-kk}(${px})^2+${4 * C}(${F}-k)$로 정리해도 된다.`,
+            `판별식에서 $-${four}k$를 $-k$로 써 $D=${-kk}(${py})^2+${four * F}-k$로 놓아 $M=${four * F}$, $M+xy=${four * F + x0 * t}$로 구했다.`,
           ],
           [
             `$k>${F}$이면 모든 실수 $y$에서 $D\\leq ${four}(${F}-k)<0$이라 실수 $x$가 없다. $k\\leq ${F}$이면 $y=${t}$일 때 $D=${four}(${F}-k)\\geq 0$이라 실수 $x$가 있다. 따라서 $M=${F}$이다.`,
             `$k\\leq ${F}$이면 실수인 해가 있음은 보였으나 $k>${F}$이면 해가 없음을 보이지 않았다.`,
-            `앞의 다른 풀이로 고친 경우에는 좌변이 $0$ 이상이라 $${F}-k\\geq 0$이어야 하고, 거꾸로 $k\\leq ${F}$이면 $y=${t}$으로 두어 $x$를 잡을 수 있다고 해도 된다.`,
+            `앞의 다른 풀이로 고친 경우에는 좌변이 $0$ 이상이라 $${F}-k\\geq 0$이어야 하고, 거꾸로 $k\\leq ${F}$이면 $y=${t}$으로 두어 $x$를 잡을 수 있다고 해도 된다. $y$에 대하여 정리한 경우에는 $k>${F}$이면 모든 실수 $x$에서 $D'<0$이고, $k\\leq ${F}$이면 $x=${x0}$일 때 $D'\\geq 0$이라 $M=${F}$이라 해도 된다.`,
             `$D>0$이어야 한다고 보아 $k<${F}$이라 최댓값이 없다고 했다.`,
           ],
           [
             `$k=${F}$이면 $D=${-kk}(${py})^2$이고 $D\\geq 0$이어야 하므로 $y=${t}$이다. 이때 $D=0$이라 중근 $x=-\\dfrac{${lin}}{${2 * A}}=\\dfrac{${-mid}}{${2 * A}}=${x0}$을 가진다.`,
             "$y$의 값은 구했으나 $x$의 값을 구하지 못했다.",
-            `앞의 다른 풀이로 고친 경우에는 두 항이 모두 $0$이므로 $y=${t}$, $x+\\dfrac{${lin}}{${2 * A}}=0$에서 $x=${x0}$이라 해도 된다.`,
-            `중근을 $x=\\dfrac{${mid}}{${2 * A}}$로 부호를 잘못 써 $x=${-x0}$로 보았다.`,
+            `앞의 다른 풀이로 고친 경우에는 두 항이 모두 $0$이므로 $y=${t}$, $x+\\dfrac{${lin}}{${2 * A}}=0$에서 $x=${x0}$이라 해도 된다. $y$에 대하여 정리한 경우에는 $k=${F}$일 때 $D'=${-kk}(${px})^2\\geq 0$에서 $x=${x0}$이고, 이때 $y$는 중근 $-\\dfrac{${B * x0 + Ey}}{${2 * C}}=${t}$이다.`,
+            `중근을 $x=\\dfrac{${mid}}{${2 * A}}$로 부호를 잘못 써 $x=${-x0}$로 보아 $M+xy=${F - x0 * t}$로 구했다.`,
           ],
           `그러므로 $M+xy=${F}+${timesT(x0, t)}=${V}$이다.`,
         ],
@@ -519,6 +603,14 @@ export const hardest22: readonly HighSpec[] = [
       const fake = neg.map(([u, v]) => [u + 2 * m, v + 2 * m, u + v + 2 * m]);
       const per = tri.map(([a, b, c]) => a + b + c);
       const V = sumOf(per);
+      /** 세 수의 목록 `$(3, 4, 5)$, …` */
+      const triList = (l: readonly number[][]) =>
+        l.map(([a, b, c]) => `$(${a}, ${b}, ${c})$`).join(", ");
+      // 흔한 오류를 끝까지 따라간 둘레의 합
+      const four = divisorsOf(4 * m * m)
+        .filter((u) => u * u <= 4 * m * m)
+        .map((u) => 2 * u + (8 * m * m) / u + 6 * m);
+      const fakePer = sumOf(fake.map(([a, b, c]) => a + b + c));
       const cond = form
         ? `조건에서 $ab=${m}(a+b+c)$`
         : `조건에서 $\\dfrac{1}{2}ab=${m / 2}(a+b+c)$, 곧 $ab=${m}(a+b+c)$`;
@@ -538,21 +630,21 @@ export const hardest22: readonly HighSpec[] = [
             `이를 $a^2+b^2=c^2$에 넣으면 $\\left(\\dfrac{ab}{${m}}-a-b\\right)^2=a^2+b^2$이고, 전개하면 $\\dfrac{a^2b^2}{${m * m}}-\\dfrac{2ab(a+b)}{${m}}+2ab=0$이다. 양변에 $\\dfrac{${m * m}}{ab}$를 곱하면 $ab-${2 * m}(a+b)+${2 * m * m}=0$, 곧 $(a-${2 * m})(b-${2 * m})=${T}$이다. 또 $ab=${2 * m}(a+b)-${2 * m * m}$를 $c$의 식에 넣으면 $c=a+b-${2 * m}$이다.`,
             "$c$를 없앤 식은 세웠으나 두 일차식의 곱으로 고치지 못했다.",
             `내접원의 반지름을 $r$라 하면 넓이가 $r\\times\\dfrac{a+b+c}{2}$이므로 $r=${m}$이고, 직각삼각형에서 $r=\\dfrac{a+b-c}{2}$이므로 $c=a+b-${2 * m}$을 먼저 얻은 뒤 제곱해 같은 곱의 꼴을 얻어도 된다.`,
-            "전개할 때 $(a+b)^2$을 $a^2+b^2$으로 써 $2ab$를 빠뜨렸다.",
+            `$ab-${2 * m}(a+b)+${2 * m * m}=0$을 묶을 때 양변에 더할 상수를 잘못 셈해 $(a-${2 * m})(b-${2 * m})=${4 * m * m}$으로 놓고, 그 짝마다 $c=a+b-${2 * m}$으로 둘레를 구해 합을 $${sumOf(four)}$로 구했다.`,
           ],
           [
             `$a$, $b$는 자연수이므로 $a-${2 * m}\\geq ${1 - 2 * m}$, $b-${2 * m}\\geq ${1 - 2 * m}$이고, 곱이 양수이므로 두 수의 부호가 같다. 두 수가 모두 양수인 짝 $(a-${2 * m}, b-${2 * m})$는 $a\\leq b$에서 ${pairList(pos)}의 $${pos.length}$가지이다. 두 수가 모두 음수이면 각각 $${1 - 2 * m}$ 이상 $-1$ 이하이고, 이 범위에서 $a\\leq b$이고 곱이 $${T}$인 짝은 ${neg.length ? `${pairList(neg)}뿐이다` : "없다"}.`,
             "양수인 짝은 찾았으나 음수인 짝을 따지지 않았다.",
             `$c=a+b-${2 * m}$과 $c>b$에서 $a>${2 * m}$이므로 $a-${2 * m}$, $b-${2 * m}$이 모두 양수라고 먼저 보여 음수인 짝을 한꺼번에 버려도 된다.`,
             neg.length
-              ? `음수인 짝 ${pairList(neg)}에서 나온 $a=${fake[0][0]}$, $b=${fake[0][1]}$도 답에 넣었다.`
-              : "$a\\leq b$를 쓰지 않아 같은 삼각형을 두 번 셌다.",
+              ? `음수인 짝 ${pairList(neg)}에서 나온 $a=${fake[0][0]}$, $b=${fake[0][1]}$, $c=${fake[0][2]}$도 넣어 둘레의 합을 $${V + fakePer}$로 구했다.`
+              : `$a\\leq b$를 쓰지 않아 같은 삼각형을 두 번 세어 둘레의 합을 $${2 * V}$로 구했다.`,
           ],
           [
-            `양수인 짝에서 $(a, b, c)$는 ${pairList(tri)}로 모두 $${tri.length}$개이고, 그 둘레는 차례로 $${per.join(", ")}$이다.${fakeText}`,
+            `양수인 짝에서 $(a, b, c)$는 ${triList(tri)}로 모두 $${tri.length}$개이고, 그 둘레는 차례로 $${per.join(", ")}$이다.${fakeText}`,
             "직각삼각형을 일부만 구했다.",
             `앞의 다른 풀이로 음수인 짝을 이미 버렸으면 양수인 짝에서 나온 삼각형만 쓰면 되고, 둘레는 $a+b+c=2(a+b)-${2 * m}$으로 짝마다 바로 구해도 된다.`,
-            `$c$를 $a+b+${2 * m}$로 잘못 구했다.`,
+            `$c$를 $a+b+${2 * m}$로 잘못 구해 둘레의 합을 $${V + 4 * m * tri.length}$로 구했다.`,
           ],
           `그러므로 둘레의 합은 $${per.join("+")}=${V}$이다.`,
         ],

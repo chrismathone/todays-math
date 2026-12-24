@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { indeterminateLessons } from "@/lib/examStudy/families/high/common1/indeterminate";
+import { numeric } from "@/lib/examStudy/families/high/common1/indeterminate/kit";
 import { highLesson } from "@/lib/examStudy/families/reasoning/high/curriculum";
 
 const specs = indeterminateLessons.flatMap((l) => l.specs);
@@ -23,6 +24,130 @@ const byKey = (key: string) => {
 /** 수식 안의 정수 */
 const nums = (text: string) =>
   [...text.matchAll(/-?\d+/g)].map((m) => Number(m[0]));
+
+/**
+ * 겹침 열쇠 — 발문의 등식을 문자의 부호 바꾸기 · 평행이동 · 문자 바꾸기에 대하여 같은 꼴로 모은다.
+ * 이차 이하의 등식은 이차 부분의 행렬을 문자의 순열과 부호로 돌린 것 가운데 가장 작은 글과, 이차 부분이 정칙이면
+ * 정류점에서의 값(평행이동을 지운 상수)을, 정칙이 아니면 일차항까지 같은 방법으로 돌린 글을 쓴다. 등식 전체에 0이 아닌
+ * 수를 곱한 것도 같은 꼴로 본다(가장 큰 계수로 나누고 부호를 둘 다 본다).
+ */
+function shapeKey(math: string): string | null {
+  let f: ReturnType<typeof numeric>;
+  try {
+    // 상수 k가 든 등식(«…+k=0»)은 k를 지운 꼴로 견준다
+    f = numeric(math.replace(/[+-]k(?![a-z])/g, ""));
+  } catch {
+    return null;
+  }
+  const F = (v: number[]) => f(v[0], v[1], v[2]);
+  const unit = (i: number) => [0, 1, 2].map((j) => (j === i ? 1 : 0));
+  const c0 = F([0, 0, 0]);
+  const g = [0, 1, 2].map((i) => (F(unit(i)) - F(unit(i).map((v) => -v))) / 2);
+  const A = [0, 1, 2].map((i) =>
+    [0, 1, 2].map((j) =>
+      i === j
+        ? (F(unit(i)) + F(unit(i).map((v) => -v))) / 2 - c0
+        : (F(unit(i).map((v, k) => v + unit(j)[k])) -
+            F(unit(i)) -
+            F(unit(j)) +
+            c0) /
+          2,
+    ),
+  );
+  const Q = (v: number[]) =>
+    c0 +
+    v.reduce((s, vi, i) => s + g[i] * vi, 0) +
+    v.reduce(
+      (s, vi, i) => s + v.reduce((t, vj, j) => t + A[i][j] * vi * vj, 0),
+      0,
+    );
+  // 이차 이하가 아니면(세제곱 등) 열쇠를 세우지 않는다
+  for (const v of [
+    [2, 3, -1],
+    [-3, 1, 2],
+    [1, -2, 5],
+  ])
+    if (Math.abs(Q(v) - F(v)) > 1e-6) return null;
+  const used = [0, 1, 2].filter((i) => g[i] !== 0 || A[i].some((a) => a !== 0));
+  const n = used.length;
+  if (n === 0) return null;
+  const sub = used.map((i) => used.map((j) => A[i][j]));
+  const gs = used.map((i) => g[i]);
+  const det =
+    n === 1
+      ? sub[0][0]
+      : n === 2
+        ? sub[0][0] * sub[1][1] - sub[0][1] * sub[1][0]
+        : sub[0][0] * (sub[1][1] * sub[2][2] - sub[1][2] * sub[2][1]) -
+          sub[0][1] * (sub[1][0] * sub[2][2] - sub[1][2] * sub[2][0]) +
+          sub[0][2] * (sub[1][0] * sub[2][1] - sub[1][1] * sub[2][0]);
+  let tail = "";
+  let lin = gs;
+  if (Math.abs(det) > 1e-9) {
+    // 2A p = −g 를 풀어 정류점의 값을 상수로 쓴다(크라메르)
+    const solve = (M: number[][], b: number[]) => {
+      const d = (X: number[][]) =>
+        X.length === 1
+          ? X[0][0]
+          : X.length === 2
+            ? X[0][0] * X[1][1] - X[0][1] * X[1][0]
+            : X[0][0] * (X[1][1] * X[2][2] - X[1][2] * X[2][1]) -
+              X[0][1] * (X[1][0] * X[2][2] - X[1][2] * X[2][0]) +
+              X[0][2] * (X[1][0] * X[2][1] - X[1][1] * X[2][0]);
+      const D = d(M);
+      return b.map(
+        (_, k) =>
+          d(M.map((row, r) => row.map((v, c) => (c === k ? b[r] : v)))) / D,
+      );
+    };
+    const p = solve(
+      sub.map((row) => row.map((v) => 2 * v)),
+      gs.map((v) => -v),
+    );
+    const full = [0, 0, 0];
+    used.forEach((i, k) => (full[i] = p[k]));
+    tail = `c${Math.round(Q(full) * 1e6) / 1e6}`;
+    lin = gs.map(() => 0);
+  } else tail = `c${c0}`;
+  const perms = (k: number): number[][] =>
+    k === 1
+      ? [[0]]
+      : k === 2
+        ? [
+            [0, 1],
+            [1, 0],
+          ]
+        : [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+          ];
+  const scale =
+    Math.max(...sub.flat().map(Math.abs), ...lin.map(Math.abs)) || 1;
+  let best: string | null = null;
+  for (const P of perms(n))
+    for (let mask = 0; mask < 1 << n; mask++)
+      for (const sign of [1, -1]) {
+        const s = P.map((_, k) => ((mask >> k) & 1 ? -1 : 1));
+        const M = P.map((i, a) =>
+          P.map((j, b) => (sign * s[a] * s[b] * sub[i][j]) / scale),
+        );
+        const L = P.map((i, a) => (sign * s[a] * lin[i]) / scale);
+        const t = tail.startsWith("c")
+          ? `c${(sign * Number(tail.slice(1))) / scale}`
+          : tail;
+        const text = JSON.stringify([
+          M.map((r) => r.map((v) => Math.round(v * 1e6) / 1e6)),
+          L.map((v) => Math.round(v * 1e6) / 1e6),
+          t,
+        ]);
+        if (best === null || text < best) best = text;
+      }
+  return best;
+}
 
 describe("HC10222 부정방정식", () => {
   it("확장 차시로 열려 있고 유형마다 다섯 문항이다", () => {
@@ -53,6 +178,29 @@ describe("HC10222 부정방정식", () => {
         );
       }
   });
+  it("150문항의 발문 등식이 부호 바꾸기 · 평행이동 · 문자 바꾸기로 서로 겹치지 않는다", () => {
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    let keyed = 0;
+    for (const f of families)
+      itemsOf(f).forEach((item, i) => {
+        const keys = [...item.content.matchAll(/\$([^$]+)\$/g)]
+          .map((m) => m[1])
+          .filter((m) => m.includes("=") && /[xyz]/.test(m) && !m.includes(","))
+          .map(shapeKey)
+          .filter((k): k is string => k !== null)
+          .sort();
+        if (keys.length === 0) return;
+        keyed++;
+        const key = keys.join(" ; ");
+        const name = `${keyOf(f.id)}#${i + 1}`;
+        const before = seen.get(key);
+        if (before) clash.push(`${before} = ${name}`);
+        else seen.set(key, name);
+      });
+    expect(keyed).toBeGreaterThan(60);
+    expect(clash).toEqual([]);
+  });
   it("서술형은 다섯 단계 이상이고, 부분 점수는 덜 한 상태를, 오류와 다른 풀이는 만점과 다른 글을 쓴다", () => {
     const unfinished =
       /으나|지 않았|지 않고|지 못했|못했다|하나(?:에서)?만|만 바르게|일부만|하나라도|가운데 하나를|한쪽만/;
@@ -70,6 +218,103 @@ describe("HC10222 부정방정식", () => {
           }
       }
     expect(count).toBeGreaterThan(0);
+  });
+  it("서술형의 흔한 오류는 끝까지 이어져 결과를 적고, 그 결과는 정답과 다르다", () => {
+    /** 글에 적힌 순서쌍 · 세 수 */
+    const tuples = (t: string) =>
+      [...t.matchAll(/\$\((-?\d+(?:, -?\d+)+)\)\$/g)].map((m) => m[1]);
+    /** 마지막 수식의 마지막 «=» 뒤 */
+    const lastValue = (t: string) => {
+      const ms = [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]);
+      const last = ms[ms.length - 1] ?? "";
+      return last.slice(last.lastIndexOf("=") + 1);
+    };
+    let count = 0;
+    for (const s of specs.filter((t) => t.format === "서술형"))
+      for (const a of s.args) {
+        const item = s.make(...a);
+        const answerTuples = tuples(item.answer).join(" ; ");
+        for (const step of item.steps) {
+          if (typeof step === "string") continue;
+          const err = step[3];
+          count++;
+          expect(err, s.key).toMatch(
+            /(구했다|없다고 했다|답에 넣었다|답했다)\.$/,
+          );
+          if (/구했다\.$/.test(err)) {
+            if (answerTuples && /\$\(/.test(err.slice(-40))) {
+              // 순서쌍을 구한 오류: 적힌 목록이 정답의 목록과 다르다
+              const tail = err.slice(err.lastIndexOf("을 ") + 1);
+              expect(tuples(tail).join(" ; "), `${s.key} ${err}`).not.toBe(
+                answerTuples,
+              );
+            } else
+              expect(lastValue(err), `${s.key} ${err}`).not.toBe(
+                lastValue(item.answer),
+              );
+          }
+        }
+      }
+    expect(count).toBeGreaterThan(100);
+  });
+  it("서술형 오류의 결과를 적힌 잘못대로 넓게 넣어 다시 구한다(역수의 합 · 계수가 다른 역수 · 넓이와 둘레)", () => {
+    const listOf = (l: number[][]) =>
+      l.length ? l.map(([x, y]) => `$(${x}, ${y})$`).join(", ") : "";
+    const errorOf = (steps: readonly unknown[], re: RegExp) =>
+      steps
+        .filter((t): t is string[] => typeof t !== "string")
+        .map((t) => t[3])
+        .find((t) => re.test(t))!;
+    const reci = specs.find(
+      (t) => t.key === "all-natural-pairs-of-reciprocal-sum",
+    )!;
+    for (const args of reci.args) {
+      const [form, n] = args as number[];
+      const item = reci.make(...args);
+      // 상수항의 부호를 반대로 옮긴 식: 합이면 (x−n)(y−n)=−n², 차이면 (x−n)(y+n)=n²
+      const out: number[][] = [];
+      for (let x = 1; x <= 400; x++)
+        for (let y = 1; y <= 400; y++)
+          if (form ? (x - n) * (y + n) === n * n : (x - n) * (y - n) === -n * n)
+            out.push([x, y]);
+      const err = errorOf(item.steps, /상수항의 부호를 반대로/);
+      if (out.length) expect(err).toContain(`${listOf(out)}로 구했다`);
+      else expect(err).toMatch(/없다고 했다\.$/);
+    }
+    const weighted = specs.find(
+      (t) => t.key === "integer-pairs-of-weighted-reciprocal-sum",
+    )!;
+    for (const args of weighted.args) {
+      const [form, a, b] = args as number[];
+      const e = form ? -1 : 1;
+      const item = weighted.make(...args);
+      // 더할(뺄) ab의 부호를 잘못 쓴 식 (x−a)(y−eb)=−e·ab 의 0이 아닌 정수인 해
+      const out: number[][] = [];
+      for (let x = -200; x <= 200; x++)
+        for (let y = -200; y <= 200; y++)
+          if (x !== 0 && y !== 0 && (x - a) * (y - e * b) === -e * a * b)
+            out.push([x, y]);
+      const err = errorOf(item.steps, /부호를 잘못 써 \$/);
+      const got = [...err.matchAll(/\$\((-?\d+), (-?\d+)\)\$/g)].map((m) =>
+        [Number(m[1]), Number(m[2])].join(","),
+      );
+      expect(got.sort()).toEqual(out.map((p) => p.join(",")).sort());
+    }
+    const tri = specs.find(
+      (t) => t.key === "right-triangles-whose-area-is-a-multiple-of-perimeter",
+    )!;
+    for (const args of tri.args) {
+      const [m] = args as number[];
+      const item = tri.make(...args);
+      // 상수를 잘못 셈한 (a−2m)(b−2m)=4m² 의 양수인 짝에서 c=a+b−2m 으로 구한 둘레의 합
+      let V = 0;
+      for (let a = 2 * m + 1; a <= 4 * m * m + 2 * m; a++)
+        for (let b = a; b <= 4 * m * m + 2 * m; b++)
+          if ((a - 2 * m) * (b - 2 * m) === 4 * m * m) V += 2 * (a + b) - 2 * m;
+      expect(errorOf(item.steps, /상수를 잘못 셈해/)).toContain(
+        `합을 $${V}$로 구했다`,
+      );
+    }
   });
   it("객관식은 유형마다 정답 자리가 세 곳 이상이고 정답 값 다섯이 서로 다르다", () => {
     for (const f of families.filter((g) => g.id.includes("-mcq-"))) {
@@ -160,14 +405,20 @@ describe("HC10222 부정방정식", () => {
       expect(item.answer).toBe(`$${count}$`);
     }
     for (const item of byKey("integer-pairs-after-multiplying-to-factor")) {
-      const m = /^\$2xy([+-]\d*)x([+-]\d*)y=(-?\d+)\$/.exec(item.content)!;
+      const m = /\$3xy([+-]\d*)x([+-]\d*)y=(-?\d+)\$/.exec(item.content)!;
       const co = (t: string) => (t === "+" ? 1 : t === "-" ? -1 : Number(t));
       const [a, b, c] = [co(m[1]), co(m[2]), Number(m[3])];
       let count = 0;
       for (let x = -300; x <= 300; x++)
         for (let y = -300; y <= 300; y++)
-          if (2 * x * y + a * x + b * y === c) count++;
+          if (3 * x * y + a * x + b * y === c) count++;
       expect(item.answer).toBe(`$${count}$`);
+      // 곱하는 수가 정수가 되지 않아 버리는 짝이 있다 — 곱의 짝 수보다 해가 적다
+      const N = 3 * c + a * b;
+      let pairs = 0;
+      for (let u = -Math.abs(N); u <= Math.abs(N); u++)
+        if (u !== 0 && N % u === 0) pairs++;
+      expect(count).toBeLessThan(pairs);
     }
   });
   it("응용: 두 자리의 자연수의 합 — 정답과 오답을 적힌 대로 다시 구한다", () => {
@@ -337,56 +588,54 @@ describe("HC10222 부정방정식", () => {
       }
     }
   });
-  it("심화하: 한 근이 정수인 k — 정답과 오답을 적힌 관계대로 k를 넓게 넣어 다시 구한다", () => {
+  it("심화하: 한 근이 정수인 k — 정답과 오답을 적힌 관계대로 k를 넓게 넣어 다시 구하고, «두 근이 정수»로 읽으면 답이 바뀐다", () => {
     const s = specs.find(
       (t) => t.key === "parameter-when-one-root-is-an-integer",
     )!;
+    const sum = (l: Iterable<number>) => [...l].reduce((t, v) => t + v, 0);
     for (const args of s.args) {
-      const [m, c] = args as number[];
-      // 이차방정식 x²−kx+(mk+c)=0이 정수인 근을 가지는 k(넓은 범위)
-      const ks = (from: number) => {
+      const [p, c] = args as number[];
+      // 이차방정식 px²−kx+(k+c)=0 의 근을 판별식으로 구해, 정수인 근이 하나라도 / 둘 다 있는 자연수 k(넓은 범위)
+      const ks = (both: boolean) => {
         const out: number[] = [];
-        for (let k = from; k <= 3000; k++) {
-          const D = k * k - 4 * (m * k + c);
-          const r = Math.round(Math.sqrt(Math.max(D, 0)));
-          if (D >= 0 && r * r === D && (k + r) % 2 === 0) out.push(k);
+        for (let k = 1; k <= 3000; k++) {
+          const D = k * k - 4 * p * (k + c);
+          if (D < 0) continue;
+          const r = Math.round(Math.sqrt(D));
+          if (r * r !== D) continue;
+          const [u, v] = [(k + r) % (2 * p) === 0, (k - r) % (2 * p) === 0];
+          if (both ? u && v : u || v) out.push(k);
         }
         return out;
       };
-      const sum = (l: number[]) => l.reduce((t, v) => t + v, 0);
-      const S = sum(ks(1));
+      const S = sum(ks(false));
       const item = s.make(...args);
       expect(item.answer).toBe(`$${S}$`);
-      // 자연수 조건은 거른다
-      expect(sum(ks(-3000))).not.toBe(S);
-      // 곱의 꼴을 잘못 놓은 오답: (α+s)(β+s)=P에서 k=α+β가 자연수인 것(α ≤ β)
-      const byProduct = (
-        P: number,
-        s: number,
-        o: { ordered?: boolean; positive?: boolean; any?: boolean } = {},
+      // 이차항의 계수가 1이 아니라 «두 근이 정수»로 읽으면 답이 바뀐다
+      expect(sum(ks(true))).not.toBe(S);
+      // 정수인 근 α를 넓게 넣어 k=(pα²+r)/(α−1)을 구한다(r은 c 또는 오류의 상수)
+      const byRoot = (
+        r: number,
+        o: { positive?: boolean; any?: boolean; dup?: boolean } = {},
       ) => {
-        let t = 0;
-        for (let u = -Math.abs(P); u <= Math.abs(P); u++)
-          if (
-            u !== 0 &&
-            P % u === 0 &&
-            (o.ordered || u <= P / u) &&
-            (!o.positive || u > 0)
-          ) {
-            const k = u + P / u - 2 * s;
-            if (o.any || k >= 1) t += k;
-          }
-        return t;
+        const got: number[] = [];
+        for (let a = -500; a <= 500; a++) {
+          if (a === 1 || (o.positive && a <= 1)) continue;
+          const top = p * a * a + r;
+          if (top % (a - 1) !== 0) continue;
+          const k = top / (a - 1);
+          if (o.any || k >= 1) got.push(k);
+        }
+        return o.dup ? sum(got) : sum(new Set(got));
       };
-      const N = m * m + c;
-      expect(byProduct(N, -m)).toBe(S);
+      expect(byRoot(c)).toBe(S);
       const rules: [RegExp, () => number][] = [
-        [/^양수인 약수의 짝만/, () => byProduct(N, -m, { positive: true })],
-        [/자연수인지 확인하지 않고/, () => byProduct(N, -m, { any: true })],
-        [/을 더하지 않고/, () => byProduct(c, -m)],
-        [/으로 묶어/, () => byProduct(N, m)],
-        [/을 빼/, () => byProduct(c - m * m, -m)],
-        [/한 번 더 더했다/, () => byProduct(N, -m, { ordered: true })],
+        [/양의 약수인 경우만/, () => byRoot(c, { positive: true })],
+        [/자연수인지 확인하지 않고/, () => byRoot(c, { any: true })],
+        [/두 근이 모두 정수»로 읽어/, () => sum(ks(true))],
+        // 나머지를 c로 본 잘못: k=p(α+1)+c/(α−1), 곧 k(α−1)=pα²−p+c
+        [/나머지를/, () => byRoot(c - p)],
+        [/두 번 더했다/, () => byRoot(c, { dup: true })],
       ];
       for (const [w, why] of item.wrong ?? []) {
         const rule = rules.find(([re]) => re.test(why));
@@ -548,26 +797,31 @@ describe("HC10222 부정방정식", () => {
       (t) => t.key === "reals-from-squares-with-reciprocals",
     )!;
     for (const args of s.args) {
-      const [r, P, q] = args as number[];
+      const [form] = args as number[];
       const item = s.make(...args);
-      const [m2] = item.slots as number[];
-      const K = P * q * q - 2 * r * r;
+      const [M, Py, Q, R] = item.slots as [number, string, number, number];
+      const P = Py === "y^2" ? 1 : Number(Py.replace("y^2", ""));
       const f = (x: number, y: number) =>
-        x * x + m2 / (x * x) + P * y * y - 2 * P * q * y + K;
-      // x를 0.001 간격으로, y를 정수로 넣어 0이 되는 점을 찾는다
+        x * x + M / (x * x) + P * y * y + Q / (y * y) - R;
+      // 0.125 간격의 격자에서 0이 되는 점을 모두 찾는다(좌변은 그 밖에서 양수)
       const hit: number[][] = [];
-      for (let i = -10000; i <= 10000; i++) {
-        const x = i / 1000;
-        if (x === 0) continue;
-        for (let y = -20; y <= 20; y++)
+      for (let i = -96; i <= 96; i++)
+        for (let j = -96; j <= 96; j++) {
+          const [x, y] = [i / 8, j / 8];
+          if (x === 0 || y === 0) continue;
+          expect(f(x, y)).toBeGreaterThanOrEqual(-1e-9);
           if (Math.abs(f(x, y)) < 1e-9) hit.push([x, y]);
-      }
-      expect(hit.length).toBe(2);
-      const sums = hit.map(([x, y]) => x + y);
-      expect(item.answer).toBe(`$${sums[0] * sums[1]}$`);
-      expect(sums[0] * sums[1]).not.toBe(sums[0]);
-      expect(sums[0] * sums[1]).not.toBe(sums[1]);
+        }
+      expect(hit.length).toBe(4);
+      const value = ([x, y]: number[]) => (form ? x - y : x + y);
+      const prod = (l: number[][]) => l.reduce((t, p) => t * value(p), 1);
+      const kept = hit.filter(([x, y]) => x * y < 0);
+      expect(item.answer).toBe(`$${prod(kept)}$`);
+      // «xy<0»을 빼면 네 값의 곱이 되어 답이 바뀐다
+      expect(prod(hit)).not.toBe(prod(kept));
     }
+    for (const item of byKey("reals-from-squares-with-reciprocals"))
+      expect(item.content).toContain("xy<0");
     const t = specs.find(
       (x) => x.key === "edges-of-a-box-from-surface-and-volume",
     )!;
@@ -659,7 +913,10 @@ describe("HC10222 부정방정식", () => {
       expect(item.answer).toBe(`$${V}$`);
       const flipped = zero(-R).map(T);
       const [p, q] = [Math.sqrt(P), Math.sqrt(Q)];
-      const four = [p, -p].flatMap((x) => [q, -q].map((y) => T([x, y])));
+      // y가 양수인 해에서 한 문자의 부호만 바꾼 쌍
+      const base = hit.find(([, y]) => y > 0)!;
+      const xKeep = T(base) * T([base[0], -base[1]]);
+      const yKeep = T(base) * T([-base[0], base[1]]);
       // 둘째 식 qx ∓ py = 0 을 px ∓ qy = 0 으로 잘못 옮긴 연립방정식을 격자에서 푼다
       const e = Math.sign(R);
       const swapped: number[] = [];
@@ -670,16 +927,18 @@ describe("HC10222 부정방정식", () => {
       expect(swapped.length).toBe(2);
       const rules: [RegExp, () => number][] = [
         [/양수인 것만/, () => T(hit.find(([x]) => x > 0)!)],
-        [/부호를 잘못 써/, () => -V],
         [/반대로 읽어/, () => flipped[0] * flipped[1]],
-        [/네 쌍/, () => four.reduce((u, v) => u * v, 1)],
         [/더했다/, () => sums[0] + sums[1]],
         [/잘못 옮겨/, () => swapped[0] * swapped[1]],
+        [/x\$의 부호를 함께 바꾸지 않아/, () => xKeep],
+        [/y\$의 부호를 함께 바꾸지 않아/, () => yKeep],
       ];
       for (const [w, why] of item.wrong ?? []) {
         const rule = rules.find(([re]) => re.test(why));
         expect(rule, why).toBeDefined();
         expect(Number(w), why).toBe(rule![1]());
+        // 두 쌍은 서로의 부호를 바꾼 것이라 답은 0 이하 — 양수인 보기는 풀지 않고 버릴 수 있다
+        expect(Number(w), why).toBeLessThanOrEqual(0);
       }
     }
   });
@@ -731,36 +990,73 @@ describe("HC10222 부정방정식", () => {
       }
     }
   });
-  it("심화상: 합(차)과 곱이 셋째 문자로 주어진 세 실수 — z를 촘촘히 넣어 x, y가 실수인 자리가 하나뿐이고, 상수를 바꾸면 해가 없다", () => {
-    const s = specs.find(
-      (t) => t.key === "reals-from-a-sum-and-a-product-in-a-third-letter",
-    )!;
-    for (const args of s.args) {
-      const [form, p, r] = args as number[];
-      const item = s.make(...args);
-      const G = Number(item.slots[0]);
-      const e = form ? -1 : 1;
-      const P = (z: number, shift = 0) =>
-        e * z * z - 2 * e * r * z + e * (p * p + r * r) + shift;
-      // 합이 G, 곱이 P인 실수 x, y(또는 x와 −y)가 있으려면 t에 대한 이차방정식이 실근을 가져야 한다
-      const real = (shift: number) => {
-        const out: number[] = [];
-        for (let i = -2000; i <= 2000; i++) {
-          const z = i / 100;
-          const prod = form ? -P(z, shift) : P(z, shift);
-          if (G * G - 4 * prod >= -1e-9) out.push(z);
+  it("심화상: 실수 조건으로 정한 계수의 자연수인 해 — a, b를 격자로 찾고 해를 넓게 넣어 다시 구하며, 음수의 짝 · 자연수 조건이 답을 가른다", () => {
+    for (const item of byKey(
+      "natural-pairs-with-coefficients-from-real-condition",
+    )) {
+      const [first, second] = [...item.content.matchAll(/\$([^$]+=-?\d+)\$/g)]
+        .map((m) => m[1])
+        .filter((m) => /[ab]/.test(m) || /xy/.test(m));
+      const g = numeric(first.replace(/a/g, "x").replace(/b/g, "y"));
+      // 첫 등식: 0.25 간격 격자에서 0 이상이고 0이 되는 점은 하나
+      const zero: number[][] = [];
+      for (let i = -48; i <= 48; i++)
+        for (let j = -48; j <= 48; j++) {
+          const [a, b] = [i / 4, j / 4];
+          expect(g(a, b)).toBeGreaterThanOrEqual(-1e-9);
+          if (Math.abs(g(a, b)) < 1e-9) zero.push([a, b]);
         }
+      expect(zero.length).toBe(1);
+      const [a, b] = zero[0];
+      const c = Number(/=(-?\d+)$/.exec(second)![1]);
+      const sols = (natural: boolean) => {
+        const out: number[][] = [];
+        for (let x = -300; x <= 300; x++)
+          for (let y = -300; y <= 300; y++)
+            if ((!natural || (x >= 1 && y >= 1)) && x * y + a * x + b * y === c)
+              out.push([x, y]);
         return out;
       };
-      const zs = real(0);
-      expect(zs).toEqual([r]);
-      const x = G / 2;
-      const y = form ? -G / 2 : G / 2;
-      expect(x * y).toBeCloseTo(P(r), 9);
-      expect(item.answer).toBe(`$${x * y * r}$`);
-      // 곱의 상수를 바꾸면 한쪽으로는 해가 없고, 다른 쪽으로는 z가 하나로 정해지지 않는다
-      expect(real(e)).toEqual([]);
-      expect(real(-e).length).toBeGreaterThan(1);
+      const total = (l: number[][]) => l.reduce((t, [x, y]) => t + x + y, 0);
+      const nat = sols(true);
+      expect(item.answer).toBe(`$${total(nat)}$`);
+      // 자연수 조건을 빼면 답이 바뀌고, x+b가 음수인 짝에서 나온 자연수인 해가 있다
+      expect(total(sols(false))).not.toBe(total(nat));
+      expect(nat.some(([x]) => x + b < 0)).toBe(true);
+    }
+  });
+  it("심화하: 순서쌍이 오직 하나인 k — 좌변의 최솟값과 그 자리를 격자로 다시 구하고, k를 바꾸면 해가 없거나 둘 이상이다", () => {
+    const s = specs.find(
+      (t) => t.key === "constant-for-exactly-one-real-pair",
+    )!;
+    for (const args of s.args) {
+      const item = s.make(...args);
+      const g = numeric(`${String(item.slots[0]).replace(/\+k$/, "")}=0`);
+      // 0.05 간격 격자에서 k 없는 좌변의 최솟값과 그 자리
+      let low = Infinity;
+      let at: number[] = [];
+      for (let i = -300; i <= 300; i++)
+        for (let j = -300; j <= 300; j++) {
+          const [x, y] = [i / 20, j / 20];
+          if (g(x, y) < low - 1e-12) {
+            low = g(x, y);
+            at = [x, y];
+          }
+        }
+      const k = -low;
+      expect(item.answer).toBe(`$${k + at[0] + at[1]}$`);
+      // k보다 작으면 y를 그 자리에 두고 x가 두 개, 크면 해가 없다(좌변 ≥ low)
+      const roots = (kk: number) => {
+        let n = 0;
+        for (let i = -4000; i <= 4000; i++) {
+          const x = i / 200;
+          const [u, v] = [g(x, at[1]) + kk, g(x + 1 / 200, at[1]) + kk];
+          if (u === 0 || u * v < 0) n++;
+        }
+        return n;
+      };
+      expect(roots(k - 1)).toBe(2);
+      expect(roots(k + 1)).toBe(0);
     }
   });
   it("심화상: 세제곱의 차 · 넓이와 둘레 — 답을 넓게 넣어 다시 구하고, 버리는 후보와 제곱하면서 생긴 해가 답을 가른다", () => {

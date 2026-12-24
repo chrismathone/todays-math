@@ -24,37 +24,22 @@ import {
 } from "./kit";
 
 const sumOf = (list: readonly number[]) => list.reduce((s, v) => s + v, 0);
-/** 계수의 글 — 1은 지운다 */
-const cf = (m: number) => (m === 1 ? "" : `${m}`);
 /** 빗변이 아닌 한 변이 a인 직각삼각형: (c−b)(c+b)=T, 두 수의 홀짝이 같고 c−b<c+b. [c, b, c−b] */
 const legTriangles = (T: number) =>
   divisorsOf(T)
     .filter((u) => u * u < T && (u + T / u) % 2 === 0)
     .map((u) => [(u + T / u) / 2, (T / u - u) / 2, u]);
-/** 빗변이 a인 직각삼각형의 수 */
-const asHypotenuse = (a: number) => {
-  let n = 0;
+/** 빗변이 a인 직각삼각형의 나머지 두 변 [b, c] (b < c) */
+const hypotenuseOf = (a: number) => {
+  const out: number[][] = [];
   for (let b = 1; 2 * b * b < a * a; b++) {
     const c = Math.round(Math.sqrt(a * a - b * b));
-    if (c * c === a * a - b * b) n++;
+    if (c * c === a * a - b * b) out.push([b, c]);
   }
-  return n;
+  return out;
 };
-/** (α−m)(β−m)=N 인 짝에서 나오는 k=u+v+add 의 합(자연수만 · 차례를 따지면 두 번) */
-const kSum = (
-  N: number,
-  add: number,
-  opt: { ordered?: boolean; positive?: boolean; any?: boolean } = {},
-) =>
-  N === 0
-    ? Number.NaN
-    : sumOf(
-        pairsOf(N)
-          .filter(([u, v]) => opt.ordered || u <= v)
-          .filter(([u]) => !opt.positive || u > 0)
-          .map(([u, v]) => u + v + add)
-          .filter((k) => opt.any || k >= 1),
-      );
+/** 빗변이 a인 직각삼각형의 수 */
+const asHypotenuse = (a: number) => hypotenuseOf(a).length;
 
 export const deeper22: readonly HighSpec[] = [
   spec({
@@ -72,8 +57,8 @@ export const deeper22: readonly HighSpec[] = [
       [15, 4],
       [20, 0],
       [25, 0],
-      [35, 3],
-      [39, 2],
+      [50, 3],
+      [52, 2],
     ] as [a: number, under: number][],
     make(a: number, under: number) {
       const T = a * a;
@@ -109,7 +94,13 @@ export const deeper22: readonly HighSpec[] = [
         [2 * S, "빗변의 길이를 $(c-b)+(c+b)$로 보아 $2$로 나누지 않았다."],
         [
           S + a * asHypotenuse(a),
-          `길이가 $${a}$인 변을 빗변으로 하는 직각삼각형의 빗변의 길이 $${a}$도 더했다.`,
+          asHypotenuse(a) > 1
+            ? `길이가 $${a}$인 변을 빗변으로 하는 직각삼각형 ${hypotenuseOf(a)
+                .map(([b, c]) => `$(${b}, ${c}, ${a})$`)
+                .join(
+                  ", ",
+                )}도 넣어 빗변의 길이 $${a}$를 $${asHypotenuse(a)}$번 더했다.`
+            : `길이가 $${a}$인 변을 빗변으로 하는 직각삼각형 $(${hypotenuseOf(a)[0][0]}, ${hypotenuseOf(a)[0][1]}, ${a})$도 넣어 빗변의 길이 $${a}$를 더했다.`,
         ],
       ];
       return {
@@ -144,101 +135,112 @@ export const deeper22: readonly HighSpec[] = [
     key: "parameter-when-one-root-is-an-integer",
     format: "객관식",
     difficulty: "심화하",
-    title: "한 근이 정수가 되게 하는 자연수 k의 값의 합",
+    title:
+      "이차항의 계수가 1이 아닌 이차방정식의 한 근이 정수가 되게 하는 자연수 k의 값의 합",
     ability: "reasoning",
-    plan: "두 근의 합이 자연수 k라 한 근이 정수이면 다른 근도 정수임을 보이고, 근과 계수의 관계에서 k를 없애 (α−m)(β−m)=N으로 고친 뒤 음수의 짝까지 보고 k가 자연수인 것만 더한다.",
-    why: "«한 근이 정수»에서 두 근이 모두 정수임을 이끌어 내는 판단과, 음수의 짝에서 나오는 k 가운데 자연수가 아닌 것을 버리는 판단이 든다.",
+    plan: "정수인 한 근 α를 넣어 k(α−1)=pα²+c로 고치고, α≠1임을 보인 뒤 k=p(α+1)+(p+c)/(α−1)에서 α−1이 p+c의 약수(음수 포함)인 경우마다 k를 구해, 자연수가 아닌 k를 버리고 두 근이 모두 정수여서 두 번 나온 k는 한 번만 더한다.",
+    why: "이차항의 계수가 1이 아니라 한 근이 정수여도 다른 근이 정수라는 보장이 없어, 근을 넣어 k를 그 근의 식으로 나타내야 한다는 판단과, 나누는 식 α−1이 0이 아닌 까닭 · 음수의 약수 · 자연수 조건 · 같은 k를 두 번 세지 않는 것을 따지는 판단이 겹친다.",
     concepts: [2],
-    pre: [VIETA, DIVISORS],
-    prompt: `$x$에 대한 이차방정식 $x^2-kx+@=0$의 한 근이 정수가 되도록 하는 모든 자연수 $k$의 값의 합은?`,
+    pre: [DIVISORS],
+    prompt: `$x$에 대한 이차방정식 $@x^2-kx+@=0$의 한 근이 정수가 되도록 하는 모든 자연수 $k$의 값의 합은?`,
     args: [
-      [4, -4, 4],
-      [5, -15, 0],
-      [5, -7, 2],
-      [4, -7, 3],
-      [5, -11, 0],
-    ] as [m: number, c: number, under: number][],
-    make(m: number, c: number, under: number) {
-      const N = c + m * m;
-      need(c !== 0 && N > 0, "곱이 양수가 아닙니다.");
-      const all = pairsOf(N).filter(([u, v]) => u <= v);
-      need(all.length >= 4 && all.length <= 8, "짝이 넷에서 여덟이 아닙니다.");
-      const ks = all.map(([u, v]) => u + v + 2 * m);
-      const good = ks.filter((k) => k >= 1);
-      const bad = ks.filter((k) => k < 1);
-      need(
-        bad.length > 0 && good.length < ks.length,
-        "자연수 조건이 거르는 짝이 없습니다.",
+      [2, -16, 2],
+      [2, -12, 3],
+      [3, -18, 2],
+      [2, -11, 3],
+      [3, -13, 3],
+    ] as [p: number, c: number, under: number][],
+    make(p: number, c: number, under: number) {
+      const M = p + c;
+      need(p >= 2 && c !== 0 && M < 0, "p+c가 음수가 아닙니다.");
+      const ds = divisorsOf(M).flatMap((d) => [d, -d]);
+      need(ds.length >= 4 && ds.length <= 8, "경우가 넷에서 여덟이 아닙니다.");
+      const rows = ds.map((d) => ({ d, a: d + 1, k: p * (d + 2) + M / d }));
+      const natural = rows.filter((r) => r.k >= 1);
+      const bad = rows.filter((r) => r.k < 1);
+      need(bad.length > 0, "자연수 조건이 거르는 경우가 없습니다.");
+      const distinct = (l: readonly number[]) => [...new Set(l)];
+      const ks = distinct(natural.map((r) => r.k));
+      const S = sumOf(ks);
+      /** 그 k에서 두 근이 모두 정수인가 */
+      const bothInt = (k: number) => {
+        const D = k * k - 4 * p * (k + c);
+        const r = Math.round(Math.sqrt(D));
+        return (
+          r * r === D && (k + r) % (2 * p) === 0 && (k - r) % (2 * p) === 0
+        );
+      };
+      const twice = ks.filter(
+        (k) => natural.filter((r) => r.k === k).length > 1,
       );
-      need(
-        all.some(([u, v]) => u < 0 && u + v + 2 * m >= 1),
-        "음수의 짝에서 나오는 자연수 k가 없습니다.",
+      const both = ks.filter(bothInt);
+      need(sumOf(both) !== S, "두 근이 정수로 읽어도 답이 같습니다.");
+      const noP = distinct(
+        divisorsOf(c)
+          .flatMap((d) => [d, -d])
+          .map((d) => p * (d + 2) + c / d)
+          .filter((k) => k >= 1),
       );
-      const S = sumOf(good);
-      const [A, B] = [shift("\\alpha", -m), shift("\\beta", -m)];
       const wrongs: [number, string][] = [
-        [kSum(N, 2 * m, { positive: true }), "양수인 약수의 짝만 생각했다."],
         [
-          kSum(N, 2 * m, { any: true }),
-          "$k$가 자연수인지 확인하지 않고 모든 짝에서 구한 $k$를 더했다.",
+          sumOf(distinct(natural.filter((r) => r.d > 0).map((r) => r.k))),
+          `$\\alpha-1$이 $${M}$의 양의 약수인 경우만 생각했다.`,
         ],
         [
-          kSum(c, 2 * m),
-          `양변에 $${m * m}$을 더하지 않고 $(${A})(${B})=${c}$로 놓았다.`,
+          sumOf(distinct(rows.map((r) => r.k))),
+          "$k$가 자연수인지 확인하지 않고 모든 경우의 $k$를 더했다.",
         ],
         [
-          kSum(N, -2 * m),
-          `$\\alpha\\beta-${m}\\alpha-${m}\\beta$를 $(${shift("\\alpha", m)})(${shift("\\beta", m)})-${m * m}$으로 묶어 $(${shift("\\alpha", m)})(${shift("\\beta", m)})=${N}$으로 놓았다.`,
+          sumOf(both),
+          "«한 근이 정수»를 «두 근이 모두 정수»로 읽어 다른 근도 정수인 $k$만 더했다.",
         ],
         [
-          kSum(c - m * m, 2 * m),
-          `양변에서 $${m * m}$을 빼 $(${A})(${B})=${c - m * m}$으로 놓았다.`,
-        ],
-        [
-          kSum(N, 2 * m, { ordered: true }),
-          "$\\alpha$와 $\\beta$를 바꾼 짝을 다른 경우로 보아 그 $k$를 한 번 더 더했다.",
+          sumOf(noP),
+          `$${p}\\alpha^2${sgn(c)}$을 $\\alpha-1$로 나눈 나머지를 $${c}$로 보아 $\\alpha-1$을 $${c}$의 약수에서 찾았다.`,
         ],
       ];
+      if (twice.length)
+        wrongs.push([
+          sumOf(natural.map((r) => r.k)),
+          "두 근이 모두 정수여서 두 번 나온 $k$를 두 번 더했다.",
+        ]);
+      const kText = (r: (typeof rows)[number]) =>
+        `$\\alpha-1=${r.d}$이면 $\\alpha=${r.a}$, $k=${r.k}$`;
       return {
-        branch:
-          bad.length > 1
-            ? "자연수가 아닌 k가 둘 이상"
-            : "자연수가 아닌 k가 하나",
+        branch: twice.length ? "같은 k가 두 번 나옴" : "k가 모두 다름",
         slots: [
+          p,
           polyT([
-            [m, "k"],
+            [1, "k"],
             [c, ""],
           ]),
         ],
         answer: `$${S}$`,
         steps: [
-          `정수인 한 근을 $\\alpha$, 다른 근을 $\\beta$라 하면 근과 계수의 관계에서 $\\alpha+\\beta=k$, $\\alpha\\beta=${polyT(
-            [
-              [m, "k"],
-              [c, ""],
-            ],
-          )}$이다. $k$가 자연수이므로 $\\beta=k-\\alpha$도 정수이다.`,
-          `$k=\\alpha+\\beta$를 넣으면 $\\alpha\\beta=${m}(\\alpha+\\beta)${sgn(c)}$, 곧 $\\alpha\\beta-${m}\\alpha-${m}\\beta=${c}$이고, 양변에 $${m * m}$을 더하면 $(${A})(${B})=${N}$이다.`,
-          `두 근의 차례를 바꾸어도 $k$는 같으므로 $\\alpha\\leq\\beta$로 두면, $${A}$, $${B}$는 곱이 $${N}$인 정수이고 그 짝 $(${A}, ${B})$는 ${pairList(all)}이다.`,
-          `각 짝에서 $k=(${A})+(${B})+${2 * m}$의 값은 차례로 $${ks.join(", ")}$이고, 이 가운데 자연수가 아닌 $${bad.join(", ")}$${bad.length > 1 ? "는" : "은"} 버린다.`,
-          `따라서 구하는 합은 $${good.join("+")}=${S}$이다.`,
+          `정수인 한 근을 $\\alpha$라 하면 $${p}\\alpha^2-k\\alpha+k${sgn(c)}=0$, 곧 $k(\\alpha-1)=${p}\\alpha^2${sgn(c)}$이다. 이차항의 계수가 $1$이 아니어서 다른 근이 정수라는 보장은 없으므로 이 식으로 $k$를 찾는다.`,
+          `$\\alpha=1$이면 좌변은 $0$, 우변은 $${p}${sgn(c)}=${M}$이라 성립하지 않으므로 $\\alpha\\neq 1$이고, $k=\\dfrac{${p}\\alpha^2${sgn(c)}}{\\alpha-1}=${p}(\\alpha+1)-\\dfrac{${-M}}{\\alpha-1}$이다.`,
+          `$k$가 정수이므로 $\\alpha-1$은 $${M}$의 약수이고, 음수까지 $${ds.join(", ")}$이다. ${rows.map(kText).join(", ")}이다.`,
+          `이 가운데 자연수가 아닌 $${bad.map((r) => r.k).join(", ")}$${bad.length > 1 ? "는" : "은"} 버린다.${twice.length ? ` $k=${twice.join(", ")}$${twice.length > 1 ? "는" : "은"} 두 근이 모두 정수라 두 번 나오므로 한 번만 더한다.` : ""}`,
+          `따라서 구하는 합은 $${ks.join("+")}=${S}$이다.`,
         ],
         wrong: slips(S, wrongs, under),
       };
     },
-    check([s]) {
-      // k를 y로 읽어 상수항 m·k+c를 다시 읽고, 자연수 k를 넓게 넣어 정수인 근이 있는 것을 더한다.
+    check([P, s]) {
+      // 인쇄된 계수를 다시 읽어, 자연수 k를 넓게 넣고 판별식으로 근을 구해 정수인 근이 있는 것을 더한다.
+      const p = int(P);
       const f = numeric(`${s.replace(/k/g, "y")}=0`);
       const c = f(0, 0);
-      const m = f(0, 1) - c;
+      need(f(0, 1) - c === 1, "k의 계수가 1이 아닙니다.");
       let S = 0;
       for (let k = 1; k <= 3000; k++) {
-        const D = k * k - 4 * (m * k + c);
+        const D = k * k - 4 * p * (k + c);
         if (D < 0) continue;
         const r = Math.round(Math.sqrt(D));
-        if (r * r === D && (k + r) % 2 === 0) S += k;
+        if (r * r === D && ((k + r) % (2 * p) === 0 || (k - r) % (2 * p) === 0))
+          S += k;
       }
-      return res(S, [c + m * m]);
+      return res(S, [p + c]);
     },
   }),
   spec({
@@ -341,76 +343,100 @@ export const deeper22: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "largest-constant-for-a-real-pair",
+    key: "constant-for-exactly-one-real-pair",
     format: "단답형",
     difficulty: "심화하",
-    title: "실수인 해가 있게 하는 상수의 최댓값과 그때의 해",
+    title:
+      "xy항이 있는 등식을 만족시키는 실수의 순서쌍이 오직 하나가 되게 하는 상수",
     ability: "reasoning",
-    plan: "문자마다 완전제곱식으로 묶어 (제곱의 합)=(상수−k)로 고치고, 좌변이 0 이상이라 k의 범위를 정한 뒤, 그 끝값에서 해가 하나로 정해짐을 쓴다.",
-    why: "실수인 해가 있을 조건을 부등식으로 바꾸고 거꾸로 그 범위에서 해가 있음을 보이는 판단과, 끝값에서 제곱의 합이 0이 되어 해가 정해지는 판단이 든다.",
+    plan: "x가 든 항을 y를 품은 완전제곱식으로 묶고 남는 y의 식을 다시 묶어 (x−ay−u)²+m(y−v)²=M−k로 고친 뒤, 우변이 음수 · 양수 · 0인 경우로 나누어 해가 없음 · 둘 이상 · 오직 하나임을 보이고 k=M에서 해를 구한다.",
+    why: "xy항 때문에 문자마다 따로 묶을 수 없어 차례로 묶어야 하는 판단과, 우변의 부호로 경우를 나누어 양수이면 해가 둘 이상(y=v로 두고 x가 두 값)임을 보여 «오직 하나»를 k의 한 값으로 좁히는 판단이 겹친다.",
     concepts: [4],
     pre: [COMPLETE_SQ],
-    prompt: `등식 $@=0$을 만족시키는 실수 $x$, $y$가 존재하도록 하는 실수 $k$의 최댓값을 $M$이라 하자. $k=M$일 때 이 등식을 만족시키는 실수 $x$, $y$에 대하여 $M+x+y$의 값을 구하시오.`,
+    prompt: `등식 $@=0$을 만족시키는 실수 $x$, $y$의 순서쌍 $(x, y)$가 오직 하나 존재하도록 하는 실수 $k$의 값과 그때의 $x$, $y$에 대하여 $k+x+y$의 값을 구하시오.`,
     args: [
-      [1, 2, 3, -1],
-      [2, 3, -1, 1],
-      [3, 1, 1, -2],
-      [1, 3, -2, 2],
-      [2, 5, 2, -1],
-    ] as [P: number, Q: number, a: number, b: number][],
-    make(P: number, Q: number, a: number, b: number) {
-      need(a * b !== 0, "0인 값이 있습니다.");
-      const M = P * a * a + Q * b * b;
-      const V = M + a + b;
-      const [px, py] = [shift("x", -a), shift("y", -b)];
+      [1, 1, 1, -2],
+      [-1, 2, -2, 1],
+      [2, 1, -1, 2],
+      [-2, 3, 3, -1],
+      [1, 3, 2, 1],
+    ] as [a: number, m: number, u: number, v: number][],
+    make(a: number, m: number, u: number, v: number) {
+      need(a * u * v !== 0 && m >= 1, "0인 값이 있습니다.");
+      const M = u * u + m * v * v;
+      const [x, y] = [a * v + u, v];
+      const V = M + x + y;
+      const L = polyT([
+        [a, "y"],
+        [u, ""],
+      ]);
+      const px = polyT([
+        [1, "x"],
+        [-a, "y"],
+        [-u, ""],
+      ]);
+      const py = shift("y", -v);
+      const mpy = m === 1 ? `(${py})^2` : `${m}(${py})^2`;
+      const yPart = polyT([
+        [a * a + m, "y^2"],
+        [2 * a * u - 2 * m * v, "y"],
+      ]);
       return {
-        branch: P === 1 ? "x²의 계수가 1" : "x²의 계수가 1이 아님",
+        branch: a > 0 ? "xy의 계수가 음수" : "xy의 계수가 양수",
         slots: [
           polyT([
-            [P, "x^2"],
-            [Q, "y^2"],
-            [-2 * P * a, "x"],
-            [-2 * Q * b, "y"],
+            [1, "x^2"],
+            [-2 * a, "xy"],
+            [a * a + m, "y^2"],
+            [-2 * u, "x"],
+            [2 * a * u - 2 * m * v, "y"],
             [1, "k"],
           ]),
         ],
         answer: `$${V}$`,
         steps: [
-          `$${polyT([
-            [P, "x^2"],
-            [-2 * P * a, "x"],
-          ])}=${cf(P)}(${px})^2-${P * a * a}$, $${polyT([
-            [Q, "y^2"],
-            [-2 * Q * b, "y"],
-          ])}=${cf(Q)}(${py})^2-${Q * b * b}$이므로 등식은 $${cf(P)}(${px})^2+${cf(Q)}(${py})^2=${M}-k$이다.`,
-          `$x$, $y$가 실수이면 좌변은 $0$ 이상이므로, 실수인 해가 있으려면 $${M}-k\\geq 0$, 곧 $k\\leq ${M}$이어야 한다.`,
-          `거꾸로 $k\\leq ${M}$이면 $y=${b}$로 두고 $${cf(P)}(${px})^2=${M}-k$를 만족시키는 실수 $x$를 잡을 수 있으므로 실수인 해가 있다. 따라서 $M=${M}$이다.`,
-          `$k=${M}$이면 $${cf(P)}(${px})^2+${cf(Q)}(${py})^2=0$이고, 두 수가 모두 $0$ 이상이므로 $${px}=0$, $${py}=0$, 곧 $x=${a}$, $y=${b}$이다.`,
-          `따라서 $M+x+y=${M}${sgn(a)}${sgn(b)}=${V}$이다.`,
+          `좌변을 $x$에 대하여 정리하면 $x^2-2(${L})x+${yPart}+k$이고, $x^2-2(${L})x=(${px})^2-(${L})^2$이다.`,
+          `남는 $y$의 식은 $${yPart}-(${polyT([
+            [a * a, "y^2"],
+            [2 * a * u, "y"],
+            [u * u, ""],
+          ])})=${polyT([
+            [m, "y^2"],
+            [-2 * m * v, "y"],
+            [-u * u, ""],
+          ])}=${mpy}-${M}$이므로, 등식은 $(${px})^2+${mpy}=${M}-k$이다.`,
+          `$${M}-k<0$이면 좌변은 $0$ 이상이므로 실수인 해가 없다. $${M}-k>0$이면 $y=${v}$로 두었을 때 $(${shift("x", -x)})^2=${M}-k$를 만족시키는 실수 $x$가 두 개 있으므로 순서쌍이 둘 이상이다.`,
+          `$${M}-k=0$이면 $(${px})^2+${mpy}=0$이고 두 수가 모두 $0$ 이상이므로 $${px}=0$, $${py}=0$이 되어 순서쌍은 오직 하나이다. 따라서 $k=${M}$이고, 이때 $y=${y}$, $x=${x}$이다.`,
+          `따라서 $k+x+y=${M}${sgn(x)}${sgn(y)}=${V}$이다.`,
         ],
       };
     },
     check([s]) {
-      // k를 z로 읽어 k가 없는 식을 다시 읽고, x · y마다 이차 · 일차 계수로 최솟값의 자리를 구한다.
+      // k를 z로 읽어 k가 없는 식을 다시 읽고, 기울기가 0인 점을 연립방정식으로 구한다. 그 점의 값이 −k이다.
       const f = numeric(`${s.replace(/k/g, "z")}=0`);
       const g = (x: number, y: number) => f(x, y, 0);
       const quad = (e: [number, number]) =>
         (g(...e) + g(-e[0], -e[1])) / 2 - g(0, 0);
       const lin = (e: [number, number]) => (g(...e) - g(-e[0], -e[1])) / 2;
+      const [A, C] = [quad([1, 0]), quad([0, 1])];
+      const B = g(1, 1) - g(1, 0) - g(0, 1) + g(0, 0);
+      const [D, E] = [lin([1, 0]), lin([0, 1])];
+      need(Math.abs(B) > 1e-9, "xy항이 없습니다.");
       need(
-        Math.abs(g(1, 1) - g(1, 0) - g(0, 1) + g(0, 0)) < 1e-9,
-        "xy항이 있습니다.",
+        A > 0 && 4 * A * C - B * B > 0,
+        "이차 부분이 양의 정부호가 아닙니다.",
       );
-      const x = -lin([1, 0]) / (2 * quad([1, 0]));
-      const y = -lin([0, 1]) / (2 * quad([0, 1]));
-      // k의 계수가 1이어야 «k가 클수록 해가 없어지는» 꼴이다(−k이면 최댓값이 없다).
+      // 2Ax+By=−D, Bx+2Cy=−E
+      const det = 4 * A * C - B * B;
+      const x = (-D * 2 * C + E * B) / det;
+      const y = (-E * 2 * A + D * B) / det;
       need(
         Math.abs(f(0, 0, 1) - f(0, 0, 0) - 1) < 1e-9,
         "k의 계수가 1이 아닙니다.",
       );
       const M = -g(x, y);
       need([x, y, M].every(Number.isInteger), "값이 정수가 아닙니다.");
-      return res(M + x + y, [M], [eq("x", x), eq("y", y)]);
+      return res(M + x + y, [eq("k", M)], [eq("x", x), eq("y", y)]);
     },
   }),
   spec({
@@ -453,6 +479,12 @@ export const deeper22: readonly HighSpec[] = [
       const rel = form ? "b-a" : "a+b";
       const one = form ? "-1" : "1";
       const extra = same.map(([u]) => [-2 * (u + e), (u + e) ** 2]);
+      /** (α−e)(β−e)=P 로 놓았을 때 나오는 (a, b) — 흔한 오류를 끝까지 따라간 답 */
+      const abFrom = (P: number) =>
+        pairsOf(P)
+          .filter(([u, v]) => u < v)
+          .map(([u, v]) => [-(u + v + 2 * e), (u + e) * (v + e)]);
+      const beta = `\\beta=${e}+\\dfrac{${N}}{${A}}`;
       return {
         form,
         branch: form ? "b-a가 주어짐" : "a+b가 주어짐",
@@ -463,20 +495,20 @@ export const deeper22: readonly HighSpec[] = [
           [
             `이를 $${rel}=${c}$에 넣으면 $\\alpha\\beta${form ? "+" : "-"}(\\alpha+\\beta)=${c}$이고, 양변에 $1$을 더하면 $(${A})(${B})=${N}$이다.`,
             "근과 계수의 관계를 넣어 식은 세웠으나 두 일차식의 곱으로 고치지 못했다.",
-            `$x^2+ax+b=(x-\\alpha)(x-\\beta)$에 $x=${one}$을 넣어 $(${one}-\\alpha)(${one}-\\beta)=1${form ? "-a+b" : "+a+b"}=${N}$을 얻어도 된다.`,
-            `양변에 $1$을 더하지 않고 $(${A})(${B})=${c}$로 놓았다.`,
+            `$x^2+ax+b=(x-\\alpha)(x-\\beta)$에 $x=${one}$을 넣어 $(${one}-\\alpha)(${one}-\\beta)=1${form ? "-a+b" : "+a+b"}=${N}$을 얻어도 된다. 또 $\\alpha=${e}$이면 좌변이 $-1$이 되어 $${c}$가 될 수 없으므로 $\\alpha\\neq ${e}$이고, $\\beta$에 대하여 풀어 $${beta}$로 나타내도 된다.`,
+            `양변에 $1$을 더하지 않고 $(${A})(${B})=${c}$로 놓아 순서쌍 $(a, b)$를 ${pairList(abFrom(c))}로 구했다.`,
           ],
           [
             `$\\alpha$, $\\beta$가 정수이므로 $${A}$, $${B}$도 정수이고 $${A}<${B}$이다. 곱이 $${N}$인 두 정수의 짝 가운데 두 수가 같은 ${pairList(same)}는 두 근이 같아지므로 버리면, $(${A}, ${B})$는 ${pairList(keep)}의 $${keep.length}$가지이다.`,
             "양수인 짝은 모두 찾았으나 두 수가 모두 음수인 짝을 따지지 않았다.",
-            `앞의 다른 풀이로 얻은 $${one}-\\alpha$, $${one}-\\beta$의 짝으로 따져도 된다. 이때도 두 수가 같은 짝은 버린다.`,
+            `앞의 다른 풀이로 얻은 $${one}-\\alpha$, $${one}-\\beta$의 짝으로 따져도 된다. $${beta}$로 나타낸 풀이에서는 $${A}$가 $${N}$의 약수(음수 포함)인 경우를 모두 따진다. 어느 풀이에서도 두 근이 같은 경우는 버린다.`,
             `두 수가 같은 짝까지 넣어 ${pairList(extra)}도 답에 넣었다.`,
           ],
           [
             `각 짝에서 두 근 $(\\alpha, \\beta)$는 ${pairList(roots)}이고, $a=-(\\alpha+\\beta)$, $b=\\alpha\\beta$이므로 순서쌍 $(a, b)$는 ${answer}로 모두 $${ab.length}$개이다.`,
             "순서쌍을 일부만 구했다.",
             "두 근을 이차방정식에 넣어 $a$, $b$에 대한 연립방정식을 풀어도 된다.",
-            "$a=\\alpha+\\beta$로 부호를 잘못 썼다.",
+            `$a=\\alpha+\\beta$로 부호를 잘못 써서 순서쌍 $(a, b)$를 ${pairList(ab.map(([a, b]) => [-a, b]))}로 구했다.`,
           ],
           `그러므로 구하는 순서쌍은 ${answer}이다.`,
         ],
@@ -569,20 +601,28 @@ export const deeper22: readonly HighSpec[] = [
               ],
             )}=(${pz})^2$이고, 상수항 $${c * c}$까지 모두 묶여 좌변은 $(${px})^2+(${py})^2+(${pz})^2$이다.`,
             "$x$가 든 항은 완전제곱식으로 묶었으나 남은 $y$, $z$의 식을 묶지 못했다.",
-            "세 완전제곱식을 먼저 놓고 전개하여 주어진 좌변과 같음을 보여도 된다.",
+            `세 완전제곱식을 먼저 놓고 전개하여 주어진 좌변과 같음을 보여도 된다. 또 $x$에 대한 이차방정식으로 보면 $x$가 실수이므로 $\\dfrac{D}{4}=(${ax})^2-(${polyT(
+              [
+                [a * a + 1, "y^2"],
+                [-2 * b, "yz"],
+                [b * b + 1, "z^2"],
+                [-2 * c, "z"],
+                [c * c, ""],
+              ],
+            )})=-(${py})^2-(${pz})^2\\geq 0$이어야 한다고 보아도 된다.`,
             `$${polyT([
-              [1, "x^2"],
-              [-2 * a, "xy"],
+              [1, "y^2"],
+              [-2 * b, "yz"],
             ])}$를 $(${polyT([
-              [1, "x"],
-              [-2 * a, "y"],
-            ])})^2$으로 묶었다.`,
+              [1, "y"],
+              [b, "z"],
+            ])})^2-${b * b}z^2$으로 부호를 잘못 묶어 $y=${polyT([[-b, "z"]])}$로 보고, $z=${c}$, $y=${-b * c}$, $x=${ax}=${-x}$에서 $x+y+z=${-x - y + z}$로 구했다.`,
           ],
           [
             `$x$, $y$, $z$가 실수이므로 세 제곱은 모두 $0$ 이상이고, 그 합이 $0$이므로 $${px}=0$, $${py}=0$, $${pz}=0$이다.`,
             "세 제곱의 합이 $0$임은 보였으나 각각이 $0$인 까닭을 쓰지 않았다.",
-            "세 제곱 가운데 하나라도 양수이면 합이 양수가 되므로 모두 $0$이어야 한다고 설명해도 된다.",
-            `$${pz}=0$에서 $z=${-c}$로 보았다.`,
+            `세 제곱 가운데 하나라도 양수이면 합이 양수가 되므로 모두 $0$이어야 한다고 설명해도 된다. 판별식으로 푼 경우에는 $-(${py})^2-(${pz})^2\\geq 0$에서 두 제곱이 모두 $0$이므로 $${py}=0$, $${pz}=0$이고, 이때 $\\dfrac{D}{4}=0$이라 $x=${ax}$이다.`,
+            `$${pz}=0$에서 $z=${-c}$로 보아 $y=${-y}$, $x=${-x}$, $x+y+z=${-S}$로 구했다.`,
           ],
           [
             `$z=${c}$이고, $y=${by}=${y}$, $x=${ax}=${x}$이다.`,
@@ -592,7 +632,7 @@ export const deeper22: readonly HighSpec[] = [
               [b, ""],
               [1, ""],
             ])})z$로 구해도 된다.`,
-            `$y=${by}$에 $z=${c}$를 넣지 않고 $y=${b}$로 보았다.`,
+            `$x=${ax}$에 $y=${y}$를 넣을 때 부호를 잘못 써 $x=${-x}$로 보아 $x+y+z=${-x + y + z}$로 구했다.`,
           ],
           `그러므로 $x+y+z=${x}${sgn(y)}${sgn(z)}=${S}$이다.`,
         ],

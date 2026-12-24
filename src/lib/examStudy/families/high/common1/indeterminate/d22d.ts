@@ -252,9 +252,9 @@ export const harder22: readonly HighSpec[] = [
     args: [
       [0, 2, 1, -5, 4],
       [0, -1, 1, -10, 3],
-      [0, 1, 2, -8, 1],
+      [0, 3, 1, -5, 1],
       [1, -4, -1, -1, 0],
-      [1, -3, -1, 6, 2],
+      [1, -3, -1, 12, 2],
     ] as [form: number, a: number, b: number, c: number, under: number][],
     make(form: number, a: number, b: number, c: number, under: number) {
       need(a !== b && b !== 0, "인수의 모양이 맞지 않습니다.");
@@ -347,67 +347,80 @@ export const harder22: readonly HighSpec[] = [
     key: "reals-from-squares-with-reciprocals",
     format: "단답형",
     difficulty: "심화중",
-    title: "x와 m/x의 완전제곱식으로 묶어 구하는 두 갈래의 해",
+    title:
+      "x와 m/x, y와 n/y의 완전제곱식으로 묶어 네 갈래로 나눈 해를 부호 조건으로 가리기",
     ability: "reasoning",
-    plan: "x²+m²/x²을 (x−m/x)²+2m으로 고치고 y의 식도 완전제곱식으로 묶어 두 제곱의 합이 0인 꼴로 만든 뒤, x−m/x=0에서 x²=m이라 x가 두 값임을 써서 x+y의 값을 모두 구한다.",
-    why: "x와 m/x의 곱이 상수라 빼는 쪽의 완전제곱식을 골라야 상수가 맞는 판단과, x²=m에서 x가 두 값이라 답이 두 갈래가 되는 판단이 든다.",
+    plan: "x²+m²/x²을 (x−m/x)²+2m으로, Py²+Pn²/y²을 P(y−n/y)²+2Pn으로 고쳐 두 제곱의 합이 0인 꼴로 만든 뒤, x²=m, y²=n에서 x, y가 각각 두 값이라 네 갈래가 됨을 쓰고, xy<0으로 두 갈래를 버려 남은 값의 곱을 구한다.",
+    why: "x와 m/x의 곱이 상수라 빼는 쪽의 완전제곱식을 골라야 상수가 맞는 판단을 두 문자에 따로 쓰고, x, y가 각각 두 값이라 네 갈래로 나누는 판단과, xy<0이라는 부호 조건으로 그 가운데 두 갈래를 버리는 판단이 이어진다. 부호 조건을 빼면 네 값의 곱이 되어 답이 바뀐다.",
     concepts: [4],
     pre: [SQUARE_CHANGE, COMPLETE_SQ],
-    prompt: `$0$이 아닌 실수 $x$와 실수 $y$가 $x^2+\\dfrac{@}{x^2}+@=0$을 만족시킬 때, $x+y$의 값이 될 수 있는 모든 수의 곱을 구하시오.`,
+    prompt: [
+      `$0$이 아닌 두 실수 $x$, $y$가 $x^2+\\dfrac{@}{x^2}+@+\\dfrac{@}{y^2}=@$, $xy<0$을 만족시킬 때, $x+y$의 값이 될 수 있는 모든 수의 곱을 구하시오.`,
+      `$0$이 아닌 두 실수 $x$, $y$가 $x^2+\\dfrac{@}{x^2}+@+\\dfrac{@}{y^2}=@$, $xy<0$을 만족시킬 때, $x-y$의 값이 될 수 있는 모든 수의 곱을 구하시오.`,
+    ],
     args: [
-      // (2, 1, 3)은 x+y가 5와 1이라 곱이 한 갈래의 값 5와 같아 뺐다.
-      [2, 1, 5],
-      [1, 2, -2],
-      [3, 1, -1],
-      [2, 3, 1],
-      [1, 1, 4],
-    ] as [s: number, P: number, q: number][],
-    make(s: number, P: number, q: number) {
-      need(s > 0 && q !== 0 && q * q !== s * s, "값이 맞지 않습니다.");
-      const [m, m2] = [s * s, s ** 4];
-      const K = P * q * q - 2 * m;
-      const V = (q + s) * (q - s);
-      need(V !== q + s && V !== q - s, "한 갈래만 쓴 값이 답과 같습니다.");
-      const py = shift("y", -q);
-      const sq = `\\left(x-${overX(m)}\\right)^2`;
+      [0, 3, 1, 2],
+      [1, 2, 1, 1],
+      [0, 1, 2, 3],
+      [1, 3, 2, 1],
+      [1, 1, 3, 2],
+    ] as [form: number, s: number, t: number, P: number][],
+    make(form: number, s: number, t: number, P: number) {
+      need(s > 0 && t > 0 && s !== t && P >= 1, "값이 맞지 않습니다.");
+      const [m, n] = [s * s, t * t];
+      const [M, Q, R] = [m * m, P * n * n, 2 * m + 2 * P * n];
+      const e = form ? -1 : 1;
+      /** x+ey 의 값 */
+      const val = (x: number, y: number) => x + e * y;
+      const kept = [
+        [s, -t],
+        [-s, t],
+      ];
+      const vals = kept.map(([x, y]) => val(x, y));
+      const V = vals[0] * vals[1];
+      const sqx = `\\left(x-${overX(m)}\\right)^2`;
+      const sqy = `\\left(y-\\dfrac{${n}}{y}\\right)^2`;
+      const Py = polyT([[P, "y^2"]]);
+      const name = form ? "x-y" : "x+y";
       return {
-        branch: P === 1 ? "y²의 계수가 1" : "y²의 계수가 1이 아님",
-        slots: [
-          m2,
-          polyT([
-            [P, "y^2"],
-            [-2 * P * q, "y"],
-            [K, ""],
-          ]),
-        ],
+        form,
+        branch: form ? "x−y의 값" : "x+y의 값",
+        slots: [M, Py, Q, R],
         answer: `$${V}$`,
         steps: [
-          `$${sq}=x^2-2\\times x\\times ${overX(m)}+\\dfrac{${m2}}{x^2}$이고 $2\\times x\\times ${overX(m)}=${2 * m}$이므로, $x^2+\\dfrac{${m2}}{x^2}=${sq}+${2 * m}$이다.`,
-          `또 $${polyT([
-            [P, "y^2"],
-            [-2 * P * q, "y"],
-          ])}=${cf(P)}(${py})^2-${P * q * q}$이다.`,
-          `따라서 주어진 등식은 $${sq}+${cf(P)}(${py})^2+${2 * m}-${P * q * q}${K ? sgn(K) : ""}=0$, 곧 $${sq}+${cf(P)}(${py})^2=0$이다.`,
-          `$x$, $y$가 실수이므로 두 제곱은 모두 $0$ 이상이고, 그 합이 $0$이므로 $x-${overX(m)}=0$, $${py}=0$이다. $x\\neq 0$이므로 첫 식의 양변에 $x$를 곱하면 $x^2=${m}$, 곧 $x=${s}$ 또는 $x=${-s}$이고, $y=${q}$이다.`,
-          `따라서 $x+y$의 값은 $${s}${sgn(q)}=${s + q}$ 또는 $${-s}${sgn(q)}=${q - s}$이고, 그 곱은 $${timesT(s + q, q - s)}=${V}$이다.`,
+          `$${sqx}=x^2-2\\times x\\times ${overX(m)}+\\dfrac{${M}}{x^2}$이고 $2\\times x\\times ${overX(m)}=${2 * m}$이므로, $x^2+\\dfrac{${M}}{x^2}=${sqx}+${2 * m}$이다. 같은 방법으로 $2\\times y\\times\\dfrac{${n}}{y}=${2 * n}$이므로 $${Py}+\\dfrac{${Q}}{y^2}=${cf(P)}${sqy}+${2 * P * n}$이다.`,
+          `따라서 주어진 등식은 $${sqx}+${cf(P)}${sqy}+${2 * m}+${2 * P * n}=${R}$, 곧 $${sqx}+${cf(P)}${sqy}=0$이다. 두 제곱은 모두 $0$ 이상이므로 $x-${overX(m)}=0$, $y-\\dfrac{${n}}{y}=0$이다.`,
+          `$x\\neq 0$, $y\\neq 0$이므로 양변에 $x$, $y$를 곱하면 $x^2=${m}$, $y^2=${n}$, 곧 $x=${s}$ 또는 $x=${-s}$, $y=${t}$ 또는 $y=${-t}$이고, 순서쌍 $(x, y)$는 ${pairList(
+            [
+              [s, t],
+              [s, -t],
+              [-s, t],
+              [-s, -t],
+            ],
+          )}의 네 갈래이다.`,
+          `$xy<0$이므로 두 수의 부호가 같은 $(${s}, ${t})$, $(${-s}, ${-t})$는 버리고, 남는 ${pairList(kept)}에서 $${name}$의 값은 $${vals.join(", ")}$이다.`,
+          `따라서 구하는 곱은 $${timesT(vals[0], vals[1])}=${V}$이다.`,
         ],
       };
     },
-    check([m2s, ys]) {
-      // x²+M/x²의 최솟값(0이 아닌 실수 x에서 x²=√M일 때 2√M)과 인쇄된 y의 이차식의 최솟값을 따로 구해, 그 합이
-      // 0일 때만 해가 있음을 쓴다.
-      const M = int(m2s);
-      const m = Math.round(Math.sqrt(M));
-      need(m > 0 && m * m === M, "분자가 제곱수가 아닙니다.");
-      const F = numeric(`${ys}=0`);
-      const g = (y: number) => F(0, y);
-      const P = (g(1) + g(-1)) / 2 - g(0);
-      need(P > 0, "y²의 계수가 양수가 아닙니다.");
-      const y = -(g(1) - g(-1)) / 2 / (2 * P);
-      need(Math.abs(g(y) + 2 * m) < 1e-9, "두 최솟값의 합이 0이 아닙니다.");
-      const x = Math.round(Math.sqrt(m));
-      need(x * x === m && Number.isInteger(y), "해가 정수가 아닙니다.");
-      return res((x + y) * (-x + y), [2 * m], [eq("y", y)]);
+    check([Ms, Pys, Qs, Rs], form) {
+      // 인쇄된 수를 다시 읽어, 산술평균과 기하평균의 관계로 두 식의 최솟값 2√M, 2√(PQ)를 따로 구하고 그 합이 우변과
+      // 같을 때만 해가 있음을 쓴다. 해는 x⁴=M, y⁴=Q/P 에서 네 갈래를 모두 넣어 xy<0인 것만 남긴다.
+      const [M, Q, R] = [int(Ms), int(Qs), int(Rs)];
+      const P = Pys === "y^2" ? 1 : int(Pys.replace("y^2", ""));
+      const [mx, my] = [2 * Math.sqrt(M), 2 * Math.sqrt(P * Q)];
+      need(Math.abs(mx + my - R) < 1e-9, "두 최솟값의 합이 우변이 아닙니다.");
+      const [x0, y0] = [M ** 0.25, (Q / P) ** 0.25];
+      need(
+        Number.isInteger(Math.round(x0 * 1e9) / 1e9) &&
+          Number.isInteger(Math.round(y0 * 1e9) / 1e9),
+        "해가 정수가 아닙니다.",
+      );
+      const [x, y] = [Math.round(x0), Math.round(y0)];
+      let V = 1;
+      for (const a of [x, -x])
+        for (const b of [y, -y]) if (a * b < 0) V *= form ? a - b : a + b;
+      return res(V, [mx], [Math.sqrt(Q / P) * 2]);
     },
   }),
   spec({
@@ -525,8 +538,8 @@ export const harder22: readonly HighSpec[] = [
       [0, 1, 1, 1, -1, 2],
       [1, 1, -3, 3, 2, 1],
       [0, 2, 1, 1, 1, -3],
-      [1, 1, 1, 2, 3, -2],
-      [0, 2, 3, 2, -2, 1],
+      [1, 3, 1, 1, 2, -1],
+      [0, 1, -3, 5, -2, 1],
     ] as [
       form: number,
       A: number,
@@ -571,6 +584,14 @@ export const harder22: readonly HighSpec[] = [
         [mid, "x"],
         [C * t * t + Ey * t + F, ""],
       ]);
+      /** 판별식을 −k(y+t)²으로 잘못 묶었을 때: y=−t 에서 중근 x=(Bt−Dc)/(2A) */
+      const slipNum = form ? -t * (B * t - Dc) : B * t - Dc - 2 * A * t;
+      const slip = fracT(slipNum, 2 * A);
+      need(slipNum !== answer * 2 * A, "흔한 오류로도 답이 같습니다.");
+      // y에 대한 이차방정식으로 본 판별식 D'=(Bx+Ey)²−4C(Ax²+Dc·x+F)
+      const [e1, e0] = [2 * B * Ey - 4 * C * Dc, Ey * Ey - 4 * C * F];
+      const px = shift("x", -x0);
+      const other = form ? -x0 * t : -x0 + t;
       return {
         form,
         branch: A === 1 ? "x²의 계수가 1" : "x²의 계수가 1이 아님",
@@ -595,22 +616,26 @@ export const harder22: readonly HighSpec[] = [
               [d0, ""],
             ])}=${-k}(${py})^2$이다.`,
             "판별식은 세웠으나 $y$에 대한 완전제곱식의 꼴로 정리하지 못했다.",
-            `$x$에 대하여 완전제곱식으로 묶어 $${cf(A)}\\left(x+\\dfrac{${lin}}{${2 * A}}\\right)^2+${fracT(k, 4 * A)}(${py})^2=0$으로 고쳐도 된다.`,
-            A === 1
-              ? `판별식을 $${sqLin}+4(${quadY})$로 써 부호를 잘못 썼다.`
-              : `판별식을 $${sqLin}-4(${quadY})$로 써 $x^2$의 계수 $${A}$를 곱하지 않았다.`,
+            `$x$에 대하여 완전제곱식으로 묶어 $${cf(A)}\\left(x+\\dfrac{${lin}}{${2 * A}}\\right)^2+${fracT(k, 4 * A)}(${py})^2=0$으로 고쳐도 된다. 또 문자를 바꾸어 $y$에 대하여 정리하면 $y$에 대한 이차방정식의 판별식은 $D'=${polyT(
+              [
+                [d2, "x^2"],
+                [e1, "x"],
+                [e0, ""],
+              ],
+            )}=${-k}(${px})^2$이 되어도 된다.`,
+            `판별식을 $${-k}(${shift("y", t)})^2$으로 부호를 잘못 묶어 $y=${-t}$, 중근 $x=${fracT(B * t - Dc, 2 * A)}$로 보고 ${form ? "$xy$" : "$x+y$"}의 값을 $${slip}$로 구했다.`,
           ],
           [
             `$x$가 실수이므로 $D\\geq 0$이어야 한다. 그런데 $y$가 실수이면 $${-k}(${py})^2\\leq 0$이므로 $D=0$이고, $${py}=0$, 곧 $y=${t}$이다.`,
             "$x$가 실수일 조건 $D\\geq 0$은 세웠으나 $y$의 값을 정하지 못했다.",
-            `앞의 다른 풀이로 고친 경우에는 두 항이 모두 $0$ 이상이고 합이 $0$이므로 $${py}=0$, 곧 $y=${t}$라 해도 된다.`,
+            `앞의 다른 풀이로 고친 경우에는 두 항이 모두 $0$ 이상이고 합이 $0$이므로 $${py}=0$, 곧 $y=${t}$라 해도 된다. $y$에 대하여 정리한 경우에는 $y$가 실수이므로 $D'\\geq 0$이고 $${-k}(${px})^2\\leq 0$이므로 $D'=0$, 곧 $x=${x0}$이라 해도 된다.`,
             "$D>0$이어야 한다고 보아 해가 없다고 했다.",
           ],
           [
             `$y=${t}$이면 $D=0$이므로 이차방정식은 중근 $x=-\\dfrac{${lin}}{${2 * A}}=\\dfrac{${-mid}}{${2 * A}}=${x0}$을 가진다.`,
             "$y$의 값은 구했으나 $x$의 값을 구하지 못했다.",
-            `$y=${t}$을 주어진 등식에 넣으면 $${inX}=0$, 곧 $${cf(A)}(${shift("x", -x0)})^2=0$이므로 $x=${x0}$이라 해도 되고, 앞의 다른 풀이로 고친 경우에는 $x+\\dfrac{${lin}}{${2 * A}}=0$에 $y=${t}$을 넣어도 된다.`,
-            `중근을 $x=\\dfrac{${mid}}{${2 * A}}$로 부호를 잘못 써 $x=${-x0}$로 보았다.`,
+            `$y=${t}$을 주어진 등식에 넣으면 $${inX}=0$, 곧 $${cf(A)}(${px})^2=0$이므로 $x=${x0}$이라 해도 되고, 앞의 다른 풀이로 고친 경우에는 $x+\\dfrac{${lin}}{${2 * A}}=0$에 $y=${t}$을 넣어도 된다. $y$에 대하여 정리한 경우에는 $x=${x0}$일 때 $D'=0$이므로 $y$는 중근 $-\\dfrac{${B * x0 + Ey}}{${2 * C}}=${t}$이다.`,
+            `중근을 $x=\\dfrac{${mid}}{${2 * A}}$로 부호를 잘못 써 $x=${-x0}$로 보아 ${form ? "$xy$" : "$x+y$"}의 값을 $${other}$로 구했다.`,
           ],
           `그러므로 ${form ? `$xy=${timesT(x0, t)}=${answer}$` : `$x+y=${x0}${sgn(t)}=${answer}$`}이다.`,
         ],
@@ -686,6 +711,16 @@ export const harder22: readonly HighSpec[] = [
       const answer = pairList(kept);
       const ab = a * b;
       const ds = divisorsOf(ab);
+      /** 흔한 오류를 끝까지 따라간 순서쌍 — 분모가 0인 것은 버린 뒤 */
+      const listOf = (l: number[][]) => {
+        const ok = l.filter(([x, y]) => x !== 0 && y !== 0);
+        return ok.length ? `${pairList(ok)}로 구했다` : "없다고 했다";
+      };
+      const flipped = pairsOf(-N).map(([u, v]) => [u + a, v + e * b]);
+      const halfOnly = all
+        .filter(([u, v]) => u <= v)
+        .map(([u, v]) => [u + a, v + e * b]);
+      const minusA = all.map(([u, v]) => [u - a, v + e * b]);
       return {
         form,
         branch: form ? "두 분수의 차" : "두 분수의 합",
@@ -698,10 +733,12 @@ export const harder22: readonly HighSpec[] = [
               ? `이를 정리하면 $xy+${b}x-${a === 1 ? "" : a}y=0$이고, 양변에서 $${ab}$을 빼면 $(${F1})(${F2})=${N}$이다.`
               : `이를 정리하면 $xy-${b}x-${a === 1 ? "" : a}y=0$이고, 양변에 $${ab}$을 더하면 $(${F1})(${F2})=${N}$이다.`,
             "분모는 없앴으나 두 일차식의 곱으로 고치지 못했다.",
-            form
-              ? `$y$에 대하여 풀어 $y=\\dfrac{${b}x}{${a}-x}=-${b}+\\dfrac{${ab}}{${a}-x}$로 고친 뒤, $${a}-x$가 $${ab}$의 약수(음수 포함)여야 한다고 따져도 된다.`
-              : `$y$에 대하여 풀어 $y=\\dfrac{${b}x}{x-${a}}=${b}+\\dfrac{${ab}}{x-${a}}$로 고친 뒤, $x-${a}$가 $${ab}$의 약수(음수 포함)여야 한다고 따져도 된다.`,
-            `${form ? "양변에서" : "양변에"} $${ab}$을 ${form ? "빼지" : "더하지"} 않고 $(${F1})(${F2})=0$으로 놓았다.`,
+            `$x=${a}$이면 $\\dfrac{${a}}{x}=1$이라 $\\dfrac{${b}}{y}=0$이 되어 해가 없으므로 $x\\neq ${a}$이다. 그래서 ${
+              form
+                ? `$y$에 대하여 풀어 $y=\\dfrac{${b}x}{${a}-x}=-${b}+\\dfrac{${ab}}{${a}-x}$로 고친 뒤, $${a}-x$가 $${ab}$의 약수(음수 포함)여야 한다고 따져도 된다.`
+                : `$y$에 대하여 풀어 $y=\\dfrac{${b}x}{x-${a}}=${b}+\\dfrac{${ab}}{x-${a}}$로 고친 뒤, $x-${a}$가 $${ab}$의 약수(음수 포함)여야 한다고 따져도 된다.`
+            }`,
+            `${form ? "양변에서 뺄" : "양변에 더할"} $${ab}$의 부호를 잘못 써 $(${F1})(${F2})=${-N}$으로 놓아 순서쌍을 ${listOf(flipped)}.`,
           ],
           [
             `$x$, $y$가 정수이므로 $${F1}$, $${F2}$도 정수이고, 곱이 $${N}$인 두 정수의 짝 $(${F1}, ${F2})$는 ${form ? `$${F1}$이 음수인 것까지` : "음수의 짝까지"} ${pairList(all)}의 $${all.length}$가지이다.`,
@@ -709,13 +746,13 @@ export const harder22: readonly HighSpec[] = [
               ? `$${F1}$이 양수인 짝은 찾았으나 음수인 짝을 따지지 않았다.`
               : "양수인 짝은 찾았으나 음수인 짝을 따지지 않았다.",
             `앞의 다른 풀이로 고친 경우에는 $${form ? `${a}-x` : `x-${a}`}$가 $${ds.map((d) => `\\pm ${d}`).join(", ")}$ 가운데 하나라고 써도 된다.`,
-            `$${F1}$과 $${F2}$의 차례를 바꾼 짝을 같은 것으로 보아 빠뜨렸다.`,
+            `$${F1}$과 $${F2}$의 차례를 바꾼 짝을 같은 것으로 보아 $${F1}\\leq ${F2}$인 짝만 써서 순서쌍을 ${listOf(halfOnly)}.`,
           ],
           [
             `$${F1}=u$, $${F2}=v$라 하면 $x=u+${a}$, $y=v${sgn(e * b)}$이므로 순서쌍 $(x, y)$는 짝의 차례대로 ${pairList(every)}이다. 이 가운데 짝 $(${zero[0]}, ${zero[1]})$에서 나온 $(0, 0)$은 분모가 $0$이 되어 버리고, 남는 것은 $${kept.length}$개이다.`,
             "순서쌍은 구했으나 분모가 $0$이 되는 $(0, 0)$을 버리지 않았다.",
             `앞의 다른 풀이로 고친 경우에는 약수마다 $x$, $y$를 구하고, $x=0$이 되는 것은 처음 식에 넣을 수 없어 버린다고 써도 된다.`,
-            `$x=u-${a}$로 부호를 잘못 써서 $x$를 구했다.`,
+            `$x=u-${a}$로 부호를 잘못 써서 순서쌍을 ${listOf(minusA)}.`,
           ],
           `그러므로 구하는 순서쌍은 ${answer}이다.`,
         ],
