@@ -33,16 +33,15 @@ import { spec, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { sign } from "./kit";
 import { V, X } from "./linear";
+import { squareFreePart } from "./same";
 import { gcd, least, turn } from "./x10kit";
 
 const EXPAND = "m2-01-08-c1";
-const SQUARE = "m3-02-02-c4";
 const GAP = "m3-02-02-c6";
 const ZERO = "m3-03-01-c4";
 const DIVISORS = "m1-01-02-c5";
 
 const Y = V("y");
-const Z = V("z");
 const sorted = (...vs: number[]) => [...vs].sort((x, y) => x - y).join(",");
 /** 두 수의 짝을 순서 · 부호 바꾸기로 지운 열쇠(`x11.ts`의 것과 같다) */
 const pairKey = (a: number, b: number) =>
@@ -51,7 +50,7 @@ const pairKey = (a: number, b: number) =>
 const gapKey = (p: number, k: number) =>
   `gp:${least(`${p},${k}`, `${-k},${-p}`, `${-p},${-k}`, `${k},${p}`)}`;
 /** 정답과 다르고 서로 다른 잘못의 수 */
-const real = (out: number, ws: readonly (readonly [unknown, string])[]) =>
+const real = (out: unknown, ws: readonly (readonly [unknown, string])[]) =>
   new Set(ws.map(([v]) => v).filter((v) => v !== out)).size;
 /** 계수 c를 문자 앞에 붙인다(1이면 생략, -1이면 -만). */
 const cf = (c: number, rest: string) =>
@@ -135,12 +134,14 @@ const drafted: HighSpec[] = [
       "다항식 $@$를 인수분해하면 $(ax+by)(cx^2+dxy+ey^2)$일 때, 정수 $a$, $b$, $c$, $d$, $e$에 대하여 $a+b+c+d+e$의 값은? (단, $a>0$)",
     args: [],
     more: {
-      domain: "x의 계수 p는 1~4, y의 계수 k는 ±1~5",
+      // x의 계수가 1이면 합과 차의 공식을 맞바꾸어 써도, x²의 계수를 제곱하지 않아도 정답이 나온다(HC10111 검토 5 —
+      // x³+y³은 차의 공식으로 풀어도 3). 그래서 2부터 둔다.
+      domain: "x의 계수 p는 2~4, y의 계수 k는 ±1~5",
       when: "p와 |k|가 서로소이고, 실제 잘못 넷이 서로 다르고 정답과 다르다.",
       branch: "세제곱의 합 / 차",
       load: "계수 125 이하",
       each: () =>
-        spread(grid(span(1, 4), nonzero(5)), "coefficients-of-cube-factors"),
+        spread(grid(span(2, 4), nonzero(5)), "coefficients-of-cube-factors"),
       test: (p, k) =>
         (gcd(p, k) !== 1 && "식 전체의 배수") ||
         (real(p + k + p * p - p * k + k * k, factors(p, k)) < 4 &&
@@ -162,7 +163,7 @@ const drafted: HighSpec[] = [
           slots: [F.tex],
           answer: `$${out}$`,
           steps: [
-            `$${F.tex}=${A.tex.length === 1 ? A.tex : `(${A.tex})`}^3${k > 0 ? "+" : "-"}${Math.abs(k) === 1 ? "y" : `(${Math.abs(k)}y)`}^3$이므로 세제곱의 ${k > 0 ? "합" : "차"}의 공식을 쓴다.`,
+            `$${F.tex}=(${A.tex})^3${k > 0 ? "+" : "-"}${Math.abs(k) === 1 ? "y" : `(${Math.abs(k)}y)`}^3$이므로 세제곱의 ${k > 0 ? "합" : "차"}의 공식을 쓴다.`,
             `$${F.tex}=(${A.plus(B).tex})(${M.tex})$이고, 이차식인 인수의 가운데 항의 부호는 일차식의 부호와 반대이다.`,
             `$a=${p}$, $b=${k}$, $c=${p * p}$, $d=${-p * k}$, $e=${k * k}$이므로 $a+b+c+d+e=${out}$이다.`,
           ],
@@ -189,62 +190,8 @@ const drafted: HighSpec[] = [
   }),
 
   /* ── 기본 · 단답형 ──
-   * 새로운 것: x의 계수가 1이 아닌 세 항의 합의 제곱에서 두 계수를 묻는다. 공개한 six-terms-into-one-square는 x의
-   * 계수가 1이다. */
-  spec<[number, number, number]>({
-    key: "square-of-three-with-a-lead",
-    format: "단답형",
-    difficulty: "기본",
-    title: "x의 계수가 정해진 세 항의 합의 제곱",
-    ability: "calculation",
-    plan: "세 항의 합의 제곱을 펼친 꼴과 견주어 xy, zx의 계수로 두 계수를 정한다.",
-    why: "세 항의 합의 제곱 공식을 거꾸로 읽어 계수를 정한다.",
-    concepts: [1],
-    pre: [EXPAND, SQUARE],
-    prompt:
-      "다항식 $@$를 인수분해하면 $(@x+ay+bz)^2$일 때, 정수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.",
-    args: [],
-    more: {
-      domain: "x의 계수 p는 2, 3, 두 계수 a, b는 ±1~5",
-      when: "p, a, b의 최대공약수가 1이고 a+b≠0이다.",
-      branch: "두 계수의 부호가 같음 / 다름",
-      load: "계수 100 이하",
-      each: () =>
-        spread(
-          grid([2, 3], nonzero(5), nonzero(5)),
-          "square-of-three-with-a-lead",
-        ),
-      test: (p, a, b) =>
-        (gcd(gcd(p, a), b) !== 1 && "식 전체의 배수") ||
-        (a + b === 0 && "답이 0"),
-      count: 4,
-      // y를 -y로, z를 -z로 바꾸거나 y와 z를 맞바꾸면 같은 문항이다.
-      twin: (p, a, b) => `${p}|${sorted(Math.abs(a), Math.abs(b))}`,
-      same: (p, a, b) => [`s3p:${p}|${sorted(Math.abs(a), Math.abs(b))}`],
-    },
-    make(p, a, b) {
-      const F = X.times(p).plus(Y.times(a)).plus(Z.times(b)).pow(2);
-      return {
-        branch: a * b > 0 ? "두 계수의 부호가 같음" : "두 계수의 부호가 다름",
-        slots: [F.tex, p],
-        answer: `$${a + b}$`,
-        steps: [
-          `$(${p}x+ay+bz)^2=${p * p}x^2+a^2y^2+b^2z^2+${2 * p}axy+2abyz+${2 * p}bzx$이다.`,
-          `$xy$의 계수를 견주면 $${2 * p}a=${2 * p * a}$이므로 $a=${a}$이고, $zx$의 계수를 견주면 $${2 * p}b=${2 * p * b}$이므로 $b=${b}$이다.`,
-          `이때 $y^2$, $z^2$, $yz$의 계수 $${a * a}$, $${b * b}$, $${2 * a * b}$도 주어진 식과 같다. 따라서 $a+b=${a + b}$이다.`,
-        ],
-      };
-    },
-    check([F, ps]) {
-      const p = int(ps);
-      const f = E(F);
-      const a = int(coef(put(put(f, "y", 1), "z", 0), "x", 1)) / (2 * p);
-      const b = int(coef(put(put(f, "y", 0), "z", 1), "x", 1)) / (2 * p);
-      need(Number.isInteger(a) && Number.isInteger(b));
-      need(same(f, E(`(${p}x+(${a})y+(${b})z)^2`)));
-      return res(a + b, eq("a", a), eq("b", b));
-    },
-  }),
+   * square-of-three-with-a-lead(x의 계수가 정해진 세 항의 합의 제곱)는 걷었다 — six-terms-into-one-square를 넓힌
+   * 다섯과 판단이 같다(HC10111 검토 4: 15~23은 다섯만). 비슷한 것으로 채우지 않는다. */
 
   /* ── 기본 · 서술형 ──
    * 새로운 것: 수의 세제곱의 합과 차가 두 수의 합과 차로 나누어떨어짐을 설명하고 몫을 구한다. 공개한
@@ -387,11 +334,13 @@ const drafted: HighSpec[] = [
         slots: [F.tex, x, y],
         answer: `$(${A.tex})^3$, $${t ** 3}$`,
         steps: [
-          `네 항의 계수가 세제곱수와 그 $3$배 꼴인지 살핀다.`,
+          // HC10111 검토 2(막는 흠): 가운데 계수는 세제곱수의 3배가 아니다(6=3×2 …) — 공식의 꼴로 살핀다.
+          `처음 항과 끝 항이 세제곱 꼴이고, 가운데 두 항이 $3a^2b$, $3ab^2$ 꼴인지 살핀다.`,
           [
             `처음 항은 $${px}^3$, 끝 항은 ${q < 0 ? "$-1$과 " : ""}$${qy}^3$${q < 0 ? "의 곱" : ""}이고 가운데 두 항이 $3\\times ${px}^2\\times ${qy}$, $3\\times ${px}\\times ${qy}^2$${q < 0 ? "에 부호가 번갈아 붙은 꼴" : "의 꼴"}이다. 따라서 $a=${ax}$, $b=${by}$로 놓으면 $(a${q < 0 ? "-" : "+"}b)^3$을 펼친 꼴이다.`,
             `처음 항과 끝 항을 세제곱으로 나타내었다.`,
-            `$x$에 대하여 내림차순으로 정리하고 $(${ax}+ky)^3$을 펼친 식과 계수를 견주어도 된다.`,
+            // 주어진 식이 이미 내림차순이라 «정리하고»는 뜻이 없다(HC10111 검토).
+            `$(${ax}+ky)^3$을 펼친 식과 계수를 견주어도 된다.`,
             q < 0
               ? `$y^3$의 계수의 부호를 보지 않고 $(${ax}+${by})^3$으로 놓았다.`
               : `가운데 두 항의 계수에 $3$이 곱해져 있음을 보지 않고 견주었다.`,
@@ -400,7 +349,8 @@ const drafted: HighSpec[] = [
           [
             `$x=${x}$, $y=${y}$이면 $${A.tex}=${p === 1 ? "" : `${p}\\times `}${x}${q === 1 ? "+" : q === -1 ? "-" : `${sgn(q)}\\times `}${q === 1 || q === -1 ? wrap(y) : wrap(y)}=${t}$이므로 구하는 값은 $${wrap(t)}^3=${t ** 3}$이다.`,
             `일차식의 값을 구하였다.`,
-            `주어진 식에 $x=${x}$, $y=${y}$를 바로 넣어 계산해도 된다.`,
+            // 발문이 «이를 이용하여»라 인수분해하지 않고 바로 넣는 풀이는 대안이 아니다(HC10111 검토).
+            `일차식의 두 항의 값 $${p * x}$, $${q * y}$를 먼저 구해 더한 뒤 세제곱해도 된다.`,
             `일차식의 값 $${t}$를 세제곱하지 않았다.`,
           ],
           `따라서 인수분해한 식은 $(${A.tex})^3$이고, 구하는 값은 $${t ** 3}$이다.`,
@@ -421,16 +371,17 @@ const drafted: HighSpec[] = [
   }),
 
   /* ── 응용 · 객관식 ──
-   * 새로운 것: 일차식을 넣은 a⁴+a²b²+b⁴의 인수분해 — 묶음으로 보고 공식을 쓴 뒤 되돌린다. 공개한
-   * explain-the-fourth-power-formula는 문자 하나의 배수를 넣는다. */
+   * 새로운 것: 일차식을 넣은 a⁴+a²b²+b⁴의 인수분해 — 일차식을 공식의 A에 그대로 넣는다(공개-31~35가 세제곱
+   * 공식에 일차식을 넣는 것과 같은 도구. 치환해서 되돌리는 풀이는 HC10112의 도구라 쓰지 않는다 — HC10111 검토 1).
+   * 공개한 explain-the-fourth-power-formula는 문자 하나의 배수를 넣는다. */
   spec<[number, number]>({
     key: "shifted-fourth-power-formula",
     format: "객관식",
     difficulty: "응용",
     title: "일차식을 넣은 네제곱식의 인수분해",
     ability: "understanding",
-    plan: "x+p를 한 문자로 보아 a⁴+a²b²+b⁴의 공식을 쓰고, 다시 x로 되돌려 정리한다.",
-    why: "치환과 네제곱식의 공식을 잇고 되돌리는 계산까지 한다.",
+    plan: "$A^4+A^2B^2+B^4=(A^2+AB+B^2)(A^2-AB+B^2)$에 일차식을 $A$로 그대로 넣고, 두 인수를 전개하여 정리한다.",
+    why: "일차식을 공식의 한 밑으로 넣고, 두 인수의 전개까지 바르게 한다.",
     concepts: [5],
     pre: [EXPAND, GAP],
     prompt:
@@ -438,17 +389,21 @@ const drafted: HighSpec[] = [
     args: [],
     more: {
       domain: "안쪽 상수 p는 ±1~4, k는 1~4",
-      when: "실제 잘못 넷이 서로 다르고 정답과 다르다.",
+      when: "p≠-1(두 인수를 같은 것으로 놓아도 a+b=c+d라 답이 같아진다 — 검토 40), 실제 잘못 넷이 서로 다르고 정답과 다르다.",
       branch: "안쪽 일차식의 상수항이 양수 / 음수",
       load: "답 100 이하",
       each: () =>
         spread(grid(nonzero(4), span(1, 4)), "shifted-fourth-power-formula"),
       test: (p, k) =>
-        real(2 * p * p + 4 * p + 2 * k * k, quartic(p, k)) < 4 && "오답이 겹침",
+        (p === -1 && "두 인수를 같게 놓아도 답이 같음") ||
+        (real(2 * p * p + 4 * p + 2 * k * k, quartic(p, k)) < 4 &&
+          "오답이 겹침"),
       count: 4,
-      // x를 -x로 바꾸면 p의 부호만 바뀐다.
-      twin: (p, k) => `${Math.abs(p)},${k}`,
-      same: (p, k) => [`f4s:${Math.abs(p)},${k}`],
+      // x를 옮기면 p만 바뀐다(검토: 39 · 40은 x+3과 x-1의 평행이동) — k만 남는다. 평행이동하면
+      // common-factor-of-cube-and-fourth-power의 네제곱식과 같은 식이 되지만 묻는 것이 달라 열쇠를 나누지 않는다
+      // (검토: «38의 식은 68의 x⁴+x²+1을 평행이동한 것이고, 묻는 것은 다르다»).
+      twin: (_p, k) => `${k}`,
+      same: (_p, k) => [`f4s:${k}`],
     },
     make(p, k) {
       const u = `(x${sgn(p)})`;
@@ -464,8 +419,8 @@ const drafted: HighSpec[] = [
           slots: [F],
           answer: `$${out}$`,
           steps: [
-            `$x${sgn(p)}=t$로 놓으면 주어진 식은 $t^4${k === 1 ? "+" : `+${k * k}`}t^2+${k ** 4}$이고, $A^4+A^2B^2+B^4$에 $A=t$, $B=${k}$를 넣은 꼴이므로 $(t^2+${cf(k, "t")}+${k * k})(t^2-${cf(k, "t")}+${k * k})$로 인수분해된다.`,
-            `$t=x${sgn(p)}$를 되돌려 넣으면 $t^2+${cf(k, "t")}+${k * k}=${q1}$, $t^2-${cf(k, "t")}+${k * k}=${q2}$이다.`,
+            `주어진 식은 $A^4+A^2B^2+B^4$에 $A=x${sgn(p)}$, $B=${k}$를 넣은 꼴이므로 공식 $A^4+A^2B^2+B^4=(A^2+AB+B^2)(A^2-AB+B^2)$에 의해 주어진 식을 인수분해하면 $\\{${u}^2+${cf(k, u)}+${k * k}\\}\\{${u}^2-${cf(k, u)}+${k * k}\\}$이다.`,
+            `두 인수를 전개하면 $${u}^2+${cf(k, u)}+${k * k}=${q1}$, $${u}^2-${cf(k, u)}+${k * k}=${q2}$이다.`,
             `따라서 $a+b+c+d=${a}${sgn(b)}${c === 0 ? "" : sgn(c)}${sgn(d)}=${out}$이다.`,
           ],
           wrong: quartic(p, k),
@@ -968,10 +923,19 @@ const drafted: HighSpec[] = [
     make(x, y) {
       const N = x ** 3 - y ** 3;
       const ds = small(N);
+      // 버리는 경우마다 까닭을 적는다(HC10111 검토 — 3의 배수가 아님 / 이웃한 두 곱 사이에 낌).
       const say = (d: number) => {
         const w = N / d - d * d;
         const ys = span(1, 40).filter((v) => 3 * v * v + 3 * d * v === w);
-        return `$x-y=${d}$이면 $3y^2+${3 * d}y=${w}$${ys.length ? `에서 $y=${ys[0]}$이` : `을 만족시키는 자연수 $y$가 없`}`;
+        const head = `$x-y=${d}$이면 $3y^2+${3 * d}y=${w}$`;
+        if (ys.length) return `${head}에서 $y=${ys[0]}$이`;
+        if (w % 3)
+          return `${head}인데 좌변은 $3$의 배수이고 $${w}\\div 3$은 자연수가 아니므로 자연수 $y$가 없`;
+        const W = w / 3;
+        if (W < 1 + d)
+          return `${head}에서 $y(y+${d})=${W}$이어야 하는데, $y=1$일 때 이미 $${1 + d}$이므로 자연수 $y$가 없`;
+        const q = span(1, 40).find((v) => (v + 1) * (v + 1 + d) > W)!;
+        return `${head}에서 $y(y+${d})=${W}$이어야 하는데, $y=${q}$일 때 $${q * (q + d)}$, $y=${q + 1}$일 때 $${(q + 1) * (q + 1 + d)}$이고 $y$가 커지면 $y(y+${d})$도 커지므로 자연수 $y$가 없`;
       };
       return {
         branch: (x - y) % 2 ? "두 수의 차가 홀수" : "두 수의 차가 짝수",
@@ -1003,7 +967,8 @@ const drafted: HighSpec[] = [
   spec<[number, number]>({
     key: "fourth-power-formula-backwards",
     format: "단답형",
-    difficulty: "심화하",
+    // HC10111 검토 6: 공식으로 나눈 뒤 두 식을 더하고 빼면 끝나 경우 나누기 · 조건 해석이 없다 — 응용으로.
+    difficulty: "응용",
     title: "네제곱식과 한 인수의 값으로 구하는 식의 값",
     ability: "problem_solving",
     plan: "x⁴+x²y²+y⁴을 두 이차식의 곱으로 나누어 다른 인수의 값을 얻고, 두 인수를 더하고 빼서 x²+y²과 xy를 구한다.",
@@ -1046,7 +1011,8 @@ const drafted: HighSpec[] = [
         steps: [
           `$x^4+x^2y^2+y^4=(x^2+y^2)^2-x^2y^2=(x^2+xy+y^2)(x^2-xy+y^2)$이므로 $${A}=${B}\\times (x^2-xy+y^2)$, 즉 $x^2-xy+y^2=${W}$이다.`,
           `두 식 $x^2+xy+y^2=${B}$, $x^2-xy+y^2=${W}$을 변끼리 더하면 $2(x^2+y^2)=${B + W}$, 빼면 $2xy=${B - W}$이므로 $x^2+y^2=${q}$, $xy=${xy}$이다.`,
-          `이때 $(x-y)^2=x^2+y^2-2xy=${q - 2 * xy}$은 $0$ 이상이므로 두 실수 $x$, $y$가 실제로 있다. 따라서 $x^3y+xy^3=xy(x^2+y^2)=${wrap(xy)}\\times ${q}=${xy * q}$이다.`,
+          // HC10111 검토 2(막는 흠): xy가 음수이면 (x-y)²≥0만으로는 실수가 있음을 보이지 못한다 — (x+y)²도 함께 본다.
+          `이때 $(x+y)^2=x^2+y^2+2xy=${q + 2 * xy}$, $(x-y)^2=x^2+y^2-2xy=${q - 2 * xy}$이 모두 $0$ 이상이므로 $x+y$, $x-y$가 실수로 정해지고 두 실수 $x$, $y$가 실제로 있다. 따라서 $x^3y+xy^3=xy(x^2+y^2)=${wrap(xy)}\\times ${q}=${xy * q}$이다.`,
         ],
       };
     },
@@ -1072,7 +1038,9 @@ const drafted: HighSpec[] = [
   spec<[number, number]>({
     key: "two-reals-with-a-cubic-relation",
     format: "서술형",
-    difficulty: "심화하",
+    // HC10111 검토 6: 조건 해석이 x≠y 하나뿐이고 나머지는 응용인 sum-and-product-from-a-cube-sum과 같은 계산 —
+    // 응용으로. 심화하 서술형에는 공개 유형 둘(never-prime-sum-of-cubes · shifted-cube-has-one-zero)이 남는다.
+    difficulty: "응용",
     title: "같은 삼차 관계식을 만족시키는 서로 다른 두 실수",
     ability: "reasoning",
     plan: "식을 한쪽으로 모아 x-y로 묶고, 서로 다르다는 조건으로 둘째 인수가 0임을 얻은 뒤 합과 잇는다.",
@@ -1148,9 +1116,104 @@ const drafted: HighSpec[] = [
       );
     },
   }),
+
+  /* ── 심화중 · 객관식 ──
+   * hidden-difference-in-cubes를 늘린 자리(HC10111 검토 7). 공개한 판의 그리기는 두 수가 자연수인 것만 그려서, xy를
+   * 두 자연수의 곱으로 나누어 첫 식에 넣어 보기만 해도 정답이 남는다(106~108). 여기서는 (x-y)²+4xy가 제곱수가
+   * 아니게 두어 두 수가 무리수가 되게 한다 — 보기의 값을 넣어 볼 두 수가 없다. 판단(셋째 문자로 보는 발상 · 양수
+   * 조건 · 합의 제곱)은 공개 유형과 같다. */
+  spec<[number, number]>({
+    key: "hidden-difference-with-an-irrational-sum",
+    format: "객관식",
+    difficulty: "심화중",
+    title: "세제곱의 관계식에 숨은 두 수의 차 — 무리수인 두 수",
+    ability: "reasoning",
+    plan: "수까지 세제곱으로 보아 세 문자의 공식에 맞추고, 양수 조건으로 두 수의 차를 정한 뒤 합의 제곱으로 잇는다.",
+    why: "수를 셋째 문자로 보는 발상과 양수 조건으로 둘째 인수를 버리는 해석, 합의 제곱의 변형이 함께 든다.",
+    concepts: [4],
+    pre: ["m3-02-01-c9", ZERO, "m3-01-01-c1"],
+    prompt:
+      "두 양수 $x$, $y$가 $x^3-y^3-@xy=@$, $xy=@$을 만족시킬 때, $x+y$의 값은?",
+    args: [],
+    more: {
+      domain: "두 수의 차 k는 1~5, 두 수의 곱 m은 1~30",
+      when: "k²+4m이 제곱수가 아니고(두 수가 무리수), 실제 잘못 넷이 서로 다르고 정답과 다르다.",
+      branch: "두 수의 차가 홀수 / 짝수",
+      load: "곱 30 이하",
+      each: () =>
+        spread(
+          grid(span(1, 5), span(1, 30)),
+          "hidden-difference-with-an-irrational-sum",
+        ),
+      test: (k, m) =>
+        (squareRoot(k * k + 4 * m) !== undefined && "두 수가 유리수") ||
+        (real(rad(k * k + 4 * m), gaps(k, m)) < 4 && "오답이 겹침"),
+      count: 4,
+      // x, y를 같은 배로 늘이면 k는 λ배, m은 λ²배가 된다 — m/k²이 남는다.
+      twin: (k, m) => `${m / gcd(m, k * k)}/${(k * k) / gcd(m, k * k)}`,
+      same: (k, m) => [`hq:${m / gcd(m, k * k)}/${(k * k) / gcd(m, k * k)}`],
+    },
+    make(k, m) {
+      const D = k * k + 4 * m;
+      return turn(
+        {
+          branch: k % 2 ? "두 수의 차가 홀수" : "두 수의 차가 짝수",
+          slots: [3 * k, k ** 3, m],
+          answer: `$${rad(D)}$`,
+          roots: true,
+          steps: [
+            `$${k ** 3}=${k}^3$을 좌변으로 옮기면 $x^3+(-y)^3+(-${k})^3-3\\times x\\times (-y)\\times (-${k})=0$이다. $a=x$, $b=-y$, $c=-${k}$로 놓고 $a^3+b^3+c^3-3abc$의 공식을 쓰면 $(x-y-${k})\\times \\dfrac{1}{2}\\{(x+y)^2+(-y+${k})^2+(-${k}-x)^2\\}=0$이다.`,
+            `$x$와 $y$가 양수이므로 $(x+y)^2$은 $0$보다 크고, 둘째 인수는 $0$이 될 수 없다. 따라서 $x-y=${k}$이다.`,
+            `$(x+y)^2=(x-y)^2+4xy=${k * k}+4\\times ${m}=${D}$이고 $x+y$는 양수이므로 $x+y=${rad(D)}$이다.`,
+          ],
+          wrong: gaps(k, m),
+        },
+        k,
+        m,
+      );
+    },
+    check([u, w, ms]) {
+      const [a, c, m] = [u, w, ms].map((v) => int(v));
+      const k = cubeRoot(c);
+      need(a === 3 * k && k > 0 && m > 0);
+      const D = k * k + 4 * m;
+      need(squareRoot(D) === undefined);
+      // 두 수를 직접 구해 첫 식을 확인한다.
+      const [x, y] = [(Math.sqrt(D) + k) / 2, (Math.sqrt(D) - k) / 2];
+      need(y > 0 && Math.abs(x ** 3 - y ** 3 - a * x * y - c) < 1e-6);
+      return res(`$${rad(D)}$`, eq("x-y", k), eq("(x+y)^2", D));
+    },
+  }),
 ];
 
 /* ── 도움 함수 ── */
+
+/** √R을 k√n 꼴로(제곱수이면 정수) */
+function rad(R: number): string {
+  const n = squareFreePart(R);
+  const f = Math.round(Math.sqrt(R / n));
+  return n === 1 ? `${f}` : `${f === 1 ? "" : f}\\sqrt{${n}}`;
+}
+
+function gaps(k: number, m: number): Wrong[] {
+  const ws: Wrong[] = [
+    [rad(k * k + 2 * m), `$(x+y)^2=(x-y)^2+2xy$로 계산했다.`],
+    [
+      rad(k + 4 * m),
+      `$(x-y)^2$ 대신 $x-y$의 값 $${k}$를 그대로 더하여 $(x+y)^2=${k + 4 * m}$으로 구했다.`,
+    ],
+    [rad(k * k + m), `$(x+y)^2=(x-y)^2+xy$로 보아 $4$를 곱하지 않았다.`],
+    [`${k * k + 4 * m}`, `$(x+y)^2$의 값을 구한 뒤 제곱근을 구하지 않았다.`],
+    [`${k}`, `두 수의 합이 아니라 차를 답했다.`],
+    // 정답보다 큰 잘못(정답 자리가 한쪽에 몰리지 않게)
+    [rad(9 * k * k + 4 * m), `$xy$의 계수 $${3 * k}$를 $x-y$의 값으로 보았다.`],
+    [rad(k ** 6 + 4 * m), `$x-y$의 값을 우변의 $${k ** 3}$으로 보았다.`],
+  ];
+  if (4 * m > k * k)
+    ws.push([rad(4 * m - k * k), `$(x+y)^2=4xy-(x-y)^2$으로 부호를 틀렸다.`]);
+  const out = rad(k * k + 4 * m);
+  return ws.filter(([v]) => v !== out);
+}
 
 function ends(p: number, q: number): Wrong[] {
   const [a, b] = [3 * p * p * q, 3 * p * q * q];
@@ -1192,8 +1255,10 @@ function factors(p: number, k: number): Wrong[] {
 }
 
 function quartic(p: number, k: number): Wrong[] {
-  const t = `$t^2+${cf(k, "t")}+${k * k}$`;
-  const u = `$t^2-${cf(k, "t")}+${k * k}$`;
+  // 일차식을 공식의 A에 그대로 넣는 풀이의 잘못(치환 t를 쓰지 않는다 — HC10111 검토 1).
+  const v = `(x${sgn(p)})`;
+  const t = `$${v}^2+${cf(k, v)}+${k * k}$`;
+  const u = `$${v}^2-${cf(k, v)}+${k * k}$`;
   const A = 2 * p * p + 4 * p + 2 * k * k;
   const ws: Wrong[] = [
     [
@@ -1204,10 +1269,13 @@ function quartic(p: number, k: number): Wrong[] {
       2 * (2 * p - k) + 2 * (p * p - p * k + k * k),
       `두 이차식인 인수를 모두 ${u}로 놓았다.`,
     ],
-    [2 * k * k, `$x${sgn(p)}$를 $x$로 보고 인수분해한 뒤 되돌리지 않았다.`],
+    [2 * k * k, `공식의 $A$에 $x${sgn(p)}$ 대신 $x$를 넣었다.`],
     [2 * p * p + 2 * k * k, `상수항 $b$, $d$만 더하였다.`],
     [2 * p + k + p * p + p * k + k * k, `인수 하나만 보고 $a+b$를 답했다.`],
-    [2 * p * p - 4 * p + 2 * k * k, `$t$를 되돌릴 때 $x${sgn(-p)}$를 넣었다.`],
+    [
+      2 * p * p - 4 * p + 2 * k * k,
+      `공식의 $A$에 $x${sgn(p)}$ 대신 $x${sgn(-p)}$를 넣었다.`,
+    ],
     [A + 2, `$x^2$의 계수까지 두 인수의 모든 계수를 더하였다.`],
   ];
   // 정답과 같아지는 잘못은 오답으로 두지 않는다.

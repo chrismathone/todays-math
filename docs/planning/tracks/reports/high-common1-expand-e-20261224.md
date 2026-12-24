@@ -200,35 +200,36 @@ HC10110 고침 약 40분(→ 04:51), HC10112 약 1시간(→ 이 커밋). 큰 �
 
 ## 3. HC10111 (인수분해 공식)
 
-### 3.1 유형
+### 3.1 유형 (검토 반영 뒤 — 118문항)
 
-- 넓힌 공개 유형 20: factor-of-two-cubes 5 · four-terms-into-one-cube 1 · six-terms-into-one-square 5 ·
+- 넓힌 공개 유형 18: four-terms-into-one-cube 1 · six-terms-into-one-square 5 ·
   match-the-three-letter-formula 3 · gap-of-two-linear-cubes 3 · group-cubes-with-linear-terms 5 ·
   three-cubes-with-zero-sum 5 · split-a-number-by-the-fourth-power 3 · box-with-the-volume-of-two-cubes 3 ·
   signs-inside-a-three-term-square 3 · positive-numbers-forced-equal 1 · prime-factors-of-sixth-power-gap 3 ·
-  sum-from-gaps-and-cubes 5 · hidden-difference-in-cubes 3 · integer-valued-cubic-fraction 1 · cubes-from-the-mean 3 ·
+  sum-from-gaps-and-cubes 5 · integer-valued-cubic-fraction 1 · cubes-from-the-mean 3 ·
   three-reals-with-one-cubic-relation 3 · triangles-from-cubes-of-gaps 5 · three-integers-from-gaps 3 ·
   zero-sum-integers-with-cube-sum 3.
-- 새 유형 15(`x11extra.ts`, 각 4): one-cube-from-ends · coefficients-of-cube-factors · square-of-three-with-a-lead ·
+- 새 유형 15(`x11extra.ts`, 각 4): one-cube-from-ends · coefficients-of-cube-factors ·
   quotient-of-a-cube-sum · value-of-a-four-term-cube · shifted-fourth-power-formula ·
   three-letter-from-sum-square-product · complete-the-cube · three-cubes-of-close-numbers ·
   common-factor-of-cube-and-fourth-power · sum-and-product-from-a-cube-sum · two-cases-of-the-three-letter-identity ·
-  cube-gap-equals-a-number · fourth-power-formula-backwards · two-reals-with-a-cubic-relation
-  (각 spec 주석에 «새로운 것»).
-- 넓히지 않은 공개 유형 10과 까닭은 `x11.ts` 머리 주석(공개 판이 열쇠를 다 씀 · 갈래 상한 · 단위 1 배수 열쇠).
+  cube-gap-equals-a-number · fourth-power-formula-backwards · two-reals-with-a-cubic-relation ·
+  hidden-difference-with-an-irrational-sum (각 spec 주석에 «새로운 것»).
+- 넓히지 않은 공개 유형 12와 까닭은 `x11.ts` 머리 주석(공개 판이 열쇠를 다 씀 · 갈래 상한 · 단위 1 배수 열쇠 ·
+  보기에 값을 넣어 정답만 남음).
 
-### 3.2 칸 (공개 10 + 늘린 수)
+### 3.2 칸 (공개 10 + 늘린 수 — 검토 반영 뒤)
 
 | 난도 | 객관식 | 단답형 | 서술형 |
 |---|---|---|---|
-| 기본 | 24 | 19 | 21 |
-| 응용 | 21 | 28 | 24 |
-| 심화하 | 18 | 26 | 14 |
-| 심화중 | 14 | 13 | 18 |
+| 기본 | 19 | 15 | 21 |
+| 응용 | 21 | 32 | 28 |
+| 심화하 | 18 | 22 | 10 |
+| 심화중 | 15 | 13 | 18 |
 | 심화상 | 10 | 13 | 13 |
 
-모자란 칸: 심화중 · 심화상에 새 구조를 짓지 못했다(새 유형 15를 기본~심화하에 썼고, 남은 공개 유형은 열쇠가 다
-쓰였다). 비슷한 문항으로 채우지 않았다.
+모자란 칸: 심화중 · 심화상에 새 구조를 짓지 못했다(새 유형을 기본~심화하에 썼고, 남은 공개 유형은 열쇠가 다
+쓰였다). 심화하 서술형은 늘린 것이 0(공개 유형 둘이 남는다 — 검토 6). 비슷한 문항으로 채우지 않았다.
 
 ### 3.3 점검
 
@@ -238,6 +239,76 @@ HC10110 고침 약 40분(→ 04:51), HC10112 약 1시간(→ 이 커밋). 큰 �
   three-letter-from-sum-square-product · two-cases(대입으로 실제 값). 실수 존재 시험(q-2xy>0), 겹침 열쇠 시험.
 - 직접 읽은 수: 새 15유형은 유형마다 여러 문항(약 40문항), 넓힌 유형은 유형마다 한 문항(약 15문항).
   integer-valued-cubic-fraction는 읽다가 가까운 짝과 흐린 공개 오답을 찾아 1로 줄였다.
+- 검토 반영 뒤(118문항): 공용 시험 + HC10111 시험 52개 통과, `npm run type-check` · eslint 통과, verify 일치
+  (manifestSha b2426755…, 78 batches, 3900 replayed). 변조 시험 0 실패. HC10111 시험에 넣은 것 — 치환 없는 해설 ·
+  겹침 열쇠(부호 · 배수 · 평행이동 · 이름 바꿈)와 공개 문항과의 겹침 0 · 오답 설명을 적힌 대로 다시 계산(넓힌 유형
+  일곱, 정답과 같은 값 없음) · 무리수 보기 재계산 · 잘못 풀어도 정답이 나오던 길 셋(계수 1 · 높이 · 둘레) · 고친
+  채점 기준과 해설 글 · 옮긴 난도.
+
+### 3.4 독립 검토(msg_aacb1a03cf5c) 반영 — 126문항 → 118문항
+
+번호는 고치기 전 판(검토가 받은 판)의 것이다. 붙임의 번호가 유형 안에서 고치기 전 판의 차례와 어긋난 곳이 있어(붙임의 3은
+x³+y³인 2번, 24는 8y³+1인 25번, 106은 xy=3인 108번) 유형과 발문으로 찾았다.
+
+**빠진 문항 12**
+- 5~9 factor-of-two-cubes~2(결정 7): «다음 중 인수인 것은»이라 수를 넣어 나누어떨어지는지만 보면 된다. 보기는 공개
+  판의 그리기가 정하고 흔한 잘못에서 나온 보기로는 이 길을 막지 못해 늘리지 않았다(`x11.ts` 머리 주석). 같은 공식의
+  계수를 묻는 1~4가 남는다.
+- 20~23 square-of-three-with-a-lead(결정 4): 15~19와 판단이 같아 걷었다. 15~23은 다섯이다. 채우지 않았다.
+- 106~108 hidden-difference-in-cubes~2(결정 7): 공개 판의 그리기가 두 수가 자연수인 것만 그린다. 두 수가 무리수인 새
+  구조 hidden-difference-with-an-irrational-sum 4문항(새 판 97~100, x+y=√(k²+4m), 보기 모두 √ 꼴 또는 실제 잘못의 값)으로
+  바꾸었다.
+
+**새 조건으로 바뀐 문항(글 · 지문이 바뀜)**
+- 2(x³+y³ → x의 계수 2 이상 — 결정 5. 합 · 차의 공식을 맞바꾸거나 x²의 계수를 제곱하지 않아도 정답이었다).
+- 15~17(six-terms~2 — 결정 3: 열쇠를 두 계수의 절댓값으로, y · z를 함께 같은 배로 늘인 짝도 막음).
+- 35~37(gap~2 — d=|a-2b|가 5가 아닌 소수). 공개 판의 d가 1, 5라 «1의 배수»는 모든 d에 걸리므로 겹침으로 세지 않고,
+  공개한 5 · 서로의 배수가 되지 않게 했다(결정 3의 «배수로도 같아지는 것만»을 이렇게 읽었다).
+- 38, 40, 41(shifted-fourth — 결정 1 · 5: 열쇠에서 평행이동을 지웠고 p=-1을 막음. 39는 글만 바뀜).
+- 60~63(three-cubes-zero-sum~2 — e=|b-2a|가 5, 7이 아닌 소수. 59는 그대로).
+- 66(box~2 — 결정 5: 높이가 x의 값이나 1인 조건을 막음).
+- 79, 80(signs~2 — 79는 공개-70과 다항식이 같았다. 묻는 꼴을 열쇠에서 뺌).
+- 110~112(mean~2 — 평균을 뺀 세 수를 부호 · 배수 · 이름 바꾸기를 지운 열쇠로), 113(three-reals~2 — 같은 열쇠).
+- 116(triangles~2 — 결정 5: 둘레 7은 등식을 지워도 답이 같았다. 등식을 지우면 개수가 달라지는 둘레만).
+- 82, 83(two-cases — 요청하지 않은 바뀜): 차시 전체의 «정답 번호 고르게 놓기»(`pickMore`의 places)가 앞 객관식의 정답
+  번호를 세므로, 5~9를 빼고 1~4 · 35~41을 바꾸자 고르는 차례가 달라졌다. 109(integer-valued~2)도 오답을 바꾸어 같은
+  까닭으로 조건이 바뀌었다. 두 유형 모두 새 문항을 다시 읽고 오답 재계산 시험에 넣었다.
+
+**글만 바뀐 문항 29**
+- 10(②를 «b를 더하지 않고 a의 값만 답했다»로, 값 a).
+- 24~26(결정 2: 기준 1의 대안을 «남은 항 -3abc와 견주어 bc를 먼저 구한 뒤 b, c를 정해도 된다»로. 두 세제곱이 모두
+  양수인 25는 오류를 «8y³의 밑을 8y로 놓았다»로).
+- 31~34(결정 2: 해설 첫 문장 · 기준 1의 대안에서 «내림차순으로 정리하고»를 뺌 · 기준 2의 대안을 «일차식의 두 항의
+  값을 먼저 구해 더한 뒤 세제곱»으로).
+- 39(해설과 오답 설명에서 치환 t를 없앰 — 결정 1). 90~93(결정 2: (x+y)², (x-y)²을 함께 확인).
+- 64, 65(기준 1의 대안에 «살핀 뒤 … 식으로 나타내면»), 78(⑤ «a=3b=4c=12를 a=b=c=12로 보았다», ② · «두 배로»를 b, c
+  하나를 다른 하나와 같게 놓은 값으로).
+- 81(① «(m, n)의 부호가 (-, +)인 경우만», ⑤ «최솟값을 구하지 않고 최댓값만 답했다»). 최댓값과 최솟값의 합을 묻는
+  78 · 80은 정답보다 큰 잘못이 하나뿐이라 정답이 ④에 몰렸다(공개한 판 ②③④③④와 합쳐 ④가 넷 — 공용 시험이 막음).
+  실제 잘못 셋(«최솟값만» · «최댓값과 최솟값의 차» · «부호가 같은 두 경우만 견줌»)을 더해 78은 ⑤, 80은 ②로 옮겼다.
+- 109(integer-valued~2): 다시 계산한 «분자의 상수항 68의 약수» 값이 정답 4와 같아져 그 오답을 목록에서 뺐다(보기에
+  나오지 않던 값이라 지면은 그대로).
+- 86~89(버린 경우마다 까닭 — 3의 배수가 아님 / 이웃한 두 곱 사이에 낌).
+- 114, 115(기준 1~3에 인수정리로 세 수를 구하는 풀이를 허용 · 기준 3의 «곱하거나»를 빼고 3abc와 같게 놓는다).
+- 117, 119, 120(홀수 둘레: 기준 4의 오류를 «x>L/4인 조건을 빠뜨려 x를 1부터 세었다»로. 118은 둘레가 짝수라 그대로).
+- 124~126(버린 p의 까닭 · 끝 문장을 «구한 순서쌍은 맞다»와 «p를 모두 살폈으므로 빠진 것이 없다»로 나눔.
+  126은 p가 1뿐이라 기준 4의 오류 · 부분 점수를 «p의 범위를 정하지 않고 p=1인 경우만 살폈다» · «p의 범위만
+  정하였다»로).
+
+**난도를 옮김(결정 6)**: 90~93 fourth-power-formula-backwards · 102~105 two-reals-with-a-cubic-relation을 응용으로.
+심화하 서술형에는 공개 유형 둘(never-prime-sum-of-cubes · shifted-cube-has-one-zero)이 남는다.
+
+**같은 흠을 차시 안에서 더 찾아 고친 것(결정 12)**: 까닭 없는 «정답 ±1, ±2»의 오답 — gap~2 «동류항을 정리하는
+계산이 틀렸다»(→ «d를 더하지 않고 b+c의 값만»), signs~2 «네 경우의 값을 잘못 계산했다»(→ «두 계수가 모두 양수인
+경우만»), integer-valued~2 «경계에 있는 약수를 잘못 세었다» · «약수가 아닌 수를 함께 세었다»(→ 세는 대상을 적은 값),
+positive~2 «두 배로». 35~37의 «AB»를 $AB$로.
+
+**고치지 않은 것과 까닭**
+- 49, 97 · 98 · 100: 총괄 결정대로 둔다. 122, 123의 a<b<c: 순서를 정하는 관례라 둔다(가벼운 흠).
+- 116 · 123 · 113~115의 난도 사실: ~2 유형이라 표시를 바꾸지 않는다.
+- 113~115 기준의 인수정리 허용: `x11extra.ts` 머리 주석은 «인수정리로 하는 인수분해(HC10113)는 쓰지 않는다»이다.
+  해설은 그대로 두고 채점의 다른 풀이로만 허용했다(검토 · 결정이 «앞 차시»로 보아 허용하라고 함).
+- 검토의 사실이 틀린 지적은 없었다.
 
 ## 4. HC10112 (여러 가지 인수분해 1)
 
