@@ -6,5 +6,12 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { divisorCapGcd } from "./divisor-cap-gcd";
+import { multipleCapLcm } from "./multiple-cap-lcm";
+import { symdiffRoster } from "./symdiff-roster";
+import { symdiffVennSum } from "./symdiff-venn-sum";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20207", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20207",
+  specs: [multipleCapLcm, divisorCapGcd, symdiffRoster, symdiffVennSum],
+};
