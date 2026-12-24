@@ -114,8 +114,15 @@ export const unionGivenLetters = spec<Args>({
           for (const w of span(1, 9))
             for (const c of span(-6, 6).filter((x) => x !== 0))
               for (const d of span(-4, 4).filter((x) => x !== 0))
-                for (const a of span(-6, 6).filter((x) => x !== 0)) out.push([u, v, c, d, w, a]);
-      return spread(out, KEY);
+                for (const a of span(-6, 6).filter((x) => x !== 0)) {
+                  // `test`의 앞 세 거름을 여기서 먼저 — 남는 것의 차례는 그대로다(`spread`는 값마다의 해시로 줄 세운다).
+                  const args: Args = [u, v, c, d, w, a];
+                  const U = target(args);
+                  if (U.length < 4 || U.length > 5 || U.some((y) => y < -9 || y > 30)) continue;
+                  if (!repeats(args, a)) out.push(args);
+                }
+      // 앞의 2만 개에서도 통과하는 조건이 사백 개 남짓이다 — 차시를 만드는 시간을 줄이려 자른다.
+      return spread(out, KEY).slice(0, 20000);
     },
     test: (...args) => {
       const U = target(args);

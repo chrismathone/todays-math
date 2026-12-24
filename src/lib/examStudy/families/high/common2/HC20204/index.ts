@@ -6,11 +6,17 @@
  * 여집합 · 차집합(«A 에만 속하는» 칸 포함) · 연산 법칙 · n(A∪B) 공식 · 가우스 기호는 쓰지 않는다(뒤 차시).
  */
 import type { HighLessonSpecs } from "../../spec";
+import { disjointInterval } from "./disjoint-interval";
 import { disjointPick } from "./disjoint-pick";
 import { intersectionEqualsA } from "./intersection-equals-a";
+import { inequalitySetsOps } from "./inequality-sets-ops";
+import { intersectionGivenLetter } from "./intersection-given-letter";
 import { intersectionSum } from "./intersection-sum";
+import { quadraticSetsIntersection } from "./quadratic-sets-intersection";
+import { unionCountX } from "./union-count-x";
 import { unionGivenLetters } from "./union-given-letters";
 import { unionIntersectionExplain } from "./union-intersection-explain";
+import { vennShadeThree } from "./venn-shade-three";
 import { unionIntersectionRoster } from "./union-intersection-roster";
 import { vennUnionSum } from "./venn-union-sum";
 
@@ -24,5 +30,11 @@ export const lesson: HighLessonSpecs = {
     unionIntersectionExplain,
     unionGivenLetters,
     intersectionEqualsA,
+    vennShadeThree,
+    intersectionGivenLetter,
+    inequalitySetsOps,
+    unionCountX,
+    disjointInterval,
+    quadraticSetsIntersection,
   ],
 };
