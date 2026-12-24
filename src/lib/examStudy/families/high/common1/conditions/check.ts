@@ -431,3 +431,180 @@ export const intBelow = ({ v, inc }: { v: Q; inc: boolean }) => {
   const c = Math.ceil(qNum(v));
   return v.d === BigInt(1) ? (inc ? Number(v.n) : Number(v.n) - 1) : c - 1;
 };
+
+/* ── 실근의 부호 (HC10231) ─────────────────────────────────────────────── */
+
+/**
+ * 수 계수의 방정식 Ax^2+Bx+C=0 의 실근. 판별식 · 근과 계수의 관계를 쓰지 않고 근을 h±√s 로 직접 만들어 0 과 견준다.
+ *  - kind "none": 실근이 없다(이차이고 s<0, 또는 A=B=0, C≠0)
+ *  - kind "all": 모든 실수가 근이다(A=B=C=0)
+ *  - kind "roots": 서로 다른 실근의 부호(작은 것부터, -1·0·1)와 «양수인 근의 절댓값 - 음수인 근의 절댓값»의 부호(abs),
+ *    중근이면 double. 일차이면 근 하나.
+ */
+export type RootSigns =
+  | { kind: "none" }
+  | { kind: "all" }
+  | { kind: "roots"; signs: number[]; double: boolean; abs: number };
+/**
+ * 시험 전용: 근의 부호를 학생이 흔히 틀리는 방식으로 읽게 하는 자리(검토 2026-12-24 — «판별식의 등호 · 이차항의 계수의 부호 ·
+ * 두 근의 합의 부호 · 두 근의 곱의 부호를 하나씩 빼거나 바꾸면 답이 바뀌는가»). 기본은 비어 있어 검산은 그대로다.
+ * hit 는 틀린 읽기가 한 번이라도 참과 다른 값을 낸 적이 있는지를 적는다.
+ */
+export const signFault: { f: ((c: Coefs, right: RootSigns) => RootSigns) | null; hit: boolean } = { f: null, hit: false };
+export function rootSigns(c: Coefs): RootSigns {
+  const right = trueRootSigns(c);
+  if (!signFault.f) return right;
+  const w = signFault.f(c, right);
+  if (JSON.stringify(w) !== JSON.stringify(right)) signFault.hit = true;
+  return w;
+}
+function trueRootSigns(c: Coefs): RootSigns {
+  const [A, B, C] = c;
+  if (A.eq(zero)) {
+    if (B.eq(zero)) return { kind: C.eq(zero) ? "all" : "none" };
+    const r = C.neg().div(B);
+    return { kind: "roots", signs: [r.cmp(zero)], double: false, abs: 0 };
+  }
+  const r = rootsOf(c);
+  if (!r) return { kind: "none" };
+  if (r.s.eq(zero)) return { kind: "roots", signs: [r.h.cmp(zero)], double: true, abs: 0 };
+  const signs = [cmpRoot(r, -1, zero), cmpRoot(r, 1, zero)];
+  // 두 근 h-√s<h+√s 의 절댓값: (h+√s)^2-(h-√s)^2 = 4h√s 의 부호는 h 의 부호다.
+  return { kind: "roots", signs, double: false, abs: r.h.cmp(zero) };
+}
+/** 인쇄된 방정식 `L=R` 을 좌변에서 우변을 뺀 식으로 읽는다. */
+export function readEq(text: string): Sum {
+  const parts = text.replace(/\$/g, "").split("=");
+  need(parts.length === 2, "방정식을 읽을 수 없습니다.");
+  return minus(E(parts[0]), E(parts[1]));
+}
+/**
+ * 문자 k 가 계수에 든 x 의 방정식에서, k 에 수를 넣었을 때 실근의 모양이 want 를 만족시키는 k 전체.
+ * 모양이 바뀔 수 있는 자리는 이차항의 계수 · 상수항 · 일차항의 계수 · 꼭짓점의 값의 분자가 0 인 곳이다.
+ * quad 이면 이차항의 계수가 0 인 k 는 뺀다.
+ */
+export function kSigns(f: Sum, want: (r: RootSigns) => boolean, quad: boolean, k = "k", only?: (abc: [Sum, Sum, Sum]) => Sum[]): Piece[] {
+  const [A, B, C] = tri(f);
+  // only: 조건이 바뀔 수 있는 자리를 저작이 좁혀 줄 때(예: 두 근의 합이 0 인 곳에서만 참인 조건)
+  const events = only ? only([A, B, C]) : [A, B, C, minus(times(scale(A, 4), C), times(B, B))];
+  return region(
+    (v) => {
+      const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+      return !(quad && c[0].eq(zero)) && want(rootSigns(c));
+    },
+    events,
+    k,
+  );
+}
+/* ── 실근의 위치 (HC10232) ─────────────────────────────────────────────── */
+
+/**
+ * 수 계수의 방정식 Ax^2+Bx+C=0 의 실근을 수 ps 와 견준 결과. 판별식 · 축 · 경계값을 쓰지 않고 근 h±√s 를 직접 만들어 견준다.
+ *  - kind "roots": 서로 다른 실근마다(작은 것부터) ps 의 각 수와의 대소(-1·0·1). 중근이면 double. 일차이면 근 하나.
+ */
+export type RootPos = { kind: "none" } | { kind: "all" } | { kind: "roots"; at: number[][]; double: boolean };
+export function rootPos(c: Coefs, ps: readonly Q[]): RootPos {
+  const [A, B, C] = c;
+  if (A.eq(zero)) {
+    if (B.eq(zero)) return { kind: C.eq(zero) ? "all" : "none" };
+    const r = C.neg().div(B);
+    return { kind: "roots", at: [ps.map((p) => r.cmp(p))], double: false };
+  }
+  const r = rootsOf(c);
+  if (!r) return { kind: "none" };
+  if (r.s.eq(zero)) return { kind: "roots", at: [ps.map((p) => r.h.cmp(p))], double: true };
+  return { kind: "roots", at: [-1, 1].map((e) => ps.map((p) => cmpRoot(r, e as 1 | -1, p))), double: false };
+}
+/** 두 근(중근이면 같은 근 둘)의 위치. 실근이 없거나 일차이면 null */
+export const twoPos = (r: RootPos): [number[], number[]] | null =>
+  r.kind !== "roots" ? null : r.double ? [r.at[0], r.at[0]] : r.at.length === 2 ? [r.at[0], r.at[1]] : null;
+/** 두 근의 위치를 작은 근 · 큰 근의 차례로(작은 근은 어느 수와 견주어도 큰 근보다 크지 않다). 실근이 없거나 일차이면 null */
+export const lohi = (r: RootPos): [number[], number[]] | null => {
+  const t = twoPos(r);
+  if (!t) return null;
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  return sum(t[0]) <= sum(t[1]) ? t : [t[1], t[0]];
+};
+/** 수 v 가 열린 범위 (ps[i], ps[j]) 안인가(위치 목록에서) */
+export const inside = (at: readonly number[], i: number, j: number) => at[i] > 0 && at[j] < 0;
+/**
+ * 문자 k 가 계수에 든 x 의 방정식에서, k 에 수를 넣었을 때 실근의 위치가 want 를 만족시키는 k 전체.
+ * 위치가 바뀔 수 있는 자리는 이차항의 계수 · 꼭짓점의 값의 분자 · 각 수에서의 값 · 축이 각 수인 곳이다.
+ * quad 이면 이차항의 계수가 0 인 k 는 뺀다.
+ */
+export function kPos(f: Sum, ps: readonly Q[], want: (r: RootPos) => boolean, quad: boolean, k = "k"): Piece[] {
+  const [A, B, C] = tri(f);
+  const events = [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ps.map((p) => put(f, "x", rat(p))),
+    ...ps.map((p) => plusSum(B, times(scale(A, 2), rat(p)))),
+  ];
+  return region(
+    (v) => {
+      const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+      return !(quad && c[0].eq(zero)) && want(rootPos(c, ps));
+    },
+    events,
+    k,
+  );
+}
+/** 여러 이차방정식의 근의 위치 조건을 함께 만족시키는 k 의 범위(kPos 의 사건을 모두 모은다) */
+export function kPosMany(
+  list: readonly { f: Sum; ps: readonly Q[]; want: (r: RootPos) => boolean }[],
+  k = "k",
+): Piece[] {
+  const parts = list.map(({ f, ps }) => ({ c: tri(f), ps }));
+  const events = parts.flatMap(({ c: [A, B, C], ps }) => [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ps.map((p) => plusSum(times(plusSum(times(A, rat(p)), B), rat(p)), C)),
+    ...ps.map((p) => plusSum(B, times(scale(A, 2), rat(p)))),
+  ]);
+  return region(
+    (v) =>
+      parts.every(({ c: [A, B, C], ps }, i) => {
+        const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+        return !c[0].eq(zero) && list[i].want(rootPos(c, ps));
+      }),
+    events,
+    k,
+  );
+}
+/**
+ * 견줄 수가 k 자신(과 k 의 일차식)일 때의 kPos. at 은 k 에 넣은 값에서 견줄 수의 목록을 돌려준다.
+ * 위치가 바뀔 수 있는 자리는 이차항의 계수 · 꼭짓점의 값의 분자 · 견줄 수에서의 값 · 축이 견줄 수인 곳이다.
+ */
+export function kPosAt(f: Sum, points: readonly Sum[], want: (r: RootPos) => boolean, quad: boolean, k = "k"): Piece[] {
+  const [A, B, C] = tri(f);
+  const events = [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...points.map((p) => put(f, "x", p)),
+    ...points.map((p) => plusSum(B, times(scale(A, 2), p))),
+  ];
+  return region(
+    (v) => {
+      const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+      return !(quad && c[0].eq(zero)) && want(rootPos(c, points.map((p) => atK(p, v, k))));
+    },
+    events,
+    k,
+  );
+}
+/** 검산 쪽: 각 수에서의 값 · 판별식의 분자 · 축이 그 수인 곳의 k(해설에 적힌 범위의 끝) */
+export function posEdges(f: Sum, ps: readonly Q[], k = "k"): Q[] {
+  const [A, B, C] = tri(f);
+  const list = [
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ps.map((p) => put(f, "x", rat(p))),
+    ...ps.map((p) => plusSum(B, times(scale(A, 2), rat(p)))),
+  ];
+  return dedupe(list.flatMap((e) => zerosOf(e, k).exact));
+}
+
+/** 실근의 부호 목록(서로 다른 것, 중근은 한 번) */
+export const signsOf = (r: RootSigns) => (r.kind === "roots" ? r.signs : []);
+/** 서로 다른 두 실근이거나 중근인 두 근(두 근)의 부호. 실근이 없거나 일차이면 null */
+export const twoSigns = (r: RootSigns): [number, number] | null =>
+  r.kind !== "roots" ? null : r.double ? [r.signs[0], r.signs[0]] : r.signs.length === 2 ? [r.signs[0], r.signs[1]] : null;
