@@ -4,5 +4,10 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { divideOnLine } from "./divide-on-line";
+import { endpointFromDivision } from "./endpoint-from-division";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20103", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20103",
+  specs: [divideOnLine, endpointFromDivision],
+};

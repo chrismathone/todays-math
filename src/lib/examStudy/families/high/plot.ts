@@ -30,7 +30,31 @@ export type Plot = {
   axes?: false;
   /** 더 보여야 하는 자리 */
   reach?: readonly Pt[];
+  /**
+   * 좌표축이 있어도 가로와 세로 한 칸의 길이를 같게 그린다(G1). 원 · 직각 · 각 · 같은 길이 표시는 이것을 켜야 쓴다.
+   * 아래 칸은 모두 고를 때만 쓰인다. 쓰지 않은 그림의 스펙은 이 칸들이 생기기 전과 글자 하나 다르지 않다.
+   */
+  equal?: true;
+  /** 점선 선분(G2). 좌표를 읽는 점선은 `Dot.guide`가 긋는다. */
+  dashed?: readonly (readonly [Pt, Pt])[];
+  /** 데이터 단위의 원 */
+  circles?: readonly { center: Pt; r: number }[];
+  /** 직각 표시(G5). [꼭짓점, 한 반직선 위의 점, 다른 반직선 위의 점] */
+  right?: readonly (readonly [Pt, Pt, Pt])[];
+  /** 각 표시(G4). 꼭짓점에서 from 쪽 반직선부터 반시계로 to 쪽 반직선까지. 같은 각은 arcs 를 같게 둔다. */
+  angles?: readonly Mark[];
+  /** 같은 길이 표시(G6). 선분의 가운데에 빗금 count 개. 같은 길이는 count 를 같게 둔다. */
+  ticks?: readonly Tick[];
 };
+export type Mark = { at: Pt; from: Pt; to: Pt; arcs?: 1 | 2 };
+export type Tick = { on: readonly [Pt, Pt]; count?: 1 | 2 | 3 };
+/** 같은 길이 빗금의 굵기. 검산은 이 굵기로 빗금을 선분과 가른다. */
+export const TICK_WIDTH = 1.2;
+/** 빗금의 반길이와 빗금 사이(화면 단위) */
+const [TICK_HALF, TICK_GAP] = [5, 4];
+/** 각 표시의 반지름(화면 단위). 둘째 호는 바깥에 */
+const ARC_RADII = [16, 21] as const;
+const RIGHT_SIZE = 7;
 export type GraphSpec = Record<string, unknown> & { version: "graph-1" };
 
 /** 폭 320은 지면에서 64mm가 되고, 글자 17은 본문보다 작지 않다. */
@@ -91,6 +115,29 @@ const GAPS: readonly (readonly [low: number, high: number])[] = [
   [0.35, 0.35],
 ];
 export function plot(p: Plot): GraphSpec {
+  if (
+    !p.equal &&
+    (p.circles?.length ||
+      p.right?.length ||
+      p.angles?.length ||
+      p.ticks?.length)
+  )
+    throw Error(
+      "원 · 직각 · 각 · 같은 길이 표시는 같은 축척(equal)에서만 그린다.",
+    );
+  for (const [v, a, b] of p.right ?? []) {
+    const [u, w] = [
+      [a[0] - v[0], a[1] - v[1]],
+      [b[0] - v[0], b[1] - v[1]],
+    ];
+    if (
+      Math.abs(u[0] * w[0] + u[1] * w[1]) >
+      1e-9 * Math.hypot(...u) * Math.hypot(...w)
+    )
+      throw Error("직각 표시의 두 반직선이 수직이 아니다.");
+  }
+  for (const { r } of p.circles ?? [])
+    if (!(r > 0)) throw Error("원의 반지름은 양수여야 한다.");
   let last: unknown;
   for (const gap of GAPS)
     try {
@@ -116,6 +163,14 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     ...(p.lines ?? []).flat(),
     ...(p.polygons ?? []).flat(),
     ...(p.reach ?? []),
+    ...(p.dashed ?? []).flat(),
+    ...(p.circles ?? []).flatMap(({ center: [x, y], r }): Pt[] => [
+      [x - r, y - r],
+      [x + r, y + r],
+    ]),
+    ...(p.right ?? []).flat(),
+    ...(p.angles ?? []).map((m) => m.at),
+    ...(p.ticks ?? []).flatMap((t) => t.on),
     ...vertices.filter((v) => !Number.isNaN(v[0])),
     ...curves.flatMap(({ c, on }) =>
       on ? on.map((x) => [x, value(c, x)] as const) : [],
@@ -129,8 +184,8 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
     ) as [number, number];
   };
   let [xr, yr] = [span(keys.map((k) => k[0])), span(keys.map((k) => k[1]))];
-  if (!axes) {
-    // 도형은 가로와 세로의 축척이 같아야 한다.
+  if (!axes || p.equal) {
+    // 도형은 가로와 세로의 축척이 같아야 한다. 좌표축이 있어도 equal 이면 같게 한다(G1).
     const unit = Math.max(
       (xr[1] - xr[0]) / (W - 96),
       (yr[1] - yr[0]) / (H - 96),
@@ -214,6 +269,63 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
   for (const [a, b] of p.lines ?? []) stroke(a, b);
   for (const poly of p.polygons ?? [])
     poly.forEach((a, i) => stroke(a, poly[(i + 1) % poly.length]));
+  /* 공통수학2 의 표시. 쓰지 않으면 아무것도 더하지 않는다. */
+  const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+  const back = ([u, v]: Pt): Pt => [
+    r4(xr[0] + ((u - PAD) / (W - 2 * PAD)) * (xr[1] - xr[0])),
+    r4(yr[0] + ((H - PAD - v) / (H - 2 * PAD)) * (yr[1] - yr[0])),
+  ];
+  for (const [a, b] of p.dashed ?? []) stroke(a, b);
+  for (const {
+    center: [x, y],
+    r,
+  } of p.circles ?? []) {
+    const at = (k: number): Pt => [
+      x + r * Math.cos((k * Math.PI) / 48),
+      y + r * Math.sin((k * Math.PI) / 48),
+    ];
+    for (let k = 0; k < 96; k++) stroke(at(k), at(k + 1));
+  }
+  const ticks = (p.ticks ?? []).flatMap(({ on: [a, b], count = 1 }) => {
+    const [s, t] = [px(a), px(b)];
+    const len = Math.hypot(t[0] - s[0], t[1] - s[1]);
+    const [dx, dy] = [(t[0] - s[0]) / len, (t[1] - s[1]) / len];
+    const [mx, my] = [(s[0] + t[0]) / 2, (s[1] + t[1]) / 2];
+    return Array.from({ length: count }, (_, i) => {
+      const o = (i - (count - 1) / 2) * TICK_GAP;
+      const [cx, cy] = [mx + dx * o, my + dy * o];
+      return [
+        back([cx + dy * TICK_HALF, cy - dx * TICK_HALF]),
+        back([cx - dy * TICK_HALF, cy + dx * TICK_HALF]),
+      ] as const;
+    });
+  });
+  for (const [a, b] of ticks) stroke(a, b);
+  const toward = (from: Pt, to: Pt, size: number): Pt => {
+    const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return [((to[0] - from[0]) / len) * size, ((to[1] - from[1]) / len) * size];
+  };
+  for (const [v, a, b] of p.right ?? []) {
+    const c = px(v);
+    const [u, w] = [toward(c, px(a), RIGHT_SIZE), toward(c, px(b), RIGHT_SIZE)];
+    for (let k = 0; k <= 6; k++)
+      ink.push(
+        [c[0] + u[0] + (w[0] * k) / 6, c[1] + u[1] + (w[1] * k) / 6],
+        [c[0] + w[0] + (u[0] * k) / 6, c[1] + w[1] + (u[1] * k) / 6],
+      );
+  }
+  for (const { at, from, to, arcs = 1 } of p.angles ?? []) {
+    const c = px(at);
+    const [a0, a1] = [px(from), px(to)].map((q) =>
+      Math.atan2(c[1] - q[1], q[0] - c[0]),
+    );
+    const sweep = (((a1 - a0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    for (const r of ARC_RADII.slice(0, arcs))
+      for (let k = 0; k <= 24; k++) {
+        const t = a0 + (sweep * k) / 24;
+        ink.push([c[0] + r * Math.cos(t), c[1] - r * Math.sin(t)]);
+      }
+  }
   const boxes: Box[] = axes
     ? [
         [
@@ -387,10 +499,23 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         domain: [...drawn[i]],
       })),
     }),
-    ...((dashes.length || p.lines?.length) && {
+    ...((dashes.length ||
+      p.lines?.length ||
+      p.dashed?.length ||
+      ticks.length) && {
       segments: [
         ...dashes.map(([a, b]) => ({ from: [...a], to: [...b], dashed: true })),
         ...(p.lines ?? []).map(([a, b]) => ({ from: [...a], to: [...b] })),
+        ...(p.dashed ?? []).map(([a, b]) => ({
+          from: [...a],
+          to: [...b],
+          dashed: true,
+        })),
+        ...ticks.map(([a, b]) => ({
+          from: [...a],
+          to: [...b],
+          strokeWidth: TICK_WIDTH,
+        })),
       ],
     }),
     ...(p.polygons?.length && {
@@ -403,6 +528,29 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
         at: [...at],
         ...(open && { open }),
       })),
+    }),
+    ...(p.circles?.length && {
+      circles: p.circles.map(({ center, r }) => ({
+        center: [...center],
+        radius: r,
+      })),
+    }),
+    ...(p.right?.length && {
+      rightAngles: p.right.map(([v, a, b]) => ({
+        vertex: [...v],
+        points: [[...a], [...b]],
+        size: RIGHT_SIZE,
+      })),
+    }),
+    ...(p.angles?.length && {
+      angleArcs: p.angles.flatMap(({ at, from, to, arcs = 1 }) =>
+        ARC_RADII.slice(0, arcs).map((radius) => ({
+          vertex: [...at],
+          from: [...from],
+          to: [...to],
+          radius,
+        })),
+      ),
     }),
     labels,
   };

@@ -77,7 +77,20 @@ npx tsx --conditions=react-server scripts/qa/high-items/draft-rows.ts <출력 �
 
 # 모음 파일이 차시 표와 같은지(차시 폴더 밖을 고치지 않았는지)
 npx tsx scripts/qa/high-items/scaffold-course.ts 공통수학2 --check
+
+# «확장 조건이 모자랍니다»가 나면: 조건이 어디서 걸러지는지(test 의 까닭 · 검증 · 기계 표기 · 던진 것)를 센다
+npx tsx --conditions=react-server scripts/qa/high-items/why-not.ts 공통수학2 HC20103 <유형 키> [보일 수]
+
+# 그림을 SVG · PNG 로 뽑아 직접 본다(svgFaults 도 같이 돈다)
+npx tsx --conditions=react-server scripts/qa/high-items/figures.ts <출력 폴더> HC20103 --png
 ```
+
+이 맥에서는 몇 초를 넘는 명령마다 총괄이 알린 `heavy.py` 를 앞에 붙인다(맥 전체에서 둘까지만 돈다).
+
+견본: `common2/HC20103/divide-on-line.ts`(기본 객관식 · 그림 없음 · `audit`이 오답을 다른 길로 따라감)와
+`endpoint-from-division.ts`(기본 단답형 · 같은 축척 그림 · `check`가 그림의 두 점을 읽음). 처음 만들 때 걸린 것:
+`선분 AB` 는 교정이 `\overline{\mathrm{AB}}` 로 바꾸므로 처음부터 그렇게 적는다(바꾸면 «교정이 발문을 바꾸었습니다»로
+모든 조건이 걸러진다) · 계수 1 을 `1x` 로 찍지 않는다(기계 표기).
 
 명부(`scripts/qa/reports/high-common2-items/manifest.json.gz`)를 만들고 저장하는 일은 총괄이 한다
 (`adoption/build.ts --edition common2` → `run.ts verify --edition common2` → 검수 대기 `write` → 공개 `release
@@ -89,6 +102,33 @@ npx tsx scripts/qa/high-items/scaffold-course.ts 공통수학2 --check
 좌표평면의 그림은 `families/high/plot.ts`(`graph-1`), 좌표축 없는 도형은 `families/high/shape.ts` 다. 부품의 있고 없음은
 `docs/planning/tracks/reports/high-common2-figures-20261224.md` 의 표를 본다. 답이 되는 점(넷째 꼭짓점 · 무게중심 ·
 내분점 · 최소가 되는 점)은 그리지 않는다.
+
+`plot()` 에 공통수학2 의 칸이 있다: `equal: true`(가로 · 세로 같은 축척 — 도형이 든 좌표평면은 늘 켠다) · `dashed`(점선
+선분) · `circles`(원) · `right`(직각 표시) · `angles`(같은 각 — `arcs` 1 · 2) · `ticks`(같은 길이 — `count` 1 · 2 · 3).
+원 · 직각 · 각 · 빗금은 `equal` 없이는 멈춘다. 검산(`check`)은 같은 이름의 칸을 `withGraph` 의 `Drawn` 에 다시 구해 적는다.
+점 이름은 대문자 A ~ Z, 문자는 기울인 a · b · k · m · n · p · q · r · x · y 가 글자 표(`glyphs.ts`)에 있다. 표에 없는
+글자는 «이름표의 글자 모양이 다릅니다»로 걸린다 — 표를 넓히는 일은 바탕 담당에게 알린다(기울인 대문자는 A ~ H, P ~ Z).
+
+**대응 그림**(함수 단원) — `families/high/mapping.ts` 의 `mapping({ sets, arrows })`.
+`sets` 는 둘(대응 · 함수) 또는 셋(합성함수) `{ name: "X", items: ["1", "2", "a"] }` — 원소는 위부터, 한 집합에 여섯까지,
+글자는 짧게(넓으면 멈춘다). `arrows` 는 `[앞 집합 차례, 그 원소 차례, 다음 집합의 원소 차례]`(모두 0부터). 화살표가 없는
+원소와 둘인 원소(함수가 아닌 대응)도 그대로 적는다. 검산: `check` 에서 `graph.mapping` 으로 그림의 대응을 읽고,
+`withGraph(…, { mapping })` 에 발문에서 다시 구한 대응을 적는다.
+
+```ts
+figure: mapping({
+  sets: [{ name: "X", items: ["1", "2", "3"] }, { name: "Y", items: ["a", "b", "c"] }],
+  arrows: [[0, 0, 1], [0, 1, 0], [0, 2, 1]],
+}),
+```
+
+**벤 그림**(집합 단원) — `families/high/venn.ts` 의 `venn({ universe, sets, layout, cells, shade })`.
+`universe` 는 전체집합의 이름(없으면 네모를 안 그린다) · `sets` 는 이름 둘 또는 셋(대문자 하나씩) · `layout` 은 원 둘의 자리
+`"meet"`(기본) · `"apart"`(만나지 않음) · `"inside"`(둘째가 첫째 안 — 부분집합), 원이 셋이면 늘 만난다. 칸은 «어느
+집합에 드는가»로 적는다: `in: ["A"]` A 에만 · `["A", "B"]` 둘 다(셋이면 C 에는 안 듦) · `[]` 어느 것에도 안 듦(전체집합이
+있을 때만). `cells: [{ in, items }]` 은 칸의 수나 원소(세로로 적힘, 비우면 빼면 된다), `shade: [["A"], …]` 은 빗금 칸.
+모양에 없는 칸(만나지 않는 두 원의 `["A", "B"]` 등)을 적으면 멈춘다. 검산: `graph.venn` 으로 칸 · 빗금 · 자리를 읽고
+`withGraph(…, { venn })` 에 다시 구한 것을 적는다.
 
 ## 6. 새 과목을 더할 때(바탕 담당)
 
