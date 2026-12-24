@@ -1,0 +1,41 @@
+{
+  "label": "gap3-middle-20261224",
+  "seedBase": 20261224,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "등변사다리꼴, 여러 가지 사각형",
+      "typeKeys": ["gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-101"],
+      "variants": 20
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": ["gap-20261222|삼각비의 값|M3-103"],
+      "variants": 20
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": ["gap-20261222|삼각비의 값|M3-101"],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "typeKeys": ["gap-20261222|인수분해|M3-102"],
+      "variants": 14
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": ["gap-20261222|근호를 포함한 식의 계산|M3-104"],
+      "variants": 10
+    }
+  ]
+}
