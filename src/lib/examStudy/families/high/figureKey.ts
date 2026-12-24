@@ -1,0 +1,86 @@
+/**
+ * 그림이 있는 문항의 «같은 문항» 열쇠에 넣는 그림의 내용(총괄 2026-12-24 — HC20201 벤 그림 문항이 막혔다).
+ *
+ * 발문이 «그림과 같이»뿐이고 수나 원소가 그림에만 있으면, 발문만 보는 열쇠(`more.ts` 의 exact · scaled · shape)는
+ * 그림이 다른 문항도 같은 문항으로 막는다. 그래서 그림을 거꾸로 읽은 내용을 열쇠에 붙인다. 그림의 크기 · 자리 · 색처럼
+ * 내용이 아닌 것은 넣지 않는다 — 인쇄되는 스펙을 그림의 검산(`readGraph`)과 같은 길로 읽는다.
+ *
+ * - 벤: 전체집합 · 집합 이름(모음) · 칸마다의 원소(모음) · 빗금 칸 · 두 원의 자리. 집합 이름을 맞바꾼 그림은 같다.
+ * - 대응: 집합 이름(모음) · 집합마다의 원소(모음) · 화살표(원소 이름의 짝). 원소를 적은 차례는 지운다.
+ * - 그 밖: 축의 수 · 점의 좌표 · 이름 · 도형의 길이(`readGraph` 가 읽는 것).
+ *
+ * 읽지 못하는 그림은 빈 글이다 — 지금처럼 발문만으로 견준다.
+ */
+import { readGraph } from "./graph";
+import { isMapping, readMapping } from "./mapping";
+import { isVenn, readVenn } from "./venn";
+
+const sorted = <T>(list: readonly T[]) => [...list].sort();
+function perms(n: number): number[][] {
+  if (n <= 1) return [[0].slice(0, n)];
+  return perms(n - 1).flatMap((p) =>
+    Array.from({ length: n }, (_, i) => [
+      ...p.slice(0, i),
+      n - 1,
+      ...p.slice(i),
+    ]),
+  );
+}
+
+function vennKey(spec: unknown): string {
+  const v = readVenn(spec).venn;
+  // 집합 이름을 자리표(#0, #1, …)로 바꾼 꼴 가운데 가장 작은 것 — 이름을 맞바꾼 그림이 같아진다.
+  const forms = perms(v.sets.length).map((p) => {
+    const ph = new Map(v.sets.map((name, i) => [name, `#${p[i]}`]));
+    const cell = (key: string) =>
+      sorted(key ? key.split(",").map((n) => ph.get(n) ?? n) : []).join(",");
+    return JSON.stringify({
+      layout: v.layout,
+      ...(v.layout === "inside" && { inner: ph.get(v.sets[1]!) }),
+      cells: sorted(
+        Object.entries(v.cells).map(
+          ([k, items]) => `${cell(k)}=${sorted(items).join(",")}`,
+        ),
+      ),
+      shaded: sorted(v.shaded.map(cell)),
+    });
+  });
+  return JSON.stringify({
+    venn: sorted(forms)[0],
+    universe: v.universe,
+    names: sorted(v.sets),
+  });
+}
+
+function mappingKey(spec: unknown): string {
+  const m = readMapping(spec).mapping;
+  return JSON.stringify({
+    map: m.sets.map((s) => sorted(s.items)),
+    names: sorted(m.sets.map((s) => s.name)),
+    arrows: sorted(
+      m.arrows.map(
+        ([k, i, j]) => `${k}:${m.sets[k]!.items[i]}>${m.sets[k + 1]!.items[j]}`,
+      ),
+    ),
+  });
+}
+
+export function figureKey(figure: unknown): string {
+  try {
+    if (isVenn(figure)) return vennKey(figure);
+    if (isMapping(figure)) return mappingKey(figure);
+    const g = readGraph(figure);
+    return JSON.stringify({
+      x: g.x,
+      y: g.y,
+      marks: g.marks,
+      hollow: g.hollow,
+      names: sorted(g.names),
+      sides: g.sides,
+      points: g.points,
+      ...(g.spans && { spans: g.spans }),
+    });
+  } catch {
+    return "";
+  }
+}

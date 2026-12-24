@@ -255,12 +255,20 @@ export function createHighItemFamily(
       typeof line === "string"
         ? []
         : [
-            marked(
-              [
-                ...line.slice(0, 4).map((t) => fitJosa(t as string)),
-                ...line.slice(4),
-              ] as unknown as Parameters<typeof marked>[0],
-            ),
+            marked([
+              ...line.slice(0, 4).map((t) => fitJosa(t as string)),
+              ...line.slice(4, 5),
+              ...(line[5]
+                ? [
+                    {
+                      ...line[5],
+                      ...(line[5].evidence !== undefined && {
+                        evidence: fitJosa(line[5].evidence),
+                      }),
+                    },
+                  ]
+                : []),
+            ] as unknown as Parameters<typeof marked>[0]),
           ],
     );
     const steps = item.steps.map((line) =>
@@ -270,7 +278,13 @@ export function createHighItemFamily(
     let right = answer;
     let distractors: string[] = [];
     if (s.format === "객관식") {
-      const list = arrange(id, index, answer, pickWrong(id, answer, item), item.roots);
+      const list = arrange(
+        id,
+        index,
+        answer,
+        pickWrong(id, answer, item),
+        item.roots,
+      );
       content += `\n\n${list.map(([c], i) => `${CHOICE_MARKS[i]} ${c}`).join("\n")}`;
       const at = list.findIndex(([, because]) => !because);
       right = CHOICE_MARKS[at];
@@ -298,6 +312,9 @@ export function createHighItemFamily(
         ...MethodMark[],
       ],
       value: answer,
+      ...(item.answerError !== undefined && {
+        answerError: fitJosa(item.answerError),
+      }),
       ...(item.figure && { figureSpec: item.figure }),
       ...(item.why && { why: item.why }),
     };
@@ -411,6 +428,8 @@ export function createHighItemFamily(
   }
 
   /* 객관식 · 단답형 */
+  if (cases.some((c) => "answerError" in c))
+    throw Error(`${id} 답 기준의 흔한 오류(answerError)는 서술형에만 씁니다.`);
   const tasks = cases.map(({ why, ...c }) => {
     const own = why ? { ...author, insight: plainMath(why) } : author;
     const { corrected, insight } = prepareReasoningText(own, {
