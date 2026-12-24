@@ -5,6 +5,7 @@
  * 통과한 98문항이 글자까지 그대로이도록, 정답 번호를 나누어 쓰는 객관식은 두지 않고 차시의 맨 뒤에 붙인다.
  * - 심화중 단답 omega-entries-count: ω³=1 이라 성분의 값이 지수를 3으로 나눈 나머지로 정해진다(통합 — 허근 ω).
  * - 심화하 단답 binary-row-count: 행마다 1을 놓을 열을 고르는 수를 조건에 따라 곱의 법칙 · 순열 · 여사건으로 센다(통합 — 경우의 수).
+ * - 심화상 단답 ones-rows-count: 1 이 k 개인 0 · 1 행렬에서 비는 행(과 열)이 없는 것을 여사건 · 포함배제로 센다(통합 — 조합).
  * - 심화상 서술 entry-quad-param: 성분의 크기 비교가 이차부등식과 일차부등식이 되고, 정수의 개수가 정해지도록 하는
  *   상수의 범위를 거꾸로 세운다(통합 — 이차부등식 · 역조건).
  * 행렬의 연산(덧셈 · 실수배 · 곱셈)은 쓰지 않는다. 검산은 모두 성분을 직접 계산한다.
@@ -14,7 +15,7 @@ import { fitJosa as J, spec, type HighSpec } from "../../spec";
 import { span } from "../grid";
 import { readM } from "./check";
 import { linT, mat, row, sgn } from "./kit";
-import { INEQUALITY, OMEGA, PERMUTATION, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE } from "./names";
+import { COMBINATION, INEQUALITY, OMEGA, PERMUTATION, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE } from "./names";
 import { digits } from "./xkit";
 import { steadyTest, sturdy, withTest } from "./x402cells";
 
@@ -52,8 +53,8 @@ const omegaEntriesCount = spec({
   prompt: `방정식 $x^3=1$의 한 허근을 $\\omega$라 하자. $@$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=\\omega^{@}$일 때, 행렬 $A$의 성분 가운데 $@$인 것의 개수를 구하시오.`,
   args: [],
   more: {
-    domain: "m×n 은 2~4 × 3~5, 지수는 pi+qj(p, q 는 3의 배수가 아닌 1~5) · pij(p 는 1 · 2) · i²+qj, 구하는 값은 1 · ω · ω²",
-    when: "구하는 개수가 1 이상이고 성분의 수보다 작다.",
+    domain: "m×n 은 2~7 × 3~7, 지수는 pi+qj · pij · i²+qj(p, q 는 3의 배수가 아닌 1~5), 구하는 값은 1 · ω · ω²",
+    when: "구하는 개수가 1 이상이고 성분의 수보다 작으며, 지수의 계수를 빠뜨린 셈 · 나머지 1과 2를 뒤바꾼 셈 · 곱과 합을 바꾼 셈의 답이 모두 정답과 다르다.",
     // 한 계수가 3의 배수인 일차식은 그 계수의 부호를 바꾸어도 답이 같아(변조를 못 막는다) 두지 않았다.
     branch: "지수가 i, j 의 일차식 / 지수가 i, j 의 곱 / 지수에 i 의 제곱",
     load: "ω³=1 과 «1, ω, ω² 가 서로 다르다»의 판단, 행마다 나머지 세기",
@@ -61,8 +62,8 @@ const omegaEntriesCount = spec({
       span(0, 5999).map((t) => {
         const d = digits("omega-entries-count", t, 6, 15);
         const kind = d[2] % 3;
-        const p = kind === 1 ? (d[3] % 2) + 1 : [1, 2, 4, 5][d[3] % 4];
-        return [(d[0] % 3) + 2, (d[1] % 3) + 3, kind, p, [1, 2, 4, 5][d[4] % 4], d[5] % 3] as [
+        // 재검토: 잘못 센 셋을 거르면 작은 행렬에는 곱(pij)이 남지 않는다(4×4 에서도 합으로 센 답과 같다) — 7행 · 7열까지 둔다.
+        return [(d[0] % 6) + 2, (d[1] % 5) + 3, kind, [1, 2, 4, 5][d[3] % 4], [1, 2, 4, 5][d[4] % 4], d[5] % 3] as [
           number,
           number,
           number,
@@ -73,13 +74,29 @@ const omegaEntriesCount = spec({
       }),
     test: (m: number, nn: number, kind: number, p: number, q: number, r: number) => {
       const N = omegaCount(m, nn, kind, p, q, r);
-      return (N < 1 || N >= m * nn) && "개수가 맞지 않음";
+      // 재검토(2026-12-24 밤): 잘못 센 셋의 답이 정답과 같으면 그 판단 없이도 맞는다 — 거른다.
+      const count = (at: (i: number, j: number) => number, rr: number) => {
+        let n = 0;
+        for (const i of span(1, m)) for (const j of span(1, nn)) if (mod3(at(i, j)) === rr) n++;
+        return n;
+      };
+      const bare = kind === 1 ? (i: number, j: number) => i * j : kind === 2 ? (i: number, j: number) => i * i + j : (i: number, j: number) => i + j;
+      const swapOp =
+        kind === 1 ? (i: number, j: number) => p * i + p * j : kind === 2 ? (i: number, j: number) => q * i * i * j : (i: number, j: number) => p * q * i * j;
+      return (
+        ((N < 1 || N >= m * nn) && "개수가 맞지 않음") ||
+        (count(bare, r) === N && "계수를 빠뜨려도 답이 같다") ||
+        (r !== 0 && count(expAt(kind, p, q), 3 - r) === N && "나머지 1과 2를 뒤바꿔도 답이 같다") ||
+        (count(swapOp, r) === N && "곱과 합을 바꿔도 답이 같다")
+      );
     },
     // i 와 j(행과 열)를 바꾼 것, ω 와 ω² 를 바꾼 것(지수의 부호를 바꾼 것)은 같은 문항이다. 지수의 모양 · 계수의 나머지 ·
     // 행렬의 꼴 · 구하는 나머지를 그 둘로 접은 것을 열쇠로 한다.
     // 지수가 일차식이거나 제곱이 든 것은 구하는 값(1 · ω · ω²)만 바꾸어도 행마다 나머지를 세는 셈이 같아 하나로 본다.
     // 곱(pij)은 1 이면 «i 나 j 가 3의 배수», ω · ω² 이면 «ij 의 나머지»로 세는 길이 달라 값을 열쇠에 둔다.
-    twin: (m: number, nn: number, kind: number, p: number, q: number, r: number) =>
+    // 재검토: 세는 합동식(지수 ≡ 나머지, 양변에 2를 곱한 것 · i 와 j 를 바꾼 것은 같은 식)이 같은 두 문항도 막는다 — 행렬의
+    // 꼴과 상관없이 둘째 열쇠로 둔다.
+    twin: (m: number, nn: number, kind: number, p: number, q: number, r: number) => [
       kind === 2
         ? [2, m, nn].join(",")
         : [1, 2]
@@ -88,6 +105,17 @@ const omegaEntriesCount = spec({
               [kind, mod3(kind ? s * p : s * q), mod3(kind ? 0 : s * p), nn, m, kind ? Math.min(mod3(s * r), 1) : "-"].join(","),
             ])
             .sort()[0],
+      kind === 2
+        ? `c2:${mod3(q)},${r}`
+        : kind === 1
+          ? [1, 2].map((s) => `c1:${mod3(s * p)},${mod3(s * r)}`).sort()[0]
+          : [1, 2]
+              .flatMap((s) => [
+                `c0:${mod3(s * p)},${mod3(s * q)},${mod3(s * r)}`,
+                `c0:${mod3(s * q)},${mod3(s * p)},${mod3(s * r)}`,
+              ])
+              .sort()[0],
+    ],
     // 변조(행이나 열을 하나 늘림 · 계수를 1 늘림)에도 답이 바뀌는 조건이 곱 넷 · 일차식 둘 · 제곱 하나라, 갈래 상한(절반)에 맞춰 여섯.
     count: 6,
   },
@@ -125,7 +153,7 @@ const omegaEntriesCount = spec({
     const s = SIZE.exec(String(size));
     need(!!s, "행렬의 꼴을 읽을 수 없습니다.");
     const [m, nn] = [Number(s![1]), Number(s![2])];
-    need(m <= 6 && nn <= 6, "행렬이 큽니다.");
+    need(m <= 8 && nn <= 8, "행렬이 큽니다.");
     const t = String(target);
     const tm = /^\\omega(?:\^\{?(\d+)\}?)?$/.exec(t);
     need(t === "1" || !!tm, "구하는 값을 읽을 수 없습니다.");
@@ -140,13 +168,15 @@ const omegaEntriesCount = spec({
 
 /* ── 심화하 단답형 ───────────────────────────────────────────────────── */
 
+// 재검토(2026-12-24 밤): 조건이 없는 것은 곱의 법칙 한 번으로 끝나 «서로 같은 두 행이 있는»으로 바꾸고, (1, 1) 성분이 1인 것은
+// 순열의 첫 단계만 뺀 꼴이라 «(1, 1) 성분이 0»으로 바꾸었다. 이중 부정(«1이 없는 열이 없는»)은 풀어 쓴다.
 const RULE = [
-  "이러한",
+  "서로 같은 두 행이 있는",
   "각 열에 $1$이 많아야 하나씩 있는",
-  "$(1, 1)$ 성분이 $1$이고 각 열에 $1$이 많아야 하나씩 있는",
-  "$1$이 하나도 없는 열이 없는",
+  "$(1, 1)$ 성분이 $0$이고 각 열에 $1$이 많아야 하나씩 있는",
+  "각 열에 $1$이 적어도 하나씩 있는",
 ];
-const RULE_NAME = ["조건 없음(곱의 법칙)", "열마다 많아야 하나(순열)", "한 성분이 정해짐(순열)", "빈 열이 없음(여사건)"];
+const RULE_NAME = ["같은 두 행이 있음(곱의 법칙 · 여사건)", "열마다 많아야 하나(순열)", "한 성분이 0(순열 · 여사건)", "빈 열이 없음(여사건)"];
 
 /** 행마다 1을 놓을 열을 모두 늘어놓고 조건을 직접 따져 센다. */
 function binaryCount(m: number, nn: number, rule: number) {
@@ -155,9 +185,9 @@ function binaryCount(m: number, nn: number, rule: number) {
     const cols = span(0, m - 1).map((i) => Math.floor(code / nn ** i) % nn);
     const used = span(0, nn - 1).map((c) => cols.filter((x) => x === c).length);
     const ok =
-      rule === 0 ||
+      (rule === 0 && used.some((u) => u >= 2)) ||
       (rule === 1 && used.every((u) => u <= 1)) ||
-      (rule === 2 && cols[0] === 0 && used.every((u) => u <= 1)) ||
+      (rule === 2 && cols[0] !== 0 && used.every((u) => u <= 1)) ||
       (rule === 3 && used.every((u) => u >= 1));
     if (ok) N++;
   }
@@ -185,8 +215,8 @@ const binaryRowCount = spec({
   ),
   args: [],
   more: {
-    domain: "m×n 은 2~4 × 2~4. 열에 많아야 하나인 조건은 m≤n, 빈 열이 없는 조건은 n=2 · m≥3",
-    when: "개수가 4 이상이다.",
+    domain: "m×n 은 2~4 × 2~4. 같은 두 행 · 열에 많아야 하나인 조건은 m≤n, 빈 열이 없는 조건은 n=2 · m≥3",
+    when: "개수가 4 이상이다(같은 두 행이 있는 조건은 m≤n 이라 늘 성립하지 않는다).",
     branch: RULE_NAME.join(" / "),
     load: "행렬의 꼴 읽기, 곱의 법칙 · 순열 · 여사건 가운데 하나",
     each: () =>
@@ -195,23 +225,25 @@ const binaryRowCount = spec({
         return [(d[0] % 3) + 2, (d[1] % 3) + 2, d[2] % 4] as [number, number, number];
       }),
     test: (m: number, nn: number, rule: number) =>
-      ((rule === 1 || rule === 2) && m > nn && "열이 모자람") ||
+      (rule !== 3 && m > nn && "열이 모자람") ||
       (rule === 3 && (nn !== 2 || m < 3) && "빈 열 조건은 2열 · 3행 이상") ||
       (binaryCount(m, nn, rule) < 4 && "개수가 작다"),
     // 행렬의 꼴만 바뀐 것은 세는 식이 같다 — 조건을 열쇠로 한다.
-    twin: (m: number, nn: number, rule: number) => `${rule}`,
+    // «같은 두 행이 있는» 것은 «열마다 많아야 하나»의 여사건이라, 두 문항이 같은 꼴이면 한 문항의 답에서 다른 답이 바로 나온다 — 꼴도 막는다.
+    twin: (m: number, nn: number, rule: number) => (rule <= 1 ? [`${rule}`, `perm:${m},${nn}`] : [`${rule}`]),
     count: 4,
   },
   make(m: number, nn: number, rule: number) {
     const N = binaryCount(m, nn, rule);
     // 순열의 수는 곱으로 풀어 쓴다(«{}_{n}\mathrm{P}_{r}» 의 빈 묶음은 표기 검사에 걸린다).
     const permT = (a: number, b: number) => span(0, b - 1).map((i) => a - i).join("\\times ");
+    const P = binaryCount(m, nn, 1);
+    const rest = binaryCount(m - 1, nn - 1, 1);
+    const restT = m === 2 ? `${nn - 1}` : `${permT(nn - 1, m - 1)}=${rest}`;
     const work = [
-      `행마다 $1$을 놓을 열을 $${nn}$가지씩 고를 수 있으므로 곱의 법칙에 의해 $${nn}^${m}=${N}$이다.`,
+      `두 행이 같다는 것은 두 행이 $1$을 같은 열에 놓았다는 뜻이다. 행마다 $1$을 놓을 열을 고르는 방법은 곱의 법칙에 의해 $${nn}^${m}=${nn ** m}$가지이고, 그 가운데 서로 같은 두 행이 없는 것은 행마다 서로 다른 열을 고른 순열의 수 $${permT(nn, m)}=${P}$가지이다. 따라서 $${nn ** m}-${P}=${N}$이다.`,
       `행마다 $1$을 놓을 열을 고르되 서로 다른 열이어야 하므로, $${nn}$개의 열에서 $${m}$개를 골라 차례로 놓는 순열의 수 $${permT(nn, m)}=${N}$이다.`,
-      m === 2
-        ? `첫째 행은 $(1, 1)$ 성분이 $1$로 정해진다. 남은 한 행은 첫째 열을 뺀 $${nn - 1}$개의 열 가운데 하나를 고르므로 $${N}$가지이다.`
-        : `첫째 행은 $(1, 1)$ 성분이 $1$로 정해진다. 남은 $${m - 1}$개의 행은 첫째 열을 뺀 $${nn - 1}$개의 열에서 서로 다른 열을 골라야 하므로 $${permT(nn - 1, m - 1)}=${N}$이다.`,
+      `각 열에 $1$이 많아야 하나씩 있는 것은 행마다 서로 다른 열을 고른 순열의 수 $${permT(nn, m)}=${P}$가지이다. 그 가운데 $(1, 1)$ 성분이 $1$인 것은 첫째 행이 첫째 열로 정해지고 ${m === 2 ? `남은 한 행이 나머지 $${nn - 1}$개의 열 가운데 하나를 고르는` : `남은 $${m - 1}$개의 행이 나머지 $${nn - 1}$개의 열에서 서로 다른 열을 고르는`} $${restT}$가지이다. 따라서 $${P}-${rest}=${N}$이다.`,
       `행마다 $1$을 놓을 열을 고르는 방법은 모두 $2^${m}=${2 ** m}$가지이고, 그 가운데 $1$이 하나도 없는 열이 있는 것은 모든 행이 같은 열을 고른 $2$가지이다. 따라서 $2^${m}-2=${N}$이다.`,
     ];
     return {
@@ -246,6 +278,24 @@ function quadParam(al: number, be: number, c: number, c0: number, N: number) {
   const [lo, hi] = c > 0 ? [c0 + c * (be - N - 1), c0 + c * (be - N)] : [c0 - C * (al + N + 1), c0 - C * (al + N)];
   const ks = span(lo + 1, hi);
   return { lo, hi, ks, S: ks.reduce((s, k) => s + k, 0), inner };
+}
+
+/**
+ * 첫째 조건 (x−α)(x−β) < 0 (strict1 이 아니면 ≤ 0) 과 둘째 조건 cx+c₀ ≥ k (incl2 가 아니면 >) 를 함께 만족시키는 정수 x 가
+ * 꼭 N 개인 정수 k 의 합 — 등호를 잘못 붙인 답을 직접 센다.
+ */
+function kSum(al: number, be: number, c: number, c0: number, N: number, strict1: boolean, incl2: boolean) {
+  let S = 0;
+  for (let k = -200; k <= 200; k++) {
+    let n = 0;
+    for (let x = al - 1; x <= be + 1; x++) {
+      const q = (x - al) * (x - be);
+      const lin = c * x + c0;
+      if ((strict1 ? q < 0 : q <= 0) && (incl2 ? lin >= k : lin > k)) n++;
+    }
+    if (n === N) S += k;
+  }
+  return S;
 }
 
 /** 성분 s 를 «ax²+bx+c+dk» 의 수로 읽는다(그 꼴이 아니면 던진다 — 변조로 지수가 바뀐 글은 거절된다). */
@@ -283,19 +333,22 @@ const entryQuadParam = spec({
   why: "정수의 개수가 N개라는 조건을 «경계가 어느 두 정수 사이에 있어야 하는가»로 바꾸고, 경계가 정수일 때 그 정수가 드는지(부등호의 등호)까지 따져야 k의 범위의 끝이 정해진다.",
   concepts: [1],
   pre: [QUAD_INEQUALITY, INEQUALITY],
-  prompt: `정수 $k$에 대하여 행렬 $A=@$의 $(1, 1)$ 성분이 $(1, 2)$ 성분보다 작고, $(2, 1)$ 성분이 $(2, 2)$ 성분보다 크거나 같도록 하는 정수 $x$의 개수가 $@$이다. 모든 정수 $k$의 값의 합을 구하고, 그 과정을 서술하시오.`,
+  // 재검토(2026-12-24 밤): 어떤 k 를 더하는지 발문에 밝힌다.
+  prompt: `정수 $k$에 대하여 행렬 $A=@$의 $(1, 1)$ 성분이 $(1, 2)$ 성분보다 작고, $(2, 1)$ 성분이 $(2, 2)$ 성분보다 크거나 같은 정수 $x$의 개수가 $@$가 되도록 하는 모든 정수 $k$의 값의 합을 구하고, 그 과정을 서술하시오.`,
   args: [],
   more: {
-    domain: "두 근 α<β 는 −5~3 과 α+4~α+7, (1, 2) 성분은 b₁x+b₀(−4~4), (2, 1) 성분은 cx+c₀(c 는 ±1~3, c₀ 는 −5~5), N 은 1~(구간의 정수 수−1)",
-    when: "N 이 구간의 정수 수보다 작고(일차 조건이 구간을 자른다), 구하는 합이 0 이 아니며, 성분의 계수의 절댓값이 40 이하이다.",
-    branch: "x의 계수가 양수 · k가 하나 / 양수 · k가 여럿 / 음수 · k가 하나 / 음수 · k가 여럿",
+    domain: "두 근 α<β 는 −5~3 과 α+4~α+7, (1, 2) 성분은 b₁x+b₀(−4~4), (2, 1) 성분은 cx+c₀(c 는 ±2 · ±3, c₀ 는 −5~5), N 은 1~(구간의 정수 수−1)",
+    when: "N 이 구간의 정수 수보다 작고(일차 조건이 구간을 자른다), 구하는 합이 0 이 아니며, 성분의 계수의 절댓값이 40 이하이고, 두 조건의 등호를 바꾸거나 한쪽 등호를 빠뜨린 답이 정답과 다르다.",
+    // 재검토(2026-12-24 밤): x 의 계수가 ±1 이면 둘째 조건이 처음부터 x≥k 꼴이라 심화상에 못 미치고, 두 조건의 등호를 바꿔 붙여도
+    // 정답이 나온다 — 절댓값 2 · 3 만 둔다.
+    branch: "x의 계수가 양수 · k가 2개 / 양수 · k가 3개 / 음수 · k가 2개 / 음수 · k가 3개",
     load: "이차부등식 하나, 음수로 나눌 수 있는 일차부등식 하나, 경계의 범위, 정수 k 의 합",
     each: () =>
       span(0, 5999).map((t) => {
         const d = digits("entry-quad-param", t, 7, 11);
         const al = (d[0] % 9) - 5;
         const be = al + (d[1] % 4) + 4;
-        const c = [-3, -2, -1, 1, 2, 3][d[4] % 6];
+        const c = [-3, -2, 2, 3][d[4] % 4];
         const N = (d[6] % (be - al - 2)) + 1;
         return [al, be, (d[2] % 9) - 4, (d[3] % 9) - 4, c, d[5] - 5, N] as [number, number, number, number, number, number, number];
       }),
@@ -304,11 +357,19 @@ const entryQuadParam = spec({
       return (
         ((N < 1 || N >= be - al - 1) && "일차 조건이 구간을 자르지 않음") ||
         (S === 0 && "합이 0") ||
-        ([b1 - (al + be), b0 + al * be].some((v) => Math.abs(v) > 40) && "계수가 크다")
+        ([b1 - (al + be), b0 + al * be].some((v) => Math.abs(v) > 40) && "계수가 크다") ||
+        // 재검토: 두 조건의 등호를 서로 바꾼 답, 한쪽 등호를 빠뜨리거나 더 붙인 답이 정답과 같으면 등호를 따지지 않아도 된다.
+        ([
+          [false, false],
+          [true, false],
+          [false, true],
+        ].some(([s1, i2]) => kSum(al, be, c, c0, N, s1, i2) === S) && "등호를 잘못 붙여도 답이 같다")
       );
     },
-    // 두 근과 경계를 같은 정수만큼 옮긴 것은 같은 문항이다 — 계수의 부호와 크기(k 의 개수와 부등호의 방향)를 열쇠로 한다.
-    twin: (al: number, be: number, b1: number, b0: number, c: number) => `${Math.sign(c)}|${Math.abs(c)}`,
+    // 두 근과 경계를 같은 정수만큼 옮긴 것은 같은 문항이다 — 계수의 부호와 크기(k 의 개수와 부등호의 방향), 남길 정수가
+    // 하나인지를 열쇠로 한다.
+    twin: (al: number, be: number, b1: number, b0: number, c: number, c0: number, N: number) =>
+      `${Math.sign(c)}|${Math.abs(c)}|${N === 1 ? 1 : 2}`,
     count: 6,
   },
   make(al: number, be: number, b1: number, b0: number, c: number, c0: number, N: number) {
@@ -338,7 +399,7 @@ const entryQuadParam = spec({
       .filter(Boolean)
       .join(" ");
     return {
-      branch: `x의 계수가 ${c > 0 ? "양수" : "음수"}, k가 ${C === 1 ? "하나" : "여럿"}`,
+      branch: `x의 계수가 ${c > 0 ? "양수" : "음수"}, k가 ${C}개`,
       slots: [
         mat([
           [e11, e12],
@@ -362,12 +423,13 @@ const entryQuadParam = spec({
               `${linT([c, 0, 0], "x")}\\ge ${kc}` === lineT
                 ? `둘째 조건은 $${lineT}$이다.`
                 : `둘째 조건에서 $${linT([c, 0, 0], "x")}\\ge ${kc}$이므로${c < 0 ? ` 양변을 음수 $${c}$로 나누면 부등호의 방향이 바뀌어` : ""} $${lineT}$이다.`
-            } 정수가 꼭 $${N}$개이려면 $${keep.join(", ")}$만 들어야 하므로 경계는 $${boundT}$를 만족시켜야 한다. 경계가 $${inT}$와 같을 때는 등호가 있어 그 정수가 들고, 경계가 $${outT}$ ${c > 0 ? "이하로 내려가면" : "이상으로 올라가면"} 정수가 하나 더 들어 개수가 $${N + 1}$이 된다.`,
+            } 정수가 꼭 $${N}$개이려면 $${keep.join(", ")}$만 들어야 하므로 경계는 $${boundT}$를 만족시켜야 한다. 경계가 $${inT}$와 같을 때는 등호가 있어 그 정수가 들고, 경계가 $${outT}$ ${c > 0 ? "이하로 내려가면" : "이상으로 올라가면"} 정수 $${outT}$가 더 들어 개수가 $${N + 1}$ 이상이 된다.`,
           ),
           J(`일차부등식을 풀었으나 정수가 꼭 $${N}$개가 되는 경계의 범위를 바르게 세우지 못했다.`),
           [
+            // 재검토: 후보 정수를 (2, 1) 성분에 바로 넣어 k 의 범위를 얻는 풀이도 이 기준의 점수를 받는다.
             J(
-              `조건에 맞는 정수를 ${c > 0 ? "큰" : "작은"} 쪽부터 $${N}$개 고르면 $${keep.join(", ")}$이므로, 경계가 $${inT}$보다 ${c > 0 ? "크지 않고" : "작지 않고"} $${outT}$보다 ${c > 0 ? "커야" : "작아야"} 한다고 세워도 $${boundT}$이다.`,
+              `조건에 맞는 정수를 ${c > 0 ? "큰" : "작은"} 쪽부터 $${N}$개 고르면 $${keep.join(", ")}$이므로, 경계가 $${inT}$보다 ${c > 0 ? "크지 않고" : "작지 않고"} $${outT}$보다 ${c > 0 ? "커야" : "작아야"} 한다고 세워도 $${boundT}$이다. 후보 정수를 $(2, 1)$ 성분에 바로 넣어 $x=${inT}$일 때 $${c * inT + c0}\\ge k$, $x=${outT}$일 때 $${c * outT + c0}<k$로 놓고 $${lo}<k\\le ${hi}$를 얻어도 이 기준의 점수를 준다.`,
             ),
             boundT,
           ],
@@ -393,7 +455,9 @@ const entryQuadParam = spec({
               ks.length === 1
                 ? `$${lo}$보다 크고 $${hi}$보다 크지 않은 정수는 $${hi}$뿐이라고 읽어도 된다.`
                 : `$k$의 범위의 정수는 $${lo}$보다 크고 $${hi}$보다 크지 않은 $${C}$개이므로 $${ks.join(", ")}$을 더해 $${S}$을 얻어도 된다.`,
-            ),
+            ) +
+              // 재검토: 끝 값의 등호를 잘못 붙인 한 번의 실수를 기준 2 와 3 에서 두 번 깎지 않는다.
+              " 앞 기준에서 경계의 끝 값에 등호를 잘못 붙였더라도, 그 범위로 정수 $k$를 바르게 골라 더했으면 이 기준의 점수를 준다.",
             S,
           ],
           [J(`$k=${lo}$까지 넣어 합을 $${S + lo}$으로 구했다.`), S + lo],
@@ -527,9 +591,150 @@ const routeEntriesCount = spec({
   },
 });
 
+/* ── 심화상 단답형 ───────────────────────────────────────────────────── */
+
+const choose = (n: number, k: number): number => {
+  if (k < 0 || k > n) return 0;
+  let v = 1;
+  for (let i = 0; i < k; i++) v = (v * (n - i)) / (i + 1);
+  return Math.round(v);
+};
+
+/** 1 인 성분이 꼭 k 개인 m×n 의 0 · 1 행렬 가운데 조건에 맞는 것을 자리를 모두 늘어놓아 센다. cond 0 은 행, 1 은 행과 열. */
+function onesCount(m: number, n: number, k: number, cond: number) {
+  let N = 0;
+  for (let code = 0; code < 2 ** (m * n); code++) {
+    const bits = span(0, m * n - 1).map((p) => (code >> p) & 1);
+    if (bits.reduce((s, v) => s + v, 0) !== k) continue;
+    const rowOk = span(0, m - 1).every((i) => span(0, n - 1).some((j) => bits[i * n + j]));
+    const colOk = span(0, n - 1).every((j) => span(0, m - 1).some((i) => bits[i * n + j]));
+    if (rowOk && (cond === 0 || colOk)) N++;
+  }
+  return N;
+}
+
+const ONES_RULE = ["각 행에 $1$이 적어도 하나씩 있는", "각 행과 각 열에 $1$이 적어도 하나씩 있는"];
+const ONES_SIZE = [
+  [2, 3],
+  [2, 4],
+  [2, 5],
+  [3, 3],
+  [3, 4],
+  [4, 3],
+];
+
+/**
+ * 통합(경우의 수 — 조합 · 여사건, 공통수학1 Ⅲ): binary-row-count 는 행마다 1 이 꼭 하나라 «행마다 열 고르기»로 센다. 이 구조는
+ * 1 의 개수가 정해지고 행(과 열)이 비지 않아야 해, 전체 조합에서 비는 행이 있는 것을 빼되 두 행이 함께 비는 것을 두 번 뺀 만큼
+ * 더하거나(포함과 배제), 2행이면 열마다 «위 · 아래 · 둘 다»로 나누어 센다. 결정적인 판단은 «비는 행이 있는 것을 빼면 겹친 것이
+ * 두 번 빠진다»와 «1 이 둘인 열의 수 = k − n» 이다.
+ */
+// 처음에 객관식으로 지었더니 통과한 객관식 둘(equal-quadratic-pick~2 · equal-diagonal-natural-pairs~2)의 문항이 바뀌었다 —
+// 이 차시는 «같은 수» 열쇠 때문에 새 구조를 먼저 고르고, 객관식의 정답 번호 수(`places`)는 차시 전체가 나누어 쓴다. 단답형으로 둔다.
+const onesRowsCount = spec({
+  key: "ones-rows-count",
+  format: "단답형",
+  difficulty: "심화상",
+  title: "1의 개수가 정해진 행렬에서 빈 행이 없는 것의 개수",
+  ability: "problem_solving",
+  plan: "전체 조합의 수에서 1이 없는 행이 있는 것을 빼고, 두 행이 함께 비는 것은 다시 더한다. 2행에서 열의 조건까지 있으면 1이 둘인 열의 수를 먼저 구한다.",
+  why: "«적어도 하나»는 여사건으로 세는데, 비는 행을 하나씩 빼면 두 행이 함께 비는 것이 두 번 빠지므로 다시 더해야 한다.",
+  concepts: [1],
+  pre: [COMBINATION, SUM_RULE],
+  prompt: ONES_RULE.map(
+    (rule) => `$@$ 행렬 $A$의 성분은 모두 $0$ 또는 $1$이고, $1$인 성분은 꼭 $@$개이다. ${rule} 행렬 $A$의 개수를 구하시오.`,
+  ),
+  args: [],
+  more: {
+    domain: "행 조건은 2×3 ~ 4×3, 행과 열 조건은 2×3 · 2×4 · 2×5, 1 의 개수는 행의 수 이상 성분의 수 미만",
+    when: "비는 행이 있을 수 있고(조건이 쓰인다), 세 행이 함께 비지 않는다.",
+    branch: "한 행이 비는 것만 뺌 / 두 행이 함께 비는 것을 더함 / 2행에서 열마다 경우 나누기",
+    load: "조합의 수 셋 안팎과 여사건, 또는 조합 · 곱의 법칙",
+    each: () =>
+      span(0, 2999).map((t) => {
+        const d = digits("ones-rows-count", t, 3, 12);
+        const cond = d[0] % 3 === 0 ? 1 : 0;
+        const [m, n] = cond ? [2, (d[1] % 3) + 3] : ONES_SIZE[d[1] % 6];
+        const k = (d[2] % (m * n - m)) + m;
+        return [m, n, k, cond] as [number, number, number, number];
+      }),
+    test: (m: number, n: number, k: number, cond: number) =>
+      (cond === 1 && (m !== 2 || k < n || k >= 2 * n) && "열 조건은 2행 · n ≤ k < 2n") ||
+      (cond === 0 && choose((m - 1) * n, k) === 0 && "비는 행이 있을 수 없다") ||
+      (cond === 0 && m >= 4 && choose((m - 3) * n, k) > 0 && "세 행이 함께 빈다") ||
+      (onesCount(m, n, k, cond) > 999 && "개수가 크다") ||
+      // 조건을 빼거나(빈 행 · 빈 열을 따지지 않음) 비는 행을 고르는 수를 곱하지 않은 셈이 정답과 같으면 그 판단이 필요 없다.
+      ([
+        choose(m * n, k),
+        choose(m * n, k) - choose((m - 1) * n, k),
+        cond ? onesCount(m, n, k, 0) : -1,
+      ].includes(onesCount(m, n, k, cond)) && "잘못 센 답이 정답과 같다"),
+    // 행과 열 조건은 전치해도 같다(2행만 둔다). 행 조건은 꼴과 1 의 개수가 셈을 정한다.
+    twin: (m: number, n: number, k: number, cond: number) => `${cond}|${m}|${n}|${k}`,
+    count: 8,
+  },
+  make(m: number, n: number, k: number, cond: number) {
+    const v = onesCount(m, n, k, cond);
+    const mn = m * n;
+    const T = choose(mn, k);
+    if (cond === 0) {
+      const C1 = choose((m - 1) * n, k);
+      const C2 = m >= 3 ? choose((m - 2) * n, k) : 0;
+      const pairs = choose(m, 2);
+      const add = pairs * C2;
+      need(T - m * C1 + add === v, "포함과 배제가 맞지 않습니다.");
+      return {
+        branch: add ? "두 행이 함께 비는 것을 더함" : "한 행이 비는 것만 뺌",
+        form: cond,
+        slots: [`${m}\\times ${n}`, k],
+        answer: `$${v}$`,
+        steps: [
+          `$${m}\\times ${n}$ 행렬의 성분은 $${mn}$개이므로, $1$인 성분 $${k}$개의 자리를 고르는 방법은 $${mn}$개에서 $${k}$개를 고르는 조합의 수 $${T}$가지이다.`,
+          `이 가운데 $1$이 하나도 없는 행이 있는 것을 뺀다. 비는 행을 하나 고르는 $${m}$가지마다 남은 $${(m - 1) * n}$개의 자리에서 $${k}$개를 고르는 $${C1}$가지이므로 $${m}\\times ${C1}=${m * C1}$가지이다.`,
+          m === 2
+            ? `두 행이 모두 비면 $1$이 하나도 없으므로, 두 번 뺀 것은 없다.`
+            : C2
+              ? `그런데 두 행이 함께 비는 것은 위에서 두 번 뺐으므로 다시 더한다. 두 행을 고르는 $${pairs}$가지마다 남은 $${(m - 2) * n}$개의 자리에서 $${k}$개를 고르는 $${C2}$가지이므로 $${pairs}\\times ${C2}=${add}$가지이다.`
+              : `두 행이 함께 비면 남은 자리가 $${(m - 2) * n}$개뿐이라 $1$을 $${k}$개 놓을 수 없으므로, 두 번 뺀 것은 없다.`,
+          `따라서 구하는 개수는 $${T}-${m * C1}${add ? `+${add}` : ""}=${v}$이다.`,
+        ],
+      };
+    }
+    const d = k - n;
+    const pick = choose(n, d);
+    const free = 2 ** (n - d);
+    const base = pick * free;
+    need(base - (d ? 0 : 2) === v, "열마다 나눈 셈이 맞지 않습니다.");
+    return {
+      branch: "2행에서 열마다 경우 나누기",
+      form: cond,
+      slots: [`${m}\\times ${n}`, k],
+      answer: `$${v}$`,
+      steps: [
+        `각 열에 $1$이 적어도 하나 있어야 하므로, 열마다 $1$은 위 · 아래 가운데 한 곳에 있거나 두 곳에 다 있다. $1$이 $${k}$개, 열이 $${n}$개이므로 $1$이 둘인 열은 $${k}-${n}=${d}$개이다.`,
+        d
+          ? `$1$이 둘인 열을 고르는 방법은 $${n}$개의 열에서 $${d}$개를 고르는 조합의 수 $${pick}$가지이고, 나머지 $${n - d}$개의 열은 $1$을 위 · 아래 가운데 어디에 둘지 $2$가지씩이므로 ${n - d === 1 ? "$2$가지" : `$2^${n - d}=${free}$가지`}이다. 곱의 법칙에 의해 $${pick}\\times ${free}=${base}$가지이다.`
+          : `$1$이 둘인 열은 없고, 모든 열은 $1$을 위 · 아래 가운데 어디에 둘지 $2$가지씩이므로 $2^${n}=${free}$가지이다.`,
+        d
+          ? `$1$이 둘인 열이 있으므로 두 행에는 모두 $1$이 있다.`
+          : `그런데 모든 열이 위에만 두거나 아래에만 둔 $2$가지는 한 행이 비므로 뺀다.`,
+        `따라서 구하는 개수는 $${d ? `${pick}\\times ${free}` : `2^${n}-2`}=${v}$이다.`,
+      ],
+    };
+  },
+  check([size, k], form) {
+    const s = SIZE.exec(String(size));
+    need(!!s, "행렬의 꼴을 읽을 수 없습니다.");
+    const [m, n] = [Number(s![1]), Number(s![2])];
+    need(m * n <= 15, "행렬이 큽니다.");
+    return res(onesCount(m, n, int(E(String(k))), form));
+  },
+});
+
 export const x401Cells: readonly HighSpec[] = [
   withTest(omegaEntriesCount, steadyTest),
   withTest(binaryRowCount, steadyTest),
   withTest(entryQuadParam, sturdy),
   withTest(routeEntriesCount, steadyTest),
+  withTest(onesRowsCount, steadyTest),
 ];

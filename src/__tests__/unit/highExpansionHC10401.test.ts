@@ -28,7 +28,7 @@ matrixLessonChecks(
     "심화중 단답형": 16,
     "심화중 서술형": 15,
     "심화상 객관식": 14,
-    "심화상 단답형": 14,
+    "심화상 단답형": 22,
     // 새 구조 equal-abs-sum-cases를 뺐다(검토 2026-12-24 — 심화중 distance-matrix-cases와 판단이 같다). entry-quad-param 6.
     "심화상 서술형": 16,
   },
