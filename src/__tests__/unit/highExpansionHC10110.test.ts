@@ -586,6 +586,43 @@ describe("HC10110 확장 판", () => {
         expect(wrongA).not.toBe(a);
       }
     });
+    it("two-zeros-make-a-quadratic-factor~2 기준 1: 나누는 식의 상수항 부호를 바꾸면 몫의 상수항이 달라진다", () => {
+      for (const {
+        a: [r, s, t],
+        m,
+      } of made("two-zeros-make-a-quadratic-factor~2")) {
+        const one = crit(m, 0)[3];
+        expect(one).not.toContain("상수로");
+        const hit = /\$f\(x\)=\((.+)\)Q\(x\)\+ax\+b\$/.exec(one);
+        expect(hit, one).not.toBeNull();
+        // 오류의 식의 상수항은 -rs. 상수항을 비교하면 c·(-rs)=-rst에서 c=t — 바른 몫의 상수항 -t와 다르다.
+        expect(at(E(hit![1]), "x", 0)).toBe(-r * s);
+        expect(t).not.toBe(0);
+        expect((-r * s * t) / (-r * s)).not.toBe(-t);
+      }
+    });
+    it("factor-theorem-used-twice~2 기준 3: 몫에 -r을 넣으면 a=0이 되고 뒤 기준의 b가 정답과 다르다", () => {
+      for (const {
+        a: [r, q],
+        m,
+      } of made("factor-theorem-used-twice~2")) {
+        const three = crit(m, 3)[3];
+        expect(three).toBe(`몫에 $x=${-r}$를 대입하여 $a=0$으로 구하였다.`);
+        const mm = q - 3 * r * r;
+        // 몫 x³+rx²+(r²+m)x+r³+mr 에 x=-r을 넣으면 0이므로 오류의 a는 0이다.
+        expect(-(r ** 3) + r ** 3 - (r * r + mm) * r + r ** 3 + mm * r).toBe(0);
+        const a = 2 * r ** 3 - 2 * r * q;
+        const h = r ** 4 + mm * r * r;
+        expect(a).not.toBe(0);
+        expect(-h).not.toBe(r * r * q);
+      }
+    });
+    it("과정만 틀린 오류에는 «답이 맞아도 …»가 적혀 있다", () => {
+      for (const { m } of made("four-possible-remainders~2"))
+        expect(JSON.stringify(m.steps)).toContain(
+          "구한 식이 실제로 가능한지 확인하지 않았다(답이 맞아도 이 기준의 점수를 주지 않는다).",
+        );
+    });
   });
 });
 

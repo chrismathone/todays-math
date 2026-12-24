@@ -715,4 +715,50 @@ describe("HC10111 확장 판", () => {
         );
     });
   });
+
+  describe("마지막 확인 뒤 총괄", () => {
+    it("split-a-number-by-the-fourth-power~2 기준 1: 빼는 항을 4n²으로 보면 두 인수의 값이 정답과 다르다", () => {
+      for (const {
+        a: [v],
+        m,
+      } of made("split-a-number-by-the-fourth-power~2")) {
+        const one = (m.steps[0] as readonly string[])[3];
+        expect(one).toContain("(2n)^2");
+        // (n²+1)²-(2n)²=(n+1)²(n-1)² — 끝까지 가면 두 값이 정답의 두 인수와 다르다.
+        const wrong = [(v + 1) ** 2, (v - 1) ** 2].sort();
+        const right = [v * v + v + 1, v * v - v + 1].sort();
+        expect(wrong).not.toEqual(right);
+        expect(wrong[0] * wrong[1]).not.toBe(v ** 4 + v * v + 1);
+      }
+    });
+    it("과정만 틀린 오류에는 «답이 맞아도 …»가 적혀 있다", () => {
+      const mark = "(답이 맞아도 이 기준의 점수를 주지 않는다)";
+      for (const [key, text] of [
+        [
+          "match-the-three-letter-formula~2",
+          "남은 항을 확인하지 않고 공식을 썼다",
+        ],
+        [
+          "split-a-number-by-the-fourth-power~2",
+          "$n$의 값을 어림하고 확인하지 않았다",
+        ],
+        [
+          "three-reals-with-one-cubic-relation~2",
+          "$a-b$가 $0$이 아님을 밝히지 않고 나누었다",
+        ],
+        [
+          "zero-sum-integers-with-cube-sum~2",
+          "몇 가지 예를 확인하고 항상 성립한다고 보았다",
+        ],
+        ["triangles-from-cubes-of-gaps~2", "삼각형이 될 조건을 쓰지 않았다"],
+        ["quotient-of-a-cube-sum", "둘째 인수가 정수임을 밝히지 않았다"],
+        [
+          "two-reals-with-a-cubic-relation",
+          "$x-y$가 $0$이 아님을 밝히지 않고 나누었다",
+        ],
+      ] as const)
+        for (const { m } of made(key))
+          expect(JSON.stringify(m.steps), key).toContain(`${text}${mark}.`);
+    });
+  });
 });
