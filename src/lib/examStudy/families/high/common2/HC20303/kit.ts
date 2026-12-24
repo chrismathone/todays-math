@@ -3,6 +3,7 @@
  * 검산(`check`)은 인쇄된 발문의 칸만 읽고 함수를 하나씩 모두 만들어 센다 — 저작 쪽의 공식이나 조건값을 받지 않는다.
  */
 import { E, int, need, put } from "../../check";
+import { C } from "../../common1/counting/kit";
 
 export {
   C,
@@ -135,6 +136,48 @@ export function readList(text: string): number[] {
 /** 원소를 작은 것부터 «-1, 0, 2»로 */
 export const listText = (xs: readonly number[]) =>
   [...xs].sort((a, b) => a - b).join(", ");
+
+/** R(원소 r 개) 위로 가는 X(원소 n 개)의 함수의 수 — 포함배제 */
+export const onto = (n: number, r: number) => {
+  let s = 0;
+  for (let j = 0; j <= r; j++) s += (-1) ** j * C(r, j) * (r - j) ** n;
+  return s;
+};
+/** f(1)이 R 의 한 원소로 정해졌을 때 나머지 n−1 개가 R 의 다른 r−1 개를 모두 채우는 수 */
+export const ontoFixed = (n: number, r: number) => {
+  let s = 0;
+  for (let j = 0; j <= r - 1; j++)
+    s += (-1) ** j * C(r - 1, j) * (r - j) ** (n - 1);
+  return s;
+};
+/**
+ * 포함배제의 식: «2^{4}-2», «3^{4}-3\times 2^{4}+3». fixed 면 f(1)이 정해진 꼴(지수 n−1, 빠질 수 있는 원소 r−1 개).
+ * cut 이면 마지막 항을 뺀 식(«더해 줄 것을 빠뜨린» 오해).
+ */
+export function ieText(n: number, r: number, fixed: boolean, cut = false) {
+  const e = fixed ? n - 1 : n;
+  const k = fixed ? r - 1 : r;
+  const terms: string[] = [];
+  const last = Math.min(k, r - 1);
+  for (let j = 0; j <= (cut ? last - 1 : last); j++) {
+    const base = r - j;
+    const coef = C(k, j);
+    const pow = base === 1 ? "1" : `${base}^{${e}}`;
+    const body =
+      coef === 1 ? pow : base === 1 ? `${coef}` : `${coef}\\times ${pow}`;
+    terms.push(j === 0 ? body : `${j % 2 ? "-" : "+"}${body}`);
+  }
+  return terms.join("");
+}
+/** 마지막 항을 뺀 포함배제의 값 */
+export const ieCut = (n: number, r: number, fixed = false) => {
+  const e = fixed ? n - 1 : n;
+  const k = fixed ? r - 1 : r;
+  const last = Math.min(k, r - 1);
+  let s = 0;
+  for (let j = 0; j <= last - 1; j++) s += (-1) ** j * C(k, j) * (r - j) ** e;
+  return s;
+};
 
 /** 음수를 괄호로 싼 수 */
 export const wrap = (v: number) => (v < 0 ? `(${v})` : `${v}`);

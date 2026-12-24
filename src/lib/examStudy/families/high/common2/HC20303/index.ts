@@ -14,6 +14,12 @@ import { oneToOneOrder } from "./oneToOneOrder";
 import { sumPair } from "./sumPair";
 import { threeKinds } from "./threeKinds";
 import { constDomain } from "./constDomain";
+import { identityPiece } from "./identityPiece";
+import { constPiece } from "./constPiece";
+import { unknownElement } from "./unknownElement";
+import { selfDomain } from "./selfDomain";
+import { rangeSize } from "./rangeSize";
+import { ontoPair } from "./ontoPair";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20303",
@@ -24,5 +30,11 @@ export const lesson: HighLessonSpecs = {
     sumPair,
     threeKinds,
     constDomain,
+    identityPiece,
+    constPiece,
+    unknownElement,
+    selfDomain,
+    rangeSize,
+    ontoPair,
   ],
 };

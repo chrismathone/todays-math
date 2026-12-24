@@ -168,6 +168,7 @@ export const threeKinds = spec<A>({
   why: "항등함수는 g(x)=x, 상수함수는 한 원소의 함숫값이 모든 원소의 함숫값이고, 일대일대응은 함숫값이 서로 다르고 X 를 다 채우므로 남은 원소의 함숫값이 정해진다.",
   concepts: [4, 5, 2],
   pre: [VALUE],
+  bundle: "뜻으로 계수",
   idle: {
     slots: IDLE,
     why: "h(c)의 c 와 h(x₃)의 x₃ 은 상수함수의 함숫값이 어느 원소에서나 같아 답을 바꾸지 않는다 — 이 유형이 묻는 판단이다.",
@@ -251,6 +252,13 @@ export const threeKinds = spec<A>({
       return [`h2f3:three:${n}|${one < two ? one : two}`];
     },
     count: 10,
+    // 묶음 «뜻으로 계수»에 더하는 판단: 일대일대응은 정해진 값을 뺀 남은 값을 남은 원소에 놓는다. 빼고 f 를
+    // 항등함수처럼 보면 f(x₁)=x₁ 로 더한다(test 가 f(x₁)≠x₁ 을 지킨다).
+    drop: (...args) => {
+      const { f, sum } = solve(...args);
+      const x1 = args[9];
+      return `$${sum - f[x1 - 1] + x1}$`;
+    },
   },
   make(...args) {
     const [n, a, b, c, p, q, k, u, v, x1, x2, x3, o] = args;
