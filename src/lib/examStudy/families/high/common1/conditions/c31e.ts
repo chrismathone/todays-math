@@ -20,6 +20,7 @@ import {
   VIETA_K,
   and,
   andAll,
+  bounded,
   discP,
   eqT,
   ft,
@@ -64,7 +65,8 @@ export const c31e: readonly HighSpec[] = [
     pre: [DISC_K, VIETA_K, SOLVE_QUAD],
     prompt: "$x$에 대한 방정식 $@=0$의 서로 다른 실근 가운데 양수인 것이 하나뿐이도록 하는 실수 $k$의 값의 범위는?",
     args: [
-      [3, 2, 6],
+      // 검토(2026-12-24): 마지막 문항과 같은 문항 열쇠(직각삼각형 3:4 의 비)라 7:24 의 비로 바꾸었다.
+      [-7, 12, 0],
       [-2, -3, 6],
       [-1, -6, 4],
       [-5, 4, 10],
@@ -146,7 +148,8 @@ export const c31e: readonly HighSpec[] = [
     prompt:
       "$x$에 대한 사차방정식 $@=0$에 대하여 <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이다.)\n\n<보기>\nㄱ. $k=@$이면 서로 다른 실근이 네 개이다.\nㄴ. 서로 다른 실근이 세 개가 되도록 하는 $k$가 있다.\nㄷ. 서로 다른 실근이 두 개가 되도록 하는 정수 $k$의 최댓값은 $@$이다.",
     args: [
-      [0, -2, 1, 4, false, 1],
+      // 검토(2026-12-24): 다른 문항과 같은 문항 열쇠라 바꾸었다.
+      [-1, -5, 9, 12, false, 1],
       [1, -2, 4, -4, true, 2],
       [1, 3, 9, 8, false, 3],
       [-1, 2, 16, 3, true, 4],
@@ -256,9 +259,10 @@ export const c31e: readonly HighSpec[] = [
       "정수 $k$에 대하여 $x$에 대한 이차방정식 $@=0$의 서로 다른 실근 가운데 음수인 것의 개수를 $N(k)$라 할 때, $N(@)+N(@)+\\cdots+N(@)$의 값을 구하시오.",
     args: [
       [[-2, -1, -1], -2, 2, -1, -2, 6],
-      [[-4, 1, -2], 0, 4, -1, -3, 4],
-      [[-4, 1, -3], 2, 5, 1, -1, 6],
-      [[-2, -1, 0], -1, 3, 1, -2, 6],
+      // 검토(2026-12-24): 합이 음수이고 실근이 없는 k 가 범위에 드는 문항으로 바꾸었다(판별식을 빼면 합이 달라진다).
+      [[2, 1, -1], 0, 3, 2, 0, 5],
+      [[2, 1, 0], -1, 4, 2, -1, 8],
+      [[4, 1, 0], -1, 4, -2, -2, 7],
       [[-4, 1, -3], -1, 4, -1, -1, 7],
     ] as [B: Co, p: number, q: number, m: number, lo: number, hi: number][],
     make(B0: Co, p: number, q: number, m: number, lo: number, hi: number) {
@@ -284,6 +288,10 @@ export const c31e: readonly HighSpec[] = [
       need(rest.some((k) => count(k) === 2) && rest.some((k) => count(k) === 0), "곱이 양수인 쪽에 두 개와 없음이 함께 있어야 합니다.");
       need(new Set(zero.map(count)).size === 2, "곱이 0 인 두 k 의 개수가 달라야 합니다.");
       need(zero.every((k) => at(v.S, k) !== 0), "곱이 0 인 k 에서 0 이 중근이면 안 됩니다.");
+      // 검토(2026-12-24): 곱이 양수인 k 에서 판별식을 보지 않고 합의 부호로만 세면 답이 달라야 한다(합이 음수인데 실근이 없는 k 가 범위에 있어야 한다).
+      need(rest.some((k) => at(v.d.poly, k) < 0 && at(v.S, k) < 0), "합이 음수이고 실근이 없는 k 가 있어야 합니다.");
+      const noD = ks.map((k) => (at(v.M, k) > 0 && at(v.d.poly, k) < 0 ? (at(v.S, k) < 0 ? 2 : 0) : count(k))).reduce((x, y) => x + y, 0);
+      need(noD !== total, "판별식을 빼고 센 값이 같습니다.");
       const Mneg = lineK(v.M, "<", PROD);
       const restT = rest
         .map((k) => {
@@ -323,53 +331,72 @@ export const c31e: readonly HighSpec[] = [
     key: "only-one-equation-both-positive-integer-count",
     format: "단답형",
     difficulty: "심화상",
-    title: "두 이차방정식 가운데 하나만 양수인 두 근을 가질 조건과 정수 k의 개수",
+    title: "두 이차방정식 가운데 하나만 양수인 두 근을 가질 조건과 정수 k의 값의 합",
     ability: "problem_solving",
-    plan: "두 방정식 각각의 «두 근이 모두 양수일» 범위를 구한 뒤, 한쪽에만 드는 정수를 센다.",
-    why: "«하나만»이므로 두 범위의 합에서 공통부분을 빼야 하고, 두 범위의 끝에 등호가 있는지를 판별식과 곱의 조건으로 정확히 갈라야 공통부분의 끝 정수를 바르게 뺀다.",
+    plan: "두 방정식 각각의 «두 근이 모두 양수일» 범위를 구한 뒤, 한쪽에만 드는 정수를 모두 더한다. 뒤의 방정식은 두 근의 곱이 k의 이차식이라 범위가 두 토막으로 갈린다.",
+    why: "«하나만»이므로 두 범위의 합에서 공통부분을 빼야 하고, 곱이 k의 이차식인 쪽은 곱의 조건이 가운데 구간을 빼서 범위가 갈라지며, 끝의 등호를 판별식과 곱의 조건으로 정확히 갈라야 더하는 정수가 바르게 정해진다.",
     concepts: [1],
     pre: [DISC, VIETA, SOLVE_QUAD],
-    prompt: `두 이차방정식 $@=0$, $@=0$ 가운데 하나만 양수인 두 근을 갖도록 하는 정수 $k$의 개수를 구하시오. ${DOUBLE}`,
+    // 검토(2026-12-24): 개수를 물으면 판별식의 등호 · 곱의 등호를 틀린 풀이가 같은 개수를 냈다. 정수의 합을 묻고,
+    // 뒤 방정식의 곱을 m(k-p)(k-q) 로 두어 심화중의 «적어도 하나» 유형보다 판단을 늘렸다.
+    prompt: `$x$에 대한 두 이차방정식 $@=0$, $@=0$ 가운데 하나만 양수인 두 근을 갖도록 하는 모든 정수 $k$의 값의 합을 구하시오. ${DOUBLE}`,
     args: [
-      [[-2, 1, -5], [-1, 1, -11], [-2, 1, -3], [-3, 1, -9]],
-      [[-2, 1, 2], [-1, 1, -4], [-2, 1, 0], [-1, 1, -6]],
-      [[-2, 1, -1], [-3, 1, -7], [-2, 1, -4], [-1, 1, -10]],
-      [[-2, 1, 4], [-2, 1, -8], [-2, 1, -3], [-1, 1, -9]],
-      [[-2, 1, 1], [-2, 1, -11], [-2, 1, 0], [-2, 1, -4]],
-    ] as [B1: Co, C1: Co, B2: Co, C2: Co][],
-    make(B1: Co, C1: Co, B2: Co, C2: Co) {
+      [[-2, 1, 2], [-1, 1, -4], [-2, 1, 4], 2, -1, 0],
+      [[-2, 1, 6], [-1, 1, 0], [-2, 1, 4], 3, 0, 2],
+      [[-2, 1, 4], [-2, 1, 0], [-2, 1, 5], 3, -1, 1],
+      [[-2, 1, 2], [-2, 1, -2], [-2, 1, 6], 3, -2, 0],
+      [[-2, 1, 4], [-1, 1, -2], [-2, 1, 5], 2, -2, -1],
+    ] as [B1: Co, C1: Co, B2: Co, m: number, p: number, q: number][],
+    make(B1: Co, C1: Co, B2: Co, m: number, p: number, q: number) {
+      need(m > 0 && p < q, "m>0, p<q 로 둡니다.");
       const parts = [
-        [B1, C1],
-        [B2, C2],
+        [coP(B1), coP(C1)],
+        [coP(B2), P.v("k").minus(p).times(P.v("k").minus(q)).times(m)],
       ].map(([b, c]) => {
-        const v = vieta(1, coP(b), coP(c));
+        const v = vieta(1, b, c);
         const D = lineK(v.d.poly, ">=", v.d.name);
         const S = lineK(v.S, ">", SUM);
         const M = lineK(v.M, ">", PROD);
         const set = andAll(D.set, S.set, M.set);
-        need(set.length === 1 && Number.isFinite(set[0][0]) && Number.isFinite(set[0][2]), "범위가 한 토막이어야 합니다.");
+        need(bounded(set) && set.length >= 1, "범위가 끝없습니다.");
         need(!sameSet(and(S.set, M.set), set), "판별식이 범위를 좁혀야 합니다.");
-        return { v, D, S, M, set };
+        // 판별식의 등호를 뺀 · 판별식을 뺀 · 합을 뺀 · 곱을 뺀 · 곱에 등호를 넣은 범위
+        const loose = [
+          andAll(solveK(v.d.poly, ">"), S.set, M.set),
+          and(S.set, M.set),
+          and(D.set, M.set),
+          and(D.set, S.set),
+          andAll(D.set, S.set, solveK(v.M, ">=")),
+        ];
+        return { v, D, S, M, set, loose };
       });
       const [a, b] = parts;
+      need(b.set.length === 2, "뒤의 범위가 두 토막이어야 합니다.");
       const both = and(a.set, b.set);
       const ia = intsIn(a.set);
       const ib = intsIn(b.set);
       const ic = intsIn(both);
       need(ic.length >= 1 && ic.length < Math.min(ia.length, ib.length), "두 범위가 겹치고 어느 한쪽이 다른 쪽을 품지 않아야 합니다.");
-      const only = or(minusSet(a.set, b.set), minusSet(b.set, a.set));
+      const onlyOf = (x: KSet, y: KSet) => or(minusSet(x, y), minusSet(y, x));
+      const only = onlyOf(a.set, b.set);
       const ks = intsIn(only);
-      need(ks.length >= 2, "센 정수가 너무 적습니다.");
+      need(ks.length >= 3, "더하는 정수가 너무 적습니다.");
+      const total = ks.reduce((x, y) => x + y, 0);
+      const sumOf = (x: KSet) => (bounded(x) ? intsIn(x).reduce((s, y) => s + y, 0) : NaN);
+      // 틀린 풀이는 두 방정식에 같은 실수를 한다 — 어느 것도 같은 합을 내면 안 된다. 공통부분을 빼지 않은 합도 달라야 한다.
+      a.loose.forEach((x, i) => need(sumOf(onlyOf(x, b.loose[i])) !== total, `조건 ${i + 1}을 바꾼 풀이가 같은 합을 냅니다.`));
+      need(sumOf(or(a.set, b.set)) !== total, "공통부분을 빼지 않아도 합이 같습니다.");
       const g2 = (t: string) => t.replace(SUM, "\\gamma+\\delta").replace(PROD, "\\gamma\\delta");
       return {
-        branch: a.set[0][0] < b.set[0][0] ? "앞의 범위가 왼쪽" : "앞의 범위가 오른쪽",
+        branch: a.set[0][0] < b.set[0][0] ? "앞의 범위가 왼쪽에서 시작" : "앞의 범위가 오른쪽에서 시작",
         slots: [a.v.text, b.v.text],
-        answer: `$${ks.length}$`,
+        answer: `$${total}$`,
         steps: [
           "두 근이 모두 양수이려면 판별식 $D\\ge 0$이고 두 근의 합과 곱이 모두 양수여야 한다.",
           `이차방정식 $${a.v.text}=0$의 두 근을 ${AB}라 하면 ${a.D.text}이고, ${a.S.text}, ${a.M.text}이므로 ${setT(a.set)}이다.`,
           `이차방정식 $${b.v.text}=0$의 두 근을 $\\gamma$, $\\delta$라 하면 ${b.D.text}이고, ${g2(b.S.text)}, ${g2(b.M.text)}이므로 ${setT(b.set)}이다.`,
           `두 범위에 함께 드는 ${setT(both)}의 정수 ${listT(ic)}에서는 두 방정식이 모두 양수인 두 근을 가지므로 뺀다. 한 범위에만 드는 정수는 ${intList(ks)}이다.`,
+          `따라서 구하는 합은 $${ks.filter((k) => k !== 0).join("+").replace(/\+-/g, "-")}=${total}$이다.`,
         ],
       };
     },
@@ -379,7 +406,7 @@ export const c31e: readonly HighSpec[] = [
       const at = (t: ReturnType<typeof tri>, v: ReturnType<typeof Qn>) => rootSigns([atK(t[0], v), atK(t[1], v), atK(t[2], v)]);
       const events = [t1, t2].flatMap(([A, B, C]) => [A, B, C, minus(times(scale(A, 4), C), times(B, B))]);
       const ps = region((v) => bothOf(1)(at(t1, v)) !== bothOf(1)(at(t2, v)), events);
-      return res(n(integersIn(ps).length), [
+      return res(n(integersIn(ps).reduce((s: number, k: number) => s + k, 0)), [
         ...zeroRows(g1).flat(),
         ...zeroRows(g2).flat(),
         eq(SUM, scale(t1[1], -1)),
@@ -429,6 +456,8 @@ export const c31e: readonly HighSpec[] = [
       need(at(v.S, bad) > 0 && at(v.M, bad) > 0, "버리는 후보에서도 합과 곱은 양수여야 합니다.");
       const Rset = solveK(R, ">=");
       const ineq = setT(Rset);
+      // 기준 2 의 흔한 오류(우변을 제곱하지 않음)가 답을 내면 안 된다.
+      need(at(v.M, r) * 4 !== at(R, r), "우변을 제곱하지 않은 풀이가 답을 냅니다.");
       return {
         branch: byR ? "제곱 전 부호로 버림" : "판별식으로 버림",
         slots: [v.text, w],
@@ -444,8 +473,8 @@ export const c31e: readonly HighSpec[] = [
           [
             `$2\\sqrt{${PROD}}\\ge 0$이므로 $${R.tex}\\ge 0$, 곧 ${ineq}이어야 한다. 이 조건 아래에서 다시 제곱하면 $4(${v.M.tex})=(${R.tex})^2$, 곧 $${factorK(poly)}=0$에서 $k=${rs[0]}$ 또는 $k=${rs[1]}$이다.`,
             "다시 제곱해 후보를 구했으나 제곱하기 전의 식이 $0$ 이상이어야 한다는 조건을 쓰지 않았다.",
-            "다시 제곱하지 않고 후보마다 $\\sqrt{\\alpha}+\\sqrt{\\beta}$를 직접 구해 견주어도 된다.",
-            `$2\\sqrt{${PROD}}$을 다시 제곱할 때 우변을 $${R.tex}$의 제곱이 아닌 다른 식으로 계산했다.`,
+            "다시 제곱해 얻은 후보마다 부호 조건 대신 $\\sqrt{\\alpha}+\\sqrt{\\beta}$를 직접 구해 견주어도 된다.",
+            `$2\\sqrt{${PROD}}=${R.tex}$의 좌변만 제곱하고 우변을 제곱하지 않아 $4(${v.M.tex})=${R.tex}$로 놓았다.`,
           ],
           [
             `$k=${r}$이면 $${v.d.name}=${at(v.d.poly, r)}$, $${SUM}=${at(v.S, r)}$, $${PROD}=${at(v.M, r)}$이고 $${R.tex}=${at(R, r)}$이므로 조건에 맞는다. $k=${bad}$이면 ${
@@ -457,12 +486,8 @@ export const c31e: readonly HighSpec[] = [
             `$k=${bad}$일 때의 방정식을 직접 풀어 조건에 맞지 않음을 보여도 된다.`,
             byR ? "제곱하기 전의 부호 조건을 따지지 않아 두 값을 모두 답으로 적었다." : "판별식을 따지지 않아 두 값을 모두 답으로 적었다.",
           ],
-          [
-            `따라서 $k=${r}$이다.`,
-            "답을 구했으나 다른 후보를 버린 까닭과 이어지지 않는다.",
-            `$k=${r}$일 때 두 근을 직접 구해 $\\sqrt{\\alpha}+\\sqrt{\\beta}=${w}$임을 확인해도 된다.`,
-            `$k=${bad}$를 답으로 적었다.`,
-          ],
+          // 검토(2026-12-24): «따라서 k=r» 은 정답 기준과 같아 따로 기준을 두지 않는다.
+          `따라서 $k=${r}$이다.`,
         ],
       };
     },
@@ -488,14 +513,15 @@ export const c31e: readonly HighSpec[] = [
         [eq(SUM, S), eq(PROD, C), rat(Qn(W * W))],
         zerosOf(poly).exact.map(rat),
         [rat(ks[0]), eq("\\dfrac{D}{4}", atK(D, ks[0]).div(Qn(4)))],
-        [rat(ks[0])],
       );
     },
   }),
   spec({
     key: "quartic-four-roots-product-value-written",
     format: "서술형",
-    difficulty: "심화상",
+    // 검토(2026-12-24): 후보 둘을 곱의 식으로 구해 하나를 합의 부호로 버리는 판단이 심화상의 다른 유형보다 적어 심화중으로 옮겼다
+    // (심화중 서술형의 |x| 치환 유형을 심화상으로 올려 칸마다 두 유형을 지킨다).
+    difficulty: "심화중",
     title: "서로 다른 네 실근의 곱이 주어진 사차방정식의 k",
     ability: "reasoning",
     plan: "x^2=t로 놓아 네 실근의 곱을 t의 두 근의 곱으로 바꾸어 후보를 구하고, t가 서로 다른 두 양수인 근을 가질 조건으로 거른다.",
@@ -504,11 +530,12 @@ export const c31e: readonly HighSpec[] = [
     pre: [QUARTIC, QUARTIC_COUNT, DISC, VIETA, SOLVE_QUAD],
     prompt: "$x$에 대한 사차방정식 $@=0$이 서로 다른 네 실근을 갖고 네 실근의 곱이 $@$일 때, 실수 $k$의 값을 구하고, 그 과정을 서술하시오.",
     args: [
-      [-4, -3, 0, 4, 1],
-      [2, -1, 0, 7, -1],
+      // 검토(2026-12-24): 버리는 후보가 판별식으로 떨어지던 셋을 합의 부호로 떨어지는 문항으로 바꾸었다.
+      [-1, -4, 4, 7, -1],
+      [2, -1, 6, 6, 1],
       [0, -5, 3, 8, 1],
       [1, -3, 6, 9, -1],
-      [-2, -1, 1, 6, 1],
+      [1, -1, 3, 3, -1],
     ] as [a: number, p: number, q: number, m: number, sg: number][],
     make(a: number, p: number, q: number, m: number, sg: number) {
       // x^4-2sg(k-a)x^2+(k-p)(k-q)+m=0: t 의 두 근의 합 2sg(k-a), 곱 (k-p)(k-q)+m.
@@ -525,11 +552,12 @@ export const c31e: readonly HighSpec[] = [
       const r = good[0];
       const bad = rs.find((k) => k !== r)!;
       const byS = at(v.S, bad) <= 0;
-      need(byS ? at(v.d.poly, bad) > 0 : at(v.d.poly, bad) <= 0, "버리는 까닭이 하나여야 합니다.");
+      // 검토(2026-12-24): 판별식으로 버리는 후보면 «판별식의 조건만 세운» 풀이가 답을 맞힌다. 버리는 후보는 합의 부호로만 떨어져야 한다.
+      need(byS && at(v.d.poly, bad) > 0, "버리는 후보는 판별식은 양수이고 두 근의 합으로 떨어져야 합니다.");
       const tEq = eqT(P.num(1), B, C).replace(/x/g, "t");
       const poly = C.minus(m);
       return {
-        branch: byS ? "두 근의 합으로 버림" : "판별식으로 버림",
+        branch: r === rs[1] ? "큰 후보가 남음" : "작은 후보가 남음",
         slots: [quartT(B, C), m],
         answer: `$k=${r}$`,
         steps: [
@@ -549,7 +577,7 @@ export const c31e: readonly HighSpec[] = [
             `$${v.M.tex}=${m}$, 곧 $${factorK(poly)}=0$에서 $k=${rs[0]}$ 또는 $k=${rs[1]}$이다.`,
             "곱의 식을 세웠으나 $k$의 값을 구하지 못했다.",
             "근의 공식으로 $k$의 값을 구해도 된다.",
-            "곱의 식에서 상수항을 옮길 때 부호를 잘못 계산했다.",
+            `$${v.M.tex}=${m}$에서 우변의 $${m}$을 옮기지 않고 $${v.M.tex}=0$으로 풀었다.`,
           ],
           [
             `$k=${r}$이면 $${v.d.name}=${at(v.d.poly, r)}$, $${SUM}=${at(v.S, r)}$, $${PROD}=${m}$로 모두 양수이므로 조건에 맞는다. $k=${bad}$이면 ${

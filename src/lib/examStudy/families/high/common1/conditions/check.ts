@@ -445,7 +445,20 @@ export type RootSigns =
   | { kind: "none" }
   | { kind: "all" }
   | { kind: "roots"; signs: number[]; double: boolean; abs: number };
+/**
+ * 시험 전용: 근의 부호를 학생이 흔히 틀리는 방식으로 읽게 하는 자리(검토 2026-12-24 — «판별식의 등호 · 이차항의 계수의 부호 ·
+ * 두 근의 합의 부호 · 두 근의 곱의 부호를 하나씩 빼거나 바꾸면 답이 바뀌는가»). 기본은 비어 있어 검산은 그대로다.
+ * hit 는 틀린 읽기가 한 번이라도 참과 다른 값을 낸 적이 있는지를 적는다.
+ */
+export const signFault: { f: ((c: Coefs, right: RootSigns) => RootSigns) | null; hit: boolean } = { f: null, hit: false };
 export function rootSigns(c: Coefs): RootSigns {
+  const right = trueRootSigns(c);
+  if (!signFault.f) return right;
+  const w = signFault.f(c, right);
+  if (JSON.stringify(w) !== JSON.stringify(right)) signFault.hit = true;
+  return w;
+}
+function trueRootSigns(c: Coefs): RootSigns {
   const [A, B, C] = c;
   if (A.eq(zero)) {
     if (B.eq(zero)) return { kind: C.eq(zero) ? "all" : "none" };

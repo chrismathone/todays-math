@@ -87,8 +87,9 @@ export const c31c: readonly HighSpec[] = [
     prompt:
       "$x$에 대한 이차방정식 $@=0$에 대하여 <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이고, 중근은 두 근이 같은 것으로 본다.)\n\n<보기>\nㄱ. $k=@$이면 두 근이 모두 양수이다.\nㄴ. 두 근의 부호가 서로 다르도록 하는 정수 $k$의 최댓값은 $@$이다.\nㄷ. 두 근이 모두 음수가 되도록 하는 정수 $k$의 개수는 $@$이다.",
     args: [
-      [3, -1, 2, 5, true, false, 1],
-      [2, -1, 4, 6, false, true, 2],
+      // 검토(2026-12-24)의 같은 문항 열쇠: 곱 m(k-b) 를 합 2(k-a) 로 읽은 (a-b)/m 이 다섯 문항 모두 다르다.
+      [4, -8, 1, 5, true, false, 1],
+      [-1, -16, 4, 1, false, true, 2],
       [4, -2, 1, 7, true, false, 3],
       [1, -5, 8, 13, false, true, 4],
       [3, -3, 3, 9, true, true, 5],
@@ -198,8 +199,8 @@ export const c31c: readonly HighSpec[] = [
     prompt: "$x$에 대한 사차방정식 $@=0$이 서로 다른 네 실근을 갖도록 하는 실수 $k$의 값의 범위는?",
     args: [
       [[2, 1, -4], [1, 1, 2]],
-      [[-2, 1, 3], [-2, 1, -9]],
-      [[4, 1, -4], [2, 1, -1]],
+      [[-4, 1, 0], [-1, 1, -5]],
+      [[-2, 1, 0], [-4, 1, -3]],
       [[-2, 1, -4], [-2, 1, -8]],
       [[2, 1, -4], [1, 1, 8]],
     ] as [B: Co, C: Co][],
@@ -255,10 +256,10 @@ export const c31c: readonly HighSpec[] = [
     prompt: "$x$에 대한 사차방정식 $@=0$이 실근을 갖지 않도록 하는 정수 $k$의 개수를 구하시오.",
     args: [
       [[2, 1, -4], [-1, 1, -6]],
-      [[-2, 1, -4], [3, 1, 2]],
+      [[-2, 1, 0], [1, 1, 6]],
       [[4, 1, -4], [-1, 1, -9]],
       [[-6, 1, -4], [3, 1, 0]],
-      [[4, 1, 1], [-2, 1, -9]],
+      [[-6, 1, 0], [3, 1, 10]],
     ] as [B: Co, C: Co][],
     make(B0: Co, C0: Co) {
       const B = coP(B0);
@@ -277,6 +278,11 @@ export const c31c: readonly HighSpec[] = [
       need(intsIn(and(ans, solveK(v.M, "<="))).length === 0, "곱이 0 인 끝이 범위에 닿지 않아야 합니다.");
       need(!sameSet(or(none.set, andAll(Dge, S.set, solveK(v.M, ">="))), ans), "곱의 등호가 답을 바꾸지 않습니다.");
       need(intsIn(none.set).length >= 1 && intsIn(neg).length >= 1, "두 경우에 모두 정수가 있어야 합니다.");
+      // 재검토(2026-12-24): 판별식의 등호를 틀린 풀이 — 둘째 경우를 «D>0»으로 세워 두 경우의 이음매(D=0)를 빠뜨리거나,
+      // 첫째 경우를 «D≤0»으로 세워 양수인 중근을 갖는 k 를 넣은 풀이 — 가운데 하나는 개수가 달라야 한다.
+      const seam = intsIn(or(none.set, andAll(solveK(v.d.poly, ">"), S.set, M.set))).length !== ks.length;
+      const outer = intsIn(or(solveK(v.d.poly, "<="), neg)).length !== ks.length;
+      need(seam || outer, "판별식의 등호가 개수를 가르지 않습니다.");
       return {
         branch: neg[0][0] < none.set[0][0] ? "모두 음수인 범위가 왼쪽" : "모두 음수인 범위가 오른쪽",
         slots: [quartT(B, C)],
@@ -304,20 +310,23 @@ export const c31c: readonly HighSpec[] = [
     title: "두 이차방정식의 근의 부호 조건을 함께 만족시키는 정수 k의 개수",
     ability: "reasoning",
     plan: "앞의 방정식은 판별식 · 합 · 곱의 세 조건으로, 뒤의 방정식은 곱과 합의 두 조건으로 범위를 구해 모두의 공통부분에서 정수를 센다.",
-    why: "두 방정식에 필요한 조건이 다르다는 것을 가려 앞에는 판별식을 넣고 뒤에는 넣지 않아야 하며, 다섯 범위의 공통부분을 잡아야 한다.",
+    why: "두 방정식에 필요한 조건이 다르다는 것을 가려 앞에는 판별식을 넣고 뒤에는 넣지 않아야 하며, 두 근의 곱이 k의 이차식이라 범위가 두 쪽으로 갈리는 것까지 다섯 범위의 공통부분을 잡아야 한다.",
     concepts: [1, 2],
     pre: [DISC, VIETA, SOLVE_QUAD],
-    prompt: `이차방정식 $@=0$의 두 근이 모두 양수이고, 이차방정식 $@=0$의 두 근의 부호가 서로 다르며 음수인 근의 절댓값이 양수인 근보다 크도록 하는 정수 $k$의 개수를 구하시오. ${DOUBLE}`,
+    prompt: `$x$에 대한 이차방정식 $@=0$의 두 근이 모두 양수이고, $x$에 대한 이차방정식 $@=0$의 두 근의 부호가 서로 다르며 음수인 근의 절댓값이 양수인 근보다 크도록 하는 정수 $k$의 개수를 구하시오. ${DOUBLE}`,
+    // 검토(2026-12-24): 앞 방정식의 곱이 k 의 일차식이면 그 조건과 뒤 방정식의 합의 조건이 둘 다 k 의 아래쪽 끝을 정해,
+    // 한쪽은 늘 논다. 앞 방정식의 곱을 m(k-a)(k-b) 로 두어 곱의 조건이 가운데 구간을 빼게 했다.
     args: [
-      [[2, 1, -4], [1, 1, 2], 1, -1, 0],
-      [[2, 1, -6], [1, 1, 6], 4, -1, 1],
-      [[2, 1, -4], [2, 1, 8], 6, -3, -1],
-      [[2, 1, -8], [1, 1, 12], 5, -1, 1],
-      [[2, 1, -6], [3, 1, 12], 9, -5, -2],
-    ] as [B1: Co, C1: Co, s: number, p: number, q: number][],
-    make(B1: Co, C1: Co, s: number, p: number, q: number) {
+      [[4, 1, -6], 2, 0, 2, 3, -1, 0],
+      [[4, 1, -7], 3, 0, 1, 4, -2, 0],
+      [[6, 1, -6], 3, 0, 1, 4, -1, 0],
+      [[6, 1, -5], 6, 0, 1, 6, -1, 0],
+      [[4, 1, -7], 1, -5, 0, 10, 0, 1],
+    ] as [B1: Co, m: number, a: number, b: number, s: number, p: number, q: number][],
+    make(B1: Co, m: number, a: number, b: number, s: number, p: number, q: number) {
       // 뒤의 방정식 x^2+(k+s)x-(k-p)(k-q)=0: 곱이 음수인 k 는 p, q 의 바깥이고, 합이 음수인 k 는 -s 보다 크다.
-      const v1 = vieta(1, coP(B1), coP(C1));
+      need(a < b && m > 0, "a<b, m>0 으로 둡니다.");
+      const v1 = vieta(1, coP(B1), P.v("k").minus(a).times(P.v("k").minus(b)).times(m));
       const v2 = vieta(1, P.v("k").plus(s), P.v("k").minus(p).times(P.v("k").minus(q)).times(-1));
       const D1 = lineK(v1.d.poly, ">=", v1.d.name);
       const S1 = lineK(v1.S, ">", SUM);
@@ -335,6 +344,14 @@ export const c31c: readonly HighSpec[] = [
       need(ks.length >= 2, "정수가 너무 적습니다.");
       // 뒤의 방정식에 판별식을 넣어도 답은 같다(곱이 음수이면 판별식은 양수). 앞의 방정식에서 판별식을 빼면 답이 달라져야 한다.
       need(intsIn(and(and(S1.set, M1.set), two)).length !== ks.length, "판별식이 정수의 개수를 바꾸지 않습니다.");
+      // 검토(2026-12-24): 조건 하나를 빼거나 거꾸로 세운 풀이가 같은 개수를 내면 그 조건은 놀고 있다.
+      const cnt = (set: typeof ans) => (bounded(set) ? intsIn(set).length : Infinity);
+      need(cnt(and(and(D1.set, S1.set), two)) !== ks.length, "앞 방정식의 곱의 조건이 정수의 개수를 바꾸지 않습니다.");
+      need(cnt(and(one, M2.set)) !== ks.length, "절댓값의 조건이 정수의 개수를 바꾸지 않습니다.");
+      need(cnt(andAll(one, M2.set, solveK(v2.S, ">"))) !== ks.length, "절댓값의 조건을 거꾸로 세워도 개수가 같습니다.");
+      need(cnt(and(one, S2.set)) !== ks.length, "뒤 방정식의 곱의 조건이 정수의 개수를 바꾸지 않습니다.");
+      need(cnt(and(and(D1.set, M1.set), two)) !== ks.length, "앞 방정식의 합의 조건이 정수의 개수를 바꾸지 않습니다.");
+      need(cnt(and(andAll(solveK(v1.d.poly, ">"), S1.set, M1.set), two)) !== ks.length, "판별식의 등호가 정수의 개수를 바꾸지 않습니다.");
       return {
         branch: intsIn(minusSet(and(one, S2.set), ans)).length === 1 ? "곱의 조건이 정수 하나를 뺌" : "곱의 조건이 정수 여럿을 뺌",
         slots: [v1.text, v2.text],
@@ -377,10 +394,12 @@ export const c31c: readonly HighSpec[] = [
       `$x$에 대한 방정식 $@=0$이 실근을 갖고, 그 실근이 모두 음수가 되도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오. ${DOUBLE}`,
     ],
     args: [
-      [-1, 0, -6, -3],
+      // 검토(2026-12-24): 일차방정식이 되는 k 가 답에 드는 문항만 둔다(빼먹은 풀이 · 판별식의 등호를 뺀 풀이가 답을 못 낸다).
+      // 재검토(2026-12-24): 곱의 조건이 놀던 두 문항(음수 꼴)을 바꾸었다. 음수 꼴은 이 식의 꼴에서 곱이 범위를 좁히는 것이 없다.
+      [1, -3, -1, 2],
       [1, -5, -3, 1],
-      [-1, -2, 4, -8],
-      [1, -5, -4, -7],
+      [1, 1, -5, -7],
+      [1, 0, 3, 5],
       [1, -5, -1, 1],
     ] as [s: 1 | -1, a: number, b: number, c: number][],
     make(s: 1 | -1, a: number, b: number, c: number) {
@@ -398,16 +417,24 @@ export const c31c: readonly HighSpec[] = [
       const M = fracLine(PROD, C, A, ">");
       const quad = andAll(D, S.set, M.set);
       need(quad.length > 0 && !sameSet(and(S.set, M.set), quad), "판별식이 범위를 좁히지 않습니다.");
+      // 검토(2026-12-24): 곱의 조건도 범위를 좁혀야 한다(빼도 답이 그대로이면 노는 조건이다).
+      // 합의 조건은 이 꼴에서 빼면 답이 그대로인 문항뿐이라(판별식이 일차식) 부호를 거꾸로 하면 답이 바뀌는 것으로 지킨다.
+      need(!sameSet(and(D, S.set), quad), "곱의 조건이 범위를 좁히지 않습니다.");
       // 분모를 따지지 않은 풀이는 다른 범위를 낸다.
       need(!sameSet(andAll(D, solveK(B.times(-s), ">"), solveK(C, ">")), quad), "분모의 부호가 답을 가르지 않습니다.");
       const ans = take ? or(quad, point(a)) : quad;
       need(ans.every(([lo, , hi]) => lo < hi), "한 점만 떨어진 범위입니다.");
       need(!sameSet(ans, quad) === take, "k=a 가 답을 바꾸어야 합니다.");
+      // 검토(2026-12-24): 기준 1 · 2 의 흔한 오류(k=a 를 안 봄 · 판별식의 등호를 뺌)가 답을 내면 안 된다.
+      need(take, "일차방정식인 k 가 답에 들어야 합니다(빼먹으면 답이 달라지도록).");
+      const strict = andAll(solveK(d.poly, ">"), S.set, M.set);
+      need(!sameSet(take ? or(strict, point(a)) : strict, ans), "판별식의 등호가 답을 가르지 않습니다.");
       const right = setT(ans);
       const lin = eqT(P.num(0), P.num(-2 * (a - b)), P.num(a - c)).replace(/^\+/, "");
       const x0T = Number.isInteger(x0) ? `${x0}` : x0 < 0 ? `-\\dfrac{${Math.abs(a - c) / g2(a - c, 2 * (a - b))}}{${Math.abs(2 * (a - b)) / g2(a - c, 2 * (a - b))}}` : `\\dfrac{${Math.abs(a - c) / g2(a - c, 2 * (a - b))}}{${Math.abs(2 * (a - b)) / g2(a - c, 2 * (a - b))}}`;
       return {
-        branch: take ? "일차방정식인 k를 넣음" : "일차방정식인 k를 뺌",
+        // 검토(2026-12-24) 뒤 다섯 문항이 모두 두 구간이라, 일차방정식인 k 가 이은 구간의 어느 끝에 붙는지로 가른다.
+        branch: ans.some(([, , hi]) => hi === a) ? "일차방정식인 k가 구간의 오른쪽 끝" : "일차방정식인 k가 구간의 왼쪽 끝",
         form: s > 0 ? 0 : 1,
         slots: [eqT(A, B, C)],
         answer: right,
@@ -416,7 +443,7 @@ export const c31c: readonly HighSpec[] = [
           [
             `$k=${a}$이면 $${lin}=0$에서 $x=${x0T}$이다. 실근이 ${take ? `${word(s)}이므로 $k=${a}$는 조건에 맞는다` : `${word(-s)}이므로 $k=${a}$는 조건에 맞지 않는다`}.`,
             `$k=${a}$인 경우를 나누었으나 실근의 부호를 판단하지 못했다.`,
-            "일차항과 상수항의 계수의 부호로 근의 부호를 판단해도 된다.",
+            "일차항의 계수와 상수항의 부호로 근의 부호를 판단해도 된다.",
             `이차방정식으로만 보아 $k=${a}$인 경우를 따지지 않았다.`,
           ],
           [
@@ -503,7 +530,7 @@ export const c31c: readonly HighSpec[] = [
           [
             `$k=${r}$이면 $${PROD}=${at(r)}<0$이므로 조건에 맞는다. $k=${other}$이면 $${PROD}=${at(other)}>0$이어서 두 근의 부호가 같으므로 버린다.`,
             "두 후보 가운데 하나를 버렸으나 그 까닭을 밝히지 않았다.",
-            `$k=${other}$일 때의 방정식을 풀어 두 근의 부호가 같음을 보여도 된다.`,
+            `$k=${other}$일 때의 방정식을 풀어 두 근의 부호가 같음을 보여도 된다. 앞에서 구한 범위 ${setT(Mset)}에 $k=${other}$가 들지 않으므로 버린다고 해도 된다.`,
             "구한 두 값을 모두 답으로 적었다.",
           ],
           `따라서 $k=${r}$이다.`,

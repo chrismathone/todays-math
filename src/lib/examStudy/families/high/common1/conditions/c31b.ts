@@ -26,6 +26,7 @@ import {
   lineK,
   minusSet,
   point,
+  sameSet,
   setT,
   solveK,
   vieta,
@@ -87,7 +88,7 @@ export const c31b: readonly HighSpec[] = [
     args: [
       // 범위 안에서 이차항의 계수가 음수여서, 분모의 부호를 따지지 않으면 답이 달라지는 것만 고른다.
       [1, 2, 0, -4],
-      [-1, 4, 1, -5],
+      [-1, 5, -2, -6],
       [1, 6, 3, 1],
       [-1, 3, -1, -2],
       [1, 4, 2, -1],
@@ -144,20 +145,21 @@ export const c31b: readonly HighSpec[] = [
     difficulty: "응용",
     title: "한 근이 0이고 다른 한 근의 부호가 정해진 이차방정식의 k",
     ability: "understanding",
-    plan: "x=0을 넣어 상수항이 0인 k를 구하고, 다른 한 근이 두 근의 합과 같음을 써서 부호로 하나를 고른다.",
-    why: "상수항이 0인 k 두 개 가운데 다른 한 근의 부호로 하나를 버리면 된다.",
+    plan: "x=0을 넣어 상수항이 0인 k를 구하고, 다른 한 근이 두 근의 합과 같음을 써서 부호로 하나를 고른 뒤 그때의 다른 한 근을 구한다.",
+    why: "상수항이 0인 k 두 개 가운데 다른 한 근의 부호로 하나를 버리고, 남은 k에서 다른 한 근을 구하면 된다.",
     concepts: [1, 2],
     pre: [VIETA, SOLVE_QUAD],
+    // 검토(2026-12-24): «모든 실수 k의 값의 합»은 보기를 k에 넣어 보기만 해도 풀렸다. 다른 한 근을 묻는다.
     prompt: [
-      "$x$에 대한 이차방정식 $@=0$의 한 근이 $0$이고 다른 한 근이 양수가 되도록 하는 모든 실수 $k$의 값의 합은?",
-      "$x$에 대한 이차방정식 $@=0$의 한 근이 $0$이고 다른 한 근이 음수가 되도록 하는 모든 실수 $k$의 값의 합은?",
+      "$x$에 대한 이차방정식 $@=0$의 한 근이 $0$이고 다른 한 근이 양수가 되도록 하는 실수 $k$에 대하여, 다른 한 근의 값은?",
+      "$x$에 대한 이차방정식 $@=0$의 한 근이 $0$이고 다른 한 근이 음수가 되도록 하는 실수 $k$에 대하여, 다른 한 근의 값은?",
     ],
     args: [
-      [-1, [-2, 1, 0], -3, 1, 0],
-      [1, [1, 1, 2], -5, 3, 1],
+      [1, [2, 1, 1], -3, 6, 0],
+      [1, [1, 1, -1], -2, 5, 1],
       [1, [-1, 1, 1], 1, -5, 2],
       [-1, [2, 1, -2], 3, -6, 3],
-      [1, [-1, 1, -2], 5, -2, 4],
+      [1, [1, 1, -3], -6, 4, 4],
     ] as [s: 1 | -1, B: Co, p: number, q: number, under: number][],
     make(s: 1 | -1, B0: Co, p: number, q: number, under: number) {
       const B = coP(B0);
@@ -165,10 +167,11 @@ export const c31b: readonly HighSpec[] = [
       const other = (k: number) => -B.put("k", k).n;
       const ok = (k: number) => Math.sign(other(k)) === s;
       need(ok(p) && !ok(q) && other(q) !== 0, "한 값만 남지 않습니다.");
-      const v = p;
-      const bad = (ks: number[], want: number) => {
-        const good = ks.filter((k) => Math.sign(other(k)) === want);
-        return good.length === 1 ? good[0] : NaN;
+      const v = other(p);
+      // 상수항의 인수를 부호를 바꾸어 읽은 k(-p, -q) 가운데, 다른 한 근의 식 f 로 부호가 맞는 하나
+      const bad = (f: (k: number) => number) => {
+        const good = [-p, -q].filter((k) => Math.sign(f(k)) === s);
+        return good.length === 1 ? f(good[0]) : NaN;
       };
       const S = B.times(-1);
       return {
@@ -180,17 +183,17 @@ export const c31b: readonly HighSpec[] = [
           `$x=0$이 근이므로 $x=0$을 넣으면 상수항이 $0$이다. $${C.tex}=0$, 곧 $${factorK(C)}=0$이므로 $k=${Math.min(p, q)}$ 또는 $k=${Math.max(p, q)}$이다.`,
           `두 근을 $0$, $\\beta$라 하면 근과 계수의 관계에 따라 $0+\\beta=${S.tex}$이므로 다른 한 근은 $\\beta=${S.tex}$이다.`,
           `$k=${p}$이면 $\\beta=${other(p)}$이고, $k=${q}$이면 $\\beta=${other(q)}$이다. 다른 한 근이 ${word(s)}인 것은 $k=${p}$일 때뿐이므로 $k=${q}$는 버린다.`,
-          `따라서 조건을 만족시키는 $k$는 $${p}$ 하나이고, 구하는 합은 $${v}$이다.`,
+          `따라서 $k=${p}$이고, 다른 한 근은 $${v}$이다.`,
         ],
         wrong: pick(
           v,
           [
-            [p + q, "상수항이 $0$이 되는 두 값을 다른 한 근의 부호를 따지지 않고 모두 더했다."],
-            [q, "다른 한 근을 일차항의 계수 그대로 보아 부호를 거꾸로 판단했다."],
-            [bad([-p, -q], s), `$${factorK(C)}=0$의 근을 부호를 바꾸어 읽은 뒤 다른 한 근의 부호를 따졌다.`],
-            [-(p + q), `$${factorK(C)}=0$의 근을 부호를 바꾸어 읽고 두 값을 모두 더했다.`],
-            [bad([-p, -q], -s), `$${factorK(C)}=0$의 근을 부호를 바꾸어 읽고, 다른 한 근을 일차항의 계수 그대로 보았다.`],
-            [p * q, "상수항이 $0$이 되는 두 값을 더하지 않고 곱했다."],
+            [other(q), `다른 한 근의 부호를 따지지 않고 $k=${q}$를 골라 그때의 다른 한 근 $${other(q)}$를 답으로 했다.`],
+            [-other(q), `다른 한 근을 일차항의 계수 그대로 보아, 그 값이 ${word(s)}인 $k=${q}$를 골라 $${-other(q)}$를 답으로 했다.`],
+            [bad(other), `$${factorK(C)}=0$의 근을 부호를 바꾸어 $k=${-p}$, $k=${-q}$로 읽은 뒤, 다른 한 근이 ${word(s)}인 쪽의 다른 한 근을 답으로 했다.`],
+            [bad((k) => -other(k)), `$${factorK(C)}=0$의 근을 부호를 바꾸어 $k=${-p}$, $k=${-q}$로 읽고, 다른 한 근을 일차항의 계수 그대로 보았다.`],
+            [p, `조건을 만족시키는 $k=${p}$를 구하고 다른 한 근 대신 $k$의 값을 답으로 했다.`],
+            [q, `다른 한 근의 부호를 따지지 않고 $k=${q}$를 고른 뒤, 다른 한 근 대신 $k$의 값을 답으로 했다.`],
           ],
           under,
         ),
@@ -204,11 +207,12 @@ export const c31b: readonly HighSpec[] = [
         const r = rootSigns(tri(g).map((c) => atK(c, k)) as never);
         return r.kind === "roots" && r.signs.length === 2 && r.signs.includes(0) && r.signs.includes(form ? -1 : 1);
       });
-      need(ks.length >= 1, "조건을 만족시키는 k 가 없습니다.");
+      need(ks.length === 1, "조건을 만족시키는 k 가 하나가 아닙니다.");
       // 상수항이 0 이면 x(Ax+B)=0 으로 묶여 다른 한 근은 -B/A 이다.
       const [A, B] = tri(g);
-      const beta = zerosOf(C).exact.map((k) => eq("\\beta", atK(B, k).neg().div(atK(A, k))));
-      return res(rat(ks.reduce((x, y) => x.add(y))), [...zerosOf(C).exact.map(rat), ...beta]);
+      const betaAt = (k: (typeof ks)[number]) => atK(B, k).neg().div(atK(A, k));
+      const beta = zerosOf(C).exact.map((k) => eq("\\beta", betaAt(k)));
+      return res(rat(betaAt(ks[0])), [...zerosOf(C).exact.map(rat), ...beta]);
     },
   }),
   spec({
@@ -224,7 +228,7 @@ export const c31b: readonly HighSpec[] = [
     prompt: `$x$에 대한 이차방정식 $@=0$의 두 근의 부호가 같도록 하는 정수 $k$의 개수를 구하시오. ${DOUBLE}`,
     args: [
       [[2, 1, -1], -2, 5, 2],
-      [[2, 1, 0], -8, 6, 2],
+      [[4, 1, -1], -4, 4, 5],
       [[2, 1, 0], -5, 6, 3],
       [[3, 1, 0], -2, 2, 3],
       [[2, 1, -6], -6, 11, 2],
@@ -274,7 +278,8 @@ export const c31b: readonly HighSpec[] = [
     why: "두 근의 합이 0인 k 두 개 가운데 곱의 부호로 하나를 버리면 된다.",
     concepts: [2],
     pre: [VIETA, SOLVE_QUAD],
-    prompt: "$x$에 대한 이차방정식 $@=0$의 두 근의 절댓값이 같고 부호가 서로 다르도록 하는 실수 $k$의 값을 구하시오.",
+    // 검토(2026-12-24): 버리는 k 에서 두 근은 부호만 다른 허근이다. «두 실근»이라 적어 그 값을 발문이 버리게 한다.
+    prompt: "$x$에 대한 이차방정식 $@=0$의 두 실근의 절댓값이 같고 부호가 서로 다르도록 하는 실수 $k$의 값을 구하시오.",
     args: [
       [-2, 4, [1, 1, -1]],
       [2, -5, [-2, 1, 3]],
@@ -324,11 +329,12 @@ export const c31b: readonly HighSpec[] = [
       `$x$에 대한 이차방정식 $@=0$이 음수인 두 근을 갖도록 하는 실수 $k$의 값의 범위를 구하고, 그 과정을 서술하시오. ${DOUBLE}`,
     ],
     args: [
-      [1, 1, 4, 2, 1],
-      [-1, -5, 3, 3, 1],
-      [1, -2, -1, 2, 2],
-      [-1, -6, 1, 4, 2],
-      [1, 0, 2, 3, 3],
+      // 검토(2026-12-24): 답이 이차항의 계수가 음수인 쪽에 있다. 분모의 부호를 따지지 않으면 두 근의 합이 늘 반대 부호가 된다.
+      [1, 1, 0, -2, 2],
+      [-1, -1, -3, -3, 3],
+      [1, -2, -5, -2, 1],
+      [-1, 0, -7, -4, 2],
+      [1, -1, -9, -3, 1],
     ] as [s: 1 | -1, a: number, c: number, b: number, m: number][],
     make(s: 1 | -1, a: number, c: number, b: number, m: number) {
       // (k-a)x^2-2(sb)x+m(k-c)=0: 일차항의 계수가 수이므로 두 근의 합의 부호는 이차항의 계수의 부호로 정해진다.
@@ -342,7 +348,11 @@ export const c31b: readonly HighSpec[] = [
       const ans = andAll(D, S.set, M.set);
       allBind([D, S.set, M.set], ans);
       const right = setT(ans);
-      need(and(S.set, M.set).length > 0 && b > 0, "오답의 범위가 비었습니다.");
+      need(and(S.set, M.set).length > 0 && b !== 0, "오답의 범위가 비었습니다.");
+      // 검토(2026-12-24): 분모(이차항의 계수)의 부호를 따지지 않고 분자의 부호만으로 세워도 같은 답이면 안 된다.
+      // 일차항의 계수가 수이므로, 그러려면 답이 이차항의 계수가 음수인 쪽에 있어야 한다(b<0).
+      const loose = minusSet(andAll(D, solveK(B.times(-s), ">"), solveK(C, ">")), point(a));
+      need(!sameSet(loose, ans), "분모의 부호가 답을 가르지 않습니다.");
       return {
         branch: s > 0 ? "두 근이 모두 양수" : "두 근이 모두 음수",
         form: s > 0 ? 0 : 1,
@@ -359,8 +369,10 @@ export const c31b: readonly HighSpec[] = [
           [
             `근과 계수의 관계에 따라 ${S.text}. ${M.text}.`,
             "두 근의 합과 곱을 분수 꼴로 나타냈으나 둘 가운데 하나만 분모의 부호까지 따져 범위를 구했다.",
-            "분모가 양수인 경우와 음수인 경우로 나누어 분자의 부호를 정해도 된다.",
-            `분자가 ${s > 0 ? "양수" : "음수"}인 것만 보고 두 근의 합이 늘 ${word(s)}라고 보아 분모의 부호를 따지지 않았다.`,
+            `분모가 양수인 경우와 음수인 경우로 나누어 분자의 부호를 정해도 된다. 그래프로 보아 이차항의 계수와 $x=0$에서의 함숫값의 부호가 같을 조건으로 두 근의 곱의 조건을, 축이 $y$축의 ${s > 0 ? "오른쪽" : "왼쪽"}에 있을 조건, 곧 축의 $x$좌표가 $0$보다 ${s > 0 ? "클" : "작을"} 조건으로 두 근의 합의 조건을 세워도 같은 범위를 얻는다.`,
+            b > 0
+              ? `분자가 ${s > 0 ? "양수" : "음수"}인 것만 보고 두 근의 합이 늘 ${word(s)}라고 보아 분모의 부호를 따지지 않았다.`
+              : `분모의 부호를 따지지 않고 분자가 ${s > 0 ? "음수" : "양수"}인 것만 보아 두 근의 합이 ${word(s)}일 수 없다고 했다.`,
           ],
           [
             `세 범위의 공통부분은 ${right}이다. 이 범위에 $k=${a}$는 들지 않는다.`,
@@ -427,7 +439,7 @@ export const c31b: readonly HighSpec[] = [
           [
             `두 근의 부호가 서로 다르므로 $${PROD}<0$, 곧 ${`$${M.tex}<0$` === setT(Mset) ? setT(Mset) : `$${M.tex}<0$에서 ${setT(Mset)}`}이다. 이때 판별식은 $D=(${SUM})^2-4${PROD}>0$이므로 두 근은 실수이다.`,
             "두 근의 부호 조건을 세웠으나 $k$의 범위를 구하지 못했다.",
-            "구한 두 값을 방정식에 넣어 두 근을 직접 구한 뒤 부호를 확인해도 된다.",
+            `범위를 구하지 않고 구한 두 값 $k=${r1}$, $k=${r2}$에서 $${PROD}=${M.tex}$의 부호를 하나씩 확인해도 된다. 구한 두 값을 방정식에 넣어 두 근을 직접 구한 뒤 부호를 확인해도 된다.`,
             `두 근의 부호가 서로 다를 조건을 $${PROD}>0$으로 놓았다.`,
           ],
           [

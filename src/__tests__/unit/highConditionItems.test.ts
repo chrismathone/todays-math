@@ -15,7 +15,16 @@ import {
 } from "@/lib/examStudy/families/high/common1/roots/wording";
 import { E, put, rat, val, type Q } from "@/lib/examStudy/families/high/check";
 import { conditionLessons } from "@/lib/examStudy/families/high/common1/conditions";
-import { Qn, qNum, readIneq, tri } from "@/lib/examStudy/families/high/common1/conditions/check";
+import {
+  Qn,
+  qNum,
+  readIneq,
+  signFault,
+  tri,
+  type Coefs,
+  type RootSigns,
+} from "@/lib/examStudy/families/high/common1/conditions/check";
+import { itemKeysOf } from "../helpers/rootSignItemKey";
 import { after } from "@/lib/examStudy/families/high/common1/conditions/kit";
 import {
   HIGH_CONCEPTS,
@@ -808,5 +817,203 @@ describe("채점 기준의 대안대로 하면 정답이 나오고 오류대로 
       const err = rows.at(-1)![3];
       expect(err.includes(c.answer.replaceAll("$", "")), `${a} ${err}`).toBe(false);
     }
+  });
+});
+
+/* ── HC10231 재검토(2026-12-24): 같은 문항 열쇠 · 조건을 틀리게 읽은 풀이 ── */
+
+/** 열쇠와 조건 읽기를 재는 차시 */
+const ROOT_LESSONS = ["HC10231"];
+const fillPrompt = (s: ReturnType<typeof specOf>, c: { slots: readonly unknown[]; form?: number }) => {
+  let p = typeof s.prompt === "string" ? s.prompt : s.prompt[c.form ?? 0];
+  for (const x of c.slots) p = p.replace("@", String(x));
+  return p;
+};
+const answerText = (a: unknown) => (typeof a === "object" ? inspect(a, { depth: 20 }) : JSON.stringify(a));
+/** 근의 부호를 학생이 흔히 틀리는 방식으로 읽는다. 묶음 안의 읽기 가운데 하나라도 답을 바꾸면 «답이 바뀐다». */
+const z0 = Qn(0);
+const sgn = (q: Q) => q.cmp(z0);
+const bySP = (p: number, s: number, double: boolean): RootSigns => {
+  if (double) return { kind: "roots", signs: [s], double: true, abs: 0 };
+  if (p < 0) return { kind: "roots", signs: [-1, 1], double: false, abs: s };
+  if (p === 0) return { kind: "roots", signs: [0, s].sort((x, y) => x - y), double: false, abs: 0 };
+  return { kind: "roots", signs: [s, s], double: false, abs: 0 };
+};
+const isQuad = (c: Coefs) => !c[0].eq(z0);
+const sumSign = (c: Coefs) => sgn(c[1].neg().div(c[0]));
+const prodSign = (c: Coefs) => sgn(c[2].div(c[0]));
+type Fault = (c: Coefs, r: RootSigns) => RootSigns;
+const FAULTS: Record<string, Fault[]> = {
+  // 판별식의 등호: 중근을 «실근 없음»으로, 또는 «서로 다른 두 근»으로 읽는다
+  판별식의등호: [
+    (c, r) => (isQuad(c) && r.kind === "roots" && r.double ? { kind: "none" } : r),
+    (c, r) => (isQuad(c) && r.kind === "roots" && r.double ? bySP(1, r.signs[0], false) : r),
+  ],
+  // 판별식을 빼고 합과 곱의 부호로만 읽는다(합이 0 이면 부호가 다른 두 근으로)
+  판별식없음: [
+    (c, r) =>
+      isQuad(c) && r.kind === "none"
+        ? sumSign(c) !== 0
+          ? bySP(prodSign(c), sumSign(c), false)
+          : { kind: "roots", signs: [-1, 1], double: false, abs: 0 }
+        : r,
+  ],
+  // 두 근의 합의 부호를 거꾸로 본다: 부호가 같으면 두 근의 부호를, 다르면 절댓값이 큰 쪽을, 한 근이 0 이면 다른 근의 부호를
+  합의부호: [
+    (c, r) => {
+      if (!isQuad(c) || r.kind !== "roots") return r;
+      const p = prodSign(c);
+      if (p > 0) return bySP(1, -sumSign(c), r.double);
+      if (p < 0) return { ...r, abs: -r.abs };
+      return sumSign(c) !== 0 ? bySP(0, -sumSign(c), false) : r;
+    },
+  ],
+  // 두 근의 곱이 0 이어도 같은 부호로, 또는 서로 다른 부호로 본다(곱의 등호)
+  곱의등호: [
+    (c, r) => (isQuad(c) && r.kind === "roots" && prodSign(c) === 0 && sumSign(c) !== 0 ? bySP(1, sumSign(c), false) : r),
+    (c, r) => (isQuad(c) && r.kind === "roots" && prodSign(c) === 0 && sumSign(c) !== 0 ? bySP(-1, sumSign(c), false) : r),
+  ],
+  // 두 근의 곱을 보지 않고 합의 부호로 두 근을 읽는다
+  곱없음: [
+    (c, r) => (isQuad(c) && r.kind === "roots" && prodSign(c) < 0 && sumSign(c) !== 0 ? bySP(1, sumSign(c), false) : r),
+  ],
+  // 이차항의 계수가 음수인데 나누지 않고 -B, C 의 부호를 그대로 합과 곱의 부호로 본다
+  이차항의계수: [
+    (c, r) => (isQuad(c) && sgn(c[0]) < 0 && r.kind === "roots" ? bySP(-prodSign(c), -sumSign(c), r.double) : r),
+  ],
+};
+/**
+ * 틀린 읽기가 닿아도 답이 그대로인 까닭이 «조건이 놀아서»가 아닌 유형 · 읽기. 문항을 바꾸어 답이 바뀌게 되면 지운다(아래 시험이 운다).
+ */
+const IMPLIED: Record<string, string> = {
+  "opposite-signs-larger-abs-range 판별식의등호": "두 근의 곱이 음수이면 판별식이 저절로 양수여서 중근인 k 는 답 근처에 없다.",
+  "opposite-signs-larger-abs-written 판별식없음": "두 근의 곱이 음수이면 판별식이 저절로 양수이다.",
+  "letter-leading-opposite-signs-larger-count 판별식없음": "두 근의 곱이 음수이면 판별식이 저절로 양수이다.",
+  "square-sum-opposite-signs-written 판별식없음": "두 근의 곱이 음수이면 판별식이 저절로 양수이다.",
+  "square-sum-opposite-signs-written 합의부호": "두 근의 제곱의 합은 어느 근의 절댓값이 큰지와 상관이 없다.",
+  "same-sign-without-sum-count 합의부호": "두 근의 부호가 같은지만 묻는 유형이라 합의 조건을 쓰지 않는다(유형의 뜻).",
+  "equal-abs-opposite-signs-value 합의부호": "답의 k 에서 두 근의 합이 0 이라 합의 부호를 거꾸로 보아도 같다 — 조건은 «합이 0»이다.",
+  "equal-abs-opposite-signs-value 곱의등호": "두 근의 합이 0 이면 판별식이 두 근의 곱의 -4배라, «두 실근»과 «곱이 음수»가 같은 조건이다.",
+  "equal-abs-opposite-signs-value 곱없음": "두 근의 합이 0 이면 판별식이 두 근의 곱의 -4배라, «두 실근»과 «곱이 음수»가 같은 조건이다.",
+  "judge-sign-claims 판별식의등호": "거짓인 ㄷ에 적힌 개수는 판별식을 뺀 개수라, 중근을 빼고 센 개수와도 달라 거짓으로 남는다.",
+  "quartic-no-real-root-integer-count 판별식의등호":
+    "음수인 중근은 «실근 없음»으로 읽어도 x 의 실근이 없다. 판별식의 등호를 틀린 풀이(둘째 경우를 D>0 · 첫째 경우를 D≤0)는 make 가 막는다.",
+  "opposite-signs-abs-sum-value-written 합의부호": "부호가 다른 두 근의 절댓값의 합은 두 근의 차의 절댓값이라 어느 근이 큰지와 상관이 없다.",
+  "exactly-one-positive-root-integer-count 판별식의등호":
+    "«서로 다른 두 실근»이 중근을 빼므로 중근을 «실근 없음»으로 읽든 «서로 다른 두 근»으로 읽든 «하나뿐»이 아니다. 중근을 한 근으로 센 풀이는 make 가 막는다(dk≠0).",
+  "exactly-one-positive-root-integer-count 판별식없음": "곱이 음수이면 판별식이 양수이고, 곱이 0 이면 판별식이 합의 제곱이다.",
+  "letter-leading-exactly-one-positive-root-range 판별식없음": "두 근의 곱이 음수이면 판별식이 저절로 양수이다.",
+  "abs-ratio-opposite-signs-value-written 합의부호":
+    "검산이 두 근을 직접 구해 절댓값의 비를 재므로 이 읽기가 닿지 않는다. 합의 부호로 후보를 고르는 실수는 make 가 다른 후보의 합의 부호가 반대인 것으로 막는다.",
+  "judge-quartic-root-count-claims 판별식없음":
+    "판별식이 음수인 k 를 같은 부호의 두 근으로 읽어도 실근은 0개나 4개라 ㄴ · ㄷ이 그대로이고, ㄱ의 k 에서는 판별식이 음수가 아니다.",
+  "judge-quartic-root-count-claims 곱없음":
+    "ㄷ의 최댓값은 양수인 중근이 정하도록 지었고(곱이 음수인 범위는 그 아래), ㄱ의 k 에서는 곱이 음수가 아니다.",
+  "judge-quartic-root-count-claims 곱의등호": "ㄴ이 거짓인 문항은 곱이 0 인 k 의 다른 근이 음수라 곱의 등호를 어떻게 읽어도 세 실근이 되지 않는다.",
+};
+/** 문항의 열쇠에 더하는, k 를 담지 않은 수 칸 */
+const KEY_SLOTS: Record<string, number[]> = { "abs-ratio-opposite-signs-value-written": [1] };
+/** 같은 물음이라 문항을 서로 견주는 짝 유형 */
+const PAIRED: Record<string, string> = {
+  "both-same-sign-range": "both-same-sign-range-written",
+  "opposite-signs-larger-abs-range": "opposite-signs-larger-abs-written",
+  "either-equation-both-negative-integer-count": "only-one-equation-both-positive-integer-count",
+};
+
+describe("실근의 부호: 같은 문항과 노는 조건", () => {
+  it("열쇠는 k 의 일차 치환 · x 의 배율과 부호 · 양변의 배수로 같아지는 방정식을 같게 본다", () => {
+    const base = itemKeysOf("$x^2-2(k-1)x+k+5=0$");
+    expect(base).toHaveLength(1);
+    for (const same of [
+      "$x^2+2(k-1)x+k+5=0$", // x→-x
+      "$x^2-2kx+k+6=0$", // k→k+1
+      "$x^2+2(k+1)x-k+5=0$", // k→-k
+      "$4x^2-4(k-1)x+k+5=0$", // x→2x (양변 4배는 아님)
+      "$x^2-2(2k-1)x+2k+5=0$", // k→2k
+      "$-3x^2+6(k-1)x-3k-15=0$", // 양변 -3배
+    ])
+      expect(itemKeysOf(same), same).toEqual(base);
+    expect(itemKeysOf("$x^2-2(k-1)x+k+6=0$")).not.toEqual(base);
+    // x^2 · |x| 의 치환에서는 x→-x 가 없다
+    expect(itemKeysOf("$x^4-2(k-1)x^2+k+5=0$")).not.toEqual(itemKeysOf("$x^4+2(k-1)x^2+k+5=0$"));
+    // 두 방정식이면 «문항» 열쇠(첫째)는 k 의 치환을 함께, x 와 배수는 따로 맞춘다.
+    const two = itemKeysOf("$x^2-2kx+k+2=0$, $x^2+kx-k+3=0$");
+    expect(two).toHaveLength(3);
+    expect(itemKeysOf("$x^2+2(k+1)x+k+3=0$, $2x^2+2(k+1)x-2k+4=0$")[0]).toBe(two[0]); // k→-k-1, 둘째 식 양변 2배
+    expect(itemKeysOf("$x^2-2kx+k+2=0$, $x^2+(k+1)x-k+2=0$")[0]).not.toBe(two[0]); // 둘째 식만 k 를 옮김
+    // 방정식마다의 열쇠(둘째부터)는 k 를 옮기지 않는다 — 같은 k 에서 같은 방정식을 두 문항이 쓰지 않게
+    expect(itemKeysOf("$x^2+kx-k+3=0$, $x^2-6x+k=0$")).toContain(two[2]);
+  });
+  it("한 유형(과 짝 유형) 안에서 같은 열쇠의 문항이 없다", () => {
+    const clash: string[] = [];
+    let measured = 0;
+    for (const lesson of conditionLessons.filter((l) => ROOT_LESSONS.includes(l.lesson))) {
+      const owner = new Map<string, string>();
+      for (const s of lesson.specs) {
+        const group = PAIRED[s.key] ?? Object.entries(PAIRED).find(([, b]) => b === s.key)?.[0] ?? s.key;
+        s.args.forEach((a, i) => {
+          const c = s.make(...(a as never[]));
+          const body = fillPrompt(s, c).split("①")[0].split("<보기>")[0];
+          const keys = itemKeysOf(body);
+          if (keys.length) measured++;
+          const extra = (KEY_SLOTS[s.key] ?? []).map((j) => String(c.slots[j])).join(",");
+          for (const k of keys) {
+            const key = `${group} ${k} ${extra}`;
+            const who = `${s.key}#${i + 1}`;
+            const seen = owner.get(key);
+            if (seen && seen !== who) clash.push(`${seen} = ${who} (${k.slice(0, 40)})`);
+            else owner.set(key, who);
+          }
+        });
+      }
+    }
+    expect(measured).toBe(150 * ROOT_LESSONS.length);
+    expect(clash).toEqual([]);
+  });
+  it("판별식의 등호 · 판별식 · 합의 부호 · 곱의 부호 · 이차항의 계수의 부호를 틀리게 읽으면 답이 바뀐다", () => {
+    const same: string[] = [];
+    const used = new Set<string>();
+    const touched = new Map<string, number>();
+    for (const lesson of conditionLessons.filter((l) => ROOT_LESSONS.includes(l.lesson)))
+      for (const s of lesson.specs)
+        for (const [name, reads] of Object.entries(FAULTS)) {
+          const hold: number[] = [];
+          s.args.forEach((a, i) => {
+            const c = s.make(...(a as never[]));
+            const run = () => answerText(s.check(c.slots.map(String), c.form ?? 0, [], undefined as never).answer);
+            const right = run();
+            let hit = false;
+            let moved = false;
+            try {
+              for (const f of reads) {
+                signFault.f = f;
+                signFault.hit = false;
+                let wrong = "검산이 서지 않음";
+                try {
+                  wrong = run();
+                } catch {
+                  /* 틀린 읽기로 검산이 서지 않으면 답이 바뀐 것으로 본다 */
+                }
+                if (signFault.hit) {
+                  hit = true;
+                  if (wrong !== right) moved = true;
+                }
+              }
+            } finally {
+              signFault.f = null;
+            }
+            if (hit) touched.set(name, (touched.get(name) ?? 0) + 1);
+            if (hit && !moved) hold.push(i + 1);
+          });
+          if (!hold.length) continue;
+          const k = `${s.key} ${name}`;
+          if (IMPLIED[k]) used.add(k);
+          else same.push(`${k}: #${hold.join(" #")}`);
+        }
+    expect(same).toEqual([]);
+    // 까닭을 적어 둔 것이 실제로 쓰이는지 — 문항을 바꾸어 답이 바뀌게 되면 목록에서 지운다.
+    expect(Object.keys(IMPLIED).filter((k) => !used.has(k))).toEqual([]);
+    // 읽기마다 닿은 문항이 있어야 이 시험이 헛돌지 않는다.
+    for (const name of Object.keys(FAULTS)) expect(touched.get(name) ?? 0, name).toBeGreaterThan(5);
   });
 });
