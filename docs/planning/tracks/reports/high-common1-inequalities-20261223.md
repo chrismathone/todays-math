@@ -907,3 +907,15 @@ x 와 [x]가 섞인 식, x−[x], 함수의 연속은 쓰지 않는다. «가우
 | 시험 | `highInequalityItems` 39 · `highReasoningRegistry` 5 · `highItems` 101 통과 · ESLint 깨끗 |
 | 타입 검사 | 이 가지의 파일 0. 남은 26건은 손대지 않은 `math-arcade` · `math-study` 의 것이다(§13.1 과 같음) |
 
+### 13.5 별책 높이를 시험으로 지킨다 (task_b08a4e3c9f71, 2026-12-25)
+
+다음 차시 HC10217 의 서술형 풀이가 별책 한 쪽을 넘어 조판이 멈췄다. 이 차시도 같은 자로 다시 쟀다. 문항의 글은 바꾸지 않았다.
+
+- **잰 자**: 운영 조판기 `renderSolutionsPdf` 가 측정 단계에서 읽는 `[data-solution-measure]` 의 높이를 그대로 받았다. 한도는 본문 249mm 에서 «· 계속» 머리를 뺀 228.7mm 다.
+  - 측정 상자의 글꼴은 `TextbookPretendard, sans-serif` 다. 쪽에 실린 글꼴은 `TextbookPretendard` 400 · 700 과 KaTeX(`KaTeX_Main` · `KaTeX_Math` · `KaTeX_Size3`)다. 운영 조판과 같은 묶음이다.
+- **결과**(`b6ae9a534`, 150문항): 넘는 문항은 없고 조판은 통과한다.
+  - 높은 것은 83 · 84 · 85 가 228.0mm, 81 · 149 가 227.8mm, 90 이 225.9mm 다. 🔴 한도까지 0.7mm 남는다. 81 ~ 85 의 글이 한 줄 늘면 넘는다.
+- **시험**: `highInequalityItems` 에 «HC10227 150문항의 별책 풀이는 한 항목도 한 쪽을 넘지 않는다»를 더했다. 도우미 `src/__tests__/helpers/highSolutionHeights.ts` 는 HC10217 가지의 것과 바이트째 같다.
+  - 측정 상자가 `TextbookPretendard` 가 아니거나, 본문 글꼴 두 굵기와 KaTeX 가 실려 있지 않아도 운다.
+  - `highInequalityItems` 40/40 통과. 고친 두 파일의 ESLint 는 깨끗하다.
+

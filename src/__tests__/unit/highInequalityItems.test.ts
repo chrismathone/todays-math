@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** 부등식 차시(HC10223~)의 검산 도구, 수직선 그림, 유형의 구조와 메타데이터를 지킨다. 문항 전수 검산은 `highItems.test.ts`가 맡는다. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
 import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
 import { highFigureFault } from "@/lib/examStudy/adoptHigh";
 import {
@@ -67,6 +68,7 @@ import {
 } from "@/lib/examStudy/families/high/graph";
 import { numberLine } from "@/lib/examStudy/families/high/line";
 import { plot } from "@/lib/examStudy/families/high/plot";
+import { lessonSolutionHeights } from "../helpers/highSolutionHeights";
 import {
   clearX,
   plotX,
@@ -1079,4 +1081,28 @@ describe("HC10226 좌표평면 그림의 이름표", () => {
     expect(() => clearX(plot(p))).toThrow("닿아 보입니다");
     expect(() => plotX(p)).not.toThrow();
   });
+});
+
+describe("교재 별책", () => {
+  // 2026-12-25: 다음 차시(HC10217)의 풀이가 한 쪽을 넘어 별책 조판이 멈췄다. 이 차시는 넘는 것이 없지만(최고 228.0mm)
+  // 한도에 가깝다. 운영 조판기로 잰다.
+  it("HC10227 150문항의 별책 풀이는 한 항목도 한 쪽(본문에서 «· 계속» 머리를 뺀 높이)을 넘지 않는다", async () => {
+    const got = await lessonSolutionHeights("HC10227");
+    expect(got.count).toBe(150);
+    // 운영 조판과 같은 글꼴(저장소의 본문 글꼴 두 굵기와 KaTeX)이 실린 쪽에서 잰 값이어야 한다.
+    expect(got.probeFont).toMatch(/^"?TextbookPretendard"?/);
+    expect(got.fonts).toEqual(
+      expect.arrayContaining([
+        "TextbookPretendard 400",
+        "TextbookPretendard 700",
+        "KaTeX_Main 400",
+        "KaTeX_Math 400",
+      ]),
+    );
+    expect(
+      got.over,
+      `한도 ${got.limit}mm — ${got.over.map((h) => `${h.no} ${h.mm}mm`).join(", ")}`,
+    ).toEqual([]);
+    expect(got.error).toBe("");
+  }, 600_000);
 });
