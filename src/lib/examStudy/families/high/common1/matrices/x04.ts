@@ -30,6 +30,7 @@ import { m04b } from "./m04b";
 import { m04c } from "./m04c";
 import { rootKeys, x04extra } from "./x04extra";
 import { x04new } from "./x04new";
+import { x04new2 } from "./x04new2";
 import { draw, m2, marks, nonzero, pairKey, remark, scaled, span, squareKey, squareKeys, steady } from "./xkit";
 
 const published = [...m04a, ...m04b, ...m04c];
@@ -154,7 +155,7 @@ export const x04: HighExpansion = {
   lesson: "HC10404",
   extra: x04extra,
   // x2의 새 유형은 늘린 판과 extra를 다 고른 뒤에 고른다(앞의 문항이 글자까지 그대로).
-  late: x04new,
+  late: [...x04new, ...x04new2],
   // 늘리지 않는 공개 유형의 «같은 수» 열쇠: 두 행렬의 짝(맞바꿈 · 평행이동을 지운다).
   same: {
     "zero-product-claims": (A: M, B: M) => [either(A, B)],

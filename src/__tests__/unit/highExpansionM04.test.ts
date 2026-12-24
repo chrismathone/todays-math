@@ -27,7 +27,7 @@ const fresh = xs.filter(({ f }) => !f.id.includes("~2"));
 const CELLS = {
   "기본 객관식": 20,
   "기본 단답형": 16,
-  "기본 서술형": 16,
+  "기본 서술형": 26,
   "응용 객관식": 16,
   "응용 단답형": 24,
   "응용 서술형": 20,
@@ -62,7 +62,8 @@ describe("HC10404 확장 판", () => {
     // relation-power-combination은 경우 나누기가 하나라 심화상에서 심화중으로(검토 125~128), 다시 심화하로 옮겼다
     // (재검토 6).
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
-    expect([...levels].sort()).toEqual(["심화중", "심화하", "응용"].sort());
+    // 기본은 x2의 product-square-fix(틀린 풀이 고치기).
+    expect([...levels].sort()).toEqual(["기본", "심화중", "심화하", "응용"].sort());
     // x2의 새 유형(`x04.late`)은 한 유형 열까지.
     const late = new Set((x04.late ?? []).map((s) => s.key));
     for (const { f, items } of xs)
