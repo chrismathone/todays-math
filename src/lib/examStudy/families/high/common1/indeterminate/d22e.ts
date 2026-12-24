@@ -34,6 +34,13 @@ const cf = (m: number) => (m === 1 ? "" : m === -1 ? "-" : `${m}`);
 /** p/q 배의 글 `\dfrac{1}{3}`, 나누어떨어지면 정수, 1이면 빈 글 */
 const ratioT = (p: number, q: number) =>
   p % q === 0 ? cf(p / q) : `${p < 0 ? "-" : ""}\\dfrac{${Math.abs(p)}}{${q}}`;
+/** 약분한 p/q 배의 글 */
+const lowT = (p: number, q: number) => {
+  const gcd = (u: number, v: number): number =>
+    v ? gcd(v, u % v) : Math.abs(u);
+  const g = gcd(p, q);
+  return ratioT(p / g, q / g);
+};
 
 export const hardest22: readonly HighSpec[] = [
   spec({
@@ -49,7 +56,8 @@ export const hardest22: readonly HighSpec[] = [
     prompt: `두 실수 $x$, $y$가 $(x^2+@)(y^2+@)=@xy$를 만족시킬 때, $x+2y$의 값이 될 수 있는 모든 수의 곱은?`,
     args: [
       [0, 2, 3, 0],
-      [0, 4, 1, 1],
+      // (4, 1)은 (1, 4)와 두 문자를 바꾼 같은 등식이라 (5, 1)로 둔다
+      [0, 5, 1, 1],
       [1, 1, 3, 0],
       [1, 6, 1, 3],
       [0, 1, 4, 0],
@@ -170,7 +178,7 @@ export const hardest22: readonly HighSpec[] = [
       [1, 3, 1, -4, 0],
       [0, 1, 5, -4, 4],
       [1, -3, -2, -11, 1],
-      [0, -1, 5, 12, 3],
+      [0, -1, 5, 12, 4],
     ] as [form: number, p: number, q: number, c: number, under: number][],
     make(form: number, p: number, q: number, c: number, under: number) {
       need(p * q !== 0 && Math.abs(p) !== Math.abs(q), "계수가 맞지 않습니다.");
@@ -270,11 +278,13 @@ export const hardest22: readonly HighSpec[] = [
     pre: [COMPLETE_SQ, DIVISORS],
     prompt: `두 실수 $a$, $b$가 $@=0$을 만족시킨다. 등식 $xy+ax+by=@$을 만족시키는 자연수 $x$, $y$의 순서쌍 $(x, y)$를 모두 찾을 때, 각 순서쌍에서 구한 $x+y$의 값의 합을 구하시오.`,
     args: [
-      [1, 1, -1, -2, -16],
-      [-1, 3, -6, -2, -14],
-      [1, 2, 2, -5, -11],
-      [2, 1, 1, -3, -23],
-      [2, 2, 5, -4, -6],
+      // 첫 등식의 이차 부분은 응용 객관식 · 심화상 서술형과 다르게, 둘째 등식의 곱 N=c+ab는 기본 단답 · 서술의
+      // N(2~10, 14)과 서로 다르게 둔다 — xy+ax+by=c는 평행이동하면 (x+b)(y+a)=N이라 N이 같으면 같은 꼴이다.
+      [1, 4, -5, -2, -25],
+      [-1, 3, -6, -3, -24],
+      [3, 2, -5, -3, -29],
+      [2, 4, -4, -4, -27],
+      [-2, 2, -6, -4, -14],
     ] as [p: number, m: number, u: number, v: number, c: number][],
     make(p: number, m: number, u: number, v: number, c: number) {
       need(p !== 0 && m >= 1 && v !== 0, "ab항이 없습니다.");
@@ -469,7 +479,8 @@ export const hardest22: readonly HighSpec[] = [
     args: [
       [1, 1, 3, 2, -1],
       [1, 3, 4, -1, 1],
-      [3, 2, 1, 1, 2],
+      // 이차 부분 3x²+2xy+y²은 응용 객관식의 x²+2xy+3y²과 문자를 바꾼 같은 꼴이라 3x²+2xy+2y²으로 둔다
+      [3, 2, 2, 1, 2],
       [2, 1, 2, -2, 1],
       [1, 5, 7, 3, -1],
     ] as [A: number, B: number, C: number, x0: number, t: number][],
@@ -512,14 +523,14 @@ export const hardest22: readonly HighSpec[] = [
                 [Dc * Dc, ""],
               ],
             )}-${four}k=${-kk}(${py})^2+${four}(${F}-k)$이다.`,
-            "판별식은 세웠으나 $y$에 대한 완전제곱식과 상수로 나누어 정리하지 못했다.",
-            `$x$에 대하여 완전제곱식으로 묶어 $${cf(A)}\\left(x+\\dfrac{${lin}}{${2 * A}}\\right)^2+\\dfrac{${kk}}{${four}}(${py})^2=${F}-k$로 고쳐도 된다. 또 문자를 바꾸어 $y$에 대하여 정리하면 $y$에 대한 이차방정식의 판별식은 $D'=${polyT(
+            "판별식은 세웠으나 한 문자에 대한 완전제곱식과 상수로 나누어 정리하지 못했다.",
+            `$x$에 대하여 완전제곱식으로 묶어 $${cf(A)}\\left(x+\\dfrac{${lin}}{${2 * A}}\\right)^2+${lowT(kk, four)}(${py})^2=${F}-k$로 고쳐도 된다. 또 문자를 바꾸어 $y$에 대하여 정리하고, $y$에 대한 이차방정식의 판별식을 $D'=${polyT(
               [
                 [B * B - four * C, "x^2"],
                 [e1, "x"],
                 [e0, ""],
               ],
-            )}-${4 * C}k=${-kk}(${px})^2+${4 * C}(${F}-k)$로 정리해도 된다.`,
+            )}-${4 * C}k=${-kk}(${px})^2+${4 * C}(${F}-k)$로 구해도 된다.`,
             `판별식에서 $-${four}k$를 $-k$로 써 $D=${-kk}(${py})^2+${four * F}-k$로 놓아 $M=${four * F}$, $M+xy=${four * F + x0 * t}$로 구했다.`,
           ],
           [
@@ -530,7 +541,7 @@ export const hardest22: readonly HighSpec[] = [
           ],
           [
             `$k=${F}$이면 $D=${-kk}(${py})^2$이고 $D\\geq 0$이어야 하므로 $y=${t}$이다. 이때 $D=0$이라 중근 $x=-\\dfrac{${lin}}{${2 * A}}=\\dfrac{${-mid}}{${2 * A}}=${x0}$을 가진다.`,
-            "$y$의 값은 구했으나 $x$의 값을 구하지 못했다.",
+            "한 문자의 값만 구했으나 다른 문자의 값을 구하지 못했다.",
             `앞의 다른 풀이로 고친 경우에는 두 항이 모두 $0$이므로 $y=${t}$, $x+\\dfrac{${lin}}{${2 * A}}=0$에서 $x=${x0}$이라 해도 된다. $y$에 대하여 정리한 경우에는 $k=${F}$일 때 $D'=${-kk}(${px})^2\\geq 0$에서 $x=${x0}$이고, 이때 $y$는 중근 $-\\dfrac{${B * x0 + Ey}}{${2 * C}}=${t}$이다.`,
             `중근을 $x=\\dfrac{${mid}}{${2 * A}}$로 부호를 잘못 써 $x=${-x0}$로 보아 $M+xy=${F - x0 * t}$로 구했다.`,
           ],

@@ -152,7 +152,7 @@ export const basics22: readonly HighSpec[] = [
       [8, 4],
       [12, 1],
       [6, 4],
-      [14, 0],
+      [14, 4],
       [32, 2],
     ] as [c: number, under: number][],
     make(c: number, under: number) {
@@ -182,7 +182,7 @@ export const basics22: readonly HighSpec[] = [
         ],
         [
           perimeters(c + 1, 1),
-          `둘레의 길이를 $x+y$로 써서 $xy=x+y+${c}$, 곧 $(x-1)(y-1)=${c + 1}$로 놓았다.`,
+          `식을 세울 때만 둘레의 길이를 $x+y$로 써서 $xy=x+y+${c}$, 곧 $(x-1)(y-1)=${c + 1}$로 놓고, 둘레의 길이의 합은 $2(x+y)$로 구했다.`,
         ],
       ];
       if (isSquare(N))
@@ -401,7 +401,7 @@ export const basics22: readonly HighSpec[] = [
             `따라서 $(${X}, ${Y})$는 ${pairList([...pos, ...neg])}이고, 순서쌍 $(x, y)$는 ${answer}로 모두 $${sols.length}$개이다.`,
             "순서쌍을 일부만 구했다.",
             `$x=(${X})+${b}$, $y=(${Y})+${a}$로 하나씩 구해도 된다.`,
-            `$${X}=u$에서 $x=u-${b}$로 계산해 순서쌍을 ${pairList(minusB)}로 구했다.`,
+            `$${X}=u$에서 $x=u-${b}$로 계산하고 자연수인 것만 남겨 순서쌍을 ${listOr(minusB.filter(([x, y]) => x >= 1 && y >= 1))}.`,
           ],
           `그러므로 구하는 순서쌍은 ${answer}이다.`,
         ],
@@ -433,13 +433,14 @@ export const basics22: readonly HighSpec[] = [
     prompt: `세 실수 $x$, $y$, $z$가 $@=0$을 만족시킬 때, $x+y+z$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
       [1, -2, 3, 1, 1],
-      [2, 1, -3, 2, 1],
-      [-3, 2, 1, 3, 1],
+      [2, 1, -4, 2, 1],
+      [-3, 2, 4, 3, 1],
       [1, -1, -2, 2, 2],
-      [-2, -1, 3, 2, 3],
+      [-2, 3, -4, 2, 3],
     ] as [a: number, b: number, c: number, k: number, m: number][],
     make(a: number, b: number, c: number, k: number, m: number) {
       need(a * b * c !== 0, "0인 값이 있습니다.");
+      need(a + b + c !== 0, "부호를 모두 반대로 써도 x+y+z가 같아집니다.");
       need(b + c !== 0, "x만 구한 오류가 정답과 같아집니다.");
       const K = a * a + k * b * b + m * c * c;
       const S = a + b + c;

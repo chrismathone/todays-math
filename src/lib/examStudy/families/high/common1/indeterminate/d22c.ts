@@ -5,7 +5,7 @@
  * 문자가 둘인 이차식의 인수분해와 짝마다의 정수 조건, 실수인 해가 있을 조건과 그 끝값에서의 해, 계수 사이의 관계를
  * 두 근의 곱의 꼴로 고치기와 중근 · 순서, 차례로 묶어야 하는 세 제곱의 합. 경우를 나누는 수는 여덟을 넘지 않는다.
  */
-import { eq, int, need, res } from "../../check";
+import { int, need, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { PYTHAGORAS } from "../systems/s19a";
 import { sgn, slips } from "../systems/kit";
@@ -23,6 +23,16 @@ import {
   xyz,
 } from "./kit";
 
+/** 소수의 뜻 */
+const PRIME = "m1-01-01-c1";
+/** 기약분수의 글(분모는 양수) */
+const fracT = (p: number, q: number) => {
+  const gcd = (u: number, v: number): number =>
+    v ? gcd(v, u % v) : Math.abs(u);
+  const g = gcd(p, q) * Math.sign(q);
+  const [a, b] = [p / g, q / g];
+  return b === 1 ? `${a}` : `${a < 0 ? "-" : ""}\\dfrac{${Math.abs(a)}}{${b}}`;
+};
 const sumOf = (list: readonly number[]) => list.reduce((s, v) => s + v, 0);
 /** 빗변이 아닌 한 변이 a인 직각삼각형: (c−b)(c+b)=T, 두 수의 홀짝이 같고 c−b<c+b. [c, b, c−b] */
 const legTriangles = (T: number) =>
@@ -85,7 +95,12 @@ export const deeper22: readonly HighSpec[] = [
           sumOf(legTriangles(a).map(([c]) => c)),
           `$c^2-b^2$을 $${a}$로 놓아 $(c-b)(c+b)=${a}$에서 빗변의 길이를 구했다.`,
         ],
-        [a % 2 ? S - (T + 1) / 2 : Number.NaN, "$c-b=1$인 경우를 빠뜨렸다."],
+        a % 2
+          ? [S - (T + 1) / 2, "$c-b=1$인 경우를 빠뜨렸다."]
+          : [
+              S - (T / 4 + 1),
+              "$c-b$, $c+b$가 모두 짝수인 짝 가운데 $c-b=2$인 경우를 빠뜨렸다.",
+            ],
         [
           S - sumOf(list.filter(([, , u]) => a % u !== 0).map(([c]) => c)),
           `$c-b$를 $${a}$의 약수 가운데서만 찾았다.`,
@@ -103,6 +118,8 @@ export const deeper22: readonly HighSpec[] = [
             : `길이가 $${a}$인 변을 빗변으로 하는 직각삼각형 $(${hypotenuseOf(a)[0][0]}, ${hypotenuseOf(a)[0][1]}, ${a})$도 넣어 빗변의 길이 $${a}$를 더했다.`,
         ],
       ];
+      // 빗변의 길이의 합은 주어진 변보다 커야 하므로, 그 이하의 값은 풀지 않고 버릴 수 있어 보기로 쓰지 않는다.
+      const fair = wrongs.filter(([w]) => w > a);
       return {
         branch: a % 2 ? "주어진 변의 길이가 홀수" : "주어진 변의 길이가 짝수",
         slots: [a],
@@ -118,7 +135,7 @@ export const deeper22: readonly HighSpec[] = [
           `각 짝에서 $c=\\dfrac{(c-b)+(c+b)}{2}$, $b=\\dfrac{(c+b)-(c-b)}{2}$이므로 $(b, c)$는 ${pairList(list.map(([c, b]) => [b, c]))}이다.`,
           `따라서 빗변의 길이의 합은 $${list.map(([c]) => c).join("+")}=${S}$이다.`,
         ],
-        wrong: slips(S, wrongs, under),
+        wrong: slips(S, fair, under),
       };
     },
     check([s]) {
@@ -136,19 +153,19 @@ export const deeper22: readonly HighSpec[] = [
     format: "객관식",
     difficulty: "심화하",
     title:
-      "이차항의 계수가 1이 아닌 이차방정식의 한 근이 정수가 되게 하는 자연수 k의 값의 합",
+      "이차항의 계수가 1이 아닌 이차방정식의 적어도 한 근이 정수가 되게 하는 자연수 k의 값의 합",
     ability: "reasoning",
-    plan: "정수인 한 근 α를 넣어 k(α−1)=pα²+c로 고치고, α≠1임을 보인 뒤 k=p(α+1)+(p+c)/(α−1)에서 α−1이 p+c의 약수(음수 포함)인 경우마다 k를 구해, 자연수가 아닌 k를 버리고 두 근이 모두 정수여서 두 번 나온 k는 한 번만 더한다.",
+    plan: "정수인 근 하나를 α로 놓고 넣어 k(α−1)=pα²+c로 고치고, α≠1임을 보인 뒤 k=p(α+1)+(p+c)/(α−1)에서 α−1이 p+c의 약수(음수 포함)인 경우마다 k를 구해, 자연수가 아닌 k를 버리고 두 근이 모두 정수여서 두 번 나온 k는 한 번만 더한다.",
     why: "이차항의 계수가 1이 아니라 한 근이 정수여도 다른 근이 정수라는 보장이 없어, 근을 넣어 k를 그 근의 식으로 나타내야 한다는 판단과, 나누는 식 α−1이 0이 아닌 까닭 · 음수의 약수 · 자연수 조건 · 같은 k를 두 번 세지 않는 것을 따지는 판단이 겹친다.",
     concepts: [2],
     pre: [DIVISORS],
-    prompt: `$x$에 대한 이차방정식 $@x^2-kx+@=0$의 한 근이 정수가 되도록 하는 모든 자연수 $k$의 값의 합은?`,
+    prompt: `$x$에 대한 이차방정식 $@x^2-kx+@=0$의 적어도 한 근이 정수가 되도록 하는 모든 자연수 $k$의 값의 합은?`,
     args: [
-      [2, -16, 2],
+      [2, -16, 0],
       [2, -12, 3],
       [3, -18, 2],
-      [2, -11, 3],
-      [3, -13, 3],
+      [2, -11, 4],
+      [3, -13, 4],
     ] as [p: number, c: number, under: number][],
     make(p: number, c: number, under: number) {
       const M = p + c;
@@ -181,6 +198,9 @@ export const deeper22: readonly HighSpec[] = [
           .map((d) => p * (d + 2) + c / d)
           .filter((k) => k >= 1),
       );
+      const flip = distinct(
+        ds.map((d) => p * (d + 2) - M / d).filter((k) => k >= 1),
+      );
       const wrongs: [number, string][] = [
         [
           sumOf(distinct(natural.filter((r) => r.d > 0).map((r) => r.k))),
@@ -191,19 +211,29 @@ export const deeper22: readonly HighSpec[] = [
           "$k$가 자연수인지 확인하지 않고 모든 경우의 $k$를 더했다.",
         ],
         [
-          sumOf(both),
-          "«한 근이 정수»를 «두 근이 모두 정수»로 읽어 다른 근도 정수인 $k$만 더했다.",
-        ],
-        [
           sumOf(noP),
           `$${p}\\alpha^2${sgn(c)}$을 $\\alpha-1$로 나눈 나머지를 $${c}$로 보아 $\\alpha-1$을 $${c}$의 약수에서 찾았다.`,
         ],
+        [
+          sumOf(flip),
+          `$${p}\\alpha^2${sgn(c)}$을 $\\alpha-1$로 나눈 나머지 $${M}$의 부호를 반대로 써서 $k=${p}(\\alpha+1)+\\dfrac{${-M}}{\\alpha-1}$로 놓았다.`,
+        ],
       ];
+      // 두 근이 모두 정수인 k가 없으면 그렇게 읽은 값이 0이라 풀지 않고 버릴 수 있어 보기로 쓰지 않는다.
+      if (both.length)
+        wrongs.push([
+          sumOf(both),
+          "«적어도 한 근이 정수»를 «두 근이 모두 정수»로 읽어 다른 근도 정수인 $k$만 더했다.",
+        ]);
       if (twice.length)
         wrongs.push([
           sumOf(natural.map((r) => r.k)),
           "두 근이 모두 정수여서 두 번 나온 $k$를 두 번 더했다.",
         ]);
+      need(
+        wrongs.every(([w]) => w >= 1),
+        "풀지 않고 버릴 수 있는 0 이하의 보기가 있습니다.",
+      );
       const kText = (r: (typeof rows)[number]) =>
         `$\\alpha-1=${r.d}$이면 $\\alpha=${r.a}$, $k=${r.k}$`;
       return {
@@ -217,7 +247,7 @@ export const deeper22: readonly HighSpec[] = [
         ],
         answer: `$${S}$`,
         steps: [
-          `정수인 한 근을 $\\alpha$라 하면 $${p}\\alpha^2-k\\alpha+k${sgn(c)}=0$, 곧 $k(\\alpha-1)=${p}\\alpha^2${sgn(c)}$이다. 이차항의 계수가 $1$이 아니어서 다른 근이 정수라는 보장은 없으므로 이 식으로 $k$를 찾는다.`,
+          `적어도 한 근이 정수이므로 정수인 근 하나를 $\\alpha$라 하면 $${p}\\alpha^2-k\\alpha+k${sgn(c)}=0$, 곧 $k(\\alpha-1)=${p}\\alpha^2${sgn(c)}$이다. 이차항의 계수가 $1$이 아니어서 다른 근이 정수라는 보장은 없으므로 이 식으로 $k$를 찾는다.`,
           `$\\alpha=1$이면 좌변은 $0$, 우변은 $${p}${sgn(c)}=${M}$이라 성립하지 않으므로 $\\alpha\\neq 1$이고, $k=\\dfrac{${p}\\alpha^2${sgn(c)}}{\\alpha-1}=${p}(\\alpha+1)-\\dfrac{${-M}}{\\alpha-1}$이다.`,
           `$k$가 정수이므로 $\\alpha-1$은 $${M}$의 약수이고, 음수까지 $${ds.join(", ")}$이다. ${rows.map(kText).join(", ")}이다.`,
           `이 가운데 자연수가 아닌 $${bad.map((r) => r.k).join(", ")}$${bad.length > 1 ? "는" : "은"} 버린다.${twice.length ? ` $k=${twice.join(", ")}$${twice.length > 1 ? "는" : "은"} 두 근이 모두 정수라 두 번 나오므로 한 번만 더한다.` : ""}`,
@@ -343,100 +373,135 @@ export const deeper22: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "constant-for-exactly-one-real-pair",
+    key: "integers-making-a-factored-quadratic-prime",
     format: "단답형",
     difficulty: "심화하",
-    title:
-      "xy항이 있는 등식을 만족시키는 실수의 순서쌍이 오직 하나가 되게 하는 상수",
+    title: "이차항의 계수가 1이 아닌 이차식의 값이 소수가 되게 하는 정수",
     ability: "reasoning",
-    plan: "x가 든 항을 y를 품은 완전제곱식으로 묶고 남는 y의 식을 다시 묶어 (x−ay−u)²+m(y−v)²=M−k로 고친 뒤, 우변이 음수 · 양수 · 0인 경우로 나누어 해가 없음 · 둘 이상 · 오직 하나임을 보이고 k=M에서 해를 구한다.",
-    why: "xy항 때문에 문자마다 따로 묶을 수 없어 차례로 묶어야 하는 판단과, 우변의 부호로 경우를 나누어 양수이면 해가 둘 이상(y=v로 두고 x가 두 값)임을 보여 «오직 하나»를 k의 한 값으로 좁히는 판단이 겹친다.",
-    concepts: [4],
-    pre: [COMPLETE_SQ],
-    prompt: `등식 $@=0$을 만족시키는 실수 $x$, $y$의 순서쌍 $(x, y)$가 오직 하나 존재하도록 하는 실수 $k$의 값과 그때의 $x$, $y$에 대하여 $k+x+y$의 값을 구하시오.`,
+    plan: "이차식을 (pn−a)(qn−b)로 인수분해하고, n이 정수라 두 인수가 정수이므로 곱이 소수이면 한 인수가 1 또는 −1임을 써서 네 경우로 나눈 뒤, n이 정수가 아니거나 곱이 소수가 아닌(0 · 음수 · −1) 경우를 버리고 남는 n을 더한다.",
+    why: "소수를 두 정수의 곱으로 나타내면 한 인수가 ±1이라는 판단(음수인 인수 −1까지)과, 네 경우마다 n이 정수인지 · 곱이 정말 소수인지를 다시 따져 버리는 판단이 겹친다. 두 인수가 모두 음수인 경우에서도 n이 나오고, 인수가 1인 경우만 보거나 소수인지 확인하지 않으면 답이 바뀐다.",
+    concepts: [1],
+    pre: [CROSS, PRIME],
+    prompt: `$n$에 대한 이차식 $@$의 값이 소수가 되도록 하는 모든 정수 $n$의 값의 합을 구하시오.`,
     args: [
-      [1, 1, 1, -2],
-      [-1, 2, -2, 1],
-      [2, 1, -1, 2],
-      [-2, 3, 3, -1],
-      [1, 3, 2, 1],
-    ] as [a: number, m: number, u: number, v: number][],
-    make(a: number, m: number, u: number, v: number) {
-      need(a * u * v !== 0 && m >= 1, "0인 값이 있습니다.");
-      const M = u * u + m * v * v;
-      const [x, y] = [a * v + u, v];
-      const V = M + x + y;
-      const L = polyT([
-        [a, "y"],
-        [u, ""],
-      ]);
-      const px = polyT([
-        [1, "x"],
-        [-a, "y"],
-        [-u, ""],
-      ]);
-      const py = shift("y", -v);
-      const mpy = m === 1 ? `(${py})^2` : `${m}(${py})^2`;
-      const yPart = polyT([
-        [a * a + m, "y^2"],
-        [2 * a * u - 2 * m * v, "y"],
+      [1, 4, 3, -2],
+      [2, -3, 3, -8],
+      [1, 3, 4, 11],
+      [2, 5, 3, -2],
+      [1, -3, 2, -3],
+    ] as [p: number, a: number, q: number, b: number][],
+    make(p: number, a: number, q: number, b: number) {
+      need(p >= 1 && q >= 2 && a * b !== 0, "이차항의 계수가 1입니다.");
+      const F = [
+        polyT([
+          [p, "n"],
+          [-a, ""],
+        ]),
+        polyT([
+          [q, "n"],
+          [-b, ""],
+        ]),
+      ];
+      const f = (n: number) => (p * n - a) * (q * n - b);
+      const prime = (v: number) => {
+        if (v < 2) return false;
+        for (let d = 2; d * d <= v; d++) if (v % d === 0) return false;
+        return true;
+      };
+      /** 네 경우: 첫째(둘째) 인수가 e(=±1)인 n과, 그때 버리는 까닭 */
+      const cases = [
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+      ].map(([which, e]) => {
+        const [r, s] = which ? [q, b] : [p, a];
+        const n = (s + e) / r;
+        const other = Number.isInteger(n)
+          ? which
+            ? p * n - a
+            : q * n - b
+          : Number.NaN;
+        const v = Number.isInteger(n) ? f(n) : Number.NaN;
+        const why = !Number.isInteger(n)
+          ? "정수가 아니므로"
+          : v === 0
+            ? "$0$은 소수가 아니므로"
+            : v === 1
+              ? "$1$은 소수가 아니므로"
+              : v < 0
+                ? "음수는 소수가 아니므로"
+                : prime(v)
+                  ? ""
+                  : "합성수이므로";
+        return { which, e, n, other, v, why };
+      });
+      const keep = [...new Set(cases.filter((c) => !c.why).map((c) => c.n))];
+      const S = keep.reduce((t, n) => t + n, 0);
+      need(keep.length >= 2, "남는 n이 둘보다 적습니다.");
+      need(
+        cases.some((c) => !c.why && c.e === -1 && c.other < 0),
+        "두 인수가 모두 음수인 경우에서 나오는 n이 없습니다.",
+      );
+      need(
+        cases.some((c) => c.why),
+        "버리는 경우가 없습니다.",
+      );
+      const sumOfSet = (l: readonly number[]) =>
+        [...new Set(l)].reduce((t, n) => t + n, 0);
+      need(
+        sumOfSet(cases.filter((c) => !c.why && c.e === 1).map((c) => c.n)) !==
+          S,
+        "인수가 1인 경우만 보아도 답이 같습니다.",
+      );
+      need(
+        sumOfSet(cases.filter((c) => Number.isInteger(c.n)).map((c) => c.n)) !==
+          S,
+        "소수인지 확인하지 않아도 답이 같습니다.",
+      );
+      // 넓은 범위의 정수를 모두 넣어도 같은 n만 나와야 한다.
+      let brute = 0;
+      for (let n = -2000; n <= 2000; n++) if (prime(f(n))) brute += n;
+      need(brute === S, "넓게 넣은 답과 다릅니다.");
+      const row = (c: (typeof cases)[number]) => {
+        if (!Number.isInteger(c.n))
+          return `$${F[c.which]}=${c.e}$이면 $n=${fracT(c.which ? b + c.e : a + c.e, c.which ? q : p)}$은 정수가 아니므로 버린다`;
+        const head = `$${F[c.which]}=${c.e}$이면 $n=${c.n}$이고 $${F[1 - c.which]}=${c.other}$이므로 식의 값은 $${c.v}$이다`;
+        return `${head}. ${c.why ? `${c.why} 버린다` : "이 값은 소수이므로 남긴다"}`;
+      };
+      const poly = polyT([
+        [p * q, "n^2"],
+        [-(p * b + q * a), "n"],
+        [a * b, ""],
       ]);
       return {
-        branch: a > 0 ? "xy의 계수가 음수" : "xy의 계수가 양수",
-        slots: [
-          polyT([
-            [1, "x^2"],
-            [-2 * a, "xy"],
-            [a * a + m, "y^2"],
-            [-2 * u, "x"],
-            [2 * a * u - 2 * m * v, "y"],
-            [1, "k"],
-          ]),
-        ],
-        answer: `$${V}$`,
+        branch:
+          p === 1
+            ? "한 인수의 n의 계수가 1"
+            : "두 인수의 n의 계수가 모두 1이 아님",
+        slots: [poly],
+        answer: `$${S}$`,
         steps: [
-          `좌변을 $x$에 대하여 정리하면 $x^2-2(${L})x+${yPart}+k$이고, $x^2-2(${L})x=(${px})^2-(${L})^2$이다.`,
-          `남는 $y$의 식은 $${yPart}-(${polyT([
-            [a * a, "y^2"],
-            [2 * a * u, "y"],
-            [u * u, ""],
-          ])})=${polyT([
-            [m, "y^2"],
-            [-2 * m * v, "y"],
-            [-u * u, ""],
-          ])}=${mpy}-${M}$이므로, 등식은 $(${px})^2+${mpy}=${M}-k$이다.`,
-          `$${M}-k<0$이면 좌변은 $0$ 이상이므로 실수인 해가 없다. $${M}-k>0$이면 $y=${v}$로 두었을 때 $(${shift("x", -x)})^2=${M}-k$를 만족시키는 실수 $x$가 두 개 있으므로 순서쌍이 둘 이상이다.`,
-          `$${M}-k=0$이면 $(${px})^2+${mpy}=0$이고 두 수가 모두 $0$ 이상이므로 $${px}=0$, $${py}=0$이 되어 순서쌍은 오직 하나이다. 따라서 $k=${M}$이고, 이때 $y=${y}$, $x=${x}$이다.`,
-          `따라서 $k+x+y=${M}${sgn(x)}${sgn(y)}=${V}$이다.`,
+          `$${poly}=(${F[0]})(${F[1]})$이다.`,
+          `$n$이 정수이므로 $${F[0]}$, $${F[1]}$도 정수이다. 소수는 $1$과 자기 자신만을 약수로 가지는 $2$ 이상의 자연수이므로, 두 정수의 곱이 소수이면 두 인수 가운데 하나는 $1$ 또는 $-1$이다(곱이 양수이므로 $-1$이면 다른 인수도 음수이다).`,
+          `${cases.slice(0, 2).map(row).join(". ")}.`,
+          `${cases.slice(2).map(row).join(". ")}.`,
+          `따라서 남는 $n$은 $${keep.join(", ")}$이고, 구하는 합은 $${keep.join("+").replace(/\+-/g, "-")}=${S}$이다.`,
         ],
       };
     },
     check([s]) {
-      // k를 z로 읽어 k가 없는 식을 다시 읽고, 기울기가 0인 점을 연립방정식으로 구한다. 그 점의 값이 −k이다.
-      const f = numeric(`${s.replace(/k/g, "z")}=0`);
-      const g = (x: number, y: number) => f(x, y, 0);
-      const quad = (e: [number, number]) =>
-        (g(...e) + g(-e[0], -e[1])) / 2 - g(0, 0);
-      const lin = (e: [number, number]) => (g(...e) - g(-e[0], -e[1])) / 2;
-      const [A, C] = [quad([1, 0]), quad([0, 1])];
-      const B = g(1, 1) - g(1, 0) - g(0, 1) + g(0, 0);
-      const [D, E] = [lin([1, 0]), lin([0, 1])];
-      need(Math.abs(B) > 1e-9, "xy항이 없습니다.");
-      need(
-        A > 0 && 4 * A * C - B * B > 0,
-        "이차 부분이 양의 정부호가 아닙니다.",
-      );
-      // 2Ax+By=−D, Bx+2Cy=−E
-      const det = 4 * A * C - B * B;
-      const x = (-D * 2 * C + E * B) / det;
-      const y = (-E * 2 * A + D * B) / det;
-      need(
-        Math.abs(f(0, 0, 1) - f(0, 0, 0) - 1) < 1e-9,
-        "k의 계수가 1이 아닙니다.",
-      );
-      const M = -g(x, y);
-      need([x, y, M].every(Number.isInteger), "값이 정수가 아닙니다.");
-      return res(M + x + y, [eq("k", M)], [eq("x", x), eq("y", y)]);
+      // 인쇄된 이차식을 다시 읽어 정수 n을 넓게 넣고, 값이 소수인 n을 더한다.
+      const f = numeric(`${s.replace(/n/g, "x")}=0`);
+      const prime = (v: number) => {
+        if (!Number.isInteger(v) || v < 2) return false;
+        for (let d = 2; d * d <= v; d++) if (v % d === 0) return false;
+        return true;
+      };
+      let S = 0;
+      for (let n = -3000; n <= 3000; n++)
+        if (prime(Math.round(f(n, 0)))) S += n;
+      return res(S);
     },
   }),
   spec({
@@ -601,7 +666,7 @@ export const deeper22: readonly HighSpec[] = [
               ],
             )}=(${pz})^2$이고, 상수항 $${c * c}$까지 모두 묶여 좌변은 $(${px})^2+(${py})^2+(${pz})^2$이다.`,
             "$x$가 든 항은 완전제곱식으로 묶었으나 남은 $y$, $z$의 식을 묶지 못했다.",
-            `세 완전제곱식을 먼저 놓고 전개하여 주어진 좌변과 같음을 보여도 된다. 또 $x$에 대한 이차방정식으로 보면 $x$가 실수이므로 $\\dfrac{D}{4}=(${ax})^2-(${polyT(
+            `세 완전제곱식을 먼저 놓고 전개하여 주어진 좌변과 같음을 보여도 된다. 또 $x$에 대한 이차방정식으로 보면 $x$가 실수이므로 $\\dfrac{D}{4}=${/^[a-z]$/.test(ax) ? `${ax}^2` : `(${ax})^2`}-(${polyT(
               [
                 [a * a + 1, "y^2"],
                 [-2 * b, "yz"],
