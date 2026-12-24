@@ -536,6 +536,49 @@ export function kPos(f: Sum, ps: readonly Q[], want: (r: RootPos) => boolean, qu
     k,
   );
 }
+/** 여러 이차방정식의 근의 위치 조건을 함께 만족시키는 k 의 범위(kPos 의 사건을 모두 모은다) */
+export function kPosMany(
+  list: readonly { f: Sum; ps: readonly Q[]; want: (r: RootPos) => boolean }[],
+  k = "k",
+): Piece[] {
+  const parts = list.map(({ f, ps }) => ({ c: tri(f), ps }));
+  const events = parts.flatMap(({ c: [A, B, C], ps }) => [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...ps.map((p) => plusSum(times(plusSum(times(A, rat(p)), B), rat(p)), C)),
+    ...ps.map((p) => plusSum(B, times(scale(A, 2), rat(p)))),
+  ]);
+  return region(
+    (v) =>
+      parts.every(({ c: [A, B, C], ps }, i) => {
+        const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+        return !c[0].eq(zero) && list[i].want(rootPos(c, ps));
+      }),
+    events,
+    k,
+  );
+}
+/**
+ * 견줄 수가 k 자신(과 k 의 일차식)일 때의 kPos. at 은 k 에 넣은 값에서 견줄 수의 목록을 돌려준다.
+ * 위치가 바뀔 수 있는 자리는 이차항의 계수 · 꼭짓점의 값의 분자 · 견줄 수에서의 값 · 축이 견줄 수인 곳이다.
+ */
+export function kPosAt(f: Sum, points: readonly Sum[], want: (r: RootPos) => boolean, quad: boolean, k = "k"): Piece[] {
+  const [A, B, C] = tri(f);
+  const events = [
+    A,
+    minus(times(scale(A, 4), C), times(B, B)),
+    ...points.map((p) => put(f, "x", p)),
+    ...points.map((p) => plusSum(B, times(scale(A, 2), p))),
+  ];
+  return region(
+    (v) => {
+      const c: Coefs = [atK(A, v, k), atK(B, v, k), atK(C, v, k)];
+      return !(quad && c[0].eq(zero)) && want(rootPos(c, points.map((p) => atK(p, v, k))));
+    },
+    events,
+    k,
+  );
+}
 /** 검산 쪽: 각 수에서의 값 · 판별식의 분자 · 축이 그 수인 곳의 k(해설에 적힌 범위의 끝) */
 export function posEdges(f: Sum, ps: readonly Q[], k = "k"): Q[] {
   const [A, B, C] = tri(f);

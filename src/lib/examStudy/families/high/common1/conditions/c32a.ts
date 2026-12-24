@@ -6,14 +6,17 @@
  */
 import { E, eq, minus, n, need, put, rat, res, scale, times, val, type Q, type Sum } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { endsOf, integersIn, kPos, readEq, regionText, tri, twoPos, zerosOf, type RootPos } from "./check";
+import { endsOf, integersIn, kPos, lohi, readEq, regionText, tri, twoPos, zerosOf, type RootPos } from "./check";
 import { P, coP, texts, type Co } from "./kit";
 import { and, andAll, eqT, intsIn, sameSet, setT, solveK } from "./c31kit";
 import { allBind, intList, setChoices } from "./c31a";
 import { DISC, DOUBLE, GRAPH_X, ROOT_X, SOLVE_QUAD, axisCond, discCond, fDef, prodAt, valAt, valCond } from "./c32kit";
 
 /** 서로 다른 두 실근 사이에 ps[i] 가 있는가 */
-export const between = (i: number) => (r: RootPos) => r.kind === "roots" && !r.double && r.at.length === 2 && r.at[0][i] < 0 && r.at[1][i] > 0;
+export const between = (i: number) => (r: RootPos) => {
+  const t = lohi(r);
+  return !!t && r.kind === "roots" && !r.double && t[0][i] < 0 && t[1][i] > 0;
+};
 /** 두 근(중근이면 같은 근 둘)이 모두 ps[i] 보다 s 쪽(1 크다, -1 작다)인가. strict 이면 중근을 뺀다. */
 export const bothSide = (i: number, s: number, strict = false) => (r: RootPos) => {
   const t = twoPos(r);
