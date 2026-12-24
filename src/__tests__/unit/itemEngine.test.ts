@@ -931,6 +931,28 @@ describe("이음 — This year's", () => {
   });
 });
 
+describe("배열 해설의 마디 — has to · than I expected", () => {
+  it.each([
+    [
+      "When I walk by, nobody has to ask me to come over.",
+      "내가 지나갈 때 아무도 나에게 오라고 말할 필요가 없다.",
+      "nobody / has to ask / me / to come over",
+    ],
+    [
+      "It was heavier than I expected, and I felt thin lines on its side.",
+      "그것은 내가 예상한 것보다 무거웠고, 옆면에서 가는 선들이 느껴졌다.",
+      "It / was / heavier / than I expected",
+    ],
+  ])("%s", (text, ko, chunks) => {
+    const item = makeItem(
+      "word_order",
+      preparePassage({ id: "m", text, translation: [{ en: text, ko }] }),
+      { seed: 1, grade: "중2" },
+    );
+    expect(item?.question.explanation).toContain(chunks);
+  });
+});
+
 describe("이음 — 말 속의 this", () => {
   const says = (...texts: string[]) =>
     linksOf(preparePassage({ id: "q", text: texts.join(" ") })).map(
@@ -945,6 +967,12 @@ describe("이음 — 말 속의 this", () => {
     expect(
       says(before, '"Come in. Help me with this bear first. Then sit down."'),
     ).not.toContain("this bear");
+    // 어느 단계든 가리킬 수 있는 말은 자리를 정해 주지 못한다
+    expect(says(before, "This part feels short.")).not.toContain("This part");
+    expect(says(before, "This step takes a day.")).not.toContain("This step");
+    expect(
+      says("A rocket has a heavy stage.", "It throws away this stage."),
+    ).toContain("this stage");
     // 말이 아니면 앞 문장을 묶어 받는다
     expect(says(before, "George liked this plan.")).toContain("this plan");
   });

@@ -1382,6 +1382,14 @@ function chunksOf(span: Word1[]): string[] {
           ["obj", "it", "self"].includes(token.tag)) ||
         // that one exception
         (prev.low === "that" && token.low === "one") ||
+        // has to ask
+        (token.tag === "to" &&
+          prev.tag === "have" &&
+          span[i + 1]?.tag === "verb") ||
+        // than I expected
+        (span[i - 2]?.low === "than" &&
+          prev.tag === "subj" &&
+          ACTION.includes(token.tag)) ||
         // to the old store · because of
         (prev.low === "to" &&
           [

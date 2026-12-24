@@ -356,6 +356,15 @@ export function tag(sentence: string): Token[] {
       (asVerb("s") || asVerb("past"))
     )
       return;
+    // made one attempt after another — one 뒤의 원형은 명사다. It lets one rest 는 아니다
+    if (
+      word(i - 1) === "one" &&
+      verbs.some(({ forms }) => forms.has("base")) &&
+      (word(i + 1) === "after" ||
+        !/^(?:make|let|help|have)$/.test(tokens[i - 2]?.base ?? "")) &&
+      asNoun()
+    )
+      return;
     if (prev === "det" || prev === "poss" || prev === "num" || prev === "adj") {
       if (adjective && nextIsNominal()) return void asAdjective();
       if (verbs.some(({ forms }) => forms.has("ing")) && nextIsNominal())

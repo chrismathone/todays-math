@@ -37,6 +37,8 @@ const KNOWN = new Set(
     " ",
   ),
 );
+/** «This part feels short» — 앞에 같은 낱말이 없으면 어느 문장이든 가리킬 수 있어 자리를 정해 주지 못한다 */
+const VAGUE = /^(?:part|step|stage|moment|thing|case)$/;
 /** 뜻 없는 it — «It is easy to …» · «It was you who …» · «It takes …» */
 const DUMMY =
   /^It (?:(?:is|was|would be|may be|can be|might be) .*\b(?:to|that|who|whether)\b|takes?|took|seems?|seemed|turns? out|turned out)\b/;
@@ -146,7 +148,12 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           });
           // «both ideas» 는 바로 앞 문장이 아니라 글에서 말한 둘을 묶는다
           // "Help me with this bear" — 말 속의 this 는 눈앞의 것을 가리킨다
-        } else if (noun.at < 8 && lead !== "both" && !sentence.spoken)
+        } else if (
+          noun.at < 8 &&
+          lead !== "both" &&
+          !sentence.spoken &&
+          !(/^th/.test(lead) && VAGUE.test(noun.base))
+        )
           links.push({
             kind: "sums",
             to,

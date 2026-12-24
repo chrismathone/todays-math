@@ -62,6 +62,9 @@ describe("품사", () => {
     tag(sentence).find(({ low }) => low === word)?.tag;
   it.each([
     ["Safety rules are an exception.", "rules", "noun"],
+    ["She made one attempt after another.", "attempt", "noun"],
+    ["One walk is enough for today.", "walk", "noun"],
+    ["Music lets one rest for a while.", "rest", "verb"],
     ["The interview questions scared you.", "questions", "noun"],
     ["Repair bills would eat up the profits.", "bills", "noun"],
     ["The rule applies to everyone.", "applies", "verb"],
