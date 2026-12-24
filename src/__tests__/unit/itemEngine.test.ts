@@ -943,6 +943,16 @@ describe("배열 해설의 마디 — has to · than I expected", () => {
       "그것은 내가 예상한 것보다 무거웠고, 옆면에서 가는 선들이 느껴졌다.",
       "It / was / heavier / than I expected",
     ],
+    [
+      "You handed it over with a smile, and I promised to lend it to no one.",
+      "아저씨는 웃으며 건네주셨고, 저는 그것을 아무에게도 빌려주지 않겠다고 약속했다.",
+      "I / promised / to lend / it / to no one이다",
+    ],
+    [
+      "The gray one lets me choose, so it looks new each time.",
+      "회색 사진은 내가 고르게 해 주어서, 볼 때마다 새로워 보인다.",
+      "The gray one / lets / me / choose",
+    ],
   ])("%s", (text, ko, chunks) => {
     const item = makeItem(
       "word_order",
@@ -950,6 +960,18 @@ describe("배열 해설의 마디 — has to · than I expected", () => {
       { seed: 1, grade: "중2" },
     );
     expect(item?.question.explanation).toContain(chunks);
+  });
+});
+
+describe("이음 — the new ones", () => {
+  it("ones 는 앞의 ones 를 받는 말이 아니다 — 더 앞의 New bubbles 를 가리켜 두 자리에 다 들어간다", () => {
+    const links = linksOf(
+      preparePassage({
+        id: "q",
+        text: "New bubbles form there. So the early bubbles and the later ones are filled with two different things. The water above is still cooler, so many of the new ones turn back into water.",
+      }),
+    );
+    expect(links.filter(({ says }) => /\bones?\b/.test(says))).toEqual([]);
   });
 });
 

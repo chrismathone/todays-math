@@ -37,6 +37,8 @@ const KNOWN = new Set(
     " ",
   ),
 );
+/** the new ones — 앞의 ones 가 아니라 그 앞의 이름(new bubbles)을 받는 말이라, 같은 낱말로 잇지 않는다 */
+const STAND_IN = /^ones?$/;
 /** «This part feels short» — 앞에 같은 낱말이 없으면 어느 문장이든 가리킬 수 있어 자리를 정해 주지 못한다 */
 const VAGUE = /^(?:part|step|stage|moment|thing|case)$/;
 /** 뜻 없는 it — «It is easy to …» · «It was you who …» · «It takes …» */
@@ -122,7 +124,7 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
     const { tokens, text } = sentence;
     for (const noun of nouns[to]) {
       const lead = noun.lead ?? "";
-      if (KNOWN.has(noun.base)) continue;
+      if (KNOWN.has(noun.base) || STAND_IN.test(noun.word)) continue;
       if (POINTING.test(lead)) {
         // 관계대명사 · 접속사 that 이 아니라 «that comfort» 인가: 품사표가 det 로 본 것만 온다
         const own = tokens.slice(0, noun.at).some((token) => kin(noun, token));

@@ -1344,6 +1344,8 @@ const clings = (token: Word1, prev: Word1, next?: Word1) =>
     ? !["det", "poss", "noun"].includes(next?.tag ?? "")
     : token.low === "on" && prev.base === "keep");
 /** 구절을 뜻의 마디로 끊는다 — the annual labor / that / keeps / the tradition / alive */
+const COLOR =
+  /^(?:gray|grey|red|blue|green|white|black|orange|brown|yellow|pink|purple|gold|silver)$/;
 function chunksOf(span: Word1[]): string[] {
   const out: Word1[][] = [];
   const PHRASE = ["det", "poss", "num", "adj", "noun"];
@@ -1380,8 +1382,13 @@ function chunksOf(span: Word1[]): string[] {
         (i === 1 &&
           prev.form === "ing" &&
           ["obj", "it", "self"].includes(token.tag)) ||
-        // that one exception
-        (prev.low === "that" && token.low === "one") ||
+        // that one exception · to no one
+        (token.low === "one" &&
+          /^(?:that|this|each|every|no|any|which)$/.test(prev.low)) ||
+        // the gray one · the later ones — 빛깔 이름은 품사표가 명사로 읽는다
+        (/^ones?$/.test(token.low) &&
+          ["det", "poss"].includes(last[0].tag) &&
+          (["adj", "adv"].includes(prev.tag) || COLOR.test(prev.low))) ||
         // has to ask
         (token.tag === "to" &&
           prev.tag === "have" &&
