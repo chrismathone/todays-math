@@ -174,6 +174,38 @@ describe("HC10113 확장 판", () => {
       expect((((s - p - 2 * q) % 3) + 3) % 3).not.toBe(0);
     }
   });
+  it("재검토(12-24)의 흠이 다시 나지 않는다", () => {
+    const bad: string[] = [];
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const text = textOf(f, d, v);
+        // 149: 오른쪽이 음수인데 까닭을 «홀수»로 댔다.
+        if (/\\le -\d+\$인데 \$2n[+-]\d+\$는 홀수/.test(text))
+          bad.push(`${f.id} ${v + 1}: 음수 쪽의 까닭이 홀수`);
+        // 96 · 100: 일차항이 없는 이차식의 «x^2+3=x^2+3».
+        if (/\$x\^2\+(\d+)=x\^2\+\1\$/.test(text))
+          bad.push(`${f.id} ${v + 1}: 깨진 완전제곱 꼴`);
+        if (/어느 것도 나머지 둘의 합보다 작아야/.test(text))
+          bad.push(`${f.id} ${v + 1}: 어긋난 문장`);
+        // 41~45 · 123~125: 부분 점수가 만점의 내용과 같았다.
+        if (
+          /"제곱의 차를 인수분해하였다\."|"몫을 다시 인수분해하였다\."/.test(
+            text,
+          )
+        )
+          bad.push(`${f.id} ${v + 1}: 빠진 것을 적지 않은 부분 점수`);
+      }
+    expect(bad).toEqual([]);
+    // 119~122: 세 수를 좁히는 까닭이 있고, 범위가 거르는 짝이 문항마다 있다.
+    const three = wide.find(({ f }) =>
+      f.id.endsWith("product-of-three-from-sum-and-pair-sums"),
+    )!;
+    expect(three.items.length).toBe(4);
+    for (const d of three.items) {
+      expect(d.solution).toMatch(/이하의 자연수이다/);
+      expect(d.solution).toMatch(/보다 커서 맞지 않는다/);
+    }
+  });
   it("뒤 차시의 도구(근의 공식 · 판별식 · 허수)를 해설과 채점 기준에 쓰지 않는다", () => {
     const bad: string[] = [];
     for (const { f, items } of wide)

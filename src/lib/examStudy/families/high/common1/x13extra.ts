@@ -1544,6 +1544,39 @@ function sumProductTriples(s: number, V: number) {
           out.push([a, b, c]);
   return out;
 }
+/** 소인수분해의 글 `2^4\times 3^2\times 13` */
+function factorTex(V: number) {
+  const out: string[] = [];
+  let m = V;
+  for (let p = 2; p <= m; p++) {
+    let e = 0;
+    while (m % p === 0) {
+      m /= p;
+      e++;
+    }
+    if (e) out.push(e === 1 ? `${p}` : `${p}^${e}`);
+  }
+  return out.join("\\times ");
+}
+/**
+ * 재검토 119~122: 세 수를 좁히는 까닭. A, B, C는 모두 s-1 이하이고, V의 가장 큰 소인수 p의 배수가 하나 있다. 그 배수
+ * X마다 나머지 둘을 «곱 V/X, 합 2s-X»인 두 자연수로 찾고, s-1을 넘으면 버린다.
+ */
+function narrowTriples(s: number, V: number) {
+  let p = 1;
+  for (let d = 2; d <= V; d++)
+    if (V % d === 0 && span(2, d - 1).every((e) => d % e)) p = d;
+  const cands = span(1, s - 1).filter((X) => X % p === 0 && V % X === 0);
+  const cases = cands.map((X) => {
+    const [P0, Q0] = [V / X, 2 * s - X];
+    const pairs = span(1, Q0)
+      .filter((m) => m * 2 >= Q0 && m * (Q0 - m) === P0)
+      .map((m) => [m, Q0 - m]);
+    const fit = pairs.filter(([m]) => m <= s - 1);
+    return { X, P0, Q0, pairs, fit };
+  });
+  return { p, cands, cases };
+}
 const pairSumsToProduct = spec({
   key: "product-of-three-from-sum-and-pair-sums",
   format: "단답형",
@@ -1559,23 +1592,36 @@ const pairSumsToProduct = spec({
     "세 자연수 $a$, $b$, $c$가 $a+b+c=@$, $(a+b)(b+c)(c+a)=@$를 만족시킬 때, $abc$의 값을 구하시오.",
   args: [],
   more: {
-    domain: "세 자연수 a<b<c는 1~12",
+    domain: "세 자연수 a<b<c는 1~20",
     when: "조건을 만족시키는 세 수가 하나뿐이다.",
-    branch: "약수의 조합이 하나뿐 / 합의 조건으로 버리는 조합이 있음",
-    load: "곱 V 3,000 이하",
+    branch: "큰 소인수의 배수인 후보가 둘 / 셋",
+    load: "곱 V 5,000 이하, 후보 셋 이하",
     each: () =>
       spread(
-        grid(span(1, 12), span(1, 12), span(1, 12)).filter(
+        grid(span(1, 20), span(1, 20), span(1, 20)).filter(
           ([a, b, c]) => a < b && b < c,
         ),
         "product-of-three-from-sum-and-pair-sums",
+        // 재검토가 바르다고 본 두 문항((15, 8, 7)과 (16, 9, 7)이 걸러지는 수)은 그대로 둔다.
+      ).sort(
+        (u, v) =>
+          Number(["1,5,9", "2,4,10"].includes(v.join(","))) -
+          Number(["1,5,9", "2,4,10"].includes(u.join(","))),
       ),
     test: (a, b, c) => {
       const s = a + b + c;
       const V = (a + b) * (b + c) * (c + a);
+      const { p, cands, cases } = narrowTriples(s, V);
       return (
-        (V > 3000 && "값이 큼") ||
-        (sumProductTriples(s, V).length !== 1 && "세 수가 하나가 아님")
+        (V > 5000 && "값이 큼") ||
+        (sumProductTriples(s, V).length !== 1 && "세 수가 하나가 아님") ||
+        // 재검토 119 · 121: 범위(s-1 이하)가 아무것도 거르지 않으면 심화하에 못 미친다.
+        (p < 5 && "큰 소인수가 작아 후보가 많음") ||
+        ((cands.length < 2 || cands.length > 3) && "후보가 둘이나 셋이 아님") ||
+        (!cases.some((c) => c.pairs.length > c.fit.length) &&
+          "범위가 거르는 짝이 없음") ||
+        (cases.filter((c) => c.fit.length).length !== 1 &&
+          "남는 후보가 하나가 아님")
       );
     },
     twin: (a, b, c) => `${a},${b},${c}`,
@@ -1590,28 +1636,26 @@ const pairSumsToProduct = spec({
   make(a: number, b: number, c: number) {
     const s = a + b + c;
     const V = (a + b) * (b + c) * (c + a);
-    const all = span(1, V)
-      .filter((A) => V % A === 0)
-      .flatMap((A) =>
-        span(1, A)
-          .filter((B) => (V / A) % B === 0 && V / A / B <= B)
-          .map((B) => [A, B, V / A / B]),
-      );
-    const sum = all.filter(([A, B, Cc]) => A + B + Cc === 2 * s);
-    const ok = sum.filter(([A, B, Cc]) => B + Cc > A);
-    const show = (t: number[]) => `$(${t.join(", ")})$`;
+    const { p, cands, cases } = narrowTriples(s, V);
+    const said = cases.map(({ X, P0, Q0, pairs, fit }) =>
+      fit.length
+        ? `$${X}$이면 나머지 둘은 곱이 $${P0}$, 합이 $${Q0}$인 두 자연수이므로 $${fit[0][0]}$, $${fit[0][1]}$이다`
+        : pairs.length
+          ? `$${X}$이면 나머지 둘은 곱이 $${P0}$, 합이 $${Q0}$인 $${pairs[0][0]}$, $${pairs[0][1]}$인데 $${pairs[0][0]}$이 $${s - 1}$보다 커서 맞지 않는다`
+          : `$${X}$이면 나머지 둘은 곱이 $${P0}$, 합이 $${Q0}$인 두 자연수인데 그런 두 수가 없다`,
+    );
     return {
       branch:
-        sum.length > 1
-          ? "합의 조건으로 버리는 조합이 있음"
-          : "약수의 조합이 하나뿐",
+        cands.length === 2
+          ? "큰 소인수의 배수인 후보가 둘"
+          : "큰 소인수의 배수인 후보가 셋",
       slots: [s, V],
       answer: `$${a * b * c}$`,
       steps: [
         `$a+b=${s}-c$, $b+c=${s}-a$, $c+a=${s}-b$이므로 $(${s}-a)(${s}-b)(${s}-c)=${V}$이다.`,
-        `$A=${s}-a$, $B=${s}-b$, $C=${s}-c$로 놓으면 $A$, $B$, $C$는 자연수이고 $A+B+C=${2 * s}$, $ABC=${V}$이다. 또 $a=${s}-A=\\dfrac{B+C-A}{2}$이므로 $a$, $b$, $c$가 자연수이려면 세 수 $A$, $B$, $C$ 가운데 어느 것도 나머지 둘의 합보다 작아야 한다.`,
-        `곱이 $${V}$이고 합이 $${2 * s}$인 세 자연수는 순서를 생각하지 않으면 ${sum.map(show).join(", ")}${sum.length > 1 ? `이고, 가장 큰 수가 나머지 둘의 합보다 작은 것은 ${show(ok[0])}뿐이다` : "이고, 가장 큰 수가 나머지 둘의 합보다 작다"}.`,
-        `따라서 $a$, $b$, $c$는 순서를 생각하지 않으면 $${s}-${b + c}=${a}$, $${s}-${a + c}=${b}$, $${s}-${a + b}=${c}$이고 $abc=${a * b * c}$이다.`,
+        `$A=${s}-a$, $B=${s}-b$, $C=${s}-c$로 놓으면 $A+B+C=${2 * s}$, $ABC=${V}$이다. $a$, $b$, $c$가 $1$ 이상이므로 $A$, $B$, $C$는 모두 $${s - 1}$ 이하의 자연수이다.`,
+        `$${V}=${factorTex(V)}$이므로 $A$, $B$, $C$ 가운데 하나는 $${p}$의 배수이고, $${s - 1}$ 이하인 $${p}$의 배수 가운데 $${V}$의 약수는 $${cands.join("$, $")}$이다. ${said.join(". ")}.`,
+        `따라서 $A$, $B$, $C$는 순서를 생각하지 않으면 $${s - a}$, $${s - b}$, $${s - c}$이고, $a$, $b$, $c$는 순서를 생각하지 않으면 $${a}$, $${b}$, $${c}$이므로 $abc=${a * b * c}$이다.`,
       ],
     };
   },
@@ -1663,10 +1707,16 @@ function ineqText(c: number, d: number) {
   }
   const D = c * c - 4 * d;
   const sq = `(2n${sgn(c)})^2`;
-  if (D < 1)
+  // 재검토 149: 오른쪽이 음수이면 까닭은 «제곱은 0 이상»이다. 홀수라는 까닭은 오른쪽이 0일 때만 쓴다.
+  if (D < 0)
     return {
       sols,
-      text: `$${h}\\le 0$이고 양변에 $4$를 곱하면 $${sq}\\le ${D}$인데 $2n${sgn(c)}$는 홀수이므로 ${list}`,
+      text: `$${h}\\le 0$이고 양변에 $4$를 곱하면 $${sq}\\le ${D}$인데 $${sq}$은 $0$ 이상이므로 ${list}`,
+    };
+  if (D === 0)
+    return {
+      sols,
+      text: `$${h}\\le 0$이고 양변에 $4$를 곱하면 $${sq}\\le 0$인데 $2n${sgn(c)}$는 홀수이므로 ${list}`,
     };
   const s = Math.floor(Math.sqrt(D));
   return {
