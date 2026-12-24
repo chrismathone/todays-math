@@ -12,6 +12,8 @@ import { lineUp } from "./lineUp";
 import { lineBoth } from "./lineBoth";
 import { kindChoice } from "./kindChoice";
 import { finiteBox } from "./finiteBox";
+import { intoNotOnto } from "./intoNotOnto";
+import { affineSets } from "./affineSets";
 import { identityConst } from "./identityConst";
 import { countKinds } from "./countKinds";
 import { pieceSign } from "./pieceSign";
@@ -32,6 +34,8 @@ export const lesson: HighLessonSpecs = {
     // 묶음 «판별(식 · 그래프 · 유한)»
     kindChoice,
     finiteBox,
+    intoNotOnto,
+    affineSets,
     // 묶음 «뜻으로 값 정하기»
     identityConst,
     countKinds,
