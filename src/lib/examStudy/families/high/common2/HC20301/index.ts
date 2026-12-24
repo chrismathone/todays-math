@@ -1,8 +1,17 @@
 /**
  * 공통수학2 HC20301 «함수» — 10공수2-03-01.
  * 유형 하나는 이 폴더의 파일 하나(`<이름>.ts`)로 두고 아래 `specs`에 더한다. 이 폴더 밖은 고치지 않는다.
- * 안내: docs/planning/tracks/high-item-authoring.md
+ * 안내: docs/planning/tracks/high-item-authoring.md · 설계: docs/planning/tracks/reports/high-common2-design-20301-20304.md
+ *
+ * 쓰지 않는 것: 함수의 종류(일대일함수 · 일대일대응 · 항등 · 상수 — HC20302), 합성함수(HC20304), 치환으로 f(x)를
+ * 구하는 것(HC20305), 역함수(HC20306), 가우스 기호.
  */
 import type { HighLessonSpecs } from "../../spec";
+import { innerValue } from "./innerValue";
+import { pieceValue } from "./pieceValue";
+import { rangeSum } from "./rangeSum";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20301", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20301",
+  specs: [rangeSum, pieceValue, innerValue],
+};
