@@ -5,10 +5,10 @@ import { E, eq, int, need, put, rat, res, solve } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { span } from "../grid";
 import { entryEqs, readM } from "./check";
-import { linT, mat, type M } from "./kit";
+import { linT, mat, wrap, wrongs, type M } from "./kit";
 import { combine } from "./m02a";
-import { MATRIX, SYSTEM } from "./names";
-import { digits, nz, signPair, steady } from "./xkit";
+import { ABS_EQUATION, INEQUALITY, MATRIX, SYSTEM } from "./names";
+import { bag, digits, nz, seats, signPair, steady } from "./xkit";
 
 /** −k~k의 정수 넷으로 만든 2×2 행렬 */
 const m2 = (salt: string, t: number, k: number): M => {
@@ -20,19 +20,19 @@ const threeScalars = spec({
   key: "three-scalars-combination",
   format: "단답형",
   difficulty: "심화하",
-  title: "세 행렬의 실수배의 합이 주어진 행렬일 때의 세 수",
+  title: "세 행렬의 실수배의 합이 되도록 하는 성분",
   ability: "problem_solving",
-  plan: "xA+yB+zC를 성분마다 정리해 네 등식을 세우고, 세 등식을 연립해 x, y, z를 구한 뒤 남은 등식에 맞는지 본다.",
-  why: "모르는 수가 셋이고 등식이 넷이라, 세 등식으로 구한 값이 남은 등식도 만족시키는지 따져야 한다.",
+  plan: "xA+yB+zC를 성분마다 정리해 네 등식을 세우고, k가 없는 세 등식에서 x, y, z를 차례로 구한 뒤, 남은 등식이 성립해야 하므로 그 등식에서 k를 구한다.",
+  why: "모르는 수가 셋인데 등식이 넷이라, «x, y, z가 있다»는 조건을 세 등식으로 정한 값이 남은 등식도 만족시켜야 한다는 뜻으로 읽어야 k가 정해진다.",
   concepts: [1, 3],
   pre: [MATRIX, SYSTEM],
-  prompt: `네 행렬 $A=@$, $B=@$, $C=@$, $D=@$에 대하여 $xA+yB+zC=D$를 만족시키는 실수 $x$, $y$, $z$에 대하여 $x+y+z$의 값을 구하시오.`,
+  prompt: `네 행렬 $A=@$, $B=@$, $C=@$, $D=@$에 대하여 $xA+yB+zC=D$를 만족시키는 실수 $x$, $y$, $z$가 있도록 하는 상수 $k$의 값을 구하시오.`,
   args: [],
   more: {
-    domain: "2×2 행렬 A, B, C의 성분은 −2~2, x, y, z는 ±1~4",
-    when: "성분의 네 등식 가운데 세 등식으로 x, y, z가 하나로 정해지고, 어느 성분이든 세 문자 가운데 하나는 있다.",
-    branch: "문자가 하나뿐인 등식이 있음 / 없음",
-    load: "세 문자의 연립일차방정식 하나",
+    domain: "2×2 행렬 A, B, C의 성분은 −2~2, x, y, z는 ±1~4, D의 한 성분은 k",
+    when: "k가 없는 세 등식이 문자 하나인 등식 → 문자 둘인 등식 → 남은 문자의 등식의 차례로 x, y, z를 하나씩 정하고, k가 있는 등식에도 문자가 있다.",
+    branch: "k가 대각선의 성분 / 대각선 밖의 성분",
+    load: "문자 하나씩 넣는 일차방정식 셋과 대입 하나",
     each: () =>
       span(0, 2999).map((t) => {
         const d = digits("three-scalars-combination:xyz", t, 3, 8).map((v) => nz(v, 4));
@@ -73,36 +73,58 @@ const threeScalars = spec({
       const z3 = linT([c, 0], "z");
       return a || b ? (c ? `${s}${c > 0 ? "+" : ""}${z3}` : s) : z3;
     };
-    const eqs = cells.map((c) => `${line(c)}=${c[3]}`);
-    // 세 등식으로 x, y, z가 정해지는 묶음을 찾는다(앞의 것부터).
-    const det3 = (r: (readonly number[])[]) =>
-      r[0][0] * (r[1][1] * r[2][2] - r[1][2] * r[2][1]) -
-      r[0][1] * (r[1][0] * r[2][2] - r[1][2] * r[2][0]) +
-      r[0][2] * (r[1][0] * r[2][1] - r[1][1] * r[2][0]);
-    const pick = [
-      [0, 1, 2],
-      [0, 1, 3],
-      [0, 2, 3],
-      [1, 2, 3],
-    ].find((g) => det3(g.map((k) => cells[k])) !== 0);
-    need(!!pick, "x, y, z가 하나로 정해지지 않습니다.");
-    // 남은 등식은 해가 있는지(네 등식이 함께 맞는지)를 본다 — D의 그 성분을 바꾸면 해가 없어진다.
-    const rest = [0, 1, 2, 3].find((k) => !pick!.includes(k))!;
-    const single = cells.some(([a, b, c]) => [a, b, c].filter((v) => v !== 0).length === 1);
-    const v = x + y + z;
+    // 문자를 하나씩 정하는 차례(검토 21~24): 문자 하나인 등식 → 새 문자 하나가 더해진 등식 → 남은 문자의 등식.
+    // 그 셋에 들지 않는 등식의 D 성분을 k로 둔다.
+    const names = ["x", "y", "z"];
+    const value = [x, y, z];
+    const has = (k: number) => [0, 1, 2].filter((u) => cells[k][u] !== 0);
+    let plan: { order: number[]; vars: number[]; rest: number } | undefined;
+    for (const rest of [3, 0, 1, 2])
+      for (const e1 of [0, 1, 2, 3])
+        for (const e2 of [0, 1, 2, 3])
+          for (const e3 of [0, 1, 2, 3]) {
+            if (plan || new Set([rest, e1, e2, e3]).size < 4) continue;
+            const h1 = has(e1);
+            if (h1.length !== 1) continue;
+            const new2 = has(e2).filter((u) => u !== h1[0]);
+            if (new2.length !== 1) continue;
+            const third = [0, 1, 2].find((u) => u !== h1[0] && u !== new2[0])!;
+            if (!has(e3).includes(third)) continue;
+            plan = { order: [e1, e2, e3], vars: [h1[0], new2[0], third], rest };
+          }
+    need(!!plan, "문자를 하나씩 정하는 차례가 없습니다.");
+    const { order, vars, rest } = plan!;
+    const k = D[Math.floor(rest / 2)][rest % 2];
+    const eqT = (n: number) => `${line(cells[n])}=${n === rest ? "k" : cells[n][3]}`;
+    const term = (c: number, u: number) => `${c === 1 ? "" : c === -1 ? "-" : c}${names[u]}`;
+    const got = (u: number) => `$${names[u]}=${value[u]}$`;
+    // 앞에서 정한 문자를 넣은 뒤 남는 «계수 × 문자 = 수»
+    const reduce = (n: number, u: number, known: number[]) => {
+      const c = cells[n][u];
+      const r = cells[n][3] - known.reduce((s, w) => s + cells[n][w] * value[w], 0);
+      return `$${term(c, u)}=${r}$`;
+    };
+    const [v1, v2, v3] = vars;
+    const DT = D.map((r, i) => r.map((w, j) => (i * 2 + j === rest ? "k" : w)));
     return {
-      branch: single ? "문자가 하나뿐인 등식이 있음" : "문자가 하나뿐인 등식이 없음",
-      slots: [mat(A), mat(B), mat(C), mat(D)],
-      answer: `$${v}$`,
+      branch: rest === 0 || rest === 3 ? "k가 대각선의 성분" : "k가 대각선 밖의 성분",
+      slots: [mat(A), mat(B), mat(C), mat(DT)],
+      answer: `$${k}$`,
       steps: [
         `$xA+yB+zC=${mat([
           [line(cells[0]), line(cells[1])],
           [line(cells[2]), line(cells[3])],
         ])}$이다.`,
-        `이 행렬이 $D$와 같으므로 같은 자리의 성분을 비교하면 $${eqs.join("$, $")}$이다.`,
-        `$${pick!.map((k) => eqs[k]).join("$, $")}$을 연립하여 풀면 $x=${x}$, $y=${y}$, $z=${z}$이다.`,
-        `이 값을 남은 등식 $${eqs[rest]}$의 좌변에 넣으면 $${cells[rest][3]}$이 되어 이 등식도 만족시킨다.`,
-        `따라서 $x+y+z=${x}${y < 0 ? "" : "+"}${y}${z < 0 ? "" : "+"}${z}=${v}$이다.`,
+        `이 행렬이 $D$와 같으므로 같은 자리의 성분을 비교하면 $${[0, 1, 2, 3].map(eqT).join("$, $")}$이다.`,
+        `$k$가 없는 세 등식에서 문자를 하나씩 구한다. $${eqT(order[0])}$에서 ${got(v1)}이다.`,
+        `${got(v1)}을 $${eqT(order[1])}$에 넣으면 ${reduce(order[1], v2, [v1])}이므로 ${got(v2)}이다.`,
+        `${got(v1)}, ${got(v2)}를 $${eqT(order[2])}$에 넣으면 ${reduce(order[2], v3, [v1, v2])}이므로 ${got(v3)}이다.`,
+        `$x$, $y$, $z$가 있으려면 이 값들이 남은 등식 $${eqT(rest)}$도 만족시켜야 하므로 $k=${[0, 1, 2]
+          .filter((u) => cells[rest][u] !== 0)
+          .map((u) => `${cells[rest][u]}\\times ${value[u] < 0 ? `(${value[u]})` : value[u]}`)
+          .join("+")
+          .replaceAll("+-", "-")}=${k}$이다.`,
+        `따라서 구하는 $k$의 값은 $${k}$이다.`,
       ],
     };
   },
@@ -113,9 +135,129 @@ const threeScalars = spec({
       C: readM(c),
       D: readM(d),
     }).flat();
-    const [x, y, z] = solve(list, ["x", "y", "z"]).map(rat);
-    const v = int(put(put(put(E("x+y+z"), "x", x), "y", y), "z", z));
-    return res(v, [eq("x", x), eq("y", y), eq("z", z)]);
+    // 등식 넷에 모르는 수 넷(x, y, z, k)
+    const [x, y, z, k] = solve(list, ["x", "y", "z", "k"]).map(rat);
+    return res(int(put(E("k"), "k", k)), [eq("x", x), eq("y", y), eq("z", z), eq("k", k)]);
+  },
+});
+
+/* ── 심화중 ───────────────────────────────────────────────────────────── */
+
+/**
+ * 공개한 abs-equal-entries(«모든 t의 값의 합»)는 남는 t가 언제나 하나라 보기의 값을 t에 넣어 보기만 해도 정답만
+ * 남는다(검토 25~29). 같은 판단으로 t가 아니라 그때의 (1, 2) 성분을 묻는다 — 보기를 넣어 볼 수 없다.
+ */
+const absEqualEntryValue = spec({
+  key: "abs-equal-entry-value",
+  format: "객관식",
+  difficulty: "심화중",
+  title: "절댓값이 같은 두 성분과 크기 조건으로 정한 성분의 값",
+  ability: "problem_solving",
+  plan: "두 성분의 절댓값이 같다는 조건을 두 성분이 같은 경우와 합이 0인 경우로 나누어 t를 구하고, 다른 두 성분의 크기 조건으로 하나를 고른 뒤 그때의 (1, 2) 성분을 구한다.",
+  why: "절댓값의 조건을 두 경우로 나누어야 하고, 구한 값마다 크기 조건을 확인해 버릴 값을 골라야 하며, 묻는 것은 t가 아니라 그때의 성분이다.",
+  concepts: [1, 3],
+  pre: [ABS_EQUATION, INEQUALITY],
+  // 공개한 abs-equal-entries와 같다.
+  idle: {
+    slots: [0, 1],
+    why: "크기 조건은 부등식이므로 $(2, 1)$ 성분을 조금 바꾸어도 남길 값과 버릴 값이 그대로일 수 있다.",
+  },
+  prompt: `두 행렬 $A=@$, $B=@$에 대하여 행렬 $A+tB$의 $(1, 1)$ 성분과 $(2, 2)$ 성분의 절댓값이 같고, $(1, 2)$ 성분이 $(2, 1)$ 성분보다 크도록 하는 실수 $t$가 있다. 이때 행렬 $A+tB$의 $(1, 2)$ 성분은?`,
+  args: [],
+  more: {
+    domain: "2×2 행렬 A의 성분은 −9~9, B의 성분은 −4~4",
+    when: "두 경우의 t가 서로 다른 정수이고, 크기 조건이 그 가운데 하나만 남기며, 경계에 걸린 값이 없다. B의 (1, 2) 성분은 0이 아니다(묻는 성분이 t에 따른다).",
+    branch: "두 성분의 합이 0인 경우의 값을 버림 / 두 성분이 같은 경우의 값을 버림",
+    load: "일차방정식 둘, 부호 확인 둘, 대입 하나",
+    each: () =>
+      seats(
+        span(0, 5999).map((t) => [m2("abs-equal-entry-value:A", t, 9), m2("abs-equal-entry-value:B", t, 4)] as [M, M]),
+      ) as Iterable<[M, M, number]>,
+    test: (A: M, B: M) => B[0][1] === 0 && "묻는 성분이 t에 따르지 않음",
+    // 공개한 abs-equal-entries와 같은 두 행렬이면 묻는 것만 다른 같은 문항이다(`same`이 차시 전체에서 견준다).
+    twin: (A: M, B: M) => `${bag(A.flat())}|${bag(B.flat())}`,
+    same: (A: M, B: M) => [`abs-equal:${bag(A.flat())}|${bag(B.flat())}`],
+    // 갈래가 둘이라 한 갈래 절반 이하를 지키면 넷까지다.
+    count: 4,
+  },
+  make(A: M, B: M, under: number) {
+    const [[a11, a12], [a21, a22]] = A;
+    const [[b11, b12], [b21, b22]] = B;
+    need(b11 !== b22 && b11 !== -b22 && b12 !== 0, "두 경우 가운데 하나가 정해지지 않습니다.");
+    const t1 = (a22 - a11) / (b11 - b22);
+    const t2 = -(a11 + a22) / (b11 + b22);
+    need(Number.isInteger(t1) && Number.isInteger(t2) && t1 !== t2, "두 값이 서로 다른 정수가 아닙니다.");
+    const gap = (t: number) => a12 + b12 * t - (a21 + b21 * t);
+    const ok = (t: number) => gap(t) > 0;
+    need(ok(t1) !== ok(t2), "크기 조건이 하나만 남기지 않습니다.");
+    need(gap(t1) !== 0 && gap(t2) !== 0, "크기 조건의 경계에 걸린 값이 있습니다.");
+    const [keep, drop] = ok(t1) ? [t1, t2] : [t2, t1];
+    const e = (x: number, y: number, t: number) => x + y * t;
+    const v = e(a12, b12, keep);
+    const p = linT([b11, 0, a11], "t", "s");
+    const q = linT([b22, 0, a22], "t", "s");
+    const g = linT([b12 - b21, 0, a12 - a21], "t", "s");
+    const e12 = linT([b12, 0, a12], "t", "s");
+    const judge = (t: number) => `$t=${t}$이면 이 값이 $${gap(t)}$${ok(t) ? "이므로 조건에 맞고" : "이므로 버리고"}`;
+    // 한쪽으로 모아 정리한 일차식 ct+d=0에서 상수항을 부호를 바꾸지 않고 옮긴 잘못(검토 25 · 27 · 28 — 그 걸음을 적는다)
+    const slips: [number, string][] = [];
+    for (const [c, d, eqT, other] of [
+      [b11 - b22, a11 - a22, `$${p}=${q}$`, t2],
+      [b11 + b22, a11 + a22, `$${p}=-(${q})$`, t1],
+    ] as [number, number, string, number][]) {
+      const w = d / c;
+      if (!Number.isInteger(w) || !d) continue;
+      // 잘못 구한 값과 다른 경우의 값 가운데 크기 조건에 맞는 것이 하나일 때만 그 값의 (1, 2) 성분이 나온다.
+      const left = [w, other].filter(ok);
+      if (left.length !== 1) continue;
+      slips.push([
+        e(a12, b12, left[0]),
+        `${eqT}를 $${linT([c, 0, d], "t", "s")}=0$으로 정리한 뒤 $${d}$를 부호를 바꾸지 않고 이항하여 $t=${w}$로 구했고, 크기 조건에 맞는 $t=${left[0]}$일 때의 $(1, 2)$ 성분을 답했다.`,
+      ]);
+    }
+    return {
+      branch: ok(t1) ? "두 성분의 합이 0인 경우의 값을 버림" : "두 성분이 같은 경우의 값을 버림",
+      slots: [mat(A), mat(B)],
+      answer: `$${v}$`,
+      steps: [
+        `$A+tB$의 $(1, 1)$ 성분은 $${p}$, $(2, 2)$ 성분은 $${q}$이다.`,
+        `절댓값이 같으므로 $${p}=${q}$ 또는 $${p}=-(${q})$이고, 각각 풀면 $t=${t1}$ 또는 $t=${t2}$이다.`,
+        `$(1, 2)$ 성분에서 $(2, 1)$ 성분을 뺀 값은 $${g}$이고, 이 값이 양수여야 한다.`,
+        `${judge(t1)}, ${judge(t2).replace(/맞고$/, "맞는다.").replace(/버리고$/, "버린다.")}`,
+        `따라서 $t=${keep}$이고, 이때 $(1, 2)$ 성분은 $${e12}$에 넣어 $${a12}+${wrap(b12)}\\times ${wrap(keep)}=${v}$이다.`,
+      ],
+      wrong: wrongs(
+        v,
+        [
+          [e(a12, b12, drop), `크기 조건을 거꾸로 읽어 $t=${drop}$을 골라 그때의 $(1, 2)$ 성분을 답했다.`],
+          [keep, `$t$의 값 $${keep}$을 구한 뒤 $(1, 2)$ 성분을 구하지 않고 그대로 답했다.`],
+          [e(a21, b21, keep), `$t=${keep}$일 때의 $(2, 1)$ 성분을 답했다.`],
+          [e(a11, b11, keep), `$t=${keep}$일 때의 $(1, 1)$ 성분을 답했다.`],
+          [e(a22, b22, keep), `$t=${keep}$일 때의 $(2, 2)$ 성분을 답했다.`],
+          [gap(keep), `$(1, 2)$ 성분에서 $(2, 1)$ 성분을 뺀 값 $${g}$에 $t=${keep}$을 넣은 값을 답했다.`],
+          [a12 - b12 * keep, `$(1, 2)$ 성분 $${e12}$에 $t=${keep}$을 넣을 때 $t$의 항의 부호를 반대로 계산했다.`],
+          ...slips,
+          [
+            e(a12, b12, t1) + e(a12, b12, t2),
+            `크기 조건을 확인하지 않고 $t=${t1}$, $t=${t2}$일 때의 $(1, 2)$ 성분을 더했다.`,
+          ],
+        ],
+        under,
+      ),
+    };
+  },
+  check([a, b]) {
+    const [A, B] = [readM(a), readM(b)].map((m) => m.map((r) => r.map((c) => int(c))));
+    // t를 촘촘히 넣어 보아 |(1,1)|=|(2,2)|이고 (1,2)>(2,1)인 t를 찾는다(두 경우를 풀지 않는다).
+    const found: number[] = [];
+    for (let k = -4000; k <= 4000; k++) {
+      const t = k / 4;
+      const c = (i: number, j: number) => A[i][j] + t * B[i][j];
+      if (Math.abs(c(0, 0)) === Math.abs(c(1, 1)) && c(0, 1) > c(1, 0)) found.push(t);
+    }
+    need(found.length === 1, "조건에 맞는 t가 하나가 아닙니다.");
+    const t = found[0];
+    return res(A[0][1] + t * B[0][1], [eq("t", t)]);
   },
 });
 
@@ -130,4 +272,4 @@ const firm = (s: HighSpec): HighSpec => {
   };
 };
 
-export const x402Extra: readonly HighSpec[] = [threeScalars].map(firm);
+export const x402Extra: readonly HighSpec[] = [threeScalars, absEqualEntryValue].map(firm);

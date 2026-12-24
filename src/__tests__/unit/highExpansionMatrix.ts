@@ -52,6 +52,11 @@ export function matrixLessonChecks(
       for (const { f, items } of own)
         items.forEach((d, v) => expect(broken.exec(textOf(f, d, v))?.[0], `${f.id} #${v}`).toBeUndefined());
     });
+    it("식이 통째로 빠진 자리(«$=0$», 빈 수식)가 없다(검토 HC10402 46 — 공개한 문항도 본다)", () => {
+      const hole = /\$=|\$\$/;
+      for (const { f, items } of [...v1, ...own])
+        items.forEach((d, v) => expect(hole.exec(textOf(f, d, v))?.[0], `${f.id} #${v}`).toBeUndefined());
+    });
     it(`뒤 차시의 도구(${later.name})를 쓰지 않는다`, () => {
       for (const { f, items } of own)
         items.forEach((d, v) => expect(later.find(textOf(f, d, v)), `${f.id} #${v}`).toBeUndefined());

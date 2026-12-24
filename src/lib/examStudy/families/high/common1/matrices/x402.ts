@@ -10,6 +10,7 @@
  *   지운 열쇠(`bag`, `signed`)로 막는다.
  * - 발문의 수 하나를 바꾸어도 답이 그대로인 조건은 고르지 않는다(`steady`).
  */
+import { remark, retext } from "../../more";
 import { more, type HighExpansion, type HighSpec } from "../../spec";
 import { m02a } from "./m02a";
 import { m02b } from "./m02b";
@@ -140,6 +141,16 @@ export const x402: HighExpansion = {
         }),
       test: (A, B, k, m) => fair(A, B) || still("two-equations-two-matrices")(A, B, k, m),
       twin: (A, B) => `${bag(A.flat())}|${bag(B.flat())}`,
+      // 성분을 문자로 놓고 자리마다 두 등식을 연립하는 풀이도 맞다(검토 16~20).
+      patch: (item) => {
+        const add = `$A$, $B$의 성분을 문자로 놓고 같은 자리끼리 두 등식을 연립하여 구해도 이 기준의 점수를 준다.`;
+        let out = item;
+        for (const at of out.steps.flatMap((l, i) => (typeof l === "string" ? [] : [i])).slice(0, 2)) {
+          const line = out.steps[at] as readonly string[];
+          out = remark(out, at, 2, `${line[2]} ${add}`);
+        }
+        return out;
+      },
       count: 5,
     }),
     "two-entry-conditions": more<[M, M, [number, number], [number, number], [number, number], number, number]>({
@@ -213,7 +224,11 @@ export const x402: HighExpansion = {
         ) as Iterable<[M, M, number]>,
       test: (A, B, u) => fair(A, B) || still("abs-equal-entries")(A, B, u),
       twin: (A, B) => `${bag(A.flat())}|${bag(B.flat())}`,
-      count: 5,
+      // 새 구조 abs-equal-entry-value와 같은 두 행렬을 막는 열쇠(공개한 다섯도 이 열쇠로 센다).
+      same: (A, B) => [`abs-equal:${bag(A.flat())}|${bag(B.flat())}`],
+      // 늘리지 않는다(검토 25~29): 공개한 풀이 함수는 크기 조건이 언제나 한 값만 남겨 «모든 t의 값의 합»이 그 t이고,
+      // 보기를 t에 넣어 보기만 해도 정답만 남는다. 묻는 것을 바꾼 새 구조 abs-equal-entry-value로 이 칸을 채운다.
+      count: 0,
     }),
     "abs-sum-min": more<[M, M]>({
       domain: "2×2 행렬 A의 성분은 −6~6, B의 성분은 −3~3",
@@ -231,6 +246,8 @@ export const x402: HighExpansion = {
         }),
       test: (A, B) => fair(A, B) || still("abs-sum-min")(A, B),
       twin: (A, B) => `${bag(A.flat())}|${bag(B.flat())}`,
+      // 적힌 값은 식의 차례가 아니라 크기의 차례다(검토 40~44).
+      patch: (item) => retext(item, "$0$이 되는 $t$는 차례로", "$0$이 되는 $t$는 작은 것부터 차례로"),
       count: 5,
     }),
     "integer-sq-min": more<[M, M, M]>({
@@ -248,6 +265,22 @@ export const x402: HighExpansion = {
         }),
       test: (A, B, C) => fair(A, B) || still("integer-sq-min")(A, B, C),
       twin: (A, B, C) => `${bag(A.flat())}|${bag(B.flat())}|${bag(C.flat())}`,
+      patch: (item, A, B) => {
+        // 0인 곱을 빼고 적는 틀이 곱이 모두 0일 때 식을 통째로 지웠다(검토 46 — «곱의 합이 $=0$»). 그때는 까닭을 글로 적는다
+        // («0을 더함»을 막는 표기 검사가 있어 0인 곱을 늘어놓지 않는다).
+        let out = retext(
+          item,
+          "같은 자리 성분의 곱의 합이 $=0$이므로",
+          "같은 자리 성분은 어느 자리에서나 한쪽이 $0$이어서 곱이 모두 $0$이고, 곱의 합이 $0$이므로",
+        );
+        // 가장 가까운 정수를 까닭과 함께 고르면 끝나므로 반대쪽 정수의 확인은 만점의 조건이 아니다(검토 45~49 기준 3).
+        const line = out.steps[3] as readonly string[];
+        const opposite = / (꼭짓점의 반대쪽에 있는 정수 .*더 크다\.)$/.exec(line[0]);
+        if (!opposite) throw Error("반대쪽 정수의 확인 문장을 찾지 못했습니다.");
+        out = remark(out, 3, 0, line[0].slice(0, opposite.index));
+        // 해설에는 남긴다(채점 줄이 아닌 줄로).
+        return { ...out, steps: [...out.steps.slice(0, 4), `참고로 ${opposite[1]}`, ...out.steps.slice(4)] };
+      },
       count: 5,
     }),
   },
