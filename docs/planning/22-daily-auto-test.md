@@ -224,6 +224,13 @@ daily-review 응답에 `hasPlan` · `delayed` · `noLessonClasses`. 캡처 `scra
   다른 판정과 같은 규칙(묶인 학생만 막는다)으로 고쳤다.
 - **시연**: `scripts/qa/report-autodraft/simulate-demo-reports.ts` — «수학 시연반» 10명에게 보고서가 온 것처럼 진도를 적고
   그 반만 회차를 돌린다(`--write` 없으면 드라이런 · `--advance` 다음 차시). 12-24(일일 10) · 12-26(일일 10 + 확인 8) 적용.
-- 🔴 **아직 안 한 것**: 아침 cron 은 여전히 꺼져 있다(12-13 원장님 커밋 `3a7e9c1db`) · 보고서 수신 때 바로 돌리는 고리 없음 ·
-  운영 `AUTO_DRAFT_EYWA_CLASSES` 미설정 · eywa «오늘 수학 연결» 스위치(침산) · 결과를 보고서 `daily_test`/`check_test` 칸에
-  되돌리는 길 없음.
+- 🔴 **에이와 반의 보고서 날짜는 수강 등록 행에 있다**(`StudentEnrollment.eywaLastReportDate`) — 학생 행만 보던 첫 판은
+  침산 반을 0 으로 읽었다. 둘 다 본다.
+- 🔴 **연결 임대는 60초**(`LEASE_MS`) — 동기화 때만 늘어 아침 회차 때는 거의 늘 끝나 있다. 자동 출제 검사만 갱신 없이 막고
+  있었다 → 끝났으면 `refreshManagedBinding` 으로 새로 묻는다(트랜잭션 밖 — 회차가 출제 직전에 부른다). 로컬에는 묻는 키가 없다.
+- **드라이런** `planAutoDraft` · `scripts/qa/report-autodraft/verify-branch-dryrun.ts` — 12-23 침산 보고서로: 대상 70 · 초안 60
+  (일일 36 · 확인 24) · 7개 반 · 시험기간/미분류 10 · 7개 반 모두 `test:read` 담임 있음(남정화 · 이수진 · 김은정). 임대와
+  담임 권한 함수의 실제 실행은 로컬에서 못 잰다(에이와 키) — **운영에서 한 반으로 확인한 뒤 cron 을 켠다**(원장님 12-24).
+- 운영 env: `AUTO_DRAFT_EYWA_CLASSES=all` · `AUTO_DRAFT_OWNER_EMAIL`(그 전에는 없었다 — cron 을 켰으면 503) 넣음(12-24).
+- 🔴 **아직 안 한 것**: 아침 cron 은 꺼져 있다(12-13 커밋 `3a7e9c1db`) · 결과를 보고서 `daily_test`/`check_test` 칸에
+  되돌리기는 안정화 뒤 매쓰홀릭처럼(원장님 12-24).

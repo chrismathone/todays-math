@@ -1,5 +1,6 @@
 import type { Class, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { refreshManagedBinding } from "@/lib/eywa/managedAccounts";
 import { EYWA_SYNC_CLASSES } from "@/lib/eywa/syncScope";
 
 // Deliberately NOT scopedClassIds(): import overrides must never expand automatic generation.
@@ -31,9 +32,25 @@ export async function autoDraftBindingAllowed(
   )
     return false;
   if (!cls.eywaBindingId) return true;
-  const binding = await client.eywaBinding.findUnique({
+  let binding = await client.eywaBinding.findUnique({
     where: { id: cls.eywaBindingId },
   });
+  // 🔴 연결 임대는 60초다(`LEASE_MS`) — 동기화할 때만 늘어나 아침 회차 때는 거의 늘 끝나 있다. 다른 권한 검사
+  //    (`studentClassIds` 등)처럼 끝났으면 에이와에 새로 묻는다. 트랜잭션 안(client ≠ db)에서는 묻지 않는다 —
+  //    갱신은 연결 행을 잠그는 제 트랜잭션을 연다. 회차는 출제 직전에 트랜잭션 밖에서 이것을 먼저 부른다.
+  if (
+    client === db &&
+    binding &&
+    !binding.retiredAt &&
+    (!binding.leaseExpiresAt || binding.leaseExpiresAt.getTime() <= Date.now())
+  ) {
+    try {
+      await refreshManagedBinding(binding.id);
+    } catch {
+      return false;
+    }
+    binding = await db.eywaBinding.findUnique({ where: { id: binding.id } });
+  }
   return (
     !!binding &&
     binding.enabled &&

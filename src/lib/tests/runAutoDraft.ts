@@ -103,6 +103,32 @@ export async function runAutoDraft(args: {
   }
 }
 
+/** 드라이런이 적는 «세울 시험지» 한 장. */
+export interface PlannedDraft {
+  classId: string;
+  studentId: string;
+  testType: (typeof AUTO_DRAFT_KINDS)[number];
+  rangeStartUnitId: string | null;
+  rangeEndUnitId: string;
+}
+
+/**
+ * **드라이런** — 같은 대상 고르기 · 범위 · 부족 판정으로 «세울 시험지»만 돌려준다. 회차 행도 시험지도 만들지 않는다.
+ * 운영 반에 초안을 세우기 전에 «무엇이 서고 누가 보나»를 재는 데 쓴다(`scripts/qa/report-autodraft/`).
+ * ⚠️ 같은 회차 안의 최근 출제 제외(D-20)는 실제 초안이 없어 반영되지 않는다 — 부족은 실제보다 적게 나온다.
+ */
+export async function planAutoDraft(args: {
+  day: string;
+  owner: SessionUser;
+  classIds?: readonly string[];
+  bindingAllowed?: typeof autoDraftBindingAllowed;
+}): Promise<{ summary: AutoDraftSummary; planned: PlannedDraft[] }> {
+  const tally: Tally = { targets: 0, created: 0, skips: [] };
+  const planned: PlannedDraft[] = [];
+  await draftAll({ ...args, runId: "", tally, planned });
+  return { summary: { day: args.day, ...totalsOf(tally) }, planned };
+}
+
 /** 대상을 고르고 초안을 세운다 — 한 일은 `tally` 에 쌓는다(던져도 거기까지는 남는다). */
 async function draftAll(args: {
   day: string;
@@ -110,8 +136,13 @@ async function draftAll(args: {
   classIds?: readonly string[];
   runId: string;
   tally: Tally;
+  /** 있으면 드라이런 — 출제를 부르지 않고 «세울 시험지»를 여기에 적는다(`planAutoDraft`). */
+  planned?: PlannedDraft[];
+  /** 연결 검사 — 드라이런만 바꿔 끼운다(로컬에는 에이와에 임대를 묻는 키가 없다). */
+  bindingAllowed?: typeof autoDraftBindingAllowed;
 }): Promise<void> {
-  const { day, owner, runId, tally } = args;
+  const { day, owner, runId, tally, planned } = args;
+  const bindingAllowed = args.bindingAllowed ?? autoDraftBindingAllowed;
 
   // 소유자의 **소유 범위** 안의 반만 돈다 — 출제(`requireOwnedClass`)가 어차피 막지만, 범위 밖 반을
   // **읽지도** 않는 쪽이 맞다(2026-09-07 에 새 계정이 남의 학원 상태를 그대로 본 전례).
@@ -131,7 +162,7 @@ async function draftAll(args: {
   });
   const ownClassIds: string[] = [];
   for (const cls of ownClasses)
-    if (await autoDraftBindingAllowed(cls)) ownClassIds.push(cls.id);
+    if (await bindingAllowed(cls)) ownClassIds.push(cls.id);
 
   const planRows = ownClassIds.length
     ? await db.progressPlan.findMany({
@@ -151,15 +182,30 @@ async function draftAll(args: {
   // 계획이 있는 반 **과 그날 수업보고서가 온 반**의 학생을 본다(2026-12-24 — 보고서 진도로 자동 출제).
   // 「그날 수업했나」의 판정은 `planDailyReview` 한 곳이다(계획의 수업일 ∪ 보고서 날짜) — 여기서는
   // 읽을 반만 넓힌다. 계획 반만 읽던 때는 보고서로만 진도가 서는 반이 판정까지 가지도 못했다.
-  const reportClassRows = ownClassIds.length
-    ? await db.student.findMany({
-        where: {
-          classId: { in: ownClassIds },
-          eywaLastReportDate: dayDate(day),
-        },
-        select: { classId: true },
-      })
-    : [];
+  // 🔴 보고서 날짜는 **두 곳**에 산다 — 에이와에 안 묶인 학생은 학생 행, 에이와 반(침산)은 수강 등록 행
+  //    (`StudentEnrollment.eywaLastReportDate` — 명단 `loadOperationalRoster` 도 거기서 읽는다). 학생 행만
+  //    보면 침산 반은 보고서가 와도 대상이 되지 않는다(2026-12-24 공유 DB: 학생 행 0 · 수강 등록 행 12-23 46명).
+  const [studentReportRows, enrollmentReportRows] = ownClassIds.length
+    ? await Promise.all([
+        db.student.findMany({
+          where: {
+            classId: { in: ownClassIds },
+            eywaBindingId: null,
+            eywaLastReportDate: dayDate(day),
+          },
+          select: { classId: true },
+        }),
+        db.studentEnrollment.findMany({
+          where: {
+            classId: { in: ownClassIds },
+            endedAt: null,
+            eywaLastReportDate: dayDate(day),
+          },
+          select: { classId: true },
+        }),
+      ])
+    : [[], []];
+  const reportClassRows = [...studentReportRows, ...enrollmentReportRows];
   const planClassIds = [
     ...new Set([
       ...planRows.map((p) => p.classId),
@@ -383,6 +429,24 @@ async function draftAll(args: {
         ) {
           // 만들지 말고 **기록만** 남긴다 — 화면이 「직접 출제」로 안내한다(D-64 와 같은 결).
           tally.skips.push({ studentId: st.id, testType, reason: "lacking" });
+          continue;
+        }
+        // 출제 트랜잭션 안의 연결 검사는 임대를 새로 받지 않는다 — 바로 앞에서(트랜잭션 밖) 받아 둔다.
+        if (!(await bindingAllowed(cls))) {
+          tally.skips.push({ studentId: st.id, testType, reason: "failed" });
+          continue;
+        }
+        if (planned) {
+          planned.push({
+            classId: st.classId,
+            studentId: st.id,
+            testType,
+            rangeStartUnitId:
+              testType === "review" ? group.rangeStartUnitId : null,
+            rangeEndUnitId: group.rangeEndUnitId,
+          });
+          tally.created += 1;
+          alreadyToday.add(key);
           continue;
         }
         const response = await generateDraftTest(
