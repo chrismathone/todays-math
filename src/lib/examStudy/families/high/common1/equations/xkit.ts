@@ -5,6 +5,26 @@
 import { aim, seat } from "../../more";
 import type { HighCase, HighSpec, Wrong } from "../../spec";
 
+/**
+ * 서술형 채점 줄의 부분 점수를 바꾼다(검토 공통 결정: 부분 점수는 덜 한 상태로 적어 만점과 갈리게 한다). 앞의 글과
+ * 글자까지 같은 부분 점수만 바꾸고, 없으면 그대로 둔다.
+ */
+export function lessDone(
+  item: HighCase,
+  pairs: readonly (readonly [from: string, to: string])[],
+): HighCase {
+  const to = new Map(pairs);
+  return {
+    ...item,
+    steps: item.steps.map((l) => {
+      if (typeof l === "string" || !to.has(l[1])) return l;
+      const next = [...l] as [string, string, string, string];
+      next[1] = to.get(l[1])!;
+      return next as unknown as typeof l;
+    }),
+  };
+}
+
 /** 오답의 값을 수로 읽는다. 수가 아니면 글 그대로. */
 const valueOf = (v: Wrong[0]) => String(v).replace(/\$/g, "").trim();
 
@@ -186,6 +206,55 @@ export const gcd = (a: number, b: number): number =>
   b ? gcd(b, a % b) : Math.abs(a);
 /** 여러 꼴 가운데 사전순으로 가장 앞의 것 */
 export const least = (...keys: string[]) => [...keys].sort()[0];
+/**
+ * 복소수 a+bi를 «실수배 · 부호 · i배(실수부분과 허수부분의 맞바꿈)»를 잊은 꼴로: 두 부분을 최대공약수로 나누고
+ * ±1, ±i를 곱해 실수부분이 양수, 허수부분이 0 이상이 되게 돌린다.
+ */
+function turned([a, b]: readonly [number, number]): [number, number] {
+  if (!a && !b) return [0, 0];
+  const g = gcd(Math.abs(a), Math.abs(b));
+  let [p, q] = [a / g, b / g];
+  while (!(p > 0 && q >= 0)) [p, q] = [-q, p];
+  return [p, q];
+}
+/**
+ * 여러 수가 함께 나오는 문항의 열쇠(검토 공통 결정): 모든 수에 함께 실수배 · 부호 · i배(맞바꿈) · 켤레를 건 것은 같은
+ * 문항이다. `same`과 달리 수끼리의 관계(같은 방향인지 등)는 지킨다.
+ */
+export function together(
+  zs: readonly (readonly [number, number])[],
+  ...rest: readonly unknown[]
+): string {
+  // 모든 수에 함께 같은 변환(z, -z, iz, -iz와 그 켤레)을 걸고, 모든 부분의 최대공약수로 나눈다.
+  const g = zs.flat().reduce((t, v) => gcd(t, Math.abs(v)), 0) || 1;
+  const keys: string[] = [];
+  for (const bar of [false, true])
+    for (let r = 0; r < 4; r++)
+      keys.push(
+        JSON.stringify([
+          zs.map(([a, b]) => {
+            let [p, q] = [a / g, (bar ? -b : b) / g];
+            for (let k = 0; k < r; k++) [p, q] = [-q, p];
+            return [p, q];
+          }),
+          rest,
+        ]),
+      );
+  return least(...keys);
+}
+/**
+ * 같은 문항의 열쇠(검토 공통 결정): 수마다 실수배 · 부호 · i배를 잊고, 켤레는 모든 수에 함께 걸어 둘 가운데 앞의 것을
+ * 고른다. 실수인 매개변수는 `rest`에 그대로 넣는다(부호를 잊어도 되면 부르는 쪽이 절댓값을 넣는다). 수마다 따로 바꾸어도
+ * 계산이 같은 문항(분수의 분자와 분모, 일차방정식의 계수처럼 따로 주어진 수)에만 쓴다.
+ */
+export function same(
+  zs: readonly (readonly [number, number])[],
+  ...rest: readonly unknown[]
+): string {
+  const one = zs.map(turned);
+  const bar = one.map(([p, q]) => (q ? [q, p] : [p, q]));
+  return least(JSON.stringify([one, rest]), JSON.stringify([bar, rest]));
+}
 /** 수 뒤의 목적격 조사 */
 export const eul = (k: number) =>
   [0, 1, 3, 6, 7, 8].includes(Math.abs(k) % 10) ? "을" : "를";

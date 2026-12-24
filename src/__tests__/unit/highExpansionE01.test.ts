@@ -16,20 +16,26 @@ const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
 const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
 const sizeOf = (f: (typeof v1)[number]) =>
   f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
+/** 두 twin 열쇠(글 하나나 글 목록)가 하나라도 같은가. `pickMore`는 열쇠 하나만 겹쳐도 같은 문항으로 본다. */
+const shared = (x: unknown, y: unknown) => {
+  const xs = [x].flat().map(String);
+  return [y].flat().some((k) => xs.includes(String(k)));
+};
 
 /**
  * 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. 고침 요청(판단이 같은 묶음 다섯까지 · 새 구조 넷 ·
  * 배수 · 부호 · 평행이동으로 같은 문항을 공개한 문항까지 막음)으로 처음 판(칸마다 29~39)보다 줄었다.
  */
+// 기본 객관식 · 심화하 객관식은 판단이 같은 묶음을 다섯 아래로 줄여 둘씩 줄었다(검토 11~16 · 82~87).
 const HC10201_CELLS = {
-  "기본 객관식": 26,
+  "기본 객관식": 24,
   "기본 단답형": 24,
   "기본 서술형": 19,
   "응용 객관식": 22,
   "응용 단답형": 19,
   "응용 서술형": 24,
   // digits-pure-count · negative-real-part-sum을 심화중 · 심화상에서 내려 받았다
-  "심화하 객관식": 23,
+  "심화하 객관식": 21,
   "심화하 단답형": 26,
   "심화하 서술형": 18,
   "심화중 객관식": 16,
@@ -51,13 +57,13 @@ describe("HC10201 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10201_CELLS);
   });
   it("새 구조는 열일곱이고 저마다 네 문항을 고른다(정답 자리 셋뿐인 객관식은 여섯, 꼴이 셋뿐인 것은 셋)", () => {
+    // two-numbers-same-real-part · perfect-square-two-cases는 판단이 같은 묶음이라 다섯 아래로 줄였다(검토 11~16 ·
+    // 82~87). 갈래가 둘이라 저마다 절반을 넘지 않으려면 넷이다.
     const other: Record<string, number> = {
       "lattice-circle-hyperbola": 6,
       "sign-of-parts-sum": 6,
       "grid-neither-count": 6,
       "abs-cases": 3,
-      "two-numbers-same-real-part": 6,
-      "perfect-square-two-cases": 6,
     };
     expect(x01Extra).toHaveLength(17);
     for (const s of x01Extra) {
@@ -95,12 +101,22 @@ describe("HC10201 확장 판", () => {
     }
   });
   it("늘린 객관식 유형마다 정답 번호 한 곳이 삼분의 일을 넘지 않는다", () => {
+    // two-numbers-same-real-part는 정답이 ①, ④, ⑤에만 온다. 검토(11~16)대로 여섯에서 줄이면 갈래마다 절반이라 넷이고,
+    // 넷을 세 자리에 두면 한 자리에 둘이 온다. 이 유형만 둘까지 둔다.
+    const twice = new Set(["two-numbers-same-real-part"]);
     for (const f of wide) {
       if (f.formats[0] !== "객관식") continue;
       const at = new Map<string, number>();
       for (let v = 0; v < sizeOf(f); v++) {
         const a = f.generate(0, v).answer;
         at.set(a, (at.get(a) ?? 0) + 1);
+      }
+      if (twice.has(f.high.spec.key)) {
+        expect(
+          Math.max(...at.values()),
+          `${f.id} ${[...at]}`,
+        ).toBeLessThanOrEqual(2);
+        continue;
       }
       expect(
         Math.max(...at.values()) * 3,
@@ -122,9 +138,7 @@ describe("HC10201 확장 판", () => {
           { twin?: Twin } | undefined
       )?.twin;
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(
-        JSON.stringify(twin!(...b)),
-      );
+      expect(shared(twin!(...a), twin!(...b)), key).toBe(true);
     }
   });
   it("확장한 공개 유형은 모두 처음 판에 있는 유형이다", () => {
@@ -154,6 +168,8 @@ const SAME: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
   ["abs-quadratic-pure", [3, -2, 1, 4], [3, -2, -4, -1]],
   // 늘린 공개 유형: y의 부호를 바꾸면 합이 차가 된다(검토 263)
   ["sum-of-absolute-values", [0, 5, 3], [1, 5, -3]],
+  // x, y를 함께 실수배(검토 123 · 125)
+  ["sum-of-absolute-values", [0, 5, 3], [0, 10, 6]],
   // (m, a)를 같은 배로(검토 295 · 300)
   ["zero-at-a-common-root", [1, 2], [2, 4]],
   ["zero-at-a-common-root", [1, 2], [-3, -6]],
