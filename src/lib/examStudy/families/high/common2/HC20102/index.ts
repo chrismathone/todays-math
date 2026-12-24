@@ -6,5 +6,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axisSumMin } from "./axis-sum-min";
+import { movingSumMin } from "./moving-sum-min";
+import { weightedSumMin } from "./weighted-sum-min";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20102", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20102",
+  specs: [axisSumMin, movingSumMin, weightedSumMin],
+};
