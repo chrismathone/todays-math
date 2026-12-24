@@ -82,7 +82,7 @@ const HC10214_CELLS = {
   "응용 단답형": 16,
   "응용 서술형": 10,
   "심화하 객관식": 13,
-  "심화하 단답형": 13,
+  "심화하 단답형": 10,
   "심화하 서술형": 10,
   "심화중 객관식": 10,
   "심화중 단답형": 14,
@@ -190,7 +190,8 @@ describe("HC10214 확장 판", () => {
       const gap = (rs: number[]) => Math.max(...rs) - Math.min(...rs);
       expect(m.answer).toBe(`$${hi - lo}$`);
       rulesHold(m.answer, m.wrong, [
-        [/양수 하나만/, gap([r, k])],
+        [/양수 (\$\d+\$ )?하나만/, gap([r, k])],
+        [/의 둘로 보았다/, gap([r, k * k, -k * k])],
         [/부호를 바꾸어 읽었다/, gap([-r, k, -k])],
         [/가장 큰 근과 가운데 근/, hi - mid],
         [/가운데 근과 가장 작은 근/, mid - lo],
@@ -287,20 +288,30 @@ describe("HC10214 확장 판", () => {
   });
 
   it("«같은 수» 열쇠: 근을 같은 배로 늘이거나 부호를 모두 바꾼 것을 같은 것으로 보고, 좌변이 같은 유형끼리 함께 쓴다", () => {
-    const keys = (key: string, ...a: unknown[]) => sameKeys(spec(key), a);
+    const keys = (key: string, ...a: unknown[]) => [...sameKeys(spec(key), a)];
     // 근 -1, ±6과 근 -2, ±12(두 배) · 부호를 모두 바꾼 것
     expect(keys("gap-of-extreme-roots-by-grouping", 1, 6, 0)).toEqual(keys("gap-of-extreme-roots-by-grouping", 2, 12, 0));
     expect(keys("gap-of-extreme-roots-by-grouping", 1, 6, 0)).toEqual(keys("gap-of-extreme-roots-by-grouping", -1, 6, 0));
     // 세 근이 -1, 6, -6이면 인수정리로 푸는 유형과 같은 열쇠
     expect(keys("gap-of-extreme-roots-by-grouping", 1, 6, 0)).toEqual(
-      keys("three-integer-roots-by-factor-theorem", [-6, -1, 6]),
+      expect.arrayContaining(keys("three-integer-roots-by-factor-theorem", [-6, -1, 6])),
     );
-    // (x-1)²(x²-2x+4): 서로 다른 실근의 합과 중근 계수 비교가 같은 열쇠 · 두 배로 늘인 것
-    expect(keys("distinct-real-sum-with-double-root", 1, -2, 4)).toEqual(
+    // HC10214 재검토 7: 근 -7, -1, 1과 근 -3, 3, 5(4만큼 옮김)는 답(근의 차)이 같아 같은 문항이다.
+    const shared = (x: string[], y: string[]) => x.some((k) => y.includes(k));
+    expect(shared(keys("gap-of-extreme-roots-by-grouping", 7, 1, 0), keys("gap-of-extreme-roots-by-grouping", -5, 3, 0))).toBe(true);
+    // 우변의 부호만 다른 (x+2)³=27과 (x+2)³=-27 · 일차항의 부호만 다른 x²-11x+k와 x²+11x+k
+    expect(keys("sum-of-imaginary-roots-of-shifted-cube", 2, 3)).toEqual(keys("sum-of-imaginary-roots-of-shifted-cube", 2, -3));
+    expect(
+      shared(keys("natural-k-for-three-distinct-real-roots", 3, -11), keys("natural-k-for-three-distinct-real-roots", 2, 11)),
+    ).toBe(true);
+    // (x-1)²(x²-2x+4)와 두 배로 늘인 것(distinct-real-sum-with-double-root는 재검토 8로 늘리지 않아 같은 열쇠 dq만 본다)
+    expect(keys("double-root-quartic-by-coefficient-comparison", 1, -2, 4, 0)).toEqual(
       keys("double-root-quartic-by-coefficient-comparison", 2, -4, 16, 0),
     );
     // 새 구조 둘은 (r, b)가 같으면 같은 열쇠 · 거울상도 같은 열쇠
-    expect(keys("k-values-for-a-double-root", 1, 6)).toEqual(keys("natural-k-for-three-distinct-real-roots", -1, -6));
+    expect(keys("natural-k-for-three-distinct-real-roots", -1, -6)).toEqual(
+      expect.arrayContaining(keys("k-values-for-a-double-root", 1, 6)),
+    );
     expect(keys("k-values-for-a-double-root", 1, 6)).not.toEqual(keys("k-values-for-a-double-root", 1, 8));
   });
 });

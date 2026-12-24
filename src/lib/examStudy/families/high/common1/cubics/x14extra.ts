@@ -132,7 +132,9 @@ const threeDistinct = spec({
       );
     },
     twin: (r, b) => kq(r, b),
-    same: (r, b) => [kq(r, b)],
+    // HC10214 재검토 7(32 · 34): 자연수 k의 범위는 b의 부호에 변하지 않아, 일차항의 부호만 다르면 빼는 값 하나만 다른
+    // 같은 문항이다. |b|로도 견준다.
+    same: (r, b) => [kq(r, b), `nb:${Math.abs(b)}`],
     count: 4,
   },
   make(r: number, b: number) {

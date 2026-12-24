@@ -27,7 +27,8 @@
  *   cubic-from-values-on-a-line: 공개한 판이 갈래마다 꼴을 하나씩 정해 두었고(겹치는 값 · 넣는 일차식 · 무리수의 어림),
  *   남은 조건은 같은 꼴을 평행이동하거나 같은 배로 늘인 것이다. 판단이 다른 꼴은 새 구조로 따로 세운다.
  */
-import { more, type HighExpansion } from "../../spec";
+import { rewrong } from "../../more";
+import { more, type HighCase, type HighExpansion } from "../../spec";
 import { grid, span } from "../grid";
 import { guarded } from "../quadratics/xmut";
 import { pick } from "../quadratics/xsame";
@@ -56,6 +57,14 @@ const qq = (p: number, q: number, S: number, T: number) =>
       return `qq:${frac(w, u)},${frac(S, u)},${frac(T, u * u)}`;
     })
     .sort()[0];
+/** 세 근 사이의 간격(평행이동 · 부호 · 배를 지운 것) */
+const gapKey = (rs: readonly number[]) => {
+  const [a, b, c] = [...rs].sort((x, y) => x - y);
+  const gs = [b - a, c - b];
+  const g = gcdOf(gs[0], gs[1]);
+  return `gp:${gs.map((v) => v / g).sort((x, y) => x - y).join(",")}`;
+};
+const gcdOf = (a: number, b: number): number => (b ? gcdOf(b, a % b) : Math.abs(a));
 /** 이차식 x²+sx+t의 값이 x=r에서 0 */
 const hits = (r: number, s: number, t: number) => r * r + s * r + t === 0;
 
@@ -72,8 +81,17 @@ export const x14: HighExpansion = guarded(
         each: () => pick(grid(NZ(-9, 9), span(1, 6), PLACE), "gap-of-extreme-roots-by-grouping"),
         test: (r, m) =>
           (Math.abs(r) === m && "근이 겹침") || (!small(300, fromRoots([r, m, -m])) && "계수가 큼"),
-        twin: (r, m) => roots3(r, m, -m).join("|"),
-        same: (r, m) => roots3(r, m, -m),
+        twin: (r, m) => gapKey([r, m, -m]),
+        // HC10214 재검토 7: 답(가장 큰 근과 가장 작은 근의 차)은 평행이동에 변하지 않아, 세 근을 옮긴 공개한 문항과 같은
+        // 문항이었다. 근 사이의 간격(평행이동 · 부호 · 배를 지운 것)으로도 견준다.
+        same: (r, m) => [...roots3(r, m, -m), gapKey([r, m, -m])],
+        // HC10214 재검토 9: 오답 설명의 문자 a는 발문에도 해설에도 없다. 그 문항의 수로 적는다.
+        patch: (item: HighCase, _r: number, m: number) =>
+          rewrong(
+            rewrong(item, "$x^2=a^2$의 근을 양수 하나만 썼다.", `$x^2=${m * m}$의 근을 양수 $${m}$ 하나만 썼다.`),
+            "$x^2=a^2$에서 $x=\\pm a^2$이라고 보았다.",
+            `$x^2=${m * m}$의 근을 $x=${m * m}$, $x=-${m * m}$의 둘로 보았다.`,
+          ),
         count: 3,
       }),
       "three-integer-roots-by-factor-theorem": more<[number[]]>({
@@ -88,7 +106,9 @@ export const x14: HighExpansion = guarded(
               .map((r) => [r] as [number[]]),
             "three-integer-roots-by-factor-theorem",
           ),
-        test: ([a, b, c]) => Math.abs(a * b * c) > 90 && "상수항이 큼",
+        // HC10214 재검토 8: 두 근의 합이 0이면 두 항씩 묶어 바로 인수분해된다(유형의 뜻인 인수정리가 쓰이지 않는다).
+        test: ([a, b, c]) =>
+          (Math.abs(a * b * c) > 90 && "상수항이 큼") || ((a + b) * (b + c) * (c + a) === 0 && "두 항씩 묶임"),
         twin: ([a, b, c]) => roots3(a, b, c).join("|"),
         same: ([a, b, c]) => roots3(a, b, c),
         count: 3,
@@ -101,8 +121,9 @@ export const x14: HighExpansion = guarded(
         each: () => pick(grid(NZ(-4, 4), NZ(-6, 6)), "sum-of-imaginary-roots-of-shifted-cube"),
         test: (a, b) => a === b && "실근이 0",
         // 근을 같은 배로 늘이면 (a, b)가 같은 배가 되고, x → -x이면 둘의 부호가 바뀐다.
-        twin: (a, b) => `cs:${frac(a, b)}`,
-        same: (a, b) => [`cs:${frac(a, b)}`],
+        // HC10214 재검토 7: 우변의 부호만 바꾼 것(4 = 공개-11)도 같은 문항으로 본다.
+        twin: (a, b) => `cs:${frac(Math.abs(a), Math.abs(b))}`,
+        same: (a, b) => [`cs:${frac(Math.abs(a), Math.abs(b))}`],
         count: 3,
       }),
       "constant-from-root-then-product-of-others": more<[number, number, number, number]>({
@@ -143,7 +164,8 @@ export const x14: HighExpansion = guarded(
           );
         },
         twin: (p, q, S, T) => qq(p, q, S, T),
-        same: (p, q, S, T) => [qq(p, q, S, T)],
+        // HC10214 재검토 7: 나머지 두 근의 곱은 상수항과 주어진 두 근만으로 정해져(18 = 공개-46), 주어진 근의 비로도 견준다.
+        same: (p, q, S, T) => [qq(p, q, S, T), `pq:${[frac(p, q), frac(q, p)].sort()[0]}`],
         count: 3,
       }),
       "box-length-from-volume": more<[number, number, number]>({
@@ -196,6 +218,8 @@ export const x14: HighExpansion = guarded(
           const D = b * b - 4 * c;
           return (
             (D === 0 && "중근") ||
+            // HC10214 재검토 8: 남은 근이 허근이면 서로 다른 실근이 처음 찾은 중근 하나뿐이라, 첫 근에서 멈춰도 답이 맞다.
+            (D < 0 && "실근이 하나뿐") ||
             (D > 0 && !square(D) && "무리수인 근") ||
             (hits(p, b, c) && "근이 겹침") ||
             (!small(120, mulc(fromRoots([p, p]), [1, b, c])) && "계수가 큼")
@@ -203,7 +227,9 @@ export const x14: HighExpansion = guarded(
         },
         twin: (p, b, c) => dq(p, b, c),
         same: (p, b, c) => [dq(p, b, c)],
-        count: 3,
+        // HC10214 재검토 8로 뺐다: 남은 근이 실근인 갈래는 공개한 다섯 가운데 넷이 이미 써서 더할 수 없고, 허근인 갈래는
+        // 서로 다른 실근이 하나뿐이라 첫 근에서 멈춰도 답이 맞는다.
+        count: 0,
       }),
       "double-root-quartic-by-coefficient-comparison": more<[number, number, number, number]>({
         domain: "(x-r)²(x²+sx+t)(r은 ±1~±3, s는 -5~5, t는 ±1~±9)",
@@ -236,7 +262,8 @@ export const x14: HighExpansion = guarded(
           (m * m === k && "상수항이 0") ||
           (!small(150, mulc([1, -r], [1, -2 * m, m * m - k])) && "계수가 큼"),
         twin: (r, m, k) => `rc:${frac(r, m)},${frac(k, m * m)}`,
-        same: (r, m, k) => [`rc:${frac(r, m)},${frac(k, m * m)}`],
+        // HC10214 재검토 7: 묻는 식은 무리수인 근 α만으로 정해져 정수인 근은 답에 쓰이지 않는다(38 ≒ 공개-140, α → -α).
+        same: (r, m, k) => [`rc:${frac(r, m)},${frac(k, m * m)}`, `rq2:${Math.abs(m)},${k}`],
         count: 3,
       }),
     },
