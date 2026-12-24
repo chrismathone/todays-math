@@ -43,9 +43,9 @@ const HC10213_CELLS = {
   "기본 서술형": 10,
   "응용 객관식": 10,
   "응용 단답형": 17,
-  "응용 서술형": 13,
+  "응용 서술형": 11,
   "심화하 객관식": 14,
-  "심화하 단답형": 13,
+  "심화하 단답형": 17,
   "심화하 서술형": 10,
   "심화중 객관식": 10,
   "심화중 단답형": 14,
@@ -152,30 +152,142 @@ describe("HC10213 확장 판", () => {
     }
   });
 
-  it("실근을 가질 때 a²+ma의 최솟값: 답은 발문의 방정식에서 실근이 있는 a를 훑어 구한 값이다", () => {
-    for (const { a, m } of made("minimum-where-real-roots")) {
-      const [, , mm] = a;
-      // 발문의 상수항 «±pa±q»를 글에서 읽는다.
-      const hit = /^([+-]\d*)a([+-]\d+)$/.exec(String(m.slots[0]));
-      expect(hit, String(m.slots[0])).not.toBeNull();
-      const p = hit![1] === "+" ? 1 : hit![1] === "-" ? -1 : Number(hit![1]);
-      const q = Number(hit![2]);
-      const ok = span(-40, 40, 0.25).filter((t) => 4 * t * t - 4 * (p * t + q) >= 0);
-      const best = Math.min(...ok.map((t) => t * t + mm * t));
-      expect(m.answer).toBe(`$${best}$`);
-      // 범위를 생각하지 않은 꼭짓점의 값과 답이 다른 문항이 섞여 있어야 판단이 둘이다.
+  /** 발문의 «+2a-6» 꼴(a의 계수 · 상수)을 읽는다. */
+  const readLin = (t: string) => {
+    const hit = /^([+-]\d*)a([+-]\d+)$/.exec(t);
+    expect(hit, t).not.toBeNull();
+    const u = hit![1] === "+" ? 1 : hit![1] === "-" ? -1 : Number(hit![1]);
+    return [u, Number(hit![2])] as const;
+  };
+
+  it("두 방정식이 모두 실근을 가질 때 a²+ma의 최댓값과 최솟값의 합: 답은 두 판별식이 모두 0 이상인 a를 훑어 구한 값이다", () => {
+    for (const { a, m } of made("extremes-where-two-real-roots")) {
+      const mm = a[4];
+      const [u1, w1] = readLin(String(m.slots[0]));
+      const [u2, w2] = readLin(String(m.slots[1]));
+      // 판별식을 발문의 식 그대로 세운다: x²∓2ax+(a²+ua+w)=0의 D/4 = a² - (a²+ua+w)
+      const d1 = (t: number) => t * t - (t * t + u1 * t + w1);
+      const d2 = (t: number) => t * t - (t * t + u2 * t + w2);
+      const ok = span(-40, 40, 0.25).filter((t) => d1(t) >= 0 && d2(t) >= 0);
+      const ys = ok.map((t) => t * t + mm * t);
+      expect(m.answer).toBe(`$${Math.max(...ys) + Math.min(...ys)}$`);
+      // 조건 하나를 지우면 범위가 한쪽으로 열려 최댓값이 없다(두 조건이 모두 답에 쓰인다).
+      expect(span(-40, 40, 0.25).filter((t) => d1(t) >= 0).length).toBeGreaterThan(ok.length);
+      expect(span(-40, 40, 0.25).filter((t) => d2(t) >= 0).length).toBeGreaterThan(ok.length);
     }
-    const gaps = made("minimum-where-real-roots").filter(({ m }) => m.branch === "축이 두 범위 사이에 있음");
-    expect(gaps.length).toBeGreaterThan(0);
+    const branches = new Set(made("extremes-where-two-real-roots").map(({ m }) => m.branch));
+    expect(branches.size).toBe(2);
+  });
+
+  it("두 정수 x, y의 이차식의 최솟값: 답은 조건을 만족하는 정수의 짝을 훑어 구한 값이고, 실수일 때의 값을 올리거나 내린 것과 다르다", () => {
+    const list = made("integer-pair-on-line");
+    for (const { a, m } of list) {
+      const [p, mm, s, A, B] = a;
+      const vals: number[] = [];
+      const reals: number[] = [];
+      for (const y of span(-60, 60)) {
+        if ((s - mm * y) % p) continue;
+        const x = (s - mm * y) / p;
+        vals.push(A * x * x + B * y * y);
+      }
+      for (const y of span(-60, 60, 1 / 64)) {
+        const x = (s - mm * y) / p;
+        reals.push(A * x * x + B * y * y);
+      }
+      const best = Math.min(...vals);
+      expect(m.answer).toBe(`$${best}$`);
+      const real = Math.min(...reals);
+      expect([Math.floor(real), Math.ceil(real)]).not.toContain(best);
+    }
+    expect(new Set(list.map(({ m }) => m.branch)).size).toBe(2);
+  });
+
+  it("객관식 오답의 값은 적힌 잘못대로 다시 계산한 값이다(remainder-links · cross-term · linear-condition)", () => {
+    const xs = (lo: number, hi: number) => span(lo, hi, 0.25);
+    const ext = (f: (t: number) => number, lo: number, hi: number) => {
+      const ys = xs(lo, hi).map(f);
+      return { max: Math.max(...ys), min: Math.min(...ys) };
+    };
+    const tips = (f: (t: number) => number, lo: number, hi: number) => [f(lo), f(hi)];
+    let seen = 0;
+    for (const key of ["remainder-links-coefficients~2", "cross-term-two-steps~2", "linear-condition-two-variables~2"]) {
+      for (const { a, m } of made(key)) {
+        const wrongs = (m.wrong ?? []) as readonly (readonly [unknown, string])[];
+        expect(wrongs.length).toBeGreaterThan(0);
+        for (const [val, why] of wrongs) {
+          let want: number | undefined;
+          if (key === "remainder-links-coefficients~2") {
+            const [c, R, lo, hi] = a;
+            const up = c < 0; // ab=a(B-ca)의 이차항 -c
+            const B = R - c * c;
+            const best = (g: (t: number) => number) => (up ? ext(g, lo, hi).min : ext(g, lo, hi).max);
+            const right = (t: number) => t * (B - c * t);
+            if (/부호를 잘못/.test(why)) want = best((t) => t * (B + c * t));
+            else if (/빠뜨려/.test(why)) want = best((t) => t * (R - c * t));
+            else if (/대신/.test(why)) want = up ? ext(right, lo, hi).max : ext(right, lo, hi).min;
+            else if (/양 끝의 값만/.test(why)) want = up ? Math.min(...tips(right, lo, hi)) : Math.max(...tips(right, lo, hi));
+            else if (/꼭짓점의 값을 답했다/.test(why)) want = right(B / (2 * c));
+            else if (/그때의 \$b\$/.test(why)) {
+              const v0 = best(right);
+              const t0 = xs(lo, hi).find((t) => right(t) === v0)!;
+              want = B - c * t0;
+            }
+          } else if (key === "cross-term-two-steps~2") {
+            const [j, e, A, h, k, lo, hi] = a;
+            const G = (y: number) => A * (y - h) ** 2 + k;
+            const g = ext(G, lo, hi);
+            const y0 = xs(lo, hi).find((t) => G(t) === g.min)!;
+            if (/양 끝의 값만/.test(why)) want = Math.min(...tips(G, lo, hi));
+            else if (/꼭짓점의 값을 답했다/.test(why)) want = k;
+            else if (/상수/.test(why)) want = g.min + e * e;
+            else if (/최댓값을 답했다/.test(why)) want = g.max;
+            else if (/G\(0\)/.test(why)) want = G(0);
+            else if (/\$x\$의 값/.test(why)) want = j * y0 + e;
+            else if (/\$y\$의 값/.test(why)) want = y0;
+          } else {
+            // x+my=s, 식 Ax²+By²+Cx. x=s-my를 넣은 식을 y로 훑는다.
+            const [mm, s, A, B, C] = a;
+            const g = (y: number) => A * (s - mm * y) ** 2 + B * y * y + C * (s - mm * y);
+            const noC = (y: number) => A * (s - mm * y) ** 2 + B * y * y;
+            const up = A * mm * mm + B > 0;
+            const wide = span(-40, 40, 1 / 16);
+            const best = (f: (t: number) => number) => (up ? Math.min(...wide.map(f)) : Math.max(...wide.map(f)));
+            const k = best(g);
+            const y0 = wide.find((t) => g(t) === k)!;
+            if (/\$0\$으로 놓고/.test(why)) want = g(0);
+            else if (/더했다/.test(why)) want = 2 * g(0) - k;
+            else if (/\$y\$의 값/.test(why)) want = y0;
+            else if (/\$x\$의 값/.test(why)) want = s - mm * y0;
+            else if (/일차항을 빠뜨리고/.test(why)) want = best(noC);
+          }
+          expect(want, `${key} ${JSON.stringify(a)} ${why}`).toBeDefined();
+          expect(Number(val), `${key} ${JSON.stringify(a)} ${why}`).toBe(want);
+          seen++;
+        }
+        expect(new Set(wrongs.map(([w]) => String(w))).size).toBe(wrongs.length);
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
   });
 
   it("«같은 수» 열쇠: 좌우 대칭 · 배수 · 평행이동을 같은 것으로 본다", () => {
     const keys = (key: string, ...a: number[]) => sameKeys(spec(key), a);
-    // 축 1, 범위 [-2, 2]와 축 -1(좌우 대칭) · 식 전체를 두 배
+    // 축 1, 범위 [-2, 2]와 축 -1(좌우 대칭) · 식 전체를 -2배
     expect(keys("extremes-on-circle-condition", 2, 1, 2)).toEqual(keys("extremes-on-circle-condition", 2, 1, -2));
     expect(keys("extremes-on-circle-condition", 2, 1, 2)).toEqual(keys("extremes-on-circle-condition", 2, -2, -4));
-    // 두 근 -2, 4와 축 5를 오른쪽으로 1만큼 옮긴 것
-    expect(keys("minimum-where-real-roots", -2, 4, -10)).toEqual(keys("minimum-where-real-roots", -1, 5, -12));
-    expect(keys("minimum-where-real-roots", -2, 4, -10)).not.toEqual(keys("minimum-where-real-roots", -2, 4, 4));
+    // 범위 [-1, 4]와 축 5를 오른쪽으로 1만큼 옮긴 것(범위를 정하는 u₁, u₂는 열쇠에 들지 않는다)
+    expect(keys("extremes-where-two-real-roots", 2, -2, -1, 4, -10)).toEqual(
+      keys("extremes-where-two-real-roots", 1, -3, 0, 5, -12),
+    );
+    // 축이 오른쪽 끝 밖 1(a=5)과 왼쪽 끝 밖 1(a=-2)은 좌우 대칭이라 같고, 축이 안(a=2)인 것과는 다르다.
+    expect(keys("extremes-where-two-real-roots", 2, -2, -1, 4, -10)).toEqual(
+      keys("extremes-where-two-real-roots", 2, -2, -1, 4, 4),
+    );
+    expect(keys("extremes-where-two-real-roots", 2, -2, -1, 4, -10)).not.toEqual(
+      keys("extremes-where-two-real-roots", 2, -2, -1, 4, -4),
+    );
+    // x+3y=5와 x+3y=8(축이 1만큼 옮겨짐), 식 x²+2y²와 2x²+4y²
+    expect(keys("integer-pair-on-line", 1, 3, 5, 1, 2)).toEqual(keys("integer-pair-on-line", 1, 3, 5, 2, 4));
+    expect(keys("integer-pair-on-line", 1, 3, 5, 1, 2)).not.toEqual(keys("integer-pair-on-line", 2, 3, 5, 1, 2));
   });
 });

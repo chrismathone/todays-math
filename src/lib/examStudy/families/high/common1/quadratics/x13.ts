@@ -26,10 +26,11 @@
  * - three-variables-two-conditions: 공개한 다섯 문항 가운데 넷이 «아래쪽 끝이 0» 갈래라 이미 반을 넘었다. 다른 갈래로
  *   셋 이상을 더해야 하는데, z의 범위 · 축의 꼴이 서로 다른 조건이 둘뿐이다(끝이 정수인 조건이 드물다).
  */
-import { more, type HighExpansion } from "../../spec";
+import { reline, remark, retext } from "../../more";
+import { more, type HighCase, type HighExpansion } from "../../spec";
 import { grid, span } from "../grid";
-import { at, peak, product2, top, type Tri } from "./kit";
-import { geo, pick, ranges, within } from "./xsame";
+import { at, ends, lineT, peak, product2, split, top, type Tri } from "./kit";
+import { addTo, foldForward, geo, pick, ranges, within } from "./xsame";
 import { q13 } from "./q13";
 import { x13Extra } from "./x13extra";
 import { guarded } from "./xmut";
@@ -63,11 +64,41 @@ export const x13: HighExpansion = guarded(
           const g: Tri = [A * m * m + B, -2 * A * s * m - C * m || 0, A * s * s + C * s];
           if (!g[0]) return "이차식이 아님";
           const [h, k] = top(g);
-          return (!Number.isInteger(h) && "꼭짓점이 정수가 아님") || (!within(40, k, g[2]) && "값이 큼");
+          const x0 = s - m * h;
+          return (
+            (!Number.isInteger(h) && "꼭짓점이 정수가 아님") ||
+            (!within(40, k, g[2]) && "값이 큼") ||
+            // HC10213 검토: 최대(최소)가 되는 x나 y가 0이면 «한 문자를 0으로 놓은» 잘못으로도 정답이 나온다.
+            ((h === 0 || x0 === 0) && "최대가 되는 문자가 0") ||
+            // 문자의 값을 답해도 맞는 문항
+            ((k === h || k === x0) && "답이 문자의 값과 같음")
+          );
         },
-        // 식 전체의 부호를 바꾼 것(최대 ↔ 최소)과 조건식의 부호(m의 부호)는 같은 판단이다.
-        twin: (m, _s, A, B, C) => lcKey(m, A, B, C),
-        same: (m, _s, A, B, C) => [lcKey(m, A, B, C)],
+        // 식 전체의 부호를 바꾼 것(최대 ↔ 최소)과 조건식의 부호(m의 부호)는 같은 판단이다. HC10213 검토: x를 평행이동하면
+        // x의 일차항이 생기므로(공개-2와 1이 그 짝), 일차항의 유무는 열쇠에서 지운다.
+        twin: (m, _s, A, B) => lcKey(m, A, B),
+        same: (m, _s, A, B) => [lcKey(m, A, B)],
+        // HC10213 검토: 오답을 적힌 잘못대로 다시 계산한다.
+        patch: (item: HighCase, m: number, s: number, A: number, B: number, C: number, under: number) => {
+          const g: Tri = [A * m * m + B, -2 * A * s * m - C * m || 0, A * s * s + C * s];
+          const [h, k] = top(g);
+          const noC: Tri = [A * m * m + B, -2 * A * s * m || 0, A * s * s];
+          const kc = top(noC)[1];
+          const name = g[0] > 0 ? "최솟값" : "최댓값";
+          return rewrongs(item, () =>
+            split(
+              k,
+              [
+                [g[2], "$y$의 값을 $0$으로 놓고 그때의 식의 값을 답했다."],
+                [2 * g[2] - k, "완전제곱식으로 고칠 때 빼야 할 수를 더했다."],
+                [h, `식의 값이 아니라 ${name}을 가지는 $y$의 값을 답했다.`],
+                [s - m * h, `식의 값이 아니라 ${name}을 가지는 $x$의 값을 답했다.`],
+                ...(C && Number.isInteger(kc) ? [[kc, "$x$의 일차항을 빠뜨리고 남은 식의 " + name + "을 구했다."] as [number, string]] : []),
+              ],
+              under,
+            ),
+          );
+        },
         // 공개한 다섯 문항이 3 · 2로 나뉘어 갈래마다 반(넷)까지 채우면 셋이 끝이다.
         count: 3,
       }),
@@ -95,6 +126,15 @@ export const x13: HighExpansion = guarded(
         // 높이의 차는 꼭짓점의 높이 k에 닿지 않는다. 축에서 두 끝까지의 거리의 비만 판단을 정한다.
         twin: (h, _k, lo, hi) => `ht:${geo(h, lo, hi)}`,
         same: (h, _k, lo, hi) => [`ht:${geo(h, lo, hi)}`],
+        // HC10213 검토: 발문이 단위(m)를 물었으므로 결론에 단위를 붙인다.
+        patch: (item: HighCase, h: number, k: number, lo: number, hi: number) => {
+          const e = ends(peak(-5, h, k), lo, hi);
+          return reline(
+            item,
+            item.steps.length - 1,
+            `따라서 두 높이의 차는 $${e.max}-${e.min}=${e.max - e.min}\\,\\mathrm{m}$이다.`,
+          );
+        },
         // 공개한 판(3 · 2)과 합쳐 갈래마다 반을 넘기지 않으면 하나뿐이다.
         count: 1,
       }),
@@ -125,7 +165,11 @@ export const x13: HighExpansion = guarded(
         },
         // 가격과 한 번에 바꾸는 값, 판매량과 그 변화를 같은 배수로 바꾼 것은 같은 문항이다. 남는 것은 횟수의 꼴이다.
         twin: (p, c, d, e, way) => psKey(p, c, d, e, way),
-        same: (p, c, d, e, way) => [psKey(p, c, d, e, way)],
+        // HC10213 검토: 가격과 판매량의 관계(판매량 = c - e(P-p)/d)가 같으면 출발 가격과 올리고 내리는 방향만 다른 같은
+        // 문항이다(공개-18과 5). 판매량이 0이 되는 가격으로도 막는다.
+        same: (p, c, d, e, way) => [psKey(p, c, d, e, way), `pz:${p + (c * d) / e}`],
+        // 결론에 단위(원)를 붙인다.
+        patch: (item: HighCase) => retext(item, /=(\d+)\$이고, 이때/, "=$1$$원이고, 이때"),
         count: 3,
       }),
       "nonnegative-linear-condition": more<[number, number, number, number, number]>({
@@ -168,12 +212,31 @@ export const x13: HighExpansion = guarded(
           if (!Number.isInteger(h)) return "축이 정수가 아님";
           if (h === bound) return "축이 끝";
           const g: Tri = [1, a + C, b];
-          const x = (a > 0 ? h >= bound : h <= bound) ? h : bound;
-          return (!sq(a * x + b) && "y가 정수가 아님") || (!within(40, at(g, x)) && "값이 큼");
+          const inside = a > 0 ? h >= bound : h <= bound;
+          const x = inside ? h : bound;
+          return (
+            (!sq(a * x + b) && "y가 정수가 아님") ||
+            (!within(40, at(g, x)) && "값이 큼") ||
+            // HC10213 검토: 꼭짓점이 숨은 범위에 들면 «x가 모든 실수»로 풀어도 답이 같아 범위가 답에 쓰이지 않는다.
+            (inside && "꼭짓점이 범위 안")
+          );
         },
         twin: (a, b, C) => sqKey(a, b, C),
         same: (a, b, C) => [sqKey(a, b, C)],
-        count: 3,
+        // HC10213 검토: y²=t(t≥0)로 놓는 풀이와 축을 말하지 않는 풀이를 허용하고, g(x)를 세우는 단계를 기준 2에 넣는다.
+        patch: (item: HighCase) =>
+          addTo(
+            foldForward(
+              addTo(item, 0, 2, "$y^2=t$로 놓고 $t\\ge 0$을 밝혀 $x$를 $t$의 식으로 나타낸 뒤 $t$의 이차함수로 풀어도 된다."),
+              1,
+            ),
+            1,
+            2,
+            "축을 말하지 않고, 완전제곱식에서 $x$가 범위의 끝에서 멀어질수록 제곱하는 부분이 커짐을 들어 범위의 끝에서 최솟값을 가짐을 보여도 된다.",
+          ),
+        // 꼭짓점이 숨은 범위 밖인 갈래 하나만 남아 갈래 상한(공개분과 합친 수의 절반)에 맞춘다. 공개분에 그 갈래가
+        // 이미 셋이어서 하나만 더할 수 있다.
+        count: 1,
       }),
       "remainder-links-coefficients": more<[number, number, number, number, number]>({
         domain: "x-c(c는 ±1~±3)로 나눈 나머지 R은 -12~12, a의 범위 lo~hi(lo는 -4~4, 길이 2~6)",
@@ -198,6 +261,37 @@ export const x13: HighExpansion = guarded(
         },
         twin: (c, R, lo, hi) => `rl:${geo((R - c * c) / (2 * c), lo, hi)}`,
         same: (c, R, lo, hi) => [`rl:${geo((R - c * c) / (2 * c), lo, hi)}`],
+        // HC10213 검토: 공개 판의 오답 가운데 «부호를 잘못 썼다» · «이차항을 빠뜨렸다»는 그 잘못으로 세운 식의 최댓값
+        // (최솟값)이 아니라 정답의 a에서의 값이었고, «축이 범위에 드는지 살피지 않았다»는 축이 안일 때와 밖일 때의 잘못이
+        // 다른데 글이 같았다. 적힌 잘못대로 세운 식을 범위에서 다시 풀어 보기를 짓는다.
+        patch: (item: HighCase, c: number, R: number, lo: number, hi: number, under: number) => {
+          const B = R - c * c;
+          const up = c < 0;
+          const best = (f: Tri) => {
+            const e = ends(f, lo, hi);
+            return up ? e.min : e.max;
+          };
+          const f: Tri = [-c, B, 0];
+          const e = ends(f, lo, hi);
+          const v = best(f);
+          const name = up ? "최솟값" : "최댓값";
+          const tips = [at(f, lo), at(f, hi)];
+          return rewrongs(item, () =>
+            split(
+              v,
+              [
+                [up ? e.max : e.min, `${name} 대신 ${up ? "최댓값" : "최솟값"}을 답했다.`],
+                e.inside
+                  ? [up ? Math.min(...tips) : Math.max(...tips), "꼭짓점을 살피지 않고 양 끝의 값만 견주었다."]
+                  : [e.k, "축이 범위 밖에 있는데도 꼭짓점의 값을 답했다."],
+                [best([c, B, 0]), `나머지정리로 얻은 식에서 $a$의 부호를 잘못 써 $b=${lineT(c, B, "a")}$로 놓고 ${name}을 구했다.`],
+                [best([-c, R, 0]), `나머지정리에서 $x^2$에 넣은 값 $${c * c}$를 빠뜨려 $b=${lineT(-c, R, "a")}$로 놓고 ${name}을 구했다.`],
+                [B - c * (up ? e.minAt : e.maxAt), `$ab$의 ${name}이 아니라 그때의 $b$의 값을 답했다.`],
+              ],
+              under,
+            ),
+          );
+        },
         count: 4,
       }),
       "equal-ratio-three-variables": more<[number, number, number, number, number]>({
@@ -256,22 +350,71 @@ export const x13: HighExpansion = guarded(
             ),
             "cross-term-two-steps",
           ),
-        test: (_j, _e, A, h, k, lo, hi) =>
-          (!off(h, lo, hi) && "축이 끝") || (!within(40, ...values(peak(A, h, k), lo, hi)) && "값이 큼"),
+        test: (j, e, A, h, k, lo, hi) => {
+          if (!off(h, lo, hi)) return "축이 끝";
+          const G = peak(A, h, k);
+          if (!within(40, ...values(G, lo, hi))) return "값이 큼";
+          const r = ends(G, lo, hi);
+          // HC10213 검토: 최소가 되는 x가 0이면 x=0을 넣기만 해도, 더한 식 (jy+e)²을 통째로 빼지 않아도 정답이 나온다.
+          const xs = j * r.minAt + e;
+          const kept: Tri = [G[0] + j * j, G[1] + 2 * j * e, G[2] + e * e];
+          return (
+            (xs === 0 && "최소가 되는 x가 0") ||
+            (ends(kept, lo, hi).min === r.min && "더한 식을 빼지 않아도 같음") ||
+            ((r.min === xs || r.min === r.minAt) && "답이 문자의 값과 같음")
+          );
+        },
         twin: (_j, _e, _A, h, _k, lo, hi) => `ct:${geo(h, lo, hi)}`,
         same: (_j, _e, _A, h, _k, lo, hi) => [`ct:${geo(h, lo, hi)}`],
+        // HC10213 검토: 오답을 적힌 잘못대로 다시 계산한다. «축이 범위에 드는지 살피지 않았다»는 축이 안일 때와 밖일 때를
+        // 나누고, «더한 수를 빼지 않았다»는 상수 e²만 빼지 않은 것으로 좁히며, 최댓값은 G(y)의 최댓값이라고 적는다.
+        patch: (item: HighCase, j: number, e: number, A: number, h: number, k: number, lo: number, hi: number, under: number) => {
+          const G = peak(A, h, k);
+          const r = ends(G, lo, hi);
+          const v = r.min;
+          const tips = [at(G, lo), at(G, hi)];
+          return rewrongs(item, () =>
+            split(
+              v,
+              [
+                r.inside
+                  ? [Math.min(...tips), "꼭짓점을 살피지 않고 $G(y)$의 양 끝의 값만 견주었다."]
+                  : [k, "축이 범위 밖에 있는데도 $G(y)$의 꼭짓점의 값을 답했다."],
+                ...(e ? [[v + e * e, `완전제곱식을 만들며 빼야 할 식 가운데 상수 $${e * e}$를 빼지 않았다.`] as [number, string]] : []),
+                [r.max, "$G(y)$의 최솟값이 아니라 최댓값을 답했다."],
+                ...(lo <= 0 && 0 <= hi ? [[G[2], "$y=0$을 넣은 $G(0)$의 값을 답했다."] as [number, string]] : []),
+                [j * r.minAt + e, "식의 값이 아니라 최솟값을 가지는 $x$의 값을 답했다."],
+                [r.minAt, "식의 값이 아니라 최솟값을 가지는 $y$의 값을 답했다."],
+              ],
+              under,
+            ),
+          );
+        },
         count: 3,
       }),
     },
     extra: x13Extra,
+    // 차시 전체 «같은 수» 열쇠를 켠다(HC10213 검토 — HC10212와 같은 기준). 유형마다 제 머리글자의 열쇠를 쓴다.
+    same: {},
   },
   q13,
 );
 
-/** 조건식 x+my=s에서 식 Ax²+By²+Cx의 꼴(식 전체의 부호를 지운다) */
-function lcKey(m: number, A: number, B: number, C: number) {
+/** 조건식 x+my=s에서 식 Ax²+By²(+Cx)의 꼴(식 전체의 부호를 지우고, 평행이동으로 생기는 일차항은 보지 않는다) */
+function lcKey(m: number, A: number, B: number) {
   const s = Math.sign(A);
-  return `lc:${Math.abs(m)}|${A * s}|${B * s}|${C ? 1 : 0}`;
+  return `lc:${Math.abs(m)}|${A * s}|${B * s}`;
+}
+/**
+ * 오답을 다시 지을 때 실제 잘못이 넷보다 적으면 보기를 비운다(고르는 단계가 `realWrong`으로 버린다). 공개한 조건을
+ * 다시 만들 때(갈래와 답을 셀 때)는 보기를 쓰지 않으므로 던지지 않는다.
+ */
+function rewrongs(item: HighCase, make: () => HighCase["wrong"]): HighCase {
+  try {
+    return { ...item, wrong: make() };
+  } catch {
+    return { ...item, wrong: [] };
+  }
 }
 function psKey(p: number, c: number, d: number, e: number, way: number) {
   const [h] = top(product2(p, way * d, c, -way * e));

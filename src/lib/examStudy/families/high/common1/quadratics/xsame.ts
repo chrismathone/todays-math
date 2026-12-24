@@ -31,6 +31,27 @@ export function axisInCriterion(item: HighCase): HighCase {
 /** 정수를 읽은 소리의 끝에 받침이 있으면 «을», 없으면 «를»(2 이 · 4 사 · 5 오 · 9 구만 받침이 없다). */
 export const eul = (n: number) => ([2, 4, 5, 9].includes(Math.abs(n) % 10) ? "를" : "을");
 
+/** 해설 줄 i(채점 줄이 아닌 줄)를 바로 뒤의 채점 줄의 만점 문장 앞에 붙인다. 뒤에 채점 줄이 없으면 그대로 둔다. */
+export function foldForward(item: HighCase, i: number): HighCase {
+  const l = item.steps[i];
+  const next = item.steps[i + 1];
+  if (typeof l !== "string" || next === undefined || typeof next === "string") return item;
+  const steps = [...item.steps];
+  steps.splice(i, 2, [`${l} ${next[0]}`, ...next.slice(1)] as unknown as HighCase["steps"][number]);
+  return keepFive({ ...item, steps });
+}
+
+/** 채점 줄 i의 한 칸(1 부분 점수 · 2 허용 풀이 · 3 흔한 오류)의 문장 끝에 덧붙인다. */
+export function addTo(item: HighCase, i: number, part: 1 | 2 | 3, text: string): HighCase {
+  const l = item.steps[i];
+  if (l === undefined || typeof l === "string") return item;
+  const row = [...l] as string[];
+  row[part] = `${row[part]} ${text}`;
+  const steps = [...item.steps];
+  steps[i] = row as unknown as HighCase["steps"][number];
+  return { ...item, steps };
+}
+
 /** 해설 줄 i(채점 줄이 아닌 줄)를 바로 앞의 채점 줄의 만점 문장 끝에 붙인다. 앞에 채점 줄이 없으면 그대로 둔다. */
 export function foldBack(item: HighCase, i: number): HighCase {
   const l = item.steps[i];
