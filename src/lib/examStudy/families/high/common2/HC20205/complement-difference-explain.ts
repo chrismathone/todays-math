@@ -10,16 +10,21 @@ import { spec } from "../../spec";
 import { DIVISORS } from "./pre";
 import { listMath, minus, rosterTex, span, sum, sumTex } from "./sets";
 
-/** [n, m, k, 꼴(A 가 배수이면 2 · B 가 k 의 배수이면 1 을 더함)] — B 가 홀수이면 k 는 0 */
+/**
+ * [n, m, k, 꼴(A 가 배수이면 2 · B 가 k 의 배수이면 1 을 더함 · 4 는 A 가 배수, B 가 짝수)] — B 가 홀수 · 짝수이면 k 는 0
+ * (재검토 HC20205b 6: 꼴 2 는 m=3 만 되어 49 · 52 · 56 이 U 의 끝만 달랐다 — 둘을 B=짝수인 꼴 4 로 바꾼다.)
+ */
 type A = [number, number, number, number];
+/** B 가 k 의 배수인 꼴 */
+const byK = (form: number) => form === 1 || form === 3;
+const inB = (x: number, k: number, form: number) =>
+  byK(form) ? x % k === 0 : form === 4 ? x % 2 === 0 : x % 2 === 1;
 const setA = (n: number, m: number, form: number) =>
   form >= 2
     ? span(1, n).filter((x) => x % m === 0)
     : span(1, n).filter((x) => m % x === 0);
 const setB = (n: number, k: number, form: number) =>
-  form % 2
-    ? span(1, n).filter((x) => x % k === 0)
-    : span(1, n).filter((x) => x % 2 === 1);
+  span(1, n).filter((x) => inB(x, k, form));
 export function partsB5(n: number, m: number, k: number, form: number) {
   const U = span(1, n);
   const a = setA(n, m, form);
@@ -49,10 +54,16 @@ const HEAD = (form: number) =>
     form >= 2
       ? "$A=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$"
       : "$A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$"
-  }, ${form % 2 ? "$B=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$" : "$B=\\{x\\mid x\\in U,\\ x\\text{는 홀수}\\}$"}에 대하여`;
+  }, ${byK(form) ? "$B=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$" : `$B=\\{x\\mid x\\in U,\\ x\\text{는 ${form === 4 ? "짝수" : "홀수"}}\\}$`}에 대하여`;
 const TAIL =
   " 집합 $A^{C}$의 원소의 개수를 $p$, 집합 $A-B$의 모든 원소의 합을 $q$라 할 때, $p+q$의 값을 구하는 과정을 서술하시오.";
-const BRANCH = ["약수 · 홀수", "약수 · 배수", "배수 · 홀수", "배수 · 배수"];
+const BRANCH = [
+  "약수 · 홀수",
+  "약수 · 배수",
+  "배수 · 홀수",
+  "배수 · 배수",
+  "배수 · 짝수",
+];
 
 export const complementDifferenceExplain = spec<A>({
   key: "complement-difference-explain",
@@ -64,27 +75,34 @@ export const complementDifferenceExplain = spec<A>({
   why: "여집합은 전체집합에서, 차집합은 앞의 집합에서 원소를 뺀다 — 무엇에서 무엇을 빼는지 가려야 한다.",
   concepts: [1, 2, 3],
   pre: [DIVISORS],
-  prompt: [0, 1, 2, 3].map((f) => HEAD(f) + TAIL),
+  prompt: [0, 1, 2, 3, 4].map((f) => HEAD(f) + TAIL),
   args: [],
   more: {
     domain:
-      "n 은 8 ~ 15, A 는 m(4 ~ n) 의 약수 또는 m(2 · 3) 의 배수, B 는 홀수 또는 k(3 · 4) 의 배수",
+      "n 은 8 ~ 15, A 는 m(4 ~ n) 의 약수 또는 m(2 · 3 · 5) 의 배수, B 는 홀수 · 짝수 또는 k(3 · 4) 의 배수",
     when: "Aᶜ · A−B · B−A 가 비지 않는다. 흔한 오류마다 정답과 다른 값이다. 수 하나를 바꾸면 값이 달라진다.",
-    branch: "약수 · 홀수 / 약수 · 배수 / 배수 · 홀수 / 배수 · 배수",
+    branch:
+      "약수 · 홀수 / 약수 · 배수 / 배수 · 홀수 / 배수 · 배수 / 배수 · 짝수",
     load: "원소 열다섯 이하",
     each: () => {
-      const out: A[] = [];
-      for (let n = 8; n <= 15; n += 1) {
-        for (let m = 4; m <= n; m += 1) {
-          out.push([n, m, 0, 0]);
-          for (const k of [3, 4]) out.push([n, m, k, 1]);
-        }
-        for (const m of [2, 3]) {
-          out.push([n, m, 0, 2]);
-          for (const k of [3, 4]) if (k !== m) out.push([n, m, k, 3]);
-        }
-      }
-      return out;
+      // 재검토(HC20205b) 6: 검토를 지난 여덟(49 · 50 · 51 · 53 · 54 · 55 · 57 · 58)을 그대로 두고,
+      // 52 · 56 자리는 꼴 4(B=짝수)에서 고른다 — 다른 꼴의 후보를 더 내면 갈래 차례가 바뀌어 남긴 것이 밀린다.
+      const KEEP: A[] = [
+        [13, 3, 0, 2],
+        [9, 6, 0, 0],
+        [13, 2, 3, 3],
+        [9, 8, 0, 0],
+        [12, 3, 4, 3],
+        [9, 4, 0, 0],
+        [9, 2, 3, 3],
+        [8, 4, 0, 0],
+      ];
+      // 꼴 4 는 꼭 둘 — 후보를 더 내면 갈래 차례가 꼴 0 의 넷째(58)를 밀어낸다. m 3 · 5 하나씩(n 15 · m 5 는 A={5, 10, 15}).
+      const four: A[] = [
+        [15, 5, 0, 4],
+        [14, 3, 0, 4],
+      ];
+      return [...KEEP, ...four];
     },
     test: (n, m, k, form) => {
       const t = partsB5(n, m, k, form);
@@ -102,7 +120,7 @@ export const complementDifferenceExplain = spec<A>({
       const near: [number, number, number][] = [
         [n + 1, m, k],
         [n, m + 1, k],
-        ...(form % 2 ? ([[n, m, k + 1]] as [number, number, number][]) : []),
+        ...(byK(form) ? ([[n, m, k + 1]] as [number, number, number][]) : []),
       ];
       if (
         near.some(
@@ -135,7 +153,7 @@ export const complementDifferenceExplain = spec<A>({
     return {
       branch: BRANCH[form],
       form,
-      slots: form % 2 ? [n, m, k] : [n, m],
+      slots: byK(form) ? [n, m, k] : [n, m],
       answer: `$${t.value}$`,
       steps: [
         [
@@ -189,7 +207,7 @@ export const complementDifferenceExplain = spec<A>({
     need(n >= 2 && n <= 30 && m >= 2);
     // 원소마다 정의대로 판정한다
     const inA = (x: number) => (form >= 2 ? x % m === 0 : m % x === 0);
-    const inB = (x: number) => (form % 2 ? x % k === 0 : x % 2 === 1);
+    const isB = (x: number) => inB(x, k, form);
     let p = 0;
     let q = 0;
     const a: number[] = [];
@@ -197,7 +215,7 @@ export const complementDifferenceExplain = spec<A>({
       if (!inA(x)) p += 1;
       else {
         a.push(x);
-        if (!inB(x)) q += x;
+        if (!isB(x)) q += x;
       }
     }
     // 채점 줄마다: A 의 원소 · p · q · p+q

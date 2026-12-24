@@ -195,6 +195,15 @@ export const complementLettersCases = spec<A>({
       t.why === "U 밖"
         ? `$${t.badSq}\\notin U$이다`
         : `$A=${rosterTex(badA)}$, $A^{C}=${rosterTex(minus(t.U, badA))}$이다`;
+    // 재검토(HC20205b) 7: 볼 증거에 버린 값에서 어긋나는 원소 하나를 적는다
+    const badAc = minus(t.U, badA);
+    const other = badAc.find((x) => x !== q);
+    const badPiece =
+      t.why === "U 밖"
+        ? `$${t.badSq}\\notin U$`
+        : other !== undefined
+          ? `$${other}\\notin A$`
+          : `$${q}\\in A$`;
     return {
       branch:
         t.why === "U 밖"
@@ -230,7 +239,10 @@ export const complementLettersCases = spec<A>({
           "구한 값마다 $A$를 나열해 견주어도 된다.",
           `되넣지 않고 두 값을 더했다(답 $${e.keep}$).`,
           undefined,
-          { points: 2, evidence: `$a=${ok}$` },
+          {
+            points: 2,
+            evidence: `$a=${t.bad}$일 때 ${badPiece} · 남는 값 $a=${ok}$`,
+          },
         ],
         [
           `구하는 합은 $${t.value}$이다.`,

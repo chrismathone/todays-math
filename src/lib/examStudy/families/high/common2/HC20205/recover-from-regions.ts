@@ -3,8 +3,8 @@
  *
  * 갈래 셋(주는 집합의 조합):
  * 0 Aᶜ · A−B · B−A → B 의 원소의 합: A=U−Aᶜ, A∩B=A−(A−B), B=(A∩B)∪(B−A).
- * 1 (A∪B)ᶜ · A−B · B−A → A 의 원소의 합: A∩B 는 U 에서 세 집합의 원소를 뺀 것, A=(A∩B)∪(A−B).
- *   (fix205a 6: B 를 물으면 B−A 없이 U−(A∪B)ᶜ−(A−B) 로 끝나 조건 하나가 쓸모없다.)
+ * 1 (A∪B)ᶜ · A−B · B−A → A∩B 의 원소의 합: A∩B 는 U 에서 세 집합의 원소를 뺀 것.
+ *   (재검토 HC20205b 5: A 를 물으면 A−B 없이 U−(A∪B)ᶜ−(B−A) 로 끝나고, B 를 물으면 B−A 가 쓸모없다 — A∩B 는 셋이 다 필요하다.)
  * 2 Aᶜ · Bᶜ → A−B 의 원소의 합: A=U−Aᶜ, A−B 는 A 의 원소 가운데 Bᶜ 에 속하는 것.
  * 판단 둘 이상(심화하): 주어진 여집합에서 집합을 되찾는 것과, 차집합에서 빠진 칸(A∩B)을 되찾는 것을 잇는다.
  *
@@ -63,8 +63,8 @@ export function solveH2(form: number, slots: readonly string[]) {
     need(!cap(first, [...AmB, ...BmA]).length);
     AB = minus(minus(minus(U, first), AmB), BmA);
   }
-  // fix205a 6: 갈래 1 은 A 를 묻는다 — B 를 물으면 B−A 없이 U 에서 빼기만으로 풀린다
-  const X = form === 0 ? norm([...AB, ...BmA]) : norm([...AB, ...AmB]);
+  // 재검토(HC20205b) 5: 갈래 1 은 A∩B 를 묻는다
+  const X = form === 0 ? norm([...AB, ...BmA]) : norm(AB);
   return { value: sum(X), mid: X };
 }
 
@@ -80,7 +80,7 @@ export const recoverFromRegions = spec<A>({
   pre: [],
   prompt: [
     "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $A$, $B$에 대하여 $A^{C}=\\{@\\}$, $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 집합 $B$의 모든 원소의 합을 구하시오.",
-    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $A$, $B$에 대하여 $(A\\cup B)^{C}=\\{@\\}$, $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 집합 $A$의 모든 원소의 합을 구하시오.",
+    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $A$, $B$에 대하여 $(A\\cup B)^{C}=\\{@\\}$, $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 집합 $A\\cap B$의 모든 원소의 합을 구하시오.",
     "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $A$, $B$에 대하여 $A^{C}=\\{@\\}$, $B^{C}=\\{@\\}$일 때, 집합 $A-B$의 모든 원소의 합을 구하시오.",
   ],
   args: [],
@@ -90,7 +90,14 @@ export const recoverFromRegions = spec<A>({
     branch: "Aᶜ · A−B · B−A / (A∪B)ᶜ · A−B · B−A / Aᶜ · Bᶜ",
     load: "원소 열하나 이하",
     each: () => {
-      const out: A[] = [];
+      // 재검토(HC20205b) 5 는 갈래 1 만 고친다 — 검토를 지난 갈래 0 의 다섯(158 · 160 · 162 · 164 · 166)을 앞에 둔다
+      const out: A[] = [
+        [0, 8, "5,8", "3,6", "1,4"],
+        [0, 9, "4,9", "1,5", "2,6,7"],
+        [0, 9, "4,5,9", "1,6", "2,7"],
+        [0, 9, "4,9", "1,5,6", "2,7"],
+        [0, 9, "4,9", "1,5", "2,6"],
+      ];
       for (let n = 8; n <= 11; n += 1)
         for (let s = 1; s <= 12; s += 1) {
           // 1 ~ n 을 씨앗으로 섞고 네 칸으로 나눈다(결정적)
@@ -113,7 +120,13 @@ export const recoverFromRegions = spec<A>({
               out.push([f, n, cut(0, p), cut(p, p + q), cut(p + q, p + q + r)]);
           }
         }
-      return out;
+      // 남긴 다섯과 네 칸이 같은 다른 꼴(같은 U · A · B)은 «같은 수» 열쇠로 남긴 것을 밀어내므로 미리 뺀다
+      const cellKey = (x: A) => `${x[1]}:${x[2]}|${x[3]}|${x[4]}`;
+      const kept = new Set(out.slice(0, 5).map(cellKey));
+      return [
+        ...out.slice(0, 5),
+        ...out.slice(5).filter((x) => !kept.has(cellKey(x))),
+      ];
     },
     test: (form, n, oa, ab, ob) => {
       const t = cells(n, oa, ab, ob);
@@ -125,8 +138,18 @@ export const recoverFromRegions = spec<A>({
       // fix205a 7: A−B 와 B−A 를 바꾸어 읽거나 묻는 집합 대신 다른 집합(A 와 B)을 더해도 같으면 거른다
       if (form === 0 && sum([...t.a, ...t.c]) === v)
         return "A 와 B 를 바꾸어도 같음";
-      if (form === 1 && (sum(t.a) === v || sum([...t.c, ...t.b]) === v))
-        return "A∩B 를 빠뜨리거나 B 를 구해도 같음";
+      // 갈래 1(A∩B): 세 집합 가운데 하나를 빼지 않거나 A−B · B−A 의 합을 답해도 같으면 거른다
+      if (
+        form === 1 &&
+        [
+          sum(t.a),
+          sum(t.b),
+          sum([...t.c, ...t.a]),
+          sum([...t.c, ...t.b]),
+          sum([...t.c, ...t.out]),
+        ].includes(v)
+      )
+        return "빼는 집합 하나를 빠뜨려도 같음";
       // 변조 시험과 같은 바꿈: 칸 하나의 수 하나를 1 키움 — 답이 같고 조건도 성립하면 그 수가 답을 가르지 않는다
       for (let i = 0; i < g.length; i += 1) {
         const parts = g[i].split(", ");
@@ -156,6 +179,8 @@ export const recoverFromRegions = spec<A>({
       return [
         `H2:${form}:${t.a.length}:${t.c.length}:${t.b.length}:${t.out.length}`,
         `H2d:${n}:${oa}|${ab}|${ob}`,
+        // 재검토(HC20205b) 5: 갈래 1 은 A∩B 가 같은 것(157 · 161), (A∪B)ᶜ 과 B−A 가 같은 것(163 · 165)을 하나만
+        ...(form === 1 ? [`H2i:${ab}`, `H2o:${n}:${plain(t.out)}|${ob}`] : []),
       ];
     },
   },
@@ -188,8 +213,7 @@ export const recoverFromRegions = spec<A>({
                   `따라서 $B$의 모든 원소의 합은 $${sumTex(B)}=${sum(B)}$이다.`,
                 ]
               : [
-                  `$A$의 원소는 $A\\cap B$의 원소와 $A-B=${rosterTex(t.a)}$의 원소이므로 $A=${rosterTex(A)}$이다.`,
-                  `따라서 $A$의 모든 원소의 합은 $${sumTex(A)}=${sum(A)}$이다.`,
+                  `따라서 $A\\cap B$의 모든 원소의 합은 $${sumTex(t.c)}=${sum(t.c)}$이다.`,
                 ]),
           ];
     return {

@@ -144,19 +144,17 @@ export const equivalentConditions = spec<A>({
     "전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 $@$일 때, <보기>에서 항상 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $@$\nㄴ. $@$\nㄷ. $@$",
   args: [],
   more: {
-    domain: "조건 여섯 × 보기 열다섯에서 셋",
+    domain:
+      "검토를 지난 두 문항의 조건과 보기(조건 여섯 × 보기 열다섯에서 셋 가운데)",
     when: "보기 가운데 하나 이상이 옳음 · 조건과 상관없이 늘 옳은 보기 · 조건과 같은 글의 보기는 없음.",
-    branch: "옳은 것이 하나 / 둘 이상",
+    branch: "조건이 포함관계를 뜻함 / 서로소를 뜻함",
     load: "보기 셋",
-    each: () => {
-      const out: A[] = [];
-      for (let c = 0; c < CONDS.length; c += 1)
-        for (let i = 0; i < POOL.length; i += 1)
-          for (let j = i + 1; j < POOL.length; j += 1)
-            for (let k = j + 1; k < POOL.length; k += 1) out.push([c, i, j, k]);
-      const key = ([c, i, j, k]: A) => (c * 7 + i * 11 + j * 5 + k * 3) % 23;
-      return out.sort((x, y) => key(x) - key(y));
-    },
+    // 재검토(HC20205b) 3: 두 집합에서는 조건 하나가 칸 하나만 비워 같은 뜻의 짝이 생기거나 공집합을 넣어 끝난다 —
+    // 188 · 194 두 문항만 둔다(세 집합 꼴은 three-set-conditions 에 있다)
+    each: () => [
+      [1, 1, 6, 7],
+      [0, 7, 9, 13],
+    ],
     test: (c, i, j, k) => {
       const cond = CONDS[c];
       const st = [i, j, k].map((x) => POOL[x]);
@@ -173,7 +171,7 @@ export const equivalentConditions = spec<A>({
         return "지름길로 정답만 남음";
       return false;
     },
-    count: 10,
+    count: 2,
     // fix205a 9: 판단마다 둘까지 — 조건이 차집합의 꼴(A−B · B−A)인 것 하나와 다른 꼴인 것 하나
     twin: (c, i, j, k) =>
       `${judgment(
@@ -211,7 +209,7 @@ export const equivalentConditions = spec<A>({
     const empty = badCells(cond);
     const why = st.map((s, n) =>
       ok[n]
-        ? `${L[n]}에서 두 식이 다른 칸이 비어 있음을 놓쳤다.`
+        ? `${L[n]}에서 어긋나는 칸이 비어 있음을 놓쳤다.`
         : `${L[n]}에서 ${cellWords(badCells(s).replace(new RegExp(`[${empty}]`, "g"), ""))}이 비지 않아도 됨을 놓쳤다.`,
     ) as [string, string, string];
     const { answer, wrong } = boxes(ok, why, casesOf(cond, st));
@@ -223,10 +221,9 @@ export const equivalentConditions = spec<A>({
         : `${L[n]}. $${s}$가 어긋나는 칸 가운데 ${cellWords(rest)}은 비지 않아도 되므로 항상 옳지는 않다.`;
     };
     return {
-      branch:
-        ok.filter(Boolean).length === 1
-          ? "옳은 것이 하나"
-          : "옳은 것이 둘 이상",
+      branch: empty.includes("c")
+        ? "조건이 서로소를 뜻함"
+        : "조건이 포함관계를 뜻함",
       slots: [cond, ...st],
       answer,
       wrong: wrong as Wrong[],

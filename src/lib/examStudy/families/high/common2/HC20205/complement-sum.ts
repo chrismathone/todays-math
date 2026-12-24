@@ -34,6 +34,8 @@ export const complementSum = spec<A>({
     when: "Aᶜ 의 원소가 셋 이상, A 의 원소가 둘 이상",
     branch: "m 의 약수 / 짝수",
     load: "약수 열둘 이하",
+    // 재검토(HC20205b) 6: 37([18, 9] — Aᶜ={2, 6, 18})은 36(U 가 같고 A={2, 6, 18})을 여집합으로 뒤집은 짝이다.
+    // 37 의 U 를 36 의 약수로 바꾼다 — 옛 차례에서 그 자리에 넣어 다른 아홉은 그대로 둔다.
     each: () => {
       const out: A[] = [];
       for (const n of [
@@ -41,7 +43,9 @@ export const complementSum = spec<A>({
         70, 72, 75, 80, 84, 90,
       ]) {
         out.push([n, 0, 1]);
-        for (const m of divisors(n)) if (m > 3 && m < n) out.push([n, m, 0]);
+        for (const m of divisors(n))
+          if (m > 3 && m < n && !(n === 36 && m === 9))
+            out.push(n === 18 && m === 9 ? [36, 9, 0] : [n, m, 0]);
       }
       return out;
     },

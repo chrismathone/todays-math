@@ -35,6 +35,8 @@ export function solveT1([p, q, u, v, p2, q2]: readonly number[]) {
   for (let a = -40; a <= 40; a += 1)
     for (const b of a === v ? wide : norm([q - a, a + u, p - a, a * a - a])) {
       const { A, B } = setsT1(p, q, u, v, a, b);
+      // 재검토 1: 발문이 n(A)=n(B)=3 을 준다 — 원소가 셋씩 서로 다른 것만
+      if (A.length !== 3 || B.length !== 3) continue;
       if (sameSet(minus(A, B), [p2]) && sameSet(minus(B, A), [q2]))
         out.push([a, b]);
     }
@@ -96,7 +98,7 @@ export const differenceTwoConditions = spec<A>({
   signed: true,
   // fix205a 18: «모든 순서쌍 (a, b)에 대하여 a+b 의 값을 모두 더한 값»
   prompt:
-    "두 정수 $a$, $b$와 두 집합 $A=\\{@, a^2, a+b\\}$, $B=\\{@, 2a+@, b+@\\}$에 대하여 $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 모든 순서쌍 $(a, b)$에 대하여 $a+b$의 값을 모두 더한 값을 구하는 과정을 서술하시오.",
+    "두 정수 $a$, $b$와 두 집합 $A=\\{@, a^2, a+b\\}$, $B=\\{@, 2a+@, b+@\\}$에 대하여 $n(A)=n(B)=3$, $A-B=\\{@\\}$, $B-A=\\{@\\}$일 때, 모든 순서쌍 $(a, b)$에 대하여 $a+b$의 값을 모두 더한 값을 구하는 과정을 서술하시오.",
   args: [],
   more: {
     // fix205a 10: 이차식 a²−a−(u+v)=0 은 t 가 정한다 — t 마다 한 문항(t=5, 6 이 들도록 v 를 넓혔다).
@@ -119,7 +121,16 @@ export const differenceTwoConditions = spec<A>({
         }
       const key = ([t, u, p, q]: A) =>
         (t * 7 + u * 11 + p * 5 + q * 13 + 300) % 29;
-      return out.sort((x, y) => key(x) - key(y));
+      // 재검토(HC20205b) 1 · 7 은 글만 고친다 — 검토를 지난 다섯 문항(269 ~ 273)의 인자를 옛 차례 그대로 앞에 둔다
+      const KEEP: A[] = [
+        [5, 1, 1, 11],
+        [2, 1, 2, 1],
+        [3, -5, 8, 1],
+        [4, -2, 14, 9],
+        [6, 2, 1, 14],
+      ];
+      const byKey = (x: A, y: A) => key(x) - key(y);
+      return [...KEEP.sort(byKey), ...out.sort(byKey)];
     },
     test: (t, u, p, q) => {
       if (t === 1 - t || t < 1 - t || t * t - t === 0) return "근의 차례";
@@ -194,7 +205,8 @@ export const differenceTwoConditions = spec<A>({
       slots: T.six,
       answer: `$${T.value}$`,
       steps: [
-        `$A-B=\\{${p}\\}$, $B-A=\\{${q}\\}$이므로 $A$의 나머지 두 원소와 $B$의 나머지 두 원소는 같은 두 수이다.`,
+        // 재검토 1: «A 의 원소가 둘이면» 줄 대신 n(A)=n(B)=3 으로 원소가 서로 다름을 쓴다
+        `$n(A)=n(B)=3$이므로 $A$, $B$의 원소는 셋씩 서로 다르다. $A-B=\\{${p}\\}$, $B-A=\\{${q}\\}$이므로 $A$의 나머지 두 원소와 $B$의 나머지 두 원소는 같은 두 수이다.`,
         [
           `$a^2$, $a+b$는 각각 $${x1}$, $${x2}$ 가운데 하나와 같다.`,
           "두 원소 가운데 하나만 견주었다.",
@@ -203,8 +215,6 @@ export const differenceTwoConditions = spec<A>({
           undefined,
           { points: 2, evidence: `$a^2$, $a+b$ ↔ $${x1}$, $${x2}$` },
         ],
-        // fix205a 16: A 의 원소가 둘이 되는 경우를 한 줄로 막는다.
-        `$A$의 원소가 둘이면 $a^2=a+b$이고 이 수는 $${x1}$ 또는 $${x2}$이다. $a+b=${x2}$이면 아래와 같이 맞지 않고, $a^2=a+b=${x1}$이면 $a^2-2a${signed(-u)}=0$인 정수 $a$가 없다.`,
         // fix205a 16: a+b=b+v 인 대응을 버리는 판단을 기준 2 에 넣는다.
         [
           `$a+b=${x2}$이면 $a=${v}$인데 $a^2=${v * v}$, $${x1}=${2 * v + u}$이므로 맞지 않는다. 따라서 $a+b=${x1}$, $a^2=${x2}$이고, $b=a${signed(u)}$를 넣은 $a^2-a${signed(-(u + v))}=0$에서 $a=${T.pairs[0][0]}$, $b=${T.pairs[0][1]}$ 또는 $a=${T.pairs[1][0]}$, $b=${T.pairs[1][1]}$이다.`,
@@ -227,7 +237,11 @@ export const differenceTwoConditions = spec<A>({
           "구한 값마다 $A$, $B$를 나열해 견주어도 된다.",
           `$A-B=\\{${p}\\}$만 되넣었다(답 $${e.keep}$).`,
           undefined,
-          { points: 2, evidence: `$a=${ok[0]}$ · $b=${ok[1]}$` },
+          // 재검토 7: 버린 값에서 어긋나는 원소를 볼 증거에 넣는다
+          {
+            points: 2,
+            evidence: `$a=${bad[0]}$, $b=${bad[1]}$일 때 ${extraB.length ? `$${extraB[0]}\\notin A$` : `$${q}\\in A$`} · 남는 값 $a=${ok[0]}$, $b=${ok[1]}$`,
+          },
         ],
         [
           `구하는 값은 $${T.value}$이다.`,

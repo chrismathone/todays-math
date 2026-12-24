@@ -95,14 +95,20 @@ export const clippedComplementSize = spec<A>({
     when: "잘린 경우가 답에 든다(k ≤ 2r) · 흔한 잘못이 모두 정답과 다르다 · 수 하나를 1 키우면 개수가 달라진다.",
     branch: "k 가 r 이하 / r 보다 큼",
     load: "경우 셋",
-    each: () => {
-      const out: A[] = [];
-      for (let n = 5; n <= 12; n += 1)
-        for (let r = 2; r < n; r += 1)
-          for (let k = 1; k <= 2 * r; k += 1) out.push([n, r, 2 * n + 1 - k]);
-      const key = ([n, r, m]: A) => (n * 7 + r * 11 + m * 5) % 13;
-      return out.sort((x, y) => key(x) - key(y));
-    },
+    // 재검토(HC20205b): 검토를 지난 열(175~184)을 그대로 둔다. 차시의 앞 유형을 고치면 정답 번호 셈(places)이 바뀌어
+    // 고르는 것이 달라지므로 그 열만 옛 차례로 낸다(옛 범위: n 5 ~ 12, r 2 ~ n−1, 잘리는 칸 1 ~ 2r).
+    each: (): A[] => [
+      [11, 3, 17],
+      [9, 8, 14],
+      [7, 4, 10],
+      [6, 3, 11],
+      [5, 4, 5],
+      [7, 5, 13],
+      [9, 7, 11],
+      [9, 5, 18],
+      [8, 2, 13],
+      [8, 3, 16],
+    ],
     test: (n, r, m) => {
       const t = partsM3(n, r, m);
       if (t.k < 1 || t.k > 2 * r) return "잘리지 않음";

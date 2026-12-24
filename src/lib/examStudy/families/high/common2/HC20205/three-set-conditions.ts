@@ -21,6 +21,10 @@ const CONDS = [
   "B-C=B",
   "A\\cap C^{C}=\\varnothing",
   "C-B=C",
+  // 재검토(HC20205b) 4: 다른 조건 짝을 위해 뒤에만 더한다(앞의 차례는 남긴 문항의 인자다)
+  "A\\cap B=\\varnothing",
+  "A\\cup B=U",
+  "A\\cap C=\\varnothing",
 ];
 const POOL = [
   "A\\cap C=\\varnothing",
@@ -83,6 +87,14 @@ function brute(conds: string[], stmt: string) {
   return true;
 }
 const key = (xs: number[]) => xs.join(",");
+/** 재검토(HC20205b) 4: 집합 하나를 ∅ 로 놓은 경우 — 그 집합에 드는 칸을 더해 비운 칸. 거름에만 쓴다(만드는 보기는 그대로) */
+const emptyCasesOf = (conds: string[], st: readonly string[]) =>
+  [0, 1, 2]
+    .map((bit) => [
+      ...new Set([...ALL.filter((c) => c & (1 << bit)), ...emptied(conds)]),
+    ])
+    .filter((empty) => empty.length < ALL.length)
+    .map((empty) => st.map((s) => badCells(s).every((c) => empty.includes(c))));
 /** 지름길의 경우(fix205a 5): A=U · B=U · C=U 에 두 조건이 비우는 칸을 더해 비운 칸 — 보기마다 그 경우에 참인가 */
 const casesOf = (conds: string[], st: readonly string[]) =>
   [0, 1, 2]
@@ -96,6 +108,67 @@ const casesOf = (conds: string[], st: readonly string[]) =>
  * 칸은 «A · B · C 에 드는가»의 세 자리 수(0 ~ 7)이므로 이름을 바꾸면 자리를 바꾼다.
  */
 function judgment(conds: string[], st: readonly string[]) {
+  return judgmentOf(conds, st);
+}
+/**
+ * 재검토(HC20205b) 4: 판단의 열쇠 — 세 집합의 이름 바꾸기와 여집합 바꾸기(B→Bᶜ …)를 함께 본다(254·257). 보기는 옳으면
+ * «어느 조건 하나만으로 옳은가(아니면 둘 다 써야)», 옳지 않으면 «비지 않아도 되는 칸»으로 적는다 — 두 조건이 비우는 칸이
+ * 같고 보기 셋이 이 판단으로 같으면 글이 달라도 같은 문항이다(251·255 · 253·258 · 251·253).
+ */
+function judgmentOf(conds: string[], st: readonly string[]) {
+  const perms = [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [2, 1, 0],
+  ];
+  const ok = st.map((s) => always(conds, s));
+  const empty = emptied(conds);
+  const keys: string[] = [];
+  for (const pm of perms)
+    for (let f = 0; f < 8; f += 1) {
+      const move = (xs: number[]) =>
+        key(
+          xs
+            .map((c) =>
+              [0, 1, 2].reduce(
+                (m, i) =>
+                  m | (((c >> i) & 1) ^ ((f >> i) & 1) ? 1 << pm[i] : 0),
+                0,
+              ),
+            )
+            .sort((a, b) => a - b),
+        );
+      const tag = (s: string, n: number) =>
+        ok[n]
+          ? `+${
+              conds
+                .filter((c) => always([c], s))
+                .map((c) => move(badCells(c)))
+                .sort()
+                .join("&") || "*"
+            }`
+          : `-${move(badCells(s).filter((c) => !empty.includes(c)))}`;
+      keys.push(
+        `${conds
+          .map((c) => move(badCells(c)))
+          .sort()
+          .join("/")}|${st.map(tag).sort().join(" ")}`,
+      );
+    }
+  return keys.sort()[0];
+}
+/**
+ * 두 조건이 비우는 칸의 열쇠 — 같은 조건 짝인지. 이름 바꾸기만 본다(여집합까지 바꾸면 포함과 서로소가 한 꼴이 되어 조건이
+ * 모두 하나로 묶인다).
+ */
+function condKey(conds: string[]) {
+  return judgmentOld(conds, []).split("|")[0];
+}
+/** 옛 판단 열쇠(이름 바꾸기만) — 남긴 문항의 «같은 수» 열쇠가 그대로이게 */
+function judgmentOld(conds: string[], st: readonly string[]) {
   const perms = [
     [0, 1, 2],
     [0, 2, 1],
@@ -141,11 +214,20 @@ export const threeSetConditions = spec<A>({
     "전체집합 $U$의 세 부분집합 $A$, $B$, $C$에 대하여 $@$, $@$일 때, <보기>에서 항상 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $@$\nㄴ. $@$\nㄷ. $@$",
   args: [],
   more: {
-    domain: "조건 여섯에서 둘 × 보기 열넷에서 셋",
+    domain: "조건 아홉에서 둘 × 보기 열넷에서 셋",
     when: "옳은 보기 가운데 하나는 두 조건을 함께 써야 옳음 · 늘 옳은 보기와 조건과 같은 보기는 없음.",
     branch: "옳은 것이 하나 / 둘 이상",
     load: "보기 셋",
+    // 재검토(HC20205b) 4: 검토를 지난 250 · 251 · 254 · 256 을 앞에 두고, 나머지는 이 넷과 다른 조건 짝으로.
+    // 252 는 250 과 A→C, B→Bᶜ, C→A 로 같은 판단이라(254 · 257 과 같은 바꾸기) 남기지 않는다.
     each: () => {
+      const KEEP: A[] = [
+        [0, 3, 0, 4, 5],
+        [0, 1, 8, 9, 13],
+        [0, 5, 0, 4, 9],
+        [0, 4, 1, 10, 12],
+      ];
+      const kept = new Set(KEEP.map(([a, b]) => condKey([CONDS[a], CONDS[b]])));
       const out: A[] = [];
       for (let c1 = 0; c1 < CONDS.length; c1 += 1)
         for (let c2 = c1 + 1; c2 < CONDS.length; c2 += 1)
@@ -155,7 +237,30 @@ export const threeSetConditions = spec<A>({
                 out.push([c1, c2, i, j, k]);
       const h = ([c1, c2, i, j, k]: A) =>
         (c1 * 7 + c2 * 13 + i * 11 + j * 5 + k * 3) % 37;
-      return out.sort((x, y) => h(x) - h(y));
+      // 남긴 문항과 판단이 같은 새 후보는 고르는 차례에서 남긴 것을 밀어낼 수 있으므로 미리 뺀다
+      const judged = new Set(
+        KEEP.map(([a, b, i, j, k]) =>
+          judgment(
+            [CONDS[a], CONDS[b]],
+            [i, j, k].map((x) => POOL[x]),
+          ),
+        ),
+      );
+      return [
+        ...KEEP,
+        ...out
+          .filter(([a, b]) => !kept.has(condKey([CONDS[a], CONDS[b]])))
+          .filter(
+            ([a, b, i, j, k]) =>
+              !judged.has(
+                judgment(
+                  [CONDS[a], CONDS[b]],
+                  [i, j, k].map((x) => POOL[x]),
+                ),
+              ),
+          )
+          .sort((x, y) => h(x) - h(y)),
+      ];
     },
     test: (c1, c2, i, j, k) => {
       const conds = [CONDS[c1], CONDS[c2]];
@@ -166,6 +271,16 @@ export const threeSetConditions = spec<A>({
         return "조건 하나가 다른 것에 들어 있음";
       if (badCells(conds[1]).every((c) => badCells(conds[0]).includes(c)))
         return "조건 하나가 다른 것에 들어 있음";
+      // 두 조건이 함께 집합 하나를 ∅ 이나 U 로 만들면(A⊂B 와 A∩B=∅ 이면 A=∅) 보기가 풀지 않고 정해진다
+      const both = emptied(conds);
+      if (
+        [0, 1, 2].some(
+          (bit) =>
+            ALL.filter((c) => c & (1 << bit)).every((c) => both.includes(c)) ||
+            ALL.filter((c) => !(c & (1 << bit))).every((c) => both.includes(c)),
+        )
+      )
+        return "조건이 집합을 ∅ 이나 U 로 만든다";
       const st = [i, j, k].map((x) => POOL[x]);
       if (st.some((s) => conds.includes(s))) return "조건과 같은 보기";
       if (st.some((s) => badCells(s).length === 0)) return "늘 옳은 보기";
@@ -185,6 +300,9 @@ export const threeSetConditions = spec<A>({
       // fix205a 5: 집합 하나를 U 로 놓아도 앞의 오답 넷 가운데 하나 이상이 남는다
       if (!boxes(ok, ["", "", ""], casesOf(conds, st)).covered)
         return "지름길로 정답만 남음";
+      // 재검토(HC20205b) 4: 집합 하나를 ∅ 로 놓아도 오답이 남는다
+      if (!boxes(ok, ["", "", ""], emptyCasesOf(conds, st)).covered)
+        return "공집합을 넣어 정답만 남음";
       return false;
     },
     count: 10,
@@ -194,7 +312,7 @@ export const threeSetConditions = spec<A>({
         [i, j, k].map((x) => POOL[x]),
       ),
     same: (c1, c2, i, j, k) => [
-      `T6:${judgment(
+      `T6:${judgmentOld(
         [CONDS[c1], CONDS[c2]],
         [i, j, k].map((x) => POOL[x]),
       )}`,
@@ -227,7 +345,13 @@ export const threeSetConditions = spec<A>({
       key(badCells(s).filter((c) => !empty.includes(c)));
     const why = st.map((s, n) =>
       ok[n]
-        ? `${L[n]}에서 두 조건을 함께 써서 어긋나는 칸이 모두 비어 있음을 놓쳤다.`
+        ? // 재검토(HC20205b) 2: 조건 하나로 옳은 보기는 그 조건만 적는다
+          ((one) =>
+            one
+              ? `${L[n]}에서 조건 $${one}$로 어긋나는 칸이 비어 있음을 놓쳤다.`
+              : `${L[n]}에서 두 조건을 함께 써서 어긋나는 칸이 모두 비어 있음을 놓쳤다.`)(
+            conds.find((c) => always([c], s)),
+          )
         : `${L[n]}에서 ${cellWords3(rest(s))}이 비지 않아도 됨을 놓쳤다.`,
     ) as [string, string, string];
     const { answer, wrong } = boxes(ok, why, casesOf(conds, st));

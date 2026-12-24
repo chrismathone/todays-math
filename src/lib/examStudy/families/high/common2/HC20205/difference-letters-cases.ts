@@ -165,6 +165,8 @@ export const differenceLettersCases = spec<A>({
     const [s1, s2] = [show(ok), show(bad)];
     const zs = show(z);
     const extra = s2.d.filter((x) => x !== k);
+    // 재검토(HC20205b) 7: 볼 증거에 버린 값에서 어긋나는 원소 하나를 적는다
+    const badPiece = extra.length ? `$${extra[0]}\\notin B$` : `$${k}\\in B$`;
     const badWhy = extra.length
       ? `${extra.map((x) => (x === sqOf(bad) ? `$a^2${signed(v)}=${x}$` : x === bad + u ? `$a${signed(u)}=${x}$` : `$${x}$`)).join(", ")}가 $B$에 속하지 않아 `
       : `$a${signed(w)}=${k}$가 되어 $${k}\\in B$이므로 `;
@@ -203,7 +205,10 @@ export const differenceLettersCases = spec<A>({
           "구한 값마다 $A$, $B$를 나열해 견주어도 된다.",
           `되넣지 않고 두 값을 더했다(답 $${e.keep}$).`,
           undefined,
-          { points: 2, evidence: `$a=${ok}$` },
+          {
+            points: 2,
+            evidence: `$a=${bad}$일 때 ${badPiece} · 남는 값 $a=${ok}$`,
+          },
         ],
         [
           `구하는 합은 $${t.value}$이다.`,

@@ -78,21 +78,29 @@ export const insideDifferenceCount = spec<A>({
   ],
   args: [],
   more: {
-    domain: "m 은 약수가 여섯 ~ 열인 12 ~ 90, k 는 2 ~ 7",
+    domain:
+      "검토를 지난 여섯(m 은 약수가 여섯 ~ 열인 12 ~ 90, k 는 2 ~ 7) · 새 넷(m 16 · 36 · 48 · 64, k 8 · 12)",
     when: "A∩B 의 원소 둘 이상 · A−B 의 원소 둘 이상 · 오답 넷 이상이 모두 정답과 다르다 · 수 하나를 1 키우면 개수가 달라진다.",
     branch: "모든 X / 공집합이 아닌 X",
-    load: "약수 열 이하",
-    each: () => {
-      const out: A[] = [];
-      for (let m = 12; m <= 90; m += 1) {
-        const d = divisors(m).length;
-        if (d < 6 || d > 10) continue;
-        for (let k = 2; k <= 7; k += 1)
-          for (const f of [0, 1]) out.push([m, k, f]);
-      }
-      const key = ([m, k, f]: A) => (m * 7 + k * 11 + f * 5) % 13;
-      return out.sort((x, y) => key(x) - key(y));
-    },
+    load: "약수 열둘 이하",
+    // 재검토(HC20205b) 6: 짝마다 하나(69·76, 70·71, 75·78, 72·77)만 바꾼다.
+    // 남는 여섯(69, 70, 72, 73, 74, 75)은 m 12 ~ 90 · k 2 ~ 7 에서 test 를 지나는 n(A) · n(A∩B) 여섯 가지를 다 쓴다.
+    // 그래서 바꾼 넷(71 · 76 · 77 · 78 자리)은 k 를 8 · 12 로 넓혀 다른 n(A) · n(A∩B) 에서 골랐다 — 답이 남긴 여섯 · 서로와 다르고(n(A−B) 가 같은 것끼리는 겹친다) 발문의 수가 아닌 것. 60 만 약수가 열둘이다.
+    // 정답 번호 한 가지는 셋까지라(공용 고르기) 같은 답 7 가운데 번호가 ① 인 [64, 8, 1] 을 쓴다.
+    // [48, 12, 1] 은 남긴 [24, 6, 1] 을 두 배 한 발문이라 공용 거름(scaledKey)이 뺀다 — 갈래를 바꾸어 [48, 12, 0] · [36, 12, 1].
+    // [16, 8, 0] 은 답 8 이 발문의 8 과 같아 공용 거름(echoes)이 뺀다.
+    each: (): A[] => [
+      [24, 6, 1],
+      [36, 3, 0],
+      [78, 6, 0],
+      [48, 6, 1],
+      [36, 6, 0],
+      [36, 4, 1],
+      [48, 12, 0],
+      [60, 4, 0],
+      [36, 12, 1],
+      [64, 8, 1],
+    ],
     test: (m, k, form) => {
       const t = partsH1(m, k, form);
       if (t.ab.length < 2 || t.d.length < 2) return "겹침";
@@ -125,7 +133,11 @@ export const insideDifferenceCount = spec<A>({
     },
     same: (m, k, form) => {
       const t = partsH1(m, k, form);
-      return [`H1:${form}:${t.a.length}:${t.ab.length}`];
+      // 재검토(HC20205b) 6: «공집합이 아닌»만 다른 짝(같은 두 집합) · 약수 하나만 바꾼 짝(n(A) · n(A∩B) 가 같음)은 갈래가 달라도 하나만
+      return [
+        `H1:${form}:${t.a.length}:${t.ab.length}`,
+        `H1c:${t.a.length}:${t.ab.length}`,
+      ];
     },
     // 묶음 X1 의 바탕(포함관계로 바꾸어 세기)만 하고 B−X=B 를 안 본 답
     drop: (m, k, form) => 2 ** partsH1(m, k, form).a.length - form,

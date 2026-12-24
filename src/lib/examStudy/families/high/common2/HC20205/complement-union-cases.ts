@@ -136,8 +136,9 @@ export const complementUnionCases = spec<A>({
       answer: `$${t.value}$`,
       steps: [
         // fix205a 14: 기준 1 의 만점 문장에 왜 A⊂B 인지를 적는다.
+        // 재검토(HC20205b) 9: 개수를 세려면 거꾸로 방향(A⊂B 이면 Aᶜ∪B=U)도 있어야 한다.
         [
-          `$A$의 원소는 $A^{C}$에 속하지 않으므로 $A^{C}\\cup B=U$이면 $B$에 속해야 한다. 곧 $A\\subset B$이고, $A$의 원소는 $${p}${le} x${le} ${q}$를 만족시켜야 한다.`,
+          `$A$의 원소는 $A^{C}$에 속하지 않으므로 $A^{C}\\cup B=U$이면 $B$에 속해야 한다. 거꾸로 $A\\subset B$이면 $A$의 원소는 $B$에 속하고 나머지 원소는 $A^{C}$에 속하므로 $A^{C}\\cup B=U$이다. 곧 $A^{C}\\cup B=U$는 $A\\subset B$와 같고, $A$의 원소는 $${p}${le} x${le} ${q}$를 만족시켜야 한다.`,
           "$A\\subset B$로 바꾸었으나 $B$의 범위를 틀렸다.",
           "벤다이어그램의 칸으로 설명해도 된다.",
           "$B\\subset A$로 거꾸로 바꾸었다.",
