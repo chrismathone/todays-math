@@ -13,11 +13,12 @@
  * 늘리지 않는 유형과 까닭은 `x401.ts`의 `SKIP`에 적는다.
  */
 import { pair } from "../same";
+import { remark, retext, rewrong } from "../../more";
 import { more, type HighExpansion, type HighSpec } from "../../spec";
 import { m01a } from "./m01a";
 import { m01b } from "./m01b";
 import { m01c } from "./m01c";
-import { bag, digits, fn, gcdAll, mix, nz, seats, signPair, signed, steady, sumTerms } from "./xkit";
+import { bag, digits, entriesOf, fn, gcdAll, matKey, mix, nz, seats, shape, signPair, signed, steady, sumTerms } from "./xkit";
 import { x401Extra } from "./x401extra";
 
 const SPECS: readonly HighSpec[] = [...m01a, ...m01b, ...m01c];
@@ -95,6 +96,8 @@ export const x401: HighExpansion = {
         ) as Iterable<[number[][], Term[], number]>,
       test: (...a) => signPair(by("entries-by-position"))(...a) || still("entries-by-position")(...a),
       twin: (A) => bag(A.flat()),
+      // 행렬이 같으면(자리 · 부호 · 평행이동 · 배수를 지우고) 묻는 식만 달라도 같은 문항이다(검토 결정 2026-12-24).
+      same: (A) => matKey(A.flat()),
       count: 5,
     }),
     "matrix-from-formula": more<[number, number, string, (i: number, j: number) => number]>({
@@ -109,7 +112,9 @@ export const x401: HighExpansion = {
         ).slice(0, 400) as [number, number, string, (i: number, j: number) => number][],
       test: (m, n, t, f) =>
         span(1, m).some((i) => span(1, n).some((j) => Math.abs(f(i, j)) > 15)) && "성분이 큼",
-      twin: (m, n, t, f) => bag(span(1, m).flatMap((i) => span(1, n).map((j) => f(i, j)))),
+      // 행의 차례를 뒤집거나 전치하고 상수를 더한 식은 같은 문항이다(검토: 6 · 9 · 10, 7과 공개 10).
+      twin: (m, n, t, f) => [bag(entriesOf(m, n, f)), shape(entriesOf(m, n, f))],
+      same: (m, n, t, f) => matKey(entriesOf(m, n, f)),
       count: 5,
     }),
     "piecewise-entries-sum": more<[number, number, string[], ((i: number, j: number) => number)[]]>({
@@ -129,8 +134,11 @@ export const x401: HighExpansion = {
         (span(1, m).some((i) => span(1, n).some((j) => Math.abs(fs[i < j ? 0 : i === j ? 1 : 2](i, j)) > 15)) &&
           "성분이 큼") ||
         still("piecewise-entries-sum")(m, n, texts, fs),
-      twin: (m, n, texts, fs) =>
-        bag(span(1, m).flatMap((i) => span(1, n).map((j) => fs[i < j ? 0 : i === j ? 1 : 2](i, j)))),
+      twin: (m, n, texts, fs) => {
+        const vs = entriesOf(m, n, (i, j) => fs[i < j ? 0 : i === j ? 1 : 2](i, j));
+        return [bag(vs), shape(vs)];
+      },
+      same: (m, n, texts, fs) => matKey(entriesOf(m, n, (i, j) => fs[i < j ? 0 : i === j ? 1 : 2](i, j))),
       count: 5,
     }),
     "table-with-swapped-roles": more<[number[], number[], number, number]>({
@@ -214,6 +222,13 @@ export const x401: HighExpansion = {
         }),
       test: (m, n, p, q, g, a) => (g.join() === a.join() && "같은 자리") || still("formula-with-unknowns")(m, n, p, q, g, a),
       twin: (m, n, p, q) => `${m}${n}|${signed([p, q])}`,
+      // «m에 곱해지는 행의 번호는 6이 … 더해지므로»는 주어와 서술어가 맞지 않는다(검토 47~51).
+      patch: (item) =>
+        retext(
+          retext(item, "모든 성분에서 $m$에 곱해지는 행의 번호는 ", "행의 번호의 합 "),
+          "같은 방법으로 $n$에 곱해지는 열의 번호는 ",
+          "같은 방법으로 열의 번호의 합 ",
+        ),
       count: 5,
     }),
     "absolute-entries-extremes": more<[number, number, [number, number], number]>({
@@ -227,10 +242,24 @@ export const x401: HighExpansion = {
           const [m, n] = d[0] % 2 ? [2, 3] : [3, 2];
           return [m, n, [nz(d[1] % 8, 4), nz(d[2] % 8, 4)], nz(d[3] % 18, 9)];
         }),
-      test: still("absolute-entries-extremes"),
+      // 가장 작은 값이 0이면 가장 큰 값만 답해도 정답이 된다(검토 43~46). 늘린 문항은 0이 아닌 것만 고른다.
+      test: (m, n, [a, b], k) =>
+        (Math.min(...entriesOf(m, n, (i, j) => Math.abs(a * i + b * j + k))) === 0 && "가장 작은 값이 0") ||
+        still("absolute-entries-extremes")(m, n, [a, b], k),
       // 행렬을 뒤집은 것(2×3과 3×2, a와 b를 바꿈)과 식 전체의 부호를 바꾼 것은 같은 행렬이다.
-      twin: (m, n, [a, b], k) => [`${m}${n}|${signed([a, b, k])}`, `${n}${m}|${signed([b, a, k])}`].sort()[0],
-      count: 5,
+      twin: (m, n, [a, b], k) => [
+        [`${m}${n}|${signed([a, b, k])}`, `${n}${m}|${signed([b, a, k])}`].sort()[0],
+        shape(entriesOf(m, n, (i, j) => Math.abs(a * i + b * j + k))),
+      ],
+      same: (m, n, [a, b], k) => matKey(entriesOf(m, n, (i, j) => Math.abs(a * i + b * j + k))),
+      // a+b=0이면 a₁₁=|k|라 «k=… 또는 k=…»가 두 번 적힌다(검토 45).
+      patch: (item, m, n, [a, b]) =>
+        a + b
+          ? item
+          : retext(item, /(\$k=-?\d+\$ 또는 \$k=-?\d+\$)이고, \$k=-?\d+\$ 또는 \$k=-?\d+\$이다\./, "$1이다."),
+      // 늘리지 않는다(검토 2026-12-24 뒤): 가장 작은 값이 0인 조건을 빼면 남는 갈래가 «양수» 하나인데, 공개한 다섯 가운데
+      // 넷이 이미 그 갈래라 한 갈래 절반 이하를 지키며 더할 수 있는 문항이 없다(고르기가 1/5에서 멈춘다).
+      count: 0,
     }),
     "equal-power-sums": more<[number, number, number]>({
       domain: "x+y=s(±1~6), x²+y²=q(s²/2 이상 40 이하), (2, 1) 성분 ±1~6",
@@ -249,6 +278,13 @@ export const x401: HighExpansion = {
       test: still("equal-power-sums"),
       twin: (s, q) => pair(s * s, 2 * q - s * s),
       same: (s, q) => [pair(s * s, 2 * q - s * s)],
+      // x, y를 직접 구하는 풀이도 맞다(검토 52~56). 그 풀이에는 xy가 나오지 않으므로 두 기준의 다른 풀이로 둔다.
+      patch: (item, s) => {
+        const at = (k: number) => item.steps[k] as readonly string[];
+        const elim = `$y=${s}-x$를 $x^2+y^2$의 식에 넣은 $x$에 대한 이차방정식을 풀어 $x$, $y$를 직접 구해도 이 기준의 점수를 준다.`;
+        const cube = `구한 두 값을 각각 세제곱하여 더해도 된다.`;
+        return remark(remark(item, 2, 2, `${at(2)[2]} ${elim}`), 4, 2, `${at(4)[2]} ${cube}`);
+      },
       count: 5,
     }),
     "equal-absolute-cases": more<[number, number, number, number, number, number, number, number]>({
@@ -264,16 +300,18 @@ export const x401: HighExpansion = {
           }),
         ) as Iterable<[number, number, number, number, number, number, number, number]>,
       test: still("equal-absolute-cases"),
-      // x와 y를 바꾼 것, x, y의 부호를 함께 바꾼 것, 모든 수를 같은 배로 늘린 것은 같은 문항이다.
+      // x와 y를 바꾼 것, x, y의 부호를 함께 바꾼 것, 모든 수를 같은 배로 늘린 것, 절댓값 안의 식을 X=x−p,
+      // Y=y−r로 옮긴 것(평행이동)은 같은 문항이다(검토 64 · 65). 남는 것은 두 우변의 비와 답이 되는 부호의 짝이다.
       twin: (p, q, r, s, sx, sy) => {
-        const g = gcdAll([p, q, r, s]);
+        const g = gcdAll([q, s]);
+        const [a, b] = [(q / g) * sx, (s / g) * sy];
         return [
-          [p, q, r, s, sx, sy],
-          [r, s, p, q, sy, sx],
-          [-p, q, -r, s, -sx, -sy],
-          [-r, s, -p, q, -sy, -sx],
+          [a, b],
+          [b, a],
+          [-a, -b],
+          [-b, -a],
         ]
-          .map((v) => v.map((w, i) => (i < 4 ? w / g : w)).join(","))
+          .map((v) => v.join(","))
           .sort()[0];
       },
       count: 5,
@@ -332,6 +370,9 @@ export const x401: HighExpansion = {
         for (let k = 2; k * k <= Math.max(Math.abs(a), Math.abs(b)); k++) if (a % (k * k) === 0 && b % (k * k) === 0) g = k * k;
         return [a / g, b / g].sort((u, w) => u - w).join(",");
       },
+      // 두 경우의 값이 같으면 «y를 0, 0으로»가 아니라 «두 경우 모두 y=0으로»라 쓴다(검토 78).
+      patch: (item) =>
+        retext(item, /\$y\$를 \$(-?\d+)\$, \$\1\$(으로|로) 구했다\./, "두 경우 모두 $y=$1$로 구했다."),
       count: 5,
     }),
     "identity-coefficients": more<[number, number, string]>({
@@ -346,7 +387,23 @@ export const x401: HighExpansion = {
           ),
           "identity-coefficients",
         ).filter(([r, s]) => r !== s && r && s),
-      twin: (r, s) => [r, s].sort((u, w) => u - w).join(","),
+      // x, a, c의 부호를 함께 바꾸면 두 후보의 부호가 바뀐다(검토: 84와 공개 86).
+      twin: (r, s) =>
+        [
+          [r, s],
+          [-r, -s],
+        ]
+          .map((v) => v.sort((u, w) => u - w).join(","))
+          .sort()[0],
+      // c를 없애 b의 이차방정식으로 푸는 풀이도 맞다(검토 82~86).
+      patch: (item, r, s) => {
+        const p = r + s;
+        const [lo, hi] = [Math.min(r, s), Math.max(r, s)];
+        const at = (k: number) => item.steps[k] as readonly string[];
+        const one = `$c$ 대신 $b$를 남겨 $b=${p === 1 ? "" : p === -1 ? "-" : p}c$에서 얻은 $c$를 $(1, 2)$ 성분의 등식에 넣고 $b$에 대한 이차방정식을 풀어 $b=${p * lo}$ 또는 $b=${p * hi}$를 구해도 이 기준의 점수를 준다.`;
+        const two = `$b$의 두 후보로 풀었다면 후보마다 $c$, $a$를 구해 조건을 따져 하나를 골라도 된다.`;
+        return remark(remark(item, 1, 2, `${at(1)[2]} ${one}`), 2, 2, `${at(2)[2]} ${two}`);
+      },
       count: 5,
     }),
     "equal-diagonal-natural-pairs": more<[number, number, number, number]>({
@@ -364,6 +421,21 @@ export const x401: HighExpansion = {
       // 검산이 x, y를 400까지 모두 넣어 보므로 고르는 단계의 변조 검사(`steady`)는 쓰지 않는다. 변조 시험은 낸 문항에 돈다.
       // x와 y를 바꾸면 a와 b가 맞바뀐다.
       twin: (b, a, c) => `${Math.min(a, b)},${Math.max(a, b)},${c}`,
+      // «순서를 생각하지 않아»의 값이 양수인 짝만 센 것과 같으면 음수인 짝도 빠뜨린 것이다(검토 88 ①).
+      patch: (item, b, a, c) => {
+        const N = c + a * b;
+        const sols: [number, number][] = [];
+        for (let X = 1 - a; X <= Math.abs(N); X++) if (X && N % X === 0 && N / X >= 1 - b) sols.push([X, N / X]);
+        const unordered = (list: [number, number][]) => new Set(list.map(([u, w]) => [u, w].sort((x, y) => x - y).join())).size;
+        const all = unordered(sols);
+        const pos = unordered(sols.filter(([X]) => X > 0));
+        const from = `$${N}$을 두 정수의 곱으로 나타낼 때 순서를 생각하지 않아 $1\\times ${N}$과 $${N}\\times 1$을 한 가지로 보았다.`;
+        return rewrong(item, from, (v) =>
+          Number(String(v).replace(/\$/g, "")) === pos && pos !== all
+            ? `두 수가 모두 음수인 경우를 따지지 않고, 순서도 생각하지 않아 $1\\times ${N}$과 $${N}\\times 1$을 한 가지로 보았다.`
+            : from,
+        );
+      },
       count: 5,
     }),
     "absolute-entries-sum-parameter": more<[number, number, string, (i: number, j: number) => number, number]>({
@@ -379,16 +451,13 @@ export const x401: HighExpansion = {
           "absolute-entries-sum-parameter",
         ).slice(0, 1500),
       test: still("absolute-entries-sum-parameter"),
-      // 모든 성분에 같은 수를 더한 것(평행이동)과 부호를 바꾼 것은 같은 문항이다.
-      twin: (m, n, t, f, S) => {
-        const C = span(1, m).flatMap((i) => span(1, n).map((j) => f(i, j)));
-        const lo = Math.min(...C);
-        const hi = Math.max(...C);
-        const up = C.map((v) => v - lo).sort((u, w) => u - w).join(",");
-        const down = C.map((v) => hi - v).sort((u, w) => u - w).join(",");
-        return `${[up, down].sort()[0]}|${S}`;
-      },
-      count: 5,
+      // 모든 성분에 같은 수를 더한 것(평행이동), 부호를 바꾼 것, 같은 배로 늘린 것은 같은 문항이고, 식이 같으면
+      // 합만 달라도 같은 문항이다(검토 결정 — 94 · 96, 92 · 93 · 95와 공개 102 · 105).
+      twin: (m, n, t, f) => shape(entriesOf(m, n, f)),
+      // 늘리지 않는다(검토 2026-12-24 뒤): 합만 다른 것을 같은 문항으로 보면 «성분이 모두 다름» 갈래에 공개한 것과 꼴이
+      // 다른 조건이 하나뿐이고(계수 4 · 5의 일차식과 합 40까지 넓혀도 같다), «값이 같은 성분이 있음»은 공개한 셋에
+      // 하나만 더할 수 있어 고르기가 1/5에서 멈춘다. 다섯을 채우지 못하는 수로 한 갈래만 늘리지 않는다.
+      count: 0,
     }),
   },
   extra: x401Extra,

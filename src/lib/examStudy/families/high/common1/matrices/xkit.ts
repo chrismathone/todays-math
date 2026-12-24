@@ -106,6 +106,30 @@ export const bag = (vs: readonly number[]) => {
     .sort((a, b) => a - b)
     .join(",");
 };
+/**
+ * 행렬의 꼴 열쇠(검토 결정 2026-12-24): 성분의 자리(전치 · 행이나 열의 맞바꿈), 부호, 모든 성분에 같은 수를 더한 것
+ * (평행이동), 같은 배로 늘린 것을 모두 지운다. 성분의 모임에서 가장 작은 값을 빼고(또는 가장 큰 값에서 빼고) 공약수로
+ * 나눈 두 줄 가운데 작은 글.
+ */
+export const shape = (vs: readonly number[]) => {
+  const lo = Math.min(...vs);
+  const hi = Math.max(...vs);
+  const norm = (ws: number[]) => {
+    const g = gcdAll(ws);
+    return ws
+      .map((w) => w / g)
+      .sort((a, b) => a - b)
+      .join(",");
+  };
+  const up = norm(vs.map((v) => v - lo));
+  const down = norm(vs.map((v) => hi - v));
+  return up < down ? up : down;
+};
+/** 차시 전체에서 견주는 행렬의 «같은 수» 열쇠(`More.same`). 성분이 정해진 행렬을 다루는 유형이 함께 쓴다. */
+export const matKey = (vs: readonly number[]) => [`mat:${shape(vs)}`];
+/** m×n 행렬의 성분(행의 차례로) */
+export const entriesOf = (m: number, n: number, f: (i: number, j: number) => number) =>
+  Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i + 1, j + 1))).flat();
 /** 부호를 모두 바꾼 것과 공약수를 지운 차례 있는 수의 줄. 둘 가운데 작은 글. */
 export const signed = (vs: readonly number[]) => {
   const g = gcdAll(vs);

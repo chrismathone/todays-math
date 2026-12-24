@@ -15,7 +15,7 @@ import { equalities, readM } from "./check";
 import { frT, mat, row, sgn, sumT, wrap, wrongs } from "./kit";
 import { putIJ } from "./m01a";
 import { ABS_EQUATION, FACTOR, INEQUALITY, LINEAR, PRODUCT_RULE, SUM_RULE, VALUE } from "./names";
-import { fn, mix, seats, signPair, steady, sumTerms, termT } from "./xkit";
+import { fn, gcdAll, matKey, mix, seats, shape, signPair, steady, sumTerms, termT } from "./xkit";
 
 type F = (i: number, j: number) => number;
 const sizeT = (m: number, n: number) => `${m}\\times ${n}`;
@@ -85,10 +85,15 @@ const positiveEntriesCount = spec({
     // 행과 열을 맞바꾼 행렬(크기와 식의 i, j를 함께 바꾼 것)은 같은 문항이다.
     twin: (m: number, n: number, text: string) => {
       const A = table(m, n, fn(text));
-      return `${[m, n].sort().join("x")}|${A.flat()
-        .sort((a, b) => a - b)
-        .join(",")}`;
+      return [
+        `${[m, n].sort().join("x")}|${A.flat()
+          .sort((a, b) => a - b)
+          .join(",")}`,
+        // 상수만 다른 식(평행이동)도 같은 문항이다(검토 11 · 13).
+        `${[m, n].sort().join("x")}|${shape(A.flat())}`,
+      ];
     },
+    same: (m: number, n: number, text: string) => matKey(table(m, n, fn(text)).flat()),
     // 정답 번호와 정답의 값이 겹치지 않는 조건이 넷까지라(정답 1~8 · 갈래 셋) 넷을 늘린다.
     count: 4,
   },
@@ -153,7 +158,7 @@ const remainderEntriesSum = spec({
   why: "성분마다 식의 값과 나머지를 구하는 계산을 되풀이하면 된다.",
   concepts: [1, 2],
   pre: [VALUE],
-  prompt: `$@$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$를 $@$를 $@$로 나누었을 때의 나머지로 정할 때, 행렬 $A$의 모든 성분의 합을 구하시오.`,
+  prompt: `$@$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $@$를 $@$로 나누었을 때의 나머지일 때, 행렬 $A$의 모든 성분의 합을 구하시오.`,
   args: [],
   more: {
     domain: "2×3, 3×2, 3×3 행렬, 식 pi+qj(p, q는 1~5), 나누는 수 3, 4, 5",
@@ -176,6 +181,8 @@ const remainderEntriesSum = spec({
     // p, q를 k로 나눈 나머지가 같으면 성분이 같고, 행과 열을 맞바꾸면 p와 q가 맞바뀐다.
     twin: (m: number, n: number, p: number, q: number, k: number) =>
       [`${m}${n}|${p % k},${q % k}|${k}`, `${n}${m}|${q % k},${p % k}|${k}`].sort()[0],
+    same: (m: number, n: number, p: number, q: number, k: number) =>
+      matKey(table(m, n, (i, j) => (p * i + q * j) % k).flat()),
     count: 5,
   },
   make(m: number, n: number, p: number, q: number, k: number) {
@@ -337,7 +344,7 @@ const tournamentWins = spec({
   more: {
     domain: "두 팀끼리의 경기 수 n은 3~6, m₁₂, m₂₃은 0~n, 제3행의 합은 0~2n",
     when: "되찾은 성분이 모두 0 이상 n 이하이고, 흔한 오류(마주 보는 성분을 같다고 봄, 행과 열을 바꿈, 진 횟수를 셈)의 값이 정답과 다르다.",
-    branch: "A가 C에게 이긴 횟수가 진 횟수보다 많음 / 적음 / 같음",
+    branch: "A가 이긴 경기가 C가 이긴 경기보다 많음 / 적음 / 같음",
     load: "작은 수의 뺄셈과 덧셈",
     each: () =>
       mix(
@@ -355,12 +362,17 @@ const tournamentWins = spec({
       return (
         ((a31 < 0 || a31 > n) && "되찾은 성분이 범위 밖") ||
         // 행과 열을 바꾸어 읽은 오류도 경기 수로 있을 수 있는 값이어야 그 오류가 실제로 나온다.
-        ((w3 - a23 < 0 || w3 - a23 > n) && "열로 읽은 오류의 값이 경기 수로 없음")
+        ((w3 - a23 < 0 || w3 - a23 > n) && "열로 읽은 오류의 값이 경기 수로 없음") ||
+        // m₁₂=0이면 제1행을 더하지 않은 답이 정답과 같다(검토 59).
+        (a12 === 0 && "m₁₂가 0") ||
+        // m₁₃=m₃₁이면 마주 보는 성분이 같다고 본 잘못으로도 m₁₃이 맞는다(검토 59 · 61).
+        (2 * a31 === n && "m₁₃과 m₃₁이 같음")
       );
     },
     // 경기 수와 주어진 두 성분이 같고 행의 합만 다른 조건은 같은 문항으로 본다.
     twin: (n: number, a12: number, a23: number) => `${n}|${a12}|${a23}`,
-    count: 5,
+    // m₁₂≠0, m₁₃≠m₃₁을 더한 뒤 고르기가 넷에서 멈춘다(«같음» 갈래에서 하나도 고르지 못한다). 넷을 고른다.
+    count: 4,
   },
   make(n: number, a12: number, a23: number, w3: number) {
     const a32 = n - a23;
@@ -369,13 +381,17 @@ const tournamentWins = spec({
     const a13 = n - a31;
     const v = a12 + a13;
     const lost = n - a12 + a31;
+    // 전체 경기 수에서 B와 C가 이긴 경기의 수를 빼는 풀이(검토 57~61): m₃₂, m₃₁, m₁₃을 구하지 않는다.
+    const bWins = n - a12 + a23;
+    need(3 * n - w3 - bWins === v, "전체 경기 수에서 빼는 풀이가 정답과 다릅니다.");
+    const sub = `전체 경기 수에서 빼는 풀이로는`;
     return {
       branch:
-        a13 > a31
-          ? "A가 C에게 이긴 횟수가 진 횟수보다 많음"
-          : a13 < a31
-            ? "A가 C에게 이긴 횟수가 진 횟수보다 적음"
-            : "A가 C에게 이긴 횟수와 진 횟수가 같음",
+        v > w3
+          ? "A가 이긴 경기가 C가 이긴 경기보다 많음"
+          : v < w3
+            ? "A가 이긴 경기가 C가 이긴 경기보다 적음"
+            : "A가 이긴 경기와 C가 이긴 경기가 같음",
       slots: [n, a12, a23, w3],
       answer: `$${v}$`,
       steps: [
@@ -384,7 +400,7 @@ const tournamentWins = spec({
           `$\\mathrm{B}$와 $\\mathrm{C}$의 경기에서 $m_{23}+m_{32}=${n}$이므로 $m_{32}=${n}-${a23}=${a32}$이다.`,
           `두 팀의 경기 수로 등식을 세우려 했으나 $m_{32}$를 바르게 구하지 못했다.`,
           [
-            `$\\mathrm{C}$가 $\\mathrm{B}$에게 이긴 횟수는 $\\mathrm{B}$가 $\\mathrm{C}$에게 진 횟수이므로 $${n}$번에서 $\\mathrm{B}$가 이긴 $${a23}$번을 빼어 $${a32}$로 구해도 된다.`,
+            `$\\mathrm{C}$가 $\\mathrm{B}$에게 이긴 횟수는 $\\mathrm{B}$가 $\\mathrm{C}$에게 진 횟수이므로 $${n}$번에서 $\\mathrm{B}$가 이긴 $${a23}$번을 빼어 $${a32}$로 구해도 된다. ${sub} 팀 $\\mathrm{B}$가 이긴 경기의 수 $m_{21}+m_{23}=(${n}-${a12})+${a23}=${bWins}$을 구하면 $m_{32}$를 구하지 않아도 이 기준의 점수를 준다.`,
             a32,
           ],
           [`마주 보는 성분이 같다고 보아 $m_{32}=m_{23}=${a23}$으로 놓았다.`, a23],
@@ -392,9 +408,9 @@ const tournamentWins = spec({
         ),
         row(
           `제$3$행의 성분의 합은 $m_{31}+m_{32}+m_{33}=${w3}$이고 $m_{33}=0$이므로 $m_{31}=${w3}-${a32}=${a31}$이다.`,
-          `$m_{32}$를 구했으나 제$3$행의 성분의 합으로 $m_{31}$을 구하지 못했다.`,
+          `제$3$행의 성분의 합으로 $m_{31}+m_{32}=${w3}$을 세웠으나 $m_{31}$의 값을 잘못 구했다.`,
           [
-            `제$3$행의 성분의 합은 팀 $\\mathrm{C}$가 이긴 경기의 수이므로 그 가운데 $\\mathrm{B}$에게 이긴 $${a32}$번을 빼어 $${a31}$로 구해도 된다.`,
+            `제$3$행의 성분의 합은 팀 $\\mathrm{C}$가 이긴 경기의 수이므로 그 가운데 $\\mathrm{B}$에게 이긴 $${a32}$번을 빼어 $${a31}$로 구해도 된다. ${sub} 세 팀의 경기가 모두 $3\\times ${n}=${3 * n}$번이고 팀 $\\mathrm{C}$가 이긴 경기의 수가 제$3$행의 성분의 합 $${w3}$임을 밝히면 $m_{31}$을 구하지 않아도 이 기준의 점수를 준다.`,
             a31,
           ],
           [
@@ -407,7 +423,7 @@ const tournamentWins = spec({
           `$\\mathrm{A}$와 $\\mathrm{C}$의 경기에서 $m_{13}=${n}-${a31}=${a13}$이고, 팀 $\\mathrm{A}$가 이긴 경기의 수는 제$1$행의 성분의 합 $m_{12}+m_{13}=${a12}+${a13}=${v}$이다.`,
           `$m_{13}$을 구했으나 제$1$행의 성분을 모두 더하지 않았다.`,
           [
-            `팀 $\\mathrm{A}$는 모두 $${2 * n}$번 경기를 하였으므로 진 횟수 $m_{21}+m_{31}=${n - a12}+${a31}=${lost}$을 빼어 $${2 * n}-${lost}=${v}$로 구해도 된다.`,
+            `팀 $\\mathrm{A}$는 모두 $${2 * n}$번 경기를 하였으므로 진 횟수 $m_{21}+m_{31}=${n - a12}+${a31}=${lost}$을 빼어 $${2 * n}-${lost}=${v}$로 구해도 된다. 또 세 팀의 전체 경기의 수에서 두 팀 $\\mathrm{B}$, $\\mathrm{C}$가 이긴 경기의 수를 빼어 $${3 * n}-${bWins}-${w3}=${v}$로 구해도 된다.`,
             v,
           ],
           [
@@ -487,14 +503,13 @@ const distanceMatrixCases = spec({
         (Math.abs(t1 * t2) > 99 && "곱이 큼")
       );
     },
-    // 모든 점을 원점에 대칭으로 옮기면 곱이 같고, 두 점의 이름을 바꾸어도 같은 문항이다.
-    twin: (a: number, b: number, S: number) =>
-      [
-        [a, b],
-        [-a, -b],
-      ]
-        .map((v) => `${v.sort((x, y) => x - y).join(",")}|${S}`)
-        .sort()[0],
+    // 점을 옮기거나(평행이동) 뒤집거나 같은 배로 늘려도 판단은 같다. 남는 것은 두 점의 간격 d와 S/2−d의 비이다
+    // (검토 97 · 98 · 101).
+    twin: (a: number, b: number, S: number) => {
+      const d = Math.abs(a - b);
+      const g = gcdAll([d, S / 2 - d]);
+      return `${d / g}:${(S / 2 - d) / g}`;
+    },
     count: 5,
   },
   make(a: number, b: number, S: number) {
@@ -529,9 +544,9 @@ const distanceMatrixCases = spec({
         ),
         row(
           `$${lo}\\leq t\\leq ${hi}$이면 $${absT(a)}+${absT(b)}=${d}$이고 $${d}\\neq ${h}$이므로 해가 없다. $t<${lo}$이면 $${leftT(a)}+${leftT(b)}=${h}$에서 $t=${t1}$이고, 이것은 $t<${lo}$를 만족시킨다.`,
-          `$t$의 범위를 나누었으나 $t<${lo}$일 때의 해를 바르게 구하지 못했다.`,
+          `$t$의 범위를 나누었으나 $t<${lo}$일 때의 해를 바르게 구하지 못했거나, $${lo}\\leq t\\leq ${hi}$인 범위를 따지지 않았다.`,
           [
-            `수직선에서 두 점 $${lo}$, $${hi}$까지의 거리의 합이 $${h}$인 점 가운데 왼쪽의 것은 $${lo}$에서 왼쪽으로 $${gap}$만큼 떨어진 점이므로 $t=${t1}$이다.`,
+            `수직선에서 두 점 $${lo}$, $${hi}$ 사이의 점은 두 거리의 합이 간격 $${d}$와 같아 $${h}$가 될 수 없고, 두 점까지의 거리의 합이 $${h}$인 점 가운데 왼쪽의 것은 $${lo}$에서 왼쪽으로 $${gap}$만큼 떨어진 점이므로 $t=${t1}$이다.`,
             t1,
           ],
           [
@@ -542,7 +557,7 @@ const distanceMatrixCases = spec({
         ),
         row(
           `$t>${hi}$이면 $${rightT(a)}+${rightT(b)}=${h}$에서 $t=${t2}$이고, 이것은 $t>${hi}$를 만족시킨다. 따라서 가능한 $t$의 값은 $${t1}$, $${t2}$이고, 그 곱은 $${t1}\\times ${wrap(t2)}=${v}$이다.`,
-          `$t>${hi}$일 때의 해를 구하지 못했거나, 두 값을 구했으나 곱을 바르게 구하지 못했다.`,
+          `$t>${hi}$일 때의 등식을 세웠으나 해를 바르게 구하지 못했거나, 두 값을 구했으나 곱을 바르게 구하지 못했다.`,
           [
             `오른쪽의 점은 $${hi}$에서 오른쪽으로 $${gap}$만큼 떨어진 점 $${t2}$이므로 곱은 $${t1}\\times ${wrap(t2)}=${v}$이다.`,
             `${v}`,
@@ -601,6 +616,9 @@ const entryDifferenceCount = spec({
         ),
         "entry-difference-count",
       ),
+    // 0이 아닌 경우가 둘뿐이면 같은 유형의 다른 문항보다 뚜렷이 쉽다(검토 109). 셋 이상 남는 조건만 고른다.
+    test: (n: number, c: number) =>
+      span(1, n - 1).filter((d) => Math.abs(d + c) <= n - 1).length < 3 && "0이 아닌 경우가 셋보다 적음",
     twin: (n: number, c: number) => `${n}|${c}`,
     count: 4,
   },
@@ -616,7 +634,8 @@ const entryDifferenceCount = spec({
       steps: [
         `$a_{11}+a_{22}=a_{12}+a_{21}${sgn(c)}$을 정리하면 $a_{22}-a_{21}=(a_{12}-a_{11})${sgn(c)}$이다.`,
         `$a_{12}-a_{11}=d$라 하면 $a_{11}<a_{12}$이므로 $d$는 $1$ 이상 $${n - 1}$ 이하의 정수이고, 차가 $d$인 순서쌍 $(a_{11}, a_{12})$는 $${n}-d$개이다.`,
-        `둘째 행에서는 $a_{22}-a_{21}=d${sgn(c)}$이다. 집합의 두 원소의 차가 $e$인 순서쌍 $(a_{21}, a_{22})$는 $|e|\\leq ${n - 1}$이면 $${n}-|e|$개이고, $|e|\\geq ${n}$이면 없다. $e$가 음수이면 $a_{22}<a_{21}$인 순서쌍이다.`,
+        // «e가 음수이면»은 음수인 차가 실제로 나올 때만 적는다(검토 106 · 107 · 109).
+        `둘째 행에서는 $a_{22}-a_{21}=d${sgn(c)}$이다. 집합의 두 원소의 차가 $e$인 순서쌍 $(a_{21}, a_{22})$는 $|e|\\leq ${n - 1}$이면 $${n}-|e|$개이고, $|e|\\geq ${n}$이면 없다.${parts.some(([d]) => d + c < 0) ? ` $e$가 음수이면 $a_{22}<a_{21}$인 순서쌍이다.` : ""}`,
         `${parts
           .map(([d, x, y]) => `$d=${d}$일 때 $a_{22}-a_{21}=${d + c}$이므로 $${x}\\times ${y}=${x * y}$개`)
           .join(", ")}이다.`,
@@ -816,106 +835,11 @@ const positiveCountParameter = spec({
   },
 });
 
-const equalAbsSumCases = spec({
-  key: "equal-abs-sum-cases",
-  format: "서술형",
-  difficulty: "심화상",
-  title: "절댓값의 합이 성분인 행렬의 같음과 부호에 따른 경우",
-  ability: "reasoning",
-  plan: "같은 자리의 성분으로 |x|+|y|=p, x−y=q를 세우고, x, y의 부호 넷으로 나누어 절댓값 기호를 없앤 뒤 맞는 경우만 남긴다.",
-  why: "부호의 경우 넷 가운데 둘은 x−y의 값과 맞지 않아 버려야 하고, 남은 둘에서 구한 해가 그 경우의 부호를 만족시키는지 따져야 한다.",
-  concepts: [3],
-  pre: [ABS_EQUATION, LINEAR],
-  prompt: `두 행렬 $A=\\begin{pmatrix}|x|+|y|&x-y\\end{pmatrix}$, $B=\\begin{pmatrix}@&@\\end{pmatrix}$가 서로 같도록 하는 두 실수 $x$, $y$에 대하여, 가능한 모든 $x$의 값의 곱을 구하고, 그 과정을 서술하시오.`,
-  args: [],
-  more: {
-    domain: "|x|+|y|=p(p는 2~12), x−y=q(0<|q|<p, p와 q는 홀짝이 같다)",
-    when: "해가 둘이고 두 x가 정수이다.",
-    branch: "x−y가 양수 / 음수",
-    load: "경우 넷, 연립일차방정식 둘",
-    each: () =>
-      mix(
-        span(2, 12).flatMap((p) =>
-          span(1 - p, p - 1)
-            .filter((q) => q && (p - q) % 2 === 0)
-            .map((q) => [p, q] as [number, number]),
-        ),
-        "equal-abs-sum-cases",
-      ),
-    // x와 y의 이름을 바꾸고 부호를 함께 바꾸면 q의 부호만 바뀐다(x의 값의 곱이 같다).
-    twin: (p: number, q: number) => `${p}|${Math.abs(q)}`,
-    count: 4,
-  },
-  make(p: number, q: number) {
-    need(Math.abs(q) < p && q !== 0 && (p - q) % 2 === 0, "해가 둘이 아니거나 정수가 아닙니다.");
-    const [x1, y1] = [(p + q) / 2, (p - q) / 2];
-    const [x2, y2] = [(q - p) / 2, -(p + q) / 2];
-    const v = x1 * x2;
-    return {
-      branch: q > 0 ? "x−y가 양수" : "x−y가 음수",
-      slots: [p, q],
-      answer: `$${v}$`,
-      steps: [
-        `같은 자리의 성분끼리 같으므로 $|x|+|y|=${p}$, $x-y=${q}$이다. $x$, $y$의 부호에 따라 경우를 나누어 절댓값 기호를 없앤다.`,
-        row(
-          `$x\\geq 0$, $y\\geq 0$이면 $x+y=${p}$이고, $x-y=${q}$와 연립하면 $x=${x1}$, $y=${y1}$이다. 이것은 $x\\geq 0$, $y\\geq 0$을 만족시킨다.`,
-          `$x\\geq 0$, $y\\geq 0$인 경우의 등식을 세웠으나 $x$, $y$의 값을 바르게 구하지 못했다.`,
-          [`$x-y=${q}$에서 $x=y${sgn(q)}$를 $x+y=${p}$에 넣어 $2y${sgn(q)}=${p}$를 풀어도 $y=${y1}$, $x=${x1}$이다.`, x1],
-          [`두 등식을 더할 때 $${q}$의 부호를 바꾸어 $2x=${p - q}$로 놓아 $x=${(p - q) / 2}$를 얻었다.`, (p - q) / 2],
-          x1,
-        ),
-        row(
-          `$x\\geq 0$, $y<0$이면 $x-y=${p}$가 되어 $x-y=${q}$와 맞지 않고, $x<0$, $y\\geq 0$이면 $-x+y=${p}$, 곧 $x-y=${-p}$가 되어 역시 맞지 않으므로 부호가 다른 경우에는 해가 없다.`,
-          `부호가 다른 경우를 나누었으나 두 경우 가운데 하나만 따졌다.`,
-          [
-            `부호가 다르면 $|x|+|y|$는 $x-y$ 또는 $y-x$와 같으므로 $x-y$는 $${p}$ 또는 $${-p}$이어야 하는데 $${q}$는 그 어느 것도 아니다.`,
-            "없음",
-          ],
-          [
-            `$x\\geq 0$, $y<0$일 때 $|y|=y$로 두어 $x+y=${p}$로 놓아 $x=${x1}$, $y=${y1}$을 이 경우의 해로 얻었다.`,
-            `x=${x1}`,
-          ],
-          "없음",
-        ),
-        row(
-          `$x<0$, $y<0$이면 $-x-y=${p}$이고, $x-y=${q}$와 연립하면 $x=${x2}$, $y=${y2}$이다. 이것은 $x<0$, $y<0$을 만족시킨다. 따라서 가능한 $x$의 값은 $${x1}$, $${x2}$이고, 그 곱은 $${x1}\\times ${wrap(x2)}=${v}$이다.`,
-          `$x<0$, $y<0$인 경우의 해를 구하지 못했거나, 두 값을 구했으나 곱을 바르게 구하지 못했다.`,
-          [
-            `$x<0$, $y<0$이면 $x+y=${-p}$이므로 $x-y=${q}$와 더해 $2x=${q - p}$, 곧 $x=${x2}$를 얻고, 곱은 $${x1}\\times ${wrap(x2)}=${v}$이다.`,
-            `${v}`,
-          ],
-          [
-            `$x<0$, $y<0$일 때 절댓값 기호를 그대로 없애 $x+y=${p}$로 놓아 $x=${x1}$을 다시 얻어 곱을 $${x1 * x1}$으로 구했다.`,
-            `${x1 * x1}`,
-          ],
-          `${v}`,
-        ),
-        `따라서 가능한 모든 $x$의 값의 곱은 $${v}$이다.`,
-      ],
-    };
-  },
-  check([p, q]) {
-    const [P, Q] = [int(E(p)), int(E(q))];
-    // 부호 넷마다 sx·x+sy·y=P, x−y=Q를 풀고, 그 부호를 만족시키는 해만 남긴다.
-    const xs: number[] = [];
-    for (const sx of [1, -1])
-      for (const sy of [1, -1]) {
-        const det = -sx - sy;
-        if (det === 0) {
-          // 두 식이 나란하다: 같은 식이면 해가 끝없이 많다.
-          need(!(sx === 1 ? Q === P : Q === -P), "해가 끝없이 많습니다.");
-          continue;
-        }
-        const x = (-P - sy * Q) / det;
-        const y = x - Q;
-        if ((sx > 0 ? x >= 0 : x < 0) && (sy > 0 ? y >= 0 : y < 0)) xs.push(x);
-      }
-    need(xs.length === 2, "해가 둘이 아닙니다.");
-    const [a, b] = xs.sort((u, w) => w - u);
-    need(Number.isInteger(a) && Number.isInteger(b), "해가 정수가 아닙니다.");
-    return { answer: a * b, facts: [[eq("x", a)], [-P], [eq("x", b), a * b]] };
-  },
-});
+/*
+ * 심화상 서술형의 새 구조 «절댓값의 합이 성분인 행렬의 같음과 부호에 따른 경우»(equal-abs-sum-cases)는 뺐다
+ * (검토 2026-12-24): y를 없애면 |x|+|x−d|=S가 되어 심화중의 distance-matrix-cases와 판단(세 범위로 나누어
+ * 가운데 범위에 해가 없음을 보이고 두 해의 곱을 구함)이 같고, 행렬의 합을 세우는 단계가 없어 더 쉽다.
+ */
 
 /** 발문의 수 하나를 바꾸어도 답이 그대로인 조건은 고르지 않는다(`steady`를 제 `test`에 잇는다). */
 const firm = (s: HighSpec): HighSpec => {
@@ -936,5 +860,4 @@ export const x401Extra: readonly HighSpec[] = [
   distanceMatrixCases,
   entryDifferenceCount,
   positiveCountParameter,
-  equalAbsSumCases,
 ].map(firm);
