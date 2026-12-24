@@ -102,6 +102,10 @@ const naturalRoot = spec({
       p < 2 ? "p" : !strict && N < 2 && "등호가 있고 N=1",
     // p와 N이 같은 꼴이면 같은 문항이다. 아래쪽의 꼴이 같은 것끼리는 수만 다르므로 갈래의 상한이 막는다.
     twin: (p, strict, N) => `${strict}|${p}|${N}`,
+    // x와 k를 함께 옮긴 것(p→p+1)은 1에서 끊기는지(아래쪽의 꼴)가 같으면 같은 문항이다(2026-12-24 검토 83 · 86).
+    same: (p, strict, N) => [
+      `자연수해|${strict}|${N}|${lowerOf(p, strict, N)}`,
+    ],
     count: 5,
   },
   make(p: number, strict: boolean, N: number) {

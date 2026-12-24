@@ -9,6 +9,11 @@ import {
   highExpansionFamilies,
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
+import {
+  WIDE,
+  sameOf,
+} from "@/lib/examStudy/families/high/common1/conditions/x228";
+import { badDoubles } from "./doubleOrder";
 
 const LESSON = "HC10228";
 const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
@@ -25,17 +30,17 @@ const v1Drafts = drafts(v1);
 
 /** 공개한 문항과 합친 칸마다의 수. 바꾸면 보고서(high-common1-expand-p-20261224.md)의 표도 고친다. */
 const HC10228_CELLS = {
-  "기본 객관식": 20,
+  "기본 객관식": 16,
   "기본 단답형": 15,
-  "기본 서술형": 18,
+  "기본 서술형": 15,
   "응용 객관식": 20,
   "응용 단답형": 13,
-  "응용 서술형": 20,
+  "응용 서술형": 11,
   "심화하 객관식": 15,
-  "심화하 단답형": 20,
+  "심화하 단답형": 17,
   "심화하 서술형": 20,
   "심화중 객관식": 15,
-  "심화중 단답형": 25,
+  "심화중 단답형": 23,
   "심화중 서술형": 18,
   "심화상 객관식": 15,
   "심화상 단답형": 15,
@@ -47,6 +52,7 @@ function nudgedFrom(
   base: unknown,
   next: unknown,
   seat: boolean,
+  reach = 5,
 ): string | null {
   const walk = (b: unknown, n: unknown, at: string): string | null => {
     if (Array.isArray(b)) {
@@ -62,7 +68,7 @@ function nudgedFrom(
     if (typeof n !== "number") return `${at} 수가 아님`;
     return Math.sign(n) === Math.sign(b) &&
       Math.abs(n) >= 2 &&
-      Math.abs(n - b) <= 5
+      Math.abs(n - b) <= reach
       ? null
       : `${at} ${b}→${n}`;
   };
@@ -82,7 +88,7 @@ describe("HC10228 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10228_CELLS);
   });
 
-  it("늘린 조건은 공개한 조건 하나에서 절댓값 2 이상인 수만 부호를 지켜 5 이내로 옮긴 것이다", () => {
+  it("늘린 조건은 공개한 조건 하나에서 절댓값 2 이상인 수만 부호를 지켜 5(다른 구조가 모자란 유형은 12) 이내로 옮긴 것이다", () => {
     const bad: string[] = [];
     for (const f of wide) {
       // 새 구조(공개한 원형이 없다)는 이 규칙 밖이다.
@@ -97,8 +103,20 @@ describe("HC10228 확장 판", () => {
             typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4
           );
         });
+      const reach = WIDE.has(base.high.spec.key) ? 12 : 5;
+      // 87(검토): 두 끝을 작은 것부터 쓴 조건은 옮긴 뒤 두 끝을 바꾼 것이다.
+      const swapped = (a: readonly unknown[]) =>
+        base.high.spec.key === "solution-set-then-all-real-integer-bound"
+          ? [a[0], a[2], a[1]]
+          : a;
       for (const a of f.high.spec.args)
-        if (pub.every((p) => nudgedFrom(p, a, seat) !== null))
+        if (
+          pub.every(
+            (p) =>
+              nudgedFrom(p, a, seat, reach) !== null &&
+              nudgedFrom(p, swapped(a), seat, reach) !== null,
+          )
+        )
           bad.push(`${f.id} ${JSON.stringify(a)}`);
     }
     expect(bad).toEqual([]);
@@ -122,6 +140,44 @@ describe("HC10228 확장 판", () => {
         const plain = k.replaceAll("-", "");
         if (seen.has(plain)) bad.push(`${f.id} ${k}`);
         seen.add(plain);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("겹부등식의 왼쪽 끝이 오른쪽 끝보다 크지 않다(발문 · 해설 · 보기 · 채점 기준 — 2026-12-24 검토 87)", () => {
+    const bad: string[] = [];
+    for (const { f, items } of xDrafts)
+      for (const [v, d] of items.entries()) {
+        const note = [...f.high.notes.values()][v];
+        const text = [
+          d.content,
+          d.solution,
+          JSON.stringify(d.rubric ?? "").replace(/\\\\/g, "\\"),
+          ...(note?.distractors ?? []),
+        ].join("\n");
+        for (const b of badDoubles(text)) bad.push(`${f.id} ${v + 1} ${b}`);
+      }
+    expect(bad).toEqual([]);
+  });
+
+  it("늘린 문항은 차시의 다른 문항(공개한 문항 포함)과 «같은 문항» 열쇠가 겹치지 않는다(배수 · 부호 · 옮김 · 문자의 일차 치환 · 등호 · 묻는 값)", () => {
+    const owner = new Map<string, string>();
+    for (const f of v1)
+      for (const [i, a] of f.high.spec.args.entries())
+        for (const k of sameOf(f.high.spec, a))
+          owner.set(k, `${f.id} 공개 ${i + 1}`);
+    const bad: string[] = [];
+    for (const f of wide) {
+      const spec = f.high.spec;
+      const base = v1.find((b) => b.id === f.high.base);
+      const own = spec.more?.same as
+        ((...x: unknown[]) => readonly string[]) | undefined;
+      for (const [i, a] of spec.args.entries()) {
+        const keys = base ? sameOf(base.high.spec, a) : (own?.(...a) ?? []);
+        const hit = keys.find((k) => owner.has(k));
+        if (hit) bad.push(`${f.id} ${i + 1} ~ ${owner.get(hit)}`);
+        for (const k of keys) owner.set(k, `${f.id} ${i + 1}`);
       }
     }
     expect(bad).toEqual([]);
