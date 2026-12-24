@@ -5,7 +5,7 @@ import { E, eq, int, need, put, rat, res, solve } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { span } from "../grid";
 import { entryEqs, readM } from "./check";
-import { linT, mat, wrap, wrongs, type M } from "./kit";
+import { linT, mat, plugT, wrap, wrongs, type M } from "./kit";
 import { combine } from "./m02a";
 import { ABS_EQUATION, INEQUALITY, MATRIX, SYSTEM } from "./names";
 import { bag, digits, nz, seats, signPair, steady } from "./xkit";
@@ -16,10 +16,15 @@ const m2 = (salt: string, t: number, k: number): M => {
   return [d.slice(0, 2), d.slice(2, 4)];
 };
 
+/**
+ * 검토 2차(2026-12-24): 문자를 하나씩 넣어 가는 차례라 심화하에 못 미친다 — 응용으로 옮겼다. 결정적인 판단(성분을 비교해 세운
+ * 등식으로 모르는 수를 정하고 남은 등식으로 상수를 정한다)이 응용 단답형 two-entry-conditions(검토 11~15)와 같은 무리라,
+ * 둘을 합쳐 열을 넘지 않게 둔다(5 + 4).
+ */
 const threeScalars = spec({
   key: "three-scalars-combination",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "세 행렬의 실수배의 합이 되도록 하는 성분",
   ability: "problem_solving",
   plan: "xA+yB+zC를 성분마다 정리해 네 등식을 세우고, k가 없는 세 등식에서 x, y, z를 차례로 구한 뒤, 남은 등식이 성립해야 하므로 그 등식에서 k를 구한다.",
@@ -98,11 +103,19 @@ const threeScalars = spec({
     const eqT = (n: number) => `${line(cells[n])}=${n === rest ? "k" : cells[n][3]}`;
     const term = (c: number, u: number) => `${c === 1 ? "" : c === -1 ? "-" : c}${names[u]}`;
     const got = (u: number) => `$${names[u]}=${value[u]}$`;
-    // 앞에서 정한 문자를 넣은 뒤 남는 «계수 × 문자 = 수»
-    const reduce = (n: number, u: number, known: number[]) => {
+    const at = (n: number) => `$(${Math.floor(n / 2) + 1}, ${(n % 2) + 1})$ 성분`;
+    // 문자 하나를 정하는 문장(검토 2차 — «x=3에서 x=3이다» 같은 되풀이를 만들지 않는다):
+    // 앞에서 정한 문자 가운데 그 등식에 실제로 든 것만 넣고, 넣은 뒤 남는 «계수 × 문자 = 수»가 곧 답이면 거기서 끝낸다.
+    const solveFor = (n: number, u: number, known: number[]) => {
+      const used = known.filter((w) => cells[n][w] !== 0);
       const c = cells[n][u];
-      const r = cells[n][3] - known.reduce((s, w) => s + cells[n][w] * value[w], 0);
-      return `$${term(c, u)}=${r}$`;
+      const r = cells[n][3] - used.reduce((s, w) => s + cells[n][w] * value[w], 0);
+      const left = `$${term(c, u)}=${r}$`;
+      const done = c === 1 ? "이다" : `이므로 ${got(u)}이다`;
+      if (!used.length) return c === 1 ? `${at(n)}에서 ${got(u)}이다` : `${at(n)}의 등식 ${left}에서 ${got(u)}이다`;
+      // 조사는 마지막 수의 읽음에 맞춘다(영 · 일 · 삼 · 육 · 칠 · 팔은 «을»).
+      const put1 = `${used.map(got).join(", ")}${/[013678]$/.test(String(value[used[used.length - 1]])) ? "을" : "를"}`;
+      return `${put1} ${at(n)}의 등식 $${eqT(n)}$에 넣으면 ${left}${done}`;
     };
     const [v1, v2, v3] = vars;
     const DT = D.map((r, i) => r.map((w, j) => (i * 2 + j === rest ? "k" : w)));
@@ -116,14 +129,12 @@ const threeScalars = spec({
           [line(cells[2]), line(cells[3])],
         ])}$이다.`,
         `이 행렬이 $D$와 같으므로 같은 자리의 성분을 비교하면 $${[0, 1, 2, 3].map(eqT).join("$, $")}$이다.`,
-        `$k$가 없는 세 등식에서 문자를 하나씩 구한다. $${eqT(order[0])}$에서 ${got(v1)}이다.`,
-        `${got(v1)}을 $${eqT(order[1])}$에 넣으면 ${reduce(order[1], v2, [v1])}이므로 ${got(v2)}이다.`,
-        `${got(v1)}, ${got(v2)}를 $${eqT(order[2])}$에 넣으면 ${reduce(order[2], v3, [v1, v2])}이므로 ${got(v3)}이다.`,
-        `$x$, $y$, $z$가 있으려면 이 값들이 남은 등식 $${eqT(rest)}$도 만족시켜야 하므로 $k=${[0, 1, 2]
-          .filter((u) => cells[rest][u] !== 0)
-          .map((u) => `${cells[rest][u]}\\times ${value[u] < 0 ? `(${value[u]})` : value[u]}`)
-          .join("+")
-          .replaceAll("+-", "-")}=${k}$이다.`,
+        `$k$가 없는 세 등식에서 문자를 하나씩 구한다. ${solveFor(order[0], v1, [])}.`,
+        `${solveFor(order[1], v2, [v1])}.`,
+        `${solveFor(order[2], v3, [v1, v2])}.`,
+        `$x$, $y$, $z$가 있으려면 이 값들이 남은 등식 $${eqT(rest)}$도 만족시켜야 하므로 $k=${plugT(
+          [0, 1, 2].filter((u) => cells[rest][u] !== 0).map((u) => [cells[rest][u], value[u]] as const),
+        )}$이다.`,
         `따라서 구하는 $k$의 값은 $${k}$이다.`,
       ],
     };

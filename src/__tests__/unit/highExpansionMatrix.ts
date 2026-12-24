@@ -43,9 +43,15 @@ export function matrixLessonChecks(
       }
       expect(Object.fromEntries(got)).toEqual(cells);
     });
-    it("새 구조는 유형마다 다섯 문항 이하이고, 늘린 유형도 다섯 이하이다", () => {
+    it("유형마다 열 문항 이하이고, 다섯을 넘는 유형은 갈래가 셋 이상이다(총괄 기준 2026-12-24)", () => {
       expect(own.length).toBeGreaterThan(0);
-      for (const { f, items } of own) expect(items.length, f.id).toBeLessThanOrEqual(5);
+      for (const { f, items } of own) {
+        expect(items.length, f.id).toBeLessThanOrEqual(10);
+        if (items.length > 5) {
+          const branches = new Set([...f.high.notes.values()].map((n) => n.branch));
+          expect(branches.size, f.id).toBeGreaterThanOrEqual(3);
+        }
+      }
     });
     it("깨진 조사 · 어미가 없다", () => {
       const broken = /방향를|다이므로|없다로 답|다로 답했|을을|를를|은은|는는|이다이다|[이가]이다\.|\$[을를]\$/;

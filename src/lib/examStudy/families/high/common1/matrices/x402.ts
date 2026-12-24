@@ -16,6 +16,7 @@ import { m02a } from "./m02a";
 import { m02b } from "./m02b";
 import { m02c } from "./m02c";
 import { bag, digits, nz, seats, signed, steady } from "./xkit";
+import { x402Cells } from "./x402cells";
 import { x402Extra } from "./x402extra";
 import type { M } from "./kit";
 
@@ -284,5 +285,5 @@ export const x402: HighExpansion = {
       count: 5,
     }),
   },
-  extra: x402Extra,
+  extra: [...x402Extra, ...x402Cells],
 };
