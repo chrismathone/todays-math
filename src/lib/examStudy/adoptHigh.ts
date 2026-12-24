@@ -82,8 +82,8 @@ export function highFigureFault(
   return svgFaults(spec, svg)[0] ?? null;
 }
 
-/** 보기 그림 문항 하나의 보기 그림 데이터 주소를 모두 더한 상한(총괄 2026-12-24). */
-export const CHOICE_FIGURES_MAX_BYTES = 60 * 1024;
+/** 보기 그림 문항 하나의 보기 그림 데이터 주소를 모두 더한 상한(총괄 2026-12-24 — 축의 수가 많은 점 그래프 다섯이 62 ~ 66KB). */
+export const CHOICE_FIGURES_MAX_BYTES = 80 * 1024;
 const SVG_URL_HEAD = "data:image/svg+xml;charset=utf-8,";
 
 /**

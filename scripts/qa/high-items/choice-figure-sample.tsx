@@ -89,7 +89,7 @@ async function make(out: string) {
     }),
   );
   if (made.sizes.row > CHOICE_FIGURES_MAX_BYTES)
-    throw new Error("문항 하나가 60KB 를 넘는다 — 멈춘다");
+    throw new Error("문항 하나가 상한을 넘는다 — 멈춘다");
 }
 
 async function paper(file: string, png: string) {
