@@ -23,8 +23,8 @@ it("확장 판의 등록에 조건이 빈 유형이 없고, 공개한 판과 합
   expect(() => validateStudyFamilies([...highItemFamilies(), ...wide])).not.toThrow();
 });
 
-/** 보고서(`high-common1-expand-l-20261224.md`)의 늘린 문항 수 */
-const REPORTED = { HC10303: 180, HC10304: 128 } as const;
+/** 보고서(`high-common1-expand-l-20261224.md`)의 늘린 문항 수 — HC10303 은 둘째 묶음(§14) 120 을 더했다 */
+const REPORTED = { HC10303: 300, HC10304: 128 } as const;
 
 for (const [lesson, total] of Object.entries(REPORTED))
   it(`${lesson}의 늘린 판 ${total}문항을 채택 준비와 같은 길로 모두 만든다`, { timeout: 600_000 }, async () => {
