@@ -2,7 +2,27 @@
  * 공통수학2 HC20204 «합집합과 교집합» — 10공수2-02-03.
  * 유형 하나는 이 폴더의 파일 하나(`<이름>.ts`)로 두고 아래 `specs`에 더한다. 이 폴더 밖은 고치지 않는다.
  * 안내: docs/planning/tracks/high-item-authoring.md
+ * 설계: 총괄의 «공통수학2 집합과 명제 — HC20201 ~ HC20204 유형 설계» 6절(차례 B1 … T6).
+ * 여집합 · 차집합(«A 에만 속하는» 칸 포함) · 연산 법칙 · n(A∪B) 공식 · 가우스 기호는 쓰지 않는다(뒤 차시).
  */
 import type { HighLessonSpecs } from "../../spec";
+import { disjointPick } from "./disjoint-pick";
+import { intersectionEqualsA } from "./intersection-equals-a";
+import { intersectionSum } from "./intersection-sum";
+import { unionGivenLetters } from "./union-given-letters";
+import { unionIntersectionExplain } from "./union-intersection-explain";
+import { unionIntersectionRoster } from "./union-intersection-roster";
+import { vennUnionSum } from "./venn-union-sum";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20204", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20204",
+  specs: [
+    unionIntersectionRoster,
+    disjointPick,
+    intersectionSum,
+    vennUnionSum,
+    unionIntersectionExplain,
+    unionGivenLetters,
+    intersectionEqualsA,
+  ],
+};
