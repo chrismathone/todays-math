@@ -14,7 +14,7 @@ matrixLessonChecks(
   {
     "기본 객관식": 24,
     "기본 단답형": 23,
-    "기본 서술형": 15,
+    "기본 서술형": 19,
     "응용 객관식": 19,
     // 둘째 묶음(x401cells): route-entries-count 6.
     "응용 단답형": 21,
@@ -26,7 +26,7 @@ matrixLessonChecks(
     "심화중 객관식": 15,
     // omega-entries-count 6.
     "심화중 단답형": 16,
-    "심화중 서술형": 15,
+    "심화중 서술형": 21,
     "심화상 객관식": 14,
     "심화상 단답형": 22,
     // 새 구조 equal-abs-sum-cases를 뺐다(검토 2026-12-24 — 심화중 distance-matrix-cases와 판단이 같다). entry-quad-param 6.

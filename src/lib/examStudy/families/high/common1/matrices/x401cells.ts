@@ -6,16 +6,19 @@
  * - 심화중 단답 omega-entries-count: ω³=1 이라 성분의 값이 지수를 3으로 나눈 나머지로 정해진다(통합 — 허근 ω).
  * - 심화하 단답 binary-row-count: 행마다 1을 놓을 열을 고르는 수를 조건에 따라 곱의 법칙 · 순열 · 여사건으로 센다(통합 — 경우의 수).
  * - 심화상 단답 ones-rows-count: 1 이 k 개인 0 · 1 행렬에서 비는 행(과 열)이 없는 것을 여사건 · 포함배제로 센다(통합 — 조합).
+ * - 심화중 서술 wrong-value-slip: 학생이 낸 틀린 값에서 세 가지 잘못 읽기 가운데 어느 것인지 거꾸로 가린다(잘못 고치기).
+ * - 기본 서술 const-entries-equal: 성분의 식에 상수 c 가 든 A 와 x · y · c 로 쓴 B 가 같을 때, c 를 정하는 성분을 골라 푼다.
  * - 심화상 서술 entry-quad-param: 성분의 크기 비교가 이차부등식과 일차부등식이 되고, 정수의 개수가 정해지도록 하는
  *   상수의 범위를 거꾸로 세운다(통합 — 이차부등식 · 역조건).
  * 행렬의 연산(덧셈 · 실수배 · 곱셈)은 쓰지 않는다. 검산은 모두 성분을 직접 계산한다.
  */
-import { coef, E, int, need, put, res, type Sum } from "../../check";
+import { coef, E, eq, int, need, put, res, type Sum } from "../../check";
 import { fitJosa as J, spec, type HighSpec } from "../../spec";
 import { span } from "../grid";
 import { readM } from "./check";
-import { linT, mat, row, sgn } from "./kit";
-import { COMBINATION, INEQUALITY, OMEGA, PERMUTATION, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE } from "./names";
+import { at, linT, mat, row, sgn, sumT } from "./kit";
+import { putIJ } from "./m01a";
+import { COMBINATION, FACTOR, INEQUALITY, OMEGA, PERMUTATION, PRODUCT_RULE, QUAD_INEQUALITY, SUM_RULE, VALUE } from "./names";
 import { digits } from "./xkit";
 import { steadyTest, sturdy, withTest } from "./x402cells";
 
@@ -731,10 +734,343 @@ const onesRowsCount = spec({
   },
 });
 
+/* ── 심화중 서술형 ───────────────────────────────────────────────────── */
+
+const SLIP_MARK = ["(가)", "(나)", "(다)"];
+const SLIP_NAME = ["(i, j) 를 바꾸어 읽음", "i=j 에 첫째 식", "두 식을 바꿈"];
+/** 두 경우로 정한 3×3 행렬. slip 0 은 (i, j) 를 바꾸어 읽음, 1 은 i=j 에도 첫째 식, 2 는 두 식을 바꿈, −1 은 바르게. */
+function slipGrid(f1: (i: number, j: number) => number, f2: (i: number, j: number) => number, slip: number) {
+  const right = (i: number, j: number) => (i < j ? f1(i, j) : f2(i, j));
+  const at = (i: number, j: number) =>
+    slip === 0 ? right(j, i) : slip === 1 ? (i <= j ? f1(i, j) : f2(i, j)) : slip === 2 ? (i < j ? f2(i, j) : f1(i, j)) : right(i, j);
+  return span(1, 3).map((i) => span(1, 3).map((j) => at(i, j) + 0));
+}
+/** 행렬에서 제k행(line 0) 또는 제k열(line 1)의 성분 */
+const lineOf = (A: number[][], line: number, k: number) => (line ? A.map((r) => r[k - 1]) : A[k - 1]);
+const total3 = (vs: readonly number[]) => vs.reduce((s, v) => s + v, 0);
+
+/**
+ * 잘못 고치기(거꾸로): 공개한 piecewise-entries-sum 은 경우를 나눈 식으로 성분을 계산한다. 이 구조는 학생이 얻은 틀린 값을 주고,
+ * 세 가지 잘못 읽기((i, j) 를 바꾸어 읽음 · 경계 i=j 에 다른 식 · 두 식을 바꿈) 가운데 어느 것이 그 값을 내는지 거꾸로 가린 뒤
+ * 바른 값을 구하게 한다. 결정적인 판단은 «잘못 읽기마다 바뀌는 성분이 어디인가»다 — (가)는 행과 열이 뒤바뀌고(제k행 → 제k열),
+ * (나)는 대각선 성분 하나만, (다)는 대각선 밖의 성분과 대각선 성분이 함께 바뀐다. 네 값이 서로 다른 조건만 쓴다.
+ */
+const wrongValueSlip = spec({
+  key: "wrong-value-slip",
+  format: "서술형",
+  difficulty: "심화중",
+  title: "틀린 값에서 잘못 읽은 곳을 찾고 바른 성분의 합 구하기",
+  ability: "reasoning",
+  plan: "제k행(열)의 성분을 바르게 구해 합을 낸 뒤, 세 가지 잘못 읽기대로 다시 계산해 학생의 값과 같은 것을 고른다.",
+  why: "잘못 읽기마다 바뀌는 성분이 다르므로(행과 열이 뒤바뀜 · 대각선 성분 하나 · 경우가 통째로 바뀜), 하나씩 계산해 학생의 값과 맞대어야 한다.",
+  concepts: [2],
+  pre: [VALUE],
+  prompt: ["행", "열"].map(
+    (line) =>
+      `$3\\times 3$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=\\begin{cases} @ & (i<j) \\\\ @ & (i\\ge j) \\end{cases}$이다. 한 학생이 구한 행렬 $A$의 제$@$${line}의 모든 성분의 합은 $@$이다. 이 학생은 덧셈과 곱셈은 바르게 했으나 다음 세 가지 가운데 꼭 한 가지를 잘못했다. (가) $(i, j)$ 성분을 제$j$행 제$i$열의 성분으로 읽었다. (나) $i=j$일 때에도 $i<j$일 때의 식을 썼다. (다) 두 경우의 식을 서로 바꾸어 썼다. 학생이 한 잘못을 찾고, 행렬 $A$의 제$@$${line}의 모든 성분의 합을 바르게 구하는 과정을 서술하시오.`,
+  ),
+  args: [],
+  more: {
+    domain: "첫째 식 pi+qj(p 는 1~3, q 는 ±1~3), 둘째 식 ri+sj(r 는 1~4, s 는 ±1~3), 묻는 줄은 제1~3행 · 제1~3열, 학생의 잘못은 (가) · (나) · (다) 가운데 하나",
+    when: "바른 값과 세 가지 잘못 읽기의 값 넷이 서로 다르다(학생의 값으로 잘못이 하나로 정해진다).",
+    branch: SLIP_NAME.join(" / "),
+    load: "성분 세 개의 계산을 네 번(바르게 · 세 가지 잘못), 값 맞대기",
+    each: () =>
+      span(0, 5999).map((t) => {
+        const d = digits("wrong-value-slip", t, 7, 12);
+        const signed = [-3, -2, -1, 1, 2, 3];
+        return [(d[0] % 3) + 1, signed[d[1] % 6], (d[2] % 4) + 1, signed[d[3] % 6], d[4] % 2, (d[5] % 3) + 1, d[6] % 3] as [
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+        ];
+      }),
+    test: (p: number, q: number, r: number, s: number, line: number, k: number, slip: number) => {
+      const f1 = (i: number, j: number) => p * i + q * j;
+      const f2 = (i: number, j: number) => r * i + s * j;
+      const v = [-1, 0, 1, 2].map((e) => total3(lineOf(slipGrid(f1, f2, e), line, k)));
+      return (
+        (new Set(v).size < 4 && "네 값이 서로 같은 것이 있음") ||
+        // 두 식이 같은 꼴(계수가 같음)이면 경우를 나눈 뜻이 없다.
+        (p === r && q === s && "두 식이 같음") ||
+        (v.some((x) => x === 0) && "값이 0") ||
+        (slip < 0 && "잘못이 없음")
+      );
+    },
+    // 묻는 줄이 행인지 열인지는 전치로 바뀌므로 하나로 본다. 학생의 잘못 · 몇째 줄(대각선 성분이 줄의 앞 · 가운데 · 끝)을 열쇠로 한다.
+    twin: (p: number, q: number, r: number, s: number, line: number, k: number, slip: number) => `${slip}|${k}`,
+    count: 6,
+  },
+  make(p: number, q: number, r: number, s: number, line: number, k: number, slip: number) {
+    const f1T = linT([p, q, 0], "i", "j");
+    const f2T = linT([r, s, 0], "i", "j");
+    const f1 = (i: number, j: number) => p * i + q * j;
+    const f2 = (i: number, j: number) => r * i + s * j;
+    const [A, T, B, X] = [-1, 0, 1, 2].map((e) => slipGrid(f1, f2, e));
+    const [S, vT, vB, vX] = [A, T, B, X].map((g) => total3(lineOf(g, line, k)));
+    const W = [vT, vB, vX][slip];
+    const L = line ? "열" : "행";
+    const O = line ? "행" : "열";
+    // 줄의 (i, j)
+    const cells = span(1, 3).map((t) => (line ? [t, k] : [k, t]) as [number, number]);
+    const show = (i: number, j: number, useFirst: boolean) => {
+      return `${at("a", i, j)}=${putIJ(useFirst ? f1T : f2T, i, j)}=${useFirst ? f1(i, j) : f2(i, j)}`;
+    };
+    const rightCells = cells.map(([i, j]) => show(i, j, i < j)).join("$, $");
+    const sumOf = (vs: readonly number[]) => `${sumT(vs)}=${total3(vs)}`;
+    const tLine = lineOf(T, line, k);
+    const bLine = lineOf(B, line, k);
+    const xLine = lineOf(X, line, k);
+    const diag = k;
+    return {
+      branch: SLIP_NAME[slip],
+      form: line,
+      slots: [f1T, f2T, k, W, k],
+      answer: `$${S}$`,
+      steps: [
+        `$a_{ij}$는 제$i$행 제$j$열의 성분이므로, 제$${k}$${L}의 성분은 ${cells.map(([i, j]) => `$${at("a", i, j)}$`).join(", ")}이고 행의 번호와 열의 번호를 견주어 식을 고른다.`,
+        row(
+          J(`$${rightCells}$이므로 바른 값은 $${sumOf(lineOf(A, line, k))}$이다.`),
+          `성분을 구했으나 경우를 나누는 조건에 맞지 않는 식을 넣었다.`,
+          [J(`행렬 $A=${mat(A)}$를 모두 쓴 뒤 제$${k}$${L}을 읽어 더해도 $${S}$이다.`), S],
+          [J(`제$${k}$${L} 대신 제$${k}$${O}의 성분을 더해 $${vT}$로 구했다.`), vT],
+          S,
+        ),
+        row(
+          J(
+            `(가)대로 읽으면 학생이 쓴 제$${k}$${L}은 바른 행렬의 제$${k}$${O}이 되어 그 합은 $${sumOf(tLine)}$이다. (나)대로 하면 대각선 성분 $${at("a", diag, diag)}$만 $${f1T}$로 바뀌어 합은 $${sumOf(bLine)}$이다. (다)대로 하면 성분마다 다른 경우의 식이 들어가 합은 $${sumOf(xLine)}$이다. 학생의 값 $${W}$와 같은 것은 ${SLIP_MARK[slip]}뿐이므로 학생은 ${SLIP_MARK[slip]}의 잘못을 했다.`,
+          ),
+          `세 가지 잘못 가운데 일부만 계산해 보아 학생의 잘못을 하나로 정하지 못했다.`,
+          [
+            J(
+              `바른 값을 먼저 구한 뒤 학생의 값과의 차 $${W - S}$를 세 가지 잘못의 차 $${[vT, vB, vX].map((v) => v - S).join("$, $")}$와 차례로 견주어 ${SLIP_MARK[slip]}를 골라도 된다.`,
+            ),
+            SLIP_MARK[slip],
+          ],
+          [`학생의 값을 ${SLIP_MARK[(slip + 1) % 3]}의 잘못으로 보았다.`, SLIP_MARK[(slip + 1) % 3]],
+          SLIP_MARK[slip],
+        ),
+        J(`곧 학생의 값 $${W}$는 바른 값 $${S}$에서 ${SLIP_MARK[slip]}의 잘못으로 ${slip === 1 ? "대각선 성분 하나가" : slip === 0 ? "행과 열이 뒤바뀌어 성분이" : "경우마다 식이 바뀌어 성분이"} 달라진 값이다.`),
+        `따라서 학생의 잘못은 ${SLIP_MARK[slip]}이고, 행렬 $A$의 제$${k}$${L}의 모든 성분의 합은 $${S}$이다.`,
+      ],
+    };
+  },
+  check([e1, e2, kk, w, k2], form) {
+    const k = int(String(kk));
+    need(k >= 1 && k <= 3 && String(k2) === String(kk), "줄의 번호가 알맞지 않습니다.");
+    const [g1, g2] = [E(String(e1)), E(String(e2))];
+    const f1 = (i: number, j: number) => int(put(put(g1, "i", i), "j", j));
+    const f2 = (i: number, j: number) => int(put(put(g2, "i", i), "j", j));
+    // 성분을 직접 계산해 바른 값과 세 가지 잘못의 값을 낸다.
+    const [S, vT, vB, vX] = [-1, 0, 1, 2].map((e) => total3(lineOf(slipGrid(f1, f2, e), form, k)));
+    const W = int(String(w));
+    need(new Set([S, vT, vB, vX]).size === 4, "값이 서로 같은 것이 있습니다.");
+    need([vT, vB, vX].filter((v) => v === W).length === 1, "학생의 값이 잘못 하나로 정해지지 않습니다.");
+    return res(S, [S], [vT, vB, vX]);
+  },
+});
+
+/* ── 기본 서술형 ─────────────────────────────────────────────────────── */
+
+/** 음수는 괄호로 */
+const wrapN = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+const CONST_NAME = ["수로 준 성분으로 c", "c 가 양쪽에 든 성분", "c 의 이차식인 성분 — (2, 2) 로 가림", "c 와 x 가 함께 든 성분 — x 먼저"];
+
+/**
+ * 성분의 식에 모르는 상수 c 가 든 행렬 A 와, x · y · c 로 쓴 행렬 B 가 같다. 공개한 formula-with-unknowns 는 식의 계수 둘을 조건 둘로
+ * 정하고, equal-with-three-letters 는 두 행렬을 성분으로 다 써 준다. 이 구조는 A 를 성분의 식으로 먼저 써야 같은 자리를 맞댈 수
+ * 있고, 결정적인 판단은 «어느 성분이 c 를 정하는가»와 «남는 성분으로 확인(또는 가림)»이다. 갈래마다 c 를 정하는 길이 다르다.
+ * - (1, 1) 이 수: c 를 바로 / (1, 1) 이 2c+K: c 가 양쪽에 / (1, 1) 이 c²+K: 두 값 가운데 (2, 2) 를 만족시키는 것 /
+ *   (1, 1) 이 c+x: c 가 지워져 x 가 먼저, 나머지 둘을 더해 c
+ */
+const constEntriesEqual = spec({
+  key: "const-entries-equal",
+  format: "서술형",
+  difficulty: "기본",
+  title: "성분의 식에 상수가 든 두 행렬이 같을 때의 상수와 미지수",
+  ability: "understanding",
+  plan: "식으로 정한 행렬의 성분을 모두 c 로 나타내고 같은 자리끼리 맞댄다. c 를 정하는 성분을 먼저 풀고, 남는 성분으로 확인한다.",
+  why: "행렬 A 를 성분의 식으로 먼저 써야 같은 자리의 성분을 맞댈 수 있고, 어느 등식이 c 를 정하는지 골라 차례를 세워야 한다.",
+  concepts: [2, 3],
+  pre: [VALUE, FACTOR],
+  prompt: `$2\\times 2$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=@$이고, 행렬 $B=@$이다. $A=B$일 때, 상수 $c$와 두 실수 $x$, $y$의 값을 구하고, 그 과정을 서술하시오.`,
+  args: [],
+  more: {
+    domain: "a_{ij}=pi+qj+c(p, q 는 ±1~4 · p≠q · p+q 는 짝수, c 는 −6~6), B 의 (1, 2) · (2, 1) 성분은 x+y · x−y, (2, 2) 성분은 수, (1, 1) 성분은 갈래에 따라 수 · 2c+K · c²+K · c+x",
+    when: "x, y 가 정수이고 y≠0, c≠0 이며, (1, 1) 이 c²+K 이면 다른 근이 (2, 2) 성분을 만족시키지 않는다.",
+    branch: CONST_NAME.join(" / "),
+    load: "성분 넷을 c 로 나타내기, 일차방정식 하나(또는 이차방정식) · 연립일차방정식 하나, 남는 성분으로 확인",
+    each: () =>
+      span(0, 3999).map((t) => {
+        const d = digits("const-entries-equal", t, 4, 13);
+        const signed = [-4, -3, -2, -1, 1, 2, 3, 4];
+        return [signed[d[0] % 8], signed[d[1] % 8], (d[2] % 13) - 6, d[3] % 4] as [number, number, number, number];
+      }),
+    test: (p: number, q: number, c0: number, b: number) => {
+      const c = b === 3 ? -(p + q) / 2 : c0;
+      const a11 = p + q + c;
+      return (
+        (((p + q) % 2 !== 0 || p === q) && "p+q 가 홀수이거나 p=q") ||
+        // p+q=0 이면 a₁₁=a₂₂=c 라 (2, 2) 성분의 확인이 (1, 1) 의 되풀이가 된다.
+        (p + q === 0 && "p+q 가 0") ||
+        (c === 0 && "c 가 0") ||
+        (b === 3 && c0 !== 0 && "c 는 p, q 로 정해진다(한 번만 쓴다)") ||
+        (b === 1 && a11 - 2 * c === 0 && "2c 만 남음") ||
+        (b === 2 && a11 - c * c === 0 && "c² 만 남음") ||
+        (b === 2 && c === 1 && "다른 근이 0") ||
+        (b === 0 && a11 === 0 && "(1, 1) 이 0")
+      );
+    },
+    // 계수 · 부호만 다른 것은 같은 문항이다 — c 를 정하는 길(갈래)이 열쇠다.
+    twin: (p: number, q: number, c0: number, b: number) => `${b}`,
+    count: 4,
+  },
+  make(p: number, q: number, c0: number, b: number) {
+    const c = b === 3 ? -(p + q) / 2 : c0;
+    const fT = `${linT([p, q, 0], "i", "j")}+c`;
+    const a = (i: number, j: number) => p * i + q * j + c;
+    const [a11, a12, a21, a22] = [a(1, 1), a(1, 2), a(2, 1), a(2, 2)];
+    const x = (a12 + a21) / 2;
+    const y = (a12 - a21) / 2;
+    const K = b === 1 ? a11 - 2 * c : b === 2 ? a11 - c * c : 0;
+    const e11 = b === 0 ? `${a11}` : b === 1 ? linT([2, 0, K], "c") : b === 2 ? `c^2${K ? sgn(K) : ""}` : "c+x";
+    const B = mat([
+      [e11, "x+y"],
+      ["x-y", `${a22}`],
+    ]);
+    // a_{ij} 를 c 로: «p\times i+q\times j+c» 를 정리한 «(p i + q j)+c»
+    const cT = (i: number, j: number) => `${putIJ(linT([p, q, 0], "i", "j"), i, j)}+c=${linT([0, 1, p * i + q * j], "x", "c")}`;
+    const sameT = `$a_{11}=${cT(1, 1)}$, $a_{12}=${cT(1, 2)}$, $a_{21}=${cT(2, 1)}$, $a_{22}=${cT(2, 2)}$`;
+    const pq = p + q;
+    const cTxt = (v: number) => linT([0, 1, v], "x", "c"); // «c+v»
+    const xyRow = row(
+      J(`$(1, 2)$, $(2, 1)$ 성분에서 $x+y=${a12}$, $x-y=${a21}$이다. 두 식을 더하면 $2x=${a12 + a21}$, 빼면 $2y=${a12 - a21}$이므로 $x=${x}$, $y=${y}$이다.`),
+      `연립방정식을 세웠으나 $x$, $y$ 가운데 하나만 바르게 구했다.`,
+      [J(`$x+y=${a12}$에서 $y=${a12}-x$를 $x-y=${a21}$에 넣어 풀어도 $x=${x}$, $y=${y}$이다.`), `x=${x}, y=${y}`],
+      [J(`$a_{12}$를 $i$, $j$를 바꾸어 $${a21}$로 계산해 $x+y=${a21}$로 놓았다.`), `x=${a21}, y=0`],
+      `x=${x}, y=${y}`,
+    );
+    const checkRow = row(
+      J(`구한 $c=${c}$를 $a_{22}=${cTxt(2 * pq)}$에 넣으면 $a_{22}=${a22}$이므로 $(2, 2)$ 성분도 같다.`),
+      `$c$를 구했으나 $(2, 2)$ 성분이 같은지 확인하지 않았다.`,
+      [J(`$A=${mat([[a11, a12], [a21, a22]])}$를 모두 써서 $B$와 견주어도 $(2, 2)$ 성분이 $${a22}$로 같다.`), a22],
+      [J(`$a_{22}$를 $a_{12}$의 식으로 계산해 $${a12}$로 놓았다.`), a12],
+      a22,
+    );
+    let rows: ReturnType<typeof row>[];
+    if (b === 0 || b === 1) {
+      const cRow = row(
+        J(
+          b === 0
+            ? `$(1, 1)$ 성분에서 $${cTxt(pq)}=${a11}$이므로 $c=${c}$이다.`
+            : `$(1, 1)$ 성분에서 $${cTxt(pq)}=${e11}$이므로 $c$를 한쪽으로 모으면 ${K ? `$c=${pq}${sgn(-K)}=${c}$` : `$c=${c}$`}이다.`,
+        ),
+        `$(1, 1)$ 성분의 등식을 세웠으나 $c$를 바르게 구하지 못했다.`,
+        [
+          J(
+            b === 0
+              ? `$(1, 1)$ 성분 $a_{11}$을 먼저 $${putIJ(linT([p, q, 0], "i", "j"), 1, 1)}+c$로 두고 $${a11}$과 같게 놓아 풀어도 $c=${c}$이다.`
+              : `양변에서 $c$를 빼 $${pq}=${linT([0, 1, K], "x", "c")}$로 놓고 풀어도 $c=${c}$이다.`,
+          ),
+          `c=${c}`,
+        ],
+        [J(`$c$를 옮길 때 부호를 잘못해 $c=${-c}$로 놓았다.`), `c=${-c}`],
+        `c=${c}`,
+      );
+      rows = [cRow, xyRow, checkRow];
+    } else if (b === 2) {
+      const r2 = 1 - c;
+      const [lo, hi] = [Math.min(c, r2), Math.max(c, r2)];
+      const quad = linT([1, -1, K - pq], "c^2", "c");
+      const cRow = row(
+        J(`$(1, 1)$ 성분에서 $${cTxt(pq)}=${e11}$이므로 $${quad}=0$, 곧 $(c${sgn(-lo)})(c${sgn(-hi)})=0$이고 $c=${lo}$ 또는 $c=${hi}$이다.`),
+        `$c$에 대한 이차방정식을 세웠으나 바르게 풀지 못했다.`,
+        [J(`근의 공식으로 풀어도 $c=${lo}$ 또는 $c=${hi}$이다.`), `c=${lo}, ${hi}`],
+        [J(`$c^2=c$로 보아 $c=1$로 놓았다.`), `c=1`],
+        `c=${lo}, ${hi}`,
+      );
+      const pick = row(
+        J(`$(2, 2)$ 성분에서 $${cTxt(2 * pq)}=${a22}$이어야 한다. $c=${c}$이면 성립하고, $c=${r2}$이면 $${2 * pq + r2}\\ne ${a22}$이므로 $c=${c}$이다.`),
+        `$c$의 두 값을 구했으나 $(2, 2)$ 성분으로 하나를 고르지 못했다.`,
+        [J(`$(2, 2)$ 성분에서 먼저 $c=${a22}-${wrapN(2 * pq)}=${c}$를 얻고 $(1, 1)$ 성분에 넣어 확인해도 된다.`), c],
+        [J(`두 값을 모두 답으로 하여 $c=${lo}$ 또는 $c=${hi}$로 놓았다.`), `${lo}|${hi}`],
+        c,
+      );
+      rows = [cRow, pick, xyRow];
+    } else {
+      const xRow = row(
+        J(`$(1, 1)$ 성분에서 $${cTxt(pq)}=c+x$이므로 $c$가 지워져 $x=${pq}$이다.`),
+        `$(1, 1)$ 성분의 등식을 세웠으나 $x$를 바르게 구하지 못했다.`,
+        [J(`양변에서 $c$를 빼면 $x=${pq}$이다.`), `x=${pq}`],
+        [J(`$c+x$를 $cx$로 보아 $x$를 구하지 못하고 $x=1$로 놓았다.`), `x=1`],
+        `x=${pq}`,
+      );
+      const cyRow = row(
+        J(`$(1, 2)$, $(2, 1)$ 성분에서 $x+y=${cTxt(p + 2 * q)}$, $x-y=${cTxt(2 * p + q)}$이다. 두 식을 더하면 $2x=2c${sgn(3 * pq)}$이고 $x=${x}$이므로 $${2 * x}=2c${sgn(3 * pq)}$, 곧 $c=${c}$이다. 이때 $x+y=${a12}$이므로 $y=${y}$이다.`),
+        `$c$, $y$ 가운데 하나만 바르게 구했다.`,
+        [J(`두 식을 빼서 $2y=${q - p}$로 $y=${y}$를 먼저 얻고 $x+y$의 식에 넣어 $c=${c}$를 구해도 된다.`), `c=${c}, y=${y}`],
+        [J(`$a_{12}$를 $i$, $j$를 바꾸어 계산해 $x+y=${cTxt(2 * p + q)}$로 놓았다.`), `c=${-p}, y=0`],
+        `c=${c}, y=${y}`,
+      );
+      rows = [xRow, cyRow, checkRow];
+    }
+    return {
+      branch: CONST_NAME[b],
+      slots: [fT, B],
+      answer: `$c=${c}$, $x=${x}$, $y=${y}$`,
+      steps: [
+        J(`두 행렬이 같으려면 같은 자리의 성분끼리 같아야 하므로, 먼저 $A$의 성분을 $c$로 나타내면 ${sameT}이다.`),
+        ...rows,
+        `따라서 $c=${c}$, $x=${x}$, $y=${y}$이다.`,
+      ],
+    };
+  },
+  check([f, bm]) {
+    const g = E(String(f));
+    const Bt = readM(String(bm));
+    need(Bt.length === 2 && Bt.every((r) => r.length === 2), "행렬이 2×2 가 아닙니다.");
+    const at2 = (i: number, j: number, c: number) => int(put(put(put(g, "i", i), "j", j), "c", c));
+    // readM 은 성분을 식(Sum)으로 읽어 준다.
+    const ev = (s: Sum, c: number, x: number, y: number) => int(put(put(put(s, "c", c), "x", x), "y", y));
+    // c 를 정수 −60~60 에서 고르고, (1, 2) · (2, 1) 성분의 일차식으로 x, y 를 풀어 네 성분을 모두 맞대 본다.
+    const sols: [number, number, number][] = [];
+    for (let c = -60; c <= 60; c++) {
+      const lin = (s: Sum) => {
+        const z = ev(s, c, 0, 0);
+        return [ev(s, c, 1, 0) - z, ev(s, c, 0, 1) - z, z];
+      };
+      const [u, v] = [lin(Bt[0][1]), lin(Bt[1][0])];
+      const det = u[0] * v[1] - u[1] * v[0];
+      if (!det) continue;
+      const [r1, r2] = [at2(1, 2, c) - u[2], at2(2, 1, c) - v[2]];
+      const x = (r1 * v[1] - u[1] * r2) / det;
+      const y = (u[0] * r2 - r1 * v[0]) / det;
+      if (!Number.isInteger(x) || !Number.isInteger(y)) continue;
+      if (ev(Bt[0][0], c, x, y) === at2(1, 1, c) && ev(Bt[1][1], c, x, y) === at2(2, 2, c)) sols.push([c, x, y]);
+    }
+    need(sols.length === 1, "해가 하나로 정해지지 않습니다.");
+    const [c, x, y] = sols[0];
+    const facts = (() => {
+      // 갈래는 (1, 1) 성분의 글로 가린다: c² 이 들면 (2, 2) 로 고르는 차례, x 가 들면 x 먼저.
+      const top = String(bm).replace("\\begin{pmatrix}", "").split("&")[0];
+      if (top.includes("^")) return [[eq("c", c)], [at2(2, 2, c)], [eq("x", x), eq("y", y)]];
+      if (top.includes("x")) return [[eq("x", x)], [eq("c", c), eq("y", y)], [at2(2, 2, c)]];
+      return [[eq("c", c)], [eq("x", x), eq("y", y)], [at2(2, 2, c)]];
+    })();
+    return { answer: `$c=${c}$, $x=${x}$, $y=${y}$`, facts };
+  },
+});
+
 export const x401Cells: readonly HighSpec[] = [
   withTest(omegaEntriesCount, steadyTest),
   withTest(binaryRowCount, steadyTest),
   withTest(entryQuadParam, sturdy),
   withTest(routeEntriesCount, steadyTest),
   withTest(onesRowsCount, steadyTest),
+  withTest(wrongValueSlip, steadyTest),
+  withTest(constEntriesEqual, steadyTest),
 ];
