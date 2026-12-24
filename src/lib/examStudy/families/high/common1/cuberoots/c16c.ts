@@ -18,7 +18,17 @@ import {
   scanK,
   sideOf,
 } from "./check";
-import { PRE, ints, kexpand, kpoly, lin, sgn, wrap, type L } from "./kit";
+import {
+  PRE,
+  ints,
+  kexpand,
+  kpoly,
+  lin,
+  sgn,
+  squareGap,
+  wrap,
+  type L,
+} from "./kit";
 
 const ONE: L = [1, 0];
 const K: L = [0, 1];
@@ -261,7 +271,7 @@ export const lower16: readonly HighSpec[] = [
       [5, 25],
       [1, 9],
       [3, 4],
-      [-4, 10],
+      [-4, 36],
     ] as [a: number, c: number][],
     make(a: number, c: number) {
       const cs = kexpand(a, [ONE, K, [c, 0]]);
@@ -288,7 +298,7 @@ export const lower16: readonly HighSpec[] = [
         steps: [
           find,
           divide,
-          `이차방정식 $x^2+kx+${c}=0$의 판별식을 $D$라 하면 $D=k^2-${4 * c}$이다. $D<0$, 곧 $k^2<${4 * c}$이면 허근을 가지므로 서로 다른 실근은 $x=${a}$ 하나뿐이고, $${m}^2=${m * m}<${4 * c}\\le ${(m + 1) ** 2}=${m + 1}^2$이므로 이를 만족시키는 정수는 $-${m}\\le k\\le ${m}$의 $${inner}$개이다.`,
+          `이차방정식 $x^2+kx+${c}=0$의 판별식을 $D$라 하면 $D=k^2-${4 * c}$이다. $D<0$, 곧 $k^2<${4 * c}$이면 허근을 가지므로 서로 다른 실근은 $x=${a}$ 하나뿐이고, ${squareGap(m, 4 * c)}이므로 이를 만족시키는 정수는 $-${m}\\le k\\le ${m}$의 $${inner}$개이다.`,
           edge,
           `$D>0$이면 이차방정식이 서로 다른 두 실근을 가지므로 서로 다른 실근은 둘 이상이다. 따라서 구하는 정수 $k$는 ${triple ? `$${inner}+1=${v}$` : `$${v}$`}개이다.`,
         ],

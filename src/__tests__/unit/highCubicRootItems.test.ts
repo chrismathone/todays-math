@@ -312,6 +312,21 @@ describe("값은 맞아도 지면에 남는 흠", () => {
     // 열쇠를 못 세우는 것은 두 자연수 m, n 의 순서쌍을 세는 유형 하나다.
     expect(none).toBe(5);
   });
+  it("허근의 실수부분에 대한 크기 조건을 거꾸로 읽으면 다섯 문항 모두 답이 달라진다", () => {
+    const s = cubeRootLessons
+      .flatMap((l) => l.specs)
+      .find(
+        (t) =>
+          t.key ===
+          "integer-k-for-one-real-and-two-imaginary-roots-with-k-in-linear-term",
+      )!;
+    expect(s.args.length).toBe(5);
+    for (const a of s.args) {
+      const [x, c, sign, t] = a as number[];
+      const flipped = [x, c, -sign, t] as typeof a;
+      expect(s.make(...flipped).answer, `${a}`).not.toBe(s.make(...a).answer);
+    }
+  });
   it("단답형과 서술형은 한 유형 안에서 답이 되풀이되지 않는다", () => {
     for (const f of families.filter((g) => g.formats[0] !== "객관식")) {
       const answers = itemsOf(f).map((i) => i.answer);

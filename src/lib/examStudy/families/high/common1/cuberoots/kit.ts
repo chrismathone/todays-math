@@ -110,6 +110,9 @@ export const ints = (a: number, b: number) =>
   Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 export const isSquare = (v: number) =>
   v >= 0 && Math.round(Math.sqrt(v)) ** 2 === v;
+/** $k^2<N$ 인 정수의 끝 m 을 보이는 글: `3^2<16=4^2`, `4^2<20<5^2` */
+export const squareGap = (m: number, N: number) =>
+  N === (m + 1) ** 2 ? `$${m}^2<${N}=${m + 1}^2$` : `$${m}^2<${N}<${m + 1}^2$`;
 export const isqrt = (v: number) => {
   const s = Math.round(Math.sqrt(v));
   if (s * s !== v) throw Error(`${v}은 제곱수가 아닙니다.`);

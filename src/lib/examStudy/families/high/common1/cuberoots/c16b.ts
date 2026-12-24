@@ -21,7 +21,17 @@ import {
   scanK,
   sideOf,
 } from "./check";
-import { PRE, ints, kexpand, kpoly, lin, sgn, wrap, type L } from "./kit";
+import {
+  PRE,
+  ints,
+  kexpand,
+  kpoly,
+  lin,
+  sgn,
+  squareGap,
+  wrap,
+  type L,
+} from "./kit";
 
 const ONE: L = [1, 0];
 const K: L = [0, 1];
@@ -68,7 +78,7 @@ export const applied16: readonly HighSpec[] = [
             ],
             [
               quarter,
-              `판별식을 $(-${2 * b})^2-4k$ 대신 $(-${b})^2-4k$로 계산하여 $k<\\dfrac{${v2}}{4}$인 자연수${shared < v2 / 4 ? `에서 $k=${shared}$를 뺀 것을` : "를"} 셌다.`,
+              `판별식을 $(-${2 * b})^2-4k$ 대신 $(-${b})^2-4k$로 계산하여 $k<${fx(v2 / 4)}$인 자연수${shared < v2 / 4 ? `에서 $k=${shared}$를 뺀 것을` : "를"} 셌다.`,
             ],
             [
               twice,
@@ -103,7 +113,7 @@ export const applied16: readonly HighSpec[] = [
             ],
             [
               quarter,
-              `판별식을 $(-${2 * b})^2-4k$ 대신 $(-${b})^2-4k$로 계산하여 $k<\\dfrac{${v2}}{4}$인 자연수를 셌다.`,
+              `판별식을 $(-${2 * b})^2-4k$ 대신 $(-${b})^2-4k$로 계산하여 $k<${fx(v2 / 4)}$인 자연수를 셌다.`,
             ],
             [
               twice,
@@ -225,38 +235,47 @@ export const applied16: readonly HighSpec[] = [
     title:
       "일차항의 계수에 문자가 든 이차식으로 한 실근과 두 허근을 갖게 하는 정수의 개수",
     ability: "calculation",
-    plan: "인수정리로 일차식과 이차식의 곱으로 고친 뒤, 이차식의 판별식이 음수인 조건을 k의 제곱이 어떤 수보다 작은 조건으로 바꾸고, 근의 공식으로 쓴 두 허근의 실수부분의 부호로 k의 부호를 정하여 센다.",
-    why: "판별식의 조건은 k의 제곱에 대한 것이라 양수와 음수의 k가 함께 나오는데, 허근의 실수부분의 부호 조건이 그 가운데 한쪽만 남긴다.",
+    plan: "인수정리로 일차식과 이차식의 곱으로 고친 뒤, 이차식의 판별식이 음수인 조건을 k의 제곱이 어떤 수보다 작은 조건으로 바꾸고, 근의 공식으로 쓴 두 허근의 실수부분과 주어진 수의 크기로 k의 범위를 좁혀 센다.",
+    why: "판별식의 조건은 k의 제곱에 대한 것이라 양수와 음수의 k가 함께 나오는데, 허근의 실수부분에 대한 조건이 그 가운데 한쪽을 잘라 남긴다.",
     concepts: [1, 4],
     pre: [PRE.factorTheorem, PRE.synthetic, PRE.disc, PRE.formula],
-    prompt: `삼차방정식 $@=0$이 한 개의 실근과 서로 다른 두 허근을 갖고, 두 허근의 실수부분이 @가 되도록 하는 정수 $k$의 개수를 구하시오.`,
+    prompt: `삼차방정식 $@=0$이 한 개의 실근과 서로 다른 두 허근을 갖고, 두 허근의 실수부분이 $@$보다 @도록 하는 정수 $k$의 개수를 구하시오.`,
     args: [
-      [2, 5, 1],
-      [-1, 7, -1],
-      [3, 10, 1],
-      [-2, 15, -1],
-      [1, 20, -1],
-    ] as [a: number, c: number, sign: number][],
-    make(a: number, c: number, sign: number) {
+      [2, 5, 1, 1],
+      [-1, 7, -1, 1],
+      [3, 10, 1, -1],
+      [-2, 15, -1, -2],
+      [1, 20, -1, 2],
+    ] as [a: number, c: number, sign: number, t: number][],
+    make(a: number, c: number, sign: number, t: number) {
       const cs = kexpand(a, [ONE, K, [c, 0]]);
       const { find, divide } = kFactor(cs, a);
       const m = Math.floor(Math.sqrt(4 * c - 1));
-      const v = m;
-      const word = sign > 0 ? "양수" : "음수";
+      need(t !== 0 && Math.abs(2 * t) < m, "경계가 범위 안에 있지 않습니다.");
+      // 실수부분 -k/2 가 t 보다 크면 k<-2t, 작으면 k>-2t
+      const v = sign > 0 ? m - 2 * t : m + 2 * t;
+      const word = sign > 0 ? "크" : "작";
+      const range =
+        sign > 0
+          ? `$-${m}\\le k\\le ${-2 * t - 1}$`
+          : `$${-2 * t + 1}\\le k\\le ${m}$`;
       return {
-        branch: sign > 0 ? "실수부분이 양수" : "실수부분이 음수",
-        slots: [kpoly(cs), word],
+        branch:
+          sign > 0
+            ? "실수부분이 주어진 수보다 큼"
+            : "실수부분이 주어진 수보다 작음",
+        slots: [kpoly(cs), `${t}`, word],
         answer: `$${v}$`,
         steps: [
           find,
           divide,
           `$x=${a}$는 실근이고 허근은 이차방정식 $x^2+kx+${c}=0$에서만 나오므로, 이 이차방정식이 서로 다른 두 허근을 가지면 된다. 이 두 허근은 실수인 $x=${a}$와 겹치지 않는다.`,
-          `판별식을 $D$라 하면 $D=k^2-${4 * c}<0$, 곧 $k^2<${4 * c}$이다. $${m}^2=${m * m}<${4 * c}\\le ${(m + 1) ** 2}=${m + 1}^2$이므로 이를 만족시키는 정수는 $-${m}\\le k\\le ${m}$이다.`,
-          `이때 두 허근은 근의 공식으로 $x=\\dfrac{-k\\pm\\sqrt{${4 * c}-k^2}\\,i}{2}$이고 실수부분은 $-\\dfrac{k}{2}$이다. 이것이 ${word}이려면 $k${sign > 0 ? "<" : ">"}0$이므로 정수 $k$는 ${sign > 0 ? `$-${m}\\le k\\le -1$` : `$1\\le k\\le ${m}$`}의 $${v}$개이다.`,
+          `판별식을 $D$라 하면 $D=k^2-${4 * c}<0$, 곧 $k^2<${4 * c}$이다. ${squareGap(m, 4 * c)}이므로 이를 만족시키는 정수는 $-${m}\\le k\\le ${m}$이다.`,
+          `이때 두 허근은 근의 공식으로 $x=\\dfrac{-k\\pm\\sqrt{${4 * c}-k^2}\\,i}{2}$이고 실수부분은 $-\\dfrac{k}{2}$이다. $-\\dfrac{k}{2}${sign > 0 ? ">" : "<"}${t}$이면 $k${sign > 0 ? "<" : ">"}${-2 * t}$이므로 정수 $k$는 ${range}의 $${v}$개이다.`,
         ],
       };
     },
-    check([s, word]) {
+    check([s, tT, word]) {
       const f = sideOf(s);
       const a = fixedRoot(f);
       const ks = scanK((k) => {
@@ -265,7 +284,8 @@ export const applied16: readonly HighSpec[] = [
         const g = atK(f, k);
         const sum = -num(coef(g, "x", 2)) / num(coef(g, "x", 3));
         const re = (sum - a) / 2;
-        return word === "양수" ? re > 0 : re < 0;
+        const t = Number(tT);
+        return word === "크" ? re > t : re < t;
       });
       return res(ks.length, [n(a), n(Math.max(...ks.map(Math.abs)))]);
     },
@@ -417,8 +437,8 @@ export const applied16: readonly HighSpec[] = [
                 edge,
               ],
               [
-                `판별식을 $D=${p * p}+4k$로 계산하여 $k>${fx(-edge)}$로 구했다.`,
-                -edge,
+                `판별식을 $D=${wrap(p)}^2-k$로 계산하여 $k>${p * p}$로 구했다.`,
+                p * p,
               ],
               edge,
             ),
