@@ -127,6 +127,15 @@ describe("등록표", () => {
       MIDDLE_RULES.length,
     );
   });
+  it("to부정사를 받는 동사는 원형으로 부른다", () => {
+    const why = (sentence: string) =>
+      hitsBy(MIDDLE_RULES, sentence).find(({ rule }) => rule === "to-base")
+        ?.why;
+    expect(why("The silence had begun to annoy her.")).toContain(
+      "동사 begin의",
+    );
+    expect(why("She wants to buy some bread.")).toContain("동사 want의");
+  });
   it("까닭은 «…한다»로 끝나고 빈 값이 없다", () => {
     for (const sentence of [
       "They are happy because he can swim well.",

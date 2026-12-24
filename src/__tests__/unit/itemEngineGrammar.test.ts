@@ -200,6 +200,11 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("She wonders whether he is tired of noodles.", "tired → tiring");
     // he was worrying about the test — 스스로 걱정한다는 뜻으로도 쓴다
     never("He was worried about the test.", "worried → worrying");
+    // Try 는 명사가 아니라 시키는 말의 동사다 — «명사를 꾸미는 분사»라는 해설이 거짓이 된다
+    never(
+      "Try covering a tall mirror with paper before your shoes disappear.",
+      "covering → covered",
+    );
     never("A company that has many buses can fix them.", "has → have");
     never(
       "They work independently of each other every day.",

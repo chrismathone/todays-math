@@ -772,6 +772,12 @@ export const RULES: readonly Rule[] = [
         const next = t[i + 1];
         const others = t.filter((k, at) => at !== i && finite(k)).length;
         if (!others || !next) return [];
+        // Try covering a mirror … — 문장 첫머리에서 동사로도 읽히면 시키는 말일 수 있다
+        if (
+          t.findIndex(({ tag }) => tag !== "p") === i - 1 &&
+          verbIn(t[i - 1].low, "base")
+        )
+          return [];
         const noun = nounPhrase(s, t, i - 1);
         if (
           v.form === "ing" &&

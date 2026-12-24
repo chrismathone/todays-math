@@ -229,7 +229,7 @@ export const MIDDLE_RULES: readonly Rule[] = [
               {
                 at: i + 1,
                 wrong,
-                why: `동사 ${before.text}의 목적어인 to부정사는 「to + 동사원형」으로 써야 한다.`,
+                why: `동사 ${before.base}의 목적어인 to부정사는 「to + 동사원형」으로 써야 한다.`,
               },
             ];
       }),
