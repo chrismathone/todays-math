@@ -200,7 +200,8 @@ const squareOf = (v: number, letter = "x") =>
 const bothDouble: HighSpec = spec({
   key: "two-equations-double-roots-together",
   format: "단답형",
-  difficulty: "심화중",
+  // 심화중으로 넣었다가 총괄 재검토(2026-12-24)로 응용에 옮겼다 — 판별식을 두 번 세워 공통인 값을 고르는 한 갈래뿐이다.
+  difficulty: "응용",
   title: "두 이차방정식이 함께 중근을 갖게 하는 상수",
   ability: "reasoning",
   plan: "방정식마다 판별식을 0으로 두어 k에 대한 이차방정식을 풀고, 두 조건을 함께 만족하는 값을 고른다.",

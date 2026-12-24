@@ -8,7 +8,7 @@ import { spec, type HighSpec } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
 import { ABS, x as orX } from "./c07kit";
 import { absKey } from "./x07";
-import { orX as orRoots, rootsOf, sumOf } from "./absolute";
+import { orX as orRoots, rootsOf } from "./absolute";
 
 /* ── 응용 ──────────────────────────────────────────────────────────────── */
 // nested-absolute-product는 처음에 심화하였다. 바깥을 벗기고 음수인 값을 버리는 두 걸음이어서 응용으로 옮겼다(HC10207
@@ -239,103 +239,4 @@ const sameSlope: HighSpec = spec({
   },
 });
 
-/* ── 심화하 ────────────────────────────────────────────────────────────── */
-
-/** |x-p|+|x-q|=εx+b(p<q, ε=±1)의 세 범위의 후보와 범위에 드는지 */
-function sumLineCase(e: number, p: number, q: number, b: number) {
-  const cand = [(p + q - b) / (2 + e), e * (q - p - b), (p + q + b) / (2 - e)];
-  const ok = [cand[0] < p, cand[1] >= p && cand[1] < q, cand[2] >= q];
-  const kept = cand.filter((_, i) => ok[i]);
-  return { cand, ok, kept, sum: kept.reduce((a, v) => a + v, 0) };
-}
-
-/**
- * |x-p|+|x-q|=±x+b. 좌변이 세 범위에서 -2x+(p+q), q-p, 2x-(p+q)로 바뀌어 범위마다 일차방정식을 풀고, 그 해가 범위에
- * 드는지 하나씩 가려야 한다 — 공개 sum-of-two-absolutes(우변이 상수)는 가운데 범위가 늘 «해 없음» 또는 «무수히
- * 많음»이고, 공개 square-equals-sum-of-two-absolutes는 좌변이 이차식이다. 우변이 일차식이면 가운데 범위에서도 해가
- * 나올 수 있고, 세 후보 가운데 버릴 것이 범위마다 다르다(좌변은 아래로 볼록하여 일차식과 많아야 두 번 만난다).
- */
-const sumEqualsLine: HighSpec = spec({
-  key: "sum-of-two-absolutes-equals-linear",
-  format: "단답형",
-  difficulty: "심화하",
-  title: "두 절댓값의 합이 일차식과 같은 방정식의 모든 실근의 합",
-  ability: "reasoning",
-  plan: "두 경계로 수를 세 범위로 나누어 범위마다 절댓값 기호를 없애고, 구한 값이 그 범위에 드는지 확인한다.",
-  why: "세 범위에서 얻은 후보 가운데 범위에 들지 않는 것을 버려야 하고, 버릴 후보가 범위마다 다르다.",
-  concepts: [1, 2],
-  pre: [ABS.absolute, ABS.sign, ABS.linear],
-  prompt: "방정식 $|x@|+|x@|=@$의 모든 실근의 합을 구하시오.",
-  args: [],
-  more: {
-    domain: "|x-p|+|x-q|=εx+b에서 ε은 ±1, p<q는 ±6 이하(0 제외), b는 ±12 이하",
-    when: "세 범위의 후보가 모두 정수이고 경계 p, q와 같지 않다. 실근이 하나 이상이고, 버린 후보의 합이 0이 아니다(범위를 보지 않고 셋을 모두 더하면 답이 달라진다).",
-    // 기울기가 ±1이어서 실근은 늘 둘이다(접하는 경우는 후보가 경계와 같아 뺐다). 버리는 후보가 어느 범위인지로 나눈다.
-    branch: "가운데 범위의 후보를 버림 / 바깥 범위의 후보를 버림",
-    load: "b의 절댓값 12 이하",
-    each: () =>
-      spread(
-        grid([1, -1], span(-6, 6), span(-6, 6), span(-12, 12)).filter(
-          ([, p, q]) => p < q && p && q,
-        ),
-        "x07-sum-equals-linear",
-      ),
-    test: (e: number, p: number, q: number, b: number) => {
-      const { cand, kept, sum } = sumLineCase(e, p, q, b);
-      return (
-        (cand.some((v) => !Number.isInteger(v)) && "후보가 정수가 아님") ||
-        (cand.some((v) => v === p || v === q) && "후보가 경계") ||
-        (!kept.length && "실근 없음") ||
-        (cand.reduce((a, v) => a + v, 0) === sum && "버린 후보의 합이 0")
-      );
-    },
-    // x를 x+h로 옮기면 p, q가 h만큼 줄고 b가 εh만큼 늘어 q-p와 b+εp가 그대로다. x를 -x로 바꾸면 ε의 부호가 바뀌고
-    // 두 경계가 -q, -p로 맞바뀌어 b+εq가 그 자리에 온다.
-    twin: (e: number, p: number, q: number, b: number) => [
-      `${e}|${q - p}|${b + e * p}`,
-      `${-e}|${q - p}|${b + e * q}`,
-    ],
-    same: (e: number, p: number, q: number, b: number) => [
-      absKey(sumLineCase(e, p, q, b).kept, [p, q]),
-    ],
-    // 갈래가 둘이라 한 갈래가 둘까지만 들어간다(넷).
-    count: 4,
-  },
-  make(e: number, p: number, q: number, b: number) {
-    const { cand, ok, kept, sum } = sumLineCase(e, p, q, b);
-    const rhs = `${e < 0 ? "-" : ""}x${b ? sgn(b) : ""}`;
-    const say = (i: number, range: string) =>
-      ok[i]
-        ? `이 값은 $${range}$를 만족한다.`
-        : `이 값은 $${range}$를 만족하지 않으므로 버린다.`;
-    return {
-      branch: ok[1] ? "바깥 범위의 후보를 버림" : "가운데 범위의 후보를 버림",
-      slots: [sgn(-p), sgn(-q), rhs],
-      answer: `$${sum}$`,
-      steps: [
-        `$x<${p}$일 때 좌변은 $-(x${sgn(-p)})-(x${sgn(-q)})=-2x${p + q ? sgn(p + q) : ""}$이므로 $-2x${p + q ? sgn(p + q) : ""}=${rhs}$에서 $x=${cand[0]}$이다. ${say(0, `x<${p}`)}`,
-        `$${p}\\leq x<${q}$일 때 좌변은 $(x${sgn(-p)})-(x${sgn(-q)})=${q - p}$이므로 $${q - p}=${rhs}$에서 $x=${cand[1]}$이다. ${say(1, `${p}\\leq x<${q}`)}`,
-        `$x\\geq ${q}$일 때 좌변은 $(x${sgn(-p)})+(x${sgn(-q)})=2x${p + q ? sgn(-p - q) : ""}$이므로 $2x${p + q ? sgn(-p - q) : ""}=${rhs}$에서 $x=${cand[2]}$이다. ${say(2, `x\\geq ${q}`)}`,
-        kept.length === 1
-          ? `따라서 실근은 $x=${kept[0]}$ 하나뿐이고, 모든 실근의 합은 $${sum}$이다.`
-          : `따라서 실근은 ${orX(kept)}이고, 모든 실근의 합은 $${kept[0]}${sgn(kept[1])}=${sum}$이다.`,
-      ],
-    };
-  },
-  check([s, t, rhs]) {
-    // 발문의 방정식을 범위마다 풀어 범위에 드는 근만 모은다(`absolute.ts`의 풀이 — 저작 쪽 계산을 쓰지 않는다).
-    const r = rootsOf(`|x${s}|+|x${t}|=${rhs}`);
-    need(r.kept.length >= 1 && !r.many);
-    return res(
-      sumOf(r.kept),
-      r.kept.map((z) => eq("x", z)),
-    );
-  },
-});
-
-export const x07Extra: readonly HighSpec[] = [
-  sameSlope,
-  nested,
-  difference,
-  sumEqualsLine,
-];
+export const x07Extra: readonly HighSpec[] = [sameSlope, nested, difference];
