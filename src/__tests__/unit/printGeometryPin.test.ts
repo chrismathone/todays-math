@@ -41,6 +41,8 @@ const read = (file: string) =>
 const css = read("src/components/print/TestPrint.module.css");
 const problemContent = read("src/components/math/ProblemContent.tsx");
 const markdown = read("src/components/math/MarkdownRenderer.tsx");
+/** 상자의 꼴은 2026-12-08 에 이 파일로 옮겨졌다 — 수학과 영어 추출이 같이 쓴다. */
+const boxCard = read("src/components/math/boxCardStyle.ts");
 
 /** CSS 규칙 한 덩어리를 원문에서 뜯어 온다. */
 const rule = (name: string) =>
@@ -92,7 +94,7 @@ describe("[적대④] 지면 상수는 지면 원문에서 나온다", () => {
   });
 
   it("상자 항목칸은 `p-4` 와 테두리만큼 좁다", () => {
-    expect(markdown).toContain("border border-[#8A8A88] bg-white p-4");
+    expect(boxCard).toContain("border border-[#8A8A88] bg-white p-4");
     const inset = spacing(4) * 2 + 1 * 2; // p-4 양쪽 + 테두리 양쪽
     expect(JASEUP_MEASURED_PX.boxItemColumn).toBeCloseTo(
       JASEUP_MEASURED_PX.problemColumn - inset,

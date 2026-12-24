@@ -16,12 +16,23 @@ import type { ShapeSpec } from "./shape";
 export type Slot = string | number;
 /** 오답과 그 오답이 나오는 잘못된 생각 */
 export type Wrong = readonly [value: Slot, because: string];
+/**
+ * 정답 곁의 이웃한 수로 채운 오답(`kit.ts`의 `near` · `split`). 글은 바꾸지 않고 표지만 단다. 확장 판은 이 오답을
+ * 보기로 쓰지 않는다(HC10101~10103 검토: «계수를 더할 때 부호를 잘못 읽었다» 같은 채움 보기는 설명대로 해도
+ * 그 값이 나오지 않는다).
+ */
+export const FILLED = new WeakSet<object>();
 /** 채점 줄: 해설 문단, 부분점수 1점의 조건, 다른 풀이, 잦은 오류 */
 export type Marked = readonly [
   full: string,
   partial: string,
   alternative: string,
   error: string,
+  /**
+   * 이 기준이 기대는 앞 채점 줄의 차례(0부터). 없으면 앞의 모든 채점 줄이다(공개한 판은 모두 이것). 앞 값을 쓰지
+   * 않는 기준은 `[]`(HC10104 검토 83~91: 겉넓이 식은 모서리의 합을 쓰지 않는다).
+   */
+  after?: readonly number[],
 ];
 export type HighCase = {
   /** 풀이가 갈라지는 조건. 수만 다른 것은 같은 갈래이다. */
@@ -34,8 +45,18 @@ export type HighCase = {
   steps: readonly (string | Marked)[];
   /** 객관식만. 서로 다르고 정답과도 다른 넷이 남아야 한다. */
   wrong?: readonly Wrong[];
+  /**
+   * 객관식만. 보기에 `\sqrt{n}`, `a\sqrt{n}` 꼴의 무리수가 섞일 때 그 값까지 크기 차례로 놓는다(없으면 무리수
+   * 보기는 맨 뒤 — 공개한 판은 모두 이것). 정답 근처의 무리수 오답을 둘 때 쓴다(HC10104 검토 158~166).
+   */
+  roots?: boolean;
   /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
   figure?: GraphSpec | ShapeSpec;
+  /**
+   * 이 문항의 난도 근거. 같은 유형 안에서 갈래에 따라 판단할 것이 다를 때만 쓴다
+   * (예: 종목이 두 개뿐이라 생기지 않는 경우). 없으면 유형의 `why`. 객관식 · 단답형만.
+   */
+  why?: string;
 };
 export type Fact = number | Sum | { name: string; value: number | Sum };
 /** 검산이 발문에서 다시 구한 답과, 해설에 있어야 하는 중간값 */
@@ -70,8 +91,10 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
    */
   figure?: { only?: string; both?: string };
   prompt: string | readonly string[];
-  /** 문항마다의 조건값 */
+  /** 문항마다의 조건값. 공개한 유형에서는 얼린다. 늘릴 조건은 확장 판(`HighExpansion`)에 적는다. */
   args: readonly A[];
+  /** 확장 판의 새 구조만. `args`를 비우고 이 칸으로 조건을 고른다(`more.ts`). */
+  more?: More<A>;
   make(...args: A): HighCase;
   check(
     slots: readonly string[],
@@ -79,6 +102,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
     choices: readonly string[],
     /** 그림에서 읽은 수와 이름. 그림이 있는 유형에서만 온다. */
     graph: Graph,
+    /** 인쇄되는 그림 스펙 그대로. 점을 잇는 길처럼 `graph`가 담지 않는 것을 읽는 유형만 쓴다. */
+    figure?: unknown,
   ): Checked;
 };
 /** 조건값의 꼴을 추론하기 위한 껍데기 */
@@ -89,11 +114,92 @@ export type HighLessonSpecs = {
   lesson: string;
   specs: readonly HighSpec[];
 };
-export const marked = (m: Marked): MethodMark => ({
+/**
+ * 한 차시의 확장 판. 공개한 차시 파일은 고치지 않고 따로 적는다.
+ * - `more`: 공개한 유형의 키마다 새 조건을 고르는 법. 같은 풀이 함수로 `<키>~2` 유형을 만든다.
+ * - `extra`: 새 구조. `args`는 비우고 제 `more`로 조건을 고른다.
+ */
+export type HighExpansion = {
+  lesson: string;
+  more: Readonly<Record<string, More<never>>>;
+  extra: readonly HighSpec[];
+  /**
+   * 늘리지 않는 공개 유형의 «같은 수» 열쇠(`More.same`과 같은 뜻). 있으면 이 차시의 확장 판은 공개한 모든 문항과
+   * 늘린 모든 문항의 열쇠가 겹치지 않게 고른다.
+   */
+  same?: Readonly<Record<string, (...args: never[]) => readonly string[]>>;
+};
+/** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
+export const more = <A extends readonly unknown[]>(m: More<A>) =>
+  m as unknown as More<never>;
+/**
+ * 확장 판에서 조건을 고르는 법. 난수 없이 `each`의 차례대로 세고, 갈래(`make`의 `branch`)마다 고르게 앞에서부터 뽑는다.
+ * 네 설명 칸은 사람이 읽는 기록이고, 실제로 거르는 것은 `each`와 `test`이다.
+ */
+export type More<A extends readonly unknown[] = readonly unknown[]> = {
+  /** 조건마다의 범위 */
+  domain: string;
+  /** 문제가 성립하고 뜻이 있을 조건, 그리고 조건을 넓힐 때 생기는 경계 */
+  when: string;
+  /** 풀이가 갈라지는 기준 */
+  branch: string;
+  /** 계산 부담의 상한 */
+  load: string;
+  /** 후보를 정해진 차례로 낸다. 같은 차례는 언제나 같은 문항을 낸다. */
+  each(): Iterable<A>;
+  /** `when`과 `load`를 어긴 후보는 그 까닭을 돌려준다. */
+  test?(...args: A): string | false | null | undefined;
+  /** 더할 문항 수 */
+  count: number;
+  /**
+   * 객관식만. 확장 판에서 이웃한 수로 채운 오답(`near`) 대신 쓸, 실제 잘못된 풀이에서 나오는 오답.
+   * 풀이 함수가 적은 오답 뒤에 붙는다. 공개한 판의 보기는 바뀌지 않는다.
+   */
+  wrong?(...args: A): readonly Wrong[];
+  /**
+   * 공개한 유형을 늘린 판에서만. 풀이 함수가 만든 문항의 글을 확장 판에서만 고친다(공개한 판의 글은 그대로).
+   * 검토가 «이 갈래에서는 거짓»이라 한 문장, 쓰이지 않는 줄, 표기를 고칠 때 쓴다.
+   */
+  patch?(item: HighCase, ...args: A): HighCase;
+  /**
+   * 답에 쓰이는 값의 열쇠. 같은 유형(공개한 판 포함)에서 열쇠가 같은 두 조건은 한 문항으로 본다 — 답에 쓰이지
+   * 않는 수만 바꾼 것, 두 식의 이름만 바꾼 것이 같은 열쇠가 되게 쓴다.
+   */
+  twin?(...args: A): string | readonly string[];
+  /**
+   * 차시 전체에서 견주는 «같은 수» 열쇠(HC10104 검토 뒤). 문항이 실제로 다루는 두 수 · 세 수(또는 도형의 변)를
+   * 구해, 배수 · 부호 · 순서(또 차만 쓰는 유형은 모든 수에 같은 수를 더한 것)를 지운 열쇠로 돌려준다. 다른
+   * 유형이라도 열쇠가 같으면 «묻는 값만 다른 문항» 또는 «조건과 답을 맞바꾼 문항»이므로 고르지 않는다.
+   */
+  same?(...args: A): readonly string[];
+  /**
+   * 조건 하나의 흠을 스스로 견준다(오답 설명대로 계산한 값 = 보기, «오류»대로 한 결과 ≠ 정답, «대안»의 결과 = 정답).
+   * 흠이 있으면 그 까닭을 돌려준다. 고르는 단계가 버리고, 시험이 확장 판 전체에 다시 돌린다.
+   */
+  audit?(...args: A): string | false | null | undefined;
+  /**
+   * 공개한 유형을 늘린 판에서만. 검산기가 발문의 칸(`slots`)만 읽고 다시 확인할 성립 조건. 거짓이면 확장 판의
+   * 검산이 던진다(공개한 판의 검산은 그대로). 만들기의 `test`와 같은 조건을 인쇄된 글로 한 번 더 지킨다.
+   */
+  guard?(slots: string[]): boolean;
+  /**
+   * 고를 때만 쓰는 판(검토 뒤 보기만 고칠 때 — HC10104 89047474a 재검토). 고르는 일은 객관식 정답 번호를 세어
+   * 후보를 견주므로(`pickMore`), 보기를 고치면 이 유형과 뒤에 고르는 유형들의 조건이 함께 바뀐다. 이미 낸 조건을
+   * 그대로 두려고 고치기 전의 오답(`wrong`) · 손질(`patch`) · 만들기(`make`, 새 구조)를 여기 옮겨 두면, 고를 때만
+   * 그것으로 정답 번호를 센다. 낸 문항은 고친 판으로 나간다. 옮겨 둔 칸만 바뀐다.
+   */
+  pickAs?: {
+    wrong?(...args: A): readonly Wrong[];
+    patch?(item: HighCase, ...args: A): HighCase;
+    make?(...args: A): HighCase;
+  };
+};
+export const marked =(m: Marked): MethodMark => ({
   full: m[0],
   partial: m[1],
   alternative: m[2],
   error: m[3],
+  ...(m[4] ? { after: m[4] } : {}),
 });
 
 /* ── 조사 ─────────────────────────────────────────────────────────────── */

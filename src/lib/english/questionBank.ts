@@ -14,6 +14,7 @@ import {
   ENGLISH_DIFFICULTIES,
   englishDifficultySchema,
   englishGradeSchema,
+  type EnglishSetStatus,
 } from "@/contracts/english.contract";
 import { ENGLISH_V2_ONLY_ITEM_KEYS } from "@/contracts/englishV2.contract";
 import { jsonError } from "@/lib/apiResponse";
@@ -176,6 +177,30 @@ export async function listEnglishExamScopes(
       })),
     total: Number(rows[0]?.total ?? 0),
   };
+}
+
+/**
+ * 내 범위의 세트 한 줄씩(지문 과제의 «세트 고르기») — 문항 수는 DB 가 세고 본문은 나르지 않는다. 문항이 없는 세트는 뺀다.
+ * 차례는 문제 보관함과 같다: 시험은 새로 만든 것부터, 그 시험의 세트는 최근에 고친 것부터.
+ */
+export function listEnglishSetOptions(db: Reader, viewer: ScopeViewer) {
+  return db.$queryRaw<
+    {
+      id: string;
+      title: string;
+      examId: string;
+      exam: string;
+      status: EnglishSetStatus;
+      questions: number;
+    }[]
+  >(Prisma.sql`
+    SELECT s.id, s.title, s.exam_id AS "examId",
+      concat_ws(' · ', e.school, e.grade, e.title) AS exam,
+      s.status, jsonb_array_length(${arrayQuestions}) AS questions
+    FROM english_question_set s JOIN english_exam e ON e.id = s.exam_id
+    WHERE ${ownerSql(viewer)} AND jsonb_array_length(${arrayQuestions}) > 0
+    ORDER BY e.created_at DESC, e.id, s.updated_at DESC, s.id
+  `);
 }
 
 /** Scoped candidate search, with exact difficulty and exclusions applied before pagination. */

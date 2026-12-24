@@ -1,0 +1,30 @@
+<svg viewBox="0 0 249.72 225.12" xmlns="http://www.w3.org/2000/svg">
+  <rect width="249.72" height="225.12" fill="#ffffff" />
+  <g>
+    <path d="M 116.66 189.744 A 63.188 63.188 0 0 0 192.92 113.484" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 116.66 189.744 A 93.583 93.583 0 0 0 192.92 113.484" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 116.66 189.744 A 303.895 303.895 0 0 0 192.92 113.484" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 116.66 37.224 A 63.188 63.188 0 0 1 192.92 113.484" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 116.66 37.224 A 93.583 93.583 0 0 1 192.92 113.484" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 116.66 37.224 A 303.895 303.895 0 0 1 192.92 113.484" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 69.142 69.142 0 0 0 116.66 189.744" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 149.23 149.23 0 0 0 116.66 189.744" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 1658.6 1658.6 0 0 0 116.66 189.744" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 66.952 66.952 0 0 1 116.66 37.224" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 128.745 128.745 0 0 1 116.66 37.224" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 3316.543 3316.543 0 0 1 116.66 37.224" fill="none" stroke="#777777" stroke-width="1.6" />
+    <path d="M 40.4 113.484 A 118.526 118.526 0 0 0 116.66 37.224" fill="none" stroke="#777777" stroke-width="1.6" />
+  </g>
+  <g>
+    <circle cx="116.66" cy="189.744" r="2.1" fill="#111111" />
+    <circle cx="116.66" cy="37.224" r="2.1" fill="#111111" />
+    <circle cx="40.4" cy="113.484" r="2.1" fill="#111111" />
+    <circle cx="192.92" cy="113.484" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    <text x="116.66" y="213.12" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="116.66" data-py="189.744" data-mj="서점"><tspan font-style="normal">서점</tspan></text>
+    <text x="116.66" y="24.6" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="116.66" data-py="37.224" data-mj="편의점"><tspan font-style="normal">편의점</tspan></text>
+    <text x="20.4" y="118.86" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="40.4" data-py="113.484" data-mj="집"><tspan font-style="normal">집</tspan></text>
+    <text x="220.92" y="118.86" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="192.92" data-py="113.484" data-mj="학교"><tspan font-style="normal">학교</tspan></text>
+  </g>
+</svg>

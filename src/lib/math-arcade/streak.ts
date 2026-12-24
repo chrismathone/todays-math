@@ -2,7 +2,7 @@ import { COMBO_SHOWN_FROM, COMBO_TIME_FACTOR } from "@/lib/math-srs/combo";
 import type { ArcadeMark } from "./types";
 
 /**
- * 오락실의 «연속 정답» — 한 걸음 복습의 확정 규칙 ②ㄴ 그대로다(05 §8.15 · `src/lib/math-srs/combo.ts`).
+ * 학습실의 «연속 정답» — 한 걸음 복습의 확정 규칙 ②ㄴ 그대로다(05 §8.15 · `src/lib/math-srs/combo.ts`).
  *
  * - 제때 맞힘(걸린 시간 ≤ 목표 × 1.5) → 하나 더
  * - 늦게 맞힘 · «아직 모르겠어요» → 그대로(끊지 않는다)

@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { listeningStudentListItemSchema } from "@/contracts/englishListeningStudentHttp.contract";
+import { READING_STUDENT_PAGE } from "@/lib/readingTaskRoutes";
 import { useStudentChrome } from "../../StudentChromeContext";
 import { createHttpPracticeSource } from "../practice/httpPracticeSource";
 import { practiceErrorLine, PracticeSourceError } from "../practice/source";
@@ -28,7 +29,14 @@ const plain = async <T,>(run: () => Promise<T>): Promise<T> => {
   }
 };
 
-export function ListeningHomeLive({ practice }: { practice: boolean }) {
+export function ListeningHomeLive({
+  practice,
+  reading = false,
+}: {
+  practice: boolean;
+  /** 지문 과제 스위치(`ENGLISH_READING_TASK`) — 켜져 있으면 그 목록으로 가는 길을 둔다 */
+  reading?: boolean;
+}) {
   const { math } = useStudentChrome();
   const loaders = useMemo<ListeningHomeLoaders>(() => {
     const source = practice ? createHttpPracticeSource() : null;
@@ -54,6 +62,7 @@ export function ListeningHomeLive({ practice }: { practice: boolean }) {
       assignmentHref={(id) => `/learn/english-listening/${id}`}
       // 영어만 하는 학생에게는 이 화면이 학습 홈이다
       homeLink={math === false ? null : "/learn"}
+      readingLink={reading ? READING_STUDENT_PAGE : null}
     />
   );
 }

@@ -25,7 +25,7 @@ import {
   weekdayChar,
 } from "./model";
 import { Field, Seg } from "./parts";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export type AfterRounds = PracticeTemplateSettings["afterRounds"];
 export interface RangeValue {

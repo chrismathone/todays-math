@@ -54,6 +54,8 @@ export type HighItemInfo = {
   concepts: readonly string[];
   standards: readonly string[];
   spec: HighSpec;
+  /** 확장 판(`<키>~2`)의 유형이면 원래 유형의 ID. 공개한 유형에는 없다. */
+  base?: string;
   /** 문항마다 풀이 갈래와, 보기 차례대로 적은 오답의 까닭 */
   notes: ReadonlyMap<
     string,
@@ -85,7 +87,13 @@ export function inspectSpec(
   figureSpec: unknown,
 ): Checked {
   if (!s.figure) return s.check(slots, form, choices, NO_GRAPH);
-  const checked = s.check(slots, form, choices, readGraph(figureSpec));
+  const checked = s.check(
+    slots,
+    form,
+    choices,
+    readGraph(figureSpec),
+    figureSpec,
+  );
   const faults = graphFaults(figureSpec, checked.drawn);
   if (faults.length) throw Error(`그림이 조건과 다릅니다. ${faults[0]}`);
   return checked;
@@ -112,19 +120,27 @@ const numeric = (choice: string) => {
   if (!m) return null;
   return (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : Number(m[3]) / Number(m[4]));
 };
+/** `numeric`에 더해 `\sqrt{n}`, `a\sqrt{n}`(부호 포함)의 값도 읽는다. `HighCase.roots`인 문항만. */
+export const rootValue = (choice: string): number | null => {
+  const m = /^\$(-?)(\d*)\\sqrt\{(\d+)\}\$$/.exec(choice);
+  if (!m) return numeric(choice);
+  return (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : 1) * Math.sqrt(Number(m[3]));
+};
 /** 수는 작은 것부터, `ㄱ, ㄴ`은 짧은 것부터 놓는다. 그 밖에는 정답의 자리를 고르게 돌린다. */
 function arrange(
   id: string,
   index: number,
   right: string,
   wrong: readonly (readonly [string, string])[],
+  roots?: boolean,
 ) {
   const all = [[right, ""] as const, ...wrong];
-  const values = all.map(([c]) => numeric(c));
+  const value = roots ? rootValue : numeric;
+  const values = all.map(([c]) => value(c));
   // 수가 넷 이상이면 작은 것부터 놓고, 수가 아닌 보기는 맨 뒤에 둔다.
   if (values.filter((v) => v !== null).length >= 4)
     return [...all].sort(
-      (a, b) => (numeric(a[0]) ?? Infinity) - (numeric(b[0]) ?? Infinity),
+      (a, b) => (value(a[0]) ?? Infinity) - (value(b[0]) ?? Infinity),
     );
   if (all.every(([c]) => /^[ㄱ-ㅎ](?:, [ㄱ-ㅎ])*$/.test(c)))
     return [...all].sort(
@@ -157,6 +173,8 @@ function pickWrong(id: string, right: string, item: HighCase) {
 export function createHighItemFamily(
   lessonCode: string,
   s: HighSpec,
+  /** 확장 판의 유형이면 원래 유형의 ID. 출제의 묶음 열쇠(familyKey)를 원래 유형과 같게 한다. */
+  base?: string,
 ): HighItemFamily {
   const lesson = highLesson(lessonCode);
   const id = highFamilyId(lessonCode, s);
@@ -186,7 +204,10 @@ export function createHighItemFamily(
         ? []
         : [
             marked(
-              line.map(fitJosa) as unknown as Parameters<typeof marked>[0],
+              [
+                ...line.slice(0, 4).map((t) => fitJosa(t as string)),
+                ...line.slice(4),
+              ] as unknown as Parameters<typeof marked>[0],
             ),
           ],
     );
@@ -197,7 +218,7 @@ export function createHighItemFamily(
     let right = answer;
     let distractors: string[] = [];
     if (s.format === "객관식") {
-      const list = arrange(id, index, answer, pickWrong(id, answer, item));
+      const list = arrange(id, index, answer, pickWrong(id, answer, item), item.roots);
       content += `\n\n${list.map(([c], i) => `${CHOICE_MARKS[i]} ${c}`).join("\n")}`;
       const at = list.findIndex(([, because]) => !because);
       right = CHOICE_MARKS[at];
@@ -226,6 +247,7 @@ export function createHighItemFamily(
       ],
       value: answer,
       ...(item.figure && { figureSpec: item.figure }),
+      ...(item.why && { why: item.why }),
     };
   });
 
@@ -302,13 +324,19 @@ export function createHighItemFamily(
       standards: [...new Set([...lesson.standards, ...(s.standards ?? [])])],
       spec: s,
       notes,
+      ...(base && { base }),
     } satisfies HighItemInfo,
   };
-  if (written) return { ...createReasoningFamily(author), ...shared };
+  if (written) {
+    if (cases.some((c) => c.why))
+      throw Error(`${id} 서술형은 문항마다 난도 근거를 달리 쓸 수 없습니다.`);
+    return { ...createReasoningFamily(author), ...shared };
+  }
 
   /* 객관식 · 단답형 */
-  const tasks = cases.map((c) => {
-    const { corrected, insight } = prepareReasoningText(author, {
+  const tasks = cases.map(({ why, ...c }) => {
+    const own = why ? { ...author, insight: plainMath(why) } : author;
+    const { corrected, insight } = prepareReasoningText(own, {
       ...c,
       methods: [NO_MARK, NO_MARK],
     });

@@ -13,6 +13,7 @@ import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog"
 import {
   handlePracticeHttp,
   type PracticeActor,
+  type PracticeHttpDeps,
 } from "@/lib/english/listening/practice/http";
 import {
   createPracticeService,
@@ -44,7 +45,12 @@ const ORIGIN = "https://app.test";
 
 /** 실제 API 경로로 부른다 — 학생이면 학생 길, 아니면 교사 길 */
 export const practiceCaller =
-  (service: PracticeService, isStudent: (who: string) => boolean) =>
+  (
+    service: PracticeService,
+    isStudent: (who: string) => boolean,
+    /** 결과가 바뀐 뒤 부르는 자리(에이와 신호) — 없으면 없는 채로 돈다 */
+    hooks: Pick<PracticeHttpDeps, "graded" | "cancelled"> = {},
+  ) =>
   async (who: string, method: string, path: string, body?: unknown) => {
     const actor: PracticeActor = isStudent(who)
       ? { kind: "student", session: studentSession(who) }
@@ -66,7 +72,7 @@ export const practiceCaller =
       }),
       url.pathname.slice(root.length).split("/"),
       actor,
-      { service, enabled: () => true, sameOrigin: () => true },
+      { service, enabled: () => true, sameOrigin: () => true, ...hooks },
     );
     return { status: response.status, body: await response.json() };
   };
@@ -75,6 +81,7 @@ export async function practiceServer(
   /** 새 id 의 첫 번호 */
   base: number,
   sets: readonly ListeningPracticeSet[] = [SET],
+  hooks?: Parameters<typeof practiceCaller>[2],
 ) {
   const { pg, db, setHook } = await practicePglite({
     users: [T1, T2, T3, A1],
@@ -116,7 +123,7 @@ export async function practiceServer(
     now: () => new Date(clock),
     newId: () => uuid(ids++),
   });
-  const call = practiceCaller(service, (who) => [S1, S2].includes(who));
+  const call = practiceCaller(service, (who) => [S1, S2].includes(who), hooks);
   return {
     pg,
     setHook,

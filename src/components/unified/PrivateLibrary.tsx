@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import { CONCEPT_BLANK_TITLE_MAX } from "@/contracts/conceptBlank.contract";
 import type {
@@ -229,6 +230,8 @@ type PrivateLibraryProps = {
   ) => void | Promise<void>;
   onImport?: () => void;
   onNew?: () => void;
+  /** 과목 쪽이 머리 단추 줄에 더하는 것 — 영어 «지문 과제» */
+  headerActions?: ReactNode;
   /** 서버 삭제가 끝난 뒤 이 브라우저에 남은 복구 자료를 치운다 — 실패해도 삭제는 되돌아오지 않는다. */
   onDeleted?: (item: LibrarySummary) => void | Promise<void>;
 };
@@ -267,6 +270,7 @@ function PrivateLibraryContent({
   onOpenEnglishSheet,
   onImport,
   onNew,
+  headerActions,
   onDeleted,
 }: PrivateLibraryProps) {
   const client = useMemo(
@@ -683,6 +687,7 @@ function PrivateLibraryContent({
         {!english && canExport && onImport && (
           <button onClick={onImport}>작업 파일 불러오기</button>
         )}
+        {headerActions}
         {onNew && <button onClick={onNew}>새 시험지</button>}
       </WorkspacePageHeader>
       <LibraryFilterBar

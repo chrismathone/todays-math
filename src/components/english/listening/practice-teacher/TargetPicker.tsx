@@ -8,8 +8,8 @@
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { Icon, Switch } from "./parts";
-import type { ClassOption, HomeworkDetail } from "./source";
-import s from "./practiceTeacher.module.css";
+import type { ClassOption } from "./source";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export interface Target {
   /** 반 전원 */
@@ -42,17 +42,28 @@ export function targetText(target: Target, classes: readonly ClassOption[]) {
 export const targetCount = (target: Target, classes: readonly ClassOption[]) =>
   targetGroups(target, classes).reduce((n, g) => n + g.count, 0);
 
+/** «진행 중» 표시에 쓰는 과제의 대상 — 듣기 과제(`HomeworkDetail`)와 수학 학습실 과제가 같이 넘긴다 */
+export type LiveTargets = readonly {
+  students: readonly { studentId: string; classId: string | null }[];
+}[];
+
 export function TargetPicker({
   classes,
   live,
+  liveNoun = "듣기 과제",
   initial,
   returnFocus,
   onApply,
   onCancel,
+  wholeDetail = "새로 들어오는 학생도 받음",
 }: {
   classes: readonly ClassOption[];
+  /** «반 전원» 옆의 풀이 — 지문 과제는 낼 때 반에 있는 학생에게만 걸려서 말이 다르다 */
+  wholeDetail?: string;
   /** 지금 출제한 과제(대상까지) — 반 카드 · 학생 줄의 «진행 중» 표시 */
-  live: readonly HomeworkDetail[];
+  live: LiveTargets;
+  /** «진행 중» 앞의 과제 이름 — 수학 학습실(2026-12-23)이 같은 창을 쓴다 */
+  liveNoun?: string;
   initial: Target;
   returnFocus: RefObject<HTMLButtonElement | null>;
   onApply: (target: Target) => void;
@@ -181,7 +192,7 @@ export function TargetPicker({
               {c.name}
               <span>
                 {c.students.length}명
-                {classLive.has(c.id) ? " · 듣기 과제 진행 중" : ""}
+                {classLive.has(c.id) ? ` · ${liveNoun} 진행 중` : ""}
               </span>
             </button>
           ))}
@@ -197,7 +208,7 @@ export function TargetPicker({
                   checked={target.classIds.includes(current.id)}
                   onChange={(on) => setWhole(current, on)}
                   title="반 전원"
-                  detail="새로 들어오는 학생도 받음"
+                  detail={wholeDetail}
                 />
               </div>
               <ul className={s.students} aria-label={`${current.name} 학생`}>
@@ -216,7 +227,9 @@ export function TargetPicker({
                         />
                         <b>{st.name}</b>
                         {others ? (
-                          <span>다른 듣기 과제 {others}개 진행 중</span>
+                          <span>
+                            다른 {liveNoun} {others}개 진행 중
+                          </span>
                         ) : null}
                       </label>
                     </li>

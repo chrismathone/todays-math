@@ -9,6 +9,7 @@ import {
   listArithmeticV2Types,
   reopenArithmeticV2Sheet,
 } from "@/lib/arithmetic-v2";
+import { ARITHMETIC_SCHOOL_GRADES } from "@/lib/arithmetic-v2/types";
 
 const catalog = listArithmeticV2Types();
 const request = (typeId: string, count: number, seed = "integrated") => ({
@@ -18,11 +19,20 @@ const request = (typeId: string, count: number, seed = "integrated") => ({
   rounds: [{ allocations: [{ typeId, count }] }],
 });
 describe("real family integration with versioned core", () => {
-  it("registers distinct finite definitions across the nine implemented grade groups", () => {
+  it("registers distinct finite definitions across the implemented grades and high-school subjects", () => {
     expect(new Set(catalog.map((type) => type.id)).size).toBe(catalog.length);
     // 초1 joined on 2026-10-16 (track A, families/elementaryComplete/grade1.ts).
     expect(new Set(catalog.map((type) => type.grade))).toEqual(
-      new Set(["초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3"]),
+      new Set([
+        ...ARITHMETIC_SCHOOL_GRADES,
+        "공통수학1",
+        "대수",
+        "미적분1",
+        "미적분2",
+        "공통수학2",
+        "기하",
+        "확률과 통계",
+      ]),
     );
     for (const type of catalog)
       expect(type.domainSize).toBeGreaterThanOrEqual(type.defaultCount);

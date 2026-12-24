@@ -14,6 +14,8 @@ export interface MethodMark {
   partial: string;
   alternative: string;
   error: string;
+  /** Earlier method criteria (0-based) this one carries forward from. Omitted: every earlier one. */
+  after?: readonly number[];
 }
 
 export interface ReasoningCase {

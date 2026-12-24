@@ -13,7 +13,7 @@ import { Icon, useLoaded } from "./parts";
 import { ReportPaper } from "./ReportPaper";
 import { noteKey } from "./StudentReportDrawer";
 import { type StudentReport, type TeacherPracticeSource } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export function ClassA4Dialog({
   source,
@@ -74,7 +74,7 @@ export function ClassA4Dialog({
   return (
     <div className={s.classA4}>
       <PickerDialog
-        title="반 전체 A4"
+        title="반별 리포트"
         titleAside={
           <>
             <span className={s.mut} style={{ fontSize: 13 }}>
@@ -125,7 +125,7 @@ export function ClassA4Dialog({
             </p>
           ) : null}
           <PaperStrip
-            label="반 전체 A4 지면"
+            label="반별 리포트 지면"
             maxScale={0.26}
             busy={!reports}
             hint={`${

@@ -2126,21 +2126,27 @@ export function createPracticeService(deps: {
         firstTry: await firstTryOf(db, studentIds, clock),
       });
       const names = new Map(visible.map((s) => [s.id, s.name]));
-      const rows = sheet.rows.map((r) => ({
-        ...r,
-        name: names.get(r.studentId)!,
-        // «실전처럼» 낸 과제만 — 날마다의 판과 그 점수의 셈(오늘 전 과제 날 · 끝낸 판)
-        ...(hw.mode === "exam"
-          ? {
-              exam: homeworkExamSummary(
-                facts.exams
-                  .filter((e) => e.student_id === r.studentId)
-                  .map((e) => e.day),
-                (date) => date < today && r.marks[date] != null,
-              ),
-            }
-          : {}),
-      }));
+      // 이름 가나다순 · 숫자는 값대로(«학생 2» 가 «학생 10» 앞 — 원장님 2026-12-23 «검사표에서 ㄱㄴㄷ 정렬»)
+      const byName = new Intl.Collator("ko", { numeric: true });
+      const rows = [...sheet.rows]
+        .sort((a, b) =>
+          byName.compare(names.get(a.studentId)!, names.get(b.studentId)!),
+        )
+        .map((r) => ({
+          ...r,
+          name: names.get(r.studentId)!,
+          // «실전처럼» 낸 과제만 — 날마다의 판과 그 점수의 셈(오늘 전 과제 날 · 끝낸 판)
+          ...(hw.mode === "exam"
+            ? {
+                exam: homeworkExamSummary(
+                  facts.exams
+                    .filter((e) => e.student_id === r.studentId)
+                    .map((e) => e.day),
+                  (date) => date < today && r.marks[date] != null,
+                ),
+              }
+            : {}),
+        }));
       return {
         homeworkId: id,
         mode: hw.mode,

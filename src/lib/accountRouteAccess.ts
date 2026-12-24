@@ -20,6 +20,10 @@ import {
   isListeningDemoViewer,
   LISTENING_DEMO_DEV_PAGES,
 } from "./listeningDemoViewer";
+import {
+  READING_TEACHER_BASE,
+  READING_TEACHER_ROUTES,
+} from "./readingTaskRoutes";
 import { compileRoutePattern } from "./routeAccess";
 
 /** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
@@ -50,11 +54,27 @@ export function srsTeacherManagementRoute(method: string, path: string) {
   );
 }
 
-/** «오늘의 기억» 새 앱의 교사 현황 끝점 — 반 현황과 학생 하나. */
+/** «오늘의 기억» 새 앱의 교사 현황 끝점 — 반 현황과 학생 하나, 그리고 학습실 검사표와 학생 하나의 학습실 기록(읽기뿐). */
 function srsFadingTeacherPath(path: string) {
   return (
     path === "/api/math-srs/fading" ||
+    path === "/api/math-srs/arcade" ||
+    /^\/api\/students\/[^/]+\/math-srs\/arcade$/.test(path) ||
     /^\/api\/students\/[^/]+\/math-srs\/fading$/.test(path)
+  );
+}
+
+/**
+ * 수학 학습실 과제의 교사 API(2026-12-23) — 반 목록 · 과제 목록과 내기 · 거두기. 이 넷만 연다(뿌리 아래 다른 길은 닫힘).
+ */
+export function isMathStudyTeacherApiPath(method: string, path: string) {
+  return (
+    ((method === "GET" || method === "HEAD") &&
+      (path === "/api/math-study/classes" ||
+        path === "/api/math-study/homeworks")) ||
+    (method === "POST" &&
+      (path === "/api/math-study/homeworks" ||
+        /^\/api\/math-study\/homeworks\/[^/]+\/cancel$/.test(path)))
   );
 }
 
@@ -124,6 +144,15 @@ const LISTENING_PRACTICE_TEACHER_COMPILED =
   }));
 const listeningPracticeTeacherRule = (method: string, path: string) =>
   LISTENING_PRACTICE_TEACHER_COMPILED.some(
+    (rule) => rule.method === method && rule.re.test(path),
+  );
+
+const READING_TEACHER_COMPILED = READING_TEACHER_ROUTES.map((rule) => ({
+  method: rule.method as string,
+  re: compileRoutePattern(`${READING_TEACHER_BASE}/${rule.path}`),
+}));
+const readingTeacherRule = (method: string, path: string) =>
+  READING_TEACHER_COMPILED.some(
     (rule) => rule.method === method && rule.re.test(path),
   );
 
@@ -220,6 +249,9 @@ export function englishRouteAllowed(
   // 듣기평가 연습(D-166) — 이 뿌리 아래는 표 하나(`LISTENING_PRACTICE_TEACHER_RULES`)만 본다 · 영어듣기 메뉴
   if (under(path, LISTENING_PRACTICE_TEACHER_BASE))
     return listening && listeningPracticeTeacherRule(method, path);
+  // 지문 과제(2026-12-23) — 이 뿌리 아래는 경로 표 하나(`readingTaskRoutes.ts`)만 본다. 세트를 가진 메뉴(문제 보관함)의 일이다
+  if (under(path, READING_TEACHER_BASE))
+    return library && readingTeacherRule(method, path);
   if (/^\/english\/sets\/[^/]+\/print$/.test(path)) return read && library;
   if (path === "/api/english/generate") return method === "POST" && maker;
   if (path === "/api/english/exams")
@@ -466,6 +498,8 @@ export function accountRouteAllowed(
     return (method === "GET" || method === "HEAD") && any("conceptBlank");
   if (path === "/api/math-srs/fading/preview")
     return (method === "GET" || method === "HEAD") && any("srs");
+  // 수학 학습실 과제(2026-12-23) — «오늘의 기억 · SRS» 메뉴의 교사가 반 · 학생에게 낸다. 라우트가 반 · 학생 범위를 다시 본다.
+  if (isMathStudyTeacherApiPath(method, path)) return any("srs");
   // 개념 백지 — 발행·사진 채점도 기존 메뉴를 따른다. 각 라우트가 소유/학생 범위를 다시 확인한다.
   if (under(path, "/concept-blank") || under(path, "/api/concept-blank/scan"))
     return any("conceptBlank");

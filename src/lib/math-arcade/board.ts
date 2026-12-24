@@ -8,7 +8,7 @@ import type {
 } from "./types";
 
 /**
- * 수학 오락실 C «복습판 뒤집기»의 계산 (꼴 · 근거는 `types.ts` 머리말).
+ * 수학 학습실 C «복습판 뒤집기»의 계산 (꼴 · 근거는 `types.ts` 머리말).
  *
  * 난이도에 따라 한 변이 3~5칸인 판이다. 맞히면 카드가 뒤집히고, 틀리거나 «아직 모르겠어요»면
  * 다시 열 때 같은 카드의 다른 물음이 나온다. 가로 · 세로 · 대각선이 완성되면 그 줄을 지우고 위에서 채운다.
@@ -57,8 +57,17 @@ function mixSeed(seed: number, ...parts: (string | number)[]): number {
 export function pickBoardCards(
   cards: readonly ArcadeBoardCard[],
   seed: number,
+  /** 이 단원의 카드 수 — 앞에 놓인 이만큼은 가장 작은 판의 첫 아홉 칸에 늘 든다. */
+  lead = 0,
 ): ArcadeBoardCard[] {
   if (cards.length === 0) return [];
+  if (lead > 0) {
+    const opening = Math.max(lead, BOARD_DIFFICULTIES.easy.size ** 2);
+    return [
+      ...arcadeRng(mixSeed(seed, "lead")).shuffle(cards.slice(0, opening)),
+      ...arcadeRng(mixSeed(seed, "rest")).shuffle(cards.slice(opening)),
+    ];
+  }
   const start = arcadeRng(mixSeed(seed, "pick")).int(0, cards.length - 1);
   return [...cards.slice(start), ...cards.slice(0, start)];
 }

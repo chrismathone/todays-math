@@ -1,0 +1,709 @@
+/*
+ * 지문 과제 — 학생 화면. 색은 학생 화면 낱말(--learn-*)만 쓴다(영어 색은 위 layout 의 data-product="english" 가 입힌다).
+ * 보기 줄 · 단추의 값은 듣기평가 연습(practice.module.css · Hi-fi H1)과 같다 — 같은 과목의 두 과제가 같은 손맛이다.
+ * PC 는 화면 폭을 쓴다: 지문이 있는 묶음은 왼쪽 지문(따라 붙음) · 오른쪽 문항, 없는 묶음은 문항이 여러 단으로 선다.
+ */
+.page {
+  --rd-top: 68px; /* 학생 틀의 위 띠(learn.module.css .top)의 높이 */
+  /* 학생 틀이 좌우 여백을 준다(1920 에서 32px) — 여기서 폭을 다시 좁히지 않는다(원장님 2026-12-22 «1920 을 꽉 채운다») */
+  width: 100%;
+  color: var(--learn-ink);
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.page :where(h1, h2, h3, p, ul, ol, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+.page :where(ul, ol) {
+  list-style: none;
+}
+.page :where(fieldset) {
+  border: 0;
+  min-width: 0;
+}
+.page :where(button, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+/* ── 머리 ─────────────────────────────────── */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.head h1 {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.meta {
+  color: var(--learn-muted);
+}
+.back {
+  flex: none;
+  color: var(--learn-accent-hover);
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .back:hover {
+    text-decoration: underline;
+  }
+}
+.back:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 2px;
+}
+
+/* ── 단추 ─────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--control-radius, 8px);
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-decoration: none;
+}
+button.btn,
+a.btn {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    background: var(--learn-neutral);
+  }
+}
+.btn:disabled {
+  background: var(--learn-neutral);
+  border-color: var(--learn-track);
+  color: var(--learn-muted);
+  cursor: not-allowed;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 2px;
+}
+.pri {
+  border-color: var(--learn-accent);
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+}
+@media (hover: hover) {
+  .pri:not(:disabled):hover {
+    background: var(--learn-accent-hover);
+  }
+}
+.big {
+  min-height: 52px;
+  padding-inline: 28px;
+  font-size: 16px;
+}
+
+/* ── 판 · 알림 ─────────────────────────────── */
+.panel {
+  padding: 24px;
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface);
+}
+.alert {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--learn-radius-sm);
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-weight: 700;
+}
+.loading {
+  padding: 40px 0;
+  color: var(--learn-muted);
+}
+.note {
+  color: var(--learn-muted);
+}
+
+/* ── 시작 전 ───────────────────────────────── */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+}
+.rules {
+  display: grid;
+  gap: 6px;
+}
+.rules li {
+  position: relative;
+  padding-left: 14px;
+}
+.rules li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--learn-accent);
+}
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--learn-neutral);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip[data-tone="done"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.chip[data-tone="wrong"] {
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+.chip[data-tone="wait"],
+.chip[data-tone="doing"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.chip[data-tone="todo"] {
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+
+/* ── 푸는 중 ───────────────────────────────── */
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface);
+}
+.bar b {
+  font-size: 17px;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap; /* 주간 오답은 묶음이 열을 넘을 수 있다 — 폰에서 칸 밖으로 나가지 않게 */
+  gap: 4px;
+}
+.steps i {
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--learn-track);
+}
+.steps i[data-on="true"] {
+  background: var(--learn-accent);
+}
+.timer {
+  margin-left: auto;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.timer[data-low="true"] {
+  color: var(--learn-danger);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.passage {
+  position: sticky;
+  top: calc(var(--rd-top) + 16px);
+  max-height: calc(100dvh - var(--rd-top) - 32px);
+  overflow: auto;
+  padding: 24px 28px;
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface);
+}
+.passage h2,
+.sheet h2 {
+  margin-bottom: 10px;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.passageText {
+  font-size: 17px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.questions {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+/* 답만 넣는 과제 — 발문이 없다. 답안지처럼 화면 폭에 맞춰 여러 단으로 선다 */
+.sheetGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+}
+/* 지문이 없는 묶음(발문이 글을 품는다) — 넓은 화면에서는 문항 안에서 왼쪽 발문 · 오른쪽 답으로 가른다(글줄이 길어지지 않게) */
+@media (min-width: 1200px) {
+  .wide .q {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .wide .q > .qHead {
+    grid-column: 1 / -1;
+  }
+  .wide .q > .choices,
+  .wide .q > .answer {
+    margin-top: 0;
+  }
+  /* 발문이 없는 문항(답만 넣는 과제)은 가르지 않는다 */
+  .wide .q:not(:has(.prompt)) {
+    display: block;
+  }
+}
+.q {
+  padding: 18px 20px;
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface);
+}
+.qHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.qNo {
+  font-size: 18px;
+  font-weight: 800;
+}
+.prompt {
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.prompt u {
+  text-underline-offset: 3px;
+}
+.circled {
+  font-size: 1.25em;
+  line-height: 1;
+}
+.choices {
+  display: grid;
+  margin-top: 10px;
+}
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+label.choice:has(input:enabled) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  label.choice:has(input:enabled:not(:checked)):hover {
+    background: color-mix(in srgb, var(--learn-accent-hover) 5%, transparent);
+  }
+}
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--learn-accent-hover);
+  outline-offset: -2px;
+}
+.cn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--learn-muted);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cn::before {
+  content: attr(data-number);
+}
+.choiceText {
+  overflow-wrap: anywhere;
+}
+.choice:has(input:checked) .choiceText,
+.choice[data-mine="true"] .choiceText {
+  font-weight: 700;
+}
+.choice:has(input:checked) .cn,
+.choice[data-mine="true"] .cn {
+  border-color: var(--learn-accent-hover);
+  background: var(--learn-accent-hover);
+  color: var(--learn-on-accent);
+}
+.choice[data-key="true"] .cn {
+  border-color: var(--learn-done);
+  background: var(--learn-done);
+  color: var(--learn-on-accent);
+}
+/* 번호만 고르는 문항(발문 속 번호가 곧 보기 · 답만 넣는 과제) — 번호가 한 줄로 선다 */
+.pills {
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 4px;
+}
+.pills .choice {
+  grid-template-columns: 26px;
+  justify-content: center;
+  min-width: 48px;
+}
+.answer {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--control-radius, 8px);
+  background: var(--learn-surface);
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.answer:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 1px;
+  border-color: var(--learn-accent);
+}
+
+/* 받는 기간이 지나 잠긴 답 칸 — 쓴 글은 읽혀야 한다(iOS 는 못 쓰는 칸의 글자를 흐리게 그린다) */
+.answer:disabled {
+  background: var(--learn-neutral);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* 아래 줄 — 저장 상태 · 넘기기 · 제출. 폰에서는 화면 아래에 붙는다 */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface);
+}
+.state {
+  margin-right: auto;
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+.state[data-tone="failed"] {
+  color: var(--learn-danger);
+  font-weight: 700;
+}
+.ask {
+  margin-right: auto;
+  font-weight: 700;
+}
+.peek {
+  display: none;
+}
+
+/* ── 결과 · 해설 ───────────────────────────── */
+.result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px 32px;
+  align-items: center;
+}
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 8px 28px;
+  border-radius: var(--learn-radius);
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.score b {
+  font-size: 64px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.score span {
+  font-size: 20px;
+  font-weight: 700;
+}
+.summary {
+  display: grid;
+  gap: 6px;
+}
+.summary strong {
+  font-size: 18px;
+}
+.markSets {
+  display: grid;
+  gap: 14px;
+  grid-column: 1 / -1;
+}
+.markSet h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--learn-muted);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 999px;
+  background: var(--learn-surface);
+  font-weight: 700;
+}
+.resultActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  grid-column: 1 / -1;
+}
+.setTitle {
+  margin: 24px 0 12px;
+  font-size: 18px;
+}
+.reviewRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--learn-track);
+}
+.reviewRow dt {
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+.reviewRow dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+.answers [data-tone="key"] {
+  color: var(--learn-done);
+}
+
+/* ── 목록 ─────────────────────────────────── */
+.section {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.section h2 {
+  font-size: 17px;
+}
+.tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+}
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface);
+}
+.task h3 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.taskMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+.task .btn,
+.taskActions {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+/* 주간 오답 — 줄 끝의 단추가 둘일 수 있다 */
+.taskActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── 주간 오답 ─────────────────────────────── */
+.weekLine .btn {
+  margin-left: auto;
+}
+/* 목록의 한 주 — 단추가 없는 주(오답 없음)도 기간 아래에 적고, 옆 카드가 더 높아도 줄 사이가 벌어지지 않는다 */
+.week {
+  align-content: center;
+}
+.week .taskMeta {
+  grid-column: 1;
+}
+.weekPage {
+  scroll-margin-top: calc(var(--rd-top) + 16px);
+}
+/* 원래 자리(과제 · 세트 · 번호) — 문항 번호 아래 한 줄 */
+.origin {
+  color: var(--learn-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.q .origin {
+  margin: -4px 0 8px;
+}
+@media (min-width: 1200px) {
+  .wide .q > .origin {
+    grid-column: 1 / -1;
+  }
+}
+.actions .alert {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* ── 지문 시트(폰) ─────────────────────────── */
+.sheet {
+  width: min(100%, 720px);
+  max-height: 82dvh;
+  margin: auto auto 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+}
+.sheet::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+/* ── 좁은 화면 ─────────────────────────────── */
+@media (max-width: 1023px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .passage {
+    position: static;
+    max-height: none;
+    padding: 18px 18px;
+  }
+  .peek {
+    display: inline-flex;
+  }
+  .actions {
+    position: sticky;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 6px 20px rgb(15 23 42 / 0.12);
+  }
+}
+@media (max-width: 767px) {
+  .head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .head h1 {
+    font-size: 22px;
+  }
+  .panel {
+    padding: 18px;
+  }
+  .intro,
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .score {
+    justify-self: start;
+  }
+  .q {
+    padding: 16px 14px;
+  }
+  .passageText {
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .task {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .task .btn,
+  .taskActions {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}

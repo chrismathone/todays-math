@@ -740,13 +740,22 @@ export function createLocalTeacherSource(
         cancelledDate: cancelledDateOf(h),
         firstTry: firstTryOf,
       });
-      const rows = sheet.rows.map((r) => ({
-        ...r,
-        name: studentName.get(r.studentId) ?? "",
-        ...(h.mode === "exam"
-          ? { exam: examSummary(h, r.studentId, from, to) }
-          : {}),
-      }));
+      // 서버와 같이 이름 가나다순 · 숫자는 값대로(원장님 2026-12-23)
+      const byName = new Intl.Collator("ko", { numeric: true });
+      const rows = [...sheet.rows]
+        .sort((a, b) =>
+          byName.compare(
+            studentName.get(a.studentId) ?? "",
+            studentName.get(b.studentId) ?? "",
+          ),
+        )
+        .map((r) => ({
+          ...r,
+          name: studentName.get(r.studentId) ?? "",
+          ...(h.mode === "exam"
+            ? { exam: examSummary(h, r.studentId, from, to) }
+            : {}),
+        }));
       const result: CheckSheet = {
         homeworkId,
         mode: h.mode,

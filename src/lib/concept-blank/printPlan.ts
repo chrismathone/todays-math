@@ -68,6 +68,9 @@ export function buildPrintPlan(
   const { studentCount, spareCount, variants } = options;
   if (variants && selection.pick)
     throw new RangeError("직접 고른 문항은 같은 문제로 인쇄해 주세요.");
+  // 학생마다 은행 순서를 섞으면 «앞 회차에 나온 문항»도 달라져, 이미 낸 문항이 돌아온다.
+  if (variants && (selection.round ?? 1) > 1)
+    throw new RangeError("2회부터는 같은 문제로 인쇄해 주세요.");
   if (
     !Number.isInteger(studentCount) ||
     studentCount < 1 ||

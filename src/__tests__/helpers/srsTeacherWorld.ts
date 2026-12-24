@@ -47,6 +47,7 @@ const users = new Map<string, { branchId: string | null }>([
 const cls = {
   id: ids.classId,
   name: "중1 A",
+  grade: "중1",
   userId: ids.owner,
   branchId: BRANCH_1,
   eywaBindingId: null,
@@ -147,7 +148,9 @@ export const db = {
       where.id === cls.id ? cls : null,
     findMany: async ({ where }: { where: Where }) => {
       world.classWhere = where;
-      return matches(cls, where) ? [{ id: cls.id, name: cls.name }] : [];
+      return matches(cls, where)
+        ? [{ id: cls.id, name: cls.name, grade: cls.grade }]
+        : [];
     },
   },
   student: {

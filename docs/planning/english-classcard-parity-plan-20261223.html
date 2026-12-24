@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 영어 보강 계획</title>
+<style>
+  /* 틀: 왼쪽에 좁은 차례, 오른쪽에 요약 → 길잡이(세 차) → 범위 → 지금 → 단계 → 결정 → 위험.
+     색은 오늘의수학의 남색 · 파랑. 세 차는 색 띠 하나씩으로만 가른다. */
+  :root {
+    color-scheme: light;
+    --ink: #172b4d;
+    --ink-2: #3d4f6b;
+    --muted: #64768f;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --tint: #edf0f6;
+    --line: #dde3ec;
+    --accent: #2563eb;
+    --accent-soft: #e8f0fe;
+    --w1: #2563eb;      /* 1차 */
+    --w2: #1f7a55;      /* 2차 */
+    --w3: #6d4fc4;      /* 3차 */
+    --pass: #1f7a55;
+    --pass-soft: #e4f2eb;
+    --fail: #b5432c;
+    --fail-soft: #fbe9e4;
+    --warn: #996b11;
+    --warn-soft: #fbf3dc;
+    --font: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --mono: ui-monospace, "D2Coding", "SF Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 16px; line-height: 1.7;
+    word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+  }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  strong { font-weight: 700; }
+
+  .page { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 40px 0 32px; }
+  nav.toc .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  nav.toc a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; border-left: 3px solid transparent; }
+  nav.toc a:hover { background: var(--tint); text-decoration: none; }
+  nav.toc a.on { background: var(--surface); color: var(--ink); font-weight: 700; border-left-color: var(--accent); }
+  nav.toc a.sub { margin: 0; padding-left: 24px; font-size: 13.5px; color: var(--muted); }
+  nav.toc .gap { height: 12px; }
+
+  main { min-width: 0; padding: 40px 0 120px; }
+
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); }
+  h1 { font-size: 40px; line-height: 1.22; letter-spacing: -0.025em; margin: 10px 0 18px; font-weight: 800; text-wrap: balance; }
+  .lede { font-size: 19px; line-height: 1.65; color: var(--ink-2); max-width: 760px; margin: 0; }
+  .lede b { color: var(--ink); }
+  .state { display: inline-block; margin-top: 18px; font-size: 13.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 4px 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 16px; }
+  .tile .t { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .tile .n { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .tile .n small { font-size: 16px; font-weight: 700; margin-left: 2px; }
+  .tile .d { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+  section { margin-top: 88px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+  .sec-no { font-size: 14px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  h2 { font-size: 28px; line-height: 1.3; letter-spacing: -0.02em; margin: 0; font-weight: 800; text-wrap: balance; }
+  .sec-lede { font-size: 17px; color: var(--ink-2); max-width: 740px; margin: 8px 0 28px; }
+  h3 { font-size: 20px; letter-spacing: -0.01em; margin: 52px 0 6px; font-weight: 750; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 740px; margin: 0 0 16px; }
+  h4 { font-size: 16px; margin: 0 0 8px; font-weight: 700; }
+  p { margin: 12px 0; max-width: 740px; }
+  ul { margin: 8px 0; padding-left: 20px; max-width: 760px; }
+  li { margin: 6px 0; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* 길잡이: 세 차 */
+  .wave { position: relative; padding-top: 26px; overflow: hidden; display: flex; flex-direction: column; }
+  .wave::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--w); }
+  .wave .name { font-size: 13px; font-weight: 800; color: var(--w); letter-spacing: 0.04em; }
+  .wave .title { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; margin: 2px 0 14px; }
+  .wave ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .wave ol a { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, var(--w) 7%, #fff); color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.35; }
+  .wave ol a:hover { background: color-mix(in srgb, var(--w) 14%, #fff); text-decoration: none; }
+  .wave ol a b { width: 30px; height: 30px; border-radius: 8px; background: var(--w); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .wave ol a small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .wave .done { margin-top: auto; padding-top: 16px; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+  .wave .done b { display: block; font-size: 12px; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 2px; }
+  .w1 { --w: var(--w1); } .w2 { --w: var(--w2); } .w3 { --w: var(--w3); }
+
+  /* 번호 붙은 막힘 */
+  .blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: b; }
+  .blocks div { counter-increment: b; background: var(--ink); color: #fff; border-radius: 12px; padding: 16px 18px 18px; font-size: 15px; line-height: 1.5; font-weight: 600; }
+  .blocks div::before { content: counter(b); display: block; font-size: 12px; opacity: 0.6; font-weight: 800; margin-bottom: 6px; }
+  .blocks small { display: block; font-weight: 400; font-size: 13.5px; opacity: 0.82; margin-top: 6px; }
+
+  /* 칩 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .chips span { font-size: 13.5px; line-height: 1.4; padding: 4px 10px; border-radius: 7px; background: var(--tint); color: var(--ink-2); }
+  .chips.ok span { background: var(--pass-soft); color: var(--pass); font-weight: 600; }
+  .chips.bad span { background: var(--fail-soft); color: var(--fail); font-weight: 600; }
+  .chips.amb span { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .chips.key span { background: var(--accent-soft); color: #1d4ed8; font-weight: 600; }
+
+  /* 이름 – 내용 줄 */
+  .kv { display: grid; grid-template-columns: 168px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+  .kv > dt, .kv > dd { padding: 14px 20px; margin: 0; border-top: 1px solid var(--tint); }
+  .kv > dt:first-of-type, .kv > dt:first-of-type + dd { border-top: 0; }
+  .kv > dt { font-weight: 700; font-size: 14.5px; background: #fafbfd; }
+  .kv > dd { font-size: 15px; line-height: 1.65; }
+  .kv > dd p { margin: 0 0 6px; }
+  .kv > dd p:last-child { margin-bottom: 0; }
+
+  /* 단계 카드 */
+  .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin-top: 18px; overflow: hidden; }
+  .stage > header { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--tint); }
+  .stage > header .no { width: 52px; height: 52px; border-radius: 14px; background: var(--w); color: #fff; font-size: 22px; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+  .stage > header h3 { margin: 0; font-size: 21px; }
+  .stage > header p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); max-width: none; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .meta span { font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--ink-2); }
+  .meta .db { background: var(--fail-soft); color: var(--fail); }
+  .meta .ui { background: var(--accent-soft); color: #1d4ed8; }
+  .meta .hold { background: var(--warn-soft); color: var(--warn); }
+  .stage .body { padding: 6px 24px 22px; }
+  .stage .body dl { margin: 0; }
+  .stage .body dt { font-weight: 700; font-size: 15px; margin-top: 16px; }
+  .stage .body dd { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.65; max-width: 800px; }
+  .stage .done { margin: 20px 0 0; padding: 12px 16px; border-radius: 10px; background: var(--pass-soft); font-size: 14.5px; line-height: 1.55; }
+  .stage .done b { color: var(--pass); margin-right: 8px; }
+  .wave-head { display: flex; align-items: center; gap: 12px; margin: 56px 0 0; }
+  .wave-head i { width: 12px; height: 12px; border-radius: 50%; background: var(--w); }
+  .wave-head h3 { margin: 0; font-size: 22px; }
+  .wave-head span { font-size: 14.5px; color: var(--muted); }
+
+  /* 흐름 */
+  .flow { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: stretch; margin: 14px 0; }
+  .flow .s { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-weight: 650; line-height: 1.4; position: relative; }
+  .flow .s small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .flow .s:not(:last-child)::after { content: "›"; position: absolute; right: -12px; top: 50%; transform: translate(50%, -54%); color: #7d8ca3; font-size: 20px; font-weight: 600; }
+  .flow .s.have { background: var(--pass-soft); border-color: transparent; }
+  .flow .s.none { background: var(--fail-soft); border-color: transparent; }
+  .keyline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .keyline i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* 차례 그림 */
+  .lanes { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .lane { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .lane > b { font-size: 13.5px; color: var(--muted); font-weight: 700; }
+  .lane .flow { margin: 0; }
+  .lane .s { border-color: transparent; background: color-mix(in srgb, var(--w) 10%, #fff); }
+  .lane .s b { color: var(--w); margin-right: 6px; font-variant-numeric: tabular-nums; }
+
+  .callout { border-radius: 12px; padding: 14px 18px; font-size: 15px; max-width: 780px; background: var(--accent-soft); margin: 16px 0; }
+  .callout.warn { background: var(--warn-soft); }
+  .callout.stop { background: var(--fail-soft); }
+  .callout b:first-child { margin-right: 8px; }
+
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 16px; border-top: 1px solid var(--tint); }
+  thead th { border-top: 0; font-size: 13px; font-weight: 700; color: var(--muted); background: #fafbfd; white-space: nowrap; }
+  td.k { font-weight: 650; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; color: var(--w, var(--ink-2)); background: color-mix(in srgb, var(--w, #64768f) 11%, #fff); }
+  .pill.out { color: var(--muted); background: var(--tint); }
+  .pill.keep { color: var(--pass); background: var(--pass-soft); }
+
+  footer { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+
+  @media (max-width: 1020px) {
+    .page { grid-template-columns: 1fr; gap: 0; padding: 0 20px; }
+    nav.toc { position: static; max-height: none; padding: 20px 0 0; }
+    nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.toc .gap, nav.toc .label, nav.toc a.sub { display: none; }
+    nav.toc a { border-left: 0; background: var(--surface); border: 1px solid var(--line); padding: 5px 11px; font-size: 13.5px; }
+    main { padding-top: 28px; }
+    h1 { font-size: 30px; }
+    .lede { font-size: 17px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g2, .g3, .blocks { grid-template-columns: 1fr; }
+    section { margin-top: 64px; }
+    h2 { font-size: 24px; }
+    .kv { grid-template-columns: 1fr; }
+    .kv > dt { border-top: 1px solid var(--line); padding-bottom: 4px; background: var(--surface); }
+    .kv > dd { border-top: 0; padding-top: 4px; }
+    .stage > header { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; }
+    .stage > header .no { width: 44px; height: 44px; font-size: 19px; }
+    .stage .body { padding: 4px 18px 18px; }
+    .lane { grid-template-columns: 1fr; gap: 6px; }
+    .tw table { min-width: 620px; }
+  }
+  @media (max-width: 460px) { .tiles { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    nav.toc { display: none; }
+    .page { display: block; padding: 0; max-width: none; }
+    section { margin-top: 28pt; }
+    .card, .stage, .kv, .tile, .lanes { break-inside: avoid; }
+    .tw { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc" aria-label="차례">
+  <div class="label">차례</div>
+  <ol>
+    <li><a href="#top">요약</a></li>
+    <li><a href="#s1">1. 길잡이</a></li>
+    <li><a href="#s2">2. 범위</a></li>
+    <li><a href="#s3">3. 지금 서 있는 것</a></li>
+    <li><a href="#s4">4. 단계별 계획</a></li>
+    <li><a class="sub" href="#w1">1차 · 고리 세우기</a></li>
+    <li><a class="sub" href="#w2">2차 · AI 판정</a></li>
+    <li><a class="sub" href="#w3">3차 · 넓히기</a></li>
+    <li><a href="#s5">5. 차례와 병행</a></li>
+    <li><a href="#s6">6. 여쭐 것</a></li>
+    <li><a href="#s7">7. 위험과 함정</a></li>
+    <li class="gap"></li>
+    <li><a href="#a1">부록. 기능 대응표</a></li>
+    <li><a href="#a2">부록. 확인 못 한 것</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header id="top">
+  <div class="eyebrow">보강 계획 · 2026-12-23</div>
+  <h1>오늘 영어를<br>클래스카드 수준으로</h1>
+  <p class="lede">클래스카드의 본체는 <b>«배정 → 응시 → 자동 채점 → 성적표»</b> 고리입니다.
+    오늘 영어에는 이 고리가 듣기에만 있고, 지문 · 문법 문제는 종이로만 나갑니다.
+    이 계획은 그 고리를 지문 · 문법 문제에 세우는 차례를 적은 것입니다.
+    단어 암기는 인재원 SRS 가, 학생 · 반 · 알림 같은 관리는 에이와가 맡는다고 보고 뺐습니다.</p>
+  <span class="state">계획입니다 · 아직 아무것도 만들지 않았습니다</span>
+
+  <div class="tiles">
+    <div class="tile"><div class="t">단계</div><div class="n">10<small>개 · 세 차</small></div><div class="d">2차가 끝나면 클래스카드의 고리와 같은 높이</div></div>
+    <div class="tile"><div class="t">기계가 바로 채점하는 유형</div><div class="n">14<small>유형 중</small> 11</div><div class="d">나머지 셋은 AI 또는 교사 판정</div></div>
+    <div class="tile"><div class="t">코드가 막아 둔 자리</div><div class="n">2<small>곳</small></div><div class="d">지문 문항은 지금 과제로 못 냅니다</div></div>
+    <div class="tile"><div class="t">에이와의 영어 통로</div><div class="n">없음</div><div class="d">반 동기화도 수학 반만 받습니다</div></div>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-no">01</span><h2>길잡이 — 세 차, 열 단계</h2></div>
+  <p class="sec-lede">1차로 고리를 세우고, 2차로 서술형까지 넓히고, 3차는 넓이입니다. 단계를 누르면 그 자리로 갑니다.</p>
+
+  <div class="grid g3">
+    <div class="card wave w1">
+      <div class="name">1차</div>
+      <div class="title">고리 세우기</div>
+      <ol>
+        <li><a href="#st0"><b>0</b><span>기반<small>얼린 문항 묶음 · 응시 표</small></span></a></li>
+        <li><a href="#st1"><b>1</b><span>응시와 기계 채점<small>학생 풀이 화면</small></span></a></li>
+        <li><a href="#st2"><b>2</b><span>응시 규칙<small>목표 점수 · 횟수 · 오답만 다시</small></span></a></li>
+        <li><a href="#st3"><b>3</b><span>에이와 통로<small>영어 결과 내보내기</small></span></a></li>
+      </ol>
+      <div class="done"><b>끝나면</b>객관식 · 낱말형 지문 문제를 학생이 화면에서 풀고 점수가 에이와까지 갑니다.</div>
+    </div>
+    <div class="card wave w2">
+      <div class="name">2차</div>
+      <div class="title">AI 판정</div>
+      <ol>
+        <li><a href="#st4"><b>4</b><span>주관식 AI 채점<small>교사 확정 · 월 상한</small></span></a></li>
+        <li><a href="#st5"><b>5</b><span>오답 설명<small>학생이 쓴 답을 짚는다</small></span></a></li>
+        <li><a href="#st6"><b>6</b><span>누적 오답 복습<small>주 단위 · 4주</small></span></a></li>
+      </ol>
+      <div class="done"><b>끝나면</b>서술형 · 해석까지 화면에서 풀립니다. 여기가 «클래스카드 수준»입니다.</div>
+    </div>
+    <div class="card wave w3">
+      <div class="name">3차</div>
+      <div class="title">넓히기</div>
+      <ol>
+        <li><a href="#st7"><b>7</b><span>문장 학습<small>끊어 읽기 · 어순 배열</small></span></a></li>
+        <li><a href="#st8"><b>8</b><span>듣기 손질<small>단어 뜻 · 묶음 크기</small></span></a></li>
+        <li><a href="#st9"><b>9</b><span>문법 코스<small>하기 전에 판단</small></span></a></li>
+        <li><a href="#st10"><b>10</b><span>스피킹<small>먼저 잰다</small></span></a></li>
+      </ol>
+      <div class="done"><b>끝나면</b>클래스카드의 넓이. 9 · 10 은 값과 품질을 본 뒤 정합니다.</div>
+    </div>
+  </div>
+
+  <h3>가장 먼저 걸리는 것 셋</h3>
+  <div class="blocks">
+    <div>지문 문항을 과제로 내는 길을 코드가 일부러 막아 두었다<small>문항 메타데이터와 듣기 과제 담기, 두 곳</small></div>
+    <div>문항에 id 가 없고, 세트를 고치면 옛 문항이 사라진다<small>배정하는 순간에 얼려야 한다</small></div>
+    <div>에이와에 영어 통로가 없다<small>반 동기화는 수학 반이 아니면 충돌로 던진다</small></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-no">02</span><h2>범위</h2></div>
+  <p class="sec-lede">클래스카드가 하는 일을 셋으로 갈랐습니다. 오늘 영어가 할 것, 인재원 SRS 몫, 에이와 몫.</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <h4 style="color:var(--accent)">오늘 영어가 한다</h4>
+      <div class="chips key"><span>지문 · 문법 문제 응시</span><span>자동 채점</span><span>목표 점수</span><span>응시 횟수</span><span>오답만 재응시</span><span>주관식 AI 채점</span><span>오답 설명</span><span>누적 오답 복습</span><span>문장 학습</span><span>듣기 손질</span><span>에이와로 결과 내보내기</span></div>
+      <p style="font-size:14px; color:var(--muted)">문법 코스 · 스피킹은 3차에서 따로 판단</p>
+    </div>
+    <div class="card">
+      <h4>인재원 SRS 몫</h4>
+      <div class="chips"><span>단어 암기 · 리콜 · 스펠</span><span>단어 테스트</span><span>매칭 · 크래시</span><span>AI 단어장</span><span>취약 단어</span><span>레벨테스트</span><span>게임과 랭킹</span></div>
+    </div>
+    <div class="card">
+      <h4>에이와 몫</h4>
+      <div class="chips"><span>학생 · 반 · 계정 관리</span><span>쪽지 · 공지 · 폰 알림</span><span>학부모 전달</span><span>실시간 모니터링</span><span>학원 브랜딩</span><span>다지점</span></div>
+    </div>
+  </div>
+  <div class="callout stop"><b>하지 않습니다</b>출판사 공식 자료(계약의 일), 수업용 퀴즈배틀과 수업 도구, 클래스카드 화면 긁기 · 연동(API 가 없고 약관이 막습니다).</div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-no">03</span><h2>지금 서 있는 것</h2></div>
+  <p class="sec-lede">이 저장소 코드를 읽은 것입니다. 운영 값은 확인하지 않았습니다.</p>
+
+  <h3 style="margin-top:8px">고리가 어디까지 서 있나</h3>
+  <div class="lanes">
+    <div class="lane"><b>듣기</b>
+      <div class="flow"><div class="s have">문항 은행</div><div class="s have">과제 배정</div><div class="s have">학생 풀이</div><div class="s have">자동 채점</div><div class="s have">검사표 · 성적표</div><div class="s none">에이와로</div></div></div>
+    <div class="lane"><b>지문 · 문법</b>
+      <div class="flow"><div class="s have">문제 세트 제작</div><div class="s none">과제 배정</div><div class="s none">학생 풀이</div><div class="s none">자동 채점</div><div class="s none">성적표</div><div class="s none">에이와로</div></div></div>
+    <div class="keyline"><span><i style="background:var(--pass-soft); border:1px solid #b9dccb"></i>있음</span><span><i style="background:var(--fail-soft); border:1px solid #efc6bc"></i>없음</span><span>지문 · 문법 문제는 지금 A4 지면과 HWPX 로만 나갑니다</span></div>
+  </div>
+
+  <h3>듣기 과제 틀은 둘</h3>
+  <p class="sub">성적표까지 이어진 쪽은 틀 B 입니다. 지문 과제는 두 틀에서 쓸 만한 것을 빌립니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>틀 A — 발행본 배정</th><th>틀 B — 듣기평가 연습 과제</th></tr></thead>
+    <tbody>
+      <tr><td class="k">답</td><td>고른 보기 하나</td><td>번호 1 ~ 5</td></tr>
+      <tr><td class="k">성적표</td><td>전용 지면 없음</td><td>검사표 · 학생 A4 성적표 · 반 전체 인쇄</td></tr>
+      <tr><td class="k">규칙</td><td>제한 시간, 정답 공개 시점 다섯 가지, 교사가 허락한 재응시</td><td>합격선(받아쓰기), 문항 안 다시 풀기, 하루 한 판</td></tr>
+      <tr><td class="k">빌릴 것</td><td>발행본으로 얼리기, 학생에게 허용한 칸만 보내는 투영</td><td>요일 · 하루 몫 · 늦은 과제 7일, 과제 틀, 대상 고르기, 틀린 문항 연습</td></tr>
+      <tr><td class="k">묶인 것</td><td>필수 음원</td><td>받아쓰기 칸, 단계 제약, 번호뿐인 답</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>지문 문제 14유형의 채점</h3>
+  <p class="sub">정답은 늘 문자열 하나입니다. 채점 구분은 조사자의 판단입니다.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="color:var(--pass)">기계가 바로 채점 · 11유형</h4>
+      <div class="chips ok"><span>주제</span><span>내용 일치</span><span>어법</span><span>빈칸 추론</span><span>문장 삽입</span><span>어휘</span><span>언급 없음</span></div>
+      <p style="font-size:13.5px; color:var(--muted); margin:6px 0 10px">번호</p>
+      <div class="chips ok"><span>원문 복원</span><span>공통 빈칸</span><span>영영풀이</span><span>단어 배열</span></div>
+      <p style="font-size:13.5px; color:var(--muted); margin:6px 0 0">낱말 · 문장의 글자 대조. 대소문자 · 문장부호를 다듬어야 합니다</p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--warn)">판정이 필요 · 3유형</h4>
+      <div class="chips amb"><span>문장 전환</span><span>해석</span><span>서술형</span></div>
+      <p style="font-size:13.5px; color:var(--muted); margin:6px 0 0">문장 전환은 모범 답과 같으면 정답, 다르면 판정. 해석 · 서술형은 AI 또는 교사.
+        서술형 채점 기준 칸은 지금 없습니다.</p>
+    </div>
+  </div>
+
+  <h3>그 밖에 알아 둘 것</h3>
+  <dl class="kv">
+    <dt>세트의 저장</dt><dd>세트를 고치면 덮어쓰고 지우면 행이 사라집니다. 옛 판을 남기는 표가 없고, 문항에 id 가 없습니다.</dd>
+    <dt>형식 2판</dt><dd>계약과 변환만 있고 저장 경로와 DB 칸이 없습니다. 1판으로 시작합니다.</dd>
+    <dt>학생 화면</dt><dd>학생 영어 화면은 듣기 셋뿐입니다. 학생이 부를 수 있는 주소는 허용 목록이 정하고, 적지 않은 주소는 닫힙니다.</dd>
+    <dt>학생 메뉴 값</dt><dd><code>lectures</code> · <code>textbook</code> · <code>english-listening</code> 셋. 저장 꼴이 엄격해서 새 값을 넣으면 옛 배포판이 그 줄 전체를 못 읽습니다.</dd>
+    <dt>영어 울타리</dt><dd>학생 화면 쪽 폴더에서 영어 모듈을 부르는 것을 시험이 막습니다. 그래서 학생 API 는 <code>/api/english/learn/**</code> 에 있습니다.</dd>
+    <dt>에이와</dt><dd>수학은 에이와가 서명된 요청으로 결과를 끌어갑니다. 영어에는 같은 통로가 없고, 연동 코드에서 영어 · 듣기를 찾은 결과가 0건입니다.</dd>
+    <dt>AI</dt><dd>문제 생성은 Sonnet 5.5 가 기본입니다. 영어 쪽 월 예산 장치와 학생 답을 채점하는 코드는 찾지 못했습니다.</dd>
+  </dl>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-no">04</span><h2>단계별 계획</h2></div>
+  <p class="sec-lede">크기는 작음 · 중간 · 큼으로만 적었습니다. 날짜는 차례를 정하신 뒤 붙입니다.</p>
+
+  <div class="wave-head w1" id="w1"><i></i><h3>1차 — 고리 세우기</h3></div>
+
+  <div class="stage w1" id="st0">
+    <header><div class="no">0</div><div>
+      <h3>기반</h3><p>지문 문제를 과제로 낼 수 있게 저장 꼴을 세운다.</p>
+      <div class="meta"><span>중간</span><span>화면 없음</span><span class="db">DB 변경</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>얼린 문항 묶음</dt><dd>배정하는 순간의 지문 · 문항 · 정답 · 해설을 따로 떠 두고 문항마다 id 를 붙입니다. 세트를 고치거나 지워도 배정된 과제는 그대로입니다.</dd>
+      <dt>응시 · 답 · 판정 표</dt><dd>새로 둡니다. 답은 번호뿐 아니라 글도 담고, 판정에는 «기계 / AI / 교사»와 «판정 대기»가 들어갑니다.</dd>
+      <dt>과제(배정) 표</dt><dd>듣기 과제 표를 그대로 쓸지 새로 둘지를 이 단계의 첫 일로 코드를 읽어 정합니다. 추천은 날짜 규칙과 대상 고르기는 함수로 빌리고 표는 새로 두는 쪽입니다.</dd>
+      <dt>학생용 투영과 계약</dt><dd>문항 안에 정답 · 해설 · 근거가 같이 들어 있어, 허용한 칸만 골라 보냅니다. 학생 계약을 따로 만듭니다.</dd>
+      <dt>답 다듬기</dt><dd>대소문자 · 띄어쓰기 · 문장부호, <code> / </code> 로 적은 인정 답 나누기. 얼릴 때 검증합니다.</dd>
+      <dt>스위치</dt><dd>서비스 스위치 하나를 꺼진 채로 둡니다.</dd>
+    </dl>
+    <div class="done"><b>끝났다고 보는 때</b>세트를 배정하고 고쳐도 얼린 묶음이 그대로다. 학생 응답에 정답 · 해설 · 근거가 없다.</div></div>
+  </div>
+
+  <div class="stage w1" id="st1">
+    <header><div class="no">1</div><div>
+      <h3>응시와 기계 채점</h3><p>기계가 채점하는 11유형을 학생이 화면에서 푼다.</p>
+      <div class="meta"><span>큼</span><span class="ui">새 화면 · Wire → Hi-fi</span><span>지면 변경(성적표)</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>교사</dt><dd>듣기의 «과제» 탭에 지문 과제를 더합니다. 세트를 고르고 반 · 학생 · 날짜를 정합니다. 듣기 화면의 영어판이라 시안 없이 그 디자인 그대로 갑니다. 막아 둔 두 자리를 엽니다.</dd>
+      <dt>학생</dt><dd>지문 과제 풀이 화면. 새 화면이라 Wire 4 ~ 5안 → Hi-fi 를 거칩니다(폰과 PC 1920). 배정된 과제가 없으면 아무것도 못 합니다.</dd>
+      <dt>정답이 새지 않게</dt><dd>원 지문이 어법 · 어휘 · 빈칸 · 삽입 · 원문 복원의 답을 보여 줍니다. 종이처럼 묶음 순서(변형 → 독해)로 내고 앞 묶음으로 되돌아가지 못하게 합니다.</dd>
+      <dt>판정이 필요한 문항</dt><dd>문장 전환 · 해석 · 서술형이 든 세트는 그 문항을 «교사 확인»으로 두고 낼 수 있게 합니다.</dd>
+      <dt>결과</dt><dd>점수 · 맞은 수 · 문항별 정오. 듣기 검사표와 학생 A4 성적표에 지문 줄을 더합니다.</dd>
+      <dt>학생 메뉴</dt><dd>새 메뉴 값을 만들지 않고 지금의 영어 메뉴 밑에 둡니다. 보이는 이름을 «영어»로 넓힐지는 Wire 에서 정합니다.</dd>
+    </dl>
+    <div class="done"><b>끝났다고 보는 때</b>시험용 학생이 폰과 PC 에서 11유형 과제를 풀고 점수가 성적표에 선다. 실물 성적표 검수 통과.</div></div>
+  </div>
+
+  <div class="stage w1" id="st2">
+    <header><div class="no">2</div><div>
+      <h3>응시 규칙</h3><p>과제마다 정하고, 과제 틀에 실어 다시 쓴다.</p>
+      <div class="meta"><span>중간</span><span class="ui">화면 일부</span></div>
+    </div></header>
+    <div class="body">
+      <div class="tw" style="margin-top:16px"><table>
+        <thead><tr><th>규칙</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td class="k">목표 점수</td><td>미달이면 재응시를 엽니다. 기본 70</td></tr>
+          <tr><td class="k">응시 횟수</td><td>기본 3. 다 쓰면 교사가 더 엽니다</td></tr>
+          <tr><td class="k">직전 오답만 다시</td><td>재응시에서 틀린 문항만 냅니다. 점수는 차수별로 남깁니다</td></tr>
+          <tr><td class="k">재응시 전 해설 보기</td><td>틀린 문항의 해설을 열어 본 뒤에 재응시가 열립니다. 클래스카드의 «5분 학습»을 줄인 것</td></tr>
+          <tr><td class="k">정답 공개 시점</td><td>제출 직후 / 마감 뒤 / 교사가 열 때</td></tr>
+          <tr><td class="k">순서 섞기 · 제한 시간</td><td>묶음 안에서만 섞습니다</td></tr>
+          <tr><td class="k">답만 넣기</td><td>종이로 풀고 화면에는 답만 넣습니다. 지면 인쇄와 이어집니다</td></tr>
+        </tbody>
+      </table></div>
+      <div class="done"><b>끝났다고 보는 때</b>목표 미달 → 해설 확인 → 오답만 재응시 → 횟수 소진이 차례로 돈다. 성적표에 1차 · 최고 · 최종 점수가 같이 보인다.</div>
+    </div>
+  </div>
+
+  <div class="stage w1" id="st3">
+    <header><div class="no">3</div><div>
+      <h3>에이와 통로</h3><p>관리를 에이와가 맡으려면 영어 기록이 에이와로 가야 한다. 단계 1 과 나란히 간다.</p>
+      <div class="meta"><span>중간</span><span>화면 없음</span><span class="hold">에이와 쪽 일이 같이 든다</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>영어 결과 내보내기</dt><dd>수학과 같은 서명 통로를 영어에 둡니다. 듣기 과제와 지문 과제의 점수 · 맞은 수 · 문항 진단을 날짜별로 줍니다. 저장하면 «가져가라» 신호를 보냅니다.</dd>
+      <dt>영어 반 받기</dt><dd>지금은 수학 반이 아니면 충돌로 던집니다. 영어 반 · 영어만 듣는 학생을 받게 엽니다. 반 · 계정 소유 규칙(24번 문서)을 먼저 읽습니다.</dd>
+      <dt>에이와 쪽</dt><dd>영어 결과를 보여 주는 화면과 학부모 전달은 에이와 저장소의 일입니다. 이 계획 밖이고 따로 맞춥니다.</dd>
+    </dl>
+    <div class="done"><b>끝났다고 보는 때</b>에이와가 서명 요청으로 영어 결과를 끌어간다. 영어만 듣는 학생이 들어온다.</div></div>
+  </div>
+
+  <div class="wave-head w2" id="w2"><i></i><h3>2차 — AI 판정</h3></div>
+
+  <div class="stage w2" id="st4">
+    <header><div class="no">4</div><div>
+      <h3>주관식 AI 채점</h3><p>문장 전환 · 해석 · 서술형을 AI 가 판정하고 교사가 확정한다.</p>
+      <div class="meta"><span>큼</span><span class="ui">새 화면 · Wire → Hi-fi</span><span class="db">DB 변경</span><span class="hold">값이 든다</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>기준</dt><dd>클래스카드에서 잰 것이 본보기입니다. 모범 답과 글자가 달라도 뜻이 맞으면 정답, 문법 · 품사가 어긋나면 오답. 판정은 ○ △ × 와 한 줄 까닭.</dd>
+      <dt>먼저 잰다</dt><dd>사람이 답을 단 시험 묶음을 만들고(맞는 답 · 틀린 답 · 애매한 답을 같이), 모델과 지시문을 그 위에서 견줍니다. 기준은 재기 전에 적습니다.</dd>
+      <dt>교사 확정</dt><dd>AI 판정은 «판정 대기»로 들어오고 교사가 한 화면에서 훑어 확정하거나 고칩니다. 고친 까닭을 남깁니다.</dd>
+      <dt>값과 고지</dt><dd>영어 쪽에 월 상한과 동시 수 제한을 새로 둡니다. 학생 답이 외부 모델로 나가는 것을 정하고 알립니다. 이름은 싣지 않습니다.</dd>
+      <dt>서술형 기준</dt><dd>기준이 있는 문항만 부분 점수를 주고, 없으면 ○ × 로만 봅니다.</dd>
+    </dl>
+    <div class="done"><b>끝났다고 보는 때</b>사람이 답을 단 시험 묶음에서 미리 적은 기준을 넘는다. 교사 확정이 기록에 남고 월 상한에서 멈춘다.</div></div>
+  </div>
+
+  <div class="stage w2" id="st5">
+    <header><div class="no">5</div><div>
+      <h3>학생 답을 짚는 오답 설명</h3><p>틀린 문항에 단추 하나. 학생이 쓴 답을 짚어 왜 틀렸는지를 서너 줄로.</p>
+      <div class="meta"><span>중간</span><span class="ui">화면 일부</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>값</dt><dd>단계 4 의 전송과 상한을 같이 씁니다. 같은 문항 · 같은 답은 한 번 만든 것을 다시 씁니다.</dd>
+      <dt>객관식</dt><dd>고른 번호별 설명을 문항을 만들 때 미리 만들어 두는 쪽을 먼저 재 봅니다. 그러면 학생이 누를 때 값이 들지 않습니다.</dd>
+      <dt>말투</dt><dd>사무적이고 이모지가 없습니다.</dd>
+    </dl>
+    <div class="done"><b>끝났다고 보는 때</b>틀린 문항에서 설명이 나오고 같은 답은 다시 만들지 않는다.</div></div>
+  </div>
+
+  <div class="stage w2" id="st6">
+    <header><div class="no">6</div><div>
+      <h3>누적 오답 복습</h3><p>그 주에 틀린 문항을 주 단위로 묶어 4주 동안 다시 낸다.</p>
+      <div class="meta"><span>작음</span><span class="ui">화면 일부</span><span class="db">DB 변경</span><span>지면 추가</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>이름표</dt><dd>교사와 에이와에 «이번 주 오답»으로 보입니다. 간격 반복이 아닙니다.</dd>
+      <dt>지면</dt><dd>오답 묶음을 A4 로도 뽑습니다.</dd>
+    </dl>
+    <div class="done"><b>끝났다고 보는 때</b>주 단위 오답 묶음이 화면과 지면에 선다.</div></div>
+  </div>
+
+  <div class="wave-head w3" id="w3"><i></i><h3>3차 — 넓히기</h3></div>
+
+  <div class="stage w3" id="st7">
+    <header><div class="no">7</div><div>
+      <h3>문장 학습</h3><p>지문은행의 글에서 끊어 읽기 · 어순 배열 · 해석 쓰기를 화면에서.</p>
+      <div class="meta"><span>중간 ~ 큼</span><span class="ui">새 화면 · Wire → Hi-fi</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>채점</dt><dd>배열은 단계 1, 해석은 단계 4 를 씁니다.</dd>
+      <dt>없는 꼴</dt><dd>틀린 부분 고치기 · 글의 순서처럼 지금 유형에 없는 꼴은 형식 2판이 걸립니다. 필요한 것만 그때 정합니다.</dd>
+    </dl></div>
+  </div>
+
+  <div class="stage w3" id="st8">
+    <header><div class="no">8</div><div>
+      <h3>듣기 손질</h3><p>대본의 단어를 누르면 뜻. 한 번에 푸는 묶음 크기 고르기(1 · 2 · 5 · 10문항).</p>
+      <div class="meta"><span>작음</span><span class="ui">화면 일부</span><span>언제든 먼저 해도 된다</span></div>
+    </div></header>
+  </div>
+
+  <div class="stage w3" id="st9">
+    <header><div class="no">9</div><div>
+      <h3>문법 코스</h3><p>개념 → 연습 → 서술형 → 실전의 유닛 코스와 교과서 레슨에 맞춘 문법 문제 은행.</p>
+      <div class="meta"><span>큼</span><span class="hold">하기 전에 판단</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>무엇이 큰가</dt><dd>화면보다 콘텐츠 제작입니다. 클래스카드는 308유닛 · 30,000문항(홍보)입니다.</dd>
+      <dt>판단</dt><dd>클래스카드 좌석을 필요한 반만 사는 쪽과 값을 견준 뒤 정합니다. 한다면 한 학년 한 단원으로 시범을 먼저 만듭니다.</dd>
+    </dl></div>
+  </div>
+
+  <div class="stage w3" id="st10">
+    <header><div class="no">10</div><div>
+      <h3>스피킹</h3><p>브라우저 음성 인식으로 쉐도잉을 판정한다.</p>
+      <div class="meta"><span class="hold">먼저 잰다</span></div>
+    </div></header>
+    <div class="body"><dl>
+      <dt>근거</dt><dd>클래스카드의 쉐도잉 판정이 브라우저 음성 인식의 글 대조였습니다. 서버 값이 거의 들지 않습니다.</dd>
+      <dt>재는 것</dt><dd>한국 학생 발음에서 통과율이 쓸 만한지를 실제 학생 몇 명으로 먼저 잽니다. 쓸 만하면 단계 7 의 문장 화면에 얹습니다.</dd>
+    </dl></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-no">05</span><h2>차례와 병행</h2></div>
+  <p class="sec-lede">단계 0 의 저장 꼴이 서기 전에는 나눌 수 없습니다. 그 뒤로는 줄마다 다른 작업 폴더에서 나란히 갑니다.</p>
+
+  <div class="lanes">
+    <div class="lane w1"><b>학생 응시</b><div class="flow"><div class="s"><b>0</b>기반</div><div class="s"><b>1</b>응시와 기계 채점</div><div class="s"><b>2</b>응시 규칙</div></div></div>
+    <div class="lane w1"><b>에이와</b><div class="flow"><div class="s"><b>0</b>기반</div><div class="s"><b>3</b>에이와 통로</div></div></div>
+    <div class="lane w2"><b>AI 판정</b><div class="flow"><div class="s">시험 묶음 만들기 · 재기</div><div class="s"><b>4</b>주관식 AI 채점</div><div class="s"><b>5</b>오답 설명</div></div></div>
+    <div class="lane w2"><b>복습</b><div class="flow"><div class="s"><b>2</b>응시 규칙</div><div class="s"><b>6</b>누적 오답 복습</div></div></div>
+    <div class="lane w3"><b>문장 · 말하기</b><div class="flow"><div class="s"><b>4</b>주관식 AI 채점</div><div class="s"><b>7</b>문장 학습</div><div class="s"><b>10</b>스피킹</div></div></div>
+    <div class="lane w3"><b>따로</b><div class="flow"><div class="s"><b>8</b>듣기 손질 · 언제든</div></div></div>
+  </div>
+  <ul>
+    <li>«시험 묶음 만들기와 재기»는 화면과 무관해 단계 1 과 같이 시작할 수 있습니다.</li>
+    <li>같은 칸을 두 줄이 따로 배선하지 않게, 학생 응답의 꼴은 단계 0 에서 계약으로 먼저 박습니다.</li>
+    <li>모든 단계는 시험을 먼저 쓰고, 스위치를 꺼 둔 채 main 에 올린 뒤 켭니다. DB 는 코드보다 먼저 적용합니다.</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-no">06</span><h2>원장님께 여쭐 것</h2></div>
+  <p class="sec-lede">추천안으로 적었습니다. 다르게 정하시면 그 단계의 내용이 바뀝니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>무엇</th><th>추천</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td class="k">어디서 시작할지</td><td>단계 0 · 1 · 3 을 먼저</td><td>지금</td></tr>
+      <tr><td class="k">낼 문제의 양</td><td>교사가 만드는 것으로 둘지, 듣기 은행처럼 지문 문제 은행을 미리 만들지</td><td>단계 1 전</td></tr>
+      <tr><td class="k">DB 변경(새 표) 운영 적용</td><td>단계마다 적용 전에 승인</td><td>단계 0 · 4 · 6</td></tr>
+      <tr><td class="k">학생 풀이 화면</td><td>Wire 4 ~ 5안 → Hi-fi (폰 · PC)</td><td>단계 1</td></tr>
+      <tr><td class="k">학생 메뉴 이름</td><td>값은 그대로 두고 보이는 이름만 «영어»로</td><td>단계 1 Wire</td></tr>
+      <tr><td class="k">AI 채점의 월 상한과 학생 답 외부 전송</td><td>월 상한을 두고, 이름 없이 답만 보낸다</td><td>단계 4 전</td></tr>
+      <tr><td class="k">AI 판정을 교사 확정 전에 학생에게 보일지</td><td>«확인 중»으로 보이고 확정 뒤 점수 반영</td><td>단계 4 Wire</td></tr>
+      <tr><td class="k">에이와 쪽 작업</td><td>영어 결과 화면 · 학부모 전달은 에이와에서</td><td>단계 3 과 같이</td></tr>
+      <tr><td class="k">문법 코스</td><td>클래스카드 좌석과 값을 견준 뒤</td><td>2차가 끝난 뒤</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-no">07</span><h2>위험과 함정</h2></div>
+  <p class="sec-lede">이 저장소가 이미 밟은 자리가 많습니다. 단계마다 다시 봅니다.</p>
+  <div class="callout warn"><b>낼 문제가 적습니다</b>2026-12-22 문서는 운영의 지문 세트 묶음을 2개로 적었습니다(지금 값은 확인하지 않았습니다).
+    응시 고리가 서도 낼 세트가 없으면 쓰이지 않습니다.</div>
+  <dl class="kv">
+    <dt>정답 누출</dt><dd>길이 셋입니다: 문항 안의 정답 칸, 원 지문이 보여 주는 답, 메타데이터의 정답 자리. 학생 응답에 무엇이 실리는지를 글자 그대로 견주는 시험을 둡니다.</dd>
+    <dt>옛 배포판</dt><dd>엄격한 계약에 새 칸이나 값을 넣으면 옛 판이 줄 전체를 못 읽습니다. 새 표 · 새 칸에 두고 꺼진 스위치로 내보냅니다. 되돌림의 하한을 단계마다 적습니다.</dd>
+    <dt>학생 관문</dt><dd>라우트 시험이 관문을 건너뛰면 운영에서 403 이 납니다. 새 주소는 허용 목록 전수 시험으로 지킵니다.</dd>
+    <dt>본문 상한</dt><dd>답을 글로 받으면 요청이 커집니다. 계약을 넓힐 때 그 문의 본문 상한을 같이 봅니다.</dd>
+    <dt>AI 판정의 헛정답</dt><dd>사람 키 없이 «그럴듯하다»로 올리지 않습니다. 클래스카드도 40건 중 3건이 의심스러웠습니다.</dd>
+    <dt>시험 환경</dt><dd>AI 는 시험에서 늘 모킹합니다. 작업 폴더에는 <code>.env</code> 가 없어 키로 켜지는 갈래가 꺼진 쪽만 돕니다.</dd>
+    <dt>인쇄</dt><dd>성적표 · 오답 묶음 지면을 바꾸면 실물 출력 검수까지가 완료 조건입니다.</dd>
+  </dl>
+</section>
+
+<!-- 부록 -->
+<section id="a1">
+  <div class="sec-head"><span class="sec-no">부록</span><h2>클래스카드 기능을 어디에 놓나</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th>클래스카드 기능</th><th>우리 쪽 지금</th><th>이 계획에서</th></tr></thead>
+    <tbody>
+      <tr><td class="k">드릴 세트 응시와 자동 채점</td><td>종이로만</td><td><span class="pill w1">단계 1</span></td></tr>
+      <tr><td class="k">정답 세트(종이로 풀고 답만 입력)</td><td>없음</td><td><span class="pill w1">단계 2</span> 답만 넣기</td></tr>
+      <tr><td class="k">목표 점수 · 응시 횟수 · 직전 오답만 다시</td><td>듣기에 일부</td><td><span class="pill w1">단계 2</span></td></tr>
+      <tr><td class="k">문항 셔플 · 제한 시간 · 정답 공개 시점</td><td>틀 A 에 일부</td><td><span class="pill w1">단계 2</span></td></tr>
+      <tr><td class="k">필수 학습 % · 5분 학습 뒤 재응시</td><td>없음</td><td><span class="pill w1">단계 2</span> 해설을 본 뒤 재응시로 줄임</td></tr>
+      <tr><td class="k">주관식 채점(완전 · 부분 · AI)</td><td>없음</td><td><span class="pill w1">단계 1</span> 글자 대조 · <span class="pill w2">단계 4</span> AI</td></tr>
+      <tr><td class="k">AI 오답분석</td><td>해설 생성은 있으나 학생 답 기준이 아님</td><td><span class="pill w2">단계 5</span></td></tr>
+      <tr><td class="k">누적 오답 복습(주 단위 · 4주)</td><td>없음</td><td><span class="pill w2">단계 6</span></td></tr>
+      <tr><td class="k">성적표 · 오답노트</td><td>듣기 검사표와 A4 성적표</td><td><span class="pill w1">단계 1</span> 같은 성적표에 지문 줄</td></tr>
+      <tr><td class="k">학부모 링크 · 쪽지 · 모니터링</td><td>없음</td><td><span class="pill out">에이와 몫</span> 단계 3 에서 결과만 넘김</td></tr>
+      <tr><td class="k">문장 세트(끊어 읽기 · 스크램블)</td><td>지면 문항만</td><td><span class="pill w3">단계 7</span></td></tr>
+      <tr><td class="k">듣기훈련의 대본 단어 뜻 · 유닛 크기</td><td>없음</td><td><span class="pill w3">단계 8</span></td></tr>
+      <tr><td class="k">문법훈련 · 문법 문제은행</td><td>없음</td><td><span class="pill w3">단계 9</span> 따로 판단</td></tr>
+      <tr><td class="k">스피킹</td><td>없음</td><td><span class="pill w3">단계 10</span> 먼저 잰다</td></tr>
+      <tr><td class="k">틀린 부분 고치기 · 순서 배열 · 문장 성분 맞추기</td><td>유형에 없음</td><td><span class="pill w3">단계 7</span> 필요한 것만 · 형식 2판</td></tr>
+      <tr><td class="k">AI 문항 생성 · 시험지 인쇄</td><td>우리가 더 깊다</td><td><span class="pill keep">그대로</span></td></tr>
+      <tr><td class="k">단어 암기 · 단어 테스트 · 게임</td><td>없음</td><td><span class="pill out">인재원 SRS 몫</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="a2">
+  <div class="sec-head"><span class="sec-no">부록</span><h2>확인하지 못한 것</h2></div>
+  <ul>
+    <li>운영에 쌓인 지문 세트 수와 영어 표 마이그레이션의 운영 적용 여부.</li>
+    <li>에이와 저장소가 영어 과목을 어떻게 다루는지. 본 것은 우리 쪽 통로뿐입니다.</li>
+    <li>듣기 과제 표를 지문 과제에 그대로 쓸 수 있는지. 단계 0 의 첫 일로 읽습니다.</li>
+    <li>AI 채점의 값. 재 보지 않았습니다.</li>
+    <li>클래스카드의 문장 단위 채점 · 문법훈련 뒷단계 · 스피킹 인식 품질.</li>
+  </ul>
+</section>
+
+<footer>
+  원본은 <code>docs/planning/english-classcard-parity-plan-20261223.md</code> 입니다. 고칠 때는 원본을 먼저 고칩니다.
+  근거가 된 조사는 <a href="classcard-feature-survey-20261223.html">클래스카드 조사 보고서</a>에 있습니다.
+</footer>
+
+</main>
+</div>
+
+<script>
+(function () {
+  // 차례: 지금 읽는 절을 짚는다.
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function mark() {
+    var y = window.scrollY + 140, on = 0;
+    targets.forEach(function (el, i) { if (el && el.getBoundingClientRect().top + window.scrollY <= y) on = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
