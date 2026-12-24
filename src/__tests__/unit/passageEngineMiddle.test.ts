@@ -150,6 +150,24 @@ describe("중학교 배정표", () => {
     ] as const)
       expect(guessable(type), type).toBe(false);
   });
+  it("두 글을 묶은 칸에는 요지 · 제목의 오답도 둘을 함께 말하라고 이른다", () => {
+    for (const grade of MIDDLE_GRADES) {
+      const slot = planBatch(grade, 5).find((u) => u.textCount === 2)!;
+      const asked = slot.questions.filter(({ type }) =>
+        ["gist", "title", "topic"].includes(type),
+      );
+      expect(asked.length, slot.id).toBeGreaterThan(0);
+      const prompt = writerPrompt(slot, {
+        id: slot.id,
+        situation: "가",
+        point: "나",
+        arc: "다",
+      });
+      expect(prompt.split("정답만 둘을 아우르면").length - 1, slot.id).toBe(
+        asked.length,
+      );
+    }
+  });
   it("«짐작» 하나만 남은 글은 막지 않고 재 본다 — 다른 지적이 섞이면 재지 않는다", () => {
     const guess = (q: number) => `문항 ${q}(주제): ${GUESS_ISSUE} — ①만 넓다.`;
     expect(onlyGuess([guess(1), guess(4)])).toEqual([1, 4]);
