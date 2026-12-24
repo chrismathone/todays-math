@@ -1,4 +1,4 @@
-/* 학생 «내 학습»(원장님 2026-12-23) — 영역별 분석. 영어듣기 홈과 같은 낱말(--learn-*) · 같은 카드 모양 */
+/* 학생 «내 학습»(원장님 2026-12-23) — 영어 듣기와 지문 풀이의 기록. 영어 홈과 같은 낱말(--learn-*) · 같은 카드 모양 */
 .page {
   --me-good: var(--learn-done);
   --me-good-bg: var(--learn-done-bg, #e9f5ee);
@@ -90,6 +90,71 @@
 .more {
   justify-self: stretch;
   margin-top: 6px;
+  font-size: 14px;
+}
+
+/* 과목 두 칸 — 누르면 아래의 기록이 바뀐다 */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.tab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  min-height: 64px;
+  padding: 10px 18px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink);
+  font: inherit;
+  text-align: left;
+}
+button.tab {
+  cursor: pointer;
+}
+button.tab:hover {
+  background: var(--learn-soft);
+}
+.tab:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 2px;
+}
+.tab[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  box-shadow: inset 0 0 0 1px var(--learn-accent);
+}
+.tabName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.tabName svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab[aria-pressed="true"] .tabName {
+  color: var(--learn-accent-hover);
+}
+.tabRate strong {
+  margin-left: 2px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tabCount {
+  color: var(--learn-muted);
   font-size: 14px;
 }
 
@@ -194,6 +259,12 @@
   columns: 310px;
   column-gap: 12px;
 }
+/* 갈래가 둘 이하(지문 풀이)면 두 칸으로 넓혀 옆자리를 비우지 않는다 */
+@media (min-width: 721px) {
+  .axes:not(:has(> :nth-child(3))) {
+    columns: 2;
+  }
+}
 .axis {
   display: grid;
   gap: 8px;
@@ -275,8 +346,21 @@
   font-size: 30px;
   font-variant-numeric: tabular-nums;
 }
-.monthBig span {
+.monthBig span,
+.wrongBig span {
   color: var(--learn-muted);
+}
+.wrong {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.wrong > :last-child {
+  grid-column: 1 / -1;
+}
+.wrongBig strong {
+  color: var(--me-work);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
 }
 .rounds {
   display: grid;
@@ -308,6 +392,23 @@
   font-size: 13px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+.roundFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rowLink {
+  flex: none;
+  padding: 6px 0 6px 10px;
+  color: var(--learn-accent-hover);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rowLink:hover {
+  text-decoration: underline;
 }
 .progress {
   display: block;
@@ -342,6 +443,23 @@
 @media (max-width: 720px) {
   .page {
     padding: 16px 12px 105px;
+  }
+  .tabs {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  .tabName {
+    font-size: 16px;
+  }
+  .tabRate,
+  .tabCount {
+    font-size: 13px;
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

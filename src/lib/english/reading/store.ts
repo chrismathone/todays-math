@@ -18,6 +18,8 @@ import {
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 
+import type { ReadingAnalysisTask } from "./studentAnalysis";
+
 export interface ReadingSql {
   query<T extends object>(
     sql: string,
@@ -444,6 +446,42 @@ export function studentTaskSummaries(
      ORDER BY t.end_date NULLS LAST, t.created_at DESC`,
     [studentId, today],
   );
+}
+
+/**
+ * 한 학생이 제출한 과제 전부 — «내 학습»의 셈(`studentAnalysis.ts`)이 쓰는 칸만. 지문 · 발문은 읽지 않는다(기록이 쌓일수록 무겁다).
+ * 취소한 과제 · 대상에서 뺀 과제는 없다 — 과제 목록과 같다.
+ */
+export async function studentAnalysisTasks(
+  tx: ReadingSql,
+  studentId: string,
+): Promise<ReadingAnalysisTask[]> {
+  const rows = await tx.query<
+    Omit<ReadingAnalysisTask, "attempts"> & {
+      attempts: { questionIds: string[]; grade: unknown }[];
+    }
+  >(
+    `SELECT t.rules->>'release' AS release, ${DAY("t.end_date")} AS end_date, ${TS("t.released_at")} AS released_at,
+       (SELECT jsonb_agg(jsonb_build_object('id', q.v->>'id', 'type', q.v->>'type', 'kind', q.v->'key'->>'kind') ORDER BY s.n, q.n)
+          FROM jsonb_array_elements(t.snapshot->'sets') WITH ORDINALITY AS s(v, n),
+               jsonb_array_elements(s.v->'questions') WITH ORDINALITY AS q(v, n)) AS questions,
+       (SELECT jsonb_agg(jsonb_build_object('questionIds', a.state->'questionIds', 'grade', a.grade) ORDER BY a.ordinal)
+          FROM english_reading_attempt a
+          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL) AS attempts
+     FROM english_reading_target g JOIN english_reading_task t ON t.id = g.task_id
+     WHERE g.student_id = $1::uuid AND g.revoked_at IS NULL AND t.cancelled_at IS NULL
+       AND EXISTS (SELECT 1 FROM english_reading_attempt a
+         WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL)
+     ORDER BY t.id`,
+    [studentId],
+  );
+  return rows.map((row) => ({
+    ...row,
+    attempts: row.attempts.map(({ questionIds, grade }) => ({
+      questionIds,
+      grade: englishReadingGradeSchema.parse(grade),
+    })),
+  }));
 }
 
 // ── 차수 ────────────────────────────────────────────────────────────────

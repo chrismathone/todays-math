@@ -83,6 +83,11 @@ export const READING_STUDENT_ROUTES = [
   },
   { method: "POST", path: "tasks/{id}/submit", why: "제출 · 채점" },
   { method: "POST", path: "tasks/{id}/review", why: "해설 확인" },
+  {
+    method: "GET",
+    path: "analysis",
+    why: "내 학습 — 유형마다 센 수(문항별 정오 없음)",
+  },
   { method: "GET", path: "weekly", why: "본인의 주간 오답(정답 없음)" },
   {
     method: "POST",

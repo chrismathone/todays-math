@@ -1,6 +1,7 @@
 /** 지문 과제 — 학생 API 에 붙은 원천. 주소는 경로 표(`readingTaskRoutes.ts`)의 학생 뿌리 하나다. */
 import { z } from "zod";
 
+import { englishReadingAnalysisSchema } from "@/contracts/englishReadingAnalysis.contract";
 import {
   englishReadingStudentTaskSchema,
   englishReadingStudentViewSchema,
@@ -13,6 +14,7 @@ import { READING_STUDENT_BASE } from "@/lib/readingTaskRoutes";
 
 import {
   ReadingSourceError,
+  type ReadingAnalysisSource,
   type ReadingSource,
   type ReadingWeeklySource,
 } from "./source";
@@ -75,7 +77,9 @@ async function request<T>(
   return parsed.data.data;
 }
 
-export function createHttpReadingSource(): ReadingSource & ReadingWeeklySource {
+export function createHttpReadingSource(): ReadingSource &
+  ReadingWeeklySource &
+  ReadingAnalysisSource {
   const task = (id: string, tail = "") =>
     `tasks/${encodeURIComponent(id)}${tail}`;
   const view = englishReadingStudentViewSchema;
@@ -88,6 +92,7 @@ export function createHttpReadingSource(): ReadingSource & ReadingWeeklySource {
     presence: (id, input) =>
       request(task(id, "/presence"), z.unknown(), input).then(() => {}),
     review: (id, input) => request(task(id, "/review"), view, input),
+    analysis: () => request("analysis", englishReadingAnalysisSchema),
     weekly: () => request("weekly", englishReadingWeeklyViewSchema),
     answerWeekly: (input) =>
       request("weekly/answers", englishReadingWeeklyResultSchema, input),

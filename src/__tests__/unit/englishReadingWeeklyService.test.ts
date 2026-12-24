@@ -19,6 +19,7 @@ import {
   englishReadingWeeklyViewSchema,
   type EnglishReadingWeeklyView,
 } from "@/contracts/englishReadingWeekly.contract";
+import { englishReadingAnalysisSchema } from "@/contracts/englishReadingAnalysis.contract";
 import { englishRouteAllowed } from "@/lib/accountRouteAccess";
 import type { ReadingSourceSet } from "@/lib/english/reading/freeze";
 import { handleReadingHttp } from "@/lib/english/reading/http";
@@ -847,5 +848,42 @@ describe("주간 오답 — 주소와 관문", () => {
     });
     // 상한(413)이 아니라 «지금 묶음에 없는 문항»(409)으로 떨어져야 한다
     expect(response.status).toBe(409);
+  });
+});
+
+// 학생 «내 학습»의 지문 풀이 쪽(원장님 2026-12-24) — 세는 규칙은 `englishReadingAnalysis.test.ts`, 여기는 읽는 범위와 누출이다
+describe("내 학습 — 지문 풀이", () => {
+  it("제출한 과제를 유형마다 센다 — 다시 푼 차수는 점수에만 들고, 정답 · 해설은 없다", async () => {
+    const task = await w.wrong();
+    await w.service.review(kim, task, { attempt: 1 });
+    await w.solve(task, { s1q2: "2", s1q3: "discover" });
+    const view = await w.service.studentAnalysis(kim);
+    expect(englishReadingAnalysisSchema.parse(view)).toEqual(view);
+    expect(view).toMatchObject({ tasks: 1, done: 3, firstTry: 1, pending: 1 });
+    expect(view.best).toBeGreaterThan(25);
+    expect(view.groups[0]!.rows.map((row) => [row.label, row.rate])).toEqual([
+      ["어법", 100],
+      ["영영풀이", 0],
+      ["주제", 0],
+    ]);
+    const text = JSON.stringify(view);
+    for (const secret of [...READING_SECRETS, "s1q"])
+      expect(text).not.toContain(secret);
+  });
+
+  it("푸는 중인 과제 · 취소한 과제 · 대상에서 뺀 과제 · 남의 과제는 세지 않는다", async () => {
+    const none = { tasks: 0, best: null, done: 0, groups: [] };
+    const task = await w.give({ students: [KIM, LEE] });
+    await w.service.start(kim, task, { attempt: 1 });
+    await w.solve(task, TWO_WRONG, lee);
+    expect(await w.service.studentAnalysis(kim)).toMatchObject(none);
+    expect(await w.service.studentAnalysis(lee)).toMatchObject({ tasks: 1 });
+
+    const cancelled = await w.wrong(TODAY_AT, { set: 2 });
+    const revoked = await w.wrong(TODAY_AT, { set: 3 });
+    expect(await w.service.studentAnalysis(kim)).toMatchObject({ tasks: 2 });
+    await cancel(cancelled);
+    await revoke(revoked);
+    expect(await w.service.studentAnalysis(kim)).toMatchObject(none);
   });
 });
