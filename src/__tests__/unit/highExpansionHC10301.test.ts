@@ -11,6 +11,7 @@ import {
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
 import { xk01Extra } from "@/lib/examStudy/families/high/common1/counting/xk01extra";
+import { xk01More } from "@/lib/examStudy/families/high/common1/counting/xk01more";
 import {
   FINALS,
   finalFault,
@@ -42,16 +43,16 @@ const HC10301_CELLS = {
   "기본 서술형": 25,
   "응용 객관식": 25,
   "응용 단답형": 21,
-  "응용 서술형": 16,
+  "응용 서술형": 26,
   "심화하 객관식": 24,
-  "심화하 단답형": 20,
+  "심화하 단답형": 30,
   "심화하 서술형": 20,
-  "심화중 객관식": 16,
-  "심화중 단답형": 16,
+  "심화중 객관식": 26,
+  "심화중 단답형": 26,
   "심화중 서술형": 18,
   "심화상 객관식": 25,
-  "심화상 단답형": 19,
-  "심화상 서술형": 15,
+  "심화상 단답형": 27,
+  "심화상 서술형": 25,
 };
 
 /** 글에 쓰면 안 되는 낱말(확률과 통계의 내용 포함)과 이 차시보다 뒤에 배우는 기호 */
@@ -235,10 +236,28 @@ describe("HC10301 확장 판 x1", () => {
       if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
   });
+  it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      if (!xk01More.some((s) => s.key === f.high.spec.key)) continue;
+      seen++;
+      expect(items.length, f.id).toBeLessThanOrEqual(10);
+      expect(items.length, f.id).toBeGreaterThanOrEqual(6);
+      if (f.formats[0] === "객관식") {
+        const marks = new Map<string, number>();
+        for (const d of items) marks.set(d.answer.trim(), (marks.get(d.answer.trim()) ?? 0) + 1);
+        for (const [mark, n] of marks) expect(n, `${f.id} ${mark}`).toBeLessThanOrEqual(Math.floor(items.length / 3));
+      } else {
+        const answers = items.map((d) => d.answer.trim());
+        expect(new Set(answers).size, f.id).toBe(items.length);
+      }
+    }
+    expect(seen).toBe(xk01More.length);
+  });
   it("새 구조마다 갈래가 셋 이상이다", () => {
     for (const { f } of xDrafts) {
       const s = f.high.spec;
-      if (!xk01Extra.some((x) => x.key === s.key)) continue;
+      if (!xk01Extra.some((x) => x.key === s.key) && !xk01More.some((x) => x.key === s.key)) continue;
       const branches = new Set(s.args.map((a) => s.make(...(a as unknown[])).branch));
       expect(branches.size, s.key).toBeGreaterThanOrEqual(3);
     }

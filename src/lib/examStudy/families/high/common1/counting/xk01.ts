@@ -21,6 +21,7 @@ import { k01b } from "./k01b";
 import { k01c } from "./k01c";
 import { sumT, type At } from "./kit";
 import { xk01Extra } from "./xk01extra";
+import { xk01More } from "./xk01more";
 import { AT, answerTwin, carry, finals, mend, rowFault, specOf } from "./xkit";
 import { reline, retext, rewrong } from "../../more";
 import { grid, span } from "../grid";
@@ -696,5 +697,5 @@ export const xk01: HighExpansion = {
       count: 0,
     }),
   },
-  extra: xk01Extra,
+  extra: [...xk01Extra, ...xk01More],
 };

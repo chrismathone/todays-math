@@ -15,6 +15,7 @@ import { k02b } from "./k02b";
 import { k02c } from "./k02c";
 import type { At } from "./kit";
 import { xk02Extra } from "./xk02extra";
+import { xk02More } from "./xk02more";
 import { AT, answerTwin, carry, finals, mend, rowFault, specOf } from "./xkit";
 import { P, fact } from "./kit";
 import { retext, rewrong } from "../../more";
@@ -554,5 +555,5 @@ export const xk02: HighExpansion = {
       count: 5,
     }),
   }),
-  extra: xk02Extra,
+  extra: [...xk02Extra, ...xk02More],
 };

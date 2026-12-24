@@ -12,6 +12,7 @@ import {
 } from "@/lib/examStudy/families/high";
 import { machine as moreMachine } from "@/lib/examStudy/families/high/more";
 import { xk02Extra } from "@/lib/examStudy/families/high/common1/counting/xk02extra";
+import { xk02More } from "@/lib/examStudy/families/high/common1/counting/xk02more";
 import {
   FINALS,
   finalFault,
@@ -35,25 +36,28 @@ const textOf = (f: (typeof v1)[number], item: ReturnType<(typeof v1)[number]["ge
     JSON.stringify(item.rubric ?? "").replaceAll("\\\\", "\\"),
   ].join("\n");
 };
-const isFresh = (key: string) => xk02Extra.some((s) => s.key === key);
+/** 첫 묶음(열다섯 · 저마다 다섯 문항) */
+const isExtra = (key: string) => xk02Extra.some((s) => s.key === key);
+/** 새 구조 전부(첫 묶음과 750 안팎으로 늘리며 더한 둘째 묶음) */
+const isFresh = (key: string) => isExtra(key) || xk02More.some((s) => s.key === key);
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서(high-common1-expand-k-20261224.md)의 표도 고친다. */
 const HC10302_CELLS = {
   "기본 객관식": 25,
   "기본 단답형": 23,
   "기본 서술형": 20,
-  "응용 객관식": 18,
+  "응용 객관식": 28,
   "응용 단답형": 25,
   "응용 서술형": 20,
   "심화하 객관식": 21,
   "심화하 단답형": 23,
   "심화하 서술형": 24,
   "심화중 객관식": 23,
-  "심화중 단답형": 19,
-  "심화중 서술형": 23,
+  "심화중 단답형": 26,
+  "심화중 서술형": 33,
   "심화상 객관식": 18,
   "심화상 단답형": 25,
-  "심화상 서술형": 18,
+  "심화상 서술형": 37,
 };
 
 /** 글에 쓰면 안 되는 낱말(확률과 통계의 내용 포함) */
@@ -159,7 +163,7 @@ describe("HC10302 확장 판 x1", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10302_CELLS);
   });
   it("새 구조는 열다섯이고 저마다 다섯 문항이다(심화중 · 심화상 칸이 비지 않는다)", () => {
-    const fresh = xDrafts.filter(({ f }) => isFresh(f.high.spec.key));
+    const fresh = xDrafts.filter(({ f }) => isExtra(f.high.spec.key));
     expect(fresh).toHaveLength(15);
     for (const { f, items } of fresh) expect(items, f.id).toHaveLength(5);
     // 검토(HC10302 170 ~ 174)로 임원 유형을 심화상에서 심화하로 옮겨 심화하 서술형에 새 구조가 둘이다.
@@ -256,11 +260,29 @@ describe("HC10302 확장 판 x1", () => {
   });
   it("새 구조의 객관식은 다섯 문항의 정답 번호가 모두 다르고, 모든 새 구조의 다섯 정답이 서로 다르다", () => {
     for (const { f, items } of xDrafts) {
-      if (!isFresh(f.high.spec.key)) continue;
+      if (!isExtra(f.high.spec.key)) continue;
       const answers = items.map((d) => d.answer.trim());
       expect(new Set(answers).size, f.id).toBe(items.length);
       if (f.formats[0] === "객관식") expect([...answers].sort(), f.id).toEqual(["①", "②", "③", "④", "⑤"]);
     }
+  });
+  it("둘째 묶음은 유형마다 열 문항 이하이고 정답이 서로 다르며, 객관식 정답 번호 하나는 그 유형의 1/3 이하이다", () => {
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      if (!isFresh(f.high.spec.key) || isExtra(f.high.spec.key)) continue;
+      seen++;
+      expect(items.length, f.id).toBeLessThanOrEqual(10);
+      expect(items.length, f.id).toBeGreaterThanOrEqual(6);
+      if (f.formats[0] === "객관식") {
+        const marks = new Map<string, number>();
+        for (const d of items) marks.set(d.answer.trim(), (marks.get(d.answer.trim()) ?? 0) + 1);
+        for (const [mark, n] of marks) expect(n, `${f.id} ${mark}`).toBeLessThanOrEqual(Math.floor(items.length / 3));
+      } else {
+        const answers = items.map((d) => d.answer.trim());
+        expect(new Set(answers).size, f.id).toBe(items.length);
+      }
+    }
+    expect(seen).toBe(xk02More.length);
   });
   it("새 구조마다 갈래가 셋 이상이다", () => {
     for (const { f } of xDrafts) {
