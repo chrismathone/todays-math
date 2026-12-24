@@ -147,11 +147,11 @@ export const bent = (a: Pt, b: Pt, c: Pt) =>
 const OFFSETS: readonly Pt[] = [
   [-3, -2],
   [2, -3],
-  [-2, 1],
-  [1, 2],
-  [-4, -1],
-  [3, 1],
-  [-1, -4],
+  [-2, 2],
+  [2, 2],
+  [-4, -2],
+  [3, 2],
+  [-2, -4],
   [2, 3],
 ];
 const VECS: readonly Pt[] = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].flatMap(
@@ -161,11 +161,11 @@ const VECS: readonly Pt[] = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].flatMap(
       .map((y): Pt => [x, y]),
 );
 /**
- * 세 점 A, B = A + u, C = B + v 의 후보(A 는 자리 여덟 가운데). 세 점이 한 직선 위에 있지 않고, 모든 좌표가 0 이 아닌
- * -6 ~ 6 의 정수인 것만. 좌표평면의 세 점을 다 내면 백만을 넘어 자리를 여덟으로 묶었다(평행이동은 «같은 수»가 지운다).
+ * 세 점 A, B = A + u, C = B + v 의 후보(A 는 자리 여덟 가운데). 세 점이 한 직선 위에 있지 않고, 모든 좌표가 절댓값
+ * 2 이상 6 이하의 정수인 것만(`roomy` — 그림의 이름표). 좌표평면의 세 점을 다 내면 백만을 넘어 자리를 여덟으로 묶었다(평행이동은 «같은 수»가 지운다).
  */
 export function triangles(): [Pt, Pt, Pt][] {
-  const ok = (p: Pt) => p.every((v) => v !== 0 && Math.abs(v) <= 6);
+  const ok = (p: Pt) => roomy(p) && p.every((v) => Math.abs(v) <= 6);
   const out: [Pt, Pt, Pt][] = [];
   for (const a of OFFSETS)
     for (const u of VECS)
