@@ -32,13 +32,15 @@ const wide = draftsOf(highExpansionFamilies());
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const CELLS = {
+  // 2026-12-24 검토(msg_ff43f6a7dc91) 뒤: 기본 서술형 · 응용 서술형에서 한 유형씩 뺐고(5씩), 서로 다른 실근의 개수(3)를
+  // 응용 단답형에서 기본 단답형으로, 복이차방정식의 두 계수의 합(5)을 심화하 객관식에서 응용 객관식으로 옮겼다.
   "기본 객관식": 15,
-  "기본 단답형": 20,
-  "기본 서술형": 25,
-  "응용 객관식": 21,
-  "응용 단답형": 18,
-  "응용 서술형": 25,
-  "심화하 객관식": 16,
+  "기본 단답형": 23,
+  "기본 서술형": 20,
+  "응용 객관식": 26,
+  "응용 단답형": 15,
+  "응용 서술형": 20,
+  "심화하 객관식": 11,
   "심화하 단답형": 25,
   "심화하 서술형": 25,
   "심화중 객관식": 20,
@@ -218,6 +220,57 @@ describe(`${LESSON} 확장 판`, () => {
       for (const d of items) at.set(d.answer, (at.get(d.answer) ?? 0) + 1);
       for (const [mark, c] of at) expect(c, `${f.id} ${mark}`).toBeLessThanOrEqual(2);
     }
+  });
+
+  /* ── 2026-12-24 검토(msg_ff43f6a7dc91)의 고침 ── */
+  const itemsOf = (key: string) => wide.find(({ f }) => f.high.spec.key === key)!;
+  const textOf = (f: (typeof wide)[number]["f"], v: number, d: { content: string }) =>
+    JSON.stringify([d, noteOf(f, v)]);
+
+  it("뺀 두 유형은 늘린 판에 없다", () => {
+    for (const key of ["all-roots-of-biquadratic", "distinct-real-sum-of-common-part-equation~2"])
+      expect(wide.some(({ f }) => f.high.spec.key === key), key).toBe(false);
+  });
+
+  it("한 근이 주어진 네 일차식의 곱에서 그 근은 어느 일차식의 근도 아니다(k가 0이 아니다)", () => {
+    const { items } = itemsOf("remaining-real-roots-of-four-factor-product-with-given-root");
+    expect(items.length).toBe(5);
+    for (const d of items) {
+      const [, lhs, r] = /방정식 \$(.+)=k\$의 한 근이 \$(-?\d+)\$/.exec(d.content)!;
+      const roots = [...lhs.matchAll(/\(x([+-]\d+)\)/g)].map((m) => -Number(m[1]));
+      expect(roots.length, lhs).toBe(4);
+      expect(roots.includes(Number(r)), `${lhs} ${r}`).toBe(false);
+    }
+  });
+
+  it("허근이 주어진 삼차방정식의 나머지 실근은 공개한 문항 · 늘린 문항끼리 절댓값이 겹치지 않는다", () => {
+    const abs = (list: readonly { answer: string }[]) => list.map((d) => Math.abs(Number(d.answer.replace(/\$/g, ""))));
+    const key = "remaining-real-root-from-imaginary-root";
+    const mine = abs(itemsOf(`${key}~2`).items);
+    const old = abs(v1.find(({ f }) => f.high.spec.key === key)!.items);
+    expect(mine.length).toBe(5);
+    // 공개한 다섯은 3과 -3이 함께 있어 그대로 둔다. 늘린 다섯끼리 · 공개한 값과 겹치지 않는다.
+    expect(new Set(mine).size).toBe(mine.length);
+    for (const v of mine) expect(old.includes(v), `${v}`).toBe(false);
+  });
+
+  it("중근을 두 번 적은 것은 잘못으로 적지 않고, 중근이 있으면 발문이 «중근까지 밝혀»이다", () => {
+    for (const key of ["all-roots-by-common-part-product~2", "all-roots-of-symmetric-quartic~2"]) {
+      const { f, items } = itemsOf(key);
+      items.forEach((d, v) => {
+        expect(textOf(f, v, d).includes("같은 근을 두 번 적었다"), `${f.id} ${d.content}`).toBe(false);
+        if (key.startsWith("all-roots-of-symmetric") && d.answer.includes("(중근)"))
+          expect(d.content, f.id).toContain("중근까지 밝혀");
+      });
+    }
+  });
+
+  it("실근을 갖지 않는 최솟값의 보기에는 축의 위치를 따지지 않은 값이 늘 있다", () => {
+    const { f, items } = itemsOf("smallest-integer-for-no-real-root-of-common-part-quartic");
+    items.forEach((d, v) => {
+      const why = noteOf(f, v).distractors.join(" ");
+      expect(/축의 위치를 따지지 않고|판별식을 따지지 않고/.test(why), `${f.id} ${d.content}`).toBe(true);
+    });
   });
 
   it("답이 «서로 다른 실근의 개수»인 유형은 셋까지다(같은 답이 삼분의 일을 넘지 않는 상한)", () => {

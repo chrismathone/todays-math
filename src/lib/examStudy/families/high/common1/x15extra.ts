@@ -237,69 +237,8 @@ const imaginaryProductOfProduct = spec({
   },
 });
 
-const allRootsOfBiquadratic = spec({
-  key: "all-roots-of-biquadratic",
-  format: "서술형",
-  difficulty: "기본",
-  title: "복이차방정식의 실근과 허근",
-  ability: "calculation",
-  plan: "$x^2=t$로 놓아 $t$에 대한 이차방정식을 풀고, $t$의 값마다 $x^2=t$를 풀어 실근과 허근을 구한다.",
-  why: "치환한 값의 부호에 따라 실근과 허근이 갈리므로 두 경우를 각각 풀어야 한다.",
-  concepts: [1],
-  pre: [PRE.evenQuartic, PRE.factor, PRE.iPower],
-  prompt: `사차방정식 $@=0$의 근을 모두 구하고, 그 과정을 서술하시오.`,
-  args: [],
-  more: {
-    domain: "x²의 두 값 t1은 2~15, t2는 -12~-1",
-    when: "t1이 1이면 «x=±t1» 오류가 정답과 같아져 2 이상이다.",
-    branch: "실근이 정수 / 무리수(같은 판단 — 다섯까지)",
-    load: "계수의 절댓값 60 이하",
-    each: () => spread(grid(span(2, 15), span(-12, -1)), "x15-all-roots-biquadratic"),
-    test: (t1: number, t2: number) => Math.abs(t1 * t2) > 60 && "계수가 큼",
-    twin: (t1: number, t2: number) => ratioKey(t1, t2),
-    same: (t1: number, t2: number) => [eqKey([1, 0, -(t1 + t2), 0, t1 * t2])],
-    count: 5,
-  },
-  make(t1: number, t2: number) {
-    const [b1, b2] = [t1, t2].map((t) => branch(0, t));
-    const answer = orList([...b1.z.list, ...b2.z.list]);
-    return {
-      branch: `${b1.z.rational ? "실근이 정수" : "실근이 무리수"} · ${imT(-t2).includes("sqrt") ? "허근의 허수부분이 무리수" : "허근의 허수부분이 정수"}`,
-      slots: [poly([1, 0, -(t1 + t2), 0, t1 * t2])],
-      answer,
-      steps: [
-        `$x^2=t$로 놓는다.`,
-        [
-          `$t^2${tm(-(t1 + t2), "t")}${sgn(t1 * t2)}=0$에서 $${linear([t1, t2], "t")}=0$이므로 $t=${t1}$ 또는 $t=${t2}$이다.`,
-          `$t$에 대한 이차방정식을 세웠으나 $t$의 값을 바르게 구하지 못했다.`,
-          `좌변을 $(x^2${sgn(-t1)})(x^2${sgn(-t2)})$로 바로 인수분해해도 된다.`,
-          `$t$에 대한 이차방정식의 두 근의 부호를 바꾸어 $t=${-t1}$ 또는 $t=${-t2}$로 읽었다.`,
-        ],
-        [
-          `$t=${t1}$일 때 ${b1.text}`,
-          `$x^2=${t1}$을 세웠으나 그 근을 바르게 구하지 못했다.`,
-          `제곱하여 $${t1}$이 되는 수를 생각하여 $x=\\pm ${sqrtT(t1)}$로 구해도 된다.`,
-          `$x^2=${t1}$에서 제곱근을 취하지 않고 $x=\\pm ${t1}$로 썼다.`,
-        ],
-        [
-          `$t=${t2}$일 때 ${b2.text}`,
-          `$x^2=${t2}$을 세웠으나 그 근을 바르게 구하지 못했다.`,
-          `음수의 제곱근의 뜻에서 $x=\\pm\\sqrt{${t2}}=\\pm ${imT(-t2)}$로 구해도 된다.`,
-          `$x^2=${t2}$은 우변이 음수라서 근이 없다고 했다.`,
-        ],
-        `따라서 구하는 근은 ${answer}이다.`,
-      ],
-    };
-  },
-  check([s]) {
-    const roots = distinct(rootsOf(sideOf(`${s}=0`)));
-    const num = (z: Sum) => Number(val(z).n) / Number(val(z).d);
-    const ts = distinct(roots.map((z) => mul(z, z))).sort((a, b) => num(b) - num(a));
-    need(ts.length === 2, "치환한 값이 둘이 아닙니다.");
-    const rows = ts.map((t) => roots.filter((z) => same(mul(z, z), t)));
-    return res(rootsText(roots), ts, rows[0], rows[1]);
-  },
-});
+// «복이차방정식의 실근과 허근»(all-roots-of-biquadratic)은 HC10215 검토(msg_ff43f6a7dc91) 1에서 뺐다 — 기본 단답형
+// imaginary-product-of-biquadratic의 풀이(x²=t, 양수 하나 · 음수 하나)를 그대로 되풀이한다. 빈자리는 채우지 않는다.
 
 /* ── 응용 ─────────────────────────────────────────────────────────────── */
 
@@ -382,7 +321,8 @@ const imaginarySquareSum = spec({
 const realRootCount = spec({
   key: "distinct-real-root-count-of-common-part-quartic",
   format: "단답형",
-  difficulty: "응용",
+  // 이미 공통부분으로 묶인 식이라 전개까지 해야 하는 기본 단답형보다 단계가 적다(검토 3 — 응용에서 옮김).
+  difficulty: "기본",
   title: "공통부분이 있는 사차방정식의 서로 다른 실근의 개수",
   ability: "understanding",
   plan: "공통부분을 한 문자로 놓아 그 값을 구하고, 값마다 되돌린 이차방정식의 판별식으로 실근의 개수를 세어 더한다.",
@@ -476,6 +416,9 @@ const realRootsOfFour = spec({
     const inner = `x^2${tm(s, "x")}`;
     const br = branch(s, tr);
     const answer = orList(br.z.list);
+    // 치환하지 않고 바로 인수분해하는 길(검토 5)이 뒤 기준마다 이어지게 둔다.
+    const [gr, gi] = [poly([1, s, -tr]), poly([1, s, -ti])];
+    const direct = `바로 인수분해했으면`;
     return {
       branch: `${br.z.rational ? "실근이 유리수" : "실근이 무리수"} · 일차항 ${s > 0 ? "양수" : "음수"}`,
       slots: [fourText(u), k],
@@ -484,26 +427,26 @@ const realRootsOfFour = spec({
         [
           `상수항의 합이 같도록 $${lin(-u[0])}${lin(-u[3])}=${inner}${sgn(P)}$, $${lin(-u[1])}${lin(-u[2])}=${inner}${sgn(Q)}$로 짝지어 곱하고 $${inner}=t$로 놓으면 $(t${sgn(P)})(t${sgn(Q)})=${k}$이다.`,
           `일차식을 둘씩 짝지어 곱했으나 공통부분이 생기도록 짝짓지 못했다.`,
-          `좌변을 모두 전개한 뒤 $${inner}$에 대한 식으로 묶어 나타내도 된다.`,
+          `좌변을 모두 전개한 뒤 $${inner}$에 대한 식으로 묶어 나타내도 된다. 치환하지 않고 좌변을 전개해 $${poly(fourEq(u, k))}=0$으로 정리한 뒤 $(${gr})(${gi})=0$으로 바로 인수분해해도 된다.`,
           `$${lin(-u[0])}${lin(-u[1])}$, $${lin(-u[2])}${lin(-u[3])}$끼리 짝지어 공통부분이 생기지 않았는데 같은 문자로 놓았다.`,
           [],
         ],
         [
           `전개하여 정리하면 $t^2${tm(P + Q, "t")}${sgn(P * Q - k)}=0$, 곧 $${linear([tr, ti], "t")}=0$이므로 $t=${tr}$ 또는 $t=${ti}$이다.`,
           `$t$에 대한 방정식을 세웠으나 우변을 옮겨 정리한 이차방정식의 근을 바르게 구하지 못했다.`,
-          `근의 공식으로 $t$의 값을 구해도 된다.`,
+          `근의 공식으로 $t$의 값을 구해도 된다. ${direct} 두 이차식 $${gr}$, $${gi}$를 바르게 얻은 것으로 본다.`,
           `우변의 $${k}$를 옮기지 않고 $t${sgn(P)}=${k}$ 또는 $t${sgn(Q)}=${k}$로 풀었다.`,
         ],
         [
           `$t=${tr}$일 때 ${br.text}`,
           `$t=${tr}$을 되돌려 이차방정식을 세웠으나 그 근을 바르게 구하지 못했다.`,
-          br.z.rational ? `인수분해 대신 근의 공식을 써도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`,
+          `${br.z.rational ? `인수분해 대신 근의 공식을 써도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`} ${direct} 인수 $${gr}$에서 같은 이차방정식을 푼다.`,
           `$${inner}=${tr}$에서 이항하지 않고 $${inner}=0$을 풀었다.`,
         ],
         [
           `$t=${ti}$일 때 $x^2${tm(s, "x")}${sgn(-ti)}=0$의 판별식은 $${discT(1, s, -ti)}$로 음수이므로 실근이 없다.`,
           `$t=${ti}$을 되돌려 이차방정식을 세웠으나 실근이 있는지 판별식으로 따지지 않았다.`,
-          `$x^2${tm(s, "x")}${sgn(-ti)}$를 완전제곱식으로 고쳐 그 값이 언제나 양수임을 보여도 된다.`,
+          `$x^2${tm(s, "x")}${sgn(-ti)}$를 완전제곱식으로 고쳐 그 값이 언제나 양수임을 보여도 된다. ${direct} 인수 $${gi}$에 대해 같은 판단을 한다.`,
           `판별식이 음수인 이 이차방정식의 허근까지 실근으로 적었다.`,
           [1],
         ],
@@ -529,7 +472,8 @@ const realRootsOfFour = spec({
 const biquadraticFromRoot = spec({
   key: "coefficient-sum-of-biquadratic-from-imaginary-root",
   format: "객관식",
-  difficulty: "심화하",
+  // 근을 넣어 실수부분과 허수부분을 견주면 a, b가 바로 나와 조건 해석 · 경우 나누기가 없다(검토 3 — 심화하에서 옮김).
+  difficulty: "응용",
   title: "한 허근이 주어진 복이차방정식의 두 계수의 합",
   ability: "problem_solving",
   plan: "주어진 허근의 켤레와, $x$를 $-x$로 바꾸어도 근이 되는 두 수까지 네 근을 모두 찾아 두 이차식의 곱으로 식을 세운다.",
@@ -667,6 +611,25 @@ const productFromGivenRoot = spec({
   },
 });
 
+/**
+ * 다른 한 값을 구할 때의 흔한 잘못과 그 값. 그대로 해도 나머지 실근이 정답과 같으면 그 잘못은 쓰지 않는다(검토 4 —
+ * «두 근의 합의 부호»로 얻은 값이 주어진 근 쪽의 값과 같으면 실근이 더 나오지 않아 정답이 된다). 둘 다 정답이 되면 null.
+ */
+function slipOf(u: readonly number[], r: number): [number, string] | null {
+  const { P, Q, s } = pairs(u);
+  const t0 = r * r + s * r;
+  const tp = -(P + Q) - t0;
+  const ok = (w: number) => w !== t0 && w !== tp && !(discOf(s, w) < 0 && discOf(s, tp) < 0);
+  const a = P + Q - t0;
+  if (ok(a)) return [a, `두 근의 합을 $${P + Q}$로 보아 다른 한 값을 $t=${a}$로 구했다.`];
+  const b = -(P + Q) + t0;
+  if (ok(b)) return [b, `두 근의 합에서 $${t0}$을 빼지 않고 더하여 다른 한 값을 $t=${-(P + Q)}${sgn(t0)}=${b}$로 구했다.`];
+  return null;
+}
+/** 내림차순 계수 cs를 x-r로 나눈 몫(조립제법) */
+const divideBy = (cs: readonly number[], r: number) =>
+  cs.slice(0, -1).reduce<number[]>((q, c) => [...q, c + (q.length ? r * q[q.length - 1] : 0)], []);
+
 const restOfFour = spec({
   key: "remaining-real-roots-of-four-factor-product-with-given-root",
   format: "서술형",
@@ -689,10 +652,11 @@ const restOfFour = spec({
       const { P, Q, s } = pairs(u);
       const t0 = r * r + s * r;
       const tp = -(P + Q) - t0;
-      const slip = P + Q - t0;
       if (s === 0 || P + Q === 0 || P * Q === 0 || t0 === 0 || 2 * r === -s) return "0인 값";
+      // 주어진 근이 한 일차식의 근이면 k=0이라 나머지 근을 식에서 그대로 읽는다(검토 2).
+      if ((t0 + P) * (t0 + Q) === 0) return "주어진 근이 인수의 근";
       if (tp === t0 || discOf(s, tp) === 0) return "다른 값";
-      if (discOf(s, tp) < 0 && discOf(s, slip) < 0) return "오류가 정답";
+      if (slipOf(u, r) === null) return "오류가 정답";
       return Math.abs((t0 + P) * (t0 + Q)) > 300 && "k가 큼";
     },
     // 같은 방정식에서 주어진 근만 같은 쪽의 다른 근으로 바꾼 것(r → -s-r)은 같은 문항이다.
@@ -717,6 +681,12 @@ const restOfFour = spec({
     const real = discOf(s, tp) > 0;
     const bp = branch(s, tp);
     const answer = orList(real ? [o, ...bp.z.list] : [o]);
+    // 근을 넣어 k를 구하고 전개해 조립제법으로 묶는 길(검토 8)이 뒤 기준마다 이어지게 둔다.
+    const k = (t0 + P) * (t0 + Q);
+    const quartic = fourEq(u, k);
+    const cubic = divideBy(quartic, r);
+    const rest = poly([1, s, -tp]);
+    const slip = slipOf(u, r)!;
     return {
       branch: `${real ? "다른 값에서 실근이 나옴" : "다른 값에서 실근이 나오지 않음"} · 일차항 ${s > 0 ? "양수" : "음수"}`,
       slots: [fourText(u), r],
@@ -725,20 +695,20 @@ const restOfFour = spec({
         [
           `상수항의 합이 같도록 $${lin(-u[0])}${lin(-u[3])}=${inner}${sgn(P)}$, $${lin(-u[1])}${lin(-u[2])}=${inner}${sgn(Q)}$로 짝지어 곱하고 $${inner}=t$로 놓으면 $(t${sgn(P)})(t${sgn(Q)})=k$, 곧 $t^2${tm(P + Q, "t")}${sgn(P * Q)}-k=0$이다.`,
           `일차식을 둘씩 짝지어 곱했으나 공통부분이 생기도록 짝짓지 못했다.`,
-          `좌변을 모두 전개한 뒤 $${inner}$에 대한 식으로 묶어 나타내도 된다.`,
+          `좌변을 모두 전개한 뒤 $${inner}$에 대한 식으로 묶어 나타내도 된다. 치환하지 않고 $x=${r}$을 넣어 $k=${k}$를 구한 뒤 좌변을 전개하여 $${poly(quartic)}=0$으로 정리해도 된다.`,
           `$${lin(-u[0])}${lin(-u[1])}$, $${lin(-u[2])}${lin(-u[3])}$끼리 짝지어 공통부분이 생기지 않았는데 같은 문자로 놓았다.`,
           [],
         ],
         [
           `$x=${r}$이 근이므로 $t=${wrap(r)}^2${timesT(s, r)}=${t0}$은 이 이차방정식의 한 근이다. 이차방정식의 근과 계수의 관계에서 두 근의 합이 $${-(P + Q)}$이므로 다른 한 근은 $t=${-(P + Q)}${sgn(-t0)}=${tp}$이다.`,
           `주어진 근에서 $t$의 값 $${t0}$을 구했으나 다른 한 값을 구하지 못했다.`,
-          `$t=${t0}$을 넣어 $k=${(t0 + P) * (t0 + Q)}$를 구한 뒤 $t$에 대한 이차방정식을 풀어도 된다.`,
-          `두 근의 합을 $${P + Q}$로 보아 다른 한 값을 $t=${P + Q - t0}$로 구했다.`,
+          `$t=${t0}$을 넣어 $k=${k}$를 구한 뒤 $t$에 대한 이차방정식을 풀어도 된다. 전개했으면 조립제법으로 $x${sgn(-r)}$로 나누어 $(x${sgn(-r)})(${poly(cubic)})=0$을 얻는다.`,
+          slip[1],
         ],
         [
           `$t=${t0}$일 때 $x^2${tm(s, "x")}${sgn(-t0)}=0$에서 $${linear([r, o])}=0$이므로 $x=${r}$ 또는 $x=${o}$이고, 주어진 근 말고 $x=${o}$이 근이다.`,
           `$t=${t0}$을 되돌려 이차방정식을 세웠으나 주어진 근 말고 다른 한 근을 구하지 못했다.`,
-          `$x^2${tm(s, "x")}${sgn(-t0)}=0$의 두 근의 합이 $${-s}$이므로 다른 한 근을 $${-s}-${wrap(r)}=${o}$로 구해도 된다.`,
+          `$x^2${tm(s, "x")}${sgn(-t0)}=0$의 두 근의 합이 $${-s}$이므로 다른 한 근을 $${-s}-${wrap(r)}=${o}$로 구해도 된다. 전개했으면 $${poly(cubic)}$에 $x=${o}$을 넣으면 $0$이므로 조립제법으로 나누어 $(x${sgn(-o)})(${rest})$를 얻는다.`,
           `$${inner}=${t0}$에서 이항하지 않고 $${inner}=0$을 풀었다.`,
           [1],
         ],
@@ -746,14 +716,14 @@ const restOfFour = spec({
           ? [
               `$t=${tp}$일 때 ${bp.text}`,
               `$t=${tp}$을 되돌려 이차방정식을 세웠으나 그 근을 바르게 구하지 못했다.`,
-              bp.z.rational ? `인수분해 대신 근의 공식을 써도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`,
+              `${bp.z.rational ? `인수분해 대신 근의 공식을 써도 된다.` : `완전제곱식으로 고쳐 풀어도 된다.`} 전개했으면 나눈 몫 $${rest}=0$을 같은 방법으로 푼다.`,
               `$x^2${tm(s, "x")}${sgn(-tp)}=0$의 두 근의 부호를 바꾸어 읽었다.`,
               [1],
             ]
           : [
               `$t=${tp}$일 때 $x^2${tm(s, "x")}${sgn(-tp)}=0$의 판별식은 $${discT(1, s, -tp)}$로 음수이므로 실근이 없다.`,
               `$t=${tp}$을 되돌려 이차방정식을 세웠으나 실근이 있는지 판별식으로 따지지 않았다.`,
-              `$x^2${tm(s, "x")}${sgn(-tp)}$를 완전제곱식으로 고쳐 그 값이 언제나 양수임을 보여도 된다.`,
+              `$x^2${tm(s, "x")}${sgn(-tp)}$를 완전제곱식으로 고쳐 그 값이 언제나 양수임을 보여도 된다. 전개했으면 나눈 몫 $${rest}$에 대해 같은 판단을 한다.`,
               `판별식이 음수인 이 이차방정식의 허근까지 실근으로 적었다.`,
               [1],
             ],
@@ -853,6 +823,10 @@ const noRealCommonMin = spec({
       [minWith(A, -h), `$${inner}=${half}-${fx(-h)}$에서 $t$의 경곗값의 부호를 바꾸어 $${fx(-h)}$로 썼다.`],
     ];
     const gh = h * h + A * h;
+    // 축의 위치를 따지지 않은 값(이 유형의 핵심 잘못)은 늘 보기에 둔다(검토 11 — 빠지면 틀린 학생이 스스로 알아챈다).
+    // 그 값은 축이 왼쪽이면 정답보다 크고 오른쪽이면 작으므로, 놓을 수 없는 정답 자리의 후보는 버린다.
+    const choices = seat(v, clean(v, wrong), place);
+    if (!choices.some(([w]) => Number(w) === wrong[0][0])) throw Error("축의 위치를 따지지 않은 값이 보기에 없습니다.");
     return {
       branch: `${right ? "축이 경곗값의 오른쪽" : "축이 경곗값의 왼쪽"} · 일차항 ${p > 0 ? "양수" : "음수"}`,
       slots: [`(${inner})^2${tm(A, `(${inner})`)}`],
@@ -864,7 +838,7 @@ const noRealCommonMin = spec({
           : `$f(t)=t^2${tm(A, "t")}+k$라 하면 $y=f(t)$의 그래프의 축은 $t=${fx(axis)}$이고 $${fx(axis)}<${H}$이다. $${fH}>0$이면 실근이 있어도 두 근이 모두 $${H}$보다 작고, $${fH}\\leq 0$이면 $${H}$ 이상인 근이 있다. 따라서 $${fH}=${fx(gh)}+k>0$에서 $k>${fx(bH)}$이다.`,
         `따라서 정수 $k$의 최솟값은 $${v}$이다.`,
       ],
-      wrong: seat(v, clean(v, wrong), place),
+      wrong: choices,
     };
   },
   check([s]) {
@@ -949,7 +923,6 @@ const noRealSymmetricMin = spec({
 export const x15Extra: readonly HighSpec[] = [
   realSquareSum,
   imaginaryProductOfProduct,
-  allRootsOfBiquadratic,
   imaginarySquareSum,
   realRootCount,
   realRootsOfFour,

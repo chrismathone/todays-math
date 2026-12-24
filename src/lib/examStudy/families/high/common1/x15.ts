@@ -25,13 +25,16 @@
  *   열쇠로 나눠 쓴다. 남는 조건이 모두 «가운데 항이 양수»인데 공개한 문항이 이미 그 갈래로 절반이다.
  * - imaginary-product-by-pairing-four-factors: 같은 까닭(공개한 다섯 가운데 넷이 한 갈래 · 정답이 ③·④에만 놓인다).
  * - real-root-product-from-imaginary-root-product-of-four-factors: 정답이 ①·②에만 놓이고, 공개한 검산이 느리다.
+ * - distinct-real-sum-of-common-part-equation: 늘린 다섯이 기본 서술형 all-roots-by-common-part-product의 풀이를
+ *   그대로 되풀이하고 마지막에 더하기만 한다(HC10215 검토 msg_ff43f6a7dc91 1). 뺐고 빈자리는 채우지 않는다.
  * - integer-count-for-four-distinct-real-roots-of-four-factor-product,
  *   integer-count-for-exactly-two-distinct-real-roots-of-biquadratic: 공개한 검산이 k를 넓게 훑어 문항마다 수 초가
  *   들고(변조 시험은 그 열 배), 공용 시험의 시간 상한(20초)을 넘긴다. 공개한 검산은 고치지 않으므로 늘리지 않는다.
  */
-import { remark, signSafe, vague } from "../more";
+import { reline, remark, rewrong, signSafe, vague } from "../more";
 import { more, type HighCase, type HighExpansion } from "../spec";
 import { c15 } from "./cubics";
+import { poly, sgn, sqrtT, tm, wrap } from "./cubics/kit";
 import { grid, spread } from "./grid";
 import {
   conjCubic,
@@ -121,6 +124,34 @@ function seatSafe(item: HighCase, place: number): HighCase {
 }
 const sign = (v: number, plus: string, minus: string, zero = minus) => (v > 0 ? plus : v < 0 ? minus : zero);
 /**
+ * 채점 줄 `at`의 «다른 풀이»에 글을 덧붙인다. 앞 기준이 허용한 다른 풀이가 뒤 기준에서도 점수를 받게 한다(HC10215
+ * 검토 5 — 배점은 그대로 둔다).
+ */
+const alsoAlt = (item: HighCase, at: number, text: string): HighCase => {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  return remark(item, at, 2, `${line[2]} ${text}`);
+};
+/** 채점 줄 `at`의 한 칸(0 만점 · 1 부분 · 2 다른 풀이 · 3 오류) */
+const partOf = (item: HighCase, at: number, part: 0 | 1 | 2 | 3) => {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  return line[part];
+};
+/** 채점 줄이 아닌 줄 `at`의 글 */
+const lineOf = (item: HighCase, at: number) => {
+  const line = item.steps[at];
+  if (typeof line !== "string") throw Error(`${at}번 줄은 채점 줄입니다.`);
+  return line;
+};
+/** 글을 바꾼다. 바꿀 것이 없으면 던진다(만든 글이 바뀌어 손질이 헛도는 것을 막는다). */
+const swap = (text: string, from: RegExp, to: (...m: string[]) => string) => {
+  if (!from.test(text)) throw Error(`바꿀 글이 없습니다: ${from}`);
+  return text.replace(from, (...m: string[]) => to(...m));
+};
+/** 중근 x0을 (x-x0)²=0에서 부호를 바꾸어 읽은 잘못(중근을 두 번 적은 것은 잘못이 아니다 — 검토 5) */
+const doubleSlip = (x0: number) => `$(x${sgn(-x0)})^2=0$에서 $x=${-x0}$로 부호를 바꾸어 읽었다.`;
+/**
  * 상수항의 합이 같은 두 짝으로 지을 수 있는 네 수(작은 것부터). 바깥 둘과 안쪽 둘의 합이 같다.
  */
 const quads = (lo: number, hi: number) =>
@@ -141,6 +172,11 @@ export const x15: HighExpansion = {
     "integer-count-for-all-imaginary-roots-of-biquadratic": (m: number) => [`allimag:${m}`],
     "coefficient-sum-for-odd-count-of-real-roots-of-common-part-quartic-with-imaginary-root": (p: number, n: number) =>
       [eqKey(nested(p, n * n + (p * p) / 2, (n * n + (p * p) / 4) * ((p * p) / 4)))],
+    // 검토 1에서 늘리지 않기로 한 유형도 공개한 방정식은 열쇠에 둔다.
+    "distinct-real-sum-of-common-part-equation": (p: number, t1: number, t2: number) =>
+      [eqKey(nested(p, -(t1 + t2), t1 * t2))],
+    // «=k» 꼴의 네 일차식: 좌변이 같으면 구할 경곗값도 같다(검토 2 — 늘린 문항이 공개한 «정수의 개수»와 좌변이 같았다).
+    "integer-count-for-four-distinct-real-roots-of-four-factor-product": (u: number[]) => [levelKey(fourFactors(u))],
   },
   more: {
     "imaginary-product-of-biquadratic": more<[number, number]>({
@@ -181,6 +217,8 @@ export const x15: HighExpansion = {
       same: (p, t1, t2) => [eqKey(nested(p, -(t1 + t2), t1 * t2))],
       // 공개한 판의 기준 1 대안 «전개하여 정수인 근을 찾아 조립제법으로»는 정수인 근이 없는 조건에서 따라 할 수
       // 없다. 확장 판은 이 기준 안에서 따라 할 수 있는 대안으로 바꾼다.
+      // 치환하지 않고 바로 인수분해하는 길도 받고(검토 5), 그 길이 뒤 기준에서도 점수를 받게 한다. 중근을 두 번 적은
+      // 것은 «근을 모두 구하고»에서 틀린 답이 아니므로 값이 틀리는 잘못으로 바꾼다.
       patch: (item: HighCase, p: number, t1: number, t2: number) => {
         const kinds = [t1, t2].map((t) => discOf(p, t));
         const branch = kinds.some((d) => d < 0)
@@ -188,7 +226,17 @@ export const x15: HighExpansion = {
           : kinds.some((d) => d === 0)
             ? "중근이 있음"
             : "무리수인 근이 있음";
-        return { ...remark(item, 1, 2, "$t$에 대한 이차방정식을 근의 공식으로 풀어도 된다."), branch };
+        const [g1, g2] = [poly([1, p, -t1]), poly([1, p, -t2])];
+        let out = remark(
+          item,
+          1,
+          2,
+          `$t$에 대한 이차방정식을 근의 공식으로 풀어도 된다. 치환하지 않고 좌변을 전개하여 정리한 뒤 $(${g1})(${g2})=0$으로 바로 인수분해해도 된다.`,
+        );
+        out = alsoAlt(out, 2, `바로 인수분해했으면 인수 $${g1}$에서 같은 이차방정식을 푼다.`);
+        out = alsoAlt(out, 3, `바로 인수분해했으면 인수 $${g2}$에서 같은 이차방정식을 푼다.`);
+        if (kinds[1] === 0) out = remark(out, 3, 3, doubleSlip(-p / 2));
+        return { ...out, branch };
       },
       count: 5,
     }),
@@ -203,7 +251,24 @@ export const x15: HighExpansion = {
         (!small(symmetric(t1, t2), 40) && "계수가 큼"),
       twin: (t1, t2) => flip(t1, t2),
       same: (t1, t2) => [eqKey(symmetric(t1, t2))],
-      patch: tag((t1, t2) => ([t1, t2].some((t) => Math.abs(t) === 2) ? "중근이 있음" : "허근이 있음")),
+      // 중근이 있으면 발문을 «중근까지 밝혀»로 둔다(검토 6). x=±1을 찾아 인수정리로 묶는 길과 계수를 비교하는 길이 뒤
+      // 기준에서도 점수를 받게 하고(검토 5), 중근을 두 번 적은 것은 잘못으로 적지 않는다.
+      patch: (item: HighCase, t1: number, t2: number) => {
+        const double = [t1, t2].find((t) => Math.abs(t) === 2);
+        const [q1, q2] = [poly([1, -t1, 1]), poly([1, -t2, 1])];
+        let out: HighCase = { ...item, branch: double === undefined ? "허근이 있음" : "중근이 있음" };
+        if (double !== undefined) {
+          const x0 = double / 2;
+          out = alsoAlt(
+            { ...out, form: 1 },
+            1,
+            `$x=${x0}$을 넣으면 좌변이 $0$이므로 인수정리와 조립제법으로 좌변을 $(x${sgn(-x0)})^2(${double === t1 ? q2 : q1})$로 인수분해해도 된다.`,
+          );
+        }
+        out = alsoAlt(out, 2, `계수를 비교했거나 인수분해했으면 인수 $${q1}$에서 같은 이차방정식을 푼다.`);
+        out = alsoAlt(out, 3, `계수를 비교했거나 인수분해했으면 인수 $${q2}$에서 같은 이차방정식을 푼다.`);
+        return Math.abs(t2) === 2 ? remark(out, 3, 3, doubleSlip(t2 / 2)) : out;
+      },
       count: 5,
     }),
     "coefficient-sum-from-given-imaginary-root": more<[number, number, number, number]>({
@@ -233,14 +298,14 @@ export const x15: HighExpansion = {
       count: 1,
     }),
     "remaining-real-root-from-imaginary-root": more<[number, number, number]>({
-      domain: "허근 m±ni의 m은 ±1~4, n은 1~4, 실근 r는 ±1~6",
+      domain: "허근 m±ni의 m은 ±1~4, n은 1~4, 실근 r는 ±1~9",
       patch: tag((_m, _n, r) => sign(r, "실근이 양수", "실근이 음수")),
-      when: "이차항의 계수 -2m-r가 0이 아니다(0이면 그 계수를 비교할 수 없다).",
+      when: "이차항의 계수 -2m-r가 0이 아니다(0이면 그 계수를 비교할 수 없다). 답인 실근은 공개한 문항 · 늘린 문항끼리 절댓값이 서로 다르다(검토 2 — 답이 6, -6으로 되풀이되면 풀지 않고 짐작한다).",
       branch: "실근이 양수 / 음수(같은 판단 — 다섯까지)",
       load: "이차항의 계수의 절댓값 12 이하",
-      each: () => spread(grid(nonzero(4), span(1, 4), nonzero(6)), "x15-remaining-root"),
-      test: (m, _n, r) => -2 * m - r === 0 && "이차항이 없음",
-      twin: (m, n, r) => eqTwin(conjCubic(m, n, r)),
+      each: () => spread(grid(nonzero(4), span(1, 4), nonzero(9)), "x15-remaining-root"),
+      test: (m, _n, r) => (-2 * m - r === 0 && "이차항이 없음") || (Math.abs(-2 * m - r) > 12 && "이차항이 큼"),
+      twin: (m, n, r) => [eqTwin(conjCubic(m, n, r)), `r:${Math.abs(r)}`],
       same: (m, n, r) => [eqKey(conjCubic(m, n, r))],
       count: 5,
     }),
@@ -254,22 +319,6 @@ export const x15: HighExpansion = {
       twin: (p, q) => ratioKey(q * q, p),
       same: (p, q) => [eqKey([1, 0, 2 * p - q * q, 0, p * p])],
       patch: tag((p, q) => sign(2 * p - q * q, "가운데 항이 양수", "가운데 항이 음수", "가운데 항이 없음")),
-      count: 5,
-    }),
-    "distinct-real-sum-of-common-part-equation": more<[number, number, number]>({
-      domain: "p는 ±1~6, 치환한 두 값 t1, t2는 ±1~12(서로 다름)",
-      when: "두 값의 합 · 곱이 0이 아니다(우변이 0이면 «우변을 옮기지 않은» 풀이가 맞는 풀이가 된다). 실근이 하나 이상 있다.",
-      branch: "중근과 허근 / 중근과 두 실근 / 두 실근과 허근 / 네 실근 — 버리는 것과 한 번만 세는 것이 다르다",
-      load: "계수의 절댓값 60 이하",
-      each: () =>
-        spread(grid(nonzero(6), nonzero(12), nonzero(12)).filter(([, a, b]) => a !== b), "x15-distinct-real-sum"),
-      test: (p, t1, t2) => {
-        if (t1 + t2 === 0) return "괄호";
-        if (discOf(p, t1) < 0 && discOf(p, t2) < 0) return "실근 없음";
-        return !small([t1 + t2, t1 * t2], 60) && "계수가 큼";
-      },
-      twin: (p, t1, t2) => eqTwin(nested(p, -(t1 + t2), t1 * t2)),
-      same: (p, t1, t2) => [eqKey(nested(p, -(t1 + t2), t1 * t2))],
       count: 5,
     }),
     "coefficient-total-when-real-root-equals-linear-coefficient": more<[number, number, number]>({
@@ -353,13 +402,37 @@ export const x15: HighExpansion = {
         ),
       twin: (a, b) => ratioKey(a, b),
       same: (a, b) => [`tri:${ratioKey(a, b)}`],
-      patch: tag((a, b) => (isSquare(a * a + b * b) ? "빗변이 자연수" : "빗변이 무리수")),
+      // 기준 1이 허용한 «합과 차» 길이 뒤 기준에서도 점수를 받게 한다(검토 5). 가장 짧은 변이 1이면 «t의 값을 그대로
+      // 변의 길이로 쓴» 잘못이 정답과 같아(1²=1) 다른 잘못으로 바꾼다(검토 4).
+      patch: (item: HighCase, a: number, b: number) => {
+        const [s, l] = [Math.min(a, b), Math.max(a, b)];
+        const [c2, P] = [a * a + b * b, a * b];
+        let out: HighCase = { ...item, branch: isSquare(c2) ? "빗변이 자연수" : "빗변이 무리수" };
+        out = alsoAlt(out, 1, `합과 차로 풀면 $(x+y)^2=${c2}+${2 * P}=${(s + l) ** 2}$이고 $x+y>0$이므로 두 변의 합은 $${s + l}$이다.`);
+        out = alsoAlt(out, 2, `합과 차로 풀면 $(x-y)^2=${c2}-${2 * P}=${(l - s) ** 2}$에서 두 변의 차는 $${l - s}$이다.`);
+        out = alsoAlt(out, 3, `합과 차로 풀었으면 두 식을 연립하여 두 변의 길이 $${s}$, $${l}$을 구한다.`);
+        if (s === 1)
+          out = remark(out, 3, 3, `$x=\\pm 1$ 또는 $x=\\pm ${l}$에서 음수인 근을 버리지 않아 가장 짧은 변의 길이를 $${-l}$로 했다.`);
+        return out;
+      },
       count: 5,
     }),
     "constant-from-imaginary-root-and-coefficient-total": more<[number, number, number, number]>({
       domain: "허근 m±ni의 m은 ±1~4, n은 1~4, 실근 r는 ±1~6, 정답 자리 0~4",
       when: "세 계수의 합 K=(1+a+b+c)-1이 정해진다.",
-      patch: tag((m) => sign(m, "허근의 실수부분이 양수", "허근의 실수부분이 음수")),
+      // «실근 대신 1을 곱했다»는 해설의 c=(두 허근의 곱)×(−r)에 대면 부호가 나오지 않는다(검토 10).
+      patch: (item: HighCase, m: number, n: number, r: number, place: number) =>
+        tag<[number, number, number, number]>((mm) => sign(mm, "허근의 실수부분이 양수", "허근의 실수부분이 음수"))(
+          rewrong(
+            item,
+            "상수항을 비교할 때 실근 대신 $1$을 곱했다.",
+            `나머지 실근을 $1$로 잘못 보아 $c=-${m * m + n * n}\\times 1$로 구했다.`,
+          ),
+          m,
+          n,
+          r,
+          place,
+        ),
       branch: "허근의 실수부분이 양수 / 음수(같은 판단 — 다섯까지)",
       load: "계수의 절댓값 60 이하",
       each: () => seated(spread(grid(nonzero(4), span(1, 4), nonzero(6)), "x15-coefficient-total")),
@@ -411,6 +484,15 @@ export const x15: HighExpansion = {
       twin: (h) => `${Math.abs(h)}`,
       // 새 구조 «실근을 갖지 않는 최솟값»과 같은 식의 묶음(x³ · x의 계수 a=-2h)
       same: (h) => [`sym4a:${2 * Math.abs(h)}`],
+      // 최댓값만 물으므로 «판별식으로 k의 위 끝을 얻고 그 바로 아래 정수가 조건을 만족함을 확인»하는 풀이도 빠짐없다
+      // (검토 2). 두 근이 갈리는 경우와 한쪽에 있는 경우를 따지는 기준 3 · 4에서 그 길을 받는다.
+      patch: (item: HighCase, h: number) => {
+        const H = Math.abs(h);
+        if (!(H > 2 && h * h + 1 > 4 * H - 2)) return item;
+        const side = h > 0 ? 2 : -2;
+        const alt = `최댓값만 물으므로, 판별식 $\\dfrac{D}{4}=${h * h}-k+2>0$에서 $k<${h * h + 2}$을 얻고 $k=${h * h + 1}$이면 $f(t)=0$의 두 근 $t=${h - 1}$, $t=${h + 1}$이 모두 $${side}$${side > 0 ? "보다 크므로" : "보다 작으므로"} 조건을 만족함을 보여 최댓값을 구해도 된다.`;
+        return alsoAlt(alsoAlt(item, 2, alt), 3, alt);
+      },
       count: 1,
     }),
     "positive-root-sum-of-quartic-by-difference-of-squares": more<[number, number]>({
@@ -422,7 +504,39 @@ export const x15: HighExpansion = {
       test: (p, q) => isSquare(q * q + 4 * p) && "제곱수",
       twin: (p, q) => ratioKey(q * q, p),
       same: (p, q) => [eqKey([1, 0, -(2 * p + q * q), 0, p * p])],
-      patch: tag((_p, q) => (q === 1 ? "일차항의 계수가 1" : "일차항의 계수가 1이 아님")),
+      // 기준 1이 허용한 (x²+√Dx+p)(x²-√Dx+p) 묶음과 x²=t로 놓아 α²+β², αβ에서 합을 구하는 길이 뒤 기준에서도 점수를
+      // 받게 하고(검토 5), 양수인 근을 고르는 까닭을 기준 4가 보게 한다(마지막 줄의 판정을 기준 4로 옮긴다).
+      patch: (item: HighCase, p: number, q: number) => {
+        const D = q * q + 4 * p;
+        const s = sqrtT(D);
+        const m2 = 2 * p + q * q;
+        let out: HighCase = { ...item, branch: q === 1 ? "일차항의 계수가 1" : "일차항의 계수가 1이 아님" };
+        out = alsoAlt(
+          out,
+          1,
+          `$(x^2+${s}x+${p})(x^2-${s}x+${p})=0$으로 묶었으면 그 두 이차식을 얻은 것으로 본다. 양수인 두 근을 $\\alpha$, $\\beta$라 하고 $\\alpha^2$, $\\beta^2$이 $x^2=t$로 놓은 $t^2-${m2}t+${p * p}=0$의 두 근임을 써서 $\\alpha^2+\\beta^2=${m2}$, $\\alpha\\beta=${p}$를 얻어도 된다.`,
+        );
+        out = alsoAlt(
+          out,
+          2,
+          `$(x^2+${s}x+${p})(x^2-${s}x+${p})$로 묶었으면 $x^2+${s}x+${p}=0$의 판별식이 $${q * q}$로 양수이고 두 근의 합 $-${s}$은 음수, 곱 $${p}$은 양수이므로 두 근이 모두 음수임을 보인다. $\\alpha$, $\\beta$로 풀었으면 $(\\alpha+\\beta)^2=\\alpha^2+\\beta^2+2\\alpha\\beta=${D}$을 구한다.`,
+        );
+        out = alsoAlt(
+          out,
+          3,
+          `$(x^2+${s}x+${p})(x^2-${s}x+${p})$로 묶었으면 $x^2-${s}x+${p}=0$의 판별식이 양수이고 두 근의 합과 곱이 양수이므로 두 근이 모두 양수이고, 그 합은 $${s}$이다. $\\alpha$, $\\beta$로 풀었으면 $\\alpha+\\beta>0$이므로 $\\alpha+\\beta=${s}$이다.`,
+        );
+        const [why, rest] = lineOf(out, 4).split(/(?<=음수이다\.) /);
+        if (!rest) throw Error("마지막 줄을 가를 수 없습니다.");
+        out = remark(out, 3, 0, `${partOf(out, 3, 0)} ${why}`);
+        out = remark(
+          out,
+          3,
+          1,
+          swap(partOf(out, 3, 1), /구했다\.$/, () => "구했거나, 양수인 근을 고르는 까닭을 밝히지 않았다."),
+        );
+        return reline(out, 4, rest);
+      },
       count: 5,
     }),
     "middle-coefficient-for-single-real-root-of-symmetric-quartic": more<[number, number]>({
@@ -468,13 +582,65 @@ export const x15: HighExpansion = {
       },
       twin: (u) => levelTwin(fourFactors(u)),
       same: (u) => [levelKey(fourFactors(u))],
-      patch: tag((u) => ((u[0] + u[3]) % 2 === 0 ? "경곗값이 정수" : "경곗값이 분수")),
+      // 공통부분이 x²이면(경곗값 0) 틀에 0을 넣은 «판별식은 0+4t», «(0-16)(0-9)»를 고쳐 쓴다(검토 13).
+      patch: (item: HighCase, u: number[]) => {
+        const out: HighCase = { ...item, branch: (u[0] + u[3]) % 2 === 0 ? "경곗값이 정수" : "경곗값이 분수" };
+        if (!lineOf(out, 1).startsWith("$x^2-t=0$의 판별식은 $0+4t$")) return out;
+        const one = swap(
+          lineOf(out, 1),
+          /^\$x\^2-t=0\$의 판별식은 \$0\+4t\$이므로 \$t=0\$이면 실수인 중근 \$x=0\$이 나온다\./,
+          () => "$x^2=t$가 실수인 중근을 가지는 것은 $t=0$일 때이고, 그 중근은 $x=0$이다.",
+        );
+        const two = swap(
+          lineOf(out, 2),
+          /\\left\(0([+-]\d+)\\right\)\\left\(0([+-]\d+)\\right\)/,
+          (_w, a, b) => `${wrap(Number(a))}\\times ${wrap(Number(b))}`,
+        );
+        return reline(reline(out, 1, one), 2, two);
+      },
       count: 5,
     }),
     "coefficients-of-symmetric-quartic-from-real-and-imaginary-roots": more<[number, number]>({
       domain: "실근 r는 ±2~8, 허근을 주는 값 ti는 -1, 0, 1",
       when: "|ti|<2이어야 x²-ti·x+1=0이 허근을 가진다.",
-      patch: tag((r) => sign(r, "실근이 양수", "실근이 음수")),
+      // 기준 1이 허용한 «두 근을 직접 대입»과 «두 이차식의 곱으로 놓고 계수 비교»가 뒤 기준에서도 점수를 받게 한다(검토 5).
+      patch: (item: HighCase, r: number, ti: number) => {
+        const L = Math.abs(r);
+        const Ltr = Math.sign(r) * (r * r + 1);
+        const [a, b] = [-(Ltr + L * ti), 2 * L + Ltr * ti];
+        const q = poly([1, -ti, 1]);
+        const outer = poly([L, -Ltr, L]);
+        // x=r을 넣은 식 r(r²+1)a+r²b+L(r⁴+1)=0을 공약수로 나눈다.
+        const g = [r * (r * r + 1), r * r, L * (r ** 4 + 1)].reduce((x, y) => {
+          let [m, n] = [Math.abs(x), Math.abs(y)];
+          while (n) [m, n] = [n, m % n];
+          return m;
+        });
+        const realRel = `${(r * (r * r + 1)) / g}a${tm((r * r) / g, "b")}${sgn((L * (r ** 4 + 1)) / g)}=0`;
+        const imagRel = `${ti === 0 ? "b" : ti === 1 ? "a+b" : "-a+b"}=${L * (2 - ti * ti)}`;
+        let out: HighCase = { ...item, branch: r > 0 ? "실근이 양수" : "실근이 음수" };
+        out = alsoAlt(
+          out,
+          0,
+          `허근의 켤레복소수도 근이므로 좌변을 $(${L}x^2+px+${L})(${q})$로 놓고 계수를 비교해도 된다.`,
+        );
+        out = remark(
+          out,
+          1,
+          2,
+          `$x=${r}$을 직접 대입하여 $${realRel}$을 얻어도 된다. 좌변을 두 이차식의 곱으로 놓았으면 $x=${r}$을 넣어 $p=${-Ltr}$를 구한다.`,
+        );
+        out = alsoAlt(
+          out,
+          2,
+          `허근을 직접 대입했으면 실수부분과 허수부분을 견주어 $${imagRel}$을 얻는다. 좌변을 두 이차식의 곱으로 놓았으면 이 허근과 그 켤레복소수가 $${q}=0$의 두 근임을 밝힌다.`,
+        );
+        return alsoAlt(
+          out,
+          3,
+          `직접 대입한 두 식을 연립하여 $a=${a}$, $b=${b}$를 구해도 된다. 두 이차식의 곱으로 놓았으면 $(${outer})(${q})$를 전개하여 계수를 비교한다.`,
+        );
+      },
       branch: "실근이 양수 / 음수(같은 판단 — 다섯까지)",
       load: "계수의 절댓값 80 이하",
       each: () => spread(grid([...span(2, 8), ...span(-8, -2)], [-1, 0, 1]), "x15-symmetric-roots"),

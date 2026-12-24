@@ -7,7 +7,7 @@
 
 | 차시 | 공개 | 늘린 것 | 그 가운데 새 구조 | 합 |
 |---|---:|---:|---:|---:|
-| HC10215 삼차 · 사차방정식(2) | 150 | 142 | 53 (11유형) | 292 |
+| HC10215 삼차 · 사차방정식(2) | 150 | 132 (검토 뒤 142에서) | 48 (10유형) | 282 |
 | HC10218 허근 ω의 성질 | 150 | 156 | 28 (6유형) | 306 |
 | HC10225 절댓값을 포함한 일차부등식 | 150 | 160 | 30 (6유형) | 310 |
 
@@ -19,12 +19,12 @@
 | 칸 | HC10215 | HC10218 |
 |---|---:|---:|
 | 기본 객관식 | 15 | 25 |
-| 기본 단답형 | 20 | 15 |
-| 기본 서술형 | 25 | 15 |
-| 응용 객관식 | 21 | 18 |
-| 응용 단답형 | 18 | 29 |
-| 응용 서술형 | 25 | 20 |
-| 심화하 객관식 | 16 | 25 |
+| 기본 단답형 | 23 | 15 |
+| 기본 서술형 | 20 | 15 |
+| 응용 객관식 | 26 | 18 |
+| 응용 단답형 | 15 | 29 |
+| 응용 서술형 | 20 | 20 |
+| 심화하 객관식 | 11 | 25 |
 | 심화하 단답형 | 25 | 20 |
 | 심화하 서술형 | 25 | 20 |
 | 심화중 객관식 | 20 | 20 |
@@ -38,23 +38,22 @@
 
 ## HC10215 — 유형별
 
-새 구조(`common1/x15extra.ts`, 11유형 53문항):
+새 구조(`common1/x15extra.ts`, 10유형 48문항 — 검토 뒤 all-roots-of-biquadratic 을 뺐다):
 
 | 유형 | 칸 | 수 |
 |---|---|---:|
 | real-root-square-sum-of-biquadratic | 기본 객관식 | 5 |
 | imaginary-product-of-common-part-product | 기본 단답형 | 5 |
-| all-roots-of-biquadratic | 기본 서술형 | 5 |
+| distinct-real-root-count-of-common-part-quartic | 기본 단답형(검토 뒤 응용에서 옮김) | 3 (답이 개수라 같은 답 상한) |
 | imaginary-square-sum-of-four-factor-product | 응용 객관식 | 5 |
-| distinct-real-root-count-of-common-part-quartic | 응용 단답형 | 3 (답이 개수라 같은 답 상한) |
+| coefficient-sum-of-biquadratic-from-imaginary-root | 응용 객관식(검토 뒤 심화하에서 옮김) | 5 |
 | real-roots-of-four-factor-product | 응용 서술형 | 5 |
-| coefficient-sum-of-biquadratic-from-imaginary-root | 심화하 객관식 | 5 |
 | imaginary-product-from-given-root-of-common-part-quartic | 심화하 단답형 | 5 |
 | remaining-real-roots-of-four-factor-product-with-given-root | 심화하 서술형 | 5 |
 | smallest-integer-for-no-real-root-of-common-part-quartic | 심화중 객관식 | 5 |
 | smallest-integer-for-no-real-root-of-symmetric-quartic | 심화중 단답형 | 5 |
 
-늘린 공개 유형(`common1/x15.ts`, 21유형 89문항 — 처음 보고의 «22유형 90문항 · 늘린 것 143»은 늘리지 않기로 한
+늘린 공개 유형(`common1/x15.ts`, 검토 뒤 20유형 84문항 — distinct-real-sum-of-common-part-equation 을 뺐다. 처음 보고의 «22유형 90문항 · 늘린 것 143»은 늘리지 않기로 한
 imaginary-part-of-root-by-square-difference 를 1로 잘못 센 것이다. 칸 표와 시험의 `CELLS` 는 처음부터 292였다): 대부분 5,
 다음은 적다 — real-root-sum-of-symmetric-quartic 1 ·
 coefficient-total-when-real-root-equals-linear-coefficient 1 · coefficient-when-cube-of-imaginary-root-is-real 1 ·
@@ -63,6 +62,38 @@ largest-integer-for-four-distinct-real-roots-of-symmetric-quartic 1 (정답 자�
 늘리지 않은 공개 유형과 까닭은 `x15.ts` 머리 주석 «늘리지 않는 유형과 까닭»에 있다(공통부분 곱의 실근의 곱 ·
 네 일차식 곱의 허근 곱 · 네 일차식 곱에서 실근의 곱 · 서로 다른 실근 넷/둘의 정수 개수 등 — 공개 검산이 k 를
 전수로 돌려 20초 상한을 넘거나, 갈래 · 정답 자리가 공개 판에서 이미 막혀 있다).
+
+### HC10215 독립 검토 뒤 고침(msg_ff43f6a7dc91)
+
+142 → 132(공개 포함 282). 검토 번호는 검토자의 덤프 차례라 유형 이름과 발문으로 찾았다(검토의 91은 지금 덤프의
+«(x-4)(x-2)(x+3)(x+5)=k, 한 근 2», 133은 «(x-3)(x-1)(x+2)(x+4)=k» 등).
+
+1. 뺀 것: all-roots-of-biquadratic(새 구조 5) · distinct-real-sum-of-common-part-equation~2(5). 빈자리는 채우지 않았다.
+   뺀 공개 유형의 방정식은 차시 «같은 수» 열쇠에 남겼다.
+2. 조건: 한 근이 주어진 네 일차식 — 주어진 근이 어느 일차식의 근이면(k=0) 버린다(검토 91이 빠지고 새 조건 셋).
+   중근 상수의 합 — 공개한 «서로 다른 네 실근의 정수 개수»의 좌변을 열쇠에 넣어 같은 좌변을 막았다
+   ((x-3)(x-1)(x+2)(x+4) → (x-5)(x-1)(x+2)(x+6)). 허근이 주어진 삼차방정식의 나머지 실근 — 실근의 범위를 ±9로 넓히고
+   공개 · 늘린 문항끼리 실근의 절댓값이 겹치지 않게 했다(답 −6, 6, −6, 6, −6 → −9, 6, −7, 2, −8).
+3. 난도: distinct-real-root-count-of-common-part-quartic 응용 → 기본, coefficient-sum-of-biquadratic-from-imaginary-root
+   심화하 → 응용. 옮긴 뒤 원래 칸(응용 단답형 · 심화하 객관식)에 공개 유형이 둘씩 남는다.
+4. 그대로 해도 정답이 나오던 잘못: 한 근이 주어진 네 일차식의 기준 2 — «합의 부호»로 얻은 값이 주어진 근 쪽 값과
+   같으면 «빼지 않고 더한» 잘못으로 바꾼다(둘 다 정답이 되는 조건은 버린다). 직각삼각형 — 가장 짧은 변이 1이면
+   «음수인 근을 버리지 않아 −l로 했다»로 바꿨다.
+5. 다른 풀이의 짝(배점 · 기준 수 그대로): 공통부분 곱의 모든 근(바로 인수분해) · 대칭 사차방정식(계수 비교 ·
+   x=±1 인수정리) · 네 일차식의 실근(바로 인수분해) · 한 근이 주어진 네 일차식(근을 넣어 k → 전개 → 조립제법) ·
+   직각삼각형(합과 차) · 대칭 사차방정식의 최댓값(판별식으로 k<h²+2, k=h²+1 확인) · 제곱의 차의 양수인 근의 합
+   ((x²+√Dx+p)(x²−√Dx+p) · α²+β², αβ — 기준 4에 양수인 근을 고르는 까닭을 넣고 부분 점수 조건에 더했다) · 대칭
+   사차방정식의 계수(직접 대입 · 두 이차식의 곱). 중근을 두 번 적은 것은 잘못에서 뺐다(«(x−2)²=0에서 x=−2» 꼴로).
+6. 대칭 사차방정식에 중근이 있으면 발문을 «중근까지 밝혀»로 둔다.
+7. 상수항 문항의 «실근 대신 1을 곱했다» → «나머지 실근을 1로 잘못 보아 c=−q×1로 구했다». 실근을 갖지 않는 최솟값 —
+   «축의 위치(또는 판별식)를 따지지 않은» 값을 늘 보기에 둔다(놓을 수 없는 정답 자리의 후보는 버린다). 중근 상수의
+   합에서 공통부분이 x²인 문항의 해설 «판별식은 0+4t», «(0−16)(0−9)»를 고쳤다.
+
+고치기 전과 후를 발문으로 맞댄 결과(`d15before`/`d15after`), 위에서 바꾸려던 문항 밖에서 바뀐 것은 둘이다. 한 근이
+주어진 네 일차식에서 고침 2 · 4로 조건이 다시 골라지며 «(x+4)(x+5)(x+6)(x+7)=k, 한 근 −3»도 빠졌고(검토가 공개 5와
+평행이동으로 같다고 짚은 문항이다), 실근을 갖지 않는 최솟값은 핵심 오답을 늘 두면서 다섯 가운데 넷이 다른 조건으로
+바뀌었다(검토 108 · 110 포함). 지금 덤프의 번호는 기본 1~28, 응용 29~59, 심화하 60~90, 심화중 91~117, 심화상
+118~132 이다.
 
 ## HC10218 — 유형별
 
@@ -174,7 +205,7 @@ fourth-power-sum 2)과, 다른 조건으로 바뀐 1문항(sum-of-shifted-root-p
 
 | 검사 | 결과 |
 |---|---|
-| `highExpansion.test.ts`(공통: 발문 재검산 · 변조 · 겹침 · 갈래 절반 · 같은 답 삼분의 일 · 정답 자리 셋 · 부호 짝) + `highExpansionX15.test.ts` | 37/37 (HC10215 커밋 전) |
+| `highExpansion.test.ts`(공통: 발문 재검산 · 변조 · 겹침 · 갈래 절반 · 같은 답 삼분의 일 · 정답 자리 셋 · 부호 짝) + `highExpansionX15.test.ts` | 37/37 (HC10215 커밋 전) · 검토 뒤 고침 47/47(HC10225 변조 시험 하나는 다른 작업의 시험과 겹쳐 20초를 넘겨 따로 다시 돌려 통과) |
 | `highExpansion.test.ts` + `highExpansionX18.test.ts` | 37/37 (HC10218 커밋 전) · 검토 뒤 고침 42/42 |
 | `highExpansion.test.ts` + `highExpansionX25.test.ts` | 43/43 (HC10225 커밋 전) |
 | 오답 재계산(설명대로 다시 계산한 값 = 보기) | HC10215 새 객관식 4유형 · HC10218 새 객관식 3유형 전 문항 |
