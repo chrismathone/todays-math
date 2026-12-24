@@ -31,6 +31,21 @@ function sameValue(current: unknown, desired: unknown): boolean {
       current.length === desired.length &&
       desired.every((value, offset) => sameValue(current[offset], value))
     );
+  if (desired !== null && typeof desired === "object") {
+    if (
+      current === null ||
+      typeof current !== "object" ||
+      Array.isArray(current)
+    )
+      return false;
+    const want = Object.entries(desired);
+    return (
+      Object.keys(current).length === want.length &&
+      want.every(([key, value]) =>
+        sameValue((current as Record<string, unknown>)[key], value),
+      )
+    );
+  }
   return current === desired;
 }
 /** Compare only source-owned fields; local IDs, authors and unrelated fields remain intact. */
@@ -268,6 +283,20 @@ export async function applyEywaRelations(
       permissionRevision: BigInt(row.permissionRevision),
       active: row.active,
       closedAt: date(row.closedAt),
+      // 에이와 s2_0268 전의 스냅샷에는 칸이 없다 — 그때는 받아 둔 값을 건드리지 않는다.
+      ...(row.schedules === undefined
+        ? {}
+        : {
+            eywaSchedules: row.schedules.map((s) => ({
+              id: s.id,
+              dayOfWeek: s.dayOfWeek,
+              startTime: s.startTime,
+              endTime: s.endTime,
+              validFrom: s.validFrom,
+              validTo: s.validTo,
+              teacherId: s.teacherId,
+            })),
+          }),
     };
     const cls =
       existing && sameFields(existing, data)

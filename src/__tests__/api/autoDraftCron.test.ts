@@ -754,3 +754,81 @@ describe("[보고서 진도] 계획 없이 그날 보고서로 — 일일테스�
     );
   });
 });
+
+describe("[에이와 수업일] 교시로 본 수업일 아침 — 직전 수업 보고서의 진도로", () => {
+  beforeEach(() => {
+    resetPrismaTestDouble();
+    process.env.CRON_SECRET = SECRET;
+    process.env.AUTO_DRAFT_OWNER_EMAIL = MOCK_TEACHER.email;
+  });
+
+  /** 반 A 교시 — DAY(2026-08-21)는 금요일. */
+  async function seedLessonClass(days: string[], progressDay = "2026-08-19") {
+    await prismaTestDouble.class.update({
+      where: { id: CLASS_A_ID },
+      data: {
+        eywaSchedules: days.map((dayOfWeek, i) => ({
+          id: `51000000-0000-4000-8000-00000000000${i + 1}`,
+          dayOfWeek,
+          startTime: "17:00",
+          endTime: "18:30",
+          validFrom: "2026-08-01",
+          validTo: null,
+          teacherId: null,
+        })),
+      },
+    });
+    // 직전 수업(수요일) 보고서가 남긴 반 진도 — 그날(금) 보고서는 아직 없다.
+    await prismaTestDouble.progress.create({
+      data: {
+        classId: CLASS_A_ID,
+        studentId: null,
+        unitId: MOCK_UNITS[3]!.id,
+        recordedAt: new Date(`${progressDay}T00:00:00.000Z`),
+      },
+    });
+  }
+
+  it("수업 요일 아침이면 그날 보고서 없이도 직전 진도로 일일 · 확인 초안을 세운다", async () => {
+    await seedLessonClass(["wed", "fri"]);
+    const body = autoDraftRunResponseSchema.parse(await (await call()).json());
+    const made = await madeOn(DAY);
+    expect(made.length).toBeGreaterThan(0);
+    expect(made.every((t) => t.classId === CLASS_A_ID)).toBe(true);
+    expect(new Set(made.map((t) => t.testType))).toEqual(
+      new Set(["daily", "review"]),
+    );
+    expect(body.data.created + body.data.skipped).toBe(body.data.targets);
+  });
+
+  it("수업 요일이 아니면 세우지 않는다", async () => {
+    await seedLessonClass(["mon", "wed"]);
+    const body = autoDraftRunResponseSchema.parse(await (await call()).json());
+    expect(body.data.targets).toBe(0);
+    expect(await madeOn(DAY)).toHaveLength(0);
+  });
+
+  it("직전 진도 뒤로 같은 종류 시험지가 이미 있으면 «already» — 같은 보고서로 두 장이 서지 않는다", async () => {
+    await seedLessonClass(["wed", "fri"]);
+    await call(); // 금요일 — 수요일 보고서로 세운다
+    const first = await madeOn(DAY);
+    expect(first.length).toBeGreaterThan(0);
+    // 다음 수요일 — 새 보고서(진도)가 아직 없다. 금요일에 세운 종류는 «already».
+    const next = autoDraftRunResponseSchema.parse(
+      await (await call({ day: "2026-08-26" })).json(),
+    );
+    expect(next.data.created).toBe(0);
+    expect(await madeOn("2026-08-26")).toHaveLength(0);
+    const already = next.data.skips.filter((s) => s.reason === "already");
+    expect(already.length).toBe(first.length);
+  });
+
+  it("직전 진도가 기한(21일)보다 오래면 대상이 아니다", async () => {
+    await seedLessonClass(["fri"], "2026-08-19");
+    // 5주 뒤 금요일 — 마지막 진도(08-19)가 21일 기한 밖.
+    const body = autoDraftRunResponseSchema.parse(
+      await (await call({ day: "2026-09-25" })).json(),
+    );
+    expect(body.data.targets).toBe(0);
+  });
+});

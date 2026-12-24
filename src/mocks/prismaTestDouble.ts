@@ -70,6 +70,8 @@ interface ClassRow {
   branchId?: string | null;
   eywaBindingId?: string | null;
   eywaClassId?: string | null;
+  /** 에이와 교시(s2_0268) — 자동 출제의 수업일 판정이 읽는다. */
+  eywaSchedules?: unknown;
   id: string;
   userId: string;
   name: string;
@@ -573,6 +575,7 @@ function toClassRow(entity: ClassEntity): ClassRow {
     branchId: null,
     eywaBindingId: null,
     eywaClassId: null,
+    eywaSchedules: null,
     active: true,
     closedAt: null,
     ...entity,
@@ -1452,6 +1455,7 @@ const prismaModels = {
         branchId: userRows.find((u) => u.id === data.userId)?.branchId ?? null,
         eywaBindingId: null,
         eywaClassId: null,
+        eywaSchedules: null,
         active: true,
         closedAt: null,
         ...data,
