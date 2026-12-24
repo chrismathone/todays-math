@@ -92,7 +92,12 @@ export const quadSelf = spec<A>({
     },
     twin: (...a) => a.join("|"),
     // 축을 옮기면(x 와 y 를 함께 옮기면) 같은 문항이다 — 이차항의 계수와 t 로 견준다.
-    same: (a, t) => [`h2f2:quad-self:${a}|${t}`],
+    // x 와 y 를 함께 늘리면 (이차항의 계수)×(꼭짓점의 y좌표 − x좌표) = −at(at−1) 이 같은 문항끼리 겹친다(재검토 3).
+    // 풀이의 이차방정식이 다르면 둘까지 둔다(총괄 결정) — at 가 같은 것을 a 와 t 의 대소로 둘로 가른다.
+    same: (a, t) => [
+      `h2f2:quad-self:${a}|${t}`,
+      `h2f2:quad-self-scale:${a * t}|${Math.sign(a - t)}`,
+    ],
     count: 10,
     audit: (a, t, h) => {
       const v = parts(a, t, h);

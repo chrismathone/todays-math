@@ -15,12 +15,32 @@ import {
   absText,
   explained,
   explainedFault,
+  gcd,
   linText,
+  pinned,
   polyText,
   seedOf,
   valueAt,
   type Student,
 } from "./kit";
+
+/**
+ * 3b13bc954 재검토를 지난 문항의 조건(함수 셋의 식을 « ; »로 이은 글) — 글자까지 그대로 둔다(`pinned`). 50번
+ * (x−2 · −x+3 · −3x−2 의 짝)은 43번과 세 함수의 짝이 같아(꼴만 같은 세 함수) 빼고, 두 함수가 다른 문항으로 바꿨다(맨 끝 줄).
+ */
+const KEEP = [
+  "\\begin{cases} -x-1 & (x\\ge -1) \\\\ -3x-3 & (x<-1) \\end{cases} ; \\begin{cases} 2x-3 & (x\\ge 1) \\\\ x-3 & (x<1) \\end{cases} ; \\begin{cases} x+2 & (x\\ge -1) \\\\ -2x-1 & (x<-1) \\end{cases}",
+  "\\begin{cases} 2x-1 & (x\\ge 2) \\\\ x-1 & (x<2) \\end{cases} ; \\begin{cases} -2x+3 & (x\\ge 2) \\\\ x-3 & (x<2) \\end{cases} ; -x+3",
+  "\\begin{cases} -2x+1 & (x\\ge 2) \\\\ -x+1 & (x<2) \\end{cases} ; \\begin{cases} -x+2 & (x\\ge 2) \\\\ 3x-6 & (x<2) \\end{cases} ; \\begin{cases} -x+3 & (x\\ge -1) \\\\ -2x+2 & (x<-1) \\end{cases}",
+  "\\begin{cases} -3x+1 & (x\\ge 2) \\\\ -x-2 & (x<2) \\end{cases} ; -3x-1 ; \\begin{cases} 2x-2 & (x\\ge 1) \\\\ -x+1 & (x<1) \\end{cases}",
+  "\\begin{cases} 3x-2 & (x\\ge 1) \\\\ -x+2 & (x<1) \\end{cases} ; -2x-2 ; \\begin{cases} x-2 & (x\\ge 1) \\\\ 3x-2 & (x<1) \\end{cases}",
+  "\\begin{cases} -x+1 & (x\\ge -1) \\\\ -2x-3 & (x<-1) \\end{cases} ; \\begin{cases} -3x+1 & (x\\ge 1) \\\\ -x-1 & (x<1) \\end{cases} ; \\begin{cases} 3x+2 & (x\\ge -1) \\\\ -x-2 & (x<-1) \\end{cases}",
+  "-x+3 ; \\begin{cases} 3x+2 & (x\\ge 1) \\\\ -x+6 & (x<1) \\end{cases} ; \\begin{cases} 3x+2 & (x\\ge 1) \\\\ x+3 & (x<1) \\end{cases}",
+  "\\begin{cases} -x-1 & (x\\ge 1) \\\\ -3x+1 & (x<1) \\end{cases} ; \\begin{cases} -x-1 & (x\\ge 1) \\\\ 2x-4 & (x<1) \\end{cases} ; \\begin{cases} -x-3 & (x\\ge 2) \\\\ -2x-3 & (x<2) \\end{cases}",
+  // 50번을 바꾼 문항 — 정답 ③ 은 그대로(이 유형의 정답 번호 고르기를 흐트리지 않게).
+  "\\begin{cases} x-2 & (x\\ge 1) \\\\ -2x+1 & (x<1) \\end{cases} ; \\begin{cases} x+2 & (x\\ge 1) \\\\ 2x+4 & (x<1) \\end{cases} ; \\begin{cases} -2x+2 & (x\\ge -1) \\\\ -x+3 & (x<-1) \\end{cases}",
+];
+const keyOf = (a: A) => a[0].map((c) => c.e).join(" ; ");
 
 const FUNC = "h2-03-01-c1";
 const RANGE = "h2-03-01-c2";
@@ -294,7 +314,7 @@ export const kindChoice = spec<A>({
     when: "참인 진술이 하나이고, 거짓 진술에 «부호는 같지만 이어지지 않는» 구간별 함수와 «이어지지만 부호가 다른» 구간별 함수가 하나씩 있어 기울기의 부호만 · 이음매만 본 학생이 모두 틀린다. 세 식이 서로 다르고, 잘못 아는 학생의 판단으로 설명되는 오답이 넷 이상이다.",
     branch: "참인 진술이 일차함수 / 이어진 구간별 함수",
     load: "식의 계수의 절댓값 6 이하",
-    each: candidates,
+    each: () => pinned(candidates(), KEEP, keyOf),
     test: (cs) => {
       if (new Set(cs.map((c) => c.e)).size !== 3) return "같은 식";
       // 기울기의 부호만 보는 학생(구간별은 부호가 같으면 참) · 경계의 이어짐만 보는 학생이 모두 틀려야 한다(재검토 5).
@@ -328,7 +348,29 @@ export const kindChoice = spec<A>({
           .map((c) => `${c.kind}${dir(c) * s}`)
           .sort()
           .join("|");
-      return [`h2f2:kind:${[form(1), form(-1)].sort()[0]}`];
+      // 재검토 2(둘째): 함수마다 «따로» 옮기고 뒤집어 맞춘 꼴의 차례 없는 묶음 — 한 함수는 위아래로, 다른 함수는 좌우로
+      // 뒤집어 같아지는 두 문항(43 · 50)을 위의 열쇠(모두 함께 뒤집음)는 못 본다. 구간별 함수는 (오른쪽 기울기, 왼쪽
+      // 기울기, 경계의 왼쪽 값 − 오른쪽 값)을 위아래 · 좌우로 뒤집은 넷 가운데 하나로, 함수 전체의 배수는 최대공약수로
+      // 나누어 맞춘다. 나머지 함수는 꼴만 본다.
+      const one = (c: Choice) => {
+        if (!c.piece)
+          return ["lin", "", "", "", "quad", "abs", "const"][c.kind]!;
+        const [sr, , sl] = c.piece;
+        const [r0, l0] = edge(c.piece);
+        const g = l0 - r0;
+        const d = gcd(gcd(Math.abs(sr), Math.abs(sl)), Math.abs(g)) || 1;
+        const forms = [
+          [sr, sl, g],
+          [-sr, -sl, -g],
+          [-sl, -sr, -g],
+          [sl, sr, g],
+        ].map((t) => t.map((v) => v / d).join(","));
+        return `piece:${forms.sort()[0]}`;
+      };
+      return [
+        `h2f2:kind:${[form(1), form(-1)].sort()[0]}`,
+        `h2f2:kind-each:${cs.map(one).sort().join("|")}`,
+      ];
     },
     count: 10,
     audit: (cs) => {

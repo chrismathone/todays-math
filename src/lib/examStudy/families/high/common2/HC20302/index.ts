@@ -34,8 +34,6 @@ export const lesson: HighLessonSpecs = {
     // 묶음 «판별(식 · 그래프 · 유한)»
     kindChoice,
     finiteBox,
-    intoNotOnto,
-    affineSets,
     // 묶음 «뜻으로 값 정하기»
     identityConst,
     countKinds,
@@ -49,5 +47,9 @@ export const lesson: HighLessonSpecs = {
     quadCoef,
     pieceQuad,
     quadInterval,
+    // 묶음 «판별(식 · 그래프 · 유한)»의 뒤에 더한 유형. 정답 번호는 차시 전체에서 이 차례로 세어 고르므로, 새 유형을
+    // 맨 뒤에 두어 앞서 검토를 마친 문항이 글자까지 그대로 남게 한다.
+    intoNotOnto,
+    affineSets,
   ],
 };

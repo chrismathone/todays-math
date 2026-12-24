@@ -84,7 +84,13 @@ export const quadInterval = spec<A>({
         for (const h of [1, -1, 2, 3, -2, 0])
           for (const e of [3, -2, 5, -4, 1, 6, -6, 8, 2])
             out.push([h, e, u, w]);
-      return out;
+      // 3b13bc954 재검토의 새 거름(오른쪽 α ≠ 0 · 감소하는 쪽만 · β 까지 더한 값)을 지난 100 · 102번을 앞에 두어 글자까지
+      // 그대로 고르게 한다(서술형은 같은 갈래에서 앞의 것을 고른다). 101 · 103번은 오른쪽 α 가 0 이라 빠진다.
+      const keep: A[] = [
+        [2, 5, 2, 3],
+        [2, 3, 2, 4],
+      ];
+      return [...keep, ...out];
     },
     test: (h, e, u, w) => {
       const v = parts(h, e, u, w);
@@ -97,6 +103,10 @@ export const quadInterval = spec<A>({
         (shown.includes(Math.abs(v.answer)) && "답이 발문에 보임") ||
         (v.right === v.answer && "증가하는 쪽만 본 값이 같음") ||
         (2 * h === v.answer && "끝점을 엇갈리지 않은 값이 같음") ||
+        // 재검토 5(둘째): 오른쪽 α 가 0 이면 감소하는 쪽만 풀어도 답이 나온다. β 까지 더한 값(네 끝점의 합 4h)도 막는다.
+        (!v.right && "오른쪽 α 가 0") ||
+        (v.left === v.answer && "감소하는 쪽만 본 값이 같음") ||
+        (4 * h === v.answer && "β 까지 더한 값이 같음") ||
         (v.p === v.q && "공역이 한 점") ||
         (steady(
           [`${v.p}`, `${v.q}`, polyText(coefs)],
@@ -107,7 +117,11 @@ export const quadInterval = spec<A>({
     },
     twin: (...a) => a.join("|"),
     // x · y 의 평행이동으로 같은 문항 — 꼭짓점과 공역의 두 끝의 높이 차로 견준다.
-    same: (_h, _e, u, w) => [`h2f2:quad-interval:${u}|${w}`],
+    // 같은 이차식에 공역만 바꾼 두 문항도 하나로 친다(재검토 5 의 거름 뒤 x²+4x+3 이 두 번 나왔다).
+    same: (h, e, u, w) => [
+      `h2f2:quad-interval:${u}|${w}`,
+      `h2f2:quad-interval-f:${h}|${e}`,
+    ],
     count: 5,
     // 이 유형이 묶음에 더하는 판단 — 감소하는 쪽(축의 왼쪽)도 된다 — 을 빼면 오른쪽의 α 하나만 남는다.
     drop: (h, e, u, w) => parts(h, e, u, w).right,
@@ -135,29 +149,32 @@ export const quadInterval = spec<A>({
       answer: `$${v.answer}$`,
       answerError: `증가하는 쪽의 $\\alpha=${v.right}$만 답했다.`,
       steps: [
-        `$f(x)=${vertex}$이므로 축은 직선 $x=${h}$이다. $X$가 축의 양쪽에 걸치면 같은 함숫값이 두 번 나오므로 $X$는 축의 한쪽에 있다. $f(x)=${v.p}$에서 $x=${h + u}$ 또는 $x=${h - u}$이고, $f(x)=${v.q}$에서 $x=${h + w}$ 또는 $x=${h - w}$이다.`,
+        `$f(x)=${vertex}$이므로 축은 직선 $x=${h}$이다. $f(x)=${v.p}$에서 $x=${h + u}$ 또는 $x=${h - u}$이다.`,
         [
-          `$X$가 축의 오른쪽에 있으면 $f$는 증가하므로 $f(\\alpha)=${v.p}$, $f(\\beta)=${v.q}$이고 $\\alpha=${v.right}$이다.`,
-          `$f(\\alpha)=${v.p}$, $f(\\beta)=${v.q}$를 세웠으나 $\\alpha$를 구하지 않았다.`,
+          `축의 양쪽에 걸치면 같은 값이 두 번 나오므로 $X$는 축의 한쪽에 있다. 오른쪽이면 증가하므로 $f(\\alpha)=${v.p}$, $\\alpha=${v.right}$이다.`,
+          `$f(\\alpha)=${v.p}$를 세웠으나 $\\alpha$를 구하지 않았다.`,
           `$\\alpha=${v.right}$, $\\beta=${h + w}$를 먼저 구해도 된다.`,
           `$\\alpha=${h - u}$를 골라 축의 왼쪽 값을 썼다.`,
           undefined,
-          { points: 2, evidence: `$\\alpha=${v.right}$` },
+          {
+            points: 2,
+            evidence: `축의 한쪽에 있는 까닭과 $\\alpha=${v.right}$`,
+          },
         ],
-        `$X$가 축의 왼쪽에 있으면 $f$는 감소하므로 $\\alpha$가 공역의 가장 큰 값에 대응한다.`,
+        `$f(x)=${v.q}$에서 $x=${h + w}$ 또는 $x=${h - w}$이다.`,
         [
-          `따라서 $f(\\alpha)=${v.q}$, $f(\\beta)=${v.p}$이고 $\\alpha=${v.left}$이다.`,
+          `왼쪽이면 감소하므로 $\\alpha$가 공역의 가장 큰 값에 대응하여 $f(\\alpha)=${v.q}$, $\\alpha=${v.left}$이다.`,
           `축의 왼쪽인 경우를 세웠으나 $\\alpha$를 구하지 않았다.`,
           `$\\alpha=${v.left}$, $\\beta=${h - u}$를 먼저 구해도 된다.`,
           `끝점을 엇갈리지 않고 $f(\\alpha)=${v.p}$로 놓아 $\\alpha=${h - u}$를 얻었다.`,
           undefined,
-          { points: 3, evidence: `$\\alpha=${v.left}$` },
+          { points: 3, evidence: `감소하는 까닭과 $\\alpha=${v.left}$` },
         ],
         [
-          `따라서 모든 $\\alpha$의 값의 합은 $${v.right}+${wrap(v.left)}=${v.answer}$이다.`,
+          `모든 $\\alpha$의 값의 합은 $${v.right}+${wrap(v.left)}=${v.answer}$이다.`,
           `두 $\\alpha$를 구했으나 더하지 않았다.`,
           `$\\alpha$의 값을 $${v.right}$, $${v.left}$로 적고 합을 구해도 된다.`,
-          `$\\beta$의 값까지 더했다.`,
+          `$\\beta$의 값까지 더해 $${4 * h}$를 얻었다.`,
           undefined,
           { points: 1, evidence: "$\\alpha$의 값의 합" },
         ],

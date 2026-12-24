@@ -9,7 +9,7 @@
 import { need, res } from "../../check";
 import { spec } from "../../spec";
 import { grid, spread } from "../../common1/grid";
-import { fracText, steady } from "./kit";
+import { fracText, pinned, steady } from "./kit";
 
 const FUNC = "h2-03-01-c1";
 const SYSTEM = "h1-02-24-c2";
@@ -158,6 +158,10 @@ function slips(s: number, t: number, c: number, k: number): [number, string][] {
   return [...small.slice(0, take), ...large.slice(0, 4 - take)];
 }
 
+/** x 와 y 를 함께 늘려(x=λu, y=λv, b=λb') 같아지는 문항의 열쇠 — k, c 가 함께 λ 배, 개수는 그대로 */
+const scaleKey = (s: number, t: number, c: number, k: number) =>
+  `${t + s}|${c / Math.abs(k)}|${pairs(s, t, c, k).length}`;
+
 export const pairCount = spec<A>({
   key: "piecewise-bijection-integer-pairs",
   format: "객관식",
@@ -193,7 +197,19 @@ export const pairCount = spec<A>({
         const right = pairs(...a).length;
         return slips(...a).every(([v]) => v > right);
       };
-      return [...all.filter(first), ...all.filter((a) => !first(a))];
+      const ordered = [...all.filter(first), ...all.filter((a) => !first(a))];
+      // 3b13bc954 재검토를 지난 문항 — 글자까지 그대로 둔다(`pinned`). 118번 [−2, −4, 2, 1] 은 113번 [−2, −4, 4, 2] 와
+      // x · y 를 함께 두 배로 늘린 같은 문항이고 답(3)도 같아, 같은 «모두 음수» 갈래의 [−4, −1, 6, 2] 로 바꿨다(재검토 3 —
+      // 118번이 이 유형의 하나뿐인 정답 ③ 이라 빼기만 하면 정답 번호가 ① · ② 둘뿐이다).
+      return pinned(ordered, [
+        "[6,2,4,1]",
+        "[-4,-1,6,2]",
+        "[6,3,3,-1]",
+        "[-2,-4,4,2]",
+        "[2,5,3,1]",
+        "[-3,-3,8,2]",
+        "[5,4,5,1]",
+      ]);
     },
     test: (s, t, c, k) => {
       const n0 = pairs(s, t, c, k).length;
@@ -219,7 +235,12 @@ export const pairCount = spec<A>({
     // a 를 옮기면(a → a−s) 첫 기울기가 a, 둘째가 T−a(T=t+s)가 되고 b=Tk+c−2ak 이다. 여기서 a → T−a(두 기울기의 자리
     // 바꿈)로 옮기면 b=T(−k)+c−2(−k)a 가 되어 경계의 부호만 바뀐다(재검토 1 — a→−a−2 와 두 조각의 자리 바꿈으로 같은 짝).
     // |k|, T, c 가 같으면 같은 문항이다.
-    same: (s, t, c, k) => [`h2f2:pair-count:${Math.abs(k)}|${t + s}|${c}`],
+    // x 와 y 를 함께 늘리면(x=λu, y=λv, b=λb') 경계 k 와 상수 c 가 함께 λ 배 — c/|k| 가 같고 개수도 같으면 같은 문항이다
+    // (재검토 3: 113 · 118, 정답이 둘 다 3).
+    same: (s, t, c, k) => [
+      `h2f2:pair-count:${Math.abs(k)}|${t + s}|${c}`,
+      `h2f2:pair-count-scale:${scaleKey(s, t, c, k)}`,
+    ],
     count: 8,
     drop: (s, t, c, k) => `$${pairs(s, t, c, k, { noB: true }).length}$`,
     audit: (s, t, c, k) => {

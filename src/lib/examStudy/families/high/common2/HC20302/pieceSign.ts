@@ -239,6 +239,13 @@ export const pieceSign = spec<A>({
       const [d1, d2] = domains(k);
       if (readSum(p1, d1, p2, d2)[0] !== total(s)) return "다시 푼 합이 다름";
       if (!kind && !args[7]) return "공통 상수가 0";
+      if (kind) {
+        // 해설에 적는 a²−(r₁+r₂)a+r₁r₂=0 이 이음매의 식을 정리한 a²+(m₁−m₂)ka+(k₁−k₂)k+c₁−c=0 과 같은가(재검토 1)
+        const [, , , , , , r1, c] = args;
+        const { r2, c1 } = seam(k, m1, k1, m2, k2, r1, c);
+        if (-(r1 + r2) !== (m1 - m2) * k || r1 * r2 !== (k1 - k2) * k + c1 - c)
+          return "전개식과 인수분해가 다름";
+      }
       return false;
     },
   },
@@ -282,7 +289,8 @@ export const pieceSign = spec<A>({
     const kt = k < 0 ? `(${k})` : `${k}`;
     const left = `${slopeText(m1, k1)}\\times ${kt}+a^2${constText(c1)}`;
     const right = `${slopeText(m2, k2)}\\times ${kt}${constText(c)}`;
-    const lin = -(m1 - m2) * k;
+    // (a−r₁)(a−r₂)=a²−(r₁+r₂)a+r₁r₂ — 일차항은 두 근의 합의 부호를 바꾼 것(재검토 1: 부호가 뒤집혀 있었다)
+    const lin = -(r1 + r2);
     const eqText = `a^2${lin ? `${lin > 0 ? "+" : "-"}${Math.abs(lin) === 1 ? "" : Math.abs(lin)}a` : ""}${constText(r1 * r2)}`;
     const factor = (r: number) => `(a${r > 0 ? "-" : "+"}${Math.abs(r)})`;
     const slopes = (a: number) => `$${m1 * a + k1}$, $${m2 * a + k2}$`;

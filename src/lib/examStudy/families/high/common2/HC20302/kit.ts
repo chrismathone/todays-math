@@ -130,6 +130,26 @@ export function placeAnswer<W extends readonly [string, string]>(
   const chosen = [...ahead.slice(0, take), ...behind.slice(0, 4 - take)];
   return [...chosen, ...wrong.filter((w) => !chosen.includes(w))];
 }
+/**
+ * 검토를 지난 문항을 글자까지 그대로 두는 후보 목록. 객관식 정답 번호는 차시 전체에서 등록한 차례대로 세어 고르므로,
+ * 앞 유형의 문항 하나가 바뀌면 뒤 유형이 고르는 문항도 바뀐다(3b13bc954 재검토 뒤 고침에서 판별 · 이음매 묶음의 지나간
+ * 문항이 그렇게 바뀌었다). 검토를 지난 조건과 일부러 새로 넣는 조건(`keep`)만 후보로 두면 고르는 차례와 상관없이 그
+ * 문항이 그대로 나온다. 조건은 `key`(없으면 `JSON.stringify`)의 글로 적는다. 생성기의 후보에 없는 조건을 적으면 던진다 —
+ * 정의역 · test · audit 는 그대로 지나야 한다.
+ */
+export function pinned<T>(
+  all: Iterable<T>,
+  keep: readonly string[],
+  key: (a: T) => string = (a) => JSON.stringify(a),
+): T[] {
+  const byKey = new Map<string, T>();
+  for (const a of all) if (!byKey.has(key(a))) byKey.set(key(a), a);
+  return keep.map((k) => {
+    const a = byKey.get(k);
+    if (a === undefined) throw Error(`고정한 조건이 후보에 없다: ${k}`);
+    return a;
+  });
+}
 /** 글의 씨앗(정답 번호를 돌리는 데 쓴다) */
 export const seedOf = (text: string) =>
   [...text].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 100003, 7);
