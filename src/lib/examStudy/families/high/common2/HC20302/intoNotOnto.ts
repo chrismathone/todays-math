@@ -266,8 +266,9 @@ export const intoNotOnto = spec<A>({
       const where =
         f.h === s || f.h === t ? "$X$의 끝에 있으므로" : "$X$ 밖에 있으므로";
       const up = valueAt(e, t) > valueAt(e, s);
+      // fix302d 1: 꼭짓점의 꼴로 바꿀 것이 없으면(h=0) 같은 식을 두 번 쓰지 않는다.
       if (f.kind === "quad")
-        return `$f(x)=${e}=${vertex(f)}$의 그래프의 축 $x=${f.h}$가 ${where} $X$에서 $f(x)$는 ${up ? "증가" : "감소"}하여 일대일함수이다`;
+        return `$f(x)=${vertex(f) === e ? e : `${e}=${vertex(f)}`}$의 그래프의 축 $x=${f.h}$가 ${where} $X$에서 $f(x)$는 ${up ? "증가" : "감소"}하여 일대일함수이다`;
       return `$f(x)=${e}$의 그래프는 $x=${f.h}$에서 꺾이는데 $x=${f.h}$가 ${where} $X$에서 $f(x)$는 ${up ? "증가" : "감소"}하여 일대일함수이다`;
     };
     const endsLine = (f: F) => {

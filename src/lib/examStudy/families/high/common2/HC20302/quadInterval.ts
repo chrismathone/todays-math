@@ -149,26 +149,30 @@ export const quadInterval = spec<A>({
       answer: `$${v.answer}$`,
       answerError: `증가하는 쪽의 $\\alpha=${v.right}$만 답했다.`,
       steps: [
-        `$f(x)=${vertex}$이므로 축은 직선 $x=${h}$이다. $f(x)=${v.p}$에서 $x=${h + u}$ 또는 $x=${h - u}$이다.`,
+        // fix302d 3: 버린 근의 까닭(축의 어느 쪽인지)과 다른 쪽 끝 f(β) 를 해설과 만점 문장에 둔다.
+        `$f(x)=${vertex}$이므로 축은 직선 $x=${h}$이다. 축의 양쪽에 걸치면 같은 값이 두 번 나오므로 $X$는 축의 한쪽에 있다.`,
+        `$f(x)=${v.p}$에서 $x=${h + u}$ 또는 $x=${h - u}$이고, $f(x)=${v.q}$에서 $x=${h + w}$ 또는 $x=${h - w}$이다.`,
         [
-          `축의 양쪽에 걸치면 같은 값이 두 번 나오므로 $X$는 축의 한쪽에 있다. 오른쪽이면 증가하므로 $f(\\alpha)=${v.p}$, $\\alpha=${v.right}$이다.`,
-          `$f(\\alpha)=${v.p}$를 세웠으나 $\\alpha$를 구하지 않았다.`,
-          `$\\alpha=${v.right}$, $\\beta=${h + w}$를 먼저 구해도 된다.`,
+          `오른쪽이면 증가하므로 $f(\\alpha)=${v.p}$, $f(\\beta)=${v.q}$이고, $\\alpha\\ge ${h}$이므로 $\\alpha=${v.right}$, $\\beta=${h + w}$이다.`,
+          `$f(\\alpha)=${v.p}$를 세웠으나 축의 오른쪽 근을 고르지 않았거나 $f(\\beta)=${v.q}$를 확인하지 않았다.`,
+          `$\\alpha=${v.right}$, $\\beta=${h + w}$를 먼저 구하고 두 끝의 함숫값을 확인해도 된다.`,
           `$\\alpha=${h - u}$를 골라 축의 왼쪽 값을 썼다.`,
           undefined,
           {
             points: 2,
-            evidence: `축의 한쪽에 있는 까닭과 $\\alpha=${v.right}$`,
+            evidence: `$\\alpha\\ge ${h}$로 고른 $\\alpha=${v.right}$와 $f(\\beta)=${v.q}$`,
           },
         ],
-        `$f(x)=${v.q}$에서 $x=${h + w}$ 또는 $x=${h - w}$이다.`,
         [
-          `왼쪽이면 감소하므로 $\\alpha$가 공역의 가장 큰 값에 대응하여 $f(\\alpha)=${v.q}$, $\\alpha=${v.left}$이다.`,
-          `축의 왼쪽인 경우를 세웠으나 $\\alpha$를 구하지 않았다.`,
-          `$\\alpha=${v.left}$, $\\beta=${h - u}$를 먼저 구해도 된다.`,
+          `왼쪽이면 감소하므로 $f(\\alpha)=${v.q}$, $f(\\beta)=${v.p}$이고, $\\beta\\le ${h}$이므로 $\\alpha=${v.left}$, $\\beta=${h - u}$이다.`,
+          `축의 왼쪽인 경우를 세웠으나 축의 왼쪽 근을 고르지 않았거나 $f(\\beta)=${v.p}$를 확인하지 않았다.`,
+          `$\\alpha=${v.left}$, $\\beta=${h - u}$를 먼저 구하고 두 끝의 함숫값을 확인해도 된다.`,
           `끝점을 엇갈리지 않고 $f(\\alpha)=${v.p}$로 놓아 $\\alpha=${h - u}$를 얻었다.`,
           undefined,
-          { points: 3, evidence: `감소하는 까닭과 $\\alpha=${v.left}$` },
+          {
+            points: 3,
+            evidence: `감소하는 까닭 · $\\beta\\le ${h}$로 고른 $\\alpha=${v.left}$와 $f(\\beta)=${v.p}$`,
+          },
         ],
         [
           `모든 $\\alpha$의 값의 합은 $${v.right}+${wrap(v.left)}=${v.answer}$이다.`,
