@@ -121,6 +121,19 @@ export const FIXED: Readonly<Record<string, readonly (readonly unknown[])[]>> =
       [0, 16, 19],
       [0, 17, 19],
     ],
+    // 심화 첫 검토(5e120417c)를 지난 응용 벤
+    "venn-sum-both": [
+      [1, 1, 1],
+      [1, 2, 1],
+      [1, 1, 2],
+      [1, 2, 2],
+      [1, 1, 3],
+      [1, 2, 3],
+      [2, 1, 2],
+      [2, 2, 2],
+      [2, 1, 3],
+      [2, 2, 3],
+    ],
     "integer-quotient-set": [
       [0, 6, 1],
       [2, 12, -1],

@@ -14,7 +14,15 @@ import {
   made,
   SMALL,
 } from "@/lib/examStudy/families/high/common2/HC20201/ops";
-import { forcedH1 } from "@/lib/examStudy/families/high/common2/HC20201/closure-forced-elements";
+import {
+  forcedH1,
+  fr,
+  keyF,
+  sumF,
+  wrongsH1,
+  type F,
+  type HowH1,
+} from "@/lib/examStudy/families/high/common2/HC20201/closure-forced-elements";
 import {
   divisors,
   nums,
@@ -146,9 +154,9 @@ describe("HC20201", () => {
     // 문항마다 «푼 것»: H1 은 반드시 속하는 원소(k−x · k/x 는 같은 k 에서), H2 는 같은 s · c 에서 N 의 양의 약수
     const work: Record<string, (a: number[]) => { at: string; set: string[] }> =
       {
-        "closure-forced-elements": ([form, a, b, k]) => ({
+        "closure-forced-elements": ([form, a, b, c, k]) => ({
           at: form === 0 ? "0" : `${form},${k}`,
-          set: forcedH1(form, a, b, k).map(([p, q]) => `${p}/${q}`),
+          set: forcedH1(form, a, b, c, k).map(([p, q]) => `${p}/${q}`),
         }),
         "two-membership-letter": ([n, s, c]) => ({
           at: `${s},${c}`,
@@ -172,6 +180,124 @@ describe("HC20201", () => {
         }
       // 들어 있는 짝이 실제로 있어야 이 시험이 무엇을 지킨다
       expect(nested, key).toBeGreaterThan(0);
+    }
+  });
+
+  it("H1: 오답 설명에 적힌 실수대로 처음부터 다시 계산하면 그 보기의 값이고 정답과 다르다(심화 첫 검토 3)", () => {
+    const s = lesson.specs.find((x) => x.key === "closure-forced-elements")!;
+    // 실수의 표(`how`)를 이 시험이 따로 풀어 본다 — 유형의 식을 쓰지 않는다
+    const simulate = (x: number[], how: HowH1): F | undefined => {
+      const [form, a, b, c, k] = x;
+      if (form === 0) {
+        const f = (v: F): F | undefined =>
+          v[0] === v[1] ? undefined : fr(v[1], v[1] - v[0]);
+        const inv = (v: F): F | undefined =>
+          v[0] === 0 ? undefined : fr(v[1], v[0]);
+        if (how.rule === "1/x") {
+          const y = inv(fr(a));
+          return y && (keyF(y) === keyF(fr(a)) ? fr(a) : sumF([fr(a), y]));
+        }
+        const y = f(fr(a));
+        const z = y && f(y);
+        if (!y || !z) return undefined;
+        if (how.rule === "1/(1-x),3swap") {
+          const w = inv(z);
+          return w && sumF([fr(a), y, w]);
+        }
+        if (how.once) return sumF([fr(a), y]);
+        const set = [fr(a), y, z].filter(
+          (v) => keyF(v) !== keyF(fr(how.drop ?? NaN)),
+        );
+        return sumF([
+          ...set,
+          ...(how.again !== undefined ? [fr(how.again)] : []),
+        ]);
+      }
+      const rules: Record<string, (v: number) => number> = {
+        f: (v) => (form === 1 ? k - v : k / v),
+        "x-k": (v) => v - k,
+        "k+x": (v) => v + k,
+        kx: (v) => k * v,
+      };
+      const r = rules[how.rule];
+      const given = [a, b, c];
+      let vals: number[];
+      if (how.once) {
+        const images = given.map(r);
+        vals = how.dup
+          ? [...given, ...images]
+          : [...new Set([...given, ...images])];
+      } else {
+        const set = new Set(given);
+        for (let grew = true; grew;) {
+          grew = false;
+          for (const v of [...set])
+            if (v !== how.skip && !set.has(r(v))) {
+              set.add(r(v));
+              grew = true;
+            }
+        }
+        vals = [...set].filter((v) => v !== how.drop);
+      }
+      return fr(vals.reduce((t, v) => t + v, 0));
+    };
+    let n = 0;
+    for (const x of usable(s) as number[][]) {
+      const right = keyF(
+        sumF(forcedH1(...(x as [number, number, number, number, number]))),
+      );
+      for (const [value, why, how] of wrongsH1(
+        ...(x as [number, number, number, number, number]),
+      )) {
+        const again = simulate(x, how);
+        expect(again && keyF(again), `${JSON.stringify(x)} ${why}`).toBe(
+          keyF(value),
+        );
+        expect(keyF(value), `${JSON.stringify(x)} ${why}`).not.toBe(right);
+        n += 1;
+      }
+      // 정수를 원소로 하는 꼴의 보기는 정수다(심화 첫 검토 6)
+      if (x[0] !== 0)
+        for (const [value] of wrongsH1(
+          ...(x as [number, number, number, number, number]),
+        ))
+          expect(value[1], JSON.stringify(x)).toBe(1);
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+
+  it("H2 · H4: 흔한 빠뜨림마다 답이 정답과 다르다(심화 첫 검토 4 · 5)", () => {
+    const h2 = lesson.specs.find((x) => x.key === "two-membership-letter")!;
+    for (const [n, s, c] of usable(h2) as number[][]) {
+      const ds = divisors(n);
+      const pm = [...ds, ...ds.map((d) => -d)];
+      const right = sum(
+        ds.map((d) => d - s).filter((a) => ds.includes(a * a + c)),
+      );
+      const wrong = {
+        양수만: sum(
+          ds.map((d) => d - s).filter((a) => a > 0 && ds.includes(a * a + c)),
+        ),
+        음의약수까지: sum(
+          pm.map((d) => d - s).filter((a) => pm.includes(a * a + c)),
+        ),
+        첫조건만: sum(ds.map((d) => d - s)),
+      };
+      for (const [name, v] of Object.entries(wrong))
+        expect(v, `${n},${s},${c} ${name}`).not.toBe(right);
+    }
+    const h4 = lesson.specs.find((x) => x.key === "distinct-letter-elements")!;
+    for (const [p, c, k] of usable(h4) as number[][]) {
+      const r = Math.sqrt(k - c);
+      const ok = (a: number) => new Set([p, a, a * a + c]).size === 3;
+      const right = sum([...new Set([k, r, -r])].filter(ok));
+      const wrong = {
+        음수근을빠뜨림: sum([...new Set([k, r])].filter(ok)),
+        되넣지않음: sum([...new Set([k, r, -r])]),
+        첫경우만: sum([k].filter(ok)),
+      };
+      for (const [name, v] of Object.entries(wrong))
+        expect(v, `${p},${c},${k} ${name}`).not.toBe(right);
     }
   });
 });

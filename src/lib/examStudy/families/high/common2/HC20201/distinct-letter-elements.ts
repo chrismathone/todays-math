@@ -59,15 +59,16 @@ export const distinctLetterElements = spec<A>({
   args: [],
   more: {
     domain:
-      "p 는 −5 ~ 8(0 아님), k 는 −4 ~ 9(0 · p 아님), c 는 0 아님 (k−c 는 0 보다 큰 제곱수)",
-    when: "±r 가운데 하나가 p 와 같아 버리고, a=k 와 다른 근이 남는다. 줄마다의 흔한 오류(첫 경우만 · a=k 를 잘못 버림 · 음의 근을 빠뜨림 또는 이항의 부호 · 되넣지 않음)를 끝까지 이어 간 합이 정답과 다르다.",
-    branch: "양의 근을 버림 / 음의 근을 버림",
+      "p 는 1 ~ 8, k 는 −4 ~ 9(0 · p 아님), c 는 0 아님 (k−c 는 0 보다 큰 제곱수)",
+    when: "양의 근 r 이 p 와 같아 버리고, a=k 와 음의 근이 남는다. 줄마다의 흔한 오류(첫 경우만 · a=k 를 잘못 버림 · 음의 근을 빠뜨림 · 되넣지 않음)를 끝까지 이어 간 합이 정답과 다르다.",
+    branch: "속하는 수가 양수 / 음수",
     load: "후보 셋",
     each: () => {
       const out: A[] = [];
       // k 의 부호와 크기가 고루 나오게 섞은 차례
       for (const k of [3, -2, 5, 1, -4, 6, 2, -3, 4, -1, 9, 7, 8])
-        for (let p = -5; p <= 8; p += 1)
+        // 고정 원소는 양수다 — 음수면 버릴 근이 늘 음수라 «음수인 근을 빠뜨림»이 정답을 낸다(심화 첫 검토 3)
+        for (let p = 1; p <= 8; p += 1)
           for (let r = 1; r <= 5; r += 1) {
             const c = k - r * r;
             if (k !== 0 && p !== 0 && p !== k && c !== 0) out.push([p, c, k]);
@@ -120,7 +121,7 @@ export const distinctLetterElements = spec<A>({
     const e = errorsH4(p, c, k);
     const kv = k * k + c;
     return {
-      branch: e.plusOut ? "양의 근을 버림" : "음의 근을 버림",
+      branch: k > 0 ? "속하는 수가 양수" : "속하는 수가 음수",
       slots: [p, c, k],
       answer: `$${total}$`,
       steps: [
@@ -134,7 +135,7 @@ export const distinctLetterElements = spec<A>({
         ],
         [
           `$a=${k}$이면 $${sq(c)}=${kv}$이므로 세 원소는 $${p}$, $${k}$, $${kv}$이고 서로 다르다.`,
-          `$a=${k}$일 때 $${sq(c)}$의 값을 구했으나 세 원소가 서로 다른지의 판단이 틀렸다.`,
+          `$a=${k}$일 때 $${sq(c)}$의 값을 구했으나 세 원소가 서로 다른지의 판단이 없거나 틀렸다.`,
           `세 원소를 모두 적어 같은 것이 있는지 보아도 된다.`,
           `$a=${k}$를 세 원소가 되지 않는다고 잘못 버렸다(답 $${e.first}$).`,
         ],
@@ -148,7 +149,7 @@ export const distinctLetterElements = spec<A>({
         ],
         [
           `${second.map((a) => why(a)).join(". ")}.`,
-          "두 값을 되넣었으나 그 가운데 하나의 판단이 틀렸다.",
+          "두 값을 되넣었으나 그 가운데 하나의 판단이 없거나 틀렸다.",
           `값마다 세 원소를 모두 적어 같은 것이 있는지 보아도 된다.`,
           `되넣어 확인하지 않아 버릴 값까지 더했다(답 $${e.noCheck}$).`,
         ],

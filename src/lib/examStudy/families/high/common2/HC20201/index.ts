@@ -44,7 +44,7 @@ export const lesson: HighLessonSpecs = {
       integerQuotientSet,
     ].map((s) => fixed(s as HighSpec)),
     // 응용 벤(두 집합을 모두 읽는다)
-    vennSumBoth,
+    fixed(vennSumBoth as HighSpec),
     // 심화 — 고정표 뒤에 둔다(앞 유형의 고른 조건에 닿지 않게).
     closureForcedElements,
     twoMembershipLetter,
