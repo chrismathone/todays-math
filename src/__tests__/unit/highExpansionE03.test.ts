@@ -20,6 +20,11 @@ const v1 = highItemFamilies().filter((f) => f.high.lesson === LESSON);
 const wide = highExpansionFamilies().filter((f) => f.high.lesson === LESSON);
 const sizeOf = (f: (typeof v1)[number]) =>
   f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
+/** 두 twin 열쇠(글 하나나 글 목록)가 하나라도 같은가. `pickMore`는 열쇠 하나만 겹쳐도 같은 문항으로 본다. */
+const shared = (x: unknown, y: unknown) => {
+  const xs = [x].flat().map(String);
+  return [y].flat().some((k) => xs.includes(String(k)));
+};
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const HC10203_CELLS = {
@@ -29,22 +34,25 @@ const HC10203_CELLS = {
   // linear-equation-with-conjugate는 셋(설명이 있는 오답이 넷뿐이라 정답 번호가 값의 크기로 정해짐)
   "응용 객관식": 18,
   "응용 단답형": 20,
-  "응용 서술형": 20,
+  // real-or-pure-by-conjugate는 걷음(«0이 아닌»이 답을 가르는 갈래를 공개 다섯 가운데 넷이 써 절반을 넘음 — 검토 61~65)
+  "응용 서술형": 15,
   // judge-conjugate-claims는 늘리지 않음(조건이 보기 묶음의 번호뿐이고 공개 다섯이 다 씀)
   "심화하 객관식": 19,
   "심화하 단답형": 20,
   "심화하 서술형": 20,
   // count-integer-parts-by-completing은 늘리지 않음(답이 4, 8, 12, 16뿐이고 보기가 답만으로 정해져 공개 문항과 같음)
-  // pure-quotient-gives-product도 셋(정답 번호가 한 곳에 삼분의 일을 넘음)
-  "심화중 객관식": 13,
-  "심화중 단답형": 20,
-  "심화중 서술형": 20,
+  // pure-quotient-gives-product는 하나(곱의 범위로 고를 수 없는 조건은 정답이 ③, ⑤에만 오고, 둘이면 갈래마다 절반이
+  // 참 — 검토 101 · 102)
+  "심화중 객관식": 11,
+  // multiplier-between-number-and-conjugate는 셋 · smallest-product-with-real-parameter는 하나(검토 공통 결정의 열쇠)
+  "심화중 단답형": 18,
+  "심화중 서술형": 16,
   // extreme-product-of-difference는 셋(정답이 오답의 한쪽 끝 가까이에 옴)
   "심화상 객관식": 18,
   "심화상 단답형": 20,
-  // conjugate-satisfies-same-cubic은 셋, coprime-parts-with-whole-quotient는 늘리지 않음(공개 다섯 가운데 넷이 한 갈래 ·
+  // conjugate-satisfies-same-cubic은 하나(실수배 · 맞바꿈까지 막음 — 검토 141 · 142), coprime-parts-with-whole-quotient는 늘리지 않음(공개 다섯 가운데 넷이 한 갈래 ·
   // 다른 갈래는 답이 늘 (1, 1))
-  "심화상 서술형": 13,
+  "심화상 서술형": 11,
 };
 
 describe("HC10203 확장 판", () => {
@@ -120,9 +128,7 @@ describe("HC10203 확장 판", () => {
       const s = x03Extra.find((t) => t.key === key);
       const twin = (s?.more as unknown as { twin?: Twin } | undefined)?.twin;
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(
-        JSON.stringify(twin!(...b)),
-      );
+      expect(shared(twin!(...a), twin!(...b)), key).toBe(true);
     }
   });
   it("같은 문항(실수배 · 부호 · 켤레 · 묻는 값만 다름)은 늘린 공개 유형의 twin 열쇠가 같다", () => {
@@ -131,9 +137,7 @@ describe("HC10203 확장 판", () => {
     for (const [key, a, b] of SAME_MORE) {
       const twin = more[key]?.twin;
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(
-        JSON.stringify(twin!(...b)),
-      );
+      expect(shared(twin!(...a), twin!(...b)), key).toBe(true);
     }
   });
   // 총괄 기준 3: 확장 판에서 새로 쓴 오답 설명은 발문에서 다시 계산한 그 보기의 값과 맞아야 한다.
@@ -170,11 +174,33 @@ describe("HC10203 확장 판", () => {
     ][] = [
       [
         "sum-and-product-of-conjugates~2",
-        "두 수의 합에 곱하는 수를 빠뜨렸다.",
-        // 답 a²+b²+v·2a에서 v를 빠뜨린 값
+        "곱하지 않고 두 수의 합을 그대로 더했다.",
+        // 답 a²+b²+v·2a에서 v를 부호까지 버린 값(검토 — 부호를 남기면 a²+b²-2a로 읽힌다)
         (c) => {
           const [a, b] = cx(/z=([^$]+)\$와/.exec(c)![1]);
           return String(a * a + b * b + 2 * a);
+        },
+      ],
+      [
+        "mixed-conjugate-sum",
+        "켤레복소수를 쓸 때 허수부분 대신 실수부분의 부호를 바꾸었다.",
+        // 켤레 대신 -w̄, -z̄를 넣은 값 -2Re(z w̄)(검토 6 ~ 9)
+        (c) => {
+          const [z, w] = [
+            cx(/z=([^$]+)\$,/.exec(c)![1]),
+            cx(/w=([^$]+)\$에/.exec(c)![1]),
+          ];
+          return String(-2 * (z[0] * w[0] + z[1] * w[1]));
+        },
+      ],
+      [
+        "pure-mixed-product-splits-sum~2",
+        "에 곱했다.",
+        // 계수의 차의 제곱에 두 곱의 합을 곱한 값(검토 127)
+        (c) => {
+          const [a, b] = cx(/z\+w=([^$]+)\$/.exec(c)![1]);
+          const k = num(c, /\$\((\d+)z-w\)/);
+          return String((k - 1) ** 2 * (a * a + b * b));
         },
       ],
       [
@@ -279,9 +305,14 @@ const SAME: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
       [-2, -2],
     ],
   ],
-  // a의 평행이동 · 허수부분의 부호
+  // a의 평행이동 · 허수부분의 부호 · a를 -a로
   ["square-equals-conjugate-square", [3, 2, -1], [5, 2, 1]],
   ["square-equals-conjugate-square", [3, 2, -1], [3, -2, -1]],
+  ["square-equals-conjugate-square", [3, 2, -1], [-3, 2, 1]],
+  // 넣는 수가 같고 p, q만 다름(검토 27 · 28 — 두 문항 모두 f(2-2i))
+  ["real-coefficient-conjugate-value", [[2, -2], 2, 6], [[2, -2], 3, 6]],
+  // 한 수에 i를 곱함(검토 공통 결정)
+  ["mixed-conjugate-sum", [1, 2, 3, -1], [-2, 1, 3, -1]],
 ];
 
 /** 늘린 공개 유형에서 같은 문항이라 볼 짝 */
@@ -334,8 +365,6 @@ const SAME_MORE: [key: string, a: readonly unknown[], b: readonly unknown[]][] =
     // 묶은 수가 같음(차례 · 부호)
     ["group-four-conjugate-terms", [0, [1, 2], [2, 1]], [0, [2, 1], [1, 2]]],
     ["real-sum-of-conjugate-quotients", [[2, 3]], [[-4, 6]]],
-    // 근의 부호를 모두 바꿈
-    ["real-or-pure-by-conjugate", [0, [1, 3], [2, 4]], [0, [-3, -1], [-4, -2]]],
     // 분자의 배수 k만 다름
     ["reciprocal-sum-with-equal-products", [[2, 1], 5, 1], [[4, 2], 10, 3]],
     // 켤레 · z를 -z̄로
@@ -384,4 +413,35 @@ const SAME_MORE: [key: string, a: readonly unknown[], b: readonly unknown[]][] =
     // 횟수만 다름(같은 홀짝)
     ["repeat-conjugate-then-add", [[1, 2], [0, 1], 11], [[1, 2], [0, 1], 13]],
     ["conjugate-satisfies-same-cubic", [[1, 2]], [[-1, 2]]],
+    // 검토 공통 결정(배수 · 부호 · 평행이동 · 두 부분의 맞바꿈 · 켤레)
+    // 공개 141의 1+2i와 늘린 141의 2-4i(켤레의 두 배)
+    ["conjugate-satisfies-same-cubic", [[1, 2]], [[2, -4]]],
+    // t의 평행이동(공개 118 · 늘린 120), 직선의 실수배(늘린 120 · 121), z에 i를 곱함(공개 120 · 늘린 120)
+    [
+      "smallest-product-with-real-parameter",
+      [[1, -3], -1, 3],
+      [[1, -3], -1, -1],
+    ],
+    [
+      "smallest-product-with-real-parameter",
+      [[1, -3], -1, -1],
+      [[1, -3], -2, -2],
+    ],
+    [
+      "smallest-product-with-real-parameter",
+      [[3, 1], 3, -2],
+      [[1, -3], -1, -1],
+    ],
+    // z를 z+1로(공개 97 · 늘린 102와 같은 꼴)
+    ["pure-quotient-gives-product", [1, 4, -4], [2, 5, -6]],
+    // 발문의 u²에 i를 곱해 두 배(공개 109 · 늘린 111)
+    ["multiplier-between-number-and-conjugate", [1, [3, 2]], [1, [1, 5]]],
+    // 두 부분의 맞바꿈(공개 73 · 늘린 82)
+    ["number-from-square-sum-and-product", [0, 6, 5], [0, 5, 6]],
+    // 합과 곱이 같고 더하는 수만 다름(늘린 49 · 50)
+    [
+      "shifted-product-from-conjugates",
+      [[-2, -3], [-3, 1], -3],
+      [[-2, -3], [-3, 1], -1],
+    ],
   ];

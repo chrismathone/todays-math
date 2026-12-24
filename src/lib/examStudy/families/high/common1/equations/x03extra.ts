@@ -32,7 +32,7 @@ import { spec, type HighCase, type HighSpec, type Wrong } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
 import { C, at, conj, div, im, mul, re } from "./check";
 import { flip, quotient, zmul, zt, type Z } from "./kit";
-import { aimAmong, gcd, least, mismatch, seatsFor } from "./xkit";
+import { aimAmong, gcd, least, mismatch, same, seatsFor } from "./xkit";
 
 const DIVIDE = "h1-02-02-c1";
 const MULTIPLY = "h1-02-02-c3";
@@ -125,7 +125,8 @@ const MX = {
   plain:
     "켤레복소수를 쓰지 않고 $zw+\\overline{z}\\times \\overline{w}$를 계산했다.",
   half: "$z\\overline{w}$의 실수부분만 구하고 두 배 하지 않았다.",
-  sign: "켤레복소수를 쓸 때 실수부분의 부호까지 바꾸었다.",
+  // 값은 -w̄, -z̄를 넣은 것(허수부분은 그대로 두고 실수부분의 부호만 바꿈 — 검토 6 ~ 9).
+  sign: "켤레복소수를 쓸 때 허수부분 대신 실수부분의 부호를 바꾸었다.",
   imag: "$z\\overline{w}$의 실수부분 대신 허수부분을 두 배 했다.",
   self: "짝을 잘못 지어 $z\\overline{z}+w\\overline{w}$를 계산했다.",
 } as const;
@@ -211,12 +212,11 @@ export const x03Extra: readonly HighSpec[] = [
       twin: (...a) => {
         const { z, w } = mxParts(a);
         const k = (u: Z, v: Z) => `${shape(u)}|${shape(v)}`;
-        return least(
-          k(z, w),
-          k(w, z),
-          k(flip(z), flip(w)),
-          k(flip(w), flip(z)),
-        );
+        return [
+          least(k(z, w), k(w, z), k(flip(z), flip(w)), k(flip(w), flip(z))),
+          // 한 수에 i를 곱하거나 두 부분을 맞바꾼 것도 같다(검토 공통 결정).
+          least(same([z, w]), same([w, z])),
+        ];
       },
       audit(...a) {
         // 인쇄된 두 수를 식으로 읽어 각 잘못을 따로 계산한다.
@@ -300,13 +300,8 @@ export const x03Extra: readonly HighSpec[] = [
       },
       count: 4,
       // 답은 주어진 값의 켤레복소수뿐이다. 모든 수를 켤레로 바꾼 것, z를 -z로 · p를 -p로 바꾼 것은 같은 문항이다.
-      twin: (z, p, q) =>
-        least(
-          `${zt(z)}|${p}|${q}`,
-          `${zt(flip(z))}|${p}|${q}`,
-          `${zt(neg(z))}|${-p}|${q}`,
-          `${zt(neg(flip(z)))}|${-p}|${q}`,
-        ),
+      // 넣는 수가 같으면(켤레 · 부호 포함) p, q만 다른 같은 문항이다(검토 공통 결정 — 27 · 28, 두 문항 모두 f(2-2i)).
+      twin: (z) => least(zt(z), zt(flip(z)), zt(neg(z)), zt(neg(flip(z)))),
     },
     make(z, p, q) {
       const v = fz(z, p, q);
@@ -457,7 +452,8 @@ export const x03Extra: readonly HighSpec[] = [
       },
       count: 4,
       // a를 평행이동하면 두 값이 함께 움직일 뿐이고, 허수부분의 부호만 바꾼 것도 같은 판단이다.
-      twin: (r1, m, r2) => `${Math.abs(m)}|${r1 - r2}`,
+      // a를 -a로 바꾼 것(두 값의 부호가 함께 바뀜)도 같다(검토 공통 결정).
+      twin: (r1, m, r2) => `${Math.abs(m)}|${Math.abs(r1 - r2)}`,
       audit(r1, m, r2) {
         // 인쇄된 두 일차식에서 0이 되는 a를 따로 구해 각 잘못을 다시 계산한다.
         const [u, v] = sqTex(r1, m, r2).map((t) => E(t));

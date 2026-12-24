@@ -10,25 +10,27 @@
 공개 문항과의 겹침 열쇠 · 갈래마다 절반)을 지키면 공개 유형 하나가 다섯까지만 늘어난다. 칸마다 공개 유형이 둘(공개 10)이라
 공개 유형만으로는 20이 천장이고, 그 위는 판단이 새로운 구조로만 채울 수 있다. 비슷한 문항으로 억지로 채우지 않았다.
 
+셋째 독립 검토(HC10201 · HC10202 고침본과 HC10203 `f2c0aa61c`)를 고친 뒤의 수다(§6). 괄호 안은 고치기 전.
+
 | 칸 | HC10201 | HC10202 | HC10203 |
 |---|---:|---:|---:|
-| 기본 객관식 | 26 | 24 | 24 |
+| 기본 객관식 | 24 (26) | 24 | 24 |
 | 기본 단답형 | 24 | 24 | 24 |
 | 기본 서술형 | 19 | 24 | 24 |
 | 응용 객관식 | 22 | 19 | 18 |
 | 응용 단답형 | 19 | 22 | 20 |
-| 응용 서술형 | 24 | 26 | 20 |
-| 심화하 객관식 | 23 | 32 | 19 |
+| 응용 서술형 | 24 | 26 | 15 (20) |
+| 심화하 객관식 | 21 (23) | 32 | 19 |
 | 심화하 단답형 | 26 | 32 | 20 |
-| 심화하 서술형 | 18 | 21 | 20 |
-| 심화중 객관식 | 16 | 11 | 13 |
-| 심화중 단답형 | 19 | 28 | 20 |
-| 심화중 서술형 | 22 | 24 | 20 |
+| 심화하 서술형 | 18 | 17 (21) | 20 |
+| 심화중 객관식 | 16 | 11 | 11 (13) |
+| 심화중 단답형 | 19 | 28 | 18 (20) |
+| 심화중 서술형 | 22 | 24 | 16 (20) |
 | 심화상 객관식 | 19 | 17 | 18 |
 | 심화상 단답형 | 16 | 24 | 20 |
-| 심화상 서술형 | 24 | 24 | 13 |
-| **합(공개 150 포함)** | **317** | **352** | **293** |
-| 늘린 문항 | 167 | 202 | 143 |
+| 심화상 서술형 | 24 | 24 | 11 (13) |
+| **합(공개 150 포함)** | **313** (317) | **348** (352) | **278** (293) |
+| 늘린 문항 | 163 (167) | 198 (202) | 128 (143) |
 
 ## 2. 차시별 유형
 
@@ -127,3 +129,82 @@
   «\dfrac{…}{1}», 값이 음수인 실수 분수의 «\dfrac{-1}{20}»)은 늘린 판에서 그 조건을 거르기만 했다. 공개한 문항 가운데
   system-after-taking-conjugate의 넷째 조건 `[[1,-3],[-2,1],[1,-1]]`(나누는 수 −i)은 해설에 «\dfrac{-2-i}{1}=-2-i»가
   찍힌다(직접 만들어 확인함). `kit.ts`의 `quotient`와 공개 문항을 고칠지는 총괄의 결정이다.
+
+## 6. 셋째 독립 검토의 반영 (2026-12-24 오후)
+
+HC10201 · HC10202 고침본과 HC10203 `f2c0aa61c`의 독립 검토(정답 오류 · 막는 흠 없음)를 차시마다 커밋으로 고쳤다. 검토의
+번호는 유형 안에서 내 덤프와 하나 둘씩 어긋나서(검토 46 · 49 = 내 49 · 50 등) 유형과 발문으로 찾았다.
+
+### 6.1 공통 결정
+
+- 같은 문항의 열쇠: `xkit.ts`에 둘을 더했다. `together`는 모든 수에 같은 실수배 · ±1 · ±i · 켤레를 함께 한 것을, `same`은
+  수마다 따로 실수배 · i 회전 · 켤레를 하고 두 부분을 맞바꾼 것을 한 열쇠로 묶는다. 평행이동은 유형마다 열쇠에서 뺐다
+  (pure-quotient-gives-product · smallest-product-with-real-parameter). 열쇠가 여럿이면 하나만 같아도 같은 문항이다 —
+  차시 시험의 짝 비교도 이 뜻(`shared`)으로 바꿨다.
+- 발문의 수를 자리마다 견주는 탐지기(실수배 · 부호 · 맞바꿈 · 켤레를 잊음)를 늘린 문항과 공개 문항 전체에 돌렸다. 후보는
+  HC10201 1 → 1 · HC10202 12 → 1 · HC10203 21 → 1. 남은 셋은 같은 문항이 아니다 — both-parts-natural-roots(n−9와 n+37 ·
+  n+41, 상수 하나만 다르고 평행이동이 아님) · integers-making-quotient-whole 공개(34와 629, 배수가 아님) ·
+  square-equals-conjugate-square(답 −5와 −1).
+- 마땅한 수가 없는 유형은 채우지 않고 줄였다(아래 «줄인 것»).
+- 서술형: 부분 점수 가운데 만점과 같은 일을 적은 것을 덜 한 상태로 고치는 손질(`lessDone`)을 세 차시 서술형에 걸었다. 기계
+  점검(부분 점수 · «보이고» 기준 · 대안이 이어지는가)에 남은 표시는 «하나만 …»으로 이미 덜 한 상태인 둘뿐이다. «보이고»
+  발문은 모두 그 사실을 적은 기준이 있다. 배점 합은 그대로다.
+
+### 6.2 HC10201 — 늘린 문항 163 (167)
+
+1. two-numbers-same-real-part(검토 11 ~ 16) · perfect-square-two-cases(82 ~ 87)를 여섯에서 넷으로. 🔴 **다섯이 아니다** —
+   갈래가 둘이고 공개 판처럼 갈래마다 절반이라 다섯은 고를 수 없다. two-numbers-same-real-part는 정답이 ①, ④, ⑤에만 와서
+   넷 가운데 한 자리에 둘이 온다(차시 시험에 이 유형만 «둘까지»로 적었다).
+2. judge-statements-by-k(40 ~ 42)의 ㄷ 오답 까닭, both-parts-natural-roots(104 ~ 106 · 155)의 만점 문장, 156 기준 2의 흔한
+   오류(«짝만 찾고 …»)를 고쳤다.
+3. difference-of-squares-pure-count(159 ~ 162): y의 범위가 한정되는 까닭을 넣고 «순서쌍»으로.
+- 새로 잡힌 짝: sum-of-absolute-values 하나(실수배) · equal-with-letters-on-both-sides(한 식의 실수배)는 열쇠만 넓혔고
+  고른 조건은 그대로다.
+
+### 6.3 HC10202 — 늘린 문항 198 (202)
+
+4. 같은 문항을 다시 골랐다: reciprocal-from-quadratic-relation(159 ~ 163 — z의 두 부분을 ±1 ~ 5로 넓혀 다섯을 지킴) ·
+   repeated-rule-returns(189 ~ 194 · 197 — 남는 횟수가 2이면 처음 수에 i를 곱해도 같다) · check-quotient-by-product(64 · 66) ·
+   make-denominator-real(30 · 33 — 분모를 i배). 91, 92, 94, 95, 97은 그대로 뒀다.
+   공통 열쇠로 새로 잡힌 짝도 바꿨다 — sum-times-difference · parts-relation-of-product · quotient-standard-form ·
+   sum-of-two-quotients 둘 · solve-for-complex-unknown 셋 · undo-wrong-operation 셋.
+5. 부분 점수(34 ~ 38 · 132 ~ 134 · 154 · 155 · 157 ~ 163 · 189 ~ 197), 124 ~ 128 기준 1, 39 대안(«우변을 좌변으로 옮겨
+   인수분해»), 132 ~ 134 기준 2의 흔한 오류(«허수부분의 식에서 우변의 부호를 바꾸어 썼다»)를 고쳤다. 41(허수 갈래)에는
+   인수분해 대안 문장이 없어 39 · 40에만 해당한다.
+- 줄인 것: do-not-divide-by-unknown 5 → 3 · real-numerators-over-complex 3 → 1(두 계수 · 두 분모의 ±i배를 막으면 공개 다섯과
+  합쳐 갈래마다 절반까지 그만 남는다).
+
+### 6.4 HC10203 — 늘린 문항 128 (143)
+
+6. 증명을 보는 기준: real-sum-of-conjugate-quotients(66 ~ 70) · fraction-real-when-products-equal(113 ~ 117) ·
+   conjugate-satisfies-same-cubic(141 ~ 143)의 첫 기준 만점에 «왜 실수인가 / 왜 둘째 등식이 서는가»를 넣고, 부분 점수는 그것을
+   못 한 상태로, 다른 풀이는 이어지는 기준에서도 점수를 받게 했다.
+7. 오답 설명은 적힌 대로 계산하면 그 값이 나오게 고쳤다 — sum-and-product-of-conjugates(«$v$를 곱하지 않고 두 수의 합을 그대로
+   더했다») · mixed-conjugate-sum(«허수부분 대신 실수부분의 부호를 바꾸었다» −2Re(z w̄)) · pure-mixed-product-splits-sum
+   («계수의 차 … 를 제곱하여 두 곱의 합에 곱했다»). 값은 차시 시험이 다시 계산한다.
+   흔한 오류대로 해도 정답이 나오던 것: conjugate-of-sum-and-product(합이 실수이면 «허수부분끼리 빼었다») ·
+   linear-equation-with-conjugate · shifted-product-from-conjugates(c가 음수이면 «뺀 수의 제곱») ·
+   system-after-taking-conjugate(98 — w가 실수인 조건을 거름).
+   101 · 102: 보기에 남는 넷 가운데 (s/2)²보다 큰 오답이 둘 이상인 조건만 둔다(곱의 범위로 고를 수 없게). 그러자 정답이 ③,
+   ⑤에만 와 셋은 한 번호가 겹치고, 둘이면 공개 다섯과 합쳐 갈래마다 절반이 차서 셋 → 하나.
+8. «0이 아닌»(61 ~ 64 real-or-pure-by-conjugate): 답을 가르는 갈래(0이 되는 값을 뺌)는 공개 다섯 가운데 넷이 이미 써서
+   갈래마다 절반을 넘는다. 발문은 공개 판의 것이라 뺄 수도 없어 🔴 **이 유형의 늘림을 걷었다**(다섯 → 0).
+   «허수 z»(100 ~ 102 pure-quotient-gives-product): 공개 발문의 낱말이라 고치지 않았다. zz̄는 공식이 정하므로 이 조건이 답을
+   가르지 않는다 — 7의 보기 고침으로 «풀지 않고 고르기»만 막았다.
+9. 같은 문항: real-coefficient-conjugate-value(26 · 28) · number-from-sum-and-difference · conjugate-of-quotient ·
+   real-sum-real-product-shown · shifted-product-from-conjugates · number-from-real-sum-and-product(80 · 81 · 82) ·
+   number-from-square-sum-and-product · product-plus-multiple-equation(87) · real-sum-and-product-force-conjugate ·
+   system-after-taking-conjugate · square-equals-conjugate-square를 다시 골랐다.
+   110 · 111 · 118: 공통 열쇠에 걸려 바꿨다 — multiplier-between-number-and-conjugate는 발문의 u²로 견주어 5 → 3,
+   smallest-product-with-real-parameter는 w의 평행이동 · 실수배 · i 회전 · 켤레를 묶어 5 → 1.
+   conjugate-satisfies-same-cubic(141 · 142)은 실수배 · 맞바꿈까지 막아 3 → 1.
+10. real-sum-real-product-shown(38 ~ 42): 판단(«합과 곱은 실수, 차는 순허수»)은 넷째 기준 만점에 넣었다. 답 칸은 공개 판의
+    검산이 정해서 바꿀 수 없다. ~2 유형의 난도 표시는 그대로다.
+
+### 6.5 맞대기
+
+고치기 전 덤프와 후 덤프를 발문으로 맞대었다. 바뀐 유형은 위에 적은 것뿐이고, 나머지는 문항 · 해설 · 채점 기준이 글자
+그대로다(HC10201 그대로 110 · HC10202 141 · HC10203 74). 차시 안의 객관식 정답 번호를 함께 세므로(`places`) 앞 유형이
+줄면 뒤 유형의 고름이 바뀔 수 있다. HC10203 의 square-equals-conjugate-square 는 중간 판에서 둘이 바뀌었다가
+pure-quotient-gives-product 를 하나로 줄이자 고치기 전의 네 문항으로 돌아왔다(새 열쇠에 걸리지 않는다). 그 밖에 이렇게
+바뀐 유형은 없다.

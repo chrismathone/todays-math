@@ -21,7 +21,7 @@
  * - coprime-parts-with-whole-quotient: 공개한 다섯 가운데 넷이 «순서쌍이 여럿임» 갈래이고, «하나뿐임» 갈래는 답이
  *   늘 (1, 1)이라 새 조건도 같은 문항이다.
  */
-import { remark } from "../../more";
+import { reline, remark, rewrong } from "../../more";
 import {
   more,
   type HighCase,
@@ -31,10 +31,21 @@ import {
 import { grid, nonzero, span, spread } from "../grid";
 import { c03 } from "./c03";
 import { flip, size, zadd, zmul, zsub, zt, type Z } from "./kit";
-import { baseOf, firstFour, gcd, least, seatsFor, spreadOut } from "./xkit";
+import {
+  baseOf,
+  eul,
+  firstFour,
+  gcd,
+  least,
+  same,
+  seatsFor,
+  spreadOut,
+  together,
+} from "./xkit";
 import { x03Extra } from "./x03extra";
 
 const base = baseOf(c03.specs);
+const BZ = "\\overline{z}";
 const neg = (z: Z): Z => [-z[0], -z[1]];
 const real = (v: number): Z => [v, 0];
 /** 두 부분이 모두 0이 아닌 복소수(두 부분의 절댓값 r 이하) */
@@ -89,7 +100,11 @@ const minusZ = (z: Z, u: number, v: number): Wrong[] => [
 ];
 /** sum-and-product-of-conjugates에서 한 가지를 빠뜨린 잘못 둘(답은 a²+b²+2av) */
 const forgot = ([a, b]: Z, v: number): Wrong[] => [
-  [a * a + b * b + 2 * a, "두 수의 합에 곱하는 수를 빠뜨렸다."],
+  // 곱하는 수가 음수이면 «빠뜨렸다»를 부호까지 남긴 것으로 읽을 수 있다(검토 — 45-6=39로 계산함). 부호까지 버린 것을 적는다.
+  [
+    a * a + b * b + 2 * a,
+    `$${v}$${eul(Math.abs(v))} 곱하지 않고 두 수의 합을 그대로 더했다.`,
+  ],
   [2 * a * v, "두 수의 곱을 더하지 않았다."],
 ];
 /** pure-mixed-product-splits-sum에서 정답 k²u+v보다 큰 잘못 둘(u=zz̄, v=ww̄) */
@@ -196,7 +211,12 @@ export const x03: HighExpansion = {
       count: 5,
       patch: keepOwn(6),
       // 답은 a²+b²+2av이다. z를 켤레로 바꾸거나 z와 곱하는 수의 부호를 함께 바꾸어도 같다.
-      twin: ([a, b], v) => `${Math.abs(a)}|${Math.abs(b)}|${a * v}`,
+      // z와 곱하는 수를 함께 k배한 것(답이 k²배)도 같다(검토 공통 결정).
+      twin: ([a, b], v) => {
+        // 실수배를 나눈 열쇠는 나누기 전의 열쇠가 같으면 같으므로 이것 하나로 둔다.
+        const g = [a, b, v].reduce((t, x) => gcd(t, Math.abs(x)), 0) || 1;
+        return `${Math.abs(a) / g}|${Math.abs(b) / g}|${(a * v) / (g * g)}`;
+      },
     }),
     "conjugate-of-quotient": more<[Z, Z]>({
       domain:
@@ -220,12 +240,16 @@ export const x03: HighExpansion = {
       },
       count: 5,
       // 분자와 분모를 저마다 실수배하거나 모두 켤레로 바꾸어도 답은 실수배 · 켤레로 바뀔 뿐이다.
+      // 분자나 분모에 ±1, ±i를 곱한 것, 두 부분을 맞바꾼 것도 같다(검토 공통 결정 — 공개 11 · 17).
       twin: (q, w) => {
         const t = zmul(q, w);
-        return least(
-          `${shape(t)}/${shape(w)}`,
-          `${shape(flip(t))}/${shape(flip(w))}`,
-        );
+        return [
+          least(
+            `${shape(t)}/${shape(w)}`,
+            `${shape(flip(t))}/${shape(flip(w))}`,
+          ),
+          same([t, w]),
+        ];
       },
     }),
     "number-from-sum-and-difference": more<[Z]>({
@@ -239,8 +263,8 @@ export const x03: HighExpansion = {
           "number-from-sum-and-difference",
         ),
       count: 5,
-      // 답을 실수배하거나 켤레로 바꾼 것은 같은 문항이다.
-      twin: (z) => way(z),
+      // 답을 실수배하거나 켤레로 바꾼 것은 같은 문항이다. 두 부분을 맞바꾼 것도 같다(검토 공통 결정 — 공개 18 · 20, 20 · 24).
+      twin: (z) => [way(z), same([z])],
     }),
     "real-sum-real-product-shown": more<[Z]>({
       domain: "z의 두 부분은 ±1~7",
@@ -253,17 +277,28 @@ export const x03: HighExpansion = {
           "real-sum-real-product-shown",
         ),
       count: 5,
-      // 켤레 · 부호만 다른 것은 같은 계산이다.
-      twin: (z) => absKey(z),
-      patch: partials([
-        [
-          0,
-          "켤레복소수는 허수부분의 부호만 바꾼 수라고 썼으나 $\\overline{z}$의 값을 쓰지 않았다.",
-        ],
-        [1, "합을 계산했으나 그 값이 실수인 까닭을 쓰지 않았다."],
-        [2, "곱을 전개했으나 $i^2=-1$을 넣어 정리하지 못했다."],
-        [3, "차를 계산했으나 그 값이 순허수인 까닭을 쓰지 않았다."],
-      ]),
+      // 켤레 · 부호만 다른 것은 같은 계산이다. 실수배, 두 부분의 맞바꿈도 같다(검토 공통 결정 — 공개 28 · 38, 41 · 42).
+      twin: (z) => [absKey(z), same([z])],
+      // 발문이 묻는 «실수인지 순허수인지»의 판단을 기준 4의 만점에 넣는다(검토 38 ~ 42). 답의 글은 공개한 검산이 정하므로
+      // 바꾸지 않는다. 마지막 줄은 판단의 까닭을 모아 적는다.
+      patch: (item) => {
+        const it = partials([
+          [
+            0,
+            "켤레복소수는 허수부분의 부호만 바꾼 수라고 썼으나 $\\overline{z}$의 값을 쓰지 않았다.",
+          ],
+          [1, "합을 계산했으나 그 값이 실수인 까닭을 쓰지 않았다."],
+          [2, "곱은 구했으나 그 값이 실수인 까닭을 쓰지 않았다."],
+          [3, "차를 계산했으나 그 값이 순허수인 까닭을 쓰지 않았다."],
+        ])(item);
+        const last = it.steps[4] as string;
+        const four = it.steps[3] as readonly string[];
+        return reline(
+          remark(it, 3, 0, `${four[0]} ${last}`),
+          4,
+          "켤레복소수와 더하거나 곱하면 허수부분이 지워지고, 빼면 실수부분이 지워진다.",
+        );
+      },
     }),
     "conjugate-of-sum-and-product": more<[Z, Z]>({
       domain: "두 수의 두 부분은 절댓값 5 이하(두 수 모두 허수)",
@@ -283,8 +318,9 @@ export const x03: HighExpansion = {
         return (!m[0] || !m[1]) && "곱이 실수이거나 순허수";
       },
       count: 5,
-      // 두 수의 맞바꿈, 모두 켤레, 모두 부호를 바꾼 것은 같은 계산이다.
-      twin: (z, w) =>
+      // 두 수의 맞바꿈, 모두 켤레, 모두 부호를 바꾼 것은 같은 계산이다. 두 수에 함께 실수배 · i배를 건 것도 같다(검토 공통
+      // 결정).
+      twin: (z, w) => [
         least(
           ...[
             [z, w],
@@ -293,12 +329,36 @@ export const x03: HighExpansion = {
             [neg(flip(z)), neg(flip(w))],
           ].flatMap(([a, b]) => [`${zt(a)}|${zt(b)}`, `${zt(b)}|${zt(a)}`]),
         ),
-      patch: partials([
-        [1, "두 수의 합을 구했으나 그 켤레복소수를 쓰지 않았다."],
-        [2, "한 수의 켤레복소수만 바르게 쓰고 합을 끝내지 못했다."],
-        [3, "두 수의 곱을 전개했으나 그 켤레복소수를 쓰지 않았다."],
-        [4, "두 켤레복소수의 곱을 전개했으나 $i^2=-1$을 넣어 정리하지 못했다."],
-      ]),
+        least(together([z, w]), together([w, z])),
+      ],
+      // 발문이 «같음을 … 보이시오»를 요구하므로 두 값이 같다는 결론을 기준 2, 4의 만점에 넣는다. 합이 실수이면 «합의
+      // 허수부분의 부호를 바꾸지 않았다»대로 해도 값이 같으므로 값이 달라지는 잘못으로 바꾼다(검토 33 · 34 · 36).
+      patch(item, z, w) {
+        let it = partials([
+          [1, "두 수의 합을 구했으나 그 켤레복소수를 쓰지 않았다."],
+          [2, "한 수의 켤레복소수만 바르게 쓰고 합을 끝내지 못했다."],
+          [3, "두 수의 곱을 전개했으나 그 켤레복소수를 쓰지 않았다."],
+          [
+            4,
+            "두 켤레복소수의 곱을 전개했으나 $i^2=-1$을 넣어 정리하지 못했다.",
+          ],
+        ])(item);
+        const add = (at: number, end: string) =>
+          (it = remark(
+            it,
+            at,
+            0,
+            `${(it.steps[at] as readonly string[])[0]} ${end}`,
+          ));
+        add(2, "따라서 $\\overline{z+w}=\\overline{z}+\\overline{w}$이다.");
+        add(
+          4,
+          "따라서 $\\overline{zw}=\\overline{z}\\times \\overline{w}$이다.",
+        );
+        if (!zadd(z, w)[1])
+          it = remark(it, 1, 3, "두 수를 더할 때 허수부분끼리 빼었다.");
+        return it;
+      },
     }),
 
     /* ── 응용 ── */
@@ -332,7 +392,16 @@ export const x03: HighExpansion = {
       // 설명이 있는 오답이 넷뿐이라 정답 번호가 값의 크기로 정해진다. 공개 문항과 합쳐 한 번호가 삼분의 일을 넘지 않는
       // 조건은 셋까지다.
       count: 3,
-      patch: keepOwn(4),
+      // 값 -(x+y)는 우변을 좌변으로 옮기며 부호를 그대로 둔 것(z 대신 -z가 나옴)이다. 어느 이항인지 적는다(검토 43 ~ 45).
+      patch: (item, ...a) =>
+        keepOwn(4)(
+          rewrong(
+            item,
+            "이항할 때 부호를 바꾸지 않았다.",
+            "우변의 수를 좌변으로 옮기면서 부호를 바꾸지 않았다.",
+          ),
+          ...a,
+        ),
       // 답 z를 실수배한 것, 등식 전체에 -1을 곱한 것은 같은 문항이다.
       twin: (p, q, z) =>
         least(`${zt(p)}|${q}|${shape(z)}`, `${zt(neg(p))}|${-q}|${shape(z)}`),
@@ -357,14 +426,25 @@ export const x03: HighExpansion = {
         );
       },
       count: 5,
-      patch: keepOwn(4),
-      // 답에 쓰이는 것은 합과 곱, 더하는 수뿐이다. 모두 켤레로 바꾸면 답도 켤레가 된다.
-      twin: (z, w, c) => {
+      // 빼는 갈래의 오답 설명은 «뺀 수»로 적는다(검토 — 빼는 갈래의 ⑤).
+      patch: (item, z, w, c) =>
+        keepOwn(4)(
+          c < 0
+            ? rewrong(
+                item,
+                "더한 수의 제곱을 빠뜨렸다.",
+                "뺀 수의 제곱을 빠뜨렸다.",
+              )
+            : item,
+          z,
+          w,
+          c,
+        ),
+      // 답에 쓰이는 것은 합과 곱, 더하는 수뿐이다. 모두 켤레로 바꾸면 답도 켤레가 된다. 합과 곱이 같으면 더하는 수만
+      // 다른 같은 문항이다(검토 공통 결정 — 평행이동, 합 -5+2i · 곱 9-7i 둘).
+      twin: (z, w) => {
         const [s, m] = [zadd(z, w), zmul(z, w)];
-        return least(
-          `${zt(s)}|${zt(m)}|${c}`,
-          `${zt(flip(s))}|${zt(flip(m))}|${c}`,
-        );
+        return least(`${zt(s)}|${zt(m)}`, `${zt(flip(s))}|${zt(flip(m))}`);
       },
     }),
     "number-from-real-sum-and-product": more<[number, number, number]>({
@@ -379,8 +459,9 @@ export const x03: HighExpansion = {
         ) as [number, number, number][],
       test: (_f, a, h) => a * a + h * h > 70 && "곱이 큼",
       count: 5,
-      // 허수부분의 부호를 고르는 조건이나 실수부분의 부호만 다른 것은 같은 문항이다.
-      twin: (_f, a, h) => `${Math.abs(a)}|${h}`,
+      // 허수부분의 부호를 고르는 조건이나 실수부분의 부호만 다른 것은 같은 문항이다. 실수배, 두 부분의 맞바꿈도 같다(검토
+      // 공통 결정 — 공개 50 · 60).
+      twin: (_f, a, h) => [`${Math.abs(a)}|${h}`, same([[a, h]])],
     }),
     "group-four-conjugate-terms": more<[number, Z, Z]>({
       domain: "두 수의 두 부분은 ±1~7",
@@ -404,7 +485,9 @@ export const x03: HighExpansion = {
       twin: (form, z, w) => {
         const s = form ? zsub(z, w) : zadd(z, w);
         const [x, y] = s.map(Math.abs).sort((p, q) => p - q);
-        return `${form}|${x}|${y}`;
+        // 묶은 수를 실수배한 것도 같다(검토 공통 결정). 나눈 열쇠 하나가 나누기 전의 열쇠를 품는다.
+        const g = gcd(x, y) || 1;
+        return `${form}|${x / g}|${y / g}`;
       },
     }),
     "real-sum-of-conjugate-quotients": more<[Z]>({
@@ -420,66 +503,44 @@ export const x03: HighExpansion = {
           "real-sum-of-conjugate-quotients",
         ),
       count: 5,
-      // 켤레 · 부호만 다른 것은 같은 값이다. 실수배는 값이 같다.
-      twin: ([a, b]) => {
-        const g = gcd(Math.abs(a), Math.abs(b));
-        return `${Math.abs(a) / g}|${Math.abs(b) / g}`;
-      },
-      patch: partials([
-        [2, "$z+\\overline{z}$와 $z\\overline{z}$ 가운데 하나만 구했다."],
-        [
-          3,
-          "곱셈 공식의 변형은 썼으나 두 값을 넣어 분자를 끝까지 계산하지 못했다.",
-        ],
-        [4, "분자와 분모의 값은 구했으나 식의 값으로 나타내지 않았다."],
-      ]),
-    }),
-    "real-or-pure-by-conjugate": more<
-      [number, readonly [number, number], readonly [number, number]]
-    >({
-      domain: "두 부분의 이차식의 근은 -4~4의 정수",
-      when: "0이 되어야 하는 이차식의 두 근이 서로 다르고, 다른 부분의 이차식과 근을 하나까지 나눈다. 근을 모두 나누면 z가 늘 0이 된다.",
-      branch: "0이 되는 값을 뺌 / 두 값이 모두 맞음",
-      load: "근의 절댓값 4 이하",
-      each: () => {
-        const roots = grid(span(-4, 4), span(-4, 4)).filter(
-          ([a, b]) => a < b,
-        ) as [number, number][];
-        return spread(
-          grid([0, 1], roots, roots),
-          "real-or-pure-by-conjugate",
-        ) as [number, readonly [number, number], readonly [number, number]][];
-      },
-      test(form, r, s) {
-        const [zero, other] = form ? [s, r] : [r, s];
-        const shared = zero.filter((v) => other.includes(v)).length;
-        if (shared === 2) return "z가 늘 0";
-        // 근이 0이면 이차식에 상수항이 없어 «-0x»가 찍히거나 근이 발문에 드러난다.
-        return [...r, ...s].includes(0) && "근이 0";
-      },
-      count: 5,
-      // x를 -x로 바꾸면(근의 부호를 모두 바꿈) 같은 문항이다.
-      twin: (form, r, s) => {
-        const k = (a: readonly number[], b: readonly number[]) =>
-          `${form}|${[...a].sort((p, q) => p - q)}|${[...b].sort((p, q) => p - q)}`;
-        return least(
-          k(r, s),
-          k(
-            r.map((v) => -v),
-            s.map((v) => -v),
+      // 켤레 · 부호만 다른 것은 같은 값이다. 실수배는 값이 같다. 두 부분을 맞바꾼 것(값의 부호만 바뀜)도 같다(검토 공통
+      // 결정 — 69 · 공개 56, 67 · 공개 58).
+      twin: ([a, b]) => same([[a, b]]),
+      // 발문이 «실수임을 보이고»를 요구하므로 증명을 기준 1에 넣는다(검토 66 ~ 70). 검산의 사실 줄 수는 공개한 판과 같아야
+      // 하므로 기준을 더하지 않고, 증명의 결론을 기준 1의 만점에 묶는다. 식의 켤레가 자기 자신임을 보이는 증명도 허용한다.
+      patch(item) {
+        const it = partials([
+          [
+            2,
+            "$z+\\overline{z}$와 $z\\overline{z}$의 값은 구했으나 주어진 식이 실수인 까닭을 보이지 못했다.",
+          ],
+          [
+            3,
+            "곱셈 공식의 변형은 썼으나 두 값을 넣어 분자를 끝까지 계산하지 못했다.",
+          ],
+          [4, "분자와 분모의 값은 구했으나 식의 값으로 나타내지 않았다."],
+        ])(item);
+        const one = it.steps[2] as readonly string[];
+        return remark(
+          remark(
+            reline(
+              it,
+              1,
+              `두 실수 $a$, $b$에 대하여 $z=a+bi$라 하면 $z+${BZ}=2a$, $z${BZ}=a^2+b^2$이다.`,
+            ),
+            2,
+            0,
+            `$z+${BZ}$와 $z${BZ}$는 모두 실수이고, $z$가 $0$이 아니면 분모 $z${BZ}$도 $0$이 아니다. 따라서 주어진 식은 실수를 $0$이 아닌 실수로 나눈 값이므로 실수이다. ${one[0]}`,
           ),
+          2,
+          2,
+          `주어진 식의 켤레복소수가 자기 자신과 같음을 보여 실수임을 밝혀도 된다. 실수부분과 허수부분의 제곱을 이용하여 구해도 되고, $z+${BZ}$를 쓰지 않는 풀이는 $z${BZ}$만 바르게 구해도 이 단계의 점수를 준다.`,
         );
       },
-      patch: (item, form) =>
-        partials([
-          [
-            1,
-            `$z${form ? "-" : "+"}\\overline{z}$를 계산했으나 어느 부분이 $0$이어야 하는지 쓰지 않았다.`,
-          ],
-          [2, "이차식을 인수분해했으나 $x$의 값을 모두 쓰지 않았다."],
-          [3, "구한 값 가운데 하나에서만 다른 부분을 확인하였다."],
-        ])(item),
     }),
+    // real-or-pure-by-conjugate는 늘리지 않는다(HC10203 검토 61 ~ 65). 발문의 «0이 아닌 복소수 z»가 답을 가르는 것은
+    // «0이 되는 값을 뺌» 갈래뿐인데, 공개한 다섯 가운데 넷이 그 갈래라 늘린 문항을 더하면 그 갈래가 절반을 넘는다. 다른
+    // 갈래(두 값이 모두 맞음)에서는 «0이 아닌»이 답을 가르지 않고, 발문은 공개한 판의 것이라 뺄 수 없다.
 
     /* ── 심화하 ── */
     "reciprocal-sum-with-equal-products": more<[Z, number, number]>({
@@ -528,8 +589,12 @@ export const x03: HighExpansion = {
       },
       count: 5,
       // 허수부분의 부호(켤레)만 다른 것, 실수부분을 모두 -1배한 것(z를 -z̄로)은 같은 문항이다.
-      twin: (a, a2, b) =>
-        least(`${a},${a2}|${Math.abs(b)}`, `${-a2},${-a}|${Math.abs(b)}`),
+      // z를 실수배한 것(z의 계수도 같은 배)도 같다(검토 공통 결정).
+      twin: (a, a2, b) => {
+        const g = [a, a2, b].reduce((t, v) => gcd(t, Math.abs(v)), 0) || 1;
+        const [p, q, h] = [a / g, a2 / g, Math.abs(b) / g];
+        return least(`${p},${q}|${h}`, `${-q},${-p}|${h}`);
+      },
     }),
     "number-from-square-sum-and-product": more<[number, number, number]>({
       domain: "실수부분 a와 허수부분의 절댓값 h는 1~7",
@@ -544,8 +609,9 @@ export const x03: HighExpansion = {
           "number-from-square-sum-and-product",
         ) as [number, number, number][],
       count: 5,
-      // 허수부분의 부호를 고르는 조건만 다른 것은 같은 문항이다.
-      twin: (_f, a, h) => `${a}|${h}`,
+      // 허수부분의 부호를 고르는 조건만 다른 것은 같은 문항이다. 실수배, 두 부분의 맞바꿈(제곱의 합의 부호만 바뀜)도
+      // 같다(검토 공통 결정 — 80 · 83, 82 · 공개 73, 80 · 81).
+      twin: (_f, a, h) => same([[a, h]]),
     }),
     "system-after-taking-conjugate": more<[Z, Z, Z]>({
       domain: "z, w의 두 부분은 절댓값 4 이하, 계수 k의 두 부분은 ±1~3(k≠1)",
@@ -568,6 +634,8 @@ export const x03: HighExpansion = {
         if (k[0] === 1 && Math.abs(k[1]) === 1) return "나누는 수가 ±i";
         const q = zadd(z, zmul(k, flip(w)));
         const p = zadd(flip(z), w);
+        // w가 실수이면 «w̄의 값을 w의 값으로 그대로 썼다»대로 해도 답이 나온다(검토 98).
+        if (!w[1]) return "w가 실수";
         if (Math.max(...[...q, ...p].map(Math.abs)) > 30) return "우변이 큼";
         return (!q[0] || !q[1] || !p[0] || !p[1]) && "우변이 실수이거나 순허수";
       },
@@ -578,24 +646,33 @@ export const x03: HighExpansion = {
         const s = (z[0] || z[1] || w[0] || w[1]) < 0 ? -g : g;
         return `${zt([z[0] / s, z[1] / s])}|${zt([w[0] / s, w[1] / s])}|${zt(k)}`;
       },
-      patch: partials([
-        [
-          1,
-          "앞의 등식의 양변에서 켤레복소수를 구한다고 했으나 새 등식을 끝까지 쓰지 않았다.",
-        ],
-        [
-          2,
-          "두 등식을 빼는 식은 세웠으나 $\\overline{w}$의 계수를 정리하지 못했다.",
-        ],
-        [
-          3,
-          "$\\overline{w}$를 구하는 나눗셈의 식은 세웠으나 계산을 끝내지 못했다.",
-        ],
-        [
-          4,
-          "$\\overline{w}$를 넣을 등식은 골랐으나 $z$를 끝까지 구하지 못했다.",
-        ],
-      ]),
+      // 네 실수로 놓고 연립하는 풀이를 기준 1, 2의 허용 풀이에 더한다(검토 95 ~ 99 — 그 풀이는 켤레를 구하는 줄이 없다).
+      patch(item) {
+        const it = partials([
+          [
+            1,
+            "앞의 등식의 양변에서 켤레복소수를 구한다고 했으나 새 등식을 끝까지 쓰지 않았다.",
+          ],
+          [
+            2,
+            "두 등식을 빼는 식은 세웠으나 $\\overline{w}$의 계수를 정리하지 못했다.",
+          ],
+          [
+            3,
+            "$\\overline{w}$를 구하는 나눗셈의 식은 세웠으나 계산을 끝내지 못했다.",
+          ],
+          [
+            4,
+            "$\\overline{w}$를 넣을 등식은 골랐으나 $z$를 끝까지 구하지 못했다.",
+          ],
+        ])(item);
+        const four =
+          "$z=a+bi$, $w=c+di$($a$, $b$, $c$, $d$는 실수)로 놓고 두 등식의 두 부분을 견주어 네 실수의 연립방정식을 세워도 된다.";
+        return [1, 2].reduce((t, at) => {
+          const line = t.steps[at] as readonly string[];
+          return remark(t, at, 2, `${line[2]} ${four}`);
+        }, it);
+      },
     }),
     "real-sum-and-product-force-conjugate": more<[Z]>({
       domain: "z의 두 부분은 ±1~7",
@@ -610,7 +687,8 @@ export const x03: HighExpansion = {
           "real-sum-and-product-force-conjugate",
         ),
       count: 5,
-      twin: (z) => absKey(z),
+      // 켤레 · 부호, 실수배, 두 부분의 맞바꿈은 같은 문항이다(검토 공통 결정 — 90 · 92).
+      twin: (z) => [absKey(z), same([z])],
       patch: partials([
         [1, "$z+w$의 허수부분을 $d$의 식으로 썼으나 $d$를 구하지 못했다."],
         [2, "곱의 허수부분을 전개했으나 $c$를 구하지 못했다."],
@@ -635,19 +713,37 @@ export const x03: HighExpansion = {
         if (!Number.isInteger(r)) return "곱이 정수가 아님";
         if (r <= (s * s) / 4) return "z가 허수가 아님";
         if (r > 40) return "곱이 큼";
+        // z가 허수이면 곱은 (s/2)²보다 크다. 그보다 큰 오답이 보기에 둘 이상 남아야 풀지 않고 고를 수 없다(검토 101 ·
+        // 102). 정답 자리를 돌린 뒤 보기에 남는 넷으로 센다.
+        const shown = firstFour(
+          keepOwn(5)(base("pure-quotient-gives-product", p, q, s), p, q, s),
+        );
+        if (shown.filter(([v]) => num(String(v)) > (s * s) / 4).length < 2)
+          return "곱의 범위로 고를 수 있음";
         return (
           !seatable("pure-quotient-gives-product", 5, [p, q, s]) &&
           "보기가 서지 않음"
         );
       },
-      // 설명이 있는 오답이 다섯뿐이라 정답 번호를 고를 폭이 좁다. 한 번호가 삼분의 일을 넘지 않는 조건은 셋까지다.
-      count: 3,
+      // 설명이 있는 오답이 다섯뿐이라 정답 번호를 고를 폭이 좁다. 한 번호가 삼분의 일을 넘지 않는 조건은 셋까지였는데,
+      // 곱의 범위로 고를 수 없는 조건만 두자(검토 101 · 102) 정답이 ③, ⑤에만 와 셋은 한 번호가 겹친다. 둘이면 공개
+      // 다섯과 합쳐 갈래마다 절반(셋)이 이미 찬다. 그래서 하나이다.
+      count: 1,
       patch: keepOwn(5),
       // 분모와 분자를 맞바꾸어도(순허수의 역수도 순허수) 같은 조건이고, z를 -z로 바꾸면 세 수의 부호가 모두 바뀐다.
+      // z를 평행이동하면(z+c) p, q가 -c만큼, s가 2c만큼 바뀌어 2p+s, 2q+s는 그대로이다. z를 실수배하면 둘이 같은 배로
+      // 바뀐다(검토 공통 결정 — 102 · 공개 97, 100 · 공개 100).
       twin: (p, q, s) => {
         const k = (a: number, b: number, t: number) =>
           `${Math.min(a, b)},${Math.max(a, b)}|${t}`;
-        return least(k(p, q, s), k(-p, -q, -s));
+        const [u, v] = [2 * p + s, 2 * q + s];
+        const g = gcd(Math.abs(u), Math.abs(v)) || 1;
+        const pair = (a: number, b: number) =>
+          [a / g, b / g].sort((x, y) => x - y).join(",");
+        return [
+          least(k(p, q, s), k(-p, -q, -s)),
+          least(pair(u, v), pair(-u, -v)),
+        ];
       },
     }),
     "expanded-product-of-combination": more<[number, number, number, number]>({
@@ -681,10 +777,15 @@ export const x03: HighExpansion = {
           ),
           "multiplier-between-number-and-conjugate",
         ) as [number, Z][],
-      count: 5,
+      // 발문의 u²에 i를 곱한 것 · 실수배까지 막으면(검토 공통 결정) 공개 다섯과 합쳐 갈래마다 절반까지 셋이 남는다.
+      count: 3,
       // 답 k는 |u|²의 부호만 정한 수이다. u의 켤레 · 부호 · 두 부분의 맞바꿈, 양수와 음수를 고르는 조건은 같은 문항이다.
-      twin: (_f, [a, b]) =>
+      // 발문에 찍히는 수는 u²이다. u²에 ±1, ±i를 곱하거나 실수배한 것, 두 부분을 맞바꾼 것도 같다(검토 공통 결정 — 108 ·
+      // 공개 106, 111 · 공개 109 · 110: -24+10i는 5+12i에 i를 곱해 두 배 한 수).
+      twin: (_f, [a, b]) => [
         [Math.abs(a), Math.abs(b)].sort((p, q) => p - q).join("|"),
+        same([zmul([a, b], [a, b])]),
+      ],
     }),
     "fraction-real-when-products-equal": more<[Z, Z]>({
       domain: "두 수는 두 부분의 제곱의 합이 같은 정수의 쌍(제곱의 합 50 이하)",
@@ -718,23 +819,40 @@ export const x03: HighExpansion = {
             [neg(flip(z)), neg(flip(w))],
           ].flatMap(([a, b]) => [`${zt(a)}|${zt(b)}`, `${zt(b)}|${zt(a)}`]),
         ),
-      patch: partials([
-        [
-          1,
-          "분모의 켤레복소수를 $z$, $w$로 나타내는 식은 세웠으나 정리하지 못했다.",
-        ],
-        [3, "$z+w$와 $zw$ 가운데 하나만 구했다."],
-        [4, "분모와 분자의 값은 구했으나 식의 값으로 정리하지 못했다."],
-      ]),
+      // 발문이 «실수임을 보이고»를 요구하므로 «식의 켤레복소수가 자기 자신과 같아 실수»라는 결론을 기준 1의 만점에 넣고,
+      // 분모의 켤레복소수를 곱하는 증명을 허용한다(검토 113 ~ 117).
+      patch(item, z) {
+        const N = size(z);
+        const it = partials([
+          [
+            1,
+            "분모의 켤레복소수는 정리했으나 주어진 식의 켤레복소수가 자기 자신과 같음을 밝히지 못했다.",
+          ],
+          [3, "$z+w$와 $zw$ 가운데 하나만 구했다."],
+          [4, "분모와 분자의 값은 구했으나 식의 값으로 정리하지 못했다."],
+        ])(item);
+        const one = it.steps[1] as readonly string[];
+        const end = it.steps[2] as string;
+        return reline(
+          remark(
+            remark(it, 1, 0, `${one[0]} ${end}`),
+            1,
+            2,
+            `${one[2]} 분모와 분자에 분모의 켤레복소수 $${N}+\\overline{z}\\times \\overline{w}$를 곱하여 분모가 실수이고 분자가 $${N}(z+\\overline{z}+w+\\overline{w})$로 실수임을 보여도 된다.`,
+          ),
+          2,
+          "이제 주어진 두 수를 넣어 식의 값을 구한다.",
+        );
+      },
     }),
     "smallest-product-with-real-parameter": more<[Z, number, number]>({
-      domain: "방향 w의 두 부분은 ±1~3, 배수 m은 ±1~3, 가장 작게 하는 t는 ±1~3",
+      domain: "방향 w의 두 부분은 ±1~4, 배수 m은 ±1~3, 가장 작게 하는 t는 ±1~3",
       when: "w의 두 부분이 모두 0이 아니다.",
       branch: "양수에서 가장 작음 / 음수에서 가장 작음",
       load: "z의 두 부분의 절댓값 15 이하",
       each: () =>
         spread(
-          grid(zn(3), nonzero(3), nonzero(3)),
+          grid(zn(4), nonzero(3), nonzero(3)),
           "smallest-product-with-real-parameter",
         ) as [Z, number, number][],
       test(w, m, t) {
@@ -743,10 +861,13 @@ export const x03: HighExpansion = {
         if (!p[0] || !p[1]) return "상수항이 실수이거나 순허수";
         return Math.max(...p.map(Math.abs)) > 15 && "값이 큼";
       },
-      count: 5,
-      // z를 켤레로 바꾸면 w는 켤레, m은 부호가 바뀌고 답은 같다.
-      twin: (w, m, t) =>
-        least(`${zt(w)}|${m}|${t}`, `${zt(flip(w))}|${-m}|${t}`),
+      // z가 지나는 직선은 방향 w와 원점에서 가장 가까운 점 m·iw로 정해진다. t를 바꾸는 것은 같은 직선의 매개변수를 옮길
+      // 뿐이고(평행이동 — 검토 120 · 공개 118), m을 바꾸는 것은 직선을 원점에서 실수배한 것이다(검토 121 · 122 · 120).
+      // z에 i를 곱하거나 켤레로 바꾸어도 같다(공개 120의 방향 3+i와 늘린 120의 1-3i). 방향만 남기면 두 부분이 ±1~3인
+      // 방향은 넷뿐이고 공개한 다섯이 그 가운데 셋을 쓴다. 두 부분을 ±1~4로 넓혀도 «양수에서 가장 작음» 갈래는 공개
+      // 셋으로 이미 절반이라, 다른 갈래의 하나만 둔다.
+      count: 1,
+      twin: (w) => same([w]),
       patch: partials([
         [1, "$z$의 두 부분을 $t$의 식으로 썼으나 제곱의 합을 정리하지 못했다."],
         [2, "$t^2$의 계수로 묶었으나 완전제곱식을 끝까지 만들지 못했다."],
@@ -780,9 +901,27 @@ export const x03: HighExpansion = {
       // 공개한 판의 오답은 모두 정답보다 작아 정답이 늘 끝 번호에 온다. 정답보다 큰 잘못 둘을 더한다.
       wrong: (s, D, k) => mixedOver(s, D, k),
       count: 5,
-      patch: keepOwn(7),
+      // 공개한 판의 «두 수가 서로 같은 것처럼 계산했다»의 값은 (k-1)²(zz̄+ww̄)이다. 적힌 대로 계산한 것으로 적는다(검토 127).
+      patch: (item, s, D, k) =>
+        keepOwn(7)(
+          rewrong(
+            item,
+            "두 수가 서로 같은 것처럼 계산했다.",
+            `계수의 차 $${k - 1}$${eul(k - 1)} 제곱하여 두 곱의 합 $${size(s)}$에 곱했다.`,
+          ),
+          s,
+          D,
+          k,
+        ),
       // 답에 쓰이는 것은 |s|², D, k뿐이다. 묻는 식의 k만 다른 것은 같은 문항이다.
-      twin: (s, D) => `${size(s)}|${D}`,
+      // 두 수를 함께 k배하면 |s|²과 D가 k²배가 된다. 그것도 같다(검토 공통 결정).
+      twin: (s, D) => {
+        const S = size(s);
+        let k = 1;
+        for (let j = 2; j * j <= S; j++)
+          if (S % (j * j) === 0 && D % (j * j) === 0) k = j;
+        return `${S / (k * k)}|${D / (k * k)}`;
+      },
     }),
     "extreme-product-of-difference": more<[number, number, Z]>({
       domain: "제곱의 합 N은 5~100, w의 두 부분은 ±1~4",
@@ -891,21 +1030,40 @@ export const x03: HighExpansion = {
             .map((z) => [z] as [Z]),
           "conjugate-satisfies-same-cubic",
         ),
-      // 두 부분의 절댓값의 쌍이 공개한 다섯을 빼면 갈래마다 절반을 넘지 않는 데까지 셋이 남는다.
-      count: 3,
-      // z를 켤레로 바꾸거나 -z로 바꾸면 p는 같고 q의 부호만 바뀐다.
-      twin: (z) => absKey(z),
-      patch: partials([
-        [
-          1,
-          "$\\overline{z}$를 썼으나 $z+\\overline{z}$와 $z\\overline{z}$를 구하지 않았다.",
-        ],
-        [
-          3,
-          "두 등식의 차를 인수분해했으나 $p$를 합과 곱의 식으로 나타내지 못했다.",
-        ],
-        [4, "$p$의 값을 넣을 식은 세웠으나 $q$를 끝까지 구하지 못했다."],
-      ]),
+      // 두 부분의 절댓값의 쌍이 공개한 다섯을 빼면 갈래마다 절반을 넘지 않는 데까지 셋이 남았다. 실수배 · 두 부분의
+      // 맞바꿈까지 막으면(검토 141 · 142) 하나이다.
+      count: 1,
+      // z를 켤레로 바꾸거나 -z로 바꾸면 p는 같고 q의 부호만 바뀐다. 실수배, 두 부분의 맞바꿈도 같다(검토 공통 결정 —
+      // 141 · 공개 141, 142 · 공개 144).
+      twin: (z) => [absKey(z), same([z])],
+      // 발문이 «도 성립함을 보이고»를 요구하므로 그 증명을 기준 1에 넣는다(검토 141 ~ 143). 검산의 사실 줄 수는 공개한
+      // 판과 같아야 하므로 기준을 더하지 않고 증명을 기준 1의 만점에 묶는다. z³을 직접 계산하는 풀이는 합과 곱 없이
+      // 증명만으로 이 단계의 점수를 받는다.
+      patch(item) {
+        const it = partials([
+          [
+            1,
+            "$z+\\overline{z}$와 $z\\overline{z}$는 구했으나 둘째 등식이 성립하는 까닭을 보이지 못했다.",
+          ],
+          [
+            3,
+            "두 등식의 차를 인수분해했으나 $p$를 합과 곱의 식으로 나타내지 못했다.",
+          ],
+          [4, "$p$의 값을 넣을 식은 세웠으나 $q$를 끝까지 구하지 못했다."],
+        ])(item);
+        const proof = it.steps[0] as string;
+        const one = it.steps[1] as readonly string[];
+        return reline(
+          remark(
+            remark(it, 1, 0, `${proof} ${one[0]}`),
+            1,
+            2,
+            `${one[2]} $z^3$을 직접 계산하여 두 부분을 견주는 풀이는 $z+\\overline{z}$와 $z\\overline{z}$를 구하지 않아도 둘째 등식이 성립하는 까닭을 보이면 이 단계의 점수를 준다.`,
+          ),
+          0,
+          "첫 등식의 켤레복소수에서 둘째 등식을 얻고, 두 등식을 함께 써서 $p$, $q$를 구한다.",
+        );
+      },
     }),
   },
   extra: x03Extra,
