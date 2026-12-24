@@ -84,3 +84,13 @@ export function figureKey(figure: unknown): string {
     return "";
   }
 }
+
+/**
+ * «같은 발문» 열쇠 — 견주는 글(`normalizeTaskText` 를 거친 발문 등) 뒤에, 그림이 있으면 그림의 내용을 붙인다.
+ * 유형 안의 중복 검사(`family.ts`) · 공용 검사(`scripts/qa/high-items/courseChecks.ts`) · 내보내기의 겹침 셈 · 시험이 이 하나를
+ * 쓴다. 그림이 없거나 읽지 못하는 문항은 글 그대로다(전과 같다).
+ */
+export function stemWithFigure(text: string, figure: unknown): string {
+  const fig = figure ? figureKey(figure) : "";
+  return text + (fig && `§그림${fig}`);
+}

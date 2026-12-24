@@ -20,6 +20,7 @@ import {
 import { stableStringify } from "@/lib/examStudy/identity";
 import { generateHighProblem, registeredHighTypes } from "@/lib/high/generate";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { stemWithFigure } from "@/lib/examStudy/families/high/figureKey";
 import { renamed as skeleton, textKey } from "./shape";
 
 const [out, ...heads] = process.argv.slice(2);
@@ -58,6 +59,8 @@ type Item = {
   distractors: readonly string[];
 };
 const items: Item[] = [];
+/** 문항의 그림 스펙 — 겹침 셈에만 쓴다(내보내는 칸에는 넣지 않는다 · 출력이 전과 같다). */
+const figureOf = new WeakMap<Item, unknown>();
 const types = families.map((f) => {
   const s = f.high.spec;
   const size = f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
@@ -66,7 +69,7 @@ const types = families.map((f) => {
     const verdict = verifyDraft(f, d);
     if (!verdict.valid) throw Error(`${f.id} ${verdict.errors.join(" / ")}`);
     const note = f.high.notes.get(stableStringify(d.parameters))!;
-    return {
+    const item: Item = {
       lesson: f.high.lesson,
       family: f.id,
       difficulty: s.difficulty,
@@ -79,6 +82,8 @@ const types = families.map((f) => {
       rubric: d.rubric ?? null,
       distractors: note.distractors,
     };
+    if (d.figureSpec) figureOf.set(item, d.figureSpec);
+    return item;
   });
   items.push(...mine);
   return {
@@ -175,28 +180,29 @@ const summary = {
 const byText = new Map<string, string[]>();
 const bySkeleton = new Map<string, Set<string>>();
 for (const i of items) {
-  const text = textKey(i.content);
+  // 같은 발문이라도 그림의 내용이 다르면 다른 문항이다(family.ts 의 중복 검사와 같은 열쇠). 뼈대는 그대로 글만 본다.
+  const text = stemWithFigure(textKey(i.content), figureOf.get(i));
   byText.set(text, [...(byText.get(text) ?? []), `${i.family}#${i.variant}`]);
   const k = skeleton(i.content);
   bySkeleton.set(k, (bySkeleton.get(k) ?? new Set()).add(i.family));
 }
-const prior: { source: string; content: string }[] = [];
+const prior: { source: string; content: string; figure?: unknown }[] = [];
 for (const t of registeredHighTypes())
   if (t.key.startsWith("공통수학1|"))
-    for (let v = 0; v < LEGACY_SAMPLES; v++)
-      prior.push({
-        source: t.key,
-        content: generateHighProblem(t.key, v < 20 ? 20261222 : 1, v % 20)
-          .content,
-      });
+    for (let v = 0; v < LEGACY_SAMPLES; v++) {
+      const p = generateHighProblem(t.key, v < 20 ? 20261222 : 1, v % 20);
+      prior.push({ source: t.key, content: p.content, figure: p.figureSpec });
+    }
 for (const f of HIGH_REASONING_STUDY_FAMILIES)
   if (f.paramDomain.kind === "finite")
-    for (let v = 0; v < f.paramDomain.size; v++)
-      prior.push({ source: f.id, content: f.generate(0, v).content });
+    for (let v = 0; v < f.paramDomain.size; v++) {
+      const d = f.generate(0, v);
+      prior.push({ source: f.id, content: d.content, figure: d.figureSpec });
+    }
 const priorText = new Map<string, Set<string>>();
 const priorSkeleton = new Map<string, Set<string>>();
 for (const p of prior) {
-  const text = textKey(p.content);
+  const text = stemWithFigure(textKey(p.content), p.figure);
   priorText.set(text, (priorText.get(text) ?? new Set()).add(p.source));
   const k = skeleton(p.content);
   priorSkeleton.set(k, (priorSkeleton.get(k) ?? new Set()).add(p.source));

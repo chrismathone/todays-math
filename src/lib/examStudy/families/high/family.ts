@@ -27,7 +27,7 @@ import {
 import type { MethodMark, ReasoningFamily } from "../reasoning/types";
 import { pointsAtFigure } from "@/lib/middle/figureReference";
 import { answerKey, matches, pieceOf } from "./check";
-import { figureKey } from "./figureKey";
+import { figureKey, stemWithFigure } from "./figureKey";
 import { graphFaults, readGraph, type Graph } from "./graph";
 import {
   fitJosa,
@@ -462,10 +462,8 @@ export function createHighItemFamily(
   );
   // 그림이 있는 문항은 발문이 같아도 그림의 내용(`figureKey` — `more.ts` 의 같은 문항 열쇠와 같은 것)이 다르면 다른
   // 문항이다. 그림이 없는 문항은 발문만으로 견준다(전과 같다).
-  const sameTask = (t: (typeof tasks)[number]) => {
-    const fig = t.figureSpec ? figureKey(t.figureSpec) : "";
-    return normalizeTaskText(t.content) + (fig && `§그림${fig}`);
-  };
+  const sameTask = (t: (typeof tasks)[number]) =>
+    stemWithFigure(normalizeTaskText(t.content), t.figureSpec);
   if (
     byParameters.size !== tasks.length ||
     new Set(tasks.map(sameTask)).size !== tasks.length
