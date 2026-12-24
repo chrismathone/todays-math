@@ -15,12 +15,14 @@ import { spec, type Wrong } from "../../spec";
 import {
   FLIPS,
   NORMALS,
+  SLIP,
   at,
   close,
   denOf,
   dirKey,
   eliminate,
   ft,
+  interleave,
   isInt,
   lineText,
   meet,
@@ -35,6 +37,7 @@ import {
   slopeOf,
   span,
   through,
+  throughOrNull,
   timesText,
   wr,
   xIntOf,
@@ -88,10 +91,11 @@ function solve(...[a1, b1, c1, a2, b2, c2, px, py]: Args) {
   const raw = plus(L1, L2, -k);
   const flipped =
     close(raw[0], 0) && close(raw[1], 0) ? NaN : yIntOf(norm(raw));
+  const family = `$(${lineText(L1)})+k(${lineText(L2)})=0$`;
   put(
     flipped,
     () =>
-      `점 $(${px}, ${py})$을 넣은 식 $${poly([
+      `${family}에 점 $(${px}, ${py})$을 넣은 식 $${poly([
         [v1, ""],
         [v2, "k"],
       ])}=0$에서 $k$의 부호를 반대로 하여 $k=${ft(-k)}$로 놓고 직선 $${lineText(norm(raw))}=0$의 $y$절편을 구했다.`,
@@ -106,14 +110,13 @@ function solve(...[a1, b1, c1, a2, b2, c2, px, py]: Args) {
     () =>
       `구한 직선 $${lineText(M)}=0$의 기울기 $${ft(slopeOf(M))}$를 $y$절편으로 답했다.`,
   );
-  if (!close(Q[1], py)) {
-    const s = (px - Q[0]) / (py - Q[1]);
+  const inv = SLIP.invSlope(Q, Pp);
+  if (inv !== null)
     put(
-      py - s * px,
+      py - inv * px,
       () =>
-        `기울기를 $x$좌표의 차를 $y$좌표의 차로 나누어 $${ft(s)}$로 놓고 점 $(${px}, ${py})$을 지나는 직선의 $y$절편을 구했다.`,
+        `교점 $(${ft(Q[0])}, ${ft(Q[1])})$과 점 $(${px}, ${py})$의 $x$좌표의 차를 $y$좌표의 차로 나눈 $${ft(inv)}$을 기울기로 놓고 $y$절편을 구했다.`,
     );
-  }
   // 정답이 정수이므로 분모가 큰 오답은 계산하지 않고 지워진다 — 분모 3 이하만 보기로 쓴다.
   const seen = new Set<string>([ft(ans)]);
   const distinct = wrong.filter(
@@ -123,14 +126,27 @@ function solve(...[a1, b1, c1, a2, b2, c2, px, py]: Args) {
       !seen.has(ft(w.v)) &&
       seen.add(ft(w.v)),
   );
-  return { L1, L2, Q, Pp, M, k, v1, v2, ans, fraction, swapped, miss, distinct };
+  // 흔한 실수(총괄 결정 5): 교점 맞바꿈 · 점의 부호 · 기울기 뒤집음 · k 를 첫째 식에 곱함 · 상수항에 k 를 곱하지 않음
+  const yOf = (l: Line | null) =>
+    l && !close(l[1], 0) ? -l[2] / l[1] : NaN;
+  const traps = [
+    yOf(throughOrNull(SLIP.swap(Q), Pp)),
+    ...SLIP.signs(Pp).map((r) => yOf(throughOrNull(Q, r))),
+    inv === null ? NaN : py - inv * px,
+    yOf(SLIP.kOnFirst(L1, L2, k)),
+    yOf(SLIP.kNotOnConst(L1, L2, k)),
+  ];
+  return { L1, L2, Q, Pp, M, k, v1, v2, ans, fraction, swapped, miss, distinct, traps };
 }
 
 function bad(...a: Args): string | false {
   const s = solve(...a);
   if (!s) return "교점이 없거나 점이 교점 · 두 직선 위에 있거나 세로선이다";
-  const { Q, M, k, ans, fraction, miss, distinct } = s;
+  const { Q, M, k, ans, fraction, miss, distinct, traps } = s;
   return (
+    (traps.some((t) => close(t, ans)) && "흔한 실수대로 풀어도 정답이다") ||
+    (close(Q[0] + s.Pp[0], 0) &&
+      "두 점의 x좌표의 합이 0 이라 y절편이 두 y좌표의 평균이다") ||
     (!Number.isFinite(ans) && "y절편이 없다") ||
     (!isInt(ans) && "y절편이 정수가 아니다") ||
     (Math.abs(ans) > 10 && "y절편이 크다") ||
@@ -142,6 +158,8 @@ function bad(...a: Args): string | false {
       "교점이 축 위에 있거나 멀다") ||
     (fraction && (!isInt(k) || Math.abs(k) > 3) && "k 가 작은 정수가 아니다") ||
     (fraction && Q.some((v) => Math.abs(v) > 5) && "교점이 멀다") ||
+    (fraction && Q.some((v) => close(v, 0)) &&
+      "교점이 축 위에 있어 한 문자의 계수를 바꾸어도 교점이 그대로다") ||
     (fraction && Q.some((v) => denOf(v) > 7) && "교점의 분모가 크다") ||
     (!Number.isFinite(miss) && "막을 오해로 직선을 정할 수 없다") ||
     (close(miss, ans) && "막을 오해대로 풀어도 정답이다") ||
@@ -199,10 +217,16 @@ const cheap = (a: Args) => {
   return !!s && isInt(s.ans) && !close(s.ans, 0) && Math.abs(s.ans) <= 10;
 };
 let pool: Args[] | undefined;
+/** 주어진 점의 x좌표가 양수인 것과 음수인 것을 번갈아 둔다(검토 11 — 열 문항이 모두 음수였다). */
+const mixed = (list: Args[], salt: string) =>
+  interleave(
+    pick(list.filter((a) => a[6] > 0), `${salt}:양`, 750),
+    pick(list.filter((a) => a[6] < 0), `${salt}:음`, 750),
+  );
 const all = () =>
   (pool ??= [
-    ...pick([...candidates()].filter(cheap), `${KEY}:정수`, 1500),
-    ...pick([...fractions()].filter(cheap), `${KEY}:분수`, 1500),
+    ...mixed([...candidates()].filter(cheap), `${KEY}:정수`),
+    ...mixed([...fractions()].filter(cheap), `${KEY}:분수`),
   ]);
 
 const prompt = `두 직선 $@=0$, $@=0$의 교점과 점 $(@, @)$을 지나는 직선의 $y$절편은?`;
@@ -266,7 +290,7 @@ export const meetPointIntercept = spec<Args>({
     const steps = s.fraction
       ? [
           `두 직선의 교점을 지나는 직선 가운데 직선 $${lineText(s.L2)}=0$이 아닌 것은 실수 $k$에 대하여 $(${lineText(s.L1)})+k(${lineText(s.L2)})=0$으로 나타낼 수 있다. 점 $(${px}, ${py})$은 직선 $${lineText(s.L2)}=0$ 위에 있지 않으므로 구하는 직선도 이 꼴이다.`,
-          `$x=${px}$, $y=${py}$를 넣으면 $${poly([
+          `$(${lineText(s.L1)})+k(${lineText(s.L2)})=0$에 $x=${px}$, $y=${py}$를 넣으면 $${poly([
             [s.v1, ""],
             [s.v2, "k"],
           ])}=0$이므로 $k=${ft(s.k)}$이다.`,

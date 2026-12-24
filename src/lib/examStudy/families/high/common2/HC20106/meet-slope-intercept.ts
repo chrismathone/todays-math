@@ -14,6 +14,7 @@ import type { Pt } from "../../plot";
 import { spec } from "../../spec";
 import {
   NORMALS,
+  SLIP,
   close,
   denOf,
   dirKey,
@@ -70,13 +71,21 @@ function solve(...[a1, b1, c1, a2, b2, c2, m]: Args) {
       ? -(c1 + kBad * c2) / (b1 + kBad * b2)
       : NaN
     : Q[1] + m * Q[0];
-  return { L1, L2, Q, fraction, ans, k, M, miss };
+  // 흔한 실수(총괄 결정 5): 교점 맞바꿈 · k 를 첫째 식에 곱함 · 상수항에 k 를 곱하지 않음
+  const yOf = (l: Line | null) => (l && !close(l[1], 0) ? -l[2] / l[1] : NaN);
+  const traps = [
+    Q[0] - m * Q[1],
+    yOf(SLIP.kOnFirst(L1, L2, k)),
+    yOf(SLIP.kNotOnConst(L1, L2, k)),
+  ];
+  return { L1, L2, Q, fraction, ans, k, M, miss, traps };
 }
 
 function bad(...a: Args): string | false {
   const s = solve(...a);
   if (!s) return "두 직선이 만나지 않거나 한 직선의 기울기가 m 이다";
   return (
+    (s.traps.some((t) => close(t, s.ans)) && "흔한 실수대로 풀어도 정답이다") ||
     (close(s.ans, 0) && "직선이 원점을 지난다") ||
     (denOf(s.ans) > 2 && "y절편의 분모가 크다") ||
     (Math.abs(s.ans) > 12 && "y절편이 크다") ||
@@ -170,7 +179,12 @@ export const meetSlopeIntercept = spec<Args>({
     test: (...a) => bad(...a),
     twin: (...a) => {
       const s = solve(...a)!;
-      return [`d:${dirKey([s.L1, s.L2])}`, `q:${ft(s.Q[0])},${ft(s.Q[1])}`];
+      // 구하는 직선이 같은 문항은 하나만(검토 9 — 두 문항의 답 직선이 같았다)
+      return [
+        `d:${dirKey([s.L1, s.L2])}`,
+        `q:${ft(s.Q[0])},${ft(s.Q[1])}`,
+        `M:${ft(a[6])},${ft(s.ans)}`,
+      ];
     },
     same: (...a) => {
       const s = solve(...a)!;
@@ -200,7 +214,7 @@ export const meetSlopeIntercept = spec<Args>({
     ])}$이므로 구하는 $y$절편은 $${ft(s.ans)}$이다.`;
     const steps = s.fraction
       ? [
-          `두 직선의 기울기는 모두 $${ft(m)}$가 아니므로, 구하는 직선은 실수 $k$에 대하여 $(${lineText(s.L1)})+k(${lineText(s.L2)})=0$으로 나타낼 수 있다. 이 식을 정리하면 $(${X})x+(${Y})y+(${poly([
+          `직선 $${lineText(s.L2)}=0$의 기울기는 $${ft(slopeOf(s.L2))}$이므로 구하는 직선이 아니다. 따라서 구하는 직선은 실수 $k$에 대하여 $(${lineText(s.L1)})+k(${lineText(s.L2)})=0$으로 나타낼 수 있다. 이 식을 정리하면 $(${X})x+(${Y})y+(${poly([
             [a[2], ""],
             [a[5], "k"],
           ])})=0$이다.`,

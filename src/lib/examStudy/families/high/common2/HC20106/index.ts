@@ -10,6 +10,8 @@ import { fixedPointProof } from "./fixed-point-proof";
 import { meetPointIntercept } from "./meet-point-intercept";
 import { meetPointLine } from "./meet-point-line";
 import { meetSlopeIntercept } from "./meet-slope-intercept";
+import { unreachableSlope } from "./unreachable-slope";
+import { unrepresentable } from "./unrepresentable";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20106",
@@ -20,5 +22,7 @@ export const lesson: HighLessonSpecs = {
     fixedPoint,
     fixedPointProof,
     concurrentLetter,
+    unrepresentable,
+    unreachableSlope,
   ],
 };

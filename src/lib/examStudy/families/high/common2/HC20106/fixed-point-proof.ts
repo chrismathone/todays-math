@@ -41,7 +41,8 @@ export const fixedPointProof = spec<Args>({
     twin: (p, q) => [`F:${p},${q}`],
     same: (...a) => {
       const { A, B } = fixedParts(...a);
-      return [`fp:${dirKey([A, B])}`];
+      // 항상 지나는 점이 6-6 과 같으면 비슷한 문항이다(검토 8).
+      return [`fp:${dirKey([A, B])}`, `fF:${a[0]},${a[1]}`];
     },
     count: 8,
     drop: (...a) => {
@@ -71,13 +72,14 @@ export const fixedPointProof = spec<Args>({
       undefined,
       { evidence: `$(${tA})+k(${tB})=0$, $${tA}=0$, $${tB}=0$` },
     ];
+    const solved = eliminate(A, B);
     const C2: Marked = [
-      `두 식을 모두 만족하는 값은 $x=${ft(F[0])}$, $y=${ft(F[1])}$이다.`,
-      "두 식을 연립했으나 좌표 하나를 틀렸다.",
-      `$k$에 두 값을 넣은 두 직선의 교점으로 구하고, 그 점에서 두 식 $${tA}$, $${tB}$의 값이 모두 $0$임을 보여도 이 기준은 만점이다.`,
+      solved,
+      "두 식을 연립했으나 계산이나 부호를 틀려 좌표를 잘못 구했다. 연립한 과정 없이 $x$, $y$의 값만 쓴 답안도 이 기준은 $1$점이다.",
+      `$k$에 두 값을 넣은 두 직선의 교점으로 구하고, 그 점에서 두 식 $${tA}$, $${tB}$의 값이 모두 $0$임을 보이거나 그 점을 주어진 식에 넣어 $k$의 값에 관계없이 $0$이 됨을 보이면 이 기준은 만점이다. 이 확인을 빠뜨렸으면 $1$점이다.`,
       `두 식의 상수항을 옮길 때 부호를 바꾸지 않아 점 $${P(s.both!)}$을 얻었다. 이 답안은 이 기준에서 부분 점수를 받고, 답의 기준은 $0$점이다.`,
       undefined,
-      { evidence: `$x=${ft(F[0])}$, $y=${ft(F[1])}$` },
+      { evidence: solved },
     ];
     return scrub({
       branch:
@@ -88,7 +90,7 @@ export const fixedPointProof = spec<Args>({
       answer: `$${P(F)}$`,
       steps: [
         C1,
-        `두 식 $${tA}=0$, $${tB}=0$을 연립한다. ${eliminate(A, B)}`,
+        `두 식 $${tA}=0$, $${tB}=0$을 연립한다.`,
         C2,
         `$x=${ft(F[0])}$, $y=${ft(F[1])}$이면 $${tA}$와 $${tB}$의 값이 모두 $0$이므로, 주어진 식은 $k$의 값에 관계없이 성립한다.`,
         `따라서 항상 지나는 점의 좌표는 $${P(F)}$이다.`,

@@ -76,6 +76,13 @@ function solve(...a: Args) {
   return { L1, L2, L3, slot, Q, ans, miss, fraction: !isInt(Q[0]) || !isInt(Q[1]) };
 }
 const parallel = (l: Line, m: Line) => close(l[0] * m[1] - m[0] * l[1], 0);
+/**
+ * 검토에서 바꾸기로 한 조건(인자 그대로). 첫 묶음 검토 10(2026-12-25): 셋째 직선이 $3x\pm4y+c$ 꼴인 문항이 셋(23 · 29 · 30)이라
+ * 총괄이 23 을 바꾸고 나머지는 그대로 두기로 했다. 고르는 차례가 앞선 23 만 빼는 규칙이 없어(셋째 직선의 방향으로 막으면
+ * 뒤의 29 · 30 이 빠지고, «두 식의 정수배의 합»으로 막으면 21 · 26 · 27 도 빠진다) 조건을 적어 둔다. 23 자리에 다시 셋째 직선이
+ * $3x+4y+c$ 인 조건이 들어오면 같은 까닭으로 그것도 적는다(둘째 줄).
+ */
+const REVIEWED_OUT = new Set(["2,1,1,3,-1,1,3,4,2,1", "1,3,-7,2,1,-2,3,4,-9,1"]);
 
 function bad(...a: Args): string | false {
   const s = solve(...a);
@@ -159,7 +166,10 @@ export const concurrentLetter = spec<Args>({
     branch: "교점이 정수 / 교점이 정수가 아님",
     load: "교점이 정수면 좌표의 절댓값 3 이하, 정수가 아니면 분모 7 이하 · 절댓값 5 이하. a 는 정수",
     each: all,
-    test: (...a) => bad(...a),
+    test: (...a) =>
+      bad(...a) ||
+      (REVIEWED_OUT.has(a.map((v) => Math.round(v)).join(",")) &&
+        "검토에서 바꾸기로 한 조건"),
     twin: (...a) => {
       const s = solve(...a)!;
       return [`q:${ft(s.Q[0])},${ft(s.Q[1])}`, `d:${dirKey([s.L1, s.L2])}`];

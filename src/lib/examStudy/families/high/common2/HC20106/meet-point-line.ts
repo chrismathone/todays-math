@@ -15,6 +15,7 @@ import { spec, type Marked } from "../../spec";
 import {
   FLIPS,
   NORMALS,
+  SLIP,
   at,
   close,
   denOf,
@@ -30,6 +31,7 @@ import {
   samePt,
   scrub,
   span,
+  throughOrNull,
   timesText,
   type Line,
 } from "./kit";
@@ -74,7 +76,16 @@ function solve(...[a1, b1, c1, a2, b2, c2, px, py]: Args) {
   // 둘째 기준의 오해: 둘째 식의 상수항에 k 를 곱하지 않음
   const S: Line = [a1 + k * a2, b1 + k * b2, c1 + c2];
   const loose = close(S[0], 0) && close(S[1], 0) ? null : norm(S);
-  return { L1, L2, P, Q, u, v, k, M, flipped, loose };
+  // 흔한 실수(총괄 결정 5): 교점 맞바꿈 · 점의 부호 · 기울기 뒤집음 · k 를 첫째 식에 곱함
+  const on = (l: Line | null) => !!l && same(norm(l), M);
+  const inv = SLIP.invSlope(Q, P);
+  const traps = [
+    on(throughOrNull(SLIP.swap(Q), P)),
+    ...SLIP.signs(P).map((r) => on(throughOrNull(Q, r))),
+    inv !== null && on([inv, -1, P[1] - inv * P[0]]),
+    on(SLIP.kOnFirst(L1, L2, k)),
+  ];
+  return { L1, L2, P, Q, u, v, k, M, flipped, loose, traps };
 }
 const same = (l: Line, m: Line) => l.every((x, i) => close(x, m[i]));
 
@@ -84,6 +95,8 @@ function bad(...a: Args): string | false {
   const { Q, P, k, M, flipped, loose } = s;
   return (
     (samePt(Q, P) && "점이 교점이다") ||
+    (samePt(P, [0, 0]) && "점이 원점이다") ||
+    (s.traps.some(Boolean) && "흔한 실수대로 풀어도 정답이다") ||
     (Math.abs(k) > 4 || denOf(k) > 3 ? "k 가 작은 수가 아니다" : false) ||
     (close(k, 1) && "k 가 1 이라 상수항의 오해가 정답이다") ||
     (M.some((x) => Math.abs(x) > 12) && "구한 직선의 계수가 크다") ||
@@ -147,7 +160,12 @@ export const meetPointLine = spec<Args>({
     test: (...a) => bad(...a),
     twin: (...a) => {
       const s = solve(...a)!;
-      return [`d:${dirKey([s.L1, s.L2])}`, `q:${ft(s.Q[0])},${ft(s.Q[1])}`];
+      // 답 직선이 같은 문항은 하나만(둘째 묶음 — 답 y-1=0 이 둘 나왔다)
+      return [
+        `d:${dirKey([s.L1, s.L2])}`,
+        `q:${ft(s.Q[0])},${ft(s.Q[1])}`,
+        `M:${lineText(s.M)}`,
+      ];
     },
     same: (...a) => {
       const s = solve(...a)!;
@@ -171,28 +189,31 @@ export const meetPointLine = spec<Args>({
     const pt = `(${ft(P[0])}, ${ft(P[1])})`;
     const qt = `(${ft(Q[0])}, ${ft(Q[1])})`;
     const axis = axisOf(M);
+    const family = `$(${t1})+k(${t2})=0$`;
+    const putIn = `$${poly([
+      [u, ""],
+      [v, "k"],
+    ])}=0$`;
+    // k 를 첫째 식에 곱한 꼴 k(L1)+(L2)=0 에서는 k 가 역수가 된다(점이 첫째 직선 위에도 없다).
+    const rk = 1 / k;
     const C1: Marked = [
-      `$x=${ft(P[0])}$, $y=${ft(P[1])}$을 넣으면 $${poly([
-        [u, ""],
-        [v, "k"],
-      ])}=0$이므로 $k=${ft(k)}$이다.`,
+      `${family}에 $x=${ft(P[0])}$, $y=${ft(P[1])}$을 넣으면 ${putIn}이므로 $k=${ft(k)}$이다.`,
       "점을 넣은 식을 세웠으나 $k$의 값을 틀렸다.",
-      `두 식을 연립해 교점 $${qt}$를 구해도 된다. 이 풀이는 교점을 바르게 구하면 이 기준이 만점이다.`,
+      `$k(${t1})+(${t2})=0$으로 놓고 점을 넣어 $k=${ft(rk)}$를 구해도 이 기준은 만점이다. 두 식을 연립해 교점 $${qt}$를 구해도 되고, 교점을 바르게 구하면 만점, 연립했으나 교점의 좌표를 틀렸으면 $1$점이다.`,
       `점을 넣은 식에서 $k$의 부호를 반대로 하여 $k=${ft(-k)}$로 놓으면 직선 $${lineText(s.flipped!)}=0$을 얻는다. 이 답안은 이 기준에서 부분 점수를 받고, 그 값으로 다음 기준을 바르게 정리했으면 다음 기준은 만점, 답의 기준은 $0$점이다.`,
       undefined,
       {
-        evidence: `$${poly([
-          [u, ""],
-          [v, "k"],
-        ])}=0$, $k=${ft(k)}$ (또는 교점 $${qt}$)`,
+        evidence: `${family}, ${putIn}, $k=${ft(k)}$ (또는 $k(${t1})+(${t2})=0$에서 $k=${ft(rk)}$, 또는 교점 $${qt}$)`,
       },
     ];
     const C2: Marked = [
       `$k=${ft(k)}$를 넣으면 $(${t1})${timesText(k, t2)}=0$이고, 이것을 정리하면 $${lineText(M)}=0$이다.`,
-      "$k$의 값을 넣었으나 정리에서 계수 하나를 틀렸다.",
-      axis
-        ? `교점 $${qt}$와 점 $${pt}$의 ${close(M[1], 0) ? "$x$좌표" : "$y$좌표"}가 같으므로 직선 $${lineText(M)}=0$으로 구해도 이 기준은 만점이다.`
-        : `교점 $${qt}$와 점 $${pt}$를 지나는 직선의 기울기 $${ft(-M[0] / M[1])}$로 직선의 방정식을 세워 정리해도 이 기준은 만점이다.`,
+      "$k$의 값을 넣었으나 정리에서 계수나 상수항 하나를 틀렸다.",
+      `$k(${t1})+(${t2})=0$에 $k=${ft(rk)}$를 넣어 정리해도 이 기준은 만점이다. ${
+        axis
+          ? `교점 $${qt}$와 점 $${pt}$의 ${close(M[1], 0) ? "$x$좌표" : "$y$좌표"}가 같아 직선 $${lineText(M)}=0$으로 구해도 만점이고,`
+          : `교점 $${qt}$와 점 $${pt}$를 지나는 직선의 기울기 $${ft(-M[0] / M[1])}$로 직선의 방정식을 세워 정리해도 만점이고,`
+      } 두 점으로 식을 세웠으나 기울기나 정리를 틀렸으면 $1$점이다.`,
       `$k=${ft(k)}$를 넣을 때 둘째 식의 상수항에 $k$를 곱하지 않아 $${lineText(s.loose!)}=0$을 얻었다. 이 답안은 이 기준에서 부분 점수를 받고, 답의 기준은 $0$점이다.`,
       undefined,
       {

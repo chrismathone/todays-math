@@ -228,6 +228,49 @@ export function eliminate(
   ])}=0$이므로 $x=${ft(p0)}$이고, 이것을 ${back}에 넣으면 $y=${ft(p1)}$이다.`;
 }
 
+/* ── 흔한 실수(총괄 결정 5 — 2026-12-25 첫 묶음 검토) ───────────────────────── */
+
+/**
+ * 이 차시의 흔한 실수. 유형마다 그 실수대로 푼 답을 구해, 정답과 같아지는 수는 만드는 곳(`test`)에서 거른다.
+ * 실수대로 하면 직선이 정해지지 않는 경우는 `null`.
+ */
+export const SLIP = {
+  /** 교점의 x, y 좌표를 맞바꿈 */
+  swap: (p: Pt): Pt => [p[1], p[0]],
+  /** 주어진 점의 부호를 잘못 읽음(한 좌표 · 두 좌표) — 점과 같은 것은 뺀다 */
+  signs: (p: Pt): Pt[] =>
+    (
+      [
+        [-p[0], p[1]],
+        [p[0], -p[1]],
+        [-p[0], -p[1]],
+      ] as Pt[]
+    ).filter((r) => !samePt(r, p)),
+  /** 두 점을 지나는 직선의 기울기를 x좌표의 차 / y좌표의 차로 뒤집음 */
+  invSlope: (a: Pt, b: Pt): number | null =>
+    close(a[1], b[1]) ? null : (b[0] - a[0]) / (b[1] - a[1]),
+  /** (L1)+k(L2) 의 k 를 첫째 식에 곱함: k(L1)+(L2) */
+  kOnFirst: (l: Line, m: Line, k: number): Line | null => {
+    const r: Line = [k * l[0] + m[0], k * l[1] + m[1], k * l[2] + m[2]];
+    return close(r[0], 0) && close(r[1], 0) ? null : r;
+  },
+  /** 둘째 식의 상수항에 k 를 곱하지 않음 */
+  kNotOnConst: (l: Line, m: Line, k: number): Line | null => {
+    const r: Line = [l[0] + k * m[0], l[1] + k * m[1], l[2] + m[2]];
+    return close(r[0], 0) && close(r[1], 0) ? null : r;
+  },
+};
+/** 두 점을 지나는 직선(세로선이면 null) */
+export const throughOrNull = (a: Pt, b: Pt): Line | null =>
+  samePt(a, b) ? null : through(a, b);
+/** 차례를 섞지 않고 여러 목록을 번갈아 잇는다(앞 목록부터 하나씩). */
+export function interleave<T>(...lists: readonly (readonly T[])[]): T[] {
+  const out: T[] = [];
+  const n = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < n; i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+  return out;
+}
+
 /* ── 같은 수 열쇠 ─────────────────────────────────────────────────────── */
 
 /** 정사각형의 대칭 여덟(원점을 고정한다). 앞의 넷은 축 뒤집기만. */
