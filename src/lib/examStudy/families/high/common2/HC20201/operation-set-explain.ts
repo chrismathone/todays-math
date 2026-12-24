@@ -6,7 +6,7 @@
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
-import { nums, setOf, sum } from "../sets/core";
+import { nums, sum } from "../sets/core";
 import { rosterTex, sumTex } from "../sets/fmt";
 import { pairFacts } from "./operation-set-pick";
 import {
@@ -23,19 +23,22 @@ import {
 /** [연산, A 의 차례, B 의 차례] */
 type A = [number, number, number];
 const list = (xs: readonly number[]) => xs.join(", ");
-const pair = (xs: readonly number[]) =>
-  [setOf(xs).set.length, sum(nums(setOf(xs)))] as const;
 
-/** 줄마다의 흔한 오류를 끝까지 이어 간 합 */
+/**
+ * 줄마다의 흔한 오류를 끝까지 이어 간 합. 한 실수는 그 실수가 나는 기준 하나에만 적는다(재검토 4 — «같은 짝을 뺐다»는
+ * 짝을 만드는 기준 1 의 실수다).
+ */
 export function errorsA6(op: number, i: number, j: number) {
-  const [a, f] = [SMALL[i], OPS[op][2]];
   const { values, set } = made(op, i, j);
   const xs = nums(set);
   const neg = xs.some((v) => v < 0);
   return {
-    pairs: pair(a.flatMap((x) => a.map((y) => f(x, y))))[1],
+    // 기준 1(짝을 만듦): x 와 y 가 같은 짝을 뺐다
+    pairs: sameDropped(op, i, j),
+    // 기준 2(같은 값): 같은 값을 다른 원소로 보았다
     dupes: sum(values),
-    roster: sameDropped(op, i, j),
+    // 기준 3(나열): 두 번 이상 나온 값을 아예 뺐다
+    roster: sum(xs.filter((v) => values.filter((w) => w === v).length === 1)),
     total: neg ? sum(xs.map(Math.abs)) : xs[0] + xs.at(-1)!,
   };
 }
@@ -103,7 +106,7 @@ export const operationSetExplain = spec<A>({
           `$x\\in A$, $y\\in B$인 짝은 $${a.length}\\times ${b.length}=${values.length}$개이고, 각 짝의 $${OPS[op][0]}$의 값은 $${pairsTex(op, i, j)}$이다.`,
           "짝의 값을 구했으나 빠뜨린 짝이 있다.",
           "가로에 $A$의 원소, 세로에 $B$의 원소를 놓은 표로 구해도 된다.",
-          `$B$ 대신 $A$의 원소끼리 계산했다(원소의 합 $${e.pairs}$).`,
+          `$x$와 $y$가 같은 짝을 뺐다(원소의 합 $${e.pairs}$).`,
         ],
         [
           `이 가운데 ${ds.map((v) => `$${v}$`).join(", ")}${ds.length > 1 ? "는 각각" : "는"} 두 번 이상 나온다.`,
@@ -115,7 +118,7 @@ export const operationSetExplain = spec<A>({
           `집합에서 같은 원소는 한 번만 쓰므로 $C=${rosterTex(xs)}$이다.`,
           "같은 값을 한 번만 썼으나 원소를 하나 빠뜨리거나 더 넣었다.",
           "수직선 위에 값을 찍어 빠짐없이 나열해도 된다.",
-          `$x$와 $y$가 같은 짝을 뺐다(원소의 합 $${e.roster}$).`,
+          `두 번 이상 나온 값을 아예 빼고 나열했다(원소의 합 $${e.roster}$).`,
         ],
         [
           `$C$의 모든 원소의 합은 $${sumTex(xs)}=${total}$이다.`,

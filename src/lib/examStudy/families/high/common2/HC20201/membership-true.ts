@@ -192,7 +192,9 @@ export const membershipTrue = spec<A>({
     },
     count: 10,
     // N · ∈ 과 ∉ 의 뒤집기 · 평행이동은 판단을 바꾸지 않는다 — 꼴과 정답 문장의 생각이 열쇠
-    twin: (kind, _n, _q, _ask, at) => `${kind},${at}`,
+    // 재검토 1: 열쇠는 «집합(평행이동을 지운 꼴) + 묻는 다섯 수» — 정답인 수와 ∈ · ∉(옳은 것 · 옳지 않은 것)는 뺀다.
+    // 꼴마다 묻는 다섯 수는 집합에서 정해지므로, 2k+N 은 꼴 하나, 나머지는 집합(N · 두 근)이 열쇠다.
+    twin: (kind, n, q) => (kind === 1 ? "1" : `${kind},${n},${q}`),
     audit: (kind, n, q, ask, at) => {
       const s = statements(kind, n, q, ask, at)!;
       // 오답 문장마다: 그 생각대로 원소인지를 거꾸로 믿으면 그 문장이 «묻는 것»에 맞아 보인다.

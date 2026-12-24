@@ -4,7 +4,8 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 3절(차례 B1 … T5).
  */
-import type { HighLessonSpecs } from "../../spec";
+import type { HighLessonSpecs, HighSpec } from "../../spec";
+import { fixed } from "./fixed";
 import { absValuesSet } from "./abs-values-set";
 import { collectionIsASet } from "./collection-is-a-set";
 import { conditionToRosterExplain } from "./condition-to-roster-explain";
@@ -21,19 +22,22 @@ import { vennReadTwo } from "./venn-read-two";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20201",
+  // 기본 · 응용 열셋은 재검토를 지난 조건의 고정표로 묶는다(`fixed.ts`) — 다시 뽑히지 않는다.
   specs: [
-    collectionIsASet,
-    membershipTrue,
-    rosterSumFromCondition,
-    rootIsAnElement,
-    conditionToRosterExplain,
-    rosterToCondition,
-    vennReadTwo,
-    operationSetPick,
-    integerSolutionsRoster,
-    powersOfIRoster,
-    absValuesSet,
-    operationSetExplain,
-    integerQuotientSet,
+    ...[
+      collectionIsASet,
+      membershipTrue,
+      rosterSumFromCondition,
+      rootIsAnElement,
+      conditionToRosterExplain,
+      rosterToCondition,
+      vennReadTwo,
+      operationSetPick,
+      integerSolutionsRoster,
+      powersOfIRoster,
+      absValuesSet,
+      operationSetExplain,
+      integerQuotientSet,
+    ].map((s) => fixed(s as HighSpec)),
   ],
 };

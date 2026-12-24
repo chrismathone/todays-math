@@ -87,8 +87,11 @@ export const vennReadTwo = spec<A>({
     count: 10,
     // A, B 를 맞바꾸면 같은 문항 — 묻는 쪽을 앞으로 놓은 칸의 수가 열쇠
     twin: (p, q, r, ask) => (ask ? `${r},${q},${p}` : `${p},${q},${r}`),
+    // 같은 그림(칸의 원소는 칸의 수로 정해진다)에서 A 와 B 를 하나씩 묻는 두 문항은 유형의 중복 검사(발문 + 그림 열쇠)가
+    // 같은 문항으로 본다 — 그림 하나는 한 번만 쓴다.
     same: (p, q, r, ask) => [
       `venn2:${ask ? `${r},${q},${p}` : `${p},${q},${r}`}`,
+      `venn2fig:${p},${q},${r}`,
     ],
     audit: (p, q, r, ask) => {
       const { onlyA, both, onlyB } = cellsA1(p, q, r);
