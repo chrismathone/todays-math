@@ -12,6 +12,10 @@ import { countXAbsorb } from "./count-x-absorb";
 import { countXSize } from "./count-x-size";
 import { countXTwoConditions } from "./count-x-two-conditions";
 import { deMorganIntervalParam } from "./de-morgan-interval-param";
+import { hiddenRelationLetter } from "./hidden-relation-letter";
+import { recoverByDeMorgan } from "./recover-by-de-morgan";
+import { intervalInclusionByLaw } from "./interval-inclusion-by-law";
+import { threeSetKnownSum } from "./three-set-known-sum";
 import { hiddenRelationPick } from "./hidden-relation-pick";
 import { identityStatements } from "./identity-statements";
 import { lawAtStep } from "./law-at-step";
@@ -38,5 +42,9 @@ export const lesson: HighLessonSpecs = {
     identityStatements,
     pairsByLaw,
     pairsLawSize,
+    hiddenRelationLetter,
+    recoverByDeMorgan,
+    intervalInclusionByLaw,
+    threeSetKnownSum,
   ],
 };
