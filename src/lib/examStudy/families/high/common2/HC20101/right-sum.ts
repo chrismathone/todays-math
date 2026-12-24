@@ -18,7 +18,7 @@ const KEY = "right-sum";
 type Args = [p1: number, q1: number, p2: number, q2: number];
 const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
 
-function partsOf(p1: number, q1: number, p2: number, q2: number) {
+export function partsOf(p1: number, q1: number, p2: number, q2: number) {
   const ab = (p2 - p1) ** 2 + (q2 - q1) ** 2;
   // ∠A=90°: AB²+AC²=BC² → 2(p2−p1)a = p2²+q2²−p1²−q1²−AB²
   const [kA, mA] = [2 * (p2 - p1), p2 * p2 + q2 * q2 - p1 * p1 - q1 * q1 - ab];
@@ -41,12 +41,12 @@ function partsOf(p1: number, q1: number, p2: number, q2: number) {
   ].filter((v) => !Number.isNaN(v));
   return { ab, kA, mA, kB, mB, s, t, disc, nC, aA, aB, sumC, sum, wrongs };
 }
-const BRANCH = [
+export const BRANCH = [
   "C 에서 직각인 경우의 실근이 둘",
   "C 에서 직각인 경우의 실근이 하나(중근)",
   "C 에서 직각인 경우의 실근이 없다",
 ];
-const keyOf = (...a: Args) => axisKey(...a, 0).replace("axis:", "rt:");
+export const keyOf = (...a: Args) => axisKey(...a, 0).replace("axis:", "rt:");
 
 export const rightSum = spec<Args>({
   key: KEY,
