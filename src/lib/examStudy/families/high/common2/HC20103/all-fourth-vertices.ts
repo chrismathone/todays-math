@@ -126,7 +126,8 @@ function slips(...a: Args) {
 }
 function distinct(...a: Args) {
   const { best } = solve(...a);
-  const seen = new Set<number>([best]);
+  // 정답과 부호만 다른 값은 쓰지 않는다(HC20103 재검토 나 — 이 차시의 객관식 전체).
+  const seen = new Set<number>([best, -best]);
   return slips(...a).filter(
     (w) => Number.isInteger(w.v) && !seen.has(w.v) && !!seen.add(w.v),
   );

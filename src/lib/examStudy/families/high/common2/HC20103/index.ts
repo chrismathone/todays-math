@@ -13,22 +13,27 @@ import { fourthVertex } from "./fourth-vertex";
 import { fourthVertexCases } from "./fourth-vertex-cases";
 import { lettersFromDivision } from "./letters-from-division";
 import { parallelogramConstant } from "./parallelogram-constant";
+import { pinned } from "./pins";
 import { ratioOfPoint } from "./ratio-of-point";
 import { rhombusRectangle } from "./rhombus-rectangle";
 
+/** 고정하기 전의 유형(차례 그대로) — `pins.ts` 의 끼우는 자리를 맞출 때 쓴다 */
+export const unpinned = [
+  divideOnLine,
+  endpointFromDivision,
+  divideInPlane,
+  ratioOfPoint,
+  axisCrossing,
+  lettersFromDivision,
+  fourthVertex,
+  allFourthVertices,
+  fourthVertexCases,
+  rhombusRectangle,
+  parallelogramConstant,
+];
+
 export const lesson: HighLessonSpecs = {
   lesson: "HC20103",
-  specs: [
-    divideOnLine,
-    endpointFromDivision,
-    divideInPlane,
-    ratioOfPoint,
-    axisCrossing,
-    lettersFromDivision,
-    fourthVertex,
-    allFourthVertices,
-    fourthVertexCases,
-    rhombusRectangle,
-    parallelogramConstant,
-  ],
+  // 재검토에서 글자까지 고정한 29문항은 `pins.ts` 가 고르는 차례 앞에 둔다.
+  specs: pinned(unpinned),
 };

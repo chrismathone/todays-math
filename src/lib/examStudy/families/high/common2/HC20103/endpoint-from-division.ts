@@ -121,7 +121,13 @@ export const endpointFromDivision = spec<Args>({
       ((px === ax || py === ay) && "선분이 축에 나란하다") ||
       (!roomy([ax, ay], [px, py]) && "점이 축에 붙는다") ||
       ((Math.abs(px) > 8 || Math.abs(py) > 8) && "내분점이 멀다") ||
-      (endOf(ax, m, k, px) === endOf(ay, m, k, py) && "B 의 두 좌표가 같다"),
+      (endOf(ax, m, k, px) === endOf(ay, m, k, py) && "B 의 두 좌표가 같다") ||
+      // 재검토 1(26): 선분 AP 의 두 좌표의 차가 모두 m 이면 «P 에서 n 만큼 더 간다»가 비의 합 없이 정답을 낸다.
+      // 중점(1:1)은 «같은 만큼 더 간다»가 곧 바른 풀이라 둔다.
+      (m !== k &&
+        Math.abs(px - ax) === m &&
+        Math.abs(py - ay) === m &&
+        "선분 AP 의 두 좌표의 차가 모두 m 이다"),
     twin: keyOf,
     same: (...a) => [keyOf(...a)],
     count: 10,

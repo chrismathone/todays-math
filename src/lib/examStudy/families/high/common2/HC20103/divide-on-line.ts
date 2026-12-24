@@ -4,7 +4,7 @@
  * 판단 하나: 선분 AB 를 m:n 으로 내분하는 점은 (mb+na)/(m+n) — 끝점 B 쪽에 m 을 곱한다.
  *
  * 같은 수: 평행이동(두 끝점에 같은 수를 더함) · 배수 · 부호 · 맞바꿈(A 와 B, m 과 n)을 지우면 남는 것은 비의 묶음
- * {m, n} 하나뿐이다. 선분의 길이를 m+n 의 두 배 이상(첫 검토 2-1) · 16 이하로 두면 m+n ≤ 8 이라, 서로소 쌍(m ≠ n)
+ * {m, n} 하나뿐이다. 선분의 길이를 m+n 의 두 배 이상(첫 검토 2-1) · 18 이하로 두고 비의 합을 8 이하로 묶어, 서로소 쌍(m ≠ n)
  * {1,2} {1,3} {1,4} {1,5} {1,6} {1,7} {2,3} {2,5} {3,4} {3,5} 열이 이 유형의 전부다.
  * 갈래는 비의 앞 수가 작은가 · 큰가다(끝점이 원점의 같은 쪽인 조건은 길이 조건 뒤에 {1,2} 하나만 남아 갈래가 못 된다).
  */
@@ -24,7 +24,8 @@ const RATIOS: readonly (readonly [number, number])[] = [
     .filter((k) => k !== m && gcd(m, k) === 1 && m + k <= 8)
     .map((k) => [m, k] as const),
 );
-const ENDS = [-8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8];
+// ±9 까지 — 비의 합이 8 인 1:7 · 3:5 는 길이 16 이 들어야 하는데 ±8 안에서는 8 과 -8(원점에 대해 맞서는 수 — 재검토 나)뿐이다.
+const ENDS = [-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const pt = "\\mathrm";
 
 /**
@@ -40,12 +41,12 @@ function slips(a: number, b: number, m: number, k: number) {
     m < k
       ? {
           v: a + m * s,
-          why: `비의 합을 보지 않고 점 $${pt}{A}$에서 점 $${pt}{B}$ 쪽으로 $${m}$만큼 간 점을 구했다.`,
+          why: `비의 합을 보지 않고 점 $${pt}{A}$에서 점 $${pt}{B}$ 쪽으로 비의 앞 수 $${m}$만큼 간 점을 구했다.`,
           again: a + (m * (b - a)) / Math.abs(b - a),
         }
       : {
           v: b - k * s,
-          why: `비의 합을 보지 않고 점 $${pt}{B}$에서 점 $${pt}{A}$ 쪽으로 $${k}$만큼 간 점을 구했다.`,
+          why: `비의 합을 보지 않고 점 $${pt}{B}$에서 점 $${pt}{A}$ 쪽으로 비의 뒤 수 $${k}$만큼 간 점을 구했다.`,
           again: b - (k * (b - a)) / Math.abs(b - a),
         },
     {
@@ -65,7 +66,7 @@ function slips(a: number, b: number, m: number, k: number) {
     },
     {
       v: a - m * t,
-      why: `점 $${pt}{A}$에서 점 $${pt}{B}$의 반대쪽으로 $${Math.abs(m * t)}$만큼 갔다.`,
+      why: `점 $${pt}{A}$에서 점 $${pt}{B}$의 반대쪽으로 선분 $\\overline{${pt}{AP}}$의 길이 $${Math.abs(m * t)}$만큼 갔다.`,
       again: 2 * a - (a + m * t),
     },
   ];
@@ -89,9 +90,13 @@ const answerOf = (a: number, b: number, m: number, k: number) =>
 /** 정답과 다르고 서로 다른 오답 */
 const distinct = (a: number, b: number, m: number, k: number) => {
   const p = answerOf(a, b, m, k);
-  const seen = new Set<number>([p]);
+  // 정답과 부호만 다른 값은 쓰지 않는다(재검토 나 — 그런 짝이 하나뿐이면 부호만 보고 고른다).
+  const seen = new Set<number>([p, -p]);
   return slips(a, b, m, k).filter((s) => !seen.has(s.v) && seen.add(s.v));
 };
+/** 선분 위(두 끝점은 빼고)에 있는 값인가 */
+const inside = (a: number, b: number, v: number) =>
+  v > Math.min(a, b) && v < Math.max(a, b);
 
 export const divideOnLine = spec<Args>({
   key: KEY,
@@ -109,10 +114,10 @@ export const divideOnLine = spec<Args>({
   args: [],
   more: {
     domain:
-      "두 끝점은 0 이 아닌 -8 ~ 8 의 정수, 비는 합이 8 이하인 서로소인 두 자연수(같지 않음)",
-    when: "내분점이 정수이다(b-a 가 m+n 의 배수). 선분의 길이가 m+n 의 두 배 이상이다(같으면 «A 에서 m 만큼 간다»는 잘못이 정답을 낸다 — 첫 검토 2-1). 내분점이 원점이면 «나누지 않은» 오답이 정답과 같아 뺀다.",
+      "두 끝점은 0 이 아닌 -9 ~ 9 의 정수, 비는 합이 8 이하인 서로소인 두 자연수(같지 않음)",
+    when: "내분점이 정수이다(b-a 가 m+n 의 배수). 선분의 길이가 m+n 의 두 배 이상이다(같으면 «A 에서 m 만큼 간다»는 잘못이 정답을 낸다 — 첫 검토 2-1). 내분점이 원점이면 «나누지 않은» 오답이 정답과 같아 뺀다. 두 끝점이 원점에 대해 맞서지 않는다. 정답을 넣어 보기 셋 이상이 선분 위(끝점은 빼고)에 있고, 정답과 부호만 다른 보기는 쓰지 않는다(재검토 가 · 나).",
     branch: "A 쪽 비가 작다(m<n) / A 쪽 비가 크다(m>n)",
-    load: "두 끝점 사이는 16 이하, 정답과 다른 오답 넷 이상(선분 위 · 정답과 같은 쪽의 오답 하나를 넣는다)",
+    load: "두 끝점 사이는 18 이하, 정답과 다른 오답 넷 이상(선분 위 · 정답과 같은 쪽의 오답 하나를 넣는다)",
     each: () =>
       spread(
         ENDS.flatMap((a) =>
@@ -122,6 +127,7 @@ export const divideOnLine = spec<Args>({
       ),
     test: (a, b, m, k) =>
       (a === b && "두 끝점이 같다") ||
+      (a === -b && "두 끝점이 원점에 대해 맞선다(재검토 나)") ||
       ((b - a) % (m + k) !== 0 && "내분점이 정수가 아니다") ||
       (Math.abs(b - a) < 2 * (m + k) &&
         "선분의 길이가 m+n 의 두 배보다 짧다") ||
@@ -155,13 +161,19 @@ export const divideOnLine = spec<Args>({
       wrong,
     };
     // 선분 위 · 정답과 같은 쪽의 오답(첫 오답)이 보기 넷에 들도록, 빠지면 정답 자리를 옮겨 다시 놓는다.
+    // 또 정답을 넣어 보기 셋 이상이 선분 위에 있어야 한다(재검토 가 — 위치만으로 지워지지 않게).
     const side = wrong[0];
     const target = seat([a, b, m, k]);
     for (const at of [target, 1, 2, 3]) {
       const out = aim(item, at);
-      if ((out.wrong ?? []).slice(0, 4).includes(side)) return out;
+      const four = (out.wrong ?? []).slice(0, 4);
+      if (
+        four.includes(side) &&
+        four.filter(([v]) => inside(a, b, Number(v))).length >= 2
+      )
+        return out;
     }
-    return aim(item, target);
+    throw Error("선분 위의 보기가 셋이 안 된다");
   },
   check([a, b, m, k]) {
     const [A, B, M, K] = [a, b, m, k].map(int);

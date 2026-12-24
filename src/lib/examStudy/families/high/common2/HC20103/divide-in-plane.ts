@@ -124,13 +124,36 @@ function slips(
 /** 정답과 다르고 서로 다른 오답 */
 function distinct(...a: Args) {
   const [px, py] = answerOf(...a);
-  const seen = new Set<string>([`${px},${py}`]);
+  // 정답과 부호만 다른 점은 쓰지 않는다(재검토 나).
+  const seen = new Set<string>([`${px},${py}`, `${-px},${-py}`]);
   // 정수가 아닌 오답(중점이 분수인 때 등)은 보기에서만 뺀다 — 조건째 버리면 열쇠가 모자란다.
   return slips(...a).filter((s) => {
     const t = `${s.v[0]},${s.v[1]}`;
     return integral(s.v) && !seen.has(t) && !!seen.add(t);
   });
 }
+/** 두 끝점이 만드는 직사각형 안(경계 포함, 두 끝점은 빼고)의 점인가 — 재검토 가의 «선분 위» */
+function within(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  v: readonly number[],
+) {
+  const end = (v[0] === ax && v[1] === ay) || (v[0] === bx && v[1] === by);
+  return (
+    !end &&
+    v[0] >= Math.min(ax, bx) &&
+    v[0] <= Math.max(ax, bx) &&
+    v[1] >= Math.min(ay, by) &&
+    v[1] <= Math.max(ay, by)
+  );
+}
+/** 보기에 드는 오답 넷 가운데 직사각형 안의 것 */
+const roomFor = (...a: Args) =>
+  distinct(...a)
+    .slice(0, 4)
+    .filter((s) => within(a[0], a[1], a[2], a[3], s.v)).length;
 function integral(p: readonly number[]) {
   return p.every((v) => Number.isInteger(v));
 }
@@ -152,7 +175,7 @@ export const divideInPlane = spec<Args>({
   more: {
     domain:
       "두 끝점의 좌표는 절댓값이 2 이상 8 이하인 정수, 비는 1:2 · 2:1 · 1:3 · 3:1 · 2:3 · 3:2 · 1:4 · 4:1 · 1:5 · 5:1",
-    when: "내분점의 두 좌표가 정수이다. 선분이 축에 나란하지 않다(나란하면 3-1 과 같다). 내분점이 좌표축 위에 있으면 «나누지 않은» 오답이 정답과 겹칠 수 있어 뺀다. 좌표가 ±1 인 끝점은 그림의 이름표가 다른 축의 수처럼 보여 뺀다(첫 검토 2-15).",
+    when: "내분점의 두 좌표가 정수이다. 선분이 축에 나란하지 않다(나란하면 3-1 과 같다). 내분점이 좌표축 위에 있으면 «나누지 않은» 오답이 정답과 겹칠 수 있어 뺀다. 좌표가 ±1 인 끝점은 그림의 이름표가 다른 축의 수처럼 보여 뺀다(첫 검토 2-15). 두 끝점이 원점에 대해 맞서지 않고, 두 좌표의 차가 모두 m+n 이지 않다. 정답을 넣어 보기 셋 이상이 두 끝점이 만드는 직사각형 안에 있고, 정답과 부호만 다른 보기는 쓰지 않는다(재검토 가 · 나 · 1).",
     branch: "A 쪽 비가 작다(m<n) / A 쪽 비가 크다(m>n)",
     load: "두 끝점의 좌표의 차는 14 이하, 서로 다른 정수 오답 넷 이상",
     each: () => pick(latticePairs(R, RATIOS, 14) as Args[], KEY),
@@ -166,7 +189,15 @@ export const divideInPlane = spec<Args>({
         (!integral(p) && "내분점이 정수가 아니다") ||
         ((p[0] === 0 || p[1] === 0) && "내분점이 좌표축 위에 있다") ||
         (distinct(ax, ay, bx, by, m, k).length < 4 &&
-          "서로 다른 정수 오답이 넷이 안 된다")
+          "서로 다른 정수 오답이 넷이 안 된다") ||
+        (ax === -bx &&
+          ay === -by &&
+          "두 끝점이 원점에 대해 맞선다(재검토 나)") ||
+        (Math.abs(bx - ax) === m + k &&
+          Math.abs(by - ay) === m + k &&
+          "두 좌표의 차가 모두 m+n 이라 비의 합 없이 m 만큼 가도 정답이다(재검토 1)") ||
+        (roomFor(ax, ay, bx, by, m, k) < 2 &&
+          "정답을 넣어 선분 위의 보기가 셋이 안 된다(재검토 가)")
       );
     },
     twin: (...a) => keysOf(...a),

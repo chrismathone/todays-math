@@ -85,7 +85,11 @@ function bad(...[ax, ay, bx, by, m, k, f]: Args): string | false {
       "비를 거꾸로 곱해도 같은 값") ||
     (close(s.moved, ax) && "부호를 바꾸지 않아도 같은 값") ||
     (close(s.bare, f === 0 ? by : s.py) && "셋째 오류가 같은 값") ||
-    (ax === (f === 0 ? by : s.py) && "a 와 b 가 같아 x, y 를 바꾸어도 맞다")
+    (ax === (f === 0 ? by : s.py) && "a 와 b 가 같아 x, y 를 바꾸어도 맞다") ||
+    // 재검토 1(30 ~ 32): 두 좌표의 차가 모두 m+n 이면 비의 합을 보지 않고 m 만큼 가도 정답이다.
+    (Math.abs(bx - ax) === m + k &&
+      Math.abs(by - ay) === m + k &&
+      "두 좌표의 차가 모두 m+n 이다")
   );
 }
 
@@ -141,6 +145,9 @@ export const lettersFromDivision = spec<Args>({
         return "차의 비로 구한 a 가 정답과 다르다";
       if (f === 0 && !close(s.py + (k * (s.py - ay)) / m, by))
         return "차의 비로 구한 b 가 정답과 다르다";
+      // 갈래 1: k(b − ay) = m(by − b) 에서 b = (k·ay + m·by)/(m+n)
+      if (f === 1 && !close((k * ay + m * by) / (m + k), s.py))
+        return "차의 비로 구한 b 가 정답과 다르다";
       // 흔한 오류를 글대로 다시: 비를 거꾸로 (m·a + n·bx)/(m+n) = px · 부호를 그대로 n·a = (m+n)px + m·bx
       if (!close((m * s.flipped[0] + k * bx) / (m + k), s.px))
         return "비를 거꾸로 쓴 a 가 글과 다르다";
@@ -172,8 +179,19 @@ export const lettersFromDivision = spec<Args>({
         : `$b=${Y}=${ft(py)}$이다.`;
     // 좌표의 차의 비로 세운 식(첫 검토 2-10): 빼는 수가 음수면 바깥 괄호를 중괄호로
     const grp = (s: string) => (s.includes("(") ? `\\{${s}\\}` : `(${s})`);
-    const kx = k === 1 ? "" : `${k}`;
-    const mb = m === 1 ? "" : `${m}`;
+    // 계수가 1 이면 괄호 없이(재검토 6 — «\{b-(-6)\}=2» 대신 «b-(-6)=2»)
+    const times = (c: number, inner: string) =>
+      c === 1 ? inner : `${c}${grp(inner)}`;
+    // 차의 비로 세운 식: a 는 k(px − a) = m(bx − px), b 는 갈래 0 이면 m(b − py) = k(py − ay), 갈래 1 이면 k(b − ay) = m(by − b)
+    const aRatio = `${times(k, `${px}-a`)}=${m * (bx - px)}`;
+    const bRatio =
+      f === 0
+        ? `${times(m, `b-${wr(py)}`)}=${k * (py - ay)}`
+        : `${times(k, `b-${wr(ay)}`)}=${times(m, `${ft(by)}-b`)}`;
+    const bPair =
+      f === 0
+        ? `${grp(`${py}-${wr(ay)}`)}:${grp(`b-${wr(py)}`)}=${m}:${k}`
+        : `${grp(`b-${wr(ay)}`)}:${grp(`${ft(by)}-b`)}=${m}:${k}`;
     return {
       branch:
         f === 0
@@ -188,14 +206,14 @@ export const lettersFromDivision = spec<Args>({
           f === 0
             ? `선분 $${seg("AB")}$를 $${m}:${k}$로 내분하는 점의 좌표 $\\left(${X}, ${Y}\\right)$가 $(${px}, ${py})$이므로 $${X}=${px}$, $${Y}=${py}$이다.`
             : `선분 $${seg("AB")}$를 $${m}:${k}$로 내분하는 점의 좌표 $\\left(${X}, ${Y}\\right)$가 $(${px}, b)$이므로 $${X}=${px}$이고 $b$는 내분점의 $y$좌표이다.`,
-          "내분점의 좌표를 나타냈으나 두 좌표 가운데 하나만 주어진 점의 좌표와 같게 놓았다.",
-          `점 $${P("P")}$가 선분 $${seg("AB")}$ 위에서 $${seg("AP")}:${seg("PB")}=${m}:${k}$이므로 좌표의 차의 비로 $${grp(`${px}-a`)}:${grp(`${ft(bx)}-${wr(px)}`)}=${m}:${k}$${f === 0 ? `, $${grp(`${py}-${wr(ay)}`)}:${grp(`b-${wr(py)}`)}=${m}:${k}$` : ""}와 같이 세워도 된다.`,
-          `비를 거꾸로 곱해 $\\dfrac{${term(m, "a", true)}+${k}\\times ${wr(bx)}}{${m}+${k}}$, ${f === 0 ? `$\\dfrac{${m}\\times ${wr(ay)}${term(k, "b", false)}}{${m}+${k}}$` : `$\\dfrac{${m}\\times ${wr(ay)}+${k}\\times ${wr(by)}}{${m}+${k}}$`}로 세워 $a=${ft(s.flipped[0])}$, $b=${ft(s.flipped[1])}$을 얻었다. 비를 거꾸로 쓴 실수는 이 기준에서만 깎는다.`,
+          "내분점의 좌표를 문자를 넣어 나타냈으나 비를 거꾸로 곱해 식을 세웠거나, 두 좌표 가운데 하나만 주어진 점의 좌표와 같게 놓았다.",
+          `내분점을 $${P("P")}$라 하면 점 $${P("P")}$가 선분 $${seg("AB")}$ 위에서 $${seg("AP")}:${seg("PB")}=${m}:${k}$이므로 좌표의 차의 비로 $${grp(`${px}-a`)}:${grp(`${ft(bx)}-${wr(px)}`)}=${m}:${k}$, $${bPair}$와 같이 세워도 된다.`,
+          `비를 거꾸로 곱해 $\\dfrac{${term(m, "a", true)}+${k}\\times ${wr(bx)}}{${m}+${k}}$, ${f === 0 ? `$\\dfrac{${m}\\times ${wr(ay)}${term(k, "b", false)}}{${m}+${k}}$` : `$\\dfrac{${m}\\times ${wr(ay)}+${k}\\times ${wr(by)}}{${m}+${k}}$`}로 세워 $a=${ft(s.flipped[0])}$, $b=${ft(s.flipped[1])}$을 얻었다. 이 답안은 이 기준에서 부분 점수를 받고, 거꾸로 세운 식에서 $a$, $b$를 바르게 구했으면 이어지는 두 기준은 만점, 답의 기준은 $0$점이다. 풀이 과정의 점수는 이 기준에서만 깎는다.`,
         ],
         [
           xSolve,
-          `분모를 없애 $${xEq}$까지 정리했으나 $a$의 값을 틀렸다.`,
-          `좌표의 차의 비로 세운 식 $${kx}${grp(`${px}-a`)}=${m * (bx - px)}$에서 $a$를 구해도 된다.`,
+          `분모를 없애 $${xEq}$까지 정리했거나 좌표의 차의 비로 $${aRatio}$까지 세웠으나 $a$의 값을 틀렸다.`,
+          `좌표의 차의 비로 세운 식 $${aRatio}$에서 $a$를 구해도 된다.`,
           k === 1
             ? `$${m * bx}$를 옮길 때 부호를 바꾸지 않아 $a=${ft(s.moved)}$를 얻었다.`
             : `$${m * bx}$를 옮길 때 부호를 바꾸지 않아 $${k}a=${(m + k) * px + m * bx}$로 놓고 $a=${ft(s.moved)}$를 얻었다.`,
@@ -203,11 +221,11 @@ export const lettersFromDivision = spec<Args>({
         [
           yLine,
           f === 0
-            ? `분모를 없애 $${yEq}$까지 정리했으나 $b$의 값을 틀렸다.`
-            : `분자 $${m}\\times ${wr(by)}+${k}\\times ${wr(ay)}=${m * by + k * ay}$까지 계산했으나 $${m + k}$로 나눈 값을 틀렸다.`,
+            ? `분모를 없애 $${yEq}$까지 정리했거나 좌표의 차의 비로 $${bRatio}$까지 세웠으나 $b$의 값을 틀렸다.`
+            : `분자 $${m}\\times ${wr(by)}+${k}\\times ${wr(ay)}=${m * by + k * ay}$까지 계산했거나 좌표의 차의 비로 $${bRatio}$까지 세웠으나 $b$의 값을 틀렸다.`,
           f === 0
-            ? `좌표의 차의 비로 세운 식 $${mb}${grp(`b-${wr(py)}`)}=${k * (py - ay)}$에서 $b$를 구해도 된다.`
-            : `점 $${P("B")}$의 $y$좌표에서 점 $${P("A")}$의 $y$좌표를 뺀 값 $${ft(by)}-${wr(ay)}=${by - ay}$의 $\\dfrac{${m}}{${m + k}}$배를 점 $${P("A")}$의 $y$좌표에 더해 $${ft(ay)}+${wr(by - ay)}\\times \\dfrac{${m}}{${m + k}}=${ft(py)}$으로 구해도 된다.`,
+            ? `좌표의 차의 비로 세운 식 $${bRatio}$에서 $b$를 구해도 된다.`
+            : `좌표의 차의 비로 세운 식 $${bRatio}$에서 $b$를 구해도 되고, 점 $${P("B")}$의 $y$좌표에서 점 $${P("A")}$의 $y$좌표를 뺀 값 $${ft(by)}-${wr(ay)}=${by - ay}$의 $\\dfrac{${m}}{${m + k}}$배를 점 $${P("A")}$의 $y$좌표에 더해 $${ft(ay)}+${wr(by - ay)}\\times \\dfrac{${m}}{${m + k}}=${ft(py)}$으로 구해도 된다.`,
           f === 0
             ? `양변에 $${m + k}$를 곱하지 않고 $${term(m, "b", true)}${sg(k * ay)}=${py}$로 놓아 $b=${ft(s.bare)}$를 얻었다.`
             : `분자에서 $${k}\\times ${wr(ay)}$의 부호를 반대로 계산해 $\\dfrac{${m * by - k * ay}}{${m + k}}$로 놓고 $b=${ft(s.bare)}$를 얻었다.`,

@@ -190,7 +190,7 @@ export function figure(opt: {
     ...(d.guide === false ? {} : { guide: "xy" as const }),
   }));
   const read = opt.dots.filter((d) => d.guide !== false);
-  return plot({
+  const spec = plot({
     equal: true,
     x: [...new Set(read.map((d) => d.at[0]))]
       .filter((v) => v !== 0)
@@ -203,6 +203,86 @@ export function figure(opt: {
     ...(opt.dashed ? { dashed: opt.dashed } : {}),
     ...(opt.polygons ? { polygons: opt.polygons } : {}),
   });
+  // 풀이 함수가 던지면 고르기가 그 조건을 버린다(more.ts).
+  const why = crowded(
+    spec,
+    opt.dots.map((d) => d.at),
+  );
+  if (why) throw Error(`그림의 좌표 이름표가 ${why}`);
+  return spec;
+}
+
+/** 이름표 상자를 plot.ts 와 같게 잰다(글자 17, 폭 320 · 높이 280 · 여백 48). */
+const [W, H, PAD, SIZE] = [320, 280, 48, 17];
+const EM: readonly (readonly [RegExp, number])[] = [
+  [/=/, 1.34],
+  [/[-+]/, 0.8],
+  [/[()]/, 0.4],
+  [/[A-Z]/, 0.8],
+];
+const wide = (text: string) =>
+  [...text.replace(/[$^{}\\]/g, "")].reduce(
+    (w, ch) => w + (EM.find(([re]) => re.test(ch))?.[1] ?? 0.58),
+    0,
+  ) * SIZE;
+/** 눈금 이름표와 축 · 점 사이의 가장 작은 틈(화면 단위). 재검토 7 — 44 는 4.6, 그대로 둔 46 은 8.9 였다. */
+const ROOM = 8;
+/**
+ * 좌표의 수가 다른 것의 이름으로 읽힐 자리에 놓였는가(HC20103 재검토 7). 이름표 자리를 정하는 바탕 코드는 고치지 않고
+ * 그 결과를 재어 버린다.
+ * - x좌표의 수가 y축에 붙는다(44 — y축과 점선 사이에 낀다) · y좌표의 수가 x축에 붙는다(8)
+ * - 좌표의 수가 점과 같은 높이에서 그 점 바로 옆에 놓인다(53 — 점의 이름처럼 읽힌다)
+ */
+export function crowded(
+  spec: Record<string, unknown>,
+  dots: readonly Pt[],
+): string | false {
+  const [xr, yr] = [spec.xRange, spec.yRange] as [number, number][];
+  const px = ([x, y]: Pt): Pt => [
+    PAD + ((x - xr[0]) / (xr[1] - xr[0])) * (W - 2 * PAD),
+    H - PAD - ((y - yr[0]) / (yr[1] - yr[0])) * (H - 2 * PAD),
+  ];
+  const [ox, oy] = px([0, 0]);
+  const labels = (spec.labels ?? []) as {
+    at: Pt;
+    text: string;
+    dx: number;
+    dy: number;
+    anchor: string;
+  }[];
+  for (const l of labels) {
+    const onX = l.at[1] === 0 && l.at[0] !== 0;
+    const onY = l.at[0] === 0 && l.at[1] !== 0;
+    if (!onX && !onY) continue;
+    const w = wide(l.text);
+    const [x, y] = [px(l.at)[0] + l.dx, px(l.at)[1] + l.dy];
+    const left =
+      l.anchor === "start" ? x : l.anchor === "end" ? x - w : x - w / 2;
+    const [x0, y0, x1, y1] = [left - 1.5, y - 14, left + w + 1.5, y + 4];
+    if (
+      onX &&
+      Math.min(Math.abs(x0 - ox), Math.abs(x1 - ox)) < ROOM &&
+      (x1 < ox || x0 > ox)
+    )
+      return `y축에 붙는다(${l.text})`;
+    if (
+      onY &&
+      Math.min(Math.abs(y0 - oy), Math.abs(y1 - oy)) < ROOM &&
+      (y1 < oy || y0 > oy)
+    )
+      return `x축에 붙는다(${l.text})`;
+    for (const d of dots) {
+      const [u, v] = px(d);
+      // 점의 바로 위나 아래(43 — y좌표의 수가 점 A 밑에 놓였다)는 그대로 두었다.
+      if (
+        v >= y0 - 2 &&
+        v <= y1 + 2 &&
+        Math.min(Math.abs(u - x0), Math.abs(u - x1)) < ROOM + 4
+      )
+        return `점 옆에 놓인다(${l.text})`;
+    }
+  }
+  return false;
 }
 /** `figure` 와 같은 것을 검산 쪽에서 다시 적는다(`withGraph` 의 `Drawn`) */
 export function drawnOf(opt: {
