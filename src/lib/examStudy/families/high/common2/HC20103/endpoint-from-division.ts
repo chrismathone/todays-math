@@ -13,7 +13,7 @@ import { withGraph } from "../../graph";
 import { sgn } from "../../mp";
 import { plot } from "../../plot";
 import { spec } from "../../spec";
-import { pick } from "./kit";
+import { pick, roomy } from "./kit";
 
 const KEY = "endpoint-from-division";
 type Args = [
@@ -35,7 +35,7 @@ const RATIOS: readonly (readonly [number, number])[] = [
   [2, 3],
   [3, 2],
 ];
-const A_RANGE = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
+const A_RANGE = [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6];
 const B_RANGE = [-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8];
 const pt = "\\mathrm";
 /** 내분점 P 와 끝점 A 에서 끝점 B */
@@ -84,12 +84,16 @@ export const endpointFromDivision = spec<Args>({
   // 묶음의 첫 유형이라 `drop` 이 없다(3-4 · 3-5 · 3-22 가 이 판단에 하나씩 더한다).
   bundle: "내분점의 공식을 거꾸로",
   figure: { both: "끝점 A 와 내분점 P 의 좌표" },
-  prompt: `그림과 같이 좌표평면 위의 두 점 $${pt}{A}(@, @)$, $${pt}{B}$에 대하여 선분 $\\overline{${pt}{AB}}$를 $@:@$로 내분하는 점이 $${pt}{P}(@, @)$일 때, 점 $${pt}{B}$의 좌표를 구하시오.`,
+  // 그림에는 A 와 P 만 있다 — «그림과 같이»는 그 둘만 가리킨다(첫 검토 2-4). 1:1 은 «중점»으로 쓴다(2-5).
+  prompt: [
+    `그림과 같이 좌표평면 위에 두 점 $${pt}{A}(@, @)$, $${pt}{P}(@, @)$가 있다. 선분 $\\overline{${pt}{AB}}$를 $@:@$로 내분하는 점이 $${pt}{P}$일 때, 점 $${pt}{B}$의 좌표를 구하시오.`,
+    `그림과 같이 좌표평면 위에 두 점 $${pt}{A}(@, @)$, $${pt}{P}(@, @)$가 있다. 선분 $\\overline{${pt}{AB}}$의 중점이 $${pt}{P}$일 때, 점 $${pt}{B}$의 좌표를 구하시오.`,
+  ],
   args: [],
   more: {
     domain:
-      "A 의 좌표는 0 이 아닌 -6 ~ 6, B 의 좌표는 -8 ~ 8 의 정수, 비는 1:1 · 1:2 · 2:1 · 1:3 · 3:1 · 2:3 · 3:2",
-    when: "내분점 P 의 두 좌표가 0 이 아닌 정수이다(그림에서 점선으로 읽는다). 선분이 축에 나란하지 않다.",
+      "A 의 좌표는 절댓값이 2 이상 6 이하, B 의 좌표는 -8 ~ 8 의 정수, 비는 1:1 · 1:2 · 2:1 · 1:3 · 3:1 · 2:3 · 3:2",
+    when: "내분점 P 의 두 좌표가 절댓값 2 이상의 정수이다(그림에서 점선으로 읽는다 — ±1 이면 이름표가 다른 축의 수처럼 보인다). 선분이 축에 나란하지 않다. B 의 두 좌표가 같으면 x, y 를 바꾸어 적은 답도 맞아 뺀다.",
     branch: "중점(1:1) / 아는 끝점 쪽 비가 작다 / 아는 끝점 쪽 비가 크다",
     load: "모든 좌표의 절댓값 8 이하",
     each: () =>
@@ -115,8 +119,9 @@ export const endpointFromDivision = spec<Args>({
       ),
     test: (ax, ay, m, k, px, py) =>
       ((px === ax || py === ay) && "선분이 축에 나란하다") ||
-      ((px === 0 || py === 0) && "내분점이 좌표축 위에 있다") ||
-      ((Math.abs(px) > 8 || Math.abs(py) > 8) && "내분점이 멀다"),
+      (!roomy([ax, ay], [px, py]) && "점이 축에 붙는다") ||
+      ((Math.abs(px) > 8 || Math.abs(py) > 8) && "내분점이 멀다") ||
+      (endOf(ax, m, k, px) === endOf(ay, m, k, py) && "B 의 두 좌표가 같다"),
     twin: keyOf,
     same: (...a) => [keyOf(...a)],
     count: 10,
@@ -137,10 +142,13 @@ export const endpointFromDivision = spec<Args>({
           : m < k
             ? "아는 끝점 쪽 비가 작다"
             : "아는 끝점 쪽 비가 크다",
-      slots: [ax, ay, m, k, px, py],
+      form: m === k ? 1 : 0,
+      slots: m === k ? [ax, ay, px, py] : [ax, ay, px, py, m, k],
       answer: `$(${bx}, ${by})$`,
       steps: [
-        `점 $${pt}{B}$의 좌표를 $(x, y)$라 하면 선분 $\\overline{${pt}{AB}}$를 $${m}:${k}$로 내분하는 점의 좌표는 $\\left(${part("x", ax)}, ${part("y", ay)}\\right)$이다.`,
+        m === k
+          ? `점 $${pt}{B}$의 좌표를 $(x, y)$라 하면 선분 $\\overline{${pt}{AB}}$의 중점의 좌표는 $\\left(${part("x", ax)}, ${part("y", ay)}\\right)$이다.`
+          : `점 $${pt}{B}$의 좌표를 $(x, y)$라 하면 선분 $\\overline{${pt}{AB}}$를 $${m}:${k}$로 내분하는 점의 좌표는 $\\left(${part("x", ax)}, ${part("y", ay)}\\right)$이다.`,
         `이 점이 $${pt}{P}(${px}, ${py})$이므로 ${line("x", ax, px, bx)}`,
         `같은 방법으로 ${line("y", ay, py, by)}`,
         `따라서 점 $${pt}{B}$의 좌표는 $(${bx}, ${by})$이다.`,
@@ -148,8 +156,10 @@ export const endpointFromDivision = spec<Args>({
       figure: figureOf(ax, ay, px, py),
     };
   },
-  check([ax, ay, m, k, px, py], _form, _choices, g) {
-    const [AX, AY, M, K, PX, PY] = [ax, ay, m, k, px, py].map(int);
+  check(slots, form, _choices, g) {
+    const v = slots.map(int);
+    const [AX, AY, PX, PY] = v;
+    const [M, K] = form === 1 ? [1, 1] : [v[4], v[5]];
     need(M > 0 && K > 0, "내분이 아닙니다.");
     need(
       g.names.includes("A") && g.names.includes("P") && g.marks.length === 2,

@@ -120,6 +120,63 @@ export function shapeKey(
   return best!;
 }
 
+/**
+ * 그림의 좌표 이름표가 어느 축의 값인지 갈리게 둘 수 있는가. 좌표가 ±1 이면 점이 축에 붙어, x좌표의 이름표가 y축의 수나
+ * 다른 점선의 수 옆에 놓인다(HC20103 첫 검토 2-15 — 57 · 39 · 52 · 50 · 22 · 23 이 모두 ±1 이었다). 이름표 자리를 정하는
+ * 바탕 코드는 고치지 않고, 그림에 찍는 점의 좌표를 절댓값 2 이상으로만 거른다.
+ */
+export const roomy = (...pts: readonly Pt[]) =>
+  pts.every((p) => p.every((v) => Math.abs(v) >= 2));
+/** 두 수의 평균을 적는 분수 `\dfrac{a+b}{2}`(앞 수가 음수면 괄호 없이) */
+export const half = (a: number, b: number) => `\\dfrac{${ft(a)}+${wr(b)}}{2}`;
+/** 세 점의 차례 여섯(묶음 Q 의 «같은 수» — 세 점의 이름을 바꾸어도 같은 문항) */
+const PERMS = [
+  [0, 1, 2],
+  [0, 2, 1],
+  [1, 0, 2],
+  [1, 2, 0],
+  [2, 0, 1],
+  [2, 1, 0],
+] as const;
+/** 묶음 Q(평행사변형)의 열쇠: 주어진 세 점의 모양(차례 · 대칭 · 평행이동 · 배수를 지운다) */
+export const triKey = (a: Pt, b: Pt, c: Pt) =>
+  `pg3:${shapeKey([a, b, c], { scale: true, orders: PERMS })}`;
+/** 세 점이 한 직선 위에 있지 않은가(두 변의 외적) */
+export const bent = (a: Pt, b: Pt, c: Pt) =>
+  (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) !== 0;
+const OFFSETS: readonly Pt[] = [
+  [-3, -2],
+  [2, -3],
+  [-2, 1],
+  [1, 2],
+  [-4, -1],
+  [3, 1],
+  [-1, -4],
+  [2, 3],
+];
+const VECS: readonly Pt[] = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].flatMap(
+  (x) =>
+    [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+      .filter((y) => x || y)
+      .map((y): Pt => [x, y]),
+);
+/**
+ * 세 점 A, B = A + u, C = B + v 의 후보(A 는 자리 여덟 가운데). 세 점이 한 직선 위에 있지 않고, 모든 좌표가 0 이 아닌
+ * -6 ~ 6 의 정수인 것만. 좌표평면의 세 점을 다 내면 백만을 넘어 자리를 여덟으로 묶었다(평행이동은 «같은 수»가 지운다).
+ */
+export function triangles(): [Pt, Pt, Pt][] {
+  const ok = (p: Pt) => p.every((v) => v !== 0 && Math.abs(v) <= 6);
+  const out: [Pt, Pt, Pt][] = [];
+  for (const a of OFFSETS)
+    for (const u of VECS)
+      for (const v of VECS) {
+        const b: Pt = [a[0] + u[0], a[1] + u[1]];
+        const c: Pt = [b[0] + v[0], b[1] + v[1]];
+        if (ok(b) && ok(c) && bent(a, b, c)) out.push([a, b, c]);
+      }
+  return out;
+}
+
 /** 좌표평면 그림: 이름 붙은 점(점선으로 좌표를 읽게) · 선분 · 점선 */
 export function figure(opt: {
   dots: readonly { at: Pt; name: string; guide?: boolean }[];
