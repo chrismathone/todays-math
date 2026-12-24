@@ -29,6 +29,7 @@ import {
   writeType,
 } from "../../../scripts/qa/high-gap-audit/adoption/store";
 import { readItemManifest } from "../../../scripts/qa/high-items/adoption/entries";
+import { retiredOf } from "../../../scripts/qa/high-items/adoption/published";
 import {
   replayBatch,
   type ItemManifest,
@@ -42,6 +43,7 @@ import {
 } from "../../../scripts/qa/high-items/adoption/store";
 import { bankScopePredicateVersion } from "@/lib/bankScopeCounts";
 import { OPEN_MANIFESTS } from "@/lib/problem/engineApprovalManifests";
+import highItemEntries from "@/lib/problem/highItemEntries.json";
 import {
   engineProvenanceFromApprovals,
   engineProvenanceWith,
@@ -69,6 +71,14 @@ const recovery = wantedOf(
 );
 const items = wantedOf("items", itemsJson);
 const wanted = [...recovery, ...items];
+/**
+ * 목록의 길이. 고쳐 바꾼 문항의 옛 행도 목록에 있다(되돌릴 때 엔진 문항으로 다시 열린다). 늘린 판(x1)의 올린 묶음도
+ * 목록에 있다(`entries.ts --with x1`). 이 DB 에는 두 가지 행이 다 없다 — 늘린 판의 한 바퀴는 `highItemsX1Pglite`.
+ */
+const X1_LISTED = (
+  (highItemEntries.source as { editions?: readonly { rows: number }[] }).editions ?? []
+).reduce((n, e) => n + e.rows, 0);
+const LISTED = wanted.length + retiredOf(itemsJson).size + X1_LISTED;
 const [RECOVERY_SHA, ITEMS_SHA] = [
   recovery[0]!.manifestSha,
   items[0]!.manifestSha,
@@ -131,7 +141,7 @@ it("승인 전에는 표가 아무 고등 문항도 내지 않고, 차이를 전
   expect(report).toMatchObject({
     same: false,
     high: wanted.length,
-    listed: wanted.length,
+    listed: LISTED,
   });
   expect(report.differences).toHaveLength(wanted.length);
   await expect(
@@ -247,11 +257,11 @@ it("명부의 모든 행을 채우고, 다시 돌리면 0행이며, 목록과 �
   expect(report).toMatchObject({
     same: true,
     high: wanted.length,
-    listed: wanted.length,
+    listed: LISTED,
     closed: [],
     differences: [],
   });
-  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(wanted.length);
+  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(LISTED);
   // Prisma 엔진이 실제로 만든 문장도 같은 문항을 고른다.
   const picked = async (where: object) =>
     (

@@ -36,6 +36,19 @@ import {
   type HighCase,
   type HighSpec,
 } from "./spec";
+import PUBLISHED from "./published.json";
+
+/**
+ * 공개한 유형의 얼린 판 번호와 문항별 글 지문(`published.json`, `adoption/pin.ts`가 쓴다).
+ *
+ * 공개한 문항은 운영에 행으로 남아 있고, 그 행의 지문(`rowDigest`)에는 유형의 판 번호와 그 차시 묶음 전체의
+ * 명부 판(`manifestVersion`)이 들어 있다. 유형 하나의 글을 고쳐 판 번호가 바뀌면 같은 묶음의 고치지 않은 문항까지
+ * 지문이 바뀌어 운영의 행과 맞지 않는다. 그래서 공개한 유형은 판 번호를 얼리고, 글 지문이 얼린 것과 다른 문항만
+ * «고친 문항»(`revisions`)으로 보아 새 외부 ID를 준다(`adoptHigh.ts`). 고치지 않은 문항은 글 · 외부 ID · 지문이
+ * 모두 그대로다.
+ */
+export type Pin = { version: string; cases: readonly string[] };
+const PINS = PUBLISHED.families as Readonly<Record<string, Pin>>;
 
 /** 채점 기준이 없는 형식이 같은 교정과 인쇄 검사를 지날 때의 빈자리. 문항에는 싣지 않는다. */
 const NO_MARK: MethodMark = {
@@ -61,6 +74,13 @@ export type HighItemInfo = {
     string,
     { branch: string; distractors: readonly string[] }
   >;
+  /** 조건(`args`)의 차례대로 문항마다의 글 지문. 저장되는 글과 그 근거가 바뀌면 바뀐다. */
+  caseDigests: readonly string[];
+  /**
+   * 공개한 유형에서 글이 얼린 지문과 달라진 문항. 열쇠는 조건값(`stableStringify(parameters)`), 값은 새 글 지문이다.
+   * 이 문항은 외부 ID에 이 값을 더해 옛 행과 다른 새 행이 된다.
+   */
+  revisions?: ReadonlyMap<string, string>;
 };
 export type HighItemFamily = ExamStudyFamily & { high: HighItemInfo };
 
@@ -175,6 +195,12 @@ export function createHighItemFamily(
   s: HighSpec,
   /** 확장 판의 유형이면 원래 유형의 ID. 출제의 묶음 열쇠(familyKey)를 원래 유형과 같게 한다. */
   base?: string,
+  /**
+   * 공개한 유형 그대로(`highItemFamilies`)이면 얼린 판 번호와 글 지문(`published.json`)을 쓴다. 조건 하나를 떼어
+   * 시험해 보는 곳(`passes` 등)은 같은 ID 라도 얼린 것과 견주지 않는다. 확장 판의 얼린 유형은 그 얼린 값을
+   * 직접 준다(`highExpansionFamilies` 의 `pins`).
+   */
+  frozen: boolean | Pin = false,
 ): HighItemFamily {
   const lesson = highLesson(lessonCode);
   const id = highFamilyId(lessonCode, s);
@@ -187,12 +213,25 @@ export function createHighItemFamily(
       throw Error(`${id} 핵심 개념 ${c}`);
   const written = s.format === "서술형";
   const forms = (typeof s.prompt === "string" ? [s.prompt] : s.prompt).map(
-    template,
+    (p) => template(p, s.signed),
   );
   const notes = new Map<
     string,
     { branch: string; distractors: readonly string[] }
   >();
+  /** 문항의 글 지문에 함께 넣는 유형의 칸. 메타데이터(난도 근거 · 풀이 전략 · 개념)에 실린다. */
+  const head = {
+    format: s.format,
+    difficulty: s.difficulty,
+    title: s.title,
+    ability: s.ability,
+    plan: s.plan,
+    why: s.why,
+    concepts: s.concepts,
+    pre: s.pre,
+    standards: s.standards ?? [],
+  };
+  const caseDigests: string[] = [];
 
   const cases = s.args.map((args, index) => {
     const item = s.make(...args);
@@ -234,7 +273,7 @@ export function createHighItemFamily(
       branch: item.branch,
       distractors,
     });
-    return {
+    const task = {
       parameters,
       branch: item.branch,
       content,
@@ -249,7 +288,30 @@ export function createHighItemFamily(
       ...(item.figure && { figureSpec: item.figure }),
       ...(item.why && { why: item.why }),
     };
+    // 지문은 따로 둔다. 문항 객체에 칸을 더하면 서술형의 판 번호(문항 객체 전체의 지문)가 바뀐다.
+    caseDigests.push(
+      sha256(stableStringify({ head, task, distractors })).slice(0, 16),
+    );
+    return task;
   });
+  // 얼린 것이 없는 유형은 아직 공개하지 않은 차시다(`pin.ts --add`가 공개할 때 얼린다).
+  const pin =
+    frozen === true ? (base === undefined ? PINS[id] : undefined) : frozen || undefined;
+  if (pin && pin.cases.length !== cases.length)
+    throw Error(`${id} 공개한 유형의 조건 수가 얼린 것과 다릅니다.`);
+  const revisions = new Map<string, string>();
+  if (pin)
+    cases.forEach((c, i) => {
+      if (caseDigests[i] !== pin.cases[i])
+        revisions.set(stableStringify(c.parameters), caseDigests[i]!);
+    });
+  /** 판 번호를 얼린다. 고친 문항이 없는데 판 번호가 다르면 지문이 보지 않는 무엇이 바뀐 것이라 멈춘다. */
+  const pinned = (computed: string) => {
+    if (!pin || pin.version === computed) return computed;
+    if (!revisions.size)
+      throw Error(`${id} 글 지문은 얼린 것과 같은데 판 번호가 다릅니다.`);
+    return pin.version;
+  };
 
   /** 인쇄된 발문을 틀에 맞추어 읽고 따로 푼다. 저작한 값은 쓰지 않는다. */
   function inspect(
@@ -324,13 +386,16 @@ export function createHighItemFamily(
       standards: [...new Set([...lesson.standards, ...(s.standards ?? [])])],
       spec: s,
       notes,
+      caseDigests,
+      ...(revisions.size && { revisions }),
       ...(base && { base }),
     } satisfies HighItemInfo,
   };
   if (written) {
     if (cases.some((c) => c.why))
       throw Error(`${id} 서술형은 문항마다 난도 근거를 달리 쓸 수 없습니다.`);
-    return { ...createReasoningFamily(author), ...shared };
+    const made = createReasoningFamily(author);
+    return { ...made, ...shared, version: pinned(made.version) };
   }
 
   /* 객관식 · 단답형 */
@@ -375,7 +440,9 @@ export function createHighItemFamily(
     practiceGroup: "reasoning",
     directSelectionOnly: true,
     recipeScopedVersion: true,
-    version: `1-${sha256({ id, section: lesson.section, title: s.title, difficulty: s.difficulty, tasks: tasks.map((t) => [t.parameters, t.content, t.answer, t.steps, t.insight, ...(t.figureSpec ? [t.figureSpec] : [])]), pre: s.pre }).slice(0, 12)}`,
+    version: pinned(
+      `1-${sha256({ id, section: lesson.section, title: s.title, difficulty: s.difficulty, tasks: tasks.map((t) => [t.parameters, t.content, t.answer, t.steps, t.insight, ...(t.figureSpec ? [t.figureSpec] : [])]), pre: s.pre }).slice(0, 12)}`,
+    ),
     title: s.title,
     course: lesson.course,
     unitIds: [`${lesson.course}|${lesson.section}`],

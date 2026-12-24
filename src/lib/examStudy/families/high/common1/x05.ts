@@ -20,6 +20,7 @@ import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { division, frac, remainders } from "./same";
 import { x05Extra } from "./x05extra";
+import { x05Second } from "./x05second";
 import { reviewedOnly } from "./x05reviewed";
 
 const X = P.v("x");
@@ -500,15 +501,25 @@ export const x05: HighExpansion = reviewedOnly({
               : l;
           if (l[0].startsWith("남은 식을 한 번 더 나누면"))
             return [
-              `${l[0].replace(/이다\.$/, "")}이므로 좌변의 식은 $(${b})(${Q.tex})${head}(${b})${plus(last.tex)}$이다.`,
+              // 2026-12-24 검토: 만점 글이 새 몫을 처음의 몫에 더하는 데까지 가야 부분 점수(더하지 않았다)와 갈린다.
+              `${l[0].replace(/이다\.$/, "")}이므로 좌변의 식은 $(${b})(${Q.tex})${head}(${b})${plus(last.tex)}=(${b})(${Q.plus(k).tex})${plus(last.tex)}$이다.`,
               `남은 식을 한 번 더 나누었으나 새로 나온 몫을 처음의 몫에 더하지 않았다.`,
               l[2],
               l[3],
             ];
-          if (l[0].startsWith("이를 대입하여 ")) return l[0].replace("이를 대입하여 ", "");
           return l;
         });
-        return { ...item, steps };
+        // 둘째 검토: 위의 만점 글이 묶은 식까지 쓰므로, 공개한 판의 «이를 대입하여 … 묶으면» 줄은 같은 말을
+        // 되풀이한다. 채점 기준이 아닌 줄이라 지운다.
+        // 풀이는 다섯 줄 이상이어야 하므로(`reasoning/adapter.ts`) 마지막 줄을 «끝났다»와 «따라서»로 가른다.
+        const end = /^(.+[은는]) 차수가 나누는 식보다 낮으므로 바른 몫은 (.+)$/;
+        const drop = steps.flatMap((l): HighCase["steps"][number][] => {
+          if (typeof l !== "string") return l[0].startsWith("이를 대입하여 ") ? [] : [l];
+          const m = l.match(end);
+          return m ? [`${m[1]} 차수가 나누는 식보다 낮으므로 나눗셈이 끝났다.`, `따라서 바른 몫은 ${m[2]}`] : [l];
+        });
+        if (drop.length !== steps.length) throw Error("unfinished-division: 지울 줄 · 가를 줄이 하나씩이 아니다");
+        return { ...item, steps: drop };
       },
       count: 5,
     }),
@@ -618,7 +629,8 @@ export const x05: HighExpansion = reviewedOnly({
         let out = retext(
           retext(item, "나누는 식과 몫의 곱을 전개하여 계수를 견주었다.", "몫을 $x-a$로 놓았으나 전개한 식의 계수 하나가 틀렸다."),
           "한 문자를 없애 $a$에 대한 식을 얻었다.",
-          "$a$에 대한 식까지만 얻고 약수로 후보를 줄이지 않았다.",
+          // 2026-12-24 검토: 약수를 쓰지 않고 범위나 인수분해로 a를 다 구한 맞는 답안이 깎이지 않게 쓴다.
+          "$a$에 대한 식은 얻었으나 정수 $a$의 후보를 정하지 못했다.",
         );
         if (good.every((a) => a > 0))
           out = retext(out, "음의 정수를 조사하지 않았다.", `$b-a^2=${m}$에서 $b$를 구할 때 $a^2$의 부호를 잘못 옮겼다.`);
@@ -627,7 +639,8 @@ export const x05: HighExpansion = reviewedOnly({
             retext(
               out,
               "조건을 만족하는 값을 하나만 찾고 조사를 멈추었다.",
-              "처음 찾은 값에서 멈추어 나머지 후보가 안 됨을 확인하지 않았다.",
+              // 둘째 검토: 맞는 a가 하나뿐이면 «처음 찾은 값에서 멈춘» 답안도 정답이다. 답이 틀리는 잘못으로 쓴다.
+              `$a$의 값을 $b=a^2${m < 0 ? m : `+${m}`}$에 넣을 때 계산을 잘못하였다.`,
             ),
             "조건을 만족하는 $a$의 값을 하나 찾았다.",
             "등식이 성립하는 $a$를 찾았으나 $b$를 구하지 않았다.",
@@ -661,22 +674,35 @@ export const x05: HighExpansion = reviewedOnly({
         return (p(s).deg() < 1 && "둘째 나머지가 상수") || (!(small(p(s), 20) && small(last, 20)) && "계수가 큼");
       },
       same: (c, r, s, d) => [`rq:${c}|${d}|${r}|${s}`],
-      // 0c11f377d 검토: 구하는 나머지를 삼차 이하의 식으로 놓고 직접 나누는 길도 기준 1에서 허용한다.
-      // e440649a5 재검토 3: 기준 1의 대안 길(네 계수로 놓고 직접 나누기)을 기준 2 · 3에서도 이어 받는다.
-      patch: (item: HighCase) =>
-        retext(
+      // 0c11f377d 검토는 구하는 나머지를 네 계수로 놓고 직접 나누는 길도 허용하라 했으나, 2026-12-24 검토와 총괄 결정으로
+      // 뺀다: 모르는 계수를 놓고 견주는 것은 뒤 차시(HC10107)의 미정계수법이다. 옛 대안(«L을 ax+b로 놓고 전개»)도
+      // 같은 까닭으로 차시 안의 다른 길(다른 쪽 나눗셈에서 시작하기)로 바꾼다.
+      // 둘째 검토: 다른 쪽에서 시작하면 둘째 · 셋째 기준의 식이 달라진다(최종 답은 같다). 그 길의 식을 두 기준의
+      // 대안에도 적어 글자대로 채점해도 맞는 답안이 깎이지 않게 한다. 그 길에서 L은 x²-d로 나눈 몫이고, 이를
+      // x²+c로 나누면 나머지가 s-(c+d)L 이다.
+      patch: (item: HighCase, c: number, r: string, s: string, d: number) => {
+        const L = p(s).minus(p(r)).over(c + d);
+        const plus = (t: string) => (t.startsWith("-") ? t : `+${t}`);
+        const from = `$x^2-${d}$로 나눈 꼴에서 시작했으면`;
+        const two = "$x$의 계수와 상수항을 따로 견주어도 된다.";
+        const three = "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다.";
+        const out = retext(
           retext(
             retext(
               item,
               "$L$을 $ax+b$로 놓고 전개하여 나누어도 된다.",
-              "구하는 나머지를 $ax^3+bx^2+cx+d$로 놓고 두 이차식으로 직접 나누어 나온 나머지를 주어진 것과 견주어도 된다.",
+              `$x^2-${d}$로 나눈 꼴에서 먼저 시작하여 같은 방법으로 구해도 된다.`,
             ),
-            "$x$의 계수와 상수항을 따로 견주어도 된다.",
-            "$x$의 계수와 상수항을 따로 견주어도 된다. 두 나머지를 견준 네 식을 세워 $a$, $b$를 구해도 된다.",
+            two,
+            `${two} ${from} $-${c + d}L=${p(r).minus(p(s)).tex}$에서 $L$을 구해도 된다.`,
           ),
-          "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다.",
-          "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다. $c$, $d$까지 구해 삼차식을 완성해도 된다.",
-        ),
+          three,
+          `${three} ${from} $(x^2-${d})(${L.tex})${plus(p(s).tex)}$을 전개해도 된다.`,
+        );
+        const said = (t: string) => out.steps.filter((l) => typeof l !== "string" && l[2].startsWith(t)).length;
+        if (said(two) !== 1 || said(three) !== 1) throw Error("remainder-by-product-of-quadratics: 대안의 자리");
+        return out;
+      },
       count: 5,
     }),
     "possible-common-divisors": more<[number, number, number]>({
@@ -719,7 +745,8 @@ export const x05: HighExpansion = reviewedOnly({
               "두 몫의 차가 $0$이 아니면 그 최고차항과 $B$의 최고차항의 곱이 좌변에 남아 이차 이상이 됨을 써서 보여도 된다.",
             ),
             "우변을 전개하여 양변의 계수를 견주어도 된다.",
-            "세로셈으로 직접 나누어 몫과 나머지를 구해도 된다.",
+            // 2026-12-24 검토: 발문이 «이를 이용하여»이므로 대안도 하나뿐임을 근거로 들어야 한다.
+            "세로셈으로 직접 나누어 몫과 나머지를 구해도 된다. 이때 몫과 나머지가 하나뿐임을 근거로 든다.",
           ),
           "나눗셈의 몫과 나머지이다. 실제로 나누면",
           "나눗셈의 몫과 나머지이다. 몫과 나머지는 하나뿐이므로 직접 나누어 얻은 것과 같다. 실제로 나누면",
@@ -783,4 +810,5 @@ export const x05: HighExpansion = reviewedOnly({
     "remainder-of-a-power": (_r: string, m: number) => [`rp:${(m / 2) % 4}`],
   },
   extra: x05Extra,
+  second: x05Second,
 });

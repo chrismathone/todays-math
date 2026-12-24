@@ -10,7 +10,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import type { Difficulty } from "../../../../src/contracts/difficulty";
-import { stableJson } from "../../../import/protected-question-maintenance";
 import {
   classifyFact,
   formatRuleVersion,
@@ -18,6 +17,7 @@ import {
 } from "../../../db/problem-actual-format";
 import { replayStored } from "../adoption/stored";
 import { notation } from "../replay";
+import { storedFaults, type Extract } from "./stored";
 import {
   digestOf,
   openFaults,
@@ -26,17 +26,6 @@ import {
   type OpenManifest,
   type OpenRow,
 } from "./manifest";
-
-type Extract = {
-  grade: string;
-  units: { id: string; chapter: string; section: string }[];
-  rows: (Record<string, unknown> & {
-    id: string;
-    externalId: string;
-    questionGroupKey: string | null;
-    metadata: Record<string, unknown> | null;
-  })[];
-};
 
 async function main() {
   const files = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -58,47 +47,7 @@ async function main() {
     for (const r of picked) {
       ids.delete(r.externalId);
       const m = made.get(r.externalId)!;
-      const why: string[] = [];
-      for (const key of [
-        "familyKey",
-        "unitId",
-        "grade",
-        "chapter",
-        "section",
-        "difficulty",
-        "problemType",
-        "questionType",
-        "content",
-        "answer",
-        "solution",
-        "figureSvg",
-      ] as const)
-        if (m[key] !== r[key]) why.push(key);
-      const meta = m.metadata;
-      const stored = r.metadata;
-      if (
-        stableJson(
-          JSON.parse(
-            JSON.stringify([
-              meta.schemaVersion,
-              meta.contentDomain,
-              meta.abilityDomain,
-              meta.typeKey,
-              meta.provenance,
-              meta.details,
-            ]),
-          ),
-        ) !==
-        stableJson([
-          stored?.schema_version ?? null,
-          stored?.content_domain ?? null,
-          stored?.ability_domain ?? null,
-          stored?.type_key ?? null,
-          stored?.provenance ?? null,
-          stored?.details ?? null,
-        ])
-      )
-        why.push("메타데이터");
+      const why = storedFaults(m, r);
       // 보기를 하나씩 짚는 풀이(① … ⑤)는 순서 번호가 아니다.
       why.push(
         ...notation(m as never).filter(

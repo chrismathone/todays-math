@@ -42,6 +42,20 @@ export async function storePendingAdoption(
     tx: Pick<Prisma.TransactionClient, "$queryRaw">,
     units: (AdoptionLesson & { id: string })[],
   ) => Promise<void>,
+  /**
+   * 행과 메타데이터를 넣은 뒤 같은 거래 안에서 부른다. 승인 표처럼 문항 행과 함께 들어가야 하는 기록을 넣는다.
+   * 던지면 거래 전체가 되돌아간다.
+   */
+  afterStore?: (
+    tx: Pick<Prisma.TransactionClient, "$queryRaw">,
+    stored: { externalId: string; problemId: string; created: boolean }[],
+  ) => Promise<void>,
+  /**
+   * 고쳐 바꾸는 문항만(`scripts/qa/high-items/adoption/swap.ts`): 새 외부 ID → 그 문항이 대신하는 옛 행의 외부 ID.
+   * 해설만 고친 새 행은 옛 행과 발문이 같다. 여기 적힌 옛 행(같은 유형)과의 같은 발문만 겹침으로 세지 않는다.
+   * 없으면 예외가 없다.
+   */
+  replacing?: ReadonlyMap<string, string>,
 ) {
   const result = await db.$transaction(
     async (tx) => {
@@ -71,17 +85,25 @@ export async function storePendingAdoption(
           throw new PendingAdoptionConflict(
             "교재와 정확히 일치하는 단원을 하나로 확인할 수 없습니다.",
           );
-        return { ...item, unitId: matches[0].id };
+        return {
+          ...item,
+          unitId: matches[0].id,
+          replaces: replacing?.get(item.externalId) ?? null,
+        };
       });
       await beforeInsert?.(tx, units);
       const candidates = Prisma.sql`jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS c(
         "externalId" text, "familyKey" text, "unitId" uuid, difficulty text,
         "problemType" text, "questionType" text, content text, answer text,
-        solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text)`;
+        solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text,
+        replaces text)`;
       // Also guard against a reused prompt under a different key. A hidden,
       // rejected, locked or edited row can never be silently replaced.
       // Verified reasoning variants in one family may share instructions while
       // their original diagrams carry different mathematical conditions.
+      // A corrected published item gets a new external ID while the earlier
+      // row stays (printed tests still read it). Only the caller-named earlier
+      // row of the same family is no collision for it (`replacing`).
       const collision = Prisma.sql`(p.external_id = c."externalId"
         OR (
           p.unit_id = c."unitId" AND p.content = c.content
@@ -91,6 +113,7 @@ export async function storePendingAdoption(
             AND p.figure_source = 'engine'
             AND p.figure_svg <> c."figureSvg"
           ) IS NOT TRUE
+          AND (p.external_id = c.replaces AND p.family_key = c."familyKey") IS NOT TRUE
         ))`;
 
       // Filter BEFORE INSERT: the D-105 code trigger takes a family sequence
@@ -163,6 +186,14 @@ export async function storePendingAdoption(
         rows.map(({ externalId, metadata }) => ({
           problemId: byId.get(externalId)!.id,
           metadata,
+        })),
+      );
+      await afterStore?.(
+        tx,
+        rows.map(({ externalId }) => ({
+          externalId,
+          problemId: byId.get(externalId)!.id,
+          created: created.has(externalId),
         })),
       );
       return {

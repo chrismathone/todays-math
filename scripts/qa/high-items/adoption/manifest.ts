@@ -9,10 +9,8 @@ import type { Difficulty } from "@/contracts/difficulty";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { highItemAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { prepareHighAdoption } from "@/lib/examStudy/adoptHigh";
-import {
-  highExpansionFamilies,
-  highItemFamilies,
-} from "@/lib/examStudy/families/high";
+import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { x1Families } from "@/lib/examStudy/families/high/expansion";
 import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
 import { generate } from "@/lib/examStudy/serve";
 import type { PendingAdoptionItem } from "@/lib/examStudy/storePendingAdoption";
@@ -42,7 +40,7 @@ export function manifestPath(edition?: string): string {
 export const versionOf = (b: { edition?: Edition }) =>
   b.edition ? EXPANSION.version : ITEMS_VERSION;
 export const poolOf = (b: { edition?: Edition }) =>
-  b.edition ? highExpansionFamilies() : highItemFamilies();
+  b.edition ? x1Families() : highItemFamilies();
 export const COURSE = "공통수학1";
 export const FORMATS = {
   객관식: "multiple_choice",
@@ -96,6 +94,11 @@ export type Batch = {
     digest: string;
     externalIds: string[];
     familyIds?: string[];
+    /**
+     * 이 씨앗이 만들지만 이번 공개에서 뺀 문항의 외부 ID(`withheld.json` — 별책 풀이가 한 쪽을 넘는 것).
+     * 행이 없고 `externalIds` 에도 없다. 다시 만들 때 이 문항은 건너뛴다.
+     */
+    withheld?: string[];
   }[];
   rows: ItemRow[];
   /** 확장 판의 묶음에만 있다. */
@@ -191,7 +194,11 @@ export async function replay(
 }
 
 /** 묶음 전체를 다시 만들어 명부의 지문과 견준다. 하나라도 다르면 던진다. */
-export async function replayBatch(b: Batch): Promise<PendingAdoptionItem[]> {
+export async function replayBatch(
+  b: Batch,
+  /** 시험이 작은 등록부를 줄 때. 없으면 그 판의 등록부(`poolOf`). */
+  pool: readonly HighItemFamily[] = poolOf(b),
+): Promise<PendingAdoptionItem[]> {
   const wanted = new Map(b.rows.map((r) => [r.externalId, r]));
   const out: PendingAdoptionItem[] = [];
   for (const recipe of b.recipes) {
@@ -199,13 +206,14 @@ export async function replayBatch(b: Batch): Promise<PendingAdoptionItem[]> {
       recipe.familyIds ?? b.familyIds,
       b.format,
       recipe.seed,
-      poolOf(b),
+      pool,
     );
     if (made.digest !== recipe.digest)
       throw new Error(
         `${b.key} 씨앗 ${recipe.seed}: 생성 결과가 명부와 다르다`,
       );
     for (const item of made.items) {
+      if (recipe.withheld?.includes(item.externalId)) continue;
       const want = wanted.get(item.externalId);
       if (
         !want ||

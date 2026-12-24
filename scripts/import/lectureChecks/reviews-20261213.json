@@ -572,8 +572,8 @@
   {
     "lectureId": "m2-6-2-similar-triangles",
     "status": "approved",
-    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
-    "reviewedEditionRevision": "8b1578b6f3986441735569ad83096fec9ca42ce6c8f1b7f5df5c7dea86a98e58"
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13) · 모서리 이음만 더한 재생성(기계 대조, 검수한 판 8b1578b6f398)",
+    "reviewedEditionRevision": "279e496562bf81de298da7de7899840675b169a2bad9b37c5ed468152730f369"
   },
   {
     "lectureId": "m2-7-1-triangle-parallel",

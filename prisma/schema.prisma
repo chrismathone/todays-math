@@ -372,6 +372,10 @@ model Class {
   /// unique 는 (userId 무관) 전역 — 같은 eywa 반이 두 원장 계정에 복제되는 일은
   /// 이 제품 범위에 없다(원장 1명).
   eywaClassId         String?  @unique @map("eywa_class_id") @db.Uuid
+  /// eywa `class_schedules` — 교시 한 줄마다 {id, dayOfWeek(mon~sun), startTime, endTime(HH:MM), validFrom, validTo, teacherId}.
+  /// 에이와 s2_0268 부터 동기화가 싣는다(계약 `classScheduleSchema`). NULL = 아직 못 받음(빈 배열 = 교시 없음과 다르다).
+  /// 자동 출제가 «오늘이 이 반 수업일인가»를 읽는다(22 §7.6).
+  eywaSchedules       Json?    @map("eywa_schedules") @db.JsonB
   /// 기본 문항 수 (기본값 8)
   defaultProblemCount Int      @default(8) @map("default_problem_count")
   /// 난이도 배분 — 예: {"easy":3,"mid":4,"hard":1}

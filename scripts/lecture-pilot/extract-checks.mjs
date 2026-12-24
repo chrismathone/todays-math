@@ -490,7 +490,7 @@ function assertBoardAsset(figure, verifyFigures) {
   if (verifyFigures) {
     const { svg, sha256, widthPx, heightPx } = figure;
     assert.deepEqual({ svg, sha256, widthPx, heightPx }, renderBoardAsset(figure.spec),
-      "그림 엔진 입력과 SVG가 다릅니다.");
+      "그림 엔진 입력과 SVG가 다릅니다. 엔진을 바꿨다면 scripts/import/lectureChecks/rebakeFigures.ts 로 다시 구우세요.");
   }
 }
 
@@ -643,7 +643,7 @@ export function assertMatches(file, lesson, { verifyFigures = false } = {}) {
           }
         }
         if (verifyFigures) assert.deepEqual(renderPrintFigure(figure.spec), { svg: figure.svg, sha256: figure.sha256 },
-          "그림 엔진 입력과 SVG가 다릅니다.");
+          "그림 엔진 입력과 SVG가 다릅니다. 엔진을 바꿨다면 scripts/import/lectureChecks/rebakeFigures.ts 로 다시 구우세요.");
       }
     }
   }

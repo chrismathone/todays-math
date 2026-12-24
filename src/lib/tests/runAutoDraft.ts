@@ -61,6 +61,15 @@ import {
   type ProgressRecordLike,
 } from "@/lib/progressResolver";
 import { autoDraftBindingAllowed } from "./autoDraftScope";
+import { classHasLessonOn, studentHasLessonOn } from "./lessonDay";
+
+/**
+ * 에이와 수업일 학생이 «직전 수업 보고서»로 초안을 받는 기한 — 이보다 오래된 진도로는 세우지 않는다
+ * (오래 빠진 학생 · 종강 직전 반). 주 1회 수업도 두 번 거르면 빠진다.
+ */
+const LESSON_PROGRESS_WINDOW_DAYS = 21;
+const shiftDay = (day: string, days: number): string =>
+  isoDay(new Date(dayDate(day).getTime() + days * 86_400_000));
 
 /**
  * 자동으로 세우는 시험지 종류 — 일일테스트(그날 진도 소단원)와 확인테스트(D-63 범위).
@@ -158,6 +167,7 @@ async function draftAll(args: {
       eywaBindingId: true,
       active: true,
       closedAt: true,
+      eywaSchedules: true,
     },
   });
   const ownClassIds: string[] = [];
@@ -206,10 +216,19 @@ async function draftAll(args: {
       ])
     : [[], []];
   const reportClassRows = [...studentReportRows, ...enrollmentReportRows];
+  // 2026-12-24 — 에이와 교시로 «오늘 수업이 있는 반»도 본다(보고서는 수업 뒤에 오므로 아침에는 그날 보고서가 없다).
+  const lessonClassIds = ownClasses
+    .filter(
+      (c) =>
+        ownClassIds.includes(c.id) &&
+        classHasLessonOn(c.eywaSchedules, day) === true,
+    )
+    .map((c) => c.id);
   const planClassIds = [
     ...new Set([
       ...planRows.map((p) => p.classId),
       ...reportClassRows.map((r) => r.classId),
+      ...lessonClassIds,
     ]),
   ];
   const students = await loadOperationalRoster(planClassIds);
@@ -287,6 +306,54 @@ async function draftAll(args: {
     }),
   ]);
 
+  // 에이와 수업일 학생 — 직전 수업 보고서의 진도(L)가 기한 안이고, L 뒤로 같은 종류 시험지가 아직 없을 때만.
+  // L 뒤에 이미 낸(또는 세운) 시험지가 있으면 그 종류는 «already» — 같은 보고서로 두 장이 서지 않는다.
+  const windowStart = shiftDay(day, -LESSON_PROGRESS_WINDOW_DAYS);
+  const recentTests = lessonClassIds.length
+    ? await db.test.findMany({
+        where: {
+          classId: { in: lessonClassIds },
+          predictionRunId: null,
+          ...GENERAL_TESTS,
+          studentId: { in: studentIds },
+          testType: { in: [...AUTO_DRAFT_KINDS] },
+          testDate: { gte: dayDate(windowStart), lte: testDate },
+        },
+        select: {
+          classId: true,
+          studentId: true,
+          testType: true,
+          testDate: true,
+        },
+      })
+    : [];
+  /** `${classId}/${studentId}` → 직전 수업 보고서 진도의 날(L). 수업일이 아니거나 기한 밖이면 없다. */
+  const lessonProgressDay = new Map<string, string>();
+  for (const s of students) {
+    const scheduled = studentHasLessonOn({
+      schedules: s.class.eywaSchedules,
+      attendanceDays: s.attendanceDays,
+      day,
+    });
+    if (scheduled !== true) continue;
+    const applicable = applicableProgress({
+      classProgress: classRows
+        .filter((r) => r.classId === s.classId)
+        .map(toRecord),
+      studentProgress: ownRows
+        .filter((r) => r.classId === s.classId && r.studentId === s.id)
+        .map(toRecord),
+      useIndividualProgress: s.useIndividualProgress,
+    });
+    const last = applicable
+      .map((r) => r.recordedAt)
+      .filter((d) => d <= day)
+      .sort()
+      .at(-1);
+    if (!last || last < windowStart) continue;
+    lessonProgressDay.set(`${s.classId}/${s.id}`, last);
+  }
+
   // 🔴 계획이 **출제할 문항이 있는 마지막 차시**를 넘지 않게 한다(2026-09-18 시뮬레이션 ⑵) —
   //    없으면 중3 반이 고등(문항 0건)으로 걸어 들어가 영구히 「문항 부족」이 된다.
   const lastTeachableUnitId = await loadLastTeachableUnitId(units);
@@ -302,6 +369,12 @@ async function draftAll(args: {
       )
       .filter((id): id is string => id !== null),
   );
+  for (const t of recentTests) {
+    if (!t.studentId) continue;
+    const last = lessonProgressDay.get(`${t.classId}/${t.studentId}`);
+    if (last && isoDay(t.testDate) > last)
+      alreadyToday.add(`${t.classId}/${t.studentId}/${t.testType}`);
+  }
 
   const plan = planDailyReview({
     day,
@@ -319,6 +392,7 @@ async function draftAll(args: {
         ? isoDay(s.eywaLastReportDate)
         : null,
       lastReportText: s.eywaLastReportText,
+      scheduledToday: lessonProgressDay.has(`${s.classId}/${s.id}`),
     })),
     progressRows: [...ownRows, ...classRows].map((r) => ({
       classId: r.classId,
@@ -376,7 +450,11 @@ async function draftAll(args: {
         .map(toRecord),
       useIndividualProgress: s.useIndividualProgress,
     });
-    if (applicable.some((r) => r.recordedAt === day))
+    // 에이와 수업일 학생은 직전 수업 보고서의 진도가 «실측»이다 — 그 차시로 일일테스트를 낸다.
+    if (
+      applicable.some((r) => r.recordedAt === day) ||
+      lessonProgressDay.has(`${s.classId}/${s.id}`)
+    )
       progressToday.add(`${s.classId}/${s.id}`);
   }
 

@@ -3,9 +3,10 @@
  * 빈 행까지 채우므로 쓰지 않는다. 기본은 드라이런(읽기 전용 거래)이다.
  *
  *   T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/high-gap-audit/open/fill-format.ts"
- *   $T
+ *   $T [--list five]
  *   ALLOW_SHARED_IMPORT=1 $T --out <폴더> --manifest-sha <지문> --apply
  *
+ * `--list five` 는 새 판 명부(`../five/manifest.ts`)의 «그대로» 행을 채운다. 새 행은 넣을 때 형식까지 들어간다.
  * 쓰기 전에 지금 값을 `format-before.ndjson` 에 남긴다. 다시 돌리면 0행을 쓴다.
  */
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
@@ -25,6 +26,12 @@ import {
   type FormatRow,
   type SqlClient,
 } from "../../../db/problem-actual-format";
+import {
+  fiveFaults,
+  FIVE_PATH,
+  type FiveManifest,
+  isNew,
+} from "../five/manifest";
 import { openFaults, OPEN_PATH, type OpenManifest } from "./manifest";
 
 const arg = (name: string) => {
@@ -34,9 +41,14 @@ const arg = (name: string) => {
 const CHUNK = 400;
 
 async function main() {
-  const json = gunzipSync(readFileSync(OPEN_PATH)).toString("utf8");
-  const manifest = JSON.parse(json) as OpenManifest;
-  const broken = openFaults(manifest);
+  const five = arg("list") === "five";
+  const json = gunzipSync(readFileSync(five ? FIVE_PATH : OPEN_PATH)).toString(
+    "utf8",
+  );
+  const manifest = JSON.parse(json) as OpenManifest | FiveManifest;
+  const broken = five
+    ? fiveFaults(manifest as FiveManifest)
+    : openFaults(manifest as OpenManifest);
   if (broken.length) throw new Error(broken.slice(0, 10).join("\n"));
   const version = formatRuleVersion();
   if (version !== manifest.formatVersion)
@@ -54,7 +66,12 @@ async function main() {
     log: [],
     datasources: { db: { url: process.env.DIRECT_URL } },
   });
-  const want = new Map(manifest.rows.map((r) => [r.externalId, r]));
+  const want = new Map(
+    (five
+      ? (manifest as FiveManifest).rows.filter((r) => !isNew(r))
+      : (manifest as OpenManifest).rows
+    ).map((r) => [r.externalId, r]),
+  );
   const read = (tx: Pick<SqlClient, "$queryRaw">) =>
     tx.$queryRaw<(FormatRow & { externalId: string })[]>(Prisma.sql`
       SELECT ${inputSelect}, ${cachedSelect}, p.external_id AS "externalId"

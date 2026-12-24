@@ -29,6 +29,75 @@ export const TALL_FORMULA_EM = { up: 1, down: 0.32 } as const;
  */
 export const FRACTION_CHOICE_CSS = `.tb-problem .${CHOICE_ROW_CLASS} .katex .katex-base{margin-block:${CHOICE_FORMULA_CLEARANCE_EM}em}`;
 
+const CHOICE_LINE = new RegExp(`^[ \\t]*[${BODY_CHOICE_MARKS}]`);
+const MATH_SPAN = /\$\$[\s\S]*?\$\$|\$(?:\\[\s\S]|[^$\\])*\$/g;
+
+/**
+ * 수식 하나에서 글줄 크기로 서는 분수 명령의 자리 — 지수 · 첨자 안, 다른 분수의 분자 · 분모 안은 뺀다
+ * (거기서는 작은 것이 제 크기다).
+ */
+function outerFractions(tex: string): { at: number; name: string }[] {
+  const found: { at: number; name: string }[] = [];
+  /** 열린 `{` 마다 그 안이 작은 자리인가 */
+  const small: boolean[] = [];
+  /** 앞으로 올 인자 가운데 작은 자리인 것의 수(`^` · `_` 하나, 분수 둘) */
+  let pending = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const ch = tex[i]!;
+    if (/\s/.test(ch)) continue;
+    if (ch === "{") {
+      small.push(pending > 0 || (small.at(-1) ?? false));
+      if (pending > 0) pending--;
+      continue;
+    }
+    if (ch === "}") {
+      small.pop();
+      pending = 0;
+      continue;
+    }
+    if (ch === "^" || ch === "_") {
+      pending = 1;
+      continue;
+    }
+    const name = ch === "\\" ? /^\\[a-zA-Z]+/.exec(tex.slice(i))?.[0] : null;
+    if (name === "\\frac" || name === "\\dfrac") {
+      if (pending === 0 && !small.at(-1)) found.push({ at: i, name });
+      pending = 2;
+    } else if (pending > 0) pending--;
+    if (ch === "\\") i += (name?.length ?? 2) - 1;
+  }
+  return found;
+}
+
+/**
+ * 보기 가운데 하나만 큰 분수(`\dfrac`)이고 나머지는 작은 분수(`\frac`)면 큰 쪽으로 맞춘다.
+ *
+ * 엔진의 오답 만들기가 오답을 `\frac` 로 적어, 정답 하나만 크게 찍히는 객관식이 은행에 있다. 학습지 화면과 인쇄는
+ * 분수를 모두 큰 크기로 그려(`editor/textPreprocess.ts`) 드러나지 않고, 저장된 글을 그대로 그리는 교재에서만
+ * 답이 드러난다. 크기가 섞이지 않은 보기와 발문은 글자 그대로 돌려준다.
+ */
+export function levelChoiceFractions(content: string): string {
+  if (!content.includes("\\dfrac") || !content.includes("\\frac"))
+    return content;
+  const lines = content.split("\n");
+  const seen = new Set<string>();
+  const levelled = lines.map((line) =>
+    CHOICE_LINE.test(line)
+      ? line.replace(MATH_SPAN, (tex) => {
+          let out = "";
+          let at = 0;
+          for (const fraction of outerFractions(tex)) {
+            seen.add(fraction.name);
+            out += `${tex.slice(at, fraction.at)}\\dfrac`;
+            at = fraction.at + fraction.name.length;
+          }
+          return out + tex.slice(at);
+        })
+      : line,
+  );
+  return seen.size === 2 ? levelled.join("\n") : content;
+}
+
 const STRUT =
   /<span class="katex-strut" style="height:([0-9.]+)em;(?:vertical-align:(-?[0-9.]+)em;)?"><\/span>/g;
 

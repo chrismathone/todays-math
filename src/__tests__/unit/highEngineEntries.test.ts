@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** 운영 고등 목록은 회복 명부에서만 나온다. 저장된 목록이 명부와 갈리거나 다른 과목이 섞이면 여기가 운다. */
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { expect, it } from "vitest";
 import {
   buildLiveEntries,
@@ -22,7 +23,15 @@ import {
   ITEM_ENTRIES_PATH,
   readItemManifest,
   render,
+  withRetired,
 } from "../../../scripts/qa/high-items/adoption/entries";
+import {
+  EXPANSION,
+  manifestPath,
+  type ItemManifest,
+} from "../../../scripts/qa/high-items/adoption/manifest";
+import { X1_PINS } from "@/lib/examStudy/families/high/expansion";
+import { retiredOf } from "../../../scripts/qa/high-items/adoption/published";
 
 const json = readManifestJson();
 const manifest = JSON.parse(json) as Manifest;
@@ -94,13 +103,44 @@ it("옛 판과 고친 판은 한 유형으로 센다 — 원 키 78개가 48유�
   expect([...families.values()].filter((f) => f.size > 1)).toEqual([]);
 });
 
-it("새 원작의 목록은 비어 있거나 채택 명부에서 만든 행 그대로다", () => {
-  const made = buildItemEntries(readItemManifest());
+it("새 원작의 목록은 비어 있거나, 채택 명부 · 늘린 판의 얼린 묶음 · 고쳐 바꾼 옛 행에서 만든 것 그대로다", () => {
+  const itemsJson = readItemManifest();
+  // 늘린 판은 얼린(올린) 묶음만 목록에 든다(`entries.ts --with x1`).
+  const pinned = Object.keys(X1_PINS.batches);
+  const x1Json = pinned.length
+    ? gunzipSync(readFileSync(manifestPath(EXPANSION.edition))).toString("utf8")
+    : undefined;
+  const made = withRetired(
+    buildItemEntries(itemsJson, ...(x1Json ? [{ json: x1Json, batches: pinned }] : [])),
+    itemsJson,
+  );
   expect([render(EMPTY_ENTRIES), render(made)]).toContain(
     readFileSync(ITEM_ENTRIES_PATH, "utf8"),
   );
-  expect(made.source.rows).toBe(7200);
-  expect(made.groups).toHaveLength(1440);
+  const items = JSON.parse(itemsJson) as ItemManifest;
+  const retired = retiredOf(itemsJson);
+  const x1 = x1Json
+    ? (JSON.parse(x1Json) as ItemManifest).batches.filter((b) => pinned.includes(b.key))
+    : [];
+  expect(made.source.rows).toBe(
+    items.batches.reduce((n, b) => n + b.rows.length, 0),
+  );
+  if (x1.length)
+    expect("editions" in made.source && made.source.editions[0]!.rows).toBe(
+      x1.reduce((n, b) => n + b.rows.length, 0),
+    );
+  expect("retired" in made.source ? made.source.retired : 0).toBe(
+    retired.size,
+  );
+  // 지금 명부의 행과 옛 행이 하나씩, 빠짐 없이 있다.
+  const listed = made.groups.flatMap((g) => g.externalIds);
+  expect(new Set(listed).size).toBe(listed.length);
+  expect([...listed].sort()).toEqual(
+    [
+      ...[...items.batches, ...x1].flatMap((b) => b.rows.map((r) => r.externalId)),
+      ...retired.keys(),
+    ].sort(),
+  );
   // 회복한 행과 외부 ID도 유형 키도 겹치지 않는다.
   const old = new Set(
     LIVE_HIGH_ENGINE_ENTRIES.flatMap((e) => [e.externalId, e.familyKey]),

@@ -28,19 +28,30 @@ import {
   type OpenManifest,
 } from "../high-gap-audit/open/manifest";
 import {
+  fiveFaults,
+  FIVE_PATH,
+  type FiveManifest,
+} from "../high-gap-audit/five/manifest";
+import {
   entriesOf,
+  EXPANSION,
   manifestFaults,
   MANIFEST_PATH as ITEMS_PATH,
   rowDigest,
+  versionOf,
   type ItemManifest,
   type Stored,
 } from "../high-items/adoption/manifest";
 
+/** `x1` 은 공통수학1 늘린 판의 명부. 행 지문은 묶음의 판(`versionOf`)으로 다시 만든다. */
 export const SOURCES = {
   recovery: RECOVERY_PATH,
   items: ITEMS_PATH,
+  x1: EXPANSION.path,
   /** 공통수학1 밖 다섯 과목의 보강 문항. 되돌리기용 정확 목록에는 없다. */
   gap: OPEN_PATH,
+  /** 위 다섯 과목에서 막혔던 행을 대신하는 명부. 그대로 여는 행과 새 행이 같이 있다. */
+  five: FIVE_PATH,
 } as const;
 export type Source = keyof typeof SOURCES;
 
@@ -64,7 +75,12 @@ export type Wanted = HighEngineEntry & {
   faults: (r: Row) => string[];
 };
 
-export function wantedOf(source: Source, json: string): Wanted[] {
+export function wantedOf(
+  source: Source,
+  json: string,
+  /** 이 묶음만(`--batches`). 차시를 몇 개씩 올릴 때 아직 넣지 않은 묶음을 «없는 행»으로 세지 않는다. */
+  keys?: readonly string[],
+): Wanted[] {
   const manifestSha = sha256(json);
   if (source === "recovery") {
     const m = JSON.parse(json) as Manifest;
@@ -94,50 +110,73 @@ export function wantedOf(source: Source, json: string): Wanted[] {
       },
     }));
   }
-  if (source === "gap") {
-    const m = JSON.parse(json) as OpenManifest;
-    const broken = openFaults(m);
+  if (source === "gap" || source === "five") {
+    const five = source === "five" ? (JSON.parse(json) as FiveManifest) : null;
+    const open = JSON.parse(json) as OpenManifest;
+    const broken = five ? fiveFaults(five) : openFaults(open);
     if (broken.length) throw new Error(broken.slice(0, 20).join("\n"));
-    return m.rows.map((want) => ({
+    const fresh = new Map(
+      (five?.rows ?? []).flatMap((r) =>
+        r.action === "새 행" ? [[r.externalId, r] as const] : [],
+      ),
+    );
+    return open.rows.map((want) => ({
       ...openEntry(want),
       manifestSha,
       rowDigest: want.rowDigest,
-      faults: (r) => [
-        ...(r.unitId === want.unitId ? [] : ["차시"]),
-        ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
-        // 적재기(load-engine-problems.ts)는 해설 출처를 늘 none 으로 넣는다.
-        r.solutionSource === "none"
-          ? []
-          : ["그림 · 해설 출처"]),
-        ...(digestOf(r) === want.rowDigest ? [] : ["행 지문"]),
-      ],
+      faults: (r) => {
+        const made = fresh.get(want.externalId);
+        return [
+          ...(r.unitId === want.unitId ? [] : ["차시"]),
+          ...(!made || (r.id === made.id && r.groupKey === made.groupKey)
+            ? []
+            : ["문항 ID · 묶음 열쇠"]),
+          ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
+          // 적재기(load-engine-problems.ts)는 해설 출처를 늘 none 으로, 명부의 새 행은 original 로 넣는다.
+          r.solutionSource === (made ? "original" : "none")
+            ? []
+            : ["그림 · 해설 출처"]),
+          ...(digestOf(r) === want.rowDigest ? [] : ["행 지문"]),
+        ];
+      },
     }));
   }
   const m = JSON.parse(json) as ItemManifest;
   const broken = manifestFaults(m);
   if (broken.length) throw new Error(broken.join("\n"));
-  return m.batches.flatMap((b) => {
-    const digests = new Map(b.rows.map((r) => [r.externalId, r.rowDigest]));
-    return entriesOf(b).map((entry) => {
-      const digest = digests.get(entry.externalId)!;
-      return {
-        ...entry,
-        manifestSha,
-        rowDigest: digest,
-        faults: (r: Row) => [
-          ...(r.unitId === entry.unitId ? [] : ["차시"]),
-          ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
-          r.solutionSource === "original"
-            ? []
-            : ["그림 · 해설 출처"]),
-          ...(rowDigest(r) === digest ? [] : ["행 지문"]),
-        ],
-      };
+  if (keys) {
+    const unknown = keys.filter((k) => !m.batches.some((b) => b.key === k));
+    if (unknown.length)
+      throw new Error(`명부에 없는 묶음: ${unknown.join(", ")}`);
+  }
+  return m.batches
+    .filter((b) => !keys || keys.includes(b.key))
+    .flatMap((b) => {
+      const digests = new Map(b.rows.map((r) => [r.externalId, r.rowDigest]));
+      return entriesOf(b).map((entry) => {
+        const digest = digests.get(entry.externalId)!;
+        return {
+          ...entry,
+          manifestSha,
+          rowDigest: digest,
+          faults: (r: Row) => [
+            ...(r.unitId === entry.unitId ? [] : ["차시"]),
+            ...(r.figureSource === (r.figureSvg === null ? null : "engine") &&
+            r.solutionSource === "original"
+              ? []
+              : ["그림 · 해설 출처"]),
+            ...(rowDigest(r, versionOf(b)) === digest ? [] : ["행 지문"]),
+          ],
+        };
+      });
     });
-  });
 }
-export const readWanted = (source: Source) =>
-  wantedOf(source, gunzipSync(readFileSync(SOURCES[source])).toString("utf8"));
+export const readWanted = (source: Source, keys?: readonly string[]) =>
+  wantedOf(
+    source,
+    gunzipSync(readFileSync(SOURCES[source])).toString("utf8"),
+    keys,
+  );
 
 export type Tx = Pick<Prisma.TransactionClient, "$queryRaw">;
 export type Host = Tx & {

@@ -174,8 +174,8 @@ describe("[수식 뒤 부호] 모든 교재 문항 · 해설 렌더에 — 조�
     qrDataUrl: () => "/qr.svg",
   };
 
-  it("조판기 판은 v6 — 묶기는 v6 이 바꾸는 바이트에 든다", () => {
-    expect(TEXTBOOK_RENDERER_VERSION).toBe("injaewon.textbook.renderer.v6");
+  it("조판기 판은 v7 — 묶기는 v6 이, 보기 분수 크기 맞추기는 v7 이 바꾼 바이트다", () => {
+    expect(TEXTBOOK_RENDERER_VERSION).toBe("injaewon.textbook.renderer.v7");
   });
 
   it("학생용 · 교사용 문항 블록이 묶는다", () => {

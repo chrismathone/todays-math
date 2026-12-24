@@ -131,7 +131,12 @@ export function prepareHighItem(
     manifestVersion: generation.manifestVersion,
     checks: proof.checks,
   });
-  const externalId = `${format === "서술형" ? "reasoning" : "high"}:${sha256([family.id, parameters])}`;
+  // 공개한 뒤 글을 고친 문항은 고친 글의 지문을 더해 옛 행과 다른 새 행이 된다(`families/high/family.ts`의 얼린 판).
+  // 고치지 않은 문항의 외부 ID는 처음과 같다.
+  const revision = family.high.revisions?.get(stableStringify(parameters));
+  const externalId = `${format === "서술형" ? "reasoning" : "high"}:${sha256(
+    revision ? [family.id, parameters, { revision }] : [family.id, parameters],
+  )}`;
   return {
     unit: {
       grade: lesson.course,

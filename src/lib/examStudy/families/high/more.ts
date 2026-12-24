@@ -202,7 +202,8 @@ const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
   ["겹친 부호", /[+-]\s*[+-]/],
   ["계수 1", /(?<![\d.^_{,])1(?=[a-zA-Z(])/],
   ["괄호 없는 음수의 곱", /\\times -/],
-  ["빈 묶음", /\(\)|\{\}/],
+  // 순열 · 조합의 수 «{}_{n}\mathrm{P}_{r}»의 «{}»는 앞 첨자의 자리여서 막지 않는다(HC10302 — 리드 승인).
+  ["빈 묶음", /\(\)|\{\}(?!_)/],
   ["소수점", /\d\.\d/],
 ];
 /** 기계 표기와, 해설 · 채점 기준의 물음표 */
@@ -435,34 +436,47 @@ export const EXPANSION_SUFFIX = "~2";
  * 걷어내고 그 자리에 실제 잘못된 풀이의 오답을 붙인다.
  */
 export function widen(s: HighSpec, m: More<never>): HighSpec {
-  const extra = m.wrong as ((...a: unknown[]) => readonly Wrong[]) | undefined;
-  const patch = m.patch as
-    | ((item: HighCase, ...a: unknown[]) => HighCase)
-    | undefined;
   const guard = m.guard;
+  const recheck = m.recheck;
+  const fix = amend(m);
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
-    ...(guard && {
+    ...((guard || recheck) && {
       check: ((slots: string[], ...rest: unknown[]) => {
-        if (!guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (guard && !guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (recheck) return recheck(slots);
         return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
       }) as HighSpec["check"],
     }),
     ...({
-      make: (...args: unknown[]) => {
-        let item = s.make(...args);
-        if (extra) {
-          const w = item.wrong ?? [];
-          const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
-          item = { ...item, wrong: [...own, ...extra(...args)] };
-        }
-        // 이웃한 수로 채운 오답은 확장 판의 보기에 쓰지 않는다(HC10101~10103 검토 — 설명대로 해도 그 값이 나오지 않는다).
-        if (item.wrong) item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
-        return patch ? patch(item, ...args) : item;
-      },
+      make: (...args: unknown[]) => fix(s.make(...args), ...args),
     }),
+  };
+}
+
+/**
+ * 확장 판의 글 고침을 풀이 함수가 만든 문항에 쓴다: `m.wrong`이 있으면 이웃한 수로 채운 오답을 걷고 실제 잘못의
+ * 오답을 붙이며, 채운 오답을 걷은 뒤 `m.patch`를 부른다. 공개한 판의 고침(`fixes.ts`)도 같은 차례로 쓴다.
+ */
+export function amend(
+  m: More<never>,
+): (item: HighCase, ...args: unknown[]) => HighCase {
+  const extra = m.wrong as ((...a: unknown[]) => readonly Wrong[]) | undefined;
+  const patch = m.patch as
+    | ((item: HighCase, ...a: unknown[]) => HighCase)
+    | undefined;
+  return (made, ...args) => {
+    let item = made;
+    if (extra) {
+      const w = item.wrong ?? [];
+      const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
+      item = { ...item, wrong: [...own, ...extra(...args)] };
+    }
+    // 이웃한 수로 채운 오답은 확장 판의 보기에 쓰지 않는다(HC10101~10103 검토 — 설명대로 해도 그 값이 나오지 않는다).
+    if (item.wrong) item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
+    return patch ? patch(item, ...args) : item;
   };
 }
 
@@ -477,7 +491,7 @@ export type Look = {
 /** 조건 하나로 문항을 가볍게 만들어 본다. 풀이 함수가 던지면 `undefined`. */
 export function lookAt(s: HighSpec, args: readonly unknown[]): Look | undefined {
   const forms = (typeof s.prompt === "string" ? [s.prompt] : s.prompt).map(
-    template,
+    (p) => template(p, s.signed),
   );
   try {
     const item = s.make(...args);
@@ -564,7 +578,9 @@ export function pickMore(
     lanes.set(look.item.branch, lane);
   }
   const out: unknown[][] = [];
-  const cap = Math.floor(total / 3);
+  // 합이 셋보다 적으면 상한이 0이 되어 아무것도 못 고른다(그런 유형은 늘 «모자랍니다»로 멈췄다). 적어도 하나는
+  // 고르게 둔다 — 합이 셋 이상인 유형은 그대로다(HC10104 둘째 회차 검토: 갈래 둘에 하나씩 두 문항).
+  const cap = Math.max(1, Math.floor(total / 3));
   const half = Math.floor(total / 2);
   while (out.length < more.count) {
     // 가장 적게 뽑힌 갈래부터. 같으면 먼저 나온 갈래부터.

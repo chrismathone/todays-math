@@ -17,6 +17,8 @@ import {
 import { completeUpload, putUploadChunk } from "@/lib/textbook/server/blobs";
 import { importPackage } from "@/lib/textbook/server/imports";
 import { sha256 } from "@/lib/textbook/hash.server";
+import { lectureCheckPresentation } from "@/lib/textbook/server/lectureChecks";
+import { syncLecturePresentation } from "../../../scripts/import/lectureChecks/syncPresentation";
 import {
   lectureWorld,
   type LectureWorld,
@@ -30,6 +32,7 @@ import {
 import { fakeHash } from "../helpers/textbookPglite";
 
 const coordinate = "m1-4-1-coordinate";
+const polyhedron = "m1-7-1-polyhedron";
 const similar = "m2-6-2-similar-triangles";
 let w: LectureWorld;
 const classId = randomUUID();
@@ -126,6 +129,45 @@ describe("강의 확인 문제의 발행 전후 대조", () => {
         key,
       ).toBe(true);
     }
+  });
+  it("은행의 옛 글로 담은 교재는 은행 글을 새 표기로 고친 뒤에도 발행 대조를 통과한다", async () => {
+    const [{ legacy, current }] = await lectureCheckPresentation(polyhedron);
+    const text = (row: typeof legacy) => [
+      row.external_id,
+      row.content,
+      row.answer,
+      row.solution,
+    ];
+    const stored = () =>
+      w.db.query(
+        "SELECT content, answer, solution FROM problem WHERE external_id=$1",
+        [legacy.external_id],
+      );
+    await w.post(polyhedron);
+    expect(
+      await w.db.execute(
+        "UPDATE problem SET content=$2, answer=$3, solution=$4, updated_at='2026-12-13' WHERE external_id=$1",
+        text(legacy),
+      ),
+    ).toBe(1);
+    const { exchange } = await w.make(polyhedron);
+    expect((await inspectLectures(w.db, exchange)).issues).toEqual([]);
+    vi.stubEnv("ALLOW_SHARED_IMPORT", "1");
+    const lectures = w.batch.lectures.filter(({ id }) => id === polyhedron);
+    expect(
+      await syncLecturePresentation(
+        w.db,
+        { ...w.batch, lectures },
+        { apply: true },
+      ),
+    ).toEqual({
+      listed: 1,
+      rows: 1,
+      updated: 1,
+    });
+    const [, content, answer, solution] = text(current);
+    expect(await stored()).toEqual([{ content, answer, solution }]);
+    expect((await inspectLectures(w.db, exchange)).issues).toEqual([]);
   });
   it("옛 편집기가 강의 정보를 빼고 목차를 보내도 차시의 기대값은 남는다", async () => {
     const { editionId, exchange } = await w.make(coordinate);
