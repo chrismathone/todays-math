@@ -7,9 +7,9 @@
 import { eq, int, need, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { mMul, readM } from "./check";
-import { row } from "./kit";
+import { row, wrongs } from "./kit";
 import { PRODUCT } from "./names";
-import { draw, nonzero } from "./xkit";
+import { draw, nonzero, span } from "./xkit";
 
 /* ── 기본 · 서술형: (AB)²=A²B²으로 계산한 잘못을 찾아 고치기 ───────────────────── */
 
@@ -159,4 +159,113 @@ const productSquareFix = spec({
   },
 });
 
-export const x04new2: HighSpec[] = [productSquareFix];
+/* ── 응용 · 객관식: 해마다 같은 비율로 모이는 두 마을 — A²=A인 행렬의 거듭제곱 ──────── */
+
+/**
+ * 해마다 P, Q에 살던 주민의 k/10이 다음 해 P에 살고 나머지는 Q에 살면 1년 뒤 = AX, A=(1/10)(k, k; 10-k, 10-k).
+ * A²=A이므로 n년 뒤 = AⁿX = AX: P는 k(x+y)/10, Q는 (10-k)(x+y)/10. form 0: Q · 1: P.
+ */
+type FlArgs = [k: number, x: number, y: number, n: number, form: number, under: number];
+const FL_TOWN = ["$\\mathrm{Q}$", "$\\mathrm{P}$"] as const;
+function flVals(k: number, x: number, y: number, n: number, form: number) {
+  const T = x + y;
+  const [p, q] = [(k * T) / 10, ((10 - k) * T) / 10];
+  const v = form ? p : q;
+  const trV = (k * x + (10 - k) * y) / 10; // 행과 열을 바꾼 행렬(Aᵀ도 제곱이 자신)의 두 성분이 같다
+  return {
+    v,
+    p,
+    q,
+    wrong: [
+      [form ? q : p, `${form ? "$\\mathrm{P}$" : "$\\mathrm{Q}$"} 대신 ${form ? "$\\mathrm{Q}$" : "$\\mathrm{P}$"}의 주민 수를 구했다.`],
+      [trV, "옮겨 가는 비율을 행과 열을 바꾸어 행렬로 나타냈다."],
+      [n * v, `$A^2=A$에서 $A^{${n}}=${n}A$로 보았다.`],
+      [form ? x : y, `$A^{${n}}$을 단위행렬로 보아 주민 수가 올해와 같다고 보았다.`],
+      [form ? (k * x) / 10 : ((10 - k) * y) / 10, `$1$년 뒤 ${form ? "$\\mathrm{P}$" : "$\\mathrm{Q}$"}의 주민을 ${form ? "$\\mathrm{P}$" : "$\\mathrm{Q}$"}에 살던 사람 가운데 그대로 남은 사람만으로 세었다.`],
+    ] as [number, string][],
+  };
+}
+function flItem(k: number, x: number, y: number, n: number, form: number, under: number) {
+  const { v, p, q, wrong } = flVals(k, x, y, n, form);
+  const A = `\\dfrac{1}{10}\\begin{pmatrix}${k}&${k}\\\\${10 - k}&${10 - k}\\end{pmatrix}`;
+  const steps = [
+    `올해 $\\mathrm{P}$, $\\mathrm{Q}$의 주민 수를 행렬 $X=\\begin{pmatrix}${x}\\\\${y}\\end{pmatrix}$로 나타내면 $1$년 뒤의 주민 수는 $AX$이고 $A=${A}$이다.`,
+    `$A^2=\\dfrac{1}{100}\\begin{pmatrix}${k}\\times ${k}+${k}\\times ${10 - k}&${k}\\times ${k}+${k}\\times ${10 - k}\\\\${10 - k}\\times ${k}+${10 - k}\\times ${10 - k}&${10 - k}\\times ${k}+${10 - k}\\times ${10 - k}\\end{pmatrix}=\\dfrac{1}{100}\\begin{pmatrix}${10 * k}&${10 * k}\\\\${10 * (10 - k)}&${10 * (10 - k)}\\end{pmatrix}=A$이다.`,
+    `$A^2=A$이므로 $A^3=A^2A=A^2=A$이고, 같은 방법으로 $A^{${n}}=A$이다. 따라서 $${n}$년 뒤의 주민 수는 $A^{${n}}X=AX=\\begin{pmatrix}${p}\\\\${q}\\end{pmatrix}$, 즉 $\\mathrm{P}$는 $${p}$명, $\\mathrm{Q}$는 $${q}$명이다.`,
+    `따라서 $${n}$년 뒤 ${FL_TOWN[form]}의 주민 수는 $${v}$이다.`,
+  ];
+  return {
+    branch: form ? "P의 주민 수" : "Q의 주민 수",
+    form,
+    slots: [`${k * 10}`, `${k * 10}`, `${x}`, `${y}`, `${n}`],
+    answer: `$${v}$`,
+    steps,
+    wrong: wrongs(v, wrong, under),
+  };
+}
+const FL_PROMPT = FL_TOWN.map(
+  (t) =>
+    `두 마을 $\\mathrm{P}$, $\\mathrm{Q}$에서 해마다 $\\mathrm{P}$에 살던 주민의 $@$%와 $\\mathrm{Q}$에 살던 주민의 $@$%가 다음 해에 $\\mathrm{P}$에 살고, 나머지 주민은 모두 다음 해에 $\\mathrm{Q}$에 산다. 올해 $\\mathrm{P}$, $\\mathrm{Q}$의 주민이 각각 $@$명, $@$명이고 두 마을 밖으로 나가거나 들어오는 사람이 없을 때, 올해부터 $@$년 뒤 ${t}의 주민 수는?`,
+);
+const gcd2 = (a: number, b: number): number => (b ? gcd2(b, a % b) : a);
+const idempotentTowns = spec({
+  key: "idempotent-two-towns",
+  format: "객관식",
+  difficulty: "응용",
+  title: "해마다 같은 비율로 모이는 두 마을의 몇 해 뒤 주민 수",
+  ability: "problem_solving",
+  plan: "1년 뒤의 주민 수를 AX로 나타내고 A²=A임을 계산해, 몇 해 뒤라도 Aⁿ=A이므로 1년 뒤의 주민 수와 같음을 쓴다.",
+  why: "옮겨 가는 비율을 행렬로 세운 뒤, 두 열이 같아 A²=A가 되는 것을 보고 거듭제곱을 줄여야 한다.",
+  concepts: [1],
+  pre: [PRODUCT],
+  prompt: FL_PROMPT,
+  idle: { slots: [4], why: "A²=A라 몇 해 뒤인지와 상관없이 주민 수가 1년 뒤와 같다. 이것을 알아보는 것이 이 유형의 판단이다." },
+  args: [],
+  more: {
+    domain: "P로 가는 비율 10~90 %(50 % 제외, 10 %씩), 주민 100~900명(100명씩), 몇 해 뒤 5~20, 묻는 마을 둘, 정답 자리 0~4",
+    when: "다른 마을 · 행과 열을 바꾼 행렬 · Aⁿ=nA · Aⁿ=E · 남은 사람만 센 값이 모두 정답과 다르고, 다섯 가운데 서로 다른 넷이 정답 자리를 채운다.",
+    branch: "Q의 주민 수 / P의 주민 수",
+    load: "정답 30~1700명",
+    each: () =>
+      draw("x04n2-idempotent-towns", 40000, [1, 2, 3, 4, 6, 7, 8, 9], span(1, 9), span(1, 9), span(5, 20), [0, 1], span(0, 4)).map(
+        ([k, x, y, n, form, under]) => [k, x * 100, y * 100, n, form, under] as FlArgs,
+      ),
+    test: (k: number, x: number, y: number, n: number, form: number, under: number) => {
+      if (x === y) return "두 마을이 같음";
+      const { v, wrong } = flVals(k, x, y, n, form);
+      if (wrong.some(([u]) => u === v)) return "잘못해도 정답";
+      const ws = [...new Set(wrong.map(([u]) => u))].filter((u) => u !== v && Number.isInteger(u) && u > 0);
+      if (ws.length < 4) return "오답이 모자람";
+      const small = ws.filter((u) => u < v).length;
+      if (small < under || ws.length - small < 4 - under) return "정답 자리";
+      if ([k * 10, x, y, n].includes(v)) return "발문에 답";
+      return false;
+    },
+    // 두 마을의 이름을 바꾼 것 · 주민 수를 몇 배 한 것 · 몇 해 뒤인지만 다른 것은 같은 문항이다.
+    same: (k: number, x: number, y: number, _n: number, form: number) => {
+      const g = gcd2(x, y);
+      const a = `${k}:${x / g},${y / g}:${form}`;
+      const b = `${10 - k}:${y / g},${x / g}:${1 - form}`;
+      return [`flt:${[a, b].sort()[0]}`];
+    },
+    count: 10,
+  },
+  make: (k: number, x: number, y: number, n: number, form: number, under: number) => flItem(k, x, y, n, form, under),
+  check([m1, m2, px, py, pn], form) {
+    const [a, b, x, y, n] = [m1, m2, px, py, pn].map((t) => int(String(t)));
+    need(a > 0 && a < 100 && b > 0 && b < 100 && n >= 1 && n <= 40, "비율이나 햇수를 읽지 못했습니다.");
+    need(form === 0 || form === 1, "묻는 마을을 읽지 못했습니다.");
+    // 해마다 (P, Q) ← ((a·P+b·Q)/100, ((100-a)·P+(100-b)·Q)/100)을 n번 곱한다(분모는 따로 센다).
+    let [P, Q, den] = [BigInt(x), BigInt(y), BigInt(1)];
+    for (let i = 0; i < n; i++) {
+      [P, Q] = [BigInt(a) * P + BigInt(b) * Q, BigInt(100 - a) * P + BigInt(100 - b) * Q];
+      den *= BigInt(100);
+    }
+    const pick = form ? P : Q;
+    need(pick % den === BigInt(0), "주민 수가 자연수가 아닙니다.");
+    const P1 = (a * x + b * y) / 100;
+    return res(Number(pick / den), [eq("", P1)]);
+  },
+});
+
+export const x04new2: HighSpec[] = [productSquareFix, idempotentTowns];
