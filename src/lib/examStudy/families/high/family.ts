@@ -247,11 +247,27 @@ export function createHighItemFamily(
   };
   const caseDigests: string[] = [];
 
+  // 발문이 그림만 가리키는 문항은 발문의 자리(slots)가 겹칠 수 있다(벤 · 대응 그림 — 자리는 집합 이름 하나).
+  // 그때만, 앞에서 이미 나온 자리를 다시 쓰는 그림 문항의 조건값에 그림 열쇠(`figureKey`)의 지문을 붙인다.
+  // 처음 나온 문항과 자리가 겹치지 않는 문항은 조건값이 전과 같다 — 오늘 서는 문항(공개 · 채택한 것)은 하나도
+  // 자리가 겹치지 않으므로(겹치면 아래 중복 검사에서 멈췄다) 조건값 · 외부 ID · 행 지문이 그대로다.
+  // 뒤에 더한 문항만 지문을 얻도록 «처음 나온 것은 그대로»로 정했다 — 경우를 끝에 더하면 앞의 것은 안 바뀐다.
+  const seenSlots = new Set<string>();
   const cases = s.args.map((args, index) => {
     const item = s.make(...args);
     const form = item.form ?? 0;
     const answer = fitJosa(item.answer);
-    const parameters = { form, slots: item.slots.map(String) };
+    const slotKey = stableStringify({ form, slots: item.slots.map(String) });
+    const repeated = seenSlots.has(slotKey);
+    seenSlots.add(slotKey);
+    const parameters = {
+      form,
+      slots: item.slots.map(String),
+      ...(repeated &&
+        item.figure && {
+          figure: sha256(figureKey(item.figure)).slice(0, 16),
+        }),
+    };
     const methods = item.steps.flatMap((line) =>
       typeof line === "string"
         ? []
