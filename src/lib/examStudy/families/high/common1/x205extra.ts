@@ -10,8 +10,8 @@
  */
 import { E, eq, int, need, plus, range, res, type Sum } from "../check";
 import { spec, type HighSpec, type Wrong } from "../spec";
-import { R, mul } from "./equations/check";
-import { surd } from "./equations/kit";
+import { R, div, gmul, mul, rn, show } from "./equations/check";
+import { cnum, surd } from "./equations/kit";
 import { grid, span, spread } from "./grid";
 
 const PARTS = "h1-02-01-c3";
@@ -19,6 +19,8 @@ const MULTIPLY = "h1-02-02-c3";
 const CYCLE = "h1-02-04-c1";
 const ROOT_MUL = "m3-01-03-c1";
 const ABS = "m1-02-02-c3";
+const INEQUALITY = "m2-03-02-c3";
+const ROOT_DIV = "m3-01-03-c2";
 
 const root = (text: string) => R(`\\sqrt{${text}}`);
 /** 같은 값 · 정답과 같은 값을 뺀 오답 */
@@ -206,7 +208,212 @@ const oppositeRootProducts = spec({
   },
 });
 
+/* ── 심화하 단답형: √(x-a)√(x-b)가 실수가 되는 정수 ── */
+/** x-a를 글로(a는 0이 아니다) */
+const minusText = (a: number) => (a > 0 ? `-${a}` : `+${-a}`);
+const paren = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/** √p√q가 실수인가: 음수의 제곱근을 √(-p)·i로 바꾸어 실제로 곱한다. */
+const realProduct = (p: number, q: number) =>
+  Math.abs(gmul(rn(p), rn(q))[1]) < 1e-9;
+const realRootProduct = spec({
+  key: "integers-making-a-root-product-real",
+  format: "단답형",
+  difficulty: "심화하",
+  title: "두 제곱근의 곱이 실수가 되는 정수의 개수",
+  ability: "reasoning",
+  plan: "두 근호 안의 부호를 따져 한 수만 음수이고 다른 수가 양수인 경우에만 순허수가 됨을 이용한다.",
+  why: "두 수가 모두 음수이면 i가 두 번 곱해져 실수가 되고, 한 수가 0이면 값이 0이므로 순허수가 되는 경우만 골라내야 한다.",
+  concepts: [1, 3],
+  pre: [ROOT_MUL, INEQUALITY],
+  prompt: [
+    "$\\sqrt{x@}\\sqrt{x@}$의 값이 실수가 되는 정수 $x$ 가운데 절댓값이 $@$ 이하인 것의 개수를 구하시오.",
+    "$\\sqrt{x@}\\sqrt{@-x}$의 값이 실수가 되는 정수 $x$의 개수를 구하시오.",
+  ],
+  args: [],
+  more: {
+    domain:
+      "두 일차식 x-a와 x-b 또는 x-a와 b-x(a < b, 0이 아닌 -9~9, b-a는 2 이상), 앞의 꼴은 절댓값의 상한 N이 5~12",
+    when: "앞의 꼴은 a, b가 모두 절댓값 N 이하이다.",
+    branch: "두 식의 x의 계수가 같음 / 두 식의 x의 계수가 반대",
+    load: "상수항의 절댓값 9 이하",
+    each: () =>
+      spread(
+        [
+          ...grid([0], span(-9, 9), span(-9, 9), span(5, 12)).filter(
+            ([, a, b, N]) => a && b && b - a >= 2 && a >= -N && b <= N,
+          ),
+          ...grid([1], span(-9, 9), span(-9, 9), [0]).filter(
+            ([, a, b]) => a && b && b - a >= 2,
+          ),
+        ],
+        "integers-making-a-root-product-real",
+      ),
+    // 두 일차식을 함께 옮긴 조건은 같은 판단이다. 두 상수항의 차(와 상한)가 같으면 같은 문항으로 본다.
+    twin: (form, a, b, N) => [form, b - a, N].join(","),
+    count: 4,
+  },
+  make(form: number, a: number, b: number, N: number) {
+    const [A, B] = [`x${minusText(a)}`, form ? `${b}-x` : `x${minusText(b)}`];
+    const inside = b - a - 1;
+    const v = form ? b - a + 1 : 2 * N + 1 - inside;
+    const rule = `두 실수 $p$, $q$가 모두 $0$ 이상이면 $\\sqrt{p}\\sqrt{q}=\\sqrt{pq}$, 모두 음수이면 $\\sqrt{p}\\sqrt{q}=-\\sqrt{pq}$이므로 값이 실수이다. 한 수만 음수이고 다른 수가 양수이면 음수의 제곱근만 $i$를 품으므로 값은 $0$이 아닌 순허수이다.`;
+    return {
+      branch: form ? "두 식의 x의 계수가 반대" : "두 식의 x의 계수가 같음",
+      form,
+      slots: form ? [minusText(a), b] : [minusText(a), minusText(b), N],
+      answer: `$${v}$`,
+      steps: form
+        ? [
+            rule,
+            `$${A}$가 음수이면 $${B}$는 양수이고, $${B}$가 음수이면 $${A}$는 양수이다. 따라서 $x$가 $${a}$보다 작거나 $${b}$보다 크면 값이 순허수이다.`,
+            `$x$가 $${a}$ 이상 $${b}$ 이하이면 두 식이 모두 $0$ 이상이므로 값이 실수이다.`,
+            `그러므로 구하는 개수는 $${b}-${paren(a)}+1=${v}$이다.`,
+          ]
+        : [
+            rule,
+            `$${A}$는 $${B}$보다 크므로, 한 식만 음수이고 다른 식이 양수인 것은 $x$가 $${a}$보다 크고 $${b}$보다 작을 때이다. 그 밖의 정수에서는 두 식이 모두 $0$ 이상이거나 모두 $0$ 이하이므로 값이 실수이다.`,
+            `$${a}$보다 크고 $${b}$보다 작은 정수는 $${inside}$개이다.`,
+            `절댓값이 $${N}$ 이하인 정수는 $${2 * N + 1}$개이므로 구하는 개수는 $${2 * N + 1}-${inside}=${v}$이다.`,
+          ],
+    };
+  },
+  check(slots, form) {
+    const a = -int(slots[0]);
+    if (form) {
+      const b = int(slots[1]);
+      const hit = range(-60, 60).filter((x) => realProduct(x - a, b - x));
+      need(hit.length > 0 && hit.length < 121);
+      return res(hit.length);
+    }
+    const [b, N] = [-int(slots[1]), int(slots[2])];
+    const hit = range(-N, N).filter((x) => realProduct(x - a, x - b));
+    return res(hit.length, 2 * N + 1 - hit.length, 2 * N + 1);
+  },
+});
+
+/* ── 기본 서술형: 성질을 잘못 쓴 계산의 잘못된 곳 ── */
+const gcdOf = (a: number, b: number): number =>
+  b ? gcdOf(b, a % b) : Math.abs(a);
+const wrongStep = spec({
+  key: "find-the-misused-root-rule",
+  format: "서술형",
+  difficulty: "기본",
+  title: "제곱근의 성질을 잘못 쓴 계산 바로잡기",
+  ability: "reasoning",
+  plan: "음수의 제곱근을 √a·i로 바꾸어 다시 계산하고, 그 값과 다른 등호를 찾아 성질이 성립하는 조건과 견준다.",
+  why: "양수에서 성립하던 √a√b=√ab, √a/√b=√(a/b)를 근호 안이 음수일 때 그대로 쓰면 부호가 바뀐다는 것을 짚어야 한다.",
+  concepts: [1, 2],
+  pre: [ROOT_MUL, ROOT_DIV],
+  prompt: [
+    "다음은 $\\sqrt{@}\\times \\sqrt{@}$의 값을 구한 과정이다.\n\n$\\sqrt{@}\\times \\sqrt{@}=\\sqrt{(@)\\times (@)}=\\sqrt{@}=@$\n\n이 과정에서 처음으로 잘못된 곳을 찾아 그 까닭을 쓰고, 바른 값을 구하시오.",
+    "다음은 $\\dfrac{\\sqrt{@}}{\\sqrt{@}}$의 값을 구한 과정이다.\n\n$\\dfrac{\\sqrt{@}}{\\sqrt{@}}=\\sqrt{\\dfrac{@}{@}}=\\sqrt{@}=@$\n\n이 과정에서 처음으로 잘못된 곳을 찾아 그 까닭을 쓰고, 바른 값을 구하시오.",
+  ],
+  args: [],
+  more: {
+    domain:
+      "곱: -mx², -my²(m은 1, 2, 3, 5, 6, 7, x < y는 서로소, 절댓값 50 이하) · 몫: k²mq², -mq²(k는 2~5, m은 2, 3, 5, 6, 7, q는 1, 2, 절댓값 100 이하)",
+    when: "곱은 두 수가 모두 음수, 몫은 분자가 양수이고 분모가 음수라 성질을 그대로 쓰면 부호가 바뀐다.",
+    branch: "두 음수의 곱 / 양수를 음수로 나눈 몫",
+    load: "근호 안의 절댓값 100 이하",
+    each: () =>
+      spread(
+        [
+          ...grid([0], [1, 2, 3, 5, 6, 7], span(1, 4), span(2, 5))
+            .filter(
+              ([, m, x, y]) => x < y && gcdOf(x, y) === 1 && m * y * y <= 50,
+            )
+            .map(([f, m, x, y]) => [f, -m * x * x, -m * y * y]),
+          ...grid([1], [2, 3, 5, 6, 7], span(2, 5), [1, 2])
+            .filter(([, m, k, q]) => k * k * m * q * q <= 100)
+            .map(([f, m, k, q]) => [f, k * k * m * q * q, -m * q * q]),
+        ],
+        "find-the-misused-root-rule",
+      ),
+    // 근호 안을 같은 수배 한 조건은 같은 계산이다. 곱은 두 수의 비, 몫은 몫의 크기로 짓는다.
+    twin: (form, a, b) => {
+      const g = gcdOf(a, b);
+      return form ? [1, a / -b].join(",") : [0, a / g, b / g].join(",");
+    },
+    count: 4,
+  },
+  make(form: number, a: number, b: number) {
+    const k = Math.round(Math.sqrt(Math.abs(form ? a / b : a * b)));
+    const v = form ? cnum(0, -k) : `${-k}`;
+    const [lhs, rule, inner, shown] = form
+      ? [
+          `\\dfrac{\\sqrt{${a}}}{\\sqrt{${b}}}`,
+          "\\dfrac{\\sqrt{a}}{\\sqrt{b}}=\\sqrt{\\dfrac{a}{b}}",
+          `\\sqrt{\\dfrac{${a}}{${b}}}=\\sqrt{${a / b}}=${cnum(0, k)}`,
+          `\\sqrt{\\dfrac{${a}}{${b}}}`,
+        ]
+      : [
+          `\\sqrt{${a}}\\times \\sqrt{${b}}`,
+          "\\sqrt{a}\\sqrt{b}=\\sqrt{ab}",
+          `\\sqrt{(${a})\\times (${b})}=\\sqrt{${a * b}}=${k}`,
+          `\\sqrt{(${a})\\times (${b})}`,
+        ];
+    return {
+      branch: form ? "양수를 음수로 나눈 몫" : "두 음수의 곱",
+      form,
+      slots: form
+        ? [a, b, a, b, a, b, a / b, cnum(0, k)]
+        : [a, b, a, b, a, b, a * b, k],
+      answer: `첫째 등호가 잘못되었고 바른 값은 $${v}$`,
+      steps: [
+        `양수 $a$에 대하여 $\\sqrt{-a}=\\sqrt{a}i$이다.${form ? " 또 $\\dfrac{1}{i}=\\dfrac{i}{i^2}=-i$이다." : ""}`,
+        [
+          `첫째 등호 $${lhs}=${shown}$가 잘못되었다. $${inner}$이지만, $${rule}$는 ${form ? "$a$가 양수이고 $b$가 음수이면" : "$a$, $b$가 모두 음수이면"} 성립하지 않는다.`,
+          "잘못된 등호는 찾았으나 그 까닭을 쓰지 않았다.",
+          "음수의 제곱근을 허수단위로 나타내어 계산한 값과 주어진 값이 다름을 보여도 된다.",
+          `$${inner}$의 계산이 잘못되었다고 보았다.`,
+        ],
+        form
+          ? [
+              `바르게 계산하면 $${lhs}=\\dfrac{\\sqrt{${a}}}{\\sqrt{${-b}}i}=\\dfrac{${k}}{i}=${v}$이다.`,
+              "분모를 허수단위로 바르게 나타냈다.",
+              `분모와 분자에 $i$를 곱하여 $\\dfrac{\\sqrt{${a}}i}{\\sqrt{${-b}}i^2}$로 계산해도 된다.`,
+              "분모의 $i$를 없앨 때 부호를 바꾸지 않았다.",
+            ]
+          : [
+              `바르게 계산하면 $${lhs}=\\sqrt{${-a}}i\\times \\sqrt{${-b}}i=\\sqrt{${a * b}}i^2=${v}$이다.`,
+              "두 수를 허수단위로 바르게 나타냈다.",
+              `두 수가 모두 음수일 때 $\\sqrt{a}\\sqrt{b}=-\\sqrt{ab}$임을 써서 $-\\sqrt{${a * b}}$로 구해도 된다.`,
+              "$i^2$을 $1$로 계산했다.",
+            ],
+        `곧 주어진 과정의 값 $${form ? cnum(0, k) : k}$는 바른 값과 부호가 반대이다.`,
+        `따라서 처음으로 잘못된 곳은 첫째 등호이고, 바른 값은 $${v}$이다.`,
+      ],
+    };
+  },
+  check(slots, form) {
+    const [a, b] = [int(slots[0]), int(slots[1])];
+    // 보기로 보인 잘못된 계산의 수도 모두 발문의 두 수에서 다시 구해 견준다.
+    need([2, 4].every((j) => int(slots[j]) === a && int(slots[j + 1]) === b));
+    const inside = form ? a / b : a * b;
+    need(int(slots[6]) === inside);
+    need(String(slots[7]) === show(root(String(inside))));
+    const r = form
+      ? div(root(String(a)), root(String(b)))
+      : mul(root(String(a)), root(String(b)));
+    const name = form
+      ? `\\dfrac{\\sqrt{${a}}}{\\sqrt{${b}}}`
+      : `\\sqrt{${a}}\\times \\sqrt{${b}}`;
+    const shown = form
+      ? eq(`\\sqrt{\\dfrac{${a}}{${b}}}`, root(String(a / b)))
+      : eq(`\\sqrt{(${a})\\times (${b})}`, root(String(a * b)));
+    // 성질을 그대로 쓴 값은 바른 값과 달라야 한다.
+    need(show(r) !== show(root(String(form ? a / b : a * b))));
+    return res(
+      `첫째 등호가 잘못되었고 바른 값은 $${show(r)}$`,
+      shown,
+      eq(name, r),
+    );
+  },
+});
+
 export const x205Extra: readonly HighSpec[] = [
   powerOfRoot,
   oppositeRootProducts,
+  realRootProduct,
+  wrongStep,
 ];

@@ -26,12 +26,12 @@ const wide = drafts(highExpansionFamilies());
 const CELLS = {
   "기본 객관식": 18,
   "기본 단답형": 20,
-  "기본 서술형": 20,
+  "기본 서술형": 24,
   "응용 객관식": 24,
   "응용 단답형": 18,
   "응용 서술형": 15,
   "심화하 객관식": 10,
-  "심화하 단답형": 18,
+  "심화하 단답형": 22,
   "심화하 서술형": 15,
   "심화중 객관식": 16,
   "심화중 단답형": 20,
@@ -322,6 +322,56 @@ describe("HC10205 확장 판", () => {
       }
     }
     expect(seen).toBeGreaterThan(40);
+    expect(bad).toEqual([]);
+  });
+  it("새 구조 둘(실수가 되는 정수 · 잘못 쓴 성질)의 답을 발문에서 다시 구한다", () => {
+    const bad: string[] = [];
+    let seen = 0;
+    const lin = (s: string) => {
+      const x = /^x([+-]\d+)$/.exec(s);
+      if (x) return (v: number) => v + Number(x[1]);
+      const c = /^(-?\d+)-x$/.exec(s)!;
+      return (v: number) => Number(c[1]) - v;
+    };
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        if (f.id.endsWith("integers-making-a-root-product-real")) {
+          const m = /\$\\sqrt\{([^{}]+)\}\\sqrt\{([^{}]+)\}\$의 값이 실수/.exec(
+            d.content,
+          )!;
+          const N = /절댓값이 \$(\d+)\$ 이하/.exec(d.content)?.[1];
+          const [p, q] = [lin(m[1]), lin(m[2])];
+          const xs = N
+            ? Array.from({ length: 2 * Number(N) + 1 }, (_, j) => j - Number(N))
+            : Array.from({ length: 121 }, (_, j) => j - 60);
+          const count = xs.filter(
+            (x) => Math.abs(mul(sqrtc(p(x)), sqrtc(q(x)))[1]) < 1e-9,
+          ).length;
+          seen++;
+          if (d.answer !== `$${count}$`)
+            bad.push(`${f.id} ${v + 1}: ${d.answer} ≠ ${count}`);
+        }
+        if (f.id.endsWith("find-the-misused-root-rule")) {
+          const m =
+            /^다음은 \$(?:\\sqrt\{(-?\d+)\}\\times \\sqrt\{(-?\d+)\}|\\dfrac\{\\sqrt\{(-?\d+)\}\}\{\\sqrt\{(-?\d+)\}\})\$/.exec(
+              d.content,
+            )!;
+          const r = m[1]
+            ? mul(sqrtc(Number(m[1])), sqrtc(Number(m[2])))
+            : div(sqrtc(Number(m[3])), sqrtc(Number(m[4])));
+          const shown = /=\\sqrt\{(-?\d+)\}=([^$]+)\$\n/.exec(d.content)!;
+          const naive = sqrtc(Number(shown[1]));
+          seen++;
+          const got = readC(/\$([^$]+)\$$/.exec(d.answer)![1]);
+          if (
+            !close(got, r) ||
+            close(naive, r) ||
+            !close(readC(shown[2]), naive)
+          )
+            bad.push(`${f.id} ${v + 1}: ${d.answer} / ${JSON.stringify(r)}`);
+        }
+      }
+    expect(seen).toBe(8);
     expect(bad).toEqual([]);
   });
   it("정답의 분수는 모두 기약분수다(검토 44)", () => {
