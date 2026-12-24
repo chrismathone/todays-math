@@ -56,7 +56,7 @@ export const addEquation = spec<A>({
   concepts: [3],
   pre: [VALUE, SYMBOL],
   prompt:
-    "함수 $f$가 모든 실수 $x$, $y$에 대하여 $f(x+y)=f(x)+f(y)@$를 만족시키고 $f(@)=@$일 때, $f(@)$의 값을 구하시오.",
+    "실수 전체의 집합에서 정의된 함수 $f$가 모든 실수 $x$, $y$에 대하여 $f(x+y)=f(x)+f(y)@$를 만족시키고 $f(@)=@$일 때, $f(@)$의 값을 구하시오.",
   args: [],
   more: {
     domain:
@@ -90,6 +90,8 @@ export const addEquation = spec<A>({
         // 흔한 오해: kxy를 빼고 f(n)=n·f(p)/p, 음수에서 f(n)=−f(−n)
         ((n * v) / p === ans && "kxy를 빼도 같은 답") ||
         (n < 0 && -fAt(k, a, -n) === ans && "f(−n)=−f(n)으로 보아도 같은 답") ||
+        // 주어진 값만 보고 f(x)=cx²로 어림해도 같은 답이면 등식을 쓰지 않아도 맞는다(셋째 검토 8 — 137).
+        ((v * n * n) / (p * p) === ans && "f(x)=cx²로 어림해도 같은 답") ||
         (echoes(`$${ans}$`, slots.join(" ")) && "답이 발문에 보임") ||
         (steady(slots, solveSlots) && "바꾸어도 답이 같은 칸")
       );
@@ -99,7 +101,11 @@ export const addEquation = spec<A>({
     same: (k, p, a, n) => {
       const g = gcd(k, a) || 1;
       const s = k > 0 ? 1 : -1;
-      return [`h2f1:addeq:${p}|${n}|${(s * k) / g},${(s * a) / g}`];
+      // k와 주어진 수 · 묻는 수가 같으면 f(1)만 달라도 중간의 식이 모두 같다(셋째 검토 5 — 131·135).
+      return [
+        `h2f1:addeq:${p}|${n}|${(s * k) / g},${(s * a) / g}`,
+        `h2f1:addeq-k:${p}|${n}|${k}`,
+      ];
     },
     count: 10,
   },
@@ -107,16 +113,38 @@ export const addEquation = spec<A>({
     const v = fAt(k, a, p);
     const ans = fAt(k, a, n);
     const kx = (m: number) => `${k * m}`;
+    // 주어진 f(p)에서 이어 올라간다(이미 아는 f(2), …, f(p)를 다시 구하지 않는다 — 셋째 검토 8).
     const up = (to: number) =>
-      span(2, to)
+      span(Math.max(2, p + 1), to)
         .map(
           (m) =>
             `$f(${m})=f(${m - 1})+f(1)${k * (m - 1) < 0 ? "" : "+"}${kx(m - 1)}=${fAt(k, a, m)}$`,
         )
         .join(", ");
+    const zero = `$x=y=0$을 넣으면 $f(0)=f(0)+f(0)$이므로 $f(0)=0$이다.`;
+    // 묻는 수가 −p이면 x=p, y=−p를 바로 넣어 끝난다(셋째 검토 12 — 134, 138, 140).
+    if (n === -p) {
+      const K = -k * p * p;
+      return {
+        branch: KINDS[kindOf(p, n)],
+        slots: slotsOf(k, p, a, n),
+        answer: `$${ans}$`,
+        steps: [
+          zero,
+          `$x=${p}$, $y=${-p}$를 넣으면 $f(0)=f(${p})+f(${-p})${K < 0 ? "" : "+"}${K}$이다.`,
+          `따라서 $f(${n})=-${wrap(v)}${-K < 0 ? "" : "+"}${-K}=${ans}$이다.`,
+        ],
+      };
+    }
+    // f(0)=0은 음수 쪽으로 내려갈 때만 쓴다(셋째 검토 11 — 양수에서 묻는 문항은 그 줄을 쓰지 않는다).
+    // y=1의 식은 f(1)을 거슬러 구하거나 양수 쪽으로 올라갈 때만 쓴다(f(1)이 주어지고 음수에서 묻으면 쓰지 않는다).
     const lines: string[] = [
-      `$x=y=0$을 넣으면 $f(0)=f(0)+f(0)$이므로 $f(0)=0$이다.`,
-      `$y=1$을 넣으면 $f(x+1)=f(x)+f(1)${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}x$이다.`,
+      ...(n < 0 ? [zero] : []),
+      ...(p !== 1 || n > 0
+        ? [
+            `$y=1$을 넣으면 $f(x+1)=f(x)+f(1)${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}x$이다.`,
+          ]
+        : []),
     ];
     if (p !== 1) {
       const sym = span(2, p)
@@ -129,7 +157,7 @@ export const addEquation = spec<A>({
         `이 식에 $x=1$부터 차례로 넣으면 ${sym}이다. $f(${p})=${v}$이므로 $${p}f(1)${(k * p * (p - 1)) / 2 < 0 ? "" : "+"}${(k * p * (p - 1)) / 2}=${v}$에서 $f(1)=${a}$이다.`,
       );
     }
-    if (n > 0) lines.push(`따라서 ${up(n)}이다.`);
+    if (n > 0) lines.push(`이 값을 차례로 넣으면 ${up(n)}이다.`);
     else {
       lines.push(
         `$x=1$, $y=-1$을 넣으면 $f(0)=f(1)+f(-1)${-k < 0 ? "" : "+"}${-k}$이므로 $f(-1)=${wrap(k)}-${wrap(a)}=${k - a}$이다.`,
@@ -156,11 +184,13 @@ export const addEquation = spec<A>({
   },
   check(slots) {
     // 인쇄된 k, f(p)=v, n을 읽어 f(m)=m·f(1)+k·m(m−1)/2(모든 정수 m)로 f(1)과 f(n)을 다시 구한다.
-    const { k, a, n } = readSlots(slots.map(String));
-    return res(
-      num(fAt(k, a, n)),
-      [eq("f(0)", num(0))],
-      [eq("f(1)", num(a)), ...(n < 0 ? [eq("f(-1)", num(k - a))] : [])],
-    );
+    const { k, p, a, n } = readSlots(slots.map(String));
+    // −p를 물으면 x=p, y=−p 한 번으로 구한다(f(1)을 거치지 않는다).
+    if (n === -p) return res(num(fAt(k, a, n)), [eq("f(0)", num(0))]);
+    // f(1)이 주어지면(p=1) 해설은 f(1)을 구하지 않는다.
+    return res(num(fAt(k, a, n)), ...(n < 0 ? [[eq("f(0)", num(0))]] : []), [
+      ...(p === 1 ? [] : [eq("f(1)", num(a))]),
+      ...(n < 0 ? [eq("f(-1)", num(k - a))] : []),
+    ]);
   },
 });

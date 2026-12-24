@@ -99,6 +99,10 @@ export const condCount = spec<A>({
         (first.every((v) => v === ys.length) && "첫 조건이 쓸모없음") ||
         (product(first) === ans && "둘째 조건을 빼도 같은 답") ||
         (n.reduce((s, v) => s + v, 0) === ans && "더해도 같은 답") ||
+        // 등호를 빼고 읽어도(≤ k 를 < k 로) 같은 답이면 경계가 쓰이지 않는다 — x+f(x)가 짝수이면 f(x)−x도 짝수라
+        // |f(x)−x| ≤ 3 의 3은 닿지 않는다(셋째 검토 9 — 145, 147, 149).
+        (product(counts(xs, ys, c, c === 0 ? k + 1 : k - 1, d).n) === ans &&
+          "등호를 빼도 같은 답") ||
         (echoes(`$${ans}$`, slots.join(" ")) && "답이 발문에 보임") ||
         (steady(slots, solveSlots(c * 2 + d)) && "바꾸어도 답이 같은 칸")
       );

@@ -208,6 +208,9 @@ export const domainChoice = spec<A>({
           m.map((u) => valueAt(f, u)),
           hit,
         )}`,
+        // Y를 뺀 «U에서의 함숫값의 줄»(뒤집기 · 부호 · 더하기를 맞춤) — Y의 수 하나만 다른 두 문항(HC20301 셋째 검토 4:
+        // 72·74, 75·77, 73·75, 76·80)은 구하는 함숫값이 모두 같다.
+        `h2f1:domain-line:${tableKey(us, vs)}`,
       ];
     },
     count: 10,

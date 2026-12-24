@@ -6,7 +6,8 @@
  * 쓰지 않는 것: 함수의 종류(일대일함수 · 일대일대응 · 항등 · 상수 — HC20302), 합성함수(HC20304), 치환으로 f(x)를
  * 구하는 것(HC20305), 역함수(HC20306), 가우스 기호.
  */
-import type { HighLessonSpecs } from "../../spec";
+import type { HighLessonSpecs, HighSpec } from "../../spec";
+import { FIXED } from "./fixed";
 import { innerValue } from "./innerValue";
 import { pieceValue } from "./pieceValue";
 import { rangeSum } from "./rangeSum";
@@ -25,6 +26,16 @@ import { addEquation } from "./addEquation";
 import { halfRecursion } from "./halfRecursion";
 import { periodPiece } from "./periodPiece";
 import { condCount } from "./condCount";
+
+/**
+ * 고정표(`fixed.ts`)가 있는 유형은 후보 대신 그 표에서 고른다 — 검토를 지난 문항은 유형의 후보 · 열쇠를 고쳐도 그대로다.
+ * 유형 파일의 `more.each`는 후보 전체로 남겨 둔다(바꿀 문항을 찾을 때 쓴다).
+ */
+function freeze<S extends HighSpec>(s: S): S {
+  const table = FIXED[s.key];
+  if (!table || !s.more) return s;
+  return { ...s, more: { ...s.more, each: () => table } };
+}
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
@@ -47,5 +58,5 @@ export const lesson: HighLessonSpecs = {
     halfRecursion,
     periodPiece,
     condCount,
-  ],
+  ].map(freeze),
 };

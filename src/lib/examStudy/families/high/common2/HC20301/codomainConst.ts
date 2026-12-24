@@ -155,6 +155,10 @@ export const codomainConst = spec<A>({
         (sumOf(allowed([Math.min(...xs), Math.max(...xs)], ys, g)) ===
           a1 + a2 &&
           "정의역의 양 끝만 보아도 같은 합") ||
+        // 원소를 차례로 보다 앞의 두 원소에서 멈춰도 같은 합이면 마지막 원소가 떨어뜨리는 a가 없다(셋째 검토 6 — 86).
+        (sumOf(allowed([...xs].sort((p, q) => p - q).slice(0, 2), ys, g)) ===
+          a1 + a2 &&
+          "앞의 두 원소만 보아도 같은 합") ||
         (g.includes("|") &&
           !turns(xs, g) &&
           "절댓값 안의 부호가 정의역에서 안 바뀜") ||
@@ -169,7 +173,8 @@ export const codomainConst = spec<A>({
       const gs = xs.map((x) => valueAt(g, x)).sort((p, q) => p - q);
       return [
         `h2f1:const:${constKey(gs, yOf(xs, g, [a1, a2]))}`,
-        `h2f1:const-g:${lineShape(gs)}`,
+        // 부호를 바꾼 모음도 작은 것부터 다시 늘어놓아 견준다 — −|x−1|과 |x−1|을 같은 정의역에서 묻는 둘(셋째 검토 5 — 81·83).
+        `h2f1:const-g:${[lineShape(gs), lineShape(gs.map((v) => -v).sort((p, q) => p - q))].sort()[0]}`,
       ];
     },
     count: 10,

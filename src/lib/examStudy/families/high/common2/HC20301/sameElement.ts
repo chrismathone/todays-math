@@ -172,10 +172,11 @@ export const sameElement = spec<A>({
     const said = (v: number) =>
       two ? `$t$의 값의 합을 $${v}$로 구했다` : `$t=${v}$로 구했다`;
     const cs = diffCoefs(f, g);
-    // 두 항씩 묶어 인수분해되는 꼴: x³+ax²+bx+ab = x²(x+a)+b(x+a)
+    // 두 항씩 묶어 인수분해되는 꼴: x³+ax²+bx+ab = x²(x+a)+b(x+a) = (x+a)(x²+b). 바로 앞 부분 점수(일차식의 곱까지 가지
+    // 않으면 1점)와 어긋나지 않게 일차식의 곱까지 적는다(셋째 검토 14 — 117, 119). b<0 이어야 일차식으로 나뉜다.
     const grouped =
-      cs[1] && cs[1] * cs[2] === cs[3]
-        ? ` 두 항씩 묶어 $x^2${factorText([-cs[1]])}${cs[2] < 0 ? "" : "+"}${cs[2]}${factorText([-cs[1]])}=${factorText([-cs[1]])}(${polyText([1, 0, cs[2]])})$로 인수분해해도 된다.`
+      cs[1] && cs[2] < 0 && cs[1] * cs[2] === cs[3]
+        ? ` 두 항씩 묶어 $x^2${factorText([-cs[1]])}${cs[2]}${factorText([-cs[1]])}=${factorText([-cs[1]])}(${polyText([1, 0, cs[2]])})=${factorText(rs)}$로 인수분해해도 된다.`
         : "";
     return {
       branch: two ? "t의 값이 둘" : "t의 값이 하나(중근)",

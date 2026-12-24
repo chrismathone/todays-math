@@ -1,8 +1,10 @@
 /**
  * 심화하 · 객관식 — f(x+p)=f(x)와 한 주기에서 구간을 나누어 정의한 함수의 함숫값의 합.
  * 결정적인 판단(둘): 주기로 묻는 수를 0 ≤ x < p 안으로 옮기는데, 음수는 p의 배수를 더해 올린다(−n은 n을 p로 나눈
- * 나머지로 가지 않는다). 옮긴 자리가 경계 q이면 등호가 붙은 위 식을 쓴다.
- * 흔한 오해 «−n을 n을 p로 나눈 나머지로 옮긴다» · «경계에서 아래 식을 쓴다»는 모든 문항에서 다른 보기를 고르게 한다(test).
+ * 나머지로 가지 않는다). 옮긴 자리가 경계 q이면 등호가 붙은 뒤 구간(q ≤ x < p)의 식을 쓴다.
+ * 흔한 오해 «−n을 n을 p로 나눈 나머지로 옮긴다» · «경계에서 앞 구간의 식을 쓴다»는 모든 문항에서 다른 보기를 고르게 한다(test).
+ * 아래의 «아래 식»은 앞 구간(0 ≤ x < q — 발문의 cases 에서는 윗줄)의 식, «위 식»은 뒤 구간의 식이다. 학생이 읽는 글에는
+ * 이 말을 쓰지 않는다.
  */
 import { eq, n as num, need, res } from "../../check";
 import { echoes } from "../../more";
@@ -76,12 +78,16 @@ function values(...args: A) {
   const [e1, e2] = [polyText([a1, b1]), polyText([a2, b2])];
   const N1 = z ? k * p : q + k * p;
   const slip = at(q, e1, e2, m % p);
-  // 꼴 0: 경계 q에서 등호가 없는 아래 식 · 꼴 1: p의 배수를 x=p로 옮겨 위 식에 넣음
+  // 꼴 0: 경계 q를 등호가 없는 앞 구간의 식에 넣음 · 꼴 1: p의 배수를 x=p로 옮겨 뒤 구간의 식에 넣음
   const low = z ? valueAt(e2, p) : valueAt(e1, q);
+  // 둘 다 잘못한 풀이는 음수를 옮긴 나머지가 경계 q이면 그 값에도 같은 경계 실수를 한다(셋째 검토 2 — 122 ④, 126 ③).
+  const onEdge = !z && m % p === q;
+  const both = onEdge ? valueAt(e1, q) : slip;
+  // 발문의 cases 는 위 줄이 앞 구간(0 ≤ x < q)이다 — «위 · 아래 식»이라 하지 않고 식을 그대로 적는다(셋째 검토 1).
   const edge = (end: string) =>
     z
-      ? `$f(${N1})$을 $f(${p})$로 보고 위 식 $${e2}$에 $x=${p}$를 넣${end}`
-      : `$x=${q}$에서 등호가 붙지 않은 아래 식 $${e1}$에 넣${end}`;
+      ? `$f(${N1})$을 $f(${p})$로 보고 식 $${e2}$에 $x=${p}$를 넣${end}`
+      : `$f(${N1})$을 $f(${q})$로 보고 식 $${e1}$에 $x=${q}$를 넣${end}`;
   const other = valueAt(r2 < q ? e2 : e1, r2);
   return {
     r2,
@@ -95,8 +101,10 @@ function values(...args: A) {
       ],
       [low + f2, edge("었다.")],
       [
-        low + slip,
-        `${edge("고")}, $f(${-m})$도 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
+        low + both,
+        onEdge
+          ? `${edge("고")}, $f(${-m})$도 나머지 $${q}$로 보아 같은 식 $${e1}$에 $x=${q}$를 넣었다.`
+          : `${edge("고")}, $f(${-m})$도 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
       ],
       [f1 + other, `$${-m}$을 옮긴 $x=${r2}$를 다른 구간의 식에 넣었다.`],
     ] as [number, string][],
@@ -120,7 +128,7 @@ export const periodPiece = spec<A>({
     domain:
       "주기 p는 3 ~ 5, 경계 q는 1 ~ p−1, 두 일차식의 기울기 ±1 · ±2, 양수 N = q + kp(k는 3 · 5), 음수 −m(m은 5 ~ 9, p의 배수가 아님)",
     when: "양수는 경계 q로 옮겨지고 음수는 나머지로 옮기면 다른 자리가 된다. 두 식은 경계에서 값이 다르다. 오해 넷의 보기가 정답과도 서로도 다르다. 답이 0 이 아니고 발문에 보이지 않는다.",
-    branch: "음수를 옮긴 자리가 아래 식 / 위 식",
+    branch: "음수를 옮긴 자리가 앞 구간 / 뒤 구간",
     load: "함숫값의 절댓값 15 이하",
     each: () =>
       spread(
@@ -179,7 +187,7 @@ export const periodPiece = spec<A>({
       const want = [
         f(z ? 0 : q) + f(rest),
         first + f(r2),
-        first + f(rest),
+        first + (!z && rest === q ? first : f(rest)),
         f(z ? 0 : q) + (r2 < q ? a2 * r2 + b2 : a1 * r2 + b1),
       ];
       const got = values(...args).wrongs.map(([w]) => w);
@@ -208,8 +216,8 @@ export const periodPiece = spec<A>({
     const up = Math.ceil(m / p);
     return {
       branch: z
-        ? "양수가 0으로 · 음수가 위 식"
-        : "양수가 경계로 · 음수가 아래 식",
+        ? "양수가 0으로 · 음수가 뒤 구간"
+        : "양수가 경계로 · 음수가 앞 구간",
       slots: slotsOf(...args),
       answer: `$${v.ans}$`,
       steps: [

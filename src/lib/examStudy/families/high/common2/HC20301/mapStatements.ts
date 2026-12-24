@@ -34,8 +34,16 @@ const LIES = [
   "닿는 화살표를 하나만",
   "옆 화살표로",
 ] as const;
-/** X, Y, 상의 차례(X의 원소마다), 거짓의 꼴 */
-type A = [xs: number[], ys: number[], to: number[], lie: number];
+/**
+ * X, Y, 상의 차례(X의 원소마다), 거짓의 꼴, 보기 고르기의 판(v).
+ * v=0: a7bca7a28 의 고르기(검토를 지난 넷 — 고정표). v=1: 치역에 대한 진술(치역 · 치역의 원소의 개수 · 치역에 속하지 않는
+ * 공역의 원소의 개수)을 한 문항에 둘까지 두고, 함숫값 진술로 채우며, 그림을 보지 않으면 틀릴 수 있는 번호가 셋 이상이다
+ * (셋째 검토 3 — 보기만으로 답이 정해지던 1, 3, 5, 6, 7, 9).
+ */
+type A = [xs: number[], ys: number[], to: number[], lie: number, v: number];
+/** 치역에 대한 진술(서로 답을 알려 준다) */
+const rangeish = (t: string) =>
+  t.startsWith("치역") || t.startsWith("공역의 원소 가운데");
 const picture = (
   xs: readonly number[],
   ys: readonly number[],
@@ -95,7 +103,10 @@ function truth(F: Fn, text: string): boolean {
   if ((m = /^\$f\((-?\d+)\)\+f\((-?\d+)\)=(-?\d+)\$이다\.$/.exec(t)))
     return F.f.get(+m[1])! + F.f.get(+m[2])! === +m[3];
   if (
-    (m = /^\$f\(x\)=(-?\d+)\$를 만족시키는 \$x\$는 \$(\d+)\$개이다\.$/.exec(t))
+    // 인쇄할 때 조사가 수에 맞춰진다(«$1$을», «$2$를») — 둘 다 읽는다.
+    (m = /^\$f\(x\)=(-?\d+)\$[을를] 만족시키는 \$x\$는 \$(\d+)\$개이다\.$/.exec(
+      t,
+    ))
   )
     return pre(F, +m[1]) === +m[2];
   if ((m = /^치역의 원소의 개수는 \$(\d+)\$이다\.$/.exec(t)))
@@ -110,6 +121,7 @@ function statements(
   ys: number[],
   to: number[],
   lie: number,
+  v = 0,
 ): Made {
   const F = fnOf(picture(xs, ys, to));
   const twice = F.range.find((y) => pre(F, y) >= 2);
@@ -120,6 +132,15 @@ function statements(
   const k = xs.findIndex(
     (x, i) => i + 1 < xs.length && F.f.get(x) !== F.f.get(xs[i + 1]),
   );
+  // 합의 진술을 «옆 화살표로 읽은» 실수로 틀렸다고 보려면 읽은 끝 원소의 옆 원소의 함숫값이 달라야 한다(셋째 검토 2 — 3 ③:
+  // f(1)=f(2)이면 옆으로 읽어도 합이 같다). 앞 끝이 안 되면 뒤 끝을 읽은 것으로 쓰고, 둘 다 안 되면 그 진술을 쓰지 않는다.
+  const n = xs.length;
+  const sumSlip =
+    F.f.get(a) !== F.f.get(xs[1])
+      ? a
+      : F.f.get(b) !== F.f.get(xs[n - 2])
+        ? b
+        : undefined;
   const lies = [
     say.range(ys),
     say.size(xs.length),
@@ -143,11 +164,16 @@ function statements(
       say.count(free, 0),
       `공역의 원소에는 모두 닿는 화살표가 있다고 보아 옳지 않다고 여겼다.`,
     ],
-    [
-      say.sum(a, b, F.f.get(a)! + F.f.get(b)!),
-      `$f(${a})$를 옆 화살표로 읽어 옳지 않다고 여겼다.`,
-    ],
+    ...(sumSlip === undefined
+      ? []
+      : [
+          [
+            say.sum(a, b, F.f.get(a)! + F.f.get(b)!),
+            `$f(${sumSlip})$를 옆 화살표로 읽어 옳지 않다고 여겼다.`,
+          ] as const,
+        ]),
   ];
+  if (v === 1) return chooseV1(F, xs, answer, truths, lie, twice, k);
   // 거짓 진술과 같은 꼴의 참 진술은 빼고(같은 물음의 두 답), 앞에서 넷을 쓴다.
   const kinds = ["range", "size", "count", "value"];
   const skip = kinds[lie];
@@ -175,10 +201,89 @@ function statements(
   return { answer, wrong };
 }
 
+/**
+ * v=1 의 보기 고르기. 치역에 대한 진술은 정답 진술과 합쳐 둘까지, 나머지는 함숫값 · 합 · 개수의 진술로 채운다.
+ * «치역 = 공역»으로 풀면 참인 «치역은 …»을 거짓으로 고르게, 거짓이 다른 꼴일 때 그 진술을 먼저 둔다(v=0 과 같다).
+ */
+function chooseV1(
+  F: Fn,
+  xs: number[],
+  answer: string,
+  truths: readonly (readonly [string, string])[],
+  lie: number,
+  twice: number,
+  k: number,
+): Made {
+  // 함숫값 진술: 옆 원소의 함숫값이 다른 원소에서만(옆으로 읽은 실수가 다른 값을 낸다). 거짓 진술의 x는 피한다.
+  const lieX = lie === 3 ? xs[k] : undefined;
+  const values = xs.flatMap((x, i) => {
+    if (x === lieX) return [];
+    const nb = [xs[i - 1], xs[i + 1]].find(
+      (u) => u !== undefined && F.f.get(u) !== F.f.get(x),
+    );
+    return nb === undefined
+      ? []
+      : [
+          [
+            say.value(x, F.f.get(x)!),
+            `$f(${x})$를 옆 화살표로 읽어 $f(${x})=${F.f.get(nb)}$로 보고 옳지 않다고 여겼다.`,
+          ] as const,
+        ];
+  });
+  const pool = [
+    ...truths.filter(
+      ([t]) =>
+        !(lie === 0 && t.startsWith("치역은")) &&
+        !(lie === 1 && t.startsWith("치역의 원소의 개수")) &&
+        !(lie === 2 && t.includes(`f(x)=${twice}$`)),
+    ),
+    ...values,
+  ];
+  const head = pool.filter(([t]) => lie !== 0 && t.startsWith("치역은"));
+  const wrong: (readonly [string, string])[] = [...head];
+  let ranged = (rangeish(answer) ? 1 : 0) + head.length;
+  for (const w of spread(
+    pool.filter((w) => !head.includes(w)),
+    `h2-0301-map-st1-${xs}-${F.ys}-${[...F.f.values()]}-${lie}`,
+  )) {
+    if (wrong.length === 4) break;
+    if (rangeish(w[0])) {
+      if (ranged >= 2) continue;
+      ranged++;
+    }
+    wrong.push(w);
+  }
+  if (
+    wrong.length < 4 ||
+    new Set([answer, ...wrong.map((w) => w[0])]).size !== 5
+  )
+    return undefined;
+  return { answer, wrong };
+}
+/**
+ * 그림을 보지 않고 보기만으로 풀 때 옳지 않은 것이 될 수 있는 진술의 수: X에서 Y로의 모든 함수 가운데 보기 다섯 가운데
+ * 꼭 하나만 거짓인 함수를 모아, 그 거짓인 진술이 몇 가지인가(셋째 검토 3 — 전반-보기만.py 의 방법).
+ */
+function blindCount(
+  xs: readonly number[],
+  ys: readonly number[],
+  choices: readonly string[],
+) {
+  const found = new Set<number>();
+  for (const to of grid(...xs.map(() => ys.map((_, j) => j)))) {
+    const F = fnOf(picture(xs, ys, to));
+    const lies = choices
+      .map((c, i) => (truth(F, c) ? -1 : i))
+      .filter((i) => i >= 0);
+    if (lies.length === 1) found.add(lies[0]);
+  }
+  return found.size;
+}
+
 function* candidates(): Generator<A> {
   for (const [xs, ys] of grid(XS, YS))
     for (const to of grid(...xs.map(() => ys.map((_, j) => j))))
-      for (let lie = 0; lie < LIES.length; lie++) yield [xs, ys, to, lie];
+      for (let lie = 0; lie < LIES.length; lie++) yield [xs, ys, to, lie, 1];
 }
 
 export const mapStatements = spec<A>({
@@ -203,9 +308,17 @@ export const mapStatements = spec<A>({
       "치역을 공역으로 / 같은 값을 두 번 / 닿는 화살표를 하나만 / 옆 화살표로",
     load: "원소 다섯 이하",
     each: () => spread([...candidates()], "h2-0301-map-statements"),
-    test: (xs, ys, to, lie) => !statements(xs, ys, to, lie) && "진술을 못 만듦",
-    // 칸은 X, Y뿐이라 그림이 달라도 같은 칸의 문항은 한 유형에 둘 둘 수 없다(family.ts 의 조건 중복) — X, Y로 거른다.
-    twin: (xs, ys) => `${xs}|${ys}`,
+    test: (xs, ys, to, lie, v) => {
+      const s = statements(xs, ys, to, lie, v);
+      if (!s) return "진술을 못 만듦";
+      return (
+        v === 1 &&
+        blindCount(xs, ys, [s.answer, ...s.wrong.map((w) => w[0])]) < 3 &&
+        "그림 없이 틀릴 수 있는 보기가 셋 미만"
+      );
+    },
+    // 바탕 b087efbf8 이 그림의 내용까지 보아 중복을 가리므로 원래의 열쇠로 되돌렸다.
+    twin: (xs, ys, to, lie) => `${xs}|${ys}|${to}|${lie}`,
     // 화살표가 닿은 수의 모음(겹침 포함)과 Y를 함께 맞춘 열쇠. 대응 그림의 다른 유형(addArrow)과 함께 돌린다.
     // 거짓 진술의 꼴만 다른 것(맞다와 아니다만 뒤집은 것)도 같은 문항으로 본다.
     same: (_xs, ys, to) => [
@@ -215,8 +328,8 @@ export const mapStatements = spec<A>({
       )}`,
     ],
     count: 10,
-    audit: (xs, ys, to, lie) => {
-      const s = statements(xs, ys, to, lie)!;
+    audit: (xs, ys, to, lie, v) => {
+      const s = statements(xs, ys, to, lie, v)!;
       const F = fnOf(picture(xs, ys, to));
       if (truth(F, s.answer)) return "옳지 않은 진술이 참";
       for (const [t] of s.wrong)
@@ -224,10 +337,12 @@ export const mapStatements = spec<A>({
       return false;
     },
   },
-  make(xs, ys, to, lie) {
+  make(xs, ys, to, lie, v) {
     const m = picture(xs, ys, to);
     const F = fnOf(m);
-    const s = statements(xs, ys, to, lie)!;
+    const s = statements(xs, ys, to, lie, v)!;
+    // 화살표가 닿지 않은 Y의 원소(치역이 공역과 다른 까닭 — 셋째 검토 3)
+    const frees = ys.filter((y) => !F.range.includes(y)).map((y) => `$${y}$`);
     const rows = xs.map((x) => `$f(${x})=${F.f.get(x)}$`).join(", ");
     const twice = F.range.find((y) => pre(F, y) >= 2)!;
     // 옆 화살표로 읽은 거짓 진술의 x(statements 와 같은 규칙)
@@ -244,7 +359,7 @@ export const mapStatements = spec<A>({
         `그림에서 ${rows}이다.`,
         `정의역은 $X$, 공역은 $Y$이고, 치역은 화살표가 닿은 $Y$의 원소를 모은 $\\{${listText(F.range)}\\}$이다.`,
         [
-          `치역은 공역 $Y$의 원소 가운데 화살표가 닿은 것만 모으므로 $Y$와 같지 않다.`,
+          `$Y$의 원소 ${frees.join(", ")}에는 화살표가 닿지 않으므로 치역은 $Y$와 같지 않다.`,
           `같은 함숫값은 치역에 한 번만 들어가므로 치역의 원소의 개수는 $${F.range.length}$이다.`,
           `$${twice}$에 닿는 화살표는 $${pre(F, twice)}$개이므로 $f(x)=${twice}$를 만족시키는 $x$는 $${pre(F, twice)}$개이다.`,
           `$x=${slipX}$에서 나가는 화살표는 $${F.f.get(slipX)}$에 닿으므로 $f(${slipX})=${F.f.get(slipX)}$이다.`,
