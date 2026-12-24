@@ -244,7 +244,7 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
         ]
       : []),
     "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 씁니다",
-    "glossary 에는 초등학교 낱말이 아닌 것을 하나도 빼지 않고 답니다 — yard · empty · shape · stick · count 처럼 쉬워 보이는 말도 답니다. 빠진 것이 있으면 기계가 돌려보냅니다",
+    "glossary 는 익힐 낱말 · 숙어와 이 학년이 모를 말로 열둘에서 열여섯 개입니다. 초등학교 낱말이 아니면 쉬워 보여도(yard · empty · shape · stick) 넣고, 초등학교 낱말(water · market · soft)은 넣지 않습니다",
   ];
 }
 

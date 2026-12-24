@@ -1204,7 +1204,8 @@ export const RULES: readonly Rule[] = [
       t.flatMap((adj, i): Found[] => {
         if (adj.tag !== "adj") return [];
         const adverb = adverbOf(adj.low);
-        if (!adverb) return [];
+        // I am well · It looks well — well 은 형용사로도 쓴다
+        if (!adverb || adverb === "well") return [];
         let at = i - 1;
         while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
         const link = t[at];

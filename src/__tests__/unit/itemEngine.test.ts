@@ -94,6 +94,8 @@ describe("글을 문장으로", () => {
     ["specific", "을/를", "specific을"],
     ["‘big’", "과/와", "‘big’과"],
     ["quiet", "을/를", "quiet를"],
+    ["good", "으로/로", "good으로"],
+    ["covered", "으로/로", "covered로"],
   ] as const)("조사 %s", (word, pair, want) => {
     expect(josa(word, pair)).toBe(want);
   });

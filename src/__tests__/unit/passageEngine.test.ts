@@ -635,6 +635,9 @@ describe("기계 검사", () => {
     // 홀로 선 a 도 변수처럼 기운다 — «Wear a Helmet»
     expect(say("Wear a Helmet")).toContain("도표 이름의 «a»");
     expect(say("Wearing Helmets")).not.toContain("도표 이름의 «");
+    // & 는 조판기가 못 읽어 그 이름만 다른 글꼴로 찍힌다
+    expect(say("Pens & Paper")).toContain("도표 이름의 «&»");
+    expect(say("Pens and Paper")).not.toContain("도표 이름의 «");
   });
   it("도표는 엔진으로 그려 보고, 그리지 못하면 까닭을 돌려준다", async () => {
     const draft = draftOf(originalOf(HABIT), [question(1)]);

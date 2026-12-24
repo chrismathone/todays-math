@@ -3,6 +3,7 @@
  * 그대로 간다. 뜻을 읽어야 하는 것(정답이 둘인가 · 영어가 어색한가)은 다음 걸음인 «답을 안 보고 풀기»가 본다.
  */
 import { askedTooEarly } from "../item-engine/middlePoints";
+import { CURRICULUM_ELEMENTARY } from "../text/basicWords";
 import { lemmaCandidates } from "../text/vocabulary";
 import {
   readingGrade,
@@ -25,7 +26,12 @@ import {
   type UnitDraft,
 } from "./item";
 import { HARD_GRAMMAR, hardGrammarIn } from "./beyondGrammar";
-import { BEYOND_GRADE_MAX, HARD_GRAMMAR_MAX, knownWords } from "./middle";
+import {
+  BEYOND_GRADE_MAX,
+  HARD_GRAMMAR_MAX,
+  knownWords,
+  middleWordList,
+} from "./middle";
 import { READING_GRADES, type UnitSlot } from "./plan";
 import {
   isMiddle,
@@ -121,6 +127,33 @@ export function targetsIn(slot: UnitSlot, texts: readonly string[]) {
 }
 
 /** 문항 표에 실을 잰 값 */
+/** 중학교 글 하나의 뜻풀이 수 — 넘으면 학생 지면이 낱말장이 된다 */
+const GLOSSARY_MAX = 16;
+/**
+ * 뜻풀이가 많으면 초등 낱말부터, 그다음 이미 배운 말을 뒤에서부터 뺀다. 익힐 낱말 · 숙어 · 그 학년까지의 낱말 밖은 남긴다. 많지
+ * 않으면 그대로 둔다 — 아는 낱말을 다른 뜻으로 쓴 것(lower 낮추다)이 있다.
+ */
+export function trimGlossary(slot: UnitSlot, draft: UnitDraft): UnitDraft {
+  if (!isMiddle(slot.grade) || draft.glossary.length <= GLOSSARY_MAX)
+    return draft;
+  const targets = new Set(targetsIn(slot, originalsOf(draft)).words);
+  const known = knownWords(slot.grade);
+  const elementary = new Set(CURRICULUM_ELEMENTARY.split(" "));
+  const own = new Set(middleWordList(slot.grade));
+  /** 0 남긴다 · 1 먼저 뺀다 · 2 다음에 뺀다 */
+  const rank = ({ word }: UnitDraft["glossary"][number]) => {
+    const lemmas = lemmaCandidates(word.toLowerCase());
+    const among = (list: { has(one: string): boolean }) =>
+      lemmas.some((one) => list.has(one));
+    if (/\s/.test(word) || among(targets) || !among(known)) return 0;
+    return among(elementary) ? 1 : among(own) ? 0 : 2;
+  };
+  const kept = new Set(draft.glossary);
+  for (const turn of [1, 2])
+    for (const entry of [...draft.glossary].reverse())
+      if (kept.size > GLOSSARY_MAX && rank(entry) === turn) kept.delete(entry);
+  return { ...draft, glossary: [...kept] };
+}
 export function measureUnit(slot: UnitSlot, draft: UnitDraft) {
   const texts = originalsOf(draft);
   const essay = texts.join("\n");
@@ -384,6 +417,10 @@ export function checkUnit(
   if (leaning)
     issues.push(
       `도표 이름의 «${leaning}»은 수식 글꼴로 기울어 찍힙니다. 도표에는 AM · PM 으로 적고 홀로 선 a 는 빼고 씁니다(Wear a Helmet → Wearing Helmets). 글에는 그대로 써도 됩니다.`,
+    );
+  if (JSON.stringify(draft.chart).includes("&"))
+    issues.push(
+      "도표 이름의 «&»이 든 이름만 다른 글꼴로 찍힙니다. and 로 적으세요.",
     );
   const assigned = slot.manner?.find((line) => line.startsWith("도표: "));
   if (

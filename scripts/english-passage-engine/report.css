@@ -333,3 +333,32 @@ td {
     gap: 0;
   }
 }
+.coverage {
+  margin-block: 20px 0;
+}
+.coverage .scroll {
+  overflow-x: auto;
+}
+.coverage table {
+  width: auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.coverage :is(th, td) {
+  display: table-cell;
+  width: auto;
+  min-width: 44px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+.coverage tbody :is(th, td:nth-child(3n + 1):not(:last-child)),
+.coverage thead tr:first-child th:not(:last-child),
+.coverage thead tr:last-child th:nth-child(3n):not(:last-child) {
+  border-inline-end: 1px solid var(--line);
+}
+.coverage tbody th {
+  text-align: start;
+  font-weight: 500;
+}

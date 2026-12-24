@@ -170,6 +170,10 @@ describe("어법 — 물을 자리", () => {
 describe("어법 — 물으면 안 되는 자리", () => {
   const never = (sentence: string, change: string) =>
     expect(pairs(sentence), sentence).not.toContain(change);
+  it("well 은 형용사로도 쓰니 good 의 틀린 꼴로 내지 않는다", () => {
+    for (const sentence of ["I am good.", "The plan looks good."])
+      expect(pairs(sentence)).not.toContain("good → well");
+  });
   it("틀린 꼴도 맞는 말이 되는 자리", () => {
     never("I ask you to set it aside.", "to set → set");
     never("We start at 10, an hour later than planned.", "than → as");

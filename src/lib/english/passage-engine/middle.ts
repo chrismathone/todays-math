@@ -200,6 +200,9 @@ export function knownWords(grade: MiddleGrade): Map<string, KrLevel> {
     ...CURRICULUM_ELEMENTARY.split(" "),
     "ha",
     "haha",
+    // 도표 글마다 나오고 우리말로도 쓰는 말
+    "graph",
+    "percent",
     ...middleWords["아는A1"],
     ...(grade === "중1" ? [] : middleWords["아는A2"]),
     ...MIDDLE_GRADES.slice(0, MIDDLE_GRADES.indexOf(grade) + 1).flatMap(

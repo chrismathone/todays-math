@@ -106,7 +106,7 @@ export function withMarks(text: string, inserts: readonly Insert[]): string {
 
 /** 영어 낱말 뒤의 우리말 조사 — 소리로 읽었을 때 받침이 있는가 */
 const FINAL =
-  /(?:[lmn]|ng|le|ne|me|[aeiou][pktb]|ic|big|bag|ick|ack|ock|uck|eck|ome|ould|that|out)$/i;
+  /(?:[lmn]|ng|le|ne|me|[aeiou][pktb]|ic|big|bag|ick|ack|ock|uck|eck|ome|ould|that|out|good)$/i;
 const OPEN_ENDS =
   /(?:ate|ite|ute|ote|ake|ike|oke|ape|ope|iet|(?:ea|oa|ai|ee|ui)[tk])$/i;
 export function josa(word: string, pair: `${string}/${string}`): string {

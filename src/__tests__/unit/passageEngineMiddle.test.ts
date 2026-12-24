@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
-import { checkUnit } from "@/lib/english/passage-engine/check";
+import { checkUnit, trimGlossary } from "@/lib/english/passage-engine/check";
+import { knownWords } from "@/lib/english/passage-engine/middle";
 import {
   showUnit,
   plainSheet,
@@ -29,6 +30,7 @@ import {
   PASSAGE_TYPES,
   topicOf,
 } from "@/lib/english/passage-engine/types";
+import { vocabularyOf } from "@/lib/english/text/measure";
 
 const batches = (grade: (typeof MIDDLE_GRADES)[number], n: number) =>
   Array.from({ length: n }, (_, i) => planBatch(grade, i + 1)).flat();
@@ -398,6 +400,38 @@ describe("학년에 맞는가", () => {
       expect(ask("watch", 3)).toContain("중2 에서 배우는 문법");
       expect(ask("watching", 5)).not.toContain("에서 배우는 문법");
     });
+  });
+  describe("뜻풀이는 열여섯 개까지", () => {
+    const gloss = (words: string) => ({
+      ...draftOf(TEXT),
+      glossary: words.split(" / ").map((word) => ({ word, ko: "뜻" })),
+    });
+    const words = (list: UnitDraft["glossary"]) => list.map(({ word }) => word);
+    // 익힐 말 다섯 · 숙어 둘 · 학년 밖 셋 · 초등 열둘
+    const long =
+      "garden / plant / leaf / touch / shadow / look at / for a long time / snail / tiny / moisture / water / day / friend / slow / eat / sleep / sit / new / home / morning / talk / find";
+    it("넘으면 초등 낱말부터 빼고, 익힐 말 · 숙어 · 학년 밖의 말은 차례대로 남긴다", () => {
+      const { glossary } = trimGlossary(slotFor(), gloss(long));
+      expect(glossary.length).toBeLessThanOrEqual(16);
+      expect(words(glossary).slice(0, 10)).toEqual(
+        long.split(" / ").slice(0, 10),
+      );
+    });
+    it("넘지 않으면 초등 낱말도 둔다 — lower(낮추다)처럼 다른 뜻으로 쓴 말이 있다", () => {
+      const short = gloss("garden / water / lower");
+      expect(trimGlossary(slotFor(), short)).toEqual(short);
+    });
+    it("고등학교 글은 건드리지 않는다", () => {
+      const draft = gloss(long);
+      expect(trimGlossary(slotFor({ grade: "고1" }), draft)).toEqual(draft);
+    });
+  });
+  it("도표 글이면 꼭 나오는 말(graph · percent)은 아는 말로 센다", () => {
+    for (const grade of MIDDLE_GRADES)
+      expect(
+        vocabularyOf(["This graph shows ten percent."], knownWords(grade))
+          .hardWords,
+      ).toEqual([]);
   });
   it("영영풀이는 밑줄 친 낱말과 fill 이 같아야 한다", () => {
     const marked = TEXT.replace("a tiny snail", "a [[1.u|tiny|tiny]] snail");

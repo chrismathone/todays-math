@@ -7,6 +7,7 @@
  * · 글마다 `reading-bank/{학년}/{묶음}/{칸}.json` 에 지금까지를 적는다 — 끊기면 같은 명령으로 이어서 돈다.
  * · 사람이 읽고 남긴 말은 `--notes` 로 준다 — {"고1-1-37": ["문항 5: 조건이 길다. …"]}. 그 글만 다시 열어 고치고 다시 검수한다.
  * · 세 번 고쳐도 안 되면 `stuck` 으로 남긴다(사람이 본다). `--retry` 를 붙이면 막힌 글을 다시 연다.
+ * · 검사를 고쳤으면 `--recheck` — 이미 지난 글도 지금의 검사로 보고 걸린 것만 다시 연다.
  */
 import { createHash } from "node:crypto";
 import {
@@ -21,6 +22,7 @@ import path from "node:path";
 import { z } from "zod";
 import {
   checkUnit,
+  trimGlossary,
   drawIssues,
   GRAM,
   type CheckContext,
@@ -264,9 +266,30 @@ export class BatchRun {
     ];
   }
 
-  /** 기계가 돌려보낸 글을 지금의 검사로 다시 본다 — 검사를 고친 뒤 이어서 돌리면 옛 지적을 들고 고치지 않게. */
-  private async recheck(record: UnitRecord): Promise<UnitRecord> {
+  /**
+   * 기계가 돌려보낸 글을 지금의 검사로 다시 본다 — 검사를 고친 뒤 이어서 돌리면 옛 지적을 들고 고치지 않게. `everyone`(`--recheck`)
+   * 이면 검수를 다 지난 글도 보고, 새 검사에 걸리면 다시 연다.
+   */
+  private async recheck(
+    saved: UnitRecord,
+    everyone: boolean,
+  ): Promise<UnitRecord> {
+    const trimmed = saved.draft && trimGlossary(saved.slot, saved.draft);
+    const record = { ...saved, draft: trimmed };
+    if (trimmed !== saved.draft) this.save(record);
     const { slot, draft, issues, rounds, state } = record;
+    if (everyone && state === "passed" && draft) {
+      const now = await this.machineIssues(slot, draft);
+      if (!now.length) return record;
+      console.log(`${slot.id} 다시 봄 — ${now.join(" | ").slice(0, 300)}`);
+      return {
+        ...record,
+        issues: now,
+        machineTries: 0,
+        fixes: 0,
+        state: "open",
+      };
+    }
     const judged = JSON.stringify(rounds.at(-1)?.issues ?? []);
     if (
       state === "passed" ||
@@ -297,11 +320,14 @@ export class BatchRun {
       jsonFrom(await this.pool.claude(writerSystem(slot.grade), prompt)),
     );
     const patch = draft ? unitPatchSchema.safeParse(answer) : null;
-    const parsed = !draft
+    const read = !draft
       ? unitDraftSchema.safeParse(answer)
       : patch!.success
         ? { success: true as const, data: mergeDraft(draft, patch!.data) }
         : { success: false as const, error: patch!.error };
+    const parsed = read.success
+      ? { ...read, data: trimGlossary(slot, read.data) }
+      : read;
     const next = parsed.success ? parsed.data : draft;
     const issues = parsed.success
       ? await this.machineIssues(slot, parsed.data)
@@ -416,7 +442,7 @@ export class BatchRun {
   /** `retry` 면 막힌 글을 다시 연다 — 지금 원고를 처음 판정하듯 본다. */
   async run(
     only: string[] | null,
-    retry: boolean,
+    { retry, everyone }: { retry: boolean; everyone: boolean },
     notes: Record<string, string[]>,
   ) {
     const plan = planBatch(this.grade, this.batch);
@@ -456,7 +482,7 @@ export class BatchRun {
           promptVersion: PASSAGE_PROMPT_VERSION,
         },
       );
-      const now = await this.recheck(this.records.get(slot.id)!);
+      const now = await this.recheck(this.records.get(slot.id)!, everyone);
       this.records.set(slot.id, now);
       const told = new Set(now.rounds.flatMap(({ issues }) => issues));
       const fresh = (notes[slot.id] ?? []).filter((note) => !told.has(note));
@@ -557,7 +583,10 @@ async function main() {
   try {
     await run.run(
       argValue("--only")?.split(",") ?? null,
-      process.argv.includes("--retry"),
+      {
+        retry: process.argv.includes("--retry"),
+        everyone: process.argv.includes("--recheck"),
+      },
       argValue("--notes")
         ? (readJson<Record<string, string[]>>(argValue("--notes")!) ?? {})
         : {},
