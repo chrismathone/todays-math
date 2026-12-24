@@ -8,6 +8,7 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { atLeastOneExplain } from "./at-least-one-explain";
+import { closureSubsetsCount } from "./closure-subsets-count";
 import { containsOneOrTwo } from "./contains-one-or-two";
 import { countSubsets } from "./count-subsets";
 import { elementOrSubset } from "./element-or-subset";
@@ -19,11 +20,13 @@ import { inclusionChain } from "./inclusion-chain";
 import { intervalSubset } from "./interval-subset";
 import { intervalSubsetCases } from "./interval-subset-cases";
 import { minMaxSubsets } from "./min-max-subsets";
+import { nestedPairsCount } from "./nested-pairs-count";
 import { properSubsetLetters } from "./proper-subset-letters";
 import { rootsSubsetOfPair } from "./roots-subset-of-pair";
 import { sandwichCount } from "./sandwich-count";
 import { sandwichWithSize } from "./sandwich-with-size";
 import { subsetLetter } from "./subset-letter";
+import { subsetsEvenSum } from "./subsets-even-sum";
 import { subsetsOfSize } from "./subsets-of-size";
 import { sumOfSubsetSums } from "./sum-of-subset-sums";
 import { vennNested } from "./venn-nested";
@@ -53,5 +56,8 @@ export const lesson: HighLessonSpecs = {
     sandwichWithSize,
     equalSetsCases,
     elementSubsetCount,
+    closureSubsetsCount,
+    nestedPairsCount,
+    subsetsEvenSum,
   ],
 };
