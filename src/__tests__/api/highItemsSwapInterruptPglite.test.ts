@@ -44,6 +44,7 @@ import {
   swapRevert,
   swapState,
   swapWrite,
+  only,
   type Deployed,
   type SwapLine,
 } from "../../../scripts/qa/high-items/adoption/swap";
@@ -339,4 +340,55 @@ it("끝났는지 가를 수 없는 작업(끝남 없는 줄의 일부만 DB 와 
   const seen = await host.$transaction((tx) => swapState(tx as Tx, swap, A));
   expect(seen.unsettled).toHaveLength(1);
   await set(s.retired[0]!.externalId, "review_status = 'approved'");
+}, 900_000);
+
+/** 원장이 없는 폴더(`B`)에서 넣기부터 다시 돈다. 넣기는 멈추고 아무것도 적지 않으며, 그 폴더로는 되돌리지 못한다. */
+const writeElsewhere = async (n: number) => {
+  const B: SwapLine[] = [];
+  for (const s of swap.batches)
+    await expect(
+      swapWrite(host, newManifest, swap, s, await replayBatch(s.next), into(B), [...B]),
+    ).rejects.toThrow(`이 원장에 기록이 없는데 이미 출제 중인 새 행 ${n}개`);
+  expect(B).toEqual([]);
+  const before = await snapshot();
+  for (const keepOut of [0, n])
+    await expect(swapRevert(host, swap, into(B), [...B], DEPLOYED, { keepOut })).rejects.toThrow(
+      "다시 열 수 있는지 모르는 옛 행",
+    );
+  expect(B).toEqual([]);
+  expect(await snapshot()).toEqual(before);
+  // B 로 보면 원장이 없어도 둘 다 빠진 문항이 없다(다 바뀌었거나 그대로다).
+  const seen = await host.$transaction((tx) => swapState(tx as Tx, swap, B));
+  expect(seen.batches.flatMap((b) => b.dead)).toEqual([]);
+};
+
+it("넷째 검토 «다섯 묶음만 바꾼 뒤»: 원장이 없는 폴더에서 넣기를 이으면 적지 않고 멈춘다 · 그 폴더로 되돌리지 못한다", async () => {
+  const five = swap.batches.slice(0, 5);
+  const part = five.reduce((n, s) => n + s.retired.length, 0);
+  // 앞 시험의 끊긴 바꾸기가 끊긴 묶음 앞의 묶음은 이미 바꾸어 두었다 — 지금 출제 중인 새 행은 그만큼이다.
+  const already = (await statusOf(added())).approved;
+  const done = await swapCutover(
+    host,
+    newManifest,
+    only(swap, five.map((s) => s.key)),
+    into(A),
+    [...A],
+    DEPLOYED,
+  );
+  expect(sum(done, "withdrawn")).toBe(part - already);
+  expect(await statusOf(added())).toMatchObject({ approved: part });
+  await writeElsewhere(part);
+  // 처음 폴더로 이어 바꾸면 남은 묶음을 바꾼다.
+  const rest = await swapCutover(host, newManifest, swap, into(A), [...A], DEPLOYED);
+  expect(sum(rest, "withdrawn")).toBe(EXPECT - part);
+  await silentDead(A);
+}, 900_000);
+
+it("넷째 검토 «전부 바꾼 뒤»: 원장이 없는 폴더에서 넣기를 돌리면 적지 않고 멈춘다 · --keep-out 143 을 권하지 않는다", async () => {
+  expect(await statusOf(added())).toMatchObject({ approved: EXPECT });
+  await writeElsewhere(EXPECT);
+  // 처음 폴더로 되돌리면 143문항이 모두 돌아온다.
+  const back = await swapRevert(host, swap, into(A), [...A], DEPLOYED);
+  expect([sum(back, "closed"), sum(back, "reopened"), sum(back, "kept")]).toEqual([EXPECT, EXPECT, 0]);
+  await silentDead(A);
 }, 900_000);
