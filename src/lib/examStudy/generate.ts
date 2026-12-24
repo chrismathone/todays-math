@@ -14,6 +14,7 @@ import {
   type StudyRequirementId,
 } from "@/contracts/examStudy.contract";
 import { circledValueRaw } from "@/lib/math/circledNumber";
+import { svgDataUrl } from "@/lib/svgDataUrl";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { loadStudyFamilies } from "./runtime";
@@ -552,6 +553,8 @@ export async function generateExamStudy(
 
   let usable = candidates;
   const prepared = new Map<string, string | null>();
+  /** 보기마다 그림인 문항의 보기 그림 SVG(보기 차례대로) */
+  const preparedChoices = new Map<string, string[]>();
   let renderCalls = 0;
   let incompleteGrid = false,
     incompleteFigure = false;
@@ -562,6 +565,51 @@ export async function generateExamStudy(
     const rejected = new Set<Candidate>();
     for (const candidate of selected) {
       if (prepared.has(candidate.key)) continue;
+      const choiceSpecs = candidate.draft.choiceFigureSpecs;
+      if (choiceSpecs) {
+        // 보기마다 그림인 객관식(`choiceFigureSpecs`): 보기 그림을 차례대로 같은 렌더러로 그린다. 발문 그림은 함께 쓰지 않는다.
+        let reason = "보기 그림을 완전하게 렌더하지 못했습니다.";
+        let svgs: string[] | undefined;
+        if (candidate.draft.figureSpec)
+          reason = "보기 그림 문항에는 발문 그림을 함께 쓰지 않습니다.";
+        else if (!options.prepare)
+          reason = "필수 그림 렌더러가 제공되지 않았습니다.";
+        else if (renderCalls < renderBudget) {
+          renderCalls++;
+          try {
+            const out: string[] = [];
+            for (const figureSpec of choiceSpecs) {
+              const result = await options.prepare({
+                ...candidate.draft,
+                figureSpec: { ...figureSpec },
+                choiceFigureSpecs: undefined,
+              });
+              if (!result.ok || !isSvg(result.figureSvg)) {
+                reason = result.ok
+                  ? "보기 그림의 SVG가 비어 있거나 유효하지 않습니다."
+                  : result.reason;
+                break;
+              }
+              out.push(result.figureSvg);
+            }
+            if (out.length === choiceSpecs.length) svgs = out;
+          } catch {
+            reason = "그림 렌더링 중 오류가 발생했습니다.";
+          }
+        }
+        if (svgs) {
+          prepared.set(candidate.key, null);
+          preparedChoices.set(candidate.key, svgs);
+        } else {
+          incompleteFigure = true;
+          note(
+            candidate.family,
+            `그림 준비 실패: ${reason} (렌더 시도 상한 적용)`,
+          );
+          rejected.add(candidate);
+        }
+        continue;
+      }
       if (!candidate.draft.figureSpec) {
         prepared.set(candidate.key, null);
         continue;
@@ -624,6 +672,7 @@ export async function generateExamStudy(
     );
   }
   const questions: ExamStudyItem[] = selected.map((c) => {
+    const choiceSvgs = preparedChoices.get(c.key);
     const item: ExamStudyItem = {
       ...c.draft,
       parameters: c.params,
@@ -639,6 +688,11 @@ export async function generateExamStudy(
       variant: c.variant,
       requirements: c.full,
       figureSvg: prepared.get(c.key) ?? null,
+      // 보기 그림은 문제은행의 보기 그림 칸 그대로(D-156): SVG 데이터 주소 · 짝은 보기 번호(1 ~ 5)
+      ...(choiceSvgs && {
+        figureUrls: choiceSvgs.map(svgDataUrl),
+        choiceFigureIndex: choiceSvgs.map((_, i) => i + 1),
+      }),
     };
     item.metadata = examStudyItemMetadata(c.family, item, {
       engineVersion: EXAM_STUDY_ENGINE_VERSION,
@@ -733,6 +787,9 @@ export async function generateExamStudy(
       difficulty: q.difficulty,
       rubric: q.rubric ?? null,
       figure: mathematicalFigure(q.figureSpec),
+      ...(q.choiceFigureSpecs && {
+        choiceFigures: q.choiceFigureSpecs.map(mathematicalFigure),
+      }),
       requirements: q.requirements,
     })),
     requirements: requirements.map(

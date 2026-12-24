@@ -350,10 +350,20 @@ describe("확장 문항", () => {
     const seen = new Set<string>();
     for (const { items } of v1Drafts)
       for (const d of items)
-        seen.add(stemWithFigure(normalizeTaskText(d.content), d.figureSpec));
+        seen.add(
+          stemWithFigure(
+            normalizeTaskText(d.content),
+            d.figureSpec,
+            d.choiceFigureSpecs,
+          ),
+        );
     for (const { f, items } of xDrafts)
       for (const d of items) {
-        const t = stemWithFigure(normalizeTaskText(d.content), d.figureSpec);
+        const t = stemWithFigure(
+          normalizeTaskText(d.content),
+          d.figureSpec,
+          d.choiceFigureSpecs,
+        );
         expect(seen.has(t), `${f.id} ${d.content}`).toBe(false);
         seen.add(t);
       }

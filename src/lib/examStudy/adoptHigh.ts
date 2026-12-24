@@ -20,6 +20,9 @@ import { deadBackslashHits } from "@/lib/problem/latexIntegrity";
 import type { CurriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import { classifyFormat } from "@/lib/problem/provenance";
 import { unsafeSvgReason } from "@/lib/textbook/unsafeSvgReason";
+import { planChoiceFigures } from "@/lib/problem/choiceFigureIndex";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { svgDataUrl } from "@/lib/svgDataUrl";
 import { verifyDraft } from "./evidence";
 import { highFamilyKey, type HighItemFamily } from "./families/high/family";
 import { svgFaults } from "./families/high/graph";
@@ -53,9 +56,19 @@ const bankText = problemSchema.pick({
  * 그림이 없는 유형에는 그림이 붙지 않아야 한다.
  */
 export function highFigureFault(
-  item: Pick<ExamStudyItem, "figureSpec" | "figureSvg" | "content">,
+  item: Pick<
+    ExamStudyItem,
+    | "figureSpec"
+    | "figureSvg"
+    | "content"
+    | "choiceFigureSpecs"
+    | "figureUrls"
+    | "choiceFigureIndex"
+  >,
   family: Pick<HighItemFamily, "representation">,
 ): string | null {
+  if (item.choiceFigureSpecs || item.figureUrls || item.choiceFigureIndex)
+    return choiceFigureFault(item, family);
   const { figureSpec: spec, figureSvg: svg } = item;
   if (family.representation === "text")
     return spec !== null ||
@@ -67,6 +80,55 @@ export function highFigureFault(
   if (Buffer.byteLength(svg, "utf8") > 512 * 1024 || unsafeSvgReason(svg))
     return "그림을 온전히 보관할 수 없습니다.";
   return svgFaults(spec, svg)[0] ?? null;
+}
+
+/** 보기 그림 문항 하나의 보기 그림 데이터 주소를 모두 더한 상한(총괄 2026-12-24 — 축의 수가 많은 점 그래프 다섯이 62 ~ 66KB). */
+export const CHOICE_FIGURES_MAX_BYTES = 80 * 1024;
+const SVG_URL_HEAD = "data:image/svg+xml;charset=utf-8,";
+
+/**
+ * 보기마다 그림인 객관식(`choiceFigureSpecs`). 발문 그림은 없고, 보기 그림 다섯이 보기 차례대로 데이터 주소로 있으며
+ * 짝은 보기 번호(1 ~ 5)이고, 지면이 그림을 번호 칸 안에 넣는 꼴(`planChoiceFigures`)이어야 한다. 그림마다 저장 직전의
+ * 그림 검사(`svgFaults`)를 지나야 한다.
+ */
+function choiceFigureFault(
+  item: Pick<
+    ExamStudyItem,
+    | "figureSpec"
+    | "figureSvg"
+    | "content"
+    | "choiceFigureSpecs"
+    | "figureUrls"
+    | "choiceFigureIndex"
+  >,
+  family: Pick<HighItemFamily, "representation">,
+): string | null {
+  const specs = item.choiceFigureSpecs ?? [];
+  const urls = item.figureUrls ?? [];
+  const index = item.choiceFigureIndex ?? [];
+  if (
+    family.representation !== "text" ||
+    item.figureSpec !== null ||
+    item.figureSvg !== null ||
+    specs.length !== 5 ||
+    urls.length !== 5 ||
+    stableStringify(index) !== stableStringify([1, 2, 3, 4, 5]) ||
+    !planChoiceFigures(5, index, parseProblemContent(item.content).choices)
+  )
+    return "보기 그림과 보기 번호의 짝이 맞지 않습니다.";
+  const bytes = urls.reduce((n, u) => n + Buffer.byteLength(u, "utf8"), 0);
+  if (bytes > CHOICE_FIGURES_MAX_BYTES)
+    return `보기 그림이 너무 큽니다(${bytes}바이트).`;
+  for (const [i, url] of urls.entries()) {
+    const svg = url.startsWith(SVG_URL_HEAD)
+      ? decodeURIComponent(url.slice(SVG_URL_HEAD.length))
+      : "";
+    if (!svg || svgDataUrl(svg) !== url || unsafeSvgReason(svg))
+      return "보기 그림을 온전히 보관할 수 없습니다.";
+    const fault = svgFaults(specs[i], svg)[0];
+    if (fault) return `${i + 1}번 보기 그림: ${fault}`;
+  }
+  return null;
 }
 
 export function prepareHighItem(
@@ -125,7 +187,9 @@ export function prepareHighItem(
   const lesson = highLesson(family.high.lesson);
   const area = lesson.chapter.replace(/^\d+\.\s*/, "");
   const contentDomain = (
-    lesson.course === "공통수학1" ? CONTENT_DOMAIN : highCourse(lesson.course).domains
+    lesson.course === "공통수학1"
+      ? CONTENT_DOMAIN
+      : highCourse(lesson.course).domains
   )[area] as CurriculumContentDomain | undefined;
   const note = family.high.notes.get(stableStringify(parameters));
   if (!contentDomain || !note) throw new Error("문항 정보가 없습니다.");
@@ -150,6 +214,11 @@ export function prepareHighItem(
     ...fields,
     difficulty: item.difficulty,
     figureSvg: item.figureSvg,
+    // 보기마다 그림인 문항만(`highFigureFault` 가 짝을 보았다). 없는 문항에는 두 칸이 없다.
+    ...(item.figureUrls && {
+      figureUrls: item.figureUrls,
+      choiceFigureIndex: item.choiceFigureIndex!,
+    }),
     actualFormat,
     actualFormatDigest: formatDigest,
     metadata: {

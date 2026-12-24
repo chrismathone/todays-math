@@ -70,6 +70,26 @@ export function mathematicalFigure(spec: unknown): unknown {
 export function mathematicalTask(
   item: Pick<
     ExamStudyDraft,
+    "content" | "answer" | "questionType" | "figureSpec" | "choiceFigureSpecs"
+  >,
+): unknown {
+  const task = textTask(item);
+  // 보기마다 그림인 객관식: 보기 글이 모두 «[그림]»이라 그림이 곧 보기다. 정답 그림과 보기 그림의 모음을 더한다.
+  // 이 칸이 없는 문항은 전과 같은 값이다.
+  const figures = item.choiceFigureSpecs;
+  if (!figures) return task;
+  const at = circledValueRaw(item.answer.trim()) - 1;
+  const one = (f: unknown) => stableStringify(mathematicalFigure(f));
+  return {
+    ...(task as object),
+    answerFigure: figures[at] ? one(figures[at]) : null,
+    choiceFigures: figures.map(one).sort(),
+  };
+}
+
+function textTask(
+  item: Pick<
+    ExamStudyDraft,
     "content" | "answer" | "questionType" | "figureSpec"
   >,
 ): unknown {
@@ -108,7 +128,7 @@ export function mathematicalTask(
 export function contentDigest(
   item: Pick<
     ExamStudyDraft,
-    "content" | "answer" | "questionType" | "figureSpec"
+    "content" | "answer" | "questionType" | "figureSpec" | "choiceFigureSpecs"
   >,
 ): string {
   return sha256(mathematicalTask(item));

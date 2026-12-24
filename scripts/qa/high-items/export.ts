@@ -60,7 +60,10 @@ type Item = {
 };
 const items: Item[] = [];
 /** 문항의 그림 스펙 — 겹침 셈에만 쓴다(내보내는 칸에는 넣지 않는다 · 출력이 전과 같다). */
-const figureOf = new WeakMap<Item, unknown>();
+const figureOf = new WeakMap<
+  Item,
+  { figure: unknown; choices?: readonly unknown[] }
+>();
 const types = families.map((f) => {
   const s = f.high.spec;
   const size = f.paramDomain.kind === "finite" ? f.paramDomain.size : 0;
@@ -82,7 +85,11 @@ const types = families.map((f) => {
       rubric: d.rubric ?? null,
       distractors: note.distractors,
     };
-    if (d.figureSpec) figureOf.set(item, d.figureSpec);
+    if (d.figureSpec || d.choiceFigureSpecs)
+      figureOf.set(item, {
+        figure: d.figureSpec,
+        choices: d.choiceFigureSpecs,
+      });
     return item;
   });
   items.push(...mine);
@@ -181,7 +188,8 @@ const byText = new Map<string, string[]>();
 const bySkeleton = new Map<string, Set<string>>();
 for (const i of items) {
   // 같은 발문이라도 그림의 내용이 다르면 다른 문항이다(family.ts 의 중복 검사와 같은 열쇠). 뼈대는 그대로 글만 본다.
-  const text = stemWithFigure(textKey(i.content), figureOf.get(i));
+  const fig = figureOf.get(i);
+  const text = stemWithFigure(textKey(i.content), fig?.figure, fig?.choices);
   byText.set(text, [...(byText.get(text) ?? []), `${i.family}#${i.variant}`]);
   const k = skeleton(i.content);
   bySkeleton.set(k, (bySkeleton.get(k) ?? new Set()).add(i.family));

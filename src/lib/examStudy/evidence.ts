@@ -8,7 +8,9 @@ import {
 } from "@/contracts/examStudy.contract";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import { circledValueRaw } from "@/lib/math/circledNumber";
+import { FIGURE_MARKER } from "@/lib/problem/figureMarker";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { stableStringify } from "./identity";
 import { REQUIREMENT_BY_ID } from "./requirements";
 
 export function requiredEvidenceChecks(
@@ -82,12 +84,19 @@ export function draftErrors(item: ExamStudyDraft): string[] {
   ) {
     const choices = parseProblemContent(item.content).choices;
     const selected = [...item.answer].map(circledValueRaw).filter((n) => n > 0);
+    // 보기마다 그림인 객관식: 보기 글은 모두 «[그림]»이고 보기는 그림 다섯으로 갈린다(`choiceFigureSpecs`).
+    const figures = item.choiceFigureSpecs;
+    const distinct = figures
+      ? figures.length === 5 &&
+        choices.every((s) => s.trim() === FIGURE_MARKER) &&
+        new Set(figures.map((f) => stableStringify(f))).size === 5
+      : new Set(choices.map((s) => s.trim())).size === 5;
     if (
       choices.length !== 5 ||
       !selected.length ||
       selected.some((n) => n > 5) ||
       new Set(selected).size !== selected.length ||
-      new Set(choices.map((s) => s.trim())).size !== 5
+      !distinct
     )
       errors.push(
         "Actual MC task needs five distinct choices and valid answer marks",

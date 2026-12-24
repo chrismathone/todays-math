@@ -114,7 +114,11 @@ export function lessonFaults(
       const r = verifyDraft(f, d);
       if (!r.valid) faults.검산!.push(`${id} ${r.errors}`);
       // 발문이 같아도 그림의 내용이 다르면 다른 문항이다(family.ts 의 중복 검사와 같은 열쇠).
-      const t = stemWithFigure(normalizeTaskText(d.content), d.figureSpec);
+      const t = stemWithFigure(
+        normalizeTaskText(d.content),
+        d.figureSpec,
+        d.choiceFigureSpecs,
+      );
       if (seen.has(t))
         faults.겹침!.push(`${id} 같은 발문: ${d.content.slice(0, 60)}`);
       seen.add(t);

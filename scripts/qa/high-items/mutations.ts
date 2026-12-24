@@ -12,6 +12,7 @@ import {
   inspectSpec,
   type HighItemFamily,
 } from "@/lib/examStudy/families/high/family";
+import { choiceFigureKey } from "@/lib/examStudy/families/high/figureKey";
 import { template } from "@/lib/examStudy/families/high/spec";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { circledValueRaw } from "@/lib/math/circledNumber";
@@ -218,7 +219,11 @@ export function mutations(
       const wrong = { ...item, answer: item.answer + "$0$" };
       if (f.verify(wrong).valid) out.push("바꾼 답을 통과시킴");
     }
-    if (choices.length && new Set(choices.map(answerKey)).size !== 5)
+    // 보기마다 그림인 문항은 보기 글이 모두 «[그림]»이라 그림의 내용으로 견준다.
+    const values = item.choiceFigureSpecs?.length
+      ? item.choiceFigureSpecs.map(choiceFigureKey)
+      : choices.map(answerKey);
+    if (choices.length && new Set(values).size !== 5)
       out.push("값이 같은 보기");
   }
   return out;
