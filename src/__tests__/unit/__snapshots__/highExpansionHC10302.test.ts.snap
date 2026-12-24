@@ -22,6 +22,18 @@ exports[`HC10302 확장 판 x1 > 고른 조건은 고정표와 같다(검토를 
   "h1-mcq-0302-gaps-not-adjacent~2": [
     "{"form":0,"slots":["6","2"]} → ④",
   ],
+  "h1-mcq-0302-height-ordered-side-lineup": [
+    "{"form":0,"slots":["8","5"]} → ①",
+    "{"form":1,"slots":["8","4"]} → ②",
+    "{"form":2,"slots":["5"]} → ④",
+    "{"form":0,"slots":["7","4"]} → ⑤",
+    "{"form":1,"slots":["5","3"]} → ③",
+    "{"form":2,"slots":["6"]} → ①",
+    "{"form":0,"slots":["5","3"]} → ④",
+    "{"form":1,"slots":["7","4"]} → ②",
+    "{"form":2,"slots":["7"]} → ⑤",
+    "{"form":0,"slots":["7","5"]} → ③",
+  ],
   "h1-mcq-0302-largest-or-smallest-digit-place": [
     "{"form":0,"slots":["7","3"]} → ②",
     "{"form":1,"slots":["6","4"]} → ①",
@@ -229,6 +241,18 @@ exports[`HC10302 확장 판 x1 > 고른 조건은 고정표와 같다(검토를 
   "reasoning-h1-0302-exactly-k-between~2": [
     "{"form":0,"slots":["7","4"]} → $3360$",
   ],
+  "reasoning-h1-0302-fix-not-adjacent-solution": [
+    "{"form":1,"slots":["5","3"]} → $36000$",
+    "{"form":0,"slots":["7","2"]} → $282240$",
+    "{"form":2,"slots":["4","3"]} → $144$",
+    "{"form":1,"slots":["6","3"]} → $332640$",
+    "{"form":0,"slots":["5","2"]} → $3600$",
+    "{"form":2,"slots":["6","3"]} → $43200$",
+    "{"form":1,"slots":["2","3"]} → $84$",
+    "{"form":2,"slots":["6","2"]} → $14400$",
+    "{"form":1,"slots":["4","3"]} → $4320$",
+    "{"form":2,"slots":["5","4"]} → $2880$",
+  ],
   "reasoning-h1-0302-fix-solution-books-with-given": [
     "{"form":2,"slots":["8","5"]} → $1800$",
     "{"form":0,"slots":["6","4"]} → $144$",
@@ -282,6 +306,18 @@ exports[`HC10302 확장 판 x1 > 고른 조건은 고정표와 같다(검토를 
     "{"form":2,"slots":["8","2"]} → $2520$",
     "{"form":0,"slots":["6","3"]} → $21600$",
     "{"form":1,"slots":["7","2"]} → $3402$",
+  ],
+  "reasoning-h1-0302-permutation-inequality-for-n": [
+    "{"form":0,"slots":["4"]} → $12$",
+    "{"form":2,"slots":["3","5"]} → $18$",
+    "{"form":1,"slots":["12"]} → $5$",
+    "{"form":2,"slots":["8","22"]} → $75$",
+    "{"form":0,"slots":["3"]} → $7$",
+    "{"form":1,"slots":["110"]} → $54$",
+    "{"form":2,"slots":["3","45"]} → $52$",
+    "{"form":0,"slots":["10"]} → $63$",
+    "{"form":1,"slots":["20"]} → $9$",
+    "{"form":2,"slots":["5","16"]} → $42$",
   ],
   "reasoning-h1-0302-relay-with-optional-runners": [
     "{"form":1,"slots":["9"]} → $1806$",
