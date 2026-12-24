@@ -11,6 +11,8 @@ import { atLeastOneExplain } from "./at-least-one-explain";
 import { containsOneOrTwo } from "./contains-one-or-two";
 import { countSubsets } from "./count-subsets";
 import { elementOrSubset } from "./element-or-subset";
+import { elementSubsetCount } from "./element-subset-count";
+import { equalSetsCases } from "./equal-sets-cases";
 import { equalSetsLetters } from "./equal-sets-letters";
 import { includeExcludeExplain } from "./include-exclude-explain";
 import { inclusionChain } from "./inclusion-chain";
@@ -49,5 +51,7 @@ export const lesson: HighLessonSpecs = {
     rootsSubsetOfPair,
     minMaxSubsets,
     sandwichWithSize,
+    equalSetsCases,
+    elementSubsetCount,
   ],
 };

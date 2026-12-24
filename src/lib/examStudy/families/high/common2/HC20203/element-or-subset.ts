@@ -52,8 +52,8 @@ function fragile(i: number, ask: number): boolean {
   }
   return false;
 }
-/** 문장 하나의 판정(해설) */
-function judge(tex: string, a: ReturnType<typeof readSet>): string {
+/** 문장 하나의 판정(해설) — H6 도 쓴다 */
+export function judge(tex: string, a: ReturnType<typeof readSet>): string {
   const m = /^\$(.+)\\(in|subset) A\$$/.exec(tex)!;
   const x = m[1];
   if (m[2] === "in")
