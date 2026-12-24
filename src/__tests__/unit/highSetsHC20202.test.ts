@@ -7,6 +7,9 @@
  * 3. finite-infinite-empty: «유한집합인 것»에는 공집합이 늘 든다 · 오답 설명에 적힌 집합만 뒤집으면 그 보기가 된다.
  * 4. count-arithmetic-range: 범위의 끝을 하나만 바꾸어도 개수가 달라진다 · «몫» 오류는 다른 답이다.
  * 5. count-from-condition: x² < N 의 정수는 음의 정수와 0 을 함께 센다.
+ * 6. finite-by-coefficient: 정답과 오답 넷을 계수의 부호로 따로 센다(자연수를 대어 보는 제품의 셈과 다른 길).
+ * 7. count-difference-explain: 흔한 오류를 끝까지 이으면 적힌 답이 되고 정답과 다르다.
+ * 8. venn-count · count-operation-set: 정답의 셈과 오답이 서로 다름.
  */
 import { describe, expect, it } from "vitest";
 
@@ -172,6 +175,104 @@ describe("HC20202", () => {
       let r = 0;
       while ((r + 1) * (r + 1) < n) r += 1;
       expect(s.make(...a).answer).toBe(`$${2 * r + 1}$`);
+    }
+  });
+
+  it("finite-by-coefficient: 정답과 오답 넷을 계수의 부호로 따로 세어 맞대고, 오답은 서로 다르고 정답과 다르다", () => {
+    const s = spec("finite-by-coefficient");
+    const all = usable(s) as [number, number, number, number][];
+    expect(all.length).toBeGreaterThanOrEqual(10);
+    for (const [dir, p, q, N] of all) {
+      const as = Array.from({ length: dir === 0 ? N : p + 1 }, (_, i) => i + 1);
+      // 이 시험의 셈: a>p · a=p · a<p 마다 «유한인가 · 공집합인가»를 부호로 정한다
+      const finite = (a: number, e: { zero?: boolean; neg?: boolean }) => {
+        if (a === p) {
+          const allX = dir === 0 ? q >= 0 : q <= 0; // 0·x 와 q 의 대소가 참이면 자연수 전체
+          return e.zero ? allX : !allX;
+        }
+        if (a > p) return dir === 0;
+        // a<p: 바르게 풀면 ≤ 는 x ≥ (음수 또는 양수) → 무한, ≥ 는 x ≤ … → 유한
+        if (e.neg) return dir === 0; // 부호를 안 바꾼 학생은 ≤ 를 x ≤ … 로 읽어 유한, ≥ 를 x ≥ … 로 읽어 무한
+        return dir === 1;
+      };
+      const nonempty = (a: number) => {
+        if (a === p) return false;
+        if (dir === 0) return a > p && q > 0 && a - p <= q;
+        return a < p && q < 0 && p - a <= -q;
+      };
+      const count = (e: { zero?: boolean; neg?: boolean }) =>
+        as.filter((a) => finite(a, e)).length;
+      const right = count({});
+      const want = [
+        count({ zero: true }),
+        count({ neg: true }),
+        as.filter((a) => finite(a, {}) && nonempty(a)).length,
+        count({ zero: true, neg: true }),
+      ];
+      const item = s.make(dir, p, q, N);
+      expect(item.answer, JSON.stringify([dir, p, q, N])).toBe(`$${right}$`);
+      expect(item.wrong!.map(([v]) => v)).toEqual(want.map((v) => `$${v}$`));
+      expect(new Set([...want, right]).size).toBe(5);
+    }
+  });
+
+  it("count-difference-explain: 채점 기준의 흔한 오류는 끝까지 이어 가면 적힌 답이 되고 정답과 다르다", () => {
+    const s = spec("count-difference-explain");
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [form, N, m, k] = a;
+      let nD = 0;
+      for (let d = 1; d <= N; d += 1) if (N % d === 0) nD += 1;
+      const sign = form === 0 ? 1 : -1;
+      const right = sign * (nD - k);
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${right}$`);
+      const errs = item.steps
+        .filter((l): l is [string, string, string, string] => Array.isArray(l))
+        .map((l) => l[3]);
+      const said = errs
+        .slice(0, 2)
+        .map((t) => Number(/답 \$(-?\d+)\$/.exec(t)![1]));
+      // −0 은 0 으로(지면에는 0 으로 찍힌다)
+      expect(said).toEqual([
+        sign * (nD - 1 - k) + 0,
+        sign * (nD - (k - 1)) + 0,
+      ]);
+      for (const v of said) expect(v).not.toBe(right);
+      expect(errs[2]).toContain(`=${-right}$`);
+      expect(m * k).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("venn-count: 정답은 원마다 센 개수로 낸 값이고, 오답 넷은 서로 다르고 정답과 다르다", () => {
+    const s = spec("venn-count");
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [p, q, r, ask] = a;
+      let item: ReturnType<HighSpec["make"]>;
+      try {
+        item = s.make(...a);
+      } catch {
+        continue; // 그림에 칸이 모자란 조건은 문항이 되지 않는다
+      }
+      const right = ask === 0 ? p + 2 * q + r : p - r;
+      expect(item.answer).toBe(`$${right}$`);
+      const vs = item.wrong!.map(([v]) => v);
+      expect(new Set([...vs, item.answer]).size).toBe(5);
+    }
+  });
+
+  it("count-operation-set: 같은 값은 한 원소로 세어 짝의 수보다 작다", () => {
+    const s = spec("count-operation-set");
+    for (const a of usable(s)) {
+      const item = s.make(...a);
+      const [A, B] = item.slots.map((t) => String(t).split(", ").map(Number));
+      const f = [
+        (x: number, y: number) => x + y,
+        (x: number, y: number) => x * y,
+        (x: number, y: number) => x - y,
+      ][a[0] as number]!;
+      const vals = A!.flatMap((x) => B!.map((y) => f(x, y)));
+      expect(item.answer).toBe(`$${new Set(vals).size}$`);
+      expect(new Set(vals).size).toBeLessThanOrEqual(vals.length - 2);
     }
   });
 });

@@ -6,6 +6,10 @@
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { countArithmeticRange } from "./count-arithmetic-range";
+import { countDifferenceExplain } from "./count-difference-explain";
+import { countOperationSet } from "./count-operation-set";
+import { finiteByCoefficient } from "./finite-by-coefficient";
+import { vennCount } from "./venn-count";
 import { countFromCondition } from "./count-from-condition";
 import { countTraps } from "./count-traps";
 import { finiteInfiniteEmpty } from "./finite-infinite-empty";
@@ -17,5 +21,9 @@ export const lesson: HighLessonSpecs = {
     countTraps,
     countFromCondition,
     countArithmeticRange,
+    countDifferenceExplain,
+    finiteByCoefficient,
+    vennCount,
+    countOperationSet,
   ] as HighSpec[],
 };
