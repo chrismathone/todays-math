@@ -889,7 +889,7 @@ function makeSign(form: number, p: number, q: number, k: number): HighCase {
     steps: [
       head,
       `두 근이 모두 양수이려면 판별식 $a^{2}-4b\\ge 0$이고 $\\alpha+\\beta=-a>0$, $\\alpha\\beta=b>0$이어야 하므로 $a<0$, $b\\ge 1$, $4b\\le a^{2}$이다.`,
-      `$a=-t$($t=${seq(1, m)}$)로 놓으면 $1\\le b\\le \\dfrac{t^{2}}{4}$이고 $b\\le ${k}$이다. $t=1$이면 $b$가 없고, ${free.length ? `$t=${free.join(", ")}$이면 $b$는 차례로 $${free.map((t) => Math.floor((t * t) / 4)).join(", ")}$가지, ` : ""}$t\\ge ${capT}$이면 $\\dfrac{t^{2}}{4}\\ge ${k}$이므로 $b$는 $${k}$가지씩이다.`,
+      `$a=-t$($t=${seq(1, m)}$)로 놓으면 $1\\le b\\le \\dfrac{t^{2}}{4}$이고 $b\\le ${k}$이다. $t=1$이면 $b$가 없고, ${free.length ? `$t=${free.join(", ")}$이면 $b$는 ${free.length > 1 ? "차례로 " : ""}$${free.map((t) => Math.floor((t * t) / 4)).join(", ")}$가지, ` : ""}$t\\ge ${capT}$이면 $\\dfrac{t^{2}}{4}\\ge ${k}$이므로 $b$는 $${k}$가지씩이다.`,
       `따라서 구하는 순서쌍의 개수는 $${per.filter((c) => c > 0).join("+")}=${v}$이다.`,
     ],
   };

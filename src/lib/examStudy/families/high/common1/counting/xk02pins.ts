@@ -1,8 +1,7 @@
 /**
  * HC10302 확장 판의 고정표(2026-12-24 결정 — 검토를 지난 문항을 다시 뽑지 않는다). 5897a2cb3 이 고른 조건을 인자 그대로
  * 적었다. 여기 있는 유형은 고르지 않고 이 조건을 이 차례로 쓴다(`More.pinned` — 고른 것이 표와 다르면 멈춘다).
- * 검토에서 고칠 것이 나와 다시 고른 유형(아래에 없는 것): numbers-using-given-cards · fix-solution-books-with-given ·
- * parking-with-empty-spaces · relay-order-from-team~2 · gaps-not-adjacent~2. 그 유형이 다시 통과하면 여기에 더한다.
+ * 검토에서 고칠 것이 나와 다시 고른 다섯 유형은 82ed494de 의 조건으로 맨 아래에 더했다(재검토 msg_292c18460805 통과).
  * two-row-seats-pair-and-third 는 채점 기준의 글만 고쳤고 조건은 그대로라 표에 둔다.
  */
 export const XK02_PINS: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
@@ -47,4 +46,10 @@ export const XK02_PINS: Readonly<Record<string, readonly (readonly unknown[])[]>
   "digit-sum-distinct-digits~2": [[4,12],[3,7],[4,13],[3,14],[4,14]],
   "two-rows-photo~2": [[8,6],[8,4],[5,3]],
   "multiples-of-four-distinct-digits~2": [[8,4],[4,3],[5,4],[6,3],[7,4]],
+  // 82ed494de(둘째 묶음 검토 고침 뒤 재검토 통과)
+  "numbers-using-given-cards": [[2,6,4],[0,7,4],[1,8,3],[2,8,3],[0,6,4]],
+  "fix-solution-books-with-given": [[0,6,4],[2,8,5],[1,8,5],[0,8,5],[2,6,3],[1,8,3],[0,7,5],[2,7,5],[1,5,3],[0,7,3]],
+  "parking-with-empty-spaces": [[1,7,4,3],[0,8,3,2],[2,5,2,4],[1,6,4,5],[0,8,6,3],[2,7,5,1],[1,8,5,4],[0,8,5,2],[2,8,2,5],[1,6,2,3]],
+  "relay-order-from-team~2": [[9,4,1],[6,3,4],[8,4,5]],
+  "gaps-not-adjacent~2": [[6,2,4]],
 };

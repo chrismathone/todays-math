@@ -2,9 +2,7 @@
  * HC10301 확장 판의 고정표(2026-12-24 결정 — 검토를 지난 문항을 다시 뽑지 않는다). 5897a2cb3 이 고른 조건을 인자 그대로
  * 적었다. 여기 있는 유형은 고르지 않고 이 조건을 이 차례로 쓴다(`More.pinned` — 고른 것이 표와 다르면 멈춘다).
  * 객관식 정답 번호는 차시 전체에서 함께 세어 고르므로(`places`), 다른 유형을 고치면 표가 없는 유형의 번호가 움직였다.
- * 검토에서 고칠 것이 나와 다시 고른 유형(아래에 없는 것): painting-neighbouring-regions ·
- * quadratic-coefficients-from-range · integer-pairs-absolute-inequality · distinct-terms-of-expansion ·
- * coefficient-pairs-by-root-signs. 그 유형이 다시 통과하면 여기에 더한다.
+ * 검토에서 고칠 것이 나와 다시 고른 다섯 유형은 82ed494de 의 조건으로 맨 아래에 더했다(재검토 msg_292c18460805 통과).
  */
 export const XK01_PINS: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "multiples-of-two-numbers-up-to-n": [[0,160,9,11,1],[1,110,7,11,2],[2,80,4,14,3],[0,190,9,12,4],[1,70,3,4,5]],
@@ -46,4 +44,10 @@ export const XK01_PINS: Readonly<Record<string, readonly (readonly unknown[])[]>
   "stairs-step-or-skip~2": [[6,2,2,false,1],[7,2,2,false,1],[6,3,2,false,3],[7,2,3,false,1],[7,3,2,false,2]],
   "triangles-from-whole-numbers~2": [[10,true],[12,false],[11,true]],
   "dice-largest-minus-smallest~2": [[3,5]],
+  // 82ed494de(둘째 묶음 검토 고침 뒤 재검토 통과)
+  "painting-neighbouring-regions": [[2,4],[1,6],[2,5],[1,7]],
+  "quadratic-coefficients-from-range": [[2,8],[1,6],[2,7],[1,8],[2,9],[1,9]],
+  "integer-pairs-absolute-inequality": [[2,8],[0,7],[3,9],[1,8],[2,4],[0,9],[3,3],[1,9],[2,6],[0,6]],
+  "distinct-terms-of-expansion": [[0,2,3,3,2,1],[1,2,2,3,0,5],[0,2,3,4,2,2],[1,3,2,1,0,3],[0,3,3,4,2,4],[1,2,2,1,0,3]],
+  "coefficient-pairs-by-root-signs": [[2,6,4,3],[1,7,8,4],[2,2,7,6],[1,5,6,2],[2,6,5,4],[1,6,7,4],[2,4,3,2],[1,6,5,5]],
 };
