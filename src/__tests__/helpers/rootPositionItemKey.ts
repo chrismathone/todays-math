@@ -68,7 +68,7 @@ export function readItem(content: string, mode: Mode): PosItem {
     // «모든 실수 $k$에 대하여»의 k 는 경계(x=k)가 아니다
     .replace(/모든 실수 \$k\$에 대하여/g, "모든 실수 k에 대하여")
     // 연립부등식은 식마다 따로
-    .replace(/\\begin\{cases\}(.*?)\\end\{cases\}/gs, (_, inner: string) => inner.split("\\\\").join("$, $"));
+    .replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, (_, inner: string) => inner.split("\\\\").join("$, $"));
   // 문자가 k 가 아닌 하나(a, m …)뿐이면 k 로 읽는다
   const letters = new Set(
     [...body.matchAll(/\$([^$]*)\$/g)].flatMap((m) => [...m[1].replace(/\\[a-zA-Z]+/g, "").matchAll(/[a-wyz]/g)].map((x) => x[0])),
