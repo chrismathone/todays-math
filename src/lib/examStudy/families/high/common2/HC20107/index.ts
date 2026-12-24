@@ -9,8 +9,11 @@ import { parallelPick } from "./parallel-pick";
 import { parallelThrough } from "./parallel-through";
 import { perpendicularCoef } from "./perpendicular-coef";
 import { perpendicularThrough } from "./perpendicular-through";
+import { relationPick } from "./relation-pick";
+import { systemCount } from "./system-count";
+import { bisectorIntercept } from "./bisector-intercept";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20107",
-  specs: [parallelThrough, perpendicularThrough, perpendicularCoef, parallelPick],
+  specs: [parallelThrough, perpendicularThrough, perpendicularCoef, parallelPick, relationPick, systemCount, bisectorIntercept],
 };
