@@ -114,7 +114,7 @@ export const nestedPairsCount = spec<A>({
           : form === 2
             ? [
                 three,
-                `$X=\\varnothing$인 것, $Y=A$인 것, $X=Y$인 것은 각각 $2^{${n}}=${2 ** n}$개이다. 두 경우에 함께 드는 것은 $X=\\varnothing$, $Y=A$와 $X=Y=\\varnothing$과 $X=Y=A$의 $3$개이고, 세 경우에 모두 드는 것은 없다.`,
+                `$X=\\varnothing$인 것, $Y=A$인 것, $X=Y$인 것은 각각 $2^{${n}}=${2 ** n}$개이다. 두 경우에 함께 드는 것은 «$X=\\varnothing$, $Y=A$»인 것, $X=Y=\\varnothing$인 것, $X=Y=A$인 것의 $3$개이고, 세 경우에 모두 드는 것은 없다.`,
                 `따라서 구하는 개수는 $${3 ** n}-3\\times ${2 ** n}+3=${v}$이다.`,
               ]
             : [
