@@ -233,6 +233,18 @@ export async function drawIssues(
       ];
 }
 
+/** 풀이 검사의 말 — 글을 가리고도 답이 보인다 */
+export const GUESS_ISSUE = "글을 읽지 않고도 답을 짐작합니다";
+/** 남은 지적이 «짐작»뿐이면 그 문항들 — 하나라도 다른 지적이 섞이면 null */
+export function onlyGuess(issues: readonly string[]): number[] | null {
+  const asked = issues.map((issue) =>
+    Number(
+      new RegExp(`^문항 (\\d+)\\([^)]*\\): ${GUESS_ISSUE}`).exec(issue)?.[1],
+    ),
+  );
+  return asked.length && asked.every(Boolean) ? asked : null;
+}
+
 export interface CheckContext {
   /** 기출 시험지에 나온 낱말 묶음인가 */
   inExam?: (words: string[]) => boolean;

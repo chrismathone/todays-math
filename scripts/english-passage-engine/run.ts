@@ -25,6 +25,8 @@ import {
   tidyDraft,
   drawIssues,
   GRAM,
+  GUESS_ISSUE,
+  onlyGuess,
   type CheckContext,
 } from "../../src/lib/english/passage-engine/check";
 import {
@@ -41,6 +43,8 @@ import {
   type UnitSlot,
 } from "../../src/lib/english/passage-engine/plan";
 import {
+  BLIND_SCHEMA,
+  blindPrompt,
   EXPLAIN_SCHEMA,
   explainIssues,
   explainPrompt,
@@ -76,6 +80,11 @@ export const READING_BANK_ROOT =
 const JUDGE_BATCH = 4;
 const MAX_FIXES = 3;
 const MAX_MACHINE_TRIES = 6;
+/**
+ * 고칠 만큼 고쳤는데 «짐작» 하나만 남으면 재서 정한다 — 약한 풀이자가 글 없이 여덟 번 찍어 반을 넘지 않으면 지난 것이다.
+ * 같은 풀이자가 평가원 문항(최근 여섯 번, 84문항)을 글 없이 51% 맞혔다(2026-12-25).
+ */
+const WEAK_TURNS = 8;
 
 export interface Round {
   at: string;
@@ -84,6 +93,8 @@ export interface Round {
   /** 첫 풀이가 맞았는가 — 문항마다 */
   right: { q: number; answer: number; written: string[]; ok: boolean }[];
   issues: string[];
+  /** 글을 가리고 찍어 맞힌 수 — 남은 지적이 «짐작»뿐일 때만 잰다 */
+  weak?: { q: number; hits: number; of: number }[];
   /** 되돌린 원고 — 고친 것이 정말 나아졌는지 나중에 견준다 */
   returned?: UnitDraft;
 }
@@ -170,6 +181,9 @@ const explainedSchema = z.object({
       note: z.string(),
     }),
   ),
+});
+const pickedSchema = z.object({
+  items: z.array(z.object({ q: z.number(), answer: z.number() })),
 });
 const reviewedSchema = z.object({
   items: z.array(
@@ -355,6 +369,40 @@ export class BatchRun {
     return done;
   }
 
+  /** 약한 풀이자가 글 없이 찍어 맞힌 수 */
+  private async weakPicks(slot: UnitSlot, draft: UnitDraft, asked: number[]) {
+    const only = {
+      ...slot,
+      questions: slot.questions.filter(({ q }) => asked.includes(q)),
+    };
+    const turns = await Promise.all(
+      Array.from({ length: WEAK_TURNS }, () =>
+        patiently("짐작 재기", async () => {
+          const { items } = pickedSchema.parse(
+            jsonFrom(
+              await this.pool.claude(
+                "보기만 보고 답을 찍는 학생입니다. 요청받은 꼴의 JSON 하나만 답합니다.",
+                `${blindPrompt([{ slot: only, draft }])}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(BLIND_SCHEMA)}`,
+                "haiku",
+              ),
+            ),
+          );
+          if (!asked.every((q) => items.some((i) => i.q === q)))
+            throw new Error("찍지 않은 문항이 있습니다");
+          return items;
+        }),
+      ),
+    );
+    return asked.map((q) => ({
+      q,
+      hits: turns.filter(
+        (items) =>
+          items.find((i) => i.q === q)!.answer === answerOf(slot, draft, q),
+      ).length,
+      of: WEAK_TURNS,
+    }));
+  }
+
   /** 답을 안 보고 풀기 · 답을 보고 검수하기 · 해설만 보기 — 서로 모르게 따로 부른다. */
   private async judge(batch: UnitRecord[]): Promise<void> {
     const units = batch.map(({ slot, draft }) => ({ slot, draft: draft! }));
@@ -418,8 +466,7 @@ export class BatchRun {
           if (value.trim()) issues.push(`${name}: ${label} — ${value.trim()}`);
         };
         say("다른 보기도 답이 될 수 있습니다", item.alsoRight);
-        if (guessable(type))
-          say("글을 읽지 않고도 답을 짐작합니다", item.withoutText);
+        if (guessable(type)) say(GUESS_ISSUE, item.withoutText);
         say("영어가 어색합니다", item.awkward);
         const read = explained.find((i) => i.unit === slot.id && i.q === q)!;
         for (const issue of explainIssues(answer, read))
@@ -431,9 +478,15 @@ export class BatchRun {
             `${item.q ? `문항 ${item.q}` : "글"}: [${REVIEW_KINDS[item.kind]}] ${item.problem} → ${item.fix}`,
           );
       const fixes = record.fixes + (issues.length ? 1 : 0);
+      const guessed = fixes > MAX_FIXES ? onlyGuess(issues) : null;
+      const weak = guessed
+        ? await this.weakPicks(slot, draft, guessed)
+        : undefined;
+      const fine =
+        !issues.length || !!weak?.every(({ hits, of }) => hits * 2 <= of);
       this.save({
         ...record,
-        issues,
+        issues: fine ? [] : issues,
         fixes,
         rounds: [
           ...record.rounds,
@@ -442,10 +495,11 @@ export class BatchRun {
             by: solved.by,
             right,
             issues,
-            ...(issues.length ? { returned: draft } : {}),
+            ...(weak ? { weak } : {}),
+            ...(fine ? {} : { returned: draft }),
           },
         ],
-        state: !issues.length ? "passed" : fixes > MAX_FIXES ? "stuck" : "open",
+        state: fine ? "passed" : fixes > MAX_FIXES ? "stuck" : "open",
       });
     }
   }
@@ -474,7 +528,8 @@ export class BatchRun {
                 issues: saved.draft
                   ? checkUnit(slot, saved.draft, this.context(slot.id))
                   : [],
-                fixes: 0,
+                // «짐작» 하나로 막힌 글은 더 고치지 않고 한 번 판정한 뒤 잰다
+                fixes: onlyGuess(saved.issues) ? MAX_FIXES : 0,
                 machineTries: 0,
               }
             : saved

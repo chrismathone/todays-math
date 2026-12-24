@@ -5,6 +5,8 @@ import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
 import {
   checkUnit,
+  GUESS_ISSUE,
+  onlyGuess,
   sharedRun,
   tidyDraft,
   tidyQuotes,
@@ -141,6 +143,15 @@ describe("중학교 배정표", () => {
       "write_condition",
     ] as const)
       expect(guessable(type), type).toBe(false);
+  });
+  it("«짐작» 하나만 남은 글은 막지 않고 재 본다 — 다른 지적이 섞이면 재지 않는다", () => {
+    const guess = (q: number) => `문항 ${q}(주제): ${GUESS_ISSUE} — ①만 넓다.`;
+    expect(onlyGuess([guess(1), guess(4)])).toEqual([1, 4]);
+    expect(
+      onlyGuess([guess(1), "문항 3(영영풀이): 영어가 어색합니다 — …"]),
+    ).toBeNull();
+    expect(onlyGuess([`글: [사실] ${GUESS_ISSUE}`])).toBeNull();
+    expect(onlyGuess([])).toBeNull();
   });
   it("짐작으로 되돌린 문항에서 배운 것을 처음 쓸 때 일러 준다", () => {
     const told = (type: keyof typeof PASSAGE_TYPES) => PASSAGE_TYPES[type].note;

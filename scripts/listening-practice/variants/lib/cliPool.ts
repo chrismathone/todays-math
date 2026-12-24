@@ -154,8 +154,8 @@ export class CliPool {
     throw error;
   }
 
-  /** 글을 쓰는 쪽 — 도구 · 설정 · 기억 없이. */
-  async claude(system: string, user: string): Promise<string> {
+  /** 글을 쓰는 쪽 — 도구 · 설정 · 기억 없이. 모델을 정해 부르면 생각의 깊이는 그 모델의 기본이다. */
+  async claude(system: string, user: string, model?: string): Promise<string> {
     const started = Date.now();
     const result = await this.run(
       "claude",
@@ -163,9 +163,8 @@ export class CliPool {
       [
         "-p",
         "--model",
-        "opus",
-        "--effort",
-        "medium",
+        model ?? "opus",
+        ...(model ? [] : ["--effort", "medium"]),
         "--tools",
         "",
         "--setting-sources",
