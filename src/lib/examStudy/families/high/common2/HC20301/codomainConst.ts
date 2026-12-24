@@ -12,6 +12,7 @@ import {
   absText,
   distinct,
   gcd,
+  lineShape,
   listText,
   polyText,
   readList,
@@ -100,6 +101,7 @@ function constKey(gs: readonly number[], ys: readonly number[]) {
   );
   return up < down ? up : down;
 }
+const sumOf = (vs: readonly number[]) => vs.reduce((s, v) => s + v, 0);
 const solveSlots = ([xsText, ysText, ft]: readonly string[]) => {
   const g = String(ft).replace(/\+a$/, "");
   const as = allowed(readList(xsText), readList(ysText), g);
@@ -119,7 +121,7 @@ export const codomainConst = spec<A>({
   pre: [FUNC, VALUE],
   bundle: "공역 안",
   prompt:
-    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 $f(x)=@$가 $X$에서 $Y$로의 함수가 되도록 하는 모든 정수 $a$의 값의 합을 구하시오.",
+    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 $f(x)=@$가 $X$에서 $Y$로의 함수가 되도록 하는 모든 상수 $a$의 값의 합을 구하시오.",
   args: [],
   more: {
     domain:
@@ -146,9 +148,13 @@ export const codomainConst = spec<A>({
         (echoes(`$${a1 + a2}$`, `${listText(xs)} ${listText(ys)} ${g}`) &&
           "답이 발문에 보임") ||
         (between(xs, ys, g).join() === as.join() && "구간으로 보아도 같음") ||
-        // 함숫값이 가장 큰 원소와 가장 작은 원소만 보아도 답이 나오면 «모든 원소»의 판단이 답에 드러나지 않는다.
-        (allowed(ends(xs, g), ys, g).join() === as.join() &&
-          "가운데 원소가 a를 떨어뜨리지 않음") ||
+        // 함숫값이 가장 큰 원소와 가장 작은 원소만, 또는 정의역의 양 끝만 보아도 같은 합이 나오면 «모든 원소»의 판단이
+        // 답에 드러나지 않는다(떨어지는 a가 0이어도 합은 그대로이므로 합으로 견준다 — 재검토 4 · 5).
+        (sumOf(allowed(ends(xs, g), ys, g)) === a1 + a2 &&
+          "함숫값이 가장 큰 · 작은 원소만 보아도 같은 합") ||
+        (sumOf(allowed([Math.min(...xs), Math.max(...xs)], ys, g)) ===
+          a1 + a2 &&
+          "정의역의 양 끝만 보아도 같은 합") ||
         (g.includes("|") &&
           !turns(xs, g) &&
           "절댓값 안의 부호가 정의역에서 안 바뀜") ||
@@ -157,12 +163,15 @@ export const codomainConst = spec<A>({
       );
     },
     twin: (xs, g, a1, a2) => `${xs}|${g}|${a1}|${a2}`,
-    same: (xs, g, a1, a2) => [
-      `h2f1:const:${constKey(
-        xs.map((x) => valueAt(g, x)),
-        yOf(xs, g, [a1, a2]),
-      )}`,
-    ],
+    // 둘째 열쇠: 식과 정의역을 함께 옮기거나 뒤집어 g의 함숫값 모음이 같아지면 Y의 수만 조금 달라도 같은 문항으로 본다
+    // (재검토 11 — 75 · 83 · 77, 76 · 78).
+    same: (xs, g, a1, a2) => {
+      const gs = xs.map((x) => valueAt(g, x)).sort((p, q) => p - q);
+      return [
+        `h2f1:const:${constKey(gs, yOf(xs, g, [a1, a2]))}`,
+        `h2f1:const-g:${lineShape(gs)}`,
+      ];
+    },
     count: 10,
     drop: (xs, g, a1, a2) => {
       const ys = yOf(xs, g, [a1, a2]);
@@ -175,7 +184,7 @@ export const codomainConst = spec<A>({
     const rows = xs.map((x) => {
       const v = valueAt(g, x);
       const can = ys.map((y) => y - v);
-      return `$x=${x}$이면 $f(${x})=${v ? `${v}+a` : "a"}$가 $Y$의 원소이어야 하므로 $a$는 ${can.map((c) => `$${c}$`).join(", ")} 가운데 하나이다.`;
+      return `$x=${x}$이면 $f(${x})=${v ? `${v}+a` : "a"}$가 $Y$의 원소여야 하므로 $a$는 ${can.map((c) => `$${c}$`).join(", ")} 가운데 하나이다.`;
     });
     return {
       branch: g.includes("|") ? "g가 절댓값이 든 식" : "g가 이차식",
@@ -184,8 +193,8 @@ export const codomainConst = spec<A>({
       steps: [
         `$X$에서 $Y$로의 함수이려면 $X$의 모든 원소의 함숫값이 $Y$의 원소여야 한다.`,
         ...rows,
-        `세 조건을 모두 만족하는 정수 $a$는 $${as.join("$, $")}$이다.`,
-        `따라서 모든 정수 $a$의 값의 합은 $${sumText(as)}$이다.`,
+        `세 조건을 모두 만족하는 상수 $a$는 $${as.join("$, $")}$이다.`,
+        `따라서 모든 상수 $a$의 값의 합은 $${sumText(as)}$이다.`,
       ],
     };
   },

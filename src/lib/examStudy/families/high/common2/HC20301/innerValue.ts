@@ -5,7 +5,7 @@
 import { E, eq, int, n, need, put, res } from "../../check";
 import { spec } from "../../spec";
 import { grid, nonzero, span, spread } from "../../common1/grid";
-import { polyText, wrap } from "./kit";
+import { plug, polyText } from "./kit";
 
 const VALUE = "m2-04-01-c3";
 const SYMBOL = "m2-04-01-c5";
@@ -30,13 +30,14 @@ export const innerValue = spec<A>({
   args: [],
   more: {
     domain:
-      "괄호 안 ax+b(a는 ±2 · ±3 · −1, b는 −5~5), 넣을 x는 −3~3, 오른쪽 식은 일차(계수 ±1~±5) 또는 이차(x²+px+q)",
+      "괄호 안 ax+b(a는 ±2 · ±3, b는 −5~5), 넣을 x는 −3~3, 오른쪽 식은 일차(계수 ±1~±5) 또는 이차(x²+px+q)",
     when: "k=at+b가 오른쪽 식에 바로 넣은 값과 다른 답을 낸다. k가 0 이 아니고, 답의 절댓값 40 이하.",
     branch: "오른쪽이 일차식 / 이차식",
     load: "답의 절댓값 40 이하",
     each: () =>
       spread(
-        grid([2, 3, -2, -3, -1], span(-5, 5), span(-3, 3), [
+        // 괄호 안의 x 계수 −1은 쓰지 않는다: −x+b=k 의 해와 −k+b 가 같아 거꾸로 넣어도 맞는다(재검토 5 — 51).
+        grid([2, 3, -2, -3], span(-5, 5), span(-3, 3), [
           ...grid(nonzero(5), span(-6, 6)),
           ...grid([1], span(-3, 3), span(-5, 5)),
         ]),
@@ -49,6 +50,8 @@ export const innerValue = spec<A>({
         (!k && "k가 0") ||
         (!b && "괄호 안에 상수항이 없음") ||
         (rightAt(cs, k) === v && "바로 넣어도 같은 답") ||
+        // 거꾸로 넣기: 괄호 안의 식에 x=k를 넣어 나온 값을 오른쪽 식에 넣는 풀이
+        (rightAt(cs, a * k + b) === v && "거꾸로 넣어도 같은 답") ||
         (Math.abs(v) > 40 && "답이 큼") ||
         (!v && "답이 0") ||
         (cs.length === 3 && !cs[1] && !cs[2] && "오른쪽이 x²뿐")
@@ -75,7 +78,7 @@ export const innerValue = spec<A>({
       answer: `$${v}$`,
       steps: [
         `$f(${k})$는 괄호 안의 식 $${inner}$의 값이 $${k}$가 되는 $x$를 주어진 식에 넣은 값이다. $${inner}=${k}$에서 $x=${t}$이다.`,
-        `주어진 식에 $x=${t}$를 넣으면 $f(${k})=${right.replace(/x/g, wrap(t))}=${v}$이다.`,
+        `주어진 식에 $x=${t}$를 넣으면 $f(${k})=${plug(right, t)}=${v}$이다.`,
       ],
     };
   },

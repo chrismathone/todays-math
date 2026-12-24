@@ -34,6 +34,10 @@ const SETS = [
   [-2, -1, 0, 2],
   [-3, -1, 1, 3],
   [-1, 0, 2, 3],
+  // 원소가 넷이고 간격이 다른 집합 — 함숫값이 두 가지뿐인 정답(Y를 다 채우는 오답이 생기는 꼴)의 같은 수 열쇠가
+  // 둘뿐이라 «Y를 다 채우는 오답» 문항이 둘에 그쳤다(재검토 4).
+  [-2, 0, 1, 3],
+  [-2, -1, 2, 3],
 ];
 const KINDS = [
   "치역이 Y와 같음",
@@ -102,13 +106,25 @@ function* candidates(): Generator<A> {
         for (let kind = 0; kind < KINDS.length; kind++) {
           if ((kind === 0) !== (extra.length === 0)) continue;
           const pick = [...covers];
-          if (kind === 2) {
+          // 보기끼리 X에서의 값이 모두 같으면 계산하지 않고 함께 지울 수 있으므로 같은 값의 보기는 하나만 둔다(재검토 3).
+          const vals = (e: string) => `${xs.map((x) => valueAt(e, x))}`;
+          const taken = new Set([r, ...pick].map(vals));
+          if (taken.size !== pick.length + 1) continue;
+          // 치역이 Y의 진부분집합인 갈래(1 · 2)는 «Y의 원소를 모두 값으로 가지지만 한 값이 Y 밖» 인 보기를 둔다 —
+          // 2는 반드시, 1은 있으면(재검토 4: 셋 이상).
+          if (kind > 0) {
             const trap = spread(
-              wrong.filter((w) => !pick.includes(w) && fills(xs, ys, w)),
+              wrong.filter(
+                (w) =>
+                  !pick.includes(w) && fills(xs, ys, w) && !taken.has(vals(w)),
+              ),
               `h2-0301-into-trap-${xs}-${r}-${extra}`,
             )[0];
-            if (!trap) continue;
-            pick.push(trap);
+            if (!trap && kind === 2) continue;
+            if (trap) {
+              pick.push(trap);
+              taken.add(vals(trap));
+            }
           }
           const used = new Map<number, number>();
           for (const w of pick)
@@ -121,10 +137,16 @@ function* candidates(): Generator<A> {
             `h2-0301-into-near-${xs}-${r}-${extra}-${kind}`,
           )) {
             if (pick.length === 4) break;
-            if (pick.includes(w) || (kind !== 2 && fills(xs, ys, w))) continue;
+            if (
+              pick.includes(w) ||
+              (kind === 0 && fills(xs, ys, w)) ||
+              taken.has(vals(w))
+            )
+              continue;
             const at = outside(xs, ys, w)[0];
             if ((used.get(at) ?? 0) >= Math.ceil(4 / xs.length)) continue;
             pick.push(w);
+            taken.add(vals(w));
             used.set(at, (used.get(at) ?? 0) + 1);
           }
           if (pick.length === 4)

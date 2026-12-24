@@ -100,7 +100,7 @@ export const addArrow = spec<A>({
     both: "두 집합 X, Y의 원소",
   },
   prompt:
-    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 다음 그림은 $X$에서 $Y$로의 대응을 나타낸 것이다. 이 대응에 화살표를 하나 더 그어 $X$에서 $Y$로의 함수가 되게 할 때, 치역의 모든 원소의 합의 최댓값을 구하시오.",
+    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 다음 그림은 $X$에서 $Y$로의 대응을 나타낸 것이다. 이 대응에 $X$의 원소 $a$에서 $Y$의 원소 $b$로 가는 화살표를 하나 더 그어 $X$에서 $Y$로의 함수가 되게 할 때, 치역의 모든 원소의 합이 가장 크게 되는 $a$, $b$에 대하여 $a+b$의 값을 구하시오.",
   args: [],
   more: {
     domain:
@@ -113,8 +113,15 @@ export const addArrow = spec<A>({
       const s = solve(picture(xs, ys, to));
       return (
         (s.best === undefined && "치역 밖의 수가 없음") ||
+        // 더할 수가 양수가 아니면 이미 닿은 원소로 그어도 합이 같아 b가 하나로 정해지지 않는다.
         (s.best! <= 0 && "더할 수가 양수가 아님") ||
-        (!s.total && "답이 0") ||
+        // 화살표가 없는 원소가 0이면 a가 답에 드러나지 않는다(재검토 2 — 21, 24).
+        (!xs[_miss] && "화살표가 없는 원소가 0") ||
+        (!(xs[_miss] + s.best!) && "답이 0") ||
+        // 이미 화살표가 있는 원소에서 그은 답(x′ + b)은 a와 x′가 달라 늘 다르다. Y의 가장 큰 수로 그은 답도 견준다.
+        (s.range.includes(Math.max(...ys)) &&
+          xs.some((x) => x + Math.max(...ys) === xs[_miss] + s.best!) &&
+          "가장 큰 수로 그어도 같은 답") ||
         // 닿은 수가 모두 다르고 가장 큰 수도 비어 있으면 «가장 큰 수로 긋고 닿은 수를 더함»으로 끝나 판단이 없다.
         (s.range.length === s.out.flat().length &&
           !s.range.includes(Math.max(...ys)) &&
@@ -124,7 +131,8 @@ export const addArrow = spec<A>({
           "치역을 Y로 보아도 같은 답")
       );
     },
-    twin: (xs, ys, miss, to) => `${xs}|${ys}|${miss}|${to}`,
+    // 발문의 글은 X, Y뿐이다. 그림이 달라도 같은 글의 발문은 한 유형에 둘 둘 수 없으므로(family.ts 의 발문 중복) X, Y로 거른다.
+    twin: (xs, ys) => `${xs}|${ys}`,
     // 닿은 수의 모음(겹침 포함)과 Y를 함께 옮기거나 부호를 바꾸거나 배수로 맞춘 것은 같은 문항이다.
     same: (_xs, ys, _miss, to) => [
       `h2f1:arrow:${lineShape(
@@ -141,24 +149,29 @@ export const addArrow = spec<A>({
     const m = picture(xs, ys, to);
     const s = solve(m);
     const maxY = Math.max(...ys);
-    const rows = xs
-      .map((x, i) => (i === miss ? "" : `$f(${x})=${ys[to[i]]}$`))
-      .filter(Boolean)
+    const a = xs[miss];
+    const b = s.best!;
+    // «2, 3은 4에, 4는 8에 대응한다»: 닿는 Y의 원소마다 X의 원소를 모은다.
+    const rows = s.range
+      .map((y) => {
+        const from = xs.filter((_, i) => i !== miss && ys[to[i]] === y);
+        return `${from.map((x) => `$${x}$`).join(", ")}는 $${y}$에`;
+      })
       .join(", ");
     return {
       branch: s.range.includes(maxY)
         ? "Y의 가장 큰 수가 이미 치역에 있음"
         : "Y의 가장 큰 수가 치역 밖",
       slots: [listText(xs), listText(ys)],
-      answer: `$${s.total}$`,
+      answer: `$${a + b}$`,
       figure: mapping(m),
       steps: [
-        `함수가 되려면 $X$의 원소마다 화살표가 꼭 하나여야 하므로 새 화살표는 화살표가 없는 원소 $${xs[miss]}$에서 긋는다.`,
-        `그림에서 ${rows}이므로 지금 화살표가 닿은 $Y$의 원소는 ${s.range.map((v) => `$${v}$`).join(", ")}이다.`,
+        `함수가 되려면 $X$의 원소마다 화살표가 꼭 하나여야 하므로 새 화살표는 화살표가 없는 $X$의 원소에서 그어야 한다. 그림에서 화살표가 없는 원소는 $${a}$뿐이므로 $a=${a}$이다.`,
+        `그림에서 ${rows} 대응하므로 지금 화살표가 닿은 $Y$의 원소는 ${s.range.map((v) => `$${v}$`).join(", ")}이다.`,
         s.range.includes(maxY)
-          ? `$Y$의 가장 큰 수 $${maxY}$는 이미 치역에 있으므로 새 화살표는 치역에 없는 가장 큰 수 $${s.best}$로 긋는다.`
-          : `치역을 크게 하려면 치역에 없는 가장 큰 수 $${s.best}$로 긋는다.`,
-        `이때 치역은 $\\{${listText(s.top)}\\}$이고, 모든 원소의 합은 $${sumText(s.top)}$이다.`,
+          ? `$Y$의 가장 큰 수 $${maxY}$에는 이미 화살표가 닿아 있어 그리로 그어도 치역은 그대로이다. 치역의 모든 원소의 합이 가장 크려면 아직 화살표가 닿지 않은 가장 큰 수로 그어야 하므로 $b=${b}$이다.`
+          : `치역의 모든 원소의 합이 가장 크려면 아직 화살표가 닿지 않은 가장 큰 수로 그어야 하므로 $b=${b}$이다.`,
+        `이때 치역은 $\\{${listText(s.top)}\\}$이고 그 모든 원소의 합은 $${sumText(s.top)}$로 가장 크다. 따라서 $a+b=${a}+${b < 0 ? `(${b})` : b}=${a + b}$이다.`,
       ],
     };
   },
@@ -175,13 +188,10 @@ export const addArrow = spec<A>({
       "그림의 Y가 발문과 다르다",
     );
     const s = solve(m!);
+    need(s.best !== undefined && s.best > 0, "b가 하나로 정해지지 않는다");
+    const a = s.xs[s.empty];
     return withGraph(
-      res(
-        n(s.total),
-        s.xs.flatMap((x, i) =>
-          s.out[i].length ? [eq(`f(${x})`, n(s.out[i][0]))] : [],
-        ),
-      ),
+      res(n(a + s.best!), [eq("a", n(a))], [eq("b", n(s.best!))]),
       { mapping: m },
     );
   },

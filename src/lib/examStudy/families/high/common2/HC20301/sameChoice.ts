@@ -131,9 +131,14 @@ function* candidates(): Generator<A> {
       );
       const pick: string[] = [];
       const used = new Map<number, number>();
+      // 보기끼리 정의역에서의 값이 모두 같으면 계산하지 않고 함께 지울 수 있으므로 같은 값의 보기는 하나만 둔다.
+      const seen = new Set<string>();
       for (const g of near) {
         const at = differ(xs, f, g)[0];
-        if ((used.get(at) ?? 0) >= Math.ceil(4 / xs.length)) continue;
+        const vals = `${xs.map((x) => valueAt(g, x))}`;
+        if ((used.get(at) ?? 0) >= Math.ceil(4 / xs.length) || seen.has(vals))
+          continue;
+        seen.add(vals);
         pick.push(g);
         used.set(at, (used.get(at) ?? 0) + 1);
         if (pick.length === 4) break;
@@ -171,12 +176,27 @@ export const sameChoice = spec<A>({
     twin: (xs, f, gs) => `${xs}|${f}|${gs[0]}`,
     // 정의역과 식을 함께 옮기거나 뒤집고 함숫값을 옮기거나 부호를 바꾸거나 배수로 한 것은 같은 문항이다
     // (HC20301 첫 검토 11·15·19: {0, 1}에서 x²−1, x², 2x²).
-    same: (xs, f) => [
-      `h2f1:same:${tableKey(
-        xs,
-        xs.map((x) => valueAt(f, x)),
-      )}`,
-    ],
+    // 두 함수에 같은 식을 더하거나 빼도 같은 문항이다(HC20301 재검토 1 — 17·18): 오답마다 «값이 다른 원소와 g−f 의 값»을
+    // 적고, 오답 넷 가운데 셋이 같으면 같은 문항으로 본다(보기 다섯 가운데 넷이 겹침 — 11 ~ 14).
+    same: (xs, f, gs) => {
+      const marks = gs
+        .slice(1)
+        .map((g) => {
+          const at = differ(xs, f, g)[0];
+          return `${at}:${valueAt(g, at) - valueAt(f, at)}`;
+        })
+        .sort();
+      const threes = marks.map((_, i) =>
+        marks.filter((_, j) => j !== i).join(","),
+      );
+      return [
+        `h2f1:same:${tableKey(
+          xs,
+          xs.map((x) => valueAt(f, x)),
+        )}`,
+        ...threes.map((t) => `h2f1:same-diff:${xs}|${t}`),
+      ];
+    },
     count: 10,
     audit: (xs, f, gs) => {
       // 오답 설명: 「값이 다른 원소 하나를 빼고 견주었다」 — 그 원소를 빼면 실제로 같고, 그 원소에서는 다르다.

@@ -13,7 +13,12 @@ import { gcd, polyText, steady, valueAt } from "./kit";
 const VALUE = "m2-04-01-c3";
 const SYMBOL = "m2-04-01-c5";
 
-/** 주기 p, 경계 q, 아래 식 a1x+b1, 위 식 a2x+b2, 양수 N1 = q + k·p(k 차례), 음수 −m */
+/**
+ * 주기 p, 경계 q, 아래 식 a1x+b1, 위 식 a2x+b2, k, 음수 −m, 꼴 z.
+ * 꼴 0: 양수 N1 = q + k·p 는 경계 q(위 식)로 가고 음수는 아래 식으로 간다.
+ * 꼴 1: 양수 N1 = k·p 는 0(아래 식 — x=p 는 0 ≤ x < p 밖)으로 가고 음수는 위 식으로 간다.
+ * 어느 꼴이든 두 식을 모두 쓴다(한 식만 쓰면 다른 식을 바꾸어도 답이 그대로이다).
+ */
 type A = [
   p: number,
   q: number,
@@ -23,6 +28,7 @@ type A = [
   b2: number,
   k: number,
   m: number,
+  z: number,
 ];
 const mod = (x: number, p: number) => ((x % p) + p) % p;
 /** 0 ≤ r < p 에서의 값 */
@@ -51,6 +57,7 @@ const slotsOf = (
   b2: number,
   k: number,
   m: number,
+  z: number,
 ) => [
   String(p),
   String(p),
@@ -59,16 +66,22 @@ const slotsOf = (
   polyText([a2, b2]),
   String(q),
   String(p),
-  String(q + k * p),
+  String(z ? k * p : q + k * p),
   String(-m),
 ];
-/** 보기의 값: 정답 · 음수를 나머지로 옮김 · 경계에서 아래 식 · 둘 다 · 음수를 옮긴 자리에서 다른 식 */
+/** 보기의 값: 정답 · 음수를 나머지로 옮김 · 양수의 경계 실수 · 둘 다 · 음수를 옮긴 자리에서 다른 식 */
 function values(...args: A) {
-  const [p, q, a1, b1, a2, b2, , m] = args;
+  const [p, q, a1, b1, a2, b2, k, m, z] = args;
   const { r2, f1, f2 } = solve(slotsOf(...args));
   const [e1, e2] = [polyText([a1, b1]), polyText([a2, b2])];
+  const N1 = z ? k * p : q + k * p;
   const slip = at(q, e1, e2, m % p);
-  const low = valueAt(e1, q);
+  // 꼴 0: 경계 q에서 등호가 없는 아래 식 · 꼴 1: p의 배수를 x=p로 옮겨 위 식에 넣음
+  const low = z ? valueAt(e2, p) : valueAt(e1, q);
+  const edge = (end: string) =>
+    z
+      ? `$f(${N1})$을 $f(${p})$로 보고 위 식 $${e2}$에 $x=${p}$를 넣${end}`
+      : `$x=${q}$에서 등호가 붙지 않은 아래 식 $${e1}$에 넣${end}`;
   const other = valueAt(r2 < q ? e2 : e1, r2);
   return {
     r2,
@@ -80,10 +93,10 @@ function values(...args: A) {
         f1 + slip,
         `$f(${-m})$을 $${m}$을 $${p}$로 나눈 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
       ],
-      [low + f2, `$x=${q}$에서 등호가 붙지 않은 아래 식 $${e1}$에 넣었다.`],
+      [low + f2, edge("었다.")],
       [
         low + slip,
-        `경계 $x=${q}$에서 아래 식을 쓰고, $f(${-m})$도 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
+        `${edge("고")}, $f(${-m})$도 나머지 $${m % p}$에서의 함숫값으로 보았다.`,
       ],
       [f1 + other, `$${-m}$을 옮긴 $x=${r2}$를 다른 구간의 식에 넣었다.`],
     ] as [number, string][],
@@ -120,24 +133,32 @@ export const periodPiece = spec<A>({
           [-5, -3, -1, 1, 3, 5, 7],
           [3, 5],
           [5, 6, 7, 8, 9],
+          [0, 1],
         ).filter(
-          ([p, q, , , , , , m]) => q < p && m % p !== 0 && mod(-m, p) !== m % p,
+          ([p, q, , , , , , m, z]) =>
+            q < p &&
+            m % p !== 0 &&
+            mod(-m, p) !== m % p &&
+            // 꼴 0은 음수가 아래 식으로, 꼴 1은 위 식으로 간다(두 식을 모두 쓴다).
+            (z ? mod(-m, p) >= q : mod(-m, p) < q),
         ),
         "h2-0301-period-piece",
       ) as A[],
     test: (...args) => {
-      const [p, q, a1, b1, a2, b2] = args;
+      const [p, q, a1, b1, a2, b2, , , z] = args;
       const v = values(...args);
       const nums = [v.ans, ...v.wrongs.map(([w]) => w)];
       const slots = slotsOf(...args);
       return (
-        (a1 * q + b1 === a2 * q + b2 && "경계에서 두 식이 같음") ||
+        (!z && a1 * q + b1 === a2 * q + b2 && "경계에서 두 식이 같음") ||
+        (z && b1 === a2 * p + b2 && "x=0 과 x=p 에서 두 식이 같음") ||
         ([...Array(p).keys()].some(
           (r) =>
             Math.abs(at(q, polyText([a1, b1]), polyText([a2, b2]), r)) > 15,
         ) &&
           "함숫값이 큼") ||
         (!v.ans && "답이 0") ||
+        ((!v.f1 || !v.f2) && "함숫값이 0") ||
         (new Set(nums).size < 5 && "보기가 겹침") ||
         (echoes(`$${v.ans}$`, slots.join(" ")) && "답이 발문에 보임") ||
         (steady(slots, (s) => {
@@ -147,33 +168,56 @@ export const periodPiece = spec<A>({
           "바꾸어도 답이 같은 칸")
       );
     },
+    // 오답마다 그 오해를 따로 다시 풀어(보기의 값을 쓰지 않고) 적힌 값과 같고 정답과 다른지 본다.
+    audit: (...args) => {
+      const [p, q, a1, b1, a2, b2, , m, z] = args;
+      const f = (x: number) => (x < q ? a1 * x + b1 : a2 * x + b2);
+      const r2 = mod(-m, p);
+      const ans = f(z ? 0 : q) + f(r2);
+      const first = z ? a2 * p + b2 : a1 * q + b1; // 양수의 경계 실수
+      const rest = m % p; // 음수를 나머지로 옮김
+      const want = [
+        f(z ? 0 : q) + f(rest),
+        first + f(r2),
+        first + f(rest),
+        f(z ? 0 : q) + (r2 < q ? a2 * r2 + b2 : a1 * r2 + b1),
+      ];
+      const got = values(...args).wrongs.map(([w]) => w);
+      if (got.some((w, i) => w !== want[i]))
+        return `오답의 값이 오해와 다름 ${got} / ${want}`;
+      if (got.includes(ans)) return "오답이 정답과 같음";
+      return false;
+    },
     twin: (...args) => args.join("|"),
     // 두 식을 함께 상수배하거나 같은 수만큼 올려도 판단은 같다 — 기울기 · 경계의 차를 gcd 로 맞춘 열쇠.
-    same: (p, q, a1, b1, a2, b2, _k, m) => {
+    same: (p, q, a1, b1, a2, b2, _k, m, z) => {
       const jump = a2 * q + b2 - (a1 * q + b1);
       const g = gcd(gcd(a1, a2), jump) || 1;
       const s = a1 > 0 ? 1 : -1;
       return [
-        `h2f1:period:${p}|${q}|${mod(-m, p)}|${(s * a1) / g},${(s * a2) / g},${(s * jump) / g}`,
+        `h2f1:period:${z}|${p}|${q}|${mod(-m, p)}|${(s * a1) / g},${(s * a2) / g},${(s * jump) / g}`,
       ];
     },
     count: 10,
   },
   make(...args) {
-    const [p, q, a1, b1, a2, b2, k, m] = args;
+    const [p, q, a1, b1, a2, b2, k, m, z] = args;
     const v = values(...args);
     const [e1, e2] = [polyText([a1, b1]), polyText([a2, b2])];
-    const N1 = q + k * p;
+    const N1 = z ? k * p : q + k * p;
     const up = Math.ceil(m / p);
     return {
-      branch:
-        v.r2 < q ? "음수를 옮긴 자리가 아래 식" : "음수를 옮긴 자리가 위 식",
+      branch: z
+        ? "양수가 0으로 · 음수가 위 식"
+        : "양수가 경계로 · 음수가 아래 식",
       slots: slotsOf(...args),
       answer: `$${v.ans}$`,
       steps: [
         `모든 실수 $x$에 대하여 $f(x+${p})=f(x)$이므로 $x$에 $${p}$의 배수를 더하거나 빼도 함숫값은 같다.`,
-        `$${N1}=${q}+${p}\\times ${k}$이므로 $f(${N1})=f(${q})$이고, $x=${q}$는 $${q}\\le x<${p}$에 들므로 $f(${q})=${v.f1}$이다.`,
-        `$${-m}+${p}\\times ${up}=${v.r2}$이므로 $f(${-m})=f(${v.r2})$이고, $x=${v.r2}$는 $${v.r2 < q ? `0\\le x<${q}` : `${q}\\le x<${p}`}$에 들므로 $f(${v.r2})=${v.f2}$이다.`,
+        z
+          ? `$${N1}=${p}\\times ${k}$이고 식이 주어진 범위는 $0\\le x<${p}$이므로 $x=${p}$가 아니라 $x=0$으로 옮긴다. $x=0$은 $0\\le x<${q}$에 들므로 $f(${N1})=f(0)=${v.f1}$이다.`
+          : `$${N1}=${q}+${p}\\times ${k}$이고 $x=${q}$는 $${q}\\le x<${p}$에 들므로 $f(${N1})=f(${q})=${v.f1}$이다.`,
+        `$${-m}+${p}\\times ${up}=${v.r2}$이고 $x=${v.r2}$는 $${v.r2 < q ? `0\\le x<${q}` : `${q}\\le x<${p}`}$에 들므로 $f(${-m})=f(${v.r2})=${v.f2}$이다.`,
         `따라서 $f(${N1})+f(${-m})=${v.f1}${v.f2 < 0 ? "" : "+"}${v.f2}=${v.ans}$이다.`,
       ],
       wrong: v.wrongs.map(([w, why]) => [`$${w}$`, why] as const),

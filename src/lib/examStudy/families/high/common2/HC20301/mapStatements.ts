@@ -204,7 +204,8 @@ export const mapStatements = spec<A>({
     load: "원소 다섯 이하",
     each: () => spread([...candidates()], "h2-0301-map-statements"),
     test: (xs, ys, to, lie) => !statements(xs, ys, to, lie) && "진술을 못 만듦",
-    twin: (xs, ys, to, lie) => `${xs}|${ys}|${to}|${lie}`,
+    // 칸은 X, Y뿐이라 그림이 달라도 같은 칸의 문항은 한 유형에 둘 둘 수 없다(family.ts 의 조건 중복) — X, Y로 거른다.
+    twin: (xs, ys) => `${xs}|${ys}`,
     // 화살표가 닿은 수의 모음(겹침 포함)과 Y를 함께 맞춘 열쇠. 대응 그림의 다른 유형(addArrow)과 함께 돌린다.
     // 거짓 진술의 꼴만 다른 것(맞다와 아니다만 뒤집은 것)도 같은 문항으로 본다.
     same: (_xs, ys, to) => [

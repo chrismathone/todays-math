@@ -57,8 +57,17 @@ function errors(r0: number, r1: number, r2: number) {
   const [flipped, flip] = flips[0];
   const missed = two ? (ts.find((t) => t !== flipped) ?? ts[0]) : ts[0];
   const miss = two ? right - missed : -ts[0];
-  if (!two && -ts[0] === r0) return undefined;
-  return { flipped, flip, missed, miss, with0: right + r0 };
+  // t가 하나인 문항의 기준 2 오류: 몫의 이차방정식의 두 근의 부호를 모두 바꾸어 읽음 — 그때 나오는 t를 모두 적는다.
+  const signs = [...new Set([-r1, -r2])]
+    .filter((r) => r !== r0)
+    .sort((p, q) => p - q);
+  if (
+    !two &&
+    (!signs.length ||
+      (signs.length === 1 && (signs[0] === right || signs[0] === flip)))
+  )
+    return undefined;
+  return { flipped, flip, missed, miss, signs, with0: right + r0 };
 }
 /** 인쇄된 칸에서 f−g 의 정수근을 찾아 r₀을 뺀 합을 구한다. */
 function solveSlots([r0t, f, g]: readonly string[]) {
@@ -162,18 +171,29 @@ export const sameElement = spec<A>({
     // 묻는 것: t가 하나면 «t의 값», 둘이면 «t의 값의 합»
     const said = (v: number) =>
       two ? `$t$의 값의 합을 $${v}$로 구했다` : `$t=${v}$로 구했다`;
+    const cs = diffCoefs(f, g);
+    // 두 항씩 묶어 인수분해되는 꼴: x³+ax²+bx+ab = x²(x+a)+b(x+a)
+    const grouped =
+      cs[1] && cs[1] * cs[2] === cs[3]
+        ? ` 두 항씩 묶어 $x^2${factorText([-cs[1]])}${cs[2] < 0 ? "" : "+"}${cs[2]}${factorText([-cs[1]])}=${factorText([-cs[1]])}(${polyText([1, 0, cs[2]])})$로 인수분해해도 된다.`
+        : "";
     return {
       branch: two ? "t의 값이 둘" : "t의 값이 하나(중근)",
       form: two ? 1 : 0,
       slots: [r0, f, g],
       answer: `$${sum}$`,
+      answerError: two
+        ? `$t$의 값의 합을 구하지 않고 $t=${ts[0]}$, $t=${ts[1]}$로만 답했다.`
+        : `$t$의 값을 묻는데 정의역을 $X=\\{${r0}, ${ts[0]}\\}$로 써서 답했다.`,
       steps: [
         `두 함수의 정의역은 $X$로 같고 공역도 실수 전체의 집합으로 같으므로, 서로 같은 함수이려면 정의역의 모든 원소 $x$에서 $f(x)=g(x)$이어야 한다. 곧 $${r0}$과 $t$는 모두 방정식 $f(x)=g(x)$의 해이다.`,
         [
           `$f(x)-g(x)=${d}$이고, $x=${r0}$을 넣으면 $0$이므로 $${factorText([r0])}$를 인수로 가져 $${d}=${factorText([r0])}(${quot})=${factorText(rs)}$이다.`,
-          `$f(x)-g(x)$를 정리했으나 인수분해하지 않았다.`,
-          `$f(${r0})=g(${r0})=${fv}$임을 확인하고 조립제법으로 $${factorText([r0])}$로 나누어 인수분해해도 된다.`,
+          `$f(x)-g(x)$를 정리했으나 일차식의 곱까지 인수분해하지 않았다($${factorText([r0])}(${quot})$에서 멈춘 것도 이것이다).`,
+          `$f(${r0})=g(${r0})=${fv}$임을 확인하고 조립제법으로 $${factorText([r0])}$로 나누어 인수분해해도 된다.${grouped}`,
           `$${factorText([w.flipped])}$를 $${factorText([-w.flipped])}$로 잘못 써서 $x=${-w.flipped}$을 해로 얻어 ${said(w.flip)}.`,
+          undefined,
+          { evidence: `$f(x)-g(x)$를 일차식의 곱으로 인수분해한 식` },
         ],
         [
           `방정식 $f(x)=g(x)$의 서로 다른 해는 ${distinct.map((r) => `$x=${r}$`).join(", ")}이다.`,
@@ -181,7 +201,13 @@ export const sameElement = spec<A>({
           `$f(x)-g(x)$를 $${factorText([r0])}$로 나눈 몫으로 이차방정식 $${quot}=0$을 세우고, 이것을 풀어 나머지 해를 구해도 된다.`,
           two
             ? `$x=${w.missed}$을 해에서 빠뜨려 ${said(w.miss)}.`
-            : `이차방정식 $${quot}=0$을 풀 때 부호를 잘못 보아 ${said(w.miss)}.`,
+            : `이차방정식 $${quot}=0$의 두 근의 부호를 바꾸어 읽어 ${
+                w.signs.length === 2
+                  ? `$t$를 $${w.signs[0]}$, $${w.signs[1]}$ 둘로 답했다`
+                  : `$t=${w.signs[0]}$로 구했다`
+              }.`,
+          undefined,
+          { evidence: `방정식 $f(x)=g(x)$의 서로 다른 해의 목록` },
         ],
         [
           `$X=\\{${r0}, t\\}$에서 집합의 원소는 서로 다르므로 $t\\ne ${r0}$이고, $t$는 ${ts.map((t) => `$${t}$`).join(" 또는 ")}이다.`,
@@ -190,6 +216,8 @@ export const sameElement = spec<A>({
           two
             ? `$t=${r0}$도 된다고 보아 $${r0}$까지 더해 ${said(w.with0)}.`
             : `$t=${r0}$도 된다고 보아 $t$의 값을 $${r0}$, $${ts[0]}$ 둘로 답했다.`,
+          undefined,
+          { evidence: `$t$가 주어진 원소 $${r0}$와 다르다는 문장` },
         ],
         two
           ? `따라서 모든 실수 $t$의 값의 합은 $${sumText(ts)}$이다.`

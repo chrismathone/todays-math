@@ -43,10 +43,52 @@ function two(k: number, m: number) {
     `${n < 0 ? "-" : first ? "" : "+"}${Math.abs(n) === 1 ? "" : Math.abs(n)}${v}`;
   return `${term(k, "a", true)}${term(m, "b", false)}`;
 }
+const gcdOf = (m: number, n: number): number =>
+  n ? gcdOf(n, m % n) : Math.abs(m);
+/**
+ * b를 없애는 연립: ua²·a + u·b = F_u 꼴의 두 식(u²a+ub=F_u, v²a+vb=F_v)에 양수를 곱해 b의 계수의 절댓값을 맞추고,
+ * b의 계수의 부호가 같으면 빼고 다르면 더한다(a의 계수가 양수가 되는 차례로).
+ * wrong 은 흔한 오류 «우변을 반대로 묶음»(뺄 때 우변을 더하거나 더할 때 우변을 뺌)의 우변이다.
+ */
+function eliminate(u: number, v: number, Fu: number, Fv: number) {
+  const L = (Math.abs(u) * Math.abs(v)) / gcdOf(u, v);
+  const [m1, m2] = [L / Math.abs(u), L / Math.abs(v)];
+  const name = (k: number, which: string, josa: [string, string]) =>
+    k === 1 ? `${which} 식${josa[0]}` : `${which} 식의 $${k}$배${josa[1]}`;
+  if (Math.sign(u) === Math.sign(v)) {
+    let [A, B, R, S] = [m1 * u * u, m2 * v * v, m1 * Fu, m2 * Fv];
+    let [p1, p2] = [
+      name(m1, "첫째", ["에서", "에서"]),
+      name(m2, "둘째", ["을", "를"]),
+    ];
+    if (A < B) {
+      [A, B, R, S] = [B, A, S, R];
+      [p1, p2] = [
+        name(m2, "둘째", ["에서", "에서"]),
+        name(m1, "첫째", ["을", "를"]),
+      ];
+    }
+    return {
+      how: `${p1} ${p2} 빼면`,
+      coef: A - B,
+      rhs: R - S,
+      wrong: R + S,
+      op: "뺄 때 우변을 더해",
+    };
+  }
+  const [A, B, R, S] = [m1 * u * u, m2 * v * v, m1 * Fu, m2 * Fv];
+  return {
+    how: `${name(m1, "첫째", ["과", "와"])} ${name(m2, "둘째", ["을", "를"])} 더하면`,
+    coef: A + B,
+    rhs: R + S,
+    wrong: R - S,
+    op: "더할 때 우변을 빼서",
+  };
+}
 /**
  * 채점 기준의 흔한 오류를 끝까지 풀어 나오는 a+b+c. 정수가 아니거나 정답과 같으면 undefined.
- * cube: 음수인 원소의 세제곱의 부호를 틀림 · moved: 두 식을 뺄 때 좌변만 차례를 바꾸어 a의 부호를 반대로 얻고 그 값으로
- * b를 구함(b=(F_u−u²a)/u 에 −a를 넣어 b+2ua) · added: 더할 때 b의 부호를 틀림.
+ * cube: 음수인 원소의 세제곱의 부호를 틀림 · moved: 연립에서 우변을 반대로 묶어 a를 얻고 그 값으로 첫째 식에서 b를 구함
+ * · added: 더할 때 b의 부호를 틀림.
  */
 function mistakes(r: readonly number[], p: number, q: number) {
   const [a, b, c] = coefsOf(r, p, q);
@@ -62,7 +104,7 @@ function mistakes(r: readonly number[], p: number, q: number) {
         (x) =>
           [
             r.map((z) => (z === x ? -(z ** 3) + p * z + q : f(z))),
-            `$${wrap(x)}^3$을 $${-(x ** 3)}$로 계산하고`,
+            `$${wrap(x)}^3$만 $${-(x ** 3)}$로 잘못 계산하고`,
           ] as const,
       ),
     ...r
@@ -79,10 +121,23 @@ function mistakes(r: readonly number[], p: number, q: number) {
     .map(([ys, how]) => [total(ys), how] as const)
     .find(([v]) => whole(v) && Math.round(v) !== right);
   if (!slip) return undefined;
-  const u = r.filter((x) => x)[0];
-  const moved = -a + (b + 2 * u * a) + c;
+  const [u, v] = r.filter((x) => x);
+  const [Fu, Fv] = [u, v].map((x) => f(x) - c);
+  const e = eliminate(u, v, Fu, Fv);
+  const aErr = e.wrong / e.coef;
+  if (!Number.isInteger(aErr)) return undefined;
+  const bErr = (Fu - u * u * aErr) / u;
+  const moved = aErr + bErr + c;
   const added = a - b + c;
-  const out = { cube: Math.round(slip[0]), how: slip[1], moved, added };
+  const out = {
+    cube: Math.round(slip[0]),
+    how: slip[1],
+    moved,
+    aErr,
+    bErr,
+    added,
+    e,
+  };
   return [out.moved, out.added].includes(right) ? undefined : out;
 }
 /** x에 수를 넣은 g의 글: x=−2 → «4a-2b+c», x=0 → «c» */
@@ -133,7 +188,15 @@ export const sameCoef = spec<A>({
         (!(a + b + c) && "답이 0") ||
         (a + b + c === p + q && "항등식으로 견준 답과 같음") ||
         (!p && !q && "f가 x³뿐") ||
-        (!w && "오류의 답이 정수가 아니거나 정답과 같음")
+        (!w && "오류의 답이 정수가 아니거나 정답과 같음") ||
+        (() => {
+          const [u, v] = r.filter((x) => x);
+          const F = (x: number) => x ** 3 + p * x + q - c;
+          const e = eliminate(u, v, F(u), F(v));
+          return e.coef <= 0 || e.rhs / e.coef !== a
+            ? "소거의 줄이 a 를 주지 않음"
+            : false;
+        })()
       );
     },
     twin: (r, p, q) => `${r}|${p}|${q}`,
@@ -182,6 +245,7 @@ export const sameCoef = spec<A>({
     const [u, v] = r.filter((x) => x);
     const [Fu, Fv] = [u, v].map((x) => x ** 3 + p * x + q - c);
     const w = mistakes(r, p, q)!;
+    const e = eliminate(u, v, Fu, Fv);
     return {
       branch:
         r.filter((x) => x < 0).length > 1
@@ -194,21 +258,32 @@ export const sameCoef = spec<A>({
         [
           `${r.map((x, i) => `$f(${x})=${fs[i]}$`).join(", ")}이므로 $x=${r.join(", ")}$을 넣으면 ${eqs.join(", ")}이다.`,
           `정의역의 원소를 넣어 등식을 세웠으나 세 원소 가운데 한 원소의 등식이 빠졌다.`,
-          `$h(x)=f(x)-g(x)$라 하면 $h$는 $x^3$의 계수가 $1$인 삼차식이고 $h(${r[0]})=h(${r[1]})=h(${r[2]})=0$이므로 $h(x)=${h}$이다.`,
+          `두 식의 차 $${fx}-(ax^2+bx+c)$는 $x^3$의 계수가 $1$인 삼차식이고 $x=${r.join(", ")}$에서 값이 $0$이므로 인수정리에 따라 $${h}$와 같다.`,
           `${w.how} 끝까지 풀어 $a+b+c=${w.cube}$를 얻었다.`,
+          undefined,
+          {
+            evidence: `정의역의 세 원소를 넣은 등식 셋(또는 두 식의 차를 인수정리로 쓴 식)`,
+          },
         ],
         [
-          `$x=0$의 식에서 $c=${c}$이다. 나머지 두 식에 $c=${c}$를 넣어 정리하면 $${two(u * u, u)}=${Fu}$, $${two(v * v, v)}=${Fv}$이다. 첫째 식에 $${wrap(v)}$를, 둘째 식에 $${wrap(u)}$를 곱하여 빼면 $${u * u * v - u * v * v}a=${v * Fu - u * Fv}$이므로 $a=${a}$이고, 이것을 첫째 식에 넣으면 $b=${b}$이다.`,
+          `$x=0$의 식에서 $c=${c}$이다. 나머지 두 식에 $c=${c}$를 넣어 정리하면 $${two(u * u, u)}=${Fu}$, $${two(v * v, v)}=${Fv}$이다. ${e.how} $${e.coef}a=${e.rhs}$이므로 $a=${a}$이고, 이것을 첫째 식에 넣으면 $b=${b}$이다.`,
           `$c$를 구했으나 $a$, $b$ 가운데 하나 이상이 빠졌다.`,
-          `$h(x)$를 전개하여 $f(x)-g(x)$와 계수를 견주어 $a$, $b$, $c$를 구하거나, $a$, $b$, $c$를 구하지 않고 $a+b+c=g(1)=f(1)-h(1)$로 바로 구해도 된다.`,
-          `두 식을 뺄 때 좌변만 차례를 바꾸어 $${u * v * v - u * u * v}a=${v * Fu - u * Fv}$로 놓아 $a=${-a}$를 얻고, 첫째 식에서 $b=${b + 2 * u * a}$를 구해 $a+b+c=${w.moved}$를 얻었다.`,
+          `두 식의 차가 $${h}$와 같다는 등식을 전개해 계수를 견주어 $a$, $b$, $c$를 구하거나, 이 등식이 $x$에 대한 항등식이므로 양변에 $x=1$을 넣어 $${1 + p + q}-(a+b+c)=${h1}$로 $a+b+c$를 바로 구해도 된다.`,
+          `두 식을 ${e.op} $${e.coef}a=${e.wrong}$로 놓아 $a=${w.aErr}$를 얻고, 첫째 식에서 $b=${w.bErr}$를 구해 $a+b+c=${w.moved}$를 얻었다.`,
+          undefined,
+          {
+            points: 3,
+            evidence: `$c$를 먼저 구하고 남은 두 식에서 $b$를 없애 $a$, $b$를 구한 줄`,
+          },
         ],
         `이때 $g(x)=${polyText([a, b, c])}$이고 ${r.map((x, i) => `$g(${x})=${fs[i]}$`).join(", ")}이므로 정의역의 세 원소에서 모두 $f(x)=g(x)$이다.`,
         [
           `따라서 $a+b+c=${wrap(a)}+${wrap(b)}+${wrap(c)}=${a + b + c}$이다.`,
           `$a$, $b$, $c$를 구했으나 $a+b+c$를 계산하지 않았다.`,
-          `$a+b+c=g(1)$이고 $g(1)=f(1)-h(1)=${1 + p + q}-${wrap(h1)}=${a + b + c}$로 구해도 된다.`,
+          `$x=1$을 넣은 항등식 $${1 + p + q}-(a+b+c)=${h1}$에서 $a+b+c=${a + b + c}$로 구해도 된다.`,
           `$a+b+c$에 값을 넣었으나 $b$의 부호를 바꾸어 계산해 $${w.added}$를 얻었다.`,
+          undefined,
+          { points: 1, evidence: `$a+b+c$의 계산` },
         ],
       ],
     };

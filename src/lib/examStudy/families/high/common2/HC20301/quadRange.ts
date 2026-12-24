@@ -6,7 +6,7 @@
 import { eq, n, res } from "../../check";
 import { spec } from "../../spec";
 import { grid, span, spread } from "../../common1/grid";
-import { polyText, steady, wrap } from "./kit";
+import { gcd, polyText, steady, wrap } from "./kit";
 
 const QMAX = "m3-04-03-c3";
 const RANGE = "h1-02-12-c1";
@@ -116,10 +116,13 @@ export const quadRange = spec<A>({
     },
     twin: (s, h, k, a, b) => `${s}|${h}|${k}|${a}|${b}`,
     // 정의역과 식을 함께 옮기거나 뒤집고 함숫값의 부호를 바꾸면 «축에서 본 구간»만 남는다.
-    same: (_s, h, _k, a, b) => {
-      const p = `${a - h},${b - h}`,
-        q = `${h - b},${h - a}`;
-      return [`h2f1:quad:${p < q ? p : q}`];
+    // 축에서 두 끝까지의 거리를 좌우로 뒤집고 배수로 맞춘다(재검토 12 — 107 · 111: 거리 4와 2, 1과 2). 축이 안이면
+    // 볼록의 방향(s)도 답을 가르므로 함께 적는다.
+    same: (s, h, _k, a, b) => {
+      const g = gcd(a - h, b - h) || 1;
+      const p = `${(a - h) / g},${(b - h) / g}`,
+        q = `${(h - b) / g},${(h - a) / g}`;
+      return [`h2f1:quad:${s}|${p < q ? p : q}`];
     },
     count: 10,
     // 축의 자리를 반대로 본 풀이: 안이면 끝점만, 밖이면 꼭짓점까지 넣는다.
@@ -145,7 +148,7 @@ export const quadRange = spec<A>({
         ? `축이 정의역 안에 있고 그래프가 아래로 볼록하므로 꼭짓점에서 최솟값 $m=${k}$를 갖는다. 축에서 더 먼 끝 $x=${far}$의 함숫값이 $x=${near}$의 함숫값보다 크므로 $M=${M}$이다.`
         : `축이 정의역 안에 있고 그래프가 위로 볼록하므로 꼭짓점에서 최댓값 $M=${k}$를 갖는다. 축에서 더 먼 끝 $x=${far}$의 함숫값이 $x=${near}$의 함숫값보다 작으므로 $m=${m}$이다.`;
     const rising = w < 0 === s > 0;
-    const outside = `그래프가 ${shape}하고 축이 정의역의 ${w < 0 ? "왼쪽" : "오른쪽"} 밖에 있으므로 정의역에서 $x$의 값이 커지면 $f(x)$의 값은 ${rising ? "커진다" : "작아진다"}. 그러므로 두 끝점의 함숫값에서 $m=${m}$, $M=${M}$이다.`;
+    const outside = `그래프가 ${shape}하고 축이 정의역의 ${w < 0 ? "왼쪽" : "오른쪽"} 밖에 있으므로 정의역에서 $x$의 값이 커지면 $f(x)$의 값도 ${rising ? "커진다" : "작아진다"}. 그러므로 두 끝점의 함숫값에서 $m=${m}$, $M=${M}$이다.`;
     return {
       branch: w === 0 ? `축이 정의역 안 · ${shape}` : "축이 정의역 밖",
       slots: [`${a}\\le x\\le ${b}`, f],

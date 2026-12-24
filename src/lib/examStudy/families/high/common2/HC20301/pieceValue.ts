@@ -6,7 +6,7 @@
 import { eq, n, need, res } from "../../check";
 import { spec } from "../../spec";
 import { grid, nonzero, span, spread } from "../../common1/grid";
-import { polyText, valueAt, wrap } from "./kit";
+import { plug, polyText, valueAt, wrap } from "./kit";
 
 const VALUE = "m2-04-01-c3";
 const SYMBOL = "m2-04-01-c5";
@@ -121,7 +121,7 @@ export const pieceValue = spec<A>({
     const [c1, c2t] = conds(p, up);
     const e1 = low(a1, b1);
     const e2 = high(b2, c2);
-    const put = (e: string, t: number) => e.replace(/x/g, wrap(t));
+    const put = (e: string, t: number) => plug(e, t);
     return {
       branch: up ? "경계가 위 식에 듦" : "경계가 아래 식에 듦",
       slots: [e1, c1, e2, c2t, q, p, r],

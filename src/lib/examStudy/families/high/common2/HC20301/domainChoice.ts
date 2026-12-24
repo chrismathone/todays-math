@@ -76,48 +76,56 @@ function wrongs(
       out.push([t, why]);
     return out.some((w) => w[0] === t);
   };
+  const nums = (xs: readonly number[]) => xs.map((u) => `$${u}$`).join(", ");
+  // 오답마다 그 실수를 U의 모든 원소에 똑같이 써서 끝까지 구한 집합이다.
   const b = between(us, f, ys);
-  const gap = b.find((u) => !m.includes(u));
-  if (gap !== undefined)
+  const gaps = b.filter((u) => !m.includes(u));
+  if (gaps.length)
     add(
       b,
-      `$Y$를 $${Math.min(...ys)}$ 이상 $${Math.max(...ys)}$ 이하의 수로 보아 $f(${gap})=${valueAt(f, gap)}$인 $${gap}$까지 넣었다.`,
+      `$Y$를 $${Math.min(...ys)}$ 이상 $${Math.max(...ys)}$ 이하의 수로 보아, 함숫값이 그 사이에 있는 ${gaps
+        .map((u) => `$f(${u})=${valueAt(f, u)}$`)
+        .join(", ")}인 ${nums(gaps)}까지 넣었다.`,
     );
   add(
     rangeOf(us, f, ys),
     `정의역 $X$의 원소를 구해야 하는데 $Y$에 드는 함숫값을 모은 치역을 구했다.`,
   );
-  // 정답의 진부분집합: 같은 함숫값의 두 원소 가운데 하나만 넣거나, 계산 실수로 한 원소를 뺀다.
-  const twin = m.find((u) =>
-    m.some((v) => v < u && valueAt(f, v) === valueAt(f, u)),
+  // 정답의 진부분집합 ㄱ: Y의 원소 하나에 대응하는 x를 하나씩만 고른다(같은 함숫값의 원소마다 작은 것만).
+  const once = m.filter(
+    (u) => !m.some((v) => v < u && valueAt(f, v) === valueAt(f, u)),
   );
+  const dup = m.filter((u) => !once.includes(u));
   let sub = false;
-  if (twin !== undefined) {
-    const other = m.find(
-      (v) => v < twin && valueAt(f, v) === valueAt(f, twin),
-    )!;
+  if (dup.length)
     sub = add(
-      m.filter((v) => v !== twin),
-      `$f(${other})=f(${twin})=${valueAt(f, twin)}$인데 $Y$의 원소 $${valueAt(f, twin)}$에 대응하는 $x$를 하나만 골랐다.`,
+      once,
+      `${dup
+        .map((u) => {
+          const v = once.find((w) => valueAt(f, w) === valueAt(f, u))!;
+          return `$f(${v})=f(${u})=${valueAt(f, u)}$`;
+        })
+        .join(
+          ", ",
+        )}인데 $Y$의 원소 하나에 대응하는 $x$를 하나씩만 골라 ${nums(dup)}를 넣지 않았다.`,
     );
-  }
-  for (const u of m) {
-    if (sub) break;
-    const s = slip(f, u);
-    if (s && !ys.includes(s[0]))
-      sub = add(
-        m.filter((v) => v !== u),
-        `${s[1]} $f(${u})=${s[0]}$로 보아 $${u}$를 뺐다.`,
-      );
-  }
-  for (const u of us) {
-    if (out.length >= 4) break;
-    const s = slip(f, u);
-    if (!m.includes(u) && s && ys.includes(s[0]))
-      add(
-        [...m, u],
-        `${s[1]} $f(${u})=${s[0]}$가 $Y$의 원소라고 보아 $${u}$까지 넣었다.`,
-      );
+  // 계산 실수를 모든 원소에 똑같이 쓴 집합: 정답보다 원소가 적거나(진부분집합 ㄴ) 다른 원소가 든다.
+  const moved = us.filter((u) => slip(f, u) !== undefined);
+  if (moved.length) {
+    const how = slip(f, moved[0])![1].includes("절댓값")
+      ? "절댓값을 벗기지 않고 계산해"
+      : "음수의 제곱을 음수로 계산해";
+    const seen = us.filter((u) =>
+      ys.includes(slip(f, u)?.[0] ?? valueAt(f, u)),
+    );
+    const text = `${how} ${moved.map((u) => `$f(${u})=${slip(f, u)![0]}$`).join(", ")}로 보고, 그 함숫값이 $Y$의 원소인 수만 모았다.`;
+    if (
+      seen.length &&
+      seen.every((u) => m.includes(u)) &&
+      seen.length < m.length
+    )
+      sub = add(seen, text) || sub;
+    else if (seen.length) add(seen, text);
   }
   if (out.length < 4)
     add(
@@ -188,13 +196,20 @@ export const domainChoice = spec<A>({
     },
     twin: (us, f, ys) => `${us}|${f}|${ys}`,
     // U와 식을 함께 옮기거나 뒤집고, 함숫값과 Y를 함께 옮기거나 부호를 바꾸거나 배수로 한 것은 같은 문항이다.
-    same: (us, f, ys) => [
-      `h2f1:domain:${tableKey(
-        us,
-        us.map((u) => valueAt(f, u)),
-        ys,
-      )}`,
-    ],
+    // Y의 수 가운데 U에서의 함숫값이 아닌 것과, 함숫값이 Y 밖인 U의 원소는 답을 바꾸지 않으므로 빼고도 견준다(검토 8 · 9 · 10).
+    same: (us, f, ys) => {
+      const vs = us.map((u) => valueAt(f, u));
+      const hit = ys.filter((y) => vs.includes(y));
+      const m = best(us, f, ys);
+      return [
+        `h2f1:domain:${tableKey(us, vs, hit)}`,
+        `h2f1:domain-in:${tableKey(
+          m,
+          m.map((u) => valueAt(f, u)),
+          hit,
+        )}`,
+      ];
+    },
     count: 10,
     drop: (us, f, ys) => setText(between(us, f, ys)),
     audit: (us, f, ys) => {

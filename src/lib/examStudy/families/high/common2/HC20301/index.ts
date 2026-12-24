@@ -23,6 +23,8 @@ import { addArrow } from "./addArrow";
 import { mapStatements } from "./mapStatements";
 import { addEquation } from "./addEquation";
 import { halfRecursion } from "./halfRecursion";
+import { periodPiece } from "./periodPiece";
+import { condCount } from "./condCount";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
@@ -43,5 +45,7 @@ export const lesson: HighLessonSpecs = {
     mapStatements,
     addEquation,
     halfRecursion,
+    periodPiece,
+    condCount,
   ],
 };

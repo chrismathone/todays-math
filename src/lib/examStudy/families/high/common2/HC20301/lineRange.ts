@@ -90,7 +90,11 @@ export const lineRange = spec<A>({
     },
     twin: (p, q, a, b, left) => `${p}|${q}|${a}|${b}|${left}`,
     // 정의역과 식을 함께 옮기거나 뒤집고 함숫값을 옮기거나 부호를 바꾸면 기울기의 크기와 정의역의 길이만 남는다.
-    same: (p, _q, a, b) => [`h2f1:line:${Math.abs(p)}|${b - a}`],
+    // 같은 식은 한 문항에만 쓴다(재검토 13 — 94 · 98: 식과 열린 끝의 함숫값이 같았다).
+    same: (p, q, a, b) => [
+      `h2f1:line:${Math.abs(p)}|${b - a}`,
+      `h2f1:line-f:${p}|${q}`,
+    ],
     count: 10,
     drop: (p, q, a, b, left) => `$${dropOf(p, q, a, b, left)}$`,
   },

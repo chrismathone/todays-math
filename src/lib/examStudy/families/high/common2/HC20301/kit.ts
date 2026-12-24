@@ -207,3 +207,11 @@ export function rootsKey(rs: readonly number[]) {
 }
 /** 음수를 괄호로 싼 수(식 안에 넣을 때) */
 export const wrap = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/**
+ * 식의 x에 수를 넣은 글. 계수 뒤에는 곱셈 기호를 넣는다: «2x+4»에 −3 → «2\times (-3)+4», «-x»에 −1 → «-(-1)»
+ * (HC20301 재검토 10 — «2(-3)»으로 쓰지 않는다).
+ */
+export const plug = (e: string, t: number) =>
+  e.replace(/(\d?)x/g, (_, d: string) =>
+    d ? `${d}\\times ${wrap(t)}` : wrap(t),
+  );
