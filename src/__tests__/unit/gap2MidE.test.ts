@@ -5,6 +5,8 @@
 import { describe, expect, it } from "vitest";
 
 import { GAP2_MID_E } from "@/lib/middle/gap2/midE";
+import { generateMiddleProblem } from "@/lib/middle/generate";
+import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261224.json";
 import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 
@@ -20,7 +22,13 @@ const SEEDS = Array.from({ length: 150 }, (_, i) => i * 37 + 1);
 const problems = (id: string): GapProblem[] => {
   const entry = GAP2_MID_E.find((e) => e.rpmType === id);
   if (!entry) throw new Error(`유형이 없다: ${id}`);
-  return SEEDS.map((s) => makeGap(entry, s));
+  return [
+    ...SEEDS.map((s) => makeGap(entry, s)),
+    // 은행에 싣는 씨앗(`middle-load-plan-20261224.json`)의 문항도 같은 검산을 지난다.
+    ...Array.from({ length: 40 }, (_, variant) =>
+      generateMiddleProblem(entry.key, plan.seedBase, variant),
+    ),
+  ];
 };
 const MARKS = ["①", "②", "③", "④", "⑤"];
 const options = (p: GapProblem) =>

@@ -776,10 +776,18 @@ function movedPoint(rng: Rng): MidGapBody {
     const minusOn = op === "-" ? r[2] : "";
     const xt = `${minusOn === "a" ? "-" : ""}${fracTex(i)}`;
     const yt = `${minusOn === "b" ? "-" : ""}${fracTex(j)}`;
-    const ans = `${op === "-" ? "-" : ""}${fracTex(i + j)}`;
+    const [sign, other] = op === "-" ? ["-", ""] : ["", "-"];
+    const ans = `${sign}${fracTex(i + j)}`;
     return {
       content: `${given}일 때, $${target}=xa+yb$이다. 유리수 $x$, $y$에 대하여 $xy$의 값을 구하시오.`,
       answer: M(ans),
+      // 부호를 놓친 값과 소수점을 한 자리 잘못 옮긴 값
+      distractors: [
+        `${other}${fracTex(i + j)}`,
+        `${sign}${fracTex(i + j + 1)}`,
+        `${sign}${fracTex(i + j - 1)}`,
+        `${other}${fracTex(i + j + 1)}`,
+      ].map(M),
       solution: [
         `${step(l)}, ${step(r)}이므로`,
         `$${target}=${expr}$`,
