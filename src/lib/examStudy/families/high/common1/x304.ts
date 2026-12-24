@@ -11,15 +11,55 @@
  *   유형(cars-with-one-driver-each — 남은 것이 학생 넷뿐)은 늘리지 않는다.
  * - 객관식의 정답 자리(`at`)는 다섯 자리를 모두 후보로 내고, 고르는 단계가 덜 쓰인 자리를 고른다.
  */
-import { seat } from "../more";
-import { more, type HighExpansion } from "../spec";
+import { remark, reline, seat } from "../more";
+import { more, type HighExpansion, type Wrong } from "../spec";
+import { need } from "./counting/check";
 import { k04a } from "./counting/k04a";
 import { k04b } from "./counting/k04b";
 import { k04c } from "./counting/k04c";
-import type { Part } from "./counting/k04kit";
+import { C, cT, fact, pT } from "./counting/kit";
+import {
+  cWays,
+  many,
+  prodC,
+  prodCT,
+  repeatDiv,
+  sizePatterns,
+  sizeT,
+  type Part,
+} from "./counting/k04kit";
 import { grid, span, spread } from "./grid";
 import { firm, firmSpecs } from "./steady";
 import { x304Extra } from "./x304extra";
+import { reviewed304 } from "./x304reviewed";
+
+/**
+ * 학생 k명에게 받을 개수 p(큰 것부터)를 정하는 경우의 수. 같은 개수를 받는 학생이 적은 개수부터 그 개수를 받을
+ * 학생을 고른다(마지막 개수는 남은 학생으로 정해진다). 같은 것이 있는 순열의 식은 쓰지 않는다(검토 76).
+ */
+const assignCounts = (p: readonly number[], k: number) => {
+  const vals = [...new Set(p)]
+    .map((x) => ({ x, r: p.filter((y) => y === x).length }))
+    .sort((u, v) => u.r - v.r || v.x - u.x);
+  let left = k;
+  const says = vals.slice(0, -1).map(({ x, r }) => {
+    const c = C(left, r);
+    const t =
+      r === 1
+        ? `$${x}$개를 받을 학생을 고르는 $${left}$가지`
+        : `$${x}$개를 받을 학생 $${r}$명을 고르는 $${cT(left, r)}=${c}$가지`;
+    left -= r;
+    return { t, c };
+  });
+  const w = says.reduce((a, s) => a * s.c, 1);
+  need(w === fact(k) / repeatDiv(p), "개수를 학생에게 정하는 경우의 수가 다릅니다.");
+  const text = !says.length
+    ? "받는 개수가 모두 같아 개수를 정하는 $1$가지"
+    : says.length === 1
+      ? says[0].t
+      : `${says.map((s) => s.t).join(", ")}를 곱한 $${says.map((s) => s.c).join("\\times ")}=${w}$가지`;
+  return { text, w };
+};
 
 /** 객관식: 조건마다 정답 자리 다섯을 모두 후보로 낸다. 처음 자리는 조건의 해시로 돌린다. */
 const withAt = <T extends readonly unknown[]>(list: readonly T[], salt: string) =>
@@ -39,14 +79,15 @@ const sides = (lo: number, hi: number) =>
       PARTS.indexOf(l) >= PARTS.indexOf(r) && SIZE[l] + SIZE[r] >= lo && SIZE[l] + SIZE[r] <= hi,
   ) as [Part, Part][];
 
-export const x304: HighExpansion = {
+export const x304: HighExpansion = reviewed304({
   lesson: "HC10304",
   // 발문의 수 하나를 1 늘려도 답이 같은 조건은 고르지 않는다(`steady.ts`).
   more: firm([...k04a, ...k04b, ...k04c], {
     /* ── 기본 ── */
     "books-into-unequal-bundles": more<[number, number, number, boolean, number]>({
       domain: "세 묶음 2~4권 · 3~6권 · 4~8권(모두 다름, 합 12 이하), 나누기만 / 세 사람에게 줌",
-      when: "세 묶음의 크기가 모두 다르다.",
+      when:
+        "세 묶음의 크기가 모두 다르다. 나누기만 한 것과 나누어 준 것은 묶음의 크기가 같으면 같은 문항으로 본다(검토 2 ~ 4 — 나누어 준 값은 나눈 값에 3!을 곱했을 뿐이다). 그러면 공개한 판의 검산 한도(12권) 안에 남는 크기는 (2, 3, 7)과 (2, 4, 6)뿐이고, 공개한 판이 «나누기만»을 셋 써서 갈래 절반을 지키면 하나만 늘린다.",
       branch: "나누기만 함 / 나누어 줌",
       load: "책 12권 이하",
       each: () =>
@@ -56,9 +97,9 @@ export const x304: HighExpansion = {
           ),
           "books-into-unequal-bundles",
         ) as [number, number, number, boolean, number][],
-      twin: (a, b, c, give) => `${a},${b},${c},${give}`,
-      same: (a, b, c, give) => [`${give ? "named" : "split"}:${sizes(a, b, c)}`],
-      count: 5,
+      twin: (a, b, c) => `${a},${b},${c}`,
+      same: (a, b, c, give) => [`bundle:${sizes(a, b, c)}`, `${give ? "named" : "split"}:${sizes(a, b, c)}`],
+      count: 1,
     }),
     "students-into-teams-some-equal": more<[number, number, number]>({
       domain: "인원이 같은 두 조 2~4명, 다른 한 조 2~6명(합 10 이하)",
@@ -141,7 +182,8 @@ export const x304: HighExpansion = {
           "two-friends-same-or-apart",
         ) as [number, number, number, boolean, number][],
       twin: (n, m, k, apart) => `${m},${k},${apart}`,
-      same: (n, m, k, apart) => [`friends:${m},${k},${apart}`],
+      // 조가 둘일 때 두 학생이 서로 다른 조에 드는 것은 반장 둘이 서로 다른 조에 드는 것과 같은 셈이다(검토 45 — 공개 [8,4,2]).
+      same: (n, m, k, apart) => [`friends:${m},${k},${apart}`, ...(apart && k === 2 ? [`lead:${m},2`] : [])],
       count: 5,
     }),
     "hand-out-with-two-equal-shares": more<[number, number, number]>({
@@ -157,6 +199,25 @@ export const x304: HighExpansion = {
       twin: (a, b) => `${a},${b}`,
       same: (a, b) => [`named3:${sizes(a, b, b)}`],
       count: 3,
+      // 검토 41: 오답 설명의 큰 수(두 묶음을 고르는 곱 · 두 단계의 합)가 어디서 왔는지 식으로 적는다.
+      patch: (item, a, b) => {
+        const n = a + 2 * b;
+        const first = C(n, a);
+        const two = C(2 * b, b);
+        const ft = `$${first * two}\\`;
+        return {
+          ...item,
+          wrong: (item.wrong ?? []).map((w): Wrong => [
+            w[0],
+            w[1]
+              .split(`${ft}div`)
+              .join(`$${first}\\times ${two}\\div`)
+              .split(`${ft}times`)
+              .join(`$${first}\\times ${two}\\times`)
+              .replace(`더한 $${first + two / 2}$에`, `더한 $${first}+${two / 2}=${first + two / 2}$에`),
+          ]),
+        };
+      },
     }),
     "leaders-in-separate-groups": more<[number, number, number]>({
       domain: "조 2~6개, 조마다 2~6명(학생 12명 이하) · 반장은 조의 수만큼",
@@ -171,7 +232,8 @@ export const x304: HighExpansion = {
           "leaders-in-separate-groups",
         ),
       twin: (n, m, k) => `${m},${k}`,
-      same: (n, m, k) => [`named:${sizes(...Array.from({ length: k }, () => m - 1))}`],
+      // `lead:` — 반장 대신 이름 붙인 학생이 서로 다른 조에 드는 유형(two-friends-same-or-apart · three-friends-equal-groups)과 같은 셈.
+      same: (n, m, k) => [`named:${sizes(...Array.from({ length: k }, () => m - 1))}`, `lead:${m},${k}`],
       count: 0,
     }),
     "choose-then-split-two-teams": more<[number, number]>({
@@ -255,7 +317,8 @@ export const x304: HighExpansion = {
     }),
     "identical-boxes-three-nonempty": more<[number, number]>({
       domain: "공 5~9개, 상자마다 한 개 이상 / 두 개 이상",
-      when: "나누는 모양이 둘 이상이다.",
+      when:
+        "나누는 모양이 둘 이상이다. 늘리지 않는다(검토 75): 공개한 판의 검산 한도(9개) 안에서 «두 개 이상씩»은 공 7개 하나가 남는데 나누는 모양이 (3, 2, 2) 하나뿐이고 공개한 «학생 7명을 2명, 2명, 3명의 세 조로»와 같은 셈이다. «빈 상자 없이»는 공개한 판이 셋을 써서 더하면 갈래 절반을 넘는다.",
       branch: "빈 상자 없이 / 두 개 이상씩",
       load: "공 9개 이하(검산이 늘어놓는 한도)",
       each: () =>
@@ -264,8 +327,8 @@ export const x304: HighExpansion = {
           "identical-boxes-three-nonempty",
         ),
       twin: (n, min) => `${n},${min}`,
-      same: (n, min) => [`ibox3:${n},${min}`],
-      count: 1,
+      same: (n, min) => [`ibox3:${n},${min}`, ...(sizePatterns(n, 3, min).length === 1 ? [`split:${sizes(...sizePatterns(n, 3, min)[0])}`] : [])],
+      count: 0,
     }),
     "hand-out-so-everyone-gets": more<[number, number]>({
       domain: "사탕 3~7개, 학생 2~4명",
@@ -280,6 +343,17 @@ export const x304: HighExpansion = {
       twin: (n, k) => `${n},${k}`,
       same: (n, k) => [`onto:${n},${k}`],
       count: 3,
+      // 검토 76: 첫 채점 줄의 다른 풀이가 개수를 학생에게 정하는 수를 같은 것이 있는 순열의 식($3!\div 2!$)으로 적었다.
+      // 그 개수를 받을 학생을 고르는 것으로 쓴다(학생 두 명이면 다른 풀이가 사탕마다 학생을 고르는 것이라 그대로).
+      patch: (item, n, k) => {
+        if (k === 2) return item;
+        const pats = sizePatterns(n, k, 1);
+        const parts = pats.map((p) => {
+          const { text } = assignCounts(p, k);
+          return `받는 개수가 ${sizeT(p)}일 때 ${text}마다 학생 차례로 사탕을 고르는 $${prodCT(p)}=${prodC(p)}$가지`;
+        });
+        return remark(item, 1, 2, `학생마다 받을 사탕의 개수를 먼저 정하는 방법이면, ${parts.join(", ")}이다.`);
+      },
     }),
     "pair-together-with-two-equal-groups": more<[number, number]>({
       domain: "혼자 다른 조 3~7명, 같은 두 조 3~5명(학생 13명 이하)",
@@ -335,13 +409,18 @@ export const x304: HighExpansion = {
     }),
     "groups-of-at-least-t": more<[number, number]>({
       domain: "학생 5~11명, 조마다 2~4명 이상",
-      when: "두 조 이상으로 나눌 수 있다.",
+      when:
+        "인원을 나누는 방법이 둘 이상 일곱 이하이다(검토 95 — 하나뿐이면 경우를 나누지 않는다 · 검토 94 · 96 — 열을 넘으면 늘어놓기만 길다). 나누는 방법이 모두 두 조이면(학생이 최소 인원의 세 배보다 적으면) «두 조로 나누기»(two-groups-at-least-t)와 같은 셈이다(검토 98).",
       branch: "학생이 짝수 / 홀수",
       load: "학생 11명 이하",
       each: () => spread(grid(span(5, 11), span(2, 4)).filter(([n, t]) => n >= 2 * t), "groups-of-at-least-t"),
+      test: (n, t) => {
+        const k = sizePatterns(n, 0, t).length;
+        return (k < 2 || k > 7) && `인원을 나누는 방법이 ${k}가지`;
+      },
       twin: (n, t) => `${n},${t}`,
-      same: (n, t) => [`atleastk:${n},${t}`],
-      count: 5,
+      same: (n, t) => [`atleastk:${n},${t}`, ...(n < 3 * t ? [`atleast2:${n},${t},false`] : [])],
+      count: 3,
     }),
     "bracket-meet-only-in-final": more<[Part, Part]>({
       domain: "결승에서 맞붙는 두 쪽이 1 · 2 · 3 · 4팀, 팀 4~8개",
@@ -362,6 +441,12 @@ export const x304: HighExpansion = {
       twin: (a, b) => `${a},${b}`,
       same: (a, b) => [`makeup:${a},${b}`],
       count: 5,
+      // 검토 112 ~ 116: 두 조의 남학생 수와 여학생 수가 같으면 인원은 저절로 같다. 쓰이지 않는 «인원이 같은»을 뺀다.
+      prompt: `남학생 $@$명과 여학생 $@$명을 두 조로 나눌 때, 두 조의 남학생 수가 같고 여학생 수도 같은 경우의 수를 구하고, 그 과정을 서술하시오.`,
+      // 검토 112 · 115: 남학생 4명이면 «차례까지 구별해 $4P2\div 2=6$»이 구별해 센 방법의 중간값 $4C2=6$과 같아진다.
+      // 그 흔한 오류를 나누기 전의 순열의 수로 적는다.
+      patch: (item, a) =>
+        a === 2 ? remark(item, 1, 3, `남학생 한 조를 고를 때 차례까지 구별해 $${pT(4, 2)}=12$가지로 셌다.`) : item,
     }),
     /* ── 심화상 ── */
     "three-friends-in-groups": more<[number, number, 0 | 1 | 2, number]>({
@@ -375,8 +460,22 @@ export const x304: HighExpansion = {
           "three-friends-in-groups",
         ) as [number, number, 0 | 1 | 2, number][],
       twin: (a, b, form) => `${a},${b},${form}`,
-      same: (a, b, form) => [`friends3:${a},${b},${form}`],
+      // «모두 다른 조»와 «적어도 두 명이 같은 조»는 같은 인원에서 한쪽이 전체에서 다른 쪽을 뺀 것이라 같은 수로 본다
+      // (검토 125 · 127, 130 · 공개 [4,3,0]).
+      same: (a, b, form) => [`friends3:${a},${b},${form === 2 ? "two" : "some"}`],
       count: 8,
+      // 검토 123: 두 명이 $2$명인 조에 들면 그 조는 두 명으로 채워진다. «${}_{5}\mathrm{C}_{0}=1$»과 «$3\times 1\times …$»를 쓰지 않는다.
+      patch: (item, a, b, form) => {
+        if (form !== 2 || b !== 2) return item;
+        const n = a + 4;
+        const c2a = C(n - 3, a - 1);
+        const c2b = n - 3;
+        return reline(
+          item,
+          2,
+          `두 명이 $2$명인 조에 들면 그 조는 두 명으로 채워지고, 그 두 명으로 다른 $2$명인 조와 구별된다. 나머지 한 명이 $${a}$명인 조에 들면 그 조의 나머지 ${many(a - 1)}명을 남은 $${n - 3}$명 가운데에서 고르는 $${cWays(n - 3, a - 1)}$가지, 다른 $2$명인 조에 들면 그 조의 나머지 한 명을 고르는 $${c2b}$가지이다. 이 경우는 $3\\times (${c2a}+${c2b})=${3 * (c2a + c2b)}$가지이다.`,
+        );
+      },
     }),
     "bracket-strong-teams-not-paired": more<[Part, Part, boolean, number]>({
       domain: "결승에서 맞붙는 두 쪽이 1 · 2 · 3 · 4팀, 팀 5~8개, 강팀 셋 / 넷",
@@ -428,6 +527,8 @@ export const x304: HighExpansion = {
       twin: (b, g, m, k) => `${b},${g},${m},${k}`,
       same: (b, g, m, k) => [`girlall:${b},${g},${m},${k}`],
       count: 5,
+      // 검토 139 ~ 143: 난이도 근거에 공통수학1이 쓰지 않는 «여사건»을 쓰지 않는다(풀이는 «전체에서 뺀다»고 적는다).
+      why: "전체에서 남학생만으로 된 조가 있는 경우를 빼는 판단과, 남학생만으로 된 조가 둘 이상일 수 없음을 확인해 겹치는 경우가 없음을 밝혀야 한다.",
     }),
     "exactly-one-boy-pair": more<[number, number]>({
       domain: "남학생 3~5명, 여학생은 남학생보다 많고 합이 짝수(12명 이하)",
@@ -442,4 +543,4 @@ export const x304: HighExpansion = {
   }),
   extra: firmSpecs(x304Extra),
   same: {},
-};
+});

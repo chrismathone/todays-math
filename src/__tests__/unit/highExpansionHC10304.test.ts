@@ -6,7 +6,9 @@
  * 흔한 오류의 값이 정답과 다른지, 뒤 차시의 도구와 쓰지 않는 말이 없는지.
  */
 import { describe, expect, it } from "vitest";
-import { highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
+import { HIGH_LESSON_SPECS, highExpansionFamilies, highItemFamilies } from "@/lib/examStudy/families/high";
+import { sameKeys, widen } from "@/lib/examStudy/families/high/more";
+import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 import { x304 } from "@/lib/examStudy/families/high/common1/x304";
 import { x304Extra } from "@/lib/examStudy/families/high/common1/x304extra";
 import { C, P, fact } from "@/lib/examStudy/families/high/common1/counting/kit";
@@ -21,20 +23,20 @@ const all = wide.flatMap((f) =>
 
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const HC10304_CELLS = {
-  "기본 객관식": 21,
+  "기본 객관식": 15,
   "기본 단답형": 19,
   "기본 서술형": 22,
-  "응용 객관식": 24,
+  "응용 객관식": 28,
   "응용 단답형": 21,
   "응용 서술형": 15,
-  "심화하 객관식": 18,
-  "심화하 단답형": 15,
+  "심화하 객관식": 12,
+  "심화하 단답형": 14,
   "심화하 서술형": 19,
-  "심화중 객관식": 19,
-  "심화중 단답형": 22,
-  "심화중 서술형": 21,
+  "심화중 객관식": 15,
+  "심화중 단답형": 20,
+  "심화중 서술형": 19,
   "심화상 객관식": 24,
-  "심화상 단답형": 17,
+  "심화상 단답형": 15,
   "심화상 서술형": 20,
 };
 
@@ -102,14 +104,46 @@ describe("HC10304 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10304_CELLS);
   });
 
-  it("새 구조는 열다섯이고 칸마다 하나 이상이며 저마다 정한 수를 고른다", () => {
+  it("새 구조는 열다섯이고 저마다 정한 수를 고른다", () => {
     expect(x304Extra).toHaveLength(15);
-    expect(new Set(x304Extra.map((s) => `${s.difficulty} ${s.format}`)).size).toBe(15);
+    // three-friends-equal-groups 를 심화하에서 응용으로 옮겨(검토 — 난이도) 응용 객관식에 둘, 심화하 객관식에 없다.
+    expect(new Set(x304Extra.map((s) => `${s.difficulty} ${s.format}`)).size).toBe(14);
+    expect(x304Extra.find((s) => s.key === "three-friends-equal-groups")!.difficulty).toBe("응용");
     for (const s of x304Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
-      expect(f, s.key).toBeDefined();
-      expect(sizeOf(f!), s.key).toBe(s.more!.count);
+      expect(f ? sizeOf(f) : 0, s.key).toBe(s.more!.count);
     }
+    // 두 조건이 모두 답을 가르는 조건이 둘뿐이라 늘리지 않는다(검토 85 ~ 87).
+    expect(x304Extra.find((s) => s.key === "every-group-mixed")!.more!.count).toBe(0);
+  });
+
+  it("검토가 같은 수라 한 짝은 «같은 수» 열쇠가 같다", () => {
+    const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === LESSON)!.specs;
+    const of = (key: string): HighSpec => {
+      const base = specs.find((s) => s.key === key);
+      return base ? widen(base, x304.more[key]) : x304Extra.find((s) => s.key === key)!;
+    };
+    const keys = (key: string, args: unknown[]) => sameKeys(of(key), args);
+    const meets = (a: [string, unknown[]], b: [string, unknown[]]) =>
+      keys(...a).some((k) => keys(...b).includes(k));
+    // 나누기만 한 것과 나누어 준 것(검토 2 ~ 4 — 공개 1 ~ 3과 묶음의 크기가 같다)
+    expect(meets(["books-into-unequal-bundles", [2, 3, 5, true, 5]], ["books-into-unequal-bundles", [2, 3, 5, false, 2]])).toBe(true);
+    expect(meets(["books-into-unequal-bundles", [3, 4, 5, false, 2]], ["books-into-unequal-bundles", [3, 4, 5, true, 4]])).toBe(true);
+    // 조 둘에서 두 학생이 서로 다른 조 = 반장 둘이 서로 다른 조(검토 45 — 공개 [8,4,2])
+    expect(meets(["two-friends-same-or-apart", [8, 4, 2, true, 4]], ["leaders-in-separate-groups", [8, 4, 2]])).toBe(true);
+    // 조 셋에서 세 학생이 모두 다른 조 = 반장 셋이 모두 다른 조(검토 65 — 공개 [12,4,3])
+    expect(meets(["three-friends-equal-groups", [4, 3, false, 1]], ["leaders-in-separate-groups", [12, 4, 3]])).toBe(true);
+    // 공 7개를 2개 이상씩 똑같은 상자 셋에 = 학생 7명을 2명, 2명, 3명의 세 조로(검토 75 — 공개 [2,3])
+    expect(meets(["identical-boxes-three-nonempty", [7, 2]], ["students-into-teams-some-equal", [2, 3, 3]])).toBe(true);
+    // 학생 8명을 3명 이상씩 몇 조로 = 두 조로(검토 98 = 89)
+    expect(meets(["groups-of-at-least-t", [8, 3]], ["two-groups-at-least-t", [8, 3, false, 1]])).toBe(true);
+    // 같은 인원에서 «적어도 두 명»과 «모두 다른 조»(검토 125 · 127, 130 · 공개 [4,3,0])
+    expect(meets(["three-friends-in-groups", [4, 3, 1, 1]], ["three-friends-in-groups", [4, 3, 0, 1]])).toBe(true);
+    expect(meets(["three-friends-in-groups", [5, 3, 1, 2]], ["three-friends-in-groups", [5, 3, 0, 1]])).toBe(true);
+    // 여학생 조건이 쓰이지 않던 남녀 섞기와 남녀를 바꾼 «모든 조에 여학생»(검토 142 = 86)
+    expect(meets(["every-group-mixed", [5, 4, 1]], ["girl-in-every-group", [7, 5, 4, 3]])).toBe(true);
+    // «두 명만 같은 조»는 «모두 다른 조»와 세는 식이 달라 막지 않는다.
+    expect(meets(["three-friends-in-groups", [2, 3, 2, 5]], ["three-friends-in-groups", [2, 3, 0, 3]])).toBe(false);
   });
 
   it("늘린 공개 유형은 한 유형에서 열 개를 넘지 않고, 늘리지 않기로 한 유형은 비어 있다", () => {
@@ -123,6 +157,7 @@ describe("HC10304 확장 판", () => {
     for (const key of [
       "cars-with-one-driver-each",
       "students-into-teams-some-equal",
+      "identical-boxes-three-nonempty",
       "leaders-in-separate-groups",
       "card-pairs-sum-parity",
       "mixed-doubles-from-two-groups",

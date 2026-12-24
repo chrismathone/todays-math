@@ -66,6 +66,17 @@ const apart = (facts: readonly number[], errors: readonly number[]) => {
 const pairWays = (n: number) => groupWays(same(2, n / 2));
 /** 사람이 든 조 */
 const groupOf = (g: readonly (readonly string[])[], x: string) => g.find((t) => t.includes(x))!;
+/** 사람을 m명씩 이름 없는 조로 나눈 것 전부. 남은 사람 가운데 첫 사람의 조를 먼저 정해 같은 나눔을 한 번만 낸다. */
+const equalGroups = (items: readonly string[], m: number): string[][][] => {
+  if (!items.length) return [[]];
+  const [x, ...rest] = items;
+  const out: string[][][] = [];
+  for (const g of picks(rest, m - 1)) {
+    const left = rest.filter((y) => !g.includes(y));
+    for (const r of equalGroups(left, m)) out.push([[x, ...g], ...r]);
+  }
+  return out;
+};
 /** 인원이 같은 조끼리의 차례를 지운 식(조가 하나뿐이면 한 가지) */
 const groupEq = (sizes: readonly number[]) => (sizes.length <= 1 ? "1" : groupT(sizes));
 
@@ -97,7 +108,8 @@ export const x304Extra: readonly HighSpec[] = [
         ) as [number, number, number, At][],
       twin: (n, s, t) => `${n},${s},${t}`,
       same: (n, s, t) => [`chooseteams:${n},${s},${t}`],
-      count: 6,
+      // 검토 6 ~ 11: 같은 판단의 묶음은 다섯까지 — 두 갈래로 절반을 지키면 넷이다.
+      count: 4,
     }),
     make(n: number, s: number, t: number, at: At) {
       const r = 2 * s + t;
@@ -123,9 +135,9 @@ export const x304Extra: readonly HighSpec[] = [
           keepMid(v, [pick, first, two, two / 2], [
             [X, `인원이 같은 두 조를 구별해 $2!=2$로 나누지 않아 $${pick}\\times ${first}\\times ${two}=${X}$로 구했다.`],
             [G, `조에 들 학생을 뽑는 경우를 곱하지 않아 $${first}\\times ${two / 2}=${G}$로 구했다.`],
-            [X / 6, `세 조의 인원이 모두 같지 않은데도 세 조의 차례를 지우려고 $${X}\\div 3!=${X / 6}$로 구했다.`],
+            [X / 6, `세 조의 인원이 모두 같지 않은데도 세 조의 차례를 지우려고 $${pick}\\times ${first}\\times ${two}\\div 3!=${X / 6}$로 구했다.`],
             [v * 6, `나누기만 하면 되는데 세 조를 늘어놓는 $3!=6$을 곱해 $${v}\\times 6=${v * 6}$으로 구했다.`],
-            [pick + G, `뽑는 경우와 나누는 경우를 곱하지 않고 더해 $${pick}+${G}=${pick + G}$로 구했다.`],
+            [pick + G, `뽑는 경우와 나누는 경우를 곱하지 않고 더해 $${pick}+${first}\\times ${two / 2}=${pick + G}$로 구했다.`],
             [
               3 * v,
               `세 조 가운데 인원이 같은 두 조를 고르는 $3$가지를 더 곱해 $${v}\\times 3=${3 * v}$으로 구했다.`,
@@ -248,6 +260,7 @@ export const x304Extra: readonly HighSpec[] = [
       const y1 = C(n - 1, b - 1) * C(n - b, a);
       const y2 = C(n - 1, d - 1) * C(n - d, a);
       need(y1 + y2 === v, "청소를 맡는 사람으로 나눈 값이 다릅니다.");
+      need(C(n - 1, a) * C(n - a, b) === v, "A가 맡을 일을 바로 고른 값이 다릅니다.");
       const e1 = T * 6;
       const e2 = T - C(n - 1, a - 1);
       apart([T, X, v, y1, y2], [e1, e2]);
@@ -259,9 +272,9 @@ export const x304Extra: readonly HighSpec[] = [
           `사람은 서로 구별되고 사람마다 맡는 일의 수가 정해져 있으므로, A, B 순서로 맡을 일을 고르면 D가 맡을 일은 남은 것으로 정해진다. 청소를 A가 맡지 않는 경우는 모든 경우에서 청소를 A가 맡는 경우를 빼어 구한다.`,
           row(
             `세 사람에게 일을 맡기는 경우는 A가 맡을 $${a}$가지를 $${n}$가지 가운데에서 고르고 B가 맡을 $${b}$가지를 남은 $${n - a}$가지 가운데에서 골라 $${cT(n, a)}\\times ${cv(n - a, b)}=${C(n, a)}\\times ${C(n - a, b)}=${T}$가지이다.`,
-            `A, B 순서로 맡을 일을 고르면 된다는 것은 밝혔으나 모든 경우의 수를 구하지 않았다.`,
+            `A, B 순서로 맡을 일을 고르면 된다는 것은 밝혔으나 모든 경우의 수를 구하지 않았거나 잘못 셌다.`,
             startOf(
-              `청소를 맡는 사람으로 나누는 방법이면, 청소를 B가 맡는 경우는 B가 맡을 나머지 일 ${many(b - 1)}가지를 청소가 아닌 $${n - 1}$가지 가운데에서 고르고 A가 맡을 $${a}$가지를 남은 $${n - b}$가지 가운데에서 골라 $${cv(n - 1, b - 1)}\\times ${cv(n - b, a)}=${y1}$가지이다.`,
+              `청소를 맡는 사람으로 나누는 방법이면, 청소를 B가 맡는 경우는 B가 맡을 나머지 일 ${many(b - 1)}가지를 청소가 아닌 $${n - 1}$가지 가운데에서 고르고 A가 맡을 $${a}$가지를 남은 $${n - b}$가지 가운데에서 골라 $${cv(n - 1, b - 1)}\\times ${cv(n - b, a)}=${y1}$가지이다. A가 맡을 일을 바로 고르는 방법이면, A가 맡을 $${a}$가지를 청소가 아닌 $${n - 1}$가지 가운데에서 고르는 $${cWays(n - 1, a)}$가지이다.`,
               y1,
             ),
             [
@@ -272,9 +285,9 @@ export const x304Extra: readonly HighSpec[] = [
           ),
           row(
             `이 가운데 청소를 A가 맡는 경우는 A가 맡을 나머지 일 ${many(a - 1)}가지를 청소가 아닌 $${n - 1}$가지 가운데에서 고르고 B가 맡을 $${b}$가지를 남은 $${n - a}$가지 가운데에서 골라 $${cv(n - 1, a - 1)}\\times ${cv(n - a, b)}=${X}$가지이다. 따라서 구하는 경우의 수는 $${T}-${X}=${v}$이다.`,
-            `청소를 A가 맡는 경우를 빼야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았다.`,
+            `청소를 A가 맡는 경우를 빼야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았거나 잘못 셌다.`,
             [
-              `청소를 D가 맡는 경우도 같은 방법으로 $${cv(n - 1, d - 1)}\\times ${cv(n - d, a)}=${y2}$가지이므로, 구하는 경우의 수는 $${y1}+${y2}=${v}$이다.`,
+              `청소를 D가 맡는 경우도 같은 방법으로 $${cv(n - 1, d - 1)}\\times ${cv(n - d, a)}=${y2}$가지이므로, 구하는 경우의 수는 $${y1}+${y2}=${v}$이다. A가 맡을 일을 바로 고른 방법이면, B가 맡을 $${b}$가지를 남은 $${n - a}$가지 가운데에서 골라 곱한 $${C(n - 1, a)}\\times ${cv(n - a, b)}=${v}$이다.`,
               v,
             ],
             [
@@ -324,7 +337,8 @@ export const x304Extra: readonly HighSpec[] = [
         ) as [number, number, At][],
       twin: (n, k) => `${n},${k}`,
       same: (n, k) => [`rivals:${n},${k}`],
-      count: 6,
+      // 검토 33 ~ 38: 같은 판단의 묶음은 다섯까지 — 두 갈래로 절반을 지키면 넷이다.
+      count: 4,
     }),
     make(n: number, k: number, at: At) {
       const r = 2 * k;
@@ -512,7 +526,7 @@ export const x304Extra: readonly HighSpec[] = [
           `방은 서로 다르므로 방마다 들어갈 학생을 고르면 되고, 인원이 같은 두 방도 차례를 지우지 않는다. A와 B가 함께 드는 방으로 경우를 나눈다.`,
           row(
             inP,
-            `A와 B가 함께 드는 방으로 경우를 나누어야 한다는 것은 밝혔으나 $${p}$인실에 드는 경우의 수를 구하지 않았다.`,
+            `A와 B가 함께 드는 방으로 경우를 나누어야 한다는 것은 밝혔으나 $${p}$인실에 드는 경우의 수를 구하지 않았거나 잘못 셌다.`,
             startOf(
               `전체에서 빼는 방법이면, 세 방에 배정하는 경우는 모두 $${cT(n, p)}\\times ${cv(n - p, q)}=${T}$가지이다.`,
               T,
@@ -525,7 +539,7 @@ export const x304Extra: readonly HighSpec[] = [
           ),
           row(
             `${inQ}, $${q}$인실은 두 방이므로 $${w1}\\times 2=${w}$가지이다. 따라서 구하는 경우의 수는 $${u}+${w}=${v}$이다.`,
-            `$${q}$인실에 드는 경우도 세어야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았다.`,
+            `$${q}$인실에 드는 경우도 세어야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았거나 잘못 셌다.`,
             [
               `A와 B가 서로 다른 방에 드는 경우는, 한 명이 $${p}$인실에 들고 다른 한 명이 $${q}$인실에 드는 경우가 $${p}$인실에 드는 사람 $2$가지와 $${q}$인실 $2$가지를 곱해 $4\\times ${cv(n - 2, p - 1)}\\times ${cv(n - p - 1, q - 1)}=${Y1}$가지, 두 사람이 서로 다른 $${q}$인실에 드는 경우가 $2\\times ${cv(n - 2, q - 1)}\\times ${cv(n - q - 1, p)}=${Y2}$가지이다. 따라서 구하는 경우의 수는 $${T}-(${Y1}+${Y2})=${v}$이다.`,
               v,
@@ -550,10 +564,11 @@ export const x304Extra: readonly HighSpec[] = [
   }),
 
   /* ── 심화하 ── */
+  // 검토(난이도): three-friends-equal-groups 는 응용으로 옮겼다. 고르는 차례를 지키려고 자리는 그대로 둔다.
   spec({
     key: "three-friends-equal-groups",
     format: "객관식",
-    difficulty: "심화하",
+    difficulty: "응용",
     title: "인원이 같은 조로 나눌 때 세 학생이 모두 다른 조 · 모두 같은 조에 드는 경우",
     ability: "reasoning",
     plan: "세 학생이 모두 다른 조에 들면 그 조들이 세 학생으로 구별되어 나누지 않고, 모두 같은 조에 들면 남은 조끼리만 차례를 지운다.",
@@ -566,38 +581,48 @@ export const x304Extra: readonly HighSpec[] = [
     ],
     args: [],
     more: more<[number, number, boolean, At]>({
-      domain: "조 3~4개, 조마다 2~4명(학생 12명 이하), 모두 다른 조 / 모두 같은 조",
-      when: "모두 같은 조는 조마다 세 명 이상이다.",
+      domain: "조 3~5개, 조마다 2~4명(학생 12명 이하), 모두 다른 조 / 모두 같은 조",
+      when: "모두 다른 조는 세 학생이 들지 않는 조가 있다(조 넷 · 다섯). 조가 셋이면 반장 셋이 서로 다른 조에 드는 공개한 셈과 같다(검토 65 — 공개 [12,4,3]). 모두 같은 조는 조 셋 · 넷이고 조마다 세 명 이상이다.",
       branch: "모두 다른 조 / 모두 같은 조",
       load: "학생 12명 이하",
       each: () =>
         withAt(
-          grid(span(2, 4), [3, 4], [false, true]).filter(
-            ([m, k, tog]) => m * k <= 12 && (!tog || m >= 3),
+          grid(span(2, 4), [3, 4, 5], [false, true]).filter(
+            ([m, k, tog]) => m * k <= 12 && (tog ? m >= 3 && k <= 4 : k >= 4),
           ),
           "three-friends-equal-groups",
         ) as [number, number, boolean, At][],
       twin: (m, k, tog) => `${m},${k},${tog}`,
-      same: (m, k, tog) => [`friends3eq:${m},${k},${tog}`],
+      same: (m, k, tog) => [`friends3eq:${m},${k},${tog}`, ...(!tog && k === 3 ? [`lead:${m},3`] : [])],
       count: 6,
     }),
     make(m: number, k: number, tog: boolean, at: At) {
       const n = m * k;
       const T = groupWays(same(m, k));
       if (!tog) {
-        const fill = k === 3 ? [m - 1, m - 1, m - 1] : [m - 1, m - 1, m - 1, m];
-        const v = prodC(fill);
+        // A, B, D의 조를 차례로 채우고(남은 학생은 한 묶음), 세 학생이 들지 않는 조가 둘이면 그 두 조의 차례를 지운다.
+        const fill = k === 3 ? [m - 1, m - 1, m - 1] : [m - 1, m - 1, m - 1, m * (k - 3)];
+        const named = prodC(fill);
+        const restW = k <= 4 ? 1 : groupWays(same(m, k - 3));
+        const v = named * restW;
         const allTog = m >= 3 ? C(n - 3, m - 3) * groupWays(same(m, k - 1)) : 0;
-        const toLast = k === 3 ? "" : ` 남은 $${m}$명은 넷째 조가 된다.`;
+        const toLast =
+          k === 3
+            ? ""
+            : k === 4
+              ? ` 남은 $${m}$명은 넷째 조가 된다.`
+              : ` 남은 $${m * (k - 3)}$명을 $${m}$명씩 $${k - 3}$개의 조로 나누면, 이 조들에는 A, B, D가 들지 않아 서로 구별되지 않으므로 $${groupT(same(m, k - 3))}$가지이다.`;
         return {
           branch: "모두 다른 조",
           form: 0,
           slots: [n, m, k],
           answer: `$${v}$`,
           steps: [
-            `A, B, D가 모두 서로 다른 조에 들면 그 세 조는 A의 조, B의 조, D의 조로 구별되므로 인원이 같아도 조의 차례를 지울 필요가 없다.`,
+            `A, B, D가 모두 서로 다른 조에 들면 그 세 조는 A의 조, B의 조, D의 조로 구별되므로 인원이 같아도 조의 차례를 지울 필요가 없다.${k === 5 ? " 세 학생이 들지 않는 두 조는 그렇지 않다." : ""}`,
             `A, B, D가 아닌 $${n - 3}$명 가운데에서 A의 조, B의 조, D의 조에 들 학생을 ${many(m - 1)}명씩 차례로 고른다.${toLast}`,
-            `따라서 구하는 경우의 수는 $${prodCT(fill)}=${v}$이다.`,
+            k === 5
+              ? `따라서 곱의 법칙에 의하여 구하는 경우의 수는 $${prodCT(fill)}\\times ${restW}=${v}$이다.`
+              : `따라서 구하는 경우의 수는 $${prodCT(fill)}=${v}$이다.`,
           ],
           wrong: placed(
             v,
@@ -623,8 +648,16 @@ export const x304Extra: readonly HighSpec[] = [
                 : []),
               [
                 C(n - 3, m - 1) ** 2,
-                `B의 조에 들 학생도 A, B, D가 아닌 $${n - 3}$명 모두에서 고른다고 보아 $${cv(n - 3, m - 1)}\\times ${cv(n - 3, m - 1)}=${C(n - 3, m - 1) ** 2}$으로 구했다.`,
+                `B의 조에 들 학생도 A, B, D가 아닌 $${n - 3}$명 모두에서 다시 고르고, D의 조에 들 학생을 고르는 경우${k === 5 ? "와 남은 학생을 두 조로 나누는 경우" : ""}는 곱하지 않아 $${cv(n - 3, m - 1)}\\times ${cv(n - 3, m - 1)}=${C(n - 3, m - 1) ** 2}$으로 구했다.`,
               ],
+              ...(k === 5
+                ? ([
+                    [
+                      named * prodC(same(m, k - 3)),
+                      `세 학생이 들지 않는 두 조의 차례를 지우지 않아 $${prodCT(fill)}\\times ${cv(2 * m, m)}=${named * prodC(same(m, k - 3))}$으로 구했다.`,
+                    ],
+                  ] as [number, string][])
+                : []),
             ]),
             at,
           ),
@@ -676,7 +709,7 @@ export const x304Extra: readonly HighSpec[] = [
     check([n, m, k], form) {
       fresh();
       const [N, M, K] = [n, m, k].map(int);
-      need(N === M * K && M >= 2 && (K === 3 || K === 4) && N <= 12, "조건이 알맞지 않습니다.");
+      need(N === M * K && M >= 2 && K >= 3 && K <= 5 && N <= 12, "조건이 알맞지 않습니다.");
       const ok = splits(people(N), same(M, K)).filter((g) => {
         const set = new Set(["p1", "p2", "p3"].map((x) => groupOf(g, x)));
         return form === 0 ? set.size === 3 : set.size === 1;
@@ -797,7 +830,7 @@ export const x304Extra: readonly HighSpec[] = [
           `반장은 서로 다른 조에 들므로 조는 각각 반장으로 구별된다. 따라서 반장이 아닌 학생을 반장의 조에 배정하는 것으로 세면 되고, 조의 차례를 지울 필요가 없다. E와 F가 서로 다른 조에 드는 경우는 모든 경우에서 E와 F가 같은 조에 드는 경우를 빼어 구한다.`,
           row(
             `반장이 아닌 학생 $${n - k}$명을 반장의 조마다 $${m - 1}$명씩 배정하는 경우는 $${prodCT(fill)}=${T}$가지이다.`,
-            `조가 반장으로 구별되어 나머지 학생을 반장의 조에 배정하면 된다는 것은 밝혔으나 그 경우의 수를 구하지 않았다.`,
+            `조가 반장으로 구별되어 나머지 학생을 반장의 조에 배정하면 된다는 것은 밝혔으나 그 경우의 수를 구하지 않았거나 잘못 셌다.`,
             startOf(
               `두 사람의 조를 먼저 정하는 방법이면, E가 들 반장의 조를 고르는 경우는 $${k}$가지, F가 들 다른 반장의 조를 고르는 경우는 $${k - 1}$가지이다.`,
               k * (k - 1),
@@ -807,7 +840,7 @@ export const x304Extra: readonly HighSpec[] = [
           ),
           row(
             `${togT} $${X}$가지이다. 따라서 구하는 경우의 수는 $${T}-${X}=${v}$이다.`,
-            `E와 F가 같은 조에 드는 경우를 빼야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았다.`,
+            `E와 F가 같은 조에 드는 경우를 빼야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았거나 잘못 셌다.`,
             [
               `그다음 남은 $${n - k - 2}$명 가운데에서 E의 조와 F의 조에 더 들 학생을 ${many(m - 2)}명씩${k === 3 ? `, 남은 반장의 조에 들 학생을 $${m - 1}$명` : ""} 차례로 고르면 ${prodCT(sides) === `${Fv}` ? `$${Fv}$` : `$${prodCT(sides)}=${Fv}$`}가지이므로, 구하는 경우의 수는 ${k === 2 ? `$2\\times ${Fv}=${v}$` : `$${k}\\times ${k - 1}\\times ${Fv}=${v}$`}이다.`,
               v,
@@ -860,18 +893,19 @@ export const x304Extra: readonly HighSpec[] = [
     prompt: `남학생 $@$명과 여학생 $@$명을 $@$명씩 세 조로 나눌 때, 모든 조에 남학생과 여학생이 적어도 한 명씩 드는 경우의 수는?`,
     args: [],
     more: more<[number, number, At]>({
-      domain: "조마다 3~4명, 남학생 3명부터 여학생과 같은 수까지",
-      when: "모든 조에 남녀가 함께 들 수 있다(남학생과 여학생이 모두 세 명 이상). 남녀를 바꾼 것은 같은 문항으로 본다.",
-      branch: "남학생을 나누는 인원이 한 가지 / 두 가지 이상",
-      load: "학생 12명 이하",
+      domain: "조마다 3~5명, 남학생 3명부터 여학생과 같은 수까지",
+      when: "«남학생이 적어도 한 명» · «여학생이 적어도 한 명»이 모두 답을 가른다 — 남학생 · 여학생 모두 한 조 인원보다 두 명 이상 많다(검토 85 ~ 87: 남학생이 그보다 적으면 남학생이 조마다 드는 것만으로 여학생도 조마다 들어 한 조건이 쓰이지 않는다). 그런 조건은 (6, 6, 4명씩) · (7, 8, 5명씩) 둘뿐이고, 새 구조는 답이 같은 문항의 상한(전체의 3분의 1)과 갈래 절반 때문에 넷부터 고를 수 있어 늘리지 않는다. 남녀를 바꾼 것은 같은 문항으로 본다.",
+      branch: "남학생을 나누는 인원이 두 가지 / 세 가지",
+      load: "학생 15명 이하",
       each: () =>
         withAt(
-          grid(span(3, 6), [3, 4]).filter(([b, m]) => b <= 3 * m - b),
+          grid(span(3, 7), [3, 4, 5]).filter(([b, m]) => b <= 3 * m - b && b >= m + 2 && 3 * m - b >= m + 2),
           "every-group-mixed",
         ) as [number, number, At][],
       twin: (b, m) => `${b},${m}`,
-      same: (b, m) => [`mixed3:${b},${m}`],
-      count: 4,
+      // 여학생 조건이 쓰이지 않는 조건이면 «모든 조에 남학생이 든다»만 남아, 남녀를 바꾼 girl-in-every-group 과 같은 셈이다(검토 142 · 86).
+      same: (b, m) => [`mixed3:${b},${m}`, ...(b <= m + 1 ? [`girlall:${3 * m - b},${b},${m},3`] : [])],
+      count: 0,
     }),
     make(b: number, m: number, at: At) {
       const g = 3 * m - b;
@@ -898,7 +932,7 @@ export const x304Extra: readonly HighSpec[] = [
       const caseT = (p: readonly number[], i: number) =>
         `남학생이 ${sizeT(p)}로 나뉘면, 남학생을 나누는 경우는 $${groupEq(p)}$가지이고, 이때 세 조는 든 남학생으로 서로 구별되므로 여학생을 조마다 ${p.map((x) => `$${m - x}$명`).join(", ")}씩 배정하는 경우는 $${prodCT(p.map((x) => m - x))}=${girls[i]}$가지이다. 곱하면 $${boys[i]}\\times ${girls[i]}=${parts[i]}$가지이다.`;
       return {
-        branch: pats.length === 1 ? "남학생을 나누는 인원이 한 가지" : "남학생을 나누는 인원이 두 가지 이상",
+        branch: pats.length === 2 ? "남학생을 나누는 인원이 두 가지" : "남학생을 나누는 인원이 세 가지",
         slots: [b, g, m],
         answer: `$${v}$`,
         steps: [
@@ -951,12 +985,12 @@ export const x304Extra: readonly HighSpec[] = [
     check([b, g, m]) {
       fresh();
       const [B, G, M] = [b, g, m].map(int);
-      need(B + G === 3 * M && B >= 3 && G >= 3 && M >= 3 && B + G <= 12, "조건이 알맞지 않습니다.");
+      need(B + G === 3 * M && B >= 3 && G >= 3 && M >= 3 && B + G <= 15, "조건이 알맞지 않습니다.");
       const who = [...range(1, B).map((i) => `a${i}`), ...range(1, G).map((i) => `b${i}`)];
-      const ok = splits(who, same(M, 3)).filter((t) =>
+      const ok = equalGroups(who, M).filter((t) =>
         t.every((x) => x.some((y) => y[0] === "a") && x.some((y) => y[0] === "b")),
       );
-      return res(kinds(ok, unnamed));
+      return res(ok.length);
     },
   }),
   spec({
@@ -972,11 +1006,11 @@ export const x304Extra: readonly HighSpec[] = [
     prompt: `학생 $@$명을 두 명 또는 세 명으로 이루어진 조 몇 개로 나눌 때, 학생 A와 B가 같은 조에 드는 경우의 수를 구하시오.`,
     args: [],
     more: more<[number]>({
-      domain: "학생 5~10명",
-      when: "두 명 또는 세 명인 조로 나눌 수 있다.",
-      branch: "조의 인원의 짝이 한 가지 / 두 가지 이상",
+      domain: "학생 6~10명",
+      when: "두 명 또는 세 명인 조로 나눌 수 있다. 학생 5명은 (3, 2) 하나뿐이고 A, B가 드는 조로 나누어도 $3+1$가지라 뺀다(검토 100).",
+      branch: "학생이 짝수(두 명인 조만으로 나누는 방법이 있음) / 홀수",
       load: "학생 10명 이하",
-      each: () => spread(span(5, 10).map((n) => [n] as [number]), "pair-together-in-twos-and-threes"),
+      each: () => spread(span(6, 10).map((n) => [n] as [number]), "pair-together-in-twos-and-threes"),
       twin: (n) => `${n}`,
       same: (n) => [`twothree:${n}`],
       count: 4,
@@ -1005,7 +1039,7 @@ export const x304Extra: readonly HighSpec[] = [
         }
       const v = cases.reduce((t, c) => t + c.w, 0);
       return {
-        branch: pats.length === 1 ? "조의 인원의 짝이 한 가지" : "조의 인원의 짝이 두 가지 이상",
+        branch: n % 2 === 0 ? "학생이 짝수" : "학생이 홀수",
         slots: [n],
         answer: `$${v}$`,
         steps: [
@@ -1050,7 +1084,8 @@ export const x304Extra: readonly HighSpec[] = [
         ),
       twin: (n, t) => `${n},${t}`,
       same: (n, t) => [`anysize:${n},${t}`],
-      count: 6,
+      // 검토 106 ~ 111: 같은 판단의 묶음은 다섯까지 — 두 갈래로 절반을 지키면 넷이다.
+      count: 4,
     }),
     make(n: number, t: number) {
       const even = n % 2 === 0;
@@ -1070,7 +1105,7 @@ export const x304Extra: readonly HighSpec[] = [
       const e2 = range(t, n - 1).reduce((a, s) => a + term(s), 0);
       apart([p1, p2, e, v, T, sameAB], [e1, e2]);
       const listT = (ss: readonly number[]) =>
-        ss.map((s) => `$${cv(n - 2, s - 1)}=${term(s)}$`).join(", ");
+        ss.map((s) => `$${cT(n - 2, s - 1)}=${term(s)}$`).join(", ");
       const sumOf = (ss: readonly number[]) =>
         ss.length > 1
           ? `$${ss.map(term).join("+")}=${ss.reduce((a, s) => a + term(s), 0)}$`
@@ -1085,7 +1120,7 @@ export const x304Extra: readonly HighSpec[] = [
           `A와 B는 서로 다른 조에 들므로 두 조는 A의 조와 B의 조로 구별된다. A의 조의 인원이 $s$명이면 A와 함께 들 $s-1$명을 A, B가 아닌 $${n - 2}$명 가운데에서 고르고, 나머지는 B의 조에 든다. 두 조 모두 $${t}$명 이상이므로 $s$는 $${t}$부터 $${n - t}$까지이다.`,
           row(
             `A의 조가 B의 조보다 적은 경우는 A의 조가 ${span2(small)}이므로 ${listT(small)}가지이고, 모두 ${sumOf(small)}가지이다.`,
-            `A의 조의 인원으로 경우를 나누어야 한다는 것은 밝혔으나 A의 조가 더 적은 경우의 수를 구하지 않았다.`,
+            `A의 조의 인원으로 경우를 나누어야 한다는 것은 밝혔으나 A의 조가 더 적은 경우의 수를 구하지 않았거나 잘못 셌다.`,
             startOf(
               `전체에서 빼는 방법이면, A와 B를 생각하지 않고 조마다 $${t}$명 이상이 되도록 두 조로 나누는 경우는 작은 조의 인원으로 나누어 ${halves
                 .map((k) =>
@@ -1102,7 +1137,7 @@ export const x304Extra: readonly HighSpec[] = [
           ),
           row(
             `A의 조가 더 많은 경우는 A의 조가 ${span2(big)}이므로 ${listT(big)}가지이고, 모두 ${sumOf(big)}가지이다.${even ? ` 두 조의 인원이 같은 경우는 A의 조가 $${n / 2}$명이고, 두 조가 A의 조와 B의 조로 구별되므로 나누지 않고 $${cv(n - 2, n / 2 - 1)}=${e}$가지이다.` : ""} 따라서 구하는 경우의 수는 $${[p1, p2, ...(even ? [e] : [])].join("+")}=${v}$이다.`,
-            `A의 조가 더 많은 경우${even ? "와 두 조의 인원이 같은 경우" : ""}도 세어야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았다.`,
+            `A의 조가 더 많은 경우${even ? "와 두 조의 인원이 같은 경우" : ""}도 세어야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았거나 잘못 셌다.`,
             [
               `A와 B가 같은 조에 드는 경우는 그 조의 인원이 $${togs[0]}$명부터 $${togs.at(-1)}$명까지이고 그 조가 두 사람으로 구별되므로 $${togs.map((s) => C(n - 2, s - 2)).join("+")}=${sameAB}$가지이다. 따라서 구하는 경우의 수는 $${T}-${sameAB}=${v}$이다.`,
               v,
@@ -1143,18 +1178,18 @@ export const x304Extra: readonly HighSpec[] = [
     concepts: [2, 1],
     pre: [COMBINATION, PRODUCT_RULE],
     prompt: [
-      `부부 $@$쌍을 $@$명씩 두 조로 나눌 때, 같은 조에 함께 든 부부가 한 쌍도 없는 경우의 수는?`,
+      `부부 $@$쌍을 $@$명씩 두 조로 나눌 때, 같은 조에 함께 든 부부가 적어도 한 쌍인 경우의 수는?`,
       `부부 $@$쌍을 $@$명씩 두 조로 나눌 때, 같은 조에 함께 든 부부가 정확히 $@$쌍인 경우의 수는?`,
     ],
     args: [],
     more: more<[number, number, At]>({
-      domain: "부부 3~6쌍, 같은 조에 함께 든 부부 0 · 2 · 4쌍",
-      when: "함께 든 부부는 조마다 같은 수이므로 짝수 쌍만 묻는다.",
-      branch: "함께 든 부부가 없음 / 두 쌍 / 네 쌍",
+      domain: "부부 3~6쌍, 같은 조에 함께 든 부부 적어도 한 쌍 · 정확히 2 · 4쌍",
+      when: "함께 든 부부는 조마다 같은 수이므로 정확한 수는 짝수 쌍만 묻는다. «한 쌍도 없음»은 부부마다 2가지씩 곱해 2로 나누기만 해서(검토 117 · 120) 그것을 전체에서 빼는 «적어도 한 쌍»으로 묻는다. 부부 3쌍이면 «적어도 한 쌍»이 «정확히 두 쌍»과 같아 뺀다.",
+      branch: "함께 든 부부가 적어도 한 쌍 / 두 쌍 / 네 쌍",
       load: "학생 12명 이하",
       each: () =>
         withAt(
-          grid(span(3, 6), [0, 1, 2]).filter(([n, j]) => 2 * j <= n),
+          grid(span(3, 6), [0, 1, 2]).filter(([n, j]) => 2 * j <= n && (j > 0 || n >= 4)),
           "couples-in-two-groups",
         ) as [number, number, At][],
       twin: (n, j) => `${n},${j}`,
@@ -1166,20 +1201,27 @@ export const x304Extra: readonly HighSpec[] = [
       const a = C(n, j);
       const b = C(n - j, j);
       const two = 2 ** free;
-      const v = (a * b * two) / 2;
       const all = C(2 * n, n) / 2;
+      // 함께 든 부부가 한 쌍도 없는 경우(«적어도 한 쌍»은 전체에서 이것을 뺀다)
+      const none = two / 2;
+      const v = j === 0 ? all - none : (a * b * two) / 2;
+      const ex2 = (n * (n - 1) * 2 ** (n - 2)) / 2;
       const twoT = free === 1 ? "2" : `2^{${free}}`;
       const timesTwo = free === 0 ? "" : `\\times ${twoT}`;
       const slips: [number, string][] =
         j === 0
           ? [
-              [two, `두 조를 구별해 $2!=2$로 나누지 않아 $${twoT}=${two}$으로 구했다.`],
+              [none, `구하는 것과 반대로 함께 든 부부가 한 쌍도 없는 경우 $${none}$을 골랐다.`],
               [all, `조건을 쓰지 않고 $${2 * n}$명을 $${n}$명씩 나누는 경우를 모두 세어 $${cT(2 * n, n)}\\div 2!=${all}$로 구했다.`],
-              [all - v, `함께 든 부부가 있는 경우를 세어 $${all}-${v}=${all - v}$로 구했다.`],
-              [fact(n), `부부마다 두 사람을 나누는 경우를 곱하지 않고 부부를 늘어놓아 $${n}!=${fact(n)}$로 구했다.`],
-              [two * 2, `부부마다 $2$가지씩 곱한 뒤 두 조를 바꾸는 $2$를 또 곱해 $${two}\\times 2=${two * 2}$로 구했다.`],
-              [n, `부부마다 $2$가지씩을 곱하지 않고 더한 뒤 두 조의 차례를 지워 $(${same(2, n).join("+")})\\div 2=${n}$으로 구했다.`],
-              [v / 2, `두 조의 차례를 지운 뒤 첫째 부부가 어느 조에 드는지도 정해졌다고 보아 한 번 더 나누어 $${v}\\div 2=${v / 2}$로 구했다.`],
+              [all - two, `함께 든 부부가 없는 경우를 셀 때 두 조의 차례를 지우지 않아 $${all}-${twoT}=${all - two}$로 구했다.`],
+              [C(2 * n, n) - none, `모든 경우를 셀 때 두 조의 차례를 지우지 않아 $${cT(2 * n, n)}-${none}=${C(2 * n, n) - none}$로 구했다.`],
+              [
+                C(2 * n, n) - two,
+                `두 조를 구별해 센 모든 경우와 함께 든 부부가 없는 경우를 $2$로 나누지 않아 $${cT(2 * n, n)}-${twoT}=${C(2 * n, n) - two}$로 구했다.`,
+              ],
+              [all + none, `함께 든 부부가 없는 경우를 빼지 않고 더해 $${all}+${none}=${all + none}$로 구했다.`],
+              [ex2, `함께 든 부부가 정확히 두 쌍인 경우만 세어 $${n}\\times ${n - 1}\\times 2^{${n - 2}}\\div 2=${ex2}$로 구했다.`],
+              [all - fact(n), `함께 든 부부가 없는 경우를 부부를 늘어놓는 $${n}!=${fact(n)}$가지로 세어 $${all}-${fact(n)}=${all - fact(n)}$로 구했다.`],
             ]
           : [
               [2 * v, `두 조를 구별해 $2!=2$로 나누지 않아 $${a}\\times ${b}${timesTwo}=${2 * v}$로 구했다.`],
@@ -1207,23 +1249,24 @@ export const x304Extra: readonly HighSpec[] = [
               ],
             ];
       return {
-        branch: ["함께 든 부부가 없음", "함께 든 부부가 두 쌍", "함께 든 부부가 네 쌍"][j],
+        branch: ["함께 든 부부가 적어도 한 쌍", "함께 든 부부가 두 쌍", "함께 든 부부가 네 쌍"][j],
         form: j === 0 ? 0 : 1,
         slots: j === 0 ? [n, n] : [n, n, 2 * j],
         answer: `$${v}$`,
         steps:
           j === 0
             ? [
-                `함께 든 부부가 없으면 부부마다 두 사람이 서로 다른 조에 든다.`,
-                `두 조를 잠시 첫째 조와 둘째 조로 구별하면, 부부마다 누가 첫째 조에 드는지 $2$가지씩이므로 $${twoT}=${two}$가지이다.`,
-                `두 조는 인원이 같아 서로 구별되지 않으므로 두 조를 바꾼 것이 두 번씩 세어졌다. 따라서 구하는 경우의 수는 $${two}\\div 2=${v}$이다.`,
+                `같은 조에 함께 든 부부가 적어도 한 쌍인 경우는 두 조로 나누는 모든 경우에서 함께 든 부부가 한 쌍도 없는 경우를 뺀 것이다.`,
+                `$${2 * n}$명을 $${n}$명씩 두 조로 나누는 모든 경우는 두 조의 인원이 같아 서로 구별되지 않으므로 $${cT(2 * n, n)}\\div 2!=${all}$가지이다.`,
+                `함께 든 부부가 없으면 부부마다 두 사람이 서로 다른 조에 든다. 두 조를 잠시 첫째 조와 둘째 조로 구별하면 부부마다 누가 첫째 조에 드는지 $2$가지씩이므로 $${twoT}=${two}$가지이고, 두 조를 바꾼 것이 두 번씩 세어졌으므로 $${two}\\div 2=${none}$가지이다.`,
+                `따라서 구하는 경우의 수는 $${all}-${none}=${v}$이다.`,
               ]
             : [
                 `한 조에 함께 든 부부가 $k$쌍이면 그 조에서 짝 없이 든 $${n}-2k$명의 짝은 모두 다른 조에 든다. 다른 조도 $${n}$명이므로 그 조에 함께 든 부부도 $k$쌍이다. 따라서 함께 든 부부가 정확히 $${2 * j}$쌍이면 조마다 $${j}$쌍씩이다.`,
                 `두 조를 잠시 첫째 조와 둘째 조로 구별하면, 첫째 조에 함께 들 부부 ${many(j)}쌍을 고르는 경우는 $${cWays(n, j)}$가지, 둘째 조에 함께 들 부부 ${many(j)}쌍을 남은 $${n - j}$쌍 가운데에서 고르는 경우는 $${cWays(n - j, j)}$가지이다.${free === 0 ? "" : free === 1 ? ` 남은 $1$쌍은 누가 첫째 조에 드는지 $2$가지이다.` : ` 남은 $${free}$쌍은 부부마다 누가 첫째 조에 드는지 $2$가지씩이므로 $${twoT}=${two}$가지이다.`}`,
                 `두 조는 인원이 같아 서로 구별되지 않으므로 두 조를 바꾼 것이 두 번씩 세어졌다. 따라서 구하는 경우의 수는 $${a}\\times ${b}${timesTwo}\\div 2=${v}$이다.`,
               ],
-        wrong: placed(v, keepMid(v, [a, b, two], slips), at),
+        wrong: placed(v, j === 0 ? keep(v, slips) : keepMid(v, [a, b, two], slips), at),
       };
     },
     check(slots, form) {
@@ -1231,14 +1274,18 @@ export const x304Extra: readonly HighSpec[] = [
       const [N, M] = [slots[0], slots[1]].map(int);
       const want = form === 0 ? 0 : int(slots[2]);
       need(
-        N === M && N >= 3 && N <= 6 && (form === 0 || (want % 2 === 0 && want >= 2)),
+        N === M && N >= 3 && N <= 6 && (form === 0 ? N >= 4 : want % 2 === 0 && want >= 2),
         "조건이 알맞지 않습니다.",
       );
       // 남편 hi와 아내 wi가 부부이다.
       const who = range(1, N).flatMap((i) => [`h${i}`, `w${i}`]);
       const together = (g: readonly string[]) =>
         range(1, N).filter((i) => g.includes(`h${i}`) && g.includes(`w${i}`)).length;
-      const ok = splits(who, [N, N]).filter((t) => together(t[0]) + together(t[1]) === want);
+      // 꼴 0은 함께 든 부부가 적어도 한 쌍, 꼴 1은 정확히 want쌍
+      const ok = splits(who, [N, N]).filter((t) => {
+        const c = together(t[0]) + together(t[1]);
+        return form === 0 ? c > 0 : c === want;
+      });
       return res(kinds(ok, unnamed));
     },
   }),
@@ -1258,14 +1305,14 @@ export const x304Extra: readonly HighSpec[] = [
     ],
     args: [],
     more: more<[number, boolean]>({
-      domain: "부부 3~6쌍, 어느 부부도 짝이 아님 / 정확히 한 부부만 짝",
-      when: "부부가 셋 이상이다. 공개한 «couples-into-pairs»는 아무나 두 명씩 묶고, 이것은 남녀 한 명씩 짝 짓는다(전체가 k!이고 값이 다르다).",
+      domain: "부부 5~6쌍, 어느 부부도 짝이 아님 / 정확히 한 부부만 짝",
+      when: "부부가 다섯 이상이다 — 네 쌍 이하는 사다리가 짧아 답이 바로 나온다(검토 136 — 4×2). 공개한 «couples-into-pairs»는 아무나 두 명씩 묶고, 이것은 남녀 한 명씩 짝 짓는다(전체가 k!이고 값이 다르다).",
       branch: "어느 부부도 짝이 아님 / 정확히 한 부부만 짝",
       load: "부부 6쌍 이하",
-      each: () => spread(grid(span(3, 6), [false, true]), "mixed-pairs-no-couple"),
+      each: () => spread(grid(span(5, 6), [false, true]), "mixed-pairs-no-couple"),
       twin: (n, one) => `${n},${one}`,
       same: (n, one) => [`mixcouple:${n},${one}`],
-      count: 6,
+      count: 4,
     }),
     make(n: number, one: boolean) {
       const top = one ? n - 1 : n;
@@ -1372,7 +1419,7 @@ export const x304Extra: readonly HighSpec[] = [
           `먼저 짝을 짓고, 지은 짝을 조로 묶는 두 단계로 센다. 두 단계 모두 크기가 같은 묶음은 서로 구별되지 않으므로 그 차례를 지운다.`,
           row(
             `학생 $${n}$명을 두 명씩 짝 $${p}$개로 나누는 경우는 $${groupT(same(2, p))}$가지이다.`,
-            `짝을 짓는 경우와 조로 묶는 경우를 곱하면 된다는 것은 밝혔으나 짝을 짓는 경우의 수를 구하지 않았다.`,
+            `짝을 짓는 경우와 조로 묶는 경우를 곱하면 된다는 것은 밝혔으나 짝을 짓는 경우의 수를 구하지 않았거나 잘못 셌다.`,
             startOf(
               `학생을 먼저 조로 나누는 방법이면, 학생 $${n}$명을 ${peopleWord}로 나누는 경우는 $${groupT(people2)}$가지이다.`,
               X,
@@ -1382,7 +1429,7 @@ export const x304Extra: readonly HighSpec[] = [
           ),
           row(
             `짝 $${p}$개를 ${sizeWord}로 묶는 경우는 $${groupT(sizes)}$가지이므로, 구하는 경우의 수는 $${P}\\times ${G}=${v}$이다.`,
-            `짝을 조로 묶는 경우를 곱해야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았다.`,
+            `짝을 조로 묶는 경우를 곱해야 한다는 것은 밝혔으나 그 경우의 수를 구하지 않았거나 잘못 셌다.`,
             [
               `조마다 그 안의 학생을 두 명씩 짝 짓는 경우는 ${equal ? `$${people2[0]}$명인 조마다 $${inner[0]}$가지씩` : people2.map((x, i) => `$${x}$명인 조에서 $${inner[i]}$가지`).join(", ")}이므로, 구하는 경우의 수는 $${X}\\times ${inner.join("\\times ")}=${v}$이다.`,
               v,
