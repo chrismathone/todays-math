@@ -35,7 +35,7 @@ const CELLS = {
   "심화하 단답형": 30,
   "심화하 서술형": 18,
   "심화중 객관식": 12,
-  "심화중 단답형": 19,
+  "심화중 단답형": 29,
   "심화중 서술형": 16,
   "심화상 객관식": 15,
   "심화상 단답형": 18,
@@ -100,6 +100,35 @@ describe("HC10404 확장 판", () => {
       }
       if (allN === right) bad.push(`${[p, q, r, s, N]}: (x, w)의 개수`);
       if (right < 4) bad.push(`${[p, q, r, s, N]}: 개수`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("x2 새 유형 square-relation-count: a+d≠p인 경우와 a+d=p인 경우를 모두 써야 답이 나온다(발문의 수로 따로 계산)", () => {
+    const found = fresh.find(({ f }) => f.high.spec.key === "square-relation-count");
+    expect(found).toBeDefined();
+    const args = found!.f.high.spec.args as unknown as number[][];
+    expect(args.length).toBe(10);
+    const bad: string[] = [];
+    for (const [r1, r2, M] of args) {
+      const [p, q] = [r1 + r2, -r1 * r2];
+      let [all, scalar, diag] = [0, 0, 0];
+      for (let a = -M; a <= M; a++)
+        for (let b = -M; b <= M; b++)
+          for (let c = -M; c <= M; c++)
+            for (let d = -M; d <= M; d++) {
+              const ok =
+                a * a + b * c === p * a + q &&
+                b * (a + d) === p * b &&
+                c * (a + d) === p * c &&
+                d * d + b * c === p * d + q;
+              if (!ok) continue;
+              all++;
+              if (a + d !== p) scalar++;
+              if (!b && !c) diag++;
+            }
+      // a+d≠p인 경우를 빠뜨림 · a+d=p인 경우를 빠뜨림 · b=c=0인 것만 셈
+      if (!scalar || scalar === all || diag === all) bad.push(`${[r1, r2, M]}`);
     }
     expect(bad).toEqual([]);
   });

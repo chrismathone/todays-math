@@ -8,7 +8,7 @@ import { eq, int, need, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { readM } from "./check";
 import { mat } from "./kit";
-import { PRODUCT, PRODUCT_RULE } from "./names";
+import { PRODUCT, PRODUCT_RULE, VIETA } from "./names";
 import { draw, span } from "./xkit";
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
@@ -218,4 +218,180 @@ const commutingCount = spec({
   },
 });
 
-export const x04new: HighSpec[] = [commutingCount];
+/* ── 심화중 · 단답형: A²=pA+qE인 정수 성분 행렬의 개수 ──────────────────── */
+
+/**
+ * A=(a, b; c, d)에서 A²=pA+qE는 b(a+d-p)=0, c(a+d-p)=0, a²+bc=pa+q, d²+bc=pd+q다.
+ * a+d≠p이면 b=c=0이고 a, d는 t²-pt-q=0의 근이며 a+d≠p이므로 a=d — A=r₁E 또는 r₂E.
+ * a+d=p이면 d=p-a이고 bc=q+pa-a²(둘째 대각 성분의 식은 같은 식이다).
+ * 근은 r₁ · r₂로 고르고 p=r₁+r₂, q=-r₁r₂로 둔다.
+ */
+const pairsOf = (v: number, M: number) => {
+  const out: [number, number][] = [];
+  for (let b = -M; b <= M; b++) for (let c = -M; c <= M; c++) if (b * c === v) out.push([b, c]);
+  return out;
+};
+type QRow = { a: number; d: number; v: number; n: number };
+function quRows(p: number, q: number, M: number, free = false): QRow[] {
+  const out: QRow[] = [];
+  for (let a = -M; a <= M; a++) {
+    const d = p - a;
+    if (!free && Math.abs(d) > M) continue;
+    const v = q + p * a - a * a;
+    out.push({ a, d, v, n: pairsOf(v, M).length });
+  }
+  return out;
+}
+const quScalars = (r1: number, r2: number, M: number) => [r1, r2].filter((r) => Math.abs(r) <= M);
+const quCount = (r1: number, r2: number, M: number) =>
+  quScalars(r1, r2, M).length + quRows(r1 + r2, -r1 * r2, M).reduce((s, t) => s + t.n, 0);
+function quSlips(r1: number, r2: number, M: number): Record<string, number> {
+  const [p, q] = [r1 + r2, -r1 * r2];
+  const rows = quRows(p, q, M);
+  const sc = quScalars(r1, r2, M).length;
+  const trace = rows.reduce((s, t) => s + t.n, 0);
+  return {
+    // a+d≠p인 경우(단위행렬의 실수배)를 빠뜨렸다.
+    noScalar: trace,
+    // b=c=0인 행렬만 셌다(대각성분만 정함).
+    diagOnly: sc + rows.filter((t) => t.v === 0).length,
+    // d=p-a의 범위를 보지 않았다.
+    dFree: sc + quRows(p, q, M, true).reduce((s, t) => s + t.n, 0),
+    // bc=0인 (b, c)를 b=0인 것과 c=0인 것을 더해 b=c=0을 두 번 셌다.
+    zeroDouble: sc + rows.reduce((s, t) => s + t.n + (t.v === 0 ? 1 : 0), 0),
+    // a+d≠p이면 a, d가 서로 다른 두 근일 수 있다고 보았다(a=d를 놓침).
+    mixed: sc + trace + (quScalars(r1, r2, M).length === 2 ? 2 : 0),
+  };
+}
+/** pA+qE의 글 */
+const peT = (p: number, q: number) => {
+  const a = p ? `${p === 1 ? "" : p === -1 ? "-" : p}A` : "";
+  const e = q ? `${q < 0 ? "-" : a ? "+" : ""}${Math.abs(q) === 1 ? "" : Math.abs(q)}E` : "";
+  return `${a}${e}` || "O";
+};
+const pairT = (list: [number, number][]) => list.map(([b, c]) => `(${b}, ${c})`).join(", ");
+function quItem(r1: number, r2: number, M: number) {
+  const [p, q] = [r1 + r2, -r1 * r2];
+  const rows = quRows(p, q, M);
+  const sc = quScalars(r1, r2, M);
+  const v = quCount(r1, r2, M);
+  const tT = `t^2${p ? `${p > 0 ? "-" : "+"}${Math.abs(p) === 1 ? "" : Math.abs(p)}t` : ""}${q ? `${q > 0 ? "-" : "+"}${Math.abs(q)}` : ""}`;
+  const [lo, hi] = [Math.min(r1, r2), Math.max(r1, r2)];
+  const out = [r1, r2].filter((r) => Math.abs(r) > M);
+  /** px (p=1이면 x, -1이면 -x, 0이면 빈 글) */
+  const px = (x: string) => (p ? `${p === 1 ? "" : p === -1 ? "-" : p}${x}` : "");
+  /** px+q (둘 다 0이면 0) */
+  const aff = (x: string) => {
+    const head = px(x);
+    if (!q) return head || "0";
+    return head ? `${head}${q > 0 ? "+" : ""}${q}` : `${q}`;
+  };
+  const minusP = p ? `${p > 0 ? "-" : "+"}${Math.abs(p)}` : "";
+  const rE = (r: number) => (r === 0 ? "O" : r === 1 ? "E" : r === -1 ? "-E" : `${r}E`);
+  const steps = [
+    `$A^2=\\begin{pmatrix}a^2+bc&b(a+d)\\\\c(a+d)&d^2+bc\\end{pmatrix}$, $${peT(p, q)}=\\begin{pmatrix}${aff("a")}&${px("b") || "0"}\\\\${px("c") || "0"}&${aff("d")}\\end{pmatrix}$이므로 $(1, 2)$ 성분과 $(2, 1)$ 성분을 견주면 $b(a+d${minusP})=0$, $c(a+d${minusP})=0$이다.`,
+    `$a+d\\neq ${p}$일 때 $b=c=0$이므로 $a^2=${aff("a")}$, $d^2=${aff("d")}$이다. 즉 $a$, $d$는 이차방정식 $${tT}=0$의 근 $${lo}$, $${hi}$ 가운데 하나이고, 두 근의 합이 $${p}$이므로 $a+d\\neq ${p}$에서 $a=d$이다. 따라서 $A=${rE(lo)}$ 또는 $A=${rE(hi)}$인데${
+      out.length
+        ? ` 성분의 절댓값이 $${M}$ 이하이어야 하므로 $A=${rE(sc[0])}$의 $1$가지이다.`
+        : `, 두 행렬 모두 조건을 만족시키므로 $2$가지이다.`
+    }`,
+    `$a+d=${p}$일 때 $d=${p}-a$이고, $(1, 1)$ 성분의 식에서 $bc=-a^2${p ? `${p > 0 ? "+" : "-"}${Math.abs(p) === 1 ? "" : Math.abs(p)}a` : ""}${q ? `${q > 0 ? "+" : ""}${q}` : ""}$이다. $(2, 2)$ 성분의 식에 $d=${p}-a$를 넣어도 같은 식이 된다.`.replace(
+      /\$d=0-a\$/g,
+      "$d=-a$",
+    ),
+    ...(p
+      ? [
+          `$|a|\\leq ${M}$, $|d|\\leq ${M}$이어야 하므로 $a$는 ${rows.map((t) => `$${t.a}$`).join(", ")}이다.`,
+        ]
+      : [`$d=-a$이므로 $|a|\\leq ${M}$이면 $|d|\\leq ${M}$이다.`]),
+    ...rows.map((t) => {
+      const list = pairsOf(t.v, M);
+      const head = `$a=${t.a}$일 때 $d=${t.d}$, $bc=${t.v}$이므로`;
+      if (t.v === 0)
+        return `${head} $b=0$ 또는 $c=0$이다. $|b|\\leq ${M}$, $|c|\\leq ${M}$인 이런 $(b, c)$는 $${2 * M + 1}+${2 * M + 1}-1=${t.n}$가지이다.`;
+      return list.length
+        ? `${head} $(b, c)$는 $${pairT(list)}$의 $${t.n}$가지이다.`
+        : `${head} 절댓값이 $${M}$ 이하인 정수 $b$, $c$로는 만들 수 없다.`;
+    }),
+    `따라서 구하는 순서쌍의 개수는 $${[sc.length, ...rows.map((t) => t.n).filter(Boolean)].join("+")}=${v}$이다.`,
+  ];
+  const hasZero = rows.some((t) => t.v === 0);
+  return {
+    branch: `단위행렬의 실수배 ${sc.length}개 · ${hasZero ? "bc=0인 a가 있음" : "bc=0인 a가 없음"}`,
+    slots: [peT(p, q), `${M}`],
+    answer: `$${v}$`,
+    steps,
+  };
+}
+const squareRelation = spec({
+  key: "square-relation-count",
+  format: "단답형",
+  difficulty: "심화중",
+  title: "A²=pA+qE를 만족시키는 정수 성분 행렬의 개수",
+  ability: "reasoning",
+  plan: "A²=pA+qE의 성분을 견주어 b(a+d-p)=0, c(a+d-p)=0을 얻고, a+d가 p인지로 나누어 단위행렬의 실수배인 경우와 bc가 a로 정해지는 경우를 센다.",
+  why: "대각선 밖의 성분의 식이 경우를 가르고, a+d≠p인 경우에는 이차방정식의 근과 근의 합의 판단이, a+d=p인 경우에는 d의 범위와 bc의 값에 맞는 (b, c)를 세는 판단이 함께 쓰인다.",
+  concepts: [1],
+  pre: [PRODUCT, VIETA, PRODUCT_RULE],
+  prompt: `행렬 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$가 $A^2=@$를 만족시킬 때, 순서쌍 $(a, b, c, d)$의 개수를 구하시오. (단, $a$, $b$, $c$, $d$는 절댓값이 $@$ 이하인 정수이고, $E$는 단위행렬이다.)`,
+  args: [],
+  more: {
+    domain: "t²-pt-q=0의 서로 다른 두 정수근 r₁ · r₂(±5 이하, p=r₁+r₂, q=-r₁r₂), 성분의 절댓값 2 · 3 · 4 이하",
+    when: "단위행렬의 실수배가 하나 이상 조건을 만족시킨다. a+d≠p인 경우 · b=c=0만 · 서로 다른 두 근으로 둔 대각 · d의 범위 · bc=0의 겹침을 놓친 풀이 가운데 이 조건에서 쓰이는 것이 모두 정답과 다르다. 개수 6~50.",
+    branch: "단위행렬의 실수배 1개 · 2개 × bc=0인 a가 있음 · 없음",
+    load: "a의 값 여섯 이하",
+    each: () =>
+      draw("x04n-square-relation", 4000, span(-5, 5), span(-5, 5), [2, 3, 4]).map(([r1, r2, M]) => [r1, r2, M] as [number, number, number]),
+    test: (r1: number, r2: number, M: number) => {
+      if (r1 >= r2) return "근의 차례";
+      const [p, q] = [r1 + r2, -r1 * r2];
+      const sc = quScalars(r1, r2, M);
+      if (!sc.length) return "단위행렬의 실수배가 없음";
+      const rows = quRows(p, q, M);
+      if (rows.length > 6) return "a가 많음";
+      if (rows.filter((t) => t.n).length < 2) return "a의 갈래";
+      const v = quCount(r1, r2, M);
+      if (v < 6 || v > 50) return "개수";
+      const sl = quSlips(r1, r2, M);
+      const need2 = [sl.noScalar, sl.diagOnly, ...(sc.length === 2 ? [sl.mixed] : [])];
+      if (rows.some((t) => t.v === 0)) need2.push(sl.zeroDouble);
+      if (p) need2.push(sl.dFree);
+      if (need2.includes(v)) return "빠뜨려도 정답";
+      // 경우가 얽히는가: d의 범위(p≠0)나 bc=0의 셈 가운데 하나는 쓰인다.
+      if (!p && !rows.some((t) => t.v === 0)) return "얽히지 않음";
+      return false;
+    },
+    // A를 -A로 바꾸면 p의 부호만 바뀐다(범위는 대칭). 관계식이 같고 범위만 다른 것도 같은 문항으로 본다.
+    same: (r1: number, r2: number) => [`sqr:${Math.abs(r1 + r2)},${-r1 * r2}`],
+    count: 10,
+  },
+  make: (r1: number, r2: number, M: number) => quItem(r1, r2, M),
+  check([rel, m]) {
+    const M = int(String(m));
+    const text = String(rel).replace(/\s/g, "");
+    let [p, q] = [0, 0];
+    if (text !== "O")
+      for (const [, sg, n, u] of text.matchAll(/([+-]?)(\d*)([AE])/g)) {
+        const c = (sg === "-" ? -1 : 1) * (n ? Number(n) : 1);
+        if (u === "A") p += c;
+        else q += c;
+      }
+    need(M > 0 && M <= 4, "발문을 읽지 못했습니다.");
+    let count = 0;
+    const bcs: number[] = [];
+    for (let a = -M; a <= M; a++)
+      for (let b = -M; b <= M; b++)
+        for (let c = -M; c <= M; c++)
+          for (let d = -M; d <= M; d++) {
+            const sq = [a * a + b * c, a * b + b * d, c * a + d * c, c * b + d * d];
+            const rhs = [p * a + q, p * b, p * c, p * d + q];
+            if (sq.every((x, i) => x === rhs[i])) {
+              count++;
+              if (a + d === p && !bcs.includes(b * c)) bcs.push(b * c);
+            }
+          }
+    return res(count, bcs.map((x) => eq("bc", x)));
+  },
+});
+
+export const x04new: HighSpec[] = [commutingCount, squareRelation];

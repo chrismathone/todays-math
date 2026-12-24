@@ -547,6 +547,24 @@ export const x04: HighExpansion = {
           const [at, m] = markAt(out, k);
           out = swap(out, at, remark(m, { error }));
         }
+        // 별책 한 쪽(228.6mm)을 넘지 않게, 기준 1~3의 셈은 배점 없는 풀이 줄로 옮기고 채점 줄에는 결론만 둔다
+        // (만점 문장이 풀이 · 기준 · 만점에 세 번 찍힌다 — 총괄 12-25). 까닭은 자르지 않고 풀이 줄에 그대로 있다.
+        for (const [k, sep] of [
+          [2, "이다. 그러므로 "],
+          [1, "이고, "],
+          [0, "이므로 "],
+        ] as const) {
+          const [at, m] = markAt(out, k);
+          const cut = m[0].lastIndexOf(sep);
+          if (cut < 0) continue;
+          const head = `${m[0].slice(0, cut)}이다.`;
+          const tail = m[0].slice(cut + sep.length);
+          const full = k === 2 ? `그러므로 ${tail}` : tail;
+          out = {
+            ...out,
+            steps: [...out.steps.slice(0, at), head, remark(m, { full }), ...out.steps.slice(at + 1)],
+          };
+        }
         return out;
       },
       // 답은 (2^(p-1)+1)×(S의 성분의 합)이라, 성분의 합과 p가 같으면 같은 계산이다.
