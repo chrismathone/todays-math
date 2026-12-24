@@ -5,6 +5,7 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { complementRoster } from "./complement-roster";
+import { complementByPairing } from "./complement-by-pairing";
 import { complementCapEmptyInterval } from "./complement-cap-empty-interval";
 import { complementDifferenceExplain } from "./complement-difference-explain";
 import { complementGivenLetter } from "./complement-given-letter";
@@ -24,5 +25,5 @@ import { vennShadeTwo } from "./venn-shade-two";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20205",
-  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter, complementGivenLetter, differenceEmptyLetters, differenceEqualsAInterval, fixedExcludedCountExplain, insideDifferenceCount, recoverFromRegions, complementCapEmptyInterval, differenceLettersCases],
+  specs: [complementRoster, differenceRoster, complementSum, vennRegionSum, complementDifferenceExplain, sameSetExpression, vennShadeTwo, complementIntervalCount, differenceGivenLetter, complementGivenLetter, differenceEmptyLetters, differenceEqualsAInterval, fixedExcludedCountExplain, insideDifferenceCount, recoverFromRegions, complementCapEmptyInterval, differenceLettersCases, complementByPairing],
 };
