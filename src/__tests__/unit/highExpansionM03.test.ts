@@ -28,7 +28,7 @@ const CELLS = {
   "기본 단답형": 20,
   "기본 서술형": 20,
   "응용 객관식": 26,
-  "응용 단답형": 24,
+  "응용 단답형": 34,
   "응용 서술형": 24,
   "심화하 객관식": 21,
   "심화하 단답형": 32,
@@ -338,6 +338,30 @@ describe("HC10403 확장 판", () => {
           ? [n(false, false, false), 2 * right]
           : [n(form !== 1, true, false), n(form === 1, false, false)];
       if (slips.includes(right)) bad.push(`pairs ${JSON.stringify(sz)} ${form}`);
+    }
+    // two-town-flow: 행과 열을 바꾼 행렬 · 한 해에서 멈춤은 정답과 다르다.
+    const tf = argsOf("two-town-flow");
+    expect(tf.length).toBe(10);
+    for (const [a, b, x, y, ask] of tf as unknown as number[][]) {
+      const [n, who] = [[2, 2, 3][ask], [0, 1, 0][ask]];
+      const go = (m: number[][]) => {
+        let v = [x, y] as number[];
+        const all = [v];
+        for (let i = 0; i < n; i++) {
+          v = [(m[0][0] * v[0] + m[0][1] * v[1]) / 100, (m[1][0] * v[0] + m[1][1] * v[1]) / 100];
+          all.push(v);
+        }
+        return all;
+      };
+      const right = go([
+        [100 - a, b],
+        [a, 100 - b],
+      ]);
+      const flipped = go([
+        [100 - a, a],
+        [b, 100 - b],
+      ]);
+      if ([flipped[n][who], right[1][who]].includes(right[n][who])) bad.push(`town ${[a, b, x, y, ask]}`);
     }
     expect(bad).toEqual([]);
   });

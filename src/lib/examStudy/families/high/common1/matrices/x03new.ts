@@ -729,4 +729,130 @@ const productPairs = spec({
   },
 });
 
-export const x03new: HighSpec[] = [quadPositive, entrySumReal, productPairs];
+/* ── 응용 · 단답형: 해마다 옮겨 가는 두 마을의 주민 수(행렬의 거듭제곱) ────────── */
+
+/**
+ * P 주민의 a%가 Q로, Q 주민의 b%가 P로 옮긴다. 한 해 뒤의 (P; Q)는 A(P; Q)이고 A=(1-a, b; a, 1-b)(백분율).
+ * 수는 모두 정수로 셈한다: 주민 수는 1000의 배수, 비율은 10%의 배수라 세 해까지 정수다.
+ */
+const tStep = (a: number, b: number, [x, y]: [number, number]): [number, number] => [
+  ((100 - a) * x + b * y) / 100,
+  (a * x + (100 - b) * y) / 100,
+];
+const tRun = (a: number, b: number, x: number, y: number, n: number) => {
+  const out: [number, number][] = [[x, y]];
+  for (let i = 0; i < n; i++) out.push(tStep(a, b, out[i]));
+  return out;
+};
+const T_ASK = [
+  ["2", 0],
+  ["2", 1],
+  ["3", 0],
+] as const;
+/** 잘못 세운 풀이들(이름 → 값) */
+function tSlips(a: number, b: number, x: number, y: number, ask: number): Record<string, number> {
+  const [n, who] = [Number(T_ASK[ask][0]), T_ASK[ask][1]];
+  const right = tRun(a, b, x, y, n);
+  return {
+    // 행렬의 행과 열을 바꾸어 세웠다(A 대신 A의 행과 열을 바꾼 행렬).
+    transpose: (() => {
+      let v: [number, number] = [x, y];
+      for (let i = 0; i < n; i++) v = [((100 - a) * v[0] + a * v[1]) / 100, (b * v[0] + (100 - b) * v[1]) / 100];
+      return v[who];
+    })(),
+    // 한 해 뒤에서 멈추었다.
+    once: right[1][who],
+    // 옮겨 가는 비율과 머무는 비율을 바꾸어 넣었다.
+    stay: tRun(100 - a, 100 - b, x, y, n)[n][who],
+    // 옮겨 온 주민을 더하지 않았다(머무는 주민만 셈).
+    noIn: who === 0 ? x * ((100 - a) / 100) ** n : y * ((100 - b) / 100) ** n,
+    // 해마다 처음 주민 수로 옮겨 간 수를 셈했다(n년 동안 같은 수가 옮김).
+    linear: who === 0 ? x + n * (b * y - a * x) / 100 : y + n * (a * x - b * y) / 100,
+  };
+}
+/** 백분율 v%를 기약분수로(수식 안에 소수점을 쓰지 않는다) */
+const pctT = (v: number) => {
+  const g = gcd(v, 100);
+  return `\\frac{${v / g}}{${100 / g}}`;
+};
+function tItem(a: number, b: number, x: number, y: number, ask: number) {
+  const [nT, who] = T_ASK[ask];
+  const n = Number(nT);
+  const run = tRun(a, b, x, y, n);
+  const name = who === 0 ? "P" : "Q";
+  const v = run[n][who];
+  const A = `\\begin{pmatrix}${pctT(100 - a)}&${pctT(b)}\\\\${pctT(a)}&${pctT(100 - b)}\\end{pmatrix}`;
+  const col = ([p, q]: [number, number]) => `\\begin{pmatrix}${p}\\\\${q}\\end{pmatrix}`;
+  const steps = [
+    `한 해 뒤 $\\mathrm{P}$의 주민은 $\\mathrm{P}$에 머무는 $${pctT(100 - a)}p$명과 $\\mathrm{Q}$에서 옮겨 온 $${pctT(b)}q$명이고, $\\mathrm{Q}$의 주민은 $\\mathrm{P}$에서 옮겨 온 $${pctT(a)}p$명과 $\\mathrm{Q}$에 머무는 $${pctT(100 - b)}q$명이다. 따라서 올해 두 마을의 주민 수를 $\\begin{pmatrix}p\\\\q\\end{pmatrix}$라 하면 한 해 뒤의 주민 수는 $A\\begin{pmatrix}p\\\\q\\end{pmatrix}$이고, $A=${A}$이다.`,
+    ...["한", "두", "세"].slice(0, n).map(
+      (w, i) =>
+        `${w} 해 뒤의 주민 수는 $A${col(run[i])}=${col(run[i + 1])}$이므로 $\\mathrm{P}$는 $${run[i + 1][0]}$명, $\\mathrm{Q}$는 $${run[i + 1][1]}$명이다.`,
+    ),
+    `따라서 ${n === 2 ? "두" : "세"} 해 뒤 $\\mathrm{${name}}$의 주민은 $${v}$명이다.`,
+  ];
+  return {
+    branch: `${n === 2 ? "두" : "세"} 해 뒤 ${name}`,
+    slots: [`${a}`, `${b}`, `${x}`, `${y}`, n === 2 ? "두" : "세", `\\mathrm{${name}}`],
+    answer: `$${v}$`,
+    steps,
+  };
+}
+const townFlow = spec({
+  key: "two-town-flow",
+  format: "단답형",
+  difficulty: "응용",
+  title: "해마다 옮겨 가는 두 마을의 주민 수",
+  ability: "problem_solving",
+  plan: "한 해 동안 머무는 주민과 옮겨 오는 주민으로 다음 해의 주민 수를 행렬의 곱으로 나타내고, 그 곱을 해마다 되풀이한다.",
+  why: "옮겨 가는 비율과 머무는 비율을 행렬의 어느 자리에 놓는지 정해야 하고, 해가 바뀔 때마다 바뀐 주민 수에 같은 행렬을 다시 곱해야 한다.",
+  concepts: [1, 3],
+  pre: [],
+  prompt: `두 마을 $\\mathrm{P}$, $\\mathrm{Q}$에서 해마다 $\\mathrm{P}$ 주민의 $@$%가 $\\mathrm{Q}$로, $\\mathrm{Q}$ 주민의 $@$%가 $\\mathrm{P}$로 옮겨 가고, 나머지 주민은 그대로 머문다. 올해 $\\mathrm{P}$, $\\mathrm{Q}$의 주민이 각각 $@$명, $@$명일 때, 행렬의 곱을 이용하여 @ 해 뒤 $@$의 주민 수를 구하시오. (단, 다른 곳에서 들어오거나 나가는 주민은 없다.)`,
+  args: [],
+  more: {
+    domain: "옮기는 비율 10~40%(10%씩), 주민 수 1000~9000(1000씩), 묻는 것 두 해 뒤 P · Q, 세 해 뒤 P",
+    when: "두 마을의 주민 수가 다르고, 행과 열을 바꾼 행렬 · 한 해에서 멈춤 · 비율을 바꿈 · 옮겨 온 주민을 뺌 · 처음 수로만 옮김의 셈이 모두 정답과 다르다.",
+    branch: "두 해 뒤 P / 두 해 뒤 Q / 세 해 뒤 P",
+    load: "주민 수 9000 이하",
+    each: () =>
+      draw("x03n-two-town", 6000, [10, 20, 30, 40], [10, 20, 30, 40], span(1, 9), span(1, 9), [0, 1, 2]).map(
+        ([a, b, x, y, ask]) => [a, b, 1000 * x, 1000 * y, ask] as [number, number, number, number, number],
+      ),
+    test: (a: number, b: number, x: number, y: number, ask: number) => {
+      if (x === y) return "주민 수가 같음";
+      if (a === b) return "비율이 같음";
+      const [n, who] = [Number(T_ASK[ask][0]), T_ASK[ask][1]];
+      const v = tRun(a, b, x, y, n)[n][who];
+      const sl = Object.values(tSlips(a, b, x, y, ask));
+      if (sl.some((w) => Math.abs(w - v) < 1e-9)) return "빠뜨려도 정답";
+      // 한 해 동안 옮겨 가는 수가 서로 같으면(ax=by) 주민 수가 바뀌지 않는다.
+      if (a * x === b * y) return "주민 수가 그대로";
+      return false;
+    },
+    // P와 Q를 맞바꾸면 같은 계산이고, 주민 수를 함께 배수로 바꾼 것도 같다.
+    same: (a: number, b: number, x: number, y: number, ask: number) => {
+      const g = gcd(x, y);
+      return [`ttf:${a},${b},${x / g},${y / g},${ask}`];
+    },
+    count: 10,
+  },
+  make: (a: number, b: number, x: number, y: number, ask: number) => tItem(a, b, x, y, ask),
+  check([a, b, x, y, years, town]) {
+    const [pa, pb, px, py] = [a, b, x, y].map((t) => int(String(t)));
+    const n = years === "두" ? 2 : years === "세" ? 3 : NaN;
+    need(Number.isInteger(n), "몇 해 뒤인지 읽지 못했습니다.");
+    const who = String(town).includes("P") ? 0 : 1;
+    // 해마다 주민을 한 사람씩 옮기지 않고, 머무는 수와 옮기는 수를 따로 세어 더한다.
+    let [p, q] = [px, py];
+    const facts: ReturnType<typeof eq>[] = [];
+    for (let i = 0; i < n; i++) {
+      const [goQ, goP] = [(p * pa) / 100, (q * pb) / 100];
+      [p, q] = [p - goQ + goP, q - goP + goQ];
+      facts.push(eq("", p), eq("", q));
+    }
+    return res(who === 0 ? p : q, facts);
+  },
+});
+
+export const x03new: HighSpec[] = [quadPositive, entrySumReal, productPairs, townFlow];
