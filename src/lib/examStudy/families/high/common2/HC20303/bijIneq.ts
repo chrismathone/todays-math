@@ -10,7 +10,7 @@
  */
 import { eq, n as num, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
-import { C, fact, perms, upTo } from "./kit";
+import { C, fact, mathList, perms, upTo } from "./kit";
 
 const HEAD =
   "$@$ 이하의 자연수 전체의 집합을 $X$라 할 때, $X$에서 $X$로의 일대일대응 $f$ 가운데";
@@ -231,7 +231,8 @@ export const bijIneq = spec<A>({
       const counts = [1, n - 1];
       const lines = [
         `없으면 $1$가지`,
-        `하나이면 짝의 작은 수 $1$, $\\cdots$, $${n - 1}$ 가운데 하나를 골라 $${n - 1}$가지`,
+        // 줄일 수가 둘 이하이면 다 쓴다(HC20303 검토 뒤-7).
+        `하나이면 짝의 작은 수 ${n - 1 <= 4 ? mathList(upTo(n - 1)) : `$1$, $\\cdots$, $${n - 1}$`} 가운데 하나를 골라 $${n - 1}$가지`,
       ];
       for (let j = 2; pairSets(n, j).length; j++) {
         const sets = pairSets(n, j);

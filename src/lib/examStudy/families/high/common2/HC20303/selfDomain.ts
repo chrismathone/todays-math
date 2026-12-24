@@ -10,11 +10,11 @@
  * 흔한 오해 «겹친 것을 빼지 않음» · «c∈X 를 보지 않음(모임마다 2^n−1)» · «고정점이 아닌 값까지 c 로 셈» · «공집합까지
  * 셈»은 모든 문항에서 서로 다르고 정답과 다른 답을 낸다(test · audit).
  */
-import { eq, n as num, need, res } from "../../check";
+import { n as num, need, res } from "../../check";
 import { echoes } from "../../more";
 import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
-import { listText, readList, steady, sumT, valueAt } from "./kit";
+import { listText, putIn, readList, steady, sumT, valueAt } from "./kit";
 
 const VALUE = "m2-04-01-c3";
 const SUM = "h1-03-01-c1";
@@ -95,7 +95,7 @@ export const selfDomain = spec<A>({
   difficulty: "심화상",
   title: "X 에서 X 로의 항등함수이거나 상수함수가 되게 하는 X 의 개수",
   ability: "reasoning",
-  plan: "고정점을 구해 항등함수가 되는 X 를 세고, 상수함수의 값은 X 의 원소여야 하므로 고정점마다 함숫값이 그 값인 원소들 가운데 그 값을 품는 X 를 센 뒤, 두 번 센 원소 하나짜리 X 를 뺀다.",
+  plan: "넣은 수와 식의 값이 같은 U 의 원소를 구해 항등함수가 되는 X 를 세고, 상수함수의 값 c 는 X 의 원소여야 하므로 그런 c 마다 식의 값이 c 인 원소들 가운데 c 를 품는 X 를 센 뒤, 두 번 센 원소 하나짜리 X 를 뺀다.",
   why: "공역이 X 이므로 상수함수의 값 c 도 X 의 원소이고 f(c)=c 여야 한다. 원소가 하나인 {c} 는 항등함수이면서 상수함수여서 합의 법칙으로 더할 때 겹친다.",
   concepts: [4, 5],
   pre: [VALUE, SUM],
@@ -191,33 +191,35 @@ export const selfDomain = spec<A>({
       steps: [
         `항등함수가 되는 $X$와 상수함수가 되는 $X$를 따로 센 뒤, 두 번 센 것을 뺀다. $f$가 $X$에서 $X$로의 항등함수이려면 $X$의 모든 원소 $x$에서 $f(x)=x$이어야 한다.`,
         [
-          `$U$의 원소의 함숫값은 ${s.xs.map((x) => `$f(${x})=${s.val.get(x)}$`).join(", ")}이므로 $f(x)=x$인 원소는 ${names(F)}이다. 따라서 항등함수가 되는 $X$는 $${setText(F)}$의 공집합이 아닌 부분집합으로 $2^{${F.length}}-1=${s.identity}$개이다.`,
-          `$X$가 $f(x)=x$인 원소로만 이루어져야 함을 밝혔으나 그 부분집합의 수를 세지 못했다.`,
+          // 정의역 밖일 수 있는 U 의 원소에는 f( )를 쓰지 않고 «식에 넣은 값»으로 쓴다(HC20303 검토 뒤-2).
+          `식 $${f}$의 $x$에 $U$의 원소를 차례로 넣은 값은 ${s.xs.map((x) => putIn(f, x).line).join(", ")}이므로, 넣은 수와 식의 값이 같은 원소는 ${names(F)}이다. 따라서 항등함수가 되는 $X$는 $${setText(F)}$의 공집합이 아닌 부분집합으로 $2^{${F.length}}-1=${s.identity}$개이다.`,
+          `$X$가 넣은 수와 식의 값이 같은 원소로만 이루어져야 함을 밝혔으나 그 부분집합의 수를 세지 못했다.`,
           `$X$의 원소의 개수가 $1$, $2$${F.length === 3 ? ", $3$" : ""}인 경우로 나누어 $${F.map((_, i) => `{}_{${F.length}}\\mathrm{C}_{${i + 1}}`).join("+")}=${s.identity}$로 세어도 된다.`,
           `공집합까지 세어 $2^{${F.length}}=${s.identity + 1}$로 놓고 끝까지 풀어 $${w.empty}$를 얻었다.`,
           undefined,
           {
             points: 2,
-            evidence: `$f(x)=x$인 원소를 모은 $${setText(F)}$의 공집합이 아닌 부분집합의 수 $2^{${F.length}}-1$`,
+            evidence: `넣은 수와 식의 값이 같은 원소를 모은 $${setText(F)}$의 공집합이 아닌 부분집합의 수 $2^{${F.length}}-1$`,
           },
         ],
-        `$f$가 $X$에서 $X$로의 상수함수이고 그 값이 $c$이면, 공역이 $X$이므로 $c$는 $X$의 원소이고 $f(c)=c$이다. 또 $X$는 $c$를 품고 함숫값이 $c$인 원소로만 이루어지므로, 함숫값이 $c$인 원소의 집합에서 $c$를 품는 부분집합이다.`,
+        `$f$가 $X$에서 $X$로의 상수함수이고 그 값이 $c$이면, 공역이 $X$이므로 $c$는 $X$의 원소이고 $f(c)=c$이다. 또 $X$는 $c$를 품고 함숫값이 $c$인 원소로만 이루어지므로, 식의 값이 $c$인 $U$의 원소의 집합에서 $c$를 품는 부분집합이다.`,
         [
-          `상수함수의 값 $c$는 $f(c)=c$인 ${names(F)} 가운데 하나이다. ${partLine}이므로 상수함수가 되는 $X$는 $${sumT(s.parts)}$개이다.`,
-          `상수함수의 값 $c$가 $f(c)=c$인 원소임을 밝혔으나 $X$가 $c$를 품어야 함을 빠뜨려 개수를 잘못 셌다.`,
-          `$c$마다 함숫값이 $c$인 원소들의 부분집합 가운데 $c$를 품지 않는 것을 빼어 ${F.map((c) => `$${2 ** s.level(c).length}-${2 ** (s.level(c).length - 1)}$`).join(", ")}로 구해 더해도 된다.`,
+          `상수함수의 값 $c$는 넣은 수와 식의 값이 같은 ${names(F)} 가운데 하나이다. ${partLine}이므로 상수함수가 되는 $X$는 $${sumT(s.parts)}$개이다.`,
+          `상수함수의 값 $c$가 넣은 수와 식의 값이 같은 원소임을 밝혔으나 $X$가 $c$를 품어야 함을 빠뜨려 개수를 잘못 셌다.`,
+          // 기준 3 의 다른 풀이(겹치지 않게 처음부터 셈)를 따른 학생이 이 기준에서 점수를 잃지 않게 한다(HC20303 검토 뒤-1).
+          `$c$마다 식의 값이 $c$인 원소들의 부분집합 가운데 $c$를 품지 않는 것을 빼어 ${F.map((c) => `$${2 ** s.level(c).length}-${2 ** (s.level(c).length - 1)}$`).join(", ")}로 구해 더해도 된다. 항등함수와 겹치지 않게 상수함수가 되는 $X$ 가운데 원소가 둘 이상인 것만 세어 $${s.constant - F.length}$개로 구해도 된다.`,
           `상수함수의 값이 $X$의 원소여야 함을 보지 않고 ${
             outside.length
-              ? `$U$ 안의 함숫값 ${names([...F, ...outside].sort((p, q) => p - q))}마다`
+              ? `$U$에 드는 식의 값 ${names([...F, ...outside].sort((p, q) => p - q))}마다`
               : `${names(F)}마다`
-          } 함숫값이 그 값인 원소들의 공집합이 아닌 부분집합을 세어 $${w.allC}$로 놓고 끝까지 풀어 $${w.allCEnd}$를 얻었다.`,
+          } 그 값이 나오는 원소들의 공집합이 아닌 부분집합을 세어 $${w.allC}$로 놓고 끝까지 풀어 $${w.allCEnd}$를 얻었다.`,
           undefined,
           {
             points: 3,
             evidence: `상수함수의 값 $c$가 $X$의 원소이므로 $f(c)=c$라는 문장과 $c$마다의 개수`,
           },
         ],
-        `원소가 하나인 $X$에서 $f$가 항등함수이면 상수함수이기도 하다. 원소가 둘 이상인 $X$에서 항등함수의 함숫값은 서로 달라 상수함수가 아니다.`,
+        `원소가 둘 이상인 $X$에서 항등함수의 함숫값은 서로 달라, 항등함수이면서 상수함수인 것은 원소가 하나인 $X$뿐이다.`,
         [
           `두 번 센 것은 원소가 하나인 ${F.map((c) => `$\\{${c}\\}$`).join(", ")}의 $${F.length}$개이다.`,
           `겹치는 $X$가 있음을 밝혔으나 그 개수를 세지 못했다.`,
@@ -250,7 +252,8 @@ export const selfDomain = spec<A>({
     need(count === s.ans, "직접 센 값이 다르다");
     return res(
       num(count),
-      [...s.xs.map((x) => eq(`f(${x})`, num(s.val.get(x)!))), num(s.identity)],
+      // 기준 1 의 중간값은 U 의 원소를 식에 넣은 값이다(정의역 밖일 수 있어 f( )로 쓰지 않고, 넣은 식으로 원소와 값을 묶는다).
+      [...s.xs.map((x) => putIn(f, x).fact), num(s.identity)],
       [num(s.constant)],
       [num(s.fixed.length)],
     );

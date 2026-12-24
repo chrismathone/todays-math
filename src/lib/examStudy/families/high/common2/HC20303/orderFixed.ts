@@ -2,8 +2,11 @@
  * 응용 · 객관식 (통합 — HC10303 조합 · HC10301 곱의 법칙) — x₁<x₂ 이면 f(x₁)<f(x₂)(또는 >)이고 f(a)=b 인 함수의 개수.
  * 결정적인 판단(둘): 조건 (가)는 함숫값이 차례대로 커지는(작아지는) 것이라 값을 고르기만 하면 놓이는 자리가 정해지고,
  * f(a)=b 가 정의역을 a 의 앞과 뒤로, 공역을 b 의 아래와 위로 갈라 놓으므로 양쪽에서 따로 고른 수를 곱한다.
- * 오답(여섯 가운데 넷 — 끝까지 다시 세어 audit 이 맞춘다): 방향을 거꾸로 읽음 · f(a)=b 뒤 나머지를 양쪽 구분 없이 고름 ·
- * f(a)=b 를 보지 않음 · 양쪽의 수를 더함 · 순열로 셈 · 양쪽을 고를 때 b 까지 넣음.
+ * 오답(여덟까지 가운데 넷 — 끝까지 다시 세어 audit 이 맞춘다): 방향을 거꾸로 읽음 · f(a)=b 뒤 나머지를 양쪽 구분 없이 고름 ·
+ * f(a)=b 를 보지 않음 · 양쪽의 수를 더함 · 순열로 셈 · 고를 때 b 까지 넣음 · (양쪽에 원소가 있으면) 한쪽만 셈 둘.
+ * 보일 넷은 `o`(kit 의 `fours` 차례)로 고른다 — 정답 번호를 퍼뜨린다(HC20303 검토 앞-5).
+ * 거름(HC20303 검토 앞-2 · 3): 방향을 거꾸로 읽은 답이 정답과 같으면(정한 원소가 가운데) 고르지 않는다. 양쪽에 원소가
+ * 있으면 두 쪽의 방법의 수가 모두 2 이상이다 — 한쪽만 센 답이 정답이 되지 않게.
  */
 import { n as num, need, res } from "../../check";
 import { echoes } from "../../more";
@@ -19,7 +22,10 @@ import {
   mathList,
   natural,
   pT,
+  pickFour,
+  picksByMark,
   rising,
+  shownValue,
   steady,
   upTo,
 } from "./kit";
@@ -28,7 +34,7 @@ const COMB = "h1-03-03-c2";
 const PRODUCT = "h1-03-01-c2";
 
 const DIR = ["<", ">"] as const;
-/** X 의 원소 수 n, Y 의 원소 수 m, f(a)=b, 방향(0 증가 · 1 감소), 보기에서 뺄 오답의 차례 o(4 이면 빼지 않음) */
+/** X 의 원소 수 n, Y 의 원소 수 m, f(a)=b, 방향(0 증가 · 1 감소), 보기에 보일 오답 넷의 차례 o(kit 의 `fours`) */
 type A = [n: number, m: number, a: number, b: number, dir: number, o: number];
 const PROMPT = DIR.map(
   (d) =>
@@ -43,6 +49,8 @@ function sides(n: number, m: number, a: number, b: number, dir: number) {
     : { front: [a - 1, above], back: [n - a, below] };
 }
 const ways = ([k, v]: readonly number[]) => (k > v ? 0 : C(v, k));
+/** 해설의 «서로 다른 k개» — 하나를 고르면 «서로 다른»을 붙이지 않는다(HC20303 검토 앞-9) */
+const pick = (k: number) => (k === 1 ? `$1$개` : `서로 다른 $${k}$개`);
 function answerOf(n: number, m: number, a: number, b: number, dir: number) {
   const { front, back } = sides(n, m, a, b, dir);
   return { L: ways(front), R: ways(back), front, back };
@@ -70,9 +78,14 @@ function wrongs(
   const prod = (xs: readonly string[], v: number) =>
     `${xs.join("\\times ")}=${v}`;
   const flipped = [flip.front, flip.back].filter(([k]) => k > 0);
+  // 원소가 없는 쪽은 말하지 않는다(HC20303 검토 앞-4).
+  const gave = [
+    ...(front[0] ? [`$${a}$보다 작은 원소에 $${b}$보다 ${big} 값을`] : []),
+    ...(back[0] ? [`$${a}$보다 큰 원소에 $${b}$보다 ${small} 값을`] : []),
+  ].join(", ");
   add(
     flip.L * flip.R,
-    `방향을 거꾸로 읽어 $${a}$보다 작은 원소에 $${b}$보다 ${big} 값을, $${a}$보다 큰 원소에 $${b}$보다 ${small} 값을 주어 $${prod(
+    `방향을 거꾸로 읽어 ${gave} 주어 $${prod(
       flipped.map(([k, v]) => cT(v, k)),
       flip.L * flip.R,
     )}$로 센 값이다.`,
@@ -100,17 +113,29 @@ function wrongs(
     )}$로 센 값이다. 대소가 정해져 있으므로 고른 값을 놓는 방법은 한 가지뿐이다.`,
   );
   const le = used.reduce((s, [k, v]) => s * (k > v + 1 ? 0 : C(v + 1, k)), 1);
+  const where = two
+    ? "양쪽의 값을"
+    : `$${a}$보다 ${front[0] ? "작은" : "큰"} 원소의 값을`;
   add(
     le,
-    `양쪽의 값을 고를 때 $${b}$까지 넣어 $${prod(
+    `${where} 고를 때 $${b}$까지 넣어 $${prod(
       used.map(([k, v]) => cT(v + 1, k)),
       le,
     )}$로 센 값이다. $f(${a})=${b}$이므로 다른 원소의 함숫값은 $${b}$가 될 수 없다.`,
   );
+  if (two) {
+    add(
+      L,
+      `$${a}$보다 작은 원소의 함숫값을 고르는 $${cEq(front[1], front[0])}$가지만 세고, $${a}$보다 큰 원소의 함숫값을 고르는 방법을 곱하지 않은 값이다.`,
+    );
+    add(
+      R,
+      `$${a}$보다 큰 원소의 함숫값을 고르는 $${cEq(back[1], back[0])}$가지만 세고, $${a}$보다 작은 원소의 함숫값을 고르는 방법을 곱하지 않은 값이다.`,
+    );
+  }
   return out;
 }
-const shown = (all: readonly Wrong[], o: number) =>
-  all.filter((_, i) => i !== o).slice(0, 4);
+const shown = pickFour<Wrong>;
 function readSlots(form: number, [nt, mt, at, bt]: readonly string[]) {
   const [n, m, a, b] = [natural(nt), natural(mt), natural(at), natural(bt)];
   need(a <= n && b <= m, "f(a)=b 가 정의역 · 공역 밖이다");
@@ -143,22 +168,30 @@ export const orderFixed = spec<A>({
   more: {
     domain:
       "X 는 3 ~ 5 이하의 자연수, Y 는 X 보다 크고 8 이하, f(a)=b 는 앞쪽과 뒤쪽 가운데 한쪽 이상에 원소가 있게, 방향은 증가 · 감소",
-    when: "앞쪽 · 뒤쪽마다 고를 값이 원소보다 적지 않다. 한쪽에만 원소가 있으면 Y 의 크기가 답에 닿도록 그 쪽이 b 의 위다. 여섯 오해로 끝까지 센 값 가운데 서로 다르고 0 이 아니며 정답과 다른 것이 넷 이상이다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
+    when: "앞쪽 · 뒤쪽마다 고를 값이 원소보다 적지 않다. 한쪽에만 원소가 있으면 Y 의 크기가 답에 닿도록 그 쪽이 b 의 위다. 방향을 거꾸로 읽은 답이 정답과 다르고, 양쪽에 원소가 있으면 두 쪽의 방법의 수가 모두 2 이상이다. 여덟까지의 오해로 끝까지 센 값 가운데 서로 다르고 0 이 아니며 정답과 다른 것이 넷 이상이고, 보일 넷은 그 가운데에서 고른다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
     branch: "정해진 원소의 양쪽에 원소가 있음 / 한쪽에만 있음",
     load: "답 60 이하",
+    // 보일 넷의 차례는 정답 번호마다 하나만 낸다(kit 의 `picksByMark`).
     each: () =>
       spread(
         grid(span(3, 5), span(4, 8), span(1, 5), span(1, 8), [0, 1]).filter(
           ([n, m, a, b]) => m > n && a <= n && b <= m,
         ),
         "h2-0303-order-fixed",
-      ).flatMap((x) => [4, 0, 1, 2, 3].map((o) => [...x, o] as A)),
+      ).flatMap(([n, m, a, b, dir]) => {
+        const { L, R } = answerOf(n, m, a, b, dir);
+        // 그런 함수가 없으면 오답도 셀 수 없다(test 가 거절한다).
+        if (!L || !R) return [];
+        const all = wrongs(n, m, a, b, dir).map(([w]) => shownValue(w));
+        return picksByMark(all, L * R).map((o) => [n, m, a, b, dir, o] as A);
+      }),
     test: (n, m, a, b, dir, o) => {
       const { L, R, front, back } = answerOf(n, m, a, b, dir);
       const ans = L * R;
       if (!ans) return "그런 함수가 없음";
       const all = wrongs(n, m, a, b, dir);
       const slots = [n, m, a, b].map(String);
+      const flip = answerOf(n, m, a, b, 1 - dir);
       return (
         (ans > 60 && "답이 큼") ||
         (ans < 3 && "답이 작음") ||
@@ -167,9 +200,14 @@ export const orderFixed = spec<A>({
         ((!front[0] || !back[0]) &&
           (dir === 0 ? a !== 1 : a !== n) &&
           "한쪽에만 원소가 있고 b 의 아래") ||
-        (L === 1 && R === 1 && "고를 것이 없음") ||
-        (shown(all, o).length < 4 && "오답이 모자람") ||
-        (o < 4 && o >= all.length && "뺄 오답이 없음") ||
+        // 증가와 감소를 거꾸로 읽어도 같은 답이면 이 유형의 판단을 거르지 못한다(정한 원소가 가운데일 때).
+        (flip.L * flip.R === ans && "방향을 거꾸로 읽어도 답이 같음") ||
+        // 양쪽에 원소가 있으면 두 쪽의 방법의 수가 모두 2 이상 — 한쪽만 센 답이 정답이 되지 않게.
+        (front[0] > 0 &&
+          back[0] > 0 &&
+          (L < 2 || R < 2) &&
+          "한쪽의 방법이 하나뿐") ||
+        (shown(all, o).length < 4 && "오답이 모자라거나 고를 차례가 없음") ||
         (echoes(`$${ans}$`, `${slots.join(" ")} 1 2`) && "답이 발문에 보임") ||
         (steady(slots, (s) => {
           const r = readSlots(dir, s);
@@ -222,6 +260,13 @@ export const orderFixed = spec<A>({
           side(front, (v) => fOk(v) || v === b, mono) *
             side(back, (v) => bOk(v) || v === b, mono),
         ],
+        // 한쪽만 셈 — 양쪽에 원소가 있을 때만 오답에 든다.
+        ...(front.length && back.length
+          ? ([
+              ["front", side(front, fOk, mono)],
+              ["back", side(back, bOk, mono)],
+            ] as [string, number][])
+          : []),
       ]);
       const values = new Set([...want.values()].map((v) => `$${v}$`));
       for (const [w] of shown(wrongs(n, m, a, b, dir), o)) {
@@ -261,13 +306,13 @@ export const orderFixed = spec<A>({
     const parts: number[] = [];
     if (front[0]) {
       lines.push(
-        `$${a}$보다 작은 원소 ${mathList(fEls)}의 함숫값은 $${b}$보다 ${fWord} 수 ${mathList(fVals)} 가운데에서 서로 다른 $${front[0]}$개를 고르면 정해지므로 $${cEq(front[1], front[0])}$가지이다.`,
+        `$${a}$보다 작은 원소 ${mathList(fEls)}의 함숫값은 $${b}$보다 ${fWord} 수 ${mathList(fVals)} 가운데에서 ${pick(front[0])}를 고르면 정해지므로 $${cEq(front[1], front[0])}$가지이다.`,
       );
       parts.push(L);
     }
     if (back[0]) {
       lines.push(
-        `$${a}$보다 큰 원소 ${mathList(bEls)}의 함숫값은 $${b}$보다 ${bWord} 수 ${mathList(bVals)} 가운데에서 서로 다른 $${back[0]}$개를 고르면 정해지므로 $${cEq(back[1], back[0])}$가지이다.`,
+        `$${a}$보다 큰 원소 ${mathList(bEls)}의 함숫값은 $${b}$보다 ${bWord} 수 ${mathList(bVals)} 가운데에서 ${pick(back[0])}를 고르면 정해지므로 $${cEq(back[1], back[0])}$가지이다.`,
       );
       parts.push(R);
     }

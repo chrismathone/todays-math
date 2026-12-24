@@ -2,7 +2,8 @@
  * HC20303 «여러 가지 함수(2)»의 순수 함수 — 함수를 모두 늘어놓아 세는 검산, 자연수 집합의 글, 순열 · 조합의 표기.
  * 검산(`check`)은 인쇄된 발문의 칸만 읽고 함수를 하나씩 모두 만들어 센다 — 저작 쪽의 공식이나 조건값을 받지 않는다.
  */
-import { E, int, need, put } from "../../check";
+import { E, eq, int, n, need, put } from "../../check";
+import type { Fact } from "../../spec";
 import { C } from "../../common1/counting/kit";
 
 export {
@@ -120,6 +121,40 @@ export function valueAt(text: string, x: number): number {
   need(!flat.includes("|"), `절댓값을 읽지 못했다: ${text}`);
   return int(put(E(flat), "x", x));
 }
+/**
+ * 식의 x 에 수 v 를 넣은 글. «x^2-4x», v=−3 → «(-3)^2-4\times (-3)». 계수 뒤에는 곱의 기호를, 거듭제곱 · 부호 뒤의 음수에는
+ * 괄호를 쓴다. 정의역 밖일 수 있는 원소에 f( )를 쓰지 않고 «식에 넣은 값»을 적을 때 쓴다(HC20303 검토 앞-8 · 뒤-2).
+ */
+export function substText(text: string, v: number): string {
+  const neg = v < 0 ? `(${v})` : `${v}`;
+  return String(text).replace(
+    /(\d*)x(\^\d)?/g,
+    (_, coef: string, pow: string | undefined, at: number, all: string) => {
+      if (coef) return `${coef}\\times ${neg}${pow ?? ""}`;
+      if (pow) return `${neg}${pow}`;
+      const before = all[at - 1];
+      return before === "+" || before === "-" ? neg : `${v}`;
+    },
+  );
+}
+/**
+ * 식에 원소 x 를 넣은 줄 «넣은 식=값»과 그 사실(넣은 식의 이름으로 원소와 값을 묶는다 — 식이나 원소를 바꾸면 해설과
+ * 어긋난다). 0 을 넣을 때는 «0^2» · «-2×0» 을 쓰지 않고 x 가 든 항을 지운 식을 쓴다. 그 식이 값 그대로이면 값만.
+ */
+export function putIn(text: string, x: number): { line: string; fact: Fact } {
+  const v = valueAt(text, x);
+  const shown =
+    x === 0
+      ? String(text)
+          .replace(/[+-]?\d*x(\^\d)?/g, "")
+          .replace(/\|\+/g, "|")
+          .replace(/\|\|/g, "")
+          .replace(/^\+/, "") || "0"
+      : substText(text, x);
+  return shown === String(v)
+    ? { line: `$${v}$`, fact: n(v) }
+    : { line: `$${shown}=${v}$`, fact: eq(shown, n(v)) };
+}
 /** «-2, 0, 3» → [-2, 0, 3]. 정수가 아니거나 같은 원소가 두 번 있으면 던진다. */
 export function readList(text: string): number[] {
   const xs = String(text)
@@ -223,3 +258,36 @@ export const pairingsAll = (m: number) => {
 /** 원소 m 개의 일대일대응 가운데 f(x)=x 인 x 가 없는 것의 수(0, 1, 2, 9, 44, …) */
 export const moved = (m: number): number =>
   m === 0 ? 1 : m === 1 ? 0 : (m - 1) * (moved(m - 1) + moved(m - 2));
+/** 0 … m−1 에서 넷을 고르는 모든 차례(작은 번호부터) */
+export function fours(m: number): number[][] {
+  const out: number[][] = [];
+  for (let i = 0; i < m; i++)
+    for (let j = i + 1; j < m; j++)
+      for (let k = j + 1; k < m; k++)
+        for (let l = k + 1; l < m; l++) out.push([i, j, k, l]);
+  return out;
+}
+/** 오답 가운데 `fours` 의 o 번째 넷. 오답이 넷보다 적거나 o 번째가 없으면 빈 목록 */
+export const pickFour = <T>(all: readonly T[], o: number): T[] =>
+  (fours(all.length)[o] ?? []).map((i) => all[i]);
+/**
+ * 보일 오답 넷을 고르는 차례 가운데, 정답보다 작은 보기의 수(곧 정답 번호)마다 처음 것 하나씩. 한 조건의 변형이
+ * 고르기의 앞자리(more.ts 의 POOL)를 다 차지하면 다른 조건과 정답 번호를 견주지 못한다 — 번호마다 하나만 낸다.
+ */
+export function picksByMark(
+  values: readonly number[],
+  answer: number,
+): number[] {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  fours(values.length).forEach((four, o) => {
+    const mark = four.filter((i) => values[i] < answer).length;
+    if (seen.has(mark)) return;
+    seen.add(mark);
+    out.push(o);
+  });
+  return out;
+}
+/** «$7$» 같은 보기 글에서 수 */
+export const shownValue = (w: string | number) =>
+  Number(String(w).replace(/[$\s]/g, ""));

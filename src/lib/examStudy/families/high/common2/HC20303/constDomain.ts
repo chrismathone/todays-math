@@ -6,11 +6,11 @@
  * 흔한 오해 «Y 를 보지 않음» · «원소가 하나인 X 만 셈» · «모임의 수를 셈» · «함숫값이 Y 안인 원소의 부분집합을 모두 셈
  * (상수가 아니어도 됨)» · «공집합까지 셈»은 모든 문항에서 다른 답을 낸다(test).
  */
-import { eq, n as num, need, res } from "../../check";
+import { n as num, need, res } from "../../check";
 import { echoes } from "../../more";
 import { spec } from "../../spec";
 import { spread } from "../../common1/grid";
-import { listText, readList, steady, sumT, valueAt } from "./kit";
+import { listText, putIn, readList, steady, sumT, valueAt } from "./kit";
 
 const VALUE = "m2-04-01-c3";
 const SUM = "h1-03-01-c1";
@@ -82,8 +82,8 @@ export const constDomain = spec<A>({
   difficulty: "응용",
   title: "상수함수가 되게 하는 정의역의 개수",
   ability: "reasoning",
-  plan: "U 의 원소를 함숫값이 같은 것끼리 모으고, 그 값이 Y 의 원소인 모임마다 공집합이 아닌 부분집합의 수를 더한다.",
-  why: "상수함수이려면 정의역의 원소의 함숫값이 모두 같고 그 값이 공역의 원소여야 하므로, X 는 함숫값이 Y 안의 한 값인 원소들의 공집합이 아닌 부분집합이다.",
+  plan: "U 의 원소를 식에 넣은 값이 같은 것끼리 모으고, 그 값이 Y 의 원소인 모임마다 공집합이 아닌 부분집합의 수를 더한다.",
+  why: "상수함수이려면 정의역의 원소의 함숫값이 모두 같고 그 값이 공역의 원소여야 하므로, X 는 식에 넣은 값이 Y 안의 한 값인 원소들의 공집합이 아닌 부분집합이다.",
   concepts: [5],
   pre: [VALUE, SUM],
   bundle: "정의역의 부분집합",
@@ -139,8 +139,9 @@ export const constDomain = spec<A>({
     const { all, used, ans } = solve(u, y, f);
     const sorted = [...u].sort((p, q) => p - q);
     const out = all.filter(([v]) => !y.includes(v));
+    // 정의역에 들지 않을 수 있는 U 의 원소에는 f( )를 쓰지 않고 «식에 넣은 값»으로 쓴다(HC20303 검토 앞-8).
     const group = ([v, xs]: readonly [number, number[]]) =>
-      `함숫값이 $${v}$인 원소는 ${xs.map((x) => `$${x}$`).join(", ")}`;
+      `값이 $${v}$인 원소는 ${xs.map((x) => `$${x}$`).join(", ")}`;
     const parts = used.map(([, xs]) => 2 ** xs.length - 1);
     return {
       branch: used.some(([, xs]) => xs.length >= 3)
@@ -150,27 +151,26 @@ export const constDomain = spec<A>({
       answer: `$${ans}$`,
       steps: [
         `$f$가 $X$에서 $Y$로의 상수함수이려면 $X$의 모든 원소의 함숫값이 같고, 그 값이 $Y$의 원소여야 한다.`,
-        `$U$의 원소의 함숫값은 ${sorted.map((x) => `$f(${x})=${valueAt(f, x)}$`).join(", ")}이다.`,
-        `함숫값이 같은 원소끼리 모으면 ${all.map(group).join(", ")}이다.`,
-        `${out.map(([v]) => `$${v}$`).join(", ")}는 $Y$의 원소가 아니므로 그 함숫값을 가지는 원소는 $X$에 넣을 수 없다. 따라서 $X$는 함숫값이 ${used.map(([v]) => `$${v}$`).join(", ")} 가운데 하나인 원소들의 모임 하나의 공집합이 아닌 부분집합이다.`,
+        `식 $${f}$의 $x$에 $U$의 원소를 차례로 넣은 값은 ${sorted.map((x) => putIn(f, x).line).join(", ")}이다.`,
+        `식의 값이 같은 원소끼리 모으면 ${all.map(group).join(", ")}이다.`,
+        `${out.map(([v]) => `$${v}$`).join(", ")}는 $Y$의 원소가 아니므로 식의 값이 이 수인 원소는 $X$에 넣을 수 없다. 따라서 $X$는 식의 값이 ${used.map(([v]) => `$${v}$`).join(", ")} 가운데 하나인 원소들의 모임 하나의 공집합이 아닌 부분집합이다.`,
         `원소가 $k$개인 모임에서는 공집합이 아닌 부분집합이 $2^k-1$개씩 나오므로 ${used
           .map(
             ([v, xs]) =>
-              `함숫값이 $${v}$인 모임에서 ${xs.length === 1 ? "$1$개" : `$2^${xs.length}-1=${2 ** xs.length - 1}$개`}`,
+              `값이 $${v}$인 모임에서 ${xs.length === 1 ? "$1$개" : `$2^${xs.length}-1=${2 ** xs.length - 1}$개`}`,
           )
           .join(", ")}이다. 따라서 구하는 $X$의 개수는 $${sumT(parts)}$이다.`,
       ],
     };
   },
   check(slots) {
-    // 인쇄된 U, Y, 식으로 U 의 원소의 함숫값을 다시 구해 같은 값끼리 모으고, Y 에 드는 모임마다 2^k−1 을 더한다.
+    // 인쇄된 U, Y, 식으로 U 의 원소를 식에 넣은 값을 다시 구해 같은 값끼리 모으고, Y 에 드는 모임마다 2^k−1 을 더한다.
+    // 해설의 중간값은 식에 원소를 넣은 값이다 — 정의역 밖일 수 있는 원소에 f( )를 쓰지 않고, 넣은 식으로 원소와 값을 묶는다.
     const { u, y, f } = readSlots(slots.map(String));
     const { ans } = solve(u, y, f);
     return res(
       num(ans),
-      [...u]
-        .sort((p, q) => p - q)
-        .map((x) => eq(`f(${x})`, num(valueAt(f, x)))),
+      [...u].sort((p, q) => p - q).map((x) => putIn(f, x).fact),
     );
   },
 });

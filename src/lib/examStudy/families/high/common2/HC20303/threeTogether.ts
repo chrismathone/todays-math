@@ -7,10 +7,23 @@
  * ③ (가)를 만족시키는 h 는 h(x)=x 인 m 개를 고르고 나머지가 모두 자기 자신이 아닌 함숫값을 가지는 수이다.
  * 오답은 꼴마다 실수를 끝까지 계산한 값이다. «c 를 고르는 수를 곱하지 않음»(m=1 · n−m=1) · «나머지를 (n−m)!−1 로 셈»
  * (n−m=2) · «(나)를 거꾸로 읽음»(n=2m)이 정답을 내는 조건은 고르지 않는다(audit 이 모두 세어 확인).
+ * 보일 넷은 `o`(kit 의 `fours` 차례)로 고른다. 정답보다 작은 값이 나오는 실수(c 의 수를 곱하지 않음 · h(x)=x 인 원소를
+ * 고르는 조합을 곱하지 않음 · 곱하지 않고 더함)와 큰 값이 나오는 실수를 함께 두어 정답 번호를 퍼뜨린다(HC20303 검토 뒤-6).
  */
 import { eq, n as num, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
-import { C, cEq, cT, fact, moved, P, perms } from "./kit";
+import {
+  C,
+  cEq,
+  cT,
+  fact,
+  moved,
+  P,
+  perms,
+  pickFour,
+  picksByMark,
+  shownValue,
+} from "./kit";
 
 const HEAD =
   "$@$ 이하의 자연수 전체의 집합을 $X$라 할 때, $X$에서 $X$로의 세 함수 $f$, $g$, $h$가 있다. $f$는 항등함수, $g$는 상수함수, $h$는 일대일대응이고 다음 조건을 만족시킬 때, 순서쌍 $(g, h)$의 개수는?\n\n(가) $h(x)=f(x)$를 만족시키는 $X$의 원소 $x$의 개수는 $@$이다.";
@@ -18,7 +31,7 @@ const PROMPT = [
   `${HEAD}\n(나) $X$의 원소 $x$에 대하여 $h(x)=g(x)$이면 $h(x)=f(x)$이다.`,
   `${HEAD}\n(나) $X$의 원소 $x$에 대하여 $h(x)=g(x)$이면 $h(x)\\ne f(x)$이다.`,
 ];
-/** 꼴, X 의 원소 수 n, h(x)=x 인 원소의 수 m, 뺄 오답의 차례 o(6 이면 빼지 않음) */
+/** 꼴, X 의 원소 수 n, h(x)=x 인 원소의 수 m, 보기에 보일 오답 넷의 차례 o(kit 의 `fours`) */
 type A = [form: number, n: number, m: number, o: number];
 
 const mult = (form: number, n: number, m: number) => (form === 0 ? m : n - m);
@@ -62,10 +75,17 @@ function wrongs(form: number, n: number, m: number): Wrong[] {
       k * P(n, m) * moved(n - m),
       `$h(x)=x$인 원소 $${m}$개를 순서를 생각하여 $${P(n, m)}$가지로 골라 $${k}\\times ${P(n, m)}\\times ${moved(n - m)}=${k * P(n, m) * moved(n - m)}$로 센 값이다. 고른 원소의 순서는 $h$를 바꾸지 않는다.`,
     );
+  add(
+    k * moved(n - m),
+    `$h(x)=x$인 원소 $${m}$개를 고르는 $${cT(n, m)}=${C(n, m)}$가지를 곱하지 않고 $${k}\\times ${moved(n - m)}=${k * moved(n - m)}$로 센 값이다.`,
+  );
+  add(
+    k + F,
+    `$h$의 개수 $${F}$와 $c$의 개수 $${k}$를 곱하지 않고 더해 $${F}+${k}=${F + k}$로 센 값이다.`,
+  );
   return out;
 }
-const shown = (all: Wrong[], o: number) =>
-  all.filter((_, i) => i !== o).slice(0, 4);
+const shown = pickFour<Wrong>;
 
 /** 원소 v 개가 모두 자기 자신이 아닌 함숫값을 가지는 일대일대응의 수를 센 글 */
 function movedText(v: number): string {
@@ -102,11 +122,16 @@ export const threeTogether = spec<A>({
         [0, 6, 2],
         [1, 5, 2],
         [0, 7, 4],
-        [1, 5, 1],
+        // 꼴 1 은 넷 가운데 셋을 고른다. 검토를 받은 (7, 4)를 (5, 1) 앞에 두어 고르는 조건이 그대로 남게 한다.
         [1, 7, 4],
+        [1, 5, 1],
       ];
-      for (const [form, n, m] of base)
-        for (const o of [6, 0, 1, 2, 3, 4, 5]) yield [form, n, m, o] as A;
+      // 보일 넷의 차례는 정답 번호마다 하나만 낸다(kit 의 `picksByMark`).
+      for (const [form, n, m] of base) {
+        const all = wrongs(form, n, m).map(([w]) => shownValue(w));
+        for (const o of picksByMark(all, answerOf(form, n, m)))
+          yield [form, n, m, o] as A;
+      }
     },
     test: (form, n, m, o) => {
       const ans = answerOf(form, n, m);
@@ -116,8 +141,7 @@ export const threeTogether = spec<A>({
         (n - m < 3 && "나머지가 셋 미만") ||
         (n === 2 * m && "(나)를 거꾸로 읽어도 같은 답") ||
         (ans > 400 && "답이 큼") ||
-        (shown(all, o).length < 4 && "오답이 모자람") ||
-        (o < 6 && o >= all.length && "뺄 오답이 없음")
+        (shown(all, o).length < 4 && "오답이 모자라거나 고를 차례가 없음")
       );
     },
     audit: (form, n, m) => {
@@ -136,6 +160,12 @@ export const threeTogether = spec<A>({
         return `직접 센 값 ${want} ≠ ${answerOf(form, n, m)}`;
       if (wrongs(form, n, m).some(([w]) => w === `$${want}$`))
         return "오답이 정답과 같음";
+      // «조합을 곱하지 않음»의 바탕: h(x)=x 인 원소가 정확히 1 … m 인 일대일대응의 수가 moved(n−m)이다.
+      let fixedFirst = 0;
+      for (const h of perms(n))
+        if (h.every((v, i) => (v === i + 1) === i < m)) fixedFirst++;
+      if (fixedFirst !== moved(n - m))
+        return `h(x)=x 인 원소를 정한 h 의 수 ${fixedFirst} ≠ ${moved(n - m)}`;
       return false;
     },
     twin: (form, n, m) => `${form}|${n}|${m}`,

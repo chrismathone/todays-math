@@ -3,13 +3,23 @@
  * 결정적인 판단(셋): g 는 항등함수이므로 g(b)=b, h 는 상수함수이므로 h(c)=b 이면 모든 원소에서 h(x)=b, f 는
  * 일대일대응이므로 정해진 값을 빼고 남은 값이 남은 원소에 하나씩 간다.
  * h(c)의 c 와 h(x₃)의 x₃ 은 답을 바꾸지 않는다 — 상수함수의 함숫값은 어느 원소에서나 같다는 것이 이 유형이 묻는 판단이다
- * (idle). 오답(다섯 가운데 넷 — 끝까지 다시 계산해 audit 이 맞춘다): h 를 항등함수처럼 봄 · g 를 상수함수처럼 봄 · h 의
- * 값을 h(c)의 c 로 봄 · f(x₁)을 x₁ 로 봄 · (원소가 넷이면) 남은 두 값을 거꾸로 놓음.
+ * (idle). 오답(여섯까지 가운데 넷 — 끝까지 다시 계산해 audit 이 맞춘다): h 를 항등함수처럼 봄 · g 를 상수함수처럼 봄 ·
+ * h 의 값을 h(c)의 c 로 봄 · f(x₁)을 x₁ 로 봄 · (원소가 넷이면) 남은 두 값을 거꾸로 놓음 · 항등함수와 상수함수를 바꾸어
+ * 읽음(f 가 하나로 정해질 때만). 보일 넷은 `o`(넷을 고르는 차례)로 고른다 — 정답보다 작은 오답과 큰 오답의 수가 문항마다
+ * 달라지게 고르기가 정답 번호를 퍼뜨린다(HC20303 검토 앞-5).
  */
 import { n as num, eq, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import { spread } from "../../common1/grid";
-import { functions, natural, oneToOne, upTo } from "./kit";
+import {
+  functions,
+  natural,
+  oneToOne,
+  pickFour,
+  picksByMark,
+  shownValue,
+  upTo,
+} from "./kit";
 
 const VALUE = "m2-04-01-c3";
 
@@ -24,9 +34,12 @@ const IDLE = [2, 8];
 /** 묻는 식의 세 항(h, f, g 의 값)을 발문의 차례로 더한 글 */
 const askSum = (n: number, hv: number, fv: number, gv: number) =>
   n === 3 ? `${fv}+${gv}+${hv}` : `${hv}+${fv}+${gv}`;
+/** 수 뒤의 «이라고» · «라고» — 끝자리를 읽은 소리에 받침이 있으면 «이라고» */
+const ira = (v: number) =>
+  [0, 1, 3, 6, 7, 8].includes(Math.abs(v) % 10) ? "이라고" : "라고";
 /**
- * n, (가) f(a)=g(b)=h(c), (나) f(p)+g(q)=k, (다) f(u)<f(v)(n=4), 묻는 f(x1)+g(x2)+h(x3), 보기에서 뺄 오답 o(4 이면 빼지 않음).
- * n=3 이면 u=v=0.
+ * n, (가) f(a)=g(b)=h(c), (나) f(p)+g(q)=k, (다) f(u)<f(v)(n=4), 묻는 f(x1)+g(x2)+h(x3), 보기에 보일 오답 넷의 차례
+ * o(`fours`). n=3 이면 u=v=0.
  */
 type A = [
   n: number,
@@ -78,8 +91,27 @@ function solve(...args: A) {
   const [n] = args;
   return solveSlots(n - 3, slotsOf(...args));
 }
+/**
+ * 항등함수와 상수함수를 바꾸어 읽은 풀이: g 를 상수함수, h 를 항등함수로 본다. h(c)=c 이므로 f(a)=g(b)=c 이고
+ * g 의 값은 모두 c 이다. 그 읽기로 조건을 만족하는 일대일대응 f 가 하나일 때만 f(p) · f(x₁)을 낸다.
+ */
+function swapped(...args: A): { fp: number; fx1: number } | undefined {
+  const [n, a, , c, p, , k, u, v, x1] = args;
+  const xs = upTo(n);
+  const found: number[][] = [];
+  for (const f of functions(xs, xs)) {
+    if (!oneToOne(f)) continue;
+    const F = (x: number) => f[x - 1];
+    if (F(a) !== c || F(p) + c !== k) continue;
+    if (n === 4 && !(F(u) < F(v))) continue;
+    found.push(f);
+  }
+  return found.length === 1
+    ? { fp: found[0][p - 1], fx1: found[0][x1 - 1] }
+    : undefined;
+}
 function wrongs(...args: A): Wrong[] {
-  const [n, , b, c, , , , u, v, x1, x2, x3] = args;
+  const [n, a, b, c, p, , k, u, v, x1, x2, x3] = args;
   const { f, sum } = solve(...args);
   const fx1 = f[x1 - 1];
   const out: Wrong[] = [];
@@ -95,7 +127,7 @@ function wrongs(...args: A): Wrong[] {
   );
   add(
     sum - x2 + b,
-    `$g(${b})=h(${c})$이므로 $g$의 함숫값도 모두 $${b}$라고 보아 $g(${x2})=${b}$로 놓고 $${t(b, fx1, b)}$로 더한 값이다.`,
+    `$g(${b})=h(${c})$이므로 $g$의 함숫값도 모두 $${b}$${ira(b)} 보아 $g(${x2})=${b}$로 놓고 $${t(b, fx1, b)}$로 더한 값이다.`,
   );
   add(
     sum - b + c,
@@ -112,10 +144,15 @@ function wrongs(...args: A): Wrong[] {
       `$f(${u})<f(${v})$를 거꾸로 놓아 $f(${x1})=${other}$로 보고 $${t(b, other, x2)}$로 더한 값이다.`,
     );
   }
+  const sw = swapped(...args);
+  if (sw)
+    add(
+      sw.fx1 + c + x3,
+      `항등함수와 상수함수를 바꾸어 $g$를 상수함수, $h$를 항등함수로 보아 $h(${c})=${c}$에서 $f(${a})=${c}$, $g(x)=${c}$로 놓으면 $f(${p})=${k}-${c}=${sw.fp}$, $f(${x1})=${sw.fx1}$이 되어 $${t(x3, sw.fx1, c)}$로 더한 값이다.`,
+    );
   return out;
 }
-const shown = (all: readonly Wrong[], o: number) =>
-  all.filter((_, i) => i !== o).slice(0, 4);
+const shown = pickFour<Wrong>;
 
 function* candidates(): Generator<A> {
   for (const n of [3, 4]) {
@@ -148,13 +185,27 @@ function* candidates(): Generator<A> {
                   for (const x2 of xs) {
                     if (x2 === b) continue;
                     void restVal;
-                    list.push([n, a, b, c, p, q, k, u, v, x1, x2, x3, 4]);
+                    list.push([n, a, b, c, p, q, k, u, v, x1, x2, x3, 0]);
                   }
             }
         }
       }
-    for (const x of spread(list, `h2-0303-three-kinds-${n}`))
-      for (const o of [4, 0, 1, 2, 3]) yield [...x.slice(0, 12), o] as A;
+    // 보일 넷의 차례는 정답 번호마다 하나만 낸다(`picksByMark`).
+    for (const x of spread(list, `h2-0303-three-kinds-${n}`)) {
+      let all: Wrong[] = [];
+      let sum = 0;
+      try {
+        all = wrongs(...(x as A));
+        sum = solve(...(x as A)).sum;
+      } catch {
+        continue;
+      }
+      for (const o of picksByMark(
+        all.map(([w]) => shownValue(w)),
+        sum,
+      ))
+        yield [...x.slice(0, 12), o] as A;
+    }
   }
 }
 
@@ -178,7 +229,7 @@ export const threeKinds = spec<A>({
   more: {
     domain:
       "X 는 {1, 2, 3} · {1, 2, 3, 4}, f(a)=g(b)=h(c)에서 a≠b, (나)의 f(p)는 b 가 아닌 값, 묻는 f(x₁)은 마지막에 정해지는 원소",
-    when: "조건을 만족하는 세 함수가 하나뿐이다. 묻는 g(x₂) · h(x₃)의 x₂ · x₃ 과 h(c)의 c 는 b 가 아니어서 오해마다 값이 바뀐다. 다섯 오해로 끝까지 계산한 값 가운데 서로 다르고 정답과 다른 것이 넷 이상이다. 발문의 수를 바꾸면(c, x₃ 을 빼고) 답이 바뀌거나 조건이 성립하지 않는다.",
+    when: "조건을 만족하는 세 함수가 하나뿐이다. 묻는 g(x₂) · h(x₃)의 x₂ · x₃ 과 h(c)의 c 는 b 가 아니어서 오해마다 값이 바뀐다. 여섯까지의 오해로 끝까지 계산한 값 가운데 서로 다르고 정답과 다른 것이 넷 이상이고, 보일 넷은 그 가운데에서 고른다. 발문의 수를 바꾸면(c, x₃ 을 빼고) 답이 바뀌거나 조건이 성립하지 않는다.",
     branch: "원소가 셋 / 넷",
     load: "답 12 이하",
     each: candidates,
@@ -192,8 +243,7 @@ export const threeKinds = spec<A>({
       }
       const all = wrongs(...args);
       if (s.f[x1 - 1] === x1) return "f(x1)=x1";
-      if (shown(all, o).length < 4) return "오답이 모자람";
-      if (o < 4 && o >= all.length) return "뺄 오답이 없음";
+      if (shown(all, o).length < 4) return "오답이 모자라거나 고를 차례가 없음";
       // c 와 x₃(idle)을 뺀 칸을 하나씩 바꾸어 답과 f(x₁)이 그대로면 그 칸이 답에 닿지 않는다.
       const slots = slotsOf(...args);
       const idle = new Set(IDLE);
@@ -216,7 +266,8 @@ export const threeKinds = spec<A>({
       const { f, hv, sum } = solve(...args);
       if (hv !== b) return "h 의 값이 b 가 아님";
       const fx1 = f[x1 - 1];
-      // 오해마다 묻는 식의 한 항만 바꾸어 다시 더한다.
+      // 오해마다 묻는 식의 한 항만 바꾸어 다시 더한다. 바꾸어 읽은 풀이는 그 읽기로 f 를 다시 찾는다.
+      const sw = swapped(...args);
       const want = new Set(
         [
           fx1 + x2 + x3,
@@ -224,6 +275,7 @@ export const threeKinds = spec<A>({
           fx1 + x2 + c,
           x1 + x2 + b,
           ...(n === 4 ? [f[(x1 === u ? v : u) - 1] + x2 + b] : []),
+          ...(sw ? [sw.fx1 + c + x3] : []),
         ].map((w) => `$${w}$`),
       );
       for (const [w] of shown(wrongs(...args), o)) {
@@ -233,22 +285,16 @@ export const threeKinds = spec<A>({
       return false;
     },
     twin: (...args) => args.slice(0, 12).join("|"),
-    // X 를 x → n+1−x 로 뒤집으면 (나)의 합은 2(n+1)−k, (다)의 대소는 거꾸로 된다. 둘은 같은 문항이다. 답에 닿지 않는
-    // c, x₃ 은 열쇠에서 뺀다.
-    same: (n, a, b, _c, p, q, k, u, v, x1, x2) => {
-      const r = (x: number) => (x ? n + 1 - x : 0);
-      const one = [a, b, p, q, k, u, v, x1, x2].join(",");
-      const two = [
-        r(a),
-        r(b),
-        r(p),
-        r(q),
-        2 * (n + 1) - k,
-        r(v),
-        r(u),
-        r(x1),
-        r(x2),
-      ].join(",");
+    // f 의 정의역 원소 a, p, u, v, x₁ 은 이름일 뿐이다 — 바꿔 불러도 같은 문항이다(HC20303 검토 앞-1: 43 과 45).
+    // 그래서 열쇠에는 f 의 값과 g 의 원소(b, q, k, x₂)와, x₁ 이 (다)의 작은 쪽인지 큰 쪽인지만 둔다. 답에 닿지 않는
+    // h 의 인자 c, x₃ 도 뺀다. X 를 x → n+1−x 로 뒤집으면 (나)의 합은 2(n+1)−k, (다)의 대소는 거꾸로 된다.
+    same: (n, _a, b, _c, _p, q, k, u, _v, x1, x2) => {
+      const r = (x: number) => n + 1 - x;
+      const side = n === 3 ? 0 : x1 === u ? 1 : 2;
+      const one = [b, q, k, x2, side].join(",");
+      const two = [r(b), r(q), 2 * (n + 1) - k, r(x2), side && 3 - side].join(
+        ",",
+      );
       return [`h2f3:three:${n}|${one < two ? one : two}`];
     },
     count: 10,
