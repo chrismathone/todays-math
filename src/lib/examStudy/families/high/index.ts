@@ -175,7 +175,7 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
   if (expanded) return expanded;
   const taken = publishedKeys();
   const out: HighItemFamily[] = [];
-  for (const { lesson, more, extra, same } of HIGH_EXPANSIONS) {
+  for (const { lesson, more, extra, late, same } of HIGH_EXPANSIONS) {
     // 차시 안의 확장 객관식 정답 번호를 함께 세어 고르게 한다.
     const places = new Map<string, number>();
     const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === lesson)?.specs;
@@ -211,8 +211,8 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         );
       }
     };
-    const fresh = () => {
-      for (const s of extra) {
+    const fresh = (list: readonly HighSpec[] = extra) => {
+      for (const s of list) {
         if (s.args.length || !s.more)
           throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
         const old = s.more.pickAs?.make;
@@ -238,6 +238,8 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
       widened();
       fresh();
     }
+    // 뒤에 더한 새 구조는 앞의 고르기를 바꾸지 않게 맨 뒤에 고른다(`HighExpansion.late`).
+    if (late) fresh(late);
   }
   return (expanded = out);
 }

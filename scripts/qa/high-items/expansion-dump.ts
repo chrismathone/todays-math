@@ -99,8 +99,8 @@ async function main() {
         if (args.length) fams.push(createHighItemFamily(x.lesson, { ...wide, args }, highFamilyId(x.lesson, s)));
       }
     };
-    const fresh = () => {
-      for (const s of x.extra) {
+    const fresh = (list: readonly HighSpec[] = x.extra) => {
+      for (const s of list) {
         const old = s.more?.pickAs?.make;
         const pick: HighSpec = old ? { ...s, make: old as HighSpec["make"] } : s;
         const args = run(pick, [], (a) => passes(x.lesson, pick, a));
@@ -114,6 +114,8 @@ async function main() {
       widened();
       fresh();
     }
+    // index.ts 와 같게: 뒤에 더한 새 구조는 맨 뒤에 고른다.
+    if (x.late) fresh(x.late);
     if (x.lesson !== lesson) continue;
     // 검토자의 번호와 같게 난이도 → 형식 → 유형 id 차례로 이어 센다.
     const D = ["기본", "응용", "심화하", "심화중", "심화상"];

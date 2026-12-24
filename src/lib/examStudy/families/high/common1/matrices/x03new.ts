@@ -90,26 +90,26 @@ const quadPositive = spec({
   prompt: `세 행렬 $A=\\begin{pmatrix}x&1\\end{pmatrix}$, $B=@$, $C=\\begin{pmatrix}x\\\\1\\end{pmatrix}$에 대하여 $(AB)C=\\begin{pmatrix}p\\end{pmatrix}$라 하자. 모든 실수 $x$에 대하여 $p$가 @ 되도록 하는 정수 $k$의 개수를 구하시오.`,
   args: [],
   more: {
-    domain: "B=(uk+v, m₁k+n₁; m₂k+n₂, d)의 u 0 · ±1, v ±1~6, m₁ · m₂ 0~3(합 1~4), n₁ · n₂ ±1~8, d 1~9, 양수 · 0 이상",
-    when: "판별식의 두 근이 유리수이고, 개수가 1~10이다. 0 이상을 묻는 문항은 끝점에 정수가 있어 양수를 묻는 것과 개수가 다르다.",
-    branch: "x²의 계수가 수 · 양수 / x²의 계수가 수 · 0 이상 / x²의 계수가 0인 k에서 상수 / x²의 계수가 0인 k에서 일차식",
+    domain: "B=(uk+v, m₁k+n₁; m₂k+n₂, d)의 u ±1, v ±1~6, m₁ · m₂ 0~3(합 1~4), n₁ · n₂ ±1~8, d 1~9, 양수 · 0 이상",
+    when: "x²의 계수에 k가 든다(계수가 수이면 판별식 하나로 끝나 심화중의 판단이 아니다). 판별식의 두 근이 유리수이고, 개수가 1~10이다. 0 이상을 묻는 문항은 끝점에 정수가 있어 양수를 묻는 것과 개수가 다르다.",
+    branch: "x²의 계수가 0인 k에서 상수 · 양수 / 상수 · 0 이상 / 일차식 · 양수 / 일차식 · 0 이상",
     load: "B의 성분의 수 9 이하",
     each: () =>
-      draw("x03n-always-positive", 60000, [0, 0, 1, -1], span(-6, 6), span(0, 3), span(-8, 8), span(0, 3), span(-8, 8), span(1, 9), [1, 1, 0]).map(
+      draw("x03n-always-positive-k", 60000, [1, -1], span(-6, 6), span(0, 3), span(-8, 8), span(0, 3), span(-8, 8), span(1, 9), [1, 0]).map(
         ([u, v, m1, n1, m2, n2, d, s]) => [u, v, m1, n1, m2, n2, d, s] as [...QArgs, number],
       ),
     test: (u: number, v: number, m1: number, n1: number, m2: number, n2: number, d: number, s: number) => {
       const [m, n] = [m1 + m2, n1 + n2];
       if (!m || (!u && !v) || (!m1 && !n1) || (!m2 && !n2)) return "빈 성분";
-      if (!u && v < 0) return "x²의 계수가 음수";
-      if (s === 0 && u) return "0 이상은 x²의 계수가 수인 것만";
+      if (!u) return "x²의 계수가 수";
       const r = roots(m * m, 2 * m * n - 4 * u * d, n * n - 4 * v * d);
       if (!r) return "판별식의 근이 유리수가 아님";
       const ks = qCount(u, v, m, n, d, s === 1);
       if (ks.length < 1 || ks.length > 10) return "개수";
       if (!ks.some((k) => u * k + v !== 0)) return "x²의 계수가 0인 k 하나뿐";
       if (ks.includes(-300) || ks.includes(300)) return "끝이 없음";
-      if (s === 0 && ks.length === qCount(u, v, m, n, d, true).length) return "끝점에 정수가 없음";
+      // «양수»와 «0 이상»을 바꾸어 읽은 풀이가 같은 개수에 닿으면 끝점의 판단이 쓰이지 않는다(두 묻는 말 모두).
+      if (ks.length === qCount(u, v, m, n, d, s !== 1).length) return "끝점에 정수가 없음";
       return false;
     },
     same: (u: number, v: number, _m1: number, n1: number, m2: number, n2: number, d: number, s: number) => [
@@ -127,13 +127,7 @@ const quadPositive = spec({
     const lt = strict ? "<" : "\\leq ";
     const k0 = u ? -v / u : undefined;
     const lin0 = k0 === undefined ? 0 : m * k0 + n;
-    const branch = !u
-      ? strict
-        ? "x²의 계수가 수 · 양수"
-        : "x²의 계수가 수 · 0 이상"
-      : lin0 === 0
-        ? "x²의 계수가 0인 k에서 상수"
-        : "x²의 계수가 0인 k에서 일차식";
+    const branch = `x²의 계수가 0인 k에서 ${lin0 === 0 ? "상수" : "일차식"} · ${strict ? "양수" : "0 이상"}`;
     const inner = ks.filter((k) => k !== k0);
     const dT = `(${kT(m, n)})^2-${4 * d}${u ? `(${kT(u, v)})` : `\\times ${v}`}`;
     const steps = [
@@ -150,10 +144,12 @@ const quadPositive = spec({
       `$D=${dT}=${polyT([a2, a1, a0], "k")}$이고, $${polyT([a2, a1, a0], "k")}${lt}0$을 풀면 $${frT(r1)}${lt}k${lt}${frT(r2)}$이다.`,
       ...(u
         ? [
-            `이 범위에서는 $4(${kT(u, v)})\\times ${d}$가 $(${kT(m, n)})^2$보다 커서 $${kT(u, v)}>0$이므로 $x^2$의 계수가 양수라는 조건도 만족시킨다.`,
+            strict
+              ? `이 범위에서는 $4(${kT(u, v)})\\times ${d}$가 $(${kT(m, n)})^2$보다 커서 $${kT(u, v)}>0$이므로 $x^2$의 계수가 양수라는 조건도 만족시킨다.`
+              : `이 범위에서는 $4(${kT(u, v)})\\times ${d}$가 $(${kT(m, n)})^2$보다 크거나 같아서 $${kT(u, v)}\\geq 0$이고, $k\\neq ${k0}$이므로 $${kT(u, v)}>0$이다. 따라서 $x^2$의 계수가 양수라는 조건도 만족시킨다.`,
           ]
         : [`$x^2$의 계수 $${v}$는 양수이다.`]),
-      `이 범위의 정수 $k$는 ${inner.map((k) => `$${k}$`).join(", ")}의 $${inner.length}$개이다.`,
+      `이 범위에서 ${inner.length === ks.length ? "" : `$k\\neq ${k0}$인 `}정수 $k$는 ${inner.map((k) => `$${k}$`).join(", ")}의 $${inner.length}$개이다.`,
       k0 !== undefined && lin0 === 0
         ? `따라서 $k=${k0}$을 더하여 구하는 정수 $k$의 개수는 $${inner.length}+1=${ks.length}$이다.`
         : `따라서 구하는 정수 $k$의 개수는 $${ks.length}$이다.`,
@@ -209,60 +205,125 @@ const esB = (c: number, d: number, e: number) => [
   [X, c1(c)],
   [c1(d), c1(e)],
 ];
-/** 조건: 0 (1, 1)=(2, 2) · 1 (1, 2)=(2, 1) · 2 모든 성분의 합이 s */
-const ES_COND = ["d", "o", "s"] as const;
-const esEq = (P: P2[][], cond: number, s: number): P2 =>
-  cond === 0 ? pAdd(P[0][0], P[1][1], -1) : cond === 1 ? pAdd(P[0][1], P[1][0], -1) : pAdd(P.flat().reduce((u, v) => pAdd(u, v)), c1(s), -1);
-/** 학생이 근과 계수의 관계로 구한 «합»(실근인지 보지 않는다). 일차식이면 그 근, 상수이면 없다. */
-const vietaSum = ([a2, a1, a0]: P2) => (a2 ? -a1 / a2 : a1 ? -a0 / a1 : undefined);
-/** 실근의 합. 실근이 없으면 undefined */
-function realSum([a2, a1, a0]: P2): number | undefined {
-  if (!a2) return a1 ? -a0 / a1 : undefined;
+/** 두 방정식: (1, 1)=(2, 2)의 «P₁₁-P₂₂»와 «모든 성분의 합 - s». 둘 다 x의 이차식이다. */
+const esSum = (P: P2[][]) => P.flat().reduce((u, v) => pAdd(u, v));
+const esEqs = (P: P2[][], s: number): [P2, P2] => [pAdd(P[0][0], P[1][1], -1), pAdd(esSum(P), c1(s), -1)];
+const EPS = 1e-9;
+/** [x², x, 1]의 계수인 식의 실근(중근은 하나). 식이 0이면 undefined */
+function realRoots([a2, a1, a0]: P2): number[] | undefined {
+  if (!a2) return a1 ? [-a0 / a1] : a0 ? [] : undefined;
   const D = a1 * a1 - 4 * a2 * a0;
-  return D > 0 ? -a1 / a2 : D === 0 ? -a1 / (2 * a2) : undefined;
+  if (D < 0) return [];
+  if (D === 0) return [-a1 / (2 * a2)];
+  return [(-a1 - Math.sqrt(D)) / (2 * a2), (-a1 + Math.sqrt(D)) / (2 * a2)];
 }
+/** 두 근의 모음을 합쳐(같은 근은 한 번) 더한다. 하나라도 정해지지 않거나 모두 없으면 undefined */
+function unionSum(p: number[] | undefined, q: number[] | undefined) {
+  if (!p || !q) return undefined;
+  const all: number[] = [];
+  for (const r of [...p, ...q]) if (!all.some((s) => Math.abs(s - r) < EPS)) all.push(r);
+  return all.length ? all.reduce((s, r) => s + r, 0) : undefined;
+}
+const sumOf = (rs: number[] | undefined) => (rs && rs.length ? rs.reduce((s, r) => s + r, 0) : undefined);
+const vieta = ([a2, a1, a0]: P2) => (a2 ? -a1 / a2 : a1 ? -a0 / a1 : undefined);
 const ES = {
-  ba: "곱하는 순서를 바꾸어 $BA$의 성분으로 등식을 세우고 근과 계수의 관계로 합을 구하였다.",
-  rows: "$AB$의 $(i, j)$ 성분을 $A$의 제$i$행과 $B$의 제$j$행을 곱하여 더한 것으로 보고 등식을 세워 근과 계수의 관계로 합을 구하였다.",
-  sign: "등식을 바르게 세웠으나 근과 계수의 관계(일차방정식이면 이항)에서 부호를 잘못 써서 합의 부호를 거꾸로 구하였다.",
-  prod: "등식을 바르게 세웠으나 근과 계수의 관계에서 두 근의 합 대신 두 근의 곱을 구하였다.",
-  twice: "등식을 바르게 세웠으나 중근을 두 근으로 세어 근과 계수의 관계로 합을 구하였다.",
-  same: "같은 자리의 성분끼리 곱하여 $AB$로 보고 등식을 세워 근과 계수의 관계로 합을 구하였다.",
-  miss: "$AB$의 $(2, 1)$ 성분을 $A$의 제$2$행의 첫째 성분과 $B$의 제$1$열의 첫째 성분의 곱만으로 보고 등식을 세웠다.",
+  loose: "판별식과 두 방정식의 공통인 근을 보지 않고, 두 이차방정식의 두 근의 합을 더하였다.",
+  overlap: "두 방정식의 실근을 각각 더해 합쳤으나, 두 방정식의 공통인 근을 두 번 세었다.",
+  ba: "곱하는 순서를 바꾸어 $BA$의 성분으로 두 방정식을 세우고, 나머지는 바르게 풀었다.",
+  rows: "$AB$의 $(i, j)$ 성분을 $A$의 제$i$행과 $B$의 제$j$행을 곱하여 더한 것으로 보고 두 방정식을 세우고, 나머지는 바르게 풀었다.",
+  and: "«같거나»를 «같고»로 읽어 두 방정식을 함께 만족시키는 $x$만 더하였다.",
+  sign: "모든 성분의 합의 등식에서 상수를 이항할 때 부호를 잘못 쓰고, 나머지는 바르게 풀었다.",
+  miss: "$AB$의 $(2, 1)$ 성분을 $A$의 제$2$행의 첫째 성분과 $B$의 제$1$열의 첫째 성분의 곱만으로 보고, 나머지는 바르게 풀었다.",
+  onlyD: "모든 성분의 합의 조건을 빠뜨리고 $(1, 1)$ 성분과 $(2, 2)$ 성분이 같은 $x$만 더하였다.",
+  onlyS: "$(1, 1)$ 성분과 $(2, 2)$ 성분이 같은 조건을 빠뜨리고 모든 성분의 합의 조건을 만족시키는 $x$만 더하였다.",
 };
-function esWrongs(a: number, b: number, c: number, d: number, e: number, cond: number, s: number) {
-  const A = esA(a, b);
-  const B = esB(c, d, e);
-  const P0 = pMul(A, B);
-  const f = esEq(P0, cond, s);
-  const Bt = B[0].map((_, j) => B.map((r) => r[j]));
-  const had = A.map((r, i) => r.map((v, j) => pMul([[v]], [[B[i][j]]])[0][0]));
-  const out: Record<string, number | undefined> = {
-    [ES.ba]: vietaSum(esEq(pMul(B, A), cond, s)),
-    [ES.rows]: vietaSum(esEq(pMul(A, Bt), cond, s)),
-    [ES.sign]: f[0] ? f[1] / f[0] : f[2] / f[1],
-    [ES.same]: vietaSum(esEq(had, cond, s)),
-  };
-  // (2, 1) 성분 bx+xd에서 뒤의 곱을 빠뜨린 등식
-  if (cond !== 0) out[ES.miss] = vietaSum(esEq([P0[0], [pAdd(P0[1][0], [0, d, 0], -1), P0[1][1]]], cond, s));
-  if (f[0] && f[1] * f[1] - 4 * f[0] * f[2] > 0) out[ES.prod] = f[2] / f[0];
-  if (f[0] && f[1] * f[1] - 4 * f[0] * f[2] === 0) out[ES.twice] = -f[1] / f[0];
-  return out;
-}
-/** 조건마다의 발문. 합의 조건만 s를 자리로 둔다. */
-const ES_PROMPT = [
-  `두 행렬 $A=@$, $B=@$에 대하여 행렬 $AB$의 $(1, 1)$ 성분과 $(2, 2)$ 성분이 서로 같게 하는 모든 실수 $x$의 값의 합은?`,
-  `두 행렬 $A=@$, $B=@$에 대하여 행렬 $AB$의 $(1, 2)$ 성분과 $(2, 1)$ 성분이 서로 같게 하는 모든 실수 $x$의 값의 합은?`,
-  `두 행렬 $A=@$, $B=@$에 대하여 행렬 $AB$의 모든 성분의 합이 $@$이 되게 하는 모든 실수 $x$의 값의 합은?`,
-];
-function esItem(a: number, b: number, c: number, d: number, e: number, cond: number, s: number, under: number) {
+/**
+ * 정답과 달라야 하는 잘못: 판별식과 공통근을 모두 보지 않은 풀이, 한 조건을 빠뜨린 풀이, «또는»을 «그리고»로 읽은 풀이.
+ * 보기에 쓰지 않아도 이 값이 정답이면 그 조건을 버린다. «공통근을 두 번 셈»은 공통근이 없는 갈래(중근)에서는 바른
+ * 풀이와 같으므로 여기 넣지 않고 보기로만 쓴다.
+ */
+const ES_TRAPS = [ES.loose, ES.and, ES.onlyD, ES.onlyS];
+/** 잘못된 풀이마다 끝까지 이어 간 값(정해지지 않으면 undefined) */
+function esWrongs(a: number, b: number, c: number, d: number, e: number, s: number) {
   const A = esA(a, b);
   const B = esB(c, d, e);
   const P = pMul(A, B);
-  const f = esEq(P, cond, s);
-  const v = realSum(f)!;
-  const D = f[1] * f[1] - 4 * f[0] * f[2];
+  const [f0, f2] = esEqs(P, s);
+  const Bt = B[0].map((_, j) => B.map((r) => r[j]));
+  const solve = (Q: P2[][], t = s) => {
+    const [g0, g2] = esEqs(Q, t);
+    return unionSum(realRoots(g0), realRoots(g2));
+  };
+  const [r0, r2] = [realRoots(f0) ?? [], realRoots(f2) ?? []];
+  const both = r0.filter((r) => r2.some((t) => Math.abs(t - r) < EPS));
+  const out: Record<string, number | undefined> = {
+    [ES.loose]: vieta(f0)! + vieta(f2)!,
+    [ES.overlap]: r0.length && r2.length ? sumOf(r0)! + sumOf(r2)! : undefined,
+    [ES.ba]: solve(pMul(B, A)),
+    [ES.rows]: solve(pMul(A, Bt)),
+    [ES.and]: sumOf(both),
+    [ES.sign]: solve(P, -s),
+    // (2, 1) 성분 bx+xd에서 뒤의 곱을 빠뜨린 등식
+    [ES.miss]: solve([P[0], [pAdd(P[1][0], [0, d, 0], -1), P[1][1]]]),
+    [ES.onlyD]: sumOf(r0),
+    [ES.onlyS]: sumOf(r2),
+  };
+  return out;
+}
+const ES_PROMPT = `두 행렬 $A=@$, $B=@$에 대하여 행렬 $AB$의 $(1, 1)$ 성분과 $(2, 2)$ 성분이 서로 같거나, 행렬 $AB$의 모든 성분의 합이 $@$이 되게 하는 모든 실수 $x$의 값의 합은?`;
+const discOf = (f: P2) => f[1] * f[1] - 4 * f[0] * f[2];
+/**
+ * 갈래: 공통근 하나(두 판별식이 양수) · 한 방정식의 중근(공통근 없음) · 두 방정식의 서로 다른 중근. 실근이 없는
+ * 방정식이 있으면 그 방정식을 빠뜨려도 답이 같고, 공통근도 중근도 없으면 두 근의 합만 더해도 답이 같다. 중근이 다른
+ * 방정식의 근이면 중근의 방정식을 빠뜨려도 답이 같다. 그런 조건은 쓰지 않는다.
+ */
+function esBranch(f0: P2, f2: P2) {
+  const [D0, D2] = [discOf(f0), discOf(f2)];
+  if (D0 < 0 || D2 < 0) return undefined;
+  const [r0, r2] = [realRoots(f0) ?? [], realRoots(f2) ?? []];
+  const both = r0.filter((r) => r2.some((t) => Math.abs(t - r) < EPS)).length;
+  if (D0 > 0 && D2 > 0) return both === 1 ? "공통근" : undefined;
+  if (both) return undefined;
+  return D0 === 0 && D2 === 0 ? "두 중근" : "중근";
+}
+function esItem(a: number, b: number, c: number, d: number, e: number, s: number, under: number) {
+  const A = esA(a, b);
+  const B = esB(c, d, e);
+  const P = pMul(A, B);
+  const [f0, f2] = esEqs(P, s);
+  const branch = esBranch(f0, f2);
+  if (!branch) throw Error("갈래 밖의 조건입니다.");
+  const [r0, r2] = [realRoots(f0)!, realRoots(f2)!];
+  const v = unionSum(r0, r2)!;
+  const common = r0.filter((r) => r2.some((t) => Math.abs(t - r) < EPS));
   const pT2 = (p: P2) => polyT(p[0] ? p : p.slice(1), "x");
+  const paren = (n: number) => (n < 0 ? `(${n})` : `${n}`);
+  const fac = (r: number) => (r === 0 ? "x" : r < 0 ? `(x+${-r})` : `(x-${r})`);
+  const dT = (f: P2, k: number) =>
+    `D_${k}=${paren(f[1])}^2-4\\times ${f[0] === 1 ? "" : `${f[0]}\\times `}${paren(f[2])}=${discOf(f)}`;
+  /** 방정식 하나의 근: 중근 · 정수인 두 근 · 무리수인 두 근(합만) */
+  const rootsT = (f: P2, rs: number[], k: number) =>
+    rs.length === 1
+      ? `$${dT(f, k)}$이므로 중근 $x=${rs[0]}$을 가진다`
+      : rs.every(Number.isInteger)
+        ? `$${dT(f, k)}>0$이고 $${pT2(f)}=${rs[1] === 0 ? fac(rs[1]) + fac(rs[0]) : fac(rs[0]) + fac(rs[1])}$이므로 $x=${rs[0]}$ 또는 $x=${rs[1]}$이다`
+        : `$${dT(f, k)}>0$이므로 서로 다른 두 실근을 가지고, 근과 계수의 관계에서 두 근의 합은 $${vieta(f)}$이다`;
+  // 공통근: 두 식을 빼면 x의 일차식(또는 0이 아닌 상수)이다.
+  const g = pAdd(f0, f2, -1);
+  const gx = g[1] ? -g[2] / g[1] : undefined;
+  const commonT = common.length
+    ? `두 식을 빼면 $${pT2(g)}=0$에서 $x=${frT(gx!)}$이고, 이 값은 두 방정식을 모두 만족시키므로 두 방정식의 공통인 근이다. 이 근은 한 번만 센다.`
+    : gx === undefined
+      ? `두 식을 빼면 $0$이 아닌 상수 $${pT2(g)}$만 남으므로 두 방정식의 공통인 근은 없다.`
+      : `두 식을 빼면 $${pT2(g)}=0$에서 $x=${frT(gx)}$인데, 이 값은 첫째 방정식을 만족시키지 않으므로 두 방정식의 공통인 근은 없다.`;
+  const all = [...r0, ...r2.filter((t) => !common.some((r) => Math.abs(t - r) < EPS))];
+  const sumT = all.every(Number.isInteger)
+    ? `조건을 만족시키는 실수 $x$는 ${all
+        .slice()
+        .sort((p, q) => p - q)
+        .map((r) => `$${r}$`)
+        .join(", ")}이고, 그 합은 $${v}$이다.`
+    : `조건을 만족시키는 실수 $x$의 합은 ${r0.length === 1 ? `중근 $${r0[0]}$과 둘째 방정식의 두 근의 합 $${vieta(f2)}$를 더한 $${v}$이다.` : `첫째 방정식의 두 근의 합 $${vieta(f0)}$과 중근 $${r2[0]}$을 더한 $${v}$이다.`}`;
   const am = [
     [`x`, `${a}`],
     [`${b}`, `x`],
@@ -272,28 +333,21 @@ function esItem(a: number, b: number, c: number, d: number, e: number, cond: num
     [`${d}`, `${e}`],
   ];
   const ent = P.map((r) => r.map(pT2));
-  const said =
-    cond === 0
-      ? `$${ent[0][0]}=${ent[1][1]}$에서 $${pT2(f)}=0$`
-      : cond === 1
-        ? `$${ent[0][1]}=${ent[1][0]}$에서 $${pT2(f)}=0$`
-        : `$${P.flat().map(pT2).map((t, i) => (i && !t.startsWith("-") ? `+${t}` : t)).join("")}=${s}$에서 $${pT2(f)}=0$`;
-  const w = esWrongs(a, b, c, d, e, cond, s);
-  const branch = !f[0] ? "일차방정식" : D > 0 ? "서로 다른 두 실근" : "중근";
+  const sumEnt = P.flat()
+    .map(pT2)
+    .map((t, i) => (i && !t.startsWith("-") ? `+${t}` : t))
+    .join("");
+  const w = esWrongs(a, b, c, d, e, s);
   return {
     branch,
-    slots: cond === 2 ? [mat(am), mat(bm), s] : [mat(am), mat(bm)],
-    form: cond,
+    slots: [mat(am), mat(bm), s],
     answer: `$${v}$`,
     steps: [
       `$AB$의 성분은 차례로 $(1, 1)$ 성분 $${ent[0][0]}$, $(1, 2)$ 성분 $${ent[0][1]}$, $(2, 1)$ 성분 $${ent[1][0]}$, $(2, 2)$ 성분 $${ent[1][1]}$이다.`,
-      `조건에서 ${said}이다.`,
-      !f[0]
-        ? `이 등식은 $x$에 대한 일차방정식이므로 실수 $x$는 $x=${v}$ 하나뿐이다.`
-        : D > 0
-          ? `이차방정식 $${pT2(f)}=0$의 판별식을 $D$라 하면 $D=${f[1] < 0 ? `(${f[1]})` : f[1]}^2-4\\times ${f[0] === 1 ? "" : `${f[0]}\\times `}${f[2] < 0 ? `(${f[2]})` : f[2]}=${D}>0$이므로 서로 다른 두 실근을 가진다. 근과 계수의 관계에서 두 실근의 합은 $${v}$이다.`
-          : `이차방정식 $${pT2(f)}=0$의 판별식을 $D$라 하면 $D=${f[1] < 0 ? `(${f[1]})` : f[1]}^2-4\\times ${f[0] === 1 ? "" : `${f[0]}\\times `}${f[2] < 0 ? `(${f[2]})` : f[2]}=0$이므로 중근을 가진다. 실수 $x$는 $x=${v}$ 하나뿐이다.`,
-      `따라서 구하는 모든 실수 $x$의 값의 합은 $${v}$이다.`,
+      `$(1, 1)$ 성분과 $(2, 2)$ 성분이 같으면 $${ent[0][0]}=${ent[1][1]}$에서 첫째 방정식 $${pT2(f0)}=0$을 얻고, 모든 성분의 합이 $${s}$이면 $${sumEnt}=${s}$에서 둘째 방정식 $${pT2(f2)}=0$을 얻는다. 구하는 $x$는 두 방정식 가운데 적어도 하나의 실근이다.`,
+      `첫째 방정식의 판별식을 $D_1$이라 하면 ${rootsT(f0, r0, 1)}. 둘째 방정식의 판별식을 $D_2$라 하면 ${rootsT(f2, r2, 2)}.`,
+      commonT,
+      `${sumT} 따라서 구하는 모든 실수 $x$의 값의 합은 $${v}$이다.`,
     ],
     wrong: wrongs(
       v,
@@ -303,84 +357,97 @@ function esItem(a: number, b: number, c: number, d: number, e: number, cond: num
   };
 }
 const entrySumReal = spec({
-  key: "entry-equation-real-sum",
+  key: "entry-equation-union-sum",
   format: "객관식",
   difficulty: "심화하",
-  title: "곱의 성분의 등식을 만족시키는 모든 실수 x의 값의 합",
+  title: "곱의 성분으로 세운 두 방정식 가운데 하나를 만족시키는 모든 실수 x의 값의 합",
   ability: "reasoning",
-  plan: "AB의 성분을 x의 식으로 구해 등식을 세우고, 이차방정식이면 판별식으로 실근을 가린 뒤 근과 계수의 관계를 쓴다.",
-  why: "곱의 성분으로 세운 등식이 일차인지 이차인지 보고, 이차이면 판별식으로 서로 다른 두 실근인지 중근인지를 갈라 합을 구해야 한다.",
+  plan: "AB의 성분으로 두 이차방정식을 세우고, 판별식으로 중근인지 보고, 두 식을 빼어 공통인 근을 찾은 뒤 서로 다른 근만 한 번씩 더한다.",
+  why: "«또는»으로 이은 두 조건의 근을 합치므로, 중근을 두 근으로 세거나 두 방정식의 공통인 근을 두 번 세지 않게 판별식과 공통근을 함께 따져야 한다.",
   concepts: [1],
   pre: [DISCRIMINANT, VIETA],
   prompt: ES_PROMPT,
   args: [],
   more: {
-    domain: "A=(x, a; b, x), B=(x, c; d, e)의 a~e ±1~6, 조건 셋((1, 1)=(2, 2) · (1, 2)=(2, 1) · 모든 성분의 합 s ±1~20), 정답 자리 0~4",
-    when: "서로 다른 두 실근이면 두 근이 무리수(인수분해로 바로 풀리지 않는다), 중근이면 근이 0이 아니고, 일차방정식이면 근이 정수이다. 잘못대로 계산한 서로 다른 정수 오답이 넷 이상이다.",
-    branch: "서로 다른 두 실근 / 중근 / 일차방정식",
+    domain: "A=(x, a; b, x), B=(x, c; d, e)의 a~e ±1~6, 모든 성분의 합 s ±40(공통근 · 중근이 생기게 고른 것과 그대로 고른 것), 정답 자리 0~4",
+    when: "두 방정식이 모두 실근을 가지고(실근이 없는 방정식은 빠뜨려도 답이 같다), 공통근이나 중근이 있다(둘 다 없으면 두 근의 합만 더해도 답이 같다). 한 조건이나 판단을 빠뜨린 풀이(`ES_TRAPS`)는 모두 정답과 다른 값에 닿는다. 잘못대로 계산한 서로 다른 정수 오답이 넷 이상이다.",
+    branch: "공통근 / 중근 / 두 중근",
     load: "정답 · 오답의 절댓값 30 이하",
     each: () =>
-      draw("x03n-entry-real-sum", 40000, ...Array(5).fill(span(-6, 6).filter((v) => v)), span(0, 2), span(-20, 20), span(0, 4)),
-    test: (a: number, b: number, c: number, d: number, e: number, cond: number, s: number) => {
-      if (cond !== 2 && s !== 1) return "합 조건이 아닌 문항은 s를 하나만";
+      draw("x03n-entry-union-sum", 60000, ...Array(5).fill(span(-6, 6).filter((v) => v)), [0, 1, 2], [0, 1], span(-30, 30), span(0, 4)).flatMap(
+        ([a, b, c, d, e, mode, i, s0, u]) => {
+          const T = b + c + d + e;
+          let s = s0;
+          if (mode === 1) {
+            // 첫째 방정식의 정수인 근 하나가 둘째 방정식의 근이 되게 s를 고른다.
+            const D = e * e - 4 * (a * d - b * c);
+            if (!isSquare(D)) return [];
+            const p = (e + (i ? 1 : -1) * Math.sqrt(D)) / 2;
+            if (!Number.isInteger(p)) return [];
+            s = p * p + T * p + a * d + a * e + b * c;
+          } else if (mode === 2) {
+            // 둘째 방정식이 중근을 가지게 s를 고른다.
+            if (T % 2) return [];
+            s = a * d + a * e + b * c - (T / 2) ** 2;
+          }
+          return [[a, b, c, d, e, s, u] as number[]];
+        },
+      ),
+    test: (a: number, b: number, c: number, d: number, e: number, s: number) => {
       const P = pMul(esA(a, b), esB(c, d, e));
       if (P.flat().some((p) => !p[0] && !p[1] && !p[2])) return "0인 성분";
-      const f = esEq(P, cond, s);
-      if (!f[0] && !f[1]) return "x가 없음";
-      const D = f[1] * f[1] - 4 * f[0] * f[2];
-      if (f[0] && D < 0) return "실근이 없음";
-      if (f[0] && D > 0 && isSquare(D)) return "근이 유리수";
-      const v = realSum(f)!;
-      if (!Number.isInteger(v) || v === 0 || Math.abs(v) > 30) return "정답";
-      if (f[0] && D === 0 && v === 0) return "중근이 0";
-      const ws = Object.values(esWrongs(a, b, c, d, e, cond, s)).filter(
+      if (Math.abs(s) > 40) return "s가 큼";
+      const [f0, f2] = esEqs(P, s);
+      const branch = esBranch(f0, f2);
+      if (!branch) return "갈래 밖";
+      if (branch === "두 중근" && ![...realRoots(f0)!, ...realRoots(f2)!].every(Number.isInteger)) return "중근이 정수가 아님";
+      const v = unionSum(realRoots(f0), realRoots(f2));
+      if (v === undefined || !Number.isInteger(v) || v === 0 || Math.abs(v) > 30) return "정답";
+      const w = esWrongs(a, b, c, d, e, s);
+      if (ES_TRAPS.some((t) => w[t] !== undefined && Math.abs(w[t]! - v) < EPS)) return "빠뜨려도 정답";
+      const ws = Object.values(w).filter(
         (x): x is number => x !== undefined && Number.isInteger(x) && x !== v && Math.abs(x) <= 30,
       );
       return new Set(ws).size < 4 && "오답이 모자람";
     },
-    same: (a: number, b: number, c: number, d: number, e: number, cond: number, s: number) => {
-      const f = esEq(pMul(esA(a, b), esB(c, d, e)), cond, s);
-      // x를 -x로 바꾼 것(다섯 수의 부호를 함께 바꿈)은 같은 계산이다. 등식이 같으면 같은 문항이다.
-      const g = [f, [f[0], -f[1], f[2]]].map((p) => p.map((v) => v + 0).join(",")).sort()[0];
+    same: (a: number, b: number, c: number, d: number, e: number, s: number) => {
+      const [f0, f2] = esEqs(pMul(esA(a, b), esB(c, d, e)), s);
+      // x를 -x로 바꾼 것(다섯 수의 부호를 함께 바꿈)은 같은 계산이다. 두 방정식이 같으면 같은 문항이다.
+      const flip = (p: P2) => [p[0], -p[1], p[2]];
+      const g = [[f0, f2], [flip(f0), flip(f2)]].map((q) => q.flat().map((v) => v + 0).join(",")).sort()[0];
       const h = [[a, b, c, d, e], [-a, -b, -c, -d, -e]].map((p) => p.join(",")).sort()[0];
-      return [`ers:${g}`, `erp:${cond},${h}`];
+      return [`eus:${g}`, `eup:${h},${s}`];
     },
-    audit: (a: number, b: number, c: number, d: number, e: number, cond: number, s: number, u: number) => {
-      const w = esWrongs(a, b, c, d, e, cond, s);
+    audit: (a: number, b: number, c: number, d: number, e: number, s: number, u: number) => {
+      const w = esWrongs(a, b, c, d, e, s);
       try {
-        return mismatch(esItem(a, b, c, d, e, cond, s, u), (why) => w[why]);
+        return mismatch(esItem(a, b, c, d, e, s, u), (why) => w[why]);
       } catch (err) {
         return `만들 수 없음: ${(err as Error).message}`;
       }
     },
     count: 10,
   },
-  make: (a: number, b: number, c: number, d: number, e: number, cond: number, s: number, u: number) =>
-    esItem(a, b, c, d, e, cond, s, u),
-  check([a, b, s], form) {
+  make: (a: number, b: number, c: number, d: number, e: number, s: number, u: number) => esItem(a, b, c, d, e, s, u),
+  check([a, b, s]) {
     const P = mMul(readM(String(a)), readM(String(b)));
-    const f =
-      form === 0
-        ? minus(P[0][0], P[1][1])
-        : form === 1
-          ? minus(P[0][1], P[1][0])
-          : minus(
-              P.flat().reduce((u, v) => plus(u, v)),
-              E(String(s)),
-            );
-    const [a2, a1, a0] = [2, 1, 0].map((k) => int(coef(f, "x", k)));
-    need(degree(f, "x") <= 2, "이차를 넘습니다.");
-    let v: number;
-    if (!a2) {
-      need(a1 !== 0, "x가 없습니다.");
-      v = -a0 / a1;
-    } else {
+    const f0 = minus(P[0][0], P[1][1]);
+    const f2 = minus(
+      P.flat().reduce((u, v) => plus(u, v)),
+      E(String(s)),
+    );
+    const roots = (f: typeof f0) => {
+      need(degree(f, "x") === 2, "이차방정식이 아닙니다.");
+      const [a2, a1, a0] = [2, 1, 0].map((k) => int(coef(f, "x", k)));
       const D = a1 * a1 - 4 * a2 * a0;
-      need(D >= 0, "실근이 없습니다.");
-      v = D > 0 ? -a1 / a2 : -a1 / (2 * a2);
-    }
+      return D < 0 ? [] : D === 0 ? [-a1 / (2 * a2)] : [-1, 1].map((t) => (-a1 + t * Math.sqrt(D)) / (2 * a2));
+    };
+    const all: number[] = [];
+    for (const r of [...roots(f0), ...roots(f2)]) if (!all.some((t) => Math.abs(t - r) < 1e-7)) all.push(r);
+    need(all.length > 0, "실근이 없습니다.");
+    const v = Math.round(all.reduce((t, r) => t + r, 0) * 1e6) / 1e6;
     need(Number.isInteger(v), "합이 정수가 아닙니다.");
-    return res(v, [eq("", f)]);
+    return res(v, [eq("", f0), eq("", f2)]);
   },
 });
 

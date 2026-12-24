@@ -30,11 +30,11 @@ const CELLS = {
   "응용 객관식": 16,
   "응용 단답형": 24,
   "응용 서술형": 24,
-  "심화하 객관식": 11,
+  "심화하 객관식": 21,
   "심화하 단답형": 32,
   "심화하 서술형": 20,
   "심화중 객관식": 18,
-  "심화중 단답형": 16,
+  "심화중 단답형": 26,
   "심화중 서술형": 20,
   "심화상 객관식": 11,
   "심화상 단답형": 20,
@@ -56,9 +56,9 @@ describe("HC10403 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(CELLS);
   });
 
-  it("새 구조는 기본 · 응용 · 심화하에 있다(검토가 심화중 · 심화상의 두 새 구조를 심화하로 옮겼다)", () => {
+  it("새 구조는 기본 · 응용 · 심화하 · 심화중에 있다(심화중은 x2의 product-entry-always-positive)", () => {
     const levels = new Set(fresh.filter(({ items }) => items.length).map(({ f }) => f.difficulties[0]));
-    expect([...levels].sort()).toEqual(["기본", "심화하", "응용"].sort());
+    expect([...levels].sort()).toEqual(["기본", "심화중", "심화하", "응용"].sort());
   });
 
   it("늘린 판이 모든 칸에 있고 심화중 · 심화상도 비지 않는다(심화상 서술형은 공개한 판만 — 검토 뒤 뺐다)", () => {
@@ -80,8 +80,10 @@ describe("HC10403 확장 판", () => {
     for (const t of texts("three-tables-cost")) expect(t).not.toMatch(/유부초밥/);
   });
 
-  it("새 구조 한 유형은 다섯 문항을 넘지 않고, 늘린 판 한 유형도 다섯을 넘지 않는다", () => {
-    for (const { f, items } of xs) expect(items.length, f.id).toBeLessThanOrEqual(5);
+  it("새 구조 한 유형은 다섯 문항을 넘지 않고, 늘린 판 한 유형도 다섯을 넘지 않는다(x2 새 유형은 열까지)", () => {
+    const late = new Set((x03.late ?? []).map((s) => s.key));
+    for (const { f, items } of xs)
+      expect(items.length, f.id).toBeLessThanOrEqual(late.has(f.high.spec.key) ? 10 : 5);
   });
 
   it("조사와 맺음이 깨진 곳이 없다", () => {
@@ -271,5 +273,50 @@ describe("HC10403 확장 판", () => {
       const k = a1 + a2;
       expect(k * a1).not.toBe(k * a2);
     }
+  });
+
+  it("x2 새 유형: 판단 하나를 빠뜨린 풀이는 정답과 다른 값에 닿는다(발문의 수로 따로 계산)", () => {
+    const argsOf = (key: string) => {
+      const found = fresh.find(({ f }) => f.high.spec.key === key);
+      expect(found, key).toBeDefined();
+      return found!.f.high.spec.args as unknown as number[][];
+    };
+    const bad: string[] = [];
+    // entry-equation-union-sum: A=(x, a; b, x), B=(x, c; d, e). (1, 1)=(2, 2)는 x²-ex+ad-bc=0,
+    // 모든 성분의 합이 s는 x²+(b+c+d+e)x+ad+ae+bc-s=0.
+    const roots = (p: number, q: number) => {
+      const D = p * p - 4 * q;
+      return D < 0 ? [] : D === 0 ? [-p / 2] : [(-p - Math.sqrt(D)) / 2, (-p + Math.sqrt(D)) / 2];
+    };
+    const us = argsOf("entry-equation-union-sum");
+    expect(us.length).toBe(10);
+    for (const [a, b, c, d, e, s] of us) {
+      const [p0, q0, p2, q2] = [-e, a * d - b * c, b + c + d + e, a * d + a * e + b * c - s];
+      const [r0, r2] = [roots(p0, q0), roots(p2, q2)];
+      const all = [...r0, ...r2.filter((t) => !r0.some((r) => Math.abs(r - t) < 1e-9))];
+      const right = all.reduce((t, r) => t + r, 0);
+      const sum = (rs: number[]) => rs.reduce((t, r) => t + r, 0);
+      // 판별식 · 공통근을 보지 않음 / 한 조건을 빠뜨림 / 실근이 없는 방정식이 없다
+      const slips = { loose: -p0 - p2, onlyD: sum(r0), onlyS: sum(r2) };
+      for (const [k, w] of Object.entries(slips)) if (Math.abs(w - right) < 1e-9) bad.push(`union ${[a, b, c, d, e, s]}: ${k}`);
+      if (!r0.length || !r2.length) bad.push(`union ${[a, b, c, d, e, s]}: 실근이 없는 방정식`);
+    }
+    // product-entry-always-positive: x²의 계수에 k가 들고, «양수»와 «0 이상»을 바꾸어 읽으면 개수가 다르다.
+    const ap = argsOf("product-entry-always-positive");
+    expect(ap.length).toBe(10);
+    for (const [u, v, m1, n1, m2, n2, d, s] of ap) {
+      if (!u) bad.push(`always ${[u, v]}: x²의 계수가 수`);
+      const count = (strict: boolean) => {
+        let n = 0;
+        for (let k = -500; k <= 500; k++) {
+          const [A, B, C] = [u * k + v, (m1 + m2) * k + n1 + n2, d];
+          const D = B * B - 4 * A * C;
+          n += Number(A === 0 ? B === 0 && (strict ? C > 0 : C >= 0) : A > 0 && (strict ? D < 0 : D <= 0));
+        }
+        return n;
+      };
+      if (count(s === 1) === count(s !== 1)) bad.push(`always ${[u, v, m1, n1, m2, n2, d, s]}: 끝점`);
+    }
+    expect(bad).toEqual([]);
   });
 });

@@ -124,6 +124,11 @@ export type HighExpansion = {
   more: Readonly<Record<string, More<never>>>;
   extra: readonly HighSpec[];
   /**
+   * 새 구조 가운데 공개한 유형을 늘린 판(`~2`)과 `extra`를 다 고른 뒤에 고르는 것. 객관식 정답 번호 · 겹침 열쇠를
+   * 차시 안에서 함께 세므로, 이미 낸 문항의 조건을 바꾸지 않고 새 유형을 더할 때 여기 둔다(HC10403 확장 x2).
+   */
+  late?: readonly HighSpec[];
+  /**
    * 늘리지 않는 공개 유형의 «같은 수» 열쇠(`More.same`과 같은 뜻). 있으면 이 차시의 확장 판은 공개한 모든 문항과
    * 늘린 모든 문항의 열쇠가 겹치지 않게 고른다.
    */
