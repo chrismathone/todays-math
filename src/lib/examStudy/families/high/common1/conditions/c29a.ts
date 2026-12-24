@@ -309,7 +309,7 @@ export const c29a: readonly HighSpec[] = [
       [1, -3, 1, -1, -4],
       [0, 0, 5, -2, 4],
       [1, -2, 3, -1, 3],
-      [0, -5, -2, -1, -6],
+      [0, -7, -1, -1, -4],
     ] as [form: number, lo: number, hi: number, a: number, b: number][],
     make(form: number, lo: number, hi: number, a: number, b: number) {
       const strict = form === 1;

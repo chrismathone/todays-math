@@ -330,7 +330,7 @@ export const c29c: readonly HighSpec[] = [
     args: [
       [0, 1, [3, -8]],
       [1, -1, [3, 7]],
-      [2, -1, [-2, 7]],
+      [2, 5 / 4, [-4, 11]],
       [3, -2, [-4, -15]],
       [4, -9 / 4, [5, 24]],
     ] as [form: number, end: number, f: [number, number]][],
@@ -358,7 +358,13 @@ export const c29c: readonly HighSpec[] = [
         ? `범위의 끝이 $x=${ft(end)}$이므로 두 정수가 모두 범위 $${span}$에 들고, 범위의 정수 가운데 축에 가장 가까운 것은 $x=${close}$이다.`
         : `그런데 범위의 끝이 $x=${ft(end)}$이므로 $x=${close}$${after(close, "은는")} 범위 $${span}$에 들지 않는다. 따라서 범위의 정수 가운데 축에 가장 가까운 것은 $x=${other}$이다.`;
       return {
-        branch: inR(close) ? "축에 가까운 정수가 범위에 듦" : "축에 가까운 정수가 범위 밖",
+        // 재검토(2026-12-24): 축에 가까운 정수가 범위에 들면 범위를 지워도 답이 같아 판단이 하나다. 다섯 문항 모두 범위의 끝이
+        // 그 정수를 막게 두고, 막힌 정수가 축의 어느 쪽인지로 갈래를 가른다.
+        branch: inR(close)
+          ? "축에 가까운 정수가 범위에 듦"
+          : close < other
+            ? "축의 왼쪽 정수가 범위 밖"
+            : "축의 오른쪽 정수가 범위 밖",
         form,
         slots: [ft(end), fT],
         answer: `$${ans}$`,

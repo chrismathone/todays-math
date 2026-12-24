@@ -205,6 +205,30 @@ function rangeKeyOf(body: string, loose = false): string | undefined {
     return undefined; // 치환한 사차식 등은 재지 않는다
   }
   const [A, a1, a2] = fitK(As);
+  const round = (x: number) => String(Math.round(x * 1e6) / 1e6 + 0);
+  const los = ranges.map((r) => r[0]);
+  const his = ranges.map((r) => r[2]);
+  // 닫힌 범위의 길이(x 의 배율을 맞출 때 쓴다). 반직선이 섞이면 null
+  const span = los.every((x) => x !== null) && his.every((x) => x !== null)
+    ? Math.max(...(his as number[])) - Math.min(...(los as number[]))
+    : null;
+  if (a2 === 0 && a1 !== 0) {
+    // 이차항의 계수가 αk+β 이고 일차항 · 상수항에 k 가 없으면(재검토 2026-12-24: kx²-8x-24>0 (-2≤x≤0) 와 kx²-6x-9≥0 (-1≤x≤0) 은
+    // x=2y 로 같다) 식은 «x² 의 k 배 + 일차식»의 묶음이다. k 의 일차 치환 · 양변의 배수가 그 묶음을 바꾸지 않으므로,
+    // 범위를 [0, 1] 로 옮긴 좌표에서 x² 의 근(x=0)과 일차식의 근의 자리, 일차식을 오르는 쪽으로 맞춘 부등호만 남긴다.
+    const [Bk, Ck] = [fitK(Bs), fitK(Cs)];
+    if (prod || !span || Bk[1] || Bk[2] || Ck[1] || Ck[2] || !Bk[0]) return undefined;
+    const [lo0, hi0] = [Math.min(...(los as number[])), Math.max(...(his as number[]))];
+    const keys = [1, -1].map((s) => {
+      const y = (x: number) => (s > 0 ? x - lo0 : hi0 - x) / span;
+      const rel = lo(Bk[0] * s < 0 ? FLIP[read.rel] : read.rel);
+      const spans = ranges
+        .map(([p, pr, q, qr]) => (s > 0 ? [round(y(p!)), pr, qr, round(y(q!))] : [round(y(q!)), qr, pr, round(y(p!))]).join(":"))
+        .sort();
+      return ["문자", spans.join(","), rel, round(y(0)), round(y(-Ck[0] / Bk[0]))].join(" ");
+    });
+    return keys.sort()[0];
+  }
   if (a1 !== 0 || a2 !== 0) return undefined;
   const [B, C] = [fitK(Bs), fitK(Cs)];
   const root = prod ? -Number(prod[1]) : null;
@@ -218,14 +242,14 @@ function rangeKeyOf(body: string, loose = false): string | undefined {
       return ["범위없음", rel, b, Math.abs(c[1]), c[2]].map((x) => String(typeof x === "number" ? Math.round(x * 1e6) / 1e6 + 0 : x)).join(" ");
     }
   }
-  const los = ranges.map((r) => r[0]);
-  const his = ranges.map((r) => r[2]);
   const ends: [number, number][] = [];
   if (los.every((x) => x !== null)) ends.push([Math.min(...(los as number[])), 1]);
   if (his.every((x) => x !== null)) ends.push([Math.max(...(his as number[])), -1]);
+  // 닫힌 범위는 x 의 배율도 맞춘다(재검토 2026-12-24: x=2y 로 같아지는 짝). 범위의 길이를 1 로 놓는다.
+  const L = span ?? 1;
   const keys = ends.map(([x0, s]) => {
-    let b = B.map((c, j) => (s * (c + (j === 0 ? 2 * A * x0 : 0))) / A) as K3;
-    let c = C.map((cc, j) => (cc + B[j] * x0 + (j === 0 ? A * x0 * x0 : 0)) / A) as K3;
+    let b = B.map((c, j) => (s * (c + (j === 0 ? 2 * A * x0 : 0))) / A / L) as K3;
+    let c = C.map((cc, j) => (cc + B[j] * x0 + (j === 0 ? A * x0 * x0 : 0)) / A / (L * L)) as K3;
     const t = b[1] !== 0 ? -b[0] / b[1] : c[2] !== 0 ? -c[1] / (2 * c[2]) : c[1] !== 0 ? -c[0] / c[1] : 0;
     b = shiftK(b, t);
     c = shiftK(c, t);
@@ -233,14 +257,18 @@ function rangeKeyOf(body: string, loose = false): string | undefined {
       b = [b[0], -b[1], b[2]];
       c = [c[0], -c[1], c[2]];
     }
-    const at = (x: number | null) => (x === null ? "∞" : String(s * (x - x0)));
+    // k 의 배율: k 를 λk 로 바꾸어 첫 k 의 계수를 1 로 놓는다(양변의 배수와 함께 «배율만 다른 짝»을 잡는다).
+    const lam = b[1] !== 0 ? 1 / b[1] : c[1] !== 0 ? 1 / Math.abs(c[1]) : c[2] !== 0 ? 1 / Math.sqrt(Math.abs(c[2])) : 1;
+    b = [b[0], b[1] * lam, b[2] * lam * lam];
+    c = [c[0], c[1] * lam, c[2] * lam * lam];
+    const at = (x: number | null) => (x === null ? "∞" : round((s * (x - x0)) / L));
     const spans = ranges
       .map(([p, pr, q, qr]) => (s > 0 ? [at(p), pr, qr, at(q)] : [at(q), qr, pr, at(p)]).join(":"))
       .sort();
     // (x-r)×이차식은 x→-x 에서 일차식의 부호가 바뀌므로 부등호도 뒤집는다. 일차식의 근도 옮긴 자리로 적는다.
     const rel0 = A < 0 ? FLIP[read.rel] : read.rel;
     const rel = lo(root !== null && s < 0 ? FLIP[rel0] : rel0);
-    const r = root === null ? [] : [`근 ${s * (root - x0) + 0}`];
+    const r = root === null ? [] : [`근 ${round((s * (root - x0)) / L)}`];
     return [spans.join(","), rel, ...r, ...[...b, ...c].map((n) => String(Math.round(n * 1e6) / 1e6 + 0))].join(" ");
   });
   return keys.sort()[0];
@@ -531,6 +559,17 @@ describe("이차부등식의 조건의 유형", () => {
         "$0\\le x\\le 5$에서 이차함수 $y=2x^2+3x+k$의 그래프가 이차함수 $y=4x^2-5x+3$의 그래프보다 항상 아래쪽에 있도록",
         true,
       ],
+      // 두 번째 재검토(2026-12-24): x=2y 로 놓으면 등호만 다른 짝 — 이차항의 계수가 k 인 꼴과, 같은 일을 이차항의 계수가 수인 꼴에서.
+      [
+        "부등식 $kx^2-8x-24>0$을 만족시키는 $x$가 $-2\\le x\\le 0$인 범위에 적어도 하나 있도록",
+        "부등식 $kx^2-6x-9\\ge 0$을 만족시키는 $x$가 $-1\\le x\\le 0$인 범위에 적어도 하나 있도록",
+        true,
+      ],
+      [
+        "$0\\le x\\le 2$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2kx+3\\ge 0$이",
+        "$0\\le x\\le 1$인 모든 실수 $x$에 대하여 이차부등식 $4x^2-8kx+3\\ge 0$이",
+        false,
+      ],
     ] as const) {
       expect(rangeKeyOf(p, isLoose), p).toBeTruthy();
       expect(rangeKeyOf(p, isLoose), q).toBe(rangeKeyOf(q, isLoose));
@@ -543,8 +582,9 @@ describe("이차부등식의 조건의 유형", () => {
     // 열쇠가 재는 유형의 수. 그래프와 직선의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 두 식의 유형과
     // 범위의 끝이 k 로 움직이는 유형(2026-12-24 에 상수항이 k 의 이차식인 유형을 0≤x≤k 로 바꾸어 12)은 재지 않는다
     // (그 유형들은 유형 안에서 인자가 바뀌는 자리가 달라 손으로 견주었다). 줄면 열쇠가 문항을 놓치기 시작한 것이다.
-    // 재검토(2026-12-24) 뒤 두 이차함수의 그래프의 위아래와 (x-r)×이차식을 재어 14.
-    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(14);
+    // 재검토(2026-12-24) 뒤 두 이차함수의 그래프의 위아래와 (x-r)×이차식을 재어 14, 두 번째 재검토 뒤 이차항의 계수가 k 이고
+    // 일차항 · 상수항이 수인 꼴을 재어 15.
+    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(15);
     const owner = new Map<string, string>();
     const clash: string[] = [];
     // 한 유형 안에서는 부등식의 등호만 다른 것도 같은 문항으로 본다(재검토 2026-12-24: «상수와 등호만 다르다»).
