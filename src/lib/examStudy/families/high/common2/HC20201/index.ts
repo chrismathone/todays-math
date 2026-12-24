@@ -19,6 +19,7 @@ import { operationSetExplain } from "./operation-set-explain";
 import { operationSetPick } from "./operation-set-pick";
 import { powersOfIRoster } from "./powers-of-i-roster";
 import { rootIsAnElement } from "./root-is-an-element";
+import { absInequalityRoster } from "./abs-inequality-roster";
 import { closurePairsMinimal } from "./closure-pairs-minimal";
 import { closureTwoRules } from "./closure-two-rules";
 import { productSetWithLetter } from "./product-set-with-letter";
@@ -64,5 +65,6 @@ export const lesson: HighLessonSpecs = {
     closurePairsMinimal,
     sumsetRecover,
     closureTwoRules,
+    absInequalityRoster,
   ],
 };
