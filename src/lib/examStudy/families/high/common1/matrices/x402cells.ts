@@ -685,15 +685,31 @@ const productIntegerMin = spec({
         (Math.abs(v) > 6 && "축이 멀다")
       );
     },
-    // k를 정수만큼 옮긴 것, k를 −k로 바꾼 것, 두 성분의 자리를 바꾼 것, 두 행렬의 부호를 함께 바꾼 것은 같은 문항이다:
-    // 볼록한 방향, k의 계수의 크기, 축의 소수 부분(0.5에 대해 접은 것), 축 양옆의 두 값을 열쇠로 한다.
+    // k를 정수만큼 옮긴 것, k를 −k로 바꾼 것(뒤집기), f에 수를 곱한 것, 두 성분의 자리를 바꾼 것, 두 행렬의 부호를 함께 바꾼 것은
+    // 같은 문항이다(재검토 2026-12-24 밤 — 66 과 62, 63 과 68): f 를 옮기고 뒤집어 축이 0 과 1/2 사이에 오게 한 이차식
+    // g(x)=Lx²+Mx+C 의 계수를 최대공약수로 나누고 L 이 양수가 되게 한 것을 열쇠로 한다 — −f 의 최댓값은 f 의 최솟값과 같은
+    // 물음이다(재검토가 같다고 한 두 쌍이 바로 −1 배였다).
     twin: (a1: number, b1: number, a2: number, b2: number) => {
+      const L = a1 * a2;
+      const M = a1 * b2 + a2 * b1;
+      const C = b1 * b2;
+      const f = (k: number) => L * k * k + M * k + C;
       const v = axisOf(a1, b1, a2, b2);
-      const f = prodAt(a1, b1, a2, b2);
-      const fr = v - Math.floor(v);
-      const side = [f(Math.floor(v)), f(Math.ceil(v))];
-      const folded = fr > 0.5 ? side.reverse() : side;
-      return `${Math.sign(a1 * a2)}|${[Math.abs(a1), Math.abs(a2)].sort().join(",")}|${Math.min(fr, 1 - fr).toFixed(6)}|${folded.join(",")}`;
+      const [lo, hi] = [Math.floor(v), Math.ceil(v)];
+      const cands = [
+        // g(x) = f(x + lo): 축 v − lo
+        [v - lo, [L, 2 * L * lo + M, f(lo)]],
+        // g(x) = f(hi − x): 축 hi − v
+        [hi - v, [L, -(2 * L * hi + M), f(hi)]],
+      ] as [number, number[]][];
+      const keys = cands
+        .filter(([ax]) => ax <= 0.5 + 1e-9)
+        .map(([, cs]) => {
+          const g = gcdAll(cs.map((x) => Math.abs(x))) * Math.sign(L);
+          return cs.map((x) => x / g).join(",");
+        })
+        .sort();
+      return keys[0];
     },
     count: 10,
   },
@@ -1094,6 +1110,9 @@ const absScalarCases = spec({
         (cs.some((x) => !Number.isFinite(x.t) || !Number.isInteger(x.t)) && "경우의 t가 정수가 아님") ||
         (!good.length && "맞는 t가 없음") ||
         (good.some((x) => absAt(a2, b2)(x.t) === 0) && "둘째 성분이 0") ||
+        // 재검토(2026-12-24 밤 · 99 — A=(4 4), B=(3 3)): 두 성분의 식 a|t|+bt 가 서로의 배수이면 둘째 성분이 첫째 성분의 배수로
+        // 정해져, 경우를 풀지 않고도 답이 나온다.
+        (a1 * b2 === a2 * b1 && "두 성분의 식이 서로의 배수") ||
         // 검토(2026-12-24 밤 · 90 · 92): 버릴 경우의 둘째 성분이 0 이면 조건을 확인하지 않아도 정답이 나온다.
         (cs.some((x) => !x.ok(x.t) && (x === cs[0] ? a2 + b2 : b2 - a2) * x.t === 0) && "버릴 경우의 둘째 성분이 0")
       );
@@ -1434,6 +1453,9 @@ const productRootPick = spec({
         (ok.length !== 1 && "한 근만 남지 않는다") ||
         // 버리는 근이 0 이면 조건을 빠뜨려 두 근을 더해도 합이 같다.
         ([r1, r2].some((r) => !ok.includes(r) && r === 0) && "버릴 근이 0") ||
+        // 재검토(2026-12-24 밤 · 71 · 76): (1, 2) 성분이 (1, 1) 이나 (2, 2) 성분의 배수이면 등식 양변에 공통인수가 있어, 0 인 경우를
+        // 따지지 않고 나누어도 정답이 나온다(잃는 근이 버릴 근). 두 일차식의 근이 같은지(교차곱)로 가린다.
+        ([0, 1].some((d) => A[0][1] * B[d][d] === A[d][d] * B[0][1]) && "(1, 2) 성분이 (1, 1) · (2, 2) 성분의 배수") ||
         (ok.reduce((s, r) => s + r, 0) === 0 && "답이 0")
       );
     },
