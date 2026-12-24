@@ -137,6 +137,9 @@ export function prepareReasoningText(
   };
   checkSolutionProse(task.steps);
   const methods = task.methods.map((m, i): MethodMark => ({
+    // 앞 기준(`after`)도 있을 때만 옮긴다. 전에는 여기서 빠져 buildRubric 이 «앞의 모든 기준»으로 읽었다
+    // (2026-12-24 고침 — 그때 공개한 판에는 after 를 쓴 문항이 없었다).
+    ...(m.after !== undefined && { after: m.after }),
     full: print(`채점 ${i + 1}`, m.full),
     partial: print(`부분점수 ${i + 1}`, m.partial),
     alternative: print(`다른 풀이 ${i + 1}`, m.alternative),

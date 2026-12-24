@@ -43,6 +43,7 @@ import {
 } from "../../../scripts/qa/high-items/adoption/store";
 import { bankScopePredicateVersion } from "@/lib/bankScopeCounts";
 import { OPEN_MANIFESTS } from "@/lib/problem/engineApprovalManifests";
+import highItemEntries from "@/lib/problem/highItemEntries.json";
 import {
   engineProvenanceFromApprovals,
   engineProvenanceWith,
@@ -70,8 +71,14 @@ const recovery = wantedOf(
 );
 const items = wantedOf("items", itemsJson);
 const wanted = [...recovery, ...items];
-/** 목록의 길이. 고쳐 바꾼 문항의 옛 행도 목록에 있다(되돌릴 때 엔진 문항으로 다시 열린다). 이 DB 에는 그 행이 없다. */
-const LISTED = wanted.length + retiredOf(itemsJson).size;
+/**
+ * 목록의 길이. 고쳐 바꾼 문항의 옛 행도 목록에 있다(되돌릴 때 엔진 문항으로 다시 열린다). 늘린 판(x1)의 올린 묶음도
+ * 목록에 있다(`entries.ts --with x1`). 이 DB 에는 두 가지 행이 다 없다 — 늘린 판의 한 바퀴는 `highItemsX1Pglite`.
+ */
+const X1_LISTED = (
+  (highItemEntries.source as { editions?: readonly { rows: number }[] }).editions ?? []
+).reduce((n, e) => n + e.rows, 0);
+const LISTED = wanted.length + retiredOf(itemsJson).size + X1_LISTED;
 const [RECOVERY_SHA, ITEMS_SHA] = [
   recovery[0]!.manifestSha,
   items[0]!.manifestSha,

@@ -207,8 +207,9 @@ it("형식 판이 다르거나, 표기만 다른 같은 발문이 이미 있으�
 it.each(lessons)(
   "%s: 명부의 행이 검수 대기로 들어간다",
   async (lesson) => {
+    // 묶음마다 50행 — 첫 공개 두 차시의 서술형은 별책 풀이가 한 쪽을 넘는 문항을 뺀 수다(withheld.json).
     for (const b of batchesOf(lesson))
-      expect(await write(b)).toEqual({ created: 50, existing: 0 });
+      expect(await write(b)).toEqual({ created: b.rows.length, existing: 0 });
   },
   120_000,
 );
@@ -344,8 +345,8 @@ it.each(lessons)(
   async (lesson) => {
     for (const b of batchesOf(lesson))
       expect(await releaseBatch(host, manifest, b, LIST)).toEqual({
-        opened: 50,
-        rows: 50,
+        opened: b.rows.length,
+        rows: b.rows.length,
       });
   },
   120_000,
@@ -372,11 +373,17 @@ it("승인하면 명부의 모든 차시의 교재와 시험지가 만들어진�
   );
   expect(mine.every((u) => span.includes(u))).toBe(true);
   for (const u of mine) {
-    expect(u.problemCount).toBeGreaterThanOrEqual(150);
+    expect(u.problemCount).toBeGreaterThanOrEqual(
+      batches.filter((b) => b.unitId === u.id).reduce((n, b) => n + b.rows.length, 0),
+    );
+    // 별책 풀이가 한 쪽을 넘어 모든 문항을 뺀 유형(withheld.json — HC10216 셋 · HC10222 하나)은 그 차시에 행이 없다.
+    const emptied = batches
+      .filter((b) => b.unitId === u.id)
+      .reduce((n, b) => n + b.familyIds.filter((f) => !b.rows.some((r) => r.familyId === f)).length, 0);
     for (const d of DIFFICULTIES)
       // «연산» 난도의 원작은 없다. 나머지 난도마다 여섯 유형이다.
       expect(u.families![d]).toBeGreaterThanOrEqual(
-        QUICK_CREATE_DIFFICULTIES[d].filter((t) => t !== "연산").length * 6,
+        QUICK_CREATE_DIFFICULTIES[d].filter((t) => t !== "연산").length * 6 - emptied,
       );
   }
 

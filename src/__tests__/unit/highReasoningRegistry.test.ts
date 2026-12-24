@@ -25,6 +25,7 @@ import {
   highLessonKey,
 } from "@/lib/examStudy/families/reasoning/high/curriculum";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { x1Families } from "@/lib/examStudy/families/high/expansion";
 import { highReasoningTargets } from "@/lib/examStudy/families/reasoning/high/targets";
 import { validateStudyFamilies } from "@/lib/examStudy/registryCore";
 import {
@@ -121,12 +122,13 @@ it("고등 추론은 운영 등록부 · 요청 계약 · 출제 자격 어디�
   expect(
     REASONING_STUDY_FAMILIES.some((f) => /^(?:h1-|reasoning-h1-)/.test(f.id)),
   ).toBe(false);
-  // 운영 목록에는 회복 명부의 계산 문항만 있다. 추론 등록부의 유형은 하나도 없다.
+  // 운영 목록에는 회복 명부 · 원작 · 늘린 판(x1)의 계산 문항만 있다. 추론 등록부의 유형은 하나도 없다.
+  const items = new Set([...highItemFamilies(), ...x1Families()].map((f) => f.id));
   expect(
     LIVE_HIGH_ENGINE_ENTRIES.filter(
       (e) =>
         !/^high:high-gap-(?:20261222|r2-20261223)\|/.test(e.familyKey) &&
-        !highItemFamilies().some((f) => e.familyKey.endsWith(`:${f.id}`)),
+        !items.has(e.familyKey.slice(e.familyKey.lastIndexOf(":") + 1)),
     ),
   ).toEqual([]);
   const listed = JSON.stringify(engineProblemWhere);

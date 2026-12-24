@@ -202,7 +202,8 @@ const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
   ["겹친 부호", /[+-]\s*[+-]/],
   ["계수 1", /(?<![\d.^_{,])1(?=[a-zA-Z(])/],
   ["괄호 없는 음수의 곱", /\\times -/],
-  ["빈 묶음", /\(\)|\{\}/],
+  // 순열 · 조합의 수 «{}_{n}\mathrm{P}_{r}»의 «{}»는 앞 첨자의 자리여서 막지 않는다(HC10302 — 리드 승인).
+  ["빈 묶음", /\(\)|\{\}(?!_)/],
   ["소수점", /\d\.\d/],
 ];
 /** 기계 표기와, 해설 · 채점 기준의 물음표 */
@@ -436,14 +437,16 @@ export const EXPANSION_SUFFIX = "~2";
  */
 export function widen(s: HighSpec, m: More<never>): HighSpec {
   const guard = m.guard;
+  const recheck = m.recheck;
   const fix = amend(m);
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
-    ...(guard && {
+    ...((guard || recheck) && {
       check: ((slots: string[], ...rest: unknown[]) => {
-        if (!guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (guard && !guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (recheck) return recheck(slots);
         return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
       }) as HighSpec["check"],
     }),
@@ -575,7 +578,9 @@ export function pickMore(
     lanes.set(look.item.branch, lane);
   }
   const out: unknown[][] = [];
-  const cap = Math.floor(total / 3);
+  // 합이 셋보다 적으면 상한이 0이 되어 아무것도 못 고른다(그런 유형은 늘 «모자랍니다»로 멈췄다). 적어도 하나는
+  // 고르게 둔다 — 합이 셋 이상인 유형은 그대로다(HC10104 둘째 회차 검토: 갈래 둘에 하나씩 두 문항).
+  const cap = Math.max(1, Math.floor(total / 3));
   const half = Math.floor(total / 2);
   while (out.length < more.count) {
     // 가장 적게 뽑힌 갈래부터. 같으면 먼저 나온 갈래부터.

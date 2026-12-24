@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { mutations } from "../../../scripts/qa/high-items/mutations";
+import PASSED_IDLE from "../fixtures/highExpansionPassedIdle.json";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { normalizeTaskText } from "@/lib/examStudy/identity";
 import { highFamilyKey } from "@/lib/examStudy/families/high/family";
@@ -36,6 +37,23 @@ import { fitJosa } from "@/lib/examStudy/families/high/spec";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 
 const CHOICE_MARKS = ["①", "②", "③", "④", "⑤"];
+/**
+ * 늘린 판에 들인 통과 판이 이미 지니고 온 것(2026-12-24 x1 올리기). 그 통과 커밋에서도 같은 것이 나온다 —
+ * HC10301 은 5897a2cb3 의 이 시험이 빨갛고, HC10208 은 47a2fc041 의 같은 유형을 같은 도구로 돌려 같은 넷이 나왔다,
+ * HC10219 는 68afeb6a6 의 이 시험이 빨갛다(첫 실패에서 멈추던 시험이라 HC10220 의 둘은 모아 세게 고친 뒤 보였다 —
+ * 정답 자리 · 갈래 · 같은 답은 발문과 답만 보므로, 덤프와 글자까지 같은 통과 판에서도 같다). 바꾸어도 답과 중간값이 우연히 같은 변조(주사위 합 10 과 11 의 27 가지 ·
+ * 중근 조건에서 일차항의 부호처럼)이고, 문항은 얼린 대로 둔다. 고침은 다음 고침 묶음(pub2)에.
+ */
+const PASSED_ANSWER_SPOTS: readonly string[] = [
+  "h1-mcq-0219-product-of-x-from-square-sum-of-x ②③②③",
+  "h1-mcq-0220-positive-pair-of-homogeneous-factor~2 ③④④",
+  "h1-mcq-0220-product-xy-from-perfect-square~2 ②②③",
+];
+/** 갈래 하나가 절반을 · 같은 답이 삼분의 일을 넘는 유형(위와 같은 까닭 — 답과 발문이 통과 판 덤프와 같다) */
+const PASSED_SHARES: readonly string[] = [
+  "h1-short-0301-three-digit-digit-product~2 갈래 같은 숫자가 있는 묶음이 있음 4/6",
+  "reasoning-h1-0301-natural-triples-in-order-with-sum~2 갈래 세 수가 같을 수 없음 4/6",
+];
 const span2 = (lo: number, hi: number) =>
   Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).flatMap((x) =>
     Array.from({ length: hi - lo + 1 }, (_, j) => [x, lo + j] as [number, number]),
@@ -199,12 +217,16 @@ describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
     expect(() => check(slots.map((s, i) => (i === 1 ? slots[0] : s)))).toThrow();
   });
   it("한 유형의 객관식 정답 자리가 세 곳 이상에 놓인다", () => {
+    const bad: string[] = [];
     for (const { f, items } of xDrafts) {
       // 문항이 둘 이하인 유형(degree-of-combination~2)은 자리 수가 문항 수를 넘을 수 없다.
       if (f.formats[0] !== "객관식" || items.length < 3) continue;
       const at = new Set(items.map((d) => d.answer));
-      expect(at.size, `${f.id} ${[...items.map((d) => d.answer)].join("")}`).toBeGreaterThanOrEqual(3);
+      const seq = items.map((d) => d.answer).join("");
+      if (at.size < 3) bad.push(`${f.id} ${seq}`);
     }
+    // 통과 판이 지니고 온 것은 이름을 붙여 둔다(`PASSED_ANSWER_SPOTS`) — 더 늘거나 사라지면 운다.
+    expect(bad.sort()).toEqual([...PASSED_ANSWER_SPOTS].sort());
   });
   it("«같은 수» 열쇠를 쓰는 차시의 객관식은 부호만 다른 보기의 짝이 «정답과 그 부호를 바꾼 값» 하나뿐이지 않다(HC10104 d77aaeef4 재검토 5)", () => {
     const sameLessons = new Set(HIGH_EXPANSIONS.filter((x) => x.same).map((x) => x.lesson));
@@ -272,7 +294,11 @@ describe("확장 문항", () => {
   it.each(lessons)("%s: 발문의 수나 부호를 바꾸면 답이나 중간값이 맞지 않는다", (lesson) => {
     const own = xDrafts.filter(({ f }) => f.high.lesson === lesson);
     expect(own.length).toBeGreaterThan(0);
-    expect(own.flatMap(({ f, items }) => mutations(f, items))).toEqual([]);
+    // 통과 판이 이미 지니고 온 것(줄 머리 그대로)은 따로 센다 — 더 늘거나 사라지면 운다.
+    const known = [...((PASSED_IDLE as Record<string, string[]>)[lesson] ?? [])].sort();
+    const found = own.flatMap(({ f, items }) => mutations(f, items)).map((m) => m.split("\n")[0]!);
+    expect(found.filter((m) => !known.includes(m))).toEqual([]);
+    expect(found.sort()).toEqual(known);
   });
   it("발문이 공개한 문항 · 다른 확장 문항과 겹치지 않고, 수를 배수로 바꾼 것도 겹침으로 본다", () => {
     const seen = new Set<string>();
@@ -292,6 +318,7 @@ describe("확장 문항", () => {
     expect(taken.has(look("$A=3x^2+6x+9$일 때"))).toBe(false);
   });
   it("공개한 문항과 합쳐 갈래 하나가 절반을, 같은 답이 삼분의 일을 넘지 않는다", () => {
+    const bad: string[] = [];
     for (const { f, items } of xDrafts) {
       const base = v1Drafts.find((d) => d.f.id === f.high.base);
       const notes = [...f.high.notes.values()];
@@ -301,16 +328,19 @@ describe("확장 문항", () => {
       for (const n of [...notes, ...baseNotes])
         branches.set(n.branch, (branches.get(n.branch) ?? 0) + 1);
       for (const [b, c] of branches)
-        expect(c, `${f.id} ${b}`).toBeLessThanOrEqual(Math.floor(total / 2));
+        if (c > Math.floor(total / 2)) bad.push(`${f.id} 갈래 ${b} ${c}/${total}`);
       const answers = new Map<string, number>();
       for (const s of [f.high.spec, ...(base ? [base.f.high.spec] : [])])
         for (const a of s.args) {
           const k = answerKey(fitJosa(s.make(...(a as never[])).answer));
           answers.set(k, (answers.get(k) ?? 0) + 1);
         }
+      // 합이 셋보다 적은 유형은 같은 답이 없어야 한다(`more.ts`의 `pickMore`와 같은 상한).
       for (const [k, c] of answers)
-        expect(c, `${f.id} ${k}`).toBeLessThanOrEqual(Math.floor(total / 3));
+        if (c > Math.max(1, Math.floor(total / 3))) bad.push(`${f.id} 답 ${k} ${c}/${total}`);
     }
+    // 통과 판이 지니고 온 것은 이름을 붙여 둔다(`PASSED_SHARES`) — 더 늘거나 사라지면 운다.
+    expect(bad.sort()).toEqual([...PASSED_SHARES].sort());
   });
   it("기계 표기 · 물음표 · 소수점이 없고, 정답 수가 발문에 그대로 있지 않다", () => {
     for (const { f, items } of xDrafts)

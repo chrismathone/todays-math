@@ -10,7 +10,8 @@ import { stableStringify } from "../../identity";
 import { answerKey, eq } from "./check";
 import { place } from "./common1/kit";
 import { x05 } from "./common1/x05";
-import { x06 } from "./common1/x06";
+// 공개한 판이 낸 글은 늘린 판의 x06 과 따로 얼렸다(`x06published.ts`).
+import { x06 } from "./common1/x06published";
 import { aim, amend, rewrong, retext } from "./more";
 import {
   fitJosa,

@@ -47,7 +47,7 @@ import PUBLISHED from "./published.json";
  * «고친 문항»(`revisions`)으로 보아 새 외부 ID를 준다(`adoptHigh.ts`). 고치지 않은 문항은 글 · 외부 ID · 지문이
  * 모두 그대로다.
  */
-type Pin = { version: string; cases: readonly string[] };
+export type Pin = { version: string; cases: readonly string[] };
 const PINS = PUBLISHED.families as Readonly<Record<string, Pin>>;
 
 /** 채점 기준이 없는 형식이 같은 교정과 인쇄 검사를 지날 때의 빈자리. 문항에는 싣지 않는다. */
@@ -197,9 +197,10 @@ export function createHighItemFamily(
   base?: string,
   /**
    * 공개한 유형 그대로(`highItemFamilies`)이면 얼린 판 번호와 글 지문(`published.json`)을 쓴다. 조건 하나를 떼어
-   * 시험해 보는 곳(`passes` 등)은 같은 ID 라도 얼린 것과 견주지 않는다.
+   * 시험해 보는 곳(`passes` 등)은 같은 ID 라도 얼린 것과 견주지 않는다. 확장 판의 얼린 유형은 그 얼린 값을
+   * 직접 준다(`highExpansionFamilies` 의 `pins`).
    */
-  frozen = false,
+  frozen: boolean | Pin = false,
 ): HighItemFamily {
   const lesson = highLesson(lessonCode);
   const id = highFamilyId(lessonCode, s);
@@ -294,7 +295,8 @@ export function createHighItemFamily(
     return task;
   });
   // 얼린 것이 없는 유형은 아직 공개하지 않은 차시다(`pin.ts --add`가 공개할 때 얼린다).
-  const pin = frozen && base === undefined ? PINS[id] : undefined;
+  const pin =
+    frozen === true ? (base === undefined ? PINS[id] : undefined) : frozen || undefined;
   if (pin && pin.cases.length !== cases.length)
     throw Error(`${id} 공개한 유형의 조건 수가 얼린 것과 다릅니다.`);
   const revisions = new Map<string, string>();

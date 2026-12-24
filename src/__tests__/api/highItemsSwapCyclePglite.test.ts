@@ -22,7 +22,6 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { approvalInsertSql } from "../../../scripts/qa/engine-approval/rows";
-import { readItemManifest } from "../../../scripts/qa/high-items/adoption/entries";
 import {
   entriesOf,
   replayBatch,
@@ -75,7 +74,8 @@ const ORIGINALS = [
   OLD,
 ];
 const EXPECT = 143;
-const newJson = readItemManifest();
+// 교체 명부(4b3f061… — 운영에 낸 판). 지금 명부는 그 뒤에 첫 공개 차시를 더했으므로 보관한 판으로 본다.
+const newJson = readPublished("4b3f061cc21a61910627cb39d3cf1373b9b219ada7a70a490e8bb1a8b5dc109f");
 const oldJson = readPublished(OLD);
 const fixture = JSON.parse(
   gunzipSync(

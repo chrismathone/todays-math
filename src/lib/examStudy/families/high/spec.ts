@@ -133,6 +133,12 @@ export type HighExpansion = {
    * 늘린 모든 문항의 열쇠가 겹치지 않게 고른다.
    */
   same?: Readonly<Record<string, (...args: never[]) => readonly string[]>>;
+  /**
+   * 둘째 회차의 새 유형(2026-12-24 시범 — 수가 아니라 유형을 늘린다). `extra`처럼 `args`를 비우고 제 `more`로
+   * 조건을 고르되, 앞 회차(공개 · 늘린 판 · `extra`)를 모두 고른 뒤에 고른다. 그래서 앞 회차의 문항은 글자까지
+   * 그대로이고, 새 유형은 앞 회차의 모든 «같은 수» 열쇠를 피한다.
+   */
+  second?: readonly HighSpec[];
 };
 /** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
 export const more = <A extends readonly unknown[]>(m: More<A>) =>
@@ -188,6 +194,12 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    */
   guard?(slots: string[]): boolean;
   /**
+   * 공개한 유형을 늘린 판에서만. 늘린 판의 해설을 다른 풀이로 바꾸어(뒤 차시의 도구를 걷어 낼 때 — HC10106 검토의
+   * 수치대입) 공개한 판의 검산이 찾는 중간값이 해설에 없게 될 때, 공개한 판의 검산 대신 쓴다. 발문의 칸만 읽어 답과
+   * 새 해설의 중간값을 다시 구한다. 공개한 판의 검산은 그대로다.
+   */
+  recheck?(slots: readonly string[]): Checked;
+  /**
    * 고를 때만 쓰는 판(검토 뒤 보기만 고칠 때 — HC10104 89047474a 재검토). 고르는 일은 객관식 정답 번호를 세어
    * 후보를 견주므로(`pickMore`), 보기를 고치면 이 유형과 뒤에 고르는 유형들의 조건이 함께 바뀐다. 이미 낸 조건을
    * 그대로 두려고 고치기 전의 오답(`wrong`) · 손질(`patch`) · 만들기(`make`, 새 구조)를 여기 옮겨 두면, 고를 때만
@@ -198,6 +210,12 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
     patch?(item: HighCase, ...args: A): HighCase;
     make?(...args: A): HighCase;
   };
+  /**
+   * 조건에 JSON 으로 적을 수 없는 값(식의 글에서 만든 함수 — HC10401 x401)이 있을 때. 얼린 조건(`publishedX1.json`)은
+   * JSON 으로 적혀 그 값이 `null` 이 되므로, 읽을 때 이것으로 되살린다. 되살린 조건은 고른 조건과 같은 문항을 내야 한다
+   * (`pin-x1.ts` 가 얼린 값으로 다시 만들어 행이 같은지 본다).
+   */
+  revive?(...stored: never[]): A;
 };
 export const marked =(m: Marked): MethodMark => ({
   full: m[0],

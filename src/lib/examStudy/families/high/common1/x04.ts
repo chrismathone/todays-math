@@ -20,6 +20,7 @@ import { more, type HighCase, type Wrong } from "../spec";
 const aim = (item: HighCase, below: number) => base(item, rise(item, below));
 const signSafe = (item: HighCase, below: number) => baseSafe(item, rise(item, below));
 import { x04Extra } from "./x04extra";
+import { x04Second } from "./x04second";
 import { grid, nonzero, span, spread } from "./grid";
 import { frac, gaps, pair, pairOf, rationalPair, squareFreePart, triple, tripleFamily } from "./same";
 import type { HighExpansion } from "../spec";
@@ -713,6 +714,7 @@ export const x04: HighExpansion = {
     // 몇 배로 하든 같은 문항이고(216 · 217과 공개-147 · 150), «합이 정해지는 경우»만 늘리면 그 갈래가 절반을 넘는다.
   },
   extra: x04Extra,
+  second: x04Second,
   // 늘리지 않는 공개 유형의 «같은 수» 열쇠. 늘린 판과 새 구조는 이것과도 겹치지 않게 고른다.
   same: {
     // 합 3k, 제곱의 합 (3g²+6k²)/2이므로 곱의 합은 3k²-3g²/4이다.
