@@ -60,6 +60,13 @@ export type HighCase = {
   /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
   figure?: GraphSpec | ShapeSpec;
   /**
+   * 객관식만 · 보기마다 그림인 문항(«그래프 다섯 가운데 함수의 그래프인 것은?»). 그림 사양 다섯 — 0번은 정답
+   * (`answer`)의 그림, 1 ~ 4번은 `wrong` 의 차례대로의 그림이다. 보기 글은 «[그림]»으로 찍혀 지면이 그림을 번호 칸
+   * 안에 넣고(D-156), 보기를 섞으면 그림과 정답 번호가 함께 움직인다. 이때 `answer` · `wrong` 의 값은 지면에 찍히지
+   * 않는 그림의 이름이다(서로 달라야 한다). 이 칸을 쓰는 유형은 `HighSpec.choiceFigure` 로 그림마다 조건을 다시 판정한다.
+   */
+  choiceFigures?: readonly GraphSpec[];
+  /**
    * 이 문항의 난도 근거. 같은 유형 안에서 갈래에 따라 판단할 것이 다를 때만 쓴다
    * (예: 종목이 두 개뿐이라 생기지 않는 경우). 없으면 유형의 `why`. 객관식 · 단답형만.
    */
@@ -124,6 +131,17 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
     /** 인쇄되는 그림 스펙 그대로. 점을 잇는 길처럼 `graph`가 담지 않는 것을 읽는 유형만 쓴다. */
     figure?: unknown,
   ): Checked;
+  /**
+   * 보기마다 그림인 유형만(`HighCase.choiceFigures`). 보기 그림 하나를 인쇄되는 스펙에서 다시 읽어 발문의 조건을
+   * 만족하는지(`meets`)와, 그 그림에 있어야 하는 것(`drawn` — 그림 검사 `graphFaults` 가 견준다)을 돌려준다.
+   * 저작한 이름이나 정답 번호는 받지 않는다 — 다섯 가운데 `meets` 가 하나뿐이고 그것이 정답 번호여야 한다.
+   */
+  choiceFigure?(
+    slots: readonly string[],
+    form: number,
+    graph: Graph,
+    figure: unknown,
+  ): { meets: boolean; drawn: Drawn };
 };
 /** 조건값의 꼴을 추론하기 위한 껍데기 */
 export const spec = <A extends readonly [unknown] | readonly unknown[]>(

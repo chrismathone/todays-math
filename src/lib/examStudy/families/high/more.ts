@@ -15,7 +15,7 @@
  */
 import { normalizeTaskText } from "../../identity";
 import { E, answerKey } from "./check";
-import { figureKey } from "./figureKey";
+import { choiceFigureKey, figureKey } from "./figureKey";
 import {
   FILLED,
   fitJosa,
@@ -556,7 +556,13 @@ export function lookAt(
     // 그림이 있으면 그림의 내용을 세 열쇠에 붙인다(`figureKey.ts`) — 발문이 «그림과 같이»뿐이어도 그림이 다르면 다른
     // 문항이다. 그림이 없으면 발문의 열쇠 그대로.
     const fig = item.figure ? figureKey(item.figure) : "";
-    const tail = fig && `§그림${fig}`;
+    // 보기마다 그림인 문항은 보기 그림(정답의 것과 나머지 모음)도 붙인다 — 보기 글이 모두 «[그림]»이다.
+    const choices = item.choiceFigures?.map(choiceFigureKey);
+    const tail =
+      (fig && `§그림${fig}`) +
+      (choices
+        ? `§보기그림${choices[0]}|${[...choices.slice(1)].sort().join("|")}`
+        : "");
     const scaled = scaledKey(stem);
     return {
       item,

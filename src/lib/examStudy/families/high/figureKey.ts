@@ -12,7 +12,9 @@
  * 읽지 못하는 그림은 빈 글이다 — 지금처럼 발문만으로 견준다.
  */
 import { readGraph } from "./graph";
+import { isLine } from "./lineCheck";
 import { isMapping, readMapping } from "./mapping";
+import { isShape } from "./shapeCheck";
 import { isVenn, readVenn } from "./venn";
 
 const sorted = <T>(list: readonly T[]) => [...list].sort();
@@ -83,4 +85,80 @@ export function figureKey(figure: unknown): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * «같은 발문» 열쇠 — 견주는 글(`normalizeTaskText` 를 거친 발문 등) 뒤에, 그림이 있으면 그림의 내용을 붙인다.
+ * 유형 안의 중복 검사(`family.ts`) · 공용 검사(`scripts/qa/high-items/courseChecks.ts`) · 내보내기의 겹침 셈 · 시험이 이 하나를
+ * 쓴다. 그림이 없거나 읽지 못하는 문항은 글 그대로다(전과 같다).
+ */
+export function stemWithFigure(
+  text: string,
+  figure: unknown,
+  choiceFigures?: readonly unknown[],
+): string {
+  const fig = figure ? figureKey(figure) : "";
+  // 보기마다 그림인 문항은 보기 글(«[그림]»)이 같아도 보기 그림이 다르면 다른 문항이다(보기 차례째 본다).
+  return (
+    text +
+    (fig && `§그림${fig}`) +
+    (choiceFigures?.length
+      ? `§보기그림${choiceFigures.map(choiceFigureKey).join("|")}`
+      : "")
+  );
+}
+
+type Pt = readonly [number, number];
+type RawPlot = {
+  axes?: false;
+  curves?: { coefficients: number[]; domain: Pt }[];
+  segments?: { from: Pt; to: Pt; dashed?: boolean; strokeWidth?: number }[];
+  polygons?: { points: Pt[] }[];
+  circles?: { center: Pt; radius: number }[];
+  points?: { at: Pt; open?: boolean }[];
+};
+const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
+const pt = (p: Pt) => `${r6(p[0])},${r6(p[1])}`;
+
+/**
+ * 보기 그림 하나의 내용(`HighCase.choiceFigures`). 보기 그래프는 축의 수가 없어도 그래프 자체가 다르므로, `figureKey` 에
+ * 그린 것 — 곡선(계수 · 그린 범위) · 선분(양 끝, 방향은 지운다) · 점선 · 도형 · 원 · 점(빈 점) — 을 자료 좌표로 더한다.
+ * 지면의 크기 · 보이는 범위(`xRange` · `yRange`) · 이름표의 자리는 넣지 않는다. 좌표 그래프가 아닌 그림은 `figureKey` 그대로.
+ * 읽지 못하면 빈 글이다.
+ */
+export function choiceFigureKey(figure: unknown): string {
+  const base = figureKey(figure);
+  if (
+    !base ||
+    isVenn(figure) ||
+    isMapping(figure) ||
+    isShape(figure) ||
+    isLine(figure)
+  )
+    return base;
+  const s = figure as RawPlot;
+  const segment = (a: Pt, b: Pt) => sorted([pt(a), pt(b)]).join(">");
+  const lines = (s.segments ?? []).filter((g) => g.strokeWidth === undefined);
+  return JSON.stringify({
+    base,
+    axes: s.axes !== false,
+    curves: sorted(
+      (s.curves ?? []).map(
+        (c) => `${c.coefficients.map(r6).join(",")}@${pt(c.domain)}`,
+      ),
+    ),
+    lines: sorted(
+      lines.filter((g) => !g.dashed).map((g) => segment(g.from, g.to)),
+    ),
+    dashed: sorted(
+      lines.filter((g) => g.dashed).map((g) => segment(g.from, g.to)),
+    ),
+    polygons: sorted((s.polygons ?? []).map((p) => p.points.map(pt).join(" "))),
+    circles: sorted(
+      (s.circles ?? []).map((c) => `${pt(c.center)}r${r6(c.radius)}`),
+    ),
+    points: sorted(
+      (s.points ?? []).map((p) => `${pt(p.at)}${p.open ? "o" : ""}`),
+    ),
+  });
 }

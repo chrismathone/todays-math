@@ -56,7 +56,10 @@ export const COURSE_EDITIONS = Object.fromEntries(
       : [],
   ),
 ) as Readonly<
-  Record<string, { course: string; version: string; path: string; entries: string }>
+  Record<
+    string,
+    { course: string; version: string; path: string; entries: string }
+  >
 >;
 export type Edition = typeof EXPANSION.edition | (string & {});
 const courseEdition = (edition?: string) =>
@@ -103,6 +106,9 @@ export type Stored = {
   answer: string;
   solution: string;
   figureSvg: string | null;
+  /** 보기마다 그림인 객관식만. 없는 행에는 두 칸이 없다(행 지문이 전과 같다). */
+  figureUrls?: string[];
+  choiceFigureIndex?: number[];
   actualFormat: string | null;
   actualFormatDigest: string | null;
   metadata: ProblemMetadata | null;
@@ -168,6 +174,8 @@ export const rowDigest = (r: Stored, version: string = ITEMS_VERSION) =>
           r.actualFormat,
           r.actualFormatDigest,
           r.metadata,
+          // 보기마다 그림인 객관식만 — 없는 행의 지문은 이 칸이 생기기 전과 같다.
+          ...(r.figureUrls ? [r.figureUrls, r.choiceFigureIndex] : []),
         ]),
       ),
     ),
@@ -267,9 +275,13 @@ export async function replayBatch(b: Batch): Promise<PendingAdoptionItem[]> {
 /** 명부 안의 앞뒤가 맞는가. DB도 생성 코드도 부르지 않는다. */
 export function manifestFaults(m: ItemManifest): string[] {
   const out: string[] = [];
-  const own = Object.values(COURSE_EDITIONS).find((c) => c.version === m.version);
+  const own = Object.values(COURSE_EDITIONS).find(
+    (c) => c.version === m.version,
+  );
   if (
-    ![ITEMS_VERSION, EXPANSION.version, ...(own ? [own.version] : [])].includes(m.version) ||
+    ![ITEMS_VERSION, EXPANSION.version, ...(own ? [own.version] : [])].includes(
+      m.version,
+    ) ||
     m.course !== (own?.course ?? COURSE) ||
     m.batches.some((b) => versionOf(b) !== m.version)
   )
