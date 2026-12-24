@@ -2,7 +2,7 @@
  * 채택 명부의 문항을 승인 표에 채운다. 기본은 드라이런(읽기 전용 거래)이다.
  *
  *   T="npx tsx --conditions=react-server --env-file=<.env> scripts/qa/engine-approval/backfill.ts"
- *   $T --source recovery|items                     넣을 행 · 이미 있는 행 · 없는 행 · 다른 행을 센다
+ *   $T --source recovery|items|gap                 넣을 행 · 이미 있는 행 · 없는 행 · 다른 행을 센다
  *   ALLOW_SHARED_IMPORT=1 $T --source items --out <폴더> --manifest-sha <지문> --apply [--leave-out <수>]
  *
  * 행 지문을 다시 만들어 명부와 같은 것만 넣는다. 다시 돌리면 0행을 넣는다.
@@ -34,7 +34,7 @@ const arg = (name: string) => {
 async function main() {
   const source = arg("source") as Source;
   if (!Object.hasOwn(SOURCES, source ?? ""))
-    throw new Error("--source recovery 또는 items");
+    throw new Error(`--source ${Object.keys(SOURCES).join(" · ")}`);
   const apply = process.argv.includes("--apply");
   const wanted = readWanted(source);
   const manifestSha = wanted[0]!.manifestSha;
