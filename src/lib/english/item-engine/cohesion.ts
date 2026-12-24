@@ -1,0 +1,288 @@
+/**
+ * 문장과 문장을 잇는 말 — 순서와 삽입의 근거. «뒤 문장의 어느 말이 앞 문장의 어느 말을 받는가»를 하나씩 적고,
+ * 차례를 바꾸면 깨지는 이음의 무게를 더해 «답이 하나뿐인가»를 잰다.
+ */
+import { nounReading, VERBS } from "./lexicon";
+import type { Passage, Sentence } from "./passage";
+import type { Token } from "./tagger";
+
+export type LinkKind =
+  "again" | "sums" | "definite" | "series" | "pronoun" | "joiner";
+export interface Link {
+  kind: LinkKind;
+  /** 받는 문장 */
+  to: number;
+  /** 받히는 문장 — 이 문장이 앞에 있어야 한다 */
+  from: number;
+  weight: number;
+  /** 바로 앞 문장이어야 하는가 */
+  next: boolean;
+  /** 받는 말과 받히는 말 */
+  says: string;
+  about: string;
+}
+
+const INDEFINITE =
+  /^(?:an?|some|any|many|several|few|two|three|four|five|each|every|one|another|no|most|certain|various)$/;
+const POINTING = /^(?:this|these|that|those|such|both)$/;
+const JOINERS =
+  /^(?:However|But|Yet|Instead|Therefore|Thus|Still|Nevertheless|Similarly|Likewise|Otherwise|Moreover|Furthermore|Also|Then|Finally|Indeed|As a result|For example|For instance|In contrast|On the other hand|On the contrary|In other words|In addition|By contrast|In short|After that|That is why|Even so)\b/;
+
+/** 문장 안에 쉼표로 끼어드는 이음말 */
+const INSIDE =
+  /, (however|though|therefore|on the other hand|by contrast|in contrast|for example|for instance|instead|in turn),/;
+/** 앞에 나오지 않았어도 the · this 를 붙이는 말 — 이음의 근거가 못 된다 */
+const KNOWN = new Set(
+  "nose brain eye hand skin face mouth heart body mind head foot ear stomach sun sky earth ground air world weather way reason fact end time day email letter message note year month week morning afternoon evening night spring summer autumn fall winter season article passage kind sort type point".split(
+    " ",
+  ),
+);
+/** 뜻 없는 it — «It is easy to …» · «It was you who …» · «It takes …» */
+const DUMMY =
+  /^It (?:(?:is|was|would be|may be|can be|might be) .*\b(?:to|that|who|whether)\b|takes?|took|seems?|seemed|turns? out|turned out)\b/;
+
+interface Noun {
+  base: string;
+  word: string;
+  /** 관사 · 지시어 — 없으면 null */
+  lead: string | null;
+  phrase: string;
+  at: number;
+  plural: boolean;
+}
+/** 문장 속의 명사구 */
+function nounsOf({ tokens, text }: Sentence): Noun[] {
+  return tokens.flatMap((token, at): Noun[] => {
+    if (token.tag !== "noun" || tokens[at + 1]?.tag === "noun") return [];
+    let from = at;
+    while (
+      from > 0 &&
+      ["det", "adj", "num", "noun", "poss", "name"].includes(
+        tokens[from - 1].tag,
+      )
+    ) {
+      from--;
+      if (["det", "poss"].includes(tokens[from].tag)) break;
+    }
+    const first = tokens[from];
+    return [
+      {
+        base: nounReading(token.low)?.base ?? token.low,
+        word: token.low,
+        lead: ["det", "poss", "num"].includes(first.tag) ? first.low : null,
+        phrase: text.slice(first.start, token.end),
+        at,
+        plural: token.number === "pl",
+      },
+    ];
+  });
+}
+/** 같은 말을 품사만 바꿔 다시 부르는가 — explain ↔ explanation · grow ↔ growth */
+const stem = (word: string) =>
+  word.replace(
+    /(?:ation|ition|tion|sion|ment|ness|ance|ence|ing|ity|al|th|ed|s|e|y)$/,
+    "",
+  );
+const kin = (noun: Noun, token: Token) => {
+  const base = token.base ?? nounReading(token.low)?.base ?? token.low;
+  if (base === noun.base)
+    return token.tag !== "verb" || token.low !== noun.word;
+  if (!["verb", "noun", "adj"].includes(token.tag)) return false;
+  const a = stem(noun.base);
+  const b = stem(base);
+  return (
+    a.length >= 4 &&
+    (a === b || (VERBS.has(base) && noun.base.startsWith(b) && b.length >= 4))
+  );
+};
+
+export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
+  const nouns = sentences.map(nounsOf);
+  const links: Link[] = [];
+  const first = new Map<string, { s: number; noun: Noun }>();
+  sentences.forEach((_, s) =>
+    nouns[s].forEach((noun) => {
+      if (!first.has(noun.base)) first.set(noun.base, { s, noun });
+    }),
+  );
+  sentences.forEach((sentence, to) => {
+    if (!to) return;
+    const { tokens, text } = sentence;
+    for (const noun of nouns[to]) {
+      const lead = noun.lead ?? "";
+      if (KNOWN.has(noun.base)) continue;
+      if (POINTING.test(lead)) {
+        // 관계대명사 · 접속사 that 이 아니라 «that comfort» 인가: 품사표가 det 로 본 것만 온다
+        const own = tokens.slice(0, noun.at).some((token) => kin(noun, token));
+        if (own) continue;
+        let from = -1;
+        for (let s = to - 1; s >= 0 && from < 0; s--)
+          if (sentences[s].tokens.some((token) => kin(noun, token))) from = s;
+        if (from >= 0) {
+          const token = sentences[from].tokens.findLast((one) =>
+            kin(noun, one),
+          )!;
+          links.push({
+            kind: "again",
+            to,
+            from,
+            // 문장 뒤쪽의 these ~ 는 제 문장 안의 것을 받기도 한다
+            weight: noun.at >= 9 ? 1 : from === to - 1 ? 4 : 2.5,
+            next: false,
+            says: noun.phrase,
+            about:
+              nouns[from].find(({ base }) => base === noun.base)?.phrase ??
+              token.text,
+          });
+        } else if (noun.at < 8)
+          links.push({
+            kind: "sums",
+            to,
+            from: to - 1,
+            weight: 3,
+            next: true,
+            says: noun.phrase,
+            about: "",
+          });
+      } else if (lead === "the") {
+        const intro = first.get(noun.base)!;
+        const wasNew =
+          intro.s < to &&
+          // «late books … the book» — 수가 다르면 다른 것이다
+          !(intro.noun.plural && !noun.plural) &&
+          // «the people who hear it» — 뒤에서 꾸며 정해진 말이라 앞을 받지 않는다
+          !["wh", "that"].includes(tokens[noun.at + 1]?.tag ?? "") &&
+          tokens[noun.at + 1]?.low !== "of" &&
+          // «a weak bag can …» — 아무 가방이나 말한 것이지 새로 나온 것이 아니다
+          sentences[intro.s].tokens[intro.noun.at + 1]?.tag !== "modal" &&
+          (intro.noun.lead === null
+            ? intro.noun.plural
+            : INDEFINITE.test(intro.noun.lead));
+        if (wasNew)
+          links.push({
+            kind: "definite",
+            to,
+            from: intro.s,
+            weight: 2.5,
+            next: false,
+            says: noun.phrase,
+            about: intro.noun.phrase,
+          });
+      }
+    }
+    // 둘째 · 다른 하나 — 첫째가 앞에 있어야 한다
+    const series =
+      /\b(?:[Tt]he second(?! [a-z]+s\b)|[Aa] second|[Tt]he other(?! hand)|(?<!after )[Aa]nother (?!of|with|without|in|on|at|to|is|was|and|or|for)[a-z]+|^Finally)\b/.exec(
+        text,
+      )?.[0];
+    if (series) {
+      // 가까운 «the first» 를 먼저, 없으면 one · two
+      const near = (words: RegExp) =>
+        sentences.findLastIndex(
+          ({ text: before }, s) => s < to && words.test(before),
+        );
+      const from = Math.max(
+        near(/\b[Tt]he first\b/),
+        near(/\b(?:first|[Oo]ne|two)\b/),
+      );
+      if (from >= 0)
+        links.push({
+          kind: "series",
+          to,
+          from,
+          weight: /second|other/.test(series) ? 3 : 1.5,
+          next: false,
+          says: series,
+          about:
+            /\b[Tt]he first\b/.exec(sentences[from].text)?.[0] ??
+            nouns[from].find(({ phrase }) =>
+              /^(?:one|two|first)\b/i.test(phrase),
+            )?.phrase ??
+            /\b(?:first|[Oo]ne|two)\b/.exec(sentences[from].text)![0],
+        });
+    }
+    const head = tokens.findIndex(({ tag }) => tag !== "p");
+    const opener = tokens[head];
+    const joiner =
+      JOINERS.exec(text)?.[0] ??
+      INSIDE.exec(text)?.[1] ??
+      (tokens
+        .slice(head, head + 9)
+        .some(({ low }, i, all) => low === "however" && all[i + 1]?.tag === "p")
+        ? "however"
+        : null);
+    if (joiner)
+      links.push({
+        kind: "joiner",
+        to,
+        from: to - 1,
+        weight: 1.5,
+        next: true,
+        says: joiner,
+        about: "",
+      });
+    // 문장 첫머리의 대명사 — 앞 문장에 받을 말이 하나뿐일 때만 이름을 댄다
+    const skip =
+      joiner && tokens[head + joiner.split(" ").length]?.tag === "p"
+        ? joiner.split(" ").length + 1
+        : 0;
+    const subject = tokens[head + skip] ?? opener;
+    // 따옴표 안의 they 는 앞 문장이 아니라 말하는 사람의 이야기를 받는다
+    if (
+      !/^["“]/.test(text) &&
+      /^(?:they|it|he|she|this|these|that|those|his|her|their|its)$/.test(
+        subject.low,
+      )
+    ) {
+      const plural = /^(?:they|these|those|their)$/.test(subject.low);
+      const person = /^(?:he|she|his|her)$/.test(subject.low);
+      const follows = tokens[head + skip + 1]?.tag;
+      const alone = /^(?:this|these|that|those)$/.test(subject.low);
+      if (alone && ["noun", "adj", "num"].includes(follows ?? "")) return;
+      // «Those who …» · «This is Tessa» · «It is easy to …» 는 앞말을 받는 말이 아니다
+      if (
+        /^th[eo]se$/.test(subject.low) &&
+        ["wh", "that", "prep"].includes(follows ?? "")
+      )
+        return;
+      if (alone && follows === "be" && tokens[head + skip + 2]?.tag === "name")
+        return;
+      if (subject.low === "it" && DUMMY.test(text.slice(subject.start))) return;
+      const options = nouns[to - 1].filter((noun) => noun.plural === plural);
+      links.push({
+        kind: "pronoun",
+        to,
+        from: to - 1,
+        weight: alone ? 2.5 : person ? 1 : 1.5,
+        next: true,
+        says: subject.text,
+        about:
+          !person && !alone && options.length === 1 ? options[0].phrase : "",
+      });
+    }
+  });
+  // 한 쌍의 문장을 같은 까닭으로 두 번 세지 않는다
+  const seen = new Set<string>();
+  return links.filter(({ kind, to, from, says }) => {
+    const key = `${kind}|${to}|${from}|${says.toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** 문장을 그 차례로 늘어놓으면 깨지는 이음의 무게 */
+export function strain(
+  links: readonly Link[],
+  order: readonly number[],
+): number {
+  const at = new Map(order.map((sentence, i) => [sentence, i]));
+  let sum = 0;
+  for (const { from, to, weight, next } of links) {
+    const a = at.get(from);
+    const b = at.get(to);
+    if (a === undefined || b === undefined) continue;
+    if (next ? a !== b - 1 : a > b) sum += weight;
+  }
+  return sum;
+}

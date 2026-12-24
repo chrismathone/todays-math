@@ -123,6 +123,10 @@ export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
 
 /* ───────────── 쓰기 ───────────── */
 
+/** 쓰는 이에게 보이는 조건 — «우리말 뜻»은 문항 엔진만 쓴다 */
+const WRITTEN_CONDITIONS = Object.fromEntries(
+  Object.entries(CONDITION_KINDS).filter(([kind]) => kind !== "meaning"),
+);
 const kinds = (of: Record<string, string>) =>
   Object.entries(of)
     .map(([key, ko]) => `${key}(${ko})`)
@@ -153,7 +157,7 @@ export const WRITER_SYSTEM = [
   "- evidence: 답의 근거인 원문 문장이나 구절을 글자 그대로(1 ~ 3개). 표시를 되돌린 원문에서 옮깁니다.",
   "- explanation: 학생이 읽는 한국어 해설, 두 문장에서 네 문장(250자 안쪽). 답을 가르는 말만 짚고 글을 다시 줄거리로 옮기지 않습니다. «한다» 말투. 글의 어느 말에서 답이 나오는지 말합니다. 🔴 번호 · 기호(① · (a) · 3번 · (A))를 쓰지 않고 말을 그대로 옮겨 가리킵니다. 만드는 사정을 적지 않습니다.",
   "- level: 1 ~ 5 가운데 준 값. levelReason: 어휘 · 구문 · 추론 단계 · 선지 함정 가운데 무엇이 그 난이도를 만드는지 한 문장. skills: 확인하는 지식 · 기술 1 ~ 4개(예: 대명사의 앞말 찾기).",
-  `- 서술형은 open 을 채우고 distractors 는 빈 배열, correct 는 null. conditions 의 kind: ${kinds(CONDITION_KINDS)}. accepted: 답마다 더 받아 줄 꼴의 목록(축약 · 생략할 수 있는 that · 바꿔도 같은 차례). criteria: 채점 기준과 몫(더해서 100).`,
+  `- 서술형은 open 을 채우고 distractors 는 빈 배열, correct 는 null. conditions 의 kind: ${kinds(WRITTEN_CONDITIONS)}. accepted: 답마다 더 받아 줄 꼴의 목록(축약 · 생략할 수 있는 that · 바꿔도 같은 차례). criteria: 채점 기준과 몫(더해서 100).`,
   "- 글 보기 · 빈칸 · 지칭 · 요약문 · 서술형이 아닌 칸은 null 입니다. refers 는 지칭 추론에만, summary 는 요약문에만.",
   "",
   "[함께 내는 것]",

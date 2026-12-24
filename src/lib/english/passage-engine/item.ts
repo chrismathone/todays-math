@@ -31,6 +31,8 @@ export const CONDITION_KINDS = {
   no_extra: "낱말 추가 금지",
   from_text: "글에서 찾기",
   grammar: "문법",
+  /** 문항 엔진(item-engine)만 쓴다 — 문장의 해석을 그대로 준다 */
+  meaning: "우리말 뜻",
 } as const;
 const keys = <T extends object>(of: T) =>
   Object.keys(of) as [keyof T & string, ...(keyof T & string)[]];

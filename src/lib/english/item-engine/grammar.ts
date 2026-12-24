@@ -1,0 +1,1821 @@
+/**
+ * 어법 규칙의 등록표 — 맞는 글에서 «물을 만한 자리»를 찾고, 그 자리의 분명히 틀린 꼴과 까닭을 함께 낸다.
+ *
+ * 수학 엔진과 같은 약속: 정답(바른 꼴)은 원문이라 어긋날 수 없고, 조금이라도 다르게 읽힐 자리는 내지 않는다.
+ * 규칙을 더할 때는 `RULES` 에 하나를 보태고, 은행의 글에 돌려 나온 자리를 다 읽은 뒤에 남긴다
+ * (`scripts/english-item-engine/look.ts`).
+ */
+import {
+  ADJECTIVES,
+  adjectiveOf,
+  adverbOf,
+  formsOf,
+  gradedOf,
+  isPurePp,
+  MASS,
+  nounReading,
+  verbIn,
+  verbReadings,
+  withS,
+} from "./lexicon";
+import { josa } from "./passage";
+import { tag, type Token } from "./tagger";
+
+export interface GrammarHit {
+  rule: string;
+  /** 문법 이름 — 해설과 메타데이터에 쓴다 */
+  point: string;
+  /** 기출분석 단원표의 문법 단원. 표에 없는 기초 문법이면 null */
+  topic: string | null;
+  /** 이 자리를 틀리게 냈을 때의 난이도 1 ~ 5 */
+  level: number;
+  /** 문장 안의 자리 */
+  start: number;
+  end: number;
+  right: string;
+  wrong: string;
+  /** 바른 꼴이 바른 까닭 — 정답 해설의 앞부분이고, 다른 표시의 «맞는 까닭»이다. «…한다» 로 끝난다 */
+  why: string;
+}
+interface Found {
+  at: number;
+  /** 끝 낱말(포함). 없으면 한 낱말 */
+  to?: number;
+  wrong: string;
+  why: string;
+  level?: number;
+}
+interface Rule {
+  id: string;
+  point: string;
+  topic: string | null;
+  level: number;
+  find: (t: Token[], s: string) => Found[];
+}
+
+const CLAUSE = "명사절";
+const RELATIVE = "형용사절 (관계대명사 심화)";
+const PARTICIPLE = "분사구문";
+const TENSE = "시제 일치·완료시제 심화";
+
+const set = (words: string) => new Set(words.trim().split(/\s+/));
+const nominal = (t?: Token) => t?.tag === "noun" || t?.tag === "name";
+const finite = (t?: Token) =>
+  !!t &&
+  (t.tag === "be" || t.tag === "have" || t.tag === "modal" || t.tag === "do"
+    ? !/^(?:be|been|being|having)$/.test(t.low)
+    : t.tag === "verb" &&
+      (t.form === "s" || t.form === "past" || t.form === "base"));
+const caseLike = (like: string, word: string) =>
+  /^[A-Z]/.test(like) ? word[0].toUpperCase() + word.slice(1) : word;
+const text = (s: string, t: Token[], from: number, to: number) =>
+  s.slice(t[from].start, t[to].end);
+/** 명사구의 앞 끝 — 관사 · 소유격 · 형용사를 따라 왼쪽으로 */
+function phraseStart(t: Token[], noun: number): number {
+  let at = noun;
+  while (
+    at > 0 &&
+    (["det", "poss", "adj", "num", "noun", "name"].includes(t[at - 1].tag) ||
+      (t[at - 1].tag === "adv" && t[at].tag === "adj") ||
+      (t[at - 1].tag === "verb" &&
+        (t[at - 1].form === "pp" || t[at - 1].form === "ing") &&
+        ["det", "poss"].includes(t[at - 2]?.tag)))
+  ) {
+    at--;
+    if (t[at].tag === "det" || t[at].tag === "poss") break;
+  }
+  return at;
+}
+const nounPhrase = (s: string, t: Token[], noun: number) =>
+  text(s, t, phraseStart(t, noun), noun);
+
+/** 선행사 — «a sheet of paper» 처럼 of 로 이어진 말까지 */
+function antecedent(s: string, t: Token[], noun: number): string {
+  let from = phraseStart(t, noun);
+  while (t[from - 1]?.low === "of" && t[from - 2]?.tag === "noun")
+    from = phraseStart(t, from - 2);
+  return text(s, t, from, noun);
+}
+
+/** 동사의 수 — 단수 · 복수가 꼴로 드러나는 것만 */
+function verbNumber(t: Token): "sg" | "pl" | null {
+  if (/^(?:is|was|has|does)$/.test(t.low)) return "sg";
+  if (/^(?:are|were|have|do)$/.test(t.low)) return "pl";
+  if (t.tag !== "verb") return null;
+  return t.form === "s" ? "sg" : t.form === "base" ? "pl" : null;
+}
+const FLIP: Record<string, string> = {
+  is: "are",
+  are: "is",
+  was: "were",
+  were: "was",
+  has: "have",
+  have: "has",
+  does: "do",
+  do: "does",
+};
+const flipNumber = (t: Token) =>
+  FLIP[t.low] ?? (t.form === "s" ? t.base! : withS(t.base!));
+const KO_NUMBER = { sg: "단수", pl: "복수" } as const;
+const numberWhy = (kind: string, subject: string, number: "sg" | "pl") =>
+  `${kind}(${subject})이므로 ${KO_NUMBER[number]} 동사를 써야 한다.`;
+
+/** 동사 바로 앞에서 끝나는 주어 — 머리 명사와, 사이에 낀 마지막 명사 */
+function subjectBefore(
+  t: Token[],
+  verb: number,
+): { head: number; near: number; from: number } | null {
+  let from = verb;
+  while (
+    from > 0 &&
+    (["noun", "name", "adj", "det", "poss", "num", "prep", "obj"].includes(
+      t[from - 1].tag,
+    ) ||
+      (t[from - 1].tag === "adv" && t[from].tag === "adj") ||
+      (t[from - 1].tag === "verb" &&
+        t[from - 1].form === "ing" &&
+        t[from - 2]?.tag === "prep"))
+  )
+    from--;
+  if (from === verb) return null;
+  // 앞이 문장 첫머리 · 쉼표 · 접속사여야 주어의 앞 끝이 분명하다
+  const edge = t[from - 1];
+  if (edge && !(edge.tag === "sub" || edge.tag === "that" || edge.tag === "p"))
+    return null;
+  if (edge?.tag === "p" && /^[)”"’]$/.test(edge.text)) return null;
+  const body = t.slice(from, verb);
+  if (body[0].tag === "prep" || !nominal(t[verb - 1])) return null;
+  // «suggested that he take» — 동사원형을 쓰는 절
+  if (edge?.tag === "that" && WISHES.has(t[from - 2]?.base ?? "")) return null;
+  const cut = body.findIndex(({ tag: kind }) => kind === "prep");
+  const front = cut < 0 ? body : body.slice(0, cut);
+  const last = front.length - 1;
+  if (!nominal(front[last])) return null;
+  return { head: from + last, near: verb - 1, from };
+}
+
+const EMOTION = set(
+  "surprise excite bore interest disappoint confuse embarrass frighten satisfy please relieve exhaust amaze tire annoy shock thrill fascinate worry",
+);
+const GERUND_VERBS = set(
+  "enjoy avoid finish mind consider practice suggest quit deny delay postpone recommend resist",
+);
+const TO_VERBS = set(
+  "decide want hope plan refuse manage promise agree fail expect afford wish offer tend pretend hesitate seek aim",
+);
+const OBJECT_TO = set(
+  "allow enable encourage cause force ask persuade require advise permit invite urge lead teach remind expect",
+);
+const PERCEIVE = set("see watch hear feel notice observe");
+const WISHES = set(
+  "suggest recommend insist demand require propose request ask advise",
+);
+const LINKING = set(
+  "become seem remain stay appear sound grow turn keep prove feel look",
+);
+const STRICT = set(
+  "make need use create see carry choose buy call share find build face receive use produce provide affect prefer own lack collect record admire describe expect",
+);
+const THAT_VERBS = set(
+  "show suggest believe think know say argue mean find realize assume claim explain prove notice discover imagine feel hope insist reveal understand learn conclude",
+);
+/** 뒤 동사가 이 가운데 하나면 뒤 절을 온전하다고 볼 수 있다 */
+const COMPLETE_BE = /^(?:is|are|was|were)$/;
+const NEGATIVE_FRONT = set("rarely seldom never hardly scarcely little nor");
+const PLACE = set(
+  "place room city town house school world area country garden street building home library park region field shop classroom kitchen situation case culture society market museum village office space stage",
+);
+
+const relativeKo: Record<string, string> = {
+  that: "that을",
+  which: "which를",
+  who: "who를",
+};
+
+export const RULES: readonly Rule[] = [
+  /* ───── 수 일치 ───── */
+  {
+    id: "agree",
+    point: "주어와 동사의 수 일치",
+    topic: null,
+    level: 2,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        const number = verbNumber(v);
+        if (!number || i === 0 || t[i - 1].tag === "adv") return [];
+        const subject = subjectBefore(t, i);
+        if (!subject) return [];
+        const head = t[subject.head];
+        const near = t[subject.near];
+        if (head.number !== number || t[subject.from].tag === "num") return [];
+        if (/^(?:if|as|whether)$/.test(t[subject.from - 1]?.low ?? ""))
+          return []; // 가정법의 were
+        const whole = text(s, t, subject.from, subject.head);
+        if (
+          /\b(?:both|each|every|either|neither|many|much|most|some|all|any|no|none|half)\b/i.test(
+            whole,
+          )
+        )
+          return [];
+        const apart = subject.head !== subject.near;
+        if (apart && near.number === number) return [];
+        return [
+          {
+            at: i,
+            wrong: flipNumber(v),
+            level: apart ? 4 : 1,
+            why: apart
+              ? `동사 앞의 명사(${near.text})가 아니라 ${numberWhy(`${KO_NUMBER[number]} 명사`, whole, number).replace("이므로", "가 주어이므로")}`
+              : `주어가 ${numberWhy(`${KO_NUMBER[number]} 명사`, whole, number)}`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "agree-relative",
+    point: "관계절 동사의 수 일치",
+    topic: RELATIVE,
+    level: 3,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        const number = verbNumber(v);
+        const link = t[i - 1];
+        const noun = t[i - 2];
+        if (!number || !link || !/^(?:that|which|who)$/.test(link.low))
+          return [];
+        if (noun?.tag !== "noun" || noun.number !== number) return [];
+        const front = phraseStart(t, i - 2);
+        if (t[front - 1]?.low === "of" && t[front - 2]?.number !== number)
+          return [];
+        if (t.slice(0, i - 2).some(({ low }) => low === "one" || low === "it"))
+          return []; // one of the … that · it is … that
+        return [
+          {
+            at: i,
+            wrong: flipNumber(v),
+            why: `관계대명사의 선행사가 ${numberWhy(`${KO_NUMBER[number]} 명사`, antecedent(s, t, i - 2), number)}`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "agree-gerund",
+    point: "동명사 주어의 수 일치",
+    topic: null,
+    level: 3,
+    find: (t, s) => {
+      const start = t.findIndex(({ tag: kind }) => kind !== "p");
+      if (t[start]?.tag !== "verb" || t[start].form !== "ing") return [];
+      for (let i = start + 1; i < t.length; i++) {
+        if (["p", "wh", "that", "sub", "conj"].includes(t[i].tag)) return [];
+        if (!finite(t[i])) continue;
+        const number = verbNumber(t[i]);
+        if (number !== "sg" || i - start < 2) return [];
+        return [
+          {
+            at: i,
+            wrong: flipNumber(t[i]),
+            level: t[i - 1].number === "pl" ? 4 : 3,
+            why: `주어가 동명사구(${text(s, t, start, i - 1)})이므로 단수 동사를 써야 한다.`,
+          },
+        ];
+      }
+      return [];
+    },
+  },
+  {
+    id: "agree-what",
+    point: "명사절 주어의 수 일치",
+    topic: CLAUSE,
+    level: 4,
+    find: (t, s) => {
+      const start = t.findIndex(({ tag: kind }) => kind !== "p");
+      if (t[start]?.low !== "what") return [];
+      let verbs = 0;
+      for (let i = start + 1; i < t.length; i++) {
+        if (["p", "wh", "that", "sub", "conj"].includes(t[i].tag)) return [];
+        if (!finite(t[i])) continue;
+        if (++verbs === 2 && /^(?:is|was|has)$/.test(t[i].low))
+          return [
+            {
+              at: i,
+              wrong: flipNumber(t[i]),
+              why: `주어가 명사절(${text(s, t, start, i - 1)})이므로 단수 동사를 써야 한다.`,
+            },
+          ];
+        if (verbs === 2) return [];
+      }
+      return [];
+    },
+  },
+  {
+    id: "agree-one-of",
+    point: "one of의 수 일치",
+    topic: null,
+    level: 3,
+    find: (t, s) =>
+      t.flatMap((one, i): Found[] => {
+        if (one.low !== "one" || t[i + 1]?.low !== "of") return [];
+        let at = i + 2;
+        while (
+          t[at] &&
+          ["det", "poss", "adj", "adv", "num"].includes(t[at].tag)
+        )
+          at++;
+        if (t[at]?.number !== "pl") return [];
+        const verb = t[at + 1];
+        if (!verb || verbNumber(verb) !== "sg") return [];
+        return [
+          {
+            at: at + 1,
+            wrong: flipNumber(verb),
+            why: `주어의 머리말이 복수 명사(${t[at].text})가 아니라 단수인 one이므로 단수 동사를 써야 한다(${text(s, t, i, at)}).`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "agree-each",
+    point: "each · every의 수 일치",
+    topic: null,
+    level: 2,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        if (verbNumber(v) !== "sg" || !nominal(t[i - 1])) return [];
+        const from = phraseStart(t, i - 1);
+        if (!/^(?:each|every)$/.test(t[from].low)) return [];
+        return [
+          {
+            at: i,
+            wrong: flipNumber(v),
+            why: `주어를 ${josa(t[from].low, "이/가")} 꾸며(${text(s, t, from, i - 1)}) 단수로 다루므로 단수 동사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "agree-there",
+    point: "there 구문의 수 일치",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((there, i): Found[] => {
+        const be = t[i + 1];
+        if (
+          there.low !== "there" ||
+          !be ||
+          !/^(?:is|are|was|were)$/.test(be.low)
+        )
+          return [];
+        let at = i + 2;
+        while (
+          t[at] &&
+          ["det", "poss", "adj", "adv", "num"].includes(t[at].tag)
+        )
+          at++;
+        const noun = t[at];
+        if (noun?.tag !== "noun" || noun.number !== verbNumber(be)) return [];
+        return [
+          {
+            at: i + 1,
+            wrong: flipNumber(be),
+            why: `there 뒤에 오는 주어가 ${numberWhy(`${KO_NUMBER[noun.number as "sg" | "pl"]} 명사`, noun.text, noun.number as "sg" | "pl")}`,
+          },
+        ];
+      }),
+  },
+
+  /* ───── 관계사 · 명사절 ───── */
+  {
+    id: "relative-subject",
+    point: "관계대명사와 what의 구별",
+    topic: RELATIVE,
+    level: 3,
+    find: (t, s) =>
+      t.flatMap((link, i): Found[] => {
+        if (!/^(?:that|which)$/.test(link.low) || t[i - 1]?.tag !== "noun")
+          return [];
+        let at = i + 1;
+        while (t[at]?.tag === "adv" || t[at]?.tag === "not") at++;
+        if (!finite(t[at])) return [];
+        // it is … that 강조는 따로 있다
+        if (/\bit (?:is|was)\b/i.test(s.slice(0, link.start))) return [];
+        return [
+          {
+            at: i,
+            wrong: "what",
+            why: `앞에 선행사(${antecedent(s, t, i - 1)})가 있고 뒤에 주어가 빠진 절이 오므로 관계대명사 ${relativeKo[link.low]} 써야 한다. 선행사를 품은 what은 올 수 없다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "relative-object",
+    point: "관계대명사와 what의 구별",
+    topic: RELATIVE,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((link, i): Found[] => {
+        if (!/^(?:that|which)$/.test(link.low) || t[i - 1]?.tag !== "noun")
+          return [];
+        let at = i + 1;
+        while (
+          t[at] &&
+          ["det", "poss", "adj", "noun", "name", "subj", "it", "adv"].includes(
+            t[at].tag,
+          )
+        )
+          at++;
+        const verb = t[at];
+        if (
+          at === i + 1 ||
+          verb?.tag !== "verb" ||
+          !STRICT.has(verb.base ?? "")
+        )
+          return [];
+        const after = t[at + 1];
+        if (
+          after &&
+          !(after.tag === "p" || after.tag === "prep" || finite(after))
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: "what",
+            why: `앞에 선행사(${antecedent(s, t, i - 1)})가 있고 뒤에 목적어가 빠진 절이 오므로 관계대명사 ${relativeKo[link.low]} 써야 한다. 선행사를 품은 what은 올 수 없다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "what",
+    point: "선행사를 품은 관계대명사 what",
+    topic: CLAUSE,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((what, i): Found[] => {
+        if (what.low !== "what") return [];
+        const before = t[i - 1];
+        const first = i === t.findIndex(({ tag: kind }) => kind !== "p");
+        if (first && s.trim().endsWith("?")) return [];
+        const next = t[i + 1];
+        if (!next || next.tag === "noun" || next.tag === "adj") return [];
+        if (next.low === "is" && t[i + 2]?.low === "more") return [];
+        const ok =
+          first ||
+          before?.tag === "prep" ||
+          before?.tag === "be" ||
+          (before?.tag === "verb" && finite(next));
+        if (!ok || /^(?:in|than|like)$/.test(before?.low ?? "")) return [];
+        let verb = i + 1;
+        while (t[verb]?.tag === "adv") verb++;
+        const missing = finite(t[verb]) ? "주어가" : "목적어나 보어가";
+        return [
+          {
+            at: i,
+            wrong: caseLike(
+              what.text,
+              before?.tag === "prep" ? "that" : "that",
+            ),
+            // asked what had … · wonder what went … 의 what 은 묻는 말이다
+            why: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
+              ? `동사 ${before.base} 뒤에서 무엇인지를 묻는 절을 이끌고 그 절에 ${missing} 빠져 있으므로 의문사 what을 써야 한다.`
+              : `앞에 선행사가 없고 뒤에 ${missing} 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "relative-adverb",
+    point: "관계부사와 관계대명사의 구별",
+    topic: "관계부사",
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((where, i): Found[] => {
+        if (where.low !== "where") return [];
+        const noun = t[i - 1]?.tag === "p" ? t[i - 2] : t[i - 1];
+        if (
+          noun?.tag !== "noun" ||
+          !PLACE.has(nounReading(noun.low)?.base ?? "")
+        )
+          return [];
+        if (finite(t[i + 1])) return [];
+        const comma = t[i - 1].tag === "p";
+        return [
+          {
+            at: i,
+            wrong: "which",
+            why: `앞에 장소를 나타내는 선행사(${nounPhrase(s, t, comma ? i - 2 : i - 1)})가 있고 뒤에 빠진 것이 없는 완전한 절이 오므로 관계부사 where를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "prep-which",
+    point: "전치사 + 관계대명사",
+    topic: RELATIVE,
+    level: 5,
+    find: (t) =>
+      t.flatMap((which, i): Found[] => {
+        const prep = t[i - 1];
+        const noun = t[i - 2]?.tag === "p" ? t[i - 3] : t[i - 2];
+        if (!/^(?:which|whom)$/.test(which.low) || prep?.tag !== "prep")
+          return [];
+        if (noun?.tag !== "noun" || finite(t[i + 1])) return [];
+        return [
+          {
+            at: i - 1,
+            to: i,
+            wrong: which.low,
+            why: `뒤에 빠진 것이 없는 완전한 절이 오므로 관계대명사만으로는 이어지지 않고 전치사 ${josa(prep.low, "이/가")} 함께 있어야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "whose",
+    point: "소유격 관계대명사 whose",
+    topic: RELATIVE,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((whose, i): Found[] => {
+        if (whose.low !== "whose") return [];
+        const comma = t[i - 1]?.tag === "p";
+        const noun = comma ? i - 2 : i - 1;
+        if (!nominal(t[noun])) return [];
+        let at = i + 1;
+        while (t[at]?.tag === "adj") at++;
+        if (t[at]?.tag !== "noun") return [];
+        const head = at;
+        while (t[at + 1]?.tag === "noun") at++;
+        // «a mill whose machines can run» — that 로 바꾸면 «기계가 돌리는 공장»으로 읽힌다
+        const bare = t[at].number !== "sg";
+        let verb = at + 1;
+        while (
+          ["modal", "adv", "not", "have", "do"].includes(t[verb]?.tag ?? "")
+        )
+          verb++;
+        if (
+          bare &&
+          t[verb]?.tag === "verb" &&
+          !["det", "poss", "obj", "noun", "adj", "num", "it"].includes(
+            t[verb + 1]?.tag ?? "",
+          )
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: comma ? "which" : "that",
+            why: `뒤의 명사(${text(s, t, head, at)})가 선행사(${nounPhrase(s, t, noun)})의 것이라는 뜻이므로 소유격 관계대명사 whose를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "comma-which",
+    point: "관계대명사의 계속적 용법",
+    topic: RELATIVE,
+    level: 3,
+    find: (t) =>
+      t.flatMap((which, i): Found[] => {
+        if (which.low !== "which" || t[i - 1]?.text !== ",") return [];
+        let at = i + 1;
+        while (t[at]?.tag === "adv") at++;
+        if (!finite(t[at])) return [];
+        return [
+          {
+            at: i,
+            wrong: "that",
+            why: "쉼표 뒤에서 앞말을 덧붙여 설명하는 계속적 용법이므로 which를 써야 한다. 관계대명사 that은 쉼표 뒤에 쓰지 않는다.",
+          },
+        ];
+      }),
+  },
+  {
+    id: "that-clause",
+    point: "접속사 that과 what의 구별",
+    topic: CLAUSE,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((that, i): Found[] => {
+        const before = t[i - 1];
+        if (that.low !== "that" || before?.tag !== "verb") return [];
+        if (!THAT_VERBS.has(before.base ?? "") || !finite(before)) return [];
+        let at = i + 1;
+        while (
+          t[at] &&
+          ["det", "poss", "adj", "noun", "name", "subj", "it", "num"].includes(
+            t[at].tag,
+          )
+        )
+          at++;
+        if (at === i + 1 || !COMPLETE_BE.test(t[at]?.low ?? "")) return [];
+        const after = t[at + 1];
+        if (!after || !["adj", "adv", "verb", "det", "not"].includes(after.tag))
+          return [];
+        return [
+          {
+            at: i,
+            wrong: "what",
+            why: `동사(${before.text})의 목적어인 명사절을 이끌고, 뒤에 빠진 것이 없는 완전한 절(${text(s, t, i + 1, at + 1)} …)이 오므로 접속사 that을 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "cleft",
+    point: "It ~ that 강조 구문",
+    topic: "강조, 도치",
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((that, i): Found[] => {
+        if (
+          that.low !== "that" ||
+          !(nominal(t[i - 1]) || t[i - 1]?.tag === "obj")
+        )
+          return [];
+        const it = t.findIndex(({ low }) => low === "it");
+        if (it < 0 || it > i || !/^(?:is|was)$/.test(t[it + 1]?.low ?? ""))
+          return [];
+        if (
+          !["poss", "prep", "name"].includes(t[it + 2]?.tag ?? "") &&
+          !/^(?:the|this|these|such)$/.test(t[it + 2]?.low ?? "")
+        )
+          return [];
+        if (
+          t
+            .slice(it + 2, i)
+            .some(
+              (k) =>
+                finite(k) ||
+                k.tag === "p" ||
+                (k.tag === "adj" && t[t.indexOf(k) + 1] === that),
+            )
+        )
+          return [];
+        if (
+          !finite(t[i + 1]) &&
+          !["subj", "it", "det", "poss", "noun"].includes(t[i + 1]?.tag ?? "")
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: "what",
+            why: `${josa(`It ${t[it + 1].low}`, "과/와")} that 사이에 강조하는 말(${text(s, t, it + 2, i - 1)})을 넣은 강조 구문이므로 that을 써야 한다.`,
+          },
+        ];
+      }),
+  },
+
+  /* ───── 분사 · 태 ───── */
+  {
+    id: "participle-end",
+    point: "분사구문",
+    topic: PARTICIPLE,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        if (v.tag !== "verb" || v.form !== "ing" || t[i - 1]?.text !== ",")
+          return [];
+        if (t[i - 2]?.tag === "adj" && nominal(t[i + 1])) return [];
+        const main = t.slice(0, i - 1).filter(finite);
+        if (!main.length || t[0].tag === "sub") return [];
+        // “…,” she says, pushing — 말을 옮기는 글에서는 동사를 쉼표로 늘어놓기도 한다
+        if (/["“”]/.test(s)) return [];
+        // «A, B, and C» 로 늘어놓은 자리와, 뒤에 또 동사가 와 주어가 되는 자리는 뺀다
+        const rest = t.slice(i + 1);
+        const stop = rest.findIndex(({ tag: kind }) => kind === "p");
+        const own = stop < 0 ? rest : rest.slice(0, stop);
+        if (rest[stop]?.text === "," || own.some((k) => k.tag === "conj"))
+          return [];
+        const cut = own.findIndex((k) => ["that", "wh", "sub"].includes(k.tag));
+        if (own.slice(0, cut < 0 ? own.length : cut).some(finite)) return [];
+        const past = main.some(
+          (k) => k.form === "past" || /^(?:was|were|had)$/.test(k.low),
+        );
+        const forms = formsOf(v.base!);
+        const wrong = past ? forms.past : forms.s;
+        if (past && forms.past === forms.base) return [];
+        return [
+          {
+            at: i,
+            wrong,
+            why: `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${text(s, t, i, Math.min(i + 2, t.length - 1))} …)으로 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "participle-start",
+    point: "분사구문",
+    topic: PARTICIPLE,
+    level: 3,
+    find: (t, s) => {
+      const i = t.findIndex(({ tag: kind }) => kind !== "p");
+      const v = t[i];
+      const next = t[i + 1];
+      if (v?.tag !== "verb" || v.form !== "ing") return [];
+      if (!next || !["det", "poss", "obj", "it", "name"].includes(next.tag))
+        return [];
+      const comma = t.findIndex((k, at) => at > i && k.text === ",");
+      if (comma < 0 || t.slice(i + 1, comma).some(finite)) return [];
+      if (
+        !["subj", "name", "det", "poss", "noun", "it"].includes(
+          t[comma + 1]?.tag ?? "",
+        )
+      )
+        return [];
+      const { pp, base } = formsOf(v.base!);
+      if (pp === base) return [];
+      return [
+        {
+          at: i,
+          wrong: caseLike(v.text, pp),
+          why: `뒤에 목적어(${text(s, t, i + 1, nounEnd(t, i + 1))})가 있고 주어가 스스로 하는 동작이므로 현재분사로 시작하는 분사구문을 써야 한다.`,
+        },
+      ];
+    },
+  },
+  {
+    id: "participle-after-noun",
+    point: "명사를 꾸미는 분사",
+    topic: null,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        if (v.tag !== "verb" || t[i - 1]?.tag !== "noun") return [];
+        const next = t[i + 1];
+        const others = t.filter((k, at) => at !== i && finite(k)).length;
+        if (!others || !next) return [];
+        const noun = nounPhrase(s, t, i - 1);
+        if (
+          v.form === "ing" &&
+          (/^(?:an?|the|this|these|those)$/.test(next.low) ||
+            ["poss", "obj"].includes(next.tag)) &&
+          formsOf(v.base!).pp !== v.base
+        ) {
+          if (
+            t.slice(0, i).some(
+              (k) =>
+                /^(?:have|has|had|having|with|time|trouble|difficulty)$/.test(
+                  k.low,
+                ) ||
+                // 목적어 뒤의 -ing, 또는 that 이 빠진 절(«finds an envelope contained …»)로 읽힌다
+                /^(?:spend|keep|see|watch|hear|feel|find|notice|catch|leave|stop|know|think|believe|say|show|suggest|suppose|imagine|realize|learn|discover|mean|hope|guess|feel|tell)$/.test(
+                  k.base ?? "",
+                ),
+            )
+          )
+            return [];
+          return [
+            {
+              at: i,
+              wrong: formsOf(v.base!).pp,
+              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어(${text(s, t, i + 1, nounEnd(t, i + 1))})가 있으므로 현재분사로 꾸며야 한다.`,
+            },
+          ];
+        }
+        if (isPurePp(v.low) && next.tag === "prep") {
+          const ahead =
+            t.slice(i + 1).some(finite) || t.slice(0, i - 1).some(finite);
+          if (
+            !ahead ||
+            /^(?:have|has|had|having)$/.test(
+              t[phraseStart(t, i - 1) - 1]?.low ?? "",
+            )
+          )
+            return [];
+          // fresh beans grown near our house — growing 도 맞는 말이다
+          if (BOTH_WAYS.has(verbIn(v.low, "pp")!)) return [];
+          return [
+            {
+              at: i,
+              wrong: formsOf(verbIn(v.low, "pp")!).ing,
+              why: `앞의 명사(${noun})가 그 동작을 당하는 대상이므로 과거분사로 꾸며야 한다.`,
+            },
+          ];
+        }
+        return [];
+      }),
+  },
+  {
+    id: "passive",
+    point: "수동태",
+    topic: null,
+    level: 3,
+    find: (t) =>
+      t.flatMap((v, i): Found[] => {
+        if (v.tag !== "verb" || v.form !== "pp") return [];
+        let at = i - 1;
+        while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
+        if (t[at]?.tag !== "be" || t[at].low === "being") return [];
+        const base = v.base!;
+        const next = t[i + 1];
+        const by = next?.low === "by";
+        if (!by && !STRICT_PASSIVE.has(base)) return [];
+        // «is hiding by a curtain» · «is growing by 3%» — 스스로 하는 뜻도 있으면 -ing 도 말이 된다
+        if (by && BOTH_WAYS.has(base)) return [];
+        if (
+          EMOTION.has(base) ||
+          (next &&
+            !by &&
+            !["p", "prep", "sub", "to", "adv", "conj"].includes(next.tag))
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: formsOf(base).ing,
+            why: `주어가 그 동작을 하는 것이 아니라 당하는 대상${by ? "이고 뒤에 by로 하는 쪽을 밝혔으므로" : "이고 뒤에 목적어가 없으므로"} 「be동사 + 과거분사」의 수동태로 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "emotion",
+    point: "감정을 나타내는 분사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((v, i): Found[] => {
+        const readings = verbReadings(v.low);
+        const own = readings.find(({ base }) => EMOTION.has(base));
+        if (!own) return [];
+        let at = i - 1;
+        while (t[at]?.tag === "adv") at--;
+        const link = t[at];
+        const who = t[at - 1];
+        if (
+          !link ||
+          !(link.tag === "be" || LINKING.has(link.base ?? "")) ||
+          !who
+        )
+          return [];
+        const person = who.tag === "subj" || who.tag === "name";
+        // he is tiring of noodles — tire 는 스스로 질린다는 뜻으로도 쓴다
+        if (own.forms.has("pp") && person && own.base !== "tire")
+          return [
+            {
+              at: i,
+              wrong: formsOf(own.base).ing,
+              why: "주어인 사람이 그런 감정을 느끼게 된 것이므로 과거분사로 써야 한다.",
+            },
+          ];
+        return [];
+      }),
+  },
+  {
+    id: "perfect",
+    point: "완료형의 과거분사",
+    topic: TENSE,
+    level: 2,
+    find: (t) =>
+      t.flatMap((v, i): Found[] => {
+        // showed · proved 는 과거분사로도 쓴다
+        if (
+          v.tag !== "verb" ||
+          !isPurePp(v.low) ||
+          /^(?:shown|proven|sewn|sown|swollen|forgotten)$/.test(v.low)
+        )
+          return [];
+        let at = i - 1;
+        while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
+        if (t[at]?.tag !== "have") return [];
+        return [
+          {
+            at: i,
+            wrong: formsOf(verbIn(v.low, "pp")!).past,
+            why: `앞의 ${josa(t[at].low, "과/와")} 함께 완료형을 이루므로 과거형이 아니라 과거분사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+
+  /* ───── 준동사 ───── */
+  {
+    id: "gerund-object",
+    point: "동명사를 목적어로 받는 동사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((v, i): Found[] => {
+        const before = t[i - 1];
+        if (v.tag !== "verb" || v.form !== "ing" || before?.tag !== "verb")
+          return [];
+        if (!GERUND_VERBS.has(before.base ?? "")) return [];
+        return [
+          {
+            at: i,
+            wrong: `to ${v.base}`,
+            why: `동사 ${before.base}의 목적어 자리이고, 이 동사는 to부정사가 아니라 동명사를 목적어로 받는다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "to-object",
+    point: "to부정사를 목적어로 받는 동사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((to, i): Found[] => {
+        const before = t[i - 1];
+        const verb = t[i + 1];
+        if (to.low !== "to" || before?.tag !== "verb" || verb?.form !== "base")
+          return [];
+        if (!TO_VERBS.has(before.base ?? "") || before.form === "pp") return [];
+        return [
+          {
+            at: i,
+            to: i + 1,
+            wrong: formsOf(verb.base!).ing,
+            why: `동사 ${before.base} 뒤에는 동명사가 아니라 to부정사가 온다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "prep-gerund",
+    point: "전치사 뒤의 동명사",
+    topic: null,
+    level: 2,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        const prep = t[i - 1];
+        const next = t[i + 1];
+        if (v.tag !== "verb" || v.form !== "ing" || prep?.tag !== "prep")
+          return [];
+        if (
+          !/^(?:of|in|for|by|without|from|about|on|at|into|with|despite|than)$/.test(
+            prep.low,
+          )
+        )
+          return [];
+        // 뒤에 목적어나 부사가 이어져야 명사가 아니라 동명사다
+        if (
+          !next ||
+          ![
+            "det",
+            "poss",
+            "obj",
+            "it",
+            "noun",
+            "adj",
+            "name",
+            "self",
+            "to",
+            "wh",
+            "that",
+          ].includes(next.tag)
+        )
+          return [];
+        if (next.tag === "noun" && nounReading(v.low)) return [];
+        if (
+          /^(?:lasting|growing|rising|falling|living|sleeping|existing|remaining|missing|working|running|changing|moving|leading)$/.test(
+            v.low,
+          ) &&
+          ["noun", "adj"].includes(next.tag)
+        )
+          return [];
+        if (
+          /^(?:in|on|by|about)$/.test(prep.low) &&
+          /^(?:walk|come|go|move|keep|rush|run|carry|get)$/.test(
+            t[i - 2]?.base ?? "",
+          )
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: v.base!,
+            level: 2,
+            why: `전치사 ${prep.low}의 목적어 자리이고 뒤에 이어지는 말(${text(s, t, i + 1, nounEnd(t, i + 1))})을 거느리므로 동명사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "to-gerund",
+    point: "전치사 to 뒤의 동명사",
+    topic: null,
+    level: 4,
+    find: (t) =>
+      t.flatMap((v, i): Found[] => {
+        if (v.tag !== "verb" || v.form !== "ing" || t[i - 1]?.low !== "to")
+          return [];
+        const lead = t
+          .slice(Math.max(0, i - 4), i - 1)
+          .map(({ low }) => low)
+          .join(" ");
+        const phrase =
+          /(look(?:s|ed|ing)? forward|(?:is|are|was|were|get|got|become|became) used|accustomed|devoted|dedicated|committed|key|opposed|contribut\w+|object\w*|when it comes)$/.exec(
+            lead,
+          )?.[1];
+        if (!phrase) return [];
+        return [
+          {
+            at: i,
+            wrong: v.base!,
+            why: `앞의 to는 to부정사가 아니라 전치사(${phrase} to)이므로 뒤에 동명사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "causative",
+    point: "사역동사의 목적격 보어",
+    topic: null,
+    level: 3,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        if (v.tag !== "verb" || v.form !== "base") return [];
+        let at = i - 1;
+        while (
+          ["noun", "adj", "det", "poss", "obj", "it", "name", "self"].includes(
+            t[at]?.tag ?? "",
+          )
+        )
+          at--;
+        const lead = t[at];
+        if (
+          at === i - 1 ||
+          lead?.tag !== "verb" ||
+          !/^(?:make|let)$/.test(lead.base ?? "")
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: `to ${v.base}`,
+            why: `사역동사 ${lead.base}의 목적어(${text(s, t, at + 1, i - 1)}) 뒤에서 그 목적어가 하는 동작을 나타내므로 to 없는 동사원형을 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "object-to",
+    point: "목적격 보어로 쓰는 to부정사",
+    topic: null,
+    level: 3,
+    find: (t, s) =>
+      t.flatMap((to, i): Found[] => {
+        const verb = t[i + 1];
+        if (to.low !== "to" || verb?.form !== "base") return [];
+        let at = i - 1;
+        while (
+          ["noun", "adj", "det", "poss", "obj", "it", "name", "num"].includes(
+            t[at]?.tag ?? "",
+          )
+        )
+          at--;
+        const lead = t[at];
+        if (
+          at === i - 1 ||
+          lead?.tag !== "verb" ||
+          !OBJECT_TO.has(lead.base ?? "")
+        )
+          return [];
+        if (WISHES.has(lead.base ?? "") && t[i - 1].tag !== "obj") return [];
+        return [
+          {
+            at: i,
+            to: i + 1,
+            wrong: verb.base!,
+            why: `동사 ${lead.base}의 목적어(${text(s, t, at + 1, i - 1)}) 뒤에서 그 목적어가 하는 동작을 나타내므로 to부정사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "perceive",
+    point: "지각동사의 목적격 보어",
+    topic: null,
+    level: 3,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        if (v.tag !== "verb" || (v.form !== "ing" && v.form !== "base"))
+          return [];
+        if (!(nominal(t[i - 1]) || t[i - 1]?.tag === "obj")) return [];
+        let at = i - 1;
+        while (
+          ["noun", "adj", "det", "poss", "obj", "name"].includes(
+            t[at]?.tag ?? "",
+          )
+        )
+          at--;
+        const lead = t[at];
+        if (
+          at === i - 1 ||
+          lead?.tag !== "verb" ||
+          !PERCEIVE.has(lead.base ?? "") ||
+          !finite(lead)
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: `to ${v.base}`,
+            why: `지각동사 ${lead.base}의 목적어(${text(s, t, at + 1, i - 1)}) 뒤에서 그 목적어가 하는 동작을 나타내므로 동사원형이나 현재분사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "dummy-it",
+    point: "가주어 it과 진주어 to부정사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((to, i): Found[] => {
+        const verb = t[i + 1];
+        if (to.low !== "to" || verb?.form !== "base" || t[i - 1]?.tag !== "adj")
+          return [];
+        let at = i - 2;
+        while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
+        if (!/^(?:is|was|be|becomes|became)$/.test(t[at]?.low ?? "")) return [];
+        if (t[at].low === "be") at--;
+        if (t[at - 1]?.low !== "it") return [];
+        return [
+          {
+            at: i,
+            to: i + 1,
+            wrong: verb.base!,
+            why: "문장 앞의 It은 뜻이 없는 가주어이고 진짜 주어가 뒤로 간 것이므로 to부정사를 써야 한다.",
+          },
+        ];
+      }),
+  },
+  {
+    id: "parallel",
+    point: "병렬 구조",
+    topic: null,
+    level: 4,
+    find: (t, s) =>
+      t.flatMap((v, i): Found[] => {
+        if (
+          v.tag !== "verb" ||
+          t[i - 1]?.tag !== "conj" ||
+          t[i - 1].low === "but"
+        )
+          return [];
+        if (v.form !== "ing") return [];
+        for (let at = i - 2; at >= Math.max(0, i - 9); at--) {
+          if (finite(t[at]) || t[at].tag === "p") return [];
+          if (t[at].tag === "verb" && t[at].form === "ing") {
+            if (t[at - 1]?.tag !== "prep" && t[at - 1]?.tag !== "verb")
+              return [];
+            const next = t[i + 1];
+            if (!next || ["p"].includes(next.tag)) return [];
+            return [
+              {
+                at: i,
+                wrong: v.base!,
+                why: `${josa(t[i - 1].low, "으로/로")} 앞의 ${josa(t[at].text, "과/와")} 나란히 이어지므로 같은 꼴(-ing)로 써야 한다(${text(s, t, at, i)}).`,
+              },
+            ];
+          }
+        }
+        return [];
+      }),
+  },
+
+  /* ───── 형용사 · 부사 ───── */
+  {
+    id: "linking-adjective",
+    point: "보어로 쓰는 형용사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((adj, i): Found[] => {
+        if (adj.tag !== "adj") return [];
+        const adverb = adverbOf(adj.low);
+        if (!adverb) return [];
+        let at = i - 1;
+        while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
+        const link = t[at];
+        const be = link?.tag === "be";
+        if (!be && !(link?.tag === "verb" && LINKING.has(link.base ?? "")))
+          return [];
+        const next = t[i + 1];
+        if (
+          next &&
+          !["p", "prep", "to", "sub", "that", "conj"].includes(next.tag)
+        )
+          return [];
+        if (
+          !be &&
+          /^(?:look|feel|turn|grow|prove|appear|keep)$/.test(link.base ?? "") &&
+          next?.tag !== "p" &&
+          next
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: adverb,
+            why: `${be ? "be동사" : `동사 ${link.base}`} 뒤에서 주어의 상태를 말하는 보어이므로 부사가 아니라 형용사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "adverb-verb",
+    point: "동사를 꾸미는 부사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((adv, i): Found[] => {
+        if (adv.tag !== "adv" || i === 0) return [];
+        const adjective = adjectiveOf(adv.low);
+        if (!adjective) return [];
+        const before = t[i - 1];
+        const next = t[i + 1];
+        if (adv.low === "barely") return [];
+        if (["det", "poss", "prep"].includes(before.tag)) return [];
+        const plain = (k?: Token) =>
+          k?.tag === "verb" &&
+          !ADJECTIVES.has(k.low) &&
+          !LINKING.has(k.base ?? "") &&
+          !["see", "keep", "find", "make"].includes(k.base ?? "");
+        const verb =
+          plain(next) && finite(next)
+            ? next
+            : FLAT.has(adjective)
+              ? null
+              : plain(before) &&
+                  (!next ||
+                    ["p", "prep", "to", "conj", "sub"].includes(next.tag))
+                ? before
+                : null;
+        if (!verb) return [];
+        return [
+          {
+            at: i,
+            wrong: adjective,
+            why: `동사(${verb.text})를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "adverb-modifier",
+    point: "형용사 · 분사를 꾸미는 부사",
+    topic: null,
+    level: 3,
+    find: (t) =>
+      t.flatMap((adv, i): Found[] => {
+        if (adv.tag !== "adv") return [];
+        const adjective = adjectiveOf(adv.low);
+        const next = t[i + 1];
+        if (!adjective || !next) return [];
+        if (!(
+          next.tag === "adj" ||
+          (next.tag === "verb" && next.form === "pp")
+        ))
+          return [];
+        if (
+          adv.low === "barely" ||
+          nominal(t[i + 2]) ||
+          t[i + 2]?.tag === "adj"
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: adjective,
+            why: `뒤의 ${next.tag === "adj" ? "형용사" : "과거분사"}(${next.text})를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "object-adjective",
+    point: "목적격 보어로 쓰는 형용사",
+    topic: null,
+    level: 3,
+    find: (t) =>
+      t.flatMap((adj, i): Found[] => {
+        if (
+          adj.tag !== "adj" ||
+          !["obj", "it", "self"].includes(t[i - 1]?.tag ?? "")
+        )
+          return [];
+        const adverb = adverbOf(adj.low);
+        const lead = t[i - 2];
+        const next = t[i + 1];
+        if (
+          !adverb ||
+          !/^(?:make|find|keep|consider|leave)$/.test(lead?.base ?? "")
+        )
+          return [];
+        if (next && !["p", "prep", "to", "conj", "sub"].includes(next.tag))
+          return [];
+        return [
+          {
+            at: i,
+            wrong: adverb,
+            why: `동사 ${lead.base}의 목적어(${t[i - 1].text})가 어떤 상태인지 말하는 목적격 보어이므로 부사가 아니라 형용사를 써야 한다.`,
+          },
+        ];
+      }),
+  },
+
+  /* ───── 명사 · 대명사 · 비교 ───── */
+  {
+    id: "one-of-superlative",
+    point: "one of the + 최상급 + 복수 명사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((noun, i): Found[] => {
+        if (noun.tag !== "noun" || noun.number !== "pl") return [];
+        const from = phraseStart(t, i);
+        if (t[from - 1]?.low !== "of" || t[from - 2]?.low !== "one") return [];
+        const reading = nounReading(noun.low);
+        if (!reading) return [];
+        return [
+          {
+            at: i,
+            wrong: reading.base,
+            why: "「one of + 한정된 여럿」은 여럿 가운데 하나라는 뜻이므로 of 뒤에 복수 명사를 써야 한다.",
+          },
+        ];
+      }),
+  },
+  {
+    id: "many-much",
+    point: "수량을 나타내는 말",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((word, i): Found[] => {
+        const next = t[i + 1]?.tag === "adj" ? t[i + 2] : t[i + 1];
+        if (next?.tag !== "noun") return [];
+        const plural = next.number === "pl";
+        const mass = next.number === "sg" && MASS.has(next.low);
+        const wrong =
+          plural && word.low === "many"
+            ? "much"
+            : plural && word.low === "few"
+              ? "little"
+              : plural && word.low === "fewer"
+                ? "less"
+                : mass && word.low === "much"
+                  ? "many"
+                  : mass && word.low === "little" && t[i - 1]?.tag !== "det"
+                    ? "few"
+                    : null;
+        if (!wrong || word.tag !== "det") return [];
+        return [
+          {
+            at: i,
+            wrong: caseLike(word.text, wrong),
+            why: plural
+              ? `뒤에 셀 수 있는 명사의 복수형(${next.text})이 오므로 수를 나타내는 말을 써야 한다.`
+              : `뒤에 셀 수 없는 명사(${next.text})가 오므로 양을 나타내는 말을 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "other-another",
+    point: "other와 another의 구별",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((other, i): Found[] => {
+        const next = t[i + 1]?.tag === "adj" ? t[i + 2] : t[i + 1];
+        if (next?.tag !== "noun") return [];
+        const before = t[i - 1]?.tag;
+        if (
+          other.low === "other" &&
+          next.number === "pl" &&
+          before !== "det" &&
+          before !== "poss"
+        )
+          return [
+            {
+              at: i,
+              wrong: caseLike(other.text, "another"),
+              why: `뒤에 복수 명사(${next.text})가 오므로 other를 써야 한다. another 뒤에는 단수 명사가 온다.`,
+            },
+          ];
+        if (other.low === "another" && next.number === "sg")
+          return [
+            {
+              at: i,
+              wrong: caseLike(other.text, "other"),
+              why: `앞에 관사가 없고 뒤에 단수 명사(${next.text})가 오므로 another를 써야 한다.`,
+            },
+          ];
+        return [];
+      }),
+  },
+  {
+    id: "comparative-much",
+    point: "비교급의 강조",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((much, i): Found[] => {
+        if (!/^(?:much|far|even)$/.test(much.low)) return [];
+        const next = t[i + 1];
+        if (
+          !next ||
+          !(
+            gradedOf(next.low)?.degree === "er" ||
+            /^(?:better|worse|more)$/.test(next.low)
+          )
+        )
+          return [];
+        if (
+          next.low === "more" &&
+          t[i + 2]?.tag !== "adj" &&
+          t[i + 2]?.tag !== "adv"
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: "very",
+            why: `뒤의 비교급(${next.low === "more" ? `more ${t[i + 2].text}` : next.text})을 강조하는 말이므로 very가 아니라 ${josa(much.low, "을/를")} 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "than",
+    point: "비교 구문",
+    topic: null,
+    level: 1,
+    find: (t, s) =>
+      t.flatMap((than, i): Found[] => {
+        if (than.low !== "than") return [];
+        const at = i - 1;
+        const low = t[at]?.low ?? "";
+        const link = t[at - 1];
+        if (!(
+          /^(?:more|less|fewer)$/.test(low) || gradedOf(low)?.degree === "er"
+        ))
+          return [];
+        if (!(link?.tag === "be" || LINKING.has(link?.base ?? ""))) return [];
+        if (
+          !["det", "poss", "num", "name", "noun"].includes(t[i + 1]?.tag ?? "")
+        )
+          return [];
+        return [
+          {
+            at: i,
+            wrong: "as",
+            why: `앞에 비교급(${text(s, t, at, at)})이 있으므로 견주는 대상 앞에 than을 써야 한다.`,
+          },
+        ];
+      }),
+  },
+
+  /* ───── 접속사와 전치사 ───── */
+  {
+    id: "because",
+    point: "접속사와 전치사의 구별",
+    topic: "부사절",
+    level: 2,
+    find: (t, s) =>
+      t.flatMap((word, i): Found[] => {
+        if (word.low === "because" && t[i + 1]?.low === "of")
+          return [
+            {
+              at: i,
+              to: i + 1,
+              wrong: caseLike(word.text, "because"),
+              why: `뒤에 절이 아니라 명사구(${text(s, t, i + 2, nounEnd(t, i + 2))})가 오므로 전치사구 because of를 써야 한다.`,
+            },
+          ];
+        const clause = clauseAfter(t, i);
+        const map: Record<string, string> = {
+          because: "because of",
+          although: "despite",
+          though: "despite",
+          while: "during",
+        };
+        if (!map[word.low] || !clause) return [];
+        if (word.low === "while" && t[i + 1]?.form === "ing") return [];
+        return [
+          {
+            at: i,
+            wrong: caseLike(word.text, map[word.low]),
+            why: `뒤에 주어와 동사를 갖춘 절(${text(s, t, i + 1, clause)} …)이 오므로 전치사가 아니라 접속사 ${josa(word.low, "을/를")} 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "despite",
+    point: "접속사와 전치사의 구별",
+    topic: "부사절",
+    level: 2,
+    find: (t, s) =>
+      t.flatMap((word, i): Found[] => {
+        const wrong =
+          word.low === "despite"
+            ? "although"
+            : word.low === "during"
+              ? "while"
+              : null;
+        if (!wrong || clauseAfter(t, i)) return [];
+        const end = nounEnd(t, i + 1);
+        if (!nominal(t[end])) return [];
+        return [
+          {
+            at: i,
+            wrong: caseLike(word.text, wrong),
+            why: `뒤에 절이 아니라 명사구(${text(s, t, i + 1, end)})가 오므로 접속사가 아니라 전치사 ${josa(word.low, "을/를")} 써야 한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "so-such",
+    point: "so와 such의 구별",
+    topic: "부사절",
+    level: 3,
+    find: (t) =>
+      t.flatMap((word, i): Found[] => {
+        const next = t[i + 1];
+        if (
+          word.low === "so" &&
+          (next?.tag === "adj" || next?.tag === "adv") &&
+          !nominal(t[i + 2]) &&
+          t.slice(i + 2, i + 8).some(({ low }) => low === "that")
+        )
+          return [
+            {
+              at: i,
+              wrong: "such",
+              why: `뒤에 명사 없이 형용사나 부사(${next.text})만 오고 that절이 이어지므로 「so ~ that」을 써야 한다.`,
+            },
+          ];
+        if (
+          word.low === "such" &&
+          /^an?$/.test(next?.low ?? "") &&
+          t[i + 2]?.tag === "adj"
+        )
+          return [
+            {
+              at: i,
+              wrong: "so",
+              why: `뒤에 「관사 + 형용사 + 명사」(${next.text} ${t[i + 2].text} ${t[i + 3]?.text ?? ""})가 오므로 such를 써야 한다.`,
+            },
+          ];
+        return [];
+      }),
+  },
+  {
+    id: "whether",
+    point: "whether와 if의 구별",
+    topic: CLAUSE,
+    level: 3,
+    find: (t) =>
+      t.flatMap((word, i): Found[] => {
+        if (word.low !== "whether") return [];
+        const before = t[i - 1];
+        const first = i === t.findIndex(({ tag: kind }) => kind !== "p");
+        const toNext = t[i + 1]?.low === "to";
+        if (
+          !(before?.tag === "prep" || toNext || first) ||
+          before?.low === "than"
+        )
+          return [];
+        if (first && !clauseIsSubject(t, i)) return [];
+        return [
+          {
+            at: i,
+            wrong: caseLike(word.text, "if"),
+            why: toNext
+              ? "뒤에 to부정사가 오므로 whether를 써야 한다. if는 to부정사 앞에 쓰지 않는다."
+              : first
+                ? "문장의 주어인 명사절을 이끌므로 whether를 써야 한다. if는 주어 자리의 명사절을 이끌지 못한다."
+                : `전치사 ${before!.low}의 목적어인 명사절을 이끌므로 whether를 써야 한다. if는 전치사 뒤에 오지 못한다.`,
+          },
+        ];
+      }),
+  },
+  {
+    id: "correlative",
+    point: "짝을 이루는 접속사",
+    topic: null,
+    level: 2,
+    find: (t) =>
+      t.flatMap((word, i): Found[] => {
+        const pair = {
+          either: ["or", "nor"],
+          neither: ["nor", "or"],
+          both: ["and", "or"],
+        }[word.low];
+        if (!pair) return [];
+        const at = t.findIndex(
+          ({ low }, k) => k > i + 1 && k <= i + 8 && low === pair[0],
+        );
+        if (word.low === "both" && t[i + 1]?.number === "pl" && at !== i + 2)
+          return [];
+        if (
+          at < 0 ||
+          t
+            .slice(i, at)
+            .some(({ tag: kind }) => kind === "p" || kind === "conj")
+        )
+          return [];
+        return [
+          {
+            at,
+            wrong: pair[1],
+            why: `앞의 ${josa(word.low, "과/와")} 짝을 이루어 「${word.low} A ${pair[0]} B」로 써야 한다.`,
+          },
+        ];
+      }),
+  },
+
+  /* ───── 도치 · 가정법 · 시제 ───── */
+  {
+    id: "inversion",
+    point: "부정어 도치",
+    topic: "강조, 도치",
+    level: 4,
+    find: (t, s) => {
+      const i = t.findIndex(({ tag: kind }) => kind !== "p");
+      const front = t[i];
+      if (!front || !NEGATIVE_FRONT.has(front.low)) return [];
+      const aux = t[i + 1];
+      if (!aux || !["do", "be", "have", "modal"].includes(aux.tag)) return [];
+      const end = nounEnd(t, i + 2);
+      if (!["subj", "it", "noun", "name"].includes(t[end]?.tag ?? ""))
+        return [];
+      return [
+        {
+          at: i + 1,
+          to: end,
+          wrong: `${text(s, t, i + 2, end)} ${aux.text}`,
+          why: `부정의 뜻을 가진 말(${front.text})이 문장 앞에 왔으므로 주어와 조동사의 차례를 바꾸어 써야 한다.`,
+        },
+      ];
+    },
+  },
+  {
+    id: "subjunctive",
+    point: "가정법",
+    topic: "가정법 과거, 과거완료",
+    level: 3,
+    find: (t) => {
+      const at = t.findIndex(({ low }) => low === "if");
+      if (at < 0 || t[at - 1]?.low === "as" || t[at - 1]?.low === "even")
+        return [];
+      const end = t.findIndex((k, n) => n > at && k.text === ",");
+      const clause = t.slice(at + 1, end < 0 ? t.length : end);
+      const verb = clause.find(finite);
+      if (
+        !verb ||
+        !(verb.low === "were" || verb.low === "had" || verb.form === "past")
+      )
+        return [];
+      const outside = end < 0 ? t.slice(0, at) : t.slice(end);
+      const would = outside.find(({ low }) =>
+        /^(?:would|could|might)$/.test(low),
+      );
+      if (!would) return [];
+      const wrong = { would: "will", could: "can", might: "may" }[would.low]!;
+      const past =
+        clause.some(({ low }) => low === "had") &&
+        clause.some(({ form }) => form === "pp");
+      return [
+        {
+          at: t.indexOf(would),
+          wrong,
+          why: `if절에 ${past ? "과거완료(had + 과거분사)" : `과거형(${verb.text})`}${past ? "를" : "을"} 써서 사실과 다른 일을 가정하므로 주절에도 조동사의 과거형을 써야 한다.`,
+        },
+      ];
+    },
+  },
+  {
+    id: "past-time",
+    point: "과거를 나타내는 말과 시제",
+    topic: TENSE,
+    level: 3,
+    find: (t, s) => {
+      const time =
+        /\b(?:\w+ (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
+          s,
+        );
+      if (!time) return [];
+      const verbs = t.filter(finite);
+      const verb = verbs[0];
+      if (
+        /["“”]/.test(s) ||
+        verbs.length > 2 ||
+        verb?.tag !== "verb" ||
+        verb.form !== "past"
+      )
+        return [];
+      const at = t.indexOf(verb);
+      const subject = t[at - 1];
+      const plural =
+        subject?.number === "pl" ||
+        /^(?:i|we|they|you)$/.test(subject?.low ?? "");
+      if (!subject || !["noun", "name", "subj", "it"].includes(subject.tag))
+        return [];
+      return [
+        {
+          at,
+          wrong: `${plural ? "have" : "has"} ${formsOf(verb.base!).pp}`,
+          why: `분명한 과거의 때를 나타내는 말(${time[0]})이 있으므로 현재완료가 아니라 과거 시제를 써야 한다.`,
+        },
+      ];
+    },
+  },
+];
+
+/** 스스로 하는 뜻과 당하는 뜻이 다 있는 동사 */
+const BOTH_WAYS = new Set(
+  "hide grow move change open close break gather spread stop start begin turn run drive fly ring play dress rest burn melt freeze increase decrease improve develop end finish shake roll slow shrink expand divide separate connect form sell read travel wash follow pass lead".split(
+    " ",
+  ),
+);
+/** -ly 없이도 동사 뒤에서 부사로 쓰는 말 — «whistled soft» · «drive slow» */
+const FLAT = new Set(
+  "independent bad soft loud slow quick clear close deep direct wide tight cheap fair fine high hard late near right wrong sure bright smooth easy clean light short rough steady sharp strong quiet free firm safe real different".split(
+    " ",
+  ),
+);
+const STRICT_PASSIVE = set(
+  "know make use build call find take write see choose steal bring send consider require expect force design produce create invent discover invite publish record store cover surround base locate justify establish",
+);
+
+/** 그 자리에서 시작하는 명사구의 끝 */
+function nounEnd(t: Token[], from: number): number {
+  let at = from;
+  while (
+    t[at + 1] &&
+    ["det", "poss", "adj", "adv", "num"].includes(t[at].tag) &&
+    ["det", "poss", "adj", "adv", "num", "noun", "name"].includes(t[at + 1].tag)
+  )
+    at++;
+  while (t[at]?.tag === "noun" && t[at + 1]?.tag === "noun") at++;
+  return Math.min(at, t.length - 1);
+}
+/** 그 낱말 뒤에 주어 + 동사가 이어지면 동사의 자리, 아니면 0 */
+function clauseAfter(t: Token[], i: number): number {
+  let at = i + 1;
+  if (["subj", "it"].includes(t[at]?.tag ?? "")) at++;
+  else {
+    const end = nounEnd(t, at);
+    if (!nominal(t[end])) return 0;
+    at = end + 1;
+    while (t[at]?.tag === "prep") {
+      const more = nounEnd(t, at + 1);
+      if (!nominal(t[more])) return 0;
+      at = more + 1;
+    }
+  }
+  while (t[at]?.tag === "adv" || t[at]?.tag === "not") at++;
+  return finite(t[at]) ? at : 0;
+}
+/** Whether 절이 주어인가 — 절이 끝난 뒤 쉼표 없이 또 동사가 온다 */
+function clauseIsSubject(t: Token[], i: number): boolean {
+  const first = clauseAfter(t, i);
+  if (!first) return false;
+  for (let at = first + 1; at < t.length; at++) {
+    if (t[at].tag === "p") return false;
+    if (finite(t[at]) && t[at - 1].tag !== "conj" && t[at - 1].tag !== "to")
+      return true;
+  }
+  return false;
+}
+
+/** 한 문장에서 물을 만한 자리를 모두 */
+export function grammarHits(sentence: string): GrammarHit[] {
+  const t = tag(sentence);
+  return RULES.flatMap((rule) =>
+    rule.find(t, sentence).flatMap(({ at, to = at, wrong, why, level }) => {
+      const start = t[at].start;
+      const end = t[to].end;
+      const right = sentence.slice(start, end);
+      return right.toLowerCase() === wrong.toLowerCase()
+        ? []
+        : [
+            {
+              rule: rule.id,
+              point: rule.point,
+              topic: rule.topic,
+              level: level ?? rule.level,
+              start,
+              end,
+              right,
+              wrong,
+              why,
+            },
+          ];
+    }),
+  );
+}
+export { ADJECTIVES };

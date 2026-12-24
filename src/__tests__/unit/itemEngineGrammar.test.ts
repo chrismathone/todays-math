@@ -1,0 +1,207 @@
+/** 문항 엔진 — 사전 · 품사 · 어법 규칙. «물으면 안 되는 자리»는 은행의 글에 돌려 직접 읽고 찾은 것이다. */
+import { describe, expect, it } from "vitest";
+import { grammarHits, RULES } from "@/lib/english/item-engine/grammar";
+import {
+  adverbOf,
+  formsOf,
+  nounReading,
+  pluralOf,
+} from "@/lib/english/item-engine/lexicon";
+import { tag } from "@/lib/english/item-engine/tagger";
+
+const pairs = (sentence: string) =>
+  grammarHits(sentence).map(({ right, wrong }) => `${right} → ${wrong}`);
+
+describe("사전", () => {
+  it.each([
+    ["stop", ["stop", "stops", "stopping", "stopped", "stopped"]],
+    ["open", ["open", "opens", "opening", "opened", "opened"]],
+    ["carry", ["carry", "carries", "carrying", "carried", "carried"]],
+    ["lie", ["lie", "lies", "lying", "lay", "lain"]],
+    ["agree", ["agree", "agrees", "agreeing", "agreed", "agreed"]],
+    ["prefer", ["prefer", "prefers", "preferring", "preferred", "preferred"]],
+    ["go", ["go", "goes", "going", "went", "gone"]],
+    ["fix", ["fix", "fixes", "fixing", "fixed", "fixed"]],
+  ])("동사 %s 의 다섯 꼴", (base, forms) => {
+    expect(Object.values(formsOf(base))).toEqual(forms);
+  });
+  it("명사의 수", () => {
+    expect(pluralOf("story")).toBe("stories");
+    expect(pluralOf("child")).toBe("children");
+    expect(nounReading("boxes")?.number).toBe("pl");
+    expect(nounReading("species")?.number).toBe("same");
+  });
+  it("부사 꼴이 없는 형용사는 짝을 만들지 않는다", () => {
+    expect(adverbOf("careful")).toBe("carefully");
+    expect(adverbOf("easy")).toBe("easily");
+    for (const word of [
+      "afraid",
+      "alive",
+      "asleep",
+      "fast",
+      "friendly",
+      "bare",
+    ])
+      expect(adverbOf(word)).toBeNull();
+  });
+});
+
+describe("품사", () => {
+  const tagOf = (sentence: string, word: string) =>
+    tag(sentence).find(({ low }) => low === word)?.tag;
+  it.each([
+    ["Safety rules are an exception.", "rules", "noun"],
+    ["The interview questions scared you.", "questions", "noun"],
+    ["Repair bills would eat up the profits.", "bills", "noun"],
+    ["The rule applies to everyone.", "applies", "verb"],
+    ["So long as this need remains, walkers continue.", "remains", "verb"],
+    ["This means that a lesson may help.", "means", "verb"],
+    ["It matters because dopamine rewards the process.", "rewards", "verb"],
+    ["The card promises free repairs.", "free", "adj"],
+    ["The news left them completely bare.", "bare", "adj"],
+    ["She lost her bag.", "her", "poss"],
+    ["We saw her on the bus.", "her", "obj"],
+  ])("%s — %s 는 %s", (sentence, word, want) => {
+    expect(tagOf(sentence, word)).toBe(want);
+  });
+});
+
+describe("어법 — 물을 자리", () => {
+  it.each([
+    // 수 일치
+    [
+      "The habit of reaching for powerful words weakens what we say.",
+      "weakens → weaken",
+    ],
+    ["Every step adds something new.", "adds → add"],
+    ["Repairing old benches is an expense.", "is → are"],
+    ["One of the rules is easy to break.", "is → are"],
+    ["The people who depend on it are few.", "depend → depends"],
+    // 관계사 · 명사절
+    ["The tool that seemed rude was a sign of manners.", "that → what"],
+    ["What really shifts is your expectation.", "What → That"],
+    ["She found a place where both of them can relax.", "where → which"],
+    ["It is a contest in which players use their hands.", "in which → which"],
+    ["I met a girl whose bag was stolen.", "whose → that"],
+    ["The wind slows down, which allows the plant to grow.", "which → that"],
+    ["It is the gap that keeps the bridge safe.", "that → what"],
+    // 분사 · 태 · 준동사
+    [
+      "An old man stood there, tracing a line with a finger.",
+      "tracing → traced",
+    ],
+    ["Grabbing her bag, she ran up the hill.", "Grabbing → Grabbed"],
+    ["She opens an envelope containing a card.", "containing → contained"],
+    ["The words were written by a monk.", "written → writing"],
+    ["The seeds have flown some distance.", "flown → flew"],
+    ["We tend to forget names.", "to forget → forgetting"],
+    ["He suggested marking the notes together.", "marking → to mark"],
+    ["It works by hiding the blur.", "hiding → hide"],
+    ["I look forward to hearing from you.", "hearing → hear"],
+    ["The joke made him laugh.", "laugh → to laugh"],
+    ["The gap allows the plant to protect its water.", "to protect → protect"],
+    // 형용사 · 부사 · 접속사
+    ["The benefit becomes obvious in an hour.", "obvious → obviously"],
+    ["He quietly folds the towels again.", "quietly → quiet"],
+    ["The wool keeps them warm in winter.", "warm → warmly"],
+    ["It lasted because parents helped.", "because → because of"],
+    ["Although it is easy, few people try.", "Although → Despite"],
+    ["Rarely do they show a first attempt.", "do they → they do"],
+    ["If a flower were deep red, it would disappear at night.", "would → will"],
+  ])("%s — %s", (sentence, want) => {
+    expect(pairs(sentence)).toContain(want);
+  });
+  it("까닭은 «한다»로 끝나고, 바른 꼴과 틀린 꼴이 다르다", () => {
+    const hits = [
+      "The habit of reaching for powerful words weakens what we say.",
+      "Repairing old benches is an expense, and few people pay it.",
+      "Rarely do they show an attempt, although it is easy to make one.",
+    ].flatMap(grammarHits);
+    expect(hits.length).toBeGreaterThan(4);
+    for (const { why, right, wrong } of hits) {
+      expect(why).toMatch(/다\.(?: .+다\.)?(?:\(.+\)\.)?$/);
+      expect(why).not.toMatch(/undefined|습니다/);
+      expect(right).not.toBe(wrong);
+    }
+  });
+  it("해설은 이름을 끝까지 대고 조사를 맞춘다", () => {
+    const why = (sentence: string, word: string) =>
+      grammarHits(sentence).find(({ right }) => right === word)?.why;
+    expect(
+      why("I met a singer whose spring concert was full.", "whose"),
+    ).toContain("뒤의 명사(spring concert)");
+    expect(
+      why("If you noticed every sound, you might miss the call.", "might"),
+    ).toContain("과거형(noticed)을");
+    expect(why("What really shifts is your expectation.", "What")).toContain(
+      "뒤에 주어가 빠진 절",
+    );
+  });
+  it("묻는 what 은 관계대명사라고 하지 않는다", () => {
+    const why = (sentence: string) =>
+      grammarHits(sentence).find(({ right }) => right === "what")?.why;
+    expect(why("She asked what had given him that impression.")).toContain(
+      "의문사 what",
+    );
+    expect(why("He was aware of what he had to fix.")).toContain(
+      "관계대명사 what",
+    );
+  });
+  it("규칙의 이름은 겹치지 않는다", () => {
+    const ids = RULES.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("어법 — 물으면 안 되는 자리", () => {
+  const never = (sentence: string, change: string) =>
+    expect(pairs(sentence), sentence).not.toContain(change);
+  it("틀린 꼴도 맞는 말이 되는 자리", () => {
+    never("I ask you to set it aside.", "to set → set");
+    never("We start at 10, an hour later than planned.", "than → as");
+    never("A scent serves them better than color in the dark.", "than → as");
+    never("A bridge is one that was given the room to move.", "given → giving");
+    never("An archer whose target is hidden may miss.", "hidden → hiding");
+    never("The words are still lost in the noise.", "lost → losing");
+    never("The real task is put off.", "put → putting");
+    never("She intends to answer later.", "to answer → answering");
+    never(
+      "They feel at home among brightly painted copies.",
+      "brightly → bright",
+    );
+    never("He liked the slightly rough sound.", "slightly → slight");
+    never("It would have shown her the truth.", "shown → showed");
+    never("The doctor suggested that he take a walk.", "take → takes");
+    // 2026-12-25 문항으로 만들어 풀려 보고 찾은 것
+    never("The target is hidden by a curtain.", "hidden → hiding");
+    never("It is a mill whose machines can run at any hour.", "whose → that");
+    never(
+      "It is harder to buy fresh beans grown within a mile of our house.",
+      "grown → growing",
+    );
+    never("She wonders whether he is tired of noodles.", "tired → tiring");
+    never("A company that has many buses can fix them.", "has → have");
+    never(
+      "They work independently of each other every day.",
+      "independently → independent",
+    );
+    never("He whistled softly and packed his tools.", "softly → soft");
+    never("She finds an envelope containing a card.", "containing → contained");
+    never("“Oh, stop,” she says, pushing the box back.", "pushing → pushes");
+  });
+  it("이름을 잘못 본 자리", () => {
+    never("Safety rules are an exception.", "rules → rule");
+    never("The interview questions scared you.", "questions → question");
+    never("It is a card that promises free repairs.", "free → frees");
+    never("The sound formed one wide, rolling sea.", "rolling → rolled");
+    never("He hopes for lasting peace.", "lasting → last");
+    never("You feel every rub of your sleeves.", "rub → to rub");
+    never("What is more, birds cannot feel the heat.", "What → That");
+    never("He ate with both eyes on the food and a book.", "and → or");
+    never("“I knew it last night,” he said.", "said → has said");
+    never(
+      "It was only a row of letters that her eyes passed over.",
+      "that → what",
+    );
+  });
+});

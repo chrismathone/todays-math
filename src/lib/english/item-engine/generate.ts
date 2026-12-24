@@ -1,0 +1,1265 @@
+/**
+ * 문항 엔진 — 검수된 글에서 AI 없이 문항을 만든다(2026-12-24 원장님 «엔진 만들어» · «수학의 문제 엔진을 참고할 부분은 참고»).
+ *
+ * 수학 엔진과 같은 약속:
+ * - 씨앗이 같으면 결과가 같다.
+ * - 정답은 원문이다. 틀린 꼴 · 섞인 차례만 엔진이 만든다.
+ * - 등록된 유형만 만든다. 모르는 유형은 던진다(조용히 다른 유형을 내지 않는다).
+ * - 근거가 모자라면 `null` 이다. 억지로 만들지 않는다.
+ *
+ * 만든 것은 지문 엔진의 원고(`passage-engine/item.ts`)와 같은 꼴이라 지면 · 검사 · 채점을 그대로 쓴다.
+ */
+import type { QuestionDraft, UnitDraft } from "../passage-engine/item";
+import {
+  seeded,
+  shuffled,
+  type QuestionSlot,
+  type UnitSlot,
+} from "../passage-engine/plan";
+import type { PassageLevel, PassageType } from "../passage-engine/types";
+import { linksOf, strain, type Link } from "./cohesion";
+import { grammarHits, RULES, type GrammarHit } from "./grammar";
+import { adjectiveOf, gradedOf, verbReadings } from "./lexicon";
+import { basesOf, isOpen, isVague, oppositeAt, polesOf } from "./opposites";
+import {
+  insideQuote,
+  josa,
+  preparePassage,
+  withMarks,
+  type Insert,
+  type Passage,
+  type Sentence,
+  type Source,
+} from "./passage";
+
+export interface Made {
+  type: PassageType;
+  /** 1 ~ 5 */
+  level: number;
+  /** 정답 자리. 서술형은 0 */
+  answer: number;
+  marked: string;
+  question: QuestionDraft;
+  /** 근거의 세기 — 클수록 답이 하나로 또렷하다. 유형 안에서만 견준다 */
+  score: number;
+}
+export interface Ask {
+  seed: number;
+  /** 정답 자리를 정해 부를 때 — 묶음의 정답이 고르게 놓이도록 */
+  answer?: number;
+  /** 요즘 낸 정답의 문법 — 한 묶음에서 같은 것만 묻지 않도록 뒤로 미룬다 */
+  avoid?: readonly string[];
+  /** 근거의 문턱을 바꿔 본다 — 문턱이 알맞은지 잴 때만 쓴다 */
+  min?: number;
+}
+type Random = () => number;
+type Generator = (passage: Passage, ask: Ask, random: Random) => Made | null;
+
+const NONE = {
+  fill: null,
+  correct: null,
+  refers: null,
+  summary: null,
+  open: null,
+} as const;
+const clip = (text: string, max: number) =>
+  text.length > max
+    ? `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`
+    : text;
+const wordCount = (text: string) => text.trim().split(/\s+/).length;
+const answersFrom = (ask: Ask, random: Random) =>
+  ask.answer ? [ask.answer] : shuffled([1, 2, 3, 4, 5], random);
+
+/**
+ * 문턱을 넘은 후보들. 늘 으뜸만 내면 씨앗을 바꿔도 같은 것을 묻게 되므로, 으뜸에서 `slack` 안에 드는 것
+ * 가운데 씨앗이 하나를 고른다. 같은 것을 묻는 후보(`key`)는 가장 나은 하나만 남긴다.
+ */
+class Candidates<T extends { score: number }> {
+  private readonly kept = new Map<string, T>();
+  add(key: string | number, one: T) {
+    const before = this.kept.get(`${key}`);
+    if (!before || one.score > before.score) this.kept.set(`${key}`, one);
+  }
+  draw(slack: number, random: Random): T | null {
+    const all = [...this.kept.values()];
+    const top = Math.max(...all.map(({ score }) => score));
+    const near = all.filter(({ score }) => score >= top - slack);
+    return near[Math.floor(random() * near.length)] ?? null;
+  }
+}
+
+/* ───────────── 어법 ───────────── */
+
+/** 같은 것을 묻는 규칙 — 다섯 밑줄은 서로 다른 갈래에서 고른다 */
+const FAMILY: Record<string, string> = {
+  "agree-relative": "agree",
+  "agree-gerund": "agree",
+  "agree-what": "agree",
+  "agree-one-of": "agree",
+  "agree-each": "agree",
+  "agree-there": "agree",
+  "relative-subject": "relative",
+  "relative-object": "relative",
+  what: "what",
+  "that-clause": "what",
+  cleft: "relative",
+  "adverb-verb": "adverb",
+  "adverb-modifier": "adverb",
+  "linking-adjective": "adjective",
+  "object-adjective": "adjective",
+  because: "conjunction",
+  despite: "conjunction",
+  "participle-start": "participle",
+  "participle-end": "participle",
+  "object-to": "complement",
+  causative: "complement",
+  perceive: "complement",
+  "to-object": "verbal",
+  "gerund-object": "verbal",
+  "prep-gerund": "gerund",
+  "to-gerund": "gerund",
+};
+const familyOf = (rule: string) => FAMILY[rule] ?? rule;
+/** 정답 자리로 쓰지 않는 규칙 — 너무 쉬워 밑줄의 하나로만 쓴다 */
+const FILLER = new Set(["than", "many-much", "other-another", "correlative"]);
+
+interface Placed extends GrammarHit {
+  sentence: number;
+  from: number;
+  to: number;
+  family: string;
+}
+const placedHits = (passage: Passage): Placed[] =>
+  passage.sentences.flatMap((sentence) =>
+    grammarHits(sentence.text)
+      .filter(({ right }) => wordCount(right) <= 2)
+      .map((hit) => ({
+        ...hit,
+        sentence: sentence.index,
+        from: sentence.start + hit.start,
+        to: sentence.start + hit.end,
+        family: familyOf(hit.rule),
+      })),
+  );
+const apart = (a: Placed, b: Placed, gap: number) =>
+  a.to + gap <= b.from || b.to + gap <= a.from;
+
+const fixes = (wrong: string, right: string) =>
+  `따라서 ${josa(wrong, "을/를")} ${josa(right, "으로/로")} 고쳐야 한다.`;
+
+const grammar: Generator = (passage, ask, random) => {
+  const hits = placedHits(passage);
+  const found = new Candidates<{
+    odd: Placed;
+    five: Placed[];
+    answer: number;
+    score: number;
+  }>();
+  const odds = hits.filter(({ rule }) => !FILLER.has(rule));
+  // despite the change is … 은 is 를 being 으로 고쳐도 되므로, 접속사가 답이면 그 절에는 다른 밑줄을 두지 않는다
+  const inItsClause = (odd: Placed, hit: Placed) =>
+    odd.rule === "because" &&
+    hit.sentence === odd.sentence &&
+    !passage.text.slice(odd.to, hit.from).includes(",");
+  for (const answer of answersFrom(ask, random)) {
+    for (const odd of shuffled(odds, random)) {
+      const pick = (pool: Placed[], count: number, taken: Placed[]) => {
+        const out: Placed[] = [];
+        for (const hit of pool) {
+          if (out.length === count) break;
+          const all = [...taken, ...out];
+          if (
+            all.every((one) => one.family !== hit.family && apart(one, hit, 12))
+          )
+            out.push(hit);
+        }
+        return out.length === count ? out : null;
+      };
+      for (let turn = 0; turn < 6; turn++) {
+        const pool = shuffled(hits, random);
+        const before = pick(
+          pool.filter(({ to }) => to < odd.from),
+          answer - 1,
+          [odd],
+        );
+        const after =
+          before &&
+          pick(
+            pool.filter((hit) => hit.from > odd.to && !inItsClause(odd, hit)),
+            5 - answer,
+            [odd, ...before],
+          );
+        if (!before || !after) continue;
+        const five = [...before, odd, ...after].sort((a, b) => a.from - b.from);
+        const score =
+          odd.level * 2 +
+          five.reduce((sum, { level }) => sum + level, 0) +
+          new Set(five.map(({ sentence }) => sentence)).size * 1.5 -
+          five.filter(({ rule }) => FILLER.has(rule)).length * 2 -
+          (ask.avoid?.filter((point) => point === odd.point).length ?? 0) * 6;
+        found.add(odd.from, { odd, five, answer, score });
+      }
+    }
+  }
+  const drawn = found.draw(6, random);
+  if (!drawn) return null;
+  const { odd, five, answer, score } = drawn;
+  return {
+    type: "grammar",
+    level: odd.level,
+    answer,
+    score,
+    marked: withMarks(
+      passage.text,
+      five.map((hit, i) => ({
+        start: hit.from,
+        end: hit.to,
+        mark: `[[1.${i + 1}|${hit === odd ? hit.wrong : hit.right}|${hit.right}]]`,
+      })),
+    ),
+    question: {
+      q: 1,
+      ...NONE,
+      distractors: five.flatMap((hit, i) =>
+        hit === odd
+          ? []
+          : [{ n: i + 1, text: null, kind: "rule" as const, why: hit.why }],
+      ),
+      evidence: [passage.sentences[odd.sentence].text],
+      explanation: `${odd.why} ${fixes(odd.wrong, odd.right)}`,
+      level: odd.level,
+      levelReason: `${odd.point}을 문장 구조에 대어 본다.`,
+      skills: [odd.point],
+    },
+  };
+};
+
+/* ───────────── 어휘 ───────────── */
+
+/** 그 낱말이어야 하는 까닭이 되는 다른 낱말 */
+interface Anchor {
+  /** 같은 말을 다시 함 · 같은 쪽의 뜻 · 맞서는 뜻 */
+  kind: "again" | "same" | "contrast";
+  sentence: number;
+  word: string;
+  weight: number;
+}
+interface Word {
+  sentence: number;
+  from: number;
+  to: number;
+  right: string;
+  wrong: string;
+  /** 센 것부터 */
+  anchors: Anchor[];
+  strength: number;
+}
+const CONTRAST =
+  /\b(?:but|than|although|though|while|whereas|not|yet|however|instead|rather|unlike|never|no|without|cannot)\b|n't\b/i;
+/** 뒤집어도 말이 되는 자리 — 묻는 문장 · ~인지 아닌지 */
+const EITHER_WAY = /\?["”’]?\s*$|\bwhether\b/;
+/** 전치사가 뒤따르면 반대말과 틀이 달라지지 않는 자동사만 뒤집는다 — «lost to you» 는 뒤집지 못한다 */
+const ALONE = new Set(
+  "appear disappear rise fall grow shrink succeed fail increase decrease expand improve arrive".split(
+    " ",
+  ),
+);
+/** 굳은 말 · 뜻이 너무 넓은 말 — 밑줄로는 써도 정답으로는 쓰지 않는다 */
+function canBeOdd(
+  { index, tokens }: Sentence,
+  at: number,
+  wrong: string,
+): boolean {
+  // specific expressions 는 «특정한 표현»으로도 읽혀 general 자리에 넣어도 말이 된다
+  if (/^(?:specific|particular|certain)$/i.test(wrong)) return false;
+  const { low, tag, base } = tokens[at];
+  const before = tokens[at - 1]?.low;
+  const next = tokens[at + 1];
+  if (!index || /^(?:more|less|better|worse)$/.test(low)) return false;
+  if (
+    /^(?:long|longer|sooner|far)$/.test(low) &&
+    (/^(?:so|as|no|any)$/.test(before ?? "") || next?.low === "as")
+  )
+    return false;
+  // not for full spaces · Neither … consider this usual — 부정하는 자리는 뒤집어도 말이 된다
+  if (
+    /^(?:neither|nor)$/i.test(tokens[0].low) ||
+    tokens
+      .slice(Math.max(0, at - 4), at)
+      .some(({ low: word }) =>
+        /^(?:not|never|nor|neither|no|cannot|hardly|nothing)$|n['’]t$/.test(
+          word,
+        ),
+      )
+  )
+    return false;
+  // lost to the locals 의 to 는 전치사다 — forget to call 처럼 동사가 오면 틀이 같다
+  const framed =
+    next?.tag === "prep" ||
+    (next?.tag === "to" && tokens[at + 2]?.tag !== "verb");
+  return !(tag === "verb" && framed && !ALONE.has(base ?? ""));
+}
+
+function anchorsOf(
+  passage: Passage,
+  s: number,
+  at: number,
+  wrong: string,
+): Anchor[] {
+  const { sentences } = passage;
+  const { tokens, text } = sentences[s];
+  const target = tokens[at];
+  const own = new Set(basesOf(target));
+  const poles = polesOf(target);
+  const flipped = polesOf({
+    ...target,
+    text: wrong,
+    low: wrong.toLowerCase(),
+    base: undefined,
+  });
+  const other = wrong.toLowerCase();
+  const loose = isVague(target);
+  return sentences
+    .flatMap((sentence, k) =>
+      sentence.tokens.flatMap((token, i): Anchor[] => {
+        if (!isOpen(token) || (k === s && i === at)) return [];
+        const away = Math.abs(k - s);
+        const word = (kind: Anchor["kind"], weight: number): Anchor[] => [
+          { kind, sentence: k, word: token.text, weight },
+        ];
+        const [a, b] = [
+          Math.min(token.start, target.start),
+          Math.max(token.start, target.start),
+        ];
+        const against =
+          k === s
+            ? CONTRAST.test(text.slice(a, b))
+            : away === 1 &&
+              CONTRAST.test(sentences[Math.max(k, s)].text.slice(0, 40));
+        const lemmas = basesOf(token);
+        if (lemmas.some((one) => own.has(one))) {
+          // 크다 · 길다는 같은 것을 두고 말했을 때만 같은 말이다
+          const same =
+            !loose ||
+            (!!tokens[at + 1] &&
+              tokens[at + 1].low === sentence.tokens[i + 1]?.low &&
+              isOpen(tokens[at + 1]));
+          return against || !same ? [] : word("again", away <= 1 ? 3.5 : 1.5);
+        }
+        if (lemmas.includes(other))
+          return against
+            ? word("contrast", 4)
+            : away <= 1
+              ? word("contrast", -1.5)
+              : [];
+        // 크다 · 길다처럼 뜻이 넓은 말은 같은 말이나 바로 그 반대말로만 확인한다
+        if (loose || isVague(token)) return [];
+        const mine = polesOf(token);
+        const shared = [...mine].filter(
+          ([field]) => poles.has(field) || flipped.has(field),
+        );
+        if (!shared.length) return [];
+        const agrees = shared.some(
+          ([field, pole]) => poles.get(field) === pole,
+        );
+        if (agrees) return word("same", against ? 0.5 : away <= 1 ? 2.5 : 0.8);
+        return against
+          ? word("contrast", 2.5)
+          : away <= 1
+            ? word("contrast", -1)
+            : [];
+      }),
+    )
+    .sort((a, b) => b.weight - a.weight);
+}
+function wordsOf(passage: Passage): Word[] {
+  return passage.sentences.flatMap((sentence) =>
+    sentence.tokens.flatMap((token, at): Word[] => {
+      const wrong = oppositeAt(sentence.tokens, at);
+      if (!wrong) return [];
+      const anchors = anchorsOf(passage, sentence.index, at, wrong);
+      const best = anchors.filter(({ weight }) => weight > 0);
+      const against = anchors
+        .filter(({ weight }) => weight < 0)
+        .reduce((sum, { weight }) => sum + weight, 0);
+      return [
+        {
+          sentence: sentence.index,
+          from: sentence.start + token.start,
+          to: sentence.start + token.end,
+          right: token.text,
+          wrong,
+          anchors: best,
+          strength:
+            EITHER_WAY.test(sentence.text) || !canBeOdd(sentence, at, wrong)
+              ? 0
+              : (best[0]?.weight ?? 0) +
+                (best[1]?.weight ?? 0) * 0.5 +
+                (best[2]?.weight ?? 0) * 0.25 +
+                against,
+        },
+      ];
+    }),
+  );
+}
+/** 정답으로 삼을 만한 근거의 세기 — 가까운 문장에 같은 말이나 같은 쪽의 말이 하나는 있어야 한다 */
+const VOCABULARY_MIN = 2.5;
+
+const vocabulary: Generator = (passage, ask, random) => {
+  const words = wordsOf(passage);
+  const found = new Candidates<{
+    odd: Word;
+    five: Word[];
+    answer: number;
+    score: number;
+  }>();
+  for (const answer of answersFrom(ask, random))
+    for (const odd of words.filter(
+      ({ strength, anchors }) =>
+        strength >= (ask.min ?? VOCABULARY_MIN) &&
+        (anchors[0]?.weight ?? 0) >= Math.min(2.5, ask.min ?? 2.5),
+    )) {
+      for (let turn = 0; turn < 6; turn++) {
+        const taken = [odd];
+        const pick = (pool: Word[], count: number) => {
+          const out: Word[] = [];
+          for (const word of shuffled(pool, random)) {
+            if (out.length === count) break;
+            if (
+              taken.every(
+                (one) =>
+                  one.sentence !== word.sentence &&
+                  one.right.toLowerCase() !== word.right.toLowerCase(),
+              )
+            ) {
+              out.push(word);
+              taken.push(word);
+            }
+          }
+          return out.length === count;
+        };
+        if (
+          !pick(
+            words.filter(({ to }) => to < odd.from),
+            answer - 1,
+          ) ||
+          !pick(
+            words.filter(({ from }) => from > odd.to),
+            5 - answer,
+          )
+        )
+          continue;
+        const score =
+          odd.strength * 2 +
+          taken.reduce((sum, { strength }) => sum + strength, 0) / 5;
+        found.add(odd.from, {
+          odd,
+          five: [...taken].sort((a, b) => a.from - b.from),
+          answer,
+          score,
+        });
+      }
+    }
+  const drawn = found.draw(8, random);
+  if (!drawn) return null;
+  const { odd, five, answer, score } = drawn;
+  const own = passage.sentences[odd.sentence];
+  const [clue] = odd.anchors;
+  const away = clue.sentence - odd.sentence;
+  const where = ["바로 앞 문장", "같은 문장", "바로 뒤 문장"][away + 1] ?? "글";
+  const because = {
+    again: "같은 내용을 말하므로",
+    same: "뜻이 같은 쪽이므로",
+    contrast: "맞서는 내용이므로",
+  }[clue.kind];
+  const level = away === 0 ? 3 : 4;
+  return {
+    type: "vocabulary",
+    level,
+    answer,
+    score,
+    marked: withMarks(
+      passage.text,
+      five.map((word, i) => ({
+        start: word.from,
+        end: word.to,
+        mark: `[[1.${i + 1}|${word === odd ? word.wrong : word.right}|${word.right}]]`,
+      })),
+    ),
+    question: {
+      q: 1,
+      ...NONE,
+      distractors: five.flatMap((word, i) =>
+        word === odd
+          ? []
+          : [
+              {
+                n: i + 1,
+                text: null,
+                kind: "fits" as const,
+                why: `반대말인 ${josa(word.wrong, "을/를")} 넣으면 앞뒤 내용과 어긋나므로 ${josa(word.right, "이/가")} 알맞다.`,
+              },
+            ],
+      ),
+      evidence: [...new Set([own.text, passage.sentences[clue.sentence].text])],
+      explanation: `${own.ko ? `이 문장은 «${clip(own.ko, 120)}»라는 뜻이다. ` : ""}${where}의 ${josa(`‘${clue.word}’`, "과/와")} ${because} ${josa(odd.right, "이/가")} 알맞고, 반대되는 ${josa(odd.wrong, "은/는")} 올 수 없다. ${fixes(odd.wrong, odd.right)}`,
+      level,
+      levelReason:
+        level === 3
+          ? "한 문장 안의 말끼리 견주면 뒤집힌 낱말이 보인다."
+          : "앞뒤 문장의 내용까지 견주어야 뒤집힌 낱말이 보인다.",
+      skills: ["문맥에 맞는 낱말"],
+    },
+  };
+};
+
+/* ───────────── 순서 · 삽입 ───────────── */
+
+const quote = (text: string) => `‘${text.replace(/[‘’]/g, "'")}’`;
+/** 이음 하나를 해설의 말로. `front` 는 받히는 쪽을 가리키는 말 */
+function linkWords(link: Link, front: string): string {
+  const says = quote(link.says);
+  const about = link.about ? quote(link.about) : "";
+  switch (link.kind) {
+    case "again":
+      return `${josa(says, "은/는")} ${front}의 ${josa(about, "을/를")} 받는다`;
+    case "sums":
+      return `${josa(says, "은/는")} ${front}의 내용을 한데 묶어 가리킨다`;
+    case "definite":
+      return `${josa(says, "은/는")} ${front}에 처음 나온 ${josa(about, "을/를")} 다시 부른다`;
+    case "series":
+      return `${josa(says, "은/는")} ${front}의 ${about} 다음에 올 말이다`;
+    case "pronoun":
+      return about
+        ? `${josa(says, "은/는")} ${front}의 ${josa(about, "을/를")} 가리킨다`
+        : `${josa(says, "은/는")} ${front}의 내용을 가리킨다`;
+    default:
+      return `${josa(says, "으로/로")} ${front}의 내용에 이어진다`;
+  }
+}
+const strongest = (links: Link[]) =>
+  [...links].sort((a, b) => b.weight - a.weight);
+
+const PERMUTATIONS = [
+  [1, 3, 2],
+  [2, 1, 3],
+  [2, 3, 1],
+  [3, 1, 2],
+  [3, 2, 1],
+] as const;
+/** 다른 차례가 깨뜨려야 하는 이음의 무게 */
+const ORDER_MIN = 2.5;
+const ORDER_PART_WORDS = 22;
+/** 한 토막의 낱말 수와, 가장 긴 토막이 가장 짧은 토막의 몇 배까지인가 */
+const ORDER_PART_MAX = 85;
+const ORDER_SPREAD = 3;
+/** 덧붙이는 이음말 — 이 말로 시작하는 토막끼리는 서로 바꾸어도 이어진다. However · Therefore 는 방향이 있다 */
+const ADDING =
+  /^(?:for example|for instance|in other words|also|moreover|furthermore|in addition|similarly|likewise|indeed|in short|still)$/i;
+/** 앞을 받는 말로 시작하는 문장의 첫 낱말 — 두 토막이 같은 말로 시작하면 서로 바꾸어도 이어진다 */
+const LEAD =
+  /^(?:however|but|yet|still|instead|therefore|thus|also|then|moreover|for|in|this|these|that|those|it|such)$/;
+const leadOf = ({ tokens }: Sentence) => {
+  const [first, second] = tokens;
+  if (!LEAD.test(first.low)) return null;
+  // This special relationship 처럼 이름을 대면 가리키는 것이 정해진다
+  if (
+    /^(?:th[ei]se?|th[ao]se|that|such)$/.test(first.low) &&
+    ["noun", "adj", "num"].includes(second?.tag ?? "")
+  )
+    return null;
+  // For example · In other words 는 두 낱말까지 같아야 같은 말이다
+  return /^(?:for|in)$/.test(first.low)
+    ? `${first.low} ${second?.low}`
+    : first.low;
+};
+
+const order: Generator = (passage, ask, random) => {
+  const { sentences, text } = passage;
+  const n = sentences.length;
+  if (n < 5) return null;
+  const links = linksOf(passage);
+  const size = (from: number, to: number) =>
+    sentences
+      .slice(from, to)
+      .reduce((sum, one) => sum + wordCount(one.text), 0);
+  const found = new Candidates<{ cuts: number[]; score: number }>();
+  for (let a = 1; a <= Math.min(3, n - 3); a++)
+    for (let b = a + 1; b <= n - 2; b++)
+      for (let c = b + 1; c <= n - 1; c++) {
+        const sizes = [size(0, a), size(a, b), size(b, c), size(c, n)];
+        if (
+          sizes[0] < 15 ||
+          sizes
+            .slice(1)
+            .some((one) => one < ORDER_PART_WORDS || one > ORDER_PART_MAX)
+        )
+          continue;
+        const spread =
+          Math.max(...sizes.slice(1)) / Math.min(...sizes.slice(1));
+        if (
+          spread > ORDER_SPREAD ||
+          [a, b, c].some((first) => insideQuote(text, sentences[first].start))
+        )
+          continue;
+        const range = (from: number, to: number) =>
+          Array.from({ length: to - from }, (_, i) => from + i);
+        const parts = [range(0, a), range(a, b), range(b, c), range(c, n)];
+        const weakest = Math.min(
+          ...PERMUTATIONS.map((turn) =>
+            strain(links, [
+              ...parts[0],
+              ...turn.flatMap((part) => parts[part]),
+            ]),
+          ),
+        );
+        // For example · In other words 는 서로 바꾸어도 이어진다 — 이음말 말고도 차례를 정하는 것이 있어야 한다
+        const firm = links.filter(
+          ({ kind, says }) => kind !== "joiner" || !ADDING.test(says),
+        );
+        const fixed = PERMUTATIONS.every(
+          (turn) =>
+            strain(firm, [
+              ...parts[0],
+              ...turn.flatMap((part) => parts[part]),
+            ]) >= 1.5,
+        );
+        // 토막의 첫 문장마다 앞을 받는 말이 있어야 한다
+        const led = [a, b, c].every((first) =>
+          links.some(
+            ({ to, from, weight }) =>
+              to === first && from < first && weight >= 1.5,
+          ),
+        );
+        if (!led || !fixed || weakest < (ask.min ?? ORDER_MIN)) continue;
+        const leads = [a, b, c]
+          .map((first) => leadOf(sentences[first]))
+          .filter(Boolean);
+        if (new Set(leads).size < leads.length) continue;
+        const score = weakest - Math.max(0, spread - 2);
+        found.add(`${a}-${b}-${c}`, { cuts: [a, b, c], score });
+      }
+  const drawn = found.draw(2, random);
+  if (!drawn) return null;
+  const { cuts, score } = drawn;
+  const answer = answersFrom(ask, random)[0];
+  const starts = [0, ...cuts];
+  const partOf = (sentence: number) =>
+    starts.findLastIndex((first) => sentence >= first);
+  const reasons = cuts.map((first, i) => {
+    const own = links.filter(({ to }) => to === first);
+    const link =
+      strongest(own.filter(({ from }) => partOf(from) === i))[0] ??
+      strongest(own)[0];
+    return { link, first };
+  });
+  const level = score >= 6 ? 3 : score >= 4 ? 4 : 5;
+  const opening = (first: number) =>
+    quote(
+      `${sentences[first].text.split(/\s+/).slice(0, 4).join(" ").replace(/[,.]$/, "")} …`,
+    );
+  return {
+    type: "order",
+    level,
+    answer,
+    score,
+    marked: withMarks(
+      text,
+      cuts.map((first) => ({
+        start: sentences[first].start,
+        end: sentences[first].start,
+        mark: "[[1.cut]]",
+      })),
+    ),
+    question: {
+      q: 1,
+      ...NONE,
+      distractors: [],
+      evidence: cuts.map((first) => sentences[first].text),
+      explanation: reasons
+        .map(
+          ({ link, first }, i) =>
+            `${i ? (i === 1 ? "다음으로 " : "마지막으로 ") : ""}${josa(`${opening(first)}로 시작하는 글`, "이/가")} 온다. ${linkWords(link, partOf(link.from) === 0 ? "주어진 글" : "앞 글")}.`,
+        )
+        .join(" "),
+      level,
+      levelReason: "토막마다 앞을 받는 말을 찾아 차례를 정한다.",
+      skills: ["글의 짜임", "가리키는 말"],
+    },
+  };
+};
+
+const INSERTION_MIN = 2.5;
+const insertion: Generator = (passage, ask, random) => {
+  const { sentences, text } = passage;
+  const n = sentences.length;
+  if (n < 6) return null;
+  const links = linksOf(passage);
+  const all = Array.from({ length: n }, (_, i) => i);
+  const found = new Candidates<{
+    out: number;
+    gaps: number[];
+    answer: number;
+    score: number;
+  }>();
+  for (const answer of answersFrom(ask, random))
+    for (let out = 2; out < n - 1; out++) {
+      const words = wordCount(sentences[out].text);
+      if (words < 8 || words > 34 || sentences[out].quoted) continue;
+      const rest = all.filter((one) => one !== out);
+      /** 빼낸 문장을 `gap` 번째 문장 뒤에 끼운 차례 — 원래 자리는 out - 1 뒤 */
+      const placed = (gap: number) => {
+        const at = rest.indexOf(gap) + 1;
+        return [...rest.slice(0, at), out, ...rest.slice(at)];
+      };
+      const spots = rest.filter(
+        (one) =>
+          (one >= 1 || out <= 2) && !insideQuote(text, sentences[one].end),
+      );
+      const own = spots.indexOf(out - 1);
+      const from = own - (answer - 1);
+      const gaps = spots.slice(from, from + 5);
+      if (own < 0 || from < 0 || gaps.length < 5) continue;
+      const wrong = gaps.filter((gap) => gap !== out - 1);
+      const weakest = Math.min(
+        ...wrong.map((gap) => strain(links, placed(gap))),
+      );
+      // 앞을 받는 말이 주어진 문장에 있어야 하고, 뺀 자리에도 틈이 남아야 한다
+      const back = links.some(({ to, weight }) => to === out && weight >= 2.5);
+      const gap = links.some(
+        ({ to, from: source, weight }) =>
+          source === out && to > out && to <= out + 2 && weight >= 1.5,
+      );
+      if (!back || !gap || weakest < (ask.min ?? INSERTION_MIN)) continue;
+      found.add(`${out}|${answer}`, { out, gaps, answer, score: weakest });
+    }
+  const drawn = found.draw(2, random);
+  if (!drawn) return null;
+  const { out, gaps, answer, score } = drawn;
+  // 바로 앞 · 바로 뒤 문장과 이어지는 말을 먼저 댄다
+  const backs = strongest(links.filter(({ to }) => to === out));
+  const back = backs.find(({ from }) => from === out - 1) ?? backs[0];
+  const aheads = strongest(
+    links.filter(({ from, to }) => from === out && to <= out + 2),
+  );
+  const ahead = aheads.find(({ to }) => to === out + 1) ?? aheads[0];
+  const level = score >= 6 ? 3 : 4;
+  const target = sentences[out];
+  const inserts: Insert[] = gaps.map((gap, i) =>
+    gap === out - 1
+      ? {
+          start: target.start,
+          end: target.end,
+          mark: `[[1.${i + 1}||${target.text}]]`,
+        }
+      : {
+          start: sentences[gap].end,
+          end: sentences[gap].end,
+          mark: ` [[1.${i + 1}||]]`,
+        },
+  );
+  return {
+    type: "insertion",
+    level,
+    answer,
+    score,
+    marked: withMarks(text, inserts),
+    question: {
+      q: 1,
+      ...NONE,
+      distractors: gaps.flatMap((gap, i) =>
+        gap === out - 1
+          ? []
+          : [
+              {
+                n: i + 1,
+                text: null,
+                kind: "misplaced" as const,
+                why:
+                  gap < out
+                    ? `아직 ${josa(quote(back.says), "이/가")} 가리킬 내용이 나오지 않았다.`
+                    : `${josa(quote(ahead.says), "이/가")} 받을 말이 주어진 문장에 있으므로 그보다 뒤에는 올 수 없다.`,
+              },
+            ],
+      ),
+      evidence: [
+        ...new Set([
+          sentences[back.from].text,
+          target.text,
+          sentences[ahead.to].text,
+        ]),
+      ],
+      explanation: `주어진 문장의 ${linkWords(back, back.from === out - 1 ? "앞 문장" : "앞")}. 또 뒤에 나오는 ${linkWords(ahead, "주어진 문장")}. 따라서 두 내용 사이에 들어가야 흐름이 끊기지 않는다.`,
+      level,
+      levelReason:
+        "주어진 문장이 받는 말과 뒤에서 이 문장을 받는 말을 함께 찾는다.",
+      skills: ["글의 짜임", "가리키는 말"],
+    },
+  };
+};
+
+/* ───────────── 단어 배열 ───────────── */
+
+/** 배열할 만한 구조가 든 규칙과, 그 구조를 부르는 말 */
+const STRUCTURES: Record<string, number> = {
+  "relative-subject": 3,
+  "relative-object": 4,
+  what: 4,
+  "relative-adverb": 4,
+  "prep-which": 5,
+  whose: 4,
+  "that-clause": 3,
+  cleft: 4,
+  "participle-after-noun": 4,
+  "object-to": 3,
+  causative: 3,
+  perceive: 3,
+  "dummy-it": 3,
+  "so-such": 4,
+  whether: 4,
+  inversion: 5,
+  subjunctive: 4,
+  "one-of-superlative": 3,
+  "agree-one-of": 3,
+  "agree-gerund": 3,
+};
+type Word1 = Sentence["tokens"][number];
+/** 자리를 옮겨도 되는 부사 — 뒤의 형용사에 매인 so · too · very 만 남긴다 */
+const FREE_ADVERB = (token: Word1, next?: Word1) =>
+  (token.tag === "adv" &&
+    !(
+      /^(?:so|too|very|quite|how)$/.test(token.low) &&
+      (next?.tag === "adj" || next?.tag === "adv")
+    )) ||
+  token.low === "never";
+/** 동사에 붙어 다니는 말 — mixed up · leave out. 옮길 수 있는 전치사구가 아니다 */
+const PARTICLE = /^(?:up|out|off|down|away|back|over)$/;
+/** 이 구절의 낱말로 다른 문장이 되는가 — 답이 둘이면 묻지 않는다 */
+function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
+  const lows = span.map(({ low }) => low);
+  // a part of the street ↔ the part of a street — 관사는 우리말 뜻으로 갈리지 않는다
+  if (lows.includes("the") && lows.some((low) => /^an?$/.test(low)))
+    return true;
+  // 같은 낱말이 둘이면 차례가 둘로 갈릴 수 있다
+  if (
+    lows.some(
+      (low, i) => lows.indexOf(low) !== i && !/^(?:the|that|to)$/.test(low),
+    )
+  )
+    return true;
+  // the dress says that it … ↔ it says that the dress …
+  if (
+    /^(?:it|he|she|they)$/.test(lows[0]) &&
+    lows.slice(1).some((low) => /^(?:the|this|that|her|his|their)$/.test(low))
+  )
+    return true;
+  // pick out a book ↔ pick a book out
+  if (
+    span.some(
+      (token, i) =>
+        PARTICLE.test(token.low) &&
+        span[i - 1]?.tag === "verb" &&
+        ["det", "poss", "noun", "adj"].includes(span[i + 1]?.tag ?? ""),
+    )
+  )
+    return true;
+  // asked what had given him ↔ asked him what had given
+  if (
+    span[0].tag === "verb" &&
+    /^(?:ask|tell|show|teach)$/.test(span[0].base ?? "") &&
+    span.some(({ tag }) => tag === "obj")
+  )
+    return true;
+  // 주어와 목적어를 바꾸어도 되는 동사 — a blue that will match his coat ↔ a blue that his coat will match
+  if (
+    span.some(({ base }) =>
+      /^(?:match|resemble|meet|equal|join|marry|touch|face)$/.test(base ?? ""),
+    )
+  )
+    return true;
+  // on which every step adds ↔ which adds … on every step
+  if (
+    hit.rule === "prep-which" &&
+    lows.some((low) => /^(?:every|each)$/.test(low))
+  )
+    return true;
+  // «어느 단계에서 ~인지» — at which stage 로도 쓸 수 있다
+  if (hit.rule === "prep-which" && /어느|어떤|무슨/.test(ko)) return true;
+  // 뒤로도 앞으로도 가는 전치사구 — the phone that buzzed in his pocket
+  return span.some(
+    (token, i) =>
+      token.tag === "prep" &&
+      !/^(?:of|than)$/.test(token.low) &&
+      !(
+        PARTICLE.test(token.low) &&
+        ["verb", "obj", "it"].includes(span[i - 1]?.tag ?? "")
+      ) &&
+      span[i + 1]?.low !== "which" &&
+      span[i + 1]?.form !== "ing",
+  );
+}
+/** 차례가 달라도 맞는 답 — 전치사를 관계대명사절의 끝에 둔 것 */
+function otherOrders(phrase: string, hit: GrammarHit): string[] {
+  if (hit.rule !== "prep-which") return [];
+  const [prep, which] = hit.right.split(" ");
+  const at = phrase.indexOf(hit.right);
+  return at < 0 || which === "whom"
+    ? []
+    : [
+        `${phrase.slice(0, at)}${which}${phrase.slice(at + hit.right.length)} ${prep}`,
+      ];
+}
+const wordOrder: Generator = (passage, _ask, random) => {
+  const found = new Candidates<{
+    from: number;
+    to: number;
+    hit: GrammarHit;
+    sentence: Sentence;
+    score: number;
+  }>();
+  for (const sentence of passage.sentences) {
+    if (!sentence.ko || sentence.quoted) continue;
+    const { tokens, text } = sentence;
+    const hits = grammarHits(text).filter(({ rule }) => STRUCTURES[rule]);
+    if (!hits.length) continue;
+    for (let end = 6; end < tokens.length; end++) {
+      if (tokens[end].tag !== "p" || !/^[,.;:!?]$/.test(tokens[end].text))
+        continue;
+      for (let size = 7; size <= 12; size++) {
+        const start = end - size;
+        if (start < 0) break;
+        const span = tokens.slice(start, end);
+        if (span.some(({ tag }) => tag === "p")) break;
+        const opens =
+          start === 0 ||
+          ["p", "verb", "prep", "be", "conj"].includes(tokens[start - 1].tag);
+        // 구절은 새 말에서 시작한다 — 앞말에 매인 낱말의 가운데를 자르지 않는다
+        if (
+          !opens ||
+          ![
+            "det",
+            "poss",
+            "wh",
+            "that",
+            "sub",
+            "to",
+            "noun",
+            "subj",
+            "it",
+            "verb",
+            "num",
+          ].includes(span[0].tag)
+        )
+          continue;
+        if (tokens[start - 1]?.tag === "be" && span[0].tag === "verb") continue;
+        const from = tokens[start].start;
+        const to = tokens[end - 1].end;
+        const inside = hits.filter((hit) => hit.start >= from && hit.end <= to);
+        if (!inside.length) continue;
+        if (
+          span.some(
+            (token, i) =>
+              token.tag === "conj" ||
+              token.tag === "?" ||
+              token.tag === "name" ||
+              /['’-]/.test(token.text) ||
+              FREE_ADVERB(token, span[i + 1]),
+          )
+        )
+          continue;
+        // What … is ~ 는 앞뒤를 바꾸어도 말이 된다
+        if (
+          span[0].low === "what" &&
+          (start === 0 || tokens[start - 1].tag === "p") &&
+          span.some(({ tag }) => tag === "be")
+        )
+          continue;
+        const adjectives = span.filter(({ tag }) => tag === "adj").length;
+        if (adjectives > 2) continue;
+        const hit = [...inside].sort(
+          (a, b) => STRUCTURES[b.rule] - STRUCTURES[a.rule],
+        )[0];
+        if (twoWays(span, hit, sentence.ko)) continue;
+        const score =
+          STRUCTURES[hit.rule] * 2 -
+          adjectives * 0.5 -
+          Math.abs(size - 9) * 0.5 +
+          random();
+        found.add(`${sentence.index}|${hit.start}`, {
+          from,
+          to,
+          hit,
+          sentence,
+          score,
+        });
+      }
+    }
+  }
+  const drawn = found.draw(4, random);
+  if (!drawn) return null;
+  const { sentence, hit, score, from: opens, to: closes } = drawn;
+  const phrase = sentence.text.slice(opens, closes);
+  const words = wordCount(phrase);
+  const level = Math.min(5, STRUCTURES[hit.rule] + (words >= 11 ? 1 : 0));
+  return {
+    type: "word_order",
+    level,
+    answer: 0,
+    score,
+    marked: withMarks(passage.text, [
+      {
+        start: sentence.start + opens,
+        end: sentence.start + closes,
+        mark: `[[1.o||${phrase}]]`,
+      },
+    ]),
+    question: {
+      q: 1,
+      ...NONE,
+      distractors: [],
+      open: {
+        conditions: [
+          { kind: "no_extra", text: "꼴을 바꾸거나 낱말을 더하지 말 것" },
+          { kind: "meaning", text: `문장의 뜻: ${sentence.ko}` },
+        ],
+        answers: [phrase],
+        accepted: [otherOrders(phrase, hit)],
+        criteria: [
+          { what: `${josa(hit.point, "을/를")} 바르게 썼다`, share: 50 },
+          { what: "나머지 낱말의 차례가 바르다", share: 50 },
+        ],
+      },
+      evidence: [phrase],
+      explanation: `${hit.why.replace(/ 선행사를 품은 what은 올 수 없다\.$/, "")} 그 앞뒤로 주어와 동사, 목적어와 꾸미는 말을 차례로 놓는다.`,
+      level,
+      levelReason: `${words}낱말이고 ${josa(hit.point, "을/를")} 알아야 차례가 정해진다.`,
+      skills: [hit.point, "어순"],
+    },
+  };
+};
+
+/* ───────────── 어형 바꾸기 ───────────── */
+
+/** 바른 꼴이 하나로 정해지는 규칙만 — 시제나 수로 갈릴 수 있는 것은 쓰지 않는다 */
+const FORMS: Record<string, number> = {
+  passive: 3,
+  perfect: 2,
+  "prep-gerund": 2,
+  "to-gerund": 4,
+  "to-object": 2,
+  "gerund-object": 3,
+  "participle-end": 4,
+  "participle-start": 4,
+  "participle-after-noun": 4,
+  "object-to": 3,
+  "dummy-it": 2,
+  "adverb-verb": 2,
+  "adverb-modifier": 3,
+};
+function plainForm(hit: GrammarHit): string | null {
+  const word = hit.right.toLowerCase().split(" ").at(-1)!;
+  if (/^adverb/.test(hit.rule)) return adjectiveOf(word);
+  if (gradedOf(word) && !verbReadings(word).length) return null;
+  return verbReadings(word)[0]?.base ?? null;
+}
+const wordForm: Generator = (passage, _ask, random) => {
+  const pool = placedHits(passage).flatMap((hit) => {
+    const base = FORMS[hit.rule] ? plainForm(hit) : null;
+    return base && base !== hit.right.toLowerCase() ? [{ ...hit, base }] : [];
+  });
+  const found = new Candidates<{ three: typeof pool; score: number }>();
+  for (let turn = 0; turn < 30; turn++) {
+    const three: typeof pool = [];
+    for (const hit of shuffled(pool, random))
+      if (
+        three.length < 3 &&
+        three.every(
+          (one) =>
+            one.family !== hit.family &&
+            one.base !== hit.base &&
+            apart(one, hit, 20),
+        )
+      )
+        three.push(hit);
+    if (three.length < 3) continue;
+    const score =
+      three.reduce((sum, { rule }) => sum + FORMS[rule], 0) +
+      new Set(three.map(({ sentence }) => sentence)).size;
+    three.sort((a, b) => a.from - b.from);
+    found.add(three.map(({ from }) => from).join("-"), { three, score });
+  }
+  const drawn = found.draw(3, random);
+  if (!drawn) return null;
+  const { three, score } = drawn;
+  const level = Math.max(...three.map(({ rule }) => FORMS[rule]));
+  const lengths = three.map(({ right }) =>
+    wordCount(right) === 1 ? "한 낱말" : "두 낱말",
+  );
+  return {
+    type: "word_form",
+    level,
+    answer: 0,
+    score,
+    marked: withMarks(
+      passage.text,
+      three.map((hit, i) => ({
+        start: hit.from,
+        end: hit.to,
+        mark: `[[1.w${i + 1}|(${hit.base})|${hit.right}]]`,
+      })),
+    ),
+    question: {
+      q: 1,
+      ...NONE,
+      distractors: [],
+      open: {
+        conditions: [
+          {
+            kind: "words",
+            text:
+              new Set(lengths).size === 1
+                ? `각각 ${lengths[0]}로 쓸 것`
+                : `차례로 ${lengths.join(", ")}로 쓸 것`,
+          },
+        ],
+        answers: three.map(({ right }) => right),
+        accepted: [[], [], []],
+        criteria: three.map(({ right, point }, i) => ({
+          what: `${right} — ${point}`,
+          share: i === 2 ? 34 : 33,
+        })),
+      },
+      evidence: [
+        ...new Set(
+          three.map(({ sentence }) => passage.sentences[sentence].text),
+        ),
+      ],
+      explanation: three
+        .map(({ right, why }) => `${right}: ${shortWhy(why)}`)
+        .join(" "),
+      level,
+      levelReason: "자리마다 문장 구조를 보고 알맞은 꼴을 정한다.",
+      skills: [...new Set(three.map(({ point }) => point))].slice(0, 4),
+    },
+  };
+};
+/** 세 자리를 한 해설에 담도록 줄인 까닭 */
+const shortWhy = (why: string) =>
+  why
+    .replace(
+      /「be동사 \+ 과거분사」의 수동태로 써야 한다/,
+      "수동태로 써야 한다",
+    )
+    .replace(
+      /주어가 그 동작을 하는 것이 아니라 당하는 대상이고/,
+      "주어가 그 동작을 당하고",
+    )
+    .replace(
+      /쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, /,
+      "앞에 완전한 절이 있고 접속사가 없으므로 ",
+    )
+    .replace(/뒤에서 그 목적어가 하는 동작을 나타내므로/, "뒤이므로");
+
+/* ───────────── 등록표 ───────────── */
+
+const GENERATORS = {
+  order,
+  insertion,
+  grammar,
+  vocabulary,
+  word_order: wordOrder,
+  word_form: wordForm,
+} as const satisfies Partial<Record<PassageType, Generator>>;
+export type EngineType = keyof typeof GENERATORS;
+export const ENGINE_TYPES = Object.keys(GENERATORS) as EngineType[];
+export const isEngineType = (type: string): type is EngineType =>
+  Object.hasOwn(GENERATORS, type);
+export { RULES as GRAMMAR_RULES };
+
+/** 글 하나에서 그 유형의 문항 하나. 근거가 모자라면 null, 모르는 유형이면 던진다. */
+export function makeItem(
+  type: string,
+  source: Source | Passage,
+  ask: Ask,
+): Made | null {
+  if (!isEngineType(type))
+    throw new Error(
+      `엔진이 만들지 못하는 유형입니다: ${type} (만드는 유형: ${ENGINE_TYPES.join(", ")})`,
+    );
+  const passage = "sentences" in source ? source : preparePassage(source);
+  if (/[|[\]]/.test(passage.text))
+    throw new Error("글에 | [ ] 가 있으면 표시를 심을 수 없습니다.");
+  const made = GENERATORS[type](passage, ask, seeded(ask.seed));
+  // 어떤 길로 만들었든 원문으로 되돌아가야 한다
+  if (made) made.question.explanation = made.question.explanation.trim();
+  return made;
+}
+
+/** 그 문항이 묻는 것 — 어법 · 어휘는 틀린 자리, 나머지는 표시한 글. 같으면 같은 문항이다 */
+export function askedOf({ type, marked }: Made): string {
+  if (type !== "grammar" && type !== "vocabulary") return marked;
+  let grown = 0;
+  for (const found of marked.matchAll(/\[\[1\.\d\|([^|\]]*)\|([^\]]*)\]\]/g)) {
+    const [whole, shown, right] = found;
+    // 앞의 표시들이 늘린 만큼 빼야 원문의 자리다 — 안 그러면 밑줄만 다른 같은 문항을 둘로 센다
+    if (shown !== right) return `${found.index - grown}|${right}`;
+    grown += whole.length - right.length;
+  }
+  return marked;
+}
+/** 글 하나에서 묻는 것이 서로 다른 문항을 `count` 개까지. 글이 품은 만큼만 나온다 */
+export function makeMany(
+  type: string,
+  source: Source | Passage,
+  count: number,
+  ask: Ask,
+): Made[] {
+  const passage = "sentences" in source ? source : preparePassage(source);
+  const out = new Map<string, Made>();
+  for (let turn = 0; turn < count * 8 && out.size < count; turn++) {
+    const made = makeItem(type, passage, {
+      ...ask,
+      seed: ask.seed + turn * 7919,
+    });
+    if (!made) {
+      // 정답 자리를 정해 부른 것이 아니면 다른 씨앗도 마찬가지다
+      if (!ask.answer) break;
+      continue;
+    }
+    const key = askedOf(made);
+    if (!out.has(key)) out.set(key, made);
+  }
+  return [...out.values()];
+}
+
+const levelKey = (level: number): PassageLevel =>
+  level <= 2 ? "low" : level === 3 ? "mid" : "high";
+/** 만든 문항을 글의 원고에 얹는다 — 지문 엔진의 지면 · 검사 · 채점이 그대로 읽는다. */
+export function asUnit(
+  made: Made,
+  slot: UnitSlot,
+  draft: UnitDraft,
+  id = `${slot.id}-${made.type}`,
+): { slot: UnitSlot; draft: UnitDraft } {
+  const question: QuestionSlot = {
+    q: 1,
+    type: made.type,
+    level: levelKey(made.level),
+    answer: made.answer,
+  };
+  return {
+    slot: {
+      ...slot,
+      id,
+      grouping: "single",
+      textCount: 1,
+      questions: [question],
+    },
+    draft: {
+      ...draft,
+      id,
+      texts: [{ label: null, marked: made.marked }],
+      questions: [made.question],
+    },
+  };
+}

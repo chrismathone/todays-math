@@ -1,0 +1,381 @@
+/**
+ * 문장 → 낱말과 품사. 큰 언어 모델이 아니라 사전 + 이웃을 보는 규칙이라 모르는 자리는 `?` 로 남긴다. 규칙 쪽은 `?` 를 쓰지 않으니,
+ * 못 가른 자리는 문항이 되지 않을 뿐 틀린 문항이 되지는 않는다.
+ */
+import {
+  ADJECTIVES,
+  gradedOf,
+  isAdverb,
+  nounReading,
+  verbReadings,
+  type VerbForm,
+} from "./lexicon";
+
+export type Tag =
+  | "det" // a the this every
+  | "poss" // my their Olive's
+  | "subj" // I he they
+  | "obj" // me him them
+  | "self" // themselves
+  | "it" // it · you — 주격과 목적격이 같다
+  | "num"
+  | "prep"
+  | "conj" // and but or
+  | "sub" // because although if when
+  | "wh" // who which what where how
+  | "that"
+  | "to"
+  | "modal"
+  | "be"
+  | "have"
+  | "do"
+  | "not"
+  | "verb"
+  | "noun"
+  | "name"
+  | "adj"
+  | "adv"
+  | "p" // 구두점
+  | "?";
+export interface Token {
+  text: string;
+  low: string;
+  start: number;
+  end: number;
+  tag: Tag;
+  /** 동사일 때 그 자리에서 쓰인 꼴과 원형 */
+  form?: VerbForm;
+  base?: string;
+  /** 명사일 때 */
+  number?: "sg" | "pl" | "same";
+}
+
+const table = (tag: Tag, words: string) =>
+  words.split(" ").map((word) => [word, tag] as const);
+const CLOSED = new Map<string, Tag>([
+  ...table(
+    "det",
+    "a an the this these those every each any some no another either neither all both many much few several enough such most more less fewer other",
+  ),
+  ...table("poss", "my your his its our their whose"),
+  ...table("subj", "i he she we they"),
+  ...table("obj", "me him us them"),
+  ...table(
+    "self",
+    "myself yourself himself herself itself ourselves themselves",
+  ),
+  ...table(
+    "it",
+    "it you someone somebody something anyone anybody anything everyone everybody everything nobody nothing none one",
+  ),
+  ...table(
+    "num",
+    "two three four five six seven eight nine ten twelve twenty thirty forty fifty hundred thousand million",
+  ),
+  ...table(
+    "prep",
+    "of in on at from by with about into onto under between through during without within across along among against toward towards behind beside beneath beyond above below despite upon throughout outside inside near over around off up down out per via like for than",
+  ),
+  ...table("prep", "except"),
+  ...table(
+    "num",
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth",
+  ),
+  ...table("noun", "others ones hundreds thousands millions dozens"),
+  ...table("conj", "and but or nor yet"),
+  ...table(
+    "sub",
+    "because although though unless while whereas if whether until till once since as before after when",
+  ),
+  ...table(
+    "wh",
+    "who whom which what where why how whoever whatever whichever whenever wherever however",
+  ),
+  ...table("that", "that"),
+  ...table("to", "to"),
+  ...table("modal", "can could will would may might must shall should cannot"),
+  ...table("be", "am is are was were be been being"),
+  ...table("have", "have has had having"),
+  ...table("do", "do does did"),
+  ...table("not", "not never"),
+  ...table(
+    "adv",
+    "very too quite rather almost also only even just still already always often sometimes usually rarely seldom hardly barely scarcely soon then there here now again perhaps maybe together instead therefore thus moreover furthermore nevertheless otherwise meanwhile afterwards later ever so away back far nearly mostly mainly simply yesterday today tomorrow tonight indeed",
+  ),
+]);
+/** 이음말로 쓰는 However 는 부사다 */
+const isJoiner = (word: string, next: string | undefined) =>
+  word === "however" && (next === "," || next === undefined);
+
+const WORD =
+  /[A-Za-z]+(?:-[A-Za-z]+)*(?:['’](?:s|t|re|ve|ll|d|m)\b)?|\d[\d,.]*\d|\d|[^\sA-Za-z\d]/g;
+
+export function tokenize(sentence: string): Token[] {
+  return [...sentence.matchAll(WORD)].map((match) => ({
+    text: match[0],
+    low: match[0].toLowerCase().replace(/’/g, "'"),
+    start: match.index,
+    end: match.index + match[0].length,
+    tag: "?" as Tag,
+  }));
+}
+
+const NOMINAL: readonly Tag[] = ["noun", "name", "obj", "it", "self", "num"];
+const clauseStart = (tag: Tag | undefined) =>
+  tag === undefined || tag === "p" || tag === "conj" || tag === "sub";
+
+/** 한 문장의 낱말에 품사를 단다. */
+export function tag(sentence: string): Token[] {
+  const tokens = tokenize(sentence);
+  const word = (i: number) => tokens[i]?.low;
+  // ① 닫힌 갈래 · 이름 · 소유격
+  tokens.forEach((token, i) => {
+    const { low, text } = token;
+    if (!/[a-z\d]/i.test(text)) token.tag = "p";
+    else if (/^\d/.test(text)) token.tag = "num";
+    else if (isJoiner(low, word(i + 1))) token.tag = "adv";
+    else if (/n't$/.test(low))
+      token.tag = /^(?:do|does|did)n't$/.test(low)
+        ? "do"
+        : /^(?:is|are|was|were)n't$/.test(low)
+          ? "be"
+          : /^(?:has|have|had)n't$/.test(low)
+            ? "have"
+            : "modal";
+    else if (/'(?:re|ve|ll|d|m)$/.test(low)) token.tag = "?";
+    else if (/'s$/.test(low))
+      token.tag = /^(?:it|that|there|he|she|what|let|who|here)'s$/.test(low)
+        ? "?"
+        : "poss";
+    else if (CLOSED.has(low)) {
+      token.tag = CLOSED.get(low)!;
+      if (token.tag === "noun") token.number = "pl";
+    } else if (
+      /^[A-Z]/.test(text) &&
+      (i > 0 ? word(i - 1) !== "." && word(i - 1) !== "“" : !known(low))
+    )
+      token.tag = "name";
+  });
+  // ② 열린 갈래 — 왼쪽부터, 앞에서 정한 것과 뒤 낱말을 본다
+  tokens.forEach((token, i) => {
+    if (token.tag !== "?" || /'/.test(token.low)) return;
+    const { low } = token;
+    let at = i - 1;
+    while (tokens[at]?.tag === "adv" || tokens[at]?.tag === "not") at--;
+    const before = tokens[at]?.tag;
+    const prev = tokens[i - 1]?.tag;
+    const next =
+      CLOSED.get(word(i + 1) ?? "") ??
+      (/^\W/.test(word(i + 1) ?? ".") ? "p" : undefined);
+    const verbs = verbReadings(low);
+    const noun = nounReading(low);
+    if (low === "her") {
+      const after = word(i + 1) ?? ".";
+      token.tag =
+        /^[a-z]/.test(after) &&
+        (!CLOSED.has(after) || CLOSED.get(after) === "num") &&
+        (!isAdverb(after) || ADJECTIVES.has(after))
+          ? "poss"
+          : "obj";
+      return;
+    }
+    const adjective =
+      ADJECTIVES.has(low) ||
+      /^(?:better|worse|best|worst)$/.test(low) ||
+      (!noun && !!gradedOf(low));
+    const adverb = isAdverb(low);
+    const asVerb = (form: VerbForm) => {
+      const found = verbs.find(({ forms }) => forms.has(form));
+      if (!found) return false;
+      token.tag = "verb";
+      token.form = form;
+      token.base = found.base;
+      return true;
+    };
+    const asNoun = () => {
+      if (!noun) return false;
+      token.tag = "noun";
+      token.number = noun.number;
+      return true;
+    };
+    const asAdjective = () => {
+      if (!adjective) return false;
+      token.tag = "adj";
+      return true;
+    };
+    const asAdverb = () => {
+      if (!adverb) return false;
+      token.tag = "adv";
+      return true;
+    };
+    const finite = () => asVerb("s") || asVerb("past") || asVerb("base");
+    const nextIsNominal = () => {
+      const after = word(i + 1);
+      return (
+        !!after &&
+        !CLOSED.has(after) &&
+        (!!nounReading(after) || ADJECTIVES.has(after))
+      );
+    };
+    /** 바로 뒤에 진짜 동사가 온다 — «safety rules are» · «repair bills would» · «interview questions scared» */
+    const verbFollows = () => {
+      const after = word(i + 1) ?? "";
+      const closed = CLOSED.get(after);
+      if (closed) return ["be", "have", "do", "modal"].includes(closed);
+      return (
+        verbReadings(after).some(({ forms }) => forms.has("past")) &&
+        !nounReading(after) &&
+        // scared 처럼 형용사이기도 하면 뒤에 목적어가 있을 때만
+        (!ADJECTIVES.has(after) ||
+          ["obj", "it", "det", "poss"].includes(
+            CLOSED.get(word(i + 2) ?? "") ?? "",
+          ))
+      );
+    };
+    if (/ly$/.test(low) && asAdverb()) return;
+    if (before === "modal" || before === "do") {
+      if (asVerb("base")) return;
+    }
+    if (before === "to") {
+      if (!(noun && noun.number === "pl") && asVerb("base")) return;
+      if (asVerb("ing") || asAdjective() || asNoun()) return;
+    }
+    if (before === "be") {
+      if (asVerb("ing")) return;
+      if (adjective && !verbs.some(({ forms }) => forms.has("pp")))
+        return void asAdjective();
+      if (asVerb("pp") || asAdjective() || asNoun()) return;
+    }
+    if (before === "have" && asVerb("pp")) return;
+    // «This means that …» — means 는 명사로도 쓰지만 여기서는 동사다
+    if (
+      low === "means" &&
+      /^(?:this|that|which)$/.test(word(i - 1) ?? "") &&
+      ["that", "det", "poss", "it", "wh"].includes(next ?? "")
+    )
+      return void asVerb("s");
+    if (prev === "det" || prev === "poss" || prev === "num" || prev === "adj") {
+      if (adjective && nextIsNominal()) return void asAdjective();
+      if (verbs.some(({ forms }) => forms.has("ing")) && nextIsNominal())
+        return void asVerb("ing");
+      if (
+        verbs.some(({ forms }) => forms.has("pp") && !forms.has("base")) &&
+        nextIsNominal() &&
+        !noun
+      )
+        return void asVerb("pp");
+      if (prev === "adj" && !noun && finite()) return;
+      if (asNoun() || asAdjective() || asVerb("ing") || asVerb("pp")) return;
+    }
+    if (before === "subj") {
+      if (finite()) return;
+    }
+    if (prev === "prep") {
+      if (asVerb("ing")) return;
+      if (adjective && nextIsNominal()) return void asAdjective();
+      if (asNoun() || asAdjective()) return;
+    }
+    if (before && NOMINAL.includes(before)) {
+      if (low.endsWith("ing") && asVerb("ing")) return;
+      const plural = tokens[at].number === "pl";
+      if (noun?.number === "pl" && prev === "noun" && verbFollows())
+        return void asNoun();
+      // «left them bare» · «keeps them warm» — 목적어 뒤의 형용사
+      if (["obj", "self"].includes(before) && adjective && asVerb("base")) {
+        const lead = tokens
+          .slice(0, i)
+          .reverse()
+          .find(({ tag: kind }) => kind === "verb")?.base;
+        if (!/^(?:make|let|help|have|see|watch|hear|feel)$/.test(lead ?? "")) {
+          token.form = undefined;
+          token.base = undefined;
+          return void asAdjective();
+        }
+      }
+      // «this need remains» · «the word means» — 명사로도 쓰는 -s 꼴은 단수 뒤에서 동사다
+      if (
+        noun?.number === "sg" &&
+        prev === "noun" &&
+        !plural &&
+        !verbs.some(({ forms }) => forms.has("s")) &&
+        asNoun()
+      )
+        return;
+      if (tokens[at].number === "sg" && asVerb("s")) return;
+      if (plural && asVerb("base")) return;
+      if (asVerb("past")) return;
+      if (asVerb("pp")) return;
+      if (asVerb("s")) return;
+      if (before !== "noun" && asVerb("base")) return;
+      if (asNoun() || asAdjective()) return;
+    }
+    if (before === "wh" || before === "that") {
+      if (noun?.number === "pl" && !asVerb("s")) return void asNoun();
+      if ((token.tag as Token["tag"]) === "verb") {
+        // «that plants grow» — 뒤에 동사가 또 오면 명사다
+        const after = word(i + 1) ?? "";
+        if (
+          noun &&
+          verbReadings(after).length &&
+          !nounReading(after) &&
+          !ADJECTIVES.has(after)
+        ) {
+          token.form = undefined;
+          token.base = undefined;
+          return void asNoun();
+        }
+        return;
+      }
+      if (adjective && nextIsNominal()) return void asAdjective();
+      if (asVerb("past") || asNoun() || asAdjective()) return;
+      if (asVerb("base")) return;
+    }
+    // «dopamine rewards the process» — 낱말표에 없는 말 뒤라도 바로 뒤에 관사가 오면 동사다
+    if (
+      prev === "?" &&
+      ["det", "poss", "obj", "it"].includes(next ?? "") &&
+      asVerb("s")
+    )
+      return;
+    if (clauseStart(before)) {
+      if (low.endsWith("ing") && asVerb("ing")) return;
+      if (adjective && nextIsNominal()) return void asAdjective();
+      if (noun?.number === "pl" && asNoun()) return;
+      if (before === "conj") {
+        // «cut … and push» — 앞 동사와 같은 꼴이면 동사다
+        const last = tokens
+          .slice(0, i)
+          .reverse()
+          .find(({ tag: t, form }) => t === "verb" && form);
+        if (
+          last?.form &&
+          verbs.some(({ forms }) => forms.has(last.form!)) &&
+          (!noun ||
+            next === "det" ||
+            next === "poss" ||
+            next === "obj" ||
+            next === "it")
+        )
+          return void asVerb(last.form);
+      }
+      if (asNoun() || asAdjective() || finite()) return;
+    }
+    if (before === "verb") {
+      if (asVerb("ing") && !noun) return;
+      token.tag = "?";
+      token.form = undefined;
+      token.base = undefined;
+      if (adjective && nextIsNominal()) return void asAdjective();
+      if (low.endsWith("ing") && asVerb("ing")) return;
+      if (asNoun() || asAdjective() || asVerb("pp")) return;
+    }
+    if (asAdverb() || asNoun() || asAdjective() || finite()) return;
+  });
+  return tokens;
+}
+const known = (low: string) =>
+  CLOSED.has(low) ||
+  !!nounReading(low) ||
+  verbReadings(low).length > 0 ||
+  ADJECTIVES.has(low) ||
+  isAdverb(low);
