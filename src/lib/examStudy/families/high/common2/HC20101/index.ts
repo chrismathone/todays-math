@@ -6,5 +6,31 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axisEquidistant } from "./axis-equidistant";
+import { axisPairDistance } from "./axis-pair-distance";
+import { coordFromDistance } from "./coord-from-distance";
+import { coordPick } from "./coord-pick";
+import { distancePlane } from "./distance-plane";
+import { equidistantThree } from "./equidistant-three";
+import { equidistantThreeWritten } from "./equidistant-three-written";
+import { isoscelesSum } from "./isosceles-sum";
+import { rightSum } from "./right-sum";
+import { triangleShape } from "./triangle-shape";
+import { trianglePerimeter } from "./triangle-perimeter";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20101", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20101",
+  specs: [
+    distancePlane,
+    coordFromDistance,
+    axisEquidistant,
+    trianglePerimeter,
+    coordPick,
+    axisPairDistance,
+    triangleShape,
+    equidistantThree,
+    isoscelesSum,
+    rightSum,
+    equidistantThreeWritten,
+  ],
+};
