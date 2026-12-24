@@ -3,7 +3,12 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
-import { checkUnit, trimGlossary } from "@/lib/english/passage-engine/check";
+import {
+  checkUnit,
+  tidyDraft,
+  tidyQuotes,
+  trimGlossary,
+} from "@/lib/english/passage-engine/check";
 import { knownWords } from "@/lib/english/passage-engine/middle";
 import {
   showUnit,
@@ -25,6 +30,7 @@ import {
 } from "@/lib/english/passage-engine/prompt";
 import {
   grammarTopics,
+  guessable,
   HIGH_GRADES,
   MIDDLE_GRADES,
   PASSAGE_TYPES,
@@ -122,6 +128,19 @@ describe("중학교 배정표", () => {
         ).toEqual(["high", "low", "mid"]);
     },
   );
+  it("글을 가리고 찍게 하는 것은 보기가 글로 된 유형이고, 낱말의 뜻을 묻는 영영풀이는 뺀다", () => {
+    for (const type of ["topic", "detail", "unanswerable", "summary"] as const)
+      expect(guessable(type), type).toBe(true);
+    for (const type of [
+      "definition",
+      "order",
+      "insertion",
+      "grammar",
+      "word_form",
+      "write_condition",
+    ] as const)
+      expect(guessable(type), type).toBe(false);
+  });
   it("함축 의미는 단원표에 있는 중3 에만 있다", () => {
     const has = (grade: (typeof MIDDLE_GRADES)[number]) =>
       planBatch(grade, 1).some((u) =>
@@ -448,6 +467,44 @@ describe("학년에 맞는가", () => {
     it("고등학교 글은 건드리지 않는다", () => {
       const draft = gloss(long);
       expect(trimGlossary(slotFor({ grade: "고1" }), draft)).toEqual(draft);
+    });
+  });
+  describe("해설의 따옴표는 한 꼴이다", () => {
+    it.each([
+      ["첫 문장의 «smiled and ran»에서", "첫 문장의 ‘smiled and ran’에서"],
+      ["첫 문장의 “smiled and ran”에서", "첫 문장의 ‘smiled and ran’에서"],
+      ['첫 문장의 "smiled and ran"에서', "첫 문장의 ‘smiled and ran’에서"],
+      ["첫 문장의 'smiled and ran'에서", "첫 문장의 ‘smiled and ran’에서"],
+      [
+        "'Don't look'이라는 말과 'Go this way.'",
+        "‘Don't look’이라는 말과 ‘Go this way.’",
+      ],
+      [
+        "Freya's cat 과 the students' desks",
+        "Freya's cat 과 the students' desks",
+      ],
+      ['«"Trust me," Vera said»에서', '‘"Trust me," Vera said’에서'],
+      ["이미 ‘the best clock’이다", "이미 ‘the best clock’이다"],
+    ])("%s", (from, to) => {
+      expect(tidyQuotes(from)).toBe(to);
+      expect(tidyQuotes(to)).toBe(to);
+    });
+    it("짝이 맞지 않으면 그대로 둔다", () => {
+      const odd = "'the students' desks'에서 보듯";
+      expect(tidyQuotes(odd)).toBe(odd);
+      expect(tidyQuotes('5" 길이')).toBe('5" 길이');
+    });
+    it("원고에서는 해설과 오답의 까닭만 고치고 글은 건드리지 않는다", () => {
+      const draft: UnitDraft = draftOf(TEXT);
+      const [first, ...rest] = draft.questions;
+      const said = {
+        ...draft,
+        questions: [{ ...first, explanation: "«ran»에서 안다." }, ...rest],
+      };
+      const done = tidyDraft(slotFor(), said);
+      expect(done.questions[0].explanation).toBe("‘ran’에서 안다.");
+      expect(done.texts).toEqual(draft.texts);
+      expect(done.questions[0].evidence).toEqual(first.evidence);
     });
   });
   it("도표 글이면 꼭 나오는 말(graph · percent)은 아는 말로 센다", () => {

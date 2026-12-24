@@ -45,6 +45,7 @@ import {
   type UnitSlot,
 } from "./plan";
 import {
+  guessable,
   isMiddle,
   LEVEL_KO,
   LEVEL_STEPS,
@@ -367,10 +368,7 @@ export const blindPrompt = (units: { slot: UnitSlot; draft: UnitDraft }[]) =>
     "",
     ...units.flatMap(({ slot, draft }) =>
       showUnit(slot, draft).questions.flatMap(({ q, stem, box, choices }) =>
-        choices.length &&
-        typeSpec(typeOf(slot, q)).shape !== "order" &&
-        // 낱말의 뜻을 알면 글 없이도 풀리는 것이 맞다
-        typeOf(slot, q) !== "definition"
+        guessable(typeOf(slot, q))
           ? [
               `■ ${slot.id} 문항 ${q}. ${stem}`,
               ...box,

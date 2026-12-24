@@ -154,6 +154,32 @@ export function trimGlossary(slot: UnitSlot, draft: UnitDraft): UnitDraft {
       if (kept.size > GLOSSARY_MAX && rank(entry) === turn) kept.delete(entry);
   return { ...draft, glossary: [...kept] };
 }
+/**
+ * 해설이 글에서 따온 말의 따옴표를 ‘ ’ 하나로 — 쓰는 이가 글마다 다섯 꼴(« » · “ ” · " " · ' ' · ‘ ’)을 섞어 냈다. 바깥 것만 바꾸고
+ * 줄임표(Don't)와 소유격은 둔다. 짝이 안 맞는 ' 가 남으면 어디까지 따온 말인지 모르므로 그대로 둔다.
+ */
+export function tidyQuotes(text: string): string {
+  const next = text.replace(
+    /«([^«»]*)»|“([^“”]*)”|"([^"]*)"|‘([^‘’]*)’|(?<![A-Za-z0-9])'(?=\S)(.+?)(?<=\S)'(?![A-Za-z])/g,
+    (_, ...found: (string | undefined)[]) =>
+      `‘${found.slice(0, 5).find((one) => one !== undefined)}’`,
+  );
+  const stray =
+    next !== text && /'(?![A-Za-z])/.test(next.replace(/‘[^’]*’/g, ""));
+  return stray ? text : next;
+}
+/** 받은 원고에서 기계가 고칠 수 있는 것 — 많은 뜻풀이 · 해설의 따옴표 */
+export const tidyDraft = (slot: UnitSlot, draft: UnitDraft): UnitDraft => ({
+  ...trimGlossary(slot, draft),
+  questions: draft.questions.map((one) => ({
+    ...one,
+    explanation: tidyQuotes(one.explanation),
+    distractors: one.distractors.map((other) => ({
+      ...other,
+      why: tidyQuotes(other.why),
+    })),
+  })),
+});
 export function measureUnit(slot: UnitSlot, draft: UnitDraft) {
   const texts = originalsOf(draft);
   const essay = texts.join("\n");

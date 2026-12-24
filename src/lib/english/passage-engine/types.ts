@@ -368,6 +368,9 @@ export const PASSAGE_TYPES = {
 export type PassageType = keyof typeof PASSAGE_TYPES;
 export const typeSpec = (type: PassageType): TypeSpec => PASSAGE_TYPES[type];
 export const isOpen = (type: PassageType) => typeSpec(type).shape === "open";
+/** 글을 가리고 보기만으로 찍히는지 볼 유형 — 보기가 글로 된 것. 영영풀이는 낱말의 뜻을 알면 글 없이도 풀리는 것이 맞다. */
+export const guessable = (type: PassageType) =>
+  type !== "definition" && ["ko", "en", "pair"].includes(typeSpec(type).shape);
 
 /** 고르는 꼴 · 선지 언어 — 기출분석과 같은 열쇠 */
 export const choiceFormOf = (

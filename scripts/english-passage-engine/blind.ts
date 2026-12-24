@@ -9,14 +9,16 @@ import path from "node:path";
 import { z } from "zod";
 import {
   answerOf,
-  choicesOf,
   type UnitDraft,
 } from "../../src/lib/english/passage-engine/item";
 import {
   BLIND_SCHEMA,
   blindPrompt,
 } from "../../src/lib/english/passage-engine/prompt";
-import { typeSpec } from "../../src/lib/english/passage-engine/types";
+import {
+  guessable,
+  typeSpec,
+} from "../../src/lib/english/passage-engine/types";
 import { CliPool } from "../listening-practice/variants/lib/cliPool";
 import { READING_BANK_ROOT, type UnitRecord } from "./run";
 
@@ -43,10 +45,7 @@ async function main() {
     );
   const asked = units.flatMap(({ slot, draft }) =>
     slot.questions
-      .filter(
-        ({ q, type }) =>
-          typeSpec(type).shape !== "order" && choicesOf(slot, draft, q).length,
-      )
+      .filter(({ type }) => guessable(type))
       .map(({ q, type, level }) => ({
         unit: slot.id,
         q,

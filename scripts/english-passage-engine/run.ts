@@ -22,7 +22,7 @@ import path from "node:path";
 import { z } from "zod";
 import {
   checkUnit,
-  trimGlossary,
+  tidyDraft,
   drawIssues,
   GRAM,
   type CheckContext,
@@ -58,6 +58,7 @@ import {
   type Scenario,
 } from "../../src/lib/english/passage-engine/prompt";
 import {
+  guessable,
   isOpen,
   PASSAGE_GRADES,
   typeSpec,
@@ -83,6 +84,8 @@ export interface Round {
   /** 첫 풀이가 맞았는가 — 문항마다 */
   right: { q: number; answer: number; written: string[]; ok: boolean }[];
   issues: string[];
+  /** 되돌린 원고 — 고친 것이 정말 나아졌는지 나중에 견준다 */
+  returned?: UnitDraft;
 }
 export interface UnitRecord {
   slot: UnitSlot;
@@ -274,9 +277,10 @@ export class BatchRun {
     saved: UnitRecord,
     everyone: boolean,
   ): Promise<UnitRecord> {
-    const trimmed = saved.draft && trimGlossary(saved.slot, saved.draft);
-    const record = { ...saved, draft: trimmed };
-    if (trimmed !== saved.draft) this.save(record);
+    const tidied = saved.draft && tidyDraft(saved.slot, saved.draft);
+    const record = { ...saved, draft: tidied };
+    if (JSON.stringify(tidied) !== JSON.stringify(saved.draft))
+      this.save(record);
     const { slot, draft, issues, rounds, state } = record;
     if (everyone && state === "passed" && draft) {
       const now = await this.machineIssues(slot, draft);
@@ -326,7 +330,7 @@ export class BatchRun {
         ? { success: true as const, data: mergeDraft(draft, patch!.data) }
         : { success: false as const, error: patch!.error };
     const parsed = read.success
-      ? { ...read, data: trimGlossary(slot, read.data) }
+      ? { ...read, data: tidyDraft(slot, read.data) }
       : read;
     const next = parsed.success ? parsed.data : draft;
     const issues = parsed.success
@@ -414,7 +418,8 @@ export class BatchRun {
           if (value.trim()) issues.push(`${name}: ${label} — ${value.trim()}`);
         };
         say("다른 보기도 답이 될 수 있습니다", item.alsoRight);
-        say("글을 읽지 않고도 답을 짐작합니다", item.withoutText);
+        if (guessable(type))
+          say("글을 읽지 않고도 답을 짐작합니다", item.withoutText);
         say("영어가 어색합니다", item.awkward);
         const read = explained.find((i) => i.unit === slot.id && i.q === q)!;
         for (const issue of explainIssues(answer, read))
@@ -432,7 +437,13 @@ export class BatchRun {
         fixes,
         rounds: [
           ...record.rounds,
-          { at: new Date().toISOString(), by: solved.by, right, issues },
+          {
+            at: new Date().toISOString(),
+            by: solved.by,
+            right,
+            issues,
+            ...(issues.length ? { returned: draft } : {}),
+          },
         ],
         state: !issues.length ? "passed" : fixes > MAX_FIXES ? "stuck" : "open",
       });
