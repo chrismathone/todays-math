@@ -19,6 +19,7 @@ import { operationSetExplain } from "./operation-set-explain";
 import { operationSetPick } from "./operation-set-pick";
 import { powersOfIRoster } from "./powers-of-i-roster";
 import { rootIsAnElement } from "./root-is-an-element";
+import { rootSumWithDouble } from "./root-sum-with-double";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
 import { vennReadTwo } from "./venn-read-two";
@@ -52,5 +53,6 @@ export const lesson: HighLessonSpecs = {
     closureForcedElements,
     twoMembershipLetter,
     distinctLetterElements,
+    rootSumWithDouble,
   ],
 };

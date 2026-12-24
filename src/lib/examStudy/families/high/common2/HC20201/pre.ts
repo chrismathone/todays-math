@@ -9,5 +9,8 @@ export const QUAD_PLUG = "h1-02-06-c3";
 export const I_POWERS = "h1-02-04-c2";
 /** 절댓값 기호 안의 식의 부호에 따라 범위를 나눈 풀이(HC10207) */
 export const ABS_CASES = "h1-02-07-c2";
+/** 판별식과 근의 판별(HC10208) · 근과 계수의 관계(HC10209) */
+export const DISCRIMINANT = "h1-02-08-c1";
+export const VIETA = "h1-02-09-c1";
 /** 이차부등식의 해(HC10226) */
 export const QUAD_INEQ = "h1-02-26-c1";
