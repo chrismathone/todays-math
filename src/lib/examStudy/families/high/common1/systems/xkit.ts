@@ -12,7 +12,7 @@
  * - 활용(길이 · 속력): 답이 되는 두 수의 비를 `same.ts`의 `pair`로 쓴다.
  */
 import { E, Q, matches, minus, pieceOf, plus, put, q, rat, times, type Sum } from "../../check";
-import { template, type Checked } from "../../spec";
+import { template, type Checked, type HighCase } from "../../spec";
 import { reduce } from "../equations/check";
 import { solveSystem, side } from "./check";
 
@@ -117,6 +117,49 @@ function keyOfSystem(eqs: readonly string[]): string {
     return `s?:${smallest(fs, false)}`;
   }
 }
+/**
+ * 검토 뒤 남긴 조건을 고정한다(HC10219~10221 독립 검토 12-24 — 겹치는 문항은 새로 채우지 않고 뺀다). `each` 와 `count`
+ * 를 바꾸어, 뺀 자리에 다른 조건이 저절로 들어오지 않게 한다. 남긴 조건은 그 전 판이 고른 그대로 적는다.
+ */
+/** 해설과 채점 기준의 모든 글에서 `re` 에 맞는 곳을 `fn` 으로 바꾼다(`retext` 의 함수 판). */
+export function retextBy(item: HighCase, re: RegExp, fn: (all: string, ...groups: string[]) => string): HighCase {
+  const f = (t: string) => t.replace(re, (all: string, ...g: unknown[]) => fn(all, ...(g.filter((v) => typeof v === "string") as string[])));
+  return {
+    ...item,
+    steps: item.steps.map((l) =>
+      typeof l === "string" ? f(l) : ([...l.slice(0, 4).map((t) => f(t as string)), ...l.slice(4)] as unknown as typeof l),
+    ),
+  };
+}
+
+/**
+ * 검토 뒤 낼 조건을 고정한다(HC10219~10221 독립 검토 12-24 — 겹치는 문항은 새로 채우지 않고 뺀다). 유형마다 `each` 를
+ * 고정표(`x19keep.ts` 등)의 조건으로, `count` 를 그 수로 바꾸어, 뺀 자리에 다른 조건이 저절로 들어오지 않게 하고 한 유형을
+ * 고친 것이 뒤에 고르는 유형의 조건을 밀어내지 않게 한다. 표에 없는 유형은 던진다.
+ */
+type Keep = Record<string, readonly (readonly unknown[])[]>;
+const rowsOf = (keep: Keep, key: string, lesson: string) => {
+  const rows = keep[`${key}~2`] ?? keep[key];
+  // 빈 목록은 «늘리지 않음»이다(count 0 — 고르는 단계가 건너뛴다). 표에 열쇠가 없으면 던진다.
+  if (!rows) throw Error(`${lesson} ${key}: 고정표에 조건이 없습니다.`);
+  return rows;
+};
+export function keepAll<M extends Record<string, unknown>>(more: M, keep: Keep, lesson: string): M {
+  return Object.fromEntries(
+    Object.entries(more).map(([k, m]) => {
+      const rows = rowsOf(keep, k, lesson);
+      return [k, { ...(m as object), each: () => rows, count: rows.length }];
+    }),
+  ) as M;
+}
+export function keepSpecs<S extends { key: string; more?: unknown }>(specs: readonly S[], keep: Keep, lesson: string): S[] {
+  return specs.map((s) => {
+    if (!s.more) return s;
+    const rows = rowsOf(keep, s.key, lesson);
+    return { ...s, more: { ...(s.more as object), each: () => rows, count: rows.length } };
+  });
+}
+
 /** 상수 k가 남은 연립방정식의 열쇠(옮기지 않는다). k 말고 다른 문자도 상수로 본다. */
 export const familyKey = (eqs: readonly string[]): string => `f:${smallest(eqs.map(side), true)}`;
 

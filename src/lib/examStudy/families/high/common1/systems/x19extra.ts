@@ -18,9 +18,10 @@ import { seat } from "../../more";
 import { spec, type HighSpec } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
 import { isReal, quadRoots } from "../equations/check";
-import { pairsText, reduced, side, size, tex } from "./check";
+import { disc, pairsText, reduced, side, size, tex } from "./check";
 import {
   SYSTEM,
+  asFrac,
   cases,
   discV,
   either,
@@ -41,7 +42,8 @@ import {
   xy,
   yEq,
 } from "./kit";
-import { DISC, FACTOR, SUBST, VIETA, VIETA_VALUES, realPairs, split, thenOther } from "./s19a";
+import { DISC, DISC_PARAMETER, FACTOR, SUBST, VIETA, VIETA_VALUES, realPairs, split, thenOther } from "./s19a";
+import { sumProduct } from "./s19c";
 import { steady, systemKey } from "./xkit";
 
 type N = number;
@@ -85,7 +87,8 @@ const valuesFromRatio = spec({
   why: "비례식을 문자 하나로 나타내어 넣으면 t^2의 값이 정해지고, t의 두 값에서 x+y가 둘 나온다.",
   concepts: [1],
   pre: [SUBST],
-  prompt: "$x:y=@:@$이고 $@=@$일 때, $x+y$의 값을 모두 구하시오. (단, $x$, $y$는 실수이다.)",
+  // 검토 12-24(21~24): «(단, x, y는 실수이다.)»는 t²이 양수라 버리는 해가 없어 쓰이지 않는 단서였다.
+  prompt: "$x:y=@:@$이고 $@=@$일 때, $x+y$의 값을 모두 구하시오.",
   args: [],
   more: {
     domain: "x:y=p:q의 p, q는 1~5(서로소, 다름), 이차식 ax²+bxy+cy²의 a는 1, 2, -1, b는 -3~3, c는 -2~2, t는 1~4",
@@ -227,7 +230,8 @@ const pairsByFraction = spec({
         [
           `좌변을 인수분해하면 $${factorT(cs, "y")}=0$이므로 ${rootsT(cs, "y")}이다.`,
           "이차방정식을 인수분해했으나 두 근 가운데 하나만 바르게 구했다.",
-          "근의 공식으로 $y$의 값을 구해도 된다.",
+          // 검토 12-24(30~38): 기준 1 이 허용한 x 의 이차방정식의 길이 기준 2 · 3 에 없었다.
+          `근의 공식으로 $y$의 값을 구해도 된다. 첫째 식을 $y$에 대하여 풀어 $x$에 대한 이차방정식을 세웠으면 같은 방법으로 $x$의 두 값을 구한다(${either("x", list.map(([u]) => ft(u)))}).`,
           "인수분해한 뒤 근의 부호를 바꾸지 않아 $y$의 두 값을 반대 부호로 얻었다.",
         ],
         [
@@ -237,7 +241,7 @@ const pairsByFraction = spec({
             list.map(([u, v]) => [ft(v), ft(u)] as const),
           ),
           "$y$의 두 값은 구했으나 그에 맞는 $x$의 값을 하나만 구했다.",
-          `$x=${frac}$에 넣는 대신 첫째 식 $${lineEq(a, b, c)}$에 $y$의 값을 넣어 $x$를 구해도 된다.`,
+          `$x=${frac}$에 넣는 대신 첫째 식 $${lineEq(a, b, c)}$에 $y$의 값을 넣어 $x$를 구해도 된다. $x$의 두 값을 먼저 구했으면 첫째 식에 넣어 그에 맞는 $y$의 값을 구한다.`,
           `$y$의 값을 $${lin}$에 넣은 뒤 $${a}$로 나누지 않아 $x$의 값을 잘못 구했다.`,
         ],
         `따라서 연립방정식의 해는 ${answer}이다.`,
@@ -277,6 +281,12 @@ const twoDigitNumber = spec({
     branch: "다른 근이 음수 / 다른 근이 0(십의 자리가 0)",
     load: "자연수 99 이하",
     each: () => spread(grid(span(1, 9), span(1, 9)), "two-digit"),
+    // 검토 12-24(59): 곱의 조건만으로 자리의 숫자가 하나로 정해지면 합의 조건이 쓸모없다(29 는 (x-1)(10-y)=1 뿐)
+    test: (x0, y0) => {
+      const c = 10 * x0 + y0 - x0 * y0;
+      const n = grid(span(1, 9), span(0, 9)).filter(([x, y]) => x * y === 10 * x + y - c).length;
+      return n === 1 && "곱의 조건만으로 정해짐";
+    },
     same: (x0, y0) => [`digit:${x0}${y0}`],
     count: 4,
   },
@@ -324,8 +334,8 @@ const fieldWithPath = spec({
   concepts: [1, 5],
   pre: [SUBST, FACTOR],
   prompt: [
-    "가로의 길이가 세로의 길이보다 $@$만큼 긴 직사각형 모양의 꽃밭이 있다. 이 꽃밭의 바깥 둘레에 폭이 $@$로 일정한 길을 만들었더니 길의 넓이가 꽃밭의 넓이와 같았다. 꽃밭의 넓이를 구하시오. 그 과정을 서술하시오.",
-    "가로의 길이가 세로의 길이보다 $@$만큼 긴 직사각형 모양의 꽃밭이 있다. 이 꽃밭의 바깥 둘레에 폭이 $@$로 일정한 길을 만들었더니 길의 넓이가 꽃밭의 넓이의 $2$배였다. 꽃밭의 넓이를 구하시오. 그 과정을 서술하시오.",
+    "가로의 길이가 세로의 길이보다 $@$만큼 긴 직사각형 모양의 꽃밭이 있다. 이 꽃밭의 바깥 둘레에 폭이 $@$로 일정하고 바깥쪽 테두리도 직사각형이 되도록 길을 만들었더니 길의 넓이가 꽃밭의 넓이와 같았다. 꽃밭의 넓이를 구하시오. 그 과정을 서술하시오.",
+    "가로의 길이가 세로의 길이보다 $@$만큼 긴 직사각형 모양의 꽃밭이 있다. 이 꽃밭의 바깥 둘레에 폭이 $@$로 일정하고 바깥쪽 테두리도 직사각형이 되도록 길을 만들었더니 길의 넓이가 꽃밭의 넓이의 $2$배였다. 꽃밭의 넓이를 구하시오. 그 과정을 서술하시오.",
   ],
   args: [],
   more: {
@@ -370,7 +380,7 @@ const fieldWithPath = spec({
         [
           `꽃밭의 가로의 길이를 $x$, 세로의 길이를 $y$라 하면 $x-y=${d}$이다. 길을 포함한 직사각형의 가로와 세로의 길이는 $x+${W2}$, $y+${W2}$이므로 길의 넓이는 $(x+${W2})(y+${W2})-xy=${W2}x+${W2}y+${W4}$이다. 이것이 ${l === 1 ? "꽃밭의 넓이 $xy$와 같으므로" : "꽃밭의 넓이의 $2$배인 $2xy$와 같으므로"} $${rel}$이다.`,
           `$x-y=${d}$는 세웠으나 길의 넓이를 $x$, $y$의 식으로 나타내지 못했다.`,
-          `세로의 길이를 $y$로 놓고 가로의 길이를 $y+${d}$로 놓아 처음부터 한 문자의 식으로 세워도 된다.`,
+          `세로의 길이를 $y$로 놓고 가로의 길이를 $y+${d}$로 놓아 처음부터 한 문자의 식으로 세워도 된다. 길을 포함한 바깥 직사각형의 넓이가 꽃밭의 넓이의 $${l + 1}$배이므로 $(x+${W2})(y+${W2})=${l + 1}xy$로 바로 세워도 된다.`,
           `길의 넓이를 $${W2}x+${W2}y$로 세워 네 모퉁이의 넓이 $${W4}$을 빠뜨렸다.`,
         ],
         [
@@ -411,7 +421,8 @@ const fieldWithPath = spec({
 const gapSquares = spec({
   key: "squared-gaps-of-two-pairs",
   format: "객관식",
-  difficulty: "심화하",
+  // 검토 12-24: 대입 · 근과 계수 · 차의 제곱으로 잇는 한 줄 계산이고 경우 나누기가 없다(같은 도구의 70~74 가 응용).
+  difficulty: "응용",
   title: "두 해의 x의 차와 y의 차의 제곱의 합",
   ability: "reasoning",
   plan: "일차식을 대입한 x의 이차방정식에서 근과 계수의 관계로 x의 차의 제곱을 구하고, y의 차는 일차식의 기울기를 곱한 것임을 써서 합을 구한다.",
@@ -492,6 +503,138 @@ const gapSquares = spec({
       eq("\\alpha_1+\\alpha_2", plus(x1, x2)),
       eq("\\alpha_1\\alpha_2", times(x1, x2)),
     ]);
+  },
+});
+
+/* ── 심화중 객관식: 제곱의 합으로 정한 상수에서 나오는 두 근의 곱 ── */
+/**
+ * `y=mx+k`를 `x²+exy+fy²+dx+gy=r`에 넣은 x의 이차방정식(이차항의 계수 ±1을 1로 맞춘 것). 두 근의 합 `-(Lk+d1)`,
+ * 곱 `c1k²+e1k+r1`. 공개한 `constants-from-square-sum-of-x`(s19c)의 계산과 같다.
+ */
+function squareSumParts(m: N, Q: readonly N[], r: N) {
+  const [, b, c, d, e] = Q;
+  const A = 1 + b * m + c * m * m;
+  need(A === 1 || A === -1, "이차항의 계수가 1이나 -1이 아닙니다.");
+  const [L, d1, c1, e1, r1] = [A * (b + 2 * c * m), A * (d + e * m), A * c, A * e, -A * r];
+  const xPart = d1
+    ? `${L > 0 ? "+" : "-"}(${linT(Math.abs(L), Math.sign(L) * d1, "k")})x`
+    : `${L > 0 ? "+" : "-"}${times1(Math.abs(L), "k")}x`;
+  const P = quadIn([c1, e1, r1], "k");
+  return {
+    A,
+    L,
+    d1,
+    c1,
+    e1,
+    r1,
+    poly: `x^2${xPart}${P.startsWith("-") ? "" : "+"}${P}`,
+    S: linT(-L, -d1, "k"),
+    P,
+    sum: (k: N) => -(L * k + d1),
+    product: (k: N) => c1 * k * k + e1 * k + r1,
+    D: (k: N) => (L * k + d1) ** 2 - 4 * (c1 * k * k + e1 * k + r1),
+    Dc: [L * L - 4 * c1, 2 * L * d1 - 4 * e1, d1 * d1 - 4 * r1] as const,
+  };
+}
+/** 세 점의 값으로 얻은 k의 이차식의 실근 가운데 ok 를 만족시키는 것이 하나뿐이면 그 근, 아니면 NaN */
+function onlyK(f: (k: N) => N, ok: (k: N) => boolean): N {
+  const [f0, f1, f2] = [f(0), f(1), f(2)];
+  const [qa, qb, qc] = [(f2 - 2 * f1 + f0) / 2, (4 * f1 - 3 * f0 - f2) / 2, f0];
+  if (Math.abs(qa) < 1e-12) return NaN;
+  const dd = qb * qb - 4 * qa * qc;
+  if (dd < -1e-9) return NaN;
+  const s = Math.sqrt(Math.max(0, dd));
+  const ks = (dd < 1e-9 ? [-qb / (2 * qa)] : [(-qb - s) / (2 * qa), (-qb + s) / (2 * qa)]).filter(ok);
+  return ks.length === 1 && Array.from({ length: 60 }, (_, i) => i + 1).some((v) => Math.abs(ks[0] * v - Math.round(ks[0] * v)) < 1e-9)
+    ? ks[0]
+    : NaN;
+}
+const productBySquareSum: HighSpec = spec({
+  key: "product-of-x-from-square-sum-of-x",
+  format: "객관식",
+  difficulty: "심화중",
+  title: "두 해의 x의 값의 제곱의 합으로 정한 상수에서 구하는 두 근의 곱",
+  ability: "reasoning",
+  plan: "일차식을 대입한 x의 이차방정식에서 근과 계수의 관계로 제곱의 합을 상수의 식으로 쓰고, 얻은 상수마다 판별식으로 서로 다른 두 실근인지 확인한 뒤 남은 상수로 두 근의 곱을 구한다.",
+  why: "상수의 후보가 둘이고 두 근의 곱이 상수에 따라 달라서, 실수인 두 해를 만들지 못하는 후보를 버려야 답이 하나로 정해진다.",
+  concepts: [3, 2],
+  pre: [SUBST, VIETA_VALUES, DISC_PARAMETER],
+  // 검토 12-24(114~118): 알맞은 k 가 하나뿐이라 «모든 k 의 값의 합»은 보기를 k 에 넣어 보기만 해도 풀렸다. k 로 정해지는
+  // 두 근의 곱을 묻는다(공개한 유형을 늘린 판 대신).
+  prompt: `연립방정식 $${cases("y=@", "@=@")}$의 해가 $x$, $y$가 모두 실수인 서로 다른 두 쌍이고, 두 쌍의 $x$의 값을 $x_1$, $x_2$라 하자. $x_1^2+x_2^2=@$일 때, $x_1x_2$의 값은? (단, $k$는 실수이다.)`,
+  args: [],
+  more: {
+    domain: "y=mx+k의 m은 ±1~2, 이차식 x²+exy+fy²+dx+gy의 e는 -3~3, f는 -1~1, d, g는 -4~4, 우변 r은 -8~8, 제곱의 합 T는 1~30",
+    when: "k의 두 후보 가운데 하나만 서로 다른 두 실근을 주고, 두 근의 곱이 두 후보에서 다르다(풀이 함수가 확인한다).",
+    branch: "이차항의 계수가 1 / -1",
+    load: "풀이 함수의 조건",
+    each: () => [],
+    count: 5,
+  },
+  make(m: N, Q: N[], r: N, T: N, under: N) {
+    const N0 = squareSumParts(m, Q, r);
+    const { L, d1, c1, e1, r1 } = N0;
+    const raw = [L * L - 2 * c1, 2 * L * d1 - 2 * e1, d1 * d1 - 2 * r1 - T];
+    const [text, cs] = settle(raw, "k");
+    const ks = rootsOf(cs).map(([u, v]) => u / v);
+    const good = ks.filter((k) => N0.D(k) > 0);
+    const bad = ks.filter((k) => N0.D(k) < 0);
+    need(good.length === 1 && bad.length === 1, "버릴 값이 하나가 아닙니다.");
+    const [g] = good;
+    const [h] = bad;
+    need(Number.isInteger(g) && Number.isInteger(h), "상수가 정수가 아닙니다.");
+    const ans = N0.product(g);
+    need(ans !== N0.product(h), "두 후보에서 두 근의 곱이 같습니다.");
+    const lin = `${times1(m, "x")}+k`;
+    const ok = (k: N) => N0.D(k) > 1e-9;
+    const squares = (k: N) => N0.sum(k) ** 2 - 2 * N0.product(k);
+    const at = (k: N) => (Number.isFinite(k) ? N0.product(k) : NaN);
+    return {
+      branch: N0.A > 0 ? "이차항의 계수가 1" : "이차항의 계수가 -1",
+      slots: [lin, xy(Q), r, T],
+      answer: `$${ans}$`,
+      steps: [
+        `첫째 식을 둘째 식에 대입하면 $${putY(Q, lin)}=${r}$이고, 정리하면 $${N0.poly}=0$이다. 이 $x$에 대한 이차방정식의 두 근이 $x_1$, $x_2$이다.`,
+        `근과 계수의 관계에서 $x_1+x_2=${N0.S}$, $x_1x_2=${N0.P}$이므로 $x_1^2+x_2^2=(x_1+x_2)^2-2x_1x_2=(${N0.S})^2-2(${N0.P})$이다.`,
+        `이 값이 $${T}$이므로 정리하면 ${text}이다. 좌변을 인수분해하면 $${factorT(cs, "k")}=0$이므로 ${rootsT(cs, "k")}이다.`,
+        `두 해가 $x$, $y$가 모두 실수인 서로 다른 두 쌍이려면 이 이차방정식이 서로 다른 두 실근을 가져야 한다. 판별식을 $D$라 하면 $D=(${linT(L, d1, "k")})^2-4(${N0.P})=${quadIn([...N0.Dc] as [N, N, N], "k")}$이다. $k=${h}$이면 $D=${N0.D(h)}$로 음수이므로 버리고, $k=${g}$이면 $D=${N0.D(g)}$로 양수이다.`,
+        `따라서 $k=${g}$이고, 이것을 $x_1x_2=${N0.P}$에 넣으면 $x_1x_2=${ans}$이다.`,
+      ],
+      wrong: slips(
+        ans,
+        [
+          [N0.product(h), `서로 다른 두 실근을 가질 조건을 $D<0$으로 써서 $k=${h}$로 구했다.`],
+          [N0.product(g) + N0.product(h), "판별식으로 확인하지 않고 두 후보에서 얻은 두 근의 곱을 더했다."],
+          [N0.sum(g), "$k$의 값은 바르게 구했으나 두 근의 곱 대신 두 근의 합을 구했다."],
+          [
+            m * m * N0.product(g) + m * g * N0.sum(g) + g * g,
+            `$k$의 값은 바르게 구했으나 $x_1x_2$ 대신 $y$의 두 값의 곱 $(${lin.replace(/x/g, "x_1")})(${lin.replace(/x/g, "x_2")})$을 구했다.`,
+          ],
+          [
+            -at(onlyK((k) => N0.sum(k) ** 2 + 2 * N0.product(k) - T, ok)),
+            "근과 계수의 관계에서 두 근의 곱의 부호를 거꾸로 써서, 그 곱으로 $k$를 정하고 답도 그 곱으로 구했다.",
+          ],
+          [at(onlyK((k) => N0.sum(k) ** 2 - N0.product(k) - T, ok)), "$x_1^2+x_2^2$를 $(x_1+x_2)^2-x_1x_2$로 계산하여 $k$를 구했다."],
+          [at(onlyK((k) => N0.sum(k) ** 2 + 2 * N0.product(k) - T, ok)), "$x_1^2+x_2^2$를 $(x_1+x_2)^2+2x_1x_2$로 계산하여 $k$를 구했다."],
+          [at(onlyK((k) => N0.sum(k) ** 2 - T, ok)), "$x_1^2+x_2^2$를 $(x_1+x_2)^2$으로 계산하여 $k$를 구했다."],
+          [
+            at(onlyK((k) => m * m * squares(k) + 2 * m * k * N0.sum(k) + 2 * k * k - T, ok)),
+            "$x$의 값 대신 $y$의 값의 제곱의 합으로 식을 세워 $k$를 구했다.",
+          ],
+        ],
+        under,
+        asFrac,
+      ),
+    };
+  },
+  check([lin, lhs, r, T]) {
+    const { poly, S, P } = sumProduct(`y=${lin}`, `${lhs}=${r}`);
+    const F = minus(minus(times(S, S), times(n(2), P)), E(T));
+    const D = disc(poly, "x");
+    const ks = quadRoots(F, "k").filter((k) => isReal(k) && size(put(D, "k", k)) > 1e-9);
+    const once = ks.filter((k, i) => ks.findIndex((u) => Math.abs(size(u) - size(k)) < 1e-9) === i);
+    need(once.length === 1, "조건을 만족시키는 상수가 하나가 아닙니다.");
+    return res(put(P, "k", once[0]), [eq("D", D)]);
   },
 });
 
@@ -630,11 +773,11 @@ const slopeByProduct = spec({
   prompt: `연립방정식 $${cases("y=kx", "@=@")}$의 해 가운데 $x$, $y$가 모두 실수인 해를 $x=\\alpha$, $y=\\beta$라 하자. $\\alpha\\beta=@$일 때, 조건을 만족시키는 모든 실수 $k$의 값의 합을 구하시오. 그 과정을 서술하시오.`,
   args: [],
   more: {
-    domain: "이차식 Ax²+Bxy+Cy²의 A, C는 ±1~3, B는 -3~3, 우변 r은 ±1~12, αβ의 값 P는 ±1~12",
+    domain: "이차식 Ax²+Bxy+Cy²의 A는 ±1~6, C는 ±1~3, B는 -3~3, 우변 r은 ±1~20, αβ의 값 P는 ±1~20",
     when: "k의 방정식 PCk²+(PB-r)k+PA=0이 정수인 서로 다른 두 근을 가진다. 두 근의 부호가 다르면 α²=P/k가 음수인 쪽을 버린다.",
     branch: "한 값을 버림 / 두 값 모두 맞음",
     load: "k의 절댓값 9 이하",
-    each: () => pick(grid(nonzero(3), span(-3, 3), nonzero(3), nonzero(12), nonzero(12)), "slope-by-product", 20000),
+    each: () => pick(grid(nonzero(6), span(-3, 3), nonzero(3), nonzero(20), nonzero(20)), "slope-by-product", 20000),
     test: (A, B, C, r, P) => {
       const ks = roots2([P * C, P * B - r, P * A]);
       return (
@@ -642,7 +785,9 @@ const slopeByProduct = spec({
           "k가 정수인 두 값이 아님") ||
         (!ks.some((k) => P / k > 0) && "남는 값이 없음") ||
         (gcd(gcd(A, B), C) !== 1 && "공약수") ||
-        (A < 0 && "첫 계수가 음수")
+        (A < 0 && "첫 계수가 음수") ||
+        // 검토 12-24(144 · 146): k 의 일차항이 0 이면 xy 의 값을 넣자마자 x²=y² 꼴이 되어 k=±1 로 바로 끝난다.
+        (P * B - r === 0 && "k의 두 값이 부호만 다름")
       );
     },
     same: keys((A: N, B: N, C: N, r: N, P: N) => {
@@ -678,6 +823,51 @@ const slopeByProduct = spec({
     const overK = P > 0 ? `\\dfrac{${P}}{k}` : `-\\dfrac{${-P}}{k}`;
     // P가 1이면 괄호와 계수를 적지 않는다.
     const left = P === 1 ? phi : P === -1 ? `-(${phi})` : `${P}(${phi})`;
+    // 검토 12-24(143~146): 흔한 오류마다 그대로 끝까지 풀어 나오는 합을 적는다(실수 α 가 없거나 버릴 값만 남는 오류는 쓰지 않는다).
+    const real = (k: N) => P / k > 0;
+    const cut = (cs: readonly N[], ok: (k: N) => boolean) => {
+      const w = roots2(cs).filter(ok);
+      return w.length ? w.reduce((a, b) => a + b, 0) : NaN;
+    };
+    const fine = (v: N) => Number.isFinite(v) && small(v) && Math.abs(v - answer) > 1e-9;
+    const pickSlip = (list: readonly (readonly [N, string, string?])[], at: string, not = "") => {
+      const got = list.find(([v, , path]) => fine(v) && (!path || path !== not));
+      need(!!got, `기준 ${at}의 오류가 다른 답에 이르지 않습니다.`);
+      return { text: `${got![1]} 합을 $${ft(got![0])}$로 구했다.`, path: got![2] ?? "" };
+    };
+    const lone = P * (B + C) - r ? (P * A) / (r - P * (B + C)) : NaN;
+    // «α²=P 로 봄»과 «우변에 k 를 곱하지 않음»은 같은 식 Pφ=r 에 이른다. 둘이 한 문항의 두 기준에 함께 쓰이지 않게 한다.
+    const slip1 = pickSlip(
+      [
+        [C && real(lone) ? lone : NaN, `$${times1(C, "y^2")}$에 $y=kx$를 넣을 때 $k^2x^2$ 대신 $kx^2$으로 써서 $k$의 일차방정식을 얻고,`],
+        [P > 0 ? cut([P * C, P * B, P * A - r], () => true) : NaN, `$\\beta=k\\alpha$를 쓰지 않고 $\\alpha\\beta=${P}$를 $\\alpha^2=${P}$로 보아 $${left}=${r}$을 풀고, 얻은 $k$를 모두 더해`, "P-phi=r"],
+        [B ? cut([P * C, -r, P * (A + B)], real) : NaN, `$${times1(B, "xy")}$에 $y=kx$를 넣을 때 $k$를 빠뜨려 $${times1(B, "x^2")}$으로 쓰고,`],
+      ],
+      "1",
+    );
+    const slip2 = pickSlip(
+      [
+        [cut([P * C, P * B + r, P * A], real), `$${left}=${times1(r, "k")}$를 정리할 때 우변의 $${times1(r, "k")}$를 옮기면서 부호를 바꾸지 않아`],
+        [cut([P * C, P * B, P * A - r], real), `양변에 $k$를 곱할 때 우변의 $${r}$에는 곱하지 않아 $${left}=${r}$로 세워`, "P-phi=r"],
+        [cut([P * C, P * B - r, -P * A], real), `$${left}=${times1(r, "k")}$를 전개하여 정리할 때 상수항 $${P * A}$의 부호를 거꾸로 써서`],
+      ],
+      "2",
+      slip1.path,
+    );
+    const squareK = live.filter((k) => Number.isInteger(P / k) && square(P / k));
+    const slip3 = pickSlip(
+      [
+        [dead.length ? ks[0] + ks[1] : NaN, `$\\alpha^2>0$인지 확인하지 않고 $k=${dead[0]}$까지 더해`],
+        [
+          squareK.length && squareK.length < live.length ? squareK.reduce((a, b) => a + b, 0) : NaN,
+          "$\\alpha$가 정수이어야 한다고 보아 $\\alpha^2$이 제곱수가 아닌 $k$를 버리고",
+        ],
+      ],
+      "3",
+    );
+    const direct = B
+      ? ` 둘째 식에 $xy=${P}$를 바로 넣어 $${xy([A, 0, C, 0, 0, 0])}=${r - B * P}$로 고친 뒤 $y=kx$를 넣어도 된다.`
+      : "";
     return {
       branch: dead.length ? "한 값을 버림" : "두 값 모두 맞음",
       slots: [xy(Q), r, P],
@@ -687,14 +877,14 @@ const slopeByProduct = spec({
         [
           `첫째 식을 둘째 식에 대입하면 $${putY(Q, "kx")}=${r}$, 곧 $(${phi})x^2=${r}$이다. 해에서 $\\beta=k\\alpha$이므로 $\\alpha\\beta=k\\alpha^2=${P}$, 곧 $\\alpha^2=${overK}$이다.`,
           `$(${phi})x^2=${r}$은 세웠으나 $\\alpha\\beta$의 조건을 $\\alpha^2$의 식으로 나타내지 못했다.`,
-          `$\\alpha^2=\\dfrac{${r}}{${phi}}$로 놓고 $\\alpha\\beta=k\\alpha^2$에 넣어 $\\dfrac{${r}k}{${phi}}=${P}$로 세워도 된다.`,
-          `$\\beta=k\\alpha$를 쓰지 않고 $\\alpha\\beta=${P}$를 $\\alpha^2=${P}$로 보았다.`,
+          `$\\alpha^2=\\dfrac{${r}}{${phi}}$로 놓고 $\\alpha\\beta=k\\alpha^2$에 넣어 $\\dfrac{${times1(r, "k")}}{${phi}}=${P}$로 세워도 된다.${direct}`,
+          slip1.text,
         ],
         [
           `$\\alpha^2=${overK}$를 $(${phi})\\alpha^2=${r}$에 넣고 양변에 $k$를 곱하면 $${left}=${times1(r, "k")}$이고, 정리하면 ${text}이므로 ${either("k", ks)}이다.`,
           "$k$에 대한 이차방정식을 세웠으나 풀지 못했다.",
-          `$\\dfrac{${r}k}{${phi}}=${P}$의 양변에 $${phi}$를 곱해도 같은 이차방정식이 나온다.`,
-          `$${left}=${times1(r, "k")}$를 정리할 때 우변의 $${times1(r, "k")}$를 옮기면서 부호를 바꾸지 않았다.`,
+          `$\\dfrac{${times1(r, "k")}}{${phi}}=${P}$의 양변에 $${phi}$를 곱해도 같은 이차방정식이 나온다.${direct ? " $xy$의 값을 둘째 식에 바로 넣은 길에서도 같은 이차방정식이 나온다." : ""}`,
+          slip2.text,
         ],
         [
           [
@@ -704,9 +894,7 @@ const slopeByProduct = spec({
           ].join(" "),
           "$k$의 두 값은 구했으나 각 값에서 실수인 해가 있는지 확인하지 않았다.",
           `$k$의 값을 $(${phi})x^2=${r}$에 넣어 $x^2$의 값이 양수인지 확인해도 된다.`,
-          dead.length
-            ? `$\\alpha^2>0$인지 확인하지 않고 $k=${dead[0]}$까지 더했다.`
-            : `$k$가 ${P > 0 ? "음수" : "양수"}이어야 한다고 보아 두 값을 모두 버렸다.`,
+          slip3.text,
         ],
         live.length > 1
           ? `따라서 조건을 만족시키는 $k$의 값은 $${live[0]}$, $${live[1]}$이고, 그 합은 $${answer}$이다.`
@@ -739,6 +927,7 @@ export const x19Extra: readonly HighSpec[] = [
   twoDigitNumber,
   fieldWithPath,
   gapSquares,
+  productBySquareSum,
   rootRatio,
   slopeByProduct,
 ];

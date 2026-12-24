@@ -12,12 +12,13 @@
  * 늘리지 않는 유형과 까닭:
  * - judge-statements-on-parameter-system: 조건이 <보기> 표의 차례(0~4)뿐이다. 표를 늘리는 것은 새 저작이다.
  */
-import { seat } from "../../more";
+import { remark, retext, rewrong, seat } from "../../more";
 import { frac } from "../same";
 import { more, type HighExpansion } from "../../spec";
 import { grid, nonzero, span, spread } from "../grid";
-import { intoY, lineEq, quadIn, rootsOf, times1, xy, yEq } from "./kit";
-import { familyKey, keys, lonePair, steady, systemKey } from "./xkit";
+import { either, ft, intoY, lineEq, linT, quadIn, rootsOf, times1, xy, yEq } from "./kit";
+import { familyKey, keepAll, keepSpecs, keys, lonePair, retextBy, steady, systemKey } from "./xkit";
+import { KEEP } from "./x19keep";
 import { x19Extra } from "./x19extra";
 import { applied, basics } from "./s19a";
 import { deepLow } from "./s19b";
@@ -37,6 +38,62 @@ const lone = (key: string) => lonePair(S19.find((x) => x.key === key)!);
 type N = number;
 /** 정해진 차례로 섞어 앞의 일부만 쓴다(후보마다 열쇠를 구하므로). */
 const pick = <T>(list: readonly T[], salt: string, cap = 1500): T[] => spread(list, salt).slice(0, cap);
+
+/* ── 검토 12-24: 채점 기준의 오류를 그대로 끝까지 풀어 본 값 ── */
+
+/** 분모가 60 이하인 유리수인가 */
+const nice = (v: N) => Number.isFinite(v) && Array.from({ length: 60 }, (_, i) => i + 1).some((d) => Math.abs(v * d - Math.round(v * d)) < 1e-9);
+/** `q2 k² + q1 k + q0 = 0` 의 실근(유리수만). 실근이 없거나 유리수가 아니면 null */
+function kRoots([q2, q1, q0]: readonly N[]): N[] | null {
+  if (Math.abs(q2) < 1e-12) return Math.abs(q1) < 1e-12 ? null : [-q0 / q1].filter(nice);
+  const dd = q1 * q1 - 4 * q2 * q0;
+  if (dd < -1e-9) return null;
+  const s = Math.sqrt(Math.max(0, dd));
+  const ks = dd < 1e-9 ? [-q1 / (2 * q2)] : [(-q1 - s) / (2 * q2), (-q1 + s) / (2 * q2)].sort((u, v) => u - v);
+  return ks.every(nice) ? ks : null;
+}
+const sameSet = (u: readonly N[], v: readonly N[]) =>
+  u.length === v.length && [...u].sort((a, b) => a - b).every((w, i) => Math.abs(w - [...v].sort((a, b) => a - b)[i]) < 1e-9);
+const kList = (ks: readonly N[]) => ks.map((k) => `$k=${ft(k)}$`).join(" 또는 ");
+/**
+ * `y=mx+k`를 `x²+bxy+cy²+dx+ey=r`(Q = [1,b,c,d,e,0])에 넣은 x의 이차식 `A x² + (B1 k + B0) x + (C2 k² + C1 k + C0)`.
+ * `drop`이 «c(mx+k)²의 가운데 항», `flip`이 «bx(mx+k)의 k 항의 부호»를 틀린 판이다.
+ */
+type Slip = "" | "drop" | "flip" | "k2";
+function substituted(m: N, Q: readonly N[], r: N, slip: Slip = "") {
+  const [, b, c, d, e] = Q;
+  return {
+    A: 1 + b * m + c * m * m,
+    B1: (slip === "flip" ? -b : b) + (slip === "drop" ? 0 : 2 * c * m),
+    B0: d + e * m,
+    // «k2»: c(mx+k)² 을 전개하며 k² 에 c 를 곱하지 않음
+    C: [slip === "k2" ? 1 : c, e, -r] as const,
+  };
+}
+/** 두 근의 차가 g 일 때(`gg`는 차의 제곱으로 쓴 값) k의 방정식의 계수 */
+function gapEq(m: N, Q: readonly N[], r: N, gg: N, slip: Slip = "") {
+  const { A, B1, B0, C } = substituted(m, Q, r, slip);
+  return [B1 * B1 - 4 * A * C[0], 2 * B1 * B0 - 4 * A * C[1], B0 * B0 - 4 * A * C[2] - gg * A * A];
+}
+/** 전개의 오류 가운데 «그대로 풀면 실수인 다른 k 가 나오는 것»의 글. 둘째 식에 y² 이 없으면 제곱의 전개는 쓰지 않는다. */
+function expandSlip(m: N, Q: readonly N[], eqOf: (slip: Exclude<Slip, "">) => readonly N[], right: readonly N[], tail: string) {
+  const lin = `${times1(m, "x")}+k`;
+  const options: [Exclude<Slip, "">, string][] = [];
+  if (Q[2]) options.push(["drop", `$(${lin})^2$을 전개할 때 가운데 항을 빠뜨리고`]);
+  if (Q[1]) options.push(["flip", `$${times1(Q[1], "x")}(${lin})$을 전개할 때 $k$가 있는 항의 부호를 거꾸로 쓰고`]);
+  if (Q[2] && Q[2] !== 1)
+    options.push(["k2", `$${times1(Q[2], `(${lin})^2`)}$을 전개할 때 $k^2$에 $${Q[2]}$를 곱하지 않고`]);
+  for (const [slip, how] of options) {
+    const ks = kRoots(eqOf(slip));
+    if (ks && !sameSet(ks, right)) return `${how} ${tail} ${kList(ks)}를 얻었다.`;
+  }
+  return null;
+}
+/** constants-from-gap-of-x 의 기준 1 의 오류 글(없으면 null) */
+function gapSlip(m: N, Q: readonly N[], r: N, gap: N) {
+  const right = kRoots(gapEq(m, Q, r, gap * gap));
+  return right && expandSlip(m, Q, (s) => gapEq(m, Q, r, gap * gap, s), right, "끝까지 풀어");
+}
 const gcd = (a: N, b: N): N => (b ? gcd(b, a % b) : Math.abs(a));
 /** 배수를 지운 수의 묶음 */
 const ratio = (...vs: N[]) => {
@@ -59,7 +116,7 @@ const Q6 = (...v: N[]) => v;
 
 export const x19: HighExpansion = {
   lesson: "HC10219",
-  more: {
+  more: keepAll({
     /* ── 기본 ── */
     "larger-sum-of-two-pairs": more<[N, N, N, N, N]>({
       domain: "x+ky²의 k는 2~5, y의 두 값은 -5~5, 묻는 것은 최댓값 / 최솟값",
@@ -174,6 +231,17 @@ export const x19: HighExpansion = {
         const A = p * p + e * p + f;
         return [systemKey([lineEq(1, -p, d), quad([1, e, f, 0, 0, 0], d * d - A * y1 * y2)])];
       }),
+      // 검토 12-24(30~38): 기준 1 이 허용한 x 의 이차방정식의 길이 기준 2 · 3 에 없었다.
+      patch: (item, p, _e, _f, d, y1, y2) => {
+        const alt = (at: number) => (item.steps[at] as readonly string[])[2];
+        const out = remark(
+          item,
+          2,
+          2,
+          `${alt(2)} $y$를 $x$에 대한 식으로 나타내어 $x$에 대한 이차방정식을 세웠으면 같은 방법으로 $x$의 두 값을 구한다(${either("x", [d + p * y1, d + p * y2])}).`,
+        );
+        return remark(out, 3, 2, `${alt(3)} $x$의 두 값을 먼저 구했으면 첫째 식에 넣어 그에 맞는 $y$의 값을 구한다.`);
+      },
       count: 5,
     }),
     "count-real-pairs-by-discriminant": more<[N, N, N]>({
@@ -187,6 +255,33 @@ export const x19: HighExpansion = {
         return (D > 0 && !square(D) && "근이 무리수") || (Math.abs(D) > 150 && "판별식이 큼") || (c === 0 && "우변이 0");
       },
       same: keys((d: N, a: N, c: N) => [systemKey([lineEq(1, -1, d), `x^2${a > 0 ? "+" : "-"}${Math.abs(a) === 1 ? "" : Math.abs(a)}y=${c}`])]),
+      // 검토 12-24(25~29): 기준 2 의 오류가 상수항이 0 이거나 부호를 바꾸어도 같은 개수가 나와 끝까지 이어지지 않았고,
+      // 기준 3 의 오류(판별식이 음수)는 어떤 답이 나오는지 없이 끝났으며, 기준 1 이 허용한 y 의 이차방정식의 길이 기준 2 · 3
+      // 에 없었다. 개수가 달라지는 오류를 고르고, y 로 푼 길을 대안에 적는다.
+      patch: (item, d, a, c) => {
+        const k = -a * d - c;
+        const D = a * a - 4 * k;
+        const count = (v: N) => (v > 0 ? 2 : v === 0 ? 1 : 0);
+        const say = (v: N) => (v > 0 ? "서로 다른 두 실근을 가진다" : v === 0 ? "중근을 가진다" : "실근을 갖지 않는다");
+        const slip = (
+          [
+            [a * a + 4 * k, "판별식을 $b^2+4ac$로 계산하고"],
+            [a - 4 * k, "일차항의 계수를 제곱하지 않고 판별식을 $b-4ac$로 계산하고"],
+          ] as const
+        ).find(([v]) => count(v) !== count(D));
+        if (!slip) return item;
+        const alt = (at: number) => (item.steps[at] as readonly string[])[2];
+        let out = remark(item, 2, 3, `${slip[1]} $D=${slip[0]}$에서 ${say(slip[0])}고 했다.`);
+        out = remark(out, 2, 2, `${alt(2)} 첫째 식을 $x$에 대하여 풀어 $y$에 대한 이차방정식을 세웠으면 그 판별식의 값도 같다.`);
+        if (D < 0)
+          return remark(out, 3, 3, `근의 공식에서 근호 안의 음수 $${D}$의 부호를 떼어 계산하고, 실수인 해가 두 쌍이라고 했다.`);
+        return remark(
+          out,
+          3,
+          2,
+          `${alt(3)} 첫째 식을 $x$에 대하여 풀어 $y$에 대한 이차방정식 $${quadIn([1, 2 * d + a, d * d - c], "y")}=0$을 세웠으면, 그 근을 구하여 $x=${linT(1, d, "y")}$에 넣어도 된다.`,
+        );
+      },
       count: 5,
     }),
     /* ── 응용 ── */
@@ -322,6 +417,25 @@ export const x19: HighExpansion = {
         return (!Number.isInteger(ans) && "답이 정수가 아님") || (!Number.isInteger(S1) && "합이 분수") || (Math.abs(ans) > 60 && "답이 큼");
       },
       same: keys((a: N, b: N, c: N, Q: N[], r: N) => [systemKey([lineEq(a, b, c), quad(Q, r)])]),
+      // 검토 12-24(70~74): 기준 1 이 허용한 y 의 이차방정식의 길이 기준 2 · 3 에 없었다(그 길에서는 β 의 합과 곱을 구한다).
+      patch: (item, a, b, c, Q, r) => {
+        const [lam, mu] = [-a / b, c / b];
+        const raw = intoY(Q, lam, mu);
+        const [S1, P] = [-raw[1] / raw[0], (raw[2] - r) / raw[0]];
+        const alt = (at: number) => (item.steps[at] as readonly string[])[2];
+        const out = remark(
+          item,
+          3,
+          2,
+          `${alt(3)} $y$에 대한 이차방정식을 세웠으면 근과 계수의 관계에서 $\\beta_1+\\beta_2=${ft(lam * S1 + 2 * mu)}$, $\\beta_1\\beta_2=${ft(lam * lam * P + lam * mu * S1 + mu * mu)}$을 구한다.`,
+        );
+        return remark(
+          out,
+          4,
+          2,
+          `${alt(4)} $\\beta_1$, $\\beta_2$의 합과 곱을 구했으면 첫째 식으로 $\\alpha_1$, $\\alpha_2$를 $\\beta_1$, $\\beta_2$의 식으로 나타내어 같은 방법으로 구한다.`,
+        );
+      },
       count: 5,
     }),
     "constants-and-other-pair": more<[N, N, N, N]>({
@@ -354,6 +468,23 @@ export const x19: HighExpansion = {
           3000,
         ),
       audit: lone("extreme-constant-for-real-pairs"),
+      // 검토 12-24(84): x=0 인 k 와 y=0 인 k 가 같으면 그 k 에서 두 해가 모두 0 을 포함해 조건에 맞는 해가 없다
+      // («다른 한 쌍이 따로 있다» 는 거짓) · «k≠-6, k≠-6» 을 한 번만 적는다
+      patch: (item) => {
+        const twice = /\$k\\ne (-?\d+)\$, \$k\\ne \1\$/;
+        if (!item.steps.some((l) => typeof l === "string" && twice.test(l))) return item;
+        const a = retext(
+          item,
+          /또 두 쌍 가운데 \$x\$나 \$y\$가 \$0\$인 것이 있으면 조건에 맞는 해는 한 쌍뿐이다\./,
+          "또 두 쌍 가운데 $x$나 $y$가 $0$인 것이 있으면 조건에 맞는 해는 두 쌍이 되지 않는다.",
+        );
+        const b = retext(
+          a,
+          /이때 \$D>0\$이어서 다른 한 쌍이 따로 있지만 조건에 맞는 해는 한 쌍뿐이므로 \$k\\ne (-?\d+)\$, \$k\\ne \1\$이어야 한다\./,
+          "두 $k$가 같으므로 이 $k$에서는 두 해가 모두 $0$을 포함하여 조건에 맞는 해가 없다. 따라서 $k\\ne $1$이어야 한다.",
+        );
+        return retext(b, /\$k\\ne (-?\d+)\$, \$k\\ne \1\$/g, "$k\\ne $1$");
+      },
       same: keys((a: N, b: N, c: N, Q: N[]) => [familyKey([lineEq(a, b, c), quad(Q, "k")])]),
       count: 5,
     }),
@@ -446,6 +577,57 @@ export const x19: HighExpansion = {
         const [a, b] = roots2([2, -L, A]);
         return [`garden:${ratio(a, b)}`];
       }),
+      // 검토 12-24(104~108): 기준 1 · 2 의 오류가 판별식이 음수이거나 길이가 음수여서 답에 이르지 않았고, 기준 2 의 대안에
+      // x 로 푼 길이 없었으며, 기준 3 이 허용한 «조건에 맞는 근을 먼저 고르기»를 기준 2 의 부분 점수가 깎았다.
+      // 오류마다 그대로 끝까지 풀어 나오는 답을 적는다.
+      patch: (item, L, A, W, form) => {
+        const ok = (x: N, y: N) => x > 0 && y > 0 && (form ? y : x) <= W;
+        const ends = (pairs: readonly (readonly [N, N])[], how: string) => {
+          const fit = pairs.filter(([x, y]) => ok(x, y));
+          return fit.length === 1
+            ? `${how} $x=${fit[0][0]}$, $y=${fit[0][1]}$을 답했다.`
+            : fit.length
+              ? `${how} 두 쌍이 모두 조건에 맞는다고 하여 답을 둘로 적었다.`
+              : `${how} 조건에 맞는 길이가 없다고 했다.`;
+        };
+        const ys = roots2([2, -L, A]);
+        const xs = ys.map((y) => L - 2 * y);
+        const intRoots = (s: N, p: N) => {
+          const d = s * s - 4 * p;
+          const r = Math.sqrt(d);
+          return d >= 0 && Number.isInteger(r) && Number.isInteger((s + r) / 2) ? [(s - r) / 2, (s + r) / 2] : null;
+        };
+        const four = Number.isInteger(L / 2) ? intRoots(L / 2, A) : null;
+        const one =
+          four && four.every((t) => t > 0)
+            ? ends(
+                [
+                  [four[0], four[1]],
+                  [four[1], four[0]],
+                ],
+                `철망을 네 변에 모두 두른 것으로 보아 $2x+2y=${L}$로 세우고 끝까지 풀어`,
+              )
+            : ends(
+                ys.map((y, i) => [ys[i], xs[i]] as const),
+                `철망을 벽과 평행한 변 둘과 벽에 수직인 변 하나에 두른 것으로 보아 $2x+y=${L}$로 세우고 끝까지 풀어`,
+              );
+        const half = ys.map((y) => [L - y, y] as const);
+        const two = half.some(([x, y]) => ok(x, y))
+          ? ends(half, `$y$의 값을 $x=${L}-2y$에 넣을 때 $2$를 곱하지 않아 $x=${L}-y$로 계산하여`)
+          : ends(
+              ys.map((y) => [L + 2 * y, -y] as const),
+              "인수분해한 뒤 근의 부호를 바꾸지 않아 $y$의 두 값을 음수로 얻고,",
+            );
+        let out = remark(item, 1, 3, one);
+        out = remark(out, 2, 3, two);
+        out = remark(out, 2, 1, "두 근 가운데 하나에서만 다른 문자의 값을 구하고, 그 근을 고른 까닭을 밝히지 않았다.");
+        return remark(
+          out,
+          2,
+          2,
+          `근의 공식으로 $y$의 값을 구해도 된다. $x$에 대한 이차방정식을 세웠으면 두 근 ${either("x", [...xs].sort((u, v) => u - v))}에서 $y=\\dfrac{${L}-x}{2}$로 $y$를 구한다. 길이의 조건으로 근을 먼저 골랐으면 그 근 하나에서만 구해도 된다.`,
+        );
+      },
       count: 5,
     }),
     "count-real-pairs-by-constant-range": more<[N, N, N[]]>({
@@ -464,37 +646,8 @@ export const x19: HighExpansion = {
       count: 5,
     }),
     /* ── 심화중 ── */
-    "constants-from-square-sum-of-x": more<[N, N[], N, N, N]>({
-      domain: "y=mx+k의 m은 ±1~2, 이차식 x²+exy+fy²+dx+gy의 e는 -3~3, f는 -1~1, d, g는 -4~4, 우변 r은 -8~8, 제곱의 합 T는 1~20",
-      when: "k의 두 후보 가운데 하나만 서로 다른 두 실근을 준다(풀이 함수가 확인한다).",
-      branch: "이차항의 계수가 1 / -1",
-      load: "풀이 함수의 조건",
-      // 이차항의 계수가 ±1인 식만 쓰고, k의 방정식이 정수인 근 k0을 갖도록 T를 거꾸로 정한다(다른 근도 정수).
-      each: () =>
-        pick(
-          seated(
-            grid(nonzero(2), span(-3, 3), span(-1, 1), span(-4, 4), span(-3, 3), span(-8, 8), span(-5, 5)).flatMap(
-              ([m, e, f, d, g, r, k0]) => {
-                const A = 1 + e * m + f * m * m;
-                if (A !== 1 && A !== -1) return [];
-                const [L, d1, c1, e1, r1] = [A * (e + 2 * f * m), A * (d + g * m), A * f, A * g, -A * r];
-                const [a2, a1] = [L * L - 2 * c1, 2 * L * d1 - 2 * e1];
-                if (!a2) return [];
-                const T = a2 * k0 * k0 + a1 * k0 + d1 * d1 - 2 * r1;
-                const k1 = -a1 / a2 - k0;
-                return T >= 1 && T <= 30 && Number.isInteger(k1) && k1 !== k0
-                  ? [[m, Q6(1, e, f, d, g, 0), r, T] as [N, N[], N, N]]
-                  : [];
-              },
-            ),
-          ),
-          "square-sum",
-          4000,
-        ),
-      audit: lone("constants-from-square-sum-of-x"),
-      same: keys((m: N, Q: N[], r: N) => [familyKey([`y=${times1(m, "x")}+k`, quad(Q, r)])]),
-      count: 5,
-    }),
+    // constants-from-square-sum-of-x 의 늘린 판은 뺐다(검토 12-24, 114~118 — 알맞은 k 가 하나라 보기를 k 에 넣기만 해도
+    // 풀렸다). 같은 조건으로 k 로 정해지는 두 근의 곱을 묻는 새 유형 product-of-x-from-square-sum-of-x(x19extra)가 잇는다.
     "coefficients-from-sum-and-product-of-x": more<[N, N, N, N, N, N]>({
       domain: "y=mx+k의 m은 ±1~2, k는 ±1~3, 이차식 x²+axy+cy²=b의 c는 ±1~2, 두 근의 합 s는 -5~5, 곱 p는 -6~6",
       when: "s²-4p>0(서로 다른 두 실근), a는 0이 아닌 정수(풀이 함수가 확인한다).",
@@ -514,6 +667,17 @@ export const x19: HighExpansion = {
         if (!Number.isInteger(a)) throw Error("a");
         return [systemKey([yEq(m, k), quad([1, a, c, 0, 0, 0], b)])];
       }),
+      // 검토 12-24(111): 이차항의 계수가 한 항(-a, 2a)이면 «-4-a» 처럼 곱의 괄호가 빠졌다. 합의 식을 다시 적는다
+      patch: (item) =>
+        retextBy(
+          item,
+          /\\dfrac\{([^{}]+)\}\{([^{}]+)\}\$이다\. 이것이 \$(-?\d+)\$이므로 \$-\(\1\)=[^$]*\$이고/,
+          (all, Bt, At, s) => {
+            const S = Number(s);
+            const right = S === 1 ? At : S === -1 ? `-(${At})` : `${S}\\times ${/[+-]/.test(At) ? `(${At})` : At}`;
+            return all.replace(/\$-\([^$]*\$이고$/, `$-(${Bt})=${right}$이고`);
+          },
+        ),
       count: 5,
     }),
     "slopes-for-exactly-one-real-pair": more<[N, N[], N]>({
@@ -531,6 +695,8 @@ export const x19: HighExpansion = {
       // 일차항이 없거나 이차항의 계수가 0이 되는 m이 없으면 중근의 m의 합이 우변 · y²의 계수와 상관없다(변조 시험).
       audit: firm("slopes-for-exactly-one-real-pair"),
       same: keys((k: N, Q: N[], r: N) => [familyKey([`y=kx${k > 0 ? "+" : "-"}${Math.abs(k)}`, quad(Q, r)])]),
+      // 검토 12-24(129): x 의 계수가 한 항이면 «+(4m)x» 대신 «+4mx» 로 쓴다.
+      patch: (item) => retextBy(item, /\+\((-?)(\d*m)\)x/g, (_all, minus, body) => `${minus || "+"}${body}x`),
       count: 5,
     }),
     "rectangle-kept-area-and-diagonal": more<[N, N, N, N, N]>({
@@ -582,6 +748,38 @@ export const x19: HighExpansion = {
           4000,
         ),
       same: keys((m: N, Q: N[], r: N) => [familyKey([`y=${times1(m, "x")}+k`, quad(Q, r)])]),
+      // 검토 12-24(138~142): 기준 1 의 «(x+k)² 의 가운데 항»이 y² 이 없는 문항에도 적혔고 그대로 하면 실수 k 가 없었다 ·
+      // 기준 3 의 «(α-β)²=차»가 실수 k 를 내지 않았다 · 기준 2 가 허용한 «판별식을 차의 제곱으로 놓기»의 길에서 기준 4 의
+      // 확인이 끊겼다 · «-4(4)», «-4(-3)» 의 괄호. 오류마다 그대로 풀어 나오는 k 를 적는다.
+      // 고르는 단계는 공개 문항도 이 판으로 다시 만들어 갈래를 세므로 patch 는 던지지 않는다. 오류가 답에 이르지 않는 새 조건은
+      // test 가 거른다.
+      test: (m, Q, r, gap) => !gapSlip(m, Q, r, gap) && "기준 1 의 오류가 다른 실수 k 를 내지 않음",
+      patch: (item, m, Q, r, gap) => {
+        const gg = gap * gap;
+        const right = kRoots(gapEq(m, Q, r, gg));
+        const e1 = gapSlip(m, Q, r, gap);
+        if (!right || !e1) return item;
+        let out = remark(item, 1, 3, e1);
+        const half = kRoots(gapEq(m, Q, r, gap));
+        const neg = right.map((k) => -k);
+        out = remark(
+          out,
+          3,
+          3,
+          half && !sameSet(half, right)
+            ? `두 근의 차가 $${gap}$인 조건을 $(\\alpha-\\beta)^2=${gap}$으로 세워 ${kList(half)}를 얻었다.`
+            : !sameSet(neg, right)
+              ? `인수분해한 뒤 근의 부호를 바꾸지 않아 ${kList(neg)}를 얻었다.`
+              : `근의 공식에서 분모의 $2$를 빠뜨려 ${kList(right.map((k) => 2 * k))}를 얻었다.`,
+        );
+        out = remark(
+          out,
+          4,
+          2,
+          `${(out.steps[4] as readonly string[])[2]} 판별식을 $${gg}$로 놓아 $k$를 구했으면 판별식이 이미 양수이므로 서로 다른 두 실근을 가진다고 바로 써도 된다.`,
+        );
+        return retextBy(out, /-4\((-?\d+)\)/g, (_all, v) => (v.startsWith("-") ? `-4\\times(${v})` : `-4\\times ${v}`));
+      },
       count: 5,
     }),
     "constants-from-common-solution": more<[N, N, N, N, N, N]>({
@@ -597,9 +795,30 @@ export const x19: HighExpansion = {
           "common-solution",
           3000,
         ),
-      test: (x0, y0, a, b) => {
+      test: (x0, y0, a, b, m1) => {
         const [c1, c2] = [a * x0 * x0 + b * y0 * y0, b * x0 * x0 - a * y0 * y0];
-        return (c1 === 0 || c2 === 0) && "우변이 0";
+        // 검토 12-24(133 · 134 · 136 · 137): a=b 이면 a, b 를 맞바꾸어 구해도 답이 같아 오답이 드러나지 않는다.
+        return (
+          ((c1 === 0 || c2 === 0) && "우변이 0") ||
+          (a === b && "a=b") ||
+          // y=±x 이면 해설에 «(x)^2» 이 찍힌다.
+          (y0 - m1 * x0 === 0 && Math.abs(m1) === 1 && "y=±x")
+        );
+      },
+      // 검토 12-24(135): 일차식이 한 항(y=-3x)이면 제곱에 가운데 항이 없다. 한 항의 제곱을 틀린 오류로 바꾼다.
+      patch: (item, x0, y0, _a, _b, m1) => {
+        if (y0 - m1 * x0 !== 0) return item;
+        const lin = times1(m1, "x");
+        return remark(
+          item,
+          3,
+          3,
+          m1 < 0
+            ? `$(${lin})^2$을 $-${m1 * m1}x^2$으로 써서 부호를 거꾸로 하여 다른 이차방정식을 얻었다.`
+            : m1 > 1
+              ? `$(${lin})^2$을 $${m1}x^2$으로 써서 계수를 제곱하지 않아 다른 이차방정식을 얻었다.`
+              : "$y^2$에 $x$를 넣을 때 $x^2$ 대신 $2x$로 써서 다른 이차방정식을 얻었다.",
+        );
       },
       same: keys((x0: N, y0: N, a: N, b: N, m1: N, m2: N) => {
         const [c1, c2] = [a * x0 * x0 + b * y0 * y0, b * x0 * x0 - a * y0 * y0];
@@ -625,6 +844,14 @@ export const x19: HighExpansion = {
         ),
       audit: firm("minimum-square-sum-of-x-over-constant"),
       same: keys((m: N, Q: N[], r: N) => [familyKey([`y=${times1(m, "x")}+k`, quad(Q, r)])]),
+      // 검토 12-24(147 ②): 상수항의 부호를 처음부터 틀리면 판별식과 범위도 바뀌어 그 보기가 나오지 않는다. 그 보기는
+      // 판별식은 바르게 구하고 두 근의 곱에서만 틀린 값이다.
+      patch: (item, _m, _Q, r) =>
+        rewrong(
+          item,
+          `두 근의 곱을 구할 때 우변의 $${r}$을 좌변으로 옮기며 부호를 바꾸지 않았다.`,
+          `판별식과 $k$의 범위는 바르게 구했으나, 두 근의 곱을 구할 때만 우변의 $${r}$을 좌변으로 옮기며 부호를 바꾸지 않았다.`,
+        ),
       count: 5,
     }),
     "rectangle-in-right-triangle-by-area": more<[N, N, N, N]>({
@@ -639,6 +866,8 @@ export const x19: HighExpansion = {
             return Number.isInteger(y) && y > 0 ? [[a, b, x * y, form] as [N, N, N, N]] : [];
           }),
         ),
+      // 검토 12-24(157 · 158 · 160): 두 변이 같으면 닮음에서 x+y 가 정해져 넓이와 대소 조건 없이 둘레가 나온다.
+      test: (a, b) => a === b && "두 변이 같음",
       same: keys((a: N, b: N, S: N) => [`tri:${ratio(a, b)}:${frac(S, a * b)}`]),
       count: 5,
     }),
@@ -661,6 +890,22 @@ export const x19: HighExpansion = {
       same: keys((p: N, k: N, b: N, c: N, d: N) => [
         familyKey([yEq(p, k), `kx^2${b > 0 ? "+" : ""}${xy([0, b, c, 0, 0, 0])}=${d}`]),
       ]),
+      // 검토 12-24(162): 둘째 식에 y² 이 없으면 (px+k)² 이 나오지 않는다. bx(px+k) 의 전개 오류로 바꾸고 끝까지 푼 값을 적는다
+      // (bx·k 의 부호를 거꾸로 쓰면 x 의 계수만 부호가 바뀌어 a 의 두 값은 같고 해의 x 의 값이 부호가 반대가 된다).
+      patch: (item, p, k, b, c, d) => {
+        if (c !== 0) return item;
+        const K = b * p;
+        const Bc = b * k;
+        const x0 = d / Bc;
+        const A1 = (Bc * Bc) / (4 * -d);
+        const x1 = -Bc / (2 * A1);
+        return remark(
+          item,
+          1,
+          3,
+          `$${times1(b, "x")}(${linT(p, k)})$을 전개할 때 상수항과 곱한 항의 부호를 거꾸로 써서, $a=${-K}$일 때 $x=${-x0}$, $a=${A1 - K}$일 때 $x=${-x1}$을 얻었다.`,
+        );
+      },
       count: 5,
     }),
     "speeds-from-meeting-and-time-gap": more<[N, N, N, N, N]>({
@@ -679,12 +924,32 @@ export const x19: HighExpansion = {
           const [top, bottom] = [top0 / g, bot0 / g];
           return 60 % bottom === 0 ? [[x, y, t, top, bottom] as [N, N, N, N, N]] : [];
         }),
-      test: (x, y, t) => t * (x + y) > 600 && "거리가 긺",
+      test: (x, y, t, top, bottom) => {
+        const Dist = t * (x + y);
+        const g = gcd(Dist * bottom, top);
+        const xs = Dist * bottom / g / (top / g);
+        return (Dist > 600 && "거리가 긺") || ((!(xs > 0 && xs < x + y) || !nice(xs)) && "기준 3 의 오류가 답에 이르지 않음");
+      },
       same: keys((x: N, y: N) => [`speed:${frac(x, y)}`]),
+      // 검토 12-24(167 · 168): 기준 3 의 «y-x 를 x+y 로 바꿈»은 판별식이 음수라 속력이 없었다. «y-x 를 (x+y)-x 로 바꿈»으로
+      // 바꾸고 그대로 풀어 나오는 값을 적는다((S-x)(Hx-K)=0 에서 x=S 는 y=0 이라 버린다).
+      patch: (item, x, y, t, top, bottom) => {
+        const [S0, Dist] = [x + y, t * (x + y)];
+        const g = gcd(Dist * bottom, top);
+        const [K, H] = [(Dist * bottom) / g, top / g];
+        const xs = K / H;
+        if (!(xs > 0 && xs < S0) || !nice(xs)) return item;
+        return remark(
+          item,
+          3,
+          3,
+          `$y=${S0}-x$를 넣을 때 $y-x$를 $${S0}-x$로 잘못 바꾸어 $${K}(${S0}-x)=${times1(H, `x(${S0}-x)`)}$을 얻고, $x=${ft(xs)}$, $y=${ft(S0 - xs)}$을 답했다.`,
+        );
+      },
       count: 3,
     }),
-  },
-  extra: x19Extra,
+  }, KEEP, "HC10219"),
+  extra: keepSpecs(x19Extra, KEEP, "HC10219"),
   // 차시 전체 «같은 수» 열쇠를 쓴다(늘린 유형의 `more.same`이 공개한 문항의 열쇠도 만든다).
   same: {},
 };
