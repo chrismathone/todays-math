@@ -7,10 +7,20 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { axisSumMin } from "./axis-sum-min";
+import { minGivenConstant } from "./min-given-constant";
 import { movingSumMin } from "./moving-sum-min";
+import { rangeIntegerCount } from "./range-integer-count";
+import { rangeMaxMin } from "./range-max-min";
 import { weightedSumMin } from "./weighted-sum-min";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20102",
-  specs: [axisSumMin, movingSumMin, weightedSumMin],
+  specs: [
+    axisSumMin,
+    movingSumMin,
+    weightedSumMin,
+    minGivenConstant,
+    rangeMaxMin,
+    rangeIntegerCount,
+  ],
 };

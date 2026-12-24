@@ -52,6 +52,19 @@ export const quad = (x: string, a2: number, b1: number, c0: number) => {
   const last = c0 > 0 ? `+${ft(c0)}` : c0 < 0 ? `-${ft(-c0)}` : "";
   return `${first}${mid}${last}`;
 };
+/** 이차식을 전개한 글과 완전제곱식의 글을 `=`로 잇는다. 일차항이 없어 두 글이 같으면 하나만 쓴다. */
+export const expandedSquare = (
+  x: string,
+  a2: number,
+  b1: number,
+  c0: number,
+  p: number,
+  q: number,
+) => {
+  const wide = quad(x, a2, b1, c0);
+  const sq = square(x, a2, p, q);
+  return wide === sq ? wide : `${wide}=${sq}`;
+};
 /** 완전제곱식 `a(x-p)^2+q` 의 글(p = 0 이면 `ax^2`) */
 export const square = (x: string, a2: number, p: number, q: number) => {
   const inner = Number.isInteger(p)
