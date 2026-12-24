@@ -567,7 +567,8 @@ export function lookAt(
     return {
       item,
       stem,
-      answer: answerKey(fitJosa(item.answer)),
+      // 보기마다 그림인 문항의 정답은 이름이 아니라 정답 그림으로 센다.
+      answer: choices ? choices[0] : answerKey(fitJosa(item.answer)),
       exact: stemKey(stem) + tail,
       scaled: tail ? { ...scaled, key: scaled.key + tail } : scaled,
       shape: shapeKey(stem) + tail,

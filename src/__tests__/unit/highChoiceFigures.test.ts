@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { ExamStudyDraft } from "@/contracts/examStudy.contract";
-import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { choiceTwin, highItemFamilies } from "@/lib/examStudy/families/high";
 import { createHighItemFamily } from "@/lib/examStudy/families/high/family";
 import { choiceFigureKey } from "@/lib/examStudy/families/high/figureKey";
 import { lookAt, Taken } from "@/lib/examStudy/families/high/more";
@@ -15,6 +15,7 @@ import { contentDigest } from "@/lib/examStudy/identity";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { planChoiceFigures } from "@/lib/problem/choiceFigureIndex";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { mutations } from "../../../scripts/qa/high-items/mutations";
 import {
   choiceFigureSample,
   isFunctionGraph,
@@ -138,6 +139,31 @@ describe("보기마다 그림인 객관식", () => {
       circles: [{ center: [0, 0], r: 2 }],
     });
     expect(choiceFigureKey(wide)).toBe(choiceFigureKey(SAMPLE_FIGURES[1]));
+  });
+
+  it("같은 보기 · 같은 정답의 열쇠는 «[그림]»이나 정답의 이름이 아니라 그림으로 갈린다", () => {
+    const other = [LINE, ...SAMPLE_FIGURES.slice(1)];
+    const twin = (figures: typeof SAMPLE_FIGURES) =>
+      choiceTwin(family(figures).generate(0, 0));
+    expect(twin(SAMPLE_FIGURES)).toBe(twin(SAMPLE_FIGURES));
+    expect(twin(SAMPLE_FIGURES)).not.toBe(twin(other));
+    const answer = (figures: typeof SAMPLE_FIGURES) => {
+      const s = choiceFigureSample(figures);
+      return lookAt(s, s.args[0])!.answer;
+    };
+    expect(answer(SAMPLE_FIGURES)).toBe(choiceFigureKey(SAMPLE_FIGURES[0]));
+    expect(answer(other)).toBe(choiceFigureKey(LINE));
+  });
+
+  it("변조 검사는 보기 그림이 다섯 다 다르면 «값이 같은 보기»라 하지 않고, 같은 그림이 있으면 잡는다", () => {
+    const f = family();
+    const d = f.generate(0, 0);
+    const run = (draft: ExamStudyDraft) => mutations(f, [draft]);
+    expect(run(d)).not.toContain("값이 같은 보기");
+    const same = d.choiceFigureSpecs!.map((x, i, all) =>
+      i === 4 ? all[3] : x,
+    );
+    expect(run({ ...d, choiceFigureSpecs: same })).toContain("값이 같은 보기");
   });
 
   it("이 칸이 없는 공개한 객관식은 보기 그림 칸 · 조건의 그림 지문이 없다", () => {
