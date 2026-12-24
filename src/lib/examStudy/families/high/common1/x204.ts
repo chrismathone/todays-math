@@ -20,7 +20,7 @@
  * - 발문의 수 하나를 바꾸어도 답이 같은 조건(변조 시험)은 `test`로 뺀다 — sum-of-exponents-with-power-equation은
  *   범위 바로 다음 수가 조건에 맞는 것만, decimal-digits-as-exponents는 분자 · 분모를 키우면 합이 바뀌는 것만.
  */
-import { aim, remark, retext, seat } from "../more";
+import { aim, reline, remark, retext, seat } from "../more";
 import { P } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -157,7 +157,13 @@ export const x204: HighExpansion = {
           "exponent-making-given-product",
         ),
       twin: (a, t) => [mod(a), t].join(","),
-      patch: (item: HighCase) => rest4(item),
+      // 재검토 4: 값이 1이면 앞에 붙인 «i⁴=1이므로»와 같은 까닭이 잇달아 두 번 나왔다. 뒤의 것을 걷는다.
+      patch: (item: HighCase) =>
+        retext(
+          rest4(item),
+          "정해진다. $i^4=1$이므로, 이 값이 $1$이려면",
+          "정해진다. 따라서 이 값이 $1$이려면",
+        ),
       count: 5,
     }),
     "power-in-denominator": more<[number, number, number, number]>({
@@ -373,11 +379,12 @@ export const x204: HighExpansion = {
           JSON.stringify([-a / g, -b / g]),
         ].sort()[0];
       },
+      // 재검토 57: 까닭을 끼워 넣어 문장이 깨졌다. 두 문장으로 나눈다.
       patch: (item: HighCase) =>
         retext(
           item,
-          "$i$의 거듭제곱의 값은 네 항마다",
-          "$i^4=1$이므로 $i$의 거듭제곱의 값은 네 항마다",
+          "계수는 두 항마다, $i$의 거듭제곱의 값은 네 항마다 되풀이되므로 그다음 네 항씩의 합도 모두 $0$이다.",
+          "$i^4=1$이므로 $i$의 거듭제곱의 값은 네 항마다 되풀이되고, 계수는 두 항마다 되풀이된다. 따라서 그다음 네 항씩의 합도 모두 $0$이다.",
         ),
       // 남는 항이 둘인 갈래만 남아, 공개 판이 둘을 쓴 그 갈래의 상한(절반)까지 하나만 늘린다.
       count: 1,
@@ -461,6 +468,11 @@ export const x204: HighExpansion = {
             ];
           }),
           "count-exponents-of-quotient",
+          // 재검토 72 ⑤는 오답 설명만 고친다. 다른 유형을 고치며 고르는 차례가 바뀌어 그 문항이 빠지지 않게 앞에 둔다.
+        ).sort(
+          (u, v) =>
+            Number(JSON.stringify(v.slice(0, 4)) === "[[-3,-2],[2,-3],0,85]") -
+            Number(JSON.stringify(u.slice(0, 4)) === "[[-3,-2],[2,-3],0,85]"),
         ),
       // 분수의 값과 우변이 같으면 범위만 다른 같은 계산이다(검토 78 · 80, 81 · 82와 공개 판 63 · 64).
       twin: (z, w, t) => [z[0] === -w[1] ? 1 : -1, t].join(","),
@@ -492,10 +504,17 @@ export const x204: HighExpansion = {
           // 정답이 가운데에만 놓이지 않게 위 · 아래에 실제로 잘못 센 값을 더 둔다.
           [stride(N, first, 3), "되풀이되는 간격을 $3$으로 보았다."],
           [stride(N, first, 6), "되풀이되는 간격을 $6$으로 보았다."],
-          [
-            v + withRest(N, r2).length,
-            "분수의 값이 $i$인 경우와 $-i$인 경우를 모두 세었다.",
-          ],
+          // 재검토 72 ⑤: 우변이 1 · -1이면 i^n과 (-i)^n이 같은 n에서 그 값이 되어 «둘 다 센» 값이 정답과 같다.
+          // 그때는 우변의 부호를 반대로 한 값까지 센 것(짝수 전부)으로 짓는다.
+          t % 2 === 0
+            ? [
+                v + withRest(N, (r + 2) % 4).length,
+                `분수의 $n$제곱의 값이 $${t === 0 ? -1 : 1}$인 경우까지 세었다.`,
+              ]
+            : [
+                v + withRest(N, r2).length,
+                "분수의 값이 $i$인 경우와 $-i$인 경우를 모두 세었다.",
+              ],
           [
             withRest(N, r2).length,
             `분수의 값을 $${neg ? "i" : "-i"}$로 보고 세었다.`,
@@ -613,6 +632,13 @@ export const x204: HighExpansion = {
           [a, b].sort((p, q) => p - q).join(","),
         ];
       },
+      // 재검토 92: 뒤의 지수가 2이면 «제곱이 -i이므로 제곱은 (-i)^1=-i»로 같은 식을 되풀이했다.
+      patch: (item: HighCase) =>
+        retext(
+          item,
+          /\\right\)\^2=(\\dfrac\{[^{}]+\}\{\d+\}=-?i)\$이므로 \$\\left\(\\dfrac\{[^{}]+\}\{\\sqrt\{\d+\}\}\\right\)\^\{2\}=\(-?i\)\^\{1\}=-?i\$이다\./g,
+          "\\right)^{2}=$1$이다.",
+        ),
       count: 5,
     }),
     "conjugate-powers-sum-real": more<[Z, number]>({
@@ -648,7 +674,8 @@ export const x204: HighExpansion = {
           `${power[0]} 처음에 본 것처럼 $\\overline{z^{${k}}}=(\\overline{z})^{${k}}$이므로 ${real2.replace(/^따라서 /, "")}`,
           `$z^{${k}}$은 바르게 구했으나 주어진 식이 실수인 까닭을 쓰지 않았다.`,
           // 지수가 3이면 네 개씩 묶을 수 없다(검토 106).
-          `${k < 4 ? "$z$를 차례로 세 번 곱해도 되고" : "네제곱이 실수임을 이용하여 네 개씩 묶어도 되고"}, $z^{${k}}$과 $(\\overline{z})^{${k}}$을 각각 계산하여 두 허수부분이 서로 지워짐을 보여도 된다.`,
+          // 재검토 98~100: 지수가 4의 배수이면 z^k과 그 켤레가 모두 실수라 «지워질 허수부분»이 없다.
+          `${k < 4 ? "$z$를 차례로 세 번 곱해도 되고" : "네제곱이 실수임을 이용하여 네 개씩 묶어도 되고"}, $z^{${k}}$과 $(\\overline{z})^{${k}}$을 각각 계산하여 ${k % 4 === 0 ? "두 수가 모두 실수임" : "두 허수부분이 서로 지워짐"}을 보여도 된다.`,
           power[3],
         ] as const;
         const [head, tail] = last.split("이고, ");
@@ -711,16 +738,28 @@ export const x204: HighExpansion = {
           "실수부분의 식과 허수부분의 식을 서로 바꾸어 견주었다.",
         ] as const;
         // 밑의 세제곱은 제곱을 한 번 더 곱한 것이라 앞 줄의 제곱을 되풀이하지 않는다(검토 111).
+        // 재검토 102 · 104: 지수가 세 제곱이면 «네제곱이 실수임»을 쓸 수 없어, 세제곱의 전개로 바꾼다.
         const cube =
           k === 3
             ? ([
                 `따라서 $(${zt(z)})^{3}=${zp(sq(z))}(${zt(z)})=${zt(D)}$이다.`,
                 p2[1],
-                p2[2],
+                `$(${zt(z)})^3$을 세제곱의 곱셈 공식으로 전개하여 계산해도 된다.`,
                 p2[3],
               ] as const)
             : p2;
-        return { ...item, steps: [p0, sqLine, cube, merged, last] };
+        // 재검토 102 · 104: i의 지수가 홀수이면 -1의 거듭제곱만으로는 나타낼 수 없다.
+        const first =
+          a % 2 === 1 && typeof p0 !== "string"
+            ? ([
+                p0[0],
+                p0[1],
+                `$i^2=-1$을 써서 $i^{${a}}=(i^2)^{${(a - 1) / 2}}\\times i$처럼 $-1$의 거듭제곱과 $i$의 곱으로 고쳐도 된다.`,
+                p0[3],
+                ...(p0.length > 4 ? [p0[4]] : []),
+              ] as unknown as typeof p0)
+            : p0;
+        return { ...item, steps: [first, sqLine, cube, merged, last] };
       },
       count: 5,
     }),
@@ -746,8 +785,17 @@ export const x204: HighExpansion = {
       // 조건에 맞는 n이 같으면(부호와 개수가 같으면) 밑과 범위만 다른 같은 계산이다(검토 117과 공개 판 93).
       twin: (_z, s, N) =>
         [s, withRest(N, s === "양" ? 0 : 4, 8).length].join(","),
-      patch: (item: HighCase, _z: Z, s: string, N: number, under: number) => {
+      patch: (item: HighCase, z: Z, s: string, N: number, under: number) => {
         const v = withRest(N, s === "양" ? 0 : 4, 8).length;
+        // 재검토 106~110: 몫 q가 0이면(n이 1, 2, 3) 지수가 0인 거듭제곱이 나왔다. 63~66처럼 작은 n을 먼저 밝히고 q를
+        // 자연수로 둔다.
+        const [w, w2, w3] = [zt(z), zt(sq(z)), zt(zpow(z, 3))];
+        const four = zpow(z, 4)[0];
+        item = reline(
+          item,
+          1,
+          `$n=1$, $2$, $3$일 때의 값은 차례로 $${w}$, $${w2}$, $${w3}$으로 모두 허수이므로 실수가 아니다. 따라서 $n\\ge 4$이고, $n$을 $4$로 나눈 몫을 자연수 $q$라 하면 $(${w})^n$은 $0$이 아닌 실수 $(${four})^q$에 나머지만큼 $${w}$를 더 곱한 수이다. 나머지가 $1$, $2$, $3$일 때 더 곱하는 수는 위의 세 허수이므로 그 곱도 허수이고, $n$은 $4$의 배수이어야 한다.`,
+        );
         const list: Wrong[] = [
           [v - 1, "조건에 맞는 처음의 수 하나를 빠뜨렸다."],
           [v + 1, "범위를 넘는 수까지 세었다."],
@@ -807,12 +855,10 @@ export const x204: HighExpansion = {
         );
       },
       // 조건에 맞는 n이 같으면 밑의 부호 · 배수와 범위만 다른 같은 계산이다(검토 123과 공개 판 99).
-      twin: (z, t, N) => {
-        const r = [1, 2, 3, 4].find(
-          (k) => zt(zpow([0, Math.sign(sq(z)[1])], k)) === zt(ip(t)),
-        )!;
-        return [r, withRest(N, r).length].join(",");
-      },
+      // 재검토 112 · 114: 범위만 다른 같은 식(공개-99의 (2-2i)^{2n}=8^n×i, (3+3i)^{2n}=18^n×(-1) 둘)이 남았다. 총괄
+      // 결정(식이 같고 범위나 상수, 부호만 다르면 같은 문항)대로, 제곱의 허수부분의 부호와 우변이 같으면 같은 문항으로
+      // 본다. 공개 판이 여섯 가운데 다섯을 써서 남는 것은 하나다(우변을 1로 하면 발문에 «×1»이 남는다).
+      twin: (z, t) => `${Math.sign(sq(z)[1])},${t}`,
       patch: (item: HighCase, z: Z, t: number, N: number, under: number) => {
         const c = sq(z)[1];
         const r = [1, 2, 3, 4].find(
@@ -844,7 +890,7 @@ export const x204: HighExpansion = {
           under,
         );
       },
-      count: 5,
+      count: 1,
     }),
     "length-from-weighted-sum": more<[number]>({
       domain: "항의 수 10~90",
@@ -973,6 +1019,12 @@ export const x204: HighExpansion = {
         spread(
           span(12, 40).map((N) => [N, seat([N])] as [number, number]),
           "zero-sum-blocks",
+          // 재검토 133~137은 해설의 까닭만 고친다. 다른 유형을 줄이며 정답 자리를 맞추는 차례가 바뀌어 문항이 바뀌지
+          // 않게, 그 다섯 범위를 앞에 둔다.
+        ).sort(
+          (u, v) =>
+            Number([36, 32, 20, 40, 33].includes(v[0])) -
+            Number([36, 32, 20, 40, 33].includes(u[0])),
         ),
       twin: (N) => String(N),
       patch: (item: HighCase, N: number, under: number) => {
@@ -993,7 +1045,15 @@ export const x204: HighExpansion = {
           [v + rows.at(-1)!, "항의 수가 가장 많은 경우를 두 번 더했다."],
           [2 * v, "두 수의 차례를 바꾼 것도 세었다."],
         ];
-        return aim({ ...item, wrong: distinct(String(v), list) }, under);
+        // 재검토 133~137: «연속한 네 항의 합은 0»에 까닭이 없었다.
+        return aim(
+          retext(
+            { ...item, wrong: distinct(String(v), list) },
+            "연속한 네 항의 합은 $0$이므로",
+            "$1+i+i^2+i^3=1+i-1-i=0$이고, $i^4=1$이라 $i$의 거듭제곱의 값이 네 항마다 되풀이되므로 연속한 네 항의 합은 늘 $0$이다. 따라서",
+          ),
+          under,
+        );
       },
       count: 5,
     }),
@@ -1062,7 +1122,15 @@ export const x204: HighExpansion = {
               ],
               [V, "주어진 $z\\overline{z}$의 값을 그대로 $n$으로 보았다."],
             ];
-        return aim({ ...item, wrong: distinct(String(v), list) }, under);
+        // 재검토 132: 네 항의 합을 mi-(m+1)-(m+2)i+(m+3)으로 쓰는 까닭(i⁴=1)이 없었다.
+        return aim(
+          retext(
+            { ...item, wrong: distinct(String(v), list) },
+            "시작하는 네 항의 합은 $mi-(m+1)-(m+2)i+(m+3)",
+            "시작하는 네 항의 합은 $i^4=1$이므로 $i^m=i$, $i^{m+1}=-1$, $i^{m+2}=-i$, $i^{m+3}=1$이어서 $mi-(m+1)-(m+2)i+(m+3)",
+          ),
+          under,
+        );
       },
       // 짝수 갈래만 남고, 공개 판이 그 갈래를 둘 써서 갈래의 상한(절반)까지 하나만 늘린다.
       count: 1,
@@ -1140,6 +1208,20 @@ export const x204: HighExpansion = {
         ),
       // 우변이 서로 켤레이면 답의 m, n을 맞바꾼 것이다(검토 164와 공개 판 142).
       twin: (s, t) => [s, Math.min(t, mod(4 - t))].join(","),
+      // 재검토 143~147: «0 이상의 정수 d»로 두어 d=0일 때 지수가 0인 거듭제곱이 나왔다. m=n이면 좌변이 2^s라 우변과
+      // 같지 않음을 먼저 밝히고 d를 자연수로 둔다. 우변이 양의 실수(나머지 0)이면 m=n이 답이 되어 이 글이 맞지 않으므로
+      // 쓰지 않는다.
+      test: (_s, t) => t === 0 && "m=n이 답",
+      patch: (item: HighCase, s: number) =>
+        retext(
+          retext(
+            item,
+            "$m$이 $n$ 이상이면 $0$ 이상의 정수 $d$에 대하여 $m-n=2d$라 할 수 있고,",
+            `$m=n$이면 좌변은 $\\{(1+i)(1-i)\\}^{${s}}=2^{${s}}$이라 우변과 같지 않다. $m$이 $n$보다 크면 자연수 $d$에 대하여 $m-n=2d$라 할 수 있고,`,
+          ),
+          "$d$에 $0$부터 차례로 수를 넣어 확인해도 된다.",
+          "$d$에 $1$부터 차례로 수를 넣어 확인해도 된다.",
+        ),
       count: 5,
     }),
     "weighted-sum-of-power-sums": more<[number, number]>({
