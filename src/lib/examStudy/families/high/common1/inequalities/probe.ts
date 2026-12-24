@@ -728,9 +728,38 @@ function problemInequalities(it: Item): { ineq: string; coef: boolean }[] {
   return first ? [{ ineq: first, coef: false }] : [];
 }
 /**
+ * 한 변이 |이차식|이고 다른 변이 (수)×|일차식|이면, 일차식의 절댓값을 벗긴 두 꼴(± 일차식)을 돌려준다.
+ * |이차식|과 |일차식|을 견주는 문항은 |이차식|과 일차식을 견주는 문항과 한데 견준다(2026-12-24 HC10227 재검토 —
+ * |x²-x-4|≤|3x-4| 의 x 에 1-x 를 넣으면 |x²-x-4|≤|3x+1| 이 되어 |x²-x-4|≥3x+1 과 같은 두 이차식으로 풀리고,
+ * |x²-5x|≤2|x| 는 |x²-x-6|≤2x+4 의 x 에 x+2 를 넣은 |x²-5x|≤2x 와 x≥0 에서 같다). 그 밖의 꼴은 빈 목록이다.
+ */
+export function linearAbsVariants(ineq: string): string[] {
+  const parts = ineq
+    .replace(/\$/g, "")
+    .split(/(\\le(?![a-z])|\\ge(?![a-z])|<|>)/)
+    .map((s) => s.trim());
+  if (parts.length !== 3) return [];
+  const [L, rel, R] = parts as [string, string, string];
+  const quadAbs = (s: string) => /^\|[^|]*x\^2[^|]*\|$/.test(s);
+  const linAbs = (s: string) => /^(\d*)\|([^|^]*x[^|^]*)\|$/.exec(s);
+  const out: string[] = [];
+  for (const [q, l, flip] of [
+    [L, R, false],
+    [R, L, true],
+  ] as const) {
+    const m = linAbs(l);
+    if (!quadAbs(q) || !m) continue;
+    for (const s of ["", "-"]) {
+      const lin = `${s}${m[1]}(${m[2]})`;
+      out.push(flip ? `${lin}${rel}${q}` : `${q}${rel}${lin}`);
+    }
+  }
+  return out;
+}
+/**
  * 4. 같은 문항 — 차시 전체(유형이 달라도)에서 좌변 − 우변의 꼴이 평행이동 · 정수배 배율 · 좌우 뒤집기 · 상수배로
  * 같아지는 두 문항(부등호의 방향 · 등호만 다른 것도 같다). 계수를 구하는 문항과 다른 유형의 문항이 같은 식이면
- * `coef` 로 따로 알린다(묻는 것이 거꾸로다).
+ * `coef` 로 따로 알린다(묻는 것이 거꾸로다). |이차식|과 |일차식|의 부등식은 `linearAbsVariants` 의 꼴로도 견준다.
  */
 export function sameProblemPairs(
   l: HighLessonSpecs,
@@ -745,18 +774,20 @@ export function sameProblemPairs(
   const out: { pair: string; coef: boolean; ineq: [string, string] }[] = [];
   for (const it of itemsOf(l)) {
     const name = `${it.key} #${it.no}`;
-    for (const { ineq, coef } of problemInequalities(it)) {
-      const s = shapeOf(ineq);
-      if (!s) continue;
-      for (const b of seen)
-        if (b.name !== name && sameShape(b.s, s))
-          out.push({
-            pair: `${l.lesson} ${b.name} ~ ${name}`,
-            coef: (b.coef || coef) && b.key !== it.key,
-            ineq: [b.ineq, ineq],
-          });
-      seen.push({ name, key: it.key, coef, s, ineq });
-    }
+    for (const p of problemInequalities(it))
+      for (const ineq of [p.ineq, ...linearAbsVariants(p.ineq)]) {
+        const { coef } = p;
+        const s = shapeOf(ineq);
+        if (!s) continue;
+        for (const b of seen)
+          if (b.name !== name && sameShape(b.s, s))
+            out.push({
+              pair: `${l.lesson} ${b.name} ~ ${name}`,
+              coef: (b.coef || coef) && b.key !== it.key,
+              ineq: [b.ineq, ineq],
+            });
+        seen.push({ name, key: it.key, coef, s, ineq });
+      }
   }
   return out.filter((o, i) => out.findIndex((x) => x.pair === o.pair) === i);
 }

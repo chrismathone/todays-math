@@ -20,6 +20,7 @@ import { key } from "@/lib/examStudy/families/reasoning/high/equivalence";
 import { inequalityLessons } from "@/lib/examStudy/families/high/common1/inequalities";
 import {
   keyedItems,
+  linearAbsVariants,
   overlapPairs,
   sameProblemPairs,
   sameShape,
@@ -702,6 +703,9 @@ describe("HC10227 검토(2026-12-24) — 같은 문제의 열쇠와 유형마다
     "HC10227 abs-inner-split-reason #4 ~ abs-split-coefficients #1",
     "HC10227 abs-quad-vs-linear-reason #1 ~ abs-vs-linear-coefficients-reason #1",
     "HC10227 abs-ge-linear-reason #4 ~ abs-vs-linear-coefficients-reason #3",
+    // |이차식|과 |일차식|을 일차식과 한데 견주자 드러난 짝(2026-12-24 재검토): |x^2+2x-9|≥|3x+3| 의 x 에 x-1 을 넣으면
+    // |x^2-10|≥|3x| 이고, 계수 유형의 둘째(해 2≤x≤5)는 a=10, b=3 에서 |x^2-10|≤3x 이다.
+    "HC10227 abs-vs-abs-product #4 ~ abs-vs-linear-coefficients-reason #2",
   ];
   it("옮기기 · 뒤집기 · 배율 · 부호만 다르거나 부등호의 방향 · 등호만 다른 두 문항이 차시 안에 없다", () => {
     const pairs = sameProblemPairs(l);
@@ -745,6 +749,44 @@ describe("HC10227 검토(2026-12-24) — 같은 문제의 열쇠와 유형마다
       ),
     ).toBe(false);
   });
+  it("|이차식|과 (수)×|일차식|의 부등식은 일차식의 절댓값을 벗긴 꼴로도 견준다", () => {
+    // 검토에서 걸러 낸 실제 쌍 — 옛 126(|x^2-x-4|≤|3x-4|)과 114, 53 과 옛 58
+    const meets = (a: string, b: string) =>
+      linearAbsVariants(a).some((v) =>
+        sameShape(problemShape(v)!, problemShape(b)!),
+      );
+    expect(meets("|x^2-x-4|\\le |3x-4|", "|x^2-x-4|\\ge 3x+1")).toBe(true);
+    expect(meets("|x^2-5x|\\le 2|x|", "|x^2-x-6|\\le 2x+4")).toBe(true);
+    expect(linearAbsVariants("|x^2-5x|\\le 2|x|")).toEqual([
+      "|x^2-5x|\\le2(x)",
+      "|x^2-5x|\\le-2(x)",
+    ]);
+    // 절댓값 안에 절댓값이 있거나 다른 변이 상수 · 이차식이면 견주지 않는다.
+    expect(linearAbsVariants("|x^2-5|x||<6")).toEqual([]);
+    expect(linearAbsVariants("|x^2-4|<3x")).toEqual([]);
+    expect(linearAbsVariants("x^2+5|x+1|-19\\le 0")).toEqual([]);
+  });
+  /** (f-g)(f+g) 의 부호를 두 인수의 부호로 가른 두 경우(T_VS_ABS 의 자리 s = [f 의 x^2 뒤, 부등호, g]) */
+  const productCases = (s: readonly string[]) => {
+    const rel = s[1].trim();
+    const [P, Q] = [`x^2${s[0]}-(${s[2]})`, `x^2${s[0]}+(${s[2]})`];
+    const up = rel === ">" || rel === "\\ge";
+    const eq = rel === "\\le" || rel === "\\ge";
+    const [pos, neg] = eq ? ["\\ge ", "\\le "] : [">", "<"];
+    const cases = up
+      ? [
+          [pos, pos],
+          [neg, neg],
+        ]
+      : [
+          [neg, pos],
+          [pos, neg],
+        ];
+    return cases.map(([a, b]) => {
+      const [tp, tq] = [truthOf(`${P}${a}0`), truthOf(`${Q}${b}0`)];
+      return (x: number) => tp(x) && tq(x);
+    });
+  };
   // 유형마다 그 유형의 핵심 오류 방식. 번호는 저작 차례(1부터)이다.
   const PLANS: Record<string, WrongPlan> = {
     "abs-letter-solution": { ask: "region", ways: ["drop", "keepPos"] },
@@ -801,7 +843,15 @@ describe("HC10227 검토(2026-12-24) — 같은 문제의 열쇠와 유형마다
         "keepNeg",
       ],
     },
-    "abs-vs-abs-product": { ask: "count", ways: ["drop"] },
+    // 곱의 부호를 두 인수의 부호로 가를 때 한 경우를 빠뜨려도 정수의 개수가 같으면 안 된다(2026-12-24 재검토 127 · 129).
+    "abs-vs-abs-product": {
+      ask: "count",
+      ways: ["drop"],
+      custom: [0, 1].map((i) => ({
+        name: `곱의 부호의 ${i ? "둘째" : "첫째"} 경우만 봄`,
+        truth: (s: readonly string[]) => productCases(s)[i],
+      })),
+    },
     "area-tolerance-sum": { ask: "sum", ways: ["dropOuter"] },
     "abs-ge-linear-reason": { ask: "region", ways: ["drop"] },
     "abs-sum-equality": { ask: "count", ways: ["drop"] },
@@ -819,6 +869,27 @@ describe("HC10227 검토(2026-12-24) — 같은 문제의 열쇠와 유형마다
     expect(
       wrongWayFaults(l, { "abs-quad-outer-solution": strict }).join("\n"),
     ).toContain("abs-quad-outer-solution #3 drop");
+  });
+  it("곱의 부호의 한 경우만 본 풀이는 고치기 전의 127 · 129 를 짚는다", () => {
+    // 127 은 두 인수가 모두 음수인 0<x<1, 129 는 3<x<4 를 빠뜨려도 정수의 개수가 그대로였다.
+    const s = l.specs.find((x) => x.key === "abs-vs-abs-product")!;
+    const old = {
+      ...l,
+      specs: [
+        {
+          ...s,
+          args: [
+            [[-6, 1], [0, 3], ">", 4],
+            [[-4, 3], [-1, 4], "<", 0],
+          ],
+        },
+      ],
+    } as unknown as HighLessonSpecs;
+    const plan = { "abs-vs-abs-product": PLANS["abs-vs-abs-product"] };
+    expect(wrongWayFaults(old, plan)).toEqual([
+      "HC10227 abs-vs-abs-product #1 곱의 부호의 첫째 경우만 봄: |x^2+x-3|>|4x-3|",
+      "HC10227 abs-vs-abs-product #2 곱의 부호의 둘째 경우만 봄: |x^2-x-8|<|2x-4|",
+    ]);
   });
   it("계수 · 문자 유형도 핵심 오류 방식으로는 정답이 나오지 않는다", () => {
     // x^2+a|x-c|+b<0 의 해 α<x<β 에서 a+b: 절댓값을 그냥 벗기면 x^2+ax+(b-ac)=(x-α)(x-β) 이다.
