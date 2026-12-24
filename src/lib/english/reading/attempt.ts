@@ -15,14 +15,14 @@ export interface ReadingStep {
   kind: "변형" | "독해" | "답안";
   /** 원 지문을 같이 보이는가 */
   passage: boolean;
-  /** 이 걸음에서 푸는 문항 — 종이 차례(세트 안 번호 차례). `asGiven` 이면 받은 차례 */
+  /** 이 걸음에서 푸는 문항 — 세트 안 차례. `asGiven` 이면 받은 차례 */
   questionIds: string[];
 }
 
 /**
  * 이번 차수의 걸음 — 낼 문항이 하나도 없는 묶음은 건너뛴다(오답만 다시).
  * 답만 넣는 과제(`single`)는 종이로 풀므로 묶음을 가르지 않고 세트마다 한 걸음이다.
- * `asGiven` 은 묶음 안의 문항을 `questionIds` 의 차례로 세운다(섞은 과제를 푸는 중) — 묶음과 세트의 차례는 늘 종이 그대로다.
+ * `asGiven` 은 묶음 안의 문항을 `questionIds` 의 차례로 세운다(섞은 과제) — 묶음과 세트의 차례는 늘 종이 그대로다.
  */
 export function readingSteps(
   snapshot: EnglishReadingSnapshot,
@@ -59,6 +59,28 @@ export function readingSteps(
     }
   }
   return steps;
+}
+
+/**
+ * 학생 화면의 번호 — 푸는 차례로 1번부터 잇는다. 원 지문이 답을 보여 주는 문항(어법 · 빈칸)을 먼저 내고 묶음 안에서 섞기도 하므로,
+ * 세트의 번호를 그대로 쓰면 4번부터 시작하거나 2번 다음에 1번이 온다. 답만 넣는 과제는 종이의 번호다.
+ */
+export function readingQuestionNumbers(
+  snapshot: EnglishReadingSnapshot,
+  questionIds: readonly string[],
+  rules: Pick<EnglishReadingRules, "answerOnly" | "shuffle">,
+): Map<string, number> {
+  if (rules.answerOnly)
+    return new Map(
+      snapshot.sets.flatMap((set) =>
+        set.questions.map((question) => [question.id, question.number]),
+      ),
+    );
+  return new Map(
+    readingSteps(snapshot, questionIds, { asGiven: rules.shuffle })
+      .flatMap((step) => step.questionIds)
+      .map((id, index) => [id, index + 1]),
+  );
 }
 
 /**

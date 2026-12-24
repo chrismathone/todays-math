@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import {
   dayLabel,
   dayState,
+  itemWord,
   monthCells,
   monthLabel,
   monthTally,
@@ -28,7 +29,6 @@ export function CalendarCard({
   days,
   today,
   onMonth,
-  hint = "날짜를 누르면 그날 과제가 보입니다.",
   failed = null,
 }: {
   month: string;
@@ -36,7 +36,6 @@ export function CalendarCard({
   days: CalendarDayView[] | null;
   today: string;
   onMonth: (month: string) => void;
-  hint?: string;
   /** 달력에 싣지 못한 것 — 빈 날을 «과제가 없는 날»로 읽지 않게 알린다 */
   failed?: string | null;
 }) {
@@ -179,7 +178,7 @@ export function CalendarCard({
                       <p className={s.rowTitle}>{h.title}</p>
                       <p className={s.meta}>
                         <span className={`${s.badge} ${s[`st_${h.state}`]}`}>
-                          {stateWord(h.state, picked, today)}
+                          {itemWord(h, picked, today)}
                         </span>{" "}
                         {h.line}
                       </p>
@@ -201,7 +200,7 @@ export function CalendarCard({
             <p className={s.meta}>
               {days
                 ? days.length
-                  ? hint
+                  ? "날짜를 누르면 그날 과제가 보입니다."
                   : failed
                     ? ""
                     : "이 달에는 과제가 없습니다."

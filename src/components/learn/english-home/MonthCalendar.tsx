@@ -3,7 +3,7 @@
 /**
  * 영어 홈의 넓은 달력(와이어 A «달력이 본문» — 원장님 2026-12-24). 칸 안에 그날 과제가 한 줄씩 서고, 지금 할 수 있는 줄을 누르면 바로
  * 그 과제로 간다(«일정을 클릭하면 바로 영어 듣기나 지문 풀이로 이동»). 끝낸 줄 · 아직 날이 안 된 듣기 · 날짜 · «외 n개»는 그날
- * 과제를 모두 펼친다.
+ * 과제를 모두 펼친다. 어느 과제가 어느 날에 서는지는 자료(`homeRows.ts` · `calendarView.ts`)가 정한다.
  *
  * 🔴 칸 높이는 달마다 하나다 — 과제가 많은 주만 커지면 오늘 테두리의 크기가 날마다 달라진다(«테두리를 항상 같은 크기로»).
  */
@@ -18,11 +18,11 @@ import {
 
 import {
   dayLabel,
+  itemWord,
   monthCells,
   monthLabel,
   monthTally,
   shiftMonth,
-  stateWord,
   WEEKDAYS,
   type CalendarDayView,
   type CalendarItem,
@@ -163,7 +163,7 @@ function Summary({
     <>
       {tally.length ? (
         <p className={s.meta}>{tally.join(" · ")}</p>
-      ) : failed ? null : (
+      ) : failed || days.length ? null : (
         <p className={s.meta}>이 달에는 과제가 없습니다.</p>
       )}
       {failed ? (
@@ -257,7 +257,7 @@ function Entry({
   onOpen: () => void;
 }) {
   const kind = item.kind === "listening" ? "듣기" : "지문";
-  const state = stateWord(item.state, date, today);
+  const state = itemWord(item, date, today);
   const shared = {
     className: s.entry,
     "data-state": item.state,
@@ -354,7 +354,7 @@ function DayPop({
               </p>
               <p className={s.meta}>
                 <span className={s.state} data-state={item.state}>
-                  {stateWord(item.state, date, today)}
+                  {itemWord(item, date, today)}
                 </span>{" "}
                 {item.line}
               </p>

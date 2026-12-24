@@ -8,6 +8,7 @@ import {
 
 import { planNextReadingAttempt } from "@/lib/english/reading/attempt";
 import { readingClosedOn } from "@/lib/english/reading/studentFlow";
+import { kstDateTimeLabel } from "@/lib/kstDate";
 
 import { circled } from "../listening/practice-teacher/parts";
 import type {
@@ -66,6 +67,52 @@ export function attemptText(
     `${attempt.correct} / ${attempt.total}`,
     ...(attempt.pending ? [`판정 대기 ${attempt.pending}`] : []),
   ].join(" · ");
+}
+
+/** «42초» · «3분 12초» · «2시간 5분» */
+function spanText(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  const [h, m, sec] = [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ];
+  return (
+    h
+      ? [`${h}시간`, ...(m ? [`${m}분`] : [])]
+      : m
+        ? [`${m}분`, ...(sec ? [`${sec}초`] : [])]
+        : [`${sec}초`]
+  ).join(" ");
+}
+
+/** 푸는 도중에 나간 기록 — 모두 몇 번 · 비운 시간과 한 줄씩. 나간 적이 없으면 null */
+export function leaveSummary(
+  attempts: ReadingStudentRecord["attempts"],
+): { title: string; lines: string[] } | null {
+  let away = 0;
+  const lines = attempts.flatMap((attempt) =>
+    attempt.leaves.map((leave) => {
+      // 돌아온 기록이 없는 채 제출했으면 그때까지다
+      const until = leave.back ?? attempt.submittedAt;
+      const span = until ? Date.parse(until) - Date.parse(leave.at) : null;
+      away += span ?? 0;
+      const [date, time] = kstDateTimeLabel(leave.at).split(" ");
+      return [
+        `${attempt.ordinal}차`,
+        `${ymd(date!)} ${time}`,
+        leave.via === "exit" ? "나가기 누름" : "화면을 벗어남",
+        span === null
+          ? "아직 돌아오지 않음"
+          : `${spanText(span)} 뒤 ${leave.back ? "돌아옴" : "제출"}`,
+      ].join(" · ");
+    }),
+  );
+  if (!lines.length) return null;
+  return {
+    title: `푸는 도중에 나감 ${lines.length}번${away ? ` · 모두 ${spanText(away)}` : ""}`,
+    lines,
+  };
 }
 
 // ── 반별 결과 ─────────────────────────────────────────────

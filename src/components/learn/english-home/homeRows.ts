@@ -39,7 +39,7 @@ export interface HomeRow {
   meta: string;
   /** 하는 날 · 마감 날 — 급한 차례의 열쇠. 없으면 null(맨 뒤) */
   due: string | null;
-  /** 날이 없는 줄이 «몇 일 뒤» 자리에 적는 말 */
+  /** 날이 없는 줄이 «n일 남음» 자리에 적는 말 */
   undated?: string;
   href: string;
   action: string;
@@ -58,7 +58,10 @@ const portionFinished = (portion: HomeworkPortion) =>
 export const byUrgency = (rows: readonly HomeRow[]): HomeRow[] =>
   [...rows].sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
 
-/** 줄 앞의 말과 색 — 듣기든 지문이든 날짜로만 정한다 */
+/**
+ * 줄 앞의 말과 색 — 듣기든 지문이든 날짜로만 정한다. 앞날은 마감이다: «7일 뒤»라고 적으면 7일 뒤에 할 것으로 읽힌다
+ * (원장님 2026-12-24 «마감인데 … 31일날 풀것같이 되어있네»).
+ */
 export function dueWord(
   row: Pick<HomeRow, "due" | "undated">,
   today: string,
@@ -70,7 +73,7 @@ export function dueWord(
   );
   if (left < 0) return { text: `${-left}일 지남`, tone: "late" };
   if (left === 0) return { text: "오늘", tone: "today" };
-  return { text: left === 1 ? "내일" : `${left}일 뒤`, tone: "ahead" };
+  return { text: left === 1 ? "내일까지" : `${left}일 남음`, tone: "ahead" };
 }
 
 /** 할 듣기 — 밀린 몫 · 오늘 몫 · 선생님이 배정한 듣기 */
@@ -135,18 +138,22 @@ export function readingRows(
     }));
 }
 
-function readingState(
-  task: EnglishReadingStudentTask,
-  due: string,
-  today: string,
-): PracticeCalendarState {
-  if (task.status === "submitted") return "done";
-  if (task.status === "open") return "partial";
-  if (due < today) return "missed";
-  return due === today ? "open" : "upcoming";
+/** 오늘 칸에 선 지문의 끝말 — 언제까지인가 */
+function untilWord(due: string | null, today: string): string {
+  if (due === null) return "마감 없음";
+  if (due === today) return "오늘까지";
+  const day = `${Number(due.slice(8))}일까지`;
+  return due.slice(0, 7) === today.slice(0, 7)
+    ? day
+    : `${Number(due.slice(5, 7))}월 ${day}`;
 }
 
-/** 지문 과제 → 달력 — 마감 날의 칸에 선다. 마감 없는 과제는 달력에 없다(«할 과제»에만) */
+/**
+ * 지문 과제 → 달력. 달력의 칸은 «그날 할 것»으로 읽히므로 마감 날에 두지 않는다(원장님 2026-12-24 «오늘부터 할 일로 보이게»):
+ *  - 할 것 · 푸는 중인 것은 오늘 칸 — 낼 때까지 날마다 오늘로 따라온다
+ *  - 낸 것은 낸 날
+ *  - 안 낸 채 마감이 지난 것은 마감 날(듣기의 «안 함»과 같다)
+ */
 export function readingDays(
   tasks: readonly EnglishReadingStudentTask[],
   month: string,
@@ -155,18 +162,28 @@ export function readingDays(
 ): CalendarDayView[] {
   return tasks.flatMap((task) => {
     const due = task.dueDate;
-    if (!due?.startsWith(month)) return [];
     const submitted = task.status === "submitted";
+    const overdue = !submitted && due !== null && due < today;
+    const date = submitted ? (task.submittedOn ?? due) : overdue ? due : today;
+    if (!date?.startsWith(month)) return [];
+    const state: PracticeCalendarState = submitted
+      ? "done"
+      : task.status === "open"
+        ? "partial"
+        : overdue
+          ? "missed"
+          : "open";
+    const word = state === "open" ? untilWord(due, today) : undefined;
     // 안 푼 채 받는 기간이 지난 것만 열 수 없다 — 풀다 만 것은 저장된 답으로 제출할 수 있다
     const openable = !(task.closed && task.status === "new");
     return [
       {
-        date: due,
+        date,
         homeworks: [
           {
             key: task.taskId,
             kind: "reading",
-            state: readingState(task, due, today),
+            state,
             chip:
               submitted && task.score !== null
                 ? `지문 ${task.score}점`
@@ -175,10 +192,12 @@ export function readingDays(
             title: task.title,
             line: submitted
               ? taskStatus(task).text
-              : `${weekdayLabel(due)}까지 · 문항 ${task.total}개`,
+              : `${due && !word ? `${weekdayLabel(due)}까지 · ` : ""}문항 ${task.total}개`,
             link: openable
               ? { href: hrefs.task(task.taskId), action: taskAction(task) }
               : null,
+            word,
+            rolls: !submitted && !overdue && due !== today,
           },
         ],
       },

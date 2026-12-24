@@ -21,22 +21,30 @@ const errorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
 });
 
+/**
+ * 화면이 닫혀도 끝까지 보낼 본문의 크기 — 브라우저는 닫힌 화면의 요청을 모두 더해 64KB 까지만 받고, 넘으면 요청째 거절한다.
+ * 한글은 글자마다 3바이트다. 이보다 긴 답은 보통 요청으로 보낸다.
+ */
+const KEEPALIVE_CHARS = 18_000;
+
 async function request<T>(
   path: string,
   schema: z.ZodType<T>,
   body?: unknown,
 ): Promise<T> {
   let response: Response;
+  const text = body === undefined ? undefined : JSON.stringify(body);
   try {
     response = await fetch(`${READING_STUDENT_BASE}/${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method: text === undefined ? "GET" : "POST",
       cache: "no-store",
       credentials: "same-origin",
-      ...(body === undefined
+      ...(text === undefined
         ? {}
         : {
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
+            body: text,
+            keepalive: text.length <= KEEPALIVE_CHARS,
           }),
     });
   } catch {
@@ -77,6 +85,8 @@ export function createHttpReadingSource(): ReadingSource & ReadingWeeklySource {
     start: (id, input) => request(task(id, "/start"), view, input),
     save: (id, input) => request(task(id, "/answers"), view, input),
     submit: (id, input) => request(task(id, "/submit"), view, input),
+    presence: (id, input) =>
+      request(task(id, "/presence"), z.unknown(), input).then(() => {}),
     review: (id, input) => request(task(id, "/review"), view, input),
     weekly: () => request("weekly", englishReadingWeeklyViewSchema),
     answerWeekly: (input) =>

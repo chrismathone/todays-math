@@ -23,7 +23,14 @@ import {
 
 import { weeklyStaleLine, weekLabel } from "./labels";
 import s from "./reading.module.css";
-import { blank, PassageSheet, QuestionCard, ReviewCard } from "./ReadingParts";
+import {
+  blank,
+  cardColumns,
+  PassageCard,
+  PassageSheet,
+  QuestionCard,
+  ReviewCard,
+} from "./ReadingParts";
 import {
   readingErrorLine,
   readingStale,
@@ -376,14 +383,10 @@ function WeekPage({
         )}
       </div>
       <div className={page.passage ? s.split : undefined}>
-        {page.passage ? (
-          <section className={s.passage} aria-label="지문">
-            <h2>지문</h2>
-            <p className={s.passageText}>{page.passage}</p>
-          </section>
-        ) : null}
+        {page.passage ? <PassageCard passage={page.passage} /> : null}
         <div
           className={page.passage ? s.questions : `${s.questions} ${s.wide}`}
+          data-cols={cardColumns(page.questions.length)}
         >
           {page.questions.map((original, index) => {
             const { id, taskTitle, setTitle } = original;

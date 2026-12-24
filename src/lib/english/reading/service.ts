@@ -17,12 +17,14 @@ import {
   englishReadingGrantSchema,
   englishReadingJudgeSchema,
   englishReadingTaskCreateSchema,
+  type EnglishReadingLeave,
   type EnglishReadingQuestion,
   type EnglishReadingRules,
   type EnglishReadingSnapshot,
   type EnglishReadingVerdict,
 } from "@/contracts/englishReading.contract";
 import {
+  englishReadingStudentPresenceSchema,
   englishReadingStudentReviewSchema,
   englishReadingStudentSaveSchema,
   englishReadingStudentStartSchema,
@@ -36,9 +38,11 @@ import {
 } from "@/contracts/englishReadingSuggestion.contract";
 import { kstDateOf } from "@/lib/kstDate";
 
+import { readingQuestionNumbers } from "./attempt";
 import { freezeReadingTask, type ReadingSourceSet } from "./freeze";
 import { judgeReadingAttempts } from "./grade";
 import {
+  readingFlowPresence,
   readingFlowReview,
   readingFlowSave,
   readingFlowStart,
@@ -65,6 +69,7 @@ import {
   taskAttempts,
   taskTargets,
   updateAttempt,
+  updateAttemptLeaves,
   updateTarget,
   updateTask,
   type AttemptRow,
@@ -206,11 +211,15 @@ export interface ReadingStudentRecord {
   /** 가장 최근 제출 차수의 번호와 판 번호 — 판정을 적을 때 둘 다 보낸다. 제출한 차수가 없으면 둘 다 null */
   attempt: number | null;
   revision: number | null;
-  attempts: AttemptSummary[];
+  /** `leaves` 는 푸는 도중에 나간 기록 — 차례대로 */
+  attempts: (AttemptSummary & { leaves: EnglishReadingLeave[] })[];
   questions: {
     id: string;
     setId: string;
+    /** 세트 안 번호 */
     number: number;
+    /** 학생 화면의 번호 — `askedIn` 차수에서 본 것(푸는 차례로 매긴다). 낸 적이 없으면 null */
+    shownAs: number | null;
     type: EnglishReadingQuestion["type"];
     grading: EnglishReadingQuestion["grading"];
     /** 이 문항을 낸 가장 최근 **제출한** 차수 — 제출한 차수에서 낸 적이 없으면 null */
@@ -424,6 +433,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
         correct: attempt.grade?.correct ?? null,
         pending: attempt.grade?.pending ?? null,
         total: attempt.grade?.total ?? null,
+        leaves: attempt.state.leaves ?? [],
       })),
       questions: task.snapshot.sets.flatMap((set) =>
         set.questions.map((question) => {
@@ -441,6 +451,13 @@ export function createReadingService(deps: ReadingServiceDeps) {
             id: question.id,
             setId: set.id,
             number: question.number,
+            shownAs: asked
+              ? readingQuestionNumbers(
+                  task.snapshot,
+                  asked.state.questionIds,
+                  task.rules,
+                ).get(question.id)!
+              : null,
             type: question.type,
             grading: question.grading,
             askedIn: asked?.ordinal ?? null,
@@ -884,6 +901,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
             open: row.open,
             lastScore: row.last_score === null ? null : Number(row.last_score),
             bestScore: row.best_score === null ? null : Number(row.best_score),
+            submittedOn: row.submitted_on,
           },
           today,
         ),
@@ -1026,6 +1044,32 @@ export function createReadingService(deps: ReadingServiceDeps) {
           await taskAttempts(tx, taskId, session.studentId),
           now,
         );
+      });
+    },
+
+    /** 푸는 도중에 화면을 나가고 돌아온 신호 — 적을 것이 없으면(늦게 온 신호) 말없이 버린다 */
+    async presence(
+      session: ReadingStudentSession,
+      taskId: string,
+      raw: unknown,
+    ): Promise<void> {
+      const parsed = englishReadingStudentPresenceSchema.safeParse(raw);
+      if (!parsed.success) throw readingInvalid("요청이 올바르지 않습니다.");
+      const now = deps.now();
+      await db.transaction(async (tx) => {
+        const { attempts } = await studentTask(
+          tx,
+          session,
+          taskId,
+          kstDateOf(now),
+          true,
+        );
+        const next = readingFlowPresence(attempts, parsed.data, now);
+        if (next)
+          await updateAttemptLeaves(tx, {
+            id: next.attempt.id,
+            leaves: next.state.leaves!,
+          });
       });
     },
 

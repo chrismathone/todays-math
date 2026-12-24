@@ -18,10 +18,12 @@ import {
   ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
   englishReadingTaskCreateSchema,
   type EnglishReadingGrade,
+  type EnglishReadingLeave,
   type EnglishReadingRules,
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import type { EnglishReadingSuggestion } from "@/contracts/englishReadingSuggestion.contract";
+import { readingQuestionNumbers } from "@/lib/english/reading/attempt";
 import {
   freezeReadingTask,
   type ReadingSourceSet,
@@ -84,6 +86,7 @@ interface Attempt {
   questionIds: string[];
   answers: Record<string, string>;
   grade: EnglishReadingGrade | null;
+  leaves: EnglishReadingLeave[];
 }
 interface Target {
   studentId: string;
@@ -156,7 +159,11 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
   function attempt(
     snapshot: EnglishReadingSnapshot,
     answers: Record<string, string>,
-    options: { open?: boolean; previous?: Attempt } = {},
+    options: {
+      open?: boolean;
+      previous?: Attempt;
+      leaves?: EnglishReadingLeave[];
+    } = {},
   ): Attempt {
     const { previous } = options;
     const all = snapshot.sets.flatMap((set) => set.questions.map((q) => q.id));
@@ -179,6 +186,7 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
             { questionIds, answers },
             previous?.grade,
           ),
+      leaves: options.leaves ?? [],
     };
   }
   /** 판정을 제출한 차수들에 적는다 — 바뀐 차수의 판 번호가 오른다. 과제에 없는 문항이면 거짓 */
@@ -256,7 +264,23 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         // 1차를 내고 틀린 문항을 다시 푸는 중 — 판정 대기 둘은 1차의 답이다
         target(id(21), [
           first,
-          attempt(both, { s1q2: "2" }, { open: true, previous: first }),
+          attempt(
+            both,
+            { s1q2: "2" },
+            {
+              open: true,
+              previous: first,
+              // 도중에 두 번 나갔고, 둘째는 아직 돌아오지 않았다
+              leaves: [
+                {
+                  at: `${today}T03:02:10.000Z`,
+                  back: `${today}T03:05:22.000Z`,
+                  via: "exit",
+                },
+                { at: `${today}T03:09:00.000Z`, back: null, via: "away" },
+              ],
+            },
+          ),
         ]),
         target(id(22), [
           attempt(both, {
@@ -409,7 +433,10 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       revokedAt: entry.revokedAt,
       attempt: last?.ordinal ?? null,
       revision: last?.revision ?? null,
-      attempts: entry.attempts.map(summary),
+      attempts: entry.attempts.map((attempt) => ({
+        ...summary(attempt),
+        leaves: attempt.leaves,
+      })),
       questions: task.snapshot.sets.flatMap((set) =>
         set.questions.map((question) => {
           // 서비스(`readRecord`)와 같은 규칙 — 답은 제출한 차수의 것만, 푸는 중인 차수는 번호만 알린다
@@ -425,6 +452,13 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
             id: question.id,
             setId: set.id,
             number: question.number,
+            shownAs: asked
+              ? readingQuestionNumbers(
+                  task.snapshot,
+                  asked.questionIds,
+                  task.rules,
+                ).get(question.id)!
+              : null,
             type: question.type,
             grading: question.grading,
             askedIn: asked?.ordinal ?? null,

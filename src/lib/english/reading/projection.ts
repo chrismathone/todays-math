@@ -27,7 +27,11 @@ import { negationSpans } from "@/lib/promptNegation";
 
 import { englishOptionLayout } from "../options";
 import { isEnglishUnderlineType, splitEnglishUnderline } from "../underline";
-import { planNextReadingAttempt, readingSteps } from "./attempt";
+import {
+  planNextReadingAttempt,
+  readingQuestionNumbers,
+  readingSteps,
+} from "./attempt";
 
 /** 정답 · 해설을 이 학생에게 열었나 — 제출하지 않은 학생에게는 어느 방식이든 열지 않는다 */
 export function readingReleased(
@@ -159,9 +163,13 @@ export function projectReadingStudentView(input: {
   if (current) {
     const steps = readingSteps(snapshot, current.state.questionIds, {
       single: rules.answerOnly,
-      // 푸는 동안만 섞은 차례다 — 결과와 해설은 종이 차례로 돌아온다
-      asGiven: rules.shuffle && !submitted,
+      asGiven: rules.shuffle,
     });
+    const numbers = readingQuestionNumbers(
+      snapshot,
+      current.state.questionIds,
+      rules,
+    );
     stepCount = Math.max(steps.length, 1);
     const at = Math.min(current.state.step, stepCount - 1);
     const questionOf = new Map(
@@ -177,7 +185,7 @@ export function projectReadingStudentView(input: {
           const question = questionOf.get(id)!;
           return {
             id,
-            number: question.number,
+            number: numbers.get(id)!,
             label: question.type,
             kind: question.key.kind,
             choices: question.options.length,

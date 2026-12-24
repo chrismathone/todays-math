@@ -22,6 +22,7 @@ import {
   JUDGE_TEXT,
   keptPicks,
   keyText,
+  leaveSummary,
   NO_NAME,
   openOrdinal,
   pickOf,
@@ -96,6 +97,7 @@ export function StudentRecord({
   const askable =
     record && !record.revokedAt && !cancelled ? unsuggested(record).length : 0;
   const suggested = record ? suggestedPicks(record, verdicts) : [];
+  const leaves = record ? leaveSummary(record.attempts) : null;
   /** 제안이 보이는 표는 판정 칸을 넓힌다 */
   const wide = Object.keys(record?.suggestions ?? {}).length > 0;
 
@@ -289,6 +291,20 @@ export function StudentRecord({
               응시 {record.attempts.length}번 · 모두 {limitOf(record)}번까지
             </li>
           </ul>
+          {leaves ? (
+            <details className={t.leaves}>
+              <summary>{leaves.title}</summary>
+              <ul>
+                {leaves.lines.map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
+              <p>
+                «화면을 벗어남»은 창을 닫거나 다른 탭 · 앱으로 옮기거나 화면이
+                꺼진 것입니다. 5초 안에 돌아온 것은 세지 않습니다.
+              </p>
+            </details>
+          ) : null}
           {leftOut ? (
             <p className={s.note} style={{ marginBottom: 16 }}>
               마지막 응시에 나오지 않은 오답이 {leftOut}개 있습니다. 응시 횟수를
@@ -340,7 +356,7 @@ export function StudentRecord({
               >
                 <colgroup>
                   <col style={{ width: 56 }} />
-                  <col style={{ width: 96 }} />
+                  <col style={{ width: 116 }} />
                   <col />
                   <col />
                   <col style={{ width: wide ? 240 : 128 }} />
@@ -368,7 +384,16 @@ export function StudentRecord({
                     return (
                       <tr key={question.id}>
                         <td className={s.num}>{question.number}</td>
-                        <td>{question.type}</td>
+                        <td>
+                          {question.type}
+                          {/* 학생 화면은 푸는 차례로 번호를 매긴다 — 학생이 말하는 번호를 여기서 찾는다 */}
+                          {row.shownAs !== null &&
+                          row.shownAs !== question.number ? (
+                            <small className={t.shownAs}>
+                              학생 화면 {row.shownAs}번
+                            </small>
+                          ) : null}
+                        </td>
                         <td className={t.answer}>
                           {/* 앱 글꼴의 원문자는 글자보다 작다 — 편집 화면과 같은 값으로 키운다 */}
                           {/^[①-⑳]$/.test(answerText(row)) ? (

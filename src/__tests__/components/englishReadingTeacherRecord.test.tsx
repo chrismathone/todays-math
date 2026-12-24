@@ -124,6 +124,38 @@ describe("한 학생의 답과 판정", () => {
     ).toEqual(["100점", "100점", "100점", "1번", "목표 도달"]);
   });
 
+  it("푸는 도중에 나간 기록을 응시 아래에 접어 둔다 — 나간 적이 없으면 없다", async () => {
+    const task = await w.give();
+    const session = { studentId: KIM };
+    await w.service.start(session, task.id, { attempt: 1 });
+    await w.service.presence(session, task.id, { attempt: 1, event: "exit" });
+    await w.solve(task.id, KIM, { 1: "4", 2: "2" });
+    await w.solve(task.id, LEE, { 1: "4", 2: "2" });
+    await openStudent("김하나");
+    const title = screen.getByText(/^푸는 도중에 나감 1번/);
+    expect(title.closest("details")).not.toHaveAttribute("open");
+    expect(title.closest("details")).toHaveTextContent(
+      /1차 · 26\.12\.23 10:00 · 나가기 누름/,
+    );
+    cleanup();
+    await openStudent("이둘");
+    expect(screen.queryByText(/푸는 도중에 나감/)).toBeNull();
+  });
+
+  it("학생 화면의 번호가 세트의 번호와 다르면 같이 적는다", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const task = await w.give({
+      rules: { ...ENGLISH_READING_DEFAULT_RULES, shuffle: true },
+    });
+    await w.solve(task.id, KIM, { 1: "4", 2: "2", 3: "discover" });
+    await openStudent("김하나");
+    // 어법은 첫 묶음에 혼자라 섞여도 1번이다. 둘째 묶음은 3 · 4 · 2 차례로 섞였다
+    expect(line(1)).not.toHaveTextContent("학생 화면");
+    expect(line(2)).toHaveTextContent("학생 화면 4번");
+    expect(line(3)).toHaveTextContent("학생 화면 2번");
+    expect(line(4)).toHaveTextContent("학생 화면 3번");
+  });
+
   it("학생이 해설만 열어 봐도 409 다 — 답과 판정이 그대로면 고른 것이 남아 바로 다시 저장한다", async () => {
     const task = await w.give();
     await w.solve(task.id, KIM, { 1: "4", 2: "2", 4: "They do." });
