@@ -22,10 +22,10 @@ const wide = draftsOf(highExpansionFamilies());
 /** 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
 const CELLS = {
   "기본 객관식": 25,
-  "기본 단답형": 20,
+  "기본 단답형": 15,
   "기본 서술형": 15,
-  "응용 객관식": 20,
-  "응용 단답형": 24,
+  "응용 객관식": 18,
+  "응용 단답형": 29,
   "응용 서술형": 20,
   "심화하 객관식": 25,
   "심화하 단답형": 20,
@@ -163,6 +163,21 @@ describe(`${LESSON} 확장 판`, () => {
         for (const [, math] of text.matchAll(/\$([^$\n]+)\$/g))
           expect(math.includes("?"), `${f.id} ${math}`).toBe(false);
       });
+  });
+
+  it("나머지의 값을 묻는 문항은 나머지를 구하지 않고 P에 넣기만 해서는 답이 나오지 않는다", () => {
+    // 검토 msg_f2a8912e1835 의 3: P(x)−R(x)는 넣는 수에서 0이 될 수 있다(몫이 그 수에서 0).
+    let seen = 0;
+    for (const { f, items } of wide)
+      items.forEach((d) => {
+        const m = /P\(x\)=\(x-1\)\^\{(\d+)\}\+x(?:\^\{(\d+)\})?([+-]\d+)\$.*R\((-?\d+)\)/.exec(d.content);
+        if (!m) return;
+        const [a, b, c, p] = [Number(m[1]), Number(m[2] ?? 1), Number(m[3]), Number(m[4])];
+        const answer = Number(d.answer.replaceAll("$", ""));
+        expect((p - 1) ** a + p ** b + c, `${f.id} ${d.content}`).not.toBe(answer);
+        seen++;
+      });
+    expect(seen).toBeGreaterThanOrEqual(5);
   });
 
   it("늘린 객관식은 한 유형 안에서 한 정답 번호가 둘을 넘지 않는다", () => {

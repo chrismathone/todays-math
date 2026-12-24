@@ -21,8 +21,10 @@
  * - sum-of-even-powers-of-one-minus-root-and-conjugate: 공개한 지수 2~6이 이미 한 갈래(지수의 절반이 3의 배수가
  *   아님)에 셋을 써 그 갈래가 절반에 닿았고, 지수 9 이상은 답이 3⁹ 꼴(수만 단위)로 커져 계산 부담만 늘어난다.
  */
-import { more, type HighCase, type HighExpansion } from "../spec";
+import { reline, remark, rewrong } from "../more";
+import { fitJosa, more, type HighCase, type HighExpansion } from "../spec";
 import { c18 } from "./cubics";
+import { poly, sgn, tm, wrap } from "./cubics/kit";
 import { grid, spread } from "./grid";
 import { nonzero, seated, span } from "./xcubic";
 import { x18Extra } from "./x18extra";
@@ -86,6 +88,93 @@ const answerOf =
  */
 const endMatters = (key: string) => (N: number) =>
   answerOf(key)(N) === answerOf(key)(N + 1) && "끝을 하나 늘려도 답이 같음";
+/* ── HC10218 독립 검토(msg_f2a8912e1835) 뒤의 손질 ── */
+
+/** 채점 줄 `at`의 대안 칸 끝에 한 문장을 더한다. */
+const alsoAlt = (item: HighCase, at: number, text: string): HighCase => {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  return remark(item, at, 2, `${line[2]} ${text}`);
+};
+/**
+ * 채점 줄이 아닌 줄 `from`을 `keep`(그 줄에 남길 앞부분)과 나머지로 갈라, 나머지를 다음 채점 줄 `from+1`의 만점 문장
+ * 앞에 붙인다(그 판단을 기준이 보게 한다). 서술형은 풀이가 다섯 줄 아래로 줄면 안 되므로 줄을 지우지 않는다.
+ */
+const foldInto = (item: HighCase, from: number, keep: string, moved: string): HighCase => {
+  const [line, next] = [item.steps[from], item.steps[from + 1]];
+  if (typeof line !== "string" || typeof next === "string") throw Error(`${from}번 줄을 접을 수 없습니다.`);
+  return reline(remark(item, from + 1, 0, `${moved} ${next[0]}`), from, keep);
+};
+/** 거듭제곱을 줄인 줄 «…이므로 좌변은 X이다.»를 줄이는 부분과 좌변의 결과로 가른다. */
+function splitReduced(line: string): [keep: string, moved: string] {
+  const m = /^(.*?)(이고 \$\\omega\^2=-\\omega-1\$이므로|이므로) 좌변은 (\$[^$]+\$)이다\.$/.exec(line);
+  if (!m) throw Error(`좌변을 줄인 줄을 읽을 수 없습니다: ${line}`);
+  return [`${m[1]}이다.`, `${m[2] === "이므로" ? "따라서" : "$\\omega^2=-\\omega-1$이므로"} 좌변은 ${m[3]}이다.`];
+}
+/** 첫 문장과 나머지로 가른다. */
+function splitFirst(line: string): [string, string] {
+  const at = line.indexOf("이다. ");
+  if (at < 0) throw Error(`문장을 가를 수 없습니다: ${line}`);
+  return [line.slice(0, at + 3), line.slice(at + 4)];
+}
+/** b ≠ 0 일 때 «y=pω+q 에서 ω=…» 의 오른쪽 */
+const omegaOf = (p: number, q: number) => {
+  const top = `y${sgn(-q)}`;
+  if (p === 1) return top;
+  if (p === -1) return `-(${top})`;
+  return `${p < 0 ? "-" : ""}\\dfrac{${top}}{${Math.abs(p)}}`;
+};
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+/**
+ * 두 근 pω+q, pω̄+q 의 열쇠. ω̄=−1−ω 이므로 (p, q)와 (−p, q−p)는 같은 두 근이고(이름만 바뀜), 두 근을 함께 몇 배
+ * 한 것(부호 포함)도 판단이 같다 — 검토 55: −2ω+2 = 2(ω̄+2) 는 공개-52 의 두 근의 2배였다.
+ */
+const rootsKey = (p: number, q: number) =>
+  [
+    [p, q],
+    [-p, q - p],
+  ]
+    .map(([u, v]) => {
+      const g = gcd(u, v) || 1;
+      const s = Math.sign(u) || Math.sign(v);
+      return `${(s * u) / g},${(s * v) / g}`;
+    })
+    .sort()[0];
+/** x²+x+1 로 나눌 다항식 x^a + x^b + c 를 x³=1 로 줄인 식(높은 차수부터) */
+const reducedPoly = (a: number, b: number, c: number) => {
+  const cs = [0, 0, c];
+  cs[2 - (a % 3)] += 1;
+  cs[2 - (b % 3)] += 1;
+  return poly(cs);
+};
+/** 차례 `drop`의 줄(채점 줄이 아닌 해설 줄)을 뺀다. */
+const dropLine = (item: HighCase, drop: number): HighCase => {
+  if (typeof item.steps[drop] !== "string") throw Error(`${drop}번 줄은 채점 줄입니다.`);
+  return { ...item, steps: item.steps.filter((_, i) => i !== drop) };
+};
+/** a + b·x 꼴 두 짝 가운데 차례가 앞선 것(이름만 바뀐 두 조건을 한 열쇠로) */
+const first = (...keys: string[]) => [...keys].sort()[0];
+
+/** 공개한 make 에 더하는 채점 기준의 다른 풀이(검토 5) */
+const ALT = {
+  threeTerm: "$\\omega$에 대하여 정리한 식에 $\\omega^2+\\omega=-1$을 넣어 하나의 수로 정리해도 된다.",
+  realPair:
+    "$\\omega^3=1$에서 $\\dfrac{1}{\\omega}=\\omega^2=-1-\\omega$, $\\dfrac{1}{\\overline{\\omega}}=\\omega$를 얻어도 된다.",
+  weighted:
+    "지수를 $3$으로 나눈 나머지에 따라 $\\omega$, $\\omega^2$, $1$로 바꾸고 그 계수를 따로 모은 풀이는 묶음의 합을 구하지 않아도 이 기준의 점수를 준다.",
+  shiftedSquare: "$(1+\\omega)^2=1+2\\omega+\\omega^2=\\omega$를 구해 지수를 줄여도 된다.",
+  shiftedReduce:
+    "$(1+\\omega)^2=\\omega$로 줄인 풀이는 남은 $\\omega$의 거듭제곱을 $\\omega^3=1$로 줄여 같은 값을 얻으면 이 기준의 점수를 준다.",
+  sixCases:
+    "나머지가 $0$부터 $5$까지인 여섯 경우에 $\\omega^{2n}-\\omega^{n}+1$을 직접 계산해 $0$인지 가린 풀이는 여섯 값이 서로 다름을 따로 밝히지 않아도 이 기준의 점수를 준다. $(\\omega^{n}+1)(\\omega^{2n}-\\omega^{n}+1)=\\omega^{3n}+1=(-1)^{n}+1$을 써도 된다.",
+  cubeSum:
+    "$\\omega^{n}=-1$이면 $\\omega^{2n}-\\omega^{n}+1=3$이므로, 앞의 식에서 조건은 $(-1)^{n}=-1$이고 $\\omega^{n}\\ne -1$인 것과 같다고 밝혀도 된다.",
+  cubeSumResidue:
+    "앞의 풀이에서는 $n$이 홀수이면서 $\\omega^{n}=-1$이 되는 수, 곧 $6$으로 나눈 나머지가 $3$인 수가 아닌 것으로 정해도 된다.",
+  divisibleMiss:
+    "인수정리로 $\\omega^{n}=\\omega^2$을 세웠으나 세 값이 서로 다름이나 $P(\\overline{\\omega})=0$도 됨을 밝히지 않았다.",
+};
+
 /** 세 수의 차(평행이동 · 부호 · 차례를 지운 열쇠) — a²+b²+c²−ab−bc−ca는 셋의 차만으로 정해진다 */
 const diffKey = (a: number, b: number, c: number) => {
   const s = [a, b, c].sort((u, v) => u - v);
@@ -124,7 +213,8 @@ export const x18: HighExpansion = {
       branch: "더하는 수가 홀수 / 짝수",
       load: "곱 p²−p+1이 400 이하",
       each: () => seated(spread([...span(2, 20), ...span(-20, -2)].map((p) => [p]), "x18-conj-shift")),
-      twin: (p) => `${p}`,
+      // ω+ω̄=−1 이라 (1−p+ω)(1−p+ω̄)=(p+ω̄)(p+ω): p 와 1−p 는 같은 문항이다.
+      twin: (p) => `${Math.max(p, 1 - p)}`,
       patch: seat("product-with-conjugate-shifted"),
       count: 5,
     }),
@@ -144,6 +234,7 @@ export const x18: HighExpansion = {
       load: "계수 5 이하",
       each: () => few(spread(grid(nonzero(5), nonzero(5), nonzero(5)), "x18-three-term"), 300),
       twin: (a, b, c) => diffKey(a, b, c),
+      patch: (item) => alsoAlt(item, 3, ALT.threeTerm),
       count: 5,
     }),
     /* ── 응용 ── */
@@ -155,7 +246,12 @@ export const x18: HighExpansion = {
       each: () =>
         seated(few(spread(grid(span(4, 30), span(4, 30), nonzero(6)).filter(([a, b]) => a !== b), "x18-reduced"), 300)),
       twin: (a, b, p) => `${a % 3},${b % 3},${p}`,
-      patch: seat("real-coefficients-of-reduced-power-expression"),
+      // 줄인 식에 ω²이 없으면 «ω²=−ω−1을 넣어 정리하면» 줄은 하지 않은 일이다(검토 6) — 그 줄을 뺀다.
+      patch: (item, a, b, p, place) => {
+        const x = seat("real-coefficients-of-reduced-power-expression")(item, a, b, p, place);
+        if (PUBLISHED.has(`real-coefficients-of-reduced-power-expression|${JSON.stringify([a, b, p, place])}`)) return x;
+        return a % 3 === 2 || b % 3 === 2 ? x : dropLine(x, 2);
+      },
       count: 5,
     }),
     "sum-of-reciprocals-of-shifted-root-and-conjugate": more<[number, number]>({
@@ -164,9 +260,16 @@ export const x18: HighExpansion = {
       branch: "더하는 수가 양수 / 음수",
       load: "분모 p²−p+1이 250 이하",
       each: () => seated(spread([...span(2, 15), ...span(-15, -2)].map((p) => [p]), "x18-reciprocal")),
-      twin: (p) => `${p}`,
-      patch: seat("sum-of-reciprocals-of-shifted-root-and-conjugate"),
-      count: 5,
+      // ω+ω̄=−1 이라 (1−p)+ω=−(p+ω̄): p 와 1−p 는 부호만 다른 같은 문항이다(검토 2 · 3).
+      twin: (p) => `${Math.min(p, 1 - p)}`,
+      patch: (item, p, place) =>
+        rewrong(
+          seat("sum-of-reciprocals-of-shifted-root-and-conjugate")(item, p, place),
+          `분자를 통분할 때 $${wrap(p)}$를 한 번만 더했다.`,
+          fitJosa(`통분한 분자에서 $${p}$를 한 번만 더했다.`),
+        ),
+      // 보기를 분모 60 이하의 분수로 쓸 수 있는 p 는 −9~10 이고, p 와 1−p 를 묶으면 공개한 다섯이 쓰지 않은 짝은 셋이다.
+      count: 3,
     }),
     "product-of-one-plus-consecutive-powers": more<[number]>({
       domain: "마지막 지수 N은 3의 배수 21~39",
@@ -193,6 +296,30 @@ export const x18: HighExpansion = {
       branch: "더하는 수가 양수 / 음수",
       load: "계수 6 이하",
       each: () => spread(grid(nonzero(6), nonzero(6)), "x18-quad-shift"),
+      twin: (p, q) => rootsKey(p, q),
+      patch: (item, p, q) => {
+        const z = `${tm(p, "\\omega", true)}${sgn(q)}`;
+        const [a, b] = [p - 2 * q, p * p - p * q + q * q];
+        let x = alsoAlt(
+          item,
+          0,
+          "뒤 기준의 다른 풀이처럼 $\\omega^2+\\omega+1=0$에 바로 넣어 풀면, 켤레복소수도 근임을 밝힌 것으로 이 기준의 점수를 준다.",
+        );
+        x = alsoAlt(
+          x,
+          1,
+          fitJosa(
+            `$y=${z}$로 놓으면 $\\omega=${omegaOf(p, q)}$이고, 이를 $\\omega^2+\\omega+1=0$에 넣어 정리한 $y^2${tm(a, "y")}+${b}=0$은 $\\overline{\\omega}$로 만든 수도 근으로 가지므로, 그 일차항의 계수에서 $a=${a}$를 얻으면 이 기준의 점수를 준다. 한 근 $${z}$를 $x^2+ax+b=0$에 넣고 $\\omega^2=-\\omega-1$로 정리해 $\\omega$의 계수가 $0$임에서 $a=${a}$를 얻어도 된다.`,
+          ),
+        );
+        return alsoAlt(
+          x,
+          2,
+          fitJosa(
+            `앞의 풀이에서 얻은 식의 상수항에서 $b=${b}$를 얻거나, 한 근을 넣어 정리한 식의 실수부분이 $0$임에서 $b=${b}$를 얻으면 이 기준의 점수를 준다.`,
+          ),
+        );
+      },
       count: 5,
     }),
     "remainder-of-power-polynomial-by-quadratic-factor": more<[number, number, number]>({
@@ -202,6 +329,13 @@ export const x18: HighExpansion = {
       load: "지수 30 이하",
       each: () => few(spread(grid(span(3, 30), span(3, 30), nonzero(9)).filter(([a, b]) => a > b), "x18-remainder"), 300),
       twin: (a, b, c) => `${a % 3},${b % 3},${c}`,
+      // 좌변을 줄인 결과를 계수 비교 기준의 만점에 넣고, 줄인 다항식을 직접 나누는 길을 대안에 둔다(검토 8).
+      patch: (item, a, b, c) =>
+        alsoAlt(
+          foldInto(item, 2, ...splitReduced(item.steps[2] as string)),
+          3,
+          fitJosa(`줄인 다항식 $${reducedPoly(a, b, c)}$를 $x^2+x+1$로 직접 나누어도 된다.`),
+        ),
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -251,6 +385,8 @@ export const x18: HighExpansion = {
       each: () => spread(span(10, 200).map((N) => [N] as [number]), "x18-divisible"),
       test: endMatters("exponents-for-divisibility-by-quadratic-factor"),
       twin: answerOf("exponents-for-divisibility-by-quadratic-factor"),
+      // «켤레에서도 0»(충분성) 줄을 인수정리 기준의 만점에 넣는다(검토 7).
+      patch: (item) => remark(foldInto(item, 1, ...splitFirst(item.steps[1] as string)), 2, 1, ALT.divisibleMiss),
       count: 5,
     }),
     "real-pair-from-reciprocals-of-root-and-conjugate": more<[number, number]>({
@@ -259,6 +395,9 @@ export const x18: HighExpansion = {
       branch: "실수부분이 양수 / 음수",
       load: "계수 8 이하",
       each: () => spread(grid(nonzero(8), nonzero(8)), "x18-real-pair"),
+      // ω 와 ω̄ 의 이름을 바꾸면 p+qω̄=(p−q)−qω 이고 a, b 가 자리를 바꾼다: (p, q)와 (p−q, −q)는 같은 문항이다.
+      twin: (p, q) => first(`${p},${q}`, `${p - q},${-q}`),
+      patch: (item) => alsoAlt(item, 0, ALT.realPair),
       count: 5,
     }),
     /* ── 심화중 ── */
@@ -288,6 +427,10 @@ export const x18: HighExpansion = {
       branch: "일차항의 계수가 양수 / 음수",
       load: "지수 14 이하",
       each: () => few(spread(grid(span(2, 14), span(1, 14), nonzero(6), nonzero(5)), "x18-remainder-minus"), 300),
+      // P(p)=R(p)이면 나머지를 구하지 않고 P(p)만 계산해도 답이 나온다(검토 후반 1) — 그런 넣는 수는 쓰지 않는다.
+      test: (a, b, c, p) =>
+        (p - 1) ** a + p ** b + c === Number(answerOf("remainder-by-quadratic-for-minus-one-evaluated")(a, b, c, p).replaceAll("$", "")) &&
+        "P(p)=R(p)",
       twin: (a, b, c, p) => `${a % 6},${b % 6},${c},${p}`,
       count: 5,
     }),
@@ -306,6 +449,23 @@ export const x18: HighExpansion = {
       branch: "이차항의 계수가 양수 / 음수",
       load: "계수 12 이하",
       each: () => few(spread(grid(span(-12, 12), nonzero(6), nonzero(6)), "x18-two-remainders"), 300),
+      patch: (item, r, m, nn) => {
+        const form = `a(x^2+x+1)${m < 0 ? "" : "+"}${poly([m, nn])}`;
+        const x = alsoAlt(
+          item,
+          2,
+          fitJosa(
+            `$x^3-1$이 $x^2+x+1$로 나누어떨어지므로 $P(x)$를 $x^3-1$로 나눈 나머지를 다시 $x^2+x+1$로 나눈 나머지는 $${poly([m, nn])}$이다. 이것으로 나머지를 $${form}$로 놓은 까닭을 밝히면 이 기준의 점수를 준다.`,
+          ),
+        );
+        return alsoAlt(
+          x,
+          3,
+          fitJosa(
+            `나머지를 $${form}$로 놓은 풀이는 $x=1$을 넣은 $3a${sgn(m + nn)}=${r}$을 풀어 $a=${(r - m - nn) / 3}$를 구하고 나머지를 정리해도 된다.`,
+          ),
+        );
+      },
       count: 5,
     }),
     "count-of-exponents-making-minus-one-quadratic-zero": more<[number]>({
@@ -316,6 +476,12 @@ export const x18: HighExpansion = {
       each: () => spread(span(10, 120).map((N) => [N] as [number]), "x18-minus-quad-zero"),
       test: endMatters("count-of-exponents-making-minus-one-quadratic-zero"),
       twin: answerOf("count-of-exponents-making-minus-one-quadratic-zero"),
+      patch: (item, N) =>
+        alsoAlt(
+          alsoAlt(alsoAlt(alsoAlt(item, 1, ALT.sixCases), 2, ALT.cubeSum), 3, ALT.cubeSumResidue),
+          4,
+          fitJosa(`$${N}$ 이하의 홀수의 개수에서 $6$으로 나눈 나머지가 $3$인 수의 개수를 빼어 세어도 된다.`),
+        ),
       count: 5,
     }),
     /* ── 심화상 ── */
@@ -346,6 +512,7 @@ export const x18: HighExpansion = {
       load: "N 40 이하",
       each: () => spread(span(5, 40).map((N) => [N] as [number]), "x18-weighted-sum"),
       twin: (N) => `${N}`,
+      patch: (item) => alsoAlt(item, 1, ALT.weighted),
       count: 5,
     }),
     "remainder-of-shifted-power-by-quadratic-factor": more<[number]>({
@@ -355,6 +522,7 @@ export const x18: HighExpansion = {
       load: "N 40 이하",
       each: () => spread(span(5, 40).map((N) => [N] as [number]), "x18-shifted-remainder"),
       twin: (N) => `${N}`,
+      patch: (item) => alsoAlt(alsoAlt(item, 2, ALT.shiftedSquare), 3, ALT.shiftedReduce),
       count: 5,
     }),
   },

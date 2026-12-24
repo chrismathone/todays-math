@@ -77,8 +77,8 @@ const conjugatePowerSum = spec({
     when: "ω̄^a=ω^{2a}로 바꾼 두 나머지가 모두 0이거나 1과 2여야 합이 실수이다.",
     branch: "나머지가 모두 0 / 켤레복소수 쪽 나머지가 1 / 2",
     load: "지수 40 이하",
-    each: () =>
-      seated(
+    each: () => {
+      const list = seated(
         spread(
           grid(span(4, 40), span(4, 40), nonzero(9)).filter(([a, b]) => {
             const { ra, rb } = conjParts(a, b);
@@ -87,7 +87,13 @@ const conjugatePowerSum = spec({
           }),
           "x18-conj-power-sum",
         ).slice(0, 300),
-      ),
+      );
+      // 두 지수가 모두 3의 배수인 갈래는 공개한 power-sum-plus-constant-by-cycle 의 «1+1+상수»와 판단이 같다. 그 유형이
+      // 늘린 판에서 넷을 쓰므로 이 갈래는 뒤로 보내 하나만 뽑히게 한다(검토 msg_f2a8912e1835 의 2 — 차시에서 다섯까지).
+      const both = (a: number, b: number) => conjParts(a, b).ra === 0 && conjParts(a, b).rb === 0;
+      const zeros = (row: readonly unknown[]) => both(Number(row[0]), Number(row[1]));
+      return [...list.filter((row) => !zeros(row)), ...list.filter((row) => zeros(row))];
+    },
     twin: (a: number, b: number, c: number) => {
       const { ra, rb } = conjParts(a, b);
       return `${ra},${rb},${a % 3},${c}`;
@@ -150,11 +156,12 @@ const conjugatePowerSum = spec({
 const conjugateEqualsNext = spec({
   key: "count-where-conjugate-power-equals-next-power",
   format: "단답형",
-  difficulty: "기본",
+  // 검토(msg_f2a8912e1835 의 4): 단계가 응용인 count-of-exponents-making-three-term-zero 보다 적지 않아 응용으로 옮겼다.
+  difficulty: "응용",
   title: "켤레복소수의 n제곱이 근의 n+1제곱과 같은 n의 개수",
   ability: "understanding",
   plan: "$\\overline{\\omega}=\\omega^2$으로 조건을 $\\omega^{2n}=\\omega^{n+1}$로 바꾸고, 양변을 $\\omega^{n}$으로 나누어 $\\omega^{n}=\\omega$가 되는 $n$을 $3$으로 나눈 나머지로 센다.",
-  why: "켤레복소수를 $\\omega^2$으로 바꾸는 판단과 거듭제곱의 순환으로 세는 판단이 한 줄로 이어진다.",
+  why: "켤레복소수를 $\\omega^2$으로 바꾸는 판단, 양변을 $\\omega^{n}$으로 나누어 조건을 $\\omega^{n}=\\omega$로 줄이는 판단, 세 값이 서로 다름을 밝혀 나머지를 가리는 판단이 이어진다.",
   concepts: [3, 2],
   pre: [PRE.conjRule, PRE.vieta, PRE.iCycle],
   prompt: `방정식 $x^2+x+1=0$의 한 근을 $\\omega$라 할 때, $\\overline{\\omega}^{n}=\\omega^{n+1}$을 만족시키는 $@$ 이하의 자연수 $n$의 개수를 구하시오.`,

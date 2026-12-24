@@ -8,7 +8,7 @@
 | 차시 | 공개 | 늘린 것 | 그 가운데 새 구조 | 합 |
 |---|---:|---:|---:|---:|
 | HC10215 삼차 · 사차방정식(2) | 150 | 142 | 53 (11유형) | 292 |
-| HC10218 허근 ω의 성질 | 150 | 158 | 28 (6유형) | 308 |
+| HC10218 허근 ω의 성질 | 150 | 156 | 28 (6유형) | 306 |
 | HC10225 절댓값을 포함한 일차부등식 | 150 | 160 | 30 (6유형) | 310 |
 
 목표(칸 평균 37~38)는 상한으로 읽었다. 두 차시 모두 평균 20 안팎에서 멈췄다 — 같은 판단을 다섯 넘게 늘리지 않고,
@@ -19,10 +19,10 @@
 | 칸 | HC10215 | HC10218 |
 |---|---:|---:|
 | 기본 객관식 | 15 | 25 |
-| 기본 단답형 | 20 | 20 |
+| 기본 단답형 | 20 | 15 |
 | 기본 서술형 | 25 | 15 |
-| 응용 객관식 | 21 | 20 |
-| 응용 단답형 | 18 | 24 |
+| 응용 객관식 | 21 | 18 |
+| 응용 단답형 | 18 | 29 |
 | 응용 서술형 | 25 | 20 |
 | 심화하 객관식 | 16 | 25 |
 | 심화하 단답형 | 25 | 20 |
@@ -71,7 +71,7 @@ largest-integer-for-four-distinct-real-roots-of-symmetric-quartic 1 (정답 자�
 | 유형 | 칸 | 수 | 판단 |
 |---|---|---:|---|
 | conjugate-and-root-power-sum-plus-constant | 기본 객관식 | 5 | ω̄=ω² 로 바꾼 뒤 나머지로 줄임 |
-| count-where-conjugate-power-equals-next-power | 기본 단답형 | 5 | ω̄ⁿ=ωⁿ⁺¹ → ωⁿ=ω 의 개수 |
+| count-where-conjugate-power-equals-next-power | 응용 단답형(검토 뒤 기본에서 옮김) | 5 | ω̄ⁿ=ωⁿ⁺¹ → ωⁿ=ω 의 개수 |
 | product-of-power-polynomial-values-at-root-and-conjugate | 응용 단답형 | 4 | f(ω)=A+Bω, f(ω̄)=켤레 → A²−AB+B² |
 | count-where-power-sum-for-minus-one-is-negative | 심화하 객관식 | 5 | x²−x+1 의 여섯 칸 표에서 음수 칸 세기 |
 | weighted-sum-of-power-pairs-for-minus-one | 심화상 객관식 | 5 | 여섯 칸 묶음의 합 0 → 번호 앞부분이 지워짐 · 남는 항 |
@@ -79,7 +79,7 @@ largest-integer-for-four-distinct-real-roots-of-symmetric-quartic 1 (정답 자�
 
 갈래가 둘인 두 유형은 갈래마다 절반(둘)까지라 넷이다.
 
-늘린 공개 유형(`common1/x18.ts`, 26유형 130문항): 모두 5. 객관식은 조건에 바라는 정답 자리를 붙여(`seated`)
+늘린 공개 유형(`common1/x18.ts`, 26유형 128문항): sum-of-reciprocals-of-shifted-root-and-conjugate 만 3, 나머지 5. 객관식은 조건에 바라는 정답 자리를 붙여(`seated`)
 그 자리에 놓이지 않으면 버리고, 개수 유형 셋은 끝 N 을 하나 늘려도 답이 같은 N 을 고르지 않는다(공개 검산이 끝 수를
 중간값으로 보지 않아 변조 시험을 통과시키던 것).
 
@@ -87,6 +87,40 @@ largest-integer-for-four-distinct-real-roots-of-symmetric-quartic 1 (정답 자�
 수가 묶여 있음) · sum-of-two-powers-for-cube-root-of-minus-one(값 다섯 가지뿐 · 같은 답 상한) ·
 sum-of-powers-and-conjugate-powers-for-minus-one(공개 판이 한 갈래를 이미 절반까지 씀) ·
 sum-of-even-powers-of-one-minus-root-and-conjugate(갈래 절반 · 지수 9 이상은 답이 수만 단위).
+
+### HC10218 독립 검토 뒤 고침(msg_f2a8912e1835)
+
+158 → **156**. 검토 번호는 검토 쪽 덤프의 차례라 유형 이름 · 발문으로 찾았다(지금 덤프와 차례가 다르다).
+
+1. 겹침 열쇠: sum-of-reciprocals 는 `twin` 을 p 와 1−p 의 짝(`min(p, 1−p)` — (1−p)+ω=−(p+ω̄))으로 바꿔
+   −4(공개 5 의 짝) · 8(−7 의 짝)이 빠졌다. 보기를 분모 60 이하 분수로 쓸 수 있는 p 는 −9~10 이고 공개 다섯이 짝 넷을
+   쓰므로 남는 짝은 셋 — 이 유형만 3(그래서 응용 객관식 18). quadratic-with-shifted-root 는 두 근 (p, q)·(−p, q−p)
+   를 같게 보고 공배수로 나눈 열쇠(`rootsKey`)를 두어 −2ω+2(공개-52 의 두 근의 2배)가 빠졌다. 같은 짝이 있는지
+   다른 유형도 보았다 — product-with-conjugate-shifted(p ↔ 1−p 로 같은 곱) · real-pair-from-reciprocals((p, q) ↔
+   (p−q, −q), ω 와 ω̄ 이름 바꿈)에도 열쇠를 더했다(지금 고른 조건에는 짝이 없었다).
+2. 두 지수가 모두 3의 배수: 7~10 쪽(power-sum-plus-constant-by-cycle~2)은 바꿀 수 없다 — 공개 다섯 가운데 넷이
+   «나머지 1과 2» 갈래라 하나를 옮기면 그 갈래가 공개 포함 6/10 으로 절반을 넘는다. 대신 같은 묶음의 새 유형
+   conjugate-and-root-power-sum-plus-constant 의 «모두 0» 갈래를 하나로 줄였다(후보를 뒤로 보냄) → 차시에서 다섯.
+3. remainder-by-quadratic-for-minus-one-evaluated: P(p)=R(p) 인 넣는 수를 `test` 로 거르고([4,1,2,1] → [13,9,4,−2]),
+   `highExpansionX18.test.ts` 가 늘린 문항 전부에서 P(p)≠답을 본다.
+4. count-where-conjugate-power-equals-next-power 는 응용으로 옮겼다(기본 단답형에는 공개 두 유형 · 늘린 한 유형이 남는다).
+   ~2 유형의 난도 표시는 그대로.
+5. 채점 기준의 다른 풀이(공개 `make` 는 그대로, 늘린 문항만 `patch`): product-of-three-term 기준 3 · quadratic-with-shifted
+   기준 1~3(y=pω+q 치환 · 한 근을 넣어 계수 맞추기, 기준마다 «이 기준의 점수를 준다») · remainder-of-power-polynomial
+   (기준 2 의 만점에 «좌변은 …이다»를 넣고 «줄인 다항식을 직접 나누어도 된다») · real-pair 기준 1(ω³=1 의 길) ·
+   count-of-exponents-making-minus-one-quadratic-zero 기준 2~5(여섯 경우 직접 계산 · (ωⁿ+1)(ω²ⁿ−ωⁿ+1)=ω³ⁿ+1 의 길) ·
+   remainder-by-cube-minus-one 기준 3 · 4(a(x²+x+1)+(일차식)의 까닭 · 3a+(m+n)=r) · remainder-of-shifted-power 기준 2 · 3
+   ((1+ω)²=ω) · weighted-sum-of-powers 기준 2(계수를 따로 모은 풀이) · exponents-for-divisibility 기준 2 의 만점에
+   «P(ω̄)=0 도 된다»를 넣고 부분 점수 조건에도 적었다. 배점과 기준 수는 그대로(서술형 풀이는 다섯 줄 아래로 줄 수 없어
+   줄을 지우지 않고 가른다).
+6. real-coefficients 해설: 줄인 식에 ω² 이 없으면 «ω²=−ω−1을 넣어 정리하면» 줄을 뺐다(늘린 문항 가운데 하나).
+   같은 줄을 덤프 전체에서 찾았고 그 밖에는 없었다. sum-of-reciprocals 오답 «분자를 통분할 때 (−5)를» →
+   «통분한 분자에서 −5를»(조사는 `fitJosa` — `patch` 로 고쳤다. 고친 뒤 −5 는 정답 자리 ③ 으로 다시 뽑혀 그 오답을
+   보기에 쓰지 않게 되었다).
+
+고치기 전과 후의 덤프를 유형 · 조건으로 맞댔다. 위 고침 말고 바뀐 것: 차시 전체의 정답 번호 균형(`places`)이 달라져
+같은 조건의 정답 자리만 옮겨진 객관식 6문항(ordered-pairs 1 · sum-of-power-over-one-plus-double-power 3 ·
+fourth-power-sum 2)과, 다른 조건으로 바뀐 1문항(sum-of-shifted-root-powers [17,42] → [20,51]). 공개 문항은 그대로다.
 
 ## HC10225 — 절댓값을 포함한 일차부등식 (2차 지시)
 
@@ -141,7 +175,8 @@ sum-of-even-powers-of-one-minus-root-and-conjugate(갈래 절반 · 지수 9 이
 | 검사 | 결과 |
 |---|---|
 | `highExpansion.test.ts`(공통: 발문 재검산 · 변조 · 겹침 · 갈래 절반 · 같은 답 삼분의 일 · 정답 자리 셋 · 부호 짝) + `highExpansionX15.test.ts` | 37/37 (HC10215 커밋 전) |
-| `highExpansion.test.ts` + `highExpansionX18.test.ts` | 37/37 (HC10218 커밋 전) |
+| `highExpansion.test.ts` + `highExpansionX18.test.ts` | 37/37 (HC10218 커밋 전) · 검토 뒤 고침 42/42 |
+| `highExpansion.test.ts` + `highExpansionX25.test.ts` | 43/43 (HC10225 커밋 전) |
 | 오답 재계산(설명대로 다시 계산한 값 = 보기) | HC10215 새 객관식 4유형 · HC10218 새 객관식 3유형 전 문항 |
 | `npm run type-check` | 내 파일 오류 0 (남은 21개는 `src/lib/math-study/service.ts` — main 에서 온 것, 공유 node_modules 의 Prisma 클라이언트가 낡음) |
 | eslint(내 파일) | 0 |
