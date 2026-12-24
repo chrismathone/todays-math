@@ -442,4 +442,193 @@ describe("HC10222 부정방정식", () => {
       expect(item.answer).toBe(`$${x + y + z}$`);
     }
   });
+  it("심화중: 계수가 다른 세 제곱 — 정답과 오답을 적힌 대로 다시 구하고, 부호를 보지 않으면 답이 바뀐다", () => {
+    const s = specs.find(
+      (t) => t.key === "three-equal-reals-with-a-linear-condition",
+    )!;
+    for (const args of s.args) {
+      const [a, b, c, p, q, r, K] = args as number[];
+      // ax=by=cz 이고 px+qy+rz=K 인 점을 정수 격자에서 찾는다(공식 없이)
+      const find = (w: number[]) => {
+        const out: number[][] = [];
+        for (let x = -80; x <= 80; x++)
+          for (let y = -80; y <= 80; y++)
+            for (let z = -80; z <= 80; z++)
+              if (
+                w[0] * x === w[1] * y &&
+                w[1] * y === w[2] * z &&
+                p * x + q * y + r * z === K
+              )
+                out.push([x, y, z]);
+        return out;
+      };
+      const [pt] = find([a, b, c]);
+      const S = pt[0] + pt[1] + pt[2];
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${S}$`);
+      // 인쇄된 등식에 그 점을 넣으면 0
+      const f = (x: number, y: number, z: number) =>
+        (a * x) ** 2 +
+        (b * y) ** 2 +
+        (c * z) ** 2 -
+        a * b * x * y -
+        b * c * y * z -
+        c * a * z * x;
+      expect(f(pt[0], pt[1], pt[2])).toBe(0);
+      const abs = find([a, b, c].map(Math.abs));
+      const t = a * pt[0];
+      const rules: [RegExp, () => number][] = [
+        [/부호를 보지 않고/, () => abs[0].reduce((u, v) => u + v, 0)],
+        [/x:y:z=/, () => ((a + b + c) * K) / (p * a + q * b + r * c)],
+        [/계수를 보지 않고 \$x=y=z\$/, () => (3 * K) / (p + q + r)],
+        [/의 값을 답했다/, () => t],
+        [/x=y=z=k/, () => 3 * t],
+      ];
+      for (const [w, why] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(why));
+        expect(rule, why).toBeDefined();
+        expect(Number(w), why).toBe(rule![1]());
+      }
+      expect(abs.length === 0 || abs[0].reduce((u, v) => u + v, 0) !== S).toBe(
+        true,
+      );
+    }
+  });
+  it("심화중: y에 대하여 일차인 식 — 정답과 오답을 넓은 격자에서 다시 구하고, 음수 · 차례를 바꾼 짝이 끝값을 바꾼다", () => {
+    const s = specs.find(
+      (t) => t.key === "integer-pairs-of-quadratic-in-one-letter",
+    )!;
+    for (const args of s.args) {
+      const [form, a, b, c] = args as number[];
+      const ext = (l: number[]) => (form ? Math.min(...l) : Math.max(...l));
+      const sols = (g: (x: number, y: number) => number) => {
+        const out: number[][] = [];
+        for (let x = -60; x <= 60; x++)
+          for (let y = -200; y <= 200; y++) if (g(x, y) === 0) out.push([x, y]);
+        return out;
+      };
+      const all = sols((x, y) => x * x + x * y + a * x + b * y + c);
+      const M = ext(all.map(([x, y]) => x * y));
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${M}$`);
+      // 두 일차식의 값으로 거른 해
+      const u = (x: number) => x + b;
+      const v = (x: number, y: number) => x + y + a - b;
+      const pos = ext(all.filter(([x]) => u(x) > 0).map(([x, y]) => x * y));
+      const half = ext(
+        all.filter(([x, y]) => u(x) <= v(x, y)).map(([x, y]) => x * y),
+      );
+      expect(pos !== M || half !== M).toBe(true);
+      const N = b * (a - b) - c;
+      const other = (n: number) =>
+        n === 0
+          ? Number.NaN
+          : ext(sols((x, y) => u(x) * v(x, y) - n).map(([x, y]) => x * y));
+      const rules: [RegExp, () => number][] = [
+        [/^양수인 약수의 짝만/, () => pos],
+        [/\\leq/, () => half],
+        [/부호를 바꾸지 않아/, () => other(b * (a - b) + c)],
+        [/생각하지 않아/, () => other(-c)],
+        [
+          /대신/,
+          () => (form ? Math.max : Math.min)(...all.map(([x, y]) => x * y)),
+        ],
+        [/빼지 않아/, () => ext(all.map(([x, y]) => x * (v(x, y) + b - a)))],
+      ];
+      expect(N).not.toBe(0);
+      for (const [w, why] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(why));
+        expect(rule, why).toBeDefined();
+        expect(Number(w), why).toBe(rule![1]());
+      }
+    }
+  });
+  it("심화중: 역수의 제곱 · 직육면체 — 답을 넓게 넣어 다시 구하고, 두 갈래 · 같은 직육면체 · 나누어떨어짐이 답을 가른다", () => {
+    const s = specs.find(
+      (t) => t.key === "reals-from-squares-with-reciprocals",
+    )!;
+    for (const args of s.args) {
+      const [r, P, q] = args as number[];
+      const item = s.make(...args);
+      const [m2] = item.slots as number[];
+      const K = P * q * q - 2 * r * r;
+      const f = (x: number, y: number) =>
+        x * x + m2 / (x * x) + P * y * y - 2 * P * q * y + K;
+      // x를 0.001 간격으로, y를 정수로 넣어 0이 되는 점을 찾는다
+      const hit: number[][] = [];
+      for (let i = -10000; i <= 10000; i++) {
+        const x = i / 1000;
+        if (x === 0) continue;
+        for (let y = -20; y <= 20; y++)
+          if (Math.abs(f(x, y)) < 1e-9) hit.push([x, y]);
+      }
+      expect(hit.length).toBe(2);
+      const sums = hit.map(([x, y]) => x + y);
+      expect(item.answer).toBe(`$${sums[0] * sums[1]}$`);
+      expect(sums[0] * sums[1]).not.toBe(sums[0]);
+      expect(sums[0] * sums[1]).not.toBe(sums[1]);
+    }
+    const t = specs.find(
+      (x) => x.key === "edges-of-a-box-from-surface-and-volume",
+    )!;
+    for (const args of t.args) {
+      const [h, k, c] = args as number[];
+      const boxes = (ordered: boolean) => {
+        let V = 0;
+        for (let x = 1; x <= 300; x++)
+          for (let y = ordered ? 1 : x; y <= 3000; y++)
+            if (2 * (x * y + h * x + h * y) === k * h * x * y + c)
+              V += h * x * y;
+        return V;
+      };
+      const item = t.make(...args);
+      expect(item.answer).toBe(`$${boxes(false)}$`);
+      expect(boxes(true)).not.toBe(boxes(false));
+      // 나누어떨어짐을 보지 않으면(유리수 변도 넣으면) 짝이 더 있다
+      expect(item.steps.join("\n")).toMatch(/나누어떨어지지 않는다/);
+    }
+  });
+  it("심화중: 판별식 · 분모가 0인 짝 — 답을 넓게 넣어 다시 구하고, 실수 조건과 (0, 0)을 버리는 것이 답을 가른다", () => {
+    const s = specs.find(
+      (t) => t.key === "real-pair-by-discriminant-in-one-letter",
+    )!;
+    for (const args of s.args) {
+      const [form, A, B, C, x0, y0] = args as number[];
+      const f = (x: number, y: number) =>
+        A * (x - x0) ** 2 + B * (x - x0) * (y - y0) + C * (y - y0) ** 2;
+      // 격자의 최솟값은 (x0, y0)에서만 0이다
+      for (let x = -12; x <= 12; x += 0.5)
+        for (let y = -12; y <= 12; y += 0.5)
+          if (x !== x0 || y !== y0) expect(f(x, y)).toBeGreaterThan(0);
+      const item = s.make(...args);
+      expect(item.answer).toBe(`$${form ? x0 * y0 : x0 + y0}$`);
+      // 완전제곱식으로 묶으면 분수가 나온다
+      expect(B % (2 * A)).not.toBe(0);
+    }
+    const t = specs.find(
+      (x) => x.key === "integer-pairs-of-weighted-reciprocal-sum",
+    )!;
+    for (const args of t.args) {
+      const [form, a, b] = args as number[];
+      const e = form ? -1 : 1;
+      const solve = (natural: boolean) => {
+        const out: string[] = [];
+        for (let x = -100; x <= 100; x++)
+          for (let y = -100; y <= 100; y++)
+            if (
+              x !== 0 &&
+              y !== 0 &&
+              (!natural || (x > 0 && y > 0)) &&
+              a * y + e * b * x === x * y
+            )
+              out.push(`$(${x}, ${y})$`);
+        return out;
+      };
+      const item = t.make(...args);
+      const got = item.answer.split(/,\s(?=\$)/);
+      expect([...got].sort()).toEqual([...solve(false)].sort());
+      expect(item.answer).not.toContain("(0, 0)");
+      expect(solve(true).length).toBeLessThan(solve(false).length);
+    }
+  });
 });
