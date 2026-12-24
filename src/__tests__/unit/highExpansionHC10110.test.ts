@@ -283,6 +283,44 @@ describe("HC10110 확장 판", () => {
       expect(r).not.toContain("바로 나누었으면");
   });
 
+  it("마지막 글 고침: 부분 점수와 «점수를 주지 않는다»가 겹치지 않고, 다른 풀이의 짝과 이어지는 오류가 있다", () => {
+    const criteria = (key: string) =>
+      xDrafts
+        .find((d) => d.f.id.endsWith(`-${key}`))!
+        .items.map((d) => d.rubric!.criteria);
+    // 옛 꼴(legacy) 기준에는 scoring 칸이 없다 — 있는 것만 읽는다.
+    const partials = (c: object) =>
+      (
+        (c as { scoring?: { partial?: { condition: string }[] } }).scoring
+          ?.partial ?? []
+      ).map((p) => p.condition);
+    // 부분 점수 문장에 «점수를 주지 않는다»를 두지 않는다(차시 전체).
+    for (const { items } of xDrafts)
+      for (const d of items)
+        for (const c of d.rubric?.criteria ?? [])
+          for (const p of partials(c)) expect(p).not.toContain("주지 않는다");
+    for (const cs of criteria("monic-cubic-with-equal-remainders")) {
+      expect(cs[0].errors?.join("")).not.toContain("상수 $1$로");
+      expect(partials(cs[1])[0]).toContain("하나만 세웠다");
+    }
+    for (const cs of criteria("factor-theorem-used-twice~2")) {
+      const alt = cs.map((c) => (c.alternatives ?? []).join(" "));
+      expect(alt[0]).toContain("직접 나누어도");
+      expect(alt[1]).toContain("네 항의 계수를 비교한 식");
+      expect(alt[1]).not.toContain("$c$, $d$를 $a$, $b$로");
+      expect(alt[2]).toMatch(/\$c=-?\d+\$, \$d=-?\d+\$/);
+      expect(alt[3]).toContain("상수항");
+    }
+    // «나머지를 상수로 놓았다»가 뒤 기준으로 이어지지 않는 세 유형.
+    for (const key of [
+      "least-slope-of-a-remainder~2",
+      "remainder-positive-on-an-interval~2",
+      "remainder-with-a-known-factor~2",
+    ])
+      for (const cs of criteria(key))
+        expect(cs[0].errors?.join(""), key).not.toContain("나머지를 상수로");
+  });
+
   it("공개 문항과 겹침: 늘린 문항의 열쇠는 같은 유형의 공개 문항 열쇠와 겹치지 않는다", () => {
     const bad: string[] = [];
     for (const { f } of xDrafts) {
