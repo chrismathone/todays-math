@@ -14,6 +14,10 @@ import { kindChoice } from "./kindChoice";
 import { finiteBox } from "./finiteBox";
 import { identityConst } from "./identityConst";
 import { countKinds } from "./countKinds";
+import { pieceSign } from "./pieceSign";
+import { absSlope } from "./absSlope";
+import { twoAbs } from "./twoAbs";
+import { pairCount } from "./pairCount";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20302",
@@ -27,5 +31,10 @@ export const lesson: HighLessonSpecs = {
     // 묶음 «뜻으로 값 정하기»
     identityConst,
     countKinds,
+    // 묶음 «조각마다 단조 + 이음매»
+    pieceSign,
+    absSlope,
+    twoAbs,
+    pairCount,
   ],
 };
