@@ -18,6 +18,7 @@
 import { more, type HighExpansion } from "../../spec";
 import { X223_EXTRA } from "./x223extra";
 import { i23 } from "./i23";
+import { F as KF, type Frac } from "./kit";
 import {
   boxKey,
   boxesKey,
@@ -118,6 +119,50 @@ const boxes = (lo: number, hi: number, len: number) =>
       ),
     ),
   );
+
+/** 두 수의 짝(±1~3, 공약수 없음 — 공개한 조건처럼 «3a−3b» 같은 묶을 수 있는 계수는 쓰지 않는다) */
+const PAIRS: readonly Pair[] = nz(-3, 3).flatMap((a) =>
+  nz(-3, 3)
+    .filter((b) => gcdOf(a, b) === 1)
+    .map((b) => [a, b] as const),
+);
+/** x의 계수로 쓰는 짝: 공개한 조건처럼 a의 계수가 양수 */
+const LEAD: readonly Pair[] = PAIRS.filter(([a]) => a > 0);
+/**
+ * 해설 · 답에 분모가 9보다 크거나 분자가 40보다 큰 분수가 나오면 버린다(«a=29/19 b» 같은 관계는 공개한 조건의
+ * 크기를 벗어난다).
+ */
+function heavy(key: string, args: readonly unknown[]): string | false {
+  const s = i23.specs.find((x) => x.key === key)!;
+  try {
+    const c = s.make(...(args as never[]));
+    const text = [c.answer, ...c.steps.flat()].join(" ");
+    for (const m of text.matchAll(/\\dfrac\{(\d+)\}\{(\d+)\}/g))
+      if (Number(m[2]) > 9 || Number(m[1]) > 40) return "분수가 큼";
+    return false;
+  } catch {
+    return false;
+  }
+}
+/** 해의 끝 후보: 분모 1~7, 분자 ±1~12, 기약 */
+const FRACS: readonly Frac[] = range(1, 7).flatMap((d) =>
+  nz(-12, 12)
+    .filter((n) => gcdOf(n, d) === 1)
+    .map((n) => KF(n, d)),
+);
+/**
+ * 답과 갈래가 같으면 같은 문항으로 본다. 관계식을 몇 배 하거나 문자를 바꿔 적은 쌍둥이는 답이 같아 여기서 걸린다.
+ * 만들 수 없는 조건은 만들기가 따로 막으므로 열쇠는 비운다.
+ */
+function answerKey(key: string, args: readonly unknown[]): string {
+  const s = i23.specs.find((x) => x.key === key)!;
+  try {
+    const c = s.make(...(args as never[]));
+    return `${c.branch}|${c.form ?? 0}|${c.answer}`;
+  } catch {
+    return `만들 수 없음|${JSON.stringify(args)}`;
+  }
+}
 
 export const x223: HighExpansion = {
   lesson: "HC10223",
@@ -832,6 +877,141 @@ export const x223: HighExpansion = {
       each: () => sample(60, 21, range(1, 6), RELS, [1, -1]),
       // a를 -a로 바꾸면 s의 부호가 바뀐다.
       twin: (k, rel) => `${k}|${rel}`,
+      count: 5,
+    }),
+    // ── 2차(2026-12-24 총괄 지시 1): 까닭을 적지 않았던 다섯 유형을 재어 늘린다 ──
+    "relation-letter-end-count": more<
+      [
+        readonly [number, number, number],
+        readonly [number, boolean, boolean],
+        Box,
+        Pair,
+        number,
+      ]
+    >({
+      domain:
+        "px+qy=c(p 1~3, q ±1~3, c −6~12), x의 아래 끝 −5~8, y의 범위(끝 −6~12), 식 fx+fy(±1~3), 개수 2~8",
+      when: "공개 유형의 만들기가 막는 조건(두 아래 끝이 다름 · a가 y에서 온 끝을 넘으면 개수가 넘침 · a의 범위가 두 끝 사이)을 지난다.",
+      branch: "한 변수로 바꾼 식의 계수가 양수 / 음수",
+      load: "끝값의 절댓값 30 이하",
+      each: () =>
+        sample(
+          6000,
+          31,
+          range(1, 3),
+          nz(-3, 3),
+          range(-6, 12),
+          range(-5, 8),
+          [true, false],
+          [true, false],
+          boxes(-6, 12, 8),
+          nz(-3, 3),
+          nz(-3, 3),
+          range(2, 8),
+        ).map(
+          ([p, q, c, x0, x0In, aIn, y, fx, fy, n]) =>
+            [[p, q, c], [x0, x0In, aIn], y, [fx, fy], n] as const,
+        ),
+      test: (...a) => {
+        const [[p, q, c], [x0], y] = a;
+        if (gcdOf(p, q, c) !== 1) return "관계식이 약분됨";
+        // c=0이면 한 변수의 식에 더하는 상수가 없어 해설의 «곱하고 … 더하면»이 끊긴다.
+        if (c === 0) return "더하는 상수가 0";
+        // x의 아래 끝 조건이 y에서 온 아래 끝보다 작으면 그 조건을 빼도 답이 같다(늘린 문항은 x의 끝이 이기게 둔다).
+        const s = -q / p;
+        const fromLo = (s > 0 ? s * y[0] : s * y[2]) + c / p;
+        if (x0 <= fromLo + 1e-9) return "x의 아래 끝 조건을 빼도 답이 같음";
+        return heavy("relation-letter-end-count", a);
+      },
+      twin: (...a) => answerKey("relation-letter-end-count", a),
+      count: 5,
+    }),
+    "two-letter-transfer": more<[Pair, Pair, Rel, Rel, Frac, Pair, Pair, Rel]>({
+      domain:
+        "(c₁a+c₂b)x (g) k₁a+k₂b 의 해가 x (s) m 일 때 둘째 부등식(계수 ±1~3, m은 분모 1~4)",
+      when: "공개 유형의 만들기가 막는 조건(두 문자의 관계와 부호가 하나로 정해짐)을 지난다.",
+      branch: "공개 유형의 갈래",
+      load: "계수의 절댓값 3 이하",
+      each: () =>
+        sample(6000, 32, LEAD, PAIRS, RELS, RELS, FRACS, LEAD, PAIRS, RELS),
+      test: (...a) => heavy("two-letter-transfer", a),
+      twin: (...a) => answerKey("two-letter-transfer", a),
+      count: 5,
+    }),
+    "square-coefficient-given-solution": more<
+      [number, number, Frac, Rel, boolean, number]
+    >({
+      domain:
+        "(a²+k)x 꼴의 계수(k 1~4), 상수 c ±1~10, 해의 끝 m(분모 2~7), 부등호, a의 부호, 정답 자리",
+      when: "공개 유형의 만들기가 막는 조건을 지난다.",
+      branch: "공개 유형의 갈래",
+      load: "공개한 조건과 같은 크기",
+      each: () =>
+        sample(
+          6000,
+          33,
+          range(1, 4),
+          nz(-10, 10),
+          FRACS,
+          RELS,
+          [true, false],
+          range(0, 4),
+        ),
+      twin: (...a) => answerKey("square-coefficient-given-solution", a),
+      // 다섯 · 넷은 갈래 상한(반)에서 모자란다(4/5 · 3/4).
+      count: 3,
+    }),
+    "relation-with-two-bounds": more<
+      [
+        readonly [number, number, number],
+        readonly [Rel, number],
+        readonly [Rel, number],
+        Pair,
+      ]
+    >({
+      domain:
+        "px+qy=c(p 1~3, q ±1~3, c −6~9), x와 y의 한쪽 범위(끝 −12~8), 식 fx+fy(±1~2)",
+      when: "공개 유형의 만들기가 막는 조건(두 정수의 범위가 유한하게 막힘)을 지난다.",
+      branch: "공개 유형의 갈래",
+      load: "끝값의 절댓값 12 이하",
+      each: () =>
+        sample(
+          6000,
+          34,
+          range(1, 3),
+          nz(-3, 3),
+          range(-6, 9),
+          RELS,
+          range(-5, 8),
+          RELS,
+          range(-12, 5),
+          nz(-2, 2),
+          nz(-2, 2),
+        ).map(
+          ([p, q, c, xr, xv, yr, yv, fx, fy]) =>
+            [
+              [p, q, c],
+              [xr, xv],
+              [yr, yv],
+              [fx, fy],
+            ] as const,
+        ),
+      test: ([p, q, c]) => gcdOf(p, q, c) !== 1 && "관계식이 약분됨",
+      twin: (...a) => answerKey("relation-with-two-bounds", a),
+      count: 5,
+    }),
+    "zero-coefficient-transfer": more<
+      [number, Pair, Pair, Rel, Pair, Pair, Rel]
+    >({
+      domain:
+        "해가 모든 실수 / 없음인 부등식에서 두 문자의 관계를 읽어 둘째 부등식을 푼다(계수 ±1~3)",
+      when: "공개 유형의 만들기가 막는 조건을 지난다.",
+      branch: "공개 유형의 갈래",
+      load: "계수의 절댓값 3 이하",
+      each: () =>
+        sample(6000, 35, [0, 1], LEAD, PAIRS, RELS, LEAD, PAIRS, RELS),
+      test: (...a) => heavy("zero-coefficient-transfer", a),
+      twin: (...a) => answerKey("zero-coefficient-transfer", a),
       count: 5,
     }),
   }),

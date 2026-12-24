@@ -5,7 +5,20 @@
  * (HC10226)의 결과와 문자가 든 연립부등식의 거꾸로 된 조건(HC10224 — 정수인 해의 개수로 상수의 범위 구하기 등)은
  * 쓰지 않는다. 검산은 `check.ts`만 쓴다(발문의 글을 다시 읽어 풀고, 문자의 값은 넣어 보아 찾는다).
  */
-import { E, coef, n, need, only, plus, res, times } from "../../check";
+import {
+  E,
+  coef,
+  n,
+  need,
+  only,
+  plus,
+  put,
+  q,
+  rat,
+  res,
+  times,
+  val,
+} from "../../check";
 import { spec } from "../../spec";
 import {
   integers,
@@ -18,6 +31,8 @@ import {
 } from "./check";
 import {
   F,
+  apart,
+  cx,
   fadd,
   fdiv,
   flip,
@@ -683,9 +698,305 @@ const substitutionRange = spec({
   },
 });
 
+/* ── 2차(2026-12-24 총괄 지시 2): 심화중 · 심화상 ── */
+
+type OnSpan = [
+  lo: number,
+  hi: number,
+  u: number,
+  v: number,
+  w: number,
+  closed: boolean,
+];
+/** 정수 k의 최솟값: k > f(또는 k ≥ f) */
+const leastAbove = (f: Frac, closed: boolean) => {
+  const x = f.n / f.d;
+  return closed ? Math.ceil(x) : Math.floor(x) + 1;
+};
+/** lo≤x≤hi 인 모든 x에서 (k+u)x+vk+w (>, ≥) 0 */
+function onSpan(
+  lo: number,
+  hi: number,
+  u: number,
+  v: number,
+  w: number,
+  closed: boolean,
+) {
+  // x에서의 값은 (x+v)k + (ux+w). x+v>0 이면 k에 대한 아래 끝을 준다.
+  const bound = (x: number) => F(-(u * x + w), x + v);
+  const [c1, c2] = [bound(lo), bound(hi)];
+  const left = c1.n * c2.d > c2.n * c1.d;
+  const M = left ? c1 : c2;
+  const m = leastAbove(M, closed);
+  return {
+    c1,
+    c2,
+    left,
+    M,
+    m,
+    /** 묶지 않는 끝 하나만 보았을 때 */
+    other: leastAbove(left ? c2 : c1, closed),
+    /** x의 계수가 양수여야 한다고 보아 k > −u 를 더했을 때 */
+    positive: Math.max(m, -u + 1),
+    /** 끝이 정수일 때 등호를 거꾸로 다루었을 때 */
+    edge: M.d === 1 ? (closed ? M.n + 1 : M.n) : Math.floor(M.n / M.d),
+  };
+}
+/** (k+u)x+vk+w 의 글 */
+const spanPoly = (u: number, v: number, w: number) =>
+  `(k${tail(u)})x${v === 1 ? "+k" : v === -1 ? "-k" : v > 0 ? `+${v}k` : `${v}k`}${tail(w)}`;
+
+const allOnSpan = spec({
+  key: "all-on-span-least-integer",
+  format: "단답형",
+  difficulty: "심화중",
+  title: "주어진 범위의 모든 x에서 성립하는 일차부등식의 정수 k의 최솟값",
+  ability: "reasoning",
+  plan: "x에 대한 일차식의 값은 범위의 두 끝에서의 값 사이에 있으므로 두 끝에서 성립하는 조건을 k에 대하여 각각 풀고, 둘을 함께 만족시키는 정수 k의 최솟값을 구한다.",
+  why: "x의 계수에 k가 있어 부호를 정할 수 없을 때 두 끝만 보면 된다는 판단, 두 끝에서 나온 k의 범위 가운데 어느 쪽이 정하는지 견주는 판단, 끝에서 등호에 따라 정수를 정하는 판단이 있다.",
+  concepts: [4],
+  pre: [ORDER, BY_NEGATIVE, SIGNS],
+  prompt:
+    "$@\\le x\\le @$인 모든 실수 $x$에 대하여 부등식 $@$이 성립하도록 하는 정수 $k$의 최솟값을 구하시오.",
+  args: [],
+  more: {
+    domain:
+      "범위 lo~hi(−4~6, 폭 1~6), 식 (k+u)x+vk+w(u ±1~6, v ±1~4, w −12~12), 부등호 > / ≥",
+    when: "두 끝에서 x+v>0 이다. 두 끝에서 나온 k의 아래 끝이 다르다. 정수 k의 최솟값에서 x의 계수 k+u가 0 이하이다(«x의 계수가 양수여야 한다»고 보면 답이 달라진다).",
+    // 정수 k의 최솟값에서 x의 계수가 0 이하이므로 늘 오른쪽 끝이 정한다. 갈래는 등호(끝이 정수일 때 넣고 빼는 판단)로 가른다.
+    branch: "등호가 있음 / 없음",
+    load: "k의 최솟값의 절댓값 20 이하, 끝값의 분모 9 이하",
+    each: () =>
+      sample(
+        6000,
+        36,
+        range(-4, 4),
+        range(1, 6),
+        nz(-6, 6),
+        nz(-4, 4),
+        range(-12, 12),
+        [true, false],
+      ).map(
+        ([lo, width, u, v, w, closed]) =>
+          [lo, lo + width, u, v, w, closed] as OnSpan,
+      ),
+    test: (lo, hi, u, v, w, closed) => {
+      if (lo + v <= 0) return "x+v가 양수가 아님";
+      if (lo === 0 || hi === 0) return "끝이 0";
+      const z = onSpan(lo, hi, u, v, w, closed);
+      if (z.c1.n * z.c2.d === z.c2.n * z.c1.d) return "두 끝의 조건이 같음";
+      if (z.m + u > 0) return "계수가 양수여도 답이 같음";
+      if (Math.abs(z.m) > 20 || z.c1.d > 9 || z.c2.d > 9) return "큼";
+      if (new Set([z.m, z.other, z.positive, z.edge]).size < 4)
+        return "흔한 오류가 정답에 이름";
+      return false;
+    },
+    twin: (lo, hi, u, v, w, closed) => {
+      const z = onSpan(lo, hi, u, v, w, closed);
+      return `${z.m}`;
+    },
+    // 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
+  },
+  make(
+    lo: number,
+    hi: number,
+    u: number,
+    v: number,
+    w: number,
+    closed: boolean,
+  ) {
+    const z = onSpan(lo, hi, u, v, w, closed);
+    need(lo + v > 0 && z.m + u <= 0, "조건이 맞지 않습니다.");
+    apart(`$${z.m}$`, `$${z.other}$`, "한 끝만 본 오류");
+    apart(`$${z.m}$`, `$${z.positive}$`, "x의 계수를 양수로 본 오류");
+    apart(`$${z.m}$`, `$${z.edge}$`, "등호의 오류");
+    const poly = spanPoly(u, v, w);
+    const r = closed ? "\\ge " : ">";
+    const at = (x: number) => {
+      const a = x + v;
+      const b = u * x + w;
+      const c = F(-b, a);
+      const kRel = `k${r}${t(c)}`;
+      const body = lin(a, b, "k");
+      return a === 1
+        ? `$x=${x}$이면 $${body}${r}0$, 곧 $${kRel}$이다.`
+        : `$x=${x}$이면 $${body}${r}0$이고, 양변을 $${a}$로 나누면 $${kRel}$이다.`;
+    };
+    const [win, lose] = z.left ? [z.c1, z.c2] : [z.c2, z.c1];
+    return {
+      branch: closed ? "등호가 있음" : "등호가 없음",
+      slots: [lo, hi, `${poly}${r}0`],
+      answer: `$${z.m}$`,
+      steps: [
+        `좌변 $${poly}$는 $x$에 대한 일차식이거나 상수이므로, $${lo}\\le x\\le ${hi}$에서 그 값은 두 끝 $x=${lo}$, $x=${hi}$에서의 값 사이에 있다. 따라서 모든 $x$에 대하여 성립하려면 두 끝에서 성립하면 되고, 또 두 끝에서 성립해야 한다. 이때 $x$의 계수 $k${tail(u)}$의 부호는 따로 정하지 않아도 된다.`,
+        at(lo),
+        at(hi),
+        `두 조건을 함께 만족시키려면 $${t(win)}$이 $${t(lose)}$보다 크므로 $k${r}${t(win)}$이어야 한다.`,
+        `따라서 정수 $k$의 최솟값은 $${z.m}$이다. 이때 $x$의 계수는 $${z.m + u}$로 ${z.m + u === 0 ? "$0$이지만" : "음수이지만"} 두 끝에서 좌변이 ${closed ? "$0$ 이상" : "양수"}이므로 부등식이 성립한다.`,
+      ],
+    };
+  },
+  check([lo, hi, ineq]) {
+    const span = [`x\\ge ${lo}`, `x\\le ${hi}`];
+    const base = writeRegion(solve(span));
+    const ok = (k: number) =>
+      writeRegion(solve([...span, String(ineq)], { k })) === base;
+    const poly = String(ineq).split(/>|\\ge/)[0];
+    const good = Array.from({ length: 81 }, (_, i) => i - 40).filter(ok);
+    need(
+      good.length > 0 && good[good.length - 1] === 40,
+      "위로 열린 범위가 아닙니다.",
+    );
+    const m = good[0];
+    need(
+      good.length === 40 - m + 1 && m > -40,
+      "정수 k의 범위가 이어지지 않습니다.",
+    );
+    // 두 끝에서의 k의 아래 끝(해설의 «k > c»)
+    const f = E(poly);
+    const ends = [Number(lo), Number(hi)].map((x) => {
+      const g = put(f, "x", x);
+      return rat(
+        val(coef(g, "k", 0))
+          .neg()
+          .div(val(coef(g, "k", 1))),
+      );
+    });
+    return res(n(m), ends);
+  },
+});
+
+type Lattice = [p: number, q: number, c: number, d: number, closed: boolean];
+/** 자연수 x, y 에서 px+qy ≤ c, x−y (≥, >) d 의 순서쌍을 y마다 센다 */
+function lattice(p: number, q: number, c: number, d: number, closed: boolean) {
+  const rows: { y: number; lo: number; hi: number; floor1: boolean }[] = [];
+  for (let y = 1; q * y + p <= c; y++) {
+    const fromD = closed ? y + d : y + d + 1;
+    const lo = Math.max(1, fromD);
+    const hi = Math.floor((c - q * y) / p);
+    if (lo > hi) break;
+    rows.push({ y, lo, hi, floor1: fromD < 1 });
+  }
+  const count = rows.reduce((s, r) => s + r.hi - r.lo + 1, 0);
+  // x ≥ 1 을 잊고 x−y 의 조건만으로 아래 끝을 잡았을 때(0 이하의 x도 셈)
+  const noNatural = rows.reduce(
+    (s, r) => s + r.hi - (closed ? r.y + d : r.y + d + 1) + 1,
+    0,
+  );
+  // x−y 의 조건을 빼고 셌을 때
+  let noGap = 0;
+  for (let y = 1; q * y + p <= c; y++) noGap += Math.floor((c - q * y) / p);
+  // 부등호의 등호를 거꾸로 했을 때
+  let flipped = 0;
+  for (let y = 1; q * y + p <= c; y++) {
+    const lo = Math.max(1, closed ? y + d + 1 : y + d);
+    const hi = Math.floor((c - q * y) / p);
+    if (lo <= hi) flipped += hi - lo + 1;
+  }
+  return { rows, count, noNatural, noGap, flipped };
+}
+const naturalLattice = spec({
+  key: "natural-pairs-two-inequalities",
+  format: "단답형",
+  difficulty: "심화상",
+  title: "두 일차부등식을 만족시키는 자연수의 순서쌍의 개수",
+  ability: "problem_solving",
+  plan: "y의 값마다 두 부등식을 x에 대한 연립일차부등식으로 풀고, x의 아래 끝이 1인지 y에서 정해지는지 가려 자연수 x의 개수를 센 뒤 더한다.",
+  why: "y의 값마다 x에 대한 연립일차부등식으로 바꾸는 판단, x가 자연수라는 조건과 다른 부등식이 주는 아래 끝 가운데 큰 쪽이 y에 따라 바뀌는 판단, 셀 y의 끝을 정하는 판단이 있다.",
+  concepts: [4],
+  pre: [ORDER, GIVEN],
+  prompt:
+    "부등식 $@\\le @$, $@$를 모두 만족시키는 자연수 $x$, $y$의 순서쌍 $(x, y)$의 개수를 구하시오.",
+  args: [],
+  more: {
+    domain: "px+qy ≤ c(p 1~3, q 1~3, c 8~24), x−y (≥, >) d(d −4~−1)",
+    when: "y가 작을 때는 x≥1이, y가 크면 x−y의 조건이 아래 끝을 정한다(두 경우가 모두 나온다). 셀 y가 셋 이상 여섯 이하이다. 흔한 오류(x≥1을 잊음 · x−y의 조건을 뺌 · 등호를 거꾸로)가 정답과 다르다.",
+    branch: "x−y의 조건에 등호가 있음 / 없음",
+    load: "개수 5~30",
+    each: () =>
+      sample(4000, 37, range(1, 3), range(1, 3), range(8, 24), range(-4, -1), [
+        true,
+        false,
+      ]) as Lattice[],
+    test: (p, q, c, d, closed) => {
+      if (p === q) return "두 계수가 같음";
+      const z = lattice(p, q, c, d, closed);
+      if (z.rows.length < 3 || z.rows.length > 6) return "셀 y의 수";
+      if (!z.rows.some((r) => r.floor1) || z.rows.every((r) => r.floor1))
+        return "아래 끝이 한쪽만";
+      if (z.count < 5 || z.count > 30) return "개수";
+      if (new Set([z.count, z.noNatural, z.noGap, z.flipped]).size < 4)
+        return "흔한 오류가 정답에 이름";
+      return false;
+    },
+    twin: (p, q, c, d, closed) => `${lattice(p, q, c, d, closed).count}`,
+    count: 4,
+  },
+  make(p: number, q: number, c: number, d: number, closed: boolean) {
+    const z = lattice(p, q, c, d, closed);
+    need(z.rows.length >= 3, "셀 y가 모자랍니다.");
+    apart(`$${z.count}$`, `$${z.noNatural}$`, "자연수 조건을 잊은 오류");
+    apart(`$${z.count}$`, `$${z.noGap}$`, "조건을 뺀 오류");
+    apart(`$${z.count}$`, `$${z.flipped}$`, "등호의 오류");
+    const first = `${p === 1 ? "" : p}x+${q === 1 ? "" : q}y`;
+    const r = closed ? "\\ge " : ">";
+    const last = z.rows[z.rows.length - 1];
+    const nextY = last.y + 1;
+    const nextLo = Math.max(1, closed ? nextY + d : nextY + d + 1);
+    const nextHi = Math.floor((c - q * nextY) / p);
+    const rowT = (row: (typeof z.rows)[number]) => {
+      const many =
+        row.lo === row.hi
+          ? `$x=${row.lo}$ 하나`
+          : `$x$는 $${row.lo}$부터 $${row.hi}$까지 $${row.hi - row.lo + 1}$개`;
+      const top = `$y=${row.y}$이면 $x\\le ${t(F(c - q * row.y, p))}$이고 $x${r}${row.y + d}$`;
+      return row.floor1
+        ? `${top}보다 $x\\ge 1$이 더 좁으므로 ${many}`
+        : `${top}이므로 ${many}`;
+    };
+    return {
+      branch: closed ? "x−y의 조건에 등호가 있음" : "x−y의 조건에 등호가 없음",
+      slots: [first, c, `x-y${r}${d}`],
+      answer: `$${z.count}$`,
+      steps: [
+        `$y$의 값을 하나 정하면 두 부등식은 $x$에 대한 연립일차부등식이 된다. $${first}\\le ${c}$에서 $${cx(p)}\\le ${c}-${q === 1 ? "" : q}y$이고, $x-y${r}${d}$에서 $x${r}y${tail(d)}$이다. 또 $x$는 자연수이므로 $x\\ge 1$이다. 따라서 $x$의 아래 끝은 ${closed ? `$y${tail(d)}$와 $1$` : `$y${tail(d)}$보다 큰 가장 작은 정수와 $1$`} 가운데 큰 쪽이다.`,
+        `${z.rows.map(rowT).join(", ")}이다.`,
+        nextHi < 1
+          ? `$y=${nextY}$이면 $${first}$의 값이 $x=1$에서도 $${c}$보다 커서 $x$가 없고, $y$가 더 커도 마찬가지이다.`
+          : `$y=${nextY}$이면 아래 끝 $${nextLo}$가 위 끝 $${nextHi}$보다 커서 $x$가 없고, $y$가 더 커지면 아래 끝은 커지고 위 끝은 작아지므로 마찬가지이다.`,
+        `따라서 순서쌍의 개수는 $${z.rows.map((row) => row.hi - row.lo + 1).join("+")}=${z.count}$이다.`,
+      ],
+    };
+  },
+  check([first, c, second]) {
+    const f = E(String(first));
+    const [left, d] = String(second).split(/>|\\ge/);
+    const g = E(left);
+    const closed = String(second).includes("\\ge");
+    let count = 0;
+    let top = 0;
+    for (let y = 1; y <= 60; y++)
+      for (let x = 1; x <= 60; x++) {
+        const at = (h: typeof f) => val(put(put(h, "x", x), "y", y));
+        const a = at(f).sub(q(Number(c)));
+        const b = at(g).sub(q(Number(d)));
+        const okA = a.n <= BigInt(0);
+        const okB = closed ? b.n >= BigInt(0) : b.n > BigInt(0);
+        if (okA && okB) {
+          count++;
+          top = Math.max(top, y);
+        }
+      }
+    return res(n(count), [n(top)]);
+  },
+});
+
 export const X223_EXTRA = [
   sameSolutionConstant,
   expressionRangeInverse,
   misreadConstant,
   substitutionRange,
+  allOnSpan,
+  naturalLattice,
 ];
