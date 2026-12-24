@@ -150,7 +150,17 @@ figure: mapping({
 data URL 로 5 ~ 7KB). 본보기는 `src/__tests__/helpers/highChoiceFigureSample.ts`(시험용 — 유형 목록 밖)이고, 지면은
 `npx tsx --conditions=react-server scripts/qa/high-items/choice-figure-sample.tsx make <행.json>` 뒤
 `npx tsx --require ./scripts/qa/css-module-stub.cjs scripts/qa/high-items/choice-figure-sample.tsx paper <행.json> <png>` 로
-본다. 🔴 교재(엔진 문항 고르기 · 교재 묶음 주고받기)는 아직 보기 그림의 data URL 을 받지 않는다 — 학습지 · 시험지만.
+본다. 실물 검수는 `/dev/print-check` 의 «고등 자체 문항 — 보기마다 엔진이 그린 그래프»(대기)다. 본보기 지면은 화면 탐침으로
+통과했다(2026-12-24 — 번호와 그림 겹침 0 · 다섯 그래프 또렷).
+
+🔴 **교재에 넣기 전에 열어야 할 두 곳**(보기 그림은 data URL 로 실린다 — 지금은 학습지 · 시험지 · 해설 지면만 받는다).
+고등 문항은 아직 교재 문항 고르기(`src/lib/problem/provenance.ts` 의 `engineProblemWhere` — `high:` 접두사가 없다)에 들지 않아
+지금은 고치지 않았다. 고등 문항을 교재에 열 때 이 둘을 같이 연다:
+1. `src/lib/textbook/snapshotFromProblem.ts` 의 `FIGURE_PATH` — `/figures` · `/figures-svg` 경로만 받아, data URL 그림이면
+   «그림 주소를 읽을 수 없습니다»로 교재 스냅숏이 실패한다. `data:image/svg+xml` 은 `figurePrintSize.ts` 의 `figureSvgFromUrl`
+   로 SVG 를 꺼내 굳히는 길이 필요하다(인라인 SVG 와 같은 검사 · 보기 짝 `choiceFigureIndex` 는 그대로).
+2. `src/contracts/textbookExchange.contract.ts` 의 `figureUrls` — 한 줄 4,000자 상한이라 보기 그림 하나(5 ~ 7KB)가 걸린다.
+   교재 묶음 주고받기에 넣으려면 data URL 의 상한을 따로 둔다(문항 하나 60KB — `CHOICE_FIGURES_MAX_BYTES`).
 
 ## 6. 새 과목을 더할 때(바탕 담당)
 

@@ -23,6 +23,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 221: 고등 자체 문항 — 보기마다 엔진이 그린 그래프(2026-12-24 — high-engine-choice-figures-20261224).
     // 210: 지문 과제 반별 결과 A4(2026-12-23 — english-reading-result-sheet · 스위치 ENGLISH_READING_TASK 뒤).
     // 209: 개념 백지 회차 네모(2026-12-23 — concept-blank-round).
     // 200: 교재 소단원 이어 싣기와 양면 인쇄(2026-12-16 — textbook-lesson-page-flow-20261216 · 스위치 TEXTBOOK_PAGE_FLOW 뒤).
@@ -322,7 +323,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 218: english-reading-result-sheet — 영어 지문 과제의 반별 결과 A4.
     // 219: english-reading-weekly-sheet — 영어 지문 과제의 주간 오답 A4(학생용 · 교사용).
     // 220: high-common1-second-half-20261224 — 공통수학1 자체 문항(연립 · 부등식 · 경우의 수 · 행렬).
-    expect(ITEMS.length).toBe(220);
+    expect(ITEMS.length).toBe(221);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
