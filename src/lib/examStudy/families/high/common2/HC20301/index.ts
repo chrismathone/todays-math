@@ -12,8 +12,20 @@ import { pieceValue } from "./pieceValue";
 import { rangeSum } from "./rangeSum";
 import { sameChoice } from "./sameChoice";
 import { sameCoef } from "./sameCoef";
+import { intoChoice } from "./intoChoice";
+import { codomainConst } from "./codomainConst";
+import { domainChoice } from "./domainChoice";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20301",
-  specs: [rangeSum, pieceValue, innerValue, sameChoice, sameCoef],
+  specs: [
+    rangeSum,
+    pieceValue,
+    innerValue,
+    sameChoice,
+    sameCoef,
+    intoChoice,
+    codomainConst,
+    domainChoice,
+  ],
 };

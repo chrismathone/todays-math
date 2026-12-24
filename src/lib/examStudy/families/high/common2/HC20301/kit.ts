@@ -26,7 +26,16 @@ export function readList(text: string): number[] {
  * x에 대한 식의 함숫값. 다항식과 `|…|`(안은 다항식, 겹치지 않음)만 읽는다. 절댓값은 안을 먼저 계산해 수로 바꾼 뒤
  * 남은 다항식에 x를 넣는다.
  */
+const memo = new Map<string, number>();
 export function valueAt(text: string, x: number): number {
+  const key = `${text}@${x}`;
+  const hit = memo.get(key);
+  if (hit !== undefined) return hit;
+  const v = evaluate(text, x);
+  memo.set(key, v);
+  return v;
+}
+function evaluate(text: string, x: number): number {
   const flat = String(text)
     .replace(/\\left\||\\right\|/g, "|")
     .replace(/\|([^|]+)\|/g, (_, inner: string) => {
@@ -57,5 +66,58 @@ export function sumText(vs: readonly number[]) {
 /** 서로 다른 값만, 작은 것부터 */
 export const distinct = (vs: readonly number[]) =>
   [...new Set(vs)].sort((a, b) => a - b);
+/**
+ * 발문의 칸을 공용 변조 시험과 같이 바꾸어(수에 1을 더함 · 식 안의 부호를 바꿈) 답이 그대로인 변조가 있는가.
+ * `solve`는 칸에서 답의 열쇠를 다시 구한다(못 구하면 던져도 된다 — 던지면 그 변조는 거절된 것으로 본다).
+ */
+export function steady(
+  slots: readonly string[],
+  solve: (s: string[]) => string,
+): boolean {
+  const base = solve([...slots]);
+  return slots.some((slot, i) =>
+    variants(slot).some((next) => {
+      try {
+        return solve(slots.map((v, j) => (i === j ? next : v))) === base;
+      } catch {
+        return false;
+      }
+    }),
+  );
+}
+function variants(slot: string): string[] {
+  const numbers = [...slot.matchAll(/(?<![\d.^])\d+/g)].map(
+    (m) =>
+      slot.slice(0, m.index) +
+      String(Number(m[0]) + 1) +
+      slot.slice(m.index! + m[0].length),
+  );
+  const signs = [...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
+    (m) =>
+      slot.slice(0, m.index) +
+      (m[0] === "+" ? "-" : "+") +
+      slot.slice(m.index! + 1),
+  );
+  return [...numbers, ...signs];
+}
+/** 정의역 곁의 수: 원소 바로 옆이면서 정의역에 없는 정수 */
+export const edgeOf = (xs: readonly number[]) =>
+  [...new Set(xs.flatMap((x) => [x - 1, x + 1]))].filter(
+    (x) => !xs.includes(x),
+  );
+/** 이차식 x²+bx+c, 일차식 ax+b, |x−p|+q 의 글(겹치지 않게) */
+export function exprPool(): string[] {
+  const out = new Set<string>();
+  for (const a of [1, -1, 2, -2])
+    for (let b = -3; b <= 3; b++) out.add(polyText([a, b]));
+  for (let b = -3; b <= 3; b++)
+    for (let c = -3; c <= 3; c++) {
+      out.add(polyText([1, b, c]));
+      out.add(polyText([-1, b, c]));
+    }
+  for (let p = -2; p <= 2; p++)
+    for (let q = -2; q <= 2; q++) out.add(absText(1, p, q));
+  return [...out];
+}
 /** 음수를 괄호로 싼 수(식 안에 넣을 때) */
 export const wrap = (v: number) => (v < 0 ? `(${v})` : `${v}`);

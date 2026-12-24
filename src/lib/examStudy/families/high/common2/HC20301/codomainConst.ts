@@ -1,0 +1,137 @@
+/**
+ * 응용 · 단답형 — X에서 Y로의 함수 f(x)=g(x)+a가 되게 하는 모든 정수 a의 합.
+ * 결정적인 판단: X의 원소마다 g(x)+a가 Y의 «원소»여야 하므로 a는 원소마다 «Y의 원소 − g(x)» 가운데 하나이고,
+ * 모든 원소의 조건을 함께 만족해야 한다. 묶음 «공역 안»에 더하는 판단: Y를 최솟값과 최댓값 사이의 구간으로 보면
+ * (빼면) 사이의 a가 모두 들어와 합이 달라진다.
+ */
+import { n, res } from "../../check";
+import { spec } from "../../spec";
+import { grid, span, spread } from "../../common1/grid";
+import {
+  absText,
+  distinct,
+  listText,
+  polyText,
+  readList,
+  steady,
+  sumText,
+  valueAt,
+} from "./kit";
+
+const FUNC = "m2-04-01-c2";
+const VALUE = "m2-04-01-c3";
+
+const SETS = [
+  [-1, 0, 1],
+  [0, 1, 2],
+  [-1, 0, 2],
+  [-2, 0, 1],
+  [-1, 1, 2],
+  [0, 1, 3],
+  [-2, -1, 1],
+];
+/** g 의 식들: x²+bx · −x²+bx · |x−p| (상수항은 a 가 맡는다) */
+const G = [
+  ...span(-3, 3).map((b) => polyText([1, b, 0])),
+  ...span(-3, 3).map((b) => polyText([-1, b, 0])),
+  ...span(-2, 2).map((p) => absText(1, p, 0)),
+  ...span(-2, 2).map((p) => absText(2, p, 0)),
+];
+/** X, g, a 의 두 값(서로 2 이상 떨어짐) */
+type A = [xs: number[], g: string, a1: number, a2: number];
+const fText = (g: string) => `${g}+a`;
+/** Y 의 원소 */
+const yOf = (xs: readonly number[], g: string, as: readonly number[]) =>
+  distinct(as.flatMap((a) => xs.map((x) => valueAt(g, x) + a)));
+/** 칸에서 a 의 값들을 다시 구한다(교집합). */
+function allowed(xs: readonly number[], ys: readonly number[], g: string) {
+  const sets = xs.map((x) => ys.map((y) => y - valueAt(g, x)));
+  return sets[0]
+    .filter((a) => sets.every((s) => s.includes(a)))
+    .sort((p, q) => p - q);
+}
+/** Y 를 구간으로 본 a 의 값들 */
+function between(xs: readonly number[], ys: readonly number[], g: string) {
+  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
+  const vs = xs.map((x) => valueAt(g, x));
+  return span(lo - Math.min(...vs), hi - Math.max(...vs));
+}
+const solveSlots = ([xsText, ysText, ft]: readonly string[]) => {
+  const g = String(ft).replace(/\+a$/, "");
+  const as = allowed(readList(xsText), readList(ysText), g);
+  if (!as.length) throw Error("a 가 없다");
+  return `${as.reduce((s, a) => s + a, 0)}`;
+};
+
+export const codomainConst = spec<A>({
+  key: "constant-for-function-into-codomain",
+  format: "단답형",
+  difficulty: "응용",
+  title: "X에서 Y로의 함수가 되게 하는 상수",
+  ability: "reasoning",
+  plan: "X의 원소마다 g(x)+a가 Y의 원소가 되는 a를 모두 구하고, 모든 원소에서 함께 되는 a만 남긴다.",
+  why: "a는 원소마다 Y의 원소에서 g(x)를 뺀 값 가운데 하나여야 하고, 한 원소의 조건만 맞아서는 함수가 되지 않는다.",
+  concepts: [1, 2],
+  pre: [FUNC, VALUE],
+  bundle: "공역 안",
+  prompt:
+    "두 집합 $X=\\{@\\}$, $Y=\\{@\\}$에 대하여 $f(x)=@$가 $X$에서 $Y$로의 함수가 되도록 하는 모든 정수 $a$의 값의 합을 구하시오.",
+  args: [],
+  more: {
+    domain:
+      "X는 원소 셋인 집합 일곱 가지, g는 x²+bx · −x²+bx(b는 −3~3) · |x−p| · 2|x−p|(p는 −2~2), a의 두 값은 −4~4 에서 2 이상 떨어짐",
+    when: "Y는 두 a에서의 함숫값을 모은 것이고 원소는 여섯 이하. 함수가 되는 a는 그 둘뿐이다. 발문의 수를 하나 바꾸면 답이 바뀐다.",
+    branch: "g가 이차식 / 절댓값이 든 식",
+    load: "Y의 원소는 여섯 이하, 절댓값 9 이하",
+    each: () =>
+      spread(
+        grid(SETS, G, span(-4, 4), span(-4, 4)).filter(
+          ([, , a1, a2]) => a2 - a1 >= 2,
+        ),
+        "h2-0301-codomain-const",
+      ) as A[],
+    test: (xs, g, a1, a2) => {
+      const ys = yOf(xs, g, [a1, a2]);
+      const as = allowed(xs, ys, g);
+      return (
+        (ys.length > 6 && "Y가 큼") ||
+        (ys.some((y) => Math.abs(y) > 9) && "Y의 수가 큼") ||
+        (as.join() !== `${a1},${a2}` && "다른 a도 됨") ||
+        (!(a1 + a2) && "답이 0") ||
+        (between(xs, ys, g).join() === as.join() && "구간으로 보아도 같음") ||
+        (steady([listText(xs), listText(ys), fText(g)], solveSlots) &&
+          "바꾸어도 답이 같은 칸")
+      );
+    },
+    twin: (xs, g, a1, a2) => `${xs}|${g}|${a1}|${a2}`,
+    count: 10,
+    drop: (xs, g, a1, a2) => {
+      const ys = yOf(xs, g, [a1, a2]);
+      return `$${between(xs, ys, g).reduce((s, a) => s + a, 0)}$`;
+    },
+  },
+  make(xs, g, a1, a2) {
+    const ys = yOf(xs, g, [a1, a2]);
+    const as = [a1, a2];
+    const rows = xs.map((x) => {
+      const v = valueAt(g, x);
+      const can = ys.map((y) => y - v);
+      return `$x=${x}$이면 $f(${x})=${v ? `${v}+a` : "a"}$가 $Y$의 원소이어야 하므로 $a$는 ${can.map((c) => `$${c}$`).join(", ")} 가운데 하나이다.`;
+    });
+    return {
+      branch: g.includes("|") ? "g가 절댓값이 든 식" : "g가 이차식",
+      slots: [listText(xs), listText(ys), fText(g)],
+      answer: `$${a1 + a2}$`,
+      steps: [
+        `$X$에서 $Y$로의 함수이려면 $X$의 모든 원소의 함숫값이 $Y$의 원소여야 한다.`,
+        ...rows,
+        `세 조건을 모두 만족하는 정수 $a$는 $${as.join("$, $")}$이다.`,
+        `따라서 모든 정수 $a$의 값의 합은 $${sumText(as)}$이다.`,
+      ],
+    };
+  },
+  check(slots) {
+    // 인쇄된 X, Y, f를 읽어 원소마다 a의 후보를 모아 교집합을 구한다.
+    return res(n(Number(solveSlots(slots))));
+  },
+});
