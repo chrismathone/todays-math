@@ -23,6 +23,7 @@ import { absInequalityRoster } from "./abs-inequality-roster";
 import { closurePairsMinimal } from "./closure-pairs-minimal";
 import { closureTwoRules } from "./closure-two-rules";
 import { closureCyclesProof } from "./closure-cycles-proof";
+import { closureCyclesLetter } from "./closure-cycles-letter";
 import { elementSumTwoQuadratics } from "./element-sum-two-quadratics";
 import { intervalRosterParameter } from "./interval-roster-parameter";
 import { periodicComplexRoster } from "./periodic-complex-roster";
@@ -34,7 +35,7 @@ import { rosterToCondition } from "./roster-to-condition";
 import { vennReadTwo } from "./venn-read-two";
 import { sumsetRecover } from "./sumset-recover";
 import { vennLettersSums } from "./venn-letters-sums";
-import { vennReadThree } from "./venn-read-three";
+import { vennReadThree, vennReadThreeC } from "./venn-read-three";
 import { vennSumBoth } from "./venn-sum-both";
 
 export const lesson: HighLessonSpecs = {
@@ -67,6 +68,7 @@ export const lesson: HighLessonSpecs = {
     ),
     rootSumWithDouble,
     vennReadThree,
+    vennReadThreeC,
     productSetWithLetter,
     closurePairsMinimal,
     sumsetRecover,
@@ -77,6 +79,7 @@ export const lesson: HighLessonSpecs = {
     elementSumTwoQuadratics,
     productSetRecover,
     closureCyclesProof,
+    closureCyclesLetter,
     intervalRosterParameter,
   ],
 };

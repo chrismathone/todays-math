@@ -3,8 +3,9 @@
  * 공통수학1 이차부등식 HC10226 통합).
  * (x−k)(x−a) ≤ 0 이므로 a 와 k 의 크기로 세 경우: a>k 이면 k 부터 a 까지, a=k 이면 {k}, a<k 이면 a 부터 k 까지의 정수.
  * a<k 이면 0 을 사이에 둔 음수와 양수가 지워져, 합이 S 인 a 는 양수 b 와 짝 1−b(< 이면 −1−b) 둘이 나온다.
- * 주어진 S 는 a>k 와 a<k 의 두 쪽 모두에서 답이 나오는 값만 둔다. 줄마다의 흔한 오류(a>k 만 봄 · a>k 의 답을 놓침 ·
- * 양수 a 를 빠뜨림 · 음수 a 를 빠뜨림 · S 와 k 를 안 견줌)를 끝까지 이어 간 값이 정답과 다르다(`audit`).
+ * 주어진 S 는 a>k 와 a<k 의 두 쪽 모두에서 답이 나오는 값만 둔다. 줄마다의 흔한 오류(a=k 도 넣음 · 끝의 원소를 빠뜨림 ·
+ * 양수 a 를 빠뜨림 · 음수 a 를 빠뜨림 · a>k 의 답을 합에서 빠뜨림)를 끝까지 이어 간 값이 정답과 다르다(`audit`).
+ * a=k 인 경우는 어느 문항에서도 답에 들지 않는다(빠뜨린 답안은 기준 1 의 부분 점수).
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
@@ -34,11 +35,14 @@ export function valuesT5(k: number, s: number, f: number) {
     below,
     total: sum(right),
     errors: {
-      onlyAbove: sum(above),
-      missAbove: sum(below),
+      /** a=k 도 답에 넣음(기준 1) */
+      withK: sum(right) + k,
+      /** a>k 에서 끝의 원소를 빠뜨려 a 를 하나 크게 봄(기준 2) */
+      missEnd: sum(right) + 1,
       missPos: sum(right) - sum(below.filter((a) => a > 0)),
       noNeg: sum(right) - sum(below.filter((a) => a <= 0)),
-      withK: sum(right) + k,
+      /** a>k 의 답을 합에서 빠뜨림(기준 5) */
+      missAbove: sum(below),
     },
   };
 }
@@ -108,6 +112,12 @@ export const intervalRosterParameter = spec<A>({
         ? xs.map((x) => `$${x}$`).join(", ")
         : `$${xs[0]}$, $${xs[1]}$, $\\cdots$, $${xs[xs.length - 1]}$`;
     };
+    const up = rosterT5(k, above[0]!, strict);
+    const upSum =
+      up.length <= 4
+        ? sumTex(up)
+        : `${up[0]}+${up[1]}+\\cdots+${up[up.length - 1]}`;
+    const end = strict ? "a-1" : "a";
     return {
       branch: strict ? "<(끝점 제외)" : "≤(끝점 포함)",
       form: f,
@@ -115,19 +125,19 @@ export const intervalRosterParameter = spec<A>({
       answer: `$${total}$`,
       steps: [
         [
-          `$x^2-(a+${k})x+${k}a=(x${signTex(k)})(x-a)${rel}0$이므로 $a$와 $${k}$의 크기에 따라 $a>${k}$, $a=${k}$, $a<${k}$로 나눈다. $a=${k}$이면 $A$는 ${strict ? "공집합" : `원소가 $${k}$ 하나`}이고 합이 $${s}$가 아니다.`,
-          `인수분해는 했으나 $a$와 $${k}$의 크기로 경우를 나누지 않았다.`,
-          `이차함수 $y=(x${signTex(k)})(x-a)$의 그래프가 $x$축 아래${strict ? "" : "(또는 위)"}에 있는 범위로 구해도 된다.`,
-          `$a>${k}$인 경우만 보아 $a<${k}$의 값을 빠뜨렸다(답 $${e.onlyAbove}$).`,
+          `$x^2-(a+${k})x+${k}a=(x${signTex(k)})(x-a)${rel}0$이므로 $a$와 $${k}$의 크기에 따라 $a>${k}$, $a=${k}$, $a<${k}$로 나눈다. $a=${k}$이면 ${strict ? "$A$의 원소가 하나도 없으므로" : `$A$의 원소는 $${k}$ 하나이므로`} 합이 $${s}$가 되지 않는다.`,
+          `인수분해는 했으나 $a$와 $${k}$의 크기로 경우를 나누지 않았거나, $a=${k}$인 경우를 따지지 않았다.`,
+          `이차함수 $y=(x${signTex(k)})(x-a)$의 그래프가 ${strict ? "$x$축보다 아래에 있는" : "$x$축과 만나거나 $x$축보다 아래에 있는"} 범위로 구해도 된다.`,
+          `합이 $${s}$인지 보지 않고 $a=${k}$도 답에 넣었다(답 $${e.withK}$).`,
         ],
         [
-          `$a>${k}$이면 $A$의 원소는 ${range(above[0]!)}이고, 합이 $${s}$인 것은 $a=${above.join("$, $a=")}$이다.`,
+          `$a>${k}$이면 $A$의 원소는 $${strict ? k + 1 : k}$부터 $${end}$까지의 정수이고, $${upSum}=${s}$이므로 $a=${above.join("$, $a=")}$이다.`,
           `$a>${k}$일 때 정수해의 범위를 세웠으나 합의 계산이 틀렸다.`,
           `$a=${k + 1}$, $${k + 2}$, $\\cdots$를 차례로 넣어 합을 견주어도 된다.`,
-          `$a>${k}$일 때 원소의 개수를 하나 적게 세어 맞는 $a$가 없다고 보았다(답 $${e.missAbove}$).`,
+          `끝의 원소 $${end}$를 빠뜨려 $a=${above[0]! + 1}$로 보았다(답 $${e.missEnd}$).`,
         ],
         [
-          `$a<${k}$이면 $A$의 원소는 ${strict ? `$a$와 $${k}$ 사이의 정수(양 끝 제외)` : `$a$부터 $${k}$까지의 정수`}이고, $a=${pos.join("$, $a=")}$이면 합이 $${s}$이다. 예를 들어 $a=${pos[0]}$이면 원소는 ${range(pos[0]!)}이다.`,
+          `$a<${k}$이면 $A$의 원소는 ${strict ? `$a$와 $${k}$ 사이의 정수(양 끝 제외)` : `$a$부터 $${k}$까지의 정수`}이다. $a$를 $${k - 1}$부터 하나씩 줄이면 합은 $a$가 $0$ 근처에 이를 때까지 커지다가 그 뒤로는 음수가 더해져 줄어들므로, 합이 $${s}$인 $a$는 커지는 쪽과 줄어드는 쪽에 하나씩뿐이다. 커지는 쪽에서는 $a=${pos.join("$, $a=")}$이면 합이 $${s}$이다. 예를 들어 $a=${pos[0]}$이면 원소는 ${range(pos[0]!)}이다.`,
           `$a<${k}$일 때 정수해의 범위를 세웠으나 합의 계산이 틀렸다.`,
           `$a=${k - 1}$, $${k - 2}$, $\\cdots$를 차례로 넣어 합을 견주어도 된다.`,
           `$a<${k}$일 때 음수 $a$만 따져 $a=${pos.join("$, $a=")}$를 빠뜨렸다(답 $${e.missPos}$).`,
@@ -142,7 +152,7 @@ export const intervalRosterParameter = spec<A>({
           `따라서 $a$의 값은 $${right.join("$, $")}$이고, 그 합은 $${sumTex(right)}=${total}$이다.`,
           `$a$의 값을 모두 찾았으나 합의 계산이 틀렸다.`,
           `$a<${k}$의 답 ${strict ? "두 개의 합이 $-1$" : "두 개의 합이 $1$"}임을 써서 더해도 된다.`,
-          `합이 $${s}$인지 보지 않고 $a=${k}$도 답에 넣었다(답 $${e.withK}$).`,
+          `$a>${k}$의 답 $a=${above.join("$, $a=")}$를 합에서 빠뜨렸다(답 $${e.missAbove}$).`,
         ],
       ],
     };

@@ -1,6 +1,6 @@
 /**
  * HC20201 M2 — A={a, b, c}(a<b<c 인 자연수) 로 만든 B={x+y ∣ x∈A, y∈A} 의 가장 작은 원소 · 가장 큰 원소와 원소 하나 t 로
- * b 를 되찾는다(심화중 객관식).
+ * b 를 되찾는다(심화하 객관식).
  * 가장 작은 원소는 2a, 가장 큰 원소는 2c 다(합의 차례). 가운데 원소 a+b, a+c, 2b, b+c 의 차례는 b 에 따라 바뀌므로
  * t 가 그 가운데 어느 것인지 경우를 나누고, 경우마다 a<b<c 를 확인한다.
  * 오답은 저마다 흔한 잘못(차례를 하나로 정함 · 조건을 안 봄 · B 의 원소를 A 의 원소로 봄 · 가장 작은 원소를 a 로 봄)대로
@@ -80,7 +80,8 @@ function pickFour(a: number, c: number, t: number): [number, string][] {
 export const sumsetRecover = spec<A>({
   key: "sumset-recover",
   format: "객관식",
-  difficulty: "심화중",
+  // 앞 단원의 판단이 없어 심화하(심화 검토 — 문항은 통과)
+  difficulty: "심화하",
   title: "두 원소의 합으로 만든 집합에서 원소 되찾기",
   ability: "reasoning",
   plan: "가장 작은 원소와 가장 큰 원소로 a, c 를 구하고, 주어진 원소가 가운데 원소 가운데 어느 것인지 경우를 나누어 b 를 구한다.",

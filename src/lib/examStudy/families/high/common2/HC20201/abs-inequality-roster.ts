@@ -79,7 +79,7 @@ export const absInequalityRoster = spec<A>({
   title: "절댓값이 둘인 부등식의 정수해의 집합",
   ability: "reasoning",
   plan: "절댓값 안이 0 이 되는 두 수로 구간을 셋으로 나누어 부등식을 풀고, 해를 합쳐 정수를 센다.",
-  why: "구간마다 절댓값을 풀어 해를 구하고 그 구간과 견주어야 하며, 해가 없으면 공집합임을, 끝이 정수인지와 등호가 있는지를 판단해야 한다.",
+  why: "구간마다 절댓값을 풀어 해를 구하고 그 구간과 견주어 합쳐야 하며, 끝이 정수인지와 등호가 있는지를 판단해야 한다.",
   concepts: [3, 4],
   pre: [ABS_CASES, LINEAR_INEQ],
   prompt: [
@@ -91,7 +91,7 @@ export const absInequalityRoster = spec<A>({
     domain:
       "a 는 −4 ~ 3(0 아님), b−a 는 2 ~ 7(b 는 0 아님), k 는 1 ~ 13, 부등호는 ≤ · <",
     when: "흔한 잘못(가운데 구간만 · 등호를 반대로 · 끝을 바깥으로 올림)의 개수가 정답과 다르다. 원소는 열다섯 이하.",
-    branch: "공집합 / 가운데 구간뿐 / 끝이 정수 / 끝이 정수가 아님",
+    branch: "끝이 정수 / 끝이 정수가 아님",
     load: "구간 셋",
     each: () => {
       const out: A[] = [];
@@ -107,7 +107,9 @@ export const absInequalityRoster = spec<A>({
       return (
         (n > 15 && "원소가 많음") ||
         (b === 0 && "절댓값 안이 x") ||
-        (n === 0 && "공집합(원소의 합을 묻지 않는다)") ||
+        (n === 0 && "원소가 없음(원소의 합을 묻지 않는다)") ||
+        // 상수가 두 점 사이의 거리 이하이면 가운데 구간만 보아도 답이 나온다(검토 7)
+        (k <= b - a && "상수가 두 점 사이의 거리 이하") ||
         (a + b === 0 && "합이 늘 0") ||
         // 개수가 다르면 합도 다르다(정수해는 (a+b)/2 를 두고 맞선다 — 합은 개수 × (a+b)/2)
         Object.entries(slipsM4(a, b, k, f)).find(([, v]) => v === n)?.[0] ||
@@ -117,58 +119,42 @@ export const absInequalityRoster = spec<A>({
       );
     },
     count: 10,
-    // 판단의 꼴이 같으면 수만 바꾼 같은 문항이다(평행이동 · 대칭 · 폭)
-    twin: (a, b, k, f) => shapeM4(a, b, k, f),
+    // 정수해의 집합이 평행이동으로 같으면 같은 문항이다 — 정수에서 같은 집합이 되는 상수(홀짝 · 등호)도 여기서 걸린다.
+    // 열쇠는 두 점 사이의 거리와 바깥으로 뻗는 정수의 수. 판단의 꼴(끝이 정수인가 · 등호)이 같은 것도 상수만 바꾼
+    // 같은 문항이다 — 둘째 열쇠. 꼴이 셋이라 많아야 세 문항이다(심화 검토 7 — «셋이어도 된다»)
+    twin: (a, b, k, f) => [
+      `${b - a},${a - rangeM4(a, b, k, f)[0]}`,
+      shapeM4(a, b, k, f),
+    ],
     same: (a, b, k, f) => [`absineq:${b - a}|${k}|${f}`],
   },
   make(a, b, k, f) {
     const [l, r] = rangeM4(a, b, k, f);
-    const n = countM4(a, b, k, f);
     const s = sumM4(a, b, k, f);
     const w = b - a;
-    const empty = n === 0;
     const odd = (a + b + k) % 2 !== 0;
     const rel = f ? "<" : "\\le ";
     const [ge, le] = f ? [">", "<"] : ["\\ge ", "\\le "];
     const down = (c: number) => `${c}-x`;
-    const midOk = f ? w < k : w <= k;
     const shape = shapeM4(a, b, k, f);
+    const [lo, hi] = [half(a + b - k), half(a + b + k)];
+    // 상수가 두 점 사이의 거리보다 크다(each 가 거른다) — 세 구간 모두에 해가 있다
     const steps = [
-      `$x<${a}$일 때 $(${down(a)})+(${down(b)})${rel}${k}$에서 $x${ge}${half(a + b - k)}$이다.${
-        !midOk
-          ? ` 이 범위는 $x<${a}$와 겹치지 않으므로 이 구간에는 해가 없다.`
-          : ""
-      }`,
-      `$${a}\\le x\\le ${b}$일 때 $(${lin(a)})+(${down(b)})=${w}$${
-        midOk
-          ? `이고 $${w}${rel}${k}$이므로 이 구간의 수는 모두 해이다.`
-          : w === k
-            ? `으로 $${k}$와 같아 $${k}$보다 작지 않으므로 이 구간에는 해가 없다.`
-            : `이고 $${w}>${k}$이므로 이 구간에는 해가 없다.`
-      }`,
-      `$x>${b}$일 때 $(${lin(a)})+(${lin(b)})${rel}${k}$에서 $x${le}${half(a + b + k)}$이다.${
-        !midOk
-          ? ` 이 범위는 $x>${b}$와 겹치지 않으므로 이 구간에도 해가 없다.`
-          : ""
-      }`,
-      empty
-        ? `따라서 부등식을 만족시키는 실수 $x$가 없으므로 $A=\\varnothing$이고, 원소의 개수는 $0$이다.`
-        : `세 경우를 합치면 해는 $${half(a + b - k)}${le}x${le}${half(a + b + k)}$이고${
-            odd
-              ? `, 양 끝이 정수가 아니므로`
-              : f && k > w
-                ? `, 등호가 없어 양 끝은 들지 않으므로`
-                : ""
-          } 정수 $x$는 $${l}$부터 $${r}$까지이다. 따라서 $A$의 모든 원소의 합은 $${sumTex(span(l, r))}=${s}$이다.`,
+      `$x<${a}$일 때 $(${down(a)})+(${down(b)})${rel}${k}$에서 $x${ge}${lo}$이므로, 이 구간의 해는 $${lo}${le}x<${a}$이다.`,
+      `$${a}\\le x\\le ${b}$일 때 $(${lin(a)})+(${down(b)})=${w}$이고 $${w}<${k}$이므로 이 구간의 수는 모두 해이다.`,
+      `$x>${b}$일 때 $(${lin(a)})+(${lin(b)})${rel}${k}$에서 $x${le}${hi}$이므로, 이 구간의 해는 $${b}<x${le}${hi}$이다.`,
+      `세 경우를 합치면 해는 $${lo}${le}x${le}${hi}$이고${
+        odd
+          ? `, 양 끝이 정수가 아니므로`
+          : f
+            ? `, 등호가 없어 양 끝은 들지 않으므로`
+            : ""
+      } 정수 $x$는 $${l}$부터 $${r}$까지이다. 따라서 $A$의 모든 원소의 합은 $${sumTex(span(l, r))}=${s}$이다.`,
     ];
     return {
-      branch: shape.startsWith("공집합")
-        ? "공집합"
-        : shape.startsWith("가운데")
-          ? "가운데 구간뿐"
-          : shape.startsWith("끝이 정수가")
-            ? "끝이 정수가 아님"
-            : "끝이 정수",
+      branch: shape.startsWith("끝이 정수가")
+        ? "끝이 정수가 아님"
+        : "끝이 정수",
       form: f,
       slots: [lin(a), lin(b), k],
       answer: `$${s}$`,

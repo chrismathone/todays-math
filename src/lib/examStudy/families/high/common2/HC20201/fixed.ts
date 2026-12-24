@@ -197,7 +197,7 @@ export function fixedThen<S extends HighSpec>(s: S): S {
   const table = FIXED[s.key];
   if (!table || !s.more) throw Error(`${s.key} 고정표가 없습니다.`);
   const seen = new Set(table.map((a) => JSON.stringify(a)));
-  const rest = s.more.each().filter((a) => !seen.has(JSON.stringify(a)));
+  const rest = [...s.more.each()].filter((a) => !seen.has(JSON.stringify(a)));
   return {
     ...s,
     more: { ...s.more, each: () => [...table.map((a) => [...a]), ...rest] },

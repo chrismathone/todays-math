@@ -1,9 +1,10 @@
 /**
- * HC20201 M3 — 두 규칙(x → k−x · x → 2x)을 번갈아 써서 닫힐 때까지 모은다(심화중 서술형 · 묶음 C «규칙을 되풀이»).
- * U={1, …, N} 의 부분집합 A 가 (가) s∈A (나) x∈A 이면 (N+1)−x∈A (다) x∈A 이고 2x≤N 이면 2x∈A 를 만족시킬 때, 원소의
- * 개수가 가장 적은 A 는 s 에서 두 규칙을 되풀이해 새 원소가 없을 때까지 모은 집합이다.
- * 줄마다의 흔한 오류(첫 규칙만 · 한 번씩만 · 두 번만 되풀이 · 둘째 규칙만 · U 전체로 봄)를 끝까지 이어 간 합이 서로
- * 다르고 정답과 다르다(`audit`).
+ * HC20201 M3 — 두 규칙(x → k−x · x → 2x)을 번갈아 써서 닫힐 때까지 모은다(심화하 서술형 · 묶음 C «규칙을 되풀이»).
+ * N 이하의 자연수를 원소로 하는 집합 A 가 (가) s∈A (나) x∈A 이면 (N+1)−x∈A (다) x∈A 이고 2x≤N 이면 2x∈A 를 만족시킬
+ * 때, 원소의 개수가 가장 적은 A 는 s 에서 두 규칙을 되풀이해 새 원소가 없을 때까지 모은 집합이다.
+ * (부분집합 · 전체집합은 뒤 차시의 말이라 쓰지 않는다.)
+ * 줄마다의 흔한 오류(첫 규칙만 · 한 번씩만 · 두 번만 되풀이 · 짝의 식을 N−x 로 · N 이하 전부)를 끝까지 이어 간 합이
+ * 서로 다르고 정답과 다르다(`audit`).
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
@@ -31,8 +32,6 @@ export function roundsM3(n: number, s: number): number[][] {
 export function valuesM3(n: number, s: number) {
   const r = roundsM3(n, s);
   const all = sorted(r.flat());
-  const chain: number[] = [];
-  for (let x = s; x <= n; x *= 2) chain.push(x);
   return {
     rounds: r,
     all,
@@ -41,17 +40,30 @@ export function valuesM3(n: number, s: number) {
       firstOnly: sum(sorted([s, n + 1 - s])),
       once: sum(sorted([...r[0]!, ...(r[1] ?? [])])),
       twice: sum(sorted([...r[0]!, ...(r[1] ?? []), ...(r[2] ?? [])])),
-      secondOnly: sum(chain),
+      /** (나)의 식을 N−x 로 잘못 옮김 */
+      misK: sum(closeM3(n, s, n)),
       universe: (n * (n + 1)) / 2,
     },
   };
+}
+/** 짝의 합을 k 로 두고 두 규칙으로 닫힌 집합(1 ~ N 밖의 값은 버린다) */
+function closeM3(n: number, s: number, k: number): number[] {
+  const set = new Set([s]);
+  for (let last = [s]; last.length;) {
+    const fresh = last
+      .flatMap((x) => [k - x, ...(2 * x <= n ? [2 * x] : [])])
+      .filter((y) => y >= 1 && y <= n && !set.has(y));
+    fresh.forEach((y) => set.add(y));
+    last = [...new Set(fresh)];
+  }
+  return sorted(set);
 }
 const list = (xs: readonly number[]) => `$${xs.join("$, $")}$`;
 
 export const closureTwoRules = spec<A>({
   key: "closure-two-rules",
   format: "서술형",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "두 규칙을 번갈아 써서 닫힌 집합",
   ability: "reasoning",
   plan: "주어진 원소에 두 규칙을 모두 쓰고, 새로 얻은 원소마다 다시 두 규칙을 써서 새 원소가 없을 때까지 모은다.",
@@ -60,7 +72,7 @@ export const closureTwoRules = spec<A>({
   pre: [],
   bundle: "C",
   prompt:
-    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 부분집합 $A$가 다음 조건을 만족시킨다.\n\n(가) $@\\in A$\n(나) $x\\in A$이면 $@-x\\in A$이다.\n(다) $x\\in A$이고 $2x\\le @$이면 $2x\\in A$이다.\n\n원소의 개수가 가장 적은 집합 $A$의 모든 원소의 합을 구하고, 그 과정을 서술하시오.",
+    "$@$ 이하의 자연수를 원소로 하는 집합 $A$가 다음 조건을 만족시킨다.\n\n(가) $@\\in A$\n(나) $x\\in A$이면 $@-x\\in A$이다.\n(다) $x\\in A$이고 $2x\\le @$이면 $2x\\in A$이다.\n\n원소의 개수가 가장 적은 집합 $A$의 모든 원소의 합을 구하고, 그 과정을 서술하시오.",
   args: [],
   more: {
     domain: "N 은 9 ~ 20, s 는 1 ~ N",
@@ -78,7 +90,12 @@ export const closureTwoRules = spec<A>({
       return (
         (v.rounds.length < 4 && "되풀이가 세 번보다 적음") ||
         (v.all.length === n && "U 전체") ||
-        (v.all.length > 12 && "원소가 많음")
+        (v.all.length > 12 && "원소가 많음") ||
+        // 처음 수를 하나 바꾸어도 같은 집합이면 발문의 수가 답을 가르지 않는다(변조 시험)
+        ([s - 1, s + 1].some(
+          (t) => t >= 1 && t <= n && valuesM3(n, t).total === v.total,
+        ) &&
+          "처음 수를 바꾸어도 같은 합")
       );
     },
     audit: (n, s) => {
@@ -115,26 +132,26 @@ export const closureTwoRules = spec<A>({
         [
           `새로 얻은 원소에 다시 (나), (다)를 쓰면 ${list(r[2]!)}를 더 얻는다.`,
           `새로 얻은 원소에 규칙을 다시 썼으나 그 가운데 빠뜨린 원소가 있다.`,
-          `원소마다 (나)로 짝을, (다)로 두 배를 적어 표로 정리해도 된다.`,
+          `원소마다 (나)로 짝을, (다)로 두 배를 적어 표로 정리해도 되고, 원소를 하나씩 따라가며 한 줄로 모아도 앞의 세 기준의 점수를 모두 받는다.`,
           `두 규칙을 한 번씩만 쓰고 끝냈다(답 $${e.once}$).`,
         ],
         [
           `같은 방법으로 되풀이하면 ${list(later)}를 더 얻는다.`,
           `되풀이했으나 끝까지 가지 않았거나 빠뜨린 원소가 있다.`,
-          `원소를 하나씩 지워 가며 아직 규칙을 쓰지 않은 원소가 없을 때까지 확인해도 된다.`,
+          `원소를 하나씩 지워 가며 아직 규칙을 쓰지 않은 원소가 없을 때까지 확인해도 되고, 한 줄로 따라가며 모아도 된다.`,
           `두 번만 되풀이하고 끝냈다(답 $${e.twice}$).`,
         ],
         [
           `이렇게 얻은 원소 어느 것에 (나), (다)를 써도 새 원소가 생기지 않으므로 $A$의 원소는 ${list(all)}뿐이다.`,
-          `원소를 모았으나 새 원소가 더 생기지 않는다는 확인이 없거나 틀렸다.`,
+          `새 원소가 더 생기지 않는다는 확인이 없다. 바로 앞 기준에서 되풀이를 멈춘 것으로 깎였으면, 여기서는 자기가 모은 원소로 이 확인을 했는지만 본다.`,
           `각 원소의 짝과 두 배가 모두 모은 원소 안에 있음을 보여도 된다.`,
-          `(다)만 써서 $${s}$의 두 배만 차례로 따라갔다(답 $${e.secondOnly}$).`,
+          `(나)의 식을 $${n}-x$로 잘못 옮겨 짝을 구했다(답 $${e.misK}$).`,
         ],
         [
           `따라서 구하는 합은 $${sumTex(all)}=${total}$이다.`,
           `원소를 모두 더하는 식은 맞으나 계산이 틀렸다.`,
           `(나)의 짝끼리 묶으면 짝마다 합이 $${k}$이므로 그렇게 더해도 된다.`,
-          `$A$를 $U$ 전체로 보아 $1$부터 $${n}$까지 더했다(답 $${e.universe}$).`,
+          `$${n}$ 이하의 자연수를 모두 원소로 보아 $1$부터 $${n}$까지 더했다(답 $${e.universe}$).`,
         ],
       ],
     };

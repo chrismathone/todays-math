@@ -65,15 +65,39 @@ const EXPRS: Record<string, Expr> = {
       return cMul(v, v);
     },
   },
+  twiceCube: {
+    tex: (z) => `\\left(${z}^n+${z}^{2n}\\right)^3`,
+    value: (w) => {
+      const v = cAdd(w(1), w(2));
+      return cMul(cMul(v, v), v);
+    },
+  },
+  diffCube: {
+    tex: (z) => `\\left(${z}^n-${z}^{2n}\\right)^3`,
+    value: (w) => {
+      const v = cAdd(w(1), cMul([-1, 0], w(2)));
+      return cMul(cMul(v, v), v);
+    },
+  },
+  minusSq: {
+    tex: (z) => `\\left(${z}^n-\\dfrac{1}{${z}^n}\\right)^2`,
+    value: (w) => {
+      const v = cAdd(w(1), cMul([-1, 0], w(-1)));
+      return cMul(v, v);
+    },
+  },
 };
-/** 문항: 근 · 식(ωⁿ+1/ωⁿ 과 zⁿ+z²ⁿ 의 합은 1 이라 발문의 수와 겹친다 — 세제곱 · 제곱으로) */
+/**
+ * 문항: x²−x+1=0 의 허근 z(주기 여섯 · z³=−1 을 거쳐야 한다)만 둔다(심화 검토 8).
+ * i 의 식은 A4(i 의 거듭제곱으로 만든 집합)와 평행이동으로 겹치고, ω 의 식은 주기 하나만 알면 되는 응용이라 뺐다.
+ * zⁿ+1/zⁿ · 그 세제곱 · zⁿ+z²ⁿ+z³ⁿ 은 합이 0, zⁿ+z²ⁿ 은 합이 1, zⁿ−z²ⁿ 은 합이 −1 이라 쓰지 않는다.
+ */
 const ITEMS: readonly [number, string][] = [
-  [1, "invCube"],
-  [2, "twiceSq"],
-  [0, "three"],
-  [0, "invSq"],
   [2, "invSq"],
-  [1, "invSq"],
+  [2, "twiceSq"],
+  [2, "twiceCube"],
+  [2, "diffCube"],
+  [2, "minusSq"],
 ];
 /** n=1, …, upTo 의 값(같은 값도 그대로). w 를 주면 그 거듭제곱 규칙으로 */
 const values = (
@@ -103,7 +127,7 @@ export function valuesM5(i: number) {
   const e = EXPRS[name]!;
   const per = values(root.angle, e, root.period);
   const right = asInt(distinctSum(per))!;
-  const other = r === 1 ? 2 : r === 2 ? 1 : -1;
+  const other: number = r === 1 ? 2 : r === 2 ? 1 : -1;
   const shortP = r === 2 ? 3 : 2;
   const z = root.z;
   const slips: Slip[] = [
@@ -114,7 +138,7 @@ export function valuesM5(i: number) {
     [
       asInt(distinctSum(values(root.angle, e, shortP))),
       r === 2
-        ? "$z^3=-1$을 $z^3=1$로 보아 $n=1, 2, 3$의 값만 보았다."
+        ? "$n=4$부터 같은 값이 되풀이된다고 보아 $n=1, 2, 3$의 값만 모았다."
         : "주기를 $2$로 잘못 보아 $n=1, 2$의 값만 보았다.",
     ],
     [
@@ -179,12 +203,12 @@ export const periodicComplexRoster = spec<A>({
   ],
   args: [],
   more: {
-    domain:
-      "근 셋(i · x²+x+1=0 의 허근 · x²−x+1=0 의 허근)과 한 주기에 같은 값이 나오는 식 여섯",
-    when: "같은 값을 따로 더하면 합이 달라지는 식만. 오답 넷은 저마다 한 잘못을 수로 따라간 합이다.",
-    branch: "i / x²+x+1=0 의 허근 / x²−x+1=0 의 허근",
-    load: "한 주기 여섯 이하",
+    domain: "x²−x+1=0 의 허근 z 와 한 주기에 같은 값이 나오는 식 다섯",
+    when: "같은 값을 따로 더하면 합이 달라지는 식만. 합이 0 이거나 발문의 수인 식은 뺀다.",
+    branch: "원소가 모두 실수 / 허수인 원소가 있음",
+    load: "한 주기 여섯",
     each: () => ITEMS.map((_, i): A => [i]),
+    // 실수 셋이 쏠림 상한(count 의 절반)에 걸리지 않게 — 나오는 것은 다섯
     count: 6,
     twin: (i) => `${i}`,
     same: (i) => [`periodic:${i}`],
@@ -192,6 +216,7 @@ export const periodicComplexRoster = spec<A>({
       const { right, wrong, per } = valuesM5(i);
       return (
         (asInt(total(per)) === right && "같은 값을 따로 더해도 합이 같음") ||
+        ([0, 1, -1].includes(right) && "합이 0 이거나 발문의 수") ||
         (wrong.length < 1 && "답을 바꾸는 잘못이 없음") ||
         false
       );
@@ -218,13 +243,15 @@ export const periodicComplexRoster = spec<A>({
       "$x^3+1=(x+1)(x^2-x+1)$이므로 $z^3=-1$, $z^6=1$이고, $z^n$의 값은 $n$이 $6$씩 커질 때마다 되풀이된다. 또 $z^2=z-1$이다.",
     ][r]!;
     return {
-      branch: ["i", "x²+x+1=0 의 허근", "x²−x+1=0 의 허근"][r]!,
+      branch: distinct.every((v) => Math.abs(v[1]) < 1e-9)
+        ? "원소가 모두 실수"
+        : "허수인 원소가 있음",
       form: r,
       slots: root.poly ? [root.poly, ex] : [ex],
       answer: `$${right}$`,
       steps: [
         first,
-        `$n=1, 2, \\cdots, ${root.period}$일 때 $${ex}$의 값은 차례로 ${per.map((v) => `$${tex(v)}$`).join(", ")}이다.`,
+        `$n=${Array.from({ length: root.period }, (_, k) => k + 1).join(", ")}$일 때 $${ex}$의 값은 차례로 ${per.map((v) => `$${tex(v)}$`).join(", ")}이다.`,
         `같은 값은 한 원소이므로 $A$의 원소는 ${distinct.map((v) => `$${tex(v)}$`).join(", ")}이고, 모든 원소의 합은 $${right}$이다.`,
       ],
     };
@@ -233,7 +260,7 @@ export const periodicComplexRoster = spec<A>({
     // 근을 정하는 식과 식의 꼴을 읽어 n 을 1 부터 24 까지 넣어 본다(주기를 쓰지 않는다)
     const poly = form === 0 ? "" : String(slots[0]).replace(/\s/g, "");
     const ex = String(slots[form === 0 ? 0 : 1]).replace(/\s/g, "");
-    const r =
+    const r: number =
       form === 0 ? 0 : poly === "x^2+x+1" ? 1 : poly === "x^2-x+1" ? 2 : -1;
     need(r >= 0, "근을 정하는 식을 읽지 못했다");
     const z = ROOTS[r]!.z;

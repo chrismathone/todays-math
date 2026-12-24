@@ -31,6 +31,12 @@ import {
   nums,
   sum,
 } from "@/lib/examStudy/families/high/common2/sets/core";
+import {
+  configsT2,
+  KINDS_T2,
+  kindT2,
+  quantityT2,
+} from "@/lib/examStudy/families/high/common2/HC20201/product-set-recover";
 import { twinKeys } from "@/lib/examStudy/families/high/more";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
 
@@ -84,6 +90,44 @@ describe("HC20201", () => {
             /\bn\s*\\?\(/.test(t),
             `${s.key} ${JSON.stringify(a)}\n${t}`,
           ).toBe(false);
+  });
+
+  it("뒤 차시 · 뒤 단원의 말을 쓰지 않는다: 공집합 · 부분집합 · 전체집합 · 합성함수(심화 검토 막는 흠 1)", () => {
+    // 공집합(HC20202) · 부분집합과 기호 ⊂(HC20203) · 합집합 · 교집합 기호(HC20204) · 전체집합(HC20205) ·
+    // 합성함수 f(f(x))(공통수학2 뒤 단원)
+    const LATER =
+      /공집합|varnothing|emptyset|∅|부분집합|전체집합|합성함수|f\(f\(|\\subset|\\cup|\\cap/;
+    const bad = new Set<string>();
+    for (const s of lesson.specs)
+      for (const a of usable(s))
+        for (const t of [s.title, s.plan, s.why, ...texts(s, a)])
+          if (LATER.test(t)) bad.add(`${s.key}: ${t.match(LATER)![0]}`);
+    expect([...bad]).toEqual([]);
+  });
+
+  it("product-set-recover: 네 경우와 −√m 의 어느 하나를 빠뜨려도 답이 달라진다 · 가장 큰 원소마다 한 문항(심화 검토 5)", () => {
+    const s = raw("product-set-recover");
+    const all = usable(s) as [number][];
+    expect(all.length).toBeGreaterThan(0);
+    expect(new Set(all.map(([m]) => m)).size).toBe(all.length);
+    for (const [m] of all) {
+      const cs = configsT2(m * m);
+      const right = quantityT2(cs);
+      // 이 시험이 따로 센다: b−a 의 값(같은 값은 한 번)의 합
+      expect(right).toBe(
+        [...new Set(cs.map(([a, b]) => b - a))].reduce((u, v) => u + v, 0),
+      );
+      for (const k of KINDS_T2) {
+        const rest = cs.filter(([a, b]) => kindT2(a, b) !== k);
+        if (rest.length === cs.length) continue;
+        expect(quantityT2(rest), `${m} ${k}`).not.toBe(right);
+      }
+      const r = Math.round(Math.sqrt(m));
+      if (r * r === m)
+        expect(quantityT2(cs.filter(([a]) => a !== -r)), `${m} −√m`).not.toBe(
+          right,
+        );
+    }
   });
 
   it("«약수»는 «양의 약수» 또는 «정수인 약수»로 쓴다", () => {
@@ -215,12 +259,7 @@ describe("HC20201", () => {
         const z = y && f(y);
         if (!y || !z) return undefined;
         if (how.rule === "1/(1-x),3swap" || how.rule === "1/(1-x),3sign") {
-          const w =
-            how.rule === "1/(1-x),3swap"
-              ? inv(z)
-              : y[0] + y[1] === 0
-                ? undefined
-                : fr(y[1], y[1] + y[0]);
+          const w = how.rule === "1/(1-x),3swap" ? inv(z) : fr(-z[0], z[1]);
           // 잘못된 값이 앞의 원소와 같으면 집합의 원소는 둘이다 — 설명(«셋째 값»)과 어긋나 거른다(심화 확인 2026-12-24)
           if (!w || [keyF(fr(a)), keyF(y)].includes(keyF(w))) return undefined;
           return sumF([fr(a), y, w]);

@@ -171,134 +171,186 @@ const PROMPTS = [
   "그림과 같이 세 집합 $A$, $B$, $C$를 벤다이어그램으로 나타내었을 때, 세 집합 가운데 한 집합에만 속하는 모든 원소의 합은?",
 ];
 
-export const vennReadThree = spec<A>({
+/**
+ * 같은 문항 열쇠 — «두 집합 이상»과 «한 집합에만»은 같은 그림에서 서로 뒤집은 물음이라(둘의 합이 그림 전체의 합)
+ * 묻는 것을 지우고 칸 모양만 본다(심화 검토 9 — 127 · 129).
+ */
+export function twinH3(ask: number, mask: number): string {
+  return ask === 0 ? canon(0, mask) : `12:${canon(1, mask).slice(2)}`;
+}
+/**
+ * 묻는 것으로 유형을 가른다(심화 검토 12) — 집합 C 의 합은 원 안의 수를 더하는 판단 하나라 응용,
+ * 두 집합 이상 · 한 집합에만은 가운데 칸을 가르는 판단이 더해져 심화하.
+ */
+const build = (
+  asks: readonly number[],
+  o: {
+    key: string;
+    difficulty: "응용" | "심화하";
+    title: string;
+    bundle?: string;
+    branch: string;
+    count: number;
+  },
+) =>
+  spec<A>({
+    key: o.key,
+    format: "객관식",
+    difficulty: o.difficulty,
+    title: o.title,
+    ability: "reasoning",
+    plan: "칸마다 그 원소가 어느 원들 안에 있는지 모두 센다. 가운데 칸은 세 원 안에, 두 원이 겹친 칸은 두 원 안에 있다.",
+    why: "칸마다 원소가 속한 집합을 모두 세어야 하고, 특히 가운데 칸의 원소가 세 집합 모두의 원소임을 묻는 것에 맞게 판단해야 한다.",
+    concepts: [5, 2],
+    pre: [],
+    ...(o.bundle ? { bundle: o.bundle } : {}),
+    figure: { only: "세 원의 각 칸에 적힌 원소" },
+    prompt: PROMPTS,
+    args: [],
+    more: {
+      domain:
+        "칸 일곱 가운데 가운데 칸에는 늘 원소 하나, 나머지 여섯 칸은 원소 하나 또는 없음. 원소는 1 ~ 9 의 서로 다른 수",
+      when: "흔한 잘못(가운데 칸을 빠뜨림 · 한 집합으로 봄 · 겹친 칸을 빠뜨림 · 모두 더함)이 넷 이상 서로 다르고 정답과 다르다. 묻는 것에 드는 칸이 둘 이상 비어 있지 않다.",
+      branch: o.branch,
+      load: "원소 일곱 이하",
+      each: () => {
+        const out: A[] = [];
+        for (let mask = 63; mask >= 0; mask -= 1)
+          for (const ask of asks) out.push([ask, mask]);
+        return out;
+      },
+      test: (ask, mask) => {
+        const bits = (bs: number[]) => bs.filter((b) => (mask >> b) & 1).length;
+        return (
+          (choicesH3(ask, mask).wrongs.length < 4 && "오답이 넷보다 적음") ||
+          (ask === 0 && bits([2, 4, 5]) < 2 && "C 의 칸이 적음") ||
+          (ask === 1 && bits([3, 4, 5]) < 2 && "두 원이 겹친 칸이 적음") ||
+          (ask === 2 && bits([0, 1, 2]) < 2 && "한 집합에만 속하는 칸이 적음")
+        );
+      },
+      // 고른 보기의 잘못마다: 그림에 놓인 칸(그 칸의 수)만으로 설명대로 다시 더하면 보기의 값이고 정답과 다르다
+      audit: (ask, mask) => {
+        const m = cellsH3(mask);
+        const right = add(m, WANT[ask]!);
+        const four = pickFour(ask, mask);
+        if (four.length !== 4 || new Set(four.map(([w]) => w)).size !== 4)
+          return "잘못이 넷이 아님";
+        for (const [w, why] of four) {
+          const slip = SLIPS[ask]!.find(([, t]) => t === why);
+          if (!slip || add(m, slip[0]) !== w)
+            return `설명대로 다시 더한 값이 보기와 다름: ${why}`;
+          if (w === right) return `잘못이 정답과 같음: ${why}`;
+          if (slip[2].length && !slip[2].some((k) => m.has(k)))
+            return `설명의 칸이 비었음: ${why}`;
+        }
+        return false;
+      },
+      count: o.count,
+      twin: (ask, mask) => twinH3(ask, mask),
+      same: (ask, mask) => [`venn3:${twinH3(ask, mask)}`],
+      // 묶음 V 에 더하는 판단은 «가운데 칸은 세 집합 모두의 원소» — 빼면 가운데 칸을 빠뜨리거나(C · 두 집합 이상) 한
+      // 집합으로 본다(한 집합에만)
+      drop: (ask, mask) =>
+        `$${choicesH3(ask, mask).right + (ask === 2 ? 1 : -1) * cellsH3(mask).get("A,B,C")!}$`,
+    },
+    make(ask, mask) {
+      const { right, cells } = choicesH3(ask, mask);
+      const has = (k: string) => cells.has(k);
+      const at = (k: string) => `$${cells.get(k)}$`;
+      const names: Record<string, string> = {
+        A: "$A$에만 속하는 칸",
+        B: "$B$에만 속하는 칸",
+        C: "$C$에만 속하는 칸",
+        "A,B": "$A$, $B$ 두 원만 겹친 칸",
+        "A,C": "$A$, $C$ 두 원만 겹친 칸",
+        "B,C": "$B$, $C$ 두 원만 겹친 칸",
+        "A,B,C": "세 원이 모두 겹친 가운데 칸",
+      };
+      const got = WANT[ask]!.filter(has);
+      const vals = got.map((k) => cells.get(k)!);
+      return {
+        branch: ["집합 C", "두 집합 이상", "한 집합에만"][ask]!,
+        form: ask,
+        slots: [],
+        answer: `$${right}$`,
+        steps: [
+          `세 집합 $A$, $B$, $C$ 모두에 속하는 원소는 세 원이 모두 겹친 가운데 칸의 ${at("A,B,C")}이다.`,
+          ask === 0
+            ? `집합 $C$의 원 안에는 $C$에만 속하는 칸, $C$와 다른 한 원이 겹친 두 칸, 가운데 칸이 있다.`
+            : ask === 1
+              ? `두 집합 이상에 속하는 원소는 두 원만 겹친 세 칸과 가운데 칸에 있다.`
+              : `한 집합에만 속하는 원소는 다른 원과 겹치지 않는 세 칸에 있다. 가운데 칸은 세 집합에 속하므로 들지 않는다.`,
+          `그 칸의 원소는 ${got.map((k) => `${names[k]}의 ${at(k)}`).join(", ")}이다.`,
+          `따라서 구하는 합은 $${vals.join("+")}=${right}$이다.`,
+        ],
+        wrong: pickFour(ask, mask).map(([w, why]): Wrong => [`$${w}$`, why]),
+        figure: venn({
+          sets: NAMES,
+          cells: [...cells].map(([k, x]) => ({
+            in: k.split(","),
+            items: [String(x)],
+          })),
+        }),
+      };
+    },
+    check(_slots, form, choices, graph) {
+      const read = graph.venn;
+      need(
+        !!read && read.sets.length === 3 && read.layout === "meet",
+        "세 원이 만나는 벤 그림이 아니다",
+      );
+      const cell = (k: string) => (read!.cells[k] ?? []).map(Number);
+      const [nA, nB, nC] = [read!.sets[0]!, read!.sets[1]!, read!.sets[2]!];
+      need([nA, nB, nC].join() === "A,B,C");
+      const want =
+        form === 0
+          ? ["C", "A,C", "B,C", "A,B,C"]
+          : form === 1
+            ? ["A,B", "A,C", "B,C", "A,B,C"]
+            : ["A", "B", "C"];
+      const vals = want.flatMap(cell);
+      need(vals.every(Number.isInteger) && cell("A,B,C").length === 1);
+      const t = sum(vals);
+      const ok = choices.filter((c) => c.trim() === `$${t}$`);
+      need(ok.length === 1, "정답인 보기가 하나가 아니다");
+      return withGraph(res(ok[0]!, [...vals]), {
+        venn: {
+          sets: read!.sets,
+          cells: Object.entries(read!.cells).map(([k, items]) => ({
+            in: k ? k.split(",") : [],
+            items,
+          })),
+        },
+      });
+    },
+  });
+
+const readC = build([0], {
+  key: "venn-read-three-c",
+  difficulty: "응용",
+  title: "세 집합의 벤다이어그램에서 한 집합의 원소를 모두 읽기",
+  branch: "집합 C",
+  // 갈래가 하나라 쏠림 상한(count 의 절반)이 넷이 되게 둔다
+  count: 8,
+});
+/** 앞 판(88a7ba157)에서 검토를 지난 네 문항 그대로 — 난도 표시만 응용으로 옮겼다 */
+export const vennReadThreeC: typeof readC = {
+  ...readC,
+  more: {
+    ...readC.more!,
+    each: () => [
+      [0, 61],
+      [0, 63],
+      [0, 59],
+      [0, 58],
+    ],
+  },
+};
+export const vennReadThree = build([1, 2], {
   key: "venn-read-three",
-  format: "객관식",
   difficulty: "심화하",
   title: "세 집합의 벤다이어그램에서 원소가 속한 집합을 모두 세기",
-  ability: "reasoning",
-  plan: "칸마다 그 원소가 어느 원들 안에 있는지 모두 센다. 가운데 칸은 세 원 안에, 두 원이 겹친 칸은 두 원 안에 있다.",
-  why: "칸마다 원소가 속한 집합을 모두 세어야 하고, 특히 가운데 칸의 원소가 세 집합 모두의 원소임을 묻는 것에 맞게 판단해야 한다.",
-  concepts: [5, 2],
-  pre: [],
   bundle: "V",
-  figure: { only: "세 원의 각 칸에 적힌 원소" },
-  prompt: PROMPTS,
-  args: [],
-  more: {
-    domain:
-      "칸 일곱 가운데 가운데 칸에는 늘 원소 하나, 나머지 여섯 칸은 원소 하나 또는 없음. 원소는 1 ~ 9 의 서로 다른 수",
-    when: "흔한 잘못(가운데 칸을 빠뜨림 · 한 집합으로 봄 · 겹친 칸을 빠뜨림 · 모두 더함)이 넷 이상 서로 다르고 정답과 다르다. 묻는 것에 드는 칸이 둘 이상 비어 있지 않다.",
-    branch: "집합 C / 두 집합 이상 / 한 집합에만",
-    load: "원소 일곱 이하",
-    each: () => {
-      const out: A[] = [];
-      for (let mask = 63; mask >= 0; mask -= 1)
-        for (const ask of [0, 1, 2]) out.push([ask, mask]);
-      return out;
-    },
-    test: (ask, mask) => {
-      const bits = (bs: number[]) => bs.filter((b) => (mask >> b) & 1).length;
-      return (
-        (choicesH3(ask, mask).wrongs.length < 4 && "오답이 넷보다 적음") ||
-        (ask === 0 && bits([2, 4, 5]) < 2 && "C 의 칸이 적음") ||
-        (ask === 1 && bits([3, 4, 5]) < 2 && "두 원이 겹친 칸이 적음") ||
-        (ask === 2 && bits([0, 1, 2]) < 2 && "한 집합에만 속하는 칸이 적음")
-      );
-    },
-    // 고른 보기의 잘못마다: 그림에 놓인 칸(그 칸의 수)만으로 설명대로 다시 더하면 보기의 값이고 정답과 다르다
-    audit: (ask, mask) => {
-      const m = cellsH3(mask);
-      const right = add(m, WANT[ask]!);
-      const four = pickFour(ask, mask);
-      if (four.length !== 4 || new Set(four.map(([w]) => w)).size !== 4)
-        return "잘못이 넷이 아님";
-      for (const [w, why] of four) {
-        const slip = SLIPS[ask]!.find(([, t]) => t === why);
-        if (!slip || add(m, slip[0]) !== w)
-          return `설명대로 다시 더한 값이 보기와 다름: ${why}`;
-        if (w === right) return `잘못이 정답과 같음: ${why}`;
-        if (slip[2].length && !slip[2].some((k) => m.has(k)))
-          return `설명의 칸이 비었음: ${why}`;
-      }
-      return false;
-    },
-    count: 10,
-    twin: (ask, mask) => canon(ask, mask),
-    same: (ask, mask) => [`venn3:${canon(ask, mask)}`],
-    // 묶음 V 에 더하는 판단은 «가운데 칸은 세 집합 모두의 원소» — 빼면 가운데 칸을 빠뜨리거나(C · 두 집합 이상) 한
-    // 집합으로 본다(한 집합에만)
-    drop: (ask, mask) =>
-      `$${choicesH3(ask, mask).right + (ask === 2 ? 1 : -1) * cellsH3(mask).get("A,B,C")!}$`,
-  },
-  make(ask, mask) {
-    const { right, cells } = choicesH3(ask, mask);
-    const has = (k: string) => cells.has(k);
-    const at = (k: string) => `$${cells.get(k)}$`;
-    const names: Record<string, string> = {
-      A: "$A$에만 속하는 칸",
-      B: "$B$에만 속하는 칸",
-      C: "$C$에만 속하는 칸",
-      "A,B": "$A$, $B$ 두 원만 겹친 칸",
-      "A,C": "$A$, $C$ 두 원만 겹친 칸",
-      "B,C": "$B$, $C$ 두 원만 겹친 칸",
-      "A,B,C": "세 원이 모두 겹친 가운데 칸",
-    };
-    const got = WANT[ask]!.filter(has);
-    const vals = got.map((k) => cells.get(k)!);
-    return {
-      branch: ["집합 C", "두 집합 이상", "한 집합에만"][ask]!,
-      form: ask,
-      slots: [],
-      answer: `$${right}$`,
-      steps: [
-        `세 집합 $A$, $B$, $C$ 모두에 속하는 원소는 세 원이 모두 겹친 가운데 칸의 ${at("A,B,C")}이다.`,
-        ask === 0
-          ? `집합 $C$의 원 안에는 $C$에만 속하는 칸, $C$와 다른 한 원이 겹친 두 칸, 가운데 칸이 있다.`
-          : ask === 1
-            ? `두 집합 이상에 속하는 원소는 두 원만 겹친 세 칸과 가운데 칸에 있다.`
-            : `한 집합에만 속하는 원소는 다른 원과 겹치지 않는 세 칸에 있다. 가운데 칸은 세 집합에 속하므로 들지 않는다.`,
-        `그 칸의 원소는 ${got.map((k) => `${names[k]}의 ${at(k)}`).join(", ")}이다.`,
-        `따라서 구하는 합은 $${vals.join("+")}=${right}$이다.`,
-      ],
-      wrong: pickFour(ask, mask).map(([w, why]): Wrong => [`$${w}$`, why]),
-      figure: venn({
-        sets: NAMES,
-        cells: [...cells].map(([k, x]) => ({
-          in: k.split(","),
-          items: [String(x)],
-        })),
-      }),
-    };
-  },
-  check(_slots, form, choices, graph) {
-    const read = graph.venn;
-    need(
-      !!read && read.sets.length === 3 && read.layout === "meet",
-      "세 원이 만나는 벤 그림이 아니다",
-    );
-    const cell = (k: string) => (read!.cells[k] ?? []).map(Number);
-    const [nA, nB, nC] = [read!.sets[0]!, read!.sets[1]!, read!.sets[2]!];
-    need([nA, nB, nC].join() === "A,B,C");
-    const want =
-      form === 0
-        ? ["C", "A,C", "B,C", "A,B,C"]
-        : form === 1
-          ? ["A,B", "A,C", "B,C", "A,B,C"]
-          : ["A", "B", "C"];
-    const vals = want.flatMap(cell);
-    need(vals.every(Number.isInteger) && cell("A,B,C").length === 1);
-    const t = sum(vals);
-    const ok = choices.filter((c) => c.trim() === `$${t}$`);
-    need(ok.length === 1, "정답인 보기가 하나가 아니다");
-    return withGraph(res(ok[0]!, [...vals]), {
-      venn: {
-        sets: read!.sets,
-        cells: Object.entries(read!.cells).map(([k, items]) => ({
-          in: k ? k.split(",") : [],
-          items,
-        })),
-      },
-    });
-  },
+  branch: "두 집합 이상 / 한 집합에만",
+  count: 10,
 });

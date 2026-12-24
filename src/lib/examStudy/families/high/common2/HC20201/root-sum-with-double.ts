@@ -93,18 +93,28 @@ export const rootSumWithDouble = spec<A>({
     count: 10,
     // 판단이 같으면 같은 문항: t · m 과 남는 a 가 같으면 판별식의 다른 근(경계)만 다른 것이다. x→−x, a→−a 로 부호를
     // 바꾼 것(t · m · a 가 모두 부호를 바꾼다)도 같다.
+    // 또 u=a+t 로 옮기면 방정식은 x²−2ux+(u 의 일차식)=0 이라 t 는 평행이동일 뿐이다 — u 로 본 판별식의 근과 m 이
+    // 같으면(부호를 바꾼 것까지) 같은 문항이다(심화 검토 9 — 186 · 188).
     twin: (r1, r2, m, t) => {
       const v = casesM1(r1, r2, m, t).valid;
       const k = (s: number, u: number, w: number[]) =>
         `${s},${u}|${[...w].sort((x, y) => x - y).join(",")}`;
+      const byU = (s: number) =>
+        `u${s * m}|${[r1 + t, r2 + t]
+          .map((x) => s * x)
+          .sort((x, y) => x - y)
+          .join(",")}`;
       return [
-        k(t, m, v),
-        k(
-          -t,
-          -m,
-          v.map((x) => -x),
-        ),
-      ].sort()[0];
+        [
+          k(t, m, v),
+          k(
+            -t,
+            -m,
+            v.map((x) => -x),
+          ),
+        ].sort()[0]!,
+        [byU(1), byU(-1)].sort()[0]!,
+      ];
     },
     same: (r1, r2, m, t) => [`rootsum:${[r1, r2, m, t].join(",")}`],
     // 묶음 Q 에 더하는 판단은 «중근이면 원소가 하나» — 빼면 근과 계수의 관계만 쓴 답

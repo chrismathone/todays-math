@@ -60,6 +60,10 @@ export function solveH5(p: number, s: number) {
     // 겹침에서 답을 얻지 않는 문항이면 «식의 근만 본» 풀이가 곧 바른 풀이다 — 그때는 그 잘못을 세지 않는다
     slips: {
       "겹침을 안 보아도 같음": sum(roots),
+      // A 의 원소가 겹치는 근(1, p)만 버리고 곱의 겹침은 보지 않은 풀이(심화 검토 10 — 132)
+      "곱의 겹침을 안 보아도 같음": sum(
+        roots.filter((a) => a !== 1 && a !== p),
+      ),
       ...(extra.length ? { "식의 근만 보아도 같음": sum(kept) } : {}),
     },
   };
@@ -158,7 +162,9 @@ export const productSetWithLetter = spec<A>({
           : r.kept.length
             ? `따라서 식의 근 $a=${r.kept.join("$, $a=")}$와 함께, 곱이 겹치는 $a=${r.extra.join("$, $a=")}$도 원소의 합이 $${s}$이므로 알맞다.`
             : `따라서 곱이 모두 다른 경우에는 답이 없고, 곱이 겹치는 $a=${r.extra.join("$, $a=")}$는 원소의 합이 $${s}$이므로 알맞다.`,
-        `구하는 정수 $a$는 $${r.right.join("$, $")}$이고, 그 합은 $${sumTex(r.right)}=${sum(r.right)}$이다.`,
+        r.right.length > 1
+          ? `구하는 정수 $a$는 $${r.right.join("$, $")}$이고, 그 합은 $${sumTex(r.right)}=${sum(r.right)}$이다.`
+          : `조건을 만족시키는 정수 $a$는 $${r.right[0]}$ 하나이다. 따라서 구하는 값은 $${r.right[0]}$이다.`,
       ],
     };
   },

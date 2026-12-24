@@ -78,13 +78,16 @@ function third(x: F, y: F): [F, string, HowH1][] {
         { rule: "1/(1-x),3swap" },
       ],
     ];
-  if (y[1] + y[0] === 0) return [];
-  const sign = fr(y[1], y[1] + y[0]);
+  // 셋째 값의 부호만 틀림 — «1−x 를 1+x 로»는 첫 단계에도 쓰면 분모가 0 이 되고, 셋째 값에만 쓰면 처음 수로
+  // 돌아오지 않아 거기서 멈출 까닭이 없다(심화 검토 11). 셋째 값 z 는 1/(1−y)
+  if (y[0] === y[1]) return [];
+  const z = fr(y[1], y[1] - y[0]);
+  const sign = fr(-z[0], z[1]);
   return fresh(sign)
     ? [
         [
           sumF([x, y, sign]),
-          `셋째 값을 구할 때 $1-x$를 $1+x$로 계산하여 $${tex(sign)}$로 보았다.`,
+          `셋째 값의 부호를 틀려 $${tex(z)}$를 $${tex(sign)}$로 보았다.`,
           { rule: "1/(1-x),3sign" },
         ],
       ]
