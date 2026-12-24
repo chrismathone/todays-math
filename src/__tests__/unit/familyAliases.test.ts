@@ -56,8 +56,10 @@ describe("source-proven family aliases", () => {
     const revised = "high:high-gap-r2-20261223|경우의 수|H1-040";
     expect(canonicalFamilyKey("u", revised)).toBe(first);
     expect(canonicalFamilyKey("u", first)).toBe(first);
-    expect(familyKeyVariants("u", revised)).toEqual([first, revised]);
-    expect(familyKeyVariants("u", first)).toEqual([first, revised]);
+    const five = "high:high-gap-r2-20261224|경우의 수|H1-040";
+    expect(canonicalFamilyKey("u", five)).toBe(first);
+    for (const key of [first, revised, five])
+      expect(familyKeyVariants("u", key)).toEqual([first, revised, five]);
     const at = (id: string, unitId: string, familyKey: string) => ({
       id,
       unitId,

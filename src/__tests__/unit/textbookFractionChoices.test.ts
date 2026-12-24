@@ -20,6 +20,7 @@ import {
   formulaExtentEm,
   fractionChoiceRows,
   hasTallFormula,
+  levelChoiceFractions,
 } from "@/lib/textbook/render/blocks/fractionChoiceRows";
 import { renderProblemHtml } from "@/lib/textbook/render/blocks/problem";
 import { renderBlockHtml } from "@/lib/textbook/render/html";
@@ -333,6 +334,68 @@ describe("which lines become choice rows", () => {
     expect(ps).toHaveLength(2);
     expect(ps[0].querySelectorAll(`.${CHOICE_ROW_CLASS}`)).toHaveLength(0);
     expect(ps[1].querySelectorAll(`.${CHOICE_ROW_CLASS}`)).toHaveLength(2);
+  });
+});
+
+describe("보기 다섯의 분수 크기", () => {
+  const mixed = (answer: string, other: string) =>
+    [
+      "$\\frac{1}{2}$ 의 두 배보다 작은 수는?",
+      `① ${other}`,
+      "② $\\frac{16}{45}$",
+      `③ ${answer}`,
+      "④ $-\\frac{31}{91}$",
+      "⑤ $2$",
+    ].join("\n");
+
+  it("정답만 큰 분수면 나머지 보기도 큰 분수로 맞춘다 — 발문은 그대로다", () => {
+    const content = mixed("$\\dfrac{31}{90}$", "$\\frac{121}{90}$");
+    const level = levelChoiceFractions(content);
+    const [stem, ...choices] = level.split("\n");
+    expect(stem).toBe("$\\frac{1}{2}$ 의 두 배보다 작은 수는?");
+    expect(choices).toEqual([
+      "① $\\dfrac{121}{90}$",
+      "② $\\dfrac{16}{45}$",
+      "③ $\\dfrac{31}{90}$",
+      "④ $-\\dfrac{31}{91}$",
+      "⑤ $2$",
+    ]);
+    const rows = Array.from(
+      parse(renderProblemHtml(problem(content), resources)).querySelectorAll(
+        `.${CHOICE_ROW_CLASS}`,
+      ),
+    );
+    const depth = rows
+      .slice(0, 4)
+      .map((row) => formulaExtentEm(row.innerHTML).down);
+    expect(new Set(depth).size).toBe(1);
+  });
+
+  it("크기가 섞이지 않은 보기는 한 글자도 바꾸지 않는다", () => {
+    for (const content of [
+      fractions,
+      "물음\n① $\\frac{1}{2}$\n② $\\frac{1}{3}$\n③ $1$",
+      "$\\dfrac{1}{2}$ 은?\n① $\\frac{1}{2}$\n② $\\frac{1}{3}$",
+      "$\\dfrac{1}{2}$ 과 $\\frac{1}{3}$ 의 합은?",
+    ])
+      expect(levelChoiceFractions(content)).toBe(content);
+  });
+
+  it("지수 · 분모 안의 작은 분수는 키우지 않고, 섞였다고 보지도 않는다", () => {
+    const power = "물음\n① $2^{\\frac{1}{2}}$\n② $\\dfrac{1}{3}$";
+    expect(levelChoiceFractions(power)).toBe(power);
+    expect(
+      levelChoiceFractions(
+        "물음\n① $2^{\\frac{1}{2}}$\n② $\\dfrac{1}{3}$\n③ $\\frac{1}{4}$",
+      ),
+    ).toBe("물음\n① $2^{\\frac{1}{2}}$\n② $\\dfrac{1}{3}$\n③ $\\dfrac{1}{4}$");
+  });
+
+  it("의미 정보 없이 저장된 옛 교재와 원본 재현 문항은 그대로 둔다", () => {
+    const content = mixed("$\\dfrac{31}{90}$", "$\\frac{121}{90}$");
+    const legacy = problem(content);
+    delete (legacy as { semantic?: unknown }).semantic;
+    expect(prose(renderProblemHtml(legacy, resources))).toBe(md(content));
   });
 });
 

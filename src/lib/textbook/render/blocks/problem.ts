@@ -29,7 +29,7 @@ import type { RenderBlock } from "../model";
 import { imageHtml, qrHtml, type RenderResources } from "./shared";
 import { ANSWER_CASE_GRID_STYLE } from "../answerLayout";
 import { dialogueMarkdownHtml, v15DisplayMarkdown } from "./dialogue";
-import { fractionChoiceRows } from "./fractionChoiceRows";
+import { fractionChoiceRows, levelChoiceFractions } from "./fractionChoiceRows";
 import { renderSourceFragments } from "./semantic";
 import { renderLectureCheck } from "./lectureCheck";
 
@@ -160,10 +160,13 @@ function problemHtml(
   const prose = source
     ? (text: string) => dialogueMarkdownHtml(v15DisplayMarkdown(text))
     : md;
-  const content = hideTextbookFigureMarker(
+  const stored = hideTextbookFigureMarker(
     block.content,
     block.figures.length > 0,
   );
+  // 정답만 큰 분수로 저장된 보기를 같은 크기로 — 분수 보기 줄과 같은 범위(옛 교재 · 원본 재현은 그대로)
+  const content =
+    block.semantic && !source ? levelChoiceFractions(stored) : stored;
   // 엔진 SVG(스냅숏 폭 없음)는 렌더 자원의 라벨 기준 폭을 쓴다 — 스캔 그림은 원본 mm 그대로
   const widthOf = (f: (typeof block.figures)[number]) =>
     f.sourceWidthMm ?? resources.figureWidthMm?.(f.assetId) ?? undefined;

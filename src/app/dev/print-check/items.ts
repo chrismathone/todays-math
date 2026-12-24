@@ -5347,6 +5347,41 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "공통수학1에서 연립이차방정식 · 이차부등식 · 조합 · 행렬의 곱셈을 고르고 난도와 형식을 섞어 열두 문항쯤 담아 문제지와 정답지를 인쇄한다. 그래프가 있는 이차부등식 문항을 꼭 넣는다.",
   },
+  {
+    id: "textbook-choice-fraction-size-20261224",
+    changedOn: "2026-12-24",
+    title: "교재 — 보기의 분수 크기 맞춤",
+    changed:
+      "한 문항의 보기에 글줄 크기의 작은 분수와 큰 분수가 섞여 있으면 모두 큰 분수로 맞춘다. 종전에는 정답인 보기만 크게 찍히는 문항이 있었다.",
+    look: "보기 다섯의 분수 크기가 같은지, 커진 분수가 위아래 보기나 번호와 닿지 않는지 본다. 하나만 크거나 작으면 불합격이다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/textbook/render/blocks/fractionChoiceRows.ts",
+      "src/__tests__/unit/textbookFractionChoices.test.ts",
+    ],
+    scale:
+      "중등 1,412문항 · 고등 139문항(교재에 실릴 때만 해당 — 학습지는 원래 모두 크게 찍는다)",
+    status: "대기",
+    needs:
+      "분수가 답인 중1 일차방정식 · 중2 연립방정식 · 중3 이차방정식 객관식을 넣은 교재를 발행해 학생용과 교사용을 인쇄한다.",
+  },
+  {
+    id: "high-five-revision-20261224",
+    changedOn: "2026-12-24",
+    title: "고등 다섯 과목 고친 문항 — 그래프 · 극한 · 확률분포 · 이차곡선",
+    changed:
+      "공통수학2 · 대수 · 미적분1 · 확률과 통계 · 기하에서 막아 두었던 문항을 고쳐 새로 넣었다. 보기의 분수 · 근호 · π, 고쳐 쓴 해설, 함수의 그래프와 이차곡선 그림이 새로 찍힌다.",
+    look: "보기 다섯의 분수 크기가 같은지, 극한 · 로그의 밑 · 순열과 조합 기호가 읽히는지, 그래프의 눈금 이름이 축이나 곡선과 겹치지 않는지, 이차곡선 그림의 수선과 직각 표시가 보이는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/high/gapRevision/five/",
+      "docs/planning/tracks/reports/high-gap-five-20261224.md",
+    ],
+    scale: "고등 다섯 과목 — 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "시험지 만들기에서 다섯 과목마다 서너 문항씩 객관식과 단답형을 섞어 담아 문제지와 정답지를 인쇄한다. 미적분1의 그래프 문항과 기하의 포물선 문항을 꼭 넣는다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

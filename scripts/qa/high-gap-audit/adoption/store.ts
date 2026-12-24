@@ -284,6 +284,52 @@ async function assertUnused(tx: Tx, ids: readonly string[]) {
     stop(`쓰인 기록이 있어 난도를 바꾸지 않는다: ${JSON.stringify(used)}`);
 }
 
+/** 자체 엔진의 새 행을 넣는다. 묶음 열쇠 · 형식 · 메타데이터까지 한 거래에서 채운다. */
+export async function insertRows(
+  tx: Tx,
+  rows: readonly {
+    id: string;
+    groupKey: string | null;
+    actualFormat: string;
+    actualFormatDigest: string;
+    body: Body;
+    metadata: ProblemMetadata;
+  }[],
+  formatVersion: string,
+  reviewStatus: "pending" | "approved",
+) {
+  const fresh = rows.map((r) => ({
+    ...r.body,
+    id: r.id,
+    groupKey: r.groupKey,
+    format: r.actualFormat,
+    formatDigest: r.actualFormatDigest,
+  }));
+  // exam-wiring: 기출아님 — 자체 엔진이 낸 문항을 넣는다.
+  await tx.$executeRaw(Prisma.sql`
+    INSERT INTO public.problem (id, unit_id, external_id, family_key, source,
+      difficulty, problem_type, question_type, content, answer, solution,
+      solution_source, figure_svg, figure_source, question_group_key,
+      actual_format, actual_format_version, actual_format_digest, pool,
+      review_status, direct_use_allowed, updated_at)
+    SELECT c.id, c."unitId", c."externalId", c."familyKey", 'manual',
+      c.difficulty::difficulty, c."problemType", c."questionType", c.content,
+      c.answer, c.solution, 'original', c."figureSvg",
+      CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END, c."groupKey",
+      c.format, ${formatVersion}::text, c."formatDigest", 'shared',
+      ${reviewStatus}::review_status, true, now() AT TIME ZONE 'UTC'
+    FROM jsonb_to_recordset(${JSON.stringify(fresh)}::jsonb) AS c(
+      id uuid, "unitId" uuid, "externalId" text, "familyKey" text,
+      difficulty text, "problemType" text, "questionType" text, content text,
+      answer text, solution text, "figureSvg" text, "groupKey" text,
+      format text, "formatDigest" text)
+    ORDER BY c."externalId"`);
+  await storeProblemMetadata(
+    tx,
+    rows.map((r) => ({ problemId: r.id, metadata: r.metadata })),
+  );
+}
+
 /** 거래 1. 원장을 먼저 쓰고, 원장이 실패하면 DB 도 그대로다. */
 export async function writeType(
   host: Host,
@@ -307,35 +353,14 @@ export async function writeType(
       await setMetadata(tx, want.id, want.metadata);
     }
     if (missing.length) {
-      const fresh = missing.map((r) => ({
-        ...(r.body ?? stop(`글이 없는 새 행: ${r.externalId}`)),
-        id: r.id,
-        groupKey: r.groupKey,
-        format: r.actualFormat,
-        formatDigest: r.actualFormatDigest,
-      }));
-      // exam-wiring: 기출아님 — 자체 엔진이 낸 문항을 검수 대기로 넣는다.
-      await tx.$executeRaw(Prisma.sql`
-        INSERT INTO public.problem (id, unit_id, external_id, family_key, source,
-          difficulty, problem_type, question_type, content, answer, solution,
-          solution_source, figure_svg, figure_source, question_group_key,
-          actual_format, actual_format_version, actual_format_digest, pool,
-          review_status, direct_use_allowed, updated_at)
-        SELECT c.id, c."unitId", c."externalId", c."familyKey", 'manual',
-          c.difficulty::difficulty, c."problemType", c."questionType", c.content,
-          c.answer, c.solution, 'original', c."figureSvg",
-          CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END, c."groupKey",
-          c.format, ${m.formatVersion}::text, c."formatDigest", 'shared',
-          'pending', true, now() AT TIME ZONE 'UTC'
-        FROM jsonb_to_recordset(${JSON.stringify(fresh)}::jsonb) AS c(
-          id uuid, "unitId" uuid, "externalId" text, "familyKey" text,
-          difficulty text, "problemType" text, "questionType" text, content text,
-          answer text, solution text, "figureSvg" text, "groupKey" text,
-          format text, "formatDigest" text)
-        ORDER BY c."externalId"`);
-      await storeProblemMetadata(
+      await insertRows(
         tx,
-        missing.map((r) => ({ problemId: r.id, metadata: r.metadata })),
+        missing.map((r) => ({
+          ...r,
+          body: r.body ?? stop(`글이 없는 새 행: ${r.externalId}`),
+        })),
+        m.formatVersion,
+        "pending",
       );
     }
     const after = await look(tx, m, type);
