@@ -36,8 +36,8 @@ it(
   },
 );
 
-/** 보고서(`high-common1-expand-l-20261224.md`)의 늘린 문항 수 — HC10303 은 둘째 묶음(§14) 120 을 더했다 */
-const REPORTED = { HC10303: 298, HC10304: 126 } as const;
+/** 보고서(`high-common1-expand-l-20261224.md`)의 늘린 문항 수 — HC10303 은 둘째 묶음(§14) 120 과 셋째 묶음(§16) 50 을 더했다 */
+const REPORTED = { HC10303: 348, HC10304: 126 } as const;
 
 for (const [lesson, total] of Object.entries(REPORTED))
   it(

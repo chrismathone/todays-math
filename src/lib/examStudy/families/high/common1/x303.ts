@@ -25,6 +25,7 @@ import { grid, span, spread } from "./grid";
 import { firm, firmSpecs } from "./steady";
 import { x303Extra } from "./x303extra";
 import { x303Fill } from "./x303fill";
+import { x303Fill2 } from "./x303fill2";
 import { reviewed303 } from "./x303reviewed";
 
 /** 조합의 수의 열쇠: n개에서 r개와 n-r개를 고르는 것은 같은 수 */
@@ -630,7 +631,8 @@ export const x303: HighExpansion = reviewed303({
       count: 0,
     }),
   }),
-  // 둘째 묶음(`x303fill.ts`)은 첫 묶음 뒤에 고른다 — 앞의 문항이 고른 조건과 정답 자리는 그대로이다.
-  extra: firmSpecs([...x303Extra, ...x303Fill]),
+  // 둘째 묶음(`x303fill.ts`)은 첫 묶음 뒤에, 셋째 묶음(`x303fill2.ts`)은 둘째 묶음 뒤에 고른다 — 앞의 문항이 고른
+  // 조건과 정답 자리는 그대로이다.
+  extra: firmSpecs([...x303Extra, ...x303Fill, ...x303Fill2]),
   same: {},
 });
