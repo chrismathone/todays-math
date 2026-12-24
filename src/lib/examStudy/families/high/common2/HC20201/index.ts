@@ -7,7 +7,7 @@
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { closureForcedElements } from "./closure-forced-elements";
 import { distinctLetterElements } from "./distinct-letter-elements";
-import { fixed } from "./fixed";
+import { fixed, fixedThen } from "./fixed";
 import { twoMembershipLetter } from "./two-membership-letter";
 import { absValuesSet } from "./abs-values-set";
 import { collectionIsASet } from "./collection-is-a-set";
@@ -35,7 +35,10 @@ export const lesson: HighLessonSpecs = {
       rootIsAnElement,
       conditionToRosterExplain,
       rosterToCondition,
-      vennReadTwo,
+    ].map((s) => fixed(s as HighSpec)),
+    // A1 벤: 고정한 두 문항을 앞에 두고 열까지 채운다(4c2a0a9cd 뒤)
+    fixedThen(vennReadTwo as HighSpec),
+    ...[
       operationSetPick,
       integerSolutionsRoster,
       powersOfIRoster,

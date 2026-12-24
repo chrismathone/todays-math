@@ -147,6 +147,21 @@ export const FIXED: Readonly<Record<string, readonly (readonly unknown[])[]>> =
     ],
   };
 
+/**
+ * 고정표를 앞에 두고 그 뒤에 원래의 조건을 잇는다 — 고정한 문항은 그대로 두고 열까지 채울 때(A1 벤, 총괄 2026-12-24).
+ * 고른 차례가 고정표의 차례인지는 차시 덤프로 견준다.
+ */
+export function fixedThen<S extends HighSpec>(s: S): S {
+  const table = FIXED[s.key];
+  if (!table || !s.more) throw Error(`${s.key} 고정표가 없습니다.`);
+  const seen = new Set(table.map((a) => JSON.stringify(a)));
+  const rest = s.more.each().filter((a) => !seen.has(JSON.stringify(a)));
+  return {
+    ...s,
+    more: { ...s.more, each: () => [...table.map((a) => [...a]), ...rest] },
+  } as S;
+}
+
 /** 유형의 고르는 길을 고정표로 묶는다(시험 · 감사 · 열쇠는 그대로 지난다). */
 export function fixed<S extends HighSpec>(s: S): S {
   const table = FIXED[s.key];
