@@ -1142,6 +1142,44 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
   // how similar they look to plants ↔ how similar to plants they look
   if (lows[0] === "how" && span[1]?.tag === "adj" && lows.includes("to"))
     return true;
+  // the roots will all end up pointing down ↔ will end up all pointing down
+  if (
+    span.some(
+      ({ low }, i) =>
+        /^(?:all|both|each)$/.test(low) &&
+        ["modal", "be", "have", "subj", "it", "noun"].includes(
+          span[i - 1]?.tag ?? "",
+        ),
+    )
+  )
+    return true;
+  // the last place where people saw them ↔ the place where people last saw them
+  if (
+    span.some(
+      ({ low }, i) =>
+        /^(?:first|last|only)$/.test(low) &&
+        span.slice(i + 1).some(({ tag }) => tag === "wh" || tag === "that"),
+    )
+  )
+    return true;
+  // we can learn its age without hurting it ↔ without hurting it we can learn its age
+  if (
+    span.some(
+      ({ low }, i) =>
+        /^(?:without|by|after|before)$/.test(low) &&
+        span[i + 1]?.form === "ing" &&
+        span
+          .slice(0, i)
+          .some(
+            ({ tag }, j) =>
+              ["subj", "it", "noun", "name"].includes(tag) &&
+              ["modal", "be", "have", "do", "verb"].includes(
+                span[j + 1]?.tag ?? "",
+              ),
+          ),
+    )
+  )
+    return true;
   // the tongue alone cannot give … ↔ the tongue cannot give … alone
   if (lows.slice(0, -1).includes("alone")) return true;
   // I do not know a single sign ↔ not a single sign do I know
@@ -1300,6 +1338,18 @@ const wordOrder: Generator = (passage, ask, random) => {
         )
           continue;
         if (tokens[start - 1]?.tag === "be" && span[0].tag === "verb") continue;
+        // a balloon in | the sketch may be gone · two dots and | a line can become one — 주어의 뒤쪽만 떼면 딴말이 된다
+        const verbAt = span.findIndex(
+          ({ tag }) => !["det", "poss", "num", "adj", "noun"].includes(tag),
+        );
+        if (
+          verbAt > 0 &&
+          ["modal", "be", "have", "do", "verb"].includes(span[verbAt].tag) &&
+          (tokens[start - 1]?.tag === "prep" ||
+            (tokens[start - 1]?.tag === "conj" &&
+              tokens[start - 2]?.tag === "noun"))
+        )
+          continue;
         const from = tokens[start].start;
         const to = tokens[end - 1].end;
         const inside = hits.filter((hit) => hit.start >= from && hit.end <= to);

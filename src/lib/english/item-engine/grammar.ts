@@ -106,6 +106,8 @@ function verbNumber(t: Token): "sg" | "pl" | null {
   if (/^(?:is|was|has|does)$/.test(t.low)) return "sg";
   if (/^(?:are|were|have|do)$/.test(t.low)) return "pl";
   if (t.tag !== "verb") return null;
+  // put · read — 과거형과 글자가 같으면 수를 나타낸 꼴인지 모른다
+  if (t.form === "base" && formsOf(t.base!).past === t.low) return null;
   return t.form === "s" ? "sg" : t.form === "base" ? "pl" : null;
 }
 const FLIP: Record<string, string> = {
@@ -938,6 +940,9 @@ export const RULES: readonly Rule[] = [
         if (v.tag !== "verb" || v.form !== "ing" || before?.tag !== "verb")
           return [];
         if (!GERUND_VERBS.has(before.base ?? "")) return [];
+        // a finished painting — 앞말이 꾸미는 말이면 목적어 자리가 아니다
+        if (["det", "poss", "adj", "num", "prep"].includes(t[i - 2]?.tag ?? ""))
+          return [];
         return [
           {
             at: i,

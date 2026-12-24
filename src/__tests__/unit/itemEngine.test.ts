@@ -954,8 +954,32 @@ describe("단어 배열", () => {
     expect(
       middle("The tongue alone cannot give us the full flavor."),
     ).toBeNull();
+    // the place where people last saw them
+    expect(middle("It is the last place where people saw them.")).toBeNull();
+    // without hurting it we can learn its age
+    expect(middle("We can learn its age without hurting it.")).toBeNull();
+    // the roots will end up all pointing down
+    expect(
+      middle("The roots that come out will all end up pointing down."),
+    ).toBeNull();
+    // 주어의 뒤쪽만 떼어 «the sketch 가 없어졌다» · «a line 이 하나가 된다»로 읽히게 묻지 않는다
+    expect(
+      middle("A balloon that he drew in the sketch may be gone."),
+    ).toBeNull();
+    expect(middle("Two dots and a line can become one.")).toBeNull();
     // 위가 헛돌지 않는다는 대조
+    expect(
+      middle("The roots that come out will end up pointing down."),
+    ).not.toBeNull();
+    expect(middle("He thinks the sketch may be gone.")).not.toBeNull();
+    expect(middle("He smiled, and a line can become one.")).not.toBeNull();
     expect(middle("The tongue cannot give us the full flavor.")).not.toBeNull();
+    expect(
+      middle("It is the quiet place where people saw them."),
+    ).not.toBeNull();
+    expect(
+      middle("He hoped to learn its age without hurting it."),
+    ).not.toBeNull();
     expect(middle("I do not know the old signs.")).not.toBeNull();
     expect(middle("It can tell that its body may be small.")).not.toBeNull();
     expect(middle("He practiced the speech he would give.")).not.toBeNull();

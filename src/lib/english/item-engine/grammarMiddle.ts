@@ -302,6 +302,9 @@ export const MIDDLE_RULES: readonly Rule[] = [
         const noun = t[at];
         const reading = noun?.tag === "noun" ? nounReading(noun.low) : null;
         if (reading?.number !== "pl" || reading.base === noun.low) return [];
+        // two duck — 사냥감 · 물고기는 단수 꼴을 복수로도 쓴다
+        if (/^(?:duck|salmon|trout|shrimp|squid|buffalo)$/.test(reading.base))
+          return [];
         return [
           {
             at,

@@ -62,6 +62,19 @@ describe("품사", () => {
     ["She lost her bag.", "her", "poss"],
     ["We saw her on the bus.", "her", "obj"],
     ["Her parents will wonder.", "her", "poss"],
+    // 사전에 명사로 없는 말도 관사 뒤에서는 명사다
+    ["A balloon in the sketch may be gone.", "sketch", "noun"],
+    ["It hangs beside the quick sketch.", "sketch", "noun"],
+    ["They sketch the old bridge.", "sketch", "verb"],
+    ["The poor suffer in winter.", "suffer", "verb"],
+    // 번호가 붙은 이름은 단수 주어다 — 뒤의 -s 는 복수 명사가 아니다
+    ["Bus 12 stops here every hour.", "stops", "verb"],
+    ["Room 7 looks empty.", "looks", "verb"],
+    ["But 492-715-836 feels like three parts.", "feels", "verb"],
+    ["We need 12 stops on this line.", "stops", "noun"],
+    // 조동사 뒤의 all · both 다음은 동사원형이다
+    ["The birds may all leave early.", "leave", "verb"],
+    ["The roots will all end up there.", "end", "verb"],
   ])("%s — %s 는 %s", (sentence, word, want) => {
     expect(tagOf(sentence, word)).toBe(want);
   });
@@ -200,6 +213,18 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("She wonders whether he is tired of noodles.", "tired → tiring");
     // he was worrying about the test — 스스로 걱정한다는 뜻으로도 쓴다
     never("He was worried about the test.", "worried → worrying");
+    // saw 는 see 의 과거형이고 put 은 과거형과 글자가 같다 — «복수 주어라서 복수 동사»가 아니다
+    never("People saw them there.", "saw → saws");
+    never("The students found a map.", "found → founds");
+    never("The boys lay on the grass.", "lay → lays");
+    never("The boys put the bags on the floor.", "put → puts");
+    expect(pairs("The birds lay eggs.")).toContain("lay → lays");
+    expect(pairs("The boys carry the bags.")).toContain("carry → carries");
+    // finished 가 painting 을 꾸민다 — «finish 의 목적어»가 아니다
+    never("In the hall a finished painting hangs.", "painting → to paint");
+    expect(pairs("She finished painting the wall.")).toContain(
+      "painting → to paint",
+    );
     // it 이 앞에 나온 물건이다 — 가주어라는 해설이 거짓이 된다
     never("Soon it will be able to put them in order.", "to put → put");
     never("It was too heavy to carry upstairs.", "to carry → carry");

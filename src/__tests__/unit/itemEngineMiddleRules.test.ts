@@ -99,6 +99,9 @@ describe("틀린 꼴도 맞는 말이 되면 묻지 않는다", () => {
     ["time-prep", "We met at two schools."],
     ["time-prep", "She sat on the bench."],
     ["plural", "The second books were free."],
+    ["plural", "Bus 12 stops here every hour."],
+    // two duck 도 쓰는 말이다
+    ["plural", "Two ducks were walking there."],
     // to 가 전치사다
     ["to-base", "I look forward to seeing you."],
     ["to-base", "She went to school."],

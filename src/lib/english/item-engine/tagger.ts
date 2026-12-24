@@ -263,6 +263,22 @@ export function tag(sentence: string): Token[] {
       ["that", "det", "poss", "it", "wh"].includes(next ?? "")
     )
       return void asVerb("s");
+    // will all end up — 조동사 뒤에 낀 all · both 다음은 동사원형이다
+    if (
+      /^(?:all|both|each)$/.test(word(i - 1) ?? "") &&
+      ["modal", "do"].includes(tokens[i - 2]?.tag ?? "") &&
+      asVerb("base")
+    )
+      return;
+    // Bus 12 stops · 492-715-836 feels — 번호가 붙은 이름은 단수 주어다
+    if (
+      /^\d/.test(word(i - 1) ?? "") &&
+      (tokens[i - 2]?.text === "-" ||
+        tokens[i - 2]?.tag === "name" ||
+        (tokens[i - 2]?.tag === "noun" && tokens[i - 2].number !== "pl")) &&
+      (asVerb("s") || asVerb("past"))
+    )
+      return;
     if (prev === "det" || prev === "poss" || prev === "num" || prev === "adj") {
       if (adjective && nextIsNominal()) return void asAdjective();
       if (verbs.some(({ forms }) => forms.has("ing")) && nextIsNominal())
@@ -273,6 +289,21 @@ export function tag(sentence: string): Token[] {
         !noun
       )
         return void asVerb("pp");
+      // the sketch · beside the quick sketch — 명사 사전에 없어도 관사 뒤의 원형은 명사다. The poor suffer 는 아니다
+      const opener = prev === "adj" ? i - 2 : i - 1;
+      if (
+        !noun &&
+        !adjective &&
+        verbs.some(({ forms }) => forms.has("base")) &&
+        (tokens[opener]?.tag === "poss" ||
+          /^(?:an?|the|every|another|no)$/.test(word(opener) ?? "")) &&
+        (prev !== "adj" ||
+          ["prep", "verb"].includes(tokens[opener - 1]?.tag ?? ""))
+      ) {
+        token.tag = "noun";
+        token.number = "sg";
+        return;
+      }
       if (prev === "adj" && !noun && finite()) return;
       if (asNoun() || asAdjective() || asVerb("ing") || asVerb("pp")) return;
     }
@@ -311,7 +342,11 @@ export function tag(sentence: string): Token[] {
       )
         return;
       if (tokens[at].number === "sg" && asVerb("s")) return;
-      if (plural && asVerb("base")) return;
+      // people saw · the boys lay on — 다른 동사의 과거형이기도 하면 과거로 읽는다. 뒤에 목적어가 오는 lay 는 아니다
+      const pastOfOther =
+        verbs.some(({ base, forms }) => forms.has("past") && base !== low) &&
+        (low !== "lay" || next === "prep" || next === "p");
+      if (plural && !pastOfOther && asVerb("base")) return;
       if (asVerb("past")) return;
       if (asVerb("pp")) return;
       if (asVerb("s")) return;
