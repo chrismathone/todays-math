@@ -39,16 +39,19 @@ export const rootIsAnElement = spec<A>({
     when: "두 근이 다르고 a 가 0 이 아니며, 상수항의 절댓값이 24 이하이다. 이차항의 계수가 1 보다 크면 다른 근은 정수가 아니다.",
     branch: "다른 근이 분수 / 음의 정수 / 양의 정수",
     load: "상수항의 절댓값 24 이하",
+    // 주어진 원소가 한 값에 몰리지 않게 다른 근을 바깥에서 돈다(검토 29 ~ 37: 열 문항이 모두 2∈A).
     each: () => {
       const out: A[] = [];
-      for (const r of [2, -3, 3, -2, 4, 1, -1])
-        for (const m of [-5, 5, -4, 4, -3, 3, -2, 2, -1, 1])
+      for (const m of [-5, 5, -4, 4, -3, 3, -2, 2, -1, 1])
+        for (const r of [2, -3, 3, -2, 4, 1, -1])
           for (const c of [1, 2, 3]) out.push([c, r, m]);
       return out;
     },
     test: (c, r, m) => {
       const { a, d } = parts(c, r, m);
       return (
+        // 묻지 않은 a 를 답으로 적어도 맞지 않게(검토 28)
+        (a * c === m && "a 와 답이 같음") ||
         (c > 1 && m % c === 0 && "다른 근이 정수") ||
         (c > 1 && gcd(Math.abs(m), c) !== 1 && "기약이 아님") ||
         (r * c === m && "중근") ||
@@ -58,8 +61,8 @@ export const rootIsAnElement = spec<A>({
       );
     },
     count: 10,
-    // x 를 −x 로(부호) 바꾼 것은 같은 문항
-    twin: (c, r, m) => `${c},${r < 0 ? `${-r},${-m}` : `${r},${m}`}`,
+    // x 를 −x 로 바꾼 것 · 상수항의 부호만 바꾸어 다른 근의 부호만 바뀐 것은 같은 문항(검토 29·31 · 30·36 · 32·34 · 35·37)
+    twin: (c, r, m) => `${c},${Math.abs(r)},${Math.abs(m)}`,
   },
   make(c, r, m) {
     const { a, d } = parts(c, r, m);

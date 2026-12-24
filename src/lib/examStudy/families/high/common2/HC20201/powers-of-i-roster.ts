@@ -45,6 +45,16 @@ export const exprA4 = (...terms: readonly number[]) =>
     .map((t, k) => termTex(t, k === 0))
     .join("");
 const elTex = (e: unknown) => gTex(asG(e));
+/** 원소를 더하는 식 — 실수부와 허수부가 함께 있는 원소는 괄호로 묶고, 음수인 홑원소는 «-»로 잇는다 */
+const sumOf = (xs: readonly string[]) =>
+  xs
+    .map((x, k) => {
+      const compound = /.[+-]/.test(x);
+      if (k === 0) return x;
+      if (compound) return `+(${x})`;
+      return x.startsWith("-") ? x : `+${x}`;
+    })
+    .join("");
 /** n 에 수를 넣은 식 — i^{1} 은 i 로 적는다. 검산도 이 꼴로 해설의 «식=값»을 찾는다. */
 export const atN = (terms: readonly number[], n: number) =>
   terms
@@ -92,7 +102,12 @@ export const powersOfIRoster = spec<A>({
         (set.length < 2 && "원소가 둘보다 적음") ||
         (set.length === 4 && "겹치는 값이 없음") ||
         (keyOf(all) === keyOf(t) && "겹친 값을 다시 더해도 같음") ||
-        (keyOf(t) === "0" && "합이 0")
+        (keyOf(t) === "0" && "합이 0") ||
+        // 주기를 끝까지 보았는지가 답에 드러나게 — n=3 까지만 보아도 같은 집합이면 쓰지 않는다(검토 89).
+        (setOf(valuesA4(a, b, c).slice(0, 3)).set.length === set.length &&
+          "n=3 까지만 보아도 같음") ||
+        // 0 이 원소이면 0 을 빠뜨려도 합이 같다(검토 5).
+        (set.map(asG).some((v) => v.re === 0 && v.im === 0) && "0 이 원소")
       );
     },
     count: 8,
@@ -117,7 +132,7 @@ export const powersOfIRoster = spec<A>({
         `$i$의 거듭제곱은 $i$, $-1$, $-i$, $1$이 차례로 되풀이되므로 $n=1$, $2$, $3$, $4$일 때의 값만 구하면 된다.`,
         `차례로 넣으면 ${vs.map((v, k) => `$n=${k + 1}$일 때 $${atN([a, b, c], k + 1)}=${gTex(v)}$`).join(", ")}이다.`,
         `같은 값은 한 번만 원소로 쓰므로 $A=\\{${set.map(elTex).join(", ")}\\}$이다.`,
-        `따라서 $A$의 모든 원소의 합은 $${gTex(t)}$이다.`,
+        `따라서 $A$의 모든 원소의 합은 $${sumOf(set.map(elTex))}=${gTex(t)}$이다.`,
       ],
     };
   },

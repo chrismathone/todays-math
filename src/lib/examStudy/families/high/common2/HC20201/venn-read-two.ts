@@ -54,7 +54,8 @@ export function choicesA1(p: number, q: number, r: number, ask: number) {
 export const vennReadTwo = spec<A>({
   key: "venn-read-two",
   format: "객관식",
-  difficulty: "응용",
+  // 한 집합의 원 안을 읽는 것뿐이라 기본(검토 13). 두 집합을 모두 읽어야 하는 응용 벤은 바탕의 그림 열쇠 뒤에.
+  difficulty: "기본",
   title: "벤다이어그램을 보고 집합을 원소나열법으로 나타내기",
   ability: "understanding",
   plan: "구하는 집합의 원 안에 있는 칸을 모두 찾는다. 두 원이 겹친 칸도 그 원 안에 있다.",

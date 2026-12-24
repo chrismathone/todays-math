@@ -50,12 +50,12 @@ export function rulesB6(form: number, p: number, k: number): Rule[] {
         ? [
             (t: number) => 2 * t,
             "2k",
-            `제곱과 두 배를 헷갈려 원소가 $2, 4, \\cdots, ${2 * k}$가 된다`,
+            `$k^2$과 $2k$를 헷갈려 $2^2=4$에 맞추어 식을 $2k$로 잡았다`,
           ]
         : [
             (t: number) => p * t,
             `${p}k`,
-            `거듭제곱과 곱을 헷갈려 원소가 $${p}, ${2 * p}, \\cdots, ${p * k}$가 된다`,
+            `거듭제곱과 곱을 헷갈려 $${p}^k$을 $${p}k$로 썼다`,
           ];
   const last = f(k);
   return [
@@ -74,7 +74,7 @@ export function rulesB6(form: number, p: number, k: number): Rule[] {
       1,
       k + 1,
       ranges.upTo(k + 1),
-      `원소의 개수와 끝을 헷갈려 $${f(k + 1)}$까지 들어가게 잡았다`,
+      `«$${k + 1}$ 이하»를 «$${k + 1}$보다 작은»으로 읽어 $k$가 $${k}$까지라고 보았으나, 이 조건에는 $k=${k + 1}$일 때의 $${f(k + 1)}$도 들어간다`,
     ),
     rule(
       expr,
@@ -125,8 +125,7 @@ export const rosterToCondition = spec<A>({
   why: "원소의 규칙과 k 의 범위를 함께 맞추어야 한다.",
   concepts: [3, 4],
   pre: [],
-  prompt:
-    "원소나열법으로 나타낸 집합 $A=\\{@\\}$에 대하여 $A$를 조건제시법으로 바르게 나타낸 것은?",
+  prompt: "다음 집합을 조건제시법으로 바르게 나타낸 것은?\n\n$A=\\{@\\}$",
   args: [],
   more: {
     domain: "배수: p 2 ~ 5 · 제곱수 · 거듭제곱: p 2 · 3, 원소 4 ~ 7 개",
@@ -165,18 +164,17 @@ export const rosterToCondition = spec<A>({
     const target = targetB6(form, p, k);
     const [right, ...wrong] = rulesB6(form, p, k);
     const say = (r: Rule) => `$\\{${r.roster.join(", ")}\\}$`;
+    const ts = span(1, k);
     return {
       branch: ["배수", "제곱수", "거듭제곱"][form],
       slots: [target.join(", ")],
       steps: [
-        form === 0
-          ? `원소는 $${p}\\times 1, ${p}\\times 2, \\cdots, ${p}\\times ${k}$이다.`
-          : form === 1
-            ? `원소는 $1^2, 2^2, \\cdots, ${k}^2$이다.`
-            : `원소는 $${p}^1, ${p}^2, \\cdots, ${p}^${k}$이다.`,
+        `원소는 차례로 $${ts.map((t) => (form === 0 ? `${p}\\times ${t}` : form === 1 ? `${t}^2` : `${p}^${t}`)).join(", ")}$이다.`,
         `따라서 $k$는 $1$부터 $${k}$까지의 자연수이므로 바르게 나타낸 것은 다음과 같다.`,
         right.text,
-        `다른 조건이 나타내는 집합은 차례로 다음과 같다: ${wrong.map(say).join(", ")}`,
+        wrong
+          .map((w) => `${w.text}에서 나오는 원소를 모으면 ${say(w)}이다.`)
+          .join(" "),
       ],
       answer: right.text,
       wrong: wrong.map((w): Wrong => [

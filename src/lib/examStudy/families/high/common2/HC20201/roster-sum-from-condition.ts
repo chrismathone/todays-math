@@ -2,7 +2,7 @@
  * HC20201 B3 — 조건제시법으로 나타낸 집합을 원소나열법으로 바꾸어 원소의 합을 구한다(기본 단답형).
  * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 3절.
  */
-import { int, need, range, res } from "../../check";
+import { eq, int, need, range, res } from "../../check";
 import { spec } from "../../spec";
 import { divisors, span, sum } from "../sets/core";
 import { DIVISORS, LINEAR_INEQ } from "./pre";
@@ -34,7 +34,7 @@ export const rosterSumFromCondition = spec<A>({
   concepts: [4, 3],
   pre: [DIVISORS, LINEAR_INEQ],
   prompt: [
-    "집합 $A=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$의 모든 원소의 합을 구하시오.",
+    "집합 $A=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$의 모든 원소의 합을 구하시오.",
     "집합 $A=\\{x\\mid x\\text{는 }@\\text{ 이상 }@\\text{ 이하인 }@\\text{의 배수}\\}$의 모든 원소의 합을 구하시오.",
     "집합 $A=\\{x\\mid @<2x+1\\le @,\\ x\\text{는 자연수}\\}$의 모든 원소의 합을 구하시오.",
   ],
@@ -42,7 +42,7 @@ export const rosterSumFromCondition = spec<A>({
   more: {
     domain:
       "약수: 12 ~ 30 · 배수: 3 ~ 7 의 배수, 6 ~ 55 사이 · 부등식: 좌변 2 ~ 6, 우변 12 ~ 20",
-    when: "원소가 셋 이상이다. 범위의 두 끝이 답을 가른다 — 배수는 아래 끝이 배수이고 위 끝은 배수보다 하나 작다(끝을 하나 옮기면 원소가 바뀐다). 부등식은 두 끝이 짝수다.",
+    when: "원소가 셋 이상이다. 범위의 두 끝이 답을 가른다 — 배수는 아래 끝이 배수이고 위 끝은 배수보다 하나 작다(끝을 하나 옮기면 원소가 바뀐다). 부등식은 두 끝이 홀수라 x 의 두 끝이 정수다(< 와 ≤ 를 바꿔 읽으면 합이 달라진다 — 검토 40 · 43 · 46).",
     branch: "약수 / 범위 안의 배수 / 일차부등식의 자연수 해",
     load: "원소 열 개 이하, 합 200 이하",
     each: () => [
@@ -55,11 +55,11 @@ export const rosterSumFromCondition = spec<A>({
           ] as A[],
       ),
       ...([
-        [2, 0, 2, 12],
-        [2, 0, 4, 16],
-        [2, 0, 6, 20],
-        [2, 0, 2, 18],
-        [2, 0, 4, 12],
+        [2, 0, 3, 11],
+        [2, 0, 5, 15],
+        [2, 0, 7, 19],
+        [2, 0, 3, 17],
+        [2, 0, 5, 13],
       ] as A[]),
     ],
     test: (form, p, q, r) => {
@@ -85,10 +85,10 @@ export const rosterSumFromCondition = spec<A>({
     const total = sum(xs);
     const read =
       form === 0
-        ? `$${p}$의 약수는 ${list(xs)}이다.`
+        ? `$${p}$의 양의 약수는 ${list(xs)}이다.`
         : form === 1
           ? `$${q}$ 이상 $${r}$ 이하인 $${p}$의 배수는 ${list(xs)}이다.`
-          : `$${q}<2x+1\\le ${r}$에서 $${q - 1}<2x\\le ${r - 1}$이므로 $${half(q - 1)}<x\\le ${half(r - 1)}$이다. 이를 만족시키는 자연수 $x$는 ${list(xs)}이다.`;
+          : `$${q}<2x+1\\le ${r}$에서 $${q - 1}<2x\\le ${r - 1}$이므로 $${half(q - 1)}<x\\le ${half(r - 1)}$이다. $x=${half(q - 1)}$은 등호가 없어 빠지고 $x=${half(r - 1)}$은 등호가 있어 들어가므로, 이를 만족시키는 자연수 $x$는 ${list(xs)}이다.`;
     return {
       branch: ["약수", "범위 안의 배수", "일차부등식의 자연수 해"][form],
       form,
@@ -110,6 +110,19 @@ export const rosterSumFromCondition = spec<A>({
           : range(1, 200).filter((x) => v[0] < 2 * x + 1 && 2 * x + 1 <= v[1]);
     need(xs.length >= 3);
     const total = xs.reduce((a, b) => a + b, 0);
+    // 부등식의 두 끝(정수)이 해설에 있어야 한다 — 끝을 하나 옮겨도 원소가 같은 변조를 막는다.
+    if (form === 2) {
+      need(
+        (v[0] - 1) % 2 === 0 && (v[1] - 1) % 2 === 0,
+        "x 의 두 끝이 정수가 아니다",
+      );
+      return res(
+        total,
+        eq("x", (v[0] - 1) / 2),
+        eq("x", (v[1] - 1) / 2),
+        total,
+      );
+    }
     return res(total, total);
   },
 });

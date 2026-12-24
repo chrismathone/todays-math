@@ -67,7 +67,7 @@ export const operationSetPick = spec<A>({
   more: {
     domain:
       "A, B 는 원소가 둘 · 셋인 작은 정수 집합 열여섯 가운데 둘, 연산은 합 · 곱 · 차",
-    when: "같은 값이 둘 이상 겹치고 C 의 원소가 넷 이상이며, 겹친 값을 다시 더하면 합이 달라진다. 잘못 넷이 서로 다른 값을 낸다.",
+    when: "같은 값이 둘 이상 겹치고 C 의 원소가 넷 이상이며, 겹친 값을 다시 더하면 합이 달라진다. 0 이 C 의 원소가 아니고, 같은 짝을 뺀 합도 정답과 다르다. 잘못 넷이 서로 다른 값을 낸다.",
     branch: "연산 합 / 곱 / 차",
     load: "짝 아홉 개 이하",
     // 해설에 모든 짝의 식을 적으므로 «0을 더함» 같은 군더더기 식이 생기지 않게 0 이 든 집합은 뺀다.
@@ -80,7 +80,8 @@ export const operationSetPick = spec<A>({
       ),
     count: 10,
     twin: (op, i, j) => opTwin(op, i, j),
-    same: (op, i, j) => [`op:${op}|${list(SMALL[i])}|${list(SMALL[j])}`],
+    // A6 과 같은 열쇠 — 차시 안에서 두 유형이 같은 갈래를 두 번 쓰지 않는다(검토 1).
+    same: (op, i, j) => [`op:${opTwin(op, i, j)}`],
     // 묶음의 판단(같은 값은 한 원소)을 빼면 모든 짝의 값을 더한 수가 된다.
     drop: (op, i, j) => `$${sum(made(op, i, j).values)}$`,
     audit: (op, i, j) => {

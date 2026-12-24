@@ -18,10 +18,14 @@ type Row = {
   miss: string;
 };
 
-/** 기준이 분명한 모임 — 수 k 를 받아 [앞의 수, 글, 원소] */
-const SETS: readonly ((k: number) => readonly [number, string, number[]])[] = [
+/** 기준이 분명한 모임 — 수 k 를 받아 [앞의 수, 글, 원소(도형의 모임은 null)] */
+const SETS: readonly ((
+  k: number,
+) => readonly [number, string, number[] | null])[] = [
   (k) => [k, "보다 작은 자연수의 모임", span(1, k - 1)],
-  (k) => [2 * k, "의 약수의 모임", divisors(2 * k)],
+  (k) => [2 * k, "의 양의 약수의 모임", divisors(2 * k)],
+  (k) => [k, "개의 변으로 이루어진 다각형의 모임", null],
+  (k) => [k * k, "의 제곱근의 모임", [k, -k]],
   (k) => [k + 6, "보다 작은 소수의 모임", span(2, k + 5).filter(isPrime)],
   (k) => [
     k * k,
@@ -57,8 +61,18 @@ const NOT_SETS: readonly (readonly [string, string, (k: number) => string])[] =
       "«큰»",
       (k) => `«$${k}$의 배수»라는 말만 보고 ㄱ을 집합이라고 보았다`,
     ],
+    [
+      "개의 변으로 이루어진 다각형 가운데 넓은 도형의 모임",
+      "«넓은»",
+      (k) => `변이 $${k}$개라는 조건만 보고 ㄱ을 집합이라고 보았다`,
+    ],
+    [
+      "보다 조금 작은 실수의 모임",
+      "«조금 작은»",
+      (k) => `«조금 작은»을 «$${k}$보다 작은»으로 읽어 ㄱ을 집합이라고 보았다`,
+    ],
   ];
-const VAGUE = /가까운|훨씬|긴 |큰 수/;
+const VAGUE = /가까운|훨씬|긴 |큰 수|넓은|조금/;
 const L = ["ㄱ", "ㄴ", "ㄷ"] as const;
 
 /** [ㄱ ㄴ ㄷ 이 집합인지(1 · 0), 집합 꼴의 차례, 집합이 아닌 꼴의 차례, k] */
@@ -77,6 +91,14 @@ function rows(
     const kk = k + 2 * i;
     if (on) {
       const [v, tail, xs] = SETS[si++ % SETS.length](kk);
+      if (!xs)
+        return {
+          k: v,
+          tail,
+          isSet: true,
+          why: `변의 개수가 $${v}$인지로 원소인지 아닌지를 정할 수 있으므로 집합이다.`,
+          miss: `변의 개수가 $${v}$인지로 원소인지 정할 수 있는 ${L[i]}을 집합이 아니라고 보았다`,
+        };
       return {
         k: v,
         tail,
@@ -95,20 +117,33 @@ function rows(
     };
   });
 }
-/** 고른 기호의 묶음마다, 잘못 판단한 모임을 모두 적는다(묶음이 다르면 설명도 다르다). */
+/**
+ * 고른 기호의 묶음마다, 잘못 판단한 모임을 모두 적는다(묶음이 다르면 설명도 다르다).
+ * 보기의 짜임은 늘 같다 — 기호 하나 둘 · 둘 둘 · 셋 하나(«ㄱ, ㄴ, ㄷ»은 모든 문항에 있다). 정답이 아닌 묶음은
+ * 잘못 판단한 모임이 적은 것부터 고른다.
+ */
 function choose(r: readonly Row[]): { answer: string; wrong: Wrong[] } {
+  const pickOf = (pick: number[]) => pick.map((i) => L[i]).join(", ");
   const answer = L.filter((_, i) => r[i].isSet).join(", ");
-  const all = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
-  const wrong = all
-    .map((pick): Wrong => {
-      const bad = [0, 1, 2].filter((i) => pick.includes(i) !== r[i].isSet);
-      return [
-        pick.map((i) => L[i]).join(", "),
-        `${bad.map((i) => r[i].miss).join(". 또, ")}.`,
-      ];
-    })
-    .filter(([w]) => w !== answer);
-  return { answer, wrong };
+  const why = (pick: number[]) => {
+    const bad = [0, 1, 2].filter((i) => pick.includes(i) !== r[i].isSet);
+    return {
+      bad,
+      text: `${bad.map((i, j) => (j < bad.length - 1 ? r[i].miss.replace(/보았다$/, "보았고") : r[i].miss)).join(", ")}.`,
+    };
+  };
+  const want = (size: number, n: number) =>
+    [[0], [1], [2], [0, 1], [0, 2], [1, 2]]
+      .filter((p) => p.length === size && pickOf(p) !== answer)
+      .sort((p, q) => why(p).bad.length - why(q).bad.length)
+      .slice(0, n);
+  const size = answer.split(", ").length;
+  const picks = [
+    [0, 1, 2],
+    ...want(1, size === 1 ? 1 : 2),
+    ...want(2, size === 2 ? 1 : 2),
+  ];
+  return { answer, wrong: picks.map((p): Wrong => [pickOf(p), why(p).text]) };
 }
 
 export const collectionIsASet = spec<A>({
@@ -125,9 +160,10 @@ export const collectionIsASet = spec<A>({
     "다음 <보기>에서 집합인 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. $@$@\nㄴ. $@$@\nㄷ. $@$@",
   args: [],
   more: {
-    domain: "모임의 수 k 는 5 ~ 8, 집합 꼴 다섯 · 집합이 아닌 꼴 넷",
-    when: "집합인 모임이 하나 이상이다.",
-    branch: "집합인 것이 하나 / 둘 / 셋",
+    domain:
+      "모임의 수 k 는 5 ~ 8, 집합 꼴 일곱(수 · 도형 · 식) · 집합이 아닌 꼴 여섯",
+    when: "집합인 모임과 집합이 아닌 모임이 하나 이상씩 있다(무엇이든 집합으로 보는 오해가 정답이 되지 않게).",
+    branch: "집합인 것이 하나 / 둘",
     load: "원소 열 개 이하",
     each: () => {
       const out: A[] = [];
@@ -138,10 +174,9 @@ export const collectionIsASet = spec<A>({
         [1, 1, 0],
         [1, 0, 1],
         [0, 1, 1],
-        [1, 1, 1],
       ];
-      for (const s of span(0, 4))
-        for (const t of span(0, 3))
+      for (const s of span(0, SETS.length - 1))
+        for (const t of span(0, NOT_SETS.length - 1))
           for (const p of pats) out.push([...p, s, t, 5 + ((s + t) % 4)] as A);
       return out;
     },
@@ -154,10 +189,11 @@ export const collectionIsASet = spec<A>({
       return r.some((x) => seen.has(x.k + 1)) && "바꾼 수가 해설에 있음";
     },
     count: 7,
-    // k 는 판단을 바꾸지 않는다 — 집합인 자리와 꼴이 열쇠
+    // k 와 놓인 차례는 판단을 바꾸지 않는다 — 모임의 꼴의 묶음이 열쇠(검토 1 · 4: 같은 꼴 셋을 차례만 바꿈)
     twin: (a, b, c, s, t, k) =>
       rows(a, b, c, s, t, k)
         .map((r) => r.tail)
+        .sort()
         .join("|"),
     // 오답의 설명은 그 보기에서 잘못 판단한 모임을 모두 적는다 — 적힌 모임의 판단만 뒤집으면 그 보기가 된다.
     audit: (a, b, c, s, t, k) => {
@@ -178,7 +214,7 @@ export const collectionIsASet = spec<A>({
     const n = r.filter((x) => x.isSet).length;
     const answer = L.filter((_, i) => r[i].isSet).join(", ");
     return {
-      branch: `집합인 것이 ${["", "하나", "둘", "셋"][n]}`,
+      branch: `집합인 것이 ${["", "하나", "둘"][n]}`,
       slots: r.flatMap((x) => [x.k, x.tail]),
       steps: [
         "기준이 분명하여 그 대상이 원소인지 아닌지를 정할 수 있는 모임이 집합이다.",

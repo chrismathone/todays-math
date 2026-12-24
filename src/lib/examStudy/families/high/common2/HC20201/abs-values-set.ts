@@ -64,6 +64,9 @@ export const absValuesSet = spec<A>({
           [2, 5],
           [-1, 2],
           [1, 6],
+          [2, 3],
+          [-1, 5],
+          [0, 2],
         ])
           for (const [lo, hi] of [
             [-1, 6],
@@ -71,6 +74,9 @@ export const absValuesSet = spec<A>({
             [2, 7],
             [-2, 3],
             [-1, 3],
+            [1, 5],
+            [-2, 4],
+            [3, 7],
           ])
             if (hi - lo <= 8) out.push([form, a, b, lo, hi]);
       return out;
@@ -79,14 +85,14 @@ export const absValuesSet = spec<A>({
       (absBranch(...x) === "" && "범위가 갈래에 맞지 않음") ||
       (sum(valuesA5(...x)) === sum(setA5(...x)) &&
         "겹친 값을 다시 더해도 같음") ||
-      (setA5(...x).length < 3 && "원소가 셋보다 적음"),
+      (setA5(...x).length < 3 && "원소가 셋보다 적음") ||
+      // 원소가 식의 값이 아니라 x 라고 본 오해(x 의 값을 더함)로도 정답이 나오면 판단이 드러나지 않는다(검토 72).
+      (sum(span(x[3], x[4])) === sum(setA5(...x)) && "x 의 합과 같음"),
     count: 10,
-    // 평행이동 · 좌우 뒤집기(x → a+b−x)로 같아지는 것은 같은 문항
-    twin: (form, a, b, lo, hi) => {
-      const left = `${b - a},${lo - a},${hi - a}`;
-      const right = `${b - a},${b - hi},${b - lo}`;
-      return `${form}:${[left, right].sort()[0]}`;
-    },
+    // 같은 식(두 점의 간격)으로 범위만 옮기거나 넓힌 것은 풀이의 중간 수까지 겹친다(검토 70·71 · 69·75) —
+    // 두 점의 간격과 범위가 덮는 꼴이 열쇠
+    twin: (form, a, b, lo, hi) =>
+      `${form}:${b - a}|${absBranch(form, a, b, lo, hi)}`,
     same: (...x) => [`abs:${x[0]}|${setA5(...x).join(",")}`],
     // 묶음의 판단(같은 값은 한 원소)을 빼면 정수마다의 값을 모두 더한 수가 된다.
     drop: (...x) => `$${sum(valuesA5(...x))}$`,
@@ -99,7 +105,7 @@ export const absValuesSet = spec<A>({
     const e = `${ab(a)}${op}${ab(b)}`;
     const mid = form
       ? `$x\\le ${a}$이면 $${e}=${-(b - a) || 0}$, $x\\ge ${b}$이면 $${e}=${b - a}$로 일정하고, $${a}<x<${b}$이면 $${e}=${polyTex([2, -(a + b)])}$이다.`
-      : `$${a}\\le x\\le ${b}$이면 $${e}=${b - a}$로 일정하고, 그 바깥에서는 $x$가 $${a}$, $${b}$에서 멀어질수록 값이 커진다.`;
+      : `$${a}\\le x\\le ${b}$이면 $${polyTex([1, -a])}\\ge 0$, $${polyTex([1, -b])}\\le 0$이므로 $${e}=${a === 0 ? "x" : `(${polyTex([1, -a])})`}${b === 0 ? "-x" : `+(${polyTex([-1, b])})`}=${b - a}$로 일정하고, 그 바깥에서는 $x$가 $${a}$, $${b}$에서 멀어질수록 두 거리가 함께 커져 값이 커진다.`;
     return {
       branch: absBranch(form, a, b, lo, hi),
       slots: [e, lo, hi],

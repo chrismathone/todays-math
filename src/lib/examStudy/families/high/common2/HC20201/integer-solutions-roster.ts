@@ -48,7 +48,7 @@ export const integerSolutionsRoster = spec<A>({
   args: [],
   more: {
     domain: "정수인 두 근 p<q 는 구간의 길이 3 ~ 8, 분수인 근 u/2 는 u 가 홀수",
-    when: "두 근의 합과 곱이 0 이 아니다(합이 0 이면 원소의 합이 0 이라 끝의 판단이 답을 안 가른다).",
+    when: "두 근의 합과 곱이 0 이 아니다(합이 0 이면 원소의 합이 0 이라 끝의 판단이 답을 안 가른다). 음수인 원소가 하나 이상이다(자연수만 센 합이 다르다).",
     branch: "끝을 포함(≤) / 끝을 뺌(<) / 한 근이 분수 / 최고차항이 음수",
     load: "원소 아홉 개 이하",
     each: () => {
@@ -62,6 +62,11 @@ export const integerSolutionsRoster = spec<A>({
         [1, 9],
         [-3, 4],
         [2, 7],
+        [-3, 2],
+        [-4, 3],
+        [-2, 4],
+        [-3, 5],
+        [-4, 2],
       ])
         for (const form of [0, 1, 3])
           if (p + q !== 0 && p * q !== 0) out.push([form, p, q, 0]);
@@ -73,6 +78,9 @@ export const integerSolutionsRoster = spec<A>({
         [3, 5],
         [-3, 4],
         [5, 6],
+        [-5, 4],
+        [-3, 2],
+        [-7, 5],
       ])
         out.push([2, 0, q, u]);
       return out;
@@ -82,7 +90,9 @@ export const integerSolutionsRoster = spec<A>({
       return (
         (xs.length < 3 && "원소가 셋보다 적음") ||
         (xs.length > 9 && "원소가 많음") ||
-        (sum(xs) === 0 && "합이 0")
+        (sum(xs) === 0 && "합이 0") ||
+        // 정수와 자연수를 가르는 판단이 답에 드러나게 — 자연수만 센 합이 정답과 같으면 쓰지 않는다(검토 79 · 82).
+        (sum(xs.filter((x) => x > 0)) === sum(xs) && "자연수만 세어도 같음")
       );
     },
     count: 10,

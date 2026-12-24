@@ -35,43 +35,85 @@ export const SMALL: readonly (readonly number[])[] = [
   [1, 2],
   [-1, 2],
   [2, 3, 5],
+  // 평행이동 · 배수로 앞의 것과 겹치지 않는 꼴(검토 1 — 스무 문항이 여덟 갈래였다)
+  [1, 2, 5],
+  [1, 4, 6],
+  [2, 3, 6],
+  [1, 3, 4],
+  [-2, 1, 2],
 ];
 /** 모든 짝의 값(겹침 포함)과 집합 */
 export const made = (op: number, i: number, j: number) =>
   opSet(SMALL[i], SMALL[j], OPS[op][2]);
 export const total = (op: number, i: number, j: number) =>
   sum(nums(made(op, i, j).set));
-/** 같은 값이 둘 이상 겹치고, 원소가 넷 이상이며, 겹친 값을 다시 더하면 합이 달라지는 것만 */
+/** x 와 y 가 같은 짝을 뺀 집합의 합 */
+export const sameDropped = (op: number, i: number, j: number) => {
+  const [a, b, f] = [SMALL[i], SMALL[j], OPS[op][2]];
+  return sum(
+    nums(setOf(a.flatMap((x) => b.filter((y) => y !== x).map((y) => f(x, y))))),
+  );
+};
+/**
+ * 같은 값이 둘 이상 겹치고, 원소가 넷 이상이며, 합을 묻는 흔한 잘못(같은 값을 거듭 더함 · 0 을 빠뜨림 · x 와 y 가
+ * 같은 짝을 뺌)이 모두 정답과 다른 합을 내는 것만(검토 5 — 0 이 원소이면 0 을 빠뜨려도 합이 같다).
+ */
 export function opCandidates(): [number, number, number][] {
   const out: [number, number, number][] = [];
   for (const op of [0, 1, 2])
     for (let i = 0; i < SMALL.length; i += 1)
       for (let j = 0; j < SMALL.length; j += 1) {
         const { values, set } = made(op, i, j);
+        const s = sum(nums(set));
+        const common = SMALL[i].some((x) => SMALL[j].includes(x));
         if (
           values.length - set.set.length >= 2 &&
           set.set.length >= 4 &&
-          sum(values) !== sum(nums(set))
+          sum(values) !== s &&
+          !nums(set).includes(0) &&
+          (!common || sameDropped(op, i, j) !== s)
         )
           out.push([op, i, j]);
       }
   return out;
 }
-/** 합 · 차는 평행이동, 곱은 부호로 같아지는 짝을 하나로 */
+const gcdOf = (xs: readonly number[]) => {
+  const g = (a: number, b: number): number => (b ? g(b, a % b) : Math.abs(a));
+  return xs.reduce((a, v) => g(a, v), 0) || 1;
+};
+/**
+ * 같은 문항을 거르는 열쇠 — A2 · A6 이 함께 쓴다(검토 1). 지우는 것: 두 집합의 맞바꿈 · 각 집합의 평행이동과
+ * 배수 · 전체의 부호 · x−y 를 «y 의 부호를 바꾼 x+y»로. 곱은 평행이동으로 같아지지 않으니 배수 · 부호 · 맞바꿈만.
+ */
 export function opTwin(op: number, i: number, j: number): string {
   const [a, b] = [SMALL[i], SMALL[j]];
-  const norm = (xs: readonly number[]) =>
-    xs.map((x) => x - Math.min(...xs)).join(" ");
+  const sorted = (xs: readonly number[]) =>
+    [...xs].sort((x, y) => x - y).join(" ");
   if (op === 1) {
-    const sgn = (xs: readonly number[]) =>
-      [...xs]
-        .map(Math.abs)
-        .sort((x, y) => x - y)
-        .join(" ") + `|${xs.filter((x) => x < 0).length}`;
-    return `×:${[sgn(a), sgn(b)].sort().join("/")}`;
+    const canon = (xs: readonly number[]) => {
+      const g = gcdOf(xs);
+      const [p, m] = [
+        sorted(xs.map((x) => x / g)),
+        sorted(xs.map((x) => -x / g)),
+      ];
+      return p < m ? p : m;
+    };
+    return `×:${[canon(a), canon(b)].sort().join("/")}`;
   }
-  const pair = [norm(a), norm(b)];
-  return `${op === 0 ? "+" : "-"}:${op === 0 ? pair.sort().join("/") : pair.join("/")}`;
+  const norm = (xs: readonly number[]) => {
+    const lo = Math.min(...xs);
+    const g = gcdOf(xs.map((x) => x - lo));
+    return sorted(xs.map((x) => (x - lo) / g));
+  };
+  const bb = op === 2 ? b.map((y) => -y) : b;
+  const key = (p: readonly number[], q: readonly number[]) =>
+    [norm(p), norm(q)].sort().join("/");
+  const k1 = key(a, bb);
+  const k2 = key(
+    a.map((x) => -x),
+    bb.map((y) => -y),
+  );
+  return `+:${k1 < k2 ? k1 : k2}`;
 }
 /** 흔한 잘못마다 그 잘못대로 다시 계산한 원소의 합 */
 export function opSlips(op: number, i: number, j: number): [number, string][] {
