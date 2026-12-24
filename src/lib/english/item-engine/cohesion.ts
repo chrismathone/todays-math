@@ -144,7 +144,8 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
               nouns[from].find(({ base }) => base === noun.base)?.phrase ??
               token.text,
           });
-        } else if (noun.at < 8)
+          // «both ideas» 는 바로 앞 문장이 아니라 글에서 말한 둘을 묶는다
+        } else if (noun.at < 8 && lead !== "both")
           links.push({
             kind: "sums",
             to,
@@ -192,10 +193,17 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         sentences.findLastIndex(
           ({ text: before }, s) => s < to && words.test(before),
         );
-      const from = Math.max(
-        near(/\b[Tt]he first\b/),
-        near(/\b(?:first|[Oo]ne|two)\b/),
-      );
+      // «another problem» 은 앞에 문제가 하나 나왔을 때만 그다음이다
+      const more = nouns[to].find(({ lead }) => lead === "another");
+      const before = (s: number) =>
+        more &&
+        new RegExp(
+          `\\b(?:one|an?|the first) (?:[a-z-]+ )?${more.word}\\b`,
+          "i",
+        ).exec(sentences[s].text)?.[0];
+      const from = /^another/i.test(series)
+        ? sentences.findLastIndex((_, s) => s < to && before(s))
+        : Math.max(near(/\b[Tt]he first\b/), near(/\b(?:first|[Oo]ne|two)\b/));
       if (from >= 0)
         links.push({
           kind: "series",
@@ -205,6 +213,7 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           next: false,
           says: series,
           about:
+            (/^another/i.test(series) ? before(from) : undefined) ??
             /\b[Tt]he first\b/.exec(sentences[from].text)?.[0] ??
             nouns[from].find(({ phrase }) =>
               /^(?:one|two|first)\b/i.test(phrase),

@@ -1086,8 +1086,15 @@ const PARTICLE = /^(?:up|out|off|down|away|back|over)$/;
 /** 이 구절의 낱말로 다른 문장이 되는가 — 답이 둘이면 묻지 않는다 */
 function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
   const lows = span.map(({ low }) => low);
-  // a part of the street ↔ the part of a street — 관사는 우리말 뜻으로 갈리지 않는다
-  if (lows.includes("the") && lows.some((low) => /^an?$/.test(low)))
+  // a part of the street ↔ the part of a street · a teammate tells me her name ↔ her teammate tells me a name —
+  // 관사와 소유격은 우리말 뜻으로 갈리지 않는다
+  if (
+    new Set(
+      span
+        .filter(({ low, tag }) => tag === "poss" || /^(?:the|an?)$/.test(low))
+        .map(({ low }) => (low === "an" ? "a" : low)),
+    ).size > 1
+  )
     return true;
   // 같은 낱말이 둘이면 차례가 둘로 갈릴 수 있다
   if (

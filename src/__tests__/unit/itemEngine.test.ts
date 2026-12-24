@@ -504,6 +504,18 @@ describe("이음으로 잘못 읽던 말", () => {
       "Sofia checks how long the company has been in business.",
       "the company",
     ],
+    // «the two» 는 첫째 문제가 아니다
+    [
+      "When the two are melted together, they do not mix well.",
+      "Color is another problem.",
+      "another problem",
+    ],
+    // 두 가지 방법은 바로 앞 문장이 아니라 글 전체의 것이다
+    [
+      "When the muscles relax, the arm is free.",
+      "People have borrowed both ideas.",
+      "both ideas",
+    ],
   ])("%s %s", (before, after, word) => {
     expect(says(before, after)).not.toContain(word);
   });
@@ -522,6 +534,9 @@ describe("이음으로 잘못 읽던 말", () => {
     expect(
       says("The first reason is cost.", "The second reason is time."),
     ).toContain("The second");
+    expect(says("One problem is cost.", "Time is another problem.")).toContain(
+      "another problem",
+    );
   });
 });
 
@@ -913,6 +928,23 @@ describe("단어 배열", () => {
       ),
     ).toBeNull();
   });
+  it("관사와 소유격은 우리말 뜻에 드러나지 않아, 바꾸어 넣을 수 있으면 묻지 않는다", () => {
+    // a new teammate tells me her name ↔ her new teammate tells me a name
+    const tells = (en: string) =>
+      makeItem(
+        "word_order",
+        {
+          id: "중3-1-90",
+          text: `${en} He left.`,
+          translation: [{ en, ko: "이제 새 팀원이 이름을 말해 주면 웃는다." }],
+        },
+        { seed: 1, grade: "중3" },
+      );
+    expect(tells("I smile when a new teammate tells me her name.")).toBeNull();
+    expect(
+      tells("I smile when the new teammate tells me the name."),
+    ).not.toBeNull();
+  });
   it("목적어를 뒤로 보낸 keep alive the tradition 도 맞는 답으로 받는다", () => {
     const item = order(
       "It is the annual labor that keeps the tradition alive.",
@@ -946,8 +978,8 @@ describe("단어 배열", () => {
   });
   it("우리말 뜻과 낱말을 다 주므로 난이도는 4 를 넘지 않고, 묻는 말은 의문사라 한다", () => {
     const from = order(
-      "We found the spot from which her mother had taken the photo.",
-      "우리는 어머니가 그 사진을 찍은 자리를 찾았다.",
+      "We found the spot from which the driver had taken the photo.",
+      "우리는 운전사가 그 사진을 찍은 자리를 찾았다.",
     )!;
     expect(from.question.open!.answers[0]).toMatch(/from which/);
     expect(from.level).toBeLessThanOrEqual(4);

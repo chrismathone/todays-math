@@ -206,6 +206,15 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("He whistled softly and packed his tools.", "softly → soft");
     never("She finds an envelope containing a card.", "containing → contained");
     never("“Oh, stop,” she says, pushing the box back.", "pushing → pushes");
+    // 영국 영어는 사람의 무리가 하는 일에 복수 동사를 쓴다
+    never("The town was choosing a slogan.", "was → were");
+    never("The village has decided to move.", "has → have");
+  });
+  it("무리의 이름이라도 사람이 하는 일이 아니면 단수 동사뿐이다", () => {
+    expect(pairs("The town was quiet at night.")).toContain("was → were");
+    expect(pairs("You can learn by playing soccer.")).toContain(
+      "playing → play",
+    );
   });
   it("이름을 잘못 본 자리", () => {
     never("Safety rules are an exception.", "rules → rule");
@@ -216,6 +225,9 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("You feel every rub of your sleeves.", "rub → to rub");
     never("What is more, birds cannot feel the heat.", "What → That");
     never("He ate with both eyes on the food and a book.", "and → or");
+    // 투표일 — 날을 투표하는 것이 아니라 두 낱말이 한 이름이다
+    never("On voting day, he was nervous.", "voting → vote");
+    never("She looked at the clothes in washing machines.", "washing → wash");
     never("“I knew it last night,” he said.", "said → has said");
     never(
       "It was only a row of letters that her eyes passed over.",

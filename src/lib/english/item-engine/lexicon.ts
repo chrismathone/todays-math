@@ -146,6 +146,18 @@ export const SAME_NUMBER = new Set(
     "species series means sheep deer fish aircraft headquarters staff police cattle data crew team company club committee council government firm band union family audience group class crowd majority minority rest half percent percentage public media couple variety range lot number pair",
   ),
 );
+/** 사람의 무리 — 무리가 하는 일을 말할 때 영국 영어는 복수 동사를 쓴다(The town were choosing …) */
+export const GROUPS = new Set(
+  split(
+    "town village city school army navy choir orchestra jury panel board squad herd flock gang party household neighborhood",
+  ),
+);
+/** 앞의 -ing 와 한 이름이 되는 말 — voting day · washing machine */
+export const ING_HEADS = new Set(
+  split(
+    "day time hour season room pool class lesson machine trip game contest club place area center card list bag board process system method style speed habit plan schedule record pan gown suit shoe boot stick ground spot station line",
+  ),
+);
 /** 셀 수 없는 명사 — many · few 와 견주는 데 쓴다 */
 export const MASS = new Set(
   split(

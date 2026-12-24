@@ -11,6 +11,8 @@ import {
   adverbOf,
   formsOf,
   gradedOf,
+  GROUPS,
+  ING_HEADS,
   isPurePp,
   MASS,
   nounReading,
@@ -194,6 +196,12 @@ const relativeKo: Record<string, string> = {
   who: "who를",
 };
 
+/** 무리의 사람들이 하는 일인가 — The town was choosing · has decided · decides. «The town was quiet» 는 아니다 */
+const groupActs = (noun: Token, verb: Token, next?: Token) =>
+  GROUPS.has(noun.low) &&
+  (verb.tag === "verb" ||
+    (next?.tag === "verb" && (next.form === "ing" || verb.tag === "have")));
+
 export const RULES: readonly Rule[] = [
   /* ───── 수 일치 ───── */
   {
@@ -210,6 +218,7 @@ export const RULES: readonly Rule[] = [
         const head = t[subject.head];
         const near = t[subject.near];
         if (head.number !== number || t[subject.from].tag === "num") return [];
+        if (groupActs(head, v, t[i + 1])) return [];
         if (/^(?:if|as|whether)$/.test(t[subject.from - 1]?.low ?? ""))
           return []; // 가정법의 were
         const whole = text(s, t, subject.from, subject.head);
@@ -246,6 +255,7 @@ export const RULES: readonly Rule[] = [
         if (!number || !link || !/^(?:that|which|who)$/.test(link.low))
           return [];
         if (noun?.tag !== "noun" || noun.number !== number) return [];
+        if (groupActs(noun, v, t[i + 1])) return [];
         const front = phraseStart(t, i - 2);
         if (t[front - 1]?.low === "of" && t[front - 2]?.number !== number)
           return [];
@@ -985,6 +995,7 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         if (next.tag === "noun" && nounReading(v.low)) return [];
+        if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
         if (
           /^(?:lasting|growing|rising|falling|living|sleeping|existing|remaining|missing|working|running|changing|moving|leading)$/.test(
             v.low,
