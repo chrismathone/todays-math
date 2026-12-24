@@ -118,42 +118,43 @@ export const closureCyclesProof = spec<A>({
     drop: (...x) => `$${tex(valuesT3(...x).errors.oneCycle)}$`,
   },
   make(...x) {
-    const { p, q, cp, cq, all, total, errors: e } = valuesT3(...x);
-    const [p1, p2] = [cp[1]!, cp[2]!];
-    const [q1, q2] = [cq[1]!, cq[2]!];
-    const f = (v: R) =>
-      `\\dfrac{1}{1-${v[0] < 0 ? `\\left(${tex(v)}\\right)` : tex(v)}}`;
-    const list = (xs: readonly R[]) => xs.map((v) => `$${tex(v)}$`).join(", ");
-    const letter = `$x$에서 시작하면 규칙을 쓸 때마다 $\\dfrac{1}{1-x}$, $\\dfrac{x-1}{x}$를 거쳐 $x$로 되돌아옴을 문자로 보여도 된다`;
-    const rows: [string, string, string, string][] = [
+    const { p, q, cp, cq, total, errors: e } = valuesT3(...x);
+    const par = (v: R) => (v[0] < 0 ? `\\left(${tex(v)}\\right)` : tex(v));
+    // 1/(1−x) 는 1−x 의 역수 — 겹친 분수 없이 한 번씩 적는다
+    const walk = (c: readonly R[], lead = "") =>
+      `${lead}$${c.map((v) => `1-${par(v)}=${tex(norm([v[1] - v[0], v[1]]))}`).join("$, $")}$에서 $${[...c, c[0]!].map(tex).join("\\to ")}$이고, 세 수의 합은 $${tex(sumR(c))}$이다.`;
+    const letter = `문자 $x$에 규칙을 세 번 쓰면 $x$로 되돌아옴을 보여도 된다.`;
+    const rows: (string | [string, string, string, string])[] = [
+      walk(cp, "규칙의 값은 $1-x$의 역수이므로 "),
       [
-        `$${tex(p)}\\in A$이므로 $${f(p)}=${tex(p1)}$, $${f(p1)}=${tex(p2)}$에서 $${tex(p1)}\\in A$, $${tex(p2)}\\in A$이다.`,
-        `$${tex(p)}$에 규칙을 되풀이해 썼으나 값의 계산이 틀렸다.`,
-        `${letter}. 둘째 수 $${tex(q)}$에서 시작해도 된다.`,
-        `규칙을 한 번만 써서 $${tex(p)}$, $${tex(p1)}$, $${tex(q)}$, $${tex(q1)}$만 원소로 보았다(답 $${tex(e.stop)}$).`,
+        `$${tex(p)}\\in A$이므로 $${tex(p)}$에 규칙을 한 번, 두 번 쓴 값도 $A$의 원소이다.`,
+        `값의 계산이 틀렸다.`,
+        `둘째 수에서 시작해도 된다.`,
+        `규칙을 한 번만 써 원소를 넷으로 보았다(답 $${tex(e.stop)}$).`,
       ],
       [
-        `$${f(p2)}=${tex(p)}$로 처음 수로 되돌아오므로 $${tex(p)}$에서 생기는 원소는 ${list(cp)}의 세 개이다.`,
-        `순환을 구했으나 되돌아옴의 확인이 없거나 틀렸다.`,
-        `${letter}.`,
-        `되돌아온 처음 수를 새 원소로 보아 $${tex(p)}$와 $${tex(q)}$를 한 번씩 더 셌다(답 $${tex(e.backAgain)}$).`,
+        `규칙을 세 번 쓰면 $${tex(p)}$로 되돌아오므로 $${tex(p)}$에서 생기는 원소는 세 개뿐이다.`,
+        `되돌아옴의 확인이 없다.`,
+        letter,
+        `되돌아온 처음 수를 또 셌다(답 $${tex(e.backAgain)}$).`,
       ],
       [
-        `주어진 $${tex(q)}$는 ${list(cp)} 가운데 어느 것도 아니므로 새 순환을 만든다.`,
-        `$${tex(q)}$가 앞의 순환에 없음을 보았으나 그 판단의 근거가 없거나 틀렸다.`,
-        `$${tex(q)}$의 순환을 먼저 구해 앞의 순환과 겹치는 수가 없음을 보여도 된다.`,
-        `$${tex(q)}$에는 규칙을 쓰지 않고 $${tex(q)}$만 더했다(답 $${tex(e.oneCycle)}$).`,
+        `$${tex(q)}$는 $${tex(p)}$에서 생긴 세 원소가 아니므로 새 순환을 만든다.`,
+        `새 순환이라 했으나 까닭이 없다.`,
+        `$${tex(q)}$의 순환을 먼저 구해 견주어도 된다.`,
+        `$${tex(q)}$에는 규칙을 쓰지 않았다(답 $${tex(e.oneCycle)}$).`,
+      ],
+      walk(cq),
+      [
+        `$${tex(q)}$도 세 번 만에 되돌아오므로 새 원소는 둘, 원소는 모두 여섯 개이다.`,
+        `둘째 순환의 계산이 틀렸다.`,
+        `문자 $x$로 구한 순환에 $x=${tex(q)}$를 넣어도 된다.`,
+        `둘째 값의 부호를 틀렸다(답 $${tex(e.sign)}$).`,
       ],
       [
-        `$${f(q)}=${tex(q1)}$, $${f(q1)}=${tex(q2)}$이고 다시 $${tex(q)}$로 돌아오므로 원소는 ${list(all)}의 여섯 개이다.`,
-        `둘째 순환을 구했으나 값의 계산이 틀렸다.`,
-        `$${tex(q)}$에 규칙을 두 번 쓴 값은 $\\dfrac{x-1}{x}$에 $x=${tex(q)}$를 넣어 구해도 된다.`,
-        `$${tex(q1)}$에 규칙을 쓴 값의 부호를 틀려 $${tex(mul([-1, 1], q2))}$로 보았다(답 $${tex(e.sign)}$).`,
-      ],
-      [
-        `구하는 합은 $${tex(sumR(cp))}+${sumR(cq)[0] < 0 ? `\\left(${tex(sumR(cq))}\\right)` : tex(sumR(cq))}=${tex(total)}$이다.`,
-        `두 순환의 합을 세웠으나 계산이 틀렸다.`,
-        `여섯 수를 통분하여 한 번에 더해도 된다.`,
+        `원소는 두 순환의 수뿐이므로 두 순환의 합을 더해 $${tex(total)}$이다.`,
+        `합의 계산이 틀렸다.`,
+        `여섯 수를 한 번에 더해도 된다.`,
         `원소의 합 대신 곱을 구했다(답 $${tex(e.product)}$).`,
       ],
     ];
@@ -161,7 +162,7 @@ export const closureCyclesProof = spec<A>({
       branch: "다른 순환",
       slots: [tex(p), tex(q)],
       answer: `$${tex(total)}$`,
-      steps: rows as [string, string, string, string][],
+      steps: rows,
     };
   },
   check(slots) {
@@ -190,14 +191,13 @@ export const closureCyclesProof = spec<A>({
     need(set.length === 3 || set.length === 6);
     const total = sumR(set);
     const c = cycleT3(p);
-    const nq = cycleT3(q);
     const r = (v: R) => num(v[0], v[1]);
     return res(
       r(total),
-      [r(c[1]!), r(c[2]!)],
+      [r(p)],
       [r(p)],
       [r(q)],
-      set.length === 3 ? c.map(r) : [r(nq[1]!), r(nq[2]!)],
+      set.length === 3 ? c.map(r) : [r(q)],
       set.length === 3 ? [r(total)] : [r(total)],
     );
   },
