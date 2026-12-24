@@ -1,0 +1,178 @@
+/**
+ * HC20206 H1 — 조건식을 법칙으로 정리해 B⊂A 를 얻고, 원소에 문자가 든 두 집합에서 a 의 값을 경우를 나누어 정하기
+ * (심화하 단답형 · 묶음 R).
+ *
+ * 판단 둘: ① 조건식을 정리해 «B⊂A» 로 읽는다(관계 고르기의 조건식). ② B 의 원소 r 는 A 의 고정된 원소 p 가 아니므로 r=a 이거나
+ * r=a+d 이다 — 두 경우마다 B 의 다른 원소 2a−e 가 A 에 드는지 보아 한 경우만 남긴다. 한 경우만 보고 끝낸 풀이(`drop` — 버려야
+ * 할 경우의 값)는 정답과 다르다.
+ *
+ * 같은 문항: 조건식의 꼴 · d · 남는 경우 · 2a−e 가 A 의 어느 원소와 같은지가 같은 것.
+ */
+import { int, need, res } from "../../check";
+import { spec } from "../../spec";
+import { chainEnd, chainSteps, holds, parse, shapeKey, span, tex } from "./alg";
+import { ROWS, onlyRel } from "./hidden-relation-pick";
+
+/** [조건식의 차례, n, p, d, r, e] — A={p, a, a+d}, B={r, 2a−e} */
+type Args = [
+  row: number,
+  n: number,
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+];
+export const BA_ROWS = ROWS.map((_, i) => i).filter(
+  (i) => onlyRel(ROWS[i]![0][0], parse(ROWS[i]![1])) === "BA",
+);
+export const setsAt = (
+  n: number,
+  p: number,
+  d: number,
+  r: number,
+  e: number,
+  a: number,
+) => {
+  const A = [p, a, a + d];
+  const B = [r, 2 * a - e];
+  const ok =
+    new Set(A).size === 3 &&
+    new Set(B).size === 2 &&
+    [...A, ...B].every((v) => Number.isInteger(v) && v >= 1 && v <= n);
+  return ok ? { A, B } : null;
+};
+/** B⊂A 가 되는 a 들 */
+export const solve = (n: number, p: number, d: number, r: number, e: number) =>
+  span(1, n).filter((a) => {
+    const s = setsAt(n, p, d, r, e, a);
+    return s !== null && s.B.every((v) => s.A.includes(v));
+  });
+/** 남는 경우에서 2a−e 가 같은 A 의 원소: p · a · a+d */
+const hitOf = (p: number, d: number, e: number, a: number) => {
+  const v = 2 * a - e;
+  return v === p ? "p" : v === a ? "a" : v === a + d ? "ad" : "none";
+};
+
+export const hiddenRelationLetter = spec<Args>({
+  key: "hidden-relation-letter",
+  format: "단답형",
+  difficulty: "심화하",
+  title: "조건식을 정리한 포함관계로 원소의 문자 a 의 값 정하기",
+  ability: "reasoning",
+  plan: "조건식을 법칙으로 정리해 B⊂A 를 얻는다. B 의 원소 r 가 A 의 어느 원소와 같은지 r=a, r=a+d 의 두 경우로 나누고, 경우마다 B 의 다른 원소가 A 에 드는지 확인한다.",
+  why: "조건 해석이 둘이다 — 조건식을 정리해야 B⊂A 가 드러나고, r 가 a 인지 a+d 인지 경우를 나누어 B 의 다른 원소로 한 경우를 버려야 한다.",
+  concepts: [2, 3, 4, 7],
+  pre: [],
+  bundle: "R",
+  idle: {
+    slots: [0],
+    why: "모든 원소가 U 안에 있으면 U 의 크기를 하나 바꾸어도 B⊂A 의 판정과 a 의 값이 같다.",
+  },
+  prompt:
+    "전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $A=\\{@, a, a+@\\}$, $B=\\{@, 2a-@\\}$에 대하여 $@=@$일 때, 상수 $a$의 값을 구하시오.",
+  args: [],
+  more: {
+    domain:
+      "정리하면 B⊂A 가 되는 조건식 × U 는 15 이하의 자연수 × p 는 1 ~ 14, d 는 1 ~ 4, r 는 2 ~ 14, e 는 1 ~ 9",
+    when: "r ≠ p 이고, r=a · r=a+d 의 두 경우 모두 집합이 바르게 서며, 꼭 하나만 B⊂A 를 만족시킨다. 인쇄된 수 p · d · r · e 를 하나씩 1 바꾸면 답이 달라지거나 a 가 하나로 정해지지 않는다.",
+    branch: "r=a 인 경우가 남음 / r=a+d 인 경우가 남음",
+    load: "a 는 15 이하",
+    each: () => {
+      const out: Args[] = [];
+      let s = 0;
+      for (const p of span(1, 14))
+        for (const d of [1, 2, 3, 4])
+          for (const r of span(2, 14))
+            for (const e of span(1, 9)) {
+              out.push([BA_ROWS[s % BA_ROWS.length]!, 15, p, d, r, e]);
+              s += 1;
+            }
+      return out;
+    },
+    test: (row, n, p, d, r, e) => {
+      if (!BA_ROWS.includes(row)) return "조건식이 B⊂A 가 아니다";
+      if (r === p) return "r 가 고정 원소";
+      if ([r, r - d].some((a) => !setsAt(n, p, d, r, e, a)))
+        return "한 경우의 집합이 서지 않는다";
+      const sol = solve(n, p, d, r, e);
+      if (sol.length !== 1) return "a 가 하나로 정해지지 않는다";
+      if (![r, r - d].includes(sol[0]!))
+        return "남는 경우가 r=a · r=a+d 가 아니다";
+      const base = [p, d, r, e];
+      const same = base.some((_, i) =>
+        [-1, 1].some((s) => {
+          const t = base.map((v, j) => (j === i ? v + s : v)) as [
+            number,
+            number,
+            number,
+            number,
+          ];
+          const got = solve(n, ...t);
+          return got.length === 1 && got[0] === sol[0];
+        }),
+      );
+      return same && "인쇄된 수 하나를 바꾸어도 같은 답";
+    },
+    count: 10,
+    twin: (row, n, p, d, r, e) => {
+      const a = solve(n, p, d, r, e)[0]!;
+      return `hrl:${shapeKey(ROWS[row]![0][0])}=${ROWS[row]![1]}:${d}:${a === r ? "a" : "ad"}:${hitOf(p, d, e, a)}`;
+    },
+    same: (row, n, p, d, r, e) => {
+      const a = solve(n, p, d, r, e)[0]!;
+      return [
+        `hrl:${shapeKey(ROWS[row]![0][0])}=${ROWS[row]![1]}:${d}:${a === r ? "a" : "ad"}:${hitOf(p, d, e, a)}:${p}`,
+      ];
+    },
+    // 묶음 R 의 바탕(정리한 조건을 B⊂A 로)만 하고 버려야 할 경우의 값을 답한 풀이
+    drop: (_row, n, p, d, r, e) => {
+      const a = solve(n, p, d, r, e)[0]!;
+      return a === r ? r - d : r;
+    },
+  },
+  make(row, n, p, d, r, e) {
+    const [c, rhs, mean] = ROWS[row]!;
+    const a = solve(n, p, d, r, e)[0]!;
+    const caseText = (x: number) => {
+      const s = setsAt(n, p, d, r, e, x)!;
+      const ok = s.B.every((v) => s.A.includes(v));
+      const head = x === r ? `$a=${r}$이면` : `$a+${d}=${r}$, 곧 $a=${x}$이면`;
+      const sorted = (xs: number[]) => [...xs].sort((u, v) => u - v).join(", ");
+      return `${head} $A=\\{${sorted(s.A)}\\}$, $B=\\{${sorted(s.B)}\\}$이고, $2a-${e}=${2 * x - e}$${ok ? "가 $A$의 원소이므로 $B\\subset A$이다." : "가 $A$의 원소가 아니므로 $B\\subset A$가 아니다."}`;
+    };
+    return {
+      branch: a === r ? "r=a 인 경우가 남음" : "r=a+d 인 경우가 남음",
+      slots: [n, p, d, r, e, tex(c[0]), rhs],
+      answer: `$${a}$`,
+      steps: [
+        ...chainSteps(c),
+        `그러므로 조건은 $${tex(chainEnd(c))}=${rhs}$이다. ${mean}. 곧 $B\\subset A$이다.`,
+        `$${r}\\in B$이므로 $${r}\\in A$이어야 하는데, $${r}\\ne ${p}$이므로 $a=${r}$ 또는 $a+${d}=${r}$이다.`,
+        caseText(r),
+        caseText(r - d),
+        `따라서 $a=${a}$이다.`,
+      ],
+    };
+  },
+  check([n, p, d, r, e, l, rr]) {
+    const [N, P, D, R, E] = [n, p, d, r, e].map((v) => int(v!)) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    const [L, RR] = [parse(String(l)), parse(String(rr))];
+    // 다른 길: a 를 1 부터 N 까지 넣어, 두 집합이 바르게 서는 것마다 U 의 원소마다 조건식의 양변을 견준다.
+    const sol = span(1, N).filter((a) => {
+      const s = setsAt(N, P, D, R, E, a);
+      if (!s) return false;
+      return span(1, N).every((v) => {
+        const cell = (s.A.includes(v) ? 1 : 0) | (s.B.includes(v) ? 2 : 0);
+        return holds(L, cell) === holds(RR, cell);
+      });
+    });
+    need(sol.length === 1, "a 가 하나로 정해지지 않습니다.");
+    return res(sol[0]!, [sol[0]!]);
+  },
+});
