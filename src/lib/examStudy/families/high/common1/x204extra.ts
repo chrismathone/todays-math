@@ -535,6 +535,9 @@ const sumHits = (c: number, T: number, N: number) =>
       zt(real(T))
     );
   }).length;
+/** 간격을 잘못 본 오답의 글 — 셈을 시작한 지수와 잘못 본 간격 */
+const START = (first: number, d: number) =>
+  `주어진 식의 값이 처음으로 주어진 값과 같아지는 지수 $${first}$에서 시작해 $${d}$씩 커질 때마다 주어진 값과 같아진다고 보았다.`;
 /** 발문의 수 하나를 바꾼 식(절댓값을 1 키움 · 부호를 바꿈)의 개수가 정답과 같으면 그 문항은 쓰지 않는다. */
 const grow = (v: number) => Math.sign(v) * (Math.abs(v) + 1);
 function cubicSumCount(c: number, t: number, N: number) {
@@ -569,7 +572,8 @@ function cubicSumCount(c: number, t: number, N: number) {
             "$x=-1$일 때와 $x=1$일 때를 모두 세었다.",
           ],
           // 간격을 잘못 본 값은 조건에 맞는 첫 수부터 센다(검토 83 — 2, 10, …).
-          [stride(N, 2, 8), "되풀이되는 간격을 $8$로 보았다."],
+          // 총괄 12-24: 72 ④처럼 셈을 시작한 지수를 적는다(값은 그대로).
+          [stride(N, 2, 8), START(2, 8)],
         ]
       : [
           [
@@ -587,7 +591,7 @@ function cubicSumCount(c: number, t: number, N: number) {
           [v + 1, "$n=0$도 $4$의 배수로 보아 세었다."],
           [N - v, "조건에 맞지 않는 자연수의 개수를 세었다."],
           [v - 1, "$n=4$를 빠뜨리고 세었다."],
-          [stride(N, 4, 8), "되풀이되는 간격을 $8$로 보았다."],
+          [stride(N, 4, 8), START(4, 8)],
         ];
   const fragile = [
     sumHits(c, T, N + 1),
