@@ -18,7 +18,8 @@ import { Qn, qNum, tri } from "@/lib/examStudy/families/high/common1/conditions/
 /** x^i k^j 의 계수 c[i][j] (i ≤ 2, j ≤ 2) */
 type Poly = number[][];
 type Bound = { u: number; v: number }; // x = u k + v
-export type PosItem = { polys: Poly[]; kinds: string[]; bounds: Bound[] };
+/** tags: 두 근에 대한 등식(«\alpha^2+\beta^2=25») — 경계가 아니라 열쇠에 글 그대로 붙인다 */
+export type PosItem = { polys: Poly[]; kinds: string[]; bounds: Bound[]; tags?: string[] };
 export type Mode = "position" | "sign" | "range";
 
 const EPS = 1e-9;
@@ -32,13 +33,21 @@ function polyOf(text: string): { poly: Poly; kind: string; low?: number } | unde
   let kind = "x";
   let t = text;
   let low: number | undefined;
-  // (x^2+bx) 를 한 문자 t 로 읽는다. t 의 최솟값 -b^2/4 를 경계로 둔다(평행이동 · 배율을 맞출 기준).
+  // (x^2+bx) 를 한 문자 t 로 읽는다. t 의 최솟값 -b^2/4 만큼 옮긴 T=t+b^2/4=(x+b/2)^2 의 식으로 바꾸어 x^4 꼴(t=x^2)과
+  // 같은 자리에 둔다 — 그래서 경계는 T=0 이다(HC10232 두 번째 독립 검토: 이웃 차시 HC10231 의 사차방정식과 같은 문항이 있었다).
   const sub = t.match(/\(x\^2([+-]\d*)x\)/);
   if (sub) {
     const b = sub[1] === "+" ? 1 : sub[1] === "-" ? -1 : Number(sub[1]);
-    kind = "s";
-    low = -(b * b) / 4;
+    kind = "t";
+    low = 0;
     t = t.split(sub[0]).join("t");
+    if (/[a-jl-su-z]/.test(t.replace(/\\[a-zA-Z]+/g, ""))) return undefined;
+    try {
+      const [A, B, C] = tri(E(t), "t");
+      return { poly: shift([P3(C), P3(B), P3(A)], -(b * b) / 4, 0), kind, low };
+    } catch {
+      return undefined;
+    }
   } else if (/x\^4/.test(t)) {
     kind = "t";
     t = t.replace(/x\^4/g, "(x^2)^2").replace(/x\^2/g, "t").replace(/\(t\)\^2/g, "t^2");
@@ -81,6 +90,7 @@ export function readItem(content: string, mode: Mode): PosItem {
   const kinds: string[] = [];
   const bounds: Bound[] = [];
   const ys: string[] = [];
+  const tags: string[] = [];
   for (const m of body.matchAll(/\$([^$\n]*)\$(.?)/g)) {
     const s = m[1].replace(/\s/g, "");
     const after = m[2];
@@ -104,7 +114,12 @@ export function readItem(content: string, mode: Mode): PosItem {
     }
     if (mode === "position") {
       if (/\\alpha|\\beta/.test(s)) {
-        for (const n of s.replace(/\\alpha|\\beta/g, "").matchAll(new RegExp(NUM, "g"))) bounds.push({ u: 0, v: numOf(n[0]) });
+        // 위치의 경계는 «-2<\alpha<1<\beta» 같은 부등식의 수뿐이다. «\alpha^2+\beta^2=25» 의 지수와 값은 x 축 위의 자리가 아니다
+        // (HC10232 두 번째 독립 검토: 그 수를 경계로 읽어 x→-x 로 같은 문항을 놓쳤다). 그 등식은 글 그대로 열쇠에 붙인다 —
+        // x→-x 에서는 그대로이고, 평행이동 · 배율로는 같은 등식이 되지 않는다.
+        if (/=/.test(s)) tags.push(s);
+        else if (!/\^/.test(s))
+          for (const n of s.replace(/\\alpha|\\beta/g, "").matchAll(new RegExp(NUM, "g"))) bounds.push({ u: 0, v: numOf(n[0]) });
         continue;
       }
       if (new RegExp(`^(${NUM})$`).test(s)) bounds.push({ u: 0, v: numOf(s) });
@@ -148,6 +163,7 @@ export function readItem(content: string, mode: Mode): PosItem {
       const k = `${b.u},${b.v}`;
       return !seen.has(k) && (seen.add(k), true);
     }),
+    tags,
   };
 }
 
@@ -231,7 +247,18 @@ function centers(item: PosItem, first: number): [number, number][] {
       out.push([b.u * k0 + b.v, k0]);
     }
   }
-  if (!out.length) out.push([0, 0]);
+  if (!out.length) {
+    // 경계가 없으면(«모든 실수 k 에 대하여 두 근 사이에 a») x 와 k 를 함께 옮길 기준이 없다. 두 문자의 이차식이면 그 정류점
+    // (∂/∂x = ∂/∂k = 0)을 원점으로 삼는다 — 평행이동 · 배율이 정류점을 정류점으로 옮긴다(HC10232 두 번째 독립 검토: 두 문자의 식의
+    // 배율로 같은 문항을 놓쳤다). k^2 의 항이 없거나(조건이 <보기>에 있는 문항은 식만으로는 거의 다 같아진다), 이차보다 높은
+    // 항이 있거나, 정류점이 하나로 정해지지 않으면 옮기지 않는다.
+    const high = p.some((row, i) => row.some((c, j) => i + j > 2 && Math.abs(c) > EPS));
+    const [c20, c11, c02, c10, c01] = [p[2][0], p[1][1], p[0][2], p[1][0], p[0][1]];
+    const det = 4 * c20 * c02 - c11 * c11;
+    if (!high && Math.abs(c02) > EPS && Math.abs(det) > EPS)
+      out.push([(-c10 * 2 * c02 + c01 * c11) / det, (-2 * c20 * c01 + c11 * c10) / det]);
+    else out.push([0, 0]);
+  }
   void C;
   return out;
 }
@@ -324,5 +351,6 @@ export function positionKeyOf(content: string, mode: Mode): string | undefined {
   const orders = item.polys.length === 2 ? [[0, 1], [1, 0]] : [item.polys.map((_, i) => i)];
   const outs: string[] = [];
   for (const order of orders) for (const [x0, k0] of centers(item, order[0])) outs.push(normalized(item, order, x0, k0));
-  return `${item.bounds.length}|${outs.sort()[0]}`;
+  const tags = item.tags?.length ? `${[...item.tags].sort().join(";")}|` : "";
+  return `${item.bounds.length}|${tags}${outs.sort()[0]}`;
 }

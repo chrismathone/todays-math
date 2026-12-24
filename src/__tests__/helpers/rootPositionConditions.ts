@@ -164,8 +164,12 @@ export const conditionsOf: Record<string, (slots: string[], form: number) => Des
       kind: "range",
       conds: [cAF(q, a, "<")],
       implied: [cD(q, ">")],
-      // 흔한 잘못은 계수를 양수로 여기는 것이다(음수로만 보는 풀이는 따로 세우지 않는다)
-      alts: [{ name: "계수를 양수로만 봄", pred: (k) => holds(q.f(a, k), "<") }],
+      // 흔한 잘못은 계수를 양수로 여기는 것이다(음수로만 보는 풀이는 따로 세우지 않는다). 계수의 부호를 아예 따지지 않은 풀이와,
+      // 계수가 양수인 경우만 세우고 음수인 경우를 빠뜨린 풀이(두 번째 독립 검토 61)를 따로 잰다.
+      alts: [
+        { name: "계수의 부호를 따지지 않음", pred: (k) => holds(q.f(a, k), "<") },
+        { name: "계수가 양수인 경우만 세움", pred: (k) => holds(q.A(k), ">") && holds(q.f(a, k), "<") },
+      ],
     };
   },
   "letter-leading-both-numbers-between-written": ([f, p, r]) => {
@@ -178,12 +182,15 @@ export const conditionsOf: Record<string, (slots: string[], form: number) => Des
       alts: [{ name: "계수를 양수로만 봄", pred: (k) => holds(q.A(k), ">") && holds(q.f(a, k), "<") && holds(q.f(b, k), "<") }],
     };
   },
-  "two-equations-position-integer-count": ([f, g, p, r]) => {
+  // 두 번째 꼴(form 1)은 두 방정식에 같은 수 하나를 쓴다(«두 이차방정식 모두 두 근 사이에 1이 있도록»).
+  "two-equations-position-integer-count": ([f, g, p, r], form) => {
     const [q1, q2] = [quad(f), quad(g)];
-    const [a, b] = [num(p), num(r)];
+    const [a, b] = [num(p), num(form ? p : r)];
     return {
       kind: "count",
       conds: [cF(q1, a, "<", "앞 f(p)"), { ...cAF(q2, b, "<"), name: "뒤 계수 · g(q)" }],
+      // 두 번째 독립 검토: 해설이 판별식이 필요 없는 까닭을 두 방정식에 모두 적는지 본다
+      implied: [{ ...cD(q1, ">"), name: "앞 판별식 >" }, { ...cD(q2, ">"), name: "뒤 판별식 >" }],
       alts: [{ name: "뒤의 계수를 양수로만 봄", pred: (k) => holds(q1.f(a, k), "<") && holds(q2.f(b, k), "<") }],
     };
   },

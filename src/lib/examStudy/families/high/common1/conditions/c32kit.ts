@@ -99,6 +99,16 @@ export const prodAt = (p: number) => {
   const s = p < 0 ? `+${ft(-p)}` : `-${ft(p)}`;
   return `(\\alpha${s})(\\beta${s})`;
 };
+/**
+ * 엄격한 부등식(> · <)의 범위. `solveK` 는 근을 부동소수로 넣어 보아, 7/3 같은 근에서 값이 0 보다 조금 크게 나오면 그 근을
+ * 범위에 넣는다(두 번째 독립 검토 107 ④: D>0 으로 세웠다는 오답이 $\dfrac{7}{3}\le k$ 로 찍혔다). 엄격한 부등식의 범위는
+ * 열려 있으므로 끝을 모두 연다(서로 다른 근일 때만 쓴다 — 중근이면 두 조각이 이어 붙은 채로 남는다).
+ */
+export function openSet(f: P, r: "<" | ">"): KSet {
+  return solveK(f, r)
+    .filter(([lo, , hi]) => lo !== hi)
+    .map(([lo, , hi]) => [lo, false, hi, false] as const);
+}
 /** k 가 범위 안에 드는가 */
 export const inSet = (s: KSet, v: number) =>
   s.some(([lo, loIn, hi, hiIn]) => (v > lo || (loIn && v === lo)) && (v < hi || (hiIn && v === hi)));

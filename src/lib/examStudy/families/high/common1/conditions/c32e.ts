@@ -10,14 +10,22 @@ import { E, need, rat, res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { endsOf, kPos, kPosAt, lohi, readEq, regionText, type RootPos } from "./check";
 import { P, coP, texts, type Co } from "./kit";
-import { and, andAll, eqT, lineK, setT, solveK, type KSet } from "./c31kit";
+import { and, andAll, eqT, lineK, or, sameSet, setT, solveK, type KSet } from "./c31kit";
 import { allBind, setChoices } from "./c31a";
-import { GRAPH_X, ROOT_X, SOLVE_QUAD, discCond, fDef, polyK, valCond, type K2 } from "./c32kit";
+import { GRAPH_X, ROOT_X, SOLVE_QUAD, discCond, fDef, openSet, polyK, valCond, type K2 } from "./c32kit";
 import { numQ, valZeros } from "./c32a";
 import { eachIn3 } from "./c32b";
 import { thru } from "./c32d";
 
 const K = P.v("k");
+/** x^2+Bx+C 의 판별식 D 가 k 의 일차식의 제곱일 때 두 근 (-B∓√D)/2 (k 의 일차식) */
+function rootsOf(B: P, D: P): [P, P] {
+  const [a2, a1] = [D.at("k", 2).n, D.at("k", 1).n];
+  const s = Math.sqrt(a2);
+  need(Number.isInteger(s), "판별식의 제곱근이 정수 계수가 아닙니다.");
+  const lin = K.times(s).plus(P.num(a1).over(2 * s));
+  return [B.times(-1).minus(lin).over(2), B.times(-1).plus(lin).over(2)];
+}
 /** f(x)=x^2+Bx+C 에 x=k 를 넣은 식 */
 const atSelf = (B: P, C: P) => K.times(K).plus(B.times(K)).plus(C);
 /** 서로 다른 두 실근이 모두 ps[0] 보다 크고, 그 사이에 ps[1] */
@@ -65,7 +73,9 @@ export const c32e: readonly HighSpec[] = [
       [-2, -1, 5, [-1, 1, 2], [1, -2, -9]],
       [-5, -3, 3, [1, 1, 3], [1, 6, -10]],
       // 독립 검토(2026-12-24): 3번이 2번과 평행이동으로 같은 문항이었다 — 3번을 바꿨다.
-      [-5, 0, 3, [1, 1, 0], [1, -3, -10]],
+      // 두 번째 독립 검토(2026-12-25): 바꾼 3번이 x→-x 로 4번의 식 그대로였고 끝의 5까지 같았다 — 3번을 다시 바꿨다.
+      // 가운데 수를 하나 옮겨도 답이 같은 후보(-4, -2, 2)는 변조 시험이 걸러 냈다 — 세 조건이 모두 답을 깎는 것으로 골랐다.
+      [-5, -1, 1, [1, 1, 3], [1, 0, -4]],
       [-2, 2, 5, [-1, 1, 0], [1, -3, -10]],
     ] as [p: number, q: number, r: number, B: Co, C: K2][],
     make(p: number, q: number, r: number, B0: Co, C0: K2) {
@@ -141,7 +151,8 @@ export const c32e: readonly HighSpec[] = [
       need(t.Fk.deg("k") === 2, "f(k) 가 이차식이 아닙니다.");
       allBind([t.F1.set, t.Fp.set, t.Kp], t.ans);
       const right = setT(t.ans);
-      const D = discCond(t.A, B, C, ">");
+      // D>0 의 범위는 열린 범위다 — solveK 의 부동소수 끝(7/3)을 닫힌 끝으로 읽지 않게 openSet 으로 구한다(두 번째 독립 검토 107 ④).
+      const D = openSet(discCond(t.A, B, C, ">").d.poly, ">");
       const ax = solveK(B.times(-1).minus(2 * p), ">");
       return {
         branch: intEnds(t.ans) ? "범위의 두 끝이 정수" : "범위의 끝에 분수가 있음",
@@ -159,7 +170,7 @@ export const c32e: readonly HighSpec[] = [
           setChoices([
             thru(and(t.F1.set, t.Fp.set), `$k>${p}$의 조건을 빠뜨리고 $f(k)<0$, $f(${p})>0$만으로`),
             thru(and(t.F1.set, t.Kp), `$f(${p})>0$의 조건을 빠뜨리고 $f(k)<0$, $k>${p}$만으로`),
-            thru(andAll(D.set, ax, t.Fp.set), `두 근 사이에 $k$가 있다는 조건을 빼고 두 근이 모두 $${p}$보다 클 세 조건 $D>0$, 축이 직선 $x=${p}$보다 오른쪽, $f(${p})>0$만으로`),
+            thru(andAll(D, ax, t.Fp.set), `두 근 사이에 $k$가 있다는 조건을 빼고 두 근이 모두 $${p}$보다 클 세 조건 $D>0$, 축이 직선 $x=${p}$보다 오른쪽, $f(${p})>0$만으로`),
             thru(andAll(t.F1.set, t.Fp.set, [[-Infinity, false, p, false]]), `$${p}$가 큰 근보다 오른쪽에 있다고 보아 $k<${p}$로 세우고`),
             thru(andAll(solveK(t.Fk, ">"), t.Fp.set, t.Kp), "$f(k)>0$으로 부호를 거꾸로 세워"),
           ]),
@@ -210,11 +221,25 @@ export const c32e: readonly HighSpec[] = [
       // 이차식이 x 의 일차식 둘로 인수분해되는가(근이 k 의 일차식) — 판별식이 k 의 완전제곱
       const Dq = B.times(B).minus(C.times(4));
       const factored = Dq.deg("k") === 2 && Dq.at("k", 1).n ** 2 === 4 * Dq.at("k", 2).n * Dq.at("k", 0).n && Dq.at("k", 2).n > 0;
+      // 두 번째 독립 검토(2026-12-25): 근이 k 의 일차식이면 기준 1 의 허용 풀이(두 근을 직접 견줌)가 기준 2 · 3 에서도 점수를
+      // 받게 한다. 그 길로 끝까지 풀어 같은 범위가 나오는지 여기서 따진다.
+      const roots = factored ? rootsOf(B, Dq) : null;
+      const kp = (x: P, r: "<" | ">") => solveK(x, r);
+      if (roots) {
+        const [r1, r2] = roots;
+        need(sameSet(and(kp(r1.minus(p), ">"), kp(r2.minus(p), ">")), Fp.set), "두 근을 견준 범위가 f(p)>0 과 다릅니다.");
+        const qr = or(and(kp(r1.minus(q), "<"), kp(r2.minus(r), ">")), and(kp(r2.minus(q), "<"), kp(r1.minus(r), ">")));
+        need(sameSet(qr, and(Fq.set, Fr.set)), "두 근을 견준 범위가 f(q)<0, f(r)<0 과 다릅니다.");
+      }
+      const both = roots ? `두 근 $x=${roots[0].tex}$, $x=${roots[1].tex}$` : "";
       const crit = (F: typeof Fp, t: number, up: boolean): [string, string, string, string] => [
         // 대입한 식의 펼침까지 적으면 채점 기준과 함께 풀이 한 항목이 별책 한 쪽을 넘는다(지면 검사).
         `$f(${t})=${F.rest.slice(1)}이다.`,
         `$f(${t})$를 $k$의 식으로 나타냈으나 부등식을 풀지 못했다.`,
-        `$k$에 대한 이차함수의 그래프가 $k$축보다 ${up ? "위쪽" : "아래쪽"}에 있는 범위를 읽어도 된다.`,
+        // 근의 길은 별책 한 쪽(약 228.5mm)에 들도록 짧게 적는다 — 120 이 233mm 로 넘었다.
+        roots
+          ? `$k$에 대한 이차함수의 그래프로 읽거나, ${both}이 모두 $${t}$보다 크다고 놓아 풀어도 된다.`
+          : `$k$에 대한 이차함수의 그래프가 $k$축보다 ${up ? "위쪽" : "아래쪽"}에 있는 범위를 읽어도 된다.`,
         `부등식을 거꾸로 풀어 ${setT(solveK(F.poly, up ? "<" : ">"))}로 구했다.`,
       ];
       return {
@@ -238,7 +263,9 @@ export const c32e: readonly HighSpec[] = [
           [
             `$f(${q})=${Fq.rest.slice(1)}이고, $f(${r})=${Fr.rest.slice(1)}이다.`,
             "두 부등식 가운데 하나만 바르게 풀었다.",
-            "$k$에 대한 이차함수의 그래프로 읽어도 된다.",
+            roots
+              ? `$k$에 대한 이차함수의 그래프로 읽거나, 두 근 가운데 작은 것이 $${q}$보다 작고 큰 것이 $${r}$보다 크도록 근의 크기로 나누어 풀어도 된다.`
+              : "$k$에 대한 이차함수의 그래프로 읽어도 된다.",
             `$f(${q})<0$을 거꾸로 풀어 $f(${q})>0$의 범위를 구했다.`,
           ],
           // HC10231 검토의 교훈: «공통부분은 (최종 답)»은 정답 기준과 같아 따로 기준을 두지 않는다.

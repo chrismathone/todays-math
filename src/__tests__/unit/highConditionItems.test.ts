@@ -38,7 +38,19 @@ const codes = conditionLessons.map((l) => l.lesson);
  * 차시의 문항 수. HC10232 만 실제 수로 고정한다(독립 검토 2026-12-24 · 조정자 결정 «(다)»): 기준을 지키는 짜임이 없는
  * 유형을 빼고 빈자리를 새 유형으로 채우지 않았다 — 방정식과 부등식 단원은 더 늘리지 않고, 공개 도구도 차시당 150 을 요구하지 않는다.
  */
-const itemCount = (lesson: string) => (lesson === "HC10232" ? 120 : 150);
+const itemCount = (lesson: string) => (lesson === "HC10232" ? 110 : 150);
+/**
+ * 차시의 유형 수. HC10232 는 두 번째 독립 검토(2026-12-25 · 총괄 결정 10)로 f(p)<0 하나만 쓰는 묶음과 세 조건 묶음의
+ * 기본 단답형 · 서술형 문항을 열 개씩으로 줄였다 — 유형은 그대로 스물넷이고, 그 넷은 문항이 다섯보다 적다.
+ */
+const typeCount = (lesson: string) => (lesson === "HC10232" ? 24 : 30);
+/** HC10232 에서 문항이 다섯이 아닌 유형(총괄 결정 10 — 남긴 문항은 글자까지 그대로, 새 문항으로 채우지 않았다) */
+const HC10232_SHORT: Record<string, number> = {
+  "between-p-quadratic-integer-count": 3,
+  "both-less-than-p-distinct-integer-count": 2,
+  "both-greater-than-p-written": 3,
+  "between-p-auto-real-written": 2,
+};
 /** HC10232 의 난도 · 형식 칸마다의 유형 수(심화상 단답형은 비어 있다) */
 const HC10232_TYPES: Record<string, number> = {
   "기본 객관식": 2,
@@ -394,7 +406,11 @@ describe("값은 맞아도 지면에 남는 흠", () => {
 
 describe("이차부등식의 조건의 유형", () => {
   it("차시마다 서른 유형이고 제목 · 전략 · 발문의 뼈대가 다른 차시와도 겹치지 않는다", () => {
-    for (const { lesson, specs } of conditionLessons) expect(specs.length, lesson).toBe(itemCount(lesson) / 5);
+    for (const { lesson, specs } of conditionLessons) {
+      expect(specs.length, lesson).toBe(typeCount(lesson));
+      for (const s of specs)
+        expect(s.args.length, `${lesson} ${s.key}`).toBe(lesson === "HC10232" ? (HC10232_SHORT[s.key] ?? 5) : 5);
+    }
     const seen = new Map<string, string>();
     for (const { lesson, specs } of HIGH_LESSON_SPECS)
       for (const s of specs) {
@@ -1080,6 +1096,102 @@ describe.runIf(POS)("실근의 위치(HC10232): 같은 문항 · 노는 조건 �
     const all = (f: string) => `모든 실수 $k$에 대하여 $x$에 대한 이차방정식 $${f}=0$의 두 근 사이에 실수 $a$가 있도록`;
     expect(positionKeyOf(all("x^2-2(k+2)x-k^2-2k-5"), "position")).toBe(positionKeyOf(all("x^2+2(k+2)x-k^2-2k-5"), "position"));
   });
+  it("두 번째 독립 검토(2026-12-25)가 짚은 옛 짝 셋을 열쇠가 같은 문항으로 읽는다", () => {
+    // x 의 부호와 k 의 일차 치환을 함께: 옛 71 에 x→-x, k→-k-3 을 넣으면 옛 75 의 식이고, 두 근의 제곱의 합 25 도 같다.
+    const vieta = (f: string, p: number, dir: "크" | "작", sum: number) =>
+      `$x$에 대한 이차방정식 $${f}=0$의 두 근 $\\alpha$, $\\beta$가 모두 $${p}$보다 ${dir}고 $\\alpha^2+\\beta^2=${sum}$일 때, 실수 $k$의 값을 구하고, 그 과정을 서술하시오.`;
+    const old71 = positionKeyOf(vieta("x^2-(3k+2)x-3k+3", -2, "작", 25), "position");
+    expect(old71).toBeDefined();
+    expect(positionKeyOf(vieta("x^2-(3k+7)x+3k+12", 2, "크", 25), "position")).toBe(old71);
+    expect(positionKeyOf(vieta("x^2-(3k+7)x+3k+12", 2, "크", 26), "position")).not.toBe(old71);
+    // 두 문자의 식의 배율: 옛 76 과 78 은 x, k 를 함께 옮기고 늘이면 같은 식이다.
+    const all = (f: string) => `모든 실수 $k$에 대하여 $x$에 대한 이차방정식 $${f}=0$의 두 근 사이에 실수 $a$가 있도록 하는 $a$의 값의 범위는?`;
+    const old76 = positionKeyOf(all("x^2-2(2k+5)x-2k^2-4k-11"), "position");
+    expect(old76).toBeDefined();
+    expect(positionKeyOf(all("x^2-(4k+3)x-2k^2-12k-18"), "position")).toBe(old76);
+    // 상수항만 바꾼 식은 같은 배율로 맞대어지므로 같은 문항이다. k^2 의 계수를 바꾸면 두 문자의 이차형식이 달라진다.
+    expect(positionKeyOf(all("x^2-2(2k+5)x-2k^2-4k-12"), "position")).toBe(old76);
+    expect(positionKeyOf(all("x^2-2(2k+5)x-3k^2-4k-11"), "position")).not.toBe(old76);
+    // 이웃 차시 HC10231 의 사차방정식: 옛 66 의 x^2-2x=t 를 t+1 로 옮기면 HC10231 의 t=x^2 사차방정식과 같다.
+    const four = (f: string, ask: string) => `$x$에 대한 사차방정식 $${f}=0$이 서로 다른 네 실근을 갖도록 하는 ${ask}`;
+    const old66 = positionKeyOf(four("(x^2-2x)^2-(k+15)(x^2-2x)-6k-26", "정수 $k$의 개수를 구하시오."), "position");
+    expect(old66).toBeDefined();
+    expect(positionKeyOf(four("x^4-2kx^2-4k+12", "실수 $k$의 값의 범위는?"), "sign")).toBe(old66);
+    expect(positionKeyOf(four("x^4-2kx^2-4k+13", "실수 $k$의 값의 범위는?"), "sign")).not.toBe(old66);
+  });
+  /** 발문의 이차식에서 k 에 n/d 를 넣은 x 의 세 계수 */
+  const coefsAt = (eq: string, n: number, d = 1) => tri(put(E(eq), "k", rat(Qn(n, d)))).map((s) => qNum(val(s)));
+  it("한 근은 두 수 사이 · 다른 근은 바깥인 문항의 이차식은 k 의 식으로 인수분해되지 않는다", () => {
+    // 판별식이 k 의 완전제곱식이면 두 근이 k 의 일차식이라 함숫값의 부호를 정하지 않고 풀린다(옛 39 — x^2+2kx-2k-1=(x-1)(x+2k+1)).
+    const square = (eq: string) => {
+      const D = (k: number) => {
+        const [a, b, c] = coefsAt(eq, k);
+        return b * b - 4 * a * c;
+      };
+      const [d0, d1, d2] = [D(0), D(1), D(2)];
+      const c2 = (d2 - 2 * d1 + d0) / 2;
+      const c1 = d1 - d0 - c2;
+      expect(D(3), eq).toBeCloseTo(d0 + 3 * c1 + 9 * c2, 9);
+      return Math.abs(c1 * c1 - 4 * c2 * d0) < 1e-9;
+    };
+    expect(square("x^2+2kx-2k-1")).toBe(true);
+    const s = POS!.specs.find((t) => t.key === "one-root-between-other-beyond-range")!;
+    for (const [i, a] of s.args.entries()) expect(square(String(s.make(...(a as never[])).slots[0])), `${s.key}#${i + 1}`).toBe(false);
+  });
+  it("문자가 든 이차항의 계수 문항은 계수가 음수인 경우에도 답이 있어, 양수인 경우만 세우면 정답이 아니다", () => {
+    // 흔한 실수는 아래로 볼록한 경우만 세우는 것이다 — 옛 61 은 음수인 경우가 비어 있어 그렇게 풀어도 정답이었다.
+    // 음수인 경우에만 답이 있는 문항(62)은 양수인 경우만 세우면 답이 비므로 이 흠이 없다(붙임 나-6).
+    const negative = (eq: string, p: number) => {
+      for (let n = -320; n <= 320; n++) {
+        const [a, b, c] = coefsAt(eq, n, 8);
+        if (a < 0 && a * p * p + b * p + c > 0) return true;
+      }
+      return false;
+    };
+    expect(negative("(k-3)x^2-(k-2)x+k-4", 1)).toBe(false);
+    const s = POS!.specs.find((t) => t.key === "letter-leading-between-p-range")!;
+    for (const [i, a] of s.args.entries()) {
+      const c = s.make(...(a as never[]));
+      expect(negative(String(c.slots[0]), qNum(val(E(String(c.slots[1]))))), `${s.key}#${i + 1}`).toBe(true);
+    }
+  });
+  it("근과 계수의 관계로 구한 k 가운데 버린 값의 허용 풀이는 실제로 어긋나는 조건만 적는다", () => {
+    const s = POS!.specs.find((t) => t.key === "vieta-value-then-position-written")!;
+    for (const [i, a] of s.args.entries()) {
+      const who = `${s.key}#${i + 1}`;
+      const c = s.make(...(a as never[]));
+      const body = fillPrompt(s, c);
+      const eq = body.match(/이차방정식 \$([^$]+)=0\$/)![1];
+      const [, pText, dir] = body.match(/모두 \$(-?\d+)\$보다 (크|작)고/)!;
+      const [p, sign] = [Number(pText), dir === "크" ? 1 : -1];
+      const fits = (r: number) => (sign > 0 ? r > p : r < p);
+      const criteria = c.steps.filter((t) => typeof t !== "string") as readonly (readonly string[])[];
+      const [c1, c2, c3] = criteria;
+      // 기준 3: 버린 k 에서 f(p) 와 축을 발문의 식으로 다시 셈한다.
+      const w = Number(c3[2].match(/^\$k=(-?\d+)\$일 때/)![1]);
+      const [A, B, C] = coefsAt(eq, w);
+      const v = A * p * p + B * p + C;
+      const ax = -B / (2 * A);
+      const [valueFails, axisFails] = [v <= 0, sign > 0 ? ax <= p : ax >= p];
+      expect(valueFails || axisFails, who).toBe(true);
+      expect(c3[2].includes("양수가 아니"), who).toBe(valueFails);
+      expect(c3[2].includes("축 $x="), who).toBe(axisFails);
+      if (valueFails) expect(c3[2], who).toContain(`$f(${p})=${v}$이 양수가 아니`);
+      if (axisFails) expect(numOf32(c3[2].match(/축 \$x=([^$]+)\$/)![1]), who).toBeCloseTo(ax, 9);
+      // 두 값을 모두 답한 실수는 기준 3 에서만 깎는다 — 다른 기준의 흔한 오류는 버린 k 를 말하지 않는다.
+      expect(c3[3], who).toContain("이 기준에서만 깎는다");
+      expect([c1[3], c2[3]].some((t) => t.includes(`k=${w}`)), who).toBe(false);
+      // 기준 2 흔한 오류: 바른 k 의 두 근을 부호를 바꾸어 읽은 수는 정말 위치에 맞지 않는다.
+      const g = Number(c.answer.match(/^\$k=(-?\d+)\$$/)![1]);
+      expect(c2[3], who).toContain(`$k=${g}$도 뺐다`);
+      const flipped = [...c2[3].matchAll(/\$x=(-?\d+)\$/g)].map((m) => Number(m[1]));
+      const [ga, gb, gc] = coefsAt(eq, g);
+      const roots = [1, -1].map((t) => (-gb + t * Math.sqrt(gb * gb - 4 * ga * gc)) / (2 * ga));
+      expect(roots.every(fits), who).toBe(true);
+      expect(flipped.sort((x, y) => x - y), who).toEqual(roots.map((r) => -r).sort((x, y) => x - y));
+      expect(flipped.every(fits), who).toBe(false);
+    }
+  });
   it("문항마다 열쇠가 있고, 이 차시 안 · 앞 차시(HC10228 · HC10229 · HC10231)와 같은 열쇠가 없다", () => {
     // HC10230 은 이 가지의 conditionLessons 에 없다 — main 의 행으로 따로 대 보았고(겹침 0), 합친 뒤에는 이 시험이 함께 잰다.
     const owner = new Map<string, string>();
@@ -1115,7 +1227,7 @@ describe.runIf(POS)("실근의 위치(HC10232): 같은 문항 · 노는 조건 �
       const solution = (c.steps as unknown[]).flat().join(" ");
       for (const f of conditionFaults(s.key, c.slots.map(String), c.form ?? 0, c.answer, solution)) faults.push(`${s.key}#${i + 1} ${f}`);
     }
-    expect(measured).toBe(120 - 5);
+    expect(measured).toBe(110 - 5);
     expect(faults).toEqual([]);
   });
   it("범위를 고르는 객관식은 끝값 두 개를 넣어 보는 것만으로 정답이 정해지지 않는다", () => {
