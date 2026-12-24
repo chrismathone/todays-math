@@ -12,6 +12,14 @@ import { coef, degree, rat, Q, type Sum } from "./check";
 import { glyphFaults } from "./glyphs";
 import { isShape, readShape, shapeFaults, shapeSvgFaults } from "./shapeCheck";
 import { isLine, lineFaults, readLine, type ReadSpan } from "./lineCheck";
+import {
+  isMapping,
+  mappingFaults,
+  mappingSvgFaults,
+  readMapping,
+  type Mapping,
+} from "./mapping";
+import { isVenn, readVenn, vennFaults, type ReadVenn, type Venn } from "./venn";
 import type { Checked } from "./spec";
 
 type Pt = readonly [number, number];
@@ -53,6 +61,10 @@ export type Graph = {
   points: (readonly [number, number])[];
   /** 수직선에 나타낸 해. 아래에 그은 것부터. 수직선 그림에서만 온다(`lineCheck.ts`). */
   spans?: ReadSpan[];
+  /** 대응 그림에서 다시 세운 대응. 대응 그림에서만 온다(`mapping.ts`). */
+  mapping?: Mapping;
+  /** 벤 그림에서 다시 읽은 칸 · 빗금. 벤 그림에서만 온다(`venn.ts`). */
+  venn?: ReadVenn;
 };
 type Value = number | Q | Sum;
 /** 발문과 그림에서 다시 구한, 그림에 있어야 하는 것 */
@@ -83,6 +95,10 @@ export type Drawn = {
   spans?: readonly ReadSpan[];
   /** 공통수학2 의 표시. `plot.ts`의 같은 이름 칸과 뜻이 같다. */
   equal?: boolean;
+  /** 대응 그림이 나타내야 하는 대응(`mapping.ts`) */
+  mapping?: Mapping;
+  /** 벤 그림이 나타내야 하는 것(`venn.ts`) */
+  venn?: Venn;
   dashed?: readonly (readonly [
     readonly [Value, Value],
     readonly [Value, Value],
@@ -138,6 +154,22 @@ export function readGraph(spec: unknown): Graph {
     const { sides, names, points } = readShape(spec);
     return { ...out, sides, names, points };
   }
+  if (isMapping(spec)) {
+    const s = spec as Raw;
+    return {
+      ...out,
+      names: s.labels.map((l) => l.text),
+      mapping: readMapping(spec).mapping,
+    };
+  }
+  if (isVenn(spec)) {
+    const s = spec as Raw;
+    return {
+      ...out,
+      names: s.labels.map((l) => l.text),
+      venn: readVenn(spec).venn,
+    };
+  }
   if (isLine(spec)) {
     const { x, spans } = readLine(spec);
     return { ...out, x, spans };
@@ -184,6 +216,8 @@ export function graphFaults(spec: unknown, want: Drawn | undefined): string[] {
       })),
     });
   if (isLine(spec)) return lineFaults(spec, want);
+  if (isMapping(spec)) return mappingFaults(spec, want.mapping);
+  if (isVenn(spec)) return vennFaults(spec, want.venn);
   const out: string[] = [];
   const same = (name: string, a: readonly number[], b: readonly number[]) => {
     if (sorted(a).join() !== sorted(b).join())
@@ -551,11 +585,15 @@ export function svgFaults(spec: unknown, svg: string): string[] {
   if (ellipses.length !== (s.circles ?? []).length)
     out.push("원이 빠졌습니다.");
   for (const c of s.circles ?? []) {
-    const r = (c.radius / (s.xRange[1] - s.xRange[0])) * (x1 - x0);
+    // 데이터 단위의 원. 가로와 세로의 축척이 다르면 타원이 된다(대응 그림 — `mapping.ts`).
+    const rx = (c.radius / (s.xRange[1] - s.xRange[0])) * (x1 - x0);
+    const ry = (c.radius / (s.yRange[1] - s.yRange[0])) * Math.abs(y1 - y0);
     if (
       !ellipses.some(
         (e) =>
-          close(e.at, px(c.center)) && near(e.rx, r, TOL) && near(e.ry, r, TOL),
+          close(e.at, px(c.center)) &&
+          near(e.rx, rx, TOL) &&
+          near(e.ry, ry, TOL),
       )
     )
       out.push("원의 자리나 크기가 다릅니다.");
@@ -684,6 +722,7 @@ export function svgFaults(spec: unknown, svg: string): string[] {
         out.push(`이름표끼리 겹칩니다. ${text} ${o.text}`);
   });
   if (s.axes !== false) out.push(...reading(s, px, paths, boxes));
+  if (isMapping(spec)) out.push(...mappingSvgFaults(svg));
   return [...new Set(out)];
 }
 

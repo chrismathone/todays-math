@@ -107,7 +107,28 @@ npx tsx --conditions=react-server scripts/qa/high-items/figures.ts <출력 폴�
 선분) · `circles`(원) · `right`(직각 표시) · `angles`(같은 각 — `arcs` 1 · 2) · `ticks`(같은 길이 — `count` 1 · 2 · 3).
 원 · 직각 · 각 · 빗금은 `equal` 없이는 멈춘다. 검산(`check`)은 같은 이름의 칸을 `withGraph` 의 `Drawn` 에 다시 구해 적는다.
 점 이름은 대문자 A ~ Z, 문자는 기울인 a · b · k · m · n · p · q · r · x · y 가 글자 표(`glyphs.ts`)에 있다. 표에 없는
-글자는 «이름표의 글자 모양이 다릅니다»로 걸린다 — 표를 넓히는 일은 바탕 담당에게 알린다.
+글자는 «이름표의 글자 모양이 다릅니다»로 걸린다 — 표를 넓히는 일은 바탕 담당에게 알린다(기울인 대문자는 A ~ H, P ~ Z).
+
+**대응 그림**(함수 단원) — `families/high/mapping.ts` 의 `mapping({ sets, arrows })`.
+`sets` 는 둘(대응 · 함수) 또는 셋(합성함수) `{ name: "X", items: ["1", "2", "a"] }` — 원소는 위부터, 한 집합에 여섯까지,
+글자는 짧게(넓으면 멈춘다). `arrows` 는 `[앞 집합 차례, 그 원소 차례, 다음 집합의 원소 차례]`(모두 0부터). 화살표가 없는
+원소와 둘인 원소(함수가 아닌 대응)도 그대로 적는다. 검산: `check` 에서 `graph.mapping` 으로 그림의 대응을 읽고,
+`withGraph(…, { mapping })` 에 발문에서 다시 구한 대응을 적는다.
+
+```ts
+figure: mapping({
+  sets: [{ name: "X", items: ["1", "2", "3"] }, { name: "Y", items: ["a", "b", "c"] }],
+  arrows: [[0, 0, 1], [0, 1, 0], [0, 2, 1]],
+}),
+```
+
+**벤 그림**(집합 단원) — `families/high/venn.ts` 의 `venn({ universe, sets, layout, cells, shade })`.
+`universe` 는 전체집합의 이름(없으면 네모를 안 그린다) · `sets` 는 이름 둘 또는 셋(대문자 하나씩) · `layout` 은 원 둘의 자리
+`"meet"`(기본) · `"apart"`(만나지 않음) · `"inside"`(둘째가 첫째 안 — 부분집합), 원이 셋이면 늘 만난다. 칸은 «어느
+집합에 드는가»로 적는다: `in: ["A"]` A 에만 · `["A", "B"]` 둘 다(셋이면 C 에는 안 듦) · `[]` 어느 것에도 안 듦(전체집합이
+있을 때만). `cells: [{ in, items }]` 은 칸의 수나 원소(세로로 적힘, 비우면 빼면 된다), `shade: [["A"], …]` 은 빗금 칸.
+모양에 없는 칸(만나지 않는 두 원의 `["A", "B"]` 등)을 적으면 멈춘다. 검산: `graph.venn` 으로 칸 · 빗금 · 자리를 읽고
+`withGraph(…, { venn })` 에 다시 구한 것을 적는다.
 
 ## 6. 새 과목을 더할 때(바탕 담당)
 
