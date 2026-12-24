@@ -89,91 +89,105 @@ const pool = (
 
 /**
  * 한 묶음 60문항 — 객관식 50 · 서술형 10. 내신은 글 하나에 문항 셋에서 다섯이 붙으므로 절반이 묶음 글이다. 순서 · 문장 넣기 ·
- * 요약은 중학교 시험에 드물어 하나씩만 둔다. 함축 의미는 단원표에 있는 중3 에만 낸다.
+ * 요약은 중학교 시험에 드물어 하나씩만 두고, 그 난이도는 묶음마다 하 → 중 → 상으로 돈다(늘 같으면 묶음을 아무리 지어도 빈 칸이
+ * 남는다). 함축 의미는 단원표에 있는 중3 에만 내고, 중3 은 그 자리에 도표 · 어색한 말을 번갈아 둔다.
  */
-export const middleBatch = (grade: MiddleGrade): Template[] => [
-  ...single("purpose", LMH, { textType: "letter", length: "short" }),
-  ...single("mood", LMH, { textType: "narrative", length: "short" }),
-  ...single("detail", ["low", "mid"], { textType: "notice", length: "short" }),
-  ...single("dialogue_blank", LMH, { textType: "dialogue", length: "short" }),
-  ...single("irrelevant", LMH),
-  ...single("order", ["mid"]),
-  ...single("insertion", ["mid"]),
-  ...(grade === "중3"
-    ? single("implication", ["mid", "high"])
-    : [
-        ...single("chart", ["low"], { textType: "chart", length: "short" }),
-        ...single("dialogue_odd", ["mid"], {
-          textType: "dialogue",
-          length: "short",
-        }),
-      ]),
-  ...single("summary", LMH),
-  pool([
-    ["topic", "low"],
-    ["grammar", "mid"],
-    ["definition", "low"],
-    ["detail", "mid"],
-    ["word_form", "mid"],
-  ]),
-  pool([
-    ["title", "mid"],
-    ["vocabulary", "mid"],
-    ["unanswerable", "mid"],
-    ["blank", "low"],
-    ["word_order", "low"],
-  ]),
-  pool(
-    [
-      ["reference", "mid"],
-      ["detail", "high"],
-      ["grammar", "low"],
-      ["word_order", "mid"],
-      ["write_condition", "low"],
-    ],
-    { textType: "narrative" },
-  ),
-  pool([
-    ["topic", "mid"],
-    ["definition", "mid"],
-    ["grammar", "high"],
-    ["unanswerable", "low"],
-    ["write_condition", "high"],
-  ]),
-  pool([
-    ["title", "low"],
-    ["blank", "mid"],
-    ["vocabulary", "low"],
-    ["word_order", "high"],
-  ]),
-  pool(
-    [
-      ["unanswerable", "high"],
-      ["detail", "low"],
-      ["definition", "high"],
-      ["vocabulary", "high"],
-      ["word_form", "low"],
-    ],
-    { textType: "narrative" },
-  ),
-  pool([
-    ["topic", "high"],
-    ["reference", "high"],
-    ["blank", "high"],
-    ["detail", "mid"],
-    ["write_condition", "mid"],
-  ]),
-  pool(
-    [
-      ["gist", "mid"],
-      ["title", "high"],
-      ["reference", "low"],
-      ["summary_writing", "high"],
-      ["word_form", "high"],
-    ],
-    { textCount: 2, length: "pair" },
-  ),
-];
+export function middleBatch(grade: MiddleGrade, batch: number): Template[] {
+  const lap = batch - 1;
+  const third = grade === "중3";
+  const turn = (first: PassageLevel, by = lap): PassageLevel =>
+    LMH[(LMH.indexOf(first) + by) % LMH.length];
+  const pair = third ? Math.floor(lap / 2) : lap;
+  return [
+    ...single("purpose", LMH, { textType: "letter", length: "short" }),
+    ...single("mood", LMH, { textType: "narrative", length: "short" }),
+    ...single("detail", ["low", "mid"], {
+      textType: "notice",
+      length: "short",
+    }),
+    ...single("dialogue_blank", LMH, { textType: "dialogue", length: "short" }),
+    ...single("irrelevant", LMH),
+    ...single("order", [turn("mid")]),
+    ...single("insertion", [turn("mid")]),
+    ...(third && lap % 2 === 0
+      ? single("implication", [turn("mid", pair), turn("high", pair)])
+      : [
+          ...single("chart", [turn("low", pair)], {
+            textType: "chart",
+            length: "short",
+          }),
+          ...single("dialogue_odd", [turn("mid", pair)], {
+            textType: "dialogue",
+            length: "short",
+          }),
+        ]),
+    ...single("summary", LMH),
+    pool([
+      ["topic", "low"],
+      ["grammar", "mid"],
+      ["definition", "low"],
+      ["detail", "mid"],
+      ["word_form", "mid"],
+    ]),
+    pool([
+      ["title", "mid"],
+      ["vocabulary", "mid"],
+      ["unanswerable", "mid"],
+      ["blank", "low"],
+      ["word_order", "low"],
+    ]),
+    pool(
+      [
+        ["reference", "mid"],
+        ["detail", "high"],
+        ["grammar", "low"],
+        ["word_order", "mid"],
+        ["write_condition", "low"],
+      ],
+      { textType: "narrative" },
+    ),
+    pool([
+      ["topic", "mid"],
+      ["definition", "mid"],
+      ["grammar", "high"],
+      ["unanswerable", "low"],
+      ["write_condition", "high"],
+    ]),
+    pool([
+      ["title", "low"],
+      ["blank", "mid"],
+      ["vocabulary", "low"],
+      ["word_order", "high"],
+    ]),
+    pool(
+      [
+        ["unanswerable", "high"],
+        ["detail", "low"],
+        ["definition", "high"],
+        ["vocabulary", "high"],
+        ["word_form", "low"],
+      ],
+      { textType: "narrative" },
+    ),
+    pool([
+      ["topic", "high"],
+      ["reference", "high"],
+      ["blank", "high"],
+      ["detail", "mid"],
+      ["write_condition", "mid"],
+    ]),
+    pool(
+      [
+        ["gist", turn("mid")],
+        ["title", "high"],
+        ["reference", "low"],
+        ["summary_writing", turn("high")],
+        ["word_form", "high"],
+      ],
+      { textCount: 2, length: "pair" },
+    ),
+  ];
+}
 
 /* ───────────── 익힐 것 ───────────── */
 

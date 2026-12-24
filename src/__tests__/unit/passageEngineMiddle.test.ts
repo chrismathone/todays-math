@@ -98,6 +98,30 @@ describe("중학교 배정표", () => {
         ).toEqual(["high", "low", "mid"]);
     },
   );
+  it.each(MIDDLE_GRADES)(
+    "%s 는 여섯 묶음이면 모든 유형에 하 · 중 · 상이 다 있고, 묶음마다 문항 수는 같다",
+    (grade) => {
+      const plans = Array.from({ length: 6 }, (_, i) =>
+        planBatch(grade, i + 1).flatMap((u) => u.questions),
+      );
+      for (const plan of plans) {
+        expect(plan).toHaveLength(60);
+        for (const n of [0, 1, 2, 3, 4, 5])
+          expect(plan.filter((q) => q.answer === n)).toHaveLength(10);
+      }
+      const all = plans.flat();
+      const types = [...new Set(all.map(({ type }) => type))];
+      expect(types).toContain("chart");
+      expect(types).toContain("dialogue_odd");
+      for (const type of types)
+        expect(
+          [
+            ...new Set(all.filter((q) => q.type === type).map((q) => q.level)),
+          ].sort(),
+          type,
+        ).toEqual(["high", "low", "mid"]);
+    },
+  );
   it("함축 의미는 단원표에 있는 중3 에만 있다", () => {
     const has = (grade: (typeof MIDDLE_GRADES)[number]) =>
       planBatch(grade, 1).some((u) =>

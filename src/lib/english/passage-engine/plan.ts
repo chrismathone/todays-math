@@ -441,7 +441,7 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
     throw new Error("묶음 번호는 1 이상의 정수입니다.");
   const lap = batch - 1;
   const middle = isMiddle(grade);
-  const sheet = middle ? middleBatch(grade) : BATCH;
+  const sheet = middle ? middleBatch(grade, batch) : BATCH;
   const lengths = middle ? MIDDLE_LENGTHS[grade] : LENGTHS[grade];
   const phrases = middle ? middlePhraseList(grade) : PHRASES;
   const manners = middle
