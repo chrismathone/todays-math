@@ -2,7 +2,25 @@
  * 공통수학2 HC20206 «집합의 연산 법칙» — 10공수2-02-03.
  * 유형 하나는 이 폴더의 파일 하나(`<이름>.ts`)로 두고 아래 `specs`에 더한다. 이 폴더 밖은 고치지 않는다.
  * 안내: docs/planning/tracks/high-item-authoring.md
+ * 설계: docs/planning/tracks/reports/high-common2-hc20206-design-20261225.md — 집합의 원소를 다 주지 않고, 식을 정리해야
+ * 모르는 집합이 지워지거나 주어진 것으로 바뀌는 꼴만 둔다. 공개한 뒤에는 새 유형을 끝에만 더한다.
  */
 import type { HighLessonSpecs } from "../../spec";
+import { deMorganCount } from "./de-morgan-count";
+import { countXAbsorb } from "./count-x-absorb";
+import { deMorganIntervalParam } from "./de-morgan-interval-param";
+import { sameSetPick } from "./same-set-pick";
+import { simplifyKnownSum } from "./simplify-known-sum";
+import { simplifyTwoPick } from "./simplify-two-pick";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20206", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20206",
+  specs: [
+    simplifyTwoPick,
+    deMorganCount,
+    simplifyKnownSum,
+    sameSetPick,
+    countXAbsorb,
+    deMorganIntervalParam,
+  ],
+};
