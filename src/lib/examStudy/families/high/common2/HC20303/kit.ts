@@ -1,0 +1,148 @@
+/**
+ * HC20303 «여러 가지 함수(2)»의 순수 함수 — 함수를 모두 늘어놓아 세는 검산, 자연수 집합의 글, 순열 · 조합의 표기.
+ * 검산(`check`)은 인쇄된 발문의 칸만 읽고 함수를 하나씩 모두 만들어 센다 — 저작 쪽의 공식이나 조건값을 받지 않는다.
+ */
+import { E, int, need, put } from "../../check";
+
+export {
+  C,
+  P,
+  fact,
+  cT,
+  pT,
+  cEq,
+  pEq,
+  prodT,
+  sumT,
+  factEq,
+} from "../../common1/counting/kit";
+
+/** 발문의 «n 이하의 자연수»의 n. 자연수가 아니면 던진다. */
+export function natural(text: string | number): number {
+  const t = String(text).trim();
+  need(/^\d+$/.test(t) && Number(t) >= 1, `자연수가 아니다: ${t}`);
+  return Number(t);
+}
+/** 1부터 n까지 */
+export const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+
+/**
+ * 정의역 xs 에서 공역 ys 로의 함수를 모두 늘어놓는다. 함수는 xs 의 차례대로의 함숫값 배열이다.
+ * 함수의 수가 limit 을 넘으면 던진다(검산이 너무 무거운 조건을 막는다).
+ */
+export function* functions(
+  xs: readonly number[],
+  ys: readonly number[],
+  limit = 400_000,
+): Generator<number[]> {
+  need(ys.length ** xs.length <= limit, "함수가 너무 많다");
+  const f = xs.map(() => ys[0]);
+  const at = xs.map(() => 0);
+  if (!ys.length) return;
+  for (;;) {
+    yield [...f];
+    let i = xs.length - 1;
+    while (i >= 0 && at[i] === ys.length - 1) {
+      at[i] = 0;
+      f[i] = ys[0];
+      i--;
+    }
+    if (i < 0) return;
+    at[i]++;
+    f[i] = ys[at[i]];
+  }
+}
+/** 조건을 만족하는 함수의 개수 */
+export function countFunctions(
+  xs: readonly number[],
+  ys: readonly number[],
+  ok: (f: readonly number[]) => boolean,
+): number {
+  let n = 0;
+  for (const f of functions(xs, ys)) if (ok(f)) n++;
+  return n;
+}
+/** 함숫값이 모두 다른가(일대일) */
+export const oneToOne = (f: readonly number[]) => new Set(f).size === f.length;
+
+/**
+ * 발문의 칸을 공용 변조 시험과 같이 바꾸어(수에 1을 더함 · 식 안의 부호를 바꿈) 답이 그대로인 변조가 있는가.
+ * `solve`는 칸에서 답의 열쇠를 다시 구한다(던지면 그 변조는 거절된 것으로 본다).
+ */
+export function steady(
+  slots: readonly string[],
+  solve: (s: string[]) => string,
+): boolean {
+  const base = solve([...slots]);
+  return slots.some((slot, i) =>
+    variants(slot).some((next) => {
+      try {
+        return solve(slots.map((v, j) => (i === j ? next : v))) === base;
+      } catch {
+        return false;
+      }
+    }),
+  );
+}
+function variants(slot: string): string[] {
+  const numbers = [...slot.matchAll(/(?<![\d.^])\d+/g)].map(
+    (m) =>
+      slot.slice(0, m.index) +
+      String(Number(m[0]) + 1) +
+      slot.slice(m.index! + m[0].length),
+  );
+  const signs = [...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
+    (m) =>
+      slot.slice(0, m.index) +
+      (m[0] === "+" ? "-" : "+") +
+      slot.slice(m.index! + 1),
+  );
+  return [...numbers, ...signs];
+}
+/** 고른 값이 차례대로 커지는가(줄어드는가) */
+export const rising = (f: readonly number[]) =>
+  f.every((v, i) => i === 0 || f[i - 1] < v);
+export const falling = (f: readonly number[]) =>
+  f.every((v, i) => i === 0 || f[i - 1] > v);
+
+/**
+ * x 에 대한 식의 함숫값. 다항식과 `|…|`(안은 다항식, 겹치지 않음)만 읽는다 — 절댓값은 안을 먼저 계산한다.
+ * 정수가 아니면 던진다.
+ */
+export function valueAt(text: string, x: number): number {
+  const flat = String(text)
+    .replace(/\\left\||\\right\|/g, "|")
+    .replace(/\|([^|]+)\|/g, (_, inner: string) => {
+      const v = int(put(E(inner), "x", x));
+      return `(${Math.abs(v)})`;
+    });
+  need(!flat.includes("|"), `절댓값을 읽지 못했다: ${text}`);
+  return int(put(E(flat), "x", x));
+}
+/** «-2, 0, 3» → [-2, 0, 3]. 정수가 아니거나 같은 원소가 두 번 있으면 던진다. */
+export function readList(text: string): number[] {
+  const xs = String(text)
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((t) => {
+      need(/^-?\d+$/.test(t), `집합의 원소가 정수가 아니다: ${t}`);
+      return Number(t);
+    });
+  need(new Set(xs).size === xs.length, "같은 원소가 두 번 있다");
+  return xs;
+}
+/** 원소를 작은 것부터 «-1, 0, 2»로 */
+export const listText = (xs: readonly number[]) =>
+  [...xs].sort((a, b) => a - b).join(", ");
+
+/** 음수를 괄호로 싼 수 */
+export const wrap = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/** 수를 «1, 2, 3»으로 */
+export const listOf = (vs: readonly (number | string)[]) => vs.join(", ");
+/** 수마다 수식으로 감싸 «$1$, $2$, $3$»으로 */
+export const mathList = (vs: readonly (number | string)[]) =>
+  vs.map((v) => `$${v}$`).join(", ");
+/** 차례쌍 «(1, 4), (2, 3)» */
+export const pairText = (ps: readonly (readonly number[])[]) =>
+  ps.map((p) => `(${p.join(", ")})`).join(", ");
