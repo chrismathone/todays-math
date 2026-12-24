@@ -10,6 +10,8 @@
  * 6. finite-by-coefficient: 정답과 오답 넷을 계수의 부호로 따로 센다(자연수를 대어 보는 제품의 셈과 다른 길).
  * 7. count-difference-explain: 흔한 오류를 끝까지 이으면 적힌 답이 되고 정답과 다르다.
  * 8. venn-count · count-operation-set: 정답의 셈과 오답이 서로 다름.
+ * 9. bounded-but-infinite: 원소의 종류로 따로 가른 판단 · count-two-remainders · count-ordered-pairs: 하나씩 센 개수와
+ *    오류대로 센 값 · sum-of-counts-by-discriminant: 근을 직접 구해 센 개수.
  */
 import { describe, expect, it } from "vitest";
 
@@ -273,6 +275,90 @@ describe("HC20202", () => {
       const vals = A!.flatMap((x) => B!.map((y) => f(x, y)));
       expect(item.answer).toBe(`$${new Set(vals).size}$`);
       expect(new Set(vals).size).toBeLessThanOrEqual(vals.length - 2);
+    }
+  });
+
+  it("bounded-but-infinite: 원소의 종류로 따로 가른 판단이 정답과 맞고, 범위가 막힌 무한집합이 늘 하나 이상 든다", () => {
+    const s = spec("bounded-but-infinite");
+    for (const a of usable(s)) {
+      const item = s.make(...a);
+      // 이 시험의 판단: 유리수 · 실수 · «n 은 자연수»(끝이 없는 n)이면 무한
+      const inf = item.slots.map((t) =>
+        /유리수|실수|n\\text\{은 자연수\}/.test(String(t)),
+      );
+      expect(inf.some(Boolean)).toBe(true);
+      const ask = a[0] as number;
+      const want = [0, 1, 2].filter((k) => (ask === 0 ? !inf[k] : inf[k]));
+      expect(item.answer).toBe(pickText(want));
+      for (const [w] of item.wrong!) expect(w).not.toBe(item.answer);
+    }
+  });
+
+  it("count-two-remainders: 하나씩 센 개수가 답이고, «a·b 의 배수» · «x=r 을 빠뜨림» 가운데 하나는 다른 답이다", () => {
+    const s = spec("count-two-remainders");
+    for (const a of usable(s) as [number, number, number, number][]) {
+      const [x, y, r, N] = a;
+      let n = 0;
+      for (let v = 1; v <= N; v += 1) if (v % x === r && v % y === r) n += 1;
+      expect(s.make(...a).answer).toBe(`$${n}$`);
+      let ab = 0;
+      for (let v = 1; v <= N; v += 1) if (v % (x * y) === r) ab += 1;
+      expect(ab !== n || (r > 0 && n - 1 !== n)).toBe(true);
+      expect(y % x).not.toBe(0);
+    }
+  });
+
+  it("count-ordered-pairs: 순서쌍을 하나씩 센 개수가 답이고, 채점 기준의 오류 셋의 답이 그 오류대로 센 값이다", () => {
+    const s = spec("count-ordered-pairs");
+    for (const a of usable(s) as [number, number, number][]) {
+      const [p, q, k] = a;
+      const count = (x0: number, y0: number) => {
+        let n = 0;
+        for (let x = x0; x <= k; x += 1)
+          for (let y = y0; y <= k; y += 1) if (p * x + q * y <= k) n += 1;
+        return n;
+      };
+      const right = count(1, 1);
+      const item = s.make(...a);
+      expect(item.answer).toBe(`$${right}$`);
+      const errs = item.steps
+        .filter((l): l is [string, string, string, string] => Array.isArray(l))
+        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+      let Y = 0;
+      while (p + q * (Y + 1) <= k) Y += 1;
+      let last = 0;
+      for (let x = 1; p * x + q * Y <= k; x += 1) last += 1;
+      // y=0 을 넣음 · x 를 0 부터(y 는 1 부터) · 가장 큰 y 를 빠뜨림
+      expect(errs).toEqual([count(1, 0), right + Y, right - last]);
+      for (const v of errs) expect(v).not.toBe(right);
+    }
+  });
+
+  it("sum-of-counts-by-discriminant: 근을 직접 구해 센 실근의 개수의 합이 답이고, «실수»를 빼면 답이 달라진다", () => {
+    const s = spec("sum-of-counts-by-discriminant");
+    for (const a of usable(s)) {
+      const item = s.make(...a);
+      let total = 0;
+      let complex = 0;
+      for (const t of item.slots) {
+        // x² + bx + c 의 꼴로 되돌린다: 이항해 둔 «x^2+c=bx» 는 우변을 넘긴다
+        const std = /^x\^2([+-]\d+)x([+-]\d+)=0$/.exec(String(t));
+        const moved = /^x\^2([+-]\d+)=(-?\d+)x$/.exec(String(t));
+        expect(std ?? moved, String(t)).not.toBeNull();
+        const b = std ? Number(std[1]) : -Number(moved![2]);
+        const c = std ? Number(std[2]) : Number(moved![1]);
+        const D = b * b - 4 * c;
+        const roots =
+          D < 0
+            ? []
+            : [...new Set([(-b + Math.sqrt(D)) / 2, (-b - Math.sqrt(D)) / 2])];
+        for (const x of roots)
+          expect(Math.abs(x * x + b * x + c)).toBeLessThan(1e-6);
+        total += roots.length;
+        complex += D === 0 ? 1 : 2;
+      }
+      expect(item.answer).toBe(`$${total}$`);
+      expect(complex).not.toBe(total);
     }
   });
 });

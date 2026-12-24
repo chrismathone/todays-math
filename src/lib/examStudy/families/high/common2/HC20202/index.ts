@@ -5,7 +5,11 @@
  * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 4절(차례 B1 … T6).
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
+import { boundedButInfinite } from "./bounded-but-infinite";
 import { countArithmeticRange } from "./count-arithmetic-range";
+import { countOrderedPairs } from "./count-ordered-pairs";
+import { countTwoRemainders } from "./count-two-remainders";
+import { sumOfCountsByDiscriminant } from "./sum-of-counts-by-discriminant";
 import { countDifferenceExplain } from "./count-difference-explain";
 import { countOperationSet } from "./count-operation-set";
 import { finiteByCoefficient } from "./finite-by-coefficient";
@@ -25,5 +29,9 @@ export const lesson: HighLessonSpecs = {
     finiteByCoefficient,
     vennCount,
     countOperationSet,
+    boundedButInfinite,
+    countTwoRemainders,
+    countOrderedPairs,
+    sumOfCountsByDiscriminant,
   ] as HighSpec[],
 };
