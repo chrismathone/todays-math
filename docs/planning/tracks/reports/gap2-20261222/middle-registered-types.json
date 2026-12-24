@@ -659,6 +659,51 @@
       "rpmMinor": "대푯값과 산포도",
       "rpmType": "M3-071",
       "rpmTitle": "평균·분산으로 바뀐 자료의 표준편차 구하기"
+    },
+    {
+      "key": "gap-20261222|등변사다리꼴, 여러 가지 사각형|M2-101",
+      "grade": "중2",
+      "unitSection": "등변사다리꼴, 여러 가지 사각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "등변사다리꼴, 여러 가지 사각형",
+      "rpmType": "M2-101",
+      "rpmTitle": "사각형 사이의 관계 그림에 알맞은 조건"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-101",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-101",
+      "rpmTitle": "세 내각의 크기의 비와 삼각비의 값"
+    },
+    {
+      "key": "gap-20261222|인수분해|M3-102",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해",
+      "rpmType": "M3-102",
+      "rpmTitle": "정수로 인수분해될 때 상수가 될 수 있는 수"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-103",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-103",
+      "rpmTitle": "좌표평면 위의 사분원과 삼각비의 값"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-104",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-104",
+      "rpmTitle": "소수점의 자리를 옮긴 제곱근을 문자로 나타내기"
     }
   ]
 }

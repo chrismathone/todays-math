@@ -31,4 +31,9 @@ export const OPEN_MANIFESTS: readonly { sha256: string; note: string }[] = [
     sha256: "4594f7fd97353cb841ef487897e51b6d774f82caaadc10b3737aff8b79dcce39",
     note: "공통수학1 원작 HC10229 · HC10230 · HC10231 까지 7,200행",
   },
+  {
+    // 되돌리기용 정확 목록에는 없다. ENGINE_APPROVAL_TABLE 을 끄면 이 행들은 엔진 문항에서 빠진다.
+    sha256: "cd4c44156bc6a1c04c1dcc24d2150638edac2aa32f8aa0677d60dd0eb05318d1",
+    note: "공통수학2 411 · 대수 351 · 미적분1 382 · 확률과 통계 459 · 기하 4 — 보강 문항 1,607행",
+  },
 ];
