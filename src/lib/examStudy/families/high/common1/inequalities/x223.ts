@@ -51,8 +51,6 @@ const F = (n: number, d = 1) => {
   const g = gcdOf(n, d) || 1;
   return d < 0 ? { n: -n / g, d: -d / g } : { n: n / g, d: d / g };
 };
-const flip = (r: Rel): Rel =>
-  r === "<" ? ">" : r === ">" ? "<" : r === "\\le" ? "\\ge" : "\\le";
 const closed = (r: Rel) => r === "\\le" || r === "\\ge";
 const big = (r: Rel) => r === ">" || r === "\\ge";
 /** 정리한 부등식 Ax (rel) C의 해. 끝 e, 오른쪽으로 뻗는가, 끝이 드는가 */
@@ -676,6 +674,9 @@ export const x223: HighExpansion = {
         const kD = d[0] - d[1] * m;
         return rayKey(aNeg ? -kC : kC, rel, aNeg ? -kD : kD);
       },
+      // 2026-12-24 재검토 55 · 58: 주어진 조건에서 읽는 것(b=-ma 와 a의 부호)이 같으면 새 부등식만 다른 같은 문항이다
+      // (조건이 같고 묻는 것만 다름 — 등호만 다른 조건도 같다).
+      same: (g, s, m) => [`전달조건|${m}|${big(g) !== big(s)}`],
       // 검토 55 · 56: «a<0이므로 a는 음수이고»의 되풀이, 53⑤: 뜻 없는 괄호.
       patch: (item) =>
         rewords(
@@ -752,9 +753,12 @@ export const x223: HighExpansion = {
       load: "상수의 절댓값 30 이하",
       each: () => sample(1500, 13, nz(-6, 6), nz(-5, 5), RELS, nz(-6, 6)),
       test: (p, q, rel, m) => Math.abs(p - m * q) > 30 && "상수",
-      // 답에 쓰이는 값: 끝점 m과 부등호(x를 -x로 바꾼 것은 같다). q는 a를 옮기고 p는 지워진다.
-      twin: (p, q, rel, m) => [`${m}|${rel}`, `${-m}|${flip(rel)}`].sort()[0],
-      count: 5,
+      // 답에 쓰이는 값: 끝점 m과 부등호. q는 a를 옮기고 p는 지워진다. 정리하면 t x (rel) m t (t=a-q)이고,
+      // x를 -x로 바꾸면 m의 부호와 방향이, t를 -t로 바꾸면(a를 2q-a로) 방향이 바뀐다. 등호만 다른 것도 같은 문항이다
+      // (2026-12-24 재검토 70 ↔ 71, 73 ↔ 공개-83, 74 ↔ 공개-84). 남는 것은 |m| 하나다.
+      twin: (p, q, rel, m) => `${Math.abs(m)}`,
+      // 공개한 문항이 |m| 1 · 2 · 3을 썼다. 남는 4 · 5 · 6 셋이다.
+      count: 3,
     }),
     "sum-difference-ranges": more<[Box, Box, Pair]>({
       domain: "x+y, x-y의 범위(끝 -4~8), 구하는 식 fx·x+fy·y(계수 ±1~4)",
@@ -901,14 +905,17 @@ export const x223: HighExpansion = {
       twin: (k, p, rel, s, m) =>
         `${k}|${big(rel) === big(s)}|${m}|${closed(rel)}`,
       // 검토 94 ↔ 공개-111: 부등식이 글자까지 같고 주어진 해만 다르면 같은 문항이다(등호만 다른 것도).
-      same: (k, p, rel) => [`부등식|${k}|${p}|${big(rel)}`],
+      // 2026-12-24 재검토 101 ↔ 공개-113, 102 ↔ 공개-112: p 는 지워지므로 정리한 식 (a-k)x (rel) (a-k)(a+k) 가 같으면
+      // 같은 문항이다. a를 -a로, x를 -x로 함께 바꾸면 k의 부호만 바뀐다. 남는 것은 |k| 와 방향이다.
+      same: (k, p, rel) => [`부등식|${Math.abs(k)}|${big(rel)}`],
       // 검토 96: 계수가 1이면 «부등식은 x≥-3이고, 해는 x≥-3»으로 되풀이된다. 넣은 식을 그대로 적는다.
       // 넣은 a는 그 줄에서 읽는다(줄이 되풀이할 때만 바꾼다).
       patch: (item, k, p, rel) => {
         const lin = (c: number, d: number) =>
           `${c === 1 ? "" : c === -1 ? "-" : c}x${d > 0 ? `+${d}` : d < 0 ? d : ""}`;
         const re =
-          /\$a=(-?\d+)\$을 넣으면 부등식은 \$([^$]*)\$이고, 해는 \$\2\$이 된다\./;
+          // 2026-12-24 재검토 103: 계수 1은 «1x»로 적혀 있어 되풀이를 못 찾았다. 앞의 1을 함께 본다.
+          /\$a=(-?\d+)\$을 넣으면 부등식은 \$1?([^$]*)\$이고, 해는 \$\2\$이 된다\./;
         return {
           ...item,
           steps: item.steps.map((l) =>
@@ -1036,7 +1043,15 @@ export const x223: HighExpansion = {
       load: "계수의 절댓값 3 이하",
       each: () =>
         sample(6000, 32, LEAD, PAIRS, RELS, RELS, FRACS, LEAD, PAIRS, RELS),
-      test: (...a) => heavy("two-letter-transfer", a),
+      test: (...a) => {
+        // 2026-12-24 재검토 104: 둘째 부등식의 계수와 상수항이 각각 첫째의 계수나 상수항의 배수이면, 두 문자의
+        // 관계를 구하지 않고 첫째의 끝점과 계수의 부호만으로 둘째의 끝점이 나온다.
+        const [c, k, , , , c2, k2] = a;
+        const par = (u: Pair, v: Pair) => u[0] * v[1] === u[1] * v[0];
+        const from = (v: Pair) => par(v, c) || par(v, k);
+        if (from(c2) && from(k2)) return "관계 없이 풀림";
+        return heavy("two-letter-transfer", a);
+      },
       twin: (...a) => answerKey("two-letter-transfer", a),
       count: 5,
     }),
@@ -1060,8 +1075,17 @@ export const x223: HighExpansion = {
           range(0, 4),
         ),
       twin: (...a) => answerKey("square-coefficient-given-solution", a),
-      // 다섯 · 넷은 갈래 상한(반)에서 모자란다(4/5 · 3/4).
-      count: 3,
+      // 2026-12-24 재검토 114 ↔ 115, 116 ↔ 공개-126: 끝점의 식 m a² - c a - m k² = 0 은 a를 몇 배 하거나 부호를 바꾸면
+      // (a→λa) 두 근이 함께 λ배가 될 뿐이고, 처음 부등호의 방향은 어느 근을 고르는지만 정한다. 남는 것은 두 근의 비,
+      // 곧 |c/(mk)| 하나다(두 근의 합² ÷ 곱).
+      same: (k, c, m) => {
+        const [num, den] = [Math.abs(m.d * c), Math.abs(m.n * k)];
+        const g = gcdOf(num, den);
+        return [`제곱계수|${num / g}/${den / g}`];
+      },
+      // 다섯 · 넷은 갈래 상한(반)에서 모자란다(4/5 · 3/4). 2026-12-24 재검토의 «두 근의 비» 열쇠를 지나는 조건은
+      // 공개한 다섯과 겹치지 않는 것이 하나뿐이다(3 → 1).
+      count: 1,
     }),
     "relation-with-two-bounds": more<
       [
@@ -1114,6 +1138,16 @@ export const x223: HighExpansion = {
         sample(6000, 35, [0, 1], LEAD, PAIRS, RELS, LEAD, PAIRS, RELS),
       test: (...a) => heavy("zero-coefficient-transfer", a),
       twin: (...a) => answerKey("zero-coefficient-transfer", a),
+      // 2026-12-24 재검토 135 ↔ 공개-149, 134 ↔ 공개-147: «해가 없다»와 «해가 모든 실수»는 부등호를 뒤집으면 같은
+      // 조건이다. 주어진 부등식에서 읽는 것(a=λb 와 b의 부호)이 같으면 둘째 부등식만 다른 같은 문항이다.
+      same: (form, c1, k1, g) => {
+        const lam = -c1[1] / c1[0];
+        const K1 = k1[0] * lam + k1[1];
+        const tPos = g === "<" || g === "\\le";
+        const tSidePos = form === 0 ? tPos : !tPos;
+        const bNeg = tSidePos ? -K1 < 0 : -K1 > 0;
+        return [`계수0조건|${c1[1]}/${c1[0]}|${bNeg}`];
+      },
       count: 5,
     }),
   }),
