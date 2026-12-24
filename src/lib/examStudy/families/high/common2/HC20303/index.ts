@@ -20,6 +20,11 @@ import { unknownElement } from "./unknownElement";
 import { selfDomain } from "./selfDomain";
 import { rangeSize } from "./rangeSize";
 import { ontoPair } from "./ontoPair";
+import { sumChain } from "./sumChain";
+import { chainRange } from "./chainRange";
+import { bijIneq } from "./bijIneq";
+import { pairSwap } from "./pairSwap";
+import { threeTogether } from "./threeTogether";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20303",
@@ -36,5 +41,10 @@ export const lesson: HighLessonSpecs = {
     selfDomain,
     rangeSize,
     ontoPair,
+    sumChain,
+    chainRange,
+    bijIneq,
+    pairSwap,
+    threeTogether,
   ],
 };

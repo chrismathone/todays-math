@@ -189,3 +189,37 @@ export const mathList = (vs: readonly (number | string)[]) =>
 /** 차례쌍 «(1, 4), (2, 3)» */
 export const pairText = (ps: readonly (readonly number[])[]) =>
   ps.map((p) => `(${p.join(", ")})`).join(", ");
+
+/** 1 ~ n 의 순열(X 에서 X 로의 일대일대응)을 모두 늘어놓는다. 검산이 쓰므로 n 은 8 이하. */
+export function* perms(n: number): Generator<number[]> {
+  need(n >= 1 && n <= 8, "순열이 너무 크다");
+  const a = upTo(n);
+  const go = function* (i: number): Generator<number[]> {
+    if (i === n) {
+      yield [...a];
+      return;
+    }
+    for (let j = i; j < n; j++) {
+      [a[i], a[j]] = [a[j], a[i]];
+      yield* go(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  };
+  yield* go(0);
+}
+/** 원소 m 개에서 겹치지 않는 짝을 j 개 고르는 방법의 수(짝의 순서는 세지 않는다) */
+export function pairings(m: number, j: number): number {
+  let v = 1;
+  for (let i = 0; i < j; i++) v *= C(m - 2 * i, 2);
+  for (let i = 2; i <= j; i++) v /= i;
+  return v;
+}
+/** 원소 m 개에서 짝을 고르는 방법 전체(짝이 없는 것 포함) */
+export const pairingsAll = (m: number) => {
+  let v = 0;
+  for (let j = 0; 2 * j <= m; j++) v += pairings(m, j);
+  return v;
+};
+/** 원소 m 개의 일대일대응 가운데 f(x)=x 인 x 가 없는 것의 수(0, 1, 2, 9, 44, …) */
+export const moved = (m: number): number =>
+  m === 0 ? 1 : m === 1 ? 0 : (m - 1) * (moved(m - 1) + moved(m - 2));
