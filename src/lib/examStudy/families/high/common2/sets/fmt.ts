@@ -28,6 +28,12 @@ export function polyTex(cs: readonly number[], x = "x"): string {
 }
 /** 앞에 부호를 붙인 수(이어 쓰는 항) */
 export const signed = (v: number) => (v < 0 ? `${v}` : `+${v}`);
+/** 원소를 더하는 식 — 0 은 더하지 않고(«0을 더함» 군더더기), +- 는 - 로. 모두 0 이면 0 */
+export const sumTex = (xs: readonly number[]) =>
+  xs
+    .filter((v) => v !== 0)
+    .join("+")
+    .replace(/\+-/g, "-") || "0";
 /** 집합의 원소나열(작은 것부터) */
 export const rosterTex = (xs: readonly (number | string)[]) =>
   `\\{${xs.join(", ")}\\}`;

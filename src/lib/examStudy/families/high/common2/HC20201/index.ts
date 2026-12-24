@@ -5,9 +5,15 @@
  * 설계: docs/planning/tracks/reports/high-common2-design-20201-20204.md 3절(차례 B1 … T5).
  */
 import type { HighLessonSpecs } from "../../spec";
+import { absValuesSet } from "./abs-values-set";
 import { collectionIsASet } from "./collection-is-a-set";
 import { conditionToRosterExplain } from "./condition-to-roster-explain";
+import { integerQuotientSet } from "./integer-quotient-set";
+import { integerSolutionsRoster } from "./integer-solutions-roster";
 import { membershipTrue } from "./membership-true";
+import { operationSetExplain } from "./operation-set-explain";
+import { operationSetPick } from "./operation-set-pick";
+import { powersOfIRoster } from "./powers-of-i-roster";
 import { rootIsAnElement } from "./root-is-an-element";
 import { rosterSumFromCondition } from "./roster-sum-from-condition";
 import { rosterToCondition } from "./roster-to-condition";
@@ -21,5 +27,11 @@ export const lesson: HighLessonSpecs = {
     rootIsAnElement,
     conditionToRosterExplain,
     rosterToCondition,
+    operationSetPick,
+    integerSolutionsRoster,
+    powersOfIRoster,
+    absValuesSet,
+    operationSetExplain,
+    integerQuotientSet,
   ],
 };
