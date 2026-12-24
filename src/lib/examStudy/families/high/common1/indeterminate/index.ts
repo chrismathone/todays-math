@@ -1,7 +1,8 @@
 /** 공통수학1 «2. 방정식과 부등식»의 부정방정식 차시(HC10222) 저작 목록 */
 import type { HighLessonSpecs } from "../../spec";
 import { basics22 } from "./d22a";
+import { applied22 } from "./d22b";
 
 export const indeterminateLessons: readonly HighLessonSpecs[] = [
-  { lesson: "HC10222", specs: [...basics22] },
+  { lesson: "HC10222", specs: [...basics22, ...applied22] },
 ];

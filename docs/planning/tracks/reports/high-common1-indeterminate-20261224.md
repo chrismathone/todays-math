@@ -23,15 +23,15 @@
 | # | 난도 | 형식 | 유형(key) | 핵심 판단 | 도구 |
 |---|---|---|---|---|---|
 | 1 | 기본 | 객 | `coordinate-sum-from-two-squares` | x, y의 완전제곱식 둘의 합이 0이면 각각 0 | 제곱 |
-| 2 | 기본 | 객 | `largest-perimeter-from-area-and-perimeter` | 넓이 = 둘레 + c 인 직사각형을 (x−2)(y−2)=N 으로, 변이 2보다 짧은 짝(음의 약수)은 버림 | 문장 · 곱 |
+| 2 | 기본 | 객 | `sum-of-perimeters-when-area-exceeds-perimeter` | 넓이 = 둘레 + c 인 직사각형을 (x−2)(y−2)=N 으로, 변이 2보다 짧은 짝(음의 약수)은 버림 | 문장 · 곱 |
 | 3 | 기본 | 단 | `ways-to-pay-with-two-kinds` | 일차의 부정방정식 ax+by=c 에서 한 문자의 범위를 «한 개 이상»으로 좁혀 차례로 넣음 | 문장 |
 | 4 | 기본 | 단 | `count-integer-pairs-of-shifted-product` | 정수인 해이므로 음의 약수의 짝까지 셈 | 곱 |
 | 5 | 기본 | 서 | `all-natural-pairs-of-shifted-product` | 자연수인 해이므로 음의 약수의 짝을 까닭과 함께 버림 | 곱 |
 | 6 | 기본 | 서 | `three-reals-from-sum-of-squares` | 세 문자의 완전제곱식의 합 | 제곱 |
-| 7 | 응용 | 객 | `count-of-parameters-for-integer-roots` | 두 계수에 다른 배수로 든 k를 없애 (α+p)(β+p)=N, 음의 약수 포함, α와 β를 바꾼 짝은 같은 k | 근 · 곱 |
+| 7 | 응용 | 단 | `count-of-parameters-for-integer-roots` | 두 계수에 다른 배수로 든 k를 없애 (α+p)(β+p)=N, 음의 약수 포함, α와 β를 바꾼 짝은 같은 k | 근 · 곱 |
 | 8 | 응용 | 객 | `product-from-squares-with-a-cross-term` | xy항이 있는 식을 (x−ay+u)²+(y−v)² 으로 묶음 | 제곱 |
 | 9 | 응용 | 단 | `integer-pairs-after-multiplying-to-factor` | xy의 계수가 2라 양변에 2를 곱해 인수분해, 짝마다 정수인지 확인 | 곱 |
-| 10 | 응용 | 단 | `sum-of-two-digit-numbers-by-digit-product` | 자릿수의 범위(1~9, 0~9)가 약수의 짝을 버림 | 문장 · 곱 |
+| 10 | 응용 | 객 | `sum-of-two-digit-numbers-by-digit-product` | 자릿수의 범위(1~9, 0~9)가 약수의 짝을 버림 | 문장 · 곱 |
 | 11 | 응용 | 서 | `all-natural-pairs-of-reciprocal-sum` | 분모를 없애 (x−a)(y−b)=ab, 둘 다 음수인 짝은 크기로 버림 | 곱 |
 | 12 | 응용 | 서 | `border-and-inner-tiles-of-a-rectangle` | 둘레의 타일 수와 안쪽 타일 수의 관계를 (m−4)(n−4)=N 으로, 안쪽이 있어야 함 | 문장 · 곱 |
 | 13 | 심화하 | 객 | `right-triangles-with-a-given-leg` | (c−b)(c+b)=a², 두 인수의 홀짝이 같고 c−b<c+b | 문장 · 곱 |
@@ -65,3 +65,15 @@
 | HC10221 `two-digit-number-from-digit-squares-and-product` 등 자릿수 유형 | 10 | 연립이차방정식이 아니라 자릿수의 곱이 든 한 등식, 자릿수의 범위가 약수의 짝을 버린다 |
 | HC10113 `integers-making-a-polynomial-quotient-integer` | 20 | 다항식의 나눗셈으로 몫과 나머지를 쓰지 않는다. y로 묶어 두 일차식의 곱으로 고친다 |
 | HC10219~10221 의 직사각형 · 직각삼각형 활용 | 2 · 13 · 22 · 30 | 연립방정식의 해가 아니라 자연수인 변의 길이를 모두 찾는다 |
+
+## 3. 저작 기록
+
+| 난도 | 커밋 | 유형 | 파일 |
+|---|---|---|---|
+| 기본 | `8ece46473` | 1~6 | `indeterminate/d22a.ts` |
+| 응용 | (이 커밋) | 7~12 | `indeterminate/d22b.ts` |
+
+- 표를 세운 뒤 바꾼 것: 7과 10의 형식을 맞바꿨다(7 객 → 단, 10 단 → 객). 7의 답은 «k의 개수»라 오답 넷을 셈의 잘못(음의 약수를 뺌 · 차례를 바꾼 짝 · m²을 더하지 않음 …)으로 지으면 값이 둘 셋으로 겹쳐(예: N=6이면 4 · 8 · 2 · 2 · 2) 보기 넷이 서지 않는다. 10은 합이라 잘못마다 값이 갈린다. 9는 단답 그대로다. 2의 키는 표에 처음 적은 이름과 달라 코드 쪽(`sum-of-perimeters-when-area-exceeds-perimeter`)으로 고쳤다.
+- 응용의 검산: 7은 정수 k를 −3,000~3,000에서 넣어 판별식이 제곱수이고 두 근이 정수인지 센다. 8은 기울기가 0인 점. 9는 |x|, |y| ≤ 120 격자. 10은 10~99를 모두 넣는다. 11은 x, y를 1~2n²+2n에서, 12는 m ≤ 60, n ≤ 400에서 타일을 공식 없이 센다(가장자리 = 전체 − 안쪽).
+- 시험(`highIndeterminateItems.test.ts`)이 따로 다시 센다: 7은 근을 방정식에 넣어 보고, 10은 오답 여섯 가지를 적힌 잘못대로 다시 구한다. 11은 정수로 넓히면 해가 느는지(자연수 조건이 쓰이는지), 12는 «한 개 이상»이 적은 쪽에만 있고 빼면 답이 바뀌는지 본다(많은 쪽에서는 그 조건이 저절로 성립해 적지 않았다).
+- 감사: 60문항 걸린 것 0 · 변조 266/266 거절 · 객관식 정답 번호 ② 5 · ③ 7 · ④ 8.

@@ -141,4 +141,155 @@ describe("HC10222 부정방정식", () => {
       }
     }
   });
+  it("응용: 두 근이 정수인 k · 홀짝으로 가리는 정수인 해의 개수를 넓게 넣어 다시 센다", () => {
+    for (const item of byKey("count-of-parameters-for-integer-roots")) {
+      const m = /x\^2-kx\+(\d*)k([+-]\d+)=0/.exec(item.content)!;
+      const [p, c] = [m[1] === "" ? 1 : Number(m[1]), Number(m[2])];
+      // 정수 k를 넓게 넣어, 정수 x를 넣었을 때 0이 되는 근을 세어 두 근이 모두 정수인지 본다(중근은 한 근이 두 번).
+      let count = 0;
+      for (let k = -600; k <= 600; k++) {
+        const roots: number[] = [];
+        for (let x = -700; x <= 700; x++)
+          if (x * x - k * x + p * k + c === 0) roots.push(x);
+        if (
+          roots.length === 2 ||
+          (roots.length === 1 && k * k === 4 * (p * k + c))
+        )
+          count++;
+      }
+      expect(item.answer).toBe(`$${count}$`);
+    }
+    for (const item of byKey("integer-pairs-after-multiplying-to-factor")) {
+      const m = /^\$2xy([+-]\d*)x([+-]\d*)y=(-?\d+)\$/.exec(item.content)!;
+      const co = (t: string) => (t === "+" ? 1 : t === "-" ? -1 : Number(t));
+      const [a, b, c] = [co(m[1]), co(m[2]), Number(m[3])];
+      let count = 0;
+      for (let x = -300; x <= 300; x++)
+        for (let y = -300; y <= 300; y++)
+          if (2 * x * y + a * x + b * y === c) count++;
+      expect(item.answer).toBe(`$${count}$`);
+    }
+  });
+  it("응용: 두 자리의 자연수의 합 — 정답과 오답을 적힌 대로 다시 구한다", () => {
+    const s = specs.find(
+      (t) => t.key === "sum-of-two-digit-numbers-by-digit-product",
+    )!;
+    const prompts = s.prompt as readonly string[];
+    for (const args of s.args) {
+      const item = s.make(...args);
+      // 인쇄되는 발문의 글에서 m과 c를 다시 읽는다.
+      let at = 0;
+      const t = prompts[item.form ?? 0].replace(/@/g, () =>
+        String(item.slots[at++]),
+      );
+      const nums = [...t.matchAll(/\$(\d+)\$/g)].map((x) => Number(x[1]));
+      const m = /배보다/.test(t) ? nums[0] : 1;
+      const c = (/작은/.test(t) ? -1 : 1) * nums[nums.length - 1];
+      const sumBy = (ok: (a: number, b: number) => boolean) => {
+        let s = 0;
+        for (let a = 1; a <= 9; a++)
+          for (let b = 0; b <= 9; b++) if (ok(a, b)) s += 10 * a + b;
+        return s;
+      };
+      const right = sumBy((a, b) => a * b === m * (a + b) + c);
+      expect(item.answer).toBe(`$${right}$`);
+      const N = m * m + c;
+      const rules: [RegExp, (because: string) => number][] = [
+        // 적힌 수들을 빼었다
+        [
+          /모두 음수인 짝에서는 수가 나오지 않는다/,
+          (w) =>
+            right -
+            [...w.matchAll(/(\d+)/g)]
+              .map((x) => Number(x[1]))
+              .filter((v) => v >= 10)
+              .reduce((p, q) => p + q, 0),
+        ],
+        [
+          /일의 자리의 숫자가 \$9\$보다 큰/,
+          (w) => {
+            const [a, b] = [...w.matchAll(/\$[ab]=(\d+)\$/g)].map((x) =>
+              Number(x[1]),
+            );
+            expect(b).toBeGreaterThan(9);
+            expect((a - m) * (b - m)).toBe(N);
+            return right + 10 * a + b;
+          },
+        ],
+        [
+          /모두 양수인 짝만 보고 자릿수의 범위를 따지지 않아/,
+          () => {
+            let s = 0;
+            for (let d = 1; d <= N; d++)
+              if (N % d === 0) s += 10 * (d + m) + N / d + m;
+            return s;
+          },
+        ],
+        [/더하지 않고/, () => sumBy((a, b) => (a - m) * (b - m) === c)],
+        [
+          /바꾼 두 수는 같은 것으로 보아/,
+          () =>
+            sumBy(
+              (a, b) =>
+                a * b === m * (a + b) + c &&
+                !(a > b && b * a === m * (a + b) + c && b >= 1),
+            ),
+        ],
+        [
+          /부호를 반대로/,
+          () => sumBy((a, b) => (a - m) * (b - m) === c - m * m),
+        ],
+      ];
+      for (const [value, because] of item.wrong ?? []) {
+        const rule = rules.find(([re]) => re.test(because));
+        expect(rule, because).toBeDefined();
+        expect(Number(value), because).toBe(rule![1](because));
+      }
+    }
+  });
+  it("응용: 역수의 합 · 차와 타일 — 답을 넓게 넣어 다시 구하고, 자연수 · 한 개 이상 조건은 빼면 답이 바뀐다", () => {
+    for (const item of byKey("all-natural-pairs-of-reciprocal-sum")) {
+      const n = Number(/dfrac\{1\}\{(\d+)\}\$/.exec(item.content)![1]);
+      const minus = /\\dfrac\{1\}\{x\}-/.test(item.content);
+      const solve = (lo: number) => {
+        const out: string[] = [];
+        for (let x = lo; x <= 300; x++)
+          for (let y = lo; y <= 300; y++)
+            if (
+              x !== 0 &&
+              y !== 0 &&
+              (minus ? n * (y - x) : n * (x + y)) === x * y
+            )
+              out.push(`$(${x}, ${y})$`);
+        return out;
+      };
+      expect(item.answer).toBe(solve(1).join(", "));
+      // 정수로 넓히면 해가 늘어난다(자연수 조건이 빼도 되는 조건이 아니다).
+      expect(solve(-300).length).toBeGreaterThan(solve(1).length);
+    }
+    for (const item of byKey("border-and-inner-tiles-of-a-rectangle")) {
+      const c =
+        (/적었다/.test(item.content) ? -1 : 1) *
+        Number(/\$(\d+)\$개 (?:많|적)/.exec(item.content)![1]);
+      const solve = (needInner: boolean) => {
+        const out: string[] = [];
+        for (let m = 1; m <= 50; m++)
+          for (let n = m; n <= 200; n++) {
+            const inner = Math.max(m - 2, 0) * Math.max(n - 2, 0);
+            if (inner - (m * n - inner) === c && (!needInner || inner >= 1))
+              out.push(`$(${m}, ${n})$`);
+          }
+        return out;
+      };
+      expect(item.answer).toBe(solve(true).join(", "));
+      // «한 개 이상»은 적은 쪽(c<0)에만 적었다 — 빼면 답이 바뀌고, 많은 쪽에서는 적지 않는다.
+      if (c < 0) {
+        expect(item.content).toContain("한 개 이상");
+        expect(solve(false)).not.toEqual(solve(true));
+      } else {
+        expect(item.content).not.toContain("한 개 이상");
+        expect(solve(false)).toEqual(solve(true));
+      }
+    }
+  });
 });
