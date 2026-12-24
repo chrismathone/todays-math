@@ -1,0 +1,13 @@
+/** 공통수학1 «2. 방정식과 부등식»의 삼차방정식의 근의 조건 · 근과 계수의 관계 차시(HC10216, HC10217) 저작 목록 */
+import type { HighLessonSpecs } from "../../spec";
+import { basics16 } from "./c16a";
+import { applied16 } from "./c16b";
+import { lower16 } from "./c16c";
+import { middle16 } from "./c16d";
+import { top16 } from "./c16e";
+
+export const c16: HighLessonSpecs = {
+  lesson: "HC10216",
+  specs: [...basics16, ...applied16, ...lower16, ...middle16, ...top16],
+};
+export const cubeRootLessons: readonly HighLessonSpecs[] = [c16];
