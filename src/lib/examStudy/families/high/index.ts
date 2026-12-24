@@ -23,6 +23,7 @@ import { cubicLessons } from "./common1/cubics";
 import { countingLessons } from "./common1/counting";
 import { matrixLessons } from "./common1/matrices";
 import { systemLessons } from "./common1/systems";
+import { indeterminateLessons } from "./common1/indeterminate";
 import { conditionLessons } from "./common1/conditions";
 import { inequalityLessons } from "./common1/inequalities";
 import { x01 } from "./common1/x01";
@@ -67,6 +68,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...countingLessons,
   ...matrixLessons,
   ...systemLessons,
+  ...indeterminateLessons,
   ...conditionLessons,
   ...inequalityLessons,
 ];
