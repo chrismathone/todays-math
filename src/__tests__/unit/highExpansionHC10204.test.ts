@@ -281,14 +281,23 @@ describe("HC10204 확장 판", () => {
         for (const line of lines) {
           const [mark, ...rest] = line.split(" ");
           const because = rest.join(" ");
+          // 재검토(12-24 셋째) 72 ④: 셈을 시작한 지수를 적은 글은 그 지수부터 센다(적힌 지수가 첫 수와 다르면 빨갛다).
+          const from =
+            /^\$n\$제곱의 값이 처음으로 우변과 같아지는 지수 \$(\d+)\$에서 시작해 \$(\d+)\$씩/.exec(
+              because,
+            );
           const step = /^되풀이되는 간격을 \$(\d+)\$/.exec(because);
-          const want = step
-            ? stride(N, first, Number(step[1]))
-            : /^(?:조건에 맞는 )?처음의 수 하나를 빠뜨/.test(because)
-              ? answer - 1
-              : /^범위를 넘는 수까지 세었다/.test(because)
-                ? answer + 1
-                : undefined;
+          const want = from
+            ? Number(from[1]) === first
+              ? stride(N, first, Number(from[2]))
+              : Number.NaN
+            : step
+              ? stride(N, first, Number(step[1]))
+              : /^(?:조건에 맞는 )?처음의 수 하나를 빠뜨/.test(because)
+                ? answer - 1
+                : /^범위를 넘는 수까지 세었다/.test(because)
+                  ? answer + 1
+                  : undefined;
           if (want === undefined) continue;
           seen++;
           const shown = Number(choices.get(mark)!.replace(/\$/g, ""));
@@ -320,6 +329,28 @@ describe("HC10204 확장 판", () => {
       ["까닭이 두 번", /\$i\^4=1\$이므로 [^.]*\. \$i\^4=1\$이므로, /],
       ["(-i)^1", /\(-?i\)\^\{1\}/],
     ];
+    // 재검토(12-24 셋째) 72 ④: «간격을 2로»는 셈을 시작한 수가 없어 값이 둘로 읽힌다(이 유형만 고치라고 했다).
+    for (const { f, items } of wide.filter(({ f }) =>
+      f.id.endsWith("count-exponents-of-quotient~2"),
+    ))
+      for (const [v, d] of items.entries())
+        if (
+          /되풀이되는 간격을 \$\d+\$/.test(
+            JSON.stringify([d, noteOf(f, v) ?? null]),
+          )
+        )
+          bad.push(`${f.id} ${v + 1}: 시작 없는 간격`);
+    // 재검토(12-24 셋째) 139~143: m=n을 보는 판단이 기준 2의 만점 · 부분 점수에 있다.
+    for (const { f, items } of wide.filter(({ f }) =>
+      f.id.endsWith("two-exponents-from-given-product~2"),
+    ))
+      for (const [v, d] of items.entries()) {
+        const rubric = JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\");
+        if (!/\$m=n\$이면 좌변은[^"]*\$m\\neq n\$이다\./.test(rubric))
+          bad.push(`${f.id} ${v + 1}: m=n의 만점 문장`);
+        if (!/\$m=n\$인 경우가 우변과 같지 않음을 밝히지 않았다/.test(rubric))
+          bad.push(`${f.id} ${v + 1}: m=n의 부분 점수`);
+      }
     for (const { f, items } of wide)
       for (const [v, d] of items.entries()) {
         const text = [d.solution, JSON.stringify(d.rubric ?? "")].join("\n");
