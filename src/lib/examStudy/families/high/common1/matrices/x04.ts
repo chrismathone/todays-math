@@ -549,21 +549,30 @@ export const x04: HighExpansion = {
         }
         // 별책 한 쪽(228.6mm)을 넘지 않게, 기준 1~3의 셈은 배점 없는 풀이 줄로 옮기고 채점 줄에는 결론만 둔다
         // (만점 문장이 풀이 · 기준 · 만점에 세 번 찍힌다 — 총괄 12-25). 까닭은 자르지 않고 풀이 줄에 그대로 있다.
-        for (const [k, sep] of [
-          [2, "이다. 그러므로 "],
-          [1, "이고, "],
-          [0, "이므로 "],
+        // 채점 줄에는 결론만이 아니라 결론에 이르는 중간값을 둔다(HC10404 독립 검토 7 — «이와 같이 하면 …»만으로는
+        // 결론만 쓴 답안이 만점이 된다). 기준 1 · 2는 한 줄, 기준 3은 (A+B)²=2(A+B)를 펼친 줄을 배점 없는 줄로 둔다.
+        if (p > 2) {
+          const [at, m] = markAt(out, 2);
+          const cut = m[0].lastIndexOf("이다. 그러므로 ");
+          if (cut >= 0) {
+            const head = `${m[0].slice(0, cut)}이다.`;
+            const chain = span(3, p)
+              .map((k) => `(A+B)^${k}=${2 ** (k - 2)}(A+B)^2=${2 ** (k - 1)}(A+B)`)
+              .join("$, $");
+            const full = `$(A+B)^2=2(A+B)$이므로 $${chain}$이다.`;
+            out = {
+              ...out,
+              steps: [...out.steps.slice(0, at), head, remark(m, { full }), ...out.steps.slice(at + 1)],
+            };
+          }
+        }
+        for (const [k, X, Y] of [
+          [1, "B", "A"],
+          [0, "A", "B"],
         ] as const) {
           const [at, m] = markAt(out, k);
-          const cut = m[0].lastIndexOf(sep);
-          if (cut < 0) continue;
-          const head = `${m[0].slice(0, cut)}이다.`;
-          const tail = m[0].slice(cut + sep.length);
-          const full = k === 2 ? `그러므로 ${tail}` : tail;
-          out = {
-            ...out,
-            steps: [...out.steps.slice(0, at), head, remark(m, { full }), ...out.steps.slice(at + 1)],
-          };
+          const full = `결합법칙에 의하여 $${X}^2=(${X}${Y})${X}=${X}(${Y}${X})=${X}${Y}=${X}$이므로 $${X}$의 거듭제곱은 모두 $${X}$이다.`;
+          out = swap(out, at, remark(m, { full }));
         }
         return out;
       },

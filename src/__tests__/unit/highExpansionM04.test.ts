@@ -75,31 +75,35 @@ describe("HC10404 확장 판", () => {
     const args = found!.f.high.spec.args as unknown as number[][];
     expect(args.length).toBe(10);
     const bad: string[] = [];
-    for (const [p, q, r, s, N] of args) {
-      // 네 성분을 모두 견준 바른 셈 · 둘째 등식(1, 2)을 빠뜨린 셈 · z의 범위를 보지 않은 셈(z는 자연수이기만)
-      const count = (useSecond: boolean, zCap: number) => {
+    for (const [p, q, r, s, M, N] of args) {
+      // x, y는 M 이하, z, w는 N 이하(독립 검토 8). 네 성분을 모두 견준 바른 셈 · 둘째 등식(1, 2)을 빠뜨린 셈 ·
+      // w-x의 부호를 거꾸로 쓴 셈
+      const count = (useSecond: boolean, sign = 1) => {
         let n = 0;
-        for (let x = 1; x <= N; x++)
-          for (let y = 1; y <= N; y++)
-            for (let z = 1; z <= zCap; z++)
+        for (let x = 1; x <= M; x++)
+          for (let y = 1; y <= M; y++)
+            for (let z = 1; z <= N; z++)
               for (let w = 1; w <= N; w++) {
                 const first = q * z === r * y;
-                const second = q * (w - x) === (s - p) * y;
+                const second = q * sign * (w - x) === (s - p) * y;
                 n += Number(first && (!useSecond || second));
               }
         return n;
       };
-      const right = count(true, N);
-      if (count(false, N) === right) bad.push(`${[p, q, r, s, N]}: 둘째 등식`);
-      // 차가 정해진 (x, w)를 N가지로 센 셈
+      const right = count(true);
+      if (M === N) bad.push(`${[p, q, r, s, M, N]}: 범위가 하나`);
+      if (count(false) === right) bad.push(`${[p, q, r, s, M, N]}: 둘째 등식`);
+      if (count(true, -1) === right) bad.push(`${[p, q, r, s, M, N]}: w-x의 부호`);
+      // x를 고르면 w가 정해진다고 보아 y마다 M가지로 센 셈
       let allN = 0;
-      for (let y = 1; y <= N; y++) {
+      for (let y = 1; y <= M; y++) {
         const z = (r * y) / q;
         const d = ((s - p) * y) / q;
-        if (Number.isInteger(z) && z >= 1 && z <= N && Number.isInteger(d) && Math.abs(d) < N) allN += N;
+        const ok = [...Array(M).keys()].some((i) => i + 1 + d >= 1 && i + 1 + d <= N);
+        if (Number.isInteger(z) && z >= 1 && z <= N && Number.isInteger(d) && ok) allN += M;
       }
-      if (allN === right) bad.push(`${[p, q, r, s, N]}: (x, w)의 개수`);
-      if (right < 4) bad.push(`${[p, q, r, s, N]}: 개수`);
+      if (allN === right) bad.push(`${[p, q, r, s, M, N]}: (x, w)의 개수`);
+      if (right < 4) bad.push(`${[p, q, r, s, M, N]}: 개수`);
     }
     expect(bad).toEqual([]);
   });

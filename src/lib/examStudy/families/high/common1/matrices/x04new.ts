@@ -19,46 +19,61 @@ const co = (c: number) => (c === 1 ? "" : c === -1 ? "-" : `${c}`);
 
 /**
  * A=(p, q; r, s), B=(x, y; z, w)에서 AB=BA는 qz=ry와 q(w-x)=(s-p)y 둘로 줄어든다((2, 1) · (2, 2) 성분은 이 둘에서 나온다).
- * y마다 z=ry/q, w-x=(s-p)y/q가 정해지고, w-x=δ인 (x, w)는 N-|δ|개다.
+ * y마다 z=ry/q, w-x=(s-p)y/q가 정해진다. x, y는 m 이하, z, w는 n 이하의 자연수라(검토 8 — 범위가 하나이면 w-x의
+ * 부호를 거꾸로 써도 (x, w)의 개수가 같다), w-x=δ인 (x, w)의 개수는 1≤x≤m, 1≤x+δ≤n인 x의 개수다.
  */
 type CRow = { y: number; z: number; d: number; why?: string };
-function ccRows(q: number, r: number, dd: number, N: number): CRow[] {
+/** w-x=d이고 x≤m, w≤n인 자연수 (x, w)의 개수와 x의 범위 */
+const ccPairs = (d: number, m: number, n: number) => {
+  const [lo, hi] = [Math.max(1, 1 - d), Math.min(m, n - d)];
+  return { lo, hi, n: Math.max(0, hi - lo + 1) };
+};
+function ccRows(q: number, r: number, dd: number, m: number, n: number): CRow[] {
   const out: CRow[] = [];
-  for (let y = 1; y <= N; y++) {
+  for (let y = 1; y <= m; y++) {
     const z = (r * y) / q;
     const d = (dd * y) / q;
     let why: string | undefined;
     if (!Number.isInteger(z)) why = "z가 자연수가 아님";
-    else if (z < 1 || z > N) why = "z가 범위 밖";
+    else if (z < 1 || z > n) why = "z가 범위 밖";
     else if (!Number.isInteger(d)) why = "w-x가 정수가 아님";
-    else if (Math.abs(d) >= N) why = "w-x가 너무 큼";
+    else if (!ccPairs(d, m, n).n) why = "w-x가 너무 큼";
     out.push({ y, z, d, why });
   }
   return out;
 }
-const ccCount = (rows: CRow[], N: number) =>
-  rows.filter((t) => !t.why).reduce((s, t) => s + N - Math.abs(t.d), 0);
+const ccCount = (rows: CRow[], m: number, n: number) =>
+  rows.filter((t) => !t.why).reduce((s, t) => s + ccPairs(t.d, m, n).n, 0);
 /** 잘못 센 풀이들(흔한 오류 · 거름에 쓴다). 키는 풀이의 이름. */
-function ccSlips(q: number, r: number, dd: number, N: number): Record<string, number> {
-  const rows = ccRows(q, r, dd, N);
+function ccSlips(q: number, r: number, dd: number, m: number, n: number): Record<string, number> {
+  const rows = ccRows(q, r, dd, m, n);
   const ok = rows.filter((t) => !t.why);
+  const sumBy = (list: CRow[], f: (t: CRow) => number) => list.reduce((s, t) => s + f(t), 0);
   return {
-    // z의 범위(N 이하)를 보지 않았다.
-    zRange: rows
-      .filter((t) => t.why === "z가 범위 밖" || !t.why)
-      .filter((t) => Number.isInteger(t.d) && Math.abs(t.d) < N)
-      .reduce((s, t) => s + N - Math.abs(t.d), 0),
-    // w-x가 정수인지 보지 않고 y를 골랐다(정수가 아닌 δ도 N-|δ|를 내림해 셈).
-    dInt: rows
-      .filter((t) => !t.why || t.why === "w-x가 정수가 아님")
-      .reduce((s, t) => s + Math.max(0, N - Math.ceil(Math.abs(t.d))), 0),
-    // 차가 δ인 (x, w)를 N개로 셌다.
-    allN: ok.length * N,
+    // w-x의 부호를 거꾸로 써서 x-w=δ로 셌다(검토 8).
+    sign: sumBy(
+      rows.filter((t) => Number.isInteger(t.z) && t.z >= 1 && t.z <= n && Number.isInteger(t.d)),
+      (t) => ccPairs(-t.d, m, n).n,
+    ),
+    // z의 범위(n 이하)를 보지 않았다.
+    zRange: sumBy(
+      rows.filter((t) => Number.isInteger(t.z) && t.z >= 1 && Number.isInteger(t.d)),
+      (t) => ccPairs(t.d, m, n).n,
+    ),
+    // w-x가 정수인지 보지 않고 y를 골랐다(정수가 아닌 δ는 올림한 차로 셈).
+    dInt: sumBy(
+      rows.filter((t) => !t.why || t.why === "w-x가 정수가 아님"),
+      (t) => ccPairs(Math.ceil(t.d), m, n).n,
+    ),
+    // x를 고르면 w가 정해진다고 보고 w의 범위를 보지 않았다(y마다 m가지).
+    allN: ok.length * m,
     // (1, 1) 성분의 조건 하나만 써서 z만 정하고 x, w는 아무거나 골랐다.
-    oneEq: rows.filter((t) => Number.isInteger(t.z) && t.z >= 1 && t.z <= N).length * N * N,
+    oneEq: rows.filter((t) => Number.isInteger(t.z) && t.z >= 1 && t.z <= n).length * m * n,
+    // 네 문자의 범위를 모두 m 이하로 보았다.
+    oneRange: ccCount(ccRows(q, r, dd, m, m), m, m),
   };
 }
-const CC_PROMPT = `두 행렬 $A=@$, $B=\\begin{pmatrix}x&y\\\\z&w\\end{pmatrix}$가 $AB=BA$를 만족시킬 때, 순서쌍 $(x, y, z, w)$의 개수를 구하시오. (단, $x$, $y$, $z$, $w$는 $@$ 이하의 자연수이다.)`;
+const CC_PROMPT = `두 행렬 $A=@$, $B=\\begin{pmatrix}x&y\\\\z&w\\end{pmatrix}$가 $AB=BA$를 만족시킬 때, 순서쌍 $(x, y, z, w)$의 개수를 구하시오. (단, $x$, $y$는 $@$ 이하의 자연수이고, $z$, $w$는 $@$ 이하의 자연수이다.)`;
 const lin = (a: number, u: string, b: number, v: string) => {
   const t = (c: number, s: string, first: boolean) =>
     `${c < 0 ? "-" : first ? "" : "+"}${Math.abs(c) === 1 ? "" : Math.abs(c)}${s}`;
@@ -66,20 +81,20 @@ const lin = (a: number, u: string, b: number, v: string) => {
   if (!b) return t(a, u, true);
   return `${t(a, u, true)}${t(b, v, false)}`;
 };
-function ccItem(p: number, q: number, r: number, s: number, N: number) {
+function ccItem(p: number, q: number, r: number, s: number, m: number, n: number) {
   const dd = s - p;
-  const rows = ccRows(q, r, dd, N);
+  const rows = ccRows(q, r, dd, m, n);
   const ok = rows.filter((t) => !t.why);
-  const v = ccCount(rows, N);
+  const v = ccCount(rows, m, n);
   const A = [
     [p, q],
     [r, s],
   ];
   const frac = (a: number, b: number, u: string) => {
     const g = gcd(a, b) * Math.sign(b);
-    const [n, d] = [a / g, b / g];
-    if (d === 1) return `${n === 1 ? "" : n === -1 ? "-" : n}${u}`;
-    return `${n < 0 ? "-" : ""}\\frac{${Math.abs(n) === 1 ? "" : Math.abs(n)}${u}}{${d}}`;
+    const [nn, d] = [a / g, b / g];
+    if (d === 1) return `${nn === 1 ? "" : nn === -1 ? "-" : nn}${u}`;
+    return `${nn < 0 ? "-" : ""}\\frac{${Math.abs(nn) === 1 ? "" : Math.abs(nn)}${u}}{${d}}`;
   };
   const bad = rows.filter((t) => t.why);
   const badText = (why: string, f: (t: CRow) => string) => {
@@ -88,23 +103,21 @@ function ccItem(p: number, q: number, r: number, s: number, N: number) {
   };
   const reject = [
     ...badText("z가 자연수가 아님", () => "$z$가 자연수가 아니다"),
-    ...badText("z가 범위 밖", () => `$z$가 $${N}$보다 크다`),
+    ...badText("z가 범위 밖", () => `$z$가 $${n}$보다 크다`),
     ...badText("w-x가 정수가 아님", () => "$w-x$가 정수가 아니다"),
-    ...badText("w-x가 너무 큼", () => `$|w-x|$가 $${N}$ 이상이어서 $x$, $w$를 고를 수 없다`),
+    ...badText("w-x가 너무 큼", () => `$x$, $w$를 범위 안에서 고를 수 없다`),
   ];
   const steps = [
     `$AB=\\begin{pmatrix}${lin(p, "x", q, "z")}&${lin(p, "y", q, "w")}\\\\${lin(r, "x", s, "z")}&${lin(r, "y", s, "w")}\\end{pmatrix}$, $BA=\\begin{pmatrix}${lin(p, "x", r, "y")}&${lin(q, "x", s, "y")}\\\\${lin(p, "z", r, "w")}&${lin(q, "z", s, "w")}\\end{pmatrix}$이다.`,
     `$(1, 1)$ 성분을 견주면 $${co(q)}z=${co(r)}y$이므로 $z=${frac(r, q, "y")}$이고, $(1, 2)$ 성분을 견주면 $${co(q)}(w-x)=${co(dd)}y$이므로 $w-x=${frac(dd, q, "y")}$이다. $(2, 1)$ 성분과 $(2, 2)$ 성분을 견준 식은 이 두 식에서 나오므로 새 조건이 아니다.`,
-    `$x$, $y$, $z$, $w$는 $${N}$ 이하의 자연수이므로 $z$는 $${N}$ 이하의 자연수이고 $w-x$는 정수이어야 한다. ${reject.length ? `${reject.join(". ")}.` : ""}`.trim(),
-    ...ok.map(
-      (t) =>
-        `$y=${t.y}$일 때 $z=${t.z}$, $w-x=${t.d}$이다. ${
-          t.d === 0
-            ? `$w=x$인 $(x, w)$는 $${N}$가지이다.`
-            : `$w-x=${t.d}$인 $${N}$ 이하의 두 자연수 $(x, w)$는 $${N}-${Math.abs(t.d)}=${N - Math.abs(t.d)}$가지이다.`
-        }`,
-    ),
-    `따라서 구하는 순서쌍의 개수는 $${ok.length > 1 ? `${ok.map((t) => N - Math.abs(t.d)).join("+")}=` : ""}${v}$이다.`,
+    `$y$는 $${m}$ 이하, $z$는 $${n}$ 이하의 자연수이고 $w-x$는 정수이어야 한다. ${reject.length ? `${reject.join(". ")}.` : ""}`.trim(),
+    ...ok.map((t) => {
+      const pr = ccPairs(t.d, m, n);
+      const w = t.d === 0 ? "w=x" : t.d > 0 ? `w=x+${t.d}` : `w=x${t.d}`;
+      const xs = pr.lo === pr.hi ? `$${pr.lo}$의` : `$${pr.lo}$부터 $${pr.hi}$까지의`;
+      return `$y=${t.y}$일 때 $z=${t.z}$, $w-x=${t.d}$이다. $${w}$이고 $1\\leq x\\leq ${m}$, $1\\leq w\\leq ${n}$이므로 $x$는 ${xs} $${pr.n}$가지이다.`;
+    }),
+    `따라서 구하는 순서쌍의 개수는 $${ok.length > 1 ? `${ok.map((t) => ccPairs(t.d, m, n).n).join("+")}=` : ""}${v}$이다.`,
   ];
   const reasons = new Set(bad.map((t) => t.why));
   return {
@@ -114,7 +127,7 @@ function ccItem(p: number, q: number, r: number, s: number, N: number) {
         : reasons.has("z가 범위 밖")
           ? "z의 범위로 y를 거름"
           : "w-x가 정수인 y만",
-    slots: [mat(A), `${N}`],
+    slots: [mat(A), `${m}`, `${n}`],
     answer: `$${v}$`,
     steps,
   };
@@ -125,34 +138,36 @@ const commutingCount = spec({
   difficulty: "심화하",
   title: "곱셈의 교환법칙이 성립하는 자연수 성분 행렬의 개수",
   ability: "problem_solving",
-  plan: "AB=BA의 성분을 견주어 z와 w-x를 y로 나타내고, y마다 z와 w-x가 조건에 맞는지 따져 (x, w)의 개수를 더한다.",
-  why: "네 성분의 등식 가운데 독립인 것이 둘뿐임을 알아야 하고, y마다 z의 범위 · w-x가 정수인지 · 차가 정해진 (x, w)의 개수를 함께 따져야 한다.",
+  plan: "AB=BA의 성분을 견주어 z와 w-x를 y로 나타내고, y마다 z와 w-x가 조건에 맞는지 따져, x와 w의 범위를 함께 만족시키는 (x, w)의 개수를 더한다.",
+  why: "네 성분의 등식 가운데 독립인 것이 둘뿐임을 알아야 하고, y마다 z의 범위 · w-x가 정수인지 · 범위가 다른 x와 w에서 차가 정해진 (x, w)의 개수를 함께 따져야 한다.",
   concepts: [1],
   pre: [PRODUCT, PRODUCT_RULE],
   prompt: CC_PROMPT,
   args: [],
   more: {
-    domain: "A=(p, q; r, s)의 q · r 같은 부호 1~6, p · s ±8 이하(p≠s), N 3~9",
-    when: "조건에 맞는 y가 둘 이상이고 맞지 않는 y가 하나 이상이다. z의 범위 · w-x가 정수인지 · (x, w)의 개수를 빠뜨린 풀이와 하나의 등식만 쓴 풀이가 모두 정답과 다르다. 개수는 4~40.",
+    domain: "A=(p, q; r, s)의 q · r 같은 부호 1~8, p · s ±8 이하(p≠s), x · y의 범위 m과 z · w의 범위 n 3~9(m≠n)",
+    when: "조건에 맞는 y가 둘 이상이고 맞지 않는 y가 하나 이상이다. w-x의 부호를 거꾸로 쓴 풀이(검토 8) · z의 범위 · w-x가 정수인지 · (x, w)의 개수를 빠뜨린 풀이와 하나의 등식만 쓴 풀이가 모두 정답과 다르다. 개수는 4~40.",
     branch: "z의 범위로 y를 거름 / w-x가 정수인 y만 / z의 범위와 w-x가 정수인지로 거름",
     load: "개수 4~40",
     each: () =>
-      draw("x04n-commuting-count", 120000, span(-8, 8), span(1, 6), span(1, 6), span(-8, 8), [1, -1], span(3, 9)).map(
-        ([p, q, r, s, sg, N]) => [p, sg * q, sg * r, s, N] as [number, number, number, number, number],
+      draw("x04n-commuting-count2", 400000, span(-8, 8), span(1, 8), span(1, 8), span(-8, 8), [1, -1], span(3, 9), span(3, 9)).map(
+        ([p, q, r, s, sg, m, n]) => [p, sg * q, sg * r, s, m, n] as [number, number, number, number, number, number],
       ),
-    test: (p: number, q: number, r: number, s: number, N: number) => {
+    test: (p: number, q: number, r: number, s: number, m: number, n: number) => {
       if (p === s) return "p=s";
+      if (m === n) return "범위가 하나";
       const dd = s - p;
-      const rows = ccRows(q, r, dd, N);
+      const rows = ccRows(q, r, dd, m, n);
       const ok = rows.filter((t) => !t.why);
-      const v = ccCount(rows, N);
-      if (ok.length < 2 || ok.length === N) return "갈래";
+      const v = ccCount(rows, m, n);
+      if (ok.length < 2 || ok.length === m) return "갈래";
       if (v < 4 || v > 40) return "개수";
       if (!ok.some((t) => t.d !== 0)) return "w=x뿐";
-      const slips = ccSlips(q, r, dd, N);
-      // 늘 쓰이는 판단(차가 정해진 (x, w)의 개수 · 둘째 등식)과, 거른 y가 있는 판단은 빠뜨리면 답이 달라야 한다.
+      const slips = ccSlips(q, r, dd, m, n);
+      // 늘 쓰이는 판단(w-x의 부호 · 차가 정해진 (x, w)의 개수 · 둘째 등식)과, 거른 y가 있는 판단은 빠뜨리면 답이 달라야 한다.
       const reasons = new Set(rows.map((t) => t.why));
       const need2 = [
+        slips.sign,
         slips.allN,
         slips.oneEq,
         ...(reasons.has("z가 범위 밖") ? [slips.zRange] : []),
@@ -162,22 +177,25 @@ const commutingCount = spec({
       if (!reasons.has("z가 범위 밖") && !reasons.has("w-x가 정수가 아님")) return "거르는 판단이 없음";
       // 발문의 수 하나를 바꾸어도 개수와 해설의 (z, w-x)가 그대로이면 그 수가 쓰이지 않는다.
       const sig = (a: number[]) => {
-        const [pp, qq, rr, ss, nn] = a;
-        if (!qq) return "x";
-        const rs = ccRows(qq, rr, ss - pp, nn).filter((t) => !t.why);
-        return `${ccCount(ccRows(qq, rr, ss - pp, nn), nn)}|${rs.map((t) => `${t.z},${t.d}`).join(";")}`;
+        const [pp, qq, rr, ss, mm, nn] = a;
+        if (!qq || mm < 1 || nn < 1) return "x";
+        const all = ccRows(qq, rr, ss - pp, mm, nn);
+        return `${ccCount(all, mm, nn)}|${all
+          .filter((t) => !t.why)
+          .map((t) => `${t.z},${t.d}`)
+          .join(";")}`;
       };
-      const base = sig([p, q, r, s, N]);
-      for (let i = 0; i < 5; i++)
+      const base = sig([p, q, r, s, m, n]);
+      for (let i = 0; i < 6; i++)
         for (const step of [-1, 1]) {
-          const a = [p, q, r, s, N];
+          const a = [p, q, r, s, m, n];
           a[i] += step;
           if (sig(a) === base) return "쓰이지 않는 수";
         }
       return false;
     },
-    // A를 -1배, A에 단위행렬의 실수배를 더함, 전치(B도 전치), q · r · s-p를 함께 배수로 바꿈은 같은 계산이다.
-    // N만 바꾼 것도 z · w-x를 y로 나타낸 꼴이 같아 같은 문항으로 본다.
+    // A를 -1배, A에 단위행렬의 실수배를 더함, q · r · s-p를 함께 배수로 바꿈은 같은 계산이다(전치는 x · y와 z · w의
+    // 범위가 맞바뀌지 않아 다른 계산이다). 범위만 바꾼 것도 z · w-x를 y로 나타낸 꼴이 같아 같은 문항으로 본다.
     same: (p: number, q: number, r: number, s: number) => {
       const g = gcd(gcd(q, r), s - p);
       const [a, b, d] = [Math.abs(q / g), Math.abs(r / g), Math.abs((s - p) / g)];
@@ -185,19 +203,19 @@ const commutingCount = spec({
     },
     count: 10,
   },
-  make: (p: number, q: number, r: number, s: number, N: number) => ccItem(p, q, r, s, N),
-  check([a, n]) {
+  make: (p: number, q: number, r: number, s: number, m: number, n: number) => ccItem(p, q, r, s, m, n),
+  check([a, mm, nn]) {
     const A = readM(String(a)).map((row) => row.map((e) => int(e)));
-    const N = int(String(n));
-    need(N > 0 && N <= 9, "발문을 읽지 못했습니다.");
+    const [m, n] = [int(String(mm)), int(String(nn))];
+    need(m > 0 && m <= 9 && n > 0 && n <= 9, "발문을 읽지 못했습니다.");
     const [[p, q], [r, s]] = A;
     let count = 0;
     const zs: number[] = [];
     const ds: number[] = [];
-    for (let x = 1; x <= N; x++)
-      for (let y = 1; y <= N; y++)
-        for (let z = 1; z <= N; z++)
-          for (let w = 1; w <= N; w++) {
+    for (let x = 1; x <= m; x++)
+      for (let y = 1; y <= m; y++)
+        for (let z = 1; z <= n; z++)
+          for (let w = 1; w <= n; w++) {
             const AB = [p * x + q * z, p * y + q * w, r * x + s * z, r * y + s * w];
             const BA = [x * p + y * r, x * q + y * s, z * p + w * r, z * q + w * s];
             if (AB.every((v, i) => v === BA[i])) {
@@ -290,7 +308,10 @@ function quItem(r1: number, r2: number, M: number) {
   const rE = (r: number) => (r === 0 ? "O" : r === 1 ? "E" : r === -1 ? "-E" : `${r}E`);
   const steps = [
     `$A^2=\\begin{pmatrix}a^2+bc&b(a+d)\\\\c(a+d)&d^2+bc\\end{pmatrix}$, $${peT(p, q)}=\\begin{pmatrix}${aff("a")}&${px("b") || "0"}\\\\${px("c") || "0"}&${aff("d")}\\end{pmatrix}$이므로 $(1, 2)$ 성분과 $(2, 1)$ 성분을 견주면 $b(a+d${minusP})=0$, $c(a+d${minusP})=0$이다.`,
-    `$a+d\\neq ${p}$일 때 $b=c=0$이므로 $a^2=${aff("a")}$, $d^2=${aff("d")}$이다. 즉 $a$, $d$는 이차방정식 $${tT}=0$의 근 $${lo}$, $${hi}$ 가운데 하나이고, 두 근의 합이 $${p}$이므로 $a+d\\neq ${p}$에서 $a=d$이다. 따라서 $A=${rE(lo)}$ 또는 $A=${rE(hi)}$인데${
+    `$a+d\\neq ${p}$일 때 $b=c=0$이므로 $a^2=${aff("a")}$, $d^2=${aff("d")}$이다. 즉 $a$, $d$는 이차방정식 $${tT}=0$의 근 $${lo}$, $${hi}$ 가운데 하나이고, 두 근의 합이 $${p}$이므로 $a+d\\neq ${p}$에서 $a=d$이다. 따라서 ${
+      // 발문에 E가 없으면(q=0) 단위행렬과 영행렬을 여기서 처음 쓴다(검토 6).
+      q ? "" : "단위행렬 $E$와 영행렬 $O$에 대하여 "
+    }$A=${rE(lo)}$ 또는 $A=${rE(hi)}$인데${
       out.length
         ? ` 성분의 절댓값이 $${M}$ 이하이어야 하므로 $A=${rE(sc[0])}$의 $1$가지이다.`
         : `, 두 행렬 모두 조건을 만족시키므로 $2$가지이다.`
@@ -318,6 +339,8 @@ function quItem(r1: number, r2: number, M: number) {
   const hasZero = rows.some((t) => t.v === 0);
   return {
     branch: `단위행렬의 실수배 ${sc.length}개 · ${hasZero ? "bc=0인 a가 있음" : "bc=0인 a가 없음"}`,
+    // 발문에 E가 없으면 «E는 단위행렬이다»를 빼는 꼴(검토 6)
+    form: q ? 0 : 1,
     slots: [peT(p, q), `${M}`],
     answer: `$${v}$`,
     steps,
@@ -333,7 +356,10 @@ const squareRelation = spec({
   why: "대각선 밖의 성분의 식이 경우를 가르고, a+d≠p인 경우에는 이차방정식의 근과 근의 합의 판단이, a+d=p인 경우에는 d의 범위와 bc의 값에 맞는 (b, c)를 세는 판단이 함께 쓰인다.",
   concepts: [1],
   pre: [PRODUCT, VIETA, PRODUCT_RULE],
-  prompt: `행렬 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$가 $A^2=@$를 만족시킬 때, 순서쌍 $(a, b, c, d)$의 개수를 구하시오. (단, $a$, $b$, $c$, $d$는 절댓값이 $@$ 이하인 정수이고, $E$는 단위행렬이다.)`,
+  prompt: [
+    `행렬 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$가 $A^2=@$를 만족시킬 때, 순서쌍 $(a, b, c, d)$의 개수를 구하시오. (단, $a$, $b$, $c$, $d$는 절댓값이 $@$ 이하인 정수이고, $E$는 단위행렬이다.)`,
+    `행렬 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$가 $A^2=@$를 만족시킬 때, 순서쌍 $(a, b, c, d)$의 개수를 구하시오. (단, $a$, $b$, $c$, $d$는 절댓값이 $@$ 이하인 정수이다.)`,
+  ],
   args: [],
   more: {
     domain: "t²-pt-q=0의 서로 다른 두 정수근 r₁ · r₂(±5 이하, p=r₁+r₂, q=-r₁r₂), 성분의 절댓값 2 · 3 · 4 이하",

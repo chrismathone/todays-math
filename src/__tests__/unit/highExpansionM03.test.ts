@@ -301,26 +301,54 @@ describe("HC10403 확장 판", () => {
       for (const [k, w] of Object.entries(slips)) if (Math.abs(w - right) < 1e-9) bad.push(`union ${[a, b, c, d, e, s]}: ${k}`);
       if (!r0.length || !r2.length) bad.push(`union ${[a, b, c, d, e, s]}: 실근이 없는 방정식`);
     }
+    // 공통근이 있는 문항이 다섯 이상(독립 검토 3)
+    const common = us.filter(([a, b, c, d, e, s]) => {
+      const r0 = roots(-e, a * d - b * c);
+      const r2 = roots(b + c + d + e, a * d + a * e + b * c - s);
+      return r0.some((r) => r2.some((t) => Math.abs(r - t) < 1e-9));
+    }).length;
+    if (common < 5) bad.push(`union 공통근 ${common}`);
     // product-entry-always-positive: x²의 계수에 k가 들고, «양수»와 «0 이상»을 바꾸어 읽으면 개수가 다르다.
     const ap = argsOf("product-entry-always-positive");
     expect(ap.length).toBe(10);
-    for (const [u, v, m1, n1, m2, n2, d, s] of ap) {
+    for (const [u, v, m1, n1, m2, n2, w, d, s] of ap) {
       if (!u) bad.push(`always ${[u, v]}: x²의 계수가 수`);
-      const count = (strict: boolean) => {
+      const count = (strict: boolean, discOnly = false) => {
         let n = 0;
         for (let k = -500; k <= 500; k++) {
-          const [A, B, C] = [u * k + v, (m1 + m2) * k + n1 + n2, d];
+          const [A, B, C] = [u * k + v, (m1 + m2) * k + n1 + n2, w * k + d];
           const D = B * B - 4 * A * C;
-          n += Number(A === 0 ? B === 0 && (strict ? C > 0 : C >= 0) : A > 0 && (strict ? D < 0 : D <= 0));
+          const inD = strict ? D < 0 : D <= 0;
+          n += Number(discOnly ? inD : A === 0 ? B === 0 && (strict ? C > 0 : C >= 0) : A > 0 && inD);
         }
         return n;
       };
-      if (count(s === 1) === count(s !== 1)) bad.push(`always ${[u, v, m1, n1, m2, n2, d, s]}: 끝점`);
+      const right = count(s === 1);
+      if (right === count(s !== 1)) bad.push(`always ${[u, v, m1, n1, m2, n2, w, d, s]}: 끝점`);
+      // 판별식의 부등식만 푼 개수는 정답과 다르다(독립 검토 4)
+      if (right === count(s === 1, true)) bad.push(`always ${[u, v, m1, n1, m2, n2, w, d, s]}: 판별식만`);
     }
     // computable-product-pairs: 같은 행렬을 두 번 고르는 판단과 차례의 판단이 모두 답을 바꾼다.
-    const pp = argsOf("computable-product-pairs") as unknown as [number[][], number][];
+    const pp = argsOf("computable-product-pairs") as unknown as [number[][], number, number, number?][];
     expect(pp.length).toBe(10);
+    // 곱의 행의 수와 열의 수를 견주는 문항(form 3)이 다섯 이상이고, 비교를 거꾸로 하거나 곱의 크기를 거꾸로 읽은
+    // 개수가 정답과 다르다(독립 검토 1).
+    if (pp.filter(([, form]) => form === 3).length < 5) bad.push("pairs 곱의 크기 다섯 미만");
+    for (const [sz, form, , dir] of pp) {
+      if (form !== 3) continue;
+      const big = (a: number, b: number) => (dir ? b > a : a > b);
+      const cnt = (f: (x: number[], y: number[]) => boolean) => {
+        let c = 0;
+        for (let i = 0; i < sz.length; i++) for (let j = 0; j < sz.length; j++) c += Number(i !== j && f(sz[i], sz[j]));
+        return c;
+      };
+      const right = cnt((x, y) => x[1] === y[0] && big(x[0], y[1]));
+      const rev = cnt((x, y) => x[0] === y[1] && big(x[1], y[0]));
+      const flip = cnt((x, y) => x[1] === y[0] && big(y[1], x[0]));
+      if (rev === right || flip === right) bad.push(`pairs ${JSON.stringify(sz)} 거꾸로`);
+    }
     for (const [sz, form] of pp) {
+      if (form === 3) continue;
       const n = (self: boolean, ordered: boolean, both: boolean) => {
         let c = 0;
         for (let i = 0; i < 5; i++)
