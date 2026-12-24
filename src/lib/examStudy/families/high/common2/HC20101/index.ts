@@ -10,10 +10,12 @@ import { axisEquidistant } from "./axis-equidistant";
 import { axisPairDistance } from "./axis-pair-distance";
 import { coordFromDistance } from "./coord-from-distance";
 import { coordPick } from "./coord-pick";
+import { distanceBoundCount } from "./distance-bound-count";
 import { distancePlane } from "./distance-plane";
 import { equidistantThree } from "./equidistant-three";
 import { equidistantThreeWritten } from "./equidistant-three-written";
 import { isoscelesSum } from "./isosceles-sum";
+import { ratioAxisSum } from "./ratio-axis-sum";
 import { rightSum } from "./right-sum";
 import { triangleShape } from "./triangle-shape";
 import { twoDistances } from "./two-distances";
@@ -34,5 +36,7 @@ export const lesson: HighLessonSpecs = {
     rightSum,
     equidistantThreeWritten,
     twoDistances,
+    distanceBoundCount,
+    ratioAxisSum,
   ],
 };
