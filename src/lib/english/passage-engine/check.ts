@@ -243,6 +243,20 @@ export function grams(text: string, size = GRAM): string[][] {
   );
 }
 
+/** 편지의 끝인사와 이름 — 누구나 같게 쓰는 말이라 겹침에서 뺀다 */
+const SIGN_OFF =
+  /(?:[^.?!\n]*\blook(?:ing)? forward to [^.?!\n]*[.?!]\s*)?\n\s*(?:Sincerely|Respectfully|Regards|(?:Warm|Best|Kind) (?:regards|wishes)|Yours \w+),[\s\S]*$/;
+/** 다른 글과 여덟 낱말이 이어지는 첫 자리, 없으면 null */
+export function sharedRun(
+  texts: readonly string[],
+  other: string,
+): string | null {
+  const runs = (text: string) =>
+    grams(text.replace(SIGN_OFF, "")).map((words) => words.join(" "));
+  const mine = new Set(texts.flatMap(runs));
+  return runs(other).find((run) => mine.has(run)) ?? null;
+}
+
 /** «앞말 → 뒷말» 보기에서 정답이 겹치는 말만 세어도 홀로 튀는가 */
 export function pairLeaks(choices: readonly string[], answer: number): boolean {
   const pairs = choices.map((text) => text.toLowerCase().split(/ (?:→|……) /));
@@ -674,13 +688,9 @@ export function checkUnit(
         .map((words) => `«${words.join(" ")}»`)
         .join(" ")}`,
     );
-  const mine = new Set(
-    texts.flatMap((text) => grams(text)).map((g) => g.join(" ")),
-  );
   for (const [name, text] of context.others ?? []) {
-    const same = grams(text).find((g) => mine.has(g.join(" ")));
-    if (same)
-      issues.push(`${name} 의 글과 같은 말이 이어집니다: «${same.join(" ")}»`);
+    const same = sharedRun(texts, text);
+    if (same) issues.push(`${name} 의 글과 같은 말이 이어집니다: «${same}»`);
   }
   if (texts.some((text) => text !== tidy(text)))
     issues.push("원문에 빈칸이 잘못 남습니다.");

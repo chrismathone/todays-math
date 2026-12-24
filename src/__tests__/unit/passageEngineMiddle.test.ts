@@ -5,6 +5,7 @@ import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
 import {
   checkUnit,
+  sharedRun,
   tidyDraft,
   tidyQuotes,
   trimGlossary,
@@ -468,6 +469,23 @@ describe("학년에 맞는가", () => {
       const draft = gloss(long);
       expect(trimGlossary(slotFor({ grade: "고1" }), draft)).toEqual(draft);
     });
+  });
+  it("다른 글과 여덟 낱말이 이어지면 짚되, 편지의 끝인사는 세지 않는다", () => {
+    const close =
+      "I look forward to your reply.\n\nSincerely,\nHolly Bennett\nStudent Reporter";
+    const mine = `Can we borrow the old record for our show? ${close}`;
+    expect(
+      sharedRun([mine], `Please send the box back by Friday. ${close}`),
+    ).toBeNull();
+    expect(
+      sharedRun([mine], "Can we borrow the old record for our class party?"),
+    ).toBe("can we borrow the old record for our");
+    expect(
+      sharedRun(
+        ["We look forward to the long summer break with our friends."],
+        "They look forward to the long summer break with our club.",
+      ),
+    ).toBe("look forward to the long summer break with");
   });
   describe("해설의 따옴표는 한 꼴이다", () => {
     it.each([
