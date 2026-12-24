@@ -261,6 +261,19 @@ export const withoutWeakGuess = (
     return !picks || picks.hits * 2 > picks.of;
   });
 
+/** 남은 지적이 마지막 판정에서 나온 것인가 — 아니면 기계 검사의 것이라 지금의 검사로 다시 센다 */
+export const fromJudge = (
+  issues: readonly string[],
+  judged: readonly string[],
+): boolean =>
+  issues.length > 0 && issues.every((issue) => judged.includes(issue));
+/** 막힌 글을 다시 열 때 들고 갈 지적 — 버리고 다시 판정하면 같은 흠을 못 보고 지나갈 수 있다 */
+export const carriedIssues = (
+  issues: readonly string[],
+  judged: readonly string[],
+): string[] =>
+  fromJudge(issues, judged) && !onlyGuess(issues) ? [...issues] : [];
+
 export interface CheckContext {
   /** 기출 시험지에 나온 낱말 묶음인가 */
   inExam?: (words: string[]) => boolean;

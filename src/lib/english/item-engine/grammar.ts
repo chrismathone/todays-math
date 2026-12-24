@@ -1169,6 +1169,17 @@ export const RULES: readonly Rule[] = [
         let at = i - 2;
         while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
         if (!/^(?:is|was|be|becomes|became)$/.test(t[at]?.low ?? "")) return [];
+        // it was able to ring · it is too heavy to carry · small enough to hold — it 이 앞에 나온 것이다
+        if (
+          /^(?:able|unable|ready|likely|unlikely|sure|certain|due|set|about|eager|willing|quick|slow|free|glad|afraid|enough)$/.test(
+            t[i - 1].low,
+          ) ||
+          t.slice(at, i).some(({ low }) => low === "too")
+        )
+          return [];
+        // it is hard to fix — 뒤에 목적어가 없으면 it 이 그 목적어일 수 있다
+        if (!t[i + 2] || ["p", "prep", "conj", "sub"].includes(t[i + 2].tag))
+          return [];
         if (t[at].low === "be") at--;
         if (t[at - 1]?.low !== "it") return [];
         return [
@@ -1340,9 +1351,15 @@ export const RULES: readonly Rule[] = [
         const adverb = adverbOf(adj.low);
         const lead = t[i - 2];
         const next = t[i + 1];
+        if (!adverb || !/^(?:make|find|keep|consider)$/.test(lead?.base ?? ""))
+          return [];
+        // keep them safely · found it easily · made it easily 도 맞는 말이다
         if (
-          !adverb ||
-          !/^(?:make|find|keep|consider|leave)$/.test(lead?.base ?? "")
+          (lead.base === "keep" &&
+            /^(?:safe|secret|separate|neat|private|secure)$/.test(adj.low)) ||
+          ((lead.base === "find" || t[i - 1].low === "it") &&
+            lead.base !== "keep" &&
+            next?.low !== "to")
         )
           return [];
         if (next && !["p", "prep", "to", "conj", "sub"].includes(next.tag))

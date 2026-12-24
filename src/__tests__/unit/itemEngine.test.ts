@@ -947,7 +947,15 @@ describe("단어 배열", () => {
     expect(
       middle("He practiced the speech he would give as the winner."),
     ).toBeNull();
+    // How similar to plants they look
+    expect(middle("How similar they look to plants!")).toBeNull();
+    expect(middle("How happy they were to see us!")).toBeNull();
+    // the tongue cannot give us the full flavor alone
+    expect(
+      middle("The tongue alone cannot give us the full flavor."),
+    ).toBeNull();
     // 위가 헛돌지 않는다는 대조
+    expect(middle("The tongue cannot give us the full flavor.")).not.toBeNull();
     expect(middle("I do not know the old signs.")).not.toBeNull();
     expect(middle("It can tell that its body may be small.")).not.toBeNull();
     expect(middle("He practiced the speech he would give.")).not.toBeNull();

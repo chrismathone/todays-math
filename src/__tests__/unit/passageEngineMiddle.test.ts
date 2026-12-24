@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
 import {
+  carriedIssues,
   checkUnit,
+  fromJudge,
   GUESS_ISSUE,
   guessedIn,
   onlyGuess,
@@ -133,11 +135,13 @@ describe("중학교 배정표", () => {
         ).toEqual(["high", "low", "mid"]);
     },
   );
-  it("글을 가리고 찍게 하는 것은 보기가 글로 된 유형이고, 낱말의 뜻을 묻는 영영풀이는 뺀다", () => {
-    for (const type of ["topic", "detail", "unanswerable", "summary"] as const)
+  it("글을 가리고 찍게 하는 것은 보기가 글로 된 유형이고, 영영풀이와 요약문은 뺀다", () => {
+    for (const type of ["topic", "detail", "unanswerable", "title"] as const)
       expect(guessable(type), type).toBe(true);
     for (const type of [
       "definition",
+      // 평가원의 요약문도 보기만으로 맞혀진다(최근 다섯 문항에서 20/20)
+      "summary",
       "order",
       "insertion",
       "grammar",
@@ -169,6 +173,26 @@ describe("중학교 배정표", () => {
     ).toEqual([other, guess(4)]);
     // 재지 않은 문항의 지적은 지우지 않는다
     expect(withoutWeakGuess(issues, [])).toEqual(issues);
+  });
+  it("막힌 글을 다시 열 때 판정이 짚은 것을 들고 간다", () => {
+    const guess = `문항 4(내용 일치): ${GUESS_ISSUE} — ④만 숫자다.`;
+    const other =
+      "문항 1(주제): 해설이나 오답의 까닭에 글과 다른 말이 있습니다 — …";
+    // 재서 빠진 «짐작»이 있어도 남은 지적은 판정의 것이다
+    expect(fromJudge([other], [other, guess])).toBe(true);
+    expect(fromJudge([], [other])).toBe(false);
+    expect(
+      fromJudge(["어려운 낱말의 뜻이 glossary 에 없습니다: ever"], [other]),
+    ).toBe(false);
+    expect(carriedIssues([other], [other, guess])).toEqual([other]);
+    expect(carriedIssues([other, guess], [other, guess])).toEqual([
+      other,
+      guess,
+    ]);
+    // «짐작»만 남은 글은 고치지 않고 다시 판정한다
+    expect(carriedIssues([guess], [guess])).toEqual([]);
+    // 기계 검사가 막은 글은 지금의 검사로 다시 센다
+    expect(carriedIssues(["옛 검사의 지적"], [other])).toEqual([]);
   });
   it("짐작으로 되돌린 문항에서 배운 것을 처음 쓸 때 일러 준다", () => {
     const told = (type: keyof typeof PASSAGE_TYPES) => PASSAGE_TYPES[type].note;

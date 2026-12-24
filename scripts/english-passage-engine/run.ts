@@ -21,7 +21,9 @@ import {
 import path from "node:path";
 import { z } from "zod";
 import {
+  carriedIssues,
   checkUnit,
+  fromJudge,
   tidyDraft,
   drawIssues,
   GRAM,
@@ -311,12 +313,11 @@ export class BatchRun {
         state: "open",
       };
     }
-    const judged = JSON.stringify(rounds.at(-1)?.issues ?? []);
     if (
       state === "passed" ||
       !draft ||
       !issues.length ||
-      JSON.stringify(issues) === judged ||
+      fromJudge(issues, rounds.at(-1)?.issues ?? []) ||
       issues.some((issue) => issue.startsWith(BAD_SHAPE))
     )
       return record;
@@ -511,7 +512,7 @@ export class BatchRun {
     }
   }
 
-  /** `retry` 면 막힌 글을 다시 연다 — 지금 원고를 처음 판정하듯 본다. */
+  /** `retry` 면 막힌 글을 다시 연다 — 판정이 짚은 것이 남았으면 그것부터 고치고, 아니면 지금 원고를 처음 판정하듯 본다. */
   async run(
     only: string[] | null,
     { retry, everyone }: { retry: boolean; everyone: boolean },
@@ -524,6 +525,10 @@ export class BatchRun {
     for (const slot of slots) {
       const saved = readJson<UnitRecord>(fileOf(slot));
       // 배정이 바뀐 칸은 처음부터. 검수를 다 지난 글은 배정이 바뀌어도 지은 때의 것으로 둔다.
+      const carried = carriedIssues(
+        saved?.issues ?? [],
+        saved?.rounds.at(-1)?.issues ?? [],
+      );
       const kept =
         saved &&
         (saved.state === "passed" ||
@@ -532,9 +537,10 @@ export class BatchRun {
             ? {
                 ...saved,
                 state: "open" as const,
-                issues: saved.draft
-                  ? checkUnit(slot, saved.draft, this.context(slot.id))
-                  : [],
+                issues:
+                  saved.draft && !carried.length
+                    ? checkUnit(slot, saved.draft, this.context(slot.id))
+                    : carried,
                 // «짐작» 하나로 막힌 글은 더 고치지 않고 한 번 판정한 뒤 잰다
                 fixes: onlyGuess(saved.issues) ? MAX_FIXES : 0,
                 machineTries: 0,

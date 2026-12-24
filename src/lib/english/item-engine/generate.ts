@@ -1139,6 +1139,11 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     lows.some((low) => /^(?:every|each)$/.test(low))
   )
     return true;
+  // how similar they look to plants ↔ how similar to plants they look
+  if (lows[0] === "how" && span[1]?.tag === "adj" && lows.includes("to"))
+    return true;
+  // the tongue alone cannot give … ↔ the tongue cannot give … alone
+  if (lows.slice(0, -1).includes("alone")) return true;
   // I do not know a single sign ↔ not a single sign do I know
   if (
     span.some(({ low }, i) => low === "not" && span[i - 1]?.tag === "do") &&
@@ -1211,12 +1216,15 @@ function chunksOf(span: Word1[]): string[] {
         !["det", "poss"].includes(token.tag) &&
         PHRASE.includes(prev.tag) &&
         prev.tag !== "noun") ||
-        (token.tag === "noun" && prev.tag === "noun") ||
+        // one side — one 은 혼자서도 서는 말이라 갈래가 «num»이 아니다
+        (token.tag === "noun" && (prev.tag === "noun" || prev.low === "one")) ||
         (ACTION.includes(token.tag) &&
           token.tag !== "to" &&
           ACTION.includes(prev.tag) &&
           prev.tag !== "verb") ||
         clings(token, prev, span[i + 1]) ||
+        // similar enough
+        (token.low === "enough" && ["adj", "adv"].includes(prev.tag)) ||
         // too obvious · long gone
         (prev.tag === "adv" && ["adj", "adv"].includes(token.tag)) ||
         // in which · of water 처럼 전치사는 뒷말과 한 마디다

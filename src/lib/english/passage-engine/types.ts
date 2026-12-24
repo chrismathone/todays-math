@@ -368,9 +368,12 @@ export const PASSAGE_TYPES = {
 export type PassageType = keyof typeof PASSAGE_TYPES;
 export const typeSpec = (type: PassageType): TypeSpec => PASSAGE_TYPES[type];
 export const isOpen = (type: PassageType) => typeSpec(type).shape === "open";
-/** 글을 가리고 보기만으로 찍히는지 볼 유형 — 보기가 글로 된 것. 영영풀이는 낱말의 뜻을 알면 글 없이도 풀리는 것이 맞다. */
+/**
+ * 글을 가리고 보기만으로 찍히는지 볼 유형 — 보기가 글로 된 것. 영영풀이는 낱말의 뜻을 알면 글 없이도 풀리는 것이 맞다. 요약문은 빈칸이 든
+ * 문장이 곧 글의 줄거리라 평가원 것도 찍힌다(약한 풀이자가 최근 다섯 문항에서 20/20, 우리 것은 21문항에서 38% — 2026-12-25).
+ */
 export const guessable = (type: PassageType) =>
-  type !== "definition" && ["ko", "en", "pair"].includes(typeSpec(type).shape);
+  type !== "definition" && ["ko", "en"].includes(typeSpec(type).shape);
 
 /** 고르는 꼴 · 선지 언어 — 기출분석과 같은 열쇠 */
 export const choiceFormOf = (

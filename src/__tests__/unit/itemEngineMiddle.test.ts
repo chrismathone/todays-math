@@ -159,6 +159,37 @@ describe("중학교 글에서 만든 배열 · 어형", () => {
     expect(answers).toContain("My uncle sent me three nice books");
     expect(makeItem("word_order", short, { seed: 1 })).toBeNull();
   });
+  it("해설은 one side 를 한 마디로 끊는다", () => {
+    const pairs = [
+      ["The box is too heavy for her.", "그 상자는 그녀에게 너무 무겁다."],
+      ["She can lift one side.", "그녀는 한쪽은 들 수 있다."],
+      ["Her friend lifts the other side.", "친구가 다른 쪽을 든다."],
+    ];
+    const told = makeMany(
+      "word_order",
+      {
+        id: "중1-1-92",
+        text: pairs.map(([en]) => en).join(" "),
+        translation: pairs.map(([en, ko]) => ({ en, ko })),
+      },
+      6,
+      { seed: 1, grade: "중1" },
+    ).map(({ question }) => question.explanation);
+    expect(told.join("\n")).toContain("can lift / one side이다");
+  });
+  it("해설은 similar enough 를 한 마디로 끊는다", () => {
+    const en = "They look similar enough to fool anyone.";
+    const item = makeItem(
+      "word_order",
+      {
+        id: "중2-1-92",
+        text: `${en} He left.`,
+        translation: [{ en, ko: "그들은 누구라도 속일 만큼 비슷해 보인다." }],
+      },
+      { seed: 1, grade: "중2" },
+    )!;
+    expect(item.question.explanation).toContain("similar enough / to fool");
+  });
   it("어형은 견주는 말 · 수 · 때로 꼴이 하나로 정해지는 자리만 묻는다", () => {
     const made = makeMany("word_form", short, 10, { seed: 1, grade: "중2" });
     expect(made.length).toBeGreaterThan(2);

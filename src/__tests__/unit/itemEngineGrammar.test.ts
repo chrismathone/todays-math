@@ -200,6 +200,21 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("She wonders whether he is tired of noodles.", "tired → tiring");
     // he was worrying about the test — 스스로 걱정한다는 뜻으로도 쓴다
     never("He was worried about the test.", "worried → worrying");
+    // it 이 앞에 나온 물건이다 — 가주어라는 해설이 거짓이 된다
+    never("Soon it will be able to put them in order.", "to put → put");
+    never("It was too heavy to carry upstairs.", "to carry → carry");
+    never("It is small enough to hold them.", "to hold → hold");
+    never("It is hard to fix.", "to fix → fix");
+    expect(pairs("It is hard to fix them.")).toContain("to fix → fix");
+    // keep them safely · left him unhappily · found it easily · made it easily 도 맞는 말이다
+    never("An extra cover keeps them safe.", "safe → safely");
+    never("The news left him unhappy.", "unhappy → unhappily");
+    never("She found it easy.", "easy → easily");
+    never("The new road made it easy.", "easy → easily");
+    expect(pairs("She found it easy to answer them.")).toContain(
+      "easy → easily",
+    );
+    expect(pairs("Good stories make them happy.")).toContain("happy → happily");
     // Try 는 명사가 아니라 시키는 말의 동사다 — «명사를 꾸미는 분사»라는 해설이 거짓이 된다
     never(
       "Try covering a tall mirror with paper before your shoes disappear.",
