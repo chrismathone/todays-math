@@ -314,4 +314,18 @@ describe("HC10214 확장 판", () => {
     );
     expect(keys("k-values-for-a-double-root", 1, 6)).not.toEqual(keys("k-values-for-a-double-root", 1, 8));
   });
+
+  it("무리수인 근에서 차수를 낮추는 식: 해설의 근호 안에 제곱인수가 남지 않는다(마지막 고침)", () => {
+    let seen = 0;
+    for (const { a, m } of made("reduce-cubic-expression-at-irrational-root~2")) {
+      const text = m.steps.join("\n");
+      for (const [, k] of text.matchAll(/\\sqrt\{(\d+)\}/g))
+        for (let i = 2; i * i <= +k; i++) expect(+k % (i * i), `${a} √${k}`).not.toBe(0);
+      if (a[2] === 8) {
+        expect(text).toContain("\\pm2\\sqrt{2}");
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
 });

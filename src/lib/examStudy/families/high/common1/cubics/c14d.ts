@@ -52,6 +52,13 @@ const surdT = ([u, v]: Surd, k: number) => {
   return u ? `${fx(u)}${v > 0 ? "+" : "-"}${tail}` : `${v < 0 ? "-" : ""}${tail}`;
 };
 const surdV = ([u, v]: Surd, k: number) => u + v * Math.sqrt(k);
+/** √k에서 제곱인수를 근호 밖으로 낸 글(√8 → 2√2) */
+const rootT = (k: number) => {
+  let s = 1;
+  for (let i = 2; i * i <= k; i++) if (k % (i * i) === 0) s = i;
+  const b = k / (s * s);
+  return `${s === 1 ? "" : s}\\sqrt{${b}}`;
+};
 
 export const upper: readonly HighSpec[] = [
   spec({
@@ -228,7 +235,7 @@ export const upper: readonly HighSpec[] = [
         answer: `$${v}$`,
         steps: [
           one.text,
-          `$${poly(quad)}=0$의 근은 $x=${m}\\pm\\sqrt{${k}}$로 무리수이고 $x=${r}$는 정수이므로, $\\alpha$는 이 이차방정식의 근이다. 따라서 $\\alpha^2${tm(-2 * m, "\\alpha")}${sgn(c)}=0$, 곧 $\\alpha^2=${tm(2 * m, "\\alpha", true)}${sgn(-c)}$이다.`,
+          `$${poly(quad)}=0$의 근은 $x=${m}\\pm${rootT(k)}$로 무리수이고 $x=${r}$는 정수이므로, $\\alpha$는 이 이차방정식의 근이다. 따라서 $\\alpha^2${tm(-2 * m, "\\alpha")}${sgn(c)}=0$, 곧 $\\alpha^2=${tm(2 * m, "\\alpha", true)}${sgn(-c)}$이다.`,
           `$\\alpha^3=\\alpha\\times \\alpha^2=${tm(2 * m, "\\alpha^2", true)}${tm(-c, "\\alpha")}=${2 * m}(${tm(2 * m, "\\alpha", true)}${sgn(-c)})${tm(-c, "\\alpha")}=${tm(p, "\\alpha", true)}${sgn(v)}$이다.`,
           `따라서 $\\alpha^3-${p}\\alpha=${v}$이다.`,
         ],

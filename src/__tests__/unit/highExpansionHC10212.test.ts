@@ -273,4 +273,15 @@ describe("HC10212 확장 판", () => {
       keys("least-of-largest-absolute-value", 1, 1, -1, 4, 0),
     );
   });
+
+  it("오른쪽 끝: 차를 거꾸로 놓은 오류는 답이 맞게 나오므로 이 기준의 점수를 주지 않는다고 적는다(마지막 고침)", () => {
+    let seen = 0;
+    for (const { m } of made("right-end-from-gap-of-extremes")) {
+      const error = (m.steps[1] as readonly string[])[3];
+      if (!/거꾸로 놓았다/.test(error)) continue;
+      expect(error).toContain("답이 맞아도 이 기준의 점수를 주지 않는다");
+      seen++;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
 });

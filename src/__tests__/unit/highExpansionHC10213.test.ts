@@ -431,4 +431,29 @@ describe("HC10213 확장 판", () => {
           else if (got !== null) expect(Math.abs(got - answer), `${key}: ${error}`).toBeGreaterThan(1e-9);
         }
   });
+
+  /* ── 마지막 고침(fix1214) ── */
+  it("풀이 고치기: 기준 3은 정한 끝의 값만으로 만점이고, 두 끝을 견주는 것은 다른 풀이다", () => {
+    for (const { m } of made("fix-the-vertex-solution")) {
+      const rows = rowsOf(m);
+      const [full, partial, alt] = rows[2];
+      expect(full).toMatch(/^최솟값을 가지는 끝 \$x=\d+\$에서/);
+      expect(partial).not.toMatch(/견주지/);
+      expect(alt).toMatch(/두 끝의 값 .*작은 값을 최솟값으로/);
+      // 기준 2: 끝을 정하는 근거는 어느 것이든
+      expect(rows[1][2]).toMatch(/두 끝의 값 .*(견주어|견준 것)/);
+    }
+  });
+  it("벽의 길이: 경우를 나누지 않는 풀이가 기준 1 · 3의 다른 풀이에 있고, 울타리의 길이는 본 풀이와 다른 길을 받는다", () => {
+    for (const { a, m } of made("wall-length-from-maximum")) {
+      const rows = rowsOf(m);
+      if (!a[0]) {
+        for (const i of [0, 2]) expect(rows[i][2]).toContain("경우를 나누지 않고");
+      } else {
+        expect(rows[0][2]).toMatch(/이하이면 최댓값이 .* 이하라 \$\d+\$[이가] 될 수 없음/);
+        expect(rows[0][2]).not.toMatch(/제곱하여 견주어도/);
+      }
+    }
+    expect(JSON.stringify(spec("wall-length-from-maximum").prompt)).toContain("나머지 세 변에 울타리를 모두 써서 쳐");
+  });
 });
