@@ -220,19 +220,20 @@ export const c32e: readonly HighSpec[] = [
     key: "both-in-interval-quadratic-value-integer-count",
     format: "단답형",
     difficulty: "심화상",
-    title: "함숫값이 k의 이차식일 때 서로 다른 두 실근이 모두 두 수 사이에 있을 정수 k의 개수",
+    title: "함숫값이 k의 이차식일 때 서로 다른 두 실근이 모두 두 수 사이에 있을 정수 k의 값의 합",
     ability: "reasoning",
-    plan: "판별식, 축의 위치, 양 끝 함숫값의 네 조건을 세우되 판별식과 두 함숫값이 모두 k의 이차식이므로 이차부등식 셋과 축의 부등식을 풀어 공통부분의 정수를 센다.",
-    why: "네 조건이 모두 범위를 좁히므로 하나라도 빠뜨리면 답이 달라지고, 이차부등식 셋의 해를 겹쳐야 한다.",
+    plan: "판별식, 축의 위치, 양 끝 함숫값의 네 조건을 세우되 두 함숫값이 k의 이차식이므로 이차부등식 둘과 판별식 · 축의 부등식을 풀어 공통부분의 정수를 모두 더한다.",
+    why: "네 조건이 모두 범위를 좁히므로 하나라도 빠뜨리면 답이 달라지고, 이차부등식의 해가 두 구간으로 갈려 공통부분이 떨어진 두 구간이 된다.",
     concepts: [3],
     pre: [DISC, GRAPH_X, SOLVE_QUAD],
-    prompt: "$x$에 대한 이차방정식 $@=0$의 서로 다른 두 실근이 모두 $@$와 $@$ 사이에 있도록 하는 정수 $k$의 개수를 구하시오.",
+    prompt: "$x$에 대한 이차방정식 $@=0$의 서로 다른 두 실근이 모두 $@$와 $@$ 사이에 있도록 하는 모든 정수 $k$의 값의 합을 구하시오.",
+    // 판별식이 일차식인 둘(이차항의 계수가 축의 계수의 제곱)과 이차식인 셋
     args: [
-      [-2, 3, [-2, 1, 0], [1, 0, -4]],
-      [-2, 3, [-2, 1, 0], [1, 0, -4]],
-      [-2, 3, [-2, 1, 0], [1, 0, -4]],
-      [-2, 3, [-2, 1, 0], [1, 0, -4]],
-      [-2, 3, [-2, 1, 0], [1, 0, -4]],
+      [-2, 6, [-2, 1, 0], [1, -2, -3]],
+      [-6, 2, [-2, 1, 0], [1, -2, -11]],
+      [-6, 4, [-2, 3, 2], [8, 10, 3]],
+      [-2, 6, [-2, 2, 0], [3, 2, -1]],
+      [-2, 5, [-2, 3, 0], [5, 4, -1]],
     ] as [p: number, q: number, B: Co, C: K2][],
     make(p: number, q: number, B0: Co, C0: K2) {
       const A = P.num(1);
@@ -242,30 +243,33 @@ export const c32e: readonly HighSpec[] = [
       const xs = and(solveK(axis.minus(p), ">"), solveK(axis.minus(q), "<"));
       const Fp = valCond(A, B, C, p, ">");
       const Fq = valCond(A, B, C, q, ">");
-      need([D.d.poly, Fp.poly, Fq.poly].every((x) => x.deg("k") === 2), "이차식이 아닌 조건이 있습니다.");
+      need([Fp.poly, Fq.poly].every((x) => x.deg("k") === 2) && D.d.poly.deg("k") >= 1, "두 함숫값이 k의 이차식이 아닙니다.");
       const ans = andAll(D.set, xs, Fp.set, Fq.set);
       allBind([D.set, xs, Fp.set, Fq.set], ans);
       need(bounded(ans), "범위가 막혀 있지 않습니다.");
       const ks = intsIn(ans);
       need(ks.length >= 2 && ks.length <= 12, `정수의 개수가 알맞지 않습니다: ${ks.length}`);
+      // 네 조건이 모두 범위를 좁히면 정수가 두세 개뿐이라 개수 대신 값의 합을 묻는다. 0 을 더하는 항은 적지 않는다.
+      const total = ks.reduce((s, k) => s + k, 0);
+      const filled = ans.filter((piece) => intsIn([piece]).length > 0).length;
       return {
-        branch: ans.length === 1 ? "범위가 한 구간" : "범위가 두 구간",
+        branch: filled === 1 ? "정수가 한 구간에만 있음" : "두 구간에 모두 정수가 있음",
         slots: [eqT(A, B, C), p, q],
-        answer: `$${ks.length}$`,
+        answer: `$${total}$`,
         steps: [
           `${fDef(A, B, C)}라 하면 $y=f(x)$의 그래프는 아래로 볼록하다. 서로 다른 두 실근이 모두 $${p}$와 $${q}$ 사이에 있으려면 판별식 $D$가 $D>0$이고, 축이 두 직선 $x=${p}$, $x=${q}$ 사이에 있고, $f(${p})>0$, $f(${q})>0$이어야 한다.`,
           `${D.text}이다.`,
           `축의 방정식은 $x=${axis.tex}$이므로 $${p}<${axis.tex}<${q}$에서 ${setT(xs)}이다.`,
           `${Fp.text}이다.`,
           `${Fq.text}이다.`,
-          `네 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이다.`,
+          `네 범위의 공통부분은 ${setT(ans)}이므로 정수 $k$는 ${intList(ks)}이고, 그 합은 $${total}$이다.`,
         ],
       };
     },
     check([f, t, u]) {
       const g = readEq(`${f}=0`);
       const ps = kPos(g, [numQ(t), numQ(u)], bothIn(0, 1, true), true);
-      return res(n(integersIn(ps).length), endsOf(ps).map(rat));
+      return res(n(integersIn(ps).reduce((s: number, k: number) => s + k, 0)), endsOf(ps).map(rat));
     },
   }),
   spec({
