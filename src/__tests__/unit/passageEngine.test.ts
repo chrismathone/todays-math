@@ -1,10 +1,18 @@
 /** 지문 엔진 — 배정표 · 글 속 표시 · 정답 자리 · 기계 검사(2026-12-24). 바깥 부름은 없다. */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  allRecords,
   named,
+  oneAtATime,
   plannedScenarios,
 } from "../../../scripts/english-passage-engine/run";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
@@ -109,6 +117,64 @@ describe("이름 칸이 없던 때 지은 글", () => {
     const own = { ...planned, names: ["A", "B", "C", "D"] } as UnitSlot;
     expect(named(own, planned)).toBe(own);
   });
+});
+
+describe("학년마다 세션을 나눠 돌릴 때", () => {
+  const inTemp = async (run: (root: string) => Promise<void>) => {
+    const root = mkdtempSync(path.join(tmpdir(), "reading-bank-"));
+    try {
+      await run(root);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
+  };
+  it("다른 세션이 쓰는 중인 파일은 읽지 않는다", () =>
+    inTemp(async (root) => {
+      const dir = path.join(root, "고1/7");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(path.join(dir, "고1-7-01.json"), '{"state":"passed"}');
+      writeFileSync(path.join(dir, "고1-7-02.json.tmp"), '{"state":"pas');
+      writeFileSync(path.join(dir, "scenarios.json"), "[]");
+      expect(allRecords(root)).toEqual([{ state: "passed" }]);
+    }));
+  it("글감은 한 번에 한 묶음만 짜고, 실패해도 다음이 이어진다", () =>
+    inTemp(async (root) => {
+      const file = path.join(root, "lock");
+      const said: string[] = [];
+      const work = (name: string, fails = false) =>
+        oneAtATime(
+          file,
+          async () => {
+            said.push(`${name} 시작`);
+            await new Promise((done) => setTimeout(done, 15));
+            said.push(`${name} 끝`);
+            if (fails) throw new Error("글감이 빠졌다");
+            return name;
+          },
+          2,
+        );
+      const all = await Promise.allSettled([
+        work("가", true),
+        work("나"),
+        work("다"),
+      ]);
+      expect(all.map(({ status }) => status)).toEqual([
+        "rejected",
+        "fulfilled",
+        "fulfilled",
+      ]);
+      expect(said).toHaveLength(6);
+      for (let i = 0; i < 6; i += 2)
+        expect(said[i + 1]).toBe(said[i].replace("시작", "끝"));
+      expect(existsSync(file)).toBe(false);
+    }));
+  it("잠근 프로세스가 죽었으면 기다리지 않고 잇는다", () =>
+    inTemp(async (root) => {
+      const file = path.join(root, "lock");
+      // 맥의 프로세스 번호는 99,998 까지다
+      writeFileSync(file, "999999999");
+      expect(await oneAtATime(file, async () => "됐다", 60_000)).toBe("됐다");
+    }));
 });
 
 describe("이미 쓴 글감", () => {
