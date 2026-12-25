@@ -1027,6 +1027,12 @@ const insertion: Generator = (passage, ask, random) => {
       if (own < 0 || from < 0 || gaps.length < 5) continue;
       // 평가원 문항은 마지막 자리 뒤에도 늘 문장이 있다 — 글의 맨 끝은 읽지 않고도 지워진다
       if (gaps[4] === n - 1) continue;
+      // «That is why …» 는 그 앞 문장도 까닭이 되기 쉬워, 주어진 문장을 그 뒤에 두어도 읽힌다
+      if (
+        gaps.includes(out + 1) &&
+        /^(?:That|This) is (?:why|the reason)\b/.test(sentences[out + 1].text)
+      )
+        continue;
       const wrong = gaps.filter((gap) => gap !== out - 1);
       const weakest = Math.min(
         ...wrong.map((gap) => strain(links, placedAfter(n, out, gap))),
@@ -1840,6 +1846,15 @@ const wordOrder: Generator = (passage, ask, random) => {
               FREE_SPAN(span, i) ||
               // please let me know ↔ let me know please
               span[i].low === "please" ||
+              // stays the same no matter who is watching ↔ no matter who is watching, …
+              (i > 0 &&
+                span[i].low === "no" &&
+                span[i + 1]?.low === "matter") ||
+              // which file is the newest ↔ which is the newest file
+              (span[i].low === "which" &&
+                span[i + 1]?.tag === "noun" &&
+                span[i + 2]?.tag === "be" &&
+                span[i + 3]?.low === "the") ||
               FREE_MOST(span, i),
           ) ||
           swaps(span)
@@ -2046,7 +2061,9 @@ const onForm = ({ rule, why, wrong }: Placed): string[] =>
     : [];
 /** forces us to notice 자리에 forces us into noticing 을 쓴 답도 두 낱말로 맞다 */
 const intoForm = ({ rule, why, right }: Placed): string[] =>
-  rule === "object-to" && /^동사 force의 /.test(why) && /^to \w+$/.test(right)
+  rule === "object-to" &&
+  /^동사 (?:force|lead)의 /.test(why) &&
+  /^to \w+$/.test(right)
     ? [`into ${formsOf(right.slice(3)).ing}`]
     : [];
 /** the burden of proving that … 자리에 of proof that … 을 쓴 답도 한 낱말로 맞다 */

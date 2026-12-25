@@ -1169,6 +1169,8 @@ export const RULES: readonly Rule[] = [
             at: i,
             wrong: formsOf(base).ing,
             why: `주어가 그 동작을 하는 것이 아니라 당하는 대상${by ? "이고 뒤에 목적어 없이 by가 이어지므로" : "이고 뒤에 목적어가 없으므로"} 「be동사 + 과거분사」의 수동태로 써야 한다.`,
+            // «that closeness has not been building yet» — 스스로 쌓인다는 뜻으로도 쓰므로 틀린 곳으로는 묻지 않는다
+            ...(base === "build" && !by ? { loose: true } : {}),
           },
         ];
       }),

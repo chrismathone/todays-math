@@ -499,3 +499,57 @@ describe("단어 배열 — 9 · 10묶음", () => {
     );
   });
 });
+
+describe("답이 갈리는 자리 — 11 · 12묶음", () => {
+  const orderOf = (en: string) =>
+    makeItem(
+      "word_order",
+      { id: "o", text: `${en} He left.`, translation: [{ en, ko: "뜻" }] },
+      { seed: 2, grade: "중3" },
+    )?.question.open?.answers[0];
+  it("앞으로 옮겨도 되는 no matter who 절과 which file is the newest 를 배열로 묻지 않는다", () => {
+    expect(
+      orderOf(
+        "However, a movie freezes its story, and every frame stays the same no matter who is watching.",
+      ),
+    ).toBeUndefined();
+    expect(
+      orderOf(
+        "Anyone can tell which file is the newest, so we can relax before a talk.",
+      ),
+    ).toBeUndefined();
+    // 차례가 하나뿐이면 그대로 묻는다
+    expect(
+      orderOf(
+        "Anyone can tell which file is full, so we can relax before a talk.",
+      ),
+    ).toBe("Anyone can tell which file is full");
+  });
+  it("has not been built 를 building 과 견주어 틀린 곳으로 묻지 않는다", () => {
+    expect(hit("That closeness has not been built yet.", "built")?.loose).toBe(
+      true,
+    );
+    expect(
+      hit("The secret has not been known yet.", "known")?.loose,
+    ).toBeUndefined();
+    expect(
+      hit("The old tower was built by the king.", "built")?.loose,
+    ).toBeUndefined();
+  });
+  it("바로 뒤가 That is why 인 문장은 삽입으로 빼지 않는다", () => {
+    const text = [
+      "Milk cartons look like the paper we write on.",
+      "The problem is a thin layer of plastic that stops milk from leaking out.",
+      "Water cannot get through it easily, so cartons break apart more slowly than newspapers do.",
+      "If the two are mixed, the cartons may not be recycled at all in the factory.",
+      "That is why they need a box of their own.",
+      "Here is how they are turned into toilet paper.",
+      "First, they are gathered separately and sent to a factory.",
+      "Next, they are stirred in a big tank of water for a long time.",
+    ].join(" ");
+    for (let seed = 1; seed <= 12; seed++)
+      expect(
+        makeItem("insertion", { id: "i", text }, { seed })?.marked ?? "",
+      ).not.toMatch(/\|\|If the two are mixed/);
+  });
+});
