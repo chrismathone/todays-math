@@ -32,6 +32,7 @@ import { grid, span, spread } from "./grid";
 import { firm, firmSpecs } from "./steady";
 import { x304Extra } from "./x304extra";
 import { x304Fill } from "./x304fill";
+import { x304Fill2 } from "./x304fill2";
 import { reviewed304 } from "./x304reviewed";
 
 /**
@@ -666,6 +667,7 @@ export const x304: HighExpansion = reviewed304({
       count: 1,
     }),
   }),
-  extra: firmSpecs([...x304Extra, ...x304Fill]),
+  // 마지막 채우기(`x304fill2.ts`)는 앞 유형을 다 고른 뒤에 고른다 — 앞 문항의 조건과 정답 자리는 그대로다.
+  extra: firmSpecs([...x304Extra, ...x304Fill, ...x304Fill2]),
   same: {},
 });
