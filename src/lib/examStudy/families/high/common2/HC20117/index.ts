@@ -10,6 +10,7 @@ import { chordLine } from "./chordLine";
 import { contactOut } from "./contactOut";
 import { lengthConst } from "./lengthConst";
 import { slopeSum } from "./slopeSum";
+import { tangentAngle } from "./tangentAngle";
 import { tangentLength } from "./tangentLength";
 
 export const lesson: HighLessonSpecs = {
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     axisTangent,
     chordLine,
     areaChord,
+    tangentAngle,
   ],
 };
