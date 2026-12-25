@@ -21,6 +21,7 @@ import { innerLinearRange } from "./innerLinearRange";
 import { innerQuadRange } from "./innerQuadRange";
 import { outerSquare } from "./outerSquare";
 import { mirrorEquation } from "./mirrorEquation";
+import { iterPiece } from "./iterPiece";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -37,5 +38,6 @@ export const lesson: HighLessonSpecs = {
     innerQuadRange,
     outerSquare,
     mirrorEquation,
+    iterPiece,
   ],
 };
