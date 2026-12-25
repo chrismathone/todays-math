@@ -11,6 +11,7 @@ import { fixedPointBisect } from "./fixed-point-bisect";
 import { fixedPointLetter } from "./fixed-point-letter";
 import { fixedPointProof } from "./fixed-point-proof";
 import { meetPointIntercept } from "./meet-point-intercept";
+import { meetAxisArea } from "./meet-axis-area";
 import { meetPointLine } from "./meet-point-line";
 import { meetSlopeIntercept } from "./meet-slope-intercept";
 import { segmentSlopeRange } from "./segment-slope-range";
@@ -32,5 +33,6 @@ export const lesson: HighLessonSpecs = {
     segmentSlopeRange,
     fixedPointBisect,
     concurrentProof,
+    meetAxisArea,
   ],
 };
