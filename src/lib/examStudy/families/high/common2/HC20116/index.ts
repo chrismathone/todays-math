@@ -5,8 +5,9 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { slopeTangent } from "./slopeTangent";
+import { pointTangent } from "./pointTangent";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20116",
-  specs: [slopeTangent],
+  specs: [slopeTangent, pointTangent],
 };
