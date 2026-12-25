@@ -129,6 +129,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 검토(HC20113a)를 지난 조건(통과 — 바꾼 것 없음). 이 목록의 차례가 고른 차례다. */
+const REVIEWED: Args[] = [
+  [0, 0, -4, -3, 6, -2, 0, 11, -5, -1],
+  [1, 0, 1, 1, 12, 4, -4, 28, -6, -5],
+  [0, 0, -4, 2, 25, 3, -2, 26, -4, -6],
+  [1, 0, 3, -4, 18, -2, 2, 13, -6, -6],
+  [0, 1, 3, 4, 24, -3, 2, 20, -1, 5],
+  [1, 0, -4, -1, 12, -2, 0, 7, -4, 4],
+  [0, 0, 1, 2, 22, 3, -4, 22, -4, -3],
+  [1, 0, -1, -1, 17, -4, -2, 23, -4, 6],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -176,7 +188,7 @@ export const chordPoint = spec<Args>({
     when: "상수항을 더해 뺀 값 · 점을 원의 방정식에 넣은 값 · 점의 부호를 바꿔 넣은 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "두 식 빼기 · 점 넣기 · 일차방정식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.slice(0, 8).join("|"),
     same: (...a) => {

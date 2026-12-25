@@ -65,7 +65,23 @@ function core(f: Circle, g: Circle, p: number, q: number, ask: number) {
     sd === 0 ? NaN : askOf(ask, sa / sd, sb / sd, sc / sd),
     askOf(ask, a, b, c),
   ];
-  return { F, G, k, a, b, c, d, A, B, C, X, Y, r2, answer, slips };
+  // 검토 HC20113a 가 — 핵심 실수: 두 식을 더하기만(k = 1) · 구한 k 를 반대 식에 붙임(kf + g) · 주어진 원의 값을 그대로
+  const on = (x: Circle, y: Circle, kk: number) =>
+    1 + kk === 0
+      ? NaN
+      : askOf(
+          ask,
+          (x.A + kk * y.A) / (1 + kk),
+          (x.B + kk * y.B) / (1 + kk),
+          (x.C + kk * y.C) / (1 + kk),
+        );
+  const core2 = [
+    on(f, g, 1),
+    on(g, f, k),
+    askOf(ask, f.A, f.B, f.C),
+    askOf(ask, g.A, g.B, g.C),
+  ];
+  return { F, G, k, a, b, c, d, A, B, C, X, Y, r2, answer, slips, core2 };
 }
 
 const asGeneral = (h: number, k: number, R: number): Circle => {
@@ -94,11 +110,23 @@ function bad(...g: Args): string | false {
     return "계수가 큼";
   if (s.answer === 0 || Math.abs(s.answer) > 99) return "답이 0 이거나 큼";
   if (s.slips.some((v) => v === s.answer)) return "실수의 값이 정답과 같다";
+  if (s.core2.some((v) => Math.abs(v - s.answer) < 1e-9))
+    return "핵심 실수의 값이 정답과 같다";
   if ([A1, B1, C1, A2, B2, C2, p, q].map(Math.abs).includes(Math.abs(s.answer)))
     return "답이 발문의 수와 같다";
   return false;
 }
 
+/** 검토(HC20113a)를 지난 조건. 66 · 67 은 k 가 −2 에 몰려(여섯 가운데 다섯) 양수 k(2 · 3)의 새 수로 바꿨다. 이 목록의 차례가 고른 차례다. */
+const REVIEWED: Args[] = [
+  [0, 4, 1, 11, -4, 3, 29, -3, -4],
+  [1, -2, 3, 21, 3, 2, 7, 2, -2],
+  [0, -1, 3, 4, -4, 0, 19, -4, -2],
+  [1, 4, 3, 11, 4, -1, 11, 2, -2],
+  [0, -3, -1, 15, -1, -3, 18, -5, -4],
+  [1, -2, 3, 14, -1, -3, 7, -5, -2],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= (() => {
@@ -149,7 +177,7 @@ export const throughWritten = spec<Args>({
     when: "k 의 부호를 바꾼 값 · 1 + k 로 나누지 않고 읽은 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "f + kg = 0 · 점 넣어 k · 1 + k 로 나눔 · 완전제곱식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
@@ -195,9 +223,9 @@ export const throughWritten = spec<Args>({
       steps: [
         `두 원의 교점을 지나는 도형을 $f+kg=0$ 꼴로 놓고 주어진 점으로 $k$를 정한 뒤, $x^{2}$, $y^{2}$의 계수로 나누어 완전제곱식으로 고친다.`,
         [
-          `두 원의 교점을 지나는 도형의 방정식은 $(${f.replace("=0", "")})+k(${gg.replace("=0", "")})=0$ ($k$는 실수)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되므로 구하는 원은 $k\\neq-1$인 경우이다. 점 $${pt(p, q)}$를 넣으면 $${ft(s.F)}${s.G < 0 ? "" : "+"}${ft(s.G)}k=0$이므로 $k=${ft(s.k)}$이다.`,
+          `두 원의 교점을 지나는 도형의 방정식은 $(${f.replace("=0", "")})+k(${gg.replace("=0", "")})=0$ ($k$는 실수)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되므로 구하는 원은 $k\\neq-1$인 경우이다. 이 식은 둘째 원을 나타내지 못하지만, 주어진 점이 둘째 원 위에 있지 않으므로 구하는 원은 둘째 원이 아니다. 점 $${pt(p, q)}$를 넣으면 $${ft(s.F)}${s.G < 0 ? "" : "+"}${ft(s.G)}k=0$이므로 $k=${ft(s.k)}$이다.`,
           `$f+kg=0$으로 놓고 점을 넣었으나 $k$의 값을 잘못 구하였다.`,
-          `두 식에 점을 넣은 값을 먼저 구하여 $k$에 대한 식을 세워도 된다.`,
+          `두 식에 점을 넣은 값을 먼저 구하여 $k$에 대한 식을 세워도 되고, $f+k\\times(\\text{공통현의 식})=0$으로 놓아도 된다. 두 교점의 좌표를 구하여 세 점을 지나는 원의 방정식을 연립하여 세우거나, 중심을 두 원의 중심을 잇는 직선 위의 점으로 놓고 교점과 주어진 점까지의 거리가 같음을 써도 된다. 식을 바르게 세우면 이 기준, 원을 정하는 값을 바르게 구하면 다음 기준의 점수를 준다. $k\\neq-1$임을 적지 않아도 만점이다.`,
           `점을 넣어 얻은 식에서 $k$의 부호를 바꾸었다.`,
           undefined,
           { evidence: "f + kg 에 점을 넣어 구한 k" },
@@ -205,7 +233,7 @@ export const throughWritten = spec<Args>({
         [
           `$k=${ft(s.k)}$를 넣어 정리하면 $${raw}$이고, 양변을 $${ft(s.d)}$로 나누면 $x^{2}+y^{2}${tail(s.A, s.B, s.C)}=0$이다.`,
           `$k$를 넣어 정리했으나 $${ft(s.d)}$로 나누는 과정에서 일차항이나 상수항의 값을 잘못 구하였다. 앞 기준의 $k$가 틀렸어도 그 값으로 바르게 정리했으면 여기서 다시 깎지 않는다.`,
-          `$x^{2}$, $y^{2}$의 계수로 나누지 않고 바로 완전제곱식으로 고쳐도 된다.`,
+          `$x^{2}$, $y^{2}$의 계수로 나누지 않고 바로 완전제곱식으로 고쳐도 된다. 앞 기준의 다른 풀이로 원을 정하는 값을 바르게 구했으면 이 기준의 점수를 준다.`,
           `$x^{2}$, $y^{2}$의 계수 $${ft(s.d)}$로 나누지 않고 일차항과 상수항을 그대로 읽었다.`,
           undefined,
           { evidence: "계수로 나눈 원의 방정식" },

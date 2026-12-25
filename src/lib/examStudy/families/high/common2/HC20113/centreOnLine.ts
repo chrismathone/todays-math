@@ -87,7 +87,14 @@ function solve(...g: Args) {
     return b === 0 ? NaN : -(l * f[0] + m * f[1] - 2 * c) / b;
   })();
   const slips = [valueAt(ask, f, gg, signK), valueAt(ask, f, gg, undivK)];
-  return { f, gg, top, bottom, k, answer, slips, signK, undivK };
+  // 검토 HC20113a 가 — 핵심 실수: 두 식을 더하기만(k = 1) · 구한 k 를 반대 식에 붙임(kf + g) · 주어진 원의 값을 그대로
+  const core = [
+    valueAt(ask, f, gg, 1),
+    valueAt(ask, gg, f, k),
+    askOf(ask, f[0], f[1], f[2]),
+    askOf(ask, gg[0], gg[1], gg[2]),
+  ];
+  return { f, gg, top, bottom, k, answer, slips, signK, undivK, core };
 }
 
 function bad(...g: Args): string | false {
@@ -123,7 +130,23 @@ function bad(...g: Args): string | false {
   )
     return "계수가 큼";
   if (s.answer === 0 || Math.abs(s.answer) > 99) return "답이 0 이거나 큼";
+  // 직선의 계수 하나를 바꿔도 답이 같으면 그 수가 답에 쓰이지 않는다(변조 — 두 중심의 한 좌표가 같을 때 생긴다)
+  for (const [dl, dm, dc] of [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [0, -2 * m, 0],
+  ] as const) {
+    if (dl === 0 && dm === 0 && dc === 0) continue;
+    // 축에 평행한 직선은 x = v · y = v 로 인쇄되어 v 만 발문에 나온다
+    if ((l === 0 || m === 0) && dc === 0) continue;
+    const t = solve(br, g[1], h1, k1, R1, h2, k2, R2, l + dl, m + dm, c + dc);
+    if (Number.isFinite(t.answer) && Math.abs(t.answer - s.answer) < 1e-9)
+      return "직선의 계수가 답에 쓰이지 않음";
+  }
   if (s.slips.some((v) => v === s.answer)) return "실수의 값이 정답과 같다";
+  if (s.core.some((v) => Math.abs(v - s.answer) < 1e-9))
+    return "핵심 실수의 값이 정답과 같다";
   if ([...s.f, ...s.gg, l, m, c].map(Math.abs).includes(Math.abs(s.answer)))
     return "답이 발문의 수와 같다";
   return false;
@@ -158,6 +181,18 @@ const LINES: [number, number, number][] = [
       return gcd(gcd(l, m), c) === 1;
     }),
 ];
+/** 검토(HC20113a)를 지난 조건. 48(두 식을 더하기만 해도 정답 — 검토의 새 원 (x+3)²+y²=20 은 앞 차시가 쓴 원이라 다른 수) · 50 · 52(k 가 −2 에 몰림 — 양수 k)를 바꿨다. 기울어진 직선 쪽 49 도 양수 k 로 바꿔 보았으나 두 중심의 x 좌표가 같아 직선의 y 계수가 답에 쓰이지 않아(변조) 되돌리고 축에 평행한 50 을 바꿨다. 이 목록의 차례가 고른 차례다. */
+const REVIEWED: Args[] = [
+  [1, 0, 0, -2, 8, 2, 3, 11, 1, -1, 4],
+  [0, 0, 0, 2, 8, -3, -4, 26, 1, 0, 2],
+  [1, 0, -4, 4, 25, 2, 4, 26, 1, -3, 4],
+  [0, 1, -4, -4, 27, -1, -4, 6, 1, 0, 2],
+  [1, 0, 4, -2, 23, 4, 1, 18, 1, -2, 4],
+  [0, 1, -1, -4, 17, 0, 4, 24, 1, 0, -1],
+  [1, 1, -4, 0, 5, -2, 2, 15, 3, -1, 6],
+  [0, 0, -1, -4, 17, 4, 1, 22, 1, 0, -3],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -195,14 +230,18 @@ const lineText = (l: number, m: number, c: number) =>
           [m, "y"],
           [c, ""],
         ])}=0`;
-/** 분수식의 글: 분자 p + qk, 분모 r(1 + k) */
-const frac = (p: number, q: number, r: number) =>
-  p === 0 && q === 0
-    ? "0"
-    : `\\dfrac{${poly([
-        [p, ""],
-        [q, "k"],
-      ])}}{${r === 1 ? "" : r === -1 ? "-" : r}(1+k)}`;
+/** 분수식의 글: 분자 p + qk, 분모 r(1 + k) — 공약수로 약분한다(검토 HC20113a 마) */
+const gcd3 = (a: number, b: number): number =>
+  b ? gcd3(b, a % b) : Math.abs(a);
+const frac = (p0: number, q0: number, r0: number) => {
+  if (p0 === 0 && q0 === 0) return "0";
+  const g = gcd3(gcd3(p0, q0), r0) || 1;
+  const [p, q, r] = [p0 / g, q0 / g, r0 / g];
+  return `\\dfrac{${poly([
+    [p, ""],
+    [q, "k"],
+  ])}}{${r === 1 ? "1+k" : r === -1 ? "-(1+k)" : `${r}(1+k)`}}`;
+};
 
 export const centreOnLine = spec<Args>({
   key: KEY,
@@ -226,7 +265,7 @@ export const centreOnLine = spec<Args>({
     when: "중심의 부호를 바꿔 넣은 값 · (1 + k) 로 나누지 않고 중심을 읽은 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "f + kg = 0 · (1 + k) 로 나눠 중심을 k 의 식으로 · 직선에 넣어 k · 완전제곱식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.slice(1).join("|"),
     same: (...a) => {
@@ -286,8 +325,8 @@ export const centreOnLine = spec<Args>({
               })
               .join("")}${c === 0 ? "" : c > 0 ? `+${c}` : c}=0$`;
     const lin = `${poly([
-      [s.top, ""],
-      [s.bottom, "k"],
+      [-s.top, ""],
+      [-s.bottom, "k"],
     ])}=0`;
     const last = ask
       ? `따라서 중심의 좌표는 $${pt(X, Y)}$이므로 $a+b=${ft(s.answer)}$이다.`
@@ -298,9 +337,9 @@ export const centreOnLine = spec<Args>({
       slots: [ft1, ft2, line],
       answer: `$${ft(s.answer)}$`,
       steps: [
-        `두 원의 교점을 지나는 원의 방정식은 $(${ft1.replace("=0", "")})+k(${ft2.replace("=0", "")})=0$ ($k\\neq-1$)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되기 때문이다.`,
+        `두 원의 교점을 지나는 원의 방정식은 $(${ft1.replace("=0", "")})+k(${ft2.replace("=0", "")})=0$ ($k\\neq-1$)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되기 때문이다. 이 식은 둘째 원을 나타내지 못하지만, 둘째 원의 중심은 주어진 직선 위에 있지 않으므로 구하는 원은 둘째 원이 아니다.`,
         `$x^{2}$, $y^{2}$의 계수가 $1+k$이므로 양변을 $1+k$로 나누어 중심을 읽으면 중심의 좌표는 $${centre}$이다.`,
-        `중심이 직선 $${line}$ 위에 있으므로 ${into}이고, 양변에 $-2(1+k)$를 곱하여 정리하면 $${lin}$, 곧 $k=${ft(s.k)}$이다.`,
+        `중심이 직선 $${line}$ 위에 있으므로 ${into}이고, 양변에 $2(1+k)$를 곱하여 정리하면 $${lin}$, 곧 $k=${ft(s.k)}$이다.`,
         `$k=${ft(s.k)}$를 넣고 양변을 $${ft(d)}$로 나누면 $x^{2}+y^{2}${tail(A, B, C)}=0$이고, 완전제곱식으로 고치면 $${standard(X, Y, r2)}$이다.`,
         last,
       ],

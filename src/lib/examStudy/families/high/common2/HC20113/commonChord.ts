@@ -36,6 +36,8 @@ type Args = [
   k2: number,
   R2: number,
   pos: number,
+  /** 1 이면 부호만 반대인 두 오답(x 항 · 상수항의 부호) 가운데 상수항 쪽을 빼고 다른 실수의 값을 쓴다(검토 HC20113a 다) */
+  noPair?: number,
 ];
 const BRANCH = [
   "두 원 모두 일반형",
@@ -48,7 +50,7 @@ type Cand = { v: number; why: string };
 const mn = (a: number, b: number, c: number) =>
   b === 0 ? NaN : -a / b - c / b;
 
-function solve(...[form, h1, k1, R1, h2, k2, R2, pos]: Args) {
+function solve(...[form, h1, k1, R1, h2, k2, R2, pos, noPair]: Args) {
   const [A1, B1, C1] = general(h1, k1, R1);
   const [A2, B2, C2] = general(h2, k2, R2);
   const [a, b, c] = [A1 - A2, B1 - B2, C1 - C2];
@@ -84,6 +86,7 @@ function solve(...[form, h1, k1, R1, h2, k2, R2, pos]: Args) {
       why: "이차항의 계수가 $2$인 원의 양변을 $2$로 나누지 않고 일차항과 상수항을 그대로 뺐다.",
     });
   const seen = new Set([answer]);
+  if (noPair) cands.splice(1, 1);
   const uniq = cands.filter(
     (w) => Number.isFinite(w.v) && !seen.has(w.v) && (seen.add(w.v), true),
   );
@@ -93,7 +96,8 @@ function solve(...[form, h1, k1, R1, h2, k2, R2, pos]: Args) {
     low.length === pos && high.length === 4 - pos
       ? [...low, ...high]
       : undefined;
-  return { a, b, c, m, n, answer, wrongs, A2, B2, C2 };
+  const constAdd = mn(a, b, C1 + C2);
+  return { a, b, c, m, n, answer, wrongs, A2, B2, C2, constAdd };
 }
 
 const isDen = (v: number) => Number.isInteger(v);
@@ -109,6 +113,8 @@ function bad(...g: Args): string | false {
   if (!Number.isInteger(s.m) || !Number.isInteger(s.n))
     return "기울기 · 절편이 정수가 아님";
   if (s.answer === 0) return "답이 0";
+  // 검토 HC20113a 가: 두 식을 뺄 때 상수항을 더해도(둘째 원의 상수항이 0) 정답이 되는 조건
+  if (s.constAdd === s.answer) return "상수항을 더해도 정답";
   const [A1, B1, C1] = general(h1, k1, R1);
   if ([A1, B1, C1, s.A2, s.B2, s.C2].some((v) => Math.abs(v) > 30))
     return "계수가 큼";
@@ -138,6 +144,20 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 검토(HC20113a)를 지난 조건. 1(상수항을 더해도 정답 → 우변 15) · 5 · 8(부호만 반대인 오답 쌍 → 쌍이 없는 새 수) · 6(쌍을 뺌) 을 바꿨다. 이 목록의 차례가 고른 차례다. */
+const REVIEWED: Args[] = [
+  [0, -3, 0, 13, -1, -1, 18, 4],
+  [1, 1, 3, 6, -2, 4, 8, 3, 1],
+  [2, 1, 4, 11, 3, 3, 10, 2, 1],
+  [0, -3, -4, 6, -1, -3, 13, 0],
+  [1, -3, 2, 12, -4, 1, 8, 1, 1],
+  [2, 1, -3, 26, 4, -2, 8, 4],
+  [0, 1, -1, 19, 4, 0, 17, 2],
+  [1, -3, 3, 6, -1, 4, 15, 1, 1],
+  [2, 0, 0, 24, -1, 1, 18, 3],
+  [0, 1, -2, 14, 4, -3, 8, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -221,7 +241,7 @@ export const commonChord = spec<Args>({
     when: "오답 넷(설명대로 끝까지 셈한 값)이 서로 다르고 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "이차항의 계수 맞추기 · 두 식 빼기 · y 에 대해 풀기",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.slice(0, 7).join("|"),
     same: (...a) => {

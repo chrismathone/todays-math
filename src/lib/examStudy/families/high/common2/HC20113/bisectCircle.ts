@@ -194,6 +194,16 @@ function bad(...g: Args): string | false {
   return false;
 }
 
+/** 검토(HC20113a)를 지난 조건(통과 — 바꾼 것 없음). 이 목록의 차례가 고른 차례다. */
+const REVIEWED: Args[] = [
+  [1, 4, -2, -29, 4, 3, 24, -3, -2],
+  [0, -1, -4, 0, -3, -2, 12, 0, 0],
+  [1, 2, 2, -29, -3, 3, 11, -4, 3],
+  [0, 1, 4, 0, -3, 4, 18, 0, 0],
+  [1, -1, 4, 1, -4, 4, 7, -5, 4],
+  [0, -2, 3, 0, -2, -1, 23, 0, 0],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= (() => {
@@ -269,7 +279,7 @@ export const bisectCircle = spec<Args>({
     when: "거꾸로 C₁ 의 중심을 넣은 값 · C₂ 의 중심의 부호를 바꾼 값 · 상수항을 더한 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "둘레를 이등분 = 공통현이 중심을 지남 · 두 식 빼기 · 중심 넣기",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {

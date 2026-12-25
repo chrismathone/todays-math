@@ -68,6 +68,14 @@ function solve(...g: Args) {
     sd === 0 ? NaN : askOf(ask, sa / sd, sb / sd, sc / sd),
     askOf(ask, a, b, c),
   ];
+  // 검토 HC20113a 가 — 핵심 실수: 두 식을 더하기만(k = 1) · 구한 k 를 반대 식에 붙임(kf + g) · 주어진 원의 값을 그대로
+  const [ra, rb, rc, rd] = [k * A1 + A2, k * B1 + B2, k * C1 + C2, k + 1];
+  const core = [
+    askOf(ask, (A1 + A2) / 2, (B1 + B2) / 2, (C1 + C2) / 2),
+    rd === 0 ? NaN : askOf(ask, ra / rd, rb / rd, rc / rd),
+    askOf(ask, A1, B1, C1),
+    askOf(ask, A2, B2, C2),
+  ];
   return {
     A1,
     B1,
@@ -87,6 +95,7 @@ function solve(...g: Args) {
     C,
     answer,
     slips,
+    core,
   };
 }
 
@@ -112,6 +121,7 @@ function bad(...g: Args): string | false {
     return "구하는 원의 계수가 큼";
   if (s.answer === 0 || Math.abs(s.answer) > 99) return "답이 0 이거나 큼";
   if (s.slips.some((v) => v === s.answer)) return "실수의 값이 정답과 같다";
+  if (s.core.some((v) => v === s.answer)) return "핵심 실수의 값이 정답과 같다";
   if (
     [s.A1, s.B1, s.C1, s.A2, s.B2, s.C2, p, q]
       .map(Math.abs)
@@ -130,6 +140,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 검토(HC20113a)를 지난 조건. 21 · 22 · 25 를 바꿨다(핵심 실수로도 정답 · k 가 −2 에 몰림) — 21 은 검토의 새 원 (x−3)²+y²=29 가 앞 차시가 쓴 원이라 다른 수(k = 4). 22 는 검토의 새 수(점 (2, 1))로 두면 «원점이 아닌 점» 갈래가 절반을 넘어 원점을 지나는 다른 수(k = −4)로 바꿨다. 이 목록의 차례가 고른 차례다. */
+const REVIEWED: Args[] = [
+  [1, 0, -1, -1, 12, 4, -1, 27, -1, -3],
+  [0, 0, 0, 3, 21, 3, 0, 12, 0, 0],
+  [1, 1, -2, -3, 21, 3, 1, 24, -2, 2],
+  [0, 1, 0, 3, 21, 1, -4, 23, 0, 0],
+  [1, 0, 2, 3, 7, -2, -1, 19, -4, 1],
+  [0, 0, 0, 4, 19, -2, 0, 5, 0, 0],
+  [1, 1, -4, 1, 22, 2, 2, 14, 0, -1],
+  [0, 1, -1, -1, 12, 1, 0, 6, 0, 0],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -163,7 +185,7 @@ const circleText = (h: number, k: number, R: number) =>
 export const throughPoint = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "두 원의 교점과 한 점을 지나는 원",
   ability: "calculation",
   plan: "두 원의 교점을 지나는 도형을 f + kg = 0 으로 놓고 주어진 점을 넣어 k 를 구한다. x², y² 의 계수 1 + k 로 나누어 일반형으로 쓰고 완전제곱식으로 고친다.",
@@ -181,7 +203,7 @@ export const throughPoint = spec<Args>({
     when: "k 의 부호를 바꾼 값 · (1 + k) 로 나누지 않고 읽은 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "f + kg = 0 으로 놓기 · 점 넣어 k · (1 + k) 로 나눔 · 완전제곱식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.slice(1).join("|"),
     same: (...a) => {
@@ -233,7 +255,7 @@ export const throughPoint = spec<Args>({
       slots: [f, gg, pt(p, q)],
       answer: `$${ft(s.answer)}$`,
       steps: [
-        `두 원의 교점을 지나는 도형의 방정식은 $(${f.replace("=0", "")})+k(${gg.replace("=0", "")})=0$ ($k$는 실수)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되므로, 구하는 원은 $k\\neq-1$인 경우이다.`,
+        `두 원의 교점을 지나는 도형의 방정식은 $(${f.replace("=0", "")})+k(${gg.replace("=0", "")})=0$ ($k$는 실수)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되므로, 구하는 원은 $k\\neq-1$인 경우이다. 이 식은 둘째 원을 나타내지 못하지만, 주어진 점이 둘째 원 위에 있지 않으므로 구하는 원은 둘째 원이 아니다.`,
         `이 원이 점 $${pt(p, q)}$를 지나므로 $x=${p}$, $y=${q}$를 넣으면 ${put}이고 $k=${ft(s.k)}$이다.`,
         `$k=${ft(s.k)}$를 넣어 정리하면 $${raw}$이고, 양변을 $${ft(s.d)}$로 나누면 $x^{2}+y^{2}${tail(s.A, s.B, s.C)}=0$이다.`,
         `완전제곱식으로 고치면 $${standard(X, Y, r2)}$이다.`,
