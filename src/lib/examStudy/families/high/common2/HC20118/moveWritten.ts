@@ -22,6 +22,7 @@ import {
   plusText,
   pt,
   readEq,
+  poly,
   readLine,
   rootText,
   scrub,
@@ -202,6 +203,9 @@ export const moveWritten = spec<Args>({
     const [xr, yr] = [plusText("x", m), plusText("y", n)];
     const name = br === 0 ? "원" : "직선";
     const reason = `옮긴 ${name} 위의 점을 $(x, y)$라 하면 이 점은 처음 ${name} 위의 점을 $x$축의 방향으로 $${m}$만큼, $y$축의 방향으로 $${n}$만큼 옮긴 것이므로 옮기기 전의 점은 $(${xs}, ${ys})$이고, 그 점이 처음 ${name} 위에 있다.`;
+    // 첫 검토: 다른 풀이의 점수 — 처음 도형 위의 점 (x′, y′) 로 둔 풀이는 만점, 중심이나 두 점을 옮긴 풀이는 까닭까지면 만점 · 식만이면 1점
+    const altScore = (how: string) =>
+      `처음 ${name} 위의 점을 $(x', y')$, 옮긴 점을 $(x, y)$라 하고 $x'=${xs}$, $y'=${ys}$를 처음 식에 넣은 풀이는 만점이다. ${how} 구한 풀이는, 얻은 식이 $x$ 대신 $${xs}$, $y$ 대신 $${ys}$를 넣은 식과 같다는 것과 그 까닭까지 밝히면 만점, 식만 구하면 $1$점이다. 다음 기준은 식이 맞으면 점수를 준다.`;
     const partial = `$x$ 대신 $${xs}$, $y$ 대신 $${ys}$를 넣는다는 것만 쓰고 옮기기 전의 점이 처음 ${name} 위에 있다는 까닭을 쓰지 않았다.`;
     let c1: (string | undefined | { evidence: string })[];
     let c2: typeof c1;
@@ -215,7 +219,9 @@ export const moveWritten = spec<Args>({
       c1 = [
         `${reason} 따라서 처음 원의 방정식의 $x$ 대신 $${xs}$, $y$ 대신 $${ys}$를 넣은 $${subbed}$이 옮긴 원의 방정식이다.`,
         partial,
-        `완전제곱식으로 고쳐 중심 $${pt(h, k)}$을 $${pt(h + m, k + n)}$으로 옮기고 반지름의 길이가 그대로임을 써서 구한 풀이는 이 기준에서 부분 점수를 주고, 다음 기준은 식이 맞으면 점수를 준다.`,
+        altScore(
+          `중심 $${pt(h, k)}$을 $${pt(h + m, k + n)}$으로 옮기고 반지름의 길이가 그대로임을 써서`,
+        ),
         `$x$ 대신 $${xr}$, $y$ 대신 $${yr}$를 넣어 거꾸로 옮겨 중심이 $${pt(h - m, k - n)}$인 원을 얻었다.`,
         undefined,
         { evidence: "넣는 식과 그 까닭" },
@@ -237,20 +243,20 @@ export const moveWritten = spec<Args>({
       c1 = [
         `${reason} 따라서 처음 직선의 방정식의 $x$ 대신 $${xs}$, $y$ 대신 $${ys}$를 넣은 $${subbed}$이 옮긴 직선의 방정식이다.`,
         partial,
-        `처음 직선 위의 두 점을 각각 옮겨 그 두 점을 지나는 직선으로 구한 풀이는 이 기준에서 부분 점수를 주고, 다음 기준은 식이 맞으면 점수를 준다.`,
+        altScore("처음 직선 위의 두 점을 옮겨"),
         `$x$ 대신 $${xr}$, $y$ 대신 $${yr}$를 넣어 거꾸로 옮겨 $${lineOf(a0, b0, c0 + a0 * m + b0 * n)}$을 얻었다.`,
         undefined,
         { evidence: "넣는 식과 그 까닭" },
       ];
       c2 = [
         `정리하면 옮긴 직선은 $${lineOf(a0, b0, c)}$이고, $x=0$을 넣으면 $y=${s.value}$이다.`,
-        `넣은 식은 바르게 세웠으나 정리하며 상수항을 잘못 구하였다. 앞 기준의 식이 틀려도 그 식으로 바르게 정리했으면 다시 깎지 않는다.`,
+        `넣은 식은 바르게 세웠으나 정리하며 상수항 또는 $y$절편을 잘못 구하였다. 앞 기준의 식이 틀려도 그 식으로 바르게 정리했으면 다시 깎지 않는다.`,
         `기울기는 그대로이므로 처음 직선 위의 한 점을 옮긴 점을 지나고 기울기가 같은 직선으로 구해도 된다.`,
-        `$y$ 대신 $${ys}$를 넣지 않아 $${lineOf(a0, b0, c0 - a0 * m)}$을 얻었다.`,
+        expandSlip(b0, n, lineOf(a0, b0, c0 - a0 * m + b0 * n)),
         undefined,
         { evidence: "옮긴 직선과 y절편" },
       ];
-      check = `옮긴 직선의 $x$, $y$의 계수는 처음 직선과 같다. 평행이동은 기울기를 바꾸지 않기 때문이다.`;
+      check = `식을 정리해도 $x$, $y$의 계수는 그대로이고 상수항만 바뀌므로 옮긴 직선의 기울기는 처음 직선과 같다.`;
       last = `따라서 옮긴 직선의 $y$절편은 $${s.value}$이다.`;
     }
     return scrub({
@@ -286,6 +292,22 @@ export const moveWritten = spec<Args>({
       : res(num(got.answer), [E(got.subbed)], [eq("y", got.answer)]);
   },
 });
+
+/**
+ * 직선 기준 2 의 흔한 오류(첫 검토): b(y − n) 을 풀 때 상수의 부호를 잘못 써 얻은 직선.
+ * b = 1 이면 «(y − n) 의 −n 을 +n 으로», 아니면 «b(y − n) 을 by + bn 으로».
+ */
+function expandSlip(b: number, n: number, wrongLine: string) {
+  const ys = minusText("y", n);
+  if (b === 1)
+    return `$(${ys})$의 $${-n > 0 ? "+" : ""}${-n}$을 $${n > 0 ? "+" : ""}${n}$로 써서 $${wrongLine}$을 얻었다.`;
+  const coef = b === -1 ? "-" : String(b);
+  const wrong = poly([
+    [b, "y"],
+    [b * n, ""],
+  ]);
+  return `$${coef}(${ys})$를 $${wrong}$로 풀어 $${wrongLine}$을 얻었다.`;
+}
 
 /** 처음 식에 x − m, y − n 을 넣은 식의 좌변 */
 function subLeft(form: number, f: readonly number[], m: number, n: number) {
