@@ -17,6 +17,7 @@ import {
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/high-load-plan-20261225.json";
 import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
+import { strayTex } from "../helpers/strayTex";
 
 /** 검토가 정한 상한(fix-mid1a) */
 const CAP = { "H1-111": 10, "H1-112": 12 } as const;
@@ -371,6 +372,22 @@ describe("H1-112 · 두 이차함수와 실근의 개수", () => {
     });
     expect(new Set(keys).size, keys.join("\n")).toBe(keys.length);
   });
+});
+
+describe("common4 — 수식 밖에 TeX 명령이 남지 않는다", () => {
+  it.each(["H1-111", "H1-112"] as const)(
+    "%s — 발문 · 답 · 해설 · 보기",
+    (id) => {
+      for (const p of problems(id))
+        for (const t of [
+          p.content,
+          p.answer,
+          p.solution,
+          ...(p.distractors ?? []),
+        ])
+          expect(strayTex(t), t).toEqual([]);
+    },
+  );
 });
 
 describe("common4 — 싣는 수와 목록", () => {

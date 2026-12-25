@@ -188,6 +188,7 @@ function finiteSetup(D: number, qk: number, s: number) {
   return {
     eq: `${term(a, "x")}+${b}=${term(c, "x")}+${term(qk, "k")}+${d}`,
     a,
+    b,
     c,
   };
 }
@@ -331,6 +332,10 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
     if (!isSum && kMax === 9) return null;
     if (nine && !isSum && Math.max(...three) === kMax) return null;
     const ansQ = isSum ? q(sum(fin)) : xOf(kMax);
+    // 실수 ⑶ 이항에서 부호를 틀림 — 분자가 qk+(d+b) 가 되어 같은 풀이로 가장 큰 해를 구한 값(1차 재검토 fix-mid1c)
+    const sWrong = s + 2 * finiteSetup(D, qk, s).b;
+    const finWrong = ks.filter((k) => (qk * k + sWrong) % odd === 0);
+    const signX = finWrong.length ? q(qk * finWrong.at(-1)! + sWrong, D) : null;
     const wrongs: Wrong[] = isSum
       ? [
           ...(nine ? [{ t: `${sum(three)}`, v: sum(three) }] : []), // 3 의 배수면 된다고 본 값
@@ -345,14 +350,17 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
         ]
       : [
           ...(nine ? [xOf(Math.max(...three))] : []), // 3 의 배수면 된다고 본 값
-          xOf(9), // 가장 큰 k 의 해
+          ...(signX ? [signX] : []), // 이항할 때 부호를 틀린 값
           ...fin.slice(0, -1).reverse().map(xOf), // 다른 유한소수
           xOf(kMax + 1),
+          xOf(9), // 가장 큰 k 의 해
           q(qk * kMax + s + 1, D),
         ].map((x) => ({ t: qTex(x), v: x.n / x.d }));
     const ansV = ansQ.n / ansQ.d;
     if (wrongs.slice(0, nine ? 2 : 1).some((w) => Math.abs(w.v - ansV) < 1e-9))
       return null;
+    // 순환소수인 보기를 지우고 가장 큰 것을 골라도 맞지 않게 — 유한소수이면서 정답보다 큰 보기(부호를 틀린 값)를 둔다
+    if (!isSum && !(signX && signX.n / signX.d > ansV)) return null;
     const distractors = fourWrongs(ansV, wrongs);
     if (!distractors) return null;
     return {
@@ -442,20 +450,32 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
   };
 }
 
+/**
+ * 분자(qk+s)와 그 분자가 되어야 할 배수가 같으면 찾는 k 까지 같다 — 꼴이 달라도 하나만 고른다
+ * (1차 재검토 fix-mid1c: 3k+6 이 9 의 배수 · k+5 가 3 의 배수가 두 번씩 나왔다).
+ */
+function finiteDistinct(rng: Rng): Candidate<MidGapBody> | null {
+  const c = finiteCandidate(rng);
+  if (!c) return null;
+  const f = c.body.facts as { D: number; q: number; s: number };
+  return { ...c, distinct: [`N${f.q}|${f.s}|${oddPart(f.D)}`] };
+}
+
 export const FINITE_CATALOG = catalogPicker(() =>
-  buildCatalog(finiteCandidate, {
+  buildCatalog(finiteDistinct, {
     seedBase: 2026122501,
     tries: 80000,
     quotas: {
       mc: 2,
       sum: 2,
       sum9: 1,
+      // fmax9 를 count9 앞에 — 분자가 같을 때 남길 쪽(fix-mid1c: 9 를 바꾸고 1 을 둔다)
+      fmax9: 1,
       count: 1,
       count9: 1,
       two: 1,
       two9: 1,
       fsum: 1,
-      fmax9: 1,
       fmax: 1,
     },
     groupCap: 2,

@@ -24,6 +24,7 @@ import { generateMiddleProblem } from "@/lib/middle/generate";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261225.json";
 import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
+import { strayTex } from "../helpers/strayTex";
 
 const IDS = ["M2-111", "M3-111", "M3-112", "M3-113", "M3-114"] as const;
 /** 검토가 정한 상한(fix-mid1a) */
@@ -129,6 +130,19 @@ const lineGap = (p: XY, a: XY, b: XY) =>
   dist(a, b);
 
 // ── 공통: 수 · 꼴 · 난도 ──
+
+describe("midF — 수식 밖에 TeX 명령이 남지 않는다", () => {
+  it.each(IDS)("%s — 발문 · 답 · 해설 · 보기", (id) => {
+    for (const p of problems(id))
+      for (const t of [
+        p.content,
+        p.answer,
+        p.solution,
+        ...(p.distractors ?? []),
+      ])
+        expect(strayTex(t), t).toEqual([]);
+  });
+});
 
 describe("midF — 싣는 수와 목록", () => {
   it.each(IDS)(
@@ -269,6 +283,52 @@ describe("M2-111 · 유한소수로 나타낼 수 없는 해", () => {
           ).toContainEqual(finiteAnswer(p, three));
       }
     }
+  });
+  it("분자(qk+s)와 그 분자가 되어야 할 배수가 같은 문항은 꼴이 달라도 하나뿐이다(fix-mid1c)", () => {
+    uniqueKeys(
+      planned("M2-111").map((p) => {
+        const { numer, odd } = finiteRead(p.content);
+        return `${numer(1) - numer(0)}k+${numer(0)}|${odd}`;
+      }),
+    );
+  });
+  it("가장 큰 해를 묻는 꼴 — 순환소수인 보기를 지우고 가장 큰 것을 골라도 정답이 아니다(이항 부호를 틀린 값)", () => {
+    let seen = 0;
+    for (const p of planned("M2-111")) {
+      if (!p.content.includes("가장 큰 것")) continue;
+      seen += 1;
+      const { numer, D } = finiteRead(p.content);
+      const ans = answerValue(p);
+      /** 분자 n / 분모 D 가 유한소수인가 */
+      const finiteOf = (n: number) => {
+        let y = D / gcd(n, D);
+        while (y % 2 === 0) y /= 2;
+        while (y % 5 === 0) y /= 5;
+        return y === 1;
+      };
+      // 보기는 모두 분모가 D 의 약수인 분수다
+      const finite = (p.distractors ?? [])
+        .map((d) => latexValue(bare(d)))
+        .filter((v) => finiteOf(Math.round(v * D)));
+      expect(
+        finite.some((v) => v > ans + 1e-9),
+        p.content,
+      ).toBe(true);
+      // 그 값은 이항에서 부호를 틀린 분자 qk+(d+b) 로 같은 풀이를 한 답이다
+      const [qk, s] = [numer(1) - numer(0), numer(0)];
+      const m = /(\d+)x\+(\d+)=/.exec(p.content)!;
+      const sWrong = s + 2 * Number(m[2]);
+      const ok = Array.from({ length: 9 }, (_, i) => i + 1).filter((k) =>
+        finiteOf(qk * k + sWrong),
+      );
+      expect(ok.length).toBeGreaterThan(0);
+      const wrong = (qk * ok.at(-1)! + sWrong) / D;
+      expect(
+        (p.distractors ?? []).map((d) => latexValue(bare(d))),
+        p.content,
+      ).toContainEqual(wrong);
+    }
+    expect(seen).toBe(2);
   });
   it("공약수를 묶어 낸 해설 — «…이므로 …가 …의 배수»", () => {
     let seen = 0;

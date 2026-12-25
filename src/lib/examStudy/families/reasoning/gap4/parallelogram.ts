@@ -77,9 +77,12 @@ const COS: Record<number, string> = {
 function make({ A, c, bd, obtuse }: (typeof SPECS)[number]): Case {
   const { ah, bh2, hd, ad, bhTex, areaTex, other } = geometry(A, c, bd, obtuse);
   const answer = answerOf(ad, areaTex);
-  const where = obtuse
-    ? m`점 $${r("D")}$는 $${r("A")}$와 $${r("H")}$ 사이에 있어 $${seg("AD")}=${ah}-${hd}=${ad}$`
-    : m`점 $${r("H")}$는 $${r("A")}$와 $${r("D")}$ 사이에 있어 $${seg("AD")}=${ah}+${hd}=${ad}$`;
+  // 단위는 수식 안에 둔다 — 밖에 두면 «\,\mathrm{cm}» 이 글자로 찍힌다(1차 재검토 fix-mid1c 막는 흠 1).
+  const whereOpen = obtuse
+    ? m`점 $${r("D")}$는 $${r("A")}$와 $${r("H")}$ 사이에 있어 $${seg("AD")}=${ah}-${hd}=${ad}`
+    : m`점 $${r("H")}$는 $${r("A")}$와 $${r("D")}$ 사이에 있어 $${seg("AD")}=${ah}+${hd}=${ad}`;
+  const where = `${whereOpen}$`;
+  const whereCm = `${whereOpen}${CM}$`;
   const [lo, hi] = [ah - hd, ah + hd].sort((x, y) => x - y);
   // 45° 에서는 sin 과 cos 이 같아 «AH 를 sin 으로 계산»이 오류가 아니다(1차 검토 fix-mid1b 막는 흠 2) —
   // 그때는 AB 를 그대로 AH 로 둔 실수를 쓴다.
@@ -96,7 +99,7 @@ function make({ A, c, bd, obtuse }: (typeof SPECS)[number]): Case {
       m`점 $${r("B")}$에서 직선 $${line("AD")}$에 내린 수선의 발을 $${r("H")}$라 하면 $${seg("BH")}=${abTex(A, c)}\sin ${deg(A)}=${abTex(A, c)}\times${SIN[A]}=${bhTex}$이고 $${seg("AH")}=${abTex(A, c)}\times${COS[A]}=${ah}$이다.`,
       m`직각삼각형 $${r("BHD")}$에서 $${seg("HD")}=\sqrt{${bd}^{2}-${bh2}}=${hd}$이다.`,
       m`점 $${r("D")}$는 직선 $${line("AD")}$ 위에서 $${r("H")}$로부터 $${hd}$만큼 떨어진 두 자리 가운데 하나에 있을 수 있고, 그때 $${seg("AD")}$는 $${ah}+${hd}=${ah + hd}$ 또는 $${ah}-${hd}=${ah - hd}$이다. 두 값 모두 양수라 조건이 없으면 $${seg("AD")}$가 하나로 정해지지 않는다.`,
-      m`$${ang("ADB")}$가 ${kind(obtuse)}이므로 ${where}${CM}이다. 다른 자리 $${seg("AD")}=${other}$에서는 $${ang("ADB")}$가 ${kind(!obtuse)}이어서 조건에 맞지 않는다.`,
+      m`$${ang("ADB")}$가 ${kind(obtuse)}이므로 ${whereCm}이다. 다른 자리 $${seg("AD")}=${other}$에서는 $${ang("ADB")}$가 ${kind(!obtuse)}이어서 조건에 맞지 않는다.`,
       m`넓이는 밑변 $${seg("AD")}$와 높이 $${seg("BH")}$의 곱이므로 $${ad}\times${bhTex}=${areaTex}${CM2}$이다.`,
       m`따라서 답은 ${answer}이다.`,
     ],

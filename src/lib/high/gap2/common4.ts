@@ -19,7 +19,7 @@ import { type GapBody, gapEntry } from "../gap/shared";
 import { q, qAdd, qMul, qSub, qTex, qValue, type Q } from "../numbers";
 import { $, pickOne, randInt } from "../pick";
 import { factorParen, factorTex, polyTex } from "../poly";
-import { eul, eun, ro } from "../josa";
+import { eul, eun, ga, ro } from "../josa";
 import type { HighTypeEntry } from "../types";
 
 type Valued = readonly [string, number];
@@ -278,7 +278,8 @@ function crossCandidate(rng: Rng): Candidate<GapBody> | null {
     tag: "cross",
     body: {
       content: [
-        `두 이차함수 $f(x)=${polyTex(f)}$, $g(x)=${polyTex(g)}$에 대하여 실수 $t$에 대한 방정식 $\\{f(x)-t\\}\\{g(x)-t\\}=0$의 서로 다른 실근의 개수를 $h(t)$라 하자.`,
+        // «실수 t에 대한 방정식»은 t 가 미지수인 방정식으로 읽힌다 — 개수 조건 꼴과 같은 말로(1차 재검토 fix-mid1c)
+        `두 이차함수 $f(x)=${polyTex(f)}$, $g(x)=${polyTex(g)}$${ga(polyTex(g))} 있다. 실수 $t$에 대하여 $x$에 대한 방정식 $\\{f(x)-t\\}\\{g(x)-t\\}=0$의 서로 다른 실근의 개수를 $h(t)$라 하자.`,
         "$h(t)=3$을 만족시키는 모든 실수 $t$의 값의 합을 구하시오.",
       ].join("\n"),
       answer: $(qTex(ans)),

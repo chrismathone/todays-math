@@ -12,6 +12,7 @@ import {
 import { gap4Targets } from "@/lib/examStudy/families/reasoning/gap4/targets";
 import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
+import { strayTex } from "../helpers/strayTex";
 
 const families = [...m2Gap4Families, ...m3Gap4Families];
 const nums = (s: string) => [...s.matchAll(/\d+/g)].map((x) => Number(x[0]));
@@ -180,6 +181,8 @@ describe("중등 보강 4차 서술형", () => {
           ...c.methods.flatMap((m) => Object.values(m)),
         ].join("\n");
         expect(josaFaults(text), c.content).toEqual([]);
+        // 발문 · 답 · 해설 · 기준 — 수식 밖에 TeX 명령이 남으면 지면에 글자로 찍힌다(fix-mid1c)
+        for (const t of text.split("\n")) expect(strayTex(t), t).toEqual([]);
         expect(c.steps.length).toBeGreaterThanOrEqual(5);
         for (const step of c.steps) expect(step).toMatch(/다\.$/);
         expect(c.content).toMatch(/설명하시오\.$/);

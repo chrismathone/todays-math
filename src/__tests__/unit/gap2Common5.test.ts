@@ -20,6 +20,7 @@ import {
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/high-load-plan-20261225.json";
 import { describeGapPages, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
+import { strayTex } from "../helpers/strayTex";
 
 const CAP = { "H1-113": 12, "H1-114": 12 } as const;
 describeGapPages("common5", GAP2_COMMON_5, ["H1-113", "H1-114"], {
@@ -110,6 +111,22 @@ function maxPAB(a: number, b: number, c: number, m: number, n: number) {
   return { area: best[0]!, t: best[1]!, L: B[0] - A[0] };
 }
 
+describe("common5 — 수식 밖에 TeX 명령이 남지 않는다", () => {
+  it.each(["H1-113", "H1-114"] as const)(
+    "%s — 발문 · 답 · 해설 · 보기",
+    (id) => {
+      for (const p of planned(id))
+        for (const t of [
+          p.content,
+          p.answer,
+          p.solution,
+          ...(p.distractors ?? []),
+        ])
+          expect(strayTex(t), t).toEqual([]);
+    },
+  );
+});
+
 describe("common5 — 싣는 수와 꼴", () => {
   it("목록은 상한만큼 · 계획의 수와 같다 · 꼴마다 정한 수", () => {
     for (const [id, cat] of [
@@ -132,14 +149,66 @@ describe("common5 — 싣는 수와 꼴", () => {
       expect(tags(PAB_CATALOG)).toContain(t);
   });
 
-  it("H1-114: 물은 것(최댓값 · P 의 좌표 · 상수)마다 |a| 와 두 교점의 x좌표의 차가 겹치지 않는다", () => {
+  it("H1-114: 물은 것이 달라도 |a| 와 두 교점의 x좌표의 차가 겹치지 않는다(fix-mid1c)", () => {
     const seen = new Set<string>();
     for (const it of PAB_CATALOG.catalog().items) {
       const f = it.body.facts as { a: number; al: number; be: number };
-      const ask = it.tag.startsWith("r") ? "r" : it.tag;
-      const k = `${ask}|${Math.abs(f.a)}|${f.be - f.al}`;
+      const k = `${Math.abs(f.a)}|${f.be - f.al}`;
       expect(seen.has(k), k).toBe(false);
       seen.add(k);
+    }
+  });
+
+  it("H1-113: 물은 것 · |a| · 두 교점의 x좌표의 차가 겹치지 않는다(fix-mid1c — 84 · 85 의 교점이 같았다)", () => {
+    const seen = new Set<string>();
+    for (const it of OAB_CATALOG.catalog().items) {
+      const f = it.body.facts as { a: number; al: number; be: number };
+      const k = `${it.tag.slice(0, -1)}|${Math.abs(f.a)}|${f.be - f.al}`;
+      expect(seen.has(k), k).toBe(false);
+      seen.add(k);
+    }
+  });
+});
+
+describe("H1-114 — 꼭짓점 · 교점의 자리 (fix-mid1c)", () => {
+  /** 발문의 식에 정답(라의 상수)을 넣어 포물선과 직선을 세운다 */
+  const curves = (p: GapProblem) => {
+    const r = read(p.content);
+    const k = p.content.includes("상수 $k$") ? value(p.answer) : 0;
+    return {
+      a: r.P.x2,
+      b: r.P.x1,
+      c: r.P.x0 + r.P.k * k,
+      m: r.L.x1,
+      n: r.L.x0 + r.L.k * k,
+    };
+  };
+  it("포물선의 꼭짓점은 두 교점 사이에 있고 가운데가 아니다 · 두 교점은 x축 위에 있지 않다", () => {
+    for (const p of planned("H1-114")) {
+      const { a, b, c, m, n } = curves(p);
+      const [A, B] = meet(a, b, c, m, n)!;
+      const tv = -b / (2 * a);
+      expect(tv > A[0] + 1e-9 && tv < B[0] - 1e-9, p.content).toBe(true);
+      expect(Math.abs(tv - (A[0] + B[0]) / 2)).toBeGreaterThan(1e-9);
+      expect(Math.abs(A[1]) > 1e-9 && Math.abs(B[1]) > 1e-9, p.content).toBe(
+        true,
+      );
+      // 꼭짓점을 P 로 잡은 넓이는 최댓값과 다르다(0 도 아니다)
+      const sv = tri([tv, a * tv * tv + b * tv + c], A, B);
+      const g = maxPAB(a, b, c, m, n)!;
+      expect(sv).toBeGreaterThan(1e-6);
+      expect(Math.abs(sv - g.area)).toBeGreaterThan(1e-6);
+    }
+  });
+  it("발문은 «그림과 같이»로 시작하고, 해설은 PQ 가 가운데에서 최대인 까닭을 쓰며 약분한다", () => {
+    for (const p of planned("H1-114")) {
+      expect(p.content.startsWith("그림과 같이 이차함수"), p.content).toBe(
+        true,
+      );
+      // |a|=2 에서 2(β−α)²/4 · 2(β−α)³/8 로 두지 않는다
+      expect(p.solution).not.toContain("\\dfrac{2(\\beta-\\alpha)");
+      if (p.content.includes("상수 $k$"))
+        expect(p.solution).toContain("$0$이므로 그래프의 축은");
     }
   });
 });
@@ -186,6 +255,8 @@ describe("H1-113 — 발문에서 다시 풀기", () => {
           Math.abs(ask(kk, cc) - value(p.answer)),
           `실수 ${kk},${cc}`,
         ).toBeGreaterThan(1e-9);
+      // 실수: 삼각형을 x절편에서 나눔 — 넓이 ½·|k/m|·(β−α) 로 푼 k 는 |m|=1 일 때만 정답과 같다(fix-mid1c 89)
+      expect(Math.abs(m), p.content).not.toBe(1);
     }
     expect(seen).toBeGreaterThanOrEqual(6);
   });
@@ -207,6 +278,12 @@ describe("H1-113 — 발문에서 다시 풀기", () => {
         ? hits.filter((m) => m > 0)
         : [hits[0]! * hits[1]!];
       expect(want.length, "양수인 m 은 하나").toBe(1);
+      // 해설은 두 교점이 y축의 어느 쪽인지를 αβ 의 부호로 가린다(fix-mid1c)
+      const e0 = meet(a, b, c, hits[0]!, n)!;
+      const prod = Math.round(e0[0][0] * e0[1][0]);
+      expect(p.solution, p.content).toContain(
+        `\\alpha\\beta=${prod}${prod < 0 ? "<" : ">"}0$이므로`,
+      );
       near(value(p.answer), want[0]!, p.content);
       // 실수: ½ 을 빠뜨림(β−α 가 절반) — 그때의 곱 · 양수 값도 정답이 아니다
       const L = (2 * r.area!) / Math.abs(n);
@@ -305,9 +382,9 @@ describe("common5 — 보기 · 같은 문항 · 난이도", () => {
           .join(",");
       return [t(f.al!, f.be!, f.m!), t(-f.be!, -f.al!, -f.m!)].sort()[0];
     };
-    // 다 · 라 — 물은 것(form 0 최댓값 · 1 P 의 좌표 · 2,3 상수)마다 |a| 와 교점의 차(옮겨도 같다)
+    // 다 · 라 — |a| 와 교점의 차(옮겨도 같다). 물은 것이 달라도 이 둘이 같으면 같은 문항(fix-mid1c)
     const keyP = (f: Record<string, number>) =>
-      `${Math.min(f.form!, 2)}|${Math.abs(f.a!)}|${f.be! - f.al!}`;
+      `${Math.abs(f.a!)}|${f.be! - f.al!}`;
     expect(new Set(planned("H1-113").map((p) => keyO(p.facts))).size).toBe(
       CAP["H1-113"],
     );
@@ -327,8 +404,15 @@ describe("common5 — 보기 · 같은 문항 · 난이도", () => {
       );
   });
 
-  it("그림은 모두 있고 좌표 · 답이 되는 수를 적지 않는다", () => {
-    for (const id of ["H1-113", "H1-114"])
+  it("H1-113 은 그림이 없다 — 두 교점이 y축의 어느 쪽인지는 학생이 가린다(fix-mid1c)", () => {
+    for (const p of planned("H1-113")) {
+      expect(p.figureSpec).toBeUndefined();
+      expect(p.content).not.toContain("그림");
+    }
+  });
+
+  it("H1-114 의 그림은 모두 있고 좌표 · 답이 되는 수를 적지 않는다", () => {
+    for (const id of ["H1-114"])
       for (const p of planned(id)) {
         expect(p.figureSpec).toBeTruthy();
         const texts =

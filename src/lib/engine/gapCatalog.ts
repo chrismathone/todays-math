@@ -22,6 +22,11 @@ export type Candidate<B> = {
   tag: string;
   /** 같은 묶음 — 상한을 둔다(없으면 상한 없음). */
   group?: string;
+  /**
+   * 고른 문항끼리 겹치면 안 되는 값 — 꼴이 달라도 하나만 고른다(예: 같은 분자 · 같은 배수).
+   * 앞의 꼴(`quotas` 차례)이 먼저 고른 것이 남는다. `key` 와 달리 후보를 모을 때는 거르지 않는다.
+   */
+  distinct?: readonly string[];
 };
 
 export type CatalogOptions = {
@@ -51,30 +56,54 @@ export function buildCatalog<B>(
     pool.push(got);
     pools.set(got.tag, pool);
   }
-  const used = new Map<string, number>();
-  const take = new Map<string, Candidate<B>[]>();
+  const order = Object.keys(opts.quotas);
   const cap = opts.groupCap ?? Infinity;
-  // 꼴을 번갈아 하나씩 — 앞의 꼴이 묶음 상한을 다 먹지 않게.
-  let moved = true;
-  while (moved) {
-    moved = false;
-    for (const [tag, want] of Object.entries(opts.quotas)) {
-      const got = take.get(tag) ?? [];
-      if (got.length >= want) continue;
-      const pool = pools.get(tag) ?? [];
-      const at = pool.findIndex(
-        (c) => c.group === undefined || (used.get(c.group) ?? 0) < cap,
-      );
-      if (at < 0) continue;
-      const [c] = pool.splice(at, 1);
-      if (c!.group !== undefined)
-        used.set(c!.group, (used.get(c!.group) ?? 0) + 1);
-      got.push(c!);
-      take.set(tag, got);
-      moved = true;
+  /** 꼴을 번갈아 하나씩 — 앞의 꼴이 묶음 상한을 다 먹지 않게. `banned` 후보는 건너뛴다. */
+  const select = (banned: ReadonlySet<Candidate<B>>) => {
+    const used = new Map<string, number>();
+    const take = new Map<string, Candidate<B>[]>();
+    const left = new Map(
+      [...pools].map(([t, p]) => [t, p.filter((c) => !banned.has(c))]),
+    );
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (const [tag, want] of Object.entries(opts.quotas)) {
+        const got = take.get(tag) ?? [];
+        if (got.length >= want) continue;
+        const pool = left.get(tag) ?? [];
+        const at = pool.findIndex(
+          (c) => c.group === undefined || (used.get(c.group) ?? 0) < cap,
+        );
+        if (at < 0) continue;
+        const [c] = pool.splice(at, 1);
+        if (c!.group !== undefined)
+          used.set(c!.group, (used.get(c!.group) ?? 0) + 1);
+        got.push(c!);
+        take.set(tag, got);
+        moved = true;
+      }
     }
+    return take;
+  };
+  // `distinct` 가 겹치면 뒤의 꼴(quotas 차례)이 고른 것을 빼고 다시 고른다 — 앞의 꼴이 고른 것은 그대로 남는다.
+  const banned = new Set<Candidate<B>>();
+  let take = select(banned);
+  for (;;) {
+    const owner = new Map<string, Candidate<B>>();
+    let clash: Candidate<B> | null = null;
+    for (const c of order.flatMap((t) => take.get(t) ?? [])) {
+      for (const d of c.distinct ?? []) {
+        if (owner.has(d)) clash ??= c;
+        else owner.set(d, c);
+      }
+      if (clash) break;
+    }
+    if (!clash) break;
+    banned.add(clash);
+    take = select(banned);
   }
-  const items = Object.keys(opts.quotas).flatMap((t) => take.get(t) ?? []);
+  const items = order.flatMap((t) => take.get(t) ?? []);
   const short = Object.fromEntries(
     Object.entries(opts.quotas).map(([t, n]) => [
       t,

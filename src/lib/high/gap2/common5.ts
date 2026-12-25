@@ -15,12 +15,7 @@
  * 🔴 «같은 문항»: 가 · 나는 O 를 고정한 채 x · y 를 늘이고 뒤집은 것을 같게 보고(교점의 자리를 β−α 로 나눈 것 · mL/k · aL²/k),
  *    다 · 라는 옮긴 것까지 같게 본다(|m| / (|a|L) — 최댓값의 짜임은 이 값만으로 정해진다).
  */
-import {
-  buildCatalog,
-  type Candidate,
-  catalogPicker,
-} from "../../engine/gapCatalog";
-import type { Rng } from "../../elementary/types";
+import { type Candidate, catalogPicker } from "../../engine/gapCatalog";
 import { DIR, Plane } from "../gap/algebraCalculusB";
 import { type GapBody, gapEntry } from "../gap/shared";
 import {
@@ -34,7 +29,7 @@ import {
   qValue,
   type Q,
 } from "../numbers";
-import { $, pickOne, randInt } from "../pick";
+import { $ } from "../pick";
 import { factorTex, polyTex } from "../poly";
 import { ga, ro } from "../josa";
 import type { HighTypeEntry } from "../types";
@@ -76,29 +71,21 @@ function rootTex(n: number): string {
 }
 
 /** 교점 α < β, 기울기 m, 직선의 y절편 k, 이차항의 계수 a — 포물선 y = ax² + bx + c 는 여기서 정해진다. */
-type Cfg = { a: number; al: number; be: number; m: number; k: number };
+export type Cfg = { a: number; al: number; be: number; m: number; k: number };
 const bOf = (C: Cfg) => C.m - C.a * (C.al + C.be);
 const cOf = (C: Cfg) => C.k + C.a * C.al * C.be;
 const fOf = (C: Cfg) => (x: number) => C.a * x * x + bOf(C) * x + cOf(C);
 const lineOf = (C: Cfg) => (x: number) => C.m * x + C.k;
 
-function randomCfg(rng: Rng, Lmax: number): Cfg | null {
-  const a = pickOne(rng, [1, 1, 1, -1, -1, 2, -2, 3, -3]);
-  const al = randInt(rng, -5, 5);
-  const L = randInt(rng, 2, Lmax);
-  const be = al + L;
-  const m = pickOne(rng, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
-  const k = randInt(rng, -9, 10);
-  if (k === 0 || al === 0 || be === 0) return null;
-  const C = { a, al, be, m, k };
-  // 지면에 쓰는 계수와 교점의 y좌표가 너무 크지 않게
-  if (Math.abs(bOf(C)) > 14 || Math.abs(cOf(C)) > 30) return null;
-  if ([al, be].some((x) => Math.abs(lineOf(C)(x)) > 30)) return null;
-  return C;
+/** 지면에 쓰는 계수와 교점의 y좌표가 너무 크지 않은가 — 고정 목록의 수도 이 범위 안이다. */
+function tidyCfg(C: Cfg): boolean {
+  if (C.k === 0 || C.al === 0 || C.be === 0 || C.be <= C.al) return false;
+  if (Math.abs(bOf(C)) > 14 || Math.abs(cOf(C)) > 30) return false;
+  return [C.al, C.be].every((x) => Math.abs(lineOf(C)(x)) <= 30);
 }
 
 /** 가 · 나 — O 를 고정하고 x · y 를 늘이고 뒤집은 것을 같게 본다. */
-function keyWithO(C: Cfg): string {
+export function keyWithO(C: Cfg): string {
   const L = C.be - C.al;
   const t = (al: number, be: number, m: number) =>
     [q(al, L), q(be, L), q(m * L, C.k), q(C.a * L * L, C.k)]
@@ -109,11 +96,16 @@ function keyWithO(C: Cfg): string {
   return `O|${u < w ? u : w}`;
 }
 /**
- * 다 · 라 — 푸는 셈은 이차항의 계수의 크기와 두 교점의 x좌표의 차로 정해진다
- * (1차 재검토: 98 · 102 · 104 가 이 둘이 같아 셈이 같았다). 물은 것(최댓값 · P 의 좌표 · 상수)마다 하나씩.
+ * 가 · 나 의 둘째 열쇠 — 물은 것(c+k · ck · m 의 곱 · m) · 이차항의 계수의 크기 · 두 교점의 x좌표의 차
+ * (1차 재검토 fix-mid1c: 84 · 85 가 교점의 x좌표까지 같았다). 첫째 열쇠 `keyWithO` 와 함께 겹치지 않는다.
  */
-const keyFree = (C: Cfg, tag: string) =>
-  `P|${tag.startsWith("r") ? "r" : tag}|${Math.abs(C.a)}|${C.be - C.al}`;
+export const keyOabShape = (C: Cfg, tag: string) =>
+  `O|${tag.slice(0, -1)}|${Math.abs(C.a)}|${C.be - C.al}`;
+/**
+ * 다 · 라 — 푸는 셈은 이차항의 계수의 크기와 두 교점의 x좌표의 차로 정해진다. 물은 것이 달라도 이 둘이 같으면
+ * 같은 문항이다(1차 재검토 fix-mid1c — 최댓값을 주고 상수를 묻는 문항의 «준 최댓값»이 다른 문항의 답이었다).
+ */
+export const keyFree = (C: Cfg) => `P|${Math.abs(C.a)}|${C.be - C.al}`;
 
 // ───────────────────────────── 그림 ─────────────────────────────
 
@@ -121,6 +113,8 @@ const keyFree = (C: Cfg, tag: string) =>
  * 좌표평면 · 포물선 · 직선 · 삼각형. 좌표 글자는 적지 않는다(답이 될 수 있다) — 점 이름과 O 만.
  * `apex` 가 있으면 삼각형의 셋째 꼭짓점을 포물선 위의 그 x좌표에 찍고 이름을 P 로 단다(최대가 되는 자리는 피한다).
  */
+/** 그림이 서지 않는 까닭 — 글은 읽는 사람을 위한 것이고 값은 늘 `null`. */
+const dbg = (why: string): null => (why ? null : null);
 function figure(C: Cfg, apex: number | null): Record<string, unknown> | null {
   const f = fOf(C);
   const g = lineOf(C);
@@ -151,7 +145,7 @@ function figure(C: Cfg, apex: number | null): Record<string, unknown> | null {
   yh = Math.max(yh, 0.06 * span);
   const ux = 220 / (x1 - x0);
   const uy = 190 / (yh - yl);
-  if (uy / ux < 0.08 || uy / ux > 3) return null;
+  if (uy / ux < 0.08 || uy / ux > 3) return dbg(`ratio ${uy / ux}`);
   const pl = new Plane();
   const P = pl.panel("", 20 - x0 * ux, 20 + yh * uy, ux, uy);
   const thin = { arrows: "end", stroke_width: 1 };
@@ -173,7 +167,7 @@ function figure(C: Cfg, apex: number | null): Record<string, unknown> | null {
       cross / (Math.hypot(v1[0]!, v1[1]!) * Math.hypot(v2[0]!, v2[1]!));
     // 셋째 꼭짓점에서 변 AB 까지의 높이(지면의 px)
     const height = cross / Math.hypot(v1[0]! - v2[0]!, v1[1]! - v2[1]!);
-    if (!(sin >= 0.26) || !(height >= 18)) return null;
+    if (!(sin >= 0.26) || !(height >= 18)) return dbg(`thin ${sin} ${height}`);
   }
   P.segment("ta", third, A, { stroke_width: 1.3 });
   P.segment("tb", third, B, { stroke_width: 1.3 });
@@ -184,15 +178,32 @@ function figure(C: Cfg, apex: number | null): Record<string, unknown> | null {
   if (!P.place("namex", [ax1, 0], "$x$", [12, 12], [E], 3)) return null;
   if (!P.place("namey", [0, ay1], "$y$", [12, 14], [W, E], 4)) return null;
   const up = C.a < 0;
-  const outA = up ? [NW, W, N, SW] : [NW, W, SW, N];
-  const outB = up ? [NE, E, N, SE] : [NE, E, SE, N];
-  if (!P.place("lA", A, "A", [14, 14], outA, 3)) return null;
-  if (!P.place("lB", B, "B", [14, 14], outB, 3)) return null;
+  // 뒤에 붙인 자리는 앞의 자리가 모두 막혔을 때만 쓴다(앞 판의 그림은 그대로다).
+  const outA = up ? [NW, W, N, SW, S, SE] : [NW, W, SW, N, S, NE];
+  const outB = up ? [NE, E, N, SE, S, SW] : [NE, E, SE, N, S, NW];
+  // 붙은 자리가 막히면 조금 떨어뜨려 본다(앞 판의 그림은 첫 간격에서 섰다).
+  // 그래도 막히면 열여섯 방향을 다 대 본다.
+  const around = Array.from({ length: 16 }, (_, i) => {
+    const t = (i * Math.PI) / 8;
+    return [
+      Math.round(Math.cos(t) * 100) / 100,
+      Math.round(Math.sin(t) * 100) / 100,
+    ] as [number, number];
+  });
+  const placeOut = (
+    n: string,
+    at: [number, number],
+    dirs: readonly (readonly [number, number])[],
+  ) =>
+    [3, 7, 11].some((gap) => P.place(n, at, n.slice(1), [14, 14], dirs, gap)) ||
+    [5, 9, 13].some((gap) => P.place(n, at, n.slice(1), [14, 14], around, gap));
+  if (!placeOut("lA", A, outA)) return dbg("lA");
+  if (!placeOut("lB", B, outB)) return dbg("lB");
   const below = C.a > 0 ? [S, SE, SW, E, W] : [N, NE, NW, E, W];
   if (apex !== null && !P.place("lP", third, "P", [14, 14], below, 3))
-    return null;
+    return dbg("lP");
   if (!P.place("O", [0, 0], "O", [12, 12], [SW, SE, NW, NE, S, W], 2))
-    return null;
+    return dbg("O");
   return pl.spec();
 }
 
@@ -229,15 +240,20 @@ const OAB_TAGS = [
   "nposS",
 ] as const;
 
-/** △OAB 를 y축 위의 점 C 에서 나누는 줄 — 두 교점이 양쪽이면 합, 같은 쪽이면 차. */
-function splitLine(opposite: boolean, oc: string): string {
-  return `직선이 $y$축과 만나는 점을 $C$라 하면 두 점 $A$, $B$가 $y$축의 ${opposite ? "양쪽에 있으므로 $\\triangle OAB$는 두 삼각형 $OCA$, $OCB$의 넓이의 합" : "같은 쪽에 있으므로 $\\triangle OAB$는 두 삼각형 $OCA$, $OCB$의 넓이의 차"}이고 $\\triangle OAB=\\dfrac{1}{2}\\times ${oc}\\times(\\beta-\\alpha)$`;
+/**
+ * △OAB 를 y축 위의 점 C 에서 나누는 줄 — 두 교점이 양쪽이면 합, 같은 쪽이면 차.
+ * 어느 쪽인지는 αβ 의 부호로 가린다(1차 재검토 fix-mid1c — 그림을 빼고 까닭을 해설에).
+ */
+function splitLine(albe: number, oc: string): string {
+  const opposite = albe < 0;
+  return `직선이 $y$축과 만나는 점을 $C$라 하면 $\\alpha\\beta=${albe}${opposite ? "<" : ">"}0$이므로 두 점 $A$, $B$는 $y$축의 ${opposite ? "양쪽에 있고 $\\triangle OAB$는 두 삼각형 $OCA$, $OCB$의 넓이의 합" : "같은 쪽에 있고 $\\triangle OAB$는 두 삼각형 $OCA$, $OCB$의 넓이의 차"}이다. 따라서 $\\triangle OAB=\\dfrac{1}{2}\\times ${oc}\\times(\\beta-\\alpha)$`;
 }
 
-function oabCandidate(rng: Rng): Candidate<GapBody> | null {
-  const tag = pickOne(rng, OAB_TAGS);
-  const C = randomCfg(rng, 6);
-  if (!C) return null;
+type OabTag = (typeof OAB_TAGS)[number];
+
+/** 가 · 나 한 문항 — 교점 α, β · 기울기 m · y절편 k · 이차항의 계수 a 에서 세운다. 그림은 없다(fix-mid1c). */
+function oabFrom(tag: OabTag, C: Cfg): Candidate<GapBody> | null {
+  if (!tidyCfg(C)) return null;
   const { a, al, be, m, k } = C;
   const L = be - al;
   const b = bOf(C);
@@ -351,7 +367,7 @@ function oabCandidate(rng: Rng): Candidate<GapBody> | null {
     content = `이차함수 $y=${polyTex([c, b, a])}$의 그래프와 직선 $y=mx${plus(k)}$${ga(String(k))} 서로 다른 두 점 $A$, $B$에서 만나고, 삼각형 $OAB$의 넓이가 $${qTex(S)}$이다. ${pos ? "상수 $m$의 값을 구하시오. (단, $m>0$이고, $O$는 원점이다.)" : "모든 실수 $m$의 값의 곱을 구하시오. (단, $O$는 원점이다.)"}`;
     solution = [
       `두 점 $A$, $B$의 $x$좌표를 $\\alpha$, $\\beta$ $(\\alpha<\\beta)$라 하면 $\\alpha$, $\\beta$는 이차방정식 $${eq}=0$의 두 근이므로 $\\alpha+\\beta=${sTex}$, $\\alpha\\beta=${al * be}$`,
-      splitLine(opposite, oc),
+      splitLine(al * be, oc),
       `$\\dfrac{1}{2}\\times ${oc}\\times(\\beta-\\alpha)=${qTex(S)}$에서 $\\beta-\\alpha=${L}$`,
       `$(\\beta-\\alpha)^{2}=(\\alpha+\\beta)^{2}-4\\alpha\\beta$에서 $${L * L}=(\\alpha+\\beta)^{2}${plus(-4 * al * be)}$, $(\\alpha+\\beta)^{2}=${s * s}$`,
       `$${sTex}=${Math.abs(s)}$ 또는 $${sTex}=${-Math.abs(s)}$이므로 $m=${mA}$ 또는 $m=${mB}$이고, 두 경우 모두 $\\beta-\\alpha=${L}>0$이라 서로 다른 두 점에서 만난다.`,
@@ -363,10 +379,8 @@ function oabCandidate(rng: Rng): Candidate<GapBody> | null {
   }
   const distractors = firstFour(qValue(ans), cands);
   if (!distractors) return null;
-  const figureSpec = figure(C, null);
-  if (!figureSpec) return null;
   return {
-    key: keyWithO(C),
+    key: `${keyWithO(C)}#${keyOabShape(C, tag)}`,
     tag,
     body: {
       content,
@@ -374,37 +388,68 @@ function oabCandidate(rng: Rng): Candidate<GapBody> | null {
       distractors,
       solution: solution.join("\n"),
       difficulty,
-      figureSpec,
       facts: { a, al, be, m, k, form: OAB_TAGS.indexOf(tag) },
     },
   };
 }
 
-export const OAB_CATALOG = catalogPicker(() =>
-  buildCatalog(oabCandidate, {
-    seedBase: 2026122513,
-    tries: 30000,
-    quotas: {
-      gsumO: 2,
-      gsumS: 2,
-      gprodO: 2,
-      gprodS: 1,
-      nprodO: 2,
-      nprodS: 1,
-      nposO: 1,
-      nposS: 1,
-    },
-  }),
-);
+/** 고정 목록을 세운다 — 한 줄이라도 서지 않거나 열쇠가 겹치면 던진다. */
+function fixedCatalog<T extends string>(
+  rows: readonly (readonly [T, Cfg])[],
+  from: (tag: T, C: Cfg) => Candidate<GapBody> | null,
+  keysOf: (tag: T, C: Cfg) => readonly string[],
+) {
+  return catalogPicker(() => {
+    const seen = new Set<string>();
+    const items = rows.map(([tag, C]) => {
+      const got = from(tag, C);
+      if (!got)
+        throw new Error(`목록의 줄이 서지 않는다: ${tag} ${JSON.stringify(C)}`);
+      for (const key of keysOf(tag, C)) {
+        if (seen.has(key)) throw new Error(`같은 문항: ${key}`);
+        seen.add(key);
+      }
+      return got;
+    });
+    return { items, short: {} };
+  });
+}
+
+/**
+ * H1-113 열두 문항 — 1차 재검토(fix-mid1c)를 지난 수를 고정한다. 85 · 89 는 검토가 준 새 식
+ * (85: y=x²+4x+c 와 y=2x+k · AB=4√5 · 넓이 12 / 89: y=-2x²-4x+c 와 y=-2x+k · AB=5√5 · 넓이 20 —
+ *  기울기가 −1 이면 x절편으로 나누는 실수도 답이 같았다).
+ * 열쇠: O 를 둔 채 늘이고 뒤집은 모양 · (물은 것, |a|, 교점의 x좌표의 차) 둘 다 겹치지 않는다.
+ */
+const OAB_ROWS: readonly (readonly [OabTag, Cfg])[] = [
+  ["nprodO", { a: -1, al: -3, be: 2, m: -5, k: 6 }], // 81
+  ["nprodO", { a: -3, al: -1, be: 5, m: -1, k: -8 }], // 82
+  ["gsumS", { a: 1, al: 2, be: 5, m: 4, k: -8 }], // 83
+  ["gprodO", { a: 1, al: -1, be: 1, m: 5, k: -8 }], // 84
+  ["gsumO", { a: 1, al: -3, be: 1, m: 2, k: -6 }], // 85 새 식
+  ["nposS", { a: -1, al: 3, be: 5, m: -3, k: 8 }], // 86
+  ["nposO", { a: -2, al: -2, be: 4, m: -1, k: 10 }], // 87
+  ["gsumS", { a: 1, al: 2, be: 4, m: 2, k: -4 }], // 88
+  ["gsumO", { a: -2, al: -3, be: 2, m: -2, k: 8 }], // 89 새 식
+  ["nprodS", { a: -1, al: 1, be: 3, m: 2, k: 4 }], // 90
+  ["gprodO", { a: -1, al: -2, be: 2, m: -5, k: 6 }], // 91
+  ["gprodS", { a: 1, al: 3, be: 6, m: -4, k: 10 }], // 92
+];
+
+export const OAB_CATALOG = fixedCatalog(OAB_ROWS, oabFrom, (tag, C) => [
+  keyWithO(C),
+  keyOabShape(C, tag),
+]);
 
 // ───────────────────────────── H1-114 다 · 라 ─────────────────────────────
 
 const PAB_TAGS = ["max", "point", "rk", "rn"] as const;
 
-function pabCandidate(rng: Rng): Candidate<GapBody> | null {
-  const tag = pickOne(rng, PAB_TAGS);
-  const C = randomCfg(rng, tag.startsWith("r") ? 5 : 6);
-  if (!C) return null;
+type PabTag = (typeof PAB_TAGS)[number];
+
+/** 다 · 라 한 문항. 그림은 둔다 — P 는 최대가 되는 자리가 아닌 곳에 찍는다. */
+function pabFrom(tag: PabTag, C: Cfg): Candidate<GapBody> | null {
+  if (!tidyCfg(C)) return null;
   const { a, al, be, m, k } = C;
   const L = be - al;
   const b = bOf(C);
@@ -423,16 +468,18 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
   const areaAt = (t: Q) =>
     qMul(q(L, 2), qMul(q(A), qMul(qSub(t, q(al)), qSub(q(be), t))));
   if (qValue(tv) === qValue(h)) return null; // m ≠ 0 이면 생기지 않는다
+  // 꼭짓점은 두 교점 사이에 있고 가운데가 아니다 — «꼭짓점에서 넓이가 최대»라는 실수가 넓이 0 으로
+  // 스스로 드러나지 않게 한다(1차 재검토 fix-mid1c). 두 교점은 x축 위에 있지 않다(x절편으로 상수가 바로 나온다).
+  if (!tvIn) return null;
+  if (fOf(C)(al) === 0 || fOf(C)(be) === 0) return null;
   let content: string;
   let ans: Q;
   let cands: Valued[];
   let solution: string[];
   let difficulty: GapBody["difficulty"] = "심화중";
-  // P 를 그릴 자리 — 최대가 되는 자리는 피한다
-  const apex = al + L * 0.32;
   const P = polyTex([c, b, a]);
   const Lin = polyTex([k, m]);
-  const head = `이차함수 $y=${P}$의 그래프와 직선 $y=${Lin}$${ga(Lin)} 서로 다른 두 점 $A$, $B$에서 만난다. 점 $P$가 두 점 $A$, $B$ 사이에 있는 이차함수 $y=${P}$의 그래프 위를 움직일 때,`;
+  const head = `그림과 같이 이차함수 $y=${P}$의 그래프와 직선 $y=${Lin}$${ga(Lin)} 서로 다른 두 점 $A$, $B$에서 만난다. 점 $P$가 두 점 $A$, $B$ 사이에 있는 이차함수 $y=${P}$의 그래프 위를 움직일 때,`;
   const pqPoly = a > 0 ? [k - c, m - b, -a] : [c - k, b - m, a]; // 위쪽 − 아래쪽
   const pqLine = (t: string) =>
     `점 $P$의 $x$좌표를 $t$ $(${al}<t<${be})$, 점 $P$를 지나고 $y$축에 평행한 직선이 직선 $AB$와 만나는 점을 $Q$라 하면 $\\overline{PQ}=${t}$`;
@@ -473,6 +520,7 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
       const qy = fQ(h);
       ans = qAdd(h, qy);
       const fv = fQ(tv);
+      if (qValue(qAdd(tv, fv)) === qValue(ans)) return null; // 꼭짓점을 P 로 잡아도 맞는 수
       const onLine = gQ(h);
       cands = [
         qv(qAdd(tv, fv)), // 포물선의 꼭짓점
@@ -522,7 +570,7 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
     const known = unknownParabola
       ? `이차함수 $y=${withLetter([0, b, a], "k")}$의 그래프와 직선 $y=${Lin}$`
       : `이차함수 $y=${P}$의 그래프와 직선 $y=${withLetter([0, m], "k")}$`;
-    content = `${known}${ga(unknownParabola ? Lin : "k")} 서로 다른 두 점 $A$, $B$에서 만난다. 점 $P$가 두 점 $A$, $B$ 사이에 있는 이차함수의 그래프 위를 움직일 때 삼각형 $PAB$의 넓이의 최댓값이 $${qTex(S)}$이다. 상수 $k$의 값을 구하시오.`;
+    content = `그림과 같이 ${known}${ga(unknownParabola ? Lin : "k")} 서로 다른 두 점 $A$, $B$에서 만난다. 점 $P$가 두 점 $A$, $B$ 사이에 있는 이차함수의 그래프 위를 움직일 때 삼각형 $PAB$의 넓이의 최댓값이 $${qTex(S)}$이다. 상수 $k$의 값을 구하시오.`;
     // 포물선 쪽 상수가 k 이면 직선의 y절편(Cfg 의 k)은 수 n 이다: ax² + (b−m)x + k − n = 0, αβ = (k − n)/a
     const n = k;
     const eq = unknownParabola
@@ -532,12 +580,17 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
       ? overA(a, `k${plus(-n)}`, `${n}-k`)
       : overA(a, c === 0 ? "-k" : `${c}-k`, c === 0 ? "k" : `k${plus(-c)}`);
     const pqTex = `${A === 1 ? "" : A}(t-\\alpha)(\\beta-t)`;
-    const lw = A === 1 ? "" : String(A);
+    /** `|a|·(β−α)^e / d` 를 약분해 쓴다 — 2(β−α)²/4 가 아니라 (β−α)²/2(fix-mid1c) */
+    const lwFrac = (e: number, d: number) => {
+      const r = q(A, d);
+      return `\\dfrac{${r.n === 1 ? "" : r.n}(\\beta-\\alpha)^{${e}}}{${r.d}}`;
+    };
     solution = [
       `두 점 $A$, $B$의 $x$좌표를 $\\alpha$, $\\beta$ $(\\alpha<\\beta)$라 하면 $\\alpha$, $\\beta$는 이차방정식 $${eq}=0$의 두 근이므로 $\\alpha+\\beta=${s}$, $\\alpha\\beta=${prodTex}$`,
       `점 $P$의 $x$좌표를 $t$ $(\\alpha<t<\\beta)$, 점 $P$를 지나고 $y$축에 평행한 직선이 직선 $AB$와 만나는 점을 $Q$라 하면 $\\overline{PQ}=${pqTex}$`,
-      `$\\triangle PAB=\\triangle PAQ+\\triangle PBQ=\\dfrac{1}{2}\\times\\overline{PQ}\\times(\\beta-\\alpha)$이고 $\\overline{PQ}$는 $t=\\dfrac{\\alpha+\\beta}{2}$일 때 최대이고 그 값은 $\\dfrac{${lw}(\\beta-\\alpha)^{2}}{4}$이므로 넓이의 최댓값은 $\\dfrac{${lw}(\\beta-\\alpha)^{3}}{8}$`,
-      `$\\dfrac{${lw}(\\beta-\\alpha)^{3}}{8}=${qTex(S)}$에서 $(\\beta-\\alpha)^{3}=${L ** 3}$이고 $\\beta-\\alpha$는 양수이므로 $\\beta-\\alpha=${L}$`,
+      `$\\triangle PAB=\\triangle PAQ+\\triangle PBQ=\\dfrac{1}{2}\\times\\overline{PQ}\\times(\\beta-\\alpha)$이다.`,
+      `$\\overline{PQ}$는 $t$에 대한 이차함수이고 $t=\\alpha$, $t=\\beta$에서 $0$이므로 그래프의 축은 $t=\\dfrac{\\alpha+\\beta}{2}$이다. 따라서 이때 $\\overline{PQ}$가 최대이고 그 값은 $${lwFrac(2, 4)}$이다. 넓이의 최댓값은 $${lwFrac(3, 8)}$`,
+      `$${lwFrac(3, 8)}=${qTex(S)}$에서 $(\\beta-\\alpha)^{3}=${L ** 3}$이고 $\\beta-\\alpha$는 양수이므로 $\\beta-\\alpha=${L}$`,
       `$(\\beta-\\alpha)^{2}=(\\alpha+\\beta)^{2}-4\\alpha\\beta$에서 $${L * L}=${s * s}-4\\alpha\\beta$, $\\alpha\\beta=${albe}$`,
       `$${prodTex}=${albe}$이므로 $k=${qTex(ans)}$이고, 이때 두 교점의 $x$좌표는 $${al}$, $${be}$${ro(String(be))} 서로 다르다.`,
     ];
@@ -548,10 +601,21 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
     tag === "max" ? 0 : -Infinity,
   );
   if (!distractors) return null;
-  const figureSpec = figure(C, apex);
+  // P 를 그릴 자리 — 최대가 되는 자리(가운데)와 포물선의 꼭짓점은 피하고, 그림이 서는 첫 자리를 쓴다.
+  let figureSpec: Record<string, unknown> | null = null;
+  for (const t of [0.32, 0.28, 0.68, 0.72, 0.36, 0.64, 0.24, 0.76]) {
+    const apex = al + L * t;
+    if (Math.abs(apex - qValue(tv)) < 0.12 * L) continue;
+    if (Math.abs(apex) < 0.12 * L) continue; // y축 위에 찍지 않는다
+    const yScale = Math.max(Math.abs(f(al)), Math.abs(f(be)), 1);
+    if (Math.abs(f(apex)) < 0.15 * yScale) continue; // x축 위(곁)에도
+
+    figureSpec = figure(C, apex);
+    if (figureSpec) break;
+  }
   if (!figureSpec) return null;
   return {
-    key: keyFree(C, tag),
+    key: keyFree(C),
     tag,
     body: {
       content,
@@ -565,13 +629,30 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
   };
 }
 
-export const PAB_CATALOG = catalogPicker(() =>
-  buildCatalog(pabCandidate, {
-    seedBase: 2026122514,
-    tries: 80000,
-    quotas: { max: 3, point: 3, rk: 2, rn: 4 },
-  }),
-);
+/**
+ * H1-114 열두 문항 — 1차 재검토(fix-mid1c) 검토.md 8번 표의 식(93 · 94 · 96 · 97 · 98 · 100 · 101 · 102)과
+ * 104 의 새 포물선(y=-3x²+4x+13), 그대로 둔 95 · 99 · 103. 꼭짓점은 모두 두 교점 사이 · 가운데가 아니다.
+ * 열쇠: (|a|, 교점의 x좌표의 차) — 물은 것이 달라도 이 둘이 같으면 같은 문항이다.
+ */
+const PAB_ROWS: readonly (readonly [PabTag, Cfg])[] = [
+  ["max", { a: -1, al: -4, be: -1, m: 1, k: 9 }], // 93
+  ["rk", { a: 2, al: -1, be: 3, m: 5, k: -3 }], // 94
+  ["max", { a: -2, al: -1, be: 5, m: -1, k: 7 }], // 95
+  ["max", { a: 1, al: -4, be: 1, m: -2, k: 8 }], // 96
+  ["point", { a: -3, al: -1, be: 2, m: -1, k: -9 }], // 97
+  ["rn", { a: -3, al: -3, be: 1, m: 2, k: 2 }], // 98
+  ["rn", { a: -2, al: -4, be: -1, m: 4, k: -7 }], // 99
+  // 100 — 검토의 식(y=x²-x-6 · y=x-3)은 점 B(3, 0) 이 x축 위라 둘 다 1 만큼 올린 식: y=x²-x-5 · y=x-2, 답 -4.
+  ["point", { a: 1, al: -1, be: 3, m: 1, k: -2 }], // 100
+  ["point", { a: -3, al: -1, be: 1, m: 1, k: -7 }], // 101
+  ["rk", { a: 1, al: -5, be: 1, m: -3, k: 2 }], // 102
+  ["rn", { a: -2, al: -3, be: 2, m: 1, k: 10 }], // 103
+  ["rn", { a: -3, al: -2, be: 3, m: 1, k: -5 }], // 104
+];
+
+export const PAB_CATALOG = fixedCatalog(PAB_ROWS, pabFrom, (_tag, C) => [
+  keyFree(C),
+]);
 
 export const GAP2_COMMON_5: HighTypeEntry[] = [
   gapEntry(
