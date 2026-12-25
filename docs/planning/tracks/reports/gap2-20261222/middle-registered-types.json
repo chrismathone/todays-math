@@ -1100,6 +1100,60 @@
       "rpmMinor": "두 직선의 위치 관계",
       "rpmType": "M1-146",
       "rpmTitle": "평행한 직선의 묶음과 교점의 개수"
+    },
+    {
+      "key": "gap-20261222|도수분포다각형|M1-125",
+      "grade": "중1",
+      "unitSection": "도수분포다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포다각형",
+      "rpmType": "M1-125",
+      "rpmTitle": "한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율"
+    },
+    {
+      "key": "gap-20261222|원과 부채꼴|M1-130",
+      "grade": "중1",
+      "unitSection": "원과 부채꼴",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 부채꼴",
+      "rpmType": "M1-130",
+      "rpmTitle": "반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각"
+    },
+    {
+      "key": "gap-20261222|다각형의 내각과 외각|M1-133",
+      "grade": "중1",
+      "unitSection": "다각형의 내각과 외각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형의 내각과 외각",
+      "rpmType": "M1-133",
+      "rpmTitle": "별 모양 다각형의 내각의 합"
+    },
+    {
+      "key": "gap-20261222|각|M1-141",
+      "grade": "중1",
+      "unitSection": "각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "각",
+      "rpmType": "M1-141",
+      "rpmTitle": "평각 위에 놓인 각들의 규칙과 비"
+    },
+    {
+      "key": "gap-20261222|점, 선, 면|M1-145",
+      "grade": "중1",
+      "unitSection": "점, 선, 면",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "점, 선, 면",
+      "rpmType": "M1-145",
+      "rpmTitle": "한 직선 위의 점과 중점 사이의 거리"
+    },
+    {
+      "key": "gap-20261222|줄기와 잎 그림|M1-147",
+      "grade": "중1",
+      "unitSection": "줄기와 잎 그림",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "줄기와 잎 그림",
+      "rpmType": "M1-147",
+      "rpmTitle": "줄기와 잎이 뒤바뀐 그림을 되돌려 읽기"
     }
   ]
 }
