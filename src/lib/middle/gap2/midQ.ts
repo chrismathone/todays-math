@@ -22,6 +22,11 @@ import { midGapEntry } from "./shared";
 /** 수 뒤 조사 — 읽기가 받침으로 끝나면 앞 것 */
 const jo = (n: number, withFinal: string, without: string) =>
   numFinal(n) ? withFinal : without;
+/** 수 뒤 «로/으로» — 받침이 ㄹ(일 · 칠 · 팔)이거나 없으면 «로» */
+const ro = (n: number) => {
+  const d = n % 10;
+  return d === 3 || d === 6 || d === 0 ? "으로" : "로";
+};
 
 function factor(n: number): Map<number, number> {
   const out = new Map<number, number>();
@@ -50,16 +55,19 @@ function finish(
   distinct: string,
   tag: string,
   ans: number,
-  named: Named[],
+  allNamed: Named[],
   core: string,
   content: string,
   solution: string[],
   answerTex = M(ans),
 ): Built {
-  for (const x of named)
-    if (near(x.v, ans)) throw new Error(`«${x.name}» 으로도 맞는다 ${key}`);
-  if (!named.some((x) => x.name === core))
+  if (!allNamed.some((x) => x.name === core))
     throw new Error(`핵심 실수 없음 ${key}`);
+  for (const x of allNamed)
+    if (x.name === core && near(x.v, ans))
+      throw new Error(`«${x.name}» 으로도 맞는다 ${key}`);
+  // 핵심이 아닌 실수가 그 줄에서 우연히 정답과 같으면 실수로 세지 않는다(보기에도 안 쓴다)
+  const named = allNamed.filter((x) => !near(x.v, ans));
   return {
     key,
     distinct: [distinct],
@@ -155,7 +163,7 @@ function factFrom(row: FactRow): Built {
   ];
   const lines = parts.map(
     ({ k, c }) =>
-      `$${k === 1 ? p : `${p}^{${k}}`}$의 배수는 $${c}$개이다.${k >= 2 ? ` 이 수들은 $${p}$를 $${k}$번 이상 가지고 있으므로, 앞에서 센 것에 더하여 한 번씩 더 센다.` : ""}`,
+      `$${k === 1 ? p : `${p}^{${k}}`}$의 배수는 $${c}$개이다.${k >= 2 ? ` 이 수들은 $${p}$${jo(p, "을", "를")} $${k}$번 이상 가지고 있으므로, 앞에서 센 것에 더하여 한 번씩 더 센다.` : ""}`,
   );
   const content =
     row.form === "zero"
@@ -195,7 +203,8 @@ const FACT_ROWS: readonly FactRow[] = [
   { form: "coprime", N: 120, b: 15 },
   { form: "coprime", N: 150, b: 10 },
   { form: "coprime", N: 300, b: 21 },
-  { form: "coprime", N: 300, b: 30 },
+  // 소인수 셋 — 2 · 3 · 5 는 배수의 수만 더해도 N 을 넘어 핵심 실수가 서지 않는다
+  { form: "coprime", N: 210, b: 105 },
 ];
 export const FACT_CATALOG = fixedCatalog(FACT_ROWS, factFrom);
 
@@ -240,7 +249,7 @@ function primeFrom(row: PrimeRow): Built {
     const byR = rs
       .map((r) => {
         const qs = ok.filter(([, x]) => x === r).map(([q]) => q);
-        return `나머지가 $${r}$일 때 몫은 ${qs.map((q) => `$${q}$`).join(", ")}로 $${qs.length}$개`;
+        return `나머지가 $${r}$일 때 몫은 ${qs.map((q) => `$${q}$`).join(", ")}${ro(qs[qs.length - 1]!)} $${qs.length}$개`;
       })
       .join(", ");
     return finish(
@@ -250,9 +259,9 @@ function primeFrom(row: PrimeRow): Built {
       ans,
       named,
       core,
-      `$${U}$ 이하의 자연수 중 $${k}$로 나누었을 때의 몫과 나머지가 서로 다른 소수인 수의 개수를 구하시오.`,
+      `$${U}$ 이하의 자연수 중 $${k}$${ro(k)} 나누었을 때의 몫과 나머지가 서로 다른 소수인 수의 개수를 구하시오.`,
       [
-        `$${k}$로 나눈 나머지는 $${k - 1}$ 이하이므로, 소수인 나머지는 ${smallPrimes.map((x) => `$${x}$`).join(", ")}이다.`,
+        `$${k}$${ro(k)} 나눈 나머지는 $${k - 1}$ 이하이므로, 소수인 나머지는 ${smallPrimes.map((x) => `$${x}$`).join(", ")}이다.`,
         `수는 $${k}\\times(\\text{몫})+(\\text{나머지})$이고 $${U}$ 이하이다. 몫과 나머지가 서로 달라야 하므로 같은 경우는 뺀다.`,
         `${byR}이다.`,
         `따라서 구하는 수의 개수는 $${ans}$이다.`,
@@ -284,7 +293,7 @@ function primeFrom(row: PrimeRow): Built {
       `두 자연수 $a$, $b$에 대하여 $a<b$이고, $a\\times b$의 약수는 $2$개이며, $b-a=${d}$이다. $a+b$의 값을 구하시오.`,
       [
         `약수가 $2$개인 수는 소수이다. 두 자연수의 곱이 소수이려면 한 수는 $1$이고 다른 수는 소수이어야 한다.`,
-        `$a<b$이므로 $a=1$이고, $b=1+${d}=${b}$이다. $${b}$는 소수이므로 조건에 맞는다.`,
+        `$a<b$이므로 $a=1$이고, $b=1+${d}=${b}$이다. $${b}$${jo(b, "은", "는")} 소수이므로 조건에 맞는다.`,
         `따라서 $a+b=1+${b}=${ans}$이다.`,
       ],
     );
@@ -308,7 +317,7 @@ function primeFrom(row: PrimeRow): Built {
     core,
     `두 자연수 $a$, $b$에 대하여 $a<b$이고, $a\\times b$의 약수는 $3$개이며, $b-a=${d}$이다. $a+b$의 값을 구하시오.`,
     [
-      `약수가 $3$개인 수는 (소수)$^{2}$ 꼴이다. 이 수를 두 자연수의 곱으로 나타내는 방법은 $1\\times p^{2}$과 $p\\times p$뿐이다.`,
+      `약수가 $3$개인 수는 $(\\text{소수})^{2}$ 꼴이다. 이 수를 두 자연수의 곱으로 나타내는 방법은 $1\\times p^{2}$과 $p\\times p$뿐이다.`,
       `$a<b$이므로 두 수는 같을 수 없다. 따라서 $a=1$, $b=p^{2}$이다.`,
       `$b-a=p^{2}-1=${d}$에서 $p^{2}=${p * p}$이므로 $b=${p * p}$이다.`,
       `따라서 $a+b=1+${p * p}=${ans}$이다.`,
@@ -325,24 +334,26 @@ function countR(k: number, U: number): number {
 }
 
 const PRIME_ROWS: readonly PrimeRow[] = [
+  // 소수인 나머지의 개수(2 · 3 · 4)와 몫의 범위가 갈리는 줄만 — div2 · div3 은 수만 바뀌므로 둘씩
   { form: "quot", k: 7, U: 40 },
-  { form: "quot", k: 5, U: 40 },
-  { form: "quot", k: 6, U: 50 },
   { form: "quot", k: 4, U: 50 },
+  { form: "quot", k: 6, U: 50 },
   { form: "quot", k: 8, U: 60 },
-  { form: "quot", k: 9, U: 70 },
   { form: "div2", d: 6 },
   { form: "div2", d: 12 },
-  { form: "div2", d: 18 },
   { form: "div3", p: 3 },
   { form: "div3", p: 5 },
-  { form: "div3", p: 7 },
 ];
 export const PRIME_CATALOG = fixedCatalog(PRIME_ROWS, primeFrom);
 
 // ───────────────────────── M1-152 두 단위분수의 합 ─────────────────────────
 
-type UnitRow = { m: number; n: number };
+/**
+ * one — 1/a + 1/b = m/n 인 서로 다른 a<b 가 하나뿐 — a+b.
+ * count — 1/a + 1/b = 1/n 인 a<b 짝의 개수(a 를 n+1 부터 2n−1 까지 넣어 본다).
+ */
+type UnitRow =
+  { form: "one"; m: number; n: number } | { form: "count"; n: number };
 
 /** 1/a + 1/b = m/n 이고 a<b 인 자연수 짝 */
 function unitPairs(m: number, n: number): [number, number][] {
@@ -359,6 +370,35 @@ function unitPairs(m: number, n: number): [number, number][] {
 }
 
 function unitFrom(row: UnitRow): Built {
+  if (row.form === "count") {
+    const { n } = row;
+    const pairs = unitPairs(1, n);
+    const ans = pairs.length;
+    if (ans < 2) throw new Error(`짝이 둘 이상이어야 한다 ${n}`);
+    const core = "두 분모가 같은 경우도 셈";
+    const named: Named[] = [
+      { name: core, v: ans + 1 },
+      { name: "$a$와 $b$를 바꾼 짝도 따로 셈", v: 2 * ans },
+      { name: "순서를 바꾼 짝과 같은 경우를 모두 셈", v: 2 * ans + 1 },
+      { name: `$${n}$의 약수의 개수를 답함`, v: divisorCount(n) },
+    ];
+    const tries = Array.from({ length: n - 1 }, (_, i) => n + 1 + i);
+    return finish(
+      `unit|count|${n}`,
+      `unit-count|${n}`,
+      "count",
+      ans,
+      named,
+      core,
+      `두 자연수 $a$, $b$에 대하여 $a<b$이고 $\\dfrac{1}{a}+\\dfrac{1}{b}=\\dfrac{1}{${n}}$일 때, $a$, $b$의 짝은 모두 몇 개인지 구하시오.`,
+      [
+        `$\\dfrac{1}{a}$, $\\dfrac{1}{b}$은 모두 $\\dfrac{1}{${n}}$보다 작으므로 $a$, $b$는 $${n}$보다 크다. 또, $a<b$이므로 $\\dfrac{1}{a}$은 합의 절반인 $\\dfrac{1}{${2 * n}}$보다 크고, $a$는 $${2 * n}$보다 작다.`,
+        `$a$에 $${tries[0]}$부터 $${tries[tries.length - 1]}$까지 넣어 $\\dfrac{1}{${n}}-\\dfrac{1}{a}$의 분자가 $1$이 되는지 본다.`,
+        `분자가 $1$이 되는 경우는 ${pairs.map(([a, b]) => `$a=${a}$, $b=${b}$`).join(", ")}이다. $a=b=${2 * n}$이면 두 수가 같아 $a<b$를 만족하지 않는다.`,
+        `따라서 구하는 짝은 $${ans}$개이다.`,
+      ],
+    );
+  }
   const { m, n } = row;
   if (gcd(m, n) !== 1) throw new Error("기약분수로 준다");
   const pairs = unitPairs(m, n);
@@ -384,16 +424,35 @@ function unitFrom(row: UnitRow): Built {
     named,
     core,
     `서로 다른 두 자연수 $a$, $b$에 대하여 $a<b$이고 $\\dfrac{1}{a}+\\dfrac{1}{b}=\\dfrac{${m}}{${n}}$일 때, $a+b$의 값을 구하시오.`,
-    [
-      `$a<b$이므로 $\\dfrac{1}{a}>\\dfrac{1}{b}$이고, $\\dfrac{1}{a}$은 합의 절반인 $\\dfrac{${m}}{${2 * n}}$보다 크고 $\\dfrac{${m}}{${n}}$보다 작다.`,
-      `따라서 $a$는 $${n}\\div${m}$보다 크고 $${2 * n}\\div${m}$보다 작은 자연수이다. 이 범위의 $a$를 하나씩 넣어 $\\dfrac{1}{b}=\\dfrac{${m}}{${n}}-\\dfrac{1}{a}$의 분자가 $1$이 되는지 본다.`,
-      `$a=${a}$일 때 $\\dfrac{${m}}{${n}}-\\dfrac{1}{${a}}=\\dfrac{1}{${b}}$이고, 범위의 다른 수에서는 분자가 $1$이 되지 않는다.`,
-      `따라서 $a=${a}$, $b=${b}$이고 $a+b=${ans}$이다.`,
-    ],
+    (() => {
+      // 1/a 는 합의 절반보다 크고 합보다 작다 — n/m < a < 2n/m
+      const frac = (p: number, q: number) => {
+        const g = gcd(p, q);
+        return q / g === 1 ? `${p / g}` : `\\dfrac{${p / g}}{${q / g}}`;
+      };
+      const lo = Math.floor(n / m) + 1;
+      const hi = Math.ceil((2 * n) / m) - 1;
+      const range = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+      const rest = (x: number) => frac(m * x - n, n * x);
+      return [
+        `$a<b$이므로 $\\dfrac{1}{a}>\\dfrac{1}{b}$이다. 그러므로 $\\dfrac{1}{a}$은 합의 절반인 $${frac(m, 2 * n)}$보다 크고, 합 $\\dfrac{${m}}{${n}}$보다 작다.`,
+        `따라서 $a$는 $${frac(n, m)}$보다 크고 $${frac(2 * n, m)}$보다 작은 자연수이므로 ${range.map((x) => `$${x}$`).join(", ")} 가운데 하나이다.`,
+        `${range.map((x) => `$a=${x}$이면 $\\dfrac{${m}}{${n}}-\\dfrac{1}{${x}}=${rest(x)}$`).join(", ")}이다. 분자가 $1$인 것은 $a=${a}$일 때뿐이다.`,
+        `따라서 $a=${a}$, $b=${b}$이고 $a+b=${ans}$이다.`,
+      ];
+    })(),
   );
 }
 
-const UNIT_ROWS: readonly UnitRow[] = [];
+// one 꼴은 m = 2, n 이 홀수인 소수일 때만 짝이 하나뿐이다 — 수만 바꾼 줄을 늘리지 않는다
+const UNIT_ROWS: readonly UnitRow[] = [
+  { form: "one", m: 2, n: 5 },
+  { form: "one", m: 2, n: 7 },
+  { form: "count", n: 4 },
+  { form: "count", n: 6 },
+  { form: "count", n: 8 },
+  { form: "count", n: 12 },
+];
 export const UNIT_CATALOG = fixedCatalog(UNIT_ROWS, unitFrom);
 
 // ───────────────────────── M1-153 곱해서 제곱인 수 만들기 ─────────────────────────
@@ -481,8 +540,14 @@ function sqFrom(row: SqRow): Built {
       core,
       `주사위 한 개를 세 번 던져 나온 눈의 수를 차례로 $x$, $y$, $z$라 하자. $${c}\\times x\\times y\\times z$가 어떤 자연수의 제곱이 될 때, $x\\times y\\times z$의 값이 될 수 있는 수는 모두 몇 개인지 구하시오.`,
       [
-        `$${c}=${factorTex(c)}$이므로 $x\\times y\\times z$는 $${sqFree(c)}\\times$(제곱수) 꼴이어야 한다.`,
-        `세 눈의 곱은 $1$ 이상 $216$ 이하이고 소인수는 $2$, $3$, $5$뿐이다. 이 가운데 세 눈의 곱으로 나올 수 있는 것을 찾으면 ${list.map((v) => `$${v}$`).join(", ")}이다.`,
+        `$${c}=${factorTex(c)}$이므로 $x\\times y\\times z$는 $${sqFree(c)}\\times(\\text{제곱수})$ 꼴이어야 한다.`,
+        (() => {
+          const s = sqFree(c);
+          const cands: number[] = [];
+          for (let k = 1; s * k * k <= 216; k++) cands.push(s * k * k);
+          const miss = cands.filter((v) => !list.includes(v));
+          return `세 눈의 곱은 $216$ 이하이므로 후보는 ${cands.map((v) => `$${v}$`).join(", ")}이다. ${miss.length ? `이 가운데 ${miss.map((v) => `$${v}$`).join(", ")}${jo(miss[miss.length - 1]!, "은", "는")} $6$ 이하인 세 수의 곱으로 나타낼 수 없고, ${list.map((v) => `$${v}$`).join(", ")}${jo(list[list.length - 1]!, "은", "는")} 세 눈의 곱으로 나올 수 있다.` : "이 후보는 모두 $6$ 이하인 세 수의 곱으로 나타낼 수 있다."}`;
+        })(),
         `같은 곱이 여러 순서로 나와도 값은 하나로 센다. 따라서 구하는 수는 $${ans}$개이다.`,
       ],
     );
@@ -563,23 +628,73 @@ const SQ_ROWS: readonly SqRow[] = [
   { form: "dice", c: 6 },
   { form: "dice", c: 10 },
   { form: "dice", c: 15 },
-  { form: "two", a: 12, b: 18 },
+  { form: "two", a: 12, b: 20 },
   { form: "two", a: 20, b: 45 },
   { form: "two", a: 24, b: 27 },
   { form: "ratio", N: 72 },
-  { form: "ratio", N: 108 },
+  { form: "ratio", N: 96 },
   { form: "ratio", N: 200 },
 ];
 export const SQ_CATALOG = fixedCatalog(SQ_ROWS, sqFrom);
 
 // ───────────────────────── M1-154 소인수의 지수로 정하는 가장 작은 수 ─────────────────────────
 
+// 은행의 가까운 갈래 «최대공약수 · 최소공배수의 지수 조건»(교과서 F05)은 주어진 최대공약수 · 최소공배수와 지수를
+// 맞대는 일이다. 071 은 «N 에 없는 소인수도 지수가 1 이상», 058 은 «공약수의 개수 = 최대공약수의 약수의 개수»를
+// 판단하는 일이라 핵심 판단이 다르다.
+// 058 은 핵심 실수(공약수의 개수를 x 의 약수의 개수로 봄)가 서고 정답과 갈리는 조건이 드물다 — 서로 다른 소인수
+// 둘 · 공약수 여섯 개뿐이라 두 줄만 둔다(수만 바꾼 줄을 늘리지 않는다).
 type ExpRow =
   | { form: "mult"; N: number; ps: readonly number[] }
   | { form: "common"; N: number; k: number; c: number };
 
+/** 058 — 최대공약수 후보 g 마다, g 의 배수이고 gcd(x, N) = g 이며 서로 다른 소인수가 k 개인 가장 작은 x */
+export function expCommonCands(N: number, k: number, c: number) {
+  const out: { g: number; x: number }[] = [];
+  for (let g = 1; g <= N; g++) {
+    if (N % g !== 0 || divisorCount(g) !== c) continue;
+    let x = 0;
+    for (let y = g; y < 100000 && !x; y += g)
+      if (gcd(y, N) === g && factor(y).size === k) x = y;
+    if (x) out.push({ g, x });
+  }
+  return out;
+}
+
 function expFrom(row: ExpRow): Built {
-  if (row.form === "mult") {
+  if (row.form === "common") {
+    const { N, k, c } = row;
+    const cands = expCommonCands(N, k, c);
+    if (!cands.length) throw new Error("최대공약수 후보가 없다");
+    const ans = Math.min(...cands.map((x) => x.x));
+    let mis = 0;
+    for (let x = 2; x < 100000 && !mis; x++)
+      if (factor(x).size === k && divisorCount(x) === c) mis = x;
+    const core = "공약수의 개수를 $x$의 약수의 개수로 봄";
+    const named: Named[] = [
+      { name: core, v: mis },
+      {
+        name: "$" + N + "$의 약수 중 약수가 " + c + "개인 가장 큰 수를 답함",
+        v: Math.max(...cands.map((x) => x.g)),
+      },
+    ];
+    return finish(
+      `exp|common|${N}|${k}|${c}`,
+      `exp-common|${N}|${k}|${c}`,
+      "common",
+      ans,
+      named,
+      core,
+      `서로 다른 소인수가 $${k}$개인 자연수 $x$와 $${N}$의 공약수가 $${c}$개일 때, $x$가 될 수 있는 수 중 가장 작은 수를 구하시오.`,
+      [
+        `두 수의 공약수는 두 수의 최대공약수의 약수이므로, $x$와 $${N}$의 최대공약수는 약수가 $${c}$개인 수이다. $x$ 자신의 약수가 $${c}$개인 것이 아니다.`,
+        `$${N}=${factorTex(N)}$의 약수 가운데 약수가 $${c}$개인 수는 ${cands.map((x) => `$${x.g}$`).join(", ")}이다.`,
+        `${cands.map((x) => `최대공약수가 $${x.g}$이면 $x$는 $${x.g}$의 배수이고 $${N}$과의 최대공약수가 $${x.g}$보다 커지지 않아야 하므로, 서로 다른 소인수가 $${k}$개인 가장 작은 $x$는 $${x.x}$이다`).join(". ")}.`,
+        `따라서 구하는 수는 $${ans}$이다.`,
+      ],
+    );
+  }
+  {
     const { N, ps } = row;
     const f = factor(N);
     for (const p of f.keys())
@@ -605,60 +720,25 @@ function expFrom(row: ExpRow): Built {
       `자연수 ${vars.map((v) => `$${v}$`).join(", ")}에 대하여 $${expr}$이 $${N}$의 배수일 때, $${vars.join("+")}$의 값 중 가장 작은 것을 구하시오.`,
       [
         `$${N}=${factorTex(N)}$이다. $${N}$의 배수가 되려면 각 소인수의 지수가 $${N}$의 소인수분해에서의 지수보다 크거나 같아야 한다.`,
-        `${ps.map((p, i) => `$${vars[i]}\\ge ${f.get(p) ?? 0}$`).join(", ")}이고, ${vars.map((v) => `$${v}$`).join(", ")}는 자연수이므로 $1$ 이상이다.`,
+        (() => {
+          const has = ps.map((p, i) => ({ p, v: vars[i]!, e: f.get(p) ?? 0 }));
+          const inN = has.filter((x) => x.e > 0);
+          const out = has.filter((x) => x.e === 0);
+          return `${inN.map((x) => `$${x.v}$는 $${x.e}$ 이상`).join(", ")}이어야 한다. $${N}$${jo(N, "은", "는")} 소인수 ${out.map((x) => `$${x.p}$`).join(", ")}${jo(out[out.length - 1]!.p, "을", "를")} 갖지 않으므로 ${out.map((x) => `$${x.v}$`).join(", ")}에는 이 조건이 없지만, ${out.map((x) => `$${x.v}$`).join(", ")}도 자연수이므로 $1$ 이상이다.`;
+        })(),
         `따라서 가장 작은 값은 ${vars.map((v, i) => `$${v}=${need[i]}$`).join(", ")}일 때 $${need.join("+")}=${ans}$이다.`,
       ],
     );
   }
-  const { N, k, c } = row;
-  const distinctPrimes = (x: number) => factor(x).size;
-  let ans = 0;
-  for (let x = 2; x < 100000 && !ans; x++)
-    if (distinctPrimes(x) === k && divisorCount(gcd(x, N)) === c) ans = x;
-  let mis = 0;
-  for (let x = 2; x < 100000 && !mis; x++)
-    if (distinctPrimes(x) === k && divisorCount(x) === c) mis = x;
-  const g = gcd(ans, N);
-  const core = "공약수의 개수를 그 수의 약수의 개수로 봄";
-  const named: Named[] = [
-    { name: core, v: mis },
-    { name: "최대공약수를 답함", v: g },
-    {
-      name: "소인수의 개수 조건을 빠뜨림",
-      v: (() => {
-        for (let x = 2; x < 100000; x++)
-          if (divisorCount(gcd(x, N)) === c) return x;
-        return 0;
-      })(),
-    },
-  ];
-  return finish(
-    `exp|common|${N}|${k}|${c}`,
-    `exp-common|${N}|${k}|${c}`,
-    "common",
-    ans,
-    named,
-    core,
-    `서로 다른 소인수가 $${k}$개인 자연수 $x$와 $${N}$의 공약수가 $${c}$개일 때, $x$가 될 수 있는 수 중 가장 작은 수를 구하시오.`,
-    [
-      `두 수의 공약수는 최대공약수의 약수이므로, $x$와 $${N}$의 최대공약수는 약수가 $${c}$개인 수이다.`,
-      `$${N}=${factorTex(N)}$의 약수 가운데 약수가 $${c}$개인 수를 최대공약수로 하는 경우를 작은 수부터 살핀다.`,
-      `최대공약수가 $${g}=${factorTex(g)}$일 때 $x$는 $${g}$의 배수이고 $${N}$과 다른 공통 소인수가 없어야 한다. 서로 다른 소인수가 $${k}$개가 되도록 가장 작게 하면 $x=${factorTex(ans)}=${ans}$이다.`,
-      `더 작은 수는 조건을 만족하지 않으므로 구하는 수는 $${ans}$이다.`,
-    ],
-  );
 }
 
 const EXP_ROWS: readonly ExpRow[] = [
   { form: "mult", N: 72, ps: [2, 3, 5] },
   { form: "mult", N: 360, ps: [2, 3, 5, 7] },
-  { form: "mult", N: 200, ps: [2, 3, 5] },
   { form: "mult", N: 98, ps: [2, 3, 7] },
   { form: "mult", N: 45, ps: [2, 3, 5] },
-  { form: "common", N: 60, k: 3, c: 4 },
-  { form: "common", N: 90, k: 2, c: 4 },
-  { form: "common", N: 72, k: 2, c: 6 },
-  { form: "common", N: 84, k: 3, c: 4 },
+  { form: "common", N: 90, k: 2, c: 6 },
+  { form: "common", N: 150, k: 2, c: 6 },
 ];
 export const EXP_CATALOG = fixedCatalog(EXP_ROWS, expFrom);
 
@@ -672,4 +752,40 @@ export const MID_Q_TEST = {
   unitPairs,
 };
 
-export const GAP2_MID_Q: TypeEntry[] = [];
+export const GAP2_MID_Q: TypeEntry[] = [
+  midGapEntry(
+    "중1",
+    "소인수분해",
+    "M1-148",
+    "연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수",
+    FACT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "소수와 거듭제곱",
+    "M1-150",
+    "몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기",
+    PRIME_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "소인수분해",
+    "M1-152",
+    "두 단위분수의 합으로 분모 찾기",
+    UNIT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "소인수분해",
+    "M1-153",
+    "곱하거나 나누어 제곱인 수 만들기",
+    SQ_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "공약수와 최대공약수",
+    "M1-154",
+    "배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수",
+    EXP_CATALOG.pick,
+  ),
+];

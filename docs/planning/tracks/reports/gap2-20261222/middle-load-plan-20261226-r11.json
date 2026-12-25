@@ -1,0 +1,41 @@
+{
+  "label": "gap4-middle-20261226-r11",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "typeKeys": ["gap-20261222|소인수분해|M1-148"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소수와 거듭제곱",
+      "typeKeys": ["gap-20261222|소수와 거듭제곱|M1-150"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "typeKeys": ["gap-20261222|소인수분해|M1-152"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "typeKeys": ["gap-20261222|소인수분해|M1-153"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "공약수와 최대공약수",
+      "typeKeys": ["gap-20261222|공약수와 최대공약수|M1-154"],
+      "variants": 6
+    }
+  ]
+}

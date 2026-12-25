@@ -1,0 +1,439 @@
+/**
+ * 중학 보강 4차 4차 — 중1-1 수 단원 M1-148 · 150 · 152 · 153 · 154.
+ *
+ * 정답은 **발문의 글자만** 읽어 생성기와 다른 길(전부 대어 보기)로 구해 견준다 — 곱은 BigInt 로 실제로 곱하고,
+ * 서로소 · 몫과 나머지 · 단위분수 · 주사위 · 제곱수는 범위 안의 수를 하나씩 넣어 본다.
+ * 조건 하나를 바꾸면 가드가 막는지도 본다.
+ */
+import { describe, expect, it } from "vitest";
+
+import { collectDistinctVariants } from "@/lib/engine/variants";
+import {
+  EXP_CATALOG,
+  FACT_CATALOG,
+  GAP2_MID_Q,
+  MID_Q_TEST,
+  PRIME_CATALOG,
+  SQ_CATALOG,
+  UNIT_CATALOG,
+} from "@/lib/middle/gap2/midQ";
+import { generateMiddleProblem } from "@/lib/middle/generate";
+import { hasChoices } from "@/lib/problem/choiceCountRule";
+import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r11.json";
+import {
+  buildTargetRows,
+  type Target,
+} from "../../../scripts/import/load-engine-problems";
+import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
+import { latexValue } from "../helpers/latexValue";
+import { strayTex } from "../helpers/strayTex";
+
+const CATALOGS = {
+  "M1-148": FACT_CATALOG,
+  "M1-150": PRIME_CATALOG,
+  "M1-152": UNIT_CATALOG,
+  "M1-153": SQ_CATALOG,
+  "M1-154": EXP_CATALOG,
+} as const;
+type Id = keyof typeof CATALOGS;
+const IDS = Object.keys(CATALOGS) as Id[];
+const capOf = (id: Id) => CATALOGS[id].built().length;
+describeGapPages(
+  "midQ",
+  GAP2_MID_Q,
+  [...IDS],
+  Object.fromEntries(IDS.map((id) => [id, Math.ceil(capOf(id) * 0.8)])),
+);
+
+const entryOf = (id: string) => {
+  const e = GAP2_MID_Q.find((x) => x.rpmType === id);
+  if (!e) throw new Error(`유형이 없다: ${id}`);
+  return e;
+};
+const targetOf = (id: string) => {
+  const t = plan.targets.find((x) => x.typeKeys.includes(entryOf(id).key));
+  if (!t) throw new Error(`적재 계획에 없다: ${id}`);
+  return t;
+};
+const SEEDS = Array.from({ length: 40 }, (_, i) => i * 37 + 1);
+const plannedMemo = new Map<string, GapProblem[]>();
+const planned = (id: string): GapProblem[] => {
+  const got = plannedMemo.get(id);
+  if (got) return got;
+  const list = collectDistinctVariants(
+    (v) => generateMiddleProblem(entryOf(id).key, plan.seedBase, v),
+    targetOf(id).variants,
+  ) as GapProblem[];
+  plannedMemo.set(id, list);
+  return list;
+};
+const problems = (id: string): GapProblem[] => [
+  ...SEEDS.map((s) => makeGap(entryOf(id), s)),
+  ...planned(id),
+];
+
+const MARKS = ["①", "②", "③", "④", "⑤"];
+const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
+const valueOf = (t: string) => latexValue(t.trim().replace(/^\$|\$$/g, ""));
+const choices = (content: string) =>
+  content
+    .split("\n")
+    .filter((l) => MARKS.some((m) => l.startsWith(m)))
+    .map((l) => /\$([^$]+)\$/.exec(l)![1]!);
+const grab = (re: RegExp, s: string) => {
+  const m = re.exec(s);
+  if (!m) throw new Error(`${re} 가 없다:\n${s}`);
+  return m;
+};
+const num = (re: RegExp, s: string) => Number(grab(re, s)[1]);
+
+type Item = {
+  key: string;
+  tag: string;
+  answer: number;
+  body: { content: string; answer: string };
+};
+const items = (id: Id) => CATALOGS[id].built() as unknown as Item[];
+
+describe("midQ — 싣는 수와 목록", () => {
+  it.each(IDS)(
+    "%s — 꼴마다 6 이하 · 유형 12 이하 · 적재기가 모두 모은다 · 지면 문항은 목록 안",
+    (id) => {
+      const cat = CATALOGS[id].catalog();
+      const cap = capOf(id);
+      expect(cap).toBeLessThanOrEqual(12);
+      expect(cat.items).toHaveLength(cap);
+      const perTag = new Map<string, number>();
+      for (const it of cat.items)
+        perTag.set(it.tag, (perTag.get(it.tag) ?? 0) + 1);
+      for (const n of perTag.values()) expect(n).toBeLessThanOrEqual(6);
+      expect(perTag.size).toBeGreaterThanOrEqual(2);
+      expect(targetOf(id).variants).toBe(cap);
+      expect(planned(id)).toHaveLength(cap);
+      const listed = new Set(items(id).map((b) => b.body.content));
+      for (const p of problems(id))
+        expect(listed.has(p.content), p.content).toBe(true);
+    },
+  );
+});
+
+describe("midQ — 이름 붙은 실수", () => {
+  it.each(IDS)(
+    "%s — 핵심 실수는 정답과 다르고, 보기는 이름 붙은 실수의 값뿐 · 양의 정수",
+    (id) => {
+      for (const b of CATALOGS[id].built()) {
+        for (const c of b.core) {
+          const hit = b.named.find((x) => x.name === c);
+          expect(hit, `${b.key} ${c}`).toBeDefined();
+          expect(near(hit!.v, b.answer), `${b.key} ${c}`).toBe(false);
+        }
+        for (const x of b.named)
+          expect(near(x.v, b.answer), `${b.key} ${x.name}`).toBe(false);
+        for (const d of b.body.distractors ?? []) {
+          const v = valueOf(d);
+          expect(
+            b.named.some((x) => near(x.v, v)),
+            `${b.key} ${d}`,
+          ).toBe(true);
+          expect(Number.isInteger(v) && v > 0, `${b.key} ${d}`).toBe(true);
+        }
+      }
+    },
+  );
+  it("적재기가 내는 행 — 오답이 넷이 안 되면 객관식이 없고, 파생 객관식의 보기는 이름 붙은 실수의 값뿐", () => {
+    const rows = plan.targets.flatMap((t) =>
+      buildTargetRows(t as Target, plan.seedBase),
+    );
+    const mcq = rows.filter((r) => hasChoices(r.content));
+    let single = 0;
+    let derivedN = 0;
+    for (const id of IDS)
+      for (const b of CATALOGS[id].built()) {
+        expect(hasChoices(b.body.content), b.key).toBe(false);
+        const derived = mcq.filter((r) =>
+          r.content.startsWith(`${b.body.content}\n`),
+        );
+        if ((b.body.distractors ?? []).length < 4) {
+          single += 1;
+          expect(derived, b.key).toEqual([]);
+          continue;
+        }
+        derivedN += 1;
+        expect(derived, b.key).toHaveLength(1);
+        const vals = choices(derived[0]!.content).map((c) => valueOf(c));
+        expect(
+          vals.filter((v) => near(v, b.answer)),
+          b.key,
+        ).toHaveLength(1);
+        for (const v of vals.filter((x) => !near(x, b.answer)))
+          expect(
+            b.named.some((x) => near(x.v, v)),
+            `${b.key} ${v}`,
+          ).toBe(true);
+      }
+    expect(rows).toHaveLength(single + derivedN * 2);
+  });
+});
+
+describe("midQ — 글 · 단원의 도구", () => {
+  it.each(IDS)(
+    "%s — 수식 밖 TeX · 중1-1 밖의 도구 · 겹친 조사가 없다",
+    (id) => {
+      for (const p of problems(id))
+        for (const t of [
+          p.content,
+          p.answer,
+          p.solution,
+          ...(p.distractors ?? []),
+        ]) {
+          expect(strayTex(t), t).toEqual([]);
+          expect(t).not.toMatch(
+            /유한소수|순환소수|연립|부등식|\\sqrt|제곱근|G\.C\.D|L\.C\.M|\\le|\\ge|\$\$|NaN|undefined|Infinity|e-\d|!/,
+          );
+          expect(t).not.toMatch(/는는|은은|이이|가가|를를|을을/);
+          // 수 뒤 조사 — 받침 있는 수(0 1 3 6 7 8)에 «를 · 는 · 와», 받침 없는 수(2 4 5 9)에 «을 · 은 · 과»
+          expect(t, t).not.toMatch(/[013678]\$(?:를|는|와) /);
+          expect(t, t).not.toMatch(/[2459]\$(?:을|은|과) /);
+          // «으로»는 ㄹ 아닌 받침(0 3 6) 뒤에만 — 1 7 8(ㄹ)과 받침 없는 수 뒤는 «로»
+          expect(t, t).not.toMatch(/[124579]\$으로|8\$으로/);
+          expect(t, t).not.toMatch(/[036]\$로 /);
+        }
+    },
+  );
+  it("단원 자리", () => {
+    const want: Record<Id, string> = {
+      "M1-148": "소인수분해",
+      "M1-150": "소수와 거듭제곱",
+      "M1-152": "소인수분해",
+      "M1-153": "소인수분해",
+      "M1-154": "공약수와 최대공약수",
+    };
+    for (const id of IDS) {
+      expect(entryOf(id).unitSection).toBe(want[id]);
+      expect(entryOf(id).grade).toBe("중1");
+    }
+  });
+});
+
+// ── 따로 푸는 쪽 — 발문의 수만 읽는다 ──
+
+const gcdT = (a: number, b: number): number => (b ? gcdT(b, a % b) : a);
+const primeT = (n: number) => {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+};
+const divCountT = (n: number) => {
+  let c = 0;
+  for (let d = 1; d <= n; d++) if (n % d === 0) c += 1;
+  return c;
+};
+const squareT = (n: number) => {
+  const r = Math.round(Math.sqrt(n));
+  return r * r === n;
+};
+const primeSetT = (n: number) => {
+  const s = new Set<number>();
+  for (let d = 2; d <= n; d++) if (n % d === 0 && primeT(d)) s.add(d);
+  return s;
+};
+
+function solve148(c: string): number {
+  if (c.includes("서로소")) {
+    const N = num(/\$1\$부터 \$(\d+)\$까지/, c);
+    const b = num(/중 \$(\d+)\$[과와] 서로소/, c);
+    let n = 0;
+    for (let x = 1; x <= N; x++) if (gcdT(x, b) === 1) n += 1;
+    return n;
+  }
+  const n = num(/\$1\$부터 \$(\d+)\$까지/, c);
+  let f = 1n;
+  for (let i = 2n; i <= BigInt(n); i++) f *= i;
+  if (c.includes("일의 자리부터")) {
+    const s = f.toString();
+    return s.length - s.replace(/0+$/, "").length;
+  }
+  const p = BigInt(num(/\$(\d+)\^\{k\}\$/, c));
+  let k = 0;
+  while (f % p === 0n) {
+    f /= p;
+    k += 1;
+  }
+  return k;
+}
+
+function solve150(c: string): number {
+  if (c.includes("몫과 나머지")) {
+    const U = num(/^\$(\d+)\$ 이하/, c);
+    const k = num(/중 \$(\d+)\$으?로 나누었을/, c);
+    let n = 0;
+    for (let x = 1; x <= U; x++) {
+      const [q, r] = [Math.floor(x / k), x % k];
+      if (primeT(q) && primeT(r) && q !== r) n += 1;
+    }
+    return n;
+  }
+  const cnt = num(/약수는 \$(\d+)\$개/, c);
+  const d = num(/b-a=(\d+)/, c);
+  const sums: number[] = [];
+  for (let a = 1; a <= 500; a++)
+    if (divCountT(a * (a + d)) === cnt) sums.push(2 * a + d);
+  expect(sums, c).toHaveLength(1);
+  return sums[0]!;
+}
+
+function solve152(c: string): number {
+  const m = grab(/=\\dfrac\{(\d+)\}\{(\d+)\}\$일 때/, c);
+  const [p, q] = [Number(m[1]), Number(m[2])];
+  const pairs: [number, number][] = [];
+  // 1/a + 1/b = p/q ⇔ q(a+b) = p·a·b
+  for (let a = 1; a <= 600; a++)
+    for (let b = a + 1; b <= 4000; b++)
+      if (q * (a + b) === p * a * b) pairs.push([a, b]);
+  if (c.includes("짝은 모두")) return pairs.length;
+  expect(pairs, c).toHaveLength(1);
+  return pairs[0]![0] + pairs[0]![1];
+}
+
+function solve153(c: string): number {
+  if (c.includes("주사위")) {
+    const k = num(/\$(\d+)\\times x\\times y\\times z\$가/, c);
+    const s = new Set<number>();
+    for (let x = 1; x <= 6; x++)
+      for (let y = 1; y <= 6; y++)
+        for (let z = 1; z <= 6; z++)
+          if (squareT(k * x * y * z)) s.add(x * y * z);
+    return s.size;
+  }
+  if (c.includes("z^{2}")) {
+    const m = grab(/\$(\d+)\\times x=(\d+)\\times y=z\^\{2\}\$/, c);
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    for (let z = 1; ; z++)
+      if ((z * z) % a === 0 && (z * z) % b === 0)
+        return (z * z) / a + (z * z) / b + z;
+  }
+  if (c.includes("\\dfrac{m}{n}")) {
+    const N = num(/\$(\d+)\\times n=m\^\{2\}\$/, c);
+    let sum = 0;
+    for (let n = 1; n <= N; n++)
+      for (let m = 1; m <= N * N; m++) {
+        if (m * m > N * n) break;
+        if (m * m === N * n && m % n === 0) sum += m / n;
+      }
+    return sum;
+  }
+  // 소수에 곱하기 — 분자 · 분모를 정수로 다룬다
+  const dec = grab(/^\$([\d.]+)\$에 가장 작은/, c)[1]!;
+  const [i, f = ""] = dec.split(".");
+  const top = Number(i + f);
+  const den = 10 ** f.length;
+  for (let n = 1; n < 100000; n++)
+    if ((top * n) % den === 0 && squareT((top * n) / den))
+      return n + Math.round(Math.sqrt((top * n) / den));
+  throw new Error("못 찾음");
+}
+
+function solve154(c: string): number {
+  if (c.includes("공약수가")) {
+    const k = num(/소인수가 \$(\d+)\$개/, c);
+    const N = num(/\$x\$와 \$(\d+)\$의 공약수/, c);
+    const cnt = num(/공약수가 \$(\d+)\$개/, c);
+    for (let x = 2; ; x++) {
+      if (primeSetT(x).size !== k) continue;
+      let common = 0;
+      for (let d = 1; d <= Math.min(x, N); d++)
+        if (x % d === 0 && N % d === 0) common += 1;
+      if (common === cnt) return x;
+    }
+  }
+  const N = num(/\$(\d+)\$의 배수일 때/, c);
+  const ps = [...c.matchAll(/(\d+)\^\{[a-d]\}/g)].map((m) => Number(m[1]));
+  let best = Infinity;
+  const walk = (i: number, prod: number, sum: number) => {
+    if (sum >= best) return;
+    if (i === ps.length) {
+      if (prod % N === 0) best = sum;
+      return;
+    }
+    for (let e = 1; e <= 8; e++) walk(i + 1, prod * ps[i]! ** e, sum + e);
+  };
+  walk(0, 1, 0);
+  return best;
+}
+
+const SOLVE: Record<Id, (c: string) => number> = {
+  "M1-148": solve148,
+  "M1-150": solve150,
+  "M1-152": solve152,
+  "M1-153": solve153,
+  "M1-154": solve154,
+};
+
+describe("midQ — 발문만 읽고 따로 푼다", () => {
+  it.each(IDS)("%s — 정답", (id) => {
+    for (const b of items(id)) {
+      const got = SOLVE[id](b.body.content);
+      expect(got, b.key).toBe(b.answer);
+      expect(valueOf(b.body.answer), b.key).toBe(got);
+    }
+  });
+  it("M1-148 — 끝자리 0 은 소인수 2 가 5 보다 많아 5 의 개수다(2 의 개수를 따로 센다)", () => {
+    for (const b of items("M1-148").filter((x) => x.tag === "zero")) {
+      const n = num(/\$1\$부터 \$(\d+)\$까지/, b.body.content);
+      let two = 0;
+      let five = 0;
+      for (let i = 1; i <= n; i++) {
+        for (let x = i; x % 2 === 0; x /= 2) two += 1;
+        for (let x = i; x % 5 === 0; x /= 5) five += 1;
+      }
+      expect(two).toBeGreaterThan(five);
+      expect(b.answer).toBe(five);
+    }
+  });
+  it("M1-152 · 150 — 두 수가 같은 경우를 넣으면 답이 달라진다(핵심 실수가 실제로 갈린다)", () => {
+    for (const b of items("M1-152").filter((x) => x.tag === "count")) {
+      const n = num(/=\\dfrac\{1\}\{(\d+)\}\$일 때/, b.body.content);
+      let withEq = 0;
+      for (let a = 1; a <= 600; a++)
+        for (let c = a; c <= 4000; c++) if (n * (a + c) === a * c) withEq += 1;
+      expect(withEq, b.key).toBe(b.answer + 1);
+    }
+    for (const b of items("M1-150").filter((x) => x.tag === "quot")) {
+      const U = num(/^\$(\d+)\$ 이하/, b.body.content);
+      const k = num(/중 \$(\d+)\$으?로/, b.body.content);
+      let same = 0;
+      for (let x = 1; x <= U; x++)
+        if (primeT(Math.floor(x / k)) && Math.floor(x / k) === x % k) same += 1;
+      expect(same, b.key).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("midQ — 변이", () => {
+  const T = MID_Q_TEST;
+  it("M1-148 — 소인수가 하나인 기준 수 · p² 의 배수가 없는 범위는 막는다", () => {
+    expect(() => T.factFrom({ form: "coprime", N: 100, b: 8 })).toThrow();
+    expect(() => T.factFrom({ form: "fact", n: 3, p: 2 })).toThrow();
+    expect(() => T.factFrom({ form: "zero", n: 20 })).toThrow();
+  });
+  it("M1-150 — 몫과 나머지가 같은 경우가 없거나 · 큰 수가 소수가 아니거나 · p 가 소수가 아니면 막는다", () => {
+    expect(() => T.primeFrom({ form: "quot", k: 7, U: 10 })).toThrow();
+    expect(() => T.primeFrom({ form: "div2", d: 8 })).toThrow();
+    expect(() => T.primeFrom({ form: "div3", p: 4 })).toThrow();
+  });
+  it("M1-152 — 짝이 하나가 아니거나 · 짝이 둘 미만이면 막는다", () => {
+    expect(() => T.unitFrom({ form: "one", m: 2, n: 9 })).toThrow();
+    expect(() => T.unitFrom({ form: "count", n: 1 })).toThrow();
+    expect(T.unitPairs(2, 9)).toHaveLength(2);
+  });
+  it("M1-153 — 따로 맞춰도 같은 제곱수가 되거나 · 경우가 하나뿐이면 막는다", () => {
+    expect(() => T.sqFrom({ form: "two", a: 12, b: 18 })).toThrow();
+    expect(() => T.sqFrom({ form: "ratio", N: 2 })).toThrow();
+  });
+  it("M1-154 — 식 밖의 소인수 · 핵심 실수가 정답과 같은 줄은 막는다", () => {
+    expect(() => T.expFrom({ form: "mult", N: 72, ps: [3, 5] })).toThrow();
+    expect(() => T.expFrom({ form: "common", N: 90, k: 2, c: 4 })).toThrow(
+      /으로도 맞는다/,
+    );
+  });
+});

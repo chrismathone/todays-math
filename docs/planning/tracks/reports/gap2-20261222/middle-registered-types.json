@@ -1235,6 +1235,51 @@
       "rpmMinor": "다면체",
       "rpmType": "M1-144",
       "rpmTitle": "정육면체를 평면으로 자른 두 입체의 모서리의 개수"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-148",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-148",
+      "rpmTitle": "연속한 자연수의 곱의 소인수 지수 · 서로소인 수의 개수"
+    },
+    {
+      "key": "gap-20261222|소수와 거듭제곱|M1-150",
+      "grade": "중1",
+      "unitSection": "소수와 거듭제곱",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소수와 거듭제곱",
+      "rpmType": "M1-150",
+      "rpmTitle": "몫과 나머지가 소수인 수 · 곱의 약수의 개수로 두 수 찾기"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-152",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-152",
+      "rpmTitle": "두 단위분수의 합으로 분모 찾기"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-153",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-153",
+      "rpmTitle": "곱하거나 나누어 제곱인 수 만들기"
+    },
+    {
+      "key": "gap-20261222|공약수와 최대공약수|M1-154",
+      "grade": "중1",
+      "unitSection": "공약수와 최대공약수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "공약수와 최대공약수",
+      "rpmType": "M1-154",
+      "rpmTitle": "배수가 되는 지수의 합 · 공약수의 개수로 가장 작은 수"
     }
   ]
 }
