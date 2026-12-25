@@ -328,7 +328,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 225: middle-gap4-first-20261225 — 중등 보강 1차(중2 · 중3 다섯 유형 · 공통수학1 네 유형 226문항).
     // 226: middle-gap4-second-20261225 — 중등 보강 2차(중3 1학기 열다섯 유형 262문항).
     // 227: middle-gap4-third-20261226 — 중등 보강 3차(중3 1학기 열두 유형 230문항 · 서술형 24문항).
-    expect(ITEMS.length).toBe(227);
+    // 228: middle-gap4-fourth-20261226 — 중등 보강 4차(중1 2학기 열여덟 유형 338문항).
+    expect(ITEMS.length).toBe(228);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
