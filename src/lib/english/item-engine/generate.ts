@@ -1134,6 +1134,17 @@ const FREE_ADVERB = (token: Word1, next?: Word1) =>
       (next?.tag === "adj" || next?.tag === "adv")
     )) ||
   token.low === "never";
+/** 때를 나타내는 구절(every year · last night) — 동사 앞에도 뒤에도 온다. 앞에 전치사가 있거나 문장의 주어면 아니다 */
+const FREE_TIME = (span: Word1[], i: number) =>
+  /^(?:every|each|last|next|this|that|one|all)$/.test(span[i].low) &&
+  /^(?:day|night|morning|evening|afternoon|week|weekend|month|year|time|season|summer|winter|spring|fall|autumn|hour|minute)$/.test(
+    span[i + 1]?.low ?? "",
+  ) &&
+  (i > 0
+    ? span[i - 1].tag !== "prep"
+    : ["subj", "it", "det", "poss", "noun", "name"].includes(
+        span[i + 2]?.tag ?? "",
+      ));
 /** 동사에 붙어 다니는 말 — mixed up · leave out. 옮길 수 있는 전치사구가 아니다 */
 const PARTICLE = /^(?:up|out|off|down|away|back|over)$/;
 /** 이 구절의 낱말로 다른 문장이 되는가 — 답이 둘이면 묻지 않는다 */
@@ -1581,7 +1592,8 @@ const wordOrder: Generator = (passage, ask, random) => {
               token.tag === "?" ||
               token.tag === "name" ||
               /['’-]/.test(token.text) ||
-              FREE_ADVERB(token, span[i + 1]),
+              FREE_ADVERB(token, span[i + 1]) ||
+              FREE_TIME(span, i),
           )
         )
           continue;

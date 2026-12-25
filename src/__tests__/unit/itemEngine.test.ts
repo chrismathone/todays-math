@@ -1458,6 +1458,20 @@ describe("단어 배열", () => {
     // 수가 다르면 it 은 그 목적어가 아니다
     expect(asked("their emotional needs")).toMatch(/needs.*change it/);
   });
+  it("때를 나타내는 구절은 자리가 둘이므로 묻지 않는다", () => {
+    // proportions that every year follow the same pattern
+    const asked = (en: string) => order(en)?.question.open!.answers[0] ?? "";
+    expect(
+      asked(
+        "They change in proportions that follow the same pattern every year.",
+      ),
+    ).not.toContain("every year");
+    expect(
+      asked(
+        "They change in proportions that follow the same simple pattern of light.",
+      ),
+    ).toBe("proportions that follow the same simple pattern of light");
+  });
   it("동사의 목적어가 쉼표 너머에 있으면 그 앞에서 자르지 않는다", () => {
     expect(
       order(

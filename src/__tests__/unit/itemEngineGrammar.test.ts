@@ -136,6 +136,8 @@ describe("전치사 뒤의 -ing", () => {
     "She stepped back on shaking legs.",
     "The bubbles in a pot of boiling water are steam.",
     "The shop closed because of increasing costs.",
+    "Plenty of surviving medieval maps do otherwise.",
+    "The guide spoke to a group of visiting students.",
   ])("명사를 꾸미는 분사는 동명사로 묻지 않는다 — %s", (text) => {
     expect(gerunds(text)).toEqual([]);
   });
@@ -234,6 +236,16 @@ describe("분사구문의 해설", () => {
     expect(
       why("It sat there all day, treating burnt toast as food."),
     ).toContain("분사구문(treating burnt toast …)으로");
+  });
+  it("꾸미는 과거분사로도 읽히는 꼴은 틀린 답으로 쓰지 않는다", () => {
+    const wrong = (text: string) =>
+      grammarHits(text).find(({ rule }) => rule === "participle-end")?.wrong;
+    // stones, worked up from both sides — 쌓아 올려진 돌로 읽힌다
+    expect(wrong("The men set heavy stones, working up from both sides.")).toBe(
+      "works",
+    );
+    expect(wrong("She hugged him back, laughing.")).toBe("laughed");
+    expect(wrong("She turned around, knocking the cup down.")).toBe("knocked");
   });
 });
 

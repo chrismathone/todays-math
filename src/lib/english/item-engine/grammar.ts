@@ -827,8 +827,13 @@ export const RULES: readonly Rule[] = [
           (k) => k.form === "past" || /^(?:was|were|had)$/.test(k.low),
         );
         const forms = formsOf(v.base!);
-        const wrong = past ? forms.past : forms.s;
-        if (past && forms.past === forms.base) return [];
+        // «they lay stones, worked up from both sides» — 목적어가 없으면 앞 명사를 꾸미는 과거분사로도 읽힌다
+        const passive =
+          forms.past === forms.pp &&
+          !NO_PASSIVE.has(v.base!) &&
+          (!own.length || own[0].tag === "prep" || own[0].tag === "adv");
+        const wrong = past && !passive ? forms.past : forms.s;
+        if (wrong === forms.base) return [];
         return [
           {
             at: i,
@@ -1133,6 +1138,13 @@ export const RULES: readonly Rule[] = [
         if (next.tag === "noun" && nounReading(v.low)) return [];
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
+          return [];
+        // «plenty of surviving maps» · «a group of visiting students» — 수를 말하는 of 뒤의 -ing 는 명사를 꾸민다
+        if (
+          prep.low === "of" &&
+          COUNTED.test(t[i - 2]?.low ?? "") &&
+          ["noun", "adj"].includes(next.tag)
+        )
           return [];
         // «from planting to delivery» — from plant to delivery 도 된다
         if (prep.low === "from" && next.tag === "to") return [];
@@ -1954,9 +1966,17 @@ function nounEnd(t: Token[], from: number): number {
   if (t[at]?.tag === "?" && t[at + 1]?.tag === "noun") at++;
   return Math.min(at, t.length - 1);
 }
+const COUNTED =
+  /^(?:plenty|lots?|numbers?|variety|majority|handful|groups?|range|couple|dozens|hundreds|thousands|millions)$/;
+/** 목적어를 받지 않아 수동의 과거분사로 읽힐 일이 없는 동사 */
+const NO_PASSIVE = new Set(
+  "laugh smile cry wait linger cling listen look sleep arrive stay remain happen appear sigh nod wander hesitate shiver tremble travel".split(
+    " ",
+  ),
+);
 /** 명사 앞에서 그 명사를 꾸미는 -ing — «approaching danger» 는 위험이 다가오는 것이지 위험에 다가가는 것이 아니다 */
 const MODIFYING_ING = new Set(
-  "lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
+  "surviving arriving departing blooming wandering recurring dwindling thriving struggling flowing vanishing disappearing lingering migrating lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
     " ",
   ),
 );
