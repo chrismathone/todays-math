@@ -26,12 +26,20 @@ function fOf(H: number, a: number, y0: number, y1: number, y2: number) {
   return (x: number) =>
     x <= a ? y0 + ((y1 - y0) * x) / a : y1 + ((y2 - y1) * (x - a)) / (H - a);
 }
-/** 꺾인 점 xs 로 나눈 꺾은선 g 의 넓이(사다리꼴의 합) */
+/**
+ * 두 끝의 값이 u, v 이고 폭이 w 인 선분과 x축 사이의 넓이. 선분이 x축을 지나면 그 점에서 나누어 두 삼각형을 더한다
+ * (fix305a 1 — 음수인 부분을 빼면 «넓이»가 아니다).
+ */
+const piece = (u: number, v: number, w: number) =>
+  u * v >= 0
+    ? ((Math.abs(u) + Math.abs(v)) * w) / 2
+    : ((u * u + v * v) * w) / (2 * (Math.abs(u) + Math.abs(v)));
+/** 꺾인 점 xs 로 나눈 꺾은선 g 와 x축 사이의 넓이 */
 const area = (g: (x: number) => number, xs: readonly number[]) => {
   const s = [...new Set(xs)].sort((u, v) => u - v);
   let total = 0;
   for (let i = 0; i + 1 < s.length; i++)
-    total += ((g(s[i]!) + g(s[i + 1]!)) * (s[i + 1]! - s[i]!)) / 2;
+    total += piece(g(s[i]!), g(s[i + 1]!), s[i + 1]! - s[i]!);
   return total;
 };
 export function partsPA(...[H, a, y0, y1, y2]: A) {
@@ -52,7 +60,7 @@ export function partsPA(...[H, a, y0, y1, y2]: A) {
   const f1 = (x: number) => y0 + ((y1 - y0) * x) / a;
   const f2 = (x: number) => y1 + ((y2 - y1) * (x - a)) / (H - a);
   const naive =
-    ((f1(f1(0)) + f1(f1(a))) * a) / 2 + ((f2(f2(a)) + f2(f2(H))) * (H - a)) / 2;
+    piece(f1(f1(0)), f1(f1(a)), a) + piece(f2(f2(a)), f2(f2(H)), H - a);
   return {
     f,
     ff,

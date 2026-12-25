@@ -248,10 +248,18 @@ export const pieceSelf = spec<A>({
       const g = (a: number, b: number): number =>
         b ? g(b, a % b) : Math.abs(a);
       const d = g(u, v) || 1;
+      // x 와 y 의 부호를 함께 바꾼 −f(−x) 는 두 조각이 자리를 바꾸고 상수항의 부호가 바뀐다(fix305a 10 — 134 · 136).
+      // 열쇠는 제 것과 거울의 것 가운데 작은 쪽으로 잡는다.
+      const both = (name: string, k: readonly number[]) => {
+        const [a1, b1, a2, b2] = k;
+        const own = `${a1}|${b1}|${a2}|${b2}`;
+        const mirror = `${a2}|${-b2!}|${a1}|${-b1!}`;
+        return `h2f5:${name}:${own < mirror ? own : mirror}`;
+      };
       return [
-        `h2f5:pself:${m1}|${u}|${m2}|${v}`,
-        `h2f5:pselfs:${m1}|${u / d}|${m2}|${v / d}`,
-        `h2f5:pselfp:${m1}|${n1}|${m2}|${n2}`,
+        both("pself", [m1, u, m2, v]),
+        both("pselfs", [m1, u / d, m2, v / d]),
+        both("pselfp", [m1, n1, m2, n2]),
       ];
     },
     count: 8,
@@ -287,14 +295,14 @@ export const pieceSelf = spec<A>({
       const inside = left ? d < c : d > c;
       const head = `$${left ? `x<${c}` : `x\\ge ${c}`}$일 때 $f(x)=${piece(left ? 0 : 1)}$이고, $f(x)=${c}$인 $x$는 $${d}$`;
       return inside
-        ? `${head}이므로 $x=${d}$에서 $f(x)$가 $${c}$를 넘는다.`
+        ? `${head}이므로 $x=${d}$를 경계로 $f(x)$와 $${c}$의 대소가 바뀐다.`
         : `${head}로 이 범위 밖이므로 $f(x)$는 이 범위에서 늘 $${c}$${(left ? m1 * (c - 1) + n1 < c : m2 * (c + 1) + n2 < c) ? "보다 작다" : " 이상이다"}.`;
     };
     const partLine = (P: Part) =>
       `$${rangeTex(P)}$일 때 $f(x)${P.outer === 0 ? "<" : "\\ge "}${c}$이므로 $(f\\circ f)(x)=${ms[P.outer] === 1 ? "" : ms[P.outer] === -1 ? "-" : ms[P.outer]}(${piece(P.inner)})${ns[P.outer]! === 0 ? "" : ns[P.outer]! > 0 ? `+${ns[P.outer]}` : ns[P.outer]}=${linText(P.M, P.N)}$`;
     const rootLine = (P: Part, i: number) => {
       const r = t.roots[i]!;
-      return `$${rangeTex(P)}$에서 $${linText(P.M, P.N)}=x$이면 $x=${fmtQ(P.N, 1 - P.M)}$${r.ok ? "로 알맞다" : "로 이 범위에 들지 않는다"}`;
+      return `$${rangeTex(P)}$에서 $${linText(P.M, P.N)}=x$이면 $x=${fmtQ(P.N, 1 - P.M)}$${r.ok ? "이고, 이 값은 이 범위에 든다." : "이지만 이 범위에 들지 않는다."}`;
     };
     const kept = t.roots.filter((r) => r.ok).map((r) => r.x);
     return {
@@ -314,20 +322,20 @@ export const pieceSelf = spec<A>({
         [
           `${t.parts.map(partLine).join(", ")}이다.`,
           "구간의 반 이상에서 식을 맞게 구했다.",
-          "구간마다 $f(f(x))$에 한 점을 넣어 식을 확인해도 된다.",
-          "바깥 $f$에 $x$의 범위로 고른 조각을 넣었다.",
+          "구간마다 서로 다른 두 점에서 $f(f(x))$의 값을 구해 일차식을 정해도 된다.",
+          "바깥 식의 계수를 안쪽 식의 상수항에 곱하지 않았다.",
           undefined,
           { points: 2, evidence: "구간마다의 $(f\\circ f)(x)$" },
         ],
         [
-          `${t.parts.map(rootLine).join(", ")}. 따라서 모든 실근의 합은 $${kept.length > 1 ? `${kept.map(wrapQ).join("+")}=` : ""}${t.value}$이다.`,
+          `${t.parts.map(rootLine).join(" ")} 모든 실근의 합은 $${kept.length > 1 ? `${kept.map(wrapQ).join("+")}=` : ""}${t.value}$이다.`,
           "",
-          "$f(x)=x$의 근과 $f(a)=b$, $f(b)=a$인 두 수 $a\\neq b$를 따로 구해도 된다.",
+          "구간에 드는지 적지 않았어도 구간마다의 방정식을 풀어 근을 모두 구했으면 만점이다. $f(x)=x$의 근과 $f(a)=b$, $f(b)=a$인 두 수 $a\\neq b$를 따로 구해도 된다.",
           Number.isNaN(t.errors.noCheck)
             ? `$f(x)=x$의 근만 구했다(답 $${t.errors.fixedOnly}$).`
             : `구간에 드는지 확인하지 않았다(답 $${t.errors.noCheck}$).`,
           undefined,
-          { points: 1, evidence: `$${t.value}$` },
+          { points: 1, evidence: "구간마다 구한 근" },
         ],
         `따라서 구하는 값은 $${t.value}$이다.`,
       ],

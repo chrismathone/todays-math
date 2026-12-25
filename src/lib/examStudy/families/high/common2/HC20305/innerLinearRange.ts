@@ -6,7 +6,8 @@
  * 흔한 오해(test 가 모든 문항에서 다른 답임을 본다): 범위를 옮기지 않고 f 를 α≤x≤β 에서 봄 · 범위를 거꾸로 옮김(t 를 x 로
  * 되돌리는 식에 넣음) · 축이 범위 밖인데 꼭짓점의 값을 씀.
  * 대안: f(g(x)) 를 펼친 x 의 이차식에서 축을 찾아도 된다(검산이 이 길로 다시 센다).
- * 축이 옮긴 범위 안이고 꼭짓점의 값을 묻는 조건은 g 를 바꾸어도 답이 같아(f 만으로 정해진다) `test` 가 버린다.
+ * 축이 옮긴 범위 안이고 꼭짓점의 값을 묻는 조건은 g 를 바꾸어도 답이 같을 수 있다 — 검산이 옮긴 범위의 두 끝을 중간값으로
+ * 내어 g 와 x 의 범위가 해설에 닿게 한다(fix305a 4 — 끝만 넣어 맞는 문항이 열 모두였다).
  */
 import { coef, E, int, n as num, need, put, res } from "../../check";
 import { echoes } from "../../more";
@@ -79,6 +80,7 @@ const fPoly = (c: number, h: number, k: number) =>
   C([c, -2 * c * h, c * h * h + k]);
 
 /** 인쇄된 f · g 로 f(g(x)) 를 x 의 이차식으로 펼쳐 x 의 축과 범위 끝에서 직접 잰다(저작 식과 따로) */
+const at1 = (g: ReturnType<typeof E>, x: number) => int(put(g, "x", x));
 function solveSlots(slots: readonly string[], form: number) {
   const f = E(slots[0]);
   const g = E(slots[1]);
@@ -95,7 +97,9 @@ function solveSlots(slots: readonly string[], form: number) {
   const vs = [at(al), at(be), ...(axis >= al && axis <= be ? [at(axis)] : [])];
   const v = form === 0 ? Math.max(...vs) : Math.min(...vs);
   need(Number.isInteger(v), "답이 정수가 아님");
-  return { v, axis };
+  // 옮긴 범위의 두 끝 — 해설에 적히는 중간값(꼭짓점이 답이어도 g 와 x 의 범위가 여기에 닿는다)
+  const [lo, hi] = [at1(g, al), at1(g, be)].sort((x, y) => x - y);
+  return { v, axis, lo, hi };
 }
 
 export const innerLinearRange = spec<A>({
@@ -122,7 +126,8 @@ export const innerLinearRange = spec<A>({
     domain:
       "f(t)=c(t−h)²+k 의 c 는 ±1 · 2, h 는 −3 ~ 4, k 는 −9 ~ 9, g(x)=ax+b 의 a 는 ±2 · ±3, b 는 −3 ~ 3, 범위 α < β 는 −3 ~ 3",
     when: "범위를 옮기지 않은 값 · 범위를 거꾸로 옮긴 값 · 축이 밖인데 꼭짓점을 쓴 값이 정답과 다르다. 답이 발문에 보이지 않는다. 칸을 하나 바꾸면 답이 바뀐다.",
-    branch: "옮긴 범위 안에 축이 있음 / 없음",
+    // 갈래마다 많아야 절반 — 범위의 끝만 넣어 맞는 문항이 절반을 넘지 않는다(fix305a 4)
+    branch: "꼭짓점의 값이 답 / 범위의 끝 값이 답",
     load: "답의 절댓값 200 이하",
     each: () => {
       const out: A[] = [];
@@ -158,7 +163,9 @@ export const innerLinearRange = spec<A>({
       // 범위의 두 끝은 `idle` — 꼭짓점이나 한쪽 끝에서 최대 · 최소가 나면 다른 끝은 답에 닿지 않는다
       if (
         steady(slots.slice(0, 2), (s) =>
-          String(solveSlots([...s, ...slots.slice(2)], form).v),
+          (({ v, lo, hi }) => `${v}|${lo}|${hi}`)(
+            solveSlots([...s, ...slots.slice(2)], form),
+          ),
         )
       )
         return "바꾸어도 답이 같은 칸";
@@ -168,7 +175,13 @@ export const innerLinearRange = spec<A>({
     // f 와 옮긴 범위가 같으면 g 와 x 의 범위만 바꾼 같은 문항이다.
     same: (form, c, h, k, a, b, al, be) => {
       const t = partsILR(form, c, h, k, a, b, al, be);
-      return [`h2f5:ilr:${form}|${c}|${h}|${k}|${t.lo}|${t.hi}`];
+      // fix305a 5: 옮긴 범위를 f 의 축에서 잰 값과 꼭짓점을 묻는지로 잡는다 — c 의 부호, k, t 의 부호를 지우고 |c| 는 남긴다(51 · 59)
+      const [u, v] = [t.lo - h, t.hi - h];
+      const r = [u, v].join("|") < [-v, -u].join("|") ? [u, v] : [-v, -u];
+      return [
+        `h2f5:ilr:${form}|${c}|${h}|${k}|${t.lo}|${t.hi}`,
+        `h2f5:ilrr:${t.vertexAsked}|${Math.abs(c)}|${r.join("|")}`,
+      ];
     },
     count: 10,
   },
@@ -180,9 +193,8 @@ export const innerLinearRange = spec<A>({
     const ends = `$f(${t.lo})=${vf(t.lo)}$, $f(${t.hi})=${vf(t.hi)}$`;
     const ctex = c === 1 ? "" : c === -1 ? "-" : `${c}`;
     return {
-      branch: t.inside
-        ? "옮긴 범위 안에 축이 있음"
-        : "옮긴 범위 안에 축이 없음",
+      branch:
+        t.inside && t.vertexAsked ? "꼭짓점의 값이 답" : "범위의 끝 값이 답",
       form,
       slots: [f.tex, g, String(al), String(be)],
       answer: `$${t.value}$`,
@@ -198,6 +210,6 @@ export const innerLinearRange = spec<A>({
   check(slots, form) {
     // 인쇄된 f · g 로 f(g(x)) 를 x 의 이차식으로 펼쳐 x 의 축을 다시 찾고, 범위 끝 · 축에서 잰다.
     const s = solveSlots(slots.map(String), form);
-    return res(num(s.v));
+    return res(num(s.v), [num(s.lo)], [num(s.hi)]);
   },
 });

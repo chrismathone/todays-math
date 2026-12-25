@@ -1,5 +1,5 @@
 /**
- * 응용 · 단답형 — 이차함수 f(x)=a(x−r₁)(x−r₂)(펼친 꼴로 준다)에 대하여 방정식 f(f(x))=0 의 서로 다른 실근의 합 · 곱.
+ * 심화하 · 단답형(fix305a 3 — 응용에서 올림) — 이차함수 f(x)=a(x−r₁)(x−r₂)(펼친 꼴로 준다)에 대하여 방정식 f(f(x))=0 의 서로 다른 실근의 합 · 곱.
  * 결정적인 판단: f(f(x))=0 은 «f(x) 가 f(t)=0 의 근»이므로 f(x)=r₁ 또는 f(x)=r₂ 로 나누어 각각 푼다 — 두 식 가운데
  * 실근이 없는 식이나 중근인 식이 섞여, 판별식으로 식마다 실근을 가려야 한다.
  * 묶음 «f(f(x)) 의 실근»의 첫 유형이다.
@@ -82,10 +82,12 @@ function solveSlots(slots: readonly string[], form: number) {
   need(roots.length === 2, "f 의 두 근이 정수가 아니다");
   let sum = 0;
   let prod = 1;
+  let count = 0;
   for (const t of roots) {
     // ax²+bx+(c−t)=0
     const D = b * b - 4 * a * (c - t);
     if (D < 0) continue;
+    count += D === 0 ? 1 : 2;
     if (D === 0) {
       sum += -b / (2 * a);
       prod *= -b / (2 * a);
@@ -96,13 +98,13 @@ function solveSlots(slots: readonly string[], form: number) {
   }
   const v = form === 0 ? sum : prod;
   need(Number.isInteger(v), "답이 정수가 아니다");
-  return { roots, v };
+  return { roots, v, count };
 }
 
 export const fofRoots = spec<A>({
   key: "fof-zero-real-roots",
   format: "단답형",
-  difficulty: "응용",
+  difficulty: "심화하",
   title: "f(f(x))=0 의 실근",
   ability: "reasoning",
   plan: "f(f(x))=0 을 f(x)=r₁ 또는 f(x)=r₂(r₁, r₂ 는 f 의 근)로 나누고, 식마다 판별식으로 실근이 있는지 가린 뒤 실근만 모은다.",
@@ -110,10 +112,14 @@ export const fofRoots = spec<A>({
   concepts: [4],
   pre: [DISCRIMINANT],
   bundle: "f(f(x)) 의 실근",
-  prompt: ASK.map(
-    (q) =>
-      `이차함수 $f(x)=@$에 대하여 방정식 $f(f(x))=0$의 서로 다른 모든 실근의 ${q}을 구하시오.`,
-  ),
+  // 실근이 하나뿐이면 합 · 곱을 묻지 않고 그 실근을 묻는다(fix305a 7 — 44 · 45)
+  prompt: [
+    ...ASK.map(
+      (q) =>
+        `이차함수 $f(x)=@$에 대하여 방정식 $f(f(x))=0$의 서로 다른 모든 실근의 ${q}을 구하시오.`,
+    ),
+    "이차함수 $f(x)=@$에 대하여 방정식 $f(f(x))=0$의 실근을 구하시오.",
+  ],
   args: [],
   more: {
     domain:
@@ -195,22 +201,31 @@ export const fofRoots = spec<A>({
       .map((x) => (form === 0 ? x.sum : x.prod));
     const join =
       form === 0 ? parts.map(wrap).join("+") : parts.map(wrap).join("\\times ");
+    const one = t.p1.k + t.p2.k === 1;
     return {
       branch: t.branch,
-      form,
+      form: one ? 2 : form,
       slots: [fx],
       answer: `$${t.value}$`,
       steps: [
         `$f(x)=${a === 1 ? "" : a === -1 ? "-" : a}(${shift(r1)})(${shift(r2)})$이므로 $f(t)=0$의 근은 $t=${r1}$, $t=${r2}$이다. 따라서 $f(f(x))=0$이면 $f(x)=${r1}$ 또는 $f(x)=${r2}$이다.`,
         line(r1, t.p1),
         line(r2, t.p2),
-        `두 식의 실근은 서로 겹치지 않으므로 구하는 값은 $${parts.length > 1 ? `${join}=` : ""}${t.value}$이다.`,
+        one
+          ? `따라서 실근은 $x=${t.value}$이다.`
+          : t.p1.k === 0 || t.p2.k === 0
+            ? `따라서 구하는 값은 $${t.value}$이다.`
+            : `두 식의 실근은 서로 겹치지 않으므로 구하는 값은 $${join}=${t.value}$이다.`,
       ],
     };
   },
   check(slots, form) {
     // 인쇄된 f 로 f 의 정수근을 다시 찾고, 식마다 판별식으로 실근을 가린다.
-    const s = solveSlots(slots.map(String), form);
+    const s = solveSlots(slots.map(String), form === 2 ? 0 : form);
+    need(
+      (form === 2) === (s.count === 1),
+      "실근이 하나인지와 묻는 것이 맞지 않는다",
+    );
     return res(num(s.v), [
       eq("t", num(s.roots[0]!)),
       eq("t", num(s.roots[1]!)),

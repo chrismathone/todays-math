@@ -1,5 +1,5 @@
 /**
- * 심화상 · 단답형 — 정의역이 {x | x≥d} 인 이차함수 f(x)=ax²+bx+k(k 는 상수)와 이차함수 g 에 대하여 (g∘f)(x) 의 최솟값이
+ * 심화중 · 단답형(fix305a 13 — 심화상에서 내림) — 정의역이 {x | x≥d} 인 이차함수 f(x)=ax²+bx+k(k 는 상수)와 이차함수 g 에 대하여 (g∘f)(x) 의 최솟값이
  * 주어질 때 k(설계 유형 23).
  * 결정적인 판단: f 의 치역 [q, ∞) 의 끝 q 가 k 에 따라 움직인다 — f 의 축 x=p 가 정의역 안(p>d)이면 q=f(p)=k−ap², 밖이면
  * q=f(d) 다. g 의 축 t=h 가 치역 안이면 최솟값은 g 의 꼭짓점의 값 c 이고, 밖(q>h)이면 끝 t=q 에서의 값 g(q) 다.
@@ -109,7 +109,7 @@ function solveSlots(slots: readonly string[], form: number) {
 export const composeMinK = spec<A>({
   key: "compose-min-find-constant",
   format: "단답형",
-  difficulty: "심화상",
+  difficulty: "심화중",
   title: "합성함수의 최솟값이 주어질 때 상수",
   ability: "reasoning",
   plan: "f 의 축이 정의역 안인지로 f 의 치역의 끝 q 를 k 로 나타내고, g 의 축이 그 치역 안이면 최솟값이 g 의 꼭짓점의 값, 밖이면 g(q) 임을 써서 주어진 최솟값에 맞는 경우를 고른 뒤 q, 다시 k 를 구한다.",

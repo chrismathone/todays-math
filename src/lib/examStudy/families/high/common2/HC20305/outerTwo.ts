@@ -1,5 +1,5 @@
 /**
- * 응용 · 객관식 — g(x)=ax+b, h(x)=cx+d 와 (h∘(g∘f))(x)=(이차식)에서 이차함수 f(x)의 최솟값(최댓값).
+ * 응용 · 객관식 — g(x)=ax+b, h(x)=cx+d 와 (h∘(g∘f))(x)=(이차식)에서 y=f(x) 의 그래프의 꼭짓점의 y 좌표(fix305a 8 — 처음에는 최솟값 · 최댓값을 물었다).
  * 결정적인 판단: 결합법칙으로 h∘(g∘f)=(h∘g)∘f 이고, 바깥의 h∘g 를 먼저 하나의 일차함수 Kx+L 로 만든 뒤 K·f(x)+L=(주어진
  * 식)을 f(x)에 대하여 푼다.
  * 묶음 «안쪽 · 바깥쪽 함수 구하기»에 더하는 판단: 바깥 함수가 둘이라 그 합성을 먼저 만든다(유형 2 는 바깥이 하나).
@@ -37,7 +37,6 @@ import {
 } from "./kit";
 
 const VERTEX = "m3-04-01-c15";
-const KIND = ["최솟값", "최댓값"] as const;
 
 /** g 의 a, b · h 의 c, d · f(x)=α(x−m)²+k 의 α, m, k · 보일 오답의 차례 o */
 type A = [
@@ -72,33 +71,32 @@ function build(...[a, b, c, d, alpha, m, k]: Base) {
 /** 오해마다 끝까지 푼 값(주어진 식의 꼭짓점의 y 좌표 E 에서). 정수가 아닌 것도 그대로 둔다. */
 function misreads(...[a, b, c, d, alpha, m, k]: Base): [number, string][] {
   const { K, L } = build(a, b, c, d, alpha, m, k);
-  const kind = KIND[alpha > 0 ? 0 : 1];
   const Ev = K * k + L;
   const gh = a * d + b;
   return [
     [
       (Ev - gh) / K,
-      `합성의 차례를 바꾸어 $(g\\circ h)(x)=${linText(K, gh)}$로 놓고 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 ${kind}으로 본 값이다.`,
+      `합성의 차례를 바꾸어 $(g\\circ h)(x)=${linText(K, gh)}$로 놓고 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 구한 값이다.`,
     ],
     [
       (Ev - d) / c,
-      `$g$를 빼고 $h(f(x))$가 주어진 식과 같다고 보아 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 ${kind}으로 본 값이다.`,
+      `$g$를 빼고 $h(f(x))$가 주어진 식과 같다고 보아 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 구한 값이다.`,
     ],
     [
       (Ev - b) / a,
-      `$h$를 빼고 $g(f(x))$가 주어진 식과 같다고 보아 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 ${kind}으로 본 값이다.`,
+      `$h$를 빼고 $g(f(x))$가 주어진 식과 같다고 보아 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 구한 값이다.`,
     ],
     [
       K * Ev + L,
-      `$h\\circ g$를 되돌리지 않고 주어진 식에 한 번 더 씌워 $f(x)$로 보고 그 꼭짓점의 $y$좌표를 ${kind}으로 본 값이다.`,
+      `$h\\circ g$를 되돌리지 않고 주어진 식에 한 번 더 씌워 $f(x)$로 보고 그 꼭짓점의 $y$좌표를 구한 값이다.`,
     ],
     [
       Ev,
-      `주어진 식의 꼭짓점의 $y$좌표 $${Ev}$를 그대로 $f(x)$의 ${kind}으로 본 값이다.`,
+      `주어진 식의 그래프의 꼭짓점의 $y$좌표 $${Ev}$를 그대로 $y=f(x)$의 그래프의 꼭짓점의 $y$좌표로 본 값이다.`,
     ],
     [
       (Ev + L) / K,
-      `$(h\\circ g)(x)=${linText(K, L)}$의 상수항 $${L}$을 빼지 않고 더해 $f(x)$를 구한 값이다.`,
+      `$(h\\circ g)(x)=${linText(K, L)}$의 상수항 $${L}$을 빼지 않고 더해 $f(x)$를 구해 그 꼭짓점의 $y$좌표를 구한 값이다.`,
     ],
   ];
 }
@@ -153,17 +151,14 @@ function auditOf(...base: Base): string | false {
 }
 
 /** 인쇄된 g, h, 주어진 식으로 h∘g 와 f 를 다시 구하고 꼭짓점의 y 좌표를 찾는다. */
-function solveSlots(slots: readonly string[], form: number) {
+function solveSlots(slots: readonly string[]) {
   const hg = put(E(slots[1]), "x", E(slots[0]));
   const K = int(coef(hg, "x", 1));
   const L = int(coef(hg, "x", 0));
   need(K !== 0, "h∘g 가 상수함수");
   const f = times(plus(E(slots[2]), num(-L)), num(1, K));
   const [f2, f1] = [2, 1].map((e) => int(coef(f, "x", e)));
-  need(
-    form === 0 ? f2 > 0 : f2 < 0,
-    "묻는 것과 그래프의 볼록한 쪽이 맞지 않는다",
-  );
+  need(f2 !== 0, "f 가 이차함수가 아니다");
   need(f1 % (2 * f2) === 0, "꼭짓점이 정수가 아니다");
   const p = -f1 / (2 * f2);
   return { hg, f, ans: int(put(f, "x", p)) };
@@ -173,17 +168,15 @@ export const outerTwo = spec<A>({
   key: "quadratic-from-two-outer-linear",
   format: "객관식",
   difficulty: "응용",
-  title: "바깥 함수가 둘인 합성에서 구하는 이차함수의 최대 · 최소",
+  title: "바깥 함수가 둘인 합성에서 구하는 이차함수의 꼭짓점",
   ability: "problem_solving",
   plan: "결합법칙으로 h∘(g∘f)=(h∘g)∘f 로 보고 h∘g 를 먼저 일차함수로 만든 뒤, 주어진 식에서 f(x)를 풀어 꼭짓점을 읽는다.",
   why: "바깥 함수가 둘이므로 둘의 합성을 차례대로 만들어 한 번에 되돌려야 한다 — 차례를 바꾸거나 하나만 되돌리면 다른 f 가 나온다.",
   concepts: [2],
   pre: [VERTEX],
   bundle: "안쪽 · 바깥쪽 함수 구하기",
-  prompt: KIND.map(
-    (kind) =>
-      `세 함수 $f(x)$, $g(x)=@$, $h(x)=@$가 모든 실수 $x$에 대하여 $(h\\circ (g\\circ f))(x)=@$를 만족시킬 때, 함수 $f(x)$의 ${kind}은?`,
-  ),
+  // 여덟 모두 꼭짓점의 y 좌표를 묻는다(fix305a 8 — 오답 가운데 물은 최댓값 · 최솟값이 없는 식이 있었다). 꼴은 볼록한 쪽만 가른다.
+  prompt: `세 함수 $f(x)$, $g(x)=@$, $h(x)=@$가 모든 실수 $x$에 대하여 $(h\\circ (g\\circ f))(x)=@$를 만족시킬 때, 함수 $y=f(x)$의 그래프의 꼭짓점의 $y$좌표는?`,
   args: [],
   more: {
     domain:
@@ -228,7 +221,7 @@ export const outerTwo = spec<A>({
         (echoes(`$${k}$`, slots.join(" ")) && "답이 발문에 보임") ||
         // 일차항의 부호만 바꾸면 그래프가 대칭으로 옮겨 최솟값은 같다 — f 까지 견준다(해설의 f(x)가 검산에 묶여 있다).
         (steady(slots, (t) => {
-          const r = solveSlots(t, alpha > 0 ? 0 : 1);
+          const r = solveSlots(t);
           return `${r.ans}|${show(r.f)}`;
         }) &&
           "바꾸어도 답이 같은 칸")
@@ -251,26 +244,24 @@ export const outerTwo = spec<A>({
   make(a, b, c, d, alpha, m, k, o) {
     const base: Base = [a, b, c, d, alpha, m, k];
     const { K, L, f, F, slots } = build(...base);
-    const kind = KIND[alpha > 0 ? 0 : 1];
     const hg = linText(K, L);
     return {
       branch: K > 0 ? "h∘g 의 기울기가 양수" : "h∘g 의 기울기가 음수",
-      form: alpha > 0 ? 0 : 1,
       slots,
       answer: `$${k}$`,
       steps: [
         `결합법칙에서 $(h\\circ (g\\circ f))(x)=((h\\circ g)\\circ f)(x)$이다. $(h\\circ g)(x)=h(g(x))=${cf(c)}(${slots[0]})${sgn(d)}=${hg}$이므로 $((h\\circ g)\\circ f)(x)=${cf(K)}f(x)${sgn(L)}$이다.`,
         `따라서 $${cf(K)}f(x)${sgn(L)}=${F.tex}$이고, 이것을 $f(x)$에 대하여 풀면 $f(x)=${f.tex}=${cf(alpha)}(${shift(m)})^2${sgn(k)}$이다.`,
-        `그러므로 $f(x)$는 $x=${m}$일 때 ${kind} $${k}$를 가진다.`,
+        `그러므로 $y=f(x)$의 그래프의 꼭짓점은 $(${m}, ${k})$이고, 그 $y$좌표는 $${k}$이다.`,
       ],
       wrong: pickFour(valuesOf(...base), o).map(
         ([v, why]) => [`$${v}$`, why] as const,
       ),
     };
   },
-  check(slots, form) {
+  check(slots) {
     // 인쇄된 g, h 로 h∘g 를 다시 만들고, 주어진 식에서 f 를 풀어 꼭짓점의 y 좌표를 구한다.
-    const s = solveSlots(slots.map(String), form);
+    const s = solveSlots(slots.map(String));
     return res(num(s.ans), [eq("(h\\circ g)(x)", s.hg), eq("f(x)", s.f)]);
   },
 });

@@ -78,6 +78,21 @@ function misreads(...[N, t, m, n, perm]: Base): [number, string][] {
           ],
         ] as [number, string][])
       : []),
+    // fix305a 8(31): 나머지가 0 인 쪽은 바르게 구했으나 다른 쪽의 나머지 r 을 되풀이되는 값의 r 째 자리로 읽음
+    ...((rm === 0) !== (rn === 0)
+      ? ([
+          [
+            two((k) => ((k - t) % L === 0 ? k : k - 1)),
+            (() => {
+              const [ok, bad, r] = rm === 0 ? [m, n, rn] : [n, m, rm];
+              const cyc = Array.from({ length: L }, (_, j) =>
+                walk(f, s, t + j),
+              );
+              return `$f^{${ok}}(${s})$는 바르게 구했으나 $f^{${bad}}(${s})$에서 나머지 $${r}$을 되풀이되는 값 $${cyc.join(", ")}$의 $${r}$번째 자리로 읽은 값이다.`;
+            })(),
+          ],
+        ] as [number, string][])
+      : []),
   ];
 }
 const valuesOf = (...base: Base) =>
@@ -104,6 +119,9 @@ function auditOf(...base: Base): string | false {
     both((k) => k - 1),
     both((k) => k + 1),
     ...(rm >= 1 && rn >= 1 ? [cells[rm - 1] + cells[rn - 1]] : []),
+    ...((rm === 0) !== (rn === 0)
+      ? [both((k) => ((k - t) % L === 0 ? k : k - 1))]
+      : []),
   ];
   if (seq[m] + seq[n] !== ans) return "그대로 따라간 값이 정답과 다름";
   if (found.includes(ans)) return "오해가 정답을 냄";
@@ -201,10 +219,14 @@ export const iterTable = spec<A>({
     },
     test: (N, t, m, n, perm, o) => {
       const base: Base = [N, t, m, n, perm];
-      const { ans, f, L, s } = build(...base);
+      const { ans, f, L, s, cells } = build(...base);
       const shown = pickFour(valuesOf(...base), o);
+      // 두 함숫값의 합은 표의 함숫값 둘의 합을 넘지 못한다 — 그 밖의 보기가 둘이면 계산 없이 지워진다(fix305a 8 — 31)
+      const [lo, hi] = [2 * Math.min(...cells), 2 * Math.max(...cells)];
+      const outside = shown.filter(([v]) => v < lo || v > hi).length;
       return (
         (ans <= N && "답이 표의 원소") ||
+        (outside > 1 && "치역만 보고 지워지는 보기가 둘") ||
         (shown.length < 4 && "오답이 모자람") ||
         (walk(f, s, m % L) + walk(f, s, n % L) === ans &&
           "앞의 횟수를 빼지 않아도 같은 답")

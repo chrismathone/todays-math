@@ -88,7 +88,7 @@ function misreads(...base: Base): [number, string][] {
     ],
     [
       sum(groups.filter((g) => n % g.length !== 0).flat()),
-      `$${n}$을 되풀이의 길이로 나눈 나머지가 있는 원소를 모았다.`,
+      `되풀이의 길이가 $${n}$의 약수가 아닌 원소를 모았다.`,
     ],
     [
       sum(groups.filter((g) => g.length === 1).flat()),

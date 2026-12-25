@@ -53,8 +53,14 @@ export function partsFC(form: number, p: number) {
           ? {
               closed: r === undefined ? NaN : between(L, U, true).length,
               noUpper: between(L, p * p).length,
+              // f(t)=0 이 중근이면 된다고 보면 k=p² 하나 — 묻는 것이 개수이니 1 이다(fix305a 2)
+              double: 1,
             }
-          : { closed: r === undefined ? NaN : L, other: maxBelow(U) };
+          : {
+              closed: r === undefined ? NaN : L,
+              other: maxBelow(U),
+              double: p * p,
+            };
   return { D, r, N, L, U, value, errors, list: between(L, U) };
 }
 
@@ -104,10 +110,19 @@ const ASK = [
   "서로 다른 실근의 개수가 $2$가 되도록 하는 정수 $k$의 개수",
   "서로 다른 실근의 개수가 $4$가 되도록 하는 정수 $k$의 최댓값",
 ];
+// 묻는 말의 끝 글자에 받침이 없으면 «를»(fix305a 12 — «개수을»)
 const PROMPT = ASK.map(
   (q) =>
-    `이차함수 $f(x)=@+k$에 대하여 방정식 $f(f(x))=0$의 ${q}을 구하는 과정을 서술하시오.`,
+    `이차함수 $f(x)=@+k$에 대하여 방정식 $f(f(x))=0$의 ${q}${q.endsWith("개수") ? "를" : "을"} 구하는 과정을 서술하시오.`,
 );
+/**
+ * «f(t)=0 이 중근이면 된다»고 본 풀이가 얻는 k 는 p² 하나다. 그 집합을 꼴이 묻는 대로 잰 답: 값 · 개수 · 최댓값
+ * (fix305a 2 — 기준 1 의 흔한 오류와 묶음의 drop 이 이것을 쓴다).
+ */
+function doubleOf(form: number, p: number): number {
+  const ks = [p * p];
+  return form === 2 ? ks.length : form === 3 ? Math.max(...ks) : ks[0]!;
+}
 const BRANCH = ["실근 3개", "실근 1개", "실근 2개인 정수", "실근 4개인 최대"];
 const P_OF: Record<number, number[]> = {
   0: [0, -2, -6, -12, -20],
@@ -155,6 +170,8 @@ export const fofCount = spec<A>({
       if (form === 2 && t.value < 2) return "정수가 적음";
       if (Object.values(t.errors).includes(t.value))
         return "오류가 정답과 같음";
+      // 기준 1 의 흔한 오류는 묻는 것과 같은 종류의 답이어야 한다(fix305a 2 — 개수를 묻는데 k 의 값을 적었다)
+      if (t.errors.double !== doubleOf(form, p)) return "흔한 오류의 답의 종류";
       const slots = [C([1, -2 * p, 0]).tex];
       try {
         if (solveSlots(slots, form) !== t.value) return "검산과 다름";
@@ -169,7 +186,7 @@ export const fofCount = spec<A>({
     same: (form, p) => [`h2f5:fcount:${form}|${p}`, `h2f5:fcountp:${p}`],
     count: 6,
     // 묶음에 더하는 판단: 두 근을 최솟값과 견준다. 빼면 f(t)=0 이 중근이면 된다고 본다(k=p²).
-    drop: (form, p) => `$${form === 2 ? 1 : p * p}$`,
+    drop: (form, p) => `$${doubleOf(form, p)}$`,
     audit: (form, p) => {
       const t = partsFC(form, p);
       for (const [name, v] of Object.entries(t.errors))
@@ -207,7 +224,7 @@ export const fofCount = spec<A>({
         `$f(x)=t_1$이 중근을 가지는 것으로 보았다(답 $${E1.other}$).`,
       ],
       2: [
-        `실근이 $2$개이려면 $f(x)=t_2$가 두 실근, $f(x)=t_1$이 실근 없음이어야 하므로 $${q1}<0<${q2}$이다. 두 이차식의 판별식은 모두 $${t.D}$이므로 $s>0$에서 $${s1}<s<${s0}$이다.`,
+        `$t_1<t_2$이므로 두 방정식이 함께 중근을 가지거나 $f(x)=t_1$만 두 실근을 가질 수 없다. 따라서 실근이 $2$개이려면 $f(x)=t_2$가 서로 다른 두 실근을 가지고 $f(x)=t_1$은 실근을 가지지 않아야 하므로 $${q1}<0<${q2}$이다. 두 이차식의 판별식은 모두 $${t.D}$이므로 $s>0$에서 $${s1}<s<${s0}$이다.`,
         `$${s1sq}<${P2}-k<${s0sq}$, 곧 $${Ltex}<k<${Utex}$이다. ${[near(t.L, Ltex), near(t.U, Utex)].filter(Boolean).join(", ")}${t.r === undefined ? "이므로 " : ""}정수 $k$는 $${t.list.join(", ")}$의 $${t.value}$개이다.`,
         `$f(x)=t_2$의 조건을 빠뜨리고 $k<${P2}$까지 세었다(답 $${E1.noUpper}$).`,
       ],
@@ -230,15 +247,21 @@ export const fofCount = spec<A>({
           "두 방정식 $f(x)=t_1$, $f(x)=t_2$로 나누었으나 $k\\ge " +
             P2 +
             "$인 경우를 따지지 않았다.",
-          "$f(x)$를 완전제곱식으로 고치지 않고 $f(t)=0$의 판별식으로 $k$의 범위를 구해도 된다.",
-          `$f(t)=0$이 중근을 가지면 된다고 보았다(답 $${p * p}$).`,
+          "$f(x)$를 완전제곱식으로 고치지 않고 $f(t)=0$의 판별식으로 $k$의 범위를 구해도 된다." +
+            (form < 2
+              ? ` 실근이 홀수 개이면 그래프의 대칭으로 축 $x=${p}$가 근임을 밝혀 $f(f(${p}))=0$에서 $k$의 후보를 구해도 된다.`
+              : ""),
+          `$f(t)=0$이 중근을 가지면 된다고 보았다(답 $${t.errors.double}$).`,
           undefined,
           { points: 2, evidence: `최솟값 $${m}$와 $f(x)=t_1$, $f(x)=t_2$` },
         ],
         [
           `$f(x)=t$의 서로 다른 실근은 $t$가 최솟값 $${m}=-s^2$보다 크면 $2$개, 같으면 $1$개, 작으면 없다. $t_1+s^2=${q1}$, $t_2+s^2=${q2}$이다. ${c3}`,
-          "두 근과 최솟값을 견주었으나 개수의 조건을 하나만 썼다.",
-          "포물선 $y=f(x)$와 직선 $y=t_1$, $y=t_2$의 교점으로 설명해도 된다.",
+          "한 방정식의 조건만 쓰고, 다른 방정식의 실근의 개수를 $t_1<t_2$나 부등식으로 밝히지 않았다.",
+          "포물선 $y=f(x)$와 직선 $y=t_1$, $y=t_2$의 교점으로 설명해도 된다." +
+            (form < 2
+              ? " $k$의 두 후보마다 실근의 개수를 세어 골라도 된다."
+              : ""),
           err3,
           undefined,
           { points: 2, evidence: "두 근과 최솟값의 대소" },
@@ -255,7 +278,16 @@ export const fofCount = spec<A>({
                 ? `$k=${P2}+${form === 0 ? s0sq : s1sq}$로 부호를 틀렸다(답 $${P2 + Number(form === 0 ? s0sq : s1sq)}$).`
                 : `$\\sqrt{${t.D}}$의 크기를 잘못 어림해 끝의 정수를 잘못 잡았다.`,
           undefined,
-          { points: 1, evidence: `$${t.value}$` },
+          {
+            points: 1,
+            // 답의 값은 답 기준에서만 본다(fix305a 12)
+            evidence:
+              form < 2
+                ? `$${P2}-k=${form === 0 ? s0sq : s1sq}$`
+                : form === 2
+                  ? `$${Ltex}<k<${Utex}$`
+                  : `$k<${Ltex}$`,
+          },
         ],
         `따라서 구하는 값은 $${t.value}$이다.`,
       ],

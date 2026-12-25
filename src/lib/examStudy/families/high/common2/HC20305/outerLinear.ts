@@ -1,5 +1,5 @@
 /**
- * 기본 · 단답형 — g(x)=ax+b 와 (g∘h)(x)=(이차식)에서 h 의 그래프의 꼭짓점 (p, q)의 p+q.
+ * 응용 · 단답형(fix305a 3 — 기본에서 올림) — g(x)=ax+b 와 (g∘h)(x)=(이차식)에서 h 의 그래프의 꼭짓점 (p, q)의 p+q.
  * 결정적인 판단: (g∘h)(x)=a·h(x)+b 이므로 주어진 식을 h(x)에 대하여 풀어 h(x)=(f(x)−b)/a 를 얻는다 — 바깥 g 를
  * 되돌리는 것이지 g 를 한 번 더 씌우는 것이 아니다.
  * 묶음 «안쪽 · 바깥쪽 함수 구하기»에 더하는 판단: 바깥 함수를 풀어 안쪽 함수를 얻는다(유형 1 은 안쪽을 치환한다).
@@ -53,7 +53,7 @@ function solveSlots(slots: readonly string[]) {
 export const outerLinear = spec<A>({
   key: "inner-quadratic-from-outer-linear",
   format: "단답형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "바깥 함수가 일차함수인 합성에서 구하는 안쪽 이차함수",
   ability: "understanding",
   plan: "(g∘h)(x)=a·h(x)+b 로 고쳐 주어진 식과 같게 놓고 h(x)에 대하여 푼 뒤, 완전제곱식으로 고쳐 꼭짓점을 읽는다.",

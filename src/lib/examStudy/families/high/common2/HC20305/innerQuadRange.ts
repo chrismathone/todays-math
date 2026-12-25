@@ -1,5 +1,5 @@
 /**
- * 응용 · 단답형 — 두 이차함수 f, g 에 대하여 α≤x≤β 에서 (g∘f)(x) 의 최댓값 · 최솟값(설계 유형 21).
+ * 심화하 · 단답형(fix305a 3 — 응용에서 올림) — 두 이차함수 f, g 에 대하여 α≤x≤β 에서 (g∘f)(x) 의 최댓값 · 최솟값(설계 유형 21).
  * 결정적인 판단: f(x)=t 로 놓으면 t 의 범위는 α≤x≤β 에서 f 의 치역이다 — 두 끝의 값만이 아니라 f 의 축이 범위 안이면
  * 꼭짓점의 값까지 넣어 치역 m≤t≤M 을 구하고, 그 범위에서 g(t) 의 축이 안인지 밖인지로 최대 · 최소를 정한다.
  * 묶음 «합성의 치역»의 둘째 유형이다(첫 유형은 안쪽이 일차함수 — 이 유형이 더하는 판단은 안쪽 이차함수의 꼭짓점).
@@ -102,13 +102,18 @@ function solveSlots(slots: readonly string[], form: number) {
   const v = form === 0 ? Math.max(...vs) : Math.min(...vs);
   const r = Math.round(v);
   need(Math.abs(v - r) < 1e-6, "답이 정수가 아님");
-  return { v: r };
+  // 안쪽 f 의 치역의 두 끝 — 해설에 적히는 중간값(g 의 꼭짓점이 답이어도 f 와 x 의 범위가 여기에 닿는다)
+  const fAt = (x: number) => fa * x * x + fb * x + fc;
+  const fx = [al, be, -fb / (2 * fa)]
+    .filter((x) => x >= al && x <= be)
+    .map(fAt);
+  return { v: r, m: Math.min(...fx), M: Math.max(...fx) };
 }
 
 export const innerQuadRange = spec<A>({
   key: "inner-quadratic-compose-minmax",
   format: "단답형",
-  difficulty: "응용",
+  difficulty: "심화하",
   title: "구간에서 두 이차함수의 합성함수의 최대 · 최소",
   ability: "reasoning",
   plan: "f(x)=t 로 놓고 α≤x≤β 에서 f 의 치역(꼭짓점까지)을 구해 t 의 범위로 삼은 뒤, 그 범위에서 g(t) 의 축이 안인지 밖인지로 최댓값 · 최솟값을 구한다.",
@@ -129,7 +134,8 @@ export const innerQuadRange = spec<A>({
     domain:
       "f(x)=s(x−u)²+v 의 s 는 ±1, u 는 −2 ~ 3, v 는 −4 ~ 4, g(t)=c(t−h)²+k 의 c 는 ±1 · 2, h 는 −3 ~ 5, k 는 −9 ~ 9, 범위 α < β 는 −3 ~ 4(폭 4 이하)",
     when: "x 의 범위를 그대로 넣은 값 · f 의 치역을 두 끝으로만 잡은 값 · g(f(α)), g(f(β)) 만 견준 값 · 축이 밖인데 꼭짓점을 쓴 값이 정답과 다르다. f 의 축이 범위 안이다. 답이 발문에 보이지 않는다. 칸을 하나 바꾸면 답이 바뀐다.",
-    branch: "f 의 치역 안에 g 의 축이 있음 / 없음",
+    // 갈래마다 많아야 절반 — 치역의 끝만 넣어 맞는 문항이 절반을 넘지 않는다(fix305a 4)
+    branch: "g 의 꼭짓점의 값이 답 / 치역의 끝 값이 답",
     load: "답의 절댓값 200 이하",
     each: () => {
       const out: A[] = [];
@@ -147,8 +153,14 @@ export const innerQuadRange = spec<A>({
         // f 의 축이 범위 안(끝이 아님)이어야 «꼭짓점까지 넣은 치역»의 판단이 선다
         if (al < u && u < be && be - al <= 4)
           out.push([form, s, u, v, c, h, k, al, be]);
-      // 후보가 많아 검산(펼쳐 다시 셈)이 차시 시험의 시간을 넘는다 — 흩은 뒤 앞의 6000 만 본다
-      return spread(out, "h2-0305-inner-quad-range").slice(0, 6000);
+      // 후보가 많아 검산(펼쳐 다시 셈)이 차시 시험의 시간을 넘는다 — 흩은 뒤 갈래마다 앞의 1500 만 본다.
+      // 갈래를 가르지 않고 앞의 6000 을 보면 «g 의 꼭짓점의 값이 답»인 후보가 둘만 남았다(fix305a 4).
+      const [top, ends]: A[][] = [[], []];
+      for (const a of spread(out, "h2-0305-inner-quad-range")) {
+        const t = partsIQR(...a);
+        (t.gInside && t.vertexAsked ? top : ends).push(a);
+      }
+      return [...top.slice(0, 1500), ...ends.slice(0, 1500)];
     },
     test: (form, s, u, v, c, h, k, al, be) => {
       const t = partsIQR(form, s, u, v, c, h, k, al, be);
@@ -173,7 +185,9 @@ export const innerQuadRange = spec<A>({
       }
       if (
         steady(slots.slice(0, 2), (x) =>
-          String(solveSlots([...x, ...slots.slice(2)], form).v),
+          (({ v, m, M }) => `${v}|${m}|${M}`)(
+            solveSlots([...x, ...slots.slice(2)], form),
+          ),
         )
       )
         return "바꾸어도 답이 같은 칸";
@@ -183,12 +197,19 @@ export const innerQuadRange = spec<A>({
     // g 와 안쪽의 치역이 같으면 f 와 x 의 범위만 바꾼 같은 문항이다.
     same: (form, s, u, v, c, h, k, al, be) => {
       const t = partsIQR(form, s, u, v, c, h, k, al, be);
-      return [`h2f5:iqr:${form}|${c}|${h}|${k}|${t.m}|${t.M}`];
+      // fix305a 5: 안쪽의 치역을 g 의 축에서 잰 값과 꼭짓점을 묻는지로도 잡는다 — c 의 부호, k, t 의 부호를 지우고 |c| 는 남긴다(61 · 69, 62 · 68)
+      const [p, q] = [t.m - h, t.M - h];
+      const r = [p, q].join("|") < [-q, -p].join("|") ? [p, q] : [-q, -p];
+      return [
+        `h2f5:iqr:${form}|${c}|${h}|${k}|${t.m}|${t.M}`,
+        `h2f5:iqrr:${t.vertexAsked}|${Math.abs(c)}|${r.join("|")}`,
+      ];
     },
     // 묶음의 바탕(안쪽의 치역을 바깥의 정의역으로)은 하고 f 의 꼭짓점을 빠뜨려 두 끝의 값으로만 치역을 잡은 답
     drop: (form, s, u, v, c, h, k, al, be) =>
       `$${partsIQR(form, s, u, v, c, h, k, al, be).errors.endsOnly}$`,
-    count: 10,
+    // 꼭짓점이 답인 열쇠가 넷뿐이라 갈래마다 넷 — 끝 값이 답인 문항이 절반을 넘지 않는다(fix305a 4)
+    count: 8,
   },
   make(form, s, u, v, c, h, k, al, be) {
     const t = partsIQR(form, s, u, v, c, h, k, al, be);
@@ -199,9 +220,10 @@ export const innerQuadRange = spec<A>({
     const tail = (q: number) => (q > 0 ? `+${q}` : q < 0 ? `${q}` : "");
     const ends = `$g(${t.m})=${vg(t.m)}$, $g(${t.M})=${vg(t.M)}$`;
     return {
-      branch: t.gInside
-        ? "f 의 치역 안에 g 의 축이 있음"
-        : "f 의 치역 안에 g 의 축이 없음",
+      branch:
+        t.gInside && t.vertexAsked
+          ? "g 의 꼭짓점의 값이 답"
+          : "치역의 끝 값이 답",
       form,
       slots: [f.tex, g.tex, String(al), String(be)],
       answer: `$${t.value}$`,
@@ -218,6 +240,6 @@ export const innerQuadRange = spec<A>({
   check(slots, form) {
     // 인쇄된 f · g 로 g(f(x)) 를 x 의 사차식으로 펼쳐, 범위 끝 · f 의 축 · f(x)=(g 의 축)인 x 에서 다시 잰다.
     const s = solveSlots(slots.map(String), form);
-    return res(num(s.v));
+    return res(num(s.v), [num(s.m)], [num(s.M)]);
   },
 });

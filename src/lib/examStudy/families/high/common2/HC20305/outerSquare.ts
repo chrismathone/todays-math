@@ -267,6 +267,8 @@ export const outerSquare = spec<A>({
     // 같은 h · 같은 f(부호를 함께 뒤집은 쌍은 조건만 바꾼 것)는 묻는 x 만 바꾼 같은 문항이다.
     same: (p, q, m, n) => [
       `h2f5:osq:${p}|${q}|${Math.abs(m)}|${Math.sign(m) * (n - p)}`,
+      // fix305a 10: x 의 부호를 바꾼 f(−x) 는 합성한 식의 일차항의 부호만 바뀐 같은 문항이다(99 · 103)
+      `h2f5:osqx:${p}|${q}|${Math.abs(m)}|${Math.abs(n - p)}`,
     ],
     count: 8,
     // 묶음에 더하는 판단: 제곱 꼴을 되돌려 나온 두 f 를 조건으로 고른다. 빼면 버려야 할 f 를 쓴다.
