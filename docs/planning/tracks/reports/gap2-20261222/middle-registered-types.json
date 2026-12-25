@@ -992,6 +992,168 @@
       "rpmMinor": "이차함수의 최댓값과 최솟값",
       "rpmType": "M3-147",
       "rpmTitle": "공이 그리는 포물선의 최고 높이 · 직각삼각형에 내접하는 직사각형의 최대 넓이"
+    },
+    {
+      "key": "gap-20261222|도수분포표|M1-121",
+      "grade": "중1",
+      "unitSection": "도수분포표",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포표",
+      "rpmType": "M1-121",
+      "rpmTitle": "세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수"
+    },
+    {
+      "key": "gap-20261222|다각형|M1-122",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형",
+      "rpmType": "M1-122",
+      "rpmTitle": "정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이"
+    },
+    {
+      "key": "gap-20261222|정다면체|M1-123",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "정다면체",
+      "rpmType": "M1-123",
+      "rpmTitle": "겉면을 칠한 정육면체를 나눈 조각의 개수"
+    },
+    {
+      "key": "gap-20261222|구의 겉넓이와 부피|M1-127",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "구의 겉넓이와 부피",
+      "rpmType": "M1-127",
+      "rpmTitle": "반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피"
+    },
+    {
+      "key": "gap-20261222|기둥의 겉넓이와 부피|M1-132",
+      "grade": "중1",
+      "unitSection": "기둥의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "기둥의 겉넓이와 부피",
+      "rpmType": "M1-132",
+      "rpmTitle": "구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수"
+    },
+    {
+      "key": "gap-20261222|다각형|M1-134",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형",
+      "rpmType": "M1-134",
+      "rpmTitle": "한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형"
+    },
+    {
+      "key": "gap-20261222|대푯값|M1-135",
+      "grade": "중1",
+      "unitSection": "대푯값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "대푯값",
+      "rpmType": "M1-135",
+      "rpmTitle": "한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값"
+    },
+    {
+      "key": "gap-20261222|구의 겉넓이와 부피|M1-136",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "구의 겉넓이와 부피",
+      "rpmType": "M1-136",
+      "rpmTitle": "상자에 묶인 줄 끝의 공이 움직이는 공간의 부피"
+    },
+    {
+      "key": "gap-20261222|다면체|M1-138",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다면체",
+      "rpmType": "M1-138",
+      "rpmTitle": "면의 개수와 꼭짓점의 개수를 견주는 다면체"
+    },
+    {
+      "key": "gap-20261222|회전체|M1-140",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "회전체",
+      "rpmType": "M1-140",
+      "rpmTitle": "한 평면으로 잘라 삼각형 단면이 나오는 입체도형"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmType": "M1-142",
+      "rpmTitle": "시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분"
+    },
+    {
+      "key": "gap-20261222|두 직선의 위치 관계|M1-146",
+      "grade": "중1",
+      "unitSection": "두 직선의 위치 관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "두 직선의 위치 관계",
+      "rpmType": "M1-146",
+      "rpmTitle": "평행한 직선의 묶음과 교점의 개수"
+    },
+    {
+      "key": "gap-20261222|도수분포다각형|M1-125",
+      "grade": "중1",
+      "unitSection": "도수분포다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포다각형",
+      "rpmType": "M1-125",
+      "rpmTitle": "한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율"
+    },
+    {
+      "key": "gap-20261222|원과 부채꼴|M1-130",
+      "grade": "중1",
+      "unitSection": "원과 부채꼴",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 부채꼴",
+      "rpmType": "M1-130",
+      "rpmTitle": "반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각"
+    },
+    {
+      "key": "gap-20261222|다각형의 내각과 외각|M1-133",
+      "grade": "중1",
+      "unitSection": "다각형의 내각과 외각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형의 내각과 외각",
+      "rpmType": "M1-133",
+      "rpmTitle": "별 모양 다각형의 내각의 합"
+    },
+    {
+      "key": "gap-20261222|각|M1-141",
+      "grade": "중1",
+      "unitSection": "각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "각",
+      "rpmType": "M1-141",
+      "rpmTitle": "평각 위에 놓인 각들의 규칙과 비"
+    },
+    {
+      "key": "gap-20261222|점, 선, 면|M1-145",
+      "grade": "중1",
+      "unitSection": "점, 선, 면",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "점, 선, 면",
+      "rpmType": "M1-145",
+      "rpmTitle": "한 직선 위의 점과 중점 사이의 거리"
+    },
+    {
+      "key": "gap-20261222|줄기와 잎 그림|M1-147",
+      "grade": "중1",
+      "unitSection": "줄기와 잎 그림",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "줄기와 잎 그림",
+      "rpmType": "M1-147",
+      "rpmTitle": "줄기와 잎이 뒤바뀐 그림을 되돌려 읽기"
     }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "label": "gap4-middle-20261226-r8",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "도수분포표",
+      "typeKeys": ["gap-20261222|도수분포표|M1-121"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "typeKeys": ["gap-20261222|다각형|M1-122"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "typeKeys": ["gap-20261222|정다면체|M1-123"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "typeKeys": ["gap-20261222|구의 겉넓이와 부피|M1-127"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "기둥의 겉넓이와 부피",
+      "typeKeys": ["gap-20261222|기둥의 겉넓이와 부피|M1-132"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "typeKeys": ["gap-20261222|다각형|M1-134"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "대푯값",
+      "typeKeys": ["gap-20261222|대푯값|M1-135"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "typeKeys": ["gap-20261222|구의 겉넓이와 부피|M1-136"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "typeKeys": ["gap-20261222|다면체|M1-138"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "typeKeys": ["gap-20261222|회전체|M1-140"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(비율, 시계, 규칙)",
+      "typeKeys": ["gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "두 직선의 위치 관계",
+      "typeKeys": ["gap-20261222|두 직선의 위치 관계|M1-146"],
+      "variants": 12
+    }
+  ]
+}
