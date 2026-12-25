@@ -8,6 +8,7 @@
 import type { HighLessonSpecs } from "../../spec";
 import { rightAngle } from "./rightAngle";
 import { locusDistance } from "./locusDistance";
+import { movingWritten } from "./movingWritten";
 import { ratioArea } from "./ratioArea";
 import { ratioCircle } from "./ratioCircle";
 import { ratioWritten } from "./ratioWritten";
@@ -30,5 +31,6 @@ export const lesson: HighLessonSpecs = {
     ratioWritten,
     ratioArea,
     locusDistance,
+    movingWritten,
   ],
 };
