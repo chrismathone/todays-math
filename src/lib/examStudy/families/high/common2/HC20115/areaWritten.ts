@@ -11,7 +11,7 @@
  * 같은 문항 열쇠: `triangleKey(r², d²)` — 15-5 · 15-6 과 함께(총괄 지시 4). HC20113 이 쓴 삼각형과 3 : 4 : 5 닮음꼴은 뺀다.
  */
 import { E, eq, n as num, need, res } from "../../check";
-import { spec } from "../../spec";
+import { spec, type Marked } from "../../spec";
 import {
   chordBefore,
   ft,
@@ -229,7 +229,7 @@ export const areaWritten = spec<Args>({
       [s.n0, ""],
     ]);
     const kLo = -s.Q - s.n0;
-    const third: (string | undefined | { evidence: string })[] = br
+    const third: Marked = br
       ? [
           `넓이의 제곱은 $d^{2}(${R}-d^{2})=-\\left(d^{2}-${ft(R / 2)}\\right)^{2}+${ft((R * R) / 4)}$이므로 $d^{2}=${ft(R / 2)}$일 때 넓이가 최대이다.`,
           `꼭짓점의 값을 잘못 구하였다. 앞 기준의 식이 틀렸어도 그 식의 최댓값을 바르게 구했으면 다시 깎지 않는다.`,

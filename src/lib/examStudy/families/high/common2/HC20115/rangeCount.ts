@@ -83,20 +83,6 @@ function core(
     : Math.floor(M);
   return { s, n0, Q: NaN, M, count, whole };
 }
-/** 일반형 계수(원 x² + y² + Ax + By + C)로 */
-const coreG = (
-  br: number,
-  A: number,
-  B: number,
-  C: number,
-  a: number,
-  b: number,
-  c: number,
-  rule: Rule = "",
-) => {
-  const [h, k] = [-A / 2, -B / 2];
-  return core(br, h, k, h * h + k * k - C, a, b, c, rule);
-};
 const solve = (...g: Args) => core(...g);
 
 /** 발문에 찍히는 수(갈래 0: 원의 A, B, C · 직선의 a, b / 갈래 1: 원의 A, B · 직선의 a, b, c) */
