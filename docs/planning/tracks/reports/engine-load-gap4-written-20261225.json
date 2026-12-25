@@ -1,0 +1,102 @@
+[
+ {
+  "id": "7a99fcf8-489e-545f-aee4-464539a90c2d",
+  "externalId": "reasoning:0c8bfd8996444547e52a4e35b3568fe12c71570377d7dd227d8edef9aa2bdd24",
+  "familyKey": "reasoning:reasoning-m3-gap4-incenter-bisector-arcs"
+ },
+ {
+  "id": "ee9bb0c1-b2f3-5d34-a525-6b58e10de72f",
+  "externalId": "reasoning:1d19477c83a237441daf0250df53c95ff9817e21fd3740f49d030276c102ed85",
+  "familyKey": "reasoning:reasoning-m3-gap4-parallelogram-diagonal-two-positions"
+ },
+ {
+  "id": "27807891-bd10-5e4d-a85e-01325eeded0d",
+  "externalId": "reasoning:345735a59575fa1990daf9f0dfb6cd1c8859afe27742c837ec17d4bf0b482583",
+  "familyKey": "reasoning:reasoning-m3-gap4-chained-incircles"
+ },
+ {
+  "id": "8d1451b6-e087-5019-a541-01cd9f6eaadc",
+  "externalId": "reasoning:380cfef3182da0fd70c5ef50a956dca10bb938f2592dce0bd1e98e4af94cc1dd",
+  "familyKey": "reasoning:reasoning-m3-gap4-right-triangle-sine-ratio"
+ },
+ {
+  "id": "104ecd0d-8842-5414-a27e-12116e202271",
+  "externalId": "reasoning:382b08313a9fccc72782cb626fec3be3a04dfa5306afd83c52df274dbe0e586a",
+  "familyKey": "reasoning:reasoning-m2-gap4-finite-decimal-condition"
+ },
+ {
+  "id": "0fd7c2f8-09ea-5df5-a911-5d553aee891b",
+  "externalId": "reasoning:530fe906ab98e649af5ec0e5097bf2d48506e14ed1bb6749c1b2cd5807727ea3",
+  "familyKey": "reasoning:reasoning-m3-gap4-parallelogram-diagonal-two-positions"
+ },
+ {
+  "id": "2e842e39-d887-50f6-a566-4c6e45702d79",
+  "externalId": "reasoning:65d7de57abe30e8e8093ea768de6ba7b5702a0e67e43491aed07eed2da208163",
+  "familyKey": "reasoning:reasoning-m3-gap4-incenter-bisector-arcs"
+ },
+ {
+  "id": "ddca8e74-80ef-5fef-a729-764c0ded2cd9",
+  "externalId": "reasoning:6dfdf255cf65a45af8e5d735f8b0d1f5fa8ab0b238369841dfa64431a1352627",
+  "familyKey": "reasoning:reasoning-m3-gap4-parallelogram-diagonal-two-positions"
+ },
+ {
+  "id": "b6119701-2e1d-5704-a4f5-0cb47a496276",
+  "externalId": "reasoning:8f6c4997352f1fefdd5ead151a9feafd09e50c613374d435825c2b671d20e7bf",
+  "familyKey": "reasoning:reasoning-m2-gap4-finite-decimal-condition"
+ },
+ {
+  "id": "f788d061-21ad-5eb7-a187-85ee27f33ec3",
+  "externalId": "reasoning:989d0ca911b7984962f02a29819698b18ac4abc65446915b0ebe8ce72c5ab179",
+  "familyKey": "reasoning:reasoning-m3-gap4-incenter-bisector-arcs"
+ },
+ {
+  "id": "8f9afb62-830c-50f1-aee9-8466a70582ab",
+  "externalId": "reasoning:a376f1d6a7372ca9dc89f0599a16abd442e331c6978de5e70274b4468339bf3e",
+  "familyKey": "reasoning:reasoning-m3-gap4-parallelogram-diagonal-two-positions"
+ },
+ {
+  "id": "b6fbf051-1902-5bf0-a528-a2c2ae179a83",
+  "externalId": "reasoning:a53409112ae9bd0469d663ef6bfd56cc9b3c1ea83f4acd46f3967dd5dbaaf21c",
+  "familyKey": "reasoning:reasoning-m2-gap4-finite-decimal-condition"
+ },
+ {
+  "id": "d14c851c-2c39-5a45-aaf7-055955388969",
+  "externalId": "reasoning:bacff52df6dc71a67882040b3c380c592faf0d10efaf471cfb944f6aeb3782c6",
+  "familyKey": "reasoning:reasoning-m3-gap4-incenter-bisector-arcs"
+ },
+ {
+  "id": "0b5567b4-db75-5ba9-a1e9-24c3b60a733c",
+  "externalId": "reasoning:bdb634918af4f8aad3b8b1de59038dde3f02f94622648034e2941d6709bed66b",
+  "familyKey": "reasoning:reasoning-m3-gap4-right-triangle-sine-ratio"
+ },
+ {
+  "id": "b67b8bd5-9322-51a5-a058-fdcdcbd0e1ec",
+  "externalId": "reasoning:cbf24b319760eac9f476bfd7a5ea58f1e91ebc9217ff6d3c041b14d5a0db3879",
+  "familyKey": "reasoning:reasoning-m3-gap4-chained-incircles"
+ },
+ {
+  "id": "a7e623e2-95aa-55d4-a6a0-dc6e222694e8",
+  "externalId": "reasoning:e32eaa703732415751aadf71c3bb4282b9a4caf79133def2b5825e9befaa95b3",
+  "familyKey": "reasoning:reasoning-m3-gap4-chained-incircles"
+ },
+ {
+  "id": "d6e13ccc-faa3-50be-af9e-6f781f9fcc87",
+  "externalId": "reasoning:e9c04e877599862baadbefec662526de592e78cefb75fb1c9ab774b056be03da",
+  "familyKey": "reasoning:reasoning-m3-gap4-right-triangle-sine-ratio"
+ },
+ {
+  "id": "9293c17e-af25-5f03-adc3-88a7d1b07d36",
+  "externalId": "reasoning:f0665f32781c044689c3253822d07e4faf782bfe3fd13bfc972285a7b1dc812c",
+  "familyKey": "reasoning:reasoning-m3-gap4-chained-incircles"
+ },
+ {
+  "id": "d6e356ec-da0a-5d0b-aab5-d51fd4b3bb34",
+  "externalId": "reasoning:f659002ff9b7027f8face2a7e4f0ca36269ab2d7f48c53a67b9bb911f447dcc5",
+  "familyKey": "reasoning:reasoning-m2-gap4-finite-decimal-condition"
+ },
+ {
+  "id": "e08c7919-af4c-54f7-a6b9-afb1cd20ad83",
+  "externalId": "reasoning:f71e9e2cb5b8fe851fe18f13aa75a5d49bc31989e733e9119edb2690fe43aa74",
+  "familyKey": "reasoning:reasoning-m3-gap4-right-triangle-sine-ratio"
+ }
+]
