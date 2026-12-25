@@ -29,7 +29,9 @@ import {
   drawIssues,
   GRAM,
   GUESS_ISSUE,
+  guessedBefore,
   guessedIn,
+  overGuessed,
   onlyGuess,
   withoutWeakGuess,
   type WeakPicks,
@@ -544,10 +546,20 @@ export class BatchRun {
           issues.push(
             `${item.q ? `문항 ${item.q}` : "글"}: [${REVIEW_KINDS[item.kind]}] ${item.problem} → ${item.fix}`,
           );
-      const guessed = guessedIn(issues);
+      const flagged = guessedIn(issues);
+      const guessed = [
+        ...new Set([...flagged, ...guessedBefore(record.rounds)]),
+      ].filter((q) => slot.questions.some((one) => one.q === q));
       const weak = guessed.length
         ? await this.weakPicks(slot, draft, guessed)
         : undefined;
+      for (const picks of weak ?? [])
+        if (overGuessed(picks) && !flagged.includes(picks.q)) {
+          const { type } = slot.questions.find(({ q }) => q === picks.q)!;
+          issues.push(
+            `문항 ${picks.q}(${typeSpec(type).ko}): ${GUESS_ISSUE} — 글 없이 ${picks.of}번 가운데 ${picks.hits}번 답을 맞혔다. 보기의 넓이 · 꼴 · 상식으로 드러나는 것이 없게 보기를 다시 쓴다.`,
+          );
+        }
       const left = withoutWeakGuess(issues, weak ?? []);
       const fine = !left.length;
       const fixes = record.fixes + (fine ? 0 : 1);

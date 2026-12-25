@@ -7,6 +7,7 @@ import {
   checkUnit,
   fromJudge,
   GUESS_ISSUE,
+  guessedBefore,
   guessedIn,
   onlyGuess,
   withoutWeakGuess,
@@ -322,6 +323,17 @@ describe("중학교 배정표", () => {
     ).toEqual([other, guess(4)]);
     // 재지 않은 문항의 지적은 지우지 않는다
     expect(withoutWeakGuess(issues, [])).toEqual(issues);
+  });
+  it("앞 판정에서 글 없이 맞힌 문항은 검수자가 말하지 않아도 다시 잰다", () => {
+    const over = { weak: [{ q: 1, hits: 8, of: 8 }] };
+    const under = { weak: [{ q: 1, hits: 3, of: 8 }] };
+    expect(guessedBefore([over, {}])).toEqual([1]);
+    // 마지막에 잰 값이 반을 넘지 않으면 끝난 일이다
+    expect(guessedBefore([over, under, {}])).toEqual([]);
+    expect(guessedBefore([over, { weak: [{ q: 4, hits: 5, of: 8 }] }])).toEqual(
+      [1, 4],
+    );
+    expect(guessedBefore([{}, {}])).toEqual([]);
   });
   it("막힌 글을 다시 열 때 판정이 짚은 것을 들고 간다", () => {
     const guess = `문항 4(내용 일치): ${GUESS_ISSUE} — ④만 숫자다.`;

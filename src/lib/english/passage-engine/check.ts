@@ -278,6 +278,23 @@ export interface WeakPicks {
   hits: number;
   of: number;
 }
+/** 반을 넘겨 맞혔는가 */
+export const overGuessed = ({ hits, of }: WeakPicks) => hits * 2 > of;
+/**
+ * 마지막으로 쟀을 때 반을 넘긴 문항들. 검수자가 이번에 말하지 않아도 다시 잰다 —
+ * 막힌 글을 다시 열기만 했는데 검수자가 잠자코 있어 지난 글이 있었다(중3-9-25 · 고2-12-12).
+ */
+export function guessedBefore(
+  rounds: readonly { weak?: readonly WeakPicks[] }[],
+): number[] {
+  const last = new Map<number, WeakPicks>();
+  for (const { weak } of rounds)
+    for (const picks of weak ?? []) last.set(picks.q, picks);
+  return [...last.values()]
+    .filter(overGuessed)
+    .map(({ q }) => q)
+    .sort((a, b) => a - b);
+}
 /** 재 보니 반을 넘지 않은 «짐작»은 지적에서 뺀다 */
 export const withoutWeakGuess = (
   issues: readonly string[],
@@ -285,7 +302,7 @@ export const withoutWeakGuess = (
 ): string[] =>
   issues.filter((issue) => {
     const picks = weak.find(({ q }) => q === guessOf(issue));
-    return !picks || picks.hits * 2 > picks.of;
+    return !picks || overGuessed(picks);
   });
 
 /** 남은 지적이 마지막 판정에서 나온 것인가 — 아니면 기계 검사의 것이라 지금의 검사로 다시 센다 */
