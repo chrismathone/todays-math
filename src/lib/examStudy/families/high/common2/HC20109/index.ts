@@ -14,6 +14,7 @@ import { medianWritten } from "./medianWritten";
 import { innerPointLength } from "./innerPointLength";
 import { squarePoint } from "./squarePoint";
 import { altitudeMeet } from "./altitudeMeet";
+import { perpQuad } from "./perpQuad";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20109",
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     innerPointLength,
     squarePoint,
     altitudeMeet,
+    perpQuad,
   ],
 };
