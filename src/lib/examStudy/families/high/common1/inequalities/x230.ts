@@ -32,9 +32,31 @@ const CAP: Record<string, number> = {
 /** 칸마다 일곱(4 · 3)을 늘리되, 고를 수 있는 수에서 멈춘다. */
 const COUNT: Record<string, number> = capped(cellCounts(LESSON, 4, 3), CAP);
 
+/**
+ * «두 이차방정식이 모두 실근»: 첫째 판별식의 범위 k ≤ 작은 근 또는 k ≥ 큰 근과 둘째의 닫힌 범위가 끝점에서만 닿으면 공통부분이
+ * 한 점뿐이다 — «값의 범위를 구하시오»에 답이 한 값이 된다(표본 읽기에서 둘). 공개 판처럼 길이가 있는 범위가 남는 조건만 쓴다.
+ */
+export function onlyPoints(
+  r1: number,
+  r2: number,
+  _m: number,
+  p: number,
+  q: number,
+): string | false {
+  const [lo, hi] = [Math.min(r1, r2), Math.max(r1, r2)];
+  const [a, b] = [Math.min(p, q), Math.max(p, q)];
+  const left = a < Math.min(b, lo);
+  const right = Math.max(a, hi) < b;
+  return left || right ? false : "공통부분이 점뿐";
+}
+
 export const x230: HighExpansion = {
   lesson: "HC10230",
   same: {},
   extra: [],
-  more: wideTable(LESSON, { salt: 2300, count: COUNT }),
+  more: wideTable(LESSON, {
+    salt: 2300,
+    count: COUNT,
+    test: { "both-equations-real-roots-reason": onlyPoints as never },
+  }),
 };
