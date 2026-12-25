@@ -4,6 +4,7 @@
  * 설계: docs/planning/tracks/reports/high-common2-hc20110-design-20261225.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { areaPoint } from "./areaPoint";
 import { axisCenter } from "./axisCenter";
 import { bisectLine } from "./bisectLine";
 import { circleRange } from "./circleRange";
@@ -32,5 +33,6 @@ export const lesson: HighLessonSpecs = {
     bisectLine,
     pointDistance,
     rangeMaxWritten,
+    areaPoint,
   ],
 };

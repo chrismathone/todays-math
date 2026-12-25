@@ -107,7 +107,7 @@ export const diameterEnds = spec<Args>({
       const s = solve(...a);
       return [circleKey(s.h, s.k, s.r2)];
     },
-    count: 10,
+    count: 8,
     audit(...a) {
       // 다른 길: 두 끝점에서 원 위의 점을 보는 각이 직각 — (x−x₁)(x−x₂)+(y−y₁)(y−y₂)=0 의 상수항 x₁x₂+y₁y₂
       const [x1, y1, x2, y2] = a;
