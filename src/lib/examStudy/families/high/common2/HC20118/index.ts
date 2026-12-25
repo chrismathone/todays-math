@@ -7,6 +7,7 @@ import type { HighLessonSpecs } from "../../spec";
 import { circleLine } from "./circleLine";
 import { circleMove } from "./circleMove";
 import { lineMove } from "./lineMove";
+import { lineTangent } from "./lineTangent";
 import { onFigure } from "./onFigure";
 import { overlapMove } from "./overlapMove";
 import { parabolaMove } from "./parabolaMove";
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     parabolaMove,
     overlapMove,
     circleLine,
+    lineTangent,
   ],
 };

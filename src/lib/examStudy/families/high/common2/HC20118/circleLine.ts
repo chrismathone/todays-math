@@ -258,9 +258,11 @@ export const circleLine = spec<Args>({
     const [ca, cf] = side === 0 ? [p, q] : [q, p];
     const [base] = side === 0 ? [h] : [k];
     const rest = ca * base + cf * fixed + c;
+    // |−X| = |X| — 절댓값 안은 a 의 계수를 양수로 쓴다(이등분의 식은 그대로)
+    const sg = form > 0 && ca < 0 ? -1 : 1;
     const lin = poly([
-      [ca, "a"],
-      [rest, ""],
+      [ca * sg, "a"],
+      [rest * sg, ""],
     ]);
     const steps: string[] = [
       `원 $${circleText(h, k, R)}$의 중심은 $${pt(h, k)}$, 반지름의 길이는 $r=${rootText(R)}$이다. 옮긴 원의 중심은 $${center}$이고 반지름의 길이는 그대로 $${rootText(R)}$이다.`,
