@@ -38,3 +38,14 @@ describe("H1-120 — 발문에서 다시 풀기", () => {
     }
   });
 });
+
+describe("H1-120 — 풀지 않고 맞히는 넓이(검토 1.3)", () => {
+  it("넓이를 묻는 문항의 정답은 발문에 적힌 어떤 수(의 절댓값)와도 다르다", () => {
+    for (const c of H120_CATALOG.catalog().items) {
+      if (c.tag !== "area") continue;
+      const ans = valOf(c.body.answer);
+      const nums = (c.body.content.match(/\d+/g) ?? []).map(Number);
+      expect(nums, c.body.content).not.toContain(ans);
+    }
+  });
+});

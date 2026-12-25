@@ -97,3 +97,41 @@ describe("H1-118 — 발문에서 다시 풀기", () => {
     }
   });
 });
+
+/** 최대공약수 */
+const gcd = (a: number, b: number): number =>
+  b === 0 ? Math.abs(a) : gcd(b, a % b);
+
+describe("같은 문항 — 평행이동 · 뒤집기 · 배를 걷어 낸 열쇠(검토 1.2)", () => {
+  it("H1-117: 범위의 길이와 두 근의 자리(왼쪽 끝에서 잰 것, 뒤집으면 오른쪽 끝에서)가 같은 문항은 꼴과 물음이 같으면 하나뿐이다", () => {
+    const seen = new Map<string, number>();
+    H117_CATALOG.catalog().items.forEach((c, i) => {
+      const { al, be, u1, u2, form } = c.body.facts as Record<string, number>;
+      const L = be! - al!;
+      const fwd = `${u1! - al!},${u2! - al!}`;
+      const rev = `${be! - u2!},${be! - u1!}`; // x → −x 로 뒤집은 것
+      const key = `${c.tag}|${form}|${L}|${fwd < rev ? fwd : rev}`;
+      expect(
+        seen.get(key),
+        `목록 ${i} 와 ${seen.get(key)} 가 같은 문항이다`,
+      ).toBeUndefined();
+      seen.set(key, i);
+    });
+  });
+  it("H1-118: y 의 범위와 축의 자리의 비(뒤집기 · 배를 걷어 냄)가 같은 문항은 꼴마다 하나뿐이다", () => {
+    const seen = new Map<string, number>();
+    H118_CATALOG.catalog().items.forEach((c, i) => {
+      const { y1, y2, e } = c.body.facts as Record<string, number>;
+      const L2 = 2 * (y2! - y1!); // 범위의 길이(반 칸 단위)
+      const A2 = -e! - 2 * y1!; // 축의 자리(반 칸 단위, 왼쪽 끝에서)
+      const A = Math.min(A2, L2 - A2); // y → −y 로 뒤집은 것
+      const g = gcd(L2, A);
+      const key = `${c.tag}|${L2 / g}:${A / g}`;
+      expect(
+        seen.get(key),
+        `목록 ${i} 와 ${seen.get(key)} 가 같은 문항이다`,
+      ).toBeUndefined();
+      seen.set(key, i);
+    });
+  });
+});

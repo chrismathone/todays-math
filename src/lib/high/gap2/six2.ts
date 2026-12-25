@@ -28,6 +28,7 @@ import {
   iv,
   parTex,
   pickFour,
+  pickReal,
   qv,
   rankOf,
   seededCatalog,
@@ -38,6 +39,8 @@ import {
 const floorQ = (x: Q) => Math.floor(x.n / x.d);
 const ceilQ = (x: Q) => Math.ceil(x.n / x.d);
 const intsIn = (L: Q, R: Q) => Math.max(0, floorQ(R) - ceilQ(L) + 1);
+/** `a-3` · `a+3` · `a` */
+const linA = (r: number) => (r === 0 ? "a" : r > 0 ? `a-${r}` : `a+${-r}`);
 
 // ───────────────────────────── H1-117 ─────────────────────────────
 
@@ -119,10 +122,11 @@ export function minIneqFrom(Mx: M117): Candidate<GapBody> | null {
   // 열쇠 — 범위의 폭, 범위의 왼쪽 끝에서 잰 두 근의 자리, c 와 무관(평행이동은 a 를 옮길 뿐 아니라 c 도 바꾼다)
   const key = `${tag}|${ask}|${be - al}|${u1 - al},${u2 - al}`;
   const fTex = `x^{2}-2ax${polyTex([qq, p], "a").replace(/^(?!-)/, "+")}`;
-  const content = `$${al}\\le x\\le ${be}$에서 이차함수 $f(x)=${fTex}$의 최솟값을 $m(a)$라 하자. $m(a)\\ge ${c}$${eul(String(c))} 만족시키는 실수 $a$의 값의 범위가 ${
+  // 검토 2.4: 개수를 묻는 문항은 «만족시키는 정수 a의 개수를 구하시오.»로 끝낸다.
+  const content = `$${al}\\le x\\le ${be}$에서 이차함수 $f(x)=${fTex}$의 최솟값을 $m(a)$라 하자. ${
     ask === "sum"
-      ? "$\\alpha\\le a\\le\\beta$일 때, $\\alpha+\\beta$의 값을 구하시오."
-      : "정해질 때, 이 범위에 속하는 정수 $a$의 개수를 구하시오."
+      ? `$m(a)\\ge ${c}$${eul(String(c))} 만족시키는 실수 $a$의 값의 범위가 $\\alpha\\le a\\le\\beta$일 때, $\\alpha+\\beta$의 값을 구하시오.`
+      : `$m(a)\\ge ${c}$${eul(String(c))} 만족시키는 정수 $a$의 개수를 구하시오.`
   }`;
   const lineOf = (s: number, t: number) => polyTex([t, s], "a");
   const ineqSolve = (s: number, t: number, B: Q) =>
@@ -134,7 +138,12 @@ export function minIneqFrom(Mx: M117): Candidate<GapBody> | null {
         ? `이고 ${ineqSolve(sL, tL, L)}이므로 $${qTex(L)}\\le a<${al}$`
         : `이고, 기울기가 양수이므로 $m(a)<${sL * al + tL === c ? c : `${sL * al + tL}<${c}`}$, 즉 만족시키는 $a$가 없다`
     }`,
-    `(ii) $${al}\\le a\\le ${be}$일 때 $m(a)=f(a)=${polyTex([qq, p, -1], "a")}$이고 $${polyTex([qq, p, -1], "a")}\\ge ${c}$에서 $${twoFactors(u1, u2, "a")}\\le 0$, $${u1}\\le a\\le ${u2}$이므로 경우의 범위와 함께 $${midLo}\\le a\\le ${midHi}$`,
+    // 검토 1.1: 이차부등식은 뒤 단원이다 — 경우의 범위에서 한 인수의 부호가 정해지는 것으로 일차부등식으로 끝낸다.
+    `(ii) $${al}\\le a\\le ${be}$일 때 $m(a)=f(a)=${polyTex([qq, p, -1], "a")}$이고, $${polyTex([qq, p, -1], "a")}\\ge ${c}$${eun(String(c))} 정리하면 $${twoFactors(u1, u2, "a")}\\le 0$이다. ${
+      tag === "two"
+        ? `$${al}\\le a\\le ${be}$에서 $${linA(u1)}>0$, $${linA(u2)}<0$이므로 이 부등식은 늘 성립한다. 따라서 $${al}\\le a\\le ${be}$`
+        : `$${al}\\le a\\le ${be}$에서 $${linA(u1)}>0$이므로 $${linA(u2)}\\le 0$, 즉 $a\\le ${u2}$이다. 따라서 $${midLo}\\le a\\le ${midHi}$`
+    }`,
     `(iii) $a>${be}$일 때 $m(a)=f(${be})=${lineOf(sR, tR)}$${
       rightLinear
         ? `이고 ${ineqSolve(sR, tR, R)}이므로 $${be}<a\\le ${qTex(R)}$`
@@ -148,12 +157,15 @@ export function minIneqFrom(Mx: M117): Candidate<GapBody> | null {
   // (i) · (iii) 에서 «없다»라고 쓴 경우가 정말 없는지 — 기울기의 부호와 끝값
   if (!leftLinear && !(sL > 0 && sL * al + tL <= c)) return null;
   if (!rightLinear && !(sR < 0 && sR * be + tR <= c)) return null;
+  const distractors =
+    ask === "sum"
+      ? pickFour(qValue(ansQ), mistakes, aroundQ(ansQ, 10), rankOf(key))
+      : pickFour(count, mistakes, around(count, 1, 10), rankOf(key), 0);
+  if (!distractors) return null;
   const redo = (b: number) =>
     ask === "sum"
-      ? pickFour(qValue(ansQ), mistakes, aroundQ(ansQ, 10), b)
-      : pickFour(count, mistakes, around(count, 1, 10), b, 0);
-  const distractors = redo(rankOf(key));
-  if (!distractors) return null;
+      ? pickReal(qValue(ansQ), mistakes, aroundQ(ansQ, 10), b)
+      : pickReal(count, mistakes, around(count, 1, 10), b, 0);
   return attach(
     {
       key,
@@ -186,7 +198,23 @@ function h117(rng: Rng): Candidate<GapBody> | null {
   });
 }
 
-export const H117_CATALOG = seededCatalog(h117, 1171226, { two: 6, one: 6 });
+/** 독립 검토(SIX1a)가 바꾼 문항 — 열쇠는 목록의 차례, 주석은 검토의 번호 */
+const H117_FIX = {
+  // 검토 27: 25 와 같은 문항(x→−x−1, a→−a−1)
+  4: () => minIneqFrom({ al: 0, be: 2, u1: -2, u2: 5, c: 1, ask: "count" }),
+  // 검토 30: 가운데 식의 오른쪽 근이 범위의 끝과 같아 두 끝의 조건만으로 맞았다 — 개수는 «가운데 식만»의 값과 같아져
+  // 검토대로 양 끝의 합을 묻는다.
+  6: () => minIneqFrom({ al: -1, be: 4, u1: -2, u2: 3, c: 2, ask: "sum" }),
+  // 검토 34: 같은 까닭 — 양 끝의 합
+  9: () => minIneqFrom({ al: -3, be: 3, u1: -6, u2: 2, c: -1, ask: "sum" }),
+};
+export const H117_CATALOG = seededCatalog(
+  h117,
+  1171226,
+  { two: 6, one: 6 },
+  4000,
+  H117_FIX,
+);
 
 // ───────────────────────────── H1-118 ─────────────────────────────
 
@@ -253,7 +281,8 @@ export function hiddenRangeFrom(Mx: M118): Candidate<GapBody> | null {
   const solution = [
     `주어진 식을 $x$에 대한 이차방정식 $x^{2}${xCoef}+(${constTex})=0$으로 보면, $x$가 실수이므로 이 방정식의 판별식 $D$에 대하여 $\\dfrac{D}{4}\\ge 0$이어야 한다.`,
     `$\\dfrac{D}{4}=${k * k === 1 ? "" : k * k}y^{2}-(${constTex})=${polyTex([-c, -b, -d], "y")}\\ge 0$에서 $${polyTex([c, b, d], "y")}\\le 0$, $${d === 1 ? "" : d}${twoFactors(y1, y2, "y")}\\le 0$이므로 $${y1}\\le y\\le ${y2}$`,
-    `$${hTex}=${sqY}${vtxTail}$이므로 축은 $y=${qTex(axis)}$이고, ${
+    // 검토 2.3(45 · 46): 일차항이 없으면 같은 식을 두 번 쓰지 않는다.
+    `${e === 0 ? `$${hTex}$의 그래프의 축은 $y=0$이고` : `$${hTex}=${sqY}${vtxTail}$이므로 축은 $y=${qTex(axis)}$이고`}, ${
       inside
         ? `$${y1}<${qTex(axis)}<${y2}$이므로 최솟값은 $y=${qTex(axis)}$일 때 $m=${qTex(vtx)}$`
         : `$${qTex(axis)}$${eun(qTex(axis))} 범위의 ${qValue(axis) < y1 ? "왼쪽" : "오른쪽"}에 있어 범위 안에서는 꼭짓점의 값을 갖지 않는다. 최솟값은 축에 가까운 끝 $y=${near}$일 때 $m=${h(near)}$`
@@ -261,10 +290,15 @@ export function hiddenRangeFrom(Mx: M118): Candidate<GapBody> | null {
     `최댓값은 축에서 먼 끝 $y=${far}$일 때 $M=${M}$`,
     `따라서 $M+m=${M}+${parTex(qTex(mQ))}=${qTex(ans)}$`,
   ];
-  const redo = (bb: number) =>
-    pickFour(qValue(ans), mistakes, aroundQ(ans, 10), bb);
-  const distractors = redo(rankOf(key));
+  const distractors = pickFour(
+    qValue(ans),
+    mistakes,
+    aroundQ(ans, 10),
+    rankOf(key),
+  );
   if (!distractors) return null;
+  const redo = (bb: number) =>
+    pickReal(qValue(ans), mistakes, aroundQ(ans, 10), bb);
   return attach(
     {
       key,
@@ -295,7 +329,22 @@ function h118(rng: Rng): Candidate<GapBody> | null {
   });
 }
 
-export const H118_CATALOG = seededCatalog(h118, 1181226, { in: 6, out: 6 });
+/** 독립 검토 1.2 가 바꾼 문항(같은 문항 셋) — 열쇠는 목록의 차례, 주석은 검토의 번호 */
+const H118_FIX = {
+  // 검토 41(= 38): 관계식은 그대로, 물음을 y²−4y 로
+  4: () => hiddenRangeFrom({ k: 1, d: 3, y1: 1, y2: 6, e: -4, g: 0 }),
+  // 검토 44(= 37): x²+2xy+4y²+9y=0, y²+y+4
+  0: () => hiddenRangeFrom({ k: 1, d: 3, y1: -3, y2: 0, e: 1, g: 4 }),
+  // 검토 47(= 46): 관계식은 그대로, 물음을 y²−10y+3 으로
+  9: () => hiddenRangeFrom({ k: -1, d: 1, y1: 0, y2: 2, e: -10, g: 3 }),
+};
+export const H118_CATALOG = seededCatalog(
+  h118,
+  1181226,
+  { in: 6, out: 6 },
+  4000,
+  H118_FIX,
+);
 
 export const GAP2_SIX_2: HighTypeEntry[] = [
   gapEntry(
@@ -305,9 +354,11 @@ export const GAP2_SIX_2: HighTypeEntry[] = [
     "축이 움직일 때의 최솟값 m(a)가 부등식을 만족시키는 상수의 범위",
     H117_CATALOG.pick,
   ),
+  // 검토 1.1(2026-12-26): 판별식에서 나온 이차부등식을 푸는 것이 이 유형의 핵심이라 이차부등식 단원(HC10226 —
+  // «판별식과 이차부등식의 해» · «이차부등식의 활용»)으로 옮겼다.
   gapEntry(
     "공통수학1",
-    "이차함수의 최대·최소(2)",
+    "이차부등식",
     "H1-118",
     "두 변수의 이차 관계식에서 판별식으로 숨은 범위를 찾은 뒤의 최댓값과 최솟값",
     H118_CATALOG.pick,

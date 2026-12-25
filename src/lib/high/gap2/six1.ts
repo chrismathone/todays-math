@@ -26,6 +26,7 @@ import {
   iv,
   par,
   pickFour,
+  pickReal,
   qv,
   rankOf,
   seededCatalog,
@@ -142,9 +143,18 @@ export function gapAxisFrom(
       ? `따라서 구하는 ${word[0]}은 $${nearV}$`
       : `따라서 $M+m=${up ? `${outV}+${nearV < 0 ? `(${nearV})` : nearV}` : `${nearV}+${outV < 0 ? `(${outV})` : outV}`}=${ans}$`,
   ];
-  const redo = (b: number) => pickFour(ans, mistakes, around(ans, 1, 10), b);
-  const distractors = redo(rankOf(key));
+  const distractors = pickFour(ans, mistakes, around(ans, 1, 10), rankOf(key));
   if (!distractors) return null;
+  const redo = (b: number) =>
+    // 검토 2.2(1 · 5): 꼭짓점의 값을 넘는 수는 있을 수 없는 값이라 채움에 쓰지 않는다(최솟값이면 아래, 최댓값이면 위).
+    pickReal(
+      ans,
+      mistakes,
+      around(ans, 1, 10),
+      b,
+      tag === "near" && up ? kv : -Infinity,
+      tag === "near" && !up ? kv : Infinity,
+    );
   return attach(
     {
       key,
@@ -159,6 +169,79 @@ export function gapAxisFrom(
       },
     },
     redo,
+  );
+}
+
+/**
+ * 가의 짝(검토 2.1 — 8 · 12): 축이 해의 한 구간 안에 있어 꼭짓점의 값이 최솟값(위로 볼록이면 최댓값)인 M+m.
+ * 네 끝값만 대입하면 틀린다. 목록에서 고르지 않고 검토가 준 수로만 만든다.
+ */
+export function insideAxisFrom(
+  F: Frame,
+  A: number,
+  h2: number,
+  C: number,
+): Candidate<GapBody> | null {
+  const { q1, p1, p2, q2 } = F;
+  if (!(q1 < p1 && p1 < p2 && p2 < q2)) return null;
+  const inLeft = 2 * q1 < h2 && h2 < 2 * p1;
+  const inRight = 2 * p2 < h2 && h2 < 2 * q2;
+  if (!inLeft && !inRight) return null;
+  const h = half(h2);
+  const B = -A * h2;
+  const f = (x: number) => A * x * x + B * x + C;
+  const k = qSub(q(C), qMul(q(A), qMul(h, h)));
+  const up = A > 0;
+  const outX = Math.abs(h2 - 2 * q1) > Math.abs(2 * q2 - h2) ? q1 : q2;
+  const outV = f(outX);
+  const ans = qAdd(k, q(outV));
+  const ends = [q1, p1, p2, q2].map(f);
+  const endsOnly = up
+    ? Math.max(...ends) + Math.min(...ends)
+    : Math.min(...ends) + Math.max(...ends);
+  const [lo, hi] = inLeft ? [q1, p1] : [p2, q2];
+  const inner = up ? Math.max(f(lo), f(hi)) : Math.min(f(lo), f(hi));
+  const farGap = inLeft ? p2 : p1;
+  const mistakes: Valued[] = [
+    iv(endsOnly), // 네 끝값만 대입
+    qv(qAdd(k, q(inner))), // 축이 든 구간만 봄
+    qv(qAdd(k, q(f(farGap)))), // 다른 값을 빈 틈의 끝에서 고름
+  ];
+  if (mistakes.some((m) => Math.abs(m[1] - qValue(ans)) < 1e-9)) return null;
+  const d = [h2 - 2 * q1, h2 - 2 * p1, h2 - 2 * p2, h2 - 2 * q2];
+  const r = d.map((v) => -v).reverse();
+  const shape = d.join(",") < r.join(",") ? d : r;
+  const key = `A|sum|in|${Math.abs(A)}|${shape.join(",")}`;
+  const word = up ? ["최솟값", "최댓값"] : ["최댓값", "최솟값"];
+  const fTex = polyTex([C, B, A]);
+  const content = `연립부등식 ${systemTex(F)}의 해에 속하는 실수 $x$에 대하여 이차함수 $f(x)=${fTex}$의 최댓값을 $M$, 최솟값을 $m$이라 할 때, $M+m$의 값을 구하시오.`;
+  const nearName = up ? "m" : "M";
+  const outName = up ? "M" : "m";
+  const fv = (x: number) => `f(${x})=${f(x)}`;
+  const solution = [
+    ...solveLines(F),
+    `$f(x)=${vertexTex(A, h, k)}$이므로 그래프의 축은 직선 $x=${qTex(h)}$이다. $${lo}<${qTex(h)}<${hi}$이므로 축이 해의 구간 $${lo}\\le x\\le ${hi}$ 안에 있어, ${word[0]}은 꼭짓점의 $y$좌표이다. 즉 $${nearName}=${qTex(k)}$`,
+    `${word[1]}은 축에서 가장 먼 점에서 가지므로 해의 양 끝 $${fv(q1)}$, $${fv(q2)}$ 가운데 ${up ? "큰" : "작은"} 값이다. 즉 $${outName}=${outV}$`,
+    `따라서 $M+m=${up ? `${outV}+${k.n < 0 ? `\\left(${qTex(k)}\\right)` : qTex(k)}` : `${qTex(k)}+${outV < 0 ? `(${outV})` : outV}`}=${qTex(ans)}$`,
+  ];
+  const a = qValue(ans);
+  const fill = ans.d === 1 ? around(a, 1, 10) : aroundQ(ans, 10);
+  const distractors = pickReal(a, mistakes, fill, rankOf(key));
+  if (!distractors) return null;
+  return attach(
+    {
+      key,
+      tag: "sum",
+      body: {
+        content,
+        answer: $(qTex(ans)),
+        distractors,
+        solution: solution.join("\n"),
+        difficulty: "심화중",
+        facts: { q1, p1, p2, q2, A, B, C, form: 1 },
+      },
+    },
+    (b) => pickReal(a, mistakes, fill, b),
   );
 }
 
@@ -192,10 +275,15 @@ export function movingAxisFrom(
     `$${qTex(mp)}<${qTex(mq)}<${p2}$이므로 두 조건을 함께 만족시키는 범위는 $${qTex(mp)}\\le t\\le ${qTex(mq)}$이다.`,
     `따라서 $\\alpha=${qTex(mp)}$, $\\beta=${qTex(mq)}$이고 $\\alpha+\\beta=${qTex(ans)}$`,
   ];
-  const redo = (b: number) =>
-    pickFour(qValue(ans), mistakes, aroundQ(ans, 10), b);
-  const distractors = redo(rankOf(key));
+  const distractors = pickFour(
+    qValue(ans),
+    mistakes,
+    aroundQ(ans, 10),
+    rankOf(key),
+  );
   if (!distractors) return null;
+  const redo = (b: number) =>
+    pickReal(qValue(ans), mistakes, aroundQ(ans, 10), b);
   return attach(
     {
       key,
@@ -239,11 +327,25 @@ function h115(rng: Rng): Candidate<GapBody> | null {
   );
 }
 
-export const H115_CATALOG = seededCatalog(h115, 1151226, {
-  near: 4,
-  sum: 4,
-  axis: 4,
-});
+/**
+ * 독립 검토(2026-12-26 SIX1a)가 바꾼 문항. 열쇠는 목록의 차례(0 부터), 주석은 검토의 번호(적재 차례 1 ~ 84 —
+ * 목록의 차례와 다르다).
+ */
+const H115_FIX = {
+  // 검토 8 · 12: 축이 해의 한 구간 안(네 끝값만으로는 틀린다)
+  5: () => insideAxisFrom({ q1: -3, p1: -1, p2: 2, q2: 6 }, 1, 8, 5),
+  // 검토가 준 12(f=x²+8x+3)는 8 을 좌우로 뒤집은 것과 같아(같은 틀 · 축 −4) 축을 −5 로 옮겼다.
+  6: () => insideAxisFrom({ q1: -6, p1: -2, p2: 1, q2: 3 }, 1, -10, 3),
+  // 검토 10: 3 과 같은 문항(x→2x−5) — 새 틀
+  8: () => movingAxisFrom({ q1: -3, p1: -1, p2: 3, q2: 6 }, 3),
+};
+export const H115_CATALOG = seededCatalog(
+  h115,
+  1151226,
+  { near: 4, sum: 4, axis: 4 },
+  4000,
+  H115_FIX,
+);
 
 // ───────────────────────────── H1-116 ─────────────────────────────
 
@@ -374,16 +476,25 @@ export function twoEqFrom(
           `따라서 정수 $a$는 $${unionInts[0]}$부터 $${unionInts.at(-1)}$까지 $${ans}$개`,
         ]),
   ];
-  const redo = (b: number) =>
-    pickFour(
-      ans,
-      mistakes,
-      around(ans, 1, 10),
-      b,
-      tag === "any" ? 0 : -Infinity,
-    );
-  const distractors = redo(rankOf(key));
+  const distractors = pickFour(
+    ans,
+    mistakes,
+    around(ans, 1, 10),
+    rankOf(key),
+    tag === "any" ? 0 : -Infinity,
+  );
   if (!distractors) return null;
+  // 검토 2.1 — 한쪽 방정식의 조건만 쓴 값도 보기에 둔다(받아들이는 판정에는 넣지 않는다).
+  const firstOnly = intsOf({ lo: r1, loIn: false, hi: r2, hiIn: false });
+  const secondOnly = intsOf({ lo: s1, loIn: false, hi: s2, hiIn: false });
+  const shown: Valued[] = [
+    ...mistakes,
+    ...(tag === "one"
+      ? [iv(sum(firstOnly)), iv(sum(secondOnly))]
+      : [iv(cnt(firstOnly)), iv(cnt(secondOnly)), iv(cnt(symInts))]),
+  ];
+  const redo = (b: number) =>
+    pickReal(ans, shown, around(ans, 1, 10), b, tag === "any" ? 0 : -Infinity);
   return attach(
     {
       key,
@@ -419,7 +530,51 @@ function h116(rng: Rng): Candidate<GapBody> | null {
   return twoEqFrom(rng() < 0.5 ? "one" : "any", E1, E2);
 }
 
-export const H116_CATALOG = seededCatalog(h116, 1161226, { one: 6, any: 6 });
+/** 독립 검토 2.1 이 바꾼 문항 — «하나만» · «적어도 하나» · 한쪽 조건만 쓴 답이 모두 정답과 다르다 */
+const H116_FIX = {
+  // 검토 15
+  5: () =>
+    twoEqFrom(
+      "one",
+      { u: 0, r1: 1, r2: 6, sign: -1 },
+      { u: 0, r1: -1, r2: 3, sign: 1 },
+    ),
+  // 검토 17
+  2: () =>
+    twoEqFrom(
+      "one",
+      { u: 2, r1: -4, r2: 1, sign: -1 },
+      { u: 3, r1: -7, r2: -1, sign: 1 },
+    ),
+  // 검토 20
+  1: () =>
+    twoEqFrom(
+      "one",
+      { u: 1, r1: -2, r2: 4, sign: -1 },
+      { u: 1, r1: 2, r2: 7, sign: 1 },
+    ),
+  // 검토 23
+  9: () =>
+    twoEqFrom(
+      "any",
+      { u: -2, r1: -1, r2: 3, sign: -1 },
+      { u: 0, r1: 1, r2: 6, sign: 1 },
+    ),
+  // 검토 24
+  11: () =>
+    twoEqFrom(
+      "any",
+      { u: -1, r1: -5, r2: 0, sign: -1 },
+      { u: 2, r1: -3, r2: 4, sign: 1 },
+    ),
+};
+export const H116_CATALOG = seededCatalog(
+  h116,
+  1161226,
+  { one: 6, any: 6 },
+  4000,
+  H116_FIX,
+);
 
 export const GAP2_SIX_1: HighTypeEntry[] = [
   gapEntry(

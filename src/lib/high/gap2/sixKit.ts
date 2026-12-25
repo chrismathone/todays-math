@@ -70,6 +70,68 @@ export function pickFour(
   return null;
 }
 
+/**
+ * 보기를 낼 때 쓰는 오답 넷(2026-12-26 독립 검토 2.2 뒤) — 실수에서 나온 값을 넷까지 모두 쓰고, 모자란 만큼만
+ * `fillers` 로 채운다. 채움은 정답보다 작은 보기가 `below` 개에 가깝게 고른다. 서지 않으면 null.
+ * 후보를 받아들일지는 여전히 `pickFour` 로 정한다(목록의 차례 · 문항이 바뀌지 않게) — 이 함수는 보기만 다시 고른다.
+ */
+/** `seededCatalog` 이 순위를 고를 때만 켠다 — 켜져 있으면 `pickReal` 은 바란 순위 그대로만 낸다 */
+let exactRank = false;
+/** 마지막 `pickReal` 이 받은 실수의 값(시험이 «실수에서 나온 보기»를 세는 데 쓴다) */
+let lastReal: string[] = [];
+const REAL = new WeakMap<GapBody, string[]>();
+/** 이 문항의 보기 가운데 실수에서 나온 값 — `pickReal` 로 다시 고른 문항만 */
+export const realChoices = (body: GapBody): string[] | undefined =>
+  REAL.get(body);
+
+export function pickReal(
+  ans: number,
+  mistakes: readonly Valued[],
+  fillers: readonly Valued[],
+  below: number,
+  lo = -Infinity,
+  hi = Infinity,
+): string[] | null {
+  const ok = (v: number) =>
+    Number.isFinite(v) && v >= lo - 1e-9 && v <= hi + 1e-9;
+  const seen = [ans];
+  const take = (xs: readonly Valued[]) => {
+    const out: Valued[] = [];
+    for (const x of xs) {
+      if (!ok(x[1]) || seen.some((s) => Math.abs(s - x[1]) < 1e-9)) continue;
+      seen.push(x[1]);
+      out.push(x);
+    }
+    return out;
+  };
+  const all = take(mistakes);
+  const fills = take(fillers);
+  lastReal = all.map((x) => $(x[0]));
+  // 실수의 값은 둘(있는 만큼)을 꼭 넣고, 나머지 자리는 남은 실수를 먼저, 그다음 채움으로 — 정답보다 작은 보기가
+  // `below` 개에 가깝게. 꼭 넣을 둘은 앞의 실수부터 짝을 바꾸어 본다(핵심 실수가 늘 한쪽이면 순위가 몰린다).
+  // 맨 앞의 값은 핵심 실수 — 늘 넣는다. 짝만 바꾼다.
+  const pairs: number[][] = [];
+  for (let j = 1; j < all.length; j += 1) pairs.push([0, j]);
+  if (!pairs.length) pairs.push(all.map((_, i) => i));
+  for (const d of exactRank ? [0] : [0, 1, -1, 2, -2, 3, -3, 4, -4])
+    for (const pair of pairs) {
+      const must = pair.map((i) => all[i]!);
+      const rest = [...all.filter((_, i) => !pair.includes(i)), ...fills];
+      const need = 4 - must.length;
+      const wantLow = below + d - must.filter((x) => x[1] < ans).length;
+      if (wantLow < 0 || wantLow > need) continue;
+      const low = rest.filter((x) => x[1] < ans);
+      const high = rest.filter((x) => x[1] > ans);
+      if (low.length < wantLow || high.length < need - wantLow) continue;
+      return [
+        ...must,
+        ...low.slice(0, wantLow),
+        ...high.slice(0, need - wantLow),
+      ].map((x) => $(x[0]));
+    }
+  return null;
+}
+
 /** `(x-3)(x+2)` · `x(x-4)` — 두 근의 곱 꼴 */
 export function twoFactors(r1: number, r2: number, v = "x"): string {
   const one = (r: number) =>
@@ -122,20 +184,73 @@ export function seededCatalog(
   seedBase: number,
   quotas: Readonly<Record<string, number>>,
   tries = 4000,
+  /**
+   * 독립 검토가 바꾼 문항(목록의 차례 0 부터 → 새 수로 만든 후보). 목록을 다 고른 뒤 그 자리만 바꾼다 — 앞뒤 문항은
+   * 그대로다. 새 후보의 꼴은 바뀌는 문항의 꼴과 같아야 하고, 열쇠는 목록의 다른 문항과 겹치지 않아야 한다.
+   */
+  fix: Readonly<Record<number, () => Candidate<GapBody> | null>> = {},
 ) {
   return catalogPicker(() => {
     const c = buildCatalog(make, { seedBase, tries, quotas });
     for (const [tag, n] of Object.entries(c.short))
       if (n > 0) throw new Error(`꼴 ${tag} 의 문항이 ${n} 모자란다`);
+    const items = [...c.items];
+    for (const [at, f] of Object.entries(fix)) {
+      const i = Number(at);
+      const next = f();
+      if (!next) throw new Error(`바꿀 문항 ${i} 를 만들 수 없다`);
+      if (next.tag !== items[i]?.tag)
+        throw new Error(`바꿀 문항 ${i} 의 꼴이 다르다(${next.tag})`);
+      items[i] = next;
+    }
+    const keys = items.map((it) => it.key);
+    for (const [i, k] of keys.entries())
+      if (keys.indexOf(k) !== i)
+        throw new Error(`목록 ${i} 의 열쇠가 겹친다(${k})`);
     // 꼴마다 정답의 순위를 0, 2, 4, 1, 3 … 으로 돌린다(한쪽에 몰리지 않게)
+    // 실수의 값을 둘씩 꼭 넣으면 바란 순위가 안 되는 문항이 있다 — 그때는 아직 덜 쓴 순위를 바란 순위 그대로 찾고,
+    // 그래도 없을 때만 가까운 순위로 물러선다(한 순위가 꼴의 절반을 넘지 않게).
     const at = new Map<string, number>();
-    const out = c.items.map((it) => {
+    const size = new Map<string, number>();
+    for (const it of items) size.set(it.tag, (size.get(it.tag) ?? 0) + 1);
+    const used = new Map<string, number[]>();
+    const out = items.map((it) => {
       const redo = REDO.get(it.body);
       const i = at.get(it.tag) ?? 0;
       at.set(it.tag, i + 1);
       if (!redo) return it;
-      const got = redo([0, 2, 4, 1, 3][i % 5]!);
-      return got ? { ...it, body: { ...it.body, distractors: got } } : it;
+      const want = [0, 2, 4, 1, 3][i % 5]!;
+      const cap = Math.ceil((size.get(it.tag) ?? 1) / 2);
+      const n = used.get(it.tag) ?? [0, 0, 0, 0, 0];
+      used.set(it.tag, n);
+      const order = [
+        want,
+        ...[0, 1, 2, 3, 4]
+          .filter((r) => r !== want)
+          .sort((x, y) => n[x]! - n[y]!),
+      ];
+      let got: string[] | null = null;
+      exactRank = true;
+      try {
+        for (const r of order) {
+          if (n[r]! >= cap) continue;
+          got = redo(r);
+          if (got) {
+            n[r]! += 1;
+            break;
+          }
+        }
+      } finally {
+        exactRank = false;
+      }
+      got ??= redo(want);
+      if (!got) return it;
+      const body = { ...it.body, distractors: got };
+      REAL.set(
+        body,
+        got.filter((g) => lastReal.includes(g)),
+      );
+      return { ...it, body };
     });
     return { items: out, short: c.short };
   });

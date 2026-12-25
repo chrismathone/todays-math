@@ -66,7 +66,9 @@ describe("six1 — 싣는 수 · 지면 · 해설", () => {
       s.add(rank);
       byTag.set(c.tag, s);
     }
-    for (const [tag, s] of byTag) expect(s.size, tag).toBeGreaterThanOrEqual(3);
+    // near(최솟값 · 최댓값 하나)는 꼭짓점의 값을 넘는 보기를 쓰지 않아(검토 2.2) 정답이 거의 한쪽 끝이다 — 둘로 둔다.
+    for (const [tag, s] of byTag)
+      expect(s.size, tag).toBeGreaterThanOrEqual(tag === "near" ? 2 : 3);
   });
 });
 
@@ -100,6 +102,7 @@ function solutionPoints(P: (x: number) => number, Q: (x: number) => number) {
 describe("H1-115 — 발문에서 다시 풀기", () => {
   it("가: 해 위의 최댓값 · 최솟값을 재면 정답이고, 꼭짓점의 값으로는 정답이 안 나온다", () => {
     let near = 0;
+    let inner = 0;
     for (const c of H115_CATALOG.catalog().items.filter(
       (x) => x.tag !== "axis",
     )) {
@@ -114,6 +117,16 @@ describe("H1-115 — 발문에서 다시 풀기", () => {
       const h = -((f(1) - f(-1)) / 2) / (2 * a2);
       const vertex = f(h);
       const ans = val(p.answer);
+      const inside = P(h) >= -1e-9 && Q(h) <= 1e-9;
+      if (inside) {
+        // 검토 2.1(8 · 12): 축이 해의 한 구간 안 — 네 끝값만 대입한 값으로는 정답이 안 나온다
+        inner += 1;
+        expect(ans, p.content).toBeCloseTo(M + m, 9);
+        expect(ans).toBeCloseTo(a2 > 0 ? M + vertex : m + vertex, 9);
+        const ends = rootsOf(P).concat(rootsOf(Q)).map(f);
+        expect(close(ans, Math.max(...ends) + Math.min(...ends))).toBe(false);
+        continue;
+      }
       if (p.content.includes("M+m")) {
         expect(ans, p.content).toBeCloseTo(M + m, 9);
         expect(close(ans, a2 > 0 ? M + vertex : m + vertex)).toBe(false);
@@ -129,6 +142,7 @@ describe("H1-115 — 발문에서 다시 풀기", () => {
       expect(P(h) < 0).toBe(true);
     }
     expect(near).toBe(4);
+    expect(inner).toBe(2);
   });
 
   it("나: t 를 움직여 모은 범위의 양 끝의 합이 정답이고, 최댓값 조건을 빼면 답이 바뀐다", () => {
@@ -195,11 +209,21 @@ describe("H1-116 — 발문에서 다시 풀기", () => {
       expect(any.length).toBeLessThan(60);
       const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
       const ans = val(p.answer);
+      // 검토 2.1 — «하나만» · «적어도 하나» · 한쪽 방정식의 조건만 쓴 답이 모두 정답과 다르다
+      const alone = eqs.map((d) => {
+        const xs: number[] = [];
+        for (let a = -60; a <= 60; a += 1) if (d(a) < 0) xs.push(a);
+        return xs;
+      });
       if (p.content.includes("하나만 실근")) {
         expect(ans, p.content).toBe(sum(one));
         expect(ans).not.toBe(sum(oneClosed));
         expect(ans).not.toBe(sum(both));
+        expect(ans, p.content).not.toBe(sum(any));
+        for (const xs of alone) expect(ans, p.content).not.toBe(sum(xs));
       } else {
+        expect(ans, p.content).not.toBe(one.length);
+        for (const xs of alone) expect(ans, p.content).not.toBe(xs.length);
         expect(p.content).toContain("적어도 하나는 허근");
         expect(ans, p.content).toBe(any.length);
         expect(ans).not.toBe(both.length);
