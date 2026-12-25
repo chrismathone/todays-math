@@ -704,6 +704,51 @@
       "rpmMinor": "근호를 포함한 식의 계산",
       "rpmType": "M3-104",
       "rpmTitle": "소수점의 자리를 옮긴 제곱근을 문자로 나타내기"
+    },
+    {
+      "key": "gap-20261222|유리수와 소수|M2-111",
+      "grade": "중2",
+      "unitSection": "유리수와 소수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수와 소수",
+      "rpmType": "M2-111",
+      "rpmTitle": "일차방정식의 해를 유한소수로 나타낼 수 없을 조건"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-111",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-111",
+      "rpmTitle": "내심과 두 각의 이등분선이 외접원에서 자르는 호"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-112",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-112",
+      "rpmTitle": "한 꼭짓점을 공유하며 이어진 삼각형들의 내접원"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-113",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-113",
+      "rpmTitle": "두 예각의 사인의 비와 삼각비의 값"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-114",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-114",
+      "rpmTitle": "평행사변형의 대각선이 이루는 각의 삼각비"
     }
   ]
 }

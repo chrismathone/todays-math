@@ -1307,6 +1307,24 @@
       "rpmMinor": "지수방정식",
       "rpmType": "AL-101",
       "rpmTitle": "지수방정식의 두 근의 역수가 지수에 있는 식의 값"
+    },
+    {
+      "key": "high-gap-20261222|나머지와 인수정리(2)|H1-111",
+      "grade": "공통수학1",
+      "unitSection": "나머지와 인수정리(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "나머지와 인수정리(2)",
+      "rpmType": "H1-111",
+      "rpmTitle": "P(x){P(x)-k}가 나누어떨어질 조건으로 다항식 정하기"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식과 이차함수의 관계|H1-112",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식과 이차함수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식과 이차함수의 관계",
+      "rpmType": "H1-112",
+      "rpmTitle": "두 이차함수와 실근의 개수 h(t)"
     }
   ]
 }
