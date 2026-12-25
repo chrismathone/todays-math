@@ -17,6 +17,7 @@ import { radiusExtreme } from "./radiusExtreme";
 import { rangeMaxWritten } from "./rangeMaxWritten";
 import { sumSquares } from "./sumSquares";
 import { threePoints } from "./threePoints";
+import { threeWritten } from "./threeWritten";
 import { standardCenter } from "./standardCenter";
 
 export const lesson: HighLessonSpecs = {
@@ -36,5 +37,6 @@ export const lesson: HighLessonSpecs = {
     rangeMaxWritten,
     areaPoint,
     sumSquares,
+    threeWritten,
   ],
 };

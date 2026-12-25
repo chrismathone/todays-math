@@ -19,7 +19,7 @@ type Args = [h: number, k: number, r2: number, i: number, j: number, l: number];
 const BRANCH = ["한 점이 원점", "원점을 지나지 않음"] as const;
 
 /** 원 (h, k), r² 위의 격자점(차례가 정해진 목록) */
-function lattice(h: number, k: number, r2: number): [number, number][] {
+export function lattice(h: number, k: number, r2: number): [number, number][] {
   const out: [number, number][] = [];
   const R = Math.floor(Math.sqrt(r2));
   for (let dx = -R; dx <= R; dx++)
@@ -31,7 +31,7 @@ function points(...[h, k, r2, i, j, l]: Args) {
   const L = lattice(h, k, r2);
   return [L[i], L[j], L[l]] as [number, number][];
 }
-const collinear = ([a, b, c]: [number, number][]) =>
+export const collinear = ([a, b, c]: [number, number][]) =>
   (b![0] - a![0]) * (c![1] - a![1]) - (b![1] - a![1]) * (c![0] - a![0]) === 0;
 
 /** 세 점의 모양 열쇠 — 평행이동(중심을 원점으로) · 여덟 대칭 · 맞바꿈을 지운다 */
@@ -205,7 +205,7 @@ export const threePoints = spec<Args>({
 });
 
 /** Ax+By+C = −(x²+y²) 셋을 크라메르 공식으로 */
-function cramer(ps: [number, number][]) {
+export function cramer(ps: [number, number][]) {
   const rows = ps.map(([x, y]) => [x, y, 1, -(x * x + y * y)]);
   const det = (m: number[][]) =>
     m[0]![0]! * (m[1]![1]! * m[2]![2]! - m[1]![2]! * m[2]![1]!) -
