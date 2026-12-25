@@ -315,14 +315,16 @@ describe("J30501 advanced-low written trigonometric ratios", () => {
       )
       .map(({ id }) => id);
     const all = [existing, parallel.id, base.id];
-    expect(new Set(familyIds)).toEqual(new Set(all));
+    // 중등 보강 4차(2026-12-25)가 같은 차시 · 난도에 한 갈래를 더했다.
+    const reinforced = "reasoning-m3-gap4-right-triangle-sine-ratio";
+    expect(new Set(familyIds)).toEqual(new Set([...all, reinforced]));
 
     for (const seed of [1, 18, 79, 3, 37, 102]) {
       const request = {
         course,
         difficulty,
         format,
-        familyIds,
+        familyIds: all,
         seed,
         count: 10,
         maxPerFamily: 4,

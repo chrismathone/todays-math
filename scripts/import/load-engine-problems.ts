@@ -439,7 +439,12 @@ export function buildMiddleRows(
     if (Object.prototype.hasOwnProperty.call(t, "maxTypes"))
       throw new Error("Exact typeKeys and maxTypes cannot be combined");
     types = exactSelection(types, t.typeKeys, (entry) => entry.key);
-  } else if (t.maxTypes) types = types.slice(0, t.maxTypes);
+  } else {
+    // 보강 유형(`gap-`)은 늘 typeKeys 로 싣는다. 단원 이름만 적은 옛 계획이 나중에 더한 유형까지
+    // 끌어오면, 문항 목록이 짧은 유형에서 «변형 공간이 좁다»로 계획 전체가 멈춘다.
+    types = types.filter((entry) => !entry.key.startsWith("gap-"));
+    if (t.maxTypes) types = types.slice(0, t.maxTypes);
+  }
   const variants = t.variants ?? 3;
   const rows: Row[] = [];
   for (const entry of types) {
