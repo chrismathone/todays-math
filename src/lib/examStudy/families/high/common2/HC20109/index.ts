@@ -18,6 +18,7 @@ import { perpQuad } from "./perpQuad";
 import { pgWritten } from "./pgWritten";
 import { altitudeWritten } from "./altitudeWritten";
 import { coordGeneral } from "./coordGeneral";
+import { midBlank } from "./midBlank";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20109",
@@ -34,5 +35,6 @@ export const lesson: HighLessonSpecs = {
     pgWritten,
     altitudeWritten,
     coordGeneral,
+    midBlank,
   ],
 };
