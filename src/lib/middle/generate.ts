@@ -62,6 +62,7 @@ import { GAP2_MID_C } from "./gap2/midC";
 import { GAP2_MID_D } from "./gap2/midD";
 import { GAP2_MID_E } from "./gap2/midE";
 import { GAP2_MID_F } from "./gap2/midF";
+import { GAP2_MID_G } from "./gap2/midG";
 import { M1_CHOOSE } from "./m1Choose";
 import { M2_CHOOSE } from "./m2Choose";
 import { M3_CHOOSE } from "./m3Choose";
@@ -177,6 +178,8 @@ const ALL: TypeEntry[] = [
   ...GAP2_MID_E,
   // 시험지 · 어려운 문제집에 대어 보아 은행에 없던 유형(2026-12-25) — 번호는 111번부터.
   ...GAP2_MID_F,
+  // 같은 보강의 2차 — 중3-1 대수(2026-12-25) — 번호는 122번부터.
+  ...GAP2_MID_G,
 ];
 
 const BY_KEY = new Map<string, TypeEntry>();

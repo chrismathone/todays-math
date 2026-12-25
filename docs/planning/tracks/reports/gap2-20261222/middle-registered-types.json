@@ -749,6 +749,60 @@
       "rpmMinor": "삼각비의 활용",
       "rpmType": "M3-114",
       "rpmTitle": "평행사변형의 대각선이 이루는 각의 삼각비"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-122",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-122",
+      "rpmTitle": "완전제곱식의 전개와 부호 조건으로 정하는 계수"
+    },
+    {
+      "key": "gap-20261222|인수분해|M3-123",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해",
+      "rpmType": "M3-123",
+      "rpmTitle": "완전제곱식이 될 조건과 정사각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 풀이|M3-124",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 풀이",
+      "rpmType": "M3-124",
+      "rpmTitle": "숨은 공통식을 치환한 이차방정식과 자연수 순서쌍"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 풀이|M3-125",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 풀이",
+      "rpmType": "M3-125",
+      "rpmTitle": "한 근이 주어진 이차방정식과 미정 계수"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 근의 공식과 응용|M3-126",
+      "grade": "중3",
+      "unitSection": "이차방정식의 근의 공식과 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 근의 공식과 응용",
+      "rpmType": "M3-126",
+      "rpmTitle": "근의 공식에서 근호 안의 값의 부호와 미정 계수"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 근의 공식과 응용|M3-127",
+      "grade": "중3",
+      "unitSection": "이차방정식의 근의 공식과 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 근의 공식과 응용",
+      "rpmType": "M3-127",
+      "rpmTitle": "무리수 근과 절편으로 세우는 이차방정식"
     }
   ]
 }
