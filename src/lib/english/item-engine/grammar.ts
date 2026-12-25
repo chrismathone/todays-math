@@ -1952,7 +1952,7 @@ const TAKES_TO = new Set(
 );
 /** -ly 없이도 동사 뒤에서 부사로 쓰는 말 — «whistled soft» · «drive slow» */
 const FLAT = new Set(
-  "independent bad soft loud slow quick clear close deep direct wide tight cheap fair fine high hard late near right wrong sure bright smooth easy clean light short rough steady sharp strong quiet free firm safe real different".split(
+  "independent bad soft loud slow quick clear close deep direct wide tight cheap fair fine high hard late near right wrong sure bright smooth easy clean light short rough steady sharp strong quiet free firm safe real different loose heavy thick thin".split(
     " ",
   ),
 );

@@ -128,6 +128,19 @@ describe("수 일치 — 복수로 읽어도 되는 머리말", () => {
   });
 });
 
+describe("형용사로 써도 되는 자리의 부사", () => {
+  it("hung loose around the body 도 맞으므로 묻지 않는다", () => {
+    const adverbs = (text: string) =>
+      grammarHits(text).filter(({ rule }) => rule === "adverb-verb");
+    expect(adverbs("The cloth had once hung loosely around the body.")).toEqual(
+      [],
+    );
+    expect(
+      adverbs("The cloth had once hung beautifully around the body."),
+    ).toHaveLength(1);
+  });
+});
+
 describe("해설이 가리키는 말", () => {
   it("stop noticing 의 stop 은 명사가 아니므로 «명사를 꾸민다»고 하지 않는다", () => {
     const after = (text: string) =>
