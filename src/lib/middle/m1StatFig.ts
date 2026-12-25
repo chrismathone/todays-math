@@ -246,15 +246,18 @@ function statSpec(
   };
 }
 
-/** 계급 라벨 — 3열 표는 폭이 모자라 `10~20` 으로 줄이고 발문이 규약을 말한다. */
+/**
+ * 계급 라벨의 물결표는 «∼»(U+223C)다 — `~` 는 수식에서 띄어쓰기라 «10 20» 으로 찍힌다.
+ * 3열 표는 폭이 모자라 `10~20` 으로 줄이고 발문이 규약을 말한다.
+ */
 function bandShort(lo: number, w: number, i: number): string {
-  return `${lo + i * w}~${lo + (i + 1) * w}`;
+  return `${lo + i * w}∼${lo + (i + 1) * w}`;
 }
 /** 2열 표는 폭이 남아 교과서 표기를 그대로 쓴다. */
 function bandLong(lo: number, w: number, i: number): string {
   return i === 0
     ? `${lo}이상~${lo + w}미만`
-    : `${lo + i * w} ~ ${lo + (i + 1) * w}`;
+    : `${lo + i * w} ∼ ${lo + (i + 1) * w}`;
 }
 
 const BAND_RULE = (t: GTopic, lo: number, w: number) =>

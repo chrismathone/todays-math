@@ -317,15 +317,15 @@ function solve148(c: string): number {
     return n;
   }
   const n = num(/\$1\$부터 \$(\d+)\$까지/, c);
-  let f = 1n;
-  for (let i = 2n; i <= BigInt(n); i++) f *= i;
+  let f = BigInt(1);
+  for (let i = 2; i <= n; i++) f *= BigInt(i);
   if (c.includes("일의 자리부터")) {
     const s = f.toString();
     return s.length - s.replace(/0+$/, "").length;
   }
   const p = BigInt(num(/\$(\d+)\^\{k\}\$/, c));
   let k = 0;
-  while (f % p === 0n) {
+  while (f % p === BigInt(0)) {
     f /= p;
     k += 1;
   }

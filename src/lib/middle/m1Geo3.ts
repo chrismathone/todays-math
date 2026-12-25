@@ -958,7 +958,7 @@ const STAT_TOPICS: readonly StatTopic[] = [
 function bandTableLabel(t: StatTopic, i: number): string {
   return i === 0
     ? `${t.lo}이상~${t.lo + t.w}미만`
-    : `${t.lo + i * t.w} ~ ${t.lo + (i + 1) * t.w}`;
+    : `${t.lo + i * t.w} ∼ ${t.lo + (i + 1) * t.w}`;
 }
 
 /** 발문 문장에 쓰는 계급 구간 — 표와 달리 KaTeX 를 거치므로 수는 `$...$` 로 감싼다. */
