@@ -327,7 +327,7 @@ const grammar: Generator = (passage, ask, random) => {
       evidence: [passage.sentences[odd.sentence].text],
       explanation: `${odd.why} ${fixes(odd.wrong, odd.right)}`,
       level: odd.level,
-      levelReason: `${odd.point}을 문장 구조에 대어 본다.`,
+      levelReason: `${josa(odd.point, "을/를")} 문장 구조에 대어 본다.`,
       skills: [odd.point],
     },
   };

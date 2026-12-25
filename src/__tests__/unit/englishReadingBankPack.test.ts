@@ -58,6 +58,16 @@ describe("낱말 뜻에 섞인 답", () => {
       "the first ~ one",
     ]);
   });
+  it("꼴로 찾는 숙어는 꼴이 가려졌으면 뺀다 — 토막은 글 곳곳에 남아 있다", () => {
+    const whole = draft(
+      "It was [[1.1|such|so]] cold that we stayed in. So we spent the day [[1.2|play|playing]] cards, saying that was fine.",
+      ["so + 형용사 + that", "spend 시간 -ing", "stay in"],
+      null,
+    );
+    expect(words(withoutAnswerWords(slot("grammar"), whole))).toEqual([
+      "stay in",
+    ]);
+  });
   it("글에 없는 낱말은 건드리지 않는다 — 원형을 못 맞춘 것일 수 있다", () => {
     const whole = draft(ANGER, ["wisdom"], null);
     expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([

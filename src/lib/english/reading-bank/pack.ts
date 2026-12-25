@@ -31,8 +31,11 @@ export function withoutAnswerWords(
   const original = originalsOf(draft).join("\n");
   const seen = plainSheet(showUnit(slot, draft));
   const [originals, shown] = [lemmasOf(original), lemmasOf(seen)];
-  // «three times as many ~ as ...» · «spend 시간 -ing» · «help A (to)» — 자리를 비워 둔 숙어는 영어 토막마다 찾는다
-  const has = (text: string, lemmas: Set<string>, word: string) =>
+  // so + 형용사 + that · spend 시간 -ing — 꼴로 찾는다. 토막(so · that)은 글 곳곳에 남아 있다
+  const asWhole = (text: string, _: Set<string>, word: string) =>
+    word.includes(" ") && hasPhrase(text, word);
+  // «three times as many ~ as ...» — 꼴을 모르는 숙어는 자리를 비워 둔 데서 끊어 영어 토막마다 찾는다
+  const inPieces = (text: string, lemmas: Set<string>, word: string) =>
     word
       .split(/\s*(?:~|…|\.{3}|[+/(),]|-ing\b|[가-힣]+)\s*/)
       .filter(Boolean)
@@ -44,7 +47,10 @@ export function withoutAnswerWords(
   return {
     ...draft,
     glossary: draft.glossary.filter(
-      ({ word }) => !has(original, originals, word) || has(seen, shown, word),
+      ({ word }) =>
+        ![asWhole, inPieces].some(
+          (has) => has(original, originals, word) && !has(seen, shown, word),
+        ),
     ),
   };
 }
