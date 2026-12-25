@@ -6,9 +6,10 @@
 import type { HighLessonSpecs } from "../../spec";
 import { rangeCount } from "./rangeCount";
 import { rangeSlope } from "./rangeSlope";
+import { tangentValue } from "./tangentValue";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20115",
-  specs: [whichLine, rangeCount, rangeSlope],
+  specs: [whichLine, rangeCount, rangeSlope, tangentValue],
 };
