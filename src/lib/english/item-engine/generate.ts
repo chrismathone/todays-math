@@ -1370,7 +1370,9 @@ function chunksOf(span: Word1[]): string[] {
         (PHRASE.includes(token.tag) &&
           !["det", "poss"].includes(token.tag) &&
           PHRASE.includes(prev.tag) &&
-          prev.tag !== "noun") ||
+          prev.tag !== "noun" &&
+          // absent / two rooms earlier — 형용사 뒤에서 수가 새 마디를 연다
+          !(token.tag === "num" && prev.tag === "adj")) ||
         (token.tag === "noun" && prev.tag === "noun") ||
         // one side · one long night — one 은 혼자서도 서는 말이라 갈래가 «num»이 아니다
         (["noun", "adj"].includes(token.tag) && prev.low === "one") ||
@@ -1417,6 +1419,9 @@ function chunksOf(span: Word1[]): string[] {
             "name",
           ].includes(token.tag)) ||
         (token.low === "of" && /^(?:because|instead|out)$/.test(prev.low)) ||
+        // all the way home
+        (["det", "poss"].includes(token.tag) &&
+          /^(?:all|both|half)$/.test(prev.low)) ||
         // similar enough
         (token.low === "enough" && ["adj", "adv"].includes(prev.tag)) ||
         // too obvious · long gone
@@ -1431,6 +1436,14 @@ function chunksOf(span: Word1[]): string[] {
 function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
   const placed = complementOf(span);
   if (placed) {
+    // keep alive the tradition 은 굳은 말이고, make higher the sea 는 목적어가 길 때만 쓴다
+    if (
+      !/^(?:alive|possible|clear|open|available|visible|necessary)$/.test(
+        span[placed.end].low,
+      ) &&
+      placed.end - placed.from < 4
+    )
+      return [];
     const say = (tokens: Word1[]) => tokens.map(({ text }) => text).join(" ");
     return [
       [
@@ -1443,11 +1456,36 @@ function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
   if (hit.rule !== "prep-which") return [];
   const [prep, which] = hit.right.split(" ");
   const at = phrase.indexOf(hit.right);
-  return at < 0 || which === "whom"
-    ? []
-    : [
-        `${phrase.slice(0, at)}${which}${phrase.slice(at + hit.right.length)} ${prep}`,
-      ];
+  const end = relativeEnd(span, hit.start + hit.right.length);
+  if (at < 0 || which === "whom" || end === null) return [];
+  const cut = end - span[0].start;
+  return [
+    `${phrase.slice(0, at)}${which}${phrase.slice(at + hit.right.length, cut)} ${prep}${phrase.slice(cut)}`,
+  ];
+}
+/** which 뒤 관계절이 끝나는 자리 — 거기에 전치사를 보낼 수 있을 때만. to부정사가 오거나 부사구가 끼면 null */
+function relativeEnd(span: Word1[], after: number): number | null {
+  const first = span.findIndex(({ start }) => start >= after);
+  if (first < 0 || span[first].tag === "to") return null;
+  const NAMES = ["det", "poss", "num", "adj", "noun", "name", "obj", "it"];
+  const ACTION = ["modal", "have", "be", "do", "not", "verb"];
+  let at = first;
+  while ([...NAMES, "subj"].includes(span[at]?.tag)) at++;
+  if (at === first || !ACTION.includes(span[at]?.tag)) return null;
+  // 동사 무리 — was based · had taken. 과거분사까지만 한 무리다
+  while (
+    ACTION.includes(span[at + 1]?.tag) &&
+    span[at].tag !== "verb" &&
+    !(span[at].tag === "be" && span[at + 1].tag !== "verb")
+  )
+    at++;
+  // «was based remains» — 바로 뒤에 바깥 문장의 동사
+  if (ACTION.includes(span[at + 1]?.tag)) return span[at].end;
+  // 수동태 뒤에는 목적어가 없다 — remains 처럼 명사로도 읽히는 말은 바깥 문장의 동사다
+  if (span[at].form === "pp" && span[at - 1]?.tag === "be" && span[at + 1])
+    return verbReadings(span[at + 1].low).length ? span[at].end : null;
+  while (NAMES.includes(span[at + 1]?.tag)) at++;
+  return at === span.length - 1 ? span[at].end : null;
 }
 const wordOrder: Generator = (passage, ask, random) => {
   const found = new Candidates<{
@@ -1534,6 +1572,14 @@ const wordOrder: Generator = (passage, ask, random) => {
           STRUCTURES[rule] * 2 + (own ? OWN_ORDER : 0);
         const hit = [...inside].sort((a, b) => worth(b) - worth(a))[0];
         if (twoWays(span, hit, sentence.ko)) continue;
+        // by which speakers create, at the moment …, a duty — 목적어를 두고 잘리지 않는다
+        if (
+          hit.rule === "prep-which" &&
+          tokens[end].text === "," &&
+          span[span.length - 1].tag === "verb" &&
+          span[span.length - 2].tag !== "be"
+        )
+          continue;
         const score =
           worth(hit) - adjectives * 0.5 - Math.abs(size - 9) * 0.5 + random();
         found.add(`${sentence.index}|${hit.start}`, {

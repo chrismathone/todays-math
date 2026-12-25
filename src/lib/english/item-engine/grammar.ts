@@ -750,7 +750,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong,
-            why: `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${text(s, t, i, Math.min(i + 2, t.length - 1))} …)으로 써야 한다.`,
+            why: `쉼표 앞에 이미 완전한 절이 있고 이어 주는 접속사가 없으므로 동사를 또 쓰지 못하고, 덧붙이는 동작을 분사구문(${opening(s, t, i)})으로 써야 한다.`,
           },
         ];
       }),
@@ -1017,9 +1017,16 @@ export const RULES: readonly Rule[] = [
         if (v.tag !== "verb" || v.form !== "ing" || prep?.tag !== "prep")
           return [];
         if (
-          !/^(?:of|in|for|by|without|from|about|on|at|into|with|despite|than)$/.test(
+          // than 뒤는 뺀다 — rather than give a lecture 도 맞다
+          !/^(?:of|in|for|by|without|from|about|on|at|into|with|despite)$/.test(
             prep.low,
           )
+        )
+          return [];
+        // «the kind of thinking the problem requires» — thinking 은 명사이고 뒤는 that 이 빠진 관계절이다
+        if (
+          /^(?:kind|type|sort|form|way|style)s?$/.test(t[i - 2]?.low ?? "") &&
+          clauseAfter(t, i)
         )
           return [];
         // 뒤에 목적어나 부사가 이어져야 명사가 아니라 동명사다
@@ -1870,6 +1877,14 @@ const MODIFYING_ING = new Set(
     " ",
   ),
 );
+/** 그 자리부터 세 낱말까지 — 구절이 먼저 끝나면 부호 앞에서 멈추고 «…» 를 붙이지 않는다 */
+function opening(s: string, t: Token[], from: number): string {
+  const stop = t.findIndex((token, i) => i > from && token.tag === "p");
+  const end = stop < 0 ? t.length - 1 : stop - 1;
+  return end <= from + 2
+    ? text(s, t, from, end)
+    : `${text(s, t, from, from + 2)} …`;
+}
 /** 해설에 옮겨 적을 때 — 목록에 없는 낱말 · -ing · 동사로 읽힌 복수 명사까지 이어 명사구를 끝까지 옮긴다. 못 하면 빈 글 */
 function phraseText(s: string, t: Token[], from: number): string {
   const first = t[from];

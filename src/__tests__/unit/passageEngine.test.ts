@@ -978,6 +978,18 @@ describe("지시문", () => {
     expect(READING_GRADES.고2[1]).toBe(11.5);
     expect(WORD_HEIGHTS.고2![1]).toBe(0.06);
   });
+  it("쓰는 쪽은 겨냥보다 쉽게 쓴다 — 겨냥을 그만큼 높여 알리되 돌려보내는 자리는 그대로다", () => {
+    const told = (grade: "고2" | "고3") => {
+      const essay = planBatch(grade, 1).find(
+        (s) => s.textType === "expository",
+      )!;
+      const line = /낱말의 높이.*/.exec(writerPrompt(essay, scenario))![0];
+      return line.match(/\d+(?=%)/g)!.map(Number);
+    };
+    // 첫 묶음은 겨냥 6 · 7% 에 4 · 6% 로 나왔다
+    expect(told("고2")).toEqual([8, 2, 12]);
+    expect(told("고3")).toEqual([9, 3, 13]);
+  });
   it("낱말의 높이에 보기 낱말을 적지 않는다 — 적었더니 열두 편 가운데 넷에 그 말이 그대로 들었다", () => {
     const essay = planBatch("고3", 1).find((s) => s.textType === "expository")!;
     const line = /낱말의 높이.*/.exec(writerPrompt(essay, scenario))![0];

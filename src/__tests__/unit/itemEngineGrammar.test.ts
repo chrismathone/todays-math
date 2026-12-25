@@ -86,6 +86,21 @@ describe("전치사 뒤의 -ing", () => {
   ])("명사를 꾸미는 분사는 동명사로 묻지 않는다 — %s", (text) => {
     expect(gerunds(text)).toEqual([]);
   });
+  it.each([
+    // the kind of thinking (that) the problem requires — thinking 은 명사다
+    "It depends on the kind of thinking the problem requires.",
+    // rather than give a lecture 도 맞다
+    "Rather than giving a lecture, she will show you around.",
+    "Talking is easier for them than touching a screen.",
+  ])("동명사로만 답이 정해지지 않으면 묻지 않는다 — %s", (text) => {
+    expect(gerunds(text)).toEqual([]);
+  });
+  it("동명사의 목적어 뒤에 문장의 동사가 와도 그대로 묻는다", () => {
+    expect(
+      gerunds("The effort of coloring its petals would be wasted."),
+    ).toHaveLength(1);
+    expect(gerunds("The cost of repairing the wall rose.")).toHaveLength(1);
+  });
   it("from planting to delivery 는 from plant to delivery 도 되므로 묻지 않는다", () => {
     expect(
       gerunds("The burden spans every stage from planting to delivery."),
@@ -140,6 +155,22 @@ describe("전치사 뒤의 -ing", () => {
     expect(
       gerunds("I shared the photos without checking the “To” box.")[0].why,
     ).toContain("뒤에 이어지는 말을 거느리므로");
+  });
+});
+
+describe("분사구문의 해설", () => {
+  const why = (text: string) =>
+    grammarHits(text).find(({ rule }) => rule === "participle-end")?.why;
+  it("문장 부호를 옮겨 적지 않는다", () => {
+    expect(why("Mei answered her grandmother, laughing.")).toContain(
+      "분사구문(laughing)으로",
+    );
+    expect(why("The number was highest on Tuesday, reaching 28.")).toContain(
+      "분사구문(reaching 28)으로",
+    );
+    expect(
+      why("It sat there all day, treating burnt toast as food."),
+    ).toContain("분사구문(treating burnt toast …)으로");
   });
 });
 

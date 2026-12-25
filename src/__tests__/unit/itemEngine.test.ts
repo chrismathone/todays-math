@@ -1261,6 +1261,12 @@ describe("단어 배열", () => {
     expect(cut("She pushed a door that keeps on swinging open.")).toBe(
       "a door / that / keeps on / swinging / open이다.",
     );
+    expect(cut("We heard the complaints that lasted all the way home.")).toBe(
+      "the complaints / that / lasted / all the way home이다.",
+    );
+    expect(cut("She found a vigor that was absent two rooms earlier.")).toBe(
+      "a vigor / that / was / absent / two rooms / earlier이다.",
+    );
     expect(cut("He sells typewriters that are long gone from the shops.")).toBe(
       undefined,
     );
@@ -1278,6 +1284,39 @@ describe("단어 배열", () => {
     const asks = order("Her parents will wonder what went wrong.")!;
     expect(asks.question.skills[0]).toBe("의문사 what");
     expect(asks.question.levelReason).not.toContain("관계대명사");
+  });
+  it("전치사는 관계절이 끝나는 자리로만 보낸다", () => {
+    const others = (en: string) => {
+      const { answers, accepted } = order(en)!.question.open!;
+      return [answers[0], accepted[0]];
+    };
+    // «…remains open on» 이 아니라 관계절의 끝이다
+    expect(
+      others(
+        "They saw that the comparison on which it was based remains open.",
+      ),
+    ).toEqual([
+      "that the comparison on which it was based remains open",
+      ["that the comparison which it was based on remains open"],
+    ]);
+    // which to persuade a judge with 는 쓰지 않는 말이다
+    expect(
+      others("He had no matching half with which to persuade a judge."),
+    ).toEqual(["half with which to persuade a judge", []]);
+  });
+  it("동사의 목적어가 쉼표 너머에 있으면 그 앞에서 자르지 않는다", () => {
+    expect(
+      order(
+        "In fact, it is an act by which speakers create, at that moment, a new duty.",
+      )?.question.open!.answers[0] ?? "",
+    ).not.toMatch(/create$/);
+  });
+  it("짧은 목적어는 형용사 뒤로 보내지 않는다", () => {
+    // make higher the sea
+    expect(
+      order("It is this new water that can make the sea higher.")!.question
+        .open!.accepted[0],
+    ).toEqual([]);
   });
   it("전치사를 뒤로 보낸 차례도 맞는 답으로 받는다", () => {
     const passage = preparePassage({

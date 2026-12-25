@@ -278,13 +278,17 @@ function heightLines(slot: UnitSlot): string[] {
     "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
   return [gloss, ...heightLine(slot)];
 }
+/** 쓰는 쪽은 겨냥보다 쉬운 말로 쓴다 — 첫 묶음의 가운데값이 고2 는 6% 에 4%, 고3 은 7% 에 6% 였다(12-25). 그만큼 높여 알린다 */
+const HARDER = 1.3;
 function heightLine({ grade, textType, textCount, words }: UnitSlot): string[] {
   const height = WORD_HEIGHTS[grade];
   if (!height || textType !== "expository") return [];
-  const [low, aim, high] = height.map((share) => Math.round(share * 100));
+  const [low, aim, high] = [height[0], height[1] * HARDER, height[2]].map(
+    (share) => Math.round(share * 100),
+  );
   // 이름과 기능어를 뺀 낱말은 글의 절반쯤이다(평가원 설명문 158낱말에 여든다섯)
   const count = Math.round(
-    ((words[0] + words[1]) / 2) * textCount * 0.53 * height[1],
+    ((words[0] + words[1]) / 2) * textCount * 0.53 * height[1] * HARDER,
   );
   return [
     `낱말의 높이: 이름과 기능어를 뺀 낱말 가운데 ${aim}% 안팎(이 길이면 ${count}번쯤)은 교육과정 기본 어휘 3,000 밖의 말입니다 — 실제 시험 글이 그렇습니다. 물건 이름이 아니라 생각 · 과정 · 관계를 가르는 동사 · 형용사 · 추상 명사에서, 이 글감에 꼭 맞는 정확한 말로 고르고 앞뒤에서 짐작되게 둡니다. 쉬운 말을 갈아 끼운 티를 내지 않습니다. 기계가 재고 ${low}% 아래나 ${high}% 위면 돌려보냅니다`,
