@@ -306,8 +306,10 @@ describe("midR — 발문만 읽어 다시 푼다", () => {
     for (const p of problems(id)) expect(solve(p.content)).toBe(p.answer);
   });
   it.each(IDS)(
-    "%s — 핵심 실수는 정답과 다르고, 오답 보기 넷은 문장 하나씩을 실수로 판단한 조합",
+    "%s — 핵심 실수는 정답과 다르고, 오답 보기 넷은 한 문장 실수와 두 문장 실수를 섞은 조합",
     (id) => {
+      const bits = (m: number) =>
+        [0, 1, 2, 3].filter((i) => (m >> i) & 1).length;
       for (const b of items(id)) {
         expect(b.core).toHaveLength(1);
         expect(b.named.some((x) => x.name === b.core[0])).toBe(true);
@@ -315,13 +317,15 @@ describe("midR — 발문만 읽어 다시 푼다", () => {
         const masks = new Set(b.named.map((x) => x.v));
         expect(masks.size, b.key).toBe(4);
         expect(masks.has(b.answer), b.key).toBe(false);
-        for (const v of masks)
-          expect(v & ~b.answer, b.key).toBeGreaterThanOrEqual(0);
-        // 실수는 정답과 꼭 한 문장만 다르다
-        for (const v of masks) {
-          const diff = v ^ b.answer;
-          expect(diff & (diff - 1), b.key).toBe(0);
-        }
+        expect(masks.has(0), b.key).toBe(false);
+        const d = [...masks].map((v) => bits(v ^ b.answer));
+        for (const x of d) expect([1, 2], b.key).toContain(x);
+        expect(d.filter((x) => x === 1).length, b.key).toBeGreaterThan(0);
+        expect(d.filter((x) => x === 2).length, b.key).toBeGreaterThan(0);
+        // 두 문장 실수의 이름은 한 문장 실수 이름 둘을 잇는다
+        for (const x of b.named)
+          if (bits(x.v ^ b.answer) === 2)
+            expect(x.name, b.key).toContain(" · ");
       }
     },
   );
@@ -377,6 +381,44 @@ describe("midR — 보기의 짜임 · 정답의 자리", () => {
           expect(set.size, sig).toBeGreaterThan(1);
     },
   );
+  it.each(IDS)(
+    "%s — 풀지 않고 고르는 길이 없다: 가운데 보기 · 쓸모없는 문장 · 다수결(r13 검토 MID13a)",
+    (id) => {
+      let voted = 0;
+      for (const b of items(id)) {
+        const opts = b.body.content
+          .split("\n")
+          .filter((l) => MARKS.some((m) => l.startsWith(`${m} `)))
+          .map((l) => new Set(l.slice(2).split(", ").filter(Boolean)));
+        const at = MARKS.indexOf(b.body.answer);
+        const dist = (p: Set<string>, q: Set<string>) =>
+          JAMO.filter((j) => p.has(j) !== q.has(j)).length;
+        const near = opts.map(
+          (p) => opts.filter((q) => q !== p && dist(p, q) === 1).length,
+        );
+        const top = near.flatMap((n, i) =>
+          n === Math.max(...near) ? [i] : [],
+        );
+        expect(
+          top.length === 1 && top[0] === at,
+          `${b.key} 가운데가 정답 하나`,
+        ).toBe(false);
+        for (const j of JAMO) {
+          const n = opts.filter((o) => o.has(j)).length;
+          expect(n > 0 && n < 5, `${b.key} ${j} 가 ${n} 보기에`).toBe(true);
+        }
+        const vote = JAMO.filter(
+          (j) => opts.filter((o) => o.has(j)).length >= 3,
+        );
+        if (vote.join(",") === [...opts[at]!].join(",")) voted += 1;
+      }
+      expect(voted, id).toBeLessThanOrEqual(items(id).length / 2);
+      const ats = new Set(items(id).map((b) => MARKS.indexOf(b.body.answer)));
+      expect(ats.has(0) && ats.has(4), `${id} 정답이 ① ⑤ 에도`).toBe(true);
+      const sizes = new Set(shapes(id).map((s) => s.size));
+      expect(sizes.has(1) && sizes.has(2) && sizes.has(3), id).toBe(true);
+    },
+  );
   it.each(IDS)("%s — 늘 참이거나 늘 거짓인 문장 자리가 없다", (id) => {
     const list = shapes(id);
     for (const j of JAMO)
@@ -425,22 +467,45 @@ describe("midR — 가드", () => {
           NS.negB(false),
           NS.sqOpp(false),
         ],
+        at: 2,
       } as never),
     ).toThrow(/판단을 안 바꾼다/);
   });
-  it("옳은 것이 없거나 넷이면 막는다", () => {
-    expect(() =>
-      symFrom({
-        form: "law",
-        stmts: [LAW.mult, LAW.prod, LAW.next, LAW.sum],
-      } as never),
-    ).toThrow(/하나에서 셋/);
+  it("옳은 것이 없으면 막는다 · 정답 번호가 1 ~ 5 밖이면 막는다 · 그 번호에 두는 보기 다섯이 없으면 막는다", () => {
     expect(() =>
       symFrom({
         form: "law",
         stmts: [LAW.lcmProd, LAW.dblL, LAW.plus, LAW.lcmProd],
+        at: 1,
       } as never),
-    ).toThrow();
+    ).toThrow(/하나에서 넷/);
+    expect(() =>
+      symFrom({
+        form: "law",
+        stmts: [LAW.coprime, LAW.lcmProd, LAW.dblL, LAW.plus],
+        at: 6,
+      } as never),
+    ).toThrow(/1 ~ 5/);
+    // 법칙 꼴의 이 넷으로는 정답(ㄱ)을 ⑤ 에 둘 수 없다
+    expect(() =>
+      symFrom({
+        form: "law",
+        stmts: [LAW.coprime, LAW.lcmProd, LAW.dblL, LAW.plus],
+        at: 5,
+      } as never),
+    ).toThrow(/못 고른다/);
+  });
+  it("보기 다섯의 누출 — 가운데 · 쓸모없는 문장 · 다수결", () => {
+    const { fiveLeaks } = MID_R_TEST;
+    // r13 첫 판: 오답이 모두 정답과 한 문장 차이 → 정답이 유일한 가운데
+    const T = 0b0011;
+    expect(fiveLeaks([T, 0b0001, 0b0010, 0b0111, 0b1011], T).centre).toBe(true);
+    // ㄹ 이 어느 보기에도 없다
+    expect(fiveLeaks([T, 0b0001, 0b0010, 0b0101, 0b0110], T).idle).toBe(true);
+    // 문장마다 셋 이상 든 것을 고르면 정답
+    expect(
+      fiveLeaks([T, 0b0011 ^ 0b1100, 0b0111, 0b1011, 0b0001], T).vote,
+    ).toBe(true);
   });
   it("실수의 이름이 겹치거나 핵심 실수가 빠지면 막는다", () => {
     expect(() =>
@@ -452,12 +517,14 @@ describe("midR — 가드", () => {
           CALC.lg(8, 20, 6, true),
           CALC.gmax(24, 36, false),
         ],
+        at: 2,
       } as never),
     ).toThrow(/겹친다|핵심/);
     expect(() =>
       symFrom({
         form: "law",
         stmts: [LAW.mult, LAW.coprime, LAW.dblL, LAW.plus],
+        at: 2,
       } as never),
     ).toThrow(/핵심/);
   });
@@ -487,6 +554,7 @@ describe("midR — 가드", () => {
         ],
         stmts: [flaky, ST.pt(2), ST.pt(3), ST.pt(4)],
         core: "갈림",
+        at: 2,
       }),
     ).toThrow(/하나로 정해지지 않는다/);
   });

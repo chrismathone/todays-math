@@ -5,7 +5,9 @@
  * | M1-172 | 정비례 관계 y=ax의 그래프 | 두 정비례 그래프가 지나는 사분면(과 y축에 가까운 쪽) → 두 상수의 부호 · 크기 → <보기> 판정 |
  * | M1-166 | 수의 대소관계 | 곱 · 대소 · 절댓값 조건으로 두 수의 부호를 정한 뒤 역수 · 합 · 거듭제곱의 크기를 <보기> 로 판정 |
  *
- * <보기> 의 오답 조합 넷은 문장 하나를 이름 붙은 실수로 잘못 판단했을 때 나오는 조합이다(midP 의 약속).
+ * <보기> 의 오답 조합 넷은 문장 하나를 이름 붙은 실수로 잘못 판단한 조합과, 두 실수를 함께 한 조합을 섞는다
+ * (한 문장 실수만 쓰면 정답이 «나머지 넷과 모두 한 문장 차이인 가운데 보기»로 드러난다 — r13 검토 MID13a).
+ * 가운데 보기 · 쓸모없는 문장 · 다수결이 정답을 남기지 않게 고르고(fiveLeaks), 정답 번호는 줄마다 정한다.
  * 문장의 참 · 거짓과 «실수했을 때의 판단»은 조건에 맞는 a, b 를 여럿 넣어 생성기가 직접 정하고,
  * 하나로 정해지지 않거나 실수가 판단을 바꾸지 않으면 던진다.
  * 중1-1 이라 부등식 · 연립방정식은 쓰지 않는다 — 크기는 «보다 크다 · 작다» 로 쓴다.
@@ -21,17 +23,40 @@ const maskOf = (bits: readonly boolean[]) =>
   bits.reduce((m, b, i) => (b ? m | (1 << i) : m), 0);
 const namesOf = (m: number) => JAMO.filter((_, i) => (m >> i) & 1).join(", ");
 const sizeOf = (m: number) => JAMO.filter((_, i) => (m >> i) & 1).length;
-/** 정답과 실수 넷의 조합을 사전 차례(ㄱ → ㄱ, ㄴ → ㄱ, ㄴ, ㄷ → ㄴ …)로 늘어놓는다 */
+/** 보기 다섯을 고른 문장 수 → 사전 차례(ㄱ, ㄴ → ㄱ, ㄷ → ㄴ, ㄷ …)로 늘어놓는다(midP 와 같은 차례) */
 const orderFive = (masks: readonly number[]) => {
   const seq = (m: number) =>
     JAMO.map((_, i) => ((m >> i) & 1 ? i : -1)).filter((i) => i >= 0);
   return [...masks].sort((p, q) => {
     const [a, b] = [seq(p), seq(q)];
-    for (let i = 0; i < Math.min(a.length, b.length); i++)
-      if (a[i] !== b[i]) return a[i]! - b[i]!;
-    return a.length - b.length;
+    if (a.length !== b.length) return a.length - b.length;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
+    return 0;
   });
 };
+const bitCount = (m: number) => sizeOf(m);
+
+/**
+ * 보기 다섯이 «풀지 않고 고르는 길»을 남기지 않는가(r13 검토 MID13a).
+ * - 가운데: 나머지 넷과 한 문장 차이인 수가 가장 많은 보기가 정답 하나뿐이면 안 된다.
+ * - 쓸모없는 문장: 어느 문장이 다섯 보기에 모두 들거나 모두 빠지면 안 된다.
+ * - 다수결: 문장마다 셋 이상의 보기에 들면 고른다고 할 때 그 조합이 정답이면 `vote` 가 참.
+ */
+export function fiveLeaks(five: readonly number[], T: number) {
+  const near = five.map(
+    (a) => five.filter((b) => b !== a && bitCount(a ^ b) === 1).length,
+  );
+  const top = five.filter((_, i) => near[i] === Math.max(...near));
+  const centre = top.length === 1 && top[0] === T;
+  const idle = JAMO.some((_, j) => {
+    const n = five.filter((m) => (m >> j) & 1).length;
+    return n === 0 || n === 5;
+  });
+  const voted = maskOf(
+    JAMO.map((_, j) => five.filter((m) => (m >> j) & 1).length >= 3),
+  );
+  return { centre, idle, vote: voted === T };
+}
 
 type Pair = readonly [number, number];
 /** 문장 하나 — 참 · 실수했을 때의 판단 · 실수의 이름 · 풀이 */
@@ -56,6 +81,8 @@ function judgeFrom(o: {
   pairs: readonly Pair[];
   stmts: readonly Stmt[];
   core: string;
+  /** 정답 번호(1 ~ 5) — 줄마다 정한다 */
+  at: number;
 }): Built {
   if (o.stmts.length !== 4) throw new Error("문장 넷");
   if (o.pairs.length < 4) throw new Error("넣어 볼 값이 모자란다");
@@ -68,23 +95,60 @@ function judgeFrom(o: {
   const truth = o.stmts.map((s, i) => decide(s.truth, JAMO[i]!));
   const slips = o.stmts.map((s, i) => decide(s.slip, `${JAMO[i]} 의 실수`));
   const T = maskOf(truth);
-  if (sizeOf(T) < 1 || sizeOf(T) > 3)
-    throw new Error(`옳은 것이 하나에서 셋이 아니다 ${namesOf(T)}`);
+  if (sizeOf(T) < 1)
+    throw new Error(`옳은 것이 하나에서 넷이 아니다 ${namesOf(T)}`);
   const flips = slips.map((m, i) =>
     maskOf(truth.map((v, j) => (j === i ? m : v))),
   );
   flips.forEach((f, i) => {
     if (f === T) throw new Error(`${JAMO[i]} 의 실수가 판단을 안 바꾼다`);
   });
-  if (flips.some((f) => f === 0)) throw new Error("빈 조합이 보기에 든다");
-  const five = orderFive([T, ...flips]);
-  if (new Set(five).size !== 5) throw new Error("보기 다섯이 겹친다");
   const names = o.stmts.map((s) => s.slipName);
   if (new Set(names).size !== 4)
     throw new Error(`실수의 이름이 겹친다 ${names}`);
-  if (!names.includes(o.core)) throw new Error("핵심 실수의 문장이 없다");
-  const at = five.indexOf(T);
-  const named: Named[] = flips.map((v, i) => ({ name: names[i]!, v }));
+  const coreAt = names.indexOf(o.core);
+  if (coreAt < 0) throw new Error("핵심 실수의 문장이 없다");
+  if (o.at < 1 || o.at > 5) throw new Error("정답 번호는 1 ~ 5");
+  // 오답 후보 — 문장 하나를 실수한 조합 넷과, 두 실수를 함께 한 조합 여섯
+  const cands: Named[] = [
+    ...flips.map((v, i) => ({ name: names[i]!, v })),
+    ...[0, 1, 2, 3].flatMap((i) =>
+      [0, 1, 2, 3]
+        .filter((j) => j > i)
+        .map((j) => ({
+          name: `${names[i]} · ${names[j]}`,
+          v: T ^ (1 << i) ^ (1 << j),
+        })),
+    ),
+  ].filter((c) => c.v !== 0 && c.v !== T);
+  // 넷을 고르는 차례 — 한 문장 둘 · 두 문장 둘을 먼저, 다수결이 정답이 아닌 것을 먼저
+  const picks: { w: Named[]; five: number[]; vote: boolean; mix: number }[] =
+    [];
+  const n = cands.length;
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++)
+      for (let c = b + 1; c < n; c++)
+        for (let d = c + 1; d < n; d++) {
+          const w = [cands[a]!, cands[b]!, cands[c]!, cands[d]!];
+          if (new Set(w.map((x) => x.v)).size !== 4) continue;
+          if (!w.some((x) => x.name === o.core)) continue;
+          const singles = w.filter((x) => bitCount(x.v ^ T) === 1).length;
+          if (singles === 0 || singles === 4) continue;
+          const five = orderFive([T, ...w.map((x) => x.v)]);
+          if (five.indexOf(T) !== o.at - 1) continue;
+          const leak = fiveLeaks(five, T);
+          if (leak.centre || leak.idle) continue;
+          picks.push({ w, five, vote: leak.vote, mix: Math.abs(singles - 2) });
+        }
+  picks.sort((p, q) => Number(p.vote) - Number(q.vote) || p.mix - q.mix);
+  const best = picks[0];
+  if (!best)
+    throw new Error(
+      `정답을 ${o.at}번에 두는 보기 다섯을 못 고른다 (${namesOf(T)})`,
+    );
+  const five = best.five;
+  const at = o.at - 1;
+  const named: Named[] = best.w;
   const [a0, b0] = o.pairs[0]!;
   return {
     key: o.key,
@@ -111,7 +175,7 @@ function judgeFrom(o: {
         `따라서 옳은 것은 ${namesOf(T)}이고, 답은 ${CHOICE_MARKS[at]}이다.`,
       ].join("\n"),
       difficulty: "응용",
-      facts: { T, at: at + 1 },
+      facts: { T, at: at + 1, vote: Number(best.vote) },
     },
   };
 }
@@ -188,6 +252,8 @@ type PropRow = {
   closer?: "a" | "b";
   /** prod 문장은 (증가인가) 로 적는다 — 꼴에 따라 실수의 이름이 다르다 */
   stmts: readonly (Stmt | { prod: boolean })[];
+  /** 정답 번호 1 ~ 5 */
+  at: number;
 };
 
 const SAMPLES = [0.5, 1, 1.5, 2, 3, 4, 5];
@@ -226,41 +292,50 @@ function propFrom(row: PropRow): Built {
     pairs,
     stmts,
     core: "이항할 때 부호를 바꾸지 않음",
+    at: row.at,
   });
 }
 
-/** 정답 자리 ② ③ ④ 를 꼴마다 하나씩(s172 탐색) */
+/**
+ * 정답 조합은 줄마다 다르고 크기는 하나 · 둘 · 셋을 섞는다. 번호는 ① ⑤ ② ③ ④ ⑤(r-search 탐색 · r13 검토 MID13a).
+ * ㄷ ① · ㄴㄹ ⑤ · ㄱㄴㄷ ② · ㄱㄹ ③ · ㄹ ④ · ㄱㄴㄹ ⑤
+ */
 const PROP_ROWS: readonly PropRow[] = [
-  // 정답 조합은 줄마다 다르다(보기의 짜임이 정답 번호를 알려 주지 않게) — ㄱㄴ ② · ㄷㄹ ④ · ㄴㄷㄹ ③ · ㄱㄴㄷ ② · ㄱㄹ ④ · ㄴㄷ ③
   {
     form: "opp",
     aNeg: true,
-    stmts: [ST.pt(2), ST.root(true), ST.pt2(3), { prod: true }],
+    stmts: [ST.pt2(3), ST.root(false), { prod: false }, ST.pt(4)],
+    at: 1,
   },
   {
     form: "opp",
     aNeg: false,
-    stmts: [ST.pt(2), ST.root(false), ST.pt2(3), { prod: false }],
+    stmts: [ST.pt(2), ST.root(true), ST.pt2(2), { prod: false }],
+    at: 5,
   },
   {
     form: "opp",
     aNeg: true,
-    stmts: [ST.pt(4), ST.root(true), ST.pt2(2), { prod: false }],
-  },
-  {
-    form: "same",
-    closer: "a",
-    stmts: [ST.pt3(2), ST.root(false), ST.diff(false), { prod: false }],
+    stmts: [ST.root(true), ST.pt2(2), { prod: false }, ST.pt(4)],
+    at: 2,
   },
   {
     form: "same",
     closer: "b",
     stmts: [ST.pt3(1), ST.root(true), ST.diff(false), { prod: true }],
+    at: 3,
   },
   {
     form: "same",
     closer: "a",
-    stmts: [ST.pt3(1), ST.root(false), ST.diff(false), { prod: false }],
+    stmts: [ST.root(true), ST.diff(true), { prod: false }, ST.pt3(2)],
+    at: 4,
+  },
+  {
+    form: "same",
+    closer: "b",
+    stmts: [ST.pt3(1), ST.root(false), ST.diff(false), { prod: true }],
+    at: 5,
   },
 ];
 export const PROP_CATALOG = fixedCatalog(PROP_ROWS, propFrom);
@@ -472,6 +547,8 @@ type OrdRow = {
   /** pair: a 의 절댓값이 b 의 절댓값보다 큰가 */
   aBig?: boolean;
   stmts: readonly Stmt[];
+  /** 정답 번호 1 ~ 5 */
+  at: number;
 };
 
 const SMALL = [0.2, 0.25, 0.4, 0.5, 0.75, 0.8];
@@ -511,11 +588,12 @@ function ordFrom(row: OrdRow): Built {
       row.form === "pair"
         ? "부호가 다른 두 수도 역수를 취하면 대소가 뒤집힌다고 봄"
         : "절댓값이 1보다 작은 수를 제곱하면 커진다고 봄",
+    at: row.at,
   });
 }
 
 /**
- * 정답 자리 ② ③ ④ 를 꼴마다 하나씩(s166 탐색).
+ * 정답 조합은 줄마다 다르고 크기는 하나 · 둘 · 셋을 섞는다. 번호는 ① ⑤ ② ③ ④ ⑤(r-search 탐색 · r13 검토 MID13a).
  * pair 는 «a 가 크고 절댓값이 작다» 또는 «a 가 작고 절댓값이 크다» 만 쓴다 — 나머지 둘은
  * 합 · 차 · −b 의 실수가 판단을 바꾸지 않아 문장 넷이 서지 않는다.
  */
@@ -525,11 +603,12 @@ const ORD_ROWS: readonly OrdRow[] = [
     up: true,
     aBig: false,
     stmts: [
-      NS.sumOpp(true),
       NS.diffOpp(true),
-      NS.recipOpp(true),
-      NS.negB(false),
+      NS.recipOpp(false),
+      NS.sumOpp(true),
+      NS.sqOpp(true),
     ],
+    at: 1,
   },
   {
     form: "pair",
@@ -537,51 +616,56 @@ const ORD_ROWS: readonly OrdRow[] = [
     aBig: true,
     stmts: [
       NS.sumOpp(true),
-      NS.diffOpp(false),
-      NS.sqOpp(false),
       NS.recipOpp(false),
+      NS.diffOpp(true),
+      NS.sqOpp(true),
     ],
+    at: 5,
   },
   {
     form: "pair",
     up: true,
     aBig: false,
     stmts: [
-      NS.sumOpp(false),
       NS.recipOpp(true),
       NS.diffOpp(true),
-      NS.sqOpp(true),
+      NS.sqOpp(false),
+      NS.sumOpp(true),
     ],
+    at: 2,
   },
   {
     form: "range",
     up: false,
     stmts: [
-      NS.recipAbs(true),
+      NS.recipAbs(false),
       NS.recipSame(true),
       NS.cubeNeg(false),
       NS.sqSmall(false),
     ],
+    at: 3,
   },
   {
     form: "range",
     up: false,
     stmts: [
-      NS.recipAbs(true),
-      NS.sqSmall(false),
-      NS.recipSame(true),
-      NS.abNeg(false),
+      NS.recipAbs(false),
+      NS.sqSmall(true),
+      NS.cubeNeg(true),
+      NS.recipSame(false),
     ],
+    at: 4,
   },
   {
     form: "range",
     up: true,
     stmts: [
+      NS.recipSame(true),
+      NS.divSmall(false),
+      NS.sqSmall(false),
       NS.recipAbs(true),
-      NS.recipSame(false),
-      NS.sqSmall(true),
-      NS.divSmall(true),
     ],
+    at: 5,
   },
 ];
 export const ORD_CATALOG = fixedCatalog(ORD_ROWS, ordFrom);
@@ -764,7 +848,12 @@ const CALC = {
   },
 };
 
-type SymRow = { form: "law" | "calc"; stmts: readonly Stmt[] };
+type SymRow = {
+  form: "law" | "calc";
+  stmts: readonly Stmt[];
+  /** 정답 번호 1 ~ 5 */
+  at: number;
+};
 
 function symFrom(row: SymRow): Built {
   const law = row.form === "law";
@@ -789,39 +878,47 @@ function symFrom(row: SymRow): Built {
     core: law
       ? "최소공배수를 늘 두 수의 곱으로 봄"
       : "최소공배수를 두 수의 곱으로 봄",
+    at: row.at,
   });
 }
 
+/**
+ * 정답 조합은 줄마다 다르고 크기는 하나 · 둘 · 셋을 섞는다(r-search 탐색 · r13 검토 MID13a).
+ * law 꼴은 문장 아홉 가운데 넷이라 ⑤ 에 두는 조합이 없다 — ① ④ ② · calc 는 ⑤ ③ ⑤.
+ */
 const SYM_ROWS: readonly SymRow[] = [
-  { form: "law", stmts: [LAW.mult, LAW.lcmProd, LAW.prod, LAW.next] },
-  { form: "law", stmts: [LAW.dbl, LAW.sum, LAW.lcmProd, LAW.plus] },
-  { form: "law", stmts: [LAW.lcmProd, LAW.coprime, LAW.dblL, LAW.mult] },
+  { form: "law", stmts: [LAW.coprime, LAW.lcmProd, LAW.dblL, LAW.plus], at: 1 },
+  { form: "law", stmts: [LAW.lcmProd, LAW.plus, LAW.mult, LAW.prod], at: 4 },
+  { form: "law", stmts: [LAW.next, LAW.coprime, LAW.lcmProd, LAW.dbl], at: 2 },
   {
     form: "calc",
     stmts: [
-      CALC.gl(4, 6, 18, true),
-      CALC.ratio(12, 18, true),
-      CALC.lg(12, 30, 4, true),
-      CALC.gmax(24, 36, false),
+      CALC.ratio(9, 12, true),
+      CALC.gl(4, 6, 18, false),
+      CALC.lg(12, 30, 4, false),
+      CALC.gmax(24, 36, true),
     ],
+    at: 5,
   },
   {
     form: "calc",
     stmts: [
-      CALC.lg(8, 20, 6, true),
       CALC.ratio(8, 20, false),
-      CALC.gl(6, 10, 45, false),
-      CALC.gmax(18, 48, true),
+      CALC.gmax(20, 50, false),
+      CALC.lg(8, 20, 6, false),
+      CALC.gl(9, 12, 16, true),
     ],
+    at: 3,
   },
   {
     form: "calc",
     stmts: [
-      CALC.ratio(9, 12, false),
-      CALC.gl(9, 12, 16, true),
-      CALC.gmax(20, 50, true),
-      CALC.lg(14, 21, 4, false),
+      CALC.ratio(12, 18, true),
+      CALC.lg(12, 30, 4, false),
+      CALC.gmax(18, 48, true),
+      CALC.gl(4, 6, 18, true),
     ],
+    at: 5,
   },
 ];
 export const SYM_CATALOG = fixedCatalog(SYM_ROWS, symFrom);
@@ -832,6 +929,7 @@ export const MID_R_TEST = {
   ordFrom,
   symFrom,
   judgeFrom,
+  fiveLeaks,
   ST,
   NS,
   LAW,
