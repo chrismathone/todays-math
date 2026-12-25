@@ -983,6 +983,8 @@ function paraItem({ a, b, th, tgt }: ParaRow): Built {
       M: 0,
       N: 90,
       O: tgt === "ABE" ? -90 : 180,
+      // E 는 위에 두면 변 CD 에 닿는다 — 선 EA 와 EO 사이의 빈 곳(아래)으로(2회 검토)
+      ...(tgt === "ABE" && { E: 255 }),
     },
     // A 에서 대각선 · 선분이 나가면 각의 값이 그 선과 AB 의 치수에 부딪힌다 — 그때는 글로만
     ...(tgt === "DBM" && {
