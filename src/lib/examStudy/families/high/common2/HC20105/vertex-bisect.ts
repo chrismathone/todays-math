@@ -14,7 +14,19 @@
  */
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
-import { P, close, denOf, ft, num, planeKey, pointLine, sampled, seg, whole, wr } from "./kit";
+import {
+  P,
+  close,
+  denOf,
+  ft,
+  num,
+  planeKey,
+  pointLine,
+  sampled,
+  seg,
+  whole,
+  wr,
+} from "./kit";
 
 const KEY = "vertex-bisect";
 /** A, B, C 의 좌표와 묻는 것(0: 기울기 · 1: y절편 · 2: 기울기 + y절편) */
@@ -46,7 +58,14 @@ const pick3 = (l: { m: number; n: number }, ask: number) =>
   ask === 0 ? l.m : ask === 1 ? l.n : l.m + l.n;
 /** 삼각형 ABC 의 넓이를 이등분하는 꼴로 되묻는 열쇠(5-22 와 함께) */
 export const triangleKey = (A: Pt, B: Pt, C: Pt) =>
-  `F:${planeKey([A, B, C], { move: true, scale: true, orders: [[0, 1, 2], [0, 2, 1]] })}`;
+  `F:${planeKey([A, B, C], {
+    move: true,
+    scale: true,
+    orders: [
+      [0, 1, 2],
+      [0, 2, 1],
+    ],
+  })}`;
 export const triangleDrawing = (A: Pt, B: Pt, C: Pt) => ({
   dots: [
     { at: A, name: "A" },
@@ -59,7 +78,7 @@ export const triangleDrawing = (A: Pt, B: Pt, C: Pt) => ({
 export const vertexBisect = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "꼭짓점을 지나 삼각형의 넓이를 이등분하는 직선",
   ability: "reasoning",
   plan: "꼭짓점 A를 지나 삼각형의 넓이를 이등분하는 직선은 대변 BC의 중점 M을 지나므로, 두 점 A, M을 지나는 직선을 구한다.",
@@ -95,20 +114,24 @@ export const vertexBisect = spec<Args>({
         [cx, cy],
       ];
       if (bx > cx || (bx === cx && by > cy)) return "B 와 C 의 차례";
-      if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) === 0) return "세 점이 한 직선 위";
+      if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) === 0)
+        return "세 점이 한 직선 위";
       const l = median(A, B, C);
       if (!l) return "직선이 x=c 꼴";
       // 변 BC 의 중점이 y축 위면 y절편은 그 중점의 y좌표라 A 의 좌표가 답에 안 든다.
       if (ask === 1 && bx + cx === 0) return "중점이 y축 위";
       const v = pick3(l, ask);
-      if (close(v, 0) || denOf(v) > 6 || Math.abs(v) > 12) return "답이 간단하지 않다";
+      if (close(v, 0) || denOf(v) > 6 || Math.abs(v) > 12)
+        return "답이 간단하지 않다";
       for (const w of [median(B, A, C), median(C, A, B)])
         if (w && close(pick3(w, ask), v)) return "다른 꼭짓점의 직선이 같은 값";
       // 기울기를 묻는 문항은 y절편이 0 이 아니어도 된다 · y절편을 묻는 문항에서 A 가 y축 위에 있으면 답이 보인다
       return false;
     },
     twin: (ax, ay, bx, by, cx, cy) => triangleKey([ax, ay], [bx, by], [cx, cy]),
-    same: (ax, ay, bx, by, cx, cy) => [triangleKey([ax, ay], [bx, by], [cx, cy])],
+    same: (ax, ay, bx, by, cx, cy) => [
+      triangleKey([ax, ay], [bx, by], [cx, cy]),
+    ],
     count: 10,
   },
   make(ax, ay, bx, by, cx, cy, ask) {
@@ -131,7 +154,9 @@ export const vertexBisect = spec<Args>({
         `직선 $l$은 $${pointLine(ax, ay, l.m)}$이므로 $x=0$을 넣으면 $y$절편은 $${ft(ay)}+${wr(l.m)}\\times ${wr(-ax)}=${ft(l.n)}$이다.`,
       );
     if (ask === 2)
-      steps.push(`따라서 $m=${ft(l.m)}$, $n=${ft(l.n)}$이므로 $m+n=${ft(v)}$이다.`);
+      steps.push(
+        `따라서 $m=${ft(l.m)}$, $n=${ft(l.n)}$이므로 $m+n=${ft(v)}$이다.`,
+      );
     return {
       branch: ["기울기", "y절편", "기울기와 y절편의 합"][ask]!,
       form: ask,

@@ -14,23 +14,42 @@
 import { E, n, product, total } from "../../check";
 import { seat, signSafe } from "../../more";
 import { spec, type Wrong } from "../../spec";
-import { close, coefText, denOf, ft, gcd, konst, num, pick, sg, term, whole, wr } from "./kit";
+import {
+  close,
+  coefText,
+  denOf,
+  ft,
+  gcd,
+  konst,
+  num,
+  pick,
+  sg,
+  term,
+  whole,
+  wr,
+} from "./kit";
 
 const KEY = "intercept-sum";
 /** 지나는 점 (x₀, y₀), 두 절편의 합 S, 묻는 것(0: 기울기의 합 · 1: x절편의 합) */
 type Args = [x0: number, y0: number, S: number, ask: number];
 const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
-const SUMS = [-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const SUMS = [
+  -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+];
 
 /** p² + b·p + c = 0 의 b, c — x₀/p + y₀/(S − p) = 1 의 분모를 없앤 식 */
-const quadOf = (x0: number, y0: number, S: number) => ({ b: y0 - x0 - S, c: x0 * S });
+const quadOf = (x0: number, y0: number, S: number) => ({
+  b: y0 - x0 - S,
+  c: x0 * S,
+});
 const rootsOf = (b: number, c: number) => {
   const D = b * b - 4 * c;
   if (D <= 0) return null;
   const r = Math.sqrt(D);
   return [(-b - r) / 2, (-b + r) / 2] as const;
 };
-const quadText = (b: number, c: number) => `p^2${term(b, "p", false)}${konst(c, false)}`;
+const quadText = (b: number, c: number) =>
+  `p^2${term(b, "p", false)}${konst(c, false)}`;
 /** 정답: 기울기 1 − S/p 의 합 = 2 − S(p₁ + p₂)/(p₁p₂) · x절편의 합 = p₁ + p₂ */
 const answerOf = (...[x0, y0, S, ask]: Args) => {
   const { b, c } = quadOf(x0, y0, S);
@@ -46,14 +65,18 @@ function slips(...a: Args) {
   // 분모를 없앨 때 x₀ 에 y절편이 아니라 x절편을 곱한 식: x₀p + y₀(S − p) = p(S − p) → p² + (x₀ − y₀ − S)p + y₀S = 0
   const [sb, sc] = [x0 - y0 - S, y0 * S];
   const sr = rootsOf(sb, sc);
-  const sumSwap = (f: (p: number) => number) => (sr ? f(sr[0]) + f(sr[1]) : null);
+  const sumSwap = (f: (p: number) => number) =>
+    sr ? f(sr[0]) + f(sr[1]) : null;
   // 우변 p(S − p) 를 옮길 때 Sp 의 부호를 그대로: p² + (y₀ − x₀ + S)p + x₀S = 0
   const [gb, gc] = [y0 - x0 + S, x0 * S];
   const gr = rootsOf(gb, gc);
   // y절편을 p − S 로: x₀(p − S) + y₀p = p(p − S) → p² − (S + x₀ + y₀)p + x₀S = 0
   const [hb, hc] = [-(S + x0 + y0), x0 * S];
   const hr = rootsOf(hb, hc);
-  const over = (r: readonly [number, number] | null, f: (p: number) => number) => (r ? f(r[0]) + f(r[1]) : null);
+  const over = (
+    r: readonly [number, number] | null,
+    f: (p: number) => number,
+  ) => (r ? f(r[0]) + f(r[1]) : null);
   const eq = `${quadText(b, c)}=0`;
   const cleared = `${coefText(x0)}(${ft(S)}-p)${term(y0, "p", false)}=p(${ft(S)}-p)`;
   const swapLine = `${coefText(x0)}p${term(y0, `(${ft(S)}-p)`, false)}=p(${ft(S)}-p)`;
@@ -78,9 +101,17 @@ function slips(...a: Args) {
         why: `기울기의 분자와 분모를 바꾸어 $-\\dfrac{p}{${ft(S)}-p}$로 잡고 두 직선의 값을 더했다.`,
         again: sum((p) => -p / (S - p)),
       },
-      { v: gr ? 2 - (S * -gb) / gc : NaN, why: signText, again: over(gr, (p) => 1 - S / p) },
+      {
+        v: gr ? 2 - (S * -gb) / gc : NaN,
+        why: signText,
+        again: over(gr, (p) => 1 - S / p),
+      },
       // y절편이 p − S 이면 기울기는 −(p − S)/p = S/p − 1
-      { v: hr ? (S * -hb) / hc - 2 : NaN, why: flipText, again: over(hr, (p) => -(p - S) / p) },
+      {
+        v: hr ? (S * -hb) / hc - 2 : NaN,
+        why: flipText,
+        again: over(hr, (p) => -(p - S) / p),
+      },
       {
         v: -b,
         why: `두 직선의 기울기의 합이 아니라 $x$절편의 합 $${ft(-b)}$를 구했다.`,
@@ -118,9 +149,19 @@ function slips(...a: Args) {
   ];
 }
 /** 기울기 −(S − p)/p 를 정리한 글: `1-\dfrac{7}{p}` · `1+\dfrac{6}{p}` */
-const slopeOf = (S: number) => (S > 0 ? `1-\\dfrac{${S}}{p}` : `1+\\dfrac{${-S}}{p}`);
+/** «2 − |S| × …» 의 |S| × — 1 이면 쓰지 않는다 */
+const times = (S: number) =>
+  Math.abs(S) === 1 ? "" : `${Math.abs(S)}\\times `;
+/** 2 ± |S| × w 를 셈 앞의 글로 — |S| 가 1 이면 2 ± w 를 바로 쓴다 */
+const sumAt = (S: number, w: number) =>
+  Math.abs(S) === 1
+    ? `2${(S > 0 ? -w : w) < 0 ? "-" : "+"}${ft(Math.abs(w))}`
+    : `2${S > 0 ? "-" : "+"}${Math.abs(S)}\\times ${wr(w)}`;
+const slopeOf = (S: number) =>
+  S > 0 ? `1-\\dfrac{${S}}{p}` : `1+\\dfrac{${-S}}{p}`;
 /** 그 가운데 p 가 든 쪽: `-\dfrac{7}{p}` · `\dfrac{6}{p}` */
-const partOf = (S: number) => (S > 0 ? `-\\dfrac{${S}}{p}` : `\\dfrac{${-S}}{p}`);
+const partOf = (S: number) =>
+  S > 0 ? `-\\dfrac{${S}}{p}` : `\\dfrac{${-S}}{p}`;
 const distinct = (...a: Args) => {
   const v = answerOf(...a);
   // 정답과 부호만 다른 값은 `signSafe` 가 빼므로 처음부터 센 값에 넣어 둔다.
@@ -135,12 +176,15 @@ const distinct = (...a: Args) => {
       seen.push(w.v),
   );
 };
-const keyOf = (...[x0, y0, S]: Args) => {
+const keyOne = (x0: number, y0: number, S: number) => {
   const g = gcd(gcd(x0, y0), S);
   const t = [x0 / g, y0 / g, S / g];
   const s = Math.sign(t.find((v) => v !== 0)!);
   return `D12:${t.map((v) => v * s).join(",")}`;
 };
+/** 직선 y=x 에 대칭이동한 것(점의 두 좌표를 맞바꿈 — 절편의 합은 그대로)도 같은 두 직선이다(재검토 HC20105b-5). */
+const keyOf = (...[x0, y0, S]: Args) =>
+  [keyOne(x0, y0, S), keyOne(y0, x0, S)].sort()[0]!;
 
 export const interceptSum = spec<Args>({
   key: KEY,
@@ -159,14 +203,19 @@ export const interceptSum = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "점의 두 좌표는 0 이 아닌 -6 ~ 6 의 정수, 절편의 합 S 는 0 이 아닌 -10 ~ 10 의 정수",
+    domain:
+      "점의 두 좌표는 0 이 아닌 -6 ~ 6 의 정수, 절편의 합 S 는 0 이 아닌 -10 ~ 10 의 정수",
     when: "p 의 이차방정식이 서로 다른 두 실근을 가진다(근은 0 도 S 도 아니다 — 점이 축 위에 있지 않으므로). 답이 0 이 아니고 분모 6 이하. 서로 다른 오답이 넷이다.",
     branch:
       "기울기의 합 · 두 x절편의 부호가 같다 / 기울기의 합 · 두 x절편의 부호가 다르다 / x절편의 합 · 두 x절편의 부호가 같다 / x절편의 합 · 두 x절편의 부호가 다르다",
     load: "답의 절댓값 10 이하",
     each: () =>
       pick(
-        R.flatMap((x0) => R.flatMap((y0) => SUMS.flatMap((S) => [0, 1].map((ask): Args => [x0, y0, S, ask])))),
+        R.flatMap((x0) =>
+          R.flatMap((y0) =>
+            SUMS.flatMap((S) => [0, 1].map((ask): Args => [x0, y0, S, ask])),
+          ),
+        ),
         KEY,
         6000,
       ),
@@ -175,9 +224,11 @@ export const interceptSum = spec<Args>({
       const { b, c } = quadOf(x0, y0, S);
       const roots = rootsOf(b, c);
       if (!roots) return "직선이 두 개가 아니다";
-      if (!whole(roots[0]) && close(Math.sqrt(b * b - 4 * c) % 1, 0)) return "근이 분수";
+      if (!whole(roots[0]) && close(Math.sqrt(b * b - 4 * c) % 1, 0))
+        return "근이 분수";
       const v = answerOf(...a);
-      if (close(v, 0) || denOf(v) > 6 || Math.abs(v) > 10) return "답이 간단하지 않다";
+      if (close(v, 0) || denOf(v) > 6 || Math.abs(v) > 10)
+        return "답이 간단하지 않다";
       if (close(b, 0)) return "x절편의 합이 0";
       if (distinct(...a).length < 4) return "서로 다른 오답이 넷이 안 된다";
       return false;
@@ -190,7 +241,8 @@ export const interceptSum = spec<Args>({
       const [x0, y0, S, ask] = a;
       const { b, c } = quadOf(x0, y0, S);
       const roots = rootsOf(b, c)!;
-      if (whole(roots[1])) return `$${ft(ask === 0 ? 1 - S / roots[1] : roots[1])}$`;
+      if (whole(roots[1]))
+        return `$${ft(ask === 0 ? 1 - S / roots[1] : roots[1])}$`;
       return `$${ft(c)}$`;
     },
     audit: (...a) => {
@@ -199,11 +251,17 @@ export const interceptSum = spec<Args>({
       const roots = rootsOf(b, c)!;
       // 다른 길: 두 근으로 직선을 하나씩 세워 값을 더한다. 근이 점을 지나는 직선을 주는지도 본다.
       for (const p of roots)
-        if (!close(x0 / p + y0 / (S - p), 1)) return "근으로 세운 직선이 점을 지나지 않는다";
-      const alt = ask === 0 ? roots.reduce((s, p) => s + (1 - S / p), 0) : roots[0] + roots[1];
-      if (!close(alt, answerOf(...a))) return "직선마다 더한 값이 정답과 다르다";
+        if (!close(x0 / p + y0 / (S - p), 1))
+          return "근으로 세운 직선이 점을 지나지 않는다";
+      const alt =
+        ask === 0
+          ? roots.reduce((s, p) => s + (1 - S / p), 0)
+          : roots[0] + roots[1];
+      if (!close(alt, answerOf(...a)))
+        return "직선마다 더한 값이 정답과 다르다";
       for (const w of distinct(...a))
-        if (w.again === null || !close(w.again, w.v)) return `오답 설명대로 다시 구한 값이 보기와 다르다: ${w.why}`;
+        if (w.again === null || !close(w.again, w.v))
+          return `오답 설명대로 다시 구한 값이 보기와 다르다: ${w.why}`;
       return false;
     },
   },
@@ -215,7 +273,7 @@ export const interceptSum = spec<Args>({
     const D = b * b - 4 * c;
     const sumLine =
       ask === 0
-        ? `기울기는 $-\\dfrac{${ft(S)}-p}{p}=${slopeOf(S)}$이므로 두 직선의 기울기의 합은 $2${S > 0 ? "-" : "+"}${Math.abs(S)}\\times \\dfrac{p_1+p_2}{p_1p_2}=2${S > 0 ? "-" : "+"}${Math.abs(S)}\\times ${wr(-b / c)}=${ft(v)}$이다.`
+        ? `기울기는 $-\\dfrac{${ft(S)}-p}{p}=${slopeOf(S)}$이므로 두 직선의 기울기의 합은 $2${S > 0 ? "-" : "+"}${times(S)}\\dfrac{p_1+p_2}{p_1p_2}=${sumAt(S, -b / c)}=${ft(v)}$이다.`
         : `따라서 두 직선의 $x$절편의 합은 $p_1+p_2=${ft(v)}$이다.`;
     return signSafe(
       {
@@ -240,7 +298,8 @@ export const interceptSum = spec<Args>({
     // 다른 길: 기울기를 m 으로 두고 y − y₀ = m(x − x₀) 의 두 절편 x₀ − y₀/m, y₀ − m x₀ 의 합이 S 인 m 의 식
     //   x₀ − y₀/m + y₀ − m x₀ = S → x₀ m² + (S − x₀ − y₀) m + y₀ = 0
     const [A2, A1, A0] = [x0, S - x0 - y0, y0];
-    if (A1 * A1 - 4 * A2 * A0 <= 0) throw Error("조건에 맞는 직선이 두 개가 아닙니다.");
+    if (A1 * A1 - 4 * A2 * A0 <= 0)
+      throw Error("조건에 맞는 직선이 두 개가 아닙니다.");
     const slopeSum = -A1 / A2;
     // 두 x절편 x₀ − y₀/m 의 합 = 2x₀ − y₀(m₁ + m₂)/(m₁m₂)
     const xSum = 2 * x0 - (y0 * slopeSum) / (A0 / A2);

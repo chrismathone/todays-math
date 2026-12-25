@@ -73,7 +73,14 @@ const keyOf = (...a: Args) =>
       [a[0], a[1]],
       [a[2], a[3]],
     ],
-    { move: true, scale: true, orders: [[0, 1], [1, 0]] },
+    {
+      move: true,
+      scale: true,
+      orders: [
+        [0, 1],
+        [1, 0],
+      ],
+    },
   )}`;
 
 export const twoPointsGeneral = spec<Args>({
@@ -97,7 +104,9 @@ export const twoPointsGeneral = spec<Args>({
     each: () =>
       pick(
         R.flatMap((ax) =>
-          R.flatMap((ay) => R.flatMap((bx) => R.map((by): Args => [ax, ay, bx, by]))),
+          R.flatMap((ay) =>
+            R.flatMap((bx) => R.map((by): Args => [ax, ay, bx, by])),
+          ),
         ),
         KEY,
       ),
@@ -114,7 +123,11 @@ export const twoPointsGeneral = spec<Args>({
       );
     },
     twin: keyOf,
-    same: (...a) => [pairKey(...a), ...interceptKeys(...a), ...nearKeys("N5", ...a)],
+    same: (...a) => [
+      pairKey(...a),
+      ...interceptKeys(...a),
+      ...nearKeys("N5", ...a),
+    ],
     count: 8,
     drop: (...a) => {
       const { m, co } = solved(...a);
@@ -126,7 +139,8 @@ export const twoPointsGeneral = spec<Args>({
       const on = (c: readonly number[], x: number, y: number) =>
         close(c[0]! * x + c[1]! * y + c[2]!, 0);
       // 다른 길: 점 B 를 넣어 세워도 같은 직선 · y=px+q 에 두 점을 넣은 연립방정식
-      if (!on(co, ax, ay) || !on(co, bx, by)) return "정답 직선이 두 점을 지나지 않는다";
+      if (!on(co, ax, ay) || !on(co, bx, by))
+        return "정답 직선이 두 점을 지나지 않는다";
       const k = (ay * bx - by * ax) / (bx - ax);
       if (!close(-co[2] / co[1], k) || !close(-co[0] / co[1], m))
         return "연립으로 구한 직선이 정답과 다르다";
@@ -138,10 +152,13 @@ export const twoPointsGeneral = spec<Args>({
         p > 0
           ? [right.x - left.x, right.y - left.y, right.c + left.c] // 좌변을 우변으로: 좌변의 상수항만 그대로
           : [left.x - right.x, left.y - right.y, left.c + right.c]; // 우변을 좌변으로: 우변의 상수항만 그대로
-      if (!slip.every((v, i) => close(v, moved(...a)[i]!))) return "상수항의 부호를 그대로 둔 직선이 글과 다르다";
-      if (moved(...a).every((v, i) => close(v, co[i]!))) return "상수항의 부호를 그대로 두어도 정답이다";
+      if (!slip.every((v, i) => close(v, moved(...a)[i]!)))
+        return "상수항의 부호를 그대로 둔 직선이 글과 다르다";
+      if (moved(...a).every((v, i) => close(v, co[i]!)))
+        return "상수항의 부호를 그대로 두어도 정답이다";
       // 빼는 순서를 분자와 분모에서 다르게 한 기울기는 −m 이고 m 과 다르다
-      if (close((by - ay) / (ax - bx), m)) return "빼는 순서를 바꾼 기울기가 정답과 같다";
+      if (close((by - ay) / (ax - bx), m))
+        return "빼는 순서를 바꾼 기울기가 정답과 같다";
       return false;
     },
   },
@@ -154,11 +171,15 @@ export const twoPointsGeneral = spec<Args>({
     // 분모를 없앤 식: q(y − ay) = p(x − ax) 를 전개한 꼴
     const cleared = `${term(q, "y", true)}${konst(-q * ay, false)}=${term(p, "x", true)}${konst(-p * ax, false)}`;
     const first = q === 1 ? "괄호를 풀면" : `양변에 $${q}$를 곱하면`;
-    const way = p > 0 ? "좌변의 항을 모두 우변으로" : "우변의 항을 모두 좌변으로";
-    const kept = p > 0 ? `좌변의 상수항 $${ft(-q * ay)}$` : `우변의 상수항 $${ft(-p * ax)}$`;
+    const way =
+      p > 0 ? "좌변의 항을 모두 우변으로" : "우변의 항을 모두 좌변으로";
+    const kept =
+      p > 0
+        ? `좌변의 상수항 $${ft(-q * ay)}$`
+        : `우변의 상수항 $${ft(-p * ax)}$`;
     const neg = lineOf(co.map((c) => -c));
     const dbl = lineOf(co.map((c) => 2 * c));
-    // 별책 높이(228.6mm): 채점 줄은 둘(기울기 · 정리)만 두고, 점과 기울기로 세운 식은 배점 없는 줄로 둔다.
+    // 별책 높이(228.6mm): 채점 줄은 둘(기울기 · 정리)이다. 재검토 HC20105b-3: 점과 기울기로 세운 식을 기준 2 의 만점 앞에 둔다.
     // 채점 기준표가 앞 기준의 오류를 뒤에서 다시 깎지 않는다고 적으므로, 오류 칸에는 잘못 자체만 적는다.
     const steps: (string | Marked)[] = [
       q === 1
@@ -170,17 +191,22 @@ export const twoPointsGeneral = spec<Args>({
         "$y=px+k$나 $ax+by+c=0$에 두 점의 좌표를 넣은 연립방정식을 바르게 세워 풀어도 된다.",
         `분자와 분모에서 빼는 순서를 다르게 하여 기울기를 $${ft(-m)}$로 구했다.`,
       ],
-      `점 $${P("A")}(${ft(ax)}, ${ft(ay)})$를 지나고 기울기가 $${ft(m)}$인 직선이므로 $${line}$이다.`,
       [
-        `${first} $${cleared}$이고, ${way} 옮기면 $${answer}$이다. $x$의 계수가 양수이고 세 계수의 최대공약수가 $1$이므로 조건에 맞다.`,
-        `정리하는 과정에서 계수를 틀렸거나, $${neg}$ 또는 $${dbl}$처럼 $a>0$이나 최대공약수 $1$의 조건만 어긴 식을 답했다.`,
+        `점 $${P("A")}(${ft(ax)}, ${ft(ay)})$를 지나고 기울기가 $${ft(m)}$인 직선의 방정식 $${line}$의 ${first} $${cleared}$이고, ${way} 옮기면 $${answer}$이다. $x$의 계수가 양수이고 세 계수의 최대공약수가 $1$이므로 조건에 맞다.`,
+        `직선의 방정식을 바르게 세웠으나 정리하지 못했거나 계수를 틀렸거나, 점의 좌표를 잘못 넣은 식을 바르게 정리했거나, $${neg}$ 또는 $${dbl}$처럼 $a>0$이나 최대공약수 $1$의 조건만 어긴 식을 답했다.`,
         `$${slopeForm(m, -co[2] / co[1])}$로 고쳐 정리하거나, 연립방정식으로 구한 $a$, $b$, $c$의 비를 조건에 맞게 골라도 된다.`,
         `${kept}의 부호를 바꾸지 않고 옮겨 $${lineOf(moved(...a))}$를 얻었다.`,
       ],
+      `이 식에 점 $${P("B")}(${ft(bx)}, ${ft(by)})$의 좌표를 넣어도 등식이 성립하므로 두 점을 모두 지난다.`,
       `따라서 구하는 직선의 방정식은 $${answer}$이다.`,
     ];
     return {
-      branch: q === 1 ? "기울기가 정수" : p > 0 ? "기울기가 양의 분수" : "기울기가 음의 분수",
+      branch:
+        q === 1
+          ? "기울기가 정수"
+          : p > 0
+            ? "기울기가 양의 분수"
+            : "기울기가 음의 분수",
       slots: [ax, ay, bx, by],
       answer: `$${answer}$`,
       steps,
