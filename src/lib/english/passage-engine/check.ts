@@ -55,6 +55,11 @@ export const BEYOND_BASIC_MAX = 0.1;
 const LENGTH_SLACK = 0.05;
 /** 익힐 낱말의 바닥 [고등학교, 중학교] — 중학교 글은 짧다 */
 const MIN_TARGET_WORDS = [4, 3] as const;
+/**
+ * 도표 글에는 바닥을 두지 않는다 — 다섯 문장이 다 수치라 넷을 채우려면 첫 문장에 꾸미는 말이 붙고(고2 묶음 7: whose products would melt
+ * should a package …), 둘로 낮춰도 빼 달라고 연 글에 새 꾸밈말이 들어왔다(중3-8-31: which 30 percent of teenagers click on).
+ */
+export const MIN_CHART_WORDS = 0;
 /** 이보다 짧은 글은 읽기 학년이 크게 흔들려 재지 않는다 [고등학교, 중학교] */
 const SHAPE_WORDS = [100, 50] as const;
 const HANGUL = /[가-힣]/;
@@ -184,9 +189,19 @@ export function tidyQuotes(text: string): string {
     "",
   );
 }
-/** 받은 원고에서 기계가 고칠 수 있는 것 — 많은 뜻풀이 · 해설의 따옴표 */
+/**
+ * 해석 뒤에 붙은 작업 메모 — 도표의 틀린 문장을 바로잡아 옮기고는 «(도표에 맞게 바로잡은 문장이다 …)»라고 적은 글이 넷 있었다(12-25).
+ * 학생이 읽는 칸이라 뗀다.
+ */
+const MEMO =
+  /\s*\((?:도표|문제|지문|글)(?:에|와|의)[^()]*(?:바로잡|고친 문장|다름|잘못)[^()]*\)\s*$/;
+/** 받은 원고에서 기계가 고칠 수 있는 것 — 많은 뜻풀이 · 해설의 따옴표 · 해석에 붙은 메모 */
 export const tidyDraft = (slot: UnitSlot, draft: UnitDraft): UnitDraft => ({
   ...trimGlossary(slot, draft),
+  translation: draft.translation.map(({ en, ko }) => ({
+    en,
+    ko: ko.replace(MEMO, ""),
+  })),
   questions: draft.questions.map((one) => ({
     ...one,
     explanation: tidyQuotes(one.explanation),
@@ -263,6 +278,39 @@ export interface WeakPicks {
   hits: number;
   of: number;
 }
+/** 반을 넘겨 맞혔는가 */
+export const overGuessed = ({ hits, of }: WeakPicks) => hits * 2 > of;
+/**
+ * 마지막으로 쟀을 때 반을 넘겼는데 보기가 그대로인 문항들. 검수자가 이번에 말하지 않아도 다시 잰다 —
+ * 막힌 글을 다시 열기만 했는데 검수자가 잠자코 있어 지난 글이 있었다(중3-9-25 · 고2-12-12).
+ * 보기를 고친 문항은 넣지 않는다. 평가원 문항도 반은 글 없이 찍히므로 지적 없이 비율만으로 되돌리지 않는다.
+ */
+export function guessedBefore(
+  rounds: readonly {
+    weak?: readonly WeakPicks[];
+    returned?: Pick<UnitDraft, "questions">;
+  }[],
+  draft: Pick<UnitDraft, "questions">,
+): number[] {
+  const choicesOf = (from: Pick<UnitDraft, "questions">, q: number) => {
+    const one = from.questions.find((question) => question.q === q);
+    return JSON.stringify([
+      one?.correct,
+      one?.distractors.map(({ text }) => text),
+    ]);
+  };
+  const last = new Map<number, { over: boolean; choices: string }>();
+  for (const { weak, returned } of rounds)
+    for (const picks of weak ?? [])
+      last.set(picks.q, {
+        over: overGuessed(picks) && !!returned,
+        choices: returned ? choicesOf(returned, picks.q) : "",
+      });
+  return [...last]
+    .filter(([q, { over, choices }]) => over && choices === choicesOf(draft, q))
+    .map(([q]) => q)
+    .sort((x, y) => x - y);
+}
 /** 재 보니 반을 넘지 않은 «짐작»은 지적에서 뺀다 */
 export const withoutWeakGuess = (
   issues: readonly string[],
@@ -270,7 +318,7 @@ export const withoutWeakGuess = (
 ): string[] =>
   issues.filter((issue) => {
     const picks = weak.find(({ q }) => q === guessOf(issue));
-    return !picks || picks.hits * 2 > picks.of;
+    return !picks || overGuessed(picks);
   });
 
 /** 남은 지적이 마지막 판정에서 나온 것인가 — 아니면 기계 검사의 것이라 지금의 검사로 다시 센다 */
@@ -513,12 +561,13 @@ export function checkUnit(
       `어려운 낱말의 뜻이 glossary 에 없습니다: ${silent.join(", ")}`,
     );
   const targets = targetsIn(slot, texts);
-  const least = MIN_TARGET_WORDS[school];
+  const least =
+    slot.textType === "chart" ? MIN_CHART_WORDS : MIN_TARGET_WORDS[school];
   if (targets.words.length < least)
     issues.push(
       `익힐 낱말이 ${targets.words.length}개뿐입니다(${targets.words.join(", ") || "없음"}). 후보에서 글에 어울리는 것을 ${least}개 이상 쓰세요.`,
     );
-  if (!targets.phrases.length)
+  if (!targets.phrases.length && slot.textType !== "chart")
     issues.push("익힐 숙어가 하나도 없습니다. 후보에서 하나 이상 쓰세요.");
   const untold = targets.words.filter(
     (word) => !lemmaCandidates(word).some((one) => explained.has(one)),

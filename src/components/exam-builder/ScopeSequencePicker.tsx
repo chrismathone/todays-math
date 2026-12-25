@@ -3,10 +3,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ExamBuilderSource, ExamScope, ExamScopeBranch } from "./types";
 import { canSelectScope } from "./scopeAvailability";
+import { MATH_EXAM_TERMS, type ExamTerms } from "./terms";
 import s from "./ExamBuilder.module.css";
 
 type Stage = "group" | "detail" | "lesson";
-const names = { group: "학년·과정", detail: "단원", lesson: "차시" };
 
 /** S2: 앞 선택은 요약으로 접고 현재 단계의 목록만 그린다. */
 export default function ScopeSequencePicker({
@@ -23,6 +23,7 @@ export default function ScopeSequencePicker({
   navigation,
   onBrowse,
   retryRequest = 0,
+  names = MATH_EXAM_TERMS,
 }: {
   id?: string;
   scopes: ExamScope[];
@@ -40,6 +41,7 @@ export default function ScopeSequencePicker({
   >;
   onBrowse?: (scopes: ExamScope[]) => void;
   retryRequest?: number;
+  names?: Pick<ExamTerms, Stage>;
 }) {
   const restored = scopes.find((scope) => scope.id === selected.at(-1));
   const [group, setGroup] = useState(restored?.group ?? initialGroup ?? "");
@@ -198,7 +200,7 @@ export default function ScopeSequencePicker({
         <h2>범위 트리</h2>
         {stage === "lesson" && !failure && !pending && (
           <label className={s.lessonSearch}>
-            차시 검색
+            {names.lesson} 검색
             <input
               type="search"
               value={query}
@@ -339,13 +341,16 @@ export default function ScopeSequencePicker({
                 )}
               </div>
               {stage === "lesson" && pages > 1 && (
-                <nav className={s.pagination} aria-label="차시 목록 쪽 이동">
+                <nav
+                  className={s.pagination}
+                  aria-label={`${names.lesson} 목록 쪽 이동`}
+                >
                   <button
                     type="button"
                     disabled={currentPage === 0}
                     onClick={() => setPage(currentPage - 1)}
                   >
-                    이전 차시
+                    이전 {names.lesson}
                   </button>
                   <span>
                     {currentPage * 20 + 1}–
@@ -357,7 +362,7 @@ export default function ScopeSequencePicker({
                     disabled={currentPage + 1 === pages}
                     onClick={() => setPage(currentPage + 1)}
                   >
-                    다음 차시
+                    다음 {names.lesson}
                   </button>
                 </nav>
               )}

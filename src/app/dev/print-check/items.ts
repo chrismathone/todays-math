@@ -5500,6 +5500,42 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "중1 도수분포표 · 도수분포다각형 · 줄기와 잎 그림 · 다각형의 내각과 외각 · 원과 부채꼴에서 그림이 있는 새 유형을 골라 여덟 문항쯤 담아 문제지와 정답지를 인쇄한다.",
   },
+  {
+    id: "english-bank-exam-20261226",
+    changedOn: "2026-12-26",
+    title: "오늘 영어 시험지 만들기 · 지문 문항 은행",
+    changed:
+      "지문 문항 은행의 문항을 «시험지 만들기»에서 골라 담아 «문제 추출»의 지면으로 뽑는다. 지면 부품은 새로 만들지 않았다 — 은행 문항을 그 꼴로 옮긴 것이다.",
+    look: "밑줄과 (a) ~ (e) 표시가 낱말에 붙어 있는지, 도표의 글자가 읽히는지, <보기> · <조건> 상자와 답란의 줄이 끊기지 않는지, 같은 지문의 문항이 [1~2] 머리 아래에 이어지는지, 문항 머리에 유형만 찍히고 지문의 한국어 제목은 없는지, 정답과 해설의 번호가 문제지와 맞는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/english/reading-bank/paper.ts",
+      "src/components/english/EnglishBankExamOutput.tsx",
+      "docs/planning/english-reading-bank-metadata-20261224.md §11",
+    ],
+    scale: "여섯 학년 · 유형 23가지 — 1단과 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "오늘 영어 시험지 만들기에서 한 학년의 갈래 일곱을 모두 켜고 총 문항 수를 25로 두어 구성한 뒤, 정통 1단과 평가원 2단으로 문제지와 정답지를 인쇄한다. 도표 · 장문 · 서술형을 꼭 넣는다.",
+  },
+  {
+    id: "english-answer-flow-20261226",
+    changedOn: "2026-12-26",
+    title: "영어 정답지 · 해설 이어 싣기",
+    changed:
+      "«문제 추출»과 지문 문항 은행 시험지의 정답지에서 해설을 통째로 다음 쪽에 넘기지 않고 글줄 사이에서 나눠 남은 자리부터 채운다. 2단에서 긴 해설만 글자를 줄이던 것도 없어져 모든 해설의 글자 크기가 같다. 수학 정답지는 그대로다.",
+    look: "단과 쪽의 끝에서 글줄이 반쯤 잘리거나 빠지지 않는지, 이어진 글이 다음 단의 맨 위에서 바로 읽히는지, 번호 줄이나 «[오답 풀이]»만 단 끝에 남지 않는지, 해설마다 글자 크기가 같은지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/unified/print/answerKeyLayout.ts",
+      "src/components/unified/print/flowMeasure.ts",
+      "docs/planning/english-reading-bank-metadata-20261224.md §11.4",
+    ],
+    scale: "영어 «문제 추출» · 지문 문항 은행의 모든 정답지 — 1단과 2단 A4",
+    status: "대기",
+    needs:
+      "`english-bank-exam-20261226` 에서 뽑은 1단과 2단 정답지를 그대로 본다 — 따로 뽑지 않아도 된다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

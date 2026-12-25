@@ -39,6 +39,20 @@ export const FLOW_BODY_UNITS = [
 /** 지문 문단 묶음 — 문단(`p`)마다 글줄로 가른다. */
 export const FLOW_PASSAGE = "[data-english-extract-passage]";
 
+/** 정답지의 영어 해설(`EnglishExtractAnswer`) — 글줄마다 가르는 칸. */
+export const ANSWER_FLOW_TEXT = [
+  "[data-english-extract-answer-translation]",
+  "[data-english-extract-answer-explanation]",
+  "[data-english-extract-answer-distractors] > div",
+  "[data-english-extract-answer-vocabulary]",
+];
+/** 다음 글줄과 붙어 다니는 줄 — 번호 · 정답 줄, 공통 지문의 이름, «[오답 풀이]». 단 끝에 홀로 남기지 않는다. */
+export const ANSWER_FLOW_LABELS = [
+  "[data-solution-number]",
+  "[data-english-extract-answer-title]",
+  "[data-english-extract-answer-distractors] > strong",
+];
+
 function textLineRects(element: Element, top: number) {
   const range = element.ownerDocument.createRange();
   range.selectNodeContents(element);
@@ -87,6 +101,33 @@ export function measureFlowInfo(item: HTMLElement): FlowInfo | undefined {
     for (const child of Array.from(element.children)) walk(child);
   };
   walk(item);
+  if (!segments.length) return undefined;
+  return flowInfoFromSegments(segments, base.height);
+}
+
+/** 정답지의 영어 해설 한 개(`[data-answer-solution]`)의 자를 자리. 해설 글이 없으면 `undefined`(통째로만 싣는다). */
+export function measureAnswerFlow(item: HTMLElement): FlowInfo | undefined {
+  const base = item.getBoundingClientRect();
+  const segments: FlowSegment[] = [];
+  const labels = ANSWER_FLOW_LABELS.join(",");
+  // 붙어 다니는 줄의 위끝 — 다음 글줄의 조각에 합친다
+  let label: number | undefined;
+  for (const node of item.querySelectorAll(
+    [...ANSWER_FLOW_TEXT, labels].join(","),
+  )) {
+    if (node.matches(labels)) {
+      label ??= node.getBoundingClientRect().top - base.top;
+      continue;
+    }
+    for (const line of textLineRects(node, base.top)) {
+      segments.push({
+        top: label ?? line.top,
+        bottom: line.bottom,
+        lines: 1,
+      });
+      label = undefined;
+    }
+  }
   if (!segments.length) return undefined;
   return flowInfoFromSegments(segments, base.height);
 }

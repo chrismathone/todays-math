@@ -255,6 +255,26 @@ export function tag(sentence: string): Token[] {
       );
     };
     /** 바로 뒤에 진짜 동사가 온다 — «safety rules are» · «repair bills would» · «interview questions scared» */
+    // threads that water treatment does not remove — 이어지는 명사들 뒤에 동사가 서면 이 말은 주어의 앞머리다
+    const leadsVerb = () => {
+      let end = i + 1;
+      while (
+        /^[a-z]/.test(word(end) ?? "") &&
+        !CLOSED.has(word(end)!) &&
+        (nounReading(word(end)!) || ADJECTIVES.has(word(end)!))
+      )
+        end++;
+      return (
+        end > i + 1 &&
+        (["modal", "be", "do", "have"].includes(
+          CLOSED.get(word(end) ?? "") ?? "",
+        ) ||
+          /n't$/.test(word(end) ?? "") ||
+          verbReadings(word(end) ?? "").some(
+            ({ forms }) => forms.has("s") || forms.has("past"),
+          ))
+      );
+    };
     const verbFollows = () => {
       const after = word(i + 1) ?? "";
       const closed = CLOSED.get(after);
@@ -277,13 +297,78 @@ export function tag(sentence: string): Token[] {
       )
     )
       return void (token.tag = "adj");
-    // reaches past the walls — 관사 · 소유격 앞의 past 는 전치사다
+    // When did you last rest · a dozen similar products
+    if (
+      low === "last" &&
+      (before === "subj" || before === "it") &&
+      verbReadings(word(i + 1) ?? "").some(({ forms }) => forms.has("base"))
+    )
+      return void (token.tag = "adv");
+    if (low === "dozen" && word(i + 1) !== "of" && nextIsNominal())
+      return void (token.tag = "num");
+    // lies awake in pain — 동사 awake 는 이 글들에 나오지 않는다
+    if (low === "awake") return void (token.tag = "adj");
+    // one speaker after another describe … — another 가 거느리는 명사가 아니다
+    if (
+      word(i - 1) === "another" &&
+      word(i - 2) === "after" &&
+      !noun &&
+      asVerb("base")
+    )
+      return;
+    // reaches past the walls · past thirty animals — 관사 · 소유격 · 수 앞의 past 는 전치사다
     if (
       low === "past" &&
       prev !== "det" &&
-      ["det", "poss", "obj", "it"].includes(next ?? "")
+      ["det", "poss", "obj", "it", "num"].includes(next ?? "")
     )
       return void (token.tag = "prep");
+    // answering right away
+    if (
+      low === "right" &&
+      /^(?:away|now|here|there|after|before|behind)$/.test(word(i + 1) ?? "")
+    )
+      return void (token.tag = "adv");
+    // Their presence favors males whose … — 소유격이 거느린 단수 명사 뒤의 -s 는, 문장에 아직 동사가 없고 뒤에 복수 명사가 오면 동사다
+    if (
+      prev === "noun" &&
+      tokens[i - 1].number === "sg" &&
+      noun?.number === "pl" &&
+      nounReading(word(i + 1) ?? "")?.number === "pl" &&
+      (word(i + 2) === "whose" ||
+        [undefined, "wh", "p", "prep"].includes(
+          CLOSED.get(word(i + 2) ?? "") ??
+            (/^\W/.test(word(i + 2) ?? ".") ? "p" : "?"),
+        )) &&
+      tokens
+        .slice(0, i - 1)
+        .every(({ tag: k }) => ["det", "poss", "adj"].includes(k)) &&
+      asVerb("s")
+    )
+      return;
+    // the example set by classmates — 명사 뒤의 set by 는 두 낱말 이름이 아니라 «~가 정한»이다
+    if (
+      prev === "noun" &&
+      word(i + 1) === "by" &&
+      /^(?:set|cut|hit|put|cast|led|held|lit|shed)$/.test(low) &&
+      asVerb("pp")
+    )
+      return;
+    // machines that travel actual streets — 복수 명사를 받는 that 뒤의 원형은 동사다. that art raises 는 아니다
+    if (
+      before === "that" &&
+      noun?.number === "sg" &&
+      tokens[i - 2]?.tag === "noun" &&
+      tokens[i - 2].number === "pl" &&
+      !verbFollows() &&
+      !leadsVerb() &&
+      !(
+        verbReadings(word(i + 1) ?? "").length &&
+        CLOSED.get(word(i + 1) ?? "") === undefined
+      ) &&
+      asVerb("base")
+    )
+      return;
     // due to the silence — due to arrive 는 아니다
     const cause = word(i + 2) ?? "";
     if (
@@ -331,6 +416,15 @@ export function tag(sentence: string): Token[] {
       if (asVerb("pp") || asAdjective() || asNoun()) return;
     }
     if (before === "have" && asVerb("pp")) return;
+    // «A reader who explains why it is coherent hopes to …» — is 의 보어 뒤에 관사 없이 온 -s 꼴은 문장의 동사다
+    if (
+      prev === "adj" &&
+      noun?.number === "pl" &&
+      /^(?:is|was)$/.test(word(i - 2) ?? "") &&
+      ["to", "not", "that", "det", "poss"].includes(next ?? "") &&
+      asVerb("s")
+    )
+      return;
     // «This means that …» — means 는 명사로도 쓰지만 여기서는 동사다
     if (
       low === "means" &&
@@ -416,7 +510,14 @@ export function tag(sentence: string): Token[] {
     if (before && NOMINAL.includes(before)) {
       if (low.endsWith("ing") && asVerb("ing")) return;
       const plural = tokens[at].number === "pl";
-      if (noun?.number === "pl" && prev === "noun" && verbFollows())
+      if (
+        noun?.number === "pl" &&
+        prev === "noun" &&
+        // the salary records of public workers — of 를 바로 거느리는 동사는 몇뿐이다
+        (verbFollows() ||
+          (word(i + 1) === "of" &&
+            !/^(?:tastes|smells|dreams|boasts)$/.test(low)))
+      )
         return void asNoun();
       // «left them bare» · «keeps them warm» — 목적어 뒤의 형용사
       if (["obj", "self"].includes(before) && adjective && asVerb("base")) {
@@ -430,6 +531,17 @@ export function tag(sentence: string): Token[] {
           return void asAdjective();
         }
       }
+      // «two metal rings» · «many bus stops» — 여럿을 세는 말 뒤의 단수 명사는 뒷말을 꾸민다
+      if (
+        noun?.number === "pl" &&
+        prev === "noun" &&
+        !plural &&
+        /^(?:two|three|four|five|six|seven|eight|nine|ten|many|several|few|both|these|those)$/.test(
+          word(tokens[i - 2]?.tag === "adj" ? i - 3 : i - 2) ?? "",
+        ) &&
+        asNoun()
+      )
+        return;
       // «this need remains» · «the word means» — 명사로도 쓰는 -s 꼴은 단수 뒤에서 동사다
       if (
         noun?.number === "sg" &&

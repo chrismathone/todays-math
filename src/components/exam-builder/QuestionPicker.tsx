@@ -3,7 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { FORMAT_LABEL } from "@/lib/problem/questionSelectionClient";
 import BuilderDialog from "./BuilderDialog";
-import type { ExamBuilderSource, ExamScope } from "./types";
+import {
+  sameFamilyClash,
+  type ExamBuilderSource,
+  type ExamScope,
+} from "./types";
+import { MATH_EXAM_TERMS, withParticle } from "./terms";
 import s from "./ExamBuilder.module.css";
 
 const PAGE_SIZE = 10;
@@ -38,6 +43,7 @@ export default function QuestionPicker<T>({
   onClose: () => void;
   renderQuestion: (item: T) => ReactNode;
 }) {
+  const terms = source.terms ?? MATH_EXAM_TERMS;
   const [scopeId, setScopeId] = useState(initialScopeId ?? "");
   const [difficulty, setDifficulty] = useState("");
   const [search, setSearch] = useState("");
@@ -59,12 +65,9 @@ export default function QuestionPicker<T>({
   const [excludedFamilies] = useState(() =>
     excluded.filter((id) => id !== replaceId),
   );
-  const blockedFamilies = new Set(
-    questions.flatMap((item) => {
-      const info = source.info(item);
-      return info.familyId && info.id !== replaceId ? [info.familyId] : [];
-    }),
-  );
+  const placed = questions
+    .map((item) => source.info(item))
+    .filter((info) => info.id !== replaceId);
   const scopeIds = scopeId ? [scopeId] : scopes.map((scope) => scope.id);
   const key = JSON.stringify([scopeIds, difficulty, query, page, retry]);
   const loading = result?.key !== key;
@@ -196,8 +199,7 @@ export default function QuestionPicker<T>({
                 const isSelected = selected.has(info.questionId ?? info.id);
                 const sameFamily =
                   !isSelected &&
-                  !!info.familyId &&
-                  blockedFamilies.has(info.familyId);
+                  placed.some((other) => sameFamilyClash(info, other));
                 return (
                   <article className={s.candidate} key={info.id}>
                     <small>
@@ -228,7 +230,7 @@ export default function QuestionPicker<T>({
                         }
                         title={
                           sameFamily
-                            ? "같은 문항류는 한 시험지에 1문항만 담습니다."
+                            ? `같은 ${withParticle(terms.family, ["은", "는"])} 한 시험지에 1문항만 담습니다.`
                             : undefined
                         }
                         disabled={
@@ -244,7 +246,7 @@ export default function QuestionPicker<T>({
                         {isSelected
                           ? "추가됨"
                           : sameFamily
-                            ? "같은 문항류 있음"
+                            ? `같은 ${terms.family} 있음`
                             : replacing
                               ? "이 문항으로 교체"
                               : "문항 추가"}
