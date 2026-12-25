@@ -378,10 +378,11 @@ export async function resolveEnglishBankQuestions(
 }
 
 /** Limit actual streamed bytes too: Content-Length is optional and untrusted. */
-export async function readQuestionBankBody(request: Request): Promise<unknown> {
-  if (
-    Number(request.headers.get("content-length")) > ENGLISH_BANK_BODY_MAX_BYTES
-  )
+export async function readQuestionBankBody(
+  request: Request,
+  maxBytes: number = ENGLISH_BANK_BODY_MAX_BYTES,
+): Promise<unknown> {
+  if (Number(request.headers.get("content-length")) > maxBytes)
     throw new EnglishQuestionBankError("payload");
   if (!request.body) return undefined;
   const reader = request.body.getReader();
@@ -392,7 +393,7 @@ export async function readQuestionBankBody(request: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > ENGLISH_BANK_BODY_MAX_BYTES) {
+      if (length > maxBytes) {
         await reader.cancel();
         throw new EnglishQuestionBankError("payload");
       }

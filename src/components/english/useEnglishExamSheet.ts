@@ -17,7 +17,6 @@ import {
 } from "react";
 
 import type { DocumentVisibility } from "@/contracts/privateWorkspace.contract";
-import type { EnglishBankQuestion } from "@/contracts/englishQuestionBank.contract";
 import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contract";
 import {
   cloudError,
@@ -29,13 +28,17 @@ import {
   ENGLISH_EXAM_SHEET_DEFAULT,
   EnglishExamSheetCloud,
   type EnglishExamSheetContent,
+  type EnglishExamSheetSource,
 } from "./englishExamSheetCloud";
 
 /** 수학 시험지 · 영어 ④ 자동 저장과 같은 간격 */
 const AUTOSAVE_MS = 600;
 export type EnglishExamSheetSaveStatus = "idle" | "saving" | "saved" | "error";
 
-const fresh = (): EnglishExamSheetContent => ({
+const fresh = (
+  source: EnglishExamSheetSource = "bank",
+): EnglishExamSheetContent => ({
+  source,
   questions: [],
   title: ENGLISH_EXAM_SHEET_DEFAULT.title,
   options: { ...ENGLISH_EXAM_SHEET_DEFAULT.options },
@@ -170,23 +173,32 @@ export function useEnglishExamSheet(storageScope?: string) {
     setVersion((value) => value + 1);
   }, []);
 
-  /** 영어 «내 시험지»의 [새 시험지] — 지금 시험지의 남은 저장을 보낸 뒤 빈 새 시험지로(지금 것은 계정에 남는다). */
-  const reset = useCallback(async () => {
-    await saveNow();
-    const empty = fresh();
-    sent.current = empty;
-    setContent(empty);
-    setDocumentId(privateDocumentId());
-    setVisibility("private");
-    setSaveError(null);
-    setSaveStatus("idle");
-    setVersion((value) => value + 1);
-  }, [saveNow]);
+  /**
+   * 영어 «내 시험지»의 [새 시험지] — 지금 시험지의 남은 저장을 보낸 뒤 빈 새 시험지로(지금 것은 계정에 남는다).
+   * 출처를 바꿀 때도 이 길이다 — 한 시험지는 한 출처에서만 담는다.
+   */
+  const reset = useCallback(
+    async (source?: EnglishExamSheetSource) => {
+      await saveNow();
+      const empty = fresh(source);
+      sent.current = empty;
+      setContent(empty);
+      setDocumentId(privateDocumentId());
+      setVisibility("private");
+      setSaveError(null);
+      setSaveStatus("idle");
+      setVersion((value) => value + 1);
+    },
+    [saveNow],
+  );
 
+  /** 문항을 바꾼다 — 부르는 화면이 지금 출처의 문항을 넘긴다 */
   const setQuestions = useCallback(
-    (questions: EnglishBankQuestion[]) =>
+    (questions: EnglishExamSheetContent["questions"]) =>
       setContent((current) =>
-        current.questions === questions ? current : { ...current, questions },
+        current.questions === questions
+          ? current
+          : ({ ...current, questions } as EnglishExamSheetContent),
       ),
     [],
   );

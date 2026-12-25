@@ -6,10 +6,20 @@ export const MIN_SOLUTION_GAP = 28;
 export const solutionGap = (spacing: number) =>
   Math.max(MIN_SOLUTION_GAP, spacing);
 
-/** 나눠 실은 해설 한 조각 — 문장 `[from, to)`. 번호 · 정답 줄은 첫 조각(`from` 0)에만 있다. */
+/**
+ * 나눠 실은 해설 한 조각 `[from, to)`. 번호 · 정답 줄은 첫 조각(`from` 0)에만 있다.
+ * 수학은 문장 차례, 영어(`px`)는 해설 안의 높이다 — 영어는 글줄 사이에서 자르고 문제지처럼 `PieceClip` 으로 그 구간만 보인다.
+ */
 export interface SolutionPiece {
   from: number;
   to?: number;
+  px?: true;
+}
+export interface MeasuredSolution {
+  height: number;
+  flow?: FlowInfo;
+  /** 영어 해설 — 한 단에 들어가도 남은 자리만큼 싣고 잇는다. 없으면(수학) 한 단보다 긴 것만 나눈다. */
+  anywhere?: boolean;
 }
 /** 조각마다 더 드는 높이 — 문단 여백과, 문장 사이 선이 글줄 상자의 끝과 어긋나는 몫. */
 const PIECE_ALLOWANCE = 8;
@@ -47,7 +57,7 @@ export interface AnswerPageLayout {
   solutionIndices: number[];
   /** Scales apply only to legacy-compatible, individually oversized solutions. */
   scales: number[];
-  /** 한 단보다 긴 해설의 이 단 몫 — 글자를 줄이지 않고 문장 사이에서 나눠 다음 단으로 잇는다. */
+  /** 나눠 실은 해설의 이 단 몫 — 글자를 줄이지 않고 다음 단으로 잇는다. */
   pieces?: (SolutionPiece | undefined)[];
   splitIndex: number;
   indices: number[];
@@ -121,7 +131,7 @@ export function packAnswerRows(
 }
 export function paginateAnswerPages(
   rows: AnswerKeyRow[],
-  solutions: { index: number; height: number; flow?: FlowInfo }[],
+  solutions: ({ index: number } & MeasuredSolution)[],
   config: {
     available: number;
     headingHeight: number;
@@ -162,7 +172,7 @@ export function paginateAnswerPages(
     used += row.height;
   }
   let next = 0;
-  // 한 단보다 긴 해설을 자르는 중이면 다음 조각의 시작
+  // 해설을 자르는 중이면 다음 조각의 시작
   let from = 0;
   let fromLines = 0;
   let fromStep = 0;
@@ -186,11 +196,15 @@ export function paginateAnswerPages(
         const item = solutions[next];
         const gap = count ? config.gap : 0;
         const room = budget - columnUsed - gap;
-        const rest = item.height - from + (from > 0 ? PIECE_ALLOWANCE : 0);
-        // 빈 단에 들어가는 해설은 통째로 옮긴다 — 한 단보다 긴 것만 자른다
+        // 영어 조각은 잰 높이 그대로 잘라 보이므로 더 드는 높이가 없다
+        const allowance = item.anywhere ? 0 : PIECE_ALLOWANCE;
+        const rest = item.height - from + (from > 0 ? allowance : 0);
+        // 수학 — 빈 단에 들어가는 해설은 통째로 옮기고 한 단보다 긴 것만 자른다. 영어 — 남은 자리마다 잇는다
         const cut =
-          rest > room && item.flow && item.height > config.available
-            ? bestCut(item.flow, from, fromLines, room - PIECE_ALLOWANCE)
+          rest > room &&
+          item.flow &&
+          (item.anywhere || item.height > config.available)
+            ? bestCut(item.flow, from, fromLines, room - allowance)
             : undefined;
         // A normal solution moves intact; it is never shrunk into a remainder.
         if (rest > room && !cut && (count || page.keyRows.length)) break;
@@ -199,7 +213,11 @@ export function paginateAnswerPages(
         if (!page.indices.includes(item.index)) page.indices.push(item.index);
         page.scales.push(scale);
         page.pieces!.push(
-          from > 0 || cut ? { from: fromStep, to: cut?.step } : undefined,
+          from === 0 && !cut
+            ? undefined
+            : item.anywhere
+              ? { from, to: cut?.y ?? item.height, px: true }
+              : { from: fromStep, to: cut?.step },
         );
         if (cut) {
           from = cut.y;

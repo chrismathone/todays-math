@@ -24,7 +24,13 @@ import {
   type PassageType,
 } from "../passage-engine/types";
 import { broken, linksOf, strain, type Link } from "./cohesion";
-import { grammarHits, hitsBy, RULES, type GrammarHit } from "./grammar";
+import {
+  grammarHits,
+  hitsBy,
+  RULES,
+  TAKES_THAT,
+  type GrammarHit,
+} from "./grammar";
 import { EVERY_RULE } from "./grammarMiddle";
 import { middlePoint } from "./middlePoints";
 import {
@@ -247,6 +253,12 @@ const grammar: Generator = (passage, ask, random) => {
     odd.rule === "because" &&
     hit.sentence === odd.sentence &&
     !passage.text.slice(odd.to, hit.from).includes(",");
+  // «situations where people are finding out that they like» 는 where 를 which 로 고쳐도 빈 목적어가 채워진다 — what 이 답이면 앞의
+  // 관계부사 · 전치사 + which 에는 밑줄을 두지 않는다
+  const takesTheGap = (odd: Placed, hit: Placed) =>
+    odd.rule === "what" &&
+    hit.sentence === odd.sentence &&
+    /^(?:relative-adverb|prep-which)$/.test(hit.rule);
   for (const answer of answersFrom(ask, random)) {
     for (const odd of shuffled(odds, random)) {
       const pick = (pool: Placed[], count: number, taken: Placed[]) => {
@@ -264,7 +276,7 @@ const grammar: Generator = (passage, ask, random) => {
       for (let turn = 0; turn < 6; turn++) {
         const pool = shuffled(hits, random);
         const before = pick(
-          pool.filter(({ to }) => to < odd.from),
+          pool.filter((hit) => hit.to < odd.from && !takesTheGap(odd, hit)),
           answer - 1,
           [odd],
         );
@@ -315,7 +327,7 @@ const grammar: Generator = (passage, ask, random) => {
       evidence: [passage.sentences[odd.sentence].text],
       explanation: `${odd.why} ${fixes(odd.wrong, odd.right)}`,
       level: odd.level,
-      levelReason: `${odd.point}을 문장 구조에 대어 본다.`,
+      levelReason: `${josa(odd.point, "을/를")} 문장 구조에 대어 본다.`,
       skills: [odd.point],
     },
   };
@@ -763,6 +775,33 @@ const leadOf = ({ tokens }: Sentence) => {
     : first.low;
 };
 
+/**
+ * 두 토막이 모두 앞의 것을 가리키며 시작하는데(Such pictures … / these images …) 뒤 토막의 이름이 앞에 그대로 나온 적이 없으면, 둘이 같은 것을
+ * 가리켜 서로 바꾸어도 이어질 수 있다.
+ */
+function sameThing(links: Link[], firsts: number[]): boolean {
+  const pointing = firsts.map((first) =>
+    links
+      .filter(
+        ({ to, kind }) => to === first && (kind === "sums" || kind === "again"),
+      )
+      .map(({ kind, says }) => ({
+        vague: kind === "sums",
+        many: /^(?:these|those)\b|^such\b.*s$/i.test(says),
+      })),
+  );
+  return pointing.some((later, i) =>
+    later.some(
+      ({ vague, many }) =>
+        vague &&
+        pointing
+          .slice(0, i)
+          .flat()
+          .some((earlier) => earlier.many === many),
+    ),
+  );
+}
+
 const order: Generator = (passage, ask, random) => {
   const { sentences, text } = passage;
   const n = sentences.length;
@@ -841,6 +880,7 @@ const order: Generator = (passage, ask, random) => {
           .map((first) => leadOf(sentences[first]))
           .filter(Boolean);
         if (new Set(leads).size < leads.length) continue;
+        if (sameThing(links, [a, b, c])) continue;
         const score = weakest - Math.max(0, spread - 2);
         found.add(`${a}-${b}-${c}`, { cuts: [a, b, c], score });
       }
@@ -987,6 +1027,12 @@ const insertion: Generator = (passage, ask, random) => {
       if (own < 0 || from < 0 || gaps.length < 5) continue;
       // 평가원 문항은 마지막 자리 뒤에도 늘 문장이 있다 — 글의 맨 끝은 읽지 않고도 지워진다
       if (gaps[4] === n - 1) continue;
+      // «That is why …» 는 그 앞 문장도 까닭이 되기 쉬워, 주어진 문장을 그 뒤에 두어도 읽힌다
+      if (
+        gaps.includes(out + 1) &&
+        /^(?:That|This) is (?:why|the reason)\b/.test(sentences[out + 1].text)
+      )
+        continue;
       const wrong = gaps.filter((gap) => gap !== out - 1);
       const weakest = Math.min(
         ...wrong.map((gap) => strain(links, placedAfter(n, out, gap))),
@@ -999,8 +1045,24 @@ const insertion: Generator = (passage, ask, random) => {
       );
       // 주어진 문장이 지닌 This 는 어느 자리에 넣어도 바로 앞 문장을 받는다 — 그것만으로는 막지 못한다.
       // 뒤 문장의 This 도 «This is a pulley.»처럼 이름만 붙이면 앞 문장이 바뀌어도 받는다
+      // «This machine … It shows …» — 주어진 문장이 이미 앞의 것을 가리키며 시작하면 뒤의 It 도 그 앞의 것을 바로 받을 수 있다
+      const passed = (pronoun: string) =>
+        links.some(
+          ({ to, kind, says }) =>
+            to === out &&
+            ["sums", "again", "pronoun"].includes(kind) &&
+            sentences[out].text.toLowerCase().startsWith(says.toLowerCase()) &&
+            // This is the work that vague words do. They … — They 는 This 가 아니라 새로 나온 vague words 를 받는다
+            /^the/i.test(says) === /^the/i.test(pronoun),
+        );
       const held = (link: Link) =>
         sure(link) &&
+        !(
+          link.kind === "pronoun" &&
+          link.from === out &&
+          /^(?:it|its|they|their|he|she|his|her)$/i.test(link.says) &&
+          passed(link.says)
+        ) &&
         !(
           /^(?:this|that)$/i.test(link.says) &&
           (link.to === out || NAMING.test(sentences[link.to].text))
@@ -1148,6 +1210,45 @@ const FREE_TIME = (span: Word1[], i: number) =>
     : ["subj", "it", "det", "poss", "noun", "name"].includes(
         span[i + 2]?.tag ?? "",
       ));
+/** had stopped carrying water years earlier ↔ had years earlier stopped … — 때를 말하는 두 낱말도 자리를 옮긴다 */
+const FREE_SPAN = (span: Word1[], i: number) =>
+  /^(?:minute|hour|day|week|month|year|decade|century|centurie|moment)s?$/.test(
+    span[i].low,
+  ) && /^(?:earlier|later|before|ago|afterward)$/.test(span[i + 1]?.low ?? "");
+/** they wait longest ↔ the longest — 관사가 있으면 동사 뒤의 최상급에도 붙일 수 있다 */
+const FREE_MOST = (span: Word1[], i: number) =>
+  /^(?:longest|most|least|best|fastest|hardest|earliest|latest|closest|farthest)$/.test(
+    span[i].low,
+  ) &&
+  span[i - 1]?.tag === "verb" &&
+  // absorb most of the sunlight · make best use 는 명사구의 앞자리다
+  !["prep", "adj", "noun", "det", "poss"].includes(span[i + 1]?.tag ?? "") &&
+  span.some(({ low }) => low === "the");
+/** a critic shows that one claim … ↔ one critic … a claim · a screening would be a choice ↔ a choice would be a screening */
+const swaps = (span: Word1[]) => {
+  // 첫 글자가 대문자면 그 낱말이 문장의 첫말로 정해져 있다
+  if (/^(?:An?|One)$/.test(span[0].text)) return false;
+  // a line can become one 의 one 은 홀로 선 말이라 a 와 맞바꾸지 못한다
+  if (
+    span.some(({ low }) => /^an?$/.test(low)) &&
+    span.some(
+      ({ low }, i) =>
+        low === "one" && ["adj", "noun"].includes(span[i + 1]?.tag ?? ""),
+    )
+  )
+    return true;
+  const be = span.findIndex(({ tag }) => tag === "be");
+  const named = (part: Word1[]) =>
+    /^an?$/.test(part[0]?.low ?? "") &&
+    (part[part.length - 1].tag === "noun" ||
+      part[part.length - 1].form === "ing") &&
+    part.every(({ tag }) => ["det", "adj", "noun", "verb"].includes(tag));
+  return (
+    be > 1 &&
+    named(span.slice(0, span[be - 1].tag === "modal" ? be - 1 : be)) &&
+    named(span.slice(be + 1))
+  );
+};
 /** serves you better ↔ better serves you — 목적어 뒤에서 동사를 꾸미는 말. make the soup better 의 보어는 아니다 */
 const FREE_BETTER = (span: Word1[], i: number) =>
   /^(?:better|best|more|less|most)$/.test(span[i].low) &&
@@ -1313,8 +1414,22 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     )
   )
     return true;
-  // the tongue alone cannot give … ↔ the tongue cannot give … alone
-  if (lows.slice(0, -1).includes("alone")) return true;
+  // the tongue alone cannot give … ↔ the tongue cannot give … alone · if I claim it alone ↔ if I alone claim it
+  if (lows.includes("alone")) return true;
+  // the owner gave him two papers first ↔ the owner first gave him two papers
+  if (lows.length > 2 && lows.at(-1) === "first") return true;
+  // we can make safe decisions ourselves ↔ we ourselves can make safe decisions
+  if (span.at(-1)!.tag === "self" && span.at(-2)?.tag === "noun") return true;
+  // the remaining time ↔ the time remaining
+  if (lows.includes("remaining")) return true;
+  // an arrangement that fails costs little to give up ↔ to give up an arrangement that fails costs little
+  const costs = lows.findIndex((low) => /^(?:costs?|takes?|took)$/.test(low));
+  if (
+    costs > 0 &&
+    lows[0] !== "it" &&
+    span.slice(costs).some(({ tag }) => tag === "to")
+  )
+    return true;
   // I do not know a single sign ↔ not a single sign do I know
   if (
     span.some(({ low }, i) => low === "not" && span[i - 1]?.tag === "do") &&
@@ -1528,6 +1643,59 @@ function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
       ].join(" "),
     ];
   }
+  // my throat was so sore that … ↔ so sore was my throat that …
+  const so = span.findIndex(
+    ({ low }, i) =>
+      low === "so" &&
+      i > 1 &&
+      span[i - 1].tag === "be" &&
+      span[i + 1]?.tag === "adj" &&
+      span[i + 2]?.low === "that",
+  );
+  if (
+    so > 0 &&
+    span
+      .slice(0, so - 1)
+      .every(({ tag }) =>
+        ["det", "poss", "num", "adj", "noun", "name", "subj", "it"].includes(
+          tag,
+        ),
+      )
+  )
+    return [
+      [
+        ...span.slice(so, so + 2),
+        span[so - 1],
+        ...span.slice(0, so - 1),
+        ...span.slice(so + 2),
+      ]
+        .map(({ text }) => text)
+        .join(" "),
+    ];
+  // complete involvement is what you want ↔ what you want is complete involvement
+  const what = span.findIndex(
+    ({ low }, i) => low === "what" && i > 1 && span[i - 1].tag === "be",
+  );
+  if (hit.rule === "what" && what > 0) {
+    const from = ["sub", "that"].includes(span[0].tag) ? 1 : 0;
+    const subject = span.slice(from, what - 1);
+    if (
+      subject.length &&
+      subject.every(({ tag }) =>
+        ["det", "poss", "num", "adj", "noun", "name"].includes(tag),
+      )
+    )
+      return [
+        [
+          ...span.slice(0, from),
+          ...span.slice(what),
+          span[what - 1],
+          ...subject,
+        ]
+          .map(({ text }) => text)
+          .join(" "),
+      ];
+  }
   if (hit.rule !== "prep-which") return [];
   const [prep, which] = hit.right.split(" ");
   const at = phrase.indexOf(hit.right);
@@ -1621,6 +1789,39 @@ const wordOrder: Generator = (passage, ask, random) => {
               tokens[start - 2]?.tag === "noun"))
         )
           continue;
+        // a child building | a block tower may not know … — 앞 동사의 목적어를 주어처럼 떼면 딴말이 된다
+        const lead = tokens[start - 1];
+        if (
+          verbAt > 0 &&
+          lead?.tag === "verb" &&
+          !TAKES_THAT.test(lead.base ?? "") &&
+          (["modal", "be", "have", "do"].includes(span[verbAt].tag) ||
+            ["s", "past"].includes(span[verbAt].form ?? ""))
+        )
+          continue;
+        // Giving | more stalls to the line is fair · without | help it may not survive — 앞말의 목적어에서 끊으면 뒤의 동사는 다른 주어의 것이다
+        if (
+          verbAt > 0 &&
+          (lead?.form === "ing" || lead?.tag === "prep") &&
+          ["det", "poss", "num", "adj", "noun"].includes(span[0].tag)
+        ) {
+          const main = span.findIndex(({ tag, form }) =>
+            ["modal", "be", "have", "do"].includes(tag)
+              ? true
+              : tag === "verb" && (form === "s" || form === "past"),
+          );
+          if (
+            main > 0 &&
+            !span.slice(0, main).some(
+              ({ tag, low }, i) =>
+                ["that", "wh", "sub"].includes(tag) ||
+                // spending | more than it changes the amount — than 뒤의 동사는 제 주어를 데리고 있다
+                low === "than" ||
+                (tag === "to" && span[i + 1]?.form === "base"),
+            )
+          )
+            continue;
+        }
         // an animal or | plant that can expect a long life — 관사를 앞말과 나눠 써 a 가 plant 앞에도 온다
         if (
           tokens[start - 1]?.tag === "conj" &&
@@ -1641,8 +1842,28 @@ const wordOrder: Generator = (passage, ask, random) => {
               token.tag === "name" ||
               /['’-]/.test(token.text) ||
               FREE_ADVERB(token, span[i + 1]) ||
-              FREE_TIME(span, i),
-          )
+              FREE_TIME(span, i) ||
+              FREE_SPAN(span, i) ||
+              // please let me know ↔ let me know please
+              span[i].low === "please" ||
+              // stays the same no matter who is watching ↔ no matter who is watching, …
+              (i > 0 &&
+                span[i].low === "no" &&
+                span[i + 1]?.low === "matter") ||
+              // a higher stage of development ↔ a stage of higher development
+              (span[i].tag === "adj" &&
+                /er$/.test(span[i].low) &&
+                span[i + 1]?.tag === "noun" &&
+                span[i + 2]?.low === "of" &&
+                span[i + 3]?.tag === "noun") ||
+              // which file is the newest ↔ which is the newest file
+              (span[i].low === "which" &&
+                span[i + 1]?.tag === "noun" &&
+                span[i + 2]?.tag === "be" &&
+                span[i + 3]?.low === "the") ||
+              FREE_MOST(span, i),
+          ) ||
+          swaps(span)
         )
           continue;
         // What … is ~ 는 앞뒤를 바꾸어도 말이 된다
@@ -1844,6 +2065,48 @@ const onForm = ({ rule, why, wrong }: Placed): string[] =>
   rule === "to-object" && /^동사 (?:plan|decide) /.test(why)
     ? [`on ${wrong}`]
     : [];
+/** forces us to notice 자리에 forces us into noticing 을 쓴 답도 두 낱말로 맞다 */
+const intoForm = ({ rule, why, right }: Placed): string[] =>
+  rule === "object-to" &&
+  /^동사 (?:force|lead|persuade)의 /.test(why) &&
+  /^to \w+$/.test(right)
+    ? [`into ${formsOf(right.slice(3)).ing}`]
+    : [];
+/** the burden of proving that … 자리에 of proof that … 을 쓴 답도 한 낱말로 맞다 */
+const THAT_NOUN: Record<string, string> = {
+  announcing: "announcement",
+  arguing: "argument",
+  assuming: "assumption",
+  believing: "belief",
+  concluding: "conclusion",
+  discovering: "discovery",
+  knowing: "knowledge",
+  proving: "proof",
+  realizing: "realization",
+  suggesting: "suggestion",
+};
+const nounForm = ({ why, right }: Placed): string[] =>
+  /^전치사 .*\(that …\)/.test(why) && THAT_NOUN[right]
+    ? [THAT_NOUN[right]]
+    : [];
+/** «are (use) for different things» 에 useful 을, «are (build) on this idea» 에 building 을 쓴 답도 한 낱말로 맞다 */
+const PASSIVE_TOO: Record<string, string> = {
+  "used for": "useful",
+  "built on": "building",
+};
+function besidePassive(
+  passage: Passage,
+  { rule, sentence, to, right }: Placed,
+): string[] {
+  if (rule !== "passive") return [];
+  const { text, start } = passage.sentences[sentence];
+  const [next = ""] = /^ \w+/.exec(text.slice(to - start)) ?? [];
+  // familiar enough to be (recognize) by the second — recognizable 도 맞다
+  if (right === "recognized" && next === " by")
+    return ["recognizable", "recognisable"];
+  const other = PASSIVE_TOO[`${right}${next}`];
+  return other ? [other] : [];
+}
 const wordForm: Generator = (passage, ask, random) => {
   const pool = placedHits(passage, ask.grade).flatMap((hit) => {
     const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
@@ -1919,6 +2182,9 @@ const wordForm: Generator = (passage, ask, random) => {
         accepted: three.map((hit) => [
           ...otherSpellings(hit.right),
           ...onForm(hit),
+          ...intoForm(hit),
+          ...nounForm(hit),
+          ...besidePassive(passage, hit),
         ]),
         criteria: three.map(({ right, point }, i) => ({
           what: `${right} — ${point}`,

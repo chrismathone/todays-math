@@ -184,6 +184,12 @@ export function englishRouteAllowed(
     return library && method === "POST";
   if (path === "/api/english/questions/resolve")
     return library && method === "POST";
+  // 지문 문항 은행으로 엮는 시험지 — 같은 화면이라 같은 메뉴다
+  if (path === "/api/english/questions/bank/scopes") return library && read;
+  if (
+    /^\/api\/english\/questions\/bank\/(candidates|compose|resolve)$/.test(path)
+  )
+    return library && method === "POST";
   if (path === "/api/english/passages")
     return bank && (read || method === "POST");
   if (path === "/api/english/passages/import") return bank && method === "POST";

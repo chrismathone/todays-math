@@ -9,8 +9,16 @@ export type VerbForm = "base" | "s" | "ing" | "past" | "pp";
 export type Forms = Record<VerbForm, string>;
 
 const split = (text: string) => text.trim().split(/\s+/);
-export const NOUNS = new Set(split(lists.n));
-export const VERBS = new Set(split(lists.v));
+/** 낱말표에 명사로도 올라 있지만 명사로 쓰지 않는 말 */
+const NEVER_NOUN = new Set(
+  split("downsize endanger generate offend proclaim shoplift"),
+);
+export const NOUNS = new Set(
+  split(lists.n).filter((word) => !NEVER_NOUN.has(word)),
+);
+/** 낱말표에 동사로 올라 있지 않지만 글에 동사로 나오는 말 */
+const MORE_VERBS = split("favor undermine");
+export const VERBS = new Set([...split(lists.v), ...MORE_VERBS]);
 export const ADJECTIVES = new Set(split(lists.a));
 export const ADVERBS = new Set(split(lists.r));
 
@@ -23,7 +31,7 @@ cling clung clung/come came come/cost cost cost/creep crept crept/cut cut cut/de
 drink drank drunk/drive drove driven/eat ate eaten/fall fell fallen/feed fed fed/feel felt felt/fight fought fought/find found found
 flee fled fled/fling flung flung/fly flew flown/forbid forbade forbidden/forget forgot forgotten/forgive forgave forgiven
 freeze froze frozen/get got got/give gave given/go went gone/grind ground ground/grow grew grown/hang hung hung/have had had
-hear heard heard/hide hid hidden/hit hit hit/hold held held/hurt hurt hurt/keep kept kept/kneel knelt knelt/know knew known/lay laid laid
+hear heard heard/overhear overheard overheard/hide hid hidden/hit hit hit/hold held held/hurt hurt hurt/keep kept kept/kneel knelt knelt/know knew known/lay laid laid
 lead led led/leave left left/lend lent lent/let let let/lie lay lain/light lit lit/lose lost lost/make made made/mean meant meant
 meet met met/mistake mistook mistaken/pay paid paid/put put put/quit quit quit/read read read/rebuild rebuilt rebuilt/ride rode ridden
 ring rang rung/rise rose risen/run ran run/say said said/see saw seen/seek sought sought/sell sold sold/send sent sent/set set set
@@ -149,7 +157,7 @@ export const SAME_NUMBER = new Set(
 /** 사람의 무리 — 무리가 하는 일을 말할 때 영국 영어는 복수 동사를 쓴다(The town were choosing …) */
 export const GROUPS = new Set(
   split(
-    "town village city school army navy choir orchestra jury panel board squad herd flock gang party household neighborhood",
+    "corporation town village city school army navy choir orchestra jury panel board squad herd flock gang party household neighborhood",
   ),
 );
 /** 앞의 -ing 와 한 이름이 되는 말 — voting day · washing machine */
@@ -171,9 +179,14 @@ export const pluralOf = (noun: string) =>
     : sibilant.test(noun)
       ? `${noun}es`
       : `${noun}s`);
+/** 단수형은 수를 묻지 않아도 복수형은 분명한 복수인 무리 — into groups · some families */
+const PLURAL_GROUPS = split(
+  "team company club committee council government firm band union family audience group class crowd couple pair",
+);
 const pluralIndex = new Map<string, string>();
 for (const noun of NOUNS)
   if (!SAME_NUMBER.has(noun)) pluralIndex.set(pluralOf(noun), noun);
+for (const noun of PLURAL_GROUPS) pluralIndex.set(pluralOf(noun), noun);
 export type Number_ = "sg" | "pl";
 export interface NounReading {
   base: string;
@@ -185,6 +198,8 @@ export function nounReading(word: string): NounReading | null {
   const base = pluralIndex.get(lower);
   if (base) return { base, number: "pl" };
   if (NOUNS.has(lower)) return { base: lower, number: "sg" };
+  // man+ages · gene+rates — 아는 동사의 꼴은 겹낱말로 짐작하지 않는다
+  if (verbIndex.has(lower) && !/ing$/.test(lower)) return null;
   // «classmates» · «caregivers» 처럼 목록에 없는 낱말은 뒤쪽이 아는 명사일 때만
   for (let at = 3; at <= lower.length - 3; at++) {
     const tail = lower.slice(at);
@@ -210,7 +225,7 @@ const ADVERB_OF: Record<string, string> = {
 /** 부사 꼴이 다른 뜻이거나, 형용사 꼴 그대로 부사로도 쓰는 말 — 형용사와 부사를 가르는 문항에 쓰지 않는다 */
 const EITHER = new Set(
   split(
-    "fast hard late early high low deep near close right wrong straight wide long short free just most pretty daily weekly monthly yearly likely friendly lovely lonely elderly silly ugly lively only cheap loud quick slow direct tight clear fine even still first last next light flat sharp clean sure afraid alive alike alone asleep awake aware ashamed able worth bare due available",
+    "fast hard late early high low deep near close right wrong straight wide long short free just most pretty daily weekly monthly yearly likely friendly lovely lonely elderly silly ugly lively only cheap loud quick slow direct tight clear fine even still first last next light flat sharp clean sure afraid alive alike alone asleep awake aware ashamed able worth bare due available present",
   ),
 );
 export function adverbOf(adjective: string): string | null {
@@ -271,6 +286,11 @@ export function otherSpellings(words: string): string[] {
       new RegExp(`\\b(${ONE_L})(l?)(ed|ing)\\b`, "gi"),
       (_, stem: string, l: string, end: string) =>
         `${stem}${l ? "" : "l"}${end}`,
+    )
+    // honor ↔ honour
+    .replace(
+      /\b(hon|col|fav|lab|behavi|neighb|harb|rum|flav)or(s|ed|ing|ful|able)?\b/gi,
+      "$1our$2",
     );
   return other === words ? [] : [other];
 }

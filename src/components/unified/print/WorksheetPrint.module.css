@@ -109,15 +109,19 @@
   .page {
     margin: 0;
   }
-  /* Fractional zoom changes line breaks in KaTeX and table cells. Give
-     the thumbnail the strip's size, then scale the already laid-out A4. */
-  .screenPreview .document:has([data-reasoning-rubric]) {
+  /* Fractional zoom changes line breaks in KaTeX and table cells, and line
+     heights in the pixel windows of split English items. Give the thumbnail
+     the strip's size, then scale the already laid-out A4. */
+  .screenPreview
+    .document:has(:is([data-reasoning-rubric], [data-flow-piece])) {
     width: calc(210mm * var(--paper-strip-scale, 1));
     height: calc(297mm * var(--paper-strip-scale, 1));
     overflow: clip;
     box-shadow: 0 3px 12px #243d6020;
   }
-  .screenPreview .document:has([data-reasoning-rubric]) > .page {
+  .screenPreview
+    .document:has(:is([data-reasoning-rubric], [data-flow-piece]))
+    > .page {
     zoom: 1;
     transform-origin: top left;
     transform: scale(var(--paper-strip-scale, 1));

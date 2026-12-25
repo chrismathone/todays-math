@@ -46,6 +46,33 @@ describe("사전", () => {
   });
 });
 
+describe("each · every 의 수 일치", () => {
+  const asked = (text: string) =>
+    grammarHits(text)
+      .filter(({ rule }) => rule === "agree-each")
+      .map(({ why }) => why);
+  it.each([
+    // 주어는 the effect · the aim 이다 — each 가 꾸미는 말은 of 의 목적어다
+    "As the effect of each dose disappears, the pain returns.",
+    "The primary aim of each picture is to illustrate the text.",
+    // 주어는 the suspicion 이다 — every promise 는 accompany 의 목적어다
+    "The suspicion that used to accompany every promise does not arise.",
+  ])("주어가 아니면 묻지 않는다: %s", (sentence) => {
+    expect(asked(sentence)).toEqual([]);
+  });
+  it.each([
+    [
+      "Because each addition seems reasonable, the list grows.",
+      "each addition",
+    ],
+    ["Not every turtle is a swimmer.", "every turtle"],
+    ["We can make sure every line sounds right.", "every line"],
+    ["It measures how rapidly each piece arrives.", "each piece"],
+  ])("주어면 묻는다: %s", (sentence, subject) => {
+    expect(asked(sentence)).toEqual([expect.stringContaining(`(${subject})`)]);
+  });
+});
+
 describe("해설이 짚는 목적어와 꾸밈을 받는 말", () => {
   const nouns = (text: string) =>
     grammarHits(text).filter(({ rule }) => rule === "participle-after-noun");
@@ -131,6 +158,21 @@ describe("수동태 — to 가 이어질 때", () => {
     expect(passive("We know what the crowd is expected to do.")).toEqual([]);
     expect(passive("The crowd is expected to be quiet.")).toEqual([]);
     expect(passive("The letter was sent to the school.")).toHaveLength(1);
+  });
+});
+
+describe("수동태의 해설 — by", () => {
+  it("by 뒤가 하는 쪽인지 방법 · 기준 · 까닭인지 가리지 않고 맞는 말만 한다", () => {
+    for (const sentence of [
+      "The medicine should be judged by whether you feel better.",
+      "The members are chosen by lottery.",
+      "The old light was replaced by a new one.",
+    ]) {
+      const why = grammarHits(sentence).find(
+        ({ rule }) => rule === "passive",
+      )?.why;
+      expect(why, sentence).toContain("뒤에 목적어 없이 by가 이어지므로");
+    }
   });
 });
 
@@ -534,6 +576,30 @@ describe("품사", () => {
     // 첫머리의 -ed 는 뒤에 주어와 동사가 오면 명사를 꾸민다
     ["Hooked fruits can bother people.", "hooked", "adj"],
     ["He hooked fruits on the wire.", "hooked", "verb"],
+    // 명사 뒤의 «records of …» 는 동사가 아니라 명사다
+    ["The salary records of public workers had been lost.", "records", "noun"],
+    ["The soup tastes of garlic.", "tastes", "verb"],
+    // 낱말표에 명사로 잘못 든 말 — «Frequency generates part of …» 의 해설이 «주어가 복수 명사(generates)»로 나갔다
+    [
+      "Frequency, in this sense, generates part of the demand.",
+      "generates",
+      "verb",
+    ],
+    ["Frequency, in this sense, generates part of the demand.", "part", "noun"],
+    // man + ages 처럼 쪼개져 명사가 되던 동사
+    ["The captain, with one friend, manages the club.", "manages", "verb"],
+    ["Her brother, at last, proposes a plan.", "proposes", "verb"],
+    // one … after another 는 거기서 끝난다 — 뒤의 원형은 another 가 거느리는 명사가 아니다
+    [
+      "They heard one speaker after another describe a perfect track.",
+      "describe",
+      "verb",
+    ],
+    [
+      "Another adult, with the same number, lies awake in pain.",
+      "awake",
+      "adj",
+    ],
   ])("%s — %s 는 %s", (sentence, word, want) => {
     expect(tagOf(sentence, word)).toBe(want);
   });
@@ -667,6 +733,21 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("An archer whose target is hidden may miss.", "hidden → hiding");
     never("The words are still lost in the noise.", "lost → losing");
     never("The real task is put off.", "put → putting");
+    // 2026-12-25 둘째 바퀴의 글에서 — 답이 없는 문항과 틀린 해설(«선행사가 단수 명사 no matter»)이 나왔다
+    never(
+      "The report said that the salary records of public workers had been lost.",
+      "records → record",
+    );
+    never("The smell is bad no matter who owns the food.", "owns → own");
+    never(
+      "Frequency, in this sense, generates part of the demand.",
+      "part → parts",
+    );
+    never("Another adult, in the same room, lies awake.", "awake → awakes");
+    never(
+      "They heard one speaker after another describe a perfect track.",
+      "another → other",
+    );
     never("She intends to answer later.", "to answer → answering");
     never(
       "They feel at home among brightly painted copies.",
@@ -752,5 +833,199 @@ describe("어법 — 물으면 안 되는 자리", () => {
       "It was only a row of letters that her eyes passed over.",
       "that → what",
     );
+  });
+});
+
+/** 2026-12-25 — 중1 ~ 고3 의 7 ~ 9묶음에서 뽑은 326문항을 직접 읽고 찾은 것 */
+describe("둘째 바퀴의 고등 문항을 읽고 찾은 자리", () => {
+  const why = (sentence: string, right: string) =>
+    grammarHits(sentence)
+      .filter((hit) => hit.right === right)
+      .map((hit) => hit.why)
+      .join(" / ");
+  const asks = (sentence: string, rule: string) =>
+    grammarHits(sentence).some((hit) => hit.rule === rule);
+
+  it("끼어든 말을 닫는 쉼표 뒤의 which 는 that 도 맞으니 묻지 않는다", () => {
+    for (const sentence of [
+      "It was a low hum, he said, which rose with his speed.",
+      "It was a plan, however, which failed at once.",
+      "Look for small clues, like a broken rope, which are easy to miss.",
+    ])
+      expect(asks(sentence, "comma-which"), sentence).toBe(false);
+    for (const sentence of [
+      "We will start at ten, an hour later, at Corley Dock, which is far from here.",
+      "By the time the fingers open, the brain, which has watched them, is ready.",
+      "Colleagues, meanwhile, speak of investing in each other, which implies a duty.",
+      "The wind slows down, which allows the plant to grow.",
+    ])
+      expect(asks(sentence, "comma-which"), sentence).toBe(true);
+  });
+  it("관계절 안의 see 는 뒤의 본동사를 목적격 보어로 삼지 않는다", () => {
+    expect(
+      asks("Colleagues who see the signal hesitate to approach.", "perceive"),
+    ).toBe(false);
+    expect(
+      asks("Parents who let the child decide the matter.", "causative"),
+    ).toBe(false);
+    expect(
+      asks("It is a sticker that lets them know the price.", "causative"),
+    ).toBe(true);
+    expect(asks("You will see the delay grow each day.", "perceive")).toBe(
+      true,
+    );
+    expect(
+      asks("Neighbors who see a man running call for help.", "perceive"),
+    ).toBe(true);
+  });
+  it("전치사 뒤의 one of 는 주어가 아니다", () => {
+    expect(
+      asks(
+        "Whoever loses a job at one of those restaurants spends less.",
+        "agree-one-of",
+      ),
+    ).toBe(false);
+    expect(asks("One of the students is copying it.", "agree-one-of")).toBe(
+      true,
+    );
+  });
+  it("because · when 절 앞의 초점 부사는 그 절을 꾸민다고 적는다", () => {
+    expect(
+      why(
+        "The contract has survived precisely because it changes.",
+        "precisely",
+      ),
+    ).toBe(
+      "뒤에 이어지는 because절을 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.",
+    );
+    expect(why("The rule served mainly as a measure.", "mainly")).toMatch(
+      /^동사\(served\)를/,
+    );
+    expect(why("He spoke gently because she slept.", "gently")).toMatch(
+      /^동사\(spoke\)를/,
+    );
+  });
+  it("부사 well 과 비교급을 형용사라 하지 않는다", () => {
+    expect(why("They know perfectly well that it is late.", "perfectly")).toBe(
+      "뒤의 부사(well)를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.",
+    );
+    expect(why("Paper began selling slightly faster.", "slightly")).toBe(
+      "뒤의 비교급(faster)을 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.",
+    );
+    expect(why("The answer is perfectly clear.", "perfectly")).toMatch(
+      /^뒤의 형용사\(clear\)를/,
+    );
+  });
+  it("선행사와 주어를 끝까지 바로 적는다", () => {
+    expect(
+      why("She ran past thirty animals that stood in the light.", "that"),
+    ).toContain("앞에 선행사(thirty animals)가 있고");
+    expect(
+      why(
+        "There is no room in machines that travel actual streets, where predictions fail and people are hurt.",
+        "where",
+      ),
+    ).toContain("선행사(actual streets)가");
+    expect(why("The example set by classmates is absent.", "is")).not.toContain(
+      "the example set",
+    );
+  });
+  it("as though 는 «마치 ~인 것처럼»으로 적는다", () => {
+    expect(why("She spoke as though she were reading.", "though")).toBe(
+      "as와 함께 「마치 ~인 것처럼」이라는 뜻으로 절(she were …)을 이끌므로 전치사가 아니라 접속사 though를 써야 한다.",
+    );
+  });
+  it("to부정사 앞의 what 은 의문사다", () => {
+    expect(why("They could not work out what to demand next.", "what")).toBe(
+      "뒤에 to부정사(to demand)가 와 「무엇을 ~할지」라는 뜻이 되므로 의문사 what을 써야 한다.",
+    );
+  });
+  it("해설에 옮겨 적는 말을 엉뚱한 데까지 늘리지 않는다", () => {
+    expect(
+      why("It becomes practice in acting angry rather than calm.", "acting"),
+    ).toContain("이어지는 말(angry)을");
+    expect(
+      why(
+        "Some may lose jobs because of a boom shoppers never created.",
+        "because of",
+      ),
+    ).toContain("명사구(a boom)가");
+    expect(
+      why("Instead of answering right away, she opened a drawer.", "answering"),
+    ).not.toContain("(right)");
+    expect(why("Hundreds of years ago, spies hid letters.", "hid")).toContain(
+      "(Hundreds of years ago)",
+    );
+  });
+  it("쉼표 뒤에 따로 선 명사구의 -ing 는 꾸민다고 적지 않는다", () => {
+    expect(
+      why(
+        "The links are often renewed, each tower serving the traveler for a while.",
+        "serving",
+      ),
+    ).toBe(
+      "앞의 명사(each tower)가 스스로 하는 동작이고 뒤에 목적어(the traveler)가 있으므로 과거분사가 아니라 현재분사를 써야 한다.",
+    );
+  });
+  it("시키는 try 와 부사 last 를 잘못 읽지 않는다", () => {
+    expect(why("Before you buy a pair, try making a chart.", "making")).toBe(
+      "",
+    );
+    expect(
+      grammarHits("When did you last sit on the floor?").some(
+        ({ right }) => right === "last",
+      ),
+    ).toBe(false);
+  });
+  it("동사와 dozen 뒤의 말도 바로 옮긴다", () => {
+    expect(
+      why(
+        "Clothes are washed, and rubbing releases tiny threads that harm the fish.",
+        "that",
+      ),
+    ).toContain("선행사(tiny threads)가 있고 뒤에 주어가 빠진 절");
+    expect(
+      why(
+        "She hated the annoyance of comparing a dozen similar products.",
+        "comparing",
+      ),
+    ).toContain("이어지는 말(a dozen similar products)을");
+    expect(
+      why("Today, a child building a block tower may not know it.", "building"),
+    ).toMatch(/현재분사로 꾸며야 한다\.$/);
+  });
+  it("both 뒤의 복수 명사 다음에 동사를 잇는 and 는 짝이 아니다", () => {
+    expect(
+      why(
+        "Concentrate on both sides and ask why neither one goes down.",
+        "and",
+      ),
+    ).toBe("");
+    expect(why("It surprised both students and teachers.", "and")).toContain(
+      "both A and B",
+    );
+  });
+  it("사전이 과거분사로도 인정하는 꼴은 틀린 보기로 내지 않는다", () => {
+    expect(why("The rice that he had hidden looked golden.", "hidden")).toBe(
+      "",
+    );
+    expect(why("They have beaten every team.", "beaten")).toBe("");
+    expect(why("The bread had risen overnight.", "risen")).toContain("완료형");
+  });
+  it("복수 명사를 받는 that 뒤에서 주어의 앞머리를 동사로 읽지 않는다", () => {
+    expect(
+      grammarHits(
+        "It releases threads that water treatment does not completely remove.",
+      ).some(({ right }) => right === "water"),
+    ).toBe(false);
+  });
+  it("형용사로도 쓰는 kindly 를 kind 의 틀린 꼴로 내지 않는다", () => {
+    expect(pairs("They want to be kind.")).not.toContain("kind → kindly");
+    expect(pairs("She smiled kindly.")).toContain("kindly → kind");
+  });
+  it("an … corporation 뒤의 복수 동사는 영국 영어에서 맞을 수 있어 묻지 않는다", () => {
+    expect(
+      pairs("It is a corporation that invites customers to name a price."),
+    ).not.toContain("invites → invite");
   });
 });

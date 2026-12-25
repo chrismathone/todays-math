@@ -23,8 +23,9 @@ import {
   middlePhraseList,
   middleWordList,
 } from "./middle";
-import { NOT_IN_CLASS, NOT_IN_HIGH } from "./notInClass";
+import { NOT_IN_CLASS, NOT_IN_HIGH, NOT_IN_SECOND } from "./notInClass";
 import { seeded, shuffled } from "./random";
+import { FIRST_ROUND, freshBefore, UNMET } from "./rounds";
 import {
   grammarTopics,
   isMiddle,
@@ -232,6 +233,25 @@ export const BATCH_QUESTIONS = BATCH.reduce(
   (sum, { questions }) => sum + questions.length,
   0,
 );
+
+/**
+ * 둘째 바퀴의 묶음에 더하는 것 — 첫 바퀴에서 여섯 문항뿐이던 조건 영작 · 요약문 완성. 요약문 완성은 발문이 «두 글»이라 글 두 편에
+ * 온다. 난이도는 `BATCH` 의 것과 같이 돌아 묶음마다 하 · 중 · 상이 하나씩이다.
+ */
+const SECOND_MORE: Template[] = (
+  [
+    ["low", "mid"],
+    ["mid", "low"],
+  ] as const
+).map(([write, summary]) => ({
+  grouping: "pool",
+  textCount: 2,
+  length: "pair",
+  questions: [
+    ["write_condition", write],
+    ["summary_writing", summary],
+  ],
+}));
 
 /** 한 묶음에 하나뿐인 유형 — 대화 둘 · 서술형 넷 */
 const ONCE = new Set(
@@ -467,7 +487,7 @@ const MANNERS: Partial<Record<PassageTextType, Record<string, string[]>>> = {
   },
 };
 /**
- * 심경의 마음이 바뀌는 방향(중학교). 맡겨 두면 36문항 가운데 13이 «→ relieved»로 끝나고, 보기에 relieved 가 있으면 셋에 둘이 정답이었다.
+ * 심경의 마음이 바뀌는 방향(중학교, 고등학교는 둘째 바퀴부터). 맡겨 두면 36문항 가운데 13이 «→ relieved»로 끝나고, 보기에 relieved 가 있으면 셋에 둘이 정답이었다.
  * 평가원 여섯 회는 뒷마음이 모두 다르다. 셋씩 한 묶음에 쓰고, 셋마다 나쁜 쪽으로 가는 것이 하나 있다.
  */
 const MOODS = [
@@ -508,13 +528,70 @@ const PASSAGE_GRADE_SEED: Record<PassageGrade, number> = {
   고3: 3,
 };
 
+const sheetOf = (grade: PassageGrade, batch: number): Template[] => {
+  if (isMiddle(grade)) return middleBatch(grade, batch);
+  return batch > FIRST_ROUND ? [...BATCH, ...SECOND_MORE] : BATCH;
+};
+const typeOf = ({ textType }: Template) => textType ?? "expository";
+/**
+ * 둘째 바퀴의 정답 자리 — 유형마다 다섯 자리를 고르게 돈다. 첫 바퀴는 묶음 안에서만 골라, 중학교 빈칸의 ④ 가 54문항 가운데 2였다.
+ */
+function seatsOf(grade: PassageGrade, before: Template[], sheet: Template[]) {
+  const used = new Map<PassageType, number>();
+  const next = (type: PassageType): number => {
+    if (isOpen(type)) return 0;
+    const nth = used.get(type) ?? 0;
+    used.set(type, nth + 1);
+    const salt = [...type].reduce((n, c) => n * 31 + c.charCodeAt(0), 7);
+    const lap = Math.floor(nth / 5);
+    return shuffled(
+      [1, 2, 3, 4, 5],
+      seeded(seedOf(grade, 5) + (salt % 99991) * 7919 + lap * 15485863),
+    )[nth % 5];
+  };
+  for (const { questions } of before)
+    for (const [type] of questions) next(type);
+  return sheet.map(({ questions }) => questions.map(([type]) => next(type)));
+}
+/** 둘째 바퀴의 익힐 말 — 아직 안 나온 말을 먼저, 나머지는 한 번 이상 나온 말에서 */
+function secondTargets(
+  grade: PassageGrade,
+  nth: number,
+  all: readonly string[],
+  fresh: readonly string[],
+  size: number,
+  salt: number,
+): string[] {
+  const most = Math.round(size * 0.65);
+  const from = freshBefore(fresh, most, nth);
+  const own = freshBefore(fresh, most, nth + 1) - from;
+  const old = all.filter(
+    (one) => !fresh.includes(one) && !NOT_IN_SECOND.has(one),
+  );
+  return [
+    ...new Set([
+      ...stretch(fresh, seedOf(grade, salt), from, own),
+      // 목록의 끝과 처음이 만나는 자리에서 같은 말이 둘 나올 수 있어 넉넉히 뽑아 자른다
+      ...stretch(old, seedOf(grade, salt + 1), nth * size - from, size * 2),
+    ]),
+  ].slice(0, size);
+}
+
 /** 배정표 한 묶음. `batch` 는 1부터. */
 export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
   if (!Number.isInteger(batch) || batch < 1)
     throw new Error("묶음 번호는 1 이상의 정수입니다.");
   const lap = batch - 1;
   const middle = isMiddle(grade);
-  const sheet = middle ? middleBatch(grade, batch) : BATCH;
+  const second = batch > FIRST_ROUND;
+  const sheet = sheetOf(grade, batch);
+  /** 둘째 바퀴는 묶음의 크기가 달라져 앞의 칸을 하나하나 센다 */
+  const before = second
+    ? Array.from({ length: lap }, (_, i) => sheetOf(grade, i + 1))
+    : [];
+  const earlier = before.flat();
+  const sinceFirst = before.slice(FIRST_ROUND).flat();
+  const seats = second ? seatsOf(grade, sinceFirst, sheet) : null;
   const lengths = middle ? MIDDLE_LENGTHS[grade] : LENGTHS[grade];
   const phrases = middle ? middlePhraseList(grade) : PHRASES;
   const manners = middle
@@ -522,7 +599,10 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
     : MANNERS;
   const random = seeded(seedOf(grade, 0) + batch * 15485863);
   const essays = sheet.filter(({ textType }) => !textType).length;
-  const fields = shuffled(fieldRun(grade, lap * essays, essays), random);
+  const essaysBefore = second
+    ? earlier.filter(({ textType }) => !textType).length
+    : lap * essays;
+  const fields = shuffled(fieldRun(grade, essaysBefore, essays), random);
   const choices = sheet
     .flatMap(({ questions }) => questions)
     .filter(([type]) => !isOpen(type)).length;
@@ -539,16 +619,19 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
     const nth = turn.get(textType) ?? 0;
     turn.set(textType, nth + 1);
     const field = textType === "expository" ? fields.pop()! : null;
-    const at = lap * sheet.length + index;
+    const at = (second ? earlier.length : lap * sheet.length) + index;
     const list = textType === "expository" ? null : THEMES[textType];
-    const perBatch = sheet.filter(
-      (t) => (t.textType ?? "expository") === textType,
-    ).length;
+    const ofType = (units: Template[]) =>
+      units.filter((t) => typeOf(t) === textType).length;
+    /** 이 종류의 글로 몇 번째인가 — 소재와 글을 끌고 가는 법이 이 차례로 돈다 */
+    const turnAt = (second ? ofType(earlier) : lap * ofType(sheet)) + nth;
     const manner = Object.entries(manners[textType] ?? {}).map(
-      ([name, list]) =>
-        `${name}: ${list[(lap * perBatch + nth) % list.length]}`,
+      ([name, list]) => `${name}: ${list[turnAt % list.length]}`,
     );
-    if (middle && template.questions.some(([type]) => type === "mood"))
+    if (
+      (middle || second) &&
+      template.questions.some(([type]) => type === "mood")
+    )
       manner.push(`마음: ${moodOf(lap, moods++)}`);
     return {
       id: `${grade}-${batch}-${String(index + 1).padStart(2, "0")}`,
@@ -559,22 +642,33 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
       textCount: template.textCount ?? 1,
       textType,
       field,
-      theme: field
-        ? PASSAGE_FIELDS[field][2]
-        : list![(lap * perBatch + nth) % list!.length],
+      theme: field ? PASSAGE_FIELDS[field][2] : list![turnAt % list!.length],
       words: lengths[template.length ?? "essay"]!,
-      targetWords: stretch(
-        words,
-        seedOf(grade, 1),
-        at * WORDS_PER_UNIT,
-        WORDS_PER_UNIT,
-      ),
-      targetPhrases: stretch(
-        phrases,
-        seedOf(grade, 2),
-        at * PHRASES_PER_UNIT,
-        PHRASES_PER_UNIT,
-      ),
+      targetWords: second
+        ? secondTargets(
+            grade,
+            sinceFirst.length + index,
+            words,
+            UNMET[grade].words,
+            WORDS_PER_UNIT,
+            6,
+          )
+        : stretch(words, seedOf(grade, 1), at * WORDS_PER_UNIT, WORDS_PER_UNIT),
+      targetPhrases: second
+        ? secondTargets(
+            grade,
+            sinceFirst.length + index,
+            phrases,
+            UNMET[grade].phrases,
+            PHRASES_PER_UNIT,
+            8,
+          )
+        : stretch(
+            phrases,
+            seedOf(grade, 2),
+            at * PHRASES_PER_UNIT,
+            PHRASES_PER_UNIT,
+          ),
       grammarTopic: middle
         ? middleGrammar(grade, at)
         : topics[at % topics.length],
@@ -592,7 +686,7 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
         q: i + 1,
         type,
         level: middle ? level : turnedLevel(type, level, lap),
-        answer: isOpen(type) ? 0 : answers.pop()!,
+        answer: seats ? seats[index][i] : isOpen(type) ? 0 : answers.pop()!,
       })),
     };
   });
