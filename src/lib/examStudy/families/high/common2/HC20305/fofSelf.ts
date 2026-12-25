@@ -69,7 +69,7 @@ const fOf = (p: number, q: number) => C([1, p, q]);
 const kText = (k: number) => (k > 0 ? `+${k}` : `${k}`);
 
 /** 사차식의 네 근(복소수)을 뒤랑-케르너로 */
-function quarticRoots(cs: readonly number[]) {
+export function quarticRoots(cs: readonly number[]) {
   const m = cs.map((c) => c / cs[0]!);
   type Z = [number, number];
   const mul = (x: Z, y: Z): Z => [

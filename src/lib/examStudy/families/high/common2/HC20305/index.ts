@@ -25,6 +25,7 @@ import { iterPiece } from "./iterPiece";
 import { iterCoef } from "./iterCoef";
 import { iterFixed } from "./iterFixed";
 import { fofSelf } from "./fofSelf";
+import { fofIdentity } from "./fofIdentity";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -45,5 +46,6 @@ export const lesson: HighLessonSpecs = {
     iterCoef,
     iterFixed,
     fofSelf,
+    fofIdentity,
   ],
 };
