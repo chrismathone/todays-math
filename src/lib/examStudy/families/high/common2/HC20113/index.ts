@@ -17,6 +17,7 @@ import { chordWritten } from "./chordWritten";
 import { throughWritten } from "./throughWritten";
 import { givenLength } from "./givenLength";
 import { maxArea } from "./maxArea";
+import { radiusWritten } from "./radiusWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
@@ -32,5 +33,6 @@ export const lesson: HighLessonSpecs = {
     throughWritten,
     givenLength,
     maxArea,
+    radiusWritten,
   ],
 };
