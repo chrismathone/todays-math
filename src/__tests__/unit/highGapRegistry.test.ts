@@ -11,6 +11,8 @@ const SEEDS = Array.from({ length: 60 }, (_, i) => i * 11 + 3);
 const CAPPED: Readonly<Record<string, number>> = {
   "high-gap-20261222|나머지와 인수정리(2)|H1-111": 10,
   "high-gap-20261222|이차방정식과 이차함수의 관계|H1-112": 12,
+  "high-gap-20261222|이차방정식과 이차함수의 관계|H1-113": 12,
+  "high-gap-20261222|이차함수의 최대·최소(2)|H1-114": 12,
 };
 
 describe("고등 보강 유형 — 지면", () => {

@@ -10,6 +10,7 @@ import { GAP2_COMMON_1 } from "../gap2/common1";
 import { GAP2_COMMON_2 } from "../gap2/common2";
 import { GAP2_COMMON_3 } from "../gap2/common3";
 import { GAP2_COMMON_4 } from "../gap2/common4";
+import { GAP2_COMMON_5 } from "../gap2/common5";
 import { GAP2_PROBABILITY } from "../gap2/probability";
 import { GAP_ALGEBRA_CALCULUS } from "./algebraCalculus";
 import { GAP_COMMON_A } from "./commonA";
@@ -33,6 +34,8 @@ const ALL: HighTypeEntry[] = [
   ...GAP2_PROBABILITY,
   // 4차(2026-12-25) — 시험지 · 어려운 문제집에 대어 보아 은행에 없던 공통수학1 두 유형
   ...GAP2_COMMON_4,
+  // 같은 날 — 공통수학1 «포물선과 직선이 만드는 삼각형의 넓이» 두 유형(원장님 답)
+  ...GAP2_COMMON_5,
 ];
 const BY_KEY = new Map(ALL.map((e) => [e.key, e]));
 if (BY_KEY.size !== ALL.length) throw new Error("고등 보강 유형 키가 겹칩니다");
