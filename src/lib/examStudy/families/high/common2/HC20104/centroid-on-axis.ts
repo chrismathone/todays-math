@@ -12,7 +12,7 @@
  */
 import { eq, int, n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { P, ft, hashOf, mix, wr, xy } from "./kit";
+import { P, ft, wr, xy } from "./kit";
 
 const KEY = "centroid-on-axis";
 /**
@@ -68,19 +68,6 @@ function bad(...x: Args): string | false {
   );
 }
 const branchOf = (form: number) => (form === 0 ? "x축 위" : "y축 위");
-const R = [-7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7];
-const U = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
-function candidates(): Args[] {
-  const out: Args[] = [];
-  for (const p of R)
-    for (const q of R)
-      for (const r of R)
-        for (const s of R) {
-          const c = U[hashOf([p, q, r, s], U.length)];
-          out.push([p, q, c, r, s, hashOf([p, q, r, s, "f"], 2)]);
-        }
-  return out;
-}
 const keyOf = (...x: Args) => {
   const [p, q, c, r, s, form] = x;
   const { a, k } = solve(...x);
@@ -112,10 +99,21 @@ export const centroidOnAxis = spec<Args>({
     when: "a 가 0 이 아니고 절댓값 10 이하이다. 무게중심이 원점이 아니다. 다른 좌표의 합을 0 으로 놓은 풀이 · 3 으로 나누지 않은 풀이 · 부호를 바꾸지 않은 풀이 · 문자에 더한 수를 빠뜨린 풀이가 모두 정답과 다르다.",
     branch: "x축 위 / y축 위",
     load: "a 의 절댓값 10 이하",
-    each: () =>
-      mix(candidates(), KEY)
-        .filter((x) => !bad(...x))
-        .slice(0, 3000),
+    // 재검토 HC20104a-7: 무게중심의 0 이 아닌 좌표의 3 배(구한 a 와 나머지 두 수의 합)가 같으면 a 를 옮긴 같은 식이다.
+    // 앞 판의 열 가운데 그 값이 8 인 셋과 4 · 1 · 11 과 겹친 넷 가운데 다섯을 바꾸었다 — 이제 열의 값이 모두 다르다
+    // (8 · 2 · 5 · 4 · 7 · 6 · 10 · 1 · 3 · 11). 나머지 다섯은 앞 판(좌표 넷의 조합을 섞어 고른 것) 그대로이고 차례도 같다.
+    each: (): Args[] => [
+      [-1, -6, 2, 1, -4, 0],
+      [-4, 1, -3, 2, 5, 1],
+      [1, -5, -5, 3, 6, 0],
+      [-2, -3, 5, 3, 4, 1],
+      [-2, -6, -4, -1, 5, 0],
+      [1, -3, -3, -5, 4, 1],
+      [5, -7, -3, 3, 2, 0],
+      [-1, -6, -4, -3, -3, 1],
+      [-6, 4, -3, -3, 7, 0],
+      [2, 4, 5, -5, 3, 1],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],

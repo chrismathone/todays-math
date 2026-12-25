@@ -11,7 +11,7 @@
  */
 import { E, int, need, res } from "../../check";
 import { spec } from "../../spec";
-import { P, gcd, hashOf, mix, rootParts, rootText, wr } from "./kit";
+import { P, gcd, rootParts, rootText, wr } from "./kit";
 
 const KEY = "origin-distance";
 /** A(a, p), B(q, a), C(r, s), 원점까지의 거리 √k */
@@ -63,23 +63,6 @@ function bad(...x: Args): string | false {
     (k > 60 && "거리가 크다")
   );
 }
-const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
-const K = [
-  2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 26,
-  27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
-  47, 48, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
-];
-function candidates(): Args[] {
-  const out: Args[] = [];
-  for (const p of R)
-    for (const q of R)
-      for (const r of R)
-        for (const s of R) {
-          const k = K[hashOf([p, q, r, s], K.length)];
-          out.push([p, q, r, s, k]);
-        }
-  return out;
-}
 const branchOf = (...x: Args) => {
   const { b, c } = coeffs(...x);
   return rootParts(b * b - 4 * c)[1] === 1 ? "a 가 정수" : "a 에 근호가 남는다";
@@ -108,10 +91,17 @@ export const originDistance = spec<Args>({
     when: "이차방정식의 계수가 정수이고 두 근의 곱이 음수(양수인 근이 하나)이다. 무게중심의 두 좌표가 a 의 서로 다른 일차식이다. 3 으로 나누지 않은 풀이가 정답과 다르다.",
     branch: "a 가 정수 / a 에 근호가 남는다",
     load: "근호 밖의 수 6 이하",
-    each: () =>
-      mix(candidates(), KEY)
-        .filter((x) => !bad(...x))
-        .slice(0, 3000),
+    // 재검토 HC20104a-7: 앞 판의 A(a, -5), B(6, a), C(2, -2)는 A(a, 5), B(-2, a), C(-5, 3)와 무게중심의 두 합만 맞바뀐 같은
+    // 식이라 뺐다. 나머지 일곱은 앞 판(좌표 넷과 거리의 조합을 섞어 고른 것) 그대로이고 차례도 같다.
+    each: (): Args[] => [
+      [-2, 4, -6, 1, 17],
+      [-4, -3, -3, -5, 33],
+      [5, -2, -5, 3, 13],
+      [4, -4, 6, -5, 7],
+      [-4, 6, -2, -4, 10],
+      [-5, -5, 3, 2, 41],
+      [-3, -2, 3, -5, 23],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],

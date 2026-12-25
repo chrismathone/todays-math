@@ -89,43 +89,6 @@ const branchOf = (...x: Args) => {
   const { roots, fit } = parts(...x);
   return fit[0] === Math.min(...roots) ? BRANCH[0] : BRANCH[1];
 };
-function candidates(): Args[] {
-  const out: Args[] = [];
-  // 곱이 2^53 을 넘지 않는 곱셈 합동 생성기(48271 · 2^31 − 1).
-  let seed = 20129;
-  const rnd = (lo: number, hi: number) => {
-    seed = (seed * 48271) % 2147483647;
-    return lo + Math.floor((seed / 2147483647) * (hi - lo + 1));
-  };
-  const K = [2, -2, 3, -3];
-  for (let i = 0; i < 200000 && out.length < 3000; i++) {
-    const k = K[rnd(0, 3)];
-    const c = rnd(-6, 6);
-    const r1 = rnd(-5, 5);
-    const r2 = rnd(-5, 5);
-    if (r1 === r2) continue;
-    // 두 값의 꼭짓점 A 가 변 BC 의 중점에서 같은 거리에 있어야 한다(9GA² = |2A − (B + C)|²).
-    // 그 조건은 Sx + k·Sy = (1 + k²)(r1 + r2) + 2kc 이다.
-    const Sy = rnd(-10, 10);
-    const Sx = (1 + k * k) * (r1 + r2) + 2 * k * c - k * Sy;
-    const bx = rnd(-6, 6);
-    const by = rnd(-6, 6);
-    const [cx, cy] = [Sx - bx, Sy - by];
-    if (Math.abs(cx) > 6 || Math.abs(cy) > 6) continue;
-    const d = (a: number) =>
-      (2 * a - bx - cx) ** 2 + (2 * (k * a + c) - by - cy) ** 2;
-    if (d(r1) !== d(r2)) continue;
-    const E = d(r1);
-    const form = !isSquare(E) ? 0 : Math.sqrt(E) % 3 === 0 ? 2 : 1;
-    const G = (a: number) =>
-      [(a + bx + cx) / 3, (k * a + c + by + cy) / 3] as const;
-    const Q = quadOf(...G(rnd(0, 1) ? r1 : r2));
-    if (Q === 0) continue;
-    const x: Args = [k, c, bx, by, cx, cy, E, Q, form];
-    if (!bad(...x)) out.push(x);
-  }
-  return out;
-}
 const keyOf = (...x: Args) => {
   const { A, fit, roots } = parts(...x);
   const other = roots.find((r) => r !== fit[0])!;
@@ -163,7 +126,21 @@ export const quadrantDistance = spec<Args>({
     when: "거리 조건에서 a 의 값이 정수 둘이고, 두 값 모두 삼각형을 이루며 무게중심이 좌표축 위에 있지 않다. 주어진 사분면에 드는 값은 하나뿐이다.",
     branch: BRANCH.join(" / "),
     load: "9GA² 400 이하",
-    each: () => candidates(),
+    // 재검토 HC20104a-13: 앞 판은 열 가운데 여섯이 무게중심이 아니라 꼭짓점 A 의 사분면으로 골라도 맞았다. 그 가운데 둘
+    // (A(a, 2a+2) … 와 A(a, 2a-1) …)을 같은 갈래 · 같은 꼴에서 A 의 사분면으로는 고를 수 없는 것으로 바꾸었다 — 이제 넷.
+    // 나머지 여덟은 앞 판(만드는 수열에서 거른 것) 그대로이고 고른 차례도 같다.
+    each: (): Args[] => [
+      [-2, 6, -1, 6, -2, 2, 265, 1, 0],
+      [-3, 1, 1, -5, 6, 6, 290, 1, 0],
+      [-2, -4, 4, 3, 4, -2, 205, 4, 0],
+      [-2, -6, 4, 2, 3, -3, 370, 1, 0],
+      [3, 6, -3, -5, -5, 3, 100, 2, 1],
+      [2, -2, 4, -3, 2, 6, 185, 4, 0],
+      [-2, 2, 6, 3, 3, -2, 290, 4, 0],
+      [-3, 2, -6, -2, 3, -5, 290, 3, 0],
+      [-3, 3, -6, -5, 1, 6, 130, 3, 0],
+      [3, 1, -3, 1, -5, -3, 400, 3, 1],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],

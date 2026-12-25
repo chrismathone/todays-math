@@ -36,6 +36,7 @@ import {
   slipFault,
   partial,
   sameP,
+  keptForLater,
   triKey,
   wr,
   xy,
@@ -223,7 +224,10 @@ export const vertexFromCentroid = spec<Args>({
           return layoutOf([A, B, C]);
         },
       ),
-    test: (...a) => bad(...a),
+    test: (...a) => {
+      const { A, B, C } = parts(...a);
+      return bad(...a) || keptForLater([triKey(A, B, C)]);
+    },
     twin: (...a) => {
       const { A, B, C, G } = parts(...a);
       return [triKey(A, B, C), `v:${A}`, `v:${B}`, `c:${C}`, `g:${G}`];

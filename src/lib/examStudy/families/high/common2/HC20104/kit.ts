@@ -559,6 +559,32 @@ export function crowded(
         return `점 옆에 놓인다(${l.text})`;
     }
   }
+  // 재검토 HC20104a-9(HC20101c-5 와 같은 규칙): 점의 이름과 축의 수가 같은 높이에서 18 보다 가까우면 «B −6» 처럼 한 덩어리로
+  // 읽힌다(앞 판 29 는 틈 7). 원점의 «O» 와 축의 수도 10 보다 가까우면 붙어 읽힌다(23 은 틈 5).
+  const box = (l: (typeof labels)[number]) => {
+    const w = wide(l.text);
+    const [x, y] = [px(l.at)[0] + l.dx, px(l.at)[1] + l.dy];
+    const left =
+      l.anchor === "start" ? x : l.anchor === "end" ? x - w : x - w / 2;
+    return { l: left, r: left + w, t: y - 14, b: y + 4 };
+  };
+  const isNum = (l: (typeof labels)[number]) => l.text.startsWith("$");
+  const isName = (l: (typeof labels)[number]) => /^[A-Z]$/.test(l.text);
+  for (const a of labels) {
+    if (!isName(a) && a.text !== "O") continue;
+    const A = box(a);
+    for (const b of labels) {
+      if (!isNum(b)) continue;
+      const B = box(b);
+      const vOver = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+      const hGap = Math.max(A.l, B.l) - Math.min(A.r, B.r);
+      const vGap = Math.max(A.t, B.t) - Math.min(A.b, B.b);
+      if (isName(a) && vOver > 0.5 * 17 && hGap < 18)
+        return `이름과 수가 붙는다(${a.text} · ${b.text})`;
+      if (a.text === "O" && hGap < 10 && vGap < 2)
+        return `원점의 O 와 수가 붙는다(${b.text})`;
+    }
+  }
   return false;
 }
 /** `figure` 와 같은 것을 검산 쪽에서 다시 적는다(`withGraph` 의 `Drawn`) */
@@ -597,6 +623,55 @@ export function shareOne(ans: Pt, list: readonly Pt[]) {
   const sx = list.filter((v) => close(v[0], ans[0]) && !close(v[1], ans[1]));
   const sy = list.filter((v) => close(v[1], ans[1]) && !close(v[0], ans[0]));
   return { count: sx.length + sy.length, both: sx.length > 0 && sy.length > 0 };
+}
+
+/**
+ * 다섯 보기에서 가장 자주 나온 x좌표와 가장 자주 나온 y좌표를 짝지은 점이 정답인가(재검토 HC20104a-8 — 앞 판은 40 문항 가운데
+ * 38 문항이 그랬다. 풀지 않고 고를 수 있다). 가장 자주 나온 값이 둘 이상이면 하나로 짝지을 수 없어 «아니다»로 본다.
+ */
+/**
+ * 재검토 HC20104a-8 로 보기 거름을 바꾼 네 유형(4-1 · 4-3 · 4-8 · 4-9)은 고르는 삼각형이 달라졌다. 차시의 «같은 수» 열쇠는
+ * 앞 유형이 먼저 쓰므로, 그대로 두면 고치지 않은 뒤 유형의 문항이 바뀐다. 두 목록으로 앞 판의 자리를 지킨다.
+ * `KEEP_FOR_LATER` — 뒤 유형이 앞 판에서 고른 삼각형이라 네 유형이 고르지 않는다.
+ * `HELD_BEFORE` — 네 유형이 앞 판에서 고른 삼각형이라(이제는 안 고른다) 뒤 유형도 고르지 않는다.
+ */
+export const KEEP_FOR_LATER: ReadonlySet<string> = new Set([
+  "tri:20,65,89",
+  "tri:52,73,97",
+  "tri:25,97,100",
+  "tri:32,53,125",
+  "tri:65,74,125",
+  "tri:113,116,125",
+]);
+export const HELD_BEFORE: ReadonlySet<string> = new Set([
+  "tri:25,25,64",
+  "tri:58,61,85",
+  "tri:20,29,53",
+]);
+export const heldBefore = (keys: readonly string[]) =>
+  keys.some((k) => HELD_BEFORE.has(k)) && "앞 판에서 앞 유형이 쓴 삼각형이다";
+export const keptForLater = (keys: readonly string[]) =>
+  keys.some((k) => KEEP_FOR_LATER.has(k)) && "뒤 유형이 쓰는 삼각형이다";
+
+export function guessable(ans: Pt, wrongs: readonly Pt[]): boolean {
+  const all = [ans, ...wrongs];
+  const mode = (k: 0 | 1) => {
+    const n = new Map<number, number>();
+    for (const v of all) {
+      const key = Math.round(v[k] * 6);
+      n.set(key, (n.get(key) ?? 0) + 1);
+    }
+    const top = Math.max(...n.values());
+    const at = [...n.entries()].filter(([, c]) => c === top);
+    return at.length === 1 ? at[0][0] / 6 : undefined;
+  };
+  const [mx, my] = [mode(0), mode(1)];
+  return (
+    mx !== undefined &&
+    my !== undefined &&
+    close(mx, ans[0]) &&
+    close(my, ans[1])
+  );
 }
 
 /** √v = c√r (r 은 제곱인 약수가 1 뿐인 수) */
@@ -650,6 +725,51 @@ export function partial(
 /** «x좌표는 바르게 구했으나 y좌표» */
 export const onlyHead = (k: 0 | 1) =>
   `$${AXIS[1 - k]}$좌표는 바르게 구했으나 $${AXIS[k]}$좌표`;
+/** «$y$좌표는 바르게 구했으나 $x$좌표…» 에서 앞의 «바르게 구했으나»를 걷은 «$x$좌표…» */
+const ownPart = (why: string, k: 0 | 1) =>
+  `$${AXIS[k]}$좌표${why.slice(onlyHead(k).length)}`;
+/**
+ * 재검토 HC20104a-8: 고른 오답 넷이 한 좌표만 틀린 것뿐이면 가장 자주 나온 x좌표와 y좌표의 짝이 정답이 된다. 그러면
+ * x좌표만 틀린 잘못과 y좌표만 틀린 잘못을 함께 한 보기(두 좌표 다 틀림)로 하나를 바꾼다 — 틀린 좌표끼리 같은 보기가 생겨 가장
+ * 자주 나온 좌표가 둘씩 겹친다. 바꿀 수 없으면 그대로 돌려준다(그 조건은 `choiceFaults` 가 거른다).
+ */
+export function uncross(
+  ans: Pt,
+  four: readonly Slip[],
+  pool: readonly Slip[],
+): Slip[] {
+  const vs = (l: readonly Slip[]) => l.map((s) => s.v);
+  if (!guessable(ans, vs(four))) return [...four];
+  const only = (k: 0 | 1) =>
+    pool.filter(
+      (s) =>
+        s.why.startsWith(onlyHead(k)) &&
+        close(s.v[1 - k], ans[1 - k]) &&
+        !close(s.v[k], ans[k]),
+    );
+  for (const a of only(0))
+    for (const b of only(1)) {
+      const v: Pt = [a.v[0], b.v[1]];
+      if (sameP(v, ans) || signTwin(ans, v) || v.some((t) => denOf(t) > 3))
+        continue;
+      const both: Slip = {
+        v,
+        why: `${ownPart(a.why, 0).replace(/다\.$/, "고,")} ${ownPart(b.why, 1)}`,
+        again: [a.again[0], b.again[1]],
+      };
+      for (let i = four.length - 1; i >= 0; i--) {
+        const next = four.map((s, j) => (j === i ? both : s));
+        if (
+          next.some((o, j) => j !== i && (sameP(o.v, v) || signTwin(o.v, v))) ||
+          !shareOne(ans, vs(next)).both ||
+          guessable(ans, vs(next))
+        )
+          continue;
+        return next;
+      }
+    }
+  return [...four];
+}
 /**
  * 보기에 드는 오답 넷을 고른다. `list`(꼭짓점에 따라 값이 달라지는 잘못)를 조건마다 돌리고, `fixed`(정답과 정해진 관계인 잘못 —
  * 몇 배 · 맞바꿈)는 하나만 골라 끼운다(조건 셋에 하나는 끼우지 않는다 — HC20101 첫 검토 3). 정답 · 부호만 다른 점 · 서로 같은 것 ·
@@ -673,7 +793,7 @@ export function choose(
     if (out.some((o) => sameP(o.v, s.v) || signTwin(o.v, s.v))) continue;
     out.push(s);
   }
-  return out;
+  return uncross(ans, out, order);
 }
 /** 고른 오답 넷의 흠(HC20103 재검토 가 · 나, HC20101 첫 검토 2). `box` 는 «선분 위»를 재는 직사각형의 꼭짓점들. */
 export function choiceFaults(
@@ -687,8 +807,14 @@ export function choiceFaults(
   );
   return (
     (four.length < 4 && "서로 다른 오답이 넷이 안 된다") ||
-    ((share.count < 3 || !share.both) &&
-      "정답과 한 좌표만 같은 보기가 셋이 안 되거나 한쪽 좌표뿐이다") ||
+    // 재검토 HC20104a-8: «셋 이상»을 걷고 «x좌표만 같은 것과 y좌표만 같은 것이 모두 있다»만 둔다(한 좌표만 구해서는 둘
+    // 이상이 남는다). 대신 가장 자주 나온 두 좌표의 짝이 정답인 보기를 거른다.
+    (!share.both && "정답과 한 좌표만 같은 보기가 한쪽 좌표뿐이다") ||
+    (guessable(
+      ans,
+      four.map((s) => s.v),
+    ) &&
+      "가장 자주 나온 x좌표와 y좌표를 짝지으면 정답이다") ||
     ((inBox(box, ans) ? 1 : 0) + four.filter((s) => inBox(box, s.v)).length <
       3 &&
       "직사각형 안의 보기가 셋이 안 된다") ||

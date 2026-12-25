@@ -18,7 +18,6 @@ import { int, n, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import {
   P,
-  byLane,
   centroid,
   d2,
   denOf,
@@ -28,7 +27,6 @@ import {
   mid,
   seg,
   triKey,
-  triangles,
   type Pt,
 } from "./kit";
 
@@ -166,21 +164,30 @@ export const sumSquaresMin = spec<Args>({
     when: "무게중심의 좌표가 0 이 아닌 정수이다. 오답 넷이 서로 다르고, 정답과 다르며, 부호만 다르거나 두 배 · 반이 아니다. 값의 절댓값은 300 이하.",
     branch: BRANCH.join(" / "),
     load: "값의 절댓값 300 이하",
+    // 재검토 HC20104a-14: 앞 판 열 문항 가운데 A(6, -5), B(-6, -3), C(-3, 5)(147 과 같은 셈 — 맞바꿈 · 평행이동)와
+    // A(4, -6), B(6, 6), C(-4, 3)(147 과 좌표 묶음이 같다)를 뺐다. «거리의 제곱의 합» 묶음이 40 에 닿아 있어 바꾸지 않고 뺀다.
+    // 나머지 여덟은 앞 판(-6 ~ 6 의 삼각형을 갈래마다 섞어 고른 것) 그대로이고 고른 차례도 같다.
     each: () =>
-      byLane(
-        triangles(6, 1).map(([p, q, r]): Args => [
-          p[0],
-          p[1],
-          q[0],
-          q[1],
-          r[0],
-          r[1],
-          hashOf([p, q, r, "form"], 2),
-        ]),
-        (a) => !bad(...a) && BRANCH[a[6]],
-        KEY,
-        1500,
-      ),
+      (
+        [
+          [6, 5, -4, -2, 4, -6],
+          [6, -6, -3, 3, -6, -3],
+          [6, -6, -3, -2, 3, 5],
+          [3, -5, 5, 6, -2, 2],
+          [-3, 4, -5, -4, 5, 6],
+          [4, 3, 6, -6, -4, 6],
+          [6, -6, -2, -2, 2, 5],
+          [3, 5, -6, 3, 6, -2],
+        ] as const
+      ).map(([ax, ay, bx, by, cx, cy]): Args => [
+        ax,
+        ay,
+        bx,
+        by,
+        cx,
+        cy,
+        hashOf([[ax, ay], [bx, by], [cx, cy], "form"], 2),
+      ]),
     test: (...a) => bad(...a),
     twin: (...a) => triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]]),
     same: (...a) => [triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])],

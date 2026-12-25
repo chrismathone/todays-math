@@ -14,7 +14,6 @@ import { int, n, need, res } from "../../check";
 import { spec } from "../../spec";
 import {
   P,
-  byLane,
   centroid,
   denOf,
   ft,
@@ -22,7 +21,6 @@ import {
   seg,
   shapeKey,
   sumOf,
-  triangles,
   wr,
   xy,
   type Pt,
@@ -83,20 +81,6 @@ function bad(...x: Args): string | false {
   );
 }
 const branchOf = (...x: Args) => BRANCH[x[6]];
-function candidates(): Args[] {
-  const out: Args[] = [];
-  for (const [A, B, C] of triangles(6, 1))
-    for (const form of [0, 1]) {
-      const [m, k] = RATIO[form];
-      const E: Pt = [
-        (k * B[0] + m * C[0]) / (m + k),
-        (k * B[1] + m * C[1]) / (m + k),
-      ];
-      if (!E.every(isInt)) continue;
-      out.push([A[0], A[1], B[0], B[1], E[0], E[1], form]);
-    }
-  return out;
-}
 const keyOf = (...x: Args) => {
   const { A, B, E } = parts(...x);
   return `div3:${x[6]}:${shapeKey([A, B, E])}`;
@@ -123,8 +107,19 @@ export const divisionTriangle = spec<Args>({
     when: "꼭짓점 C 가 0 이 없는 절댓값 9 이하의 정수 좌표이다. 무게중심이 좌표축 위에 있지 않고 분모가 3 이하이다. 네 점의 x좌표 · y좌표가 서로 다르고, 비를 거꾸로 보면 C 가 달라진다.",
     branch: BRANCH.join(" / "),
     load: "꼭짓점 C 의 좌표의 절댓값 9 이하",
-    each: () =>
-      byLane(candidates(), (x) => !bad(...x) && branchOf(...x), KEY, 1500),
+    // 재검토 HC20104a-14: 앞 판의 A(-2, -6), B(3, 5), 1:2 는 A(-4, -6), B(3, 5), 1:2 와 점 B, E 가 같아 C 를 구하는 과정이
+    // 글자까지 같아 뺐다. 나머지 아홉은 앞 판 그대로이고 고른 차례도 같다.
+    each: (): Args[] => [
+      [2, -6, 4, 6, 1, 5, 1],
+      [-4, 3, 3, -2, -3, -4, 0],
+      [2, 6, -4, 3, -1, 1, 1],
+      [6, -6, 3, 5, -3, 3, 0],
+      [-4, -6, 3, 5, 4, 2, 1],
+      [-4, -3, 6, -5, -2, 1, 0],
+      [-2, -6, 4, 4, 1, 2, 1],
+      [-6, 2, -3, -5, 1, -3, 0],
+      [-6, -6, -4, 5, 2, -1, 0],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],
@@ -163,9 +158,9 @@ export const divisionTriangle = spec<Args>({
     const third = (i: 0 | 1) =>
       `\\dfrac{${sumOf([A[i], B[i], C[i]])}}{3}=${ft(S[i] / 3)}`;
     const C2 = [
-      `삼각형 $${P("DEF")}$의 무게중심은 삼각형 $${P("ABC")}$의 무게중심과 같으므로 점 $${P("G")}$의 $x$좌표는 $${third(0)}$, $y$좌표는 $${third(1)}$이다.`,
+      `세 점 $${P("D")}$, $${P("E")}$, $${P("F")}$의 좌표의 합은 세 꼭짓점의 좌표의 합과 같으므로 삼각형 $${P("DEF")}$의 무게중심은 삼각형 $${P("ABC")}$의 무게중심과 같고, 점 $${P("G")}$의 $x$좌표는 $${third(0)}$, $y$좌표는 $${third(1)}$이다.`,
       "무게중심의 식을 세웠으나 점 $\\mathrm{G}$의 좌표 하나를 틀렸다.",
-      `세 점 $${P("D")}$, $${P("F")}$의 좌표를 직접 구해 세 점 $${P("D")}$, $${P("E")}$, $${P("F")}$의 좌표의 평균으로 구해도 된다.`,
+      `두 점 $${P("D")}$, $${P("F")}$의 좌표를 직접 구해 세 점 $${P("D")}$, $${P("E")}$, $${P("F")}$의 좌표의 평균으로 구해도 된다.`,
       `세 꼭짓점의 좌표의 합을 $3$으로 나누지 않아 $${P("G")}${xy(S[0], S[1])}$로 놓았다.`,
       [0],
     ] as const;
@@ -177,7 +172,7 @@ export const divisionTriangle = spec<Args>({
       steps: [
         `점 $${P("E")}$는 변 $${seg("BC")}$를 $${m}:${k}$로 내분하므로 그 좌표는 $${k === 1 ? "" : k}${P("B")}$와 $${m === 1 ? "" : m}${P("C")}$의 좌표를 더해 $${sum}$으로 나눈 것이다.`,
         C1,
-        `세 꼭짓점의 $x$좌표는 저마다 두 내분점의 식에 한 번은 $${k}$배, 한 번은 $${m}$배로 들어가므로, 세 점 $${P("D")}$, $${P("E")}$, $${P("F")}$의 $x$좌표의 합은 세 꼭짓점의 $x$좌표의 합과 같다. $y$좌표도 같으므로 두 삼각형의 무게중심이 같다.`,
+        `세 꼭짓점의 $x$좌표는 저마다 두 내분점의 식에 한 번은 $${k}$배, 한 번은 $${m}$배로 들어가고, $${k}+${m}=${sum}$으로 나누어진다. $y$좌표도 같다.`,
         C2,
         `따라서 ${ans}이다.`,
       ],

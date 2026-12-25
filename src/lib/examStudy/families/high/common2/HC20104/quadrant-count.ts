@@ -7,15 +7,18 @@
  * 속하지 않는다).
  * 갈래: 두 경계가 모두 정수 / 경계에 분수가 있다.
  *
- * 채점: ① 무게중심의 좌표를 a 로(2점) ② 두 부등식의 해(2점, ① 의 식으로) ③ 답(1점). 다른 풀이(3 으로 나누지 않고 세 좌표의
- * 합의 부호로 판단)는 뒤 기준까지 만점이다. 한 꼭짓점의 좌표를 빠뜨린 잘못은 ① 에서만 깎는다.
- * 거름: 경계를 넣은 풀이 · 꼭짓점의 좌표를 빠뜨린 풀이가 정답과 다른 개수를 낸다. 세는 a 마다 세 점이 삼각형을 이룬다.
+ * 채점: ① 무게중심의 좌표를 a 로(2점) ② 두 부등식의 해(2점, ① 의 식으로) ③ 공통부분과 그 정수(1점) ④ 답(1점).
+ * 다른 풀이(3 으로 나누지 않고 세 좌표의 합의 부호로 판단)는 뒤 기준까지 만점이다. 한 꼭짓점의 좌표를 빠뜨린 잘못은 ① 에서만
+ * 깎는다. 재검토 HC20104a-6: ② 의 흔한 오류는 상수를 옮길 때 부호를 바꾸지 않은 것(다른 개수가 나온다), ③ 의 흔한 오류는
+ * 경계의 정수를 넣어 센 것이다. 3 으로 나누지 않은 식을 무게중심의 좌표로 적은 답안은 ① 에서 부분 점수다.
+ * 거름: 경계를 넣은 풀이 · 꼭짓점의 좌표를 빠뜨린 풀이 · 상수의 부호를 바꾸지 않은 풀이가 정답과 다른 개수를 낸다. 세는 a 마다
+ * 세 점이 삼각형을 이룬다.
  *
  * 같은 수: 꼴과 두 좌표의 합(세 꼭짓점의 수를 바꾸어도 합이 같으면 같은 문항이다).
  */
 import { E, int, n, need, plus, res, times, type Sum } from "../../check";
 import { spec } from "../../spec";
-import { P, ft, hashOf, mix, wr } from "./kit";
+import { P, ft, wr } from "./kit";
 
 const KEY = "quadrant-count";
 /** A(αa + p, q), B(r, s + βa), C(t, u) — 꼴이 (α, β) 를 정한다 */
@@ -57,6 +60,29 @@ const flat = (x: Args, a: number) => {
   const C = [t, u];
   return (B[0] - A[0]) * (C[1] - A[1]) === (B[1] - A[1]) * (C[0] - A[0]);
 };
+/**
+ * 상수를 옮길 때 부호를 바꾸지 않은 풀이(재검토 HC20104a-6). x좌표의 부등식에서 먼저 보고, 개수가 같으면 y좌표의 부등식에서
+ * 본다. 정수가 하나라도 남는 쪽을 먼저 쓰고, 둘 다 공통부분이 없으면 «0» 으로 답한 풀이로 쓴다.
+ */
+function signSlip(...x: Args) {
+  const { al, be, X, Y, L, U } = parts(...x);
+  const n = intsIn(L, U).length;
+  const onX = intsIn(-L, U);
+  const onY = intsIn(L, -U);
+  const xText = `$${aff(al, X)}>0$에서 $${X}$를 옮길 때 부호를 바꾸지 않아 $${al === 1 ? "a" : `${al}a`}>${X}$, $a>${ft(-L)}$로 놓았다.`;
+  const yText = `$${aff(be, Y)}>0$에서 $${Y}$를 옮길 때 부호를 바꾸지 않아 $${be === -1 ? "-a" : `${be}a`}>${Y}$, $a<${ft(-U)}$로 놓았다.`;
+  const tail = (lo: number, hi: number, c: number) =>
+    lo < hi
+      ? ` 그러면 공통부분이 $${ft(lo)}<a<${ft(hi)}$가 되어 정수 $a$의 개수를 $${c}$로 답했다.`
+      : " 그러면 두 범위의 공통부분이 없어 정수 $a$의 개수를 $0$으로 답했다.";
+  if (onX.length && onX.length !== n)
+    return { count: onX.length, why: xText + tail(-L, U, onX.length) };
+  if (onY.length && onY.length !== n)
+    return { count: onY.length, why: yText + tail(L, -U, onY.length) };
+  if (n > 0 && !onX.length) return { count: 0, why: xText + tail(-L, U, 0) };
+  if (n > 0 && !onY.length) return { count: 0, why: yText + tail(L, -U, 0) };
+  return undefined;
+}
 function bad(...x: Args): string | false {
   const [p, q, r, s, t, u] = x;
   const { al, X, Y, L, U } = parts(...x);
@@ -71,24 +97,13 @@ function bad(...x: Args): string | false {
     (got.length > 9 && "정수가 많다") ||
     (shut.length === got.length && "경계를 넣어도 개수가 같다") ||
     (slip.length === got.length && "꼭짓점의 좌표를 빠뜨려도 개수가 같다") ||
+    (!signSlip(...x) &&
+      "상수의 부호를 바꾸지 않은 풀이가 다른 개수를 내지 않는다") ||
     (got.some((a) => flat(x, a)) && "세 점이 한 직선 위에 놓이는 a 가 있다") ||
     (new Set([p, q, r, s, t, u].map(Math.abs)).size < 4 &&
       "같은 수가 여럿이다") ||
     (Math.abs(L) > 8 || Math.abs(U) > 8 ? "경계가 멀다" : false)
   );
-}
-const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
-function candidates(): Args[] {
-  const out: Args[] = [];
-  for (const p of R)
-    for (const q of R)
-      for (const r of R)
-        for (const s of R) {
-          const t = R[hashOf([p, q, r, s, "t"], R.length)];
-          const u = R[hashOf([p, q, r, s, "u"], R.length)];
-          out.push([p, q, r, s, t, u, hashOf([p, q, r, s], 3)]);
-        }
-  return out;
 }
 const branchOf = (...x: Args) => {
   const { L, U } = parts(...x);
@@ -138,10 +153,21 @@ export const quadrantCount = spec<Args>({
     when: "두 좌표의 합이 0 이 아니다. 범위 안의 정수는 2 ~ 9 개이고, 그 a 마다 세 점이 삼각형을 이룬다. 경계를 넣은 풀이 · 꼭짓점 C 의 x좌표를 빠뜨린 풀이가 다른 개수를 낸다.",
     branch: "두 경계가 모두 정수 / 경계에 분수가 있다",
     load: "경계의 절댓값 8 이하",
-    each: () =>
-      mix(candidates(), KEY)
-        .filter((x) => !bad(...x))
-        .slice(0, 3000),
+    // 재검토 HC20104a-7: 앞 판의 A(a+4, 4), B(-3, 5-2a), C(2, 3)(A(a+3, -3) … 을 a 만큼 옮긴 것)과
+    // A(a+4, 2), B(-2, -3-2a), C(4, 5)(A(2a+3, -2) … 와 부호 · 좌표를 바꾸고 옮긴 것)를 바꾸었다. 갈래는 같다. 나머지 여덟은
+    // 앞 판(-6 ~ 6 의 좌표 조합을 섞어 고른 것) 그대로이고 고른 차례도 같다.
+    each: (): Args[] => [
+      [1, 4, 2, -1, 3, 1, 1],
+      [6, 6, -3, -6, 4, 5, 1],
+      [5, 3, -3, -1, 1, 2, 2],
+      [1, 6, -2, 5, 6, -6, 1],
+      [3, -3, -1, 1, 5, 6, 2],
+      [5, -4, -1, 6, 3, 4, 1],
+      [6, 1, -6, 4, -2, 3, 0],
+      [6, 1, 5, -2, -5, -4, 2],
+      [3, -2, 1, 4, 2, 3, 1],
+      [-2, 3, -2, -2, 5, 6, 2],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],
@@ -169,7 +195,6 @@ export const quadrantCount = spec<Args>({
     const got = intsIn(L, U);
     const gxText = `\\dfrac{${aff(al, X)}}{3}`;
     const gyText = `\\dfrac{${aff(be, Y)}}{3}`;
-    const flip = Y / -be;
     const yIneq =
       be === -1
         ? `$${aff(be, Y)}>0$에서 $-a>${-Y}$, $a<${ft(U)}$`
@@ -179,6 +204,9 @@ export const quadrantCount = spec<Args>({
         ? `$${aff(al, X)}>0$에서 $a>${ft(L)}$`
         : `$${aff(al, X)}>0$에서 $${al}a>${-X}$, $a>${ft(L)}$`;
     const Xs = X - t;
+    const shut = intsIn(L, U, true);
+    const edges = shut.filter((v) => !got.includes(v));
+    const sign = signSlip(...x)!;
     return {
       branch: branchOf(...x),
       form,
@@ -188,18 +216,25 @@ export const quadrantCount = spec<Args>({
         "점이 제$1$사분면 위에 있으려면 그 점의 $x$좌표와 $y$좌표가 모두 양수이어야 한다.",
         [
           `무게중심의 $x$좌표는 $\\dfrac{(${aff(al, p)})+${wr(r)}+${wr(t)}}{3}=${gxText}$, $y$좌표는 $\\dfrac{${q}+(${aff(be, s)})+${wr(u)}}{3}=${gyText}$이다.`,
-          "무게중심의 좌표를 $a$에 대한 식으로 나타냈으나 한 좌표를 틀렸다.",
+          "무게중심의 좌표를 $a$에 대한 식으로 나타냈으나 한 좌표를 틀렸거나, $3$으로 나누지 않은 식을 무게중심의 좌표로 적었다.",
           `무게중심의 각 좌표는 세 꼭짓점의 좌표의 합을 $3$으로 나눈 것이라 부호가 같으므로, 세 좌표의 합 $${aff(al, X)}$, $${aff(be, Y)}$가 양수일 조건으로 풀어도 된다.`,
           `꼭짓점 $${P("C")}$의 $x$좌표 $${t}$를 빠뜨려 무게중심의 $x$좌표를 $\\dfrac{${aff(al, Xs)}}{3}$으로 놓았다. 이 답안은 이 기준에서 부분 점수를 받고, 그 식으로 부등식을 바르게 풀었으면 다음 기준은 만점, 답의 기준은 $0$점이다.`,
         ],
         [
           `${xIneq}이고, ${yIneq}이다.`,
           "두 부등식을 세웠으나 그 가운데 하나의 해를 틀렸다.",
-          "두 부등식의 해를 수직선 위에 나타내어 공통부분을 구해도 된다.",
-          `$${be === -1 ? "-a" : `${be}a`}>${-Y}$의 양변을 음수 $${be}$로 나눌 때 부등호의 방향을 바꾸지 않아 $a>${ft(flip)}$로 놓았다.`,
+          "세 좌표의 합이 양수일 조건으로 세운 두 부등식을 풀어도 된다.",
+          sign.why,
           [0],
         ],
-        `두 범위의 공통부분은 $${ft(L)}<a<${ft(U)}$이고, 이를 만족시키는 정수 $a$는 $${listOf(got)}$이다.`,
+        [
+          `두 범위의 공통부분은 $${ft(L)}<a<${ft(U)}$이고, 이를 만족시키는 정수 $a$는 $${listOf(got)}$이다.`,
+          "",
+          "두 부등식의 해를 수직선 위에 나타내어 공통부분을 구하고 정수를 세어도 된다.",
+          `좌표축 위의 점은 어느 사분면에도 속하지 않는데 경계의 정수 $${listOf(edges)}$도 넣어 정수 $a$의 개수를 $${shut.length}$로 답했다.`,
+          [1],
+          { points: 1 },
+        ],
         `따라서 정수 $a$의 개수는 $${got.length}$이다.`,
       ],
     };
@@ -229,6 +264,8 @@ export const quadrantCount = spec<Args>({
       `$${got.length}$`,
       [third(al, X), third(be, Y)],
       [n(-X, al), n(Y, -be)],
+      // 공통부분의 정수(앞에서 하나씩 넣어 센 것)의 가장 작은 것과 가장 큰 것
+      [n(got[0]), n(got[got.length - 1])],
     );
   },
 });

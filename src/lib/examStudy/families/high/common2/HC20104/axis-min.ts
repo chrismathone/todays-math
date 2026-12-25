@@ -1,5 +1,5 @@
 /**
- * 4-21★ 좌표축 위의 점까지의 거리의 제곱의 합의 최솟값 (심화중 · 객관식 · 그림 없음). 설계 §4(원 #26 — 공통수학1 HC10212
+ * 4-21★ 좌표축 위의 점까지의 거리의 제곱의 합의 최솟값 (심화하 · 객관식 · 그림 없음). 설계 §4(원 #26 — 공통수학1 HC10212
  * 이차함수의 최대 · 최소).
  *
  * 묶음 «PA²+PB²+PC²»: 점 P 가 x축(또는 y축) 위에만 있다. 두 가지를 함께 읽어야 한다 — ① P(t, 0) 이면 합은 t 에 대한
@@ -7,8 +7,10 @@
  * 그래서 최솟값은 무게중심에서의 값보다 3·(무게중심의 y좌표)² 만큼 크다. `drop` 은 축을 잊고 무게중심에서 최소라고 본 값이다.
  * 갈래: x축 위의 점 / y축 위의 점.
  *
- * 보기: 오답 넷 — 정답보다 작은 쪽(무게중심에서의 값 · 3 을 곱하지 않고 더함)과 큰 쪽(다른 축 위에서 최소 · 세 좌표의 합을
- * 3 으로 나누지 않은 점 · 무게중심의 다른 좌표에 놓음)에서 문항마다 수를 달리해 고른다.
+ * 보기: 오답 넷 — 정답보다 작은 쪽(무게중심에서의 값 · 3 을 곱하지 않고 더함 · 움직이지 않는 합을 더하지 않음)과 큰 쪽(다른
+ * 축 위에서 최소 · 세 좌표의 합을 3 으로 나누지 않은 점 · 무게중심의 다른 좌표에 놓음 · 원점에서의 값)에서 작은 쪽을 0 ~ 3 개
+ * 고른다. 보기는 작은 수부터 놓이므로 정답 번호가 ① ~ ④ 로 고르게 퍼진다(재검토 HC20104a-17 — 앞 판은 ② · ③ 뿐이었다).
+ * 난도: 문자 하나인 이차식의 최소 한 번이라 심화하(재검토 HC20104a-17).
  *
  * 같은 수: 축을 첫째 좌표축으로 옮긴 세 점의 모양(축을 따라 평행이동 · 두 방향 뒤집기 · x↔y 는 갈래끼리 같다).
  */
@@ -68,6 +70,7 @@ function pools(...a: Args): { small: Slip[]; large: Slip[] } {
   // 다른 축 위에서 최소: 그 축 위의 점 (s) 에서 s = gv
   const otherMin = W.reduce((s, [u, v]) => s + u * u + (v - gv) ** 2, 0);
   const su = W.reduce((s, [u]) => s + u, 0);
+  const Qv = W.reduce((s, [, v]) => s + v * v, 0);
   return {
     small: [
       {
@@ -78,7 +81,11 @@ function pools(...a: Args): { small: Slip[]; large: Slip[] } {
         v: free + gv * gv,
         why: `무게중심에서의 값 $${ft(free)}$에 무게중심의 $${vl}$좌표의 제곱 $${ft(gv * gv)}$을 $3$배 하지 않고 더해 $${ft(free + gv * gv)}$을 답했다.`,
       },
-    ],
+      {
+        v: ans - Qv,
+        why: `$${ul}$좌표 쪽 식의 최솟값 $${ft(ans - Qv)}$만 답하고, $t$에 따라 변하지 않는 $${vl}$좌표의 제곱의 합 $${Qv}$을 더하지 않았다.`,
+      },
+    ].filter((s) => s.v > 0),
     large: [
       {
         v: otherMin,
@@ -92,12 +99,16 @@ function pools(...a: Args): { small: Slip[]; large: Slip[] } {
         v: at(gv),
         why: `${axis} 위의 점의 $${ul}$좌표를 무게중심의 $${vl}$좌표 $${ft(gv)}$로 놓아 그 점에서의 값 $${ft(at(gv))}$을 답했다.`,
       },
+      {
+        v: at(0),
+        why: `완전제곱식으로 고치지 않고 $t=0$을 넣어 원점에서의 값 $${ft(at(0))}$을 최솟값으로 놓았다.`,
+      },
     ].filter((s) => Math.abs(s.v - ans) > 1e-9),
   };
 }
 function chosen(...a: Args): Slip[] {
   const { small, large } = pools(...a);
-  const s = 1 + hashOf([a.slice(0, 6), "small"], 2);
+  const s = hashOf([a.slice(0, 6), "small"], 4);
   return [...small.slice(0, s), ...large.slice(0, 4 - s)];
 }
 function bad(...a: Args): string | false {
@@ -138,7 +149,7 @@ function keyOf(...a: Args): string {
 export const axisMin = spec<Args>({
   key: KEY,
   format: "객관식",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "좌표축 위의 점까지의 거리의 제곱의 합의 최솟값",
   ability: "reasoning",
   plan: "점 P 를 축 위의 점 (t, 0) 으로 놓아 합을 t 에 대한 이차식과 상수로 나누고, 이차식을 완전제곱식으로 고쳐 최솟값을 구한다.",

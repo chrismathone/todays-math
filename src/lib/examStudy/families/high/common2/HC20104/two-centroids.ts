@@ -15,7 +15,7 @@
  */
 import { int, n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { P, ft, gcd, isSquare, seg } from "./kit";
+import { P, ft, gcd, isSquare, seg, wr } from "./kit";
 
 const KEY = "two-centroids";
 /** C(cx, cy), D(k, dy), 9GH² = N. form 0 은 GH = √N/3, 1 은 GH = √(N/9) 가 자연수 */
@@ -139,7 +139,7 @@ export const twoCentroids = spec<Args>({
       answer: `$${c}$`,
       steps: [
         `$${P("A")}(a, b)$, $${P("B")}(p, q)$라 하면 $${P("G")}\\left(\\dfrac{a+p${cx > 0 ? `+${cx}` : cx}}{3}, \\dfrac{b+q${cy > 0 ? `+${cy}` : cy}}{3}\\right)$, $${P("H")}\\left(\\dfrac{a+p+k}{3}, \\dfrac{b+q${dy > 0 ? `+${dy}` : dy}}{3}\\right)$이다.`,
-        `두 점의 $x$좌표의 차는 $\\dfrac{${cx}-k}{3}$, $y$좌표의 차는 $\\dfrac{${cy}-(${dy})}{3}=${ft((cy - dy) / 3)}$이므로 $${seg("GH")}^2=\\dfrac{${sq}+${dyy * dyy}}{9}$이다. 곧 $${seg("GH")}=\\dfrac{1}{3}${seg("CD")}$이다.`,
+        `두 점의 $x$좌표의 차는 $\\dfrac{${cx}-k}{3}$, $y$좌표의 차는 $\\dfrac{${cy}-${wr(dy)}}{3}=${ft((cy - dy) / 3)}$이므로 $${seg("GH")}^2=\\dfrac{${sq}+${dyy * dyy}}{9}$이다. 곧 $${seg("GH")}=\\dfrac{1}{3}${seg("CD")}$이다.`,
         `$${seg("GH")}=${shown}$에서 $${sq}+${dyy * dyy}=${N}$, 곧 $k^2${cx > 0 ? `-${2 * cx}` : `+${-2 * cx}`}k${c > 0 ? `+${c}` : c}=0$이다.`,
         `$(k${cx > 0 ? `-${cx}` : `+${-cx}`})^2=${disc}$이고 $${disc}>0$이므로 실근은 둘이다. 근과 계수의 관계에서 두 근의 곱은 $${c}$이다.`,
         `따라서 모든 실수 $k$의 값의 곱은 $${c}$이다.`,

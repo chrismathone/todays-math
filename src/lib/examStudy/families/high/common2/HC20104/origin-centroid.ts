@@ -14,7 +14,7 @@
  */
 import { eq, int, n, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
-import { P, ft, hashOf, mix, wr } from "./kit";
+import { P, bent, ft, hashOf, mix, wr } from "./kit";
 
 const KEY = "origin-centroid";
 /** A(a+u, ay), B(bx, b+v), C(cx, cy) — 갈래 0 이면 u = v = 0 */
@@ -136,26 +136,14 @@ function bad(...x: Args): string | false {
     ([a, b].some((t) => Math.abs(t) > 12) && "문자의 값이 크다") ||
     (new Set([a, ay, bx, b, cx, cy].map(Math.abs)).size < 5 &&
       "같은 수가 여럿이다") ||
-    (chosen(...x).length < 4 && "서로 다른 오답이 넷이 안 된다")
+    (chosen(...x).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
+    // 재검토 HC20104a-1: 구한 값을 넣은 세 점이 한 직선 위에 있으면 삼각형이 없다(앞 판의 16)
+    (!bent([a + x[4], ay], [bx, b + x[5]], [cx, cy]) &&
+      "구한 세 점이 한 직선 위에 있다")
   );
 }
 const branchOf = (form: number) =>
   form === 0 ? "문자만 있는 좌표" : "문자에 수를 더한 좌표";
-const R = [-8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8];
-const U = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
-function candidates(): Args[] {
-  const out: Args[] = [];
-  for (const ay of R)
-    for (const bx of R)
-      for (const cx of R)
-        for (const cy of R) {
-          out.push([ay, bx, cx, cy, 0, 0, 0]);
-          const u = U[hashOf([ay, bx, cx, cy, "u"], U.length)];
-          const v = U[hashOf([ay, bx, cx, cy, "v"], U.length)];
-          out.push([ay, bx, cx, cy, u, v, 1]);
-        }
-  return out;
-}
 const keyOf = (...x: Args) => {
   const [ay, bx, cx, cy, u, v, form] = x;
   const { a, b } = solve(...x);
@@ -187,10 +175,20 @@ export const originCentroid = spec<Args>({
     when: "a, b 가 0 이 아니고 절댓값이 다르며 12 이하이다. 답이 0 이 아니다. 여섯 좌표에 같은 절댓값이 둘 이하이다. 서로 다른 오답이 넷 이상이다.",
     branch: "문자만 있는 좌표 / 문자에 수를 더한 좌표",
     load: "a, b 의 절댓값 12 이하",
-    each: () =>
-      mix(candidates(), KEY)
-        .filter((x) => !bad(...x))
-        .slice(0, 3000),
+    // 재검토 HC20104a-1 · 7: 16 은 세 점이 한 직선 위에 있어 C 를 (-5, 6)으로, 19 는 16 · 18 과 합이 겹치지 않게 C 를 (-3, 5)로
+    // 바꾸었다. 나머지 여덟은 앞 판(좌표 넷의 모든 조합을 섞어 고른 것) 그대로다.
+    each: () => [
+      [8, -5, -7, -4, 2, 3, 1],
+      [-1, 3, 7, -7, 0, 0, 0],
+      [-2, 3, 5, -4, 1, 2, 1],
+      [2, -7, 2, 8, 0, 0, 0],
+      [5, -4, -6, 4, -1, 1, 1],
+      [3, 3, -5, 6, 0, 0, 0],
+      [5, -2, 2, 6, -4, -3, 1],
+      [-3, 7, 2, 4, 0, 0, 0],
+      [4, 6, -3, 5, -2, -1, 1],
+      [-5, 1, 3, -4, 0, 0, 0],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],

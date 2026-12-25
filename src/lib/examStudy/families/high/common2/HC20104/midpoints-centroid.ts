@@ -1,5 +1,8 @@
 /**
- * 4-8 세 변의 중점이 주어질 때 무게중심 (응용 · 객관식 · 그림 없음). 설계 §4(원 #9).
+ * 4-8 세 변의 중점이 주어질 때 무게중심 (기본 · 객관식 · 그림 없음). 설계 §4(원 #9).
+ *
+ * 재검토 HC20104a-3: 세 중점의 평균이 곧 답이라 «중점 삼각형의 무게중심이 같다»를 몰라도 맞는다. 판단 없이 맞는 문항은 다섯을
+ * 넘기지 않으려고 고르는 수를 다섯으로 줄이고 기본으로 내렸다(갈래가 둘이라 갈래마다 둘 — 네 문항).
  *
  * 판단: 세 변의 중점을 꼭짓점으로 하는 삼각형의 무게중심은 처음 삼각형의 무게중심과 같다(세 중점의 좌표의 합 = 세 꼭짓점의
  * 좌표의 합). 꼭짓점을 먼저 구해도 되지만(A = D + F − E …) 길다.
@@ -32,6 +35,7 @@ import {
   seg,
   slipFault,
   sumOf,
+  keptForLater,
   triKey,
   triangles,
   xy,
@@ -149,7 +153,7 @@ const branchOf = (...a: Args) =>
 export const midpointsCentroid = spec<Args>({
   key: KEY,
   format: "객관식",
-  difficulty: "응용",
+  difficulty: "기본",
   title: "세 변의 중점이 주어질 때 무게중심",
   ability: "reasoning",
   plan: "세 변의 중점의 좌표의 합이 세 꼭짓점의 좌표의 합과 같으므로 세 중점의 무게중심을 구한다.",
@@ -178,10 +182,12 @@ export const midpointsCentroid = spec<Args>({
         KEY,
         800,
       ),
-    test: (...a) => bad(...a),
+    test: (...a) =>
+      bad(...a) ||
+      keptForLater([triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])]),
     twin: (...a) => triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]]),
     same: (...a) => [triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])],
-    count: 10,
+    count: 5,
     audit(...a) {
       const { A, B, C, G } = parts(...a);
       if (!sameP(centroid(A, B, C), G)) return "꼭짓점의 무게중심과 다르다";

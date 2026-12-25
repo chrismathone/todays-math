@@ -64,30 +64,6 @@ const branchOf = (...x: Args) => {
   const [r1, r2] = parts(...x).r;
   return r1 * r2 > 0 ? "두 값의 부호가 같다" : "두 값의 부호가 다르다";
 };
-function candidates(): Args[] {
-  const out: Args[] = [];
-  const R = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
-  let seed = 20125;
-  const pick = () => {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    return R[Math.floor((seed / 2147483648) * R.length)];
-  };
-  for (let i = 0; i < 120000 && out.length < 4000; i++) {
-    const [y1, p, y2, q, y3] = [pick(), pick(), pick(), pick(), pick()];
-    const s = p + q;
-    const r1 = pick();
-    const r2 = s - r1;
-    const K = 3 * (p * p + q * q) - s * s;
-    const Qy = y1 * y1 + y2 * y2 + y3 * y3;
-    const Sy = y1 + y2 + y3;
-    // m = (K + 3Y − 2·r1·r2)/3, 3Y = 3Qy − Sy²
-    const m3 = K + 3 * Qy - Sy * Sy - 2 * r1 * r2;
-    if (m3 % 3 !== 0) continue;
-    const x: Args = [y1, p, y2, q, y3, m3 / 3];
-    if (!bad(...x)) out.push(x);
-  }
-  return out;
-}
 const keyOf = (...x: Args) => {
   const [y1, p, y2, q, y3] = x;
   const [r1, r2] = parts(...x).r;
@@ -113,7 +89,15 @@ export const minConstant = spec<Args>({
     when: "a 의 두 값이 모두 삼각형을 만들고 B, C 의 x좌표와 다르며 부호만 다르지 않다. 세 y좌표가 다르고 그 합과 B, C 의 x좌표의 합이 0 이 아니다. 최솟값은 150 이하의 자연수.",
     branch: "두 값의 부호가 같다 / 다르다",
     load: "최솟값 150 이하",
-    each: () => candidates().slice(0, 3000),
+    // 재검토 HC20104a-14: 앞 판의 여섯 가운데 A(a, -4), B(3, -3), C(2, 4)와 A(a, 1), B(2, 3), C(-6, 2)는 x에 대한 식이
+    // 다른 문항과 같아(부호만 다르거나 그대로) 뺐다. «PA²+PB²+PC²» 묶음이 40 에 닿아 있어 바꾸지 않고 뺀다. 나머지 넷은 앞 판
+    // 그대로이고 고른 차례도 같다.
+    each: (): Args[] => [
+      [-1, -2, 2, 6, 5, 74],
+      [-4, -2, 1, -3, -6, 28],
+      [4, 2, 3, -6, -1, 52],
+      [-1, 2, -6, 3, -5, 16],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => keyOf(...x),
     same: (...x) => [keyOf(...x)],
@@ -160,15 +144,15 @@ export const minConstant = spec<Args>({
     const factor = (v: number) => `(a${v > 0 ? `-${v}` : `+${-v}`})`;
     const ans = `$a=${r1}$ 또는 $a=${r2}$`;
     const C1 = [
-      `$x$에 대한 식의 최솟값은 $a^2+${Qx}-\\dfrac{(a${lin(s)})^2}{3}=${xMin}$이다.`,
+      `이 식은 $3\\left(x-\\dfrac{a${lin(s)}}{3}\\right)^2+a^2+${Qx}-\\dfrac{(a${lin(s)})^2}{3}$이므로 $x=\\dfrac{a${lin(s)}}{3}$일 때 최소이고, 최솟값은 $a^2+${Qx}-\\dfrac{(a${lin(s)})^2}{3}=${xMin}$이다.`,
       "$x$에 대한 식의 최솟값을 $a$의 식으로 세웠으나 정리를 틀렸다.",
-      `무게중심의 $x$좌표 $\\dfrac{a${lin(s)}}{3}$를 넣어 세 꼭짓점과의 $x$좌표의 차의 제곱을 더해도 된다.`,
+      `무게중심에서 최소임을 밝히고 세 거리의 제곱의 합(또는 세 변의 제곱의 합의 $\\dfrac{1}{3}$)을 $a$의 식으로 한꺼번에 구했으면 이 기준의 점수를 준다.`,
       `상수항에서 $(a${lin(s)})^2$을 $3$으로 나누지 않아 최솟값을 $a^2+${Qx}-(a${lin(s)})^2$으로 놓았다.`,
     ] as const;
     const C2 = [
-      `$y$에 대한 식의 최솟값은 $${ft(Y)}$이다.`,
+      `이 식은 $3\\left(y${Sy > 0 ? `-${ft(Sy / 3)}` : `+${ft(-Sy / 3)}`}\\right)^2+${ft(Y)}$이므로 $y=${ft(Sy / 3)}$일 때 최소이고, 최솟값은 $${ft(Y)}$이다.`,
       "$y$에 대한 식을 정리했으나 최솟값을 틀렸다.",
-      `무게중심의 $y$좌표 $${ft(Sy / 3)}$를 넣어 세 꼭짓점과의 $y$좌표의 차의 제곱을 더해도 된다.`,
+      `무게중심의 $y$좌표 $${ft(Sy / 3)}$를 넣어 차의 제곱을 더하거나, 앞 기준의 무게중심 풀이로 한꺼번에 구했으면 이 기준의 점수도 준다.`,
       `$y$좌표의 제곱의 합 $${Qy}$를 그대로 최솟값으로 놓았다.`,
     ] as const;
     const C3 = [
@@ -184,9 +168,9 @@ export const minConstant = spec<Args>({
       answer: ans,
       steps: [
         `$${P("P")}(x, y)$라 하면 $${seg("PA")}^2+${seg("PB")}^2+${seg("PC")}^2$은 $x$에 대한 식 $(x-a)^2+${sq("x", p)}+${sq("x", q)}$과 $y$에 대한 식 $${sq("y", y1)}+${sq("y", y2)}+${sq("y", y3)}$의 합이다. 두 식은 각각 세 좌표의 평균에서 최소이므로 점 $${P("P")}$가 무게중심일 때 최소이다.`,
-        `$x$에 대한 식은 $3x^2-2(a${lin(s)})x+a^2+${Qx}=3\\left(x-\\dfrac{a${lin(s)}}{3}\\right)^2+a^2+${Qx}-\\dfrac{(a${lin(s)})^2}{3}$이다.`,
+        `$x$에 대한 식을 정리하면 $3x^2-2(a${lin(s)})x+a^2+${Qx}$이다.`,
         C1,
-        `$y$에 대한 식은 $3y^2${term(-2 * Sy, "y")}+${Qy}=3\\left(y${Sy > 0 ? `-${ft(Sy / 3)}` : `+${ft(-Sy / 3)}`}\\right)^2+${ft(Y)}$이다.`,
+        `$y$에 대한 식을 정리하면 $3y^2${term(-2 * Sy, "y")}+${Qy}$이다.`,
         C2,
         C3,
         `따라서 ${ans}이다.`,

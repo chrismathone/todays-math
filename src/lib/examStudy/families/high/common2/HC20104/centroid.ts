@@ -35,9 +35,12 @@ import {
   roundRobin,
   roomyTri,
   sameP,
+  guessable,
+  uncross,
   shareOne,
   signTwin,
   sumOf,
+  keptForLater,
   triKey,
   triangles,
   xy,
@@ -186,7 +189,7 @@ function chosen(...a: Args): Slip[] {
     if (out.some((o) => sameP(o.v, s.v) || signTwin(o.v, s.v))) continue;
     out.push(s);
   }
-  return out;
+  return uncross(g, out, slips(...a));
 }
 function bad(...a: Args): string | false {
   const V: Pt[] = [
@@ -206,8 +209,13 @@ function bad(...a: Args): string | false {
     (close(Math.abs(g[0]), Math.abs(g[1])) &&
       "두 좌표를 바꾸어 적어도 같거나 부호만 다르다") ||
     (pick4.length < 4 && "서로 다른 오답이 넷이 안 된다") ||
-    ((share.count < 3 || !share.both) &&
-      "정답과 한 좌표만 같은 보기가 셋이 안 되거나 한쪽 좌표뿐이다") ||
+    // 재검토 HC20104a-8: 셋 이상 대신 두 쪽이 모두 있으면 되고, 가장 자주 나온 두 좌표의 짝이 정답인 보기를 거른다.
+    (!share.both && "정답과 한 좌표만 같은 보기가 한쪽 좌표뿐이다") ||
+    (guessable(
+      g,
+      pick4.map((s) => s.v),
+    ) &&
+      "가장 자주 나온 x좌표와 y좌표를 짝지으면 정답이다") ||
     (1 + pick4.filter((s) => inBox(V, s.v)).length < 3 &&
       "직사각형 안의 보기가 셋이 안 된다") ||
     (pick4.some((s) => [s.v[0], s.v[1]].some((t) => Math.abs(t) > 30)) &&
@@ -274,7 +282,9 @@ export const centroidOf = spec<Args>({
             [a[4], a[5]],
           ]),
       ),
-    test: (...a) => bad(...a),
+    test: (...a) =>
+      bad(...a) ||
+      keptForLater([triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])]),
     twin: (...a) => twinsOf(...a),
     same: (...a) => [triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])],
     count: 10,

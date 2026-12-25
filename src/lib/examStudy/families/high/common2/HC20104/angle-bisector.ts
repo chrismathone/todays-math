@@ -17,11 +17,9 @@ import {
   d2,
   denOf,
   isInt,
-  mix,
   rootText,
   seg,
   shapeKey,
-  triangles,
   wr,
   xy,
   type Pt,
@@ -88,14 +86,6 @@ const branchOf = (...a: Args) => {
   const [p, q] = parts(...a).r ?? [0, 0];
   return p > q ? "선분 BD 가 DC 보다 길다" : "선분 BD 가 DC 보다 짧다";
 };
-function candidates(): Args[] {
-  const out: Args[] = [];
-  for (const [A, B, C] of triangles(9, 1)) {
-    out.push([A[0], A[1], B[0], B[1], C[0], C[1]]);
-    out.push([A[0], A[1], C[0], C[1], B[0], B[1]]);
-  }
-  return out;
-}
 
 export const angleBisector = spec<Args>({
   key: KEY,
@@ -115,10 +105,18 @@ export const angleBisector = spec<Args>({
     when: "두 변의 길이가 다르고 비의 두 수의 합이 9 이하이다. 점 D 가 정수 좌표이고, 무게중심이 좌표축 위에 있지 않고 분모가 3 이하이다. 흔한 오류 셋이 정답과 다르다.",
     branch: "선분 BD 가 DC 보다 길다 / 짧다",
     load: "비의 두 수의 합 9 이하",
-    each: () =>
-      mix(candidates(), KEY)
-        .filter((x) => !bad(...x))
-        .slice(0, 3000),
+    // 재검토 HC20104a-14: 앞 판의 A(2, -4), B(7, 2), C(-8, 8)와 A(8, 4), B(6, -5), C(-6, -8)는 다른 문항과 같은 삼각형에서
+    // B 와 C 의 이름만 바꾼 것이라 뺐다. 나머지 여덟은 앞 판 그대로이고 고른 차례도 같다.
+    each: (): Args[] => [
+      [5, 3, -9, -9, 3, -6],
+      [-4, -5, 8, 3, 2, -9],
+      [-4, -3, -7, 3, 2, 9],
+      [3, 5, 9, -7, -3, 2],
+      [8, -9, 6, -2, -6, -5],
+      [4, -3, -6, 9, 9, 3],
+      [9, 3, -7, 5, 5, -4],
+      [2, 7, 6, -3, -4, -8],
+    ],
     test: (...a) => bad(...a),
     twin: (...a) => shapeKey([parts(...a).A, parts(...a).B, parts(...a).C]),
     same: (...a) => [shapeKey([parts(...a).A, parts(...a).B, parts(...a).C])],

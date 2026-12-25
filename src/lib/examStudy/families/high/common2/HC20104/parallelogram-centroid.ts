@@ -32,6 +32,7 @@ import {
   seg,
   slipFault,
   sumOf,
+  keptForLater,
   triKey,
   triangles,
   wr,
@@ -208,7 +209,9 @@ export const parallelogramCentroid = spec<Args>({
         KEY,
         800,
       ),
-    test: (...a) => bad(...a),
+    test: (...a) =>
+      bad(...a) ||
+      keptForLater([triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])]),
     twin: (...a) => triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]]),
     same: (...a) => [triKey([a[0], a[1]], [a[2], a[3]], [a[4], a[5]])],
     count: 10,
