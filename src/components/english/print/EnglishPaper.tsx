@@ -28,11 +28,13 @@ import {
   type EnglishSet,
 } from "@/contracts/english.contract";
 import { englishBundleLabel } from "@/lib/english/bundle";
+import { englishNotice, type EnglishNotice } from "@/lib/english/notice";
 import {
   ENGLISH_CHOICE_MARKS,
   englishOptionLayout,
 } from "@/lib/english/options";
 
+import { EnglishNoticeLines } from "../EnglishNotice";
 import EnglishPromptText from "../EnglishPromptText";
 import styles from "./EnglishPrint.module.css";
 import {
@@ -190,10 +192,13 @@ function Slice({
 
 function PassageBox({
   items,
+  notice,
   continued,
   partOf,
 }: {
   items: PassagePlaced[];
+  /** 안내문이면 줄마다 가른 것 — 이 칸이 이미 상자라 테두리는 더하지 않는다 */
+  notice: EnglishNotice | null;
   continued: boolean;
   partOf: (index: number) => BlockPart | null;
 }) {
@@ -208,16 +213,21 @@ function PassageBox({
       </div>
       {items.map(({ index, block }, order) => {
         const part = partOf(index);
-        const paragraph = (
-          <p
-            className={styles.passageText}
-            data-measure-idx={index}
-            key={index}
-            lang="en"
-            style={
-              order === 0 ? undefined : { marginTop: ENGLISH_PARAGRAPH_GAP }
-            }
-          >
+        const lines = notice?.lines.filter(
+          (line) => line.paragraph === block.paragraph,
+        );
+        const placed = {
+          className: styles.passageText,
+          "data-measure-idx": index,
+          lang: "en",
+          style: order === 0 ? undefined : { marginTop: ENGLISH_PARAGRAPH_GAP },
+        };
+        const paragraph = lines?.length ? (
+          <div key={index} {...placed}>
+            <EnglishNoticeLines lines={lines} />
+          </div>
+        ) : (
+          <p key={index} {...placed}>
             {block.text}
           </p>
         );
@@ -340,6 +350,7 @@ export function EnglishPaper({
   const owner = "period" in exam ? exam : null;
   const selection = englishPaperSelection(view, bundle);
   const blocks = englishPaperBlocks(set, selection);
+  const notice = englishNotice(set.passage);
   // 종이의 묶음 이름 — 화면의 묶음 번호와 같다. 묶음이 하나뿐이거나 세트 전부를 싣는 교사용이면 없다
   const bundleNo = selection ? (bundle?.no ?? null) : null;
   const bundleLabel =
@@ -461,6 +472,7 @@ export function EnglishPaper({
                     <PassageBox
                       continued={continuedHere || order > 0}
                       items={group.items}
+                      notice={notice}
                       key={`passage-${group.items[0]!.index}`}
                       partOf={partOf}
                     />

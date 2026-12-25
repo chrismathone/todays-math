@@ -31,12 +31,14 @@ import type {
   EnglishExtractQuestionFields,
   EnglishExtractVocabulary,
 } from "@/contracts/englishExtract.contract";
+import EnglishNoticeBox from "@/components/english/EnglishNotice";
 import { EnglishUnderlineText } from "@/components/english/EnglishPromptText";
 import {
   EnglishExtractAnswerLines,
   EnglishExtractBoxes,
 } from "@/components/english/print/EnglishExtractQuestion";
 import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
+import { englishNotice } from "@/lib/english/notice";
 import { SourceEditorDisplay } from "@/components/math/editor/SourceEditorDisplay";
 import {
   studioEnglishLabelInput,
@@ -195,6 +197,18 @@ function EnglishText({
   );
 }
 
+/** 지문 — 안내문이면 ④ 지면과 같은 상자 */
+function PassageText({ text }: { text: string }) {
+  const notice = englishNotice(text);
+  return notice ? (
+    <div className={styles.englishText}>
+      <EnglishNoticeBox notice={notice} />
+    </div>
+  ) : (
+    <EnglishText text={text} />
+  );
+}
+
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className={styles.answer}>
@@ -254,7 +268,7 @@ function HeadFields({ fields }: { fields: EnglishExtractGroupFields }) {
       {fields.instruction.trim() && (
         <EnglishText text={fields.instruction} prompt />
       )}
-      {fields.passage.trim() && <EnglishText text={fields.passage} />}
+      {fields.passage.trim() && <PassageText text={fields.passage} />}
       {fields.notes.length > 0 && (
         <EnglishText text={fields.notes.join("\n")} />
       )}
@@ -344,7 +358,7 @@ function QuestionFields({
       {figures}
       {fields.passage.trim() && (
         <Field label="지문">
-          <EnglishText text={fields.passage} />
+          <PassageText text={fields.passage} />
         </Field>
       )}
       {fields.notes.length > 0 && (

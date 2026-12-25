@@ -1662,6 +1662,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: 여섯 학년 48문항씩을 1단 · 2단으로 뽑아 조각마다 글줄 상자를 재서 인쇄본과 미리보기 모두 반쯤 잘린 글줄 0 · 빠지거나 겹친 글줄 0 을 확인했다. 단위 시험은 `answerKeyLayout.test.ts` · `flowMeasure.test.ts` · `EnglishExtractAnswer.test.tsx`. 종이에만 남는 것: 쪽을 넘겨 읽을 때 글이 자연스럽게 이어지는가.",
     hold: "여섯 줄의 견본에 은행 시험지가 없다 — 은행 시험지 한 벌과 같이 본다.",
   },
+  "english-notice-box-20261226": {
+    verdict: "실물",
+    sheet: "english-extract",
+    line: "안내문 상자의 테두리가 끊기지 않고 넘어간 줄이 항목 이름 아래로 맞는다",
+    prep: "오늘 영어 시험지 만들기에서 고1 «내용 일치»만 켜고 다섯 문항 이상 담아 정통 1단과 2단으로 문제지를 출력",
+    how: "코드로 끝낸 것: 은행 5,024지문 전수에서 안내문 108지문에 모두 상자가 서고 다른 글에는 서지 않는다. 1단 · 2단 지면을 화면으로 열어 쪽과 단에 걸친 상자를 보았다. 단위 시험은 `englishNotice.test.ts` · `EnglishNotice.test.tsx` · `flowMeasure.test.ts` · `englishBankNotes.test.ts`. 종이에만 남는 것: 가는 테두리가 끊기지 않고 찍히는가.",
+    hold: "여섯 줄의 견본에 은행 시험지가 없다 — 은행 시험지 한 벌과 같이 본다.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

@@ -27,6 +27,7 @@ import {
 
 import { negationSpans } from "@/lib/promptNegation";
 
+import { englishNotice } from "../notice";
 import { englishOptionLayout } from "../options";
 import { isEnglishUnderlineType, splitEnglishUnderline } from "../underline";
 import {
@@ -127,6 +128,24 @@ function promptParts(
 /** 학생이 보는 은행 지문의 제목 — 단위의 제목은 «무엇에 관한 글인가»라 요지 · 주제 문항의 답을 말한다. 교사에게만 보인다 */
 export const READING_BANK_STUDENT_TITLE = "지문 문항";
 
+const partsOf = (text: string) =>
+  text ? (splitEnglishUnderline(text) ?? [{ text, underline: false }]) : [];
+/** 지문이 안내문이면 상자에 그릴 줄 — 화면은 받은 줄만 그린다 */
+export function passageNoticeView(passage: string) {
+  const notice = englishNotice(passage);
+  if (!notice) return {};
+  return {
+    notice: {
+      lines: notice.lines.map(({ name, text, ...line }) => ({
+        ...line,
+        name: partsOf(name),
+        text: partsOf(text),
+      })),
+      after: partsOf(notice.after),
+    },
+  };
+}
+
 /** 은행 지문을 그릴 꼴로 — 꺾쇠 없는 글, 그것을 밑줄로 가른 조각, 도표 */
 export function bankPassageView({
   passage,
@@ -138,6 +157,7 @@ export function bankPassageView({
   return {
     passage: marked.map(({ text }) => text).join(""),
     marked,
+    ...passageNoticeView(passage),
     ...(figure ? { figure } : {}),
   };
 }
@@ -244,10 +264,9 @@ export function projectReadingStudentView(input: {
         state: !submitted && index >= at && index <= end ? "open" : "locked",
         ...(step.bank
           ? bankPassageView(source)
-          : {
-              passage:
-                step.passage && !rules.answerOnly ? source.passage : null,
-            }),
+          : step.passage && !rules.answerOnly
+            ? { passage: source.passage, ...passageNoticeView(source.passage) }
+            : { passage: null }),
         questions,
       });
     });

@@ -37,6 +37,7 @@ import { readingQuestionNumbers } from "../attempt";
 import { judgeReadingAnswer, tallyReadingGrade } from "../grade";
 import {
   bankPassageView,
+  passageNoticeView,
   READING_BANK_STUDENT_TITLE,
   readingReleased,
 } from "../projection";
@@ -386,7 +387,10 @@ export function weeklyWrongStudentView(
         kind: step.kind,
         ...(step.bank
           ? bankPassageView({ passage: step.passage!, figure: step.figure })
-          : { passage: step.passage }),
+          : {
+              passage: step.passage,
+              ...(step.passage === null ? {} : passageNoticeView(step.passage)),
+            }),
         questions: step.items.map((item) => ({
           id: item.id,
           taskTitle: item.taskTitle,

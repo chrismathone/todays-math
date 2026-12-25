@@ -2804,5 +2804,229 @@
    ]
   },
   "figure": null
+ },
+ {
+  "schemaVersion": 1,
+  "engine": "passage",
+  "title": "시립 과학관에서 고장 난 가전제품을 청소년이 직접 뜯어보는 하루 체험 행사 안내문",
+  "slot": {
+   "id": "고1-5-14",
+   "grade": "고1",
+   "grouping": "single",
+   "textType": "notice",
+   "field": null,
+   "theme": "science",
+   "targetWords": [
+    "solid",
+    "weigh",
+    "particular",
+    "necessary",
+    "transportation",
+    "warn"
+   ],
+   "targetPhrases": [
+    "in detail"
+   ],
+   "grammarTopic": "관계부사",
+   "questions": [
+    {
+     "q": 1,
+     "type": "detail",
+     "level": "low",
+     "answer": 4
+    }
+   ]
+  },
+  "draft": {
+   "id": "고1-5-14",
+   "texts": [
+    {
+     "label": null,
+     "marked": "Open It Up Day\nEver wonder what is hiding inside a broken toaster? Come to the Tarrow City Science Museum, where teens can take apart dead appliances and see in detail how they work, even if nothing gets fixed.\n• Date: Saturday, May 15, 10 a.m. to 3 p.m.\n• Place: Workshop Hall, first floor\n• Who: Ages 13 to 18 (no particular experience necessary)\n• Fee: $5, including lunch and tool rental\n• Bring: One broken appliance that weighs less than 10 kilograms, such as a fan or hair dryer\n• Do Not Bring: Microwave ovens, which can hold a dangerous charge even when unplugged\n• Safety: Wear solid, closed-toe shoes. Our staff will cut off all power cords first and warn you about sharp parts.\n• Sign-up: Register on our website by May 8.\n• Notes: Parking is limited, so please use public transportation."
+    }
+   ],
+   "chart": null,
+   "notes": [
+    {
+     "word": "appliance",
+     "ko": "가전제품"
+    },
+    {
+     "word": "charge",
+     "ko": "전하, 충전된 전기"
+    },
+    {
+     "word": "closed-toe",
+     "ko": "발가락이 덮이는"
+    }
+   ],
+   "translation": [
+    {
+     "en": "Open It Up Day",
+     "ko": "열어 보는 날"
+    },
+    {
+     "en": "Ever wonder what is hiding inside a broken toaster? Come to the Tarrow City Science Museum, where teens can take apart dead appliances and see in detail how they work, even if nothing gets fixed.",
+     "ko": "고장 난 토스터 안에 무엇이 숨어 있는지 궁금했던 적이 있나요? Tarrow 시립 과학관으로 오세요. 이곳에서 청소년들은 고장 난 가전제품을 분해하고, 비록 아무것도 고치지 못하더라도 그것이 어떻게 작동하는지 자세히 볼 수 있습니다."
+    },
+    {
+     "en": "• Date: Saturday, May 15, 10 a.m. to 3 p.m.",
+     "ko": "• 날짜: 5월 15일 토요일 오전 10시 ~ 오후 3시"
+    },
+    {
+     "en": "• Place: Workshop Hall, first floor",
+     "ko": "• 장소: 1층 워크숍 홀"
+    },
+    {
+     "en": "• Who: Ages 13 to 18 (no particular experience necessary)",
+     "ko": "• 대상: 13세 ~ 18세(특별한 경험은 필요 없음)"
+    },
+    {
+     "en": "• Fee: $5, including lunch and tool rental",
+     "ko": "• 참가비: 5달러(점심과 공구 대여 포함)"
+    },
+    {
+     "en": "• Bring: One broken appliance that weighs less than 10 kilograms, such as a fan or hair dryer",
+     "ko": "• 가져올 것: 선풍기나 헤어드라이어처럼 무게가 10킬로그램 미만인 고장 난 가전제품 한 개"
+    },
+    {
+     "en": "• Do Not Bring: Microwave ovens, which can hold a dangerous charge even when unplugged",
+     "ko": "• 가져오면 안 되는 것: 전자레인지(플러그를 뽑아 두어도 위험한 전기가 남아 있을 수 있음)"
+    },
+    {
+     "en": "• Safety: Wear solid, closed-toe shoes. Our staff will cut off all power cords first and warn you about sharp parts.",
+     "ko": "• 안전: 발가락이 덮이는 튼튼한 신발을 신으세요. 직원이 먼저 모든 전원 코드를 잘라 내고 날카로운 부품에 대해 주의를 줄 것입니다."
+    },
+    {
+     "en": "• Sign-up: Register on our website by May 8.",
+     "ko": "• 신청: 5월 8일까지 웹사이트에서 등록하세요."
+    },
+    {
+     "en": "• Notes: Parking is limited, so please use public transportation.",
+     "ko": "• 참고: 주차 공간이 한정되어 있으니 대중교통을 이용해 주세요."
+    }
+   ],
+   "glossary": [
+    {
+     "word": "particular",
+     "ko": "특별한, 특정한"
+    },
+    {
+     "word": "necessary",
+     "ko": "필요한"
+    },
+    {
+     "word": "weigh",
+     "ko": "무게가 ~이다"
+    },
+    {
+     "word": "solid",
+     "ko": "튼튼한, 단단한"
+    },
+    {
+     "word": "warn",
+     "ko": "주의를 주다, 경고하다"
+    },
+    {
+     "word": "transportation",
+     "ko": "교통, 교통수단"
+    },
+    {
+     "word": "in detail",
+     "ko": "자세히"
+    },
+    {
+     "word": "take apart",
+     "ko": "분해하다"
+    },
+    {
+     "word": "teens",
+     "ko": "십 대 청소년들"
+    },
+    {
+     "word": "appliance",
+     "ko": "가전제품"
+    },
+    {
+     "word": "rental",
+     "ko": "대여"
+    },
+    {
+     "word": "unplug",
+     "ko": "플러그를 뽑다"
+    },
+    {
+     "word": "register",
+     "ko": "등록하다"
+    }
+   ],
+   "structures": [
+    {
+     "en": "Come to the Tarrow City Science Museum, where teens can take apart dead appliances",
+     "ko": "장소를 덧붙여 설명하는 관계부사 where: 과학관으로 오세요, 그곳에서 청소년들은 고장 난 가전제품을 분해할 수 있습니다"
+    },
+    {
+     "en": "One broken appliance that weighs less than 10 kilograms",
+     "ko": "앞의 명사를 꾸미는 주격 관계대명사 that: 무게가 10킬로그램 미만인 고장 난 가전제품 한 개"
+    }
+   ],
+   "keywords": [
+    "science museum",
+    "broken appliance",
+    "take apart",
+    "teen workshop"
+   ],
+   "claims": [
+    "전자레인지는 플러그를 뽑아 둔 상태에서도 위험한 전기가 남아 있을 수 있다."
+   ],
+   "questions": [
+    {
+     "q": 1,
+     "fill": "Open It Up Day 안내문",
+     "correct": "고장 난 가전제품을 두 개까지 가져올 수 있다.",
+     "distractors": [
+      {
+       "n": null,
+       "text": "토요일 오전 10시부터 오후 3시까지 열린다.",
+       "kind": "fits",
+       "why": "날짜 항목에 토요일 오전 10시부터 오후 3시까지라고 나와 있으므로 글과 일치한다."
+      },
+      {
+       "n": null,
+       "text": "특별한 경험이 없어도 참가할 수 있다.",
+       "kind": "fits",
+       "why": "대상 항목에 특별한 경험은 필요 없다고 나와 있으므로 글과 일치한다."
+      },
+      {
+       "n": null,
+       "text": "참가비에 점심과 공구 대여가 포함된다.",
+       "kind": "fits",
+       "why": "참가비 항목에 점심과 공구 대여를 포함한다고 나와 있으므로 글과 일치한다."
+      },
+      {
+       "n": null,
+       "text": "5월 8일까지 웹사이트에서 신청해야 한다.",
+       "kind": "fits",
+       "why": "신청 항목에 5월 8일까지 웹사이트에서 등록하라고 나와 있으므로 글과 일치한다."
+      }
+     ],
+     "refers": null,
+     "summary": null,
+     "open": null,
+     "evidence": [
+      "One broken appliance that weighs less than 10 kilograms, such as a fan or hair dryer"
+     ],
+     "explanation": "가져올 것을 알리는 ‘Bring’ 항목에 ‘One broken appliance’라고 적혀 있으므로 가져올 수 있는 가전제품은 한 개이다. 따라서 두 개까지 가져올 수 있다는 말은 안내문과 어긋난다.",
+     "level": 1,
+     "levelReason": "근거가 ‘Bring’ 항목의 ‘One broken appliance’에 그대로 드러나고 개수만 대조하면 되어 쉽다.",
+     "skills": [
+      "안내문에서 세부 정보 찾기",
+      "수량 표현 확인하기",
+      "선지와 본문 대조하기"
+     ]
+    }
+   ]
+  },
+  "figure": null
  }
 ]

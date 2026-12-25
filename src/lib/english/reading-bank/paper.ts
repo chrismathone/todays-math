@@ -27,6 +27,7 @@ import {
 } from "../passage-engine/item";
 import { typeSpec, type PassageType } from "../passage-engine/types";
 import { englishTokens } from "../text/words";
+import { notesToShow } from "./notes";
 import { bankPassageText, type ReadingBankUnit } from "./unit";
 
 export interface BankPaperQuestion {
@@ -56,21 +57,29 @@ const BLANK = "_____";
 
 const bare = (text: string) => englishTokens(text).join(" ");
 
-/** 배운 낱말을 먼저 고르고, 적을 때는 글에 나온 차례로 */
+/**
+ * 익힐 낱말을 먼저, 글 밑에 내지 않은 어려운 낱말을 그다음에 고르고, 적을 때는 글에 나온 차례로.
+ * 글 밑에 뜻을 낸 낱말(`noted`)은 다시 적지 않는다.
+ */
 function vocabularyOf(
   { draft, slot }: ReadingBankUnit,
+  noted: ReadingBankUnit["draft"]["notes"],
   limit: number,
 ): EnglishExtractVocabulary[] {
-  const noted = new Set(draft.notes.map(({ word }) => bare(word)));
+  const keys = (list: readonly { word: string }[]) =>
+    new Set(list.map(({ word }) => bare(word)));
+  const [shown, hard, listed] = [noted, draft.notes, draft.glossary].map(keys);
   const target = new Set(
     [...slot.targetWords, ...slot.targetPhrases].map((word) => bare(word)),
   );
-  const words = draft.glossary.filter(({ word }) => !noted.has(bare(word)));
+  const words = [
+    ...draft.glossary,
+    ...draft.notes.filter(({ word }) => !listed!.has(bare(word))),
+  ].filter(({ word }) => !shown!.has(bare(word)));
+  const rank = ({ word }: { word: string }) =>
+    target.has(bare(word)) ? 0 : hard!.has(bare(word)) ? 1 : 2;
   const chosen = new Set(
-    [
-      ...words.filter(({ word }) => target.has(bare(word))),
-      ...words.filter(({ word }) => !target.has(bare(word))),
-    ].slice(0, limit),
+    [...words].sort((a, b) => rank(a) - rank(b)).slice(0, limit),
   );
   return words
     .filter((one) => chosen.has(one))
@@ -195,7 +204,8 @@ export function bankPaper(
     .filter((text) => text !== lead)
     .map((text) => bankPassageText(text, gaps))
     .join("\n\n");
-  const notes = draft.notes.map(
+  const noted = notesToShow(unit, shown);
+  const notes = noted.map(
     ({ word, ko }, i) => `${"*".repeat(i + 1)}${word} ${ko}`,
   );
   return {
@@ -210,7 +220,7 @@ export function bankPaper(
           },
           solution: {
             translation: translationOf(unit),
-            vocabulary: vocabularyOf(unit, WORDS_HEAD),
+            vocabulary: vocabularyOf(unit, noted, WORDS_HEAD),
             warnings: [],
           },
         },
@@ -282,7 +292,7 @@ export function bankPaper(
             (open ? acceptedNote(open, question.labels) : ""),
           evidence: written.evidence.slice(0, 3),
           distractors: distractorsOf(slot, unit, question, written),
-          vocabulary: alone ? vocabularyOf(unit, WORDS_ALONE) : [],
+          vocabulary: alone ? vocabularyOf(unit, noted, WORDS_ALONE) : [],
           warnings: [],
         },
       };

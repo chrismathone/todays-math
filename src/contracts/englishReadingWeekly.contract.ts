@@ -42,9 +42,10 @@ export const englishReadingWeeklyStepSchema = z.strictObject({
   kind: z.enum(["변형", "독해"]),
   /** 원 지문 — 독해 걸음에만 */
   passage: z.string().min(1).nullable(),
-  /** 은행 지문의 밑줄 조각과 도표 — 과제 화면과 같은 꼴 */
+  /** 은행 지문의 밑줄 조각과 도표, 안내문의 줄 — 과제 화면과 같은 꼴 */
   marked: englishReadingStudentBundleSchema.shape.marked,
   figure: englishReadingStudentBundleSchema.shape.figure,
+  notice: englishReadingStudentBundleSchema.shape.notice,
   questions: z.array(englishReadingWeeklyQuestionSchema).min(1),
 });
 

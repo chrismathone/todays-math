@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import type { UnitDraft } from "@/lib/english/passage-engine/item";
 import type { UnitSlot } from "@/lib/english/passage-engine/plan";
-import { withoutAnswerWords } from "@/lib/english/reading-bank/pack";
+import {
+  packReadingUnit,
+  withoutAnswerWords,
+} from "@/lib/english/reading-bank/pack";
 
 const slot = (type: string) =>
   ({
@@ -73,5 +76,31 @@ describe("낱말 뜻에 섞인 답", () => {
     expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([
       "wisdom",
     ]);
+  });
+});
+
+describe("안내문의 꼴", () => {
+  const pack = (textType: string, marked: string) =>
+    packReadingUnit(
+      {
+        slot: {
+          ...slot("detail"),
+          textType,
+          targetWords: [],
+          targetPhrases: [],
+        } as unknown as UnitSlot,
+        draft: draft(marked, [], null),
+      },
+      { engine: "passage", title: "안내문", figure: null },
+    );
+  it("안내문인데 상자로 그릴 수 없으면 싣지 않는다", () => {
+    expect(() => pack("notice", "Kite Day is on May 5 at the park.")).toThrow(
+      /안내문인데/,
+    );
+  });
+  it("안내문이 아닌데 상자가 서면 싣지 않는다", () => {
+    expect(() =>
+      pack("letter", "Kite Day\n• When: May 5\n• Place: Park\n• Fee: $3"),
+    ).toThrow(/안내문이 아닌데/);
   });
 });

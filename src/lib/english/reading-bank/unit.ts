@@ -33,6 +33,7 @@ import {
   typeSpec,
   type PassageType,
 } from "../passage-engine/types";
+import { notesToShow } from "./notes";
 
 export const READING_BANK_ENGINES = ["passage", "item"] as const;
 
@@ -125,7 +126,7 @@ export interface BankQuestionView {
   evidence: string;
 }
 export interface BankUnitView {
-  /** 고른 문항의 표시가 든 글 — 밑줄은 `<u>` · 나눈 토막은 이름을 앞에 단다. 낱말 풀이는 글 밑에 */
+  /** 고른 문항의 표시가 든 글 — 밑줄은 `<u>` · 나눈 토막은 이름을 앞에 단다. 낱말 뜻은 글 밑에(`notes.ts`) */
   passage: string;
   figure: string | null;
   questions: BankQuestionView[];
@@ -255,7 +256,7 @@ export function bankUnitView(
   const { slot, draft } = unit;
   const shown = showUnit(slot, draft, picked);
   const insertion = shown.questions.some(({ type }) => type === "insertion");
-  const notes = draft.notes
+  const notes = notesToShow(unit, shown)
     .map(({ word, ko }, i) => `${"*".repeat(i + 1)} ${word}: ${ko}`)
     .join("   ");
   return {

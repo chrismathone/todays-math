@@ -72,15 +72,13 @@ describe("은행 지문의 지면 칸", () => {
 
   it.each(EVERY)(
     "$name — 지문은 한 자리에만 놓인다(하나면 문항에, 여럿이면 머리에)",
-    ({ paper, picked, unit }) => {
+    ({ paper, picked }) => {
       expect(paper.head !== null).toBe(picked.length > 1);
       for (const { fields, solution } of paper.questions) {
         expect(fields.passage === "").toBe(picked.length > 1);
         expect(solution.translation === "").toBe(picked.length > 1);
         expect(solution.vocabulary.length === 0).toBe(picked.length > 1);
-        expect(fields.notes.length).toBe(
-          picked.length > 1 ? 0 : unit.draft.notes.length,
-        );
+        if (picked.length > 1) expect(fields.notes).toEqual([]);
       }
       if (paper.head) {
         expect(paper.head.fields.passage).not.toBe("");
@@ -283,16 +281,17 @@ describe("해설", () => {
       expect(gist!.solution.translation).toContain(ko);
   });
 
-  it("어휘는 각주의 낱말을 빼고 하나면 열다섯, 묶음이면 스물까지다", () => {
-    for (const { paper, unit } of EVERY) {
-      const noted = unit.draft.notes.map(({ word }) => word.toLowerCase());
+  it("어휘는 글 밑에 뜻을 낸 낱말을 빼고 하나면 열다섯, 묶음이면 스물까지다", () => {
+    for (const { paper } of EVERY) {
+      const noted = (
+        paper.head?.fields.notes ?? paper.questions[0]!.fields.notes
+      ).join("\n");
       const shown =
         paper.head?.solution.vocabulary ??
         paper.questions[0]!.solution.vocabulary;
       expect(shown.length).toBeLessThanOrEqual(paper.head ? 20 : 15);
       expect(shown.length).toBeGreaterThan(0);
-      for (const { term } of shown)
-        expect(noted).not.toContain(term.toLowerCase());
+      for (const { term } of shown) expect(noted).not.toContain(`*${term} `);
     }
   });
 

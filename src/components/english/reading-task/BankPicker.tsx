@@ -24,12 +24,14 @@ import {
   ENGLISH_READING_UNITS_MAX,
 } from "@/contracts/englishReadingBank.contract";
 import { useDebounced } from "@/hooks/useDebounced";
+import { englishNotice } from "@/lib/english/notice";
 import { englishOptionLayout } from "@/lib/english/options";
 import type { StoredReadingUnit } from "@/lib/english/reading-bank/store";
 import { bankUnitView } from "@/lib/english/reading-bank/unit";
 import { splitEnglishUnderline } from "@/lib/english/underline";
 import { svgDataUrl } from "@/lib/svgDataUrl";
 
+import EnglishNoticeBox from "../EnglishNotice";
 import { Facet } from "../listening/practice-teacher/ItemsFilters";
 import i from "../listening/practice-teacher/items.module.css";
 import { MoreRows, moveRow } from "../listening/practice-teacher/ItemsList";
@@ -414,6 +416,7 @@ function UnitDetail({
   const chosen = rows.filter((row) => picked.has(itemKey(row))).map(numberOf);
   const seen = chosen.length ? chosen : all;
   const view = bankUnitView(unit, seen);
+  const notice = englishNotice(view.passage);
   // 담지 않은 문항은 저 혼자 낸 모습으로 — 늘 같이 내는 지문은 갈리지 않는다
   const questionOf = (q: number) =>
     (seen.includes(q) ? view : bankUnitView(unit, [q])).questions.find(
@@ -440,9 +443,13 @@ function UnitDetail({
           // eslint-disable-next-line @next/next/no-img-element -- 지문에 딸린 도표(SVG 데이터 주소)다
           <img src={svgDataUrl(view.figure)} alt="도표" />
         ) : null}
-        <p>
-          <Marked text={view.passage} />
-        </p>
+        {notice ? (
+          <EnglishNoticeBox notice={notice} />
+        ) : (
+          <p>
+            <Marked text={view.passage} />
+          </p>
+        )}
       </article>
       {together ? (
         <p className={t.bankRule}>
