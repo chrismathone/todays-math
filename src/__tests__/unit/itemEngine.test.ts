@@ -1376,6 +1376,8 @@ describe("단어 배열", () => {
     // the owner first gave him two papers
     expect(at3("The owner gave him two papers first.")).toBeNull();
     expect(at3("The owner gave him two papers.")).not.toBeNull();
+    // we ourselves can make safe decisions
+    expect(at3("We can make safe decisions ourselves.")).toBeNull();
     // When we know the time remaining
     expect(at3("When we know the remaining time, we will relax.")).toBeNull();
     // to give up an arrangement that fails costs little

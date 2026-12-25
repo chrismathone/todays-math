@@ -1323,6 +1323,8 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
   if (lows.includes("alone")) return true;
   // the owner gave him two papers first ↔ the owner first gave him two papers
   if (lows.length > 2 && lows.at(-1) === "first") return true;
+  // we can make safe decisions ourselves ↔ we ourselves can make safe decisions
+  if (span.at(-1)!.tag === "self" && span.at(-2)?.tag === "noun") return true;
   // the remaining time ↔ the time remaining
   if (lows.includes("remaining")) return true;
   // an arrangement that fails costs little to give up ↔ to give up an arrangement that fails costs little
