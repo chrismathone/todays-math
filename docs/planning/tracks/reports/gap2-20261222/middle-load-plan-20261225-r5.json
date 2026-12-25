@@ -1,0 +1,34 @@
+{
+  "label": "gap4-middle-20261225-r5",
+  "seedBase": 20261225,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "typeKeys": ["gap-20261222|인수분해의 응용|M3-143"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "typeKeys": ["gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-144"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "typeKeys": ["gap-20261222|이차함수와 그래프|M3-145"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "typeKeys": ["gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-146"],
+      "variants": 12
+    }
+  ]
+}
