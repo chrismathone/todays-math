@@ -9,7 +9,7 @@
  * 끝을 넣어 셈 · t₂ 의 조건을 빠뜨림 · 부등호의 끝을 넣음.
  * 검산은 t 로 나누지 않는다 — 정수 k 마다 f(f(x)) 를 사차식으로 펼쳐 네 근을 뒤랑-케르너로 구하고 서로 다른 실근을 센다.
  */
-import { coef, E, int, n as num, need, res } from "../../check";
+import { coef, E, int, minus, n as num, need, res } from "../../check";
 import { spec } from "../../spec";
 import { C, sgn, steady } from "./kit";
 import { quarticRoots } from "./fofSelf";
@@ -53,11 +53,23 @@ export function partsFC(form: number, p: number) {
           ? {
               closed: r === undefined ? NaN : between(L, U, true).length,
               noUpper: between(L, p * p).length,
+              // s 의 범위를 제곱하지 않고 p²−k 의 범위로 봄: p²−s₀ < k < p²−s₁ (fix305b 5)
+              noSquare:
+                r === undefined
+                  ? between(
+                      p * p - (1 + Math.sqrt(D)) / 2,
+                      p * p - (Math.sqrt(D) - 1) / 2,
+                    ).length
+                  : NaN,
               // f(t)=0 이 중근이면 된다고 보면 k=p² 하나 — 묻는 것이 개수이니 1 이다(fix305a 2)
               double: 1,
             }
           : {
               closed: r === undefined ? NaN : L,
+              noSquare:
+                r === undefined
+                  ? maxBelow(p * p - (1 + Math.sqrt(D)) / 2)
+                  : NaN,
               other: maxBelow(U),
               double: p * p,
             };
@@ -225,12 +237,12 @@ export const fofCount = spec<A>({
       ],
       2: [
         `$t_1<t_2$이므로 두 방정식이 함께 중근을 가지거나 $f(x)=t_1$만 두 실근을 가질 수 없다. 따라서 실근이 $2$개이려면 $f(x)=t_2$가 서로 다른 두 실근을 가지고 $f(x)=t_1$은 실근을 가지지 않아야 하므로 $${q1}<0<${q2}$이다. 두 이차식의 판별식은 모두 $${t.D}$이므로 $s>0$에서 $${s1}<s<${s0}$이다.`,
-        `$${s1sq}<${P2}-k<${s0sq}$, 곧 $${Ltex}<k<${Utex}$이다. ${[near(t.L, Ltex), near(t.U, Utex)].filter(Boolean).join(", ")}${t.r === undefined ? "이므로 " : ""}정수 $k$는 $${t.list.join(", ")}$의 $${t.value}$개이다.`,
+        `$${s1sq}<${P2}-k<${s0sq}$, 곧 $${Ltex}<k<${Utex}$이다.`,
         `$f(x)=t_2$의 조건을 빠뜨리고 $k<${P2}$까지 세었다(답 $${E1.noUpper}$).`,
       ],
       3: [
         `실근이 $4$개이려면 $f(x)=t_1$, $f(x)=t_2$가 모두 서로 다른 두 실근을 가져야 한다. $t_1<t_2$이므로 $${q1}>0$이면 된다. 이차방정식 $${q1}=0$의 판별식은 $${t.D}$이므로 $s>0$에서 $s>${s0}$이다.`,
-        `$${P2}-k>${s0sq}$, 곧 $k<${Ltex}$이다. ${near(t.L, Ltex)}${t.r === undefined ? "이므로 " : ""}정수 $k$의 최댓값은 $${t.value}$이다.`,
+        `$${P2}-k>${s0sq}$, 곧 $k<${Ltex}$이다.`,
         `$f(x)=t_2$의 조건만 보아 $k<${Utex}$로 구했다(답 $${E1.other}$).`,
       ],
     };
@@ -276,7 +288,7 @@ export const fofCount = spec<A>({
               ? `부등호의 끝을 넣었다(답 $${E1.closed}$).`
               : form < 2
                 ? `$k=${P2}+${form === 0 ? s0sq : s1sq}$로 부호를 틀렸다(답 $${P2 + Number(form === 0 ? s0sq : s1sq)}$).`
-                : `$\\sqrt{${t.D}}$의 크기를 잘못 어림해 끝의 정수를 잘못 잡았다.`,
+                : `$s$의 범위를 제곱하지 않고 $${P2 === 0 ? "-k" : `${P2}-k`}$의 범위로 보았다(답 $${E1.noSquare}$).`,
           undefined,
           {
             points: 1,
@@ -289,7 +301,12 @@ export const fofCount = spec<A>({
                   : `$k<${Ltex}$`,
           },
         ],
-        `따라서 구하는 값은 $${t.value}$이다.`,
+        // 정수를 고르는 문장은 해설에만 둔다 — 기준 3 의 만점 글은 k 의 범위까지(fix305b 5)
+        form === 2
+          ? `${[near(t.L, Ltex), near(t.U, Utex)].filter(Boolean).join(", ")}${t.r === undefined ? "이므로 " : "따라서 "}정수 $k$는 $${t.list.join(", ")}$의 $${t.value}$개이다.`
+          : form === 3
+            ? `${near(t.L, Ltex)}${t.r === undefined ? "이므로 " : "따라서 "}정수 $k$의 최댓값은 $${t.value}$이다.`
+            : `따라서 구하는 값은 $${t.value}$이다.`,
       ],
     };
   },
@@ -302,6 +319,8 @@ export const fofCount = spec<A>({
     const r = isq(D);
     need(form >= 2 || r !== undefined, "s 가 정수가 아니다");
     const s = form >= 2 ? D : form === 0 ? (1 + r!) / 2 : (r! - 1) / 2;
-    return res(num(v), [num((b * b) / 4)], [num(s)], [num(v)]);
+    // 기준 3: 하나뿐인 k 는 그 값 · 개수 · 최댓값 꼴은 k 의 범위를 세운 식의 p²−k(정수를 고르는 문장은 해설의 끝 줄 — fix305b 5)
+    const third = form >= 2 ? minus(num((b * b) / 4), E("k")) : num(v);
+    return res(num(v), [num((b * b) / 4)], [num(s)], [third]);
   },
 });

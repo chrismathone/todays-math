@@ -128,7 +128,7 @@ const rangeTex = (P: Part) =>
       : `${P.lo}${P.loIn ? "\\le " : "<"}x${P.hiIn ? "\\le " : "<"}${P.hi}`;
 
 /** 인쇄된 칸으로 f(x)=x 의 근과 f 의 주기 2 인 두 수를 모아 더한다(합성식을 쓰지 않는다) */
-function solveSlots(slots: readonly string[]) {
+function solveSlots(slots: readonly string[], roots: number[] = []) {
   const c1 = /^x<(-?\d+)$/.exec(slots[1].replace(/\s+/g, ""));
   const c2 = /^x\\ge(-?\d+)$/.exec(slots[3].replace(/\s+/g, ""));
   need(!!c1 && !!c2 && c1[1] === c2[1], "경계");
@@ -174,6 +174,7 @@ function solveSlots(slots: readonly string[]) {
         keep(x);
     }
   }
+  roots.push(...found);
   return found.reduce((s, x) => s + x, 0);
 }
 
@@ -321,14 +322,14 @@ export const pieceSelf = spec<A>({
         ],
         [
           `${t.parts.map(partLine).join(", ")}이다.`,
-          "구간의 반 이상에서 식을 맞게 구했다.",
+          "구간의 반 이상에서 식을 맞게 구했으나 나머지 구간의 식이 틀리거나 빠졌다.",
           "구간마다 서로 다른 두 점에서 $f(f(x))$의 값을 구해 일차식을 정해도 된다.",
           "바깥 식의 계수를 안쪽 식의 상수항에 곱하지 않았다.",
           undefined,
           { points: 2, evidence: "구간마다의 $(f\\circ f)(x)$" },
         ],
         [
-          `${t.parts.map(rootLine).join(" ")} 모든 실근의 합은 $${kept.length > 1 ? `${kept.map(wrapQ).join("+")}=` : ""}${t.value}$이다.`,
+          `${t.parts.map(rootLine).join(" ")}`,
           "",
           "구간에 드는지 적지 않았어도 구간마다의 방정식을 풀어 근을 모두 구했으면 만점이다. $f(x)=x$의 근과 $f(a)=b$, $f(b)=a$인 두 수 $a\\neq b$를 따로 구해도 된다.",
           Number.isNaN(t.errors.noCheck)
@@ -337,13 +338,15 @@ export const pieceSelf = spec<A>({
           undefined,
           { points: 1, evidence: "구간마다 구한 근" },
         ],
-        `따라서 구하는 값은 $${t.value}$이다.`,
+        // 합은 답 기준에서만 본다 — 기준 3 의 만점 글에는 두지 않고 해설의 끝 줄에 둔다(fix305b 4)
+        `따라서 모든 실근의 합은 $${kept.length > 1 ? `${kept.map(wrapQ).join("+")}=` : ""}${t.value}$이다.`,
       ],
     };
   },
   check(slots) {
     // f(x)=x 의 근과 주기 2 인 두 수를 조각마다 연립해 모은다(합성식을 쓰지 않는다).
-    const v = solveSlots(slots.map(String));
+    const roots: number[] = [];
+    const v = solveSlots(slots.map(String), roots);
     need(Number.isInteger(Math.round(v * 1e9) / 1e9), "합이 정수가 아님");
     // 단계마다 발문에서 다시 구한 수: f(x)=c 인 x(나뉘는 점), 첫 구간의 상수항, 답
     const c = Number(
@@ -367,10 +370,19 @@ export const pieceSelf = spec<A>({
       num(Math.round(v)),
       [num(split)],
       [E(linText(slope, N0))],
-      [num(Math.round(v))],
+      // 기준 3 은 근을 모두 구했는지만 본다 — 합은 답 기준에서(fix305b 4)
+      roots.map((x) => frac(x)),
     );
   },
 });
+
+/** 유리수 근을 분수의 수로(분모 1 ~ 30) */
+function frac(x: number) {
+  for (let d = 1; d <= 30; d++)
+    if (Math.abs(x * d - Math.round(x * d)) < 1e-9)
+      return num(Math.round(x * d), d);
+  throw Error("근이 유리수가 아닙니다.");
+}
 
 /** n/d 를 정수 또는 기약분수로 */
 function fmtQ(n: number, d: number) {

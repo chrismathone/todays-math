@@ -295,7 +295,7 @@ export const outerSquare = spec<A>({
       answer: `$${v}$`,
       steps: [
         `$h(x)=${h.tex}=(${shift(p)})^2${sgn(q)}$이므로 $(h\\circ f)(x)=(${fp})^2${sgn(q)}$이다.`,
-        `따라서 $(${fp})^2=${Q.tex}${sgn(-q)}=${rest.tex}=(${lt})^2$이므로 $${fp}=${lt}$ 또는 $${fp}=-(${lt})$이다. 곧 $f(x)=${f1}$ 또는 $f(x)=${f2}$이다.`,
+        `따라서 $(${fp})^2=${q === 0 || `${Q.tex}${sgn(-q)}` === rest.tex ? "" : `${Q.tex}${sgn(-q)}=`}${rest.tex}=(${lt})^2$이므로 $${fp}=${lt}$ 또는 $${fp}=-(${lt})$이다. 곧 $f(x)=${f1}$ 또는 $f(x)=${f2}$이다.`,
         `${why} $f(x)=${fc}$이다.`,
         `그러므로 $f(${r})=${v}$이다.`,
       ],
