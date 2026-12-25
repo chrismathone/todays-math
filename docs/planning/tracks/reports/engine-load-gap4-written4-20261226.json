@@ -1,0 +1,122 @@
+[
+ {
+  "id": "62abc476-ff24-54a3-aee7-a98602aa29dd",
+  "externalId": "reasoning:07c37213261735fb0dd05252ac077f00d1ab2e9ca373fe4ec7198e9a87046950",
+  "familyKey": "reasoning:reasoning-m2-gap4-salt-water-dilute"
+ },
+ {
+  "id": "41f6c9b1-5af6-5dc6-a945-903242559546",
+  "externalId": "reasoning:19b1ba7b6ea7b61fdbcb25116a62f89c3585757db1ddb0bbdef0cf39cecc810e",
+  "familyKey": "reasoning:reasoning-m2-gap4-late-start-same-arrival"
+ },
+ {
+  "id": "7b400a05-f8bc-507a-a1db-036c1f654552",
+  "externalId": "reasoning:1dd29f774bdddf7d1ebc5fc2e5bf6ee7daea7638ea495d15a3770222fd0923e3",
+  "familyKey": "reasoning:reasoning-m2-gap4-unsellable-sale-price"
+ },
+ {
+  "id": "03674c1a-a3cd-5485-a423-1fbccee0a85b",
+  "externalId": "reasoning:29aefffa7ddd7dde8257539887c84090e242490b5c979dea20cf64114fcae39e",
+  "familyKey": "reasoning:reasoning-m2-gap4-salt-water-dilute"
+ },
+ {
+  "id": "cd8a3da6-a9af-5c5a-a499-e6beb7a9a673",
+  "externalId": "reasoning:2ce08bd3d9b06bfb70d7a8f3f78fd19e7feb84e26b95ab4ca7a98569aeccebb8",
+  "familyKey": "reasoning:reasoning-m1-gap4-two-goods-surplus-shortage"
+ },
+ {
+  "id": "8f119667-b58c-58ad-a010-6d18d0569c9c",
+  "externalId": "reasoning:3bcd5519427f578cceb619184e4ef1cd3acf69cd9fedd0075f1af20167cfb613",
+  "familyKey": "reasoning:reasoning-m2-gap4-tile-perimeter-intersection"
+ },
+ {
+  "id": "708d7074-a5ff-5fa9-a7b6-760719e2bf1e",
+  "externalId": "reasoning:5b84858cc7ad039c72c61195cf96eeede2eb85e0ac8ae5186a33b9a3b0cec527",
+  "familyKey": "reasoning:reasoning-m2-gap4-special-system-constants"
+ },
+ {
+  "id": "ce242b25-c655-5268-a0ae-e04cacecf3dc",
+  "externalId": "reasoning:60cd98d5adce9eae3efa6e8d19d0b332a663768b7a097d7a8a1bf57c68ed654d",
+  "familyKey": "reasoning:reasoning-m2-gap4-late-start-same-arrival"
+ },
+ {
+  "id": "10c16483-eb36-5e21-a19d-162c2fc4ae71",
+  "externalId": "reasoning:61fb3f003a576899f9513335a053eae5eaed939916f58e35c22cc16a3d963404",
+  "familyKey": "reasoning:reasoning-m2-gap4-unsellable-sale-price"
+ },
+ {
+  "id": "c207cb2a-37a2-5e0d-ab9b-19e3db47f0ae",
+  "externalId": "reasoning:682eabb5a5eb5d75df239666c724c8a5e92d4f73167e1662822a340ba5b66f1a",
+  "familyKey": "reasoning:reasoning-m1-gap4-two-goods-surplus-shortage"
+ },
+ {
+  "id": "733f406d-7429-5074-a696-d8f48d543bf1",
+  "externalId": "reasoning:72693b3b1e0403643dcbfd45ed9be645c0081682ed670c36ee7dba31d1fa473d",
+  "familyKey": "reasoning:reasoning-m2-gap4-late-start-same-arrival"
+ },
+ {
+  "id": "f39dc683-5a67-5e5d-afec-3f17f23ee699",
+  "externalId": "reasoning:77758fcfbce5b18cf77a7343a21dbd728ca028795c40af8b4037b65c5e547e74",
+  "familyKey": "reasoning:reasoning-m2-gap4-special-system-constants"
+ },
+ {
+  "id": "e752c4ba-12e3-5055-aacd-649a0eb730e3",
+  "externalId": "reasoning:789c46d8209b9fd43476937a3f0558fa3a5e493a349e39984021a7949369db87",
+  "familyKey": "reasoning:reasoning-m2-gap4-unsellable-sale-price"
+ },
+ {
+  "id": "e19c3428-2d87-59a8-a43f-dbc0bd98edb5",
+  "externalId": "reasoning:7febffbb8a0ce411bd5d850c3c22e75eb048d008632dd9ee175cc012222a0c56",
+  "familyKey": "reasoning:reasoning-m2-gap4-salt-water-dilute"
+ },
+ {
+  "id": "5ff57cc7-dafb-5edd-afe5-45418caeed67",
+  "externalId": "reasoning:840a440d40294d780d1de3ecf2462e838877b6329fd45ae2aac52aac3c4f13d8",
+  "familyKey": "reasoning:reasoning-m2-gap4-special-system-constants"
+ },
+ {
+  "id": "82265fe4-e9c6-51ac-a4e0-211549d4b452",
+  "externalId": "reasoning:8ef6bf60dc5cbc8365d66f94e6e2f5eda4f1a7937e702a669ee3a25d276c8870",
+  "familyKey": "reasoning:reasoning-m2-gap4-special-system-constants"
+ },
+ {
+  "id": "212bdfbd-ceb2-543a-a571-e56c86d19825",
+  "externalId": "reasoning:94f51eb989def7bd005a02a09e9283cf5a7cb6a3b98b77d413e2df1970405b8a",
+  "familyKey": "reasoning:reasoning-m1-gap4-two-goods-surplus-shortage"
+ },
+ {
+  "id": "4c195d37-d846-5c93-a536-00f19ac71d11",
+  "externalId": "reasoning:aa11748b16f39a5ce39890fcd990413c01142b23fa7fb0e0c874eb55faac7eb2",
+  "familyKey": "reasoning:reasoning-m2-gap4-tile-perimeter-intersection"
+ },
+ {
+  "id": "bc6b5cc5-c415-5681-a6be-0dd90006d058",
+  "externalId": "reasoning:bb8c21f4f33c109d12a0457f88c16a650af11f0a16a5347daf11ce0e2610928d",
+  "familyKey": "reasoning:reasoning-m2-gap4-tile-perimeter-intersection"
+ },
+ {
+  "id": "bf22316f-1db5-5bf8-a15f-f03ef69a0df7",
+  "externalId": "reasoning:c14955bca4bcf6c78b1cb67d66e8dba22a51aee00f61b7443d97d2a793e63e4d",
+  "familyKey": "reasoning:reasoning-m2-gap4-tile-perimeter-intersection"
+ },
+ {
+  "id": "07dcca52-85c3-54b1-a979-4b3e62e0129b",
+  "externalId": "reasoning:d3636d7a05ea85f2ff8ecad0f27eded3cf6e8eb6fdcb55e9074781cce3876d3b",
+  "familyKey": "reasoning:reasoning-m2-gap4-late-start-same-arrival"
+ },
+ {
+  "id": "324ddd2b-446e-5ec8-ae36-5be29c699520",
+  "externalId": "reasoning:ea9bd0ff7bbd1cabc4b1b0a6c5a5a01ef03a66341b4a39c4ef04da92d70b980e",
+  "familyKey": "reasoning:reasoning-m2-gap4-salt-water-dilute"
+ },
+ {
+  "id": "153eb7c1-14dd-5e56-ae59-a2d7393d3d25",
+  "externalId": "reasoning:f36ccd9499c69078b6b01cbf83c2060d051bcd3bb21c46fbbea1f58e5fb75d08",
+  "familyKey": "reasoning:reasoning-m2-gap4-unsellable-sale-price"
+ },
+ {
+  "id": "8ef74b60-7487-5849-a143-5397dffe7c1d",
+  "externalId": "reasoning:f67e547118bf84bdfe272d469e041340e376280d2dd9f390fdb397ad2fcde69b",
+  "familyKey": "reasoning:reasoning-m1-gap4-two-goods-surplus-shortage"
+ }
+]
