@@ -4,6 +4,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md · 설계: docs/planning/tracks/reports/high-common2-hc20106-design-20261225.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axesQuadArea } from "./axes-quad-area";
 import { concurrentLetter } from "./concurrent-letter";
 import { concurrentProof } from "./concurrent-proof";
 import { fixedPoint } from "./fixed-point";
@@ -15,6 +16,7 @@ import { meetAxisArea } from "./meet-axis-area";
 import { meetPointLine } from "./meet-point-line";
 import { meetSlopeIntercept } from "./meet-slope-intercept";
 import { segmentSlopeRange } from "./segment-slope-range";
+import { threeLineCentroid } from "./three-line-centroid";
 import { unreachableSlope } from "./unreachable-slope";
 import { unrepresentable } from "./unrepresentable";
 
@@ -34,5 +36,7 @@ export const lesson: HighLessonSpecs = {
     fixedPointBisect,
     concurrentProof,
     meetAxisArea,
+    threeLineCentroid,
+    axesQuadArea,
   ],
 };
