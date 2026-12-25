@@ -142,7 +142,7 @@ function make(spec: Spec, i: number): Case {
         mark(
           m`방정식을 풀어 상자의 수 $x=${x}$${eulReul(x)} 구하고 사과의 수 $${p}\times ${x}+${r}=${apple}$(개)를 구한다.`,
           carry(m`$x$의 값은 구했으나 사과의 수를 구하는 계산에서 틀렸다.`),
-          m`귤의 수 $${q}\times ${x}-${s}=${orange}$(개)를 먼저 구하고 ${sum ? m`$${T}-${orange}=${apple}$` : m`$${orange}+${T}=${apple}$`}(개)로 구해도 된다.`,
+          m`귤의 수 $${q}\times ${x}-${s}=${orange}$(개)를 먼저 구하고 ${sum ? m`$${T}-${orange}=${apple}$` : m`$${orange}+${T}=${apple}$`}(개)로 구해도 된다. 사과의 수를 미지수로 둔 풀이는 그 방정식을 바르게 풀면 이 기준의 점수를 모두 준다.`,
           m`상자의 수 $${x}$${eulReul(x)} 사과의 수로 답했다.`,
         ),
       ],

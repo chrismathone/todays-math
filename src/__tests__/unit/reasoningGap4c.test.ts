@@ -12,6 +12,7 @@ import {
   m1Gap4cFamilies,
   m2Gap4cFamilies,
 } from "@/lib/examStudy/families/reasoning/gap4c";
+import { boundaryDecimal } from "@/lib/examStudy/families/reasoning/gap4c/sellPrice";
 import { gap4cTargets } from "@/lib/examStudy/families/reasoning/gap4c/targets";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { BOX_CATALOG } from "@/lib/middle/gap2/midQ";
@@ -317,7 +318,10 @@ describe("중등 보강 4차 서술형", () => {
     // M2-125 — 소금의 양이 그대로인 까닭이 만점 기준이고, 경계에서 농도가 정확히 조건의 값이다
     for (const c of byTail("salt-water-dilute").cases) {
       expect(c.methods[0].full).toContain("그대로");
-      expect(c.methods[0].partial).toContain("까닭을 쓰지 않았다");
+      // 까닭만 쓴 답안과 부등식만 세운 답안이 모두 부분 점수로 정해진다
+      expect(c.methods[0].partial).toBe(
+        "소금의 양이 그대로인 까닭과 부등식 가운데 하나만 바르게 썼다.",
+      );
       const { c0, W, c1, rate, kind } = c.parameters as Record<
         string,
         number
@@ -337,7 +341,35 @@ describe("중등 보강 4차 서술형", () => {
         "답의 점수에서만 빼고 이 기준의 점수는 모두 준다",
       );
       expect(c.methods[1].error).not.toContain("올림");
+      // 경계를 적은 소수 — 끝나는 소수에는 줄임표가 없고, 끝나지 않는 소수에만 있다
+      const [n, total] = ints(
+        /\$(\d+)x\\ge (\d+)\$/.exec(c.methods[0].full)![0],
+      ) as [number, number];
+      const shown = /=(\d+\.\d+(?:\\cdots)?)\$이다\.$/.exec(c.steps[2])![1]!;
+      const { finite } = boundaryDecimal(total, n);
+      expect(shown.endsWith("\\cdots"), c.steps[2]).toBe(!finite);
+      if (finite) expect(Number(shown)).toBe(total / n);
+      else
+        expect(Number(shown.replace("\\cdots", ""))).toBe(
+          Math.floor((total / n) * 10) / 10,
+        );
     }
+    expect(boundaryDecimal(1875, 8)).toEqual({
+      tex: "234.375",
+      last: 5,
+      finite: true,
+    });
+    expect(boundaryDecimal(23040, 29).tex).toBe("794.4\\cdots");
+    expect(boundaryDecimal(1000, 3)).toEqual({
+      tex: "333.3\\cdots",
+      last: 3,
+      finite: false,
+    });
+    expect(boundaryDecimal(41, 20).tex).toBe("2.05");
+    // 서18 은 끝나는 소수다
+    expect(byTail("unsellable-sale-price").cases[1]!.steps[2]).toContain(
+      "=234.375$",
+    );
     // M1-175 — 연립방정식을 쓰지 않는다
     for (const c of byTail("two-goods-surplus-shortage").cases) {
       const text = [
@@ -354,7 +386,21 @@ describe("중등 보강 4차 서술형", () => {
       expect(c.methods[0].alternative).toMatch(
         /거리를 \$d\\,\\mathrm\{(?:km|m)\}\$로 두고/,
       );
+      // 부분 점수는 «방정식의 꼴은 세웠으나 B 가 탄 시간 · 단위를 잘못 둔» 답안 — 까닭을 묻지 않는다
+      expect(c.methods[0].partial).toMatch(
+        /^거리가 같다는 방정식의 꼴은 세웠으나 /,
+      );
+      expect(c.methods[0].partial).not.toContain("까닭");
+      // 거리를 미지수로 두면 해가 곧 답이다 — 기준 2 도 모두 준다
+      expect(c.methods[1].alternative).toContain(
+        "거리를 미지수로 둔 풀이는 그 방정식을 바르게 풀면 이 기준의 점수를 모두 준다.",
+      );
     }
+    // M1-175 합 · 차 꼴 — 사과의 수를 미지수로 두면 해가 곧 답이다
+    for (const c of byTail("two-goods-surplus-shortage").cases.slice(0, 2))
+      expect(c.methods[1].alternative).toContain(
+        "사과의 수를 미지수로 둔 풀이는 그 방정식을 바르게 풀면 이 기준의 점수를 모두 준다.",
+      );
     // M2-126 — 해가 무수히 많은 꼴과 해가 없는 꼴을 섞는다
     const kinds = byTail("special-system-constants").cases.map(
       (c) => c.parameters.kind,

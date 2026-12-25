@@ -84,6 +84,33 @@ function amounts(s: Spec) {
   return { k, n, cost, profit, need: cost + profit };
 }
 
+/**
+ * 경계 `p/q` 의 소수 표기 — 끝나는 소수(기약분수의 분모가 2 와 5 만)면 끝까지 쓰고 줄임표를 붙이지 않는다.
+ * 끝나지 않으면 소수 첫째 자리까지 내려 쓰고 `\cdots` 를 붙인다. `last` 는 조사를 고를 끝자리 수.
+ */
+export function boundaryDecimal(
+  p: number,
+  q: number,
+): { tex: string; last: number; finite: boolean } {
+  const g = gcd(p, q);
+  let d = q / g;
+  let twos = 0;
+  let fives = 0;
+  while (d % 2 === 0) ((d /= 2), (twos += 1));
+  while (d % 5 === 0) ((d /= 5), (fives += 1));
+  if (d === 1) {
+    const places = Math.max(twos, fives);
+    const scaled = (p * 10 ** places) / q;
+    const whole = Math.floor(scaled / 10 ** places);
+    const frac = String(scaled % 10 ** places).padStart(places, "0");
+    const tex = places ? `${whole}.${frac}` : String(whole);
+    return { tex, last: Number(tex.slice(-1)), finite: true };
+  }
+  const tenth = Math.floor((p * 10) / q);
+  const tex = `${Math.floor(tenth / 10)}.${tenth % 10}\\cdots`;
+  return { tex, last: tenth % 10, finite: false };
+}
+
 function make(spec: Spec, i: number): Case {
   const it = ITEMS[spec.item]!;
   const { k, n, cost, profit, need: total } = amounts(spec);
@@ -94,7 +121,7 @@ function make(spec: Spec, i: number): Case {
   const below = ans - 10;
   const g = gcd(total, n);
   const qTex = fracTex(total, n);
-  const dec = (Math.floor(q * 10) / 10).toFixed(1);
+  const { tex: dec, last: decLast } = boundaryDecimal(total, n);
   const sold =
     spec.loss === "count"
       ? m`팔 수 있는 ${it.name}${it.topic} $${spec.N}-${k}=${n}$(${it.cnt})이다.`
@@ -111,7 +138,7 @@ function make(spec: Spec, i: number): Case {
     steps: [
       sold,
       m`전체 구입 금액은 $${spec.N}\times ${spec.c}=${cost}$(원)이므로 판매 금액이 ${needText} 이상이어야 한다.`,
-      m`한 ${it.cnt}의 판매 가격을 $x$원이라 하면 $${n}x\ge ${total}$이므로 $x\ge ${qTex}=${dec}\cdots$이다.`,
+      m`한 ${it.cnt}의 판매 가격을 $x$원이라 하면 $${n}x\ge ${total}$이므로 $x\ge ${qTex}=${dec}$이다.`,
       m`판매 가격은 이 해 가운데 $10$원 단위인 값이어야 한다. $${below}$원이면 $${n}\times ${below}=${n * below}$${euroRo(n * below)} $${total}$원보다 적어 이익이 모자라고, $${ans}$원이면 $${n}\times ${ans}=${n * ans}$${euroRo(n * ans)} $${total}$원 이상이다.`,
       m`따라서 판매 가격은 적어도 $${ans}$원으로 정해야 한다.`,
     ],
@@ -128,7 +155,7 @@ function make(spec: Spec, i: number): Case {
           m`부등식은 바르게 풀었으나 $10$원 단위 가격을 정하는 까닭을 쓰지 않았다. 까닭을 쓰고 마지막 올림만 틀려 $${below}$원이라 한 답안은 답의 점수에서만 빼고 이 기준의 점수는 모두 준다.`,
         ),
         m`$10$원 단위 가격을 차례로 대어 판매 금액이 처음으로 $${total}$원 이상이 되는 값을 찾아도 된다.`,
-        m`부등식의 해의 경계 $${dec}\cdots$${eulReul(Number(dec.slice(-1)))} $10$원 단위로 바꾸지 않고 그대로 답했다.`,
+        m`부등식의 해의 경계 $${dec}$${eulReul(decLast)} $10$원 단위로 바꾸지 않고 그대로 답했다.`,
       ),
     ],
   };
