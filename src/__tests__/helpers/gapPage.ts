@@ -72,6 +72,8 @@ export function describeGapPages(
   name: string,
   entries: readonly GapEntry[],
   ids: readonly string[],
+  /** 유형마다 서로 다른 변형의 최소 수 — 검토가 상한을 정해 목록에서만 고르는 유형은 그 상한을 준다. */
+  minVariants: Readonly<Record<string, number>> = {},
 ) {
   describe(`${name} — 지면`, () => {
     it("맡은 유형이 하나도 빠지지 않았다", () => {
@@ -114,7 +116,9 @@ export function describeGapPages(
           9,
         );
       }
-      expect(contents.size, "변형이 너무 적다").toBeGreaterThanOrEqual(20);
+      expect(contents.size, "변형이 너무 적다").toBeGreaterThanOrEqual(
+        Math.min(20, minVariants[e.rpmType] ?? 20),
+      );
     });
   });
 }

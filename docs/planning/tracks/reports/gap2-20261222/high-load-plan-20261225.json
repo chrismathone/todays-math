@@ -7,14 +7,14 @@
       "grade": "공통수학1",
       "unitSection": "나머지와 인수정리(2)",
       "typeKeys": ["high-gap-20261222|나머지와 인수정리(2)|H1-111"],
-      "variants": 20
+      "variants": 10
     },
     {
       "engine": "high-gap",
       "grade": "공통수학1",
       "unitSection": "이차방정식과 이차함수의 관계",
       "typeKeys": ["high-gap-20261222|이차방정식과 이차함수의 관계|H1-112"],
-      "variants": 20
+      "variants": 12
     }
   ]
 }

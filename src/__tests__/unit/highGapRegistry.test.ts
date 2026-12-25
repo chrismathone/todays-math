@@ -7,6 +7,11 @@ import { highJosaMismatches, roMismatches } from "../helpers/highPage";
 import { josaFaults, pageSmells } from "../helpers/midPage";
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i * 11 + 3);
+/** 검토가 싣는 수의 상한을 정해 목록에서만 고르는 유형 — 서로 다른 변형은 그 상한까지다(2026-12-25 fix-mid1a). */
+const CAPPED: Readonly<Record<string, number>> = {
+  "high-gap-20261222|나머지와 인수정리(2)|H1-111": 10,
+  "high-gap-20261222|이차방정식과 이차함수의 관계|H1-112": 12,
+};
 
 describe("고등 보강 유형 — 지면", () => {
   it.each(registeredHighGapTypes().map((e) => [e.rpmType, e] as const))(
@@ -43,7 +48,11 @@ describe("고등 보강 유형 — 지면", () => {
           9,
         );
       }
-      expect(contents.size, "변형이 너무 적다").toBeGreaterThanOrEqual(20);
+      // 상한이 있는 유형은 씨앗 60개가 목록의 0.8 이상을 고르면 된다
+      const cap = CAPPED[e.key];
+      expect(contents.size, "변형이 너무 적다").toBeGreaterThanOrEqual(
+        cap ? Math.ceil(cap * 0.8) : 20,
+      );
     },
   );
 });
