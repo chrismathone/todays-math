@@ -1154,6 +1154,87 @@
       "rpmMinor": "줄기와 잎 그림",
       "rpmType": "M1-147",
       "rpmTitle": "줄기와 잎이 뒤바뀐 그림을 되돌려 읽기"
+    },
+    {
+      "key": "gap-20261222|상대도수|M1-124",
+      "grade": "중1",
+      "unitSection": "상대도수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "상대도수",
+      "rpmType": "M1-124",
+      "rpmTitle": "두 반의 상대도수 분포 그래프를 견주어 판별하기"
+    },
+    {
+      "key": "gap-20261222|도수분포다각형|M1-126",
+      "grade": "중1",
+      "unitSection": "도수분포다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포다각형",
+      "rpmType": "M1-126",
+      "rpmTitle": "학생 수가 같은 두 반에서 모르는 도수 구하기"
+    },
+    {
+      "key": "gap-20261222|뿔의 겉넓이와 부피|M1-128",
+      "grade": "중1",
+      "unitSection": "뿔의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "뿔의 겉넓이와 부피",
+      "rpmType": "M1-128",
+      "rpmTitle": "큰 뿔에서 잘라 낸 뿔 · 기둥을 자른 뿔의 부피"
+    },
+    {
+      "key": "gap-20261222|뿔의 겉넓이와 부피|M1-129",
+      "grade": "중1",
+      "unitSection": "뿔의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "뿔의 겉넓이와 부피",
+      "rpmType": "M1-129",
+      "rpmTitle": "큰 밑면을 맞붙인 두 원뿔대의 겉넓이"
+    },
+    {
+      "key": "gap-20261222|회전체|M1-131",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "회전체",
+      "rpmType": "M1-131",
+      "rpmTitle": "회전축에 꼭짓점이 있거나 떨어진 직각삼각형을 돌린 입체의 겉넓이"
+    },
+    {
+      "key": "gap-20261222|부채꼴의 호의 길이와 넓이|M1-137",
+      "grade": "중1",
+      "unitSection": "부채꼴의 호의 길이와 넓이",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "부채꼴의 호의 길이와 넓이",
+      "rpmType": "M1-137",
+      "rpmTitle": "도형을 굴릴 때 움직인 거리 · 트랙의 출발선"
+    },
+    {
+      "key": "gap-20261222|정다면체|M1-139",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "정다면체",
+      "rpmType": "M1-139",
+      "rpmTitle": "조건으로 다면체를 정해 요소의 개수 세기 · 정다면체의 성질 판별"
+    },
+    {
+      "key": "gap-20261222|공간에서 평면의 위치 관계|M1-143",
+      "grade": "중1",
+      "unitSection": "공간에서 평면의 위치 관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "공간에서 평면의 위치 관계",
+      "rpmType": "M1-143",
+      "rpmTitle": "연장하면 만나는 모서리를 뺀 꼬인 위치 · 평면이 나누는 공간"
+    },
+    {
+      "key": "gap-20261222|다면체|M1-144",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다면체",
+      "rpmType": "M1-144",
+      "rpmTitle": "정육면체를 평면으로 자른 두 입체의 모서리의 개수"
     }
   ]
 }
