@@ -113,7 +113,7 @@ function interleave(list: Args[]): Args[] {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
-    samplePairs(KEY, 600, 25)
+    samplePairs(KEY, 200, 25)
       .flatMap((c) => [0, 1].map((ask): Args => [ask, ...c]))
       .filter((a) => !bad(...a)),
   ));

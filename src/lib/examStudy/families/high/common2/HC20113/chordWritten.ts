@@ -116,7 +116,7 @@ function bad(...g: Args): string | false {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= (() => {
-    const list = samplePairs(KEY, 600, 25).flatMap((c) =>
+    const list = samplePairs(KEY, 200, 25).flatMap((c) =>
       [0, 1].map((form): Args => [form, ...c]),
     );
     const lanes = [0, 1].map((form) =>

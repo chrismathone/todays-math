@@ -82,6 +82,15 @@ function solve(...g: Args) {
 function bad(...g: Args): string | false {
   const [br, at, h1, k1, R1, h2, k2, R2, p, q] = g;
   if (br === 1 && at !== 0) return "상수항 갈래는 자리 0 만";
+  // 값싼 거름을 먼저: 점이 공통현 위에 있어야 한다(아래 solve 의 같은 거름보다 앞에 — 결과는 같다)
+  if (
+    2 * (h2 - h1) * p +
+      2 * (k2 - k1) * q +
+      (h1 * h1 + k1 * k1 - R1) -
+      (h2 * h2 + k2 * k2 - R2) !==
+    0
+  )
+    return "점이 공통현 위에 있지 않음";
   // 공통현이 좌표축에 평행하면 점의 한 좌표가 답에 쓰이지 않는다(변조)
   if (h1 === h2 || k1 === k2) return "공통현이 좌표축에 평행";
   if (!meetTwice(h1, k1, R1, h2, k2, R2)) return "두 점에서 만나지 않음";
@@ -123,7 +132,7 @@ function interleave(list: Args[]): Args[] {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
-    samplePairs(KEY, 200, 15, 5)
+    samplePairs(KEY, 100, 15, 5)
       .flatMap((c) =>
         span(-6, 6).flatMap((p) =>
           span(-6, 6).flatMap((q) =>

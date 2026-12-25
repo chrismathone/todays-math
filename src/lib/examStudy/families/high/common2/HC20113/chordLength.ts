@@ -170,7 +170,7 @@ function interleave(list: Args[]): Args[] {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
-    samplePairs(KEY, 800, 30)
+    samplePairs(KEY, 300, 30)
       .filter((c) => {
         // 길이의 제곱이 정수인 짝만(같은 결과 · 시간)
         const s = core(

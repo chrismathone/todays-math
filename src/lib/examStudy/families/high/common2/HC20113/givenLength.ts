@@ -168,41 +168,50 @@ let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= (() => {
     const lanes: Args[][] = [[], [], [], []];
-    for (const h1 of span(-4, 4))
-      for (const k1 of span(-4, 4))
-        for (const R1 of span(2, 30)) {
-          if (usedBefore(h1, k1, R1)) continue;
-          const [A1, B1] = general(h1, k1, R1);
-          for (let H = 1; H < R1; H++) {
-            const d2 = R1 - H;
-            // 갈래 0: 둘째 원의 중심 (X, Y) — A2 = −2X · B2 = −2Y
-            for (const X of span(-4, 4))
-              for (const Y of span(-4, 4)) {
-                const [A2, B2] = [-2 * X, -2 * Y];
-                const s = (A1 - A2) ** 2 + (B1 - B2) ** 2;
-                if (!isSq(d2 * s)) continue;
-                for (const ask of [0, 1]) {
-                  const a: Args = [0, ask, h1, k1, R1, A2, B2, 0, 4 * H];
-                  if (!bad(...a)) lanes[ask]!.push(a);
-                }
-              }
-            // 갈래 1: a 의 이차방정식의 판별식이 제곱수인 것만
-            if (h1 === 0 || k1 === 0 || h1 * h1 === d2) continue;
-            for (const B2 of span(-6, 6))
-              for (const C2 of span(-12, 12)) {
-                const m = B1 - B2;
-                const N = A1 * h1 + m * k1 + (h1 * h1 + k1 * k1 - R1 - C2);
-                const qa = h1 * h1 - d2;
-                const qb = -2 * N * h1 + 2 * d2 * A1;
-                const qc = N * N - d2 * (A1 * A1 + m * m);
-                if (!isSq(qb * qb - 4 * qa * qc)) continue;
-                for (const ask of [0, 1]) {
-                  const a: Args = [1, ask, h1, k1, R1, 0, B2, C2, 4 * H];
-                  if (!bad(...a)) lanes[2 + ask]!.push(a);
-                }
-              }
+    // 첫 원은 정해진 차례에서 120 개만(시간 — 차시 전체를 한 번에 짓는 시험의 한도)
+    const firsts = pick(
+      span(-4, 4).flatMap((h1) =>
+        span(-4, 4).flatMap((k1) =>
+          span(2, 30)
+            .filter((R1) => !usedBefore(h1, k1, R1))
+            .map((R1) => [h1, k1, R1] as const),
+        ),
+      ),
+      `${KEY}:first`,
+      120,
+    );
+    for (const [h1, k1, R1] of firsts) {
+      const [A1, B1] = general(h1, k1, R1);
+      for (let H = 1; H < R1; H++) {
+        const d2 = R1 - H;
+        // 갈래 0: 둘째 원의 중심 (X, Y) — A2 = −2X · B2 = −2Y
+        for (const X of span(-4, 4))
+          for (const Y of span(-4, 4)) {
+            const [A2, B2] = [-2 * X, -2 * Y];
+            const s = (A1 - A2) ** 2 + (B1 - B2) ** 2;
+            if (!isSq(d2 * s)) continue;
+            for (const ask of [0, 1]) {
+              const a: Args = [0, ask, h1, k1, R1, A2, B2, 0, 4 * H];
+              if (!bad(...a)) lanes[ask]!.push(a);
+            }
           }
-        }
+        // 갈래 1: a 의 이차방정식의 판별식이 제곱수인 것만
+        if (h1 === 0 || k1 === 0 || h1 * h1 === d2) continue;
+        for (const B2 of span(-6, 6))
+          for (const C2 of span(-12, 12)) {
+            const m = B1 - B2;
+            const N = A1 * h1 + m * k1 + (h1 * h1 + k1 * k1 - R1 - C2);
+            const qa = h1 * h1 - d2;
+            const qb = -2 * N * h1 + 2 * d2 * A1;
+            const qc = N * N - d2 * (A1 * A1 + m * m);
+            if (!isSq(qb * qb - 4 * qa * qc)) continue;
+            for (const ask of [0, 1]) {
+              const a: Args = [1, ask, h1, k1, R1, 0, B2, C2, 4 * H];
+              if (!bad(...a)) lanes[2 + ask]!.push(a);
+            }
+          }
+      }
+    }
     const picked = lanes.map((l, i) => pick(l, `${KEY}:${i}`, 400));
     const out: Args[] = [];
     for (let i = 0; picked.some((l) => i < l.length); i++)

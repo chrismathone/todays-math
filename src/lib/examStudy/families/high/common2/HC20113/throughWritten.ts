@@ -103,7 +103,7 @@ let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= (() => {
     const list: Args[] = [];
-    for (const c of samplePairs(KEY, 300, 15)) {
+    for (const c of samplePairs(KEY, 150, 15)) {
       const [f, g] = [asGeneral(c[0], c[1], c[2]), asGeneral(c[3], c[4], c[5])];
       for (const p of span(-5, 5))
         for (const q of span(-5, 5)) {

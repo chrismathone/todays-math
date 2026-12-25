@@ -133,7 +133,7 @@ function interleave(list: Args[]): Args[] {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
-    samplePairs(KEY, 200, 15)
+    samplePairs(KEY, 100, 15)
       .flatMap((c) => {
         // k = −F/G 가 정수인 점만 `bad` 에 넘긴다(같은 결과 · 범위 시험의 시간)
         const [A1, B1, C1] = general(c[0], c[1], c[2]);

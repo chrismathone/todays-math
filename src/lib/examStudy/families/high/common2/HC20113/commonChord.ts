@@ -148,6 +148,11 @@ export const all = () =>
             span(-4, 4).flatMap((h2) =>
               span(-4, 4).flatMap((k2) =>
                 [5, 8, 9, 10, 13, 16, 17, 18, 20, 25].flatMap((R2) => {
+                  // 값싼 거름(아래 solve 의 거름과 같은 뜻): 공통현의 y 의 계수 2(k2 − k1) ≠ 0 · 기울기와 y절편이 정수
+                  const yb = 2 * (k2 - k1);
+                  const xa = 2 * (h2 - h1);
+                  const zc = h1 * h1 + k1 * k1 - R1 - (h2 * h2 + k2 * k2 - R2);
+                  if (yb === 0 || xa % yb !== 0 || zc % yb !== 0) return [];
                   const base: Args = [0, h1, k1, R1, h2, k2, R2, 0];
                   const s = solve(...base);
                   if (
