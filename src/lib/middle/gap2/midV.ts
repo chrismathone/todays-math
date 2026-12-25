@@ -176,8 +176,13 @@ type FigIn = {
     b: string;
     label: string;
     bow?: number;
-    at?: number;
+    /** 꼭대기를 현을 따라 민다(−0.4~0.4 · 양수는 b 쪽) */
+    lean?: number;
+    /** 꼭대기가 현에서 떠야 할 가장 작은 거리(px) */
+    clear?: number;
   }[];
+  /** 캔버스의 가장 작은 폭 — 좁은 그림의 지면 등급을 맞춘다 */
+  minW?: number;
   /** 중심이 O 인 원의 호 — 반지름, 시작점, 끝점(수학의 시계 반대 방향) */
   arc?: { r: number; from: string; to: string };
   size?: number;
@@ -230,8 +235,9 @@ function fig(d: FigIn): Record<string, unknown> {
       vertex: g.v,
       points: [g.a, g.b],
       label: g.label,
-      radius: 16,
-      label_distance: g.far ?? 30,
+      // 좁은 각(30° · 45°)에서도 호가 보이고 값이 각 안에 들게
+      radius: 22,
+      label_distance: g.far ?? 46,
     };
   const dimensions: Record<string, unknown> = {};
   for (const g of d.dims ?? [])
@@ -239,14 +245,49 @@ function fig(d: FigIn): Record<string, unknown> {
       points: [g.a, g.b],
       label: g.label,
       side: "out",
-      bow: g.bow ?? 0.14,
+      // 짧은 현(90px 아래)은 휨을 주지 않아 엔진이 값이 곡선 위에 드는 가장 얕은 휨을 고른다
+      // clear: 꼭대기가 현에서 적어도 그만큼(px) 떠야 할 때(이름표 위로 지나게)
+      ...(Math.hypot(
+        d.pts[g.a]![0] - d.pts[g.b]![0],
+        d.pts[g.a]![1] - d.pts[g.b]![1],
+      ) *
+        s <
+      90
+        ? {}
+        : {
+            bow: r6(
+              Math.max(
+                g.bow ?? 0.08,
+                // 값 글자(약 18px)가 곡선 위에 앉을 만큼은 띄운다
+                Math.max(g.clear ?? 0, 19) /
+                  (Math.hypot(
+                    d.pts[g.a]![0] - d.pts[g.b]![0],
+                    d.pts[g.a]![1] - d.pts[g.b]![1],
+                  ) *
+                    s),
+              ),
+            ),
+          }),
       stroke: "dot",
-      ...(g.at !== undefined && { label_at: g.at }),
+      // 값은 곡선 가운데를 끊고 그 자리에만 앉는다(검토 2026-12-26)
+      label_at: "on_center",
+      ...(g.lean !== undefined && { lean: g.lean }),
     };
+  // 지면 등급은 viewBox 폭으로 갈린다 — 좁은 그림도 같은 폭의 캔버스에 가운데로 둔다
+  const contentW = Math.max(...xs.map((x) => 20 + (x - minX) * s)) + 20;
+  const contentH = Math.max(...ys.map((y) => 20 + (maxY - y) * s)) + 40;
+  const shift = d.minW && contentW < d.minW ? (d.minW - contentW) / 2 : 0;
+  const place = shift
+    ? (p: XY) => {
+        const q = at(p);
+        return { x: r6(q.x + shift), y: q.y };
+      }
+    : at;
   return {
     version: 2,
+    ...(shift && { canvas: { width: d.minW, height: r6(contentH) } }),
     points: Object.fromEntries(
-      Object.entries(d.pts).map(([k, p]) => [k, at(p)]),
+      Object.entries(d.pts).map(([k, p]) => [k, place(p)]),
     ),
     segments,
     ...(Object.keys(angles).length && { angles }),
@@ -512,11 +553,19 @@ function diagItem(row: DiagRow): Built {
       ["C", "Q", dash],
     ],
     names: "ABCDPQE",
-    sides: { A: 200, B: -45, C: 45, D: 135, P: -90, Q: 90 },
+    // P 는 변 AB 의 연장 쪽(오른쪽 위) — 선분 PE 에 붙어 E 쪽 점처럼 보이지 않게
+    sides: { A: 200, B: -45, C: 45, D: 135, P: 45, Q: 90 },
     rights: [["A", "E", "P"]],
     // 접힌 E 가 변 AB 아래로 나가므로 가로의 치수는 위쪽 변 CD 에 둔다(길이는 같다)
     dims: [
-      { a: "C", b: "D", label: dl(a), bow: 0.2, at: 0.75 },
+      // 곡선이 Q 이름 위로 지나게 띄운다 — Q 가 D 쪽으로 갈수록 그 자리의 곡선이 낮아 더 띄운다
+      {
+        a: "C",
+        b: "D",
+        label: dl(a),
+        bow: 0.06,
+        clear: 36 / Math.max(0.5, 4 * ((a - xv) / a) * (1 - (a - xv) / a)),
+      },
       { a: "D", b: "A", label: dl(b), bow: 0.12 },
     ],
     size: 210,
@@ -636,7 +685,7 @@ function cornerItem(row: CornerRow): Built {
     rights: [["A", "F", "E"]],
     dims: [
       { a: "A", b: "B", label: dl(w), bow: 0.06 },
-      { a: "D", b: "A", label: dl(h), bow: 0.1 },
+      { a: "D", b: "A", label: dl(h), bow: 0.06 },
     ],
     size: 210,
   });
@@ -846,9 +895,7 @@ function eqItem({ kind }: EqRow): Built {
       names: "ABCD",
       sides: { D: -90, C: -45, B: 225, A: 90 },
       rights: [["A", "C", "D"]],
-      ...(is45
-        ? {}
-        : { angles: [{ v: "D", a: "C", b: "A", label: deg(30), far: 34 }] }),
+      ...(is45 ? {} : { angles: [{ v: "D", a: "C", b: "A", label: deg(30) }] }),
       dims: [{ a: "C", b: "A", label: dl(ac), bow: 0.1 }],
       size: 210,
     });
@@ -888,9 +935,7 @@ function eqItem({ kind }: EqRow): Built {
     names: "ABCD",
     sides: { D: 225, C: -45, B: -90, A: 90 },
     rights: [["A", "C", "B"]],
-    ...(is45
-      ? {}
-      : { angles: [{ v: "B", a: "C", b: "A", label: deg(30), far: 30 }] }),
+    ...(is45 ? {} : { angles: [{ v: "B", a: "C", b: "A", label: deg(30) }] }),
     dims: [{ a: "C", b: "A", label: dl(1), bow: 0.1 }],
     size: 220,
   });
@@ -1087,9 +1132,25 @@ function perpFig(p: number, qq: number, bc: number): Record<string, unknown> {
       ["C", "D", "B"],
       ["D", "E", "B"],
     ],
-    // 곡선이 E 와 그 이름 사이로 지나지 않게 깊게 휘고, 값은 B 쪽에 둔다
+    // 얕게 휘되 꼭대기를 E 쪽으로 밀어 E 이름 아래로 곡선이 지나게 한다
     ...(bc
-      ? { dims: [{ a: "C", b: "B", label: dl(bc), bow: 0.22, at: 0.7 }] }
+      ? {
+          dims: [
+            {
+              a: "C",
+              b: "B",
+              label: dl(bc),
+              bow: 0.06,
+              // E 가 가운데 가까우면 값(꼭대기)이 E 이름 아래로 가게 깊게,
+              // C 가까이면 꼭대기를 C 쪽으로 밀어 그 자리만 내려가게 한다
+              ...(E[0] / L < 0.25
+                ? { lean: -0.4, clear: 46 }
+                : {
+                    clear: 34 / Math.max(0.45, 4 * (E[0] / L) * (1 - E[0] / L)),
+                  }),
+            },
+          ],
+        }
       : {}),
     size: 220,
   });
@@ -1205,11 +1266,10 @@ function quarterFig(d: number, withPA: boolean, label: boolean) {
       ["P", "H", "A"],
       ["O", "A", "T"],
     ],
-    ...(label
-      ? { angles: [{ v: "O", a: "A", b: "P", label: deg(d), far: 30 }] }
-      : {}),
+    ...(label ? { angles: [{ v: "O", a: "A", b: "P", label: deg(d) }] } : {}),
     arc: { r: 1, from: "A", to: "B" },
     size: 190,
+    minW: 230,
   });
 }
 type TrapRow = { d: 30 | 45 | 60; ask: "trap" | "pat" };
