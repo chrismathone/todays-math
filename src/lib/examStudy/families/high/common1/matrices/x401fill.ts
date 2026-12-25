@@ -5,7 +5,7 @@
  * 이 차시는 객관식의 정답 번호 수를 차시 전체가 나누어 쓰므로(x401cells.ts 머리말) 객관식은 두지 않고, 차시의 맨 뒤에 붙인다.
  * 행렬의 연산(덧셈 · 실수배 · 곱셈)은 쓰지 않는다. 검산은 모두 성분을 직접 늘어놓아 센다.
  */
-import { E, int, need, res } from "../../check";
+import { E, eq, int, need, res } from "../../check";
 import { fitJosa as J, spec, type HighSpec } from "../../spec";
 import { span } from "../grid";
 import { row } from "./kit";
@@ -169,12 +169,20 @@ const symmetricRowSumCount = spec({
  * a_ij = PiPj 인 4×4 행렬에서 이웃한 정류장 사이를 x, y, z 라 하면 행의 합은 3x+2y+z, x+2y+z, x+2y+z, x+2y+3z 이다.
  * 결정적인 판단은 거리를 이웃한 간격의 합으로 읽어 행의 합을 세우고, 제1행 − 제2행 = 2x 처럼 빼서 간격을 구하는 것이다.
  * 모든 성분의 합을 물으면 제2행과 제3행의 합이 늘 같다는 것을 보아야 한다. tournament-wins(a_ij+a_ji=n)와 판단이 다르다.
+ * 묻는 값은 주어진 세 행의 합이 모두 있어야 나온다(검토 2026-12-25: a14 는 제1행과 제4행의 합만으로 나와 a13 으로 바꾸었다).
+ * x, y, z 를 따로 구하지 않는 풀이(제1행과 제4행의 합을 더해 x+y+z 를 얻는 길)도 만점이 되게, 묻는 값을 구하는 기준은 하나다.
  */
-const STOP_ASK = ["$a_{14}$의 값", "$a_{23}$의 값", "행렬 $A$의 모든 성분의 합"];
-const STOP_NAME = ["양 끝 사이의 거리", "가운데 간격", "모든 성분의 합"];
+const STOP_ASK = ["$a_{13}$의 값", "$a_{23}$의 값", "행렬 $A$의 모든 성분의 합"];
+const STOP_NAME = ["한 정류장을 건너뛴 거리", "가운데 간격", "모든 성분의 합"];
 const stopRows = (x: number, y: number, z: number) => [3 * x + 2 * y + z, x + 2 * y + z, x + 2 * y + z, x + 2 * y + 3 * z];
 function stopAsk(x: number, y: number, z: number, form: number) {
-  return [x + y + z, y, 2 * (3 * x + 4 * y + 3 * z)][form];
+  return [x + y, y, 2 * (3 * x + 4 * y + 3 * z)][form];
+}
+/** 묻는 값을 구할 때의 흔한 실수: x+2y+z 에서 2 로 나누지 않아 y=sm−x−z 로 둠(a13 · a23), 주어진 세 행의 합만 더함(모든 성분의 합). */
+function stopSlip(x: number, y: number, z: number, m: number, form: number) {
+  const s = stopRows(x, y, z);
+  const [s1, sm, s4] = [s[0], s[m - 1], s[3]];
+  return [x + (sm - x - z), sm - x - z, s1 + sm + s4][form];
 }
 const stopDistanceRows = spec({
   key: "stop-distance-rows",
@@ -182,21 +190,21 @@ const stopDistanceRows = spec({
   difficulty: "응용",
   title: "일직선 위 정류장 사이의 거리를 나타낸 행렬과 행의 합",
   ability: "problem_solving",
-  plan: "이웃한 정류장 사이를 x, y, z 로 놓아 성분을 간격의 합으로 나타내고 세 행의 합을 세운다. 두 행의 합을 빼서 간격을 구한다.",
+  plan: "이웃한 정류장 사이를 x, y, z 로 놓아 성분을 간격의 합으로 나타내고 세 행의 합을 세운다. 두 행의 합을 빼거나 더해서 묻는 값을 구한다.",
   why: "a_ij 가 두 정류장 사이의 거리라는 뜻을 이웃한 간격의 합으로 읽어야 행의 합이 식이 되고, 제1행과 가운데 행을 빼면 x 만 남는다는 것을 보아야 한다.",
   concepts: [1],
   pre: [SUM_RULE],
   prompt: STOP_ASK.map(
     (ask) =>
-      `일직선인 도로 위에 네 정류장 $\\mathrm{P}_1$, $\\mathrm{P}_2$, $\\mathrm{P}_3$, $\\mathrm{P}_4$가 이 차례로 있다. $4\\times 4$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$를 두 정류장 $\\mathrm{P}_i$, $\\mathrm{P}_j$ 사이의 거리로 정하였더니, 행렬 $A$의 제$1$행, 제$@$행, 제$4$행의 모든 성분의 합이 각각 $@$, $@$, $@$이었다. ${ask}을 구하는 과정을 서술하시오. (단, 거리의 단위는 $\\mathrm{km}$이다.)`,
+      `일직선인 도로 위에 네 정류장 $\\mathrm{P}_1$, $\\mathrm{P}_2$, $\\mathrm{P}_3$, $\\mathrm{P}_4$가 이 차례로 있다. $4\\times 4$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$를 두 정류장 $\\mathrm{P}_i$, $\\mathrm{P}_j$ 사이의 거리로 정하였다. 행렬 $A$의 제$1$행, 제$@$행, 제$4$행의 모든 성분의 합이 각각 $@$, $@$, $@$일 때, ${ask}을 구하는 과정을 서술하시오. (단, 거리의 단위는 $\\mathrm{km}$이다.)`,
   ),
   idle: { slots: [0], why: "제2행과 제3행의 합은 늘 x+2y+z 로 같아 어느 쪽을 주어도 답이 같다. 이것을 보는 것이 모든 성분의 합을 묻는 갈래의 판단이다." },
   args: [],
   more: {
     domain: "이웃한 정류장 사이 1~9 km(양 끝 간격은 서로 다름), 주는 가운데 행은 제2행 또는 제3행, 묻는 것 셋",
-    when: "두 행의 차를 간격으로 바로 두거나(2 로 나누지 않음) 제3행을 빠뜨린 셈이 정답과 다르고, 답이 발문의 수와 다르다.",
+    when: "y 를 구할 때 2 로 나누지 않거나 주어진 세 행의 합만 더하거나 a13 대신 a14 · a23 을 구한 셈이 정답과 다르고, 답이 발문의 수와 다르다.",
     branch: STOP_NAME.join(" / "),
-    load: "행의 합 셋을 간격으로 나타내고 일차식 둘을 빼서 간격 셋을 구함",
+    load: "행의 합 셋을 간격으로 나타내고 일차식을 빼거나 더해서 묻는 값을 구함",
     each: () =>
       span(0, 2999).map((t) => {
         const d = digits("stop-distance-rows", t, 5, 9);
@@ -207,9 +215,8 @@ const stopDistanceRows = spec({
       const s = stopRows(x, y, z);
       const v = stopAsk(x, y, z, form);
       const [s1, sm, s4] = [s[0], s[m - 1], s[3]];
-      // 차를 2 로 나누지 않은 셈
-      const [wx, wz] = [s1 - sm, s4 - sm];
-      const slips = [[wx + y + wz, sm - x - z, s1 + sm + s4][form], form === 0 ? s1 : -1];
+      // 2 로 나누지 않은 셈 · 다른 성분을 구한 셈 · a13 을 이웃한 간격 하나(y)로 본 셈
+      const slips = [stopSlip(x, y, z, m, form), ...(form === 0 ? [x + y + z, y, z + y] : form === 1 ? [x + y + z] : [])];
       if (slips.includes(v)) return "잘못한 셈이 정답과 같다";
       if ([s1, sm, s4, m, 1, 4].includes(v)) return "발문에 답";
       return false;
@@ -222,44 +229,57 @@ const stopDistanceRows = spec({
     const s = stopRows(x, y, z);
     const [s1, sm, s4] = [s[0], s[m - 1], s[3]];
     const v = stopAsk(x, y, z, form);
-    const [wx, wz] = [s1 - sm, s4 - sm];
-    const last = [
-      [J(`$a_{14}=x+y+z=${x}+${y}+${z}=${v}$이다.`), J(`두 식의 차를 그대로 $x$, $z$로 보아 $a_{14}=${wx}+${y}+${wz}=${wx + y + wz}$로 구했다.`), wx + y + wz],
-      [J(`$a_{23}=y=${v}$이다.`), J(`$y=${sm}-x-z$로 두어 $${sm - x - z}$로 구했다.`), sm - x - z],
-      [
-        J(`제$2$행과 제$3$행의 합은 모두 $x+2y+z=${s[1]}$로 같으므로 모든 성분의 합은 $${s1}+${s[1]}+${s[2]}+${s4}=${v}$이다.`),
-        J(`주어진 세 행의 합만 더해 $${s1 + sm + s4}$로 구했다.`),
-        s1 + sm + s4,
-      ],
-    ][form] as [string, string, number];
+    const slip = stopSlip(x, y, z, m, form);
+    const T = (s1 + s4) / 4; // x+y+z
+    // 간격 셋을 빼서 구하는 길(만점 문장)의 앞부분
+    const gaps = `제$1$행의 식에서 제$${m}$행의 식을 빼면 $2x=${s1}-${sm}=${s1 - sm}$, 곧 $x=${x}$이고, 제$4$행의 식에서 빼면 $2z=${s4}-${sm}=${s4 - sm}$, 곧 $z=${z}$이다. $x+2y+z=${sm}$에 넣으면 $2y=${sm}-${x}-${z}=${2 * y}$, 곧 $y=${y}$이다.`;
+    // 제1행과 제4행의 합을 더하면 4(x+y+z) 가 된다(간격을 따로 구하지 않는 길)
+    const four = `제$1$행과 제$4$행의 식을 더하면 $4x+4y+4z=${s1}+${s4}=${s1 + s4}$, 곧 $x+y+z=${T}$이다.`;
+    const ask = [
+      {
+        full: `${gaps} 따라서 $a_{13}=x+y=${x}+${y}=${v}$이다.`,
+        alt: `${four} 제$4$행의 식에서 제$${m}$행의 식을 빼면 $2z=${s4 - sm}$, 곧 $z=${z}$이므로 $a_{13}=x+y=${T}-${z}=${v}$이다.`,
+        error: `$x=${x}$, $z=${z}$은 바르게 구했으나 $x+2y+z=${sm}$에서 $2$로 나누지 않아 $y=${sm - x - z}$로 두고 $a_{13}=${x}+${sm - x - z}=${slip}$로 구했다.`,
+      },
+      {
+        full: `${gaps} 따라서 $a_{23}=y=${v}$이다.`,
+        alt: `${four} 이것을 $x+2y+z=${sm}$에서 빼면 $a_{23}=y=${sm}-${T}=${v}$이다.`,
+        error: `$x=${x}$, $z=${z}$은 바르게 구했으나 $x+2y+z=${sm}$에서 $2$로 나누지 않아 $a_{23}=y=${sm}-${x}-${z}=${slip}$로 구했다.`,
+      },
+      {
+        full: `제$2$행과 제$3$행의 합은 모두 $x+2y+z=${sm}$로 같으므로 모든 성분의 합은 $${s1}+${sm}+${sm}+${s4}=${v}$이다.`,
+        alt: `${gaps} 네 행의 합 $(3x+2y+z)+2(x+2y+z)+(x+2y+3z)=6x+8y+6z$에 넣어도 $${6 * x}+${8 * y}+${6 * z}=${v}$이다.`,
+        error: `주어지지 않은 행의 합을 빼고 주어진 세 행의 합만 더해 $${s1}+${sm}+${s4}=${slip}$로 구했다.`,
+      },
+    ][form];
     return {
       branch: STOP_NAME[form],
       form,
       slots: [m, s1, sm, s4],
       answer: `$${v}$`,
       steps: [
-        J(
-          `$\\overline{\\mathrm{P}_1\\mathrm{P}_2}=x$, $\\overline{\\mathrm{P}_2\\mathrm{P}_3}=y$, $\\overline{\\mathrm{P}_3\\mathrm{P}_4}=z$로 놓으면 $a_{ii}=0$이고 $a_{ij}=a_{ji}$이며, $a_{13}=x+y$, $a_{14}=x+y+z$, $a_{24}=y+z$처럼 떨어진 두 정류장 사이의 거리는 그 사이 간격의 합이다.`,
+        row(
+          J(
+            `$\\overline{\\mathrm{P}_1\\mathrm{P}_2}=x$, $\\overline{\\mathrm{P}_2\\mathrm{P}_3}=y$, $\\overline{\\mathrm{P}_3\\mathrm{P}_4}=z$로 놓으면 $a_{ii}=0$이고 $a_{ij}=a_{ji}$이며, $a_{13}=x+y$, $a_{14}=x+y+z$, $a_{24}=y+z$처럼 떨어진 두 정류장 사이의 거리는 그 사이 간격의 합이다.`,
+          ),
+          `이웃한 간격은 $x$, $y$, $z$로 놓았으나 떨어진 두 정류장 사이의 거리를 일부만 간격의 합으로 나타냈다.`,
+          [J(`수직선 위에 $\\mathrm{P}_1$, $\\mathrm{P}_2$, $\\mathrm{P}_3$, $\\mathrm{P}_4$를 $0$, $x$, $x+y$, $x+y+z$에 놓고 좌표의 차로 $a_{ij}$를 구해도 같다.`), "x+y;x+y+z;y+z"],
+          [J(`$a_{13}$, $a_{14}$, $a_{24}$를 이웃한 간격 하나로 보아 $a_{13}=y$, $a_{14}=z$, $a_{24}=z$로 두었다.`), "y;z;z"],
+          "x+y;x+y+z;y+z",
         ),
         row(
           J(
             `제$1$행의 합은 $0+x+(x+y)+(x+y+z)=3x+2y+z=${s1}$, 제$${m}$행의 합은 $x+2y+z=${sm}$, 제$4$행의 합은 $x+2y+3z=${s4}$이다.`,
           ),
           `성분을 간격으로 나타냈으나 행의 합의 식을 일부만 세웠다.`,
-          [J(`행렬 $A$를 $x$, $y$, $z$로 모두 쓴 뒤 행마다 더해도 같은 세 식이 나온다.`), `${s1};${sm};${s4}`],
-          [J(`$a_{13}$, $a_{14}$를 이웃한 간격 하나로 보아 제$1$행의 합을 $x+y+z=${s1}$로 두었다.`), "x+y+z"],
-          `${s1};${sm};${s4}`,
+          [J(`행렬 $A$를 $x$, $y$, $z$로 모두 쓴 뒤 행마다 더해도 같은 세 식이 나온다.`), "3x+2y+z;x+2y+z;x+2y+3z"],
+          [J(`제$4$행의 합을 제$1$행과 같은 꼴로 보아 $3x+2y+z=${s4}$로 두었다.`), "3x+2y+z;x+2y+z;3x+2y+z"],
+          "3x+2y+z;x+2y+z;x+2y+3z",
         ),
-        row(
-          J(
-            `제$1$행의 식에서 제$${m}$행의 식을 빼면 $2x=${s1 - sm}$, 곧 $x=${x}$이고, 제$4$행의 식에서 빼면 $2z=${s4 - sm}$, 곧 $z=${z}$이다. $x+2y+z=${sm}$에 넣으면 $y=${y}$이다.`,
-          ),
-          `두 식을 빼어 간격 가운데 일부만 구했다.`,
-          [J(`세 식을 연립하여 $y$를 먼저 없애 풀어도 $x=${x}$, $y=${y}$, $z=${z}$이다.`), `${x};${y};${z}`],
-          [J(`두 식의 차를 그대로 간격으로 보아 $x=${wx}$로 두었다.`), `${wx};${wz}`],
-          `${x};${y};${z}`,
-        ),
-        row(last[0], `간격을 구했으나 묻는 값으로 바꾸지 못했다.`, [last[0], v], [last[1], last[2]], v),
+        form === 2
+          ? J(`행렬 $A$의 모든 성분의 합은 제$1$행부터 제$4$행까지 네 행의 합을 모두 더한 것이다.`)
+          : J(`제$2$행의 합과 제$3$행의 합은 모두 $x+2y+z$이므로 가운데 두 행 가운데 어느 행의 합을 알아도 같은 식을 얻는다.`),
+        row(J(ask.full), `묻는 값을 구하는 데 필요한 간격이나 합 가운데 일부만 구했다.`, [J(ask.alt), v], [J(ask.error), slip], v),
         J(`따라서 ${STOP_ASK[form]}은 $${v}$이다.`),
       ],
     };
@@ -276,11 +296,12 @@ const stopDistanceRows = spec({
           const p = [0, x, x + y, x + y + z];
           const A = p.map((u) => p.map((w) => Math.abs(u - w)));
           const rs = A.map((r) => r.reduce((t, e) => t + e, 0));
-          if (rs[0] === s1 && rs[m - 1] === sm && rs[3] === s4) hit.push([x, y, z, A[0][3], A[1][2], rs.reduce((t, e) => t + e, 0)]);
+          if (rs[0] === s1 && rs[m - 1] === sm && rs[3] === s4) hit.push([x, y, z, A[0][2], A[1][2], rs.reduce((t, e) => t + e, 0), A[0][0]]);
         }
     need(hit.length === 1, "간격이 하나로 정해지지 않습니다.");
-    const [x, y, z, a14, a23, all] = hit[0];
-    return res([a14, a23, all][form], [s1, sm, s4], [x, y, z], [[a14, a23, all][form]]);
+    const [, , , a13, a23, all, a11] = hit[0];
+    const v = [a13, a23, all][form];
+    return res(v, [eq("a_{ii}", a11)], [s1, sm, s4], [v]);
   },
 });
 
