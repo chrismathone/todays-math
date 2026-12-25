@@ -1838,6 +1838,8 @@ const wordOrder: Generator = (passage, ask, random) => {
               FREE_ADVERB(token, span[i + 1]) ||
               FREE_TIME(span, i) ||
               FREE_SPAN(span, i) ||
+              // please let me know ↔ let me know please
+              span[i].low === "please" ||
               FREE_MOST(span, i),
           ) ||
           swaps(span)

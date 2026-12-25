@@ -48,6 +48,19 @@ describe("해설이 부르는 말 — 9 · 10묶음", () => {
       ),
     ).toContain("단수 명사(a debate)");
   });
+  it("groups · families 는 복수 명사다", () => {
+    const sentence =
+      "Sorting people into groups is useful when a decision must be made at once.";
+    expect(why(sentence, "groups")).toBeUndefined();
+    expect(why(sentence, "is")).toContain(
+      "동명사구(Sorting people into groups)",
+    );
+    expect(why("Many teams practice after school.", "Many")).toContain(
+      "복수형(teams)",
+    );
+    // 무리를 하나로도 여럿으로도 보는 단수형은 그대로 묻지 않는다
+    expect(why("The team wins every game.", "wins")).toBeUndefined();
+  });
   it("명사 뒤의 복수 명사를 동사로 읽고 수를 묻지 않는다", () => {
     expect(
       why(
@@ -123,6 +136,15 @@ describe("해설이 부르는 말 — 9 · 10묶음", () => {
       "That change would do little harm if the score merely stood beside your impression, as a second opinion that might complement it.";
     expect(why(sentence, "might") ?? "").not.toContain("if절");
     expect(why(sentence, "would")).toContain("if절에 과거형(stood)");
+  });
+  it("be동사 뒤에 자리를 나타내는 말이 이어지면 어법의 정답으로는 내지 않는다", () => {
+    // was still invisibly within the rock 도 «보이지 않게 안에 있었다»로 읽힌다
+    expect(
+      hit("The room was still invisible within the rock.", "invisible")?.loose,
+    ).toBe(true);
+    expect(
+      hit("The room was still invisible to the workers.", "invisible")?.loose,
+    ).toBeFalsy();
   });
   it("전치사구가 뒤따르는 present 는 presently 와 견주지 않는다", () => {
     expect(
@@ -250,6 +272,11 @@ describe("단어 배열 — 9 · 10묶음", () => {
       answer("Gathering phones from millions of homes is a costly affair.") ??
         "",
     ).not.toMatch(/^millions/);
+  });
+  it("앞에도 뒤에도 오는 please 가 든 구절은 묻지 않는다", () => {
+    expect(
+      answer("If it is still open, please let me know how to apply.") ?? "",
+    ).not.toContain("please");
   });
   it("맞바꿀 수 없는 구절은 그대로 묻는다", () => {
     // One 은 첫 글자가 대문자라 문장의 첫말로 정해진다

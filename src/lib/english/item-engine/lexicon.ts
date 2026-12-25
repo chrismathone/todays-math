@@ -179,9 +179,14 @@ export const pluralOf = (noun: string) =>
     : sibilant.test(noun)
       ? `${noun}es`
       : `${noun}s`);
+/** 단수형은 수를 묻지 않아도 복수형은 분명한 복수인 무리 — into groups · some families */
+const PLURAL_GROUPS = split(
+  "team company club committee council government firm band union family audience group class crowd couple pair",
+);
 const pluralIndex = new Map<string, string>();
 for (const noun of NOUNS)
   if (!SAME_NUMBER.has(noun)) pluralIndex.set(pluralOf(noun), noun);
+for (const noun of PLURAL_GROUPS) pluralIndex.set(pluralOf(noun), noun);
 export type Number_ = "sg" | "pl";
 export interface NounReading {
   base: string;

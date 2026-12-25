@@ -1616,6 +1616,13 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: adverb,
+            // was still invisibly within the rock — 자리를 나타내는 말이 보어가 되면 부사도 말이 된다
+            ...(be &&
+            /^(?:within|beside|inside|outside|under|beneath|below|above|behind|near)$/.test(
+              next?.low ?? "",
+            )
+              ? { loose: true }
+              : {}),
             why: `${be ? "be동사" : `동사 ${link.base}`} 뒤에서 주어의 상태를 말하는 보어이므로 부사가 아니라 형용사를 써야 한다.`,
           },
         ];
