@@ -342,9 +342,14 @@ function formatEvidenceSql(
     ? Prisma.sql`p.actual_format`
     : Prisma.sql`CASE WHEN ${actualFormatValidSql()} THEN p.actual_format END`;
   if (!formats.size) return { actual: stored, join: Prisma.empty };
+  // 표로 만들어 조인하면 계획기가 문제 표 25만 줄을 기본 키 순서로 하나씩 꺼내 병합했다
+  // (형식 칸이 빈 6,717줄에 12.6초). 한 값에서 찾으면 표는 한 번 훑는 것으로 끝난다(2026-12-26).
+  const known = JSON.stringify(Object.fromEntries(formats));
   return {
-    actual: Prisma.sql`COALESCE(f.actual_format, ${stored})`,
-    join: Prisma.sql`LEFT JOIN unnest(${[...formats.keys()]}::uuid[], ${[...formats.values()]}::text[]) f(id, actual_format) ON f.id = p.id`,
+    actual: Prisma.sql`COALESCE(${known}::jsonb ->> p.id::text, ${stored})`,
+    // 늘 비어 있지만 자리는 둔다 — 셈 SQL 의 글이 한 글자라도 바뀌면 미리 세어 둔 셈의 판이 달라져
+    // 전부 다시 센다(`bankScopePredicateVersion`).
+    join: Prisma.empty,
   };
 }
 

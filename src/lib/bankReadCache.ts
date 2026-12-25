@@ -5,6 +5,18 @@ import { currentBankReadFingerprint } from "./bankReadFingerprint";
 export const BANK_COUNTS_CACHE_KEY = "question-bank-counts-v1";
 export const BANK_COUNTS_TTL_MS = 15_000;
 export const BANK_VERIFIED_TTL_MS = 60 * 60_000;
+/**
+ * 형식 칸이 빈 문항이 남아 있을 때. 지문은 모든 문항의 판을 담으므로 셈은 그대로 옳고, 문항이 바뀌면
+ * 지문이 바뀌어 바로 다시 센다. 짧게 두는 까닭은 하나 — 읽으면서 빈 칸을 채우는 일을 이따금 다시 해 본다.
+ * (예전에는 아예 안 남겨, 빈 칸 6,717개가 있던 나흘 동안 요청마다 25만 줄을 다시 셌다 — 2026-12-26.)
+ */
+export const BANK_UNFILLED_TTL_MS = 5 * 60_000;
+const ttlOf = (fingerprint: ReturnType<typeof currentBankReadFingerprint>) =>
+  !fingerprint
+    ? BANK_COUNTS_TTL_MS
+    : fingerprint.invalid === "0"
+      ? BANK_VERIFIED_TTL_MS
+      : BANK_UNFILLED_TTL_MS;
 const MAX_ENTRIES = 64;
 const entries = new Map<
   string,
@@ -37,8 +49,6 @@ export function cachedBankRead<T>(
   read: () => Promise<T>,
 ): Promise<T> {
   const fingerprint = currentBankReadFingerprint();
-  // Keep legacy NULL/version fallback and lazy fill live until every fact is current.
-  if (fingerprint && fingerprint.invalid !== "0") return read();
   const cacheKey = `${BANK_COUNTS_CACHE_KEY}:${process.env.BANK_COUNTS_EPOCH ?? "0"}:${fingerprint?.token ?? "ttl"}:${key}`;
   const current = entries.get(cacheKey);
   if (current && current.expires > Date.now())
@@ -48,8 +58,7 @@ export function cachedBankRead<T>(
   entries.set(cacheKey, entry);
   entry.pending.then(
     () => {
-      entry.expires =
-        Date.now() + (fingerprint ? BANK_VERIFIED_TTL_MS : BANK_COUNTS_TTL_MS);
+      entry.expires = Date.now() + ttlOf(fingerprint);
     },
     () => {
       if (entries.get(cacheKey) === entry) entries.delete(cacheKey);
@@ -65,7 +74,6 @@ export function cachedBankQuestionList(
 ): Promise<BankQuestionList> {
   if (key === null) return read();
   const fingerprint = currentBankReadFingerprint();
-  if (fingerprint && fingerprint.invalid !== "0") return read();
   const cacheKey = `${process.env.BANK_COUNTS_EPOCH ?? "0"}:${fingerprint?.token ?? "ttl"}:${key}`;
   const current = lists.get(cacheKey);
   if (current && current.expires > Date.now()) return current.pending;
@@ -84,8 +92,7 @@ export function cachedBankQuestionList(
   entry.pending.then(
     (value) => {
       if (lists.get(cacheKey) !== entry) return;
-      entry.expires =
-        Date.now() + (fingerprint ? BANK_VERIFIED_TTL_MS : BANK_COUNTS_TTL_MS);
+      entry.expires = Date.now() + ttlOf(fingerprint);
       entry.size = value.ids.length;
       if (entry.size > BANK_LIST_CACHE_MAX_IDS) {
         lists.delete(cacheKey);
