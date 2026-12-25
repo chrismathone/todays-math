@@ -79,6 +79,8 @@ function bad(...g: Args): string | false {
   const [br, ask, m, n, a, p, q, s] = g;
   if (br !== 0 && br !== 1) return "갈래";
   if (ask < 0 || ask > 2) return "묻는 것";
+  // 꼭짓점 꼴로 주고 꼭짓점을 물으면 읽은 꼭짓점을 한 번 옮기고 끝난다 — 응용이 아니다(첫 검토 58)
+  if (br === 0 && ask === 1) return "꼭짓점 꼴에서 꼭짓점을 물음";
   if (m === 0 || n === 0) return "한 성분이 0";
   if (a === 0) return "이차함수가 아님";
   if (p === 0 || q === 0) return "꼭짓점이 축 위(0 을 더하는 식)";
@@ -100,7 +102,8 @@ function bad(...g: Args): string | false {
 }
 
 let pool: Args[] | undefined;
-export const all = () =>
+/** 거름을 지난 후보 전부(갈래 · 물음마다 고루 섞은 차례) */
+export const candidates = () =>
   (pool ??= (() => {
     const list: Args[] = [];
     for (const br of [0, 1])
@@ -123,7 +126,7 @@ export const all = () =>
     const lanes = [
       lane(0, 0, "v0"),
       lane(1, 2, "e2"),
-      lane(0, 1, "v1"),
+      lane(1, 1, "e1b"),
       lane(1, 0, "e0"),
       lane(0, 2, "v2"),
       lane(1, 1, "e1"),
@@ -133,6 +136,24 @@ export const all = () =>
       for (const l of lanes) if (i < l.length) out.push(l[i]!);
     return out;
   })());
+
+/**
+ * 고르는 모음. 첫 검토(총괄 msg_f5cfd75bc5d0 4): 꼭짓점 꼴로 주고 꼭짓점을 묻던 문항(검토 번호 58)을 전개한 꼴 $y=x^{2}+6x+8$ 로 준다
+ * (정답 −4 그대로). 그러면 전개한 꼴이 넷이라 갈래 상한(절반)에 걸리므로, αβ 를 묻던 다른 문항(정답 10 — αβ 가 둘이 된다)을 빼고
+ * 꼭짓점 꼴 A + B + C 한 문항(정답 19)을 더했다.
+ * 거름이 바뀌면 고르는 차례가 흔들리므로 검토를 지난 네 문항 · 바꾼 한 문항 · 더한 한 문항으로 모음을 묶는다.
+ * 새로 고를 때는 `candidates`.
+ */
+let picked: Args[] | undefined;
+export const all = () => (picked ??= PINNED.filter((g) => !bad(...g)));
+const PINNED: Args[] = [
+  [0, 0, 3, 2, 3, -1, 3, 0],
+  [1, 2, 1, 3, 1, 2, 4, -1],
+  [1, 1, -1, 2, 1, -3, -1, 0],
+  [1, 0, 2, 3, 2, 2, 4, 0],
+  [0, 2, 1, 2, 1, -3, 3, 2],
+  [0, 0, -3, 3, 3, 2, 4, 0],
+];
 
 /** a(x − P)² + Q 의 글 */
 function vertexRhs(a: number, P: number, Q: number) {
