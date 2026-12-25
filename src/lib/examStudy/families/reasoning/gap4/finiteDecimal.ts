@@ -1,6 +1,6 @@
 import { eulReul, eunNeun, euroRo, iGa } from "../../../../middle/m2Josa";
 import type { ReasoningFamily } from "../types";
-import { fail, m, mark, need, readAll, type Case } from "./shared";
+import { carry, fail, m, mark, need, readAll, type Case } from "./shared";
 
 /** 일차방정식 ax+b=cx+k+d — 해는 (k+s)/D, D=a-c, s=d-b. */
 const SPECS = [
@@ -55,6 +55,10 @@ function make({ a, b, c, d }: (typeof SPECS)[number]): Case {
     .map((k) => m`$k=${k}$일 때 $x=\dfrac{${k + s}}{${D}}$`)
     .join(", ");
   const multiples = fin.map((k) => k + s);
+  const p = smallestPrime(odd); // 분모에 남는 소인수 — 9 면 3
+  const nine = odd !== p;
+  // 9 를 3 으로 본 실수 — 분자가 3 의 배수면 된다고 본 k
+  const threeKs = ks.filter((k) => (k + s) % p === 0);
   return {
     parameters: { a, b, c, d },
     branch: `분자가 ${odd}의 배수여야 하는 경우 · 값 ${COUNT[fin.length]} 개`,
@@ -62,10 +66,10 @@ function make({ a, b, c, d }: (typeof SPECS)[number]): Case {
     answer,
     steps: [
       m`$${a}x+${b}=${c}x+k+${d}$에서 $${D}x=k+${s}$이므로 $x=\dfrac{k+${s}}{${D}}$이다.`,
-      m`$${D}=${factorTex(D)}$이다. 기약분수로 고친 분모의 소인수가 $2$나 $5$뿐이어야 유한소수로 나타낼 수 있으므로, 분자 $k+${s}$${iGa(s)} $${odd}$의 배수여야 분모의 $${odd}$${iGa(odd)} 약분된다.`,
+      m`$${D}=${factorTex(D)}$이다. 기약분수로 고친 분모의 소인수가 $2$나 $5$뿐이어야 유한소수로 나타낼 수 있으므로, 분자 $k+${s}$${iGa(s)} $${odd}$의 배수여야 분모의 ${nine ? m`$${p}^{2}$이` : m`$${odd}$${iGa(odd)}`} 약분된다.${nine ? m` 분모의 $${p}^{2}$이 모두 약분되어야 하므로 $${p}$의 배수로는 부족하다.` : ""}`,
       m`$k$가 한 자리의 자연수이면 $k+${s}$${eunNeun(s)} $${1 + s}$부터 $${9 + s}$까지이고, 그중 $${odd}$의 배수는 ${list(multiples)}이다.`,
-      m`${finText}이므로 이 값들은 유한소수로 나타낼 수 있고, 분자가 분모보다 작아 정수가 되는 경우는 없다.`,
-      m`나머지 $k$에서는 $k+${s}$${iGa(s)} $${odd}$의 배수가 아니어서 약분한 분모에 $2$와 $5$가 아닌 소인수가 남으므로 순환소수가 된다.`,
+      m`${finText}이므로 ${fin.length === 1 ? "이 값은" : "이 값들은"} 유한소수로 나타낼 수 있고, 분자가 분모보다 작아 정수가 되는 경우는 없다.`,
+      m`나머지 $k$에서는 $k+${s}$${iGa(s)} $${odd}$의 배수가 아니어서 약분한 분모에 소인수 $${p}$${iGa(p)} 남으므로 순환소수가 된다.`,
       m`따라서 답은 ${answer}이다.`,
     ],
     methods: [
@@ -76,10 +80,14 @@ function make({ a, b, c, d }: (typeof SPECS)[number]): Case {
         m`분모 $${D}$에 $2$나 $5$가 있으므로 해가 언제나 유한소수라고 보았다.`,
       ),
       mark(
-        m`분자 $k+${s}$${iGa(s)} $${odd}$의 배수인 경우 ${list(multiples)}${eulReul(multiples.at(-1)!)} 찾아 유한소수가 되는 $k$를 모두 쓰고, 나머지 $k$에서는 분모에 $${odd}$${iGa(odd)} 남음을 설명한다.`,
-        m`유한소수가 되는 $k$를 일부만 찾았거나 나머지 $k$가 순환소수가 되는 까닭을 쓰지 않았다.`,
+        m`분자 $k+${s}$${iGa(s)} $${odd}$의 배수인 경우 ${list(multiples)}${eulReul(multiples.at(-1)!)} 찾아 유한소수가 되는 $k$를 모두 쓰고, 나머지 $k$에서는 분모에 소인수 $${p}$${iGa(p)} 남음을 설명한다.`,
+        carry(
+          m`유한소수가 되는 $k$를 일부만 찾았거나 나머지 $k$가 순환소수가 되는 까닭을 쓰지 않았다.`,
+        ),
         m`각 $k$마다 기약분수의 분모를 소인수분해하여 $2$와 $5$ 밖의 소인수가 남는지 확인해도 된다.`,
-        m`분모의 소인수만 보고 약분하지 않아 모든 $k$에서 순환소수가 된다고 했다.`,
+        nine
+          ? m`$${p}$의 배수면 된다고 보아 $k=${threeKs.join(", ")}$${euroRo(threeKs.at(-1)!)} 답했다.`
+          : m`분모의 소인수만 보고 약분하지 않아 모든 $k$에서 순환소수가 된다고 했다.`,
       ),
     ],
   };
@@ -129,6 +137,11 @@ export const finiteDecimalReasoning: ReasoningFamily = {
     ];
   },
 };
+
+function smallestPrime(n: number): number {
+  for (let p = 2; p * p <= n; p += 1) if (n % p === 0) return p;
+  return n;
+}
 
 function gcdOf(x: number, y: number): number {
   return y ? gcdOf(y, x % y) : x;

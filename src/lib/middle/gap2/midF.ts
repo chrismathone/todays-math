@@ -192,7 +192,12 @@ function finiteSetup(D: number, qk: number, s: number) {
   };
 }
 
-const FINITE_KINDS = ["mc", "sum", "count", "two", "den"] as const;
+/**
+ * 꼴 — mc(될 수 없는 것) · sum/count(나타낼 수 없도록 하는 k 의 합 · 개수) · two(두 자리의 개수)
+ * · fsum/fmax(나타낼 수 있도록 하는 k 의 합 · 그때의 해 가운데 가장 큰 것).
+ * 🔴 «분모가 4 인 유한소수»처럼 분모를 주는 꼴은 걷었다(fix-mid1b) — k 를 넣어 약분만 하면 맞아 판단이 안 드러난다.
+ */
+const FINITE_KINDS = ["mc", "sum", "count", "two", "fsum", "fmax"] as const;
 
 function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
   const D = pick(rng, DENOMS);
@@ -206,7 +211,7 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
   const rest = ks.filter((k) => !fin.includes(k));
   if (kind === "two" ? fin.length < 3 : fin.length < 1 || fin.length > 4)
     return null;
-  if (kind === "den" && fin.length < 2) return null;
+  if ((kind === "fsum" || kind === "fmax") && fin.length < 2) return null;
   // 분모에 3² 이 있으면 «3 의 배수»만 보아도 같은 k 가 나오는 판은 버린다 — 판단이 안 드러난다.
   const nine = odd % 9 === 0;
   if (
@@ -219,6 +224,11 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
   const { eq, a, c } = finiteSetup(D, qk, s);
   const num = `${term(qk, "k")}+${s}`;
   const lead = `$x$에 대한 일차방정식 $${eq}$의 해를 유한소수로 나타낼 수 없을 때,`;
+  /** «나타낼 수 없도록(있도록) 하는 한 자리의 자연수 k» — k 가 여럿임이 읽히게 */
+  const ask = (can: boolean, digits: string, what: string) =>
+    `$x$에 대한 일차방정식 $${eq}$의 해를 유한소수로 나타낼 수 ${can ? "있도록" : "없도록"} 하는 ${digits} 자연수 $k$의 ${what}`;
+  // 실수 ⑵ 분모에 3² 이 있는데 분자가 3 의 배수이기만 하면 된다고 본다.
+  const three = nine ? ks.filter((k) => (qk * k + s) % (odd / 3) === 0) : [];
   const head = [
     `$${eq}$에서 $${term(a - c, "x")}=${num}$이므로 $x=\\dfrac{${num}}{${D}}$`,
     `$${D}=${factorTex(D)}$이므로 약분한 뒤 분모의 소인수가 $2$나 $5$뿐이려면 $${num}$${iGa(s)} $${odd}$의 배수여야 한다.${nine ? ` 분모의 $3^{2}$이 모두 약분되어야 하므로 $3$의 배수로는 부족하다.` : ""}`,
@@ -237,8 +247,10 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
   if (kind === "sum" || kind === "count") {
     const isSum = kind === "sum";
     const ansV = isSum ? sum(rest) : rest.length;
+    const notThree = ks.filter((k) => !three.includes(k));
     const wrongs: Wrong[] = isSum
       ? [
+          ...(nine ? [{ t: `${sum(notThree)}`, v: sum(notThree) }] : []), // 3 의 배수면 된다고 본 값
           { t: `${sum(ks)}`, v: sum(ks) }, // 약분을 안 보고 모두 순환소수로 본 값
           { t: `${sum(fin)}`, v: sum(fin) }, // 유한소수가 되는 k 를 더한 값
           { t: `${sum(kMultiple)}`, v: sum(kMultiple) }, // 분자 대신 k 를 본 값
@@ -246,13 +258,14 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
           { t: `${sum(rest) + fin[0]!}`, v: sum(rest) + fin[0]! },
         ]
       : [
+          ...(nine ? [{ t: `${notThree.length}`, v: notThree.length }] : []),
           { t: "9", v: 9 },
           { t: `${fin.length}`, v: fin.length },
           { t: `${kMultiple.length}`, v: kMultiple.length },
           { t: `${rest.length - 1}`, v: rest.length - 1 },
           { t: `${rest.length + 1}`, v: rest.length + 1 },
         ];
-    if (wrongs.slice(0, 3).some((w) => w.v === ansV)) return null;
+    if (wrongs.slice(0, nine ? 4 : 3).some((w) => w.v === ansV)) return null;
     const distractors = fourWrongs(ansV, wrongs);
     if (!distractors) return null;
     return {
@@ -260,11 +273,7 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
       tag,
       group,
       body: {
-        content:
-          `${lead} 한 자리의 자연수 $k$의 ${isSum ? "값의 합" : "개수"}을 구하시오.`.replace(
-            "개수을",
-            "개수를",
-          ),
+        content: `${ask(false, "한 자리의", isSum ? "값의 합을" : "개수를")} 구하시오.`,
         answer: M(ansV),
         distractors,
         solution: [
@@ -313,53 +322,99 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
       },
     };
   }
-  if (kind === "den") {
-    // 유한소수가 되는 k 가운데 기약분수의 분모가 하나뿐인 것을 묻는다.
-    const dens = fin.map((k) => D / gcd(qk * k + s, D));
-    const lone = fin.filter(
-      (_, i) => dens.filter((x) => x === dens[i]).length === 1,
-    );
-    if (lone.length === 0) return null;
-    const ansK = lone[hashOf([D, qk, s], lone.length)]!;
-    const den = dens[fin.indexOf(ansK)]!;
-    const wrongs: Wrong[] = [
-      ...fin.filter((k) => k !== ansK).map((k) => ({ t: `${k}`, v: k })), // 유한소수지만 분모가 다른 k
-      ...rest.map((k) => ({ t: `${k}`, v: k })),
-    ];
-    const distractors = fourWrongs(ansK, wrongs);
+  if (kind === "fsum" || kind === "fmax") {
+    // 유한소수로 나타낼 수 있도록 하는 k — 그 값의 합, 또는 그때의 해 가운데 가장 큰 것.
+    const xOf = (k: number) => q(qk * k + s, D);
+    const isSum = kind === "fsum";
+    const kMax = fin.at(-1)!;
+    // 가장 큰 k(9)가 그대로 답이 되면 판단이 안 드러난다
+    if (!isSum && kMax === 9) return null;
+    if (nine && !isSum && Math.max(...three) === kMax) return null;
+    const ansQ = isSum ? q(sum(fin)) : xOf(kMax);
+    const wrongs: Wrong[] = isSum
+      ? [
+          ...(nine ? [{ t: `${sum(three)}`, v: sum(three) }] : []), // 3 의 배수면 된다고 본 값
+          { t: `${sum(rest)}`, v: sum(rest) }, // 순환소수가 되는 k 를 더한 값
+          {
+            t: `${sum(ks.filter((k) => k % odd === 0))}`,
+            v: sum(ks.filter((k) => k % odd === 0)),
+          }, // 분자 대신 k 를 본 값
+          { t: `${sum(fin) - fin[0]!}`, v: sum(fin) - fin[0]! },
+          { t: `${sum(fin) + rest[0]!}`, v: sum(fin) + rest[0]! },
+          { t: `${sum(fin) + 1}`, v: sum(fin) + 1 },
+        ]
+      : [
+          ...(nine ? [xOf(Math.max(...three))] : []), // 3 의 배수면 된다고 본 값
+          xOf(9), // 가장 큰 k 의 해
+          ...fin.slice(0, -1).reverse().map(xOf), // 다른 유한소수
+          xOf(kMax + 1),
+          q(qk * kMax + s + 1, D),
+        ].map((x) => ({ t: qTex(x), v: x.n / x.d }));
+    const ansV = ansQ.n / ansQ.d;
+    if (wrongs.slice(0, nine ? 2 : 1).some((w) => Math.abs(w.v - ansV) < 1e-9))
+      return null;
+    const distractors = fourWrongs(ansV, wrongs);
     if (!distractors) return null;
     return {
-      key: `${tag}|${fin.join(",")}|${den}`,
+      key: `${tag}|${fin.join(",")}`,
       tag,
       group,
       body: {
-        content: `$x$에 대한 일차방정식 $${eq}$의 해를 기약분수로 나타내면 분모가 $${den}$인 유한소수가 된다. 한 자리의 자연수 $k$의 값을 구하시오.`,
-        answer: M(ansK),
+        content: isSum
+          ? `${ask(true, "한 자리의", "값의 합을")} 구하시오.`
+          : `${ask(true, "한 자리의", "값을")} 모두 찾을 때, 그때의 해 가운데 가장 큰 것을 구하시오.`,
+        answer: M(qTex(ansQ)),
         distractors,
         solution: [
           ...head,
-          ...fin.map((k) => {
-            const x = q(qk * k + s, D);
-            return `$k=${k}$일 때 $x=\\dfrac{${qk * k + s}}{${D}}=${qTex(x)}$`;
-          }),
-          `따라서 기약분수의 분모가 $${den}$인 것은 $k=${ansK}$일 때이다.`,
+          `$k$가 한 자리의 자연수일 때 $${num}$${iGa(s)} $${odd}$의 배수가 되는 것은 $k=${fin.join(",\\,")}$일 때이다.`,
+          isSum
+            ? `따라서 구하는 합은 $${fin.join("+")}=${sum(fin)}$이다.`
+            : `$k$가 클수록 해가 크므로 $k=${kMax}$일 때 $x=\\dfrac{${qk * kMax + s}}{${D}}=${qTex(ansQ)}$이다.`,
         ].join("\n"),
         difficulty,
-        facts: { ...facts, den },
+        facts,
       },
     };
   }
   // two — 두 자리의 자연수: 배수 조건을 나머지로 바꾸어 센다.
   const r = fin[0]! % md;
+  // 배수 조건을 «k 를 md 로 나눈 나머지»로 바꾸는 식 — q'k+s' = md(uk+w) ± (k−r).
+  // q' 를 md 로 나눈 나머지가 1 이거나 md−1 인 것만 낸다(그래야 한 줄로 바뀐다).
+  const [q1, s1] = [qk / g, s / g];
+  const sg =
+    md > 2 && q1 % md === 1 ? 1 : md > 2 && q1 % md === md - 1 ? -1 : 0;
+  if (sg === 0) return null;
+  const [u, w] = [(q1 - sg) / md, (s1 + sg * r) / md];
+  if (!Number.isInteger(w)) return null;
+  const inner =
+    u === 0
+      ? `${w}`
+      : w === 0
+        ? term(u, "k")
+        : `${term(u, "k")}${w > 0 ? "+" : ""}${w}`;
+  const kr = r === 0 ? "k" : `k-${r}`;
+  const tail = `${sg > 0 ? "+" : "-"}${r === 0 ? "k" : `(${kr})`}`;
+  const front =
+    u === 0
+      ? `${md}\\times ${w}`
+      : w === 0
+        ? term(md * u, "k")
+        : `${md}(${inner})`;
+  const identity = `$${term(q1, "k")}+${s1}=${front}${tail}$이므로 $${term(q1, "k")}+${s1}$${iGa(s1)} $${md}$의 배수이려면 $${kr}$${iGa(r === 0 ? 1 : r)} $${md}$의 배수여야 한다.`;
+  const three2 = nine
+    ? ks.filter((k) => (qk * k + s) % (odd / 3) === 0).length
+    : 0;
   const ansV = rest.length;
   const wrongs: Wrong[] = [
+    ...(nine ? [{ t: `${90 - three2}`, v: 90 - three2 }] : []), // 3 의 배수면 된다고 본 값
     { t: "90", v: 90 }, // 약분을 안 본 값
     { t: `${fin.length}`, v: fin.length }, // 유한소수가 되는 k 의 개수
     { t: `${kMultiple.length}`, v: kMultiple.length }, // 분자 대신 k 를 본 값
     { t: `${ansV - 1}`, v: ansV - 1 },
     { t: `${ansV + 1}`, v: ansV + 1 },
   ];
-  if (wrongs.slice(0, 3).some((w) => w.v === ansV)) return null;
+  if (wrongs.slice(0, nine ? 4 : 3).some((x) => x.v === ansV)) return null;
   const distractors = fourWrongs(ansV, wrongs);
   if (!distractors) return null;
   const cond =
@@ -371,11 +426,12 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
     tag,
     group,
     body: {
-      content: `${lead} 두 자리의 자연수 $k$의 개수를 구하시오.`,
+      content: `${ask(false, "두 자리의", "개수를")} 구하시오.`,
       answer: M(ansV),
       distractors,
       solution: [
         ...head,
+        identity,
         `즉 $k$는 ${cond}이어야 한다.`,
         `두 자리의 자연수 중 그런 수는 $${fin[0]}$, $${fin[1]}$, $\\cdots$, $${fin.at(-1)}$의 $${fin.length}$개이다.`,
         `따라서 구하는 개수는 $90-${fin.length}=${ansV}$이다.`,
@@ -389,7 +445,7 @@ function finiteCandidate(rng: Rng): Candidate<MidGapBody> | null {
 export const FINITE_CATALOG = catalogPicker(() =>
   buildCatalog(finiteCandidate, {
     seedBase: 2026122501,
-    tries: 6000,
+    tries: 80000,
     quotas: {
       mc: 2,
       sum: 2,
@@ -398,8 +454,9 @@ export const FINITE_CATALOG = catalogPicker(() =>
       count9: 1,
       two: 1,
       two9: 1,
-      den: 2,
-      den9: 1,
+      fsum: 1,
+      fmax9: 1,
+      fmax: 1,
     },
     groupCap: 2,
   }),
@@ -447,6 +504,36 @@ function arcB(A: number): number | null {
 
 type ArcMark = { kind: "A" | "BIC" | "none"; label?: string };
 type ArcHighlight = "two" | "paq";
+
+/**
+ * 서술형(gap4 내심과 호)이 쓰는 그림 — ∠A 에서 ∠B 를 정해 `arcFigure` 로 그린다.
+ * 그려지는 ∠B 가 없으면 던진다(저작 사례의 각을 바꿔야 한다).
+ */
+export function incenterArcFigure(A: number, mark: ArcMark, hi: ArcHighlight) {
+  const B = arcB(A) ?? arcBLoose(A);
+  if (B === null) throw Error(`∠A=${A}° 는 그림의 ∠B 를 정하지 못한다.`);
+  return arcFigure(A, B, mark, hi);
+}
+
+/**
+ * `arcB` 가 못 고르는 ∠A(서술형의 48° — 두 현이 모두 중심 곁을 지난다)에서 쓰는 두 번째 고르기:
+ * 두 각을 4° 이상 벌리고 중심에서 두 현까지 반지름의 0.12 배 이상. 그 가운데 현이 중심에서 가장 먼 것.
+ */
+function arcBLoose(A: number): number | null {
+  const half = (180 - A) / 2;
+  let best: number | null = null;
+  let bestGap = 0;
+  for (let B = 22; B <= 158 - A; B += 1) {
+    const C = 180 - A - B;
+    if (Math.abs(B - half) < 4 || B >= 88 || C >= 88) continue;
+    const gap = Math.min(
+      Math.abs(Math.cos(((2 * A + B) / 2) * RAD)),
+      Math.abs(Math.cos(((2 * B + C) / 2) * RAD)),
+    );
+    if (gap >= 0.12 && gap > bestGap) [best, bestGap] = [B, gap];
+  }
+  return best;
+}
 
 /** 원 · 삼각형 · 두 직선 · 강조한 호. */
 function arcFigure(A: number, B: number, mark: ArcMark, hi: ArcHighlight) {
@@ -749,7 +836,7 @@ export const ARC_CATALOG = catalogPicker(() =>
  * 접선의 길이 t(점 A) · x1..x(n+1) 로 삼각형을 펼친다.
  * 부채꼴이 너무 벌어지거나, 다각형이 볼록하지 않거나(바깥 꼭짓점의 안쪽 각 170° 이상) 하면 `null`.
  */
-function fanFigure(t: number, xs: readonly number[]) {
+export function fanFigure(t: number, xs: readonly number[]) {
   const n = xs.length - 1; // 삼각형 수
   const names = ["A", "B", "C", "D", "E", "F"].slice(0, n + 2);
   const rays = xs.map((x) => t + x); // AB, AC, AD, …
@@ -892,7 +979,10 @@ function chainCandidate(rng: Rng): Candidate<MidGapBody> | null {
   const triangles = N.slice(1, -1)
     .map((p, i) => `$A${p}${N[i + 2]}$`)
     .join(", ");
-  const lead = `그림과 같이 꼭짓점 $A$를 공유하는 ${COUNT_WORD[n]} 삼각형 ${triangles}의 내접원이 있고, 이웃한 두 삼각형의 내접원은 서로 외접한다.`;
+  const lead =
+    n === 2
+      ? `그림과 같이 꼭짓점 $A$를 공유하는 두 삼각형 ${triangles}의 내접원이 서로 외접한다.`
+      : `그림과 같이 꼭짓점 $A$를 공유하는 ${COUNT_WORD[n]} 삼각형 ${triangles}의 내접원이 있고, 이웃한 두 삼각형의 내접원은 서로 외접한다.`;
   const b = (i: number) => `b_{${i}}`;
   const sideExpr = names.map((nm, i) =>
     i === 0 ? `$${ol(nm)}=a+${b(1)}$` : `$${ol(nm)}=${b(i)}+${b(i + 1)}$`,
@@ -923,11 +1013,17 @@ function chainCandidate(rng: Rng): Candidate<MidGapBody> | null {
   };
   const given = names.map((nm, i) => `$${ol(nm)}=${chain[i]}${CM}$`).join(", ");
   const diff = tag === "two" ? "심화하" : "심화중";
+  // 답의 절반보다 짧은 보기는 그림의 길이와 뚜렷이 달라 풀지 않고 지워진다 — 쓰지 않는다(fix-mid1b).
   const asWrongs = (ans: number, vs: readonly number[]) =>
     fourWrongs(
       ans,
-      vs.filter((v) => Number.isInteger(v)).map((v) => ({ t: `${v}${CM}`, v })),
+      vs
+        .filter((v) => Number.isInteger(v) && v >= ans / 2)
+        .map((v) => ({ t: `${v}${CM}`, v })),
     );
+  /** 부호 하나를 틀린 값 — 답 = Σ(부호 × 길이) 에서 한 항의 부호만 바꾼다. */
+  const flips = (ans: number, terms: readonly (readonly [number, 1 | -1])[]) =>
+    terms.map(([v, sg]) => ans - 2 * sg * v);
   if (tag === "three") {
     // a 를 하나 더 준다 — 번갈아 더하고 빼면 a-b₄ 이므로 b₄ 가 정해진다.
     const ans = far;
@@ -936,6 +1032,10 @@ function chainCandidate(rng: Rng): Candidate<MidGapBody> | null {
       chain[0]!, // 첫 변과 같다고 본 값
       chain.at(-1)!, // 바로 앞 변과 같다고 본 값
       2 * t + altV, // 부호를 거꾸로 둔 값
+      ...flips(
+        ans,
+        chain.map((v, i) => [v, i % 2 === 0 ? -1 : 1] as const),
+      ),
       ans + 2,
       ans - 2,
       ans + 1,
@@ -973,28 +1073,39 @@ function chainCandidate(rng: Rng): Candidate<MidGapBody> | null {
   );
   if ([chain[0]!, chain.at(-1)!, partial, reversed].includes(far)) return null;
   if (tag === "sum") {
-    // 두 변의 합만 준다 — 번갈아 묶은 두 합의 차
-    const S = chain[0]! + chain[2]! + chain[4]!;
+    // 두 합과 끝변을 주고 남은 한 변을 묻는다 — «주어진 두 수의 차»로는 맞지 않는다(fix-mid1b).
+    const U = chain[0]! + chain[2]!;
     const T = chain[1]! + chain[3]!;
-    const ans = S - T;
-    const vs = [S + T, (S + T) / 2, S, ans + 2, ans - 2, ans + 1];
+    const ans = chain[4]!; // EF = AF − (AB+CD) + (BC+DE)
+    const vs = [
+      U - T, // 두 합의 차를 그대로 쓴 값
+      far - U - T, // 둘 다 뺀 값
+      far + U - T,
+      U + T - far,
+      far,
+      ans + 2,
+      ans - 2,
+      ans + 1,
+    ];
+    if (vs.slice(0, 5).some((v) => v === ans)) return null;
     const distractors = asWrongs(ans, vs);
     if (!distractors) return null;
     return {
-      key: `sum|${reduceInts([S, T]).join(",")}`,
+      key: `sum|${reduceInts([U, T, far]).join(",")}`,
       tag,
       group: polyKey(polygon),
       body: {
-        content: `${lead} $${ol("AB")}+${ol("CD")}+${ol("EF")}=${S}${CM}$, $${ol("BC")}+${ol("DE")}=${T}${CM}$일 때, $${ol("AF")}$의 길이를 구하시오.`,
+        content: `${lead} $${ol("AB")}+${ol("CD")}=${U}${CM}$, $${ol("BC")}+${ol("DE")}=${T}${CM}$, $${ol("AF")}=${far}${CM}$일 때, $${ol("EF")}$의 길이를 구하시오.`,
         answer: M(`${ans}${CM}`),
         distractors,
         solution: [
           ...why,
           `$${pivot}$`,
-          `따라서 $${ol("AF")}=(${ol("AB")}+${ol("CD")}+${ol("EF")})-(${ol("BC")}+${ol("DE")})=${S}-${T}=${ans}${CM}$`,
+          `$${ol("AF")}=(${ol("AB")}+${ol("CD")})-(${ol("BC")}+${ol("DE")})+${ol("EF")}$이므로 $${far}=${U}-${T}+${ol("EF")}$`,
+          `따라서 $${ol("EF")}=${ans}${CM}$`,
         ].join("\n"),
         difficulty: diff,
-        facts: { ...facts, S, T },
+        facts: { ...facts, U, T },
         figureSpec: fig,
       },
     };
@@ -1018,6 +1129,13 @@ function chainCandidate(rng: Rng): Candidate<MidGapBody> | null {
       ab - bc + cd - ef + far, // EF 와 AF 를 옮기며 부호를 놓친 값
       far, // 끝변과 같다고 본 값
       ef, // 이웃한 변과 같다고 본 값
+      ...flips(ans, [
+        [ab, 1],
+        [bc, -1],
+        [cd, 1],
+        [ef, 1],
+        [far, -1],
+      ]),
       ans + 2,
       ans - 2,
       ans + 1,
@@ -1083,6 +1201,10 @@ function chainCandidate(rng: Rng): Candidate<MidGapBody> | null {
     partial,
     reversed,
     sum(chain) / 2,
+    ...flips(
+      ans,
+      chain.map((v, i) => [v, i % 2 === 0 ? 1 : -1] as const),
+    ),
     ans + 2,
     ans - 2,
     ans + 1,
@@ -1161,10 +1283,11 @@ const TRIG_FORMS: readonly TrigForm[] = [
     of: (v) => mul(v.cA, inv(v.tA)),
     sub: (v) => `${p(v.cA)}\\div${p(v.tA)}`,
   },
+  // sin A+cos A 는 비를 거꾸로 놓아도 같은 값이라 걷었다(fix-mid1b) — 빼기로 묻는다.
   {
-    t: "\\sin A+\\cos A",
-    of: (v) => add(v.sA, v.cA),
-    sub: (v) => `${p(v.sA)}+${p(v.cA)}`,
+    t: "\\sin A-\\cos A",
+    of: (v) => add(v.sA, neg(v.cA)),
+    sub: (v) => `${p(v.sA)}-${p(v.cA)}`,
   },
   {
     t: "\\tan A-\\tan B",
@@ -1200,9 +1323,9 @@ function sineCandidate(rng: Rng): Candidate<MidGapBody> | null {
     const form = Number(tag.slice(1));
     // 빗변이 자연수인 짝과 아닌 짝을 섞는다.
     const [m, n] = coinPair(rng);
-    // tan A − tan B 는 큰 쪽을 BC 로 — 답이 양수
+    // tan A − tan B · sin A − cos A 는 큰 쪽을 BC 로 — 답이 양수
     const [mm, nn] =
-      form === 4
+      form === 4 || form === 3
         ? [Math.max(m, n), Math.min(m, n)]
         : hashOf([m, n, form], 2)
           ? [m, n]
@@ -1220,10 +1343,8 @@ function sineCandidate(rng: Rng): Candidate<MidGapBody> | null {
       tB: rad(q(nn, mm)),
     }); // 빗변을 m+n 으로 본 값
     if (val(ans) <= 0) return null;
-    // 이 꼴에서 일어나는 실수만 견준다 — sin A+cos A 는 비를 거꾸로 놓아도 같은 값이라
-    // 빗변 실수만, 탄젠트끼리의 식은 빗변을 안 쓰므로 비를 거꾸로 놓는 실수만 본다.
-    const mistakes =
-      form === 3 ? [wrongHyp] : form === 4 ? [swapped] : [swapped, wrongHyp];
+    // 이 꼴에서 일어나는 실수만 견준다 — 탄젠트끼리의 식은 빗변을 안 쓰므로 비를 거꾸로 놓는 실수만 본다.
+    const mistakes = form === 4 ? [swapped] : [swapped, wrongHyp];
     if (mistakes.some((w) => Math.abs(val(w) - val(ans)) < 1e-9)) return null;
     const distractors = fourWrongs(
       val(ans),
@@ -1231,6 +1352,7 @@ function sineCandidate(rng: Rng): Candidate<MidGapBody> | null {
         swapped,
         wrongHyp,
         ...(form === 4 ? [add(vals.tA, vals.tB), vals.tA] : []), // 빼기를 더하기로 · 한쪽만
+        ...(form === 3 ? [add(vals.sA, vals.cA), vals.sA] : []),
         mul(ans, rad(2)),
         mul(ans, rad(q(1, 2))),
         add(ans, rad(1)),
@@ -1327,41 +1449,50 @@ function sineCandidate(rng: Rng): Candidate<MidGapBody> | null {
       },
     };
   }
-  // alt — 빗변에 내린 수선
+  // alt — 빗변에 내린 수선의 발 H 로 나뉜 빗변의 한 조각(AH 또는 BH).
+  // 🔴 CH 는 두 변에 대칭이라 비를 거꾸로 놓아도 맞는다 — 묻지 않는다(fix-mid1b).
   const [a0, b0, c0] = pick(rng, PYTH);
   const [m, n] = hashOf([a0, b0, 7], 2) ? [a0, b0] : [b0, a0];
   const k = intBetween(rng, 1, 3);
   const hyp = c0 * k;
+  const atA = hashOf([a0, b0, k], 2) === 0; // AH 를 묻나
+  const [adj, opp] = atA ? [n, m] : [m, n]; // 묻는 조각의 꼭짓점에 이웃한 변 · 마주 보는 변(비의 수)
+  const piece = q(adj * adj * k, c0); // AH = AC²/AB, BH = BC²/AB
+  const other = q(opp * opp * k, c0); // 비를 거꾸로 놓은 값(다른 조각)
   const ch = q(m * n * k, c0);
+  const pv = (x: Q) => x.n / x.d;
+  if (Math.abs(pv(piece) - pv(other)) < 1e-9) return null;
   const wrongs: Wrong[] = [
+    { t: `${qTex(other)}${CM}`, v: pv(other) }, // 비를 거꾸로 놓아 다른 조각을 구한 값
+    { t: `${qTex(ch)}${CM}`, v: pv(ch) }, // 높이 CH
+    { t: `${qTex(q(hyp, 2))}${CM}`, v: hyp / 2 }, // H 를 빗변의 중점으로 본 값
+    { t: `${adj * k}${CM}`, v: adj * k }, // 이웃한 변을 그대로 쓴 값
     {
-      t: `${qTex(q(m * n * k * c0, (m + n) * c0))}${CM}`,
-      v: (m * n * k) / (m + n),
+      t: `${qTex(q(adj * adj * k, m + n))}${CM}`,
+      v: (adj * adj * k) / (m + n),
     }, // 빗변을 두 변의 합으로 본 값
-    { t: `${m * k}${CM}`, v: m * k }, // BC 를 높이로 본 값
-    { t: `${qTex(q((m + n) * k, 2))}${CM}`, v: ((m + n) * k) / 2 },
-    { t: `${qTex(q(m * n * k, 2 * c0))}${CM}`, v: (m * n * k) / (2 * c0) }, // 넓이의 1/2 을 한 번 더 곱한 값
-    { t: `${qTex(qMul(ch, q(2)))}${CM}`, v: (2 * m * n * k) / c0 },
   ];
-  const distractors = fourWrongs(ch.n / ch.d, wrongs);
+  const distractors = fourWrongs(pv(piece), wrongs);
   if (!distractors) return null;
+  const [V, side] = atA ? ["A", "AC"] : ["B", "BC"];
+  const H = `${V}H`;
   return {
     key: `alt|${group(m, n)}`,
     tag,
     group: group(m, n),
     body: {
-      content: `${ratioHead(m, n)}이고 $${ol("AB")}=${hyp}${CM}$이다. 점 $C$에서 빗변 $AB$에 내린 수선의 발을 $H$라 할 때, $${ol("CH")}$의 길이를 구하시오.`,
-      answer: M(`${qTex(ch)}${CM}`),
+      content: `${ratioHead(m, n)}이고 $${ol("AB")}=${hyp}${CM}$이다. 점 $C$에서 빗변 $AB$에 내린 수선의 발을 $H$라 할 때, $${ol(H)}$의 길이를 구하시오.`,
+      answer: M(`${qTex(piece)}${CM}`),
       distractors,
       solution: [
         why(m, n),
         `${sides(m, n)} $${ol("AB")}=\\sqrt{${kk2(m)}+${kk2(n)}}=${kk(c0)}=${hyp}$이므로 $k=${k}$`,
         `$${ol("BC")}=${m * k}$, $${ol("AC")}=${n * k}$`,
-        `$\\triangle ABC$의 넓이를 두 가지로 나타내면 $\\dfrac{1}{2}\\times${m * k}\\times${n * k}=\\dfrac{1}{2}\\times${hyp}\\times${ol("CH")}$`,
-        `따라서 $${ol("CH")}=\\dfrac{${m * k}\\times${n * k}}{${hyp}}=${qTex(ch)}${CM}$`,
+        `$\\triangle ABC$에서 $\\cos ${V}=\\dfrac{${ol(side)}}{${ol("AB")}}=\\dfrac{${adj}}{${c0}}$이고, $\\triangle ${V === "A" ? "ACH" : "BCH"}$에서 $\\cos ${V}=\\dfrac{${ol(H)}}{${ol(side)}}$`,
+        `따라서 $${ol(H)}=${adj * k}\\times\\dfrac{${adj}}{${c0}}=${qTex(piece)}${CM}$`,
       ].join("\n"),
       difficulty: "심화하",
-      facts: { m, n, form: 7, k },
+      facts: { m, n, form: 7, k, at: atA ? 0 : 1 },
     },
   };
 }
@@ -1401,6 +1532,19 @@ function footOf(A: number, c: number) {
 }
 
 const PARA_TAGS = ["easy", "hard", "side"] as const;
+
+/**
+ * 열쇠 — 삼각형 ABD 의 모양(∠A 와 두 변 AB : AD 의 비). 준 것과 물은 것을 바꾼 꼴(side)도 같은 열쇠를 쓴다(fix-mid1b — 52 · 53).
+ * 두 변과 끼인각이 같으면 같은 삼각형이라 삼각비만 바꾼 물음은 하나로 센다.
+ * 변의 길이가 모두 자연수(60° · 120° 꼴)일 때는 두 변을 바꿔도 같은 삼각형이다.
+ */
+function paraShape(A: number, c: number, ad: number): string {
+  const special = A === 45 || A === 135;
+  const shape = reduceInts(
+    special ? [c, ad] : [Math.min(c, ad), Math.max(c, ad)],
+  ).join(",");
+  return `tri|${special ? 1 : 0}|${shape}|${A}`;
+}
 
 function paraCandidate(rng: Rng): Candidate<MidGapBody> | null {
   const tag = pick(rng, PARA_TAGS);
@@ -1445,12 +1589,13 @@ function paraCandidate(rng: Rng): Candidate<MidGapBody> | null {
     const dd = val(add(mul(lo, lo), mul(height, height)));
     wrongRads.push(of(f, lo, height, rad(1, Math.round(dd))));
   }
-  // ⑵ 사인과 코사인을 바꾼 값 · 탄젠트는 거꾸로 놓은 값
-  wrongRads.push(
+  // ⑵ 사인과 코사인을 바꾼 값 · 탄젠트는 거꾸로 놓은 값 — x 가 45° 이면 정답과 같아 판단이 안 드러난다(fix-mid1b).
+  const swappedFn =
     f === "tan"
       ? mul(LL, inv(height))
-      : of(f === "cos" ? "sin" : "cos", LL, height, dLen),
-  );
+      : of(f === "cos" ? "sin" : "cos", LL, height, dLen);
+  if (Math.abs(val(swappedFn) - val(ans)) < 1e-9) return null;
+  wrongRads.push(swappedFn);
   // ⑶ HD 대신 AD 를 쓴 값
   wrongRads.push(of(f, rad(b), height, dLen));
   if (f === "tan") wrongRads.push(mul(height, inv(rad(b))));
@@ -1471,7 +1616,7 @@ function paraCandidate(rng: Rng): Candidate<MidGapBody> | null {
       : `\\dfrac{${f === "cos" ? ol("HD") : ol("BH")}}{${ol("BD")}}`;
   // H 의 자리와 직각삼각형의 예각이 나온 까닭
   const where = F.acute
-    ? `$\\angle A=${deg(A)}$는 예각이고 $${ol("AD")}=${b}$가 $${ol("AH")}=${qTex(foot)}$보다 길므로 $H$는 변 $AD$ 위에 있고, $\\triangle ABH$에서 $\\angle BAH=${deg(A)}$이다.`
+    ? `$\\angle A=${deg(A)}$는 예각이고 $${ol("AD")}=${b}$${iGa(b)} $${ol("AH")}=${qTex(foot)}$보다 길므로 $H$는 변 $AD$ 위에 있고, $\\triangle ABH$에서 $\\angle BAH=${deg(A)}$이다.`
     : `$\\angle A=${deg(A)}$가 둔각이므로 $H$는 변 $DA$의 연장선 위에 있고 $\\angle BAH=180^\\circ-${deg(A)}=${deg(F.base)}$이다.`;
   const solution = [
     "점 $B$에서 직선 $AD$에 내린 수선의 발을 $H$라 하자.",
@@ -1483,13 +1628,8 @@ function paraCandidate(rng: Rng): Candidate<MidGapBody> | null {
       : [`$${ol("BD")}=\\sqrt{${ol("HD")}^{2}+${ol("BH")}^{2}}=${tex(dLen)}$`]),
     `따라서 $\\${f} x=${ratio}=${tex(ans)}$`,
   ];
-  // 두 변과 끼인각이 같으면 같은 삼각형이라 삼각비만 바꾼 물음은 하나로 센다 — 열쇠에 삼각비를 넣지 않는다.
-  // 변의 길이가 모두 자연수(60° · 120° 꼴)일 때는 두 변을 바꿔도 같은 삼각형이다.
-  const shape = reduceInts(
-    F.special ? [c, b] : [Math.min(c, b), Math.max(c, b)],
-  ).join(",");
   return {
-    key: `tri|${F.special ? 1 : 0}|${shape}|${A}`,
+    key: paraShape(A, c, b),
     tag,
     // 쉬운 꼴은 45° 와 60° 를 섞는다
     ...(tag === "easy" && { group: `e${A}` }),
@@ -1541,7 +1681,7 @@ function paraSide(
     ? `$\\angle A=${deg(A)}$와 $\\angle ADB$가 모두 예각이므로 $H$는 $A$와 $D$ 사이에 있고, $\\triangle ABH$에서 $\\angle BAH=${deg(A)}$이다.`
     : `$\\angle A=${deg(A)}$가 둔각이므로 $H$는 변 $DA$의 연장선 위에 있고 $\\angle BAH=180^\\circ-${deg(A)}=${deg(F.base)}$이다.`;
   return {
-    key: `side|${F.special ? 1 : 0}|${A}|${reduceInts([c, hd]).join(",")}`,
+    key: paraShape(A, c, ad),
     tag: "side",
     body: {
       content: `그림과 같은 평행사변형 $ABCD$에서 $${ol("AB")}=${F.abTex}${CM}$, $\\angle A=${deg(A)}$이다. $\\angle ADB=x$라 할 때 $\\tan x=${tex(tanX)}$이다. $${ol("AD")}$의 길이를 구하시오.`,

@@ -38,7 +38,19 @@ const independent: Record<string, (content: string) => number[]> = {
     return out;
   },
   "reasoning-m3-gap4-incenter-bisector-arcs"(content) {
-    const [A] = nums(content.slice(content.indexOf("BAC")));
+    // 꼴마다 ∠A 를 되찾는다 — ∠BAC · ∠BIC · (반지름, 두 호의 합)
+    const bac = /BAC\}=(\d+)\^/.exec(content);
+    const bic = /BIC\}=(\d+)\^/.exec(content);
+    const rad = /반지름의 길이가 \$(\d+)/.exec(content);
+    let A: number;
+    if (bac) A = Number(bac[1]);
+    else if (bic) A = 2 * (Number(bic[1]) - 90);
+    else {
+      const R = Number(rad![1]);
+      const L = /합이 \$(?:\\dfrac\{(\d+)\}\{(\d+)\}|(\d*))\\pi/.exec(content)!;
+      const len = L[1] ? Number(L[1]) / Number(L[2]) : Number(L[3] || 1);
+      A = 180 - (len * 180) / R;
+    }
     // 임의의 ∠B 두 개로 실제 원 위에 점을 놓아 호의 비를 잰다 — 답이 ∠B 와 무관한지도 본다
     const ratios = [0.3, 0.6].map((t) => {
       const B = (180 - A) * t;
@@ -53,6 +65,11 @@ const independent: Record<string, (content: string) => number[]> = {
       return (arcPA + arcCQ) / 360;
     });
     expect(Math.abs(ratios[0] - ratios[1])).toBeLessThan(1e-9);
+    if (!bac && !bic) return [A];
+    if (rad) {
+      // 점 A 를 지나는 호 PQ = 호 PA + 호 AQ(= 호 CQ) — 길이를 π 로 나눈 값
+      return [Math.round(2 * Number(rad[1]) * ratios[0] * 1e6) / 1e6];
+    }
     return [Math.round(ratios[0] * 360)];
   },
   "reasoning-m3-gap4-chained-incircles"(content) {
@@ -65,17 +82,22 @@ const independent: Record<string, (content: string) => number[]> = {
     return [a + b];
   },
   "reasoning-m3-gap4-right-triangle-sine-ratio"(content) {
-    const [p, q, h] = nums(
+    const [p, q] = nums(
       content.slice(content.indexOf("sin \\mathrm{A}:") + 15),
     );
-    const k = h / Math.hypot(p, q);
+    const H = /AB\}\}=(\d*)(?:\\sqrt\{(\d+)\})?\\,/.exec(content)!;
+    const h = Number(H[1] || 1) * Math.sqrt(Number(H[2] ?? 1));
+    const k = Math.round((h / Math.hypot(p, q)) * 1e9) / 1e9;
     return [p * k, q * k, (p * k * q * k) / 2];
   },
   "reasoning-m3-gap4-parallelogram-diagonal-two-positions"(content) {
     const [A, c, bd] = nums(
-      content.slice(content.indexOf("=")).replace("\\sqrt{2}", ""),
+      content
+        .slice(content.indexOf("="))
+        .replace("\\sqrt{2}", "")
+        .replace("\\sqrt{3}", ""),
     );
-    const ab = A === 45 ? c * Math.SQRT2 : c;
+    const ab = A === 45 ? c * Math.SQRT2 : A === 30 ? c * Math.sqrt(3) : c;
     const t = (A * Math.PI) / 180;
     const [bx, by] = [ab * Math.cos(t), ab * Math.sin(t)];
     // D=(x,0) 에서 |BD|=bd 인 두 x, ∠ADB 의 실제 크기로 고른다
@@ -99,6 +121,15 @@ const independent: Record<string, (content: string) => number[]> = {
 /** 답 글자에서 수를 꺼낸다(√3 은 곱해 펼친다) */
 function answerNumbers(id: string, answer: string): number[] {
   if (id.endsWith("incenter-bisector-arcs")) {
+    if (answer.includes("BAC")) return [nums(answer)[0]];
+    if (answer.includes("\\pi")) {
+      const f = /\\dfrac\{(\d+)\}\{(\d+)\}/.exec(answer);
+      return [
+        f
+          ? Number(f[1]) / Number(f[2])
+          : Number(/(\d*)\\pi/.exec(answer)![1] || 1),
+      ];
+    }
     const [p, q] = nums(answer);
     return [Math.round((p / q) * 360)];
   }
@@ -126,13 +157,17 @@ describe("중등 보강 4차 서술형", () => {
   for (const f of families) {
     it(`${f.title} · 독립 풀이 · 교정 · 조사`, () => {
       for (const c of f.cases) {
-        expect(f.solve(c.content), c.content).toBe(c.answer);
+        expect(f.solve(c.content, c.figureSpec), c.content).toBe(c.answer);
         const mine = independent[f.id](c.content);
         if (f.id.endsWith("sine-ratio")) {
           const [bc, ac, area] = mine;
-          expect(c.answer).toContain(`넓이는 $${area}$`);
-          const [p, q] = nums(c.answer);
-          expect(p / (q ?? 1)).toBeCloseTo(bc / ac, 9);
+          expect(c.answer).toContain(`넓이는 $${area}\\,\\mathrm{cm}^{2}$`);
+          const t =
+            /tan \\mathrm\{A\}=(?:\\dfrac\{(\d+)\}\{(\d+)\}|(\d+))\$/.exec(
+              c.answer,
+            )!;
+          const tan = t[3] ? Number(t[3]) : Number(t[1]) / Number(t[2]);
+          expect(tan).toBeCloseTo(bc / ac, 9);
         } else {
           expect(answerNumbers(f.id, c.answer), c.content).toEqual(mine);
         }
@@ -157,6 +192,7 @@ describe("중등 보강 4차 서술형", () => {
       const family = createReasoningFamily(f);
       const rows = f.cases.map((_, i) => family.generate(0, i));
       for (const row of rows) {
+        const fig = f.cases.find((c) => c.content === row.content)?.figureSpec;
         expect(verifyDraft(family, row).errors, row.content).toEqual([]);
         const { content } = row;
         for (const damage of [
@@ -165,7 +201,7 @@ describe("중등 보강 4차 서술형", () => {
           content.replace(/\d+/, "0"),
         ])
           expect(() => {
-            const got = f.solve(damage);
+            const got = f.solve(damage, fig);
             if (got === row.answer) throw Error("같은 답");
           }, damage).toThrow();
         expect(() => f.solve(content, { version: 2 } as never)).toThrow();

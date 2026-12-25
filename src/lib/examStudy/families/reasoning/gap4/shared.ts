@@ -22,6 +22,13 @@ export const mark = (
   error: string,
 ): MethodMark => ({ full, partial, alternative, error });
 
+/**
+ * 기준 2 의 부분 점수 끝에 붙이는 한 줄(1차 검토 fix-mid1b 12번) — 기준 1 에서 한 번 틀린 학생이 기준 2 까지 잃지 않게.
+ * 만점이 되는 답과 겹치지 않도록 부분 점수 칸에만 쓴다.
+ */
+export const carry = (partial: string) =>
+  `${partial} 앞 단계에서 구한 값이 틀렸어도 그 값을 이어받아 이 단계를 바르게 전개했으면 이 점수를 준다.`;
+
 export function fail(): never {
   throw Error("주어진 조건으로 답이 하나로 정해지지 않는다.");
 }

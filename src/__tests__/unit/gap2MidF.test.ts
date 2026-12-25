@@ -195,15 +195,29 @@ function finiteRead(content: string) {
   };
   const kind = (k: number) =>
     den(k) === 1 ? "정수" : only25(den(k)) === 1 ? "유한" : "순환";
-  return { ks, kind, den, numer, odd: only25(D) };
+  return { ks, kind, den, numer, D, odd: only25(D) };
 }
-const finiteAnswer = (p: GapProblem, cyc: number[]) =>
-  p.content.includes("의 합") ? cyc.reduce((x, y) => x + y, 0) : cyc.length;
+/**
+ * 유한소수가 되는 k 의 모임 `fin` 으로 답을 낸다 — 실수(k 를 분자로 봄 등)도 같은 함수에 다른 모임을 넣어 잰다.
+ * «있도록» 꼴은 fin 의 합 · 그때의 해 가운데 가장 큰 것, «없도록» 꼴은 나머지의 합 · 개수.
+ */
+function finiteAnswer(p: GapProblem, fin: number[]): number {
+  const r = finiteRead(p.content);
+  if (p.content.includes("있도록")) {
+    if (p.content.includes("가장 큰 것"))
+      return Math.max(...fin.map((k) => r.numer(k) / r.D));
+    return fin.reduce((x, y) => x + y, 0);
+  }
+  const cyc = r.ks.filter((k) => !fin.includes(k));
+  return p.content.includes("의 합")
+    ? cyc.reduce((x, y) => x + y, 0)
+    : cyc.length;
+}
 
 describe("M2-111 · 유한소수로 나타낼 수 없는 해", () => {
   it("발문의 방정식을 풀어 k 마다 가른다", () => {
     for (const p of problems("M2-111")) {
-      const { ks, kind, den } = finiteRead(p.content);
+      const { ks, kind } = finiteRead(p.content);
       expect(
         ks.filter((k) => kind(k) === "정수"),
         p.content,
@@ -217,37 +231,42 @@ describe("M2-111 · 유한소수로 나타낼 수 없는 해", () => {
         expect(hits, p.content).toEqual([p.answer]);
         continue;
       }
-      if (p.content.includes("기약분수로 나타내면")) {
-        const want = Number(/분모가 \$(\d+)\$인 유한소수/.exec(p.content)![1]);
-        const hit = ks.filter((k) => kind(k) === "유한" && den(k) === want);
-        expect(hit, p.content).toHaveLength(1);
-        near(answerValue(p), hit[0]!, p.content);
-        distractorsDiffer(p);
-        continue;
-      }
-      near(answerValue(p), finiteAnswer(p, cyc), p.content);
+      // «기약분수로 나타내면 분모가 …» 꼴은 1차 검토(fix-mid1b)에서 «있도록» 두 꼴로 바꿨다.
+      expect(p.content).not.toContain("기약분수로");
+      const fin = ks.filter((k) => kind(k) === "유한");
+      near(answerValue(p), finiteAnswer(p, fin), p.content);
+      expect(cyc.length + fin.length).toBe(ks.length);
       distractorsDiffer(p);
       expect(p.content).not.toContain("값의 개수");
+      // 1차 검토(fix-mid1b): 발문은 «나타낼 수 없도록 하는» · «나타낼 수 있도록 하는»으로 묻는다.
+      expect(p.content).toMatch(/나타낼 수 (없|있)도록 하는/);
     }
   });
   it("핵심 실수로는 정답이 안 나온다 — 분자 대신 k 를 봄 · 3² 을 3 으로 봄", () => {
     for (const p of planned("M2-111")) {
-      if (
-        p.content.includes("될 수 없는 것") ||
-        p.content.includes("기약분수로")
-      )
-        continue;
+      if (p.content.includes("될 수 없는 것")) continue;
       const { ks, numer, odd } = finiteRead(p.content);
       const ans = answerValue(p);
-      const kMistake = ks.filter((k) => k % odd !== 0);
-      expect(finiteAnswer(p, kMistake), `k 를 본 실수 ${p.content}`).not.toBe(
-        ans,
-      );
+      const far = (v: number) => Math.abs(v - ans) > 1e-9;
+      // 유한소수가 되는 k 를 «k 가 odd 의 배수»로 본 실수
+      const kMistake = ks.filter((k) => k % odd === 0);
+      if (kMistake.length > 0)
+        expect(
+          far(finiteAnswer(p, kMistake)),
+          `k 를 본 실수 ${p.content}`,
+        ).toBe(true);
       if (odd % 9 === 0) {
-        const three = ks.filter((k) => numer(k) % (odd / 3) !== 0);
-        expect(finiteAnswer(p, three), `3 으로 본 실수 ${p.content}`).not.toBe(
-          ans,
+        // 분모의 3² 을 3 으로 보아 분자가 odd/3 의 배수면 된다고 본 실수
+        const three = ks.filter((k) => numer(k) % (odd / 3) === 0);
+        expect(far(finiteAnswer(p, three)), `3 으로 본 실수 ${p.content}`).toBe(
+          true,
         );
+        // 그 실수의 값이 보기에 있다(막는 흠 1 — 3 의 배수면 된다고 본 답)
+        if (!p.content.includes("두 자리") && !p.content.includes("개수"))
+          expect(
+            (p.distractors ?? []).map((d) => latexValue(bare(d))),
+            p.content,
+          ).toContainEqual(finiteAnswer(p, three));
       }
     }
   });
@@ -265,23 +284,26 @@ describe("M2-111 · 유한소수로 나타낼 수 없는 해", () => {
     }
     expect(seen, "공약수를 묶는 해설이 하나도 없다").toBeGreaterThan(0);
   });
-  it("같은 문항 0 — 열쇠: (물음의 꼴, 유한소수가 되는 k 의 모임[, 분모])", () => {
+  it("같은 문항 0 — 열쇠: (물음의 꼴, 분모에 3² 이 있나, 유한소수가 되는 k 의 모임)", () => {
     const keys = planned("M2-111").map((p) => {
-      const { ks, kind } = finiteRead(p.content);
+      const { ks, kind, odd } = finiteRead(p.content);
       const fin = ks.filter((k) => kind(k) === "유한");
       const form = p.content.includes("될 수 없는 것")
         ? "mc"
-        : p.content.includes("기약분수로")
-          ? `den${/분모가 \$(\d+)/.exec(p.content)![1]}`
-          : p.content.includes("두 자리")
-            ? "two"
-            : p.content.includes("의 합")
-              ? "sum"
-              : "count";
+        : p.content.includes("두 자리")
+          ? "two"
+          : p.content.includes("가장 큰 것")
+            ? "fmax"
+            : p.content.includes("있도록")
+              ? "fsum"
+              : p.content.includes("의 합")
+                ? "sum"
+                : "count";
       // 두 자리 꼴은 «몇으로 나눈 나머지가 몇»이 같으면 같은 문항이다.
       const step = fin[1]! - fin[0]!;
       const set = form === "two" ? `${step}|${fin[0]! % step}` : fin.join(",");
-      return `${form}|${set}`;
+      // 분모에 3² 이 있으면 «3 의 배수로는 부족하다»를 따지는 다른 문항이다.
+      return `${form}${odd % 9 === 0 ? "9" : ""}|${set}`;
     });
     uniqueKeys(keys);
   });
@@ -398,9 +420,9 @@ function chainRead(p: GapProblem) {
     ...verts.slice(1, -1).map((v, i) => `${v}${verts[i + 2]}`),
   ];
   const last = `A${verts.at(-1)}`;
-  // 합으로 주는 꼴(AB+CD+EF)은 한 변의 길이가 아니다
-  const given = p.content.includes("+\\overline{CD}+")
-    ? new Map<string, number>()
+  // 합으로 주는 꼴(AB+CD · BC+DE)은 한 변의 길이가 아니다 — 끝변 AF 만 한 변이다
+  const given = p.content.includes("+\\overline{CD}=")
+    ? new Map([["AF", Number(/\\overline\{AF\}=(\d+)/.exec(p.content)![1])]])
     : new Map([...p.content.matchAll(SIDE)].map((m) => [m[1]!, Number(m[2])]));
   return { n, names, last, given, verts };
 }
@@ -421,11 +443,15 @@ describe("M3-112 · 이어진 삼각형들의 내접원", () => {
         sides = names.map((x) => given.get(x)!);
         lastLen = 2 * Number(tangent[1]) - alt(sides);
         near(v, lastLen, p.content);
-      } else if (p.content.includes("+\\overline{CD}+")) {
-        const S = Number(/\\overline\{EF\}=(\d+)/.exec(p.content)![1]);
+      } else if (p.content.includes("+\\overline{CD}=")) {
+        // 두 합과 끝변을 주고 EF 를 묻는다 — AF = (AB+CD) − (BC+DE) + EF
+        const U = Number(/\\overline\{CD\}=(\d+)/.exec(p.content)![1]);
         const T = Number(/\\overline\{DE\}=(\d+)/.exec(p.content)![1]);
-        lastLen = S - T;
-        near(v, lastLen, p.content);
+        const F = Number(/\\overline\{AF\}=(\d+)/.exec(p.content)![1]);
+        lastLen = F;
+        near(v, F - U + T, p.content);
+        // 주어진 두 합의 차를 그대로 쓴 값은 답이 아니다
+        expect(Math.abs(U - T - v), p.content).toBeGreaterThan(1e-7);
       } else if (p.content.includes("둘레")) {
         sides = names.map((x) => given.get(x)!);
         lastLen = alt(sides);
@@ -448,6 +474,14 @@ describe("M3-112 · 이어진 삼각형들의 내접원", () => {
         }
       }
       distractorsDiffer(p);
+      // 1차 검토(fix-mid1b): 답의 절반보다 짧은 보기는 그림과 뚜렷이 달라 풀지 않고 지워진다
+      for (const d of p.distractors ?? [])
+        expect(latexValue(bare(d)), p.content).toBeGreaterThanOrEqual(v / 2);
+      // 두 삼각형이면 «이웃한 두 삼각형» 대신 «서로 외접한다»
+      if (n === 2)
+        expect(p.content).toContain(
+          "두 삼각형 $ABC$, $ACD$의 내접원이 서로 외접한다",
+        );
       // 우연히 같은 값이 없다 — 끝변이 다른 변과 같거나 이웃한 두 변이 같으면 «같은 변»으로 읽힌다
       if (sides.length) {
         expect(sides, p.content).not.toContain(lastLen);
@@ -458,7 +492,7 @@ describe("M3-112 · 이어진 삼각형들의 내접원", () => {
       // 그림
       const spec = p.figureSpec as Record<string, unknown>;
       const A = pt(spec, "A");
-      const known = names.filter((x) => given.has(x));
+      const known = [...names, last].filter((x) => given.has(x));
       if (known.length) {
         const scale =
           dist(pt(spec, known[0]![0]!), pt(spec, known[0]![1]!)) /
@@ -506,7 +540,7 @@ describe("M3-112 · 이어진 삼각형들의 내접원", () => {
   it("같은 문항 0 — 둘레의 변을 공약수로 나누고 뒤집기까지 견준다(꼴마다)", () => {
     const keys = planned("M3-112").map((p) => {
       const { names, last, given } = chainRead(p);
-      if (p.content.includes("+\\overline{CD}+"))
+      if (p.content.includes("+\\overline{CD}="))
         return `sum|${[...p.content.matchAll(/=(\d+)\\,\\mathrm/g)].map((m) => m[1]).join(",")}`;
       const all = [...names, last].map((x) => given.get(x) ?? answerValue(p));
       const a = reduce(all).join(",");
@@ -528,7 +562,7 @@ const FORM_VALUE: Record<string, (s: Record<string, number>) => number> = {
   "\\tan A+\\cos B": (s) => s.tA! + s.cB!,
   "\\sin A\\times\\tan B": (s) => s.sA! * s.tB!,
   "\\cos A\\div\\tan A": (s) => s.cA! / s.tA!,
-  "\\sin A+\\cos A": (s) => s.sA! + s.cA!,
+  "\\sin A-\\cos A": (s) => s.sA! - s.cA!,
   "\\tan A-\\tan B": (s) => s.tA! - s.tB!,
 };
 const trig = (bc: number, ac: number, ab = Math.hypot(bc, ac)) => ({
@@ -558,11 +592,10 @@ describe("M3-113 · 두 예각의 사인의 비", () => {
           expect(Math.abs(hyp - v), `빗변 실수 ${p.content}`).toBeGreaterThan(
             1e-7,
           );
-        if (expr[1] !== "\\sin A+\\cos A")
-          expect(
-            Math.abs(swap - v),
-            `비를 거꾸로 ${p.content}`,
-          ).toBeGreaterThan(1e-7);
+        // 비를 거꾸로 놓은 답과 정답이 다르다 — 모든 꼴(fix-mid1b: sin A+cos A 는 같아서 걷었다)
+        expect(Math.abs(swap - v), `비를 거꾸로 ${p.content}`).toBeGreaterThan(
+          1e-7,
+        );
         // 마지막 줄은 대입한 식
         expect(p.solution.split("\n").at(-1)).toMatch(/^따라서 \$.+=.+=.+\$$/);
       } else if (p.content.includes("둘레")) {
@@ -574,10 +607,18 @@ describe("M3-113 · 두 예각의 사인의 비", () => {
         near(v, n * Math.sqrt((2 * area) / (m * n)), p.content);
         expect(m).not.toBe(n);
       } else {
-        // 빗변에 내린 수선 CH
+        // 빗변에 내린 수선의 발 H 로 나뉜 조각 AH · BH(fix-mid1b — CH 는 비를 거꾸로 놓아도 같다)
         const hyp = Number(/\\overline\{AB\}=(\d+)/.exec(p.content)![1]);
         const k = hyp / s.ab;
-        near(v, (m * k * n * k) / hyp, p.content);
+        const [BC, AC] = [m * k, n * k];
+        const asked = /\\overline\{([AB])H\}\$의 길이/.exec(p.content)![1];
+        const AH = (AC * AC) / hyp;
+        const BH = (BC * BC) / hyp;
+        near(AH + BH, hyp, "AH + BH = AB");
+        near(v, asked === "A" ? AH : BH, p.content);
+        // 비를 거꾸로 놓으면 다른 조각이 나온다 — 그 값은 정답과 다르다
+        const swapped = asked === "A" ? (BC * BC) / hyp : (AC * AC) / hyp;
+        expect(Math.abs(swapped - v), p.content).toBeGreaterThan(1e-7);
       }
       distractorsDiffer(p);
       expect(p.solution).not.toMatch(/\(k\)\^\{2\}/);
@@ -671,17 +712,29 @@ describe("M3-114 · 평행사변형의 대각선과 삼각비", () => {
       );
     }
   });
-  it("같은 문항 0 — 두 변과 끼인각이 같으면(삼각비만 다르면) 하나", () => {
-    const keys = planned("M3-114").map((p) => {
+  it("같은 문항 0 — 삼각형 ABD 의 모양(두 변의 비와 끼인각)이 같으면 준 것과 물은 것이 달라도 하나", () => {
+    const list = planned("M3-114");
+    const keys = list.map((p) => {
       const r = PARA.exec(p.content)!;
-      const form = r[3] ? "tri" : "side";
-      const two = [Number(r[1] || 1), Number(r[3] ?? bare(p.answer))];
+      const two = [Number(r[1] || 1), Number(r[3] ?? answerValue(p))];
       // AB 가 √2 꼴이면 두 변을 바꾸면 다른 삼각형이다
       const sides = r[2] ? reduce(two) : reduce(two.sort((a, b) => a - b));
-      return `${form}|${r[2] ? "√" : ""}${sides.join(",")}|${r[4]}`;
+      // 1차 검토(fix-mid1b — 52 · 53): 꼴(삼각비를 묻나 · 변을 묻나)은 열쇠에 넣지 않는다
+      return `${r[2] ? "√" : ""}${sides.join(",")}|${r[4]}`;
     });
     uniqueKeys(keys);
-    expect(keys.filter((k) => k.startsWith("side")).length).toBeGreaterThan(0);
-    expect(keys.filter((k) => k.startsWith("tri")).length).toBeGreaterThan(0);
+    const forms = list.map((p) => (PARA.exec(p.content)![3] ? "tri" : "side"));
+    expect(forms.filter((f) => f === "side").length).toBeGreaterThan(0);
+    expect(forms.filter((f) => f === "tri").length).toBeGreaterThan(0);
+  });
+  it("사인과 코사인을 바꾼(탄젠트는 거꾸로 놓은) 값이 정답과 같은 수는 싣지 않는다 — x=45° 거름", () => {
+    for (const p of problems("M3-114")) {
+      const r = PARA.exec(p.content)!;
+      if (!r[3]) continue;
+      const v = answerValue(p);
+      const swapped =
+        r[5] === "tan" ? 1 / v : Math.sqrt(Math.max(0, 1 - v * v));
+      expect(Math.abs(swapped - v), p.content).toBeGreaterThan(1e-7);
+    }
   });
 });

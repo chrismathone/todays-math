@@ -79,11 +79,9 @@ function readDivisible(content: string) {
       ? "lead"
       : content.includes("개수를 $n$")
         ? "count"
-        : content.includes("가장 큰 값")
-          ? "max"
-          : content.includes("가장 작은 값")
-            ? "min"
-            : "sum",
+        : content.includes("가장 큰 값과 가장 작은 값의 합")
+          ? "ext"
+          : "sum",
   };
 }
 /** 넷 가운데 세 경우(둘 다 0 은 이차식이 못 된다) — [P(a)=0 · P(b)=k, P(a)=k · P(b)=0, 둘 다 k]. */
@@ -105,8 +103,7 @@ function divisibleAnswer(
   if (d.form === "lead") return Ps.reduce((s, P) => s + P.lead, 0);
   const vals = Ps.map((P) => P.at(d.x0!));
   if (d.form === "sum") return vals.reduce((s, v) => s + v, 0);
-  if (d.form === "max") return Math.max(...vals);
-  if (d.form === "min") return Math.min(...vals);
+  if (d.form === "ext") return Math.max(...vals) + Math.min(...vals);
   return Ps.length + Math.max(...vals);
 }
 
@@ -144,34 +141,35 @@ describe("H1-111 · P(x){P(x)-k} 가 나누어떨어질 조건", () => {
         ).toBeGreaterThan(1e-7);
     }
   });
-  it("셋째 경우의 값은 앞 두 경우의 합이다 — 그래서 최대 · 최소 꼴은 셋째가 답일 때만 싣는다", () => {
-    let extreme = 0;
+  it("셋째 경우의 값은 앞 두 경우의 합이다 — 가장 큰 값과 가장 작은 값의 합은 두 다항식만 · 셋째만 본 답과 갈린다", () => {
+    let ext = 0;
     for (const p of planned("H1-111")) {
       const d = readDivisible(p.content);
       if (d.x0 === null) continue;
       const [v1, v2, v3] = cases(d).map((P) => P.at(d.x0!));
       near(v3!, v1! + v2!, "P₃ = P₁ + P₂");
-      if (d.form === "max" || d.form === "min" || d.form === "count") {
-        extreme += 1;
-        near(value(p.answer) - (d.form === "count" ? 3 : 0), v3!, p.content);
+      if (d.form === "count") near(value(p.answer) - 3, v3!, p.content);
+      if (d.form === "ext") {
+        ext += 1;
+        const want = value(p.answer);
+        const onlyTwo = Math.max(v1!, v2!) + Math.min(v1!, v2!);
+        for (const miss of [onlyTwo, 2 * v3!, v3!])
+          expect(Math.abs(miss - want), p.content).toBeGreaterThan(1e-7);
       }
     }
-    expect(extreme).toBeGreaterThanOrEqual(6);
+    expect(ext).toBe(4);
   });
-  it("같은 문항 0 — 평행이동 · 확대 · 좌우 뒤집기와 k 의 크기를 같게 본다", () => {
+  it("같은 문항 0 — 세 다항식이 옮기고 늘이고 뒤집고 k 배 해서 같으면 물은 자리 · 꼴과 상관없이 같게 본다", () => {
     const keys = planned("H1-111").map((p) => {
       const d = readDivisible(p.content);
       const g = gcd(d.a - d.r, d.b - d.r);
-      const norm = (s: number) => {
-        const pts = [d.a, d.b]
+      const norm = (s: number) =>
+        [d.a, d.b]
           .map((x) => (s * (x - d.r)) / g)
-          .sort((u, v) => u - v);
-        return [...pts, d.x0 === null ? "" : (s * (d.x0 - d.r)) / g].join(",");
-      };
+          .sort((u, v) => u - v)
+          .join(",");
       const [u, w] = [norm(1), norm(-1)];
-      // 가장 작은 값(k<0)은 P → −P 로 가장 큰 값(k>0)과 같은 문항 · n+M 도 가장 큰 값이 핵심
-      const ext = d.form === "min" || d.form === "max" || d.form === "count";
-      return `${ext ? "ext" : d.form}|${u < w ? u : w}`;
+      return u < w ? u : w;
     });
     expect(new Set(keys).size, keys.join("\n")).toBe(keys.length);
   });
@@ -193,7 +191,33 @@ function roots(
   if (t <= M) [q - Math.sqrt(M - t), q + Math.sqrt(M - t)].forEach(push);
   return out;
 }
+/** `x^{2}-6x+4` · `-x^{2}+2x+5` — [x² 계수, x 계수, 상수]. */
+function readQuad(s: string): [number, number, number] {
+  const m = /^(-?)x\^\{2\}(?:([-+]\d*)x)?([-+]\d+)?$/.exec(s)!;
+  expect(m, s).not.toBeNull();
+  const b =
+    m[2] === undefined
+      ? 0
+      : m[2] === "+"
+        ? 1
+        : m[2] === "-"
+          ? -1
+          : Number(m[2]);
+  return [m[1] ? -1 : 1, b, m[3] ? Number(m[3]) : 0];
+}
+/** 축이 다른 두 그래프(cross) — 식에서 p · m · s · M 을 읽는다. */
+function readCross(content: string) {
+  const fm = /\$f\(x\)=([^$]+)\$, \$g\(x\)=([^$]+)\$/.exec(content)!;
+  const [a1, b1, c1] = readQuad(fm[1]!);
+  const [a2, b2, c2] = readQuad(fm[2]!);
+  expect([a1, a2]).toEqual([1, -1]);
+  const p = -b1 / 2;
+  const s = b2 / 2;
+  return { p, m: c1 - p * p, s, M: c2 + s * s };
+}
 function readRoot(content: string) {
+  if (content.startsWith("두 이차함수 $f(x)="))
+    return { ...readCross(content), S: null, c: null, form: "cross" as const };
   const ga = /최솟값은 \$(-?\d+)\$, \$g\(x\)\$의 최댓값은 \$(-?\d+)\$/.exec(
     content,
   )!;
@@ -201,17 +225,17 @@ function readRoot(content: string) {
   const ask = content.split("\n").at(-1)!;
   const c = /\$(?:f|g)\((-?\d+)\)/.exec(ask);
   return {
+    p: 0,
+    s: 0,
     m: Number(ga[1]),
     M: Number(ga[2]),
     S: da ? Number(da[1]) : null,
     c: c ? Number(c[1]) : null,
     form: ask.includes("-g(")
-      ? "fg"
+      ? ("fg" as const)
       : ask.includes("$g(")
-        ? "g"
-        : ask.includes("h(t)=4")
-          ? "count"
-          : "three",
+        ? ("g" as const)
+        : ("count" as const),
   };
 }
 
@@ -219,6 +243,7 @@ describe("H1-112 · 두 이차함수와 실근의 개수", () => {
   it("축을 찾아 근을 세고 답과 견준다 · 보기의 범위", () => {
     for (const p of problems("H1-112")) {
       const r = readRoot(p.content);
+      if (r.form === "cross") continue; // 아래 시험이 따로 센다
       const { m, M } = r;
       const grid = Array.from(
         { length: 399 },
@@ -239,18 +264,6 @@ describe("H1-112 · 두 이차함수와 실근의 개수", () => {
         near(v, count, p.content);
         // 가운데 t 를 빼먹는 실수가 갈린다 — m+M 이 짝수
         expect(Math.abs((m + M) % 2)).toBe(0);
-        continue;
-      }
-      if (r.form === "three") {
-        const ts = new Set<number>();
-        for (let t = m - 10; t <= M + 10; t += 0.5)
-          if (roots(0, 0, m, M, t).length === 3) ts.add(t);
-        near(
-          v,
-          [...ts].reduce((s, t) => s + t, 0),
-          p.content,
-        );
-        expect([...ts].sort((x, y) => x - y)).toEqual([m, M]);
         continue;
       }
       const axes = Array.from({ length: 81 }, (_, i) => -20 + i / 2).filter(
@@ -284,15 +297,74 @@ describe("H1-112 · 두 이차함수와 실근의 개수", () => {
       ).toBeGreaterThan(1e-7);
     }
   });
+  it("축이 다른 두 그래프 — 근을 수로 세어 h(t)=3 은 꼭짓점의 높이 둘과 교점의 높이 둘에서만 · 반쪽 답과 갈린다", () => {
+    let n = 0;
+    for (const p of problems("H1-112")) {
+      const r = readRoot(p.content);
+      if (r.form !== "cross") continue;
+      n += 1;
+      const { p: ax, s, m, M } = r;
+      expect(ax).not.toBe(s);
+      // 교점: (x−p)²+m = −(x−s)²+M
+      const A = 2;
+      const B = -2 * (ax + s);
+      const C = ax * ax + s * s + m - M;
+      const disc = B * B - 4 * A * C;
+      expect(disc).toBeGreaterThan(0);
+      const xs = [
+        (-B - Math.sqrt(disc)) / (2 * A),
+        (-B + Math.sqrt(disc)) / (2 * A),
+      ];
+      for (const x of xs)
+        expect(
+          Math.abs(x * 8 - Math.round(x * 8)),
+          "교점의 x 는 유리수",
+        ).toBeLessThan(1e-9);
+      const ys = xs.map((x) => (x - ax) ** 2 + m);
+      const four = [m, M, ...ys];
+      expect(new Set(four.map((y) => Math.round(y * 64))).size, p.content).toBe(
+        4,
+      );
+      // 1/16 간격으로 근을 센다 — 교점의 높이는 1/4 의 배수다
+      const ts: number[] = [];
+      for (let i = (m - 6) * 16; i <= (M + 6) * 16; i += 1) {
+        const t = i / 16;
+        if (roots(ax, s, m, M, t).length === 3) ts.push(t);
+      }
+      expect(
+        ts.sort((u, w) => u - w),
+        p.content,
+      ).toEqual([...four].sort((u, w) => u - w));
+      // 사이 값에서도 3 이 없다(어긋난 간격)
+      for (let i = 0; i < 400; i += 1) {
+        const t = m - 3 + ((M - m + 6) * (i + 0.37)) / 400;
+        if (four.some((y) => Math.abs(y - t) < 1e-6)) continue;
+        expect(roots(ax, s, m, M, t).length).not.toBe(3);
+      }
+      const v = value(p.answer);
+      near(
+        v,
+        four.reduce((u, w) => u + w, 0),
+        p.content,
+      );
+      expect(Math.abs(m + M - v), "꼭짓점의 높이만 더한 답").toBeGreaterThan(
+        1e-7,
+      );
+      expect(
+        Math.abs(ys[0]! + ys[1]! - v),
+        "교점의 높이만 더한 답",
+      ).toBeGreaterThan(1e-7);
+      for (const d of (p.distractors ?? []).map(value))
+        expect(Math.abs(d - v)).toBeGreaterThan(1e-7);
+    }
+    expect(n).toBeGreaterThanOrEqual(3);
+  });
   it("같은 문항 0 — 평행이동하면 같은 것을 같게 본다", () => {
     const keys = planned("H1-112").map((p) => {
       const r = readRoot(p.content);
       const width = r.M - r.m;
       if (r.form === "count") return `count|${width}`;
-      if (r.form === "three") {
-        const g = gcd(r.m, r.M);
-        return `three|${width}|${r.m / g},${r.M / g}`;
-      }
+      if (r.form === "cross") return `cross|${Math.abs(r.p - r.s)}|${width}`;
       // 축에서 물은 점까지의 거리와 폭이 답을 정한다
       const axis = r.S! / 3;
       return `${r.form}|${width}|${Math.abs(r.c! - axis)}`;
@@ -320,7 +392,8 @@ describe("common4 — 싣는 수와 목록", () => {
       const per = new Map<unknown, number>();
       for (const f of forms) per.set(f, (per.get(f) ?? 0) + 1);
       expect(per.size).toBeGreaterThanOrEqual(4);
-      for (const [, n] of per) expect(n).toBeLessThanOrEqual(3);
+      // H1-111 의 «가장 큰 값과 가장 작은 값의 합»은 옛 최대 · 최소 두 꼴을 합친 것이라 넷이다(fix-mid1b).
+      for (const [, n] of per) expect(n).toBeLessThanOrEqual(4);
     },
   );
   it("개수 조건 꼴은 심화상, 나머지 H1-111 은 심화중", () => {
