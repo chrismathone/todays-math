@@ -1334,6 +1334,51 @@
       "rpmMinor": "일차식의 뜻Ⅱ",
       "rpmType": "M1-159",
       "rpmTitle": "수직선 위 일차식 두 점과 길이의 비"
+    },
+    {
+      "key": "gap-20261222|방정식과 그 해|M1-156",
+      "grade": "중1",
+      "unitSection": "방정식과 그 해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "방정식과 그 해",
+      "rpmType": "M1-156",
+      "rpmTitle": "항등식의 빈칸과 맞댄 상수"
+    },
+    {
+      "key": "gap-20261222|등식의 성질|M1-160",
+      "grade": "중1",
+      "unitSection": "등식의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "등식의 성질",
+      "rpmType": "M1-160",
+      "rpmTitle": "두 종류의 공을 덜어 내는 저울"
+    },
+    {
+      "key": "gap-20261222|유리수의 덧셈과 뺄셈|M1-162",
+      "grade": "중1",
+      "unitSection": "유리수의 덧셈과 뺄셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 덧셈과 뺄셈",
+      "rpmType": "M1-162",
+      "rpmTitle": "서로의 높이 차를 한 기준으로"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(거리, 속력, 시간)|M1-163",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(거리, 속력, 시간)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(거리, 속력, 시간)",
+      "rpmType": "M1-163",
+      "rpmTitle": "중간에 되돌아온 뒤 다시 다녀온 시간"
+    },
+    {
+      "key": "gap-20261222|최대공약수와 최소공배수의 활용|M1-165",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "최대공약수와 최소공배수의 활용",
+      "rpmType": "M1-165",
+      "rpmTitle": "일하고 쉬는 주기가 다른 두 사람"
     }
   ]
 }

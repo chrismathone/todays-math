@@ -1266,6 +1266,547 @@ const LINE_ROWS: readonly LineRow[] = [
 ];
 export const LINE_CATALOG = fixedCatalog(LINE_ROWS, lineFrom);
 
+// ───────────────────────── M1-156 항등식 ─────────────────────────
+
+/**
+ * blank — (p1x+q1)/d1 − (p2x+q2)/d2 + □ = (우변) 이 항등식, □ = ux+w.
+ * coef — a(x+p)+q = cx+b 가 항등식 → a, b → 방정식 ax+b = k(x−1) 의 해가 x=h 일 때 k.
+ * (은행 «항등식이 되는 조건» · 교과서 Q01 은 두 상수를 맞대는 데서 끝난다 — 여기는 빈칸의 식을 통분해 찾거나,
+ *  맞댄 상수를 다른 방정식에 넣는 데까지 간다.)
+ */
+type IdRow =
+  | {
+      form: "blank";
+      f1: readonly [number, number, number];
+      f2: readonly [number, number, number];
+      box: V2;
+    }
+  | { form: "coef"; c: number; p: number; q: number; h: number };
+
+function idFrom(row: IdRow): Built {
+  if (row.form === "blank") {
+    const [p1, q1, d1] = row.f1;
+    const [p2, q2, d2] = row.f2;
+    const L = (d1 * d2) / gcd(d1, d2);
+    const rest = [(L / d1) * p1 - (L / d2) * p2, (L / d1) * q1 - (L / d2) * q2];
+    const [u, w] = row.box;
+    const rhs = [rest[0]! + L * u, rest[1]! + L * w];
+    if (rhs.some((v) => v === 0) || rest.some((v) => v === 0))
+      throw new Error("통분한 식에 두 항이 있어야 한다");
+    const ans = u + w;
+    const core = "분모를 없앨 때 빈칸의 식에 최소공배수를 곱하지 않음";
+    const slipRest = [rest[0]!, (L / d1) * q1 + (L / d2) * q2];
+    const named: Named[] = [
+      { name: core, v: L * (u + w) },
+      {
+        name: "빼는 분수의 분자 둘째 항의 부호를 바꾸지 않음",
+        v: (rhs[0]! - slipRest[0]! + rhs[1]! - slipRest[1]!) / L,
+      },
+      { name: "$x$의 계수만 답함", v: u },
+    ];
+    const f = (p: number, q: number, d: number) =>
+      `\\dfrac{${linTex([p, q])}}{${d}}`;
+    const lhs = `${f(p1, q1, d1)}-${f(p2, q2, d2)}+\\square`;
+    return finish(
+      `id|blank|${row.f1}|${row.f2}|${row.box}`,
+      `id-blank|${row.f1}|${row.f2}|${row.box}`,
+      "blank",
+      ans,
+      named,
+      core,
+      `등식 $${lhs}=${f(rhs[0]!, rhs[1]!, L)}$이 $x$에 대한 항등식일 때, $\\square$ 안에 알맞은 식을 $ax+b$라 하자. 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+      [
+        `항등식이므로 $\\square$는 우변에서 나머지 좌변을 뺀 식과 같다.`,
+        `나머지 좌변을 통분하면 $${f(p1, q1, d1)}-${f(p2, q2, d2)}=\\dfrac{${L / d1 === 1 ? "" : L / d1}(${linTex([p1, q1])})-${L / d2 === 1 ? "" : L / d2}(${linTex([p2, q2])})}{${L}}=${f(rest[0]!, rest[1]!, L)}$이다. 빼는 분수는 분자 전체를 뺀다.`,
+        `$\\square=${f(rhs[0]!, rhs[1]!, L)}-${f(rest[0]!, rest[1]!, L)}=${f(L * u, L * w, L)}=${linTex([u, w])}$이다.`,
+        `따라서 $a=${u}$, $b=${w}$이고 $a+b=${ans}$이다.`,
+      ],
+    );
+  }
+  const { c, p, q, h } = row;
+  const a = c;
+  const b = c * p + q;
+  const kOf = (bb: number) => (a * h + bb) / (h - 1);
+  const ans = kOf(b);
+  if (!Number.isInteger(ans) || ans === 0)
+    throw new Error("k 가 0 아닌 정수가 아니다");
+  if (b === 0) throw new Error("b 가 0");
+  const core = "상수항을 견줄 때 괄호 안의 수에 곱한 값을 빠뜨림";
+  const named: Named[] = [
+    { name: core, v: kOf(q) },
+    { name: "해를 넣을 때 우변의 $-1$을 빠뜨림", v: (a * h + b) / h },
+    { name: "$b$의 값을 답함", v: b },
+  ];
+  const inner = `x${p < 0 ? "" : "+"}${p}`;
+  const pa = `${p === 1 ? "+" : p === -1 ? "-" : p < 0 ? p : `+${p}`}a`;
+  const qs = `${q < 0 ? "" : "+"}${q}`;
+  const kLine =
+    h - 1 === 1
+      ? `$k=${a * h + b}$이다`
+      : `$${a * h + b}=${h - 1}k$이므로 $k=${ans}$이다`;
+  return finish(
+    `id|coef|${c}|${p}|${q}|${h}`,
+    `id-coef|${c}|${p}|${q}|${h}`,
+    "coef",
+    ans,
+    named,
+    core,
+    `등식 $a(${inner})${q < 0 ? "" : "+"}${q}=${linTex([c, 0])}+b$가 $x$에 대한 항등식이다. $x$에 대한 일차방정식 $ax+b=k(x-1)$의 해가 $x=${h}$일 때, 상수 $k$의 값을 구하시오.`,
+    [
+      `좌변을 정리하면 $ax${pa}${qs}$이다. 항등식이므로 $x$의 계수와 상수항이 각각 같다.`,
+      `$x$의 계수에서 $a=${c}$, 상수항에서 $b=${p === 1 ? "" : `${p}\\times`}${c < 0 ? `(${c})` : c}${qs}=${b}$이다.`,
+      `방정식 $${linTex([a, b])}=k(x-1)$에 $x=${h}$${jo(h, "을", "를")} 넣으면 ${kLine}.`,
+    ],
+  );
+}
+
+const ID_ROWS: readonly IdRow[] = [
+  { form: "blank", f1: [1, -1, 2], f2: [2, 1, 3], box: [2, -1] },
+  { form: "blank", f1: [3, 1, 4], f2: [1, -2, 6], box: [-1, 3] },
+  { form: "blank", f1: [2, 3, 3], f2: [1, -1, 2], box: [3, 2] },
+  { form: "blank", f1: [5, -2, 6], f2: [3, 1, 4], box: [1, 4] },
+  { form: "coef", c: 2, p: 1, q: 1, h: 2 },
+  { form: "coef", c: 2, p: 2, q: 3, h: 4 },
+  { form: "coef", c: 3, p: -3, q: 5, h: 2 },
+];
+export const ID_CATALOG = fixedCatalog(ID_ROWS, idFrom);
+
+// ───────────────────────── M1-160 두 종류를 덜어 내는 저울 ─────────────────────────
+
+/**
+ * one — 왼쪽 큰 공 a · 작은 공 b, 오른쪽 큰 공 c · 작은 공 d · 추 W g. 작은 공이 s g 일 때 큰 공은 몇 g.
+ * two — 저울 하나에서 큰 공 p = 작은 공 q, 다른 저울에서 큰 공 m + 작은 공 n = W g. 작은 공은 몇 g.
+ */
+type ScaleRow =
+  | {
+      form: "one";
+      a: number;
+      b: number;
+      c: number;
+      d: number;
+      W: number;
+      s: number;
+    }
+  | { form: "two"; p: number; q: number; m: number; n: number; W: number };
+
+function scaleFrom(row: ScaleRow): Built {
+  if (row.form === "one") {
+    const { a, b, c, d, W, s } = row;
+    if (!(a > c && d > b)) throw new Error("양쪽에서 덜어 낼 수 있어야 한다");
+    const ans = ((d - b) * s + W) / (a - c);
+    if (!Number.isInteger(ans)) throw new Error("큰 공의 무게가 정수가 아니다");
+    const core = "작은 공을 한쪽 접시에서만 덜어 냄";
+    const named: Named[] = [
+      { name: core, v: (d * s + W) / (a - c) },
+      { name: "큰 공을 한쪽 접시에서만 덜어 냄", v: ((d - b) * s + W) / a },
+      { name: "덜어 낸 뒤 남은 무게를 그대로 답함", v: (d - b) * s + W },
+    ];
+    return finish(
+      `scale|one|${a},${b},${c},${d}|${W}|${s}`,
+      `scale-one|${a},${b},${c},${d}|${W}|${s}`,
+      "one",
+      ans,
+      named,
+      core,
+      `양팔 저울의 왼쪽 접시에 무게가 같은 큰 공 $${a}$개와 무게가 같은 작은 공 $${b}$개를, 오른쪽 접시에 큰 공 $${c}$개와 작은 공 $${d}$개와 $${W}\\,\\mathrm{g}$짜리 추 한 개를 올렸더니 저울이 평형을 이루었다. 작은 공 한 개의 무게가 $${s}\\,\\mathrm{g}$일 때, 큰 공 한 개의 무게는 몇 $\\mathrm{g}$인지 구하시오.`,
+      [
+        `양쪽 접시에서 작은 공을 $${b}$개씩 덜어 내도 평형이다. 오른쪽에는 작은 공이 $${d - b}$개 남는다.`,
+        `양쪽 접시에서 큰 공을 $${c}$개씩 덜어 내도 평형이다. 왼쪽에는 큰 공이 $${a - c}$개 남는다.`,
+        `따라서 큰 공 $${a - c}$개의 무게는 $${s}\\times${d - b}+${W}=${(d - b) * s + W}\\,(\\mathrm{g})$이고, 큰 공 한 개는 $${(d - b) * s + W}\\div${a - c}=${ans}\\,(\\mathrm{g})$이다.`,
+      ],
+    );
+  }
+  const { p, q, m, n, W } = row;
+  // 큰 공 1 개 = 작은 공 q/p 개 — m 개는 작은 공 mq/p 개
+  if ((m * q) % p !== 0)
+    throw new Error("큰 공을 작은 공으로 바꾼 수가 자연수가 아니다");
+  const smalls = (m * q) / p + n;
+  const ans = W / smalls;
+  if (!Number.isInteger(ans)) throw new Error("작은 공의 무게가 정수가 아니다");
+  const core = "큰 공 한 개를 작은 공 $" + q + "$개로 봄";
+  const named: Named[] = [
+    { name: core, v: W / (m * q + n) },
+    { name: "작은 공의 개수로만 나눔", v: W / n },
+    { name: "큰 공의 무게를 답함", v: (ans * q) / p },
+  ];
+  return finish(
+    `scale|two|${p},${q}|${m},${n}|${W}`,
+    `scale-two|${p},${q}|${m},${n}|${W}`,
+    "two",
+    ans,
+    named,
+    core,
+    `양팔 저울의 한쪽 접시에 무게가 같은 큰 공 $${p}$개를, 다른 쪽 접시에 무게가 같은 작은 공 $${q}$개를 올렸더니 평형을 이루었다. 또, 큰 공 $${m}$개와 작은 공 $${n}$개의 무게의 합은 $${W}\\,\\mathrm{g}$이다. 작은 공 한 개의 무게는 몇 $\\mathrm{g}$인지 구하시오.`,
+    [
+      `큰 공 $${p}$개의 무게는 작은 공 $${q}$개의 무게와 같다.`,
+      `큰 공 $${m}$개는 큰 공 $${p}$개의 $${fracTex(m, p)}$배이므로 작은 공 $${q}\\times${fracTex(m, p)}=${(m * q) / p}$개의 무게와 같다.`,
+      `그러므로 작은 공 $${(m * q) / p}+${n}=${smalls}$개의 무게가 $${W}\\,\\mathrm{g}$이고, 작은 공 한 개는 $${W}\\div${smalls}=${ans}\\,(\\mathrm{g})$이다.`,
+    ],
+  );
+}
+
+const SCALE_ROWS: readonly ScaleRow[] = [
+  { form: "one", a: 5, b: 2, c: 2, d: 6, W: 30, s: 15 },
+  { form: "one", a: 4, b: 3, c: 1, d: 8, W: 60, s: 12 },
+  { form: "one", a: 6, b: 1, c: 2, d: 4, W: 40, s: 20 },
+  { form: "two", p: 2, q: 3, m: 4, n: 5, W: 220 },
+  { form: "two", p: 3, q: 5, m: 6, n: 2, W: 300 },
+  { form: "two", p: 4, q: 3, m: 8, n: 4, W: 150 },
+];
+export const SCALE_CATALOG = fixedCatalog(SCALE_ROWS, scaleFrom);
+
+// ───────────────────────── M1-162 서로의 높이 차를 한 기준으로 ─────────────────────────
+
+/**
+ * rels — [x, y, d] : x 는 y 보다 d 만큼 높다(d<0 이면 |d| 만큼 낮다). 다섯 건물 A ~ E.
+ * gap — 가장 높은 것과 가장 낮은 것의 차 · pair — 지정한 두 건물의 차(앞이 몇 m 높은가).
+ * (036 증감량 → 첫날은 은행 «덧셈과 뺄셈의 활용 ⑴» 을 거꾸로 셈할 뿐이라 안 만든다.)
+ */
+type RelHRow = {
+  form: "gap" | "pair";
+  rels: readonly (readonly [string, string, number])[];
+  ask?: readonly [string, string];
+};
+
+function heightsOf(rels: RelHRow["rels"], flipFirstLow = false) {
+  const h = new Map<string, number>([[rels[0]![1], 0]]);
+  let flipped = false;
+  for (let guard = 0; guard < 10; guard++)
+    for (const [x, y, d0] of rels) {
+      let d = d0;
+      if (flipFirstLow && !flipped && d0 < 0 && !h.has(x) && h.has(y)) {
+        d = -d0;
+        flipped = true;
+      }
+      if (h.has(y) && !h.has(x)) h.set(x, h.get(y)! + d);
+      else if (h.has(x) && !h.has(y)) h.set(y, h.get(x)! - d);
+    }
+  return h;
+}
+
+function relHFrom(row: RelHRow): Built {
+  const { form, rels } = row;
+  const h = heightsOf(rels);
+  if (h.size !== 5) throw new Error("다섯 건물이 모두 이어져야 한다");
+  const vals = [...h.values()];
+  if (new Set(vals).size !== 5) throw new Error("높이가 같은 건물이 있다");
+  const valOf = (hh: Map<string, number>) =>
+    form === "gap"
+      ? Math.max(...hh.values()) - Math.min(...hh.values())
+      : hh.get(row.ask![0])! - hh.get(row.ask![1])!;
+  const ans = valOf(h);
+  if (ans <= 0) throw new Error("묻는 차는 양수여야 한다");
+  const core = "«낮다»를 «높다»로 읽음";
+  const flip = heightsOf(rels, true);
+  const named: Named[] = [
+    { name: core, v: valOf(flip) },
+    ...(form === "gap"
+      ? [
+          {
+            name: "처음 나온 건물과 마지막에 나온 건물의 차를 답함",
+            v: Math.abs(
+              h.get(rels[0]![0])! - h.get(rels[rels.length - 1]![0])!,
+            ),
+          },
+        ]
+      : [
+          {
+            name: "두 건물이 직접 나온 조건의 수만 더함",
+            v: Math.abs(
+              rels
+                .filter(
+                  ([x, y]) => row.ask!.includes(x) || row.ask!.includes(y),
+                )
+                .reduce((s, r) => s + r[2], 0),
+            ),
+          },
+        ]),
+  ];
+  const say = ([x, y, d]: readonly [string, string, number]) =>
+    `$${x}$는 $${y}$보다 $${Math.abs(d)}\\,\\mathrm{m}$ ${d > 0 ? "높다" : "낮다"}`;
+  const base = rels[0]![1];
+  const order = [...h.entries()].sort((u, v) => v[1] - u[1]);
+  const ask =
+    form === "gap"
+      ? "가장 높은 건물과 가장 낮은 건물의 높이의 차는 몇 $\\mathrm{m}$인지 구하시오."
+      : `건물 $${row.ask![0]}$는 건물 $${row.ask![1]}$보다 몇 $\\mathrm{m}$ 높은지 구하시오.`;
+  const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+  return finish(
+    `relh|${form}|${rels.map((r) => r.join("")).join(",")}|${row.ask?.join("") ?? ""}`,
+    `relh|${form}|${rels.map((r) => r.join("")).join(",")}|${row.ask?.join("") ?? ""}`,
+    form,
+    ans,
+    named,
+    core,
+    `다섯 건물 $A$, $B$, $C$, $D$, $E$의 높이에 대하여 다음을 알고 있다.\n${rels.map(say).join(", ")}.\n${ask}`,
+    [
+      `건물 $${base}$의 높이를 기준 $0$으로 하고, 다른 건물의 높이를 기준보다 높으면 $+$, 낮으면 $-$로 나타낸다.`,
+      `${order.map(([k, v]) => `$${k}$: $${k === base ? "0" : signed(v)}$`).join(", ")}이다.`,
+      form === "gap"
+        ? `가장 높은 것은 $${order[0]![0]}$, 가장 낮은 것은 $${order[4]![0]}$이므로 차는 $(${signed(order[0]![1])})-(${order[4]![1]})=${ans}\\,(\\mathrm{m})$이다.`
+        : `따라서 $(${signed(h.get(row.ask![0])!)})-(${signed(h.get(row.ask![1])!)})=${ans}$이므로 $${row.ask![0]}$는 $${row.ask![1]}$보다 $${ans}\\,\\mathrm{m}$ 높다.`,
+    ],
+  );
+}
+
+const RELH_ROWS: readonly RelHRow[] = [
+  {
+    form: "gap",
+    rels: [
+      ["A", "B", 3],
+      ["C", "A", -5],
+      ["D", "C", 4],
+      ["E", "B", -4],
+    ],
+  },
+  {
+    form: "gap",
+    rels: [
+      ["B", "D", -6],
+      ["A", "B", 4],
+      ["E", "D", 3],
+      ["C", "E", -8],
+    ],
+  },
+  {
+    form: "gap",
+    rels: [
+      ["C", "A", 7],
+      ["B", "C", -3],
+      ["D", "A", -2],
+      ["E", "B", -8],
+    ],
+  },
+  {
+    form: "pair",
+    rels: [
+      ["A", "C", -4],
+      ["B", "A", 6],
+      ["D", "B", -3],
+      ["E", "C", 5],
+    ],
+    ask: ["E", "D"],
+  },
+  {
+    form: "pair",
+    rels: [
+      ["E", "A", 5],
+      ["B", "E", -7],
+      ["C", "B", 3],
+      ["D", "A", -6],
+    ],
+    ask: ["C", "D"],
+  },
+  {
+    form: "pair",
+    rels: [
+      ["B", "C", 8],
+      ["D", "B", -5],
+      ["A", "D", -4],
+      ["E", "C", -2],
+    ],
+    ask: ["D", "E"],
+  },
+];
+export const RELH_CATALOG = fixedCatalog(RELH_ROWS, relHFrom);
+
+// ───────────────────────── M1-163 중간에 되돌아온 뒤 다시 다녀온 시간 ─────────────────────────
+
+/**
+ * part — 전체 거리의 num/den 만큼 간 지점에서 되돌아옴(되돌아온 길도 x 에 비례).
+ * km — 정해진 km 만큼 간 지점에서 되돌아옴(되돌아온 길은 수 — 이항해 우변으로 옮긴다).
+ * (은행 «속력이 바뀌는 경우» · «두 구간의 속력이 다른 경우» 는 한 방향으로 가는 길만 나눈다 —
+ *  여기는 되돌아온 길을 두 번 세고 머문 시간을 빼는 판단이 더해진다.)
+ */
+type TripRow = {
+  /** 처음 가는 속력 · 되돌아오는 속력(같다) */
+  v1: number;
+  /** 되돌아선 지점 — 전체 거리의 num/den 또는 km */
+  turn: { num: number; den: number } | { km: number };
+  /** 집에서 머문 분 · 목적지에서 머문 분 */
+  stay1: number;
+  stay2: number;
+  v2: number;
+  v3: number;
+  /** 전체 걸린 분 */
+  total: number;
+};
+
+function tripFrom(row: TripRow): Built {
+  const { v1, turn, stay1, stay2, v2, v3, total } = row;
+  const mv = total - stay1 - stay2;
+  const hm = (m: number) =>
+    `${Math.floor(m / 60) ? `$${Math.floor(m / 60)}$시간` : ""}${m % 60 ? ` $${m % 60}$분` : ""}`.trim();
+  const tail = 1 / v2 + 1 / v3;
+  const isPart = "num" in turn;
+  let ans: number;
+  let named: Named[];
+  const core = "되돌아온 길을 빼고 간 길만 셈";
+  let turnTex: string;
+  let lines: string[];
+  if (isPart) {
+    const { num, den } = turn;
+    const f = num / den;
+    const per = (2 * f) / v1 + tail;
+    ans = mv / 60 / per;
+    named = [
+      { name: core, v: mv / 60 / (f / v1 + tail) },
+      { name: "머문 시간을 빼지 않음", v: total / 60 / per },
+      { name: "처음 간 길을 셈하지 않음", v: mv / 60 / tail },
+    ];
+    const g1 = gcd(2 * num, den * v1);
+    const [n1, d1] = [(2 * num) / g1, (den * v1) / g1];
+    const firstX = `\\dfrac{${n1 === 1 ? "" : n1}x}{${d1}}`;
+    const walked =
+      fracTex(2 * num, den) === "1" ? "x" : `${fracTex(2 * num, den)}x`;
+    const L = [d1, v2, v3, 60 / gcd(mv, 60)].reduce(
+      (l, b) => (l * b) / gcd(l, b),
+      1,
+    );
+    turnTex = `집에서 도서관까지 거리의 $\\dfrac{${num}}{${den}}$만큼 간 지점`;
+    lines = [
+      `집에서 도서관까지의 거리를 $x\\,\\mathrm{km}$라 하자. 처음에는 $\\dfrac{${num}}{${den}}x\\,\\mathrm{km}$를 갔다가 같은 거리를 되돌아왔으므로 시속 $${v1}\\,\\mathrm{km}$로 $${walked}\\,\\mathrm{km}$를 걸었다.`,
+      `머문 시간은 모두 $${stay1 + stay2}$분이므로 걸은 시간은 $${total}-${stay1 + stay2}=${mv}$분, 곧 $${fracTex(mv, 60)}$시간이다.`,
+      `$${firstX}+\\dfrac{x}{${v2}}+\\dfrac{x}{${v3}}=${fracTex(mv, 60)}$의 양변에 $${L}$${jo(L, "을", "를")} 곱하여 풀면 $x=${Math.round(ans)}$이다.`,
+    ];
+  } else {
+    const { km } = turn;
+    const back = (120 * km) / v1; // 되돌아오기까지 걸은 분
+    if (!Number.isInteger(back))
+      throw new Error("되돌아오기까지의 분이 자연수가 아니다");
+    const rest = mv - back;
+    ans = rest / 60 / tail;
+    named = [
+      { name: core, v: (mv - back / 2) / 60 / tail },
+      { name: "머문 시간을 빼지 않음", v: (total - back) / 60 / tail },
+      { name: "처음 간 길을 셈하지 않음", v: mv / 60 / tail },
+    ];
+    const L = [v2, v3, 60 / gcd(rest, 60)].reduce(
+      (l, b) => (l * b) / gcd(l, b),
+      1,
+    );
+    turnTex = `집에서 $${km}\\,\\mathrm{km}$ 간 지점`;
+    lines = [
+      `집에서 도서관까지의 거리를 $x\\,\\mathrm{km}$라 하자. 처음에는 $${km}\\,\\mathrm{km}$를 갔다가 같은 거리를 되돌아왔으므로 시속 $${v1}\\,\\mathrm{km}$로 $${2 * km}\\,\\mathrm{km}$를 걸었고, 여기에 $${back}$분이 걸렸다.`,
+      `머문 시간은 모두 $${stay1 + stay2}$분이므로 도서관에 다녀오는 데 걸은 시간은 $${total}-${stay1 + stay2}-${back}=${rest}$분, 곧 $${fracTex(rest, 60)}$시간이다.`,
+      `$\\dfrac{x}{${v2}}+\\dfrac{x}{${v3}}=${fracTex(rest, 60)}$의 양변에 $${L}$${jo(L, "을", "를")} 곱하여 풀면 $x=${Math.round(ans)}$이다.`,
+    ];
+  }
+  if (!isInt(ans) || ans <= 0) throw new Error("거리가 자연수가 아니다");
+  const tag = isPart ? "part" : "km";
+  const sig = isPart ? `${turn.num}/${turn.den}` : `${turn.km}km`;
+  return finish(
+    `trip|${v1}|${sig}|${stay1},${stay2}|${v2},${v3}|${total}`,
+    `trip|${tag}|${v1}|${sig}|${stay1},${stay2}|${v2},${v3}|${total}`,
+    tag,
+    Math.round(ans),
+    named,
+    core,
+    `집에서 도서관을 향해 시속 $${v1}\\,\\mathrm{km}$로 걷다가, ${turnTex}에서 같은 속력으로 집에 되돌아왔다. 집에서 $${stay1}$분 동안 머문 뒤 시속 $${v2}\\,\\mathrm{km}$로 도서관까지 가서 $${stay2}$분 동안 머물고, 시속 $${v3}\\,\\mathrm{km}$로 집에 돌아왔다. 처음 집을 나설 때부터 마지막에 집에 도착할 때까지 ${hm(total)}이 걸렸을 때, 집에서 도서관까지의 거리는 몇 $\\mathrm{km}$인지 구하시오.`,
+    [...lines, `따라서 거리는 $${Math.round(ans)}\\,\\mathrm{km}$이다.`],
+  );
+}
+
+const TRIP_ROWS: readonly TripRow[] = [
+  {
+    v1: 4,
+    turn: { num: 1, den: 3 },
+    stay1: 10,
+    stay2: 20,
+    v2: 6,
+    v3: 4,
+    total: 170,
+  },
+  {
+    v1: 3,
+    turn: { num: 1, den: 4 },
+    stay1: 10,
+    stay2: 20,
+    v2: 8,
+    v3: 6,
+    total: 195,
+  },
+  {
+    v1: 3,
+    turn: { num: 1, den: 2 },
+    stay1: 10,
+    stay2: 20,
+    v2: 6,
+    v3: 4,
+    total: 165,
+  },
+  { v1: 4, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 6, v3: 4, total: 160 },
+  { v1: 4, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 8, v3: 6, total: 165 },
+  { v1: 3, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 6, v3: 3, total: 160 },
+];
+export const TRIP_CATALOG = fixedCatalog(TRIP_ROWS, tripFrom);
+
+// ───────────────────────── M1-165 일하고 쉬는 주기가 다른 두 사람 ─────────────────────────
+
+type CycleRow = { wa: number; ra: number; wb: number; rb: number; N: number };
+
+function cycleFrom(row: CycleRow): Built {
+  const { wa, ra, wb, rb, N } = row;
+  const pa = wa + ra;
+  const pb = wb + rb;
+  const L = (pa * pb) / gcd(pa, pb);
+  const works = (d: number, w: number, p: number) => (d - 1) % p < w;
+  const both = (from: number, to: number) => {
+    let c = 0;
+    for (let d = from; d <= to; d++)
+      if (works(d, wa, pa) && works(d, wb, pb)) c += 1;
+    return c;
+  };
+  const per = both(1, L);
+  const q = Math.floor(N / L);
+  const r = N % L;
+  if (r === 0) throw new Error("나머지 날이 있어야 핵심 실수가 선다");
+  const ans = both(1, N);
+  const tail = both(1, r);
+  if (tail === 0) throw new Error("나머지 날에 함께 일하는 날이 있어야 한다");
+  let restBoth = 0;
+  for (let d = 1; d <= N; d++)
+    if (!works(d, wa, pa) && !works(d, wb, pb)) restBoth += 1;
+  const core = "주기의 몫만 곱하고 남은 날을 세지 않음";
+  const named: Named[] = [
+    { name: core, v: per * q },
+    { name: "두 사람이 함께 쉬는 날을 셈", v: restBoth },
+    { name: "한 주기에 함께 일하는 날을 답함", v: per },
+  ];
+  const daysTex = (w: number) => Array.from({ length: w }, (_, i) => i + 1);
+  const gwa = jo(pa, "과", "와");
+  return finish(
+    `cycle|${wa},${ra}|${wb},${rb}|${N}`,
+    `cycle|${wa},${ra}|${wb},${rb}|${N}`,
+    L === pa * pb ? "coprime" : "shared",
+    ans,
+    named,
+    core,
+    `갑은 $${wa}$일 동안 일하고 $${ra}$일 동안 쉬기를, 을은 $${wb}$일 동안 일하고 $${rb}$일 동안 쉬기를 되풀이한다. 두 사람이 같은 날 함께 일을 시작하였고, 그날을 $1$일째로 센다. $1$일째부터 $${N}$일째까지 두 사람이 모두 일하는 날은 며칠인지 구하시오.`,
+    [
+      `갑은 $${pa}$일마다, 을은 $${pb}$일마다 같은 일정을 되풀이하므로 두 사람의 일정은 $${pa}$${gwa} $${pb}$의 최소공배수인 $${L}$일마다 되풀이된다.`,
+      `한 주기 안에서 갑은 ${daysTex(wa)
+        .map((d) => `$${d}$`)
+        .join(", ")}일째에, 을은 ${daysTex(wb)
+        .map((d) => `$${d}$`)
+        .join(
+          ", ",
+        )}일째에 일한다. $1$일째부터 $${L}$일째까지 두 사람이 모두 일하는 날을 세면 $${per}$일이다.`,
+      `$${N}=${L}\\times${q}+${r}$이므로 $${L}$일씩 $${q}$번 되풀이한 뒤 $${r}$일이 남는다. 남은 $${r}$일은 $1$일째부터 $${r}$일째까지와 같고, 그 가운데 모두 일하는 날은 $${tail}$일이다.`,
+      `따라서 구하는 날은 $${per}\\times${q}+${tail}=${ans}$일이다.`,
+    ],
+  );
+}
+
+const CYCLE_ROWS: readonly CycleRow[] = [
+  { wa: 3, ra: 1, wb: 4, rb: 2, N: 50 },
+  { wa: 5, ra: 2, wb: 3, rb: 1, N: 100 },
+  { wa: 4, ra: 2, wb: 6, rb: 3, N: 50 },
+  { wa: 2, ra: 1, wb: 3, rb: 2, N: 40 },
+  { wa: 6, ra: 2, wb: 4, rb: 2, N: 70 },
+];
+export const CYCLE_CATALOG = fixedCatalog(CYCLE_ROWS, cycleFrom);
+
 /** 시험용 */
 export const MID_Q_TEST = {
   factFrom,
@@ -1280,6 +1821,11 @@ export const MID_Q_TEST = {
   discFrom,
   opsFrom,
   lineFrom,
+  idFrom,
+  scaleFrom,
+  relHFrom,
+  tripFrom,
+  cycleFrom,
 };
 
 export const GAP2_MID_Q: TypeEntry[] = [
@@ -1359,5 +1905,40 @@ export const GAP2_MID_Q: TypeEntry[] = [
     "M1-159",
     "수직선 위 일차식 두 점과 길이의 비",
     LINE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "방정식과 그 해",
+    "M1-156",
+    "항등식의 빈칸과 맞댄 상수",
+    ID_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "등식의 성질",
+    "M1-160",
+    "두 종류의 공을 덜어 내는 저울",
+    SCALE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "유리수의 덧셈과 뺄셈",
+    "M1-162",
+    "서로의 높이 차를 한 기준으로",
+    RELH_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "일차방정식의 활용(거리, 속력, 시간)",
+    "M1-163",
+    "중간에 되돌아온 뒤 다시 다녀온 시간",
+    TRIP_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "최대공약수와 최소공배수의 활용",
+    "M1-165",
+    "일하고 쉬는 주기가 다른 두 사람",
+    CYCLE_CATALOG.pick,
   ),
 ];

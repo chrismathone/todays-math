@@ -22,10 +22,16 @@ import {
   PRIME_CATALOG,
   SQ_CATALOG,
   UNIT_CATALOG,
+  ID_CATALOG,
+  SCALE_CATALOG,
+  RELH_CATALOG,
+  TRIP_CATALOG,
+  CYCLE_CATALOG,
 } from "@/lib/middle/gap2/midQ";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
-import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r11.json";
+import plan11 from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r11.json";
+import plan12 from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r12.json";
 import {
   buildTargetRows,
   type Target,
@@ -46,7 +52,19 @@ const CATALOGS = {
   "M1-157": DISC_CATALOG,
   "M1-158": OPS_CATALOG,
   "M1-159": LINE_CATALOG,
+  "M1-156": ID_CATALOG,
+  "M1-160": SCALE_CATALOG,
+  "M1-162": RELH_CATALOG,
+  "M1-163": TRIP_CATALOG,
+  "M1-165": CYCLE_CATALOG,
 } as const;
+// r11 · r12 는 같은 씨앗 바탕 — 한 계획처럼 본다
+const plan = {
+  seedBase: plan11.seedBase,
+  targets: [...plan11.targets, ...plan12.targets],
+};
+if (plan12.seedBase !== plan11.seedBase)
+  throw new Error("r11 · r12 씨앗 바탕이 다르다");
 type Id = keyof typeof CATALOGS;
 const IDS = Object.keys(CATALOGS) as Id[];
 const capOf = (id: Id) => CATALOGS[id].built().length;
@@ -225,6 +243,11 @@ describe("midQ — 글 · 단원의 도구", () => {
       "M1-157": "문자의 사용과 식의 값",
       "M1-158": "일차식의 뜻Ⅱ",
       "M1-159": "일차식의 뜻Ⅱ",
+      "M1-156": "방정식과 그 해",
+      "M1-160": "등식의 성질",
+      "M1-162": "유리수의 덧셈과 뺄셈",
+      "M1-163": "일차방정식의 활용(거리, 속력, 시간)",
+      "M1-165": "최대공약수와 최소공배수의 활용",
     };
     for (const id of IDS) {
       expect(entryOf(id).unitSection).toBe(want[id]);
@@ -491,7 +514,138 @@ function solve159(c: string): number {
   return P[0]! + P[1]!;
 }
 
+/** 분자 일차식 · 분모를 x 에서 값으로 */
+const fracsAt = (tex: string, x: number) =>
+  [...tex.matchAll(/([+-]?)\\dfrac\{([^}]+)\}\{(\d+)\}/g)].map((m) => {
+    const [p, q] = lin(m[2]!);
+    return ((m[1] === "-" ? -1 : 1) * (p! * x + q!)) / Number(m[3]);
+  });
+
+function solve156(c: string): number {
+  if (c.includes("\\square")) {
+    const eq = mathOf(c)[0]!;
+    const [left, right] = eq.split("=") as [string, string];
+    // □ = 우변 − 나머지 좌변 · a + b 는 □ 에 x = 1 을 넣은 값
+    const at = (x: number) =>
+      fracsAt(right, x).reduce((s, v) => s + v, 0) -
+      fracsAt(left.replace("+\\square", ""), x).reduce((s, v) => s + v, 0);
+    return at(1);
+  }
+  const m = grab(/\$a\(x([+-]\d+)\)([+-]\d+)=(-?\d*)x\+b\$/, c);
+  const [p, q] = [Number(m[1]), Number(m[2])];
+  const a = m[3] === "" ? 1 : m[3] === "-" ? -1 : Number(m[3]);
+  const h = num(/해가 \$x=(-?\d+)\$/, c);
+  // 항등식은 모든 x 에서 성립 — x = 0 을 넣어 b
+  const b = a * p + q;
+  for (let k = -200; k <= 200; k++) if (a * h + b === k * (h - 1)) return k;
+  throw new Error("k 없음");
+}
+
+function solve160(c: string): number {
+  const ns = mathOf(c).map((t) => Number(t.replace(/\\,\\mathrm\{g\}/, "")));
+  if (c.includes("작은 공 한 개의 무게가")) {
+    const [a, b, cc, d, W, s] = ns as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    for (let L = 1; L <= 2000; L++)
+      if (a * L + b * s === cc * L + d * s + W) return L;
+    throw new Error("없음");
+  }
+  const [p, q, m, n, W] = ns as [number, number, number, number, number];
+  // 작은 공 s g → 큰 공 q·s/p g
+  for (let s = 1; s <= 2000; s++) if (m * q * s + n * p * s === W * p) return s;
+  throw new Error("없음");
+}
+
+function solve162(c: string): number {
+  const rels = [
+    ...c.matchAll(
+      /\$([A-E])\$는 \$([A-E])\$보다 \$(\d+)\\,\\mathrm\{m\}\$ (높다|낮다)/g,
+    ),
+  ].map(
+    (m) => [m[1]!, m[2]!, (m[4] === "높다" ? 1 : -1) * Number(m[3])] as const,
+  );
+  // A = 0 에서 조건의 그래프를 너비 우선으로 따라가 높이를 매기고, 모든 조건을 다시 대어 본다
+  const h: Record<string, number> = { A: 0 };
+  const queue = ["A"];
+  while (queue.length) {
+    const u = queue.shift()!;
+    for (const [x, y, d] of rels) {
+      if (x === u && h[y] === undefined) ((h[y] = h[u]! - d), queue.push(y));
+      if (y === u && h[x] === undefined) ((h[x] = h[u]! + d), queue.push(x));
+    }
+  }
+  expect(Object.keys(h)).toHaveLength(5);
+  expect(rels.every(([x, y, d]) => h[x]! - h[y]! === d)).toBe(true);
+  if (c.includes("가장 높은")) {
+    const v = Object.values(h);
+    return Math.max(...v) - Math.min(...v);
+  }
+  const m = grab(/건물 \$([A-E])\$는 건물 \$([A-E])\$보다 몇/, c);
+  return h[m[1]!]! - h[m[2]!]!;
+}
+
+function solve163(c: string): number {
+  const v = [...c.matchAll(/시속 \$(\d+)\\,\\mathrm\{km\}\$/g)].map((m) =>
+    Number(m[1]),
+  );
+  const [v1, v2, v3] = v as [number, number, number];
+  const stays = [...c.matchAll(/\$(\d+)\$분 동안 머/g)].map((m) =>
+    Number(m[1]),
+  );
+  const hm = grab(/(?:\$(\d+)\$시간)? ?(?:\$(\d+)\$분)?이 걸렸/, c);
+  const total = Number(hm[1] ?? 0) * 60 + Number(hm[2] ?? 0);
+  const part = /거리의 \$\\dfrac\{(\d+)\}\{(\d+)\}\$만큼/.exec(c);
+  const km = /집에서 \$(\d+)\\,\\mathrm\{km\}\$ 간 지점/.exec(c);
+  for (let x = 1; x <= 100; x++) {
+    const turn = part
+      ? (x * Number(part[1])) / Number(part[2])
+      : Number(km![1]);
+    const minutes =
+      (60 * 2 * turn) / v1 +
+      (60 * x) / v2 +
+      (60 * x) / v3 +
+      stays[0]! +
+      stays[1]!;
+    if (near(minutes, total)) return x;
+  }
+  throw new Error("없음");
+}
+
+function solve165(c: string): number {
+  const m = grab(
+    /갑은 \$(\d+)\$일 동안 일하고 \$(\d+)\$일 동안 쉬기를, 을은 \$(\d+)\$일 동안 일하고 \$(\d+)\$일 동안 쉬기를/,
+    c,
+  );
+  const [wa, ra, wb, rb] = m.slice(1, 5).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const N = num(/\$1\$일째부터 \$(\d+)\$일째까지/, c);
+  // 날마다 일정표를 따라가 본다
+  let n = 0;
+  let [ia, ib] = [0, 0];
+  for (let d = 1; d <= N; d++) {
+    if (ia < wa && ib < wb) n += 1;
+    ia = (ia + 1) % (wa + ra);
+    ib = (ib + 1) % (wb + rb);
+  }
+  return n;
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M1-156": solve156,
+  "M1-160": solve160,
+  "M1-162": solve162,
+  "M1-163": solve163,
+  "M1-165": solve165,
   "M1-149": solve149,
   "M1-151": solve151,
   "M1-155": solve155,
@@ -614,6 +768,68 @@ describe("midQ — 변이", () => {
     expect(() =>
       T.lineFrom({ form: "in", A: [2, -1], B: [5, 8], u: 1, v: 1 }),
     ).toThrow();
+  });
+  it("M1-156 — 통분한 식의 항이 사라지거나 · k 가 정수가 아니면 막는다", () => {
+    expect(() =>
+      T.idFrom({ form: "blank", f1: [1, 1, 2], f2: [1, 1, 2], box: [1, 1] }),
+    ).toThrow();
+    expect(() => T.idFrom({ form: "coef", c: 2, p: 1, q: 1, h: 3 })).toThrow();
+  });
+  it("M1-160 — 덜어 낼 수 없거나 · 무게가 정수가 아니면 막는다", () => {
+    expect(() =>
+      T.scaleFrom({ form: "one", a: 2, b: 2, c: 3, d: 6, W: 30, s: 15 }),
+    ).toThrow();
+    expect(() =>
+      T.scaleFrom({ form: "two", p: 2, q: 3, m: 4, n: 5, W: 221 }),
+    ).toThrow();
+  });
+  it("M1-162 — 높이가 같은 건물이 있거나 · 묻는 차가 양수가 아니면 막는다", () => {
+    const rels = [
+      ["A", "B", 3],
+      ["C", "A", -5],
+      ["D", "C", 2],
+      ["E", "B", -4],
+    ] as const;
+    expect(() => T.relHFrom({ form: "gap", rels })).toThrow(/같은/);
+    expect(() =>
+      T.relHFrom({
+        form: "pair",
+        rels: [
+          ["A", "C", -4],
+          ["B", "A", 6],
+          ["D", "B", -3],
+          ["E", "C", 5],
+        ],
+        ask: ["D", "E"],
+      }),
+    ).toThrow(/양수/);
+  });
+  it("M1-163 — 거리가 자연수가 아니면 막는다", () => {
+    expect(() =>
+      T.tripFrom({
+        v1: 4,
+        turn: { num: 1, den: 3 },
+        stay1: 10,
+        stay2: 20,
+        v2: 6,
+        v3: 4,
+        total: 171,
+      }),
+    ).toThrow();
+    expect(() =>
+      T.tripFrom({
+        v1: 7,
+        turn: { km: 1 },
+        stay1: 10,
+        stay2: 20,
+        v2: 6,
+        v3: 4,
+        total: 160,
+      }),
+    ).toThrow();
+  });
+  it("M1-165 — 남는 날이 없거나 · 남는 날에 함께 일하는 날이 없으면 막는다(핵심 실수가 갈리지 않는다)", () => {
+    expect(() => T.cycleFrom({ wa: 3, ra: 1, wb: 4, rb: 2, N: 60 })).toThrow();
   });
   it("M1-154 — 식 밖의 소인수 · 핵심 실수가 정답과 같은 줄은 막는다", () => {
     expect(() => T.expFrom({ form: "mult", N: 72, ps: [3, 5] })).toThrow();
