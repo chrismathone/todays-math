@@ -1,5 +1,5 @@
 /**
- * 8-4 점과 직선 사이의 거리 — 과정 (기본 · 서술형 · 그림 없음). 설계 §2.
+ * 8-4 점과 직선 사이의 거리 — 과정 (응용 · 서술형 · 그림 없음). 설계 §2. 직선을 먼저 세우므로 응용(재검토 HC20108a-4).
  *
  * 묶음 «거리의 공식». 8-2 의 «두 점» 갈래와 판단이 같아 과정(직선 세우기 · 한쪽으로 모으기 · 공식 · 유리화)을 채점한다.
  * 갈래: a²+b² 가 제곱수(유리화가 없다) / 아님(유리화한다).
@@ -34,7 +34,14 @@ import {
 import { num, qdist, qlineSum, qthrough } from "./read";
 
 const KEY = "distance-proof";
-type Args = [ax: number, ay: number, bx: number, by: number, px: number, py: number];
+type Args = [
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  px: number,
+  py: number,
+];
 const BRANCH = ["유리화가 없음", "유리화함"] as const;
 
 function solve(...[ax, ay, bx, by, px, py]: Args) {
@@ -57,13 +64,16 @@ function bad(...a: Args): string | false {
   const s = solve(...a);
   const { d, C } = s;
   if (close(d.c, 0)) return "점이 직선 위에 있다";
-  if (!tidy(d) || d.c * Math.sqrt(d.s) > 9) return "거리의 꼴이 깔끔하지 않거나 크다";
+  if (!tidy(d) || d.c * Math.sqrt(d.s) > 9)
+    return "거리의 꼴이 깔끔하지 않거나 크다";
   if (close(Math.abs(s.m), 1)) return "기울기가 ±1 이라 뒤집어도 같다";
   if (sameRad(s.wrongD, d)) return "기울기를 뒤집어도 정답이다";
   if (sameRad(s.noRoot, d)) return "제곱근을 빠뜨려도 정답이다";
-  if (signSlips(s.L, C).some((r) => sameRad(r, d))) return "부호 하나를 바꾸어도 정답이다";
+  if (signSlips(s.L, C).some((r) => sameRad(r, d)))
+    return "부호 하나를 바꾸어도 정답이다";
   if (s.L.some((v) => Math.abs(v) > 20)) return "직선의 계수가 크다";
-  if ((C[0] === ax && C[1] === ay) || (C[0] === bx && C[1] === by)) return "점이 주어진 점과 같다";
+  if ((C[0] === ax && C[1] === ay) || (C[0] === bx && C[1] === by))
+    return "점이 주어진 점과 같다";
   return false;
 }
 
@@ -75,7 +85,8 @@ function* candidates(): Generator<Args> {
         for (const t of [1, 2]) {
           const [bx, by] = [ax + t * v, ay - t * u];
           if (Math.abs(bx) > 6 || Math.abs(by) > 6) continue;
-          for (const px of XY) for (const py of XY) yield [ax, ay, bx, by, px, py];
+          for (const px of XY)
+            for (const py of XY) yield [ax, ay, bx, by, px, py];
         }
 }
 let pool: Args[] | undefined;
@@ -85,7 +96,11 @@ const all = () => {
   const sq = (a: Args) => solve(...a).d.s === 1;
   return (pool = [
     ...pick(ok.filter(sq), `${KEY}:제곱수`, 1500),
-    ...pick(ok.filter((a) => !sq(a)), `${KEY}:유리화`, 1500),
+    ...pick(
+      ok.filter((a) => !sq(a)),
+      `${KEY}:유리화`,
+      1500,
+    ),
   ]);
 };
 const wrp = (v: number) => (v < 0 ? `(${ft(v)})` : ft(v));
@@ -93,7 +108,7 @@ const wrp = (v: number) => (v < 0 ? `(${ft(v)})` : ft(v));
 export const distanceProof = spec<Args>({
   key: KEY,
   format: "서술형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "두 점을 지나는 직선과 점 사이의 거리 — 과정",
   ability: "calculation",
   plan: "두 점을 지나는 직선의 방정식을 세워 한쪽으로 모은 뒤, 점과 직선 사이의 거리의 공식에 넣고 분모를 유리화한다.",
@@ -104,7 +119,8 @@ export const distanceProof = spec<Args>({
   prompt: `두 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$을 지나는 직선과 점 $${P("C")}(@, @)$ 사이의 거리를 구하고, 그 과정을 서술하시오.`,
   args: [],
   more: {
-    domain: "두 점은 -4 ~ 6 의 정수(직선의 법선이 a²+b² = 2 · 5 · 10 · 13 · 25 · 169), 점 C 는 -4 ~ 4 의 정수",
+    domain:
+      "두 점은 -4 ~ 6 의 정수(직선의 법선이 a²+b² = 2 · 5 · 10 · 13 · 25 · 169), 점 C 는 -4 ~ 4 의 정수",
     when: "두 점을 지나는 직선은 좌표축에 나란하지 않고 기울기가 ±1 이 아니다. 점 C 는 직선 위에 있지 않다.",
     branch: BRANCH.join(" / "),
     load: "거리는 p√s/t 꼴(t 는 10 이하) · 9 이하, 직선의 계수 20 이하",
@@ -123,7 +139,9 @@ export const distanceProof = spec<Args>({
       const [ax, ay, bx, by, px, py] = a;
       const cross = Math.abs((bx - ax) * (py - ay) - (by - ay) * (px - ax));
       const v = cross / Math.hypot(bx - ax, by - ay);
-      return close(v, s.d.c * Math.sqrt(s.d.s)) ? false : "다른 길로 구한 거리와 다르다";
+      return close(v, s.d.c * Math.sqrt(s.d.s))
+        ? false
+        : "다른 길로 구한 거리와 다르다";
     },
   },
   make(...a) {
@@ -135,8 +153,8 @@ export const distanceProof = spec<Args>({
     const ct = `(${ft(px)}, ${ft(py)})`;
     const C1: Marked = [
       `직선 $${P("AB")}$의 기울기는 $\\dfrac{${ft(by)}-${wrp(ay)}}{${ft(bx)}-${wrp(ax)}}=${ft(m)}$이므로 직선은 $${pointSlopeText([ax, ay], m)}$, 곧 $${lt}=0$이다.`,
-      "기울기를 구했으나 직선의 방정식을 정리하면서 계수나 상수항 하나를 틀렸다.",
-      `두 점을 지나는 직선의 방정식 $(y-${wrp(ay)})(${ft(bx)}-${wrp(ax)})=(${ft(by)}-${wrp(ay)})(x-${wrp(ax)})$을 정리하거나 점 $${P("B")}$를 써서 세워도 같은 직선 $${lt}=0$이므로 만점이다.`,
+      "기울기를 바르게 구했으나 직선의 방정식을 세우지 못했거나, 정리하면서 계수나 상수항 하나를 틀렸다.",
+      `두 점을 지나는 직선의 방정식 $(y-${wrp(ay)})(${ft(bx)}-${wrp(ax)})=(${ft(by)}-${wrp(ay)})(x-${wrp(ax)})$을 정리하거나 점 $${P("B")}$를 써서 세워도 같은 직선 $${lt}=0$이므로 만점이다. 직선의 방정식 없이 삼각형 $${P("ABC")}$의 넓이와 $\\overline{${P("AB")}}$의 길이를 바르게 구했으면 만점이다.`,
       `기울기를 $x$좌표의 차를 $y$좌표의 차로 나눈 $${ft(s.inv)}$로 놓으면 직선 $${lineText(s.wrongLine)}=0$을 얻는다. 이 답안은 이 기준에서 $0$점이고, 그 직선으로 다음 기준을 바르게 계산했으면 다음 기준은 만점, 답의 기준은 $0$점이다.`,
       undefined,
       { evidence: `기울기 $${ft(m)}$, 직선 $${lt}=0$` },
@@ -144,7 +162,7 @@ export const distanceProof = spec<Args>({
     const C2: Marked = [
       `점 $${P("C")}${ct}$와 직선 $${lt}=0$ 사이의 거리는 $${distChain(L, C)}$이다.`,
       "공식에 넣었으나 분자의 부호나 분모의 계산 하나를 틀렸다.",
-      `점 $${P("C")}$에서 직선에 내린 수선의 발을 구해 두 점 사이의 거리로 구해도 값이 같으면 만점이다.`,
+      `점 $${P("C")}$에서 직선에 내린 수선의 발을 구해 두 점 사이의 거리로 구해도 값이 같으면 만점이다. 삼각형 $${P("ABC")}$의 넓이의 $2$배를 $\\overline{${P("AB")}}$의 길이로 나누어 구해도 만점이다.`,
       `분모의 $\\sqrt{${d.S}}$ 대신 $${d.S}$로 나누면 $${rad(s.noRoot)}$을 얻는다. 이 답안은 이 기준에서 부분 점수를 받고, 답의 기준은 $0$점이다.`,
       undefined,
       { evidence: `$${distChain(L, C)}$` },

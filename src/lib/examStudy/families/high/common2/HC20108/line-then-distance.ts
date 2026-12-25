@@ -1,5 +1,5 @@
 /**
- * 8-2 직선을 먼저 정한 뒤 점과의 거리 (기본 · 단답형 · 그림 없음). 설계 §2.
+ * 8-2 직선을 먼저 정한 뒤 점과의 거리 (응용 · 단답형 · 그림 없음). 설계 §2. 직선을 먼저 세우므로 응용(재검토 HC20108a-4).
  *
  * 묶음 «거리의 공식». 8-1 과 주어진 것이 다르다(직선의 식 대신 두 점 · 두 절편 · 한 점과 기울기). 판단 하나: 직선의 방정식을
  * 세워 한쪽으로 모은 뒤 공식.
@@ -40,7 +40,15 @@ import { num, qdist, qthrough } from "./read";
 
 const KEY = "line-then-distance";
 /** kind 0: 두 점 (x1,y1) (x2,y2) · 1: x절편 x1, y절편 y1 · 2: 점 (x1,y1) 과 기울기 x2/y2 */
-type Args = [kind: number, x1: number, y1: number, x2: number, y2: number, px: number, py: number];
+type Args = [
+  kind: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  px: number,
+  py: number,
+];
 const BRANCH = ["두 점", "두 절편", "한 점과 기울기"] as const;
 
 function lineOfArgs(...[kind, x1, y1, x2, y2]: Args): Line {
@@ -70,18 +78,22 @@ function solve(...a: Args) {
 
 function bad(...a: Args): string | false {
   const [kind, x1, y1, x2, y2] = a;
-  if (kind === 0 && (close(x1, x2) || close(y1, y2))) return "두 점을 지나는 직선이 좌표축에 나란하다";
+  if (kind === 0 && (close(x1, x2) || close(y1, y2)))
+    return "두 점을 지나는 직선이 좌표축에 나란하다";
   if (kind === 0 && x1 === y1 && x2 === y2) return "두 점이 y=x 위에 있다";
   const s = solve(...a);
   const { d, P, L } = s;
   if (close(d.c, 0)) return "점이 직선 위에 있다";
   if (!tidy(d) || radVal(d) > 9) return "거리의 꼴이 깔끔하지 않거나 크다";
   if (L.some((v) => Math.abs(v) > 20)) return "직선의 계수가 크다";
-  if (!s.miss || sameRad(s.miss, d)) return "막을 오해대로 세운 직선과의 거리도 정답이다";
+  if (!s.miss || sameRad(s.miss, d))
+    return "막을 오해대로 세운 직선과의 거리도 정답이다";
   if (sameRad(SLIP.noRoot(d.N, d.S), d)) return "제곱근을 빠뜨려도 정답이다";
-  if (signSlips(L, P).some((r) => sameRad(r, d))) return "부호 하나를 바꾸어도 정답이다";
+  if (signSlips(L, P).some((r) => sameRad(r, d)))
+    return "부호 하나를 바꾸어도 정답이다";
   if (kind === 1 && close(x1, y1)) return "두 절편이 같아 맞바꾸어도 같다";
-  if (kind === 0 && (samePt(P, [x1, y1]) || samePt(P, [x2, y2]))) return "점이 주어진 점과 같다";
+  if (kind === 0 && (samePt(P, [x1, y1]) || samePt(P, [x2, y2])))
+    return "점이 주어진 점과 같다";
   return false;
 }
 const samePt = (p: Pt, q: Pt) => close(p[0], q[0]) && close(p[1], q[1]);
@@ -97,12 +109,15 @@ function* candidates(kind: number): Generator<Args> {
           for (const t of [1, 2]) {
             const [x2, y2] = [x1 + t * v, y1 - t * u];
             if (Math.abs(x2) > 6 || Math.abs(y2) > 6) continue;
-            for (const px of P) for (const py of P) yield [0, x1, y1, x2, y2, px, py];
+            for (const px of P)
+              for (const py of P) yield [0, x1, y1, x2, y2, px, py];
           }
         }
   } else if (kind === 1) {
     const I = span(-6, 6).filter((v) => v);
-    for (const p of I) for (const q of I) for (const px of P) for (const py of P) yield [1, p, q, 0, 1, px, py];
+    for (const p of I)
+      for (const q of I)
+        for (const px of P) for (const py of P) yield [1, p, q, 0, 1, px, py];
   } else {
     const M: [number, number][] = [
       [2, 1],
@@ -121,19 +136,24 @@ function* candidates(kind: number): Generator<Args> {
     for (const x1 of XY)
       for (const y1 of XY)
         for (const [mn, md] of M)
-          for (const px of P) for (const py of P) yield [2, x1, y1, mn, md, px, py];
+          for (const px of P)
+            for (const py of P) yield [2, x1, y1, mn, md, px, py];
   }
 }
 let pool: Args[] | undefined;
 const all = () =>
   (pool ??= [0, 1, 2].flatMap((k) =>
-    pick([...candidates(k)].filter((a) => !bad(...a)), `${KEY}:${k}`, 1000),
+    pick(
+      [...candidates(k)].filter((a) => !bad(...a)),
+      `${KEY}:${k}`,
+      1000,
+    ),
   ));
 
 export const lineThenDistance = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "직선을 먼저 정한 뒤 점과 직선 사이의 거리",
   ability: "calculation",
   plan: "주어진 조건으로 직선의 방정식을 세워 한쪽으로 모은 뒤, 점과 직선 사이의 거리의 공식에 넣는다.",
@@ -208,7 +228,11 @@ export const lineThenDistance = spec<Args>({
       P = [v[2], v[3]] as const;
     } else {
       // y − y₁ = m(x − x₁) → mx − y + (y₁ − m x₁) = 0
-      L = [v[2], v[0].sub(v[0]).sub(num("1")), v[1].sub(v[2].mul(v[0]))] as const;
+      L = [
+        v[2],
+        v[0].sub(v[0]).sub(num("1")),
+        v[1].sub(v[2].mul(v[0])),
+      ] as const;
       P = [v[3], v[4]] as const;
     }
     return res(qdist(L, P));

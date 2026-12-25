@@ -5,23 +5,12 @@
  * 갈래: 두 값의 부호가 다름 / 같음.
  * 막을 오해: 절댓값의 한 부호만 풂(①) — 답은 늘 두 값이라 한 값만 적으면 틀린다(`drop`). 점을 넣은 값의 부호를 바꾼 k(점의
  * 부호를 잘못 읽음) · 제곱근을 빠뜨린 |ax₁+by₁+k|=d(a²+b²) 의 k 가 정답과 겹치지 않는다(`test`).
- * 같은 수: 법선의 방향과 d√(a²+b²) · |ax₁+by₁|(평행이동은 지우지 않는다 — 점이 원점이면 다른 문항이다). 8-13 과 함께 돌린다.
+ * 같은 수: 법선의 방향(대칭 여덟을 지움)과 d√(a²+b²). 재검토 HC20108a-1 로 평행이동도 지운다(|ax₁+by₁| 를 뺐다 — 점을 옮기면
+ * k 가 밀릴 뿐 |□+k|=d√(a²+b²) 를 푸는 셈이 같다). 8-13 과 함께 돌린다.
  */
 import { res } from "../../check";
 import { spec } from "../../spec";
-import {
-  DIST_NORMALS,
-  dirKey,
-  ft,
-  orText,
-  overRoot,
-  pick,
-  poly,
-  rad,
-  scrub,
-  span,
-  tidy,
-} from "./kit";
+import { dirKey, ft, orText, overRoot, poly, rad, scrub, tidy } from "./kit";
 import { lineOf, num, q, qints, qor, qtimesRoot } from "./read";
 
 const KEY = "distance-constant";
@@ -54,35 +43,23 @@ function bad(...a: Args): string | false {
     const v = A * x + B * y;
     return [-v - D, -v + D];
   });
-  if (flips.some((f) => sameSet(f, s.ks))) return "점의 부호를 잘못 읽어도 정답이다";
+  if (flips.some((f) => sameSet(f, s.ks)))
+    return "점의 부호를 잘못 읽어도 정답이다";
   if (px === py) return "점의 두 좌표가 같다";
   return false;
 }
 
-function* candidates(): Generator<Args> {
-  const XY = span(-5, 5);
-  for (const [a, b] of DIST_NORMALS) {
-    const S = a * a + b * b;
-    for (const D of span(1, 20)) {
-      if (!tidy(overRoot(D, S))) continue;
-      for (const px of XY) for (const py of XY) yield [a, b, px, py, D];
-    }
-  }
-}
-let pool: Args[] | undefined;
-const all = () => {
-  if (pool) return pool;
-  const ok = [...candidates()].filter((a) => !bad(...a));
-  const mixed = (a: Args) => {
-    const s = solve(...a);
-    return s.ks[0] * s.ks[1] < 0;
-  };
-  return (pool = [
-    ...pick(ok.filter(mixed), `${KEY}:다름`, 1500),
-    ...pick(ok.filter((a) => !mixed(a)), `${KEY}:같음`, 1500),
-  ]);
-};
-
+/** 재검토 HC20108a 까지의 여덟(앞 판의 차례). 28 은 22 와 같은 문항이라 거리를 4/5 로 바꾸었다. */
+const PIN: readonly Args[] = [
+  [1, 3, 5, -5, 14],
+  [3, -4, -1, 4, 3],
+  [3, -1, -3, -5, 15],
+  [1, -1, 1, -4, 2],
+  [1, -3, -4, -5, 12],
+  [1, 1, 4, 5, 8],
+  [1, 1, 3, 1, 18],
+  [3, 4, -5, 5, 4],
+];
 export const distanceConstant = spec<Args>({
   key: KEY,
   format: "단답형",
@@ -102,12 +79,13 @@ export const distanceConstant = spec<Args>({
     when: "두 k 가 0 이 아니고, 점을 넣은 값이 0 이 아니다(두 값이 부호만 다르면 한 값의 부호를 바꾼 답이 정답과 같아진다).",
     branch: BRANCH.join(" / "),
     load: "k 의 절댓값 25 이하 · 거리는 p√s/t 꼴(t 는 10 이하)",
-    each: all,
+    each: () => PIN,
     test: (...a) => bad(...a),
-    twin: (...a) => [`ab:${dirKey([[a[0], a[1], 0]])}:${solve(...a).ks.join(",")}`],
+    twin: (...a) => [
+      `ab:${dirKey([[a[0], a[1], 0]])}:${solve(...a).ks.join(",")}`,
+    ],
     same: (...a) => {
-      const s = solve(...a);
-      return [`dc:${dirKey([[a[0], a[1], 0]])}:${Math.abs(s.u)}:${a[4]}`];
+      return [`dc:${dirKey([[a[0], a[1], 0]])}:${a[4]}`];
     },
     count: 8,
     drop: (...a) => `$k=${ft(solve(...a).ks[1])}$`,
@@ -138,7 +116,9 @@ export const distanceConstant = spec<Args>({
     const L = lineOf(ab);
     const [a, b] = qints([L[0], L[1], q(0)]);
     // 계수를 정수로 맞춘 배수만큼 d√S 도 맞춘다: |a'x₁+b'y₁+k'| = d√(a'²+b'²), k = k'·(L[0]/a')
-    const scale = L[0].eq(q(0)) ? L[1].div(q(Number(b))) : L[0].div(q(Number(a)));
+    const scale = L[0].eq(q(0))
+      ? L[1].div(q(Number(b)))
+      : L[0].div(q(Number(a)));
     const D = qtimesRoot(d, a * a + b * b).mul(scale);
     const u = L[0].mul(num(px)).add(L[1].mul(num(py)));
     return res(qor("k", [u.neg().sub(D), u.neg().add(D)]));
