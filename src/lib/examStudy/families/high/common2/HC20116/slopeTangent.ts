@@ -4,6 +4,7 @@
  * 판단: 원 x² + y² = r² 에 접하고 기울기가 m 인 직선은 y = mx ± r√(m² + 1)(중심과 직선 사이의 거리 = r) → 발문이 고른 쪽
  * (y절편이 양수인 것 / 음수인 것) 하나.
  * 갈래: 기울기가 정수 / 분수. 3 : 4 : 5 닮음꼴의 기울기는 절반 아래(총괄 HC20116 지시 5) · y절편이 근호인 문항과 유리수인 문항이 섞인다.
+ * 오답 꼴(첫 검토 1-1): 다른 쪽 접선 −x · 실수 a · 부호까지 다른 −a · 실수 b — 부호로 지워지는 보기가 없다. 실수의 차례는 r|m|(근호 안의 1 을 빠뜨림) ·
  * 오답(같은 기울기의 직선 — 기울기만 보고 지워지는 보기는 없다, 지시 3): 다른 쪽 접선(y절편의 부호가 반대) · 근호를 빠뜨려 r(m² + 1) ·
  * r 자리에 r² · √(m² + 1) 을 곱하지 않고 나눔 · y절편을 r 로. 보기가 수가 아니라 정답의 자리는 공용 코드가 문항 차례로 돌린다.
  * 같은 문항 열쇠: `slopeKey(r², |p|, |q|)` — 기울기의 부호를 바꾼 짝 · 역수(x 와 y 를 바꿈)는 같은 문항(16-3 · 16-4 · 16-8 과 함께).
@@ -17,6 +18,7 @@ import {
   scrub,
   slopeKey,
   slopeLine,
+  slopeScaled,
   slopeText,
   span,
   surd,
@@ -50,41 +52,96 @@ const FRAC_SLOPES: [number, number][] = [
 ];
 
 type Cand = { n: ReturnType<typeof surd>; why: string };
-function solve(...g: Args) {
+type Slip = { mag: (s: number) => ReturnType<typeof surd>; stem: string };
+/**
+ * 보기는 «정답 x · 다른 쪽 접선 −x · 실수 a · 부호까지 다른 −a · 실수 b» — 부호가 다른 보기가 둘이고 둘 다 짝이 있어 부호로는
+ * 지워지지 않는다(첫 검토 1-1). 바른 부호의 세 보기(x, a, b) 가운데 정답의 크기 자리는 `rankOf` 가 문항마다 돌린다.
+ * `stem` 은 «…았/었» 까지 — 바른 부호면 «다.», 부호까지 다르면 «고, 부호도 …».
+ */
+const solve = (...g: Args) => build(g, rankOf(...g));
+/** 정답의 크기 자리를 `want` 로 두고 보기를 고른다(닿지 않으면 첫 짝) */
+export function build(g: Args, want: number) {
   const [, ask, R, p, q] = g;
   const s = ask ? -1 : 1;
   const S = p * p + q * q;
   const answer = surd(s, q, R * S);
-  const cands: Cand[] = [
+  const slips: Slip[] = [
     {
-      n: surd(-s, q, R * S),
-      why: `두 접선 가운데 $y$절편이 ${ASK[1 - ask]}인 것을 골랐다.`,
+      mag: (t) => surd(t * Math.abs(p), q, R),
+      stem: "$\\sqrt{m^{2}+1}$에서 $1$을 빠뜨려 $y$절편의 크기를 $r|m|$으로 놓았",
     },
     {
-      n: surd(s * S, q * q, R),
-      why: "$r\\sqrt{m^{2}+1}$에서 근호를 빠뜨려 $y$절편을 $r(m^{2}+1)$로 놓았다.",
+      mag: (t) => surd(t * S, q * q, R),
+      stem: "근호를 빠뜨려 $y$절편의 크기를 $r(m^{2}+1)$로 놓았",
     },
     {
-      n: surd(s * R, q, S),
-      why: "반지름의 길이 $r$ 자리에 $r^{2}$을 넣었다.",
+      mag: (t) => surd(t * R, q, S),
+      stem: "반지름의 길이 $r$ 자리에 $r^{2}$을 넣었",
     },
     {
-      n: surd(s * q, S, R * S),
-      why: "$\\dfrac{|n|}{\\sqrt{m^{2}+1}}=r$에서 $\\sqrt{m^{2}+1}$을 곱하지 않고 나누었다.",
+      mag: (t) => surd(t * q, S, R * S),
+      stem: "$\\dfrac{|n|}{\\sqrt{m^{2}+1}}=r$에서 $\\sqrt{m^{2}+1}$을 곱하지 않고 나누었",
     },
     {
-      n: surd(s, 1, R),
-      why: "접선의 $y$절편을 반지름의 길이 $r$로 놓았다.",
+      mag: (t) => surd(t, 1, R),
+      stem: "$y$절편의 크기를 반지름의 길이 $r$로 놓았",
     },
   ];
-  const seen = [answer.value];
-  const wrongs: Cand[] = [];
-  for (const w of cands) {
-    if (seen.some((v) => Math.abs(v - w.n.value) < 1e-9)) continue;
-    seen.push(w.n.value);
-    wrongs.push(w);
-  }
-  return { answer, wrongs: wrongs.slice(0, 4), S };
+  const near = (x: number, y: number) => Math.abs(x - y) < 1e-9;
+  const found: { wrongs: Cand[]; rank: number }[] = [];
+  for (let i = 0; i < slips.length; i++)
+    for (let j = 0; j < slips.length; j++) {
+      if (i === j) continue;
+      const a = slips[i]!.mag(s);
+      const b = slips[j]!.mag(s);
+      const mags = [answer.value, a.value, b.value].map(Math.abs);
+      if (
+        near(mags[0]!, mags[1]!) ||
+        near(mags[0]!, mags[2]!) ||
+        near(mags[1]!, mags[2]!)
+      )
+        continue;
+      const rank = mags.filter((m) => m < mags[0]! - 1e-9).length;
+      const wrongs: Cand[] = [
+        {
+          n: surd(-s, q, R * S),
+          why: `두 접선 가운데 $y$절편이 ${ASK[1 - ask]}인 것을 골랐다.`,
+        },
+        { n: a, why: `${slips[i]!.stem}다.` },
+        {
+          n: slips[i]!.mag(-s),
+          why: `${slips[i]!.stem}고, $y$절편의 부호도 발문과 반대인 것을 골랐다.`,
+        },
+        { n: b, why: `${slips[j]!.stem}다.` },
+      ];
+      found.push({ wrongs, rank });
+    }
+  // 원하는 자리가 없으면 r|m| 을 먼저 쓰는 첫 짝
+  const best = found.find((f) => f.rank === want) ?? found[0];
+  return { answer, wrongs: best?.wrongs ?? [], rank: best?.rank ?? -1, S };
+}
+
+/** 바른 부호의 세 보기 가운데 정답이 설 크기 자리(0 가장 작음 · 1 가운데 · 2 가장 큼) — 문항마다 돌린다 */
+const rankOf = (...g: Args) => (((g[2] + g[3] + g[4]) % 3) + 3) % 3;
+
+/**
+ * 부호 가드(첫 검토 1-1 · 총괄): 정답과 부호가 다른 보기가 하나뿐이거나, 부호가 다른 보기 가운데 크기가 같은 바른 부호의 짝이 없는
+ * 것이 있으면 부호만 보고 정답이 남는다.
+ */
+export function signLeak(
+  answer: number,
+  wrongs: readonly number[],
+): string | false {
+  const s = Math.sign(answer);
+  const all = [answer, ...wrongs];
+  const flip = wrongs.filter((w) => Math.sign(w) === -s);
+  if (flip.length < 2) return "부호가 다른 보기가 하나뿐";
+  const paired = (w: number) =>
+    all.some(
+      (v) => Math.sign(v) === s && Math.abs(Math.abs(v) - Math.abs(w)) < 1e-9,
+    );
+  if (!flip.every(paired)) return "짝이 없는 부호 보기";
+  return false;
 }
 
 function bad(...g: Args): string | false {
@@ -95,6 +152,11 @@ function bad(...g: Args): string | false {
   if (usedBefore(0, 0, R)) return "앞 차시의 원";
   const s = solve(...g);
   if (s.wrongs.length < 4) return "서로 다른 오답 넷이 없다";
+  const leak = signLeak(
+    s.answer.value,
+    s.wrongs.map((w) => w.n.value),
+  );
+  if (leak) return leak;
   return false;
 }
 
@@ -170,7 +232,10 @@ export const slopeTangent = spec<Args>({
     each: all,
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
-    same: (...a) => [slopeKey(a[2], a[3], a[4])],
+    same: (...a) => [
+      slopeKey(a[2], a[3], a[4]),
+      slopeScaled(KEY, a[2], a[3], a[4]),
+    ],
     count: 8,
     audit(...a) {
       const [, ask, R, p, q] = a;
@@ -182,7 +247,7 @@ export const slopeTangent = spec<Args>({
     // 묶음의 바탕(√(m² + 1) 을 곱함)을 빼면 나눈 값
     drop: (...a) => {
       const [, , , p, q] = a;
-      const w = solve(...a).wrongs.find((x) => x.why.includes("나누었다"));
+      const w = solve(...a).wrongs.find((x) => x.why.includes("나누었"));
       return `$${lineFor(p, q, (w ?? solve(...a).wrongs[1]!).n)}$`;
     },
   },

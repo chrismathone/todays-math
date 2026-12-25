@@ -17,6 +17,8 @@ import {
   is345,
   lineOf,
   pick,
+  pointShape,
+  RESERVED_SHAPES,
   pt,
   readEq,
   readLine,
@@ -78,6 +80,11 @@ function bad(...g: Args): string | false {
   const s = solve(...g);
   if (usedBefore(h, k, s.R)) return "앞 차시의 원";
   if (s.R > 65) return "반지름이 큼";
+  if (
+    br === 0 &&
+    RESERVED_SHAPES.contact.has(pointShape(s.P[0] - h, s.P[1] - k, s.R))
+  )
+    return "첫 검토로 빠진 16-7 문항의 꼴";
   if ([...s.P, ...s.Q].some((v) => v === 0)) return "접점이 축 위";
   if ([...s.P, ...s.Q].some((v) => Math.abs(v) > 15)) return "접점이 멂";
   return false;
@@ -169,6 +176,7 @@ export const contactWritten = spec<Args>({
       const s = solve(...a);
       const [u, v] = [s.P[0] - a[1], s.P[1] - a[2]];
       const [p, q] = [Math.abs(u), Math.abs(v)].sort((x, y) => x - y);
+      // 16-7 과 같은 원 · 같은 접점은 16-7 이 피한다(kit `LATER_SHAPES`)
       if (a[0]) return [`h2f16:cw1:${s.R}|${p}|${q}`];
       // 같은 방향(배수)의 접점도 같은 문항으로 — 16-7 의 열쇠와 함께
       const g0 = gcd2(p, q) || 1;
@@ -202,6 +210,14 @@ export const contactWritten = spec<Args>({
       const X = shift("x", h);
       const coef = surd(b * b, a * a, 1).text;
       const dx = t * a;
+      // 접점을 (x₁, y₁) 로 두는 길(첫 검토 2-5): CP 가 (a, b) 와 나란하다 — b(x₁ − h) = a(y₁ − k)
+      const side = (c: number, v: string, w: number) => {
+        const inner = w === 0 ? v : `(${shift(v, w)})`;
+        if (c === 1) return w === 0 ? v : inner;
+        if (c === -1) return `-${inner}`;
+        return `${c}${inner}`;
+      };
+      const cond = `${side(b, "x_{1}", h)}=${side(a, "y_{1}", k)}`;
       return scrub({
         branch: BRANCH[0],
         form: 0,
@@ -211,11 +227,11 @@ export const contactWritten = spec<Args>({
           `접점에서의 반지름은 접선에 수직이므로, 중심을 지나고 접선에 수직인 직선과 원의 교점이 $\\mathrm{P}$이다.`,
           [
             `중심은 $\\mathrm{C}${pt(h, k)}$이다. 접선은 직선 $${L}$에 평행하므로 기울기가 $${slopeText(-a, b)}$이고, 반지름 $\\mathrm{CP}$는 접선에 수직이므로 직선 $\\mathrm{CP}$의 기울기는 $${mCP}$이다.`,
-            `접선의 기울기는 바르게 구하였으나 직선 $\\mathrm{CP}$의 기울기를 잘못 구하였다.`,
-            `접선을 $y=${slopeText(-a, b, true)}x+n$으로 두고 거리 $=$ 반지름이나 판별식 $=0$으로 두 접선을 구한 뒤 접점을 구해도 된다. 두 접선을 바르게 구하면 이 기준의 점수를 준다.`,
+            `접선의 기울기는 바르게 구하였으나 직선 $\\mathrm{CP}$의 기울기를 잘못 구하였다. 두 접선을 구하는 풀이에서는 접하는 조건은 세웠으나 접선을 잘못 구하였거나 하나만 구하였다(하나만 구한 답은 마지막 기준에서 다시 깎지 않는다).`,
+            `접선을 $y=${slopeText(-a, b, true)}x+n$으로 두고 거리 $=$ 반지름이나 판별식 $=0$으로 두 접선을 구한 뒤 접점을 구해도 된다. 두 접선을 바르게 구하면 이 기준의 점수를 준다. 접점을 $(x_{1}, y_{1})$로 두고 $${cond}$를 세우면 이 기준, 원의 방정식과 연립하면 다음 기준의 점수를 준다.`,
             `접선의 기울기의 역수를 부호를 바꾸지 않고 그대로 써서 $${slopeText(-b, a)}$로 하였다.`,
             undefined,
-            { evidence: "직선 CP 의 기울기" },
+            { evidence: "직선 $\\mathrm{CP}$의 기울기" },
           ],
           [
             `직선 $\\mathrm{CP}$는 $${shift("y", k)}=${mCP === "1" ? "" : mCP === "-1" ? "-" : mCP}(${X})$이다. 원의 방정식에 넣으면 $\\left(1+${coef}\\right)(${X})^{2}=${s.R}$, 곧 $(${X})^{2}=${dx * dx}$이다.`,
@@ -248,19 +264,19 @@ export const contactWritten = spec<Args>({
         `점 $\\mathrm{P}$의 좌표를 문자로 두고 접선의 방정식을 그 문자로 쓴 뒤, $x$절편의 조건과 원의 방정식으로 두 좌표를 구한다.`,
         [
           `$\\mathrm{P}(x_{1}, y_{1})$이라 하면 $x_{1}^{2}+y_{1}^{2}=${R}$이고, 점 $\\mathrm{P}$에서의 접선은 $x_{1}x+y_{1}y=${R}$이다.`,
-          `접선의 방정식을 세웠으나 계수를 잘못 놓았다.`,
-          `반지름 $\\mathrm{OP}$가 접선에 수직임을 써서 접선의 식을 세워도 된다.`,
+          `접선의 방정식을 세웠으나 계수나 우변의 상수를 잘못 놓았다.`,
+          `반지름 $\\mathrm{OP}$가 접선에 수직임을 써서 접선의 식을 세워도 된다. 점 $(${d}, 0)$을 지나는 직선의 기울기를 $m$으로 두고 거리나 판별식으로 두 접선을 바르게 구하면 이 기준, 접점의 $x$좌표를 구하면 다음 기준의 점수를 준다.`,
           `우변의 $r^{2}$ 자리에 $r=${rootText(R)}$를 썼다.`,
           undefined,
           { evidence: "접선의 방정식" },
         ],
         [
-          `$y=0$을 넣으면 $x$절편은 $\\dfrac{${R}}{x_{1}}$이므로 $\\dfrac{${R}}{x_{1}}=${d}$, 곧 $x_{1}=${x1}$이다.`,
+          `$x$절편이 있으므로 $x_{1}\\ne 0$이고, $y=0$을 넣으면 $x$절편은 $\\dfrac{${R}}{x_{1}}$이므로 $\\dfrac{${R}}{x_{1}}=${d}$, 곧 $x_{1}=${x1}$이다.`,
           `$x$절편의 식은 세웠으나 $x_{1}$을 잘못 셈하였다. 앞의 식이 틀려도 그 식으로 바르게 셈하였으면 다시 깎지 않는다.`,
           `접선이 점 $(${d}, 0)$을 지나므로 $${d}x_{1}=${R}$로 구해도 된다.`,
           `$x$절편을 $\\dfrac{${R}}{y_{1}}$로 보아 $y_{1}$의 값으로 놓았다.`,
           undefined,
-          { evidence: "x₁ 의 값" },
+          { evidence: "$x_{1}$의 값" },
         ],
         [
           `$y_{1}^{2}=${R}-${x1 * x1}=${y1 * y1}$이므로 $y_{1}=${y1}$ 또는 $y_{1}=${-y1}$이다.`,

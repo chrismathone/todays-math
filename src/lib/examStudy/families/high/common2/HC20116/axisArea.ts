@@ -13,6 +13,7 @@ import { spec } from "../../spec";
 import {
   gcd2,
   pick,
+  pointShape,
   poly,
   pt,
   readEq,
@@ -171,8 +172,11 @@ export const axisArea = spec<Args>({
     same: (...a) => {
       const [br, aa, b, u, v] = a;
       const s = solve(...a);
+      // 이 유형 안에서는 반지름과 중심에서 접점까지의 꼴이 같으면 같은 문항(첫 검토 2-3 — 42 · 44 의 원 50 과 (5, 5) · (−5, 5)).
+      // 16-2 와 같은 원 · 같은 접점은 16-2 가 피한다(kit `LATER_SHAPES`)
+      const own = `h2f16:areashape:${pointShape(u, v, s.R)}`;
       return br
-        ? [`h2f16:axarea1:${aa}|${b}|${s.R}|${s.x1}|${s.y1}`]
+        ? [`h2f16:axarea1:${aa}|${b}|${s.R}|${s.x1}|${s.y1}`, own]
         : (() => {
             // 부호 · 맞바꿈 · 배수(닮음)는 같은 문항(지시 6) — 접점의 방향만 본다
             const g0 = gcd2(Math.abs(u), Math.abs(v)) || 1;
@@ -182,6 +186,7 @@ export const axisArea = spec<Args>({
             return [
               `h2f16:axarea:${s.R}|${Math.abs(u * v)}`,
               `h2f16:axdir:${p}|${q}`,
+              own,
             ];
           })();
     },

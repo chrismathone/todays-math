@@ -2,18 +2,20 @@
  * 16-7 기울기가 주어진 접선의 접점 (응용 · 단답형 · 그림 없음). 설계 §3 · 묶음 «접점».
  *
  * 판단: 접점 P 에서 반지름 CP 는 접선에 수직이다 → 직선 CP 의 기울기는 −1/m → 원과 연립해 접점 둘 → 각 접점에서의 접선의
- * y절편으로 발문이 고른 접선(y절편이 큰 것 / 작은 것)을 정한다 → 그 접점 (a, b) 의 a + b.
+ * y절편으로 발문이 고른 접선(y절편이 큰 것 / 작은 것)을 정한다 → 그 접점 (a, b) 의 a + 2b(첫 검토 2-1 — a + b 는 역수를 빠뜨린 점과 같았다).
  * 갈래: 원점 중심 / 중심이 원점이 아님(해설은 «평행이동»을 쓰지 않는다 — 총괄 HC20116 지시 1).
  * 두 접점 가운데 고른 쪽과 묻는 쪽(큰 · 작은)을 고르게(지시 4 — 한쪽만 구해도 늘 맞는 물음을 막는다).
  * 핵심 실수(`test` — 끝까지 셈한 값이 정답과 다름): 다른 접점 · 접점을 y절편의 점 (0, n) 으로 · 반지름의 기울기를 m 으로(접선과
- * 나란한 방향의 두 점).
+ * 나란한 방향의 두 점) · 역수를 빠뜨리고 부호만 바꿈(가로 · 세로가 바뀐 점) · 중심의 부호를 반대로.
  * 같은 문항 열쇠: `h2f16:tp:r²|u|v`(u, v 는 중심에서 접점까지, 작은 것 먼저) — 두 갈래 함께(옮긴 것은 같은 문항) · 16-10 평행 갈래도.
  */
 import { E, n as num, need, res } from "../../check";
 import { spec } from "../../spec";
 import {
   is345,
+  LATER_SHAPES,
   pick,
+  pointShape,
   pt,
   readEq,
   scrub,
@@ -53,13 +55,21 @@ function solve(...g: Args) {
   const small = big === P ? Q : P;
   const chosen = ask ? small : big;
   const other = ask ? big : small;
-  const answer = chosen.x0 + chosen.y0;
+  // 묻는 값은 a + 2b — a + b 는 역수를 빠뜨려 가로 · 세로가 바뀐 점에서도 같았다(첫 검토 2-1)
+  const f = (x: number, y: number) => x + 2 * y;
+  const answer = f(chosen.x0, chosen.y0);
+  const t = chosen.t;
   const slips: Record<string, number> = {
-    other: other.x0 + other.y0,
-    intercept: chosen.n,
+    other: f(other.x0, other.y0),
+    intercept: 2 * chosen.n,
     // 반지름의 기울기를 m 으로: 중심에서 (v, −u) 방향의 두 점
-    para1: h + v + (k - u),
-    para2: h - v + (k + u),
+    para1: f(h + v, k - u),
+    para2: f(h - v, k + u),
+    // 역수를 빠뜨리고 부호만 바꿈(−1/m 대신 −m): 중심에서 가로 · 세로가 바뀐 점
+    recip1: f(h + t * v, k + t * u),
+    recip2: f(h - t * v, k - t * u),
+    // 중심의 부호를 반대로(원점 중심이면 없는 실수)
+    centre: h || k ? f(-h + t * u, -k + t * v) : NaN,
   };
   return { R, m, chosen, other, answer, slips, same: close(P.n, Q.n) };
 }
@@ -72,6 +82,8 @@ function bad(...g: Args): string | false {
   if (u === 0 || v === 0) return "접선이 축과 나란함";
   const s = solve(...g);
   if (usedBefore(h, k, s.R)) return "앞 차시의 원";
+  if (LATER_SHAPES.forContact.has(pointShape(u, v, s.R)))
+    return "16-10 과 같은 원 · 같은 접점(첫 검토 2-3 — 46 · 66)";
   if (s.same) return "두 접선의 y절편이 같음";
   if (s.answer === 0) return "답이 0";
   for (const [key, w] of Object.entries(s.slips))
@@ -141,13 +153,13 @@ export const contactPoint = spec<Args>({
   bundle: "접점",
   prompt: ASK.map(
     (w) =>
-      `원 $@$에 접하고 기울기가 $@$인 두 직선 가운데 $y$절편이 ${w} 직선의 접점의 좌표를 $(a, b)$라 할 때, $a+b$의 값을 구하시오.`,
+      `원 $@$에 접하고 기울기가 $@$인 두 직선 가운데 $y$절편이 ${w} 직선의 접점의 좌표를 $(a, b)$라 할 때, $a+2b$의 값을 구하시오.`,
   ),
   args: [],
   more: {
     domain:
       "원점 중심 · 중심이 원점이 아닌 원(중심 −4 ~ 4 의 정수 좌표) · 접점은 중심에서 가로 · 세로가 0 이 아닌 정수만큼 떨어짐(반지름의 제곱 50 이하 · 앞 차시가 쓴 원은 뺀다) · 답이 0 이 아님",
-    when: "다른 접점의 값 · 접점을 y절편의 점으로 본 값 · 반지름의 기울기를 m 으로 둔 두 점의 값이 정답과 다르다.",
+    when: "다른 접점의 값 · 접점을 y절편의 점으로 본 값 · 반지름의 기울기를 m 으로 둔 두 점의 값 · 역수를 빠뜨려 가로 · 세로가 바뀐 두 점의 값 · 중심의 부호를 반대로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "반지름과 접선의 수직 · 수직인 두 직선의 기울기 · 직선과 원의 연립 · 접선의 y절편",
     each: all,
@@ -198,7 +210,7 @@ export const contactPoint = spec<Args>({
         `원의 중심을 $\\mathrm{C}${C}$, 접점을 $\\mathrm{P}$라 하면 반지름 $\\mathrm{CP}$는 접선에 수직이므로 직선 $\\mathrm{CP}$의 기울기는 $${m}$과 곱하여 $-1$이 되는 $${perp}$이고, 직선 $\\mathrm{CP}$는 $${lineCP}$이다.`,
         `이 직선을 원의 방정식에 넣으면 $\\left(1+${surd(v * v, u * u, 1).text}\\right)${X2}=${s.R}$, 곧 $${X2}=${u * u}$이므로 두 접점은 $${pt(A!.x0, A!.y0)}$, $${pt(B!.x0, B!.y0)}$이다.`,
         `기울기가 $${m}$인 접선의 $y$절편은 $${yMinusMx}$의 값이므로, 점 $${pt(A!.x0, A!.y0)}$에서 $${nText(A!.n)}$, 점 $${pt(B!.x0, B!.y0)}$에서 $${nText(B!.n)}$이다.`,
-        `따라서 $y$절편이 ${ASK[ask]} 접선의 접점은 $${pt(s.chosen.x0, s.chosen.y0)}$이고, $a+b=${s.chosen.x0}${s.chosen.y0 < 0 ? "" : "+"}${s.chosen.y0}=${s.answer}$이다.`,
+        `따라서 $y$절편이 ${ASK[ask]} 접선의 접점은 $${pt(s.chosen.x0, s.chosen.y0)}$이고, $a+2b=${s.chosen.x0}+2\\times ${s.chosen.y0 < 0 ? `(${s.chosen.y0})` : s.chosen.y0}=${s.answer}$이다.`,
       ],
     });
   },
@@ -233,5 +245,5 @@ function byText(ask: number, C0: string, m0: string): number {
   const big = P.n > Q.n ? P : Q;
   const small = big === P ? Q : P;
   const ch = ask ? small : big;
-  return Math.round((ch.x0 + ch.y0) * 1e9) / 1e9;
+  return Math.round((ch.x0 + 2 * ch.y0) * 1e9) / 1e9;
 }

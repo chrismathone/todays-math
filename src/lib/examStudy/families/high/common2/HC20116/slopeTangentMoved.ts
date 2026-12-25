@@ -6,7 +6,8 @@
  * 해설 · 오답 설명은 «평행이동» · «옮긴다»를 쓰지 않는다(총괄 HC20116 지시 1 — 뒤 차시).
  * 갈래: 기울기가 정수 / 분수(분수는 y절편이 유리수인 것만 — 지면의 수가 거칠지 않게). 묻는 쪽은 반씩.
  * 오답(같은 기울기의 직선 — 끝까지 셈함): 다른 쪽 접선 · b − ma 를 더하지 않음(원점 중심의 공식 그대로) · 중심의 부호를 바꿔 읽음 ·
- * b + ma 로 셈함(그래서 중심이 y축 위인 원은 빠진다). 보기가 수가 아니라 정답의 자리는 공용 코드가 문항 차례로 돌린다.
+ * x좌표의 부호만 바꿔 넣음(b + ma — 그래서 중심이 y축 위인 원은 빠진다). 근호가 남는 문항은 이 넷째 대신 «중심의 부호를 반대로 보고
+ * 반대쪽 접선»을 둔다(첫 검토 1-2 — 근호 앞의 부호가 다른 보기가 둘이고 둘 다 짝이 있다). 정답의 자리는 공용 코드가 문항 차례로 돌린다.
  * 같은 문항 열쇠: `slopeKey(r², |p|, |q|)` — 중심만 다른 원은 16-1 · 16-3 · 16-8 의 원점 중심 문항과 같은 문항이다.
  */
 import { E, eq, need, res } from "../../check";
@@ -20,6 +21,7 @@ import {
   rootText,
   scrub,
   slopeKey,
+  slopeScaled,
   slopeText,
   span,
   splitRoot,
@@ -87,10 +89,17 @@ function solve(...g: Args) {
       n: { base: -N0, c: s, N: R * S, q },
       why: "중심의 좌표의 부호를 바꿔 읽었다.",
     },
-    {
-      n: { base: k * q + p * h, c: s, N: R * S, q },
-      why: "$b-ma$에서 $ma$의 부호를 바꿔 $b+ma$로 셈하였다.",
-    },
+    // 근호가 남으면 근호 앞의 부호가 다른 보기가 다른 쪽 접선 하나뿐이라 짝으로 정답이 남는다 — 중심의 부호를 반대로 보고 반대쪽 접선을
+    // 고른 것을 넣어 근호 앞의 부호가 다른 보기를 둘 다 짝이 있게 한다(첫 검토 1-2). 유리수로 합쳐지면 x좌표의 부호만 바꾼 것.
+    isSq(R * S)
+      ? {
+          n: { base: k * q + p * h, c: s, N: R * S, q },
+          why: "거리의 식에 중심을 넣을 때 $x$좌표의 부호만 바꿔 넣었다.",
+        }
+      : {
+          n: { base: -N0, c: -s, N: R * S, q },
+          why: `중심의 좌표의 부호를 바꿔 읽고, $y$절편이 ${ASK[1 - ask]} 것을 골랐다.`,
+        },
   ];
   const seen = [valueOf(answer)];
   const wrongs: Cand[] = [];
@@ -109,12 +118,26 @@ function bad(...g: Args): string | false {
   if (br !== (q === 1 ? 0 : 1)) return "갈래와 기울기가 맞지 않음";
   if (ask !== 0 && ask !== 1) return "묻는 쪽";
   if (h === 0 && k === 0) return "중심이 원점";
+  // x좌표의 부호만 바꾼 실수가 답과 같아지는 원(첫 검토 판에서도 빠졌다 — 넷째 보기를 바꿔도 그대로 뺀다)
+  if (h === 0) return "중심이 y축 위";
   if (R < 2 || usedBefore(h, k, R)) return "앞 차시의 원";
   if (gcd2(Math.abs(p), q) !== 1) return "기울기가 약분됨";
   const s = solve(...g);
   if (br === 1 && !isSq(R * s.S)) return "분수 기울기의 y절편이 무리수";
   if (s.N0 === 0) return "중심이 원점을 지나는 기울기 m 의 직선 위";
   if (s.wrongs.length < 4) return "서로 다른 오답 넷이 없다";
+  // 근호 앞의 부호 가드(첫 검토 1-2): 근호 앞의 부호가 정답과 다른 보기가 둘 이상이고, 저마다 같은 유리수 부분을 가진 바른 부호의 짝이 있다
+  if (!isSq(R * s.S)) {
+    const all = [s.answer, ...s.wrongs.map((w) => w.n)];
+    const flip = all.filter((n) => n.c !== s.answer.c);
+    if (flip.length < 2) return "근호 앞의 부호가 다른 보기가 하나뿐";
+    if (
+      !flip.every((f) =>
+        all.some((n) => n.c === s.answer.c && n.base === f.base),
+      )
+    )
+      return "짝이 없는 근호 앞의 부호 보기";
+  }
   if (Math.abs(valueOf(s.answer)) > 30) return "y절편이 큼";
   return false;
 }
@@ -207,7 +230,10 @@ export const slopeTangentMoved = spec<Args>({
     each: all,
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
-    same: (...a) => [slopeKey(a[4], a[5], a[6])],
+    same: (...a) => [
+      slopeKey(a[4], a[5], a[6]),
+      slopeScaled(KEY, a[4], a[5], a[6]),
+    ],
     count: 8,
     audit(...a) {
       const [, ask, h, k, R, p, q] = a;

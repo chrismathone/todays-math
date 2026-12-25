@@ -16,6 +16,8 @@ import {
   gcd2,
   is345,
   pick,
+  pointShape,
+  RESERVED_SHAPES,
   poly,
   pt,
   readEq,
@@ -66,6 +68,8 @@ function bad(...g: Args): string | false {
   if (u === 0 || v === 0) return "반지름이 축과 나란함";
   const s = solve(...g);
   if (usedBefore(a, b, s.R)) return "앞 차시의 원";
+  if (RESERVED_SHAPES.point.has(pointShape(u, v, s.R)))
+    return "첫 검토로 빠진 16-2 문항의 꼴";
   if (s.C === 0) return "접선이 원점을 지남";
   if (Math.abs(s.value) > 40) return "답이 큼";
   for (const [k, w] of Object.entries(s.slips))

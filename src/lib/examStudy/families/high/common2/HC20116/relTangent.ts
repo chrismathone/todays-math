@@ -2,11 +2,12 @@
  * 16-3 평행 · 수직 조건으로 정한 접선 — 원점 중심 (기본 · 단답형 · 그림 없음). 설계 §3 · 묶음 «기울기».
  *
  * 판단: 주어진 직선 ax + by = 0 의 기울기 −a/b → 평행이면 같은 기울기, 수직이면 기울기의 곱이 −1 → 원 x² + y² = r² 에 접하는
- * 기울기 m 의 직선 y = mx ± r√(m² + 1) → 발문이 고른 쪽(y절편이 큰 것 / 작은 것)의 y절편.
+ * 기울기 m 의 직선 y = mx ± r√(m² + 1) → 발문이 고른 쪽(y절편이 큰 것 / 작은 것)의 x절편. 원점 중심이면 y절편은 |m| 으로만
+ * 정해지므로 기울기의 부호를 틀려도 y절편은 맞는다 — x절편을 물어 그 실수를 거른다(첫 검토 2-2).
  * 갈래: 평행 / 수직. 묻는 쪽(큰 것 · 작은 것)은 반씩(총괄 HC20116 지시 4 — 한쪽 부호만 구해도 늘 맞는 물음을 막는다).
  * 주어진 직선은 원점을 지난다(상수항이 답에 쓰이지 않는 수가 되지 않게). |m| = 1 은 뺀다(평행 · 수직을 바꿔도 답이 같다).
- * 핵심 실수(`test` — 끝까지 셈한 값이 정답과 다름): 평행 · 수직을 바꿈 · r 자리에 r² · 근호를 빠뜨려 r(m² + 1) ·
- * √(m² + 1) 로 나눔 · 다른 쪽 접선.
+ * 핵심 실수(`test` — 끝까지 셈한 값이 정답과 다름): 평행 · 수직을 바꿈 · 기울기의 부호를 틀림 · r 자리에 r² · 근호를 빠뜨려 r(m² + 1) ·
+ * √(m² + 1) 로 나눔 · 다른 쪽 접선 · y절편을 답으로.
  * 같은 문항 열쇠: `slopeKey(r², |p|, |q|)` — 16-1 · 16-4 · 16-8 과 함께.
  */
 import { E, eq, need, res } from "../../check";
@@ -19,6 +20,7 @@ import {
   rootText,
   scrub,
   slopeKey,
+  slopeScaled,
   slopeLine,
   slopeText,
   span,
@@ -41,21 +43,30 @@ function slopeOf(rel: number, a: number, b: number): [number, number] {
   return [p, q];
 }
 
+/** 기울기 p/q 이고 y절편이 n(값)인 직선의 x절편 −nq/p */
+const xCut = (n: number, p: number, q: number) => (-n * q) / p;
+
 function solve(...g: Args) {
   const [rel, ask, R, a, b] = g;
   const s = ask ? -1 : 1;
   const [p, q] = slopeOf(rel, a, b);
   const S = p * p + q * q;
-  const answer = surd(s, q, R * S);
+  const yCut = surd(s, q, R * S);
+  // x절편 = −(s r√S / q)·q/p = −s r√S / p
+  const answer = surd(-s, p, R * S);
   const [p2, q2] = slopeOf(1 - rel, a, b);
   const slips = {
-    rel: surd(s, q2, R * (p2 * p2 + q2 * q2)).value,
-    square: surd(s * R, q, S).value,
-    noRoot: surd(s * S, q * q, R).value,
-    divide: surd(s * q, S, R * S).value,
+    rel: xCut(surd(s, q2, R * (p2 * p2 + q2 * q2)).value, p2, q2),
+    // 기울기의 부호를 틀림(수직이면 −1 을 곱하지 않음 · 평행이면 주어진 기울기의 부호를 바꿈) — 첫 검토 2-2
+    sign: xCut(yCut.value, -p, q),
+    square: xCut(surd(s * R, q, S).value, p, q),
+    noRoot: xCut(surd(s * S, q * q, R).value, p, q),
+    divide: xCut(surd(s * q, S, R * S).value, p, q),
     other: -answer.value,
+    // 물음을 y절편으로 읽음
+    yCut: yCut.value,
   };
-  return { p, q, S, answer, slips };
+  return { p, q, S, answer, yCut, slips };
 }
 
 function bad(...g: Args): string | false {
@@ -67,6 +78,11 @@ function bad(...g: Args): string | false {
   if (a === Math.abs(b)) return "기울기가 ±1";
   if (R < 2 || usedBefore(0, 0, R)) return "앞 차시의 원";
   const s = solve(...g);
+  // 접점이 정수인 점이면 원 위의 점에서의 접선 · 넓이 유형과 같은 접선이 된다(첫 검토 2-3 — 원 13 과 점 (3, 2))
+  const sq = (n: number) =>
+    Number.isInteger(n) && Number.isInteger(Math.sqrt(n));
+  if (sq((R * s.p * s.p) / s.S) && sq((R * s.q * s.q) / s.S))
+    return "접점이 정수인 점";
   for (const [k, v] of Object.entries(s.slips))
     if (Math.abs(v - s.answer.value) < 1e-9)
       return `실수(${k})의 값이 정답과 같다`;
@@ -135,7 +151,7 @@ export const relTangent = spec<Args>({
   prompt: REL.flatMap((w) =>
     ASK.map(
       (v) =>
-        `원 $x^{2}+y^{2}=@$에 접하고 직선 $@$에 ${w === "평행" ? "평행한" : "수직인"} 두 직선 가운데 $y$절편이 ${v} 직선의 $y$절편을 구하시오.`,
+        `원 $x^{2}+y^{2}=@$에 접하고 직선 $@$에 ${w === "평행" ? "평행한" : "수직인"} 두 직선 가운데 $y$절편이 ${v} 직선의 $x$절편을 구하시오.`,
     ),
   ),
   args: [],
@@ -150,7 +166,7 @@ export const relTangent = spec<Args>({
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const s = solve(...a);
-      return [slopeKey(a[2], s.p, s.q)];
+      return [slopeKey(a[2], s.p, s.q), slopeScaled(KEY, a[2], s.p, s.q)];
     },
     count: 8,
     audit(...a) {
@@ -165,7 +181,7 @@ export const relTangent = spec<Args>({
     drop: (...a) => {
       const s = solve(...a);
       const [, ask, R] = a;
-      return `$${surd(ask ? -s.q : s.q, s.S, R * s.S).text}$`;
+      return `$${surd((ask ? 1 : -1) * s.q * s.q, s.S * s.p, R * s.S).text}$`;
     },
   },
   make(...g) {
@@ -179,7 +195,7 @@ export const relTangent = spec<Args>({
       s.q === 1 ? `${s.p * s.p}` : `\\dfrac{${s.p * s.p}}{${s.q * s.q}}`;
     const root = surd(1, s.q, s.S).text;
     const c = surd(1, s.q, R * s.S).text;
-    const chosen = slopeLine(s.p, s.q, s.answer);
+    const chosen = slopeLine(s.p, s.q, s.yCut);
     return scrub({
       branch: REL[rel]!,
       form: rel * 2 + ask,
@@ -193,7 +209,7 @@ export const relTangent = spec<Args>({
         }`,
         `원 $x^{2}+y^{2}=${R}$의 반지름의 길이는 $r=${r}$이다. 기울기가 $m$인 직선을 $y=${slopeText(s.p, s.q, true)}x+n$이라 하면, 원에 접할 때 중심 $(0, 0)$과 이 직선 사이의 거리가 $r$이므로 $\\dfrac{|n|}{\\sqrt{m^{2}+1}}=r$, 곧 $n=\\pm r\\sqrt{m^{2}+1}$이다.`,
         `$m^{2}+1=${m2}+1$이므로 $\\sqrt{m^{2}+1}=${root}$이고, $r\\sqrt{m^{2}+1}=${r}\\times ${root}=${c}$이다. 곧 $n=${c}$ 또는 $n=-${c}$이다.`,
-        `따라서 $y$절편이 ${ASK[ask]} 접선은 $${chosen}$이고, 그 $y$절편은 $${s.answer.text}$이다.`,
+        `따라서 $y$절편이 ${ASK[ask]} 접선은 $${chosen}$이다. $y=0$을 넣으면 이 직선의 $x$절편은 $${s.answer.text}$이다.`,
       ],
     });
   },
@@ -217,10 +233,11 @@ function byText(form: number, R0: string, L0: string) {
   const ask = form & 1;
   let [p, q] = rel ? [b, a] : [-a, b];
   if (q < 0) [p, q] = [-p, -q];
-  const n = surd(ask ? -1 : 1, q, R * (p * p + q * q));
+  // y절편 ±r√(p² + q²)/q 의 x절편 ∓r√(p² + q²)/p
+  const x = surd(ask ? 1 : -1, p, R * (p * p + q * q));
   return {
-    value: n.value,
-    text: n.text,
+    value: x.value,
+    text: x.text,
     m: slopeText(p, q),
     c: surd(1, q, R * (p * p + q * q)).text,
   };

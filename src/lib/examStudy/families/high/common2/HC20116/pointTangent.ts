@@ -9,7 +9,19 @@
  */
 import { E, n as num, need, res } from "../../check";
 import { spec } from "../../spec";
-import { ft, pick, poly, pt, rootText, scrub, span, usedBefore } from "./kit";
+import {
+  ft,
+  LATER_SHAPES,
+  pick,
+  pointScaled,
+  pointShape,
+  poly,
+  pt,
+  rootText,
+  scrub,
+  span,
+  usedBefore,
+} from "./kit";
 
 const KEY = "circle-tangent-point-origin";
 /** 꼴(0 y절편 · 1 지나는 점) · 반지름의 제곱 · 접점 · 지나는 점의 x좌표 t(꼴 1) */
@@ -39,6 +51,8 @@ function bad(...g: Args): string | false {
   if (x1 === 0 || y1 === 0) return "접점이 축 위";
   if (x1 * x1 + y1 * y1 !== R) return "점이 원 위에 있지 않음";
   if (usedBefore(0, 0, R)) return "앞 차시의 원";
+  if (LATER_SHAPES.forPoint.has(pointShape(x1, y1, R)))
+    return "뒤 유형(넓이 · 접점 · 조건을 만족하는 점)과 같은 원 · 같은 접점";
   if (form === 0 && t !== 0) return "꼴 0 은 t 없음";
   if (form === 1 && (t === 0 || t === x1)) return "t 가 0 이거나 접점";
   const s = solve(...g);
@@ -82,6 +96,26 @@ export const all = () =>
     const out: Args[] = [];
     for (let i = 0; lanes.some((l) => i < l.length); i++)
       for (const l of lanes) if (i < l.length) out.push(l[i]!);
+    // 첫 검토가 같은 원 · 같은 접점으로 뺀 넷을 채울 넓은 모음(r² 51 ~ 75, 좌표 ±8) — 뒤에 붙여 앞의 차례를 바꾸지 않는다
+    const wide: [number, number, number][] = [];
+    for (const R of span(51, 75)) {
+      if (usedBefore(0, 0, R)) continue;
+      for (const x1 of span(-8, 8))
+        for (const y1 of span(-8, 8))
+          if (x1 && y1 && x1 * x1 + y1 * y1 === R) wide.push([R, x1, y1]);
+    }
+    const more = (form: number, tag: string) => {
+      const list: Args[] = [];
+      for (const [R, x1, y1] of wide)
+        for (const t of form ? span(-6, 6) : [0]) {
+          const g: Args = [form, R, x1, y1, t];
+          if (!bad(...g)) list.push(g);
+        }
+      return pick(list, `${KEY}:${tag}`, 40);
+    };
+    const extra = [more(0, "wide-y"), more(1, "wide-pass")];
+    for (let i = 0; extra.some((l) => i < l.length); i++)
+      for (const l of extra) if (i < l.length) out.push(l[i]!);
     return out;
   })());
 
@@ -120,7 +154,11 @@ export const pointTangent = spec<Args>({
     same: (...a) => {
       const [, R, x1, y1] = a;
       const [u, v] = [Math.abs(x1), Math.abs(y1)].sort((p, q) => p - q);
-      return [`h2f16:onpt:${R}|${u}|${v}`];
+      // 배수는 같은 물음끼리만 같은 문항(첫 검토 1-4 · 2-3 — 19 와 20 은 묻는 것이 달라 남긴다)
+      return [
+        `h2f16:onpt:${R}|${u}|${v}`,
+        pointScaled(`${KEY}:${a[0]}`, x1, y1, R),
+      ];
     },
     count: 8,
     // 묶음의 바탕(접점의 좌표를 제자리에 넣음)을 빼면 바꿔 넣은 값
@@ -139,12 +177,19 @@ export const pointTangent = spec<Args>({
     ];
     const ax = x1 * x;
     const rest = R - ax;
+    // y₁ = 1 이면 «곧 k=13이므로 k=13» 처럼 겹치므로 바로 맺는다(첫 검토 2-7)
     const kLine = form
       ? `이 접선이 점 $(${t}, k)$를 지나므로 $x=${t}$, $y=k$를 넣으면 $${poly([
           [ax, ""],
           [y1, "k"],
-        ])}=${R}$, 곧 $${poly([[y1, "k"]])}=${rest}$이므로 $k=${ft(s.answer)}$이다.`
-      : `$y$절편은 $x=0$일 때의 $y$의 값이므로 $${poly([[y1, "y"]])}=${R}$, 곧 $y=${ft(s.answer)}$이다.`;
+        ])}=${R}$${
+          y1 === 1
+            ? `에서 $k=${ft(s.answer)}$이다.`
+            : `, 곧 $${poly([[y1, "k"]])}=${rest}$이므로 $k=${ft(s.answer)}$이다.`
+        }`
+      : y1 === 1
+        ? `$y$절편은 $x=0$일 때의 $y$의 값이므로 $y=${ft(s.answer)}$이다.`
+        : `$y$절편은 $x=0$일 때의 $y$의 값이므로 $${poly([[y1, "y"]])}=${R}$, 곧 $y=${ft(s.answer)}$이다.`;
     return scrub({
       branch: FORM[form]!,
       form,

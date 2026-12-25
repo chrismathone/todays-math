@@ -121,6 +121,59 @@ export const slopeKey = (R: number, p: number, q: number) => {
   const [u, v] = [Math.abs(p) / g, Math.abs(q) / g].sort((x, y) => x - y);
   return `h2f16:slope:${R}|${u}|${v}`;
 };
+/**
+ * 한 유형 안에서만 쓰는 열쇠: 반지름의 제곱을 제곱 인수를 지운 수로 적는다 — 반지름의 비가 유리수인 두 원(9 와 25)은 늘인 같은 문항이다
+ * (첫 검토 1-3). 유형이 다르면 묻는 것이 달라 남긴다(첫 검토 2-3).
+ */
+export const slopeScaled = (type: string, R: number, p: number, q: number) =>
+  slopeKey(splitRoot(R)[1], p, q).replace(
+    "h2f16:slope:",
+    `h2f16:slopeS:${type}:`,
+  );
+
+/** 중심에서 접점까지 (u, v) 와 r² 를 부호 · 맞바꿈으로 지운 꼴 «r²|작은|큰» */
+export function pointShape(u: number, v: number, R: number) {
+  const [a, b] = [Math.abs(u), Math.abs(v)].sort((x, y) => x - y);
+  return `${R}|${a}|${b}`;
+}
+
+/**
+ * 원 위의 점에서의 접선 · 넓이 · 접점 · 조건을 만족하는 점은 같은 원과 같은 접점의 모양을 함께 쓰지 않는다(첫 검토 2-3).
+ * 고르는 차례가 앞인 유형(16-2 · 16-7)이 새로 고를 때, 뒤 유형(16-5 · 16-6 · 16-7 · 16-10)이 2026-12-26 첫 검토 판(`34dcebad1`)에서
+ * 쓴 꼴을 피한다 — 앞 유형이 이기면 검토를 통과한 뒤 유형의 문항이 바뀌기 때문이다. 뒤 유형의 문항이 바뀌면 이 목록을 다시 뽑는다.
+ */
+export const LATER_SHAPES = {
+  // 16-5 · 16-6 · 16-7 · 16-10 이 쓴 꼴 — 16-2 가 피한다. 16-2 가 남기는 문항의 꼴(45|3|6 · 5|1|2 — 검토가 짝으로 짚지 않았다)은 뺐다
+  forPoint: new Set(
+    (
+      "29|2|5 50|1|7 41|4|5 18|3|3 25|3|4 37|1|6 26|1|5 34|3|5 " + // 16-5
+      "20|2|4 50|5|5 17|1|4 13|2|3 " + // 16-6
+      "40|2|6 " + // 16-7
+      "40|2|6 20|2|4 13|2|3 25|3|4"
+    ) // 16-10
+      .split(" "),
+  ),
+  // 16-10 이 쓴 꼴 — 16-7 이 피한다. 16-7 이 남기는 40|2|6(검토가 남겨도 된다고 한 짝)은 뺐다
+  forContact: new Set("45|3|6 20|2|4 13|2|3 25|3|4 5|1|2".split(" ")),
+};
+/**
+ * 첫 검토로 빠진 16-2 · 16-7 문항이 쥐고 있던 꼴. 뒤 유형(16-5 · 16-10)은 그 열쇠에 막혀 지금 문항을 골랐으므로, 빠진 뒤에도 계속 피해
+ * 검토를 통과한 문항이 바뀌지 않게 한다.
+ */
+export const RESERVED_SHAPES = {
+  // 빠진 16-2 의 21 · 22 · 23 · 24 — 16-5 가 피한다(같은 열쇠 `onpt`)
+  point: new Set("40|2|6 17|1|4 20|2|4 13|2|3".split(" ")),
+  // 빠진 16-7 의 46 — 16-10 이 피한다(같은 열쇠 `tp`)
+  contact: new Set(["45|3|6"]),
+};
+/** 한 유형 안에서만 쓰는 열쇠: 위의 꼴에서 배수까지 지운다(첫 검토 1-4 — 원 10 과 점 (3, 1) 은 원 40 과 점 (−6, 2) 를 줄인 것) */
+export function pointScaled(type: string, u: number, v: number, R: number) {
+  let [a, b] = [Math.abs(u), Math.abs(v)].sort((x, y) => x - y);
+  let g = gcd2(a, b) || 1;
+  while (g > 1 && (a % g !== 0 || b % g !== 0 || R % (g * g) !== 0)) g--;
+  [a, b] = [a / g, b / g];
+  return `h2f16:pshapeS:${type}:${R / (g * g)}|${a}|${b}`;
+}
 
 /** 3 : 4 : 5 닮음꼴의 기울기(총괄 HC20116 지시 5 — 유형마다 절반까지) */
 export const is345 = (p: number, q: number) => {

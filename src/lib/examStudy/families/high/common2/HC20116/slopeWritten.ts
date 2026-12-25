@@ -20,6 +20,7 @@ import {
   rootText,
   scrub,
   slopeKey,
+  slopeScaled,
   slopeLine,
   slopeText,
   span,
@@ -63,6 +64,12 @@ function bad(...g: Args): string | false {
   if (a === Math.abs(b)) return "기울기가 ±1";
   if (R < 2 || usedBefore(0, 0, R)) return "앞 차시의 원";
   const s = solve(...g);
+  // 접점이 정수인 점이면 원 위의 점에서의 접선 · 넓이 유형과 같은 접선이 된다(첫 검토 2-3 · 16-3 과 같음)
+  const sq = (n: number) =>
+    Number.isInteger(n) && Number.isInteger(Math.sqrt(n));
+  const S = s.p * s.p + s.q * s.q;
+  if (sq((R * s.p * s.p) / S) && sq((R * s.q * s.q) / S))
+    return "접점이 정수인 점";
   for (const [k, v] of Object.entries(s.slips))
     if (Math.abs(v - s.c.value) < EPS) return `실수(${k})의 값이 정답과 같다`;
   if (s.c.rational && [R, a, Math.abs(b)].includes(s.c.value))
@@ -142,7 +149,14 @@ export const slopeWritten = spec<Args>({
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const s = solve(...a);
-      return [slopeKey(a[1], s.p, s.q)];
+      // |기울기|가 같거나 역수인 문항은 한 유형에 둘까지 — 평행 하나 · 수직 하나(첫 검토 2-3 · 총괄: 25 · 27 · 30)
+      const g = gcd2(Math.abs(s.p), s.q) || 1;
+      const [u, v] = [Math.abs(s.p) / g, s.q / g].sort((x, y) => x - y);
+      return [
+        slopeKey(a[1], s.p, s.q),
+        slopeScaled(KEY, a[1], s.p, s.q),
+        `h2f16:sclass:${KEY}:${u}|${v}|${a[0]}`,
+      ];
     },
     count: 6,
     audit(...a) {
@@ -173,6 +187,13 @@ export const slopeWritten = spec<Args>({
     const answer = answerOf(s.p, s.q, s.c);
     const [p2, q2] = slopeOf(1 - rel, a, b);
     const swapped = slopeText(p2, q2);
+    // 접선을 Ax + By + k = 0 으로 두는 길 · 접점을 두는 길(첫 검토 2-4 — 기준 2 의 허용 풀이)
+    const [A, B] = rel ? (b > 0 ? [b, -a] : [-b, a]) : [a, b];
+    const T = A * A + B * B;
+    const kForm = lineOf(A, B, 0).replace("=0", "");
+    const kAbs = surd(1, 1, R * T).text;
+    const P1 = `(${surd(A, T, R * T).text}, ${surd(B, T, R * T).text})`;
+    const P2 = `(${surd(-A, T, R * T).text}, ${surd(-B, T, R * T).text})`;
     return scrub({
       branch: REL[rel]!,
       form: rel,
@@ -183,26 +204,26 @@ export const slopeWritten = spec<Args>({
         [
           `직선 $${L}$의 기울기가 $${m0}$이므로 ${
             rel
-              ? `수직인 접선은 $${m0}\\times m=-1$에서 $m=${m}$이다.`
+              ? `기울기의 곱이 $-1$인 수직인 접선은 $m=${m}$이다.`
               : `평행한 접선은 $m=${m}$이다.`
           }`,
-          `주어진 직선의 기울기를 잘못 구하였다.`,
-          `접선을 ${rel ? `$${(b > 0 ? lineOf(b, -a, 0) : lineOf(-b, a, 0)).replace("=0", "")}+k=0$` : `$${L.replace("=0", "")}+k=0$`}으로 두어도 이 기준의 점수를 준다.`,
+          `주어진 직선의 기울기와 ${rel ? "수직" : "평행"} 조건 가운데 하나만 바르게 썼다.`,
+          `접선을 $${kForm}+k=0$으로 두어도 이 기준의 점수를 준다.`,
           `${rel ? "수직" : "평행"}인 조건을 ${rel ? "평행" : "수직"}으로 읽어 기울기를 $${swapped}$로 놓았다.`,
           undefined,
           { evidence: "접선의 기울기" },
         ],
         [
-          `$r=${r}$, $\\sqrt{m^{2}+1}=${root}$이다. 접선 $y=${slopeText(s.p, s.q, true)}x+n$과 중심 사이의 거리가 $r$이므로 $\\dfrac{|n|}{\\sqrt{m^{2}+1}}=r$에서 $|n|=${s.c.text}$이다.`,
-          `접하는 조건은 세웠으나 $|n|$을 잘못 셈하였다. 앞의 기울기가 틀려도 그 값으로 바르게 셈하였으면 다시 깎지 않는다.`,
-          `판별식 $D=0$에서 $n^{2}=${n2}$을 얻거나 공식 $y=mx\\pm r\\sqrt{m^{2}+1}$을 바르게 써도 된다(공식이 근거).`,
+          `접선 $y=${slopeText(s.p, s.q, true)}x+n$과 중심 사이의 거리가 반지름 $r=${r}$이므로 $|n|=r\\sqrt{m^{2}+1}=${r}\\times ${root}=${s.c.text}$이다.`,
+          `접하는 조건은 세웠으나 $|n|$을 잘못 셈하였다(틀린 기울기로 바르게 셈한 것은 다시 깎지 않는다).`,
+          `판별식으로 $n^{2}=${n2}$, 접선을 $${kForm}+k=0$으로 두어 $|k|=${kAbs}$, 접점을 $(x_{1}, y_{1})$로 두어 $${P1}$, $${P2}$을 얻어도 된다. 공식 $y=mx\\pm r\\sqrt{m^{2}+1}$을 바르게 적고 값을 넣었으면 근거로 인정한다.`,
           `근호를 빠뜨려 $|n|=r(m^{2}+1)$로 셈하였다.`,
           undefined,
           { evidence: "접하는 조건" },
         ],
         [
           `$n=${s.c.text}$ 또는 $n=-${s.c.text}$이므로 두 접선은 $y=${slopeText(s.p, s.q, true)}x\\pm ${s.c.text}$이다.`,
-          `한 접선만 구하였거나 식을 옮겨 쓰다 틀렸다. 앞의 $|n|$이 틀려도 그 값으로 바르게 썼으면 다시 깎지 않는다.`,
+          `한 접선만 구하였거나 식을 옮겨 쓰다 틀렸다(틀린 $|n|$으로 바르게 쓴 것은 다시 깎지 않는다).`,
           `같은 두 직선을 $ax+by+c=0$ 꼴로 써도 된다.`,
           `$n$의 두 값 가운데 하나만 써서 접선을 하나만 구하였다.`,
           undefined,
