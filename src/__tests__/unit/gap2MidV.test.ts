@@ -126,7 +126,8 @@ const reflect = (p: V, a: V, b: V) => {
   return p.map((x, i) => 2 * f[i]! - x);
 };
 /** 묻는 삼각비 — 마지막 «일 때,» 뒤에 처음 나오는 sin · cos · tan */
-const askedFn = (c: string) => grab(/\\(sin|cos|tan)/, c.split("일 때,").pop()!)[1]!;
+const askedFn = (c: string) =>
+  grab(/\\(sin|cos|tan)/, c.split("일 때,").pop()!)[1]!;
 /** «∠XYZ» 의 세 글자 */
 const angleName = (c: string) => grab(/\\angle ([A-Z])([A-Z])([A-Z])/, c);
 const shoelace = (pts: V[]) =>
@@ -175,7 +176,9 @@ function solveSolid(c: string): number {
   const s = c.includes("정사면체")
     ? numAt(/모서리의 길이가 \$([^$]+)\$인 정사면체/, c)
     : numAt(/한 변의 길이가 \$([^$]+)\$인/, c);
-  const e = c.includes("정사면체") ? s : numAt(/옆모서리의 길이가 모두 \$([^$]+)\$/, c);
+  const e = c.includes("정사면체")
+    ? s
+    : numAt(/옆모서리의 길이가 모두 \$([^$]+)\$/, c);
   const base: V[] = tri
     ? [
         [0, 0, 0],
@@ -188,7 +191,10 @@ function solveSolid(c: string): number {
         [s, s, 0],
         [0, s, 0],
       ];
-  const g = base.reduce((a, p) => a.map((x, i) => x + p[i]! / base.length), [0, 0, 0]);
+  const g = base.reduce(
+    (a, p) => a.map((x, i) => x + p[i]! / base.length),
+    [0, 0, 0],
+  );
   const h = Math.sqrt(e * e - dot(sub(base[0]!, g), sub(base[0]!, g)));
   const O = [g[0]!, g[1]!, h];
   // 옆모서리 OA 와 밑면이 이루는 각 = OA 와 그 그림자 GA 가 이루는 각
@@ -238,7 +244,10 @@ function solveGold(c: string): number {
     const s = numAt(/한 변의 길이가 \$([^$]+)\$인 정오각형/, c);
     // 꼭짓점을 원 위에 놓고 대각선 AC 를 잰다
     const R = s / (2 * Math.sin(36 * D));
-    const p = (k: number) => [R * Math.cos(72 * k * D), R * Math.sin(72 * k * D)];
+    const p = (k: number) => [
+      R * Math.cos(72 * k * D),
+      R * Math.sin(72 * k * D),
+    ];
     return len(sub(p(0), p(2)));
   }
   if (c.includes("108^\\circ")) {
@@ -260,13 +269,16 @@ function solveRight(c: string): number {
       const s = numAt(/\\sin B=([^$,]+)(?:\$|,)/, head);
       tanB = s / Math.sqrt(1 - s * s);
     } else tanB = 1 / numAt(/\\tan A=([^$,]+)(?:\$|,)/, head);
-    const bc = /\\overline\{BC\}=(\d+)/.test(head) ? numAt(/\\overline\{BC\}=(\d+)/, head) : 1;
+    const bc = /\\overline\{BC\}=(\d+)/.test(head)
+      ? numAt(/\\overline\{BC\}=(\d+)/, head)
+      : 1;
     const C = [0, 0];
     const B = [bc, 0];
     const A = [0, bc * tanB];
     const Dp = foot(C, A, B);
     const E = [Dp[0]!, 0];
-    if (c.includes("\\overline{CE}:\\overline{EB}")) return len(sub(E, C)) / len(sub(B, E));
+    if (c.includes("\\overline{CE}:\\overline{EB}"))
+      return len(sub(E, C)) / len(sub(B, E));
     const seg = grab(/\$\\overline\{([A-Z]{2})\}\$의 길이를 구하시오/, c)[1]!;
     const P: Record<string, V> = { A, B, C, D: Dp, E };
     return len(sub(P[seg[0]!]!, P[seg[1]!]!));
@@ -298,7 +310,11 @@ function solveHeight(c: string): number {
   const A = [ab * Math.cos(t), ab * Math.sin(t)];
   const C = [A[0]! + Math.sqrt(ac * ac - A[1]! * A[1]!), 0];
   // 예각삼각형인지 따로 잰다
-  for (const [p, q, r] of [[B, A, C], [A, B, C], [A, C, B]] as V[][])
+  for (const [p, q, r] of [
+    [B, A, C],
+    [A, B, C],
+    [A, C, B],
+  ] as V[][])
     expect(angleAt(p!, q!, r!)).toBeLessThan(Math.PI / 2);
   return fnOf(askedFn(c), angleAt(A, C, B));
 }
@@ -376,7 +392,9 @@ function solveRoot(c: string): number {
       .replace(/\\sin x/g, "s")
       .replace(/\\cos x/g, "c")
       .replace(/\\tan x/g, "t");
-    return latexValue(e, { s: Math.sin(t), c: Math.cos(t), t: Math.tan(t) }) - rhs;
+    return (
+      latexValue(e, { s: Math.sin(t), c: Math.cos(t), t: Math.tan(t) }) - rhs
+    );
   };
   // 범위를 잘게 나눠 근을 모두 찾는다 — 꼭 하나여야 한다
   const roots: number[] = [];
@@ -397,17 +415,18 @@ function solveRoot(c: string): number {
   return fnOf(askedFn(c), roots[0]! * D);
 }
 
-const SOLVE: Record<Id, (c: string, fig?: Record<string, unknown>) => number> = {
-  "M3-160": solveSolid,
-  "M3-161": solveFold,
-  "M3-162": solveGold,
-  "M3-163": solveRight,
-  "M3-164": solveHeight,
-  "M3-165": solveQuarter,
-  "M3-166": solveIso,
-  "M3-167": solveValue,
-  "M3-168": solveRoot,
-};
+const SOLVE: Record<Id, (c: string, fig?: Record<string, unknown>) => number> =
+  {
+    "M3-160": solveSolid,
+    "M3-161": solveFold,
+    "M3-162": solveGold,
+    "M3-163": solveRight,
+    "M3-164": solveHeight,
+    "M3-165": solveQuarter,
+    "M3-166": solveIso,
+    "M3-167": solveValue,
+    "M3-168": solveRoot,
+  };
 
 // ───────────── 시험 ─────────────
 
@@ -418,7 +437,8 @@ describe("midV — 싣는 수와 목록", () => {
       const cap = capOf(id);
       expect(cap).toBeLessThanOrEqual(12);
       const perTag = new Map<string, number>();
-      for (const b of items(id)) perTag.set(b.tag, (perTag.get(b.tag) ?? 0) + 1);
+      for (const b of items(id))
+        perTag.set(b.tag, (perTag.get(b.tag) ?? 0) + 1);
       for (const n of perTag.values()) expect(n).toBeLessThanOrEqual(6);
       expect(targetOf(id).variants).toBe(cap);
       expect(planned(id)).toHaveLength(cap);
@@ -442,9 +462,14 @@ describe("midV — 싣는 수와 목록", () => {
       const id = IDS.find((i) => t.typeKeys.includes(entryOf(i).key))!;
       const rows = buildTargetRows(t as Target, plan.seedBase);
       expect(rows).toHaveLength(capOf(id) * 2);
-      expect(rows.filter((r) => hasChoices(r.content)), id).toHaveLength(capOf(id));
+      expect(
+        rows.filter((r) => hasChoices(r.content)),
+        id,
+      ).toHaveLength(capOf(id));
     }
-    const all = plan.targets.flatMap((t) => buildTargetRows(t as Target, plan.seedBase));
+    const all = plan.targets.flatMap((t) =>
+      buildTargetRows(t as Target, plan.seedBase),
+    );
     expect(all).toHaveLength(132);
   });
 });
@@ -487,7 +512,10 @@ describe("midV — 보기", () => {
             expect(Math.abs(vals[i]! - vals[j]!), b.key).toBeGreaterThan(1e-9);
         const core = b.named.find((m) => m.name === b.core[0]);
         expect(core, b.key).toBeDefined();
-        expect(vals.some((v) => Math.abs(v - core!.v) < 1e-9), b.key).toBe(true);
+        expect(
+          vals.some((v) => Math.abs(v - core!.v) < 1e-9),
+          b.key,
+        ).toBe(true);
       }
     },
   );
@@ -512,7 +540,9 @@ describe("midV — 그림 · 중3 도구", () => {
     }
   });
   it("M3-165 — 표에는 풀이에 안 쓰는 각도 들어 있다", () => {
-    for (const b of items("M3-165").filter((x) => x.body.content.includes("삼각비의 표"))) {
+    for (const b of items("M3-165").filter((x) =>
+      x.body.content.includes("삼각비의 표"),
+    )) {
       const rows = (b.body.figureSpec as { rows: string[][] }).rows;
       expect(rows.length, b.key).toBeGreaterThanOrEqual(4);
     }
@@ -522,12 +552,16 @@ describe("midV — 그림 · 중3 도구", () => {
       for (const b of items(id)) {
         const s = b.body.solution;
         expect(s, b.key).not.toMatch(/사인법칙|코사인법칙|덧셈 정리/);
-        expect(s, b.key).not.toMatch(/\\(sin|cos|tan) (15|75|22\.5|67\.5|105|120|135|150|108)\^/);
+        expect(s, b.key).not.toMatch(
+          /\\(sin|cos|tan) (15|75|22\.5|67\.5|105|120|135|150|108)\^/,
+        );
       }
   });
   it("해설은 9줄 이하", () => {
     for (const id of IDS)
       for (const b of items(id))
-        expect(b.body.solution.split("\n").length, b.key).toBeLessThanOrEqual(9);
+        expect(b.body.solution.split("\n").length, b.key).toBeLessThanOrEqual(
+          9,
+        );
   });
 });
