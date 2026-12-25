@@ -304,6 +304,18 @@ export function tag(sentence: string): Token[] {
       )
     )
       return void (token.tag = "adj");
+    // species with no hunters to fear gradually lost the ability — 뒤에 목적어가 오는 lost 는 형용사가 아니다
+    if (
+      prev === "adv" &&
+      adjective &&
+      ["det", "poss", "obj"].includes(next ?? "") &&
+      !["be", "have", "modal", "do"].includes(before ?? "") &&
+      !/^(?:feel|look|seem|become|get|remain|stay|appear|sound|grow)$/.test(
+        tokens[at]?.base ?? "",
+      ) &&
+      asVerb("past")
+    )
+      return;
     if (/ly$/.test(low) && asAdverb()) return;
     if (before === "modal" || before === "do") {
       if (asVerb("base")) return;

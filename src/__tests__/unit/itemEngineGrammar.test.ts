@@ -166,6 +166,79 @@ describe("해설이 가리키는 말", () => {
   });
 });
 
+describe("묻는 말의 What", () => {
+  it("따옴표로 여는 물음의 What 은 관계대명사가 아니다", () => {
+    const what = (text: string) =>
+      grammarHits(text).filter(({ rule }) => rule === "what");
+    expect(what('"What was wrong with it?" Grace asked quietly.')).toEqual([]);
+    expect(
+      what('"What was wrong with it was the tone," Grace said quietly.'),
+    ).toHaveLength(1);
+  });
+});
+
+describe("that 으로 바꾸어도 맞는 what", () => {
+  const what = (text: string) =>
+    grammarHits(text).filter(({ rule }) => rule === "what");
+  it.each([
+    // I knew (that) that was in the picture
+    "If I knew what was in the picture, I could decide that for myself.",
+    "Students discover what is already personal in the way they paint.",
+    "Historians can find out what was once written.",
+  ])(
+    "that 절을 받는 동사 뒤에서 주어가 빠진 what 은 묻지 않는다 — %s",
+    (text) => {
+      expect(what(text)).toEqual([]);
+    },
+  );
+  it.each([
+    "It all depends on what he wanted from us.",
+    "Unsure of what has been said, they stay silent.",
+    "Editors stop wondering what is missing.",
+    "Good writers describe what is hidden from us.",
+  ])(
+    "목적어가 빠졌거나 that 절을 받지 않는 말 뒤면 그대로 묻는다 — %s",
+    (text) => {
+      expect(what(text)).toHaveLength(1);
+    },
+  );
+});
+
+describe("나란한 -ing", () => {
+  const parallel = (text: string) =>
+    grammarHits(text).filter(({ rule }) => rule === "parallel");
+  it("앞에 동사원형이 있으면 원형으로 바꾸어도 그것과 나란하므로 묻지 않는다", () => {
+    // can reach … and rest between them
+    expect(
+      parallel(
+        "An older shopper can still reach a distant market by dividing the trip into short stages and resting between them.",
+      ),
+    ).toEqual([]);
+    expect(
+      parallel(
+        "The older shopper reached a distant market by dividing the trip into short stages and resting between them.",
+      ),
+    ).toHaveLength(1);
+  });
+});
+
+describe("형용사로도 쓰는 과거형", () => {
+  it("뒤에 목적어가 오는 lost 는 동사다", () => {
+    const adverb = (text: string) =>
+      grammarHits(text).find(({ right }) => right === "gradually")?.why;
+    expect(
+      adverb(
+        "Several species with no ground hunters to fear gradually lost the ability.",
+      ),
+    ).toContain("동사(lost)를 꾸미는 말");
+    const lost = (text: string) =>
+      tag(text).find(({ low }) => low === "lost")?.form;
+    expect(lost("The child was completely lost the next day.")).not.toBe(
+      "past",
+    );
+  });
+});
+
 describe("전치사 뒤의 -ing", () => {
   const gerunds = (text: string) =>
     grammarHits(text).filter(({ rule }) => rule === "prep-gerund");
@@ -176,6 +249,7 @@ describe("전치사 뒤의 -ing", () => {
     "The shop closed because of increasing costs.",
     "Plenty of surviving medieval maps do otherwise.",
     "The guide spoke to a group of visiting students.",
+    "Nearly eighty neighbors sat waiting on folding chairs beneath the evening sky.",
   ])("명사를 꾸미는 분사는 동명사로 묻지 않는다 — %s", (text) => {
     expect(gerunds(text)).toEqual([]);
   });
@@ -195,6 +269,7 @@ describe("전치사 뒤의 -ing", () => {
       gerunds("The effort of coloring its petals would be wasted."),
     ).toHaveLength(1);
     expect(gerunds("The cost of repairing the wall rose.")).toHaveLength(1);
+    expect(gerunds("She made a crane by folding paper.")).toHaveLength(1);
   });
   it("from planting to delivery 는 from plant to delivery 도 되므로 묻지 않는다", () => {
     expect(

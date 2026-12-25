@@ -1316,7 +1316,8 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
   // I do not know a single sign ↔ not a single sign do I know
   if (
     span.some(({ low }, i) => low === "not" && span[i - 1]?.tag === "do") &&
-    lows.some((low) => /^(?:an?|any|one)$/.test(low))
+    // does not mean that all anger … ↔ does mean that not all anger …
+    lows.some((low) => /^(?:an?|any|one|all|every|both|always)$/.test(low))
   )
     return true;
   // that its body may not fit ↔ its body may not fit that
@@ -1616,6 +1617,14 @@ const wordOrder: Generator = (passage, ask, random) => {
           (tokens[start - 1]?.tag === "prep" ||
             (tokens[start - 1]?.tag === "conj" &&
               tokens[start - 2]?.tag === "noun"))
+        )
+          continue;
+        // an animal or | plant that can expect a long life — 관사를 앞말과 나눠 써 a 가 plant 앞에도 온다
+        if (
+          tokens[start - 1]?.tag === "conj" &&
+          tokens[start - 2]?.tag === "noun" &&
+          span[0].tag === "noun" &&
+          span.some(({ low }) => /^(?:the|an?)$/.test(low))
         )
           continue;
         const from = tokens[start].start;

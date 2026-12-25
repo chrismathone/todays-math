@@ -1135,6 +1135,25 @@ describe("이음 — the new ones", () => {
   });
 });
 
+describe("이음 — 없다고 한 것", () => {
+  it("the number 는 «no largest number» 가 아니라 그 뒤에 나온 a largest number 를 다시 부른다", () => {
+    const about = (text: string) =>
+      linksOf(preparePassage({ id: "q", text }))
+        .filter(({ kind }) => kind === "definite")
+        .map((link) => link.about);
+    expect(
+      about(
+        "The statement says that there is no largest number. Mathematicians suppose that a largest number really exists. Then the number can be called N.",
+      ),
+    ).toEqual(["a largest number"]);
+    expect(
+      about(
+        "The statement says that there is no largest number. Then the number can be called N.",
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("이음 — 말 속의 this", () => {
   const says = (...texts: string[]) =>
     linksOf(preparePassage({ id: "q", text: texts.join(" ") })).map(
@@ -1224,6 +1243,24 @@ describe("단어 배열", () => {
         "그것은 어느 단계에서 에너지를 가장 많이 쓰는지에 달려 있다.",
       ),
     ).toBeNull();
+  });
+  it("앞말과 관사를 나눠 쓰는 명사로 시작하면 관사의 자리가 둘이다", () => {
+    // an animal or a plant that can expect long life
+    expect(
+      order("For an animal or plant that can expect a long life, it waits."),
+    ).toBeNull();
+    expect(
+      order(
+        "For an animal or plant that can expect many long years, it waits.",
+      ),
+    ).not.toBeNull();
+  });
+  it("not 을 all 앞으로 옮겨도 말이 되면 묻지 않는다", () => {
+    // This does mean that not all anger is mistaken
+    expect(order("This does not mean that all anger is mistaken.")).toBeNull();
+    expect(
+      order("This does not mean that our anger is mistaken."),
+    ).not.toBeNull();
   });
   it("한 구절을 앞이나 뒤로 보내도 말이 되면 묻지 않는다", () => {
     const middle = (en: string) =>

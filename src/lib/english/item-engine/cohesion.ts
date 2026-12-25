@@ -116,7 +116,9 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
   const first = new Map<string, { s: number; noun: Noun }>();
   sentences.forEach((_, s) =>
     nouns[s].forEach((noun) => {
-      if (!first.has(noun.base)) first.set(noun.base, { s, noun });
+      // «there is no largest number» 는 새로 나온 것이 아니다 — 그 뒤의 a largest number 가 처음이다
+      const seen = first.get(noun.base);
+      if (!seen || seen.noun.lead === "no") first.set(noun.base, { s, noun });
     }),
   );
   sentences.forEach((sentence, to) => {

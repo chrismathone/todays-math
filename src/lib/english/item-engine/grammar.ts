@@ -124,6 +124,9 @@ function antecedent(s: string, t: Token[], noun: number): string {
   return text(s, t, from, noun);
 }
 const inBrackets = (said: string) => said && `(${said})`;
+/** that 을 빼고 절을 바로 받기도 하는 동사 — know (that) that was wrong */
+const TAKES_THAT =
+  /^(?:know|think|say|see|hear|guess|understand|realize|notice|remember|forget|learn|find|figure|believe|feel|hope|assume|suppose|discover|show|prove|mean|tell|decide|imagine|admit|claim|suggest|recall|recognize)$/;
 
 /** 동사의 수 — 단수 · 복수가 꼴로 드러나는 것만 */
 function verbNumber(t: Token): "sg" | "pl" | null {
@@ -561,7 +564,8 @@ export const RULES: readonly Rule[] = [
         if (what.low !== "what") return [];
         const before = t[i - 1];
         const first = i === t.findIndex(({ tag: kind }) => kind !== "p");
-        if (first && s.trim().endsWith("?")) return [];
+        // "What was wrong with it?" Grace asked. — 따옴표로 여는 물음의 What 은 묻는 말이다
+        if (first && /^[^.!?]*\?/.test(s.slice(what.end))) return [];
         const next = t[i + 1];
         if (!next || next.tag === "noun" || next.tag === "adj") return [];
         if (next.low === "is" && t[i + 2]?.low === "more") return [];
@@ -578,6 +582,14 @@ export const RULES: readonly Rule[] = [
           finite(t[verb]) || /^[a-z]+ed$/.test(t[verb]?.low ?? "")
             ? "주어가"
             : "목적어나 보어가";
+        // If I knew that was in the picture — that 을 «그것»으로 읽으면 맞는 문장이다
+        const verbBefore = before?.low === "out" ? t[i - 2] : before;
+        if (
+          missing === "주어가" &&
+          !first &&
+          TAKES_THAT.test(verbBefore?.base ?? "")
+        )
+          return [];
         return [
           {
             at: i,
@@ -1156,6 +1168,14 @@ export const RULES: readonly Rule[] = [
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
           return [];
+        // «waiting on folding chairs» — 접이식 의자다. by folding paper 는 그대로 동명사다
+        if (
+          /^(?:folding|rocking|sliding|revolving|swinging)$/.test(v.low) &&
+          /^(?:chair|table|bed|door|seat|stool|screen|bicycle|bike|ladder|fan)$/.test(
+            nounReading(next.low)?.base ?? "",
+          )
+        )
+          return [];
         // «plenty of surviving maps» · «a group of visiting students» — 수를 말하는 of 뒤의 -ing 는 명사를 꾸민다
         if (
           prep.low === "of" &&
@@ -1363,6 +1383,13 @@ export const RULES: readonly Rule[] = [
           if (t[at].tag === "verb" && t[at].form === "ing") {
             if (t[at - 1]?.tag !== "prep" && t[at - 1]?.tag !== "verb")
               return [];
+            // can reach it by dividing the trip and rest — 원형으로 바꾸어도 앞의 원형과 나란하다
+            if (
+              t
+                .slice(0, at)
+                .some(({ tag, form }) => tag === "modal" || form === "base")
+            )
+              return [];
             const next = t[i + 1];
             if (!next || ["p"].includes(next.tag)) return [];
             return [
@@ -1432,13 +1459,15 @@ export const RULES: readonly Rule[] = [
         const next = t[i + 1];
         if (adv.low === "barely") return [];
         if (["det", "poss", "prep"].includes(before.tag)) return [];
-        const plain = (k?: Token) =>
+        const plain = (k?: Token, after?: Token) =>
           k?.tag === "verb" &&
-          !ADJECTIVES.has(k.low) &&
+          // gradually lost the ability — 뒤에 목적어가 있으면 형용사로 읽힐 일이 없다
+          (!ADJECTIVES.has(k.low) ||
+            ["det", "poss", "obj"].includes(after?.tag ?? "")) &&
           !LINKING.has(k.base ?? "") &&
           !["see", "keep", "find", "make"].includes(k.base ?? "");
         const verb =
-          plain(next) && finite(next)
+          plain(next, t[i + 2]) && finite(next)
             ? next
             : FLAT.has(adjective)
               ? null
