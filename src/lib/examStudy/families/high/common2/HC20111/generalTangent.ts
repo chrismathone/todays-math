@@ -125,7 +125,7 @@ export const generalTangent = spec<Args>({
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (h, c, axis) => [circleKey(h, c, roles(h, c, axis).t ** 2)],
-    count: 9,
+    count: 8,
     audit(...a) {
       const [, , axis, kind] = a;
       return (
