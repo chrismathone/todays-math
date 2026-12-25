@@ -212,7 +212,12 @@ export const pointFar = spec<Args>({
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const [, h, k, R, aa, bb, c] = a;
-      return [`h2f15:onpoint:${R}|${ft(core(0, h, k, R, aa, bb, c).d2)}`];
+      const d2 = core(0, h, k, R, aa, bb, c).d2;
+      // 크기만 다르고 반지름 : 거리가 같은 그림은 같은 문항(첫 검토 61 ~ 68)
+      return [
+        `h2f15:onpoint:${R}|${ft(d2)}`,
+        `h2f15:far-ratio:${+(d2 / R).toFixed(6)}`,
+      ];
     },
     count: 8,
     audit(...a) {
@@ -244,7 +249,7 @@ export const pointFar = spec<Args>({
       steps: [
         `원의 방정식을 완전제곱식으로 고치면 $${standard(h, k, R)}$이므로 중심은 $${pt(h, k)}$, 반지름의 길이는 $r=${r}$이다.`,
         `중심과 직선 사이의 거리를 $d$라 하면 ${distText(s.n1, s.s, s.d2, ft)}${isInt(Math.sqrt(s.s)) ? "" : `, 곧 \$d=${d}\$`}이다. $d>r$이므로 원과 직선은 만나지 않는다.`,
-        `원 위의 점 $\\mathrm{P}$와 직선 사이의 거리는 중심을 지나 직선에 수직인 직선이 원과 만나는 두 점에서 가장 크거나 가장 작으므로, 최댓값은 $d+r=${d}+${r}=${hi}$, 최솟값은 $d-r=${d}-${r}=${lo}$이다.`,
+        `원 위의 점 $\\mathrm{P}$와 직선 사이의 거리는 중심을 지나 직선에 수직인 직선이 원과 만나는 두 점 가운데 직선에서 먼 점에서 최대, 가까운 점에서 최소이므로, 최댓값은 $d+r=${d}+${r}=${hi}$, 최솟값은 $d-r=${d}-${r}=${lo}$이다.`,
         form === 2
           ? `따라서 최댓값과 최솟값의 곱은 $(d+r)(d-r)=d^{2}-r^{2}=${ft(s.d2)}-${R}=${ft(s.d2 - R)}$이다.`
           : `따라서 구하는 ${BRANCH[form]}은 $${form === 0 ? hi : lo}$이다.`,

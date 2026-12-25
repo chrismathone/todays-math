@@ -164,7 +164,7 @@ const runText = (lo: number, hi: number) =>
 export const rangeSlope = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "판별식으로 정하는 기울기의 개수",
   ability: "calculation",
   plan: "직선의 방정식을 원의 방정식에 넣어 x 에 대한 이차방정식을 만들고, 그 판별식 D 의 부호로 위치 관계를 나타내 m 에 대한 이차부등식을 풀어 정수 m 을 센다.",

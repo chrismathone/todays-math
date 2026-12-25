@@ -17,6 +17,7 @@ import {
   pick,
   poly,
   pt,
+  rangeKey,
   readEq,
   readLine,
   rootText,
@@ -239,9 +240,16 @@ export const tangentValue = spec<Args>({
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const [form, h, k, R, aa, bb, n] = a;
+      // 범위 유형(15-2 · 15-3 · 15-10)과 같은 원과 직선의 묶음은 쓰지 않는다(첫 검토 25 ~ 32) — x 와 y 를 맞바꾼 꼴까지
       return form < 2
-        ? [`h2f15:tangent-const:${R}|${aa * aa + bb * bb}`]
-        : [`h2f15:range-slope:${R}|${Math.abs(h)}|${Math.abs(n - k)}`];
+        ? [
+            `h2f15:tangent-const:${R}|${aa * aa + bb * bb}`,
+            rangeKey(R, aa * aa + bb * bb),
+          ]
+        : [
+            `h2f15:range-slope:${R}|${Math.abs(h)}|${Math.abs(n - k)}`,
+            `h2f15:range-slope:${R}|${Math.abs(n - k)}|${Math.abs(h)}`,
+          ];
     },
     count: 8,
     audit(...a) {

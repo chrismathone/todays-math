@@ -111,6 +111,9 @@ function bad(...g: Args): string | false {
     if (solve(...g).count === core(br, h, k, R, a, b, c, rule).count)
       return `실수(${rule})의 개수가 정답과 같다`;
   }
+  // 직선을 보지 않고 원이 될 조건(k < h² + k²)만 써서 센 자연수의 개수가 정답과 같으면 뺀다(첫 검토 16)
+  if (br === 1 && s.count === h * h + k * k - 1)
+    return "원이 될 조건만 써도 개수가 같다";
   if (P.map(Math.abs).includes(s.count)) return "답이 발문의 수와 같다";
   return false;
 }

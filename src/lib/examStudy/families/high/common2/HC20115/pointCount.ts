@@ -202,9 +202,18 @@ export const all = () =>
             if (!bad(...g)) lanes[f]!.push(g);
           }
         }
-    const picked = [0, 4, 1, 5, 2, 6].map((i) =>
-      pick(lanes[i]!, `${KEY}:${i}`, 30),
-    );
+    // 먼 직선이 원과 만나지 않는 꼴(2 · 4 · 5 · 6)은 가까운 직선만 세어도 맞는다 — 유형의 절반까지(첫 검토 69 ~ 74).
+    // 두 직선이 모두 원과 만나는 꼴(0 · 1)을 셋 두려고 꼴 1 을 두 줄로 나눈다.
+    const one = pick(lanes[1]!, `${KEY}:1`, 60);
+    const byForm = (i: number) => pick(lanes[i]!, `${KEY}:${i}`, 30);
+    const picked = [
+      byForm(0),
+      byForm(4),
+      one.filter((_, j) => j % 2 === 0),
+      byForm(5),
+      one.filter((_, j) => j % 2 === 1),
+      byForm(6),
+    ];
     const out: Args[] = [];
     for (let i = 0; picked.some((l) => i < l.length); i++)
       for (const l of picked) if (i < l.length) out.push(l[i]!);
@@ -247,10 +256,13 @@ export const pointCount = spec<Args>({
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const [, h, k, R, aa, bb, c, t2] = a;
+      const d2 = core(h, k, R, aa, bb, c, t2).d2;
       return [
-        `h2f15:onpoint:${R}|${ft(core(h, k, R, aa, bb, c, t2).d2)}`,
-        // 경우마다 한 문항 · 같은 원은 한 번
-        `h2f15:pc-case:${a[0]}`,
+        `h2f15:onpoint:${R}|${ft(d2)}`,
+        // 경우마다 한 문항(꼴 1 만 두 문항 — 반지름 : 거리가 다르게) · 같은 원은 한 번
+        a[0] === 1
+          ? `h2f15:pc-case:1|${+(d2 / R).toFixed(6)}`
+          : `h2f15:pc-case:${a[0]}`,
         `h2f15:pc-circle:${h}|${k}|${R}`,
       ];
     },

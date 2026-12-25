@@ -292,7 +292,7 @@ export const areaMax = spec<Args>({
         `원의 방정식을 완전제곱식으로 고치면 $${standard(h, k, R)}$이므로 중심은 $${pt(h, k)}$, 반지름의 길이는 $r=${rr}$이다.`,
         `직선 $\\mathrm{AB}$의 기울기는 $${slope}$이므로 직선 $\\mathrm{AB}$의 방정식은 $${lineOf(s.a, s.b, s.c)}$이고, $\\overline{\\mathrm{AB}}=\\sqrt{${(p2 - p) ** 2}+${(q2 - q) ** 2}}=${ab}$이다.`,
         `중심과 직선 $\\mathrm{AB}$ 사이의 거리를 $d$라 하면 ${distText(s.n1, s.s, s.d * s.d, ft)}${sq * sq === s.s ? "" : `, 곧 \$d=${dText}\$`}이다. ${s.d > s.r ? "$d>r$이므로 직선 $\\mathrm{AB}$는 원과 만나지 않는다." : "$d<r$이므로 직선 $\\mathrm{AB}$는 원과 두 점에서 만난다."}`,
-        `밑변 $\\overline{\\mathrm{AB}}$가 정해져 있으므로 넓이는 높이, 곧 점 $\\mathrm{P}$와 직선 $\\mathrm{AB}$ 사이의 거리가 ${br ? "가장 작을" : "가장 클"} 때 ${BRANCH[br]}을 가진다. 그 거리의 ${BRANCH[br]}은 $d${br ? "-" : "+"}r=${dText}${br ? "-" : "+"}${rr}$이다.`,
+        `밑변 $\\overline{\\mathrm{AB}}$가 정해져 있으므로 넓이는 높이, 곧 점 $\\mathrm{P}$와 직선 $\\mathrm{AB}$ 사이의 거리가 ${br ? "가장 작을" : "가장 클"} 때 ${BRANCH[br]}을 가진다. ${br ? "중심을 지나 직선 $\\mathrm{AB}$에 수직인 직선이 원과 만나는 두 점 가운데 직선에 가까운 점에서 이 거리가 최소이고" : "중심을 지나 직선 $\\mathrm{AB}$에 수직인 직선이 원과 만나는 두 점 가운데 중심에 대하여 직선의 반대쪽에 있는 점에서 이 거리가 최대이고"}, 그 값은 $d${br ? "-" : "+"}r=${dText}${br ? "-" : "+"}${rr}$이다.`,
         `따라서 넓이의 ${BRANCH[br]}은 $\\dfrac{1}{2}\\times${ab}\\times\\left(${dText}${br ? "-" : "+"}${rr}\\right)=${ft(s.answer)}$이다.`,
       ],
     });

@@ -41,6 +41,14 @@ function core(h: number, k: number, R: number, a: number, b: number) {
   const q = Math.sqrt(R * s);
   return { s, n0, q, lo: -q - n0, hi: q - n0, Q: R * s };
 }
+/** 완전제곱식에서 상수항을 우변으로 옮길 때 부호를 바꾸지 않은 r²: (x − h)² + (y − k)² = h² + k² + C(바르게는 − C) */
+export const signSlipR = (h: number, k: number, R: number) => {
+  const C = h * h + k * k - R;
+  return h * h + k * k + C;
+};
+/** 수 뒤의 «로 / 으로»(끝자리 0 · 3 · 6 은 받침이 있어 «으로») */
+const josaRo = (v: number) =>
+  [0, 3, 6].includes(Math.abs(v) % 10) ? "으로" : "로";
 const rangeText = (br: number, lo: number, hi: number) =>
   br ? `$k<${ft(lo)}$ 또는 $k>${ft(hi)}$` : `$${ft(lo)}<k<${ft(hi)}$`;
 
@@ -54,6 +62,9 @@ function bad(...g: Args): string | false {
   if (!isSq(s.Q)) return "범위의 끝이 정수가 아님";
   if (s.n0 === 0) return "중심의 부호를 바꿔도 같은 범위";
   if (isSq(R) && R * R === s.Q) return "r² 를 r 로 써도 같은 범위";
+  // 기준 1 의 흔한 오류(상수항의 부호를 바꾸지 않음)는 끝까지 셈해 반지름이 나오고 범위가 정답과 달라야 한다(첫 검토 33 ~ 38)
+  const slipR = signSlipR(h, k, R);
+  if (!(slipR > 0) || slipR === R) return "상수항의 부호 실수로 반지름이 없음";
   const [A, B, C] = general(h, k, R);
   if ([A, B, C, a, b].some((v) => Math.abs(v) > 30)) return "계수가 큼";
   if (Math.abs(s.lo) > 40 || Math.abs(s.hi) > 40) return "범위의 끝이 큼";
@@ -81,7 +92,7 @@ export const all = () =>
     const lanes: Args[][] = [[], []];
     for (const h of span(-4, 4))
       for (const k of span(-4, 4))
-        for (const R of span(2, 30))
+        for (const R of span(2, 50))
           for (const [a, b] of DIRS)
             for (const br of [0, 1]) {
               const g: Args = [br, h, k, R, a, b];
@@ -122,7 +133,7 @@ export const rangeWritten = spec<Args>({
   args: [],
   more: {
     domain:
-      "중심은 -4 ~ 4 의 정수 좌표(두 좌표 모두 0 아님) · 반지름의 제곱 2 ~ 30 · 직선 ax + by + k = 0 의 방향 열둘(a² + b² ≠ 1) · r²(a² + b²) 가 제곱수(범위의 끝이 정수) · 계수 30 이하 · 범위의 끝 40 이하 · 앞 차시가 쓴 원은 뺀다",
+      "중심은 -4 ~ 4 의 정수 좌표(두 좌표 모두 0 아님) · 반지름의 제곱 2 ~ 50 · 직선 ax + by + k = 0 의 방향 열둘(a² + b² ≠ 1) · r²(a² + b²) 가 제곱수(범위의 끝이 정수) · 계수 30 이하 · 범위의 끝 40 이하 · 앞 차시가 쓴 원은 뺀다",
     when: "부등호의 방향을 반대로 한 범위 · √(a² + b²) 로 나누지 않은 범위 · 중심의 부호를 반대로 한 범위 · r² 를 r 로 쓴 범위가 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 · 점과 직선 사이의 거리 · d 와 r 의 대소 · 절댓값 부등식",
@@ -175,13 +186,13 @@ export const rangeWritten = spec<Args>({
           `원의 방정식을 완전제곱식으로 고치면 $${standard(h, k, R)}$이므로 중심은 $${pt(h, k)}$, 반지름의 길이는 $r=${rootText(R)}$이고 $r^{2}=${R}$이다.`,
           `완전제곱식으로 고쳤으나 중심의 좌표나 반지름 가운데 하나를 잘못 구하였다.`,
           `직선의 방정식을 $y$에 대하여 풀어 원의 방정식에 넣고 판별식으로 풀어도 된다. 그때는 $x$에 대한 이차방정식을 바르게 세운 것으로 이 기준의 점수를 준다.`,
-          `완전제곱식으로 고칠 때 우변에 더해야 할 수를 빼서 반지름을 잘못 구하였다.`,
+          `상수항을 우변으로 옮길 때 부호를 바꾸지 않아 반지름의 길이의 제곱을 $${signSlipR(h, k, R)}$${josaRo(signSlipR(h, k, R))} 보았다.`,
           undefined,
           { evidence: "중심과 반지름" },
         ],
         [
           `중심과 직선 사이의 거리를 $d$라 하면 $d=\\dfrac{|${u}|}{${rootS(s.s)}}$이다. ${br ? "만나지 않으려면" : "서로 다른 두 점에서 만나려면"} $d${rel}r$이어야 하므로 $\\dfrac{|${u}|}{${rootS(s.s)}}${rel}${rootText(R)}$, 곧 $|${u}|${rel}${s.q}$이다.`,
-          `$d${rel}r$을 바르게 세웠으나 거리의 분자나 우변의 값을 잘못 구하였다. 앞 기준의 중심이나 반지름이 틀렸어도 그 값으로 바르게 세웠으면 여기서 다시 깎지 않는다.`,
+          `$d${rel}r$을 바르게 세웠으나 거리의 식이나 우변의 값을 잘못 구하였다. 앞 기준의 중심이나 반지름이 틀렸어도 그 값으로 바르게 세웠으면 여기서 다시 깎지 않는다.`,
           `판별식으로 푸는 경우에는 이차방정식의 판별식 $D$에 대하여 ${br ? "$D<0$" : "$D>0$"}을 바르게 세우면 이 기준의 점수를 준다.`,
           `점과 직선 사이의 거리를 구할 때 $${rootS(s.s)}$로 나누지 않았다.`,
           undefined,
@@ -189,8 +200,8 @@ export const rangeWritten = spec<Args>({
         ],
         [
           `절댓값 부등식을 풀면 ${solved}이므로 ${answer}이다. 끝에서는 $d=r$이 되어 원과 직선이 접하므로 등호는 들지 않는다.`,
-          `절댓값 부등식을 바르게 풀었으나 한쪽 끝의 값을 잘못 구하였다. 앞 기준의 부등식이 틀렸어도 그 부등식을 바르게 풀었으면 여기서 다시 깎지 않는다.`,
-          `양변을 제곱하여 $(${u})^{2}${rel}${s.Q}$을 풀어도 된다.`,
+          `한쪽 끝의 값을 잘못 구하였거나, 경계의 값은 바르게 구하였으나 등호를 넣었다. 앞 기준의 부등식이 틀렸어도 그 부등식을 바르게 풀었으면 여기서 다시 깎지 않는다.`,
+          `양변을 제곱하여 $(${u})^{2}${rel}${s.Q}$을 풀어도 된다. $D$의 부호에서 얻은 $k$에 대한 이차부등식을 풀어도 된다.`,
           `부등호의 방향을 반대로 하여 ${br ? "두 점에서 만나는" : "만나지 않는"} 범위를 구하였다.`,
           undefined,
           { evidence: "k 의 값의 범위" },

@@ -40,6 +40,7 @@ type Args = [
   b: number,
   c: number,
   pos: number,
+  alt: number,
 ];
 const BRANCH = ["길이를 물음", "길이의 제곱을 물음"] as const;
 
@@ -73,13 +74,17 @@ function core(
     },
     {
       v: asLen(len(R - n1 * n1)),
-      why: `점과 직선 사이의 거리를 구할 때 $\\sqrt{${s}}$로 나누지 않았다.`,
+      why: `점과 직선 사이의 거리를 구할 때 $${rootText(s)}$로 나누지 않았다.`,
     },
     {
       v: asLen(len(R + d2)),
       why: "반지름의 제곱에서 거리의 제곱을 빼지 않고 더했다.",
     },
     { v: asLen(len(R)), why: "현을 원의 지름으로 보았다." },
+    {
+      v: asLen(len(d2)),
+      why: "중심과 직선 사이의 거리를 현의 절반으로 보았다.",
+    },
     {
       v: asLen(len(R - (nf * nf) / s)),
       why: "원의 중심의 좌표의 부호를 반대로 읽어 거리를 구했다.",
@@ -97,9 +102,21 @@ function core(
 const optText = (br: number, v: number) =>
   br ? ft(v) : rootText(Math.round(v * v));
 
+/** 다른 보기의 2 배(제곱을 물으면 4 배)인 보기가 하나뿐이고 그것이 정답인 꼴 — 풀지 않고 고르는 실마리(첫 검토 39 ~ 46) */
+export const doubleClue = (br: number, answer: number, others: number[]) => {
+  const f = br ? 4 : 2;
+  const vals = [answer, ...others];
+  const hits = vals.filter((x) => vals.some((y) => close(x, f * y)));
+  return hits.length === 1 && close(hits[0]!, answer);
+};
+
 function solve(...g: Args) {
-  const [br, h, k, R, a, b, c, pos] = g;
-  const s = core(h, k, R, a, b, c, br);
+  const [br, h, k, R, a, b, c, pos, alt] = g;
+  const s0 = core(h, k, R, a, b, c, br);
+  // alt = 1 이면 «두 배 하지 않음» 오답을 쓰지 않는다(2 배 꼴의 실마리를 유형의 절반 아래로)
+  const s = alt
+    ? { ...s0, cands: s0.cands.filter((w) => !w.why.includes("두 배")) }
+    : s0;
   const ok = (v: number) => v > 0 && (br ? isInt(v) : isInt(v * v));
   const key = (v: number) => Math.round(v * v * 1e6);
   const seen = new Set([key(s.answer)]);
@@ -158,6 +175,15 @@ function bad(...g: Args): string | false {
         return "찍힌 수를 바꿔도 길이가 같음";
     }
   if (!s.wrongs) return "그 자리에 정답을 두는 서로 다른 오답 넷이 없다";
+  if (
+    g[8] === 1 &&
+    doubleClue(
+      br,
+      s.answer,
+      s.wrongs.map((w) => w.v),
+    )
+  )
+    return "2 배 꼴의 보기가 정답 하나";
   // 정답이 정수이면 정수 오답이 둘 이상(정답만 정수이면 풀지 않고 고른다)
   if (br === 0 && whole && s.wrongs.filter((w) => isInt(w.v)).length < 2)
     return "정수인 보기가 정답 하나";
@@ -203,25 +229,28 @@ export const all = () =>
           const t = core(h, k, R, a, b, c, 1);
           if (!(t.d2 > 0 && t.half2 > 0 && isInt(t.L2))) continue;
           for (const br of [0, 1])
-            for (const pos of [0, 1, 2, 3, 4]) {
-              const g: Args = [br, h, k, R, a, b, c, pos];
-              if (!bad(...g)) list.push(g);
-            }
+            for (const pos of [0, 1, 2, 3, 4])
+              for (const alt of [0, 1]) {
+                const g: Args = [br, h, k, R, a, b, c, pos, alt];
+                if (!bad(...g)) list.push(g);
+              }
         }
     // 정답의 자리 · 갈래를 번갈아(⑤ 를 먼저)
     // 길이를 묻는 갈래는 정수 길이와 근호 길이를 따로 줄 세운다(정수 길이가 뒤로 밀리지 않게)
     const whole = (a: Args) =>
       isInt(Math.sqrt(core(a[1], a[2], a[3], a[4], a[5], a[6], 1).L2));
-    const lanes = [4, 3, 2, 1, 0].flatMap((pos) =>
-      (["0w", "1", "0r"] as const).map((lane) =>
+    // 2 배 꼴의 실마리가 없는 것(alt 1)과 있을 수 있는 것(alt 0)을 번갈아
+    const lanes = [4, 3, 2, 1, 0].flatMap((pos, i) =>
+      (["0w", "1", "0r"] as const).map((lane, j) =>
         pick(
           list.filter(
             (a) =>
               a[7] === pos &&
+              a[8] === (i + j) % 2 &&
               a[0] === Number(lane[0]) &&
               (lane === "1" || whole(a) === (lane === "0w")),
           ),
-          `${KEY}:${pos}|${lane}`,
+          `${KEY}:${pos}|${lane}|${(i + j) % 2}`,
           40,
         ),
       ),

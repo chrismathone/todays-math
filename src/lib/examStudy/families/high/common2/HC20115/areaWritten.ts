@@ -3,7 +3,8 @@
  *
  * 판단: 중심과 직선 ax + by + k = 0 사이의 거리 d → 중심에서 현에 내린 수선이 현을 이등분하므로 현의 절반 m = √(r² − d²) →
  * 넓이 = ½ · 2m · d = d√(r² − d²) → 조건으로 d² → |k + n| = d√(a² + b²) → 가장 큰 k.
- * 갈래: 넓이를 줌(d²(r² − d²) = S² 의 두 근 가운데 큰 쪽에서 k 가 가장 크다) / 넓이가 최대(d²(r² − d²) = −(d² − r²/2)² + r⁴/4 → d² = r²/2).
+ * 갈래: 넓이를 줌(d²(r² − d²) = S² 의 두 근 가운데 큰 쪽에서 k 가 가장 크다) / 넓이가 최대(d²(r² − d²) = −(d² − r²/2)² + r⁴/4 → d² = r²/2 ·
+ * 작은 k 를 묻는다 — 절댓값의 한쪽만 풀어 맞는 문항을 유형의 절반까지, 첫 검토 81 ~ 86).
  * 채점(HC20111 첫 검토의 규칙): 부분 점수 칸에 «점수를 주지 않는다»를 쓰지 않는다 · 앞 기준의 틀린 값을 바르게 이어 간 답은 뒤 기준에서
  * 다시 깎지 않는다 · d² 을 t 로 놓고 이차방정식(이차함수)으로 푸는 풂 · k 의 값을 모두 구해 가장 큰 것을 고르는 풂도 받는다.
  * 핵심 실수(`test` — 끝까지 셈한 k 가 정답과 다름): ④ ½ 을 빠뜨림 · 높이를 r 로 · √(a² + b²) 로 나누지 않음 · 중심의 부호 반대 ·
@@ -69,13 +70,15 @@ function core(
     else {
       const SS = rule === "half" ? (S * S) / 4 : S * S;
       const disc = R * R - 4 * SS;
-      if (!(disc > 0)) return { s, n0, D2: NaN, lo, kMax: NaN, Q: NaN };
+      if (!(disc > 0))
+        return { s, n0, D2: NaN, lo, kMax: NaN, Q: NaN, ans: NaN };
       D2 = (R + Math.sqrt(disc)) / 2;
       lo = (R - Math.sqrt(disc)) / 2;
     }
   } else D2 = rule === "height" ? 0 : rule === "quarter" ? R / 4 : R / 2;
   const Q = Math.sqrt(rule === "nodiv" ? D2 : D2 * s);
-  return { s, n0, D2, lo, Q, kMax: Q - n0 };
+  // 넓이를 주면 가장 큰 값 · 최대 갈래는 작은 값을 묻는다(절댓값의 한쪽만 풀어 맞는 문항을 절반까지 — 첫 검토 81 ~ 86)
+  return { s, n0, D2, lo, Q, kMax: Q - n0, ans: br ? -Q - n0 : Q - n0 };
 }
 
 /** 3 : 4 : 5 와 닮은 직각삼각형 */
@@ -104,18 +107,18 @@ function bad(...g: Args): string | false {
   if (chordBefore(R, s.D2)) return "HC20113 이 쓴 삼각형";
   if (like345(R, s.D2) || (br === 0 && like345(R, s.lo)))
     return "3 : 4 : 5 와 닮은 삼각형";
-  if (Math.abs(s.kMax) > 40) return "답이 큼";
+  if (Math.abs(s.ans) > 40) return "답이 큼";
   const rules: Rule[] =
     br === 0
       ? ["half", "height", "nodiv", "sign"]
       : ["height", "nodiv", "sign", "quarter"];
   for (const rule of rules) {
-    const v = core(...g, rule).kMax;
-    if (Number.isFinite(v) && close(v, s.kMax))
+    const v = core(...g, rule).ans;
+    if (Number.isFinite(v) && close(v, s.ans))
       return `실수(${rule})의 값이 정답과 같다`;
   }
   const printed = [A, B, C, a, b, ...(br ? [] : [S])].filter((v) => v !== 0);
-  if (printed.map(Math.abs).includes(Math.abs(s.kMax)))
+  if (printed.map(Math.abs).includes(Math.abs(s.ans)))
     return "답이 발문의 수와 같다";
   return false;
 }
@@ -184,7 +187,7 @@ export const areaWritten = spec<Args>({
   bundle: "현",
   prompt: [
     `${HEAD} 삼각형 $\\mathrm{ABC}$의 넓이가 $@$일 때, 상수 $k$의 값 가운데 가장 큰 값을 구하는 과정을 서술하시오.`,
-    `${HEAD} 삼각형 $\\mathrm{ABC}$의 넓이가 최대가 되도록 하는 상수 $k$의 값 가운데 큰 값을 구하는 과정을 서술하시오.`,
+    `${HEAD} 삼각형 $\\mathrm{ABC}$의 넓이가 최대가 되도록 하는 상수 $k$의 값 가운데 작은 값을 구하는 과정을 서술하시오.`,
   ],
   args: [],
   more: {
@@ -209,15 +212,16 @@ export const areaWritten = spec<Args>({
         lineK(aa, bb),
         br ? "" : String(S),
       );
-      return !close(got.kMax, core(...a).kMax) && "다시 셈한 값과 다르다";
+      return !close(got.ans, core(...a).ans) && "다시 셈한 값과 다르다";
     },
     // 묶음의 바탕(현의 수직이등분)을 빼면 높이를 r 로 놓은 값 — 정수가 아니면 √(a² + b²) 로 나누지 않은 값
     drop: (...a) => {
       for (const rule of ["height", "nodiv", "sign"] as Rule[]) {
-        const v = core(...a, rule).kMax;
+        const v = core(...a, rule).ans;
         if (isInt(v)) return `$${ft(v)}$`;
       }
-      return `$${ft(-core(...a).Q - core(...a).n0)}$`;
+      const s = core(...a);
+      return `$${ft(a[0] ? s.Q - s.n0 : -s.Q - s.n0)}$`;
     },
   },
   make(...g) {
@@ -231,18 +235,18 @@ export const areaWritten = spec<Args>({
     const kLo = -s.Q - s.n0;
     const third: Marked = br
       ? [
-          `넓이의 제곱은 $d^{2}(${R}-d^{2})=-\\left(d^{2}-${ft(R / 2)}\\right)^{2}+${ft((R * R) / 4)}$이므로 $d^{2}=${ft(R / 2)}$일 때 넓이가 최대이다.`,
-          `꼭짓점의 값을 잘못 구하였다. 앞 기준의 식이 틀렸어도 그 식의 최댓값을 바르게 구했으면 다시 깎지 않는다.`,
-          `$d^{2}=t$로 놓고 이차함수의 최댓값으로 구해도 된다.`,
+          `넓이의 제곱은 $d^{2}(${R}-d^{2})=-\\left(d^{2}-${ft(R / 2)}\\right)^{2}+${ft((R * R) / 4)}$이고 $0<d^{2}<${R}$에 $${ft(R / 2)}$이 들므로 $d^{2}=${ft(R / 2)}$일 때 넓이가 최대이다.`,
+          `꼭짓점을 잘못 구하였다. 앞 기준이 틀려도 그 식의 최댓값이 바르면 깎지 않는다.`,
+          `$\\angle\\mathrm{ACB}=90^{\\circ}$일 때 최대임을 밝혀도 된다.`,
           `넓이가 최대일 때 $d=\\dfrac{r}{2}$로 놓았다.`,
           undefined,
           { evidence: "넓이가 최대일 때의 d²" },
         ]
       : [
           `넓이가 $${S}$이므로 $d^{2}(${R}-d^{2})=${S * S}$, 곧 $(d^{2}-${ft(s.lo)})(d^{2}-${ft(s.D2)})=0$이므로 $d^{2}=${ft(s.lo)}$ 또는 $d^{2}=${ft(s.D2)}$이다(둘 다 $r^{2}$보다 작다).`,
-          `근을 잘못 구하였다. 앞 기준의 식이 틀렸어도 그 식을 바르게 풀었으면 다시 깎지 않는다.`,
-          `$d^{2}=t$로 놓고 풀어도 된다.`,
-          `$\\dfrac{1}{2}$을 빠뜨려 $2md=${S}$로 놓았다.`,
+          `근을 잘못 구하였다. 앞 기준이 틀려도 바르게 풀었으면 깎지 않는다.`,
+          `$d^{2}=t$로 놓아도 된다.`,
+          `삼각형의 높이를 반지름 $r$로 놓았다.`,
           undefined,
           { evidence: "d² 의 값" },
         ];
@@ -252,46 +256,46 @@ export const areaWritten = spec<Args>({
       slots: br
         ? [circleText(h, k, R), lineK(a, b)]
         : [circleText(h, k, R), lineK(a, b), String(S)],
-      answer: `$${ft(s.kMax)}$`,
+      answer: `$${ft(s.ans)}$`,
       steps: [
-        `넓이를 거리 $d$의 식으로 나타내어 $d^{2}$을 구한 뒤 $k$를 구한다.`,
+        `넓이를 $d$의 식으로 나타내어 $d^{2}$, $k$의 차례로 구한다.`,
         [
           `완전제곱식으로 고치면 $${standard(h, k, R)}$이므로 중심은 $\\mathrm{C}${pt(h, k)}$이고 $r^{2}=${R}$이다. 중심과 직선 사이의 거리를 $d$라 하면 $d=\\dfrac{|${u}|}{${rootS(s.s)}}$이다.`,
-          `거리의 식에서 분자를 잘못 세웠다.`,
+          `중심, 반지름, 거리의 식 가운데 하나를 잘못 구하였다.`,
           `수선의 발로 거리를 나타내도 된다.`,
-          `거리에서 $${rootS(s.s)}$로 나누지 않았다.`,
+          `중심의 좌표의 부호를 바꿔 거리의 식을 세웠다.`,
           undefined,
           { evidence: "중심 · 반지름 · 거리의 식" },
         ],
         [
           `중심에서 현에 내린 수선은 현을 이등분하므로 현의 길이의 절반 $m$은 $m^{2}=r^{2}-d^{2}=${R}-d^{2}$이고, 넓이는 $\\dfrac{1}{2}\\times2m\\times d=d\\sqrt{${R}-d^{2}}$이다.`,
-          `넓이의 식에서 계수를 잘못 놓았다. 앞 기준의 값이 틀렸어도 바르게 이었으면 다시 깎지 않는다.`,
-          `이등변삼각형 $\\mathrm{CAB}$의 높이로 넓이를 세워도 된다.`,
-          `삼각형의 높이를 반지름 $r$로 놓았다.`,
+          `넓이의 식에서 계수를 잘못 놓았다. 앞 기준이 틀려도 바르게 이었으면 깎지 않는다.`,
+          `두 반지름이 끼인 삼각형이나 두 근의 차로 구한 현으로 넓이를 세워도 된다.`,
+          br
+            ? `삼각형의 높이를 반지름 $r$로 놓았다.`
+            : `$\\dfrac{1}{2}$을 빠뜨려 넓이를 $2md$로 놓았다.`,
           undefined,
           { evidence: "넓이의 식" },
         ],
         third,
         [
           `${br ? "" : `$d^{2}$이 클수록 $|${u}|$이 크므로 `}$d^{2}=${ft(s.D2)}$일 때 $|${u}|=${ft(s.Q)}$, 곧 $${u}=${ft(s.Q)}$ 또는 $${u}=${ft(-s.Q)}$이므로 $k=${ft(s.kMax)}$ 또는 $k=${ft(kLo)}$이다.`,
-          `$k$의 값을 잘못 골랐다. 앞 기준의 $d^{2}$이 틀렸어도 바르게 이었으면 다시 깎지 않는다.`,
-          br
-            ? `두 값을 모두 구해 큰 값을 골라도 된다.`
-            : `$k$의 값을 모두 구해 가장 큰 값을 골라도 된다.`,
-          `중심의 부호를 바꿨다.`,
+          `$|${u}|$의 값은 바르나 $k$를 잘못 셈하였다. 고르기만 틀리면 답에서만 깎는다.`,
+          `$k$에 대한 방정식을 바로 풀어도 된다.`,
+          `$${rootS(s.s)}$를 곱하지 않고 $|${u}|=d$로 놓았다.`,
           undefined,
           { evidence: "k 의 값" },
         ],
-        `따라서 구하는 $k$의 값은 $${ft(s.kMax)}$이다.`,
+        `따라서 구하는 $k$의 값은 $${ft(s.ans)}$이다.`,
       ],
     });
   },
   check([c1, c2, c3], form) {
     const got = byText(form, String(c1), String(c2), c3 ? String(c3) : "");
-    need(isInt(got.kMax), "k 가 정수가 아닙니다.");
+    need(isInt(got.ans), "k 가 정수가 아닙니다.");
     // 채점 줄마다의 사실: 반지름의 제곱 · 현의 절반의 제곱 · d² · k + n
     return res(
-      num(Math.round(got.kMax)),
+      num(Math.round(got.ans)),
       [eq("r^{2}", num(Math.round(got.R)))],
       [E(`${Math.round(got.R)}-d^{2}`)],
       [eq("d^{2}", num(Math.round(got.D2 * 2), 2))],

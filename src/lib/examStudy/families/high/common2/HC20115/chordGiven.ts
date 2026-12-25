@@ -238,7 +238,7 @@ export const chordGiven = spec<Args>({
   bundle: "현",
   prompt: [0, 1, 2, 3].map(
     (f) =>
-      `원 $@$와 직선 $@$가 만나는 두 점을 각각 $\\mathrm{A}$, $\\mathrm{B}$라 하고 $\\overline{\\mathrm{AB}}=@$가 되도록 하는 상수 $${f < 2 ? "k" : "m"}$의 값 가운데 ${WHICH[f % 2]} 값을 구하시오.`,
+      `원 $@$와 직선 $@$가 만나는 두 점을 각각 $\\mathrm{A}$, $\\mathrm{B}$라 할 때, $\\overline{\\mathrm{AB}}=@$가 되도록 하는 상수 $${f < 2 ? "k" : "m"}$의 값 가운데 ${WHICH[f % 2]} 값을 구하시오.`,
   ),
   args: [],
   more: {
