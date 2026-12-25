@@ -93,6 +93,9 @@ function qText(v: number) {
   }
   return undefined;
 }
+/** 보기의 글 — 공용 차례 정하기(`family.ts` numeric)가 \\dfrac 만 수로 읽어 작은 것부터 놓는다 */
+const choice = (v: number) =>
+  `$${(qText(v) ?? "0").replace("\\frac", "\\dfrac")}$`;
 /** 정답과 다르고 서로 다르며 양수이고 글로 쓸 수 있는 오답만 남긴다 */
 function valuesOf(...a: A) {
   const t = partsPA(...a);
@@ -233,7 +236,7 @@ export const pieceArea = spec<A>({
     },
     count: 8,
     // 묶음에 더하는 판단: f(x)=a 인 x 에서도 꺾인다. 빼면 x=0, a, 4 에서만 꺾인다고 본다.
-    drop: (...a) => `$${qText(partsPA(...a).wrongs[1]![0]) ?? "0"}$`,
+    drop: (...a) => choice(partsPA(...a).wrongs[1]![0]),
   },
   make(...a) {
     const [H, aa, y0, y1, y2, o] = a;
@@ -244,7 +247,7 @@ export const pieceArea = spec<A>({
       branch: H === 4 ? "정의역 0 ~ 4" : "정의역 0 ~ 6",
       form: HS.indexOf(H as 4 | 6),
       slots: slotsOf(H, aa, y0, y1, y2),
-      answer: `$${qText(t.value)}$`,
+      answer: choice(t.value),
       steps: [
         `$(f\\circ f)(x)$는 $f(x)$가 $${aa}$보다 작은지에 따라 바깥 $f$의 식이 바뀌므로, $x=${aa}$와 $f(x)=${aa}$인 $x$에서 꺾인다.`,
         `$f(x)=${aa}$인 $x$는 $${t.inner.map((x) => qText(x)).join(", ")}$이다.`,
@@ -252,14 +255,14 @@ export const pieceArea = spec<A>({
         `따라서 넓이는 구간마다의 사다리꼴(삼각형)의 넓이를 더한 $${qText(t.value)}$이다.`,
       ],
       wrong: pickFour(valuesOf(...a), o).map(
-        ([v, why]) => [`$${qText(v)}$`, why] as const,
+        ([v, why]) => [choice(v), why] as const,
       ),
     };
   },
   check(slots, form, choices) {
     // 인쇄된 f 로 (f∘f)(x) 를 1/120 칸마다 직접 계산해 넓이를 더한다.
     const v = solveSlots(slots.map(String), HS[form]!);
-    const ans = `$${qText(v)}$`;
+    const ans = choice(v);
     need(choices.map((c) => c.trim()).includes(ans), "정답이 보기에 없다");
     return res(ans);
   },
