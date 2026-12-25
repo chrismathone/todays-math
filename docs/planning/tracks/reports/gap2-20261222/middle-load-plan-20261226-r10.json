@@ -1,0 +1,69 @@
+{
+  "label": "gap4-middle-20261226-r10",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "상대도수",
+      "typeKeys": ["gap-20261222|상대도수|M1-124"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "도수분포다각형",
+      "typeKeys": ["gap-20261222|도수분포다각형|M1-126"],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "뿔의 겉넓이와 부피",
+      "typeKeys": ["gap-20261222|뿔의 겉넓이와 부피|M1-128"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "뿔의 겉넓이와 부피",
+      "typeKeys": ["gap-20261222|뿔의 겉넓이와 부피|M1-129"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "typeKeys": ["gap-20261222|회전체|M1-131"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "부채꼴의 호의 길이와 넓이",
+      "typeKeys": ["gap-20261222|부채꼴의 호의 길이와 넓이|M1-137"],
+      "variants": 9
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "typeKeys": ["gap-20261222|정다면체|M1-139"],
+      "variants": 11
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "공간에서 평면의 위치 관계",
+      "typeKeys": ["gap-20261222|공간에서 평면의 위치 관계|M1-143"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "typeKeys": ["gap-20261222|다면체|M1-144"],
+      "variants": 4
+    }
+  ]
+}

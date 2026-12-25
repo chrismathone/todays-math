@@ -35,14 +35,15 @@ def shades(svg):
 
 class LegacyOutput(unittest.TestCase):
     def test_svg_bytes_match_before_the_change(self):
+        # 2026-12-26 세로줄을 칸 뒤에 긋게 바꾸며 지문을 새로 박았다(원장님 승인 · 실린 표도 같은 차례로 옮겼다).
         cases = [
             (table(headers=["요일", "횟수"], rows=[["월", "3"], ["화", "5"]]),
-             "2e7f490934b9d7b4a182423f67d93bd201c6e4549897913b7b48a00d00196e15"),
+             "9b5006c7f853f2fbbbec9d66aad235008b112d10bb490484d2c8a652284435a2"),
             (table(headers=["줄기", "잎"], rows=[["1", "2 5 7"], ["2", "0 1 3 6 8"]],
                    align=["center", "left"]),
-             "408f623e4ccef57e9cbc9c36f17428b4ce766bdbb48bb981d833236021cd5f82"),
+             "76ef54e637015d64739e67f0f96e874dc880058b6df03c06bedc67d7c73fa134"),
             (table(headers=list("1234567"), rows=[list(range(1, 8))]),
-             "0730c7319ed3e6a8b901b77128d8456b21aec44dd7f4bde5365bbddc16a692a9"),
+             "7d2ad015b771b1cb919d99bae86ba493f4c1147bb3bd896503675dc1bbff8e72"),
         ]
         for spec, expected in cases:
             with self.subTest(spec=spec):
@@ -99,6 +100,13 @@ class Marks(unittest.TestCase):
         self.assertEqual(len(dividers), 2)
         self.assertTrue(all(line.get("y2") == "80" for line in dividers))
         self.assertGreater(list(svg).index(dividers[0]), list(svg).index(colored[-1]))
+
+    def test_filled_header_does_not_hide_the_column_dividers(self):
+        svg = draw()
+        last_cell = max(i for i, tag in enumerate(svg) if tag.tag.endswith("rect"))
+        dividers = [i for i, tag in enumerate(svg) if tag.tag.endswith("line")]
+        self.assertEqual(len(dividers), 2)
+        self.assertGreater(min(dividers), last_cell)
 
     def test_whole_columns_include_the_header_and_combine_with_cell_shading(self):
         svg = draw(headerFill=False, shadeColumns=[2, 0, 2], shadeCells=[[1, 0], [1, 1]])
