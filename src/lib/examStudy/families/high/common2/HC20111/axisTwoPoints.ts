@@ -161,8 +161,20 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건 */
+const REVIEWED: Args[] = [
+  [0, -1, 3, 3, 4, 6, 0],
+  [1, 1, 0, 5, 3, 7, 0],
+  [0, 1, 1, 3, -3, 5, 0],
+  [1, 1, 4, 1, -1, 3, 1],
+  [0, -1, 6, 4, 3, 6, 1],
+  [1, 1, 6, 4, 3, 7, 0],
+  [0, -1, 3, 5, 4, 6, 0],
+  [1, -1, 0, 1, -2, 2, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= (() => {
     const list = pick(
       span(-6, 6).flatMap((p1) =>
@@ -248,7 +260,7 @@ export const axisTwoPoints = spec<Args>({
     when: "원을 하나만 본 값 · 반지름을 다른 좌표로 놓은 값이 정답과 다르다(평행한 문항은 원이 하나라 뒤의 것만).",
     branch: BRANCH.join(" / "),
     load: "중심 놓기 · 거리 조건 둘 · r 의 일차식 · a 의 이차방정식 · 근과 계수의 관계",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {

@@ -39,7 +39,7 @@ function solve(...[p, q, c]: Args) {
   return { a1, a2, ys, answer, slips: [onlyEq, xs], branch };
 }
 
-function bad(...a: Args): string | false {
+export function bad(...a: Args): string | false {
   const [p, q, c] = a;
   if (!c) return "원점을 지나는 직선";
   if (!p && !q) return "직선이 아님";
@@ -72,8 +72,20 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건. 검토의 61(직선 y+5=0 — 두 원의 y좌표가 정해져 기본)은 x−5y+36=0 으로 바꿨다(같은 갈래 · 답 15) */
+const REVIEWED: Args[] = [
+  [1, -4, -30],
+  [3, 2, 5],
+  [1, -1, 16],
+  [6, -5, -11],
+  [4, -3, -7],
+  [1, -3, 20],
+  [5, 4, 9],
+  [1, -5, -36],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       span(0, 6).flatMap((p) =>
@@ -117,11 +129,14 @@ export const lineBothAxes = spec<Args>({
     when: "b = a 의 경우만 본 값 · 중심의 x좌표를 더한 값이 정답과 다르다(문항마다 — 총괄 답 ⑥).",
     branch: BRANCH.join(" / "),
     load: "경우 나누기 둘 · 직선과 연립 · 중심 좌표의 합",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     // x · y 의 부호를 바꾸거나 상수항만 배수로 바꾸어도 같은 문항 — (|p|, |q|)
-    same: (p, q) => [`h2f11:lineboth:${Math.abs(p)}|${Math.abs(q)}`],
+    // 맞바꿈까지 지운다(첫 검토 fix-111a 3) — 작은 계수의 절댓값을 먼저
+    same: (p, q) => [
+      `h2f11:lineboth:${[Math.abs(p), Math.abs(q)].sort((x, y) => x - y).join("|")}`,
+    ],
     count: 8,
     audit(...a) {
       const [p, q, c] = a;

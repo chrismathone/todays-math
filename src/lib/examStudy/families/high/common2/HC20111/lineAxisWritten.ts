@@ -83,8 +83,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건 */
+const REVIEWED: Args[] = [
+  [-1, -3, 7, -5, 0],
+  [2, 9, -6, -1, 1],
+  [-4, 7, 1, -1, 0],
+  [1, -6, 7, 8, 1],
+  [-1, 11, -7, 1, 0],
+  [-2, -11, -3, 5, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       span(-4, 4).flatMap((m) =>
@@ -116,7 +126,7 @@ const lhs = (t: number, k: number) =>
 export const lineAxisWritten = spec<Args>({
   key: KEY,
   format: "서술형",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "한 축에 접하고 중심이 직선 위에 있으며 한 점을 지나는 원(과정)",
   ability: "reasoning",
   plan: "중심을 직선 위의 점 (t, mt + n) 으로 놓고, x축에 접하므로 반지름을 |mt + n| 으로 나타낸다. 점을 지나는 조건에서 t 의 이차방정식을 세워 풀고, 두 원의 방정식을 구해 묻는 값을 셈한다.",
@@ -135,7 +145,7 @@ export const lineAxisWritten = spec<Args>({
     when: "원을 하나만 본 값 · 반지름을 중심의 x좌표의 절댓값으로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "중심 놓기 · 반지름 = 좌표 · 이차방정식 · 두 원의 방정식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
@@ -181,7 +191,6 @@ export const lineAxisWritten = spec<Args>({
     const [r1, r2] = s.rs as [number, number];
     const [k1, k2] = [m * t1 + b, m * t2 + b];
     const fac = `(t${t1 > 0 ? "-" : "+"}${Math.abs(t1)})(t${t2 > 0 ? "-" : "+"}${Math.abs(t2)})`;
-    const side = q > 0 ? "위쪽" : "아래쪽";
     const last = ask
       ? `따라서 두 원의 반지름의 길이의 합은 $${r1}+${r2}=${ft(s.answer)}$이다.`
       : `따라서 두 원의 넓이의 합은 $${r1 === 1 ? "" : r1 * r1}\\pi+${r2 === 1 ? "" : r2 * r2}\\pi=${s.answer}\\pi$이므로 $S=${ft(s.answer)}$이다.`;
@@ -198,22 +207,22 @@ export const lineAxisWritten = spec<Args>({
           `중심을 $(a, b)$로 놓고 $b=${poly([
             [m, "a"],
             [b, ""],
-          ])}$와 $|b|=r$를 함께 써도 된다.`,
+          ])}$와 $|b|=r$를 함께 써도 된다. 원의 방정식을 일반형으로 놓고 $y=0$을 넣은 이차방정식이 중근을 가질 조건을 써도 되고, 접점의 $x$좌표나 중심의 $y$좌표를 미지수로 한 이차방정식이어도 된다.`,
           `반지름의 길이를 중심의 $x$좌표의 절댓값 $|t|$로 보았다.`,
           undefined,
-          { evidence: "t에 대한 이차방정식" },
+          { evidence: "중심이나 접점을 나타내는 미지수에 대한 이차방정식" },
         ],
         [
-          `$${eq}$에서 $${fac}=0$이므로 $t=${ft(t1)}$ 또는 $t=${ft(t2)}$이다. 이때 중심의 $y$좌표는 각각 $${ft(k1)}$, $${ft(k2)}$로 모두 점 $${P}$와 같은 $x$축의 ${side}에 있으므로, 조건을 만족하는 원은 두 개이다.`,
-          `근 하나만 구해 원을 하나만 구했다. 이 기준의 점수를 반만 준다. 구한 원에 점을 넣어 맞는지만 확인한 답안은 이 기준의 점수를 주지 않는다.`,
+          `$${eq}$에서 $${fac}=0$이므로 $t=${ft(t1)}$ 또는 $t=${ft(t2)}$이다. 이때 중심의 $y$좌표는 각각 $${ft(k1)}$, $${ft(k2)}$이고 $0$이 아니므로 반지름의 길이가 양수이고, 조건을 만족하는 원은 두 개이다.`,
+          `근 하나만 구해 원을 하나만 구했다. 이 기준의 점수를 반만 준다.`,
           `근의 공식으로 풀어도 된다.`,
-          `두 근 가운데 하나를 까닭 없이 버렸다.`,
+          `구한 원에 점을 넣어 맞는지만 확인하고 근을 구하지 않았다. 이 경우는 이 기준의 점수를 주지 않는다.`,
           undefined,
           { evidence: "두 근과 그때의 중심" },
         ],
         [
           `반지름의 길이는 각각 $${r1}$, $${r2}$이므로 구하는 두 원의 방정식은 $${lhs(t1, k1)}=${r1 * r1}$, $${lhs(t2, k2)}=${r2 * r2}$이다.`,
-          `두 원 가운데 하나의 방정식만 썼거나 중심의 부호를 잘못 썼다.`,
+          `앞 기준과 관계없이 두 원 가운데 하나의 방정식을 틀리게 썼다. 앞 기준에서 원을 하나만 구했거나 중심의 부호를 잘못 잡은 답은, 그 결과로 쓴 방정식이 바르면 여기서 다시 깎지 않는다.`,
           `원의 방정식을 일반형으로 써도 된다.`,
           `반지름의 길이를 우변에 그대로 써서 제곱을 빠뜨렸다.`,
           undefined,

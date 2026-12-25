@@ -64,8 +64,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건(통과) */
+const REVIEWED: Args[] = [
+  [0, -20, 29, 0],
+  [1, 21, 29, 1],
+  [1, -15, 17, 0],
+  [1, -5, 13, 1],
+  [1, -12, 13, 0],
+  [0, 8, 17, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       TRIPLES.flatMap(([h, , c]) =>
@@ -120,7 +130,7 @@ export const axisCut = spec<Args>({
     when: "접하는 축과 좌표를 바꾼 값(두 점이 겹친다) · 현의 반을 거리로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "표준형 · 접할 조건으로 k · 축 위의 점(이차방정식) · 거리 · 넓이",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {

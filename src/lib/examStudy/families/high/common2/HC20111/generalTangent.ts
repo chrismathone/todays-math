@@ -13,6 +13,7 @@ import { spec } from "../../spec";
 import {
   circleKey,
   ft,
+  gcd,
   pick,
   poly,
   readCircle,
@@ -79,8 +80,22 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/**
+ * 첫 검토(fix-111a)를 지난 조건. 검토의 24(원 x²+y²+4x+8y+k=0 · y축)는 22 와 맞바꿈 · 배수로 같아 (−4, −7) 로 바꿨다(k = 49) — 검토가 준 (−5, −7) 은 11-10 의 원 (x+5)²+(y+7)²=25 와 같은 원이다.
+ */
+const REVIEWED: Args[] = [
+  [-4, -7, 1, 0],
+  [-1, 6, 0, 1],
+  [-3, -4, 0, 0],
+  [-4, -1, 1, 1],
+  [-6, -4, 1, 0],
+  [-6, -1, 0, 1],
+  [-6, -3, 0, 0],
+  [-4, -5, 1, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       span(-6, 6).flatMap((h) =>
@@ -121,10 +136,18 @@ export const generalTangent = spec<Args>({
     when: "상수항 꼴은 축을 바꾼 값이, 일차항 꼴은 절반을 빠뜨린 값이 정답과 다르다. 일차항 꼴은 양수 k 하나를 묻는다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 한 번 · 접할 조건 한 번",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
-    same: (h, c, axis) => [circleKey(h, c, roles(h, c, axis).t ** 2)],
+    // 맞바꿈 · 부호 · 배수를 지운 꼴(첫 검토 fix-111a 3): 반지름이 되는 좌표와 다른 좌표의 절댓값의 비
+    same: (h, c, axis, kind) => {
+      const { t, o } = roles(h, c, axis);
+      const g = gcd(Math.abs(t), Math.abs(o)) || 1;
+      return [
+        `h2f11:gentan:${kind}|${Math.abs(t) / g}|${Math.abs(o) / g}`,
+        circleKey(h, c, t ** 2),
+      ];
+    },
     count: 8,
     audit(...a) {
       const [, , axis, kind] = a;

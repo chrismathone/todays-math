@@ -12,6 +12,7 @@ import { spec, type Wrong } from "../../spec";
 import {
   circleKey,
   ft,
+  gcd,
   general,
   pick,
   pt,
@@ -114,8 +115,22 @@ function byPlace(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건(통과) */
+const REVIEWED: Args[] = [
+  [-6, 5, 0, 4],
+  [-1, -4, 1, 3],
+  [6, -4, 0, 2],
+  [6, 2, 1, 0],
+  [1, 5, 0, 1],
+  [2, -6, 1, 4],
+  [-5, -2, 0, 3],
+  [-4, 2, 1, 2],
+  [-4, -5, 0, 1],
+  [6, 5, 1, 0],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= byPlace(
     pick(
       span(-6, 6).flatMap((h) =>
@@ -154,10 +169,18 @@ export const axisTangent = spec<Args>({
     when: "축과 좌표를 바꾼 값이 정답과 다르고 보기에 들며, 핵심 실수 넷의 값이 서로 다르고 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "반지름 정하기 · 표준형 전개 한 번",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${solve(...a).answer}`,
-    same: (h, k, axis) => [circleKey(h, k, radius(h, k, axis) ** 2)],
+    // 맞바꿈 · 부호 · 배수를 지운 꼴(첫 검토 fix-111a 3): 반지름이 되는 좌표와 다른 좌표의 절댓값의 비
+    same: (h, k, axis) => {
+      const [t, o] = axis ? [h, k] : [k, h];
+      const g = gcd(Math.abs(t), Math.abs(o)) || 1;
+      return [
+        `h2f11:axtan:${Math.abs(t) / g}|${Math.abs(o) / g}`,
+        circleKey(h, k, radius(h, k, axis) ** 2),
+      ];
+    },
     count: 10,
     audit(...a) {
       const [h, k, axis] = a;

@@ -3,7 +3,8 @@
  *
  * 판단: 원 (x − h)² + (y − c)² = k 가 x축에 접하므로 반지름은 |c| → k = c². 이어 정점 Q 와 중심 C 사이의 거리 d 를 r 과 견주어
  * Q 가 원의 밖이면 최대 d + r · 최소 d − r, 안이면 최대 r + d · 최소 r − d (HC20110 10-11 과 달리 반지름이 조건에서 나온다).
- * 묻는 것: 밖이면 최댓값 M 과 최솟값 m 의 합(2d) · 안이면 차(2d) — 답이 2r 이 되는 쪽(밖의 차 · 안의 합)은 정점의 좌표가 답에
+ * 묻는 것: 밖이면 M + m(2d) · 안이면 M − m(2d), 그리고 첫 검토(fix-111a 5)의 두 문항은 답이 2r 인 쪽(밖의 차 · 안의 합) — 2d 만 셈하면 다 맞던 것을 막는다.
+ * 답이 2r 인 문항은 해설의 CQ 를 사실로 두어 정점의 좌표가 변조 시험에 닿는다. 옛 글: 답이 2r 이 되는 쪽은 정점의 좌표가 답에
  * 닿지 않아 싣지 않는다(변조 시험). 안팎을 바꾸어 보면 2r 이 나와, 모든 문항이 안팎을 가려야 답이 갈린다(총괄 답 ⑧). HC20110 10-11 · 10-16 이 쓴 (d², r²) 짝은 얼린 목록으로 뺀다.
  * 갈래: 정점이 원의 밖 / 안. 설계의 «원점 / 아님»은 걷었다 — 원점은 늘 원의 밖이라(축에 접하는 원은 원점을 품지 않는다)
  * 반지름을 다른 좌표로 잘못 보아도 답이 같아 접할 조건이 답에 닿지 않는다(묶음 시험). 정점은 반지름을 다른 좌표로 보면 안팎이 바뀌는 자리에 둔다.
@@ -34,7 +35,7 @@ type Args = [
 const BRANCH = ["정점이 원의 밖", "정점이 원의 안"] as const;
 const AX = ["x", "y"] as const;
 
-/** HC20110 10-11 · 10-16 의 (d², r²) 짝 — c6a478be8 의 REVIEWED 에서 셈해 얼렸다 */
+/** HC20110 10-11 · 10-16 의 (d², r²) 짝 — c6a478be8 의 검토 목록에서 셈해 얼렸다 */
 const AVOID = new Set(
   (
     "1|10 40|8 10|16 34|16 13|20 29|18 2|4 26|10 5|20 17|9 " +
@@ -58,6 +59,35 @@ function solve(...[axis, h, c, p, q, ask, pos]: Args) {
   const out = d2 > r * r;
   const S = valueSq(d2, r, ask);
   const d = Math.sqrt(d2);
+  const W = ASK[ask]!;
+  const side = out ? "밖" : "안";
+  // 답이 2r 인 물음(첫 검토 fix-111a 5 — 밖에서 M − m · 안에서 M + m): 안팎을 바꿈 · 2배를 빠뜨림 · 지름 · k 를 반지름으로
+  if (S === 4 * r * r) {
+    const cands: Cand[] = [
+      {
+        S: 4 * d2,
+        why: `점 $\\mathrm{Q}$가 원의 ${out ? "안" : "밖"}에 있다고 보았다.`,
+      },
+      {
+        S: r * r,
+        why: `점 $\\mathrm{Q}$가 원의 ${side}에 있어 $${W}$가 반지름의 길이의 $2$배임은 알았으나 $2$배를 빠뜨려 반지름의 길이만 썼다.`,
+      },
+      {
+        S: 16 * r * r,
+        why: `점 $\\mathrm{Q}$가 원의 ${side}에 있어 $${W}$가 반지름의 길이의 $2$배임은 알았으나 반지름의 길이 대신 지름의 길이를 넣었다. 곧 $2\\times${2 * r}=${4 * r}$이다.`,
+      },
+      {
+        S: 4 * r ** 4,
+        why: `점 $\\mathrm{Q}$가 원의 ${side}에 있어 $${W}$가 반지름의 길이의 $2$배임은 알았으나 반지름의 길이 대신 $k$의 값을 넣었다. 곧 $2\\times${r * r}=${2 * r * r}$이다.`,
+      },
+    ];
+    const low = cands.filter((w) => w.S < S);
+    const wrongs =
+      low.length === pos && new Set([S, ...cands.map((w) => w.S)]).size === 5
+        ? cands
+        : undefined;
+    return { r, d2, out, S, wrongs, k: c * c };
+  }
   // 거리를 잘못 셈한 값들 — 판단(안 · 밖)도 그 거리로 다시 한다
   const [U, V] = [AX[axis]!, AX[1 - axis]!];
   const cands: Cand[] = [
@@ -92,8 +122,9 @@ function solve(...[axis, h, c, p, q, ask, pos]: Args) {
       why: "두 점 사이의 거리를 두 좌표의 차의 절댓값의 합으로 셈했다.",
     },
     {
+      // 첫 검토(fix-111a 1): 거리의 제곱을 거리로 넣으면 안팎의 판단도 바뀐다 — 판단은 바르게 하고 값만 잘못 넣은 실수로 쓴다
       S: 4 * d2 * d2,
-      why: "두 점 사이의 거리의 제곱을 거리로 썼다.",
+      why: `점 $\\mathrm{Q}$가 원의 ${side}에 있어 $${W}=2\\overline{\\mathrm{CQ}}$임은 알았으나, $\\overline{\\mathrm{CQ}}$ 대신 $\\overline{\\mathrm{CQ}}^{2}$의 값을 넣었다. 곧 $2\\times${d2}=${2 * d2}$이다.`,
     },
   ];
   if (Number.isInteger(d))
@@ -130,8 +161,6 @@ function bad(...a: Args): string | false {
   // 반지름을 다른 좌표로 보아도 안팎이 같으면 접할 조건이 답에 닿지 않는다(묶음 시험) — 원점은 늘 그렇다
   if (valueSq(s.d2, Math.abs(h), a[5]) === s.S)
     return "반지름을 다른 좌표로 보아도 답이 같다";
-  // 답이 2r 이 되는 물음(밖에서 M − m · 안에서 M + m)은 정점의 좌표가 답에 닿지 않는다(변조 시험) — 답이 2d 인 쪽만 묻는다
-  if (a[5] !== (s.out ? 0 : 1)) return "답이 반지름으로만 정해지는 물음";
   if (s.d2 === 0 || s.d2 === s.r * s.r) return "정점이 중심 · 원 위";
   if (AVOID.has(`${s.d2}|${s.r * s.r}`)) return "HC20110 의 (d², r²) 짝";
   if (usedBefore(h, c, c * c)) return "HC20110 이 쓴 원";
@@ -153,8 +182,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건. 검토의 75(셋째) · 78(여섯째)은 물음을 M − m · M + m 으로 바꿨다 */
+const REVIEWED: Args[] = [
+  [0, -7, -2, -3, 1, 0, 4],
+  [0, 1, 7, 4, 4, 1, 0],
+  [1, -7, 3, -1, 1, 1, 1],
+  [0, -4, -7, 1, -5, 1, 2],
+  [1, -7, -5, -1, -6, 0, 1],
+  [0, -2, 7, -1, 4, 0, 2],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       span(-7, 7)
@@ -215,7 +254,7 @@ export const axisDistance = spec<Args>({
     when: "안팎을 바꾼 값이 보기에 들고, 오답 넷(설명대로 끝까지 셈한 값)이 서로 다르며 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "접할 조건으로 k · 두 점 사이의 거리 · 안팎 가리기 · 최대 · 최소",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.slice(0, 6).join("|"),
     // x · y 의 부호를 바꾸거나 맞바꾸어도 같은 문항 — 중심의 절댓값과, 그 부호로 맞춘 정점 · 물음은 가르지 않는다
@@ -240,7 +279,19 @@ export const axisDistance = spec<Args>({
       const d2 = (cx - qx) ** 2 + (cy - qy) ** 2;
       const flip = (d2: number, r: number) =>
         valueSq(d2, r, ask) === 4 * d2 ? 4 * r * r : 4 * d2;
+      // 판단을 적은 설명은 그 판단(인쇄된 수로 다시 가린 안팎)대로 셈한다 — 구체적인 열쇠를 먼저 둔다
+      const inside = d2 < r * r;
+      const said = (w: string) =>
+        w.includes("원의 안에 있어")
+          ? true
+          : w.includes("원의 밖에 있어")
+            ? false
+            : inside;
       const redo = new Map<string, number>([
+        ["배를 빠뜨려", r * r],
+        ["지름의 길이를 넣었다", 16 * r * r],
+        ["$k$의 값을 넣었다", 4 * r ** 4],
+        ["^{2}$의 값을 넣었다", 4 * d2 * d2],
         ["있다고 보았다", flip(d2, r)],
         ["다른 좌표의 절댓값", valueSq(d2, other, ask)],
         ["$k$의 값을", valueSq(d2, r * r, ask)],
@@ -251,11 +302,12 @@ export const axisDistance = spec<Args>({
           "절댓값의 합",
           valueSq((Math.abs(cx - qx) + Math.abs(cy - qy)) ** 2, r, ask),
         ],
-        ["제곱을 거리로", 4 * d2 * d2],
         ["최댓값만", (Math.sqrt(d2) + r) ** 2],
         ["최솟값만", (Math.sqrt(d2) - r) ** 2],
       ]);
       for (const w of s.wrongs ?? []) {
+        if (said(w.why) !== inside)
+          return `오답 설명이 적은 안팎의 판단이 인쇄된 수와 다르다: ${w.why}`;
         const hit = [...redo].find(([t]) => w.why.includes(t));
         if (!hit || Math.abs(hit[1] - w.S) > 1e-9)
           return `오답 설명대로 다시 구한 값이 보기와 다르다: ${w.why}`;
@@ -299,7 +351,7 @@ export const axisDistance = spec<Args>({
       steps: [
         `원의 중심은 $\\mathrm{C}${C}$이다. 원이 $${ax}$축에 접하므로 반지름의 길이는 중심의 $${other}$좌표의 절댓값 $${r}$이다. 곧 $k=${s.k}$이고 원의 방정식은 $${lhsText(axis, h, c)}=${s.k}$이다.`,
         `$\\overline{\\mathrm{C}${Q}}=\\sqrt{${origin ? `${pw(cx)}+${pw(cy)}` : `(${sub(cx, qx)})^{2}+(${sub(cy, qy)})^{2}`}}=${dText}$이다.`,
-        `원 위의 점과 ${origin ? "원점" : "점 $\\mathrm{Q}$"} 사이의 거리는 중심을 지나는 직선이 원과 만나는 두 점에서 가장 크고 가장 작다. ${where}`,
+        `원 위의 점과 ${origin ? "원점" : "점 $\\mathrm{Q}$"} 사이의 거리는 중심 $\\mathrm{C}$와 ${origin ? "원점" : "점 $\\mathrm{Q}$"}를 지나는 직선이 원과 만나는 두 점에서 가장 크고 가장 작다. ${where}`,
         ask
           ? `따라서 $M-m=${s.out ? `2\\times${r}` : `2\\times${dText}`}=${textOf(s.S)}$이다.`
           : `따라서 $M+m=${s.out ? `2\\times${dText}` : `2\\times${r}`}=${textOf(s.S)}$이다.`,
@@ -323,6 +375,8 @@ export const axisDistance = spec<Args>({
     return res(E(`\\sqrt{${got.S}}`), [
       E(String(slots[0])),
       { name: "k", value: n(got.k) },
+      // 답이 2r 인 물음에서도 정점의 좌표가 해설에 닿는다(변조 시험)
+      E(rootText(got.d2)),
     ]);
   },
 });
@@ -359,5 +413,5 @@ function byText(
   const v = ask ? M0 - m0 : M0 + m0;
   const S = Math.round(v * v);
   need(Math.abs(Math.sqrt(S) - v) < 1e-9, "근호 하나로 쓸 수 없습니다.");
-  return { S, k: r * r };
+  return { S, k: r * r, d2: (cx - qx) ** 2 + (cy - qy) ** 2 };
 }

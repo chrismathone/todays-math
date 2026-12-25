@@ -139,8 +139,20 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-111a)를 지난 조건 */
+const REVIEWED: Args[] = [
+  [3, 1, -4, 1, 0, -4],
+  [-2, 3, -1, -1, 1, -3],
+  [-3, -1, -2, 1, 0, 3],
+  [-3, 3, -2, -1, 0, -2],
+  [3, 4, 3, -1, 1, 5],
+  [3, 4, -2, -1, 0, -1],
+  [-3, -1, 3, -1, 1, 0],
+  [-3, 1, 2, -1, 0, -2],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       [-3, -2, 2, 3].flatMap((alpha) =>
@@ -185,7 +197,7 @@ function byText(text: string): number[] {
 export const kBothAxes = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "응용",
+  difficulty: "심화하",
   title: "문자가 든 원이 두 축에 접할 때",
   ability: "calculation",
   plan: "완전제곱식으로 중심과 반지름의 제곱을 k 의 식으로 나타내고, 두 축에 접하므로 |중심의 x좌표| = |중심의 y좌표| = r 로 놓는다. a = b 와 a = −b 에서 나온 k 마다 r² = a² 인지, 원이 되는지 확인한다.",
@@ -203,7 +215,7 @@ export const kBothAxes = spec<Args>({
     when: "|a| = |b| 의 두 k 를 다 더한 값(조건 하나만)이 한 k 만 맞는 갈래에서 정답과 다르다. 앞의 두 갈래는 a = b 만 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 한 번 · |a| = |b| 두 경우 · k 마다 r² 확인",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     // k 를 옮기거나(k → k + s) 뒤집어도(k → −k 와 x · y 의 부호를 함께) 같은 문항, y 의 부호를 바꾸면 α 의 부호와 a = b · a = −b 가
