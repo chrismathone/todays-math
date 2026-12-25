@@ -8,6 +8,7 @@ import { circleRange } from "./circleRange";
 import { centerPoint } from "./centerPoint";
 import { diameterEnds } from "./diameterEnds";
 import { generalCenter } from "./generalCenter";
+import { radiusExtreme } from "./radiusExtreme";
 import { standardCenter } from "./standardCenter";
 
 export const lesson: HighLessonSpecs = {
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     centerPoint,
     diameterEnds,
     circleRange,
+    radiusExtreme,
   ],
 };

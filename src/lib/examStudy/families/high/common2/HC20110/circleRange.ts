@@ -10,22 +10,9 @@
  * 총괄 ④: 범위의 끝 가운데 정수가 하나 이상인 문항이 절반을 넘게(후보를 2:1 로 늘어놓는다).
  * 검산은 인쇄된 식에 k 의 정수 값을 하나씩 넣어 r² 의 부호를 본다(부등식을 풀지 않는 길).
  */
-import {
-  E,
-  coefOf,
-  minus,
-  n,
-  need,
-  plus,
-  put,
-  q,
-  res,
-  times,
-  val,
-  type Sum,
-} from "../../check";
+import { E, coefOf, n, need, put, q, res, val } from "../../check";
 import { spec } from "../../spec";
-import { ft, gcd, pick, poly, scrub, span, sqText } from "./kit";
+import { ft, gcd, pick, poly, scrub, span, sqText, squared } from "./kit";
 
 const KEY = "circle-parameter-range";
 /** 꼴 0: [0, h, b, c, d] · 꼴 1: [1, b, β, γ, 0] */
@@ -266,24 +253,6 @@ export const circleRange = spec<Args>({
     return res(n(brute(String(slot), form)), [lhs, rhs]);
   },
 });
-
-/** 인쇄된 식을 (x+A/2)²+(y+B/2)² = (A²+B²)/4 − C 로 다시 세운다(A, B, C 는 k 의 식) */
-function squared(tail: string): { lhs: Sum; rhs: Sum } {
-  const s = E(`x^{2}+y^{2}${tail}`);
-  const onX = (x: number) => put(put(s, "y", 0), "x", x);
-  const onY = (y: number) => put(put(s, "x", 0), "y", y);
-  const half = n(1, 2);
-  const A = times(minus(onX(1), onX(-1)), half);
-  const B = times(minus(onY(1), onY(-1)), half);
-  const C = onX(0);
-  const sq = (v: Sum) => times(v, v);
-  const lhs = plus(
-    sq(plus(E("x"), times(A, half))),
-    sq(plus(E("y"), times(B, half))),
-  );
-  const rhs = minus(times(plus(sq(A), sq(B)), n(1, 4)), C);
-  return { lhs, rhs };
-}
 
 /** 인쇄된 식에 k 를 하나씩 넣어 r² = (A²+B²)/4 − C 의 부호를 본다 */
 function brute(tail: string, form: number): number {

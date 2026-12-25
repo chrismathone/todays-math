@@ -3,7 +3,21 @@
  * 저작 쪽(원의 글 · 핵심 실수)과 검산 쪽(인쇄된 원의 글을 정확한 유리수로 다시 읽기)을 함께 둔다 — 검산 쪽은 저작 쪽의 계산을
  * 부르지 않는다.
  */
-import { E, Q, coefOf, need, put, q, same, val } from "../../check";
+import {
+  E,
+  Q,
+  coefOf,
+  minus,
+  n,
+  need,
+  plus,
+  put,
+  q,
+  same,
+  times,
+  val,
+  type Sum,
+} from "../../check";
 import type { HighCase } from "../../spec";
 import { ft, poly } from "../HC20108/kit";
 
@@ -99,4 +113,22 @@ export function qroot(v: Q): Q {
   };
   need(v.cmp(q(0)) >= 0, "음수의 제곱근");
   return new Q(r(v.n), r(v.d));
+}
+
+/** 인쇄된 식을 (x+A/2)²+(y+B/2)² = (A²+B²)/4 − C 로 다시 세운다(A, B, C 는 k 의 식) */
+export function squared(tail: string): { lhs: Sum; rhs: Sum } {
+  const s = E(`x^{2}+y^{2}${tail}`);
+  const onX = (x: number) => put(put(s, "y", 0), "x", x);
+  const onY = (y: number) => put(put(s, "x", 0), "y", y);
+  const half = n(1, 2);
+  const A = times(minus(onX(1), onX(-1)), half);
+  const B = times(minus(onY(1), onY(-1)), half);
+  const C = onX(0);
+  const sq = (v: Sum) => times(v, v);
+  const lhs = plus(
+    sq(plus(E("x"), times(A, half))),
+    sq(plus(E("y"), times(B, half))),
+  );
+  const rhs = minus(times(plus(sq(A), sq(B)), n(1, 4)), C);
+  return { lhs, rhs };
 }
