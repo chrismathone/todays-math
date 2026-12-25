@@ -10,6 +10,7 @@ import { tangentValue } from "./tangentValue";
 import { chordCut } from "./chordCut";
 import { chordGiven } from "./chordGiven";
 import { pointFar } from "./pointFar";
+import { meetCircle } from "./meetCircle";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     chordCut,
     chordGiven,
     pointFar,
+    meetCircle,
   ],
 };
