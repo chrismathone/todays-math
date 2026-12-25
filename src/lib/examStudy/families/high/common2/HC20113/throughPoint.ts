@@ -211,7 +211,11 @@ export const throughPoint = spec<Args>({
       return got.value !== solve(...a).answer && "다시 셈한 값과 다르다";
     },
     // 묶음의 바탕(f + kg = 0)을 빼면 k 의 부호를 바꾼다
-    drop: (...a) => `$${ft(solve(...a).slips[0]!)}$`,
+    drop: (...a) => {
+      const [sign, undivided] = solve(...a).slips as [number, number];
+      // k = 1 이면 부호를 바꾼 −1 에서 이차항이 지워진다 — 그때는 나누지 않은 값
+      return `$${ft(Number.isFinite(sign) ? sign : undivided)}$`;
+    },
   },
   make(...g) {
     if (bad(...g)) throw Error("성립하지 않는 조건");
