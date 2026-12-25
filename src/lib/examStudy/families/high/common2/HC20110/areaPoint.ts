@@ -10,7 +10,7 @@
  */
 import { n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { ft, pick, poly, scrub, span } from "./kit";
+import { ft, poly, scrub } from "./kit";
 
 const KEY = "circle-area-and-point";
 /** 꼴 0 넓이 · 1 둘레. 중심 (h, −β) 의 h = p ± s, t = q + β, R² = t² + s² */
@@ -60,36 +60,15 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [0, 1].flatMap((f) =>
-    [true, false].map((neg) =>
-      list.filter((a) => a[0] === f && solve(...a).answer < 0 === neg),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [0, 1].flatMap((form) =>
-        span(-5, 5).flatMap((p) =>
-          span(-5, 5).flatMap((q) =>
-            [-3, -2, -1, 1, 2, 3].flatMap((beta) =>
-              span(1, 4)
-                .map((s): Args => [form, p, q, beta, s])
-                .filter((a) => !bad(...a)),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [0, -1, -4, -1, 2],
+  [1, -5, 4, -1, 4],
+  [0, -5, 1, -2, 2],
+  [1, 2, -3, -1, 3],
+];
 
 export const areaPoint = spec<Args>({
   key: KEY,
@@ -113,7 +92,7 @@ export const areaPoint = spec<Args>({
     when: "a+b 의 두 값이 다르고, 중심의 부호 · 절반을 빠뜨린 값 · 넓이를 반지름으로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 · 이차방정식(완전제곱) 한 번 · 값 둘 견주기",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (form, p, q, beta, s) => [

@@ -11,7 +11,7 @@
  */
 import { n, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
-import { circleKey, ft, pick, pt, scrub, span } from "./kit";
+import { circleKey, ft, pt, scrub } from "./kit";
 import { triKey } from "./threePoints";
 
 const KEY = "circle-center-on-axis";
@@ -101,48 +101,23 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function byPlace(list: Args[]): Args[] {
-  const lanes = [4, 3, 2, 1, 0].flatMap((p) =>
-    [true, false].flatMap((neg) =>
-      [0, 1].map((f) =>
-        list.filter(
-          (a) => a[6] === p && a[0] === f && solve(...a).answer < 0 === neg,
-        ),
-      ),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= byPlace(
-    pick(
-      [0, 1].flatMap((form) =>
-        [0, 1].flatMap((ask) =>
-          span(-6, 6).flatMap((u1) =>
-            span(-6, 6).flatMap((v1) =>
-              span(-6, 6).flatMap((u2) =>
-                span(-6, 6).flatMap((v2) =>
-                  span(0, 4)
-                    .map((pos): Args => [form, ask, u1, v1, u2, v2, pos])
-                    .filter((a) => !bad(...a)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      3000,
-    ),
-  ));
-
 /** 인쇄할 점의 (x, y) */
 const xy = (form: number, u: number, v: number): [number, number] =>
   form ? [v, u] : [u, v];
+
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [0, 0, 4, -2, 6, 4, 4],
+  [1, 1, -5, -3, -1, -1, 3],
+  [0, 1, -6, -3, 2, -5, 2],
+  [1, 0, -5, 1, 2, 6, 4],
+  [0, 1, -4, -2, 3, 5, 0],
+  [1, 0, 1, 2, 2, 3, 3],
+  [0, 1, -4, 5, -2, -1, 1],
+  [1, 1, -2, 2, 1, -1, 2],
+];
 
 export const axisCenter = spec<Args>({
   key: KEY,
@@ -168,7 +143,7 @@ export const axisCenter = spec<Args>({
     when: "핵심 실수 넷의 값이 정답과도, 서로도 다르고, 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "거리의 제곱 둘 · 일차방정식 하나",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${solve(...a).answer}`,
     same: (...args) => {
@@ -236,7 +211,7 @@ export const axisCenter = spec<Args>({
       answer: `$${ft(s.answer)}$`,
       wrong,
       steps: [
-        `중심의 $${X}$좌표를 $a$라 하면 $\\overline{\\mathrm{CP}}^{2}=\\overline{\\mathrm{CQ}}^{2}$이므로 $${dist(P)}=${dist(Q)}$이다.`,
+        `중심이 $${X}$축 위에 있으므로 중심을 $\\mathrm{C}${form ? "(0, a)" : "(a, 0)"}$이라 하면 $\\overline{\\mathrm{CP}}^{2}=\\overline{\\mathrm{CQ}}^{2}$이므로 $${dist(P)}=${dist(Q)}$이다.`,
         `전개하여 정리하면 $a=${ft(s.a)}$이므로 중심은 $\\mathrm{C}${pt(C[0], C[1])}$이다.`,
         `$r^{2}=\\overline{\\mathrm{CP}}^{2}=${sq(P[0] - C[0])}+${sq(P[1] - C[1])}=${ft(s.r2)}$이다.`,
         `따라서 $a${ask ? "-" : "+"}r^{2}=${ft(s.a)}${ask ? "-" : "+"}${ft(s.r2)}=${ft(s.answer)}$이다.`,

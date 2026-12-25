@@ -9,7 +9,7 @@
  */
 import { n, need, put, res, val } from "../../check";
 import { spec } from "../../spec";
-import { ft, pick, poly, scrub, span, squared } from "./kit";
+import { ft, poly, scrub, squared } from "./kit";
 
 const KEY = "circle-range-max-written";
 /** 중심 (pk, −b) · r² = M − a(k−u)² */
@@ -58,7 +58,8 @@ function solve(...a: Args) {
   };
 }
 
-function bad(...a: Args): string | false {
+/** 옛 판의 거름 — 정수 k 의 개수 · 더한 p²k² 을 빠뜨린 실수 */
+function drawn(...a: Args): string | false {
   const [, b, , u] = a;
   if (!b || !u) return "b 또는 u 가 0";
   const s = solve(...a);
@@ -68,41 +69,35 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [1, 2].flatMap((L) =>
-    [true, false].map((pos) =>
-      list.filter((a) => a[2] === L && a[3] > 0 === pos),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
+/** 끝값 M/a 가 제곱수가 되게 M 을 가까운 a·s² 으로 맞춘다 — 반지름의 제곱이 0 이 되는 정수 k 가 있어야 «0 보다 크다»가 갈린다(fix-110a ②) */
+const fitM = (L: number, M: number) => L * Math.round(Math.sqrt(M / L)) ** 2;
+
+function bad(...a: Args): string | false {
+  const [, , L, , M] = a;
+  const f = drawn(...a);
+  if (f) return f;
+  if (fitM(L, M) !== M) return "반지름의 제곱이 0 이 되는 정수 k 가 없다";
+  const s = solve(...a);
+  if (s.slips[1] === s.answer) return "등호를 넣은 값이 정답과 같다";
+  return false;
 }
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [2, 3].flatMap((p) =>
-        [-3, -2, -1, 1, 2, 3].flatMap((b) =>
-          [1, 2].flatMap((L) =>
-            [-3, -2, -1, 1, 2, 3].flatMap((u) =>
-              span(2, 20)
-                .map((M): Args => [p, b, L, u, M])
-                .filter((a) => !bad(...a)),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
+
+/**
+ * 검토(fix-110a ②)대로 고친 여섯 조건으로 닫는다 — 37 · 38 · 40 · 41 은 검토의 상수항, 39 · 42 는 끝값이 정수가 되게 고른 것. 차시의 다른 유형을 고쳐도 다시 뽑히지 않게.
+ */
+const REVIEWED: Args[] = [
+  [3, -3, 1, 2, 16],
+  [3, 3, 2, 1, 18],
+  [2, 2, 1, 3, 9],
+  [2, 2, 2, -3, 18],
+  [2, 2, 1, -1, 16],
+  [2, 3, 2, 2, 18],
+];
 
 export const rangeMaxWritten = spec<Args>({
   key: KEY,
   format: "서술형",
-  difficulty: "기본",
+  difficulty: "심화하",
   title: "원이 되는 조건과 반지름의 최대",
   ability: "reasoning",
   plan: "완전제곱식으로 반지름의 제곱을 k 의 이차식으로 나타내고, 그 값이 양수인 정수 k 를 센 뒤, 이차식을 다시 완전제곱식으로 바꾸어 최댓값을 읽는다.",
@@ -114,11 +109,11 @@ export const rangeMaxWritten = spec<Args>({
   args: [],
   more: {
     domain:
-      "중심 (pk, −b): p 는 2 · 3, b 는 0 이 아닌 -3 ~ 3 · r² = M − a(k−u)²: a 는 1 · 2, u 는 0 이 아닌 -3 ~ 3, M 은 2 ~ 20",
-    when: "원이 되는 정수 k 가 셋 이상 아홉 이하이고, 더한 p²k² 을 빠뜨린 값이 정답과 다르다.",
+      "중심 (pk, −b): p 는 2 · 3, b 는 0 이 아닌 -3 ~ 3 · r² = M − a(k−u)²: a 는 1 · 2, u 는 0 이 아닌 -3 ~ 3, M 은 a·s² 꼴(끝값이 정수)",
+    when: "원이 되는 정수 k 가 셋 이상 아홉 이하이고, 더한 p²k² 을 빠뜨린 값과 등호를 넣어 센 값이 정답과 다르다.",
     branch: "a = 1 / a = 2",
     load: "완전제곱식 두 번 · 이차부등식의 정수해",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (p, b, L, u, M) => [
@@ -176,7 +171,7 @@ export const rangeMaxWritten = spec<Args>({
         [
           `원이 되려면 $${rhs}>0$, 곧 $(${kIn})^{2}<${bound}$이어야 하므로 정수 $k$는 $${ft(lo)}\\le k\\le ${ft(hi)}$인 $${ft(s.count)}$개이고 $c=${ft(s.count)}$이다.`,
           `부등식을 세웠으나 정수 $k$를 바르게 세지 못했다.`,
-          `$k$에 정수를 차례로 넣어 우변이 양수인지 확인해도 된다.`,
+          `$k$에 정수를 차례로 넣어 우변이 양수인지 확인해도 된다. 그 밖의 정수에서는 우변이 양수가 아님을 밝혀야 한다.`,
           `반지름의 길이의 제곱이 $0$인 경우까지 원으로 보아 세었다.`,
           undefined,
           { evidence: "원이 되는 정수 $k$의 개수" },
@@ -184,7 +179,7 @@ export const rangeMaxWritten = spec<Args>({
         [
           `$${rhs}=${vtx}$이므로 $k=${ft(u)}$일 때 반지름의 길이의 제곱은 최댓값 $${M}$을 갖고, 그때의 넓이는 $${M}\\pi$이므로 $a=${ft(u)}$, $b=${M}$이다.`,
           `최대가 되는 $k$의 값이나 그때의 넓이 가운데 하나만 바르게 구했다.`,
-          `원이 되는 정수 $k$마다 반지름의 길이의 제곱을 셈해 견주어도 된다.`,
+          `반지름의 길이의 제곱을 $k$의 이차함수로 보고 그래프의 꼭짓점에서 최대가 됨을 써도 된다. 원이 되는 정수 $k$만 대입해 견준 답에는 이 기준의 부분 점수만 준다.`,
           `넓이 대신 반지름의 길이를 $b$로 놓았다.`,
           undefined,
           { evidence: "최대가 되는 $k$와 그때의 넓이" },

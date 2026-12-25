@@ -12,12 +12,12 @@ import { spec } from "../../spec";
 import {
   circleKey,
   ft,
+  gcd,
   general,
-  pick,
   pt,
   readCircle,
+  rootText,
   scrub,
-  span,
   standard,
   tail,
 } from "./kit";
@@ -26,18 +26,6 @@ import { triKey } from "./threePoints";
 const KEY = "circle-point-distance";
 type Args = [h: number, k: number, r2: number, p: number, q: number];
 const BRANCH = ["정점이 원 밖", "정점이 원 안"] as const;
-
-/** 자연수의 양의 제곱근을 간단히 `2\sqrt{5}` · `3` */
-function rootText(v: number): string {
-  let [out, rest] = [1, v];
-  for (let f = 2; f * f <= rest; f++)
-    while (rest % (f * f) === 0) {
-      out *= f;
-      rest /= f * f;
-    }
-  if (rest === 1) return `${out}`;
-  return `${out === 1 ? "" : out}\\sqrt{${rest}}`;
-}
 
 function solve(...[h, k, r2, p, q]: Args) {
   const D = (p - h) ** 2 + (q - k) ** 2;
@@ -68,42 +56,24 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].flatMap((inside) =>
-    [true, false].map((rootR) =>
-      list.filter(
-        (a) =>
-          solve(...a).inside === inside &&
-          !Number.isInteger(Math.sqrt(a[2])) === rootR,
-      ),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      span(-4, 4).flatMap((h) =>
-        span(-4, 4).flatMap((k) =>
-          [4, 9, 16, 25, 5, 8, 10, 13, 18, 20].flatMap((r2) =>
-            span(-6, 6).flatMap((p) =>
-              span(-6, 6)
-                .map((q): Args => [h, k, r2, p, q])
-                .filter((a) => !bad(...a)),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
-
 const sq = (v: number) => (v < 0 ? `(${ft(v)})^{2}` : `${ft(v)}^{2}`);
+
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ * 83 은 77 을 두 배로 늘린 것이라 점을 검토의 P(3, −1) 로 바꾸었다.
+ */
+const REVIEWED: Args[] = [
+  [2, 0, 10, 2, -1],
+  [4, -4, 8, -2, -6],
+  [0, -2, 16, 3, -1],
+  [0, -1, 16, 3, 4],
+  [0, 2, 20, -3, 4],
+  [-2, 1, 18, 0, -4],
+  [2, 2, 4, 1, 1],
+  [4, -4, 10, 3, 1],
+  [-4, -3, 20, -3, -5],
+  [-2, 0, 9, -6, -1],
+];
 
 export const pointDistance = spec<Args>({
   key: KEY,
@@ -126,12 +96,20 @@ export const pointDistance = spec<Args>({
     when: "안 · 밖을 바꾼 값 · 중심의 부호를 바꾼 값 · 상수항을 반지름의 제곱으로 본 값이 정답과 다르고, 거리와 반지름 가운데 하나는 무리수다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 한 번 · 두 점 사이의 거리 · 안 · 밖 판단",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const [h, k, r2, p, q] = a;
-      return [triKey([[p, q]], h, k) + `|${r2}`, circleKey(h, k, r2)];
+      // 닮음(배수)을 지운 열쇠 — 중심에서 점까지의 (|dx|, |dy|) 를 최대공약수 g 로 나누고 r² 은 g² 으로 나눈 분수(fix-110a ⑤)
+      const [u, v] = [Math.abs(p - h), Math.abs(q - k)].sort((x, y) => x - y);
+      const g = gcd(u!, v!) || 1;
+      const f = gcd(r2, g * g);
+      return [
+        triKey([[p, q]], h, k) + `|${r2}`,
+        circleKey(h, k, r2),
+        `h2f10:pd:${u! / g},${v! / g}|${r2 / f}/${(g * g) / f}`,
+      ];
     },
     count: 10,
     audit(...a) {

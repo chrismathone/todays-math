@@ -12,7 +12,7 @@
  */
 import { E, coefOf, n, need, put, q, res, val } from "../../check";
 import { spec } from "../../spec";
-import { ft, gcd, pick, poly, scrub, span, sqText, squared } from "./kit";
+import { ft, gcd, poly, scrub, span, sqText, squared } from "./kit";
 
 const KEY = "circle-parameter-range";
 /** 꼴 0: [0, h, b, c, d] · 꼴 1: [1, b, β, γ, 0] */
@@ -84,56 +84,6 @@ function bad(...a: Args): string | false {
 }
 
 /** 끝점이 정수인 것 둘 · 아닌 것 하나의 차례로, 갈래를 번갈아(총괄 ④) */
-function interleave(list: Args[]): Args[] {
-  const lane = (form: number, ie: boolean) =>
-    list.filter((a) => a[0] === form && solve(...a).intEnd === ie);
-  const lanes = [
-    lane(0, true),
-    lane(1, true),
-    lane(0, true),
-    lane(1, true),
-    lane(0, false),
-    lane(1, false),
-  ];
-  const at = lanes.map(() => 0);
-  const out: Args[] = [];
-  const used = new Set<string>();
-  for (let round = 0; round < 400; round++)
-    for (let i = 0; i < lanes.length; i++) {
-      const l = lanes[i]!;
-      while (at[i]! < l.length && used.has(l[at[i]!]!.join()))
-        at[i] = at[i]! + 1;
-      if (at[i]! < l.length) {
-        used.add(l[at[i]!]!.join());
-        out.push(l[at[i]!]!);
-        at[i] = at[i]! + 1;
-      }
-    }
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [
-        ...span(-4, 4).flatMap((h) =>
-          span(-4, 4).flatMap((b) =>
-            span(1, 4).flatMap((c) =>
-              span(-10, 10).map((d): Args => [0, h, b, c, d]),
-            ),
-          ),
-        ),
-        ...span(-4, 4).flatMap((b) =>
-          span(-8, 8).flatMap((be) =>
-            span(-12, 30).map((ga): Args => [1, b, be, ga, 0]),
-          ),
-        ),
-      ].filter((a) => !bad(...a)),
-      `${KEY}:pool`,
-      3000,
-    ),
-  ));
-
 /** 인쇄할 x²+y² 뒤의 글(꼴 0 은 k 의 일차, 꼴 1 은 k 가 든 계수) */
 function tailText(...[form, a1, a2, a3, a4]: Args): string {
   const t =
@@ -160,6 +110,21 @@ const frac = (p: number, d: number) => {
   return v === 1 ? `${u}` : `\\dfrac{${u}}{${v}}`;
 };
 
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ * 74 는 70 과 k 를 옮기면 같은 이차식이라 상수항을 −6 으로, 72 는 76 과 정수 k 와 답이 같아 상수항을 16 으로 바꾸었다.
+ */
+const REVIEWED: Args[] = [
+  [1, -2, -5, 6, 0],
+  [0, 4, -4, 3, 4],
+  [1, -4, 8, -7, 0],
+  [0, 1, -4, 1, 9],
+  [1, 4, -5, 0, 0],
+  [0, 2, -4, 4, 5],
+  [1, 1, 6, 7, 0],
+  [0, 3, -2, 1, 7],
+];
+
 export const circleRange = spec<Args>({
   key: KEY,
   format: "단답형",
@@ -182,13 +147,14 @@ export const circleRange = spec<Args>({
     when: "더한 수를 빠뜨린 값이 정답과 다르고, 끝이 정수이면 등호를 넣은 값도 다르다. 답이 발문의 수와 같지 않다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 두 번 · 부등식 하나",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (form, a1, a2, a3, a4) => [
       form === 0
         ? `h2f10:range:0|${[Math.abs(a1), Math.abs(a2)].sort().join(",")}|${a3}|${a4}`
-        : `h2f10:range:1|${Math.abs(a1)}|${Math.abs(a2)}|${a3}`,
+        : // r² = −(k − β/2)² + (γ + β²/4) — k 를 옮겨도 같은 이차식이면 같은 문항이다(fix-110a ⑤)
+          `h2f10:range:1|${4 * a3 + a2 * a2}`,
     ],
     count: 8,
     audit(...a) {

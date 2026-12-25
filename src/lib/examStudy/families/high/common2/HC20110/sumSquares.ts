@@ -1,12 +1,12 @@
 /**
  * 10-14 원 위의 점 P 와 두 정점의 PA²+PB² 의 최대 · 최소 (심화중 · 객관식 · 그림 없음). 설계 §3 · 묶음 Z.
  *
- * 판단 하나: 선분 AB 의 중점 M 을 잡으면 PA²+PB² = 2PM² + 2AM²(중선의 등식 — HC20109) 이므로, P 가 원 위를 움직일 때
+ * 판단 하나: 선분 AB 의 중점 M 을 잡으면 PA²+PB² = 2PM² + 2AM²(중선정리 — HC20109) 이므로, P 가 원 위를 움직일 때
  * PM 의 최대 · 최소 = CM ± r(M 이 원 밖) · r ± CM(M 이 원 안)을 쓴다.
  * 총괄 ⑨: M 이 원 밖 · 안 둘 다 싣고, M 이 중심인 문항은 없다. 갈래: 최댓값 / 최솟값.
  * 핵심 실수(실수대로 끝까지 셈한 값이 보기 · `audit` 이 인쇄된 수로 다시 셈해 견준다):
  * ① AM² 의 항을 빠뜨림 ② 계수 2 를 빠뜨림 ③ (CM ± r)² 을 CM² ± r² 으로 ④ 최대 · 최소를 바꿈 ⑤ PM 을 CM 으로(중심에서의 값).
- * 검산은 인쇄된 원을 다시 읽어(`readCircle`) 중심 · 반지름을 구하고, 중점 방향의 원 위의 두 점에서 PA²+PB² 을 좌표로 직접 잰다(중선의 등식을 쓰지 않는다).
+ * 검산은 인쇄된 원을 다시 읽어(`readCircle`) 중심 · 반지름을 구하고, 중점 방향의 원 위의 두 점에서 PA²+PB² 을 좌표로 직접 잰다(중선정리을 쓰지 않는다).
  */
 import { n, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
@@ -14,11 +14,9 @@ import {
   circleKey,
   ft,
   general,
-  pick,
   pt,
   readCircle,
   scrub,
-  span,
   standard,
   tail,
 } from "./kit";
@@ -37,21 +35,6 @@ type Args = [
   pos: number,
 ];
 const BRANCH = ["최댓값", "최솟값"] as const;
-const LENS: [number, number][] = [
-  ...span(1, 7).flatMap((d): [number, number][] => [
-    [d, 0],
-    [-d, 0],
-    [0, d],
-    [0, -d],
-  ]),
-  ...[1, -1].flatMap((sx) =>
-    [1, -1].flatMap((sy): [number, number][] => [
-      [3 * sx, 4 * sy],
-      [4 * sx, 3 * sy],
-    ]),
-  ),
-];
-
 function geo(...[h, k, r, cx, cy, vx, vy]: Args) {
   const d = Math.hypot(cx, cy);
   const M = [h + cx, k + cy] as const;
@@ -77,7 +60,7 @@ function values(...a: Args) {
     },
     {
       v: pm * pm + 2 * am2,
-      why: `중선의 등식에서 $\\overline{\\mathrm{PM}}^{2}$의 계수 $2$를 빠뜨렸다.`,
+      why: `중선정리에서 $\\overline{\\mathrm{PM}}^{2}$의 계수 $2$를 빠뜨렸다.`,
     },
     {
       v: 2 * (d * d + sg * r * r) + 2 * am2,
@@ -93,7 +76,7 @@ function values(...a: Args) {
     },
     {
       v: 2 * pm * pm + 8 * am2,
-      why: `중선의 등식에서 $\\overline{\\mathrm{AM}}^{2}$ 대신 $\\overline{\\mathrm{AB}}^{2}$을 넣었다.`,
+      why: `중선정리에서 $\\overline{\\mathrm{AM}}^{2}$ 대신 $\\overline{\\mathrm{AB}}^{2}$을 넣었다.`,
     },
     {
       v: 2 * (ask ? Math.abs(d - 2 * r) : d + 2 * r) ** 2 + 2 * am2,
@@ -119,6 +102,31 @@ function chosen(
     : undefined;
 }
 
+/**
+ * 검토(fix-110a ⑧)가 정한 최솟값 문항 둘의 보기 — 최솟값 물음의 정답이 작은 두 자리에만 몰리지 않게 셋째 자리에 둔다.
+ * 열쇠는 중심 · 반지름 · 두 점(인쇄되는 차례). 값은 오답 설명의 앞머리로 찾는다.
+ */
+const PICKS = new Map<string, readonly string[]>([
+  [
+    "3|-3|3|1|-8|-3|-4",
+    ["항을 빠뜨렸다", "계수 $2$를", "중심에서의 값", "최댓값을"],
+  ],
+  [
+    "0|-1|3|-3|2|3|0",
+    ["항을 빠뜨렸다", "계수 $2$를", "지름의 길이를", "최댓값을"],
+  ],
+]);
+function wrongsOf(a: Args) {
+  const v = values(...a);
+  const g = geo(...a);
+  const fix = PICKS.get([a[0], a[1], a[2], ...g.A, ...g.B].join("|"));
+  if (fix && a[7] === 1)
+    return fix
+      .map((t) => v.list.find((w) => w.why.includes(t))!)
+      .sort((x, y) => x.v - y.v);
+  return chosen(v.answer, v.list, a[8]);
+}
+
 function bad(...a: Args): string | false {
   const [h, k, r, cx, cy, vx, vy] = a;
   const g = geo(...a);
@@ -129,51 +137,25 @@ function bad(...a: Args): string | false {
   if (!h && !k) return "중심이 원점";
   // 선분 AB 가 중심을 지나면(A, B 가 중심에 대하여 대칭) 10-11 과 판단이 겹친다
   if (cx * vy - cy * vx === 0) return "A, B, M, 중심이 한 직선 위";
-  const v = values(...a);
-  if (!chosen(v.answer, v.list, a[8]))
+  if (!wrongsOf(a))
     return "그 자리에 정답을 두는 서로 다른 핵심 실수 넷이 없다";
   return false;
 }
 
-const inside = (a: Args) => geo(...a).d < a[2];
-function byPlace(list: Args[]): Args[] {
-  const lanes = [4, 3, 2, 1, 0].flatMap((p) =>
-    [true, false].flatMap((ins) =>
-      [0, 1].map((ask) =>
-        list.filter((a) => a[8] === p && a[7] === ask && inside(a) === ins),
-      ),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= byPlace(
-    pick(
-      span(-3, 3).flatMap((h) =>
-        span(-3, 3).flatMap((k) =>
-          [2, 3, 4, 5].flatMap((r) =>
-            LENS.flatMap(([cx, cy]) =>
-              span(-3, 3).flatMap((vx) =>
-                span(-3, 3).flatMap((vy) =>
-                  [0, 1].flatMap((ask) =>
-                    span(0, 4)
-                      .map((pos): Args => [h, k, r, cx, cy, vx, vy, ask, pos])
-                      .filter((a) => !bad(...a)),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      3000,
-    ),
-  ));
+/**
+ * 첫 검토(HC20110a)를 지난 여덟 조건으로 닫는다 — 110 · 116 의 보기를 고쳐 정답 자리가 바뀌어도 다른 문항이 다시 뽑히지 않게.
+ * 순서는 옛 판이 뽑은 차례. 새로 뽑던 범위는 `domain` 에 적어 둔다(중심 -3 ~ 3 · 반지름 2 ~ 5 · 중점 방향 · 두 점 반쪽 -3 ~ 3).
+ */
+const REVIEWED: Args[] = [
+  [1, -3, 3, 1, 0, 1, 2, 0, 2],
+  [3, -3, 3, -4, -3, 2, -2, 1, 0],
+  [1, -2, 5, -6, 0, -1, -1, 0, 4],
+  [-3, -2, 5, 0, 4, 3, 0, 1, 1],
+  [-1, 3, 5, -2, 0, 3, -2, 0, 4],
+  [-3, 2, 3, 0, 2, -3, 2, 1, 1],
+  [1, 2, 2, 3, 0, -1, 2, 0, 3],
+  [0, -1, 3, 0, 2, -3, 1, 1, 0],
+];
 
 export const sumSquares = spec<Args>({
   key: KEY,
@@ -196,8 +178,8 @@ export const sumSquares = spec<Args>({
       "중심은 원점이 아닌 -3 ~ 3 의 정수 좌표, 반지름 2 ~ 5 의 자연수, 중심과 M 사이의 거리는 자연수(중심 · 원 위가 아님), A · B 는 M 에 대하여 대칭인 -8 ~ 8 의 정수 좌표",
     when: "M 이 중심이 아니고, 선분 AB 가 중심을 지나는 직선 위에 있지 않으며, 핵심 실수 넷의 값이 정답과도 서로도 다르고 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
-    load: "완전제곱식 · 중점 · 중선의 등식 · 거리의 최대 · 최소",
-    each: all,
+    load: "완전제곱식 · 중점 · 중선정리 · 거리의 최대 · 최소",
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${values(...a).answer}`,
     same: (...a) => {
@@ -239,7 +221,7 @@ export const sumSquares = spec<Args>({
         ],
         ["을 구했다.", 2 * other * other + 2 * am2],
       ]);
-      for (const w of chosen(v.answer, v.list, a[8]) ?? []) {
+      for (const w of wrongsOf(a) ?? []) {
         const hit = [...redo].find(([t]) => w.why.includes(t));
         if (!hit || hit[1] !== w.v)
           return `오답 설명대로 다시 구한 값이 보기와 다르다: ${w.why}`;
@@ -254,7 +236,7 @@ export const sumSquares = spec<Args>({
   },
   make(...a) {
     if (bad(...a)) throw Error("성립하지 않는 조건");
-    const [h, k, r, , , , , ask, pos] = a;
+    const [h, k, r, , , , , ask] = a;
     const g = geo(...a);
     const v = values(...a);
     const t = tail(...general(h, k, r * r));
@@ -263,10 +245,7 @@ export const sumSquares = spec<Args>({
     const near = ins ? `${r}-${g.d}` : `${g.d}-${r}`;
     const pmText = ask ? near : far;
     const pmVal = ask ? Math.abs(g.d - r) : g.d + r;
-    const wrong: Wrong[] = chosen(v.answer, v.list, pos)!.map((w) => [
-      `$${ft(w.v)}$`,
-      w.why,
-    ]);
+    const wrong: Wrong[] = wrongsOf(a)!.map((w) => [`$${ft(w.v)}$`, w.why]);
     return scrub({
       branch: BRANCH[ask],
       form: ask,
@@ -275,8 +254,10 @@ export const sumSquares = spec<Args>({
       wrong,
       steps: [
         `$x^{2}+y^{2}${t}=0$을 완전제곱식으로 나타내면 $${standard(h, k, r * r)}$이므로 중심은 $\\mathrm{C}${pt(h, k)}$, 반지름의 길이는 $r=${r}$이다.`,
-        `선분 $\\mathrm{AB}$의 중점을 $\\mathrm{M}$이라 하면 $\\mathrm{M}${pt(g.M[0], g.M[1])}$이고 $\\overline{\\mathrm{AM}}^{2}=${g.am2}$이므로, 중선의 등식에서 $\\overline{\\mathrm{PA}}^{2}+\\overline{\\mathrm{PB}}^{2}=2(\\overline{\\mathrm{PM}}^{2}+\\overline{\\mathrm{AM}}^{2})=2\\overline{\\mathrm{PM}}^{2}+${2 * g.am2}$이다.`,
-        `$\\overline{\\mathrm{CM}}=${g.d}$이고 ${ins ? `$${g.d}<${r}$이므로 점 $\\mathrm{M}$은 원의 안쪽에 있다` : `$${g.d}>${r}$이므로 점 $\\mathrm{M}$은 원의 바깥쪽에 있다`}. 따라서 $\\overline{\\mathrm{PM}}$의 ${BRANCH[ask]}은 $${pmText}=${pmVal}$이다.`,
+        `선분 $\\mathrm{AB}$의 중점을 $\\mathrm{M}$이라 하면 $\\mathrm{M}${pt(g.M[0], g.M[1])}$이고 $\\overline{\\mathrm{AM}}^{2}=${g.am2}$이므로, 중선정리에서 $\\overline{\\mathrm{PA}}^{2}+\\overline{\\mathrm{PB}}^{2}=2(\\overline{\\mathrm{PM}}^{2}+\\overline{\\mathrm{AM}}^{2})=2\\overline{\\mathrm{PM}}^{2}+${2 * g.am2}$이다.`,
+        ask === 0
+          ? `$\\overline{\\mathrm{CM}}=${g.d}$이므로 $\\overline{\\mathrm{PM}}$의 최댓값은 $${r}+${g.d}=${pmVal}$이다.`
+          : `$\\overline{\\mathrm{CM}}=${g.d}$이고 ${ins ? `$${g.d}<${r}$이므로 점 $\\mathrm{M}$은 원의 안쪽에 있다` : `$${g.d}>${r}$이므로 점 $\\mathrm{M}$은 원의 바깥쪽에 있다`}. 따라서 $\\overline{\\mathrm{PM}}$의 ${BRANCH[ask]}은 $${pmText}=${pmVal}$이다.`,
         `$\\overline{\\mathrm{PA}}^{2}+\\overline{\\mathrm{PB}}^{2}$의 ${BRANCH[ask]}은 $2\\times${pmVal}^{2}+${2 * g.am2}=${ft(v.answer)}$이다.`,
       ],
     });

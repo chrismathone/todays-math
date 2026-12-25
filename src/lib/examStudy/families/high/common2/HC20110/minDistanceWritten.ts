@@ -1,16 +1,16 @@
 /**
  * 10-16 원 위의 점까지의 거리의 최소(과정) (심화상 · 서술형 · 그림 없음). 설계 §3 · 묶음 Z.
  *
- * 판단 하나: 문자 k 가 든 원(중심 (k, c), 반지름 R)과 정점 P 에 대하여 최솟값이 m(> R) 이 되려면 P 가 원의 밖이어야 한다 —
- * P 가 안이면 최솟값은 R − d ≤ R < m 이라 될 수 없다. 그래서 d = R + m 만 남고 (k−p)² + t² = (R+m)² 의 두 근의 곱을 구한다.
- * 총괄 ⑨: 문자의 범위(안 · 밖)를 건너뛰면 틀리는 문항만 싣는다 — |d − R| = m 으로 놓아 d = m − R 까지 넣으면 실근 둘이 더 생긴다
- * ((m−R)² > t²). 그 넷의 곱은 정답과 다르다.
- * 핵심 실수(`test`): ① 안 · 밖을 가리지 않음(근 넷의 곱) ② 최솟값을 d + R 로 봄.
+ * 판단 하나: 문자 k 가 든 원(중심 (k, c), 반지름 R)과 정점 P 에 대하여 최솟값이 m(< R) 이 되는 경우는 둘이다 —
+ * P 가 원의 밖이면 최솟값은 d − R 이라 d = R + m, P 가 원의 안이면 최솟값은 R − d 라 d = R − m(원 위이면 최솟값은 0).
+ * 총괄 fix-110a ⑦ · ⑨: 여섯 문항 모두 m < R 로 두어 두 경우가 다 살게 한다((R−m)² > t² — 안쪽의 방정식도 실근 둘).
+ * 그래서 (k−p)² + t² = (R+m)² 과 (k−p)² + t² = (R−m)² 의 네 근의 곱을 구한다.
+ * 핵심 실수(`test` — 한 경우만 본 답이 정답과 다름): ① 밖의 경우만 봄 ② 안의 경우만 봄.
  * 검산은 인쇄된 원의 글에서 c · R² 을 다시 읽고, k 를 촘촘히 돌려 최솟값이 m 인 k 를 찾아 곱한다(풀이와 다른 길).
  */
 import { E, n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { ft, pick, poly, scrub, span } from "./kit";
+import { ft, poly, rootText, scrub } from "./kit";
 
 const KEY = "circle-min-distance-written";
 /** 중심 (k, c) · 반지름 R · P(p, c+t) · 최솟값 m */
@@ -28,62 +28,39 @@ function tailText(c: number, R: number): string {
 }
 
 function solve(...[, R, p, t, m]: Args) {
+  // (k−p)² = D 의 두 근의 곱은 p² − D
   const D1 = (R + m) ** 2 - t * t;
-  const D2 = (m - R) ** 2 - t * t;
-  const answer = p * p - D1;
-  const slips = [
-    // ① 안 · 밖을 가리지 않음: 근 넷의 곱
-    answer * (p * p - D2),
-    // ② 최솟값을 d + R 로: d = m − R 만
-    p * p - D2,
-  ];
-  return { D1, D2, answer, slips };
+  const D2 = (R - m) ** 2 - t * t;
+  const out = p * p - D1;
+  const inn = p * p - D2;
+  return { D1, D2, out, inn, answer: out * inn, slips: [out, inn] };
 }
 
 function bad(...a: Args): string | false {
   const [c, R, p, t, m] = a;
-  if (m <= R) return "최솟값이 반지름보다 크지 않음";
+  if (m >= R) return "최솟값이 반지름보다 작지 않음(안의 경우가 없다)";
   const s = solve(...a);
-  if (s.D2 <= 0) return "범위를 건너뛰어도 근이 더 생기지 않음(총괄 ⑨)";
+  if (s.D2 <= 0) return "안의 경우에 실근이 없음(두 경우가 다 살지 않는다)";
   if (!s.answer) return "답이 0";
-  if (s.slips.includes(s.answer)) return "실수의 값이 정답과 같다";
+  // 검토의 예(c = 3, r = 3, P(4, 2), 최솟값 1)는 밖의 곱이 1 이라 안의 경우만 본 곱 13 이 정답과 같아 여기서 빠진다
+  if (s.slips.includes(s.answer)) return "한 경우만 본 값이 정답과 같다";
   if (!c) return "중심이 x축 위";
   if (Math.abs(p) > 5 || Math.abs(c + t) > 6) return "좌표가 큼";
+  if (Math.abs(s.answer) > 400) return "곱이 큼";
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].flatMap((flat) =>
-    [true, false].map((neg) =>
-      list.filter(
-        (a) => (a[3] === 0) === flat && solve(...a).answer < 0 === neg,
-      ),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [-3, -2, -1, 1, 2, 3].flatMap((c) =>
-        [1, 2, 3].flatMap((R) =>
-          span(-5, 5).flatMap((p) =>
-            span(-3, 3).flatMap((t) =>
-              span(2, 7)
-                .map((m): Args => [c, R, p, t, m])
-                .filter((a) => !bad(...a)),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
+/**
+ * 검토(fix-110a ⑦)대로 고친 여섯 조건(모두 최솟값 < 반지름 — 밖 · 안이 다 산다)으로 닫는다. 차시의 다른 유형을 고쳐도 다시 뽑히지 않게.
+ */
+const REVIEWED: Args[] = [
+  [3, 3, 3, 0, 2],
+  [-2, 4, 4, -1, 1],
+  [-1, 3, 5, 0, 1],
+  [1, 5, -3, 2, 1],
+  [1, 5, 4, 0, 2],
+  [2, 4, 4, 2, 1],
+];
 
 export const minDistanceWritten = spec<Args>({
   key: KEY,
@@ -91,8 +68,8 @@ export const minDistanceWritten = spec<Args>({
   difficulty: "심화상",
   title: "원 위의 점까지의 거리의 최솟값이 주어질 때(과정)",
   ability: "reasoning",
-  plan: "원의 중심과 반지름을 k 로 나타내고, 최솟값이 반지름보다 크므로 정점이 원의 밖에 있어야 함을 밝힌 뒤, 중심까지의 거리 = 반지름 + 최솟값 에서 k 의 방정식을 세운다.",
-  why: "정점이 원 안에 있으면 최솟값은 반지름에서 중심까지의 거리를 뺀 값이라 반지름보다 클 수 없다 — 이 경우를 지우지 않으면 없는 k 가 섞인다.",
+  plan: "원의 중심과 반지름을 k 로 나타내고, 정점이 원의 밖에 있는 경우(중심까지의 거리 = 반지름 + 최솟값)와 안에 있는 경우(중심까지의 거리 = 반지름 − 최솟값)를 나누어 k 의 방정식을 세운다.",
+  why: "최솟값이 반지름보다 작으면 정점이 원의 밖에 있을 때와 안에 있을 때 모두 그 최솟값이 될 수 있다 — 한 경우만 보면 k 의 절반을 놓친다.",
   concepts: [2, 3],
   pre: [],
   bundle: "Z",
@@ -100,11 +77,11 @@ export const minDistanceWritten = spec<Args>({
   args: [],
   more: {
     domain:
-      "중심 (k, c): c 는 0 이 아닌 -3 ~ 3, 반지름 1 ~ 3 · P 의 x좌표 -5 ~ 5, 중심의 y좌표와의 차 -3 ~ 3 · 최솟값 m 은 반지름보다 큰 2 ~ 7",
-    when: "안 · 밖을 가리지 않으면 실근이 둘 더 생기고((m−R)² > t²), 그 넷의 곱 · 최솟값을 d+R 로 본 값이 정답과 다르며 답이 0 이 아니다.",
+      "중심 (k, c): c 는 0 이 아닌 -3 ~ 3, 반지름 2 ~ 5 · P 의 x좌표 -5 ~ 5, 중심의 y좌표와의 차 -3 ~ 3 · 최솟값 m 은 반지름보다 작은 1 ~ 4",
+    when: "밖 · 안의 두 경우가 모두 실근 둘을 갖고((R−m)² > t²), 한 경우만 본 곱이 정답과 다르며 답이 0 이 아니다.",
     branch: BRANCH.join(" / "),
-    load: "완전제곱식 · 안 · 밖의 경우 나누기 · 이차방정식의 근과 계수의 관계",
-    each: all,
+    load: "완전제곱식 · 안 · 밖의 경우 나누기 · 이차방정식의 근과 계수의 관계 두 번",
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (c, R, p, t, m) => [
@@ -116,7 +93,7 @@ export const minDistanceWritten = spec<Args>({
       const got = byText(tailText(c, R), p, c + t, m);
       return got !== solve(...a).answer && "k 를 돌려 찾은 값과 다르다";
     },
-    // 묶음의 바탕(중심까지의 거리 ± r)에서 안 · 밖을 가리지 않은 값
+    // 묶음의 바탕(중심까지의 거리 ± r)에서 밖의 경우만 본 값
     drop: (...a) => `$${ft(solve(...a).slips[0]!)}$`,
   },
   make(...a) {
@@ -129,18 +106,21 @@ export const minDistanceWritten = spec<Args>({
       [1, "k"],
       [-p, ""],
     ]);
-    const quad = poly([
-      [1, "k^{2}"],
-      [-2 * p, "k"],
-      [s.answer, ""],
-    ]);
+    const quad = (v: number) =>
+      poly([
+        [1, "k^{2}"],
+        [-2 * p, "k"],
+        [v, ""],
+      ]);
     const tSq = t ? `+${t * t}` : "";
+    const [dO, dI] = [R + m, R - m];
+    const paren = (v: number) => (v < 0 ? `(${ft(v)})` : ft(v));
     return scrub({
       branch: BRANCH[t === 0 ? 0 : 1],
       slots: [tl, p, q, m],
       answer: `$${ft(s.answer)}$`,
       steps: [
-        `중심과 반지름을 구하고, 최솟값이 반지름보다 크다는 데서 점 $\\mathrm{P}$의 자리를 정한 뒤 $k$의 방정식을 세운다.`,
+        `중심과 반지름을 구하고, 점 $\\mathrm{P}$가 원의 밖에 있는 경우와 안에 있는 경우로 나누어 $k$의 방정식을 세운다.`,
         [
           `$x^{2}+y^{2}${tl}=0$을 완전제곱식으로 나타내면 $(x-k)^{2}+(y${c > 0 ? "-" : "+"}${Math.abs(c)})^{2}=${R * R}$이므로 중심은 $\\mathrm{C}(k, ${c})$, 반지름의 길이는 $r=${R}$이고, $d=\\overline{\\mathrm{CP}}$라 하면 $d^{2}=(${kIn})^{2}${tSq}$이다.`,
           `완전제곱식으로 바꾸었으나 중심이나 반지름 가운데 하나를 잘못 읽었다.`,
@@ -150,22 +130,22 @@ export const minDistanceWritten = spec<Args>({
           { evidence: "중심의 좌표와 반지름의 길이" },
         ],
         [
-          `점 $\\mathrm{P}$가 원의 안에 있으면 최솟값은 $${R}-d\\le ${R}$이라 $${m}$이 될 수 없으므로 점 $\\mathrm{P}$는 원의 밖에 있고, 최솟값은 $d-${R}=${m}$에서 $d=${R + m}$이다.`,
-          `원의 밖에 있는 경우만 다루었으나 안에 있는 경우가 왜 안 되는지 밝히지 않았다.`,
-          `최솟값이 $|d-${R}|$임을 쓰고 $d=${m - R}$인 경우를 따로 넣어 보아 최솟값이 $${m}$이 아님을 확인해도 된다.`,
-          `$|d-${R}|=${m}$으로 놓아 $d=${m - R}$인 경우까지 답에 넣었다.`,
+          `점 $\\mathrm{P}$가 원 위에 있으면 최솟값은 $0$이라 $${m}$이 될 수 없다. 원의 밖에 있으면 최솟값은 $d-${R}$이므로 $d-${R}=${m}$에서 $d=${dO}$이고, 원의 안에 있으면 최솟값은 $${R}-d$이므로 $${R}-d=${m}$에서 $d=${dI}$이다. $${dI}<${R}<${dO}$이므로 두 경우 모두 가능하다.`,
+          `두 경우 가운데 하나만 다루었거나, 두 경우를 나누었으나 최솟값의 식을 잘못 세웠다.`,
+          `최솟값이 $|d-${R}|$임을 쓰고 $|d-${R}|=${m}$에서 $d=${dO}$ 또는 $d=${dI}$를 얻어도 된다. 이때 $d=${dI}$가 양수여서 버리지 않는 까닭을 밝혀야 한다.`,
+          `점 $\\mathrm{P}$가 원의 밖에 있다고만 보아 $d=${dO}$만 썼다.`,
           undefined,
-          { evidence: "점 $\\mathrm{P}$가 원의 밖에 있어야 하는 까닭" },
+          { evidence: "밖에 있는 경우와 안에 있는 경우의 중심까지의 거리" },
         ],
         [
-          `$(${kIn})^{2}${tSq}=${(R + m) ** 2}$을 정리하면 $${quad}=0$이고, $(${kIn})^{2}=${s.D1}>0$이므로 서로 다른 두 실근을 갖는다. 두 근의 곱은 $${ft(s.answer)}$이다.`,
-          `방정식을 세웠으나 정리하거나 두 근의 곱을 구하는 데서 틀렸다.`,
-          `두 근 $k=${ft(p)}\\pm\\sqrt{${s.D1}}$를 직접 구해 곱해도 된다.`,
-          `$d=${m - R}$에서 나온 근까지 곱해 $${ft(s.slips[0]!)}$를 얻었다.`,
+          `$d=${dO}$이면 $(${kIn})^{2}${tSq}=${dO ** 2}$에서 $${quad(s.out)}=0$이고 $(${kIn})^{2}=${s.D1}>0$이므로 두 실근의 곱은 $${ft(s.out)}$이다. $d=${dI}$이면 $(${kIn})^{2}${tSq}=${dI ** 2}$에서 $${quad(s.inn)}=0$이고 $(${kIn})^{2}=${s.D2}>0$이므로 두 실근의 곱은 $${ft(s.inn)}$이다.`,
+          `방정식을 세웠으나 실근을 갖는지 확인하지 않았거나 두 근의 곱을 구하는 데서 틀렸다.`,
+          `네 근 $k=${ft(p)}\\pm${rootText(s.D1)}$, $k=${ft(p)}\\pm${rootText(s.D2)}$를 직접 구해 곱해도 된다.`,
+          `$d=${dO}$에서 나온 두 근만 곱해 $${ft(s.out)}$을 얻었다.`,
           undefined,
-          { evidence: "$k$에 대한 이차방정식" },
+          { evidence: "$k$에 대한 두 이차방정식" },
         ],
-        `따라서 모든 실수 $k$의 값의 곱은 $${ft(s.answer)}$이다.`,
+        `따라서 모든 실수 $k$의 값의 곱은 $${paren(s.out)}\\times${paren(s.inn)}=${ft(s.answer)}$이다.`,
       ],
     });
   },
@@ -179,20 +159,22 @@ export const minDistanceWritten = spec<Args>({
     const { c, R2 } = readTail(tl);
     const R = Math.sqrt(R2);
     const t = q - c;
-    const D1 = (R + m) ** 2 - t * t;
+    const quad = (d: number) =>
+      E(
+        poly([
+          [1, "k^{2}"],
+          [-2 * p, "k"],
+          [p * p - (d * d - t * t), ""],
+        ]),
+      );
     return res(
       n(byText(tl, p, q, m)),
       [{ name: "r", value: n(R) }, E(`(x-k)^{2}+(y-(${c}))^{2}`)],
-      [{ name: "d", value: n(R + m) }],
       [
-        E(
-          poly([
-            [1, "k^{2}"],
-            [-2 * p, "k"],
-            [p * p - D1, ""],
-          ]),
-        ),
+        { name: "d", value: n(R + m) },
+        { name: "d", value: n(R - m) },
       ],
+      [quad(R + m), quad(R - m)],
     );
   },
 });

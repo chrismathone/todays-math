@@ -10,7 +10,7 @@
  */
 import { n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { circleKey, ft, pick, poly, pt, scrub, span, standard } from "./kit";
+import { circleKey, ft, poly, pt, scrub, standard } from "./kit";
 import { collinear, cramer, lattice, triKey } from "./threePoints";
 
 const KEY = "circle-three-points-written";
@@ -55,38 +55,6 @@ function bad(...a: Args): string | false {
 
 const hasOrigin = (a: Args) =>
   solve(...a).ps.some(([x, y]) => x === 0 && y === 0);
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].map((o) =>
-    list.filter((a) => hasOrigin(a) === o),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      span(-5, 5).flatMap((h) =>
-        span(-5, 5).flatMap((k) =>
-          [5, 10, 13, 17, 20, 25, 26, 29, 34].flatMap((r2) => {
-            const N = lattice(h, k, r2).length;
-            return span(0, N - 1).flatMap((i) =>
-              span(0, N - 1).flatMap((j) =>
-                span(0, N - 1)
-                  .map((l): Args => [h, k, r2, i, j, l])
-                  .filter((a) => !bad(...a)),
-              ),
-            );
-          }),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
-
 const eqOf = ([x, y]: [number, number]) =>
   `${poly([
     [x, "A"],
@@ -94,10 +62,22 @@ const eqOf = ([x, y]: [number, number]) =>
     [1, "C"],
   ])}=${ft(-(x * x + y * y))}`;
 
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [3, -5, 34, 1, 3, 5],
+  [3, -1, 29, 0, 2, 4],
+  [-1, 2, 5, 0, 4, 5],
+  [-4, 1, 25, 2, 4, 10],
+  [5, 1, 26, 0, 4, 5],
+  [3, 3, 13, 3, 6, 7],
+];
+
 export const threeWritten = spec<Args>({
   key: KEY,
   format: "서술형",
-  difficulty: "심화중",
+  difficulty: "응용",
   title: "세 점을 지나는 원의 방정식(과정)",
   ability: "calculation",
   plan: "원의 방정식을 x²+y²+Ax+By+C=0 으로 놓고 세 점을 넣어 A, B, C 의 연립일차방정식을 풀고, 표준형으로 바꾸어 중심과 반지름을 읽는다.",
@@ -113,7 +93,7 @@ export const threeWritten = spec<Args>({
     when: "세 점이 한 직선 위에 있지 않고 지름의 양 끝점이 들지 않으며, 반지름의 제곱을 반지름으로 본 값 · 절반을 빠뜨린 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "연립일차방정식(미지수 셋) · 완전제곱식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
@@ -152,15 +132,15 @@ export const threeWritten = spec<Args>({
         [
           `원의 방정식을 $x^{2}+y^{2}+Ax+By+C=0$으로 놓고 세 점을 넣으면 $${eqOf(p!)}$, $${eqOf(q2!)}$, $${eqOf(w!)}$이다.`,
           `원의 방정식을 놓았으나 세 점을 넣은 식이 틀렸다. 구한 원에 세 점을 넣어 맞는지만 확인한 답안은 이 기준의 점수를 반만 준다.`,
-          `중심을 $(a, b)$로 놓고 세 점까지의 거리가 같다는 식 둘을 세워도 된다.`,
+          `중심을 $(a, b)$로 놓고 세 점까지의 거리가 같다는 식 둘을 세워도 된다. 두 선분의 수직이등분선의 방정식을 세워도 된다.`,
           `세 점 가운데 둘만 넣고 나머지 하나를 쓰지 않았다.`,
           undefined,
           { evidence: "세 점을 넣은 일차식 셋" },
         ],
         [
-          `두 식씩 빼어 $C$를 지우고 풀면 $A=${ft(s.A)}$, $B=${ft(s.B)}$, $C=${ft(s.C)}$이므로 구하는 원의 방정식은 $${genText}$이다.`,
+          `${hasOrigin(a) ? `$C=0$을 나머지 두 식에 넣어 풀면` : `두 식씩 빼어 $C$를 지우고 풀면`} $A=${ft(s.A)}$, $B=${ft(s.B)}$, $C=${ft(s.C)}$이므로 구하는 원의 방정식은 $${genText}$이다.`,
           `연립방정식을 세웠으나 계수 셋 가운데 일부를 잘못 구했다.`,
-          `거리가 같다는 식으로 중심을 먼저 구하고 반지름을 구해도 된다.`,
+          `두 선분의 수직이등분선의 교점이나 거리가 같다는 식으로 중심을 먼저 구하고, 반지름을 구해 원의 방정식을 표준형으로 써도 된다. 이때 구한 중심과 반지름은 다음 기준에서도 인정한다. 원의 방정식을 쓰지 않은 답안에는 이 기준의 부분 점수만 준다.`,
           `빼는 차례를 잘못 잡아 상수항의 부호가 바뀌었다.`,
           undefined,
           { evidence: "$A$, $B$, $C$의 값" },

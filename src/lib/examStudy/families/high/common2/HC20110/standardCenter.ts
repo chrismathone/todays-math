@@ -12,7 +12,7 @@
  */
 import { E, Q, coefOf, n, need, put, q, res, same, val } from "../../check";
 import { spec, type Wrong } from "../../spec";
-import { circleKey, ft, pick, pt, qroot, scrub, span, sqText } from "./kit";
+import { circleKey, ft, pt, qroot, scrub, sqText } from "./kit";
 
 const KEY = "standard-form-center-radius";
 /** 중심 (h, k) · 반지름 r · 꼴(0 · 1 · 2 · 3 — 3 은 꼴 2 의 m = 9) · 정답의 자리 */
@@ -111,46 +111,6 @@ function bad(...a: Args): string | false {
 }
 
 /** 정답의 자리 · 부호 · 꼴이 차례로 돌게 늘어놓는다(⑤ 부터) */
-function byPlace(list: Args[]): Args[] {
-  const lanes = [4, 3, 2, 1, 0].flatMap((p) =>
-    [true, false].flatMap((neg) =>
-      [0, 1, 2].map((b) =>
-        list.filter(
-          (a) =>
-            a[5] === p &&
-            a[0] + a[1] + sgOf(a[4]) * a[2] < 0 === neg &&
-            branchOf(a[3]) === b,
-        ),
-      ),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= byPlace(
-    pick(
-      span(-6, 6).flatMap((h) =>
-        span(-6, 6).flatMap((k) =>
-          span(2, 6).flatMap((r) =>
-            span(0, 3).flatMap((form) =>
-              span(0, 1).flatMap((ask) =>
-                span(0, 4)
-                  .map((pos): Args => [h, k, r, form, ask, pos])
-                  .filter((a) => !bad(...a)),
-              ),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      4000,
-    ),
-  ));
-
 /* ── 검산 쪽: 인쇄된 등식을 다시 읽는다 ─────────────────────────────── */
 const fq = (v: Q) => (v.d === BigInt(1) ? `${v.n}` : `\\dfrac{${v.n}}{${v.d}}`);
 const qt = (v: Q) => (v.n < BigInt(0) ? `(${fq(v)})` : fq(v));
@@ -179,6 +139,22 @@ function readEquation(text: string) {
   return { a, b, r2, m };
 }
 
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [2, 1, 6, 0, 1, 4],
+  [6, 5, 3, 3, 0, 2],
+  [3, -5, 5, 1, 1, 3],
+  [-4, -3, 3, 0, 1, 1],
+  [-1, 5, 6, 2, 1, 4],
+  [5, -2, 3, 1, 1, 3],
+  [-5, -3, 2, 0, 0, 0],
+  [-5, 4, 3, 3, 0, 1],
+  [4, 1, 3, 1, 0, 2],
+  [-3, 6, 6, 0, 0, 2],
+];
+
 export const standardCenter = spec<Args>({
   key: KEY,
   format: "객관식",
@@ -201,7 +177,7 @@ export const standardCenter = spec<Args>({
     when: "핵심 실수 넷의 값이 정답과도, 서로도 다르고, 정답보다 작은 것이 pos 개다(정답의 자리를 고르게).",
     branch: BRANCH.join(" / "),
     load: "표준형 읽기 한 번(꼴 2 는 나눗셈 한 번)",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${solve(...a).answer}`,
     same: (h, k, r) => [circleKey(h, k, r * r)],

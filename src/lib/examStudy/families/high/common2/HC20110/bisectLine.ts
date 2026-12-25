@@ -12,12 +12,10 @@ import { spec } from "../../spec";
 import {
   ft,
   general,
-  pick,
   poly,
   pt,
   readCircle,
   scrub,
-  span,
   standard,
   tail,
 } from "./kit";
@@ -76,52 +74,27 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [0, 1].flatMap((f) =>
-    [true, false].map((neg) =>
-      list.filter((a) => a[0] === f && solve(...a).answer < 0 === neg),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-const R2 = [4, 9, 16, 5, 10];
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [
-        ...[-3, -2, -1, 1, 2, 3].flatMap((m) =>
-          span(-5, 5).flatMap((a1) =>
-            span(-5, 5).flatMap((b1) =>
-              R2.map((s1): Args => [0, m, a1, b1, s1, 0, 0, 0]),
-            ),
-          ),
-        ),
-        ...span(-4, 4).flatMap((a1) =>
-          span(-4, 4).flatMap((b1) =>
-            span(-4, 4).flatMap((a2) =>
-              span(-4, 4).flatMap((b2) =>
-                [
-                  [4, 9],
-                  [9, 16],
-                  [5, 10],
-                  [16, 4],
-                ].map(([s1, s2]): Args => [1, 0, a1, b1, s1!, a2, b2, s2!]),
-              ),
-            ),
-          ),
-        ),
-      ].filter((a) => !bad(...a)),
-      `${KEY}:pool`,
-      3000,
-    ),
-  ));
-
 const circleText = (h: number, k: number, r2: number) =>
   tail(...general(h, k, r2));
+
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ * 58 은 52 와 두 중심의 차 · 두 반지름이 같아(평행이동) 둘째 원을 검토의 것으로, 59 는 54 의 둘째 원과 같은 원이라 상수항을 바꾸었다.
+ * 검토의 수 그대로이면 상수항의 부호를 바꾼 변조가 해설의 다른 수와 우연히 같아(58 은 r² 11 = 답 11, 59 는 r² 1 = 중심의 y좌표)
+ * 변조를 잡지 못한다 — 58 의 첫째 원은 반지름의 제곱 1, 59 의 상수항은 −6(반지름의 제곱 11)으로 두었다.
+ */
+const REVIEWED: Args[] = [
+  [0, -1, 4, 1, 10, 0, 0, 0],
+  [1, 0, -3, -1, 9, -2, -3, 16],
+  [0, 3, 3, 4, 4, 0, 0, 0],
+  [1, 0, -3, -1, 5, -2, 1, 10],
+  [0, -1, 5, -3, 4, 0, 0, 0],
+  [1, 0, 2, -3, 4, 3, 1, 9],
+  [0, -1, 3, -5, 9, 0, 0, 0],
+  [1, 0, 3, 1, 1, 4, -4, 16],
+  [0, 3, -2, 1, 11, 0, 0, 0],
+  [1, 0, -3, 2, 16, -1, -4, 4],
+];
 
 export const bisectLine = spec<Args>({
   key: KEY,
@@ -145,13 +118,14 @@ export const bisectLine = spec<Args>({
     when: "직선이 원점을 지나지 않고, 중심의 부호를 바꾼 값 · 기울기를 뒤집은 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 한두 번 · 직선의 식 하나",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (form, m, a1, b1, s1, a2, b2, s2) => [
       form === 0
         ? `h2f10:bisect:0|${m}|${a1}|${b1}|${s1}`
-        : `h2f10:bisect:1|${[`${a1},${b1},${s1}`, `${a2},${b2},${s2}`].sort().join("|")}`,
+        : // 두 중심의 차(맞바꿈 · 부호를 지움)와 두 반지름 — 평행이동 · 대칭이동하면 같은 문항이다(fix-110a ⑤)
+          `h2f10:bisect:1|${[Math.abs(a2 - a1), Math.abs(b2 - b1)].sort((p, q) => p - q).join(",")}|${[s1, s2].sort((p, q) => p - q).join(",")}`,
     ],
     count: 10,
     audit(...a) {

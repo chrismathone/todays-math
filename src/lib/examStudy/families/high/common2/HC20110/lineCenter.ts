@@ -2,14 +2,16 @@
  * 10-9 중심이 직선 위에 있고 두 점을 지나는 원 (응용 · 단답형 · 그림 없음). 설계 §3 · 묶음 X.
  *
  * 판단 하나: 중심을 직선 y=mx+c 위의 점 (t, mt+c) 로 놓고 두 점까지의 거리의 제곱이 같다는 식을 세우면 t² 이 지워져 t 의 일차방정식이 된다.
- * 갈래: 기울기 양 / 음. 묻는 것: 중심 (a, b) · 반지름 r 에 대하여 a+b+r² 또는 a+b−r²(물음 둘 — 답의 부호가 갈린다, 총괄 ⑾).
- * 핵심 실수(`test` — 실수대로 끝까지 셈한 값이 정답과 다름): ① 중심의 y좌표를 mt 로 놓아 y절편을 빠뜨림 ② t 의 부호를 바꿈.
+ * 갈래: 기울기 양 / 음. 묻는 것: 중심 (a, b) · 반지름 r 에 대하여 a+b+r² 또는 a+b−r²(물음 둘 — 답의 부호가 갈린다, 총괄 ⑾),
+ * 그리고 a+b=0 인 문항은 2a+b−r²(fix-110a ⑥ — a+b 를 물으면 중심의 부호를 반대로 본 실수가 가려진다).
+ * 핵심 실수(`test` — 실수대로 끝까지 셈한 값이 정답과 다름): ① 중심의 y좌표를 mt 로 놓아 y절편을 빠뜨림 ② t 의 부호를 바꿈
+ * ③ 중심의 부호를 반대로 봄.
  * 총괄 ⑥: 10-7 · 10-15 와 점 열쇠(평행이동 · 대칭을 지운 모양)와 같은 원 열쇠를 함께 쓴다.
  * 검산은 인쇄된 두 점과 직선으로 거리의 제곱의 차를 t 의 일차식으로 보아 정확히 푼다.
  */
 import { n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { circleKey, ft, pick, poly, pt, scrub, span } from "./kit";
+import { circleKey, ft, poly, pt, scrub } from "./kit";
 import { triKey } from "./threePoints";
 
 const KEY = "circle-center-on-line";
@@ -35,18 +37,26 @@ function centerOn(m: number, c: number, P: number[], Q: number[]) {
   return { t, b: m * t + c, r2: d(P, t) };
 }
 
+/** 물음 0 = a+b+r² · 1 = a+b−r² · 2 = 2a+b−r² */
+const ASK = ["a+b+r^{2}", "a+b-r^{2}", "2a+b-r^{2}"] as const;
+const value = (ask: number, a: number, b: number, r2: number) =>
+  (ask === 2 ? 2 * a : a) + b + (ask ? -1 : 1) * r2;
+
 function solve(...[m, c, x1, y1, x2, y2, ask]: Args) {
-  const sg = ask ? -1 : 1;
   const g = centerOn(m, c, [x1, y1], [x2, y2]);
   if (!g) return undefined;
-  const answer = g.t + g.b + sg * g.r2;
+  const answer = value(ask, g.t, g.b, g.r2);
   const slips: number[] = [];
   // ① y절편을 빠뜨림 — 중심 (t, mt)
   const s1 = centerOn(m, 0, [x1, y1], [x2, y2]);
-  if (s1) slips.push(s1.t + s1.b + sg * s1.r2);
+  if (s1) slips.push(value(ask, s1.t, s1.b, s1.r2));
   // ② t 의 부호를 바꿈
   const t2 = -g.t;
-  slips.push(t2 + m * t2 + c + sg * ((x1 - t2) ** 2 + (y1 - m * t2 - c) ** 2));
+  slips.push(
+    value(ask, t2, m * t2 + c, (x1 - t2) ** 2 + (y1 - m * t2 - c) ** 2),
+  );
+  // ③ 중심의 부호를 반대로 봄(반지름은 그대로)
+  slips.push(value(ask, -g.t, -g.b, g.r2));
   return { ...g, answer, slips };
 }
 
@@ -65,47 +75,26 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].flatMap((pos) =>
-    [true, false].map((neg) =>
-      list.filter((a) => a[0] > 0 === pos && solve(...a)!.answer < 0 === neg),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [-3, -2, -1, 1, 2, 3].flatMap((m) =>
-        span(-4, 4).flatMap((c) =>
-          span(-5, 5).flatMap((x1) =>
-            span(-5, 5).flatMap((y1) =>
-              span(-5, 5).flatMap((x2) =>
-                span(-5, 5).flatMap((y2) =>
-                  [0, 1]
-                    .map((ask): Args => [m, c, x1, y1, x2, y2, ask])
-                    .filter((a) => !bad(...a)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
-
 const sq = (v: number) => (v < 0 ? `(${ft(v)})^{2}` : `${ft(v)}^{2}`);
 const lineText = (m: number, c: number) =>
   poly([
     [m, "x"],
     [c, ""],
   ]);
+
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [3, 2, 3, 4, 4, -5, 0],
+  [-2, -2, 5, -1, 5, 5, 2],
+  [2, 1, -4, 4, 5, -5, 1],
+  [-1, 4, -3, -2, 2, -1, 0],
+  [1, -4, 2, -1, 3, -4, 1],
+  [-2, 2, -3, 3, -3, 5, 0],
+  [3, 1, 1, 2, 3, 2, 0],
+  [-1, -4, -5, -5, 1, 3, 1],
+];
 
 export const lineCenter = spec<Args>({
   key: KEY,
@@ -118,18 +107,18 @@ export const lineCenter = spec<Args>({
   concepts: [3],
   pre: [],
   bundle: "X",
-  prompt: ["+", "-"].map(
-    (op) =>
-      `두 점 $\\mathrm{P}(@, @)$, $\\mathrm{Q}(@, @)$를 지나고 중심이 직선 $y=@$ 위에 있는 원의 중심의 좌표를 $(a, b)$, 반지름의 길이를 $r$라 할 때, $a+b${op}r^{2}$의 값을 구하시오.`,
+  prompt: ASK.map(
+    (q) =>
+      `두 점 $\\mathrm{P}(@, @)$, $\\mathrm{Q}(@, @)$를 지나고 중심이 직선 $y=@$ 위에 있는 원의 중심의 좌표를 $(a, b)$, 반지름의 길이를 $r$라 할 때, $${q}$의 값을 구하시오.`,
   ),
   args: [],
   more: {
     domain:
       "직선 y=mx+c: m 은 ±1 · ±2 · ±3, c 는 0 이 아닌 -4 ~ 4 · 두 점의 좌표는 -5 ~ 5(직선 위가 아님) · 중심은 정수, r² 은 65 이하",
-    when: "y절편을 빠뜨린 값 · t 의 부호를 바꾼 값이 정답과 다르다.",
+    when: "y절편을 빠뜨린 값 · t 의 부호를 바꾼 값 · 중심의 부호를 반대로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "거리의 제곱 둘 · 일차방정식 하나",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
@@ -166,7 +155,6 @@ export const lineCenter = spec<Args>({
     const [m, c, x1, y1, x2, y2, ask] = a;
     const s = solve(...a)!;
     const cy = lineText(m, c).replace(/x/, "t");
-    const op = ask ? "-" : "+";
     return scrub({
       branch: BRANCH[m > 0 ? 0 : 1],
       form: ask,
@@ -176,7 +164,7 @@ export const lineCenter = spec<Args>({
         `중심을 $\\mathrm{C}(t, ${cy})$라 하면 $\\overline{\\mathrm{CP}}^{2}=\\overline{\\mathrm{CQ}}^{2}$이므로 $(${ft(x1)}-t)^{2}+\\{${ft(y1)}-(${cy})\\}^{2}=(${ft(x2)}-t)^{2}+\\{${ft(y2)}-(${cy})\\}^{2}$이다.`,
         `전개하여 정리하면 $t^{2}$의 항이 지워져 $t=${ft(s.t)}$이고, 중심은 $${pt(s.t, s.b)}$이다.`,
         `$r^{2}=\\overline{\\mathrm{CP}}^{2}=${sq(x1 - s.t)}+${sq(y1 - s.b)}=${ft(s.r2)}$이다.`,
-        `따라서 $a+b${op}r^{2}=${ft(s.t)}${s.b < 0 ? "" : "+"}${ft(s.b)}${op}${ft(s.r2)}=${ft(s.answer)}$이다.`,
+        `따라서 $${ASK[ask]}=${ask === 2 ? `2\\times(${ft(s.t)})` : ft(s.t)}${s.b < 0 ? "" : "+"}${ft(s.b)}${ask ? "-" : "+"}${ft(s.r2)}=${ft(s.answer)}$이다.`,
       ],
     });
   },
@@ -190,7 +178,7 @@ export const lineCenter = spec<Args>({
     const c = mm![2] ? Number(mm![2]) : 0;
     const g = centerOn(m, c, [x1!, y1!], [x2!, y2!]);
     need(!!g, "중심이 하나로 정해지지 않습니다.");
-    const v = g!.t + g!.b + (form ? -1 : 1) * g!.r2;
+    const v = value(form, g!.t, g!.b, g!.r2);
     need(Number.isInteger(v), "정수가 아닙니다.");
     return res(n(v), [{ name: "t", value: n(g!.t) }]);
   },

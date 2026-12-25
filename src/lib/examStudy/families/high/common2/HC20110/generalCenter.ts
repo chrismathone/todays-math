@@ -15,12 +15,10 @@ import {
   circleKey,
   ft,
   general,
-  pick,
   pt,
   qroot,
   readCircle,
   scrub,
-  span,
   standard,
   tail,
 } from "./kit";
@@ -98,35 +96,19 @@ function bad(...a: Args): string | false {
 }
 
 /** 정답의 자리(pos)가 차례로 돌게 늘어놓는다 — 고르는 쪽이 앞에서부터 쓰므로 ④ · ⑤ 가 빠지지 않게(⑤ 부터) */
-function byPlace(list: Args[]): Args[] {
-  // 정답의 부호도 함께 돌린다(총괄 ⑾ — 답이 모두 같은 부호인 유형을 싣지 않는다)
-  const lanes = [4, 3, 2, 1, 0].flatMap((p) =>
-    [true, false].map((neg) =>
-      list.filter((a) => a[3] === p && a[0] + a[1] + a[2] < 0 === neg),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= byPlace(
-    pick(
-      span(-5, 5).flatMap((h) =>
-        span(-5, 5).flatMap((k) =>
-          span(2, 6).flatMap((r) =>
-            span(0, 4)
-              .map((pos): Args => [h, k, r, pos])
-              .filter((a) => !bad(...a)),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [2, 5, 6, 4],
+  [0, -4, 3, 1],
+  [1, 1, 4, 3],
+  [4, 0, 6, 2],
+  [-4, 1, 6, 0],
+  [0, 2, 5, 1],
+  [2, -1, 4, 3],
+  [-3, 0, 5, 0],
+];
 
 export const generalCenter = spec<Args>({
   key: KEY,
@@ -149,7 +131,7 @@ export const generalCenter = spec<Args>({
     when: "핵심 실수 넷의 값이 정답과도, 서로도 다르고, 정답보다 작은 것이 pos 개다(정답의 자리를 고르게).",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 두 번",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${solve(...a).answer}`,
     same: (h, k, r) => [circleKey(h, k, r * r)],

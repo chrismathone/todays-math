@@ -11,7 +11,7 @@
  */
 import { n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { circleKey, ft, pick, poly, pt, scrub, span } from "./kit";
+import { circleKey, ft, poly, pt, scrub } from "./kit";
 
 const KEY = "circle-through-three-points";
 /** 중심 (h, k), 반지름의 제곱 r2, 원 위의 세 격자점의 번호(그 원의 격자점 목록에서) */
@@ -31,6 +31,22 @@ function points(...[h, k, r2, i, j, l]: Args) {
   const L = lattice(h, k, r2);
   return [L[i], L[j], L[l]] as [number, number][];
 }
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [-3, 2, 13, 0, 2, 6],
+  [-3, 1, 20, 1, 2, 3],
+  [-3, 1, 10, 2, 3, 6],
+  [-2, 1, 13, 1, 4, 5],
+  [-4, 1, 17, 3, 5, 6],
+  [-2, -4, 25, 4, 8, 11],
+  [-4, -2, 20, 2, 6, 7],
+  [0, 1, 25, 1, 4, 8],
+  [4, 3, 25, 0, 1, 2],
+  [0, -3, 26, 3, 5, 7],
+];
+
 export const collinear = ([a, b, c]: [number, number][]) =>
   (b![0] - a![0]) * (c![1] - a![1]) - (b![1] - a![1]) * (c![0] - a![0]) === 0;
 
@@ -81,38 +97,6 @@ function bad(...a: Args): string | false {
 
 const hasOrigin = (a: Args) =>
   solve(...a).ps.some(([x, y]) => x === 0 && y === 0);
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].map((o) =>
-    list.filter((a) => hasOrigin(a) === o),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      span(-4, 4).flatMap((h) =>
-        span(-4, 4).flatMap((k) =>
-          [5, 10, 13, 17, 20, 25, 26, 29].flatMap((r2) => {
-            const N = lattice(h, k, r2).length;
-            return span(0, N - 1).flatMap((i) =>
-              span(0, N - 1).flatMap((j) =>
-                span(0, N - 1)
-                  .map((l): Args => [h, k, r2, i, j, l])
-                  .filter((a) => !bad(...a)),
-              ),
-            );
-          }),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
-
 const eqOf = ([x, y]: [number, number]) =>
   `${poly([
     [x, "A"],
@@ -141,7 +125,7 @@ export const threePoints = spec<Args>({
     when: "세 점이 한 직선 위에 있지 않고 지름의 양 끝점이 들지 않으며, −C 를 반지름의 제곱으로 본 값 · A, B 를 중심으로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "연립일차방정식(미지수 셋) 한 번",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {

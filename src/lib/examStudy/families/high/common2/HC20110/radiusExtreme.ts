@@ -11,12 +11,19 @@
  */
 import { n, need, put, res, val } from "../../check";
 import { spec } from "../../spec";
-import { ft, pick, poly, scrub, span, squared } from "./kit";
+import { ft, poly, scrub, squared } from "./kit";
 
 const KEY = "circle-radius-extreme";
 /** 중심 (k, sk+m) · r² = L(k−p)²+M */
 type Args = [s: number, m: number, L: number, p: number, M: number];
 const BRANCH = ["반지름이 최대", "넓이가 최소"] as const;
+
+/** 자연수에서 제곱 인수를 지운 수(12 → 3) */
+const squarefree = (v: number) => {
+  let out = v;
+  for (let d = 2; d * d <= out; d++) while (out % (d * d) === 0) out /= d * d;
+  return out;
+};
 
 function coefs(...[s, m, L, p, M]: Args) {
   // C(k) = (1+s²−L)k² + (2sm+2Lp)k + (m²−Lp²−M)
@@ -62,36 +69,20 @@ function bad(...a: Args): string | false {
   return false;
 }
 
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].flatMap((mx) =>
-    [true, false].map((neg) =>
-      list.filter((a) => a[2] < 0 === mx && solve(...a).answer < 0 === neg),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      [-2, -1, 1, 2].flatMap((s) =>
-        span(-3, 3).flatMap((m) =>
-          [-2, -1, 1, 2].flatMap((L) =>
-            span(-4, 4).flatMap((p) =>
-              span(1, 12)
-                .map((M): Args => [s, m, L, p, M])
-                .filter((a) => !bad(...a)),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
+/**
+ * 첫 검토(HC20110a)를 지난 조건으로 닫는다 — 차시의 다른 유형을 고쳐도 이 유형의 문항이 다시 뽑히지 않게. 순서는 옛 판이 뽑은 차례.
+ * 92 는 90 을 두 배로 늘린 것이라(−2(k−a)²+3 과 +12) 상수항을 검토의 36 으로 바꾸었다(M = 5).
+ */
+const REVIEWED: Args[] = [
+  [-1, 3, -2, 1, 12],
+  [-2, -1, 1, -4, 3],
+  [-1, -3, -2, -4, 5],
+  [-2, -2, 1, -4, 1],
+  [-2, -2, -2, 3, 12],
+  [-2, 2, 1, 4, 5],
+  [-1, 1, -2, -4, 1],
+  [-2, 2, 2, 3, 4],
+];
 
 export const radiusExtreme = spec<Args>({
   key: KEY,
@@ -115,11 +106,13 @@ export const radiusExtreme = spec<Args>({
     when: "꼭짓점의 부호를 바꾼 값 · 더한 k² 을 빠뜨린 값이 정답과 다르고, 답이 0 이 아니다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 세 번(x · y · k)",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (s, m, L, p, M) => [
       `h2f10:extreme:${L}|${Math.abs(p)}|${M}|${Math.abs(s)}|${Math.abs(m)}`,
+      // k 를 옮기거나 늘려도 같은 이차식(L 과 M 의 제곱 인수를 지운 것)과 중심이 움직이는 기울기 — fix-110a ⑤
+      `h2f10:extreme2:${L}|${squarefree(M)}|${Math.abs(s)}`,
     ],
     count: 8,
     audit(...a) {
@@ -156,8 +149,8 @@ export const radiusExtreme = spec<Args>({
       answer: `$${ft(sol.answer)}$`,
       steps: [
         `$x^{2}+y^{2}${tail}=0$을 완전제곱식으로 나타내면 $(x-k)^{2}+(${yIn})^{2}=${rhs}$이다.`,
-        `반지름의 길이의 제곱은 $${rhs}=${vtx}$이므로 ${L < 0 ? `$k=${p}$일 때 최댓값 $${M}$을 갖는다` : `$k=${p}$일 때 최솟값 $${M}$을 갖고, 이 값은 $0$보다 크므로 그때도 원이다`}.`,
-        `따라서 $a=${p}$이고 그때의 넓이는 $${M}\\pi$이므로 $b=${M}$, $a+b=${ft(sol.answer)}$이다.`,
+        `반지름의 길이의 제곱은 $${rhs}=${vtx}$이므로 ${L < 0 ? `$k=${p}$일 때 최댓값 $${M}$을 갖고, 이 값은 $0$보다 크므로 그때 원이다` : `$k=${p}$일 때 최솟값 $${M}$을 갖고, 이 값은 $0$보다 크므로 그때도 원이다`}.`,
+        `따라서 $a=${p}$이고 그때의 넓이는 $${M === 1 ? "" : M}\\pi$이므로 $b=${M}$, $a+b=${ft(sol.answer)}$이다.`,
       ],
     });
   },

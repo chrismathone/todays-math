@@ -132,3 +132,15 @@ export function squared(tail: string): { lhs: Sum; rhs: Sum } {
   const rhs = minus(times(plus(sq(A), sq(B)), n(1, 4)), C);
   return { lhs, rhs };
 }
+
+/** 자연수의 양의 제곱근을 간단히 `2\sqrt{5}` · `3` (10-11 · 10-16) */
+export function rootText(v: number): string {
+  let [out, rest] = [1, v];
+  for (let f = 2; f * f <= rest; f++)
+    while (rest % (f * f) === 0) {
+      out *= f;
+      rest /= f * f;
+    }
+  if (rest === 1) return `${out}`;
+  return `${out === 1 ? "" : out}\\sqrt{${rest}}`;
+}

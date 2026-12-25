@@ -10,7 +10,7 @@
  */
 import { E, coefOf, n, need, put, res, val } from "../../check";
 import { spec } from "../../spec";
-import { circleKey, ft, general, pick, scrub, span, standard } from "./kit";
+import { circleKey, ft, general, scrub, standard } from "./kit";
 
 const KEY = "circle-from-center-and-point";
 /** 중심 (h, k) · 지나는 점 (p, q) */
@@ -49,38 +49,22 @@ function bad(...a: Args): string | false {
 }
 
 /** 갈래(점이 축 위 / 아님)와 답의 부호가 차례로 돌게 */
-function interleave(list: Args[]): Args[] {
-  const lanes = [true, false].flatMap((onAxis) =>
-    [true, false].map((neg) =>
-      list.filter(
-        (a) =>
-          (a[2] === 0 || a[3] === 0) === onAxis &&
-          solve(...a).answer < 0 === neg,
-      ),
-    ),
-  );
-  const out: Args[] = [];
-  for (let i = 0; lanes.some((l) => i < l.length); i++)
-    for (const l of lanes) if (i < l.length) out.push(l[i]!);
-  return out;
-}
-let pool: Args[] | undefined;
-const all = () =>
-  (pool ??= interleave(
-    pick(
-      span(-5, 5).flatMap((h) =>
-        span(-5, 5).flatMap((k) =>
-          span(-6, 6).flatMap((p) =>
-            span(-6, 6)
-              .map((q): Args => [h, k, p, q])
-              .filter((a) => !bad(...a)),
-          ),
-        ),
-      ),
-      `${KEY}:pool`,
-      2000,
-    ),
-  ));
+/**
+ * 첫 검토(HC20110a)를 지난 열 조건으로 닫는다 — 겹친 셋(24 · 27 · 28)은 점을 바꾸었다(27 · 28 은 검토의 점, 24 는 검토의 P(1, 1) 의 답 −2 가
+ * 발문의 수 2 와 같고, 점이 축 위인 갈래가 반이 되고 차시의 다른 원과 겹치지 않게 P(−3, 0)). 순서는 옛 판이 뽑은 차례.
+ */
+const REVIEWED: Args[] = [
+  [1, 4, -1, -1],
+  [5, 5, 3, 1],
+  [-5, -2, 0, 1],
+  [1, 3, -3, 4],
+  [-1, 2, 5, 0],
+  [5, 5, 5, 1],
+  [-4, 2, -3, 0],
+  [-2, -4, -6, 1],
+  [3, -5, -2, 0],
+  [-4, 1, 2, 0],
+];
 
 export const centerPoint = spec<Args>({
   key: KEY,
@@ -103,10 +87,14 @@ export const centerPoint = spec<Args>({
     when: "중심의 부호를 바꾼 값 · C 에 r² 을 더한 값 · 반지름을 제곱하지 않은 값이 정답과 다르고, 답이 발문의 수와 같지 않다.",
     branch: BRANCH.join(" / "),
     load: "두 점 사이의 거리의 제곱 한 번 · 전개 한 번",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
-    same: (h, k, p, q) => [circleKey(h, k, (p - h) ** 2 + (q - k) ** 2)],
+    // 중심에서 점까지의 (|dx|, |dy|) — 맞바꿈 · 부호를 지운다(평행이동하면 같은 문항이다, fix-110a ⑤)
+    same: (h, k, p, q) => [
+      circleKey(h, k, (p - h) ** 2 + (q - k) ** 2),
+      `h2f10:cp:${[Math.abs(p - h), Math.abs(q - k)].sort((x, y) => x - y).join("|")}`,
+    ],
     count: 10,
     audit(...a) {
       // 다른 길: 원 위의 점 P 를 일반형에 넣으면 0 — 그 식으로 C 를 다시 구한다
