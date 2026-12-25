@@ -23,6 +23,7 @@ import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffSubsetCount } from "./symdiff-subset-count";
 import { symdiffUnionInterval } from "./symdiff-union-interval";
 import { symdiffVennSum } from "./symdiff-venn-sum";
+import { threeSymdiff } from "./three-symdiff";
 import { unionInMultiple } from "./union-in-multiple";
 
 export const lesson: HighLessonSpecs = {
@@ -46,5 +47,6 @@ export const lesson: HighLessonSpecs = {
     sandwichMultiple,
     symdiffLettersCases,
     symdiffSubsetCount,
+    threeSymdiff,
   ],
 };
