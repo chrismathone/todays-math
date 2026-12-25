@@ -118,11 +118,16 @@ export type UnitDraft = z.infer<typeof unitDraftSchema>;
 /**
  * 그리기 직전의 도표 — 나이대 라벨 «20s» 를 «20–29» 로 적는다. 그림 엔진의 조판은 홀로 선 소문자를 변수로 보고 s 만 기울인다
  * (수학 라벨에는 그것이 맞아 엔진은 두고 영어 쪽에서 적어 보낸다). `\mathrm` 으로 적어 보내면 엔진이 그 글자 수로 폭을 재어 그리지 못한다.
+ * 굵은 글꼴에 없는 악센트(Café)는 뗀다 — 한 글자 때문에 제목이 통째로 가는 글꼴로 바뀐다.
  */
 export function chartToDraw<T>(chart: T): T {
   const say = (value: unknown): unknown =>
     typeof value === "string"
-      ? value.replace(/^(\d+)0s$/, "$10–$19")
+      ? value
+          .replace(/^(\d+)0s$/, "$10–$19")
+          .replace(/[\u00c0-\u024f]/g, (letter) =>
+            letter.normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+          )
       : Array.isArray(value)
         ? value.map(say)
         : value && typeof value === "object"

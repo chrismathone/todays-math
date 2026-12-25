@@ -128,6 +128,31 @@ describe("수 일치 — 복수로 읽어도 되는 머리말", () => {
   });
 });
 
+describe("해설이 가리키는 말", () => {
+  it("stop noticing 의 stop 은 명사가 아니므로 «명사를 꾸민다»고 하지 않는다", () => {
+    const after = (text: string) =>
+      grammarHits(text).filter(({ rule }) => rule === "participle-after-noun");
+    expect(
+      after(
+        "People who live beside a busy local road soon stop noticing the traffic, while a guest hears it at once.",
+      ),
+    ).toEqual([]);
+    expect(
+      after("The old stop serving the school is closed, so we walk."),
+    ).toHaveLength(1);
+  });
+  it("What trapped her 에서 빠진 것은 주어다", () => {
+    const why = (text: string) =>
+      grammarHits(text).find(({ rule }) => rule === "what")?.why;
+    expect(why("What trapped her was the question itself.")).toContain(
+      "뒤에 주어가 빠진 절",
+    );
+    expect(why("What the bar provides is the sound of steps.")).toContain(
+      "뒤에 목적어나 보어가 빠진 절",
+    );
+  });
+});
+
 describe("전치사 뒤의 -ing", () => {
   const gerunds = (text: string) =>
     grammarHits(text).filter(({ rule }) => rule === "prep-gerund");
@@ -147,6 +172,8 @@ describe("전치사 뒤의 -ing", () => {
     // rather than give a lecture 도 맞다
     "Rather than giving a lecture, she will show you around.",
     "Talking is easier for them than touching a screen.",
+    // cooling 은 명사이고 that 은 그것을 꾸미는 관계대명사다
+    "The drop stands for a moment of cooling that never took place.",
   ])("동명사로만 답이 정해지지 않으면 묻지 않는다 — %s", (text) => {
     expect(gerunds(text)).toEqual([]);
   });

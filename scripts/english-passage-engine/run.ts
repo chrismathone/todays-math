@@ -126,18 +126,30 @@ const dirOf = (grade: PassageGrade, batch: number) =>
   path.join(READING_BANK_ROOT, grade, String(batch));
 const fileOf = ({ grade, batch, id }: UnitSlot) =>
   path.join(dirOf(grade, batch), `${id}.json`);
+/** 묶음 폴더 전부 — 이름이 번호인 것만 */
+const batchDirs = (root: string) =>
+  PASSAGE_GRADES.map((grade) => path.join(root, grade))
+    .filter((dir) => existsSync(dir))
+    .flatMap((dir) =>
+      readdirSync(dir)
+        .filter((name) => /^\d+$/.test(name))
+        .map((name) => path.join(dir, name)),
+    );
+/**
+ * 정해 둔 글감 전부 — 아직 짓지 않은 칸의 것도 든다. 지은 글의 글감만 피하게 했더니 띄엄띄엄 지은 고1 묶음끼리 같은 글감을 잡았다
+ * (회전 교차로 · 띄어쓰기 · 마을마다 다른 정오 — 스물여섯 짝, 2026-12-25).
+ */
+export const plannedScenarios = (root = READING_BANK_ROOT): Scenario[] =>
+  batchDirs(root).flatMap(
+    (dir) => readJson<Scenario[]>(path.join(dir, "scenarios.json")) ?? [],
+  );
 /** 은행에 있는 모든 글 — 겹침을 보는 데 쓴다. */
 export function allRecords(): UnitRecord[] {
-  return PASSAGE_GRADES.flatMap((grade) => {
-    const root = path.join(READING_BANK_ROOT, grade);
-    if (!existsSync(root)) return [];
-    return readdirSync(root)
-      .filter((name) => /^\d+$/.test(name))
-      .flatMap((batch) =>
-        readdirSync(path.join(root, batch))
-          .filter((name) => name.normalize("NFC").startsWith(`${grade}-`))
-          .map((name) => readJson<UnitRecord>(path.join(root, batch, name))!),
-      );
+  return batchDirs(READING_BANK_ROOT).flatMap((dir) => {
+    const grade = path.basename(path.dirname(dir));
+    return readdirSync(dir)
+      .filter((name) => name.normalize("NFC").startsWith(`${grade}-`))
+      .map((name) => readJson<UnitRecord>(path.join(dir, name))!);
   });
 }
 
@@ -243,9 +255,7 @@ export class BatchRun {
     const open = slots.filter(({ id }) => !saved.has(id));
     if (!open.length) return saved;
     const used = [
-      ...allRecords()
-        .filter(({ slot }) => !saved.has(slot.id))
-        .map(({ scenario }) => scenario),
+      ...plannedScenarios().filter(({ id }) => !saved.has(id)),
       ...saved.values(),
     ];
     const made = await patiently("글감", async () => {

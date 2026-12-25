@@ -573,7 +573,11 @@ export const RULES: readonly Rule[] = [
         if (!ok || /^(?:in|than|like)$/.test(before?.low ?? "")) return [];
         let verb = i + 1;
         while (t[verb]?.tag === "adv") verb++;
-        const missing = finite(t[verb]) ? "주어가" : "목적어나 보어가";
+        // What trapped her — 바로 뒤가 동사면 과거분사로도 읽히는 꼴이어도 빠진 것은 주어다
+        const missing =
+          finite(t[verb]) || /^[a-z]+ed$/.test(t[verb]?.low ?? "")
+            ? "주어가"
+            : "목적어나 보어가";
         return [
           {
             at: i,
@@ -885,6 +889,13 @@ export const RULES: readonly Rule[] = [
         const next = t[i + 1];
         const others = t.filter((k, at) => at !== i && finite(k)).length;
         if (!others || !next) return [];
+        // soon stop noticing the traffic — 명사가 아니라 동명사를 받는 동사다
+        if (
+          v.form === "ing" &&
+          t[i - 2]?.tag === "adv" &&
+          (verbIn(t[i - 1].low, "base") || verbIn(t[i - 1].low, "s"))
+        )
+          return [];
         // Try covering a mirror … — 문장 첫머리에서 동사로도 읽히면 시키는 말일 수 있다
         if (
           t.findIndex(({ tag }) => tag !== "p") === i - 1 &&
@@ -1117,6 +1128,12 @@ export const RULES: readonly Rule[] = [
           clauseAfter(t, i)
         )
           return [];
+        // «a loss of cooling that never took place» — that 뒤에 주어가 없으면 cooling 을 꾸미는 관계대명사다
+        if (next?.tag === "that") {
+          let at = i + 2;
+          while (t[at]?.tag === "adv" || t[at]?.tag === "not") at++;
+          if (finite(t[at])) return [];
+        }
         // 뒤에 목적어나 부사가 이어져야 명사가 아니라 동명사다
         if (
           !next ||

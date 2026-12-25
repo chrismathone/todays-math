@@ -31,6 +31,7 @@ import {
   adjectiveOf,
   formsOf,
   gradedOf,
+  MASS,
   otherSpellings,
   verbReadings,
 } from "./lexicon";
@@ -1145,6 +1146,40 @@ const FREE_TIME = (span: Word1[], i: number) =>
     : ["subj", "it", "det", "poss", "noun", "name"].includes(
         span[i + 2]?.tag ?? "",
       ));
+/** serves you better ↔ better serves you — 목적어 뒤에서 동사를 꾸미는 말. make the soup better 의 보어는 아니다 */
+const FREE_BETTER = (span: Word1[], i: number) =>
+  /^(?:better|best|more|less|most)$/.test(span[i].low) &&
+  ["obj", "it", "self", "noun", "name"].includes(span[i - 1]?.tag ?? "") &&
+  !["adj", "adv", "noun"].includes(span[i + 1]?.tag ?? "") &&
+  !complementOf(span.slice(0, i + 1));
+/**
+ * the 를 다른 명사로 옮겨도 말이 되는가 — the faces that reveal doubt ↔ faces that reveal the doubt. the 가 붙은 명사가 홀로 못 서는
+ * 하나짜리면 그대로지만, 전치사 + which 앞에서는 which 가 그 자리를 채운다(which order the improvements are made in).
+ */
+function freeThe(span: Word1[], hit: GrammarHit): boolean {
+  const heads = span.flatMap((token, i) => {
+    if (token.tag !== "noun" || span[i + 1]?.tag === "noun") return [];
+    let from = i;
+    while (["adj", "noun", "num"].includes(span[from - 1]?.tag)) from--;
+    const opener = span[from - 1];
+    // «it was based remains open» · «they were cast» — be 나 수동태 바로 뒤의 말은 명사로 읽혀도 동사다
+    if (
+      (opener?.tag === "be" && token.number === "sg") ||
+      (opener?.form === "pp" && span[from - 2]?.tag === "be")
+    )
+      return [];
+    const own =
+      ["det", "poss"].includes(opener?.tag) ||
+      span.slice(from, i).some(({ tag }) => tag === "num");
+    return [{ token, the: opener?.low === "the", bare: !own }];
+  });
+  const alone = ({ token }: (typeof heads)[number]) =>
+    token.number === "pl" || MASS.has(token.low);
+  return (
+    heads.some(({ bare }) => bare) &&
+    heads.some((one) => one.the && (alone(one) || hit.rule === "prep-which"))
+  );
+}
 /** 동사에 붙어 다니는 말 — mixed up · leave out. 옮길 수 있는 전치사구가 아니다 */
 const PARTICLE = /^(?:up|out|off|down|away|back|over)$/;
 /** 이 구절의 낱말로 다른 문장이 되는가 — 답이 둘이면 묻지 않는다 */
@@ -1159,6 +1194,8 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
         .map(({ low }) => (low === "an" ? "a" : low)),
     ).size > 1
   )
+    return true;
+  if (freeThe(span, hit) || span.some((_, i) => FREE_BETTER(span, i)))
     return true;
   // 같은 낱말이 둘이면 차례가 둘로 갈릴 수 있다
   if (

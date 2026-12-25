@@ -1,5 +1,9 @@
 /** 지문 엔진 — 배정표 · 글 속 표시 · 정답 자리 · 기계 검사(2026-12-24). 바깥 부름은 없다. */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { plannedScenarios } from "../../../scripts/english-passage-engine/run";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { englishTokens } from "@/lib/english/text/words";
 import {
@@ -78,6 +82,41 @@ describe("도표를 그리기 직전", () => {
     });
     // 받은 스펙은 그대로 둔다
     expect(chart.categories[1]).toBe("20s");
+  });
+  it("악센트가 든 글자는 굵은 글꼴에 없어 제목이 통째로 가늘어지므로 떼어 그린다", () => {
+    expect(chartToDraw({ title: "Drink Sales at Café Lindell" }).title).toBe(
+      "Drink Sales at Cafe Lindell",
+    );
+    // 우리말은 풀어지지 않는다
+    expect(chartToDraw({ title: "카페의 음료" }).title).toBe("카페의 음료");
+  });
+});
+
+describe("이미 쓴 글감", () => {
+  it("정해만 두고 아직 짓지 않은 칸의 글감까지 센다", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "reading-bank-"));
+    const one = (id: string) => ({ id, situation: id, point: "뜻", arc: "길" });
+    const put = (dir: string, ids: string[]) => {
+      mkdirSync(path.join(root, dir), { recursive: true });
+      writeFileSync(
+        path.join(root, dir, "scenarios.json"),
+        JSON.stringify(ids.map(one)),
+      );
+    };
+    try {
+      put("고1/2", ["고1-2-01", "고1-2-02"]);
+      put("고1/10", ["고1-10-01"]);
+      put("중3/1", ["중3-1-01"]);
+      put("고1/옛것", ["버린 글감"]);
+      mkdirSync(path.join(root, "고2/1"), { recursive: true });
+      expect(
+        plannedScenarios(root)
+          .map(({ id }) => id)
+          .sort(),
+      ).toEqual(["고1-10-01", "고1-2-01", "고1-2-02", "중3-1-01"]);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 });
 

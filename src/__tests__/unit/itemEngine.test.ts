@@ -1472,6 +1472,35 @@ describe("단어 배열", () => {
       ),
     ).toBe("proportions that follow the same simple pattern of light");
   });
+  it("the 를 다른 명사로 옮겨도 말이 되면 묻지 않는다", () => {
+    const asked = (en: string) => order(en)?.question.open!.answers[0] ?? "";
+    // which order the improvements are made in
+    expect(
+      asked("It influences the order in which improvements are made."),
+    ).toBe("");
+    expect(
+      asked("It influences the order in which some improvements are made."),
+    ).toBe("the order in which some improvements are made");
+    // cast 는 명사로도 읽히지만 여기서는 과거분사다
+    expect(
+      asked("He kept the wooden boards against which they were cast."),
+    ).toBe("the wooden boards against which they were cast");
+    // faces that used to reveal the doubt
+    expect(asked("He misses the faces that used to reveal doubt.")).toBe("");
+    expect(asked("He misses the faces that used to reveal some doubt.")).toBe(
+      "the faces that used to reveal some doubt",
+    );
+  });
+  it("better 는 동사 앞에도 뒤에도 오므로 묻지 않는다", () => {
+    // turns that better serves you
+    const asked = (en: string) => order(en)?.question.open!.answers[0] ?? "";
+    expect(
+      asked("He needs the long list of turns that serves you better."),
+    ).toBe("");
+    expect(asked("He needs the long list of turns that serves you.")).toBe(
+      "the long list of turns that serves you",
+    );
+  });
   it("동사의 목적어가 쉼표 너머에 있으면 그 앞에서 자르지 않는다", () => {
     expect(
       order(
