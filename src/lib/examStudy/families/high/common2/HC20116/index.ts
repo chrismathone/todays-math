@@ -13,6 +13,7 @@ import { axisArea } from "./axisArea";
 import { contactPoint } from "./contactPoint";
 import { slopeWritten } from "./slopeWritten";
 import { tangentMeet } from "./tangentMeet";
+import { contactWritten } from "./contactWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20116",
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     contactPoint,
     slopeWritten,
     tangentMeet,
+    contactWritten,
   ],
 };
