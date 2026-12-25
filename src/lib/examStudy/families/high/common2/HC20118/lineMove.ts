@@ -93,7 +93,8 @@ function bad(...g: Args): string | false {
 }
 
 let pool: Args[] | undefined;
-export const all = () =>
+/** 거름을 지난 후보 전부(갈래 · 물음마다 고루 섞은 차례) */
+export const candidates = () =>
   (pool ??= (() => {
     const list: Args[] = [];
     for (const m of span(-4, 4))
@@ -127,6 +128,24 @@ export const all = () =>
       for (const l of lanes) if (i < l.length) out.push(l[i]!);
     return out;
   })());
+
+/**
+ * 고르는 모음. 첫 검토(총괄 msg_f5cfd75bc5d0 3): 19 번이 18 번과 (도형, 이동량)의 부호만 뒤집은 짝이라 직선을 2x − 5y + k = 0 으로 바꾸고,
+ * 같은 문항 열쇠에 «이동량과 계수의 부호를 함께 뒤집은 짝»을 넣었다. 열쇠가 바뀌면 고르는 차례가 흔들리므로 검토를 지난 일곱 문항과
+ * 바꾼 한 문항으로 모음을 묶는다. 새로 고를 때는 `candidates`.
+ */
+let picked: Args[] | undefined;
+export const all = () => (picked ??= PINNED.filter((g) => !bad(...g)));
+const PINNED: Args[] = [
+  [0, 0, 4, 3, 3, -2, 8, 0, 0],
+  [1, 0, -1, 1, 2, 3, 0, 4, -4],
+  [0, 1, 4, 3, 1, -4, 2, 0, 0],
+  [1, 0, -4, -3, 2, -5, 0, 2, 3],
+  [0, 0, 3, -2, 1, -4, -9, 0, 0],
+  [1, 0, -4, 1, 1, -1, 0, 4, 2],
+  [0, 1, -1, 3, 4, 3, -3, 0, 0],
+  [1, 0, -4, 2, 4, -1, 0, 3, 4],
+];
 
 /** 직선 ax + by + k = 0 의 글 */
 const kLine = (a: number, b: number) =>
@@ -181,8 +200,10 @@ export const lineMove = spec<Args>({
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
+      // 직선의 계수 전체의 부호는 같은 직선 — 이동량과 함께 뒤집은 짝까지 지운다(첫 검토 3)
       const [br, , m, n, aa, b] = a;
-      return [`h2f18:ln:${br}|${moveKey(m, n, [aa, b])}`];
+      const keys = [moveKey(m, n, [aa, b]), moveKey(m, n, [-aa, -b])].sort();
+      return [`h2f18:ln:${br}|${keys[0]}`];
     },
     count: 8,
     audit(...a) {
@@ -202,7 +223,7 @@ export const lineMove = spec<Args>({
       coefTimes(b, minusText("y", n), false) +
       (br === 0 ? signed(c) : "+k");
     const steps: string[] = [
-      `직선 $${L}$를 ${moveText(m, n)} 평행이동한 직선의 방정식은 $x$ 대신 $${minusText("x", m)}$, $y$ 대신 $${minusText("y", n)}$를 넣은 $${subst}=0$이다.`,
+      `직선 $${L}$를 ${moveText(m, n)} 평행이동할 때, 옮긴 직선 위의 점 $(x, y)$를 옮기기 전으로 되돌린 점 $(${minusText("x", m)}, ${minusText("y", n)})$이 처음 직선 위에 있으므로, 옮긴 직선의 방정식은 $x$ 대신 $${minusText("x", m)}$, $y$ 대신 $${minusText("y", n)}$를 넣은 $${subst}=0$이다.`,
     ];
     if (br === 0) {
       const c2 = c - a * m - b * n;
