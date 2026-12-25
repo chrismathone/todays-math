@@ -12,7 +12,7 @@
  * 같은 문항: 두 조건식의 꼴 · d · 남는 경우 · C 의 어느 원소가 A 와 겹쳐 버려지는지가 같은 것.
  */
 import { int, need, res } from "../../check";
-import { spec } from "../../spec";
+import { spec, lastSound } from "../../spec";
 import {
   chainEnd,
   chainLabels,
@@ -37,6 +37,9 @@ const oneLine = (c: Chain, fix: (s: string) => string = (s) => s) => {
 };
 import { BA_ROWS } from "./hidden-relation-letter";
 import { ROWS, onlyRel } from "./hidden-relation-pick";
+
+/** «…이라는 / …라는»: 수식의 끝 읽기를 따른다(재검토 HC20206c-2) */
+const ira = (tex: string) => (lastSound(tex) ? "이라는" : "라는");
 
 /** [B⊂A 조건식, 서로소 조건식, n, p, d, r, e, q, f, g] — A={p, a, a+d(, a+g)}, B={r, 2a−e}, C={q, a+f}. g=0 이면 꼴 0 */
 type Args = [
@@ -361,7 +364,7 @@ export const lawLetterCases = spec<Args>({
             undefined,
             {
               points: 2,
-              evidence: `$${r}\\ne ${p}$이라는 까닭과 두 경우 $a=${r}$, $a=${r - d}$`,
+              evidence: `$${r}\\ne ${p}$${ira(String(p))} 까닭과 두 경우 $a=${r}$, $a=${r - d}$`,
             },
           ],
           [
@@ -416,7 +419,7 @@ export const lawLetterCases = spec<Args>({
           undefined,
           {
             points: 2,
-            evidence: `$${r}\\ne ${p}$이라는 까닭과 세 경우 $a=${r}$, $a=${r - d}$, $a=${r - g}$`,
+            evidence: `$${r}\\ne ${p}$${ira(String(p))} 까닭과 세 경우 $a=${r}$, $a=${r - d}$, $a=${r - g}$`,
           },
         ],
         [

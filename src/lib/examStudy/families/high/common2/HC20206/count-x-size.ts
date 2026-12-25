@@ -11,7 +11,7 @@
  * 같은 것 — 원소의 개수 m 만 다른 것도 같은 문항으로 친다.
  */
 import { int, need, res } from "../../check";
-import { spec } from "../../spec";
+import { spec, lastSound } from "../../spec";
 import { holds, parse, readRoster, rosterTex, span, tex } from "./alg";
 import { COMBINATION } from "./pre";
 import {
@@ -34,6 +34,9 @@ import {
   toX,
   type World,
 } from "./x-cond";
+
+/** «…이라는 / …라는»: 수식의 끝 읽기를 따른다(재검토 HC20206c-2) */
+const ira = (tex: string) => (lastSound(tex) ? "이라는" : "라는");
 
 /** [첫 조건, 둘째 조건, 집합 배치, X 의 원소의 개수] */
 type Args = [first: number, second: number, at: number, m: number];
@@ -186,7 +189,7 @@ export const countXSize = spec<Args>({
       answer: `$${v}$`,
       steps: [
         `${chainEq(f.chain)}이므로 첫 조건은 ${condText(f)}. 그러므로 $${f.s}=${rosterTex(sEls(w, f))}$의 원소 $${k}$개는 $X$에 반드시 넣는다.`,
-        `$${toX(SECONDS[second]!.lhs)}=X$는 $${relTex(h)}$이라는 뜻이므로 $${h.s}=${rosterTex(ban)}$의 원소는 $X$에 넣지 못한다.`,
+        `$${toX(SECONDS[second]!.lhs)}=X$는 $${relTex(h)}$${ira(relTex(h))} 뜻이므로 $${h.s}=${rosterTex(ban)}$의 원소는 $X$에 넣지 못한다.`,
         `나머지 원소는 $${w.n}-${k}-${w.n - k - free}=${free}$개이다.`,
         `$X$의 원소는 $${m}$개이고 그 가운데 $${k}$개는 정해져 있으므로, 나머지 원소 $${free}$개에서 $${r}$개를 더 고른다.`,
         `따라서 구하는 $X$의 개수는 ${"$"}{}_{${free}}\\mathrm{C}_{${r}}=${v}$이다.`,

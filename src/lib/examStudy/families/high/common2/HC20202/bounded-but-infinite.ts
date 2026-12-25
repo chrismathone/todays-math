@@ -6,8 +6,11 @@
  * 오해가 보기마다 든다. 오답은 저마다 잘못 판단한 집합을 모두 적고, 그 집합의 판단만 뒤집으면 그 보기가 된다(`audit`).
  */
 import { need, res } from "../../check";
-import { spec, type Wrong } from "../../spec";
+import { spec, type Wrong, lastSound } from "../../spec";
 import { chooseFour, joinReasons, L, PICKS, pickText, type Cand } from "./pick";
+
+/** «…이라는 / …라는»: 수식의 끝 읽기를 따른다(재검토 HC20206c-2) */
+const ira = (tex: string) => (lastSound(tex) ? "이라는" : "라는");
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 /** v/n 을 약분해 쓴다(3/3 은 1) */
@@ -61,7 +64,7 @@ const FAMS: readonly Fam[] = [
     reason: (v) =>
       `$0<\\dfrac{k}{${v}}<1$에서 $0<k<${v}$이므로 $k=1, 2, \\cdots, ${v - 1}$이고 원소는 $${v - 1}$개이다. 따라서 유한집합이다.`,
     mis: (v, l) =>
-      `$0$과 $1$ 사이의 분수는 끝없이 많다고 보아 분모가 $${v}$라는 조건을 보지 않고 ${l}을 무한집합으로 보았다`,
+      `$0$과 $1$ 사이의 분수는 끝없이 많다고 보아 분모가 $${v}$${ira(String(v))} 조건을 보지 않고 ${l}을 무한집합으로 보았다`,
   },
   {
     cond: (v) => `x=\\dfrac{1}{n},\\ n\\text{은 }${v}\\text{ 이하의 자연수}`,

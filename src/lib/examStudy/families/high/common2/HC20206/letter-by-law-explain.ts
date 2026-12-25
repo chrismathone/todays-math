@@ -9,10 +9,13 @@
  * 같은 문항: 조건식의 꼴 · d · 남는 경우 · a²−e 가 A 의 어느 원소와 같은지가 같은 것.
  */
 import { int, need, res } from "../../check";
-import { spec } from "../../spec";
+import { spec, lastSound } from "../../spec";
 import { chainEnd, chainSteps, holds, parse, shapeKey, span, tex } from "./alg";
 import { BA_ROWS } from "./hidden-relation-letter";
 import { ROWS } from "./hidden-relation-pick";
+
+/** «…이라는 / …라는»: 수식의 끝 읽기를 따른다(재검토 HC20206c-2) */
+const ira = (tex: string) => (lastSound(tex) ? "이라는" : "라는");
 
 /** [조건식의 차례, n, p, d, r, e] — A={p, a, a+d}, B={r, a²−e} */
 type Args = [
@@ -179,7 +182,7 @@ export const letterByLawExplain = spec<Args>({
           undefined,
           {
             points: 2,
-            evidence: `$${r}\\ne ${p}$이라는 까닭과 함께 $a=${r}$, $a=${r - d}$의 두 경우를 쓴다.`,
+            evidence: `$${r}\\ne ${p}$${ira(String(p))} 까닭과 함께 $a=${r}$, $a=${r - d}$의 두 경우를 쓴다.`,
           },
         ],
         [
