@@ -390,7 +390,13 @@ export const MIDDLE_RULES: readonly Rule[] = [
             (i > 0 || b?.text !== ",") &&
             (ends(b) || /^(?:o'clock|a\.?m|p\.?m)$/.test(b?.low ?? ""))
           )
-            return say("on", "시각", a.text);
+            return say(
+              "on",
+              "시각",
+              b?.text === ":" && c?.tag === "num"
+                ? `${a.text}:${c.text}`
+                : a.text,
+            );
         }
         return [];
       }),

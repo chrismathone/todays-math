@@ -1734,15 +1734,27 @@ export const RULES: readonly Rule[] = [
           return [];
         // cut down their hours and finally closed — 명사 뒤의 and 다음에 오는 -ed 는 앞 동사와 나란한 동사다
         // whatever they expected finally appeared · Does the money actually come back — 목적어도 be · have 도 없는 문장의 동사다
-        const helper = t
+        const from = t
           .slice(0, i)
-          .findLast(({ tag }) => !["adv", "not", "p"].includes(tag));
+          .findLastIndex(({ tag }) =>
+            ["p", "sub", "conj", "that", "wh"].includes(tag),
+          );
+        const part = t.slice(from + 1, i);
+        const rest = t.slice(i + 2);
+        const stop = rest.findIndex(({ tag }) => tag === "p");
         const own =
           next.tag === "verb" &&
-          !["be", "have"].includes(helper?.tag ?? "") &&
+          !part.some(({ tag }) => tag === "be" || tag === "have") &&
+          (["wh", "that"].includes(t[from]?.tag ?? "") ||
+            part.some(
+              (k) => nominal(k) || k.tag === "subj" || k.tag === "it",
+            )) &&
           (NO_PASSIVE.has(next.base ?? "") ||
+            /^(?:come|become)$/.test(next.base ?? "") ||
+            // You probably put on … · which gradually spread westward — 원형과 과거분사가 같은 꼴이다
             (formsOf(next.base!).base === next.low &&
-              t.slice(0, i).some(({ tag }) => tag === "do")));
+              !part.some((k) => k.tag === "verb" && finite(k)) &&
+              !rest.slice(0, stop < 0 ? rest.length : stop).some(finite)));
         const second =
           own ||
           (next.tag === "adj" &&

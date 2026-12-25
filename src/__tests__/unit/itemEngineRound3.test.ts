@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { linksOf } from "@/lib/english/item-engine/cohesion";
 import { makeItem } from "@/lib/english/item-engine/generate";
-import { grammarHits } from "@/lib/english/item-engine/grammar";
+import { grammarHits, hitsBy } from "@/lib/english/item-engine/grammar";
+import { MIDDLE_RULES } from "@/lib/english/item-engine/grammarMiddle";
 import { preparePassage } from "@/lib/english/item-engine/passage";
 
 const hit = (sentence: string, right: string) =>
@@ -116,6 +117,26 @@ describe("해설이 부르는 말 — 9 · 10묶음", () => {
     expect(
       why("The two are nevertheless easily confused.", "easily"),
     ).toContain("과거분사(confused)를");
+    for (const [sentence, adverb, verb] of [
+      ["So birthdays on Mars probably come slowly.", "probably", "come"],
+      ["You probably put on a bandage.", "probably", "put"],
+      [
+        "They shared ideas and techniques, which gradually spread westward from China.",
+        "gradually",
+        "spread",
+      ],
+    ])
+      expect(why(sentence, adverb), sentence).toContain(`동사(${verb})를`);
+    for (const [sentence, adverb, verb] of [
+      ["Soldiers were gradually put into uniforms.", "gradually", "put"],
+      [
+        "Has the city necessarily become more dangerous?",
+        "necessarily",
+        "become",
+      ],
+      ["Their turns are rarely put into words.", "rarely", "put"],
+    ])
+      expect(why(sentence, adverb), sentence).toContain(`과거분사(${verb})를`);
   });
   it("문장 첫말의 Such a 는 so 와 견주지 않는다", () => {
     // So a long schedule is … 도 «그래서»로 읽힌다
@@ -147,6 +168,13 @@ describe("해설이 부르는 말 — 9 · 10묶음", () => {
       hit("People once stayed silent, convinced that no one cared.", "silent")
         ?.loose,
     ).toBe(true);
+  });
+  it("시각은 분까지 적는다", () => {
+    expect(
+      hitsBy(MIDDLE_RULES, "The show starts at 2:15.").find(
+        ({ right }) => right === "at",
+      )?.why,
+    ).toContain("시각(2:15)");
   });
   it("groups · families 는 복수 명사다", () => {
     const sentence =
