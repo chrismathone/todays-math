@@ -5,10 +5,11 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { centerPoint } from "./centerPoint";
+import { diameterEnds } from "./diameterEnds";
 import { generalCenter } from "./generalCenter";
 import { standardCenter } from "./standardCenter";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20110",
-  specs: [generalCenter, standardCenter, centerPoint],
+  specs: [generalCenter, standardCenter, centerPoint, diameterEnds],
 };
