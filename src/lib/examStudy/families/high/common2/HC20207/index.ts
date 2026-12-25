@@ -20,6 +20,7 @@ import { sandwichMultiple } from "./sandwich-multiple";
 import { symdiffLetter } from "./symdiff-letter";
 import { symdiffLettersCases } from "./symdiff-letters-cases";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
+import { symdiffSubsetCount } from "./symdiff-subset-count";
 import { symdiffUnionInterval } from "./symdiff-union-interval";
 import { symdiffVennSum } from "./symdiff-venn-sum";
 import { unionInMultiple } from "./union-in-multiple";
@@ -44,5 +45,6 @@ export const lesson: HighLessonSpecs = {
     gcdPartnerCount,
     sandwichMultiple,
     symdiffLettersCases,
+    symdiffSubsetCount,
   ],
 };
