@@ -4,9 +4,10 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { rangeCount } from "./rangeCount";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20115",
-  specs: [whichLine],
+  specs: [whichLine, rangeCount],
 };

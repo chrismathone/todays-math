@@ -61,6 +61,12 @@ export const triangleKey = (R: number, d2: number) =>
 export const chordBefore = (R: number, d2: number) =>
   CHORD_IN_HC20113.has(`${R}|${fix(d2)}`);
 
+/**
+ * 상수의 범위를 묻는 문항(15-2 · 15-3 · 15-10)이 함께 쓰는 열쇠(총괄 HC20115 지시 1): 반지름의 제곱 R 과 거리의 식의 분모 a² + b².
+ * 직선의 상수항이 미지수이면 답은 R(a² + b²) 로만 정해진다 — 원을 옮겨도 · 직선의 방향을 같은 분모의 다른 방향으로 바꿔도 같은 문항.
+ */
+export const rangeKey = (R: number, s: number) => `h2f15:range:${R}|${s}`;
+
 /** 원의 중심 (h, k) 와 직선 ax + by + c = 0 사이의 거리의 제곱 */
 export const dist2 = (h: number, k: number, a: number, b: number, c: number) =>
   (a * h + b * k + c) ** 2 / (a * a + b * b);
