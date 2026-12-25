@@ -16,6 +16,7 @@ import { meetAxisArea } from "./meet-axis-area";
 import { meetPointLine } from "./meet-point-line";
 import { meetSlopeIntercept } from "./meet-slope-intercept";
 import { segmentSlopeRange } from "./segment-slope-range";
+import { segmentSlopeSplit } from "./segment-slope-split";
 import { threeLineCentroid } from "./three-line-centroid";
 import { unreachableSlope } from "./unreachable-slope";
 import { unrepresentable } from "./unrepresentable";
@@ -38,5 +39,6 @@ export const lesson: HighLessonSpecs = {
     meetAxisArea,
     threeLineCentroid,
     axesQuadArea,
+    segmentSlopeSplit,
   ],
 };
