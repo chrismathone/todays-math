@@ -7,10 +7,11 @@ import type { HighLessonSpecs } from "../../spec";
 import { circleMove } from "./circleMove";
 import { lineMove } from "./lineMove";
 import { onFigure } from "./onFigure";
+import { overlapMove } from "./overlapMove";
 import { parabolaMove } from "./parabolaMove";
 import { pointMove } from "./pointMove";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20118",
-  specs: [pointMove, onFigure, lineMove, circleMove, parabolaMove],
+  specs: [pointMove, onFigure, lineMove, circleMove, parabolaMove, overlapMove],
 };
