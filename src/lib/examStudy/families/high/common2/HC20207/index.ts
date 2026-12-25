@@ -11,6 +11,7 @@ import { divisorCapGcd } from "./divisor-cap-gcd";
 import { divisorMultipleMix } from "./divisor-multiple-mix";
 import { finiteThreeMultiples } from "./finite-three-multiples";
 import { gcdLcmMixed } from "./gcd-lcm-mixed";
+import { gcdLcmPairs } from "./gcd-lcm-pairs";
 import { gcdPartnerCount } from "./gcd-partner-count";
 import { lcmPartnerCount } from "./lcm-partner-count";
 import { multipleCapLcm } from "./multiple-cap-lcm";
@@ -60,5 +61,6 @@ export const lesson: HighLessonSpecs = {
     symdiffSizeCount,
     gcdLcmMixed,
     symdiffIntervalExplain,
+    gcdLcmPairs,
   ],
 };
