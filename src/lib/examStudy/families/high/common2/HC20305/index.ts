@@ -15,8 +15,17 @@ import { outerTwo } from "./outerTwo";
 import { iterShift } from "./iterShift";
 import { iterLinear } from "./iterLinear";
 import { iterTable } from "./iterTable";
+import { fofRoots } from "./fofRoots";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
-  specs: [substInner, outerLinear, outerTwo, iterShift, iterLinear, iterTable],
+  specs: [
+    substInner,
+    outerLinear,
+    outerTwo,
+    iterShift,
+    iterLinear,
+    iterTable,
+    fofRoots,
+  ],
 };
