@@ -11,6 +11,7 @@ import { centerPoint } from "./centerPoint";
 import { diameterEnds } from "./diameterEnds";
 import { generalCenter } from "./generalCenter";
 import { lineCenter } from "./lineCenter";
+import { pointDistance } from "./pointDistance";
 import { radiusExtreme } from "./radiusExtreme";
 import { threePoints } from "./threePoints";
 import { standardCenter } from "./standardCenter";
@@ -28,5 +29,6 @@ export const lesson: HighLessonSpecs = {
     axisCenter,
     lineCenter,
     bisectLine,
+    pointDistance,
   ],
 };
