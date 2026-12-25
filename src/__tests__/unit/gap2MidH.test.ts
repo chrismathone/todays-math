@@ -182,6 +182,34 @@ describe("midH — 이름 붙은 실수", () => {
   });
 });
 
+describe("midH — 단원의 도구(fix-mid3a 1 · 3)", () => {
+  it("근호의 곱 · 몫을 쓰는 M3-130 · M3-132 는 «근호를 포함한 식의 계산»에 있다", () => {
+    for (const id of ["M3-130", "M3-132"]) {
+      expect(entryOf(id).unitSection, id).toBe("근호를 포함한 식의 계산");
+      expect(targetOf(id).unitSection, id).toBe("근호를 포함한 식의 계산");
+    }
+  });
+  it.each(["M3-133", "M3-134"])(
+    "%s — 발문과 해설에 근호끼리의 곱 · 몫, 근호 밖의 수, 이차식의 인수분해가 없다",
+    (id) => {
+      const ARG = String.raw`\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}`;
+      const PAIR = new RegExp(`${ARG}\\\\(times|div)${ARG}`, "g");
+      const squareArg = (s: string) => /^\(?-?\d+\)?\^\{2\}$/.test(s);
+      for (const p of problems(id))
+        for (const t of [p.content, p.solution]) {
+          for (const m of t.matchAll(PAIR)) {
+            const [, l, op, r] = m;
+            const ok =
+              op === "times" && (l === r || (squareArg(l!) && squareArg(r!)));
+            expect(ok, `${m[0]}\n${t}`).toBe(true);
+          }
+          expect(t, t).not.toMatch(/\d\\sqrt/);
+          expect(t, t).not.toMatch(/a\^\{2\}[+-]\d*a/);
+        }
+    },
+  );
+});
+
 describe("midH — 글", () => {
   it.each(IDS)(
     "%s — 수식 밖 TeX · 근과 계수의 관계 없음 · 보기 줄마다 까닭",
@@ -252,6 +280,18 @@ describe("M3-129 · 값을 올리면 손님이 준다", () => {
       expect(answerOf(p)).not.toBe(P + y);
     }
   });
+  it("단위와 크기가 맞는 오답이 넷이 안 되어 모두 단답형이다(fix-mid3a 2 · 3)", () => {
+    for (const b of FARE_CATALOG.built()) {
+      expect(b.body.distractors, b.key).toEqual([]);
+      // 이름 붙은 실수 가운데 보기가 될 수 있는 것은 처음 값보다 크고 올린 단위로 맞는 값뿐
+      const P = num(grab(/는 \$(\d+)\$원이고/, b.body.content)[1]!);
+      const s = num(grab(/\$(\d+)\$원씩 올릴/, b.body.content)[1]!);
+      const fit = b.named.filter(
+        (w) => w.v > P && (w.v - P) % s === 0 && !near(w.v, b.answer),
+      );
+      expect(new Set(fit.map((w) => w.v)).size, b.key).toBeLessThan(4);
+    }
+  });
 });
 
 // ── M3-130 ──
@@ -267,13 +307,24 @@ describe("M3-130 · 근호로 나타낸 기준 수보다 작은 자연수", () =
       const B = range(1, 3000).filter((n) =>
         latexHolds(`\\sqrt{n}\\le ${r2}`, { n }),
       ).length;
-      expect(answerOf(p), p.content).toBe(A - B);
+      const sum = /\$A\+B\$의 값/.test(p.content);
+      expect(sum || /\$A-B\$의 값/.test(p.content), p.content).toBe(true);
+      const ans = sum ? A + B : A - B;
+      expect(answerOf(p), p.content).toBe(ans);
       // 등호를 B 에서 빠뜨린 값은 정답과 다르다
       const B2 = range(1, 3000).filter((n) =>
         latexHolds(`\\sqrt{n}<${r2}`, { n }),
       ).length;
-      expect(A - B2).not.toBe(A - B);
+      expect(sum ? A + B2 : A - B2).not.toBe(ans);
+      // 합을 물으면 0 을 자연수로 센 값(양쪽에 하나씩 더함)도 정답과 다르다
+      if (sum) expect(A + 1 + (B + 1)).not.toBe(ans);
     }
+  });
+  it("A+B 를 묻는 줄과 A−B 를 묻는 줄이 반씩이다(fix-mid3a 5)", () => {
+    const asks = planned("M3-130").map((p) =>
+      /\$A\+B\$의 값/.test(p.content) ? "sum" : "diff",
+    );
+    expect(asks.filter((a) => a === "sum")).toHaveLength(CAP / 2);
   });
 });
 
@@ -286,17 +337,26 @@ describe("M3-131 · 정수 부분과 자릿수", () => {
         /\$([^$]+)\$의 정수 부분이 \$(\d+)\$/,
         p.content,
       );
-      const dg = { 한: 1, 두: 2, 세: 3 }[
-        grab(/(한|두|세) 자리 자연수/, p.content)[1] as "한"
-      ]!;
+      const word = /(한|두|세|네) 자리 자연수/.exec(p.content)?.[1];
       const intPart = (n: number) =>
         Math.floor(latexValue(expr!, { n }) + 1e-12);
       const count = (from: number, to: number) =>
         range(from, to).filter((n) => intPart(n) === num(k!)).length;
+      if (!word) {
+        // 자릿수 조건이 없는 줄 — 자연수 전체에서 센다
+        expect(p.content).toContain("자연수 $n$의 개수");
+        expect(answerOf(p), p.content).toBe(count(1, 5000));
+        continue;
+      }
+      const dg = { 한: 1, 두: 2, 세: 3, 네: 4 }[word as "한"];
       const ans = count(10 ** (dg - 1), 10 ** dg - 1);
       expect(answerOf(p), p.content).toBe(ans);
       expect(count(1, 5000)).not.toBe(ans);
     }
+  });
+  it("해설은 각 변을 나누는 줄을 보인다(fix-mid3a 6)", () => {
+    for (const p of planned("M3-131"))
+      expect(p.solution, p.content).toMatch(/각 변을 \$\d+\$(으로|로) 나누면/);
   });
 });
 
@@ -311,22 +371,39 @@ describe("M3-132 · 제곱근의 곱과 자연수", () => {
       const xs = range(1, 3000).filter((x) => latexHolds(eq, { x }));
       expect(xs, p.content).toHaveLength(1);
       expect(answerOf(p)).toBe(xs[0]);
+      // 정답이 우변 · 근호 안의 곱 · 그 곱을 제곱 인수 없이 만든 수와 겹치지 않는다(fix-mid3a 7)
+      const [, a, b, N] = grab(
+        /\\sqrt\{(\d+)\}\\times\\sqrt\{x\}\\times\\sqrt\{(\d+)\}=(\d+)/,
+        p.content,
+      );
+      const ab = num(a!) * num(b!);
+      let free = ab;
+      for (let f = 2; f * f <= free; f += 1)
+        while (free % (f * f) === 0) free /= f * f;
+      for (const bad of [num(N!), ab, free])
+        expect(answerOf(p), p.content).not.toBe(bad);
     }
   });
-  it("same — 두 자리 n 을 모두 대어 두 근호가 모두 자연수인 n 을 센다 · 한쪽만 보면 다르다", () => {
+  it("div — 그 자릿수의 n 을 모두 대어 두 근호가 모두 자연수인 n 을 센다 · 한쪽 조건만 보면 다르다", () => {
     for (const p of problems("M3-132").filter((x) =>
       x.content.includes("모두 자연수"),
     )) {
       const [, a, b] = grab(
-        /\\sqrt\{(\d+)n\}\$과 \$\\sqrt\{(\d+)n\}/,
+        /\\sqrt\{\\dfrac\{n\}\{(\d+)\}\}\$, \$\\sqrt\{\\dfrac\{n\}\{(\d+)\}\}\$의 값/,
         p.content,
       );
+      const dg = { 세: 3, 네: 4 }[
+        grab(/(세|네) 자리 자연수/, p.content)[1] as "세"
+      ];
       const isNat = (v: number) => near(v, Math.round(v));
-      const both = range(10, 99).filter(
-        (n) => isNat(Math.sqrt(num(a!) * n)) && isNat(Math.sqrt(num(b!) * n)),
-      );
+      const one = (m: number) => (n: number) =>
+        n % m === 0 && isNat(Math.sqrt(n / m));
+      const ns = range(10 ** (dg - 1), 10 ** dg - 1);
+      const both = ns.filter((n) => one(num(a!))(n) && one(num(b!))(n));
       expect(answerOf(p), p.content).toBe(both.length);
       expect(both.length).toBeGreaterThan(0);
+      for (const m of [num(a!), num(b!)])
+        expect(ns.filter(one(m)).length, p.content).not.toBe(both.length);
     }
   });
 });
@@ -357,17 +434,32 @@ describe("M3-133 · 제곱근의 성질", () => {
         .filter(([, y]) => y)
         .map(([i]) => i);
       expect(ok, p.content).toEqual([markOf(p)]);
-      // 두 근호 안의 일차식 부호가 범위 안에서 서로 다르다 — 부호를 안 보고 꺼낸 식은 답이 아니다
-      const naive = expr.replace(
-        /\\sqrt\{a\^\{2\}([+-]\d+)a([+-]\d+)\}/g,
-        (_, m) => `(a${-num(m) / 2 >= 0 ? "-" : "+"}${Math.abs(num(m) / 2)})`,
+      // 근호 안은 제곱한 꼴 그대로 — 이차식을 인수분해하게 하지 않는다(fix-mid3a 3)
+      expect(expr).toMatch(
+        /^\\sqrt\{\(a[+-]\d+\)\^\{2\}\}[+-]\\sqrt\{\(a[+-]\d+\)\^\{2\}\}$/,
       );
-      expect(
-        pts.every((a) =>
-          near(latexValue(naive, { a }), latexValue(expr, { a })),
-        ),
-      ).toBe(false);
     }
+  });
+  it("abs — «빼기가 있는 쪽만 부호를 바꾼다» · «부호를 안 본다» 어림으로 맞는 문항은 각각 절반 이하(fix-mid3a 9)", () => {
+    const items = planned("M3-133").filter((x) => x.content.includes("간단히"));
+    expect(items.length).toBeGreaterThanOrEqual(4);
+    const TERM = /\\sqrt\{\(a([+-])(\d+)\)\^\{2\}\}/g;
+    const by = (flip: (sign: string) => boolean) =>
+      items.filter((p) => {
+        const [, lo, hi] = grab(/\$(-?\d+)<a<(-?\d+)\$/, p.content);
+        const expr = p.content.split("\n")[1]!.replace(/^\$|\$$/g, "");
+        const guess = expr.replace(TERM, (_, s: string, n: string) =>
+          flip(s) ? `(-(a${s}${n}))` : `(a${s}${n})`,
+        );
+        const pts = [0.2, 0.5, 0.8].map(
+          (t) => num(lo!) + t * (num(hi!) - num(lo!)),
+        );
+        return pts.every((a) =>
+          near(latexValue(guess, { a }), latexValue(expr, { a })),
+        );
+      }).length;
+    expect(by((s) => s === "-")).toBeLessThanOrEqual(items.length / 2);
+    expect(by(() => false)).toBeLessThanOrEqual(items.length / 2);
   });
   it("stmt — 등식 다섯을 글자로 따져 옳지 않은 것은 하나, 그것이 답", () => {
     for (const p of problems("M3-133").filter((x) =>
@@ -380,21 +472,27 @@ describe("M3-133 · 제곱근의 성질", () => {
       expect(bad, p.content).toEqual([markOf(p)]);
     }
   });
-  it("order — x 에 0 과 1 사이의 수를 넣어 줄 세운 차례가 답과 맞다", () => {
+  it("order — x 를 범위 안의 수로 넣어 줄 세운 차례가 답과 맞다 · 0<x<1 과 x>1 이 다 있다", () => {
     const rank = {
       "가장 작은 것": 0,
       "두 번째로 작은 것": 1,
       "두 번째로 큰 것": 3,
       "가장 큰 것": 4,
     } as const;
-    for (const p of problems("M3-133").filter((x) =>
-      x.content.includes("$0<x<1$"),
-    )) {
+    const orders = problems("M3-133").filter(
+      (x) => x.content.includes("$0<x<1$") || x.content.includes("$x>1$"),
+    );
+    expect(orders.some((p) => p.content.includes("$x>1$"))).toBe(true);
+    expect(orders.some((p) => p.content.includes("$0<x<1$"))).toBe(true);
+    for (const p of orders) {
       const word = grab(
         /다음 중 (가장 작은 것|두 번째로 작은 것|두 번째로 큰 것|가장 큰 것)은/,
         p.content,
       )[1] as keyof typeof rank;
-      for (const x of [0.04, 0.3, 0.81]) {
+      const xs = p.content.includes("$x>1$")
+        ? [1.21, 4, 9.6]
+        : [0.04, 0.3, 0.81];
+      for (const x of xs) {
         const vals = choices(p.content).map((c) => latexValue(c, { x }));
         const sorted = [...vals].sort((u, v) => u - v);
         expect(vals[markOf(p)], p.content).toBeCloseTo(sorted[rank[word]]!, 9);
@@ -406,7 +504,24 @@ describe("M3-133 · 제곱근의 성질", () => {
 // ── M3-134 ──
 
 describe("M3-134 · 두 수 사이에 있지 않은 수", () => {
-  it("보기 다섯의 값을 글자로 재어 범위 밖은 하나 · 반올림한 끝으로 보면 모두 안쪽", () => {
+  it("정답의 꼴(소수 · 제곱근 · 분수)이 고루 있고 한 자리에 몰리지 않는다(fix-mid3a 12)", () => {
+    const ps = planned("M3-134");
+    const forms = ps.map((p) => {
+      const c = choices(p.content)[markOf(p)]!;
+      return c.startsWith("\\sqrt")
+        ? "root"
+        : c.startsWith("\\dfrac")
+          ? "frac"
+          : "dec";
+    });
+    for (const f of ["root", "frac", "dec"]) expect(forms, f).toContain(f);
+    for (const m of MARKS)
+      expect(
+        ps.filter((p) => p.answer.trim() === m).length,
+        m,
+      ).toBeLessThanOrEqual(4);
+  });
+  it("보기 다섯의 값을 글자로 재어 범위 밖은 하나 · 소수가 답이면 반올림한 끝으로 보아 모두 안쪽", () => {
     for (const p of problems("M3-134")) {
       const ends = [
         ...p.content.matchAll(/\$([^$]+)\$(?:와|과) \$([^$]+)\$ 사이/g),
@@ -422,10 +537,11 @@ describe("M3-134 · 두 수 사이에 있지 않은 수", () => {
         Number.isInteger(v) ? v : Math.round(v * 10) / 10;
       const wl = Math.min(r(e1), r(e2));
       const wh = Math.max(r(e1), r(e2));
-      expect(
-        vals.every((v) => v > wl && v < wh),
-        p.content,
-      ).toBe(true);
+      if (/^\d+\.\d+$/.test(choices(p.content)[markOf(p)]!))
+        expect(
+          vals.every((v) => v > wl && v < wh),
+          p.content,
+        ).toBe(true);
       // 소수 보기는 모두 둘째 자리까지 — 정답만 겉모양이 다르지 않다
       const decs = choices(p.content).filter((c) => /^\d+\.\d+$/.test(c));
       expect(decs.length).toBeGreaterThanOrEqual(2);
