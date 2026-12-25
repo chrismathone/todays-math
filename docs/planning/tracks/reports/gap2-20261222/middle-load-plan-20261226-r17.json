@@ -21,7 +21,7 @@
       "grade": "중3",
       "unitSection": "삼각비의 뜻",
       "typeKeys": ["gap-20261222|삼각비의 뜻|M3-162"],
-      "variants": 5
+      "variants": 3
     },
     {
       "engine": "middle",
@@ -49,7 +49,7 @@
       "grade": "중3",
       "unitSection": "삼각비의 값",
       "typeKeys": ["gap-20261222|삼각비의 값|M3-166"],
-      "variants": 5
+      "variants": 4
     },
     {
       "engine": "middle",

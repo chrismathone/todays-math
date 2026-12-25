@@ -170,7 +170,7 @@ function solveSolid(c: string): number {
     const e = grab(/모서리 \$([A-Z])([A-Z])\$의 중점/, c);
     P.M = mid(P[e[1]!]!, P[e[2]!]!);
     const g = angleName(c);
-    return Math.tan(angleAt(P[g[1]!]!, P[g[2]!]!, P[g[3]!]!));
+    return fnOf(askedFn(c), angleAt(P[g[1]!]!, P[g[2]!]!, P[g[3]!]!));
   }
   const tri = /정사면체|정삼각형/.test(c);
   const s = c.includes("정사면체")
@@ -197,7 +197,8 @@ function solveSolid(c: string): number {
   );
   const h = Math.sqrt(e * e - dot(sub(base[0]!, g), sub(base[0]!, g)));
   const O = [g[0]!, g[1]!, h];
-  // 옆모서리 OA 와 밑면이 이루는 각 = OA 와 그 그림자 GA 가 이루는 각
+  // ∠OAH — H 는 O 에서 밑면에 내린 수선의 발(밑면의 중심 g)
+  expect(c).toContain("\\angle OAH=x");
   return fnOf(askedFn(c), angleAt(O, base[0]!, g));
 }
 
@@ -240,24 +241,10 @@ function solveFold(c: string): number {
 }
 
 function solveGold(c: string): number {
-  if (c.includes("정오각형")) {
-    const s = numAt(/한 변의 길이가 \$([^$]+)\$인 정오각형/, c);
-    // 꼭짓점을 원 위에 놓고 대각선 AC 를 잰다
-    const R = s / (2 * Math.sin(36 * D));
-    const p = (k: number) => [
-      R * Math.cos(72 * k * D),
-      R * Math.sin(72 * k * D),
-    ];
-    return len(sub(p(0), p(2)));
-  }
-  if (c.includes("108^\\circ")) {
-    const L = numAt(/\\overline\{AC\}=([^$]+)\$/, c);
-    return 2 * L * Math.sin(54 * D);
-  }
-  const f = /\\cos (\d+)\^\\circ\$의 값/.exec(c);
-  if (f) return Math.cos(Number(f[1]) * D);
-  const L = numAt(/\\overline\{AB\}=([^$]+)\$일 때/, c);
-  return 2 * L * Math.sin(18 * D);
+  const d = /\\cos (\d+)\^\\circ-\\cos (\d+)\^\\circ\$의 값/.exec(c);
+  if (d) return Math.cos(Number(d[1]) * D) - Math.cos(Number(d[2]) * D);
+  const f = grab(/\\cos (\d+)\^\\circ\$의 값/, c);
+  return Math.cos(Number(f[1]) * D);
 }
 
 function solveRight(c: string): number {
@@ -283,20 +270,32 @@ function solveRight(c: string): number {
     const P: Record<string, V> = { A, B, C, D: Dp, E };
     return len(sub(P[seg[0]!]!, P[seg[1]!]!));
   }
-  const ac = /\\overline\{AC\}=[^\\]/.test(c)
-    ? numAt(/\\overline\{AC\}=([^$]+)\$/, c)
-    : numAt(/\\overline\{CB\}=([^$]+)\$/, c);
   const C = [0, 0];
-  const A = [0, ac];
+  if (c.includes("직각삼각형 $ADC$")) {
+    // 변 CD 위에 BD = BA 인 B — 이분법으로 찾는다
+    const ac = numAt(/\\overline\{AC\}=([^$]+)\$/, c);
+    const t = numAt(/\\tan\(\\angle ADC\)=([^$]+)\$/, c);
+    const A = [0, ac];
+    const Dp = [ac / t, 0];
+    let lo = 0;
+    let hi = Dp[0]!;
+    for (let k = 0; k < 200; k += 1) {
+      const x = (lo + hi) / 2;
+      if (Dp[0]! - x > Math.hypot(x, ac)) lo = x;
+      else hi = x;
+    }
+    return fnOf(askedFn(c), angleAt(A, [lo, 0], C));
+  }
   if (c.includes("연장선")) {
-    const cb = c.includes("\\angle ABC=30") ? ac / Math.tan(30 * D) : ac;
+    const cb = numAt(/\\overline\{CB\}=([^$]+)\$/, c);
+    const A = [0, cb];
     const B = [cb, 0];
     const Dp = [cb + len(sub(A, B)), 0];
     return fnOf(askedFn(c), angleAt(A, Dp, C));
   }
-  const cd = c.includes("\\angle ADC=30") ? ac / Math.tan(30 * D) : ac;
-  const Dp = [cd, 0];
-  const B = [cd + len(sub(A, Dp)), 0];
+  const A = [0, numAt(/\\overline\{AC\}=([^$]+)\$/, c)];
+  const Dp = [numAt(/\\overline\{CD\}=([^$]+)\$/, c), 0];
+  const B = [Dp[0]! + len(sub(A, Dp)), 0];
   return fnOf(askedFn(c), angleAt(A, B, C));
 }
 
@@ -457,7 +456,7 @@ describe("midV — 싣는 수와 목록", () => {
       );
     }
   });
-  it("적재기가 내는 행 — 보기가 넷이라 한 문항이 객관식 · 단답 두 행 · r17 132행", () => {
+  it("적재기가 내는 행 — 보기가 넷이라 한 문항이 객관식 · 단답 두 행 · r17 126행", () => {
     for (const t of plan.targets) {
       const id = IDS.find((i) => t.typeKeys.includes(entryOf(i).key))!;
       const rows = buildTargetRows(t as Target, plan.seedBase);
@@ -470,8 +469,35 @@ describe("midV — 싣는 수와 목록", () => {
     const all = plan.targets.flatMap((t) =>
       buildTargetRows(t as Target, plan.seedBase),
     );
-    expect(all).toHaveLength(132);
+    expect(all).toHaveLength(126);
   });
+});
+
+describe("midV — 검토(2026-12-26)의 규칙", () => {
+  it.each(IDS)(
+    "%s — 삼각비가 쓰인다 · 이중근호 · «켤레» · 자연수의 괄호 제곱 · 1에서 제곱을 빼는 공식이 없다",
+    (id) => {
+      for (const b of items(id)) {
+        const c = b.body.content;
+        const s = b.body.solution;
+        // 길이만 묻고 삼각비가 쓰이지 않는 문항이 없다
+        expect(c + s, b.key).toMatch(/\\(sin|cos|tan)/);
+        expect(c, b.key).not.toContain("밑면이 이루는 각");
+        expect(s, b.key).not.toContain("켤레");
+        expect(s, b.key).not.toMatch(/\(\d+\)\^\{2\}/);
+        // √(a ± b√c) 꼴 — 제곱근의 제곱 (√5)² 은 괜찮다
+        expect(s, b.key).not.toMatch(/\\sqrt\{\d+[+-]\d*\\sqrt/);
+        // 이중근호를 푼 자국 — (√6+√2)², (2√6−2√2)² (지난 판의 28 · 51)
+        expect(s, b.key).not.toMatch(
+          /\(\d*\\sqrt\{\d+\}[+-]\d*\\sqrt\{\d+\}\)\^\{2\}/,
+        );
+        expect(s, b.key).not.toMatch(/\\sqrt\{1-/);
+        // 특수각의 값은 다음 소단원 «삼각비의 값»에서 배운다
+        if (Number(id.slice(3)) <= 164)
+          expect(s, b.key).not.toMatch(/\\(sin|cos|tan) (30|45|60)\^\\circ/);
+      }
+    },
+  );
 });
 
 describe("midV — 발문만 읽어 다시 푼다", () => {
@@ -495,7 +521,10 @@ describe("midV — 보기", () => {
         const ds = b.body.distractors ?? [];
         expect(ds, b.key).toHaveLength(4);
         // 묻는 것이 사인 · 코사인 하나일 때만 1 보다 큰 값이 바로 지워진다
-        const ask = /\$\\(sin|cos) [a-zA-Z]\$의 값/.test(b.body.content);
+        const ask =
+          /\$\\(sin|cos)(?: [a-zA-Z]|\(\\angle [A-Z]{3}\))\$의 값/.test(
+            b.body.content,
+          );
         const vals = ds.map(valOf);
         let silly = 0;
         for (const v of vals) {

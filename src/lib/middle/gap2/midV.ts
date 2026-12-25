@@ -4,8 +4,8 @@
  * | 번호 | 소단원 | 꼴 |
  * | M3-160 | 삼각비의 뜻 | 뿔의 옆모서리와 밑면이 이루는 각 · 모서리의 중점으로 만든 이등변삼각형 단면 |
  * | M3-161 | 삼각비의 뜻 | 마주 보는 꼭짓점이 겹치게 접은 직사각형 · 꼭짓점이 맞은편 변 위에 오게 접은 직사각형 |
- * | M3-162 | 삼각비의 뜻 | 꼭지각이 36° · 108° 인 이등변삼각형(닮음과 이차방정식) |
- * | M3-163 | 삼각비의 뜻 | 길이가 같은 선분으로 생긴 이등변삼각형 · 연달아 내린 두 수선 |
+ * | M3-162 | 삼각비의 뜻 | 꼭지각이 36° 인 이등변삼각형(닮음과 이차방정식)으로 cos 36° · cos 72° |
+ * | M3-163 | 삼각비의 뜻 | 길이가 같은 선분으로 생긴 이등변삼각형(거꾸로 묻는 꼴 포함) · 연달아 내린 두 수선 |
  * | M3-164 | 삼각비의 뜻 | 두 변과 한 각의 코사인 → 공통인 높이 → 다른 각의 사인 |
  * | M3-165 | 삼각비의 값 | 사분원의 수선과 접선이 만드는 도형의 넓이 · 삼각비의 표로 각을 찾아 길이 |
  * | M3-166 | 삼각비의 값 | 꼭지각이 특수각인 이등변삼각형에서 수선을 내려 특수각이 아닌 각의 삼각비 |
@@ -147,6 +147,8 @@ const deg = (d: number | string) => `${d}^\\circ`;
 const skipSame = (mid: string, res: string) =>
   mid === res ? res : `${mid}=${res}`;
 const fr = (a: number, b: number) => T(R(a, b));
+/** 제곱 — 자연수면 괄호 없이 `3^{2}`, 아니면 `(2\sqrt{3})^{2}` */
+const pw = (t: string) => (/^\d+$/.test(t) ? `${t}^{2}` : `(${t})^{2}`);
 
 // ───────────────────────────── 그림 ─────────────────────────────
 
@@ -379,15 +381,14 @@ function edgeItem(row: EdgeRow): Built {
     : `밑면이 한 변의 길이가 $${s}$인 정사각형 $ABCD$이고 옆모서리의 길이가 모두 $${e}$인 사각뿔 $O-ABCD$`;
   const isReg = tri && s === e;
   const head = isReg ? `모든 모서리의 길이가 $${s}$인 정사면체 $O-ABC$` : solid;
-  const content = `${head}가 있다. 꼭짓점 $O$에서 밑면에 내린 수선의 발을 $H$라 하고, 옆모서리 $OA$와 밑면이 이루는 각의 크기를 $x$라 할 때, $\\${ask} x$의 값을 구하시오.`;
+  const content = `${head}가 있다. 꼭짓점 $O$에서 밑면에 내린 수선의 발을 $H$라 하자. $\\angle OAH=x$라 할 때, $\\${ask} x$의 값을 구하시오.`;
   const where = tri
     ? `$H$는 정삼각형 $ABC$의 외심이고 정삼각형에서는 외심과 무게중심이 같으므로 $${ol("AH")}$는 중선의 길이 $\\dfrac{\\sqrt{3}}{2}\\times ${s}=${T(R(s, 2, 3))}$의 $\\dfrac{2}{3}$, 곧 $${T(r)}$이다.`
     : `$H$는 정사각형 $ABCD$의 두 대각선의 교점이므로 $${ol("AH")}$는 대각선의 길이 $${T(R(s, 1, 2))}$의 절반, 곧 $${T(r)}$이다.`;
   const solution = [
     `$\\triangle OAH$, $\\triangle OBH$, ${tri ? "" : "$\\triangle OCH$, "}$\\triangle O${tri ? "C" : "D"}H$는 빗변인 옆모서리의 길이가 모두 같고 $${ol("OH")}$를 공유하는 직각삼각형이므로 $${ol("AH")}=${ol("BH")}=${tri ? ol("CH") : `${ol("CH")}=${ol("DH")}`}$이다.`,
     where,
-    `옆모서리 $OA$와 밑면이 이루는 각은 $\\angle OAH$이므로 $\\angle OAH=x$이다.`,
-    `$\\triangle OAH$에서 $${ol("OH")}=\\sqrt{${e}^{2}-(${T(r)})^{2}}=${T(h)}$이다.`,
+    `$\\triangle OAH$에서 $${ol("OH")}=\\sqrt{${e}^{2}-${pw(T(r))}}=${T(h)}$이다.`,
     `따라서 $\\${ask} x=${ask === "sin" ? `\\dfrac{${ol("OH")}}{${ol("OA")}}` : ask === "cos" ? `\\dfrac{${ol("AH")}}{${ol("OA")}}` : `\\dfrac{${ol("OH")}}{${ol("AH")}}`}=${T(ans)}$이다.`,
   ];
   return built(
@@ -415,8 +416,43 @@ const CUT_ROWS: readonly CutRow[] = [
   { solid: "box", s: 4, h: 2 },
   { solid: "pyr", s: 4, h: 0 },
 ];
+/** 정사면체 — 이웃한 두 면의 중선이 이루는 각 ∠AMB 의 코사인 */
+function tetItem(s: number): Built {
+  const L = R(s, 2, 3); // 중선 AM = BM
+  const mh = mul(L, R(1, 3)); // 무게중심 H 에서 M 까지
+  const ah = leg(L, mh);
+  const ans = div(mh, L);
+  return built(
+    `cut|tetM|${s}`,
+    "cut",
+    ans,
+    [
+      {
+        name: "무게중심이 중선을 1:1로 나눈다고 봄",
+        x: div(mul(L, R(1, 2)), L),
+      },
+      {
+        name: "무게중심이 중선을 나누는 비를 거꾸로 봄",
+        x: div(mul(L, R(2, 3)), L),
+      },
+      { name: "코사인 대신 사인을 구함", x: div(ah, L) },
+      { name: "코사인 대신 탄젠트를 구함", x: div(ah, mh) },
+    ],
+    "무게중심이 중선을 나누는 비를 거꾸로 봄",
+    `모든 모서리의 길이가 $${s}$인 정사면체 $ABCD$에서 모서리 $CD$의 중점을 $M$이라 하자. $\\angle AMB=x$라 할 때, $\\cos x$의 값을 구하시오.`,
+    [
+      `$\\triangle ACD$, $\\triangle BCD$는 한 변의 길이가 $${s}$인 정삼각형이고 $${ol("AM")}$, $${ol("BM")}$은 그 중선이므로 $${ol("AM")}=${ol("BM")}=\\dfrac{\\sqrt{3}}{2}\\times ${s}=${T(L)}$이다.`,
+      `꼭짓점 $A$에서 면 $BCD$에 내린 수선의 발을 $H$라 하면 $\\triangle ABH$, $\\triangle ACH$, $\\triangle ADH$는 빗변의 길이가 모두 같고 $${ol("AH")}$를 공유하는 직각삼각형이므로 $${ol("BH")}=${ol("CH")}=${ol("DH")}$이다.`,
+      `$H$는 정삼각형 $BCD$의 외심이고 정삼각형에서는 외심과 무게중심이 같으므로 $H$는 중선 $BM$ 위에 있고 $${ol("MH")}=\\dfrac{1}{3}\\times${T(L)}=${T(mh)}$이다.`,
+      `$H$가 선분 $BM$ 위에 있으므로 $\\angle AMH=x$이고, 직각삼각형 $AMH$에서 $\\cos x=\\dfrac{${ol("MH")}}{${ol("AM")}}=\\dfrac{${T(mh)}}{${T(L)}}=${T(ans)}$이다.`,
+    ],
+    { opt: { bound: 1 } },
+  );
+}
+
 function cutItem(row: CutRow): Built {
   const { solid, s, h } = row;
+  if (solid === "tet") return tetItem(s);
   // 이등변삼각형의 같은 두 변 L, 밑변 b, 묻는 밑각의 꼭짓점 · 이름
   let L: Rad;
   let b: Rad;
@@ -425,15 +461,7 @@ function cutItem(row: CutRow): Built {
   let tri: string;
   let base: [string, string];
   let wrongSide: Rad; // 밑변을 «한 모서리»로 본 값
-  if (solid === "tet") {
-    L = R(s, 2, 3);
-    b = R(s);
-    tri = "MAB";
-    base = ["A", "B"];
-    wrongSide = R(s);
-    content = `모든 모서리의 길이가 $${s}$인 정사면체 $ABCD$에서 모서리 $CD$의 중점을 $M$이라 하자. $\\angle MAB=x$라 할 때, $\\tan x$의 값을 구하시오.`;
-    why = `$\\triangle ACD$, $\\triangle BCD$는 한 변의 길이가 $${s}$인 정삼각형이고 $${ol("AM")}$, $${ol("BM")}$은 그 중선이므로 $${ol("AM")}=${ol("BM")}=\\dfrac{\\sqrt{3}}{2}\\times ${s}=${T(L)}$이다.`;
-  } else if (solid === "box") {
+  if (solid === "box") {
     L = root(R(s * s * 4 + h * h, 4));
     b = R(s, 1, 2);
     tri = "MAC";
@@ -444,7 +472,7 @@ function cutItem(row: CutRow): Built {
         ? `모든 모서리의 길이가 $${s}$인 정육면체 $ABCD-EFGH$`
         : `밑면이 한 변의 길이가 $${s}$인 정사각형이고 높이가 $${h}$인 직육면체 $ABCD-EFGH$`;
     content = `${name}에서 모서리 $BF$의 중점을 $M$이라 하자. (단, 네 모서리 $AE$, $BF$, $CG$, $DH$는 밑면에 수직이다.) $\\angle MAC=x$라 할 때, $\\tan x$의 값을 구하시오.`;
-    why = `$${ol("BM")}=${fr(h, 2)}$이고 $\\triangle ABM$, $\\triangle CBM$은 $\\angle B=${deg(90)}$인 직각삼각형이므로 $${ol("AM")}=${ol("CM")}=\\sqrt{${s}^{2}+(${fr(h, 2)})^{2}}=${T(L)}$이다. 또 $${ol("AC")}=${T(b)}$이다.`;
+    why = `$${ol("BM")}=${fr(h, 2)}$이고 $\\triangle ABM$, $\\triangle CBM$은 $\\angle B=${deg(90)}$인 직각삼각형이므로 $${ol("AM")}=${ol("CM")}=\\sqrt{${s}^{2}+${pw(fr(h, 2))}}=${T(L)}$이다. 또 $${ol("AC")}=${T(b)}$이다.`;
   } else {
     L = R(s, 2, 3);
     b = R(s, 1, 2);
@@ -462,20 +490,14 @@ function cutItem(row: CutRow): Built {
     { name: "밑변의 절반 대신 밑변 전체를 씀", x: div(ht, b) },
     { name: "탄젠트 대신 사인을 구함", x: div(ht, L) },
     { name: "탄젠트 대신 코사인을 구함", x: div(half, L) },
-    {
-      name: `${solid === "tet" ? "중선" : "밑변"}의 길이를 한 모서리로 봄`,
-      x:
-        solid === "tet"
-          ? div(leg(R(s), halfW), halfW)
-          : div(leg(L, halfW), halfW),
-    },
+    { name: "밑변의 길이를 한 모서리로 봄", x: div(leg(L, halfW), halfW) },
     { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(half, ht) },
   ];
   const [P, Q] = base;
   const solution = [
     why,
     `$\\triangle ${tri}$는 $${ol(`M${P}`)}=${ol(`M${Q}`)}$인 이등변삼각형이므로 $M$에서 $${ol(P + Q)}$에 내린 수선의 발 $N$은 $${ol(P + Q)}$의 중점이고 $${ol(`${P}N`)}=${T(half)}$이다.`,
-    `$${ol("MN")}=\\sqrt{(${T(L)})^{2}-(${T(half)})^{2}}=${T(ht)}$이다.`,
+    `$${ol("MN")}=\\sqrt{${pw(T(L))}-${pw(T(half))}}=${T(ht)}$이다.`,
     `따라서 $\\tan x=\\dfrac{${ol("MN")}}{${ol(`${P}N`)}}=${T(ans)}$이다.`,
   ];
   return built(
@@ -518,7 +540,10 @@ function diagItem(row: DiagRow): Built {
   const mis: Mis[] = [
     { name: "P를 변 AB의 중점으로 봄", x: div(R(b), mid) },
     ...otherRatios(ask, R(b), pe, x),
-    { name: "빗변을 AP 대신 AB로 봄", x: ratio(ask, R(b), pe, R(a)) },
+    // 탄젠트에는 빗변이 안 쓰인다 — 실수가 아니다
+    ...(ask === "tan"
+      ? []
+      : [{ name: "빗변을 AP 대신 AB로 봄", x: ratio(ask, R(b), pe, R(a)) }]),
   ];
   const fnTex = `\\${ask}(\\angle APE)`;
   const content = `$${ol("AB")}=${a}$, $${ol("BC")}=${b}$인 직사각형 $ABCD$를 꼭짓점 $C$가 꼭짓점 $A$에 오도록 접었다. 접는 선은 변 $AB$ 위의 점 $P$와 변 $CD$ 위의 점 $Q$를 잇는 선분이고, 꼭짓점 $B$가 옮겨 간 점을 $E$라 하자. $${fnTex}$의 값을 구하시오.`;
@@ -652,7 +677,13 @@ function cornerItem(row: CornerRow): Built {
   const tail =
     ask === "ratio"
       ? `따라서 $\\cos x:\\sin x=\\dfrac{${ol("FC")}}{${ol("EF")}}:\\dfrac{${ol("EC")}}{${ol("EF")}}=${fc}:${T(ec)}=${ansTex}$이다.`
-      : `따라서 $\\${ask} x=${T(ans)}$이다.`;
+      : (() => {
+          // x 의 마주 보는 변 · 이웃한 변의 이름
+          const [on, an] = at === "F" ? ["EC", "FC"] : ["FC", "EC"];
+          const [top, bot] =
+            ask === "sin" ? [on, "EF"] : ask === "cos" ? [an, "EF"] : [on, an];
+          return `따라서 $\\${ask} x=\\dfrac{${ol(top)}}{${ol(bot)}}=${T(ans)}$이다.`;
+        })();
   const solution = [
     `접어서 겹치는 부분은 합동이므로 $${ol("AF")}=${ol("AB")}=${w}$, $${ol("EF")}=${ol("EB")}$, $\\angle AFE=\\angle ABE=${deg(90)}$이다.`,
     `$\\triangle ADF$에서 $${ol("DF")}=\\sqrt{${w}^{2}-${h}^{2}}=${df}$이므로 $${ol("FC")}=${w}-${df}=${fc}$이다.`,
@@ -723,41 +754,18 @@ const posRoot = (p: number, c: number) =>
 const negRoot = (p: number, c: number) =>
   sub(R(-p, 2), sqrtQ(p * p + 4 * c, 4));
 
-type GoldKind = "bc" | "cos36" | "cos72" | "obtuse" | "penta";
+// 길이만 묻는 꼴(밑변 · 정오각형의 대각선 · 108° 삼각형)은 삼각비가 쓰이지 않아 뺐다(검토 2026-12-26)
+type GoldKind = "cos36" | "cos72" | "diff";
 const GOLD_ROWS: readonly { kind: GoldKind; L: number }[] = [
-  { kind: "bc", L: 2 },
   { kind: "cos36", L: 4 },
   { kind: "cos72", L: 2 },
-  { kind: "obtuse", L: 4 },
-  { kind: "penta", L: 2 },
+  { kind: "diff", L: 2 },
 ];
 function goldItem({ kind, L }: { kind: GoldKind; L: number }): Built {
   const tri36 = `$\\angle A=${deg(36)}$, $${ol("AB")}=${ol("AC")}$인 이등변삼각형 $ABC$에서 $\\angle B$의 이등분선이 변 $AC$와 만나는 점을 $D$라 하자.`;
   const angles36 = `$\\angle ABC=\\angle ACB=${deg(72)}$이고 $\\angle ABD=\\angle DBC=${deg(36)}$이므로 $\\angle BDC=${deg(72)}$이다. 따라서 $${ol("AD")}=${ol("BD")}=${ol("BC")}$이다.`;
-  if (kind === "bc" || kind === "cos36") {
+  if (kind === "cos36") {
     const x = posRoot(L, L * L); // x² + Lx − L² = 0
-    if (kind === "bc") {
-      const content = `${tri36} $${ol("AB")}=${L}$일 때, $${ol("BC")}$의 길이를 구하시오.`;
-      return built(
-        `gold|bc|${L}`,
-        "gold",
-        x,
-        [
-          { name: "AB를 1로 놓은 값을 그대로 답함", x: mul(x, R(1, L)) },
-          { name: "CD를 AC에 더해 식을 세움", x: posRoot(-L, L * L) },
-          { name: "D를 AC의 중점으로 봄", x: R(L, 2) },
-          { name: "음수인 근을 고름", x: negRoot(L, L * L) },
-        ],
-        "AB를 1로 놓은 값을 그대로 답함",
-        content,
-        [
-          angles36,
-          `$${ol("BC")}=x$라 하면 $${ol("CD")}=${L}-x$이고 $\\triangle ABC\\sim\\triangle BCD$($\\mathrm{AA}$ 닮음)이다.`,
-          `$${ol("AB")}:${ol("BC")}=${ol("BC")}:${ol("CD")}$에서 $${L}:x=x:(${L}-x)$, 곧 $x^{2}+${L}x-${L * L}=0$이다.`,
-          `$x>0$이므로 $x=${T(x)}$이다.`,
-        ],
-      );
-    }
     const ah = R(L, 2);
     const ans = div(ah, x);
     const content = `${tri36} $${ol("AB")}=${L}$일 때, 이 도형을 이용하여 $\\cos ${deg(36)}$의 값을 구하시오.`;
@@ -814,51 +822,36 @@ function goldItem({ kind, L }: { kind: GoldKind; L: number }): Built {
       { opt: { bound: 1 } },
     );
   }
-  if (kind === "obtuse") {
-    const x = posRoot(L, L * L); // CD = x
-    const ans = add(R(L), x);
-    const content = `$\\angle A=${deg(108)}$, $${ol("AB")}=${ol("AC")}=${L}$인 이등변삼각형 $ABC$의 변 $BC$ 위에 $\\angle CAD=${deg(36)}$인 점 $D$를 잡았다. $${ol("BC")}$의 길이를 구하시오.`;
-    return built(
-      `gold|obtuse|${L}`,
-      "gold",
-      ans,
-      [
-        { name: "CD의 길이를 답함", x },
-        { name: "근의 공식에서 2로 나누지 않음", x: add(R(L), mul(x, R(2))) },
-        { name: "대응을 CA:DB로 잘못 세움", x: R(L) },
-        { name: "음수인 근을 고름", x: add(R(L), negRoot(L, L * L)) },
-      ],
-      "CD의 길이를 답함",
-      content,
-      [
-        `$\\angle B=\\angle C=${deg(36)}$이다. $\\triangle DAC$에서 $\\angle DAC=\\angle C=${deg(36)}$이므로 $${ol("DA")}=${ol("DC")}$이다.`,
-        `$\\angle BAD=${deg(108)}-${deg(36)}=${deg(72)}$, $\\angle ADB=${deg(36)}+${deg(36)}=${deg(72)}$이므로 $${ol("BD")}=${ol("BA")}=${L}$이다.`,
-        `$${ol("CD")}=x$라 하면 $\\triangle CBA\\sim\\triangle CAD$($\\mathrm{AA}$ 닮음)이므로 $(${L}+x):${L}=${L}:x$, 곧 $x^{2}+${L}x-${L * L}=0$이다.`,
-        `$x>0$이므로 $x=${T(x)}$이고 $${ol("BC")}=${L}+${T(x)}=${T(ans)}$이다.`,
-      ],
-    );
-  }
-  // 정오각형 — 대각선
-  const y = posRoot(-L, L * L);
-  const content = `한 변의 길이가 $${L}$인 정오각형 $ABCDE$에서 대각선 $AC$의 길이를 구하시오.`;
+  // cos 36° − cos 72° — 한 도형에서 두 직각삼각형을 만든다
+  const x = posRoot(L, L * L); // BC
+  const c36 = div(R(L, 2), x);
+  const half = mul(x, R(1, 2));
+  const c72 = div(half, R(L));
+  const ans = sub(c36, c72);
   return built(
-    `gold|penta|${L}`,
+    `gold|diff|${L}`,
     "gold",
-    y,
+    ans,
     [
-      { name: "한 변을 1로 놓은 값을 그대로 답함", x: mul(y, R(1, L)) },
-      { name: "닮음비를 거꾸로 세움", x: posRoot(L, L * L) },
-      { name: "근의 공식에서 2로 나누지 않음", x: mul(y, R(2)) },
-      { name: "음수인 근을 고름", x: negRoot(-L, L * L) },
+      { name: "두 값을 더함", x: add(c36, c72) },
+      { name: "빼는 차례를 바꿈", x: sub(c72, c36) },
+      {
+        name: "cos 36°에서 AB의 절반 대신 AB 전체를 씀",
+        x: sub(div(R(L), x), c72),
+      },
+      {
+        name: "cos 72°에서 BC의 절반 대신 BC 전체를 씀",
+        x: sub(c36, div(x, R(L))),
+      },
     ],
-    "닮음비를 거꾸로 세움",
-    content,
+    "cos 36°에서 AB의 절반 대신 AB 전체를 씀",
+    `$\\angle A=${deg(36)}$, $${ol("AB")}=${ol("AC")}=${L}$인 이등변삼각형 $ABC$에서 $\\angle B$의 이등분선이 변 $AC$와 만나는 점을 $D$라 하자. 이 도형을 이용하여 $\\cos ${deg(36)}-\\cos ${deg(72)}$의 값을 구하시오.`,
     [
-      `정오각형의 한 내각은 $${deg(108)}$이다. $\\triangle ABC$, $\\triangle AED$는 이등변삼각형이므로 $\\angle BAC=\\angle EAD=${deg(36)}$이고 $\\angle CAD=${deg(108)}-${deg(72)}=${deg(36)}$이다.`,
-      `$\\triangle ACD$는 $${ol("AC")}=${ol("AD")}$, $\\angle CAD=${deg(36)}$, $\\angle ACD=\\angle ADC=${deg(72)}$인 이등변삼각형이다.`,
-      `$\\angle ACD$의 이등분선이 $${ol("AD")}$와 만나는 점을 $F$라 하면 $${ol("AF")}=${ol("CF")}=${ol("CD")}=${L}$이다.`,
-      `$${ol("AC")}=y$라 하면 $${ol("DF")}=y-${L}$이고 $\\triangle ACD\\sim\\triangle CDF$이므로 $y:${L}=${L}:(y-${L})$, 곧 $y^{2}-${L}y-${L * L}=0$이다.`,
-      `$y>0$이므로 $${ol("AC")}=${T(y)}$이다.`,
+      angles36,
+      `$${ol("BC")}=x$라 하면 $${ol("CD")}=${L}-x$이고 $\\triangle ABC\\sim\\triangle BCD$이므로 $${L}:x=x:(${L}-x)$, 곧 $x^{2}+${L}x-${L * L}=0$이고 $x>0$이므로 $x=${T(x)}$이다.`,
+      `$\\triangle DAB$는 $${ol("DA")}=${ol("DB")}$인 이등변삼각형이므로 $D$에서 $${ol("AB")}$에 내린 수선의 발 $H$는 $${ol("AB")}$의 중점이고, 직각삼각형 $AHD$에서 $\\cos ${deg(36)}=\\dfrac{${ol("AH")}}{${ol("AD")}}=\\dfrac{${L / 2}}{${T(x)}}=${T(c36)}$이다.`,
+      `$A$에서 $${ol("BC")}$에 내린 수선의 발 $N$은 $${ol("BC")}$의 중점이므로 $${ol("BN")}=${T(half)}$이고, 직각삼각형 $ABN$에서 $\\cos ${deg(72)}=\\dfrac{${ol("BN")}}{${ol("AB")}}=${T(c72)}$이다.`,
+      `따라서 $\\cos ${deg(36)}-\\cos ${deg(72)}=${T(c36)}-${T(c72)}=${T(ans)}$이다.`,
     ],
   );
 }
@@ -867,65 +860,131 @@ export const GOLD_CATALOG = fixedCatalog(GOLD_ROWS, goldItem);
 
 // ═════════════════ M3-163 같은 선분 · 연달아 내린 수선 ═════════════════
 
-type EqRow = { kind: "in45" | "in30" | "ex45" | "ex30" };
+/**
+ * in: 변 BC 위의 D 로 DA = DB(AC · CD 가 주어짐) · ex45: 연장선 위의 D 로 BD = BA(22.5°)
+ * · rev: 직각삼각형 ADC 의 변 CD 위에 BD = BA 인 B(AC 와 tan∠ADC 가 주어짐 — 거꾸로 묻는 꼴).
+ * 특수각의 값은 다음 소단원이라 «삼각비의 뜻»에서는 길이만 쓴다(검토 2026-12-26).
+ */
+type EqRow =
+  | { kind: "in"; ac: number; cd: number; ask: "tan" | "sin" }
+  | { kind: "ex45" }
+  | { kind: "rev"; ac: number; p: number; qq: number };
 const EQ_ROWS: readonly EqRow[] = [
-  { kind: "in45" },
-  { kind: "in30" },
+  { kind: "in", ac: 4, cd: 3, ask: "sin" },
+  { kind: "rev", ac: 12, p: 2, qq: 3 },
+  { kind: "in", ac: 3, cd: 4, ask: "tan" },
   { kind: "ex45" },
-  { kind: "ex30" },
 ];
-function eqItem({ kind }: EqRow): Built {
+function eqIn(ac: number, cd: number, ask: "tan" | "sin"): Built {
+  const ad = Math.sqrt(ac * ac + cd * cd);
+  if (!Number.isInteger(ad))
+    throw new Error(`AD 가 자연수가 아니다 ${ac} ${cd}`);
+  const bc = cd + ad;
+  const ab = sqrtQ(ac * ac + bc * bc);
+  const isTan = ask === "tan";
+  const ans = isTan ? R(ac, bc) : div(R(ac), ab);
+  const mis: Mis[] = isTan
+    ? [
+        { name: "∠B를 ∠ADC와 같다고 봄", x: R(ac, cd) },
+        { name: "DB를 DC와 같다고 봄", x: R(ac, 2 * cd) },
+        { name: "BC 대신 AD를 밑변으로 씀", x: R(ac, ad) },
+        { name: "마주 보는 변과 이웃한 변을 바꿈", x: R(bc, ac) },
+      ]
+    : [
+        { name: "사인 대신 코사인을 구함", x: div(R(bc), ab) },
+        { name: "사인 대신 탄젠트를 구함", x: R(ac, bc) },
+        { name: "∠B를 ∠ADC와 같다고 봄", x: R(ac, ad) },
+        {
+          name: "DB를 DC와 같다고 봄",
+          x: div(R(ac), sqrtQ(ac * ac + 4 * cd * cd)),
+        },
+      ];
+  const content = `$\\angle C=${deg(90)}$인 직각삼각형 $ABC$의 변 $BC$ 위에 점 $D$가 있다. $${ol("AC")}=${ac}$, $${ol("CD")}=${cd}$, $${ol("DA")}=${ol("DB")}$일 때, $\\${ask} B$의 값을 구하시오.`;
+  const figure = fig({
+    pts: { C: [0, 0], A: [0, ac], B: [-bc, 0], D: [-cd, 0] },
+    segs: ["AB", "BC", "CA", "AD"],
+    names: "ABCD",
+    sides: { D: -90, C: -45, B: 225, A: 90 },
+    rights: [["A", "C", "D"]],
+    dims: [{ a: "C", b: "A", label: dl(ac), bow: 0.1 }],
+    size: 210,
+  });
+  return built(
+    `eq|in|${ac}|${cd}|${ask}`,
+    "eq",
+    ans,
+    mis,
+    "∠B를 ∠ADC와 같다고 봄",
+    content,
+    [
+      `직각삼각형 $ACD$에서 $${ol("AD")}=\\sqrt{${ac}^{2}+${cd}^{2}}=${ad}$이다.`,
+      `$${ol("DB")}=${ol("DA")}=${ad}$이므로 $${ol("BC")}=${ol("BD")}+${ol("DC")}=${bc}$이다.`,
+      ...(isTan
+        ? [
+            `따라서 $\\tan B=\\dfrac{${ol("AC")}}{${ol("BC")}}=${skipSame(`\\dfrac{${ac}}{${bc}}`, T(ans))}$이다.`,
+          ]
+        : [
+            `직각삼각형 $ABC$에서 $${ol("AB")}=\\sqrt{${ac}^{2}+${bc}^{2}}=${T(ab)}$이다.`,
+            `따라서 $\\sin B=\\dfrac{${ol("AC")}}{${ol("AB")}}=\\dfrac{${ac}}{${T(ab)}}=${T(ans)}$이다.`,
+          ]),
+    ],
+    { fig: figure, opt: isTan ? {} : { bound: 1 } },
+  );
+}
+function eqRev(ac: number, p: number, qq: number): Built {
+  const cd = (ac * qq) / p;
+  if (!Number.isInteger(cd)) throw new Error(`CD 가 자연수가 아니다 ${ac}`);
+  // BC = x, BA = BD = cd − x: (cd − x)² = x² + ac²
+  const x = (cd * cd - ac * ac) / (2 * cd);
+  if (!Number.isInteger(x) || x <= 0)
+    throw new Error(`BC 가 자연수가 아니다 ${ac}`);
+  const ba = cd - x;
+  const ans = R(ac, ba);
+  const halfC = cd / 2;
+  const figure = fig({
+    pts: { C: [0, 0], A: [0, ac], D: [-cd, 0], B: [-x, 0] },
+    segs: ["AC", "CD", "DA", "AB"],
+    names: "ABCD",
+    sides: { A: 90, C: -45, D: 225, B: -90 },
+    rights: [["A", "C", "B"]],
+    dims: [{ a: "C", b: "A", label: dl(ac), bow: 0.1 }],
+    size: 210,
+  });
+  return built(
+    `eq|rev|${ac}|${p}|${qq}`,
+    "eq",
+    ans,
+    [
+      { name: "사인 대신 코사인을 구함", x: R(x, ba) },
+      {
+        name: "∠ABC를 ∠ADC와 같다고 봄",
+        x: div(R(ac), sqrtQ(ac * ac + cd * cd)),
+      },
+      {
+        name: "BC를 CD의 절반으로 봄",
+        x: div(R(ac), sqrtQ(ac * ac + halfC * halfC)),
+      },
+      { name: "사인 대신 탄젠트를 구함", x: R(ac, x) },
+    ],
+    "∠ABC를 ∠ADC와 같다고 봄",
+    `$\\angle C=${deg(90)}$인 직각삼각형 $ADC$의 변 $CD$ 위에 $${ol("BD")}=${ol("BA")}$인 점 $B$가 있다. $${ol("AC")}=${ac}$, $\\tan(\\angle ADC)=${fr(p, qq)}$일 때, $\\sin(\\angle ABC)$의 값을 구하시오.`,
+    [
+      `직각삼각형 $ADC$에서 $\\tan(\\angle ADC)=\\dfrac{${ol("AC")}}{${ol("CD")}}=${fr(p, qq)}$이므로 $${ol("CD")}=${cd}$이다.`,
+      `$${ol("BC")}=x$라 하면 $${ol("BA")}=${ol("BD")}=${cd}-x$이고, 직각삼각형 $ABC$에서 $(${cd}-x)^{2}=x^{2}+${ac}^{2}$이다.`,
+      `$${cd * cd}-${2 * cd}x=${ac * ac}$이므로 $x=${x}$이고 $${ol("BA")}=${cd}-${x}=${ba}$이다.`,
+      `따라서 $\\sin(\\angle ABC)=\\dfrac{${ol("AC")}}{${ol("AB")}}=${skipSame(`\\dfrac{${ac}}{${ba}}`, T(ans))}$이다.`,
+    ],
+    { fig: figure, opt: { bound: 1 } },
+  );
+}
+function eqItem(row: EqRow): Built {
+  if (row.kind === "in") return eqIn(row.ac, row.cd, row.ask);
+  if (row.kind === "rev") return eqRev(row.ac, row.p, row.qq);
+  // ex45: CA = CB = 1
   const r2 = R(1, 1, 2);
-  const r3 = R(1, 1, 3);
-  if (kind === "in45" || kind === "in30") {
-    const is45 = kind === "in45";
-    const ac = is45 ? R(2) : R(1);
-    const cd = is45 ? R(2) : r3;
-    const ad = is45 ? R(2, 1, 2) : R(2);
-    const bc = add(cd, ad);
-    const ans = div(ac, bc);
-    const cond = is45
-      ? `$${ol("CA")}=${ol("CD")}$, $${ol("DA")}=${ol("DB")}$이고 $${ol("AC")}=2$`
-      : `$\\angle ADC=${deg(30)}$, $${ol("DA")}=${ol("DB")}$이고 $${ol("AC")}=1$`;
-    const content = `$\\angle C=${deg(90)}$인 직각삼각형 $ABC$의 변 $BC$ 위에 점 $D$가 있다. ${cond}일 때, $\\tan B$의 값을 구하시오.`;
-    const B: XY = [-num(bc), 0];
-    const figure = fig({
-      pts: { C: [0, 0], A: [0, num(ac)], B, D: [-num(cd), 0] },
-      segs: ["AB", "BC", "CA", "AD"],
-      names: "ABCD",
-      sides: { D: -90, C: -45, B: 225, A: 90 },
-      rights: [["A", "C", "D"]],
-      ...(is45 ? {} : { angles: [{ v: "D", a: "C", b: "A", label: deg(30) }] }),
-      dims: [{ a: "C", b: "A", label: dl(ac), bow: 0.1 }],
-      size: 210,
-    });
-    return built(
-      `eq|${kind}`,
-      "eq",
-      ans,
-      [
-        { name: "∠B를 ∠ADC와 같다고 봄", x: is45 ? R(1) : R(1, 3, 3) },
-        { name: "DB를 DC와 같다고 봄", x: div(ac, mul(cd, R(2))) },
-        { name: "BC 대신 AD를 밑변으로 씀", x: div(ac, ad) },
-        { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(bc, ac) },
-      ],
-      "∠B를 ∠ADC와 같다고 봄",
-      content,
-      [
-        is45
-          ? `$\\triangle ACD$는 $${ol("CA")}=${ol("CD")}=2$인 직각이등변삼각형이므로 $${ol("AD")}=2\\sqrt{2}$이다.`
-          : `직각삼각형 $ACD$에서 $\\angle ADC=${deg(30)}$이므로 $${ol("AD")}=\\dfrac{${ol("AC")}}{\\sin ${deg(30)}}=2$, $${ol("CD")}=\\dfrac{${ol("AC")}}{\\tan ${deg(30)}}=\\sqrt{3}$이다.`,
-        `$${ol("DB")}=${ol("DA")}=${T(ad)}$이므로 $${ol("BC")}=${ol("BD")}+${ol("DC")}=${T(bc)}$이다.`,
-        `따라서 $\\tan B=\\dfrac{${ol("AC")}}{${ol("BC")}}=\\dfrac{${T(ac)}}{${T(bc)}}=${T(ans)}$이다.`,
-      ],
-      { fig: figure },
-    );
-  }
-  const is45 = kind === "ex45";
-  // ex45: CA = CB = 1, ex30: ∠ABC = 30°, AC = 1
   const ac = R(1);
-  const bc = is45 ? R(1) : r3;
-  const ab = is45 ? r2 : R(2);
+  const bc = R(1);
+  const ab = r2;
   const cd = add(bc, ab);
   const B: XY = [-num(bc), 0];
   const D: XY = [-num(cd), 0];
@@ -935,61 +994,28 @@ function eqItem({ kind }: EqRow): Built {
     names: "ABCD",
     sides: { D: 225, C: -45, B: -90, A: 90 },
     rights: [["A", "C", "B"]],
-    ...(is45 ? {} : { angles: [{ v: "B", a: "C", b: "A", label: deg(30) }] }),
     dims: [{ a: "C", b: "A", label: dl(1), bow: 0.1 }],
     size: 220,
   });
-  const cond = is45
-    ? `$${ol("CA")}=${ol("CB")}=1$`
-    : `$\\angle ABC=${deg(30)}$, $${ol("AC")}=1$`;
-  const head = `$\\angle C=${deg(90)}$인 직각삼각형 $ABC$에서 ${cond}이다. 변 $CB$의 $B$ 쪽 연장선 위에 $${ol("BD")}=${ol("BA")}$인 점 $D$를 잡을 때,`;
-  if (is45) {
-    const ans = div(ac, cd);
-    return built(
-      "eq|ex45",
-      "eq",
-      ans,
-      [
-        { name: "∠ADC를 ∠ABC와 같다고 봄", x: R(1) },
-        { name: "BD를 BC와 같다고 봄", x: R(1, 2) },
-        { name: "CD 대신 AB를 밑변으로 씀", x: div(ac, ab) },
-        { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(cd, ac) },
-      ],
-      "∠ADC를 ∠ABC와 같다고 봄",
-      `${head} $\\tan(\\angle ADC)$의 값을 구하시오.`,
-      [
-        `$\\triangle ABC$는 직각이등변삼각형이므로 $${ol("AB")}=\\sqrt{2}$이고 $${ol("BD")}=\\sqrt{2}$이다.`,
-        `$${ol("CD")}=${ol("CB")}+${ol("BD")}=1+\\sqrt{2}$이다.`,
-        `직각삼각형 $ACD$에서 $\\tan(\\angle ADC)=\\dfrac{${ol("AC")}}{${ol("CD")}}=\\dfrac{1}{1+\\sqrt{2}}=${T(ans)}$이다.`,
-      ],
-      { fig: figure },
-    );
-  }
-  // ex30 — cos∠ADC. AD² = 1 + (2+√3)² = 8 + 4√3 = (√6+√2)²
-  const adR = add(R(1, 1, 6), r2);
-  const ans = div(cd, adR);
+  const ans = div(ac, cd);
   return built(
-    "eq|ex30",
+    "eq|ex45",
     "eq",
     ans,
     [
-      { name: "∠ADC를 ∠ABC와 같다고 봄", x: R(1, 2, 3) },
-      { name: "코사인 대신 사인을 구함", x: div(ac, adR) },
-      { name: "코사인 대신 탄젠트를 구함", x: div(ac, cd) },
-      {
-        name: "BD를 BC와 같다고 봄",
-        x: div(R(2, 1, 3), sqrtQ(13)),
-      },
+      { name: "∠ADC를 ∠ABC와 같다고 봄", x: R(1) },
+      { name: "BD를 BC와 같다고 봄", x: R(1, 2) },
+      { name: "CD 대신 AB를 밑변으로 씀", x: div(ac, ab) },
+      { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(cd, ac) },
     ],
     "∠ADC를 ∠ABC와 같다고 봄",
-    `${head} $\\cos(\\angle ADC)$의 값을 구하시오.`,
+    `$\\angle C=${deg(90)}$인 직각삼각형 $ABC$에서 $${ol("CA")}=${ol("CB")}=1$이다. 변 $CB$의 $B$ 쪽 연장선 위에 $${ol("BD")}=${ol("BA")}$인 점 $D$를 잡을 때, $\\tan(\\angle ADC)$의 값을 구하시오.`,
     [
-      `직각삼각형 $ABC$에서 $${ol("AB")}=\\dfrac{${ol("AC")}}{\\sin ${deg(30)}}=2$, $${ol("BC")}=\\dfrac{${ol("AC")}}{\\tan ${deg(30)}}=\\sqrt{3}$이다.`,
-      `$${ol("BD")}=${ol("BA")}=2$이므로 $${ol("CD")}=2+\\sqrt{3}$이다.`,
-      `$${ol("AD")}^{2}=1^{2}+(2+\\sqrt{3})^{2}=8+4\\sqrt{3}=(\\sqrt{6}+\\sqrt{2})^{2}$이므로 $${ol("AD")}=\\sqrt{6}+\\sqrt{2}$이다.`,
-      `따라서 $\\cos(\\angle ADC)=\\dfrac{${ol("CD")}}{${ol("AD")}}=\\dfrac{2+\\sqrt{3}}{\\sqrt{6}+\\sqrt{2}}=${T(ans)}$이다.`,
+      `$\\triangle ABC$는 직각이등변삼각형이므로 $${ol("AB")}=\\sqrt{2}$이고 $${ol("BD")}=\\sqrt{2}$이다.`,
+      `$${ol("CD")}=${ol("CB")}+${ol("BD")}=1+\\sqrt{2}$이다.`,
+      `직각삼각형 $ACD$에서 $\\tan(\\angle ADC)=\\dfrac{${ol("AC")}}{${ol("CD")}}=\\dfrac{1}{1+\\sqrt{2}}=${T(ans)}$이다.`,
     ],
-    { fig: figure, opt: { bound: 1 } },
+    { fig: figure },
   );
 }
 
@@ -1132,8 +1158,9 @@ function perpFig(p: number, qq: number, bc: number): Record<string, unknown> {
       ["C", "D", "B"],
       ["D", "E", "B"],
     ],
-    // 얕게 휘되 꼭대기를 E 쪽으로 밀어 E 이름 아래로 곡선이 지나게 한다
-    ...(bc
+    // 곡선이 E 이름 아래로 지나게 띄운다. E 가 C 에 바짝 붙으면 곡선이 한쪽으로 치우치므로
+    // 발문에 있는 길이는 그림에서 뺀다(검토 2026-12-26 — lean 은 쓰지 않는다)
+    ...(bc && E[0] / L >= 0.25
       ? {
           dims: [
             {
@@ -1141,13 +1168,7 @@ function perpFig(p: number, qq: number, bc: number): Record<string, unknown> {
               b: "B",
               label: dl(bc),
               bow: 0.06,
-              // E 가 가운데 가까우면 값(꼭대기)이 E 이름 아래로 가게 깊게,
-              // C 가까이면 꼭대기를 C 쪽으로 밀어 그 자리만 내려가게 한다
-              ...(E[0] / L < 0.25
-                ? { lean: -0.4, clear: 46 }
-                : {
-                    clear: 34 / Math.max(0.45, 4 * (E[0] / L) * (1 - E[0] / L)),
-                  }),
+              clear: 34 / Math.max(0.45, 4 * (E[0] / L) * (1 - E[0] / L)),
             },
           ],
         }
@@ -1216,10 +1237,10 @@ function htItem(row: HtRow): Built {
     `꼭짓점 $A$에서 변 $BC$에 내린 수선의 발을 $H$라 하자. 예각삼각형이므로 $H$는 변 $BC$ 위에 있다.`,
     sinGiven
       ? `$\\triangle ABH$에서 $${ol("AH")}=${ab}\\times\\sin B=${T(ah)}$이다.`
-      : `$\\sin B=\\sqrt{1-\\left(${fr(c1, c2)}\\right)^{2}}=${T(sinB)}$이므로 $\\triangle ABH$에서 $${ol("AH")}=${ab}\\times\\sin B=${T(ah)}$이다.`,
+      : `$\\triangle ABH$에서 $${ol("BH")}=${ab}\\times\\cos B=${T(bh)}$이므로 $${ol("AH")}=\\sqrt{${ab}^{2}-${pw(T(bh))}}=${T(ah)}$이다.`,
     ...(askCos
       ? [
-          `$\\triangle AHC$에서 $${ol("HC")}=\\sqrt{(${T(AC)})^{2}-${T(ah)}^{2}}=${T(hc)}$이다.`,
+          `$\\triangle AHC$에서 $${ol("HC")}=\\sqrt{${pw(T(AC))}-${pw(T(ah))}}=${T(hc)}$이다.`,
           `따라서 $\\cos C=\\dfrac{${ol("HC")}}{${ol("AC")}}=${T(ans)}$이다.`,
         ]
       : [
@@ -1273,8 +1294,9 @@ function quarterFig(d: number, withPA: boolean, label: boolean) {
   });
 }
 type TrapRow = { d: 30 | 45 | 60; ask: "trap" | "pat" };
+// 60° 사다리꼴은 OH = HA 라 «1에서 빼지 않음»이 걸러지지 않아 30° 의 삼각형 PAT 로 바꿨다(검토 2026-12-26)
 const TRAP_ROWS: readonly TrapRow[] = [
-  { d: 60, ask: "trap" },
+  { d: 30, ask: "pat" },
   { d: 45, ask: "trap" },
   { d: 30, ask: "trap" },
   { d: 45, ask: "pat" },
@@ -1322,6 +1344,15 @@ function trapItem({ d, ask }: TrapRow): Built {
       { name: "높이를 HA 대신 OH로 봄", x: mul(t, c, R(1, 2)) },
       { name: "밑변을 AT 대신 PH로 봄", x: mul(s, ha, R(1, 2)) },
       { name: "2로 나누지 않음", x: mul(t, ha) },
+      // 45° 에서는 탄젠트와 그 역수가 같아 실수가 아니다
+      ...(d === 45
+        ? []
+        : [
+            {
+              name: "AT를 탄젠트의 역수로 봄",
+              x: mul(div(R(1), t), ha, R(1, 2)),
+            },
+          ]),
       { name: "밑변을 AT 대신 OT로 봄", x: mul(div(R(1), c), ha, R(1, 2)) },
     ],
     "높이를 HA 대신 OH로 봄",
@@ -1435,9 +1466,10 @@ export const QUARTER_CATALOG = fixedCatalog(
 
 // ═════════════════ M3-166 특수각이 아닌 각 ═════════════════
 
+// cos 75° 는 √(a+b√c) 를 풀어야 답이 나와 뺐다(이중근호 — 검토 2026-12-26)
 type IsoRow = {
   A: 30 | 45 | 150 | 135;
-  ask: "tanB" | "tanBCH" | "cosB";
+  ask: "tanB" | "tanBCH";
   L: number;
 };
 const ISO_ROWS: readonly IsoRow[] = [
@@ -1445,7 +1477,6 @@ const ISO_ROWS: readonly IsoRow[] = [
   { A: 45, ask: "tanBCH", L: 2 },
   { A: 150, ask: "tanB", L: 2 },
   { A: 135, ask: "tanBCH", L: 2 },
-  { A: 30, ask: "cosB", L: 4 },
 ];
 function isoItem(row: IsoRow): Built {
   const { A, ask, L } = row;
@@ -1455,7 +1486,6 @@ function isoItem(row: IsoRow): Built {
   const ah = mul(R(L), cosD(e));
   const bh = obtuse ? add(R(L), ah) : sub(R(L), ah);
   const base = (180 - A) / 2;
-  const bc2 = add(mul(ch, ch), mul(bh, bh));
   let ans: Rad;
   let mis: Mis[];
   let askTex: string;
@@ -1482,7 +1512,7 @@ function isoItem(row: IsoRow): Built {
     last = [
       `따라서 $\\tan B=\\dfrac{${ol("CH")}}{${ol("BH")}}=\\dfrac{${T(ch)}}{${T(bh)}}=${T(ans)}$이다.`,
     ];
-  } else if (ask === "tanBCH") {
+  } else {
     ans = div(bh, ch);
     askTex = "\\tan(\\angle BCH)";
     core = "마주 보는 변과 이웃한 변을 바꿈";
@@ -1504,23 +1534,6 @@ function isoItem(row: IsoRow): Built {
     last = [
       `따라서 $\\tan(\\angle BCH)=\\dfrac{${ol("BH")}}{${ol("CH")}}=\\dfrac{${T(bh)}}{${T(ch)}}=${T(ans)}$이다.`,
     ];
-  } else {
-    // cos B — BC² 를 이중근호 없이: (2√6 − 2√2)² = 32 − 16√3
-    const bcR = sub(R(2, 1, 6), R(2, 1, 2));
-    if (!near(sq(bcR), num(bc2))) throw new Error("BC 가 맞지 않는다");
-    ans = div(bh, bcR);
-    askTex = "\\cos B";
-    core = "코사인 대신 사인을 구함";
-    mis = [
-      { name: "코사인 대신 사인을 구함", x: div(ch, bcR) },
-      { name: "빗변을 BC 대신 AB로 봄", x: div(bh, R(L)) },
-      { name: "∠A의 코사인을 구함", x: cosD(30) },
-      { name: "두 특수각의 코사인을 더함", x: add(cosD(45), cosD(30)) },
-    ];
-    last = [
-      `$${ol("BC")}^{2}=${T(ch)}^{2}+(${T(bh)})^{2}=${T(add(R(32), R(-16, 1, 3)))}=(${T(bcR)})^{2}$이므로 $${ol("BC")}=${T(bcR)}$이다.`,
-      `따라서 $\\cos B=\\dfrac{${ol("BH")}}{${ol("BC")}}=\\dfrac{${T(bh)}}{${T(bcR)}}=${T(ans)}$이다.`,
-    ];
   }
   const content = `$${ol("AB")}=${ol("AC")}=${L}$, $\\angle A=${deg(A)}$인 이등변삼각형 $ABC$의 꼭짓점 $C$에서 ${obtuse ? "직선" : "변"} $AB$에 내린 수선의 발을 $H$라 할 때, $${askTex}$의 값을 구하시오.`;
   const solution = [
@@ -1540,7 +1553,6 @@ function isoItem(row: IsoRow): Built {
     core,
     content,
     solution,
-    { opt: ask === "cosB" ? { bound: 1 } : {} },
   );
 }
 
@@ -1759,11 +1771,35 @@ function fracItem(row: FracRow): Built {
     [
       `특수각의 삼각비의 값을 넣으면 $${row.expr}=${row.sub}$이다.`,
       [...dd].length === 2
-        ? `분모의 켤레를 분자와 분모에 곱해 분모를 유리화하면 $${T(ans)}$이다.`
+        ? (() => {
+            const c = T(multiplier(dd));
+            return `분자와 분모에 $${c}$${eul(c)} 곱해 분모를 유리화하면 $${T(ans)}$이다.`;
+          })()
         : `따라서 값은 $${T(ans)}$이다.`,
     ],
   );
 }
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+/**
+ * 항이 둘인 분모를 유리화할 때 분자와 분모에 곱하는 수(«켤레»라는 말은 쓰지 않는다).
+ * 분모를 정수 계수로 맞춘 꼴(해설의 첫 줄이 보여 주는 꼴) a ± b 에서 한 항의 부호를 바꾼 것 가운데
+ * 값이 양수인 것, 둘 다면 두 항이 모두 양수인 것.
+ */
+function multiplier(d: Rad): Rad {
+  const k = [...d].reduce((m, [, c]) => (m * c.d) / gcd(m, c.d), 1);
+  const s = [...mul(d, R(k))].map(([n, c]) => rad(c, n));
+  if (s.length !== 2) throw new Error("항이 둘인 분모만");
+  const [u, w] = s as [Rad, Rad];
+  const cands = [add(u, neg(w)), add(neg(u), w)].filter((x) => num(x) > 0);
+  const allPos = (x: Rad) => [...x].every(([, c]) => qValue(c) > 0);
+  const pick = cands.find(allPos) ?? cands[0];
+  if (!pick) throw new Error("곱할 수를 못 찾았다");
+  return pick;
+}
+/** 수식 끝 글자의 받침으로 «을/를» */
+const eul = (t: string) =>
+  "013678".includes(t.replace(/[}\s]+$/, "").slice(-1)) ? "을" : "를";
 
 export const VALUE_CATALOG = fixedCatalog(
   [
@@ -1824,14 +1860,15 @@ const ROOT_ROWS: readonly RootRow[] = [
   },
   {
     range: "0^\\circ<x<90^\\circ",
-    expr: "\\sqrt{(\\cos x+1)^{2}}+\\sqrt{(2\\cos x-2)^{2}}",
-    value: R(12, 5),
-    open: "(\\cos x+1)+(2-2\\cos x)=3-\\cos x",
+    // 부호를 안 바꾸면 5cos x − 1 = 18/5 로 cos x = 23/25 — 스스로 드러나지 않는 실수(검토 2026-12-26)
+    expr: "\\sqrt{(2\\cos x-2)^{2}}+\\sqrt{(3\\cos x+1)^{2}}",
+    value: R(18, 5),
+    open: "(2-2\\cos x)+(3\\cos x+1)=3+\\cos x",
     solveFor: "cos",
     sol: R(3, 5),
-    slip: null,
+    slip: R(23, 25),
     ask: "tan",
-    why: "$0<\\cos x<1$이므로 $\\cos x+1>0$, $2\\cos x-2<0$이다.",
+    why: "$0<\\cos x<1$이므로 $2\\cos x-2<0$, $3\\cos x+1>0$이다.",
   },
   {
     range: "0^\\circ<x<45^\\circ",
