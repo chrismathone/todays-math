@@ -328,3 +328,126 @@ describe("HWPX 줄바꿈된 인라인 수식 — 자리는 첫 줄 조각", () =
     expect(equation?.baseline).toBeCloseTo(120.8056, 4);
   });
 });
+
+/**
+ * «이어 싣기»로 단 · 쪽을 넘은 문항은 조각마다 **통째로** 그려 창(`[data-flow-piece]` 바로 아래)으로 덮는다. 화면 · PDF 는 창이 가려 주지만
+ * 수집기는 자리만 보므로, 창 밖의 글까지 실으면 같은 글이 조각 수만큼 되풀이되고 쪽 밖으로 나간다(2026-12-26).
+ */
+describe("HWPX 이어 싣기 — 창 밖의 글 · 줄 · 그림은 싣지 않는다", () => {
+  const rectOf = (el: Element | null) => {
+    const {
+      top = "0",
+      left = "0",
+      w = "100",
+      h = "20",
+    } = (el as HTMLElement | null)?.dataset ?? {};
+    return new DOMRect(Number(left), Number(top), Number(w), Number(h));
+  };
+
+  beforeEach(() => {
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { ready: Promise.resolve() },
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        return rectOf(this);
+      },
+    );
+    Object.defineProperty(Range.prototype, "getBoundingClientRect", {
+      configurable: true,
+      value(this: Range) {
+        return rectOf(this.startContainer.parentElement);
+      },
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
+    vi.restoreAllMocks();
+    document.body.replaceChildren();
+  });
+
+  /** 다섯 줄 문항(높이 100)을 앞 조각 [0, 40) · 뒷 조각 [40, 100) 으로 나눈 한 쪽 — 상자 테두리가 문항을 두른다. */
+  const piece = (left: number, from: number, to: number) => {
+    const at = (y: number) => 100 - from + y;
+    return `<div data-flow-piece data-top="100" data-left="${left}" data-h="${to - from}">
+      <div data-top="100" data-left="${left}" data-h="${to - from}">
+        <section data-top="${at(0)}" data-left="${left}" data-h="100" style="border:1px solid rgb(10,20,30);background:rgb(200,210,220)">
+          ${[1, 2, 3, 4, 5]
+            .map(
+              (n) =>
+                `<p data-top="${at((n - 1) * 20)}" data-left="${left}">줄${n}</p>`,
+            )
+            .join("")}
+        </section>
+      </div>
+    </div>`;
+  };
+
+  async function collect(body: string) {
+    const source = document.createElement("div");
+    source.innerHTML = `<section data-unified-paper data-w="794" data-h="1123">${body}</section>`;
+    document.body.append(source);
+    return (await collectHwpxLayout(source)).pages[0]!.objects;
+  }
+
+  it("같은 줄이 두 조각에 되풀이되지 않는다", async () => {
+    const objects = await collect(piece(0, 0, 40) + piece(400, 40, 100));
+    expect(
+      objects
+        .filter(({ type }) => type === "text")
+        .map(({ text, x, y }) => [text, x, y]),
+    ).toEqual([
+      ["줄1", 0, 100],
+      ["줄2", 0, 120],
+      ["줄3", 400, 100],
+      ["줄4", 400, 120],
+      ["줄5", 400, 140],
+    ]);
+  });
+
+  it("상자의 바탕과 옆줄은 창까지만, 위아래 줄은 그 조각에 보이는 것만 싣는다", async () => {
+    const objects = await collect(piece(0, 0, 40) + piece(400, 40, 100));
+    const rects = objects.filter(({ type }) => type === "rect");
+    for (const { y, h } of rects) {
+      expect(y).toBeGreaterThanOrEqual(100);
+      expect(y + h).toBeLessThanOrEqual(160);
+    }
+    const lines = (left: number) =>
+      rects
+        .filter(({ x, color, w }) => x === left && color === "#0a141e" && w > 1)
+        .map(({ y, h }) => [y, h]);
+    // 앞 조각에는 윗줄만, 뒷 조각에는 아랫줄만 보인다.
+    expect(lines(0)).toEqual([[100, 1]]);
+    expect(lines(400)).toEqual([[159, 1]]);
+    expect(
+      rects
+        .filter(({ color }) => color === "#c8d2dc")
+        .map(({ x, y, h }) => [x, y, h]),
+    ).toEqual([
+      [0, 100, 40],
+      [400, 100, 60],
+    ]);
+  });
+
+  it("창 밖의 수식도 싣지 않는다", async () => {
+    const math = (top: number, tex: string) =>
+      `<span class="katex" data-export-tex="${tex}" data-top="${top}" data-w="30"></span>`;
+    const objects = await collect(
+      `<div data-flow-piece data-top="100" data-h="40"><div data-top="100" data-h="40"><div data-top="60" data-h="120">${math(60, "a")}${math(110, "b")}${math(150, "c")}</div></div></div>`,
+    );
+    expect(
+      objects
+        .filter(({ type }) => type === "equation")
+        .map(({ latex }) => latex),
+    ).toEqual(["b"]);
+  });
+
+  it("조각이 아닌 문항은 그대로 싣는다", async () => {
+    const objects = await collect(
+      '<p data-top="1500" data-left="0">조각 아닌 글</p>',
+    );
+    expect(objects.filter(({ type }) => type === "text")).toHaveLength(1);
+  });
+});
