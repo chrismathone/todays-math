@@ -8,9 +8,11 @@
 import type { HighLessonSpecs } from "../../spec";
 import { axisSumMin } from "./axis-sum-min";
 import { minGivenConstant } from "./min-given-constant";
+import { pathSquaresMin } from "./path-squares-min";
 import { movingSumMin } from "./moving-sum-min";
 import { rangeIntegerCount } from "./range-integer-count";
 import { rangeMaxMin } from "./range-max-min";
+import { rangePathMin } from "./range-path-min";
 import { rangeMinConstant } from "./range-min-constant";
 import { weightedSumMin } from "./weighted-sum-min";
 
@@ -24,5 +26,7 @@ export const lesson: HighLessonSpecs = {
     rangeMaxMin,
     rangeIntegerCount,
     rangeMinConstant,
+    pathSquaresMin,
+    rangePathMin,
   ],
 };
