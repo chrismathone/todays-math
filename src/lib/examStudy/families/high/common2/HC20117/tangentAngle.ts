@@ -249,7 +249,8 @@ const CONGRUENT = `반지름 $\\mathrm{CA}$, $\\mathrm{CB}$와 접선 $\\mathrm{
 export const tangentAngle = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "심화하",
+  // 첫 검토(총괄 msg_14fe587ccf6c 4): 여섯 가운데 셋이 식 한 번이라 유형 전체를 응용으로
+  difficulty: "응용",
   title: "두 접선이 이루는 각",
   ability: "understanding",
   plan: "합동인 두 직각삼각형으로 ∠APC = ½∠APB 를 얻고, 특수한 직각삼각형의 변의 비로 중심과 점 사이의 거리와 반지름을 잇는다 — 거리와 반지름에서 각을 구하거나, 각에서 거리의 식을 세워 모르는 상수를 구한다.",
@@ -361,9 +362,10 @@ export const tangentAngle = spec<Args>({
       answer: "$60$",
       steps: [
         `원의 중심은 ${C}, 반지름의 길이는 $${rootText(R)}$이고, $\\overline{\\mathrm{CP}}^{2}=${sq(a - h)}+${sq(b - k)}=${s.d2}$이다.`,
-        `$\\overline{\\mathrm{CP}}^{2}=${s.d2}=4\\times ${R}$이므로 $\\overline{\\mathrm{CP}}=2\\overline{\\mathrm{CA}}$이다. 직각삼각형 $\\mathrm{CAP}$에서 빗변이 한 변의 $2$배이므로 그 변의 맞은편 각은 $\\angle \\mathrm{APC}=30^{\\circ}$이다.`,
-        `${CONGRUENT.replace(/합동이다\.$/, "합동이므로")} $\\angle \\mathrm{APB}=2\\angle \\mathrm{APC}=60^{\\circ}$이다.`,
-        `따라서 $\\theta=60$이다.`,
+        // 첫 검토 8: 직각이라는 까닭(합동)을 먼저, 그다음 변의 비 → 각
+        CONGRUENT,
+        `$\\overline{\\mathrm{CP}}^{2}=${s.d2}=4\\times ${R}$이므로 $\\overline{\\mathrm{CP}}=2\\overline{\\mathrm{CA}}$이다. 직각삼각형 $\\mathrm{CAP}$에서 빗변이 $\\overline{\\mathrm{CA}}$의 $2$배이므로 $\\angle \\mathrm{APC}=30^{\\circ}$이다.`,
+        `따라서 $\\angle \\mathrm{APB}=2\\angle \\mathrm{APC}=60^{\\circ}$이고 $\\theta=60$이다.`,
       ],
     });
   },
