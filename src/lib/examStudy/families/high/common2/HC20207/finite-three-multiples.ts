@@ -57,16 +57,26 @@ const real = (a: number, b: number) =>
   gcd(a, b) > 1 && a % b !== 0 && b % a !== 0;
 /** 어느 하나가 다른 하나의 배수(교집합이 한쪽 그대로) */
 const plain = (a: number, b: number) => a % b === 0 || b % a === 0;
-const keyOf = (m: number, n: number, p: number, form: number) => {
-  const g = gcd(gcd(m, n), p);
-  const [a, b, c] = [m / g, n / g, p / g];
-  // (Aₘ−Aₙ)∩Aₚ 는 (Aₘ∩Aₚ)−Aₙ 과 같은 집합이다 — 꼴 1 을 꼴 0 의 열쇠로 읽는다(검토 HC20207a 가-1 · 82 와 84)
-  if (form === 1) return `0:${[...[a, c].sort((x, y) => x - y), b].join(":")}`;
-  const t =
-    form === 0
-      ? [...[a, b].sort((x, y) => x - y), c]
-      : [a, ...[b, c].sort((x, y) => x - y)];
-  return `${form}:${t.join(":")}`;
+/**
+ * 식을 정리해 남는 집합(범위를 뺀 배수 조건)이 열쇠다 — 차집합은 «L 의 배수에서 R(=L 과 빼는 수의 최소공배수)의 배수를 뺀 것»,
+ * 합집합은 «L₁ 의 배수 ∪ L₂ 의 배수». 세 수를 같은 수배한 것은 둘째 열쇠(g 로 나눈 값)가 막는다. (Aₘ−Aₙ)∩Aₚ 와 (Aₘ∩Aₚ)−Aₙ, 그리고
+ * (A₆−A₅)∩A₄ 와 (A₆−A₁₀)∩A₄ 처럼 식의 모양만 다른 짝이 한 열쇠가 된다(검토 HC20207a 가-1 · HC20207b 1).
+ */
+const keyOf = (
+  m: number,
+  n: number,
+  p: number,
+  form: number,
+  scaled = false,
+) => {
+  const g = scaled ? gcd(gcd(m, n), p) : 1;
+  if (form === 2) {
+    const ls = [lcm(m, n), lcm(m, p)].map((x) => x / g).sort((x, y) => x - y);
+    return `U:${ls.join(":")}`;
+  }
+  const [a, b, c] = form === 0 ? [m, n, p] : [m, p, n];
+  const L = lcm(a, b);
+  return `D:${L / g}:${lcm(L, c) / g}`;
 };
 const PROMPT = EXPR.map(
   (e) =>
@@ -129,6 +139,11 @@ export const finiteThreeMultiples = spec<A>({
       const v = sum(s);
       if (productSlip(N, m, n, p, form) === v) return "곱으로 봐도 같음";
       if (turnSlip(N, m, n, p, form) === v) return "방향을 바꿔도 같음";
+      // 지운 원소의 합을 답으로 써도 맞으면 틀린 풀이가 정답을 낸다
+      if (form !== 2) {
+        const [a, b, c] = form === 0 ? [m, n, p] : [m, p, n];
+        if (sum(cap(M(lcm(a, b)), M(c))) === v) return "지운 원소의 합이 같음";
+      }
       const near = [
         [N + 1, m, n, p],
         [N, m + 1, n, p],
@@ -146,7 +161,10 @@ export const finiteThreeMultiples = spec<A>({
     },
     count: 10,
     twin: (_N, m, n, p, form) => keyOf(m, n, p, form),
-    same: (_N, m, n, p, form) => [`A6:${keyOf(m, n, p, form)}`],
+    same: (_N, m, n, p, form) => [
+      `A6:${keyOf(m, n, p, form)}`,
+      `A6g:${keyOf(m, n, p, form, true)}`,
+    ],
     // 묶음 F 의 바탕(교집합을 최소공배수의 배수로)은 하고 셋째 집합과의 연산을 거꾸로 본 답
     drop: (N, m, n, p, form) => `$${turnSlip(N, m, n, p, form)}$`,
   },

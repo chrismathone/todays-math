@@ -13,6 +13,9 @@ import { spec } from "../../spec";
 import { SUBSET } from "./pre";
 import { norm, rosterTex, sum, sumTex, sym } from "./sets";
 
+/** 수 뒤의 «은 · 는»(끝자리를 읽는 소리로) */
+const topic = (v: number) =>
+  [2, 4, 5, 9].includes(Math.abs(v) % 10) ? "는" : "은";
 /** [s, 남는 부호(1 · −1), q, p, r] — e=s², d=q−σs */
 type A = [number, number, number, number, number];
 const SQUARE = new Set([0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100]);
@@ -168,7 +171,7 @@ export const symdiffLettersCases = spec<A>({
     const B = (a: number) => norm([q, a * a, r]);
     const show = (a: number) => {
       const x = sym(A(a), B(a));
-      return `$a=${a}$이면 $A=${rosterTex(A(a))}$, $B=${rosterTex(B(a))}$이므로 $A\\triangle B=${rosterTex(x)}$${t.keep.includes(a) ? "이다." : "이고, 이는 주어진 집합과 다르다. 따라서 이 값은 버린다."}`;
+      return `$a=${a}$이면 $A=${rosterTex(A(a))}$, $B=${rosterTex(B(a))}$이므로 $A\\triangle B=${rosterTex(x)}$${t.keep.includes(a) ? "이다." : `이고, 이는 주어진 집합과 다르므로 $a=${a}$${topic(a)} 버린다.`}`;
     };
     return {
       branch: "경우 1 의 값과 음의 근이 남음",
@@ -194,7 +197,7 @@ export const symdiffLettersCases = spec<A>({
           { points: 1, evidence: `$a=${s}$, $a=${-s}$` },
         ],
         [
-          `${t.cands.map(show).join(" ")} 따라서 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이다.`,
+          `${t.cands.map(show).join(" ")} 남는 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이다.`,
           "되넣어 보았으나 한 값의 $A\\triangle B$를 잘못 구했다.",
           "$A\\triangle B$에 들지 않아야 하는 원소가 두 집합에 모두 드는지만 따져도 된다.",
           `구한 값을 되넣어 확인하지 않고 모두 더했다(답 $${e.noCheck}$).`,

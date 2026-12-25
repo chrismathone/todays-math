@@ -13,6 +13,9 @@ import { int, need, res } from "../../check";
 import { spec } from "../../spec";
 import { norm, rosterTex, sum, sumTex, sym } from "./sets";
 
+/** 수 뒤의 «은 · 는»(끝자리를 읽는 소리로) */
+const topic = (v: number) =>
+  [2, 4, 5, 9].includes(Math.abs(v) % 10) ? "는" : "은";
 /** [s, d, p, q, r] */
 type A = [number, number, number, number, number];
 const SQUARE = new Set([0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100]);
@@ -152,7 +155,7 @@ export const threeSymdiffLetters = spec<A>({
     const show = (a: number) => {
       const x = setsT2(a, d, p, q, r);
       const got = resultOf(a, d, p, q, r);
-      return `$a=${a}$이면 $A=${rosterTex(x.A)}$, $B=${rosterTex(x.B)}$이므로 $(A\\triangle B)\\triangle C=${rosterTex(got)}$${t.keep.includes(a) ? "이다." : "이고, 이는 주어진 집합과 다르다. 따라서 이 값은 버린다."}`;
+      return `$a=${a}$이면 $A=${rosterTex(x.A)}$, $B=${rosterTex(x.B)}$이므로 $(A\\triangle B)\\triangle C=${rosterTex(got)}$${t.keep.includes(a) ? "이다." : `이고, 이는 주어진 집합과 다르므로 $a=${a}$${topic(a)} 버린다.`}`;
     };
     return {
       branch: t.keep.includes(t.c1)
@@ -186,7 +189,7 @@ export const threeSymdiffLetters = spec<A>({
           { points: 1, evidence: `$a=${s}$, $a=${-s}$` },
         ],
         [
-          `${t.cands.map(show).join(" ")} 따라서 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이다.`,
+          `${t.cands.map(show).join(" ")} 남는 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이다.`,
           "되넣어 보았으나 한 값의 $(A\\triangle B)\\triangle C$를 잘못 구했다.",
           "후보마다 원소가 든 집합의 수만 세어도 된다.",
           `구한 값을 되넣어 확인하지 않고 모두 더했다(답 $${E.noCheck}$).`,

@@ -131,7 +131,14 @@ export const threeSymdiff = spec<A>({
     },
     count: 10,
     twin: (...sz) => canonKey(sz),
-    same: (...sz) => [`H6:${canonKey(sz)}`],
+    // 답을 정하는 원소(한 집합에만 · 두 집합에만 · 세 집합에 드는 원소)가 모두 같으면 칸의 모양이 달라도 같은 문항이다(검토 HC20207b 2).
+    same: (...sz) => {
+      const t = partsH6(sz);
+      return [
+        `H6:${canonKey(sz)}`,
+        `H6e:${t.one.join()}|${t.two.join()}|${t.abc.join()}`,
+      ];
+    },
     audit: (...sz) => {
       const s = partsH6(sz).s.join();
       return (
