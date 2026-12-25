@@ -5,17 +5,30 @@
  * 막을 오해: aa'−bb'=0 으로 봄(그대로 풀면 정답과 다른 값 — 모든 문항에서 거른다).
  * 갈래(form): 0 첫 직선의 x의 계수가 k · 1 첫 직선의 y의 계수가 k · 2 첫 직선의 x의 계수가 k, 둘째 직선의 y의 계수가 k+e.
  * 기본이라 답의 k 에서 계수가 0 이 되는 문항은 거른다(그 경우는 7-9 가 맡는다).
- * 같은 수: 두 직선의 맞바꿈 · x ↔ y · 부호와 배수를 지운 열쇠(머리 `pc:`).
+ * 같은 수: x ↔ y 로 k 를 x의 계수에 맞추고, 부호(축 대칭) · 둘째 직선의 배수 · 상수항(평행이동)을 지운 열쇠(머리 `pc:`
+ * · 재검토 HC20107a-4).
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
 import { sgn } from "../../mp";
-import { guard, lineTex, pick, poly, wr } from "./kit";
+import { guard, lineTex, poly, wr } from "./kit";
 
 const KEY = "perpendicular-coef";
 /** form · 첫 직선(문자가 아닌 계수 u, c1) · 둘째 직선(a2, b2, c2) · e(form 2 의 둘째 직선 y 계수 k+e) */
-type Args = [form: number, u: number, c1: number, a2: number, b2: number, c2: number, e: number];
-const FORMS = ["첫 직선의 x의 계수가 k", "첫 직선의 y의 계수가 k", "두 직선에 k 가 하나씩"];
+type Args = [
+  form: number,
+  u: number,
+  c1: number,
+  a2: number,
+  b2: number,
+  c2: number,
+  e: number,
+];
+const FORMS = [
+  "첫 직선의 x의 계수가 k",
+  "첫 직선의 y의 계수가 k",
+  "두 직선에 k 가 하나씩",
+];
 
 /** k 에서 두 직선의 계수 */
 function linesAt(k: number, ...x: Args) {
@@ -35,10 +48,28 @@ function solveK(s: number, ...x: Args): number | null {
   if (A === 0) return null;
   return -B / A;
 }
+const gcd2 = (s: number, t: number): number =>
+  t === 0 ? Math.abs(s) : gcd2(t, s % t);
 const keyOf = (...x: Args) => {
-  const [form, u, c1, a2, b2, c2, e] = x;
-  return `pc:${form}:${Math.abs(u)}:${Math.abs(a2)}:${Math.abs(form === 2 ? e : b2)}:${[c1, c2].map(Math.abs).sort().join(",")}`;
+  const [form, u, , a2, b2, , e] = x;
+  if (form === 2) return `pc:2:${Math.abs(u)}:${Math.abs(a2)}:${Math.abs(e)}`;
+  const [p, q] = form === 1 ? [b2, a2] : [a2, b2];
+  const g = gcd2(p, q);
+  return `pc:0:${Math.abs(u)}:${Math.abs(p / g)},${Math.abs(q / g)}`;
 };
+/** 재검토 HC20107a 까지의 열(앞 판의 차례). 57 의 첫 직선 · 60 의 둘째 직선을 바꾸었다(겹침). */
+const PIN: readonly Args[] = [
+  [0, 1, -3, 5, 5, -2, 0],
+  [1, 3, 4, 2, -1, -4, 0],
+  [0, -3, -3, -6, 4, 3, 0],
+  [1, 4, -1, -2, -1, 5, 0],
+  [0, -3, -1, -1, 3, 1, 0],
+  [1, -5, -1, -4, 2, -2, 0],
+  [0, -5, -3, -2, -6, 5, 0],
+  [1, 2, 2, -2, -4, -4, 0],
+  [0, 6, -1, -4, -6, -2, 0],
+  [1, -4, -1, 9, 3, 1, 0],
+];
 
 export const perpendicularCoef = spec<Args>({
   key: KEY,
@@ -58,36 +89,32 @@ export const perpendicularCoef = spec<Args>({
     "두 직선 $kx+@y+@=0$, $@x+(k+@)y+@=0$이 서로 수직일 때, 상수 $k$의 값을 구하시오.",
   ],
   args: [],
-  idle: { slots: [1, 4], why: "두 직선의 상수항은 기울기를 바꾸지 않으므로 수직 조건과 관계없다" },
+  idle: {
+    slots: [1, 4],
+    why: "두 직선의 상수항은 기울기를 바꾸지 않으므로 수직 조건과 관계없다",
+  },
   more: {
-    domain: "계수는 0 이 아닌 -6 ~ 6 의 정수, 상수항은 0 이 아닌 -6 ~ 6 의 정수",
+    domain:
+      "계수는 0 이 아닌 -9 ~ 9 의 정수, 상수항은 0 이 아닌 -6 ~ 6 의 정수",
     when: "k 가 0 이 아닌 정수이고 발문에 없는 수다. aa'−bb'=0 으로 푼 값이 정답과 다르거나 없다. 답의 k 에서 네 계수가 모두 0 이 아니다.",
     branch: FORMS.join(" / "),
-    load: "k 의 절댓값은 12 이하",
-    each: () => {
-      const S = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
-      const out: Args[] = [];
-      for (const form of [0, 1, 2])
-        for (const u of S)
-          for (const c1 of [-5, -3, -1, 2, 4])
-            for (const a2 of S)
-              for (const b2 of form === 2 ? [1] : S)
-                for (const c2 of [-4, -2, 1, 3, 5])
-                  for (const e of form === 2 ? S : [0]) out.push([form, u, c1, a2, b2, c2, e]);
-      return pick(out, KEY, 8000);
-    },
+    load: "k 의 절댓값은 15 이하",
+    each: () => PIN,
     test: (...x) => {
       const k = solveK(1, ...x);
-      if (k === null || !Number.isInteger(k) || k === 0) return "k 가 0 이 아닌 정수가 아니다";
-      if (Math.abs(k) > 12) return "k 가 크다";
+      if (k === null || !Number.isInteger(k) || k === 0)
+        return "k 가 0 이 아닌 정수가 아니다";
+      if (Math.abs(k) > 15) return "k 가 크다";
       const [L1, L2] = linesAt(k, ...x);
-      if ([...L1.slice(0, 2), ...L2.slice(0, 2)].some((v) => v === 0)) return "답의 k 에서 계수가 0 이다";
+      if ([...L1.slice(0, 2), ...L2.slice(0, 2)].some((v) => v === 0))
+        return "답의 k 에서 계수가 0 이다";
       const w = solveK(-1, ...x);
       if (w === k) return "aa'−bb'=0 으로 푼 값이 정답과 같다";
       const [form, u, c1, a2, b2, c2, e] = x;
       const shown = [u, c1, a2, form === 2 ? e : b2, c2];
       if (shown.includes(k)) return "답이 발문에 있는 수다";
-      if (form === 2 && Math.abs(u) === Math.abs(a2)) return "두 직선의 문자가 아닌 계수가 같다";
+      if (form === 2 && Math.abs(u) === Math.abs(a2))
+        return "두 직선의 문자가 아닌 계수가 같다";
       return false;
     },
     twin: (...x) => keyOf(...x),
@@ -116,7 +143,10 @@ export const perpendicularCoef = spec<Args>({
             [u, "y"],
             [c1, ""],
           ])}=0`;
-    const l2 = form === 2 ? `${poly([[a2, "x"]])}+(k${sgn(e)})y${sgn(c2)}=0` : lineTex([a2, b2, c2]);
+    const l2 =
+      form === 2
+        ? `${poly([[a2, "x"]])}+(k${sgn(e)})y${sgn(c2)}=0`
+        : lineTex([a2, b2, c2]);
     // aa'+bb' 에 계수를 넣은 식
     const [A1, B1] = form === 1 ? [wr(u), "k"] : ["k", wr(u)];
     const [A2, B2] = form === 2 ? [wr(a2), `(k${sgn(e)})`] : [wr(a2), wr(b2)];
@@ -144,7 +174,12 @@ export const perpendicularCoef = spec<Args>({
     return guard({
       branch: FORMS[form]!,
       form,
-      slots: form === 2 ? [u, c1, a2, e, c2] : form === 1 ? [u, c1, a2, b2, c2] : [u, c1, a2, b2, c2],
+      slots:
+        form === 2
+          ? [u, c1, a2, e, c2]
+          : form === 1
+            ? [u, c1, a2, b2, c2]
+            : [u, c1, a2, b2, c2],
       answer: `$${k}$`,
       steps,
     });
@@ -172,4 +207,5 @@ function slopeTex(L: readonly number[]) {
   if (q < 0) [p, q] = [-p, -q];
   return q === 1 ? `${p}` : `${p < 0 ? "-" : ""}\\dfrac{${Math.abs(p)}}{${q}}`;
 }
-const gcdLocal = (x: number, y: number): number => (y ? gcdLocal(y, x % y) : Math.abs(x));
+const gcdLocal = (x: number, y: number): number =>
+  y ? gcdLocal(y, x % y) : Math.abs(x);

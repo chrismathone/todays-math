@@ -14,7 +14,14 @@ import { guard, pick } from "./kit";
 
 const KEY = "system-count";
 /** form · 네 수 p, q, r, s · d(해가 없는 b 를 일치하는 b 에서 옮기는 수) */
-type Args = [form: number, p: number, q: number, r: number, s: number, d: number];
+type Args = [
+  form: number,
+  p: number,
+  q: number,
+  r: number,
+  s: number,
+  d: number,
+];
 const ASK = ["해가 없음", "해가 무수히 많음"];
 const POS = ["a 가 첫 식의 x의 계수", "b 가 첫 식의 우변"];
 const fx = (u: number, v: number) => `\\dfrac{${u}}{${v}}`;
@@ -28,12 +35,34 @@ function partsOf(...x: Args) {
   const aInv = pos === 0 ? (r * s) / p : (p * q) / r;
   const b0 = pos === 0 ? (q * s) / p : (p * s) / r;
   const bInv = pos === 0 ? (p * q) / s : (r * s) / p;
-  const aEq = pos === 0 ? `\\dfrac{a}{${r}}=${fx(p, s)}` : `${fx(p, r)}=\\dfrac{${q}}{a}`;
-  const aInvEq = pos === 0 ? `\\dfrac{a}{${r}}=${fx(s, p)}` : `${fx(p, r)}=\\dfrac{a}{${q}}`;
-  const bEq = pos === 0 ? `${fx(p, s)}=\\dfrac{${q}}{b}` : `${fx(p, r)}=\\dfrac{b}{${s}}`;
-  const bInvEq = pos === 0 ? `${fx(p, s)}=\\dfrac{b}{${q}}` : `${fx(p, r)}=\\dfrac{${s}}{b}`;
+  const aEq =
+    pos === 0 ? `\\dfrac{a}{${r}}=${fx(p, s)}` : `${fx(p, r)}=\\dfrac{${q}}{a}`;
+  const aInvEq =
+    pos === 0 ? `\\dfrac{a}{${r}}=${fx(s, p)}` : `${fx(p, r)}=\\dfrac{a}{${q}}`;
+  const bEq =
+    pos === 0 ? `${fx(p, s)}=\\dfrac{${q}}{b}` : `${fx(p, r)}=\\dfrac{b}{${s}}`;
+  const bInvEq =
+    pos === 0 ? `${fx(p, s)}=\\dfrac{b}{${q}}` : `${fx(p, r)}=\\dfrac{${s}}{b}`;
   const b1 = b0 + d;
-  return { form, pos, ask, p, q, r, s, d, a0, aInv, b0, bInv, b1, aEq, aInvEq, bEq, bInvEq };
+  return {
+    form,
+    pos,
+    ask,
+    p,
+    q,
+    r,
+    s,
+    d,
+    a0,
+    aInv,
+    b0,
+    bInv,
+    b1,
+    aEq,
+    aInvEq,
+    bEq,
+    bInvEq,
+  };
 }
 const pair = (a: number, b: number) => `$a=${a}$, $b=${b}$`;
 /** 보기 다섯: [a, b, 까닭] — 첫째가 정답 */
@@ -42,25 +71,58 @@ function choicesOf(...x: Args): [number, number, string][] {
   const { a0, aInv, b0, bInv, b1 } = c;
   const signA = `$${c.aEq.replace("=", "=-")}$로 부호를 잘못 세워 $a=${-a0}$로 구했다.`;
   const invA = `$${c.aInvEq}$로 계수의 비를 거꾸로 세워 $a=${aInv}$로 구했다.`;
+  // 상수항과 견주는 계수: 자리 0 은 y 의 계수 p, s · 자리 1 은 x 의 계수 p, r
+  const which = c.pos === 0 ? "$y$" : "$x$";
+  // 재검토 HC20107a-3: 두 수를 다 아는 계수의 비를 거꾸로 세운 보기 — a, b 가 함께 틀린다
+  const both =
+    c.pos === 0
+      ? `\\dfrac{a}{${c.r}}=${fx(c.s, c.p)}=\\dfrac{${c.q}}{b}`
+      : `${fx(c.r, c.p)}=\\dfrac{${c.q}}{a}=\\dfrac{b}{${c.s}}`;
   if (c.ask === 0)
     return [
       [a0, b1, ""],
-      [a0, b0, `$b=${b0}$이면 $${c.bEq}$가 성립해 두 직선이 일치하므로 해가 무수히 많은데, 해가 없다고 했다.`],
+      [
+        a0,
+        b0,
+        `$b=${b0}$이면 $${c.bEq}$가 성립해 두 직선이 일치하므로 해가 무수히 많은데, 해가 없다고 했다.`,
+      ],
       [-a0, b1, signA],
       [aInv, b1, invA],
-      [aInv, b0, `${invA.slice(0, -1)} $b=${b0}$도 해가 무수히 많은 값이다.`],
+      // 재검토 HC20107a-1: 이 a 로는 해가 하나다
+      [
+        aInv,
+        b0,
+        `${invA} 또 $b=${b0}$이면 상수항의 비가 ${which}의 계수의 비와 같아지는데 이를 살피지 않았다. $a=${aInv}$이면 두 직선은 한 점에서 만난다.`,
+      ],
     ];
   return [
     [a0, b0, ""],
-    [a0, b1, `$a=${a0}$이면 두 직선이 평행하지만 $b=${b1}$이면 상수항의 비가 달라 해가 없는데, 해가 무수히 많다고 했다.`],
+    [
+      a0,
+      b1,
+      `$a=${a0}$이면 두 직선이 평행하지만 $b=${b1}$이면 상수항의 비가 달라 해가 없는데, 해가 무수히 많다고 했다.`,
+    ],
     [-a0, b0, signA],
     [aInv, b0, invA],
-    [a0, bInv, `$${c.bInvEq}$로 상수항의 비를 거꾸로 세워 $b=${bInv}$로 구했다.`],
+    [
+      aInv,
+      bInv,
+      `${which}의 계수의 비를 거꾸로 세워 $${both}$에서 $a=${aInv}$, $b=${bInv}$로 구했다.`,
+    ],
   ];
 }
 /** (a, b) 에서 연립방정식의 해: 0 하나 · 1 없음 · 2 무수히 많음 */
-function countOf(pos: number, p: number, q: number, r: number, s: number, a: number, b: number) {
-  const [a1, b1, c1, a2, b2, c2] = pos === 0 ? [a, p, q, r, s, b] : [p, q, b, r, a, s];
+function countOf(
+  pos: number,
+  p: number,
+  q: number,
+  r: number,
+  s: number,
+  a: number,
+  b: number,
+) {
+  const [a1, b1, c1, a2, b2, c2] =
+    pos === 0 ? [a, p, q, r, s, b] : [p, q, b, r, a, s];
   if (a1 * b2 - a2 * b1 !== 0) return 0;
   return a1 * c2 === a2 * c1 && b1 * c2 === b2 * c1 ? 2 : 1;
 }
@@ -80,8 +142,13 @@ export const systemCount = spec<Args>({
   prompt: [0, 1].flatMap((pos) =>
     [0, 1].map((ask) => {
       const sys =
-        pos === 0 ? "\\begin{cases}ax+@y=@\\\\ @x+@y=b\\end{cases}" : "\\begin{cases}@x+@y=b\\\\ @x+ay=@\\end{cases}";
-      const tail = ask === 0 ? "해가 없을 때, 상수 $a$, $b$의 값으로 가능한 것은?" : "해가 무수히 많을 때, 상수 $a$, $b$의 값은?";
+        pos === 0
+          ? "\\begin{cases}ax+@y=@\\\\ @x+@y=b\\end{cases}"
+          : "\\begin{cases}@x+@y=b\\\\ @x+ay=@\\end{cases}";
+      const tail =
+        ask === 0
+          ? "해가 없을 때, 상수 $a$, $b$의 값으로 가능한 것은?"
+          : "해가 무수히 많을 때, 상수 $a$, $b$의 값은?";
       return `$x$, $y$에 대한 연립방정식 $${sys}$의 ${tail}`;
     }),
   ),
@@ -89,7 +156,9 @@ export const systemCount = spec<Args>({
   more: {
     domain: "네 수는 절댓값 2 ~ 6 의 정수, d 는 ±1 ~ ±3",
     when: "a, b 와 계수의 비를 거꾸로 세운 값이 정수이고 서로 다르다. 다섯 보기가 서로 다르고 묻는 것에 맞는 것이 하나다. 정답의 수가 발문에 없다.",
-    branch: [0, 1].flatMap((pos) => ASK.map((a) => `${POS[pos]} · ${a}`)).join(" / "),
+    branch: [0, 1]
+      .flatMap((pos) => ASK.map((a) => `${POS[pos]} · ${a}`))
+      .join(" / "),
     load: "a, b 의 절댓값은 18 이하",
     each: () => {
       const S = [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6];
@@ -99,7 +168,8 @@ export const systemCount = spec<Args>({
           for (const q of S)
             for (const r of S)
               for (const s of S)
-                for (const d of [-3, -2, -1, 1, 2, 3]) out.push([form, p, q, r, s, d]);
+                for (const d of [-3, -2, -1, 1, 2, 3])
+                  out.push([form, p, q, r, s, d]);
       return pick(out, KEY, 8000);
     },
     test: (...x) => {
@@ -108,14 +178,21 @@ export const systemCount = spec<Args>({
       if (!vals.every(Number.isInteger)) return "정수가 아니다";
       if (vals.some((v) => Math.abs(v) > 18)) return "값이 크다";
       if (c.a0 === 0 || c.b0 === 0 || c.b1 === 0) return "값이 0 이다";
-      if (new Set([c.a0, -c.a0, c.aInv]).size !== 3) return "a 의 보기가 겹친다";
-      if (c.ask === 1 && new Set([c.b0, c.bInv, c.b1]).size !== 3) return "b 의 보기가 겹친다";
+      if (new Set([c.a0, -c.a0, c.aInv]).size !== 3)
+        return "a 의 보기가 겹친다";
+      if (c.ask === 1 && new Set([c.b0, c.bInv, c.b1]).size !== 3)
+        return "b 의 보기가 겹친다";
       const ch = choicesOf(...x);
-      if (new Set(ch.map(([a, b]) => pair(a, b))).size !== 5) return "같은 보기가 있다";
+      if (new Set(ch.map(([a, b]) => pair(a, b))).size !== 5)
+        return "같은 보기가 있다";
       const want = c.ask === 0 ? 1 : 2;
-      const hit = ch.filter(([a, b]) => countOf(c.pos, c.p, c.q, c.r, c.s, a, b) === want);
-      if (hit.length !== 1 || hit[0] !== ch[0]) return "묻는 것에 맞는 보기가 정답 하나가 아니다";
-      if (Math.abs(c.p) === Math.abs(c.r) && Math.abs(c.q) === Math.abs(c.s)) return "두 식의 계수가 같다";
+      const hit = ch.filter(
+        ([a, b]) => countOf(c.pos, c.p, c.q, c.r, c.s, a, b) === want,
+      );
+      if (hit.length !== 1 || hit[0] !== ch[0])
+        return "묻는 것에 맞는 보기가 정답 하나가 아니다";
+      if (Math.abs(c.p) === Math.abs(c.r) && Math.abs(c.q) === Math.abs(c.s))
+        return "두 식의 계수가 같다";
       return false;
     },
     twin: (...x) => keyOf(...x),
@@ -129,11 +206,14 @@ export const systemCount = spec<Args>({
       // 다른 길: 가감법 — 첫 식에 r 를, 둘째 식에 (첫 식의 x의 계수)를 곱해 빼면 y 의 계수와 상수항이 둘 다 0 이면 무수히 많다
       const c = partsOf(...x);
       const [a, b] = choicesOf(...x)[0]!;
-      const [a1, b1, c1, a2, b2, c2] = c.pos === 0 ? [a, c.p, c.q, c.r, c.s, b] : [c.p, c.q, b, c.r, a, c.s];
+      const [a1, b1, c1, a2, b2, c2] =
+        c.pos === 0 ? [a, c.p, c.q, c.r, c.s, b] : [c.p, c.q, b, c.r, a, c.s];
       const yCoef = b1 * a2 - b2 * a1;
       const rhs = c1 * a2 - c2 * a1;
       const got = yCoef !== 0 ? 0 : rhs === 0 ? 2 : 1;
-      return got === (c.ask === 0 ? 1 : 2) ? false : "가감법으로 본 해의 개수가 다르다";
+      return got === (c.ask === 0 ? 1 : 2)
+        ? false
+        : "가감법으로 본 해의 개수가 다르다";
     },
   },
   make(...x) {
@@ -155,7 +235,9 @@ export const systemCount = spec<Args>({
       slots,
       answer: pair(ra, rb),
       steps,
-      wrong: ch.slice(1).map(([a, b, w]) => [pair(a, b), w] as [string, string]),
+      wrong: ch
+        .slice(1)
+        .map(([a, b, w]) => [pair(a, b), w] as [string, string]),
     });
   },
   check(slots, form, choices) {

@@ -6,7 +6,8 @@
  * 보기 다섯(모두 일반형 · 정수 계수): 정답(기울기 같음 · y절편 다름) · 일치(식 전체의 배수) · 수직(기울기의 곱 −1) ·
  * 역수(기울기의 역수) · 부호(기울기의 부호만 바꿈). 기울기가 ±1 이면 역수 · 부호 · 수직이 겹쳐 쓰지 않는다.
  * 갈래(form): 0 주어진 직선이 y=mx+n 꼴 · 1 주어진 직선이 일반형 — 일반형이면 먼저 기울기를 구하는 판단이 하나 더 든다.
- * 같은 수: 기울기 p/q 의 |p|, |q| 와 form(머리 `pk:`). 부호 · 역수 · 맞바꿈을 지운다.
+ * 같은 수: 기울기 p/q 의 |p|, |q|(머리 `pk:`). 부호 · 역수 · 맞바꿈 · 평행이동 · 주어진 직선의 꼴을 지운다(재검토
+ * HC20107a-4 — 보기의 기울기 다섯이 같으면 같은 문항이다).
  */
 import { need, res } from "../../check";
 import { spec } from "../../spec";
@@ -17,7 +18,6 @@ import {
   guard,
   lineTex,
   parallelOf,
-  pick,
   r,
   readLine,
   yForm,
@@ -26,7 +26,15 @@ import {
 
 const KEY = "parallel-pick";
 /** form · 기울기 p/q · 주어진 직선의 상수 c(px−qy+c=0) · 정답의 배수 t · 정답의 상수 c2 · 일치하는 보기의 배수 u */
-type Args = [form: number, p: number, q: number, c: number, t: number, c2: number, u: number];
+type Args = [
+  form: number,
+  p: number,
+  q: number,
+  c: number,
+  t: number,
+  c2: number,
+  u: number,
+];
 const FORMS = ["주어진 직선이 y=mx+n 꼴", "주어진 직선이 일반형"];
 
 function partsOf(...x: Args) {
@@ -40,7 +48,23 @@ function partsOf(...x: Args) {
   const flip: Line = [p, q, c];
   const m = r(p, q);
   const n = r(c, q);
-  return { form, p, q, c, t, c2, u, given, right, same, perp, recip, flip, m, n };
+  return {
+    form,
+    p,
+    q,
+    c,
+    t,
+    c2,
+    u,
+    given,
+    right,
+    same,
+    perp,
+    recip,
+    flip,
+    m,
+    n,
+  };
 }
 /** 지면에 쓰는 꼴: x의 계수를 양수로(직선은 그대로) */
 const show = (L: Line): Line => (L[0] < 0 ? [-L[0], -L[1], -L[2]] : L);
@@ -49,10 +73,23 @@ const tex = (L: Line) => lineTex(show(L));
 const yCut = ([, b, c]: Line) => r(-c, b);
 const slope = ([a, b]: Line) => r(-a, b);
 const keyOf = (...x: Args) => {
-  const [form, p, q] = x;
+  const [, p, q] = x;
   const [lo, hi] = [Math.abs(p), Math.abs(q)].sort((s, t) => s - t);
-  return `pk:${form}:${lo}:${hi}`;
+  return `pk:${lo}:${hi}`;
 };
+/** 재검토 HC20107a 까지의 열(앞 판의 고른 차례). 5 는 기울기 4 로, 10 은 기울기 −5/6 으로 바꾸었다(겹침). */
+const PIN: readonly Args[] = [
+  [0, 3, 4, 4, 3, -7, 2],
+  [1, 5, 3, 2, 3, 4, 2],
+  [0, -5, 2, 4, 2, -2, 3],
+  [1, 1, 2, -5, 2, -5, 3],
+  [0, 4, 1, 1, 1, -5, 2],
+  [1, -4, 5, 3, 3, -7, 2],
+  [0, -5, 1, 6, 3, -5, 2],
+  [1, 3, 1, 4, 3, 3, 2],
+  [0, -2, 3, 3, 2, -2, 4],
+  [1, -5, 6, -1, 2, 2, 3],
+];
 
 export const parallelPick = spec<Args>({
   key: KEY,
@@ -68,40 +105,35 @@ export const parallelPick = spec<Args>({
   prompt: "직선 $@$에 평행한 직선은?",
   args: [],
   more: {
-    domain: "기울기 p/q 의 p 는 0 이 아닌 -5 ~ 5, q 는 1 ~ 5 의 정수, 상수항은 -12 ~ 12 의 정수",
+    domain:
+      "기울기 p/q 의 p 는 0 이 아닌 -5 ~ 5, q 는 1 ~ 6 의 정수, 상수항은 -12 ~ 12 의 정수",
     when: "기울기가 ±1 이 아니다. 정답은 주어진 직선의 x, y 의 계수의 배수이고 상수항만 비례하지 않는다. 일치하는 직선이 보기에 늘 있다. 다섯 보기가 서로 다르다.",
     branch: FORMS.join(" / "),
-    load: "보기의 계수의 절댓값은 15 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const form of [0, 1])
-        for (let p = -5; p <= 5; p++)
-          for (let q = 1; q <= 5; q++)
-            for (let c = -12; c <= 12; c++)
-              // 지면은 x의 계수를 양수로 쓰므로 배수는 양수만 둔다(−1 배는 같은 글이 된다)
-              for (const t of [1, 2, 3])
-                for (const c2 of [-7, -5, -3, -2, 2, 3, 4, 6])
-                  for (const u of [2, 3, 4]) out.push([form, p, q, c, t, c2, u]);
-      return pick(out, KEY, 8000);
-    },
+    load: "보기의 계수의 절댓값은 18 이하",
+    each: () => PIN,
     test: (...x) => {
       const s = partsOf(...x);
       const { form, p, q, c, t, c2, u } = s;
       if (p === 0 || gcd(p, q) !== 1) return "기울기가 기약분수가 아니다";
-      if (Math.abs(p) === Math.abs(q)) return "기울기가 ±1 이다(역수 · 부호 · 수직이 겹친다)";
+      if (Math.abs(p) === Math.abs(q))
+        return "기울기가 ±1 이다(역수 · 부호 · 수직이 겹친다)";
       if (c === 0) return "주어진 직선이 원점을 지난다";
       if (form === 0 && c % q !== 0) return "y절편이 정수가 아니다";
       if (c2 === t * c) return "정답이 주어진 직선과 일치한다";
       if (u === t) return "일치하는 보기와 정답의 배수가 같다";
       const all = [s.right, s.same, s.perp, s.recip, s.flip];
-      if (all.some((L) => L.some((v) => Math.abs(v) > 15))) return "계수가 크다";
+      if (all.some((L) => L.some((v) => Math.abs(v) > 18)))
+        return "계수가 크다";
       const texts = [...all, s.given].map(tex);
       if (new Set(texts).size !== 6) return "보기가 주어진 직선의 글과 같다";
       // 보기의 기울기가 정답 하나만 주어진 직선과 같아야 하고, 일치는 일치하는 보기 하나뿐이다
-      if (all.filter((L) => parallelOf(L, s.given)).length !== 2) return "기울기가 같은 보기가 둘이 아니다";
-      if (all.filter((L) => coincideOf(L, s.given)).length !== 1) return "일치하는 보기가 하나가 아니다";
+      if (all.filter((L) => parallelOf(L, s.given)).length !== 2)
+        return "기울기가 같은 보기가 둘이 아니다";
+      if (all.filter((L) => coincideOf(L, s.given)).length !== 1)
+        return "일치하는 보기가 하나가 아니다";
       // 정답이 주어진 직선과 글자 그대로 같은 계수(배수 1)이면 상수항만 보고 고른다 — 일반형 갈래는 배수를 둔다
-      if (form === 1 && t === 1) return "일반형인데 정답의 계수가 주어진 직선과 그대로 같다";
+      if (form === 1 && t === 1)
+        return "일반형인데 정답의 계수가 주어진 직선과 그대로 같다";
       return false;
     },
     twin: (...x) => keyOf(...x),
@@ -116,9 +148,15 @@ export const parallelPick = spec<Args>({
       const ok = [s.right, s.same, s.perp, s.recip, s.flip].filter((L) => {
         const k = slope(L);
         const b = yCut(L);
-        return k[0] === m[0] && k[1] === m[1] && !(b[0] === yCut(s.given)[0] && b[1] === yCut(s.given)[1]);
+        return (
+          k[0] === m[0] &&
+          k[1] === m[1] &&
+          !(b[0] === yCut(s.given)[0] && b[1] === yCut(s.given)[1])
+        );
       });
-      return ok.length === 1 && ok[0] === s.right ? false : "기울기로 본 평행한 직선이 정답 하나가 아니다";
+      return ok.length === 1 && ok[0] === s.right
+        ? false
+        : "기울기로 본 평행한 직선이 정답 하나가 아니다";
     },
   },
   make(...x) {
