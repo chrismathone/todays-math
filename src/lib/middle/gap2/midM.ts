@@ -378,7 +378,10 @@ function cubeFrom({ tag, n, ask }: CubeRow): Built {
     named.push(
       { name: "차 대신 합", v: c.c1 + c.c2 },
       { name: "세 면과 헷갈림", v: c.c1 - c.c3 },
-      { name: "칠해지지 않은 것과 헷갈림", v: c.c1 - c.c0 },
+      // fix-mid8b — 한 면만 칠해진 수와 안 칠해진 수가 같으면(n=8) 그 차 0 은 실수에서 안 나온다
+      c.c1 === c.c0
+        ? { name: "모서리에 꼭짓점을 넣음", v: c.c1 - 12 * n }
+        : { name: "칠해지지 않은 것과 헷갈림", v: c.c1 - c.c0 },
     );
   else
     named.push(

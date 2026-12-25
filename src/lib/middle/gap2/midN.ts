@@ -120,7 +120,7 @@ function ballFrom({ tag, thing, r1, p1, r2, p2, unit = "cm" }: BallRow): Built {
       answer: M(ans),
       distractors: wrongs4(ans, named),
       solution: [
-        `구의 부피는 $\\dfrac{4}{3}\\pi r^{3}$이므로 B 한 개의 부피는 A 한 개의 부피의 $\\left(${k1Tex}\\right)^{3}=${k3Tex}$(배)이다.`,
+        `구의 부피는 $\\dfrac{4}{3}\\pi r^{3}$이므로 B 한 개의 부피는 A 한 개의 부피의 $${k1Tex.includes("dfrac") ? `\\left(${k1Tex}\\right)` : k1Tex}^{3}=${k3Tex}$(배)이다.`,
         `같은 돈으로 산 부피의 합이 같으려면 같은 부피의 값이 같아야 하므로 B 한 개의 값은 A 한 개의 값의 $${k3Tex}$배이다.`,
         `따라서 B 한 개의 값은 $${p1}\\times ${k3Tex}=${ans}$(원)이다.`,
       ].join("\n"),
@@ -711,7 +711,7 @@ function ropeFrom(row: RopeRow): Built {
       named,
       core: [swapName],
       body: {
-        content: `${boxText} 줄의 한 끝을 이 상자의 ${s.where}에 묶고 다른 끝에 작은 공을 매달았더니, 줄이 팽팽하거나 느슨할 때 공이 상자 밖에서 움직일 수 있는 공간 전체의 부피가 $${V}\\pi\\,\\mathrm{cm}^{3}$이었다. 줄의 길이는 몇 $\\mathrm{cm}$인지 구하시오. (단, ${cond} ${ROPE_TAIL})`,
+        content: `${boxText} 줄의 한 끝을 이 상자의 ${s.where}에 묶고 다른 끝에 작은 공을 매달았더니, 줄이 팽팽하거나 느슨할 때 공이 상자 밖에서 움직일 수 있는 공간 전체의 부피가 $${V}\\pi\\,\\mathrm{cm}^{3}$였다. 줄의 길이는 몇 $\\mathrm{cm}$인지 구하시오. (단, ${cond} ${ROPE_TAIL})`,
         answer: M(L),
         distractors: wrongs4(L, named),
         solution: [
@@ -1294,7 +1294,10 @@ function clockFrom({ tag, h, th = 90 }: ClockRow): Built {
       solution: [
         "분침은 $1$분에 $6^{\\circ}$, 시침은 $1$분에 $\\dfrac{1}{2}^{\\circ}$씩 움직이므로 두 바늘 사이의 각은 $1$분에 $6-\\dfrac{1}{2}=\\dfrac{11}{2}$(도)씩 달라진다.",
         why,
-        `두 바늘이 이루는 각이 ${atTh}인 때를 $${hourName}$시 $t$분이라 하면 $${eq}$, $t=${tFrac}$이다.`,
+        // fix-mid8b — 정각의 각이 기준 각과 같으면(3시의 직각) «그 각인 때»가 두 곳이다
+        !late && h !== 12 && grow && a0 === th
+          ? `분침이 시침을 따라잡은 뒤 두 바늘이 이루는 각이 ${atTh}이 되는 때를 $${hourName}$시 $t$분이라 하면 $${eq}$, $t=${tFrac}$이다.`
+          : `두 바늘이 이루는 각이 ${atTh}인 때를 $${hourName}$시 $t$분이라 하면 $${eq}$, $t=${tFrac}$이다.`,
         tag === "obtuse"
           ? `그 뒤로 각은 $90^{\\circ}$보다 커져 둔각이 되므로, $${hourName}$시 $${fl}$분에는 ${isInt(tStar) ? "꼭 직각" : `$${angleAt(fl)}^{\\circ}$`}이고 $${hourName}$시 $${ans}$분에는 $${angleAt(ans)}^{\\circ}$이다.`
           : `그 뒤로 각은 $${th}^{\\circ}$보다 ${dir > 0 ? "커지므로" : "작아지므로"}, $${hourName}$시 $${fl}$분에는 ${isInt(tStar) ? `꼭 $${th}^{\\circ}$` : `$${angleAt(fl)}^{\\circ}$`}이고 $${hourName}$시 $${ans}$분에는 $${angleAt(ans)}^{\\circ}$이다.`,
