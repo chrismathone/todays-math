@@ -108,9 +108,12 @@ function keyWithO(C: Cfg): string {
   const [u, w] = [t(C.al, C.be, C.m), t(-C.be, -C.al, -C.m)];
   return `O|${u < w ? u : w}`;
 }
-/** 다 · 라 — 옮기고 늘이고 뒤집은 것을 같게 본다. */
-const keyFree = (C: Cfg) =>
-  `P|${qTex(q(Math.abs(C.m), Math.abs(C.a) * (C.be - C.al)))}`;
+/**
+ * 다 · 라 — 푸는 셈은 이차항의 계수의 크기와 두 교점의 x좌표의 차로 정해진다
+ * (1차 재검토: 98 · 102 · 104 가 이 둘이 같아 셈이 같았다). 물은 것(최댓값 · P 의 좌표 · 상수)마다 하나씩.
+ */
+const keyFree = (C: Cfg, tag: string) =>
+  `P|${tag.startsWith("r") ? "r" : tag}|${Math.abs(C.a)}|${C.be - C.al}`;
 
 // ───────────────────────────── 그림 ─────────────────────────────
 
@@ -548,7 +551,7 @@ function pabCandidate(rng: Rng): Candidate<GapBody> | null {
   const figureSpec = figure(C, apex);
   if (!figureSpec) return null;
   return {
-    key: keyFree(C),
+    key: keyFree(C, tag),
     tag,
     body: {
       content,

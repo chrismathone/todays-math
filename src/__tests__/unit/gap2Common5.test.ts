@@ -131,6 +131,17 @@ describe("common5 — 싣는 수와 꼴", () => {
     for (const t of ["max", "point", "rk", "rn"])
       expect(tags(PAB_CATALOG)).toContain(t);
   });
+
+  it("H1-114: 물은 것(최댓값 · P 의 좌표 · 상수)마다 |a| 와 두 교점의 x좌표의 차가 겹치지 않는다", () => {
+    const seen = new Set<string>();
+    for (const it of PAB_CATALOG.catalog().items) {
+      const f = it.body.facts as { a: number; al: number; be: number };
+      const ask = it.tag.startsWith("r") ? "r" : it.tag;
+      const k = `${ask}|${Math.abs(f.a)}|${f.be - f.al}`;
+      expect(seen.has(k), k).toBe(false);
+      seen.add(k);
+    }
+  });
 });
 
 describe("H1-113 — 발문에서 다시 풀기", () => {
@@ -294,8 +305,9 @@ describe("common5 — 보기 · 같은 문항 · 난이도", () => {
           .join(",");
       return [t(f.al!, f.be!, f.m!), t(-f.be!, -f.al!, -f.m!)].sort()[0];
     };
+    // 다 · 라 — 물은 것(form 0 최댓값 · 1 P 의 좌표 · 2,3 상수)마다 |a| 와 교점의 차(옮겨도 같다)
     const keyP = (f: Record<string, number>) =>
-      (Math.abs(f.m!) / (Math.abs(f.a!) * (f.be! - f.al!))).toFixed(9);
+      `${Math.min(f.form!, 2)}|${Math.abs(f.a!)}|${f.be! - f.al!}`;
     expect(new Set(planned("H1-113").map((p) => keyO(p.facts))).size).toBe(
       CAP["H1-113"],
     );
