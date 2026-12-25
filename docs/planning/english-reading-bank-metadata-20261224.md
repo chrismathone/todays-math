@@ -741,3 +741,17 @@
   - 틀렸다고 한 꼴이 맞기도 한 것 둘: «If I knew that was in the picture» 는 that 을 «그것»으로 읽으면 맞다. that 절을 받는 동사(know · discover · find out …) 뒤에서 주어가 빠진 what 은 묻지 않는다. «can still reach … by dividing the trip … and rest» 는 reach 와 나란한 말로 읽힌다. 앞에 동사원형이나 조동사가 있으면 나란한 -ing 를 묻지 않는다.
   - 배열의 답이 둘인 것 둘: «an animal or [a] plant that can expect [a] long life» 처럼 관사를 앞말과 나눠 쓰는 자리 · «does not mean that all …» ↔ «does mean that not all …». 셋이 빠졌다(고1 둘 · 고2 하나).
 - 전 학년 엔진 문항은 1,076개다(중학교 564 · 고1 218 · 고2 150 · 고3 144). 고1 은 여섯 묶음 210개와 일곱째 ~ 열째 묶음에 지어 둔 글의 8개를 더한 수다.
+
+### 10.13 고2 다섯째 · 여섯째 묶음 (76편 108문항) · 고2 여섯 묶음이 다 찼다
+
+- 두 묶음 모두 38편이 다 지났고 답을 모르고 푼 모델이 처음부터 108문항을 다 맞혔다. 한 번에 지난 글은 29 · 30편이다. 76편을 모두 읽었고 정답이나 해설이 틀린 곳은 찾지 못했다. 도표 여섯은 그림의 수치를 문장마다 맞췄다.
+- 설명문 스무 편의 가운데값은 다섯째 171낱말 · 기본 어휘 밖 6% · 학년 값 11.4, 여섯째 175 · 6% · 11.3 이다.
+- **고2 는 이제 여섯 묶음 228편 324문항이다.** 고르는 유형은 모두 하 · 중 · 상이 여섯씩이고(대화 둘은 둘씩), 서술형 넷도 둘씩이다. 정답 자리는 다섯 자리에 60 씩이다.
+- 두 묶음의 제목 여섯 가운데 정답이 혼자 가장 짧거나 가장 긴 것은 없다.
+- 문항 엔진의 새 문항을 읽고 풀려 고친 것.
+  - 순서 · 삽입의 해설: «two apartments, one modest and the other …» · «each can cancel the other» 의 the other 를 앞 문장의 first 나 two 에 이었다. 짝이 제 문장 안에 있으면 잇지 않는다. «two tools. One is …; the other is …» 는 One 이 앞의 둘을 받는 것으로 잇는다. «the position being filled» 처럼 뒤에서 꾸며 정해진 말도 앞을 받지 않는다.
+  - **삽입의 답이 둘인 것 하나**: «This reasoning» 의 This 를 홀로 선 대명사로 읽어 자리가 하나라고 믿었다(고2-6-13). reasoning 을 사전이 몰라서다. This 뒤의 -ing 는 This 가 꾸미는 말로 본다.
+  - 틀렸다고 한 꼴이 맞기도 한 것 둘: «explained that was wrong»(§10.12 의 know that was 와 같은 꼴 — 동사 목록에 explain 이 빠져 있었다) · «That we know about our listener determines …»(know about 은 목적어 없이도 쓴다).
+  - 어형 · 어법의 해설 셋: «coworkers mention using …» 의 mention 을 명사라 했다 · «a standard of counting supplements the word» 의 동사 supplements 를 counting 의 목적어라 했다 · 목적어를 «the same task arrives» 까지 잡았다.
+- 풀이가 «이것도 된다»고 했지만 그대로 둔 것 둘: «He hesitated, rubbed his knee.»(접속사 없이 동사를 늘어놓음) · «tends to worsen the alarm instead of ease it». 학교 문법에서 틀린 꼴로 가르친다.
+- 전 학년 엔진 문항은 1,142개다(중학교 563 · 고1 217 · 고2 218 · 고3 144). 고2 의 묶음 1 ~ 4 는 같이, 5 · 6 은 따로 낸 것이다 — `make.ts --grade 고2 --batches 1,2,3,4` · `--batches 5` · `--batches 6`. 이미 읽고 풀려 본 문항이 바뀌지 않게 실을 때도 이 나눔을 그대로 쓴다.

@@ -126,7 +126,7 @@ function antecedent(s: string, t: Token[], noun: number): string {
 const inBrackets = (said: string) => said && `(${said})`;
 /** that 을 빼고 절을 바로 받기도 하는 동사 — know (that) that was wrong */
 const TAKES_THAT =
-  /^(?:know|think|say|see|hear|guess|understand|realize|notice|remember|forget|learn|find|figure|believe|feel|hope|assume|suppose|discover|show|prove|mean|tell|decide|imagine|admit|claim|suggest|recall|recognize)$/;
+  /^(?:know|think|say|see|hear|guess|understand|realize|notice|remember|forget|learn|find|figure|believe|feel|hope|assume|suppose|discover|show|prove|mean|tell|decide|imagine|admit|claim|suggest|recall|recognize|explain)$/;
 
 /** 동사의 수 — 단수 · 복수가 꼴로 드러나는 것만 */
 function verbNumber(t: Token): "sg" | "pl" | null {
@@ -590,6 +590,21 @@ export const RULES: readonly Rule[] = [
           TAKES_THAT.test(verbBefore?.base ?? "")
         )
           return [];
+        // That we know about our listener … — know about 은 목적어 없이도 써서 that 절로도 맞는 문장이다
+        if (
+          before?.tag !== "prep" &&
+          t
+            .slice(i + 1, i + 9)
+            .some(
+              ({ base, tag: kind }, at, all) =>
+                kind === "verb" &&
+                /^(?:know|think|learn|hear|read|write|ask|care|worry|wonder|dream|speak|talk)$/.test(
+                  base ?? "",
+                ) &&
+                /^(?:about|of)$/.test(all[at + 1]?.low ?? ""),
+            )
+        )
+          return [];
         return [
           {
             at: i,
@@ -908,6 +923,15 @@ export const RULES: readonly Rule[] = [
           (verbIn(t[i - 1].low, "base") || verbIn(t[i - 1].low, "s"))
         )
           return [];
+        // «two coworkers mention using …» — 앞말을 꾸미는 관사도 전치사도 없으면 mention 은 동명사를 받는 동사다
+        if (
+          v.form === "ing" &&
+          /^(?:mention|risk|practice|delay|quit|stop|start|love|like|hate|fear|regret)s?$/.test(
+            t[i - 1].low,
+          ) &&
+          !["det", "poss", "adj", "num", "prep"].includes(t[i - 2]?.tag ?? "")
+        )
+          return [];
         // Try covering a mirror … — 문장 첫머리에서 동사로도 읽히면 시키는 말일 수 있다
         if (
           t.findIndex(({ tag }) => tag !== "p") === i - 1 &&
@@ -1165,6 +1189,15 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         if (next.tag === "noun" && nounReading(v.low)) return [];
+        // «a standard of counting supplements the word» — 뒤의 말이 목적어가 아니라 문장의 동사다
+        if (
+          next.tag === "noun" &&
+          ["det", "poss", "obj"].includes(t[i + 2]?.tag ?? "") &&
+          !/^(?:give|show|teach|send|offer|tell|buy|make|ask|lend|bring|hand|pay|sell|write|read|get|find|leave|save|cost)$/.test(
+            v.base ?? "",
+          )
+        )
+          return [];
         if (ING_HEADS.has(nounReading(next.low)?.base ?? "")) return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
           return [];
@@ -2060,7 +2093,8 @@ function phraseText(s: string, t: Token[], from: number): string {
     else if (open && next.form === "ing" && after?.tag === "noun") at += 2;
     // «the class notes for me» · «small groups.»
     else if (
-      (open || here.tag === "noun") &&
+      // «the same task arrives at …» — 명사 뒤의 말이 명사로 읽히지 않으면 문장의 동사다
+      (open || (here.tag === "noun" && nounReading(next.low))) &&
       next.tag === "verb" &&
       next.form === "s" &&
       closes

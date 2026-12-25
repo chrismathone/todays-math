@@ -697,6 +697,12 @@ describe("이음으로 잘못 읽던 말", () => {
       "Visitors prefer the painting designed by the students.",
       "the painting",
     ],
+    // This reasoning 의 This 는 홀로 선 말이 아니다
+    [
+      "The features make sense once the lost animals are considered.",
+      "This reasoning, however, demands caution.",
+      "This",
+    ],
     // the other 의 짝이 제 문장 안에 있다
     [
       "One reason is easy to see.",

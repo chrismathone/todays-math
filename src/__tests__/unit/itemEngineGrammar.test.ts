@@ -46,6 +46,30 @@ describe("사전", () => {
   });
 });
 
+describe("해설이 짚는 목적어와 꾸밈을 받는 말", () => {
+  const nouns = (text: string) =>
+    grammarHits(text).filter(({ rule }) => rule === "participle-after-noun");
+  it("목적어에 문장의 동사를 넣지 않는다", () => {
+    const [hit] = nouns(
+      "A secret is safe only so long as no competitor attempting the same task arrives at the method.",
+    );
+    expect(hit.why).toContain("목적어(the same task)");
+  });
+  it("복수 명사로도 읽히는 말은 목적어에 그대로 넣는다", () => {
+    const [hit] = nouns(
+      "The student carrying the class notes for me is my cousin.",
+    );
+    expect(hit.why).toContain("목적어(the class notes)");
+  });
+  it.each([
+    // mention 은 동사이고 using 은 그 목적어다
+    "When two coworkers mention using the same umbrella, we imagine one object.",
+    "Many small shops risk losing their best customers when prices rise.",
+  ])("동명사를 받는 동사를 명사로 보고 분사를 묻지 않는다 — %s", (text) => {
+    expect(nouns(text)).toEqual([]);
+  });
+});
+
 describe("해설이 짚는 선행사", () => {
   const whys = (sentence: string) =>
     grammarHits(sentence)
@@ -185,6 +209,8 @@ describe("that 으로 바꾸어도 맞는 what", () => {
     "If I knew what was in the picture, I could decide that for myself.",
     "Students discover what is already personal in the way they paint.",
     "Historians can find out what was once written.",
+    // explained (that) that was wrong
+    "The talk may end before the injured person has explained what was wrong.",
   ])(
     "that 절을 받는 동사 뒤에서 주어가 빠진 what 은 묻지 않는다 — %s",
     (text) => {
@@ -192,6 +218,16 @@ describe("that 으로 바꾸어도 맞는 what", () => {
     },
   );
   it.each([
+    // That we know about our listener … «듣는 이에 대해 안다는 것»
+    "What we know about our listener determines how much we reveal.",
+    "Reporters say what they have learned about the storm.",
+  ])("목적어 없이도 쓰는 동사 뒤의 what 은 묻지 않는다 — %s", (text) => {
+    expect(what(text)).toEqual([]);
+  });
+  it.each([
+    "What we say about our listener reveals how we feel.",
+    // 전치사 뒤에는 that 절이 오지 못한다
+    "The answer depends on what we know about our listener.",
     "It all depends on what he wanted from us.",
     "Unsure of what has been said, they stay silent.",
     "Editors stop wondering what is missing.",
@@ -261,8 +297,18 @@ describe("전치사 뒤의 -ing", () => {
     "Talking is easier for them than touching a screen.",
     // cooling 은 명사이고 that 은 그것을 꾸미는 관계대명사다
     "The drop stands for a moment of cooling that never took place.",
+    // supplements 는 counting 의 목적어가 아니라 문장의 동사다
+    "Until a standard of counting supplements the word, the claim is empty.",
   ])("동명사로만 답이 정해지지 않으면 묻지 않는다 — %s", (text) => {
     expect(gerunds(text)).toEqual([]);
+  });
+  it("목적어가 둘인 동사와 명사로만 읽히는 말은 그대로 묻는다", () => {
+    expect(
+      gerunds("The school helps them by giving students the tools they need."),
+    ).toHaveLength(1);
+    expect(
+      gerunds("She stopped at the point of buying supplies for the club."),
+    ).toHaveLength(1);
   });
   it("동명사의 목적어 뒤에 문장의 동사가 와도 그대로 묻는다", () => {
     expect(
