@@ -208,21 +208,26 @@ export const minLength = spec<Args>({
     const c1 = [
       `원의 중심은 $\\mathrm{C}${pt(h, k)}$, 반지름의 길이의 제곱은 $${R}$이고, 반지름과 접선이 수직이므로 $${PT}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}$이다. 곧 $${PT}$는 $\\overline{\\mathrm{CP}}$가 최소일 때 최소이다.`,
       `피타고라스 정리의 식은 세웠으나 $\\overline{\\mathrm{CP}}$의 최소로 바꾸지 못하였다.`,
-      `점 $\\mathrm{P}$를 문자 하나로 두고 $${PT}^{2}$을 완전제곱식으로 고쳐 최솟값을 구해도 이 기준과 다음 기준의 점수를 준다.`,
+      `$${PT}^{2}$을 완전제곱식으로 고쳐 최솟값을 구해도 이 기준과 다음 기준의 점수를 준다.`,
       `거리에서 반지름의 길이를 빼어 접선의 길이로 보았다.`,
       undefined,
       { evidence: "접선의 길이와 중심까지의 거리" },
     ];
+    // 원점과 직선 사이의 거리로 셈하면 접선 길이의 제곱이 0 이하가 되는 문항은 그 실수를 쓸 수 없다 — 분모를 빠뜨린 실수로(첫 검토 3)
+    const top = Math.abs(p * h + q * k + s.c);
+    const originSlip = (h || k) && (s.c * s.c) / s.n2 - R > 0;
     const c2 = [
-      `$\\overline{\\mathrm{CP}}$는 $\\mathrm{P}$가 수선의 발일 때 최소이고, 그 값은 $\\mathrm{C}$와 직선 $${L}$ 사이의 거리 $${distText(h, k, p, q, s.c)}$이다. 그 제곱 $${s.d2}$이 $${R}$보다 커서 직선은 원과 만나지 않는다.`,
-      `거리의 셈이 틀렸다.`,
+      // 첫 검토 1: «직선은 원과 만나지 않는다»는 기준 밖(해설에만) · «수선의 발일 때 최소»는 기준에
+      `$\\overline{\\mathrm{CP}}$는 $\\mathrm{P}$가 수선의 발일 때 최소이고, 그 값은 $\\mathrm{C}$와 직선 $${L}$ 사이의 거리 $${distText(h, k, p, q, s.c)}$이다.`,
+      `중심과 직선 사이의 거리 또는 완전제곱식의 셈이 틀렸다.`,
       `수선의 발을 먼저 구해 두 점 사이의 거리로 구해도 된다.`,
-      h || k
+      originSlip
         ? `원점과 직선 사이의 거리를 구하였다.`
-        : `분모의 $\\sqrt{${s.n2}}$을 빠뜨렸다.`,
+        : `거리의 분모 $\\sqrt{${s.n2}}$을 빠뜨려 거리를 $${top}$로 구하였다.`,
       undefined,
       { evidence: "중심과 직선 사이의 거리" },
     ];
+    const apart = `$${s.d2}>${R}$이므로 직선은 원과 만나지 않는다.`;
     if (br === 0) {
       const c3 = [
         `그때 $\\overline{\\mathrm{PT}}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}=${s.d2}-${R}=${s.L2}$이므로 $\\overline{\\mathrm{PT}}$의 최솟값은 $${l}$이다.`,
@@ -241,8 +246,8 @@ export const minLength = spec<Args>({
           `접선의 길이를 중심과 점 사이의 거리로 나타내어, 중심과 직선 사이의 거리에서 최솟값을 구한다.`,
           c1 as never,
           c2 as never,
+          apart,
           c3 as never,
-          `따라서 $\\overline{\\mathrm{PT}}$의 최솟값은 $${l}$이다.`,
         ],
       });
     }
@@ -255,7 +260,8 @@ export const minLength = spec<Args>({
       if (c === -1) return `-${wrap}`;
       return `${c}${wrap}`;
     };
-    const perp = `${term(q, "x", h)}=${term(p, "y", k)}`;
+    // 첫 검토 11: y 를 왼쪽에
+    const perp = `${term(p, "y", k)}=${term(q, "x", h)}`;
     const c3 = [
       `$\\mathrm{C}$를 지나고 직선에 수직인 직선 $${perp}$과 연립하면 수선의 발은 $x=${hx}$, $y=${hy}$이다.`,
       `연립의 셈이 틀렸다.`,
@@ -281,6 +287,7 @@ export const minLength = spec<Args>({
         `접선의 길이를 중심까지의 거리로 바꾸어 수선의 발에서 최소임을 쓴다.`,
         c1 as never,
         c2 as never,
+        apart,
         c3 as never,
         c4 as never,
         `따라서 점 $\\mathrm{P}$의 좌표는 $${pt(hx, hy)}$, 넓이는 $${s.area.text}$이다.`,
