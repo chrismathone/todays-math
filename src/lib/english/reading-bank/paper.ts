@@ -57,16 +57,18 @@ const BLANK = "_____";
 
 const bare = (text: string) => englishTokens(text).join(" ");
 
+type NotedWord = ReadingBankUnit["draft"]["notes"][number];
+
 /**
  * 익힐 낱말을 먼저, 글 밑에 내지 않은 어려운 낱말을 그다음에 고르고, 적을 때는 글에 나온 차례로.
  * 글 밑에 뜻을 낸 낱말(`noted`)은 다시 적지 않는다.
  */
 function vocabularyOf(
   { draft, slot }: ReadingBankUnit,
-  noted: ReadingBankUnit["draft"]["notes"],
+  noted: readonly NotedWord[],
   limit: number,
 ): EnglishExtractVocabulary[] {
-  const keys = (list: readonly { word: string }[]) =>
+  const keys = (list: readonly NotedWord[]) =>
     new Set(list.map(({ word }) => bare(word)));
   const [shown, hard, listed] = [noted, draft.notes, draft.glossary].map(keys);
   const target = new Set(
@@ -76,7 +78,7 @@ function vocabularyOf(
     ...draft.glossary,
     ...draft.notes.filter(({ word }) => !listed!.has(bare(word))),
   ].filter(({ word }) => !shown!.has(bare(word)));
-  const rank = ({ word }: { word: string }) =>
+  const rank = ({ word }: NotedWord) =>
     target.has(bare(word)) ? 0 : hard!.has(bare(word)) ? 1 : 2;
   const chosen = new Set(
     [...words].sort((a, b) => rank(a) - rank(b)).slice(0, limit),

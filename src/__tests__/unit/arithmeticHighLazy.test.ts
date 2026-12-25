@@ -12,7 +12,7 @@ vi.mock("@/lib/arithmetic-v2/families/middle/exact", async (load) => {
     await load<typeof import("@/lib/arithmetic-v2/families/middle/exact")>();
   return {
     ...real,
-    cartesian: (...axes: Parameters<typeof real.cartesian>) => {
+    cartesian: (...axes: number[][]) => {
       const domain = real.cartesian(...axes);
       return {
         ...domain,

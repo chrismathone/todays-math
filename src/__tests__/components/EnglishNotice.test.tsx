@@ -125,7 +125,7 @@ describe("안내문 상자", () => {
     const dom = render(
       <EnglishPaper
         academyName="인재원"
-        exam={{ school: "", grade: "", title: "" }}
+        exam={{ school: "", grade: "고1", title: "" }}
         set={{ title: "안내문", passage: NOTICE, questions: [] }}
         view="student"
       />,
