@@ -27,6 +27,7 @@ import {
 import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexHolds, latexValue } from "../helpers/latexValue";
 import { strayTex } from "../helpers/strayTex";
+import { TWO_TERM_DEN } from "../helpers/twoTermDen";
 
 const IDS = [
   "M3-129",
@@ -182,7 +183,34 @@ describe("midH — 이름 붙은 실수", () => {
   });
 });
 
+describe("midH — 정답 자리", () => {
+  // 단답형에서 만든 객관식까지 적재기의 행으로 센다 — 객관식 열둘에 한 번호가 다섯까지(fix-mid3b «그대로 둔다»)
+  it.each(IDS)(
+    "%s — 적재기의 객관식 행에서 정답 자리가 한 번호에 다섯을 넘지 않는다",
+    (id) => {
+      const mc = buildTargetRows(targetOf(id) as Target, plan.seedBase).filter(
+        (r) => hasChoices(r.content),
+      );
+      for (const m of MARKS)
+        expect(
+          mc.filter((r) => r.answer.trim() === m).length,
+          m,
+        ).toBeLessThanOrEqual(Math.max(5, Math.ceil((mc.length * 5) / 12)));
+    },
+  );
+});
+
 describe("midH — 단원의 도구(fix-mid3a 1 · 3)", () => {
+  // 분모가 두 항인 유리화는 «다항식의 곱셈»부터(fix-mid3b 1 · `midH.ts` 머리의 표)
+  it.each(IDS)(
+    "%s — «다항식의 곱셈» 앞 단원이면 분모가 두 항인 분수가 없다",
+    (id) => {
+      if (entryOf(id).unitSection === "이차방정식의 활용") return;
+      for (const p of problems(id))
+        for (const t of [p.content, p.solution, ...(p.distractors ?? [])])
+          expect(t, t).not.toMatch(TWO_TERM_DEN);
+    },
+  );
   it("근호의 곱 · 몫을 쓰는 M3-130 · M3-132 는 «근호를 포함한 식의 계산»에 있다", () => {
     for (const id of ["M3-130", "M3-132"]) {
       expect(entryOf(id).unitSection, id).toBe("근호를 포함한 식의 계산");
@@ -354,6 +382,24 @@ describe("M3-131 · 정수 부분과 자릿수", () => {
       expect(count(1, 5000)).not.toBe(ans);
     }
   });
+  // 핵심 실수 «등호를 반대로»가 정답과 같으면 그 실수를 못 거른다(fix-mid3b 2)
+  it("모든 문항 — 양 끝의 등호를 반대로 넣어 센 개수(k < 식 ≤ k+1)는 정답과 다르다", () => {
+    for (const p of problems("M3-131")) {
+      const [, expr, k] = grab(
+        /\$([^$]+)\$의 정수 부분이 \$(\d+)\$/,
+        p.content,
+      );
+      const word = /(한|두|세|네) 자리 자연수/.exec(p.content)?.[1];
+      const dg = word ? { 한: 1, 두: 2, 세: 3, 네: 4 }[word as "한"] : 0;
+      const [from, to] = dg ? [10 ** (dg - 1), 10 ** dg - 1] : [1, 5000];
+      const K = num(k!);
+      const flipped = range(from, to).filter((n) => {
+        const v = latexValue(expr!, { n });
+        return v > K + 1e-12 && v <= K + 1 + 1e-12;
+      }).length;
+      expect(flipped, p.content).not.toBe(answerOf(p));
+    }
+  });
   it("해설은 각 변을 나누는 줄을 보인다(fix-mid3a 6)", () => {
     for (const p of planned("M3-131"))
       expect(p.solution, p.content).toMatch(/각 변을 \$\d+\$(으로|로) 나누면/);
@@ -383,6 +429,24 @@ describe("M3-132 · 제곱근의 곱과 자연수", () => {
       for (const bad of [num(N!), ab, free])
         expect(answerOf(p), p.content).not.toBe(bad);
     }
+  });
+  // 두 분모의 비가 같으면 n 을 나눠 같은 문항이 된다 — 한 비가 셋까지(fix-mid3b 6)
+  it("div — 두 분모의 비(b/a)가 같은 줄은 셋까지", () => {
+    const ratios = planned("M3-132")
+      .filter((p) => p.content.includes("모두 자연수"))
+      .map((p) => {
+        const [, a, b] = grab(
+          /\\dfrac\{n\}\{(\d+)\}\}\$, \$\\sqrt\{\\dfrac\{n\}\{(\d+)\}\}/,
+          p.content,
+        );
+        return num(b!) / num(a!);
+      });
+    expect(ratios.length).toBeGreaterThan(0);
+    for (const r of ratios)
+      expect(
+        ratios.filter((x) => near(x, r)).length,
+        `${r}`,
+      ).toBeLessThanOrEqual(3);
   });
   it("div — 그 자릿수의 n 을 모두 대어 두 근호가 모두 자연수인 n 을 센다 · 한쪽 조건만 보면 다르다", () => {
     for (const p of problems("M3-132").filter((x) =>

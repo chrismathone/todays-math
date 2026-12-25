@@ -265,7 +265,7 @@ function ratioFrom({ n, k }: RatioRow): Built {
     { name: "x/y 대신 y/x 를 구함", ...o(n - k, n + k) },
     { name: "y 의 빼기를 더하기로 읽음", ...o(1, 1) },
   ];
-  const c = mcq(right, wrong, [n, k], `ratio ${n} ${k}`);
+  // x 는 양수 둘의 합, y 도 양수라 x/y > 1 — 1 이하의 보기는 풀지 않고 지워진다. 단답형만(fix-mid3b 5)
   const kn = `\\dfrac{${k}\\sqrt{${n}}}{${n}}`;
   return {
     key: `ratio|${n}|${k}`,
@@ -274,15 +274,13 @@ function ratioFrom({ n, k }: RatioRow): Built {
     named: wrong.map((w) => ({ name: w.name, v: w.v })),
     core: ["k/√n 을 k√n 으로(n 으로 안 나눔)"],
     body: {
-      content: [
-        `$x=\\sqrt{${n}}+\\dfrac{${k}}{\\sqrt{${n}}}$, $y=\\sqrt{${n}}-\\dfrac{${k}}{\\sqrt{${n}}}$일 때, $\\dfrac{x}{y}$의 값은?`,
-        ...c.lines,
-      ].join("\n"),
-      answer: CHOICE_MARKS[c.at]!,
+      content: `$x=\\sqrt{${n}}+\\dfrac{${k}}{\\sqrt{${n}}}$, $y=\\sqrt{${n}}-\\dfrac{${k}}{\\sqrt{${n}}}$일 때, $\\dfrac{x}{y}$의 값을 구하시오.`,
+      answer: `$${right.tex}$`,
+      distractors: [],
       solution: [
         `$\\dfrac{${k}}{\\sqrt{${n}}}=\\dfrac{${k}\\times\\sqrt{${n}}}{\\sqrt{${n}}\\times\\sqrt{${n}}}=${kn}$이다.`,
         `$x=\\sqrt{${n}}+${kn}=\\dfrac{${n + k}\\sqrt{${n}}}{${n}}$, $y=\\sqrt{${n}}-${kn}=\\dfrac{${n - k}\\sqrt{${n}}}{${n}}$이다.`,
-        `따라서 $\\dfrac{x}{y}=\\dfrac{${n + k}\\sqrt{${n}}}{${n}}\\div\\dfrac{${n - k}\\sqrt{${n}}}{${n}}=${right.tex}$이고, 답은 ${CHOICE_MARKS[c.at]}이다.`,
+        `따라서 $\\dfrac{x}{y}=\\dfrac{${n + k}\\sqrt{${n}}}{${n}}\\div\\dfrac{${n - k}\\sqrt{${n}}}{${n}}=${right.tex}$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { n, k },
@@ -305,89 +303,122 @@ function bounds(N: number, d: number): [number, number] {
 const decOf = (x: number, d: number) => (x / 10 ** d).toFixed(d);
 
 /**
- * 056 — $\frac{k}{\sqrt{p}-\sqrt{n}}$ ($p-n=k$) 를 유리화하면 $\sqrt{p}+\sqrt{n}$. 그 정수 부분 $a$ · 소수 부분 $b$ 로 $a-b$.
+ * 056 — $\frac{k}{\sqrt{p}-\sqrt{n}}$ 를 유리화하면 $f(\sqrt{p}+\sqrt{n})$ ($f=\frac{k}{p-n}$, 자연수).
+ * 그 정수 부분 $a$ · 소수 부분 $b$ 로 $a-b$. 분모가 두 항인 유리화라 «다항식의 곱셈»에 둔다(fix-mid3b 1).
  * 두 근호의 정수 부분을 더해 정수 부분으로 삼는 실수가 핵심(두 소수 부분의 합이 1 을 넘는 줄만 쓴다).
- * `d1` 은 $k=1$, `dk` 는 $k\ge 2$.
+ * `d1` 은 $k=1$, `dk` 는 $k=p-n\ge 2$, `dm` 은 $f\ge 2$ — 분자를 버리고 분모의 부호만 바꿔도 맞는 일이 없다(fix-mid3b 3).
+ *
+ * 보기: $a-b$ 는 양수이고 주어진 수보다 작다. 그 밖의 값(0 이하 · 주어진 수 이상)은 풀지 않고 지워진다 —
+ * 그런 보기가 둘 이상이면 단답형만 낸다(fix-mid3b 4). «두 제곱근을 모두 올림»한 값은 늘 주어진 수보다 크고
+ * «a+b» 는 주어진 수 그대로라, 지금 줄은 모두 단답형이다.
  */
 type FracPartRow = {
-  tag: "d1" | "dk";
+  tag: "d1" | "dk" | "dm";
   n: number;
   p: number;
+  /** 분자 — 없으면 p−n */
+  k?: number;
   /** 정답 자리를 고르게 하는 씨앗(답과 무관) */
   salt?: number;
 };
-function fracPartFrom({ tag, n, p, salt = 0 }: FracPartRow): Built {
-  const k = p - n;
-  if ((tag === "d1") !== (k === 1) || k < 1)
-    throw new Error(`k 가 꼴과 다르다`);
-  const X = Math.sqrt(p) + Math.sqrt(n);
+function fracPartFrom({ tag, n, p, k: k0, salt = 0 }: FracPartRow): Built {
+  const k = k0 ?? p - n;
+  const f = k / (p - n);
+  if (p <= n || !Number.isInteger(f)) throw new Error(`f 가 자연수가 아니다`);
+  const want = f >= 2 ? "dm" : k === 1 ? "d1" : "dk";
+  if (tag !== want) throw new Error(`꼴이 다르다: ${tag} ≠ ${want}`);
+  // 어림하는 두 수 — f√p = √(f²p)
+  const P = f * f * p;
+  const N = f * f * n;
+  const X = Math.sqrt(P) + Math.sqrt(N);
   const A = Math.floor(X);
-  const A2 = Math.floor(Math.sqrt(p)) + Math.floor(Math.sqrt(n));
+  const A2 = Math.floor(Math.sqrt(P)) + Math.floor(Math.sqrt(N));
+  const A4 = Math.ceil(Math.sqrt(P)) + Math.ceil(Math.sqrt(N));
   // 어림: 소수 첫째 자리로 정수 부분이 갈리지 않으면 둘째 자리까지
   let d = 1;
-  let bp = bounds(p, d);
-  let bn = bounds(n, d);
+  let bp = bounds(P, d);
+  let bn = bounds(N, d);
   while (
     Math.floor((bp[0] + bn[0]) / 10 ** d) !==
     Math.floor((bp[1] + bn[1]) / 10 ** d - 1e-9)
   ) {
     d += 1;
     if (d > 3) throw new Error(`어림이 모자란다: ${n} ${p}`);
-    bp = bounds(p, d);
-    bn = bounds(n, d);
+    bp = bounds(P, d);
+    bn = bounds(N, d);
   }
-  const sp = `\\sqrt{${p}}`;
-  const sn = `\\sqrt{${n}}`;
+  const rp = `\\sqrt{${p}}`;
+  const rn = `\\sqrt{${n}}`;
+  const conj = `${rp}+${rn}`;
+  const fx = f === 1 ? "" : `${f}`;
+  const sp = `${fx}${rp}`;
+  const sn = `${fx}${rn}`;
   const both = `${sp}+${sn}`;
   const o = (v: number, tex: string): Opt => ({ v, tex });
   const right = o(2 * A - X, `${2 * A}-${sp}-${sn}`);
   // 분모를 (√p)²+(√n)² 으로 계산 — k(√p+√n)/(p+n)
   const g = gcd(k, p + n);
   const [kk, den] = [k / g, (p + n) / g];
-  const Y = (kk * X) / den;
+  const Y = (kk * (Math.sqrt(p) + Math.sqrt(n))) / den;
   const A3 = Math.floor(Y);
   const yTex =
     den === 1
-      ? `${kk === 1 ? "" : kk}(${both})`
-      : `\\dfrac{${kk === 1 ? both : `${kk}(${both})`}}{${den}}`;
+      ? `${kk === 1 ? "" : kk}(${conj})`
+      : `\\dfrac{${kk === 1 ? conj : `${kk}(${conj})`}}{${den}}`;
   const wrong: WrongOpt[] = [
     {
       name: "두 근호의 정수 부분을 더해 정수 부분으로",
       ...o(2 * A2 - X, `${2 * A2}-${sp}-${sn}`),
     },
     { name: "a−b 대신 a+b 를 구함", ...o(X, both) },
-    { name: "a−b 대신 b−a 를 구함", ...o(X - 2 * A, `${both}-${2 * A}`) },
+    {
+      name: "두 제곱근을 모두 올림해 더한 수를 정수 부분으로",
+      ...o(2 * A4 - X, `${2 * A4}-${sp}-${sn}`),
+    },
     {
       name: "분모를 (√p)²+(√n)² 으로 계산",
       ...o(2 * A3 - Y, A3 === 0 ? `-${yTex}` : `${2 * A3}-${yTex}`),
     },
   ];
-  const c = mcq(right, wrong, [n, p, salt], `${tag} ${n} ${p}`);
-  const num = k === 1 ? both : `${k}(${both})`;
-  const frac = `\\dfrac{${k}}{${sp}-${sn}}`;
-  const bLine = (N: number, b: [number, number]) =>
-    `$${decOf(b[0], d)}^{2}=${decOf(b[0] * b[0], 2 * d)}$, $${decOf(b[1], d)}^{2}=${decOf(b[1] * b[1], 2 * d)}$이므로 $${decOf(b[0], d)}<\\sqrt{${N}}<${decOf(b[1], d)}$이다.`;
+  // 풀지 않고 지워지는 보기 — a−b 는 0 보다 크고 주어진 수보다 작다
+  const gone = wrong.filter((w) => w.v <= 1e-9 || w.v >= X - 1e-9).length;
+  const c =
+    gone >= 2 ? null : mcq(right, wrong, [n, p, salt], `${tag} ${n} ${p}`);
+  const frac = `\\dfrac{${k}}{${rp}-${rn}}`;
+  const over = `\\dfrac{${k === 1 ? conj : `${k}(${conj})`}}{(${rp})^{2}-(${rn})^{2}}`;
+  const tail =
+    k === 1
+      ? conj
+      : f === 1
+        ? `\\dfrac{${k}(${conj})}{${k}}=${conj}`
+        : `\\dfrac{${k}(${conj})}{${p - n}}=${f}(${conj})=${both}`;
+  const bLine = (M2: number, b: [number, number]) =>
+    `$${decOf(b[0], d)}^{2}=${decOf(b[0] * b[0], 2 * d)}$, $${decOf(b[1], d)}^{2}=${decOf(b[1] * b[1], 2 * d)}$이므로 $${decOf(b[0], d)}<\\sqrt{${M2}}<${decOf(b[1], d)}$이다.`;
+  const ask = `$${frac}$의 정수 부분을 $a$, 소수 부분을 $b$라 할 때, $a-b$의 값`;
   return {
-    key: `${tag}|${n}|${p}`,
+    key: k0 === undefined ? `${tag}|${n}|${p}` : `${tag}|${n}|${p}|${k}`,
     tag,
     answer: right.v,
     named: wrong.map((w) => ({ name: w.name, v: w.v })),
     core: ["두 근호의 정수 부분을 더해 정수 부분으로"],
     body: {
-      content: [
-        `$${frac}$의 정수 부분을 $a$, 소수 부분을 $b$라 할 때, $a-b$의 값은?`,
-        ...c.lines,
-      ].join("\n"),
-      answer: CHOICE_MARKS[c.at]!,
+      content: c ? [`${ask}은?`, ...c.lines].join("\n") : `${ask}을 구하시오.`,
+      answer: c ? CHOICE_MARKS[c.at]! : `$${right.tex}$`,
+      ...(c ? {} : { distractors: [] }),
       solution: [
-        `분모와 분자에 $${both}$${eulReul(n)} 곱하면 $${frac}=\\dfrac{${num}}{(${sp})^{2}-(${sn})^{2}}=${k === 1 ? both : `\\dfrac{${num}}{${k}}=${both}`}$이다.`,
-        bLine(p, bp),
-        bLine(n, bn),
+        `분모와 분자에 $${conj}$${eulReul(n)} 곱하면 $${frac}=${over}=${tail}$이다.`,
+        ...(f === 1
+          ? []
+          : [
+              `$${sp}=\\sqrt{${P}}$, $${sn}=\\sqrt{${N}}$이므로 $${both}=\\sqrt{${P}}+\\sqrt{${N}}$이다.`,
+            ]),
+        bLine(P, bp),
+        bLine(N, bn),
         `두 부등식을 더하면 $${decOf(bp[0] + bn[0], d)}<${both}<${decOf(bp[1] + bn[1], d)}$이므로 $a=${A}$, $b=${both}-${A}$이다.`,
-        `따라서 $a-b=${A}-(${both}-${A})=${right.tex}$이고, 답은 ${CHOICE_MARKS[c.at]}이다.`,
+        `따라서 $a-b=${A}-(${both}-${A})=${right.tex}$${c ? `이고, 답은 ${CHOICE_MARKS[c.at]}이다.` : "이다."}`,
       ].join("\n"),
       difficulty: "응용",
-      facts: { n, p, k, a: A, d },
+      facts: { n, p, k, f, a: A, d, short: c ? 0 : 1 },
     },
   };
 }
@@ -399,8 +430,18 @@ function fracPartFrom({ tag, n, p, salt = 0 }: FracPartRow): Built {
  * $x+c=\sqrt{m}$ 을 제곱해 $x^{2}+2cx=m-c^{2}$ 로 $\alpha x^{2}+2\alpha cx+e$ 의 값.
  * 제곱할 때 $c^{2}$ 을 빠뜨리는 실수가 핵심.
  */
-type ValRow = { tag: "val"; m: number; c: number; al: number; e: number };
-function valFrom({ m, c, al, e }: ValRow): Built {
+type ValRow = {
+  tag: "val";
+  m: number;
+  c: number;
+  al: number;
+  e: number;
+  /** 분자 — 없으면 m−c². 있으면 `valScaled`(fix-mid3b 3) */
+  num?: number;
+};
+function valFrom(row: ValRow): Built {
+  if (row.num !== undefined) return valScaled(row, row.num);
+  const { m, c, al, e } = row;
   const d = m - c * c;
   if (d <= 0) throw new Error(`분자가 양수가 아니다`);
   const ans = al * d + e;
@@ -431,6 +472,71 @@ function valFrom({ m, c, al, e }: ValRow): Built {
       ].join("\n"),
       difficulty: "응용",
       facts: { m, c, al, e, d },
+    },
+  };
+}
+
+/**
+ * `val` 의 분자가 m−c² 과 다른 줄 — $x=\frac{num}{\sqrt{m}+c}=\frac{h}{g}(\sqrt{m}-c)$ ($\frac{h}{g}$ 는 기약).
+ * $gx+hc=h\sqrt{m}$ 을 제곱해 $g^{2}x^{2}+2ghcx=h^{2}(m-c^{2})$ 로 $\alpha g^{2}x^{2}+2\alpha ghcx+e$ 의 값.
+ * 분자를 버리고 분모의 부호만 바꾸면($x=\sqrt{m}-c$) 값이 무리수가 되어 맞지 않는다(fix-mid3b 3).
+ */
+function valScaled({ m, c, al, e }: ValRow, num: number): Built {
+  const D = m - c * c;
+  if (D <= 0 || num <= 0) throw new Error(`분자 · 분모가 양수가 아니다`);
+  if (num === D) throw new Error(`분자가 m−c² 이면 valFrom 의 꼴`);
+  const gg = gcd(num, D);
+  const [h, g] = [num / gg, D / gg];
+  const S = h * h * D;
+  const ans = al * S + e;
+  const A2 = al * g * g;
+  const B = 2 * al * g * h * c;
+  // 분자를 버리고 x=√m−c 로 둔 값 — g²x²+2ghcx 의 무리수 부분 2gc(h−g)√m 이 남는다
+  const x0 = Math.sqrt(m) - c;
+  const named: Named[] = [
+    { name: "x+c=√m 을 제곱할 때 c² 을 빠뜨림", v: al * h * h * m + e },
+    {
+      name: "c² 을 옮길 때 부호를 바꾸지 않음",
+      v: al * h * h * (m + c * c) + e,
+    },
+    ...(al === 1 ? [] : [{ name: "α 를 곱하지 않음", v: S + e }]),
+    { name: "상수항 e 를 더하지 않음", v: al * S },
+    { name: "상수항 e 의 부호를 반대로", v: al * S - e },
+    {
+      name: "분자를 버리고 분모의 부호만 바꿈",
+      v: A2 * x0 * x0 + B * x0 + e,
+    },
+  ];
+  const conj = rootPlus(m, -c);
+  const pm = (v: number) => `${v > 0 ? "+" : "-"}${Math.abs(v)}`;
+  const quad = `${coefTex(g * g, "x^{2}", true)}${coefTex(2 * g * h * c, "x", false)}`;
+  const lhs = `${coefTex(A2, "x^{2}", true)}${coefTex(B, "x", false)}${pm(e)}`;
+  const den = rootPlus(m, c);
+  const xTex =
+    g === 1
+      ? `${coefTex(h, `\\sqrt{${m}}`, true)}${pm(-h * c)}`
+      : `\\dfrac{${h === 1 ? conj : `${h}(${conj})`}}{${g}}`;
+  const gx = `${coefTex(g, "x", true)}${pm(h * c)}`;
+  const hm = coefTex(h, `\\sqrt{${m}}`, true);
+  return {
+    key: `val|${m}|${c}|${al}|${e}|${num}`,
+    tag: "val",
+    answer: ans,
+    named,
+    core: ["x+c=√m 을 제곱할 때 c² 을 빠뜨림"],
+    body: {
+      content: `$x=\\dfrac{${num}}{${den}}$일 때, $${lhs}$의 값을 구하시오.`,
+      answer: M(ans),
+      distractors: wrongs4(ans, named),
+      solution: [
+        `분모와 분자에 $${conj}$${eulReul(Math.abs(c))} 곱하면 $x=\\dfrac{${num}(${conj})}{(\\sqrt{${m}})^{2}-${c * c}}=\\dfrac{${num}(${conj})}{${D}}=${xTex}$이다.`,
+        `$${gx}=${hm}$의 양변을 제곱하면 $${quad}+${h * h * c * c}=${h * h * m}$이므로 $${quad}=${S}$이다.`,
+        al === 1
+          ? `따라서 $${lhs}=(${quad})${pm(e)}=${S}${pm(e)}=${ans}$이다.`
+          : `따라서 $${lhs}=${al}(${quad})${pm(e)}=${al}\\times ${S}${pm(e)}=${ans}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { m, c, al, e, num, h, g },
     },
   };
 }
@@ -494,7 +600,8 @@ function diffFrom({ a, p, b, q, m, salt = 0 }: DiffRow): Built {
       solution: [
         `$(${ar}${pT})^{2}=(${ar})^{2}+2\\times ${a === 1 ? "" : a}\\sqrt{${m}}\\times ${p < 0 ? `(${p})` : p}+${p * p}=${surd(a * a * m + p * p, 2 * a * p, m)}$이다.`,
         `$(${br}+${q})(${br}-${q})=(${br})^{2}-${q * q}=${b * b * m - q * q}$이다.`,
-        `따라서 주어진 식은 $(${surd(a * a * m + p * p, 2 * a * p, m)})-(${b * b * m - q * q})=${right.tex}$이고, 답은 ${CHOICE_MARKS[c.at]}이다.`,
+        // 양수 하나는 괄호로 싸지 않는다 — 음수만(fix-mid3b 7)
+        `따라서 주어진 식은 $(${surd(a * a * m + p * p, 2 * a * p, m)})-${b * b * m - q * q < 0 ? `(${b * b * m - q * q})` : b * b * m - q * q}=${right.tex}$이고, 답은 ${CHOICE_MARKS[c.at]}이다.`,
       ].join("\n"),
       difficulty: "기본",
       facts: { a, p, b, q, m },
@@ -543,12 +650,13 @@ export const ROOT_LETTER_CATALOG = fixedCatalog(ROOT_LETTER_ROWS, (row) =>
 const FRAC_PART_ROWS: readonly FracPartRow[] = [
   // 두 근호의 소수 부분의 합이 1 을 넘는 줄만 — 핵심 실수가 정답과 갈린다. salt 는 정답 자리를 고르게
   { tag: "d1", n: 2, p: 3 },
-  { tag: "d1", n: 6, p: 7, salt: 1 },
-  { tag: "d1", n: 7, p: 8, salt: 2 },
+  // 검토 91 · 87 · 94 — 분자가 p−n 과 달라 유리화를 건너뛰면 틀린다(fix-mid3b 3)
+  { tag: "dm", n: 5, p: 7, k: 6, salt: 1 },
+  { tag: "dm", n: 2, p: 5, k: 6, salt: 2 },
   { tag: "d1", n: 13, p: 14 },
   { tag: "d1", n: 22, p: 23 },
   { tag: "d1", n: 30, p: 31, salt: 9 },
-  { tag: "dk", n: 2, p: 7, salt: 3 },
+  { tag: "dm", n: 2, p: 7, k: 10, salt: 3 },
   { tag: "dk", n: 3, p: 15, salt: 1 },
   { tag: "dk", n: 6, p: 14, salt: 5 },
   { tag: "dk", n: 7, p: 15 },
@@ -561,9 +669,10 @@ const POLY_ROWS: readonly (ValRow | DiffRow)[] = [
   { tag: "val", m: 5, c: 2, al: 2, e: -3 },
   { tag: "val", m: 10, c: 3, al: 3, e: 1 },
   { tag: "val", m: 7, c: 2, al: 2, e: 5 },
-  { tag: "val", m: 11, c: -3, al: 2, e: -1 },
+  // 검토 101 · 103 — 분자가 m−c² 과 달라 유리화를 건너뛰면 틀린다(fix-mid3b 3)
+  { tag: "val", m: 10, c: -2, al: 1, e: -1, num: 3 },
   { tag: "val", m: 6, c: -2, al: 3, e: -4 },
-  { tag: "val", m: 3, c: 1, al: 4, e: 2 },
+  { tag: "val", m: 3, c: 1, al: 3, e: -5, num: 4 },
   { tag: "diff", a: 2, p: 1, b: 1, q: 3, m: 3 },
   { tag: "diff", a: 1, p: 3, b: 2, q: 1, m: 2, salt: 4 },
   { tag: "diff", a: 3, p: -1, b: 2, q: 1, m: 2, salt: 5 },
@@ -583,9 +692,10 @@ export const GAP2_MID_I: TypeEntry[] = [
     "문자로 둔 근호와 무리수의 대입",
     ROOT_LETTER_CATALOG.pick,
   ),
+  // 분모가 √p−√n 인 유리화는 «다항식의 곱셈»에서 배운다(fix-mid3b 1)
   midGapEntry(
     "중3",
-    "근호를 포함한 식의 계산",
+    "다항식의 곱셈",
     "M3-136",
     "분모를 유리화한 수의 정수 부분과 소수 부분",
     FRAC_PART_CATALOG.pick,

@@ -17,6 +17,8 @@ import {
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261225-r4.json";
+import registered from "../../../docs/planning/tracks/reports/gap2-20261222/middle-registered-types.json";
+import { TWO_TERM_DEN } from "../helpers/twoTermDen";
 import {
   buildTargetRows,
   type Target,
@@ -106,14 +108,20 @@ describe("midI — 싣는 수와 목록", () => {
       ).toBeLessThanOrEqual(CAP);
     },
   );
-  it.each(IDS)("%s — 정답 자리가 한 번호에 넷을 넘지 않는다", (id) => {
-    const mc = planned(id).filter((p) => hasChoices(p.content));
-    for (const m of MARKS)
-      expect(
-        mc.filter((p) => p.answer.trim() === m).length,
-        m,
-      ).toBeLessThanOrEqual(4);
-  });
+  // 단답형에서 만든 객관식까지 적재기의 행으로 센다 — 객관식 열둘에 한 번호가 다섯까지(fix-mid3b «그대로 둔다»)
+  it.each(IDS)(
+    "%s — 적재기의 객관식 행에서 정답 자리가 한 번호에 다섯을 넘지 않는다",
+    (id) => {
+      const mc = buildTargetRows(targetOf(id) as Target, plan.seedBase).filter(
+        (r) => hasChoices(r.content),
+      );
+      for (const m of MARKS)
+        expect(
+          mc.filter((r) => r.answer.trim() === m).length,
+          m,
+        ).toBeLessThanOrEqual(Math.max(5, Math.ceil((mc.length * 5) / 12)));
+    },
+  );
 });
 
 describe("midI — 이름 붙은 실수", () => {
@@ -199,10 +207,30 @@ describe("midI — 글 · 단원의 도구", () => {
         }
     },
   );
-  it("M3-135 · M3-136 은 «근호를 포함한 식의 계산», M3-137 은 «다항식의 곱셈»", () => {
+  it("M3-135 는 «근호를 포함한 식의 계산», M3-136 · M3-137 은 «다항식의 곱셈» — 옛 열쇠가 남지 않는다", () => {
     expect(entryOf("M3-135").unitSection).toBe("근호를 포함한 식의 계산");
-    expect(entryOf("M3-136").unitSection).toBe("근호를 포함한 식의 계산");
+    expect(entryOf("M3-136").unitSection).toBe("다항식의 곱셈");
     expect(entryOf("M3-137").unitSection).toBe("다항식의 곱셈");
+    const keys = plan.targets.flatMap((t) => t.typeKeys);
+    expect(keys).toContain("gap-20261222|다항식의 곱셈|M3-136");
+    expect(JSON.stringify(plan)).not.toContain(
+      "근호를 포함한 식의 계산|M3-136",
+    );
+    expect(JSON.stringify(registered)).not.toContain(
+      "근호를 포함한 식의 계산|M3-136",
+    );
+    expect(
+      registered.types.find((t) => t.rpmType === "M3-136")?.unitSection,
+    ).toBe("다항식의 곱셈");
+  });
+  // 분모가 두 항인 유리화(√p±√n · √m±c)는 «다항식의 곱셈»에서 배운다(fix-mid3b 1 · `midH.ts` 머리의 표)
+  it("«다항식의 곱셈» 앞 단원의 문항에는 분모가 두 항인 분수가 없다", () => {
+    for (const id of IDS) {
+      if (entryOf(id).unitSection === "다항식의 곱셈") continue;
+      for (const p of problems(id))
+        for (const t of [p.content, p.solution, ...(p.distractors ?? [])])
+          expect(t, `${id}\n${t}`).not.toMatch(TWO_TERM_DEN);
+    }
   });
 });
 
@@ -237,20 +265,27 @@ describe("M3-135 · 문자로 둔 근호와 무리수의 대입", () => {
       expect(hits(p, latexValue(E), env), p.content).toEqual([markOf(p)]);
     }
   });
-  it("mul · ratio — 발문의 x(· y)를 읽어 식의 값과 같은 보기는 정답 하나", () => {
+  it("mul — 발문의 x 를 읽어 식의 값과 같은 보기는 정답 하나", () => {
     for (const p of problems("M3-135").filter((x) =>
       x.content.includes("의 값은?"),
     )) {
       const head = p.content.split("\n")[0]!;
-      if (head.includes("$y=")) {
-        const x = latexValue(grab(/\$x=([^$]+)\$,/, head)[1]!);
-        const y = latexValue(grab(/\$y=([^$]+)\$일/, head)[1]!);
-        expect(hits(p, x / y), p.content).toEqual([markOf(p)]);
-      } else {
-        const x = latexValue(grab(/\$x=([^$]+)\$일/, head)[1]!);
-        const E = grab(/, \$([^$]+)\$의 값은/, head)[1]!;
-        expect(hits(p, latexValue(E, { x })), p.content).toEqual([markOf(p)]);
-      }
+      const x = latexValue(grab(/\$x=([^$]+)\$일/, head)[1]!);
+      const E = grab(/, \$([^$]+)\$의 값은/, head)[1]!;
+      expect(hits(p, latexValue(E, { x })), p.content).toEqual([markOf(p)]);
+    }
+  });
+  // x/y > 1 이라 1 이하의 보기는 풀지 않고 지워진다 — 단답형만(fix-mid3b 5)
+  it("ratio — 단답형만 · 발문 끝은 «x/y의 값을 구하시오.» · 발문의 x, y 로 구한 값이 정답", () => {
+    const rs = problems("M3-135").filter((x) => x.content.includes("$y="));
+    expect(rs.length).toBeGreaterThan(0);
+    for (const p of rs) {
+      expect(p.content).toMatch(/\$\\dfrac\{x\}\{y\}\$의 값을 구하시오\.$/);
+      expect(hasChoices(p.content)).toBe(false);
+      expect(p.distractors ?? []).toEqual([]);
+      const x = latexValue(grab(/\$x=([^$]+)\$,/, p.content)[1]!);
+      const y = latexValue(grab(/\$y=([^$]+)\$일/, p.content)[1]!);
+      expect(value(p.answer)).toBeCloseTo(x / y, 9);
     }
   });
 });
@@ -258,19 +293,77 @@ describe("M3-135 · 문자로 둔 근호와 무리수의 대입", () => {
 // ── M3-136 ──
 
 describe("M3-136 · 유리화한 수의 정수 부분과 소수 부분", () => {
-  it("발문의 수를 읽어 a−b 를 구하면 정답 하나 · 두 근호의 정수 부분을 더한 값은 정수 부분이 아니다", () => {
+  const partsOf = (p: GapProblem) => {
+    const F = grab(/^\$([^$]+)\$의 정수 부분/, p.content)[1]!;
+    const [, k, q, r] = grab(
+      /\\dfrac\{(\d+)\}\{\\sqrt\{(\d+)\}-\\sqrt\{(\d+)\}\}/,
+      F,
+    );
+    return { X: latexValue(F), k: num(k!), q: num(q!), r: num(r!) };
+  };
+  it("발문의 수를 읽어 a−b 를 구하면 정답 · 두 근호의 정수 부분을 따로 구해 더한 값은 정수 부분이 아니다", () => {
     for (const p of problems("M3-136")) {
-      const F = grab(/^\$([^$]+)\$의 정수 부분/, p.content)[1]!;
-      const X = latexValue(F);
+      const { X, k, q, r } = partsOf(p);
       const a = Math.floor(X);
-      expect(hits(p, a - (X - a)), p.content).toEqual([markOf(p)]);
-      const [, q, r] = grab(/\\sqrt\{(\d+)\}-\\sqrt\{(\d+)\}/, F);
+      const want = a - (X - a);
+      if (hasChoices(p.content))
+        expect(hits(p, want), p.content).toEqual([markOf(p)]);
+      else expect(value(p.answer), p.content).toBeCloseTo(want, 9);
+      // 유리화한 수는 f√q + f√r — 두 근호(√(f²q), √(f²r))의 정수 부분을 따로 구해 더하면 a 가 아니다
+      const f = k / (q - r);
       expect(
-        Math.floor(Math.sqrt(num(q!))) + Math.floor(Math.sqrt(num(r!))),
+        Math.floor(Math.sqrt(f * f * q)) + Math.floor(Math.sqrt(f * f * r)),
       ).not.toBe(a);
-      // 보기는 모두 근호를 품는다 — 꼴만으로 고르지 못한다
-      for (const c of choices(p.content)) expect(c).toContain("\\sqrt");
     }
+  });
+  // a−b 는 0 보다 크고 주어진 수보다 작다 — 그 밖의 보기는 풀지 않고 지워진다(fix-mid3b 4)
+  it("a−b 는 양수 · 객관식이면 보기는 모두 양수이고 주어진 수 이상인 보기는 하나까지 · 아니면 단답형만", () => {
+    for (const p of problems("M3-136")) {
+      const { X } = partsOf(p);
+      const want = 2 * Math.floor(X) - X;
+      expect(want).toBeGreaterThan(0);
+      expect(want).toBeLessThan(X);
+      if (!hasChoices(p.content)) {
+        expect(p.distractors ?? [], p.content).toEqual([]);
+        expect(p.content).toMatch(/\$a-b\$의 값을 구하시오\.$/);
+        continue;
+      }
+      const vs = choices(p.content).map((c) => latexValue(c));
+      for (const v of vs) expect(v, p.content).toBeGreaterThan(0);
+      expect(vs.filter((v) => v >= X - 1e-9).length).toBeLessThanOrEqual(1);
+    }
+    for (const b of FRAC_PART_CATALOG.built()) {
+      // «a+b» 의 값이 주어진 수 그대로다
+      const X = b.named.find((n) => n.name.includes("a+b"))!.v;
+      const gone = b.named.filter((n) => n.v <= 1e-9 || n.v >= X - 1e-9);
+      expect(hasChoices(b.body.content), b.key).toBe(gone.length < 2);
+    }
+  });
+  it("b−a 보기 대신 «두 제곱근을 모두 올림해 더한 수를 정수 부분으로 본 값» — 정답 · 다른 실수와 값이 다르다", () => {
+    for (const b of FRAC_PART_CATALOG.built()) {
+      expect(b.named.map((n) => n.name)).not.toContain("a−b 대신 b−a 를 구함");
+      const up = b.named.find((n) => n.name.includes("모두 올림"));
+      expect(up, b.key).toBeDefined();
+      expect(near(up!.v, b.answer)).toBe(false);
+      expect(
+        b.named.filter((n) => near(n.v, up!.v)),
+        b.key,
+      ).toHaveLength(1);
+    }
+  });
+  // 분자가 p−n 과 다른 줄 — 분자를 버리고 분모의 부호만 바꿔 √p+√n 의 a−b 를 써도 틀린다(fix-mid3b 3)
+  it("분자가 p−n 이 아닌 줄은 유리화를 건너뛴 값이 정답과 다르다 · 그런 줄이 셋 이상", () => {
+    let n = 0;
+    for (const p of problems("M3-136")) {
+      const { k, q, r } = partsOf(p);
+      if (k === q - r || k === 1) continue;
+      n += 1;
+      const Y = Math.sqrt(q) + Math.sqrt(r);
+      const skip = 2 * Math.floor(Y) - Y;
+      const { X } = partsOf(p);
+      expect(near(skip, 2 * Math.floor(X) - X), p.content).toBe(false);
+    }
+    expect(n).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -284,6 +377,34 @@ describe("M3-137 · 곱셈 공식으로 구하는 식의 값", () => {
       const x = latexValue(grab(/\$x=([^$]+)\$일/, p.content)[1]!);
       const E = grab(/, \$([^$]+)\$의 값을/, p.content)[1]!;
       expect(latexValue(E, { x }), p.content).toBeCloseTo(value(p.answer), 9);
+    }
+  });
+  // 분자가 m−c² 과 다른 줄 — 분자를 버리고 분모의 부호만 바꾼 x=√m−c 로는 답이 안 나온다(fix-mid3b 3)
+  it("val — 분자가 m−c² 이 아닌 줄은 유리화를 건너뛴 x 로 구한 값이 정답과 다르다 · 그런 줄이 둘 이상", () => {
+    let n = 0;
+    for (const p of problems("M3-137").filter((x) =>
+      x.content.includes("구하시오"),
+    )) {
+      const [, d, m, s, c] = grab(
+        /\$x=\\dfrac\{(\d+)\}\{\\sqrt\{(\d+)\}([+-])(\d+)\}\$/,
+        p.content,
+      );
+      const cc = (s === "+" ? 1 : -1) * num(c!);
+      if (num(d!) === num(m!) - cc * cc) continue;
+      n += 1;
+      const E = grab(/, \$([^$]+)\$의 값을/, p.content)[1]!;
+      const skip = latexValue(E, { x: Math.sqrt(num(m!)) - cc });
+      expect(near(skip, value(p.answer)), p.content).toBe(false);
+    }
+    expect(n).toBeGreaterThanOrEqual(2);
+  });
+  // 양수 하나를 괄호로 싸지 않는다 — 음수만(fix-mid3b 7)
+  it("diff — 해설의 빼는 수는 음수일 때만 괄호로 싼다", () => {
+    for (const p of problems("M3-137").filter((x) =>
+      x.content.includes("간단히"),
+    )) {
+      const last = p.solution.split("\n").at(-1)!;
+      expect(last, last).not.toMatch(/-\(\d+\)/);
     }
   });
   it("diff — 식의 값과 같은 보기는 정답 하나", () => {

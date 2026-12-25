@@ -12,10 +12,11 @@
  * |---|---|---|
  * | 제곱근의 뜻과 성질 | 제곱근의 뜻 · √(A²) · (√A)² · 제곱해서 크기 견주기 · 소인수분해 | 근호끼리의 곱셈 · 나눗셈(값이 자연수인 √(k²)×√(m²) 와 √x×√x=x 는 괜찮다) · 근호 밖의 수(1, −1 이 아닌 계수) · 이차식의 인수분해 |
  * | 무리수와 실수 | 위 단원의 도구 · 유리수와 무리수 · 수직선 | 위와 같다 |
- * | 근호를 포함한 식의 계산 | 제곱근의 곱셈 · 나눗셈 · 근호 밖의 수를 안으로 · 분모의 유리화 · 덧셈 · 뺄셈 | 이차식의 인수분해 |
- * | 다항식의 곱셈 · 인수분해 · 이차방정식 | 앞 단원 전부 · 곱셈 공식 · 인수분해 | 근과 계수의 관계 |
+ * | 근호를 포함한 식의 계산 | 제곱근의 곱셈 · 나눗셈 · 근호 밖의 수를 안으로 · 분모가 √a · k√a 한 항인 유리화 · 덧셈 · 뺄셈 | **분모가 두 항인 유리화(√p±√n · √m±c — 곱셈 공식 (a+b)(a−b) 를 쓴다)** · 이차식의 인수분해 |
+ * | 다항식의 곱셈 · 인수분해 · 이차방정식 | 앞 단원 전부 · 곱셈 공식 · **분모가 두 항인 유리화는 다항식의 곱셈부터** · 인수분해 | 근과 계수의 관계 |
  *
- * 시험이 «제곱근의 뜻과 성질» · «무리수와 실수» 문항의 발문과 해설을 이 표로 거른다(`gap2MidH.test.ts`).
+ * 시험이 «제곱근의 뜻과 성질» · «무리수와 실수» 문항의 발문과 해설을 이 표로 거르고, «다항식의 곱셈» 앞 단원의
+ * 문항에 분모가 두 항인 분수가 없는지 본다(`gap2MidH.test.ts` · `gap2MidI.test.ts` — fix-mid3b 1).
  */
 import { CHOICE_MARKS } from "../../problem/choiceCountRule";
 import { M } from "../chooseShared";
@@ -1079,9 +1080,10 @@ const DIGIT_ROWS: readonly DigitRow[] = [
   // 등호의 자리만 다른 다섯 짝에서 하나씩 바꿨다(fix-mid3a 6) — 검토 25 · 36 · 28 · 33 · 27
   { tag: "down", m: 8, k: 4, c: 13, dg: 1 },
   { tag: "down", m: 3, k: 3, c: 9, dg: 2 },
-  { tag: "down", m: 7, k: 5, c: 32, dg: 2 },
+  // 검토 36 · 33 — 경계의 제곱이 m 으로 나누어떨어지지 않아 등호를 반대로 넣어도 맞던 줄(fix-mid3b 2)
+  { tag: "down", m: 7, k: 11, c: 32, dg: 0 },
   { tag: "down", m: 5, k: 11, c: 31, dg: 0 },
-  { tag: "down", m: 5, k: 10, c: 33, dg: 3 },
+  { tag: "down", m: 5, k: 8, c: 33, dg: 0 },
   { tag: "down", m: 3, k: 25, c: 80, dg: 3 },
 ];
 export const DIGIT_CATALOG = fixedCatalog(DIGIT_ROWS, digitFrom);
@@ -1097,9 +1099,10 @@ const ROOT_PROD_ROWS: readonly RootProdRow[] = [
   // 나눗셈 꼴 — 두 조건이 모두 답을 가른다(fix-mid3a 8)
   { tag: "div", a: 8, b: 18, dg: 3 },
   { tag: "div", a: 12, b: 27, dg: 3 },
-  { tag: "div", a: 20, b: 45, dg: 3 },
+  // 검토 46 · 43 — 두 분모의 비가 4 : 9 인 줄이 다섯이라 둘을 바꿨다(fix-mid3b 6)
+  { tag: "div", a: 20, b: 125, dg: 4 },
   { tag: "div", a: 28, b: 63, dg: 4 },
-  { tag: "div", a: 24, b: 54, dg: 3 },
+  { tag: "div", a: 18, b: 32, dg: 4 },
   { tag: "div", a: 8, b: 50, dg: 3 },
 ];
 export const ROOT_PROD_CATALOG = fixedCatalog(ROOT_PROD_ROWS, rootProdFrom);
