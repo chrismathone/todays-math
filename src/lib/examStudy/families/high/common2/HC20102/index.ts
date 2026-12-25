@@ -6,6 +6,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { absPointMin } from "./abs-point-min";
+import { axisFourPoints } from "./axis-four-points";
+import { axisThreePoints } from "./axis-three-points";
 import { axisSumMin } from "./axis-sum-min";
 import { minGivenConstant } from "./min-given-constant";
 import { pathSquaresMin } from "./path-squares-min";
@@ -28,5 +31,8 @@ export const lesson: HighLessonSpecs = {
     rangeMinConstant,
     pathSquaresMin,
     rangePathMin,
+    absPointMin,
+    axisFourPoints,
+    axisThreePoints,
   ],
 };
