@@ -43,6 +43,7 @@
  * p25 (2026-12-25) — 도표 글은 익힐 낱말 둘이면 된다. 넷을 채우느라 첫 문장에 꾸미는 말이 붙었다(고2 묶음 7 의 도표 셋 가운데 둘).
  * p26 (2026-12-25) — 도표 글은 익힐 낱말이 없어도 된다. 둘로 낮춰도 중3 묶음 8 에서 되풀이됐다.
  * p27 (2026-12-25) — 검수자에게 해석은 바로잡은 문장으로 싣는다고 알린다. 모르고 돌려보내 해석에 괄호 메모가 붙었다(중2-8-31).
+ * p28 (2026-12-25) — 고등 요지 23문항(묶음 7 ~ 9) 가운데 11이 정답이 가장 긴 보기였다. p19 의 줄을 고등에는 절반에만 붙인다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -79,7 +80,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p27";
+export const PASSAGE_PROMPT_VERSION = "p28";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -259,6 +260,8 @@ export const writerSystem = (grade: PassageGrade) =>
   isMiddle(grade) ? MIDDLE_WRITER_SYSTEM : WRITER_SYSTEM;
 
 /** 중학교 글에만 붙는 줄 — 쓰지 않을 문법과 낱말의 울타리 */
+const LONG_GIST =
+  "요지의 오답 하나는 정답만큼 길거나 정답보다 조금 깁니다 — 가장 긴 보기가 늘 정답이면 읽지 않고 고릅니다";
 function middleLimits({ grade, questions }: UnitSlot): string[] {
   if (!isMiddle(grade)) return [];
   const later = laterPoints(grade);
@@ -283,11 +286,7 @@ function middleLimits({ grade, questions }: UnitSlot): string[] {
           `어법 · 어형으로 묻지 않습니다(${grade}이 아직 안 배워 기계가 돌려보냅니다): ${later.join(" · ")}`,
         ]
       : []),
-    ...(questions.some(({ type }) => type === "gist")
-      ? [
-          "요지의 오답 하나는 정답만큼 길거나 정답보다 조금 깁니다 — 가장 긴 보기가 늘 정답이면 읽지 않고 고릅니다",
-        ]
-      : []),
+    ...(questions.some(({ type }) => type === "gist") ? [LONG_GIST] : []),
     "낱말: 초등학교 낱말과 익힐 낱말로 거의 다 씁니다. 그보다 어려운 말은 글의 소재에 꼭 필요한 것 두셋만 씁니다",
     "glossary 는 익힐 낱말 · 숙어와 이 학년이 모를 말로 열둘에서 열여섯 개입니다. 초등학교 낱말이 아니면 쉬워 보여도(yard · empty · shape · stick) 넣고, 초등학교 낱말(water · market · soft)은 넣지 않습니다",
   ];
@@ -305,6 +304,11 @@ function heightLines(slot: UnitSlot): string[] {
       ? [
           "제목의 오답 하나나 둘은 정답보다 짧습니다 — 가장 짧은 보기가 늘 정답이면 읽지 않고 고릅니다",
         ]
+      : []),
+    // 모두에 붙이면 가장 긴 보기가 답인 적이 없어진다(중학교 24문항 가운데 0) — 절반에만
+    ...((slot.batch + slot.number) % 2 &&
+    slot.questions.some(({ type }) => type === "gist")
+      ? [LONG_GIST]
       : []),
     ...heightLine(slot),
   ];

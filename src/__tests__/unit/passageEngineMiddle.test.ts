@@ -846,8 +846,21 @@ describe("중학교 지시문", () => {
         expect(
           /요지의 오답 하나는 정답만큼 길/.test(writerPrompt(slot, scenario)),
         ).toBe(slot.questions.some(({ type }) => type === "gist"));
-    for (const slot of planBatch("고1", 1))
-      expect(writerPrompt(slot, scenario)).not.toMatch(/요지의 오답 하나는/);
+  });
+  it("고등 요지는 절반에만 그 줄을 붙인다 — 스물셋 가운데 열하나가 정답이 가장 길었고, 모두에 붙이면 거꾸로 가장 긴 것이 답이 아니게 된다", () => {
+    for (const grade of HIGH_GRADES) {
+      const told = [7, 8, 9, 10, 11, 12].flatMap((batch) =>
+        planBatch(grade, batch).map((slot) => ({
+          gist: slot.questions.some(({ type }) => type === "gist"),
+          line: /요지의 오답 하나는 정답만큼 길/.test(
+            writerPrompt(slot, scenario),
+          ),
+        })),
+      );
+      expect(told.some(({ gist, line }) => line && !gist)).toBe(false);
+      const gists = told.filter(({ gist }) => gist);
+      expect(gists.filter(({ line }) => line)).toHaveLength(gists.length / 2);
+    }
   });
   it("고등 제목에는 정답보다 짧은 오답을 두라고 알린다 — 정답이 가장 짧은 문항이 서른 가운데 열둘이었다", () => {
     for (const grade of [...HIGH_GRADES, ...MIDDLE_GRADES])
