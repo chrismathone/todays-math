@@ -4,10 +4,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { lineMove } from "./lineMove";
 import { onFigure } from "./onFigure";
 import { pointMove } from "./pointMove";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20118",
-  specs: [pointMove, onFigure],
+  specs: [pointMove, onFigure, lineMove],
 };
