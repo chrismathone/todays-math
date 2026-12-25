@@ -12,6 +12,7 @@ import { divisorMultipleMix } from "./divisor-multiple-mix";
 import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
 import { symdiffRoster } from "./symdiff-roster";
+import { symdiffLetter } from "./symdiff-letter";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffVennSum } from "./symdiff-venn-sum";
 import { unionInMultiple } from "./union-in-multiple";
@@ -28,5 +29,6 @@ export const lesson: HighLessonSpecs = {
     capSubsetCount,
     unionInMultiple,
     divisorMultipleMix,
+    symdiffLetter,
   ],
 };
