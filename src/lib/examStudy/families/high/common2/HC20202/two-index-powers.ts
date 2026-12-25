@@ -92,12 +92,17 @@ export const twoIndexPowers = spec<A>({
     when: "같은 값이 있어 원소가 짝의 수보다 적다.",
     branch: "지수가 자연수 전체 / 범위가 있다",
     load: "짝 열여섯 이하",
-    each: () => {
-      const out: A[] = [];
-      for (const range of [0, 3, 2])
-        for (let f = 0; f < FORMS.length; f += 1) out.push([f, range]);
-      return out;
-    },
+    // 재검토 HC20202a(결정 14 · 19 · 붙임 2 의 17 · 18): 216(= 220, 지수가 자연수 전체면 iᵐiⁿ 이 iᵐ 과 상관없이 네 값) ·
+    // 217(= 224, «3 이하»가 쓸모없음)을 빼고, 218(i²ᵐ+i²ⁿ)은 응용으로 옮겨 아래 `twoIndexEvenPowers` 가 낸다.
+    each: () => [
+      [3, 3],
+      [0, 0],
+      [5, 3],
+      [0, 3],
+      [3, 0],
+      [1, 3],
+      [4, 0],
+    ],
     test: (f, range) => {
       const v = valuesM1(f, range);
       return (
@@ -153,5 +158,69 @@ export const twoIndexPowers = spec<A>({
     const F = FORMS[fi]!;
     const firstPair = eq(F.show("i", "i"), parse(gTex(F.f(iPow(1), iPow(1)))));
     return res(seen.size, [firstPair, seen.size], [K * K]);
+  },
+});
+
+/** i²ᵐ+i²ⁿ — i²ᵐ = (−1)ᵐ 이라 값이 ±1 뿐이어서 바로 나온다(재검토 HC20202a 붙임 2 «난도»: 응용). */
+const EVEN = FORMS.length - 1;
+// 숫자를 걷은 발문의 꼴이 i^m+i^n(220)과 같아지지 않게 (iᵐ)²+(iⁿ)² 로 쓴다
+const EVEN_TEX = "(i^m)^2+(i^n)^2";
+export const twoIndexEvenPowers = spec<A>({
+  key: "two-index-even-powers",
+  format: "단답형",
+  difficulty: "응용",
+  title: "짝수 지수로 만든 i 의 거듭제곱의 집합의 원소의 개수",
+  ability: "problem_solving",
+  plan: "(iᵐ)² = (−1)ᵐ 이므로 (iᵐ)², (iⁿ)² 이 가질 수 있는 값은 1 또는 −1 이다. 값의 짝마다 더해 같은 값을 한 번만 센다.",
+  why: "지수가 짝수이면 값이 둘뿐임을 알고, 짝마다 더한 값 가운데 같은 것을 묶어 센다.",
+  concepts: [3],
+  pre: [I_POWERS],
+  bundle: "D",
+  prompt:
+    "집합 $A=\\{@\\mid m, n\\text{은 자연수}\\}$에 대하여 $n(A)$의 값을 구하시오. (단, $i=\\sqrt{-1}$)",
+  args: [],
+  more: {
+    domain: "(iᵐ)²+(iⁿ)² 하나(지수는 자연수 전체)",
+    when: "같은 값이 있어 원소가 짝의 수보다 적다.",
+    branch: "지수가 자연수 전체",
+    load: "값의 짝 넷",
+    each: () => [[EVEN, 0]],
+    test: () => false,
+    // 공용 고르기의 갈래 상한은 count 의 절반이라 count 1 이면 0 이 되어 아무것도 못 고른다 — 2 로 두면 한 문항을 낸다
+    count: 2,
+    twin: (f, range) => `${f},${range}`,
+    // 묶음 D 의 판단(같은 값은 한 원소)을 빼면 값의 짝 넷을 센다
+    drop: () => "$4$",
+  },
+  make(f) {
+    const v = valuesM1(f, 0);
+    const F = v.F;
+    return {
+      branch: "지수가 자연수 전체",
+      form: 0,
+      slots: [EVEN_TEX],
+      answer: `$${v.distinct.length}$`,
+      steps: [
+        "$i^2=-1$이므로 $(i^m)^2=(i^2)^m=(-1)^m$이다. 따라서 $(i^m)^2$, $(i^n)^2$이 가질 수 있는 값은 각각 $1$ 또는 $-1$이다.",
+        `$m=n=1$이면 $${F.show("i", "i")}=${gTex(F.f(iPow(1), iPow(1)))}$이고, 값의 짝마다 더하면 $1+1=2$, $1+(-1)=0$, $(-1)+1=0$, $(-1)+(-1)=-2$이다.`,
+        `같은 값은 한 원소이므로 서로 다른 값은 $${v.distinct
+          .map(gTex)
+          .sort((a, b) => Number(a) - Number(b))
+          .join(", ")}$의 $${v.distinct.length}$개이다.`,
+        `따라서 $n(A)=${v.distinct.length}$이다.`,
+      ],
+    };
+  },
+  check(slots) {
+    need(String(slots[0]) === EVEN_TEX, "식의 꼴을 읽을 수 없다");
+    const fi = EVEN;
+    // 지수 m, n 을 1 ~ 12 까지 직접 대어 센다
+    const seen = new Set<string>();
+    for (let m = 1; m <= 12; m += 1)
+      for (let n = 1; n <= 12; n += 1)
+        seen.add(key(FORMS[fi]!.f(iPow(m), iPow(n))));
+    const F = FORMS[fi]!;
+    const firstPair = eq(F.show("i", "i"), parse(gTex(F.f(iPow(1), iPow(1)))));
+    return res(seen.size, [firstPair, seen.size]);
   },
 });

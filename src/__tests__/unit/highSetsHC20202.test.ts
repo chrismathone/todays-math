@@ -446,8 +446,10 @@ describe("HC20202", () => {
     const s = spec("abs-quadratic-count");
     for (const a of usable(s)) {
       const item = s.make(...a);
-      const m = /^x\^2-(\d+)x([+-]\d+)$/.exec(String(item.slots[0]))!;
-      const [p, c, k] = [Number(m[1]), Number(m[2]), Number(item.slots[1])];
+      // x 의 계수는 음수일 수도 있다(재검토 HC20202a — 평행이동해 근에 음수가 든 문항)
+      const m = /^x\^2([+-]\d*)x([+-]\d+)?$/.exec(String(item.slots[0]))!;
+      const b = m[1] === "+" ? 1 : m[1] === "-" ? -1 : Number(m[1]);
+      const [p, c, k] = [-b, m[2] ? Number(m[2]) : 0, Number(item.slots[1])];
       let n = 0;
       for (let x = -50; x <= 50; x += 1) {
         const v = Math.abs(x * x - p * x + c);
@@ -456,7 +458,10 @@ describe("HC20202", () => {
       expect(item.answer).toBe(`$${n}$`);
       const errs = item.steps
         .filter((l): l is [string, string, string, string] => Array.isArray(l))
-        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+        .flatMap((l) =>
+          [...l[3].matchAll(/답 \$(-?\d+)\$/g)].map((x) => Number(x[1])),
+        );
+      expect(errs.length).toBe(4);
       for (const e of errs) expect(e).not.toBe(n);
     }
   });
@@ -564,8 +569,9 @@ describe("HC20202", () => {
 
   it("abs-sum-classify: k 마다 해를 따로 구해 센 합이 답이고, 흔한 오류 셋은 서로 다르고 정답과도 다르다", () => {
     const s = spec("abs-sum-classify");
-    for (const a of usable(s) as [number, number, number][]) {
-      const [p, d, N] = a;
+    for (const a of usable(s) as [number, number, number, number][]) {
+      // 묻는 것: 0 n(A_k) 의 합 · 1 유한집합인 k 의 개수(재검토 HC20202a — 공집합도 유한집합)
+      const [p, d, N, ask] = a;
       const q = p + d;
       let sum = 0;
       for (let k = 1; k <= N; k += 1) {
@@ -573,7 +579,7 @@ describe("HC20202", () => {
         let hits = 0;
         for (let x = 2 * (p - N); x <= 2 * (q + N); x += 1)
           if (Math.abs(x / 2 - p) + Math.abs(x / 2 - q) === k) hits += 1;
-        if (hits <= 2) sum += hits;
+        if (hits <= 2) sum += ask === 1 ? 1 : hits;
       }
       const item = s.make(...a);
       expect(item.answer).toBe(`$${sum}$`);

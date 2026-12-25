@@ -1,5 +1,5 @@
 /**
- * HC20202 B10 — 자연수 k 에 대하여 a^k 을 m 으로 나눈 나머지 r_k 의 집합 {r_k ∣ k 는 자연수} 의 원소의 개수(심화하 단답형).
+ * HC20202 B10 — 자연수 k 에 대하여 a^k 을 m 으로 나눈 나머지 r_k 의 집합 {r_k ∣ k 는 자연수} 의 원소의 개수(응용 단답형 · 재검토 HC20202a: 판단이 «되풀이» 하나라 응용).
  * k 는 끝없이 많지만 나머지는 0 ~ m−1 뿐이라 유한집합이다. a^{k+1} = a·a^k 이므로 r_{k+1} 은 a·r_k 를 m 으로 나눈
  * 나머지이고, 한 번 같은 나머지가 나오면 그 뒤로 되풀이된다. 판단 둘: 나머지의 되풀이를 알아보는 것 · a 와 m 이 서로 나누어지는
  * 약수를 가지면 처음 몇 개가 되풀이 밖에 남거나 나머지 0 이 원소가 되는 것(되풀이의 시작을 처음 나머지로 보면 틀린다).
@@ -23,7 +23,7 @@ export function seqB10(a: number, m: number): [number[], number] {
 export const powerRemainderSet = spec<A>({
   key: "power-remainder-set",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "거듭제곱을 나눈 나머지의 집합의 원소의 개수",
   ability: "reasoning",
   plan: "앞의 나머지에 a 를 곱해 m 으로 나눈 나머지로 다음 나머지를 구하고, 같은 나머지가 다시 나오면 그 뒤는 되풀이됨을 써서 원소를 모은다.",

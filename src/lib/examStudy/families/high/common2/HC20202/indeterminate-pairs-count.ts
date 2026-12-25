@@ -75,15 +75,18 @@ export const indeterminatePairsCount = spec<A>({
     when: "경계(D=0)에 닿는 (a, b) 가 있고 답이 0 이 아니다.",
     branch: "공집합 / 원소 둘",
     load: "a 의 값 여섯 이하",
-    each: () => {
-      const out: A[] = [];
-      for (let fi = 0; fi < FORMS.length; fi += 1)
-        for (const ask of [0, 1])
-          for (let N = 3; N <= 7; N += 1)
-            for (const j of [0, 2, 4])
-              out.push([fi, ask, N, 3 + ((fi * 5 + ask * 3 + N * 2 + j) % 7)]);
-      return out;
-    },
+    // 재검토 HC20202a(결정 14 · 붙임 2 의 24): 식과 b 의 상한이 같고 a 의 상한만 1 다른 짝(175 = 183 · 177 = 179)에서
+    // 183 · 177 을 뺀 여덟을 적어 둔다.
+    each: () => [
+      [0, 1, 6, 4],
+      [0, 0, 4, 8],
+      [2, 0, 4, 7],
+      [0, 1, 7, 6],
+      [2, 0, 4, 9],
+      [0, 1, 7, 8],
+      [0, 0, 3, 9],
+      [0, 0, 3, 6],
+    ],
     test: (fi, ask, N, M) => {
       const t = partsM4(fi, ask, N, M);
       const [c, e] = FORMS[fi]!;

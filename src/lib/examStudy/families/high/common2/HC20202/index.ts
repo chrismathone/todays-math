@@ -18,7 +18,7 @@ import { inequalitySetCount } from "./inequality-set-count";
 import { letterDedupTwo } from "./letter-dedup-two";
 import { orderedPairsRecover } from "./ordered-pairs-recover";
 import { systemIntegerCount } from "./system-integer-count";
-import { twoIndexPowers } from "./two-index-powers";
+import { twoIndexEvenPowers, twoIndexPowers } from "./two-index-powers";
 import { boundedButInfinite } from "./bounded-but-infinite";
 import { sumsetCountLetter } from "./sumset-count-letter";
 import { countArithmeticRange } from "./count-arithmetic-range";
@@ -59,6 +59,7 @@ export const lesson: HighLessonSpecs = {
     countToRange,
     divisorCountEquals,
     twoIndexPowers,
+    twoIndexEvenPowers,
     absSumClassify,
     indeterminatePairsCount,
     finiteByLeadingCoefficient,
