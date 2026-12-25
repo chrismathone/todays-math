@@ -848,6 +848,18 @@ describe("중학교 지시문", () => {
     for (const slot of planBatch("고1", 1))
       expect(writerPrompt(slot, scenario)).not.toMatch(/요지의 오답 하나는/);
   });
+  it("고등 제목에는 정답보다 짧은 오답을 두라고 알린다 — 정답이 가장 짧은 문항이 서른 가운데 열둘이었다", () => {
+    for (const grade of [...HIGH_GRADES, ...MIDDLE_GRADES])
+      for (const slot of planBatch(grade, 1))
+        expect(
+          /제목의 오답 하나나 둘은 정답보다 짧/.test(
+            writerPrompt(slot, scenario),
+          ),
+        ).toBe(
+          HIGH_GRADES.some((high) => high === grade) &&
+            slot.questions.some(({ type }) => type === "title"),
+        );
+  });
   it("글을 가린 시험에 영영풀이는 넣지 않는다 — 낱말만 알면 글 없이 풀린다", () => {
     const marked = TEXT.replace("a tiny snail", "a [[1.u|tiny|tiny]] snail");
     const slot = slotFor({

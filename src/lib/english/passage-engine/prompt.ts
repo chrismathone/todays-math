@@ -37,6 +37,8 @@
  * p20 (2026-12-25) — 고3 첫 원고 일곱을 평가원 설명문 24편과 같은 자로 재고: 길이가 192 대 158낱말, 기본 어휘 밖의 낱말이 1% 대 7%
  *   였다. 길이의 폭을 고치고, 목표 낱말을 쓰는 쪽의 버릇(1.15배)만큼 낮춰 알리고, 고2 · 고3 설명문에 낱말의 높이를 둔다.
  * p21 (2026-12-25) — 고2 학력평가 한 회를 재어 고2 의 기준을 올리고, 기본 어휘 밖의 말을 glossary 에 싣는 것을 미리 알린다.
+ * p22 (2026-12-25) — 고2 · 고3 설명문에 기본 어휘 밖의 말을 후보로 직접 건넨다(비율만 높여 알려서는 그대로였다).
+ * p23 (2026-12-25) — 고등 제목 30문항 가운데 12가 정답이 가장 짧은 보기였다(가장 긴 것은 2). 고등 지시문에만 한 줄.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -72,7 +74,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p22";
+export const PASSAGE_PROMPT_VERSION = "p23";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -277,7 +279,15 @@ function heightLines(slot: UnitSlot): string[] {
   // 고3 첫 원고 열넷이 모두 이것으로 한 번씩 되돌아왔다 — 쓰는 이는 semester 가 목록 밖인 줄 모른다
   const gloss =
     "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
-  return [gloss, ...heightLine(slot)];
+  return [
+    gloss,
+    ...(slot.questions.some(({ type }) => type === "title")
+      ? [
+          "제목의 오답 하나나 둘은 정답보다 짧습니다 — 가장 짧은 보기가 늘 정답이면 읽지 않고 고릅니다",
+        ]
+      : []),
+    ...heightLine(slot),
+  ];
 }
 /**
  * 비율만 높여 알려서는(겨냥 6% → 8%) 가운데값이 4% 그대로였다 — 익힐 낱말 14개가 거의 다 기본 어휘라 그쪽으로 끌렸다(12-25).

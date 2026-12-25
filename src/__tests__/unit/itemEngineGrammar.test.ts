@@ -71,6 +71,8 @@ describe("해설이 짚는 선행사", () => {
     // 관심을 끄는 것은 호랑이만이 아니다
     "Money favors hunters such as lions and tigers, whose images attract attention.",
     "They lose the noises and vibrations that used to warn us.",
+    // 신청 방법을 말하는 것은 우리가 아니라 카드다
+    "He was reading the card on the cage that explained the rules.",
   ])("어느 명사인지 가를 수 없으면 짚지 않는다 — %s", (sentence) => {
     expect(said(sentence)).toBe(true);
     expect(whys(sentence)).toBe("");
@@ -79,6 +81,18 @@ describe("해설이 짚는 선행사", () => {
         .map(({ why }) => why)
         .join(" "),
     ).not.toMatch(/선행사가 (?:단수|복수) 명사\(/);
+  });
+});
+
+describe("관계절 동사의 수 — 앞에 명사가 둘일 때", () => {
+  const asked = (sentence: string) =>
+    grammarHits(sentence).filter(({ rule }) => rule === "agree-relative");
+  it("두 명사의 수가 다르면 동사의 수를 바꿔도 말이 되므로 묻지 않는다", () => {
+    // 길이 굽은 것으로도, 가게들이 늘어선 것으로도 읽힌다
+    expect(asked("He knows the shops near the road that bends.")).toEqual([]);
+    expect(asked("He knows the shop near the road that bends.")).toHaveLength(
+      1,
+    );
   });
 });
 

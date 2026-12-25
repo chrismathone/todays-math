@@ -310,6 +310,37 @@ describe("한 글에서 여러 문항", () => {
         cut,
       ),
     ).toBe(false);
+    // 단어 배열 — 이미 영작이나 배열로 묻는 문장의 토막이면 되풀이다
+    const written = [
+      "Aim well. [[5.k|우리말|People may work hard for goals that do not matter to them]]. Rest.",
+    ];
+    const order = (marked: string) => made("word_order", marked);
+    expect(
+      alreadyAsked(
+        order(
+          "Aim well. People may work hard for [[1.o||goals that do not matter to them]]. Rest.",
+        ),
+        written,
+      ),
+    ).toBe(true);
+    expect(
+      alreadyAsked(
+        order(
+          "[[1.o||Aim well]]. People may work hard for goals that do not matter to them. Rest.",
+        ),
+        written,
+      ),
+    ).toBe(false);
+    // 어법은 그 문장 안의 다른 것을 묻는다
+    expect(
+      alreadyAsked(
+        made(
+          "grammar",
+          "Aim well. People may work hard for goals that [[1.1|does|do]] not matter to them. Rest.",
+        ),
+        written,
+      ),
+    ).toBe(false);
     // 어형 바꾸기 — 셋 가운데 하나만 같으면 다른 문항이다
     const forms = ["[[1.a|(go)|went]] [[1.b|(see)|saw]] [[1.c|(be)|was]]"];
     expect(
@@ -1417,6 +1448,15 @@ describe("단어 배열", () => {
         "프랑스에서 그것은 주요리에 앞서 나오는 이야기이다.",
       )!.question.open!.answers[0],
     ).toMatch(/story.*course/);
+  });
+  it("목적어와 그것을 받는 it 이 한 토막에 들면 자리를 바꿔도 말이 되므로 묻지 않는다", () => {
+    // understands it without requiring them to change their emotional state
+    const asked = (state: string) =>
+      order(`The song understands ${state} without asking him to change it.`)
+        ?.question.open!.answers[0] ?? "";
+    expect(asked("their emotional state")).not.toMatch(/state.*change it/);
+    // 수가 다르면 it 은 그 목적어가 아니다
+    expect(asked("their emotional needs")).toMatch(/needs.*change it/);
   });
   it("동사의 목적어가 쉼표 너머에 있으면 그 앞에서 자르지 않는다", () => {
     expect(

@@ -110,12 +110,13 @@ const MEASURE = set(
 );
 /**
  * 해설에서 선행사를 짚는 말 — «a sheet of paper» 는 of 로 이어진 말까지. 두 명사 가운데 어느 쪽인지 글자로는 가를 수 없는 자리
- * («the account of a firm that would have stayed safe» · «lions and tigers, whose …»)에서는 짚지 않는다(빈 글).
+ * («the account of a firm that would have stayed safe» · «the card on the cage that explained …» · «lions and tigers, whose …»)에서는
+ * 짚지 않는다(빈 글).
  */
 function antecedent(s: string, t: Token[], noun: number): string {
   let from = phraseStart(t, noun);
-  while (t[from - 1]?.low === "of" && t[from - 2]?.tag === "noun") {
-    if (!MEASURE.has(t[from - 2].low)) return "";
+  while (t[from - 1]?.tag === "prep" && nominal(t[from - 2])) {
+    if (t[from - 1].low !== "of" || !MEASURE.has(t[from - 2].low)) return "";
     from = phraseStart(t, from - 2);
   }
   if (/^(?:and|or|nor)$/.test(t[from - 1]?.low ?? "") && nominal(t[from - 2]))
@@ -337,6 +338,13 @@ export const RULES: readonly Rule[] = [
         if (groupActs(noun, v, t[i + 1])) return [];
         const front = phraseStart(t, i - 2);
         if (t[front - 1]?.low === "of" && t[front - 2]?.number !== number)
+          return [];
+        // «the shops near the road that bends» — bend 로 바꾸면 가게들의 이야기로 읽힌다
+        if (
+          t[front - 1]?.tag === "prep" &&
+          t[front - 2]?.tag === "noun" &&
+          t[front - 2].number !== number
+        )
           return [];
         if (t.slice(0, i - 2).some(({ low }) => low === "one" || low === "it"))
           return []; // one of the … that · it is … that

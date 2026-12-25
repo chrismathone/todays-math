@@ -1604,6 +1604,22 @@ const wordOrder: Generator = (passage, ask, random) => {
           )
         )
           continue;
+        // understands their emotional state without requiring them to change it — 목적어와 그것을 받는 it 을 맞바꿔도 같은 뜻이 된다
+        const again = span.findIndex(
+          ({ low }, i) =>
+            i > verbAt &&
+            low === (span[verbAt - 1]?.number === "pl" ? "them" : "it") &&
+            span[i - 1].tag === "verb",
+        );
+        if (
+          verbAt > 0 &&
+          again > 0 &&
+          tokens[start - 1]?.tag === "verb" &&
+          !span
+            .slice(verbAt, again)
+            .some(({ tag }) => tag === "that" || tag === "wh")
+        )
+          continue;
         const adjectives = span.filter(({ tag }) => tag === "adj").length;
         if (adjectives > 2) continue;
         const worth = ({ rule, own }: GrammarHit) =>
@@ -1979,8 +1995,32 @@ function changedSpots(marked: string): string[] {
   }
   return out;
 }
+/** 통째로 쓰게 하는 토막(영작 · 배열)의 낱말 자리 — [처음, 끝) */
+function writtenSpans(marked: string): [number, number][] {
+  const out: [number, number][] = [];
+  let before = "";
+  let from = 0;
+  for (const found of marked.matchAll(/\[\[([^\]]*)\]\]/g)) {
+    const [name, , right = ""] = found[1].split("|");
+    before += marked.slice(from, found.index);
+    from = found.index + found[0].length;
+    if (/\.[ko]$/.test(name)) {
+      const start = wordCount(before);
+      out.push([start, start + wordCount(right)]);
+    }
+    before += right;
+  }
+  return out;
+}
 /** 그 글에 이미 딸린 문항이 묻는 자리인가 — 묻는 자리의 절반이 넘게 같으면 되풀이다. `texts` 는 원래 문항의 표시된 글 */
 export function alreadyAsked(made: Made, texts: readonly string[]): boolean {
+  const written = texts.flatMap(writtenSpans);
+  if (
+    writtenSpans(made.marked).some(([a, b]) =>
+      written.some(([c, d]) => (Math.min(b, d) - Math.max(a, c)) * 2 > b - a),
+    )
+  )
+    return true;
   const own = changedSpots(made.marked);
   const taken = new Set(texts.flatMap(changedSpots));
   return own.filter((spot) => taken.has(spot)).length * 2 > own.length;
