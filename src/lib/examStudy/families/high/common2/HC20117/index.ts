@@ -9,6 +9,7 @@ import { areaChord } from "./areaChord";
 import { chordLine } from "./chordLine";
 import { contactOut } from "./contactOut";
 import { lengthConst } from "./lengthConst";
+import { minLength } from "./minLength";
 import { slopeSum } from "./slopeSum";
 import { tangentAngle } from "./tangentAngle";
 import { tangentLength } from "./tangentLength";
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     areaChord,
     tangentAngle,
     tangentWritten,
+    minLength,
   ],
 };
