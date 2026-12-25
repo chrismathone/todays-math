@@ -266,6 +266,8 @@ export const ratioCircle = spec<Args>({
       const s = solve(...a);
       return [
         `h2f12:ratio:${m}:${k}|${unit(b1 - a1, b2 - a2)}`,
+        // 총괄 답 5 — «두 점 사이의 거리와 비»는 12-1 · 12-8 · 12-10 에서 한 번씩
+        `h2f12:ratiodist:${m}:${k}|${s.L}`,
         circleKey(s.cx, s.cy, s.r2),
       ];
     },
