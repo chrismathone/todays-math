@@ -30,6 +30,8 @@ import { fofGraph } from "./fofGraph";
 import { fofCount } from "./fofCount";
 import { pieceSelf } from "./pieceSelf";
 import { pieceArea } from "./pieceArea";
+import { selfMin } from "./selfMin";
+import { composeMinK } from "./composeMinK";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -55,5 +57,7 @@ export const lesson: HighLessonSpecs = {
     fofCount,
     pieceSelf,
     pieceArea,
+    selfMin,
+    composeMinK,
   ],
 };

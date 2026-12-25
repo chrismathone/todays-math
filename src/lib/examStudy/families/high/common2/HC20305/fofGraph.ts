@@ -55,7 +55,15 @@ const missed = (L: Line, c: number) =>
       .map((h) => h.x),
   );
 
-export function solveFG(...[inner, ys, k]: A) {
+// each 가 후보 6만여 개를 모두 풀고 test 가 다시 푼다 — 같은 (안쪽, 높이, k) 는 한 번만 푼다(차시 시험의 시간)
+const solved = new Map<string, ReturnType<typeof solveRaw>>();
+export function solveFG(...a: A) {
+  const key = `${a[0]}|${a[1]}|${a[2]}`;
+  let r = solved.get(key);
+  if (!r) solved.set(key, (r = solveRaw(...a)));
+  return r;
+}
+function solveRaw(...[inner, ys, k]: A) {
   const L = lineOf(inner, ys);
   const T = roots(L, k);
   const per = T.map((t) => ({ t, n: roots(L, t).length }));
@@ -104,9 +112,15 @@ export function solveFG(...[inner, ys, k]: A) {
     ] as [number, string][],
   };
 }
+const valued = new Map<string, ReturnType<typeof realValues>>();
 const valuesOf = (...a: A) => {
-  const r = solveFG(...a);
-  return realValues(r.ans, r.misreads);
+  const key = `${a[0]}|${a[1]}|${a[2]}`;
+  let v = valued.get(key);
+  if (!v) {
+    const r = solveFG(...a);
+    valued.set(key, (v = realValues(r.ans, r.misreads)));
+  }
+  return v;
 };
 const fmt = (v: number) => {
   for (const d of [1, 2, 3, 4, 6, 8, 12]) {

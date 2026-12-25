@@ -94,13 +94,19 @@ export function quarticRoots(cs: readonly number[]) {
     return [r * Math.cos(1 + j), r * Math.sin(1 + j)] as Z;
   });
   for (let it = 0; it < 600; it++) {
-    zs = zs.map((z, i) => {
+    const next = zs.map((z, i) => {
       let den: Z = [1, 0];
       zs.forEach((w, j) => {
         if (j !== i) den = mul(den, sub(z, w));
       });
       return sub(z, div(ev(z), den));
     });
+    // 다 모였으면 멈춘다(차시 시험의 시간) — 실근을 가르는 문턱 1e-4 보다 한참 작다
+    const moved = Math.max(
+      ...next.map((z, i) => Math.hypot(z[0] - zs[i]![0], z[1] - zs[i]![1])),
+    );
+    zs = next;
+    if (moved < 1e-13) break;
   }
   return zs;
 }
