@@ -58,9 +58,9 @@ export function fiveLeaks(five: readonly number[], T: number) {
   return { centre, idle, vote: voted === T };
 }
 
-type Pair = readonly [number, number];
+export type Pair = readonly [number, number];
 /** 문장 하나 — 참 · 실수했을 때의 판단 · 실수의 이름 · 풀이 */
-type Stmt = {
+export type Stmt = {
   text: string;
   truth: (a: number, b: number) => boolean;
   slip: (a: number, b: number) => boolean;
@@ -71,7 +71,7 @@ type Stmt = {
 const sgnWord = (v: number) => (v > 0 ? "양수" : "음수");
 
 /** 문장 넷의 <보기> 한 문항 — 참 · 거짓과 실수의 조합을 값으로 정한다 */
-function judgeFrom(o: {
+export function judgeFrom(o: {
   key: string;
   tag: string;
   head: string;
@@ -83,6 +83,11 @@ function judgeFrom(o: {
   core: string;
   /** 정답 번호(1 ~ 5) — 줄마다 정한다 */
   at: number;
+  /**
+   * 다수결 조합이 정답인 보기 다섯을 먼저 고른다(r14 검토 — «다수결은 답이 아니다»가 실마리가 되지 않게
+   * 유형 안에 조금 섞는다). 주지 않으면 r13 과 같이 다수결이 정답이 아닌 것을 먼저 고른다.
+   */
+  vote?: boolean;
 }): Built {
   if (o.stmts.length !== 4) throw new Error("문장 넷");
   if (o.pairs.length < 4) throw new Error("넣어 볼 값이 모자란다");
@@ -140,7 +145,15 @@ function judgeFrom(o: {
           if (leak.centre || leak.idle) continue;
           picks.push({ w, five, vote: leak.vote, mix: Math.abs(singles - 2) });
         }
-  picks.sort((p, q) => Number(p.vote) - Number(q.vote) || p.mix - q.mix);
+  const want = o.vote === true;
+  picks.sort(
+    (p, q) =>
+      Number(p.vote !== want) - Number(q.vote !== want) || p.mix - q.mix,
+  );
+  if (o.vote !== undefined && picks[0] && picks[0].vote !== o.vote)
+    throw new Error(
+      `다수결이 ${o.vote ? "정답인" : "정답이 아닌"} 보기 다섯을 못 고른다`,
+    );
   const best = picks[0];
   if (!best)
     throw new Error(
