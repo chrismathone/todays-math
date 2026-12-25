@@ -28,12 +28,25 @@ import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 
 const IDS = ["M3-140", "M3-128", "M3-121", "M3-147"] as const;
-const CAP = 12;
+/** 유형마다 싣는 수 — M3-121 은 `quad` 꼴을 D-100 ⑶ 으로 걷어 `two` 여섯만(총괄 msg_28878a36cbeb) */
+const CAPS: Record<(typeof IDS)[number], number> = {
+  "M3-140": 12,
+  "M3-128": 12,
+  "M3-121": 6,
+  "M3-147": 12,
+};
+/** 꼴의 수 — 걷은 유형은 하나 */
+const SHAPES: Record<(typeof IDS)[number], number> = {
+  "M3-140": 2,
+  "M3-128": 2,
+  "M3-121": 1,
+  "M3-147": 2,
+};
 describeGapPages(
   "midL",
   GAP2_MID_L,
   [...IDS],
-  Object.fromEntries(IDS.map((id) => [id, Math.ceil(CAP * 0.8)])),
+  Object.fromEntries(IDS.map((id) => [id, Math.ceil(CAPS[id] * 0.8)])),
 );
 
 const CATALOGS = {
@@ -122,24 +135,29 @@ const CELL = 28;
 
 describe("midL — 싣는 수와 목록", () => {
   it.each(IDS)(
-    "%s — 꼴마다 6 이하 · 꼴 둘 이상 · 유형 12 · 적재기가 모두 모은다 · 답이 겹치지 않는다",
+    "%s — 꼴마다 6 이하 · 꼴의 수 · 유형의 수 · 적재기가 모두 모은다 · 답이 겹치지 않는다",
     (id) => {
+      const CAP = CAPS[id];
       const cat = CATALOGS[id].catalog();
       expect(cat.items).toHaveLength(CAP);
       const perTag = new Map<string, number>();
       for (const it of cat.items)
         perTag.set(it.tag, (perTag.get(it.tag) ?? 0) + 1);
       for (const n of perTag.values()) expect(n).toBeLessThanOrEqual(6);
-      expect(perTag.size).toBeGreaterThanOrEqual(2);
+      expect(perTag.size).toBe(SHAPES[id]);
       expect(targetOf(id).variants).toBe(CAP);
       expect(planned(id)).toHaveLength(CAP);
       expect(
         new Set(problems(id).map((p) => p.content)).size,
       ).toBeLessThanOrEqual(CAP);
-      // 꼴 안에서 답이 겹치지 않는다(꼴이 다르면 묻는 것이 달라 같아도 된다)
+      // 꼴 안에서 답이 겹치지 않는다(꼴이 다르면 묻는 것이 달라 같아도 된다).
+      // tilt 는 검토 3-1 의 수 그대로 — 단답형만이고 주는 한 변이 모두 달라 답(1 · 3)이 둘씩 겹친다
       const answers = CATALOGS[id]
         .built()
-        .map((b) => `${b.body.answer}|${b.tag}`);
+        .map(
+          (b) =>
+            `${b.body.answer}|${b.tag}${b.tag === "tilt" ? `|${b.key}` : ""}`,
+        );
       expect(new Set(answers).size).toBe(CAP);
     },
   );
@@ -233,7 +251,7 @@ describe("midL — 이름 붙은 실수", () => {
           ).toBe(true);
       }
     expect(rows).toHaveLength(short + derivedN * 2);
-    expect(short + derivedN).toBe(IDS.length * CAP);
+    expect(short + derivedN).toBe(IDS.reduce((s, id) => s + CAPS[id], 0));
     for (const r of rows)
       expect(
         (r as { figureSpec?: unknown }).figureSpec,
@@ -279,19 +297,25 @@ describe("midL — 정답을 따로 구한다", () => {
       expect(near(latexValue(expr, { a, b: bb }), b.answer), b.key).toBe(true);
     }
   });
-  it("tilt — x² + (s−x)² = S 를 s 를 1/1000 씩 올려 가며 맞춘다 · 그림의 AE : AB = x : s", () => {
+  it("tilt — 0 < x < s/2 에서 x² + (s−x)² = S 를 x 를 1/1000 씩 올려 가며 맞춘다 · 그 구간의 근은 하나 · 그림의 AE : AB · 단답형만", () => {
     for (const b of all("tilt")) {
       const c = b.body.content;
-      const x = num(/=(\d+)\\,\\mathrm\{cm\}\$가 되도록/, c);
-      const S = num(/넓이가 \$(\d+)\\,\\mathrm\{cm\}\^\{2\}\$/, c);
-      let s = x;
-      while (x * x + (s - x) ** 2 < S) s += 0.001;
-      expect(Math.abs(s - b.answer), b.key).toBeLessThan(0.002);
+      const s = num(/한 변의 길이가 \$(\d+)\\,\\mathrm\{cm\}\$인/, c);
+      const S = num(/넓이가 \$(\d+)\\,\\mathrm\{cm\}\^\{2\}\$였다/, c);
+      expect(c).toMatch(/\\overline\{AE\}<\\overline\{EB\}/);
+      // x² + (s−x)² 는 (0, s/2) 에서 줄어든다 — 처음으로 S 아래로 내려가는 x
+      let x = 0;
+      while (x * x + (s - x) ** 2 > S) x += 0.001;
+      expect(Math.abs(x - b.answer), b.key).toBeLessThan(0.002);
+      expect(x).toBeLessThan(s / 2);
+      // 다른 근(s − x)은 조건 AE < EB 로 지워진다 — 해설이 두 근을 모두 적는다
+      expect(b.body.solution).toContain(`두 근은 $${b.answer}$`);
+      expect(b.body.distractors).toEqual([]);
       const spec = b.body.figureSpec;
       expect(
         dist(pt(spec, "A"), pt(spec, "E")) / dist(pt(spec, "A"), pt(spec, "B")),
-      ).toBeCloseTo(x / b.answer, 6);
-      expect(figureTexts(spec)).toContain(`$${x}\\,\\mathrm{cm}$`);
+      ).toBeCloseTo(b.answer / s, 6);
+      expect(figureTexts(spec)).toContain(`$${s}\\,\\mathrm{cm}$`);
     }
   });
   it("arb — 세 반원의 넓이로 색칠한 넓이를 다시 재어 CB 를 맞춘다 · 그림의 AC : CB", () => {
@@ -328,38 +352,8 @@ describe("midL — 정답을 따로 구한다", () => {
       ).toBeCloseTo(m! / n!, 6);
     }
   });
-  it("quad — 네 점의 좌표로 사다리꼴의 넓이를 재어 a 를 맞춘다 · 그림의 윗변 : 아랫변 · 두 직선의 높이", () => {
-    for (const b of all("quad")) {
-      const c = b.body.content;
-      const q = num(/A, D는 직선 \$y=(\d+)\$ 위에/, c);
-      const p = num(/B, C는 직선 \$y=(\d+)\$ 위에/, c);
-      const T = latexValue(grab(/넓이가 \$([^$]+)\$일 때/, c)[1]!, {});
-      const a = b.answer;
-      const [xd, xc] = [Math.sqrt(q / a), Math.sqrt(p / a)];
-      // 신발끈 — A(−xd, q) B(−xc, p) C(xc, p) D(xd, q)
-      const P: XY[] = [
-        [-xd, q],
-        [-xc, p],
-        [xc, p],
-        [xd, q],
-      ];
-      let s2 = 0;
-      for (let i = 0; i < 4; i += 1) {
-        const [x1, y1] = P[i]!;
-        const [x2, y2] = P[(i + 1) % 4]!;
-        s2 += x1 * y2 - x2 * y1;
-      }
-      expect(Math.abs(s2) / 2, b.key).toBeCloseTo(T, 9);
-      const spec = b.body.figureSpec;
-      expect(
-        dist(pt(spec, "B"), pt(spec, "C")) / dist(pt(spec, "A"), pt(spec, "D")),
-      ).toBeCloseTo(Math.sqrt(p / q), 6);
-      const O = pt(spec, "O");
-      expect((O[1] - pt(spec, "B")[1]) / (O[1] - pt(spec, "A")[1])).toBeCloseTo(
-        p / q,
-        6,
-      );
-    }
+  it("quad 꼴은 걷었다(D-100 ⑶ — 좌표평면 위 도형의 넓이)", () => {
+    expect(all("quad")).toEqual([]);
   });
   it("proj — 두 점을 지나는 포물선을 세워 촘촘히 훑은 최댓값 · 그림의 치수가 발문의 수", () => {
     for (const b of all("proj")) {
@@ -397,7 +391,15 @@ describe("midL — 정답을 따로 구한다", () => {
         const s = x * p * (1 - x / q);
         if (s > best) [best, at] = [s, x];
       }
-      const want = /최댓값을 구하시오/.test(c) ? best : at;
+      // 그 자리의 직사각형 — 가로 BD = at, 세로 DE = p(1 − at/q)
+      const de = p * (1 - at / q);
+      const want = /최댓값을 구하시오/.test(c)
+        ? best
+        : /둘레의 길이/.test(c)
+          ? 2 * (at + de)
+          : /대각선 BE/.test(c)
+            ? Math.hypot(at, de)
+            : at;
       expect(want, b.key).toBeCloseTo(b.answer, 6);
       const spec = b.body.figureSpec;
       expect(
@@ -462,8 +464,6 @@ describe("midL — 그림", () => {
         }
         case "two":
           return r(dist(pt(s, "A"), pt(s, "B")) / dist(pt(s, "A"), pt(s, "C")));
-        case "quad":
-          return r(dist(pt(s, "B"), pt(s, "C")) / dist(pt(s, "A"), pt(s, "D")));
         case "proj":
           return [dist(pt(s, "O"), pt(s, "F")), dist(pt(s, "F"), pt(s, "P"))]
             .map((x) => r(x / dist(pt(s, "O"), pt(s, "D"))))
@@ -472,16 +472,7 @@ describe("midL — 그림", () => {
           throw new Error(b.tag);
       }
     };
-    for (const tag of [
-      "pair",
-      "one",
-      "tilt",
-      "arb",
-      "two",
-      "quad",
-      "proj",
-      "rect",
-    ]) {
+    for (const tag of ["pair", "one", "tilt", "arb", "two", "proj", "rect"]) {
       const rs = all(tag).map(ratioOf);
       expect(rs, tag).toHaveLength(6);
       expect(new Set(rs).size, `${tag} [${rs.join(" ")}]`).toBe(6);
@@ -493,6 +484,125 @@ describe("midL — 그림", () => {
         for (const t of figureTexts(b.body.figureSpec)) {
           expect(t, b.key).not.toMatch(/[√²]/);
           if (/[=^\\]/.test(t)) expect(t, b.key).toMatch(/^\$.*\$$/);
+        }
+  });
+});
+
+/**
+ * fix-mid6a — 그림은 비율대로 그리므로, 그림에서 눈으로 보이는 크기 관계로 보기를 지웠을 때 정답 말고 하나 이상 남아야 한다.
+ * 정답의 앞뒤 20% 안에 다른 보기가 하나도 없고 보이는 관계로 나머지가 모두 지워지면 단답형만 둔다.
+ * «보이는 관계»는 생성기와 따로 — 그림의 좌표에서 잰다.
+ */
+const SEEN = 0.12;
+const seenOf = (b: B): ((v: number) => boolean) => {
+  const s = b.body.figureSpec;
+  const c = b.body.content;
+  switch (b.tag) {
+    case "pair":
+    case "one":
+      // 두 점 P, Q 가 어느 쪽에 있는지 — 값의 부호
+      return (v) => Math.sign(v) === Math.sign(b.answer);
+    case "arb": {
+      const d = num(/보다 \$(\d+)\\,\\mathrm\{cm\}\$ 길고/, c);
+      const r = dist(pt(s, "C"), pt(s, "B")) / dist(pt(s, "A"), pt(s, "C"));
+      const askCB = /선분 CB의 길이/.test(c);
+      return (v) => {
+        const cb = askCB ? v : (v - d) / 2;
+        return Math.abs(cb / (cb + d) - r) < SEEN;
+      };
+    }
+    case "proj": {
+      const h = num(/높이가 \$(\d+)\\,\\mathrm\{m\}\$였다/, c);
+      const pts = (s as { points: Record<string, unknown> }).points;
+      const top = Math.min(
+        ...Object.keys(pts)
+          .filter((k) => /^t\d+$/.test(k))
+          .map((k) => pt(s, k)[1]),
+      );
+      const rho = pt(s, "P")[1] / top; // 적힌 높이 ÷ 최고 높이(그림)
+      return (v) => Math.abs(h / v - rho) < SEEN;
+    }
+    case "rect": {
+      if (!/최댓값을 구하시오/.test(c)) return () => true;
+      const p = num(/overline\{AB\}=(\d+)\\,/, c);
+      const q = num(/overline\{BC\}=(\d+)\\,/, c);
+      const bd = dist(pt(s, "B"), pt(s, "D")) / dist(pt(s, "B"), pt(s, "C"));
+      const bf = dist(pt(s, "B"), pt(s, "F")) / dist(pt(s, "B"), pt(s, "A"));
+      // 넓이의 최댓값은 그려 둔 직사각형보다 작지 않다
+      return (v) => v >= bd * q * bf * p - 1e-9;
+    }
+    default:
+      return () => true;
+  }
+};
+
+describe("midL — 그림으로 지워지지 않는 객관식(fix-mid6a)", () => {
+  it.each(IDS)(
+    "%s — 객관식이면 정답의 앞뒤 20% 안에 다른 보기가 있거나, 보이는 관계로 지워지지 않는 보기가 하나 이상",
+    (id) => {
+      for (const b of CATALOGS[id].built()) {
+        const ds = b.body.distractors ?? [];
+        if (!ds.length) continue;
+        const others = ds.map((t) => value(t));
+        const close = others.some(
+          (v) => Math.abs(v - b.answer) < 0.2 * Math.abs(b.answer),
+        );
+        const seen = seenOf(b);
+        expect(close || others.some(seen), b.key).toBe(true);
+      }
+    },
+  );
+  it("38 · 40 · 43(proj 2c < d < 3c) 은 단답형만 · 46 은 비 1/6 의 새 수", () => {
+    const proj = all("proj");
+    for (const b of proj.slice(3))
+      expect(b.body.distractors, b.key).toEqual([]);
+    expect(proj.map((b) => b.key)).toContain("proj|18|3|5");
+    expect(proj.map((b) => b.key)).not.toContain("proj|8|2|9");
+  });
+});
+
+/** 수식 밖의 글 — `$…$` 를 지운다 */
+const prose = (t: string) => t.replace(/\$[^$]*\$/g, " ");
+describe("midL — 표기(fix-mid6a 10)", () => {
+  it("점 · 도형 이름 뒤에 조사를 띄어 쓰지 않는다(«점 P는» · «ABCD의»)", () => {
+    for (const id of IDS)
+      for (const b of CATALOGS[id].built())
+        for (const t of [b.body.content, b.body.solution])
+          expect(prose(t), b.key).not.toMatch(
+            /(^|[^A-Za-z])[A-Z]{1,4} (의|는|은|에서|에|를|을|이|가|와|과|로|으로)(?=[\s,.]|$)/m,
+          );
+  });
+  it("수 뒤의 «이라 / 라»는 끝에 읽는 수의 받침대로(«$y=kx(x-10)$이라»)", () => {
+    const vowel = (n: number) => [2, 4, 5, 9].includes(Math.abs(n) % 10);
+    for (const id of IDS)
+      for (const b of CATALOGS[id].built())
+        for (const t of [b.body.content, b.body.solution])
+          for (const m of t.matchAll(/\$([^$]*)\$(이라|라)/g)) {
+            const nums = /(\d+)\)*$/.exec(m[1]!);
+            if (!nums) continue;
+            expect(m[2], `${b.key} ${m[0]}`).toBe(
+              vowel(Number(nums[1])) ? "라" : "이라",
+            );
+          }
+  });
+  it("단위가 붙는 + · − 식은 괄호로 감싼다(«$(4+\\sqrt{5})\\,\\mathrm{cm}$»)", () => {
+    const topLevelSign = (t: string) => {
+      let depth = 0;
+      for (let i = 0; i < t.length; i += 1) {
+        const ch = t[i]!;
+        if (ch === "{" || ch === "(") depth += 1;
+        else if (ch === "}" || ch === ")") depth -= 1;
+        else if (depth === 0 && i > 0 && (ch === "+" || ch === "-"))
+          return true;
+      }
+      return false;
+    };
+    for (const id of IDS)
+      for (const b of CATALOGS[id].built())
+        for (const t of [b.body.answer, ...(b.body.distractors ?? [])]) {
+          const m = /^\$(.*)\\,\\mathrm\{c?m\}/.exec(t.trim());
+          if (!m) continue;
+          expect(topLevelSign(m[1]!), `${b.key} ${t}`).toBe(false);
         }
   });
 });
