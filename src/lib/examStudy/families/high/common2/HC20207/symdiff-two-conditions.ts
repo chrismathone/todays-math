@@ -45,7 +45,10 @@ export function solveM1([p, q, q2, e, d, i1, i2, s1, s2]: readonly number[]) {
   const found: number[] = [];
   // b+e 가 발문의 어느 수와도 다르면 그 값은 모두 같은 꼴이다 — 대표 하나(1000)로 본다. 그것이 맞으면 b 가 끝없이 많다.
   const FAR = 1000;
-  for (let a = -40; a <= 40; a += 1)
+  // a² 은 A 의 원소라 A∩B 나 A△B 의 원소이거나 p, q 다 — 발문의 수인 a 만 본다
+  const given = new Set([p, q, q2, i1, i2, s1, s2]);
+  for (let a = -40; a <= 40; a += 1) {
+    if (!given.has(a * a)) continue;
     for (const x of new Set([p, q, q2, i1, i2, s1, s2, a * a, a + d, FAR])) {
       const A = norm([p, q, a * a]);
       const B = norm([q2, x, a + d]);
@@ -55,6 +58,7 @@ export function solveM1([p, q, q2, e, d, i1, i2, s1, s2]: readonly number[]) {
       need(x !== FAR, "b 가 끝없이 많다");
       found.push(a + x - e);
     }
+  }
   need(found.length === 1, "순서쌍이 하나가 아니다");
   return found[0]!;
 }
@@ -78,15 +82,15 @@ export const symdiffTwoConditions = spec<A>({
     "두 집합 $X$, $Y$에 대하여 $X\\triangle Y=(X-Y)\\cup(Y-X)$라 하자. 두 집합 $A=\\{@, @, a^2\\}$, $B=\\{@, b+@, a+@\\}$에 대하여 $A\\cap B=\\{@, @\\}$, $A\\triangle B=\\{@, @\\}$일 때, 정수 $a$, $b$에 대하여 $a+b$의 값을 구하는 과정을 서술하시오.",
   args: [],
   more: {
-    domain: "s 는 2 ~ 4(t=s²), u 는 2 ~ 20, p · q 는 2 ~ 14, e 는 1 ~ 9",
+    domain: "s 는 2 ~ 4(t=s²), u 는 2 ~ 16, p · q 는 2 ~ 12, e 는 1 ~ 7",
     when: "p · q · t · u · u+2s 가 서로 다르다 · 순서쌍이 하나다 · 기준마다의 오류가 정답과 다르다 · 수 하나를 1 키우면 값이 달라진다.",
     branch: "음의 근만 남음",
     load: "후보 둘",
     each: () => {
       const out: A[] = [];
       for (let s = 2; s <= 4; s += 1)
-        for (let u = 2; u <= 20; u += 1)
-          for (let e = 1; e <= 9; e += 1)
+        for (let u = 2; u <= 16; u += 1)
+          for (let e = 1; e <= 7; e += 1)
             for (let p = 2; p <= 14; p += 1)
               for (let q = 2; q <= 14; q += 1) out.push([s, u, e, p, q]);
       const h = ([s, u, e, p, q]: A) =>
