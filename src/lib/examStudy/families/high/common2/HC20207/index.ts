@@ -18,6 +18,7 @@ import { newOperationExplain } from "./new-operation-explain";
 import { symdiffRoster } from "./symdiff-roster";
 import { sandwichMultiple } from "./sandwich-multiple";
 import { symdiffLetter } from "./symdiff-letter";
+import { symdiffLettersCases } from "./symdiff-letters-cases";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffUnionInterval } from "./symdiff-union-interval";
 import { symdiffVennSum } from "./symdiff-venn-sum";
@@ -42,5 +43,6 @@ export const lesson: HighLessonSpecs = {
     lcmPartnerCount,
     gcdPartnerCount,
     sandwichMultiple,
+    symdiffLettersCases,
   ],
 };
