@@ -3,7 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { plannedScenarios } from "../../../scripts/english-passage-engine/run";
+import {
+  named,
+  plannedScenarios,
+} from "../../../scripts/english-passage-engine/run";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { englishTokens } from "@/lib/english/text/words";
 import {
@@ -89,6 +92,22 @@ describe("도표를 그리기 직전", () => {
     );
     // 우리말은 풀어지지 않는다
     expect(chartToDraw({ title: "카페의 음료" }).title).toBe("카페의 음료");
+  });
+});
+
+describe("이름 칸이 없던 때 지은 글", () => {
+  it("다시 열 때 배정표의 이름을 받아 고칠 수 있다", () => {
+    const planned = planBatch("고1", 1)[34];
+    const { names, ...old } = planned;
+    const scenario = { id: old.id, situation: "일", point: "뜻", arc: "길" };
+    expect(names).toHaveLength(4);
+    expect(() =>
+      writerPrompt(named(old as UnitSlot, planned), scenario),
+    ).not.toThrow();
+    expect(named(old as UnitSlot, planned).names).toEqual(names);
+    // 이미 받은 이름은 바꾸지 않는다
+    const own = { ...planned, names: ["A", "B", "C", "D"] } as UnitSlot;
+    expect(named(own, planned)).toBe(own);
   });
 });
 

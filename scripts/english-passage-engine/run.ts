@@ -143,6 +143,9 @@ export const plannedScenarios = (root = READING_BANK_ROOT): Scenario[] =>
   batchDirs(root).flatMap(
     (dir) => readJson<Scenario[]>(path.join(dir, "scenarios.json")) ?? [],
   );
+/** 이름 칸이 생기기 전에 지은 글은 배정표의 이름을 받는다 — 없으면 고치는 요청문을 만들다 멈춘다(고1-1-35). */
+export const named = (slot: UnitSlot, planned: UnitSlot): UnitSlot =>
+  slot.names ? slot : { ...slot, names: planned.names };
 /** 은행에 있는 모든 글 — 겹침을 보는 데 쓴다. */
 export function allRecords(): UnitRecord[] {
   return batchDirs(READING_BANK_ROOT).flatMap((dir) => {
@@ -571,14 +574,14 @@ export class BatchRun {
           promptVersion: PASSAGE_PROMPT_VERSION,
         },
       );
-      const now = await this.recheck(this.records.get(slot.id)!, everyone);
+      const seen = await this.recheck(this.records.get(slot.id)!, everyone);
+      const now = { ...seen, slot: named(seen.slot, slot) };
       this.records.set(slot.id, now);
       const told = new Set(now.rounds.flatMap(({ issues }) => issues));
       const fresh = (notes[slot.id] ?? []).filter((note) => !told.has(note));
       if (now.draft && fresh.length)
         this.save({
           ...now,
-          slot: { ...now.slot, names: now.slot.names ?? slot.names },
           state: "open",
           fixes: 0,
           machineTries: 0,
@@ -692,6 +695,11 @@ async function main() {
 }
 if (process.argv[1]?.endsWith("english-passage-engine/run.ts"))
   main().catch((error) => {
-    console.error(error instanceof Error ? error.message : error);
+    // 한도는 까닭 한 줄이면 되고, 그 밖의 오류는 어디서 났는지가 있어야 고친다
+    console.error(
+      error instanceof UsageLimitError || !(error instanceof Error)
+        ? String(error)
+        : error.stack,
+    );
     process.exit(error instanceof UsageLimitError ? 3 : 1);
   });
