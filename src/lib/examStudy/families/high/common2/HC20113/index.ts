@@ -15,6 +15,7 @@ import { smallestCircle } from "./smallestCircle";
 import { bisectCircle } from "./bisectCircle";
 import { chordWritten } from "./chordWritten";
 import { throughWritten } from "./throughWritten";
+import { givenLength } from "./givenLength";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
@@ -28,5 +29,6 @@ export const lesson: HighLessonSpecs = {
     bisectCircle,
     chordWritten,
     throughWritten,
+    givenLength,
   ],
 };
