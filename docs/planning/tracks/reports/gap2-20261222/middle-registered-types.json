@@ -803,6 +803,60 @@
       "rpmMinor": "이차방정식의 근의 공식과 응용",
       "rpmType": "M3-127",
       "rpmTitle": "무리수 근과 절편으로 세우는 이차방정식"
+    },
+    {
+      "key": "gap-20261222|이차방정식의 활용|M3-129",
+      "grade": "중3",
+      "unitSection": "이차방정식의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차방정식의 활용",
+      "rpmType": "M3-129",
+      "rpmTitle": "값을 올리면 손님이 줄 때 총액으로 세우는 이차방정식"
+    },
+    {
+      "key": "gap-20261222|제곱근의 뜻과 성질|M3-130",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-130",
+      "rpmTitle": "근호로 나타낸 두 기준 수보다 작은 자연수의 개수"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-131",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-131",
+      "rpmTitle": "무리식의 정수 부분과 자릿수 조건을 만족시키는 자연수"
+    },
+    {
+      "key": "gap-20261222|제곱근의 뜻과 성질|M3-132",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-132",
+      "rpmTitle": "제곱근의 곱과 근호 안의 자연수"
+    },
+    {
+      "key": "gap-20261222|제곱근의 뜻과 성질|M3-133",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-133",
+      "rpmTitle": "제곱근의 성질과 부호 · 크기"
+    },
+    {
+      "key": "gap-20261222|무리수와 실수|M3-134",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "무리수와 실수",
+      "rpmType": "M3-134",
+      "rpmTitle": "무리수와 유리수를 두 끝으로 하는 범위에 있지 않은 수"
     }
   ]
 }
