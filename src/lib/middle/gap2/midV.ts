@@ -2019,3 +2019,29 @@ export const GAP2_MID_V: TypeEntry[] = [
 
 /** 시험이 쓰는 묶음 */
 export const MID_V_TEST = { hashOf, num };
+
+/** 2회(midW)가 같은 수 · 보기 · 그림 규칙을 쓰도록 내보낸다 — 이 파일의 출력은 바뀌지 않는다 */
+export {
+  built,
+  cosD,
+  deg,
+  div,
+  dl,
+  eul,
+  fig,
+  fr,
+  leg,
+  multiplier,
+  num,
+  ol,
+  pw,
+  R,
+  root,
+  sinD,
+  skipSame,
+  sqrtQ,
+  sub,
+  T,
+  tanD,
+};
+export type { Fn, Mis, XY };

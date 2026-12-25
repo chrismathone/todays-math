@@ -1739,6 +1739,51 @@
       "rpmMinor": "삼각비의 값",
       "rpmType": "M3-168",
       "rpmTitle": "예각의 범위로 제곱근을 풀어 삼각비 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-169",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-169",
+      "rpmTitle": "추의 높이 차와 원에 내접하는 삼각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-170",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-170",
+      "rpmTitle": "넓이가 같은 삼각형과 각의 이등분선으로 구하는 길이와 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-171",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-171",
+      "rpmTitle": "넓이로 찾는 둔각과 평행사변형을 나눈 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-172",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-172",
+      "rpmTitle": "밑변을 공유하는 두 직각삼각형이 겹친 삼각형의 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-173",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-173",
+      "rpmTitle": "정육면체의 꼭짓점에서 내린 수선과 삼각뿔의 부피"
     }
   ]
 }

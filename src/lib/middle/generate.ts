@@ -78,6 +78,7 @@ import { GAP2_MID_S } from "./gap2/midS";
 import { GAP2_MID_T } from "./gap2/midT";
 import { GAP2_MID_U } from "./gap2/midU";
 import { GAP2_MID_V } from "./gap2/midV";
+import { GAP2_MID_W } from "./gap2/midW";
 import { M1_CHOOSE } from "./m1Choose";
 import { M2_CHOOSE } from "./m2Choose";
 import { M3_CHOOSE } from "./m3Choose";
@@ -210,6 +211,7 @@ const ALL: TypeEntry[] = [
   ...GAP2_MID_T,
   ...GAP2_MID_U,
   ...GAP2_MID_V,
+  ...GAP2_MID_W,
 ];
 
 const BY_KEY = new Map<string, TypeEntry>();

@@ -1,0 +1,41 @@
+{
+  "label": "gap4-middle-20261226-r18",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "typeKeys": ["gap-20261222|삼각비의 활용|M3-169"],
+      "variants": 9
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "typeKeys": ["gap-20261222|삼각비의 활용|M3-170"],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "typeKeys": ["gap-20261222|삼각비의 활용|M3-171"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "typeKeys": ["gap-20261222|삼각비의 활용|M3-172"],
+      "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "typeKeys": ["gap-20261222|삼각비의 활용|M3-173"],
+      "variants": 4
+    }
+  ]
+}
