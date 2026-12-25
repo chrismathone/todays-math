@@ -5,6 +5,8 @@
  * 총괄 규칙(msg_a1bc99e5f5fa): 꼴마다 6 · 유형마다 12 · «판별식» · 근과 계수의 관계를 쓰지 않는다 ·
  * 답이 하나면 «모든 값의 합»으로 묻지 않는다 · 핵심 실수로도 맞는 문항은 없다.
  */
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
@@ -19,6 +21,7 @@ import {
 } from "@/lib/middle/gap2/midG";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261225-r2.json";
+import pass from "../fixtures/gapRound2aPass.json";
 import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 import { strayTex } from "../helpers/strayTex";
@@ -113,6 +116,21 @@ const distractorValues = (p: GapProblem) =>
 /** 보기의 정답 — 객관식이면 고른 줄의 값 */
 const markedChoice = (p: GapProblem) =>
   choices(p.content)[MARKS.indexOf(p.answer.trim())]!;
+/** 검토 번호(적재기 차례)마다 출력의 지문 — 발문 · 답 · 보기 · 해설 · 난도 */
+const printOf = (p: GapProblem) =>
+  createHash("sha256")
+    .update(
+      JSON.stringify([
+        p.content,
+        p.answer,
+        p.distractors ?? null,
+        p.solution,
+        p.difficulty,
+      ]),
+    )
+    .digest("hex")
+    .slice(0, 24);
+const PASS: Record<string, string> = pass;
 
 describe("midG — 싣는 수와 목록", () => {
   it.each(IDS)(
@@ -135,6 +153,38 @@ describe("midG — 싣는 수와 목록", () => {
       ).toBeLessThanOrEqual(CAP);
     },
   );
+});
+
+describe("midG — 이름 붙은 실수(fix-mid2a)", () => {
+  it.each(IDS)(
+    "%s — 핵심 실수는 정답과 다르고, 보기는 이름 붙은 실수에서만 나온다",
+    (id) => {
+      for (const b of CATALOGS[id].built()) {
+        for (const c of b.core) {
+          const hit = b.named.find((x) => x.name === c);
+          expect(hit, `${b.key} ${c}`).toBeDefined();
+          expect(near(hit!.v, b.answer), `${b.key} ${c}`).toBe(false);
+        }
+        for (const d of b.body.distractors ?? []) {
+          const v = value(d);
+          expect(
+            b.named.some((x) => near(x.v, v)),
+            `${b.key} 까닭 없는 보기 ${d}`,
+          ).toBe(true);
+        }
+      }
+    },
+  );
+  it("검토를 통과한 번호는 글자까지 그대로다", () => {
+    const got: Record<string, string> = {};
+    let no = 0;
+    for (const id of IDS)
+      for (const p of planned(id)) {
+        no += 1;
+        if (no in PASS) got[no] = printOf(p);
+      }
+    expect(got).toEqual(PASS);
+  });
 });
 
 describe("midG — 글", () => {
@@ -260,6 +310,16 @@ describe("M3-123 · 완전제곱식이 될 조건", () => {
       }
       // 틀린 것을 고르는 꼴 — 보기마다 까닭이 해설에 있다
       for (const m of MARKS) expect(p.solution).toContain(m);
+      // 모양은 변의 길이로 정한다 · 일차항 계수가 모두 짝수라 홀짝으로는 못 고른다 · 난도는 기본
+      expect(p.content).toContain(
+        "한 변의 길이가 $x$인 정사각형, 이웃한 두 변의 길이가 $x$, $1$인 직사각형",
+      );
+      expect(p.content).not.toContain("넓이가 각각");
+      for (const c of cs) {
+        const [, B] = coefs((x) => latexValue(c, { x }));
+        expect(B % 2, c).toBe(0);
+      }
+      expect(p.difficulty).toBe("기본");
     }
   });
 });
@@ -288,13 +348,27 @@ describe("M3-124 · 숨은 공통식과 자연수 순서쌍", () => {
       expect(counts).toHaveLength(2);
     }
   });
+  it("인수분해의 부호를 뒤집어 센 개수는 정답과 다르다", () => {
+    for (const p of planned("M3-124")) {
+      const N = Number(grab(/\$(\d+)\$ 이하의 자연수/, p.content)[1]);
+      const tt = grab(/\$([^$]+)=t\$로 놓으면/, p.solution)[1]!;
+      const [, r1, r2] = grab(/\$t=(\d+)\$ 또는 \$t=(-\d+)\$/, p.solution);
+      let n = 0;
+      for (const x of range(1, N))
+        for (const y of range(1, N)) {
+          const t = latexValue(tt, { x, y });
+          if (near(t, -Number(r1)) || near(t, -Number(r2))) n += 1;
+        }
+      expect(n, p.content).not.toBe(answerOf(p));
+    }
+  });
 });
 
 // ── M3-125 ──
 
 describe("M3-125 · 한 근이 주어진 이차방정식", () => {
   const kind = (p: GapProblem) =>
-    p.content.includes("다른 한 근의 곱")
+    p.content.includes("나머지 한 근의 곱")
       ? "z"
       : p.content.includes("다른 한 근이 이차방정식")
         ? "o"
@@ -349,8 +423,9 @@ describe("M3-125 · 한 근이 주어진 이차방정식", () => {
       expect(answerOf(p), p.content).toBe(as[0]! + bs[0]!);
     }
   });
-  it("053 — k 는 둘이고 그 합", () => {
+  it("053 — k 는 둘이고 그 곱 · 제곱근을 ±m 으로 잘못 구한 곱은 정답과 다르다", () => {
     for (const p of problems("M3-125").filter((x) => kind(x) === "s")) {
+      expect(p.content).toContain("모든 수의 곱");
       const [, inner, m, r] = grab(
         /\$\(([^$]+)\)\^\{2\}=(\d+)\$의 한 근이 \$x=(-?\d+)\$/,
         p.content,
@@ -359,10 +434,17 @@ describe("M3-125 · 한 근이 주어진 이차방정식", () => {
         near(latexValue(`(${inner})^{2}`, { x: Number(r), k }), Number(m)),
       );
       expect(ks, p.content).toHaveLength(2);
-      expect(answerOf(p)).toBe(ks[0]! + ks[1]!);
-      expect(distractorValues(p)).toEqual(
-        expect.arrayContaining([ks[0], ks[1]]),
+      expect(answerOf(p)).toBe(ks[0]! * ks[1]!);
+      // (px−k)² = m 에서 px−k = ±m 으로 잘못 구함
+      const wrongKs = range(-1000, 1000).filter((k) =>
+        near(latexValue(inner!, { x: Number(r), k }) ** 2, Number(m) ** 2),
       );
+      expect(wrongKs).toHaveLength(2);
+      expect(wrongKs[0]! * wrongKs[1]!).not.toBe(answerOf(p));
+      if (p.distractors)
+        expect(distractorValues(p)).toEqual(
+          expect.arrayContaining([ks[0], ks[1]]),
+        );
     }
   });
   it("061 — 자연수 m, n 을 넓게 대어 센 수 · 음수인 짝이 있어야 한다", () => {
@@ -404,27 +486,45 @@ describe("M3-125 · 한 근이 주어진 이차방정식", () => {
 // ── M3-126 ──
 
 describe("M3-126 · 근호 안의 값의 부호", () => {
-  it("006 — 앞 식은 해가 없고 뒤 식은 중근인 k 는 하나", () => {
+  it("006 — 앞 식은 해가 없거나 서로 다른 두 근 · 뒤 식은 중근인 k 는 하나", () => {
     for (const p of problems("M3-126").filter((x) =>
       x.content.includes("중근"),
     )) {
-      const [, A, B] = grab(
-        /이차방정식 \$([^$]+)=0\$은 해가 없고, 이차방정식 \$([^$]+)=0\$은/,
+      const [, A, cond, B] = grab(
+        /이차방정식 \$([^$]+)=0\$은 (해가 없고|서로 다른 두 근을 갖고), 이차방정식 \$([^$]+)=0\$은/,
         p.content,
       );
       const disc = (e: string, k: number) => {
         const [a, b, c] = coefs((x) => latexValue(e, { x, k }));
         return b * b - 4 * a * c;
       };
-      const ks = range(-80, 80).filter(
-        (k) => disc(A!, k) < 0 && near(disc(B!, k), 0),
-      );
+      const first = (k: number) =>
+        cond === "해가 없고" ? disc(A!, k) < 0 : disc(A!, k) > 0;
+      const doubles = range(-80, 80).filter((k) => near(disc(B!, k), 0));
+      expect(doubles, p.content).toHaveLength(2);
+      const ks = doubles.filter(first);
+      // 두 값이 모두 살아남지 않는다
       expect(ks, p.content).toHaveLength(1);
       expect(answerOf(p)).toBe(ks[0]);
-      // 앞 식을 안 보고 양수를 고르면 틀린다
-      expect(ks[0]!).toBeLessThan(0);
-      expect(distractorValues(p)).toContain(-ks[0]!);
+      if (p.distractors) expect(distractorValues(p)).toContain(-ks[0]!);
     }
+  });
+  it("006 — 여섯 가운데 셋은 양수, 셋은 음수 — 한쪽 부호만 고르면 셋만 맞는다", () => {
+    const nd = planned("M3-126").filter((x) => x.content.includes("중근"));
+    expect(nd).toHaveLength(6);
+    expect(nd.filter((p) => answerOf(p) > 0)).toHaveLength(3);
+  });
+  it("050 — 여섯 가운데 넷은 등호가 답을 가른다", () => {
+    const rel = planned("M3-126").filter((x) => x.content.includes("정수 $b$"));
+    expect(rel).toHaveLength(6);
+    const splits = rel.filter((p) => {
+      const c = grab(/\$c=([^$]+)\$일 때/, p.content)[1]!;
+      const D = (b: number) => b * b - 4 * latexValue(c, { b });
+      const n = (f: (d: number) => boolean) =>
+        range(-300, 300).filter((b) => f(D(b))).length;
+      return n((d) => d < 0) !== n((d) => d <= 0);
+    });
+    expect(splits).toHaveLength(4);
   });
   it("050 — 관계식을 넣은 근호 안의 값으로 정수 b 를 센다", () => {
     for (const p of problems("M3-126").filter((x) =>
@@ -459,6 +559,28 @@ describe("M3-127 · 근으로 세우는 이차방정식", () => {
       expect(latexValue(markedChoice(p))).toBeCloseTo(beta, 9);
       // 유리화만 하고 그대로 둔 주어진 근도 보기에 있다(다른 근과 헷갈리는 실수)
       expect(vals.some((v) => near(v, alpha))).toBe(true);
+      // 분모를 버리고 분자만 보아도 맞으면 안 된다
+      const numer = grab(
+        /\\dfrac\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{/,
+        given,
+      )[1]!;
+      expect(
+        near(
+          latexValue(numer.replace(/\\sqrt\{\d+\}/g, "s"), {
+            s: -Math.sqrt(root),
+          }),
+          beta,
+        ) ||
+          near(
+            latexValue(numer.replace(/\\sqrt\{\d+\}/g, "s"), {
+              s: Math.sqrt(root),
+            }),
+            beta,
+          ),
+        given,
+      ).toBe(false);
+      // 유리수 부분이 같은 까닭이 해설에 있다
+      expect(p.solution).toContain("유리수이므로");
     }
   });
   it("090 — 절편으로 a, b 를 구하고 두 근으로 세운 식의 p+q", () => {
@@ -476,6 +598,13 @@ describe("M3-127 · 근으로 세우는 이차방정식", () => {
       expect(answerOf(p), p.content).toBeCloseTo(pp + qq, 9);
       // x² 의 계수를 빠뜨린 값은 오답
       expect(distractorValues(p)).toContain((pp + qq) / L);
+      // 두 절편을 바꿔 쓴 값 · 근의 부호를 바꿔 인수를 쓴 값은 정답과 다르다
+      const sa = -Number(x0) / Number(b);
+      const [, sp, sq] = coefs((x) => L * (x - sa) * (x - Number(x0)));
+      expect(near(sp + sq, answerOf(p)), p.content).toBe(false);
+      const [, np, nq] = coefs((x) => L * (x + a) * (x + Number(b)));
+      expect(near(np + nq, answerOf(p)), p.content).toBe(false);
+      expect(a).not.toBe(1);
     }
   });
 });
