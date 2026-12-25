@@ -10,6 +10,8 @@
  * 두 갈래 모두 두 직선과 두 좌표축이 만드는 유계 영역 셋 가운데 사각형은 하나다(나머지 둘은 삼각형).
  * 막을 오해: 한 삼각형만 — 그 넓이가 모든 문항에서 정답과 다르다(`test`).
  * 흔한 실수: (첫 갈래) 두 삼각형의 높이를 교점의 다른 좌표로 · (둘째 갈래) 두 삼각형의 넓이를 더함 — 정답과 같으면 거른다.
+ * (첫 갈래) 교점을 보지 않고 둘째 갈래처럼 두 삼각형의 넓이를 빼도 정답이면 거른다(총괄 HC20106e 2 — «교점이 사분면 안에
+ * 있는가»를 묻지 않고 풀렸다). 둘째 갈래는 빼는 것이 바른 풀이라 이 거름을 쓰지 않는다.
  * 검산(`check`)은 삼각형으로 나누지 않는다: 사각형의 네 꼭짓점을 차례로 잡아 신발끈 공식을 쓴다.
  * 같은 수: 두 직선의 방향 — 6-18 과 같은 열쇠(`g:`)를 함께 돌려 직선 쌍이 겹치지 않는다(총괄의 답 2). 사분면만 다른 것은 대칭이라 같다.
  */
@@ -97,7 +99,10 @@ function bad(...a: Args): string | false {
     ((denOf(area) > 2 || area > 40) && "넓이가 복잡하다") ||
     ([one, other].some((v) => close(v, area)) &&
       "한 삼각형만 구해도 정답이다") ||
-    (close(slip, area) && "흔한 실수대로 해도 정답이다")
+    (close(slip, area) && "흔한 실수대로 해도 정답이다") ||
+    (kind === 0 &&
+      close(Math.abs(a2 * b2 - a1 * b1) / 2, area) &&
+      "교점을 보지 않고 두 삼각형의 넓이를 빼도 정답이다")
   );
 }
 
@@ -114,17 +119,43 @@ function* candidates(): Generator<Args> {
           for (const a2 of span(1, 6))
             for (const b2 of span(1, 6)) yield [kind, sx!, sy!, a1, b1, a2, b2];
 }
+/**
+ * 검토를 지난 다섯(70 · 71 · 72 · 74 · 76)을 앞에 적어 그대로 두고, 뺀 셋(73 · 75 · 77) 자리는 거름을 지난 후보에서 고른다
+ * (총괄 HC20106e 2). 검토가 준 세 식(3x+y−6 · x+y−4 / 2x+y−6 · x+y−5 / x+y−3 · x+2y−4)은 다시 셈해 답 5 · 17/2 · 7/2 가
+ * 맞았으나, 뒤의 둘은 76(x+2y+4 · x+y+6)과 두 직선의 방향이 같고(x, y 를 맞바꾸면 같은 짝) 첫째는 6-18 의 문항과 방향이 같아
+ * 같은 수 열쇠(`g:`)에 걸린다.
+ */
+const KEEP: Args[] = [
+  [1, 1, -1, 1, 4, 4, 6],
+  [0, 1, 1, 4, 6, 6, 3],
+  [1, 1, 1, 2, 5, 4, 6],
+  [1, 1, -1, 4, 1, 5, 5],
+  [1, -1, -1, 4, 2, 6, 6],
+];
+/** 같은 수 열쇠 — 6-18 과 직선 쌍이 겹치지 않게 그 열쇠(두 축)를 함께 쓴다 */
+function sameOf(...a: Args): string[] {
+  const { L1, L2 } = parts(...a);
+  const d = dirKey([L1, L2]);
+  return [`g:0:${d}`, `g:1:${d}`, `aq:${a.slice(3).join(",")}`];
+}
 let pool: Args[] | undefined;
 const all = () => {
   if (pool) return pool;
-  const ok = [...candidates()].filter((a) => !bad(...a));
-  return (pool = [0, 1].flatMap((s) =>
-    pick(
-      ok.filter((a) => a[0] === s),
-      `${KEY}:${BRANCH[s]}`,
-      1500,
+  // 남긴 다섯의 열쇠와 겹치는 후보는 뺀다 — 고르는 쪽이 갈래를 번갈아 돌아, 다른 갈래의 후보가 남긴 문항의 열쇠를 먼저 차지한다
+  const kept = new Set(KEEP.flatMap((a) => sameOf(...a)));
+  const ok = [...candidates()].filter(
+    (a) => !bad(...a) && !sameOf(...a).some((k) => kept.has(k)),
+  );
+  return (pool = [
+    ...KEEP,
+    ...[0, 1].flatMap((s) =>
+      pick(
+        ok.filter((a) => a[0] === s),
+        `${KEY}:${BRANCH[s]}`,
+        1500,
+      ),
     ),
-  ));
+  ]);
 };
 
 export const axesQuadArea = spec<Args>({
@@ -149,12 +180,7 @@ export const axesQuadArea = spec<Args>({
     each: all,
     test: (...a) => bad(...a),
     twin: (...a) => [`I:${a.slice(3).join(",")}`],
-    same: (...a) => {
-      const { L1, L2 } = parts(...a);
-      const d = dirKey([L1, L2]);
-      // 6-18 과 직선 쌍이 겹치지 않게 그 열쇠(두 축)를 함께 쓴다
-      return [`g:0:${d}`, `g:1:${d}`, `aq:${a.slice(3).join(",")}`];
-    },
+    same: sameOf,
     count: 8,
     drop: (...a) => `$${ft(parts(...a).one)}$`,
     audit(...a) {
@@ -187,7 +213,7 @@ export const axesQuadArea = spec<Args>({
           ]
         : [
             intercepts,
-            `첫째 직선의 두 절편이 모두 둘째 직선의 것보다 원점에 가까우므로, 두 직선은 이 사분면에서 만나지 않고 사각형은 네 절편을 꼭짓점으로 한다.`,
+            `첫째 직선의 두 절편이 모두 둘째 직선의 것보다 원점에 가까우므로, 두 직선은 두 절편이 있는 사분면에서 만나지 않고 사각형은 네 절편을 꼭짓점으로 한다.`,
             `이 사각형은 둘째 직선과 두 좌표축으로 둘러싸인 삼각형에서 첫째 직선과 두 좌표축으로 둘러싸인 삼각형을 뺀 것이다.`,
             `따라서 넓이는 $\\dfrac{1}{2}\\times ${ft(a2)}\\times ${ft(b2)}-\\dfrac{1}{2}\\times ${ft(a1)}\\times ${ft(b1)}=${ft(area)}$이다.`,
           ];

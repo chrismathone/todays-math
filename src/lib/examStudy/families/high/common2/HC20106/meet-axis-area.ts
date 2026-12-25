@@ -7,7 +7,8 @@
  * 막을 오해: 높이로 교점의 다른 좌표를 씀 — 그 넓이가 모든 문항에서 정답과 다르다(`test`).
  * 흔한 실수: 밑변을 두 절편의 절댓값의 합으로 · ½ 을 빠뜨림 — 정답과 같으면 거른다.
  * 검산(`check`)은 밑변 · 높이를 쓰지 않는다: 세 꼭짓점(두 절편과 교점)의 좌표로 신발끈 공식을 쓴다.
- * 같은 수: 두 직선의 방향(`g:` — 6-20 과 함께 돌린다)과 묻는 축.
+ * 같은 수: 두 직선의 방향(`g:` — 6-20 과 함께 돌린다)과 묻는 축. 또 x 와 y 를 맞바꾸고 축 방향으로 옮긴 것(`sw:` — 축을 x축으로
+ * 놓은 두 법선을 축에 대한 대칭 · 수직선에 대한 대칭까지 견주고 넓이를 붙인다. 총괄 HC20106e 4 — 87 과 90 이 그렇게 같았다).
  */
 import { eq, res } from "../../check";
 import type { Pt } from "../../plot";
@@ -82,6 +83,47 @@ function bad(...a: Args): string | false {
   );
 }
 
+/** x 와 y 를 맞바꾸고 축 방향으로 옮긴 것을 같은 문항으로 보는 열쇠 */
+function swapKey(...a: Args): string {
+  const { L1, L2, area } = parts(...a);
+  // 축을 x축으로 놓은 법선
+  const frame = (l: Line): [number, number] =>
+    a[0] === 0 ? [l[0], l[1]] : [l[1], l[0]];
+  const sign = ([x, y]: [number, number]): string => {
+    const k = x < 0 || (x === 0 && y < 0) ? -1 : 1;
+    return `${x * k},${y * k}`;
+  };
+  const forms = [
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1],
+  ].map(([sx, sy]) =>
+    [L1, L2]
+      .map((l) => {
+        const [x, y] = frame(l);
+        return sign([x * sx!, y * sy!]);
+      })
+      .sort()
+      .join("|"),
+  );
+  return `sw:${forms.sort()[0]}:${ft(area)}`;
+}
+/**
+ * 검토를 지난 아홉을 적어 둔다(총괄 HC20106e 4 — 90 을 빼고 채우지 않는다). 처음에는 교점 −4 ~ 4 · 법선 짝의 후보를 갈래마다
+ * 씨앗으로 섞어 골랐다(183f1780e).
+ */
+const KEEP: Args[] = [
+  [1, -1, -3, 3, 12],
+  [0, -4, -1, 2, 7],
+  [1, 1, -2, 0, 5],
+  [0, 1, -3, 1, 13],
+  [1, 3, -2, 5, 6],
+  [1, -2, 4, 0, 1],
+  [0, -2, -1, 0, 6],
+  [1, 2, 1, 2, 8],
+  [0, 2, 3, 3, 7],
+];
 function* candidates(): Generator<Args> {
   for (const axis of [0, 1])
     for (const f0 of span(-4, 4))
@@ -125,12 +167,12 @@ export const meetAxisArea = spec<Args>({
     when: "두 직선의 축 위의 절편이 서로 다르다. 높이로 교점의 다른 좌표를 쓴 넓이 · 밑변을 두 절편의 절댓값의 합으로 한 넓이가 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "절편의 분모 3 이하 · 넓이는 분모 2 이하이고 30 이하",
-    each: all,
+    each: () => KEEP.filter((a) => all().some((b) => b.join() === a.join())),
     test: (...a) => bad(...a),
     twin: (_x, f0, f1) => [`F:${f0},${f1}`],
     same: (...a) => {
       const { L1, L2 } = parts(...a);
-      return [`g:${a[0]}:${dirKey([L1, L2])}`];
+      return [`g:${a[0]}:${dirKey([L1, L2])}`, swapKey(...a)];
     },
     count: 10,
     audit(...a) {

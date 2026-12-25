@@ -10,12 +10,13 @@
  * 검산(`check`)은 부등식을 풀지 않는다: 두 끝점을 지나는 k 를 구하고, 두 값의 가운데 k 와 두 값 밖의 k 에서 직선이 선분과
  * 만나는지(두 끝점에서 식의 값의 부호)를 유리수로 직접 본다.
  * 같은 수: 두 식의 방향(묶음 E 의 열쇠 `ke:` — 6-14 와 함께 쓴다).
+ * 해설은 항상 지나는 점 P 를 처음에 밝히고, 나타내지 못하는 직선의 말을 P 로 적는다(총괄 HC20106e 1 — «그 만나는 점을 지나는
+ * 직선만 빠지고» · «선분과 만나는 직선은 모두 나타난다»가 P 없이는 거짓이었다).
  */
 import { E, eq, res } from "../../check";
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
 import {
-  NORMALS,
   at,
   close,
   denOf,
@@ -23,10 +24,8 @@ import {
   ft,
   kLineText,
   lineText,
-  pick,
   poly,
   scrub,
-  span,
   type Line,
 } from "./kit";
 import { num, q as qn, qat, qtex, splitK, type Q, type QPt } from "./read";
@@ -91,52 +90,18 @@ export function kBad(...a: Args): string | false {
   );
 }
 
-/** 섞는 수(후보를 고르게 덜어 낸다) */
-const mix = (xs: readonly number[]) =>
-  xs.reduce((h, x) => Math.imul(h ^ (x + 97), 2654435761) >>> 0, 2166136261);
-
-function* candidates(): Generator<Args> {
-  for (const p of span(-3, 3))
-    for (const q of span(-3, 3)) {
-      if (!p || !q || Math.abs(p) === Math.abs(q)) continue;
-      for (const n of NORMALS)
-        for (const m of NORMALS) {
-          if (n[0] * m[1] - m[0] * n[1] === 0) continue;
-          for (const x1 of span(-4, 4))
-            for (const y1 of span(-4, 4))
-              for (const x2 of span(x1, 4))
-                for (const y2 of span(-4, 4)) {
-                  const a: Args = [
-                    p,
-                    q,
-                    n[0],
-                    n[1],
-                    m[0],
-                    m[1],
-                    x1,
-                    y1,
-                    x2,
-                    y2,
-                  ];
-                  if (mix(a) % 23) continue;
-                  yield a;
-                }
-        }
-    }
-}
-let pool: Args[] | undefined;
-const all = () => {
-  if (pool) return pool;
-  const ok = [...candidates()].filter((a) => !kBad(...a));
-  return (pool = [0, 1].flatMap((s) =>
-    pick(
-      ok.filter((a) => (kParts(...a).split ? 1 : 0) === s),
-      `${KEY}:${BRANCH[s]}`,
-      1500,
-    ),
-  ));
-};
-
+/**
+ * 검토를 지난 넷(156 · 158 · 159 · 160)과 157 의 끝점을 바꾼 것(총괄 HC20106e 1 — PA, PB 의 기울기가 1, −1 이라 기울기로 풀며
+ * 부호를 빠뜨리거나 기울기를 뒤집어도 답이 같았다. 같은 직선에 A(1, −2), B(4, −1) — 기울기 −2, −3/5). 161 은 뺐다(159 와 두
+ * 일차식이 같았다). 처음에는 후보를 갈래마다 씨앗으로 섞어 골랐다(183f1780e).
+ */
+const KEEP: Args[] = [
+  [-3, -2, 2, 1, 1, 2, 0, -4, 2, -3],
+  [-1, 2, 3, -1, 3, 1, 1, -2, 4, -1],
+  [-2, -1, 2, 3, 1, -1, -1, 3, 2, -2],
+  [1, 3, 2, -3, 1, -2, 0, 1, 4, 4],
+  [2, -1, 1, -1, 2, 1, -1, 3, 3, -2],
+];
 export const kSegmentRange = spec<Args>({
   key: KEY,
   format: "단답형",
@@ -156,7 +121,7 @@ export const kSegmentRange = spec<Args>({
     when: "두 식이 한 점에서 만난다. 끝점은 두 식 어느 직선 위에도 있지 않고, 교점은 선분을 품은 직선 위에 있지 않다. 두 끝점을 지날 때의 k 는 서로 다르고 분모 3 이하 · 절댓값 6 이하.",
     branch: BRANCH.join(" / "),
     load: "두 식의 계수 절댓값 9 이하, k 는 분모 3 이하 · 절댓값 6 이하",
-    each: all,
+    each: () => KEEP,
     test: (...a) => kBad(...a),
     twin: (p, q) => [`F:${p},${q}`],
     same: (...a) => {
@@ -179,9 +144,8 @@ export const kSegmentRange = spec<Args>({
   },
   make(...a) {
     if (kBad(...a)) throw Error("성립하지 않는 조건");
-    const { A, B, P1, P2, al1, be1, al2, be2, k1, k2, lo, hi, split } = kParts(
-      ...a,
-    );
+    const { F, A, B, P1, P2, al1, be1, al2, be2, k1, k2, lo, hi, split } =
+      kParts(...a);
     const [tA, tB] = [lineText(A), lineText(B)];
     const lin = (al: number, be: number) =>
       poly([
@@ -196,7 +160,7 @@ export const kSegmentRange = spec<Args>({
       slots: [ft(P1[0]), ft(P1[1]), ft(P2[0]), ft(P2[1]), kLineText(A, B)],
       answer,
       steps: [
-        `주어진 식을 $k$에 대하여 정리하면 $(${tA})+k(${tB})=0$이다.`,
+        `주어진 식을 $k$에 대하여 정리하면 $(${tA})+k(${tB})=0$이다. 두 식 $${tA}=0$, $${tB}=0$을 연립하면 $x=${ft(F[0])}$, $y=${ft(F[1])}$이므로 이 직선은 $k$의 값에 관계없이 점 $\\mathrm{P}(${ft(F[0])}, ${ft(F[1])})$을 지난다.`,
         `좌변에 점 $\\mathrm{A}$를 넣으면 $${f1}$, 점 $\\mathrm{B}$를 넣으면 $${f2}$이다. 직선이 선분 $\\overline{\\mathrm{AB}}$와 만나려면 두 값의 부호가 다르거나 어느 하나가 $0$이어야 하므로 $(${f1})(${f2})\\le 0$이다.`,
         `직선은 $k=${ft(k1)}$일 때 점 $\\mathrm{A}$를, $k=${ft(k2)}$일 때 점 $\\mathrm{B}$를 지난다. 두 일차식의 $k$의 계수 $${ft(be1)}$, $${ft(be2)}$${
           split
@@ -204,8 +168,8 @@ export const kSegmentRange = spec<Args>({
             : `는 모두 ${sign(be1)}이므로 부등식의 해는 두 값 사이이다.`
         }`,
         split
-          ? `두 끝점이 직선 $${tB}=0$의 서로 다른 쪽에 있어 이 직선이 선분과 만난다. 이 직선은 주어진 식으로 나타낼 수 없으므로, 그 만나는 점을 지나는 직선만 빠지고 범위는 두 구간으로 갈린다.`
-          : `두 끝점이 직선 $${tB}=0$의 같은 쪽에 있어 이 직선은 선분과 만나지 않는다. 그래서 선분과 만나는 직선은 모두 주어진 식으로 나타난다.`,
+          ? `두 끝점이 직선 $${tB}=0$의 서로 다른 쪽에 있어 이 직선이 선분과 만난다. 이 직선은 주어진 식으로 나타낼 수 없으므로, 점 $\\mathrm{P}$와 그 만나는 점을 잇는 직선만 빠지고 범위는 두 구간으로 갈린다.`
+          : `두 끝점이 직선 $${tB}=0$의 같은 쪽에 있어 이 직선은 선분과 만나지 않는다. 그래서 점 $\\mathrm{P}$를 지나면서 선분과 만나는 직선은 모두 주어진 식으로 나타난다.`,
         `따라서 ${answer}이다.`,
       ],
     });

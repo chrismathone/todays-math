@@ -3,8 +3,9 @@
  *
  * 판단 둘: ① 주어진 식을 정리해 m 의 값에 관계없이 지나는 점 P 를 찾고, 기울기가 m 임을 본다 ② 넓이를 이등분하는 직선이 지나는
  * 점 — 직사각형 · 마름모는 두 대각선의 교점, 삼각형은 정점이 꼭짓점이면 그 대변의 중점.
- * 갈래: 직사각형 / 마름모 / 삼각형(정점이 꼭짓점 A). 설계의 «평행사변형»은 차시의 낱말 거름(뒤 차시 «평행»)에 걸려 마름모로 바꿨다 —
- * 판단(두 대각선의 교점)은 같다.
+ * 갈래: 마름모 / 삼각형(정점이 꼭짓점 A). 설계의 «평행사변형»은 차시의 낱말 거름(뒤 차시 «평행»)에 걸려 마름모로 바꿨다 —
+ * 판단(두 대각선의 교점)은 같다. 직사각형 갈래는 뺐다(총괄 HC20106e 3 — 두 대각선의 교점을 식에 바로 넣으면 m 이 나와 정점을
+ * 읽지 않아도 풀렸다). 마름모 · 삼각형은 셋씩 그대로 두고 채우지 않는다(`count` 6).
  * 막을 오해: 정점의 좌표를 부호를 바꿔 읽음 — 그 기울기가 모든 문항에서 정답과 다르다(`test`).
  * 오답(실수를 끝까지 계산한 값): 정점의 부호를 바꿈 · 정점의 두 좌표를 맞바꿈 · 기울기를 x좌표의 차 / y좌표의 차로 뒤집음 ·
  * 중점을 두 끝점 좌표의 차의 절반으로 · (사각형) 대각선의 교점 대신 변 AB 의 중점 · (삼각형) 꼭짓점 B 에서 그은 중선의 기울기.
@@ -15,7 +16,7 @@ import { E, eq, res } from "../../check";
 import { aim, seat } from "../../more";
 import type { Pt } from "../../plot";
 import { spec, type Wrong } from "../../spec";
-import { SYM, close, denOf, ft, pick, placeKey, scrub, span, wr } from "./kit";
+import { SYM, close, denOf, ft, placeKey, scrub, wr } from "./kit";
 import { num, qmeet, qslope, qthrough, qtex, splitK } from "./read";
 import { fixedStep, mLine } from "./segment-slope-range";
 
@@ -32,6 +33,11 @@ type Args = [
 ];
 const BRANCH = ["직사각형", "마름모", "삼각형(정점이 꼭짓점)"] as const;
 const NAME = ["직사각형", "마름모"] as const;
+/** 낱말의 끝 글자 받침으로 «은 · 는» — «마름모» 는 받침이 없어 «는» */
+const topic = (word: string) => {
+  const c = word.charCodeAt(word.length - 1) - 0xac00;
+  return `${word}${c >= 0 && c < 11172 && c % 28 === 0 ? "는" : "은"}`;
+};
 
 const mid = (X: Pt, Y: Pt): Pt => [(X[0] + Y[0]) / 2, (X[1] + Y[1]) / 2];
 const slope = (X: Pt, Y: Pt) =>
@@ -167,35 +173,19 @@ function bad(...a: Args): string | false {
   );
 }
 
-function* candidates(): Generator<Args> {
-  for (const p of span(-3, 3))
-    for (const q of span(-3, 3)) {
-      if (!p || !q || Math.abs(p) === Math.abs(q)) continue;
-      for (const x1 of span(-5, 5))
-        for (const x2 of span(-5, 5))
-          for (const y1 of span(-5, 5))
-            for (const y2 of span(-5, 5)) {
-              if (x1 < x2 && y1 < y2) yield [0, p, q, x1, y1, x2, y2];
-              yield [2, p, q, x1, y1, x2, y2];
-            }
-      for (const c1 of span(-4, 4))
-        for (const c2 of span(-4, 4))
-          for (const a of span(1, 3))
-            for (const b of span(1, 3)) yield [1, p, q, c1, c2, a, b];
-    }
-}
-let pool: Args[] | undefined;
-const all = () => {
-  if (pool) return pool;
-  const ok = [...candidates()].filter((a) => !bad(...a));
-  return (pool = [0, 1, 2].flatMap((s) =>
-    pick(
-      ok.filter((a) => a[0] === s),
-      `${KEY}:${BRANCH[s]}`,
-      1500,
-    ),
-  ));
-};
+/**
+ * 검토를 지난 여섯(마름모 셋 · 삼각형 셋)을 그대로 둔다(총괄 HC20106e 3 — 직사각형 셋을 빼고 채우지 않는다).
+ * 처음에는 정점 −3 ~ 3 · 꼭짓점 −5 ~ 5 의 후보를 갈래마다 씨앗으로 섞어 골랐다(183f1780e). 갈래 하나를 빼면 정답 번호의
+ * 상한과 차례가 바뀌어 다른 문항이 뽑히므로, 고른 조건을 적어 둔다.
+ */
+const KEEP: Args[] = [
+  [1, 2, 1, -1, 2, 1, 2],
+  [2, 2, 3, -1, 3, 1, 1],
+  [1, 2, -1, 0, 2, 3, 2],
+  [2, -2, -3, -1, 0, 3, -2],
+  [1, -1, 3, 3, 1, 1, 3],
+  [2, 2, -3, -4, -1, 2, 5],
+];
 
 export const fixedPointBisect = spec<Args>({
   key: KEY,
@@ -217,9 +207,9 @@ export const fixedPointBisect = spec<Args>({
     domain:
       "정점은 좌표가 0 이 아니고 두 좌표의 절댓값이 다른 -3 ~ 3 의 정수. 꼭짓점은 -5 ~ 5 의 정수. 직선은 y-q=m(x-p) 를 옮긴 mx-y-pm+q=0 꼴",
     when: "사각형은 정점이 꼭짓점이 아니고 두 대각선의 교점과 x좌표가 다르다. 삼각형은 정점이 꼭짓점 A 이고 변 BC 의 중점과 x좌표가 다르다. 정답과 오답의 기울기는 분모 3 이하 · 절댓값 6 이하이고, 정답과 부호만 다른 오답이 없다.",
-    branch: BRANCH.join(" / "),
+    branch: BRANCH.slice(1).join(" / "),
     load: "기울기의 분모 3 이하 · 절댓값 6 이하",
-    each: all,
+    each: () => KEEP,
     test: (...a) => bad(...a),
     twin: (_s, p, q) => [`P:${p},${q}`],
     same: (...a) => {
@@ -227,7 +217,7 @@ export const fixedPointBisect = spec<Args>({
       const d = V.map((X): Pt => [X[0] - P[0], X[1] - P[1]]);
       return [`fb:${a[0]}:${placeKey(d, SYM)}`];
     },
-    count: 9,
+    count: 6,
     audit(...a) {
       // 다른 길: 정답의 기울기로 그은 직선이 도형을 나눈 두 쪽의 넓이를 신발끈 공식으로 견준다
       const { P, V, answer } = parts(...a);
@@ -269,7 +259,7 @@ export const fixedPointBisect = spec<Args>({
     const wrong: Wrong[] = distinct(...a).map((s) => [`$${ft(s.v)}$`, s.why()]);
     const reason = tri
       ? `점 $\\mathrm{P}$는 꼭짓점 $\\mathrm{A}$이다. 꼭짓점 $\\mathrm{A}$를 지나는 직선이 변 $\\mathrm{BC}$와 만나는 점을 $\\mathrm{Q}$라 하면 두 삼각형 $\\mathrm{ABQ}$, $\\mathrm{AQC}$는 높이가 같으므로, 넓이가 같으려면 $\\overline{\\mathrm{BQ}}=\\overline{\\mathrm{QC}}$, 곧 점 $\\mathrm{Q}$는 변 $\\mathrm{BC}$의 중점 $\\mathrm{M}${at(T)}$이어야 한다.`
-      : `${NAME[shape as 0 | 1]}은 두 대각선의 교점에 대하여 점대칭이므로, 그 교점을 지나는 직선은 넓이를 이등분하고 교점을 지나지 않는 직선은 넓이를 이등분하지 않는다. 두 대각선의 교점은 대각선 $\\mathrm{AC}$의 중점 $\\mathrm{M}${at(T)}$이다.`;
+      : `${topic(NAME[shape as 0 | 1])} 두 대각선의 교점에 대하여 점대칭이므로, 그 교점을 지나는 직선은 넓이를 이등분하고 교점을 지나지 않는 직선은 넓이를 이등분하지 않는다. 두 대각선의 교점은 대각선 $\\mathrm{AC}$의 중점 $\\mathrm{M}${at(T)}$이다.`;
     const item = scrub({
       branch: BRANCH[shape]!,
       form: shape,

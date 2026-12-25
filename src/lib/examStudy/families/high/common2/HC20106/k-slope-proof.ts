@@ -6,9 +6,12 @@
  * 나누어 부등식을 푼다 ③ 분모가 0 이 되는 k(세로선)가 답에 드는지 본다 — 나타내지 못하는 직선의 기울기가 범위 안이면 k 의 범위가
  * 두 구간으로 갈린다.
  * 갈래: k 의 범위가 두 값 사이 / 두 값의 바깥 / 세로선이 되는 k 가 답에 듦(두 끝점이 정점의 양쪽).
- * 채점: 기준 1 기울기의 범위(2) · 기준 2 분모가 양수인 경우(2) · 기준 3 분모가 음수인 경우와 세로선(2) · 답(1).
+ * 채점: 기준 1 기울기의 범위(2) · 기준 2 기울기를 k 의 식으로 놓고 분모가 양수인 경우(2) · 기준 3 분모가 음수인 경우와
+ * 세로선(2) · 답(1).
+ * 기울기의 식은 분모의 k 의 계수가 양수가 되게 정리한다 — 음의 부호가 겹치지 않는다(총괄 HC20106e 7). 경우 · 흔한 실수의 범위도
+ * 그 식으로 셈한다. 발문은 «기울기를 이용하여»를 쓰지 않는다(곱으로 푼 풀이도 바른 풀이다).
  * 다른 풀이: 두 끝점을 넣은 좌변의 값의 곱이 0 이하인 k 를 구하는 풀이(6-13 의 길)는 모든 기준에서 인정한다.
- * 흔한 실수(끝까지 계산): 기울기를 x좌표의 차 / y좌표의 차로 뒤집음(기준 1) · 기울기의 부호를 빠뜨림(기준 2) · 분모가 음수인데
+ * 흔한 실수(끝까지 계산): 기울기를 x좌표의 차 / y좌표의 차로 뒤집음(기준 1) · 기울기의 식의 부호를 틀림(기준 2) · 분모가 음수인데
  * 부등호의 방향을 그대로 둠(기준 3) — 그 실수의 답이 정답과 같으면 거른다.
  * 검산(`check`)은 기울기를 쓰지 않는다: 6-13 처럼 두 끝점을 지나는 k 와 그 사이 · 바깥의 k 에서 선분과 만나는지를 본다.
  * 같은 수: 묶음 E 의 열쇠(`ke:` — 6-13 과 직선 쌍이 겹치지 않는다).
@@ -127,19 +130,21 @@ function parts(...a: Args) {
   const [a0, b0] = [A[0], A[1]];
   const [u, v] = [B[0], B[1]];
   const kv = -b0 / v;
+  // 기울기 m = −(uk+a0)/(vk+b0) 를 분모의 k 의 계수가 양수인 꼴 N/D 로: v>0 이면 N=−(uk+a0), v<0 이면 분모 · 분자에 −1 을 곱한다
+  const [nk, n0, dk, d0] = v > 0 ? [-u, -a0, v, b0] : [u, a0, -v, -b0];
   /** 기울기의 범위 S 를 만족하는 k(분모 부호 σ 의 경우 안) */
   const solve = (sigma: 1 | -1, slip: Slip = {}) => {
     const s = [slope(P1, slip.invert), slope(P2, slip.invert)];
     const [lo, hi] = [Math.min(...s), Math.max(...s)];
-    // m = −(a+uk)/(b+vk) 와 s 를 견준다: m ≥ s ⇔ −(a+uk) ≥ s(b+vk) (σ>0) — (−u−sv)k ≥ a+sb
+    // m = N/D 와 s 를 견준다: m ≥ s ⇔ N ≥ sD (D>0) — (nk−s·dk)k ≥ s·d0−n0. 부호를 틀리면 m = −N/D
     const cond = (sv: number, ge: boolean) => {
       const geEff = sigma > 0 || slip.noFlip ? ge : !ge;
       return slip.noMinus
-        ? half(u - sv * v, sv * b0 - a0, geEff)
-        : half(-u - sv * v, a0 + sv * b0, geEff);
+        ? half(-nk - sv * dk, sv * d0 + n0, geEff)
+        : half(nk - sv * dk, sv * d0 - n0, geEff);
     };
     const region: KSet =
-      sigma > 0 === v > 0
+      sigma > 0
         ? [{ lo: kv, hi: Infinity, lc: false, hc: false }]
         : [{ lo: -Infinity, hi: kv, lc: false, hc: false }];
     const inS = across
@@ -166,6 +171,10 @@ function parts(...a: Args) {
     v,
     a0,
     b0,
+    nk,
+    n0,
+    dk,
+    d0,
     plusCase,
     minusCase,
     vertical,
@@ -251,6 +260,17 @@ function* candidates(): Generator<Args> {
         }
     }
 }
+/**
+ * 검토를 지난 여섯의 조건(총괄 HC20106e 7 — 글만 바꾼다). 처음에는 후보를 갈래마다 씨앗으로 섞어 골랐다(183f1780e).
+ */
+const KEEP: Args[] = [
+  [-2, -1, 1, 3, 2, 1, -4, 0, -3, 4],
+  [3, 1, 2, -3, 2, -1, 2, 0, 4, -1],
+  [-2, -3, 1, 2, 1, -2, -1, -4, -1, -1],
+  [-1, 3, 3, -1, 1, -1, -2, -2, 2, -3],
+  [2, 1, 2, 3, 2, -3, -4, -1, -1, -3],
+  [2, -3, 3, -1, 2, -1, 0, -1, 3, 2],
+];
 let pool: Args[] | undefined;
 const all = () => {
   if (pool) return pool;
@@ -275,7 +295,7 @@ export const kSlopeProof = spec<Args>({
   concepts: [2, 3],
   pre: [],
   bundle: "k 꼴 직선과 선분",
-  prompt: `두 점 $\\mathrm{A}(@, @)$, $\\mathrm{B}(@, @)$에 대하여 직선 $@=0$이 선분 $\\overline{\\mathrm{AB}}$와 만나도록 하는 실수 $k$의 값의 범위를 직선의 기울기를 이용하여 구하는 과정을 서술하시오.`,
+  prompt: `두 점 $\\mathrm{A}(@, @)$, $\\mathrm{B}(@, @)$에 대하여 직선 $@=0$이 선분 $\\overline{\\mathrm{AB}}$와 만나도록 하는 실수 $k$의 값의 범위를 구하는 과정을 서술하시오.`,
   args: [],
   more: {
     domain:
@@ -283,7 +303,7 @@ export const kSlopeProof = spec<Args>({
     when: "6-13 의 조건에 더해, 두 끝점까지의 기울기는 분모 3 이하 · 절댓값 6 이하, 세로선이 되는 k 는 분모 3 이하. 분모가 양수인 경우 · 음수인 경우 모두 해가 있다. 흔한 실수 셋의 답은 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "기울기 · k 의 분모 3 이하, 경우의 해의 끝은 절댓값 8 이하",
-    each: all,
+    each: () => KEEP.filter((a) => all().some((b) => b.join() === a.join())),
     test: (...a) => bad(...a),
     twin: (p, q) => [`F:${p},${q}`],
     same: (...a) => {
@@ -328,10 +348,10 @@ export const kSlopeProof = spec<Args>({
       P1,
       P2,
       kv,
-      u,
-      v,
-      a0,
-      b0,
+      nk,
+      n0,
+      dk,
+      d0,
       across,
       plusCase,
       minusCase,
@@ -339,13 +359,16 @@ export const kSlopeProof = spec<Args>({
     } = P;
     const [tA, tB] = [lineText(A), lineText(B)];
     const N = poly([
-      [u, "k"],
-      [a0, ""],
+      [nk, "k"],
+      [n0, ""],
     ]);
     const D = poly([
-      [v, "k"],
-      [b0, ""],
+      [dk, "k"],
+      [d0, ""],
     ]);
+    /** «… 범위가 X이 된다» — «모든 실수»는 받침이 없다 */
+    const becomes = (t: string) =>
+      `범위가 ${t}${t.endsWith("실수") ? "가" : "이"} 된다`;
     const [s1, s2] = [P.slope(P1), P.slope(P2)];
     const { lo, hi } = plusCase;
     const S = across
@@ -357,7 +380,7 @@ export const kSlopeProof = spec<Args>({
       `직선 $\\mathrm{PA}$, $\\mathrm{PB}$의 기울기가 $${ft(s1)}$, $${ft(s2)}$이고 두 끝점이 점 $\\mathrm{P}$의 ${across ? "양쪽" : "한쪽"}이므로 ${S}.`,
       "기울기나 사이 · 바깥을 틀렸다.",
       "두 끝점을 넣은 값의 곱이 $0$ 이하인 $k$를 구해도 된다(두 일차식이 맞으면 만점).",
-      `기울기를 $x$좌표의 차를 $y$좌표의 차로 나누면 범위가 ${setText(S1.invert)}이 된다(답 $0$점).`,
+      `$\\mathrm{PA}$, $\\mathrm{PB}$의 기울기를 ($x$좌표의 차)$\\div$($y$좌표의 차)로 구하면 ${becomes(setText(S1.invert))}(답 $0$점).`,
       [],
       {
         evidence: across
@@ -367,7 +390,7 @@ export const kSlopeProof = spec<Args>({
     ];
     const caseText = (sigma: 1 | -1) => {
       const c = sigma > 0 ? plusCase : minusCase;
-      const where = sigma > 0 === v > 0 ? `k>${ft(kv)}` : `k<${ft(kv)}`;
+      const where = sigma > 0 ? `k>${ft(kv)}` : `k<${ft(kv)}`;
       const pieces = (
         across
           ? [c.cond(lo, false), c.cond(hi, true)]
@@ -377,10 +400,10 @@ export const kSlopeProof = spec<Args>({
       return `$${D}${sigma > 0 ? ">" : "<"}0$($${where}$)이면 ${sigma > 0 ? "부등호가 그대로라" : "부등호가 바뀌어"} ${pieces.join(across ? " 또는 " : ", ")}이므로 ${got}.`;
     };
     const C2: Marked = [
-      caseText(1),
-      "부등식이나 교집합을 틀렸다.",
+      `기울기 $m=\\dfrac{${N}}{${D}}$에서 ${caseText(1)}`,
+      "기울기의 식의 부호 · 부등식 · 교집합 가운데 하나를 틀렸다.",
       "곱으로 풀면 $k$의 이차부등식이 맞을 때 만점이다.",
-      `부호를 빠뜨려 $m=\\dfrac{${N}}{${D}}$로 놓으면 범위가 ${setText(S1.noMinus)}이 된다(답 $0$점).`,
+      `식의 부호를 틀려 $m=-\\dfrac{${N}}{${D}}$로 놓으면 ${becomes(setText(S1.noMinus))}(이 기준은 부분 점수, 그 식으로 바르게 푼 다음 기준은 만점, 답 $0$점).`,
       [0],
       { evidence: plusCase.sol.length ? setText(plusCase.sol) : "해가 없다" },
     ];
@@ -391,7 +414,7 @@ export const kSlopeProof = spec<Args>({
       `${caseText(-1)} ${vText}`,
       "부등호의 방향 · 교집합 · 세로선 가운데 하나를 틀렸다.",
       "곱으로 풀면 두 근과 사이 · 바깥이 맞을 때 만점이다.",
-      `분모가 음수인데 부등호를 그대로 두면 범위가 ${setText(S1.noFlip)}이 된다(답 $0$점).`,
+      `분모가 음수인데 부등호를 그대로 두면 ${becomes(setText(S1.noFlip))}(답 $0$점).`,
       [1],
       { evidence: minusCase.sol.length ? setText(minusCase.sol) : "해가 없다" },
     ];
@@ -400,7 +423,7 @@ export const kSlopeProof = spec<Args>({
       slots: [ft(P1[0]), ft(P1[1]), ft(P2[0]), ft(P2[1]), kLineText(A, B)],
       answer,
       steps: [
-        `정리하면 $(${tA})+k(${tB})=0$이므로 직선은 점 $\\mathrm{P}(${ft(F[0])}, ${ft(F[1])})$을 지나고 기울기는 $m=-\\dfrac{${N}}{${D}}$이다.`,
+        `정리하면 $(${tA})+k(${tB})=0$이므로 직선은 $k$의 값에 관계없이 점 $\\mathrm{P}(${ft(F[0])}, ${ft(F[1])})$을 지난다.`,
         C1,
         C2,
         C3,

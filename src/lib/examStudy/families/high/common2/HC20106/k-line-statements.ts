@@ -10,14 +10,65 @@
  *   기울기가 0).
  * 갈래: 옳은 것이 하나 / 둘 이상(셋 다 옳은 것 포함). 옳은 것이 없는 것은 두지 않는다.
  * 오답 설명: 그 번호가 되는 데 필요한 잘못을 모두 적는다(HC20205 의 `boxes`).
+ * 보기: 한 군데만 틀린 학생이 고를 번호 셋을 늘 보기에 둔다(총괄 HC20106e 6 — 셋을 다 틀려야 고르는 번호가 보기에 있고
+ * 한 군데만 틀린 번호가 빠져 있었다). 넷째 오답은 `boxes` 의 차례대로.
  * 검산(`check`)은 보기마다 따로 판정한다: ㄱ 점을 넣은 두 식의 값이 모두 0 · ㄴ 그 직선이 교점을 지나고 B=0 과 같은 직선이 아니면
  * 나타낼 수 있다 · ㄷ 그 k 에서 y 의 계수가 0 이고 x 의 계수가 0 이 아니다.
  * 같은 수: 두 식의 방향(6-4 의 열쇠 `nr:` 를 함께 쓴다 — 같은 식이면 ㄴ 이 6-4 의 판단과 같다).
  */
 import { E, need, res } from "../../check";
+import { seat } from "../../more";
 import type { Pt } from "../../plot";
 import { spec, type Wrong } from "../../spec";
 import { boxes } from "../HC20205/boxes";
+
+/** 보기의 차례(지면은 이 차례로 선다) */
+const ORDER = ["ㄱ", "ㄴ", "ㄷ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"];
+/**
+ * `boxes` 의 오답 가운데 지면에 나갈 넷을 앞에 둔다: 한 군데만 뒤집은 번호(옳은 것이 하나면 둘 — «없음»은 보기가 아니다)를 모두
+ * 넣고, 남은 자리는 정답 번호가 `target`(0 ~ 4)에 가장 가깝게 서는 것으로 채운다.
+ */
+function oneFlipFirst(
+  ok: readonly boolean[],
+  why: readonly string[],
+  target: number,
+) {
+  const b = boxes(ok, why);
+  const rows = b.wrong.map((w, i) => ({ w, one: b.flips[i]!.length === 1 }));
+  const one = rows.filter((r) => r.one);
+  const rest = rows.filter((r) => !r.one);
+  const at = (t: string) => ORDER.indexOf(t);
+  const rank = (chosen: readonly { w: readonly [string, string] }[]) =>
+    [b.answer, ...chosen.map((r) => r.w[0])]
+      .sort((x, y) => at(x) - at(y))
+      .indexOf(b.answer);
+  let best: typeof rows | undefined;
+  const need = 4 - one.length;
+  const pickFrom = (from: number, got: typeof rows) => {
+    if (got.length === need) {
+      const chosen = [...one, ...got];
+      if (
+        !best ||
+        Math.abs(rank(chosen) - target) < Math.abs(rank(best) - target)
+      )
+        best = chosen;
+      return;
+    }
+    for (let k = from; k < rest.length; k += 1)
+      pickFrom(k + 1, [...got, rest[k]!]);
+  };
+  pickFrom(0, []);
+  const chosen = best ?? one;
+  return {
+    answer: b.answer,
+    wrong: [...chosen, ...rows.filter((r) => !chosen.includes(r))].map(
+      (r) => r.w,
+    ),
+    /** 앞의 넷에 한 군데만 뒤집은 번호가 다 드는가 */
+    held: one.length >= 2 && chosen.length === 4,
+  };
+}
+
 import {
   NORMALS,
   at,
@@ -110,6 +161,20 @@ function* candidates(): Generator<Args> {
         }
     }
 }
+/**
+ * 검토를 지난 여덟의 조건(총괄 HC20106e 6 — 보기만 바꾼다). 처음에는 후보를 갈래마다 씨앗으로 섞어 골랐다(183f1780e) — 보기가
+ * 바뀌면 고르는 쪽의 정답 번호 셈이 달라져 다른 조건이 뽑히므로 고른 조건을 적어 둔다.
+ */
+const KEEP: Args[] = [
+  [-2, 1, 1, -1, 1, 1, 1, 1, 0, 0],
+  [-3, 1, 2, 3, 1, -1, 0, 0, 1, 0],
+  [-1, -2, 1, 3, 3, 1, 1, 1, 1, 0],
+  [2, -3, 1, -2, 1, 1, 1, 0, 0, 0],
+  [-3, -2, 1, -2, 1, 3, 1, 1, 0, 0],
+  [-3, -1, 3, -1, 1, 3, 0, 1, 0, 0],
+  [3, -2, 1, 2, 1, -2, 1, 0, 1, 0],
+  [-2, -1, 1, 2, 1, 3, 0, 0, 1, 0],
+];
 let pool: Args[] | undefined;
 const all = () => {
   if (pool) return pool;
@@ -143,7 +208,7 @@ export const kLineStatements = spec<Args>({
     when: "두 식이 한 점에서 만나 k 가 어떤 값이어도 x, y 의 계수가 함께 0 이 되지 않는다. 두 식 모두 상수항이 있다. 옳은 보기가 하나 이상이다. ㄱ 의 거짓 점은 두 식 어느 것 위에도 있지 않다.",
     branch: BRANCH.join(" / "),
     load: "두 식의 계수 절댓값 9 이하, ㄷ 의 k 는 분모 3 이하",
-    each: all,
+    each: () => KEEP.filter((a) => all().some((b) => b.join() === a.join())),
     test: (...a) => bad(...a),
     twin: (p, q) => [`F:${p},${q}`],
     same: (...a) => {
@@ -199,7 +264,8 @@ export const kLineStatements = spec<Args>({
         ? `ㄷ에서 $k=${ft(ky)}$일 때 $y$의 계수가 $0$이 되어 식이 $${lineText(at3)}=0$ 꼴이 됨을 놓쳤다.`
         : `ㄷ에서 $x$의 계수가 $0$이 되는 $k=${ft(kx)}$에서 기울기가 없다고 보았다. 이때 식은 $${lineText(at3)}=0$으로 기울기가 $0$이다.`,
     ];
-    const { answer, wrong } = boxes(ok, why);
+    const { answer, wrong, held } = oneFlipFirst(ok, why, seat(a));
+    if (!held) throw Error("한 군데만 틀린 번호가 보기에 다 들지 않는다");
     const R: Pt = [p + B[1], q - B[0]];
     const lines = [
       ok[0]
