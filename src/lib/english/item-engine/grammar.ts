@@ -1640,10 +1640,15 @@ export const RULES: readonly Rule[] = [
             at: i,
             wrong: adverb,
             // was still invisibly within the rock — 자리를 나타내는 말이 보어가 되면 부사도 말이 된다
-            ...(be &&
-            /^(?:within|beside|inside|outside|under|beneath|below|above|behind|near)$/.test(
-              next?.low ?? "",
-            )
+            // stayed silently, convinced … — 머무는 모습을 말하는 부사로도 읽힌다
+            ...((be &&
+              /^(?:within|beside|inside|outside|under|beneath|below|above|behind|near)$/.test(
+                next?.low ?? "",
+              )) ||
+            (link.base === "stay" &&
+              /^(?:silent|quiet|calm|safe|secure|close|happy|comfortable|patient)$/.test(
+                adj.low,
+              ))
               ? { loose: true }
               : {}),
             why: `${be ? "be동사" : `동사 ${link.base}`} 뒤에서 주어의 상태를 말하는 보어이므로 부사가 아니라 형용사를 써야 한다.`,
@@ -2036,6 +2041,9 @@ export const RULES: readonly Rule[] = [
           ];
         if (
           word.low === "such" &&
+          // So a long schedule is … 는 «그래서»로 읽힌다
+          i > 0 &&
+          t[i - 1].tag !== "p" &&
           /^an?$/.test(next?.low ?? "") &&
           t[i + 2]?.tag === "adj"
         )
@@ -2429,10 +2437,12 @@ export function hitsBy(rules: readonly Rule[], sentence: string): GrammarHit[] {
   return rules.flatMap((rule) =>
     rule
       .find(t, sentence)
-      .flatMap(({ at, to = at, wrong, why, level, point, loose }) => {
+      .flatMap(({ at, to = at, wrong: given, why, level, point, loose }) => {
         const start = t[at].start;
         const end = t[to].end;
         const right = sentence.slice(start, end);
+        // 첫 글자만 보고 답을 알지 않게 — 문장 첫말이면 틀린 꼴도 큰 글자로 시작한다
+        const wrong = given && at === 0 ? caseLike(right, given) : given;
         return right.toLowerCase() === wrong.toLowerCase()
           ? []
           : [

@@ -117,6 +117,37 @@ describe("해설이 부르는 말 — 9 · 10묶음", () => {
       why("The two are nevertheless easily confused.", "easily"),
     ).toContain("과거분사(confused)를");
   });
+  it("문장 첫말의 Such a 는 so 와 견주지 않는다", () => {
+    // So a long schedule is … 도 «그래서»로 읽힌다
+    expect(
+      why("Such a long schedule is wasteful in small cities.", "Such"),
+    ).toBeUndefined();
+    expect(why("They must choose from such a limited list.", "such")).toContain(
+      "such를",
+    );
+  });
+  it("틀린 꼴의 첫 글자를 문장 첫말에 맞춘다", () => {
+    for (const sentence of [
+      "Many learners treat them as parts of a system.",
+      "What the audience finally hears is written for a mouth.",
+      "Because the ship sank, its objects were together.",
+      "Is the old bridge safe?",
+      "Another student took the seat.",
+      "During the war, few people traveled.",
+    ])
+      for (const { right, wrong } of grammarHits(sentence))
+        if (/^[A-Z]/.test(right)) expect(wrong, right).toMatch(/^[A-Z]/);
+  });
+  it("stayed silent 은 어법의 정답으로는 내지 않는다", () => {
+    expect(
+      hit("People who once stayed silent now expect an answer.", "silent")
+        ?.loose ?? true,
+    ).toBe(true);
+    expect(
+      hit("People once stayed silent, convinced that no one cared.", "silent")
+        ?.loose,
+    ).toBe(true);
+  });
   it("groups · families 는 복수 명사다", () => {
     const sentence =
       "Sorting people into groups is useful when a decision must be made at once.";
