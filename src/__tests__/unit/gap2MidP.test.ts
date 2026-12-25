@@ -318,8 +318,22 @@ describe("M1-124 — 문장마다 다시 따진다", () => {
       domAt: 2,
       lastAt: 1,
       lastN: 4,
+      opts: ["ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄷ, ㄹ", "ㄱ, ㄴ, ㄹ", "ㄴ, ㄷ, ㄹ"],
     } as const;
     expect(() => MID_P_TEST.relFrom(base)).not.toThrow();
+    // 보기 다섯에 정답이 없거나 겹치면 막는다(r10 검토 — 보기는 줄마다 정한다)
+    expect(() =>
+      MID_P_TEST.relFrom({
+        ...base,
+        opts: ["ㄱ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ", "ㄱ, ㄴ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+      }),
+    ).toThrow(/보기에 한 번/);
+    expect(() =>
+      MID_P_TEST.relFrom({
+        ...base,
+        opts: ["ㄱ, ㄷ", "ㄷ, ㄱ", "ㄱ, ㄷ, ㄹ", "ㄱ, ㄴ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+      }),
+    ).toThrow(/서로 다른 다섯/);
     expect(() => MID_P_TEST.relFrom({ ...base, B: [1, 4, 6, 5, 4] })).toThrow(
       /상대도수가 같다/,
     );
@@ -383,6 +397,37 @@ describe("M1-126 — 학생 수를 대어 본다", () => {
       MID_P_TEST.hidFrom({ ...base, ask: "b", B: [2, 5, 10, 5, 3] }),
     ).not.toThrow();
     expect(() => MID_P_TEST.hidFrom({ ...base, ia: 3 })).toThrow(/모르는 도수/);
+    // 구간의 두 반 도수가 같으면 «두 반 전체의 p%» 를 한 반으로 읽어도 맞는다(r10 검토 13)
+    expect(() =>
+      MID_P_TEST.hidFrom({
+        form: "one",
+        topic: "몸무게",
+        A: [2, 4, 6, 6, 2],
+        B: [2, 4, 6, 4, 4],
+        ia: 2,
+        ib: 1,
+        cut: 3,
+        ask: "b",
+      }),
+    ).toThrow(/구간의 두 반 도수가 같다/);
+  });
+  it("한 반만 보고 푼 값은 정답과 다르다", () => {
+    for (const b of items("M1-126")) {
+      const rows = fig(b).rows as string[][];
+      const c = b.body.content;
+      const p = num(/전체 학생의 \$(\d+)\\%\$이다/, c);
+      const cutV = num(
+        /\$(\d+)(?:\\,\\mathrm\{kg\})?\$(?:점|시간)? 이상인 학생은 두 반 전체/,
+        c,
+      );
+      const cut = rows.findIndex((r) => r[0]!.startsWith(`${cutV}\u223c`));
+      const up = (j: number) =>
+        rows.slice(cut).reduce((s, r) => s + Number(r[j]), 0);
+      expect(up(1), b.key).not.toBe(up(2));
+      // 한 반의 구간 도수가 그 반의 p% 라 읽으면 한 반 학생 수가 정답과 다르게 나온다
+      const N = ((up(1) + up(2)) * 100) / (2 * p);
+      expect((up(1) * 100) / p, b.key).not.toBe(N);
+    }
   });
 });
 
@@ -439,6 +484,13 @@ describe("M1-128 — 다른 길로 구한다", () => {
     expect(() =>
       MID_P_TEST.cutFrom({ form: "prism", H: 12, k: 2, ask: "PD" }),
     ).toThrow(/기둥 안/);
+    // 높이를 비로 바로 나눈 값이 답이면(r10 검토 27) · 높이 3 이라 1/3 이 지워지면(19) 막는다
+    expect(() =>
+      MID_P_TEST.cutFrom({ form: "prism", H: 12, k: 3, ask: "AP" }),
+    ).toThrow(/으로도 맞는다/);
+    expect(() => MID_P_TEST.cutFrom({ form: "mid", w: 8, d: 6, h: 3 })).toThrow(
+      /밑넓이에서 멈춤/,
+    );
   });
 });
 
@@ -493,7 +545,13 @@ describe("M1-131 — 면을 하나씩", () => {
 
 // ── M1-137 ── 직사각형은 실제로 돌려 본다
 
-function rollRect(w: number, h: number, v: number, n: number): number {
+function rollRect(
+  w: number,
+  h: number,
+  v: number,
+  n: number,
+  back = false,
+): number {
   // 꼭짓점 A B C D — 반시계, AB 가 바닥
   let P: [number, number][] = [
     [0, 0],
@@ -507,14 +565,17 @@ function rollRect(w: number, h: number, v: number, n: number): number {
     const onFloor = P.map((p, i) => ({ p, i })).filter(
       (x) => Math.abs(x.p[1]) < 1e-9,
     );
-    const pivot = onFloor.reduce((m, x) => (x.p[0] > m.p[0] ? x : m)).p;
+    const pivot = onFloor.reduce((m, x) =>
+      back ? (x.p[0] < m.p[0] ? x : m) : x.p[0] > m.p[0] ? x : m,
+    ).p;
     const r = Math.hypot(P[v]![0] - pivot[0], P[v]![1] - pivot[1]);
     path += (Math.PI / 2) * r;
-    // 시계 방향 90° 회전
-    P = P.map(([x, y]) => [
-      pivot[0] + (y - pivot[1]),
-      pivot[1] - (x - pivot[0]),
-    ]);
+    // 시계 방향(반대로면 반시계 방향) 90° 회전
+    P = P.map(([x, y]) =>
+      back
+        ? [pivot[0] - (y - pivot[1]), pivot[1] + (x - pivot[0])]
+        : [pivot[0] + (y - pivot[1]), pivot[1] - (x - pivot[0])],
+    );
   }
   return path / Math.PI;
 }
@@ -554,6 +615,30 @@ describe("M1-137 — 돌려 본다", () => {
     expect(() =>
       MID_P_TEST.rollFrom({ form: "rect", w: 4, h: 3, d: 5, v: 2, n: 3 }),
     ).toThrow(/정수 π/);
+    // 축이 자기 자신인 차례 때문에 한 번 덜 굴려도 · 반대로 굴려도 같은 값이면 막는다(r10 검토 43 · 47)
+    expect(() =>
+      MID_P_TEST.rollFrom({ form: "rect", w: 4, h: 3, d: 5, v: 0, n: 4 }),
+    ).toThrow(/으로도 맞는다/);
+    expect(() =>
+      MID_P_TEST.rollFrom({ form: "rect", w: 3, h: 4, d: 5, v: 3, n: 3 }),
+    ).toThrow(/으로도 맞는다/);
+  });
+  it("굴린 횟수를 하나 덜 · 더 · 반대로 읽은 값은 정답과 다르다(시험이 따로 굴린다)", () => {
+    for (const b of items("M1-137")) {
+      const c = b.body.content;
+      if (!c.includes("직사각형")) continue;
+      const w = num(/가로의 길이가 \$(\d+)/, c);
+      const h = num(/세로의 길이가 \$(\d+)/, c);
+      const n = num(/\$(\d+)\$번 굴렸을/, c);
+      const v = "ABCD".indexOf(grab(/꼭짓점 \$([ABCD])\$가 움직인/, c)[1]!);
+      for (const m of [n - 1, n + 1])
+        expect(rollRect(w, h, v, m), `${b.key} ${m}`).not.toBeCloseTo(
+          b.answer,
+          6,
+        );
+      // 반대로 — 왼쪽 꼭짓점을 중심으로 반시계 방향으로 굴린 값도 정답과 다르다
+      expect(rollRect(w, h, v, n, true), b.key).not.toBeCloseTo(b.answer, 6);
+    }
   });
 });
 
@@ -645,6 +730,7 @@ describe("M1-139 — 오일러의 관계로 검산", () => {
         meet: 4,
         edge: 20,
         dual: "정팔면체",
+        opts: ["ㄱ, ㄹ", "ㄴ, ㄷ", "ㄷ, ㄹ", "ㄱ, ㄴ, ㄷ", "ㄱ, ㄷ, ㄹ"],
       }),
     ).toThrow(/두 번 센 값/);
   });
@@ -654,6 +740,54 @@ describe("M1-139 — 오일러의 관계로 검산", () => {
 
 function solveSpace(b: Item): number {
   const c = b.body.content;
+  if (c.includes("오각기둥")) {
+    // 다른 길: 반지름 3, 높이 5 인 정오각기둥을 이 시험에서 따로 세우고 허용 오차로 가린다
+    const edge = grab(/모서리 \$(\w\w)\$와 꼬인/, c)[1]!;
+    const face = grab(/면 \$(\w{4})\$와 수직/, c)[1]!;
+    const nm = "ABCDEFGHIJ";
+    const P: Record<string, number[]> = {};
+    for (let i = 0; i < 5; i++) {
+      const t = Math.PI / 2 + (2 * Math.PI * i) / 5;
+      P[nm[i]!] = [3 * Math.cos(t), 3 * Math.sin(t), 0];
+      P[nm[i + 5]!] = [3 * Math.cos(t), 3 * Math.sin(t), 5];
+    }
+    const E15: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      E15.push(
+        `${nm[i]}${nm[j]}`,
+        `${nm[i + 5]}${nm[j + 5]}`,
+        `${nm[i]}${nm[i + 5]}`,
+      );
+    }
+    const F7 = ["ABCDE", "FGHIJ"];
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      F7.push(`${nm[i]}${nm[j]}${nm[j + 5]}${nm[i + 5]}`);
+    }
+    const sub = (a: number[], b2: number[]) => a.map((x, i) => x - b2[i]!);
+    const cross = (a: number[], b2: number[]) => [
+      a[1]! * b2[2]! - a[2]! * b2[1]!,
+      a[2]! * b2[0]! - a[0]! * b2[2]!,
+      a[0]! * b2[1]! - a[1]! * b2[0]!,
+    ];
+    const dot = (a: number[], b2: number[]) =>
+      a.reduce((s, x, i) => s + x * b2[i]!, 0);
+    const len = (a: number[]) => Math.hypot(...a);
+    const dir = (e: string) => sub(P[e[1]!]!, P[e[0]!]!);
+    const skew = E15.filter((e) => {
+      if (e === edge) return false;
+      const cr = cross(dir(edge), dir(e));
+      if (len(cr) < 1e-9) return false;
+      return Math.abs(dot(sub(P[e[0]!]!, P[edge[0]!]!), cr)) > 1e-9;
+    }).length;
+    const nrm = (f: string) =>
+      cross(sub(P[f[1]!]!, P[f[0]!]!), sub(P[f[2]!]!, P[f[0]!]!));
+    const perp = F7.filter(
+      (f) => f !== face && Math.abs(dot(nrm(f), nrm(face))) < 1e-9,
+    ).length;
+    return skew + perp;
+  }
   {
     if (c.includes("사각기둥")) {
       const edge = grab(/모서리 \$(\w\w)\$와 꼬인/, c)[1]!;
@@ -839,4 +973,85 @@ describe("M1-144 — 오일러의 관계로 모서리", () => {
       }),
     ).toThrow(/격자점/);
   });
+});
+
+// ── r10 검토 — 풀지 않고 정답이 남는 자리를 막는다 ──
+
+describe("midP — 보기의 짜임 · 정답의 자리", () => {
+  /** <보기> 문항의 보기 다섯을 고른 문장 수로 적은 짜임과 정답 번호 */
+  const shapes = (id: Id) =>
+    items(id)
+      .filter((b) => b.body.content.includes("<보기>"))
+      .map((b) => {
+        const opts = b.body.content
+          .split("\n")
+          .filter((l) => MARKS.some((m) => l.startsWith(`${m} `)))
+          .map((l) => l.slice(2).split(", ").filter(Boolean));
+        const at = MARKS.indexOf(b.body.answer);
+        return {
+          key: b.key,
+          sig: opts.map((o) => o.length).join(","),
+          at,
+          size: opts[at]!.length,
+          picked: opts[at]!,
+          stmts: b.body.content
+            .split("\n")
+            .filter((l) => /^[ㄱㄴㄷㄹ]\. /.test(l)),
+        };
+      });
+  it.each(["M1-124", "M1-139"] as Id[])(
+    "%s — 같은 짜임이 늘 같은 번호의 정답이 되지 않는다",
+    (id) => {
+      const list = shapes(id);
+      expect(list.length).toBeGreaterThan(3);
+      const bySig = new Map<string, Set<number>>();
+      for (const s of list) {
+        const set = bySig.get(s.sig) ?? new Set<number>();
+        set.add(s.at);
+        bySig.set(s.sig, set);
+      }
+      for (const [sig, ats] of bySig) {
+        const n = list.filter((s) => s.sig === sig).length;
+        if (n >= 2) expect(ats.size, `${id} ${sig}`).toBeGreaterThan(1);
+      }
+    },
+  );
+  it.each(["M1-124", "M1-139"] as Id[])(
+    "%s — 정답 조합의 크기와 번호가 한쪽으로 몰리지 않는다",
+    (id) => {
+      const list = shapes(id);
+      const sizes = new Set(list.map((s) => s.size));
+      expect(sizes.size, id).toBeGreaterThanOrEqual(2);
+      const ats = list.map((s) => s.at);
+      const most = Math.max(
+        ...MARKS.map((_, i) => ats.filter((a) => a === i).length),
+      );
+      expect(most / list.length, id).toBeLessThanOrEqual(0.5);
+    },
+  );
+  it.each(["M1-124", "M1-139"] as Id[])(
+    "%s — 늘 참이거나 늘 거짓인 문장 자리가 없다",
+    (id) => {
+      const list = shapes(id);
+      for (const j of JAMO) {
+        const t = list.map((s) => s.picked.includes(j));
+        expect(new Set(t).size, `${id} ${j}`).toBe(2);
+      }
+    },
+  );
+  it.each(IDS)(
+    "%s — 수 보기에서 정답의 크기 순위가 하나로 굳지 않는다",
+    (id) => {
+      const ranks: number[] = [];
+      for (const b of CATALOGS[id].built()) {
+        const ds = b.body.distractors;
+        if (ds.length !== 4) continue;
+        const all = [b.body.answer, ...ds].map((t) => valueOf(id, t));
+        const ans = all[0]!;
+        ranks.push(all.filter((v) => v < ans - 1e-9).length);
+      }
+      if (ranks.length >= 3)
+        expect(new Set(ranks).size, `${id} ${ranks}`).toBeGreaterThan(1);
+    },
+  );
 });
