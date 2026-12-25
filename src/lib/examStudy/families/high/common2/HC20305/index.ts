@@ -18,6 +18,7 @@ import { iterTable } from "./iterTable";
 import { fofRoots } from "./fofRoots";
 import { pieceCompose } from "./pieceCompose";
 import { innerLinearRange } from "./innerLinearRange";
+import { innerQuadRange } from "./innerQuadRange";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -31,5 +32,6 @@ export const lesson: HighLessonSpecs = {
     fofRoots,
     pieceCompose,
     innerLinearRange,
+    innerQuadRange,
   ],
 };
