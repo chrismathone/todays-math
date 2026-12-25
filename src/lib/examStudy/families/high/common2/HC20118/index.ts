@@ -13,6 +13,7 @@ import { onFigure } from "./onFigure";
 import { overlapMove } from "./overlapMove";
 import { parabolaMove } from "./parabolaMove";
 import { pointMove } from "./pointMove";
+import { twoConditions } from "./twoConditions";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20118",
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     circleLine,
     lineTangent,
     moveWritten,
+    twoConditions,
   ],
 };
