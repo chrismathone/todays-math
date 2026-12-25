@@ -331,7 +331,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 228: middle-gap4-fourth-20261226 — 중등 보강 4차(중1 2학기 열여덟 유형 338문항).
     // 229: english-bank-exam-20261226 — 오늘 영어 지문 문항 은행으로 만든 시험지.
     // 230: english-answer-flow-20261226 — 영어 정답지의 해설 이어 싣기.
-    expect(ITEMS.length).toBe(230);
+    // 232: figure-table-dividers-20261226(표의 세로줄) · middle-gap4-fifth-20261226(중1 2학기 아홉 유형 114문항).
+    expect(ITEMS.length).toBe(232);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
