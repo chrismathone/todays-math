@@ -7,11 +7,13 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
+  alreadyAsked,
   asUnit,
   ENGINE_TYPES,
   GRAMMAR_RULES,
   makeInTurn,
   type EngineType,
+  type Made,
 } from "../../src/lib/english/item-engine/generate";
 import { preparePassage } from "../../src/lib/english/item-engine/passage";
 import { checkUnit } from "../../src/lib/english/passage-engine/check";
@@ -84,12 +86,19 @@ export function makeAll(
       const own = hash(`${slot.id}|${type}|${seed}`);
       const open = typeSpec(type).shape === "open";
       const used = seats.get(type) ?? [0, 0, 0, 0, 0];
-      const made = makeInTurn(
-        type,
-        passage,
-        { seed: own, avoid: lately, min, grade: at },
-        used,
-      );
+      const texts = draft.texts.map(({ marked }) => marked);
+      // 그 글에 딸린 문항이 이미 묻는 자리면 씨앗을 바꿔 다른 자리를 찾고, 없으면 내지 않는다
+      let made: Made | null = null;
+      for (let turn = 0; turn < 6; turn++) {
+        made = makeInTurn(
+          type,
+          passage,
+          { seed: own + turn * 7919, avoid: lately, min, grade: at },
+          used,
+        );
+        if (!made || !alreadyAsked(made, texts)) break;
+        made = null;
+      }
       if (!made) continue;
       used[open ? 0 : made.answer - 1]++;
       seats.set(type, used);

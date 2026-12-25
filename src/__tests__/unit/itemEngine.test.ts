@@ -4,6 +4,7 @@ import {
   asUnit,
   ENGINE_TYPES,
   isEngineType,
+  alreadyAsked,
   askedOf,
   makeItem,
   makeMany,
@@ -244,6 +245,63 @@ describe("한 글에서 여러 문항", () => {
     );
     expect(many.length).toBeGreaterThan(3);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+  it("그 글에 딸린 문항이 이미 묻는 자리면 같은 문항이다 — 다른 표시가 섞여 있어도 가린다", () => {
+    const made = (type: string, marked: string) =>
+      ({ type, marked }) as unknown as Made;
+    const given = "But the bell rang.";
+    const own = [
+      `She [[1.a|has|has]] a plan. [[1.1||]] It [[2.1|were|was]] late. [[1.2||${given}]] He left.`,
+    ];
+    // 삽입 — 같은 문장을 떼어 냈다
+    expect(
+      alreadyAsked(
+        made(
+          "insertion",
+          `She has a plan. It was late. [[1.1||${given}]] He left. [[1.2||]]`,
+        ),
+        own,
+      ),
+    ).toBe(true);
+    expect(
+      alreadyAsked(
+        made(
+          "insertion",
+          `She has a plan. [[1.1||It was late.]] ${given} He left.`,
+        ),
+        own,
+      ),
+    ).toBe(false);
+    // 어법 — 같은 자리를 틀리게 했다. 밑줄만 겹치는 것은 괜찮다
+    expect(
+      alreadyAsked(
+        made("grammar", `She has a plan. It [[1.1|be|was]] late.`),
+        own,
+      ),
+    ).toBe(true);
+    expect(
+      alreadyAsked(
+        made(
+          "grammar",
+          `She [[1.1|have|has]] a plan. It [[1.2|was|was]] late.`,
+        ),
+        own,
+      ),
+    ).toBe(false);
+    // 어형 바꾸기 — 셋 가운데 하나만 같으면 다른 문항이다
+    const forms = ["[[1.a|(go)|went]] [[1.b|(see)|saw]] [[1.c|(be)|was]]"];
+    expect(
+      alreadyAsked(made("word_form", "[[1.a|(go)|went]] saw was"), forms),
+    ).toBe(true);
+    expect(
+      alreadyAsked(
+        made(
+          "word_form",
+          "[[1.a|(go)|went]] saw was [[1.b|(run)|ran]] [[1.c|(sit)|sat]]",
+        ),
+        forms,
+      ),
+    ).toBe(false);
   });
   it("글이 품은 것보다 많이 불러도 되풀이하지 않는다", () => {
     const many = makeMany("order", passageOf(SOURCE.order), 50, { seed: 1 });

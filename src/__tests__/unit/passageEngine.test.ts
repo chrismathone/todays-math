@@ -32,8 +32,14 @@ import {
   planBatch,
   READING_GRADES,
   type UnitSlot,
+  HIGH_WORDS,
+  highWordsFor,
   WORD_HEIGHTS,
 } from "@/lib/english/passage-engine/plan";
+import {
+  NOT_IN_CLASS,
+  NOT_IN_HIGH,
+} from "@/lib/english/passage-engine/notInClass";
 import {
   blindPrompt,
   explainIssues,
@@ -920,6 +926,20 @@ describe("익힐 숙어 찾기", () => {
       targetsIn(grammarSlot, ["The habits were repeated quietly."]).words,
     ).toEqual(["habit", "quiet", "repeat"]);
   });
+  it("높이를 올리라고 건넨 말도 익힐 낱말로 센다 — 안 세면 그 말을 쓴 글이 «익힐 낱말이 모자란다»로 되돌아온다", () => {
+    const slots = planBatch("고3", 2);
+    const essay = slots.find((s) => s.textType === "expository")!;
+    const [first, second] = highWordsFor(essay);
+    expect(targetsIn(essay, [`We saw ${first} and ${second}.`]).words).toEqual(
+      expect.arrayContaining([first, second]),
+    );
+    const others = [
+      slots.find((s) => s.textType !== "expository")!,
+      ...planBatch("고1", 2),
+      ...planBatch("중3", 2),
+    ];
+    for (const slot of others) expect(highWordsFor(slot)).toEqual([]);
+  });
 });
 
 describe("지시문", () => {
@@ -978,17 +998,27 @@ describe("지시문", () => {
     expect(READING_GRADES.고2[1]).toBe(11.5);
     expect(WORD_HEIGHTS.고2![1]).toBe(0.06);
   });
-  it("쓰는 쪽은 겨냥보다 쉽게 쓴다 — 겨냥을 그만큼 높여 알리되 돌려보내는 자리는 그대로다", () => {
-    const told = (grade: "고2" | "고3") => {
-      const essay = planBatch(grade, 1).find(
-        (s) => s.textType === "expository",
-      )!;
-      const line = /낱말의 높이.*/.exec(writerPrompt(essay, scenario))![0];
-      return line.match(/\d+(?=%)/g)!.map(Number);
-    };
-    // 첫 묶음은 겨냥 6 · 7% 에 4 · 6% 로 나왔다
-    expect(told("고2")).toEqual([8, 2, 12]);
-    expect(told("고3")).toEqual([9, 3, 13]);
+  it("고2 · 고3 의 설명문에는 기본 어휘 밖의 말 서른 개를 글마다 달리 건넨다", () => {
+    const line = /높이를 올리는 낱말의 후보: ([a-z, ]+)/;
+    const given = (grade: (typeof PASSAGE_GRADES)[number], batch: number) =>
+      planBatch(grade, batch).flatMap((slot) => {
+        const words = line.exec(writerPrompt(slot, scenario))?.[1];
+        expect(!!words).toBe(
+          (grade === "고2" || grade === "고3") &&
+            slot.textType === "expository",
+        );
+        return words ? [words.trim().split(", ")] : [];
+      });
+    for (const grade of PASSAGE_GRADES) given(grade, 1);
+    const lists = [...given("고2", 3), ...given("고3", 3)];
+    for (const words of lists) expect(new Set(words).size).toBe(30);
+    expect(new Set(lists.map((words) => words.join())).size).toBe(lists.length);
+    // 재는 자가 «기본 어휘 밖»으로 세는 말이어야 높이가 오른다
+    for (const word of HIGH_WORDS) {
+      expect(vocabularyOf([`${word}.`]).hardWords, word).toEqual([word]);
+      expect(NOT_IN_CLASS.has(word) || NOT_IN_HIGH.has(word), word).toBe(false);
+    }
+    expect(new Set(HIGH_WORDS).size).toBe(HIGH_WORDS.length);
   });
   it("낱말의 높이에 보기 낱말을 적지 않는다 — 적었더니 열두 편 가운데 넷에 그 말이 그대로 들었다", () => {
     const essay = planBatch("고3", 1).find((s) => s.textType === "expository")!;

@@ -54,6 +54,7 @@ import {
 import { HARD_GRAMMAR_MAX } from "./middle";
 import {
   grammarExamples,
+  highWordsFor,
   PASSAGE_FIELDS,
   READING_GRADES,
   WORD_HEIGHTS,
@@ -71,7 +72,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p21";
+export const PASSAGE_PROMPT_VERSION = "p22";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -278,20 +279,22 @@ function heightLines(slot: UnitSlot): string[] {
     "교육과정 기본 어휘 3,000 밖의 말은 glossary 에 빠짐없이 — semester · inbox · afterward · accuracy · backward 처럼 쉬워 보이는 말도 목록 밖입니다. 망설여지면 싣습니다";
   return [gloss, ...heightLine(slot)];
 }
-/** 쓰는 쪽은 겨냥보다 쉬운 말로 쓴다 — 첫 묶음의 가운데값이 고2 는 6% 에 4%, 고3 은 7% 에 6% 였다(12-25). 그만큼 높여 알린다 */
-const HARDER = 1.3;
-function heightLine({ grade, textType, textCount, words }: UnitSlot): string[] {
+/**
+ * 비율만 높여 알려서는(겨냥 6% → 8%) 가운데값이 4% 그대로였다 — 익힐 낱말 14개가 거의 다 기본 어휘라 그쪽으로 끌렸다(12-25).
+ * 그래서 목록 밖의 말을 후보로 직접 건넨다.
+ */
+function heightLine(slot: UnitSlot): string[] {
+  const { grade, textType, textCount, words } = slot;
   const height = WORD_HEIGHTS[grade];
   if (!height || textType !== "expository") return [];
-  const [low, aim, high] = [height[0], height[1] * HARDER, height[2]].map(
-    (share) => Math.round(share * 100),
-  );
+  const [low, aim, high] = height.map((share) => Math.round(share * 100));
   // 이름과 기능어를 뺀 낱말은 글의 절반쯤이다(평가원 설명문 158낱말에 여든다섯)
   const count = Math.round(
-    ((words[0] + words[1]) / 2) * textCount * 0.53 * height[1] * HARDER,
+    ((words[0] + words[1]) / 2) * textCount * 0.53 * height[1],
   );
   return [
     `낱말의 높이: 이름과 기능어를 뺀 낱말 가운데 ${aim}% 안팎(이 길이면 ${count}번쯤)은 교육과정 기본 어휘 3,000 밖의 말입니다 — 실제 시험 글이 그렇습니다. 물건 이름이 아니라 생각 · 과정 · 관계를 가르는 동사 · 형용사 · 추상 명사에서, 이 글감에 꼭 맞는 정확한 말로 고르고 앞뒤에서 짐작되게 둡니다. 쉬운 말을 갈아 끼운 티를 내지 않습니다. 기계가 재고 ${low}% 아래나 ${high}% 위면 돌려보냅니다`,
+    `높이를 올리는 낱말의 후보: ${highWordsFor(slot).join(", ")} (모두 목록 밖의 말입니다. 이 글감에 꼭 맞는 것으로 다섯 개쯤 골라 씁니다 — 어형은 바꿔도 됩니다. 맞지 않는 말을 끌어다 쓰지 않습니다. 모자라면 후보에 없는 목록 밖의 정확한 말로 채웁니다)`,
   ];
 }
 /** 쓰는 쪽은 목표보다 길게 쓴다 — 중1 부터 고3 까지 669편이 대개 목표의 1.1 ~ 1.2배였다(12-25). 그만큼 낮춰 알린다 */

@@ -1916,6 +1916,27 @@ export function askedOf({ type, marked }: Made): string {
   }
   return marked;
 }
+/** 바꿔 놓은 자리 — 원문에서 몇 번째 낱말 뒤의 어느 말인가 */
+function changedSpots(marked: string): string[] {
+  const out: string[] = [];
+  let before = "";
+  let from = 0;
+  for (const found of marked.matchAll(/\[\[([^\]]*)\]\]/g)) {
+    const [, shown = "", right = ""] = found[1].split("|");
+    before += marked.slice(from, found.index);
+    from = found.index + found[0].length;
+    if (shown !== right)
+      out.push(`${wordCount(before)}|${right.trim().toLowerCase()}`);
+    before += right;
+  }
+  return out;
+}
+/** 그 글에 이미 딸린 문항이 묻는 자리인가 — 묻는 자리의 절반이 넘게 같으면 되풀이다. `texts` 는 원래 문항의 표시된 글 */
+export function alreadyAsked(made: Made, texts: readonly string[]): boolean {
+  const own = changedSpots(made.marked);
+  const taken = new Set(texts.flatMap(changedSpots));
+  return own.filter((spot) => taken.has(spot)).length * 2 > own.length;
+}
 /** 글 하나에서 묻는 것이 서로 다른 문항을 `count` 개까지. 글이 품은 만큼만 나온다 */
 export function makeMany(
   type: string,

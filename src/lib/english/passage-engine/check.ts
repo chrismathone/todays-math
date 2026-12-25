@@ -32,7 +32,12 @@ import {
   knownWords,
   middleWordList,
 } from "./middle";
-import { READING_GRADES, WORD_HEIGHTS, type UnitSlot } from "./plan";
+import {
+  highWordsFor,
+  READING_GRADES,
+  WORD_HEIGHTS,
+  type UnitSlot,
+} from "./plan";
 import {
   isMiddle,
   isOpen,
@@ -119,7 +124,9 @@ export function targetsIn(slot: UnitSlot, texts: readonly string[]) {
     texts.flatMap(englishTokens).flatMap((token) => lemmaCandidates(token)),
   );
   return {
-    words: slot.targetWords.filter((word) => lemmas.has(word.toLowerCase())),
+    words: [...new Set([...slot.targetWords, ...highWordsFor(slot)])].filter(
+      (word) => lemmas.has(word.toLowerCase()),
+    ),
     phrases: slot.targetPhrases.filter((phrase) =>
       texts.some((text) => hasPhrase(text, phrase)),
     ),

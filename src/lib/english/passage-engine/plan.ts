@@ -10,6 +10,7 @@ import { CURRICULUM_COMMON, CURRICULUM_OTHER } from "../text/basicWords";
 import curriculumGrammar from "./data/curriculumGrammar.json";
 import easyWords from "./data/easyWords.json";
 import examWords from "./data/examWords.json";
+import highWords from "./data/highWords.json";
 import idioms from "./data/idioms.json";
 import { PASSAGE_FIELDS, type PassageField } from "./fields";
 import {
@@ -312,6 +313,31 @@ const wordList = (grade: PassageGrade): string[] => {
       !NOT_TO_PLANT.has(word) && (grade === "고1" || !NOT_IN_HIGH.has(word)),
   );
 };
+/**
+ * 고2 · 고3 설명문의 높이를 올리는 말 — 교육과정 기본 어휘 3,000 밖이고 CEFR-J 가 B1 · B2 로 매긴 말에서 설명문에 쓸 만한 것만 골랐다.
+ * 익힐 낱말의 목록은 거의 다 기본 어휘라(280개 가운데 밖이 열 안팎) 비율만 말해서는 높이가 오르지 않았다(12-25).
+ */
+export const HIGH_WORDS: readonly string[] = highWords;
+/** 열 개를 건넸더니 글감에 맞아 쓰인 것이 0 ~ 3개였다 — 고를 폭을 넓힌다 */
+const HIGH_WORDS_PER_UNIT = 30;
+/** 그 글에 건넬 후보(고2 · 고3 의 설명문만) — 배정표에 적지 않고 번호에서 바로 낸다(이미 지은 글의 배정을 바꾸지 않는다) */
+export function highWordsFor({
+  grade,
+  batch,
+  number,
+  textType,
+}: Pick<UnitSlot, "grade" | "batch" | "number" | "textType">): string[] {
+  if (!WORD_HEIGHTS[grade] || textType !== "expository") return [];
+  const at = (batch - 1) * BATCH.length + number - 1;
+  // 한 바퀴를 덩이로 자른다 — 바퀴의 이음매에 걸치면 한 글에 같은 말이 두 번 간다
+  const blocks = Math.floor(HIGH_WORDS.length / HIGH_WORDS_PER_UNIT);
+  const lap = Math.floor(at / blocks);
+  const from = (at % blocks) * HIGH_WORDS_PER_UNIT;
+  return shuffled(HIGH_WORDS, seeded(seedOf(grade, 3) + lap * 7919)).slice(
+    from,
+    from + HIGH_WORDS_PER_UNIT,
+  );
+}
 export const PHRASES = idioms
   .map(([phrase]) => phrase as string)
   .filter((phrase) => !EASY_PHRASES.has(phrase));

@@ -213,6 +213,49 @@ const groupActs = (noun: Token, verb: Token, next?: Token) =>
   (verb.tag === "verb" ||
     (next?.tag === "verb" && (next.form === "ing" || verb.tag === "have")));
 
+/** 목적어를 받지 않는 동사 — 관계절이 이것으로 끝나면 관계대명사만으로는 이어지지 않는다 */
+const NEVER_OBJECT = new Set(
+  (
+    "appear arise arrive behave belong come compete cooperate depend differ disappear emerge excel exist fall go happen interact laugh lie live " +
+    "listen look occur react relax rely remain respond rest rise sit sleep smile stand stay vanish wait work"
+  ).split(" "),
+);
+/** 목적어를 받기도 하는 이동 동사 — «the gate which they passed in silence» */
+const PASSES = new Set(
+  "approach climb cross drive enter explore leave pass ride run swim travel walk".split(
+    " ",
+  ),
+);
+/**
+ * 관계절의 동사 뒤가 비었는가 — «the gate (through) which they had to pass» 는 pass 가 the gate 를 목적어로 받을 수 있어 전치사가 없어도
+ * 틀린 말이 아니다. 그런 자리는 묻지 않는다.
+ */
+function endsOpen(t: Token[], from: number): boolean {
+  let at = from;
+  while (t[at] && t[at].tag !== "verb") {
+    if (t[at].tag === "p") return false;
+    at++;
+  }
+  if (!t[at]) return false;
+  while (t[at + 1]?.tag === "to" && t[at + 2]?.tag === "verb") at += 2;
+  let before = at - 1;
+  while (["adv", "not"].includes(t[before]?.tag ?? "")) before--;
+  if (t[at].form === "pp" && t[before]?.tag === "be") return false;
+  let after = at + 1;
+  while (t[after]?.tag === "adv") after++;
+  const bases = verbReadings(t[at].low).map(({ base }) => base);
+  const next = t[after];
+  if (!next || next.tag === "p" || finite(next))
+    return !bases.some((base) => NEVER_OBJECT.has(base));
+  return next.tag === "prep" && bases.some((base) => PASSES.has(base));
+}
+/** 물음을 품는 명사 — «a decision about which stroke suits the ball» 의 which 는 관계대명사가 아니라 의문사다 */
+const ASKS = new Set(
+  "advice agreement argument choice clue conclusion debate decision disagreement discussion doubt guess hint idea information judgment knowledge opinion question rule sense".split(
+    " ",
+  ),
+);
+
 export const RULES: readonly Rule[] = [
   /* ───── 수 일치 ───── */
   {
@@ -535,7 +578,7 @@ export const RULES: readonly Rule[] = [
           !PLACE.has(nounReading(noun.low)?.base ?? "")
         )
           return [];
-        if (finite(t[i + 1])) return [];
+        if (finite(t[i + 1]) || endsOpen(t, i + 1)) return [];
         const comma = t[i - 1].tag === "p";
         return [
           {
@@ -558,6 +601,15 @@ export const RULES: readonly Rule[] = [
         if (!/^(?:which|whom)$/.test(which.low) || prep?.tag !== "prep")
           return [];
         if (noun?.tag !== "noun" || finite(t[i + 1])) return [];
+        // 바로 뒤가 관사 없는 명사면 «어느 …»일 수 있다. 하나짜리 명사는 의문사로밖에 읽히지 않는다
+        if (
+          which.low === "which" &&
+          t[i + 1]?.tag === "noun" &&
+          (t[i + 1].number === "sg" ||
+            ASKS.has(nounReading(noun.low)?.base ?? ""))
+        )
+          return [];
+        if (endsOpen(t, i + 1)) return [];
         return [
           {
             at: i - 1,
@@ -874,8 +926,8 @@ export const RULES: readonly Rule[] = [
         // «was choosing to play» — to부정사를 목적어로 받는 동사면 -ing 도 말이 된다
         if (
           next?.low === "to" &&
-          t[i + 2]?.tag === "verb" &&
-          t[i + 2].form === "base" &&
+          (t[i + 2]?.form === "base" ||
+            /^(?:do|have|be)$/.test(t[i + 2]?.low ?? "")) &&
           TAKES_TO.has(base)
         )
           return [];

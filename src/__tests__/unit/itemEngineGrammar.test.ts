@@ -53,6 +53,9 @@ describe("수동태 — to 가 이어질 때", () => {
     expect(passive("I was chosen to play the piano for our class.")).toEqual(
       [],
     );
+    // 이어지는 말이 do · have · be 여도 같다 — «is expecting to do for itself» 도 맞다
+    expect(passive("We know what the crowd is expected to do.")).toEqual([]);
+    expect(passive("The crowd is expected to be quiet.")).toEqual([]);
     expect(passive("The letter was sent to the school.")).toHaveLength(1);
   });
 });
@@ -186,6 +189,32 @@ describe("전치사 + 관계대명사", () => {
     expect(why("It is an act by which speakers create a duty.")).toContain(
       "완전한 절이 오므로",
     );
+  });
+  const asked = (text: string) =>
+    grammarHits(text)
+      .map(({ rule }) => rule)
+      .filter((rule) => rule === "prep-which" || rule === "relative-adverb");
+  it.each([
+    // pass 는 the gate 를 목적어로 받을 수 있다 — «the gate which they had to pass» 도 맞다
+    "She could see the gate through which they had to pass.",
+    "She could see the gate through which they passed in silence.",
+    "The gate through which they had to pass was closed.",
+    "He found the room where she always studied.",
+    // 의문사다 — 어느 타법이 공에 맞는지에 관한 결정
+    "A match requires a decision about which stroke suits the ball.",
+    "They need an agreement on which tools fit the job.",
+  ])("전치사가 없어도 맞거나 관계대명사가 아니면 묻지 않는다 — %s", (text) => {
+    expect(asked(text)).toEqual([]);
+  });
+  it.each([
+    ["The rule covers tasks in which the difficulty lies in the movement.", 1],
+    ["He knew the house in which she lived.", 1],
+    ["The files in which the letters were stored are old.", 1],
+    ["It is a contest in which players use their hands.", 1],
+    ["It is a place where people borrow tools.", 1],
+    ["It is the place where the signals arrive.", 1],
+  ])("빠진 것이 없으면 묻는다 — %s", (text, count) => {
+    expect(asked(text)).toHaveLength(count);
   });
 });
 
