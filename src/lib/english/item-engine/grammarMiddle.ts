@@ -386,6 +386,8 @@ export const MIDDLE_RULES: readonly Rule[] = [
             return say("on", "때", a.text);
           if (
             (HOURS.has(a.low) || /^\d{1,2}(?::\d\d)?$/.test(a.text)) &&
+            // At four, I had one finger up — 첫머리의 맨 수는 시각인지 알 수 없다
+            (i > 0 || b?.text !== ",") &&
             (ends(b) || /^(?:o'clock|a\.?m|p\.?m)$/.test(b?.low ?? ""))
           )
             return say("on", "시각", a.text);
@@ -521,6 +523,15 @@ export const MIDDLE_RULES: readonly Rule[] = [
       const one = isSingular(subject?.low ?? "");
       if (!isPronoun(subject) || !isVerb(verb, one ? "s" : "base")) return [];
       if (verb.text === formsOf(verb.base!).past) return [];
+      // if you will refer to … 는 «~해 주시겠다면»이라는 권유로도 읽힌다
+      if (
+        first.low === "if" &&
+        subject.low === "you" &&
+        !/^(?:want|need|like|love|know|have|see|hear|feel|understand|remember|forget|agree|lose|miss)$/.test(
+          verb.base!,
+        )
+      )
+        return [];
       return [
         {
           at: 2,

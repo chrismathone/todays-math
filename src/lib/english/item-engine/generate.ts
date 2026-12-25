@@ -1319,8 +1319,20 @@ function twoWays(span: Word1[], hit: GrammarHit, ko: string): boolean {
     )
   )
     return true;
-  // the tongue alone cannot give … ↔ the tongue cannot give … alone
-  if (lows.slice(0, -1).includes("alone")) return true;
+  // the tongue alone cannot give … ↔ the tongue cannot give … alone · if I claim it alone ↔ if I alone claim it
+  if (lows.includes("alone")) return true;
+  // the owner gave him two papers first ↔ the owner first gave him two papers
+  if (lows.length > 2 && lows.at(-1) === "first") return true;
+  // the remaining time ↔ the time remaining
+  if (lows.includes("remaining")) return true;
+  // an arrangement that fails costs little to give up ↔ to give up an arrangement that fails costs little
+  const costs = lows.findIndex((low) => /^(?:costs?|takes?|took)$/.test(low));
+  if (
+    costs > 0 &&
+    lows[0] !== "it" &&
+    span.slice(costs).some(({ tag }) => tag === "to")
+  )
+    return true;
   // I do not know a single sign ↔ not a single sign do I know
   if (
     span.some(({ low }, i) => low === "not" && span[i - 1]?.tag === "do") &&
@@ -1534,6 +1546,35 @@ function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
       ].join(" "),
     ];
   }
+  // my throat was so sore that … ↔ so sore was my throat that …
+  const so = span.findIndex(
+    ({ low }, i) =>
+      low === "so" &&
+      i > 1 &&
+      span[i - 1].tag === "be" &&
+      span[i + 1]?.tag === "adj" &&
+      span[i + 2]?.low === "that",
+  );
+  if (
+    so > 0 &&
+    span
+      .slice(0, so - 1)
+      .every(({ tag }) =>
+        ["det", "poss", "num", "adj", "noun", "name", "subj", "it"].includes(
+          tag,
+        ),
+      )
+  )
+    return [
+      [
+        ...span.slice(so, so + 2),
+        span[so - 1],
+        ...span.slice(0, so - 1),
+        ...span.slice(so + 2),
+      ]
+        .map(({ text }) => text)
+        .join(" "),
+    ];
   if (hit.rule !== "prep-which") return [];
   const [prep, which] = hit.right.split(" ");
   const at = phrase.indexOf(hit.right);
@@ -1850,6 +1891,23 @@ const onForm = ({ rule, why, wrong }: Placed): string[] =>
   rule === "to-object" && /^동사 (?:plan|decide) /.test(why)
     ? [`on ${wrong}`]
     : [];
+/** the burden of proving that … 자리에 of proof that … 을 쓴 답도 한 낱말로 맞다 */
+const THAT_NOUN: Record<string, string> = {
+  announcing: "announcement",
+  arguing: "argument",
+  assuming: "assumption",
+  believing: "belief",
+  concluding: "conclusion",
+  discovering: "discovery",
+  knowing: "knowledge",
+  proving: "proof",
+  realizing: "realization",
+  suggesting: "suggestion",
+};
+const nounForm = ({ why, right }: Placed): string[] =>
+  /^전치사 .*\(that …\)/.test(why) && THAT_NOUN[right]
+    ? [THAT_NOUN[right]]
+    : [];
 const wordForm: Generator = (passage, ask, random) => {
   const pool = placedHits(passage, ask.grade).flatMap((hit) => {
     const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
@@ -1925,6 +1983,7 @@ const wordForm: Generator = (passage, ask, random) => {
         accepted: three.map((hit) => [
           ...otherSpellings(hit.right),
           ...onForm(hit),
+          ...nounForm(hit),
         ]),
         criteria: three.map(({ right, point }, i) => ({
           what: `${right} — ${point}`,

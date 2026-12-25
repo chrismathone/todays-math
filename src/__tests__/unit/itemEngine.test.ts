@@ -567,6 +567,19 @@ describe("어형 바꾸기 — 영국식 철자", () => {
     expect(answers).toEqual(["to deliver", "ruined", "making"]);
     expect(accepted).toEqual([["on delivering"], [], []]);
   });
+  it("that 절을 거느리는 명사로 써도 맞는 자리는 그 명사도 인정한다", () => {
+    const item = makeItem(
+      "word_form",
+      {
+        id: "proof",
+        text: "The burden of proving that one is honest falls on him. The trip was ruined by the storm. The rain fell all night, making the road wet.",
+      },
+      { seed: 1 },
+    )!;
+    const { answers, accepted } = item.question.open!;
+    expect(answers[0]).toBe("proving");
+    expect(accepted![0]).toEqual(["proof"]);
+  });
   it.each([
     ["to realize", ["to realise"]],
     ["traveling", ["travelling"]],
@@ -1346,6 +1359,44 @@ describe("단어 배열", () => {
         "그것은 어느 단계에서 에너지를 가장 많이 쓰는지에 달려 있다.",
       ),
     ).toBeNull();
+  });
+  it("자리를 옮길 수 있는 말이 있으면 묻지 않는다", () => {
+    const at3 = (en: string) =>
+      makeItem(
+        "word_order",
+        {
+          id: "중3-1-92",
+          text: `${en} He left.`,
+          translation: [{ en, ko: "뜻" }],
+        },
+        { seed: 1, grade: "중3" },
+      );
+    // If I alone claim the prize
+    expect(at3("If I claim the prize alone, nobody will see it.")).toBeNull();
+    // the owner first gave him two papers
+    expect(at3("The owner gave him two papers first.")).toBeNull();
+    expect(at3("The owner gave him two papers.")).not.toBeNull();
+    // When we know the time remaining
+    expect(at3("When we know the remaining time, we will relax.")).toBeNull();
+    // to give up an arrangement that fails costs little
+    expect(
+      order("An arrangement that fails costs little to give up."),
+    ).toBeNull();
+  });
+  it("so … that 은 도치한 차례도 인정한다", () => {
+    const en = "My throat was so sore that I had trouble talking.";
+    const item = makeItem(
+      "word_order",
+      {
+        id: "중3-1-93",
+        text: `${en} He left.`,
+        translation: [{ en, ko: "뜻" }],
+      },
+      { seed: 1, grade: "중3" },
+    )!;
+    expect(item.question.open!.accepted![0]).toContain(
+      "so sore was My throat that I had trouble talking",
+    );
   });
   it("앞말과 관사를 나눠 쓰는 명사로 시작하면 관사의 자리가 둘이다", () => {
     // an animal or a plant that can expect long life
