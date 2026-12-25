@@ -2044,6 +2044,11 @@ const onForm = ({ rule, why, wrong }: Placed): string[] =>
   rule === "to-object" && /^동사 (?:plan|decide) /.test(why)
     ? [`on ${wrong}`]
     : [];
+/** forces us to notice 자리에 forces us into noticing 을 쓴 답도 두 낱말로 맞다 */
+const intoForm = ({ rule, why, right }: Placed): string[] =>
+  rule === "object-to" && /^동사 force의 /.test(why) && /^to \w+$/.test(right)
+    ? [`into ${formsOf(right.slice(3)).ing}`]
+    : [];
 /** the burden of proving that … 자리에 of proof that … 을 쓴 답도 한 낱말로 맞다 */
 const THAT_NOUN: Record<string, string> = {
   announcing: "announcement",
@@ -2154,6 +2159,7 @@ const wordForm: Generator = (passage, ask, random) => {
         accepted: three.map((hit) => [
           ...otherSpellings(hit.right),
           ...onForm(hit),
+          ...intoForm(hit),
           ...nounForm(hit),
           ...besidePassive(passage, hit),
         ]),

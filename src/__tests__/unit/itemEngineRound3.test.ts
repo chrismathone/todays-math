@@ -48,6 +48,75 @@ describe("해설이 부르는 말 — 9 · 10묶음", () => {
       ),
     ).toContain("단수 명사(a debate)");
   });
+  it("be동사 뒤에 끼운 말이 있어도 be + -ing 를 분사구문이라 하지 않는다", () => {
+    expect(
+      why(
+        "Much of what feels like understanding is, in a sense, holding the key to a storeroom.",
+        "holding",
+      ),
+    ).toBeUndefined();
+    expect(
+      why(
+        "He stood there exhausted, hearing the anger in the horns.",
+        "hearing",
+      ),
+    ).toContain("분사구문");
+  });
+  it("지각동사의 목적어를 절이 덧붙여 설명한 뒤의 -ing 를 분사구문이라 하지 않는다", () => {
+    expect(
+      why(
+        "I overheard my friend Carlos, who plays the king, practicing his lines in detail.",
+        "practicing",
+      ),
+    ).toBeUndefined();
+  });
+  it("전치사 뒤에서 명사를 꾸미는 -ing 를 동명사라 하지 않는다", () => {
+    for (const [sentence, word] of [
+      [
+        "Surrounded by laughing relatives, you may forget the fear.",
+        "laughing",
+      ],
+      [
+        "A clot may travel to the lungs, with devastating results.",
+        "devastating",
+      ],
+      [
+        "We will keep track of participating shops every month.",
+        "participating",
+      ],
+      ["He stayed late and heard the sound of pouring water.", "pouring"],
+      ["The presence of failing products hurts the store.", "failing"],
+    ])
+      expect(why(sentence, word), word).toBeUndefined();
+    expect(
+      why("She cooled it by pouring water on the stone.", "pouring"),
+    ).toContain("동명사");
+  });
+  it("홀로 주어가 된 both 는 and 와 짝을 이루지 않는다", () => {
+    expect(
+      why(
+        "They speak in this way, mixing them where both are shared and keeping to one at school.",
+        "and",
+      ),
+    ).toBeUndefined();
+    expect(why("The audience was both young and old.", "and")).toContain(
+      "both A and B",
+    );
+  });
+  it("절의 동사를 과거분사라 부르지 않는다", () => {
+    expect(
+      why(
+        "They waited in line until whatever they expected finally appeared.",
+        "finally",
+      ),
+    ).toContain("동사(appeared)를");
+    expect(
+      why("Does the borrowed money actually come back on time?", "actually"),
+    ).toContain("동사(come)를");
+    expect(
+      why("The two are nevertheless easily confused.", "easily"),
+    ).toContain("과거분사(confused)를");
+  });
   it("groups · families 는 복수 명사다", () => {
     const sentence =
       "Sorting people into groups is useful when a decision must be made at once.";

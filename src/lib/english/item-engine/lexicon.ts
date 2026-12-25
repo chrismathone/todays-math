@@ -31,7 +31,7 @@ cling clung clung/come came come/cost cost cost/creep crept crept/cut cut cut/de
 drink drank drunk/drive drove driven/eat ate eaten/fall fell fallen/feed fed fed/feel felt felt/fight fought fought/find found found
 flee fled fled/fling flung flung/fly flew flown/forbid forbade forbidden/forget forgot forgotten/forgive forgave forgiven
 freeze froze frozen/get got got/give gave given/go went gone/grind ground ground/grow grew grown/hang hung hung/have had had
-hear heard heard/hide hid hidden/hit hit hit/hold held held/hurt hurt hurt/keep kept kept/kneel knelt knelt/know knew known/lay laid laid
+hear heard heard/overhear overheard overheard/hide hid hidden/hit hit hit/hold held held/hurt hurt hurt/keep kept kept/kneel knelt knelt/know knew known/lay laid laid
 lead led led/leave left left/lend lent lent/let let let/lie lay lain/light lit lit/lose lost lost/make made made/mean meant meant
 meet met met/mistake mistook mistaken/pay paid paid/put put put/quit quit quit/read read read/rebuild rebuilt rebuilt/ride rode ridden
 ring rang rung/rise rose risen/run ran run/say said said/see saw seen/seek sought sought/sell sold sold/send sent sent/set set set

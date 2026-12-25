@@ -942,6 +942,20 @@ export const RULES: readonly Rule[] = [
         // «from crowding … and, while it stays wet, competing» — and 가 앞의 -ing 와 나란히 잇는다
         const open = t.slice(0, i - 1).findLastIndex((k) => k.text === ",");
         if (t[open - 1]?.tag === "conj") return [];
+        // is, in a sense, holding the key — 끼운 말을 걷으면 be + -ing 다
+        if (t[open - 1]?.tag === "be") return [];
+        // overheard Carlos, who plays the king, practicing … — 지각동사의 목적격 보어다
+        if (
+          t[open + 1]?.tag === "wh" &&
+          t
+            .slice(0, open)
+            .some(
+              ({ base }) =>
+                PERCEIVE.has(base ?? "") ||
+                /^(?:overhear|find|catch|spot|leave|keep)$/.test(base ?? ""),
+            )
+        )
+          return [];
         const main = t.slice(0, i - 1).filter(finite);
         if (!main.length || t[0].tag === "sub") return [];
         // Where neither exists, waiting … is — 앞의 것이 절 하나뿐이면 -ing 는 주어다
@@ -1328,6 +1342,15 @@ export const RULES: readonly Rule[] = [
           return [];
         if (MODIFYING_ING.has(v.low) && ["noun", "adj"].includes(next.tag))
           return [];
+        // with devastating results · the sound of pouring water — 뒤의 명사를 꾸미는 말로 읽힌다
+        if (
+          ["noun", "adj"].includes(next.tag) &&
+          (prep.low === "with" ||
+            /^(?:sound|noise|sight|smell|presence)s?$/.test(
+              t[i - 2]?.low ?? "",
+            ))
+        )
+          return [];
         // «waiting on folding chairs» — 접이식 의자다. by folding paper 는 그대로 동명사다
         if (
           /^(?:folding|rocking|sliding|revolving|swinging)$/.test(v.low) &&
@@ -1705,14 +1728,25 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         // cut down their hours and finally closed — 명사 뒤의 and 다음에 오는 -ed 는 앞 동사와 나란한 동사다
+        // whatever they expected finally appeared · Does the money actually come back — 목적어도 be · have 도 없는 문장의 동사다
+        const helper = t
+          .slice(0, i)
+          .findLast(({ tag }) => !["adv", "not", "p"].includes(tag));
+        const own =
+          next.tag === "verb" &&
+          !["be", "have"].includes(helper?.tag ?? "") &&
+          (NO_PASSIVE.has(next.base ?? "") ||
+            (formsOf(next.base!).base === next.low &&
+              t.slice(0, i).some(({ tag }) => tag === "do")));
         const second =
-          next.tag === "adj" &&
-          t[i - 1]?.tag === "conj" &&
-          nominal(t[i - 2]) &&
-          verbReadings(next.low).some(({ forms }) => forms.has("past")) &&
-          t
-            .slice(0, i - 1)
-            .some(({ form }) => form === "past" || form === "base");
+          own ||
+          (next.tag === "adj" &&
+            t[i - 1]?.tag === "conj" &&
+            nominal(t[i - 2]) &&
+            verbReadings(next.low).some(({ forms }) => forms.has("past")) &&
+            t
+              .slice(0, i - 1)
+              .some(({ form }) => form === "past" || form === "base"));
         return [
           {
             at: i,
@@ -2063,6 +2097,13 @@ export const RULES: readonly Rule[] = [
         );
         if (word.low === "both" && t[i + 1]?.number === "pl" && at !== i + 2)
           return [];
+        // where both are shared and … · They both laughed and … — both 가 홀로 주어이거나 주어에 딸렸다
+        if (
+          word.low === "both" &&
+          (["be", "have", "do", "modal"].includes(t[i + 1]?.tag ?? "") ||
+            t[i - 1]?.tag === "subj")
+        )
+          return [];
         // concentrate on both sides and ask why … — and 는 두 동사를 잇는다
         if (
           word.low === "both" &&
@@ -2258,7 +2299,7 @@ const NO_PASSIVE = new Set(
 );
 /** 명사 앞에서 그 명사를 꾸미는 -ing — «approaching danger» 는 위험이 다가오는 것이지 위험에 다가가는 것이 아니다 */
 const MODIFYING_ING = new Set(
-  "surviving arriving departing blooming wandering recurring dwindling thriving struggling flowing vanishing disappearing lingering migrating lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
+  "laughing failing participating devastating overwhelming collapsing overlapping fluctuating differing varying contrasting diminishing evolving prevailing marching screaming shouting visiting alarming misleading exhausting disappointing frightening surviving arriving departing blooming wandering recurring dwindling thriving struggling flowing vanishing disappearing lingering migrating lasting growing rising falling living sleeping existing remaining missing working running changing moving leading approaching increasing decreasing surrounding aging developing emerging passing competing freezing boiling burning melting shaking trembling crying smiling barking flying floating fading opposing conflicting neighboring dying sinking shrinking declining spreading matching winning striking following coming glowing blinking ringing rolling cooling warming aching roaring rushing drifting".split(
     " ",
   ),
 );
