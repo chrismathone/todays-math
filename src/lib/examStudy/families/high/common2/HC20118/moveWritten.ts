@@ -288,7 +288,7 @@ export const moveWritten = spec<Args>({
 });
 
 /** 처음 식에 x − m, y − n 을 넣은 식의 좌변 */
-function subLeft(form: number, f: number[], m: number, n: number) {
+function subLeft(form: number, f: readonly number[], m: number, n: number) {
   const [xs, ys] = [minusText("x", m), minusText("y", n)];
   return form === 0
     ? `(${xs})^{2}+(${ys})^{2}${times(f[0]!, xs)}${times(f[1]!, ys)}${constText(f[2]!)}`
