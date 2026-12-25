@@ -247,6 +247,12 @@ const grammar: Generator = (passage, ask, random) => {
     odd.rule === "because" &&
     hit.sentence === odd.sentence &&
     !passage.text.slice(odd.to, hit.from).includes(",");
+  // «situations where people are finding out that they like» 는 where 를 which 로 고쳐도 빈 목적어가 채워진다 — what 이 답이면 앞의
+  // 관계부사 · 전치사 + which 에는 밑줄을 두지 않는다
+  const takesTheGap = (odd: Placed, hit: Placed) =>
+    odd.rule === "what" &&
+    hit.sentence === odd.sentence &&
+    /^(?:relative-adverb|prep-which)$/.test(hit.rule);
   for (const answer of answersFrom(ask, random)) {
     for (const odd of shuffled(odds, random)) {
       const pick = (pool: Placed[], count: number, taken: Placed[]) => {
@@ -264,7 +270,7 @@ const grammar: Generator = (passage, ask, random) => {
       for (let turn = 0; turn < 6; turn++) {
         const pool = shuffled(hits, random);
         const before = pick(
-          pool.filter(({ to }) => to < odd.from),
+          pool.filter((hit) => hit.to < odd.from && !takesTheGap(odd, hit)),
           answer - 1,
           [odd],
         );

@@ -450,6 +450,8 @@ export const RULES: readonly Rule[] = [
         if (verbNumber(v) !== "sg" || !nominal(t[i - 1])) return [];
         const from = phraseStart(t, i - 1);
         if (!/^(?:each|every)$/.test(t[from].low)) return [];
+        // «the effect of each dose disappears» — 앞이 전치사나 동사면 그 목적어다. 주어는 더 앞에 있다
+        if (/^(?:prep|verb)$/.test(t[from - 1]?.tag ?? "")) return [];
         return [
           {
             at: i,

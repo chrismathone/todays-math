@@ -46,6 +46,33 @@ describe("사전", () => {
   });
 });
 
+describe("each · every 의 수 일치", () => {
+  const asked = (text: string) =>
+    grammarHits(text)
+      .filter(({ rule }) => rule === "agree-each")
+      .map(({ why }) => why);
+  it.each([
+    // 주어는 the effect · the aim 이다 — each 가 꾸미는 말은 of 의 목적어다
+    "As the effect of each dose disappears, the pain returns.",
+    "The primary aim of each picture is to illustrate the text.",
+    // 주어는 the suspicion 이다 — every promise 는 accompany 의 목적어다
+    "The suspicion that used to accompany every promise does not arise.",
+  ])("주어가 아니면 묻지 않는다: %s", (sentence) => {
+    expect(asked(sentence)).toEqual([]);
+  });
+  it.each([
+    [
+      "Because each addition seems reasonable, the list grows.",
+      "each addition",
+    ],
+    ["Not every turtle is a swimmer.", "every turtle"],
+    ["We can make sure every line sounds right.", "every line"],
+    ["It measures how rapidly each piece arrives.", "each piece"],
+  ])("주어면 묻는다: %s", (sentence, subject) => {
+    expect(asked(sentence)).toEqual([expect.stringContaining(`(${subject})`)]);
+  });
+});
+
 describe("해설이 짚는 목적어와 꾸밈을 받는 말", () => {
   const nouns = (text: string) =>
     grammarHits(text).filter(({ rule }) => rule === "participle-after-noun");

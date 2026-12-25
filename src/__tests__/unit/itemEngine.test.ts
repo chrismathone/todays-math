@@ -387,6 +387,24 @@ describe("어법 — 다른 밑줄을 고쳐도 되는 짝", () => {
     );
     expect(marked.some((one) => one.includes("|are|is]]"))).toBe(true);
   });
+  it("what 이 답이면 같은 문장 앞쪽의 where 에는 밑줄을 두지 않는다", () => {
+    // situations which people are still finding out that they like — where 를 which 로 고쳐도 like 의 빈 목적어가 채워진다
+    const passage = preparePassage({
+      id: "t",
+      text: "A flat fee suits a place where people are still finding out what they like. The engineers had already written a simple rule. They told the workers to check every part. They kept the gaps clean by washing them. The change is very slow. They began to look for a metal that could bend.",
+    });
+    const marked = Array.from(
+      { length: 60 },
+      (_, i) => makeItem("grammar", passage, { seed: i + 1 })?.marked ?? "",
+    );
+    const asksWhat = marked.filter((one) => one.includes("|that|what]]"));
+    expect(asksWhat.length).toBeGreaterThan(0);
+    expect(asksWhat.filter((one) => one.includes("|where|where]]"))).toEqual(
+      [],
+    );
+    // 답이 다른 문장에 있으면 where 는 그대로 밑줄로 선다
+    expect(marked.some((one) => one.includes("|where|where]]"))).toBe(true);
+  });
 });
 
 describe("어휘 — 기초 반의어 확인까지만", () => {
