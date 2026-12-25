@@ -9,6 +9,7 @@ import { rangeSlope } from "./rangeSlope";
 import { tangentValue } from "./tangentValue";
 import { chordCut } from "./chordCut";
 import { chordGiven } from "./chordGiven";
+import { pointFar } from "./pointFar";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     tangentValue,
     chordCut,
     chordGiven,
+    pointFar,
   ],
 };
