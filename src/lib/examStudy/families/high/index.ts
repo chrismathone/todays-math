@@ -68,6 +68,9 @@ import { x223 } from "./common1/inequalities/x223";
 import { x224 } from "./common1/inequalities/x224";
 import { x25 } from "./common1/x25";
 import { x228 } from "./common1/conditions/x228";
+import { x229 } from "./common1/conditions/x229";
+import { x230 } from "./common1/inequalities/x230";
+import { x217 } from "./common1/cuberoots/x217";
 import { xk02 } from "./common1/counting/xk02";
 import { x303 } from "./common1/x303";
 import { x304 } from "./common1/x304";
@@ -179,6 +182,10 @@ export const HIGH_EXPANSIONS: readonly HighExpansion[] = [
   x402,
   m03,
   m04,
+  // 2026-12-26 늘린 판(총괄 msg_7fe050ace1b0): 얼린 앞 차시의 고르기를 바꾸지 않게 맨 뒤에 둔다.
+  x230,
+  x229,
+  x217,
 ];
 
 let built: readonly HighItemFamily[] | undefined;
