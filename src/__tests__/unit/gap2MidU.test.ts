@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
+  AXIS_CATALOG,
   GAP2_MID_U,
   MID_U_TEST,
   QUAD_CATALOG,
@@ -21,6 +22,7 @@ import {
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r15.json";
+import plan16 from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261226-r16.json";
 import {
   buildTargetRows,
   type Target,
@@ -34,10 +36,11 @@ const CATALOGS = {
   "M2-124": QUAD_CATALOG,
   "M2-126": SYS_CATALOG,
   "M2-128": SRANGE_CATALOG,
+  "M2-131": AXIS_CATALOG,
 } as const;
 type Id = keyof typeof CATALOGS;
 const IDS = Object.keys(CATALOGS) as Id[];
-const PICK: Id[] = ["M2-124", "M2-126"];
+const PICK: Id[] = ["M2-124", "M2-126", "M2-131"];
 const SHORT: Id[] = ["M2-118", "M2-128"];
 const capOf = (id: Id) => CATALOGS[id].built().length;
 describeGapPages(
@@ -53,7 +56,9 @@ const entryOf = (id: string) => {
   return e;
 };
 const targetOf = (id: string) => {
-  const t = plan.targets.find((x) => x.typeKeys.includes(entryOf(id).key));
+  const t = [...plan.targets, ...plan16.targets].find((x) =>
+    x.typeKeys.includes(entryOf(id).key),
+  );
   if (!t) throw new Error(`적재 계획에 없다: ${id}`);
   return t;
 };
@@ -197,6 +202,79 @@ function solveQuad(content: string): string {
   return markOf(content, ok);
 }
 
+// ───────────── M2-131 ─────────────
+
+type V4 = Record<"a" | "b" | "c" | "d", number>;
+const val4 = (t: string, v: V4) => {
+  const neg = t.startsWith("-");
+  let p = 1;
+  for (const ch of neg ? t.slice(1) : t) p *= v[ch as keyof V4];
+  return neg ? -p : p;
+};
+/** 격자의 a, b, c, d 가운데 두 그래프가 정말 그 축 위에서 만나는 것만 — 생성기처럼 b 를 a 로 세우지 않는다 */
+function axisPicks(head: string): V4[] {
+  const onX = /\$x\$축 위의 한 점/.test(head);
+  const pos = /좌표는 양수/.test(head);
+  const sa = /\$a>0\$/.test(head) ? 1 : -1;
+  const sc = /\$c>0\$/.test(head) ? 1 : -1;
+  const G = [-6, -4, -3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3, 4, 6];
+  const out: V4[] = [];
+  for (const a of G)
+    for (const c of G)
+      for (const b of G)
+        for (const d of G) {
+          if (Math.sign(a) !== sa || Math.sign(c) !== sc || a === c) continue;
+          if (onX) {
+            const x1 = -b / a;
+            if (Math.abs(x1 - -d / c) > 1e-9 || x1 > 0 !== pos) continue;
+          } else if (b !== d || b > 0 !== pos) continue;
+          out.push({ a, b, c, d });
+        }
+  expect(out.length, head).toBeGreaterThan(10);
+  return out;
+}
+function axisOk(t: string, v: V4): boolean {
+  let m = /^\$(-?[abcd]+)([<>])0\$이다\.$/.exec(t);
+  if (m) return m[2] === "<" ? val4(m[1]!, v) < 0 : val4(m[1]!, v) > 0;
+  if (t === "$ad=bc$이다.") return Math.abs(v.a * v.d - v.b * v.c) < 1e-9;
+  m =
+    /^일차함수 \$y=([ac])x\+([bd])\$의 그래프의 \$x\$절편은 (양수|음수)이다\.$/.exec(
+      t,
+    );
+  if (m) {
+    // 이분법으로 x 축과 만나는 점을 찾는다
+    const f = (x: number) => val4(m![1]!, v) * x + val4(m![2]!, v);
+    let lo = -1e6;
+    let hi = 1e6;
+    for (let i = 0; i < 200; i++) {
+      const mid = (lo + hi) / 2;
+      if (Math.sign(f(mid)) === Math.sign(f(lo))) lo = mid;
+      else hi = mid;
+    }
+    return m[3] === "양수" ? lo > 0 : lo < 0;
+  }
+  m =
+    /^일차함수 \$y=(-?[abcd]+)x([+-][abcd]+)\$의 그래프는 제\$(\d)\$사분면을 (지난다|지나지 않는다)\.$/.exec(
+      t,
+    );
+  if (m) {
+    const C = m[2]!.startsWith("+") ? m[2]!.slice(1) : m[2]!;
+    return (
+      hits(val4(m[1]!, v), val4(C, v), Number(m[3])) === (m[4] === "지난다")
+    );
+  }
+  throw new Error(`못 읽은 문장: ${t}`);
+}
+function solveAxis(content: string): string {
+  const picks = axisPicks(content.split("\n")[0]!);
+  const ok = stmtsOf(content).map((t) => {
+    const got = new Set(picks.map((v) => axisOk(t, v)));
+    expect(got.size, `${t} 가 수에 따라 갈린다`).toBe(1);
+    return [...got][0]!;
+  });
+  return markOf(content, ok);
+}
+
 // ───────────── M2-126 ─────────────
 
 type Eq = [number, number, number];
@@ -306,7 +384,15 @@ function solveTile(content: string): number {
       if (2 * (n * x + y) === P1 && 2 * (x + n * y) === P2) found.push([x, y]);
   expect(found, content).toHaveLength(1);
   const [x, y] = found[0]!;
-  return /\$pq\$의 값/.test(content) ? x * y : x - y;
+  return askValue(content, x, y);
+}
+/** 묻는 값 — pq 또는 up+vq */
+function askValue(content: string, p: number, q: number): number {
+  if (/\$pq\$의 값/.test(content)) return p * q;
+  const m = grab(/\$(\d*)p([+-]\d*)q\$의 값/, content);
+  const c = (s: string) =>
+    s === "" || s === "+" ? 1 : s === "-" ? -1 : Number(s);
+  return c(m[1]!) * p + c(m[2]!) * q;
 }
 
 // ───────────── 시험 ─────────────
@@ -337,24 +423,30 @@ describe("midU — 싣는 수와 목록", () => {
       "M2-124": "일차함수의 그래프의 성질",
       "M2-126": "해가 특수한 연립방정식",
       "M2-128": "일차함수의 그래프와 기울기",
+      "M2-131": "일차함수의 그래프의 성질",
     };
     for (const id of IDS) {
       expect(entryOf(id).unitSection).toBe(want[id]);
       expect(entryOf(id).grade).toBe("중2");
     }
   });
-  it("적재기가 내는 행 — <보기> 는 객관식, 단답은 실수가 셋 이하라 한 문항 한 행 · r15 전체 24행", () => {
-    for (const t of plan.targets) {
-      const id = IDS.find((i) => t.typeKeys.includes(entryOf(i).key))!;
-      const rows = buildTargetRows(t as Target, plan.seedBase);
-      expect(rows).toHaveLength(capOf(id));
-      for (const r of rows)
-        expect(hasChoices(r.content), id).toBe(PICK.includes(id));
+  it("적재기가 내는 행 — <보기> 는 객관식, 단답은 실수가 셋 이하라 한 문항 한 행 · r15 24행 · r16 6행", () => {
+    for (const [p, n] of [
+      [plan, 24],
+      [plan16, 6],
+    ] as const) {
+      for (const t of p.targets) {
+        const id = IDS.find((i) => t.typeKeys.includes(entryOf(i).key))!;
+        const rows = buildTargetRows(t as Target, p.seedBase);
+        expect(rows).toHaveLength(capOf(id));
+        for (const r of rows)
+          expect(hasChoices(r.content), id).toBe(PICK.includes(id));
+      }
+      const all = p.targets.flatMap((t) =>
+        buildTargetRows(t as Target, p.seedBase),
+      );
+      expect(all).toHaveLength(n);
     }
-    const all = plan.targets.flatMap((t) =>
-      buildTargetRows(t as Target, plan.seedBase),
-    );
-    expect(all).toHaveLength(24);
   });
 });
 
@@ -364,6 +456,18 @@ describe("midU — 발문만 읽어 다시 푼다", () => {
       expect(solveQuad(b.body.content), b.key).toBe(b.body.answer);
     for (const p of problems("M2-124"))
       expect(solveQuad(p.content)).toBe(p.answer);
+  });
+  it("M2-131 — 그 축 위에서 정말 만나는 a, b, c, d 를 격자에서 골라 따진 조합이 정답", () => {
+    for (const b of items("M2-131"))
+      expect(solveAxis(b.body.content), b.key).toBe(b.body.answer);
+    for (const p of problems("M2-131"))
+      expect(solveAxis(p.content)).toBe(p.answer);
+  });
+  it("M2-131 — 늘 참인 «ad=bc» 는 x축 꼴의 둘에만", () => {
+    const n = items("M2-131").filter((b) =>
+      b.body.content.includes("$ad=bc$"),
+    ).length;
+    expect(n).toBeLessThanOrEqual(2);
   });
   it("M2-126 — 행렬식 · 첫째 식 위의 두 점으로 가른 조합이 정답", () => {
     for (const b of items("M2-126"))
@@ -544,8 +648,147 @@ describe("midU — 글 · 단원의 도구", () => {
   });
 });
 
+describe("midU — r15 검토의 지름길", () => {
+  it("M2-126 — 세 결론마다 참인 문장과 거짓인 문장이 유형 안에 다 있고, 한 문항의 네 연립방정식이 한 경우로 몰리지 않는다", () => {
+    const seen = new Map<string, Set<boolean>>();
+    let infTrue = 0;
+    let infSaidNone = 0;
+    for (const b of items("M2-126")) {
+      const kinds = new Set<string>();
+      let hasInf = false;
+      for (const t of stmtsOf(b.body.content)) {
+        const claim = grab(/(해가 [^.]+)\.$/, t)[1]!;
+        // 그 문장 하나만 담은 보기를 풀어 참 · 거짓을 얻는다
+        const one = solveOne(b.body.content, t);
+        kinds.add(one.real);
+        if (one.real === "inf" && one.ok) hasInf = true;
+        if (one.real === "inf" && claim === "해가 없다") infSaidNone += 1;
+        seen.set(claim, (seen.get(claim) ?? new Set()).add(one.ok));
+      }
+      expect(kinds.size, b.key).toBeGreaterThan(1);
+      if (hasInf) infTrue += 1;
+    }
+    for (const [claim, s] of seen) expect(s.size, claim).toBe(2);
+    expect(seen.size).toBe(3);
+    expect(infTrue).toBeGreaterThanOrEqual(3);
+    expect(infSaidNone).toBeGreaterThanOrEqual(1);
+  });
+  it("M2-128 — 가장 작은 기울기를 안 구해도 맞는 문항 · 두 끝의 차가 답인 문항은 둘까지, 두 끝을 다 구해야 하는 것이 넷 이상", () => {
+    let fromOne = 0;
+    let diff = 0;
+    let both = 0;
+    let frac = 0;
+    for (const b of items("M2-128")) {
+      const s = cornersOf(b.body.content).map(([x, y]) => y / x);
+      const lo = Math.min(...s);
+      const hi = Math.max(...s);
+      if (b.answer === Math.floor(hi)) fromOne += 1;
+      if (Math.abs(b.answer - (hi - lo)) < 1e-9) diff += 1;
+      if (lo > 1) both += 1;
+      if (lo > 1 && !(Number.isInteger(lo) && Number.isInteger(hi))) frac += 1;
+    }
+    expect(fromOne).toBeLessThanOrEqual(2);
+    expect(diff).toBeLessThanOrEqual(2);
+    expect(both).toBeGreaterThanOrEqual(4);
+    expect(frac).toBeGreaterThanOrEqual(2);
+  });
+  it("M2-118 — pq 는 하나까지, 나머지는 두 식을 바꾸면 답이 달라지고 그 실수가 핵심이다", () => {
+    let pq = 0;
+    let pMinusQ = 0;
+    for (const b of items("M2-118")) {
+      if (/\$pq\$의 값/.test(b.body.content)) {
+        pq += 1;
+        continue;
+      }
+      if (/\$p-q\$의 값/.test(b.body.content)) pMinusQ += 1;
+      const [p, q] = [
+        Number(grab(/p=(\d+)/, b.body.solution)[1]),
+        Number(grab(/q=(\d+)/, b.body.solution)[1]),
+      ];
+      expect(askValue(b.body.content, q, p), b.key).not.toBe(b.answer);
+      expect(b.core[0]).toBe("가로로 붙인 것과 세로로 붙인 것을 바꿔 봄");
+    }
+    expect(pq).toBeLessThanOrEqual(1);
+    expect(pMinusQ).toBeLessThanOrEqual(1);
+  });
+});
+
+/** M2-126 의 문장 하나 — 그 연립방정식의 실제 경우와 문장의 참 · 거짓 */
+function solveOne(content: string, t: string): { real: K; ok: boolean } {
+  const head = content.split("\n")[0]!;
+  const tpl =
+    /\\begin\{cases\}ax([+-]\d*)y=(-?\d+)\\\\(-?\d*)x([+-]\d*)y=b\\end\{cases\}/.exec(
+      head,
+    );
+  let e1: Eq;
+  let e2: Eq;
+  let claim: string;
+  if (tpl) {
+    const m = grab(/^\$a=(-?\d+)\$, \$b=(-?\d+)\$이면 (.+)\.$/, t);
+    e1 = eqOf(`${m[1]}x${tpl[1]}y=${tpl[2]}`);
+    e2 = eqOf(`${tpl[3]}x${tpl[4]}y=${m[2]}`);
+    claim = m[3]!;
+  } else {
+    const m = grab(
+      /^연립방정식 \$\\begin\{cases\}(.+)\\\\(.+)\\end\{cases\}\$는 (.+)\.$/,
+      t,
+    );
+    e1 = eqOf(m[1]!);
+    e2 = eqOf(m[2]!);
+    claim = m[3]!;
+  }
+  const real = kindBy(e1, e2);
+  return { real, ok: real === kindWord[claim as keyof typeof kindWord] };
+}
+
 describe("midU — 가드", () => {
   const U = MID_U_TEST;
+  it("M2-126 — 네 연립방정식이 모두 같은 경우면 막는다 · M2-118 — 두 식을 바꿔도 답이 같으면 막는다", () => {
+    expect(() =>
+      U.sysFrom({
+        form: "plain",
+        stmts: [
+          {
+            sys: [
+              [1, 2, 3],
+              [2, 4, 5],
+            ],
+            claim: "none",
+            slip: "konst",
+          },
+          {
+            sys: [
+              [1, 1, 3],
+              [2, 2, 5],
+            ],
+            claim: "inf",
+            slip: "flip",
+          },
+          {
+            sys: [
+              [3, 1, 3],
+              [6, 2, 5],
+            ],
+            claim: "one",
+            slip: "sign",
+          },
+          {
+            sys: [
+              [1, 3, 3],
+              [2, 6, 5],
+            ],
+            claim: "none",
+            slip: "xonly",
+          },
+        ],
+        core: "konst",
+        at: 1,
+      }),
+    ).toThrow("같은 경우");
+    expect(() => U.tileFrom({ form: "two", x: 7, y: 3, ask: [1, 1] })).toThrow(
+      "바꿔도",
+    );
+  });
   it("M2-128 — 꼭짓점이 제1사분면 밖이거나 · 범위의 두 끝이 다 정수가 아니면 막는다", () => {
     expect(() =>
       U.slopeRangeFrom({ form: "tri", A: [-1, 4], B: [4, 2], C: [5, 9] }),
