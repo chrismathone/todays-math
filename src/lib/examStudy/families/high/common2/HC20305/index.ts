@@ -16,6 +16,7 @@ import { iterShift } from "./iterShift";
 import { iterLinear } from "./iterLinear";
 import { iterTable } from "./iterTable";
 import { fofRoots } from "./fofRoots";
+import { pieceCompose } from "./pieceCompose";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -27,5 +28,6 @@ export const lesson: HighLessonSpecs = {
     iterLinear,
     iterTable,
     fofRoots,
+    pieceCompose,
   ],
 };
