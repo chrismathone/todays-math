@@ -82,10 +82,10 @@ export default function EnglishExtractOutput({
    * 이 문항이 지금 열린 영어 작업에 있나 — `null` 이면 작업을 불러오는 중이다. 안 넘기면 다 있다고 본다.
    */
   sourceInWork?: (problem: StudioProblem) => boolean | null;
-  /** «시험지 만들기»의 셋째 단계로 쓸 때 — 그 화면의 이름 · 단계 띠 · 알림. 작업실로 가는 길은 세우지 않는다. */
+  /** «시험지 만들기»의 셋째 단계로 쓸 때 — 그 화면의 이름 · 단계 띠 · 시험 종류 · 알림. 작업실로 가는 길은 세우지 않는다. */
   builder?: Pick<
     ComponentProps<typeof WorksheetEditor>,
-    "headerTitle" | "stepNavigation"
+    "headerTitle" | "stepNavigation" | "sheetTag" | "settingsSlots"
   > & { notice?: ReactNode };
 }) {
   const selected = useMemo(() => englishExtractSheetProblems(picked), [picked]);
@@ -116,6 +116,8 @@ export default function EnglishExtractOutput({
         builderScrollFrame
         headerTitle={builder?.headerTitle}
         stepNavigation={builder?.stepNavigation}
+        sheetTag={builder?.sheetTag}
+        settingsSlots={builder?.settingsSlots}
         noAnswerKey={!hasAnswerKey}
         draftActions={Boolean(onSave)}
         libraryLabel={libraryLabel}

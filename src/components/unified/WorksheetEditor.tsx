@@ -657,22 +657,12 @@ export default function WorksheetEditor({
               )}
               {orderReorder.overlay}
             </div>
-            {(can("bank") || (draftActions && download)) && (
+            {/* «문제 더 담기»는 걷었다(원장님 2026-12-26) — 문항은 «1 범위 설정» · «2 문항 검토»에서 담는다 */}
+            {draftActions && download && (
               <div className={s.bottomActions}>
-                {can("bank") && (
-                  <button
-                    className={s.addMore}
-                    ref={addFromBankRef}
-                    onClick={() => navigate("bank")}
-                  >
-                    <Icon name="plus" size={16} /> 문제 더 담기
-                  </button>
-                )}
-                {draftActions && download && (
-                  <button className={s.secondaryButton} onClick={download}>
-                    <Icon name="save" size={18} /> 작업 파일 내보내기
-                  </button>
-                )}
+                <button className={s.secondaryButton} onClick={download}>
+                  <Icon name="save" size={18} /> 작업 파일 내보내기
+                </button>
               </div>
             )}
             {cloudSaveStatus ? (

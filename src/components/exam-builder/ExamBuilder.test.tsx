@@ -1461,9 +1461,17 @@ describe("문항 교체 (W3 · Hi-fi 1)", () => {
     return screen.findByRole("dialog", { name: "문항 교체 · 01번" });
   }
 
-  it("puts the original above the compared candidate and starts on the same problem family", async () => {
+  it("puts the original beside the compared candidate and starts on the same problem family", async () => {
     const adapter = comparing();
     const dialog = await openReplace(adapter);
+    // 좌우 대조(원장님 2026-12-26) — 창 하나에 «바꿀 문항 | 대조할 후보 | 후보 목록» 세 칸, 창 크기는 후보를 바꿔도 그대로
+    expect(dialog).toHaveAttribute("data-width", "full");
+    expect(dialog).toHaveAttribute("data-size", "fill");
+    const panes = dialog.querySelector("[data-compare-panes]")!;
+    expect(
+      [...panes.children].map((pane) => pane.getAttribute("aria-label")),
+    ).toEqual(["바꿀 문항", "대조할 후보"]);
+    expect(panes.nextElementSibling).toHaveAttribute("aria-label", "후보 목록");
     await waitFor(() =>
       expect(adapter.list).toHaveBeenCalledWith(
         expect.objectContaining({

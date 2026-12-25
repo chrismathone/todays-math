@@ -5,7 +5,7 @@
  * 흐름은 수학과 같은 `ExamBuilder` 이고, 문항의 모습은 «문제 추출» ④ 의 지면 부품 그대로다 — 검토한 모습이 곧 종이다.
  */
 import dynamic from "next/dynamic";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 
 import ExamBuilder from "@/components/exam-builder/ExamBuilder";
 import panel from "@/components/exam-builder/ExamBuilder.module.css";
@@ -84,7 +84,6 @@ function Answer({ problem }: { problem: StudioProblem }) {
 export default function EnglishBankExamBuilder({
   sheet,
   content,
-  status,
   initialGroup,
   saveStatus,
   libraryLabel,
@@ -93,7 +92,6 @@ export default function EnglishBankExamBuilder({
 }: {
   sheet: ReturnType<typeof useEnglishExamSheet>;
   content: BankContent;
-  status: ReactNode;
   initialGroup?: string;
   saveStatus?: string;
   libraryLabel?: string;
@@ -188,7 +186,6 @@ export default function EnglishBankExamBuilder({
       initialGroup={ENGLISH_BANK_SHEET_GRADES.find(
         (grade) => grade === initialGroup,
       )}
-      status={status}
       renderQuestion={(item) => {
         const problem = placed.get(bankSheetKey(item));
         if (!problem) return <Paper problems={bankPreviewProblems(item)} />;
@@ -249,8 +246,10 @@ export default function EnglishBankExamBuilder({
           {...props}
           options={content.options}
           meta={content.meta}
+          tag={content.tag ?? null}
           setOptions={sheet.setOptions}
           setMeta={sheet.setMeta}
+          setTag={sheet.setTag}
           saveStatus={saveStatus}
           libraryLabel={libraryLabel}
           onSave={onSave}

@@ -18,8 +18,11 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ENGLISH_BANK_SHEET_PATHS } from "@/contracts/englishBankSheet.contract";
+import { ENGLISH_MOCK_SETS } from "@/mocks/handlers/english";
 import { server } from "@/mocks/server";
 
 import {
@@ -159,6 +162,44 @@ describe("[EnglishLibrary] 내 시험지 — 수학과 같은 한 화면", () =>
       await screen.findByRole("textbox", { name: "세트 이름" }),
     ).toHaveValue("원문 복원 연습");
     expect(screen.getByText("1번 · 원문 복원")).toBeVisible();
+  });
+
+  it("세트 줄의 [시험지 만들기]는 그 세트를 미리 고른 «시험지 만들기»로 간다(원장님 2026-12-26)", async () => {
+    server.use(
+      http.get("/api/english/questions/scopes", () =>
+        HttpResponse.json({
+          data: {
+            items: ENGLISH_MOCK_SETS.map((set) => ({
+              id: set.id,
+              label: set.title,
+              group: "중3",
+              detail: "2학기 중간고사",
+              count: set.questionCount,
+            })),
+            total: ENGLISH_MOCK_SETS.length,
+          },
+        }),
+      ),
+      http.get(ENGLISH_BANK_SHEET_PATHS.scopes, () =>
+        HttpResponse.json({ data: { items: [] } }),
+      ),
+    );
+    await openLibrary();
+    const [first, second] = ENGLISH_MOCK_SETS;
+    fireEvent.click(
+      screen.getByRole("button", { name: `${first!.title} 시험지 만들기` }),
+    );
+    expect(currentView()).toBe("english-questions");
+    // 그 세트만, 세트의 문항 수만큼 골라져 있다 — 다른 세트도 더 고를 수 있다
+    expect(
+      await screen.findByRole("checkbox", { name: new RegExp(first!.title) }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: new RegExp(second!.title) }),
+    ).not.toBeChecked();
+    expect(screen.getByLabelText(`${first!.title} 구성 수`)).toHaveValue(
+      first!.questionCount,
+    );
   });
 
   it("[새 시험지]는 영어 «시험지 만들기»로 간다", async () => {

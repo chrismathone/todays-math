@@ -162,6 +162,8 @@ export type LibraryExtraRow = {
   /** 수정 아이콘의 풀이 — 없으면 «수정 · 편집 화면 열기» */
   openTitle?: string;
   onOpen?: () => void;
+  /** 관리 칸의 글자 단추 — 영어 세트의 «시험지 만들기» */
+  action?: { label: string; onClick: () => void };
 };
 export type LibraryExtraSource = {
   kind: { id: string; label: string };
@@ -368,6 +370,8 @@ function PrivateLibraryContent({
     }
   }, [canExport, english]);
   const requestId = useRef(0);
+  /** 지금 읽고 있는 번호 — 창에 돌아올 때 겹쳐 읽지 않게 한다. */
+  const reading = useRef(0);
   const invalidateReads = useCallback(() => ++requestId.current, []);
   // Background refreshes preserve rows and dialogs. Only the latest read may
   // update the list, including when a mutation completes during an older read.
@@ -375,6 +379,7 @@ function PrivateLibraryContent({
     async (quiet = false) => {
       const request = invalidateReads();
       if (!client) return;
+      reading.current = request;
       if (!quiet) setLoading(true);
       try {
         const next = await client.library<StoredLibraryKind>(
@@ -389,6 +394,7 @@ function PrivateLibraryContent({
       } catch (cause) {
         if (request === requestId.current) setError(cloudError(cause));
       } finally {
+        if (reading.current === request) reading.current = 0;
         if (request === requestId.current) setLoading(false);
       }
     },
@@ -401,7 +407,9 @@ function PrivateLibraryContent({
     const changed = (event: Event) => {
       if ((event as CustomEvent).detail === storageScope) void refresh(true);
     };
+    // 읽는 중에 다시 부르면 먼저 간 읽기를 버리게 되어, 느린 때일수록 첫 목록이 더 늦는다.
     const focused = () => {
+      if (reading.current === requestId.current) return;
       void refresh(true);
       void refreshPublications();
     };
@@ -790,16 +798,24 @@ function PrivateLibraryContent({
         <PendingGradingStrip publications={publications.publications} />
       )}
       <div className={`${s.board} ${s.documentsBoard}`} aria-busy={loading}>
-        {loading || (extrasLoading && !filtered.length) ? (
+        {/* 이미 받은 목록은 다시 읽는 동안에도 가리지 않는다(2026-12-26). */}
+        {(loading || (extrasLoading && !filtered.length)) && (
           <div className={s.loading}>
             <WorkProgress label="저장한 자료를 불러오는 중입니다…" />
           </div>
-        ) : filtered.length ? (
+        )}
+        {filtered.length ? (
           <table
             className={`${s.table} ${s.documentsTable}`}
             aria-label="저장한 자료 목록"
             role="table"
-            data-publish={publications ? "true" : undefined}
+            // 관리 칸에 글자 단추가 서는 목록(«반에 내기» · 세트의 «시험지 만들기») — 그 칸을 넓힌다
+            data-publish={
+              publications ||
+              extras.some(({ rows }) => rows.some(({ action }) => action))
+                ? "true"
+                : undefined
+            }
           >
             <thead role="rowgroup">
               <tr role="row">
@@ -899,7 +915,7 @@ function PrivateLibraryContent({
               })}
             </tbody>
           </table>
-        ) : error ? (
+        ) : error && !loading ? (
           <div className={s.empty}>
             <h2>자료 목록을 불러오지 못했습니다</h2>
             <p>연결 상태를 확인한 뒤 새로고침해 주세요.</p>
@@ -907,7 +923,7 @@ function PrivateLibraryContent({
               다시 불러오기
             </button>
           </div>
-        ) : (
+        ) : loading || extrasLoading ? null : (
           <div className={s.empty}>
             <h2>
               {hasFilters
@@ -985,7 +1001,7 @@ function KindCell({
   );
 }
 
-/** 과목 쪽이 더한 줄(영어 AI 제작 세트 · 듣기 세트) — 계정 자료 줄과 같은 칸 · 같은 모양. 여는 단추만 세운다. */
+/** 과목 쪽이 더한 줄(영어 AI 제작 세트 · 듣기 세트) — 계정 자료 줄과 같은 칸 · 같은 모양. 여는 단추와 그 줄의 동작 하나만 세운다. */
 function ExtraItem({
   row,
   kindLabel,
@@ -1036,6 +1052,16 @@ function ExtraItem({
       </td>
       <td className={s.actionsCell} role="cell">
         <div className={s.actions}>
+          {row.action && (
+            <button
+              type="button"
+              className={s.publishButton}
+              aria-label={`${row.title} ${row.action.label}`}
+              onClick={row.action.onClick}
+            >
+              {row.action.label}
+            </button>
+          )}
           {row.onOpen && (
             <button
               type="button"

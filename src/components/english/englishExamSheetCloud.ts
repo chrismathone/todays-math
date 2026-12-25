@@ -9,6 +9,7 @@
  * 바뀌어도 시험지는 그대로 열리고, 출력 전 확인(`resolveEnglishExam`)이 지금처럼 판을 다시 견준다.
  *  - `problems` — 수학 시험지와 같은 칸 이름이라 서버의 문항 수 · 정보 창(`libraryDocumentInfo`)이 그대로 읽는다.
  *  - `builder` — 이 화면의 본문이라는 표지. 없거나 다르면 열지 않는다(«문제 추출» ④ 시험지가 들어오지 않는다).
+ *  - `tag` — «시험 종류»(2026-12-26 — 수학 시험지와 같은 칸 · 같은 목록 `sheetTag.contract.ts`). 고르지 않으면 칸이 없다.
  *
  * 문항의 출처는 둘이고 한 시험지는 한 출처에서만 담는다(2026-12-26).
  *  - `"englishExam"` — 저장된 문제 세트. 위의 꼴 그대로다.
@@ -29,6 +30,7 @@ import {
   englishBankSheetItemSchema,
   type EnglishBankSheetItem,
 } from "@/contracts/englishBankSheet.contract";
+import { readSheetTag, type SheetTag } from "@/contracts/sheetTag.contract";
 import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contract";
 import { PrivateCloudClient } from "@/components/unified/privateCloudClient";
 import {
@@ -60,6 +62,8 @@ interface SheetFrame {
   title: string;
   options: PrintOptions;
   meta: PrintMeta;
+  /** «시험 종류» — 없으면 «없음» */
+  tag?: SheetTag;
   step: WorkspaceWorkflowStep;
 }
 export type EnglishExamSheetContent = SheetFrame &
@@ -105,6 +109,7 @@ export function englishExamSheetPayload(
     answers: content.options.showAnswers === true,
     printOptions: content.options,
     printMeta: content.meta,
+    ...(content.tag ? { tag: content.tag } : {}),
     workflow: { source: "bank", step: content.step },
   };
 }
@@ -144,6 +149,7 @@ export function readEnglishExamSheet(
       ...ENGLISH_EXAM_SHEET_DEFAULT.meta,
       ...(record(payload.printMeta) as Partial<PrintMeta>),
     },
+    tag: readSheetTag(payload.tag),
     step,
   };
   // 계약을 통과한 원래 값 그대로(읽기가 글자를 고치지 않는다)

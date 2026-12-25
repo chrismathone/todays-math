@@ -101,9 +101,11 @@ describe("지문 문항 은행에서 담는 시험지", () => {
   it("범위는 학년 → 갈래 → 유형이고, 말은 영어의 것이다", async () => {
     open();
     await screen.findByRole("region", { name: "범위 고르기" });
+    // 출처를 고르는 탭이 없다 — 수학과 같은 짜임(원장님 2026-12-26)
+    expect(screen.queryByRole("group", { name: "문항 출처" })).toBeNull();
     expect(
-      screen.getByRole("button", { name: "지문 문항 은행" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      screen.queryByRole("button", { name: /저장된 문제 세트/ }),
+    ).toBeNull();
     // 최근 낸 지문은 처음부터 뺀다 — 지금 시험지의 번호를 같이 보낸다
     await waitFor(() =>
       expect(asked.some(({ path }) => /recent=1&sheetId=./.test(path))).toBe(
@@ -281,23 +283,75 @@ describe("은행 시험지의 저장", () => {
     expect(screen.queryByText(/고친 판이 있습니다/)).toBeNull();
   });
 
-  it("출처를 바꾸면 담던 시험지는 저장해 두고 새 시험지로 시작한다", async () => {
+  it("고른 «시험 종류»가 지면 머리에 찍히고 저장본에 남는다 — 다시 열어도 그대로다", async () => {
+    const { sheets } = library();
+    const view = open({ storageScope: "owner-a" });
+    await compose([["고1", "중심 내용", "요지"]]);
+    fireEvent.click(screen.getByRole("button", { name: "3 양식 구성·출력" }));
+    const pick = async () =>
+      within(await screen.findByRole("group", { name: "시험 종류" }));
+    const none = (await pick()).getByRole("button", { name: "없음" });
+    expect(none).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click((await pick()).getByRole("button", { name: "단원TEST" }));
+    await waitFor(() =>
+      expect(document.querySelector("[data-exam-type]")).toHaveTextContent(
+        "단원TEST",
+      ),
+    );
+    await waitFor(
+      () => expect(sheets()[0]?.payload).toMatchObject({ tag: "단원TEST" }),
+      { timeout: 3000 },
+    );
+    const id = sheets()[0]!.id;
+    view.unmount();
+    open({
+      storageScope: "owner-a",
+      openSheetRequest: { id, version: 1, step: "output" },
+    });
+    await waitFor(async () =>
+      expect(
+        (await pick()).getByRole("button", { name: "단원TEST" }),
+      ).toHaveAttribute("aria-pressed", "true"),
+    );
+  });
+
+  it("세트로 새 시험지를 시작하면 담던 시험지는 저장해 둔다 — 은행으로도 돌아온다", async () => {
     const { sheets } = library();
     server.use(
       http.get("/api/english/questions/scopes", () =>
         HttpResponse.json({ data: { items: [], total: 0 } }),
       ),
     );
-    open({ storageScope: "owner-a" });
+    const log = makeLog();
+    open({ storageScope: "owner-a", log });
     await compose([["고1", "세부 내용", "도표"]]);
-    fireEvent.click(screen.getByRole("button", { name: "저장된 문제 세트" }));
-    expect(
-      await screen.findByText(/담던 시험지는 .+에 저장했습니다/),
-    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "보관함 메뉴" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "원문 복원 연습 시험지 만들기",
+      }),
+    );
+    await waitFor(() =>
+      expect(log.notices).toContainEqual({
+        message:
+          "담던 시험지는 내 시험지에 저장했습니다. 새 시험지를 시작합니다.",
+        tone: "status",
+      }),
+    );
     expect(sheets()).toHaveLength(1);
     expect(sheets()[0]!.payload).toMatchObject({ builder: "englishBankExam" });
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "지문 문항 은행으로 새 시험지",
+      }),
+    );
+    // 은행의 범위(학년 → 갈래 → 유형)로 돌아왔다
     expect(
-      screen.getByRole("button", { name: "저장된 문제 세트" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      await screen.findByRole("button", { name: "학년 변경" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "지문 문항 은행으로 새 시험지" }),
+    ).toBeNull();
+    expect(sheets()).toHaveLength(1);
   });
 });

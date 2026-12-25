@@ -17,16 +17,15 @@ import type {
   EnglishExamSheetContent,
   EnglishExamSheetSource,
 } from "./englishExamSheetCloud";
-import { useEnglishExamSheet } from "./useEnglishExamSheet";
+import {
+  useEnglishExamSheet,
+  type EnglishExamSheetStart,
+} from "./useEnglishExamSheet";
 import s from "./EnglishExamBuilder.module.css";
 
 const loadOutput = () => import("./EnglishExamOutput");
 const EnglishExamOutput = dynamic(loadOutput);
 const difficulties = [...ENGLISH_DIFFICULTIES, "미지정"];
-const SOURCES: Record<EnglishExamSheetSource, string> = {
-  bank: "지문 문항 은행",
-  sets: "저장된 문제 세트",
-};
 
 /** 영어 «내 시험지»에서 고른 시험지 — 셸이 넘긴다(`version` 이 바뀔 때마다 한 번) */
 export type EnglishExamSheetRequest = {
@@ -36,9 +35,14 @@ export type EnglishExamSheetRequest = {
   step?: WorkspaceWorkflowStep;
 };
 
+/** 영어 «내 시험지»의 세트 줄 [시험지 만들기] — `version` 이 바뀔 때마다 한 번 */
+export type EnglishExamSetRequest = EnglishExamSheetStart & { version: number };
+
 /**
- * 오늘 영어 «시험지 만들기» — 지문 문항 은행(기본)이나 저장된 문제 세트에서 문항을 골라 시험지를 엮는다. 한 시험지는 한
- * 출처에서만 담는다 — 두 출처는 지면이 다르다(은행은 «문제 추출» ④ 의 지면, 세트는 외부지문 스튜디오의 지면).
+ * 오늘 영어 «시험지 만들기» — 지문 문항 은행에서 문항을 골라 시험지를 엮는다. 짜임은 수학과 같다(단계 띠 → 제목 줄 → 범위 | 구성
+ * 조건). 저장된 문제 세트로 만드는 길은 영어 «내 시험지»의 세트 줄에서 온다(원장님 2026-12-26 — 화면 위의 탭 둘을 걷었다,
+ * `setRequest`). 한 시험지는 한 출처에서만 담는다 — 두 출처는 지면이 다르다(은행은 «문제 추출» ④ 의 지면, 세트는 외부지문
+ * 스튜디오의 지면).
  * 계정 저장소가 있으면 수학 시험지처럼 고칠 때마다 계정에 저장하고(원장님 2026-12-09 «저장되게 만든다»),
  * 영어 «내 시험지»의 «시험지» 줄을 누르면 그 시험지를 그 단계로 다시 연다(`openRequest`).
  */
@@ -52,8 +56,10 @@ export default function EnglishExamBuilder({
   openRequest,
   forgottenId,
   newRequest,
+  setRequest,
   onOpened,
   onOpenFailed,
+  onNotice,
   onOpenLibrary,
 }: {
   exams: EnglishExam[];
@@ -68,20 +74,45 @@ export default function EnglishExamBuilder({
   forgottenId?: { id: string; version: number };
   /** 영어 «내 시험지»의 [새 시험지] — 값이 바뀔 때마다 빈 새 시험지로 */
   newRequest?: number;
+  setRequest?: EnglishExamSetRequest;
   onOpened?: (version: number) => void;
   onOpenFailed?: (message: string) => void;
+  onNotice?: (message: string) => void;
   /** «저장한 작업 불러오기» — 영어 «내 시험지»로 */
   onOpenLibrary?: () => void;
 }) {
   const sheet = useEnglishExamSheet(storageScope);
-  const { content } = sheet;
+  const { content, open, forget, reset, persistent } = sheet;
+  /** 빈 새 시험지로 — 담은 것이 있으면 그 시험지는 내 시험지에 저장해 둔다 */
+  async function start(
+    source: EnglishExamSheetSource,
+    from?: EnglishExamSheetStart,
+  ) {
+    const had = content.questions.length > 0;
+    if (
+      had &&
+      !persistent &&
+      !window.confirm("담은 문항을 비우고 새 시험지를 시작합니다.")
+    )
+      return;
+    if (had && !(await sheet.saveNow())) {
+      onOpenFailed?.(
+        "지금 시험지를 계정에 저장하지 못해 새 시험지를 시작하지 않았습니다. 다시 저장해 주세요.",
+      );
+      return;
+    }
+    await reset(source, from);
+    if (had && persistent)
+      onNotice?.(
+        `담던 시험지는 ${libraryLabel}에 저장했습니다. 새 시험지를 시작합니다.`,
+      );
+  }
   // 셸의 «열기» 요청을 한 번만 받는다 — 콜백은 최신 것을 ref 로 본다
   const handled = useRef(0);
-  const callbacks = useRef({ onOpened, onOpenFailed });
+  const callbacks = useRef({ onOpened, onOpenFailed, start });
   useEffect(() => {
-    callbacks.current = { onOpened, onOpenFailed };
+    callbacks.current = { onOpened, onOpenFailed, start };
   });
-  const { open, forget } = sheet;
   useEffect(() => {
     if (!openRequest || handled.current === openRequest.version) return;
     handled.current = openRequest.version;
@@ -95,42 +126,26 @@ export default function EnglishExamBuilder({
         ),
       );
   }, [openRequest, open]);
-  const { reset } = sheet;
   const renewed = useRef(0);
   useEffect(() => {
     if (!newRequest || renewed.current === newRequest) return;
     renewed.current = newRequest;
     void reset();
   }, [newRequest, reset]);
+  const started = useRef(0);
+  useEffect(() => {
+    if (!setRequest || started.current === setRequest.version) return;
+    started.current = setRequest.version;
+    void callbacks.current.start("sets", setRequest);
+  }, [setRequest]);
   const forgotten = useRef(0);
   useEffect(() => {
     if (!forgottenId || forgotten.current === forgottenId.version) return;
     forgotten.current = forgottenId.version;
     forget(forgottenId.id);
   }, [forgottenId, forget]);
-  const persistent = sheet.persistent;
   /** 계정 저장소가 없을 때만 — 이 화면에 임시 보관한 작업(전과 같다) */
   const [snapshot, setSnapshot] = useState<SetContent | null>(null);
-  /** 출처를 바꾼다 — 담은 것이 있으면 그 시험지는 내 시험지에 두고 빈 새 시험지로 시작한다 */
-  const [parted, setParted] = useState(false);
-  async function changeSource(next: EnglishExamSheetSource) {
-    if (next === content.source) return;
-    const had = content.questions.length > 0;
-    if (
-      had &&
-      !persistent &&
-      !window.confirm("담은 문항을 비우고 문항 출처를 바꿉니다.")
-    )
-      return;
-    if (had && !(await sheet.saveNow())) {
-      callbacks.current.onOpenFailed?.(
-        "지금 시험지를 계정에 저장하지 못해 출처를 바꾸지 않았습니다. 다시 저장해 주세요.",
-      );
-      return;
-    }
-    await reset(next);
-    setParted(had && persistent);
-  }
   const saveStatus = persistent
     ? sheet.saveStatus === "error" && sheet.saveError
       ? `${accountSaveStatusText("error", true)} · ${sheet.saveError}`
@@ -139,42 +154,12 @@ export default function EnglishExamBuilder({
           sheet.saveStatus !== "idle",
         )
     : undefined;
-  const status = (
-    <div className={s.actions}>
-      <div className={s.sources} role="group" aria-label="문항 출처">
-        {(["bank", "sets"] as const).map((id) => (
-          <button
-            type="button"
-            key={id}
-            aria-pressed={content.source === id}
-            onClick={() => void changeSource(id)}
-          >
-            {SOURCES[id]}
-          </button>
-        ))}
-      </div>
-      {parted && !content.questions.length ? (
-        <span role="status">
-          담던 시험지는 {libraryLabel}에 저장했습니다. 새 시험지를 시작합니다.
-        </span>
-      ) : (
-        content.source === "sets" && (
-          <span>난이도 미지정은 원본에 난이도가 없는 문항입니다.</span>
-        )
-      )}
-      {content.source === "sets" && onMake && (
-        <button type="button" onClick={onMake}>
-          문제 제작
-        </button>
-      )}
-    </div>
-  );
+
   // 연 시험지마다 새로 세운다 — 저장한 단계 · 범위가 그 시험지의 것으로 선다
   const key = `${sheet.documentId}:${sheet.version}`;
   const shared = {
     sheet,
-    status,
-    initialGroup: exams[0]?.grade,
+    initialGroup: sheet.start?.group ?? exams[0]?.grade,
     saveStatus,
     libraryLabel: persistent ? libraryLabel : undefined,
   };
@@ -191,6 +176,19 @@ export default function EnglishExamBuilder({
       key={key}
       {...shared}
       content={content}
+      status={
+        <div className={s.actions}>
+          <span>난이도 미지정은 원본에 난이도가 없는 문항입니다.</span>
+          {onMake && (
+            <button type="button" onClick={onMake}>
+              문제 제작
+            </button>
+          )}
+          <button type="button" onClick={() => void start("bank")}>
+            지문 문항 은행으로 새 시험지
+          </button>
+        </div>
+      }
       refreshKey={refreshKey}
       onOpenSet={onOpenSet}
       saved={snapshot !== null}
@@ -207,6 +205,7 @@ export default function EnglishExamBuilder({
               sheet.setTitle(snapshot.title);
               sheet.setOptions(snapshot.options);
               sheet.setMeta(snapshot.meta);
+              sheet.setTag(snapshot.tag ?? null);
             }
       }
     />
@@ -259,6 +258,8 @@ function EnglishSetExamBuilder({
       onOutputIntent={() => {
         void loadOutput();
       }}
+      initialScopeIds={sheet.start && [sheet.start.scopeId]}
+      initialScopeCount={sheet.start?.count}
       initialGroup={initialGroup}
       status={status}
       renderQuestion={(item) => (
@@ -287,8 +288,10 @@ function EnglishSetExamBuilder({
           {...props}
           options={content.options}
           meta={content.meta}
+          tag={content.tag ?? null}
           setOptions={sheet.setOptions}
           setMeta={sheet.setMeta}
+          setTag={sheet.setTag}
           libraryLabel={libraryLabel}
           saveStatus={saveStatus}
           saved={saved}

@@ -40,6 +40,14 @@
 .dialog[data-width="wide"] .body {
   scrollbar-gutter: auto;
 }
+/* 나란히 견주는 창 — 화면 폭과 높이를 다 쓴다. 칸마다 따로 스크롤하므로 몸통의 막대 자리는 비우지 않는다. */
+.dialog[data-width="full"] {
+  width: min(1640px, calc(100vw - 32px));
+  height: min(1000px, calc(100dvh - 48px));
+}
+.dialog[data-width="full"] .body {
+  scrollbar-gutter: auto;
+}
 .dialog::backdrop {
   background: #10213fb3;
 }
@@ -174,6 +182,7 @@
 @media (max-width: 520px) {
   .dialog,
   .dialog[data-width="wide"],
+  .dialog[data-width="full"],
   .dialog[data-size="fit"] {
     width: calc(100vw - 12px);
     height: calc(100dvh - 12px);

@@ -1,7 +1,30 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { ExamBuilderStep } from "./types";
+
+/**
+ * 두 열이 한 열로 쌓이는 폭인가 — `ExamBuilder.module.css` 의 `@container exam-builder (min-width: 901px)` 과 같은 문턱.
+ * 1단계의 단추 줄은 넓은 화면에서 «구성 조건» 카드 바닥에, 좁은 화면에서 화면 아래 고정 줄에 선다. 단추를 두 벌
+ * 그려 하나를 숨기지 않고 자리만 옮긴다. 폭을 못 재면(시험 · 서버) 넓은 화면으로 본다.
+ */
+export function useNarrowBuilder(
+  rootRef: RefObject<HTMLElement | null>,
+  step: ExamBuilderStep,
+) {
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const { width } = root.getBoundingClientRect();
+      if (width > 0) setNarrow(width < 901);
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [rootRef, step]);
+  return narrow;
+}
 
 /** Keep the independent columns below the actual, wrapping step band. */
 export function useBuilderScrollFrame(step: ExamBuilderStep, enabled = true) {

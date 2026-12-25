@@ -1,7 +1,11 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { readSheetTag, type SheetTag } from "@/contracts/sheetTag.contract";
+import {
+  isTaggableKind,
+  readSheetTag,
+  type SheetTag,
+} from "@/contracts/sheetTag.contract";
 import { workflowDocumentKey } from "@/lib/privateDocumentWorkflow";
 
 type AuthorizedDocument = {
@@ -17,9 +21,7 @@ type AuthorizedDocument = {
  * 진행 단계(`listDocumentWorkflows`)와 같은 방식이다 — payload · 그림을 통째로 읽지 않는다.
  */
 export async function listDocumentTags(items: AuthorizedDocument[]) {
-  const eligible = items.filter((item) =>
-    ["draft", "arithmeticSheet"].includes(item.kind),
-  );
+  const eligible = items.filter((item) => isTaggableKind(item.kind));
   const result = new Map<string, SheetTag>();
   if (!eligible.length) return result;
   if (eligible.length > 100)

@@ -218,26 +218,43 @@
 .settings > .layout {
   margin-top: 0;
 }
-/* 2단계 맨 위 — 1단계 요약 한 줄과 «범위 설정 고치기»(Hi-fi H1). */
-.stepSummary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 16px;
-  background: var(--learn-surface);
-  border: 1px solid var(--builder-border);
-  border-radius: 0;
-  font-size: 14px;
+/* 화면에는 없고 화면 낭독기만 읽는다 — 자리를 차지하지 않는다 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.stepSummary > span {
-  min-width: 0;
+/* 2단계 왼쪽 칸 맨 위 — 제목 · 1단계 요약 · «범위 설정 고치기»(원장님 2026-12-26 «제목과 범위 왼쪽 스크롤로 몰아서»). */
+.reviewScope {
   display: grid;
-  gap: 2px;
+  gap: 12px;
+  padding: 12px 16px 16px;
 }
-.stepSummary small {
+.reviewScope > label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--learn-muted);
+  font-size: var(--text-caption);
+}
+.reviewScope > label > input {
+  width: 100%;
+}
+.stepSummary {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: keep-all;
   overflow-wrap: anywhere;
+}
+.stepSummary > button {
+  margin-top: 6px;
 }
 /* 1단계 «범위 고르기» — 창(.dialog) 안에서만 먹던 체크 칸 · 고르기 상자 값을 화면에서도 준다. */
 .picker select {
@@ -1156,9 +1173,15 @@ label.sequenceLesson {
   border: 0;
   border-top: 1px solid var(--builder-border);
 }
+/* legend 는 묶음의 윗줄에 걸터앉아 «난이도 지정 없음 ———»처럼 줄이 글자에 붙는다 — 띄워서 줄 아래에 세운다 */
 .quickLadder legend {
+  float: left;
+  width: 100%;
   padding: 0;
   font-size: var(--text-body);
+}
+.quickLadder legend + * {
+  clear: both;
 }
 .quickNumbers {
   display: grid;
@@ -1231,16 +1254,31 @@ label.sequenceLesson {
 .review > .pagination {
   border-top: 1px solid var(--builder-border);
 }
+/* 좁은 화면은 왼쪽 칸 · 문항을 차례로 쌓고 단추 줄만 화면 아래에 붙인다 — 두 열은 아래 901px 규칙이 세운다 */
 .reviewLayout {
-  display: grid;
-  grid-template-columns: clamp(300px, 28%, 380px) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-  align-items: start;
 }
 .reviewRail {
   display: grid;
+  align-content: start;
   gap: 16px;
   min-width: 0;
+}
+/* 단계를 오가는 단추 줄(원장님 2026-12-26 «한 줄 두 칸 · 스크롤 위치 상관없이 고정»). 폰의 아래 메뉴 띠 위에 선다. */
+.stepDock {
+  position: sticky;
+  bottom: var(--workspace-bottom-inset, 0px);
+  z-index: 10;
+  order: 1;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  box-shadow: 0 -4px 12px #14243d14;
+}
+.stepDock .scopeReason {
+  color: var(--learn-ink);
 }
 .reviewRail .panelHeader h2 {
   margin: 0;
@@ -1385,33 +1423,39 @@ label.sequenceLesson {
   border-radius: 0;
   background: var(--learn-neutral);
 }
-.outputAction {
-  padding: 16px;
-  display: grid;
-  gap: 16px;
-}
 .outputReason {
+  /* 까닭이 길어도 단추를 밀어내지 않는다 */
+  max-height: min(14rem, 32dvh);
   padding: 12px;
   border-left: 3px solid var(--learn-warning);
   background: var(--learn-warning-bg);
   font-size: var(--text-body);
+  overflow: auto;
   overflow-wrap: anywhere;
 }
 .outputReason p {
   margin: 4px 0;
 }
-.outputAction[data-output-status="ready"] .outputReason {
-  border-color: var(--learn-done);
-  background: var(--learn-done-bg);
-}
-.outputButtons {
-  display: grid;
+/* 한 줄 두 칸 — 왼쪽 이전 · 오른쪽 다음. 글자가 안 들어가는 폭이면 자르지 않고 줄을 바꾼다. */
+.outputButtons,
+.stepDock > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  margin: 0;
+}
+.root .stepDock > div:last-child > button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  white-space: nowrap;
 }
 @container exam-builder (max-width: 900px) {
-  .layout,
-  .reviewLayout {
+  .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* 고정한 단추 줄 뒤로 초점이 숨지 않게 */
+  :is(.reviewLayout, .settings) :is(button, input, select, a) {
+    scroll-margin-bottom: calc(var(--workspace-bottom-inset, 0px) + 80px);
   }
 }
 @container exam-builder (max-width: 600px) {
@@ -1532,17 +1576,48 @@ label.sequenceLesson {
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
   }
-  .reviewLayout > * {
-    position: sticky;
-    top: var(--builder-column-top);
-    max-height: calc(
-      100dvh -
-        max(var(--builder-column-top), var(--builder-viewport-top, 0px)) - 12px
+  /* 단의 높이를 화면에 맞춰 정하고 왼쪽 칸 · 문항만 안에서 스크롤한다 — 단추 줄은 왼쪽 칸 아래 제 자리를 갖는다 */
+  .reviewLayout {
+    --review-bottom-gap: 12px;
+    display: grid;
+    grid-template-columns: clamp(300px, 28%, 380px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rail review"
+      "dock review";
+    gap: 12px 20px;
+    block-size: max(
+      20rem,
+      calc(
+        100dvh -
+          max(var(--builder-column-top), var(--builder-viewport-top, 0px)) -
+          var(--review-bottom-gap)
+      )
     );
+  }
+  .reviewLayout > :is(.reviewRail, .review) {
+    min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     scroll-padding-block: 12px;
+  }
+  .reviewLayout > .reviewRail {
+    grid-area: rail;
+  }
+  .reviewLayout > .review {
+    grid-area: review;
+  }
+  .reviewLayout > .stepDock {
+    position: static;
+    grid-area: dock;
+    box-shadow: none;
+  }
+  /* 배정표가 긴 1단계(세트에서 담기) — 합계와 [문항 검토]도 화면 아래에 붙인다 */
+  .panelFooter {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
   }
   .selectedScope {
     grid-template-columns: minmax(0, 1fr) 64px auto auto;
@@ -1598,12 +1673,8 @@ label.sequenceLesson {
     .scopeSplit {
       --scope-bottom-gap: max(12px, var(--builder-viewport-bottom, 0px));
     }
-    .reviewLayout > * {
-      max-height: calc(
-        100dvh -
-          max(var(--builder-column-top), var(--builder-viewport-top, 0px)) -
-          max(12px, var(--builder-viewport-bottom, 0px))
-      );
+    .reviewLayout {
+      --review-bottom-gap: max(12px, var(--builder-viewport-bottom, 0px));
     }
   }
 }

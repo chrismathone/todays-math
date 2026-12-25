@@ -195,6 +195,8 @@ export interface ExamBuilderProps<T> {
   renderOutput: (props: ExamBuilderOutputProps<T>) => ReactNode;
   /** Optional seed from the surrounding workspace; subject is already selected there. */
   initialScopeIds?: string[];
+  /** 미리 고른 범위마다 처음 담을 문항 수 — 없으면 5 */
+  initialScopeCount?: number;
   initialGroup?: string;
   /** Restore only after the owner explicitly opens this document; key by draft id. */
   initialStep?: ExamBuilderStep;

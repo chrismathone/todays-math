@@ -30,10 +30,14 @@ describe("sheet tags (W8)", () => {
     expect(sheetTagSchema.safeParse(["일일TEST"]).success).toBe(false);
   });
 
-  it("belongs only to 시험지 and 연산 연습지", () => {
-    expect(["draft", "arithmeticSheet"].every(isTaggableKind)).toBe(true);
+  it("belongs only to 시험지(수학 · 영어) and 연산 연습지", () => {
     expect(
-      ["extraction", "conceptBlank", "printPreset"].some(isTaggableKind),
+      ["draft", "englishDraft", "arithmeticSheet"].every(isTaggableKind),
+    ).toBe(true);
+    expect(
+      ["extraction", "englishExtraction", "conceptBlank", "printPreset"].some(
+        isTaggableKind,
+      ),
     ).toBe(false);
   });
 

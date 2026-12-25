@@ -48,16 +48,7 @@
   border-radius: 8px;
   color: var(--learn-ink);
 }
-.sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.sources button[aria-pressed="true"] {
-  border-color: var(--learn-accent);
-  color: var(--learn-accent);
-  font-weight: 700;
-}
+
 .question {
   display: grid;
   gap: 12px;

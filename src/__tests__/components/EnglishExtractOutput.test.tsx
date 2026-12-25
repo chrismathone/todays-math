@@ -14,6 +14,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EnglishExtractOutput, {
   ENGLISH_EXTRACT_PRINT_DEFAULT,
 } from "@/components/english/EnglishExtractOutput";
+import SheetTagPicker from "@/components/unified/print/SheetTagPicker";
+import { TEMPLATES } from "@/components/unified/print/settings";
 import type { StudioProblem } from "@/components/unified/types";
 import { accountSaveStatusText } from "@/components/unified/accountSaveStatus";
 import {
@@ -95,6 +97,46 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "시험지 만들기" }),
     ).toBeInTheDocument();
+  });
+
+  it("«시험 종류»는 여섯 양식의 문제지와 정답지 머리에 모두 찍힌다 — 없으면 생략한다", () => {
+    for (const { value: template } of TEMPLATES)
+      for (const tag of ["단원TEST", null] as const) {
+        const { paper } = open(
+          withEnglishExtractSolutions(englishExtractSample()),
+          {
+            print: {
+              ...ENGLISH_EXTRACT_PRINT_DEFAULT,
+              options: {
+                ...ENGLISH_EXTRACT_PRINT_DEFAULT.options,
+                template,
+                showAnswers: true,
+              },
+            },
+            builder: {
+              headerTitle: "시험지 만들기",
+              sheetTag: tag,
+              settingsSlots: {
+                metaTop: <SheetTagPicker value={tag} onChange={vi.fn()} />,
+              },
+            },
+          },
+        );
+        const heads = [...paper.querySelectorAll("[data-print-header]")];
+        const marks = [...paper.querySelectorAll("[data-exam-type]")];
+        expect(heads.length).toBeGreaterThan(0);
+        expect(marks.map((mark) => mark.textContent)).toEqual(
+          tag ? heads.map(() => tag) : [],
+        );
+        const pick = within(screen.getByRole("group", { name: "시험 종류" }));
+        expect(
+          pick.getByRole("button", { name: tag ?? "없음" }),
+        ).toHaveAttribute("aria-pressed", "true");
+        cleanup();
+      }
+    // «문제 추출» ④ 에는 세우지 않는다 — 수학 ④ 와 같다
+    open();
+    expect(screen.queryByRole("group", { name: "시험 종류" })).toBeNull();
   });
 
   it("해설을 만든 문항이 있으면 수학과 같은 «정답 · 해설지 포함» · «빠른 정답만» 칸이 선다(2026-12-08 해설 생성)", () => {

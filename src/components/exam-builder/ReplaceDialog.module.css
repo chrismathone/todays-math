@@ -158,6 +158,42 @@
   overflow-wrap: anywhere;
   word-break: keep-all;
 }
+/* 넓은 화면 — «바꿀 문항 | 대조할 후보 | 후보 목록» 세 칸이 창 높이를 다 쓰고 칸마다 따로 스크롤한다.
+   긴 지문 둘을 같은 높이에서 견주고, [이 문항으로 교체]는 지문을 어디까지 내렸든 보인다(원장님 2026-12-26). */
+@media (min-width: 1100px) {
+  .split {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 2.3fr) minmax(320px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .left {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    min-height: 0;
+  }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .paneHead,
+  .paneFoot {
+    flex-shrink: 0;
+  }
+  .pane > .body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .right {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
 /* 폰 — 창이 화면을 덮으면 원문 · 대조가 위, 층 전환 · 후보가 아래 */
 @media (max-width: 520px) {
   .split {

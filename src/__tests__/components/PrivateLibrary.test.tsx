@@ -538,7 +538,7 @@ describe("private library board", () => {
     expect(props.onOpenExtraction).not.toHaveBeenCalled();
   });
 
-  it("ignores an older list that finishes after a focus refresh and clears loading", async () => {
+  it("ignores an older list that finishes after a newer read and clears loading", async () => {
     const replies: ((response: Response) => void)[] = [];
     vi.stubGlobal(
       "fetch",
@@ -549,8 +549,12 @@ describe("private library board", () => {
           : new Promise<Response>((resolve) => replies.push(resolve)),
       ),
     );
-    render(<PrivateLibrary {...boardProps()} />);
-    fireEvent(window, new Event("focus"));
+    const props = boardProps();
+    render(<PrivateLibrary {...props} />);
+    fireEvent(
+      window,
+      new CustomEvent("private-library-change", { detail: props.storageScope }),
+    );
     expect(replies).toHaveLength(2);
     await act(async () => replies[1](listResponse([boardItems[1]])));
     expect(titles()).toEqual(["beta 평가"]);
@@ -558,6 +562,47 @@ describe("private library board", () => {
       screen.queryByText("저장한 자료를 불러오는 중입니다…"),
     ).not.toBeInTheDocument();
     await act(async () => replies[0](listResponse([boardItems[0]])));
+    expect(titles()).toEqual(["beta 평가"]);
+  });
+
+  // 느린 첫 읽기 중에 창을 오가면 매번 새로 읽느라 첫 목록이 끝없이 밀렸다(2026-12-26).
+  it("does not restart a pending read when the window regains focus", async () => {
+    const replies: ((response: Response) => void)[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: RequestInfo | URL) =>
+        String(url).startsWith("/api/exam-publications")
+          ? Promise.resolve(new Response(null, { status: 404 }))
+          : new Promise<Response>((resolve) => replies.push(resolve)),
+      ),
+    );
+    render(<PrivateLibrary {...boardProps()} />);
+    fireEvent(window, new Event("focus"));
+    fireEvent(window, new Event("focus"));
+    expect(replies).toHaveLength(1);
+    await act(async () => replies[0](listResponse([boardItems[0]])));
+    expect(titles()).toEqual(["Alpha 학습지"]);
+    // 다 읽은 뒤에 돌아오면 조용히 다시 읽는다.
+    fireEvent(window, new Event("focus"));
+    expect(replies).toHaveLength(2);
+  });
+
+  it("keeps the rows on screen while the owner reloads the list", async () => {
+    const replies: ((response: Response) => void)[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: RequestInfo | URL) =>
+        String(url).startsWith("/api/exam-publications")
+          ? Promise.resolve(new Response(null, { status: 404 }))
+          : new Promise<Response>((resolve) => replies.push(resolve)),
+      ),
+    );
+    render(<PrivateLibrary {...boardProps()} />);
+    await act(async () => replies[0](listResponse([boardItems[0]])));
+    fireEvent.click(screen.getByRole("button", { name: "새로고침" }));
+    expect(screen.getByText("저장한 자료를 불러오는 중입니다…")).toBeVisible();
+    expect(titles()).toEqual(["Alpha 학습지"]);
+    await act(async () => replies[1](listResponse([boardItems[1]])));
     expect(titles()).toEqual(["beta 평가"]);
   });
 

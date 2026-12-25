@@ -236,21 +236,48 @@ const changeNumber = (element: HTMLElement, value: string) =>
 const showReview = () =>
   fireEvent.click(screen.getByRole("button", { name: "2 문항 검토" }));
 
-/** Placement and the accessible explanation are product contracts, not CSS names. */
+/**
+ * Placement and the accessible explanation are product contracts, not CSS names.
+ * 원장님 2026-12-26 — 이전 · 다음 단추는 스크롤되는 왼쪽 칸의 «밖»(바로 아래)에 고정하고, 까닭 상자는 넘어갈 수 없을 때만 보인다.
+ */
+function outputAdvice(): {
+  explanation: null;
+  next: HTMLElement;
+  advice: HTMLElement;
+};
+function outputAdvice(reason: RegExp): {
+  explanation: HTMLElement;
+  next: HTMLElement;
+  advice: HTMLElement;
+};
 function outputAdvice(reason?: RegExp) {
+  const rail = screen.getByRole("complementary");
   const order = screen.getByRole("region", { name: "문항 순서표" });
   const advice = screen.getByRole("region", { name: "다음 단계 안내" });
-  expect(order.parentElement).toBe(screen.getByRole("complementary"));
-  expect(order.nextElementSibling).toBe(advice);
+  expect(order.parentElement).toBe(rail);
+  expect(rail.lastElementChild).toBe(order);
+  expect(rail.nextElementSibling).toBe(advice);
+  expect(rail).not.toContainElement(advice);
   const explanations = [
     ...within(advice).queryAllByRole("status"),
     ...within(advice).queryAllByRole("alert"),
   ];
-  expect(explanations).toHaveLength(1);
-  const [explanation] = explanations;
   const next = within(advice).getByRole("button", {
     name: "다음: 양식 구성·출력",
   });
+  // 두 단추가 한 줄(같은 묶음)에 — 왼쪽 이전 · 오른쪽 다음
+  expect(
+    [...next.parentElement!.children].map((button) => button.textContent),
+  ).toEqual(["이전: 범위 설정", "다음: 양식 구성·출력"]);
+  if (!reason) {
+    expect(explanations).toHaveLength(0);
+    expect(advice).not.toHaveTextContent("이동할 수 있습니다");
+    expect(next).not.toHaveAttribute("aria-describedby");
+    return { explanation: null, next, advice };
+  }
+  expect(explanations).toHaveLength(1);
+  const [explanation] = explanations;
+  expect(explanation.nextElementSibling).toBe(next.parentElement);
   expect(
     screen.getAllByRole("button", { name: "다음: 양식 구성·출력" }),
   ).toHaveLength(1);
@@ -261,14 +288,12 @@ function outputAdvice(reason?: RegExp) {
   expect(explanation.id).not.toBe("");
   expect(describedBy).toContain(explanation.id);
   expect(document.getElementById(explanation.id)).toBe(explanation);
-  if (reason) {
-    expect(explanation).toHaveTextContent(reason);
-    expect(next).toHaveAccessibleDescription(reason);
-    expect(next).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "3 양식 구성·출력" }),
-    ).toBeDisabled();
-  }
+  expect(explanation).toHaveTextContent(reason);
+  expect(next).toHaveAccessibleDescription(reason);
+  expect(next).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "3 양식 구성·출력" }),
+  ).toBeDisabled();
   return { explanation, next, advice };
 }
 
@@ -685,10 +710,13 @@ describe("H2 S2 범위 탐색과 복원", () => {
 
 function QuickHarness({
   disabled = false,
-}: Partial<Pick<ComponentProps<typeof QuickConditions>, "disabled">>) {
+  ladder = DIFFICULTY_LADDER,
+}: Partial<
+  Pick<ComponentProps<typeof QuickConditions>, "disabled" | "ladder">
+>) {
   const [value, onChange] = useState<AppliedConditions>({
     total: null,
-    ladder: emptyLadder(DIFFICULTY_LADDER),
+    ladder: emptyLadder(ladder),
     formats: emptyFormats(),
     recent: true,
     mcFirst: true,
@@ -698,7 +726,7 @@ function QuickHarness({
       value={value}
       onChange={onChange}
       total={30}
-      ladder={DIFFICULTY_LADDER}
+      ladder={ladder}
       recentDays={14}
       disabled={disabled}
     />
@@ -777,6 +805,31 @@ describe("H2 빠른 구성 조건", () => {
     ).toBeChecked();
   });
 
+  it("단계가 없는 난이도(영어 하·중·상)는 접지 않고 세 칸을 바로 보인다 — 비우면 지정 없음, 0은 내지 않음", () => {
+    render(<QuickHarness ladder={["하", "중", "상"]} />);
+    // 처음부터 난이도가 보인다(원장님 2026-12-26 «영어는 난이도 지정이 없나?») — 펼치는 단추가 따로 없다
+    expect(
+      screen.queryByRole("button", { name: /난이도별 수/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /단계$/ })).toBeNull();
+    const group = screen.getByRole("group", { name: /난이도 지정 없음/ });
+    for (const tier of ["하", "중", "상"])
+      expect(within(group).getByRole("spinbutton", { name: tier })).toHaveValue(
+        null,
+      );
+    expect(
+      within(group).getByText("‘–’는 지정 없음 · 0은 내지 않음"),
+    ).toBeInTheDocument();
+    // 0 도 정한 것이다 — «지정 없음»으로 읽지 않는다
+    changeNumber(within(group).getByRole("spinbutton", { name: "상" }), "0");
+    expect(screen.getByRole("group", { name: /난이도 직접/ })).toBe(group);
+    expect(within(group).getByRole("spinbutton", { name: "상" })).toHaveValue(
+      0,
+    );
+    changeNumber(within(group).getByRole("spinbutton", { name: "상" }), "");
+    expect(screen.getByRole("group", { name: /난이도 지정 없음/ })).toBe(group);
+  });
+
   it("작업 중에는 총수·난이도 단계·최근 제외 입력을 비활성화한다", () => {
     render(<QuickHarness disabled />);
     expect(
@@ -792,7 +845,108 @@ describe("H2 빠른 구성 조건", () => {
   });
 });
 
-describe("H2 순서표 바로 다음의 출력 차단 안내", () => {
+describe("왼쪽 칸으로 모은 2단계 (원장님 2026-12-26)", () => {
+  it("제목과 범위 요약이 왼쪽 칸 맨 위에 선다 — 제목 → 범위 요약 → 문제 통계 → 문항 순서", () => {
+    render(
+      <Harness
+        adapter={source()}
+        initial={[question(1), question(2)]}
+        initialStep="review"
+      />,
+    );
+    const rail = screen.getByRole("complementary");
+    expect(
+      [...rail.children].map((part) => part.getAttribute("aria-label")),
+    ).toEqual(["제목과 범위", "담은 문항 통계", "문항 순서표"]);
+    const head = within(rail).getByRole("region", { name: "제목과 범위" });
+    const title = within(head).getByRole("textbox", { name: "제목" });
+    const summary = head.querySelector("[data-exam-step-summary]")!;
+    expect(summary).toHaveTextContent("1개 범위 · 2문항");
+    expect(
+      title.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // 단 위에는 남는 줄이 없다 — 오른쪽 문항이 그만큼 위로 올라간다
+    const layout = rail.parentElement!;
+    expect(layout).toHaveAttribute("data-review-layout");
+    expect(layout.parentElement!.children).toHaveLength(1);
+    fireEvent.click(
+      within(head).getByRole("button", { name: "범위 설정 고치기" }),
+    );
+    expect(screen.getByRole("region", { name: "구성 조건" })).toBeVisible();
+  });
+
+  it("다 채운 구성은 띠를 세우지 않고 화면을 못 보는 사람에게만 알린다 · 모자라면 까닭을 보인다", async () => {
+    const compose = vi
+      .fn()
+      .mockResolvedValueOnce([question(1), question(2)])
+      .mockResolvedValueOnce({
+        items: [],
+        notes: ["난이도 «상»은 더 없습니다."],
+      });
+    render(<Harness adapter={source({ compose })} />);
+    fireEvent.click(await scopePicker().findByRole("button", { name: "초3" }));
+    fireEvent.click(scopePicker().getByRole("button", { name: chapterA }));
+    fireEvent.click(
+      scopePicker().getByRole("checkbox", { name: /^A 차시 01 / }),
+    );
+    const count = () =>
+      allocations().getByRole("spinbutton", { name: "A 차시 01 구성 수" });
+    changeNumber(count(), "2");
+    fireEvent.click(screen.getByRole("button", { name: "문항 검토로" }));
+    const quiet = await screen.findByText("2문항을 구성했습니다.");
+    expect(quiet).toHaveAttribute("role", "status");
+    expect(quiet).toHaveAttribute("data-quiet");
+    fireEvent.click(screen.getByRole("button", { name: "이전: 범위 설정" }));
+    changeNumber(count(), "4");
+    fireEvent.click(screen.getByRole("button", { name: "문항 검토로" }));
+    const short = await screen.findByText(
+      /요청한 4문항 중 2문항을 구성했습니다/,
+    );
+    expect(short).not.toHaveAttribute("data-quiet");
+    expect(short).toHaveTextContent("난이도 «상»은 더 없습니다.");
+  });
+});
+
+describe("좁은 화면의 1단계 단추", () => {
+  it("[문항 검토로]가 화면 아래 고정 줄로 내려오고 막힌 까닭이 그 바로 위에 선다", async () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe() {
+          this.callback();
+        }
+        disconnect() {}
+      },
+    );
+    const width = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ width: 390, height: 60, top: 0 } as DOMRect);
+    try {
+      render(<Harness adapter={source()} />);
+      const dock = await screen.findByRole("region", {
+        name: "다음 단계 안내",
+      });
+      expect(dock.parentElement).toHaveAttribute("data-builder-settings");
+      expect(dock.parentElement!.lastElementChild).toBe(dock);
+      const next = within(dock).getByRole("button", { name: "문항 검토로" });
+      expect(
+        screen.getAllByRole("button", { name: "문항 검토로" }),
+      ).toHaveLength(1);
+      expect(next).toBeDisabled();
+      expect(next).toHaveAccessibleDescription(
+        "출제할 범위를 한 개 이상 골라 주세요.",
+      );
+      expect(within(dock).getByRole("status")).toHaveTextContent(
+        "출제할 범위를 한 개 이상 골라 주세요.",
+      );
+    } finally {
+      width.mockRestore();
+    }
+  });
+});
+
+describe("H2 왼쪽 칸 아래에 고정한 단추 줄과 출력 차단 안내", () => {
   it("실제 출력 확인 중 이유와 버튼 설명을 연결하고 완료 전 출력기를 열지 않는다", async () => {
     const gate = deferred<Item[]>();
     const saved = [question(1), question(2)];

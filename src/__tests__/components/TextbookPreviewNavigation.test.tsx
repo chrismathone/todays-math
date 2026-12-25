@@ -334,7 +334,7 @@ function pickSection(name: string) {
 
 /** 띠가 교재 전체를 다 조판할 때까지 — 안내 줄이 «조판 n/m 구획» 에서 «N쪽» 으로 바뀐다. */
 const wholeBook = (preview: HTMLElement) =>
-  within(preview).findByText(/넘겨 보고.*· \d+쪽$/);
+  within(preview).findByText(/^· \d+쪽$/);
 
 const strip = (preview: HTMLElement) =>
   within(preview).getByRole("region", { name: "교재 지면" });
