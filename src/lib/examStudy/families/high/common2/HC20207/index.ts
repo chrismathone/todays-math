@@ -9,6 +9,7 @@ import type { HighLessonSpecs } from "../../spec";
 import { capSubsetCount } from "./cap-subset-count";
 import { divisorCapGcd } from "./divisor-cap-gcd";
 import { divisorMultipleMix } from "./divisor-multiple-mix";
+import { finiteThreeMultiples } from "./finite-three-multiples";
 import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
 import { symdiffRoster } from "./symdiff-roster";
@@ -32,5 +33,6 @@ export const lesson: HighLessonSpecs = {
     divisorMultipleMix,
     symdiffLetter,
     symdiffUnionInterval,
+    finiteThreeMultiples,
   ],
 };
