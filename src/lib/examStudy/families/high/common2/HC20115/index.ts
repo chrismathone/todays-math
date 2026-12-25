@@ -11,6 +11,7 @@ import { chordCut } from "./chordCut";
 import { chordGiven } from "./chordGiven";
 import { pointFar } from "./pointFar";
 import { meetCircle } from "./meetCircle";
+import { rangeWritten } from "./rangeWritten";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     chordGiven,
     pointFar,
     meetCircle,
+    rangeWritten,
   ],
 };
