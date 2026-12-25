@@ -12,6 +12,7 @@ import { divisorMultipleMix } from "./divisor-multiple-mix";
 import { finiteThreeMultiples } from "./finite-three-multiples";
 import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
+import { newOperationExplain } from "./new-operation-explain";
 import { symdiffRoster } from "./symdiff-roster";
 import { symdiffLetter } from "./symdiff-letter";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
@@ -34,5 +35,6 @@ export const lesson: HighLessonSpecs = {
     symdiffLetter,
     symdiffUnionInterval,
     finiteThreeMultiples,
+    newOperationExplain,
   ],
 };
