@@ -36,6 +36,48 @@
       "unitSection": "공약수와 최대공약수",
       "typeKeys": ["gap-20261222|공약수와 최대공약수|M1-154"],
       "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "typeKeys": ["gap-20261222|일차식의 뜻Ⅱ|M1-149"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 풀이",
+      "typeKeys": ["gap-20261222|일차방정식의 풀이|M1-151"],
+      "variants": 7
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "typeKeys": ["gap-20261222|일차식의 뜻Ⅱ|M1-155"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "typeKeys": ["gap-20261222|문자의 사용과 식의 값|M1-157"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "typeKeys": ["gap-20261222|일차식의 뜻Ⅱ|M1-158"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "typeKeys": ["gap-20261222|일차식의 뜻Ⅱ|M1-159"],
+      "variants": 6
     }
   ]
 }

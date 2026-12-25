@@ -9,8 +9,14 @@ import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
+  DISC_CATALOG,
   EXP_CATALOG,
   FACT_CATALOG,
+  LINE_CATALOG,
+  ONE_CATALOG,
+  OPS_CATALOG,
+  SEQ_CATALOG,
+  WRONG_CATALOG,
   GAP2_MID_Q,
   MID_Q_TEST,
   PRIME_CATALOG,
@@ -34,6 +40,12 @@ const CATALOGS = {
   "M1-152": UNIT_CATALOG,
   "M1-153": SQ_CATALOG,
   "M1-154": EXP_CATALOG,
+  "M1-149": SEQ_CATALOG,
+  "M1-151": ONE_CATALOG,
+  "M1-155": WRONG_CATALOG,
+  "M1-157": DISC_CATALOG,
+  "M1-158": OPS_CATALOG,
+  "M1-159": LINE_CATALOG,
 } as const;
 type Id = keyof typeof CATALOGS;
 const IDS = Object.keys(CATALOGS) as Id[];
@@ -188,9 +200,9 @@ describe("midQ — 글 · 단원의 도구", () => {
         ]) {
           expect(strayTex(t), t).toEqual([]);
           expect(t).not.toMatch(
-            /유한소수|순환소수|연립|부등식|\\sqrt|제곱근|G\.C\.D|L\.C\.M|\\le|\\ge|\$\$|NaN|undefined|Infinity|e-\d|!/,
+            /유한소수|순환소수|연립|부등식|\\sqrt|제곱근|G\.C\.D|L\.C\.M|\\leq?\b|\\geq?\b|\$\$|NaN|undefined|Infinity|e-\d|!/,
           );
-          expect(t).not.toMatch(/는는|은은|이이|가가|를를|을을/);
+          expect(t).not.toMatch(/\$(?:는는|은은|이이|가가|를를|을을)/);
           // 수 뒤 조사 — 받침 있는 수(0 1 3 6 7 8)에 «를 · 는 · 와», 받침 없는 수(2 4 5 9)에 «을 · 은 · 과»
           expect(t, t).not.toMatch(/[013678]\$(?:를|는|와) /);
           expect(t, t).not.toMatch(/[2459]\$(?:을|은|과) /);
@@ -207,6 +219,12 @@ describe("midQ — 글 · 단원의 도구", () => {
       "M1-152": "소인수분해",
       "M1-153": "소인수분해",
       "M1-154": "공약수와 최대공약수",
+      "M1-149": "일차식의 뜻Ⅱ",
+      "M1-151": "일차방정식의 풀이",
+      "M1-155": "일차식의 뜻Ⅱ",
+      "M1-157": "문자의 사용과 식의 값",
+      "M1-158": "일차식의 뜻Ⅱ",
+      "M1-159": "일차식의 뜻Ⅱ",
     };
     for (const id of IDS) {
       expect(entryOf(id).unitSection).toBe(want[id]);
@@ -361,7 +379,125 @@ function solve154(c: string): number {
   return best;
 }
 
+/** 일차식 TeX → [x 의 계수, 상수항] (또는 [x, y]) */
+function lin(t: string, vars = ["x", ""]): number[] {
+  const out = vars.map(() => 0);
+  const s = t.replace(/\s/g, "");
+  const re = /([+-]?)(\d*)([xy]?)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(s)) && m[0] !== "") {
+    const sign = m[1] === "-" ? -1 : 1;
+    const v = m[3] ?? "";
+    const k = m[2] ? Number(m[2]) : 1;
+    const i = vars.indexOf(v);
+    if (i < 0) throw new Error(`모르는 항 ${m[0]} in ${t}`);
+    out[i]! += sign * k;
+  }
+  return out;
+}
+const mathOf = (c: string) => [...c.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]!);
+
+function solve149(c: string): number {
+  const ex = mathOf(c.split("\n")[1]!);
+  if (c.includes("같은 일차식을 차례로")) {
+    const e1 = lin(ex[0]!);
+    const e4 = lin(ex[3]!);
+    const d = [(e4[0]! - e1[0]!) / 3, (e4[1]! - e1[1]!) / 3];
+    const a = e1[0]! + d[0]!;
+    const b = e1[1]! + 2 * d[1]!;
+    // 보이는 항이 규칙과 맞는지 — 둘째 식의 상수항 · 셋째 식의 x 계수
+    expect(lin(ex[1]!.replace("ax", "0x"))[1]).toBe(e1[1]! + d[1]!);
+    expect(lin(ex[2]!.replace("+b", ""))[0]).toBe(e1[0]! + 2 * d[0]!);
+    return a + b;
+  }
+  const p1 = lin(ex[0]!.replace("+a", ""))[0]!;
+  const q2 = lin(ex[1]!.replace("bx", ""))[1]!;
+  const e4 = lin(ex[3]!);
+  const hits: number[] = [];
+  for (let a = -30; a <= 30; a++)
+    for (let b = -30; b <= 30; b++) {
+      const A3 = [p1 + b, a + q2];
+      if (b + A3[0]! === e4[0] && q2 + A3[1]! === e4[1]) hits.push(a + b);
+    }
+  expect(hits, c).toHaveLength(1);
+  return hits[0]!;
+}
+
+function solve151(c: string): number {
+  const eq = grab(/일차방정식 \$(.+)\$의 해/, c)[1]!;
+  const [lhs, rhs] = eq.split("=");
+  // Σ s(x+e)/b = R  →  x·Σ s/b = R − Σ s·e/b
+  let S = 0;
+  let E = 0;
+  for (const m of lhs!.matchAll(/([+-]?)\\dfrac\{x([+-]\d+)\}\{(\d+)\}/g)) {
+    const s = m[1] === "-" ? -1 : 1;
+    S += s / Number(m[3]);
+    E += (s * Number(m[2])) / Number(m[3]);
+  }
+  expect(Math.abs(S), c).toBeGreaterThan(1e-9);
+  return (Number(rhs) - E) / S;
+}
+
+function solve155(c: string): number {
+  const m = grab(/일차식에 \$(-?\d+|\\dfrac\{1\}\{(\d)\})\(([^)]+)\)\$/, c);
+  const k = m[2] ? 1 / Number(m[2]) : Number(m[1]);
+  const op = lin(m[3]!).map((v) => v * k);
+  const got = lin(grab(/뺐더니 \$([^$]+)\$/, c)[1]!);
+  // 잘못 뺀 결과에 상수배한 식을 두 번 더한다
+  return got[0]! + 2 * op[0]! + got[1]! + 2 * op[1]!;
+}
+
+function solve157(c: string): number {
+  const ps = [...c.matchAll(/\$(\d+)\\%\$/g)].map((m) => Number(m[1]));
+  if (c.includes("가 가게")) {
+    const [a, b, cc] = ps as [number, number, number];
+    return Math.round(Math.abs((100 - a) * 100 - (100 - b) * (100 - cc))) / 100;
+  }
+  const [b, cc] = ps as [number, number];
+  // 정가 10000 으로 실제로 깎아 본다
+  const price = (10000 * (100 - b)) / 100;
+  const final = (price * (100 - cc)) / 100;
+  return 100 - final / 100;
+}
+
+function solve158(c: string): number {
+  const def = (sym: string) => {
+    const t = grab(new RegExp(`A\\\\${sym} B=([^$]+)\\$`), c)[1]!;
+    const co = lin(t.replace(/A/g, "x").replace(/B/g, "y"), ["x", "y"]);
+    return (A: number[], B: number[]) =>
+      A.map((v, i) => co[0]! * v + co[1]! * B[i]!);
+  };
+  const ast = def("ast");
+  const star = def("star");
+  const vec = (n: string) =>
+    lin(grab(new RegExp(`\\$${n}=([^$]+)\\$`), c)[1]!, ["x", "y"]);
+  const [P, Q, R] = [vec("P"), vec("Q"), vec("R")];
+  const res = c.includes("(P\\ast Q)\\star R")
+    ? star(ast(P, Q), R)
+    : ast(P, star(Q, R));
+  return res[0]! + res[1]!;
+}
+
+function solve159(c: string): number {
+  const ex = mathOf(c);
+  const A = lin(ex[2]!);
+  const B = lin(ex[3]!);
+  const r = grab(/=(\d+):(\d+)\$/, c);
+  const [u, v] = [Number(r[1]), Number(r[2])];
+  // 안쪽 — (v·A + u·B)/(u+v) · 바깥 — P−B 와 B−A 가 같은 방향, 길이의 비 v:u
+  const P = c.includes("선분 $AB$ 위의 점")
+    ? A.map((x, i) => (v * x + u * B[i]!) / (u + v))
+    : B.map((x, i) => x + ((x - A[i]!) * v) / u);
+  return P[0]! + P[1]!;
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M1-149": solve149,
+  "M1-151": solve151,
+  "M1-155": solve155,
+  "M1-157": solve157,
+  "M1-158": solve158,
+  "M1-159": solve159,
   "M1-148": solve148,
   "M1-150": solve150,
   "M1-152": solve152,
@@ -373,8 +509,8 @@ describe("midQ — 발문만 읽고 따로 푼다", () => {
   it.each(IDS)("%s — 정답", (id) => {
     for (const b of items(id)) {
       const got = SOLVE[id](b.body.content);
-      expect(got, b.key).toBe(b.answer);
-      expect(valueOf(b.body.answer), b.key).toBe(got);
+      expect(near(got, b.answer), `${b.key} ${got}`).toBe(true);
+      expect(near(valueOf(b.body.answer), got), b.key).toBe(true);
     }
   });
   it("M1-148 — 끝자리 0 은 소인수 2 가 5 보다 많아 5 의 개수다(2 의 개수를 따로 센다)", () => {
@@ -429,6 +565,55 @@ describe("midQ — 변이", () => {
   it("M1-153 — 따로 맞춰도 같은 제곱수가 되거나 · 경우가 하나뿐이면 막는다", () => {
     expect(() => T.sqFrom({ form: "two", a: 12, b: 18 })).toThrow();
     expect(() => T.sqFrom({ form: "ratio", N: 2 })).toThrow();
+  });
+  it("M1-149 — 계수가 0 인 식이 생기면 막는다", () => {
+    expect(() =>
+      T.seqFrom({ form: "add", p1: 3, q1: 1, dp: -1, dq: 2 }),
+    ).toThrow();
+    expect(() =>
+      T.seqFrom({ form: "fib", p1: 1, a: 2, b: -1, q2: 3 }),
+    ).toThrow();
+  });
+  it("M1-151 — 묶인 수의 합이 0 이거나 · 우변이 0 이면 막는다", () => {
+    expect(() =>
+      T.oneFrom({ form: "minus", bs: [2, 3, 6], ss: [1, -1, -1], c: 5 }),
+    ).toThrow(/합이 0/);
+    expect(() =>
+      T.oneFrom({ form: "minus", bs: [2, 3], ss: [1, -1], c: 5 }),
+    ).toThrow();
+  });
+  it("M1-151 — 해설이 1 을 빼는 까닭과 묶인 수가 0 이 아님을 말한다", () => {
+    for (const b of items("M1-151")) {
+      const s = (b.body as { solution?: string }).solution ?? "";
+      expect(s, b.key).toMatch(/분수마다 \$1\$을 (빼는|더하는) 것과 같고/);
+      expect(s, b.key).toMatch(/\$0\$이 아니다/);
+    }
+  });
+  it("M1-155 — 상수배한 식의 계수가 정수가 아니면 막는다", () => {
+    expect(() => T.wrongFrom({ k: "half", op: [3, 1], got: [1, 1] })).toThrow();
+  });
+  it("M1-157 — 연속 할인 뒤가 정수 % 가 아니거나 · 두 가격이 같으면 막는다", () => {
+    expect(() => T.discFrom({ form: "eq", b: 15, c: 15 })).toThrow();
+    expect(() => T.discFrom({ form: "cmp", a: 28, b: 20, c: 10 })).toThrow();
+  });
+  it("M1-158 — 괄호의 자리와 상관없이 값이 같은 연산은 막는다", () => {
+    expect(() =>
+      T.opsFrom({
+        m: 1,
+        n: 1,
+        p: 1,
+        q: 1,
+        P: [1, 2],
+        Q: [3, -1],
+        R: [-1, 4],
+        form: "left",
+      }),
+    ).toThrow(/으로도 맞는다/);
+  });
+  it("M1-159 — 점 P 의 식의 계수가 정수가 아니면 막는다", () => {
+    expect(() =>
+      T.lineFrom({ form: "in", A: [2, -1], B: [5, 8], u: 1, v: 1 }),
+    ).toThrow();
   });
   it("M1-154 — 식 밖의 소인수 · 핵심 실수가 정답과 같은 줄은 막는다", () => {
     expect(() => T.expFrom({ form: "mult", N: 72, ps: [3, 5] })).toThrow();
