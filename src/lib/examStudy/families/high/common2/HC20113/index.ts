@@ -10,8 +10,9 @@ import { commonChord } from "./commonChord";
 import { chordPoint } from "./chordPoint";
 import { throughPoint } from "./throughPoint";
 import { centreOnLine } from "./centreOnLine";
+import { chordLength } from "./chordLength";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
-  specs: [commonChord, chordPoint, throughPoint, centreOnLine],
+  specs: [commonChord, chordPoint, throughPoint, centreOnLine, chordLength],
 };
