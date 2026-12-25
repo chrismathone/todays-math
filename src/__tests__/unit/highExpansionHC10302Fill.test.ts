@@ -60,13 +60,20 @@ const picked = (content: string, mark: string) => {
 };
 
 describe("HC10302 마지막 채우기 — 모두 늘어놓아 센다", () => {
-  it("유형은 셋이고 저마다 열 문항이다", () => {
+  it("유형은 셋이고 열 · 열 · 여섯 문항이다", () => {
     expect(xk02Fill.map((s) => s.key)).toEqual([
       "permutation-inequality-for-n",
       "fix-not-adjacent-solution",
       "height-ordered-side-lineup",
     ]);
-    for (const s of xk02Fill) expect(itemsOf(s.key).length, s.key).toBe(10);
+    // 2026-12-25 검토: 키 차례 유형의 산 모양 셋은 심화중이라 뺐고, 갈래 절반 규칙으로 하나를 더 뺐다.
+    const want: Record<string, number> = {
+      "permutation-inequality-for-n": 10,
+      "fix-not-adjacent-solution": 10,
+      "height-ordered-side-lineup": 6,
+    };
+    for (const s of xk02Fill)
+      expect(itemsOf(s.key).length, s.key).toBe(want[s.key]);
   });
 
   it("순열의 수에 대한 부등식: 뜻을 가지는 n 만 대어 본 합이 정답이고, 뜻이 없는 n 을 넣으면 답이 달라진다", () => {
@@ -141,7 +148,22 @@ describe("HC10302 마지막 채우기 — 모두 늘어놓아 센다", () => {
         return p > 0 && p < n - 1;
       }).length;
       expect(picked(content, d.answer.trim()), `${form} ${slots}`).toBe(c);
+      // 2026-12-25 검토: «학생은 … 자리이거나»는 주어와 서술어가 맞지 않는다.
+      expect(content, `${form} ${slots}`).not.toMatch(/자리이거나/);
+      expect(content, `${form} ${slots}`).toMatch(/번째 자리 또는 그보다/);
     }
-    expect(forms.size).toBe(3);
+    // 산 모양(셋째 틀)은 심화중이라 이 유형(심화상)에 넣지 않는다.
+    expect([...forms].sort()).toEqual([0, 1]);
+  });
+
+  it("고친 채점 기준: 부등식의 기준 2 는 n 의 값에서 끝나고, 고치기의 기준 2 는 마지막 계산만 틀린 답안을 깎지 않는다", () => {
+    const text = (key: string) =>
+      itemsOf(key).map(({ d }) => JSON.stringify(d));
+    for (const t of text("permutation-inequality-for-n")) {
+      expect(t).toMatch(/의 값을 바르게 정하지 못했다/);
+      expect(t).not.toMatch(/의 값의 합을 바르게 구하지 못했다/);
+    }
+    for (const t of text("fix-not-adjacent-solution"))
+      expect(t).toMatch(/마지막 계산만 틀리면 이 기준은 만점으로/);
   });
 });
