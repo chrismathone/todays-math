@@ -90,6 +90,30 @@ describe("배정표", () => {
           "mid",
         ]);
   });
+  it("한 묶음에 하나뿐인 유형도 여섯 묶음이면 하 · 중 · 상이 둘씩 찬다", () => {
+    for (const grade of ["고1", "고2", "고3"] as const) {
+      const all = [1, 2, 3, 4, 5, 6].flatMap((batch) =>
+        questionsOf(planBatch(grade, batch)),
+      );
+      for (const type of Object.keys(PASSAGE_TYPES).filter(
+        (one) => !["unanswerable", "definition"].includes(one),
+      ))
+        for (const level of ["low", "mid", "high"]) {
+          const own = all.filter((q) => q.type === type && q.level === level);
+          expect(
+            own.length,
+            `${grade} ${type} ${level}`,
+          ).toBeGreaterThanOrEqual(2);
+        }
+    }
+    // 이미 지은 첫 두 묶음의 배정은 그대로다
+    for (const batch of [1, 2])
+      expect(
+        questionsOf(planBatch("고2", batch)).find(
+          ({ type }) => type === "word_order",
+        )!.level,
+      ).toBe("mid");
+  });
   it("같은 번호면 늘 같고, 번호를 올리면 새 배정이 이어진다", () => {
     expect(planBatch("고1", 3)).toEqual(planBatch("고1", 3));
     const [first, second] = [planBatch("고1", 1), planBatch("고1", 2)];

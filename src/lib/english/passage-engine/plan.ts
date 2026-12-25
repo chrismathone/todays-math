@@ -233,6 +233,19 @@ export const BATCH_QUESTIONS = BATCH.reduce(
   0,
 );
 
+/** 한 묶음에 하나뿐인 유형 — 대화 둘 · 서술형 넷 */
+const ONCE = new Set(
+  BATCH.flatMap(({ questions }) => questions.map(([type]) => type)).filter(
+    (type, _, all) => all.indexOf(type) === all.lastIndexOf(type),
+  ),
+);
+/** 그 유형의 난이도를 묶음마다 돌린다 — 첫 두 묶음은 표대로 지었으므로 셋째부터. 여섯 묶음이면 하 · 중 · 상이 둘씩이다 */
+function turnedLevel(type: PassageType, level: PassageLevel, lap: number) {
+  if (!ONCE.has(type)) return level;
+  const by = lap < 6 ? [0, 0, 1, 2, 1, 2][lap] : lap;
+  return LMH[(LMH.indexOf(level) + by) % LMH.length];
+}
+
 /** 논설이 아닌 글의 소재 — 묶음마다 자리를 옮겨 돈다. */
 const THEMES: Record<Exclude<PassageTextType, "expository">, Theme[]> = {
   letter: ["school", "career", "culture", "environment", "leisure", "social"],
@@ -578,7 +591,7 @@ export function planBatch(grade: PassageGrade, batch: number): UnitSlot[] {
       questions: template.questions.map(([type, level], i) => ({
         q: i + 1,
         type,
-        level,
+        level: middle ? level : turnedLevel(type, level, lap),
         answer: isOpen(type) ? 0 : answers.pop()!,
       })),
     };
