@@ -1081,6 +1081,13 @@ export const RULES: readonly Rule[] = [
           verbIn(t[i - 1].low, "base")
         )
           return [];
+        // it is no use treating … — 앞말을 꾸미는 분사가 아니라 관용으로 쓰는 동명사다
+        if (
+          v.form === "ing" &&
+          /^(?:use|good|point)$/.test(t[i - 1].low) &&
+          t[i - 2]?.low === "no"
+        )
+          return [];
         const noun = nounPhrase(s, t, i - 1);
         if (
           v.form === "ing" &&
@@ -2227,6 +2234,8 @@ export const RULES: readonly Rule[] = [
           at: t.indexOf(would),
           wrong,
           why: `if절에 ${past ? "과거완료(had + 과거분사)" : `과거형(${verb.text})`}${past ? "를" : "을"} 써서 사실과 다른 일을 가정하므로 주절에도 조동사의 과거형을 써야 한다.`,
+          // «the accounts may be safer if they were allowed …» 는 추측으로 읽으면 틀렸다고 하기 어렵다
+          ...(would.low === "might" ? { loose: true } : {}),
         },
       ];
     },
@@ -2354,6 +2363,8 @@ function phraseText(s: string, t: Token[], from: number): string {
   const first = t[from];
   if (!first) return "";
   if (first.tag === "wh" || first.tag === "that") return `${first.low} …`;
+  if (first.low === "one" && t[from + 1]?.low === "another")
+    return text(s, t, from, from + 1);
   if (first.tag === "to") {
     const next = t[from + 1];
     if (!next || next.tag === "p") return "to";
@@ -2404,6 +2415,17 @@ function phraseText(s: string, t: Token[], from: number): string {
     at > from
   )
     at--;
+  // «learning its rivals' bids» — 복수의 소유격은 그 뒤의 명사까지가 목적어다
+  const owned = t[at + 2];
+  if (
+    /^['’]$/.test(t[at + 1]?.text ?? "") &&
+    /s$/.test(t[at].low) &&
+    owned &&
+    t[at + 1].end < owned.start &&
+    // bids · views 는 동사로도 읽히지만 소유격 뒤에서는 명사다
+    (["adj", "noun", "?"].includes(owned.tag) || owned.form === "s")
+  )
+    at = nounEnd(t, at + 2);
   return ["det", "poss"].includes(t[at].tag) && !PRONOUN_LIKE.has(t[at].low)
     ? ""
     : text(s, t, from, at);

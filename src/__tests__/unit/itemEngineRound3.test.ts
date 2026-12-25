@@ -553,3 +553,62 @@ describe("답이 갈리는 자리 — 11 · 12묶음", () => {
       ).not.toMatch(/\|\|If the two are mixed/);
   });
 });
+
+describe("해설과 인정 답 — 고1 · 고3 12묶음", () => {
+  it("목적어를 one another · 소유격까지 다 적는다", () => {
+    expect(
+      why(
+        "Several individuals, without consulting one another, point to it.",
+        "consulting",
+      ),
+    ).toContain("이어지는 말(one another)");
+    expect(
+      why(
+        "The seal keeps each company from learning its rivals' bids before submitting its own.",
+        "learning",
+      ),
+    ).toContain("이어지는 말(its rivals' bids)");
+  });
+  it("it is no use -ing 를 앞말을 꾸미는 분사로 읽지 않는다", () => {
+    expect(
+      why("It is no use treating a smooth surface as evidence.", "treating"),
+    ).toBeUndefined();
+  });
+  it("가정법의 might 는 may 도 말이 되므로 틀린 곳으로 묻지 않는다", () => {
+    expect(
+      hit(
+        "The accounts might be safer if employees were allowed to keep one.",
+        "might",
+      )?.loose,
+    ).toBe(true);
+    expect(
+      hit(
+        "The accounts would be safer if employees were allowed to keep one.",
+        "would",
+      )?.loose,
+    ).toBeUndefined();
+  });
+  it("a higher stage of development 처럼 비교급을 of 뒤로 옮길 수 있는 조각은 배열로 묻지 않는다", () => {
+    const en =
+      "That each method succeeds suggests that neither is a higher stage of development.";
+    expect(
+      makeItem(
+        "word_order",
+        { id: "o", text: `${en} He left.`, translation: [{ en, ko: "뜻" }] },
+        { seed: 1, grade: "고1" },
+      )?.question.open?.answers[0] ?? "",
+    ).not.toContain("higher stage of development");
+  });
+  it("persuade + 목적어 뒤에는 into -ing 도 인정한다", () => {
+    const item = makeItem(
+      "word_form",
+      {
+        id: "p",
+        text: "Such speed may persuade students to hide the very doubts they had. He left without saying a word. The rain fell all night, making the road wet.",
+      },
+      { seed: 1 },
+    )!;
+    const { answers, accepted } = item.question.open!;
+    expect(accepted![answers.indexOf("to hide")]).toEqual(["into hiding"]);
+  });
+});

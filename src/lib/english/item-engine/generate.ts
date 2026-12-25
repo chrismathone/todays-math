@@ -1850,6 +1850,12 @@ const wordOrder: Generator = (passage, ask, random) => {
               (i > 0 &&
                 span[i].low === "no" &&
                 span[i + 1]?.low === "matter") ||
+              // a higher stage of development ↔ a stage of higher development
+              (span[i].tag === "adj" &&
+                /er$/.test(span[i].low) &&
+                span[i + 1]?.tag === "noun" &&
+                span[i + 2]?.low === "of" &&
+                span[i + 3]?.tag === "noun") ||
               // which file is the newest ↔ which is the newest file
               (span[i].low === "which" &&
                 span[i + 1]?.tag === "noun" &&
@@ -2062,7 +2068,7 @@ const onForm = ({ rule, why, wrong }: Placed): string[] =>
 /** forces us to notice 자리에 forces us into noticing 을 쓴 답도 두 낱말로 맞다 */
 const intoForm = ({ rule, why, right }: Placed): string[] =>
   rule === "object-to" &&
-  /^동사 (?:force|lead)의 /.test(why) &&
+  /^동사 (?:force|lead|persuade)의 /.test(why) &&
   /^to \w+$/.test(right)
     ? [`into ${formsOf(right.slice(3)).ing}`]
     : [];
