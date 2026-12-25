@@ -578,11 +578,12 @@ function solve156(c: string): number {
   if (c.includes("\\square")) {
     const eq = mathOf(c)[0]!;
     const [left, right] = eq.split("=") as [string, string];
-    // □ = 우변 − 나머지 좌변 · a + b 는 □ 에 x = 1 을 넣은 값
+    // □ = 우변 − 나머지 좌변 · b 는 □ 에 x = 0, a 는 x = 1 과 x = 0 의 차
     const at = (x: number) =>
       fracsAt(right, x).reduce((s, v) => s + v, 0) -
       fracsAt(left.replace("+\\square", ""), x).reduce((s, v) => s + v, 0);
-    return at(1);
+    expect(c).toContain("$ab$의 값");
+    return (at(1) - at(0)) * at(0);
   }
   const m = grab(/\$a\(x([+-]\d+)\)([+-]\d+)=(-?\d*)x\+b\$/, c);
   const [p, q] = [Number(m[1]), Number(m[2])];
@@ -810,9 +811,10 @@ function solve167(c: string): number {
     const [p, q] = [Number(m[1]), Number(m[2])];
     const r = grab(/\$b:(\d+)=\(y\+(\d+)\):y\$/, c);
     const [cc, e] = [Number(r[1]), Number(r[2])];
+    expect(c).toContain("$a<b$일 때");
     let n = 0;
     for (let a = 1; a <= 200; a++)
-      for (let b = 1; b <= 200; b++) {
+      for (let b = a + 1; b <= 200; b++) {
         const x = (q - p) / a;
         if (!Number.isInteger(x) || x < 1) continue;
         // y 를 1 부터 넣어 비례식을 만족하는지 본다
@@ -1116,6 +1118,105 @@ describe("midQ — 변이", () => {
       T.expFrom({ form: "mult", N: 45, ps: [2, 3, 5] }).distinct,
     );
   });
+  it("MID12a — 검토가 찾은 흠은 생성기가 막는다", () => {
+    // 35 — 나중 농도 40 %
+    expect(() =>
+      T.saltFrom({ form: "evap", B: 400, w: 50, s: 100, k: 2 }),
+    ).toThrow(/25%/);
+    // 36 — 증발한 물과 넣은 소금이 같은 양
+    expect(() =>
+      T.saltFrom({ form: "evap", B: 500, w: 50, s: 50, k: 3 }),
+    ).toThrow(/같다/);
+    // 26 · 28 · 30 — 남은 날을 한 주기로 · 그대로 · 비율로 세어도 맞는다
+    expect(() => T.cycleFrom({ wa: 6, ra: 2, wb: 4, rb: 2, N: 70 })).toThrow(
+      /한 주기로/,
+    );
+    expect(() => T.cycleFrom({ wa: 3, ra: 1, wb: 4, rb: 2, N: 50 })).toThrow(
+      /그대로|함께 일하는 날로/,
+    );
+    expect(() => T.cycleFrom({ wa: 2, ra: 1, wb: 3, rb: 2, N: 40 })).toThrow(
+      /비율로/,
+    );
+    // 19 — 묻는 두 건물을 잇지 않는 관계
+    expect(() =>
+      T.relHFrom({
+        form: "pair",
+        rels: [
+          ["B", "C", 8],
+          ["D", "B", -5],
+          ["A", "D", -4],
+          ["E", "C", -2],
+        ],
+        ask: ["D", "E"],
+      }),
+    ).toThrow(/지워도/);
+    // 8 — 큰 공이 더 가볍다
+    expect(() =>
+      T.scaleFrom({ form: "two", p: 4, q: 3, m: 8, n: 4, W: 150 }),
+    ).toThrow(/무거워야/);
+    // 84 — (−2)³ 을 양수로 보아도 세 번째 값이 같다
+    const E = T.EX;
+    expect(() =>
+      T.mixFrom({
+        form: "mid",
+        xs: [
+          E.decMulAdd("0.2", -5, 3),
+          E.fracDivNeg(3, 4, 3, 8),
+          E.subCubeDiv(2, 2, 8),
+          E.negSq(2, 2),
+          E.distrib(6, 2, 3),
+        ],
+      }),
+    ).toThrow(/해도 맞는다/);
+    // 61 · 62 · 65 — a<b 가 없으면 «b 를 약수로 봄» 이 같은 답(지금 생성기는 a<b 를 늘 단다)
+    for (const b of ROOT_CATALOG.built().filter((x) => x.tag === "pairs"))
+      expect(b.body.content).toContain("$a<b$일 때");
+    // 56 = 57 · 58 = 59 — 이름을 바꾸거나 부호를 뒤집은 짝은 같은 문항
+    type F2 = (a: number, b: number) => number;
+    const q = (P: [F2, F2], qP: 2 | 4, Q: [F2, F2], tex: string) =>
+      T.quadFrom({
+        form: "odd",
+        P,
+        Ptex: tex,
+        qP,
+        pw: 0,
+        Q,
+        Qtex: tex,
+        lines: [],
+      }).distinct;
+    // 옛 59 에 (a, b) → (−b, −a) 를 넣으면 58 — Q 의 x좌표만 부호가 반대
+    expect(
+      q(
+        [(a) => a * a * a, (a, b) => b - a],
+        4,
+        [(a, b) => b - 2 * a, (a, b) => a * a * (b - a)],
+        "옛59",
+      ),
+    ).toEqual(
+      q(
+        [(a, b) => a - b, (a, b) => a * a * b],
+        4,
+        [(a, b) => a - 2 * b, (a, b) => (a - b) * b * b],
+        "58",
+      ),
+    );
+    // 옛 57 의 a, b 를 바꾸면 56 — Q 의 두 좌표가 부호만 반대
+    expect(
+      q(
+        [(a) => -a * a * a, (a, b) => a - b],
+        2,
+        [(a, b) => 2 * a - b, (a, b) => a * (b - a)],
+        "옛57",
+      ),
+    ).toEqual(
+      q(
+        [(a, b) => a * a * b, (a, b) => a - b],
+        4,
+        [(a, b) => a - 2 * b, (a, b) => b * (b - a)],
+        "56",
+      ),
+    );
+  });
   it("M1-169 — 처음 농도가 자연수가 아니면 막는다", () => {
     expect(() =>
       T.saltFrom({ form: "add", B: 300, w: 60, s: 45, k: 2 }),
@@ -1142,8 +1243,12 @@ describe("midQ — 변이", () => {
       T.invFrom({ form: "rate", p: 12, h: 1, m: 40, t: 70 }),
     ).toThrow(/자연수/);
     expect(() =>
-      T.invFrom({ form: "mix", a: 3, b: 60, c: 20, d: 7, e: 150 }),
+      T.invFrom({ form: "mix", a: 3, b: 600, c: 20, d: 7, e: 1500 }),
     ).toThrow(/자연수/);
+    // 한 대가 1분에 1쪽 — 지나치게 느리다(MID12a)
+    expect(() =>
+      T.invFrom({ form: "mix", a: 3, b: 60, c: 20, d: 5, e: 150 }),
+    ).toThrow(/5쪽/);
   });
   it("M1-174 — 제1사분면 · 제3사분면이거나 Q 가 하나로 서지 않으면 막는다", () => {
     expect(() =>

@@ -1510,16 +1510,17 @@ function idFrom(row: IdRow): Built {
     const rhs = [rest[0]! + L * u, rest[1]! + L * w];
     if (rhs.some((v) => v === 0) || rest.some((v) => v === 0))
       throw new Error("통분한 식에 두 항이 있어야 한다");
-    const ans = u + w;
+    // a+b 를 물으면 x=1 을 넣는 것만으로 답이 나와 통분이 하는 일이 없다(MID12a) — ab 를 묻는다
+    const ans = u * w;
     const core = "분모를 없앨 때 빈칸의 식에 최소공배수를 곱하지 않음";
     const slipRest = [rest[0]!, (L / d1) * q1 + (L / d2) * q2];
     const named: Named[] = [
-      { name: core, v: L * (u + w) },
+      { name: core, v: L * u * L * w },
       {
         name: "빼는 분수의 분자 둘째 항의 부호를 바꾸지 않음",
-        v: (rhs[0]! - slipRest[0]! + rhs[1]! - slipRest[1]!) / L,
+        v: (((rhs[0]! - slipRest[0]!) / L) * (rhs[1]! - slipRest[1]!)) / L,
       },
-      { name: "$x$의 계수만 답함", v: u },
+      { name: "$a+b$의 값을 답함", v: u + w },
     ];
     const f = (p: number, q: number, d: number) =>
       `\\dfrac{${linTex([p, q])}}{${d}}`;
@@ -1531,12 +1532,12 @@ function idFrom(row: IdRow): Built {
       ans,
       named,
       core,
-      `등식 $${lhs}=${f(rhs[0]!, rhs[1]!, L)}$이 $x$에 대한 항등식일 때, $\\square$ 안에 알맞은 식을 $ax+b$라 하자. 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+      `등식 $${lhs}=${f(rhs[0]!, rhs[1]!, L)}$이 $x$에 대한 항등식일 때, $\\square$ 안에 알맞은 식을 $ax+b$라 하자. 상수 $a$, $b$에 대하여 $ab$의 값을 구하시오.`,
       [
         `항등식이므로 $\\square$는 우변에서 나머지 좌변을 뺀 식과 같다.`,
         `나머지 좌변을 통분하면 $${f(p1, q1, d1)}-${f(p2, q2, d2)}=\\dfrac{${L / d1 === 1 ? "" : L / d1}(${linTex([p1, q1])})-${L / d2 === 1 ? "" : L / d2}(${linTex([p2, q2])})}{${L}}=${f(rest[0]!, rest[1]!, L)}$이다. 빼는 분수는 분자 전체를 뺀다.`,
         `$\\square=${f(rhs[0]!, rhs[1]!, L)}-${f(rest[0]!, rest[1]!, L)}=${f(L * u, L * w, L)}=${linTex([u, w])}$이다.`,
-        `따라서 $a=${u}$, $b=${w}$이고 $a+b=${ans}$이다.`,
+        `따라서 $a=${u}$, $b=${w}$이고 $ab=${u < 0 ? `(${u})` : u}\\times${w < 0 ? `(${w})` : w}=${ans}$이다.`,
       ],
     );
   }
@@ -1634,6 +1635,8 @@ function scaleFrom(row: ScaleRow): Built {
     );
   }
   const { p, q, m, n, W } = row;
+  // 큰 공이 작은 공보다 가벼우면 읽는 학생이 제 풀이를 의심한다(MID12a)
+  if (q <= p) throw new Error("큰 공이 작은 공보다 무거워야 한다");
   // 큰 공 1 개 = 작은 공 q/p 개 — m 개는 작은 공 mq/p 개
   if ((m * q) % p !== 0)
     throw new Error("큰 공을 작은 공으로 바꾼 수가 자연수가 아니다");
@@ -1668,7 +1671,7 @@ const SCALE_ROWS: readonly ScaleRow[] = [
   { form: "one", a: 6, b: 1, c: 2, d: 4, W: 40, s: 20 },
   { form: "two", p: 2, q: 3, m: 4, n: 5, W: 220 },
   { form: "two", p: 3, q: 5, m: 6, n: 2, W: 300 },
-  { form: "two", p: 4, q: 3, m: 8, n: 4, W: 150 },
+  { form: "two", p: 3, q: 4, m: 6, n: 2, W: 150 },
 ];
 export const SCALE_CATALOG = fixedCatalog(SCALE_ROWS, scaleFrom);
 
@@ -1685,7 +1688,13 @@ type RelHRow = {
   ask?: readonly [string, string];
 };
 
-function heightsOf(rels: RelHRow["rels"], flipFirstLow = false) {
+/** 높이를 하나씩 정한 차례 — [정한 건물, 이미 아는 높이, 더한 수, 정한 높이] */
+type HStep = readonly [string, number, number, number];
+function heightsOf(
+  rels: RelHRow["rels"],
+  flipFirstLow = false,
+  steps: HStep[] = [],
+) {
   const h = new Map<string, number>([[rels[0]![1], 0]]);
   let flipped = false;
   for (let guard = 0; guard < 10; guard++)
@@ -1695,16 +1704,44 @@ function heightsOf(rels: RelHRow["rels"], flipFirstLow = false) {
         d = -d0;
         flipped = true;
       }
-      if (h.has(y) && !h.has(x)) h.set(x, h.get(y)! + d);
-      else if (h.has(x) && !h.has(y)) h.set(y, h.get(x)! - d);
+      if (h.has(y) && !h.has(x)) {
+        h.set(x, h.get(y)! + d);
+        steps.push([x, h.get(y)!, d, h.get(x)!]);
+      } else if (h.has(x) && !h.has(y)) {
+        h.set(y, h.get(x)! - d);
+        steps.push([y, h.get(x)!, -d, h.get(y)!]);
+      }
     }
   return h;
 }
 
+/** 관계 하나를 지웠을 때 두 건물이 아직 이어지는가 */
+function linkedWithout(
+  rels: RelHRow["rels"],
+  drop: number,
+  [p, q]: readonly [string, string],
+) {
+  const seen = new Set([p]);
+  for (let guard = 0; guard < 10; guard++)
+    rels.forEach(([x, y], i) => {
+      if (i === drop) return;
+      if (seen.has(x)) seen.add(y);
+      if (seen.has(y)) seen.add(x);
+    });
+  return seen.has(q);
+}
+
 function relHFrom(row: RelHRow): Built {
   const { form, rels } = row;
-  const h = heightsOf(rels);
+  const steps: HStep[] = [];
+  const h = heightsOf(rels, false, steps);
   if (h.size !== 5) throw new Error("다섯 건물이 모두 이어져야 한다");
+  // 묻는 두 건물 사이를 잇지 않는 관계는 하는 일이 없다(MID12a — 19)
+  if (form === "pair")
+    rels.forEach((_, i) => {
+      if (linkedWithout(rels, i, row.ask!))
+        throw new Error(`관계 ${i + 1} 을 지워도 답이 같다`);
+    });
   const vals = [...h.values()];
   if (new Set(vals).size !== 5) throw new Error("높이가 같은 건물이 있다");
   const valOf = (hh: Map<string, number>) =>
@@ -1755,10 +1792,16 @@ function relHFrom(row: RelHRow): Built {
     ans,
     named,
     core,
-    `다섯 건물 $A$, $B$, $C$, $D$, $E$의 높이에 대하여 다음을 알고 있다.\n${rels.map(say).join(", ")}.\n${ask}`,
+    `다섯 건물 $A$, $B$, $C$, $D$, $E$의 높이에 대하여 다음을 알고 있다.\n${rels.map((r) => `${say(r)}.`).join("\n")}\n${ask}`,
     [
       `건물 $${base}$의 높이를 기준 $0$으로 하고, 다른 건물의 높이를 기준보다 높으면 $+$, 낮으면 $-$로 나타낸다.`,
-      `${order.map(([k, v]) => `$${k}$: $${k === base ? "0" : signed(v)}$`).join(", ")}이다.`,
+      `${steps
+        .map(
+          ([k, from, d, v]) =>
+            `$${k}$: $${from === 0 ? "0" : `(${signed(from)})`}${d > 0 ? "+" : "-"}${Math.abs(d)}=${v === 0 ? "0" : signed(v)}$`,
+        )
+        .join(", ")}이다.`,
+      `정리하면 ${order.map(([k, v]) => `$${k}$: $${k === base ? "0" : signed(v)}$`).join(", ")}이다.`,
       form === "gap"
         ? `가장 높은 것은 $${order[0]![0]}$, 가장 낮은 것은 $${order[4]![0]}$이므로 차는 $(${signed(order[0]![1])})-(${order[4]![1]})=${ans}\\,(\\mathrm{m})$이다.`
         : `따라서 $(${signed(h.get(row.ask![0])!)})-(${signed(h.get(row.ask![1])!)})=${ans}$이므로 $${row.ask![0]}$는 $${row.ask![1]}$보다 $${ans}\\,\\mathrm{m}$ 높다.`,
@@ -1819,10 +1862,10 @@ const RELH_ROWS: readonly RelHRow[] = [
     rels: [
       ["B", "C", 8],
       ["D", "B", -5],
-      ["A", "D", -4],
+      ["A", "D", -2],
       ["E", "C", -2],
     ],
-    ask: ["D", "E"],
+    ask: ["A", "E"],
   },
 ];
 export const RELH_CATALOG = fixedCatalog(RELH_ROWS, relHFrom);
@@ -1883,7 +1926,7 @@ function tripFrom(row: TripRow): Built {
     turnTex = `집에서 도서관까지 거리의 $\\dfrac{${num}}{${den}}$만큼 간 지점`;
     lines = [
       `집에서 도서관까지의 거리를 $x\\,\\mathrm{km}$라 하자. 처음에는 $\\dfrac{${num}}{${den}}x\\,\\mathrm{km}$를 갔다가 같은 거리를 되돌아왔으므로 시속 $${v1}\\,\\mathrm{km}$로 $${walked}\\,\\mathrm{km}$를 걸었다.`,
-      `머문 시간은 모두 $${stay1 + stay2}$분이므로 걸은 시간은 $${total}-${stay1 + stay2}=${mv}$분, 곧 $${fracTex(mv, 60)}$시간이다.`,
+      `머문 시간은 모두 $${stay1 + stay2}$분이므로 오가는 데 걸린 시간은 $${total}-${stay1 + stay2}=${mv}$분, 곧 $${fracTex(mv, 60)}$시간이다.`,
       `$${firstX}+\\dfrac{x}{${v2}}+\\dfrac{x}{${v3}}=${fracTex(mv, 60)}$의 양변에 $${L}$${jo(L, "을", "를")} 곱하여 풀면 $x=${Math.round(ans)}$이다.`,
     ];
   } else {
@@ -1905,7 +1948,7 @@ function tripFrom(row: TripRow): Built {
     turnTex = `집에서 $${km}\\,\\mathrm{km}$ 간 지점`;
     lines = [
       `집에서 도서관까지의 거리를 $x\\,\\mathrm{km}$라 하자. 처음에는 $${km}\\,\\mathrm{km}$를 갔다가 같은 거리를 되돌아왔으므로 시속 $${v1}\\,\\mathrm{km}$로 $${2 * km}\\,\\mathrm{km}$를 걸었고, 여기에 $${back}$분이 걸렸다.`,
-      `머문 시간은 모두 $${stay1 + stay2}$분이므로 도서관에 다녀오는 데 걸은 시간은 $${total}-${stay1 + stay2}-${back}=${rest}$분, 곧 $${fracTex(rest, 60)}$시간이다.`,
+      `머문 시간은 모두 $${stay1 + stay2}$분이므로 도서관에 다녀오는 데 걸린 시간은 $${total}-${stay1 + stay2}-${back}=${rest}$분, 곧 $${fracTex(rest, 60)}$시간이다.`,
       `$\\dfrac{x}{${v2}}+\\dfrac{x}{${v3}}=${fracTex(rest, 60)}$의 양변에 $${L}$${jo(L, "을", "를")} 곱하여 풀면 $x=${Math.round(ans)}$이다.`,
     ];
   }
@@ -1932,7 +1975,7 @@ const TRIP_ROWS: readonly TripRow[] = [
     stay2: 20,
     v2: 6,
     v3: 4,
-    total: 170,
+    total: 100,
   },
   {
     v1: 3,
@@ -1954,7 +1997,7 @@ const TRIP_ROWS: readonly TripRow[] = [
   },
   { v1: 4, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 6, v3: 4, total: 160 },
   { v1: 4, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 8, v3: 6, total: 165 },
-  { v1: 3, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 6, v3: 3, total: 160 },
+  { v1: 3, turn: { km: 1 }, stay1: 10, stay2: 20, v2: 6, v3: 3, total: 220 },
 ];
 export const TRIP_CATALOG = fixedCatalog(TRIP_ROWS, tripFrom);
 
@@ -1984,13 +2027,25 @@ function cycleFrom(row: CycleRow): Built {
   let restBoth = 0;
   for (let d = 1; d <= N; d++)
     if (!works(d, wa, pa) && !works(d, wb, pb)) restBoth += 1;
+  // 남은 날을 다르게 셈해도 맞으면 남은 날을 세는 판단이 하는 일이 없다(MID12a — 26 · 28 · 30)
+  const slips = [
+    ["남은 날을 한 주기로 셈", per * (q + 1)],
+    ["남은 날을 모두 함께 일하는 날로 셈", per * q + r],
+    ["비율로 셈", (N * per) / L],
+  ] as const;
+  for (const [what, v] of slips)
+    if (near(v, ans)) throw new Error(`${what} 해도 맞는다`);
+  const bothDays = (to: number) =>
+    Array.from({ length: to }, (_, i) => i + 1).filter(
+      (d) => works(d, wa, pa) && works(d, wb, pb),
+    );
+  const dayList = (ds: readonly number[]) => ds.map((d) => `$${d}$`).join(", ");
   const core = "주기의 몫만 곱하고 남은 날을 세지 않음";
   const named: Named[] = [
     { name: core, v: per * q },
     { name: "두 사람이 함께 쉬는 날을 셈", v: restBoth },
     { name: "한 주기에 함께 일하는 날을 답함", v: per },
   ];
-  const daysTex = (w: number) => Array.from({ length: w }, (_, i) => i + 1);
   const gwa = jo(pa, "과", "와");
   return finish(
     `cycle|${wa},${ra}|${wb},${rb}|${N}`,
@@ -2002,25 +2057,19 @@ function cycleFrom(row: CycleRow): Built {
     `갑은 $${wa}$일 동안 일하고 $${ra}$일 동안 쉬기를, 을은 $${wb}$일 동안 일하고 $${rb}$일 동안 쉬기를 되풀이한다. 두 사람이 같은 날 함께 일을 시작하였고, 그날을 $1$일째로 센다. $1$일째부터 $${N}$일째까지 두 사람이 모두 일하는 날은 며칠인지 구하시오.`,
     [
       `갑은 $${pa}$일마다, 을은 $${pb}$일마다 같은 일정을 되풀이하므로 두 사람의 일정은 $${pa}$${gwa} $${pb}$의 최소공배수인 $${L}$일마다 되풀이된다.`,
-      `한 주기 안에서 갑은 ${daysTex(wa)
-        .map((d) => `$${d}$`)
-        .join(", ")}일째에, 을은 ${daysTex(wb)
-        .map((d) => `$${d}$`)
-        .join(
-          ", ",
-        )}일째에 일한다. $1$일째부터 $${L}$일째까지 두 사람이 모두 일하는 날을 세면 $${per}$일이다.`,
-      `$${N}=${L}\\times${q}+${r}$이므로 $${L}$일씩 $${q}$번 되풀이한 뒤 $${r}$일이 남는다. 남은 $${r}$일은 $1$일째부터 $${r}$일째까지와 같고, 그 가운데 모두 일하는 날은 $${tail}$일이다.`,
+      `갑은 $${pa}$일 가운데 처음 $${wa}$일, 을은 $${pb}$일 가운데 처음 $${wb}$일을 일한다. $1$일째부터 $${L}$일째까지 두 사람이 모두 일하는 날은 ${dayList(bothDays(L))}일째의 $${per}$일이다.`,
+      `$${N}=${L}\\times${q}+${r}$이므로 $${L}$일씩 $${q}$번 되풀이한 뒤 $${r}$일이 남는다. 남은 $${r}$일은 $1$일째부터 $${r}$일째까지와 같고, 그 가운데 모두 일하는 날은 ${dayList(bothDays(r))}일째의 $${tail}$일이다.`,
       `따라서 구하는 날은 $${per}\\times${q}+${tail}=${ans}$일이다.`,
     ],
   );
 }
 
 const CYCLE_ROWS: readonly CycleRow[] = [
-  { wa: 3, ra: 1, wb: 4, rb: 2, N: 50 },
+  { wa: 3, ra: 1, wb: 4, rb: 2, N: 57 },
   { wa: 5, ra: 2, wb: 3, rb: 1, N: 100 },
   { wa: 4, ra: 2, wb: 6, rb: 3, N: 50 },
-  { wa: 2, ra: 1, wb: 3, rb: 2, N: 40 },
-  { wa: 6, ra: 2, wb: 4, rb: 2, N: 70 },
+  { wa: 2, ra: 1, wb: 3, rb: 2, N: 37 },
+  { wa: 6, ra: 2, wb: 4, rb: 2, N: 61 },
 ];
 export const CYCLE_CATALOG = fixedCatalog(CYCLE_ROWS, cycleFrom);
 
@@ -2044,7 +2093,10 @@ function saltFrom(row: SaltRow): Built {
   if (den <= 0) throw new Error("나중 농도가 서지 않는다");
   const ans = (100 * s) / den;
   if (!isInt(ans) || ans < 1) throw new Error("처음 농도가 자연수가 아니다");
-  if (k * ans >= 100) throw new Error("나중 농도가 100% 이상");
+  // 소금은 물에 26 % 남짓까지만 녹는다 — 처음과 나중 모두 25 % 를 넘지 않게(MID12a — 35)
+  if (k * ans > 25) throw new Error("나중 농도가 25% 를 넘는다");
+  // 물과 소금이 같은 양이면 전체 양의 변화를 안 보아도 맞는다(MID12a — 36)
+  if (w === s) throw new Error("물과 소금의 양이 같다");
   if ((ans * B) % 100 !== 0)
     throw new Error("처음 소금의 양이 자연수가 아니다");
   const core = "넣은 소금을 소금물 전체의 양에 더하지 않음";
@@ -2089,8 +2141,8 @@ const SALT_ROWS: readonly SaltRow[] = [
   { form: "add", B: 200, w: 150, s: 50, k: 3 },
   { form: "add", B: 200, w: 100, s: 50, k: 2 },
   { form: "evap", B: 600, w: 100, s: 50, k: 2 },
-  { form: "evap", B: 500, w: 50, s: 50, k: 3 },
-  { form: "evap", B: 400, w: 50, s: 100, k: 2 },
+  { form: "evap", B: 400, w: 120, s: 20, k: 3 },
+  { form: "evap", B: 700, w: 160, s: 60, k: 2 },
 ];
 export const SALT_CATALOG = fixedCatalog(SALT_ROWS, saltFrom);
 
@@ -2138,7 +2190,7 @@ function cutFrom(row: CutRow): Built {
         S0Line,
         oneCut,
         `겉넓이의 합이 $${k}$배가 되려면 $${S0}\\times${k - 1}=${grow}$ $(\\mathrm{cm}^{2})$만큼 늘어야 한다.`,
-        `자른 횟수를 $x$번이라 하면 $${2 * ab}x=${grow}$이므로 $x=${ans}$이다.`,
+        `늘어나야 하는 넓이를 한 번에 늘어나는 넓이로 나누면 $${grow}\\div${2 * ab}=${ans}$이다.`,
         `따라서 자른 횟수는 $${ans}$번이다.`,
       ],
     );
@@ -2323,6 +2375,8 @@ function invFrom(row: InvRow): Built {
     );
   }
   const { a, b, c, d, e } = row;
+  // 한 대가 1분에 몇 쪽밖에 못 찍으면 지나치게 느리다(MID12a — 51 · 52 · 54)
+  if (b / (a * c) < 5) throw new Error("인쇄기 한 대가 1분에 5쪽도 못 찍는다");
   if ((c * e) % b !== 0) throw new Error("쪽수만 바꾼 시간이 자연수가 아니다");
   const T1 = (c * e) / b;
   if ((T1 * a) % d !== 0) throw new Error("걸리는 시간이 자연수가 아니다");
@@ -2354,9 +2408,9 @@ const INV_ROWS: readonly InvRow[] = [
   { form: "rate", p: 12, h: 1, m: 40, t: 80 },
   { form: "rate", p: 8, h: 2, m: 15, t: 90 },
   { form: "rate", p: 15, h: 1, m: 20, t: 60 },
-  { form: "mix", a: 3, b: 60, c: 20, d: 5, e: 150 },
-  { form: "mix", a: 4, b: 200, c: 30, d: 6, e: 360 },
-  { form: "mix", a: 2, b: 90, c: 45, d: 3, e: 120 },
+  { form: "mix", a: 3, b: 600, c: 20, d: 5, e: 1500 },
+  { form: "mix", a: 4, b: 2000, c: 30, d: 6, e: 3600 },
+  { form: "mix", a: 2, b: 900, c: 45, d: 3, e: 1200 },
 ];
 export const INV_CATALOG = fixedCatalog(INV_ROWS, invFrom);
 
@@ -2428,9 +2482,33 @@ function quadFrom(row: QuadRow): Built {
     { name: core, v: [...sq][0]! },
     { name: "점 $P$의 사분면을 그대로 답함", v: row.qP },
   ];
+  // 같은 문항의 열쇠 — 문자 이름을 바꾸거나(a ↔ b) 부호를 뒤집고(a → −a),
+  // Q 의 좌표에 − 를 붙인 것까지 같은 문항으로 본다(MID12a — 56 = 57 · 58 = 59).
+  const maps: readonly ((a: number, b: number) => [number, number])[] = [
+    (a, b) => [a, b],
+    (a, b) => [b, a],
+    (a, b) => [-a, -b],
+    (a, b) => [-b, -a],
+  ];
+  const prints: string[] = [];
+  for (const g of maps)
+    for (const fx of [1, -1])
+      for (const fy of [1, -1])
+        prints.push(
+          pairs
+            .map(([a, b]) => {
+              const [u, v] = g(a, b);
+              return `${inP([u, v]) ? 1 : 0}${sgn(row.Q[0](u, v)) * fx}${sgn(row.Q[1](u, v)) * fy}`;
+            })
+            .join(""),
+        );
+  const canon = prints.sort()[0]!;
+  let hash = 2166136261;
+  for (let i = 0; i < canon.length; i++)
+    hash = Math.imul(hash ^ canon.charCodeAt(i), 16777619) >>> 0;
   return finish(
     `quad|${row.Ptex}|${row.qP}|${row.Qtex}`,
-    `quad|${row.Ptex}|${row.qP}|${row.Qtex}`,
+    `quad|짜임|${hash.toString(16)}`,
     row.form,
     ans,
     named,
@@ -2490,16 +2568,16 @@ const QUAD_ROWS: readonly QuadRow[] = [
   },
   {
     form: "odd",
-    P: [(a) => a * a * a, (a, b) => b - a],
-    Ptex: "a^{3},\\,b-a",
+    P: [(a) => a * a * a, (a, b) => b - 2 * a],
+    Ptex: "a^{3},\\,b-2a",
     qP: 4,
     pw: 0,
-    Q: [(a, b) => b - 2 * a, (a, b) => a * a * (b - a)],
-    Qtex: "b-2a,\\,a^{2}(b-a)",
+    Q: [(a, b) => b - 3 * a, (a, b) => a * a * (b - 2 * a)],
+    Qtex: "b-3a,\\,a^{2}(b-2a)",
     lines: [
-      "$a^{3}$이 양수이려면 $a$는 양수이다. $b-a$는 음수이므로 $b$는 $a$보다 작고, $b$의 부호는 정해지지 않는다.",
-      "$b-2a=(b-a)+(-a)$이고 $b-a$와 $-a$가 모두 음수이므로 $b-2a$는 음수이다.",
-      "$a^{2}$은 양수, $b-a$는 음수이므로 $a^{2}(b-a)$는 음수이다.",
+      "$a^{3}$이 양수이려면 $a$는 양수이다. $b-2a$는 음수이므로 $b$는 $2a$보다 작고, $b$의 부호는 정해지지 않는다.",
+      "$b-3a=(b-2a)+(-a)$이고 $b-2a$와 $-a$가 모두 음수이므로 $b-3a$는 음수이다.",
+      "$a^{2}$은 양수, $b-2a$는 음수이므로 $a^{2}(b-2a)$는 음수이다.",
     ],
   },
   {
@@ -2522,12 +2600,12 @@ const QUAD_ROWS: readonly QuadRow[] = [
     Ptex: "-a^{3},\\,a-b",
     qP: 2,
     pw: 0,
-    Q: [(a, b) => 2 * a - b, (a, b) => a * (b - a)],
-    Qtex: "2a-b,\\,a(b-a)",
+    Q: [(a, b) => 3 * a - 2 * b, (a, b) => -a * b * b],
+    Qtex: "3a-2b,\\,-ab^{2}",
     lines: [
       "$-a^{3}$이 음수이려면 $a^{3}$이 양수이므로 $a$는 양수이다. $a-b$는 양수이므로 $b$는 $a$보다 작고, $b$의 부호는 정해지지 않는다.",
-      "$2a-b=a+(a-b)$이고 $a$와 $a-b$가 모두 양수이므로 $2a-b$는 양수이다.",
-      "$a$는 양수, $b-a$는 음수이므로 $a(b-a)$는 음수이다.",
+      "$3a-2b=a+2(a-b)$이고 $a$와 $a-b$가 모두 양수이므로 $3a-2b$는 양수이다.",
+      "$b$는 $0$이 아니므로 $b^{2}$은 양수이고, $a$가 양수이므로 $-ab^{2}$은 음수이다.",
     ],
   },
 ];
@@ -2558,26 +2636,33 @@ function rootFrom(row: RootRow): Built {
     const as = divisorsOf(N1);
     const ds = divisorsOf(ce);
     const bs = ds.map((d) => c + d);
-    const ans = as.length * bs.length;
-    const core = "$a$의 개수와 $b$의 개수를 더함";
+    // a<b 를 더해 «b−c 대신 b 를 약수로 봄» 이 답과 갈리게 한다(MID12a — 61 · 62 · 65)
+    const countLess = (bb: readonly number[]) =>
+      as.map((a) => bb.filter((b) => a < b).length);
+    const per = countLess(bs);
+    const ans = per.reduce((s, v) => s + v, 0);
+    const core = `$b-${c}$ 대신 $b$를 $${ce}$의 약수로 봄`;
     const named: Named[] = [
-      { name: core, v: as.length + bs.length },
-      { name: "$a$의 개수만 셈", v: as.length },
-      { name: "$b$의 개수만 셈", v: bs.length },
+      { name: core, v: countLess(ds).reduce((s, v) => s + v, 0) },
+      { name: "$a<b$ 조건을 빠뜨림", v: as.length * bs.length },
+      { name: "$a$의 개수와 $b$의 개수를 더함", v: as.length + bs.length },
     ];
+    for (const x of named)
+      if (x.v === ans) throw new Error(`${x.name} 해도 맞는다`);
     return finish(
       `root|pairs|${p},${q}|${c},${e}`,
-      `root-pairs|${as.length},${bs.length}`,
+      `root-pairs|${as}|${bs}`,
       "pairs",
       ans,
       named,
       core,
-      `자연수 $a$, $b$에 대하여 $x$에 대한 일차방정식 $ax+${p}=${q}$의 해와 $y$에 대한 비례식 $b:${c}=(y+${e}):y$를 만족하는 $y$의 값이 모두 자연수일 때, 순서쌍 $(a,\\,b)$의 개수를 구하시오.`,
+      `자연수 $a$, $b$에 대하여 $x$에 대한 일차방정식 $ax+${p}=${q}$의 해와 $y$에 대한 비례식 $b:${c}=(y+${e}):y$를 만족하는 $y$의 값이 모두 자연수이고 $a<b$일 때, 순서쌍 $(a,\\,b)$의 개수를 구하시오.`,
       [
         `$ax+${p}=${q}$에서 $ax=${N1}$, $x=\\dfrac{${N1}}{a}$이다. $x$가 자연수이려면 $a$는 $${N1}$의 약수이므로 $a$는 ${listM(as)}의 $${as.length}$개이다.`,
         `비례식에서 외항의 곱과 내항의 곱은 같으므로 $by=${c}(y+${e})$, $(b-${c})y=${ce}$이다. $y$가 자연수이려면 $b-${c}$${jo(c, "은", "는")} $${ce}$의 약수이어야 하고, 양수이어야 한다.`,
         `$b-${c}$${jo(c, "은", "는")} ${listM(ds)}이므로 $b$는 ${listM(bs)}의 $${bs.length}$개이다.`,
-        `$a$의 값 하나마다 $b$의 값이 $${bs.length}$개씩 짝지어지므로 순서쌍은 $${as.length}\\times${bs.length}=${ans}$(개)이다.`,
+        `$a<b$인 것만 세면 ${as.map((a, i) => `$a=${a}$일 때 $${per[i]}$개`).join(", ")}이다.`,
+        `따라서 순서쌍은 $${per.filter((v) => v > 0).join("+")}=${ans}$(개)이다.`,
       ],
     );
   }
@@ -2642,7 +2727,7 @@ function turnFrom(row: TurnRow): Built {
     for (let i = 1; i <= k; i++) s += 2 * seg(i);
     return s;
   };
-  const rule = `점 $\\mathrm{O}$에서 시작하여 길이가 $${a}\\,\\mathrm{cm}$인 선분을 그리고, 그 끝에서 왼쪽으로 직각으로 꺾어 같은 길이의 선분을 하나 더 그린다. 이렇게 같은 길이의 선분 두 개를 그리는 것을 $1$단계로 하고, 단계마다 선분의 길이를 $${d}\\,\\mathrm{cm}$씩 늘리며 계속 왼쪽으로 직각으로 꺾어 이어 그린다.`;
+  const rule = `점 $\\mathrm{O}$에서 시작하여 길이가 $${a}\\,\\mathrm{cm}$인 선분을 그리고, 그 끝에서 왼쪽으로 직각이 되게 꺾어 같은 길이의 선분을 하나 더 그린다. 이렇게 같은 길이의 선분 두 개를 그리는 것을 $1$단계로 하고, 단계마다 선분의 길이를 $${d}\\,\\mathrm{cm}$씩 늘리며 계속 왼쪽으로 직각이 되게 꺾어 이어 그린다.`;
   const stepLine = `$k$단계에서는 길이가 $${a}+(k-1)\\times${d}$ $(\\mathrm{cm})$인 선분을 두 번 그리므로, 그 단계에서 그리는 선의 길이는 이 길이의 $2$배이다.`;
   if (row.form === "len") {
     const { N } = row;
@@ -2702,7 +2787,7 @@ function turnFrom(row: TurnRow): Built {
 }
 
 const TURN_ROWS: readonly TurnRow[] = [
-  { form: "len", a: 2, d: 2, N: 6 },
+  { form: "len", a: 2, d: 3, N: 6 },
   { form: "len", a: 3, d: 1, N: 8 },
   { form: "len", a: 1, d: 2, N: 7 },
   { form: "first", a: 2, d: 2, L: 100 },
@@ -2763,6 +2848,13 @@ function extFrom(row: ExtRow): Built {
     if (!near(f([a, b, c]), ans))
       throw new Error("풀이의 고름과 최댓값이 다르다");
     if (isInt(xs[c]!)) throw new Error("나누는 수가 분수여야 한다");
+    // 제곱 자리에 다른 수를 넣은 가장 큰 값 — 해설에서 견준다(MID12a — 73 · 76 · 77)
+    let alt: number[] | null = null;
+    for (const p of perms)
+      if (p[1] !== b && (!alt || f(p) > f(alt) + 1e-9)) alt = p;
+    if (!alt || f(alt) >= ans - 1e-9)
+      throw new Error("제곱 자리를 바꾼 값이 더 작아야 한다");
+    const [aa, bb, cc] = alt as [number, number, number];
     let slip = -Infinity;
     for (const [p, q, r] of perms)
       slip = Math.max(slip, (xs[p!]! * xs[q!]! * Math.abs(xs[q!]!)) / xs[r!]!);
@@ -2781,11 +2873,12 @@ function extFrom(row: ExtRow): Built {
       ans,
       named,
       core,
-      `네 수 ${sTex} 가운데 서로 다른 세 수를 골라 $\\square\\times\\square^{2}\\div\\square$의 세 $\\square$에 하나씩 넣을 때, 계산 결과 중 가장 큰 값을 구하시오.`,
+      `네 수 ${sTex} 가운데 서로 다른 세 수를 골라 $\\square\\times(\\square)^{2}\\div\\square$의 세 $\\square$에 하나씩 넣을 때, 계산 결과 중 가장 큰 값을 구하시오.`,
       [
         `세 $\\square$에 넣는 수를 차례로 $a$, $b$, $c$라 하면 계산 결과는 $a\\times b^{2}\\div c=a\\times b^{2}\\times\\dfrac{1}{c}$이다.`,
         `$b^{2}$은 $b$가 음수이어도 양수이므로, $b$에는 절댓값이 가장 큰 $${rTex(S[b]!)}$${josa(numFinal(Math.abs(S[b]![0])), "을", "를")} 넣는다. 이때 $b^{2}=${vTex(xs[b]! * xs[b]!)}$이다.`,
         `결과가 양수이려면 $a$와 $c$의 부호가 같아야 하고, $\\dfrac{1}{c}$이 클수록 결과가 커지므로 $c$에는 절댓값이 가장 작은 양수 $${rTex(S[c]!)}$, $a$에는 남은 양수 $${rTex(S[a]!)}$${josa(numFinal(Math.abs(S[a]![0])), "을", "를")} 넣는다.`,
+        `제곱 자리에 $${rTex(S[b]!)}$ 말고 다른 수를 넣으면 가장 큰 값이 $${rPar(S[aa]!)}\\times${rPar(S[bb]!)}^{2}\\div ${rPar(S[cc]!)}=${vTex(f(alt))}$이므로 더 작다.`,
         `따라서 가장 큰 값은 $${rTex(S[a]!)}\\times${rPar(S[b]!)}^{2}\\div ${rTex(S[c]!)}=${vTex(ans)}$이다.`,
       ],
     );
@@ -2914,7 +3007,7 @@ const EX = {
     return {
       tex: t,
       v,
-      work: `${t}=-${a * a}${k === 1 ? "" : `\\times${k}`}=${v}`,
+      work: k === 1 ? `${t}=${v}` : `${t}=-${a * a}\\times${k}=${v}`,
       sq: a * a * k,
     };
   },
@@ -2994,7 +3087,15 @@ function mixFrom(row: MixRow): Built {
   const named: Named[] = [
     { name: core, v: ask(swap(sqI, xs[sqI]!.sq!)) },
     { name: "$(-b)^{3}$을 양수로 계산함", v: ask(swap(cuI, xs[cuI]!.cube!)) },
+    // 늘어놓지 않고 적힌 차례로 읽음(MID12a — 83)
+    {
+      name: "식을 늘어놓지 않고 적힌 차례로 읽음",
+      v: row.form === "mid" ? vals[2]! : vals[4]! - vals[0]!,
+    },
   ];
+  // 실수를 해도 답이 같으면 그 판단이 하는 일이 없다(MID12a — 84)
+  for (const x of named)
+    if (near(x.v, ans)) throw new Error(`${x.name} 해도 맞는다`);
   const order = [...xs.keys()].sort((p, q) => vals[p]! - vals[q]!);
   const lo = order[0]!;
   const hi = order[4]!;
@@ -3030,7 +3131,7 @@ const MIX_ROWS: readonly MixRow[] = [
       EX.negSq(2, 3),
       EX.fracCubeDiv(1, 2, 16),
       EX.decMulAdd("0.5", -6, 4),
-      EX.subCubeDiv(3, 2, 4),
+      EX.subCubeDiv(1, 2, 2),
       EX.fracDivNeg(2, 3, 1, 6),
     ],
   },
@@ -3039,9 +3140,9 @@ const MIX_ROWS: readonly MixRow[] = [
     xs: [
       EX.distrib(12, 3, 4),
       EX.negSq(3, 2),
-      EX.decMulAdd("1.5", -4, 2),
       EX.fracCubeDiv(2, 3, 27),
-      EX.subCubeDiv(1, 3, 9),
+      EX.decMulAdd("1.5", -4, 2),
+      EX.subCubeDiv(2, 3, 3),
     ],
   },
   {
@@ -3049,7 +3150,7 @@ const MIX_ROWS: readonly MixRow[] = [
     xs: [
       EX.decMulAdd("0.2", -5, 3),
       EX.fracDivNeg(3, 4, 3, 8),
-      EX.subCubeDiv(2, 2, 8),
+      EX.subCubeDiv(2, 2, 4),
       EX.negSq(2, 2),
       EX.distrib(6, 2, 3),
     ],
