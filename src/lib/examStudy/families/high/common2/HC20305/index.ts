@@ -24,6 +24,7 @@ import { mirrorEquation } from "./mirrorEquation";
 import { iterPiece } from "./iterPiece";
 import { iterCoef } from "./iterCoef";
 import { iterFixed } from "./iterFixed";
+import { fofSelf } from "./fofSelf";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -43,5 +44,6 @@ export const lesson: HighLessonSpecs = {
     iterPiece,
     iterCoef,
     iterFixed,
+    fofSelf,
   ],
 };
