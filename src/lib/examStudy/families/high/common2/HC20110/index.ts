@@ -5,6 +5,7 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { axisCenter } from "./axisCenter";
+import { bisectLine } from "./bisectLine";
 import { circleRange } from "./circleRange";
 import { centerPoint } from "./centerPoint";
 import { diameterEnds } from "./diameterEnds";
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     threePoints,
     axisCenter,
     lineCenter,
+    bisectLine,
   ],
 };
