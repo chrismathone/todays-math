@@ -13,6 +13,7 @@ import {
   readNamed,
   tuples,
   univariate,
+  once,
 } from "./core";
 import {
   agreesOnLine,
@@ -59,16 +60,18 @@ const LINEAR_PAIRS = cartesian(
   range(-4, 4),
   range(-4, 4),
 );
-const LINEAR_CASES = Array.from({ length: LINEAR_PAIRS.size }, (_, i) =>
-  LINEAR_PAIRS.at(i),
-).filter(([r, s, u, v]) => {
-  // 방향이 같으면 한쪽의 해가 그대로 답이라 여섯에 하나만 둔다.
-  if (r < 2 === s < 2) return oneIn(6, r, s, u, v);
-  return (
-    intersect([ray(r, point(u))], [ray(s, point(v))]).length > 0 ||
-    (Math.abs(u - v) <= 1 && (u + v) % 3 === 0)
-  );
-});
+const LINEAR_CASES = once(() =>
+  Array.from({ length: LINEAR_PAIRS.size }, (_, i) =>
+    LINEAR_PAIRS.at(i),
+  ).filter(([r, s, u, v]) => {
+    // 방향이 같으면 한쪽의 해가 그대로 답이라 여섯에 하나만 둔다.
+    if (r < 2 === s < 2) return oneIn(6, r, s, u, v);
+    return (
+      intersect([ray(r, point(u))], [ray(s, point(v))]).length > 0 ||
+      (Math.abs(u - v) <= 1 && (u + v) % 3 === 0)
+    );
+  }),
+);
 /** 양변의 x 의 계수. */
 const SLOPES = [
   [2, 1],
@@ -94,14 +97,14 @@ const linearSystem = defineHigh({
   description: "두 부등식을 각각 풀어 공통부분을 구합니다.",
   // [두 해의 짝, 첫 식의 계수, 둘째 식의 계수, 첫 상수, 둘째 상수]
   domain: cartesian(
-    range(0, LINEAR_CASES.length - 1),
+    range(0, LINEAR_CASES().length - 1),
     range(0, 4),
     range(0, 4),
     [-5, 1, 4],
     [-2, 3],
   ),
   prompt([at, i, j, b, d]) {
-    const [r, s, u, v] = LINEAR_CASES[at];
+    const [r, s, u, v] = LINEAR_CASES()[at];
     return both(
       (t) =>
         cases(
@@ -113,11 +116,11 @@ const linearSystem = defineHigh({
     );
   },
   solve([at]) {
-    const [r, s, u, v] = LINEAR_CASES[at];
+    const [r, s, u, v] = LINEAR_CASES()[at];
     return rangeAnswer(intersect([ray(r, point(u))], [ray(s, point(v))]));
   },
   check([at, i, j, b, d], answer) {
-    const [r, s, u, v] = LINEAR_CASES[at];
+    const [r, s, u, v] = LINEAR_CASES()[at];
     const [first, second] = [spread(i, r, u, b), spread(j, s, v, d)];
     return agreesOnLine(
       answer,
@@ -166,10 +169,11 @@ const absoluteLinear = defineHigh({
   title: "절댓값 기호를 포함한 일차부등식",
   description:
     "c가 양수일 때 |A|<c는 -c<A<c, |A|>c는 A<-c 또는 A>c로 고쳐 풉니다.",
-  domain: filtered(
-    cartesian(RELATIONS, [1, 2, 3], nonzero(6), range(1, 8)),
-    ([, a, b]) => coprime(a, b),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(RELATIONS, [1, 2, 3], nonzero(6), range(1, 8)),
+      ([, a, b]) => coprime(a, b),
+    ),
   prompt: ([r, a, b, c]) =>
     both((t) => `|${poly([a, b], t)}| ${rel(r, t)} ${c}`, ASK),
   solve: ([r, a, b, c]) =>
@@ -196,22 +200,23 @@ const absoluteLine = defineHigh({
   title: "우변에도 문자가 있는 절댓값 부등식",
   description: "절댓값 안의 부호에 따라 범위를 나누어 풉니다.",
   // 두 번 만나는 것만(a > |c| 이고 꺾이는 점에서 우변이 양수), 또는 한 번 만나는 것
-  domain: filtered(
-    cartesian(
-      RELATIONS,
-      [1, 2, 3],
-      nonzero(6),
-      [-3, -2, -1, 1, 2, 3],
-      nonzero(6),
+  domain: () =>
+    filtered(
+      cartesian(
+        RELATIONS,
+        [1, 2, 3],
+        nonzero(6),
+        [-3, -2, -1, 1, 2, 3],
+        nonzero(6),
+      ),
+      ([r, a, b, c, d]) => {
+        if (a === Math.abs(c) || a + Math.abs(c) === 5 || !coprime(a, b))
+          return false;
+        if (a > Math.abs(c) && a * d - b * c <= 0) return false;
+        // 해가 한쪽으로만 뻗는 것은 조금만 둔다.
+        return oneIn(a > Math.abs(c) ? 1 : 8, r, a, b, c, d);
+      },
     ),
-    ([r, a, b, c, d]) => {
-      if (a === Math.abs(c) || a + Math.abs(c) === 5 || !coprime(a, b))
-        return false;
-      if (a > Math.abs(c) && a * d - b * c <= 0) return false;
-      // 해가 한쪽으로만 뻗는 것은 조금만 둔다.
-      return oneIn(a > Math.abs(c) ? 1 : 8, r, a, b, c, d);
-    },
-  ),
   prompt: ([r, a, b, c, d]) =>
     both((t) => `|${poly([a, b], t)}| ${rel(r, t)} ${poly([c, d], t)}`, ASK),
   solve: (v) => rangeAnswer(absoluteAgainstLine(v)),
@@ -228,10 +233,11 @@ const absoluteSum = defineHigh({
   id: "h1-inequality-absolute-sum",
   title: "절댓값 기호가 두 개인 부등식",
   description: "절댓값 안이 0이 되는 두 수를 기준으로 범위를 나눕니다.",
-  domain: filtered(
-    cartesian(RELATIONS, range(-4, 4), range(-4, 4), range(2, 12)),
-    ([, a, b, c]) => a < b && c > b - a,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(RELATIONS, range(-4, 4), range(-4, 4), range(2, 12)),
+      ([, a, b, c]) => a < b && c > b - a,
+    ),
   prompt: ([r, a, b, c]) =>
     both((t) => `${shifted(a)} + ${shifted(b)} ${rel(r, t)} ${c}`, ASK),
   solve: ([r, a, b, c]) =>
@@ -263,10 +269,11 @@ const quadraticInequality = defineHigh({
   id: "h1-inequality-quadratic",
   title: "이차부등식",
   description: "좌변을 인수분해해 두 근의 사이와 바깥을 가립니다.",
-  domain: filtered(
-    cartesian(RELATIONS, [1, -1], range(-5, 5), [1, 2, 3], range(-6, 6)),
-    ([, , p, s, t]) => coprime(s, t) && (s === 1 ? p < t : p * s !== t),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(RELATIONS, [1, -1], range(-5, 5), [1, 2, 3], range(-6, 6)),
+      ([, , p, s, t]) => coprime(s, t) && (s === 1 ? p < t : p * s !== t),
+    ),
   prompt: ([r, sign, p, s, t]) => quadraticPrompt(r, factorable(sign, p, s, t)),
   solve([r, sign, p, s, t]) {
     const ends = [point(p), point(t, s)].sort(
@@ -286,19 +293,20 @@ const surdInequality = defineHigh({
   title: "근의 공식을 쓰는 이차부등식",
   description: "인수분해되지 않으면 근의 공식으로 두 근을 구합니다.",
   // 식 하나에 부등호 하나만 짝짓는다.
-  domain: filtered(
-    cartesian(RELATIONS, [1, 2, 3], range(-6, 6), nonzero(7)),
-    ([r, a, b, c]) => {
-      const radicand = squareFree(b * b - 4 * a * c)[1];
-      return (
-        b * b > 4 * a * c &&
-        radicand > 1 &&
-        radicand <= 23 &&
-        gcd(gcd(BigInt(a), BigInt(b)), BigInt(c)) === BigInt(1) &&
-        (((a * 5 + b * 3 + c) % 4) + 4) % 4 === r
-      );
-    },
-  ),
+  domain: () =>
+    filtered(
+      cartesian(RELATIONS, [1, 2, 3], range(-6, 6), nonzero(7)),
+      ([r, a, b, c]) => {
+        const radicand = squareFree(b * b - 4 * a * c)[1];
+        return (
+          b * b > 4 * a * c &&
+          radicand > 1 &&
+          radicand <= 23 &&
+          gcd(gcd(BigInt(a), BigInt(b)), BigInt(c)) === BigInt(1) &&
+          (((a * 5 + b * 3 + c) % 4) + 4) % 4 === r
+        );
+      },
+    ),
   prompt: ([r, a, b, c]) => quadraticPrompt(r, [a, b, c]),
   solve([r, a, b, c]) {
     const [n, k, radicand, d] = quadraticRoots(a, b, c)[0];
@@ -316,25 +324,26 @@ const arrangedInequality = defineHigh({
   title: "정리하여 푸는 이차부등식",
   description: "모든 항을 한쪽으로 옮겨 정리한 뒤 인수분해합니다.",
   // (x − p)(sx − t) 의 양변에 gx² + ex + f 를 더해 쓴다.
-  domain: filtered(
-    cartesian(
-      RELATIONS,
-      range(-5, 5),
-      [1, 2, 3],
-      range(-6, 6),
-      [0, 1, -1],
-      nonzero(3),
-      [-4, -1, 2, 5],
+  domain: () =>
+    filtered(
+      cartesian(
+        RELATIONS,
+        range(-5, 5),
+        [1, 2, 3],
+        range(-6, 6),
+        [0, 1, -1],
+        nonzero(3),
+        [-4, -1, 2, 5],
+      ),
+      ([r, p, s, t, g, e, f]) =>
+        coprime(s, t) &&
+        (s === 1 ? p < t : p * s !== t) &&
+        s + g !== 0 &&
+        Math.abs(e - t - p * s) <= 9 &&
+        p * t + f !== 0 &&
+        Math.abs(p * t + f) <= 20 &&
+        oneIn(16, r, p, s, t, g, e, f),
     ),
-    ([r, p, s, t, g, e, f]) =>
-      coprime(s, t) &&
-      (s === 1 ? p < t : p * s !== t) &&
-      s + g !== 0 &&
-      Math.abs(e - t - p * s) <= 9 &&
-      p * t + f !== 0 &&
-      Math.abs(p * t + f) <= 20 &&
-      oneIn(16, r, p, s, t, g, e, f),
-  ),
   prompt: ([r, p, s, t, g, e, f]) =>
     both(
       (tex) =>
@@ -367,32 +376,33 @@ const specialInequality = defineHigh({
     "판별식이 0이거나 음수일 때 그래프와 x축의 위치 관계로 해를 구합니다.",
   // [관계, 부호, a, b, c] — 부호 · (ax² + bx + c), a > 0, 판별식 ≤ 0
   // «모든 실수» · «해는 없다»에 몰리지 않게, 판별식이 0 인 것 가운데 그 둘이 답인 것은 셋에 하나만 둔다.
-  domain: tuples(
-    RELATIONS.flatMap((r) =>
-      [1, -1].flatMap((sign) => [
-        ...[1, 2, 3].flatMap((m) =>
-          nonzero(5)
-            .filter((n) => {
-              const relation = sign > 0 ? r : flip(r);
-              const plain = relation === 0 || relation === 3;
-              return coprime(m, n) && (!plain || oneIn(3, r, sign, m, n));
-            })
-            .map((n) => [r, sign, m * m, -2 * m * n, n * n]),
-        ),
-        ...nonzero(4).flatMap((b) =>
-          range(1, 7)
-            .filter((c) => b * b < 4 * c && c <= (b * b) / 4 + 1.5)
-            .map((c) => [r, sign, 1, b, c]),
-        ),
-      ]),
-    ).filter(([r, sign, a, b, c]) => {
-      // 같은 식이 부등호와 부호만 바꿔 되풀이되지 않게 셋에 하나쯤만 둔다.
-      const relation = sign > 0 ? r : flip(r);
-      return b * b < 4 * a * c
-        ? oneIn(2, r + 3, sign, b, c)
-        : relation === 0 || relation === 3 || oneIn(2, r, sign + 5, a, b);
-    }),
-  ),
+  domain: () =>
+    tuples(
+      RELATIONS.flatMap((r) =>
+        [1, -1].flatMap((sign) => [
+          ...[1, 2, 3].flatMap((m) =>
+            nonzero(5)
+              .filter((n) => {
+                const relation = sign > 0 ? r : flip(r);
+                const plain = relation === 0 || relation === 3;
+                return coprime(m, n) && (!plain || oneIn(3, r, sign, m, n));
+              })
+              .map((n) => [r, sign, m * m, -2 * m * n, n * n]),
+          ),
+          ...nonzero(4).flatMap((b) =>
+            range(1, 7)
+              .filter((c) => b * b < 4 * c && c <= (b * b) / 4 + 1.5)
+              .map((c) => [r, sign, 1, b, c]),
+          ),
+        ]),
+      ).filter(([r, sign, a, b, c]) => {
+        // 같은 식이 부등호와 부호만 바꿔 되풀이되지 않게 셋에 하나쯤만 둔다.
+        const relation = sign > 0 ? r : flip(r);
+        return b * b < 4 * a * c
+          ? oneIn(2, r + 3, sign, b, c)
+          : relation === 0 || relation === 3 || oneIn(2, r, sign + 5, a, b);
+      }),
+    ),
   prompt: ([r, sign, a, b, c]) =>
     quadraticPrompt(r, [sign * a, sign * b, sign * c]),
   solve([r, sign, a, b, c]) {
@@ -421,15 +431,16 @@ const coefficientsFromRange = defineHigh({
   description:
     "부등식의 해의 경계가 되는 두 수가 이차방정식의 두 근임을 이용합니다.",
   // a = 1: x² + ax + b 의 a, b · 그 밖: ax² + bx + (상수) 의 a, b
-  domain: filtered(
-    cartesian(RELATIONS, range(-7, 7), range(-7, 7), [1, -1, -2, 2]),
-    ([r, p, q, a]) =>
-      p < q &&
-      p + q !== 0 &&
-      p * q !== 0 &&
-      (a === 1 || Math.abs(a * p * q) <= 20) &&
-      (((p * 3 + q + a) % 4) + 4) % 4 === r,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(RELATIONS, range(-7, 7), range(-7, 7), [1, -1, -2, 2]),
+      ([r, p, q, a]) =>
+        p < q &&
+        p + q !== 0 &&
+        p * q !== 0 &&
+        (a === 1 || Math.abs(a * p * q) <= 20) &&
+        (((p * 3 + q + a) % 4) + 4) % 4 === r,
+    ),
   prompt: ([r, p, q, a]) =>
     both(
       (t) => {
@@ -475,20 +486,21 @@ const alwaysTrue = defineHigh({
   title: "항상 성립하는 이차부등식의 조건",
   description: "모든 실수에서 성립하도록 판별식의 부호를 정합니다.",
   // [0, r, s, h] = x² + (k+s)x + h² · [1, r, p, q] = x² + 2kx + (p+q)k − pq
-  domain: tuples(
-    [2, 3].flatMap((r) => [
-      ...range(-4, 4).flatMap((s) =>
-        range(1, 6)
-          .filter((h) => (s + h + r) % 2 === 0)
-          .map((h) => [0, r, s, h]),
-      ),
-      ...range(-6, 5).flatMap((p) =>
-        range(p + 1, 6)
-          .filter((q) => (p + q + r) % 2 === 0)
-          .map((q) => [1, r, p, q]),
-      ),
-    ]),
-  ),
+  domain: () =>
+    tuples(
+      [2, 3].flatMap((r) => [
+        ...range(-4, 4).flatMap((s) =>
+          range(1, 6)
+            .filter((h) => (s + h + r) % 2 === 0)
+            .map((h) => [0, r, s, h]),
+        ),
+        ...range(-6, 5).flatMap((p) =>
+          range(p + 1, 6)
+            .filter((q) => (p + q + r) % 2 === 0)
+            .map((q) => [1, r, p, q]),
+        ),
+      ]),
+    ),
   prompt: ([mode, r, p, q]) =>
     both((t) => {
       const xx = t ? "x^{2}" : "x^2";
@@ -543,35 +555,36 @@ const quadraticSystem = defineHigh({
   title: "연립이차부등식",
   description: "부등식을 각각 풀어 수직선에서 공통부분을 찾습니다.",
   // [0, r, p, q, s, u, w] = 이차와 일차(wx − wu) · [1, r, p, q, s, u, v] = 이차 둘
-  domain: tuples(
-    [
-      ...cartesianList(
-        [0],
-        RELATIONS,
-        range(-4, 3),
-        range(-3, 5),
-        RELATIONS,
-        range(-3, 4),
-        [1, 2],
+  domain: () =>
+    tuples(
+      [
+        ...cartesianList(
+          [0],
+          RELATIONS,
+          range(-4, 3),
+          range(-3, 5),
+          RELATIONS,
+          range(-3, 4),
+          [1, 2],
+        ),
+        ...cartesianList(
+          [1],
+          RELATIONS,
+          range(-3, 3),
+          range(-2, 4),
+          RELATIONS,
+          range(-3, 3),
+          range(-2, 4),
+        ),
+      ].filter(
+        (v) =>
+          v[2] < v[3] &&
+          (v[0] === 0
+            ? v[5] !== 0
+            : v[5] < v[6] && v[2] * 10 + v[3] < v[5] * 10 + v[6]) &&
+          keepsSystem(v),
       ),
-      ...cartesianList(
-        [1],
-        RELATIONS,
-        range(-3, 3),
-        range(-2, 4),
-        RELATIONS,
-        range(-3, 3),
-        range(-2, 4),
-      ),
-    ].filter(
-      (v) =>
-        v[2] < v[3] &&
-        (v[0] === 0
-          ? v[5] !== 0
-          : v[5] < v[6] && v[2] * 10 + v[3] < v[5] * 10 + v[6]) &&
-        keepsSystem(v),
     ),
-  ),
   prompt: ([mode, r, p, q, s, u, w]) =>
     both(
       (t) =>

@@ -89,36 +89,37 @@ const substitution = defineHigh({
   title: "대입하여 구하는 극한값",
   description: "분모가 0이 되지 않으면 그대로 대입합니다.",
   // (ax² + bx + c)/(dx + e), x → p. d = 0, e = 1 이면 다항식이다.
-  domain: tuples(
-    [0, 1, 2, -1].flatMap((a) =>
-      range(-4, 5).flatMap((b) =>
-        range(-6, 6).flatMap((c) =>
-          [
-            [0, 1],
-            [1, 1],
-            [1, -2],
-            [1, 3],
-            [2, 1],
-            [2, -3],
-          ].flatMap(([d, e]) =>
-            range(-3, 4)
-              .filter(
-                (p) =>
-                  p !== 0 &&
-                  count([a, b]) > 0 &&
-                  (d > 0 || count([a, b, c]) > 1) &&
-                  d * p + e !== 0 &&
-                  // 분자와 분모가 같은 식으로 나누어지는 것은 약분하는 유형에서 다룬다.
-                  a * e * e - b * d * e + c * d * d !== 0 &&
-                  Math.abs(d * p + e) <= 7 &&
-                  thin(9, a, b, c, d, e, p),
-              )
-              .map((p) => [a, b, c, d, e, p]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, -1].flatMap((a) =>
+        range(-4, 5).flatMap((b) =>
+          range(-6, 6).flatMap((c) =>
+            [
+              [0, 1],
+              [1, 1],
+              [1, -2],
+              [1, 3],
+              [2, 1],
+              [2, -3],
+            ].flatMap(([d, e]) =>
+              range(-3, 4)
+                .filter(
+                  (p) =>
+                    p !== 0 &&
+                    count([a, b]) > 0 &&
+                    (d > 0 || count([a, b, c]) > 1) &&
+                    d * p + e !== 0 &&
+                    // 분자와 분모가 같은 식으로 나누어지는 것은 약분하는 유형에서 다룬다.
+                    a * e * e - b * d * e + c * d * d !== 0 &&
+                    Math.abs(d * p + e) <= 7 &&
+                    thin(9, a, b, c, d, e, p),
+                )
+                .map((p) => [a, b, c, d, e, p]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, d, e, p]) =>
     both((t) => {
       const top = poly([a, b, c], t);
@@ -156,37 +157,38 @@ const factorOnce = defineHigh({
   id: "calc-limit-factor",
   title: "인수분해하여 구하는 극한값",
   description: "분자와 분모의 공통인수를 약분한 다음 대입합니다.",
-  domain: tuples([
-    ...nonzero(5).flatMap((p) =>
-      [1, 2, 3].flatMap((a) =>
-        range(-7, 7).flatMap((b) =>
-          [0, 2]
-            .filter(
-              (mode) =>
-                a * p + b !== 0 &&
-                coprime(a, b) &&
-                Math.abs(p * b) <= 24 &&
-                thin(2, mode, p, a, b),
-            )
-            .map((mode) => [mode, p, a, b]),
+  domain: () =>
+    tuples([
+      ...nonzero(5).flatMap((p) =>
+        [1, 2, 3].flatMap((a) =>
+          range(-7, 7).flatMap((b) =>
+            [0, 2]
+              .filter(
+                (mode) =>
+                  a * p + b !== 0 &&
+                  coprime(a, b) &&
+                  Math.abs(p * b) <= 24 &&
+                  thin(2, mode, p, a, b),
+              )
+              .map((mode) => [mode, p, a, b]),
+          ),
         ),
       ),
-    ),
-    ...nonzero(5).map((p) => [1, p, 0, 0]),
-    ...nonzero(3).flatMap((p) =>
-      range(-4, 4).flatMap((a) =>
-        range(-5, 5)
-          .filter(
-            (b) =>
-              // x³ − p³ 은 꼴 1 이다.
-              !(a === p && b === p * p) &&
-              p * p + a * p + b !== 0 &&
-              thin(3, p, a, b),
-          )
-          .map((b) => [3, p, a, b]),
+      ...nonzero(5).map((p) => [1, p, 0, 0]),
+      ...nonzero(3).flatMap((p) =>
+        range(-4, 4).flatMap((a) =>
+          range(-5, 5)
+            .filter(
+              (b) =>
+                // x³ − p³ 은 꼴 1 이다.
+                !(a === p && b === p * p) &&
+                p * p + a * p + b !== 0 &&
+                thin(3, p, a, b),
+            )
+            .map((b) => [3, p, a, b]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: (v) =>
     both((t) => {
       const [top, bottom] = cancelled(v);
@@ -213,29 +215,30 @@ const factorBoth = defineHigh({
   title: "분자와 분모를 모두 인수분해하여 구하는 극한값",
   description: "공통인수를 약분한 다음 대입합니다.",
   // (x−p)(ax+b) / (x−p)(cx+d)
-  domain: tuples(
-    nonzero(4).flatMap((p) =>
-      [1, 2].flatMap((a) =>
-        range(-5, 5).flatMap((b) =>
-          [1, 2, 3].flatMap((c) =>
-            range(-5, 5)
-              .filter(
-                (d) =>
-                  a * p + b !== 0 &&
-                  c * p + d !== 0 &&
-                  a * d !== b * c &&
-                  coprime(a, b) &&
-                  coprime(c, d) &&
-                  Math.abs(p * b) <= 20 &&
-                  Math.abs(p * d) <= 20 &&
-                  thin(3, p, a, b, c, d),
-              )
-              .map((d) => [p, a, b, c, d]),
+  domain: () =>
+    tuples(
+      nonzero(4).flatMap((p) =>
+        [1, 2].flatMap((a) =>
+          range(-5, 5).flatMap((b) =>
+            [1, 2, 3].flatMap((c) =>
+              range(-5, 5)
+                .filter(
+                  (d) =>
+                    a * p + b !== 0 &&
+                    c * p + d !== 0 &&
+                    a * d !== b * c &&
+                    coprime(a, b) &&
+                    coprime(c, d) &&
+                    Math.abs(p * b) <= 20 &&
+                    Math.abs(p * d) <= 20 &&
+                    thin(3, p, a, b, c, d),
+                )
+                .map((d) => [p, a, b, c, d]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([p, a, b, c, d]) =>
     both(
       (t) =>
@@ -271,23 +274,24 @@ const rationalize = defineHigh({
   id: "calc-limit-rationalize",
   title: "유리화하여 구하는 극한값",
   description: "근호가 있는 쪽을 유리화하여 약분합니다.",
-  domain: tuples(
-    [0, 1, 2, 3].flatMap((mode) =>
-      [1, 2, 3].flatMap((k) =>
-        [1, 2, 3, 4, 5].flatMap((s) =>
-          range(-4, 6)
-            .filter(
-              (p) =>
-                (mode < 2 || p !== 0) &&
-                (mode < 2 || Math.abs(p * s) <= 6) &&
-                s * s - k * p !== 0 &&
-                Math.abs(s * s - k * p) <= 20,
-            )
-            .map((p) => [mode, k, s, p]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, 3].flatMap((mode) =>
+        [1, 2, 3].flatMap((k) =>
+          [1, 2, 3, 4, 5].flatMap((s) =>
+            range(-4, 6)
+              .filter(
+                (p) =>
+                  (mode < 2 || p !== 0) &&
+                  (mode < 2 || Math.abs(p * s) <= 6) &&
+                  s * s - k * p !== 0 &&
+                  Math.abs(s * s - k * p) <= 20,
+              )
+              .map((p) => [mode, k, s, p]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: (v) =>
     both((t) => {
       const { inside, line, surdOnTop } = surdParts(v);
@@ -319,35 +323,36 @@ const infiniteRatio = defineHigh({
   title: "무한대에서의 분수식의 극한값",
   description: "분모의 최고차항으로 분자와 분모를 나눕니다.",
   // [부호, a, b, c, d, e, f] (ax²+bx+c)/(dx²+ex+f)
-  domain: tuples(
-    [1, -1].flatMap((sign) =>
-      [0, 0, 1, 2, 3, 4, 6, -1, -2, -3].flatMap((a, i) =>
-        range(-3, 4).flatMap((b) =>
-          range(-3, 3).flatMap((c) =>
-            [0, 1, 2, 3, 4, -2].flatMap((d) =>
-              range(-3, 4).flatMap((e) =>
-                [-2, 1, 3]
-                  .filter(
-                    (f) =>
-                      i !== 1 &&
-                      count([a, b]) > 0 &&
-                      count([d, e]) > 0 &&
-                      // 분자의 차수가 분모의 차수보다 크지 않다.
-                      !(a !== 0 && d === 0) &&
-                      !(d === 0 && e < 0) &&
-                      count([a, b, c]) < 3 &&
-                      count([d, e, f]) < 3 &&
-                      count([a, b, c]) + count([d, e, f]) > 2 &&
-                      thin(21, sign, a, b, c, d, e, f),
-                  )
-                  .map((f) => [sign, a, b, c, d, e, f]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((sign) =>
+        [0, 0, 1, 2, 3, 4, 6, -1, -2, -3].flatMap((a, i) =>
+          range(-3, 4).flatMap((b) =>
+            range(-3, 3).flatMap((c) =>
+              [0, 1, 2, 3, 4, -2].flatMap((d) =>
+                range(-3, 4).flatMap((e) =>
+                  [-2, 1, 3]
+                    .filter(
+                      (f) =>
+                        i !== 1 &&
+                        count([a, b]) > 0 &&
+                        count([d, e]) > 0 &&
+                        // 분자의 차수가 분모의 차수보다 크지 않다.
+                        !(a !== 0 && d === 0) &&
+                        !(d === 0 && e < 0) &&
+                        count([a, b, c]) < 3 &&
+                        count([d, e, f]) < 3 &&
+                        count([a, b, c]) + count([d, e, f]) > 2 &&
+                        thin(21, sign, a, b, c, d, e, f),
+                    )
+                    .map((f) => [sign, a, b, c, d, e, f]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([sign, a, b, c, d, e, f]) =>
     both(
       (t) =>
@@ -373,27 +378,28 @@ const infiniteRadical = defineHigh({
   description:
     "분모의 최고차항으로 나누고, 근호 밖으로 나오는 식의 부호에 주의합니다.",
   // [부호, 꼴, a, b, c, d, e] 꼴 0 (ax+b)/(√(c²x²+d)+e) · 1 (√(c²x²+d)+e)/(ax+b)
-  domain: tuples(
-    [1, -1].flatMap((sign) =>
-      [0, 1].flatMap((mode) =>
-        [1, 2, 3, 4, 6, -2].flatMap((a) =>
-          [-1, 0, 2, 3].flatMap((b) =>
-            [1, 2, 3].flatMap((c) =>
-              [1, 2, 3, 5, -1].flatMap((d) =>
-                [-2, -1, 0, 1, 3]
-                  .filter(
-                    (e) =>
-                      (mode === 0 || (a !== -2 && b !== 0)) &&
-                      thin(4, sign, mode, a, b, c, d, e),
-                  )
-                  .map((e) => [sign, mode, a, b, c, d, e]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((sign) =>
+        [0, 1].flatMap((mode) =>
+          [1, 2, 3, 4, 6, -2].flatMap((a) =>
+            [-1, 0, 2, 3].flatMap((b) =>
+              [1, 2, 3].flatMap((c) =>
+                [1, 2, 3, 5, -1].flatMap((d) =>
+                  [-2, -1, 0, 1, 3]
+                    .filter(
+                      (e) =>
+                        (mode === 0 || (a !== -2 && b !== 0)) &&
+                        thin(4, sign, mode, a, b, c, d, e),
+                    )
+                    .map((e) => [sign, mode, a, b, c, d, e]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([sign, mode, a, b, c, d, e]) =>
     both((t) => {
       const r = `${root(poly([c * c, 0, d], t), t)}${tail(e)}`;
@@ -422,38 +428,40 @@ const infiniteDifference = defineHigh({
   title: "근호가 있는 식의 차의 극한값",
   description: "근호가 있는 식을 유리화하여 분수식으로 고칩니다.",
   // [꼴, k, a, b, c, d] 0 √(k²x²+ax+b) − kx · 1 √(x²+ax+b) − √(x²+cx+d) · 2 (x→−∞) √(k²x²+ax+b) + kx · 3 1/(√(k²x²+ax+b) − kx)
-  domain: tuples([
-    ...[0, 2, 3].flatMap((mode) =>
-      [1, 2, 3].flatMap((k) =>
-        nonzero(9).flatMap((a) =>
-          range(-3, 5)
-            // 근호 안이 완전제곱식이면 유리화할 것이 없다.
-            .filter(
-              (b) =>
-                a * a !== 4 * k * k * b && thin(k === 1 ? 2 : 4, mode, k, a, b),
-            )
-            .map((b) => [mode, k, a, b, 0, 0]),
+  domain: () =>
+    tuples([
+      ...[0, 2, 3].flatMap((mode) =>
+        [1, 2, 3].flatMap((k) =>
+          nonzero(9).flatMap((a) =>
+            range(-3, 5)
+              // 근호 안이 완전제곱식이면 유리화할 것이 없다.
+              .filter(
+                (b) =>
+                  a * a !== 4 * k * k * b &&
+                  thin(k === 1 ? 2 : 4, mode, k, a, b),
+              )
+              .map((b) => [mode, k, a, b, 0, 0]),
+          ),
         ),
       ),
-    ),
-    ...range(-6, 6).flatMap((a) =>
-      range(-6, 6).flatMap((c) =>
-        range(-2, 3).flatMap((b) =>
-          [0, 1, -2]
-            .filter(
-              (d) =>
-                a !== c &&
-                a * a !== 4 * b &&
-                c * c !== 4 * d &&
-                count([a, b]) > 0 &&
-                count([c, d]) > 0 &&
-                thin(5, a, b, c, d),
-            )
-            .map((d) => [1, 1, a, b, c, d]),
+      ...range(-6, 6).flatMap((a) =>
+        range(-6, 6).flatMap((c) =>
+          range(-2, 3).flatMap((b) =>
+            [0, 1, -2]
+              .filter(
+                (d) =>
+                  a !== c &&
+                  a * a !== 4 * b &&
+                  c * c !== 4 * d &&
+                  count([a, b]) > 0 &&
+                  count([c, d]) > 0 &&
+                  thin(5, a, b, c, d),
+              )
+              .map((d) => [1, 1, a, b, c, d]),
+          ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, k, a, b, c, d]) =>
     both((t) => {
       const r = root(poly([k * k, a, b], t), t);
@@ -488,18 +496,22 @@ const nested = defineHigh({
   title: "괄호 안을 통분하여 구하는 극한값",
   description: "괄호 안을 통분한 다음 약분합니다.",
   // 1/(x−p) · (k/(x+a) − k/(p+a))
-  domain: tuples(
-    range(-3, 4).flatMap((p) =>
-      range(-5, 6).flatMap((a) =>
-        nonzero(6)
-          .filter(
-            (k) =>
-              a !== 0 && Math.abs(p + a) > 1 && Math.abs(p + a) <= 6 && k > -4,
-          )
-          .map((k) => [p, a, k]),
+  domain: () =>
+    tuples(
+      range(-3, 4).flatMap((p) =>
+        range(-5, 6).flatMap((a) =>
+          nonzero(6)
+            .filter(
+              (k) =>
+                a !== 0 &&
+                Math.abs(p + a) > 1 &&
+                Math.abs(p + a) <= 6 &&
+                k > -4,
+            )
+            .map((k) => [p, a, k]),
+        ),
       ),
     ),
-  ),
   prompt: ([p, a, k]) =>
     both((t) => {
       const [n, d] = q(k, p + a);
@@ -526,24 +538,25 @@ const oneSided = defineHigh({
   title: "절댓값이 있는 식의 좌극한과 우극한",
   description: "다가가는 쪽에서 절댓값 안의 부호를 정합니다.",
   // [방향, 꼴, p, r, k] 꼴 0 k(x−p)(x−r)/|x−p| · 1 |(x−p)(x−r)|/(x−p)
-  domain: tuples(
-    [1, -1].flatMap((side) =>
-      [0, 1].flatMap((mode) =>
-        range(-5, 5).flatMap((p) =>
-          range(-6, 6).flatMap((r) =>
-            [1, 2, -1]
-              .filter(
-                (k) =>
-                  r !== p &&
-                  (mode === 0 || k === 1) &&
-                  thin(2, side, mode, p, r, k),
-              )
-              .map((k) => [side, mode, p, r, k]),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((side) =>
+        [0, 1].flatMap((mode) =>
+          range(-5, 5).flatMap((p) =>
+            range(-6, 6).flatMap((r) =>
+              [1, 2, -1]
+                .filter(
+                  (k) =>
+                    r !== p &&
+                    (mode === 0 || k === 1) &&
+                    thin(2, side, mode, p, r, k),
+                )
+                .map((k) => [side, mode, p, r, k]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([side, mode, p, r, k]) =>
     both((t) => {
       const top = poly(expand([k], [1, -p], [1, -r]), t);
@@ -581,30 +594,31 @@ const piecewiseLimit = defineHigh({
   title: "구간마다 다르게 정의된 함수의 좌극한과 우극한",
   description: "왼쪽과 오른쪽에서 쓰는 식을 구별하여 대입합니다.",
   // 왼쪽 ax²+bx+c, 오른쪽 dx+e, 경계 m, 등호가 있는 쪽(0 왼쪽 · 1 오른쪽)
-  domain: tuples(
-    [0, 1, -1].flatMap((a) =>
-      range(-3, 3).flatMap((b) =>
-        range(-4, 4).flatMap((c) =>
-          range(-3, 3).flatMap((d) =>
-            range(-4, 5).flatMap((e) =>
-              range(-2, 3).flatMap((m) =>
-                [0, 1]
-                  .filter(
-                    (closed) =>
-                      count([a, b]) > 0 &&
-                      d !== 0 &&
-                      m !== 0 &&
-                      a * m * m + b * m + c !== d * m + e &&
-                      thin(60, a, b, c, d, e, m, closed),
-                  )
-                  .map((closed) => [a, b, c, d, e, m, closed]),
+  domain: () =>
+    tuples(
+      [0, 1, -1].flatMap((a) =>
+        range(-3, 3).flatMap((b) =>
+          range(-4, 4).flatMap((c) =>
+            range(-3, 3).flatMap((d) =>
+              range(-4, 5).flatMap((e) =>
+                range(-2, 3).flatMap((m) =>
+                  [0, 1]
+                    .filter(
+                      (closed) =>
+                        count([a, b]) > 0 &&
+                        d !== 0 &&
+                        m !== 0 &&
+                        a * m * m + b * m + c !== d * m + e &&
+                        thin(60, a, b, c, d, e, m, closed),
+                    )
+                    .map((closed) => [a, b, c, d, e, m, closed]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, d, e, m, closed]) =>
     both(
       (t) =>
@@ -639,29 +653,30 @@ const givenLimits = defineHigh({
   description:
     "극한값이 존재하는 두 함수의 합, 차, 곱, 몫의 극한은 극한값끼리 계산합니다.",
   // lim f = A, lim g = B. [꼴, p, A, B, m, n] 0 {mf+ng} · 1 (mf+n)/(g) · 2 f·(g+m)... 끝은 n
-  domain: tuples(
-    [0, 1, 2, 3].flatMap((mode) =>
-      [0, 1, 2, 3, -1].flatMap((p) =>
-        nonzero(5).flatMap((A) =>
-          nonzero(5).flatMap((B) =>
-            [1, 2, 3, -2].flatMap((m) =>
-              nonzero(3)
-                .filter(
-                  (n) =>
-                    (mode !== 0 || m > 0) &&
-                    (mode !== 1 || (m > 0 && m * A + n !== 0)) &&
-                    (mode !== 2 || (m * B + n !== 0 && m > 0)) &&
-                    // 꼴 3: lim f = A, lim (mf + ng) = B 에서 lim g
-                    (mode !== 3 || (m > 0 && n !== 0)) &&
-                    thin(18, mode, p, A, B, m, n),
-                )
-                .map((n) => [mode, p, A, B, m, n]),
+  domain: () =>
+    tuples(
+      [0, 1, 2, 3].flatMap((mode) =>
+        [0, 1, 2, 3, -1].flatMap((p) =>
+          nonzero(5).flatMap((A) =>
+            nonzero(5).flatMap((B) =>
+              [1, 2, 3, -2].flatMap((m) =>
+                nonzero(3)
+                  .filter(
+                    (n) =>
+                      (mode !== 0 || m > 0) &&
+                      (mode !== 1 || (m > 0 && m * A + n !== 0)) &&
+                      (mode !== 2 || (m * B + n !== 0 && m > 0)) &&
+                      // 꼴 3: lim f = A, lim (mf + ng) = B 에서 lim g
+                      (mode !== 3 || (m > 0 && n !== 0)) &&
+                      thin(18, mode, p, A, B, m, n),
+                  )
+                  .map((n) => [mode, p, A, B, m, n]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt([mode, p, A, B, m, n]) {
     const lead = m === 1 ? "" : String(m);
     const size = Math.abs(n) === 1 ? "" : String(Math.abs(n));
@@ -720,31 +735,32 @@ const ratio = defineHigh({
   title: "주어진 극한값으로 구하는 극한값",
   description: "주어진 꼴이 나오도록 식을 바꿉니다.",
   // [0, p, k, …] f/(x−p) → k 일 때 f/(x²−p²) · [1, p, k] 일 때 (x²−p²)/f · [2, 0, k, a, b, c, d] f/x → k 일 때 (ax+bf)/(cx+df)
-  domain: tuples([
-    ...[0, 1].flatMap((mode) =>
-      nonzero(5).flatMap((p) =>
-        nonzero(9).map((k) => [mode, p, k, 0, 0, 0, 0]),
+  domain: () =>
+    tuples([
+      ...[0, 1].flatMap((mode) =>
+        nonzero(5).flatMap((p) =>
+          nonzero(9).map((k) => [mode, p, k, 0, 0, 0, 0]),
+        ),
       ),
-    ),
-    ...nonzero(5).flatMap((k) =>
-      [1, 2, 3, 5].flatMap((a) =>
-        [1, 2, -1, 3].flatMap((b) =>
-          [1, 2, 4].flatMap((c) =>
-            [1, 2, -1, -3]
-              .filter(
-                (d) =>
-                  c + d * k !== 0 &&
-                  a + b * k !== 0 &&
-                  a * d !== b * c &&
-                  Math.abs(c + d * k) <= 9 &&
-                  thin(3, k, a, b, c, d),
-              )
-              .map((d) => [2, 0, k, a, b, c, d]),
+      ...nonzero(5).flatMap((k) =>
+        [1, 2, 3, 5].flatMap((a) =>
+          [1, 2, -1, 3].flatMap((b) =>
+            [1, 2, 4].flatMap((c) =>
+              [1, 2, -1, -3]
+                .filter(
+                  (d) =>
+                    c + d * k !== 0 &&
+                    a + b * k !== 0 &&
+                    a * d !== b * c &&
+                    Math.abs(c + d * k) <= 9 &&
+                    thin(3, k, a, b, c, d),
+                )
+                .map((d) => [2, 0, k, a, b, c, d]),
+            ),
           ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt([mode, p, k, a, b, c, d]) {
     const line = (t: boolean) => (p ? poly([1, -p], t) : "x");
     const later = (n: number) =>
@@ -792,25 +808,26 @@ const findTwo = defineHigh({
   description:
     "극한값이 존재하고 분모가 0에 가까워지면 분자도 0에 가까워집니다.",
   // [0, m, p, k] (mx²+ax+b)/(x−p) = k · [1, 1, p, k] (x−p)/(x²+ax+b) = 1/k · [2, s, p, k] (a√(x+c)+b)/(x−p) = k, c = s² − p
-  domain: tuples([
-    ...[1, 2, -1].flatMap((m) =>
-      nonzero(5).flatMap((p) =>
-        nonzero(8)
-          .filter((k) => k !== 2 * m * p && thin(2, m, p, k))
-          .map((k) => [0, m, p, k]),
+  domain: () =>
+    tuples([
+      ...[1, 2, -1].flatMap((m) =>
+        nonzero(5).flatMap((p) =>
+          nonzero(8)
+            .filter((k) => k !== 2 * m * p && thin(2, m, p, k))
+            .map((k) => [0, m, p, k]),
+        ),
       ),
-    ),
-    ...nonzero(4).flatMap((p) =>
-      nonzero(7)
-        .filter((k) => k !== 2 * p && Math.abs(k) > 1)
-        .map((k) => [1, 1, p, k]),
-    ),
-    ...[1, 2, 3].flatMap((s) =>
-      range(-3, 5).flatMap((p) =>
-        s * s === p ? [] : [1, 2, -1, 3].map((k) => [2, s, p, k]),
+      ...nonzero(4).flatMap((p) =>
+        nonzero(7)
+          .filter((k) => k !== 2 * p && Math.abs(k) > 1)
+          .map((k) => [1, 1, p, k]),
       ),
-    ),
-  ]),
+      ...[1, 2, 3].flatMap((s) =>
+        range(-3, 5).flatMap((p) =>
+          s * s === p ? [] : [1, 2, -1, 3].map((k) => [2, s, p, k]),
+        ),
+      ),
+    ]),
   prompt: ([mode, m, p, k]) =>
     both((t) => {
       const line = poly([1, -p], t);
@@ -856,35 +873,38 @@ const findFunction = defineHigh({
   title: "극한값으로 다항함수 구하기",
   description: "차수와 최고차항의 계수를 먼저 정하고 인수를 찾습니다.",
   // 꼴 0 의 첫 조건은 f/(dx² + ex + g), 꼴 1 은 (f − x³)/x² 이다.
-  domain: tuples([
-    ...[1, 2, 3, -1, -2].flatMap((m) =>
-      range(-3, 4).flatMap((p) =>
-        range(-4, 5).flatMap((r) =>
-          [
-            [1, 0, 0],
-            [1, 0, 1],
-            [1, 2, 0],
-            [1, -1, 3],
-          ]
-            .filter(
-              ([, e, g]) =>
-                p !== r && Math.abs(m * p * r) <= 24 && thin(4, m, p, r, e, g),
-            )
-            .map(([d, e, g]) => [0, m, p, r, d, e, g]),
+  domain: () =>
+    tuples([
+      ...[1, 2, 3, -1, -2].flatMap((m) =>
+        range(-3, 4).flatMap((p) =>
+          range(-4, 5).flatMap((r) =>
+            [
+              [1, 0, 0],
+              [1, 0, 1],
+              [1, 2, 0],
+              [1, -1, 3],
+            ]
+              .filter(
+                ([, e, g]) =>
+                  p !== r &&
+                  Math.abs(m * p * r) <= 24 &&
+                  thin(4, m, p, r, e, g),
+              )
+              .map(([d, e, g]) => [0, m, p, r, d, e, g]),
+          ),
         ),
       ),
-    ),
-    ...nonzero(6).flatMap((a) =>
-      nonzero(2).flatMap((p) =>
-        nonzero(9)
-          .filter((L) => {
-            const c = hiddenFunction([1, a, p, L]);
-            return Math.abs(c[3]) <= 24 && thin(2, a, p, L);
-          })
-          .map((L) => [1, a, p, L, 0, 0, 0]),
+      ...nonzero(6).flatMap((a) =>
+        nonzero(2).flatMap((p) =>
+          nonzero(9)
+            .filter((L) => {
+              const c = hiddenFunction([1, a, p, L]);
+              return Math.abs(c[3]) <= 24 && thin(2, a, p, L);
+            })
+            .map((L) => [1, a, p, L, 0, 0, 0]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, m, p, r, d, e, g]) =>
     both(
       (t) =>
@@ -960,53 +980,55 @@ const divergent = defineHigh({
   id: "calc-limit-divergent",
   title: "양의 무한대나 음의 무한대로 발산하는 극한",
   description: "분자와 분모의 부호나 최고차항의 부호를 살핍니다.",
-  domain: tuples([
-    ...range(-4, 5).flatMap((p) =>
-      [0, 1, 2, -1].flatMap((k) =>
-        range(-5, 5)
-          .filter(
-            (b) => k * p + b !== 0 && count([k, b]) > 0 && thin(3, 0, p, k, b),
-          )
-          .map((b) => [0, p, k, b, 0, 0]),
-      ),
-    ),
-    ...[1, -1].flatMap((s) =>
-      range(-4, 5).flatMap((p) =>
-        [0, 1, 2, -1].flatMap((a) =>
-          range(-5, 5)
-            .filter((b) => a * p + b !== 0 && thin(4, 3, s, p, a, b))
-            .map((b) => [3, s, p, a, b, 0]),
-        ),
-      ),
-    ),
-    ...[1, -1].flatMap((s) =>
-      [0, 1, 2, -1, -2].flatMap((a) =>
-        range(-4, 4).flatMap((b) =>
+  domain: () =>
+    tuples([
+      ...range(-4, 5).flatMap((p) =>
+        [0, 1, 2, -1].flatMap((k) =>
           range(-5, 5)
             .filter(
-              (c) =>
-                count([a, b]) > 0 &&
-                count([a, b, c]) > 1 &&
-                thin(5, s, a, b, c),
+              (b) =>
+                k * p + b !== 0 && count([k, b]) > 0 && thin(3, 0, p, k, b),
             )
-            .map((c) => [1, s, a, b, c, 0]),
+            .map((b) => [0, p, k, b, 0, 0]),
         ),
       ),
-    ),
-    ...[1, -1].flatMap((s) =>
-      [1, 2, -1, -2].flatMap((a) =>
-        range(-3, 3).flatMap((b) =>
-          range(-4, 4).flatMap((c) =>
-            nonzero(3)
-              .filter(
-                (d) => a * d * d - b * d + c !== 0 && thin(14, s, a, b, c, d),
-              )
-              .map((d) => [2, s, a, b, c, d]),
+      ...[1, -1].flatMap((s) =>
+        range(-4, 5).flatMap((p) =>
+          [0, 1, 2, -1].flatMap((a) =>
+            range(-5, 5)
+              .filter((b) => a * p + b !== 0 && thin(4, 3, s, p, a, b))
+              .map((b) => [3, s, p, a, b, 0]),
           ),
         ),
       ),
-    ),
-  ]),
+      ...[1, -1].flatMap((s) =>
+        [0, 1, 2, -1, -2].flatMap((a) =>
+          range(-4, 4).flatMap((b) =>
+            range(-5, 5)
+              .filter(
+                (c) =>
+                  count([a, b]) > 0 &&
+                  count([a, b, c]) > 1 &&
+                  thin(5, s, a, b, c),
+              )
+              .map((c) => [1, s, a, b, c, 0]),
+          ),
+        ),
+      ),
+      ...[1, -1].flatMap((s) =>
+        [1, 2, -1, -2].flatMap((a) =>
+          range(-3, 3).flatMap((b) =>
+            range(-4, 4).flatMap((c) =>
+              nonzero(3)
+                .filter(
+                  (d) => a * d * d - b * d + c !== 0 && thin(14, s, a, b, c, d),
+                )
+                .map((d) => [2, s, a, b, c, d]),
+            ),
+          ),
+        ),
+      ),
+    ]),
   prompt: (v) =>
     both((t) => {
       const [mode, s, a, b, c, d] = v;
@@ -1064,30 +1086,31 @@ const exists = defineHigh({
   title: "극한값이 존재하도록 하는 미지수",
   description: "좌극한과 우극한이 같아야 합니다.",
   // [꼴, b, c, d, e, m, a] 0 ax + b | cx² + dx + e · 1 cx² + dx + e | x² + ax + b
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      range(-5, 5).flatMap((b) =>
-        [0, 1, -1].flatMap((c) =>
-          range(-4, 4).flatMap((d) =>
-            range(-5, 5).flatMap((e) =>
-              nonzero(3).flatMap((m) => {
-                const other = at([c, d, e], m);
-                const a = (other - b - (mode ? m * m : 0)) / m;
-                return Number.isInteger(a) &&
-                  a !== 0 &&
-                  Math.abs(a) <= 10 &&
-                  b !== e &&
-                  count([c, d]) > 0 &&
-                  thin(29, mode, b, c, d, e, m)
-                  ? [[mode, b, c, d, e, m, a]]
-                  : [];
-              }),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        range(-5, 5).flatMap((b) =>
+          [0, 1, -1].flatMap((c) =>
+            range(-4, 4).flatMap((d) =>
+              range(-5, 5).flatMap((e) =>
+                nonzero(3).flatMap((m) => {
+                  const other = at([c, d, e], m);
+                  const a = (other - b - (mode ? m * m : 0)) / m;
+                  return Number.isInteger(a) &&
+                    a !== 0 &&
+                    Math.abs(a) <= 10 &&
+                    b !== e &&
+                    count([c, d]) > 0 &&
+                    thin(29, mode, b, c, d, e, m)
+                    ? [[mode, b, c, d, e, m, a]]
+                    : [];
+                }),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, b, c, d, e, m]) =>
     both(
       (t) => {
@@ -1123,29 +1146,32 @@ const squeeze = defineHigh({
   title: "부등식으로 구하는 극한값",
   description: "양쪽의 극한값이 같으면 가운데의 극한값도 같습니다.",
   // [0, a, b, c, d, e] (ax²+b)/(dx²+e) ≤ f ≤ (ax²+c)/(dx²+e) · [1, p, m, n, k, 0] mx+n ≤ f ≤ mx+n+k(x−p)²
-  domain: tuples([
-    ...[1, 2, 3, 4, 6].flatMap((a) =>
-      range(-4, 3).flatMap((b) =>
-        range(b + 1, 6).flatMap((c) =>
-          [1, 2, 3].flatMap((d) =>
-            [1, 2, 3]
-              .filter(
-                (e) =>
-                  c * d !== a * e && b * d !== a * e && thin(4, a, b, c, d, e),
-              )
-              .map((e) => [0, a, b, c, d, e]),
+  domain: () =>
+    tuples([
+      ...[1, 2, 3, 4, 6].flatMap((a) =>
+        range(-4, 3).flatMap((b) =>
+          range(b + 1, 6).flatMap((c) =>
+            [1, 2, 3].flatMap((d) =>
+              [1, 2, 3]
+                .filter(
+                  (e) =>
+                    c * d !== a * e &&
+                    b * d !== a * e &&
+                    thin(4, a, b, c, d, e),
+                )
+                .map((e) => [0, a, b, c, d, e]),
+            ),
           ),
         ),
       ),
-    ),
-    ...nonzero(4).flatMap((p) =>
-      nonzero(5).flatMap((m) =>
-        range(-5, 5)
-          .filter((n) => thin(2, p, m, n))
-          .map((n) => [1, p, m, n, 1, 0]),
+      ...nonzero(4).flatMap((p) =>
+        nonzero(5).flatMap((m) =>
+          range(-5, 5)
+            .filter((n) => thin(2, p, m, n))
+            .map((n) => [1, p, m, n, 1, 0]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt([mode, a, b, c, d, e]) {
     const between = (low: string, high: string, t: boolean) =>
       `${low} ${relationText(1, t)} f(x) ${relationText(1, t)} ${high}`;
@@ -1197,37 +1223,38 @@ const oneConstant = defineHigh({
   title: "연속이 되도록 하는 미지수",
   description: "경계에서 왼쪽의 식과 오른쪽의 식의 값을 같게 놓습니다.",
   // [꼴, b, c, d, e, m, a] 꼴 0: ax + b (x < m), cx² + dx + e (x ≥ m) · 1: x² + a (x < m) · 2: 오른쪽 cx² + ax + e, 왼쪽 bx + d
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      nonzero(5).flatMap((b) =>
-        [0, 1, -1, 2].flatMap((c) =>
-          range(-3, 4).flatMap((d) =>
-            range(-5, 5).flatMap((e) =>
-              nonzero(3).flatMap((m) => {
-                const right = at([c, d, e], m);
-                const a =
-                  mode === 0
-                    ? (right - b) / m
-                    : mode === 1
-                      ? right - m * m
-                      : (b * m + d - c * m * m - e) / m;
-                return Number.isInteger(a) &&
-                  a !== 0 &&
-                  Math.abs(a) <= 12 &&
-                  (mode === 2 ? c !== 0 && e !== 0 : count([c, d]) > 0) &&
-                  (mode !== 1 || b === 1) &&
-                  // 상수항이 같으면 계수만 맞추고 끝난다.
-                  (mode === 1 || (mode ? d : b) !== e) &&
-                  thin(mode === 1 ? 8 : 24, mode, b, c, d, e, m)
-                  ? [[mode, b, c, d, e, m, a]]
-                  : [];
-              }),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        nonzero(5).flatMap((b) =>
+          [0, 1, -1, 2].flatMap((c) =>
+            range(-3, 4).flatMap((d) =>
+              range(-5, 5).flatMap((e) =>
+                nonzero(3).flatMap((m) => {
+                  const right = at([c, d, e], m);
+                  const a =
+                    mode === 0
+                      ? (right - b) / m
+                      : mode === 1
+                        ? right - m * m
+                        : (b * m + d - c * m * m - e) / m;
+                  return Number.isInteger(a) &&
+                    a !== 0 &&
+                    Math.abs(a) <= 12 &&
+                    (mode === 2 ? c !== 0 && e !== 0 : count([c, d]) > 0) &&
+                    (mode !== 1 || b === 1) &&
+                    // 상수항이 같으면 계수만 맞추고 끝난다.
+                    (mode === 1 || (mode ? d : b) !== e) &&
+                    thin(mode === 1 ? 8 : 24, mode, b, c, d, e, m)
+                    ? [[mode, b, c, d, e, m, a]]
+                    : [];
+                }),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, b, c, d, e, m]) =>
     both((t) => {
       const square = poly([c, 0, 0], t);
@@ -1259,20 +1286,21 @@ const hole = defineHigh({
   title: "한 점에서 따로 정한 함수의 연속",
   description: "그 점에서의 극한값과 함숫값을 같게 놓습니다.",
   // [0, p, m, r] m(x−p)(x−r)/(x−p) · [1, p, k, s] (√(kx + s² − kp) − s)/(x−p)
-  domain: tuples([
-    ...nonzero(5).flatMap((p) =>
-      [1, 2, 3].flatMap((m) =>
-        range(-6, 6)
-          .filter((r) => r !== p && Math.abs(m * p * r) <= 24)
-          .map((r) => [0, p, m, r]),
+  domain: () =>
+    tuples([
+      ...nonzero(5).flatMap((p) =>
+        [1, 2, 3].flatMap((m) =>
+          range(-6, 6)
+            .filter((r) => r !== p && Math.abs(m * p * r) <= 24)
+            .map((r) => [0, p, m, r]),
+        ),
       ),
-    ),
-    ...nonzero(4).flatMap((p) =>
-      [1, 2].flatMap((k) =>
-        [1, 2, 3].filter((s) => s * s !== k * p).map((s) => [1, p, k, s]),
+      ...nonzero(4).flatMap((p) =>
+        [1, 2].flatMap((k) =>
+          [1, 2, 3].filter((s) => s * s !== k * p).map((s) => [1, p, k, s]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, p, m, r]) =>
     both((t) => {
       const top = mode
@@ -1308,27 +1336,28 @@ const twoConstants = defineHigh({
   title: "연속이 되도록 하는 두 미지수",
   description: "극한값이 있을 조건과 함숫값이 같을 조건을 차례로 씁니다.",
   // [0, m, p, k] (mx²+ax+b)/(x−p), 함숫값 k · [1, m, p, r, k] (mx²+ax+c)/(x−p), 함숫값 b, c = mpr
-  domain: tuples([
-    ...[1, 2, 3].flatMap((m) =>
-      nonzero(5).flatMap((p) =>
-        nonzero(9)
-          .filter(
-            (k) =>
-              k !== 2 * m * p &&
-              Math.abs(p * (k - m * p)) <= 60 &&
-              thin(2, m, p, k),
-          )
-          .map((k) => [0, m, p, k]),
+  domain: () =>
+    tuples([
+      ...[1, 2, 3].flatMap((m) =>
+        nonzero(5).flatMap((p) =>
+          nonzero(9)
+            .filter(
+              (k) =>
+                k !== 2 * m * p &&
+                Math.abs(p * (k - m * p)) <= 60 &&
+                thin(2, m, p, k),
+            )
+            .map((k) => [0, m, p, k]),
+        ),
       ),
-    ),
-    ...[1, 2].flatMap((m) =>
-      nonzero(4).flatMap((p) =>
-        nonzero(6)
-          .filter((r) => r !== p && r !== -p && Math.abs(m * p * r) <= 24)
-          .map((r) => [1, m, p, r]),
+      ...[1, 2].flatMap((m) =>
+        nonzero(4).flatMap((p) =>
+          nonzero(6)
+            .filter((r) => r !== p && r !== -p && Math.abs(m * p * r) <= 24)
+            .map((r) => [1, m, p, r]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, m, p, k]) =>
     both(
       (t) =>
@@ -1375,22 +1404,23 @@ const quotient = defineHigh({
   title: "등식으로 주어진 연속함수의 함숫값",
   description: "연속이면 함숫값이 극한값과 같음을 이용합니다.",
   // [0, p, r, m] (x−p)f = m(x−p)(x−r), x 의 계수를 a 로 감춘다 · [1, p, b, c] (x−p)f = (x−p)(x²+bx+c)
-  domain: tuples([
-    ...nonzero(5).flatMap((p) =>
-      nonzero(6).flatMap((r) =>
-        [1, 2, 3]
-          .filter((m) => r !== p && r !== -p && Math.abs(m * p * r) <= 30)
-          .map((m) => [0, p, r, m]),
+  domain: () =>
+    tuples([
+      ...nonzero(5).flatMap((p) =>
+        nonzero(6).flatMap((r) =>
+          [1, 2, 3]
+            .filter((m) => r !== p && r !== -p && Math.abs(m * p * r) <= 30)
+            .map((m) => [0, p, r, m]),
+        ),
       ),
-    ),
-    ...nonzero(3).flatMap((p) =>
-      range(-3, 4).flatMap((b) =>
-        range(-4, 5)
-          .filter((c) => count([b, c]) > 0 && thin(2, p, b, c))
-          .map((c) => [1, p, b, c]),
+      ...nonzero(3).flatMap((p) =>
+        range(-3, 4).flatMap((b) =>
+          range(-4, 5)
+            .filter((c) => count([b, c]) > 0 && thin(2, p, b, c))
+            .map((c) => [1, p, b, c]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, p, y, z]) =>
     both(
       (t) =>
@@ -1430,17 +1460,18 @@ const discontinuities = defineHigh({
   title: "불연속이 되는 점 찾기",
   description: "분모를 0으로 하는 값에서는 함수가 정의되지 않습니다.",
   // 분자 ax + b, 분모 k(x−p)(x−r)
-  domain: tuples(
-    range(-6, 5).flatMap((p) =>
-      range(p + 1, 6).flatMap((r) =>
-        [1, 2, 3].flatMap((a) =>
-          range(-4, 5)
-            .filter((b) => coprime(a, b) && thin(4, p, r, a, b))
-            .map((b) => [p, r, a, b]),
+  domain: () =>
+    tuples(
+      range(-6, 5).flatMap((p) =>
+        range(p + 1, 6).flatMap((r) =>
+          [1, 2, 3].flatMap((a) =>
+            range(-4, 5)
+              .filter((b) => coprime(a, b) && thin(4, p, r, a, b))
+              .map((b) => [p, r, a, b]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([p, r, a, b]) =>
     both(
       (t) =>
@@ -1468,29 +1499,30 @@ const closedInterval = defineHigh({
   title: "닫힌구간에서의 유리함수의 최댓값과 최솟값",
   description: "구간에서 연속이고 증가하는지 감소하는지 봅니다.",
   // (ax + b)/(x − c), [low, high]
-  domain: tuples(
-    range(-2, 3).flatMap((a) =>
-      range(-6, 6).flatMap((b) =>
-        range(-4, 4).flatMap((c) =>
-          range(-4, 4).flatMap((low) =>
-            [1, 2, 3, 4]
-              .filter((w) => {
-                const high = low + w;
-                return (
-                  count([a, b]) > 0 &&
-                  a * c + b !== 0 &&
-                  (c < low || c > high) &&
-                  Math.abs(low - c) <= 5 &&
-                  Math.abs(high - c) <= 5 &&
-                  thin(12, a, b, c, low, w)
-                );
-              })
-              .map((w) => [a, b, c, low, low + w]),
+  domain: () =>
+    tuples(
+      range(-2, 3).flatMap((a) =>
+        range(-6, 6).flatMap((b) =>
+          range(-4, 4).flatMap((c) =>
+            range(-4, 4).flatMap((low) =>
+              [1, 2, 3, 4]
+                .filter((w) => {
+                  const high = low + w;
+                  return (
+                    count([a, b]) > 0 &&
+                    a * c + b !== 0 &&
+                    (c < low || c > high) &&
+                    Math.abs(low - c) <= 5 &&
+                    Math.abs(high - c) <= 5 &&
+                    thin(12, a, b, c, low, w)
+                  );
+                })
+                .map((w) => [a, b, c, low, low + w]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, low, high]) =>
     both(
       (t) => `f(x)=${over(poly(trim([a, b]), t), poly([1, -c], t), t)}`,

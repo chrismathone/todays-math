@@ -1,7 +1,7 @@
 import type { ArithmeticV2Definition } from "../../types";
 import { coprime, listed, surd } from "./algebraShared";
 import { limit, thin } from "./calculusShared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { TREND, trendMatches } from "./sequenceLimits";
 import {
   ALPHA,
@@ -104,30 +104,31 @@ const exponentialInfinity = expLog(
   "calc2-exp-limit-infinity",
   "지수함수의 극한",
   "x가 한없이 커지면 밑이 가장 큰 항으로, 한없이 작아지면 밑이 가장 작은 항으로 나눕니다.",
-  [1, -1].flatMap((side) =>
-    [3, 4, 5, 6, 7].flatMap((p) =>
-      [2, 3, 4, 5]
-        .filter((r) => r < p)
-        .flatMap((r) =>
-          [0, 1].flatMap((s) =>
-            [1, 2, 3, -1, -2].flatMap((a) =>
-              [1, -1, 2, 3, -2, -3, 4, 5]
-                .filter(
-                  (b) =>
-                    (side < 0 || s === 1 || a !== 1) &&
-                    (side > 0 || b !== 1) &&
-                    // 분자가 분모의 몇 배일 뿐인 것과 2·2^x 꼴은 뺀다.
-                    a * p ** s !== b &&
-                    Math.abs(a) !== p &&
-                    Math.abs(b) !== r &&
-                    thin(5, side, p, r, s, a, b),
-                )
-                .map((b) => [side, p, r, s, a, b]),
+  () =>
+    [1, -1].flatMap((side) =>
+      [3, 4, 5, 6, 7].flatMap((p) =>
+        [2, 3, 4, 5]
+          .filter((r) => r < p)
+          .flatMap((r) =>
+            [0, 1].flatMap((s) =>
+              [1, 2, 3, -1, -2].flatMap((a) =>
+                [1, -1, 2, 3, -2, -3, 4, 5]
+                  .filter(
+                    (b) =>
+                      (side < 0 || s === 1 || a !== 1) &&
+                      (side > 0 || b !== 1) &&
+                      // 분자가 분모의 몇 배일 뿐인 것과 2·2^x 꼴은 뺀다.
+                      a * p ** s !== b &&
+                      Math.abs(a) !== p &&
+                      Math.abs(b) !== r &&
+                      thin(5, side, p, r, s, a, b),
+                  )
+                  .map((b) => [side, p, r, s, a, b]),
+              ),
             ),
           ),
-        ),
+      ),
     ),
-  ),
   ([side, p, r, s, a, b]) => {
     const e = over(
       add(mul(a, based(p, add(X, s))), mul(b, based(r, X))),
@@ -149,22 +150,23 @@ const logInfinity = expLog(
   "calc2-log-limit-infinity",
   "로그함수의 극한",
   "로그의 차를 하나의 로그로 나타내고 진수의 극한값을 구합니다.",
-  [2, 3, 5, 10].flatMap((b) =>
-    [-3, -2, -1, 1, 2, 3].flatMap((j) =>
-      [1, 2].flatMap((degree) =>
-        [1, 2, 3].flatMap((k) =>
-          [-1, 0, 1, 3, 5]
-            .filter(
-              (c) =>
-                b ** Math.abs(j) <= 100 &&
-                (b < 10 || k === 1) &&
-                thin(4, b, j, degree, k, c),
-            )
-            .map((c) => [b, j, degree, k, c]),
+  () =>
+    [2, 3, 5, 10].flatMap((b) =>
+      [-3, -2, -1, 1, 2, 3].flatMap((j) =>
+        [1, 2].flatMap((degree) =>
+          [1, 2, 3].flatMap((k) =>
+            [-1, 0, 1, 3, 5]
+              .filter(
+                (c) =>
+                  b ** Math.abs(j) <= 100 &&
+                  (b < 10 || k === 1) &&
+                  thin(4, b, j, degree, k, c),
+              )
+              .map((c) => [b, j, degree, k, c]),
+          ),
         ),
       ),
     ),
-  ),
   ([b, j, degree, k, c]) => {
     const [top, bottom] = [j > 0 ? k * b ** j : k, j > 0 ? k : k * b ** -j];
     const f = (a: number, d: number) =>
@@ -194,7 +196,7 @@ const growth = expLog(
   "calc2-exp-log-trend",
   "지수함수와 로그함수의 수렴과 발산",
   "밑이 1보다 큰지, 0과 1 사이인지에 따라 그래프를 떠올려 정합니다.",
-  [
+  () => [
     // [0, 방향, 분자, 분모, 계수, 상수] 지수함수
     ...[1, -1].flatMap((side) =>
       [
@@ -261,18 +263,19 @@ const eDefinition = expLog(
   "calc2-e-limit",
   "무리수 e의 정의를 이용한 극한값",
   "괄호 안의 모양에 맞추어 지수를 고칩니다.",
-  [0, 1, 2].flatMap((mode) =>
-    nonzero(5).flatMap((a) =>
-      [1, 2, 3, 4, 6, -1, -2]
-        .filter(
-          (b) =>
-            !(mode === 2 && Math.abs(a) === 1) &&
-            thin(mode ? 2 : 1, mode, a, b) &&
-            Math.abs(a * b) < 9,
-        )
-        .map((b) => [mode, a, b]),
+  () =>
+    [0, 1, 2].flatMap((mode) =>
+      nonzero(5).flatMap((a) =>
+        [1, 2, 3, 4, 6, -1, -2]
+          .filter(
+            (b) =>
+              !(mode === 2 && Math.abs(a) === 1) &&
+              thin(mode ? 2 : 1, mode, a, b) &&
+              Math.abs(a * b) < 9,
+          )
+          .map((b) => [mode, a, b]),
+      ),
     ),
-  ),
   ([mode, a, b]) => {
     const e =
       mode === 0
@@ -315,7 +318,7 @@ const naturalLog = expLog(
   "calc2-natural-log-value",
   "자연로그의 값",
   "로그의 성질을 그대로 이용합니다.",
-  [
+  () => [
     ...nonzero(5).flatMap((p) =>
       [1, 2, 3, 4]
         .filter((d) => coprime(p, d) && (p !== 1 || d > 1))
@@ -385,7 +388,7 @@ const naturalEquation = expLog(
   "calc2-natural-equation",
   "밑이 e인 지수방정식과 로그방정식",
   "양변에 자연로그를 취하거나 로그의 정의로 식을 고칩니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((k) =>
       [2, 3, 5, 6, 7, 10, 11, 13]
         .filter((a) => thin(2, k, a))
@@ -449,18 +452,19 @@ const basicLimit = expLog(
   "calc2-exp-log-limit",
   "자연로그와 지수함수의 극한값",
   "공식의 모양이 되도록 계수를 맞춥니다.",
-  [0, 1, 2, 3].flatMap((mode) =>
-    [1, 2, 3, 4, 5, 6, -1, -2, -3].flatMap((a) =>
-      [1, 2, 3, 4, 5]
-        .filter(
-          (b) =>
-            coprime(a, b) &&
-            !(a === 1 && b === 1) &&
-            thin(mode < 2 ? 1 : 2, mode, a, b),
-        )
-        .map((b) => [mode, a, b]),
+  () =>
+    [0, 1, 2, 3].flatMap((mode) =>
+      [1, 2, 3, 4, 5, 6, -1, -2, -3].flatMap((a) =>
+        [1, 2, 3, 4, 5]
+          .filter(
+            (b) =>
+              coprime(a, b) &&
+              !(a === 1 && b === 1) &&
+              thin(mode < 2 ? 1 : 2, mode, a, b),
+          )
+          .map((b) => [mode, a, b]),
+      ),
     ),
-  ),
   ([mode, a, b]) => {
     const top = mode % 2 ? sub(exp(mul(a, X)), 1) : ln(ordered(1, mul(a, X)));
     return mode < 2
@@ -473,7 +477,7 @@ const baseLimit = expLog(
   "calc2-exp-log-limit-base",
   "밑이 e가 아닌 지수함수와 로그함수의 극한값",
   "지수함수와 로그함수의 극한에서 밑의 자연로그가 나오는 자리에 주의합니다.",
-  [
+  () => [
     ...[0, 1].flatMap((mode) =>
       [2, 3, 5, 6, 7, 10].flatMap((p) =>
         [1, 2, 3, -1].flatMap((a) =>
@@ -511,7 +515,7 @@ const mixedLimit = expLog(
   "calc2-exp-log-limit-mixed",
   "지수함수와 로그함수가 섞인 극한값",
   "분자와 분모를 x로 나누어 공식의 모양으로 만듭니다.",
-  [
+  () => [
     ...[0, 1].flatMap((mode) =>
       [1, 2, 3, 4, 5, -2].flatMap((a) =>
         [1, 2, 3, 4, -1, -3]
@@ -569,7 +573,7 @@ const shiftedLimit = expLog(
   "calc2-exp-log-limit-shifted",
   "0이 아닌 수에 가까워질 때의 극한값",
   "x에서 가까워지는 수를 뺀 것을 새 문자로 놓아 0에서의 극한으로 고칩니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
         [0, 1, 2]
@@ -643,7 +647,7 @@ const expLogConstants = expLog(
   "calc2-exp-log-constants",
   "지수함수와 로그함수의 극한값으로 미지수 구하기",
   "극한값이 존재하고 분모가 0에 가까워지면 분자도 0에 가까워집니다.",
-  [
+  () => [
     ...nonzero(6).flatMap((L) =>
       [1, 2, 3, 4]
         .flatMap((c) => [0, 1].map((mode) => [mode, L, c]))
@@ -702,7 +706,7 @@ const exponentialDerivative = expLog(
   "calc2-derivative-exponential",
   "지수함수의 도함수",
   "밑이 e가 아니면 밑의 자연로그를 곱합니다.",
-  [
+  () => [
     ...nonzero(5).flatMap((a) =>
       [0, 1, 2, 3].flatMap((n) =>
         [-3, -1, 1, 2, 4]
@@ -743,7 +747,7 @@ const logDerivative = expLog(
   "calc2-derivative-logarithm",
   "로그함수의 도함수",
   "밑이 e가 아니면 밑의 자연로그로 나눕니다.",
-  [
+  () => [
     ...nonzero(6).flatMap((a) =>
       [1, 2, 3].flatMap((n) =>
         [-2, 1, 3].filter((b) => thin(2, a, b, n)).map((b) => [0, a, b, n]),
@@ -773,7 +777,7 @@ const exponentialProduct = expLog(
   "calc2-derivative-exponential-product",
   "다항함수와 지수함수의 곱의 도함수",
   "곱의 미분법으로 미분한 뒤 지수함수로 묶습니다.",
-  [
+  () => [
     ...[0, 1, 2, 3, -1].flatMap((a) =>
       range(-4, 5).flatMap((b) =>
         range(-3, 3)
@@ -807,7 +811,7 @@ const logProduct = expLog(
   "calc2-derivative-logarithm-product",
   "다항함수와 로그함수의 곱의 도함수",
   "곱의 미분법으로 미분한 뒤 약분합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((n) =>
       [1, 2, 3, 4, -1, -2, -3]
         .filter((a) => thin(1, n, a))
@@ -860,7 +864,7 @@ const expLogValue = expLog(
   "calc2-derivative-exp-log-value",
   "지수함수와 로그함수의 미분계수",
   "도함수를 구해 주어진 수를 대입합니다.",
-  [
+  () => [
     ...[1, 2, -1, 3].flatMap((a) =>
       range(-4, 4).flatMap((b) =>
         [-2, -1, 0, 1, 2]
@@ -946,21 +950,22 @@ const reciprocalSpecial = addition(
   "calc2-reciprocal-trig-value",
   "코시컨트, 시컨트, 코탄젠트의 값",
   "사인, 코사인, 탄젠트의 값을 구해 역수를 취합니다.",
-  [3, 4, 5].flatMap((f) =>
-    [
-      30, 45, 60, 120, 135, 150, 180, 210, 225, 240, 300, 315, 330, 360, 390,
-      90,
-    ].flatMap((d) =>
-      [0, 1]
-        .filter(
-          () =>
-            !(f === 3 && d % 180 === 90) &&
-            !(f === 4 && d % 180 === 0) &&
-            !(f === 5 && d % 90 === 0),
-        )
-        .map((radian) => [f, d, radian]),
+  () =>
+    [3, 4, 5].flatMap((f) =>
+      [
+        30, 45, 60, 120, 135, 150, 180, 210, 225, 240, 300, 315, 330, 360, 390,
+        90,
+      ].flatMap((d) =>
+        [0, 1]
+          .filter(
+            () =>
+              !(f === 3 && d % 180 === 90) &&
+              !(f === 4 && d % 180 === 0) &&
+              !(f === 5 && d % 90 === 0),
+          )
+          .map((radian) => [f, d, radian]),
+      ),
     ),
-  ),
   ([f, d, radian]) => ({
     ask: VALUE,
     body: (t) => trigText(f, d, radian, t),
@@ -1003,20 +1008,21 @@ const reciprocalGiven = addition(
   "calc2-reciprocal-trig-given",
   "한 삼각함수의 값으로 다른 삼각함수의 값 구하기",
   "사분면에 따라 부호를 정합니다.",
-  range(0, TRIPLES.length - 1).flatMap((i) =>
-    range(0, 3).flatMap((quadrant) =>
-      [0, 1].flatMap((from) =>
-        // sin 을 주면 sec · cot, cos 을 주면 csc · cot.
-        [from ? 4 : 3, 5]
-          .filter(
-            (to) =>
-              thin(1, i, quadrant, from, to) &&
-              (!from || TRIPLES[i][2] === 1 || i % 2 === 0),
-          )
-          .map((to) => [i, quadrant, from, to]),
+  () =>
+    range(0, TRIPLES.length - 1).flatMap((i) =>
+      range(0, 3).flatMap((quadrant) =>
+        [0, 1].flatMap((from) =>
+          // sin 을 주면 sec · cot, cos 을 주면 csc · cot.
+          [from ? 4 : 3, 5]
+            .filter(
+              (to) =>
+                thin(1, i, quadrant, from, to) &&
+                (!from || TRIPLES[i][2] === 1 || i % 2 === 0),
+            )
+            .map((to) => [i, quadrant, from, to]),
+        ),
       ),
     ),
-  ),
   ([i, quadrant, from, to]) => {
     const [a, b, r, c] = TRIPLES[i];
     // from 이 가리키는 함수의 값은 유리수 a/c 이다.
@@ -1064,7 +1070,7 @@ const reciprocalIdentity = addition(
   "calc2-reciprocal-trig-identity",
   "삼각함수 사이의 관계를 이용한 식의 값",
   "삼각함수 사이의 관계로 식을 고칩니다. 사인과 코사인의 합이 주어지면 먼저 제곱합니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5].flatMap((n) =>
       [2, 3, 4, 5].flatMap((d) =>
         [1, -1].flatMap((s) =>
@@ -1131,7 +1137,7 @@ const SPLITS: Record<number, readonly [number, number]> = {
   285: [240, 45],
   345: [300, 45],
 };
-const SPLIT_ANGLES = Object.keys(SPLITS).map(Number);
+const SPLIT_ANGLES = once(() => Object.keys(SPLITS).map(Number));
 /** 앞의 근호를 양수로 두고 (√6 − √2)/4 로 적는다. */
 const quarter = (six: number, two: number): E =>
   six < 0 && two < 0 ? mul(-1, quarter(1, 1)) : quarterOf(six, two);
@@ -1143,9 +1149,10 @@ const additionExact = addition(
   "calc2-addition-exact",
   "덧셈정리로 구하는 삼각함수의 값",
   "각을 특수각의 합이나 차로 나타내어 덧셈정리를 씁니다.",
-  [0, 1, 2].flatMap((f) =>
-    SPLIT_ANGLES.flatMap((d) => [0, 1].map((radian) => [f, d, radian])),
-  ),
+  () =>
+    [0, 1, 2].flatMap((f) =>
+      SPLIT_ANGLES().flatMap((d) => [0, 1].map((radian) => [f, d, radian])),
+    ),
   ([f, d, radian]) => ({
     ask: VALUE,
     body: (t) => trigText(f, d, radian, t),
@@ -1176,21 +1183,26 @@ const additionRecognize = addition(
   "calc2-addition-recognize",
   "덧셈정리의 꼴로 된 식의 값",
   "식의 모양을 보고 한 각의 삼각함수로 나타냅니다.",
-  [0, 1, 2].flatMap((f) =>
-    [1, -1].flatMap((s) =>
-      [30, 45, 60, 120, 135, 150].flatMap((whole) =>
-        range(1, 16)
-          .map((k) => 5 * k + 2)
-          .filter((b) => {
-            const a = whole - s * b;
-            return (
-              a > 0 && a < 180 && a !== 90 && a !== b && thin(3, f, s, whole, b)
-            );
-          })
-          .map((b) => [f, s, whole - s * b, b]),
+  () =>
+    [0, 1, 2].flatMap((f) =>
+      [1, -1].flatMap((s) =>
+        [30, 45, 60, 120, 135, 150].flatMap((whole) =>
+          range(1, 16)
+            .map((k) => 5 * k + 2)
+            .filter((b) => {
+              const a = whole - s * b;
+              return (
+                a > 0 &&
+                a < 180 &&
+                a !== 90 &&
+                a !== b &&
+                thin(3, f, s, whole, b)
+              );
+            })
+            .map((b) => [f, s, whole - s * b, b]),
+        ),
       ),
     ),
-  ),
   ([f, s, a, b]) => {
     const g = (i: number, d: number, t: boolean) => trigText(i, d, 0, t);
     const sign = s > 0 ? "+" : "-";
@@ -1245,25 +1257,28 @@ const additionGiven = addition(
   "calc2-addition-given",
   "두 각의 삼각함수의 값과 덧셈정리",
   "주어지지 않은 사인과 코사인의 값을 먼저 구합니다.",
-  range(0, 5).flatMap((i) =>
-    range(0, 5).flatMap((j) =>
-      [0, 1].flatMap((obtuse) =>
-        [0, 1].flatMap((f) =>
-          [1, -1]
-            .filter(
-              (s) =>
-                // 답의 분모가 세 자리로 커지는 것은 뺀다.
-                !(RIGHT[i][2] >= 13 && RIGHT[j][2] >= 13) &&
-                !(i === j && s < 0) &&
-                // 두 각의 합이 직각이라 답이 뻔한 것은 뺀다.
-                !(RIGHT[i][0] === RIGHT[j][0] && RIGHT[i][2] === RIGHT[j][2]) &&
-                thin(2, i, j, obtuse, f, s),
-            )
-            .map((s) => [i, j, obtuse, f, s]),
+  () =>
+    range(0, 5).flatMap((i) =>
+      range(0, 5).flatMap((j) =>
+        [0, 1].flatMap((obtuse) =>
+          [0, 1].flatMap((f) =>
+            [1, -1]
+              .filter(
+                (s) =>
+                  // 답의 분모가 세 자리로 커지는 것은 뺀다.
+                  !(RIGHT[i][2] >= 13 && RIGHT[j][2] >= 13) &&
+                  !(i === j && s < 0) &&
+                  // 두 각의 합이 직각이라 답이 뻔한 것은 뺀다.
+                  !(
+                    RIGHT[i][0] === RIGHT[j][0] && RIGHT[i][2] === RIGHT[j][2]
+                  ) &&
+                  thin(2, i, j, obtuse, f, s),
+              )
+              .map((s) => [i, j, obtuse, f, s]),
+          ),
         ),
       ),
     ),
-  ),
   ([i, j, obtuse, f, s]) => {
     const [a, b, c] = RIGHT[i];
     const [p, r, h] = RIGHT[j];
@@ -1320,22 +1335,23 @@ const tangentGiven = addition(
   "calc2-addition-tangent",
   "탄젠트의 덧셈정리",
   "두 탄젠트의 값을 덧셈정리에 대입합니다.",
-  range(0, FRACTIONS.length - 1).flatMap((i) =>
-    range(0, FRACTIONS.length - 1).flatMap((j) =>
-      [1, -1]
-        .filter((s) => {
-          const [[a, b], [c, d]] = [FRACTIONS[i], FRACTIONS[j]];
-          return (
-            i !== j &&
-            (s < 0 || i < j) &&
-            b * d - s * a * c !== 0 &&
-            a * d + s * c * b !== 0 &&
-            thin(s > 0 ? 1 : 3, i, j, s)
-          );
-        })
-        .map((s) => [i, j, s]),
+  () =>
+    range(0, FRACTIONS.length - 1).flatMap((i) =>
+      range(0, FRACTIONS.length - 1).flatMap((j) =>
+        [1, -1]
+          .filter((s) => {
+            const [[a, b], [c, d]] = [FRACTIONS[i], FRACTIONS[j]];
+            return (
+              i !== j &&
+              (s < 0 || i < j) &&
+              b * d - s * a * c !== 0 &&
+              a * d + s * c * b !== 0 &&
+              thin(s > 0 ? 1 : 3, i, j, s)
+            );
+          })
+          .map((s) => [i, j, s]),
+      ),
     ),
-  ),
   ([i, j, s]) => {
     const [[a, b], [c, d]] = [FRACTIONS[i], FRACTIONS[j]];
     const asked = tan(s > 0 ? add(ALPHA, BETA) : sub(ALPHA, BETA));
@@ -1397,7 +1413,7 @@ const angleFromTangents = addition(
   "calc2-addition-angle",
   "두 탄젠트의 값으로 각의 크기 구하기",
   "탄젠트의 값을 구한 뒤 각의 범위를 살펴 크기를 정합니다.",
-  [
+  () => [
     ...range(1, 9).flatMap((n) =>
       range(1, 7)
         .filter((d) => coprime(n, d) && n !== d)
@@ -1448,13 +1464,16 @@ const linesAngle = addition(
   "calc2-addition-lines",
   "두 직선이 이루는 예각",
   "기울기를 탄젠트의 값으로 보고 덧셈정리를 씁니다.",
-  range(-4, 5).flatMap((m) =>
-    range(-4, 5).flatMap((k) =>
-      [1, 2, 3]
-        .filter((c) => m > k && m * k !== -1 && m * k !== 0 && thin(1, m, k, c))
-        .map((c) => [m, k, c]),
+  () =>
+    range(-4, 5).flatMap((m) =>
+      range(-4, 5).flatMap((k) =>
+        [1, 2, 3]
+          .filter(
+            (c) => m > k && m * k !== -1 && m * k !== 0 && thin(1, m, k, c),
+          )
+          .map((c) => [m, k, c]),
+      ),
     ),
-  ),
   ([m, k, c]) => ({
     ask: "다음 두 직선이 이루는 예각의 크기를 $\\theta$라 할 때, $\\tan{\\theta}$의 값을 구하시오.",
     body: (t) =>
@@ -1475,20 +1494,21 @@ const tangentRoots = addition(
   "calc2-addition-tangent-roots",
   "이차방정식의 두 근과 탄젠트의 덧셈정리",
   "두 근의 합과 곱을 덧셈정리에 대입합니다.",
-  [1, 2, 3].flatMap((a) =>
-    nonzero(7).flatMap((b) =>
-      range(-6, 6)
-        .filter(
-          (c) =>
-            c !== 0 &&
-            c !== a &&
-            coprime(a, b, c) &&
-            b * b - 4 * a * c > 0 &&
-            thin(a === 1 ? 1 : 2, a, b, c),
-        )
-        .map((c) => [a, b, c]),
+  () =>
+    [1, 2, 3].flatMap((a) =>
+      nonzero(7).flatMap((b) =>
+        range(-6, 6)
+          .filter(
+            (c) =>
+              c !== 0 &&
+              c !== a &&
+              coprime(a, b, c) &&
+              b * b - 4 * a * c > 0 &&
+              thin(a === 1 ? 1 : 2, a, b, c),
+          )
+          .map((c) => [a, b, c]),
+      ),
     ),
-  ),
   ([a, b, c]) => ({
     ask: "다음 이차방정식의 두 근이 $\\tan{\\alpha}$, $\\tan{\\beta}$일 때, $\\tan{(\\alpha + \\beta)}$의 값을 구하시오.",
     body: (t) => `${show(polynomial([a, b, c]), t)}=0`,
@@ -1509,13 +1529,14 @@ const doubleAngle = addition(
   "calc2-addition-double",
   "두 배인 각의 삼각함수의 값",
   "덧셈정리에서 두 각을 같게 놓습니다.",
-  range(0, TRIPLES.length - 1).flatMap((i) =>
-    [0, 1, 2, 3].flatMap((quadrant) =>
-      [0, 1, 2]
-        .filter((f) => thin(1, i, quadrant, f) && (f === 0 || quadrant < 2))
-        .map((f) => [i, quadrant, f]),
+  () =>
+    range(0, TRIPLES.length - 1).flatMap((i) =>
+      [0, 1, 2, 3].flatMap((quadrant) =>
+        [0, 1, 2]
+          .filter((f) => thin(1, i, quadrant, f) && (f === 0 || quadrant < 2))
+          .map((f) => [i, quadrant, f]),
+      ),
     ),
-  ),
   ([i, quadrant, f]) => {
     const [a, b, r, c] = TRIPLES[i];
     const [ss, cs] = [SINE_SIGN[quadrant], COSINE_SIGN[quadrant]];
@@ -1556,13 +1577,14 @@ const ratioLimit = trigonometric(
   "calc2-trig-limit",
   "사인과 탄젠트가 있는 극한값",
   "각과 분모가 같아지도록 계수를 맞춥니다.",
-  [0, 1, 2, 3, 4, 5].flatMap((mode) =>
-    [1, 2, 3, 4, 5, 6].flatMap((a) =>
-      [1, 2, 3, 4, 5, 7]
-        .filter((b) => coprime(a, b) && a !== b && thin(2, mode, a, b))
-        .map((b) => [mode, a, b]),
+  () =>
+    [0, 1, 2, 3, 4, 5].flatMap((mode) =>
+      [1, 2, 3, 4, 5, 6].flatMap((a) =>
+        [1, 2, 3, 4, 5, 7]
+          .filter((b) => coprime(a, b) && a !== b && thin(2, mode, a, b))
+          .map((b) => [mode, a, b]),
+      ),
     ),
-  ),
   ([mode, a, b]) => {
     const [ax, bx] = [mul(a, X), mul(b, X)];
     const e =
@@ -1585,16 +1607,17 @@ const cosineLimit = trigonometric(
   "calc2-trig-limit-cosine",
   "코사인이 있는 극한값",
   "분자와 분모에 같은 식을 곱해 사인으로 고칩니다.",
-  [0, 1, 2, 3].flatMap((mode) =>
-    [1, 2, 3, 4, 5, 6].flatMap((a) =>
-      [1, 2, 3, 4, 5]
-        .filter(
-          (b) =>
-            coprime(a, b) && thin(1, mode, a, b) && (mode !== 3 || a !== b),
-        )
-        .map((b) => [mode, a, b]),
+  () =>
+    [0, 1, 2, 3].flatMap((mode) =>
+      [1, 2, 3, 4, 5, 6].flatMap((a) =>
+        [1, 2, 3, 4, 5]
+          .filter(
+            (b) =>
+              coprime(a, b) && thin(1, mode, a, b) && (mode !== 3 || a !== b),
+          )
+          .map((b) => [mode, a, b]),
+      ),
     ),
-  ),
   ([mode, a, b]) => {
     const top = sub(1, cos(mul(a, X)));
     if (mode === 3)
@@ -1615,13 +1638,14 @@ const mixedTrig = trigonometric(
   "calc2-trig-limit-mixed",
   "삼각함수와 지수·로그함수가 섞인 극한값",
   "분자와 분모를 x로 나누어 공식의 모양으로 만듭니다.",
-  range(0, 5).flatMap((mode) =>
-    [1, 2, 3, 4, 5, 6].flatMap((a) =>
-      [1, 2, 3, 4, 5]
-        .filter((b) => coprime(a, b) && a !== b && thin(2, mode, a, b))
-        .map((b) => [mode, a, b]),
+  () =>
+    range(0, 5).flatMap((mode) =>
+      [1, 2, 3, 4, 5, 6].flatMap((a) =>
+        [1, 2, 3, 4, 5]
+          .filter((b) => coprime(a, b) && a !== b && thin(2, mode, a, b))
+          .map((b) => [mode, a, b]),
+      ),
     ),
-  ),
   ([mode, a, b]) => {
     const [ax, bx] = [mul(a, X), mul(b, X)];
     if (mode === 0)
@@ -1644,7 +1668,7 @@ const shiftedTrig = trigonometric(
   "calc2-trig-limit-shifted",
   "0이 아닌 수에 가까워질 때의 삼각함수의 극한값",
   "x에서 가까워지는 수를 뺀 것을 새 문자로 놓아 0에서의 극한으로 고칩니다.",
-  [
+  () => [
     ...range(1, 6).flatMap((a) =>
       [1, 2, 3]
         .filter((b) => coprime(a, b))
@@ -1715,7 +1739,7 @@ const trigConstants = trigonometric(
   "calc2-trig-constants",
   "삼각함수의 극한값으로 미지수 구하기",
   "극한값이 존재하고 분모가 0에 가까워지면 분자도 0에 가까워집니다.",
-  [
+  () => [
     ...nonzero(6).flatMap((L) =>
       [1, 2, 3, 4].flatMap((c) =>
         [0, 1]
@@ -1773,13 +1797,14 @@ const trigDerivative = trigonometric(
   "calc2-derivative-trig",
   "사인함수와 코사인함수의 도함수",
   "사인을 미분하면 코사인이고, 코사인을 미분하면 사인에 음의 부호가 붙습니다.",
-  nonzero(5).flatMap((a) =>
-    range(-5, 5).flatMap((b) =>
-      [0, 1, 2, 3, 4]
-        .filter((n) => (b !== 0 || n > 0) && thin(3, a, b, n))
-        .map((n) => [a, b, n]),
+  () =>
+    nonzero(5).flatMap((a) =>
+      range(-5, 5).flatMap((b) =>
+        [0, 1, 2, 3, 4]
+          .filter((n) => (b !== 0 || n > 0) && thin(3, a, b, n))
+          .map((n) => [a, b, n]),
+      ),
     ),
-  ),
   ([a, b, n]) => {
     const [g, dg] =
       n === 0
@@ -1797,7 +1822,7 @@ const trigProduct = trigonometric(
   "calc2-derivative-trig-product",
   "삼각함수가 있는 곱의 도함수",
   "곱의 미분법을 씁니다.",
-  [
+  () => [
     ...[0, 1].flatMap((mode) =>
       [1, 2, 3].flatMap((n) => [1, 2, 3, -1, -2, -3].map((a) => [mode, a, n])),
     ),
@@ -1860,7 +1885,7 @@ const trigSlope = trigonometric(
   "calc2-derivative-trig-value",
   "삼각함수의 미분계수",
   "도함수를 구해 주어진 각을 대입합니다.",
-  [
+  () => [
     ...SLOPE_ANGLES.flatMap((d) =>
       nonzero(4).flatMap((a) =>
         nonzero(4)

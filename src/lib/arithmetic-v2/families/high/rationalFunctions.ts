@@ -9,7 +9,7 @@ import {
 } from "./algebraShared";
 import { at, combine, expand, over, thin, trim } from "./calculusShared";
 import { bare, rowsOf, same, view, eul } from "./common2Shared";
-import { namedAnswer, nonzero, range, rational, readNamed } from "./core";
+import { namedAnswer, nonzero, range, rational, readNamed, once } from "./core";
 import { typesOf } from "./expression";
 import { labelledAnswer, readLabelled } from "./solutions";
 
@@ -146,7 +146,7 @@ const reduce = expr(
   "h2-rational-reduce",
   "유리식의 약분",
   "분자와 분모를 각각 인수분해한 다음 공통인수로 나눕니다.",
-  [
+  () => [
     // 0: (x + p)(kx + u)/((x + p)(x + s)) · 1: k(x + p)/((x + p)(x + s)) · 2: (x³ + p³)/((x + p)(x + s))
     ...rowsOf(
       [[0], [1, 2, 3], nonzero(5), r(5), r(5)],
@@ -180,11 +180,12 @@ const multiply = expr(
   "h2-rational-multiply",
   "유리식의 곱셈과 나눗셈",
   "나눗셈은 역수의 곱셈으로 고치고, 인수분해하여 약분합니다.",
-  rowsOf(
-    [range(0, 3), r(4), r(4), r(4), r(4)],
-    ([m, a, b, c, d]) =>
-      new Set([a, b, c, d]).size === 4 && thin(9, m, a, b, c, d),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), r(4), r(4), r(4), r(4)],
+      ([m, a, b, c, d]) =>
+        new Set([a, b, c, d]).size === 4 && thin(9, m, a, b, c, d),
+    ),
   ([m, a, b, c, d]) => {
     // (x + a)(x + b)/((x + c)(x + d)) 에 (x + d)/(x + a) 또는 k(x + d)/(x + b) 를 곱한다.
     const [p, k] = m < 2 ? [a, 1] : [b, 2];
@@ -219,7 +220,7 @@ const add = expr(
   "h2-rational-add",
   "유리식의 덧셈과 뺄셈",
   "분모를 통분하여 계산하고, 약분할 수 있으면 약분합니다.",
-  [
+  () => [
     // 0: a/(x + p) ± b/(x + s)
     ...rowsOf(
       [[0], range(1, 5), nonzero(5), r(5), r(5)],
@@ -266,7 +267,7 @@ const complexFraction = expr(
   "h2-rational-complex-fraction",
   "분모나 분자에 분수가 있는 유리식",
   "분자와 분모에 같은 식을 곱하여 안쪽의 분수를 없앱니다.",
-  [
+  () => [
     ...rowsOf([[0], nonzero(6), nonzero(6)], ([, a, b]) => a !== b),
     ...rowsOf([[1, 2], nonzero(5), r(5)], ([, a, b]) => thin(1, a, b)),
     ...rowsOf([[3], nonzero(7), [0]]),
@@ -321,7 +322,11 @@ const telescope = expr(
   "부분분수로 나누어 더하기",
   "각 분수를 두 분수의 차로 고치면 이웃한 항이 없어집니다.",
   // m = 0 분자가 1, m = 1 분자가 간격 d. n 항, 처음 x + s
-  rowsOf([[0, 1], [1, 2, 3, 4], [2, 3, 4], r(5)], ([m, d]) => m === 0 || d > 1),
+  () =>
+    rowsOf(
+      [[0, 1], [1, 2, 3, 4], [2, 3, 4], r(5)],
+      ([m, d]) => m === 0 || d > 1,
+    ),
   ([m, d, n, s]) => {
     const k = m ? d : 1;
     const steps = range(0, n - 1).map((i): [Line, Line] => [
@@ -347,10 +352,11 @@ const identity = expr(
   "h2-rational-identity",
   "유리식의 항등식에서 상수 구하기",
   "우변을 통분하여 양변의 분자의 계수를 비교합니다.",
-  rowsOf(
-    [nonzero(5), nonzero(5), r(4), r(4)],
-    ([a, b, p, s]) => p < s && thin(5, a, b, p, s),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(5), nonzero(5), r(4), r(4)],
+      ([a, b, p, s]) => p < s && thin(5, a, b, p, s),
+    ),
   ([a, b, p, s]) => {
     const top = trim(combine([a, a * s], [b, b * p]));
     const bottom = expand([1, p], [1, s]);
@@ -402,21 +408,22 @@ const proportion = expr(
   "비례식이 주어질 때 유리식의 값",
   "세 문자를 한 문자 k로 나타내어 대입합니다.",
   // 주는 꼴 g: 0 x : y : z = p : u : w · 1 x/p = y/u = z/w
-  rowsOf(
-    [[0, 1], range(0, 6), range(1, 5), range(1, 6), range(1, 6)],
-    ([g, i, p, u, w]) => {
-      if (
-        new Set([p, u, w]).size < 3 ||
-        !coprime(p, u, w) ||
-        (g && Math.min(p, u, w) < 2)
-      )
-        return false;
-      const down =
-        i < 5 ? BOTTOMS[i][0] * p + BOTTOMS[i][1] * u + BOTTOMS[i][2] * w : 1;
-      const up = i < 5 ? TOPS[i][0] * p + TOPS[i][1] * u + TOPS[i][2] * w : 1;
-      return down !== 0 && up !== 0 && thin(4, g, i, p, u, w);
-    },
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(0, 6), range(1, 5), range(1, 6), range(1, 6)],
+      ([g, i, p, u, w]) => {
+        if (
+          new Set([p, u, w]).size < 3 ||
+          !coprime(p, u, w) ||
+          (g && Math.min(p, u, w) < 2)
+        )
+          return false;
+        const down =
+          i < 5 ? BOTTOMS[i][0] * p + BOTTOMS[i][1] * u + BOTTOMS[i][2] * w : 1;
+        const up = i < 5 ? TOPS[i][0] * p + TOPS[i][1] * u + TOPS[i][2] * w : 1;
+        return down !== 0 && up !== 0 && thin(4, g, i, p, u, w);
+      },
+    ),
   ([g, i, p, u, w]) => {
     const f = (x: number, y: number, z: number): [number, number] =>
       i < 5
@@ -468,15 +475,14 @@ const readShifted = (answer: ArithmeticV2Answer) => {
 };
 /** y = k/(x − p) + s 를 한 분수로 */
 const joined = (k: number, p: number, s: number) => [s, k - s * p];
-const HYPERBOLAS = rowsOf(
-  [nonzero(6), r(5), r(5)],
-  ([, p, s]) => p !== 0 && s !== 0,
+const HYPERBOLAS = once(() =>
+  rowsOf([nonzero(6), r(5), r(5)], ([, p, s]) => p !== 0 && s !== 0),
 );
 const standard = fn(
   "h2-rational-standard-form",
   "유리함수의 식을 표준형으로 고치기",
   "분자를 분모로 나누어 몫과 나머지로 나타냅니다.",
-  HYPERBOLAS.filter((v) => thin(1, ...v)),
+  () => HYPERBOLAS().filter((v) => thin(1, ...v)),
   ([k, p, s]) => {
     const top = joined(k, p, s);
     return view(
@@ -487,18 +493,24 @@ const standard = fn(
     );
   },
 );
-const GENERAL = rowsOf(
-  [nonzero(4), r(5), [1, 2, 3], nonzero(5)],
-  ([a, b, c, d]) =>
-    a * d !== b * c && coprime(a, b, c, d) && coprime(c, d) && coprime(a, c),
+const GENERAL = once(() =>
+  rowsOf(
+    [nonzero(4), r(5), [1, 2, 3], nonzero(5)],
+    ([a, b, c, d]) =>
+      a * d !== b * c && coprime(a, b, c, d) && coprime(c, d) && coprime(a, c),
+  ),
 );
 const asymptotes = fn(
   "h2-rational-asymptotes",
   "유리함수의 그래프의 점근선",
   "분모를 0으로 하는 x의 값과, 분자를 분모로 나눈 몫에서 찾습니다.",
-  [
-    ...GENERAL.filter((v) => thin(2, ...v)).map((v) => [0, ...v]),
-    ...HYPERBOLAS.filter((v) => thin(4, ...v)).map((v) => [1, ...v, 0]),
+  () => [
+    ...GENERAL()
+      .filter((v) => thin(2, ...v))
+      .map((v) => [0, ...v]),
+    ...HYPERBOLAS()
+      .filter((v) => thin(4, ...v))
+      .map((v) => [1, ...v, 0]),
   ],
   ([m, a, b, c, d]) =>
     view(
@@ -532,19 +544,20 @@ const extrema = fn(
   "h2-rational-extrema",
   "유리함수의 최댓값과 최솟값",
   "점근선의 한쪽에서는 계속 커지거나 계속 작아지므로 양 끝의 값을 비교합니다.",
-  rowsOf(
-    [nonzero(8), r(3), r(4), nonzero(3), range(1, 5)],
-    ([k, p, s, e, w]) => {
-      // 구간은 점근선에서 e 떨어진 곳부터 w 만큼
-      const far = e + Math.sign(e) * w;
-      return (
-        k % e === 0 &&
-        k % far === 0 &&
-        (p !== 0 || s !== 0) &&
-        thin(3, k, p, s, e, w)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [nonzero(8), r(3), r(4), nonzero(3), range(1, 5)],
+      ([k, p, s, e, w]) => {
+        // 구간은 점근선에서 e 떨어진 곳부터 w 만큼
+        const far = e + Math.sign(e) * w;
+        return (
+          k % e === 0 &&
+          k % far === 0 &&
+          (p !== 0 || s !== 0) &&
+          thin(3, k, p, s, e, w)
+        );
+      },
+    ),
   ([k, p, s, e, w]) => {
     const ends = [p + e, p + e + Math.sign(e) * w].sort((x, y) => x - y);
     const top = trim(joined(k, p, s));
@@ -582,10 +595,12 @@ const fromAsymptotes = fn(
   "h2-rational-from-asymptotes",
   "점근선과 한 점으로 유리함수의 식 구하기",
   "점근선으로 y=k/(x-p)+q 꼴의 식을 세우고, 지나는 점을 대입합니다.",
-  rowsOf(
-    [nonzero(6), r(4), r(4), nonzero(3)],
-    ([k, p, s, e]) => p !== 0 && s !== 0 && k % e === 0 && thin(3, k, p, s, e),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(6), r(4), r(4), nonzero(3)],
+      ([k, p, s, e]) =>
+        p !== 0 && s !== 0 && k % e === 0 && thin(3, k, p, s, e),
+    ),
   ([k, p, s, e]) => {
     const [x, y] = [p + e, k / e + s];
     return view(
@@ -615,11 +630,12 @@ const translate = fn(
   "유리함수의 그래프의 평행이동",
   "x축의 방향으로 옮긴 만큼 x에서 빼고, y축의 방향으로 옮긴 만큼 더합니다.",
   // y = k/(x − u) + w 를 (m, n) 만큼
-  rowsOf(
-    [nonzero(5), r(2), r(2), nonzero(4), nonzero(4)],
-    ([k, u, w, m, n]) =>
-      (u === 0) === (w === 0) && thin(u ? 24 : 2, k, u, w, m, n),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(5), r(2), r(2), nonzero(4), nonzero(4)],
+      ([k, u, w, m, n]) =>
+        (u === 0) === (w === 0) && thin(u ? 24 : 2, k, u, w, m, n),
+    ),
   ([k, u, w, m, n]) =>
     view(
       `다음 함수의 그래프를 $x$축의 방향으로 $${m}$만큼, $y$축의 방향으로 $${n}$만큼 평행이동한 그래프의 식을 구하시오.`,
@@ -632,7 +648,7 @@ const translateFind = fn(
   "h2-rational-translate-find",
   "평행이동하여 겹치는 유리함수의 그래프",
   "식을 표준형으로 고쳐 옮긴 만큼을 읽습니다.",
-  HYPERBOLAS.filter((v) => thin(2, ...v)),
+  () => HYPERBOLAS().filter((v) => thin(2, ...v)),
   ([k, p, s]) => {
     const top = joined(k, p, s);
     const base = `y=${k < 0 ? "-" : ""}\\frac{${Math.abs(k)}}{x}`;
@@ -659,7 +675,7 @@ const inverse = fn(
   "h2-rational-inverse",
   "유리함수의 역함수",
   "x에 대하여 푼 다음 x와 y를 서로 바꿉니다.",
-  GENERAL.filter(([a, b, c, d]) => a !== -d && thin(2, a, b, c, d)),
+  () => GENERAL().filter(([a, b, c, d]) => a !== -d && thin(2, a, b, c, d)),
   ([a, b, c, d]) =>
     view(
       "다음 함수의 역함수를 구하시오.",
@@ -679,7 +695,11 @@ const inverseConstant = fn(
   "역함수가 자기 자신인 유리함수",
   "두 점근선의 교점이 직선 y=x 위에 있어야 합니다.",
   // f(x) = (ax + b)/(x + d), a = −d
-  rowsOf([nonzero(7), r(7), [0, 1]], ([d, b]) => b !== -d * d && thin(2, d, b)),
+  () =>
+    rowsOf(
+      [nonzero(7), r(7), [0, 1]],
+      ([d, b]) => b !== -d * d && thin(2, d, b),
+    ),
   ([d, b, m]) =>
     view(
       "다음 함수 $f(x)$에 대하여 $f=f^{-1}$가 성립할 때, 상수 $a$의 값을 구하시오.",

@@ -14,7 +14,7 @@ import {
   valuesAnswer,
   view,
 } from "./common2Shared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { typesOf } from "./expression";
 import {
   agreesOnLine,
@@ -93,19 +93,20 @@ const truthSet = prop(
   "조건의 진리집합",
   "전체집합의 원소 가운데 조건을 참이 되게 하는 것을 모두 모읍니다.",
   // n: 전체집합의 가장 큰 수, m = 1 이면 조건의 부정
-  CONDITIONS.flatMap((c) =>
-    rowsOf(
-      [
-        [0, 1],
-        [6, 8, 10],
-      ],
-      ([m, n]) => {
-        const k = condition(c);
-        const size = range(1, n).filter((x) => k.has(x) !== (m === 1)).length;
-        return size > 0 && size < n && thin(m ? 2 : 1, m, n, ...c);
-      },
-    ).map((v) => [...v, ...c]),
-  ),
+  () =>
+    CONDITIONS.flatMap((c) =>
+      rowsOf(
+        [
+          [0, 1],
+          [6, 8, 10],
+        ],
+        ([m, n]) => {
+          const k = condition(c);
+          const size = range(1, n).filter((x) => k.has(x) !== (m === 1)).length;
+          return size > 0 && size < n && thin(m ? 2 : 1, m, n, ...c);
+        },
+      ).map((v) => [...v, ...c]),
+    ),
   ([m, n, ...c]) => {
     const k = condition(c);
     const u = range(1, n);
@@ -138,7 +139,7 @@ const negation = prop(
   "h2-prop-negation",
   "조건의 부정",
   "＜는 ≥로, ＞는 ≤로 바꾸고, «또는»은 «이고»로, «이고»는 «또는»으로 바꿉니다.",
-  [
+  () => [
     // 0: a ◦ x ◦ b · 1: x ◦ a 또는 x ◦ b · 2: x ◦ a
     ...rowsOf(
       [[0, 1], range(-5, 4), range(-3, 7), [0, 1], [0, 1]],
@@ -329,14 +330,14 @@ const trueRange = prop(
   "h2-prop-true-range",
   "명제가 참이 되도록 하는 상수의 범위",
   "p의 진리집합이 q의 진리집합에 포함되도록 수직선 위에 나타냅니다.",
-  [...tagged(oneSided(0), 0), ...tagged(twoSided(0), 1)],
+  () => [...tagged(oneSided(0), 0), ...tagged(twoSided(0), 1)],
   ([m, ...v]) => (m ? twoSidedView(v) : oneSidedView(v)),
 );
 const sufficientRange = prop(
   "h2-prop-sufficient-range",
   "충분조건 · 필요조건이 되도록 하는 상수의 범위",
   "충분조건이면 p의 진리집합이 q의 진리집합에 포함되고, 필요조건이면 그 반대입니다.",
-  [
+  () => [
     ...tagged([...oneSided(1), ...oneSided(2)], 0),
     ...tagged([...twoSided(1), ...twoSided(2)], 1),
   ],
@@ -451,11 +452,11 @@ const THEMES = [
   ...nonzero(4).map((a) => [8, a, 0]),
   ...nonzero(6).map((a) => [9, a, 0]),
 ];
-const GRID = range(-120, 120).map((n) => n / 12);
+const GRID = once(() => range(-120, 120).map((n) => n / 12));
 const relationKind = (p: Condition, s: Condition) => {
   const [a, b] = [
-    GRID.every((x) => !p.has(x) || s.has(x)),
-    GRID.every((x) => !s.has(x) || p.has(x)),
+    GRID().every((x) => !p.has(x) || s.has(x)),
+    GRID().every((x) => !s.has(x) || p.has(x)),
   ];
   return a && b ? 2 : a ? 0 : b ? 1 : -1;
 };
@@ -465,10 +466,11 @@ const conditionKind = prop(
   "h2-prop-condition-kind",
   "충분조건 · 필요조건 · 필요충분조건",
   "두 조건의 진리집합의 포함 관계를 살핍니다.",
-  THEMES.flatMap((v) => [
-    [0, ...v],
-    [1, ...v],
-  ]),
+  () =>
+    THEMES.flatMap((v) => [
+      [0, ...v],
+      [1, ...v],
+    ]),
   ([swap, k, a, b]) => {
     const pair = themes([k, a, b]);
     const [p, s] = swap ? [pair[1], pair[0]] : pair;
@@ -489,7 +491,7 @@ const quantifier = prop(
   "«모든»과 «어떤»이 있는 명제",
   "«모든»이면 언제나 성립해야 하고, «어떤»이면 하나라도 있으면 됩니다.",
   // 0 모든 x² + 2ax + k ◦ 0 · 1 어떤 x² + 2ax + k ◦ 0 · 2 모든 (정의역이 유한집합) x + a ◦ k · 3 어떤
-  [
+  () => [
     ...rowsOf([[0, 1], nonzero(6), [0, 1], [0]]),
     ...rowsOf(
       [[2, 3], range(-4, 4), range(0, 3), range(1, 4)],
@@ -517,7 +519,7 @@ const quantifier = prop(
           agreesOnLine(
             answer,
             (k, s) => {
-              const f = GRID.map((x) =>
+              const f = GRID().map((x) =>
                 holds(relation, x * x + 2 * a * x + k / s),
               );
               return some ? f.some(Boolean) : f.every(Boolean);
@@ -562,7 +564,7 @@ const contrapositive = prop(
   "h2-prop-contrapositive",
   "대우를 이용하여 상수 구하기",
   "대우로 바꾸어, 결론의 부정에서 가정의 부정이 나오도록 하는 값을 구합니다.",
-  [
+  () => [
     // 0: x² + ax + c ≠ 0 이면 x ≠ b 이다 → b² + ab + c = 0
     ...rowsOf(
       [[0], nonzero(5), nonzero(12)],
@@ -631,15 +633,16 @@ const reciprocal = mean(
   "산술평균과 기하평균의 관계 — 역수가 있는 식",
   "두 양수의 합은 그 곱의 양의 제곱근의 2배보다 작지 않습니다.",
   // ax + b/x, 또는 a·x/y + b·y/x (m = 1)
-  rowsOf([[0, 1], range(1, 9), range(1, 36)], ([m, a, b]) => {
-    const n = Math.sqrt(a * b);
-    return (
-      b > 1 &&
-      a !== b &&
-      (Number.isInteger(n) ? true : thin(m ? 40 : 14, m, a, b)) &&
-      (!m || b <= 16)
-    );
-  }),
+  () =>
+    rowsOf([[0, 1], range(1, 9), range(1, 36)], ([m, a, b]) => {
+      const n = Math.sqrt(a * b);
+      return (
+        b > 1 &&
+        a !== b &&
+        (Number.isInteger(n) ? true : thin(m ? 40 : 14, m, a, b)) &&
+        (!m || b <= 16)
+      );
+    }),
   ([m, a, b]) =>
     view(
       `${m ? positive("x", "y") : positive("x")}일 때, 다음 식의 최솟값을 구하시오.`,
@@ -659,7 +662,7 @@ const shifted = mean(
   "h2-mean-shifted",
   "산술평균과 기하평균의 관계 — 식을 고쳐 쓰기",
   "분모와 같은 식이 나타나도록 더하고 뺀 다음 최솟값을 구합니다.",
-  [
+  () => [
     // 0: ax + b/(x − p), x ＞ p
     ...rowsOf(
       [[0], [1, 2, 3, 4], range(1, 25), nonzero(5)],
@@ -700,13 +703,14 @@ const productForm = mean(
   "산술평균과 기하평균의 관계 — 두 식의 곱",
   "먼저 전개한 다음, 곱이 일정한 두 항에 산술평균과 기하평균의 관계를 씁니다.",
   // (ax + b/y)(cy + d/x) = ac·xy + bd/(xy) + ad + bc · m = 1: (ax + by)(c/x + d/y) = ac + bd + ad·x/y + bc·y/x
-  rowsOf(
-    [[0, 1], range(1, 5), range(1, 9), range(1, 5), range(1, 9)],
-    ([m, a, b, c, d]) =>
-      Number.isInteger(Math.sqrt(a * b * c * d)) &&
-      !(a === 1 && b === 1 && c === 1 && d === 1) &&
-      thin(3, m, a, b, c, d),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(1, 5), range(1, 9), range(1, 5), range(1, 9)],
+      ([m, a, b, c, d]) =>
+        Number.isInteger(Math.sqrt(a * b * c * d)) &&
+        !(a === 1 && b === 1 && c === 1 && d === 1) &&
+        thin(3, m, a, b, c, d),
+    ),
   ([m, a, b, c, d]) =>
     view(
       `${positive("x", "y")}일 때, 다음 식의 최솟값을 구하시오.`,
@@ -740,13 +744,14 @@ const fixedSum = mean(
   "h2-mean-fixed-sum",
   "합이 일정할 때 곱의 최댓값",
   "두 항의 합이 일정하면 두 항이 같을 때 곱이 가장 큽니다.",
-  rowsOf(
-    [range(1, 6), range(1, 6), range(2, 24)],
-    ([a, b, c]) =>
-      coprime(a, b, c) &&
-      ((c * c) % (4 * a * b) === 0 ||
-        (thin(24, a, b, c) && (c * c) % (a * b) === 0)),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 6), range(1, 6), range(2, 24)],
+      ([a, b, c]) =>
+        coprime(a, b, c) &&
+        ((c * c) % (4 * a * b) === 0 ||
+          (thin(24, a, b, c) && (c * c) % (a * b) === 0)),
+    ),
   ([a, b, c]) =>
     view(
       `${positive("x", "y")}이고 다음이 성립할 때, $xy$의 최댓값을 구하시오.`,
@@ -764,9 +769,10 @@ const fixedProduct = mean(
   "h2-mean-fixed-product",
   "곱이 일정할 때 합의 최솟값",
   "두 항의 곱이 일정하면 두 항이 같을 때 합이 가장 작습니다.",
-  rowsOf([range(1, 6), range(1, 6), range(1, 30)], ([a, b, c]) =>
-    Number.isInteger(Math.sqrt(a * b * c)) ? true : thin(24, a, b, c),
-  ),
+  () =>
+    rowsOf([range(1, 6), range(1, 6), range(1, 30)], ([a, b, c]) =>
+      Number.isInteger(Math.sqrt(a * b * c)) ? true : thin(24, a, b, c),
+    ),
   ([a, b, c]) =>
     view(
       `${positive("x", "y")}이고 다음이 성립할 때, $${sumText(a, b)}$의 최솟값을 구하시오.`,
@@ -784,13 +790,14 @@ const reciprocalSum = mean(
   "합이 일정할 때 역수의 합의 최솟값",
   "구하는 식에 일정한 합을 곱하여 전개하고, 산술평균과 기하평균의 관계를 이용합니다.",
   // x + y = c (또는 px + sy = c), a/x + b/y
-  rowsOf(
-    [[1, 2, 3], [1, 2], [1, 4, 9, 2, 8], [1, 4, 9, 2, 3], range(1, 10)],
-    ([p, s, a, b, c]) =>
-      coprime(p, s) &&
-      Number.isInteger(Math.sqrt(a * b * p * s)) &&
-      thin(2, p, s, a, b, c),
-  ),
+  () =>
+    rowsOf(
+      [[1, 2, 3], [1, 2], [1, 4, 9, 2, 8], [1, 4, 9, 2, 3], range(1, 10)],
+      ([p, s, a, b, c]) =>
+        coprime(p, s) &&
+        Number.isInteger(Math.sqrt(a * b * p * s)) &&
+        thin(2, p, s, a, b, c),
+    ),
   ([p, s, a, b, c]) =>
     view(
       `${positive("x", "y")}이고 다음이 성립할 때, $${over(a, "x", true)} + ${over(b, "y", true)}$의 최솟값을 구하시오.`,
@@ -812,11 +819,13 @@ const cauchy = mean(
   "h2-cauchy-linear",
   "코시-슈바르츠의 부등식 — 일차식의 최대와 최소",
   "(a²+b²)(x²+y²)≥(ax+by)²에서 ax+by의 범위를 구합니다.",
-  rowsOf([range(1, 5), nonzero(5), range(1, 30)], ([a, b, c]) => {
-    if (!coprime(a, b) || (a === 1 && Math.abs(b) === 1 && c < 2)) return false;
-    const w = c * (a * a + b * b);
-    return Number.isInteger(Math.sqrt(w)) || (w <= 150 && thin(4, a, b, c));
-  }),
+  () =>
+    rowsOf([range(1, 5), nonzero(5), range(1, 30)], ([a, b, c]) => {
+      if (!coprime(a, b) || (a === 1 && Math.abs(b) === 1 && c < 2))
+        return false;
+      const w = c * (a * a + b * b);
+      return Number.isInteger(Math.sqrt(w)) || (w <= 150 && thin(4, a, b, c));
+    }),
   ([a, b, c]) =>
     view(
       `실수 $x$, $y$에 대하여 다음이 성립할 때, $${signed(a, b)}$의 최댓값과 최솟값을 구하시오.`,
@@ -846,12 +855,13 @@ const cauchyReverse = mean(
   "h2-cauchy-square-sum",
   "코시-슈바르츠의 부등식 — 제곱의 합의 최솟값",
   "(a²+b²)(x²+y²)≥(ax+by)²에서 x²+y²의 최솟값을 구합니다.",
-  rowsOf([range(1, 5), nonzero(5), range(1, 30)], ([a, b, c]) => {
-    const n = a * a + b * b;
-    return (
-      coprime(a, b, c) && n > 2 && ((c * c) % n === 0 || thin(60, a, b, c))
-    );
-  }),
+  () =>
+    rowsOf([range(1, 5), nonzero(5), range(1, 30)], ([a, b, c]) => {
+      const n = a * a + b * b;
+      return (
+        coprime(a, b, c) && n > 2 && ((c * c) % n === 0 || thin(60, a, b, c))
+      );
+    }),
   ([a, b, c]) =>
     view(
       "실수 $x$, $y$에 대하여 다음이 성립할 때, $x^{2}+y^{2}$의 최솟값을 구하시오.",

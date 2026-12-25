@@ -24,7 +24,7 @@ import {
   uniq,
   view,
 } from "./common2Shared";
-import { namedAnswer, nonzero, range, rational, readNamed } from "./core";
+import { namedAnswer, nonzero, range, rational, readNamed, once } from "./core";
 import { typesOf } from "./expression";
 import {
   agreesOnLine,
@@ -158,35 +158,39 @@ const elementCount = set(
   },
 );
 
-const SMALL = rowsOf(
-  [range(-2, 4), range(-1, 7), range(1, 9)],
-  ([a, b, c]) => a < b && b < c && c - a < 9,
+const SMALL = once(() =>
+  rowsOf(
+    [range(-2, 4), range(-1, 7), range(1, 9)],
+    ([a, b, c]) => a < b && b < c && c - a < 9,
+  ),
 );
-const PAIRS = rowsOf([range(-1, 5), range(1, 8)], ([a, b]) => a < b);
+const PAIRS = once(() =>
+  rowsOf([range(-1, 5), range(1, 8)], ([a, b]) => a < b),
+);
 const image = set(
   "h2-set-image",
   "주어진 집합의 원소로 만든 집합",
   "원소를 하나씩, 또는 두 집합의 원소를 짝지어 대입하고 겹치는 것은 한 번만 적습니다.",
-  [
+  () => [
     // B = {ax + b | x ∈ A}
     ...rowsOf(
-      [[0], range(0, SMALL.length - 1), [2, 3, -1], range(-3, 3)],
+      [[0], range(0, SMALL().length - 1), [2, 3, -1], range(-3, 3)],
       ([, i, a, b]) => thin(8, i, a, b),
     ),
     // B = {x² + b | x ∈ A}
     ...rowsOf(
-      [[1], range(0, SMALL.length - 1), [1], range(-3, 3)],
+      [[1], range(0, SMALL().length - 1), [1], range(-3, 3)],
       ([, i, , b]) => thin(6, i, b),
     ),
     // {x + y}, {xy} (x ∈ A, y ∈ B)
     ...rowsOf(
-      [[2, 3], range(0, PAIRS.length - 1), range(0, SMALL.length - 1), [0]],
+      [[2, 3], range(0, PAIRS().length - 1), range(0, SMALL().length - 1), [0]],
       ([m, i, j]) => thin(14, m, i, j),
     ),
   ],
   ([m, i, a, b]) => {
     if (m < 2) {
-      const A = SMALL[i];
+      const A = SMALL()[i];
       const f = (x: number) => (m ? x * x + b : a * x + b);
       return view(
         `다음 집합 \${A}$에 대하여 집합 $B=${builder(poly(m ? [1, 0, b] : [a, b], true), "x \\in A", true)}$를 원소나열법으로 나타내시오.`,
@@ -195,7 +199,7 @@ const image = set(
         (answer) => setIs(answer, WIDE, (y) => A.some((x) => f(x) === y)),
       );
     }
-    const [A, B] = [PAIRS[i], SMALL[a]];
+    const [A, B] = [PAIRS()[i], SMALL()[a]];
     const f = (x: number, y: number) => (m === 2 ? x + y : x * y);
     return view(
       `다음 두 집합 ${ABSET}에 대하여 집합 $${builder(m === 2 ? "x+y" : "xy", "x \\in A,\\ y \\in B", true)}$를 원소나열법으로 나타내시오.`,
@@ -218,7 +222,7 @@ const image = set(
 /** 원소가 n 개인 집합: 첫 원소와 간격. */
 const chain = (first: number, step: number, n: number) =>
   range(0, n - 1).map((i) => first + step * i);
-const CHAINS = rowsOf([[1, 2, 3, 0, -2], [1, 2, 3], range(2, 6)]);
+const CHAINS = once(() => rowsOf([[1, 2, 3, 0, -2], [1, 2, 3], range(2, 6)]));
 /** 부분집합을 하나하나 만들어 센다. */
 const subsets = (
   list: readonly number[],
@@ -231,10 +235,11 @@ const subsetCount = set(
   "h2-set-subset-count",
   "부분집합의 개수",
   "원소가 n개인 집합의 부분집합은 2ⁿ개이고, 진부분집합은 그 집합 자신을 뺍니다.",
-  CHAINS.flatMap((v) => [
-    [0, ...v],
-    [1, ...v],
-  ]),
+  () =>
+    CHAINS().flatMap((v) => [
+      [0, ...v],
+      [1, ...v],
+    ]),
   ([m, a, d, n]) => {
     const A = chain(a, d, n);
     return view(
@@ -251,10 +256,11 @@ const subsetCondition = set(
   "특정한 원소를 갖거나 갖지 않는 부분집합의 개수",
   "들어가거나 빠지는 것이 정해진 원소를 뺀 나머지로 부분집합을 만듭니다.",
   // 반드시 갖는 원소 p 개, 갖지 않는 원소 s 개
-  rowsOf(
-    [[1, 2, 0, -2], [1, 2], range(4, 8), [0, 1, 2], [0, 1, 2]],
-    ([, , n, p, s]) => p + s > 0 && p + s < n - 1,
-  ),
+  () =>
+    rowsOf(
+      [[1, 2, 0, -2], [1, 2], range(4, 8), [0, 1, 2], [0, 1, 2]],
+      ([, , n, p, s]) => p + s > 0 && p + s < n - 1,
+    ),
   ([a, d, n, p, s]) => {
     const A = chain(a, d, n);
     const [must, never] = [A.slice(0, p), A.slice(n - s)];
@@ -286,10 +292,11 @@ const subsetAtLeast = set(
   "h2-set-subset-at-least",
   "조건에 맞는 원소가 적어도 한 개 있는 부분집합의 개수",
   "모든 부분집합의 개수에서 그런 원소가 하나도 없는 부분집합의 개수를 뺍니다.",
-  rowsOf(
-    [[0, 1, 2], [1, 2, 3], range(4, 9)],
-    ([, a, n]) => n - a + 1 >= 3 && n - a + 1 <= 8,
-  ),
+  () =>
+    rowsOf(
+      [[0, 1, 2], [1, 2, 3], range(4, 9)],
+      ([, a, n]) => n - a + 1 >= 3 && n - a + 1 <= 8,
+    ),
   ([m, a, n]) => {
     const A = range(a, n);
     const test = [
@@ -314,10 +321,11 @@ const between = set(
   "두 집합 사이에 있는 집합의 개수",
   "작은 집합의 원소는 반드시 갖고 큰 집합의 원소만 가질 수 있습니다.",
   // 큰 집합의 원소 n 개 가운데 앞의 p 개
-  rowsOf(
-    [[0, 1, 2, 3, -1], [1, 2, 3], range(3, 8), range(1, 4)],
-    ([, , n, p]) => p < n - 1,
-  ),
+  () =>
+    rowsOf(
+      [[0, 1, 2, 3, -1], [1, 2, 3], range(3, 8), range(1, 4)],
+      ([, , n, p]) => p < n - 1,
+    ),
   ([a, d, n, p]) => {
     const B = chain(a, d, n);
     const A = B.slice(0, p);
@@ -342,11 +350,19 @@ const equalSets = set(
   "서로 같은 집합",
   "두 집합의 원소가 모두 같으므로 문자가 든 원소가 어떤 수여야 하는지 찾습니다.",
   // A = {c, p, a + u}, B = {c, s, b + v} → a + u = s, b + v = p
-  rowsOf(
-    [range(1, 6), range(1, 9), range(1, 9), nonzero(4), nonzero(4), [0, 1, 2]],
-    ([c, p, s, u, v, k]) =>
-      p !== s && p !== c && s !== c && thin(20, c, p, s, u, v, k),
-  ),
+  () =>
+    rowsOf(
+      [
+        range(1, 6),
+        range(1, 9),
+        range(1, 9),
+        nonzero(4),
+        nonzero(4),
+        [0, 1, 2],
+      ],
+      ([c, p, s, u, v, k]) =>
+        p !== s && p !== c && s !== c && thin(20, c, p, s, u, v, k),
+    ),
   ([c, p, s, u, v, k]) => {
     const place = (list: (number | string)[], n: number) => [
       ...list.slice(n),
@@ -400,10 +416,11 @@ const subsetRange = set(
   "포함 관계로 상수의 범위 구하기",
   "두 집합을 수직선 위에 나타내고, 끝점이 같을 때도 되는지 따로 살핍니다.",
   // 모드 0: A = [p, p + w], B = (k + u, k + u + w + s) 가 A 를 품는다. 1: B 가 A 안에 든다.
-  rowsOf(
-    [[0, 1], range(-3, 2), [2, 3, 4], [-2, -1, 1, 2], [2, 3], [0, 1], [0, 1]],
-    (v) => (!v[0] || v[2] > v[4]) && thin(2, ...v),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(-3, 2), [2, 3, 4], [-2, -1, 1, 2], [2, 3], [0, 1], [0, 1]],
+      (v) => (!v[0] || v[2] > v[4]) && thin(2, ...v),
+    ),
   ([m, p, w, u, s, i, j]) => {
     const A = [p, i, p + w, i] as const;
     const wide = m ? w - s : w + s;
@@ -444,13 +461,15 @@ const pick = (seed: number, size: number, top: number) => {
   }
   return uniq(list.slice(0, size));
 };
-const TWO = rowsOf(
-  [range(1, 40), range(1, 12), [4, 5], [3, 4, 5], [8, 9, 10]],
-  ([i, j, a, b, n]) => {
-    const [A, B] = [pick(i, a, n), pick(j + 100, b, n)];
-    const both = A.filter((x) => B.includes(x)).length;
-    return both > 0 && both < Math.min(a, b) && thin(6, i, j, a, b, n);
-  },
+const TWO = once(() =>
+  rowsOf(
+    [range(1, 40), range(1, 12), [4, 5], [3, 4, 5], [8, 9, 10]],
+    ([i, j, a, b, n]) => {
+      const [A, B] = [pick(i, a, n), pick(j + 100, b, n)];
+      const both = A.filter((x) => B.includes(x)).length;
+      return both > 0 && both < Math.min(a, b) && thin(6, i, j, a, b, n);
+    },
+  ),
 );
 const sets2 = ([i, j, a, b, n]: readonly number[]) =>
   [pick(i, a, n), pick(j + 100, b, n), range(1, n)] as const;
@@ -466,9 +485,11 @@ const dedupe = (
     return true;
   });
 };
-const TWO_ONCE = dedupe(TWO, (v) => JSON.stringify(sets2(v)));
+const TWO_ONCE = once(() => dedupe(TWO(), (v) => JSON.stringify(sets2(v))));
 /** 전체집합을 쓰지 않는 유형에서는 전체집합만 다른 것도 한 번만 쓴다. */
-const TWO_BARE = dedupe(TWO, (v) => JSON.stringify(sets2(v).slice(0, 2)));
+const TWO_BARE = once(() =>
+  dedupe(TWO(), (v) => JSON.stringify(sets2(v).slice(0, 2))),
+);
 const bothSets = (A: readonly number[], B: readonly number[], t: boolean) =>
   listed([setName("A", roster(A, t), t), setName("B", roster(B, t), t)], t);
 
@@ -543,7 +564,7 @@ const unionIntersection = operate(
   "h2-set-union-intersection",
   "합집합과 교집합",
   "합집합은 두 집합의 원소를 모두 모으고, 교집합은 두 집합에 모두 드는 원소만 모읍니다.",
-  TWO_BARE.flatMap((v) => [0, 1].map((m) => [m, ...v])),
+  () => TWO_BARE().flatMap((v) => [0, 1].map((m) => [m, ...v])),
   ([m, ...v]) =>
     m
       ? viewOf(cap(A, B), (a, b) => filter(a, (x) => b.has(x)), v, false)
@@ -553,7 +574,7 @@ const difference = operate(
   "h2-set-difference",
   "차집합",
   "A-B는 A의 원소 가운데 B에 속하지 않는 원소의 집합입니다.",
-  TWO_BARE.flatMap((v) => [0, 1].map((m) => [m, ...v])),
+  () => TWO_BARE().flatMap((v) => [0, 1].map((m) => [m, ...v])),
   ([m, ...v]) =>
     m
       ? viewOf(less(B, A), (a, b) => filter(b, (x) => !a.has(x)), v, false)
@@ -563,13 +584,14 @@ const complement = operate(
   "h2-set-complement",
   "여집합",
   "전체집합의 원소 가운데 그 집합에 들지 않는 원소를 모읍니다.",
-  dedupe(
-    rowsOf(
-      [range(1, 60), [2, 3, 4, 5, 6], range(6, 10)],
-      ([, a, n]) => n - a >= 2,
+  () =>
+    dedupe(
+      rowsOf(
+        [range(1, 60), [2, 3, 4, 5, 6], range(6, 10)],
+        ([, a, n]) => n - a >= 2,
+      ),
+      ([i, a, n]) => `${n}:${pick(i, a, n).join()}`,
     ),
-    ([i, a, n]) => `${n}:${pick(i, a, n).join()}`,
-  ),
   ([i, a, n]) => {
     const [S, u] = [pick(i, a, n), range(1, n)];
     return view(
@@ -616,11 +638,12 @@ const combined = operate(
   "h2-set-combined",
   "여집합이 들어 있는 집합의 연산",
   "여집합을 먼저 구하거나, 드모르간의 법칙으로 식을 바꾸어 구합니다.",
-  TWO_ONCE.flatMap((v) =>
-    range(0, COMBINED.length - 1)
-      .filter((m) => thin(3, m, ...v))
-      .map((m) => [m, ...v]),
-  ),
+  () =>
+    TWO_ONCE().flatMap((v) =>
+      range(0, COMBINED.length - 1)
+        .filter((m) => thin(3, m, ...v))
+        .map((m) => [m, ...v]),
+    ),
   ([m, ...v]) => viewOf(COMBINED[m][0], COMBINED[m][1], v, true),
 );
 const THREE: readonly Expr[] = [
@@ -637,31 +660,32 @@ const threeSets = operate(
   "h2-set-three",
   "세 집합의 연산",
   "괄호 안을 먼저 계산합니다.",
-  dedupe(
-    rowsOf(
-      [range(0, 7), range(1, 40), range(1, 6), [3, 4], [3, 4]],
-      ([m, i, j, a, b]) => {
-        const [x, y, z] = [
-          pick(i, 5, 9),
-          pick(j + 200, a, 9),
-          pick(i + j + 300, b, 9),
-        ];
-        const out = members(THREE[m], range(1, 9), x, y, z);
-        // 주어진 집합이 그대로 답이 되는 것은 뺀다.
-        return (
-          out.length > 0 &&
-          out.length < 8 &&
-          [x, y, z].every((s) => s.join() !== out.join()) &&
-          y.some((v) => !x.includes(v)) &&
-          thin(2, m, i, j, a, b)
-        );
-      },
-    ),
-    ([m, i, j, a, b]) =>
-      [m, pick(i, 5, 9), pick(j + 200, a, 9), pick(i + j + 300, b, 9)].join(
-        "|",
+  () =>
+    dedupe(
+      rowsOf(
+        [range(0, 7), range(1, 40), range(1, 6), [3, 4], [3, 4]],
+        ([m, i, j, a, b]) => {
+          const [x, y, z] = [
+            pick(i, 5, 9),
+            pick(j + 200, a, 9),
+            pick(i + j + 300, b, 9),
+          ];
+          const out = members(THREE[m], range(1, 9), x, y, z);
+          // 주어진 집합이 그대로 답이 되는 것은 뺀다.
+          return (
+            out.length > 0 &&
+            out.length < 8 &&
+            [x, y, z].every((s) => s.join() !== out.join()) &&
+            y.some((v) => !x.includes(v)) &&
+            thin(2, m, i, j, a, b)
+          );
+        },
       ),
-  ),
+      ([m, i, j, a, b]) =>
+        [m, pick(i, 5, 9), pick(j + 200, a, 9), pick(i + j + 300, b, 9)].join(
+          "|",
+        ),
+    ),
   ([m, i, j, a, b]) => {
     const [x, y, z] = [
       pick(i, 5, 9),
@@ -702,19 +726,20 @@ const intervalOperate = operate(
   "부등식으로 나타낸 집합의 연산",
   "두 집합을 수직선 위에 나타내어 연산에 해당하는 범위를 찾습니다.",
   // A = [a, b], B = [c, d], 끝의 포함 여부 i · j. 연산 0 ∩ · 1 ∪ · 2 A − B
-  rowsOf(
-    [
-      [0, 1, 2],
-      range(-5, 2),
-      range(2, 6),
-      range(-3, 6),
-      range(2, 6),
-      range(0, 3),
-      range(0, 3),
-    ],
-    ([m, a, w, c, z, i, j]) =>
-      a < c && c < a + w && a + w < c + z && thin(12, m, a, w, c, z, i, j),
-  ),
+  () =>
+    rowsOf(
+      [
+        [0, 1, 2],
+        range(-5, 2),
+        range(2, 6),
+        range(-3, 6),
+        range(2, 6),
+        range(0, 3),
+        range(0, 3),
+      ],
+      ([m, a, w, c, z, i, j]) =>
+        a < c && c < a + w && a + w < c + z && thin(12, m, a, w, c, z, i, j),
+    ),
   ([m, a, w, c, z, i, j]) => {
     const P = [a, i & 1, a + w, i >> 1] as const;
     const S = [c, j & 1, c + z, j >> 1] as const;
@@ -748,7 +773,7 @@ const recover = operate(
   "h2-set-recover",
   "합집합과 교집합으로 집합 구하기",
   "합집합의 원소 가운데 A에 없는 것과 교집합의 원소를 모읍니다.",
-  TWO_BARE.filter((v) => thin(1, ...v)),
+  () => TWO_BARE().filter((v) => thin(1, ...v)),
   (v) => {
     const [a, b] = sets2(v);
     const [and, or] = [a.filter((x) => b.includes(x)), uniq([...a, ...b])];
@@ -772,9 +797,10 @@ const symmetric = operate(
   "h2-set-symmetric-difference",
   "두 차집합의 합집합",
   "두 집합 가운데 한쪽에만 드는 원소를 모은 집합입니다.",
-  TWO_BARE.flatMap((v) => [0, 1, 2].map((m) => [m, ...v])).filter((v) =>
-    thin(2, ...v),
-  ),
+  () =>
+    TWO_BARE()
+      .flatMap((v) => [0, 1, 2].map((m) => [m, ...v]))
+      .filter((v) => thin(2, ...v)),
   ([m, ...v]) => {
     const [a, b] = sets2(v);
     const only = uniq([
@@ -818,23 +844,25 @@ const unknownElement = operate(
   "교집합이 주어질 때 상수 구하기",
   "교집합의 원소가 두 집합에 모두 들도록 하는 값을 찾고, 그 값이 조건에 맞는지 확인합니다.",
   // A = {p, m, a² + ua + w}, B = {m, a + s, z}, A ∩ B = {m, n}
-  rowsOf(
-    [
-      nonzero(5),
-      range(-3, 3),
-      range(-4, 4),
-      nonzero(4),
-      range(1, 9),
-      range(1, 9),
-      range(1, 9),
-    ],
-    ([a, u, w, s, p, m, z]) => {
-      const n = a * a + u * a + w;
-      if (n !== a + s || (u === 0 && w === 0) || n < 1 || n > 20) return false;
-      if (new Set([p, m, z, n]).size < 4) return false;
-      return thin(Math.abs(a) < 3 ? 40 : 12, a, u, w, s, p, m, z);
-    },
-  ),
+  () =>
+    rowsOf(
+      [
+        nonzero(5),
+        range(-3, 3),
+        range(-4, 4),
+        nonzero(4),
+        range(1, 9),
+        range(1, 9),
+        range(1, 9),
+      ],
+      ([a, u, w, s, p, m, z]) => {
+        const n = a * a + u * a + w;
+        if (n !== a + s || (u === 0 && w === 0) || n < 1 || n > 20)
+          return false;
+        if (new Set([p, m, z, n]).size < 4) return false;
+        return thin(Math.abs(a) < 3 ? 40 : 12, a, u, w, s, p, m, z);
+      },
+    ),
   ([a, u, w, s, p, m, z]) => {
     const n = a + s;
     const square = (t: boolean) => poly([1, u, w], t, "a");
@@ -868,15 +896,16 @@ const countTwo = operate(
   "두 집합의 원소의 개수",
   "n(A∪B)=n(A)+n(B)-n(A∩B), n(A-B)=n(A)-n(A∩B)를 이용합니다.",
   // 0 합집합 · 1 교집합 · 2 A − B(교집합) · 3 A − B(합집합)
-  rowsOf(
-    [range(0, 3), range(8, 25), range(6, 22), range(2, 12)],
-    ([m, a, b, c]) =>
-      c < Math.min(a, b) &&
-      // 발문에 나오지 않는 수는 하나로 둔다.
-      (m < 2
-        ? thin(16, m, a, b, c)
-        : (m === 2 ? b === 22 : a === 25) && thin(2, m, a, b, c)),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), range(8, 25), range(6, 22), range(2, 12)],
+      ([m, a, b, c]) =>
+        c < Math.min(a, b) &&
+        // 발문에 나오지 않는 수는 하나로 둔다.
+        (m < 2
+          ? thin(16, m, a, b, c)
+          : (m === 2 ? b === 22 : a === 25) && thin(2, m, a, b, c)),
+    ),
   ([m, a, b, c]) => {
     const or = a + b - c;
     const [and, un, dif] = [cap(A, B), cup(A, B), less(A, B)];
@@ -941,11 +970,18 @@ const countComplement = operate(
   "h2-set-count-complement",
   "여집합이 있는 집합의 원소의 개수",
   "여집합의 연산을 합집합, 교집합, 차집합의 원소의 개수로 고쳐 구합니다.",
-  rowsOf(
-    [range(0, 5), [30, 35, 40, 50], range(12, 24), range(10, 22), range(3, 11)],
-    ([m, u, a, b, c]) =>
-      c < Math.min(a, b) && a + b - c < u && thin(30, m, u, a, b, c),
-  ),
+  () =>
+    rowsOf(
+      [
+        range(0, 5),
+        [30, 35, 40, 50],
+        range(12, 24),
+        range(10, 22),
+        range(3, 11),
+      ],
+      ([m, u, a, b, c]) =>
+        c < Math.min(a, b) && a + b - c < u && thin(30, m, u, a, b, c),
+    ),
   ([m, u, a, b, c]) => {
     const e = COUNT_TARGETS[m];
     const cells = [
@@ -976,19 +1012,20 @@ const countThree = operate(
   "세 집합의 원소의 개수",
   "세 집합의 원소의 개수의 합에서 두 집합씩의 교집합을 빼고, 세 집합의 교집합을 더합니다.",
   // 벤 다이어그램의 일곱 칸으로 만든다. m = 0 합집합 · 1 세 집합의 교집합
-  rowsOf(
-    [
-      [0, 1],
-      range(2, 6),
-      range(1, 6),
-      range(3, 7),
-      range(1, 4),
-      range(1, 4),
-      range(2, 4),
-      range(1, 3),
-    ],
-    (v) => thin(40, ...v),
-  ),
+  () =>
+    rowsOf(
+      [
+        [0, 1],
+        range(2, 6),
+        range(1, 6),
+        range(3, 7),
+        range(1, 4),
+        range(1, 4),
+        range(2, 4),
+        range(1, 3),
+      ],
+      (v) => thin(40, ...v),
+    ),
   ([m, p, s, w, ab, bc, ca, abc]) => {
     const [a, b, c] = [p + ab + ca + abc, s + ab + bc + abc, w + bc + ca + abc];
     const all = p + s + w + ab + bc + ca + abc;
@@ -1025,11 +1062,12 @@ const countExtrema = operate(
   "h2-set-count-extrema",
   "교집합과 합집합의 원소의 개수의 최댓값과 최솟값",
   "한 집합이 다른 집합의 부분집합일 때와, 두 집합이 겹치는 원소가 가장 적을 때를 살핍니다.",
-  rowsOf(
-    [[0, 1], [20, 25, 30, 35, 40, 50], range(10, 40), range(8, 36)],
-    ([m, u, a, b]) =>
-      a < u && b < u && a !== b && a + b > u && thin(16, m, u, a, b),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], [20, 25, 30, 35, 40, 50], range(10, 40), range(8, 36)],
+      ([m, u, a, b]) =>
+        a < u && b < u && a !== b && a + b > u && thin(16, m, u, a, b),
+    ),
   ([m, u, a, b]) => {
     const e = m ? cup(A, B) : cap(A, B);
     return view(
@@ -1067,7 +1105,7 @@ const multipleSets = operate(
   "h2-set-multiples",
   "배수의 집합의 연산",
   "두 수의 공배수는 최소공배수의 배수이고, 두 수가 모두 k의 배수이면 k는 두 수의 공약수입니다.",
-  [
+  () => [
     // 0: A_m ∩ A_n = A_k · 1: (A_m ∪ A_n) ⊂ A_k 인 k 의 최댓값
     ...rowsOf([[0, 1], range(2, 24), range(3, 30)], ([m, a, b]) => {
       if (a >= b || b % a === 0) return false;
@@ -1183,11 +1221,13 @@ const simplify = operate(
   "h2-set-laws",
   "집합의 연산 법칙으로 간단히 하기",
   "차집합을 교집합과 여집합으로 고친 뒤 분배법칙과 드모르간의 법칙을 씁니다.",
-  LAWS.flatMap((e, i) => {
-    const found = PLAIN.some((p) => truth(p) === truth(e));
-    const first = LAWS.findIndex((o) => o.text(false) === e.text(false)) === i;
-    return found && first ? [[i]] : [];
-  }),
+  () =>
+    LAWS.flatMap((e, i) => {
+      const found = PLAIN.some((p) => truth(p) === truth(e));
+      const first =
+        LAWS.findIndex((o) => o.text(false) === e.text(false)) === i;
+      return found && first ? [[i]] : [];
+    }),
   ([i]) => {
     const e = LAWS[i];
     return view(

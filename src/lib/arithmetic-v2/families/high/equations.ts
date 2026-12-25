@@ -16,6 +16,7 @@ import {
   readSmall,
   tuples,
   univariate,
+  once,
 } from "./core";
 import {
   agreesOnLine,
@@ -91,11 +92,12 @@ const complexRoots = defineHigh({
   id: "h1-quadratic-complex-roots",
   title: "허근을 갖는 이차방정식 풀기",
   description: "근의 공식으로 풀고 음수의 제곱근을 i로 나타냅니다.",
-  domain: filtered(
-    cartesian([1, 2, 3], range(-6, 6), range(1, 9)),
-    ([a, b, c]) =>
-      b * b < 4 * a * c && common(a, b, c) === 1 && tidy(b * b - 4 * a * c),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, 2, 3], range(-6, 6), range(1, 9)),
+      ([a, b, c]) =>
+        b * b < 4 * a * c && common(a, b, c) === 1 && tidy(b * b - 4 * a * c),
+    ),
   prompt: (p) => equation(p, "이차방정식을 푸시오."),
   solve: ([a, b, c]) => rootsAnswer(quadraticRoots(a, b, c)),
   check: (p, answer) => allRoots(answer, p),
@@ -115,18 +117,19 @@ const discriminantRange = defineHigh({
   id: "h1-quadratic-discriminant-range",
   title: "판별식으로 상수의 범위 구하기",
   description: "근의 종류에 맞게 판별식의 부호를 정해 k의 범위를 구합니다.",
-  domain: tuples(
-    [0, 1, 2].flatMap((ask) => [
-      ...[1, 2, 3].flatMap((a) =>
-        nonzero(6).flatMap((b) =>
-          range(-3, 3).map((s) => [0, ask, a, b, (b + s) % 2 ? 1 : -1, s]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((ask) => [
+        ...[1, 2, 3].flatMap((a) =>
+          nonzero(6).flatMap((b) =>
+            range(-3, 3).map((s) => [0, ask, a, b, (b + s) % 2 ? 1 : -1, s]),
+          ),
         ),
-      ),
-      ...nonzero(4).flatMap((s) =>
-        range(-3, 4).map((t) => [1, ask, s, t, 0, 0]),
-      ),
-    ]),
-  ),
+        ...nonzero(4).flatMap((s) =>
+          range(-3, 4).map((t) => [1, ask, s, t, 0, 0]),
+        ),
+      ]),
+    ),
   prompt: ([mode, ask, a, b, e, s]) =>
     both(
       (t) =>
@@ -170,10 +173,11 @@ const sumProduct = defineHigh({
   id: "h1-quadratic-sum-product",
   title: "이차방정식의 두 근의 합과 곱",
   description: "근을 구하지 않고 계수로 합과 곱을 구합니다.",
-  domain: filtered(
-    cartesian([1, 2, 3, 4], nonzero(7), nonzero(7)),
-    ([a, b, c]) => common(a, b, c) === 1,
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, 2, 3, 4], nonzero(7), nonzero(7)),
+      ([a, b, c]) => common(a, b, c) === 1,
+    ),
   prompt: (p) =>
     equation(p, "다음 이차방정식의 두 근의 합과 곱을 차례로 구하시오."),
   solve: ([a, b, c]) =>
@@ -207,10 +211,11 @@ const symmetricValue = defineHigh({
   id: "h1-quadratic-symmetric-value",
   title: "근과 계수의 관계로 식의 값 구하기",
   description: "두 근의 합과 곱으로 식을 고쳐 값을 구합니다.",
-  domain: filtered(
-    cartesian(range(0, 5), nonzero(5), nonzero(5)),
-    ([, b, c]) => b * b !== 4 * c,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(0, 5), nonzero(5), nonzero(5)),
+      ([, b, c]) => b * b !== 4 * c,
+    ),
   prompt: ([mode, b, c]) =>
     both(
       (t) => SYMMETRIC[mode][t ? 1 : 0],
@@ -272,17 +277,18 @@ const rootKind = defineHigh({
   title: "이차방정식의 근의 판별",
   description: "판별식의 부호로 근의 종류를 정합니다.",
   // 세 종류가 고르게 나오도록 솎는다.
-  domain: filtered(
-    cartesian([1, 2, 3, 4, 9], range(-12, 12), range(-7, 9)),
-    ([a, b, c]) => {
-      if (b === 0 || c === 0 || common(a, b, c) !== 1) return false;
-      const d = b * b - 4 * a * c;
-      if (d === 0) return true;
-      return (
-        a !== 9 && Math.abs(b) < 8 && Math.abs(d) < 60 && oneIn(6, a, b, c)
-      );
-    },
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, 2, 3, 4, 9], range(-12, 12), range(-7, 9)),
+      ([a, b, c]) => {
+        if (b === 0 || c === 0 || common(a, b, c) !== 1) return false;
+        const d = b * b - 4 * a * c;
+        if (d === 0) return true;
+        return (
+          a !== 9 && Math.abs(b) < 8 && Math.abs(d) < 60 && oneIn(6, a, b, c)
+        );
+      },
+    ),
   prompt: (p) => equation(p, "다음 이차방정식의 근을 판별하시오."),
   solve: ([a, b, c]) => rootKindAnswer(Math.sign(b * b - 4 * a * c) + 1),
   // 꼭짓점에서의 함숫값(의 4a² 배)이 0 보다 작은가 · 같은가 · 큰가로 본다(a > 0).
@@ -305,10 +311,11 @@ const doubleRootConstant = defineHigh({
   title: "중근을 갖도록 하는 상수 구하기",
   description: "판별식이 0이라고 놓고 k에 대한 이차방정식을 풉니다.",
   // [0, s, h] = x² + (k+s)x + h² · [1, p, q] = x² + 2kx + (p+q)k − pq
-  domain: tuples([
-    ...range(-5, 5).flatMap((s) => range(1, 6).map((h) => [0, s, h])),
-    ...range(-6, 5).flatMap((p) => range(p + 1, 6).map((q) => [1, p, q])),
-  ]),
+  domain: () =>
+    tuples([
+      ...range(-5, 5).flatMap((s) => range(1, 6).map((h) => [0, s, h])),
+      ...range(-6, 5).flatMap((p) => range(p + 1, 6).map((q) => [1, p, q])),
+    ]),
   prompt: ([mode, p, q]) =>
     both((t) => {
       const xx = t ? "x^{2}" : "x^2";
@@ -336,15 +343,17 @@ const doubleRootConstant = defineHigh({
 });
 
 /** (n ± k√r) — r 이 음수면 허수. */
-const CONJUGATES = tuples([
-  ...cartesianRows(nonzero(5), [1, 2, 3], [-5, -3, -2, -1, 2, 3, 5]),
-  // [p, q, 0] — 두 정수
-  ...nonzero(7).flatMap((p) =>
-    nonzero(7)
-      .filter((q) => p < q && p + q !== 0)
-      .map((q) => [p, q, 0]),
-  ),
-]);
+const CONJUGATES = once(() =>
+  tuples([
+    ...cartesianRows(nonzero(5), [1, 2, 3], [-5, -3, -2, -1, 2, 3, 5]),
+    // [p, q, 0] — 두 정수
+    ...nonzero(7).flatMap((p) =>
+      nonzero(7)
+        .filter((q) => p < q && p + q !== 0)
+        .map((q) => [p, q, 0]),
+    ),
+  ]),
+);
 function cartesianRows(...axes: number[][]): number[][] {
   const domain = cartesian(...axes);
   return Array.from({ length: domain.size }, (_, i) => domain.at(i));
@@ -418,10 +427,11 @@ const complexFactoring = defineHigh({
   title: "복소수 범위에서 이차식의 인수분해",
   description: "이차방정식의 두 근을 구해 일차식의 곱으로 나타냅니다.",
   // (x − n)² + k²·|r|
-  domain: filtered(
-    cartesian(range(-5, 5), [1, 2, 3], [-1, -2, -3, -5, -7]),
-    ([n, k, r]) => n * n - k * k * r <= 60,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(-5, 5), [1, 2, 3], [-1, -2, -3, -5, -7]),
+      ([n, k, r]) => n * n - k * k * r <= 60,
+    ),
   prompt: ([n, k, r]) =>
     both(
       (t) => poly([1, -2 * n, n * n - k * k * r], t),
@@ -451,10 +461,11 @@ const conjugateRoot = defineHigh({
   description:
     "계수가 실수이면 켤레복소수가, 유리수이면 근호 앞의 부호가 반대인 수가 나머지 한 근입니다.",
   // 켤레 가운데 한쪽만 준다(답이 같은 문항이 둘 나오지 않게).
-  domain: filtered(
-    cartesian([1, -1], nonzero(6), [1, 2, 3], [-5, -3, -2, -1, 2, 3, 5]),
-    ([s, n, k, r]) => (oneIn(2, n, k, r) ? 1 : -1) === s,
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, -1], nonzero(6), [1, 2, 3], [-5, -3, -2, -1, 2, 3, 5]),
+      ([s, n, k, r]) => (oneIn(2, n, k, r) ? 1 : -1) === s,
+    ),
   prompt: ([s, n, k, r]) =>
     both(
       (t) => `${t ? "x^{2}" : "x^2"} + ax + b=0`,
@@ -480,10 +491,11 @@ const absoluteQuadratic = defineHigh({
   title: "절댓값 기호를 포함한 이차방정식",
   description: "x² = |x|²임을 이용해 |x|의 값을 먼저 구합니다.",
   // |x| 에 대한 두 근 p > q. q 가 음수면 버린다.
-  domain: filtered(
-    cartesian(range(1, 8), nonzero(8)),
-    ([p, q]) => q < p && p + q !== 0,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(1, 8), nonzero(8)),
+      ([p, q]) => q < p && p + q !== 0,
+    ),
   prompt: ([p, q]) =>
     both(
       (t) =>
@@ -509,10 +521,11 @@ const absoluteSum = defineHigh({
   id: "h1-absolute-sum-equation",
   title: "절댓값 기호가 두 개인 방정식",
   description: "절댓값 안이 0이 되는 두 수를 기준으로 범위를 나눕니다.",
-  domain: filtered(
-    cartesian(range(-4, 4), range(-4, 4), range(2, 12)),
-    ([a, b, c]) => a < b && c > b - a,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(-4, 4), range(-4, 4), range(2, 12)),
+      ([a, b, c]) => a < b && c > b - a,
+    ),
   prompt: ([a, b, c]) =>
     both(() => `${shifted(a)} + ${shifted(b)}=${c}`, "방정식을 푸시오."),
   solve: ([a, b, c]) =>
@@ -535,13 +548,14 @@ const absoluteLinear = defineHigh({
   title: "절댓값 기호를 포함한 일차방정식",
   description: "범위를 나누어 풀고, 범위에 맞지 않는 값을 버립니다.",
   // |px + q| = mx + n
-  domain: filtered(
-    cartesian([1, 2], nonzero(6), [-1, 1, 2, 3], nonzero(7)),
-    ([p, q, m, n]) =>
-      common(p, q) === 1 &&
-      Math.abs(m) !== p &&
-      (absoluteLinearRoots(p, q, m, n).length > 0 || oneIn(4, p, q, m, n)),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, 2], nonzero(6), [-1, 1, 2, 3], nonzero(7)),
+      ([p, q, m, n]) =>
+        common(p, q) === 1 &&
+        Math.abs(m) !== p &&
+        (absoluteLinearRoots(p, q, m, n).length > 0 || oneIn(4, p, q, m, n)),
+    ),
   prompt: ([p, q, m, n]) =>
     both((t) => `|${poly([p, q], t)}|=${poly([m, n], t)}`, "방정식을 푸시오."),
   solve: ([p, q, m, n]) => rootsAnswer(absoluteLinearRoots(p, q, m, n)),
@@ -583,12 +597,13 @@ const tangentLine = defineHigh({
   id: "h1-parabola-line-tangent",
   title: "이차함수의 그래프와 직선이 접할 때 상수 구하기",
   description: "두 식을 연립한 이차방정식의 판별식이 0임을 이용합니다.",
-  domain: filtered(
-    cartesian([1, -1, 2], range(-4, 4), range(-5, 5), nonzero(3)),
-    // 답이 정수인 것은 모두, 분수인 것은 셋에 하나만 둔다.
-    ([a, b, c, m]) =>
-      b !== m && ((b - m) ** 2 % (4 * a) === 0 || oneIn(3, a, b, c, m)),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, -1, 2], range(-4, 4), range(-5, 5), nonzero(3)),
+      // 답이 정수인 것은 모두, 분수인 것은 셋에 하나만 둔다.
+      ([a, b, c, m]) =>
+        b !== m && ((b - m) ** 2 % (4 * a) === 0 || oneIn(3, a, b, c, m)),
+    ),
   prompt: ([a, b, c, m]) =>
     both(
       (t) => curveAndLine(a, b, c, m, t),
@@ -616,10 +631,11 @@ const lineRange = defineHigh({
   id: "h1-parabola-line-range",
   title: "이차함수의 그래프와 직선의 위치 관계로 상수의 범위 구하기",
   description: "연립한 이차방정식의 판별식의 부호로 범위를 구합니다.",
-  domain: filtered(
-    cartesian([0, 1, 2], [1, -1], range(-4, 4), range(-4, 4), nonzero(3)),
-    ([, , b, , m]) => b !== m,
-  ),
+  domain: () =>
+    filtered(
+      cartesian([0, 1, 2], [1, -1], range(-4, 4), range(-4, 4), nonzero(3)),
+      ([, , b, , m]) => b !== m,
+    ),
   prompt: ([ask, a, b, c, m]) =>
     both(
       (t) => curveAndLine(a, b, c, m, t),
@@ -653,15 +669,22 @@ const intersections = defineHigh({
   description:
     "두 식을 연립해 x좌표를 구하고, 직선의 식에 대입해 y좌표를 구합니다.",
   // a(x − p)(x − q) + mx + n 과 mx + n
-  domain: filtered(
-    cartesian([1, -1, 2], range(-4, 4), range(-4, 4), nonzero(3), range(-4, 4)),
-    ([a, p, q, m, n]) =>
-      p < q &&
-      Math.abs(m - a * (p + q)) <= 7 &&
-      Math.abs(n + a * p * q) <= 9 &&
-      Math.abs(m * p + n) <= 12 &&
-      Math.abs(m * q + n) <= 12,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(
+        [1, -1, 2],
+        range(-4, 4),
+        range(-4, 4),
+        nonzero(3),
+        range(-4, 4),
+      ),
+      ([a, p, q, m, n]) =>
+        p < q &&
+        Math.abs(m - a * (p + q)) <= 7 &&
+        Math.abs(n + a * p * q) <= 9 &&
+        Math.abs(m * p + n) <= 12 &&
+        Math.abs(m * q + n) <= 12,
+    ),
   prompt: ([a, p, q, m, n]) =>
     both(
       (t) =>
@@ -693,21 +716,22 @@ const boundedExtrema = defineHigh({
   title: "제한된 범위에서 이차함수의 최댓값과 최솟값",
   description: "꼭짓점이 범위에 드는지 살피고 양 끝의 함숫값과 비교합니다.",
   // y = a(x − p)² + q (low ≤ x ≤ high)
-  domain: filtered(
-    cartesian(
-      [1, -1, 2, -2],
-      range(-3, 3),
-      range(-4, 4),
-      range(-4, 2),
-      range(2, 5),
+  domain: () =>
+    filtered(
+      cartesian(
+        [1, -1, 2, -2],
+        range(-3, 3),
+        range(-4, 4),
+        range(-4, 2),
+        range(2, 5),
+      ),
+      ([a, p, q, low, width]) =>
+        p !== 0 &&
+        p > low - 3 &&
+        p < low + width + 3 &&
+        low + width <= 5 &&
+        [low, low + width].every((x) => Math.abs(a * (x - p) ** 2 + q) <= 30),
     ),
-    ([a, p, q, low, width]) =>
-      p !== 0 &&
-      p > low - 3 &&
-      p < low + width + 3 &&
-      low + width <= 5 &&
-      [low, low + width].every((x) => Math.abs(a * (x - p) ** 2 + q) <= 30),
-  ),
   prompt: ([a, p, q, low, width]) =>
     both(
       (t) =>
@@ -751,16 +775,14 @@ const cubicEquation = defineHigh({
   title: "인수정리를 이용한 삼차방정식",
   description: "한 근을 찾아 조립제법으로 나눈 뒤 이차방정식을 풉니다.",
   // (x − a)(x² + mx + n)
-  domain: filtered(
-    cartesian(nonzero(3), range(-5, 5), nonzero(6)),
-    ([a, m, n]) => {
+  domain: () =>
+    filtered(cartesian(nonzero(3), range(-5, 5), nonzero(6)), ([a, m, n]) => {
       if (!tidy(m * m - 4 * n)) return false;
       // 정수 근이 셋이면 가장 작은 근을 a 로 쓴 것만 둔다(같은 방정식이 두 번 나오지 않게).
       return (
         !splits(m, n) || quadraticRoots(1, m, n).every((r) => a <= r[0] - r[1])
       );
-    },
-  ),
+    }),
   prompt: (v) => equation(cubicOf(v), CUBIC_ASK),
   solve: ([a, m, n]) =>
     rootsAnswer([...rootsOf(a, 0, 1), ...quadraticRoots(1, m, n)]),
@@ -773,10 +795,8 @@ const pureCubic = defineHigh({
   title: "세제곱의 합·차로 푸는 삼차방정식",
   description: "좌변을 세제곱의 합·차로 인수분해해 세 근을 모두 구합니다.",
   // p³x³ + c³ = 0
-  domain: filtered(
-    cartesian([1, 2, 3], nonzero(5)),
-    ([p, c]) => common(p, c) === 1,
-  ),
+  domain: () =>
+    filtered(cartesian([1, 2, 3], nonzero(5)), ([p, c]) => common(p, c) === 1),
   prompt: ([p, c]) => equation([p ** 3, 0, 0, c ** 3], CUBIC_ASK),
   solve: ([p, c]) =>
     rootsAnswer([
@@ -792,7 +812,7 @@ const biquadraticEquation = defineHigh({
   title: "치환하여 푸는 사차방정식",
   description: "x²을 한 문자로 보고 풉니다.",
   // (x² − s)(x² − t)
-  domain: filtered(cartesian(nonzero(9), nonzero(9)), ([s, t]) => s < t),
+  domain: () => filtered(cartesian(nonzero(9), nonzero(9)), ([s, t]) => s < t),
   prompt: ([s, t]) => equation([1, 0, -(s + t), 0, s * t], QUARTIC_ASK),
   solve: ([s, t]) => rootsAnswer([...rootsOf(0, s, 1), ...rootsOf(0, t, 1)]),
   check: ([s, t], answer) => allRoots(answer, [1, 0, -(s + t), 0, s * t]),
@@ -804,10 +824,11 @@ const differenceOfSquares = defineHigh({
   title: "제곱의 차로 고쳐 푸는 사차방정식",
   description: "바로 인수분해되지 않으면 완전제곱식의 차로 고칩니다.",
   // (x² + ax + b)(x² − ax + b) = x⁴ + (2b − a²)x² + b², x² 으로는 유리수 범위에서 인수분해되지 않는다.
-  domain: filtered(
-    cartesian(range(1, 6), nonzero(8)),
-    ([a, b]) => !splits(a, b) && tidy(a * a - 4 * b),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(1, 6), nonzero(8)),
+      ([a, b]) => !splits(a, b) && tidy(a * a - 4 * b),
+    ),
   prompt: ([a, b]) => equation([1, 0, 2 * b - a * a, 0, b * b], QUARTIC_ASK),
   solve: ([a, b]) =>
     rootsAnswer([...quadraticRoots(1, a, b), ...quadraticRoots(1, -a, b)]),
@@ -822,10 +843,11 @@ const quarticEquation = defineHigh({
   title: "인수정리를 이용한 사차방정식",
   description: "두 근을 차례로 찾아 조립제법을 두 번 씁니다.",
   // (x − a)(x − b)(x² + mx + n), 뒤의 이차식에는 정수 근이 없다.
-  domain: filtered(
-    cartesian(nonzero(2), nonzero(3), range(-4, 4), nonzero(5)),
-    ([a, b, m, n]) => a < b && !splits(m, n) && tidy(m * m - 4 * n),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(2), nonzero(3), range(-4, 4), nonzero(5)),
+      ([a, b, m, n]) => a < b && !splits(m, n) && tidy(m * m - 4 * n),
+    ),
   prompt: (v) => equation(quarticOf(v), QUARTIC_ASK),
   solve: ([a, b, m, n]) =>
     rootsAnswer([
@@ -842,15 +864,16 @@ const commonPart = defineHigh({
   title: "공통부분이 있는 사차방정식",
   description: "공통부분을 한 문자로 보고 풀어 이차방정식 둘로 나눕니다.",
   // (x² + px + m)(x² + px + n)
-  domain: filtered(
-    cartesian(nonzero(4), nonzero(8), nonzero(8)),
-    ([p, m, n]) =>
-      m < n &&
-      m + n !== 0 &&
-      (splits(p, m) || splits(p, n)) &&
-      tidy(p * p - 4 * m) &&
-      tidy(p * p - 4 * n),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(4), nonzero(8), nonzero(8)),
+      ([p, m, n]) =>
+        m < n &&
+        m + n !== 0 &&
+        (splits(p, m) || splits(p, n)) &&
+        tidy(p * p - 4 * m) &&
+        tidy(p * p - 4 * n),
+    ),
   prompt: ([p, m, n]) =>
     both((t) => {
       const part = `(${poly([1, p, 0], t)})`;
@@ -864,27 +887,29 @@ const commonPart = defineHigh({
 });
 
 /** [a, b, c, d, m]: a + d = b + c, u = x² + (a+d)x 의 한 값 m. 다른 값은 −(ad + bc) − m. */
-const FOUR_FACTORS = range(-3, 5).flatMap((a) =>
-  range(a + 1, 5).flatMap((b) =>
-    range(b + 1, 6).flatMap((c) => {
-      const d = b + c - a;
-      const s = b + c;
-      return range(-12, 24)
-        .map((m) => [a, b, c, d, m])
-        .filter(([, , , , m]) => {
-          const n = -(a * d + b * c) - m;
-          const right = a * b * c * d - m * n;
-          return (
-            d <= 7 &&
-            m < n &&
-            right !== 0 &&
-            Math.abs(right) <= 120 &&
-            (splits(s, -m) || splits(s, -n)) &&
-            tidy(s * s + 4 * m) &&
-            tidy(s * s + 4 * n)
-          );
-        });
-    }),
+const FOUR_FACTORS = once(() =>
+  range(-3, 5).flatMap((a) =>
+    range(a + 1, 5).flatMap((b) =>
+      range(b + 1, 6).flatMap((c) => {
+        const d = b + c - a;
+        const s = b + c;
+        return range(-12, 24)
+          .map((m) => [a, b, c, d, m])
+          .filter(([, , , , m]) => {
+            const n = -(a * d + b * c) - m;
+            const right = a * b * c * d - m * n;
+            return (
+              d <= 7 &&
+              m < n &&
+              right !== 0 &&
+              Math.abs(right) <= 120 &&
+              (splits(s, -m) || splits(s, -n)) &&
+              tidy(s * s + 4 * m) &&
+              tidy(s * s + 4 * n)
+            );
+          });
+      }),
+    ),
   ),
 );
 const fourFactors = defineHigh({
@@ -892,7 +917,7 @@ const fourFactors = defineHigh({
   id: "h1-equation-four-factors",
   title: "일차식 네 개의 곱으로 된 방정식",
   description: "상수항의 합이 같은 것끼리 짝지어 공통부분을 만듭니다.",
-  domain: tuples(FOUR_FACTORS),
+  domain: () => tuples(FOUR_FACTORS()),
   prompt: ([a, b, c, d, m]) =>
     both(() => {
       // x 하나뿐인 인수는 맨 앞에 쓴다.
@@ -926,18 +951,19 @@ const omegaValue = defineHigh({
   title: "세제곱하여 1 또는 -1이 되는 허근의 성질",
   description: "ω³의 값으로 차수를 낮추어 식의 값을 구합니다.",
   // [0, s, m, 0, c] = ω^m + 1/ω^m + c · [1, s, m, n, c] = ω^m + ω^n + c (s = 1 이면 m + n 은 3, −1 이면 6 의 배수)
-  domain: tuples(
-    [1, -1].flatMap((s) => [
-      ...range(4, 40).flatMap((m) =>
-        (m % 2 ? [0, 3] : [1, -2]).map((c) => [0, s, m, 0, c]),
-      ),
-      ...range(4, 20).flatMap((m) =>
-        range(m + 1, m + 6)
-          .filter((n) => m % 3 !== 0 && (m + n) % (s > 0 ? 3 : 6) === 0)
-          .flatMap((n) => [1, 2, 4, -3].map((c) => [1, s, m, n, c])),
-      ),
-    ]),
-  ),
+  domain: () =>
+    tuples(
+      [1, -1].flatMap((s) => [
+        ...range(4, 40).flatMap((m) =>
+          (m % 2 ? [0, 3] : [1, -2]).map((c) => [0, s, m, 0, c]),
+        ),
+        ...range(4, 20).flatMap((m) =>
+          range(m + 1, m + 6)
+            .filter((n) => m % 3 !== 0 && (m + n) % (s > 0 ? 3 : 6) === 0)
+            .flatMap((n) => [1, 2, 4, -3].map((c) => [1, s, m, n, c])),
+        ),
+      ]),
+    ),
   prompt: ([mode, s, m, n, c]) =>
     math(
       `${mode ? `ω^${m} + ω^${n}` : `ω^${m} + 1/ω^${m}`}${signed(c)}`,
@@ -987,27 +1013,29 @@ const FORMS = [
  * [p, q, form, u, v, U, V]: 직선 px + qy 위의 두 정수해 (u, v), (U, V). 직선이 접하면 둘이 같다.
  * 한 해에서 방향 (q, −p) 로 t 만큼 간 점이 다시 이차식을 만족시키는 t 를 구한다.
  */
-const LINE_SYSTEMS = [
-  [1, 1],
-  [1, -1],
-  [2, 1],
-  [2, -1],
-  [1, 2],
-  [1, -2],
-].flatMap(([p, q]) =>
-  [0, 1, 2, 3].flatMap((form) =>
-    nonzero(6).flatMap((u) =>
-      nonzero(6).flatMap((v) => {
-        const [A, B, C] = FORMS[form];
-        const square = A * q * q - B * q * p + C * p * p;
-        const slope = 2 * A * u * q + B * (v * q - u * p) - 2 * C * v * p;
-        const t = -slope / square;
-        const [U, V] = [u + t * q, v - t * p];
-        if (!Number.isInteger(t) || p * u + q * v === 0) return [];
-        if (Math.abs(U) > 9 || Math.abs(V) > 9) return [];
-        // 두 해 가운데 x 가 작은 쪽에서 한 번만 센다.
-        return u < U || t === 0 ? [[p, q, form, u, v, U, V]] : [];
-      }),
+const LINE_SYSTEMS = once(() =>
+  [
+    [1, 1],
+    [1, -1],
+    [2, 1],
+    [2, -1],
+    [1, 2],
+    [1, -2],
+  ].flatMap(([p, q]) =>
+    [0, 1, 2, 3].flatMap((form) =>
+      nonzero(6).flatMap((u) =>
+        nonzero(6).flatMap((v) => {
+          const [A, B, C] = FORMS[form];
+          const square = A * q * q - B * q * p + C * p * p;
+          const slope = 2 * A * u * q + B * (v * q - u * p) - 2 * C * v * p;
+          const t = -slope / square;
+          const [U, V] = [u + t * q, v - t * p];
+          if (!Number.isInteger(t) || p * u + q * v === 0) return [];
+          if (Math.abs(U) > 9 || Math.abs(V) > 9) return [];
+          // 두 해 가운데 x 가 작은 쪽에서 한 번만 센다.
+          return u < U || t === 0 ? [[p, q, form, u, v, U, V]] : [];
+        }),
+      ),
     ),
   ),
 );
@@ -1016,7 +1044,7 @@ const linearQuadraticSystem = defineHigh({
   id: "h1-system-linear-quadratic",
   title: "일차방정식과 이차방정식의 연립방정식",
   description: "일차방정식을 한 문자에 대하여 정리해 이차방정식에 대입합니다.",
-  domain: tuples(LINE_SYSTEMS),
+  domain: () => tuples(LINE_SYSTEMS()),
   prompt: ([p, q, form, u, v]) =>
     both((t) => {
       const [A, B, C] = FORMS[form];
@@ -1092,7 +1120,7 @@ const twoQuadraticsSystem = defineHigh({
   title: "두 이차방정식의 연립방정식",
   description:
     "인수분해되는 방정식에서 한 문자를 다른 문자의 식으로 나타내어 다른 방정식에 대입합니다.",
-  domain: tuples(TWO_QUADRATICS),
+  domain: () => tuples(TWO_QUADRATICS),
   prompt: ([p, q, r, s, k]) =>
     both((t) => {
       const [xx, yy] = [square("x", t), square("y", t)];

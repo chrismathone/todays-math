@@ -1,7 +1,7 @@
 import type { ArithmeticV2Answer } from "../../types";
 import { frac, numberValue, q, shown, type Q } from "./algebraShared";
 import { near, power } from "./calculusShared";
-import { range } from "./core";
+import { range, once } from "./core";
 import { typesOf } from "./expression";
 
 /** 확률과 통계의 유형. 단원 이름만 다르다. */
@@ -174,17 +174,19 @@ export const isDecimal = (answer: ArithmeticV2Answer, x: number) => {
 /** 표준정규분포표: Z = u/2 까지의 넓이 × 10000 (u = 0 ~ 6). */
 export const TABLE = [0, 1915, 3413, 4332, 4772, 4938, 4987];
 /** 검산하는 쪽 — 밀도함수를 직접 적분해 넷째 자리까지 반올림한다. */
-const AREAS = range(0, 6).map((u) => {
-  const n = 200;
-  const h = u / 2 / n;
-  const f = (z: number) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
-  let sum = 0;
-  for (let i = 0; i < n; i++)
-    sum += (h / 6) * (f(i * h) + 4 * f((i + 0.5) * h) + f((i + 1) * h));
-  return Math.round(sum * 10000);
-});
+const AREAS = once(() =>
+  range(0, 6).map((u) => {
+    const n = 200;
+    const h = u / 2 / n;
+    const f = (z: number) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+    let sum = 0;
+    for (let i = 0; i < n; i++)
+      sum += (h / 6) * (f(i * h) + 4 * f((i + 0.5) * h) + f((i + 1) * h));
+    return Math.round(sum * 10000);
+  }),
+);
 /** P(Z ≤ u/2) × 10000 */
-export const below = (u: number) => 5000 + Math.sign(u) * AREAS[Math.abs(u)];
+export const below = (u: number) => 5000 + Math.sign(u) * AREAS()[Math.abs(u)];
 /** [종류, u₁, u₂]: 0 = 사이, 1 = 이상(u₁), 2 = 이하(u₁). 확률 × 10000 을 표의 넓이를 더하고 빼어. */
 export const slice = (kind: number, a: number, b: number) => {
   const side = (u: number) => Math.sign(u) * TABLE[Math.abs(u)];

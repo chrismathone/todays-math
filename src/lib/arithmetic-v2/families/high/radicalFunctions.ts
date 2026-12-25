@@ -66,7 +66,7 @@ const domain = expr(
   "h2-radical-real-range",
   "무리식의 값이 실수가 되는 범위",
   "근호 안은 0 이상이어야 하고, 분모에 있는 근호 안은 0보다 커야 합니다.",
-  [
+  () => [
     // √(ax − ap) 와 √(ds − dx). i · j = 1 이면 분모에 있다.
     ...rowsOf(
       [[0], [1, 2, 3], r(5), [1, 2, 3], r(6), [0, 1], [0, 1]],
@@ -114,7 +114,7 @@ const conjugate = expr(
   "h2-radical-conjugate",
   "무리식의 곱셈",
   "합과 차의 곱을 제곱의 차로 고치면 근호가 없어집니다.",
-  [
+  () => [
     // (√(ux + a) + √(x + b))(√(ux + a) − √(x + b))
     ...rowsOf(
       [[0], [1, 2, 3], r(6), r(6)],
@@ -178,11 +178,12 @@ const rationalize = expr(
   "무리식의 분모의 유리화",
   "분모의 두 항 사이의 부호를 바꾼 식을 분자와 분모에 곱합니다.",
   // k/(√(x + a) ± √(x + b)), a ＞ b
-  rowsOf(
-    [range(1, 6), r(6), [1, -1], r(6)],
-    ([k, a, , b]) =>
-      a > b && (k % (a - b) === 0 || k === 1 || thin(4, k, a, b)),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 6), r(6), [1, -1], r(6)],
+      ([k, a, , b]) =>
+        a > b && (k % (a - b) === 0 || k === 1 || thin(4, k, a, b)),
+    ),
   ([k, a, s, b]) =>
     view(
       "분모를 유리화하시오.",
@@ -205,7 +206,8 @@ const telescope = expr(
   "분모를 유리화하여 더하기",
   "각 분모를 유리화하면 이웃한 항이 없어집니다.",
   // m = 0 분자가 1 · 1 분자가 간격 d
-  rowsOf([[0, 1], [1, 2, 3], [2, 3, 4], r(6)], ([m, d]) => m === 0 || d > 1),
+  () =>
+    rowsOf([[0, 1], [1, 2, 3], [2, 3, 4], r(6)], ([m, d]) => m === 0 || d > 1),
   ([m, d, n, s]) => {
     const k = m ? d : 1;
     const steps = range(0, n - 1).map((i) => [s + (i + 1) * d, s + i * d]);
@@ -245,9 +247,10 @@ const sum = expr(
   "분모에 근호가 있는 식의 덧셈과 뺄셈",
   "두 분모의 곱에서 근호가 없어지도록 통분합니다.",
   // k/(√(x + p) − a) ± k/(√(x + p) + a)
-  rowsOf([[0, 1], range(1, 4), r(5), range(1, 5)], ([m, k, p, a]) =>
-    thin(1, m, k, p, a),
-  ),
+  () =>
+    rowsOf([[0, 1], range(1, 4), r(5), range(1, 5)], ([m, k, p, a]) =>
+      thin(1, m, k, p, a),
+    ),
   ([m, k, p, a]) =>
     view(
       SIMPLE,
@@ -279,7 +282,7 @@ const reciprocalSum = expr(
   "서로 역수인 두 무리식의 합",
   "통분하면 분자는 두 제곱의 합이 되고 분모의 근호는 없어집니다.",
   // (X − Y)/(X + Y) + (X + Y)/(X − Y), X = √(x + a), Y = √(x + b)
-  rowsOf([r(6), r(6)], ([a, b]) => a !== b && 4 % (a - b) === 0),
+  () => rowsOf([r(6), r(6)], ([a, b]) => a !== b && 4 % (a - b) === 0),
   ([a, b]) =>
     view(
       SIMPLE,
@@ -304,7 +307,7 @@ const value = expr(
   "h2-radical-value",
   "무리식의 값",
   "식을 먼저 간단히 한 다음 x의 값을 대입합니다.",
-  [
+  () => [
     // 0 합 · 1 차 : (√x ± a)/(√x ∓ a), x = n
     ...rowsOf(
       [[0, 1], range(2, 15), range(1, 4)],
@@ -391,13 +394,14 @@ const domainRange = fn(
   "h2-radical-domain-range",
   "무리함수의 정의역과 치역",
   "근호 안이 0 이상인 x의 범위가 정의역이고, 근호 앞의 부호가 치역의 방향을 정합니다.",
-  rowsOf(
-    [[1, -1], [1, -1, 2, -2, 3], r(6), r(5)],
-    ([e, a, b, c]) =>
-      (b !== 0 || c !== 0) &&
-      (Math.abs(a) === 1 || b % a === 0 || coprime(a, b)) &&
-      thin(2, e, a, b, c),
-  ),
+  () =>
+    rowsOf(
+      [[1, -1], [1, -1, 2, -2, 3], r(6), r(5)],
+      ([e, a, b, c]) =>
+        (b !== 0 || c !== 0) &&
+        (Math.abs(a) === 1 || b % a === 0 || coprime(a, b)) &&
+        thin(2, e, a, b, c),
+    ),
   ([e, a, b, c]) =>
     view(
       "다음 함수의 정의역과 치역을 구하시오.",
@@ -423,7 +427,7 @@ const translate = fn(
   "h2-radical-translate",
   "무리함수의 그래프의 평행이동과 대칭이동",
   "평행이동은 옮긴 만큼 빼고 더하며, 대칭이동은 해당하는 문자의 부호를 바꿉니다.",
-  [
+  () => [
     // 0: 평행이동 (m, n)
     ...rowsOf(
       [[0], [1, -1], [1, 2, 3, -1, -2], r(2), nonzero(4), nonzero(4)],
@@ -477,15 +481,16 @@ const extrema = fn(
   "h2-radical-extrema",
   "무리함수의 최댓값과 최솟값",
   "무리함수의 값은 계속 커지거나 계속 작아지므로 양 끝의 값을 비교합니다.",
-  rowsOf(
-    [[1, -1], [1, 2, 3, -1, -2, -3], r(9), r(4), range(0, 4), range(1, 5)],
-    ([e, a, b, c, i, j]) =>
-      i < j &&
-      [i, j].every(
-        (n) => (n * n - b) % a === 0 && Math.abs((n * n - b) / a) < 13,
-      ) &&
-      thin(8, e, a, b, c, i, j),
-  ),
+  () =>
+    rowsOf(
+      [[1, -1], [1, 2, 3, -1, -2, -3], r(9), r(4), range(0, 4), range(1, 5)],
+      ([e, a, b, c, i, j]) =>
+        i < j &&
+        [i, j].every(
+          (n) => (n * n - b) % a === 0 && Math.abs((n * n - b) / a) < 13,
+        ) &&
+        thin(8, e, a, b, c, i, j),
+    ),
   ([e, a, b, c, i, j]) => {
     const [low, high] = [i, j]
       .map((n) => (n * n - b) / a || 0)
@@ -524,11 +529,12 @@ const fromConditions = fn(
   "정의역과 치역으로 무리함수의 식 구하기",
   "정의역과 치역의 경계가 되는 값으로 식을 세우고, 지나는 점을 대입합니다.",
   // a, 시작점 (p, s), 지나는 점의 높이 h: h² = a(x − p)
-  rowsOf(
-    [nonzero(4), r(4), r(4), range(1, 4), [1, -1]],
-    ([a, p, s, h, e]) =>
-      (h * h) % a === 0 && p !== 0 && s !== 0 && thin(3, a, p, s, h, e),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(4), r(4), r(4), range(1, 4), [1, -1]],
+      ([a, p, s, h, e]) =>
+        (h * h) % a === 0 && p !== 0 && s !== 0 && thin(3, a, p, s, h, e),
+    ),
   ([a, p, s, h, e]) => {
     const [x, y] = [p + (h * h) / a, s + e * h];
     return view(
@@ -569,11 +575,12 @@ const inverse = fn(
   "h2-radical-inverse",
   "무리함수의 역함수",
   "x에 대하여 푼 다음 x와 y를 바꾸고, 원래 함수의 치역을 정의역으로 적습니다.",
-  rowsOf(
-    [[1, -1], [1, -1, 2, -2], r(5), r(4)],
-    ([e, a, b, c]) =>
-      (Math.abs(a) === 1 || (c * c - b) % 2 === 0) && thin(2, e, a, b, c),
-  ),
+  () =>
+    rowsOf(
+      [[1, -1], [1, -1, 2, -2], r(5), r(4)],
+      ([e, a, b, c]) =>
+        (Math.abs(a) === 1 || (c * c - b) % 2 === 0) && thin(2, e, a, b, c),
+    ),
   ([e, a, b, c]) =>
     view(
       "다음 함수의 역함수를 구하시오.",
@@ -605,18 +612,19 @@ const inverseMeets = fn(
   "h2-radical-inverse-intersection",
   "무리함수와 그 역함수의 그래프의 교점",
   "직선 y=x와의 교점을 구하고, 제곱하는 과정에서 생긴 맞지 않는 근은 버립니다.",
-  rowsOf([range(1, 6), r(4), range(0, 6)], ([a, c, h]) => {
-    // 교점 (c + h, c + h)
-    const x = c + h;
-    return (
-      // 교점이 둘이면 큰 쪽으로만 세워 같은 함수가 두 번 나오지 않는다.
-      h > 0 &&
-      2 * h >= a &&
-      x !== 0 &&
-      !(h * h - a * x === 0 && c === 0) &&
-      thin(1, a, c, h)
-    );
-  }),
+  () =>
+    rowsOf([range(1, 6), r(4), range(0, 6)], ([a, c, h]) => {
+      // 교점 (c + h, c + h)
+      const x = c + h;
+      return (
+        // 교점이 둘이면 큰 쪽으로만 세워 같은 함수가 두 번 나오지 않는다.
+        h > 0 &&
+        2 * h >= a &&
+        x !== 0 &&
+        !(h * h - a * x === 0 && c === 0) &&
+        thin(1, a, c, h)
+      );
+    }),
   ([a, c, h]) => {
     const b = h * h - a * (c + h);
     const list = meets(a, b, c);
@@ -647,7 +655,7 @@ const meetsLine = fn(
   "무리함수의 그래프와 직선의 위치 관계",
   "직선이 곡선에 접할 때와 곡선의 끝점을 지날 때를 경계로 나눕니다.",
   // y = √(c x + c p), y = x + k: 끝점 k = p, 접할 때 k = p + c/4. m = 0 두 점 · 1 만나지 않음
-  [
+  () => [
     ...rowsOf(
       [[0, 1], [1, 2, 3, 4, 6, 8], r(6), [0]],
       ([, c, p]) => c > 1 || p !== 0,

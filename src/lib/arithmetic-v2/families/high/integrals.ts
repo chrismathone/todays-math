@@ -43,7 +43,7 @@ import {
   type Coefficients,
   thin,
 } from "./calculusShared";
-import { defineHigh, nonzero, range, tuples } from "./core";
+import { defineHigh, nonzero, range, tuples, once } from "./core";
 import { labelledAnswer, readLabelled } from "./solutions";
 
 const indefinite = {
@@ -70,24 +70,25 @@ const polynomial = defineHigh({
   id: "calc-indefinite-polynomial",
   title: "다항함수의 부정적분",
   description: "항마다 차수를 하나 올리고 그 차수로 나눕니다.",
-  domain: tuples(
-    [0, 0, 1, 2, 4, 8, -4].flatMap((a, i) =>
-      [-6, -3, 0, 1, 2, 3, 6, 9].flatMap((b) =>
-        [-8, -6, -4, -2, -1, 0, 1, 2, 3, 4, 5, 6].flatMap((c) =>
-          range(-7, 7)
-            .filter(
-              (d) =>
-                i !== 1 &&
-                count([a, b, c]) > 0 &&
-                count([a, b, c, d]) > 1 &&
-                [a % 4, b % 3, c % 2].filter((r) => r !== 0).length < 2 &&
-                thin(3, a, b, c, d),
-            )
-            .map((d) => [a, b, c, d]),
+  domain: () =>
+    tuples(
+      [0, 0, 1, 2, 4, 8, -4].flatMap((a, i) =>
+        [-6, -3, 0, 1, 2, 3, 6, 9].flatMap((b) =>
+          [-8, -6, -4, -2, -1, 0, 1, 2, 3, 4, 5, 6].flatMap((c) =>
+            range(-7, 7)
+              .filter(
+                (d) =>
+                  i !== 1 &&
+                  count([a, b, c]) > 0 &&
+                  count([a, b, c, d]) > 1 &&
+                  [a % 4, b % 3, c % 2].filter((r) => r !== 0).length < 2 &&
+                  thin(3, a, b, c, d),
+              )
+              .map((d) => [a, b, c, d]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: (c) => both((t) => integral(wrapped(c, t), t), FIND),
   solve: (c) => primitiveAnswer(antiderive(c)),
   // 답을 차분으로 미분해 피적분함수와 견준다.
@@ -168,7 +169,7 @@ const expandFirst = defineHigh({
   id: "calc-indefinite-expand",
   title: "전개하여 구하는 부정적분",
   description: "곱을 전개한 다음 항마다 적분합니다.",
-  domain: tuples(FACTORED),
+  domain: () => tuples(FACTORED),
   prompt: (v) => both((t) => integral(factorsText(v, t), t), FIND),
   solve: (v) => primitiveAnswer(antiderive(expand(...factorsOf(v)))),
   check(v, answer) {
@@ -203,16 +204,17 @@ const cancelFirst = defineHigh({
   title: "약분하여 구하는 부정적분",
   description: "분자를 인수분해하여 분모와 약분한 다음 적분합니다.",
   // [0, p, r] (x+p)(x+r)/(x+p) · [1, p, 0] (x³+p³)/(x+p) · [2, p, 0] ∫x²/(x−p) − ∫p²/(x−p) · [3, p, 0] 세제곱
-  domain: tuples([
-    ...nonzero(7).flatMap((p) =>
-      nonzero(7)
-        .filter((r) => r !== p && thin(2, p, r))
-        .map((r) => [0, p, r]),
-    ),
-    ...nonzero(5).map((p) => [1, p, 0]),
-    ...nonzero(6).map((p) => [2, p, 0]),
-    ...nonzero(4).map((p) => [3, p, 0]),
-  ]),
+  domain: () =>
+    tuples([
+      ...nonzero(7).flatMap((p) =>
+        nonzero(7)
+          .filter((r) => r !== p && thin(2, p, r))
+          .map((r) => [0, p, r]),
+      ),
+      ...nonzero(5).map((p) => [1, p, 0]),
+      ...nonzero(6).map((p) => [2, p, 0]),
+      ...nonzero(4).map((p) => [3, p, 0]),
+    ]),
   prompt: (v) =>
     both((t) => {
       const { top, bottom, minus } = quotientParts(v);
@@ -277,7 +279,7 @@ const combineFirst = defineHigh({
   id: "calc-indefinite-combine",
   title: "부정적분의 합과 차",
   description: "두 적분을 하나로 묶고 식을 간단히 한 다음 적분합니다.",
-  domain: tuples(COMBINED),
+  domain: () => tuples(COMBINED),
   prompt: ([mode, s, a, b]) =>
     both(
       (t) =>
@@ -309,22 +311,23 @@ const findIntegrand = defineHigh({
   title: "부정적분이 주어진 함수 구하기",
   description: "양변을 미분하여 함수를 구합니다.",
   // [0, A, B, D, 0] ∫f = Ax³+Bx²+Dx+C · [1, p, a, b, 0] ∫(x+p)f = …, f = ax+b
-  domain: tuples([
-    ...range(-3, 4).flatMap((A) =>
-      range(-6, 6).flatMap((B) =>
-        range(-6, 6)
-          .filter((D) => count([A, B, D]) > 1 && thin(2, A, B, D))
-          .map((D) => [0, A, B, D]),
+  domain: () =>
+    tuples([
+      ...range(-3, 4).flatMap((A) =>
+        range(-6, 6).flatMap((B) =>
+          range(-6, 6)
+            .filter((D) => count([A, B, D]) > 1 && thin(2, A, B, D))
+            .map((D) => [0, A, B, D]),
+        ),
       ),
-    ),
-    ...nonzero(4).flatMap((p) =>
-      [3, 6, -3].flatMap((a) =>
-        range(-9, 9)
-          .filter((b) => b !== 0 && (b + a * p) % 2 === 0)
-          .map((b) => [1, p, a, b]),
+      ...nonzero(4).flatMap((p) =>
+        [3, 6, -3].flatMap((a) =>
+          range(-9, 9)
+            .filter((b) => b !== 0 && (b + a * p) % 2 === 0)
+            .map((b) => [1, p, a, b]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, x, y, z]) =>
     both((t) => {
       if (mode === 0)
@@ -356,19 +359,22 @@ const inverseOperations = defineHigh({
   title: "부정적분과 미분의 관계",
   description: "적분한 뒤 미분한 것과 미분한 뒤 적분한 것을 구별합니다.",
   // [0, …] d/dx ∫f dx · [1, …] ∫(d/dx f) dx
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      range(-2, 3).flatMap((a) =>
-        range(-5, 5).flatMap((b) =>
-          range(-6, 6).flatMap((c) =>
-            nonzero(6)
-              .filter((d) => count([a, b, c]) > 0 && thin(8, mode, a, b, c, d))
-              .map((d) => [mode, a, b, c, d]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        range(-2, 3).flatMap((a) =>
+          range(-5, 5).flatMap((b) =>
+            range(-6, 6).flatMap((c) =>
+              nonzero(6)
+                .filter(
+                  (d) => count([a, b, c]) > 0 && thin(8, mode, a, b, c, d),
+                )
+                .map((d) => [mode, a, b, c, d]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, ...c]) =>
     both((t) => {
       const d = t ? "\\frac{d}{dx}" : "d/dx ";
@@ -394,18 +400,20 @@ const inverseOperations = defineHigh({
 });
 
 /** f = Ax³ + Bx² + Dx + K 와 조건의 자리 p. f(p) 가 K 를 바로 주지 않게 한다. */
-const CONDITIONED = range(-2, 2).flatMap((A) =>
-  range(-5, 5).flatMap((B) =>
-    range(-6, 6).flatMap((D) =>
-      range(-7, 7).flatMap((K) =>
-        [-2, -1, 1, 2, 3]
-          .filter(
-            (p) =>
-              count([A, B, D]) > 1 &&
-              Math.abs(at([A, B, D, K], p)) <= 20 &&
-              thin(30, A, B, D, K, p),
-          )
-          .map((p) => [A, B, D, K, p]),
+const CONDITIONED = once(() =>
+  range(-2, 2).flatMap((A) =>
+    range(-5, 5).flatMap((B) =>
+      range(-6, 6).flatMap((D) =>
+        range(-7, 7).flatMap((K) =>
+          [-2, -1, 1, 2, 3]
+            .filter(
+              (p) =>
+                count([A, B, D]) > 1 &&
+                Math.abs(at([A, B, D, K], p)) <= 20 &&
+                thin(30, A, B, D, K, p),
+            )
+            .map((p) => [A, B, D, K, p]),
+        ),
       ),
     ),
   ),
@@ -419,7 +427,7 @@ const initialCondition = defineHigh({
   id: "calc-indefinite-initial-condition",
   title: "도함수와 함숫값으로 함수 구하기",
   description: "적분한 다음 함숫값으로 적분상수를 정합니다.",
-  domain: tuples(CONDITIONED),
+  domain: () => tuples(CONDITIONED()),
   prompt: (v) =>
     both(
       (t) => listed(givenDerivative(v, t), t),
@@ -443,18 +451,19 @@ const initialValue = defineHigh({
   id: "calc-indefinite-other-value",
   title: "도함수와 한 함숫값으로 다른 함숫값 구하기",
   description: "적분상수를 정하여 함수를 구한 다음 함숫값을 계산합니다.",
-  domain: tuples(
-    CONDITIONED.flatMap((v) =>
-      [-3, -2, -1, 0, 2, 3, 4]
-        .filter(
-          (r) =>
-            r !== v[4] &&
-            Math.abs(at(v.slice(0, 4), r)) <= 60 &&
-            thin(4, ...v, r),
-        )
-        .map((r) => [...v, r]),
+  domain: () =>
+    tuples(
+      CONDITIONED().flatMap((v) =>
+        [-3, -2, -1, 0, 2, 3, 4]
+          .filter(
+            (r) =>
+              r !== v[4] &&
+              Math.abs(at(v.slice(0, 4), r)) <= 60 &&
+              thin(4, ...v, r),
+          )
+          .map((r) => [...v, r]),
+      ),
     ),
-  ),
   prompt: (v) =>
     both(
       (t) => listed(givenDerivative(v, t), t),
@@ -477,22 +486,23 @@ const relation = defineHigh({
   title: "함수와 부정적분의 관계식",
   description: "관계식의 양변을 미분하여 도함수를 먼저 구합니다.",
   // F = xf − (2ax³ + bx²), F′ = f → f′ = 6ax + 2b, f = 3ax² + 2bx + K
-  domain: tuples(
-    range(-2, 3).flatMap((a) =>
-      range(-5, 5).flatMap((b) =>
-        range(-6, 6).flatMap((K) =>
-          [-1, 1, 2]
-            .filter(
-              (p) =>
-                count([a, b]) > 0 &&
-                Math.abs(3 * a * p * p + 2 * b * p + K) <= 30 &&
-                thin(3, a, b, K, p),
-            )
-            .map((p) => [a, b, K, p]),
+  domain: () =>
+    tuples(
+      range(-2, 3).flatMap((a) =>
+        range(-5, 5).flatMap((b) =>
+          range(-6, 6).flatMap((K) =>
+            [-1, 1, 2]
+              .filter(
+                (p) =>
+                  count([a, b]) > 0 &&
+                  Math.abs(3 * a * p * p + 2 * b * p + K) <= 30 &&
+                  thin(3, a, b, K, p),
+              )
+              .map((p) => [a, b, K, p]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, K, p]) =>
     both((t) => {
       const rest = poly([-2 * a, -b, 0, 0], t);
@@ -533,32 +543,33 @@ const definitePolynomial = defineHigh({
   title: "다항함수의 정적분",
   description: "부정적분에 위끝과 아래끝을 차례로 대입하여 뺍니다.",
   // [x³, x², x, 상수, 아래끝, 위끝]
-  domain: tuples(
-    [0, 0, 4, 2, -4].flatMap((a, i) =>
-      [-6, -3, 0, 1, 3, 6].flatMap((b) =>
-        [-6, -4, -2, -1, 0, 1, 2, 4, 6].flatMap((c) =>
-          range(-5, 5).flatMap((d) =>
-            range(-2, 3).flatMap((low) =>
-              range(-1, 4)
-                .filter(
-                  (high) =>
-                    i !== 1 &&
-                    high !== low &&
-                    // 대칭인 구간은 따로 다룬다.
-                    low !== -high &&
-                    (high > low || thin(5, a, b, c, d)) &&
-                    count([a, b, c]) > 0 &&
-                    count([a, b, c, d]) > 1 &&
-                    tidy(definite([a, b, c, d], low, high), 90) &&
-                    thin(12, a, b, c, d, low, high),
-                )
-                .map((high) => [a, b, c, d, low, high]),
+  domain: () =>
+    tuples(
+      [0, 0, 4, 2, -4].flatMap((a, i) =>
+        [-6, -3, 0, 1, 3, 6].flatMap((b) =>
+          [-6, -4, -2, -1, 0, 1, 2, 4, 6].flatMap((c) =>
+            range(-5, 5).flatMap((d) =>
+              range(-2, 3).flatMap((low) =>
+                range(-1, 4)
+                  .filter(
+                    (high) =>
+                      i !== 1 &&
+                      high !== low &&
+                      // 대칭인 구간은 따로 다룬다.
+                      low !== -high &&
+                      (high > low || thin(5, a, b, c, d)) &&
+                      count([a, b, c]) > 0 &&
+                      count([a, b, c, d]) > 1 &&
+                      tidy(definite([a, b, c, d], low, high), 90) &&
+                      thin(12, a, b, c, d, low, high),
+                  )
+                  .map((high) => [a, b, c, d, low, high]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: (v) =>
     both((t) => integral(wrapped(v.slice(0, 4), t), t, [v[4], v[5]]), VALUE),
   solve: (v) => answerOf(definite(v.slice(0, 4), v[4], v[5])),
@@ -575,19 +586,20 @@ const definiteExpand = defineHigh({
   id: "calc-definite-expand",
   title: "전개하여 구하는 정적분",
   description: "곱을 전개한 다음 정적분의 값을 구합니다.",
-  domain: tuples(
-    FACTORED.flatMap((v) =>
-      range(-2, 2).flatMap((low) =>
-        range(low + 1, 4)
-          .filter(
-            (high) =>
-              tidy(definite(expand(...factorsOf(v)), low, high), 150) &&
-              thin(v[0] === 0 ? 5 : 2, ...v, low, high),
-          )
-          .map((high) => [...v, low, high]),
+  domain: () =>
+    tuples(
+      FACTORED.flatMap((v) =>
+        range(-2, 2).flatMap((low) =>
+          range(low + 1, 4)
+            .filter(
+              (high) =>
+                tidy(definite(expand(...factorsOf(v)), low, high), 150) &&
+                thin(v[0] === 0 ? 5 : 2, ...v, low, high),
+            )
+            .map((high) => [...v, low, high]),
+        ),
       ),
     ),
-  ),
   prompt: (v) =>
     both((t) => integral(factorsText(v, t), t, [v[5], v[6]]), VALUE),
   solve: (v) => answerOf(definite(expand(...factorsOf(v)), v[5], v[6])),
@@ -604,21 +616,22 @@ const definiteCombine = defineHigh({
   title: "구간이 같은 정적분의 합과 차",
   description: "구간이 같은 두 정적분을 하나로 묶습니다.",
   // […꼴, 아래끝, 위끝, 둘째 적분의 문자(0 x · 1 t)]
-  domain: tuples(
-    COMBINED.flatMap((v) =>
-      range(-2, 2).flatMap((low) =>
-        range(low + 1, 4).flatMap((high) =>
-          [0, 1]
-            .filter(
-              (letter) =>
-                tidy(definite(combinedCoefficients(v), low, high), 200) &&
-                thin(v[0] ? 2 : 7, ...v, low, high, letter),
-            )
-            .map((letter) => [...v, low, high, letter]),
+  domain: () =>
+    tuples(
+      COMBINED.flatMap((v) =>
+        range(-2, 2).flatMap((low) =>
+          range(low + 1, 4).flatMap((high) =>
+            [0, 1]
+              .filter(
+                (letter) =>
+                  tidy(definite(combinedCoefficients(v), low, high), 200) &&
+                  thin(v[0] ? 2 : 7, ...v, low, high, letter),
+              )
+              .map((letter) => [...v, low, high, letter]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, s, a, b, low, high, letter]) =>
     both((t) => {
       const name = letter ? "t" : "x";
@@ -645,30 +658,31 @@ const joinIntervals = defineHigh({
   title: "구간이 이어진 정적분",
   description: "같은 함수의 정적분은 이어진 구간을 하나로 합칩니다.",
   // [0, …] ∫ₐᵇ + ∫ᵇᶜ = ∫ₐᶜ · [1, …] ∫ₐᶜ − ∫ᵇᶜ = ∫ₐᵇ. 계수 셋 · a · b · c
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      [0, 3, 6].flatMap((A) =>
-        [-4, -2, 0, 2, 4, 6].flatMap((B) =>
-          range(-4, 5).flatMap((D) =>
-            range(-2, 1).flatMap((a) =>
-              range(a + 1, 5).flatMap((b) =>
-                range(b + 1, 7)
-                  .filter(
-                    (c) =>
-                      count([A, B]) > 0 &&
-                      count([A, B, D]) > 1 &&
-                      tidy(definite([A, B, D], a, mode ? b : c), 100, 1) &&
-                      Math.abs(b) > 1 &&
-                      thin(11, mode, A, B, D, a, b, c),
-                  )
-                  .map((c) => [mode, A, B, D, a, b, c]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        [0, 3, 6].flatMap((A) =>
+          [-4, -2, 0, 2, 4, 6].flatMap((B) =>
+            range(-4, 5).flatMap((D) =>
+              range(-2, 1).flatMap((a) =>
+                range(a + 1, 5).flatMap((b) =>
+                  range(b + 1, 7)
+                    .filter(
+                      (c) =>
+                        count([A, B]) > 0 &&
+                        count([A, B, D]) > 1 &&
+                        tidy(definite([A, B, D], a, mode ? b : c), 100, 1) &&
+                        Math.abs(b) > 1 &&
+                        thin(11, mode, A, B, D, a, b, c),
+                    )
+                    .map((c) => [mode, A, B, D, a, b, c]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, A, B, D, a, b, c]) =>
     both((t) => {
       const f = wrapped([A, B, D], t);
@@ -698,31 +712,32 @@ const symmetric = defineHigh({
   description:
     "차수가 홀수인 항의 정적분은 0이고, 짝수인 항은 0부터 적분하여 2배 합니다.",
   // [x⁵, x⁴, x³, x², x, 상수, 끝]
-  domain: tuples(
-    [0, 1, -2, 6].flatMap((e5) =>
-      [0, 5, -5].flatMap((e4) =>
-        [0, 2, -4, 7].flatMap((e3) =>
-          [-6, -3, 0, 3, 6].flatMap((e2) =>
-            [-5, 0, 1, 3, 8].flatMap((e1) =>
-              range(-4, 5).flatMap((e0) =>
-                [1, 2, 3]
-                  .filter(
-                    (a) =>
-                      count([e5, e3, e1]) > 0 &&
-                      count([e4, e2, e0]) > 0 &&
-                      count([e5, e4, e3, e2, e1, e0]) < 5 &&
-                      count([e5, e4, e3, e2, e1, e0]) > 2 &&
-                      tidy(definite([e5, e4, e3, e2, e1, e0], -a, a), 120) &&
-                      thin(8, e5, e4, e3, e2, e1, e0, a),
-                  )
-                  .map((a) => [e5, e4, e3, e2, e1, e0, a]),
+  domain: () =>
+    tuples(
+      [0, 1, -2, 6].flatMap((e5) =>
+        [0, 5, -5].flatMap((e4) =>
+          [0, 2, -4, 7].flatMap((e3) =>
+            [-6, -3, 0, 3, 6].flatMap((e2) =>
+              [-5, 0, 1, 3, 8].flatMap((e1) =>
+                range(-4, 5).flatMap((e0) =>
+                  [1, 2, 3]
+                    .filter(
+                      (a) =>
+                        count([e5, e3, e1]) > 0 &&
+                        count([e4, e2, e0]) > 0 &&
+                        count([e5, e4, e3, e2, e1, e0]) < 5 &&
+                        count([e5, e4, e3, e2, e1, e0]) > 2 &&
+                        tidy(definite([e5, e4, e3, e2, e1, e0], -a, a), 120) &&
+                        thin(8, e5, e4, e3, e2, e1, e0, a),
+                    )
+                    .map((a) => [e5, e4, e3, e2, e1, e0, a]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: (v) =>
     both((t) => integral(wrapped(v.slice(0, 6), t), t, [-v[6], v[6]]), VALUE),
   solve([, e4, , e2, , e0, a]) {
@@ -764,38 +779,45 @@ const absolute = defineHigh({
   title: "절댓값이 있는 함수의 정적분",
   description: "절댓값 안의 부호가 바뀌는 곳에서 구간을 나눕니다.",
   // [이차, 일차, 상수, 아래끝, 위끝]
-  domain: tuples([
-    ...[1, 2].flatMap((k) =>
-      range(-4, 6).flatMap((m) =>
-        range(-3, 2).flatMap((low) =>
-          range(low + 2, 6)
-            .filter(
-              (high) =>
-                coprime(k, m) &&
-                m / k > low &&
-                m / k < high &&
-                thin(2, k, m, low, high),
-            )
-            .map((high) => [0, k, -m || 0, low, high]),
-        ),
-      ),
-    ),
-    ...[1, 3].flatMap((k) =>
-      range(-3, 3).flatMap((p) =>
-        range(p + 1, 5).flatMap((r) =>
-          range(-3, 3).flatMap((low) =>
-            range(low + 1, 5)
+  domain: () =>
+    tuples([
+      ...[1, 2].flatMap((k) =>
+        range(-4, 6).flatMap((m) =>
+          range(-3, 2).flatMap((low) =>
+            range(low + 2, 6)
               .filter(
                 (high) =>
-                  ((p > low && p < high) || (r > low && r < high)) &&
-                  thin(3, k, p, r, low, high),
+                  coprime(k, m) &&
+                  m / k > low &&
+                  m / k < high &&
+                  thin(2, k, m, low, high),
               )
-              .map((high) => [k, -k * (p + r) || 0, k * p * r || 0, low, high]),
+              .map((high) => [0, k, -m || 0, low, high]),
           ),
         ),
       ),
-    ),
-  ]),
+      ...[1, 3].flatMap((k) =>
+        range(-3, 3).flatMap((p) =>
+          range(p + 1, 5).flatMap((r) =>
+            range(-3, 3).flatMap((low) =>
+              range(low + 1, 5)
+                .filter(
+                  (high) =>
+                    ((p > low && p < high) || (r > low && r < high)) &&
+                    thin(3, k, p, r, low, high),
+                )
+                .map((high) => [
+                  k,
+                  -k * (p + r) || 0,
+                  k * p * r || 0,
+                  low,
+                  high,
+                ]),
+            ),
+          ),
+        ),
+      ),
+    ]),
   prompt: ([a, b, c, low, high]) =>
     both((t) => integral(abs(poly([a, b, c], t)), t, [low, high]), VALUE),
   solve([a, b, c, low, high]) {
@@ -815,39 +837,40 @@ const piecewiseIntegral = defineHigh({
   title: "구간마다 다르게 정의된 함수의 정적분",
   description: "식이 바뀌는 곳에서 구간을 나누어 더합니다.",
   // 왼쪽 px+q, 오른쪽 ax²+bx+c, 경계 m, 아래끝, 위끝. 경계에서 이어진다.
-  domain: tuples(
-    range(-3, 3).flatMap((p) =>
-      range(-5, 5).flatMap((k) =>
-        [0, 3, -3, 6].flatMap((a) =>
-          [-4, -2, 0, 2, 4].flatMap((b) =>
-            [0, 1, 2].flatMap((m) =>
-              [1, 2].flatMap((left) =>
-                [1, 2]
-                  .filter(
-                    (right) =>
-                      count([p, k]) > 0 &&
-                      count([a, b]) > 0 &&
-                      !(a === 0 && b === p) &&
-                      Math.abs(p * m + k - a * m * m - b * m) <= 9 &&
-                      thin(20, p, k, a, b, m, left, right),
-                  )
-                  .map((right) => [
-                    p,
-                    k,
-                    a,
-                    b,
-                    p * m + k - a * m * m - b * m,
-                    m,
-                    m - left,
-                    m + right,
-                  ]),
+  domain: () =>
+    tuples(
+      range(-3, 3).flatMap((p) =>
+        range(-5, 5).flatMap((k) =>
+          [0, 3, -3, 6].flatMap((a) =>
+            [-4, -2, 0, 2, 4].flatMap((b) =>
+              [0, 1, 2].flatMap((m) =>
+                [1, 2].flatMap((left) =>
+                  [1, 2]
+                    .filter(
+                      (right) =>
+                        count([p, k]) > 0 &&
+                        count([a, b]) > 0 &&
+                        !(a === 0 && b === p) &&
+                        Math.abs(p * m + k - a * m * m - b * m) <= 9 &&
+                        thin(20, p, k, a, b, m, left, right),
+                    )
+                    .map((right) => [
+                      p,
+                      k,
+                      a,
+                      b,
+                      p * m + k - a * m * m - b * m,
+                      m,
+                      m - left,
+                      m + right,
+                    ]),
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([p, k, a, b, c, m, low, high]) =>
     both(
       (t) =>
@@ -878,31 +901,32 @@ const findBound = defineHigh({
   title: "정적분의 값으로 미지수 구하기",
   description: "정적분을 계산하여 미지수에 대한 방정식을 세웁니다.",
   // [0, b, a, 0, 0] ∫₀ᵃ(2x+b)dx = a²+ba, a > 0 · [1, A, a, low, high] ∫(Ax²+ax)dx · [2, …] ∫(Ax²+a)dx
-  domain: tuples([
-    ...nonzero(8).flatMap((b) =>
-      range(1, 9)
-        .filter((a) => a + b > 0)
-        .map((a) => [0, b, a, 0, 0]),
-    ),
-    ...[1, 2].flatMap((mode) =>
-      [3, 6, -3].flatMap((A) =>
-        nonzero(7).flatMap((a) =>
-          range(-2, 1).flatMap((low) =>
-            range(low + 1, 3)
-              .filter(
-                (high) =>
-                  high !== -low &&
-                  (mode === 2 ||
-                    (high * high - low * low) % 2 === 0 ||
-                    a % 2 === 0) &&
-                  thin(3, mode, A, a, low, high),
-              )
-              .map((high) => [mode, A, a, low, high]),
+  domain: () =>
+    tuples([
+      ...nonzero(8).flatMap((b) =>
+        range(1, 9)
+          .filter((a) => a + b > 0)
+          .map((a) => [0, b, a, 0, 0]),
+      ),
+      ...[1, 2].flatMap((mode) =>
+        [3, 6, -3].flatMap((A) =>
+          nonzero(7).flatMap((a) =>
+            range(-2, 1).flatMap((low) =>
+              range(low + 1, 3)
+                .filter(
+                  (high) =>
+                    high !== -low &&
+                    (mode === 2 ||
+                      (high * high - low * low) % 2 === 0 ||
+                      a % 2 === 0) &&
+                    thin(3, mode, A, a, low, high),
+                )
+                .map((high) => [mode, A, a, low, high]),
+            ),
           ),
         ),
       ),
-    ),
-  ]),
+    ]),
   prompt: ([mode, A, a, low, high]) =>
     both(
       (t) => {
@@ -939,43 +963,44 @@ const properties = defineHigh({
   title: "정적분의 성질",
   description: "구간을 나누거나 합치고, 상수배와 합을 따로 계산합니다.",
   // [0, a, b, c, P, Q] ∫ₐᶜf=P, ∫ᵇᶜf=Q → ∫ₐᵇf · [1, a, b, P, Q, m, n] ∫f=P, ∫g=Q → ∫{mf+ng} · [2, a, b, P, m, n] ∫f=P → ∫{f+2mx+n}
-  domain: tuples([
-    ...range(-2, 1).flatMap((a) =>
-      range(a + 1, 4).flatMap((b) =>
-        range(b + 1, 6).flatMap((c) =>
-          range(-9, 12).flatMap((P) =>
-            nonzero(9)
-              .filter((Q) => thin(40, a, b, c, P, Q))
-              .map((Q) => [0, a, b, c, P, Q, 0]),
-          ),
-        ),
-      ),
-    ),
-    ...range(-2, 1).flatMap((a) =>
-      range(a + 1, 4).flatMap((b) =>
-        nonzero(8).flatMap((P) =>
-          nonzero(8).flatMap((Q) =>
-            [2, 3, 4].flatMap((m) =>
-              [-3, -2, -1, 2, 3]
-                .filter((n) => thin(90, a, b, P, Q, m, n))
-                .map((n) => [1, a, b, P, Q, m, n]),
+  domain: () =>
+    tuples([
+      ...range(-2, 1).flatMap((a) =>
+        range(a + 1, 4).flatMap((b) =>
+          range(b + 1, 6).flatMap((c) =>
+            range(-9, 12).flatMap((P) =>
+              nonzero(9)
+                .filter((Q) => thin(40, a, b, c, P, Q))
+                .map((Q) => [0, a, b, c, P, Q, 0]),
             ),
           ),
         ),
       ),
-    ),
-    ...range(-2, 1).flatMap((a) =>
-      range(a + 1, 4).flatMap((b) =>
-        nonzero(9).flatMap((P) =>
-          nonzero(3).flatMap((m) =>
-            range(-4, 4)
-              .filter((n) => thin(16, a, b, P, m, n))
-              .map((n) => [2, a, b, P, m, n, 0]),
+      ...range(-2, 1).flatMap((a) =>
+        range(a + 1, 4).flatMap((b) =>
+          nonzero(8).flatMap((P) =>
+            nonzero(8).flatMap((Q) =>
+              [2, 3, 4].flatMap((m) =>
+                [-3, -2, -1, 2, 3]
+                  .filter((n) => thin(90, a, b, P, Q, m, n))
+                  .map((n) => [1, a, b, P, Q, m, n]),
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  ]),
+      ...range(-2, 1).flatMap((a) =>
+        range(a + 1, 4).flatMap((b) =>
+          nonzero(9).flatMap((P) =>
+            nonzero(3).flatMap((m) =>
+              range(-4, 4)
+                .filter((n) => thin(16, a, b, P, m, n))
+                .map((n) => [2, a, b, P, m, n, 0]),
+            ),
+          ),
+        ),
+      ),
+    ]),
   prompt([mode, a, b, ...r]) {
     const one = (name: string, x: number, y: number, k: number, t: boolean) =>
       `${integral(`${name}(x)`, t, [x, y])}=${k}`;
@@ -1038,26 +1063,27 @@ const selfReference = defineHigh({
   title: "정적분을 포함한 등식으로 함수 구하기",
   description: "정적분은 상수이므로 한 문자로 놓고 구합니다.",
   // f = ax² + bx + c∫f, K = S/(1 − c(high − low))
-  domain: tuples(
-    [0, 3, 6, -3, 1].flatMap((a) =>
-      [-4, -2, 0, 2, 4, 6].flatMap((b) =>
-        [1, 2, 3, -1, -2].flatMap((c) =>
-          [0, 0, 1, -1].flatMap((low, i) =>
-            [1, 2, 3]
-              .filter((high) => {
-                const m = 1 - c * (high - low);
-                if (i === 1 || high <= low || m === 0 || count([a, b]) === 0)
-                  return false;
-                const S = definite([a, b, 0], low, high);
-                const K = q(S[0] * c, S[1] * m);
-                return K[0] !== 0 && K[1] <= 3 && Math.abs(K[0]) <= 60;
-              })
-              .map((high) => [a, b, c, low, high]),
+  domain: () =>
+    tuples(
+      [0, 3, 6, -3, 1].flatMap((a) =>
+        [-4, -2, 0, 2, 4, 6].flatMap((b) =>
+          [1, 2, 3, -1, -2].flatMap((c) =>
+            [0, 0, 1, -1].flatMap((low, i) =>
+              [1, 2, 3]
+                .filter((high) => {
+                  const m = 1 - c * (high - low);
+                  if (i === 1 || high <= low || m === 0 || count([a, b]) === 0)
+                    return false;
+                  const S = definite([a, b, 0], low, high);
+                  const K = q(S[0] * c, S[1] * m);
+                  return K[0] !== 0 && K[1] <= 3 && Math.abs(K[0]) <= 60;
+                })
+                .map((high) => [a, b, c, low, high]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([a, b, c, low, high]) =>
     both((t) => {
       const k = Math.abs(c) === 1 ? "" : String(Math.abs(c));
@@ -1089,24 +1115,25 @@ const definedByIntegral = defineHigh({
   title: "정적분으로 정의된 함수",
   description: "양변을 미분하여 함수를 구합니다.",
   // ∫ₐˣ f = Ax³ + Bx² + Dx + (맞춘 상수)
-  domain: tuples(
-    range(-2, 3).flatMap((A) =>
-      range(-5, 5).flatMap((B) =>
-        range(-6, 6).flatMap((D) =>
-          range(-2, 3)
-            .filter(
-              (a) =>
-                a !== 0 &&
-                count([A, B]) > 0 &&
-                count([A, B, D]) > 1 &&
-                Math.abs(at([A, B, D, 0], a)) <= 30 &&
-                thin(3, A, B, D, a),
-            )
-            .map((a) => [A, B, D, a]),
+  domain: () =>
+    tuples(
+      range(-2, 3).flatMap((A) =>
+        range(-5, 5).flatMap((B) =>
+          range(-6, 6).flatMap((D) =>
+            range(-2, 3)
+              .filter(
+                (a) =>
+                  a !== 0 &&
+                  count([A, B]) > 0 &&
+                  count([A, B, D]) > 1 &&
+                  Math.abs(at([A, B, D, 0], a)) <= 30 &&
+                  thin(3, A, B, D, a),
+              )
+              .map((a) => [A, B, D, a]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([A, B, D, a]) =>
     both(
       (t) =>
@@ -1133,27 +1160,29 @@ const definedConstant = defineHigh({
   title: "정적분으로 정의된 함수에서 미지수 구하기",
   description: "위끝과 아래끝이 같아지는 값을 대입하여 미지수를 먼저 구합니다.",
   // ∫ₚˣ f = Ax³ + ax² + Dx + E (꼴 0) 또는 Ax³ + Bx² + ax + E (꼴 1). 끝에 f(r) 을 묻는다.
-  domain: tuples(
-    [0, 1].flatMap((mode) =>
-      [1, 2, -1].flatMap((A) =>
-        range(-5, 5).flatMap((k) =>
-          range(-6, 6).flatMap((m) =>
-            [-2, -1, 1, 2].flatMap((p) =>
-              range(-1, 3)
-                .filter(
-                  (r) =>
-                    k !== 0 &&
-                    Math.abs(at(mode ? [A, m, k, 0] : [A, k, m, 0], p)) <= 20 &&
-                    r !== 0 &&
-                    thin(18, mode, A, k, m, p, r),
-                )
-                .map((r) => [mode, A, k, m, p, r]),
+  domain: () =>
+    tuples(
+      [0, 1].flatMap((mode) =>
+        [1, 2, -1].flatMap((A) =>
+          range(-5, 5).flatMap((k) =>
+            range(-6, 6).flatMap((m) =>
+              [-2, -1, 1, 2].flatMap((p) =>
+                range(-1, 3)
+                  .filter(
+                    (r) =>
+                      k !== 0 &&
+                      Math.abs(at(mode ? [A, m, k, 0] : [A, k, m, 0], p)) <=
+                        20 &&
+                      r !== 0 &&
+                      thin(18, mode, A, k, m, p, r),
+                  )
+                  .map((r) => [mode, A, k, m, p, r]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, A, k, m, p, r]) =>
     both((t) => {
       const E = -at(mode ? [A, m, k, 0] : [A, k, m, 0], p);
@@ -1192,28 +1221,29 @@ const integralLimit = defineHigh({
   title: "정적분으로 정의된 함수의 극한",
   description: "부정적분의 미분계수로 고쳐 구합니다.",
   // [0, a, …] 1/(x−a) ∫ₐˣ · [1, a, k, …] 1/h ∫ₐ^(a+kh) · [2, a, …] 1/(x²−a²) ∫ₐˣ. 계수 셋
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      [1, 2, 3, -1, -2].flatMap((a) =>
-        (mode === 1 ? [1, 2, 3, -1, -2] : [1]).flatMap((k) =>
-          range(-2, 3).flatMap((A) =>
-            range(-5, 5).flatMap((B) =>
-              range(-6, 6)
-                .filter(
-                  (D) =>
-                    count([A, B]) > 0 &&
-                    count([A, B, D]) > 1 &&
-                    at([A, B, D], a) !== 0 &&
-                    Math.abs(at([A, B, D], a)) <= 30 &&
-                    thin(mode === 1 ? 24 : 6, mode, a, k, A, B, D),
-                )
-                .map((D) => [mode, a, k, A, B, D]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        [1, 2, 3, -1, -2].flatMap((a) =>
+          (mode === 1 ? [1, 2, 3, -1, -2] : [1]).flatMap((k) =>
+            range(-2, 3).flatMap((A) =>
+              range(-5, 5).flatMap((B) =>
+                range(-6, 6)
+                  .filter(
+                    (D) =>
+                      count([A, B]) > 0 &&
+                      count([A, B, D]) > 1 &&
+                      at([A, B, D], a) !== 0 &&
+                      Math.abs(at([A, B, D], a)) <= 30 &&
+                      thin(mode === 1 ? 24 : 6, mode, a, k, A, B, D),
+                  )
+                  .map((D) => [mode, a, k, A, B, D]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([mode, a, k, A, B, D]) =>
     both((t) => {
       if (mode === 1) {
@@ -1257,22 +1287,23 @@ const integralExtrema = defineHigh({
   title: "정적분으로 정의된 함수의 극값",
   description: "미분하여 도함수의 부호가 바뀌는 곳을 찾습니다.",
   // f = ∫ₛˣ k(t−p)(t−r)dt, p < r
-  domain: tuples(
-    [3, 6, -3, -6, 1].flatMap((k) =>
-      range(-4, 3).flatMap((p) =>
-        range(p + 1, 5).flatMap((r) =>
-          [-1, 0, 0, 1].flatMap((s, i) => {
-            const c = expand([k], [1, -p], [1, -r]);
-            return i !== 2 &&
-              tidy(definite(c, s, p), 130) &&
-              tidy(definite(c, s, r), 130)
-              ? [[k, p, r, s]]
-              : [];
-          }),
+  domain: () =>
+    tuples(
+      [3, 6, -3, -6, 1].flatMap((k) =>
+        range(-4, 3).flatMap((p) =>
+          range(p + 1, 5).flatMap((r) =>
+            [-1, 0, 0, 1].flatMap((s, i) => {
+              const c = expand([k], [1, -p], [1, -r]);
+              return i !== 2 &&
+                tidy(definite(c, s, p), 130) &&
+                tidy(definite(c, s, r), 130)
+                ? [[k, p, r, s]]
+                : [];
+            }),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([k, p, r, s]) =>
     both(
       (t) =>
@@ -1320,18 +1351,19 @@ const parabolaArea = defineHigh({
   title: "이차함수의 그래프와 x축 사이의 넓이",
   description:
     "x축과 만나는 두 점 사이에서 적분하고, x축 아래이면 부호를 바꿉니다.",
-  domain: tuples(
-    [1, -1, 2, -2, 3, -3].flatMap((k) =>
-      range(-6, 5).flatMap((p) =>
-        range(p + 1, Math.min(p + 7, 7))
-          .filter(
-            (r) =>
-              Math.abs(k * p * r) <= 24 && (Math.abs(k) === 1 || r - p <= 4),
-          )
-          .map((r) => [k, p, r]),
+  domain: () =>
+    tuples(
+      [1, -1, 2, -2, 3, -3].flatMap((k) =>
+        range(-6, 5).flatMap((p) =>
+          range(p + 1, Math.min(p + 7, 7))
+            .filter(
+              (r) =>
+                Math.abs(k * p * r) <= 24 && (Math.abs(k) === 1 || r - p <= 4),
+            )
+            .map((r) => [k, p, r]),
+        ),
       ),
     ),
-  ),
   prompt: ([k, p, r]) =>
     both(
       (t) => curve(expand([k], [1, -p], [1, -r]), t),
@@ -1357,36 +1389,37 @@ const stripArea = defineHigh({
   title: "곡선과 x축 및 두 직선 사이의 넓이",
   description: "그래프가 x축 아래에 있는 부분은 부호를 바꾸어 더합니다.",
   // [세제곱, 제곱, 일차, 상수, 아래끝, 위끝]
-  domain: tuples([
-    ...[1, -1, 3].flatMap((k) =>
-      range(-3, 3).flatMap((p) =>
-        range(p + 1, 5).flatMap((r) =>
-          range(-3, 3).flatMap((low) =>
-            range(low + 1, 5)
-              .filter(
-                (high) =>
-                  // 구간 안에서 부호가 바뀐다.
-                  ((p > low && p < high) || (r > low && r < high)) &&
-                  thin(4, k, p, r, low, high),
-              )
-              .map((high) => [
-                0,
-                k,
-                -k * (p + r) || 0,
-                k * p * r || 0,
-                low,
-                high,
-              ]),
+  domain: () =>
+    tuples([
+      ...[1, -1, 3].flatMap((k) =>
+        range(-3, 3).flatMap((p) =>
+          range(p + 1, 5).flatMap((r) =>
+            range(-3, 3).flatMap((low) =>
+              range(low + 1, 5)
+                .filter(
+                  (high) =>
+                    // 구간 안에서 부호가 바뀐다.
+                    ((p > low && p < high) || (r > low && r < high)) &&
+                    thin(4, k, p, r, low, high),
+                )
+                .map((high) => [
+                  0,
+                  k,
+                  -k * (p + r) || 0,
+                  k * p * r || 0,
+                  low,
+                  high,
+                ]),
+            ),
           ),
         ),
       ),
-    ),
-    ...[1, 4, 2].flatMap((k) =>
-      range(-3, -1).flatMap((low) =>
-        range(1, 3).map((high) => [k, 0, 0, 0, low, high]),
+      ...[1, 4, 2].flatMap((k) =>
+        range(-3, -1).flatMap((low) =>
+          range(1, 3).map((high) => [k, 0, 0, 0, low, high]),
+        ),
       ),
-    ),
-  ]),
+    ]),
   prompt: (v) =>
     both(
       (t) => curve(v.slice(0, 4), t),
@@ -1411,22 +1444,23 @@ const cubicArea = defineHigh({
   title: "삼차함수의 그래프와 x축 사이의 넓이",
   description: "x축과 만나는 세 점을 기준으로 구간을 둘로 나눕니다.",
   // k(x−p)(x−m)(x−r)
-  domain: tuples(
-    [1, -1, 2].flatMap((k) =>
-      range(-4, 1).flatMap((p) =>
-        range(p + 1, 3).flatMap((m) =>
-          range(m + 1, 5)
-            .filter(
-              (r) =>
-                r - p <= 6 &&
-                (k !== 2 || r - p <= 4) &&
-                [p, m, r].some((x) => Math.abs(x) <= 1),
-            )
-            .map((r) => [k, p, m, r]),
+  domain: () =>
+    tuples(
+      [1, -1, 2].flatMap((k) =>
+        range(-4, 1).flatMap((p) =>
+          range(p + 1, 3).flatMap((m) =>
+            range(m + 1, 5)
+              .filter(
+                (r) =>
+                  r - p <= 6 &&
+                  (k !== 2 || r - p <= 4) &&
+                  [p, m, r].some((x) => Math.abs(x) <= 1),
+              )
+              .map((r) => [k, p, m, r]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([k, p, m, r]) =>
     both(
       (t) => curve(expand([k], [1, -p], [1, -m], [1, -r]), t),
@@ -1456,19 +1490,20 @@ const lineArea = defineHigh({
   title: "곡선과 직선 사이의 넓이",
   description: "만나는 점을 구한 다음 위쪽 식에서 아래쪽 식을 빼서 적분합니다.",
   // 곡선 − 직선 = k(x−p)(x−r), 직선 y = mx + n
-  domain: tuples(
-    [1, -1, 2].flatMap((k) =>
-      range(-4, 3).flatMap((p) =>
-        range(p + 1, 5).flatMap((r) =>
-          nonzero(3).flatMap((m) =>
-            range(-5, 6)
-              .filter((n) => r - p <= 6 && thin(4, k, p, r, m, n))
-              .map((n) => [k, p, r, m, n]),
+  domain: () =>
+    tuples(
+      [1, -1, 2].flatMap((k) =>
+        range(-4, 3).flatMap((p) =>
+          range(p + 1, 5).flatMap((r) =>
+            nonzero(3).flatMap((m) =>
+              range(-5, 6)
+                .filter((n) => r - p <= 6 && thin(4, k, p, r, m, n))
+                .map((n) => [k, p, r, m, n]),
+            ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([k, p, r, m, n]) =>
     both(
       (t) =>
@@ -1502,26 +1537,27 @@ const cubicLineArea = defineHigh({
   title: "삼차함수의 그래프와 직선 사이의 넓이",
   description: "만나는 세 점을 기준으로 구간을 둘로 나눕니다.",
   // 곡선 − 직선 = k(x−p)(x−m)(x−r), 직선 y = ax + n
-  domain: tuples(
-    [1, -1, 2, -2, 3].flatMap((k) =>
-      range(-3, 1).flatMap((p) =>
-        range(p + 1, 2).flatMap((m) =>
-          range(m + 1, 3).flatMap((r) =>
-            nonzero(4).flatMap((a) =>
-              range(-3, 3)
-                .filter(
-                  (n) =>
-                    r - p <= (Math.abs(k) > 1 ? 3 : 5) &&
-                    [p, m, r].some((x) => Math.abs(x) <= 1) &&
-                    thin(4, k, p, m, r, a, n),
-                )
-                .map((n) => [k, p, m, r, a, n]),
+  domain: () =>
+    tuples(
+      [1, -1, 2, -2, 3].flatMap((k) =>
+        range(-3, 1).flatMap((p) =>
+          range(p + 1, 2).flatMap((m) =>
+            range(m + 1, 3).flatMap((r) =>
+              nonzero(4).flatMap((a) =>
+                range(-3, 3)
+                  .filter(
+                    (n) =>
+                      r - p <= (Math.abs(k) > 1 ? 3 : 5) &&
+                      [p, m, r].some((x) => Math.abs(x) <= 1) &&
+                      thin(4, k, p, m, r, a, n),
+                  )
+                  .map((n) => [k, p, m, r, a, n]),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ),
   prompt: ([k, p, m, r, a, n]) =>
     both(
       (t) =>
@@ -1556,28 +1592,29 @@ const curvesArea = defineHigh({
   title: "두 곡선 사이의 넓이",
   description: "만나는 두 점 사이에서 위쪽 식에서 아래쪽 식을 빼서 적분합니다.",
   // 첫째 − 둘째 = (a − A)(x−p)(x−r), 둘째 = Ax² + Bx + D
-  domain: tuples(
-    [1, 2, -1].flatMap((a) =>
-      [-1, 1, -2]
-        .filter((A) => A !== a)
-        .flatMap((A) =>
-          range(-3, 2).flatMap((p) =>
-            range(p + 1, 4).flatMap((r) =>
-              range(-4, 4).flatMap((B) =>
-                range(-4, 5)
-                  .filter(
-                    (D) =>
-                      count([B, D]) > 0 &&
-                      r - p <= 4 &&
-                      thin(9, a, A, p, r, B, D),
-                  )
-                  .map((D) => [a - A, p, r, A, B, D]),
+  domain: () =>
+    tuples(
+      [1, 2, -1].flatMap((a) =>
+        [-1, 1, -2]
+          .filter((A) => A !== a)
+          .flatMap((A) =>
+            range(-3, 2).flatMap((p) =>
+              range(p + 1, 4).flatMap((r) =>
+                range(-4, 4).flatMap((B) =>
+                  range(-4, 5)
+                    .filter(
+                      (D) =>
+                        count([B, D]) > 0 &&
+                        r - p <= 4 &&
+                        thin(9, a, A, p, r, B, D),
+                    )
+                    .map((D) => [a - A, p, r, A, B, D]),
+                ),
               ),
             ),
           ),
-        ),
+      ),
     ),
-  ),
   prompt: ([k, p, r, A, B, D]) =>
     both(
       (t) =>
@@ -1611,25 +1648,26 @@ const tangentArea = defineHigh({
   title: "곡선과 접선 사이의 넓이",
   description: "접선의 방정식을 구하고 다시 만나는 점을 찾습니다.",
   // f = x³ + bx² + cx + d, 접점 x = p, 다시 만나는 점 x = −b − 2p
-  domain: tuples(
-    range(-3, 3).flatMap((b) =>
-      range(-4, 4).flatMap((c) =>
-        range(-3, 3).flatMap((d) =>
-          range(-2, 2)
-            .filter((p) => {
-              const w = Math.abs(-b - 3 * p);
-              return (
-                w > 0 &&
-                w <= 6 &&
-                Math.abs(at([1, b, c, d], p)) <= 12 &&
-                thin(3, b, c, d, p)
-              );
-            })
-            .map((p) => [b, c, d, p]),
+  domain: () =>
+    tuples(
+      range(-3, 3).flatMap((b) =>
+        range(-4, 4).flatMap((c) =>
+          range(-3, 3).flatMap((d) =>
+            range(-2, 2)
+              .filter((p) => {
+                const w = Math.abs(-b - 3 * p);
+                return (
+                  w > 0 &&
+                  w <= 6 &&
+                  Math.abs(at([1, b, c, d], p)) <= 12 &&
+                  thin(3, b, c, d, p)
+                );
+              })
+              .map((p) => [b, c, d, p]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([b, c, d, p]) =>
     both(
       (t) => curve([1, b, c, d], t),
@@ -1659,15 +1697,16 @@ const areaConstant = defineHigh({
   title: "넓이로 미지수 구하기",
   description: "넓이를 미지수에 대한 식으로 나타내어 방정식을 세웁니다.",
   // [0, k, a] y = kx² − kax, 넓이 ka³/6 · [1, k, a] y = k(x² − a²), 넓이 4ka³/3 · [2, k, a] y = kx² 과 y = kax
-  domain: tuples(
-    [0, 1, 2].flatMap((mode) =>
-      nonzero(6).flatMap((k) =>
-        range(1, 6)
-          .filter((a) => mode === 1 || a > 1)
-          .map((a) => [mode, k, a]),
+  domain: () =>
+    tuples(
+      [0, 1, 2].flatMap((mode) =>
+        nonzero(6).flatMap((k) =>
+          range(1, 6)
+            .filter((a) => mode === 1 || a > 1)
+            .map((a) => [mode, k, a]),
+        ),
       ),
     ),
-  ),
   prompt: ([mode, k, a]) =>
     both(
       (t) => {
@@ -1717,21 +1756,22 @@ const position = defineHigh({
   title: "속도로 위치 구하기",
   description: "속도를 적분하여 위치 또는 위치의 변화량을 구합니다.",
   // […속도, a, b, s]: a = 0 이면 시각 b 에서의 위치(처음 위치 s), 아니면 a 에서 b 까지의 변화량
-  domain: tuples(
-    VELOCITIES.flatMap((v) =>
-      range(0, 4).flatMap((a) =>
-        range(a + 1, 7).flatMap((b) =>
-          (a ? [0] : [0, ...nonzero(6)])
-            .filter(
-              (s) =>
-                tidy(definite(v, a, b), 150) &&
-                thin(a ? 3 : s ? 9 : 2, ...v, a, b, s),
-            )
-            .map((s) => [...v, a, b, s]),
+  domain: () =>
+    tuples(
+      VELOCITIES.flatMap((v) =>
+        range(0, 4).flatMap((a) =>
+          range(a + 1, 7).flatMap((b) =>
+            (a ? [0] : [0, ...nonzero(6)])
+              .filter(
+                (s) =>
+                  tidy(definite(v, a, b), 150) &&
+                  thin(a ? 3 : s ? 9 : 2, ...v, a, b, s),
+              )
+              .map((s) => [...v, a, b, s]),
+          ),
         ),
       ),
     ),
-  ),
   prompt: ([x, y, z, a, b, s]) =>
     both(
       (t) => velocity([x, y, z], t),
@@ -1756,20 +1796,21 @@ const distance = defineHigh({
   id: "calc-motion-distance",
   title: "속도로 움직인 거리 구하기",
   description: "속도의 부호가 바뀌는 시각에서 구간을 나눕니다.",
-  domain: tuples(
-    VELOCITIES.flatMap((v) =>
-      range(0, 3).flatMap((a) =>
-        range(a + 1, 7)
-          .filter(
-            (b) =>
-              // 도중에 방향이 바뀌는 것만 — 아니면 위치의 변화량과 같다.
-              halfRoots(trim(v)).some((r) => r > a && r < b) &&
-              tidy(splitAt(trim(v), a, b, halfRoots(trim(v))), 150),
-          )
-          .map((b) => [...v, a, b]),
+  domain: () =>
+    tuples(
+      VELOCITIES.flatMap((v) =>
+        range(0, 3).flatMap((a) =>
+          range(a + 1, 7)
+            .filter(
+              (b) =>
+                // 도중에 방향이 바뀌는 것만 — 아니면 위치의 변화량과 같다.
+                halfRoots(trim(v)).some((r) => r > a && r < b) &&
+                tidy(splitAt(trim(v), a, b, halfRoots(trim(v))), 150),
+            )
+            .map((b) => [...v, a, b]),
+        ),
       ),
     ),
-  ),
   prompt: ([x, y, z, a, b]) =>
     both(
       (t) => velocity([x, y, z], t),

@@ -2,12 +2,10 @@ import "server-only";
 import { ArithmeticEngineError } from "@/lib/arithmetic/errors";
 import { ArithmeticV2EngineError } from "@/lib/arithmetic-v2/errors";
 import { reopenAnyArithmeticSheet } from "@/lib/arithmeticDocument";
+import { arithmeticSheetWriterEnabled } from "@/lib/arithmeticSheetWriter";
 import { privateError, privateHeaders } from "@/lib/privateWorkspace";
 
-/** Open only after the CHECK migration and all compatible readers are deployed. */
-export function arithmeticSheetWriterEnabled(): boolean {
-  return process.env.ARITHMETIC_SHEET_WRITE === "on";
-}
+export { arithmeticSheetWriterEnabled };
 
 export function arithmeticSheetWriteError(): Response | null {
   return arithmeticSheetWriterEnabled()

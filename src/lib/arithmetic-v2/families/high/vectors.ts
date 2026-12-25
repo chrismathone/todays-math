@@ -10,7 +10,7 @@ import {
 } from "./algebraShared";
 import { thin } from "./calculusShared";
 import { rowsOf, view } from "./common2Shared";
-import { nonzero, range, rational, namedAnswer, readNamed } from "./core";
+import { nonzero, range, rational, namedAnswer, readNamed, once } from "./core";
 import { typesOf } from "./expression";
 import {
   answerOf,
@@ -88,15 +88,16 @@ const simplify = calc(
   "geo-vector-simplify",
   "벡터의 덧셈, 뺄셈, 실수배",
   "문자식을 계산하듯이 괄호를 풀고 같은 벡터끼리 모읍니다.",
-  rowsOf(
-    [range(1, 4), nonzero(4), nonzero(3), nonzero(4), nonzero(4), nonzero(3)],
-    ([k, p, s, l, u, w]) =>
-      (k > 1 || Math.abs(l) > 1) &&
-      l !== 1 &&
-      k * p + l * u !== 0 &&
-      k * s + l * w !== 0 &&
-      thin(8, k, p, s, l, u, w),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 4), nonzero(4), nonzero(3), nonzero(4), nonzero(4), nonzero(3)],
+      ([k, p, s, l, u, w]) =>
+        (k > 1 || Math.abs(l) > 1) &&
+        l !== 1 &&
+        k * p + l * u !== 0 &&
+        k * s + l * w !== 0 &&
+        thin(8, k, p, s, l, u, w),
+    ),
   ([k, p, s, l, u, w]) =>
     view(
       "식을 간단히 하시오.",
@@ -114,22 +115,23 @@ const simplifyThree = calc(
   "geo-vector-simplify-three",
   "세 벡터로 이루어진 식의 계산",
   "문자식을 계산하듯이 괄호를 풀고 같은 벡터끼리 모읍니다.",
-  rowsOf(
-    [
-      range(2, 4),
-      nonzero(2),
-      nonzero(2),
-      nonzero(2),
-      [-1, -2, -3],
-      nonzero(2),
-      nonzero(2),
-      nonzero(2),
-    ],
-    (v) => {
-      const sums = [1, 2, 3].map((i) => v[0] * v[i] + v[4] * v[4 + i]);
-      return sums.filter((x) => x).length > 1 && thin(12, ...v);
-    },
-  ),
+  () =>
+    rowsOf(
+      [
+        range(2, 4),
+        nonzero(2),
+        nonzero(2),
+        nonzero(2),
+        [-1, -2, -3],
+        nonzero(2),
+        nonzero(2),
+        nonzero(2),
+      ],
+      (v) => {
+        const sums = [1, 2, 3].map((i) => v[0] * v[i] + v[4] * v[4 + i]);
+        return sums.filter((x) => x).length > 1 && thin(12, ...v);
+      },
+    ),
   ([k, a1, b1, c1, l, a2, b2, c2]) => {
     const [x, y] = [
       [a1, b1, c1],
@@ -154,11 +156,13 @@ const ARROW: Field = {
 };
 const ARROWS = answerOf(ARROW);
 /** 점 네 개의 차례. */
-const ORDERS = rowsOf(
-  [range(0, 3), range(0, 3), range(0, 3), range(0, 3)],
-  (v) => new Set(v).size === 4,
+const ORDERS = once(() =>
+  rowsOf(
+    [range(0, 3), range(0, 3), range(0, 3), range(0, 3)],
+    (v) => new Set(v).size === 4,
+  ),
 );
-const FLIPS = rowsOf([[0, 1], [0, 1], [0, 1], range(0, 5)]);
+const FLIPS = once(() => rowsOf([[0, 1], [0, 1], [0, 1], range(0, 5)]));
 const TURN = [
   [0, 1, 2],
   [0, 2, 1],
@@ -172,17 +176,20 @@ const chain = calc(
   "시점과 종점으로 나타낸 벡터의 합과 차",
   "뺄셈은 시점과 종점을 바꾼 벡터의 덧셈으로 고친 다음, 종점과 시점이 같은 것끼리 잇습니다.",
   // [길의 차례, 뒤집기와 놓는 차례]
-  ORDERS.flatMap((o, i) =>
-    FLIPS.flatMap((f, j) => {
-      const first = TURN[f[3]][0];
-      return !f[first] && f.slice(0, 3).some((x) => x) && thin(2, i, j)
-        ? [[i, j]]
-        : [];
-    }).filter(() => o.length === 4),
-  ),
+  () =>
+    ORDERS().flatMap((o, i) =>
+      FLIPS()
+        .flatMap((f, j) => {
+          const first = TURN[f[3]][0];
+          return !f[first] && f.slice(0, 3).some((x) => x) && thin(2, i, j)
+            ? [[i, j]]
+            : [];
+        })
+        .filter(() => o.length === 4),
+    ),
   ([i, j]) => {
-    const o = ORDERS[i];
-    const f = FLIPS[j];
+    const o = ORDERS()[i];
+    const f = FLIPS()[j];
     const steps = TURN[f[3]].map((k) => ({
       sign: f[k] ? -1 : 1,
       ends: f[k] ? [o[k + 1], o[k]] : [o[k], o[k + 1]],
@@ -221,19 +228,20 @@ const solve = calc(
   "벡터를 포함한 등식 풀기",
   "일차방정식을 풀듯이 구하는 벡터만 한쪽에 남깁니다.",
   // p(x + ka + lb) = qx + ua + wb
-  rowsOf(
-    [range(2, 5), [-2, -1, 1, 2, 3], nonzero(3), nonzero(3), r(4), r(4)],
-    ([p, s, k, l, u, w]) => {
-      const d = p - s;
-      return (
-        d !== 0 &&
-        (u !== 0 || w !== 0) &&
-        [u - p * k, w - p * l].every((n) => n % d === 0) &&
-        (u - p * k !== 0 || w - p * l !== 0) &&
-        thin(4, p, s, k, l, u, w)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(2, 5), [-2, -1, 1, 2, 3], nonzero(3), nonzero(3), r(4), r(4)],
+      ([p, s, k, l, u, w]) => {
+        const d = p - s;
+        return (
+          d !== 0 &&
+          (u !== 0 || w !== 0) &&
+          [u - p * k, w - p * l].every((n) => n % d === 0) &&
+          (u - p * k !== 0 || w - p * l !== 0) &&
+          thin(4, p, s, k, l, u, w)
+        );
+      },
+    ),
   ([p, s, k, l, u, w]) =>
     view(
       `다음 등식을 만족시키는 벡터 ${v$("x")}를 ${A}, ${B}로 나타내시오.`,
@@ -266,10 +274,14 @@ const system = calc(
   "두 벡터를 구하는 연립방정식",
   "연립일차방정식을 풀듯이 한 벡터를 없앱니다.",
   // x·p + y·s = a, x·u + y·w = b
-  rowsOf([range(1, 3), nonzero(3), range(1, 3), nonzero(3)], ([p, s, u, w]) => {
-    const d = p * w - s * u;
-    return d !== 0 && Math.abs(d) <= 7;
-  }),
+  () =>
+    rowsOf(
+      [range(1, 3), nonzero(3), range(1, 3), nonzero(3)],
+      ([p, s, u, w]) => {
+        const d = p * w - s * u;
+        return d !== 0 && Math.abs(d) <= 7;
+      },
+    ),
   ([p, s, u, w]) => {
     const d = p * w - s * u;
     return view(
@@ -317,17 +329,18 @@ const equality = calc(
   "두 벡터가 서로 같을 때 실수 구하기",
   "평행하지 않은 두 벡터의 계수끼리 비교합니다.",
   // (p·m + s·n)a + (u·m + w·n)b = ca + db
-  rowsOf(
-    [
-      [1, 2, 3],
-      [1, -1, 2, -2],
-      [1, 2, 3],
-      [1, -1, 2, -2],
-      nonzero(4),
-      nonzero(4),
-    ],
-    ([p, s, u, w, x, y]) => p * w - s * u !== 0 && thin(8, p, s, u, w, x, y),
-  ),
+  () =>
+    rowsOf(
+      [
+        [1, 2, 3],
+        [1, -1, 2, -2],
+        [1, 2, 3],
+        [1, -1, 2, -2],
+        nonzero(4),
+        nonzero(4),
+      ],
+      ([p, s, u, w, x, y]) => p * w - s * u !== 0 && thin(8, p, s, u, w, x, y),
+    ),
   ([p, s, u, w, x, y]) => {
     const side = (a: number, b: number) =>
       sumOf([
@@ -360,14 +373,15 @@ const parallel = calc(
   "두 벡터가 평행할 때 실수 구하기",
   "한 벡터가 다른 벡터의 실수배입니다.",
   // pa + (αk + β)b 와 ua + wb
-  rowsOf(
-    [nonzero(3), [1, 2, -1], r(3), nonzero(4), nonzero(6)],
-    ([p, a, b, u, w]) =>
-      (p * w - b * u) % (a * u) === 0 &&
-      coprime(u, w) &&
-      u !== p &&
-      thin(2, p, a, b, u, w),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(3), [1, 2, -1], r(3), nonzero(4), nonzero(6)],
+      ([p, a, b, u, w]) =>
+        (p * w - b * u) % (a * u) === 0 &&
+        coprime(u, w) &&
+        u !== p &&
+        thin(2, p, a, b, u, w),
+    ),
   ([p, a, b, u, w]) =>
     view(
       `${FREE}고 다음 두 벡터가 서로 평행할 때, 실수 $k$의 값을 구하시오.`,
@@ -398,19 +412,20 @@ const collinear = calc(
   "세 점이 한 직선 위에 있을 조건",
   "한 점에서 다른 두 점으로 가는 두 벡터가 서로 평행합니다.",
   // OA = a, OB = b, OC = (αk + β)a + (γk + δ)b
-  rowsOf([nonzero(3), r(4), r(3), r(4)], ([a, b, c, d]) => {
-    const s = a + c;
-    if (!s || (1 - b - d) % s) return false;
-    const k = (1 - b - d) / s;
-    return (
-      (c !== 0 || d !== 0) &&
-      k !== 0 &&
-      // C 가 A 나 B 와 겹치지 않는다.
-      a * k + b !== 0 &&
-      c * k + d !== 0 &&
-      thin(3, a, b, c, d)
-    );
-  }),
+  () =>
+    rowsOf([nonzero(3), r(4), r(3), r(4)], ([a, b, c, d]) => {
+      const s = a + c;
+      if (!s || (1 - b - d) % s) return false;
+      const k = (1 - b - d) / s;
+      return (
+        (c !== 0 || d !== 0) &&
+        k !== 0 &&
+        // C 가 A 나 B 와 겹치지 않는다.
+        a * k + b !== 0 &&
+        c * k + d !== 0 &&
+        thin(3, a, b, c, d)
+      );
+    }),
   ([a, b, c, d]) =>
     view(
       `영벡터가 아니고 서로 평행하지 않은 두 벡터 ${A}, ${B}에 대하여 $${arrow("OA", true)}=${vec("a", true)}$, $${arrow("OB", true)}=${vec("b", true)}$이다. 직선 ${m("AB")} 위의 점 ${m("C")}가 다음을 만족시킬 때, 실수 $k$의 값을 구하시오.`,
@@ -442,10 +457,11 @@ const difference = calc(
   "geo-vector-position-difference",
   "위치벡터로 두 점을 잇는 벡터 나타내기",
   "종점의 위치벡터에서 시점의 위치벡터를 뺍니다.",
-  rowsOf(
-    [nonzero(4), nonzero(4), nonzero(4), nonzero(4)],
-    ([a, b, c, d]) => (a !== c || b !== d) && thin(5, a, b, c, d),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(4), nonzero(4), nonzero(4), nonzero(4)],
+      ([a, b, c, d]) => (a !== c || b !== d) && thin(5, a, b, c, d),
+    ),
   ([a, b, c, d]) =>
     view(
       `두 벡터 ${ar$("OA")}, ${ar$("OB")}가 다음과 같을 때, ${ar$("AB")}를 ${A}, ${B}로 나타내시오.`,
@@ -470,10 +486,11 @@ const divide = calc(
   "내분점의 위치벡터",
   "m:n으로 내분하면 시점이 같은 두 벡터에 n, m을 각각 곱하여 더한 다음 m+n으로 나눕니다.",
   // [m, n, OA 의 배수, OB 의 배수]
-  rowsOf(
-    [range(1, 5), range(1, 5), range(1, 4), range(1, 4)],
-    ([p, s, x, y]) => coprime(p, s) && coprime(x, y),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 5), range(1, 5), range(1, 4), range(1, 4)],
+      ([p, s, x, y]) => coprime(p, s) && coprime(x, y),
+    ),
   ([p, s, x, y]) =>
     view(
       `두 벡터 ${ar$("OA")}, ${ar$("OB")}가 다음과 같고 선분 ${m("AB")}${p === s ? "의 중점" : `를 $${p}:${s}$${withRo(s)} 내분하는 점`}을 ${m("P")}라 할 때, ${ar$("OP")}를 ${A}, ${B}로 나타내시오.`,
@@ -541,25 +558,26 @@ const shape = calc(
   "정다각형에서 벡터의 합과 차의 크기",
   "평행이동하여 시점을 맞추거나 시점과 종점을 이어 하나의 벡터로 만듭니다.",
   // [도형, 한 변의 길이, 부호, 시점 · 종점 둘]
-  rowsOf(
-    [
-      [0, 1, 2],
-      range(1, 6),
-      [1, -1],
-      range(0, 5),
-      range(0, 5),
-      range(0, 5),
-      range(0, 5),
-    ],
-    ([i, k, s, a, b, c, d]) => {
-      const n = SHAPES[i][1].length;
-      if (Math.max(a, b, c, d) >= n || a === b || c === d) return false;
-      if (a > c || (a === c && b >= d) || (a === d && b === c)) return false;
-      const [u, w] = [between(i, a, b), between(i, c, d)];
-      const sum = u.map((x, j) => x + s * w[j]);
-      return dot(sum, sum) > 1e-9 && thin([1, 4, 24][i], i, k, s, a, b, c, d);
-    },
-  ),
+  () =>
+    rowsOf(
+      [
+        [0, 1, 2],
+        range(1, 6),
+        [1, -1],
+        range(0, 5),
+        range(0, 5),
+        range(0, 5),
+        range(0, 5),
+      ],
+      ([i, k, s, a, b, c, d]) => {
+        const n = SHAPES[i][1].length;
+        if (Math.max(a, b, c, d) >= n || a === b || c === d) return false;
+        if (a > c || (a === c && b >= d) || (a === d && b === c)) return false;
+        const [u, w] = [between(i, a, b), between(i, c, d)];
+        const sum = u.map((x, j) => x + s * w[j]);
+        return dot(sum, sum) > 1e-9 && thin([1, 4, 24][i], i, k, s, a, b, c, d);
+      },
+    ),
   ([i, k, s, a, b, c, d]) => {
     const [name, letters] = SHAPES[i];
     const [u, w] = [between(i, a, b), between(i, c, d)];
@@ -611,20 +629,23 @@ const vectorPairs = (n: number, reach: number, every: number) => {
     );
   });
 };
-const PAIRS = [[], [], vectorPairs(2, 4, 3), vectorPairs(3, 3, 90)];
-const FIELD = [2, 3].map((n) => answerOf(spotField(n)));
-const component = (n: number) => FIELD[n - 2];
+const PAIRS = once(() => [[], [], vectorPairs(2, 4, 3), vectorPairs(3, 3, 90)]);
+const FIELD = once(() => [2, 3].map((n) => answerOf(spotField(n))));
+const component = (n: number) => FIELD()[n - 2];
 
 const combine = (n: number) =>
   part(
     `geo-component-combine${ID[n]}`,
     `${KIND[n]}벡터의 성분에 의한 연산`,
     "같은 자리의 성분끼리 계산합니다.",
-    rowsOf([nonzero(3), nonzero(3)]).flatMap(([k, l], i) =>
-      PAIRS[n]
-        .filter((v) => (k !== 1 || l !== 1) && thin(n === 2 ? 40 : 45, i, ...v))
-        .map((v) => [k, l, ...v]),
-    ),
+    () =>
+      rowsOf([nonzero(3), nonzero(3)]).flatMap(([k, l], i) =>
+        PAIRS()
+          [n].filter(
+            (v) => (k !== 1 || l !== 1) && thin(n === 2 ? 40 : 45, i, ...v),
+          )
+          .map((v) => [k, l, ...v]),
+      ),
     ([k, l, ...v]) => {
       const [a, b] = [v.slice(0, n), v.slice(n)];
       return view(
@@ -646,14 +667,14 @@ const magnitude = (n: number) =>
     `성분으로 주어진 ${KIND[n]}벡터의 크기`,
     "각 성분의 제곱을 더한 값의 양의 제곱근입니다.",
     // m = 1 이면 두 벡터의 합 · 차의 크기
-    [
+    () => [
       ...rowsOf(
         Array.from({ length: n }, () => nonzero(n === 2 ? 12 : 7)),
         (v) => thin(isWhole(dot(v, v)) ? 1 : n === 2 ? 8 : 30, ...v),
       ).map((v) => [0, 1, ...v, ...v.map(() => 0)]),
       ...[1, -1].flatMap((s) =>
-        PAIRS[n]
-          .filter((v) => thin(n === 2 ? 20 : 10, s, ...v))
+        PAIRS()
+          [n].filter((v) => thin(n === 2 ? 20 : 10, s, ...v))
           .map((v) => [1, s, ...v]),
       ),
     ],
@@ -692,28 +713,29 @@ const joinField = (n: number): Field => {
 };
 const listedAnswer = (parts: readonly string[], t: boolean) =>
   parts.map((p) => (t ? `{${p}}` : p)).join(t ? ",\\ \\allowbreak " : ", ");
-const JOINED = [2, 3].map((n) => answerOf(joinField(n)));
+const JOINED = once(() => [2, 3].map((n) => answerOf(joinField(n))));
 const join = (n: number) =>
   part(
     `geo-component-points${ID[n]}`,
     `두 점을 잇는 ${KIND[n]}벡터의 성분과 크기`,
     "종점의 좌표에서 시점의 좌표를 빼어 성분을 구한 다음, 각 성분의 제곱의 합으로 크기를 구합니다.",
-    PAIRS[n].filter((v) => {
-      const w = v.slice(0, n).map((x, i) => v[n + i] - x);
-      return (
-        w.every((x) => x) &&
-        thin(isWhole(dot(w, w)) ? 1 : n === 2 ? 6 : 5, ...v)
-      );
-    }),
+    () =>
+      PAIRS()[n].filter((v) => {
+        const w = v.slice(0, n).map((x, i) => v[n + i] - x);
+        return (
+          w.every((x) => x) &&
+          thin(isWhole(dot(w, w)) ? 1 : n === 2 ? 6 : 5, ...v)
+        );
+      }),
     (v) => {
       const [a, b] = [v.slice(0, n), v.slice(n)];
       const w = a.map((x, i) => b[i] - x);
       return view(
         `다음 두 점에 대하여 ${ar$("AB")}의 성분과 크기를 구하시오.`,
         (t) => listed([spotOf("A", a, t), spotOf("B", b, t)], t),
-        () => JOINED[n - 2].write(...w.map((x) => whole(x)), root(dot(w, w))),
+        () => JOINED()[n - 2].write(...w.map((x) => whole(x)), root(dot(w, w))),
         (answer) => {
-          const c = JOINED[n - 2].read(answer);
+          const c = JOINED()[n - 2].read(answer);
           return (
             c !== null &&
             a.every((x, i) => near(x + c[i], b[i])) &&
@@ -729,23 +751,24 @@ const unit = (n: number) =>
     `방향과 크기가 주어진 ${KIND[n]}벡터의 성분`,
     "벡터를 그 크기로 나눈 단위벡터에 구하는 크기를 곱합니다. 방향이 반대이면 부호를 바꿉니다.",
     // [구하는 크기, 방향, 벡터]: 벡터의 크기가 정수
-    rowsOf(
-      [
-        range(1, 6),
-        [1, -1],
-        ...Array.from({ length: n }, () => r(n === 2 ? 12 : 7)),
-      ],
-      ([k, s, ...v]) => {
-        const w = dot(v, v);
-        return (
-          w > 1 &&
-          isWhole(w) &&
-          v.filter((x) => !x).length < n - 1 &&
-          k * k !== w &&
-          thin(n === 2 ? 1 : 2, k, s, ...v)
-        );
-      },
-    ),
+    () =>
+      rowsOf(
+        [
+          range(1, 6),
+          [1, -1],
+          ...Array.from({ length: n }, () => r(n === 2 ? 12 : 7)),
+        ],
+        ([k, s, ...v]) => {
+          const w = dot(v, v);
+          return (
+            w > 1 &&
+            isWhole(w) &&
+            v.filter((x) => !x).length < n - 1 &&
+            k * k !== w &&
+            thin(n === 2 ? 1 : 2, k, s, ...v)
+          );
+        },
+      ),
     ([k, s, ...v]) =>
       view(
         `다음 벡터와 방향이 ${s > 0 ? "같고" : "반대이고"} 크기가 $${k}$인 벡터를 성분으로 나타내시오.`,
@@ -774,14 +797,15 @@ const parallelPart = (n: number) =>
     `평행한 두 ${KIND[n]}벡터의 성분 구하기`,
     "한 벡터가 다른 벡터의 실수배임을 이용하여 성분끼리 비교합니다.",
     // [모르는 자리, 배수, 벡터 a]: b = 배수 · a 에서 한 성분이 k (공간은 k, l)
-    rowsOf(
-      [
-        range(0, n - 1),
-        [2, 3, -1, -2, -3],
-        ...Array.from({ length: n }, () => nonzero(n === 2 ? 6 : 4)),
-      ],
-      (v) => coprime(...v.slice(2)) && thin(n === 2 ? 1 : 3, ...v),
-    ),
+    () =>
+      rowsOf(
+        [
+          range(0, n - 1),
+          [2, 3, -1, -2, -3],
+          ...Array.from({ length: n }, () => nonzero(n === 2 ? 6 : 4)),
+        ],
+        (v) => coprime(...v.slice(2)) && thin(n === 2 ? 1 : 3, ...v),
+      ),
     ([i, k, ...a]) => {
       const b = a.map((x) => k * x);
       // 공간에서는 b 의 두 성분을 모른다. k 가 l 보다 앞에 온다.
@@ -824,11 +848,12 @@ const express = part(
   "geo-component-express",
   "한 벡터를 다른 두 벡터로 나타내기",
   "두 벡터에 곱하는 실수를 문자로 놓고 성분끼리 비교합니다.",
-  rowsOf([nonzero(4), nonzero(4)]).flatMap(([x, y], i) =>
-    PAIRS[2]
-      .filter((v) => v.every((n) => n) && thin(50, i, ...v))
-      .map((v) => [x, y, ...v]),
-  ),
+  () =>
+    rowsOf([nonzero(4), nonzero(4)]).flatMap(([x, y], i) =>
+      PAIRS()[2]
+        .filter((v) => v.every((n) => n) && thin(50, i, ...v))
+        .map((v) => [x, y, ...v]),
+    ),
   ([x, y, ...v]) => {
     const [a, b] = [v.slice(0, 2), v.slice(2)];
     const c = a.map((n, i) => x * n + y * b[i]);
@@ -851,20 +876,21 @@ const sizeUnknown = (n: number) =>
     `크기가 주어진 ${KIND[n]}벡터의 성분 구하기`,
     "크기의 제곱으로 이차방정식을 세웁니다.",
     // [k 의 자리, 더하는 수, 나머지 성분, 크기의 제곱]
-    rowsOf(
-      [
-        range(0, n - 1),
-        r(3),
-        ...Array.from({ length: n - 1 }, () => nonzero(5)),
-        n === 2
-          ? [5, 10, 13, 25, 100, 169, 17, 20, 34, 41]
-          : [9, 14, 25, 36, 49, 81, 21, 27],
-      ],
-      (v) => {
-        const w = v.at(-1)! - dot(v.slice(2, -1), v.slice(2, -1));
-        return w > 0 && isWhole(w) && thin(n === 2 ? 1 : 2, ...v);
-      },
-    ),
+    () =>
+      rowsOf(
+        [
+          range(0, n - 1),
+          r(3),
+          ...Array.from({ length: n - 1 }, () => nonzero(5)),
+          n === 2
+            ? [5, 10, 13, 25, 100, 169, 17, 20, 34, 41]
+            : [9, 14, 25, 36, 49, 81, 21, 27],
+        ],
+        (v) => {
+          const w = v.at(-1)! - dot(v.slice(2, -1), v.slice(2, -1));
+          return w > 0 && isWhole(w) && thin(n === 2 ? 1 : 2, ...v);
+        },
+      ),
     ([i, h, ...rest]) => {
       const w = rest.at(-1)!;
       const others = rest.slice(0, -1);
@@ -904,13 +930,14 @@ const smallest = (n: number) =>
     `geo-component-minimum${ID[n]}`,
     `${KIND[n]}벡터의 크기의 최솟값`,
     "크기의 제곱을 k에 대한 이차식으로 나타내어 최솟값을 구한 다음, 양의 제곱근을 구합니다.",
-    PAIRS[n].filter((v) => {
-      const [a, b] = [v.slice(0, n), v.slice(n)];
-      const w = dot(b, b);
-      const c = dot(a, b);
-      // 최소가 되는 실수가 정수인 것만.
-      return c !== 0 && c % w === 0 && thin(1, ...v);
-    }),
+    () =>
+      PAIRS()[n].filter((v) => {
+        const [a, b] = [v.slice(0, n), v.slice(n)];
+        const w = dot(b, b);
+        const c = dot(a, b);
+        // 최소가 되는 실수가 정수인 것만.
+        return c !== 0 && c % w === 0 && thin(1, ...v);
+      }),
     (v) => {
       const [a, b] = [v.slice(0, n), v.slice(n)];
       const [p, c, w] = [dot(a, a), dot(a, b), dot(b, b)];
@@ -970,11 +997,12 @@ const byAngle = inner(
   "geo-dot-angle",
   "두 벡터의 크기와 이루는 각으로 내적 구하기",
   "두 벡터의 크기의 곱에 이루는 각의 코사인 값을 곱합니다.",
-  rowsOf([range(0, 9), range(0, 9), range(0, 6)], ([i, j, k]) => {
-    const w = SIZES[i][1] * SIZES[j][1] * COS[k][1];
-    // 근호가 남는 것은 줄인다.
-    return thin(k === 3 ? 8 : isWhole(w) ? 1 : 6, i, j, k);
-  }),
+  () =>
+    rowsOf([range(0, 9), range(0, 9), range(0, 6)], ([i, j, k]) => {
+      const w = SIZES[i][1] * SIZES[j][1] * COS[k][1];
+      // 근호가 남는 것은 줄인다.
+      return thin(k === 3 ? 8 : isWhole(w) ? 1 : 6, i, j, k);
+    }),
   ([i, j, k]) =>
     view(
       `두 벡터 ${A}, ${B}가 이루는 각의 크기가 $${degree(DEGREES[k], true)}$이고 다음이 성립할 때, $${product(true)}$의 값을 구하시오.`,
@@ -1006,7 +1034,7 @@ const byParts = (n: number) =>
     `geo-dot-components${ID[n]}`,
     `성분으로 ${KIND[n]}벡터의 내적 구하기`,
     "같은 자리의 성분끼리 곱하여 더합니다.",
-    PAIRS[n].filter((v) => thin(n === 2 ? 2 : 1, ...v)),
+    () => PAIRS()[n].filter((v) => thin(n === 2 ? 2 : 1, ...v)),
     (v) => {
       const [a, b] = [v.slice(0, n), v.slice(n)];
       return view(
@@ -1072,7 +1100,7 @@ const findAngle = (n: number) =>
     `geo-dot-find-angle${ID[n]}`,
     `두 ${KIND[n]}벡터가 이루는 각의 크기`,
     "내적을 두 벡터의 크기의 곱으로 나누면 이루는 각의 코사인 값입니다.",
-    [
+    () => [
       ...wide(n).map((v) => [0, ...v.slice(0, n), 0, ...v.slice(n)]),
       ...(n === 2 ? rooted : []),
     ],
@@ -1107,13 +1135,14 @@ const findCosine = (n: number) =>
     `geo-dot-cosine${ID[n]}`,
     `두 ${KIND[n]}벡터가 이루는 각의 코사인 값`,
     "내적을 두 벡터의 크기의 곱으로 나눕니다.",
-    PAIRS[n].filter((v) => {
-      const [a, b] = [v.slice(0, n), v.slice(n)];
-      const w = dot(a, a) * dot(b, b);
-      if (!dot(a, b) || angleOf(a, b) >= 0) return false;
-      const plain = isWhole(dot(a, a)) || isWhole(dot(b, b));
-      return isWhole(w) || ((plain || w <= 60) && thin(3, ...v));
-    }),
+    () =>
+      PAIRS()[n].filter((v) => {
+        const [a, b] = [v.slice(0, n), v.slice(n)];
+        const w = dot(a, a) * dot(b, b);
+        if (!dot(a, b) || angleOf(a, b) >= 0) return false;
+        const plain = isWhole(dot(a, a)) || isWhole(dot(b, b));
+        return isWhole(w) || ((plain || w <= 60) && thin(3, ...v));
+      }),
     (v) => {
       const [a, b] = [v.slice(0, n), v.slice(n)];
       const [c, w] = [dot(a, b), dot(a, a) * dot(b, b)];
@@ -1139,12 +1168,13 @@ const normal = (n: number) =>
     `수직인 두 ${KIND[n]}벡터의 성분 구하기`,
     "수직인 두 벡터의 내적은 0입니다.",
     // [모르는 자리, a, b]: b 의 한 성분이 k
-    PAIRS[n].flatMap((v) => {
-      const [a, b] = [v.slice(0, n), v.slice(n)];
-      return dot(a, b) === 0 && a.every((x) => x)
-        ? range(0, n - 1).map((i) => [i, ...v])
-        : [];
-    }),
+    () =>
+      PAIRS()[n].flatMap((v) => {
+        const [a, b] = [v.slice(0, n), v.slice(n)];
+        return dot(a, b) === 0 && a.every((x) => x)
+          ? range(0, n - 1).map((i) => [i, ...v])
+          : [];
+      }),
     ([i, ...v]) => {
       const [a, b] = [v.slice(0, n), v.slice(n)];
       const shown = withLetter(b, i);
@@ -1170,18 +1200,19 @@ const sizeByDot = inner(
   "내적으로 벡터의 합과 차의 크기 구하기",
   "크기의 제곱을 내적으로 전개합니다.",
   // [k, l, |a|, |b|, a·b]
-  rowsOf(
-    [range(1, 3), nonzero(3), range(1, 5), range(1, 5), nonzero(12)],
-    ([k, l, p, s, c]) => {
-      const w = mixed(k, l, p, s, c);
-      return (
-        coprime(k, l) &&
-        Math.abs(c) < p * s &&
-        w > 0 &&
-        (isWhole(w) || (w <= 150 && thin(5, k, l, p, s, c)))
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(1, 3), nonzero(3), range(1, 5), range(1, 5), nonzero(12)],
+      ([k, l, p, s, c]) => {
+        const w = mixed(k, l, p, s, c);
+        return (
+          coprime(k, l) &&
+          Math.abs(c) < p * s &&
+          w > 0 &&
+          (isWhole(w) || (w <= 150 && thin(5, k, l, p, s, c)))
+        );
+      },
+    ),
   ([k, l, p, s, c]) =>
     view(
       `두 벡터 ${A}, ${B}에 대하여 다음이 성립할 때, $${size(mix([k, l], true), true)}$의 값을 구하시오.`,
@@ -1207,18 +1238,19 @@ const sizeByAngle = inner(
   "이루는 각으로 벡터의 합과 차의 크기 구하기",
   "내적을 먼저 구한 다음 크기의 제곱을 전개합니다.",
   // [k, l, 크기 번호 둘, 각]: 내적이 정수
-  rowsOf(
-    [range(1, 3), nonzero(3), range(0, 9), range(0, 9), [0, 1, 2, 4, 5, 6]],
-    ([k, l, i, j, n]) => {
-      const c = surdValue(sizeOf(i)) * surdValue(sizeOf(j)) * cos(n);
-      if (!near(c, Math.round(c)) || !coprime(k, l)) return false;
-      const w = mixed(k, l, surdValue(sizeOf(i)), surdValue(sizeOf(j)), c);
-      return (
-        w > 1e-9 &&
-        (isWhole(Math.round(w)) || (w <= 150 && thin(3, k, l, i, j, n)))
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(1, 3), nonzero(3), range(0, 9), range(0, 9), [0, 1, 2, 4, 5, 6]],
+      ([k, l, i, j, n]) => {
+        const c = surdValue(sizeOf(i)) * surdValue(sizeOf(j)) * cos(n);
+        if (!near(c, Math.round(c)) || !coprime(k, l)) return false;
+        const w = mixed(k, l, surdValue(sizeOf(i)), surdValue(sizeOf(j)), c);
+        return (
+          w > 1e-9 &&
+          (isWhole(Math.round(w)) || (w <= 150 && thin(3, k, l, i, j, n)))
+        );
+      },
+    ),
   ([k, l, i, j, n]) =>
     view(
       `두 벡터 ${A}, ${B}가 이루는 각의 크기가 $${degree(DEGREES[n], true)}$이고 다음이 성립할 때, $${size(mix([k, l], true), true)}$의 값을 구하시오.`,
@@ -1249,14 +1281,18 @@ const dotBySize = inner(
   "벡터의 크기로 내적 구하기",
   "합이나 차의 크기의 제곱을 내적으로 전개합니다.",
   // [부호, |a|, |b|, |a±b|²]
-  rowsOf([[1, -1], range(1, 7), range(1, 7), range(1, 169)], ([s, p, u, w]) => {
-    const c = (s * (w - p * p - u * u)) / 2;
-    return (
-      Number.isInteger(c) &&
-      Math.abs(c) < p * u &&
-      thin(isWhole(w) ? 1 : 14, s, p, u, w)
-    );
-  }),
+  () =>
+    rowsOf(
+      [[1, -1], range(1, 7), range(1, 7), range(1, 169)],
+      ([s, p, u, w]) => {
+        const c = (s * (w - p * p - u * u)) / 2;
+        return (
+          Number.isInteger(c) &&
+          Math.abs(c) < p * u &&
+          thin(isWhole(w) ? 1 : 14, s, p, u, w)
+        );
+      },
+    ),
   ([s, p, u, w]) =>
     view(
       `두 벡터 ${A}, ${B}에 대하여 다음이 성립할 때, $${product(true)}$의 값을 구하시오.`,
@@ -1283,21 +1319,22 @@ const expand = inner(
   "두 벡터의 합과 차의 내적 계산",
   "다항식을 전개하듯이 내적을 전개합니다.",
   // (ka + lb)·(ua + wb), [|a|, |b|, a·b]
-  rowsOf(
-    [
-      range(1, 3),
-      nonzero(3),
-      range(1, 3),
-      nonzero(3),
-      range(1, 4),
-      range(1, 4),
-      r(6),
-    ],
-    (v) =>
-      Math.abs(v[6]) < v[4] * v[5] &&
-      (v[0] !== v[2] || v[1] !== v[3]) &&
-      thin(14, ...v),
-  ),
+  () =>
+    rowsOf(
+      [
+        range(1, 3),
+        nonzero(3),
+        range(1, 3),
+        nonzero(3),
+        range(1, 4),
+        range(1, 4),
+        r(6),
+      ],
+      (v) =>
+        Math.abs(v[6]) < v[4] * v[5] &&
+        (v[0] !== v[2] || v[1] !== v[3]) &&
+        thin(14, ...v),
+    ),
   ([k, l, u, w, p, s, c]) =>
     view(
       `두 벡터 ${A}, ${B}에 대하여 다음이 성립할 때, $${product(true, `{(${mix([k, l], true)})}`, `{(${mix([u, w], true)})}`)}$의 값을 구하시오.`,
@@ -1324,20 +1361,21 @@ const normalMix = inner(
   "수직 조건으로 실수 구하기",
   "두 벡터의 내적이 0이라는 식을 전개합니다.",
   // (a + kb) ⊥ (ua + wb), [|a|, |b|, a·b]
-  rowsOf(
-    [range(1, 3), nonzero(3), range(1, 5), range(1, 5), r(10)],
-    ([u, w, p, s, c]) => {
-      const d = u * c + w * s * s;
-      const n = -(u * p * p + w * c);
-      return (
-        Math.abs(c) < p * s &&
-        coprime(u, w) &&
-        d !== 0 &&
-        n !== 0 &&
-        (2 * n) % d === 0
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(1, 3), nonzero(3), range(1, 5), range(1, 5), r(10)],
+      ([u, w, p, s, c]) => {
+        const d = u * c + w * s * s;
+        const n = -(u * p * p + w * c);
+        return (
+          Math.abs(c) < p * s &&
+          coprime(u, w) &&
+          d !== 0 &&
+          n !== 0 &&
+          (2 * n) % d === 0
+        );
+      },
+    ),
   ([u, w, p, s, c]) => {
     const k$ = `${vec("a", true)} + k${vec("b", true)}`;
     return view(
@@ -1371,11 +1409,12 @@ const normalSize = inner(
   "한 벡터에 수직이고 크기가 주어진 벡터",
   "성분을 문자로 놓고 내적이 0이라는 식과 크기의 식을 연립합니다.",
   // [벡터, 구하는 크기의 제곱]: 배수가 분수까지
-  rowsOf([nonzero(8), nonzero(8), range(1, 12)], ([x, y, k]) => {
-    const w = x * x + y * y;
-    if (isWhole(w)) return k <= 10 && k % 5 === 0;
-    return coprime(x, y) && k <= 3 && w <= 41;
-  }),
+  () =>
+    rowsOf([nonzero(8), nonzero(8), range(1, 12)], ([x, y, k]) => {
+      const w = x * x + y * y;
+      if (isWhole(w)) return k <= 10 && k % 5 === 0;
+      return coprime(x, y) && k <= 3 && w <= 41;
+    }),
   ([x, y, k]) => {
     // 크기가 정수인 벡터는 크기 k, 아니면 원래 크기의 k 배.
     const w = x * x + y * y;
@@ -1409,12 +1448,13 @@ const triangle = inner(
   "내적으로 삼각형의 넓이 구하기",
   "두 변을 나타내는 벡터의 크기와 내적으로 끼인각의 사인 값을 구합니다.",
   // 좌표공간의 세 점: A 와 두 변의 벡터
-  PAIRS[3].flatMap((v, i) => {
-    const [a, b] = [v.slice(0, 3), v.slice(3)];
-    const w = dot(a, a) * dot(b, b) - dot(a, b) ** 2;
-    if (!isWhole(w) && (w > 150 || !thin(4, ...v))) return [];
-    return [[(i % 5) - 2, (i % 3) - 1, (i % 7) - 3, ...v]];
-  }),
+  () =>
+    PAIRS()[3].flatMap((v, i) => {
+      const [a, b] = [v.slice(0, 3), v.slice(3)];
+      const w = dot(a, a) * dot(b, b) - dot(a, b) ** 2;
+      if (!isWhole(w) && (w > 150 || !thin(4, ...v))) return [];
+      return [[(i % 5) - 2, (i % 3) - 1, (i % 7) - 3, ...v]];
+    }),
   (v) => {
     const [o, a, b] = [v.slice(0, 3), v.slice(3, 6), v.slice(6)];
     const spots = [o, o.map((x, i) => x + a[i]), o.map((x, i) => x + b[i])];

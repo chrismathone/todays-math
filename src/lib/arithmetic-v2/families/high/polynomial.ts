@@ -40,6 +40,7 @@ import {
   type Point,
   type Poly,
   type Rational,
+  once,
 } from "./core";
 
 const GRADE = "공통수학1" as const;
@@ -182,11 +183,12 @@ const linearTimesQuadratic = defineHigh({
   unit: OPERATIONS,
   title: "일차식과 이차식의 곱",
   description: "분배법칙으로 전개하고 내림차순으로 정리합니다.",
-  domain: filtered(
-    cartesian([1, 2], nonzero(3), nonzero(4), nonzero(5)),
-    // 공약수로 묶이는 일차식과, 세제곱의 합·차 공식이 되는 짝은 뺀다.
-    ([p, a, b, c]) => coprime(p, a) && !(p === 1 && b === -a && c === a * a),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, 2], nonzero(3), nonzero(4), nonzero(5)),
+      // 공약수로 묶이는 일차식과, 세제곱의 합·차 공식이 되는 짝은 뺀다.
+      ([p, a, b, c]) => coprime(p, a) && !(p === 1 && b === -a && c === a * a),
+    ),
   prompt: ([p, a, b, c]) =>
     both(
       (t) => wrap(univariate([p, a]), t) + wrap(univariate([1, b, c]), t),
@@ -205,11 +207,12 @@ const quadraticTimesQuadratic = defineHigh({
   unit: OPERATIONS,
   title: "이차식과 이차식의 곱",
   description: "분배법칙이나 공통부분을 이용해 전개합니다.",
-  domain: filtered(
-    cartesian(nonzero(3), nonzero(3), nonzero(3), nonzero(3)),
-    // 두 인수의 차례만 바꾼 문항은 하나만 둔다.
-    ([a, b, c, d]) => a < c || (a === c && b <= d),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(3), nonzero(3), nonzero(3), nonzero(3)),
+      // 두 인수의 차례만 바꾼 문항은 하나만 둔다.
+      ([a, b, c, d]) => a < c || (a === c && b <= d),
+    ),
   prompt: ([a, b, c, d]) =>
     both((t) => {
       const left = wrap(univariate([1, a, b]), t);
@@ -228,9 +231,10 @@ const quadraticTimesQuadratic = defineHigh({
 });
 
 /** [문자 수, p, q] — px + q 또는 px + qy. 두 계수에 공약수가 없다. */
-const LINEAR_FORMS = filtered(
-  cartesian([1, 2], [1, 2, 3], nonzero(5)),
-  ([, p, c]) => coprime(p, c),
+const LINEAR_FORMS = once(() =>
+  filtered(cartesian([1, 2], [1, 2, 3], nonzero(5)), ([, p, c]) =>
+    coprime(p, c),
+  ),
 );
 const linearValue = (letters: number, p: number, c: number, [x, y]: Point) =>
   p * x + c * (letters === 2 ? y : 1);
@@ -301,7 +305,7 @@ const threeLinear = defineHigh({
   unit: OPERATIONS,
   title: "세 일차식의 곱",
   description: "세 수의 합, 두 수씩의 곱의 합, 세 수의 곱을 계수로 씁니다.",
-  domain: tuples(triples(5)),
+  domain: () => tuples(triples(5)),
   prompt: (v) =>
     both(
       (t) => v.map((a) => wrap(univariate([1, a]), t)).join(""),
@@ -313,9 +317,11 @@ const threeLinear = defineHigh({
 });
 
 /** 최고차항의 계수가 양수이고 공약수가 없는 세 계수. */
-const TRINOMIALS = filtered(
-  cartesian([1, 2, 3], nonzero(3), nonzero(3)),
-  ([a, b, c]) => gcd(gcd(BigInt(a), BigInt(b)), BigInt(c)) === BigInt(1),
+const TRINOMIALS = once(() =>
+  filtered(
+    cartesian([1, 2, 3], nonzero(3), nonzero(3)),
+    ([a, b, c]) => gcd(gcd(BigInt(a), BigInt(b)), BigInt(c)) === BigInt(1),
+  ),
 );
 /** (ax + by + cz)² — 공식의 차례(제곱 셋 → xy, yz, zx) 그대로 쓴다. */
 const squareTerms = (a: number, b: number, c: number): Poly => [
@@ -353,10 +359,11 @@ const cubeValue = defineHigh({
   title: "합(차)과 곱으로 세제곱의 합·차 구하기",
   description: "곱셈 공식을 변형해 x³+y³, x³−y³의 값을 구합니다.",
   // x, y 가 실수가 되는 값만 쓴다: (x+y)² − 4xy ≥ 0, (x−y)² + 4xy ≥ 0
-  domain: filtered(
-    cartesian([1, -1], nonzero(5), nonzero(6)),
-    ([s, sum, prod]) => sum * sum - 4 * s * prod >= 0,
-  ),
+  domain: () =>
+    filtered(
+      cartesian([1, -1], nonzero(5), nonzero(6)),
+      ([s, sum, prod]) => sum * sum - 4 * s * prod >= 0,
+    ),
   prompt([s, sum, prod]) {
     const o = s < 0 ? "-" : "+";
     return both(
@@ -384,10 +391,8 @@ const squareSumValue = defineHigh({
   title: "세 수의 합과 두 수씩의 곱의 합으로 제곱의 합 구하기",
   description: "a+b+c와 ab+bc+ca에서 a²+b²+c²의 값을 구합니다.",
   // 세 실수가 있으려면 (a+b+c)² ≥ 3(ab+bc+ca) 이어야 한다.
-  domain: filtered(
-    cartesian(nonzero(9), nonzero(12)),
-    ([s, t]) => s * s >= 3 * t,
-  ),
+  domain: () =>
+    filtered(cartesian(nonzero(9), nonzero(12)), ([s, t]) => s * s >= 3 * t),
   prompt: ([s, t]) =>
     math(
       "a^2 + b^2 + c^2",
@@ -420,14 +425,15 @@ const reciprocal = defineHigh({
   description:
     "어떤 수와 그 역수의 합이나 차로 제곱의 합, 세제곱의 합·차를 구합니다.",
   // x + 1/x = k 는 |k| > 2 일 때만 쓴다(x 가 ±1 이 아닌 실수).
-  domain: tuples(
-    [2, 3].flatMap((n) => [
-      ...nonzero(9)
-        .filter((k) => Math.abs(k) > 2)
-        .map((k) => [n, 1, k]),
-      ...nonzero(9).map((k) => [n, -1, k]),
-    ]),
-  ),
+  domain: () =>
+    tuples(
+      [2, 3].flatMap((n) => [
+        ...nonzero(9)
+          .filter((k) => Math.abs(k) > 2)
+          .map((k) => [n, 1, k]),
+        ...nonzero(9).map((k) => [n, -1, k]),
+      ]),
+    ),
   prompt([n, s, k]) {
     const o = s < 0 ? "-" : "+";
     const last = n === 2 ? "+" : o;
@@ -573,11 +579,12 @@ const identityLinear = defineHigh({
   unit: IDENTITY,
   title: "항등식의 미정계수 — 일차식",
   description: "계수비교법이나 수치대입법으로 a, b를 구합니다.",
-  domain: filtered(
-    cartesian(nonzero(5), nonzero(5), nonzero(4), nonzero(4)),
-    // a 와 b 의 자리만 바꾼 문항은 하나만 둔다.
-    ([, , p, r]) => p < r,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(5), nonzero(5), nonzero(4), nonzero(4)),
+      // a 와 b 의 자리만 바꾼 문항은 하나만 둔다.
+      ([, , p, r]) => p < r,
+    ),
   prompt: ([a, b, p, r]) =>
     both(
       (t) =>
@@ -638,12 +645,19 @@ const remainderTheorem = defineHigh({
   title: "나머지정리 — 정수를 대입",
   description: "사차식을 나누지 않고 값을 대입해 나머지를 구합니다.",
   // 삼차식은 «몫과 나머지» 유형이 쓴다. 사차식이고, 셋 가운데 둘쯤은 x³ 이나 x² 이 없다.
-  domain: filtered(
-    cartesian(range(-3, 3), range(-4, 4), range(-5, 5), nonzero(6), nonzero(3)),
-    ([a, b]) =>
-      (a === 0) !== (b === 0) ||
-      (Math.abs(a) === 1 && b !== 0 && Math.abs(b) <= 2),
-  ),
+  domain: () =>
+    filtered(
+      cartesian(
+        range(-3, 3),
+        range(-4, 4),
+        range(-5, 5),
+        nonzero(6),
+        nonzero(3),
+      ),
+      ([a, b]) =>
+        (a === 0) !== (b === 0) ||
+        (Math.abs(a) === 1 && b !== 0 && Math.abs(b) <= 2),
+    ),
   prompt: ([a, b, c, d, r]) =>
     divisionPrompt([1, a, b, c, d], [1, -r], "나머지를 구하시오."),
   solve: ([a, b, c, d, r]) =>
@@ -707,10 +721,11 @@ const remainderQuadratic = defineHigh({
   title: "이차식으로 나눈 나머지 구하기",
   description: "나머지를 ax+b로 놓고 두 값을 대입해 a, b를 구합니다.",
   // [a, b, m, n]: 나머지 ax + b, 나누는 식 (x − m)(x − n)
-  domain: filtered(
-    cartesian(nonzero(4), nonzero(5), nonzero(3), nonzero(3)),
-    ([, , m, n]) => m < n,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(4), nonzero(5), nonzero(3), nonzero(3)),
+      ([, , m, n]) => m < n,
+    ),
   prompt: ([a, b, m, n]) =>
     both(
       (t) => `${wrap(univariate([1, -m]), t)}${wrap(univariate([1, -n]), t)}`,
@@ -742,10 +757,11 @@ const factorTheorem = defineHigh({
   title: "인수정리로 미정계수 구하기",
   description: "나누어떨어지는 조건에서 k의 값을 구합니다.",
   // [자리, u, v, r]: 자리 0 · 1 · 2 = x² · x · 상수항의 계수를 k 로 둔다.
-  domain: filtered(
-    cartesian([0, 1, 2], range(-4, 4), nonzero(5), nonzero(3)),
-    ([, u, v, r]) => divisibleCubic(u, v, r).every((c) => c !== 0),
-  ),
+  domain: () =>
+    filtered(
+      cartesian([0, 1, 2], range(-4, 4), nonzero(5), nonzero(3)),
+      ([, u, v, r]) => divisibleCubic(u, v, r).every((c) => c !== 0),
+    ),
   prompt([place, u, v, r]) {
     const render = (t: boolean) =>
       divisibleCubic(u, v, r)
@@ -942,14 +958,15 @@ const factorCubic = defineHigh({
   description:
     "값이 0이 되는 수를 찾아 조립제법으로 나누고, 남은 이차식을 살핍니다.",
   // [0, a, b, c] = (x+a)(x+b)(x+c) · [1, a, m, n] = (x+a)(x²+mx+n)
-  domain: tuples([
-    ...cubicRoots.map((v) => [0, ...v]),
-    ...Array.from({ length: cubicWithQuadratic.size }, (_, i) =>
-      cubicWithQuadratic.at(i),
-    )
-      .filter(quadraticStays)
-      .map((v) => [1, ...v]),
-  ]),
+  domain: () =>
+    tuples([
+      ...cubicRoots.map((v) => [0, ...v]),
+      ...Array.from({ length: cubicWithQuadratic.size }, (_, i) =>
+        cubicWithQuadratic.at(i),
+      )
+        .filter(quadraticStays)
+        .map((v) => [1, ...v]),
+    ]),
   prompt: ([mode, a, b, c]) =>
     factorPrompt(
       mode
@@ -988,11 +1005,12 @@ const factorCubicLeading = defineHigh({
   unit: FACTORING,
   title: "최고차항의 계수가 1이 아닌 삼차식의 인수분해",
   description: "인수 하나를 찾은 뒤 남은 이차식을 다시 인수분해합니다.",
-  domain: filtered(
-    cartesian([2, 3], nonzero(5), nonzero(4), nonzero(4)),
-    ([p, c, a, b]) =>
-      coprime(p, c) && a <= b && Math.min(Math.abs(a), Math.abs(b)) <= 2,
-  ),
+  domain: () =>
+    filtered(
+      cartesian([2, 3], nonzero(5), nonzero(4), nonzero(4)),
+      ([p, c, a, b]) =>
+        coprime(p, c) && a <= b && Math.min(Math.abs(a), Math.abs(b)) <= 2,
+    ),
   prompt: ([p, c, a, b]) =>
     factorPrompt(
       product(univariate([p, c]), univariate([1, a]), univariate([1, b])),
@@ -1024,14 +1042,15 @@ const factorBiquadratic = defineHigh({
   title: "치환하여 인수분해하는 사차식",
   description: "x²을 한 문자로 보고 인수분해합니다.",
   // [0, a, b] = (x²−a²)(x²−b²) · [1, a, c] = (x²−a²)(x²+c)
-  domain: tuples([
-    ...range(1, 5).flatMap((a) => range(a + 1, 6).map((b) => [0, a, b])),
-    ...range(1, 5).flatMap((a) =>
-      range(1, 9)
-        .filter((c) => c !== a * a)
-        .map((c) => [1, a, c]),
-    ),
-  ]),
+  domain: () =>
+    tuples([
+      ...range(1, 5).flatMap((a) => range(a + 1, 6).map((b) => [0, a, b])),
+      ...range(1, 5).flatMap((a) =>
+        range(1, 9)
+          .filter((c) => c !== a * a)
+          .map((c) => [1, a, c]),
+      ),
+    ]),
   prompt: ([mode, a, b]) =>
     factorPrompt(
       product(
@@ -1068,10 +1087,11 @@ const factorSquareDifference = defineHigh({
   title: "제곱의 차로 고쳐 인수분해하는 사차식",
   description: "더하고 빼서 A²−B² 꼴로 만든 뒤 인수분해합니다.",
   // [m, n]: (x² + mx + n)(x² − mx + n) = x⁴ + (2n − m²)x² + n²
-  domain: filtered(
-    cartesian(range(1, 6), nonzero(7)),
-    ([m, n]) => 2 * n !== m * m && splitQuadratic(m, n).length === 1,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(range(1, 6), nonzero(7)),
+      ([m, n]) => 2 * n !== m * m && splitQuadratic(m, n).length === 1,
+    ),
   prompt: ([m, n]) => factorPrompt(univariate([1, 0, 2 * n - m * m, 0, n * n])),
   solve: ([m, n]) =>
     factoredAnswer([
@@ -1091,13 +1111,14 @@ const factorSubstitution = defineHigh({
   description:
     "공통부분을 한 문자로 보고 인수분해한 뒤, 더 인수분해되는지 살핍니다.",
   // [p, m, n]: (x²+px+m)(x²+px+n), m < n. 적어도 하나는 다시 인수분해된다.
-  domain: filtered(
-    cartesian(nonzero(4), nonzero(8), nonzero(8)),
-    ([p, m, n]) =>
-      m < n &&
-      m + n !== 0 &&
-      splitQuadratic(p, m).length + splitQuadratic(p, n).length > 2,
-  ),
+  domain: () =>
+    filtered(
+      cartesian(nonzero(4), nonzero(8), nonzero(8)),
+      ([p, m, n]) =>
+        m < n &&
+        m + n !== 0 &&
+        splitQuadratic(p, m).length + splitQuadratic(p, n).length > 2,
+    ),
   prompt([p, m, n]) {
     const common = univariate([1, p, 0]);
     const [s, c] = [m + n, m * n];

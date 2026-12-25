@@ -26,7 +26,7 @@ import {
   uniq,
   view,
 } from "./common2Shared";
-import { namedAnswer, nonzero, range, rational, readNamed } from "./core";
+import { namedAnswer, nonzero, range, rational, readNamed, once } from "./core";
 import { typesOf } from "./expression";
 import { agreesOnLine, point, rangeAnswer, relationText } from "./solutions";
 
@@ -47,7 +47,7 @@ const value = fn(
   "h2-function-value",
   "함숫값",
   "x의 값을 대입합니다. 범위에 따라 식이 다른 함수는 x가 속하는 범위의 식을 이용합니다.",
-  [
+  () => [
     // 0: 이차함수의 값 둘의 합
     ...rowsOf(
       [[0], [1, -1, 2], r(4), r(4), r(3), r(4)],
@@ -123,12 +123,13 @@ const rangeFinite = fn(
   "h2-function-range-finite",
   "정의역이 유한집합인 함수의 치역",
   "정의역의 원소를 하나씩 대입하여 함숫값을 모두 모읍니다.",
-  rowsOf(
-    [range(0, 7), [0, 1, 2], [1, -1, 2, -2, 3], r(4)],
-    ([i, k, a, b]) =>
-      // 정의역에 음수가 없으면 절댓값이 하는 일이 없다.
-      (k < 2 || DOMAINS[i][0] < 0) && (k > 0 || a !== 1 || b !== 0),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 7), [0, 1, 2], [1, -1, 2, -2, 3], r(4)],
+      ([i, k, a, b]) =>
+        // 정의역에 음수가 없으면 절댓값이 하는 일이 없다.
+        (k < 2 || DOMAINS[i][0] < 0) && (k > 0 || a !== 1 || b !== 0),
+    ),
   ([i, k, a, b]) => {
     const f = curve(k, a, b);
     return view(
@@ -153,7 +154,7 @@ const rangeInterval = fn(
   "정의역이 부등식으로 주어진 함수의 치역",
   "정의역에서 함수의 가장 큰 값과 가장 작은 값을 찾습니다.",
   // 0: ax + b · 1: a(x − p)² + s 를 전개한 식
-  [
+  () => [
     ...rowsOf(
       [[0], [2, -1, -2, 3], r(4), range(-3, 1), range(2, 5)],
       ([, a, b, l, w]) => thin(2, a, b, l, w),
@@ -204,10 +205,11 @@ const shiftedArgument = fn(
   "괄호 안이 식일 때의 함숫값",
   "괄호 안의 식이 구하는 수가 되도록 하는 x의 값을 찾아 대입합니다.",
   // f(ax + b) = c 의 식, x = u 일 때 a u + b
-  rowsOf(
-    [[2, 3, -1, -2, 1], nonzero(5), [0, 1, 2], nonzero(4), r(5), r(4)],
-    ([a, b, k, c, d, u]) => thin(k ? 90 : 45, a, b, k, c, d, u),
-  ),
+  () =>
+    rowsOf(
+      [[2, 3, -1, -2, 1], nonzero(5), [0, 1, 2], nonzero(4), r(5), r(4)],
+      ([a, b, k, c, d, u]) => thin(k ? 90 : 45, a, b, k, c, d, u),
+    ),
   ([a, b, k, c, d, u]) => {
     const f = k ? [k, c, d] : [c, d];
     return view(
@@ -229,16 +231,17 @@ const equalFunctions = fn(
   "서로 같은 함수",
   "정의역의 모든 원소에서 두 함숫값이 같다고 놓습니다.",
   // 정의역 {p, s}, f(x) = x² + a, g(x) = bx + c → b = p + s, a = c + ps
-  rowsOf(
-    [[0, 1], r(5), r(5), r(6)],
-    ([m, p, s, c]) =>
-      p < s &&
-      p + s !== 0 &&
-      p * s !== 0 &&
-      c + p * s !== 0 &&
-      (!m || c !== 0) &&
-      thin(2, m, p, s, c),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], r(5), r(5), r(6)],
+      ([m, p, s, c]) =>
+        p < s &&
+        p + s !== 0 &&
+        p * s !== 0 &&
+        c + p * s !== 0 &&
+        (!m || c !== 0) &&
+        thin(2, m, p, s, c),
+    ),
   ([m, p, s, c]) =>
     view(
       `정의역이 $${roster([p, s], true)}$인 다음 두 함수 $f(x)$, $g(x)$가 서로 같을 때, 상수 $a$, $b$의 값을 구하시오.`,
@@ -272,11 +275,12 @@ const functionCount = fn(
   "h2-function-count",
   "함수의 개수",
   "정의역의 원소마다 고를 수 있는 공역의 원소의 개수를 곱합니다.",
-  rowsOf(
-    [range(0, 3), [1, -1], [2, 3, 4], [2, 3, 4, 5], [1, 3]],
-    ([k, , m, n]) =>
-      k === 3 ? m === n : k === 1 ? m < n : k === 2 ? n > 1 : n ** m <= 256,
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), [1, -1], [2, 3, 4], [2, 3, 4, 5], [1, 3]],
+      ([k, , m, n]) =>
+        k === 3 ? m === n : k === 1 ? m < n : k === 2 ? n > 1 : n ** m <= 256,
+    ),
   ([k, a, m, n, b]) => {
     const [X, Y] = [range(a, a + m - 1), range(b, b + n - 1)];
     return view(
@@ -310,10 +314,11 @@ const bijection = fn(
   "일대일대응이 되도록 하는 상수",
   "기울기의 부호에 따라 정의역의 양 끝이 공역의 양 끝에 대응합니다.",
   // X = [p, p + w], Y = [s, s + k·w], a = ±k
-  rowsOf(
-    [[1, -1], range(-4, 3), range(1, 4), r(5), range(1, 4)],
-    ([e, p, w, s, k]) => thin(3, e, p, w, s, k),
-  ),
+  () =>
+    rowsOf(
+      [[1, -1], range(-4, 3), range(1, 4), r(5), range(1, 4)],
+      ([e, p, w, s, k]) => thin(3, e, p, w, s, k),
+    ),
   ([e, p, w, s, k]) => {
     const [x, y] = [p + w, s + k * w];
     const span = (name: string, a: number, b: number, t: boolean) =>
@@ -352,7 +357,7 @@ const bijectionRange = fn(
   "절댓값이 있는 함수가 일대일대응이 될 조건",
   "절댓값 안의 부호에 따라 나눈 두 직선의 기울기의 부호가 같아야 합니다.",
   // ax + b|x − p| + c
-  rowsOf([nonzero(5), r(5), r(4)], ([b, p, c]) => thin(2, b, p, c)),
+  () => rowsOf([nonzero(5), r(5), r(4)], ([b, p, c]) => thin(2, b, p, c)),
   ([b, p, c]) =>
     view(
       "실수 전체의 집합에서 정의된 다음 함수가 일대일대응이 되도록 하는 상수 $a$의 값의 범위를 구하시오.",
@@ -389,10 +394,11 @@ const identityConstant = fn(
   "항등함수와 상수함수",
   "항등함수는 넣은 값이 그대로 나오고, 상수함수는 무엇을 넣어도 같은 값이 나옵니다.",
   // f 항등, g 상수. f(p) = c 꼴과 g(p) = c 꼴
-  rowsOf(
-    [range(-3, 6), nonzero(7), range(1, 9), range(1, 9), [1, -1, 2]],
-    ([p, c, u, w, k]) => w !== p && thin(30, p, c, u, w, k),
-  ),
+  () =>
+    rowsOf(
+      [range(-3, 6), nonzero(7), range(1, 9), range(1, 9), [1, -1, 2]],
+      ([p, c, u, w, k]) => w !== p && thin(30, p, c, u, w, k),
+    ),
   ([p, c, u, w, k]) => {
     const g = `${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}g(${w})`;
     return view(
@@ -407,7 +413,7 @@ const fixedDomain = fn(
   "h2-function-identity-domain",
   "항등함수가 되도록 하는 정의역",
   "f(x)=x를 만족시키는 x의 값을 모두 찾습니다.",
-  [
+  () => [
     // x² + (1 − p − s)x + ps
     ...rowsOf([[0], r(6), r(6), [0]], ([, p, s]) => p < s),
     // x³ − … + x : 세 점
@@ -430,25 +436,32 @@ const fixedDomain = fn(
 
 // ───────────────────────── 합성함수와 역함수 ─────────────────────────
 
-const LINEAR = rowsOf(
-  [[2, 3, -1, -2, 1], r(5)],
-  ([a, b]) => a !== 1 || b !== 0,
+const LINEAR = once(() =>
+  rowsOf([[2, 3, -1, -2, 1], r(5)], ([a, b]) => a !== 1 || b !== 0),
 );
-const QUADRATIC = rowsOf(
-  [[1, -1, 2], [0, 1, -2, 3], r(4)],
-  ([a, b, c]) => (b !== 0 || c !== 0) && thin(2, a, b, c),
+const QUADRATIC = once(() =>
+  rowsOf(
+    [[1, -1, 2], [0, 1, -2, 3], r(4)],
+    ([a, b, c]) => (b !== 0 || c !== 0) && thin(2, a, b, c),
+  ),
 );
 const compositeValue = compose(
   "h2-composite-value",
   "합성함수의 함숫값",
   "안쪽 함수의 값을 먼저 구한 다음 바깥쪽 함수에 넣습니다.",
   // m = 0: (g∘f)(x), 1: (f∘g)(x). f 일차, g 이차
-  rowsOf(
-    [[0, 1], range(0, LINEAR.length - 1), range(0, QUADRATIC.length - 1), r(3)],
-    (v) => thin(16, ...v),
-  ),
+  () =>
+    rowsOf(
+      [
+        [0, 1],
+        range(0, LINEAR().length - 1),
+        range(0, QUADRATIC().length - 1),
+        r(3),
+      ],
+      (v) => thin(16, ...v),
+    ),
   ([m, i, j, x]) => {
-    const [f, g] = [LINEAR[i], QUADRATIC[j]];
+    const [f, g] = [LINEAR()[i], QUADRATIC()[j]];
     return view(
       `다음 두 함수 $f(x)$, $g(x)$에 대하여 $(${m ? "f \\circ g" : "g \\circ f"})(${x})$의 값을 구하시오.`,
       (t) => listed([named("f", f, t), named("g", g, t)], t),
@@ -483,12 +496,17 @@ const compositeExpression = compose(
   "합성함수의 식",
   "바깥쪽 함수의 x 자리에 안쪽 함수의 식을 통째로 넣습니다.",
   // 0 g∘f, 1 f∘g, 2 f∘f
-  rowsOf(
-    [[0, 1, 2], range(0, LINEAR.length - 1), range(0, QUADRATIC.length - 1)],
-    ([m, i, j]) => m < 2 || (LINEAR[i][0] !== 1 && j === 0),
-  ),
+  () =>
+    rowsOf(
+      [
+        [0, 1, 2],
+        range(0, LINEAR().length - 1),
+        range(0, QUADRATIC().length - 1),
+      ],
+      ([m, i, j]) => m < 2 || (LINEAR()[i][0] !== 1 && j === 0),
+    ),
   ([m, i, j]) => {
-    const [f, g] = [LINEAR[i], QUADRATIC[j]];
+    const [f, g] = [LINEAR()[i], QUADRATIC()[j]];
     const name = ["g \\circ f", "f \\circ g", "f \\circ f"][m];
     const [outer, inner] = [
       [g, f],
@@ -519,7 +537,7 @@ const iterate = compose(
   "같은 함수를 여러 번 합성하기",
   "몇 번 합성해 보고 규칙을 찾습니다.",
   // 0: x + c · 1: −x + c · 2: 유한집합의 순환
-  [
+  () => [
     ...rowsOf(
       [[0], nonzero(4), [10, 15, 20, 30, 50, 100], r(3)],
       ([, c, n, x]) => thin(2, c, n, x),
@@ -549,10 +567,11 @@ const commute = compose(
   "두 합성함수가 같을 조건",
   "두 합성함수의 식을 각각 구하여 상수항을 비교합니다.",
   // f = ax + b, g = cx + k → k = b(c − 1)/(a − 1)
-  rowsOf(
-    [[2, 3, 4, 5, -1, -2], nonzero(8), [2, 3, 4, 5, -1, -2, -3]],
-    ([a, b, c]) => a !== c && (b * (c - 1)) % (a - 1) === 0,
-  ),
+  () =>
+    rowsOf(
+      [[2, 3, 4, 5, -1, -2], nonzero(8), [2, 3, 4, 5, -1, -2, -3]],
+      ([a, b, c]) => a !== c && (b * (c - 1)) % (a - 1) === 0,
+    ),
   ([a, b, c]) =>
     view(
       "다음 두 함수 $f(x)$, $g(x)$에 대하여 $f \\circ g=g \\circ f$가 성립할 때, 상수 $k$의 값을 구하시오.",
@@ -571,24 +590,25 @@ const solveComposite = compose(
   "합성한 결과로 함수의 식 구하기",
   "f(x)의 x에 h(x)를 대입하거나, 안쪽 식을 한 문자로 놓고 풉니다.",
   // m = 0: f∘h = g, 1: h∘f = g. g 는 일차 또는 이차
-  rowsOf(
-    [[0, 1], [2, 3, -1, -2, 1], nonzero(4), [0, 1, 2], nonzero(4), r(4)],
-    ([m, a, b, k, u, c]) => {
-      if (m === 0)
+  () =>
+    rowsOf(
+      [[0, 1], [2, 3, -1, -2, 1], nonzero(4), [0, 1, 2], nonzero(4), r(4)],
+      ([m, a, b, k, u, c]) => {
+        if (m === 0)
+          return (
+            u % a === 0 &&
+            (c - b) % a === 0 &&
+            k % a === 0 &&
+            thin(3, m, a, b, k, u, c)
+          );
         return (
-          u % a === 0 &&
-          (c - b) % a === 0 &&
-          k % a === 0 &&
-          thin(3, m, a, b, k, u, c)
+          (Math.abs(a) === 1 ||
+            (k === 0 && u % a === 0) ||
+            (k % (a * a) === 0 && thin(4, a, u))) &&
+          thin(k ? 5 : 2, m, a, b, k, u, c)
         );
-      return (
-        (Math.abs(a) === 1 ||
-          (k === 0 && u % a === 0) ||
-          (k % (a * a) === 0 && thin(4, a, u))) &&
-        thin(k ? 5 : 2, m, a, b, k, u, c)
-      );
-    },
-  ),
+      },
+    ),
   ([m, a, b, k, u, c]) => {
     const g = k ? [k, u, c] : [u, c];
     return view(
@@ -626,14 +646,15 @@ const compositeEquation = compose(
   "합성함수의 값이 주어질 때 상수 구하기",
   "합성함수의 식을 만들어 주어진 값과 같다고 놓습니다.",
   // (f∘g)(k) = c, f · g 일차 · m = 1 이면 (f∘f)(k)
-  rowsOf(
-    [[0, 1], [2, 3, -1, -2, 4], nonzero(5), [2, 3, -1, 1], nonzero(5), r(5)],
-    ([m, a, b, c, d, k]) =>
-      (m
-        ? c === 1 && d === 1
-        : (a !== c || b !== d) && thin(6, a, b, c, d, k)) &&
-      (a !== -1 || !m),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], [2, 3, -1, -2, 4], nonzero(5), [2, 3, -1, 1], nonzero(5), r(5)],
+      ([m, a, b, c, d, k]) =>
+        (m
+          ? c === 1 && d === 1
+          : (a !== c || b !== d) && thin(6, a, b, c, d, k)) &&
+        (a !== -1 || !m),
+    ),
   ([m, a, b, c, d, k]) => {
     const g = m ? [a, b] : [c, d];
     const result = a * (g[0] * k + g[1]) + b;
@@ -655,14 +676,15 @@ const inverseLinear = compose(
   "일차함수의 역함수",
   "x에 대하여 푼 다음 x와 y를 서로 바꿉니다.",
   // y = (a/d)x + b
-  rowsOf(
-    [nonzero(6), [1, 2, 3, 4], r(9)],
-    ([a, d, b]) =>
-      coprime(a, d) &&
-      (a !== d || b !== 0) &&
-      !(a === -1 && d === 1 && b === 0) &&
-      (a !== -1 || d !== 1 || thin(3, b)),
-  ),
+  () =>
+    rowsOf(
+      [nonzero(6), [1, 2, 3, 4], r(9)],
+      ([a, d, b]) =>
+        coprime(a, d) &&
+        (a !== d || b !== 0) &&
+        !(a === -1 && d === 1 && b === 0) &&
+        (a !== -1 || d !== 1 || thin(3, b)),
+    ),
   ([a, d, b]) =>
     view(
       "다음 함수의 역함수를 구하시오.",
@@ -684,7 +706,7 @@ const inverseValue = compose(
   "h2-inverse-value",
   "역함수의 함숫값",
   "구하는 값을 k로 놓으면 f(k)가 주어진 수와 같습니다.",
-  [
+  () => [
     ...rowsOf([[0], [2, 3, -2, -3, 4, 5], r(7), r(5)], ([, a, b, x]) =>
       thin(2, a, b, x),
     ),
@@ -721,19 +743,27 @@ const inverseComposite = compose(
   "h2-inverse-composite",
   "역함수가 있는 합성함수의 함숫값",
   "안쪽부터 차례로 구합니다. 역함수의 값은 원래 함수의 식을 풀어 구합니다.",
-  rowsOf(
-    [range(0, 3), [2, 3, -1, -2], nonzero(5), [1, 2, 3, -1], nonzero(5), r(6)],
-    ([m, a, b, c, d, x]) => {
-      const f = (y: number) => (y - b) / a;
-      const g = (y: number) => (y - d) / c;
-      const v = [f(c * x + d), c * f(x) + d, g(f(x)), f(g(x))][m];
-      return (
-        Number.isInteger(v) &&
-        Number.isInteger(m === 1 || m === 2 ? f(x) : m === 3 ? g(x) : 0) &&
-        thin(18, m, a, b, c, d, x)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [
+        range(0, 3),
+        [2, 3, -1, -2],
+        nonzero(5),
+        [1, 2, 3, -1],
+        nonzero(5),
+        r(6),
+      ],
+      ([m, a, b, c, d, x]) => {
+        const f = (y: number) => (y - b) / a;
+        const g = (y: number) => (y - d) / c;
+        const v = [f(c * x + d), c * f(x) + d, g(f(x)), f(g(x))][m];
+        return (
+          Number.isInteger(v) &&
+          Number.isInteger(m === 1 || m === 2 ? f(x) : m === 3 ? g(x) : 0) &&
+          thin(18, m, a, b, c, d, x)
+        );
+      },
+    ),
   ([m, a, b, c, d, x]) =>
     view(
       `다음 두 함수 $f(x)$, $g(x)$에 대하여 $${INVERSE_NAMES[m]}(${x})$의 값을 구하시오.`,
@@ -762,10 +792,11 @@ const inverseCoefficients = compose(
   "역함수의 값으로 상수 구하기",
   "역함수의 값에 대한 조건을 원래 함수의 값에 대한 조건으로 고칩니다.",
   // f(x) = ax + b, f⁻¹(y₁) = x₁, f(x₂) = y₂ (m = 1 이면 둘 다 역함수)
-  rowsOf(
-    [[0, 1], nonzero(4), r(6), r(4), r(4)],
-    ([m, a, b, x, z]) => x !== z && b !== 0 && thin(8, m, a, b, x, z),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], nonzero(4), r(6), r(4), r(4)],
+      ([m, a, b, x, z]) => x !== z && b !== 0 && thin(8, m, a, b, x, z),
+    ),
   ([m, a, b, x, z]) => {
     const f = (n: number) => a * n + b;
     return view(
@@ -802,7 +833,7 @@ const inverseMeets = compose(
   "h2-inverse-intersection",
   "함수와 그 역함수의 그래프의 교점",
   "x의 값이 커질 때 함숫값도 커지는 함수이면 역함수와의 교점은 함수의 그래프와 직선 y=x의 교점입니다.",
-  [
+  () => [
     // 0: (x − p)² + s (x ≥ p) — 교점의 x좌표 p + w (또는 p + 1 − w 도 p 이상이면 둘)
     ...rowsOf([[0], r(4), range(1, 5), [1]], ([, p, w]) => p + w !== 0),
     // 1: (a/d)x + b, a ≠ d

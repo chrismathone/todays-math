@@ -2,7 +2,7 @@ import type { ArithmeticV2Definition } from "../../types";
 import { coprime, listed, surdValue, withRo } from "./algebraShared";
 import { thin } from "./calculusShared";
 import { rowsOf, view, withWa } from "./common2Shared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { typesOf } from "./expression";
 import {
   answerOf,
@@ -49,9 +49,8 @@ const COS4 = [3, 2, 1];
 const degree = (d: number) => `$${d}^{\\circ}$`;
 const cosine = (i: number) => Math.cos((DEGREES[i] * Math.PI) / 180);
 /** 길이 k√s. */
-const LENGTHS = rowsOf(
-  [range(1, 20), [1, 2, 3]],
-  ([k, s]) => s === 1 || k <= 10,
+const LENGTHS = once(() =>
+  rowsOf([range(1, 20), [1, 2, 3]], ([k, s]) => s === 1 || k <= 10),
 );
 const lengthText = (k: number, s: number, t: boolean) =>
   NUMBER.text(root(k * k * s), t);
@@ -60,7 +59,7 @@ const projection = solid(
   "geo-solid-projection-length",
   "선분의 정사영의 길이",
   "선분의 길이에 직선과 평면이 이루는 각의 코사인 값을 곱합니다.",
-  LENGTHS.flatMap((v) => [0, 1, 2].map((i) => [...v, i])),
+  () => LENGTHS().flatMap((v) => [0, 1, 2].map((i) => [...v, i])),
   ([k, s, i]) =>
     view(
       `평면 ${ALPHA}와 이루는 각의 크기가 ${degree(DEGREES[i])}이고 길이가 다음과 같은 선분 ${m("AB")}의 평면 ${ALPHA} 위로의 정사영의 길이를 구하시오.`,
@@ -73,7 +72,7 @@ const projectionBack = solid(
   "geo-solid-projection-original",
   "정사영의 길이로 선분의 길이 구하기",
   "정사영의 길이를 직선과 평면이 이루는 각의 코사인 값으로 나눕니다.",
-  LENGTHS.flatMap((v) => [0, 1, 2].map((i) => [...v, i])),
+  () => LENGTHS().flatMap((v) => [0, 1, 2].map((i) => [...v, i])),
   ([k, s, i]) =>
     view(
       `평면 ${ALPHA}와 이루는 각의 크기가 ${degree(DEGREES[i])}인 선분 ${m("AB")}의 평면 ${ALPHA} 위로의 정사영을 선분 ${m("A'B'")}이라 하자. 정사영의 길이가 다음과 같을 때, 선분 ${m("AB")}의 길이를 구하시오.`,
@@ -96,7 +95,7 @@ const projectionAngle = solid(
   "geo-solid-projection-angle",
   "정사영의 길이로 직선과 평면이 이루는 각 구하기",
   "정사영의 길이를 선분의 길이로 나눈 값이 이루는 각의 코사인 값입니다.",
-  LENGTHS.flatMap((v) => [0, 1, 2].map((i) => [...v, i])),
+  () => LENGTHS().flatMap((v) => [0, 1, 2].map((i) => [...v, i])),
   ([k, s, i]) =>
     view(
       `선분 ${m("AB")}의 평면 ${ALPHA} 위로의 정사영을 선분 ${m("A'B'")}이라 하자. 두 선분의 길이가 다음과 같을 때, 선분 ${m("AB")}와 평면 ${ALPHA}가 이루는 각의 크기를 구하시오.`,
@@ -121,9 +120,11 @@ const projectionAngle = solid(
 );
 /** 정사영의 넓이. S' 으로 적으면 지면이 점의 이름으로 읽어 곧은 글자로 찍는다. */
 const PRIME = (t: boolean) => (t ? "S^{\\prime}" : "S'");
-const AREAS = rowsOf(
-  [range(2, 40), [1, 2, 3], [0, 1, 2]],
-  ([k, s]) => (s === 1 || k <= 20) && k % 2 === 0,
+const AREAS = once(() =>
+  rowsOf(
+    [range(2, 40), [1, 2, 3], [0, 1, 2]],
+    ([k, s]) => (s === 1 || k <= 20) && k % 2 === 0,
+  ),
 );
 const areaProjection = solid(
   "geo-solid-projection-area",
@@ -158,7 +159,8 @@ const areaCosine = solid(
   "geo-solid-projection-area-cosine",
   "넓이로 두 평면이 이루는 각의 코사인 값 구하기",
   "정사영의 넓이를 도형의 넓이로 나눕니다.",
-  rowsOf([range(3, 40), range(2, 36)], ([a, b]) => b < a && thin(2, a, b)),
+  () =>
+    rowsOf([range(3, 40), range(2, 36)], ([a, b]) => b < a && thin(2, a, b)),
   ([a, b]) =>
     view(
       `평면 ${ALPHA}와 이루는 예각의 크기가 $\\theta$인 평면 위에 있는 도형의 넓이 $S$와 이 도형의 평면 ${ALPHA} 위로의 정사영의 넓이 $S^{\\prime}$이 다음과 같을 때, $\\cos\\theta$의 값을 구하시오.`,
@@ -191,9 +193,10 @@ const perpendicular = solid(
   "geo-solid-three-perpendiculars",
   "삼수선의 정리로 점과 직선 사이의 거리 구하기",
   "삼수선의 정리에 의하여 점에서 두 번째 수선의 발까지 그은 선분은 직선에 수직입니다.",
-  rowsOf([range(1, 24), range(1, 24)], ([a, b]) =>
-    thin(isWhole(a * a + b * b) ? 1 : 5, a, b),
-  ),
+  () =>
+    rowsOf([range(1, 24), range(1, 24)], ([a, b]) =>
+      thin(isWhole(a * a + b * b) ? 1 : 5, a, b),
+    ),
   ([a, b]) =>
     view(
       `${FOOT} 다음이 성립할 때, 점 ${m("P")}와 직선 $l$ 사이의 거리를 구하시오.`,
@@ -216,10 +219,11 @@ const perpendicularBack = solid(
   "geo-solid-point-plane-distance",
   "직각삼각형으로 점과 평면 사이의 거리 구하기",
   "점과 두 수선의 발을 꼭짓점으로 하는 직각삼각형에서 피타고라스 정리를 이용합니다.",
-  rowsOf(
-    [range(2, 26), range(1, 25)],
-    ([a, b]) => a > b && thin(isWhole(a * a - b * b) ? 1 : 5, a, b),
-  ),
+  () =>
+    rowsOf(
+      [range(2, 26), range(1, 25)],
+      ([a, b]) => a > b && thin(isWhole(a * a - b * b) ? 1 : 5, a, b),
+    ),
   ([a, b]) =>
     view(
       `${FOOT} 다음이 성립할 때, 점 ${m("P")}와 평면 ${ALPHA} 사이의 거리를 구하시오.`,
@@ -244,9 +248,10 @@ const perpendicularPoint = solid(
   "geo-solid-three-perpendiculars-point",
   "삼수선의 정리로 두 점 사이의 거리 구하기",
   "직각삼각형을 두 번 이용합니다.",
-  rowsOf([range(1, 12), range(1, 12), range(1, 12)], ([a, b, c]) =>
-    thin(isWhole(a * a + b * b + c * c) ? 1 : 12, a, b, c),
-  ),
+  () =>
+    rowsOf([range(1, 12), range(1, 12), range(1, 12)], ([a, b, c]) =>
+      thin(isWhole(a * a + b * b + c * c) ? 1 : 12, a, b, c),
+    ),
   ([a, b, c]) =>
     view(
       `${FOOT} 직선 $l$ 위의 점 ${m("Q")}에 대하여 다음이 성립할 때, 선분 ${m("PQ")}의 길이를 구하시오.`,
@@ -270,10 +275,12 @@ const dihedral = solid(
   "geo-solid-dihedral-cosine",
   "삼수선의 정리로 두 평면이 이루는 각의 코사인 값 구하기",
   "교선 위의 한 점에서 교선에 수직으로 그은 두 선분이 이루는 각을 찾습니다.",
-  rowsOf(
-    [range(1, 24), range(1, 24)],
-    ([a, b]) => isWhole(a * a + b * b) || (coprime(a, b) && a * a + b * b < 75),
-  ),
+  () =>
+    rowsOf(
+      [range(1, 24), range(1, 24)],
+      ([a, b]) =>
+        isWhole(a * a + b * b) || (coprime(a, b) && a * a + b * b < 75),
+    ),
   ([a, b]) =>
     view(
       `${FOOT} 점 ${m("P")}와 직선 $l$을 포함하는 평면이 평면 ${ALPHA}와 이루는 예각의 크기를 $\\theta$라 하자. 다음이 성립할 때, $\\cos\\theta$의 값을 구하시오.`,
@@ -302,12 +309,14 @@ const boxDiagonal = solid(
   "geo-solid-box-diagonal-angle",
   "직육면체의 대각선과 한 면이 이루는 각의 코사인 값",
   "대각선의 밑면 위로의 정사영은 밑면의 대각선입니다.",
-  rowsOf([range(1, 9), range(1, 9), range(1, 9)], ([a, b, c]) => {
-    const [p, w] = [a * a + b * b, a * a + b * b + c * c];
-    return (
-      coprime(a, b, c) && (isWhole(p * w) || isWhole(p) || isWhole(w) || w < 30)
-    );
-  }),
+  () =>
+    rowsOf([range(1, 9), range(1, 9), range(1, 9)], ([a, b, c]) => {
+      const [p, w] = [a * a + b * b, a * a + b * b + c * c];
+      return (
+        coprime(a, b, c) &&
+        (isWhole(p * w) || isWhole(p) || isWhole(w) || w < 30)
+      );
+    }),
   ([a, b, c]) =>
     view(
       `다음과 같은 ${BOX}에서 대각선 ${m("AG")}와 평면 ${m("ABCD")}가 이루는 예각의 크기를 $\\theta$라 할 때, $\\cos\\theta$의 값을 구하시오.`,
@@ -325,12 +334,13 @@ const boxPlane = solid(
   "geo-solid-box-plane-angle",
   "직육면체에서 두 평면이 이루는 각의 코사인 값",
   "꼭짓점에서 교선에 수선을 그어 이면각을 찾거나, 정사영의 넓이를 이용합니다.",
-  rowsOf([range(1, 6), range(1, 6), range(1, 6)], ([a, b, c]) => {
-    const w = (a * b) ** 2 + (b * c) ** 2 + (c * a) ** 2;
-    return (
-      coprime(a, b, c) && (isWhole(w) || w < 200 ? true : thin(6, a, b, c))
-    );
-  }),
+  () =>
+    rowsOf([range(1, 6), range(1, 6), range(1, 6)], ([a, b, c]) => {
+      const w = (a * b) ** 2 + (b * c) ** 2 + (c * a) ** 2;
+      return (
+        coprime(a, b, c) && (isWhole(w) || w < 200 ? true : thin(6, a, b, c))
+      );
+    }),
   ([a, b, c]) =>
     view(
       `다음과 같은 ${BOX}에서 평면 ${m("BDE")}와 평면 ${m("ABCD")}가 이루는 예각의 크기를 $\\theta$라 할 때, $\\cos\\theta$의 값을 구하시오.`,
@@ -383,9 +393,10 @@ const foot = point(
   "geo-space-foot",
   "좌표평면과 좌표축에 내린 수선의 발",
   "좌표평면이나 좌표축의 이름에 없는 문자의 좌표를 0으로 바꿉니다.",
-  rowsOf([range(0, 5), nonzero(7), nonzero(7), nonzero(7)], (v) =>
-    thin(12, ...v),
-  ),
+  () =>
+    rowsOf([range(0, 5), nonzero(7), nonzero(7), nonzero(7)], (v) =>
+      thin(12, ...v),
+    ),
   ([i, ...p]) =>
     spotView(
       `다음 점에서 ${PLACES[i][0]}에 내린 수선의 발의 좌표를 구하시오.`,
@@ -402,9 +413,10 @@ const mirror = point(
   "geo-space-reflection",
   "좌표공간에서 대칭인 점의 좌표",
   "대칭의 기준이 되는 좌표평면이나 좌표축의 이름에 없는 문자의 좌표의 부호를 바꿉니다.",
-  rowsOf([range(0, 6), nonzero(7), nonzero(7), nonzero(7)], (v) =>
-    thin(13, ...v),
-  ),
+  () =>
+    rowsOf([range(0, 6), nonzero(7), nonzero(7), nonzero(7)], (v) =>
+      thin(13, ...v),
+    ),
   ([i, ...p]) =>
     spotView(
       `다음 점과 ${PLACES[i][0]}에 대하여 대칭인 점의 좌표를 구하시오.`,
@@ -430,7 +442,7 @@ const spaceDistance = point(
   "geo-space-distance",
   "좌표공간에서 두 점 사이의 거리",
   "각 좌표의 차의 제곱을 더한 값의 양의 제곱근입니다.",
-  TWO(3, 4, 30, 300),
+  () => TWO(3, 4, 30, 300),
   (v) =>
     view(
       "다음 두 점 사이의 거리를 구하시오.",
@@ -446,13 +458,14 @@ const placeDistance = point(
   "geo-space-distance-to-axis",
   "점과 좌표평면, 좌표축 사이의 거리",
   "점에서 내린 수선의 발까지의 거리를 구합니다.",
-  rowsOf([range(0, 6), nonzero(8), nonzero(8), nonzero(8)], ([i, ...p]) => {
-    const w = p.reduce(
-      (s, x, k) => s + (PLACES[i][1].includes(k) ? 0 : x * x),
-      0,
-    );
-    return thin(i < 3 ? 40 : isWhole(w) ? 8 : 50, i, ...p);
-  }),
+  () =>
+    rowsOf([range(0, 6), nonzero(8), nonzero(8), nonzero(8)], ([i, ...p]) => {
+      const w = p.reduce(
+        (s, x, k) => s + (PLACES[i][1].includes(k) ? 0 : x * x),
+        0,
+      );
+      return thin(i < 3 ? 40 : isWhole(w) ? 8 : 50, i, ...p);
+    }),
   ([i, ...p]) =>
     view(
       `다음 점과 ${PLACES[i][0]} 사이의 거리를 구하시오.`,
@@ -480,12 +493,13 @@ const planeProjection = point(
   "geo-space-projection-length",
   "좌표평면 위로의 정사영의 길이",
   "두 끝점에서 좌표평면에 내린 수선의 발 사이의 거리를 구합니다.",
-  rowsOf([[0, 1, 2], r(3), r(3), r(4), r(3), r(3), r(4)], ([i, ...v]) => {
-    const w = [0, 1, 2].map((k) => v[k] - v[k + 3]);
-    if (w.some((x) => !x)) return false;
-    const s = PLACES[i][1].reduce((sum, k) => sum + w[k] ** 2, 0);
-    return thin(isWhole(s) ? 80 : 500, i, ...v);
-  }),
+  () =>
+    rowsOf([[0, 1, 2], r(3), r(3), r(4), r(3), r(3), r(4)], ([i, ...v]) => {
+      const w = [0, 1, 2].map((k) => v[k] - v[k + 3]);
+      if (w.some((x) => !x)) return false;
+      const s = PLACES[i][1].reduce((sum, k) => sum + w[k] ** 2, 0);
+      return thin(isWhole(s) ? 80 : 500, i, ...v);
+    }),
   ([i, ...v]) =>
     view(
       `다음 두 점을 이은 선분 ${m("AB")}의 $${PLANES[i]}$평면 위로의 정사영의 길이를 구하시오.`,
@@ -508,12 +522,13 @@ const equidistant = point(
   "geo-space-equidistant",
   "두 점에서 같은 거리에 있는 좌표축 위의 점",
   "좌표축 위의 점의 좌표를 문자로 놓고 두 거리의 제곱이 같다는 식을 세웁니다.",
-  rowsOf([[0, 1, 2], r(3), r(3), r(3), r(3), r(3), r(3)], ([i, ...v]) => {
-    const [a, b] = [v.slice(0, 3), v.slice(3)];
-    const d = 2 * (a[i] - b[i]);
-    const n = dot(a, a) - dot(b, b);
-    return d !== 0 && n !== 0 && n % d === 0 && thin(160, i, ...v);
-  }),
+  () =>
+    rowsOf([[0, 1, 2], r(3), r(3), r(3), r(3), r(3), r(3)], ([i, ...v]) => {
+      const [a, b] = [v.slice(0, 3), v.slice(3)];
+      const d = 2 * (a[i] - b[i]);
+      const n = dot(a, a) - dot(b, b);
+      return d !== 0 && n !== 0 && n % d === 0 && thin(160, i, ...v);
+    }),
   ([i, ...v]) => {
     const [a, b] = [v.slice(0, 3), v.slice(3)];
     const put = (x: number) => [0, 1, 2].map((k) => (k === i ? x : 0));
@@ -532,13 +547,19 @@ const distanceUnknown = point(
   "두 점 사이의 거리로 좌표 구하기",
   "거리의 제곱으로 이차방정식을 세웁니다.",
   // [a 의 자리, 점 A, 점 B, 거리] — A 의 i 번째 좌표가 a
-  rowsOf([[0, 1, 2], r(3), r(3), r(4), r(3), r(3), range(2, 9)], (v) => {
-    const [, p, q, b0, b1, b2, d] = v;
-    const w = d * d - (p - b1) ** 2 - (q - b2) ** 2;
-    return (
-      p !== b1 && q !== b2 && b0 !== 0 && w > 0 && isWhole(w) && thin(16, ...v)
-    );
-  }),
+  () =>
+    rowsOf([[0, 1, 2], r(3), r(3), r(4), r(3), r(3), range(2, 9)], (v) => {
+      const [, p, q, b0, b1, b2, d] = v;
+      const w = d * d - (p - b1) ** 2 - (q - b2) ** 2;
+      return (
+        p !== b1 &&
+        q !== b2 &&
+        b0 !== 0 &&
+        w > 0 &&
+        isWhole(w) &&
+        thin(16, ...v)
+      );
+    }),
   ([i, p, q, b0, b1, b2, d]) => {
     const others = [0, 1, 2].filter((k) => k !== i);
     const A: (number | string)[] = [0, 0, 0];
@@ -592,21 +613,23 @@ const RATIOS = [
   [4, 1],
 ];
 /** [비의 번호, 점 A, 점 B]: 내분점의 좌표가 모두 정수. */
-const DIVIDED = rowsOf(
-  [range(0, 7), r(4), r(4), r(4), r(1), r(1), r(1)],
-  ([i, ...v]) => v.slice(3).filter((x) => x).length > 1 && thin(60, i, ...v),
-).map(([i, ...v]) => {
-  const n = RATIOS[i][0] + RATIOS[i][1];
-  return [
-    i,
-    v[0],
-    v[1],
-    v[2],
-    v[0] + n * v[3],
-    v[1] + n * v[4],
-    v[2] + n * v[5],
-  ];
-});
+const DIVIDED = once(() =>
+  rowsOf(
+    [range(0, 7), r(4), r(4), r(4), r(1), r(1), r(1)],
+    ([i, ...v]) => v.slice(3).filter((x) => x).length > 1 && thin(60, i, ...v),
+  ).map(([i, ...v]) => {
+    const n = RATIOS[i][0] + RATIOS[i][1];
+    return [
+      i,
+      v[0],
+      v[1],
+      v[2],
+      v[0] + n * v[3],
+      v[1] + n * v[4],
+      v[2] + n * v[5],
+    ];
+  }),
+);
 const divide = point(
   "geo-space-internal-division",
   "좌표공간에서 선분의 내분점",
@@ -627,12 +650,13 @@ const middle = point(
   "geo-space-midpoint",
   "좌표공간에서 선분의 중점",
   "두 점의 좌표를 각각 더하여 2로 나눕니다.",
-  rowsOf([r(4), r(4), r(4), r(4), r(4), r(4)], (v) => {
-    const odd = [0, 1, 2].filter((i) => (v[i] + v[i + 3]) % 2).length;
-    return (
-      v[0] !== v[3] && v[1] !== v[4] && odd < 2 && thin(odd ? 900 : 300, ...v)
-    );
-  }),
+  () =>
+    rowsOf([r(4), r(4), r(4), r(4), r(4), r(4)], (v) => {
+      const odd = [0, 1, 2].filter((i) => (v[i] + v[i + 3]) % 2).length;
+      return (
+        v[0] !== v[3] && v[1] !== v[4] && odd < 2 && thin(odd ? 900 : 300, ...v)
+      );
+    }),
   (v) => {
     const [a, b] = [v.slice(0, 3), v.slice(3)];
     return spotView(
@@ -647,7 +671,7 @@ const divideBack = point(
   "geo-space-division-endpoint",
   "내분점으로 선분의 다른 끝점 구하기",
   "다른 끝점의 좌표를 문자로 놓고 내분점의 식을 세웁니다.",
-  DIVIDED.filter((v) => thin(2, ...v)),
+  () => DIVIDED().filter((v) => thin(2, ...v)),
   ([i, ...v]) => {
     const [p, q] = RATIOS[i];
     const [a, b] = [v.slice(0, 3), v.slice(3)];
@@ -687,11 +711,12 @@ const centroid = point(
   "geo-space-centroid",
   "좌표공간에서 삼각형의 무게중심",
   "세 꼭짓점의 좌표를 각각 더하여 3으로 나눕니다.",
-  TRIPLE(
-    (v) =>
-      spread(v) &&
-      [0, 1, 2].every((k) => (v[k] + v[k + 3] + v[k + 6]) % 3 === 0),
-  ),
+  () =>
+    TRIPLE(
+      (v) =>
+        spread(v) &&
+        [0, 1, 2].every((k) => (v[k] + v[k + 3] + v[k + 6]) % 3 === 0),
+    ),
   (v) =>
     spotView(
       `다음 세 점을 꼭짓점으로 하는 삼각형 ${m("ABC")}의 무게중심의 좌표를 구하시오.`,
@@ -706,7 +731,7 @@ const parallelogram = point(
   "geo-space-parallelogram",
   "평행사변형의 나머지 한 꼭짓점",
   "두 대각선의 중점이 일치합니다.",
-  TRIPLE((v) => spread(v) && thin(5, ...v)),
+  () => TRIPLE((v) => spread(v) && thin(5, ...v)),
   (v) =>
     spotView(
       `다음 세 점에 대하여 사각형 ${m("ABCD")}가 평행사변형이 되도록 하는 점 ${m("D")}의 좌표를 구하시오.`,
@@ -727,11 +752,12 @@ const planeRatio = point(
   "geo-space-plane-ratio",
   "좌표평면이 선분을 나누는 비",
   "좌표평면의 이름에 없는 문자의 좌표가 0이 되도록 내분하는 비를 찾습니다.",
-  rowsOf(
-    [[0, 1, 2], r(4), r(4), nonzero(9), r(4), r(4), nonzero(9)],
-    (v) =>
-      v[3] * v[6] < 0 && v[3] !== -v[6] && v[1] !== v[4] && thin(1200, ...v),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1, 2], r(4), r(4), nonzero(9), r(4), r(4), nonzero(9)],
+      (v) =>
+        v[3] * v[6] < 0 && v[3] !== -v[6] && v[1] !== v[4] && thin(1200, ...v),
+    ),
   ([i, p, q, a, s, u, b]) => {
     // 평면 밖의 좌표가 a, b 이다.
     const free = PLACES[i][1];
@@ -786,7 +812,7 @@ const sphereMake = sphere(
   "geo-sphere-center-radius",
   "중심과 반지름의 길이로 구의 방정식 구하기",
   "중심이 (a, b, c)이고 반지름의 길이가 r인 구의 방정식은 (x-a)²+(y-b)²+(z-c)²=r²입니다.",
-  CENTERS(24),
+  () => CENTERS(24),
   ([a, b, c, w]) =>
     sphereView(
       "중심의 좌표와 반지름의 길이가 다음과 같은 구의 방정식을 구하시오.",
@@ -830,7 +856,7 @@ const sphereRead = sphere(
   "geo-sphere-read-standard",
   "구의 방정식에서 중심과 반지름의 길이 읽기",
   "괄호 안이 0이 되는 x, y, z의 값이 중심의 좌표이고, 우변은 반지름의 길이의 제곱입니다.",
-  CENTERS(25),
+  () => CENTERS(25),
   (v) => centerView(v, (t) => sphereText(v, t)),
 );
 const generalOf = ([a, b, c, w]: readonly number[]) => [
@@ -843,14 +869,15 @@ const sphereReadGeneral = sphere(
   "geo-sphere-read-general",
   "이차방정식으로 주어진 구의 중심과 반지름의 길이",
   "x, y, z에 대한 완전제곱식을 각각 만들어 고칩니다.",
-  CENTERS(20).filter(([a, b, c]) => [a, b, c].filter((x) => x).length > 1),
+  () =>
+    CENTERS(20).filter(([a, b, c]) => [a, b, c].filter((x) => x).length > 1),
   (v) => centerView(v, (t) => generalSphere(generalOf(v), t)),
 );
 const sphereCenterPoint = sphere(
   "geo-sphere-center-point",
   "중심과 구 위의 한 점으로 구의 방정식 구하기",
   "중심과 구 위의 점 사이의 거리가 반지름의 길이입니다.",
-  TWO(3, 4, 60, 400),
+  () => TWO(3, 4, 60, 400),
   (v) => {
     const [a, b] = [v.slice(0, 3), v.slice(3)];
     return sphereView(
@@ -869,12 +896,13 @@ const sphereDiameter = sphere(
   "geo-sphere-diameter",
   "지름의 양 끝점으로 구의 방정식 구하기",
   "두 점의 중점이 중심이고, 두 점 사이의 거리의 반이 반지름의 길이입니다.",
-  TWO(4, 4, 12, 24).filter(
-    (v) =>
-      v[0] < v[3] &&
-      [0, 1, 2].every((i) => (v[i] + v[i + 3]) % 2 === 0) &&
-      thin(6, ...v),
-  ),
+  () =>
+    TWO(4, 4, 12, 24).filter(
+      (v) =>
+        v[0] < v[3] &&
+        [0, 1, 2].every((i) => (v[i] + v[i + 3]) % 2 === 0) &&
+        thin(6, ...v),
+    ),
   (v) => {
     const [a, b] = [v.slice(0, 3), v.slice(3)];
     return sphereView(
@@ -908,9 +936,10 @@ const sphereTouch = sphere(
   "geo-sphere-tangent-place",
   "좌표평면이나 좌표축에 접하는 구의 방정식",
   "중심에서 좌표평면이나 좌표축까지의 거리가 반지름의 길이입니다.",
-  rowsOf([range(0, 5), nonzero(6), nonzero(6), nonzero(6)], (v) =>
-    thin(10, ...v),
-  ),
+  () =>
+    rowsOf([range(0, 5), nonzero(6), nonzero(6), nonzero(6)], (v) =>
+      thin(10, ...v),
+    ),
   ([i, ...p]) =>
     sphereView(
       `중심의 좌표가 다음과 같고 ${PLACES[i][0]}에 접하는 구의 방정식을 구하시오.`,
@@ -938,7 +967,7 @@ const sphereOrigin = sphere(
   "geo-sphere-four-points",
   "원점과 좌표축 위의 세 점을 지나는 구의 방정식",
   "x²+y²+z²+Ax+By+Cz+D=0으로 놓고 네 점의 좌표를 대입합니다.",
-  rowsOf([nonzero(8), nonzero(8), nonzero(8)], (v) => thin(6, ...v)),
+  () => rowsOf([nonzero(8), nonzero(8), nonzero(8)], (v) => thin(6, ...v)),
   (v) =>
     view(
       "원점과 다음 세 점을 지나는 구의 방정식을 구하시오.",
@@ -977,13 +1006,14 @@ const sphereSection = sphere(
   "geo-sphere-section-radius",
   "구와 좌표평면이 만나서 생기는 원의 반지름의 길이",
   "좌표평면의 이름에 없는 문자에 0을 대입하거나, 중심과 평면 사이의 거리로 직각삼각형을 만듭니다.",
-  rowsOf(
-    [[0, 1, 2], r(5), r(5), r(5), [9, 16, 25, 36, 49, 20, 30, 50]],
-    (v) => {
-      const w = cutBy(v[0], v.slice(1));
-      return w > 0 && w < v[4] && thin(isWhole(w) ? 6 : 50, ...v);
-    },
-  ),
+  () =>
+    rowsOf(
+      [[0, 1, 2], r(5), r(5), r(5), [9, 16, 25, 36, 49, 20, 30, 50]],
+      (v) => {
+        const w = cutBy(v[0], v.slice(1));
+        return w > 0 && w < v[4] && thin(isWhole(w) ? 6 : 50, ...v);
+      },
+    ),
   ([i, ...v]) =>
     view(
       `다음 구와 $${PLANES[i]}$평면이 만나서 생기는 원의 반지름의 길이를 구하시오.`,
@@ -1012,15 +1042,16 @@ const sphereAxis = sphere(
   "geo-sphere-axis-chord",
   "구가 좌표축과 만나는 두 점 사이의 거리",
   "좌표축의 이름에 없는 두 문자에 0을 대입합니다.",
-  rowsOf(
-    [[3, 4, 5], r(4), r(4), r(4), [9, 16, 25, 36, 49, 14, 30]],
-    ([i, ...v]) => {
-      const w =
-        v[3] -
-        v.slice(0, 3).reduce((s, x, k) => s + (k === i - 3 ? 0 : x * x), 0);
-      return w > 0 && w < v[3] && thin(isWhole(w) ? 2 : 24, i, ...v);
-    },
-  ),
+  () =>
+    rowsOf(
+      [[3, 4, 5], r(4), r(4), r(4), [9, 16, 25, 36, 49, 14, 30]],
+      ([i, ...v]) => {
+        const w =
+          v[3] -
+          v.slice(0, 3).reduce((s, x, k) => s + (k === i - 3 ? 0 : x * x), 0);
+        return w > 0 && w < v[3] && thin(isWhole(w) ? 2 : 24, i, ...v);
+      },
+    ),
   ([i, ...v]) =>
     view(
       `다음 구가 ${PLACES[i][0]}과 만나는 두 점 사이의 거리를 구하시오.`,
@@ -1053,12 +1084,13 @@ const sphereCondition = sphere(
   "geo-sphere-condition",
   "구를 나타내도록 하는 상수의 범위",
   "완전제곱식으로 고쳤을 때 우변이 양수이어야 합니다.",
-  rowsOf([r(4), r(4), r(4), [1, -1, 2]], ([a, b, c, k]) => {
-    const w = a * a + b * b + c * c;
-    return (
-      [a, b, c].filter((x) => x).length > 1 && w < 38 && thin(5, a, b, c, k)
-    );
-  }),
+  () =>
+    rowsOf([r(4), r(4), r(4), [1, -1, 2]], ([a, b, c, k]) => {
+      const w = a * a + b * b + c * c;
+      return (
+        [a, b, c].filter((x) => x).length > 1 && w < 38 && thin(5, a, b, c, k)
+      );
+    }),
   ([a, b, c, k]) =>
     view(
       "다음 방정식이 구를 나타낼 때, 상수 $k$의 값의 범위를 구하시오.",
@@ -1099,7 +1131,7 @@ const sphereTangent = sphere(
   "geo-sphere-tangent-length",
   "구 밖의 점에서 그은 접선의 길이",
   "중심과 점 사이의 거리의 제곱에서 반지름의 길이의 제곱을 뺀 값의 양의 제곱근입니다.",
-  OUTSIDE(140, 900, (d, w) => d - w),
+  () => OUTSIDE(140, 900, (d, w) => d - w),
   (v) => {
     const [p, s] = [v.slice(0, 3), v.slice(3)];
     return view(
@@ -1123,7 +1155,7 @@ const sphereExtrema = sphere(
   "geo-sphere-distance-extrema",
   "구 위의 점까지의 거리의 최댓값과 최솟값",
   "점과 중심 사이의 거리에 반지름의 길이를 더하면 최댓값, 빼면 최솟값입니다.",
-  OUTSIDE(60, 1e9, (d) => d).filter((v) => isWhole(v[6])),
+  () => OUTSIDE(60, 1e9, (d) => d).filter((v) => isWhole(v[6])),
   (v) => {
     const [p, s] = [v.slice(0, 3), v.slice(3)];
     const d = distance(p, s.slice(0, 3));

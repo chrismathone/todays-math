@@ -11,7 +11,7 @@ import {
   view,
   zeroAnswer,
 } from "./common2Shared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { typesOf } from "./expression";
 import {
   answerOf,
@@ -58,7 +58,7 @@ const lineDirection = plane(
   "geo-line-direction-vector",
   "한 점과 방향벡터로 직선의 방정식 구하기",
   "방향벡터가 (a, b)이면 직선의 기울기는 b/a입니다.",
-  lineRows(1),
+  () => lineRows(1),
   ([a, b, u, w]) =>
     view(
       `점 $${tuple([a, b], true)}$${eul(b)} 지나고 방향벡터가 다음과 같은 직선의 방정식을 구하시오.`,
@@ -76,7 +76,7 @@ const lineNormal = plane(
   "geo-line-normal-vector",
   "한 점과 법선벡터로 직선의 방정식 구하기",
   "직선 위의 점과 주어진 점을 잇는 벡터가 법선벡터에 수직입니다.",
-  lineRows(2),
+  () => lineRows(2),
   ([a, b, u, w]) =>
     view(
       `점 $${tuple([a, b], true)}$${eul(b)} 지나고 법선벡터가 다음과 같은 직선의 방정식을 구하시오.`,
@@ -109,17 +109,21 @@ const lineAngle = plane(
   "geo-line-angle",
   "두 직선이 이루는 각의 코사인 값",
   "두 직선의 법선벡터 또는 방향벡터가 이루는 각의 코사인 값의 절댓값입니다.",
-  rowsOf([range(1, 5), nonzero(5), range(1, 5), nonzero(5)], ([a, b, c, d]) => {
-    const w = (a * a + b * b) * (c * c + d * d);
-    const e = a * c + b * d;
-    return (
-      coprime(a, b) &&
-      coprime(c, d) &&
-      e !== 0 &&
-      a * d !== b * c &&
-      (isWhole(w) || (w <= 100 && thin(2, a, b, c, d)))
-    );
-  }),
+  () =>
+    rowsOf(
+      [range(1, 5), nonzero(5), range(1, 5), nonzero(5)],
+      ([a, b, c, d]) => {
+        const w = (a * a + b * b) * (c * c + d * d);
+        const e = a * c + b * d;
+        return (
+          coprime(a, b) &&
+          coprime(c, d) &&
+          e !== 0 &&
+          a * d !== b * c &&
+          (isWhole(w) || (w <= 100 && thin(2, a, b, c, d)))
+        );
+      },
+    ),
   ([a, b, c, d]) => {
     const [p, s] = [((a * 3 + d) % 7) - 3 || 4, ((c * 5 + b) % 9) - 4 || 2];
     return view(
@@ -134,10 +138,11 @@ const circleVector = plane(
   "geo-circle-vector",
   "벡터로 나타낸 원의 방정식",
   "위치벡터의 차의 크기는 두 점 사이의 거리입니다.",
-  rowsOf(
-    [r(6), r(6), [1, 4, 9, 16, 25, 36, 2, 3, 5, 8]],
-    ([a, b, w]) => (a !== 0 || b !== 0) && thin(isWhole(w) ? 2 : 6, a, b, w),
-  ),
+  () =>
+    rowsOf(
+      [r(6), r(6), [1, 4, 9, 16, 25, 36, 2, 3, 5, 8]],
+      ([a, b, w]) => (a !== 0 || b !== 0) && thin(isWhole(w) ? 2 : 6, a, b, w),
+    ),
   ([a, b, w]) =>
     view(
       `좌표평면에서 점 ${m("A")}의 위치벡터가 $${equal("a", [a, b], true)}$일 때, 다음을 만족시키는 점 ${m("P")}가 나타내는 도형의 방정식을 구하시오. (단, $${vec("p", true)}$는 점 ${m("P")}의 위치벡터이다.)`,
@@ -194,13 +199,17 @@ const cross = (a: readonly number[], b: readonly number[]) =>
     (i) => a[(i + 1) % 3] * b[(i + 2) % 3] - a[(i + 2) % 3] * b[(i + 1) % 3],
   );
 /** 법선벡터. 0 인 성분은 하나까지. */
-const NORMALS = rowsOf(
-  [r(4), r(4), r(4)],
-  (v) => v.filter((x) => !x).length < 2 && coprime(...v),
+const NORMALS = once(() =>
+  rowsOf(
+    [r(4), r(4), r(4)],
+    (v) => v.filter((x) => !x).length < 2 && coprime(...v),
+  ),
 );
 /** 맨 앞의 0 이 아닌 성분이 양수인 것. */
-const FRONT = NORMALS.filter((v) => v.find((x) => x)! > 0);
-const SPOTS = rowsOf([r(4), r(4), r(4)], (v) => v.filter((x) => !x).length < 2);
+const FRONT = once(() => NORMALS().filter((v) => v.find((x) => x)! > 0));
+const SPOTS = once(() =>
+  rowsOf([r(4), r(4), r(4)], (v) => v.filter((x) => !x).length < 2),
+);
 const pick = (
   list: readonly number[][],
   other: readonly number[][],
@@ -213,7 +222,7 @@ const planeNormal = plane(
   "geo-plane-normal-vector",
   "한 점과 법선벡터로 평면의 방정식 구하기",
   "법선벡터가 (a, b, c)인 평면의 방정식은 ax+by+cz+d=0 꼴입니다.",
-  pick(NORMALS, SPOTS, 200),
+  () => pick(NORMALS(), SPOTS(), 200),
   (v) => {
     const [n, p] = [v.slice(0, 3), v.slice(3)];
     return view(
@@ -228,7 +237,7 @@ const planeParallel = plane(
   "geo-plane-parallel-through-point",
   "한 점을 지나고 한 평면에 평행한 평면의 방정식",
   "평행한 두 평면은 같은 법선벡터로 나타낼 수 있습니다.",
-  pick(FRONT, SPOTS, 100),
+  () => pick(FRONT(), SPOTS(), 100),
   (v) => {
     const [n, p] = [v.slice(0, 3), v.slice(3)];
     const d = -dot(n, p);
@@ -247,15 +256,16 @@ const planeSegment = plane(
   "선분에 수직인 평면의 방정식",
   "선분의 두 끝점을 잇는 벡터가 평면의 법선벡터입니다. 수직이등분하는 평면은 중점을 지납니다.",
   // [방식(0 = 점 A 를 지남, 1 = 중점을 지남), A, AB]
-  pick(SPOTS, NORMALS, 170).flatMap((v) =>
-    [0, 1]
-      .filter((k) => thin(2, k, ...v))
-      .map((k) => [
-        k,
-        ...v.slice(0, 3),
-        ...v.slice(3).map((x) => (k ? 2 * x : x)),
-      ]),
-  ),
+  () =>
+    pick(SPOTS(), NORMALS(), 170).flatMap((v) =>
+      [0, 1]
+        .filter((k) => thin(2, k, ...v))
+        .map((k) => [
+          k,
+          ...v.slice(0, 3),
+          ...v.slice(3).map((x) => (k ? 2 * x : x)),
+        ]),
+    ),
   ([k, ...v]) => {
     const [a, d] = [v.slice(0, 3), v.slice(3)];
     const b = a.map((x, i) => x + d[i]);
@@ -282,14 +292,17 @@ const planeThree = plane(
   "geo-plane-three-points",
   "세 점을 지나는 평면의 방정식",
   "세 점으로 만든 두 벡터에 모두 수직인 벡터를 구하거나, ax+by+cz+d=0에 세 점의 좌표를 대입합니다.",
-  rowsOf([r(2), r(2), r(2), r(2), r(3), r(2), r(2), r(3), r(2)], (v) => {
-    if (!thin(960, ...v)) return false;
-    const [a, b, c] = [v.slice(0, 3), v.slice(3, 6), v.slice(6)];
-    const n = cross(minus(b, a), minus(c, a));
-    if (n.filter((x) => x).length < 2) return false;
-    const e = planeAt(n, a);
-    return Math.max(...e.slice(0, 3).map(Math.abs)) <= 4 && Math.abs(e[3]) <= 9;
-  }),
+  () =>
+    rowsOf([r(2), r(2), r(2), r(2), r(3), r(2), r(2), r(3), r(2)], (v) => {
+      if (!thin(960, ...v)) return false;
+      const [a, b, c] = [v.slice(0, 3), v.slice(3, 6), v.slice(6)];
+      const n = cross(minus(b, a), minus(c, a));
+      if (n.filter((x) => x).length < 2) return false;
+      const e = planeAt(n, a);
+      return (
+        Math.max(...e.slice(0, 3).map(Math.abs)) <= 4 && Math.abs(e[3]) <= 9
+      );
+    }),
   (v) => {
     const spots = [v.slice(0, 3), v.slice(3, 6), v.slice(6)];
     return view(
@@ -314,7 +327,7 @@ const planeIntercepts = plane(
   "geo-plane-intercepts",
   "좌표축과 만나는 세 점으로 평면의 방정식 구하기",
   "x절편, y절편, z절편이 각각 a, b, c인 평면의 방정식은 x/a+y/b+z/c=1입니다.",
-  rowsOf([nonzero(6), nonzero(6), nonzero(6)], (v) => thin(2, ...v)),
+  () => rowsOf([nonzero(6), nonzero(6), nonzero(6)], (v) => thin(2, ...v)),
   (v) => {
     const spots = v.map((x, i) => [0, 1, 2].map((k) => (k === i ? x : 0)));
     return view(
@@ -333,8 +346,10 @@ const planeIntercepts = plane(
   },
 );
 /** 법선벡터 둘 [n, k]. 서로 평행하지 않다. */
-const NORMAL_PAIRS = pick(FRONT, FRONT, 7).filter((v) =>
-  cross(v.slice(0, 3), v.slice(3)).some((x) => x),
+const NORMAL_PAIRS = once(() =>
+  pick(FRONT(), FRONT(), 7).filter((v) =>
+    cross(v.slice(0, 3), v.slice(3)).some((x) => x),
+  ),
 );
 const constants = (v: readonly number[]) => {
   const h = v.reduce((s, x, i) => (s * 5 + (x + 5) * (i + 2)) % 997, 3);
@@ -344,11 +359,12 @@ const planeAngle = plane(
   "geo-plane-angle",
   "두 평면이 이루는 각의 코사인 값",
   "두 평면의 법선벡터가 이루는 각의 코사인 값의 절댓값입니다.",
-  NORMAL_PAIRS.filter((v) => {
-    const [a, b] = [v.slice(0, 3), v.slice(3)];
-    const w = dot(a, a) * dot(b, b);
-    return dot(a, b) !== 0 && (isWhole(w) || (w <= 100 && thin(2, ...v)));
-  }),
+  () =>
+    NORMAL_PAIRS().filter((v) => {
+      const [a, b] = [v.slice(0, 3), v.slice(3)];
+      const w = dot(a, a) * dot(b, b);
+      return dot(a, b) !== 0 && (isWhole(w) || (w <= 100 && thin(2, ...v)));
+    }),
   (v) => {
     const [a, b] = [v.slice(0, 3), v.slice(3)];
     const [p, s] = constants(v);
@@ -379,13 +395,14 @@ const planeNormalUnknown = plane(
   "geo-plane-perpendicular-unknown",
   "두 평면이 수직일 때 상수 구하기",
   "두 법선벡터의 내적이 0입니다.",
-  pick(FRONT, NORMALS, 1)
-    .filter((v) => dot(v.slice(0, 3), v.slice(3)) === 0)
-    .flatMap((v) =>
-      [0, 1, 2]
-        .filter((i) => v[i] !== 0 && thin(9, i, ...v))
-        .map((i) => [i, ...v]),
-    ),
+  () =>
+    pick(FRONT(), NORMALS(), 1)
+      .filter((v) => dot(v.slice(0, 3), v.slice(3)) === 0)
+      .flatMap((v) =>
+        [0, 1, 2]
+          .filter((i) => v[i] !== 0 && thin(9, i, ...v))
+          .map((i) => [i, ...v]),
+      ),
   ([i, ...v]) => {
     const [a, b] = [v.slice(0, 3), v.slice(3)];
     const [p, s] = constants(v);
@@ -409,20 +426,21 @@ const pointDistance = plane(
   "점과 평면 사이의 거리",
   "평면의 방정식의 좌변에 점의 좌표를 대입한 값의 절댓값을 법선벡터의 크기로 나눕니다.",
   // [법선벡터, 상수항, 점]
-  FRONT.flatMap((n) =>
-    rowsOf([r(9), r(4), r(4), r(4)], ([d, ...p]) => {
-      const x = dot(n, p) + d;
-      return (
-        x !== 0 &&
-        thin(
-          clean(n) ? ((x * x) % dot(n, n) === 0 ? 40 : 160) : 6000,
-          ...n,
-          d,
-          ...p,
-        )
-      );
-    }).map((v) => [...n, ...v]),
-  ),
+  () =>
+    FRONT().flatMap((n) =>
+      rowsOf([r(9), r(4), r(4), r(4)], ([d, ...p]) => {
+        const x = dot(n, p) + d;
+        return (
+          x !== 0 &&
+          thin(
+            clean(n) ? ((x * x) % dot(n, n) === 0 ? 40 : 160) : 6000,
+            ...n,
+            d,
+            ...p,
+          )
+        );
+      }).map((v) => [...n, ...v]),
+    ),
   (v) => {
     const [e, p] = [v.slice(0, 4), v.slice(4)];
     const n = e.slice(0, 3);
@@ -448,15 +466,21 @@ const planesDistance = plane(
   "geo-plane-parallel-distance",
   "평행한 두 평면 사이의 거리",
   "한 평면 위의 점 하나를 잡아 다른 평면까지의 거리를 구합니다.",
-  FRONT.flatMap((n) =>
-    rowsOf([r(9), r(9)], ([a, b]) => {
-      const x = a - b;
-      return (
-        x > 0 &&
-        thin(clean(n) ? ((x * x) % dot(n, n) === 0 ? 6 : 14) : 160, ...n, a, b)
-      );
-    }).map((v) => [...n, ...v]),
-  ),
+  () =>
+    FRONT().flatMap((n) =>
+      rowsOf([r(9), r(9)], ([a, b]) => {
+        const x = a - b;
+        return (
+          x > 0 &&
+          thin(
+            clean(n) ? ((x * x) % dot(n, n) === 0 ? 6 : 14) : 160,
+            ...n,
+            a,
+            b,
+          )
+        );
+      }).map((v) => [...n, ...v]),
+    ),
   (v) => {
     const n = v.slice(0, 3);
     return view(
@@ -477,17 +501,21 @@ const planesDistance = plane(
 
 const SPHERE_ANSWER = answerOf(SPHERE);
 /** 법선벡터의 크기가 정수인 평면 [n, d] 와 중심 p: 거리가 자연수. */
-const TOUCHING = FRONT.filter(clean).flatMap((n) =>
-  rowsOf([r(9), r(4), r(4), r(4)], ([d, ...p]) => {
-    const [x, w] = [dot(n, p) + d, dot(n, n)];
-    return x !== 0 && (x * x) % w === 0 && (x * x) / w <= 49;
-  }).map((v) => [...n, ...v]),
+const TOUCHING = once(() =>
+  FRONT()
+    .filter(clean)
+    .flatMap((n) =>
+      rowsOf([r(9), r(4), r(4), r(4)], ([d, ...p]) => {
+        const [x, w] = [dot(n, p) + d, dot(n, n)];
+        return x !== 0 && (x * x) % w === 0 && (x * x) / w <= 49;
+      }).map((v) => [...n, ...v]),
+    ),
 );
 const sphereTouch = plane(
   "geo-plane-tangent-sphere",
   "평면에 접하는 구의 방정식",
   "중심과 평면 사이의 거리가 반지름의 길이입니다.",
-  TOUCHING.filter((v) => thin(40, ...v)),
+  () => TOUCHING().filter((v) => thin(40, ...v)),
   (v) => {
     const [e, p] = [v.slice(0, 4), v.slice(4)];
     const n = e.slice(0, 3);
@@ -514,10 +542,11 @@ const tangentPlane = plane(
   "구 위의 점에서 접하는 평면의 방정식",
   "중심과 접점을 잇는 벡터가 평면의 법선벡터입니다.",
   // [중심, 중심에서 접점으로 가는 벡터]
-  rowsOf([r(3), r(3), r(3), r(4), r(4), r(4)], (v) => {
-    const d = v.slice(3);
-    return d.filter((x) => !x).length < 2 && thin(clean(d) ? 20 : 180, ...v);
-  }),
+  () =>
+    rowsOf([r(3), r(3), r(3), r(4), r(4), r(4)], (v) => {
+      const d = v.slice(3);
+      return d.filter((x) => !x).length < 2 && thin(clean(d) ? 20 : 180, ...v);
+    }),
   (v) => {
     const [c, d] = [v.slice(0, 3), v.slice(3)];
     const p = c.map((x, i) => x + d[i]);
@@ -542,13 +571,14 @@ const section = plane(
   "geo-plane-sphere-section",
   "구와 평면이 만나서 생기는 원의 반지름의 길이",
   "중심과 평면 사이의 거리로 직각삼각형을 만듭니다.",
-  TOUCHING.flatMap((v) => {
-    const n = v.slice(0, 3);
-    const w = (dot(n, v.slice(4)) + v[3]) ** 2 / dot(n, n);
-    return [9, 16, 25, 36, 49, 10, 20, 29]
-      .filter((s) => s > w && thin(isWhole(s - w) ? 24 : 260, s, ...v))
-      .map((s) => [...v, s]);
-  }),
+  () =>
+    TOUCHING().flatMap((v) => {
+      const n = v.slice(0, 3);
+      const w = (dot(n, v.slice(4)) + v[3]) ** 2 / dot(n, n);
+      return [9, 16, 25, 36, 49, 10, 20, 29]
+        .filter((s) => s > w && thin(isWhole(s - w) ? 24 : 260, s, ...v))
+        .map((s) => [...v, s]);
+    }),
   (v) => {
     const [e, p, w] = [v.slice(0, 4), v.slice(4, 7), v[7]];
     const n = e.slice(0, 3);
@@ -575,11 +605,14 @@ const tangentUnknown = plane(
   "geo-plane-tangent-unknown",
   "구와 평면이 접할 때 상수 구하기",
   "중심과 평면 사이의 거리가 반지름의 길이와 같다고 놓습니다.",
-  FRONT.filter(clean).flatMap((n) =>
-    rowsOf([r(3), r(3), r(3), range(1, 6)], (v) => thin(28, ...n, ...v)).map(
-      (v) => [...n, ...v],
-    ),
-  ),
+  () =>
+    FRONT()
+      .filter(clean)
+      .flatMap((n) =>
+        rowsOf([r(3), r(3), r(3), range(1, 6)], (v) =>
+          thin(28, ...n, ...v),
+        ).map((v) => [...n, ...v]),
+      ),
   (v) => {
     const [n, p, s] = [v.slice(0, 3), v.slice(3, 6), v[6]];
     const w = s * Math.sqrt(dot(n, n));
@@ -619,7 +652,7 @@ const sphereVector = plane(
   "벡터로 나타낸 구의 방정식",
   "크기로 나타낸 식에서는 중심과 반지름의 길이를, 내적이 0인 식에서는 지름의 양 끝점을 읽습니다.",
   // [방식, a, b 또는 반지름의 길이]
-  [
+  () => [
     ...rowsOf([[0], r(4), r(4), r(4), range(1, 7)], (v) => thin(8, ...v)).map(
       (v) => [...v, 0, 0],
     ),

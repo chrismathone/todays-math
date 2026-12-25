@@ -1037,13 +1037,15 @@ export type View = {
   /** `answer` 를 부르지 않고 발문의 식에서 확인한다. */
   check: (answer: ArithmeticV2Answer) => boolean;
 };
+type Rows = readonly number[][];
 export const typesOf =
   (grade: ArithmeticGrade, strand: ArithmeticStrand, unit: string) =>
   (
     id: string,
     title: string,
     description: string,
-    rows: readonly number[][],
+    /** 조합을 거르는 목록은 함수로 적는다 — 처음 낼 때 한 번만 센다. */
+    rows: Rows | (() => Rows),
     view: (p: readonly number[]) => View,
   ): ArithmeticV2Definition =>
     defineHigh({
@@ -1053,7 +1055,7 @@ export const typesOf =
       id,
       title,
       description,
-      domain: tuples(rows),
+      domain: () => tuples(typeof rows === "function" ? rows() : rows),
       prompt: (p) => {
         const v = view(p);
         return both(v.body, v.ask);

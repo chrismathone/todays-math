@@ -23,7 +23,7 @@ import {
   zeroAnswer,
   type Plane,
 } from "./common2Shared";
-import { nonzero, polyText, range, univariate } from "./core";
+import { nonzero, polyText, range, univariate, once } from "./core";
 import { typesOf } from "./expression";
 
 const move = typesOf("공통수학2", "도형의 방정식", "도형의 이동");
@@ -73,10 +73,12 @@ const translatePoint = move(
   "h2-translate-point",
   "점의 평행이동",
   "x좌표에는 x축의 방향으로 옮긴 만큼, y좌표에는 y축의 방향으로 옮긴 만큼 더합니다.",
-  rowsOf(
-    [r(6), r(6), r(5), r(5)],
-    ([x, y, a, b]) => (a !== 0 || b !== 0) && thin(a && b ? 5 : 20, x, y, a, b),
-  ),
+  () =>
+    rowsOf(
+      [r(6), r(6), r(5), r(5)],
+      ([x, y, a, b]) =>
+        (a !== 0 || b !== 0) && thin(a && b ? 5 : 20, x, y, a, b),
+    ),
   ([x, y, a, b]) =>
     view(
       askShift(a, b, "점을", "점의 좌표를"),
@@ -92,9 +94,10 @@ const translateRule = move(
   "h2-translate-rule",
   "평행이동에 의하여 옮겨지는 점과 옮기기 전의 점",
   "옮겨지는 점은 옮긴 만큼 더하고, 옮기기 전의 점은 옮긴 만큼 뺍니다.",
-  rowsOf([[0, 1], r(5), r(5), nonzero(5), nonzero(5)], (v) =>
-    thin(v[0] ? 6 : 12, ...v),
-  ),
+  () =>
+    rowsOf([[0, 1], r(5), r(5), nonzero(5), nonzero(5)], (v) =>
+      thin(v[0] ? 6 : 12, ...v),
+    ),
   ([m, x, y, a, b]) =>
     view(
       `평행이동 $${arrow(bare("x", "y", true), bare(`x${tail(a)}`, `y${tail(b)}`, true), true)}$에 의하여 다음 점${m ? "으로 옮겨지는" : "이 옮겨지는"} 점의 좌표를 구하시오.`,
@@ -111,15 +114,16 @@ const translateFind = move(
   "h2-translate-find",
   "한 점이 옮겨진 곳으로 다른 점의 평행이동 구하기",
   "두 점의 좌표의 차로 얼마나 옮겼는지 구합니다.",
-  rowsOf(
-    [r(4), r(4), r(4), r(4), r(4), r(4)],
-    (v) =>
-      v[0] !== v[2] &&
-      v[1] !== v[3] &&
-      (v[0] !== v[4] || v[1] !== v[5]) &&
-      (v[2] !== v[4] || v[3] !== v[5]) &&
-      thin(150, ...v),
-  ),
+  () =>
+    rowsOf(
+      [r(4), r(4), r(4), r(4), r(4), r(4)],
+      (v) =>
+        v[0] !== v[2] &&
+        v[1] !== v[3] &&
+        (v[0] !== v[4] || v[1] !== v[5]) &&
+        (v[2] !== v[4] || v[3] !== v[5]) &&
+        thin(150, ...v),
+    ),
   ([a, b, c, d, x, y]) =>
     view(
       `점을 다음과 같이 옮기는 평행이동에 의하여 점 $${bare(x, y, true)}$${[0, 1, 3, 6, 7, 8].includes(Math.abs(y)) ? "이" : "가"} 옮겨지는 점의 좌표를 구하시오.`,
@@ -148,22 +152,25 @@ const carries = (
   const f = readZero(answer);
   return f !== null && linePoints(from).every((p) => same(f(...to(...p)), 0));
 };
-const NORMALS = rowsOf([range(1, 5), nonzero(5)], ([a, b]) => coprime(a, b));
-const N = range(0, NORMALS.length - 1);
+const NORMALS = once(() =>
+  rowsOf([range(1, 5), nonzero(5)], ([a, b]) => coprime(a, b)),
+);
+const N = range(0, NORMALS().length - 1);
 const translateLine = move(
   "h2-translate-line",
   "직선의 평행이동",
   "x축의 방향으로 a만큼, y축의 방향으로 b만큼 옮기면 x 대신 x-a, y 대신 y-b를 대입합니다.",
-  rowsOf([N, r(6), r(4), r(4)], ([i, c, a, b]) => {
-    const [m, n] = NORMALS[i];
-    return (
-      (a !== 0 || b !== 0) &&
-      m * a + n * b !== 0 &&
-      thin(a && b ? 5 : 16, i, c, a, b)
-    );
-  }),
+  () =>
+    rowsOf([N, r(6), r(4), r(4)], ([i, c, a, b]) => {
+      const [m, n] = NORMALS()[i];
+      return (
+        (a !== 0 || b !== 0) &&
+        m * a + n * b !== 0 &&
+        thin(a && b ? 5 : 16, i, c, a, b)
+      );
+    }),
   ([i, c, a, b]) => {
-    const [m, n] = NORMALS[i];
+    const [m, n] = NORMALS()[i];
     return view(
       askShift(a, b, "직선을", "직선의 방정식을"),
       () => planeEquation(m, n, c),
@@ -196,11 +203,12 @@ const translateCircle = move(
   "h2-translate-circle",
   "원의 평행이동",
   "중심만 옮기고 반지름의 길이는 그대로 둡니다.",
-  rowsOf(
-    [r(4), r(4), range(0, 7), r(4), r(4)],
-    ([p, s, i, a, b]) =>
-      (a !== 0 || b !== 0) && thin(a && b ? 30 : 90, p, s, i, a, b),
-  ),
+  () =>
+    rowsOf(
+      [r(4), r(4), range(0, 7), r(4), r(4)],
+      ([p, s, i, a, b]) =>
+        (a !== 0 || b !== 0) && thin(a && b ? 30 : 90, p, s, i, a, b),
+    ),
   ([p, s, i, a, b]) =>
     view(
       askShift(a, b, "원을", "원의 방정식을"),
@@ -226,11 +234,12 @@ const translateParabola = move(
   "h2-translate-parabola",
   "이차함수의 그래프의 평행이동",
   "x축의 방향으로 a만큼, y축의 방향으로 b만큼 옮기면 x 대신 x-a, y 대신 y-b를 대입합니다.",
-  rowsOf(
-    [[1, -1, 2, -2, 3], r(3), r(5), r(4), r(4)],
-    ([k, p, s, a, b]) =>
-      (a !== 0 || b !== 0) && thin(a && b ? 12 : 40, k, p, s, a, b),
-  ),
+  () =>
+    rowsOf(
+      [[1, -1, 2, -2, 3], r(3), r(5), r(4), r(4)],
+      ([k, p, s, a, b]) =>
+        (a !== 0 || b !== 0) && thin(a && b ? 12 : 40, k, p, s, a, b),
+    ),
   ([k, p, s, a, b]) =>
     view(
       `다음 이차함수의 그래프를 ${shiftWords(a, b)} 평행이동한 그래프의 식을 $y=a(x-p)^{2}+q$ 꼴로 나타내시오.`,
@@ -253,19 +262,20 @@ const translateConstant = move(
   "평행이동한 직선이 지나는 점으로 상수 구하기",
   "평행이동한 직선의 방정식에 점의 좌표를 대입합니다.",
   // m = 0 이면 x축의 방향으로 k, y축의 방향으로 b
-  rowsOf([[0, 1], N, r(5), nonzero(4), r(4), r(4)], ([m, i, c, b, x, y]) => {
-    const [u, v] = NORMALS[i];
-    const n = m ? u * (x - b) + v * y + c : u * x + v * (y - b) + c;
-    const d = m ? v : u;
-    return (
-      n % d === 0 &&
-      Math.abs(n / d) <= 12 &&
-      n !== 0 &&
-      thin(Math.abs(d) === 1 ? 160 : 24, m, i, c, b, x, y)
-    );
-  }),
+  () =>
+    rowsOf([[0, 1], N, r(5), nonzero(4), r(4), r(4)], ([m, i, c, b, x, y]) => {
+      const [u, v] = NORMALS()[i];
+      const n = m ? u * (x - b) + v * y + c : u * x + v * (y - b) + c;
+      const d = m ? v : u;
+      return (
+        n % d === 0 &&
+        Math.abs(n / d) <= 12 &&
+        n !== 0 &&
+        thin(Math.abs(d) === 1 ? 160 : 24, m, i, c, b, x, y)
+      );
+    }),
   ([m, i, c, b, x, y]) => {
-    const [u, v] = NORMALS[i];
+    const [u, v] = NORMALS()[i];
     const words = m
       ? `$x$축의 방향으로 $${b}$만큼, $y$축의 방향으로 $k$만큼`
       : `$x$축의 방향으로 $k$만큼, $y$축의 방향으로 $${b}$만큼`;
@@ -290,10 +300,11 @@ const mirrorPoint = move(
   "h2-reflect-point",
   "점의 대칭이동",
   "x축은 y좌표의 부호를, y축은 x좌표의 부호를, 원점은 두 좌표의 부호를 바꾸고, 직선 y=x는 두 좌표를 서로 바꿉니다.",
-  rowsOf([range(0, 3), r(7), r(7)], ([k, x, y]) => {
-    const [u, v] = mirror(k, x, y);
-    return (u !== x || v !== y) && x !== 0 && y !== 0;
-  }),
+  () =>
+    rowsOf([range(0, 3), r(7), r(7)], ([k, x, y]) => {
+      const [u, v] = mirror(k, x, y);
+      return (u !== x || v !== y) && x !== 0 && y !== 0;
+    }),
   ([k, x, y]) =>
     view(
       askMirror(k, "점을", "점의 좌표를"),
@@ -306,12 +317,13 @@ const mirrorLine = move(
   "h2-reflect-line",
   "직선의 대칭이동",
   "x축은 y 대신 -y를, y축은 x 대신 -x를, 원점은 둘 다를, 직선 y=x는 x와 y를 서로 바꾸어 대입합니다.",
-  rowsOf(
-    [range(0, 3), N, nonzero(8)],
-    ([k, i]) => k < 3 || NORMALS[i][0] !== NORMALS[i][1],
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), N, nonzero(8)],
+      ([k, i]) => k < 3 || NORMALS()[i][0] !== NORMALS()[i][1],
+    ),
   ([k, i, c]) => {
-    const [a, b] = NORMALS[i];
+    const [a, b] = NORMALS()[i];
     return view(
       askMirror(k, "직선을", "직선의 방정식을"),
       () => planeEquation(a, b, c),
@@ -324,10 +336,11 @@ const mirrorCircle = move(
   "h2-reflect-circle",
   "원의 대칭이동",
   "중심만 대칭이동하고 반지름의 길이는 그대로 둡니다.",
-  rowsOf(
-    [range(0, 3), nonzero(5), nonzero(5), range(0, 7)],
-    ([k, a, b, i]) => (k < 3 || a !== b) && thin(2, k, a, b, i),
-  ),
+  () =>
+    rowsOf(
+      [range(0, 3), nonzero(5), nonzero(5), range(0, 7)],
+      ([k, a, b, i]) => (k < 3 || a !== b) && thin(2, k, a, b, i),
+    ),
   ([k, a, b, i]) =>
     view(
       askMirror(k, "원을", "원의 방정식을"),
@@ -346,9 +359,10 @@ const mirrorParabola = move(
   "h2-reflect-parabola",
   "이차함수의 그래프의 대칭이동",
   "x축은 y 대신 -y를, y축은 x 대신 -x를, 원점은 둘 다를 대입합니다.",
-  rowsOf([range(0, 2), [1, -1, 2, -2, 3], nonzero(6), r(6)], (v) =>
-    thin(v[3] ? 1 : 3, ...v),
-  ),
+  () =>
+    rowsOf([range(0, 2), [1, -1, 2, -2, 3], nonzero(6), r(6)], (v) =>
+      thin(v[3] ? 1 : 3, ...v),
+    ),
   ([k, a, b, c]) =>
     view(
       askMirror(k, "이차함수의 그래프를", "그래프의 식을"),
@@ -396,15 +410,16 @@ const mirrorAcross = move(
   "h2-reflect-point-across-line",
   "직선에 대한 점의 대칭이동",
   "두 점의 중점이 직선 위에 있고, 두 점을 지나는 직선이 그 직선에 수직임을 씁니다.",
-  rowsOf([range(0, AXES.length - 1), r(7), r(5), r(5)], ([i, c, x, y]) => {
-    const l = [AXES[i][0], AXES[i][1], c] as const;
-    const [u, v] = across(l, x, y);
-    if ((u === x && v === y) || !Number.isInteger(u) || !Number.isInteger(v))
-      return false;
-    return (
-      Math.abs(u) < 10 && Math.abs(v) < 10 && thin(i < 2 ? 6 : 1, i, c, x, y)
-    );
-  }),
+  () =>
+    rowsOf([range(0, AXES.length - 1), r(7), r(5), r(5)], ([i, c, x, y]) => {
+      const l = [AXES[i][0], AXES[i][1], c] as const;
+      const [u, v] = across(l, x, y);
+      if ((u === x && v === y) || !Number.isInteger(u) || !Number.isInteger(v))
+        return false;
+      return (
+        Math.abs(u) < 10 && Math.abs(v) < 10 && thin(i < 2 ? 6 : 1, i, c, x, y)
+      );
+    }),
   ([i, c, x, y]) => {
     const l: Plane = [AXES[i][0], AXES[i][1], c];
     return view(
@@ -419,20 +434,25 @@ const mirrorCircleAcross = move(
   "h2-reflect-circle-across-line",
   "직선에 대한 원의 대칭이동",
   "원의 중심을 직선에 대하여 대칭이동합니다.",
-  rowsOf(
-    [range(0, AXES.length - 1), r(6), r(4), r(4), range(0, 4)],
-    ([i, c, x, y, k]) => {
-      const l = [AXES[i][0], AXES[i][1], c] as const;
-      const [u, v] = across(l, x, y);
-      if ((u === x && v === y) || !Number.isInteger(u) || !Number.isInteger(v))
-        return false;
-      return (
-        Math.abs(u) < 10 &&
-        Math.abs(v) < 10 &&
-        thin(i < 2 ? 25 : 4, i, c, x, y, k)
-      );
-    },
-  ),
+  () =>
+    rowsOf(
+      [range(0, AXES.length - 1), r(6), r(4), r(4), range(0, 4)],
+      ([i, c, x, y, k]) => {
+        const l = [AXES[i][0], AXES[i][1], c] as const;
+        const [u, v] = across(l, x, y);
+        if (
+          (u === x && v === y) ||
+          !Number.isInteger(u) ||
+          !Number.isInteger(v)
+        )
+          return false;
+        return (
+          Math.abs(u) < 10 &&
+          Math.abs(v) < 10 &&
+          thin(i < 2 ? 25 : 4, i, c, x, y, k)
+        );
+      },
+    ),
   ([i, c, x, y, k]) => {
     const l: Plane = [AXES[i][0], AXES[i][1], c];
     return view(
@@ -454,11 +474,12 @@ const aboutPoint = move(
   "h2-reflect-point-about-point",
   "점에 대한 점의 대칭이동",
   "대칭의 중심이 두 점의 중점입니다.",
-  rowsOf(
-    [r(5), r(5), r(4), r(4)],
-    ([x, y, a, b]) =>
-      x !== a && y !== b && (a !== 0 || b !== 0) && thin(4, x, y, a, b),
-  ),
+  () =>
+    rowsOf(
+      [r(5), r(5), r(4), r(4)],
+      ([x, y, a, b]) =>
+        x !== a && y !== b && (a !== 0 || b !== 0) && thin(4, x, y, a, b),
+    ),
   ([x, y, a, b]) =>
     view(
       `다음 점을 점 $${bare(a, b, true)}$에 대하여 대칭이동한 점의 좌표를 구하시오.`,
@@ -474,14 +495,15 @@ const lineAboutPoint = move(
   "h2-reflect-line-about-point",
   "점에 대한 직선의 대칭이동",
   "점 (a, b)에 대하여 대칭이동하면 x 대신 2a-x, y 대신 2b-y를 대입합니다.",
-  rowsOf([N, r(6), r(3), r(3)], ([i, c, a, b]) => {
-    const [m, n] = NORMALS[i];
-    return (
-      (a !== 0 || b !== 0) && m * a + n * b + c !== 0 && thin(4, i, c, a, b)
-    );
-  }),
+  () =>
+    rowsOf([N, r(6), r(3), r(3)], ([i, c, a, b]) => {
+      const [m, n] = NORMALS()[i];
+      return (
+        (a !== 0 || b !== 0) && m * a + n * b + c !== 0 && thin(4, i, c, a, b)
+      );
+    }),
   ([i, c, a, b]) => {
-    const [m, n] = NORMALS[i];
+    const [m, n] = NORMALS()[i];
     return view(
       `다음 직선을 점 $${bare(a, b, true)}$에 대하여 대칭이동한 직선의 방정식을 구하시오.`,
       () => planeEquation(m, n, c),
@@ -506,10 +528,11 @@ const combinedPoint = move(
   "h2-move-point-combined",
   "점의 평행이동과 대칭이동",
   "적힌 차례대로 좌표를 바꿉니다.",
-  rowsOf(
-    [[0, 1], range(0, 3), nonzero(4), nonzero(4), nonzero(5), nonzero(5)],
-    (v) => thin(20, ...v),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(0, 3), nonzero(4), nonzero(4), nonzero(5), nonzero(5)],
+      (v) => thin(20, ...v),
+    ),
   ([f, k, a, b, x, y]) =>
     view(
       `${combined(k, a, b, f).replace("□", "점을")} 점의 좌표를 구하시오.`,
@@ -528,12 +551,13 @@ const combinedLine = move(
   "h2-move-line-combined",
   "직선의 평행이동과 대칭이동",
   "적힌 차례대로 식을 바꾸어 정리합니다.",
-  rowsOf(
-    [[0, 1], range(0, 3), nonzero(3), nonzero(3), N, r(5)],
-    ([f, k, a, b, i, c]) => thin(24, f, k, a, b, i, c),
-  ),
+  () =>
+    rowsOf(
+      [[0, 1], range(0, 3), nonzero(3), nonzero(3), N, r(5)],
+      ([f, k, a, b, i, c]) => thin(24, f, k, a, b, i, c),
+    ),
   ([f, k, a, b, i, c]) => {
-    const [m, n] = NORMALS[i];
+    const [m, n] = NORMALS()[i];
     return view(
       `${combined(k, a, b, f).replace("□", "직선을")} 직선의 방정식을 구하시오.`,
       () => planeEquation(m, n, c),
@@ -550,18 +574,19 @@ const combinedCircle = move(
   "h2-move-circle-combined",
   "원의 평행이동과 대칭이동",
   "적힌 차례대로 중심을 옮깁니다.",
-  rowsOf(
-    [
-      [0, 1],
-      range(0, 3),
-      nonzero(3),
-      nonzero(3),
-      nonzero(4),
-      nonzero(4),
-      range(0, 4),
-    ],
-    (v) => thin(60, ...v),
-  ),
+  () =>
+    rowsOf(
+      [
+        [0, 1],
+        range(0, 3),
+        nonzero(3),
+        nonzero(3),
+        nonzero(4),
+        nonzero(4),
+        range(0, 4),
+      ],
+      (v) => thin(60, ...v),
+    ),
   ([f, k, a, b, x, y, i]) =>
     view(
       `${combined(k, a, b, f).replace("□", "원을")} 원의 방정식을 구하시오.`,
@@ -576,13 +601,14 @@ const shortest = move(
   "거리의 합의 최솟값",
   "한 점을 축이나 직선에 대하여 대칭이동하여 꺾인 길을 곧게 폅니다.",
   // k = 0 x축, 1 y축, 3 직선 y = x. 두 점은 같은 쪽에 있다.
-  rowsOf([[0, 1, 3], r(6), r(6), r(6), r(6)], ([k, a, b, c, d]) => {
-    const side = k === 0 ? b * d : k === 1 ? a * c : (a - b) * (c - d);
-    if (side <= 0 || a > c || (a === c && b >= d)) return false;
-    if (k === 0 ? a === c : k === 1 ? b === d : a + b === c + d) return false;
-    const [u, v] = mirror(k, c, d);
-    return thin(Number.isInteger(far(a, b, u, v)) ? 4 : 24, k, a, b, c, d);
-  }),
+  () =>
+    rowsOf([[0, 1, 3], r(6), r(6), r(6), r(6)], ([k, a, b, c, d]) => {
+      const side = k === 0 ? b * d : k === 1 ? a * c : (a - b) * (c - d);
+      if (side <= 0 || a > c || (a === c && b >= d)) return false;
+      if (k === 0 ? a === c : k === 1 ? b === d : a + b === c + d) return false;
+      const [u, v] = mirror(k, c, d);
+      return thin(Number.isInteger(far(a, b, u, v)) ? 4 : 24, k, a, b, c, d);
+    }),
   ([k, a, b, c, d]) =>
     view(
       `다음 두 점 $\\mathrm{A}$, $\\mathrm{B}$와 ${MIRRORS[k]} 위의 점 $\\mathrm{P}$에 대하여 $${segment("AP", true)}+${segment("BP", true)}$의 최솟값을 구하시오.`,

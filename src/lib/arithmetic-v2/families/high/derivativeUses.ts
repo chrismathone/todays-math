@@ -1,7 +1,7 @@
 import type { ArithmeticV2Answer, ArithmeticV2Definition } from "../../types";
 import { coprime, listed } from "./algebraShared";
 import { thin } from "./calculusShared";
-import { nonzero, range } from "./core";
+import { nonzero, range, once } from "./core";
 import { IMPLICIT_ROWS, implicitCurve, implicitSlope } from "./differentiation";
 import {
   LINE,
@@ -228,47 +228,48 @@ const tangentAt = tangent(
   "calc2-tangent-at-point",
   "곡선 위의 점에서의 접선의 방정식",
   "미분계수를 기울기로 하고 주어진 점을 지나는 직선을 구합니다.",
-  [
-    ...[1, 2, 3, -1].flatMap((a) =>
-      [-1, 0, 1, 3].flatMap((b) => [0, 1].map((k) => [0, a, b, k])),
-    ),
-    ...[1, 2, 3, -1, -2].flatMap((a) =>
-      [0, 1, 2, -1].flatMap((b) => [0, 1].map((k) => [1, a, b, k])),
-    ),
-    ...nonzero(6).flatMap((a) =>
-      [-2, -1, 1, 2, 3].flatMap((b) =>
-        [0, 1, 2, 3]
-          .filter((k) => k + b !== 0 && thin(3, 2, a, b, k))
-          .map((k) => [2, a, b, k]),
+  () =>
+    [
+      ...[1, 2, 3, -1].flatMap((a) =>
+        [-1, 0, 1, 3].flatMap((b) => [0, 1].map((k) => [0, a, b, k])),
       ),
-    ),
-    ...[1, 2, 3, 4, -2].flatMap((a) =>
-      [0, 1, 2, 3, 4, 5].flatMap((b) =>
-        [1, 4, 9]
-          .map((s) => s - b)
-          .filter((k) => k >= -3 && thin(2, 3, a, b, k))
-          .map((k) => [3, a, b, k]),
+      ...[1, 2, 3, -1, -2].flatMap((a) =>
+        [0, 1, 2, -1].flatMap((b) => [0, 1].map((k) => [1, a, b, k])),
       ),
-    ),
-    ...[1, 2, 3, 4, -1, -2, -3].flatMap((a) => [
-      [4, a, 0, 0],
-      [4, a, 0, 1],
-      [5, a, 0, 1],
-      [5, a, 0, 3],
-      [6, a, 0, 1],
-    ]),
-    ...[1, 2, 3, -1, -2].flatMap((a) =>
-      [1, 2].flatMap((k) => [
-        [7, a, 0, k],
-        [8, a, 0, k],
-        [8, a, 0, k - 1],
+      ...nonzero(6).flatMap((a) =>
+        [-2, -1, 1, 2, 3].flatMap((b) =>
+          [0, 1, 2, 3]
+            .filter((k) => k + b !== 0 && thin(3, 2, a, b, k))
+            .map((k) => [2, a, b, k]),
+        ),
+      ),
+      ...[1, 2, 3, 4, -2].flatMap((a) =>
+        [0, 1, 2, 3, 4, 5].flatMap((b) =>
+          [1, 4, 9]
+            .map((s) => s - b)
+            .filter((k) => k >= -3 && thin(2, 3, a, b, k))
+            .map((k) => [3, a, b, k]),
+        ),
+      ),
+      ...[1, 2, 3, 4, -1, -2, -3].flatMap((a) => [
+        [4, a, 0, 0],
+        [4, a, 0, 1],
+        [5, a, 0, 1],
+        [5, a, 0, 3],
+        [6, a, 0, 1],
       ]),
-    ),
-    ...[1, 2, 4, -2].flatMap((a) => [
-      [9, a, 0, 1],
-      [10, a, 0, 1],
-    ]),
-  ].filter((v, i, all) => all.findIndex((w) => w.join() === v.join()) === i),
+      ...[1, 2, 3, -1, -2].flatMap((a) =>
+        [1, 2].flatMap((k) => [
+          [7, a, 0, k],
+          [8, a, 0, k],
+          [8, a, 0, k - 1],
+        ]),
+      ),
+      ...[1, 2, 4, -2].flatMap((a) => [
+        [9, a, 0, 1],
+        [10, a, 0, 1],
+      ]),
+    ].filter((v, i, all) => all.findIndex((w) => w.join() === v.join()) === i),
   (v) => {
     const [f, x, y, m, b] = touchAt(v);
     return {
@@ -299,7 +300,7 @@ const bySlope = tangent(
   "calc2-tangent-slope",
   "기울기가 주어진 접선의 방정식",
   "도함수의 값이 기울기와 같아지는 접점을 구합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, 3, 4, 5, 6].flatMap((p) =>
         [0, 1, -2].filter((b) => thin(1, a, p, b)).map((b) => [0, a, b, a * p]),
@@ -386,7 +387,7 @@ const fromOutside = tangent(
   "calc2-tangent-outside-point",
   "곡선 밖의 점에서 그은 접선의 방정식",
   "접점의 좌표를 문자로 놓고 접선이 주어진 점을 지나게 합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) => [-1, 0, 1, 2].map((p) => [0, a, p, 0])),
     ...[2, 3, 4].map((a) => [1, a, 0, 0]),
     ...[1, 2, 3, 4].flatMap((a) => [-1, 0, 1, 2].map((c) => [2, a, c, 0])),
@@ -505,7 +506,7 @@ const pairOfTangents = tangent(
   "calc2-tangent-two",
   "접선이 두 개인 경우의 접선의 방정식",
   "접점이 두 개이면 접선도 두 개를 모두 구합니다.",
-  [
+  () => [
     // [0, a, p, q] 곡선 a/x 와 점 (p, q). 접점은 qt² − 2at + ap = 0
     ...nonzero(6).flatMap((a) =>
       nonzero(6).flatMap((p) =>
@@ -575,7 +576,7 @@ const byParameter = tangent(
   "calc2-tangent-parametric",
   "매개변수로 나타낸 곡선의 접선의 방정식",
   "매개변수의 값에 대응하는 점의 좌표와 접선의 기울기를 구합니다.",
-  [
+  () => [
     ...[1, 2, -1].flatMap((a) =>
       [-3, 0, 1, 2].flatMap((b) =>
         [1, 2].flatMap((c) =>
@@ -646,7 +647,7 @@ const byImplicit = tangent(
   "calc2-tangent-implicit",
   "음함수로 나타낸 곡선의 접선의 방정식",
   "음함수의 미분법으로 기울기를 구합니다.",
-  IMPLICIT_ROWS.filter((v) => thin(1, 3, ...v)),
+  () => IMPLICIT_ROWS.filter((v) => thin(1, 3, ...v)),
   (v) => {
     const { left, right, slope } = implicitCurve(v);
     const [, p, q] = v;
@@ -672,7 +673,7 @@ const byInverse = tangent(
   "calc2-tangent-inverse",
   "역함수의 그래프의 접선의 방정식",
   "역함수의 미분계수를 기울기로 합니다.",
-  [
+  () => [
     ...[1, 2].flatMap((a) =>
       [1, 2, 3, 4].flatMap((b) =>
         range(-3, 4).flatMap((c) =>
@@ -719,7 +720,7 @@ const constantK = tangent(
   "calc2-tangent-constant",
   "곡선에 접할 조건으로 미지수 구하기",
   "접점에서 함숫값과 미분계수가 각각 같습니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((a) =>
       [1, 2, 3, 4, 5, 6]
         .filter((m) => thin(1, a, m))
@@ -858,7 +859,7 @@ const rationalPeaks = extreme(
   "calc2-extrema-rational",
   "유리함수의 극값",
   "몫의 미분법으로 도함수의 부호가 바뀌는 점을 찾습니다.",
-  [
+  () => [
     ...range(-3, 3).flatMap((r) =>
       [1, 2, 3].flatMap((s) =>
         range(-3, 3)
@@ -900,7 +901,7 @@ const exponentialPeaks = extreme(
   "calc2-extrema-exponential",
   "지수함수가 있는 함수의 극값",
   "밑이 e인 거듭제곱은 항상 양수이므로 도함수의 나머지 인수의 부호만 살핍니다.",
-  [
+  () => [
     ...[1, 2, -1].flatMap((a) => range(-4, 3).map((b) => [0, a, b])),
     ...[1, 2, -1].flatMap((a) => range(-3, 3).map((b) => [1, a, b])),
     ...range(-3, 2).flatMap((u) =>
@@ -972,7 +973,7 @@ const logPeaks = extreme(
   "calc2-extrema-logarithm",
   "로그함수가 있는 함수의 극값",
   "진수가 양수인 범위를 먼저 확인합니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((a) => [1, 2, 3].map((n) => [0, a, n])),
     ...[1, 2, 3, 4, -1, -2].flatMap((a) => [1, 2].map((n) => [1, a, n])),
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5, 6].map((b) => [2, a, b])),
@@ -1046,7 +1047,7 @@ const trigPeaks = extreme(
   "calc2-extrema-trig",
   "삼각함수가 있는 함수의 극값",
   "도함수가 0이 되는 x의 값을 모두 찾아 부호가 바뀌는지 살핍니다.",
-  range(0, 10).flatMap((mode) => [1, 2, 3, 4].map((k) => [mode, k])),
+  () => range(0, 10).flatMap((mode) => [1, 2, 3, 4].map((k) => [mode, k])),
   ([mode, k]) => {
     const [S, K] = [sin(X), cos(X)];
     const [s2, s3] = [root(2), root(3)];
@@ -1102,7 +1103,7 @@ const peakConstants = extreme(
   "calc2-extrema-constants",
   "극값으로 미지수 구하기",
   "극값을 갖는 점에서 미분계수가 0이고 함숫값이 극값과 같습니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((p) =>
       nonzero(6)
         .map((h) => 2 * h)
@@ -1208,7 +1209,7 @@ const peakCondition = extreme(
   "calc2-extrema-condition",
   "극값이나 증가·감소의 조건으로 상수의 범위 구하기",
   "도함수의 부호가 바뀌는지, 항상 일정한지 살핍니다.",
-  [
+  () => [
     ...[1, 2, 3, 4].flatMap((s) => [0, 1].map((has) => [0, s, has])),
     ...[1, 2, 3, 4, 5, 6, 7].flatMap((k) =>
       [0, 1, 2, 3].map((has) => [1, k, has]),
@@ -1322,23 +1323,26 @@ const monotone = extreme(
   "calc2-monotone-interval",
   "증가 또는 감소하는 구간",
   "도함수의 부호를 조사합니다. 답에는 양 끝점을 포함했고, 빼고 적어도 맞습니다.",
-  [
-    ...[1, 2, 3, 4, 5].flatMap((s) => [1, 2, 3, -1, -2].map((a) => [0, a, s])),
-    ...range(-4, 3).flatMap((u) =>
-      range(u + 1, 4)
-        .filter((v) => thin(1, u, v))
-        .flatMap((v) => [
-          [1, u, v],
-          [2, u, v],
-        ]),
-    ),
-    ...[1, 2, 3, 4].flatMap((u) =>
-      [2, 3, 4, 5, 6].filter((v) => v > u).map((v) => [3, u, v]),
-    ),
-  ]
-    // 두 수 사이인 구간과 그 바깥인 구간을 반씩 묻는다.
-    .flatMap((v) => [0, 1].map((out) => [...v, out]))
-    .filter((v) => thin(2, ...v)),
+  () =>
+    [
+      ...[1, 2, 3, 4, 5].flatMap((s) =>
+        [1, 2, 3, -1, -2].map((a) => [0, a, s]),
+      ),
+      ...range(-4, 3).flatMap((u) =>
+        range(u + 1, 4)
+          .filter((v) => thin(1, u, v))
+          .flatMap((v) => [
+            [1, u, v],
+            [2, u, v],
+          ]),
+      ),
+      ...[1, 2, 3, 4].flatMap((u) =>
+        [2, 3, 4, 5, 6].filter((v) => v > u).map((v) => [3, u, v]),
+      ),
+    ]
+      // 두 수 사이인 구간과 그 바깥인 구간을 반씩 묻는다.
+      .flatMap((v) => [0, 1].map((out) => [...v, out]))
+      .filter((v) => thin(2, ...v)),
   ([mode, u, v, out]) => {
     const [f, piece, inner]: readonly [E, Piece, boolean] =
       mode === 0
@@ -1387,7 +1391,7 @@ const inflection = extreme(
   "calc2-inflection-point",
   "변곡점의 좌표",
   "이계도함수의 부호가 바뀌는 점을 찾습니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((a) => [1, -1, 2, -2].map((b) => [0, a, b])),
     ...[1, 2, 3, 4].map((s) => [1, 1, s]),
     ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((s) => [2, 4 * a, s])),
@@ -1510,7 +1514,7 @@ const concave = extreme(
   "calc2-concavity-interval",
   "곡선이 위로 볼록하거나 아래로 볼록한 구간",
   "이계도함수의 부호를 조사합니다. 답에는 양 끝점을 포함했고, 빼고 적어도 맞습니다.",
-  [
+  () => [
     ...[1, 2, 3, 4, 5].flatMap((s) => [0, 1].map((side) => [0, s, 0, side])),
     ...range(-4, 3).flatMap((u) =>
       range(u + 1, 4)
@@ -1569,7 +1573,7 @@ const inflectionConstants = extreme(
   "calc2-inflection-constants",
   "변곡점으로 미지수 구하기",
   "변곡점에서 이계도함수의 값이 0이고 곡선이 그 점을 지납니다.",
-  [
+  () => [
     ...[1, 2, 3, -1, -2].flatMap((p) =>
       range(-6, 6)
         .filter((k) => thin(2, 0, p, k))
@@ -1627,7 +1631,7 @@ const largest = extreme(
   "calc2-maximum-minimum",
   "닫힌구간에서의 최댓값과 최솟값",
   "극값과 양 끝의 함숫값을 비교합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [
         [0, 2],
@@ -1809,7 +1813,7 @@ const grid = (low: number, high: number, n: number) =>
   Array.from({ length: n + 1 }, (_, i) => low + ((high - low) * i) / n);
 const WIDE = grid(-60, 12, 3001);
 const WIDE_BACK = grid(-12, 60, 3001);
-const LOGGED = grid(-14, 14, 3001).map((x) => Math.exp(x));
+const LOGGED = once(() => grid(-14, 14, 3001).map((x) => Math.exp(x)));
 const rootsOf = ([mode, a, b]: readonly number[]): Roots => {
   const e = exp(X);
   switch (mode) {
@@ -1827,7 +1831,7 @@ const rootsOf = ([mode, a, b]: readonly number[]): Roots => {
         count: 2,
         low: null,
         high: sub(mul(a, ln(num(a, b))), a),
-        places: LOGGED,
+        places: LOGGED(),
       };
     case 2: // a ln x/xⁿ = k
       return {
@@ -1835,7 +1839,7 @@ const rootsOf = ([mode, a, b]: readonly number[]): Roots => {
         count: 2,
         low: num(0),
         high: mul(num(a, b), exp(-1)),
-        places: LOGGED,
+        places: LOGGED(),
       };
     case 3: // a(x + b)eˣ = k
       return {
@@ -1870,7 +1874,7 @@ const rootsOf = ([mode, a, b]: readonly number[]): Roots => {
         count: 2,
         low: mul(num(-a, b), exp(-1)),
         high: num(0),
-        places: LOGGED,
+        places: LOGGED(),
       };
   }
 };
@@ -1902,26 +1906,28 @@ const meetings = (v: readonly number[], k: number): number => {
     v[0] === 2 ? k <= a : v[0] === 3 || v[0] === 6 ? k >= b : false;
   return beyond ? 1 : 0;
 };
-const COUNT_ROWS: number[][] = [
-  ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [0, a, b])),
-  ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((b) => [1, a, b])),
-  ...[1, 3, 6].flatMap((a) => [1, 2].map((b) => [2, a, b])),
-  ...[1, 2, 3].flatMap((a) => [-3, -2, -1, 0].map((b) => [3, a, b])),
-  ...[1, 2, 4, 6].map((a) => [4, a, 0]),
-  ...[1, 3, 6].flatMap((a) => [1, 2].map((n) => [6, a, n])),
-].flatMap((v) =>
-  range(-4, 6)
-    .filter((k) => {
-      const { low, high } = rootsOf(v);
-      const ends = [low, high].filter((e) => e !== null).map((e) => value(e));
-      return (
-        // 극값이 k 에 너무 가까우면 견주기 어렵다.
-        ends.every((y) => Math.abs(y - k) > 0.08 || (k === 0 && y === 0)) &&
-        !(v[0] === 4 && k === 0) &&
-        thin([5, 5, 2, 2][meetings(v, k)], ...v, k)
-      );
-    })
-    .map((k) => [...v, k]),
+const COUNT_ROWS: () => number[][] = once(() =>
+  [
+    ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [0, a, b])),
+    ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((b) => [1, a, b])),
+    ...[1, 3, 6].flatMap((a) => [1, 2].map((b) => [2, a, b])),
+    ...[1, 2, 3].flatMap((a) => [-3, -2, -1, 0].map((b) => [3, a, b])),
+    ...[1, 2, 4, 6].map((a) => [4, a, 0]),
+    ...[1, 3, 6].flatMap((a) => [1, 2].map((n) => [6, a, n])),
+  ].flatMap((v) =>
+    range(-4, 6)
+      .filter((k) => {
+        const { low, high } = rootsOf(v);
+        const ends = [low, high].filter((e) => e !== null).map((e) => value(e));
+        return (
+          // 극값이 k 에 너무 가까우면 견주기 어렵다.
+          ends.every((y) => Math.abs(y - k) > 0.08 || (k === 0 && y === 0)) &&
+          !(v[0] === 4 && k === 0) &&
+          thin([5, 5, 2, 2][meetings(v, k)], ...v, k)
+        );
+      })
+      .map((k) => [...v, k]),
+  ),
 );
 const rootNumber = equation(
   "calc2-equation-root-number",
@@ -1943,7 +1949,7 @@ const rootCount = equation(
   "calc2-equation-root-count",
   "실근의 개수로 상수의 범위 구하기",
   "그래프와 x축에 평행한 직선이 만나는 점의 개수를 살핍니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [0, a, b])),
     ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((b) => [1, a, b])),
     ...[1, 2, 3, 4].flatMap((a) => [1, 2].map((b) => [2, a, b])),
@@ -1995,7 +2001,7 @@ const inequality = equation(
   "calc2-inequality-constant",
   "부등식이 항상 성립할 조건",
   "함수의 최솟값이나 최댓값과 상수를 비교합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [0, a, b])),
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [1, a, b])),
     ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((n) => [2, a, n])),
@@ -2075,7 +2081,7 @@ const inequality = equation(
       check(answer) {
         const v = amount(answer);
         if (!Number.isFinite(v)) return false;
-        const places = real ? grid(-20, 8, 4001) : LOGGED;
+        const places = real ? grid(-20, 8, 4001) : LOGGED();
         const holds = (k: number) => places.every((x) => gap(k, x) >= -1e-12);
         const step = Math.max(1e-3, Math.abs(v) * 1e-3);
         return holds(v - kind * step) && !holds(v + kind * step);
@@ -2092,7 +2098,7 @@ const straight = motion(
   "calc2-motion-line",
   "수직선 위를 움직이는 점의 속도와 가속도",
   "위치를 한 번 미분하면 속도, 두 번 미분하면 가속도입니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, -1].flatMap((b) =>
         [0, 1, 2]
@@ -2175,7 +2181,7 @@ const turning = motion(
   "calc2-motion-turning",
   "운동 방향을 바꾸는 시각",
   "속도가 0이 되면서 부호가 바뀌는 시각을 구합니다.",
-  [
+  () => [
     ...[1, 2, 3].flatMap((a) =>
       [2, 3, 4, 5, 6, 7, 8, 9]
         .filter((b) => b > a && thin(1, 0, a, b))
@@ -2346,16 +2352,17 @@ const planeAcceleration = motion(
   "평면 위를 움직이는 점의 가속도의 크기",
   "두 방향의 가속도의 제곱의 합에 제곱근을 취합니다.",
   // 가속도의 크기가 시각과 상관없이 같은 것, 일차항만 다른 것은 하나씩만 둔다.
-  PATHS.filter(
-    (v, i) =>
-      (v[0] !== 2 || v[5] === 3) &&
-      (v[0] !== 0 ||
-        (v[3] !== 0 &&
-          PATHS.findIndex(
-            (w) =>
-              w[0] === 0 && w[1] === v[1] && w[3] === v[3] && w[5] === v[5],
-          ) === i)),
-  ),
+  () =>
+    PATHS.filter(
+      (v, i) =>
+        (v[0] !== 2 || v[5] === 3) &&
+        (v[0] !== 0 ||
+          (v[3] !== 0 &&
+            PATHS.findIndex(
+              (w) =>
+                w[0] === 0 && w[1] === v[1] && w[3] === v[3] && w[5] === v[5],
+            ) === i)),
+    ),
   (v) => planeView(v, true),
 );
 
