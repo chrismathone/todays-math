@@ -1,6 +1,5 @@
 /**
  * 6-9 m 꼴 직선이 선분과 만나는 m 의 범위 (응용 · 단답형 · 그림 없음). 설계 §2.
- * 🔴 짓다 만 파일(2026-12-25) — `index.ts` 에 등록하지 않았다. 등록 뒤 검사는 한 번도 지나지 않았다(인계 문서).
  *
  * 묶음 «정점을 지나는 직선과 선분». 판단 둘: ① 주어진 식을 정리해 m 의 값에 관계없이 지나는 점 P 를 찾고, 기울기가 m 임을
  * 본다 ② 선분의 두 끝점까지의 기울기로 범위를 정한다 — 한 끝점이 P 의 바로 위 · 아래면 그 직선은 기울기가 없어 주어진 식으로
@@ -31,8 +30,18 @@ import { isZero, num, qat, qmeet, qtex, splitK } from "./read";
 
 const KEY = "segment-slope-range";
 /** 정점 P · 끝점 A · 끝점 B */
-type Args = [p: number, q: number, ax: number, ay: number, bx: number, by: number];
-const BRANCH = ["두 끝점이 정점의 한쪽", "한 끝점이 정점의 바로 위 · 아래"] as const;
+type Args = [
+  p: number,
+  q: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+];
+const BRANCH = [
+  "두 끝점이 정점의 한쪽",
+  "한 끝점이 정점의 바로 위 · 아래",
+] as const;
 
 /** m 의 범위: 두 값 사이 · 한쪽 · 두 값의 바깥(범위가 둘로 갈림) · 정해지지 않음 */
 export type Range =
@@ -68,13 +77,16 @@ export const rangeText = (r: Range): string =>
         : r.kind === "le"
           ? `$m\\le ${ft(r.at)}$`
           : "";
-const sameRange = (r: Range, s: Range) => r.kind !== "other" && rangeText(r) === rangeText(s);
+const sameRange = (r: Range, s: Range) =>
+  r.kind !== "other" && rangeText(r) === rangeText(s);
 /** 기울기를 x좌표의 차 / y좌표의 차로 뒤집어 읽은 범위(같은 짜임에서 두 기울기만 뒤집는다) */
 function inverted(P: Pt, A: Pt, B: Pt, r: Range): Range {
-  const inv = (X: Pt) => (close(X[1], P[1]) ? NaN : (X[0] - P[0]) / (X[1] - P[1]));
+  const inv = (X: Pt) =>
+    close(X[1], P[1]) ? NaN : (X[0] - P[0]) / (X[1] - P[1]);
   if (r.kind === "between" || r.kind === "out") {
     const [u, v] = [inv(A), inv(B)];
-    if (!Number.isFinite(u) || !Number.isFinite(v) || close(u, v)) return { kind: "other" };
+    if (!Number.isFinite(u) || !Number.isFinite(v) || close(u, v))
+      return { kind: "other" };
     return { kind: r.kind, lo: Math.min(u, v), hi: Math.max(u, v) };
   }
   if (r.kind === "ge" || r.kind === "le") {
@@ -108,10 +120,12 @@ function bad(...a: Args): string | false {
   if (!p || !q || Math.abs(p) === Math.abs(q))
     return "정점이 축 위에 있거나 두 좌표의 절댓값이 같다";
   const { A, B, r, sA, sB, miss, traps } = solveIt(...a);
-  const nice = (v: number) => !Number.isFinite(v) || (denOf(v) <= 3 && Math.abs(v) <= 5);
+  const nice = (v: number) =>
+    !Number.isFinite(v) || (denOf(v) <= 3 && Math.abs(v) <= 5);
   return (
     (samePt(A, B) && "두 끝점이 같다") ||
-    ((r.kind === "other" || r.kind === "out") && "한 구간이나 한쪽 범위가 아니다") ||
+    ((r.kind === "other" || r.kind === "out") &&
+      "한 구간이나 한쪽 범위가 아니다") ||
     (close(bx, p) && "바로 위 · 아래의 끝점은 A 로 둔다") ||
     (close(ax, p) && close(A[1], q) && "끝점이 정점이다") ||
     (![sA, sB].every(nice) && "기울기의 분모가 크거나 기울기가 크다") ||
@@ -142,7 +156,11 @@ const all = () => {
   const ok = [...candidates()].filter((a) => !bad(...a));
   const vertical = (a: Args) => a[2] === a[0];
   return (pool = [
-    ...pick(ok.filter((a) => !vertical(a)), `${KEY}:${BRANCH[0]}`, 1500),
+    ...pick(
+      ok.filter((a) => !vertical(a)),
+      `${KEY}:${BRANCH[0]}`,
+      1500,
+    ),
     ...pick(ok.filter(vertical), `${KEY}:${BRANCH[1]}`, 1500),
   ]);
 };
@@ -178,6 +196,10 @@ export const segmentSlopeRange = spec<Args>({
   concepts: [3],
   pre: [],
   bundle: "정점을 지나는 직선과 선분",
+  idle: {
+    slots: [1],
+    why: "끝점 A 가 정점의 바로 위 · 아래인 갈래에서 A 의 y좌표는 정점의 위인지 아래인지만 답에 든다 — 직선 PA 는 기울기가 없어 범위의 끝이 되지 않는다.",
+  },
   prompt: `두 점 $\\mathrm{A}(@, @)$, $\\mathrm{B}(@, @)$에 대하여 직선 $@=0$이 선분 $\\overline{\\mathrm{AB}}$와 만나도록 하는 실수 $m$의 값의 범위를 구하시오.`,
   args: [],
   more: {
@@ -204,13 +226,19 @@ export const segmentSlopeRange = spec<Args>({
       };
       if (r.kind === "between")
         return (
-          (!meets((r.lo + r.hi) / 2) || meets(r.hi + 0.5) || meets(r.lo - 0.5)) &&
+          (!meets((r.lo + r.hi) / 2) ||
+            meets(r.hi + 0.5) ||
+            meets(r.lo - 0.5)) &&
           "범위 안 · 밖의 기울기가 맞지 않는다"
         );
       if (r.kind === "ge")
-        return (!meets(r.at + 100) || meets(r.at - 0.5)) && "한쪽 범위가 맞지 않는다";
+        return (
+          (!meets(r.at + 100) || meets(r.at - 0.5)) && "한쪽 범위가 맞지 않는다"
+        );
       if (r.kind === "le")
-        return (!meets(r.at - 100) || meets(r.at + 0.5)) && "한쪽 범위가 맞지 않는다";
+        return (
+          (!meets(r.at - 100) || meets(r.at + 0.5)) && "한쪽 범위가 맞지 않는다"
+        );
       return "범위가 서지 않는다";
     },
   },
@@ -248,7 +276,11 @@ export const segmentSlopeRange = spec<Args>({
  * 검산: m 꼴 직선이 두 점을 잇는 선분과 만나는 m 의 범위. 식을 m 에 대하여 나눈 두 일차식 F0 + m·F1 에서, 끝점에서의 값
  * a + m·b 의 곱이 0 이하인 m 을 푼다(기울기의 공식을 쓰지 않는다). 정점은 F0 = F1 = 0 의 해.
  */
-export function checkRange(text: string, A: readonly [Q, Q], B: readonly [Q, Q]) {
+export function checkRange(
+  text: string,
+  A: readonly [Q, Q],
+  B: readonly [Q, Q],
+) {
   const [F0, F1] = splitK(text, "m");
   const P = qmeet(F0, F1);
   const [a1, b1] = [qat(F0, A), qat(F1, A)];

@@ -11,6 +11,7 @@ import { fixedPointProof } from "./fixed-point-proof";
 import { meetPointIntercept } from "./meet-point-intercept";
 import { meetPointLine } from "./meet-point-line";
 import { meetSlopeIntercept } from "./meet-slope-intercept";
+import { segmentSlopeRange } from "./segment-slope-range";
 import { unreachableSlope } from "./unreachable-slope";
 import { unrepresentable } from "./unrepresentable";
 
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     unrepresentable,
     unreachableSlope,
     fixedPointLetter,
+    segmentSlopeRange,
   ],
 };
