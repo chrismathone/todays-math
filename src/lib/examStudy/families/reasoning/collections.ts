@@ -213,6 +213,7 @@ function compile(source: Sources) {
     ...source.m2PlaneFamilies,
     ...source.m2Gap4Families,
     ...source.m3Gap4Families,
+    ...source.m3Gap4bFamilies,
     ...source.g6SpatialFamilies,
     ...source.m3WrittenPhase2SixthFamilies,
     ...source.m3WrittenPhase2SeventhFamilies,

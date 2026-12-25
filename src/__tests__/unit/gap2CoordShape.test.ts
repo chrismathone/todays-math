@@ -6,7 +6,7 @@
  * D-109 ⑶ 처럼 «좌표라는 낱말이 없다»로 재지 않는다 — 이차함수의 그래프는 좌표를 쓰는 것이 정상이다.
  * 막는 것은 **교집합**이다: 도형이 있는 발문에는 좌표가 없다.
  *
- * 🔴 운영에 이미 실은 행은 여기서 고치지 않는다 — 걸리면 번호를 알리고 아래 `REPORTED` 에 적어 둔다(총괄 결정 대기).
+ * 🔴 운영에 이미 실은 행은 여기서 고치지 않는다 — 걸리면 번호를 알리고 아래 `REPORTED` 에 적어 둔다.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -34,7 +34,7 @@ export function coordShape(content: string, figureSpec?: unknown): boolean {
 }
 
 /**
- * 운영에 이미 실린 gap2 유형 가운데 걸리는 것 — 고치지 않고 알렸다(2026-12-26 총괄에게).
+ * 운영에 이미 실린 gap2 유형 가운데 걸리는 것 — 그대로 둠(2026-12-26 총괄 결정).
  * 중1 «순서쌍과 좌표평면(응용)» 의 좌표평면 위 사각형의 넓이 — 1차 계획 `middle-load-plan.json`.
  */
 const REPORTED = new Set(["gap-20261222|순서쌍과 좌표평면(응용)|M1-005"]);
