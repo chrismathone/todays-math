@@ -8,10 +8,11 @@
 import type { HighLessonSpecs } from "../../spec";
 import { ratioCircle } from "./ratioCircle";
 import { diffSquares } from "./diffSquares";
+import { innerLocus } from "./innerLocus";
 import { kCentre } from "./kCentre";
 import { sumSquares } from "./sumSquares";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20112",
-  specs: [ratioCircle, sumSquares, diffSquares, kCentre],
+  specs: [ratioCircle, sumSquares, diffSquares, kCentre, innerLocus],
 };
