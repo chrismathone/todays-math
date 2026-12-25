@@ -12,6 +12,7 @@ import { throughPoint } from "./throughPoint";
 import { centreOnLine } from "./centreOnLine";
 import { chordLength } from "./chordLength";
 import { smallestCircle } from "./smallestCircle";
+import { bisectCircle } from "./bisectCircle";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     centreOnLine,
     chordLength,
     smallestCircle,
+    bisectCircle,
   ],
 };
