@@ -1,0 +1,69 @@
+{
+  "label": "gap4-middle-20261226-r17",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "typeKeys": ["gap-20261222|삼각비의 뜻|M3-160"],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "typeKeys": ["gap-20261222|삼각비의 뜻|M3-161"],
+      "variants": 11
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "typeKeys": ["gap-20261222|삼각비의 뜻|M3-162"],
+      "variants": 3
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "typeKeys": ["gap-20261222|삼각비의 뜻|M3-163"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "typeKeys": ["gap-20261222|삼각비의 뜻|M3-164"],
+      "variants": 5
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": ["gap-20261222|삼각비의 값|M3-165"],
+      "variants": 8
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": ["gap-20261222|삼각비의 값|M3-166"],
+      "variants": 4
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": ["gap-20261222|삼각비의 값|M3-167"],
+      "variants": 9
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": ["gap-20261222|삼각비의 값|M3-168"],
+      "variants": 5
+    }
+  ]
+}

@@ -4,6 +4,7 @@ export { m1MediumFamilies } from "./m1Medium";
 export { m1DepthFamilies } from "./m1Depth";
 export { m1StatisticsFamilies } from "./m1Statistics";
 export { m1EquationsFamilies } from "./m1Equations";
+export { m1Gap4cFamilies } from "./gap4c";
 export { m1LowerParallelLines } from "./m1LowerParallelLines";
 export { m1Foundations } from "./foundations/m1";
 export { m1Lessons } from "./lessons/m1";

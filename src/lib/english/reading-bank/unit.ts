@@ -153,7 +153,7 @@ export function bankPickProblem(
 
 const DIGIT = /^[①-⑤]$/;
 /** 표시의 이름 — 밑줄 문항은 번호가 밑줄 앞에, 넣을 자리는 괄호 안에 */
-function textOf(text: ShownText, insertion: boolean): string {
+export function bankPassageText(text: ShownText, insertion: boolean): string {
   const body = tidy(
     text.spans
       .map((span) =>
@@ -259,7 +259,10 @@ export function bankUnitView(
     .map(({ word, ko }, i) => `${"*".repeat(i + 1)} ${word}: ${ko}`)
     .join("   ");
   return {
-    passage: [...shown.texts.map((text) => textOf(text, insertion)), notes]
+    passage: [
+      ...shown.texts.map((text) => bankPassageText(text, insertion)),
+      notes,
+    ]
       .filter(Boolean)
       .join("\n\n"),
     figure: unit.figure,

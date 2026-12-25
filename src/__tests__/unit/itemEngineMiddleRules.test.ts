@@ -48,6 +48,12 @@ describe("찾는다", () => {
     ["time-prep", "We have a test on Friday.", "on → in"],
     ["time-prep", "The school opened in 1995.", "in → on"],
     ["time-prep", "The movie starts at seven.", "at → on"],
+    ["time-prep", "At 10:55, the hall was empty.", "At → On"],
+    [
+      "if-present",
+      "If you want a seat, you will need a ticket.",
+      "want → will want",
+    ],
     ["time-prep", "I walk my dog in the morning.", "in → at"],
     ["time-prep", "My birthday is in May.", "in → on"],
     ["plural", "I have three small dogs.", "dogs → dog"],
@@ -97,6 +103,11 @@ describe("틀린 꼴도 맞는 말이 되면 묻지 않는다", () => {
     ["superlative", "He is the tallest of the two brothers."],
     // 때가 아니라 곳
     ["time-prep", "We met at two schools."],
+    // 넷을 셀 때 — 시각이 아니다. 첫머리의 맨 수는 가리지 못해 묻지 않는다
+    ["time-prep", "At four, I had one finger up."],
+    // if you will … 은 «~해 주시겠다면»이라는 권유로도 읽힌다
+    ["if-present", "If you refer to a tide chart, you will see the times."],
+    ["if-present", "If you compare the two, you will find the difference."],
     ["time-prep", "She sat on the bench."],
     ["plural", "The second books were free."],
     ["plural", "Bus 12 stops here every hour."],

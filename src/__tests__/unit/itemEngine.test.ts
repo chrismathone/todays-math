@@ -101,6 +101,9 @@ describe("글을 문장으로", () => {
     ["am", "과/와", "am과"],
     ["to type", "과/와", "to type과"],
     ["are", "과/와", "are와"],
+    ["would", "으로/로", "would로"],
+    ["could", "으로/로", "could로"],
+    ["should", "을/를", "should를"],
   ] as const)("조사 %s", (word, pair, want) => {
     expect(josa(word, pair)).toBe(want);
   });
@@ -387,6 +390,24 @@ describe("어법 — 다른 밑줄을 고쳐도 되는 짝", () => {
     );
     expect(marked.some((one) => one.includes("|are|is]]"))).toBe(true);
   });
+  it("what 이 답이면 같은 문장 앞쪽의 where 에는 밑줄을 두지 않는다", () => {
+    // situations which people are still finding out that they like — where 를 which 로 고쳐도 like 의 빈 목적어가 채워진다
+    const passage = preparePassage({
+      id: "t",
+      text: "A flat fee suits a place where people are still finding out what they like. The engineers had already written a simple rule. They told the workers to check every part. They kept the gaps clean by washing them. The change is very slow. They began to look for a metal that could bend.",
+    });
+    const marked = Array.from(
+      { length: 60 },
+      (_, i) => makeItem("grammar", passage, { seed: i + 1 })?.marked ?? "",
+    );
+    const asksWhat = marked.filter((one) => one.includes("|that|what]]"));
+    expect(asksWhat.length).toBeGreaterThan(0);
+    expect(asksWhat.filter((one) => one.includes("|where|where]]"))).toEqual(
+      [],
+    );
+    // 답이 다른 문장에 있으면 where 는 그대로 밑줄로 선다
+    expect(marked.some((one) => one.includes("|where|where]]"))).toBe(true);
+  });
 });
 
 describe("어휘 — 기초 반의어 확인까지만", () => {
@@ -549,6 +570,40 @@ describe("어형 바꾸기 — 영국식 철자", () => {
     expect(answers).toEqual(["to deliver", "ruined", "making"]);
     expect(accepted).toEqual([["on delivering"], [], []]);
   });
+  it("that 절을 거느리는 명사로 써도 맞는 자리는 그 명사도 인정한다", () => {
+    const item = makeItem(
+      "word_form",
+      {
+        id: "proof",
+        text: "The burden of proving that one is honest falls on him. The trip was ruined by the storm. The rain fell all night, making the road wet.",
+      },
+      { seed: 1 },
+    )!;
+    const { answers, accepted } = item.question.open!;
+    expect(answers[0]).toBe("proving");
+    expect(accepted![0]).toEqual(["proof"]);
+  });
+  it.each([
+    ["The two cards are used for different things.", "used", ["useful"]],
+    ["Some learning apps are built on this idea.", "built", ["building"]],
+    ["The two cards are used by many students.", "used", []],
+    ["The old tower was built by the king.", "built", []],
+  ])(
+    "수동태 자리에 다른 꼴도 말이 되면 그 꼴도 인정한다 — %s",
+    (text, right, more) => {
+      const item = makeItem(
+        "word_form",
+        {
+          id: "used",
+          text: `${text} He left without saying a word. The rain fell all night, making the road wet.`,
+        },
+        { seed: 1 },
+      )!;
+      const { answers, accepted } = item.question.open!;
+      expect(answers[0]).toBe(right);
+      expect(accepted![0]).toEqual(more);
+    },
+  );
   it.each([
     ["to realize", ["to realise"]],
     ["traveling", ["travelling"]],
@@ -1329,6 +1384,46 @@ describe("단어 배열", () => {
       ),
     ).toBeNull();
   });
+  it("자리를 옮길 수 있는 말이 있으면 묻지 않는다", () => {
+    const at3 = (en: string) =>
+      makeItem(
+        "word_order",
+        {
+          id: "중3-1-92",
+          text: `${en} He left.`,
+          translation: [{ en, ko: "뜻" }],
+        },
+        { seed: 1, grade: "중3" },
+      );
+    // If I alone claim the prize
+    expect(at3("If I claim the prize alone, nobody will see it.")).toBeNull();
+    // the owner first gave him two papers
+    expect(at3("The owner gave him two papers first.")).toBeNull();
+    expect(at3("The owner gave him two papers.")).not.toBeNull();
+    // we ourselves can make safe decisions
+    expect(at3("We can make safe decisions ourselves.")).toBeNull();
+    // When we know the time remaining
+    expect(at3("When we know the remaining time, we will relax.")).toBeNull();
+    // to give up an arrangement that fails costs little
+    expect(
+      order("An arrangement that fails costs little to give up."),
+    ).toBeNull();
+  });
+  it("so … that 은 도치한 차례도 인정한다", () => {
+    const en = "My throat was so sore that I had trouble talking.";
+    const item = makeItem(
+      "word_order",
+      {
+        id: "중3-1-93",
+        text: `${en} He left.`,
+        translation: [{ en, ko: "뜻" }],
+      },
+      { seed: 1, grade: "중3" },
+    )!;
+    expect(item.question.open!.accepted![0]).toContain(
+      "so sore was My throat that I had trouble talking",
+    );
+  });
   it("앞말과 관사를 나눠 쓰는 명사로 시작하면 관사의 자리가 둘이다", () => {
     // an animal or a plant that can expect long life
     expect(
@@ -1612,6 +1707,20 @@ describe("단어 배열", () => {
     expect(asked("He misses the faces that used to reveal some doubt.")).toBe(
       "the faces that used to reveal some doubt",
     );
+  });
+  it("앞 동사의 목적어를 주어처럼 떼지 않는다", () => {
+    expect(
+      order(
+        "Today, a child building a block tower may not know what she is learning.",
+      )?.question.open!.answers[0] ?? "",
+    ).not.toMatch(/^a block tower/);
+  });
+  it("what 절과 주어를 맞바꾼 차례도 맞는 답으로 받는다", () => {
+    expect(
+      order(
+        "If complete involvement is what you want, choose only one of them.",
+      )?.question.open!.accepted[0],
+    ).toEqual(["If what you want is complete involvement"]);
   });
   it("better 는 동사 앞에도 뒤에도 오므로 묻지 않는다", () => {
     // turns that better serves you

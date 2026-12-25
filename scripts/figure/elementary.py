@@ -4173,9 +4173,6 @@ def _table_layout(
     pad_l = pad + start_space  # 표의 왼쪽 끝(왼쪽 바깥 라벨이 있으면 그만큼 오른쪽)
 
     centers = [xs[i] + widths[i] / 2 for i in range(cols)]
-    # 기존 표의 세로줄 순서는 SVG 바이트 호환을 위해 유지한다.
-    grid_in_front = bool(shade_cells or shade_columns or hatch_columns or circle_cells or column_title or arrows or row_arrows or multiline
-                         or header_column or headers is None or not header_fill)
     parts = []
     if column_title:
         title_align = spec.get("columnTitleAlign", "center")
@@ -4230,8 +4227,6 @@ def _table_layout(
             else:
                 parts.append(_text(cx, y + rh / 2, cell, size=fs,
                                    anchor="start" if left else "middle", weight=weight, muted=i in muted_columns))
-            if is_header and i and not grid_in_front and not custom_grid:
-                parts.append(divider(xs[i]))
     if ladder:
         # 거꾸로 나눗셈(공약수로 나누기): 나누는 수 오른쪽 세로줄 + 각 단 아래 가로줄 — 마지막 줄은 L 밖.
         last = top + rh * (len(grid) - 1)
@@ -4243,7 +4238,9 @@ def _table_layout(
         parts.extend(_table_rules(ys, pad_l, xs[-1], row_rules, () if columns_only else range(len(ys))))
         parts.extend(_table_rules(xs, top, bottom, column_rules,
                                   range(1, cols) if columns_only or open_sides else range(cols + 1), vertical=True))
-    elif grid_in_front:
+    else:
+        # 세로줄은 칸을 다 그린 뒤에 긋는다. 머리 칸과 함께 그으면 아래 흰 칸이 덮어 머리 줄에만 보인다.
+        # 이미 실린 2,053행은 scripts/qa/redraw-table-dividers.ts 가 같은 차례로 옮겼다(2026-12-26).
         parts.extend(divider(x) for x in xs[1:-1])
     for r, label in enumerate(row_ends):
         if label:

@@ -39,6 +39,7 @@ export async function listDocumentWorkflows(items: AuthorizedDocument[]) {
   >(Prisma.sql`
     SELECT user_id AS "userId", id, kind, revision,
       jsonb_build_object(
+        'builder', left(payload ->> 'builder', 32),
         'workflow', jsonb_build_object(
           'source', left(payload #>> '{workflow,source}', 16),
           'step', left(payload #>> '{workflow,step}', 16),

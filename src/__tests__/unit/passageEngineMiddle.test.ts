@@ -1,5 +1,4 @@
 /** 지문 엔진의 중학교 — 배정표 · 단원 · 익힐 말 · 학년에 맞는가의 기계 검사(2026-12-25). 바깥 부름은 없다. */
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
@@ -8,6 +7,7 @@ import {
   checkUnit,
   fromJudge,
   GUESS_ISSUE,
+  guessedBefore,
   guessedIn,
   onlyGuess,
   withoutWeakGuess,
@@ -50,10 +50,9 @@ import { vocabularyOf } from "@/lib/english/text/measure";
 const batches = (grade: (typeof MIDDLE_GRADES)[number], n: number) =>
   Array.from({ length: n }, (_, i) => planBatch(grade, i + 1)).flat();
 
-describe("고등학교 배정표는 그대로다", () => {
-  // 고1 묶음은 이미 지어 놓았다 — 배정이 바뀌면 지은 글과 표가 어긋난다. 고1 은 중학교를 더하기 전(933cedf2a)에 뜬 값이고,
-  // 고2 · 고3 은 첫 묶음을 짓기 직전(12-25, `NOT_IN_HIGH` 를 넣고 한 문항짜리의 길이를 평가원 글에 맞춘 뒤)에 뜬 값이다.
-  // 묶음에 하나뿐인 여섯 유형은 셋째 묶음부터 난이도만 돌린다 — 그 난이도를 원래 값으로 되돌리면 나머지는 한 글자도 안 바뀌어야 한다.
+// 이미 지은 여섯 묶음의 배정이 한 글자도 안 바뀌는지는 passageEngineSecondRound.test.ts 가 지문값으로 본다(중학교 · 고등학교 모두).
+describe("고등학교 배정표", () => {
+  // 묶음에 하나뿐인 여섯 유형은 셋째 묶음부터 난이도를 돌린다 — 이미 지은 첫 두 묶음은 원래 난이도다
   const FIRST: Partial<Record<PassageType, PassageLevel>> = {
     dialogue_blank: "mid",
     dialogue_odd: "high",
@@ -62,37 +61,16 @@ describe("고등학교 배정표는 그대로다", () => {
     summary_writing: "high",
     word_order: "mid",
   };
-  it.each([
-    ["고1", "db0badbf04f6f81d"],
-    ["고2", "a515e7ef2914debf"],
-    ["고3", "2bbadb5ce6b0009c"],
-  ] as const)("%s", (grade, digest) => {
-    const turned = Array.from({ length: 12 }, (_, i) =>
-      planBatch(grade, i + 1),
-    );
-    const plans = turned.map((units) =>
-      units.map((unit) => ({
-        ...unit,
-        questions: unit.questions.map((one) => ({
-          ...one,
-          level: FIRST[one.type] ?? one.level,
-        })),
-      })),
-    );
-    // 이미 지은 첫 두 묶음은 난이도까지 그대로다
-    expect(turned.slice(0, 2)).toEqual(plans.slice(0, 2));
-    const topics = plans
-      .flat()
-      .flatMap((u) =>
-        u.questions.map(({ type }) => topicOf(grade, type, u.grammarTopic)),
-      );
-    expect(
-      createHash("sha256")
-        .update(JSON.stringify([plans, topics]))
-        .digest("hex")
-        .slice(0, 16),
-    ).toBe(digest);
-  });
+  it.each(["고1", "고2", "고3"] as const)(
+    "%s 의 첫 두 묶음은 하나뿐인 유형의 난이도가 원래 값이다",
+    (grade) => {
+      for (const batch of [1, 2])
+        for (const { type, level } of planBatch(grade, batch).flatMap(
+          (u) => u.questions,
+        ))
+          expect(level, type).toBe(FIRST[type] ?? level);
+    },
+  );
 });
 
 describe("중학교 배정표", () => {
@@ -195,7 +173,7 @@ describe("중학교 배정표", () => {
       expect(six[0]).not.toEqual(six[3]);
     }
     expect(
-      planBatch("고1", 11).some(({ manner }) =>
+      planBatch("고1", 6).some(({ manner }) =>
         manner.some((line) => line.startsWith("마음: ")),
       ),
     ).toBe(false);
@@ -345,6 +323,31 @@ describe("중학교 배정표", () => {
     ).toEqual([other, guess(4)]);
     // 재지 않은 문항의 지적은 지우지 않는다
     expect(withoutWeakGuess(issues, [])).toEqual(issues);
+  });
+  it("앞 판정에서 글 없이 맞힌 문항이 보기 그대로면 검수자가 말하지 않아도 다시 잰다", () => {
+    const withChoices = (...choices: string[]) =>
+      ({
+        questions: [1, 4].map((q) => ({
+          q,
+          correct: "정답",
+          distractors: choices.map((text, i) => ({ n: i + 1, text, why: "" })),
+        })),
+      }) as unknown as Pick<UnitDraft, "questions">;
+    const [first, second] = [withChoices("가", "나"), withChoices("다", "라")];
+    const over = { weak: [{ q: 1, hits: 8, of: 8 }], returned: first };
+    const under = { weak: [{ q: 1, hits: 3, of: 8 }], returned: first };
+    expect(guessedBefore([over, {}], first)).toEqual([1]);
+    // 보기를 고쳤으면 비율만으로 되돌리지 않는다 — 평가원 문항도 반은 글 없이 찍힌다
+    expect(guessedBefore([over, {}], second)).toEqual([]);
+    // 마지막에 잰 값이 반을 넘지 않으면 끝난 일이다
+    expect(guessedBefore([over, under, {}], first)).toEqual([]);
+    expect(
+      guessedBefore(
+        [over, { weak: [{ q: 4, hits: 5, of: 8 }], returned: first }],
+        first,
+      ),
+    ).toEqual([1, 4]);
+    expect(guessedBefore([{}, {}], first)).toEqual([]);
   });
   it("막힌 글을 다시 열 때 판정이 짚은 것을 들고 간다", () => {
     const guess = `문항 4(내용 일치): ${GUESS_ISSUE} — ④만 숫자다.`;
@@ -763,6 +766,30 @@ describe("학년에 맞는가", () => {
       expect(done.texts).toEqual(draft.texts);
       expect(done.questions[0].evidence).toEqual(first.evidence);
     });
+    it("해석 뒤에 붙은 작업 메모는 뗀다 — 글의 괄호는 둔다", () => {
+      const draft: UnitDraft = draftOf(TEXT);
+      const [first, ...rest] = draft.translation;
+      const koOf = (ko: string) =>
+        tidyDraft(slotFor(), {
+          ...draft,
+          translation: [{ ...first, ko }, ...rest],
+        }).translation[0];
+      for (const memo of [
+        "(도표에 맞게 바로잡은 문장이다. 문제의 글에는 three times, 곧 '세 배'로 잘못 나와 있다.)",
+        "(도표에 맞게 고친 문장의 해석이다. 문제에 실린 문장은 절반이라는 뜻이다.)",
+        "(도표와 다름: 실제로는 네 배, four times)",
+      ])
+        expect(koOf(`네 배였다. ${memo}`)).toEqual({
+          en: first.en,
+          ko: "네 배였다.",
+        });
+      for (const own of [
+        "달력에 적으세요. (달력에 표시해 두세요!)",
+        "비율은 40퍼센트였다(도표에는 회색).",
+        "그는 도표(그림 2)를 보았다.",
+      ])
+        expect(koOf(own).ko).toBe(own);
+    });
   });
   it("도표 글이면 꼭 나오는 말(graph · percent)은 아는 말로 센다", () => {
     for (const grade of MIDDLE_GRADES)
@@ -845,8 +872,21 @@ describe("중학교 지시문", () => {
         expect(
           /요지의 오답 하나는 정답만큼 길/.test(writerPrompt(slot, scenario)),
         ).toBe(slot.questions.some(({ type }) => type === "gist"));
-    for (const slot of planBatch("고1", 1))
-      expect(writerPrompt(slot, scenario)).not.toMatch(/요지의 오답 하나는/);
+  });
+  it("고등 요지는 절반에만 그 줄을 붙인다 — 스물셋 가운데 열하나가 정답이 가장 길었고, 모두에 붙이면 거꾸로 가장 긴 것이 답이 아니게 된다", () => {
+    for (const grade of HIGH_GRADES) {
+      const told = [7, 8, 9, 10, 11, 12].flatMap((batch) =>
+        planBatch(grade, batch).map((slot) => ({
+          gist: slot.questions.some(({ type }) => type === "gist"),
+          line: /요지의 오답 하나는 정답만큼 길/.test(
+            writerPrompt(slot, scenario),
+          ),
+        })),
+      );
+      expect(told.some(({ gist, line }) => line && !gist)).toBe(false);
+      const gists = told.filter(({ gist }) => gist);
+      expect(gists.filter(({ line }) => line)).toHaveLength(gists.length / 2);
+    }
   });
   it("고등 제목에는 정답보다 짧은 오답을 두라고 알린다 — 정답이 가장 짧은 문항이 서른 가운데 열둘이었다", () => {
     for (const grade of [...HIGH_GRADES, ...MIDDLE_GRADES])

@@ -33,7 +33,7 @@ const INSIDE =
   /, (however|though|therefore|on the other hand|by contrast|in contrast|for example|for instance|instead|in turn),/;
 /** 앞에 나오지 않았어도 the · this 를 붙이는 말 — 이음의 근거가 못 된다 */
 const KNOWN = new Set(
-  "nose brain eye hand skin face mouth heart body mind head foot ear stomach sun sky earth ground air world weather way reason fact end time day email letter message note year month week morning afternoon evening night spring summer autumn fall winter season article passage kind sort type point".split(
+  "nose brain eye hand skin face mouth heart body mind head foot ear stomach sun sky earth ground air world weather way reason fact end time day email letter message note year month week morning afternoon evening night spring summer autumn fall winter season weekend decade century hour minute article passage kind sort type point".split(
     " ",
   ),
 );
@@ -41,6 +41,9 @@ const KNOWN = new Set(
 const STAND_IN = /^ones?$/;
 /** «This part feels short» — 앞에 같은 낱말이 없으면 어느 문장이든 가리킬 수 있어 자리를 정해 주지 못한다 */
 const VAGUE = /^(?:part|step|stage|moment|thing|case)$/;
+/** the first cut · the largest room — 차례와 정도로 정해진 말이라 앞에 나온 것을 다시 부르는 the 가 아니다 */
+const RANKED =
+  /^the (?:first|second|third|last|final|next|only|most|least|best|worst|[a-z]+est)\b/i;
 /** 뜻 없는 it — «It is easy to …» · «It was you who …» · «It takes …» */
 const DUMMY =
   /^It (?:(?:is|was|would be|may be|can be|might be) .*\b(?:to|that|who|whether)\b|takes?|took|seems?|seemed|turns? out|turned out)\b/;
@@ -122,6 +125,60 @@ const narrowed = (tokens: Sentence["tokens"], at: number) => {
   );
 };
 
+/** 같은 이름에 서로 다른 꾸밈이 몇 가지나 붙었나 — 꾸밈이 없는 것은 세지 않는다 */
+const kinds = (all: Noun[], { base, word }: Noun) =>
+  new Set(
+    all
+      .filter((noun) => noun.base === base)
+      .map(({ phrase, lead }) =>
+        phrase
+          .toLowerCase()
+          .replace(new RegExp(`\\s*\\b(?:${word}|${base})$`), "")
+          .replace(
+            lead && !/^\d/.test(lead) ? new RegExp(`^${lead}\\b\\s*`) : "",
+            "",
+          ),
+      )
+      .filter(Boolean),
+  ).size;
+/** 문장의 주어가 같은 갈래의 대명사인가 — 뒤 문장의 It · They 는 그 주어를 이어 받을 때가 많아, 목적어의 이름을 대면 틀린다 */
+const leadsWith = ({ tokens }: Sentence, plural: boolean) => {
+  const at = tokens.findIndex(({ tag }) =>
+    ["subj", "it", "noun", "name", "verb"].includes(tag),
+  );
+  return (plural ? /^(?:they|these|those)$/ : /^(?:it|this|that)$/).test(
+    tokens[at]?.low ?? "",
+  );
+};
+/** 사람이나 짐승이라야 하는 일 — The walls … They covered the ice 의 They 는 벽이 아니다 */
+const DOERS =
+  /^(?:cover|pull|push|carry|say|tell|ask|build|cut|wash|clean|dig|pick|choose|decide|want|know|think|like|love|hope|try|use|buy|sell|pay|write|read|draw|paint|cook|eat|drink|wear|visit|learn|teach|study|agree|answer|bring|send|put|take|store|collect|believe|remember|forget)$/;
+/** 일을 하는 이름 — learners · farmers · parents · people */
+const DOER =
+  /(?:er|or|ist|ant|ent)s$|^(?:people|men|women|children|kids|boys|girls|friends|animals|birds|ants|bees|dogs|cats|families|villagers|guests|citizens|musicians|historians|librarians|companies|schools|groups|teams)$/;
+/** 이름을 대도 되는가 — «This idea … It was a painting» 처럼 생각을 받는 자리와, 사물이 사람의 일을 하게 되는 자리는 대지 않는다 */
+const fits = ({ lead, word }: Noun, after: Token[]) => {
+  if (POINTING.test(lead ?? "")) return false;
+  const act = after.find(
+    ({ tag }) => !["adv", "do", "not", "modal"].includes(tag),
+  );
+  return !(
+    act?.tag === "verb" &&
+    DOERS.test(act.base ?? "") &&
+    word.endsWith("s") &&
+    !DOER.test(word)
+  );
+};
+
+/** 이름 앞에 «purple and» 처럼 나란한 꾸밈이 더 있는가 */
+const cutShort = (tokens: Token[], { phrase, at }: Noun) => {
+  const from = at - phrase.split(/\s+/).length + 1;
+  return (
+    tokens[from - 1]?.tag === "conj" &&
+    ["adj", "noun"].includes(tokens[from - 2]?.tag ?? "")
+  );
+};
+
 export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
   const nouns = sentences.map(nounsOf);
   const links: Link[] = [];
@@ -158,9 +215,15 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
             weight: noun.at >= 9 ? 1 : from === to - 1 ? 4 : 2.5,
             next: false,
             says: noun.phrase,
-            about:
-              nouns[from].find(({ base }) => base === noun.base)?.phrase ??
-              token.text,
+            // 꾸밈이 다른 같은 이름이 앞에 여럿이면(purple carrots · orange carrots) those 가 어느 것인지 글자로는 모른다 — 이름만 댄다
+            about: ((same) =>
+              same &&
+              /^those$/i.test(lead) &&
+              kinds(nouns.slice(0, to).flat(), same) > 1
+                ? same.word
+                : (same?.phrase ?? token.text))(
+              nouns[from].find(({ base }) => base === noun.base),
+            ),
           });
           // «both ideas» 는 바로 앞 문장이 아니라 글에서 말한 둘을 묶는다
           // "Help me with this bear" — 말 속의 this 는 눈앞의 것을 가리킨다
@@ -183,8 +246,9 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         const intro = first.get(noun.base)!;
         const wasNew =
           intro.s < to &&
-          // «late books … the book» — 수가 다르면 다른 것이다
-          !(intro.noun.plural && !noun.plural) &&
+          !RANKED.test(noun.phrase) &&
+          // «late books … the book» · «a young man … the two men» — 수가 다르면 다른 것이다
+          intro.noun.plural === noun.plural &&
           // «the people who hear it» — 뒤에서 꾸며 정해진 말이라 앞을 받지 않는다
           !["wh", "that"].includes(tokens[noun.at + 1]?.tag ?? "") &&
           tokens[noun.at + 1]?.low !== "of" &&
@@ -232,7 +296,20 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           about: both(from)!.phrase,
         });
     }
-    if (series && !paired) {
+    // «it can make the other clothes smell bad» — 나머지 여럿이지 one … the other 의 짝이 아니다
+    const others =
+      /other$/.test(series ?? "") &&
+      tokens.some(({ low }, i) => {
+        if (low !== "other" || tokens[i - 1]?.low !== "the") return false;
+        let at = i + 1;
+        while (["adj", "num"].includes(tokens[at]?.tag ?? "")) at++;
+        // clothes 는 사전에 단수로 올라 있다
+        return (
+          tokens[at]?.tag === "noun" &&
+          (tokens[at].number === "pl" || /[^su]s$/.test(tokens[at].low))
+        );
+      });
+    if (series && !paired && !others) {
       // 가까운 «the first» 를 먼저, 없으면 one · two
       const near = (words: RegExp) =>
         sentences.findLastIndex(
@@ -335,7 +412,16 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         next: true,
         says: subject.text,
         about:
-          !person && !alone && options.length === 1 ? options[0].phrase : "",
+          !person &&
+          !alone &&
+          options.length === 1 &&
+          !leadsWith(sentences[to - 1], plural) &&
+          fits(options[0], tokens.slice(head + skip + 1))
+            ? // purple and yellow carrots — 앞의 꾸밈이 잘린 이름은 이름만 댄다
+              cutShort(sentences[to - 1].tokens, options[0])
+              ? options[0].word
+              : options[0].phrase
+            : "",
       });
     }
   });

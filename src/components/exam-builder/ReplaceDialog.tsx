@@ -2,7 +2,12 @@
 
 import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
-import type { ExamBuilderSource, ExamQuestionInfo } from "./types";
+import { MATH_EXAM_TERMS, withParticle } from "./terms";
+import {
+  sameFamilyClash,
+  type ExamBuilderSource,
+  type ExamQuestionInfo,
+} from "./types";
 import r from "./ReplaceDialog.module.css";
 
 /**
@@ -64,6 +69,7 @@ export default function ReplaceDialog<T>({
   onClose: () => void;
 }) {
   const head = source.info(original);
+  const terms = source.terms ?? MATH_EXAM_TERMS;
   const [layer, setLayer] = useState<Layer>("family");
   const [switched, setSwitched] = useState(false);
   const [tier, setTier] = useState(
@@ -80,12 +86,9 @@ export default function ReplaceDialog<T>({
   const [excludedFamilies] = useState(() =>
     excluded.filter((id) => id !== head.id),
   );
-  const blockedFamilies = new Set(
-    questions.flatMap((item) => {
-      const info = source.info(item);
-      return info.familyId && info.id !== head.id ? [info.familyId] : [];
-    }),
-  );
+  const placed = questions
+    .map((item) => source.info(item))
+    .filter((info) => info.id !== head.id);
   const [family, setFamily] = useState<Result<T>>();
   const [others, setOthers] = useState<Result<T>>();
   const othersKey = JSON.stringify([scopeIds, tier, query]);
@@ -202,13 +205,13 @@ export default function ReplaceDialog<T>({
   const sameFamily = (info: ExamQuestionInfo) =>
     !!info.familyId && info.familyId === head.familyId;
   const blocked = (info: ExamQuestionInfo) =>
-    !!info.familyId && blockedFamilies.has(info.familyId);
+    placed.some((other) => sameFamilyClash(info, other));
   const meta = (info: ExamQuestionInfo, index?: number) =>
     [
       shownLayer === "family" && index !== undefined
-        ? `같은 문항류 ${index + 2}/${(family?.total ?? 0) + 1}`
+        ? `같은 ${terms.family} ${index + 2}/${(family?.total ?? 0) + 1}`
         : sameFamily(info) && info.id !== head.id
-          ? "같은 문항류"
+          ? `같은 ${terms.family}`
           : "",
       info.difficulty || "난이도 미지정",
       info.format,
@@ -218,7 +221,7 @@ export default function ReplaceDialog<T>({
       .join(" · ");
   const scopeName = head.scopeLabel || "선택 범위";
   const othersTitle = sameScope
-    ? "같은 차시의 다른 문항"
+    ? `같은 ${terms.lesson}의 다른 문항`
     : "선택 범위의 다른 문항";
   const familyRule = !!head.familyId;
   const switchLayer = (next: Layer) => {
@@ -237,8 +240,8 @@ export default function ReplaceDialog<T>({
         <>
           <span className={r.footNote}>
             {familyRule
-              ? `${slot}번의 문항류는 남깁니다. 시험지의 다른 자리와 같은 문항류는 후보에서 뺍니다(D-111).`
-              : "«같은 문항류는 1문항만»이 꺼져 있어 다른 자리와 같은 문항류도 후보에 둡니다."}
+              ? `${slot}번의 ${withParticle(terms.family, ["은", "는"])} 남깁니다. 시험지의 다른 자리와 같은 ${withParticle(terms.family, ["은", "는"])} 후보에서 뺍니다${terms === MATH_EXAM_TERMS ? "(D-111)" : ""}.`
+              : `«같은 ${withParticle(terms.family, ["은", "는"])} 1문항만»이 꺼져 있어 다른 자리와 같은 ${terms.family}도 후보에 둡니다.`}
             {excludeRecent
               ? ` 최근 ${recentDays ?? 14}일 출제 문항도 뺐습니다.`
               : ""}
@@ -280,13 +283,13 @@ export default function ReplaceDialog<T>({
                     disabled={blocked(compareInfo)}
                     title={
                       blocked(compareInfo)
-                        ? "같은 문항류는 한 시험지에 1문항만 담습니다."
+                        ? `같은 ${withParticle(terms.family, ["은", "는"])} 한 시험지에 1문항만 담습니다.`
                         : undefined
                     }
                     onClick={() => onChoose(compare)}
                   >
                     {blocked(compareInfo)
-                      ? "같은 문항류 있음"
+                      ? `같은 ${terms.family} 있음`
                       : "이 문항으로 교체"}
                   </button>
                 </div>
@@ -308,7 +311,7 @@ export default function ReplaceDialog<T>({
                 aria-pressed={shownLayer === "family"}
                 onClick={() => switchLayer("family")}
               >
-                같은 문항류{" "}
+                같은 {terms.family}{" "}
                 <span className={r.num}>{family ? family.total : "…"}</span>
               </button>
               <button
@@ -353,9 +356,9 @@ export default function ReplaceDialog<T>({
             <small className={r.meta}>
               {shownLayer === "family"
                 ? familyRule || family?.total
-                  ? `${scopeName} · ${slot}번과 같은 문항류의 다른 변형입니다.`
-                  : `${scopeName} · ${slot}번은 같은 문항류가 없는 문항입니다.`
-                : `${sameScope ? scopeName : "선택 범위"} · ${tier || "전체 난이도"}${familyRule ? " · 다른 자리와 같은 문항류는 뺐습니다." : ""}`}
+                  ? `${scopeName} · ${slot}번과 같은 ${terms.family}의 다른 ${terms.sibling}입니다.`
+                  : `${scopeName} · ${slot}번은 같은 ${withParticle(terms.family, ["이", "가"])} 없는 문항입니다.`
+                : `${sameScope ? scopeName : "선택 범위"} · ${tier || "전체 난이도"}${familyRule ? ` · 다른 자리와 같은 ${withParticle(terms.family, ["은", "는"])} 뺐습니다.` : ""}`}
             </small>
           </div>
           {current?.error ? (
@@ -369,7 +372,7 @@ export default function ReplaceDialog<T>({
           ) : !list.length ? (
             <p className={r.empty}>
               {shownLayer === "family"
-                ? "같은 문항류의 남은 문항이 없습니다. 다른 문항 층에서 찾아 보세요."
+                ? `같은 ${terms.family}의 남은 문항이 없습니다. 다른 문항 층에서 찾아 보세요.`
                 : "조건에 맞는 남은 문항이 없습니다. 난이도를 바꿔 보세요."}
             </p>
           ) : (

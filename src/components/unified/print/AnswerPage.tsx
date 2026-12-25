@@ -2,7 +2,12 @@ import { memo, type CSSProperties } from "react";
 import { MathText, SolutionText } from "@/components/math/MathText";
 import { solutionWithoutRubric, splitSolutionSteps } from "@/lib/solutionSteps";
 import { fractionViewFor } from "../fractionDisplay";
-import { printPagePadding, scaledItemStyle } from "./geometry";
+import {
+  columnContentWidth,
+  printPagePadding,
+  scaledItemStyle,
+} from "./geometry";
+import { PieceClip } from "./PieceClip";
 import { A4_DIM } from "./tokens";
 import { BodyContainer } from "./templates/BodyContainer";
 import { ArithmeticRoundLabel } from "./templates/ProblemMeta";
@@ -102,10 +107,24 @@ export function AnswerSolution({
   options: PrintOptions;
   scale?: number;
   measureIndex?: number;
-  /** 단을 넘겨 이어 실을 때 이 단의 문장들. 없으면 전부. */
+  /** 단을 넘겨 이어 실을 때 이 단의 몫. 없으면 전부. */
   piece?: SolutionPiece;
 }) {
   const extract = problem.englishExtract;
+  if (piece?.px)
+    return (
+      <PieceClip
+        piece={{ from: piece.from, to: piece.to!, scale }}
+        width={columnContentWidth(
+          "jeongtong",
+          options.columns,
+          options.marginPreset,
+          "off",
+        )}
+      >
+        <AnswerSolution problem={problem} number={number} options={options} />
+      </PieceClip>
+    );
   return (
     <section
       className={s.solution}
@@ -118,7 +137,7 @@ export function AnswerSolution({
         <EnglishExtractAnswerSlot content={extract} part="heads" />
       ) : null}
       {piece?.from ? null : (
-        <div className={s.solutionAnswer}>
+        <div className={s.solutionAnswer} data-solution-number>
           <strong style={{ color: options.color }}>{number}.</strong>
           <AnswerValue problem={problem} />
         </div>

@@ -1,0 +1,34 @@
+{
+  "label": "gap4-middle-20261226-r15",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 그래프와 연립방정식의 해",
+      "typeKeys": ["gap-20261222|일차함수의 그래프와 연립방정식의 해|M2-118"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 그래프의 성질",
+      "typeKeys": ["gap-20261222|일차함수의 그래프의 성질|M2-124"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "해가 특수한 연립방정식",
+      "typeKeys": ["gap-20261222|해가 특수한 연립방정식|M2-126"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 그래프와 기울기",
+      "typeKeys": ["gap-20261222|일차함수의 그래프와 기울기|M2-128"],
+      "variants": 6
+    }
+  ]
+}

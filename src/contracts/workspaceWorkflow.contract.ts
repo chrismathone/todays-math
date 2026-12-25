@@ -9,6 +9,8 @@ export type DocumentWorkflow = {
   source: WorkspaceWorkflow["source"] | "arithmetic";
   step: WorkspaceWorkflowStep | "import" | "order" | "crop";
   sourceDocumentId?: string;
+  /** 영어 «시험지 만들기»가 지문 문항 은행에서 담았다 — 없으면 저장된 문제 세트 */
+  englishBank?: true;
 };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -52,7 +54,15 @@ export function documentWorkflow(
       : stored === "englishExtraction"
         ? "extraction"
         : stored;
-  if (kind === "draft") return parseWorkspaceWorkflow(payload.workflow);
+  if (kind === "draft") {
+    const workflow = parseWorkspaceWorkflow(payload.workflow);
+    // 표지의 정본은 `englishBankSheet.contract.ts` 의 `ENGLISH_BANK_SHEET_BUILDER` — 이 계약은 영어를 부르지 않는다
+    return workflow?.source === "bank" &&
+      stored === "englishDraft" &&
+      payload.builder === "englishBankExam"
+      ? { ...workflow, englishBank: true }
+      : workflow;
+  }
   if (
     kind === "arithmeticSheet" &&
     record(payload.presentation) &&

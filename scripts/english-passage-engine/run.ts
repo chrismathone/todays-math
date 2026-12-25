@@ -16,6 +16,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -28,7 +29,9 @@ import {
   drawIssues,
   GRAM,
   GUESS_ISSUE,
+  guessedBefore,
   guessedIn,
+  overGuessed,
   onlyGuess,
   withoutWeakGuess,
   type WeakPicks,
@@ -146,14 +149,49 @@ export const plannedScenarios = (root = READING_BANK_ROOT): Scenario[] =>
 /** 이름 칸이 생기기 전에 지은 글은 배정표의 이름을 받는다 — 없으면 고치는 요청문을 만들다 멈춘다(고1-1-35). */
 export const named = (slot: UnitSlot, planned: UnitSlot): UnitSlot =>
   slot.names ? slot : { ...slot, names: planned.names };
-/** 은행에 있는 모든 글 — 겹침을 보는 데 쓴다. */
-export function allRecords(): UnitRecord[] {
-  return batchDirs(READING_BANK_ROOT).flatMap((dir) => {
-    const grade = path.basename(path.dirname(dir));
+/** 은행에 있는 모든 글 — 겹침을 보는 데 쓴다. 다른 세션이 쓰는 중인 임시 파일(`.json.tmp`)은 보지 않는다. */
+export function allRecords(root = READING_BANK_ROOT): UnitRecord[] {
+  return batchDirs(root).flatMap((dir) => {
+    const grade = path.basename(path.dirname(dir)).normalize("NFC");
     return readdirSync(dir)
-      .filter((name) => name.normalize("NFC").startsWith(`${grade}-`))
+      .filter((name) => {
+        const plain = name.normalize("NFC");
+        return plain.startsWith(`${grade}-`) && plain.endsWith(".json");
+      })
       .map((name) => readJson<UnitRecord>(path.join(dir, name))!);
   });
+}
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+/**
+ * 한 번에 하나만 — 학년마다 세션을 따로 돌리면(12-25) 같은 때에 짠 글감이 서로를 못 봐 겹친다. 잠근 프로세스가 죽었으면 치우고 잇는다.
+ */
+export async function oneAtATime<T>(
+  file: string,
+  run: () => Promise<T>,
+  wait = 5000,
+): Promise<T> {
+  for (;;)
+    try {
+      writeFileSync(file, String(process.pid), { flag: "wx" });
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      const holder = existsSync(file) ? Number(readFileSync(file, "utf8")) : 0;
+      if (holder && !alive(holder)) rmSync(file, { force: true });
+      else await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  try {
+    return await run();
+  } finally {
+    rmSync(file, { force: true });
+  }
 }
 
 const examIndex = () => {
@@ -257,6 +295,16 @@ export class BatchRun {
     );
     const open = slots.filter(({ id }) => !saved.has(id));
     if (!open.length) return saved;
+    return oneAtATime(
+      path.join(READING_BANK_ROOT, "_shared/scenarios.lock"),
+      () => this.makeScenarios(file, saved, open),
+    );
+  }
+  private async makeScenarios(
+    file: string,
+    saved: Map<string, Scenario>,
+    open: UnitSlot[],
+  ) {
     const used = [
       ...plannedScenarios().filter(({ id }) => !saved.has(id)),
       ...saved.values(),
@@ -498,10 +546,20 @@ export class BatchRun {
           issues.push(
             `${item.q ? `문항 ${item.q}` : "글"}: [${REVIEW_KINDS[item.kind]}] ${item.problem} → ${item.fix}`,
           );
-      const guessed = guessedIn(issues);
+      const flagged = guessedIn(issues);
+      const guessed = [
+        ...new Set([...flagged, ...guessedBefore(record.rounds, draft)]),
+      ].filter((q) => slot.questions.some((one) => one.q === q));
       const weak = guessed.length
         ? await this.weakPicks(slot, draft, guessed)
         : undefined;
+      for (const picks of weak ?? [])
+        if (overGuessed(picks) && !flagged.includes(picks.q)) {
+          const { type } = slot.questions.find(({ q }) => q === picks.q)!;
+          issues.push(
+            `문항 ${picks.q}(${typeSpec(type).ko}): ${GUESS_ISSUE} — 글 없이 ${picks.of}번 가운데 ${picks.hits}번 답을 맞혔다. 보기의 넓이 · 꼴 · 상식으로 드러나는 것이 없게 보기를 다시 쓴다.`,
+          );
+        }
       const left = withoutWeakGuess(issues, weak ?? []);
       const fine = !left.length;
       const fixes = record.fixes + (fine ? 0 : 1);

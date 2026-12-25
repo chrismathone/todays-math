@@ -249,6 +249,105 @@ describe("answer row and solution pagination", () => {
     expect(pages.map((page) => page.solutionIndices)).toEqual([[0], [1]]);
     expect(pages[1].pieces).toEqual([undefined]);
   });
+  describe("영어 해설 — 글줄 사이 어디서나 이어 싣는다 (원장님 2026-12-26 «정답지 이어 싣기로 줄이고»)", () => {
+    // 10px 글줄 n 개 — 자를 자리는 화소(y)뿐이고 문장 수(step)가 없다
+    const lines = (n: number) => ({
+      lines: n,
+      cuts: Array.from({ length: n - 1 }, (_, i) => ({
+        y: (i + 1) * 10,
+        lines: i + 1,
+      })),
+    });
+    const english = (index: number, n: number) => ({
+      index,
+      height: n * 10,
+      flow: lines(n),
+      anywhere: true,
+    });
+
+    it("한 단에 들어가는 해설도 남은 자리만큼 싣고 나머지를 다음 쪽으로 잇는다", () => {
+      const pages = paginateAnswerPages(
+        [],
+        [english(0, 5), english(1, 9), english(2, 3)],
+        config,
+      );
+      expect(pages.map((page) => [page.solutionIndices, page.pieces])).toEqual([
+        [
+          [0, 1],
+          [undefined, { from: 0, to: 40, px: true }],
+        ],
+        [
+          [1, 2],
+          [{ from: 40, to: 90, px: true }, undefined],
+        ],
+      ]);
+      expect(pages.flatMap((page) => page.scales).every((s) => s === 1)).toBe(
+        true,
+      );
+    });
+    it("한 줄만 남기거나 한 줄만 넘기지 않는다", () => {
+      // 남은 자리 10px — 한 줄뿐이라 통째로 다음 쪽
+      expect(
+        paginateAnswerPages([], [english(0, 8), english(1, 5)], config).map(
+          (page) => page.solutionIndices,
+        ),
+      ).toEqual([[0], [1]]);
+      // 남은 자리 40px 에 5줄 — 네 줄을 실으면 한 줄만 넘어가므로 세 줄에서 자른다
+      expect(
+        paginateAnswerPages([], [english(0, 5), english(1, 5)], config)[0]
+          .pieces,
+      ).toEqual([undefined, { from: 0, to: 30, px: true }]);
+    });
+    it("채점표 아래 남은 자리와 2단의 오른쪽 단도 채운다", () => {
+      const pages = paginateAnswerPages(
+        packAnswerRows([metrics(true, 1, 40)]),
+        [english(0, 13)],
+        { ...config, columns: 2 },
+      );
+      // 채점표 40 + 제목 20 → 단마다 40px
+      expect(
+        pages.map((page) => [
+          page.solutionIndices,
+          page.splitIndex,
+          page.pieces,
+        ]),
+      ).toEqual([
+        [
+          [0, 0],
+          1,
+          [
+            { from: 0, to: 40, px: true },
+            { from: 40, to: 80, px: true },
+          ],
+        ],
+        [[0], 1, [{ from: 80, to: 130, px: true }]],
+      ]);
+    });
+    it("모든 글줄이 빠짐없이 한 번씩 실린다", () => {
+      const solutions = [7, 23, 4, 11, 2, 30, 9].map((n, i) => english(i, n));
+      for (const columns of [1, 2] as const) {
+        const drawn = new Map<number, [number, number][]>();
+        for (const page of paginateAnswerPages([], solutions, {
+          ...config,
+          columns,
+        }))
+          page.solutionIndices.forEach((index, offset) => {
+            const piece = page.pieces![offset];
+            const { height } = solutions[index];
+            drawn.set(index, [
+              ...(drawn.get(index) ?? []),
+              [piece?.from ?? 0, piece?.to ?? height],
+            ]);
+          });
+        for (const { index, height } of solutions) {
+          const spans = drawn.get(index)!;
+          expect(spans[0][0]).toBe(0);
+          expect(spans.at(-1)![1]).toBe(height);
+          spans.slice(1).forEach(([from], i) => expect(from).toBe(spans[i][1]));
+        }
+      }
+    });
+  });
   it("해설 사이는 문제 여백을 좁게 골라도 28px 이상", () => {
     expect(solutionGap(0)).toBe(28);
     expect(solutionGap(60)).toBe(60);

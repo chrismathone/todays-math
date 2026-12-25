@@ -14,13 +14,14 @@ import type {
   ExamCondition,
   ExamConditionInput,
 } from "@/contracts/examCondition.contract";
-import type {
-  ExamAllocation,
-  ExamBuilderProps,
-  ExamBuilderSource,
-  ExamBuilderStep,
-  ExamSavedSelection,
-  ExamScope,
+import {
+  sameFamilyClash,
+  type ExamAllocation,
+  type ExamBuilderProps,
+  type ExamBuilderSource,
+  type ExamBuilderStep,
+  type ExamSavedSelection,
+  type ExamScope,
 } from "./types";
 import {
   ApplyReport,
@@ -64,6 +65,7 @@ import {
   sortReviewQuestions,
   type ReviewSort,
 } from "./reviewSort";
+import { MATH_EXAM_TERMS, withParticle } from "./terms";
 import s from "./ExamBuilder.module.css";
 
 export default function ExamBuilder<T>({
@@ -107,6 +109,9 @@ export default function ExamBuilder<T>({
   }
   // W4 «구성 조건» — 출처가 지원할 때만(수학). 처음에는 총 문항 · 난이도 모두 지정 없음, 최근 출제 빼기는 켬.
   const conditions = source.conditions;
+  const terms = source.terms ?? MATH_EXAM_TERMS;
+  const sortLabel = (value: ReviewSort, label: string) =>
+    value === "scope" ? `${terms.order} 순` : label;
   const [applied, setApplied] = useState<AppliedConditions>(() => ({
     total: null,
     ladder: emptyLadder(conditions?.ladder ?? []),
@@ -777,7 +782,7 @@ export default function ExamBuilder<T>({
       (item) => !Number.isFinite(source.info(item).scopeOrder),
     ).length;
     if (reviewSort === "scope" && unknownScopes === questions.length) {
-      setNotice("단원 정보를 확인한 뒤 정렬해 주세요.");
+      setNotice(`${terms.order} 정보를 확인한 뒤 정렬해 주세요.`);
       return;
     }
     const next = sortReviewQuestions(
@@ -786,9 +791,10 @@ export default function ExamBuilder<T>({
       reviewSort,
       difficulties,
     );
-    const label = REVIEW_SORT_OPTIONS.find(
-      (option) => option.value === reviewSort,
-    )!.label;
+    const label = sortLabel(
+      reviewSort,
+      REVIEW_SORT_OPTIONS.find((option) => option.value === reviewSort)!.label,
+    );
     if (!change(next)) return;
     setReviewPage(0);
     setNotice(
@@ -797,7 +803,7 @@ export default function ExamBuilder<T>({
           ? `현재 문항은 이미 ${label}입니다.`
           : `${label}으로 ${questions.length}문항을 정렬했습니다.`,
         reviewSort === "scope" && unknownScopes
-          ? `단원 미확인 ${unknownScopes}문항은 뒤에 두었습니다.`
+          ? `${terms.order} 미확인 ${unknownScopes}문항은 뒤에 두었습니다.`
           : "",
       ]
         .filter(Boolean)
@@ -849,7 +855,7 @@ export default function ExamBuilder<T>({
         existing.id !== picker.replaceId &&
         ((added.questionId && existing.questionId === added.questionId) ||
           existing.id === added.id ||
-          (!!added.familyId && existing.familyId === added.familyId))
+          sameFamilyClash(added, existing))
       );
     });
     let done = false;
@@ -1483,6 +1489,7 @@ export default function ExamBuilder<T>({
           id={scopePickerId}
           navigation={source.scopeNavigation}
           onBrowse={browseScopes}
+          names={terms}
           retryRequest={retry}
           scopes={scopes}
           selected={allocations.map((row) => row.scopeId)}
@@ -1559,6 +1566,7 @@ export default function ExamBuilder<T>({
                     : undefined
                 }
                 ladder={conditions.ladder}
+                lesson={terms.lesson}
                 recentDays={conditions.recentDays}
                 disabled={actionsDisabled}
                 sourceControls={scopeControls}
@@ -1699,8 +1707,10 @@ export default function ExamBuilder<T>({
               <header className={s.panelHeader}>
                 {source.requireScopeCounts ? (
                   <>
-                    <h2>차시별 배정표</h2>
-                    <small>{allocations.length}차시 선택</small>
+                    <h2>{terms.lesson}별 배정표</h2>
+                    <small>
+                      {`${allocations.length}${terms.lessonCounter} 선택`}
+                    </small>
                   </>
                 ) : (
                   <strong>
@@ -2081,7 +2091,7 @@ export default function ExamBuilder<T>({
               ) : (
                 <p className={s.empty}>
                   {source.requireScopeCounts
-                    ? "출제할 차시를 골라 주세요."
+                    ? `출제할 ${withParticle(terms.lesson, ["을", "를"])} 골라 주세요.`
                     : scopes.length
                       ? "왼쪽에서 출제할 범위를 체크하고 문항 수를 정해 주세요."
                       : "선택할 출제 범위가 없습니다. 등록된 자료를 확인해 주세요."}
@@ -2229,7 +2239,7 @@ export default function ExamBuilder<T>({
                       >
                         {REVIEW_SORT_OPTIONS.map(({ value, label }) => (
                           <option key={value} value={value}>
-                            {label}
+                            {sortLabel(value, label)}
                           </option>
                         ))}
                       </select>
@@ -2253,7 +2263,7 @@ export default function ExamBuilder<T>({
                       <th>순서</th>
                       <th>형식</th>
                       <th>난이도</th>
-                      <th>유형명·차시</th>
+                      <th>{terms.itemHeading}</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -13,6 +13,7 @@ import middlePhrases from "./data/middlePhrases.json";
 import middleWords from "./data/middleWords.json";
 import { NOT_IN_CLASS, NOT_IN_MIDDLE } from "./notInClass";
 import type { Length, LengthKey, Template } from "./plan";
+import { FIRST_ROUND } from "./rounds";
 import {
   grammarTopics,
   MIDDLE_GRADES,
@@ -90,7 +91,8 @@ const pool = (
 /**
  * 한 묶음 60문항 — 객관식 50 · 서술형 10. 내신은 글 하나에 문항 셋에서 다섯이 붙으므로 절반이 묶음 글이다. 순서 · 문장 넣기 ·
  * 요약은 중학교 시험에 드물어 하나씩만 두고, 그 난이도는 묶음마다 하 → 중 → 상으로 돈다(늘 같으면 묶음을 아무리 지어도 빈 칸이
- * 남는다). 함축 의미는 단원표에 있는 중3 에만 내고, 중3 은 그 자리에 도표 · 어색한 말을 번갈아 둔다.
+ * 남는다). 함축 의미는 단원표에 있는 중3 에만 내고, 중3 은 그 자리에 도표 · 어색한 말을 번갈아 둔다. 둘째 바퀴에는 첫 바퀴에서
+ * 얇았던 도표 · 요지 · 요약문 완성(중3 은 함축 의미도)을 뒤에 더한다.
  */
 export function middleBatch(grade: MiddleGrade, batch: number): Template[] {
   const lap = batch - 1;
@@ -98,6 +100,33 @@ export function middleBatch(grade: MiddleGrade, batch: number): Template[] {
   const turn = (first: PassageLevel, by = lap): PassageLevel =>
     LMH[(LMH.indexOf(first) + by) % LMH.length];
   const pair = third ? Math.floor(lap / 2) : lap;
+  /** 앞에서 내지 않은 난이도 */
+  const rest = (used: PassageLevel[]) =>
+    LMH.filter((level) => !used.includes(level));
+  const implied = third && lap % 2 === 0;
+  const more: Template[] =
+    batch <= FIRST_ROUND
+      ? []
+      : [
+          ...single("chart", rest(implied ? [] : [turn("low", pair)]), {
+            textType: "chart",
+            length: "short",
+          }),
+          ...(third
+            ? single(
+                "implication",
+                rest(implied ? [turn("mid", pair), turn("high", pair)] : []),
+              )
+            : []),
+          ...single("gist", [turn("high")]),
+          pool(
+            [
+              ["gist", turn("low")],
+              ["summary_writing", turn("low")],
+            ],
+            { textCount: 2, length: "pair" },
+          ),
+        ];
   return [
     ...single("purpose", LMH, { textType: "letter", length: "short" }),
     ...single("mood", LMH, { textType: "narrative", length: "short" }),
@@ -109,7 +138,7 @@ export function middleBatch(grade: MiddleGrade, batch: number): Template[] {
     ...single("irrelevant", LMH),
     ...single("order", [turn("mid")]),
     ...single("insertion", [turn("mid")]),
-    ...(third && lap % 2 === 0
+    ...(implied
       ? single("implication", [turn("mid", pair), turn("high", pair)])
       : [
           ...single("chart", [turn("low", pair)], {
@@ -186,6 +215,7 @@ export function middleBatch(grade: MiddleGrade, batch: number): Template[] {
       ],
       { textCount: 2, length: "pair" },
     ),
+    ...more,
   ];
 }
 
