@@ -857,6 +857,33 @@
       "rpmMinor": "무리수와 실수",
       "rpmType": "M3-134",
       "rpmTitle": "무리수와 유리수를 두 끝으로 하는 범위에 있지 않은 수"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-135",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-135",
+      "rpmTitle": "문자로 둔 근호와 무리수의 대입"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-136",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-136",
+      "rpmTitle": "분모를 유리화한 수의 정수 부분과 소수 부분"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-137",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-137",
+      "rpmTitle": "곱셈 공식으로 구하는 무리수 식의 값"
     }
   ]
 }
