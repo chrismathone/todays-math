@@ -1,0 +1,34 @@
+{
+  "label": "gap4-middle-20261226-r7",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "typeKeys": ["gap-20261222|인수분해|M3-140"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차방정식의 활용",
+      "typeKeys": ["gap-20261222|이차방정식의 활용|M3-128"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "typeKeys": ["gap-20261222|이차함수와 그래프|M3-121"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수의 최댓값과 최솟값",
+      "typeKeys": ["gap-20261222|이차함수의 최댓값과 최솟값|M3-147"],
+      "variants": 12
+    }
+  ]
+}

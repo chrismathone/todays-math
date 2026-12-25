@@ -1,0 +1,1097 @@
+/**
+ * 중학 보강 4차 2차 — 중3-1 그림 유형 둘째 묶음 M3-140 · M3-128 · M3-121 · M3-147
+ * (규칙 fix-mid2a ~ fix-mid5a).
+ *
+ * 🔴 줄마다 수를 적은 **고정 목록** — 줄의 차례가 적재기가 모으는 차례다.
+ * 🔴 오답은 이름 붙은 실수를 끝까지 계산한 값만 쓴다. 범위 안의 것이 넷이 안 되면 단답형만.
+ * 🔴 보기는 «값이 될 수 있는 범위 안의 실수»로만(총괄 msg_3fe74b80ef4b).
+ * 🔴 꼴의 여섯은 그림의 비가 모두 다르다(닮음 · 뒤집은 그림 · 근호 안만 바꾼 것은 같은 문항 — msg_b1d94bd3b0b7 ②).
+ * 🔴 꼴의 여섯 가운데 정답이 같은 크기 자리에 놓인 것은 넷 이하(fix-mid5a 11).
+ * 🔴 해설의 등식은 양변의 값이 같다(`solutionEquations` 시험).
+ * 🔴 그림은 FigureSpec v2 — 치수선은 꼭짓점에서 꼭짓점 · 라벨이 선과 겹치지 않음 · 답이 그림에 없다 ·
+ *    근호 · 수식 라벨은 엔진의 수식 조판(`$…$`)으로 발문과 같은 차례.
+ * 🔴 상황 · 수치는 우리가 지었다 — 기출 · 문제집의 문장과 수를 옮기지 않는다.
+ *
+ * | 단원 | 쓸 수 있는 도구 | 쓰면 안 되는 도구 |
+ * |---|---|---|
+ * | 인수분해 | 공통인수 · 합차 · 항을 묶어 인수분해 · 중2 의 피타고라스 정리 · 근호의 계산 | 이차방정식 |
+ * | 이차방정식의 활용 | 제곱근 · 인수분해로 푸는 이차방정식 · 피타고라스 정리 · 원의 넓이 | 이차함수 |
+ * | 이차함수와 그래프 | y=ax² 의 그래프 · 그래프 위의 점 · 제곱근 | 꼭짓점 이동 · 최댓값 |
+ * | 이차함수의 최댓값과 최솟값 | 완전제곱식으로 고친 꼴 · 꼭짓점 · 두 근으로 둔 식 | 미분 |
+ */
+import { M } from "../chooseShared";
+import type { TypeEntry } from "../types";
+import {
+  type Built,
+  fixedCatalog,
+  lin,
+  type Named,
+  near,
+  type Opt,
+  pn,
+  type WrongOpt,
+} from "./midKit";
+import { midGapEntry } from "./shared";
+
+// ───────────────────────────── 공용 ─────────────────────────────
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+const r4 = (v: number) => Math.round(v * 1e6) / 1e6;
+type XY = readonly [number, number];
+const CM = "\\,\\mathrm{cm}";
+const MT = "\\,\\mathrm{m}";
+
+/** √N 을 가장 간단히 — [바깥, 안] */
+function simp(N: number): [number, number] {
+  let out = 1;
+  let inn = N;
+  for (let f = 2; f * f <= inn; f += 1)
+    while (inn % (f * f) === 0) {
+      inn /= f * f;
+      out *= f;
+    }
+  return [out, inn];
+}
+/** √N 을 간단히 한 글 */
+function sq(N: number): string {
+  const [o, i] = simp(N);
+  return i === 1 ? `${o}` : `${o === 1 ? "" : o}\\sqrt{${i}}`;
+}
+/** r + s√N 의 글(정수 r, s) */
+function sur(r: number, s: number, N: number): string {
+  const [o, i] = simp(N);
+  const c = s * o;
+  if (i === 1) return `${r + c}`;
+  if (c === 0) return `${r}`;
+  const rad = `${c === 1 ? "" : c === -1 ? "-" : c}\\sqrt{${i}}`;
+  if (r === 0) return rad;
+  return `${r}${c > 0 ? "+" : ""}${rad}`;
+}
+const surV = (r: number, s: number, N: number) => r + s * Math.sqrt(N);
+/** (r + √N)/2 의 글 */
+function halfSur(r: number, N: number): Opt {
+  const [o, i] = simp(N);
+  const v = (r + Math.sqrt(N)) / 2;
+  if (i === 1) return { tex: fr(r + o, 2), v };
+  if (r % 2 === 0 && o % 2 === 0) return { tex: sur(r / 2, o / 2, i), v };
+  return { tex: `\\dfrac{${sur(r, o, i)}}{2}`, v };
+}
+/** 분수 p/q 의 글 */
+function fr(p: number, q: number): string {
+  const g = gcd(p, q);
+  const [a, b] = [p / g, q / g];
+  const s = a * b < 0 ? "-" : "";
+  return Math.abs(b) === 1
+    ? `${a / b}`
+    : `${s}\\dfrac{${Math.abs(a)}}{${Math.abs(b)}}`;
+}
+/** 유리수 [분자, 분모] */
+type Q = readonly [number, number];
+const qv = ([p, q]: Q) => p / q;
+const qt = ([p, q]: Q) => fr(p, q);
+const qmul = (a: Q, b: Q): Q => {
+  const [p, q] = [a[0] * b[0], a[1] * b[1]];
+  const g = gcd(p, q) || 1;
+  return [p / g, q / g];
+};
+const qdiv = (a: Q, b: Q): Q => qmul(a, [b[1], b[0]]);
+const qO = (q: Q): Opt => ({ tex: qt(q), v: qv(q) });
+
+/** 이름 붙은 실수의 보기 — 값이 범위 (lo, hi) 안이고 정답과 다른 것만, 앞에서부터 넷. 넷이 안 되면 빈 목록. */
+function wrongsIn(
+  right: Opt,
+  wrong: readonly WrongOpt[],
+  lo: number,
+  hi: number,
+): string[] {
+  const seen: Opt[] = [right];
+  const out: string[] = [];
+  for (const w of wrong) {
+    if (!(w.v > lo + 1e-9 && w.v < hi - 1e-9)) continue;
+    if (seen.some((s) => near(s.v, w.v) || s.tex === w.tex)) continue;
+    seen.push(w);
+    out.push(M(w.tex));
+    if (out.length === 4) return out;
+  }
+  return [];
+}
+const namedOf = (w: readonly WrongOpt[]): Named[] =>
+  w.map((x) => ({ name: x.name, v: x.v }));
+const unit = (xs: string[], u: string) =>
+  xs.map((x) => x.replace(/\$$/, `${u}$`));
+
+/** 좌표를 위가 + 인 수학 좌표로 받아 그림 좌표(아래가 +)로 적는 판 */
+class Sheet {
+  private points: Record<string, unknown> = {};
+  private segments: Record<string, unknown> = {};
+  private arcs: Record<string, unknown> = {};
+  private labels: Record<string, unknown> = {};
+  private dimensions: Record<string, unknown> = {};
+  private regions: Record<string, unknown> = {};
+  private angles: Record<string, unknown> = {};
+  private circles: Record<string, unknown> = {};
+  constructor(
+    private readonly ux: number,
+    private readonly uy: number = ux,
+  ) {}
+  at([x, y]: XY): [number, number] {
+    return [r4(x * this.ux), r4(-y * this.uy)];
+  }
+  point(name: string, p: XY, dot = false) {
+    const [x, y] = this.at(p);
+    this.points[name] = dot ? { x, y, dot: true } : [x, y];
+  }
+  line(name: string, a: XY, b: XY, opt: Record<string, unknown> = {}) {
+    this.point(`${name}s`, a);
+    this.point(`${name}e`, b);
+    this.segments[name] = { points: [`${name}s`, `${name}e`], ...opt };
+  }
+  join(a: string, b: string, opt: Record<string, unknown> = {}) {
+    this.segments[a + b] = { points: [a, b], ...opt };
+  }
+  label(name: string, text: string, at: Record<string, unknown> = {}) {
+    this.labels[name] = { text, ...at };
+  }
+  dim(name: string, a: string, b: string, label: string, opt = {}) {
+    this.dimensions[name] = {
+      points: [a, b],
+      label,
+      stroke: "dot",
+      bow: 0.1,
+      ...opt,
+    };
+  }
+  region(name: string, ring: readonly string[], fill = "#e8eef8") {
+    this.regions[name] = {
+      boundary: ring.map((p, i) => ({
+        seg: [p, ring[(i + 1) % ring.length]],
+      })),
+      fill,
+    };
+  }
+  regionRaw(name: string, boundary: unknown[], fill = "#e8eef8") {
+    this.regions[name] = { boundary, fill };
+  }
+  right(name: string, vertex: string, a: string, b: string) {
+    this.angles[name] = { vertex, points: [a, b], right: true };
+  }
+  circle(name: string, center: string, radius: number) {
+    this.circles[name] = { center, radius: r4(radius * this.ux), draw: false };
+  }
+  arc(name: string, spec: Record<string, unknown>) {
+    this.arcs[name] = spec;
+  }
+  /** 중심 `c`, 반지름 `len` 인 호 — 각 `deg`(도)의 점 `from` 에서 수직선 위의 점 `end` 까지 */
+  sweep(
+    name: string,
+    c: XY,
+    len: number,
+    from: string,
+    deg: number,
+    to: 0 | 180,
+    end: string,
+  ) {
+    const mid = (((deg + to) / 2) * Math.PI) / 180;
+    this.point(`${name}m`, [
+      c[0] + len * Math.cos(mid),
+      c[1] + len * Math.sin(mid),
+    ]);
+    this.arcs[name] = {
+      from,
+      through: `${name}m`,
+      to: end,
+      dash: "4 3",
+      stroke_width: 0.8,
+    };
+  }
+  /** 곡선 — 촘촘한 꺾은선 */
+  curve(name: string, f: (x: number) => number, x0: number, x1: number) {
+    const STEPS = 40;
+    for (let i = 0; i <= STEPS; i += 1) {
+      const x = x0 + ((x1 - x0) * i) / STEPS;
+      this.point(`${name}${i}`, [x, f(x)]);
+      if (i > 0) this.join(`${name}${i - 1}`, `${name}${i}`);
+    }
+  }
+  spec(): Record<string, unknown> {
+    return {
+      version: 2,
+      points: this.points,
+      segments: this.segments,
+      ...(Object.keys(this.arcs).length ? { arcs: this.arcs } : {}),
+      ...(Object.keys(this.circles).length ? { circles: this.circles } : {}),
+      ...(Object.keys(this.dimensions).length
+        ? { dimensions: this.dimensions }
+        : {}),
+      ...(Object.keys(this.regions).length ? { regions: this.regions } : {}),
+      ...(Object.keys(this.angles).length ? { angles: this.angles } : {}),
+      labels: this.labels,
+    };
+  }
+}
+
+// ───────────────────────────── M3-140 인수분해 — 모눈 위의 정사각형 ─────────────────────────────
+
+const CELL = 28;
+const UNDER = { dx: 0, dy: 15 };
+/** 수직선 위 꼭짓점에서 오른쪽 위로 (p, q) 만큼 간 변을 가진 정사각형 */
+type Tilt = readonly [number, number];
+const areaOf = ([p, q]: Tilt) => p * p + q * q;
+const reachOf = (t: Tilt) => Math.ceil(Math.sqrt(areaOf(t)) + 0.15);
+/** 「√(p²+q²)=√m」 — 간단히 할 수 있으면 한 번 더 */
+const sideEq = ([p, q]: Tilt) => {
+  const [i, j] = [Math.max(p, q), Math.min(p, q)];
+  const m = areaOf([p, q]);
+  const easy = sq(m);
+  const raw = `\\sqrt{${m}}`;
+  return `\\sqrt{${i}^{2}+${j}^{2}}=${raw}${easy === raw ? "" : `=${easy}`}`;
+};
+
+/**
+ * 모눈 위 기운 정사각형들 — `left` 는 왼쪽 변(밑점 → 둘째 꼭짓점)을 왼쪽으로, `right` 는 넷째 꼭짓점 쪽 변을
+ * 오른쪽으로 돌려 수직선에 내린 점. 밑점 이름은 «A(−1)» 꼴로 좌표를 함께 적는다.
+ */
+function gridSquares(
+  squares: readonly {
+    at: number;
+    tilt: Tilt;
+    names: readonly [string, string, string, string];
+    left?: string;
+    right?: string;
+  }[],
+) {
+  const sheet = new Sheet(CELL);
+  const lo = Math.min(...squares.map((s) => s.at - reachOf(s.tilt)));
+  const hi = Math.max(...squares.map((s) => s.at + reachOf(s.tilt)));
+  const top = Math.max(...squares.map((s) => s.tilt[0] + s.tilt[1])) + 1;
+  const faint = { stroke_width: 0.6, dash: "1.5 2" };
+  for (let x = lo; x <= hi; x += 1)
+    sheet.line(`v${x - lo}`, [x, 0], [x, top], faint);
+  for (let y = 1; y <= top; y += 1)
+    sheet.line(`h${y}`, [lo, y], [hi, y], faint);
+  sheet.line("axis", [lo - 0.6, 0], [hi + 0.6, 0], {
+    arrows: "both",
+    stroke_width: 1,
+  });
+  for (const { at, tilt, names, left, right } of squares) {
+    const [p, h] = tilt;
+    const len = Math.sqrt(areaOf(tilt));
+    const [base, L, T, R] = names;
+    sheet.point(base, [at, 0], true);
+    sheet.point(L, [at - h, p]);
+    sheet.point(T, [at + p - h, p + h]);
+    sheet.point(R, [at + p, h]);
+    sheet.join(base, L);
+    sheet.join(L, T);
+    sheet.join(T, R);
+    sheet.join(R, base);
+    sheet.label(L, L, { position: "NW" });
+    sheet.label(T, T, { position: p > h ? "NE" : "NW" });
+    sheet.label(R, R, { position: "NE" });
+    sheet.label(base, M(`\\mathrm{${base}}(${at})`), UNDER);
+    const deg = (y: number, x: number) => (Math.atan2(y, x) * 180) / Math.PI;
+    if (left) {
+      sheet.point(left, [at - len, 0], true);
+      sheet.sweep(`c${left}`, [at, 0], len, L, deg(p, -h), 180, left);
+      sheet.label(left, left, UNDER);
+    }
+    if (right) {
+      sheet.point(right, [at + len, 0], true);
+      sheet.sweep(`c${right}`, [at, 0], len, R, deg(h, p), 0, right);
+      sheet.label(right, right, UNDER);
+    }
+  }
+  return sheet.spec();
+}
+
+/**
+ * 057 `pair` — 두 정사각형 ABCD, EFGH 의 변을 돌려 내린 P(a) = A − √m₁, Q(b) = E + √m₂ 에서
+ * ab + βa + αb + αβ = (a + α)(b + β) = (−√m₁)(√m₂) (α = −A, β = −E). 항을 묶어 인수분해하지 않으면 근호가 엉킨다.
+ * 점 P 를 A 의 오른쪽에 잡는 실수가 핵심. 값의 범위: 실수 전체.
+ */
+type PairRow = {
+  tag: "pair";
+  t1: Tilt;
+  t2: Tilt;
+  A: number;
+  /** 두 밑점 사이 */
+  d: number;
+};
+function pairFrom({ t1, t2, A, d }: PairRow): Built {
+  const E = A + d;
+  if (A === 0 || E === 0) throw new Error(`밑점이 원점이면 항이 사라진다`);
+  const [m1, m2] = [areaOf(t1), areaOf(t2)];
+  const N = m1 * m2;
+  const [al, be] = [-A, -E];
+  const expr = lin([
+    [1, "ab"],
+    [be, "a"],
+    [al, "b"],
+    [al * be, ""],
+  ]);
+  const right: Opt = { tex: sur(0, -1, N), v: surV(0, -1, N) };
+  const L1 = t1[0] + t1[1];
+  const L2 = t2[0] + t2[1];
+  const wrong: WrongOpt[] = [
+    {
+      name: "점 P 를 A 의 오른쪽에 잡음",
+      tex: sur(0, 1, N),
+      v: surV(0, 1, N),
+    },
+    {
+      name: "변의 길이를 가로 · 세로 눈금의 합으로 봄",
+      tex: `${-L1 * L2}`,
+      v: -L1 * L2,
+    },
+    { name: "넓이를 변의 길이로 봄", tex: `${-N}`, v: -N },
+    {
+      name: "묶을 때 상수항을 한 번 더 더함",
+      tex: sur(al * be, -1, N),
+      v: surV(al * be, -1, N),
+    },
+  ];
+  const aT = lin([
+    [1, "a"],
+    [al, ""],
+  ]);
+  const bT = lin([
+    [1, "b"],
+    [be, ""],
+  ]);
+  return {
+    key: `pair|${t1}|${t2}|${A}|${d}`,
+    tag: "pair",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["점 P 를 A 의 오른쪽에 잡음"],
+    body: {
+      content: `그림은 한 눈금의 길이가 $1$인 모눈종이 위에 수직선과 두 정사각형 ABCD, EFGH를 그린 것이다. 두 점 A, E에 대응하는 수는 각각 $${A}$, $${E}$이고 $\\overline{AB}=\\overline{AP}$, $\\overline{EH}=\\overline{EQ}$이다. 두 점 P, Q에 대응하는 수를 각각 $a$, $b$라고 할 때, $${expr}$의 값을 구하시오.`,
+      answer: M(right.tex),
+      distractors: wrongsIn(right, wrong, -Infinity, Infinity),
+      solution: [
+        `피타고라스 정리에 의하여 $\\overline{AB}=${sideEq(t1)}$, $\\overline{EH}=${sideEq(t2)}$이다.`,
+        `점 P 는 점 A 에서 왼쪽으로, 점 Q 는 점 E 에서 오른쪽으로 떨어져 있으므로 $a=${sur(A, -1, m1)}$, $b=${sur(E, 1, m2)}$이다.`,
+        `$${expr}=(${aT})(${bT})$이고 $${aT}=${sur(0, -1, m1)}$, $${bT}=${sq(m2)}$이다.`,
+        `따라서 구하는 값은 $(${sur(0, -1, m1)})\\times ${sq(m2)}=${right.tex}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { A, E, m1, m2 },
+      figureSpec: gridSquares([
+        { at: A, tilt: t1, names: ["A", "B", "C", "D"], left: "P" },
+        { at: E, tilt: t2, names: ["E", "F", "G", "H"], right: "Q" },
+      ]),
+    },
+  };
+}
+
+/**
+ * 040 넓힘 `one` — 정사각형 ABCD 하나의 두 변을 양쪽으로 돌려 내린 P(a) = A − √m, Q(b) = A + √m.
+ *  · `sq`: a² − b² = (a+b)(a−b) = 2A × (−2√m)
+ *  · `cube`: a²b − ab² = ab(a−b) = (A² − m) × (−2√m)
+ * a − b 의 부호를 거꾸로 잡는 실수가 핵심. 값의 범위: 실수 전체.
+ */
+type OneRow = { tag: "one"; t: Tilt; A: number; ask: "sq" | "cube" };
+function oneFrom({ t, A, ask }: OneRow): Built {
+  if (A === 0) throw new Error(`A 가 원점이면 값이 0`);
+  const m = areaOf(t);
+  const L = t[0] + t[1];
+  const S = (r: number, s: number, n = m): Opt => ({
+    tex: sur(r, s, n),
+    v: surV(r, s, n),
+  });
+  const pq = A * A - m;
+  if (pq === 0) throw new Error(`ab = 0`);
+  const right = ask === "sq" ? S(0, -4 * A) : S(0, -2 * pq);
+  const wrong: WrongOpt[] =
+    ask === "sq"
+      ? [
+          { name: "a−b 를 b−a 로 봄", ...S(0, 4 * A) },
+          { name: "a+b 에서 A 를 한 번만 셈", ...S(0, -2 * A) },
+          {
+            name: "변의 길이를 가로 · 세로 눈금의 합으로 봄",
+            tex: `${-4 * A * L}`,
+            v: -4 * A * L,
+          },
+          {
+            name: "넓이를 변의 길이로 봄",
+            tex: `${-4 * A * m}`,
+            v: -4 * A * m,
+          },
+        ]
+      : [
+          { name: "a−b 를 b−a 로 봄", ...S(0, 2 * pq) },
+          { name: "ab 를 A²+m 으로 셈", ...S(0, -2 * (A * A + m)) },
+          { name: "a−b 를 −√m 으로 봄", ...S(0, -pq) },
+          {
+            name: "변의 길이를 가로 · 세로 눈금의 합으로 봄",
+            tex: `${-2 * L * (A * A - L * L)}`,
+            v: -2 * L * (A * A - L * L),
+          },
+          {
+            name: "넓이를 변의 길이로 봄",
+            tex: `${-2 * m * (A * A - m * m)}`,
+            v: -2 * m * (A * A - m * m),
+          },
+        ];
+  const what = ask === "sq" ? "a^{2}-b^{2}" : "a^{2}b-ab^{2}";
+  const a = sur(A, -1, m);
+  const b = sur(A, 1, m);
+  const work =
+    ask === "sq"
+      ? [
+          `$a+b=${2 * A}$, $a-b=${sur(0, -2, m)}$이다.`,
+          `따라서 $a^{2}-b^{2}=(a+b)(a-b)=${pn(2 * A)}\\times (${sur(0, -2, m)})=${right.tex}$이다.`,
+        ]
+      : [
+          `$ab=(${a})(${b})=${pn(A)}^{2}-(${sq(m)})^{2}=${pq}$, $a-b=${sur(0, -2, m)}$이다.`,
+          `따라서 $a^{2}b-ab^{2}=ab(a-b)=${pn(pq)}\\times (${sur(0, -2, m)})=${right.tex}$이다.`,
+        ];
+  return {
+    key: `one|${t}|${A}|${ask}`,
+    tag: "one",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["a−b 를 b−a 로 봄"],
+    body: {
+      content: `그림은 한 눈금의 길이가 $1$인 모눈종이 위에 수직선과 정사각형 ABCD를 그린 것이다. 점 A에 대응하는 수는 $${A}$이고 $\\overline{AB}=\\overline{AP}$, $\\overline{AD}=\\overline{AQ}$이다. 두 점 P, Q에 대응하는 수를 각각 $a$, $b$라고 할 때, $${what}$의 값을 구하시오.`,
+      answer: M(right.tex),
+      distractors: wrongsIn(right, wrong, -Infinity, Infinity),
+      solution: [
+        `피타고라스 정리에 의하여 $\\overline{AB}=\\overline{AD}=${sideEq(t)}$이다.`,
+        `점 P 는 점 A 에서 왼쪽으로, 점 Q 는 오른쪽으로 떨어져 있으므로 $a=${a}$, $b=${b}$이다.`,
+        ...work,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { A, m },
+      figureSpec: gridSquares([
+        { at: A, tilt: t, names: ["A", "B", "C", "D"], left: "P", right: "Q" },
+      ]),
+    },
+  };
+}
+
+// ───────────────────────────── M3-128 이차방정식의 활용 ─────────────────────────────
+
+/**
+ * 011 `tilt` — 정사각형 ABCD 의 네 변 위에 AE=BF=CG=DH=x 인 점을 잡아 만든 정사각형 EFGH 의 넓이가 S 일 때
+ * ABCD 의 한 변 s: x² + (s−x)² = S → (s−x)² = S − x², s > x. (거꾸로 묻는 꼴)
+ * 한 변을 EB 로 보고 AE 를 더하지 않는 실수가 핵심. 값의 범위: AE 보다 길다.
+ */
+type TiltRow = { tag: "tilt"; x: number; y: number };
+function tiltFrom({ x, y }: TiltRow): Built {
+  const s = x + y;
+  const S = x * x + y * y;
+  const right: Opt = { tex: `${s}`, v: s };
+  const wrong: WrongOpt[] = [
+    { name: "한 변을 EB 로 봄(AE 를 더하지 않음)", tex: `${y}`, v: y },
+    {
+      name: "직각삼각형 넷의 넓이에 1/2 을 곱하지 않음",
+      tex: sur(2 * x, 1, S),
+      v: surV(2 * x, 1, S),
+    },
+    {
+      name: "피타고라스 정리에서 뺄 것을 더함",
+      tex: sur(x, 1, S + x * x),
+      v: surV(x, 1, S + x * x),
+    },
+    { name: "정사각형 EFGH 의 한 변을 답함", tex: sq(S), v: Math.sqrt(S) },
+    { name: "EB 를 AE 와 같다고 봄", tex: `${2 * x}`, v: 2 * x },
+  ];
+  return {
+    key: `tilt|${x}|${y}`,
+    tag: "tilt",
+    answer: s,
+    named: namedOf(wrong),
+    core: ["한 변을 EB 로 봄(AE 를 더하지 않음)"],
+    body: {
+      content: `그림과 같이 정사각형 ABCD 의 네 변 위에 $\\overline{AE}=\\overline{BF}=\\overline{CG}=\\overline{DH}=${x}${CM}$가 되도록 네 점 E, F, G, H를 잡았더니 정사각형 EFGH의 넓이가 $${S}${CM}^{2}$이었다. 정사각형 ABCD의 한 변의 길이를 구하시오.`,
+      answer: M(`${s}${CM}`),
+      distractors: unit(wrongsIn(right, wrong, x, Infinity), CM),
+      solution: [
+        `정사각형 ABCD 의 한 변의 길이를 $s${CM}$라 하면 $\\overline{AH}=\\overline{AD}-\\overline{DH}=s-${x}$이다.`,
+        `직각삼각형 AEH 에서 $\\overline{EH}^{2}=\\overline{AE}^{2}+\\overline{AH}^{2}$이고 $\\overline{EH}^{2}$은 정사각형 EFGH 의 넓이이므로 $${x}^{2}+(s-${x})^{2}=${S}$이다.`,
+        `$(s-${x})^{2}=${S - x * x}$이고 $\\overline{AH}$는 길이라 양수이므로 $s-${x}=\\sqrt{${S - x * x}}=${y}$이다.`,
+        `따라서 $s=${s}$이고, 한 변의 길이는 $${s}${CM}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { x, y, s, S },
+      figureSpec: tiltFigure(x, y),
+    },
+  };
+}
+
+function tiltFigure(x: number, y: number) {
+  const s = x + y;
+  const sh = new Sheet(260 / s);
+  // A 왼쪽 위 · B 왼쪽 아래 · C 오른쪽 아래 · D 오른쪽 위
+  sh.point("A", [0, s]);
+  sh.point("B", [0, 0]);
+  sh.point("C", [s, 0]);
+  sh.point("D", [s, s]);
+  sh.point("E", [0, s - x]);
+  sh.point("F", [x, 0]);
+  sh.point("G", [s, x]);
+  sh.point("H", [s - x, s]);
+  for (const [a, b] of ["AB", "BC", "CD", "DA", "EF", "FG", "GH", "HE"])
+    sh.join(a!, b!);
+  sh.region("shade", ["E", "F", "G", "H"]);
+  sh.label("A", "A", { position: "NW" });
+  sh.label("B", "B", { position: "SW" });
+  sh.label("C", "C", { position: "SE" });
+  sh.label("D", "D", { position: "NE" });
+  sh.label("E", "E", { position: "W" });
+  sh.label("F", "F", { position: "S" });
+  sh.label("G", "G", { position: "E" });
+  sh.label("H", "H", { position: "N" });
+  sh.dim("dAE", "A", "E", `$${x}${CM}$`, { side: "out", bow: 0.15 });
+  return sh.spec();
+}
+
+/**
+ * 043 `arb` — 선분 AB 위의 점 C, AB · AC · CB 를 지름으로 하는 반원을 모두 위쪽에 그린 도형의 넓이가 Kπ 이고
+ * AC 가 CB 보다 d 길 때: (π/4)·CB·AC = Kπ → t² + dt − 4K = 0 (t = CB). CB 나 AB 를 묻는다.
+ * 반원의 넓이를 원의 넓이로 세는 실수가 핵심. 값의 범위: CB > 0, AB > d.
+ */
+type ArbRow = { tag: "arb"; c: number; d: number; ask: "CB" | "AB" };
+function arbFrom({ c, d, ask }: ArbRow): Built {
+  const ac = c + d;
+  const K4 = c * ac; // 4K
+  const Ktex = fr(K4, 4);
+  const piK = `${Ktex === "1" ? "" : Ktex}\\pi`;
+  /** CB 를 t 라 하고 t² + dt − (4K/λ)= 0 을 푼 실수 — 근의 공식 (−d + √(d² + 4·4K/λ))/2 */
+  const root = (lam: number): Opt => {
+    const N = d * d + (4 * K4) / lam;
+    if (!Number.isInteger(N)) throw new Error(`근호 안이 정수가 아니다`);
+    return halfSur(-d, N);
+  };
+  const toAsk = (o: Opt): Opt =>
+    ask === "CB"
+      ? o
+      : (() => {
+          // AB = 2t + d = −d + √N + d = √N
+          const N = (2 * o.v + d) ** 2;
+          const n = Math.round(N);
+          if (Math.abs(N - n) < 1e-6) return { tex: sq(n), v: Math.sqrt(n) };
+          return { tex: `${2 * o.v + d}`, v: 2 * o.v + d };
+        })();
+  const lin2 = (t: number): Opt => ({
+    tex: `${ask === "CB" ? t : 2 * t + d}`,
+    v: ask === "CB" ? t : 2 * t + d,
+  });
+  const right = lin2(c);
+  // 넓이를 λ 배로 센 실수: t(t+d) = 4K/λ — 원으로 보면 λ=2, 지름을 반지름으로 보면 λ=4
+  const wrong: WrongOpt[] = [
+    { name: "반원의 넓이를 원의 넓이로 셈", ...toAsk(root(2)) },
+    { name: "지름을 반지름으로 봄", ...toAsk(root(4)) },
+    { name: "AC 의 길이를 답함", tex: `${ac}`, v: ac },
+    { name: "근의 공식에서 2 로 나누지 않음", ...lin2(2 * c) },
+    ...(ask === "AB"
+      ? [{ name: "CB 의 길이를 답함", tex: `${c}`, v: c }]
+      : [
+          {
+            name: "반지름을 구해 답함",
+            tex: fr(c, 2),
+            v: c / 2,
+          },
+        ]),
+  ];
+  const target = ask === "CB" ? "선분 CB" : "선분 AB";
+  // (t − c)(t + c + d) = 0
+  return {
+    key: `arb|${c}|${d}|${ask}`,
+    tag: "arb",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["반원의 넓이를 원의 넓이로 셈"],
+    body: {
+      content: `그림과 같이 선분 AB 위의 점 C에 대하여 $\\overline{AB}$, $\\overline{AC}$, $\\overline{CB}$를 지름으로 하는 반원을 모두 위쪽에 그렸다. $\\overline{AC}$가 $\\overline{CB}$보다 $${d}${CM}$ 길고 색칠한 부분의 넓이가 $${piK}${CM}^{2}$일 때, ${target}의 길이를 구하시오.`,
+      answer: M(`${right.tex}${CM}`),
+      distractors: unit(
+        wrongsIn(right, wrong, ask === "CB" ? 0 : d, Infinity),
+        CM,
+      ),
+      solution: [
+        `$\\overline{CB}=t${CM}$라 하면 $\\overline{AC}=t+${d}$, $\\overline{AB}=2t+${d}$이다.`,
+        `색칠한 부분의 넓이는 $\\dfrac{\\pi}{8}\\{(2t+${d})^{2}-(t+${d})^{2}-t^{2}\\}=\\dfrac{\\pi}{8}\\times 2t(t+${d})=\\dfrac{\\pi}{4}t(t+${d})$이다.`,
+        `$\\dfrac{\\pi}{4}t(t+${d})=${piK}$에서 $${lin([
+          [1, "t^{2}"],
+          [d, "t"],
+          [-K4, ""],
+        ])}=0$, $(t-${c})(t+${c + d})=0$이다.`,
+        ask === "CB"
+          ? `$t>0$이므로 $t=${c}$이고, 선분 CB 의 길이는 $${c}${CM}$이다.`
+          : `$t>0$이므로 $t=${c}$이고, 선분 AB 의 길이는 $2\\times ${c}+${d}=${2 * c + d}${CM}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { c, d, K4 },
+      figureSpec: arbFigure(ac, c),
+    },
+  };
+}
+
+function arbFigure(ac: number, cb: number) {
+  const ab = ac + cb;
+  const sh = new Sheet(300 / ab);
+  sh.point("A", [0, 0]);
+  sh.point("B", [ab, 0]);
+  sh.point("C", [ac, 0]);
+  sh.point("O", [ab / 2, 0]);
+  sh.point("O1", [ac / 2, 0]);
+  sh.point("O2", [ac + cb / 2, 0]);
+  sh.circle("big", "O", ab / 2);
+  sh.circle("left", "O1", ac / 2);
+  sh.circle("right", "O2", cb / 2);
+  sh.arc("aBig", { circle: "big", from: "B", to: "A", dir: "ccw" });
+  sh.arc("aLeft", { circle: "left", from: "C", to: "A", dir: "ccw" });
+  sh.arc("aRight", { circle: "right", from: "B", to: "C", dir: "ccw" });
+  sh.join("A", "B");
+  sh.regionRaw("shade", [
+    { arc: { circle: "big", from: "A", to: "B", dir: "cw" } },
+    { arc: { circle: "right", from: "B", to: "C", dir: "ccw" } },
+    { arc: { circle: "left", from: "C", to: "A", dir: "ccw" } },
+  ]);
+  sh.label("A", "A", { position: "SW" });
+  sh.label("B", "B", { position: "SE" });
+  sh.label("C", "C", { position: "S" });
+  return sh.spec();
+}
+
+// ───────────────────────────── M3-121 이차함수와 그래프 ─────────────────────────────
+
+/**
+ * 001 `two` — y = ax², y = bx² (a > b > 0) 와 x축에 평행한 직선이 y축 · 두 그래프와 만나는 점 A, B, C 에서
+ * AB : BC = m : n → x_C / x_B = (m+n)/m → a/b = ((m+n)/m)². 한쪽 계수를 주고 다른 쪽을 묻는다.
+ * x 좌표의 비를 계수의 비로 바로 쓰는(제곱을 빠뜨리는) 실수가 핵심. 값의 범위: b 는 (0, a), a 는 (b, ∞).
+ */
+type TwoRow = {
+  tag: "two";
+  m: number;
+  n: number;
+  /** 주는 계수 — `ask` 가 b 면 a, a 면 b */
+  given: Q;
+  ask: "a" | "b";
+};
+function twoFrom({ m, n, given, ask }: TwoRow): Built {
+  const R: Q = [(m + n) ** 2, m * m]; // a / b
+  const solve = (r: Q): Opt =>
+    qO(ask === "b" ? qdiv(given, r) : qmul(given, r));
+  const right = solve(R);
+  const wrong: WrongOpt[] = [
+    { name: "x 좌표의 비를 계수의 비로 봄(제곱 빠뜨림)", ...solve([m + n, m]) },
+    { name: "AB:BC 를 AB:AC 로 봄", ...solve([n * n, m * m]) },
+    { name: "AB:BC 를 거꾸로 봄", ...solve([(m + n) ** 2, n * n]) },
+    { name: "제곱 대신 2 를 곱함", ...solve([2 * (m + n), m]) },
+  ];
+  const giveTex = `${ask === "b" ? "a" : "b"}=${qt(given)}`;
+  const k = ask === "b" ? qt(given) : qt(qmul(given, R));
+  const kb = ask === "b" ? qt(qdiv(given, R)) : qt(given);
+  return {
+    key: `two|${m}|${n}|${ask}`,
+    tag: "two",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["x 좌표의 비를 계수의 비로 봄(제곱 빠뜨림)"],
+    body: {
+      content: `그림과 같이 두 이차함수 $y=ax^{2}$, $y=bx^{2}$ $(a>b>0)$의 그래프와 $x$축에 평행한 직선이 $y$축, $y=ax^{2}$의 그래프, $y=bx^{2}$의 그래프와 제1사분면에서 만나는 점을 차례로 A, B, C라고 하자. $\\overline{AB}:\\overline{BC}=${m}:${n}$이고 $${giveTex}$일 때, 상수 $${ask}$의 값을 구하시오.`,
+      answer: M(right.tex),
+      distractors: wrongsIn(
+        right,
+        wrong,
+        ask === "b" ? 0 : qv(given),
+        ask === "b" ? qv(given) : Infinity,
+      ),
+      solution: [
+        `직선을 $y=k$라 하면 점 B 의 $x$좌표는 $ax^{2}=k$에서 $\\sqrt{\\dfrac{k}{a}}$, 점 C 의 $x$좌표는 $\\sqrt{\\dfrac{k}{b}}$이다.`,
+        `$\\overline{AB}:\\overline{AC}=${m}:${m + n}$이므로 $\\sqrt{\\dfrac{k}{a}}:\\sqrt{\\dfrac{k}{b}}=${m}:${m + n}$, 곧 $\\sqrt{\\dfrac{a}{b}}=${fr(m + n, m)}$이다.`,
+        `양변을 제곱하면 $\\dfrac{a}{b}=${fr((m + n) ** 2, m * m)}$이다.`,
+        ask === "b"
+          ? `$a=${k}$이므로 $b=${k}\\div ${fr((m + n) ** 2, m * m)}=${kb}$이다.`
+          : `$b=${kb}$이므로 $a=${kb}\\times ${fr((m + n) ** 2, m * m)}=${k}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { m, n },
+      figureSpec: twoFigure(m, n),
+    },
+  };
+}
+
+function twoFigure(m: number, n: number) {
+  // 그림 좌표(px) 로 바로 — 직선의 높이 110, C 의 x 150. 계수의 비는 발문과 같다.
+  const K = 110;
+  const xC = 150;
+  const xB = (xC * m) / (m + n);
+  const sh = new Sheet(1);
+  const top = 160;
+  const lim = (xs: number) => xs * Math.sqrt(top / K);
+  const inner = (x: number) => (K * x * x) / (xB * xB);
+  const outer = (x: number) => (K * x * x) / (xC * xC);
+  const W = Math.min(lim(xC), 190);
+  sh.line("ax", [-W - 10, 0], [W + 20, 0], { arrows: "end", stroke_width: 1 });
+  sh.line("ay", [0, -12], [0, top + 18], { arrows: "end", stroke_width: 1 });
+  sh.label("axe", "$x$", { position: "S" });
+  sh.label("aye", "$y$", { position: "W" });
+  sh.point("O", [0, 0]);
+  sh.label("O", "O", { position: "SW" });
+  sh.curve("p", inner, -lim(xB), lim(xB));
+  sh.curve("q", outer, -Math.min(lim(xC), W), Math.min(lim(xC), W));
+  sh.line("k", [-W, K], [W + 8, K], { stroke_width: 1 });
+  sh.point("A", [0, K], true);
+  sh.point("B", [xB, K], true);
+  sh.point("C", [xC, K], true);
+  sh.label("A", "A", { position: "NW" });
+  sh.label("B", "B");
+  sh.label("C", "C");
+  sh.label("p40", "$y=ax^{2}$", { position: "E" });
+  sh.label(
+    "q40",
+    "$y=bx^{2}$",
+    lim(xC) > W ? { position: "S" } : { position: "E" },
+  );
+  return sh.spec();
+}
+
+/**
+ * 001 넓힘 `quad` — y = ax² 의 그래프와 두 직선 y = u², y = v² 가 만나는 네 점으로 만든 사다리꼴의 넓이 T 로 a 를 구한다.
+ * 넓이 = ½(2v/√a + 2u/√a)(v² − u²) = (u+v)(v² − u²)/√a. 값의 범위: a > 0.
+ * x 좌표를 윗변 · 아랫변의 길이로 보는(2 를 빠뜨리는) 실수가 핵심.
+ */
+type QuadRow = { tag: "quad"; u: number; v: number; s: Q };
+function quadFrom({ u, v, s }: QuadRow): Built {
+  const [p, q] = [u * u, v * v];
+  const T: Q = qdiv([(u + v) * (q - p), 1], s);
+  const a = qmul(s, s);
+  const right = qO(a);
+  const wrong: WrongOpt[] = [
+    {
+      name: "x 좌표를 윗변 · 아랫변의 길이로 봄(2 빠뜨림)",
+      ...qO(qmul(a, [1, 4])),
+    },
+    { name: "사다리꼴의 넓이에 1/2 을 곱하지 않음", ...qO(qmul(a, [4, 1])) },
+    { name: "√a 를 구하고 제곱하지 않음", ...qO(s) },
+    {
+      name: "높이를 직선 y=q 까지로 봄",
+      ...qO(qmul(a, [q * q, (q - p) * (q - p)])),
+    },
+  ];
+  return {
+    key: `quad|${u}|${v}|${s}`,
+    tag: "quad",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["x 좌표를 윗변 · 아랫변의 길이로 봄(2 빠뜨림)"],
+    body: {
+      content: `그림과 같이 이차함수 $y=ax^{2}$ $(a>0)$의 그래프 위에 네 점 A, B, C, D가 있다. 두 점 A, D는 직선 $y=${q}$ 위에, 두 점 B, C는 직선 $y=${p}$ 위에 있고 사각형 ABCD 의 넓이가 $${qt(T)}$일 때, 상수 $a$의 값을 구하시오.`,
+      answer: M(right.tex),
+      distractors: wrongsIn(right, wrong, 0, Infinity),
+      solution: [
+        `$ax^{2}=${q}$에서 $x=\\pm\\dfrac{${v}}{\\sqrt{a}}$이므로 $\\overline{AD}=\\dfrac{${2 * v}}{\\sqrt{a}}$이고, $ax^{2}=${p}$에서 $x=\\pm\\dfrac{${u}}{\\sqrt{a}}$이므로 $\\overline{BC}=\\dfrac{${2 * u}}{\\sqrt{a}}$이다.`,
+        `사다리꼴 ABCD 의 높이는 $${q}-${p}=${q - p}$이므로 넓이는 $\\dfrac{1}{2}\\times\\left(\\dfrac{${2 * v}}{\\sqrt{a}}+\\dfrac{${2 * u}}{\\sqrt{a}}\\right)\\times ${q - p}=\\dfrac{${(u + v) * (q - p)}}{\\sqrt{a}}$이다.`,
+        `$\\dfrac{${(u + v) * (q - p)}}{\\sqrt{a}}=${qt(T)}$에서 $\\sqrt{a}=${qt(s)}$이므로 $a=${right.tex}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { u, v, a: qv(a) },
+      figureSpec: quadFigure(u, v, qv(s)),
+    },
+  };
+}
+
+function quadFigure(u: number, v: number, s: number) {
+  // 가로 · 세로의 눈금을 따로 — 윗변 : 아랫변(v : u)과 두 직선의 높이의 비(u² : v²)는 발문과 같다.
+  const xv = v / s;
+  const q = v * v;
+  const sh = new Sheet(110 / xv, 150 / q);
+  const f = (x: number) => s * s * x * x;
+  const xm = xv * 1.15;
+  sh.line("ax", [-xm - 0.25 * xv, 0], [xm + 0.3 * xv, 0], {
+    arrows: "end",
+    stroke_width: 1,
+  });
+  sh.line("ay", [0, -0.08 * q], [0, f(xm) + 0.12 * q], {
+    arrows: "end",
+    stroke_width: 1,
+  });
+  sh.label("axe", "$x$", { position: "S" });
+  sh.label("aye", "$y$", { position: "W" });
+  sh.point("O", [0, 0]);
+  sh.label("O", "O", { position: "SW" });
+  sh.curve("g", f, -xm, xm);
+  const p = u * u;
+  const xu = u / s;
+  sh.point("A", [-xv, q]);
+  sh.point("D", [xv, q]);
+  sh.point("B", [-xu, p]);
+  sh.point("C", [xu, p]);
+  sh.line("lq", [-xm - 0.2 * xv, q], [xm + 0.2 * xv, q], { stroke_width: 0.8 });
+  sh.line("lp", [-xm - 0.2 * xv, p], [xm + 0.2 * xv, p], { stroke_width: 0.8 });
+  sh.join("A", "B");
+  sh.join("C", "D");
+  sh.region("shade", ["A", "B", "C", "D"]);
+  sh.label("A", "A", { position: "NW" });
+  sh.label("D", "D", { position: "NE" });
+  sh.label("B", "B", { position: "SW" });
+  sh.label("C", "C", { position: "SE" });
+  sh.label("lqe", `$y=${q}$`, { position: "E" });
+  sh.label("lpe", `$y=${p}$`, { position: "E" });
+  return sh.spec();
+}
+
+// ───────────────────────────── M3-147 이차함수의 최댓값과 최솟값 ─────────────────────────────
+
+/**
+ * 063 `proj` — 지면 위 O 에서 던진 공이 d m 떨어진 D 에 떨어지고, 수평 거리 c m 에서 높이 h m 를 지났다.
+ * O 를 원점으로 y = kx(x − d) (k < 0), k = h / (c(c − d)) → 최고 높이 H = −k(d/2)² = hd² / (4c(d − c)).
+ * 꼭짓점의 x 좌표를 c 와 d 의 가운데로 보는 실수가 핵심. 값의 범위: h 보다 높다.
+ */
+type ProjRow = { tag: "proj"; d: number; c: number; h: number };
+function projFrom({ d, c, h }: ProjRow): Built {
+  const H: Q = [h * d * d, 4 * c * (d - c)];
+  const right = qO(H);
+  const wrong: WrongOpt[] = [
+    {
+      name: "꼭짓점의 x 좌표를 c 와 d 의 가운데로 봄",
+      ...qO([h * (c + d), 4 * c]),
+    },
+    {
+      name: "k 를 구할 때 (c−d) 대신 c 를 곱함",
+      ...qO([h * d * d, 4 * c * c]),
+    },
+    { name: "(d/2)² 을 d²/2 로 셈", ...qO(qmul(H, [2, 1])) },
+    { name: "높이가 수평 거리에 정비례한다고 봄", ...qO([h * d, 2 * c]) },
+    { name: "꼭짓점의 x 좌표를 답함", ...qO([d, 2]) },
+  ];
+  const kq: Q = [h, c * (c - d)]; // 음수
+  return {
+    key: `proj|${d}|${c}|${h}`,
+    tag: "proj",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["꼭짓점의 x 좌표를 c 와 d 의 가운데로 봄"],
+    body: {
+      content: `지면 위의 점 O 에서 던진 공이 포물선을 그리며 날아가 점 O 에서 $${d}${MT}$ 떨어진 지면 위의 점 D 에 떨어졌다. 공은 점 O 에서 수평 거리가 $${c}${MT}$인 곳을 지날 때 높이가 $${h}${MT}$였다. 이 공의 최고 높이를 구하시오. (단, 공의 크기는 생각하지 않는다.)`,
+      answer: M(`${right.tex}${MT}`),
+      distractors: unit(wrongsIn(right, wrong, h, Infinity), MT),
+      solution: [
+        `점 O 를 원점, 지면을 $x$축으로 하면 공이 지나는 포물선은 $x$좌표가 각각 $0$, $${d}$인 두 점에서 $x$축과 만나므로 음수 $k$에 대하여 $y=kx(x-${d})$라 놓을 수 있다.`,
+        `$x=${c}$일 때 $y=${h}$이므로 $${h}=k\\times ${c}\\times (${c - d})$, $k=${qt(kq)}$이다.`,
+        `$y=${qt(kq)}x(x-${d})=${qt(kq)}(x-${fr(d, 2)})^{2}+${right.tex}$이므로 $x=${fr(d, 2)}$일 때 $y$가 가장 크고, 그때의 값은 $${right.tex}$이다.`,
+        `따라서 공의 최고 높이는 $${right.tex}${MT}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { d, c, h },
+      figureSpec: projFigure(d, c, h, qv(H)),
+    },
+  };
+}
+
+function projFigure(d: number, c: number, h: number, H: number) {
+  const sh = new Sheet(260 / d);
+  const f = (x: number) => (4 * H * x * (d - x)) / (d * d);
+  sh.line("g", [-0.08 * d, 0], [1.1 * d, 0], { stroke_width: 1 });
+  sh.point("O", [0, 0], true);
+  sh.point("D", [d, 0], true);
+  sh.point("F", [c, 0]);
+  sh.point("P", [c, h], true);
+  sh.curve("t", f, 0, d);
+  sh.join("F", "P", { dash: "3 3", stroke_width: 0.8 });
+  sh.label("O", "O", { position: "SW" });
+  sh.label("D", "D", { position: "SE" });
+  // 긴 OD 는 땅 밑, 짧은 OF 는 땅 위 공의 길 안쪽에
+  sh.dim("dOD", "O", "D", `$${d}${MT}$`, { side: "out", bow: 0.06 });
+  sh.dim("dOF", "O", "F", `$${c}${MT}$`, { side: "in", bow: 0.06 });
+  // 세운 치수는 다각형의 안팎이 없다 — 쪽은 엔진이 고른다
+  sh.dim("dFP", "F", "P", `$${h}${MT}$`, { bow: 0.1 });
+  return sh.spec();
+}
+
+/**
+ * 081 `rect` — ∠B = 90°, AB = p, BC = q 인 직각삼각형 ABC 안에 꼭짓점 B 를 공유하고 맞꼭짓점 E 가 빗변 위에 있는
+ * 직사각형 BDEF 의 넓이 S = x · p(1 − x/q) = −(p/q)(x − q/2)² + pq/4 (BD = x).
+ *  · `area`: 넓이의 최댓값 pq/4 — 범위 (0, pq/2)
+ *  · `width`: 넓이가 최대일 때의 BD = q/2 — 범위 (0, q)
+ * 정사각형일 때 가장 넓다고 보는 실수가 핵심.
+ */
+type RectRow = { tag: "rect"; p: number; q: number; ask: "area" | "width" };
+function rectFrom({ p, q, ask }: RectRow): Built {
+  const sqS: Q = [p * q, p + q]; // 정사각형의 한 변
+  const right = ask === "area" ? qO([p * q, 4]) : qO([q, 2]);
+  const wrong: WrongOpt[] =
+    ask === "area"
+      ? [
+          { name: "정사각형일 때 가장 넓다고 봄", ...qO(qmul(sqS, sqS)) },
+          {
+            name: "완전제곱식으로 고칠 때 상수항을 (q/2)² 으로 둠",
+            ...qO([q * q, 4]),
+          },
+          { name: "DE 를 p−x 로 봄", ...qO([p * p, 4]) },
+          { name: "직사각형의 넓이에 1/2 을 곱함", ...qO([p * q, 8]) },
+        ]
+      : [
+          { name: "정사각형일 때 가장 넓다고 봄", ...qO(sqS) },
+          { name: "DE 의 길이를 답함", ...qO([p, 2]) },
+          { name: "꼭짓점의 x 좌표에서 2 로 나누지 않음", tex: `${q}`, v: q },
+        ];
+  const r: Q = [p, q];
+  const ask2 =
+    ask === "area"
+      ? "직사각형 BDEF 의 넓이의 최댓값을 구하시오."
+      : "직사각형 BDEF 의 넓이가 최대일 때, 선분 BD 의 길이를 구하시오.";
+  return {
+    key: `rect|${p}|${q}|${ask}`,
+    tag: "rect",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["정사각형일 때 가장 넓다고 봄"],
+    body: {
+      content: `그림과 같이 $\\angle B=90^{\\circ}$, $\\overline{AB}=${p}${CM}$, $\\overline{BC}=${q}${CM}$인 직각삼각형 ABC 에서 점 D 는 변 BC 위에, 점 E 는 변 AC 위에, 점 F 는 변 AB 위에 있고 사각형 BDEF 는 직사각형이다. ${ask2}`,
+      answer: M(`${right.tex}${CM}${ask === "area" ? "^{2}" : ""}`),
+      distractors: unit(
+        wrongsIn(right, wrong, 0, ask === "area" ? (p * q) / 2 : q),
+        ask === "area" ? `${CM}^{2}` : CM,
+      ),
+      solution: [
+        `$\\overline{BD}=x${CM}$라 하면 $\\triangle EDC\\sim\\triangle ABC$이므로 $\\overline{DE}:\\overline{DC}=${p}:${q}$, $\\overline{DE}=${qt(r)}(${q}-x)$이다.`,
+        `직사각형의 넓이는 $x\\times ${qt(r)}(${q}-x)=-${qt(r)}x^{2}+${p}x=-${qt(r)}(x-${fr(q, 2)})^{2}+${fr(p * q, 4)}$이다.`,
+        ask === "area"
+          ? `$0<x<${q}$에서 $x=${fr(q, 2)}$일 때 넓이가 가장 크므로 넓이의 최댓값은 $${right.tex}${CM}^{2}$이다.`
+          : `$0<x<${q}$에서 $x=${fr(q, 2)}$일 때 넓이가 최대이므로 $\\overline{BD}=${right.tex}${CM}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { p, q },
+      figureSpec: rectFigure(p, q),
+    },
+  };
+}
+
+function rectFigure(p: number, q: number) {
+  const sh = new Sheet(Math.min(260 / q, 220 / p));
+  const x = q * 0.36; // 그리는 직사각형은 최대가 아닌 자리 — 답을 그림에 두지 않는다
+  const y = p * (1 - x / q);
+  sh.point("A", [0, p]);
+  sh.point("B", [0, 0]);
+  sh.point("C", [q, 0]);
+  sh.point("D", [x, 0]);
+  sh.point("E", [x, y]);
+  sh.point("F", [0, y]);
+  for (const [a, b] of ["AB", "BC", "CA", "DE", "EF"]) sh.join(a!, b!);
+  sh.region("shade", ["B", "D", "E", "F"]);
+  sh.right("rB", "B", "C", "A");
+  sh.label("A", "A", { position: "NW" });
+  sh.label("B", "B", { position: "SW" });
+  sh.label("C", "C", { position: "SE" });
+  sh.label("D", "D", { position: "S" });
+  sh.label("E", "E", { position: "NE" });
+  sh.label("F", "F", { position: "W" });
+  // 두 변의 길이는 발문에 있다 — 치수선을 그리면 변 위의 점 D · F 의 라벨과 치수선이 엉킨다
+  return sh.spec();
+}
+
+// ───────────────────────────── 목록 ─────────────────────────────
+
+const GRID_ROWS: readonly (PairRow | OneRow)[] = [
+  { tag: "pair", t1: [1, 1], t2: [2, 1], A: -1, d: 3 },
+  { tag: "pair", t1: [1, 1], t2: [3, 1], A: 1, d: 3 },
+  { tag: "pair", t1: [1, 2], t2: [2, 1], A: -3, d: 4 },
+  { tag: "pair", t1: [1, 2], t2: [2, 2], A: -6, d: 5 },
+  { tag: "pair", t1: [1, 1], t2: [3, 2], A: -2, d: 4 },
+  { tag: "pair", t1: [1, 1], t2: [2, 2], A: 1, d: 4 },
+  { tag: "one", t: [2, 2], A: -2, ask: "cube" },
+  { tag: "one", t: [2, 1], A: -1, ask: "sq" },
+  { tag: "one", t: [1, 3], A: 1, ask: "sq" },
+  { tag: "one", t: [2, 3], A: 2, ask: "cube" },
+  { tag: "one", t: [1, 4], A: -2, ask: "sq" },
+  { tag: "one", t: [3, 4], A: 1, ask: "cube" },
+];
+export const GRID_FACTOR_CATALOG = fixedCatalog(GRID_ROWS, (row) =>
+  row.tag === "pair" ? pairFrom(row) : oneFrom(row),
+);
+
+const QUAD_EQ_ROWS: readonly (TiltRow | ArbRow)[] = [
+  { tag: "tilt", x: 3, y: 4 },
+  { tag: "tilt", x: 2, y: 1 },
+  { tag: "tilt", x: 2, y: 3 },
+  { tag: "tilt", x: 3, y: 1 },
+  { tag: "tilt", x: 5, y: 3 },
+  { tag: "tilt", x: 5, y: 12 },
+  { tag: "arb", c: 2, d: 1, ask: "CB" },
+  { tag: "arb", c: 3, d: 2, ask: "AB" },
+  { tag: "arb", c: 1, d: 3, ask: "CB" },
+  { tag: "arb", c: 5, d: 2, ask: "AB" },
+  { tag: "arb", c: 4, d: 1, ask: "CB" },
+  { tag: "arb", c: 3, d: 5, ask: "AB" },
+];
+export const QUAD_EQ_FIG_CATALOG = fixedCatalog(QUAD_EQ_ROWS, (row) =>
+  row.tag === "tilt" ? tiltFrom(row) : arbFrom(row),
+);
+
+const PARABOLA_ROWS: readonly (TwoRow | QuadRow)[] = [
+  // m < n — 거꾸로 본 비 · AB:AC 로 본 비가 모두 범위 안에 든다(m = n 이면 거꾸로 본 것이 정답과 같다)
+  { tag: "two", m: 1, n: 2, given: [9, 1], ask: "b" },
+  { tag: "two", m: 1, n: 3, given: [32, 1], ask: "b" },
+  { tag: "two", m: 2, n: 3, given: [50, 1], ask: "b" },
+  { tag: "two", m: 1, n: 4, given: [2, 1], ask: "a" },
+  { tag: "two", m: 3, n: 4, given: [9, 1], ask: "a" },
+  { tag: "two", m: 3, n: 5, given: [9, 1], ask: "a" },
+  { tag: "quad", u: 1, v: 2, s: [2, 1] },
+  { tag: "quad", u: 1, v: 3, s: [1, 2] },
+  { tag: "quad", u: 2, v: 3, s: [3, 1] },
+  // (1, 4) 는 아랫선 y=1 이 x축에 붙어 B · C 라벨이 x축과 엉켰다
+  { tag: "quad", u: 3, v: 4, s: [3, 2] },
+  // √a = 4 — «2 빠뜨림»(a/4)과 «제곱하지 않음»(√a)이 같은 4 라 오답이 셋 · 단답형만
+  { tag: "quad", u: 3, v: 5, s: [4, 1] },
+  { tag: "quad", u: 2, v: 5, s: [1, 3] },
+];
+export const PARABOLA_FIG_CATALOG = fixedCatalog(PARABOLA_ROWS, (row) =>
+  row.tag === "two" ? twoFrom(row) : quadFrom(row),
+);
+
+const MAXMIN_ROWS: readonly (ProjRow | RectRow)[] = [
+  // d > 3c — 가운데로 본 높이까지 범위 안(정답은 둘째로 작다)
+  { tag: "proj", d: 10, c: 2, h: 4 },
+  // (8, 2, 6) 은 최고 높이 8 이 그림의 OD 8m 와 같은 글자였다
+  { tag: "proj", d: 8, c: 2, h: 9 },
+  { tag: "proj", d: 12, c: 3, h: 5 },
+  // 2c < d < 3c — 가운데로 본 높이는 h 이하라 빠지고 «꼭짓점의 x 좌표를 답함»이 든다(정답이 가장 작다)
+  { tag: "proj", d: 10, c: 4, h: 3 },
+  { tag: "proj", d: 16, c: 6, h: 5 },
+  { tag: "proj", d: 14, c: 6, h: 3 },
+  { tag: "rect", p: 6, q: 8, ask: "area" },
+  { tag: "rect", p: 5, q: 8, ask: "width" },
+  { tag: "rect", p: 9, q: 6, ask: "area" },
+  { tag: "rect", p: 8, q: 10, ask: "width" },
+  { tag: "rect", p: 7, q: 10, ask: "area" },
+  { tag: "rect", p: 7, q: 6, ask: "width" },
+];
+export const MAXMIN_FIG_CATALOG = fixedCatalog(MAXMIN_ROWS, (row) =>
+  row.tag === "proj" ? projFrom(row) : rectFrom(row),
+);
+
+export const GAP2_MID_L: TypeEntry[] = [
+  midGapEntry(
+    "중3",
+    "인수분해",
+    "M3-140",
+    "모눈 위 정사각형의 변을 수직선으로 옮긴 두 수로 인수분해한 식의 값",
+    GRID_FACTOR_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "이차방정식의 활용",
+    "M3-128",
+    "정사각형 안의 정사각형 · 반원 셋으로 세우는 이차방정식",
+    QUAD_EQ_FIG_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "이차함수와 그래프",
+    "M3-121",
+    "y=ax² 의 그래프와 수평선이 만나는 점의 비 · 사다리꼴의 넓이로 계수 구하기",
+    PARABOLA_FIG_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "이차함수의 최댓값과 최솟값",
+    "M3-147",
+    "공이 그리는 포물선의 최고 높이 · 직각삼각형에 내접하는 직사각형의 최대 넓이",
+    MAXMIN_FIG_CATALOG.pick,
+  ),
+];
