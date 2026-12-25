@@ -110,9 +110,13 @@ const EXTRACTION_ORIGIN: LibraryOrigin = {
   label: "문제 추출",
 };
 /**
- * 영어 «시험지 만들기»(2026-12-09 «저장되게 만든다»)가 저장한 시험지 — 문항은 저장된 문제 세트(AI 제작 세트)에서만 담는다
- * (`/api/english/questions/*` 가 `english_question_set` 만 읽는다). 수학 «시험지 만들기»와 같은 기록(`source = "bank"`)이다.
+ * 영어 «시험지 만들기»(2026-12-09 «저장되게 만든다»)가 저장한 시험지 — 수학 «시험지 만들기»와 같은 기록(`source = "bank"`)이다.
+ * 문항의 출처는 둘이다 — 지문 문항 은행(`englishBank` 표지 · 2026-12-26)과 저장된 문제 세트(AI 제작 세트).
  */
+const ENGLISH_BANK_ORIGIN: LibraryOrigin = {
+  id: "englishBank",
+  label: "지문 문항 은행",
+};
 const ENGLISH_SET_ORIGIN: LibraryOrigin = {
   id: "englishSet",
   label: "AI 제작 세트",
@@ -123,7 +127,11 @@ const isEnglishExamSheet = (item: LibrarySummary) =>
 function documentOrigin(item: LibrarySummary): LibraryOrigin | undefined {
   if (pairedDocumentKind(item.kind) !== "draft") return undefined;
   if (item.workflow?.source === "bank")
-    return isEnglishDocumentKind(item.kind) ? ENGLISH_SET_ORIGIN : BANK_ORIGIN;
+    return !isEnglishDocumentKind(item.kind)
+      ? BANK_ORIGIN
+      : item.workflow.englishBank
+        ? ENGLISH_BANK_ORIGIN
+        : ENGLISH_SET_ORIGIN;
   if (item.workflow?.source === "extraction") return EXTRACTION_ORIGIN;
   return undefined;
 }
@@ -294,7 +302,7 @@ function PrivateLibraryContent({
   const origins = useMemo(
     () => [
       ...(english
-        ? [EXTRACTION_ORIGIN, ENGLISH_SET_ORIGIN]
+        ? [EXTRACTION_ORIGIN, ENGLISH_BANK_ORIGIN, ENGLISH_SET_ORIGIN]
         : [BANK_ORIGIN, EXTRACTION_ORIGIN]),
       ...extras.flatMap((source) => source.origins ?? []),
     ],

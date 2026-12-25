@@ -324,7 +324,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 220: high-common1-second-half-20261224 — 공통수학1 자체 문항(연립 · 부등식 · 경우의 수 · 행렬).
     // 222: textbook-choice-fraction-size-20261224 · high-five-revision-20261224 — 교재 보기의 분수 크기 · 고등 다섯 과목 고친 문항.
     // 223: high-common1-x1-first-20261224 — 공통수학1 늘린 판 · 삼차방정식의 근의 조건 · 부정방정식.
-    expect(ITEMS.length).toBe(223);
+    // 224: english-bank-exam-20261226 — 오늘 영어 지문 문항 은행으로 만든 시험지.
+    expect(ITEMS.length).toBe(224);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

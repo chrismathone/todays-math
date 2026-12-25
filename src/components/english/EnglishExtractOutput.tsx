@@ -16,7 +16,7 @@
  *    셸이 영어판 작업실 ③ 의 그 문항 카드로 돌아간다. 지금 열린 작업에 없는 문항(저장한 시험지만 열었다)은 단추를 끄고
  *    까닭을 `title` 로 — 영어 문항은 쪽 영역에서 묶여 나와 담은 크롭 한 장으로 되살리지 않는다.
  */
-import { useMemo } from "react";
+import { useMemo, type ComponentProps, type ReactNode } from "react";
 
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
@@ -53,6 +53,7 @@ export default function EnglishExtractOutput({
   onRestore,
   onEditSource,
   sourceInWork,
+  builder,
 }: {
   /** 영어 담은 목록(지면 차례). */
   picked: StudioProblem[];
@@ -81,6 +82,11 @@ export default function EnglishExtractOutput({
    * 이 문항이 지금 열린 영어 작업에 있나 — `null` 이면 작업을 불러오는 중이다. 안 넘기면 다 있다고 본다.
    */
   sourceInWork?: (problem: StudioProblem) => boolean | null;
+  /** «시험지 만들기»의 셋째 단계로 쓸 때 — 그 화면의 이름 · 단계 띠 · 알림. 작업실로 가는 길은 세우지 않는다. */
+  builder?: Pick<
+    ComponentProps<typeof WorksheetEditor>,
+    "headerTitle" | "stepNavigation"
+  > & { notice?: ReactNode };
 }) {
   const selected = useMemo(() => englishExtractSheetProblems(picked), [picked]);
   const original = (problem: StudioProblem) =>
@@ -108,6 +114,8 @@ export default function EnglishExtractOutput({
     <EnglishPrintRendererProvider value={ENGLISH_PRINT_RENDERER}>
       <WorksheetEditor
         builderScrollFrame
+        headerTitle={builder?.headerTitle}
+        stepNavigation={builder?.stepNavigation}
         noAnswerKey={!hasAnswerKey}
         draftActions={Boolean(onSave)}
         libraryLabel={libraryLabel}
@@ -141,7 +149,7 @@ export default function EnglishExtractOutput({
           return inWork ? null : STUDIO_ENGLISH_NOT_IN_WORK_REASON;
         }}
         // 문제은행 · 수학 초안 길은 없다 — 작업실(영어판)만
-        allowedMenus={["studio"]}
+        allowedMenus={builder ? [] : ["studio"]}
         navigate={() => onGoToStep("upload")}
         cropCount={cropCount}
         onGoToStep={onGoToStep}
@@ -158,7 +166,9 @@ export default function EnglishExtractOutput({
                 않습니다.
               </p>
             </section>
-          ) : undefined
+          ) : (
+            builder?.notice
+          )
         }
       />
     </EnglishPrintRendererProvider>

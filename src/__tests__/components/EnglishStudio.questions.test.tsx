@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ENGLISH_BANK_SHEET_PATHS } from "@/contracts/englishBankSheet.contract";
 import { server } from "@/mocks/server";
 import {
   ENGLISH_MOCK_EXAMS,
@@ -39,6 +40,10 @@ beforeEach(() => {
   installDialogShim();
   Element.prototype.scrollIntoView = vi.fn();
   server.use(
+    // 처음 서는 출처는 지문 문항 은행이다(`EnglishBankExamBuilder.test.tsx` 가 본다) — 여기서는 저장된 세트로 바꿔 쓴다
+    http.get(ENGLISH_BANK_SHEET_PATHS.scopes, () =>
+      HttpResponse.json({ data: { items: [] } }),
+    ),
     http.get("/api/english/questions/scopes", () =>
       HttpResponse.json({
         data: {
@@ -66,10 +71,14 @@ beforeEach(() => {
 afterEach(async () => {
   await import("@/components/english/EnglishExamOutput");
 });
+const chooseSets = async () =>
+  fireEvent.click(
+    await screen.findByRole("button", { name: "저장된 문제 세트" }),
+  );
 async function compose() {
+  await chooseSets();
   // 1단계 «범위 고르기»는 화면에 펴져 있다 — 체크하면 바로 구성표에 들어간다(적용 단추 없음).
-  await screen.findByRole("region", { name: "범위 고르기" });
-  fireEvent.change(screen.getByLabelText("학년·과정"), {
+  fireEvent.change(await screen.findByLabelText("학년·과정"), {
     target: { value: "" },
   });
   fireEvent.click(
@@ -134,6 +143,7 @@ describe("English bank workspace integration", () => {
       ),
     );
     render(<Harness initialView="english-questions" log={makeLog()} />);
+    await chooseSets();
     // 1단계 화면 그대로 — 구성표가 «고를 범위 없음»을 말한다.
     expect(
       await screen.findByText(

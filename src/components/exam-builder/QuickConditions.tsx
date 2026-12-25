@@ -9,6 +9,7 @@ import {
   QUESTION_FORMATS,
   type AppliedConditions,
 } from "./conditionsPlan";
+import { MATH_EXAM_TERMS, withParticle } from "./terms";
 import s from "./ExamBuilder.module.css";
 
 /** H2의 빠른 입력. 배분과 난이도 사다리는 기존 조건 계산기를 사용한다. */
@@ -21,6 +22,7 @@ export default function QuickConditions({
   recentDays,
   disabled,
   sourceControls,
+  lesson = MATH_EXAM_TERMS.lesson,
   onChange,
 }: {
   value: AppliedConditions;
@@ -31,6 +33,8 @@ export default function QuickConditions({
   recentDays: number;
   disabled: boolean;
   sourceControls?: ReactNode;
+  /** 범위의 마지막 단계를 부르는 이름 */
+  lesson?: string;
   onChange: (value: AppliedConditions) => void;
 }) {
   const [manual, setManual] = useState(false);
@@ -88,8 +92,7 @@ export default function QuickConditions({
             </p>
           ) : (
             <p>
-              차시별 배정 수와 고정한 수를 확인해 주세요. 남는 수는 다른 차시로
-              자동 배분되지 않습니다.
+              {`${lesson}별 배정 수와 고정한 수를 확인해 주세요. 남는 수는 다른 ${withParticle(lesson, ["으로", "로"])} 자동 배분되지 않습니다.`}
             </p>
           )}
           <p>
@@ -122,7 +125,16 @@ export default function QuickConditions({
       {sourceControls}
       <fieldset className={s.quickLadder} disabled={disabled}>
         <legend>
-          난이도 <small>{step === null ? "직접" : `${step + 1}단계`}</small>
+          난이도{" "}
+          <small>
+            {stepsSupported(ladder)
+              ? step === null
+                ? "직접"
+                : `${step + 1}단계`
+              : ladder.some((tier) => value.ladder[tier])
+                ? "직접"
+                : "지정 없음"}
+          </small>
         </legend>
         {stepsSupported(ladder) && (
           <div className={s.quickSteps} aria-label="난이도 단계">
