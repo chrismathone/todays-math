@@ -648,7 +648,9 @@ function linkWords(link: Link, front: string, said = ""): string {
     case "definite":
       return `${says} ${front}에 처음 나온 ${josa(about, "을/를")} 다시 부른다`;
     case "series":
-      return `${says} ${front}의 ${about} 다음에 올 말이다`;
+      return /^two\b/i.test(link.about ?? "")
+        ? `${says} ${front}의 ${about} 가운데 하나를 가리킨다`
+        : `${says} ${front}의 ${about} 다음에 올 말이다`;
     case "pronoun":
       return about
         ? `${says} ${front}의 ${josa(about, "을/를")} 가리킨다`

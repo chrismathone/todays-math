@@ -110,6 +110,18 @@ const anySuch = ({ tokens }: Sentence, { at, lead }: Noun) =>
       (tag === "verb" && form === "past") || /^(?:was|were|had|did)$/.test(low),
   );
 
+/** «the position being filled» · «the painting designed by …» — 뒤의 분사가 꾸며 정해진 말이라 앞을 받지 않는다 */
+const narrowed = (tokens: Sentence["tokens"], at: number) => {
+  const [next, after] = [tokens[at + 1], tokens[at + 2]];
+  return (
+    next?.low === "being" ||
+    (next?.tag === "verb" &&
+      (next.form === "ing" ||
+        next.form === "pp" ||
+        (next.form === "past" && after?.low === "by")))
+  );
+};
+
 export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
   const nouns = sentences.map(nounsOf);
   const links: Link[] = [];
@@ -176,6 +188,7 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           // «the people who hear it» — 뒤에서 꾸며 정해진 말이라 앞을 받지 않는다
           !["wh", "that"].includes(tokens[noun.at + 1]?.tag ?? "") &&
           tokens[noun.at + 1]?.low !== "of" &&
+          !narrowed(tokens, noun.at) &&
           // «a weak bag can …» — 아무 가방이나 말한 것이지 새로 나온 것이 아니다
           sentences[intro.s].tokens[intro.noun.at + 1]?.tag !== "modal" &&
           !anySuch(sentences[intro.s], intro.noun) &&
@@ -199,7 +212,27 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
       /\b(?:[Tt]he second(?! [a-z]+s\b)|[Aa] second|[Tt]he other(?! hand)|(?<!after )[Aa]nother (?!of|with|without|in|on|at|to|is|was|and|or|for)[a-z]+|^Finally)\b/.exec(
         text,
       )?.[0];
-    if (series) {
+    // «two apartments, one modest and the other …» — 짝이 제 문장 안에 있다
+    const paired =
+      /other|second/.test(series ?? "") &&
+      /\b(?:one|the first|each)\b/i.test(text.slice(0, text.indexOf(series!)));
+    // «two tools. One is a rule; the other is …» — 둘을 나눈 문장이라 One 이 앞의 둘을 받는다
+    if (paired && /^One\b/.test(text) && /other/.test(series!)) {
+      const both = (s: number) =>
+        nouns[s].find(({ phrase }) => /^two\b/i.test(phrase));
+      const from = sentences.findLastIndex((_, s) => s < to && both(s));
+      if (from >= 0)
+        links.push({
+          kind: "series",
+          to,
+          from,
+          weight: 3,
+          next: false,
+          says: "One",
+          about: both(from)!.phrase,
+        });
+    }
+    if (series && !paired) {
       // 가까운 «the first» 를 먼저, 없으면 one · two
       const near = (words: RegExp) =>
         sentences.findLastIndex(
@@ -220,7 +253,10 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
           ? near(/^(?:The |At )?first\b/i)
           : Math.max(
               near(/\b[Tt]he first\b/),
-              near(/\b(?:first|[Oo]ne|two)\b/),
+              // «notices merits first» 의 first 와 «one who …» 의 one 은 첫째 것이 아니다
+              near(
+                /^First\b|\b(?:an?|his|her|its|their|our|my|your) first\b|\b(?:[Oo]ne(?! (?:who|that|can|must|should|may)\b)|[Tt]wo)\b/,
+              ),
             );
       if (from >= 0)
         links.push({

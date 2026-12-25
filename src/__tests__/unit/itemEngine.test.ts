@@ -426,6 +426,19 @@ describe("순서 · 삽입 — 난이도와 해설", () => {
     ).find((one) => one?.question.explanation.includes("‘the second’"));
     expect(item?.level).toBe(2);
   });
+  it("앞에 둘을 함께 말했으면 the second 는 그 가운데 하나라고 설명한다", () => {
+    const flats =
+      "Choosing the options one likes and removing those one dislikes are different tasks, even when both begin with the same list. A person who selects notices merits first, whereas one who eliminates gives greater weight to evident flaws, a difference that is easy to miss. Consider two apartments that bring out this difference, a modest one and a bright one with a superb view but a noisy street. The second, which offers the strongest grounds for both acceptance and refusal, may be chosen first under one method and removed first under the other. A candidate's fate may depend less on its overall quality than on what the decision maker has set out to find. The question should therefore suit the situation. When candidates are numerous, removal is beneficial, since a single firm standard can shrink the list with little effort. Once only a few competent candidates remain, selection is wiser because it identifies what each would contribute. This argument has a limit: where options are nearly alike, without outstanding merits or serious flaws, both methods will usually arrive at the same answer.";
+    const told = Array.from({ length: 24 }, (_, i) =>
+      makeItem("insertion", { id: "f", text: flats }, { seed: i + 1 }),
+    ).flatMap((one) => one?.question.explanation ?? []);
+    const second = told.filter((one) => one.includes("‘The second’"));
+    expect(second.length).toBeGreaterThan(0);
+    for (const one of second) {
+      expect(one).toContain("‘two apartments’ 가운데 하나를 가리킨다");
+      expect(one).not.toContain("다음에 올 말");
+    }
+  });
   it("코드가 매기는 순서의 난이도는 4 를 넘지 않는다", () => {
     const levels = [warranty, password, branch].flatMap((one) =>
       Array.from(
@@ -673,6 +686,35 @@ describe("이음으로 잘못 읽던 말", () => {
       "Color is another problem.",
       "another problem",
     ],
+    // 뒤의 -ing · -ed 가 꾸며 정해진 말
+    [
+      "He may struggle in a position where results depend on cooperation.",
+      "The habit has an influence beyond the position being filled.",
+      "the position",
+    ],
+    [
+      "The museum bought a painting last year.",
+      "Visitors prefer the painting designed by the students.",
+      "the painting",
+    ],
+    // the other 의 짝이 제 문장 안에 있다
+    [
+      "One reason is easy to see.",
+      "Consider two apartments, one modest and the other with a superb view.",
+      "the other",
+    ],
+    // each … the other 는 «서로»다
+    [
+      "Two children hold the board level.",
+      "The worries lean in opposite directions, so each can cancel the other.",
+      "the other",
+    ],
+    // «장점을 먼저 본다»의 first 는 첫째 것이 아니다
+    [
+      "A person who selects notices merits first.",
+      "The other person looks for flaws.",
+      "The other",
+    ],
     // 두 가지 방법은 바로 앞 문장이 아니라 글 전체의 것이다
     [
       "When the muscles relax, the arm is free.",
@@ -681,6 +723,43 @@ describe("이음으로 잘못 읽던 말", () => {
     ],
   ])("%s %s", (before, after, word) => {
     expect(says(before, after)).not.toContain(word);
+  });
+  it("앞의 둘을 One … the other 로 나누면 One 이 그 둘을 받는다", () => {
+    const links = linksOf(
+      preparePassage({
+        id: "l",
+        text: "Those who draft laws have two tools for this. One is a precise rule; the other is an open standard.",
+      }),
+    );
+    expect(links).toContainEqual(
+      expect.objectContaining({
+        from: 0,
+        to: 1,
+        says: "One",
+        about: "two tools",
+      }),
+    );
+    // 앞에 둘이 없으면 받을 것이 없다
+    expect(
+      says(
+        "Those who draft laws have a tool for this.",
+        "One is a precise rule; the other is an open standard.",
+      ),
+    ).toEqual([]);
+  });
+  it("꾸밈이 없는 the 와 첫째 것이 앞에 있는 the other 는 그대로 앞을 받는다", () => {
+    expect(
+      says(
+        "The museum bought a painting last year.",
+        "Visitors love the painting.",
+      ),
+    ).toContain("the painting");
+    expect(
+      says("One reason is easy to see.", "The other reason is hidden."),
+    ).toContain("The other");
+    expect(
+      says("The first pool holds the dirt.", "The other pool is clean."),
+    ).toContain("The other");
   });
   it("지난 일에 나온 사람은 관계절이 붙어도 다시 부를 수 있다", () => {
     expect(
