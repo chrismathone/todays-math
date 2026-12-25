@@ -139,6 +139,11 @@ export type HighExpansion = {
    * 그대로이고, 새 유형은 앞 회차의 모든 «같은 수» 열쇠를 피한다.
    */
   second?: readonly HighSpec[];
+  /**
+   * 새 구조 가운데 공개한 유형을 늘린 판(`~2`)과 `extra`를 다 고른 뒤에 고르는 것(HC10403 확장 — 0da39d001). 고르는
+   * 차례는 `second` 와 같다(`second` 다음).
+   */
+  late?: readonly HighSpec[];
 };
 /** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
 export const more = <A extends readonly unknown[]>(m: More<A>) =>
@@ -216,8 +221,38 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * (`pin-x1.ts` 가 얼린 값으로 다시 만들어 행이 같은지 본다).
    */
   revive?(...stored: never[]): A;
+  /**
+   * 고정표(2026-12-24 결정 — 검토를 지난 문항을 다시 뽑지 않는다). 있으면 `each`와 `count`도 이 조건으로 두고, 고른 것이
+   * 이 조건과 다르면 멈추며, 이 차례로 낸다. 객관식 정답 번호는 차시 전체에서 함께 세므로 다른 유형을 고치면 움직였다.
+   */
+  pinned?: readonly (readonly unknown[])[];
+  /**
+   * 갈래마다 둘 수 있는 문항 수(공개한 판과 함께 센다). 적은 갈래만 바꾸고, 적지 않은 갈래와 이 칸이 없는 유형은 지금까지와
+   * 같이 전체의 절반이다. 한 갈래를 일부러 적게 둘 때 쓴다(HC10211 마감 77 · 79 — «접하는 k가 없음»은 한 문항만 — 5f3de374b).
+   */
+  caps?: Readonly<Record<string, number>>;
+  /**
+   * 고를 때만 쓰는 정답 번호(객관식). 검토 뒤 한 자리의 조건을 바꾸면 그 정답 번호가 달라져, 차시 전체의 정답 번호를
+   * 세는 고르기(`pickMore`)가 뒤에 고르는 유형까지 바꾼다. 바꾼 자리의 조건에 바꾸기 전 문항의 번호를 돌려주면 고를
+   * 때만 그 번호로 센다. 낸 문항은 제 번호로 나간다. 돌려주지 않는(undefined) 조건과 이 칸이 없는 유형은 지금과 같다
+   * (HC10211 마감 5 · 91).
+   */
+  pickMark?(...args: A): string | undefined;
+  /**
+   * 검토 뒤 뺀 문항의 정답 번호(객관식). 이 유형을 다 고른 뒤 차시 전체의 정답 번호 수에 그대로 더해, 뺀 문항 때문에
+   * 뒤에 고르는 유형이 바뀌지 않게 한다. 낸 문항에는 없다. 없으면 지금과 같다(HC10211 마감 5).
+   */
+  keepMarks?: readonly string[];
+  /**
+   * 공개한 유형을 늘린 판에서만. 확장 판의 발문 틀(공개한 판의 틀은 그대로 — 칸 `@`의 수와 차례는 같아야 한다).
+   * 검토가 «쓰이지 않는 조건»이라 한 말을 빼거나(HC10304 검토 112 ~ 116) «풀이가 쓰는 조건이 발문에 없다»고 한 것을
+   * 더할 때 쓴다(HC10403 검토 117 ~ 121).
+   */
+  prompt?: HighSpec["prompt"];
+  /** 공개한 유형을 늘린 판에서만. 확장 판의 난이도 근거(`why`)를 바꾼다(HC10304 검토 139 ~ 143). */
+  why?: string;
 };
-export const marked =(m: Marked): MethodMark => ({
+export const marked = (m: Marked): MethodMark => ({
   full: m[0],
   partial: m[1],
   alternative: m[2],
@@ -303,7 +338,9 @@ export function template(source: string, signed = false) {
       .map(
         (bit, i) =>
           (i ? (coefficient[i] ? "([^$]*?)" : "([^$]+?)") : "") +
-          (plus(bit, i) ? `${literal(bit.slice(0, -1))}(?:\\+|(?=-))` : literal(bit)),
+          (plus(bit, i)
+            ? `${literal(bit.slice(0, -1))}(?:\\+|(?=-))`
+            : literal(bit)),
       )
       .join("")}$`,
   );

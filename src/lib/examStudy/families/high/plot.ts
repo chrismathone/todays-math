@@ -30,6 +30,15 @@ export type Plot = {
   axes?: false;
   /** 더 보여야 하는 자리 */
   reach?: readonly Pt[];
+  /**
+   * y축에 적는 수의 자리 후보(점에서 [dx, dy, 붙는 쪽]). 없으면 지금까지와 같다(`BESIDE`). 확장 판이 이름표가 점 아래로
+   * 밀린 그림만 다시 그릴 때 쓴다(HC10211 마감 85 — 5f3de374b).
+   */
+  ySpots?: readonly (readonly [
+    dx: number,
+    dy: number,
+    anchor: "start" | "middle" | "end",
+  ])[];
 };
 export type GraphSpec = Record<string, unknown> & { version: "graph-1" };
 
@@ -286,7 +295,7 @@ function draw(p: Plot, [low, high]: readonly [number, number]): GraphSpec {
       );
     });
   }
-  for (const y of p.y ?? []) put(`$${y}$`, near([0, y], BESIDE));
+  for (const y of p.y ?? []) put(`$${y}$`, near([0, y], p.ySpots ?? BESIDE));
   if (axes && !(p.dots ?? []).some((d) => d.name === "O"))
     put(
       "O",

@@ -18,7 +18,11 @@ import { MANIFEST_PATH, replayBatch, type ItemManifest } from "./manifest";
 import { buildManifest, unitsOf } from "./build";
 
 /** 통과 표(총괄 msg_f7af92bd6d1b · passlist.md 20시 더함): 차시 → 문항 수 · 덤프 폴더 이름. 합 4,451 */
-export const PASSED: readonly { lesson: string; items: number; dump: string }[] = [
+export const PASSED: readonly {
+  lesson: string;
+  items: number;
+  dump: string;
+}[] = [
   { lesson: "HC10101", items: 368, dump: "HC10101x" },
   { lesson: "HC10102", items: 319, dump: "HC10102x" },
   { lesson: "HC10103", items: 270, dump: "HC10103z" },
@@ -46,6 +50,38 @@ export const PASSED: readonly { lesson: string; items: number; dump: string }[] 
   { lesson: "HC10301", items: 156, dump: "HC10301y" },
   { lesson: "HC10401", items: 98, dump: "HC10401y" },
 ];
+/**
+ * 마지막 공개 묶음(2026-12-25 · 총괄 msg_a02cf84100ed)의 통과 표. `--final` 이면 위의 표 대신 이것과 견준다.
+ * HC10301 · HC10401 은 공개한 행(얼린 판)과 그 뒤에 더한 행 모두를 새 덤프와 견준다.
+ */
+export const FINAL_PASSED: readonly {
+  lesson: string;
+  items: number;
+  dump: string;
+}[] = [
+  { lesson: "HC10109", items: 209, dump: "HC10109w" },
+  { lesson: "HC10209", items: 164, dump: "HC10209s" },
+  { lesson: "HC10210", items: 130, dump: "HC10210s" },
+  { lesson: "HC10211", items: 132, dump: "HC10211b" },
+  { lesson: "HC10212", items: 117, dump: "HC10212h" },
+  { lesson: "HC10213", items: 49, dump: "HC10213f" },
+  { lesson: "HC10214", items: 35, dump: "HC10214f" },
+  { lesson: "HC10215", items: 132, dump: "HC10215h" },
+  { lesson: "HC10225", items: 129, dump: "HC10225h" },
+  { lesson: "HC10221", items: 113, dump: "HC10221w" },
+  { lesson: "HC10223", items: 132, dump: "HC10223h" },
+  { lesson: "HC10224", items: 120, dump: "HC10224i" },
+  { lesson: "HC10228", items: 93, dump: "HC10228h" },
+  // 통과 커밋 1caef2a98 · 덤프 HC10301m(총괄 msg_698a69cccbbb — HC10301zf 와는 해설 두 문항만 다르다)
+  { lesson: "HC10301", items: 248, dump: "HC10301m" },
+  { lesson: "HC10302", items: 243, dump: "HC10302zf" },
+  { lesson: "HC10303", items: 348, dump: "HC10303zf" },
+  { lesson: "HC10304", items: 156, dump: "HC10304zf" },
+  { lesson: "HC10401", items: 161, dump: "HC10401zc" },
+  { lesson: "HC10402", items: 134, dump: "HC10402zc" },
+  { lesson: "HC10403", items: 234, dump: "HC10403zc" },
+  { lesson: "HC10404", items: 153, dump: "HC10404zc" },
+];
 
 type Row = {
   externalId: string;
@@ -53,7 +89,9 @@ type Row = {
   answer: string;
   solution: string;
   figureSvg: string | null;
-  metadata: { details?: { generation?: { familyId?: string; parameters?: unknown } } };
+  metadata: {
+    details?: { generation?: { familyId?: string; parameters?: unknown } };
+  };
 };
 const keyOf = (r: Row) => {
   const g = r.metadata.details?.generation;
@@ -70,14 +108,19 @@ async function main() {
   const out = arg("out");
   if (!dumps || !out) throw new Error("--dumps 와 --out");
   mkdirSync(out, { recursive: true });
-  const published = JSON.parse(gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8")) as ItemManifest;
+  const published = JSON.parse(
+    gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8"),
+  ) as ItemManifest;
   const t0 = Date.now();
   const families = x1Families();
   // `--only HC10104,HC10105` 이면 그 차시만 견준다.
   const only = arg("only")?.split(",");
-  const passed = only ? PASSED.filter((p) => only.includes(p.lesson)) : PASSED;
+  const table = process.argv.includes("--final") ? FINAL_PASSED : PASSED;
+  const passed = only ? table.filter((p) => only.includes(p.lesson)) : table;
   const lessons = new Set(passed.map((p) => p.lesson));
-  const m = await buildManifest(unitsOf(published), "x1", lessons, { families });
+  const m = await buildManifest(unitsOf(published), "x1", lessons, {
+    families,
+  });
   const ours = new Map<string, Row[]>();
   for (const b of m.batches) {
     const lesson = b.key.split("/")[0]!.split("-")[0]!;
@@ -85,10 +128,15 @@ async function main() {
     ours.set(lesson, [...(ours.get(lesson) ?? []), ...items]);
   }
   const report = [];
-  const text: string[] = ["# 늘린 판 — 통과본 덤프와 글이 다른 문항(발문 · 정답은 같다)", ""];
+  const text: string[] = [
+    "# 늘린 판 — 통과본 덤프와 글이 다른 문항(발문 · 정답은 같다)",
+    "",
+  ];
   for (const p of passed) {
     const dump = (
-      JSON.parse(readFileSync(path.join(dumps, p.dump, `${p.lesson}.json`), "utf8")) as { rows: Row[] }
+      JSON.parse(
+        readFileSync(path.join(dumps, p.dump, `${p.lesson}.json`), "utf8"),
+      ) as { rows: Row[] }
     ).rows;
     const mine = ours.get(p.lesson) ?? [];
     const before = new Map(dump.map((r) => [keyOf(r), r]));
@@ -104,13 +152,45 @@ async function main() {
       if (d.content !== r.content || d.answer !== r.answer) stem.push(k);
       else if (d.solution !== r.solution) {
         solution.push(k);
-        text.push(`## ${p.lesson} · ${k}`, "", "앞(통과본):", "", "```", d.solution, "```", "", "뒤(이 가지):", "", "```", r.solution, "```", "");
+        text.push(
+          `## ${p.lesson} · ${k}`,
+          "",
+          "앞(통과본):",
+          "",
+          "```",
+          d.solution,
+          "```",
+          "",
+          "뒤(이 가지):",
+          "",
+          "```",
+          r.solution,
+          "```",
+          "",
+        );
       }
       if ((d.figureSvg ?? null) !== (r.figureSvg ?? null)) figure.push(k);
     }
     for (const k of stem) {
       const [d, r] = [before.get(k)!, after.get(k)!];
-      text.push(`## ✖ ${p.lesson} · ${k} — 발문 · 정답이 다르다`, "", "앞:", "", "```", d.content, `정답 ${d.answer}`, "```", "", "뒤:", "", "```", r.content, `정답 ${r.answer}`, "```", "");
+      text.push(
+        `## ✖ ${p.lesson} · ${k} — 발문 · 정답이 다르다`,
+        "",
+        "앞:",
+        "",
+        "```",
+        d.content,
+        `정답 ${d.answer}`,
+        "```",
+        "",
+        "뒤:",
+        "",
+        "```",
+        r.content,
+        `정답 ${r.answer}`,
+        "```",
+        "",
+      );
     }
     report.push({
       lesson: p.lesson,
@@ -123,19 +203,29 @@ async function main() {
       solution: solution.length,
       solutionKeys: solution,
       figure,
-      ok: mine.length === p.items && !onlyOurs.length && !stem.length && !figure.length,
+      ok:
+        mine.length === p.items &&
+        !onlyOurs.length &&
+        !stem.length &&
+        !figure.length,
     });
   }
   const total = report.reduce((n, r) => n + r.ours, 0);
-  writeFileSync(path.join(out, "견줌.json"), JSON.stringify({ total, ms: Date.now() - t0, report }, null, 1));
+  writeFileSync(
+    path.join(out, "견줌.json"),
+    JSON.stringify({ total, ms: Date.now() - t0, report }, null, 1),
+  );
   writeFileSync(path.join(out, "글-다름.md"), text.join("\n"));
   for (const r of report)
     console.log(
       `${r.lesson} 기대 ${r.expected} · 덤프 ${r.dump} · 우리 ${r.ours} · 덤프에만 ${r.onlyDump} · 우리에만 ${r.onlyOurs.length} · 발문/정답 다름 ${r.stem.length} · 해설 다름 ${r.solution} · 그림 다름 ${r.figure.length} ${r.ok ? "" : "✖"}`,
     );
-  console.log(`합 ${total} (기대 ${passed.reduce((n, p) => n + p.items, 0)}) · ${Math.round((Date.now() - t0) / 1000)}초`);
+  console.log(
+    `합 ${total} (기대 ${passed.reduce((n, p) => n + p.items, 0)}) · ${Math.round((Date.now() - t0) / 1000)}초`,
+  );
 }
-main().catch((e: unknown) => {
-  console.error(e instanceof Error ? e.stack ?? e.message : e);
-  process.exitCode = 1;
-});
+if (process.argv[1]?.endsWith("adoption/against-dumps.ts"))
+  main().catch((e: unknown) => {
+    console.error(e instanceof Error ? (e.stack ?? e.message) : e);
+    process.exitCode = 1;
+  });

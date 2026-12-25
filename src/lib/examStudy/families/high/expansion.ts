@@ -10,22 +10,45 @@
  *   유형으로 정해지므로, 올린 뒤 같은 차시에 더한 유형은 같은 묶음에 넣지 않고 새 묶음(`HC10104-2/서술형`)에 둔다.
  * - `manifests` — 얼린 때의 명부 지문과 차시.
  */
-import { highExpansionFamilies, type ExpansionPin, type ExpansionPins } from ".";
+import {
+  highExpansionFamilies,
+  type ExpansionPin,
+  type ExpansionPins,
+} from ".";
 import type { HighItemFamily } from "./family";
 import PINNED from "./publishedX1.json";
+import FORCED from "./x1FinalArgs.json";
 
-export type FrozenBatch = { lesson: string; format: string; familyIds: readonly string[] };
+export type FrozenBatch = {
+  lesson: string;
+  format: string;
+  familyIds: readonly string[];
+};
 export type X1Pins = ExpansionPins & {
   note: string;
-  manifests: readonly { sha256: string; lessons: readonly string[]; families: number }[];
+  manifests: readonly {
+    sha256: string;
+    lessons: readonly string[];
+    families: number;
+  }[];
   batches: Readonly<Record<string, FrozenBatch>>;
   families: Readonly<Record<string, ExpansionPin>>;
 };
 export const X1_PIN_PATH = "src/lib/examStudy/families/high/publishedX1.json";
-export const X1_PINS = PINNED as unknown as X1Pins;
+/**
+ * 얼린 값에, 아직 얼리지 않은 유형의 «고르지 않고 쓸 조건»(`x1FinalArgs.json` — `ExpansionPins.forced`)을 더한 것.
+ * 그 파일은 `adoption/final-args.ts` 가 통과본 덤프에서 되찾아 적는다. `pin-x1.ts` 는 얼린 값만 파일에 적는다.
+ */
+export const X1_PINS = {
+  ...(PINNED as unknown as X1Pins),
+  forced: (FORCED as unknown as { families: X1Pins["forced"] }).families,
+} as X1Pins;
 
 /** 늘린 판의 모든 유형. 얼린 유형은 얼린 조건 그대로다. */
-export function x1Families(pins: X1Pins = X1_PINS, upTo?: string): readonly HighItemFamily[] {
+export function x1Families(
+  pins: X1Pins = X1_PINS,
+  upTo?: string,
+): readonly HighItemFamily[] {
   return upTo === undefined
     ? highExpansionFamilies(pins)
     : highExpansionFamilies(pins, undefined, upTo);

@@ -50,6 +50,31 @@ describe("고등 원작의 발문 틀과 표기", () => {
   });
 });
 
+/**
+ * HC10232 만은 칸마다의 문항 수를 실제 수로 고정한다(독립 검토 2026-12-24 · 조정자 결정 «(다)» — 0939538c3 의 시험을 옮겨 왔다).
+ * 까닭: 겹침 열쇠 · 조건 빼기 · 판단 둘 이상의 기준을 지키는 짜임이 없는 유형은 빼고 빈자리를 채우지 않았다 —
+ * 방정식과 부등식 단원은 더 늘리지 않고, 공개 도구도 차시당 150 을 요구하지 않는다. 정답 · 겹침 · 채점의 기준은 그대로다.
+ * 문항은 유형마다 다섯이라 전략의 수는 문항 수 / 5 이다. 심화상 단답형은 비어 있다.
+ * 두 번째 독립 검토(2026-12-25 · 총괄 결정 10): f(p)<0 하나만 쓰는 묶음과 세 조건 묶음을 열 문항씩으로 줄여 기본 단답형 · 서술형은
+ * 다섯 문항(유형 둘)이다 — 남긴 문항은 글자까지 그대로이고 새 문항으로 채우지 않았다.
+ */
+const HC10232_CELLS: Record<string, number> = {
+  "기본 객관식": 10,
+  "기본 단답형": 5,
+  "기본 서술형": 5,
+  "응용 객관식": 10,
+  "응용 단답형": 5,
+  "응용 서술형": 10,
+  "심화하 객관식": 10,
+  "심화하 단답형": 5,
+  "심화하 서술형": 5,
+  "심화중 객관식": 10,
+  "심화중 단답형": 10,
+  "심화중 서술형": 10,
+  "심화상 객관식": 10,
+  "심화상 서술형": 5,
+};
+
 describe("공통수학1 원작", () => {
   it("차시, 난이도, 형식마다 열 문항과 서로 다른 전략 둘 이상이 있다", () => {
     const cells = new Map<string, { items: number; plans: Set<string> }>();
@@ -60,10 +85,25 @@ describe("공통수학1 원작", () => {
       cell.plans.add(f.high.spec.plan);
       cells.set(k, cell);
     }
+    const others = new Set(
+      families.map((f) => f.high.lesson).filter((l) => l !== "HC10232"),
+    ).size;
+    const has32 = lessons.includes("HC10232");
     expect(cells.size).toBe(
-      new Set(families.map((f) => f.high.lesson)).size * 15,
+      others * 15 + (has32 ? Object.keys(HC10232_CELLS).length : 0),
     );
     for (const [k, c] of cells) {
+      if (k.startsWith("HC10232 ")) {
+        const want = HC10232_CELLS[k.slice("HC10232 ".length)];
+        expect(c.items, k).toBe(want);
+        expect(c.plans.size, k).toBe(
+          k.startsWith("HC10232 기본 단답형") ||
+            k.startsWith("HC10232 기본 서술형")
+            ? 2
+            : want / 5,
+        );
+        continue;
+      }
       expect(c.items, k).toBeGreaterThanOrEqual(10);
       expect(c.plans.size, k).toBeGreaterThanOrEqual(2);
     }
