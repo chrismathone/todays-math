@@ -2,4 +2,8 @@
  * HC20118 «평행이동»의 핵심 개념. 차례가 개념 ID(`h2-01-18-c1` …)이므로 공개한 뒤에는
  * 뒤에만 더한다. 아무것도 부르지 않는다.
  */
-export const terms: readonly string[] = [];
+export const terms: readonly string[] = [
+  "점의 평행이동",
+  "도형의 평행이동",
+  "평행이동한 도형과 다른 도형의 위치 관계",
+];

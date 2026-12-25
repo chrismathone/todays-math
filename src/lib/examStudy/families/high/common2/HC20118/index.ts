@@ -4,5 +4,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { pointMove } from "./pointMove";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20118", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20118",
+  specs: [pointMove],
+};
