@@ -9,6 +9,7 @@ import { centerPoint } from "./centerPoint";
 import { diameterEnds } from "./diameterEnds";
 import { generalCenter } from "./generalCenter";
 import { radiusExtreme } from "./radiusExtreme";
+import { threePoints } from "./threePoints";
 import { standardCenter } from "./standardCenter";
 
 export const lesson: HighLessonSpecs = {
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     diameterEnds,
     circleRange,
     radiusExtreme,
+    threePoints,
   ],
 };
