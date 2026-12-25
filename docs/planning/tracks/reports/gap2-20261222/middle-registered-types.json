@@ -1658,6 +1658,87 @@
       "rpmMinor": "일차함수의 그래프의 성질",
       "rpmType": "M2-131",
       "rpmTitle": "축 위에서 만나는 두 직선의 계수 판단"
+    },
+    {
+      "key": "gap-20261222|삼각비의 뜻|M3-160",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 뜻",
+      "rpmType": "M3-160",
+      "rpmTitle": "뿔과 입체의 단면에서 각의 삼각비"
+    },
+    {
+      "key": "gap-20261222|삼각비의 뜻|M3-161",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 뜻",
+      "rpmType": "M3-161",
+      "rpmTitle": "접은 직사각형에서 생긴 각의 삼각비"
+    },
+    {
+      "key": "gap-20261222|삼각비의 뜻|M3-162",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 뜻",
+      "rpmType": "M3-162",
+      "rpmTitle": "꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비"
+    },
+    {
+      "key": "gap-20261222|삼각비의 뜻|M3-163",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 뜻",
+      "rpmType": "M3-163",
+      "rpmTitle": "같은 선분과 연달아 내린 수선으로 구하는 삼각비"
+    },
+    {
+      "key": "gap-20261222|삼각비의 뜻|M3-164",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 뜻",
+      "rpmType": "M3-164",
+      "rpmTitle": "공통인 높이로 다른 각의 삼각비 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-165",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-165",
+      "rpmTitle": "사분원과 삼각비의 표로 구하는 길이와 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-166",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-166",
+      "rpmTitle": "꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-167",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-167",
+      "rpmTitle": "특수각의 삼각비가 든 직선과 식의 값"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-168",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-168",
+      "rpmTitle": "예각의 범위로 제곱근을 풀어 삼각비 구하기"
     }
   ]
 }
