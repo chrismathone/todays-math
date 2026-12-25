@@ -109,7 +109,8 @@ function ccItem(p: number, q: number, r: number, s: number, m: number, n: number
   ];
   const steps = [
     `$AB=\\begin{pmatrix}${lin(p, "x", q, "z")}&${lin(p, "y", q, "w")}\\\\${lin(r, "x", s, "z")}&${lin(r, "y", s, "w")}\\end{pmatrix}$, $BA=\\begin{pmatrix}${lin(p, "x", r, "y")}&${lin(q, "x", s, "y")}\\\\${lin(p, "z", r, "w")}&${lin(q, "z", s, "w")}\\end{pmatrix}$이다.`,
-    `$(1, 1)$ 성분을 견주면 $${co(q)}z=${co(r)}y$이므로 $z=${frac(r, q, "y")}$이고, $(1, 2)$ 성분을 견주면 $${co(q)}(w-x)=${co(dd)}y$이므로 $w-x=${frac(dd, q, "y")}$이다. $(2, 1)$ 성분과 $(2, 2)$ 성분을 견준 식은 이 두 식에서 나오므로 새 조건이 아니다.`,
+    // 계수 q 가 1 이면 견준 식이 곧 결론이라 한 번만 쓴다(검토 2026-12-25: «z=2y이므로 z=2y» 꼴).
+    `$(1, 1)$ 성분을 견주면 ${q === 1 ? `$z=${frac(r, q, "y")}$` : `$${co(q)}z=${co(r)}y$이므로 $z=${frac(r, q, "y")}$`}이고, $(1, 2)$ 성분을 견주면 ${q === 1 ? `$w-x=${frac(dd, q, "y")}$` : `$${co(q)}(w-x)=${co(dd)}y$이므로 $w-x=${frac(dd, q, "y")}$`}이다. $(2, 1)$ 성분과 $(2, 2)$ 성분을 견준 식은 이 두 식에서 나오므로 새 조건이 아니다.`,
     `$y$는 $${m}$ 이하, $z$는 $${n}$ 이하의 자연수이고 $w-x$는 정수이어야 한다. ${reject.length ? `${reject.join(". ")}.` : ""}`.trim(),
     ...ok.map((t) => {
       const pr = ccPairs(t.d, m, n);

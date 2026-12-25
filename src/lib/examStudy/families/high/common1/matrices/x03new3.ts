@@ -188,10 +188,24 @@ const complexProduct = spec({
  * A=(x, a; b, x), B=(x, c; d, x)이면 AB=(x²+ad, (a+c)x; (b+d)x, x²+bc).
  * AB=(x²+p, qx; rx, x²+s)가 항등식이면 ad=p, a+c=q, b+d=r, bc=s. c=q-a, d=r-b를 넣어 두 식을 빼면
  * ar-bq=p-s이고, 이를 다시 넣으면 qb²-(qr-p+s)b+sr=0=(b-b₀)(qb-m), m=sr/b₀. 다른 근 m/q가 정수가 아니어야
- * «정수» 조건이 해를 하나로 정한다. 묻는 값(form): ab · cd.
+ * «정수» 조건이 해를 하나로 정한다. 묻는 값(form): a+d · b+c.
+ * 검토 2026-12-25: ab · cd 를 물으면 전치해서 곱해도 정답이었다(a 와 b, c 와 d 가 자리를 바꾼다). a+d · b+c 는 곱하는 순서를
+ * 바꾸면 서로 맞바뀌고, 전치하면 발문의 계수 a+c · b+d 가 되어 정답과 다르다.
  */
 type IdArgs = [a: number, b: number, c: number, d: number, form: number];
-const ID_ASK = ["$ab$", "$cd$"] as const;
+const ID_ASK = ["$a+d$", "$b+c$"] as const;
+/** 곱하는 순서를 바꾸어(BA) 세운 식의 정수 해로 구한 묻는 값들 */
+function idSwapped(p: number, q: number, r: number, s: number, form: number) {
+  return idSolve(s, q, r, p).map(([a, b, c, d]) => (form ? b + c : a + d));
+}
+/** 정수 조건을 쓰지 않고 다른 해(b=m/q)로 구한 묻는 값 */
+function idOther(p: number, q: number, r: number, s: number, b0: number, form: number) {
+  const b = (s * r) / b0 / q;
+  const d = r - b;
+  const a = p / d;
+  const c = q - a;
+  return form ? b + c : a + d;
+}
 const idTerm = (k: number, t: string) => (k === 1 ? t : k === -1 ? `-${t}` : `${k}${t}`);
 const idConst = (k: number) => (k < 0 ? `${k}` : `+${k}`);
 const idRhs = (p: number, q: number, r: number, s: number) =>
@@ -213,7 +227,7 @@ const gcdN = (x: number, y: number): number => (y ? gcdN(y, x % y) : x);
 function idItem(a: number, b: number, c: number, d: number, form: number) {
   const [p, q, r, s] = [a * d, a + c, b + d, b * c];
   const m = (s * r) / b;
-  const v = form ? c * d : a * b;
+  const v = form ? b + c : a + d;
   const K = q * r - p + s;
   const ab = `$AB=\\begin{pmatrix}x^2+ad&(a+c)x\\\\(b+d)x&x^2+bc\\end{pmatrix}$`;
   const ba = `$BA=\\begin{pmatrix}x^2+bc&(a+c)x\\\\(b+d)x&x^2+ad\\end{pmatrix}$`;
@@ -235,27 +249,27 @@ function idItem(a: number, b: number, c: number, d: number, form: number) {
     ),
     row(
       `$c=${q}-a$, $d=${r}-b$를 넣으면 $a(${r}-b)=${p}$, $b(${q}-a)=${s}$이고, 빼면 $${idTerm(r, "a")}${q < 0 ? "+" : "-"}${idTerm(Math.abs(q), "b")}=${p - s}$이다. 다시 넣으면 $${idQuad(q, K, s * r)}=0$, 즉 $(b${idConst(-b)})(${idTerm(q, "b")}${idConst(-m)})=0$이므로 $b=${b}$ 또는 $b=${idFrac(m, q)}$이다. $b$는 정수이므로 $b=${b}$이다.`,
-      `$b$에 대한 이차방정식을 세웠으나 해를 바르게 고르지 못했다.`,
-      [`$a$에 대한 이차방정식을 풀어도 $a=${a}$, $b=${b}$이다.`, `${b}`],
+      `이차방정식의 해를 바르게 고르지 못했거나, 정수의 순서쌍을 일부만 늘어놓았다.`,
+      [`$a$에 대한 이차방정식을 풀거나, 곱이 $ad$, $bc$인 정수의 순서쌍을 빠짐없이 늘어놓아 골라도 같다.`, `${b}`],
       [`정수 조건을 쓰지 않고 $b=${idFrac(m, q)}$인 경우도 함께 답으로 두었다.`, `${b};${idFrac(m, q)}`],
       `${b}`,
     ),
     row(
-      `$b=${b}$이면 $d=${r}-${idW(b)}=${d}$이고 $ad=${p}$에서 $a=${a}$, $c=${q}-${idW(a)}=${c}$이다. 즉 $a=${a}$, $b=${b}$, $c=${c}$, $d=${d}$이고, $${form ? "cd" : "ab"}=${idW(form ? c : a)}\\times ${idW(form ? d : b)}=${v}$이다.`,
-      `$a$, $b$, $c$, $d$를 구했으나 ${ID_ASK[form]}의 값을 바르게 구하지 못했다.`,
+      `$b=${b}$이면 $d=${r}-${idW(b)}=${d}$이고 $ad=${p}$에서 $a=${a}$, $c=${q}-${idW(a)}=${c}$이다. 즉 $a=${a}$, $b=${b}$, $c=${c}$, $d=${d}$이고, $${form ? "b+c" : "a+d"}=${form ? `${b}+${idW(c)}` : `${a}+${idW(d)}`}=${v}$이다.`,
+      `$a$, $b$, $c$, $d$ 가운데 일부를 구했으나 ${ID_ASK[form]}의 값을 바르게 구하지 못했다.`,
       [
-        form
-          ? `$d=${r}-b$이므로 $cd=c(${r}-b)=${idTerm(r, "c")}-bc=${idTerm(r, "c")}${idConst(-s)}$에 $c=${c}$를 넣어도 $${r * c}${idConst(-s)}=${v}$이다.`
-          : `$b=${r}-d$이므로 $ab=a(${r}-d)=${idTerm(r, "a")}-ad=${idTerm(r, "a")}${idConst(-p)}$에 $a=${a}$를 넣어도 $${r * a}${idConst(-p)}=${v}$이다.`,
+        form ? `$bc=${s}$에서 $c$만 구해 $b$에 더해도 같다.` : `$a$, $d$만 구해 더해도 같다.`,
         `${v}`,
       ],
-      [`순서를 바꾼 풀이대로 ${form ? "$ab$" : "$cd$"}의 값 $${form ? a * b : c * d}$를 답으로 썼다.`, `${form ? a * b : c * d}`],
+      form
+        ? [`$c=${q}-a$를 $c=a-${idW(q)}$로 잘못 옮겨 $b+c=${b}+${idW(-c)}=${b - c}$로 구했다.`, `${b - c}`]
+        : [`$d=${r}-b$를 $d=b-${idW(r)}$로 잘못 옮겨 $d=${-d}$, $a=${-a}$, $a+d=${-v}$로 구했다.`, `${-v}`],
       `${v}`,
     ),
     `따라서 ${ID_ASK[form]}의 값은 $${v}$이다.`,
   ];
   return {
-    branch: form ? "cd의 값" : "ab의 값",
+    branch: form ? "b+c의 값" : "a+d의 값",
     form,
     slots: [idRhs(p, q, r, s)],
     answer: `$${v}$`,
@@ -289,32 +303,35 @@ const productIdentity = spec({
   prompt: ID_PROMPT,
   args: [],
   more: {
-    domain: "a, b, c, d ±1~6, a+c · b+d · ad · bc가 0이 아니고 ad≠bc, 다른 해의 b는 정수가 아님, 묻는 값 둘(ab · cd)",
-    when: "곱하는 순서를 바꾼 풀이가 정답과 다른 값을 내고(ab≠cd), 정수 조건을 빼면 해가 둘이다. 정수 해는 하나뿐이다.",
-    branch: "ab의 값 / cd의 값",
-    load: "답의 절댓값 2 이상 36 이하, 발문에 답과 같은 수가 없음",
+    domain: "a, b, c, d ±1~6, a+c · b+d · ad · bc가 0이 아니고 ad≠bc, a≠b · c≠d, 다른 해의 b는 정수가 아님, 묻는 값 둘(a+d · b+c)",
+    when: "a+d≠b+c 이고, 곱하는 순서를 바꾼 풀이 · 전치한 풀이(a+c · b+d) · 정수 조건을 빼고 다른 해로 구한 값 · 넷째 기준의 흔한 오류가 모두 정답과 다르다. 정수 해는 하나뿐이다.",
+    branch: "a+d의 값 / b+c의 값",
+    load: "답의 절댓값 1 이상 12 이하, 발문에 답과 같은 수가 없음",
     each: () =>
       draw("x03n3-product-identity", 20000, nonzero(6), nonzero(6), nonzero(6), nonzero(6), [0, 1]).map((x) => x as IdArgs),
     test: (a: number, b: number, c: number, d: number, form: number) => {
       const [p, q, r, s] = [a * d, a + c, b + d, b * c];
       if (!q || !r || p === s) return "0인 계수 · 대각선이 같음";
+      if (a === b || c === d) return "전치해도 같은 문자";
       const m = (s * r) / b;
       if (!Number.isInteger(m) || Number.isInteger(m / q)) return "다른 해도 정수";
-      const v = form ? c * d : a * b;
-      if (Math.abs(v) < 2 || Math.abs(v) > 36) return "답의 크기";
-      if (a * b === c * d) return "순서를 바꾸어도 정답";
+      const v = form ? b + c : a + d;
+      if (Math.abs(v) < 1 || Math.abs(v) > 12) return "답의 크기";
+      if (a + d === b + c) return "두 묻는 값이 같음";
+      if (idSwapped(p, q, r, s, form).includes(v)) return "순서를 바꾸어도 정답";
+      if (Math.abs(idOther(p, q, r, s, b, form) - v) < 1e-9) return "다른 해로도 정답";
       if ([p, q, r, s, 2].some((t) => Math.abs(t) === Math.abs(v))) return "발문에 답";
       if (!Number.isInteger(p / d) || p / d !== a) return "a를 다시 구함";
       const sol = idSolve(p, q, r, s);
       if (sol.length !== 1) return "정수 해가 하나가 아님";
       return false;
     },
-    // (a, b, c, d)를 (c, d, a, b)로 바꾸면 cd를 묻는 문항이 ab를 묻는 문항이 된다. 네 문자의 부호를 모두 바꾸거나
-    // (b, a, d, c)로 바꾼 것(전치)도 같은 문항이다.
+    // (a, b, c, d)를 (c, d, a, b)로 바꾸면(A 와 B 를 맞바꿈) b+c를 묻는 문항이 a+d를 묻는 문항이 된다. 네 문자의 부호를
+    // 모두 바꾸거나 (d, c, b, a)로 바꾼 것(양변을 전치해 BᵀAᵀ 를 새 AB 로 읽음 — 묻는 값은 그대로)도 같은 문항이다.
     same: (a: number, b: number, c: number, d: number, form: number) => {
       const base = form ? [c, d, a, b] : [a, b, c, d];
       const keys: string[] = [];
-      for (const [w, x, y, z] of [base, [base[1], base[0], base[3], base[2]]])
+      for (const [w, x, y, z] of [base, [base[3], base[2], base[1], base[0]]])
         for (const t of [1, -1]) keys.push([w * t, x * t, y * t, z * t].join(","));
       return [`pid:${keys.sort()[0]}`];
     },
@@ -337,7 +354,7 @@ const productIdentity = spec({
     // 채점 줄마다의 중간값: 글자 성분의 곱 · 계수 비교 · 정수인 b · 나머지 세 문자
     const P = mMul(readM("\\begin{pmatrix}x&a\\\\b&x\\end{pmatrix}"), readM("\\begin{pmatrix}x&c\\\\d&x\\end{pmatrix}"));
     return res(
-      form ? c * d : a * b,
+      form ? b + c : a + d,
       [eq("", P[0][0]), eq("", P[1][1])],
       [eq("ad", p), eq("bc", s)],
       [eq("b", b)],
@@ -390,15 +407,24 @@ function fxItem(A: Q4, e: number) {
     row(
       `바르게 구하면 ${name.map((n, i) => `$${n}$ 성분은 $${tr[i]}=${P[i]}$`).join(", ")}이므로 $A^2=${fxM(P)}$이다.`,
       `$A^2$의 네 성분 가운데 일부만 바르게 구했다.`,
-      [`$A$에 $A$의 제$1$열과 제$2$열을 각각 곱하여 두 열을 구해도 같다.`, P.join(";")],
-      [`잘못된 풀이대로 $${fxM(W.v)}$로 두었다.`, W.v.join(";")],
+      [
+        `$A$에 $A$의 제$1$열과 제$2$열을 각각 곱하여 두 열을 구해도 같다. 성분의 합만 구할 때는 $A$의 열의 합과 행의 합을 바르게 구해 성분의 합을 얻는 식 $${fxW(a + c)}\\times ${fxW(a + b)}+${fxW(b + d)}\\times ${fxW(c + d)}$를 세워도 같다.`,
+        P.join(";"),
+      ],
+      // 검토 2026-12-25: 학생의 풀이를 맞다고 본 실수는 기준 1 에만 둔다. 이 단계에서 새로 생기는 실수(한 항 빠뜨림)를 적는다.
+      [
+        `$(2, 2)$ 성분에서 $${fxW(c)}\\times ${fxW(b)}$를 빠뜨려 $${fxW(d)}\\times ${fxW(d)}=${d * d}$로 두었다.`,
+        [P[0], P[1], P[2], d * d].join(";"),
+      ],
       P.join(";"),
     ),
     row(
       `$A^2$의 모든 성분의 합은 $${sumT(P)}=${s}$이다.`,
       `네 성분을 더하는 계산을 마치지 못했다.`,
       [`$A$의 열의 합과 행의 합으로 $${fxW(a + c)}\\times ${fxW(a + b)}+${fxW(b + d)}\\times ${fxW(c + d)}=${s}$로 구해도 같다.`, `${s}`],
-      [`잘못된 풀이의 성분을 더하여 $${fxSum(W.v)}$로 구했다.`, `${fxSum(W.v)}`],
+      P[1] + P[2] !== 0
+        ? [`두 대각선 성분만 더하여 $${P[0]}+${fxW(P[3])}=${P[0] + P[3]}$로 구했다.`, `${P[0] + P[3]}`]
+        : [`$(1, 2)$ 성분을 빠뜨리고 세 성분만 더하여 $${s - P[1]}$로 구했다.`, `${s - P[1]}`],
       `${s}`,
     ),
     `따라서 $A^2$의 모든 성분의 합은 $${s}$이다.`,

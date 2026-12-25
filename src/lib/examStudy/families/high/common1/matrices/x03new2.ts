@@ -415,19 +415,26 @@ const productSystemIneq = spec({
       const small = ws.filter((x) => x < v0).length;
       return (small < under || ws.length - small < 4 - under) && "정답 자리";
     },
-    // x를 x+t로 옮기거나 -x로 바꾼 것은 같은 연립부등식이다(두 이차식의 근만 남긴다).
+    // x를 x+t로 옮기거나 -x로 바꾼 것, 두 조건의 차례를 맞바꾼 것은 같은 연립부등식이다(조건마다 부등호와 두 근만 남긴다).
+    // 검토 2026-12-25: x 를 -x 로 바꾸고 두 조건을 맞바꾼 두 문항(옛 168 · 171)이 다른 열쇠였다 — 부호와 맞바꿈을 함께 지운다.
     same: (...a: QsArgs) => {
       const [al, be, p, v, de, ep, q, u, form] = a;
       const P = qsPolys(al, be, p, v, de, ep, q, u);
       const [R, T] = [qsRoots(P.f), qsRoots(P.g)];
       if (!R || !T) return [];
-      const norm = (rs: number[]) => {
-        const m = rs[0];
-        return rs.map((r) => r - m).join(",");
-      };
-      const a1 = norm([...R, ...T]);
-      const a2 = norm([-R[1], -R[0], -T[1], -T[0]]);
-      return [`qsi:${form}:${[a1, a2].sort()[0]}`];
+      const [r1, r2] = QS_FORMS[form];
+      const keys = [1, -1].map((t) => {
+        const conds = [
+          [r1, R],
+          [r2, T],
+        ].map(([rel, rs]) => [rel, (rs as number[]).map((r) => r * t).sort((x, y) => x - y)] as const);
+        const m = Math.min(...conds.flatMap(([, rs]) => rs));
+        return conds
+          .map(([rel, rs]) => `${rel}${rs.map((r) => r - m).join(",")}`)
+          .sort()
+          .join("|");
+      });
+      return [`qsi:${keys.sort()[0]}`];
     },
     audit: (...a: QsArgs) => {
       const w = qsWrongs(...a);

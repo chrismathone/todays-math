@@ -217,7 +217,7 @@ const quadPositive = spec({
       zeroLine,
       `$k\\neq ${k0}$일 때, 모든 실수 $x$에 대하여 이차식 $p$가 ${strict ? "양수" : "$0$ 이상"}이려면 $x^2$의 계수 $${kT(u, v)}$가 양수이고, 이차방정식 $p=0$의 판별식 $D$가 $D${lt}0$이어야 한다.`,
       `$D=${m === 1 && !n ? "k" : `(${kT(m, n)})`}^2-${w ? `4(${kT(u, v)})(${cT})` : `${4 * d}(${kT(u, v)})`}=${polyT(D, "k")}$이고, $${polyT(D, "k")}${lt}0$을 풀면 $${frT(r1)}${lt}k${lt}${frT(r2)}$이다.${dropT}`,
-      `이 범위에서 $k\\neq ${k0}$인 정수 $k$는 ${inner.map((k) => `$${k}$`).join(", ")}이고, 이때 $x^2$의 계수 $${kT(u, v)}$는 모두 양수이므로 $${inner.length}$개이다.`,
+      `이 범위에서 $k\\neq ${k0}$인 정수 $k$는 ${inner.map((k) => `$${k}$`).join(", ")}이고, 이때 $x^2$의 계수 $${kT(u, v)}$는 ${inner.length > 1 ? "모두 " : ""}양수이므로 $${inner.length}$개이다.`,
       ks.includes(k0)
         ? `따라서 $k=${k0}$을 더하여 구하는 정수 $k$의 개수는 $${inner.length}+1=${ks.length}$이다.`
         : `따라서 구하는 정수 $k$의 개수는 $${ks.length}$이다.`,
@@ -640,6 +640,7 @@ const RC = {
   geq: "$XY$의 행의 수와 열의 수가 같은 경우도 세었다.",
   own: "$XY$의 크기 대신 $X$의 행의 수와 열의 수를 견주었다.",
   nomul: "곱 $XY$를 계산할 수 있는지는 보지 않고 $X$의 행의 수와 $Y$의 열의 수만 견주었다.",
+  flip: "$XY$의 행의 수를 $Y$의 열의 수로, 열의 수를 $X$의 행의 수로 거꾸로 읽었다.",
 };
 function rcWrongs(sz: readonly Sz[], dir: number): Record<string, number> {
   const big = (a: number, b: number) => (dir ? b > a : a > b);
@@ -654,6 +655,22 @@ function rcWrongs(sz: readonly Sz[], dir: number): Record<string, number> {
 }
 /** 곱의 크기를 거꾸로 읽은 풀이(곱은 (Y의 열)×(X의 행))의 개수 — 검토 1이 함께 견주라 한 것 */
 const rcFlipSize = (sz: readonly Sz[], dir: number) => rcCount(sz, (x, y) => canMul(x, y) && (dir ? x[0] > y[1] : y[1] > x[0]));
+/**
+ * 곱의 크기를 묻는 후보의 정답 자리. 차례로 돌린 자리 u 를 실제 실수의 값으로 채울 수 없으면 채울 수 있는 자리 가운데
+ * 가장 가까운 것을 쓴다(2026-12-25 — 크기 검사를 조인 뒤 남은 후보의 자리가 ③ 하나로 몰려 정답 번호가 쏠렸다).
+ * 채울 수 있는 자리가 없으면 u 를 그대로 둔다(test 가 버린다).
+ */
+function rcPlace(sz: readonly Sz[], dir: number, u: number) {
+  const v = rcCount(sz, rcRight(dir));
+  const ws = [...new Set([...Object.values(rcWrongs(sz, dir)), rcFlipSize(sz, dir)].filter((x) => x !== v && x >= 0))];
+  if (ws.length < 4) return u;
+  const small = ws.filter((x) => x < v).length;
+  const fits = (t: number) => small >= t && ws.length - small >= 4 - t;
+  if (fits(u)) return u;
+  // 몰린 자리 ③(u = 2)으로는 옮기지 않는다.
+  for (const d of [1, -1, 2, -2, 3, -3, 4, -4]) if (u + d >= 0 && u + d <= 4 && u + d !== 2 && fits(u + d)) return u + d;
+  return u;
+}
 function pcWrongs(sz: readonly Sz[], form: number): Record<string, number> {
   const right = pcCount(sz, form);
   const sameSize = (x: Sz, y: Sz) => x[0] === y[0] && x[1] === y[1];
@@ -689,6 +706,16 @@ const PC_PROMPT = [
   `여섯 행렬 $A$, $B$, $C$, $D$, $E$, $F$의 크기가 차례로 $@$, $@$, $@$, $@$, $@$, $@$이다. 이 여섯 행렬 가운데 서로 다른 두 행렬 $X$, $Y$를 차례로 골라 곱 $XY$를 계산할 수 있고 $XY$의 @ 순서쌍 $(X, Y)$의 개수는?`,
 ];
 const szT = ([r, c]: Sz) => `${r}\\times ${c}`;
+/**
+ * 보기 0 은 학생이 고를 만한 값이 아니다(검토 2026-12-25). 실제로 하기 쉬운 실수의 값만으로 정답 자리(정답보다 작은
+ * 오답 under 개)를 채울 수 있으면 0 을 뺀다. 못 채우면 그대로 둔다 — 정답 번호는 바뀌지 않는다.
+ */
+function dropZero(v: number, list: readonly (readonly [number, string])[], under: number) {
+  const keep = list.filter(([x]) => x !== 0);
+  const ws = [...new Set(keep.map(([x]) => x).filter((x) => x !== v && x > 0))];
+  const small = ws.filter((x) => x < v).length;
+  return ws.length >= 4 && small >= under && ws.length - small >= 4 - under ? keep : list;
+}
 function pcItem(sz: readonly Sz[], form: number, under: number, dir = 0) {
   const v = form === 3 ? rcCount(sz, rcRight(dir)) : pcCount(sz, form);
   const named = sz.map((s, i) => [PC_NAMES[i], s] as const);
@@ -725,7 +752,14 @@ function pcItem(sz: readonly Sz[], form: number, under: number, dir = 0) {
       steps,
       wrong: wrongs(
         v,
-        Object.entries(rcWrongs(sz, dir)).map(([why, x]) => [x, why] as const),
+        dropZero(
+          v,
+          [
+            ...Object.entries(rcWrongs(sz, dir)).map(([why, x]) => [x, why] as const),
+            [rcFlipSize(sz, dir), RC.flip] as const,
+          ],
+          under,
+        ),
         under,
       ),
     };
@@ -793,7 +827,11 @@ function pcItem(sz: readonly Sz[], form: number, under: number, dir = 0) {
     steps,
     wrong: wrongs(
       v,
-      Object.entries(w).map(([why, x]) => [x, why] as const),
+      dropZero(
+        v,
+        Object.entries(w).map(([why, x]) => [x, why] as const),
+        under,
+      ),
       under,
     ),
   };
@@ -821,7 +859,11 @@ const productPairs = spec({
       ...draw("x03n-product-pairs-size6", 200000, ...Array(6).fill(span(0, 8)), [0, 1]).map((a, k) => [
         Array.from({ length: 6 }, (_, i) => [1 + Math.floor(a[i] / 3), 1 + (a[i] % 3)] as Sz),
         3,
-        k % 5,
+        rcPlace(
+          Array.from({ length: 6 }, (_, i) => [1 + Math.floor(a[i] / 3), 1 + (a[i] % 3)] as Sz),
+          a[6],
+          k % 5,
+        ),
         a[6],
       ] as [Sz[], number, number, number?]),
       // 정답 자리는 후보의 차례로 돌린다(`draw`의 열두째 축은 해시 조각이 크기의 축과 겹쳐 크기에 묶인다).
@@ -839,6 +881,10 @@ const productPairs = spec({
         const w = rcWrongs(sz, dir);
         if (w[RC.rev] === v || rcFlipSize(sz, dir) === v) return "거꾸로 읽어도 정답";
         if ([RC.nomul, RC.all, RC.geq].some((k) => w[k] === v)) return "빠뜨려도 정답";
+        // 검토 2026-12-25(옛 58 · 59): 곱할 수 있는지를 행끼리 · 열끼리 견주고 곱의 크기 조건을 쓴 개수가 정답과 같으면 쓰지 않는다.
+        const big = (a: number, b: number) => (dir ? b > a : a > b);
+        if (rcCount(sz, (x, y) => x[0] === y[0] && big(x[0], y[1])) === v) return "행끼리 견주어도 정답";
+        if (rcCount(sz, (x, y) => x[1] === y[1] && big(x[0], y[1])) === v) return "열끼리 견주어도 정답";
         // 크기 하나를 바꾸면 개수나 해설이 맞닿는 수마다 센 수가 바뀐다(발문의 모든 크기가 쓰인다).
         // 검산이 보는 것 그대로 견준다: 바꾼 발문의 개수가 같으면, 그 발문의 덧셈식(항이 둘 이상일 때)이 해설에 없어야
         // 바꾼 것이 드러난다.
@@ -853,7 +899,7 @@ const productPairs = spec({
               const g = rcGroups(list, dir);
               if (g.length < 2 || g.join("+") === g0) return "쓰이지 않는 크기";
             }
-        const ws = [...new Set(Object.values(w).filter((x) => x !== v && x >= 0))];
+        const ws = [...new Set([...Object.values(w), rcFlipSize(sz, dir)].filter((x) => x !== v && x >= 0))];
         if (ws.length < 4) return "오답이 모자람";
         const small = ws.filter((x) => x < v).length;
         return (small < u || ws.length - small < 4 - u) && "정답 자리";
