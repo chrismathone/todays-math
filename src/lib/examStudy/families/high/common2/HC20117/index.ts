@@ -5,6 +5,7 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { axisTangent } from "./axisTangent";
+import { areaChord } from "./areaChord";
 import { chordLine } from "./chordLine";
 import { contactOut } from "./contactOut";
 import { lengthConst } from "./lengthConst";
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     lengthConst,
     axisTangent,
     chordLine,
+    areaChord,
   ],
 };
