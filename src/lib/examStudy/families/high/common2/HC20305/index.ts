@@ -27,6 +27,7 @@ import { iterFixed } from "./iterFixed";
 import { fofSelf } from "./fofSelf";
 import { fofIdentity } from "./fofIdentity";
 import { fofGraph } from "./fofGraph";
+import { fofCount } from "./fofCount";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -49,5 +50,6 @@ export const lesson: HighLessonSpecs = {
     fofSelf,
     fofIdentity,
     fofGraph,
+    fofCount,
   ],
 };
