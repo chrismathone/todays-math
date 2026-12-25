@@ -664,6 +664,27 @@
    "familyKey": "reasoning:reasoning-h1-0301-grid-avoid-point-with-missing-street",
    "heightMm": 230.2,
    "limitMm": 228.6
+  },
+  {
+   "externalId": "reasoning:2f31de2e6567d21ca60f7aeeab44c0bc7dfc4e2fda5f67fd8ab71ea6597032af",
+   "edition": "x1",
+   "lesson": "HC10301",
+   "familyKey": "reasoning:reasoning-h1-0301-digital-clock-times",
+   "reason": "마지막 공개 묶음(2026-12-25 · 총괄 msg_a02cf84100ed): «시로 나누어떨어짐» 세 문항 가운데 9시 것만 남기고 8시 것은 뺀다"
+  },
+  {
+   "externalId": "reasoning:7d5e82229950aba83e4aa09c73737fc2f5ccf54ccd857efd0e58b085432e53ee",
+   "edition": "x1",
+   "lesson": "HC10301",
+   "familyKey": "reasoning:reasoning-h1-0301-digital-clock-times",
+   "reason": "마지막 공개 묶음(2026-12-25 · 총괄 msg_a02cf84100ed): «시로 나누어떨어짐» 세 문항 가운데 9시 것만 남기고 5시 것은 뺀다"
+  },
+  {
+   "externalId": "reasoning:f53843c803775eb918082bd9a6cd57f51925b037564b0d2a8fb692bcd7b3b4a2",
+   "edition": "x1",
+   "lesson": "HC10304",
+   "familyKey": "reasoning:reasoning-h1-0304-exactly-one-boy-pair~2",
+   "reason": "공개한 판과 같은 문항(총괄 규칙 6): 남학생 3명 · 여학생 9명 — 공개한 유형 reasoning-h1-0304-exactly-one-boy-pair 에 main 재검토(640494195)가 같은 조건 [3, 9] 를 더해 발문 지문이 같다(공개 행 a48ba09f). 새 행을 뺀다"
   }
  ]
 }

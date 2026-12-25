@@ -5403,6 +5403,28 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "공통수학1에서 조립제법(HC10105 · HC10106) · 바둑판 길(HC10301) · 삼차방정식의 근의 조건(HC10216) · 부정방정식(HC10222)을 고르고 객관식 · 단답형 · 서술형을 섞어 열두 문항쯤 담아 문제지와 정답지를 인쇄한다. 바둑판 그림이 있는 문항과 서술형 채점 기준을 꼭 넣는다.",
   },
+  {
+    id: "high-common1-x1-final-20261225",
+    changedOn: "2026-12-25",
+    title: "공통수학1 마지막 공개 묶음 · 근과 계수의 관계 · 실근의 위치 · 행렬",
+    changed:
+      "공통수학1 자체 문항이 3,384문항 늘었다 — 공개한 차시를 같은 꼴로 늘린 스물한 차시 2,974문항과 처음 공개하는 세 차시(삼차방정식의 근과 계수의 관계 · 절댓값(가우스) 기호를 포함한 이차부등식 · 이차방정식의 실근의 위치) 410문항. 이차함수 그래프와 근의 위치 그림, 행렬의 칸, 순열 · 조합 기호, 조 나누기 풀이가 새로 찍힌다.",
+    look: "실근의 위치 그래프에서 축 · 꼭짓점 · 구간 끝의 이름이 겹치지 않는지, 행렬의 괄호와 칸이 단 폭 안에 드는지, 순열 · 조합 기호의 앞 첨자가 붙어 찍히는지, 가우스 기호 [x] 가 대괄호와 구별되는지, 한도에 가까운(228mm) 서술형 채점 기준이 정답지에서 잘리지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/examStudy/families/high/common1/cuberoots/c17a.ts",
+      "src/lib/examStudy/families/high/common1/inequalities/i27.ts",
+      "src/lib/examStudy/families/high/common1/conditions/c32a.ts",
+      "src/lib/examStudy/families/high/common1/matrices/x402.ts",
+      "src/lib/examStudy/families/high/common1/x303.ts",
+      "src/lib/examStudy/families/high/index.ts",
+    ],
+    scale:
+      "공통수학1 늘린 판 21개 차시 2,974문항 + 첫 공개 3개 차시 410문항 — 2단 A4, 정답과 해설 포함",
+    status: "대기",
+    needs:
+      "공통수학1에서 삼차방정식의 근과 계수의 관계(HC10217) · 가우스 기호 이차부등식(HC10227) · 실근의 위치(HC10232) · 행렬(HC10402 · HC10403) · 순열과 조합(HC10302 · HC10303)을 고르고 객관식 · 단답형 · 서술형을 섞어 열두 문항쯤 담아 문제지와 정답지를 인쇄한다. 그래프가 있는 문항과 228mm 에 가까운 서술형(HC10227 · HC10232)을 꼭 넣는다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

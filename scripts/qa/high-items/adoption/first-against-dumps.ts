@@ -16,14 +16,24 @@ import { MANIFEST_PATH, replayBatch, type ItemManifest } from "./manifest";
 import { buildManifest, FIRST_UNITS, unitsOf } from "./build";
 
 /** 첫 공개 통과 표(총괄 msg_db3da14a68cf): 차시 → 문항 수 · 덤프 폴더 이름 */
-export const FIRST_PASSED: readonly { lesson: string; items: number; dump: string }[] = [
+export const FIRST_PASSED: readonly {
+  lesson: string;
+  items: number;
+  dump: string;
+}[] = [
   { lesson: "HC10216", items: 150, dump: "HC10216c" },
   { lesson: "HC10222", items: 150, dump: "HC10222d" },
+  // 2026-12-25 마지막 공개 묶음(총괄 msg_a02cf84100ed)
+  { lesson: "HC10217", items: 150, dump: "HC10217e" },
+  { lesson: "HC10227", items: 150, dump: "HC10227e" },
+  { lesson: "HC10232", items: 110, dump: "HC10232c" },
 ];
 
 type Row = Record<string, unknown> & {
   externalId: string;
-  metadata: { details?: { generation?: { familyId?: string; parameters?: unknown } } };
+  metadata: {
+    details?: { generation?: { familyId?: string; parameters?: unknown } };
+  };
 };
 const keyOf = (r: Row) => {
   const g = r.metadata.details?.generation;
@@ -38,7 +48,11 @@ const arg = (name: string) => {
 const canon = (v: unknown): string =>
   JSON.stringify(v, (_k, x: unknown) =>
     x && typeof x === "object" && !Array.isArray(x)
-      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1)))
+      ? Object.fromEntries(
+          Object.entries(x as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : 1,
+          ),
+        )
       : x,
   );
 
@@ -47,11 +61,22 @@ async function main() {
   const out = arg("out");
   if (!dumps || !out) throw new Error("--dumps 와 --out");
   mkdirSync(out, { recursive: true });
-  const published = JSON.parse(gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8")) as ItemManifest;
+  const published = JSON.parse(
+    gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8"),
+  ) as ItemManifest;
   const t0 = Date.now();
   const families = highItemFamilies();
   const lessons = new Set(FIRST_PASSED.map((p) => p.lesson));
-  const m = await buildManifest([...unitsOf(published), ...FIRST_UNITS], undefined, lessons, { families });
+  // 이미 공개 명부에 든 첫 공개 차시(HC10216 · HC10222)는 저장된 단원을 쓴다(`build.ts` 와 같은 거름).
+  const first = FIRST_UNITS.filter(
+    (u) => !published.batches.some((b) => b.lesson === u.lesson),
+  );
+  const m = await buildManifest(
+    [...unitsOf(published), ...first],
+    undefined,
+    lessons,
+    { families },
+  );
   const ours = new Map<string, Row[]>();
   for (const b of m.batches) {
     const items = (await replayBatch(b, families)) as unknown as Row[];
@@ -61,7 +86,9 @@ async function main() {
   const text: string[] = ["# 첫 공개 차시 — 통과본 덤프와 다른 칸", ""];
   for (const p of FIRST_PASSED) {
     const dump = (
-      JSON.parse(readFileSync(path.join(dumps, p.dump, `${p.lesson}.json`), "utf8")) as { rows: Row[] }
+      JSON.parse(
+        readFileSync(path.join(dumps, p.dump, `${p.lesson}.json`), "utf8"),
+      ) as { rows: Row[] }
     ).rows;
     const mine = ours.get(p.lesson) ?? [];
     const before = new Map(dump.map((r) => [keyOf(r), r]));
@@ -85,8 +112,23 @@ async function main() {
       differ++;
       for (const f of bad) fields.set(f, (fields.get(f) ?? 0) + 1);
       text.push(`## ${p.lesson} · ${k}`, "");
-      for (const f of bad)
-        text.push(`- ${f}`, "", "앞:", "", "```", String(canon(d[f])).slice(0, 4000), "```", "", "뒤:", "", "```", String(canon(r[f])).slice(0, 4000), "```", "");
+      for (const f of bad) {
+        // 다른 열쇠만 편 값으로(글이 길어 4000자에서 잘리면 무엇이 다른지 안 보인다).
+        const flat = (o: unknown, at = ""): [string, string][] =>
+          o && typeof o === "object" && !Array.isArray(o)
+            ? Object.entries(o as Record<string, unknown>).flatMap(([k2, v]) =>
+                flat(v, `${at}.${k2}`),
+              )
+            : [[at, JSON.stringify(o)]];
+        const a = new Map(flat(d[f])),
+          b = new Map(flat(r[f]));
+        for (const k2 of new Set([...a.keys(), ...b.keys()]))
+          if (a.get(k2) !== b.get(k2))
+            text.push(
+              `- ${f}${k2}: 앞 ${String(a.get(k2)).slice(0, 300)} → 뒤 ${String(b.get(k2)).slice(0, 300)}`,
+            );
+        text.push("");
+      }
     }
     report.push({
       lesson: p.lesson,
@@ -98,11 +140,19 @@ async function main() {
       differ,
       fields: Object.fromEntries(fields),
       missing: [...missing],
-      ok: mine.length === p.items && dump.length === p.items && !onlyOurs.length && !onlyDump.length && !differ,
+      ok:
+        mine.length === p.items &&
+        dump.length === p.items &&
+        !onlyOurs.length &&
+        !onlyDump.length &&
+        !differ,
     });
   }
   const total = report.reduce((n, r) => n + r.ours, 0);
-  writeFileSync(path.join(out, "견줌.json"), JSON.stringify({ total, ms: Date.now() - t0, report }, null, 1));
+  writeFileSync(
+    path.join(out, "견줌.json"),
+    JSON.stringify({ total, ms: Date.now() - t0, report }, null, 1),
+  );
   writeFileSync(path.join(out, "다른-칸.md"), text.join("\n"));
   for (const r of report)
     console.log(
