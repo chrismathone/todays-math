@@ -9,7 +9,13 @@ export type VerbForm = "base" | "s" | "ing" | "past" | "pp";
 export type Forms = Record<VerbForm, string>;
 
 const split = (text: string) => text.trim().split(/\s+/);
-export const NOUNS = new Set(split(lists.n));
+/** 낱말표에 명사로도 올라 있지만 명사로 쓰지 않는 말 */
+const NEVER_NOUN = new Set(
+  split("downsize endanger generate offend proclaim shoplift"),
+);
+export const NOUNS = new Set(
+  split(lists.n).filter((word) => !NEVER_NOUN.has(word)),
+);
 export const VERBS = new Set(split(lists.v));
 export const ADJECTIVES = new Set(split(lists.a));
 export const ADVERBS = new Set(split(lists.r));
@@ -185,6 +191,8 @@ export function nounReading(word: string): NounReading | null {
   const base = pluralIndex.get(lower);
   if (base) return { base, number: "pl" };
   if (NOUNS.has(lower)) return { base: lower, number: "sg" };
+  // man+ages · gene+rates — 아는 동사의 꼴은 겹낱말로 짐작하지 않는다
+  if (verbIndex.has(lower) && !/ing$/.test(lower)) return null;
   // «classmates» · «caregivers» 처럼 목록에 없는 낱말은 뒤쪽이 아는 명사일 때만
   for (let at = 3; at <= lower.length - 3; at++) {
     const tail = lower.slice(at);

@@ -277,6 +277,16 @@ export function tag(sentence: string): Token[] {
       )
     )
       return void (token.tag = "adj");
+    // lies awake in pain — 동사 awake 는 이 글들에 나오지 않는다
+    if (low === "awake") return void (token.tag = "adj");
+    // one speaker after another describe … — another 가 거느리는 명사가 아니다
+    if (
+      word(i - 1) === "another" &&
+      word(i - 2) === "after" &&
+      !noun &&
+      asVerb("base")
+    )
+      return;
     // reaches past the walls — 관사 · 소유격 앞의 past 는 전치사다
     if (
       low === "past" &&
@@ -416,7 +426,14 @@ export function tag(sentence: string): Token[] {
     if (before && NOMINAL.includes(before)) {
       if (low.endsWith("ing") && asVerb("ing")) return;
       const plural = tokens[at].number === "pl";
-      if (noun?.number === "pl" && prev === "noun" && verbFollows())
+      if (
+        noun?.number === "pl" &&
+        prev === "noun" &&
+        // the salary records of public workers — of 를 바로 거느리는 동사는 몇뿐이다
+        (verbFollows() ||
+          (word(i + 1) === "of" &&
+            !/^(?:tastes|smells|dreams|boasts)$/.test(low)))
+      )
         return void asNoun();
       // «left them bare» · «keeps them warm» — 목적어 뒤의 형용사
       if (["obj", "self"].includes(before) && adjective && asVerb("base")) {

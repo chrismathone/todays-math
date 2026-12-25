@@ -338,6 +338,7 @@ export const RULES: readonly Rule[] = [
         if (!number || !link || !/^(?:that|which|who)$/.test(link.low))
           return [];
         if (noun?.tag !== "noun" || noun.number !== number) return [];
+        if (noun.low === "matter" && t[i - 3]?.low === "no") return []; // no matter who owns it — 의문사다
         if (groupActs(noun, v, t[i + 1])) return [];
         const front = phraseStart(t, i - 2);
         if (t[front - 1]?.low === "of" && t[front - 2]?.number !== number)
@@ -1027,7 +1028,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: formsOf(base).ing,
-            why: `주어가 그 동작을 하는 것이 아니라 당하는 대상${by ? "이고 뒤에 by로 하는 쪽을 밝혔으므로" : "이고 뒤에 목적어가 없으므로"} 「be동사 + 과거분사」의 수동태로 써야 한다.`,
+            why: `주어가 그 동작을 하는 것이 아니라 당하는 대상${by ? "이고 뒤에 목적어 없이 by가 이어지므로" : "이고 뒤에 목적어가 없으므로"} 「be동사 + 과거분사」의 수동태로 써야 한다.`,
           },
         ];
       }),

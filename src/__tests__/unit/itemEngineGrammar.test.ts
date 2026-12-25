@@ -161,6 +161,21 @@ describe("수동태 — to 가 이어질 때", () => {
   });
 });
 
+describe("수동태의 해설 — by", () => {
+  it("by 뒤가 하는 쪽인지 방법 · 기준 · 까닭인지 가리지 않고 맞는 말만 한다", () => {
+    for (const sentence of [
+      "The medicine should be judged by whether you feel better.",
+      "The members are chosen by lottery.",
+      "The old light was replaced by a new one.",
+    ]) {
+      const why = grammarHits(sentence).find(
+        ({ rule }) => rule === "passive",
+      )?.why;
+      expect(why, sentence).toContain("뒤에 목적어 없이 by가 이어지므로");
+    }
+  });
+});
+
 describe("수 일치 — 복수로 읽어도 되는 머리말", () => {
   const agree = (text: string) =>
     grammarHits(text).filter(({ rule }) => rule === "agree");
@@ -561,6 +576,30 @@ describe("품사", () => {
     // 첫머리의 -ed 는 뒤에 주어와 동사가 오면 명사를 꾸민다
     ["Hooked fruits can bother people.", "hooked", "adj"],
     ["He hooked fruits on the wire.", "hooked", "verb"],
+    // 명사 뒤의 «records of …» 는 동사가 아니라 명사다
+    ["The salary records of public workers had been lost.", "records", "noun"],
+    ["The soup tastes of garlic.", "tastes", "verb"],
+    // 낱말표에 명사로 잘못 든 말 — «Frequency generates part of …» 의 해설이 «주어가 복수 명사(generates)»로 나갔다
+    [
+      "Frequency, in this sense, generates part of the demand.",
+      "generates",
+      "verb",
+    ],
+    ["Frequency, in this sense, generates part of the demand.", "part", "noun"],
+    // man + ages 처럼 쪼개져 명사가 되던 동사
+    ["The captain, with one friend, manages the club.", "manages", "verb"],
+    ["Her brother, at last, proposes a plan.", "proposes", "verb"],
+    // one … after another 는 거기서 끝난다 — 뒤의 원형은 another 가 거느리는 명사가 아니다
+    [
+      "They heard one speaker after another describe a perfect track.",
+      "describe",
+      "verb",
+    ],
+    [
+      "Another adult, with the same number, lies awake in pain.",
+      "awake",
+      "adj",
+    ],
   ])("%s — %s 는 %s", (sentence, word, want) => {
     expect(tagOf(sentence, word)).toBe(want);
   });
@@ -694,6 +733,21 @@ describe("어법 — 물으면 안 되는 자리", () => {
     never("An archer whose target is hidden may miss.", "hidden → hiding");
     never("The words are still lost in the noise.", "lost → losing");
     never("The real task is put off.", "put → putting");
+    // 2026-12-25 둘째 바퀴의 글에서 — 답이 없는 문항과 틀린 해설(«선행사가 단수 명사 no matter»)이 나왔다
+    never(
+      "The report said that the salary records of public workers had been lost.",
+      "records → record",
+    );
+    never("The smell is bad no matter who owns the food.", "owns → own");
+    never(
+      "Frequency, in this sense, generates part of the demand.",
+      "part → parts",
+    );
+    never("Another adult, in the same room, lies awake.", "awake → awakes");
+    never(
+      "They heard one speaker after another describe a perfect track.",
+      "another → other",
+    );
     never("She intends to answer later.", "to answer → answering");
     never(
       "They feel at home among brightly painted copies.",
