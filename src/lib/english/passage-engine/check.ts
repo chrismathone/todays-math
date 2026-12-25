@@ -55,6 +55,8 @@ export const BEYOND_BASIC_MAX = 0.1;
 const LENGTH_SLACK = 0.05;
 /** 익힐 낱말의 바닥 [고등학교, 중학교] — 중학교 글은 짧다 */
 const MIN_TARGET_WORDS = [4, 3] as const;
+/** 도표 글의 바닥 — 다섯 문장이 다 수치라 넷을 채우려면 첫 문장에 꾸미는 말이 붙는다(고2 묶음 7: whose products would melt should a package …) */
+export const MIN_CHART_WORDS = 2;
 /** 이보다 짧은 글은 읽기 학년이 크게 흔들려 재지 않는다 [고등학교, 중학교] */
 const SHAPE_WORDS = [100, 50] as const;
 const HANGUL = /[가-힣]/;
@@ -513,7 +515,8 @@ export function checkUnit(
       `어려운 낱말의 뜻이 glossary 에 없습니다: ${silent.join(", ")}`,
     );
   const targets = targetsIn(slot, texts);
-  const least = MIN_TARGET_WORDS[school];
+  const least =
+    slot.textType === "chart" ? MIN_CHART_WORDS : MIN_TARGET_WORDS[school];
   if (targets.words.length < least)
     issues.push(
       `익힐 낱말이 ${targets.words.length}개뿐입니다(${targets.words.join(", ") || "없음"}). 후보에서 글에 어울리는 것을 ${least}개 이상 쓰세요.`,
