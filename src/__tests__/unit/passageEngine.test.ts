@@ -1255,6 +1255,8 @@ describe("지시문", () => {
     expect(blind).not.toContain("becomes");
     expect(blind).not.toContain("처음에는 애가");
     expect(reviewPrompt(units)).toContain("처음에는 애가");
+    // 틀린 곳을 바로잡아 옮긴 해석을 «글과 다르다»고 돌려보내 괄호 메모가 붙었다
+    expect(reviewPrompt(units)).toContain("바로잡은 문장으로 싣는 것이 맞다");
   });
   it("해설만 보는 이에게 해설은 주고 정답 번호는 주지 않는다", () => {
     const asked = explainPrompt([{ slot: grammarSlot, draft: grammarDraft }]);

@@ -189,9 +189,19 @@ export function tidyQuotes(text: string): string {
     "",
   );
 }
-/** 받은 원고에서 기계가 고칠 수 있는 것 — 많은 뜻풀이 · 해설의 따옴표 */
+/**
+ * 해석 뒤에 붙은 작업 메모 — 도표의 틀린 문장을 바로잡아 옮기고는 «(도표에 맞게 바로잡은 문장이다 …)»라고 적은 글이 넷 있었다(12-25).
+ * 학생이 읽는 칸이라 뗀다.
+ */
+const MEMO =
+  /\s*\((?:도표|문제|지문|글)(?:에|와|의)[^()]*(?:바로잡|고친 문장|다름|잘못)[^()]*\)\s*$/;
+/** 받은 원고에서 기계가 고칠 수 있는 것 — 많은 뜻풀이 · 해설의 따옴표 · 해석에 붙은 메모 */
 export const tidyDraft = (slot: UnitSlot, draft: UnitDraft): UnitDraft => ({
   ...trimGlossary(slot, draft),
+  translation: draft.translation.map(({ en, ko }) => ({
+    en,
+    ko: ko.replace(MEMO, ""),
+  })),
   questions: draft.questions.map((one) => ({
     ...one,
     explanation: tidyQuotes(one.explanation),

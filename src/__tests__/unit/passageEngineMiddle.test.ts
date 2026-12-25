@@ -740,6 +740,30 @@ describe("학년에 맞는가", () => {
       expect(done.texts).toEqual(draft.texts);
       expect(done.questions[0].evidence).toEqual(first.evidence);
     });
+    it("해석 뒤에 붙은 작업 메모는 뗀다 — 글의 괄호는 둔다", () => {
+      const draft: UnitDraft = draftOf(TEXT);
+      const [first, ...rest] = draft.translation;
+      const koOf = (ko: string) =>
+        tidyDraft(slotFor(), {
+          ...draft,
+          translation: [{ ...first, ko }, ...rest],
+        }).translation[0];
+      for (const memo of [
+        "(도표에 맞게 바로잡은 문장이다. 문제의 글에는 three times, 곧 '세 배'로 잘못 나와 있다.)",
+        "(도표에 맞게 고친 문장의 해석이다. 문제에 실린 문장은 절반이라는 뜻이다.)",
+        "(도표와 다름: 실제로는 네 배, four times)",
+      ])
+        expect(koOf(`네 배였다. ${memo}`)).toEqual({
+          en: first.en,
+          ko: "네 배였다.",
+        });
+      for (const own of [
+        "달력에 적으세요. (달력에 표시해 두세요!)",
+        "비율은 40퍼센트였다(도표에는 회색).",
+        "그는 도표(그림 2)를 보았다.",
+      ])
+        expect(koOf(own).ko).toBe(own);
+    });
   });
   it("도표 글이면 꼭 나오는 말(graph · percent)은 아는 말로 센다", () => {
     for (const grade of MIDDLE_GRADES)
