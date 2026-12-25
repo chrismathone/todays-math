@@ -125,8 +125,20 @@ export const all = () =>
     const out: Args[] = [];
     for (let i = 0; lanes.some((l) => i < l.length); i++)
       for (const l of lanes) if (i < l.length) out.push(l[i]!);
-    return out;
+    // 첫 검토(총괄 msg_14fe587ccf6c 7): 원 x² + y² = 18 이 차시에 여섯 번 — 이 유형의 한 문항을 다른 원으로(다른 문항은 그대로)
+    // 바꾼 문항이 막던 같은 꼴(r² = 18 · |u|, |v| = 2, 4)은 고르는 차례에서 뺀다 — 막힘이 풀려 다른 문항이 끼어들지 않게
+    const oldShape = (g: Args) =>
+      g[4] === 18 &&
+      [Math.abs(g[2]), Math.abs(g[3])].sort((x, y) => x - y).join() === "2,4";
+    return out
+      .map((g) => REPLACED.get(g.join(",")) ?? g)
+      .filter((g) => !oldShape(g));
   })());
+const REPLACED = new Map<string, Args>([["0,0,2,-4,18", [0, -1, -5, -5, 10]]]);
+
+/** 세로 접선이 없는 문항의 해설에 꼭 드는 글 */
+export const NO_VERTICAL =
+  "원 밖의 점에서 그은 접선은 두 개이므로 이 두 기울기가 전부이고, 세로선은 접선이 아니다.";
 
 const answerOf = (lines: string[]) => lines.map((l) => `$${l}$`).join(", ");
 /** y − b 의 글 */
@@ -137,7 +149,8 @@ const mText = ([p, q]: [number, number]) => slopeText(p, q);
 export const tangentWritten = spec<Args>({
   key: KEY,
   format: "서술형",
-  difficulty: "기본",
+  // 첫 검토(총괄 msg_14fe587ccf6c 4): 식을 세워 이차방정식을 푸는 것이므로 응용
+  difficulty: "응용",
   title: "원 밖의 점에서 그은 접선의 방정식(과정)",
   ability: "reasoning",
   plan: "원 밖의 점을 지나는 직선을 기울기 m 으로 두고, 중심과 이 직선 사이의 거리가 반지름의 길이와 같다는 식에서 m 의 이차방정식을 얻어 두 기울기를 구한다. m² 의 계수가 0 이면 기울기가 없는 직선을 따로 살핀다.",
@@ -182,7 +195,8 @@ export const tangentWritten = spec<Args>({
     const P = pt(s.a, s.b);
     const r = rootText(R);
     const answer = answerOf(s.lines);
-    const lineM = `${minus("y", s.b)}=m(${minus("x", s.a)})`;
+    // 점의 x좌표가 0 이면 m(x) 가 아니라 mx(첫 검토 9)
+    const lineM = `${minus("y", s.b)}=${s.a === 0 ? "mx" : `m(${minus("x", s.a)})`}`;
     const top = polyLin(-u, v);
     const quad = `${poly([
       [s.A, "m^{2}"],
@@ -213,7 +227,7 @@ export const tangentWritten = spec<Args>({
       c2 = [
         `$m^{2}$의 계수가 $0$이라 $m=${mText(m1!)}$ 하나뿐이다. 세로선은 기울기로 나타낼 수 없어 따로 보면, $x=${s.a}$와 ${centre} 사이의 거리가 $${Math.abs(u)}$이므로 $x=${s.a}$도 접선이다.`,
         `$m$은 바르게 구하였으나 $x=${s.a}$를 살피지 않았다. 앞의 식이 틀려도 그 식으로 바르게 풀었으면 다시 깎지 않는다.`,
-        `접점으로 구한 풀이는 두 접점을 바르게 구하면 이 기준의 점수를 준다.`,
+        `접점으로 구한 풀이는 두 접점을 바르게 구하면 이 기준의 점수를 준다. 세로선이 접선임을 먼저 확인하고 나머지 하나를 구해도 된다.`,
         `$x=${s.a}$를 빠뜨려 접선을 하나만 구하였다.`,
         undefined,
         { evidence: "기울기가 없는 접선" },
@@ -234,23 +248,38 @@ export const tangentWritten = spec<Args>({
       `${s.slopes.length === 2 ? "각각" : "이 기울기를"} $${lineM}$에 넣으면 ${slopeLines.join(", ")}이다.`,
       `기울기는 바르게 구하였으나 $y$절편을 잘못 구하였다. 앞의 기울기가 틀려도 그 값으로 바르게 이어 썼으면 다시 깎지 않는다.`,
       `접점으로 구한 풀이는 접점과 점 $\\mathrm{P}$를 지나는 직선으로 써도 된다.`,
-      `$y$절편을 구할 때 $m\\times ${s.a < 0 ? `(${s.a})` : s.a}$의 부호를 반대로 더하였다.`,
+      // 점의 x좌표가 0 이면 m × 0 의 부호는 답을 바꾸지 않는다 — y 쪽 상수를 옮길 때의 부호로(첫 검토의 막는 흠)
+      s.a === 0
+        ? `$${lineM}$에서 $${Math.abs(s.b)}$를 옮길 때 부호를 바꾸지 않아 $y=mx${s.b < 0 ? `+${-s.b}` : `-${s.b}`}$로 썼다.`
+        : `$y$절편을 구할 때 $m\\times ${s.a < 0 ? `(${s.a})` : s.a}$의 부호를 반대로 더하였다.`,
       undefined,
-      { evidence: "두 접선의 방정식" },
+      // 세로선을 빠뜨린 것은 앞 기준에서 깎으므로 여기서는 기울기가 있는 접선만 본다(첫 검토 5)
+      {
+        evidence: s.vertical
+          ? "기울기가 있는 접선의 방정식"
+          : "두 접선의 방정식",
+      },
     ];
+    const steps = [
+      s.vertical
+        ? `기울기를 $m$으로 두어 거리 조건으로 $m$을 구하고, 기울기가 없는 직선도 따로 살핀다.`
+        : `점 $\\mathrm{P}$를 지나는 직선의 기울기를 $m$으로 두고 중심과의 거리가 반지름의 길이와 같다는 조건으로 $m$을 구한다.`,
+      c1 as never,
+      c2 as never,
+      // 세로선이 없는 까닭(총괄 HC20117 지시 8 · 첫 검토 4) — 해설에만 두고 만점 조건에는 넣지 않는다
+      ...(s.vertical ? [] : [NO_VERTICAL]),
+      c3 as never,
+      `따라서 접선의 방정식은 ${answer}이다.`,
+    ];
+    need(
+      s.vertical || steps.includes(NO_VERTICAL),
+      "세로선이 없는 문항의 해설에 그 까닭이 없습니다.",
+    );
     return scrub({
       branch: !s.vertical ? BRANCH[moved ? 1 : 0] : BRANCH[2],
       slots: [P, circleText(h, k, R)],
       answer,
-      steps: [
-        s.vertical
-          ? `기울기를 $m$으로 두어 거리 조건으로 $m$을 구하고, 기울기가 없는 직선도 따로 살핀다.`
-          : `점 $\\mathrm{P}$를 지나는 직선의 기울기를 $m$으로 두고 중심과의 거리가 반지름의 길이와 같다는 조건으로 $m$을 구한다.`,
-        c1 as never,
-        c2 as never,
-        c3 as never,
-        `따라서 접선의 방정식은 ${answer}이다.`,
-      ],
+      steps,
     });
   },
   check([P0, C0]) {
