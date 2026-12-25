@@ -11,6 +11,7 @@ import { GAP2_COMMON_2 } from "../gap2/common2";
 import { GAP2_COMMON_3 } from "../gap2/common3";
 import { GAP2_COMMON_4 } from "../gap2/common4";
 import { GAP2_COMMON_5 } from "../gap2/common5";
+import { GAP2_SIX } from "../gap2/six";
 import { GAP2_PROBABILITY } from "../gap2/probability";
 import { GAP_ALGEBRA_CALCULUS } from "./algebraCalculus";
 import { GAP_COMMON_A } from "./commonA";
@@ -36,6 +37,8 @@ const ALL: HighTypeEntry[] = [
   ...GAP2_COMMON_4,
   // 같은 날 — 공통수학1 «포물선과 직선이 만드는 삼각형의 넓이» 두 유형(원장님 답)
   ...GAP2_COMMON_5,
+  // 2026-12-26 — 공통수학1 모자란 여섯 단원(high-common1-six-20261226.md)
+  ...GAP2_SIX,
 ];
 const BY_KEY = new Map(ALL.map((e) => [e.key, e]));
 if (BY_KEY.size !== ALL.length) throw new Error("고등 보강 유형 키가 겹칩니다");
