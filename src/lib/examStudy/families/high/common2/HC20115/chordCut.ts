@@ -102,20 +102,31 @@ function core(
 const optText = (br: number, v: number) =>
   br ? ft(v) : rootText(Math.round(v * v));
 
-/** 다른 보기의 2 배(제곱을 물으면 4 배)인 보기가 하나뿐이고 그것이 정답인 꼴 — 풀지 않고 고르는 실마리(첫 검토 39 ~ 46) */
+/**
+ * 다른 보기의 2 배(제곱을 물으면 2 배나 4 배)인 보기가 하나뿐이고 그것이 정답인 꼴 — 풀지 않고 고르는 실마리(첫 검토 39 ~ 46 ·
+ * 재검토 6: 제곱에서 «앞의 2 를 제곱하지 않음»은 2 배 꼴로 드러난다)
+ */
 export const doubleClue = (br: number, answer: number, others: number[]) => {
-  const f = br ? 4 : 2;
+  const fs = br ? [2, 4] : [2];
   const vals = [answer, ...others];
-  const hits = vals.filter((x) => vals.some((y) => close(x, f * y)));
+  const hits = vals.filter((x) =>
+    vals.some((y) => fs.some((f) => close(x, f * y))),
+  );
   return hits.length === 1 && close(hits[0]!, answer);
 };
 
 function solve(...g: Args) {
   const [br, h, k, R, a, b, c, pos, alt] = g;
   const s0 = core(h, k, R, a, b, c, br);
-  // alt = 1 이면 «두 배 하지 않음» 오답을 쓰지 않는다(2 배 꼴의 실마리를 유형의 절반 아래로)
+  // alt = 1 이면 정답의 절반 꼴 오답(«두 배 하지 않음» · 제곱에서 «앞의 2 를 제곱하지 않음»)을 쓰지 않는다
+  // (2 배 꼴의 실마리를 유형의 절반 아래로)
   const s = alt
-    ? { ...s0, cands: s0.cands.filter((w) => !w.why.includes("두 배")) }
+    ? {
+        ...s0,
+        cands: s0.cands.filter(
+          (w) => !w.why.includes("두 배") && !w.why.includes("제곱하지"),
+        ),
+      }
     : s0;
   const ok = (v: number) => v > 0 && (br ? isInt(v) : isInt(v * v));
   const key = (v: number) => Math.round(v * v * 1e6);

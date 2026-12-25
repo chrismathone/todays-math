@@ -223,6 +223,11 @@ export const all = () =>
 const circleText = (h: number, k: number, R: number) =>
   `x^{2}+y^{2}${tail(...general(h, k, R))}=0`;
 const cmp = (x: number, y: number) => (close(x, y) ? "=" : x < y ? "<" : ">");
+/** 거리와 반지름의 견줌 — 같으면 같은 수를 두 번 적지 않는다(재검토 7) */
+const versus = (x: number, xt: string, r: number, rt: string) =>
+  close(x, r)
+    ? "이 거리가 반지름의 길이와 같으므로"
+    : `$${xt}${cmp(x, r)}${rt}$이므로`;
 const say = (n: number) =>
   n === 2
     ? "원과 서로 다른 두 점에서 만난다"
@@ -306,8 +311,8 @@ export const pointCount = spec<Args>({
         `원의 방정식을 완전제곱식으로 고치면 $${standard(h, k, R)}$이므로 중심은 $${pt(h, k)}$, 반지름의 길이는 $r=${r}$이다.`,
         `중심과 직선 사이의 거리를 $d$라 하면 ${distText(s.n1, s.s, s.d2, ft)}${isInt(Math.sqrt(s.s)) ? "" : `, 곧 $d=${d}$`}이다. $d${cmp(s.d, s.r)}r$이므로 원과 직선은 ${s.d < s.r ? "서로 다른 두 점에서 만난다" : "만나지 않는다"}.`,
         `직선까지의 거리가 $${t}$인 점은 이 직선에 평행하고 이 직선과의 거리가 $${t}$인 두 직선 위에 있다. 원의 중심에서 두 직선까지의 거리는 각각 $d+${t}=${far}$, $|d-${t}|=${near}$이다.`,
-        `중심까지의 거리가 $d+${t}=${far}$인 직선은 $${far}${cmp(s.far, s.r)}${r}$이므로 ${say(s.nFar)}. 곧 이 직선 위의 점은 $${s.nFar}$개이다.`,
-        `중심까지의 거리가 $${near}$인 직선은 $${near}${cmp(s.near, s.r)}${r}$이므로 ${say(s.nNear)}. 곧 이 직선 위의 점은 $${s.nNear}$개이다.`,
+        `중심까지의 거리가 $d+${t}=${far}$인 직선은 ${versus(s.far, far, s.r, r)} ${say(s.nFar)}. 곧 이 직선 위의 점은 $${s.nFar}$개이다.`,
+        `중심까지의 거리가 $${near}$인 직선은 ${versus(s.near, near, s.r, r)} ${say(s.nNear)}. 곧 이 직선 위의 점은 $${s.nNear}$개이다.`,
         s.nFar && s.nNear
           ? `따라서 구하는 점의 개수는 $${s.nFar}+${s.nNear}=${s.count}$이다.`
           : s.count

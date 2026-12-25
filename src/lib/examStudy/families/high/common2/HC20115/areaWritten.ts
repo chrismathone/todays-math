@@ -48,7 +48,12 @@ const isInt = (v: number) => Number.isFinite(v) && close(v, Math.round(v));
 const isSq = (v: number) =>
   v > EPS && isInt(v) && Math.round(Math.sqrt(v)) ** 2 === Math.round(v);
 
-type Rule = "" | "half" | "height" | "nodiv" | "sign" | "quarter";
+type Rule = "" | "half" | "height" | "nodiv" | "sign" | "quarter" | "small";
+/** 채점 기준의 흔한 오류로 적은 실수 — 끝까지 셈해 답이 나와야 한다(재검토 1) */
+const NAMED: Rule[][] = [
+  ["sign", "half", "small", "nodiv"],
+  ["sign", "quarter", "nodiv"],
+];
 /** d² 의 값(가장 큰 k 를 주는 쪽) · 가장 큰 k */
 function core(
   br: number,
@@ -74,6 +79,8 @@ function core(
         return { s, n0, D2: NaN, lo, kMax: NaN, Q: NaN, ans: NaN };
       D2 = (R + Math.sqrt(disc)) / 2;
       lo = (R - Math.sqrt(disc)) / 2;
+      // d² 의 두 값 가운데 작은 값만 구함
+      if (rule === "small") D2 = lo;
     }
   } else D2 = rule === "height" ? 0 : rule === "quarter" ? R / 4 : R / 2;
   const Q = Math.sqrt(rule === "nodiv" ? D2 : D2 * s);
@@ -110,13 +117,16 @@ function bad(...g: Args): string | false {
   if (Math.abs(s.ans) > 40) return "답이 큼";
   const rules: Rule[] =
     br === 0
-      ? ["half", "height", "nodiv", "sign"]
+      ? ["half", "height", "nodiv", "sign", "small"]
       : ["height", "nodiv", "sign", "quarter"];
   for (const rule of rules) {
     const v = core(...g, rule).ans;
     if (Number.isFinite(v) && close(v, s.ans))
       return `실수(${rule})의 값이 정답과 같다`;
   }
+  for (const rule of NAMED[br]!)
+    if (!Number.isFinite(core(...g, rule).ans))
+      return `흔한 오류(${rule})로 셈한 답이 나오지 않는다`;
   const printed = [A, B, C, a, b, ...(br ? [] : [S])].filter((v) => v !== 0);
   if (printed.map(Math.abs).includes(Math.abs(s.ans)))
     return "답이 발문의 수와 같다";
@@ -243,10 +253,10 @@ export const areaWritten = spec<Args>({
           { evidence: "넓이가 최대일 때의 d²" },
         ]
       : [
-          `넓이가 $${S}$이므로 $d^{2}(${R}-d^{2})=${S * S}$, 곧 $(d^{2}-${ft(s.lo)})(d^{2}-${ft(s.D2)})=0$이므로 $d^{2}=${ft(s.lo)}$ 또는 $d^{2}=${ft(s.D2)}$이다(둘 다 $r^{2}$보다 작다).`,
-          `근을 잘못 구하였다. 앞 기준이 틀려도 바르게 풀었으면 깎지 않는다.`,
-          `$d^{2}=t$로 놓아도 된다.`,
-          `삼각형의 높이를 반지름 $r$로 놓았다.`,
+          `넓이가 $${S}$이므로 $d^{2}(${R}-d^{2})=${S * S}$에서 $(d^{2}-${ft(s.lo)})(d^{2}-${ft(s.D2)})=0$, 곧 $d^{2}=${ft(s.lo)}$ 또는 $d^{2}=${ft(s.D2)}$이다(둘 다 $r^{2}$보다 작다).`,
+          `근을 잘못 구하였다.`,
+          `$k$의 방정식을 바로 풀어 $(${u})^{2}$을 구해도 이 기준의 점수를 준다.`,
+          `$d^{2}$의 두 값 가운데 작은 값만 구하였다.`,
           undefined,
           { evidence: "d² 의 값" },
         ];
@@ -269,19 +279,21 @@ export const areaWritten = spec<Args>({
         ],
         [
           `중심에서 현에 내린 수선은 현을 이등분하므로 현의 길이의 절반 $m$은 $m^{2}=r^{2}-d^{2}=${R}-d^{2}$이고, 넓이는 $\\dfrac{1}{2}\\times2m\\times d=d\\sqrt{${R}-d^{2}}$이다.`,
-          `넓이의 식에서 계수를 잘못 놓았다. 앞 기준이 틀려도 바르게 이었으면 깎지 않는다.`,
-          `두 반지름이 끼인 삼각형이나 두 근의 차로 구한 현으로 넓이를 세워도 된다.`,
+          `넓이의 식에서 계수를 잘못 놓았다.`,
+          `두 반지름을 두 변으로 하는 삼각형이나 두 근의 차로 구한 현으로 넓이를 세워도 된다.`,
           br
-            ? `삼각형의 높이를 반지름 $r$로 놓았다.`
+            ? `피타고라스 정리를 쓰지 않고 현의 길이의 절반을 $m=r-d$로 놓았다.`
             : `$\\dfrac{1}{2}$을 빠뜨려 넓이를 $2md$로 놓았다.`,
           undefined,
           { evidence: "넓이의 식" },
         ],
         third,
         [
-          `${br ? "" : `$d^{2}$이 클수록 $|${u}|$이 크므로 `}$d^{2}=${ft(s.D2)}$일 때 $|${u}|=${ft(s.Q)}$, 곧 $${u}=${ft(s.Q)}$ 또는 $${u}=${ft(-s.Q)}$이므로 $k=${ft(s.kMax)}$ 또는 $k=${ft(kLo)}$이다.`,
-          `$|${u}|$의 값은 바르나 $k$를 잘못 셈하였다. 고르기만 틀리면 답에서만 깎는다.`,
-          `$k$에 대한 방정식을 바로 풀어도 된다.`,
+          `${br ? "" : `$d^{2}$이 클수록 $|${u}|$이 크므로 `}$d^{2}=${ft(s.D2)}$일 때 $${u}=\\pm ${ft(s.Q)}$, 곧 $k=${ft(s.kMax)}$ 또는 $k=${ft(kLo)}$이다.`,
+          `$|${u}|$의 값은 바르나 $k$를 잘못 셈하였${br ? "거나 한쪽 값만 구하였" : ""}다. 고르기만 틀리면 답에서만 깎는다.`,
+          br
+            ? `$k$에 대한 방정식을 바로 풀어도 된다.`
+            : `$k$의 네 값을 모두 구해 고르거나 $k$의 방정식을 바로 풀어도 된다.`,
           `$${rootS(s.s)}$를 곱하지 않고 $|${u}|=d$로 놓았다.`,
           undefined,
           { evidence: "k 의 값" },
