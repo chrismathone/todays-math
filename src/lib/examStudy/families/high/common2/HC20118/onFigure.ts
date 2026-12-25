@@ -76,6 +76,7 @@ function askOf(br: number, ask: number, r: number[]): number {
     const pos = r.filter((x) => x > 0);
     return pos.length === 1 && r.every((x) => x !== 0) ? pos[0]! : NaN;
   }
+  if (ask === 3) return r1 === r2 ? NaN : Math.min(r1, r2);
   return ask === 1 ? r1 + r2 : r1 * r2;
 }
 
@@ -85,17 +86,21 @@ function solve(...g: Args) {
   const value = askOf(br, ask, r);
   const v = (dm: number, dn: number) => askOf(br, ask, roots(g, dm, dn));
   void side;
-  const slips: [string, number][] = [
-    ["still", v(0, 0)],
+  const slips: [string, number][] = [["still", v(0, 0)]];
+  // 최솟값: 두 값 가운데 큰 값을 고른 실수를 옮김 실수보다 먼저 든다(첫 검토 8)
+  if (br === 1 && ask === 3 && r.length === 2)
+    slips.push(["other", Math.max(r[0]!, r[1]!)]);
+  slips.push(
     ["reverse", v(-m, -n)],
     ["swap", v(n, m)],
     ["xOnly", v(m, 0)],
     ["yOnly", v(0, n)],
-  ];
+  );
   if (br === 1 && r.length === 2) {
     const [r1, r2] = r as [number, number];
-    if (ask === 0) slips.push(["other", r1 > 0 ? r2 : r1]);
-    else slips.push(["kind", ask === 1 ? r1 * r2 : r1 + r2]);
+    // 양수를 물을 때 음수 보기는 풀지 않고 지워진다(첫 검토 2) — 한 성분을 거꾸로 옮긴 값을 든다
+    if (ask === 0) slips.push(["yBack", v(m, -n)], ["xBack", v(-m, n)]);
+    else if (ask !== 3) slips.push(["kind", ask === 1 ? r1 * r2 : r1 + r2]);
     // 원의 중심의 부호를 반대로 읽음
     const flip: Args = [...g];
     [flip[6], flip[7]] = [-g[6], -g[7]];
@@ -122,7 +127,7 @@ function bad(...g: Args): string | false {
   const [br, side, ask, gg, m, n, f1, f2, f3] = g;
   if (br !== 0 && br !== 1) return "갈래";
   if (side !== 0 && side !== 1) return "상수의 자리";
-  if (br === 0 ? ask !== 0 : ask < 0 || ask > 2) return "묻는 것";
+  if (br === 0 ? ask !== 0 : ask < 0 || ask > 3) return "묻는 것";
   if (m === 0 || n === 0) return "한 성분이 0";
   if (gg === 0) return "주어진 점이 축 위";
   const fixed = side === 0 ? gg + n : gg + m;
@@ -147,6 +152,10 @@ function bad(...g: Args): string | false {
   const still = s.slips[0]![1];
   if (!Number.isFinite(still)) return "옮기기 전 점의 값이 없음";
   if (still === s.value) return "옮기기 전 점을 대입해도 맞음";
+  // 한 성분을 옮기지 않거나 거꾸로 옮겨도 맞으면 핵심 실수가 보기에서 걸러지지 않는다(첫 검토 8)
+  const v = (dm: number, dn: number) => askOf(br, ask, roots(g, dm, dn));
+  if ([v(m, 0), v(0, n), v(-m, n), v(m, -n)].includes(s.value))
+    return "한 성분만 옮겨도 맞음";
   const w = shown(...g);
   if (w.length < 4) return "보기가 넷이 아님";
   if (w.some(([, x]) => Math.abs(x) > 40)) return "보기의 수가 큼";
@@ -161,7 +170,8 @@ function bad(...g: Args): string | false {
 }
 
 let pool: Args[] | undefined;
-export const all = () =>
+/** 거름을 지난 후보 전부(갈래 · 물음마다 고루 섞은 차례) */
+export const candidates = () =>
   (pool ??= (() => {
     const list: Args[] = [];
     const moves = span(-4, 4);
@@ -183,7 +193,7 @@ export const all = () =>
                 for (const R of span(2, 30)) {
                   const g0: Args = [1, side, 0, gg, m, n, h, j, R];
                   if (roots(g0, m, n).length !== 2) continue;
-                  for (const ask of [0, 1, 2]) {
+                  for (const ask of [0, 1, 2, 3]) {
                     const g: Args = [1, side, ask, gg, m, n, h, j, R];
                     if (!bad(...g)) list.push(g);
                   }
@@ -208,6 +218,24 @@ export const all = () =>
     return out;
   })());
 
+/**
+ * 고르는 모음. 첫 검토(총괄 msg_f5cfd75bc5d0 2 · 5): 10 번째 문항(검토 번호 8)은 x 쪽을 옮기지 않아도 합이 맞아 «최솟값»으로 묻고,
+ * 12 번째(검토 번호 2)는 음수 보기 대신 y 쪽을 거꾸로 옮긴 값을 든다. 거름과 보기가 바뀌면 고르는 차례가 흔들리므로
+ * 검토를 지난 여섯 문항과 바꾼 두 문항으로 모음을 묶는다. 새로 고를 때는 `candidates`.
+ */
+let picked: Args[] | undefined;
+export const all = () => (picked ??= PINNED.filter((g) => !bad(...g)));
+const PINNED: Args[] = [
+  [0, 0, 0, -4, 2, -2, 2, 3, 4],
+  [1, 1, 3, -1, -3, 2, 0, -2, 17],
+  [0, 0, 0, -1, 1, 2, 1, -3, -8],
+  [1, 1, 0, -4, 3, -2, 1, -1, 29],
+  [0, 1, 0, -3, 4, 2, 1, 1, 4],
+  [1, 1, 2, 1, 3, -1, 0, 2, 17],
+  [0, 0, 0, -4, 2, 1, 1, 2, -4],
+  [1, 0, 2, 5, -1, -4, 3, 0, 26],
+];
+
 const pointText = (side: number, gg: number) =>
   side === 0 ? `(a, ${gg})` : `(${gg}, a)`;
 const figText = (br: number, f1: number, f2: number, f3: number) =>
@@ -216,7 +244,7 @@ function slotsOf(...g: Args): string[] {
   const [br, side, , gg, m, n, f1, f2, f3] = g;
   return [pointText(side, gg), String(m), String(n), figText(br, f1, f2, f3)];
 }
-/** 발문의 꼴: 0 직선 · 1 원 양수 · 2 원 합 · 3 원 곱 */
+/** 발문의 꼴: 0 직선 · 1 원 양수 · 2 원 합 · 3 원 곱 · 4 원 최솟값 */
 const formOf = (br: number, ask: number) => (br === 0 ? 0 : 1 + ask);
 
 const HEAD =
@@ -244,6 +272,7 @@ export const onFigure = spec<Args>({
     `${HEAD} 원 $@$ 위에 있을 때, 양수 $a$의 값은?`,
     `${HEAD} 원 $@$ 위에 있을 때, 모든 상수 $a$의 값의 합은?`,
     `${HEAD} 원 $@$ 위에 있을 때, 모든 상수 $a$의 값의 곱은?`,
+    `${HEAD} 원 $@$ 위에 있을 때, 실수 $a$의 최솟값은?`,
   ],
   args: [],
   more: {
@@ -296,7 +325,9 @@ export const onFigure = spec<Args>({
       swap: `$x$축 · $y$축의 방향으로 옮기는 양을 맞바꾸어 $${back(n, m)}$를 대입하였다.`,
       xOnly: `$x$좌표만 옮기고 $y$좌표는 그대로 두어 $${back(m, 0)}$를 대입하였다.`,
       yOnly: `$y$좌표만 옮기고 $x$좌표는 그대로 두어 $${back(0, n)}$를 대입하였다.`,
-      other: `두 값 가운데 음수인 값을 골랐다.`,
+      other: `두 값 가운데 큰 값을 골랐다.`,
+      yBack: `$y$축의 방향으로 거꾸로 옮겨 $${back(m, -n)}$를 대입하였다.`,
+      xBack: `$x$축의 방향으로 거꾸로 옮겨 $${back(-m, n)}$를 대입하였다.`,
       kind:
         ask === 1
           ? `두 값의 합 대신 곱을 구하였다.`
@@ -343,9 +374,11 @@ export const onFigure = spec<Args>({
         `$${sqPart}=${sq}$에서 $${inner}=${sr}$ 또는 $${inner}=${-sr}$이므로 $a=${r1}$ 또는 $a=${r2}$이다.`,
         ask === 0
           ? `이 가운데 양수는 $a=${s.value}$이다.`
-          : ask === 1
-            ? `따라서 모든 $a$의 값의 합은 $${r1}+${par(r2)}=${s.value}$이다.`
-            : `따라서 모든 $a$의 값의 곱은 $${r1}\\times ${par(r2)}=${s.value}$이다.`,
+          : ask === 3
+            ? `따라서 실수 $a$의 최솟값은 $${s.value}$이다.`
+            : ask === 1
+              ? `따라서 모든 $a$의 값의 합은 $${r1}+${par(r2)}=${s.value}$이다.`
+              : `따라서 모든 $a$의 값의 곱은 $${r1}\\times ${par(r2)}=${s.value}$이다.`,
       );
     }
     return scrub({
@@ -401,6 +434,8 @@ function byText(form: number, slots: string[]) {
         ? Math.max(r1, r2)
         : form === 2
           ? r1 + r2
-          : r1 * r2;
+          : form === 3
+            ? r1 * r2
+            : Math.min(r1, r2);
   return { answer, roots };
 }
