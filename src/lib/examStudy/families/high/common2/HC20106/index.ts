@@ -13,6 +13,7 @@ import { fixedPointBisect } from "./fixed-point-bisect";
 import { fixedPointLetter } from "./fixed-point-letter";
 import { fixedPointProof } from "./fixed-point-proof";
 import { meetPointIntercept } from "./meet-point-intercept";
+import { kSlopeProof } from "./k-slope-proof";
 import { kSegmentRange } from "./k-segment-range";
 import { kLineStatements } from "./k-line-statements";
 import { meetAxisArea } from "./meet-axis-area";
@@ -48,5 +49,6 @@ export const lesson: HighLessonSpecs = {
     segmentInterceptRange,
     kLineStatements,
     kSegmentRange,
+    kSlopeProof,
   ],
 };

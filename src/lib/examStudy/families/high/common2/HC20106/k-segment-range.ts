@@ -33,7 +33,7 @@ import { num, q as qn, qat, qtex, splitK, type Q, type QPt } from "./read";
 
 const KEY = "k-segment-range";
 /** 교점 (p, q) · k 가 없는 쪽 식의 법선 · k 가 곱해진 쪽 식의 법선 · 끝점 A · 끝점 B */
-type Args = [
+export type KArgs = [
   p: number,
   q: number,
   a: number,
@@ -45,6 +45,7 @@ type Args = [
   x2: number,
   y2: number,
 ];
+type Args = KArgs;
 const BRANCH = ["두 값 사이", "두 값의 바깥"] as const;
 
 const between = (lo: number, hi: number) => `$${ft(lo)}\\le k\\le ${ft(hi)}$`;
@@ -65,7 +66,7 @@ export function kParts(...[p, q, a, b, u, v, x1, y1, x2, y2]: Args) {
   return { F, A, B, P1, P2, al1, be1, al2, be2, k1, k2, lo, hi, split };
 }
 
-function bad(...a: Args): string | false {
+export function kBad(...a: Args): string | false {
   const [p, q, n0, n1, m0, m1, x1, y1, x2, y2] = a;
   if (!p || !q || Math.abs(p) === Math.abs(q))
     return "교점이 축 위에 있거나 두 좌표의 절댓값이 같다";
@@ -126,7 +127,7 @@ function* candidates(): Generator<Args> {
 let pool: Args[] | undefined;
 const all = () => {
   if (pool) return pool;
-  const ok = [...candidates()].filter((a) => !bad(...a));
+  const ok = [...candidates()].filter((a) => !kBad(...a));
   return (pool = [0, 1].flatMap((s) =>
     pick(
       ok.filter((a) => (kParts(...a).split ? 1 : 0) === s),
@@ -156,7 +157,7 @@ export const kSegmentRange = spec<Args>({
     branch: BRANCH.join(" / "),
     load: "두 식의 계수 절댓값 9 이하, k 는 분모 3 이하 · 절댓값 6 이하",
     each: all,
-    test: (...a) => bad(...a),
+    test: (...a) => kBad(...a),
     twin: (p, q) => [`F:${p},${q}`],
     same: (...a) => {
       const { A, B } = kParts(...a);
@@ -177,7 +178,7 @@ export const kSegmentRange = spec<Args>({
     },
   },
   make(...a) {
-    if (bad(...a)) throw Error("성립하지 않는 조건");
+    if (kBad(...a)) throw Error("성립하지 않는 조건");
     const { A, B, P1, P2, al1, be1, al2, be2, k1, k2, lo, hi, split } = kParts(
       ...a,
     );
