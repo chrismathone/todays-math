@@ -16,6 +16,7 @@ import { meetPointIntercept } from "./meet-point-intercept";
 import { meetAxisArea } from "./meet-axis-area";
 import { meetPointLine } from "./meet-point-line";
 import { meetSlopeIntercept } from "./meet-slope-intercept";
+import { segmentInterceptRange } from "./segment-intercept-range";
 import { segmentSlopeRange } from "./segment-slope-range";
 import { segmentSlopeSplit } from "./segment-slope-split";
 import { threeLineCentroid } from "./three-line-centroid";
@@ -42,5 +43,6 @@ export const lesson: HighLessonSpecs = {
     axesQuadArea,
     segmentSlopeSplit,
     firstQuadrantMeet,
+    segmentInterceptRange,
   ],
 };
