@@ -6,6 +6,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { rightAngle } from "./rightAngle";
 import { ratioCircle } from "./ratioCircle";
 import { centroidLocus } from "./centroidLocus";
 import { diffSquares } from "./diffSquares";
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     kCentre,
     innerLocus,
     centroidLocus,
+    rightAngle,
   ],
 };
