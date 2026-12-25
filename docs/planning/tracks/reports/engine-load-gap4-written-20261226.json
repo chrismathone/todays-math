@@ -1,0 +1,122 @@
+[
+ {
+  "id": "5d620633-fcc1-579a-a69d-571fce8ad1c7",
+  "externalId": "reasoning:09d5b4c3943afddbbc7d8d64d30dd4c9bbb0e393186feee83bcd1504f09e8848",
+  "familyKey": "reasoning:reasoning-m3-gap4-fare-raise-amount"
+ },
+ {
+  "id": "036871a1-cef0-5547-a156-937635c9eb75",
+  "externalId": "reasoning:11f9658bddbdcdb04f8d6d69df70cb7732143e251e45709f9f958c1b7b172291",
+  "familyKey": "reasoning:reasoning-m3-gap4-fare-raise-amount"
+ },
+ {
+  "id": "51380d7d-9806-5c17-a34e-89841c5a8a32",
+  "externalId": "reasoning:13244724234d37253f2ec09f71098e64c6a2f9d0a35c7e0e5655945170c30c3a",
+  "familyKey": "reasoning:reasoning-m3-gap4-fare-raise-amount"
+ },
+ {
+  "id": "f03fe098-a4af-5c94-a57f-a95720bc2d8c",
+  "externalId": "reasoning:1cbab4652b61f8a87017256304ddf58e6516efa818707e3dc75c8dac93a1b453",
+  "familyKey": "reasoning:reasoning-m3-gap4-zero-leading-coefficient"
+ },
+ {
+  "id": "b3feb11b-1434-5a3d-a6e1-2605a7c5b9a6",
+  "externalId": "reasoning:1ddd25740ace54a28c69edce2c1bf7bbfb202f8a7bad73a6c9922cd3ebe5cfef",
+  "familyKey": "reasoning:reasoning-m3-gap4-quadrant-avoid-range"
+ },
+ {
+  "id": "876473cf-2193-5e65-a7e1-385d9fc9708a",
+  "externalId": "reasoning:2e417bdc0c5ce81614bf0db34c28c18bf2a0ded1c7b3f2035229c7c2a7548eb9",
+  "familyKey": "reasoning:reasoning-m3-gap4-fare-raise-amount"
+ },
+ {
+  "id": "ef5984fe-1237-5653-a8b4-f946d14847a9",
+  "externalId": "reasoning:30882e47449b03f121fc02bf9bfc7775277848b9f801eb84b55d5ca5b907cff7",
+  "familyKey": "reasoning:reasoning-m3-gap4-common-root-all-values"
+ },
+ {
+  "id": "36e3ded0-da69-5c94-a20b-36f8d9490c2b",
+  "externalId": "reasoning:5d00c52a91af07da5ee76dcc087cd67015c08802283d4a367976e7611e9453fd",
+  "familyKey": "reasoning:reasoning-m3-gap4-zero-leading-coefficient"
+ },
+ {
+  "id": "75913435-faa6-5ceb-a708-8ffb34179ab5",
+  "externalId": "reasoning:6062856c43cab76c5cb2b3bf015f101a9c4b54bfc0edead1f90cbc18fd22a43f",
+  "familyKey": "reasoning:reasoning-m3-gap4-quadrant-avoid-range"
+ },
+ {
+  "id": "8581ed4b-bea7-57de-a76a-3206b5bd2cfb",
+  "externalId": "reasoning:6f92971778d6eba85ad15f1f9ebe3ed03240b37957ceabad70f9d4d4ed490d82",
+  "familyKey": "reasoning:reasoning-m3-gap4-perfect-square-radicals"
+ },
+ {
+  "id": "3ebcb6fb-6d7e-500c-a699-f03d716cef7e",
+  "externalId": "reasoning:7379a7a5a956628a3c4347adc78cf0a2897e0e181597752f7656cbfc13253252",
+  "familyKey": "reasoning:reasoning-m3-gap4-perfect-square-radicals"
+ },
+ {
+  "id": "8c4a4775-3e9b-5bee-a173-792eb30b4316",
+  "externalId": "reasoning:78496c56c457647a625a0aded90eda654f78fd1aa886eba843c2def300c80c32",
+  "familyKey": "reasoning:reasoning-m3-gap4-rationalize-then-square"
+ },
+ {
+  "id": "aeb767b6-40c7-58cf-ad6e-644bf51b4f03",
+  "externalId": "reasoning:7dba4415e6bf99b57cc9d665fa4602cc688865a54e95e62d40e24959d8231018",
+  "familyKey": "reasoning:reasoning-m3-gap4-zero-leading-coefficient"
+ },
+ {
+  "id": "f6fd2b91-006b-5793-a2ac-a196af3f2dca",
+  "externalId": "reasoning:81319584278805308c8a58ffdf55cbc9e9fb5f4a6ccbda6f2f3869d1d72706cd",
+  "familyKey": "reasoning:reasoning-m3-gap4-common-root-all-values"
+ },
+ {
+  "id": "bb46f800-f174-5129-aef5-fb54cf819850",
+  "externalId": "reasoning:9a8a7687ca94147b4907de560a567ed57152c0f5f789bd21ee8e194a48117f5a",
+  "familyKey": "reasoning:reasoning-m3-gap4-common-root-all-values"
+ },
+ {
+  "id": "dceb0baf-17f4-550f-a3a9-1d149bf16f98",
+  "externalId": "reasoning:9ca9d3d25c7c2fa78f17be6e2a148e47da2ef73b4e910879c56ccf1d553254f4",
+  "familyKey": "reasoning:reasoning-m3-gap4-rationalize-then-square"
+ },
+ {
+  "id": "a0bff591-456a-57db-a50e-6c4ec34533a8",
+  "externalId": "reasoning:c343b33b8f3efae778a60c845e54b9a322753364253d1430229955e2bf5fe627",
+  "familyKey": "reasoning:reasoning-m3-gap4-quadrant-avoid-range"
+ },
+ {
+  "id": "2ec6cf4a-8379-599c-a7d5-0744ae244091",
+  "externalId": "reasoning:c69ca2457b5987b2fc05fc799f91ee9be436abea1abd144f5174c830b6850ced",
+  "familyKey": "reasoning:reasoning-m3-gap4-common-root-all-values"
+ },
+ {
+  "id": "8bcd55df-cda5-59dc-a4c1-c9a1fb0c1611",
+  "externalId": "reasoning:c7288a9f0162c840672260bf9a4e0dab02071ee8c364023c4282b7a6975ba575",
+  "familyKey": "reasoning:reasoning-m3-gap4-zero-leading-coefficient"
+ },
+ {
+  "id": "9f0f9d7e-493f-577a-a68c-b74db10d2c68",
+  "externalId": "reasoning:de8696edb192cd8e068929a652bb775f1473667ab3403820cd228fbaeba5567f",
+  "familyKey": "reasoning:reasoning-m3-gap4-perfect-square-radicals"
+ },
+ {
+  "id": "134e1ead-1099-5a22-a81e-5c7aa2ec556d",
+  "externalId": "reasoning:df95d047040a3567c21bbff94bf1aa6defb0b51b40fdfd94f1cd832383f370bb",
+  "familyKey": "reasoning:reasoning-m3-gap4-rationalize-then-square"
+ },
+ {
+  "id": "932a132f-b640-5e68-afb9-7241403ad658",
+  "externalId": "reasoning:dfd2dfe6e65ca0514be217185ff9bc0e62a02af47dae9568de5c6c2c8acd67a2",
+  "familyKey": "reasoning:reasoning-m3-gap4-perfect-square-radicals"
+ },
+ {
+  "id": "c8e8b3d3-395f-52ac-aeb3-901cb5181b6e",
+  "externalId": "reasoning:f540cbc0f961370b2d90dd14931e877fca01e7091098530f1444f6f7d6b871a6",
+  "familyKey": "reasoning:reasoning-m3-gap4-rationalize-then-square"
+ },
+ {
+  "id": "ebb31349-a3be-55a4-ab2f-f0353c57d37b",
+  "externalId": "reasoning:fd104ccaff213286f81bebf0040b32794885d5d94e69127ce54d159505d9fa9f",
+  "familyKey": "reasoning:reasoning-m3-gap4-quadrant-avoid-range"
+ }
+]
