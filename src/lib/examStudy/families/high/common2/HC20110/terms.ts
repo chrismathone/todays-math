@@ -2,4 +2,9 @@
  * HC20110 «원의 방정식»의 핵심 개념. 차례가 개념 ID(`h2-01-10-c1` …)이므로 공개한 뒤에는
  * 뒤에만 더한다. 아무것도 부르지 않는다.
  */
-export const terms: readonly string[] = [];
+export const terms: readonly string[] = [
+  "원의 방정식의 표준형",
+  "x²+y²+Ax+By+C=0 이 나타내는 원",
+  "조건으로 정하는 원",
+  "원 위의 점까지의 거리",
+];
