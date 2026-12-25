@@ -81,7 +81,7 @@ const FAMS: readonly Fam[] = [
             EMPTY_NOT_FINITE(l),
           ]
         : [
-            `배수는 모두 짝수라고 보아 $${v}$의 배수인 홀수가 없다고 하여 ${l}을 공집합으로 보았다`,
+            `$${v}$의 배수로 $${2 * v}$, $${4 * v}$만 떠올리고 홀수가 없다고 하여 ${l}을 공집합으로 보았다`,
             null,
             null,
           ],
@@ -180,6 +180,30 @@ const setTexOf = (r: Row) => {
   });
   return `\\{x\\mid ${body}\\}`;
 };
+/**
+ * 이 줄을 잘못 판단하는 생각의 이름(재검토 HC20202a 결정 2) — 둘 이상의 꼴이 같이 하는 생각(«정수» 조건을 안 봄 ·
+ * 공집합을 유한집합에서 뺌)은 이름이 같다. 생각이 없으면 null.
+ */
+function slipOf(ask: number, r: Row, l: string) {
+  const t = r.fam.mis(r.v, l)[ask];
+  if (!t) return null;
+  if (t === EMPTY_NOT_FINITE(l)) return "공집합을 뺌";
+  if (t.startsWith("«정수» 조건을 보지 않고")) return "정수 조건을 안 봄";
+  return `${r.famId}`;
+}
+/** 보기 p 가 «적힌 생각을 모든 줄에 끝까지 적용한 결과»인가 — 뒤집힌 줄의 생각을 하는 줄은 모두 뒤집혀 있어야 한다 */
+function whole(
+  ask: number,
+  r: readonly Row[],
+  want: readonly number[],
+  p: readonly number[],
+) {
+  const bad = [0, 1, 2].filter((i) => p.includes(i) !== want.includes(i));
+  const slips = new Set(bad.map((i) => slipOf(ask, r[i], L[i])));
+  return [0, 1, 2].every(
+    (i) => bad.includes(i) || !slips.has(slipOf(ask, r[i], L[i])),
+  );
+}
 function choose(ask: number, r: readonly Row[], target: number) {
   const want = [0, 1, 2].filter((i) => inAsk(ask, r[i].kind));
   const answer = pickText(want);
@@ -189,7 +213,7 @@ function choose(ask: number, r: readonly Row[], target: number) {
     if (at === answerAt) return;
     const bad = [0, 1, 2].filter((i) => p.includes(i) !== want.includes(i));
     const texts = bad.map((i) => r[i].fam.mis(r[i].v, L[i])[ask]);
-    if (texts.every((t) => t))
+    if (texts.every((t) => t) && whole(ask, r, want, p))
       cands.push({ at, bad: bad.length, text: joinReasons(texts as string[]) });
   });
   const wrong = chooseFour(answerAt, cands, target).map((x): Wrong => [
@@ -245,6 +269,12 @@ export const finiteInfiniteEmpty = spec<A>({
             for (const b of fams)
               for (const c of fams)
                 if (a < b && b < c) out.push([ask, a, b, c, i, i + 1, i + 2]);
+      // 재검토 HC20202a 전반 막는 흠 2: 옛 14 의 ㄱ «1 보다 작은 자연수» 를 «19 의 배수인 두 자리 자연수» 로 — 그 자리에서
+      // 바꾸어 다른 문항의 차례를 그대로 둔다
+      const at = out.findIndex(
+        (x) => x.join() === [2, 0, 1, 7, 0, 1, 2].join(),
+      );
+      if (at >= 0) out[at] = [2, 4, 1, 7, 1, 1, 2];
       return out;
     },
     test: (ask, a, b, c, i1, i2, i3) => {
@@ -264,7 +294,9 @@ export const finiteInfiniteEmpty = spec<A>({
     // 수와 놓인 차례는 판단을 바꾸지 않는다 — 묻는 것과 꼴(분류까지)의 묶음이 열쇠
     twin: (ask, a, b, c, i1, i2, i3) =>
       `${ask}|${rows(a, b, c, i1, i2, i3)
-        .map((r) => `${r.famId}`)
+        .map((r, i) =>
+          ask === 0 && i === 0 && r.famId <= 2 ? "e" : `${r.famId}`,
+        )
         .sort()
         .join(",")}`,
     audit: (ask, a, b, c, i1, i2, i3) => {
@@ -279,6 +311,18 @@ export const finiteInfiniteEmpty = spec<A>({
           ", ",
         );
         if (got !== w) return `오답 ${w}의 설명대로 고치면 ${got}이다`;
+        // 적힌 생각을 모든 줄에 끝까지 적용해도 그 보기여야 한다
+        const slips = new Set(
+          [0, 1, 2]
+            .filter((i) => named[i])
+            .map((i) => slipOf(ask, r[i], L[i]!)),
+        );
+        const all = L.filter(
+          (l, i) =>
+            want.includes(i) !== (named[i] || slips.has(slipOf(ask, r[i], l))),
+        ).join(", ");
+        if (all !== w)
+          return `오답 ${w}의 생각을 모든 줄에 적용하면 ${all}이다`;
       }
       return false;
     },
@@ -293,7 +337,7 @@ export const finiteInfiniteEmpty = spec<A>({
       answer,
       steps: [
         ask === 2
-          ? "원소가 없거나 원소를 셀 수 있는 집합이 유한집합이고, 원소가 끝없이 많은 집합이 무한집합이다."
+          ? "원소가 없거나 원소가 유한개인 집합이 유한집합이고, 원소가 끝없이 많은 집합이 무한집합이다."
           : "조건을 풀어 원소를 정한 뒤, 원소가 하나도 없으면 공집합, 원소가 끝없이 많으면 무한집합이다.",
         ...r.map(
           (x, i) =>

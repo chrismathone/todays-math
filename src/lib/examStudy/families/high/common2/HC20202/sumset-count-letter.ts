@@ -7,10 +7,15 @@
  * 후보 (p+q)/2 · 2q−p · 2p−q 가운데 자연수인 것만 남는다(둘이 함께 같아지는 a 는 없다 — 시험이 센다).
  * 오답은 저마다 흔한 잘못(x = y 인 합 2a 를 빠뜨림 · 한 경우를 빠뜨림 · 자연수 조건을 안 봄 · a = p, q 까지 넣음)대로
  * 끝까지 더한 값이다. 서로 배수인 (p, q) 는 같은 문항이다.
+ *
+ * 재검토 HC20202a(막는 흠 4 · 겹침 3 · 결정 5 · 14 · 16 · 붙임 1 150 ①): 오답은 잘못 구한 a 의 «집합»으로 끝까지 센다 —
+ * 잘못 구한 값이 이미 있는 값과 같으면 한 번만 더한다(옛 146 ⑤ 는 그렇게 세면 정답이었다). 합이 0 인 오답은 풀지 않고
+ * 지워져 쓰지 않는다. 원소에 같은 수를 더하거나 곱하면 같은 문항이다 — 두 원소의 차를 1 로 맞추면 후보의 자리는 늘
+ * −1, 1/2, 2 이고, 갈리는 것은 «2a = p+q 의 a 가 자연수인가 · q+a = 2p 의 a 가 자연수인가» 둘뿐이라 그것이 열쇠다.
+ * 옛 146 · 149 · 150 · 152 만 남겼다.
  */
 import { int, need, res } from "../../check";
-import { spec, type Wrong } from "../../spec";
-import { gcd } from "../sets/core";
+import { lastSound, spec, type Wrong } from "../../spec";
 import { sumTex } from "../sets/fmt";
 
 /** [p, q] — p < q */
@@ -28,45 +33,47 @@ export function casesH4(p: number, q: number) {
     .map((c) => c.a)
     .sort((x, y) => x - y);
   const S = total(valid);
-  const nonNat = cands.filter((c) => !natural(c.a)).map((c) => c.a);
+  // 자연수가 아닌 정수 후보(분수는 «자연수가 아니다»를 볼 것도 없이 버린다)
+  const nonNat = cands.filter((c) => Number.isInteger(c.a) && !natural(c.a));
+  /** 잘못 구한 a 의 집합으로 끝까지 센 합(같은 값은 한 번) */
+  const sumOf = (drop: readonly number[], add: readonly number[]) =>
+    total([...new Set([...valid.filter((a) => !drop.includes(a)), ...add])]);
+  const ga = (n: number) => (lastSound(String(n)) ? "이" : "가");
+  const wrongs: [number, string][] = [
+    [
+      sumOf([(p + q) / 2], []),
+      `$x=y$인 합 $2a$를 빠뜨려 $2a=${p}+${q}$인 경우를 생각하지 않았다`,
+    ],
+    ...nonNat.map((c): [number, string] => [
+      sumOf([], [c.a]),
+      `$${c.eq}$에서 나온 $a=${c.a}$${ga(c.a)} 자연수가 아님을 보지 않고 넣었다`,
+    ]),
+    [sumOf([2 * p - q], []), `$${q}+a=2\\times ${p}$인 경우를 빠뜨렸다`],
+    [sumOf([2 * q - p], []), `$${p}+a=2\\times ${q}$인 경우를 빠뜨렸다`],
+    [
+      sumOf([], [p, q]),
+      `$2a=2\\times ${p}$, $2a=2\\times ${q}$에서 나온 $a=${p}$, $a=${q}$까지 넣었다`,
+    ],
+    [
+      sumOf([(p + q) / 2], [p + q]),
+      `$2a=${p}+${q}$를 $a=${p + q}$로 잘못 풀었다`,
+    ],
+    [
+      sumOf([2 * q - p], [2 * q + p]),
+      `$${p}+a=2\\times ${q}$에서 $${p}$을 이항할 때 부호를 틀려 $a=${2 * q + p}$로 보았다`,
+    ],
+    [
+      sumOf([2 * p - q], [2 * p + q]),
+      `$${q}+a=2\\times ${p}$에서 $${q}$를 이항할 때 부호를 틀려 $a=${2 * p + q}$로 보았다`,
+    ],
+  ];
   return {
     cands,
     natural,
     valid,
     answer: S,
-    wrongs: [
-      [
-        S - (natural((p + q) / 2) ? (p + q) / 2 : 0),
-        "$x=y$인 합 $2a$를 빠뜨려 $2a=p+q$인 경우를 생각하지 않았다",
-      ],
-      [
-        S - (natural(2 * p - q) ? 2 * p - q : 0),
-        `$${q}+a=2\\times ${p}$인 경우를 빠뜨렸다`,
-      ],
-      [S - (2 * q - p), `$${p}+a=2\\times ${q}$인 경우를 빠뜨렸다`],
-      [
-        S + p + q,
-        `$2a=2\\times ${p}$, $2a=2\\times ${q}$에서 나온 $a=${p}$, $a=${q}$까지 넣었다`,
-      ],
-      [S + total(nonNat), "자연수가 아닌 값도 더했다"],
-      [
-        S - (natural((p + q) / 2) ? (p + q) / 2 : 0) + p + q,
-        `$2a=p+q$를 $a=${p + q}$로 잘못 풀었다`,
-      ],
-      [
-        S - (2 * q - p) + (2 * q + p),
-        `$${p}+a=2\\times ${q}$에서 $${p}$을 이항할 때 부호를 틀려 $a=${2 * q + p}$로 보았다`,
-      ],
-      [
-        S - (natural(2 * p - q) ? 2 * p - q : 0) + 2 * p + q,
-        `$${q}+a=2\\times ${p}$에서 $${q}$를 이항할 때 부호를 틀려 $a=${2 * p + q}$로 보았다`,
-      ],
-    ]
-      .map(
-        ([v, why]) =>
-          [v, String(why).replace("p+q", `${p}+${q}`)] as [number, string],
-      )
-      .filter(([v]) => Number.isInteger(v)),
+    // 합이 0 이면(자연수의 합일 수 없다) 풀지 않고 지워진다
+    wrongs: wrongs.filter(([v]) => Number.isInteger(v) && v > 0),
   };
 }
 /** 서로 다른 오답 넷 — 정답보다 작은 오답의 수(= 정답의 자리)가 target 이 되게, 같으면 앞에 적은 잘못을 */
@@ -116,12 +123,13 @@ export const sumsetCountLetter = spec<A>({
     when: "버리는 후보(자연수가 아님)가 있거나 남는 값이 셋이고, 서로 다른 오답이 넷이다.",
     branch: "후보가 모두 자연수 / 자연수가 아닌 후보가 있다",
     load: "후보 셋",
-    each: () => {
-      const out: A[] = [];
-      for (let q = 3; q <= 15; q += 1)
-        for (let p = 1; p < q; p += 1) out.push([p, q]);
-      return out;
-    },
+    // 옛 146 · 149 · 150 · 152 — 열쇠의 네 갈래가 하나씩이다
+    each: (): A[] => [
+      [1, 3],
+      [3, 5],
+      [1, 4],
+      [4, 5],
+    ],
     test: (p, q) => {
       const c = casesH4(p, q);
       return (
@@ -132,8 +140,8 @@ export const sumsetCountLetter = spec<A>({
       );
     },
     count: 10,
-    // 서로 배수인 (p, q) 는 B 의 겹침이 같다 — 약분한 짝이 열쇠
-    twin: (p, q) => `${p / gcd(p, q)},${q / gcd(p, q)}`,
+    // 같은 수를 더하거나 곱한 (p, q) 는 같은 문항이다 — 자연수로 남는 후보가 열쇠
+    twin: (p, q) => `${(p + q) % 2 === 0},${2 * p > q}`,
     drop: () => "$0$",
     audit: (p, q) => {
       const c = casesH4(p, q);

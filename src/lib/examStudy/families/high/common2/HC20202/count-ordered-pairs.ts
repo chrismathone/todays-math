@@ -4,6 +4,10 @@
  * 채점 줄 셋: y 의 범위(x ≥ 1 이므로 qy ≤ k − p) → y 마다 x 의 개수 → 합. 줄마다의 흔한 오류(y = 0 도 넣음 · x 를 0 부터
  * 셈 · 가장 큰 y 를 빠뜨림)는 끝까지 이어 가면 정답과 다른 개수가 되고(`audit`), x 마다 y 를 세는 다른 풀이는 같은
  * 개수다. 원소는 순서쌍이라 (x, y) 와 (y, x) 는 다른 원소다.
+ *
+ * 재검토 HC20202a(결정 11 · 붙임 1 106~115 · 108 …): x 마다 센 풀이와 순서쌍을 모두 나열한 풀이가 기준 1 · 2 · 3 에서 모두
+ * 점수를 받는다. «가장 큰 y 를 빠뜨림»은 기준 1 의 끝 값 실수라 기준 1 로 옮기고, 기준 3 에는 더하는 실수(y 의 값의
+ * 개수만 답함)를 적는다. 나누어떨어지는 분수는 정수로 쓰고, «따라서»를 잇달아 쓰지 않는다.
  */
 import { int, need, range, res } from "../../check";
 import { spec } from "../../spec";
@@ -17,14 +21,14 @@ export function countsA6(p: number, q: number, k: number) {
   const cs = ys.map((y) => Math.floor((k - q * y) / p));
   const total = cs.reduce((s, c) => s + c, 0);
   const X = Math.floor((k - q) / p);
-  const byX = range(1, X)
-    .map((x) => Math.floor((k - p * x) / q))
-    .reduce((s, c) => s + c, 0);
+  const perX = range(1, X).map((x) => Math.floor((k - p * x) / q));
+  const byX = perX.reduce((s, c) => s + c, 0);
   return {
     Y,
     ys,
     cs,
     total,
+    perX,
     byX,
     errors: {
       // y = 0 도 넣음: px ≤ k 인 자연수 x 가 더해진다
@@ -86,6 +90,9 @@ export const countOrderedPairs = spec<A>({
         (c.Y > 7 && "y 의 값이 많음") ||
         ([p, q, k].includes(c.total) && "답이 발문에 있음") ||
         (new Set([...errs, c.total]).size !== 4 && "오류의 답이 겹친다") ||
+        // 기준 3 의 흔한 오류(y 의 값의 개수만 답함)도 정답과 다르다
+        ((c.Y === c.total || errs.includes(c.Y)) &&
+          "y 의 개수가 다른 답과 같다") ||
         (p === q && "계수가 같음")
       );
     },
@@ -114,6 +121,11 @@ export const countOrderedPairs = spec<A>({
         (y, i) => `$y=${y}$일 때 $${p}x\\le ${k - q * y}$에서 $${c.cs[i]}$개`,
       )
       .join(", ");
+    // x 마다 센 다른 풀이(기준 2 · 3 의 허용)
+    const perX = c.perX.map((n, i) => `$x=${i + 1}$일 때 $${n}$개`).join(", ");
+    const sumX = `$${c.perX.join("+")}=${c.byX}$`;
+    const bound =
+      (k - p) % q === 0 ? `${(k - p) / q}` : `\\dfrac{${k - p}}{${q}}`;
     return {
       branch: c.Y <= 5 ? "y 의 값이 넷 또는 다섯" : "y 의 값이 여섯 이상",
       slots: [p, q, k],
@@ -121,25 +133,22 @@ export const countOrderedPairs = spec<A>({
       steps: [
         "$y$의 값의 범위를 먼저 정하고, $y$의 값마다 $x$의 개수를 세어 더한다.",
         [
-          `$${p}x+${q}y\\le ${k}$에서 $x\\ge 1$이므로 $${q}y\\le ${k - p}$, 곧 $y\\le \\dfrac{${k - p}}{${q}}$이다. $y$는 자연수이므로 $y=${c.ys.join(", ")}$이다.`,
+          `$${p}x+${q}y\\le ${k}$에서 $x\\ge 1$이므로 $${q}y\\le ${k - p}$, 곧 $y\\le ${bound}$이다. $y$는 자연수이므로 $y=${c.ys.join(", ")}$이다.`,
           "$y$의 범위를 구했으나 끝 값이 틀렸다.",
-          `$x$의 범위를 먼저 정하고 $x$의 값마다 $y$의 개수를 세어도 된다(개수의 합은 $${c.byX}$로 같다).`,
-          `$y=0$도 넣어 $px\\le ${k}$인 $x$까지 세었다(답 $${c.errors.yZero}$).`.replace(
-            "px",
-            `${p}x`,
-          ),
+          `$x$의 범위를 먼저 정하고 $x$의 값마다 $y$의 개수를 세거나, 순서쌍을 빠짐없이 나열해도 된다(개수의 합은 $${c.byX}$로 같다).`,
+          `$y=0$도 넣어 $${p}x\\le ${k}$인 $x$까지 세었거나(답 $${c.errors.yZero}$), 가장 큰 $y$인 $y=${c.Y}$의 경우를 빠뜨렸다(답 $${c.errors.lastY}$).`,
         ],
         [
           `${per}이다.`,
           "$y$의 값마다 $x$의 개수를 구했으나 하나가 틀렸다.",
-          `$y$의 값마다 $x$의 가장 큰 값 $${c.cs.join(", ")}$을 표로 정리하여 세어도 된다.`,
+          `$y$의 값마다 $x$의 가장 큰 값 $${c.cs.join(", ")}$을 표로 정리하여 세어도 된다. $x$의 값마다 $y$의 개수를 구해도 되고(${perX}), 순서쌍을 빠짐없이 나열해도 된다.`,
           `$x$를 $0$부터 세어 $y$의 값마다 하나씩 더 세었다(답 $${c.errors.xZero}$).`,
         ],
         [
-          `따라서 순서쌍의 개수는 $${c.cs.join("+")}=${c.total}$이다.`,
+          `순서쌍의 개수는 $${c.cs.join("+")}=${c.total}$이다.`,
           "$y$의 값마다의 개수는 맞으나 더한 값이 틀렸다.",
-          "개수가 같은 것끼리 묶어 곱한 뒤 더해도 된다.",
-          `가장 큰 $y$인 $y=${c.Y}$의 경우를 빠뜨렸다(답 $${c.errors.lastY}$).`,
+          `개수가 같은 것끼리 묶어 곱한 뒤 더해도 된다. $x$의 값마다 센 개수를 더하거나(${sumX}) 나열한 순서쌍의 수를 세어도 된다.`,
+          `$y$의 값마다 $x$의 개수를 더하지 않고 $y$의 값의 개수만 답했다(답 $${c.Y}$).`,
         ],
         `따라서 $n(A)=${c.total}$이다.`,
       ],

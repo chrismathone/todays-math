@@ -1,10 +1,15 @@
 /**
- * HC20202 A1 — A = {x ∣ (a−p)x ≤ q (또는 ≥ q), x 는 자연수} 가 유한집합이 되는 자연수 a 의 개수(응용 객관식).
+ * HC20202 A1 — A = {x ∣ (a−p)x ≤ q (또는 ≥ q), x 는 자연수} 가 유한집합이 되는 자연수 a 의 개수(심화하 객관식).
  *
  * 계수 a−p 의 부호 셋(양수 · 0 · 음수)으로 나누어 A 를 정한다. 계수가 0 이면 0·x 와 q 의 대소만 보고 A 는
  * 자연수 전체(무한)이거나 공집합(유한)이다. 갈래는 부등호의 방향 둘 × q 의 부호 둘 — 어느 쪽에서 a=p 와 a<p 가
  * 유한인지가 갈린다. 오답은 저마다 한 오류(계수 0 인 경우를 거꾸로 판단 · 음수로 나눌 때 부등호를 그대로 둠 ·
  * 공집합을 유한집합에서 뺌 · 앞의 두 오류를 함께)를 a 마다 끝까지 적용해 센 값이다(`count`).
+ *
+ * 재검토 HC20202a(겹침 4 · 결정 6 · 19 · 붙임 1 60~69): a 를 옮긴 같은 부등식(옛 64 · 65 · 67 · 68)을 빼고, 계수가 0 일 때
+ * 0·x 가 거짓이 되어 공집합이 되는 꼴(≤ 이고 q 가 음수 — 우변과 a 의 상한을 바꾸어 답이 서로 다르게)을 넣어, a = p 를
+ * 빠뜨려도 맞는 문항이 열 가운데 다섯을 넘지 않게 했다. ≥ 이고 q 가 양수인 꼴(예: (a−7)x ≥ 3)은 답이 늘 p 라 발문의 수와
+ * 같아 공용 고르기가 거른다. 겹침 열쇠는 방향 · q 의 부호 · 답이다.
  */
 import { int, need, range, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
@@ -100,7 +105,7 @@ const NAME: Record<Kind, string> = {
 export const finiteByCoefficient = spec<A>({
   key: "finite-by-coefficient",
   format: "객관식",
-  difficulty: "응용",
+  difficulty: "심화하",
   title: "계수에 문자가 있는 일차부등식의 해의 집합이 유한집합이 되는 조건",
   ability: "reasoning",
   plan: "계수 a−p 가 양수 · 0 · 음수인 경우로 나누어 부등식을 풀고, 경우마다 자연수인 해의 집합이 유한인지 본다.",
@@ -118,19 +123,24 @@ export const finiteByCoefficient = spec<A>({
   ],
   args: [],
   more: {
-    domain: "p 는 3 ~ 6 · q 는 ±2 ~ ±5 · 첫 꼴의 N 은 10 ~ 14",
+    domain: "p 는 3 ~ 7 · q 는 ±2 ~ ±5 · 첫 꼴의 N 은 10 ~ 16",
     when: "오류 넷의 개수가 서로 다르고 정답과 다르다. 첫 꼴은 공집합이 되는 a 가 범위 안에 있다.",
     branch:
       "≤ 이고 q 가 양수 / ≤ 이고 q 가 음수 / ≥ 이고 q 가 양수 / ≥ 이고 q 가 음수",
     load: "경우 셋",
-    each: () => {
-      const out: A[] = [];
-      for (const p of [3, 4, 5, 6])
-        for (const q of [2, 3, 4, 5, -2, -3, -4, -5])
-          for (const dir of [0, 1])
-            out.push([dir, p, q, dir === 0 ? 9 + p + (q % 3) : 0]);
-      return out;
-    },
+    // 옛 60 · 61 · 62 · 63 · 66 · 69 를 그대로 두고, 계수가 0 일 때 공집합이 되는 꼴 넷을 더한다
+    each: (): A[] => [
+      [0, 5, 2, 16],
+      [0, 5, -2, 12],
+      [1, 6, -2, 0],
+      [0, 6, 3, 15],
+      [1, 4, -2, 0],
+      [1, 5, -2, 0],
+      [0, 3, -4, 13],
+      [0, 6, -3, 10],
+      [0, 4, -5, 13],
+      [0, 7, -2, 15],
+    ],
     test: (dir, p, q, N) => {
       const right = countA1(dir, p, q, N);
       const ws = wrongsA1(dir, p, q, N).map(([v]) => v);
@@ -144,8 +154,8 @@ export const finiteByCoefficient = spec<A>({
       return right < 2 && "정답이 너무 작음";
     },
     count: 10,
-    // 갈래(방향 · q 의 부호)와 p 가 같으면 |q| 만 바꾼 것 — 오답 하나의 값만 달라진다
-    twin: (dir, p, q) => `${dir},${Math.sign(q)},${p}`,
+    // a 를 옮기거나 |q| 만 바꾼 같은 부등식은 갈래(방향 · q 의 부호)와 답이 같다
+    twin: (dir, p, q, N) => `${dir},${Math.sign(q)},${countA1(dir, p, q, N)}`,
     audit: (dir, p, q, N) => {
       // 오답의 값은 그 오류를 a 마다 적용해 센 수 — 이 감사가 경우를 손으로 다시 센다
       const as = aRange(dir, p, N);

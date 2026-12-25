@@ -80,7 +80,7 @@ export const latticeDiamondCount = spec<A>({
           : `$2|y|\\le ${k}$이므로 $y$는 $${-Math.floor(k / 2)}$부터 $${Math.floor(k / 2)}$까지의 정수이다. $y=s$이면 $|x|\\le ${k}-2|s|$이므로 $x$는 $2(${k}-2|s|)+1$개이다. $y=0$일 때 $${rows[0]}$개이고, ${pm("y", rest.length)}일 때는 각각 $${rest.join("$, $")}$개씩이다.`;
     const total =
       form === 1
-        ? `따라서 $n(A)=2\\times${sum(rest)}=${n}$이다. 양수인 $x$와 음수인 $x$의 줄을 두 번 센 것이다.`
+        ? `따라서 $n(A)=2\\times${sum(rest)}=${n}$이다. $x$가 양수일 때와 음수일 때의 개수가 같으므로 $2$배 한 것이다.`
         : `따라서 $n(A)=${rows[0]}+2\\times ${sum(rest)}=${rows[0]}+${2 * restSum}=${n}$이다. 양수와 음수의 짝은 두 번, 가운데 줄은 한 번 센다.`;
     return {
       branch: ["|x|+|y| ≤ k", "xy ≠ 0", "|x|+2|y| ≤ k"][form]!,

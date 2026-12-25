@@ -17,6 +17,14 @@ export function rosterA5(a: number, b: number, r: number, N: number) {
   return range(1, N).filter((x) => x % a === r && x % b === r);
 }
 
+/** 나누어떨어지면 정수로 쓴다 */
+const frac = (n: number, d: number) =>
+  n % d === 0 ? `${n / d}` : `\\dfrac{${n}}{${d}}`;
+/** k 의 값: 넷 이하면 늘어놓고, 그보다 많으면 줄임표로 */
+const ks = (from: number, to: number) =>
+  to - from < 4
+    ? Array.from({ length: to - from + 1 }, (_, i) => from + i).join(", ")
+    : `${from}, ${from + 1}, \\cdots, ${to}`;
 export const countTwoRemainders = spec<A>({
   key: "count-two-remainders",
   format: "단답형",
@@ -85,9 +93,10 @@ export const countTwoRemainders = spec<A>({
           ? `$x$가 $${a}$로도 $${b}$로도 나누어떨어지면 $x$는 $${a}$와 $${b}$의 공배수, 곧 최소공배수의 배수이다.`
           : `$x$를 $${a}$로 나눈 나머지와 $${b}$로 나눈 나머지가 모두 $${r}$이면 $x-${r}$은 $${a}$와 $${b}$의 공배수, 곧 최소공배수의 배수이다.`,
         gcdLine,
+        // 재검토 HC20202a 붙임 1(91 · 93 · 94 · 95): 나누어떨어지는 분수는 정수로, 줄임표에 들어갈 수가 없으면 늘어놓는다
         r === 0
-          ? `따라서 $x=${L}k$($k$는 자연수)이고, $${L}k\\le ${N}$에서 $k\\le \\dfrac{${N}}{${L}}$이므로 $k=1, 2, \\cdots, ${K}$이다.`
-          : `따라서 $x=${L}k+${r}$($k$는 $0$ 이상의 정수)이고, $k=0$일 때의 $x=${r}$도 원소이다. $${L}k+${r}\\le ${N}$에서 $k\\le \\dfrac{${N - r}}{${L}}$이므로 $k=0, 1, \\cdots, ${K}$이다.`,
+          ? `따라서 $x=${L}k$($k$는 자연수)이고, $${L}k\\le ${N}$에서 $k\\le ${frac(N, L)}$이므로 $k=${ks(1, K)}$이다.`
+          : `따라서 $x=${L}k+${r}$($k$는 $0$ 이상의 정수)이고, $k=0$일 때의 $x=${r}$도 원소이다. $${L}k+${r}\\le ${N}$에서 $k\\le ${frac(N - r, L)}$이므로 $k=${ks(0, K)}$이다.`,
         `가장 큰 원소는 $${L}\\times ${K}${r ? `+${r}` : ""}=${xs.at(-1)}$이므로 $n(A)=${xs.length}$이다.`,
       ],
     };

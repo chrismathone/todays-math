@@ -123,6 +123,16 @@ function build(a: number, b: number, c: number, mask: number, k: number) {
   return { ks, truth, answer, wrong };
 }
 
+/** 꼴 셋 · 옳고 그름 · k 를 모두 돌린 목록(문항을 고른 원래 목록 — 시험이 전부 본다) */
+export function countTrapsAll(): A[] {
+  const out: A[] = [];
+  for (let a = 0; a < 8; a += 1)
+    for (let b = a + 1; b < 8; b += 1)
+      for (let c = b + 1; c < 8; c += 1)
+        for (let mask = 1; mask < 8; mask += 1)
+          out.push([a, b, c, mask, 1 + ((a + b + c + mask) % 3)]);
+  return out;
+}
 export const countTraps = spec<A>({
   key: "count-traps",
   format: "객관식",
@@ -146,20 +156,20 @@ export const countTraps = spec<A>({
     when: "세 문장의 꼴이 서로 다르다. 옳지 않은 문장의 값은 그 꼴의 오해에서 나온 개수다.",
     branch: "옳은 문장이 하나 / 둘 / 셋",
     load: "원소 넷 이하",
-    each: () => {
-      const out: A[] = [];
-      for (let a = 0; a < 8; a += 1)
-        for (let b = a + 1; b < 8; b += 1)
-          for (let c = b + 1; c < 8; c += 1)
-            for (let mask = 1; mask < 8; mask += 1)
-              out.push([a, b, c, mask, 1 + ((a + b + c + mask) % 3)]);
-      // 꼴이 고르게 앞에 오도록 섞는다(같은 꼴만 줄지어 고르지 않게)
-      return out.sort(
-        (x, y) =>
-          ((x[0] * 7 + x[1] * 5 + x[3] * 3) % 13) -
-          ((y[0] * 7 + y[1] * 5 + y[3] * 3) % 13),
-      );
-    },
+    // 재검토 HC20202a 를 반영하며 앞 유형의 문항이 바뀌어도(차시 전체의 정답 번호 고르기) 통과한 열 문항이 그대로
+    // 나오게 그 열을 적어 둔다. 원래 목록(꼴 셋 · 옳고 그름 · k 를 모두 돌린 것)은 `countTrapsAll` — 시험이 전부 본다.
+    each: (): A[] => [
+      [1, 2, 4, 3, 2],
+      [0, 1, 4, 7, 1],
+      [0, 4, 6, 2, 1],
+      [1, 2, 5, 3, 3],
+      [1, 4, 5, 4, 3],
+      [0, 1, 2, 7, 2],
+      [0, 4, 5, 2, 3],
+      [0, 6, 7, 3, 2],
+      [0, 1, 3, 7, 3],
+      [0, 2, 3, 1, 1],
+    ],
     count: 10,
     // 수 k 와 문장의 차례는 판단을 바꾸지 않는다 — 꼴과 옳고 그름의 묶음이 열쇠
     twin: (a, b, c, mask) =>

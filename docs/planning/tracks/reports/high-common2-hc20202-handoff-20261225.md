@@ -6,7 +6,7 @@
 
 ## 지금 수
 
-- `courseChecks.ts 공통수학2 HC20202`: **31유형 · 303문항 · 결함 없음**(바라는 수 300). 서술형 88문항(묶음 9 전 기준) 모두 별책 228.6mm 이하 —
+- `courseChecks.ts 공통수학2 HC20202`: **31유형 · 280문항 · 결함 없음**(재검토 HC20202a 1회차 뒤 — 아래 절). 처음 지은 판은 303문항(바라는 수 300). 서술형 88문항(묶음 9 전 기준) 모두 별책 228.6mm 이하 —
   가장 큰 것 sum-of-counts-by-discriminant 186.3mm, equal-counts-two-quadratics 177.4mm.
 - 묶음 커밋: 1~4 `1b486ee54` `f25616988` `6a9fa51db` `75a439f08` · 5 `e622bcdc1` · 6 `8055fdebb` · 7 `794ab4b08` · 기반 합침 `821dabd3b` ·
   8 `6fffa43c6`(equal-counts-two-quadratics) · 9 `cc37b8034`(lattice-diamond-count · power-remainder-set).
@@ -19,6 +19,22 @@
 - 한 것 — 공집합 기호 뒤의 조사(msg_84e21c3c8476): `2eb8d4d29` 를 `--no-ff` 로 합침(`821dabd3b`). 합치기 전후 행 274를 맞대어 바뀐 문항 0
   (이 차시의 ∅ 54곳은 모두 조사 없이 끝난다).
 - 남은 것 — 없다.
+
+## 재검토 HC20202a 의 반영 (fix202a)
+
+1회차 — 앞 절반(1 ~ 154 번, 결정 1 ~ 12 · 붙임 1). 303 → 280문항.
+
+- 오답 설명은 «적힌 실수 하나를 모든 줄에 끝까지 적용하면 그 보기»여야 한다(결정 2): finite-infinite-empty · bounded-but-infinite ·
+  empty-linear-param 의 `audit` 이 실수마다 이름을 두고 다시 판정한다(같은 이름의 실수를 하는 줄은 함께 뒤집혀야 한다 ·
+  서로 반대인 두 규칙을 한 오답에 쓰지 않는다).
+- 겹침을 지운 유형은 남길 열을 `each` 에 적어 두었다 — 앞 유형이 바뀌면 차시 전체의 정답 번호 고르기가 움직여 통과한 문항이
+  바뀌기 때문이다. count-traps 는 고른 원래 목록을 `countTrapsAll()` 로 내보내 시험이 전부 본다.
+- 유형마다 수: bounded-but-infinite 10 → 6(58 대신 59 를 남겨 묻는 것을 셋씩) · empty-linear-param 10 → 6(정답 넷 —
+  세 줄의 a 가 모두 다르면서 줄마다 오답이 서는 값의 차례가 넷뿐이다) · sumset-count-letter 10 → 4 · finite-by-leading-coefficient
+  10 → 5(−2x 의 식은 «k = 0 을 빠뜨림»과 «유한인 k 의 개수»가 늘 같아 못 쓴다) · finite-infinite-empty 9 → 7.
+- 결정과 다르게 한 것: finite-by-coefficient 의 빈자리에 권고의 «(a−7)x ≥ 3» 꼴을 못 넣었다 — 답이 늘 p 라 발문의 수와 같아 공용
+  고르기가 거른다. 대신 «≤ 이고 q 가 음수»(0·x 가 거짓) 꼴을 우변과 상한을 바꾸어 넷 넣었다(a = p 를 빠뜨려도 맞는 문항 10 중 5).
+- 이 회차에 덩달아 바뀐 것: abs-equation-counts 둘(차시 전체의 정답 번호 고르기가 움직였다) — 2회차의 결정 15 가 그 유형을 고친다.
 
 ## 설계에서 안 지은 것 · 짓다 만 파일
 

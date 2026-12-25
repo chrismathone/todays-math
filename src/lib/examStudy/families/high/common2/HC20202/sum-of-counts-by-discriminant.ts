@@ -6,6 +6,10 @@
  * - 중근: 중근을 두 개로 센다.
  * - 허근: 허근도 원소로 세어 두 개로 센다.
  * 어느 줄의 오류를 끝까지 이어도 답이 정답과 다르다(`audit`). 이항해 둔 꼴(x² + q = −px)은 정리하는 판단이 하나 더 든다.
+ *
+ * 재검토 HC20202a(겹침 8 · 결정 10 · 붙임 1 118 …): C 의 방정식(옛 아홉 가운데 일곱이 x² + 15x + 57 = 0)을 문항마다
+ * 바꾸어 한 방정식은 두 문항까지만 쓴다 — 다섯째 인자로 C 의 방정식을 고른다. 허용 풀이의 근은 근호를 정리해 쓴다
+ * (6 ± √116 을 2 로 나눈 것은 3 ± √29).
  */
 import { need, res } from "../../check";
 import { spec } from "../../spec";
@@ -37,16 +41,21 @@ const POOL: Record<Kind, readonly (readonly [number, number])[]> = {
     [5, 9],
     [-10, 26],
     [15, 57],
+    // 5 ~ 8: C 를 문항마다 바꾸려고 더한 것(x 의 계수의 부호는 위의 규칙을 따른다)
+    [-7, 13],
+    [-11, 31],
+    [-6, 11],
+    [12, 37],
   ],
 };
 const REAL = [2, 1, 0] as const;
 const NAMES = ["A", "B", "C"] as const;
-/** [A 의 꼴, B 의 꼴, C 의 꼴, 씨앗] */
-type Args = [Kind, Kind, Kind, number];
+/** [A 의 꼴, B 의 꼴, C 의 꼴, 씨앗, C 의 방정식(그 꼴의 목록에서의 차례 · 음수면 씨앗대로)] */
+type Args = [Kind, Kind, Kind, number, number];
 type Eq = { kind: Kind; p: number; q: number; moved: boolean };
-function eqs(kinds: readonly Kind[], s: number): Eq[] {
+function eqs(kinds: readonly Kind[], s: number, ci = -1): Eq[] {
   return kinds.map((kind, j) => {
-    const [p, q] = POOL[kind][(s + 2 * j) % 5]!;
+    const [p, q] = POOL[kind][j === 2 && ci >= 0 ? ci : (s + 2 * j) % 5]!;
     return { kind, p, q, moved: (s + j) % 3 === 0 };
   });
 }
@@ -99,7 +108,16 @@ function altText(e: Eq) {
   const r = Math.sqrt(D);
   if (Number.isInteger(r))
     return `인수분해하여 두 근 $x=${(-P + r) / 2}$, $x=${(-P - r) / 2}$를 구해도 된다.`;
-  return `근의 공식으로 두 실근 $x=\\dfrac{${-P}\\pm\\sqrt{${D}}}{2}$를 구해도 된다.`;
+  // 근호 안의 제곱인 인수를 밖으로 내고, 2 로 나누어지면 나눈다(6 ± √116 을 2 로 나눈 것은 3 ± √29)
+  let f = 1;
+  for (let k = 2; k * k <= D; k += 1) if (D % (k * k) === 0) f = k;
+  const rad = D / (f * f);
+  const root = (c: number) => `${c === 1 ? "" : c}\\sqrt{${rad}}`;
+  const both =
+    P % 2 === 0 && f % 2 === 0
+      ? `${-P / 2}\\pm ${root(f / 2)}`
+      : `\\dfrac{${-P}\\pm ${root(f)}}{2}`;
+  return `근의 공식으로 두 실근 $x=${both}$를 구해도 된다.`;
 }
 function errText(e: Eq, j: number, answer: number) {
   const N = NAMES[j]!;
@@ -130,14 +148,18 @@ export const sumOfCountsByDiscriminant = spec<Args>({
     when: "허근을 가지는 방정식이 하나 이상이고, 셋이 모두 허근을 가지지는 않는다.",
     branch: "중근이 있다 / 중근이 없다",
     load: "판별식 셋",
-    each: () => {
-      const out: Args[] = [];
-      for (let s = 0; s < 5; s += 1)
-        for (const a of [0, 1, 2] as Kind[])
-          for (const b of [0, 1, 2] as Kind[])
-            for (const c of [0, 1, 2] as Kind[]) out.push([a, b, c, s]);
-      return out;
-    },
+    // 옛 116 ~ 124 의 꼴(씨앗 0) — C 의 방정식만 문항마다 바꾸었다(116 · 117 은 x² + 15x + 57 = 0 그대로)
+    each: (): Args[] => [
+      [0, 2, 2, 0, 4],
+      [0, 1, 2, 0, 4],
+      [2, 0, 2, 0, 1],
+      [1, 2, 2, 0, 7],
+      [2, 0, 1, 0, -1],
+      [0, 0, 2, 0, 5],
+      [1, 1, 2, 0, 6],
+      [2, 0, 0, 0, -1],
+      [1, 0, 2, 0, 8],
+    ],
     test: (a, b, c) => {
       const ks = [a, b, c];
       return (
@@ -147,14 +169,14 @@ export const sumOfCountsByDiscriminant = spec<Args>({
     },
     count: 10,
     // 방정식의 차례를 바꾼 것은 같은 문항 — 꼴과 «이항해 둔 꼴인가»의 묶음이 열쇠
-    twin: (a, b, c, s) =>
-      eqs([a, b, c], s)
+    twin: (a, b, c, s, ci) =>
+      eqs([a, b, c], s, ci)
         .map((e) => `${e.kind}${e.moved ? "m" : ""}`)
         .sort()
         .join(","),
     drop: (a, b, c) => `$${totalsA7([a, b, c]).complex}$`,
-    audit: (a, b, c, s) => {
-      const es = eqs([a, b, c], s);
+    audit: (a, b, c, s, ci) => {
+      const es = eqs([a, b, c], s, ci);
       const t = totalsA7([a, b, c]);
       for (const e of es) {
         const D = disc(e);
@@ -170,9 +192,9 @@ export const sumOfCountsByDiscriminant = spec<Args>({
       return t.complex === t.right && "«실수» 조건을 빼도 답이 같다";
     },
   },
-  make(a, b, c, s) {
+  make(a, b, c, s, ci) {
     const kinds = [a, b, c];
-    const es = eqs(kinds, s);
+    const es = eqs(kinds, s, ci);
     const t = totalsA7(kinds);
     return {
       branch: kinds.includes(1) ? "중근이 있다" : "중근이 없다",

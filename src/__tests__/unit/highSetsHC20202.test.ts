@@ -26,6 +26,7 @@ import { describe, expect, it } from "vitest";
 
 import { lesson } from "@/lib/examStudy/families/high/common2/HC20202";
 import { endsB4 } from "@/lib/examStudy/families/high/common2/HC20202/count-arithmetic-range";
+import { countTrapsAll } from "@/lib/examStudy/families/high/common2/HC20202/count-traps";
 import { partsH5 } from "@/lib/examStudy/families/high/common2/HC20202/count-to-range";
 import { partsH6 } from "@/lib/examStudy/families/high/common2/HC20202/divisor-count-equals";
 import {
@@ -106,7 +107,11 @@ describe("HC20202", () => {
 
   it("count-traps: 집합을 따로 세어 옳고 그름이 정답과 맞고, 오답 설명대로 뒤집으면 그 보기다", () => {
     const s = spec("count-traps");
-    const all = usable(s);
+    // 문항은 고른 열을 적어 두었다(재검토 HC20202a) — 고른 원래 목록 전부를 본다
+    const all = usable({
+      ...s,
+      more: { ...s.more!, each: () => countTrapsAll() },
+    } as HighSpec);
     expect(all.length).toBeGreaterThan(100);
     for (const a of all) {
       const item = s.make(...a);
@@ -332,15 +337,18 @@ describe("HC20202", () => {
       const right = count(1, 1);
       const item = s.make(...a);
       expect(item.answer).toBe(`$${right}$`);
+      // 기준마다 흔한 오류의 답을 모두 모은다(기준 1 은 끝 값의 실수 둘 — 재검토 HC20202a)
       const errs = item.steps
         .filter((l): l is [string, string, string, string] => Array.isArray(l))
-        .map((l) => Number(/답 \$(-?\d+)\$/.exec(l[3])![1]));
+        .flatMap((l) =>
+          [...l[3].matchAll(/답 \$(-?\d+)\$/g)].map((m) => Number(m[1])),
+        );
       let Y = 0;
       while (p + q * (Y + 1) <= k) Y += 1;
       let last = 0;
       for (let x = 1; p * x + q * Y <= k; x += 1) last += 1;
-      // y=0 을 넣음 · x 를 0 부터(y 는 1 부터) · 가장 큰 y 를 빠뜨림
-      expect(errs).toEqual([count(1, 0), right + Y, right - last]);
+      // y=0 을 넣음 · 가장 큰 y 를 빠뜨림 · x 를 0 부터(y 는 1 부터) · y 의 값의 개수만 답함
+      expect(errs).toEqual([count(1, 0), right - last, right + Y, Y]);
       for (const v of errs) expect(v).not.toBe(right);
     }
   });
@@ -602,8 +610,9 @@ describe("HC20202", () => {
   it("finite-by-leading-coefficient: x 를 촘촘히 대어 정한 유한집합의 개수가 답이고, 보기 다섯은 서로 다르며 정답의 자리가 돈다", () => {
     const s = spec("finite-by-leading-coefficient");
     const ranks = new Set<number>();
-    for (const a of usable(s) as [number, number][]) {
-      const [m, N] = a;
+    for (const a of usable(s) as [number, number, number][]) {
+      // 묻는 것: 0 유한집합 · 1 무한집합(재검토 HC20202a — k = 0 이 무한집합에 든다)
+      const [m, N, ask] = a;
       let n = 0;
       for (let k = -N; k <= N; k += 1) {
         let hits = 0;
@@ -611,7 +620,7 @@ describe("HC20202", () => {
           const x = j / 10;
           if (k * x * x - 2 * m * x + k <= 0) hits += 1;
         }
-        if (hits <= 1) n += 1;
+        if (hits <= 1 === (ask === 0)) n += 1;
       }
       const item = s.make(...a);
       expect(item.answer).toBe(`$${n}$`);
