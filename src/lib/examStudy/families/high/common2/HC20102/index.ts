@@ -11,6 +11,7 @@ import { minGivenConstant } from "./min-given-constant";
 import { movingSumMin } from "./moving-sum-min";
 import { rangeIntegerCount } from "./range-integer-count";
 import { rangeMaxMin } from "./range-max-min";
+import { rangeMinConstant } from "./range-min-constant";
 import { weightedSumMin } from "./weighted-sum-min";
 
 export const lesson: HighLessonSpecs = {
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     minGivenConstant,
     rangeMaxMin,
     rangeIntegerCount,
+    rangeMinConstant,
   ],
 };
