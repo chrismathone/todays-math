@@ -1044,7 +1044,7 @@ describe("midP — 보기의 짜임 · 정답의 자리", () => {
     (id) => {
       const ranks: number[] = [];
       for (const b of CATALOGS[id].built()) {
-        const ds = b.body.distractors;
+        const ds = b.body.distractors ?? [];
         if (ds.length !== 4) continue;
         const all = [b.body.answer, ...ds].map((t) => valueOf(id, t));
         const ans = all[0]!;
