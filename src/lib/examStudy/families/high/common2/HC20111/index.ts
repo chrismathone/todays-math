@@ -15,6 +15,7 @@ import { lineBothAxes } from "./lineBothAxes";
 import { pointWritten } from "./pointWritten";
 import { axisCut } from "./axisCut";
 import { axisDistance } from "./axisDistance";
+import { lineAxisWritten } from "./lineAxisWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20111",
@@ -30,5 +31,6 @@ export const lesson: HighLessonSpecs = {
     pointWritten,
     axisCut,
     axisDistance,
+    lineAxisWritten,
   ],
 };
