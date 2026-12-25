@@ -9,11 +9,14 @@
  * 한 범위만 봄. 오답은 그 잘못을 끝까지 한 값이고, 정답보다 작은 값(범위를 보지 않은 값)이 늘 있다.
  *
  * 같은 수: 축 대칭(좌표와 범위의 부호를 함께) · y=x 대칭(두 점과 두 범위를 맞바꿈)을 지운 열쇠.
+ *
+ * 재검토 HC20102a(고칠 흠 9 · 11): 난도 근거의 «2-7» 은 읽는 사람이 모르는 번호라 «범위가 없는 같은 문항»으로 쓴다. 정답이
+ * ②③④ 뿐이어서 79 는 ①, 80 은 ⑤ 로 옮긴다 — 아홉째 인자 `at` 은 정답보다 작은 보기의 수(없으면 조건의 해시).
  */
 import { eq, int, n, res } from "../../check";
 import { aim, seat } from "../../more";
 import { lastSound, spec, type Wrong } from "../../spec";
-import { P, pick, quad, seg, sqOf, square } from "./kit";
+import { P, quad, seg, sqOf, square } from "./kit";
 
 const KEY = "range-path-min";
 /** A(a1, a2), B(b1, b2), pl ≤ p ≤ ph, ql ≤ q ≤ qh — a1, b2 는 짝수(꼭짓점이 정수) */
@@ -26,6 +29,7 @@ type Args = [
   ph: number,
   ql: number,
   qh: number,
+  at?: number,
 ];
 const BRANCH = ["두 꼭짓점이 모두 범위 밖", "꼭짓점 하나만 범위 밖"];
 
@@ -166,7 +170,13 @@ function bad(...x: Args): string | false {
     )
       return "꼭짓점이 범위의 끝에 가깝다";
   if (c.answer > 99) return "최솟값이 크다";
-  if (x.map(Math.abs).includes(c.answer)) return "답이 발문에 있는 수다";
+  if (
+    x
+      .slice(0, 8)
+      .map((v) => Math.abs(v ?? 0))
+      .includes(c.answer)
+  )
+    return "답이 발문에 있는 수다";
   const d = distinct(...x);
   if (d.length < 4) return "서로 다른 오답이 넷이 안 된다";
   if (
@@ -210,7 +220,7 @@ export const rangePathMin = spec<Args>({
     "범위가 있는 x축 위의 점과 y축 위의 점을 지나는 거리의 제곱의 합의 최솟값",
   ability: "reasoning",
   plan: "세 거리의 제곱의 합을 p 만의 이차식과 q 만의 이차식으로 나누고, 두 식마다 꼭짓점이 주어진 범위 안인지 읽어 범위 밖이면 꼭짓점에 가까운 끝을 잡은 뒤, 두 값에서 합을 구한다.",
-  why: "두 문자의 범위를 따로 읽어 꼭짓점이 범위 밖이면 가까운 끝에서 가장 작다는 판단이 2-7 에 더해진다.",
+  why: "두 문자의 범위를 따로 읽어 꼭짓점이 범위 밖이면 가까운 끝에서 가장 작다는 판단이 범위가 없는 같은 문항의 판단에 더해진다.",
   concepts: [1],
   pre: ["h1-02-12-c1", "h1-02-13-c2"],
   bundle: "x축과 y축 위의 두 점",
@@ -222,23 +232,16 @@ export const rangePathMin = spec<Args>({
     when: "꼭짓점 가운데 적어도 하나가 범위 밖이고, 두 꼭짓점이 범위의 끝에서 1 이상 떨어진다. 다섯 보기가 서로 다르고 정답보다 작은 오답과 큰 오답이 있다. 정답은 발문에 없는 수다.",
     branch: BRANCH.join(" / "),
     load: "최솟값 99 이하",
-    each: () => {
-      const E2 = [-6, -4, -2, 2, 4, 6];
-      const R = [-4, -3, -2, -1, 1, 2, 3, 4];
-      const out: Args[] = [];
-      for (const a1 of E2)
-        for (const a2 of R)
-          for (const b1 of R)
-            for (const b2 of E2)
-              for (let pl = -5; pl <= 4; pl++)
-                for (let ph = pl + 1; ph <= Math.min(5, pl + 5); ph++)
-                  for (let ql = -5; ql <= 4; ql++)
-                    for (let qh = ql + 1; qh <= Math.min(5, ql + 5); qh++) {
-                      const x: Args = [a1, a2, b1, b2, pl, ph, ql, qh];
-                      if (!bad(...x)) out.push(x);
-                    }
-      return pick(out, KEY);
-    },
+    each: (): Args[] => [
+      [-2, 3, -4, -2, -3, 1, 2, 5],
+      [4, 3, -3, 4, -2, 1, -4, -1],
+      [4, -4, 1, 2, -4, -1, -2, 3, 0],
+      [4, 2, -3, 2, -3, 0, 2, 4, 4],
+      [-2, -2, 3, -6, -4, 1, -2, 0],
+      [-2, 4, 1, -6, 2, 5, 1, 5],
+      [-4, -2, 4, -2, -4, 1, 0, 5],
+      [-2, 2, 4, -6, 3, 5, 0, 2],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => [keyOf(...x)],
     same: (...x) => [keyOf(...x)],
@@ -292,7 +295,7 @@ export const rangePathMin = spec<Args>({
       ],
       wrong,
     };
-    return aim(item, seat(x));
+    return aim(item, x[8] ?? seat(x.slice(0, 8)));
   },
   check(slots) {
     const [a1, a2, b1, b2, pl, ph, ql, qh] = slots.map(int);

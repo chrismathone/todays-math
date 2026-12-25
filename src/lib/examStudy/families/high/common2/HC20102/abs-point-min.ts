@@ -8,11 +8,19 @@
  * 막을 오해: |t| 를 t 로 읽음 · 한 경우만 봄 · 범위 밖 꼭짓점의 값을 씀 · t=0 의 값 · 완전제곱식에서 ½ 을 빠뜨림.
  *
  * 같은 수: 답과 풀이는 A 의 x좌표 a 와 d = c − b 만으로 정해진다(y 방향으로 옮긴 것은 같은 문항) — 열쇠는 (a, d).
+ *
+ * 재검토 HC20102a(고칠 흠 3 · 4): 여덟 문항 모두 t<0 인 경우만 보아도 정답이었다(P 의 y좌표의 상수가 A 의 y좌표보다 늘 컸다).
+ * 49 · 50 을 상수가 A 의 y좌표보다 작은 «t ≥ 0 의 꼭짓점이 답» 갈래로 바꾼다 — 이 둘은 t<0 인 경우만 보면 틀린다. 이 갈래의
+ * 답은 (a+d)²/2 라 이 범위에서는 2 · 8 뿐이고, 같은 답은 여덟 문항에 둘까지(48 · 53 이 이미 2 · 8)라 셋째는 넣지 못해 51 은 그대로 둔다.
+ * 이 갈래에서는 |t| 를 t 로 읽어도 같은 값이 나온다(총괄 결정 4 로 받는다 — 여섯 문항은 거꾸로 t ≥ 0 만 보면 틀린다).
+ * «½ 을 빠뜨림»은 최솟값 (a±d)²/2 에서 ½ 을 뺀 값이라 그 식으로 쓴다.
+ * y 를 −y, t 를 −t 로 바꾸면 P(|t|, t+c) 는 P(|t|, t−c) 가 되어 d 의 부호만 바뀐 같은 문항이다(두 경우가 맞바뀐다) — 열쇠는
+ * (a, |d|). 새 둘은 남긴 48 · 53 을 뒤집은 꼴이 아니다.
  */
 import { eq, int, n, res } from "../../check";
 import { aim, seat } from "../../more";
 import { spec, type Wrong } from "../../spec";
-import { P, minus, pick, quad, seg, square } from "./kit";
+import { P, minus, quad, seg, square } from "./kit";
 
 const KEY = "abs-point-min";
 /** P(|t|, t+c), A(a, b) — c 는 양수 */
@@ -21,6 +29,7 @@ const BRANCH = [
   "두 꼭짓점이 모두 범위 안",
   "t<0 의 꼭짓점만 범위 안",
   "두 꼭짓점이 모두 범위 밖",
+  "t≥0 의 꼭짓점이 답",
 ];
 
 /** (t − v)² 의 글 — v 가 0 이면 t² */
@@ -40,7 +49,10 @@ function parts(...[c, a, b]: Args) {
   const low1 = in1 ? m1 : at0;
   const low2 = in2 ? m2 : at0;
   const answer = Math.min(low1, low2);
-  const branch = in1 && in2 ? 0 : in2 ? 1 : !in1 ? 2 : -1;
+  // t ≥ 0 의 꼭짓점이 범위 안이고 그 값이 더 작으면(또는 t<0 의 꼭짓점이 범위 밖이면) 갈래 3
+  const branch = in1 && in2 ? (m1 < m2 ? 3 : 0) : in2 ? 1 : !in1 ? 2 : 3;
+  /** (a ± d) 의 글 */
+  const pm = (sign: number) => `${a}${sign * d < 0 ? "-" : "+"}${Math.abs(d)}`;
   const f1 = (t: number) => (t - a) ** 2 + (t + d) ** 2;
   const slips: { v: number; why: string }[] = [
     {
@@ -50,6 +62,10 @@ function parts(...[c, a, b]: Args) {
     {
       v: low1,
       why: `$t\\ge 0$인 경우만 보고 ${in1 ? `꼭짓점 $t=${t1}$에서의 값` : "$t=0$일 때의 값"} $${low1}$을 구했다.`,
+    },
+    {
+      v: low2,
+      why: `$t<0$인 경우만 보고 ${in2 ? `꼭짓점 $t=${t2}$에서의 값` : "$t=0$일 때의 값"} $${low2}$을 구했다.`,
     },
     {
       v: m2,
@@ -62,11 +78,11 @@ function parts(...[c, a, b]: Args) {
     { v: at0, why: `$t=0$일 때의 값 $${at0}$을 최솟값으로 보았다.` },
     {
       v: (a - d) ** 2,
-      why: `$t<0$인 경우의 완전제곱식에서 $\\dfrac{1}{2}$을 빠뜨려 $${(a - d) ** 2}$로 구했다.`,
+      why: `$t<0$인 경우의 최솟값 $\\dfrac{(${pm(-1)})^2}{2}$에서 $\\dfrac{1}{2}$을 빠뜨려 $${(a - d) ** 2}$로 구했다.`,
     },
     {
       v: (a + d) ** 2,
-      why: `$t\\ge 0$인 경우의 완전제곱식에서 $\\dfrac{1}{2}$을 빠뜨려 $${(a + d) ** 2}$로 구했다.`,
+      why: `$t\\ge 0$인 경우의 최솟값 $\\dfrac{(${pm(1)})^2}{2}$에서 $\\dfrac{1}{2}$을 빠뜨려 $${(a + d) ** 2}$로 구했다.`,
     },
     {
       v: f1(a - d),
@@ -110,17 +126,19 @@ function bad(...x: Args): string | false {
   if (a === 0) return "A 가 y축 위에 있다";
   if ((a - p.d) % 2) return "꼭짓점이 정수가 아니다";
   if (p.t1 === 0 || p.t2 === 0) return "꼭짓점이 t=0 이다";
-  if (p.branch < 0)
-    return "t ≥ 0 의 꼭짓점만 범위 안이다(|t| 를 t 로 읽어도 맞는다)";
-  if (p.branch === 0 && p.m1 <= p.m2)
-    return "t ≥ 0 의 꼭짓점의 값이 답이다(|t| 를 t 로 읽어도 맞는다)";
-  if (p.answer === p.m1) return "|t| 를 t 로 읽은 값이 정답과 같다";
+  if (p.branch === 0 && p.m1 === p.m2) return "두 꼭짓점의 값이 같다";
+  // 갈래 3 은 P 의 y좌표의 상수가 A 의 y좌표보다 작은 것만(총괄 결정 4) — 나머지 갈래에서는 |t| 를 t 로 읽은 값을 거른다
+  if (p.branch === 3) {
+    if (c >= b)
+      return "t ≥ 0 의 꼭짓점이 답인데 상수가 A 의 y좌표보다 작지 않다";
+  } else if (p.answer === p.m1) return "|t| 를 t 로 읽은 값이 정답과 같다";
   if (p.answer > 60) return "최솟값이 크다";
   if ([c, a, b].map(Math.abs).includes(p.answer))
     return "답이 발문에 있는 수다";
   const dd = distinct(...x);
   if (dd.length < 4) return "서로 다른 오답이 넷이 안 된다";
-  if (!dd.some((s) => s.v < p.answer) && p.branch !== 0)
+  // 두 꼭짓점의 값을 견주는 갈래(0 · 3)는 정답이 모든 값 가운데 가장 작아 작은 오답이 없을 수 있다
+  if (!dd.some((s) => s.v < p.answer) && p.branch !== 0 && p.branch !== 3)
     return "정답보다 작은 오답이 없다";
   return false;
 }
@@ -143,19 +161,20 @@ export const absPointMin = spec<Args>({
     when: "꼭짓점이 정수이고 t=0 이 아니다. t ≥ 0 의 꼭짓점의 값이 답이면 거른다(|t| 를 t 로 읽은 풀이와 같다). 서로 다른 오답이 넷 이상이다.",
     branch: BRANCH.join(" / "),
     load: "최솟값 60 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (let c = 1; c <= 5; c++)
-        for (let a = -6; a <= 6; a++)
-          for (let b = -6; b <= 6; b++) {
-            const x: Args = [c, a, b];
-            if (!bad(...x)) out.push(x);
-          }
-      return pick(out, KEY);
-    },
+    // 재검토 HC20102a 로 고정 — 49 · 50 자리에 «t≥0 의 꼭짓점이 답» 둘
+    each: (): Args[] => [
+      [4, -3, 3],
+      [4, -3, -3],
+      [1, 4, -1],
+      [3, 5, 6],
+      [1, 6, 3],
+      [2, -6, -2],
+      [3, -1, -4],
+      [2, 5, 1],
+    ],
     test: (...x) => bad(...x),
-    twin: (...x) => [`apm:${x[1]}:${parts(...x).d}`],
-    same: (...x) => [`apm:${x[1]}:${parts(...x).d}`],
+    twin: (...x) => [`apm:${x[1]}:${Math.abs(parts(...x).d)}`],
+    same: (...x) => [`apm:${x[1]}:${Math.abs(parts(...x).d)}`],
     count: 8,
     audit: (...x) => {
       const [c, a, b] = x;
@@ -183,11 +202,13 @@ export const absPointMin = spec<Args>({
       ? `꼭짓점 $t=${t2}$는 $t<0$을 만족하므로 이 경우의 최솟값은 $${m2}$이다.`
       : `꼭짓점 $t=${t2}$는 $t<0$을 만족하지 않으므로 이 경우의 $${PA}$은 $t=0$일 때의 값 $${at0}$보다 크다.`;
     const close =
-      p.branch === 0
+      p.branch === 0 || (p.branch === 3 && p.in2)
         ? `두 경우의 최솟값 $${m1}$, $${m2}$ 가운데 작은 것은 $${p.answer}$이다.`
         : p.branch === 1
           ? `$t\\ge 0$일 때의 가장 작은 값 $${at0}$과 $t<0$일 때의 최솟값 $${m2}$ 가운데 작은 것은 $${p.answer}$이다.`
-          : `두 경우 모두 $t=0$에 가까울수록 작아지므로 $t=0$일 때 최솟값 $${at0}$을 가진다.`;
+          : p.branch === 3
+            ? `$t\\ge 0$일 때의 최솟값 $${m1}$과 $t<0$일 때의 값은 모두 $${at0}$보다 크므로 작은 것은 $${p.answer}$이다.`
+            : `두 경우 모두 $t=0$에 가까울수록 작아지므로 $t=0$일 때 최솟값 $${at0}$을 가진다.`;
     const wrong: Wrong[] = distinct(...x).map((s) => [s.v, s.why]);
     const item = {
       branch: BRANCH[p.branch]!,

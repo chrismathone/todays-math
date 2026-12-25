@@ -9,10 +9,13 @@
  * 갈래: x축의 최솟값이 큼 / y축의 최솟값이 큼.
  *
  * 같은 수: `axisKey`. 2-10 과 같은 짝은 쓰지 않는다(묶음 안에서 같은 두 점이 두 번 나오지 않게 열쇠를 같이 쓴다).
+ *
+ * 재검토 HC20102a(겹침 · 해설): 54 · 56 · 58 과 55 · 57 · 60 은 두 좌표의 합의 크기가 같아 k 를 옮기면 같은 식이다 — 58 과
+ * 60 을 뺀다(뺀 자리는 채우지 않는다 — 6문항). 해설의 «원점은 그런 점이 아니어서»는 «원점은 조건을 만족시키지 않으므로»로.
  */
 import { eq, int, n, res } from "../../check";
 import { spec } from "../../spec";
-import { P, pick, seg } from "./kit";
+import { P, seg } from "./kit";
 import {
   axisBad,
   axisKey,
@@ -64,18 +67,14 @@ export const axisThreePoints = spec<AxisArgs>({
     when: "두 축의 최솟값이 양의 정수이고 다르며, 원점의 값이 큰 최솟값보다 3 이상 크다.",
     branch: BRANCH.join(" / "),
     load: "답 150 이하",
-    each: () => {
-      const R = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
-      const out: AxisArgs[] = [];
-      for (const a1 of R)
-        for (const a2 of R)
-          for (const b1 of R)
-            for (const b2 of R) {
-              const x: AxisArgs = [a1, a2, b1, b2];
-              if (!bad(...x)) out.push(x);
-            }
-      return pick(out, KEY);
-    },
+    each: (): AxisArgs[] => [
+      [2, 1, 2, 5],
+      [-5, 4, -3, 2],
+      [-5, -2, 1, -4],
+      [4, 4, 4, 2],
+      [-5, -2, -5, -4],
+      [5, 5, 3, -1],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => [`afp:${axisKey(...x)}`],
     same: (...x) => [`afp:${axisKey(...x)}`],
@@ -118,7 +117,7 @@ export const axisThreePoints = spec<AxisArgs>({
           { evidence: "두 축의 판별식과 점의 개수" },
         ],
         [
-          `두 축에 함께 있는 점은 원점이고, 원점에서 $${seg("PA")}^2+${seg("PB")}^2=${c.K}$이다. (i) $k\\ne ${c.K}$이면 원점은 그런 점이 아니어서 두 축 위의 점이 겹치지 않으므로 세 개가 되려면 한 축은 한 개, 다른 축은 두 개여야 한다. ${big} 위의 점이 한 개인 $k=${c.M}$일 때 ${small} 위의 점은 두 개이다. ${small} 위의 점이 한 개인 $k=${c.m}$일 때 ${big} 위의 점은 없다. 따라서 $k=${c.M}$이다. (ii) $k=${c.K}$이면 두 축 위의 점이 두 개씩이고 원점을 한 번만 세어 세 개이다.`,
+          `두 축에 함께 있는 점은 원점이고, 원점에서 $${seg("PA")}^2+${seg("PB")}^2=${c.K}$이다. (i) $k\\ne ${c.K}$이면 원점은 조건을 만족시키지 않으므로 두 축 위의 점이 겹치지 않는다. 세 개가 되려면 한 축은 한 개, 다른 축은 두 개여야 한다. ${big} 위의 점이 한 개인 $k=${c.M}$일 때 ${small} 위의 점은 두 개이다. ${small} 위의 점이 한 개인 $k=${c.m}$일 때 ${big} 위의 점은 없다. 따라서 $k=${c.M}$이다. (ii) $k=${c.K}$이면 두 축 위의 점이 두 개씩이고 원점을 한 번만 세어 세 개이다.`,
           "두 경우 가운데 하나만 찾았다.",
           "$k$의 범위를 나누어 점의 개수를 표로 세어 세 개인 값을 골라도 된다.",
           `원점이 두 축에 함께 있음을 놓쳐 $k=${c.M}$만 찾아 $${c.M}$을 답했다.`,

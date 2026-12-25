@@ -5,7 +5,7 @@
  * y축 위의 P(0, t): 같은 꼴에 s₂ = a₂+b₂ — m₂ = K − s₂²/2. 원점은 두 축에 함께 있고 그 값은 K 이다.
  * 점의 개수 = (x축의 근의 수) + (y축의 근의 수) − (k = K 이면 1).
  */
-import { minus } from "./kit";
+import { ft, minus } from "./kit";
 
 export type AxisArgs = [a1: number, a2: number, b1: number, b2: number];
 
@@ -59,7 +59,7 @@ export function axisLines(...x: AxisArgs): [string, string] {
     s: number,
     mm: number,
   ) =>
-    `${axis} 위의 점 $\\mathrm{P}${at}$에 대하여 $\\overline{\\mathrm{PA}}^2+\\overline{\\mathrm{PB}}^2=${sq(u1)}+${v1 * v1}+${sq(u2)}+${v2 * v2}=k$, 곧 $2t^2${s > 0 ? "-" : "+"}${2 * Math.abs(s)}t+${p.K}-k=0$이다. 판별식을 $${D}$라 하면 $\\dfrac{${D}}{4}=${s * s}-2(${p.K}-k)=2(k-${mm})$이므로 ${axis} 위의 점은 $k>${mm}$이면 두 개, $k=${mm}$이면 한 개, $k<${mm}$이면 없다.`;
+    `${axis} 위의 점 $\\mathrm{P}${at}$에 대하여 $\\overline{\\mathrm{PA}}^2+\\overline{\\mathrm{PB}}^2=${sq(u1)}+${v1 * v1}+${sq(u2)}+${v2 * v2}=k$, 곧 $2t^2${s > 0 ? "-" : "+"}${2 * Math.abs(s)}t+${p.K}-k=0$이다. 판별식을 $${D}$라 하면 $\\dfrac{${D}}{4}=${s * s}-2(${p.K}-k)=${Number.isInteger(mm) ? `2(k-${mm})` : `2k-${2 * mm}`}$이므로 ${axis} 위의 점은 $k>${ft(mm)}$이면 두 개, $k=${ft(mm)}$이면 한 개, $k<${ft(mm)}$이면 없다.`;
   return [
     line("D_1", "$x$축", "(t, 0)", a1, a2, b1, b2, p.s1, p.m1),
     line("D_2", "$y$축", "(0, t)", a2, a1, b2, b1, p.s2, p.m2),

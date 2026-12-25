@@ -9,10 +9,15 @@
  * 좌우 대칭이 같은 문항이라 «안 · 왼쪽» 과 «안 · 오른쪽» 은 한 갈래다.
  *
  * 같은 수: x 방향으로 옮김 · 좌우 대칭 · y좌표의 부호를 지운 «w = a2²+b2², 범위와 B 의 x좌표의 차, 최솟값» 을 열쇠로 쓴다.
+ *
+ * 재검토 HC20102a(고칠 흠 1 · 겹침): 89 는 범위가 B 의 x좌표를 가운데에 두어 범위를 보지 않고 (k+2)²=52 의 두 근을 더해도
+ * 정답이었다 — 그 값을 거르는 견줌이 무리수 근의 합(떠도는 소수)을 정수와 글자 그대로 견주어 지나쳤다. 어림으로 견주고, 89 는
+ * 범위를 B 의 x좌표에서 한쪽으로 치우친 꼴(B(1, −2), 0 ≤ t ≤ 5, 최솟값 70 — 처음 판의 수로는 거름을 지나는 범위가 없었다)로 바꾼다. 86 · 88 · 90 과 85 · 87 은 경우마다의 방정식과 근이 같은 꼴이라
+ * 86 과 85 만 남긴다(뺀 자리는 채우지 않는다 — 3문항).
  */
 import { int, n, need, res } from "../../check";
 import { spec } from "../../spec";
-import { P, minus, pick, seg, wr } from "./kit";
+import { P, minus, seg, wr } from "./kit";
 
 const KEY = "range-min-constant";
 /** A(k, a2), B(b, b2), 범위 p ≤ t ≤ q, 최솟값 m */
@@ -28,7 +33,6 @@ const BRANCH = ["안 · 한 끝", "두 끝"];
 /** (v − c)² 의 글 — c 가 0 이면 괄호 없이 v² */
 const sq = (v: string, c: number) =>
   c === 0 ? `${v}^2` : `(${minus(v, c)})^2`;
-const Y = [-3, -2, -1, 1, 2, 3];
 
 /** (k − c)² = v 의 실근(작은 것부터) */
 const rootsOf = (c: number, v: number) =>
@@ -119,7 +123,9 @@ function bad(...x: Args): string | false {
     c.vertex,
     c.answer - (c.kL.length ? c.kL[0] : c.kR[0]),
   ];
-  if (wrong.includes(c.answer)) return "틀린 풀이의 값이 정답과 같다";
+  // 무리수 근의 합은 떠도는 소수라 어림으로 견준다(재검토 HC20102a 고칠 흠 1 — 89 가 이 탓으로 빠지지 않았다)
+  if (wrong.some((v) => Math.abs(v - c.answer) < 1e-9))
+    return "틀린 풀이의 값이 정답과 같다";
   if (c.all.includes(0)) return "값에 0 이 있다";
   return false;
 }
@@ -155,21 +161,11 @@ export const rangeMinConstant = spec<Args>({
     when: "세 방정식의 근이 모두 정수이고 축이 범위의 끝에 오지 않으며, 값을 내는 경우가 둘, 버리는 근이 있다. 축의 자리를 가리지 않은 합 · 꼭짓점의 경우만 본 합 · 한 경우를 빠뜨린 합이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "최솟값 80 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const a2 of Y)
-        for (const b2 of Y) {
-          if (Math.abs(a2) > Math.abs(b2)) continue;
-          for (let b = -3; b <= 3; b++)
-            for (let p = -3; p <= 3; p++)
-              for (let q = p + 1; q <= p + 6; q++)
-                for (let m = 1; m <= 80; m++) {
-                  const x: Args = [a2, b, b2, p, q, m];
-                  if (!bad(...x)) out.push(x);
-                }
-        }
-      return pick(out, KEY);
-    },
+    each: (): Args[] => [
+      [1, -1, 1, 0, 5, 52],
+      [1, 3, 2, 3, 6, 30],
+      [-1, 1, -2, 0, 5, 70],
+    ],
     test: (...x) => bad(...x),
     twin: (...x) => [keyOf(...x), `rmc-ans:${parts(...x).answer}`],
     same: (...x) => [keyOf(...x)],
