@@ -1368,7 +1368,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english-extract",
     line: "영어 정답지에 공통 지문 해석이 한 번 · 문항마다 해석 → 해설 → 오답 → 어휘",
     prep: "해설을 만든 영어 추출 시험지 ④ 에서 «정답 · 해설지 포함» 켬",
-    how: "`/dev/english-extract-paper` 에서 «정답 · 해설지 포함»을 켜고 1단 · 2단 인쇄 매체 PDF → 300dpi PNG: ① 빠른 채점표 칸 글 = ② · ② · ① · ③ · ⑤ ② «[1~2] 공통 지문» 1회 · 1번 해설 위 · 2번 위 0 ③ 문항 블록 안 차례 [해석] < [해설] < [오답 풀이] < [어휘](DOM 순서) ④ 정답지 안 `.katex` 0 · «<u>» 글자 0 · NOT 밑줄 픽셀 · «$15» 글자 그대로 ⑤ [오답 풀이] 줄 수 = 보기 수 - 1(1번 셋) ⑥ 해설 블록이 단 · 쪽 경계를 가로지르지 않는다(측정 쪽 나눔) ⑦ «빠른 정답만»이면 «정답과 해설» 0 ⑧ HWPX XML 정답 쪽 문단 차례. 단위 시험 `EnglishExtractAnswer.test.tsx` · `EnglishExtractPrintGuard.test.tsx` 가 ①~⑤ 의 DOM 쪽을 이미 잡는다.",
+    how: "`/dev/english-extract-paper` 에서 «정답 · 해설지 포함»을 켜고 1단 · 2단 인쇄 매체 PDF → 300dpi PNG: ① 빠른 채점표 칸 글 = ② · ② · ① · ③ · ⑤ ② «[1~2] 공통 지문» 1회 · 1번 해설 위 · 2번 위 0 ③ 문항 블록 안 차례 [해석] < [해설] < [오답 풀이] < [어휘](DOM 순서) ④ 정답지 안 `.katex` 0 · «<u>» 글자 0 · NOT 밑줄 픽셀 · «$15» 글자 그대로 ⑤ [오답 풀이] 줄 수 = 보기 수 - 1(1번 셋) ⑥ 해설은 글줄 사이에서만 다음 단 · 쪽으로 이어진다(2026-12-26 — `english-answer-flow-20261226`) ⑦ «빠른 정답만»이면 «정답과 해설» 0 ⑧ HWPX XML 정답 쪽 문단 차례. 단위 시험 `EnglishExtractAnswer.test.tsx` · `EnglishExtractPrintGuard.test.tsx` 가 ①~⑤ 의 DOM 쪽을 이미 잡는다.",
     notes:
       "해설 생성은 유료 AI 호출이라 견본은 지어낸 해설을 붙여 둔 판이다(`withEnglishExtractSolutions`). 운영 작업실의 실제 해설 글은 «전체 해설 생성» 뒤 같은 지면으로 본다.",
   },
@@ -1613,6 +1613,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     prep: "오늘 영어 시험지 만들기에서 한 학년의 갈래 일곱을 모두 켜 25문항으로 구성하고, 정통 1단과 평가원 2단으로 문제지와 정답지를 출력",
     how: "코드로 끝낸 것: `englishBankPaper.test.ts` 가 유형마다 지면 칸 · 정답 자리 · 발문을 보고, 여섯 학년 48문항씩을 1단 · 2단 PDF 로 뽑아 가로로 넘친 글과 남은 표시 글자가 없는지 읽었다. 종이에만 남는 것: 밑줄이 낱말에 붙어 읽히는가 · 도표의 작은 글자가 읽히는가.",
     hold: "여섯 줄의 견본에 은행 시험지가 없다 — 한 벌을 따로 뽑아 본다.",
+  },
+  "english-answer-flow-20261226": {
+    verdict: "실물",
+    sheet: "english-extract",
+    line: "영어 정답지의 해설이 단 · 쪽 끝에서 잘리지 않고 이어지고 글자 크기가 모두 같다",
+    prep: "`english-bank-exam-20261226` 에서 뽑은 1단 · 2단 정답지",
+    how: "코드로 끝낸 것: 여섯 학년 48문항씩을 1단 · 2단으로 뽑아 조각마다 글줄 상자를 재서 인쇄본과 미리보기 모두 반쯤 잘린 글줄 0 · 빠지거나 겹친 글줄 0 을 확인했다. 단위 시험은 `answerKeyLayout.test.ts` · `flowMeasure.test.ts` · `EnglishExtractAnswer.test.tsx`. 종이에만 남는 것: 쪽을 넘겨 읽을 때 글이 자연스럽게 이어지는가.",
+    hold: "여섯 줄의 견본에 은행 시험지가 없다 — 은행 시험지 한 벌과 같이 본다.",
   },
 };
 

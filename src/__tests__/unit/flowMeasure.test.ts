@@ -5,7 +5,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { measureFlowInfo } from "@/components/unified/print/flowMeasure";
+import {
+  measureAnswerFlow,
+  measureFlowInfo,
+} from "@/components/unified/print/flowMeasure";
 
 const ITEM_TOP = 1000; // 문항 맨 위의 화면 좌표 — 상대 좌표로 바꾸는지 보려고 0 이 아니다
 
@@ -142,5 +145,52 @@ describe("measureFlowInfo", () => {
       '<div data-measure-idx="0" data-top="0" data-h="50"><span></span></div>',
     );
     expect(measureFlowInfo(empty)).toBeUndefined();
+  });
+});
+
+/** 정답지의 영어 해설 한 개 — 공통 지문 머리 · 번호 줄 · [해석] 세 줄 · [해설] 두 줄 · [오답 풀이] 이름 줄 + 두 보기 · [어휘] 한 줄 */
+const SOLUTION = `
+<section data-answer-solution="1" data-top="0" data-h="260">
+  <div data-english-extract-answer-head>
+    <div data-english-extract-answer-title data-top="0" data-h="20"></div>
+    <div data-english-extract-answer-translation data-lines="22-38,42-58"></div>
+  </div>
+  <div data-solution-number data-top="64" data-h="20"></div>
+  <div data-english-extract-answer>
+    <div data-english-extract-answer-translation data-lines="86-102,106-122,126-142"></div>
+    <div data-english-extract-answer-explanation data-lines="146-162,166-182"></div>
+    <div data-english-extract-answer-distractors>
+      <strong data-top="186" data-h="16"></strong>
+      <div data-lines="206-222"></div>
+      <div data-lines="226-242"></div>
+    </div>
+    <div data-english-extract-answer-vocabulary data-lines="246-260"></div>
+  </div>
+</section>`;
+
+describe("measureAnswerFlow — 정답지의 영어 해설", () => {
+  it("글줄마다 자를 수 있고 번호 줄 · 이름 줄은 다음 글줄과 붙어 다닌다", () => {
+    const info = measureAnswerFlow(mount(SOLUTION))!;
+    expect(info.lines).toBe(2 + 3 + 2 + 2 + 1);
+    expect(info.cuts.map(({ y, lines }) => [y, lines])).toEqual([
+      // 머리 이름(0~20) 뒤에는 자리가 없다
+      [40, 1],
+      [61, 2],
+      // 번호 줄(64~84) 뒤에는 자리가 없다
+      [104, 3],
+      [124, 4],
+      [144, 5],
+      [164, 6],
+      [184, 7],
+      // [오답 풀이] 이름 줄(186~202) 뒤에는 자리가 없다
+      [224, 8],
+      [244, 9],
+    ]);
+  });
+  it("해설이 없는 문항은 번호 줄뿐이라 자를 자리가 없다", () => {
+    const bare = mount(
+      '<section data-top="0" data-h="20"><div data-solution-number data-top="0" data-h="20"></div></section>',
+    );
+    expect(measureAnswerFlow(bare)).toBeUndefined();
   });
 });

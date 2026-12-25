@@ -23,8 +23,9 @@ import {
   solutionGap,
   type AnswerMetrics,
   type AnswerPageLayout,
+  type MeasuredSolution,
 } from "./answerKeyLayout";
-import type { FlowInfo } from "./flowCuts";
+import { measureAnswerFlow } from "./flowMeasure";
 import { measureSolutionFlow } from "./solutionFlow";
 import type { PrintOptions, PrintMeta, ProblemReview } from "./types";
 import paper from "./WorksheetPrint.module.css";
@@ -99,7 +100,7 @@ export function useMeasuredAnswerPages(
     key: string;
     contentKey: string;
     cells: AnswerMetrics[];
-    solutions: { height: number; flow?: FlowInfo }[];
+    solutions: MeasuredSolution[];
     available: number[];
     heading: number;
     fontError: boolean;
@@ -162,18 +163,27 @@ export function useMeasuredAnswerPages(
       });
       const solutions = options.quickAnswerOnly
         ? []
-        : problems.map((_, index) => {
+        : problems.map(({ variant }, index): MeasuredSolution => {
             const node = root.querySelector<HTMLElement>(
               `[data-answer-solution-measure="${index}"]`,
             )!;
             const { height } = node.getBoundingClientRect();
+            // 영어 해설은 짧아도 남은 자리에 이어 싣는다(원장님 2026-12-26)
+            if (variant.englishExtract)
+              return {
+                height,
+                flow: measureAnswerFlow(
+                  node.querySelector<HTMLElement>("[data-answer-solution]")!,
+                ),
+                anywhere: true,
+              };
             // 자를 자리는 한 단(A4 높이의 절반을 넉넉한 하한으로)보다 길 수 있는 해설만 잰다
             return height > A4_DIM.height / 2
               ? {
                   height,
                   flow: measureSolutionFlow(
                     node,
-                    solutionSteps(problems[index].variant).length,
+                    solutionSteps(variant).length,
                   ),
                 }
               : { height };
