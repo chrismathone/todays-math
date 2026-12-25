@@ -558,7 +558,7 @@ export const RULES: readonly Rule[] = [
     point: "there 구문의 수 일치",
     topic: null,
     level: 2,
-    find: (t) =>
+    find: (t, s) =>
       t.flatMap((there, i): Found[] => {
         const be = t[i + 1];
         if (
@@ -573,13 +573,21 @@ export const RULES: readonly Rule[] = [
           ["det", "poss", "adj", "adv", "num"].includes(t[at].tag)
         )
           at++;
+        // «a tea stain» — 이은 명사는 끝말이 주어의 수를 정한다
+        const from = at;
+        while (
+          t[at]?.tag === "noun" &&
+          t[at + 1]?.tag === "noun" &&
+          !["verb", "be", "have", "do", "modal"].includes(t[at + 2]?.tag ?? "")
+        )
+          at++;
         const noun = t[at];
         if (noun?.tag !== "noun" || noun.number !== verbNumber(be)) return [];
         return [
           {
             at: i + 1,
             wrong: flipNumber(be),
-            why: `there 뒤에 오는 주어가 ${numberWhy(`${KO_NUMBER[noun.number as "sg" | "pl"]} 명사`, noun.text, noun.number as "sg" | "pl")}`,
+            why: `there 뒤에 오는 주어가 ${numberWhy(`${KO_NUMBER[noun.number as "sg" | "pl"]} 명사`, text(s, t, from, at), noun.number as "sg" | "pl")}`,
           },
         ];
       }),
@@ -2082,7 +2090,9 @@ export const RULES: readonly Rule[] = [
         const toNext = t[i + 1]?.low === "to";
         if (
           !(before?.tag === "prep" || toNext || first) ||
-          before?.low === "than"
+          before?.low === "than" ||
+          // «find out if …» 도 맞다 — out 은 전치사가 아니라 동사에 딸린 말이다
+          (!toNext && /^(?:out|up|off|down|away)$/.test(before?.low ?? ""))
         )
           return [];
         if (first && !clauseIsSubject(t, i)) return [];

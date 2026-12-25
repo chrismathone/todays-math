@@ -247,8 +247,8 @@ export function linksOf({ sentences }: Pick<Passage, "sentences">): Link[] {
         const wasNew =
           intro.s < to &&
           !RANKED.test(noun.phrase) &&
-          // «late books … the book» — 수가 다르면 다른 것이다
-          !(intro.noun.plural && !noun.plural) &&
+          // «late books … the book» · «a young man … the two men» — 수가 다르면 다른 것이다
+          intro.noun.plural === noun.plural &&
           // «the people who hear it» — 뒤에서 꾸며 정해진 말이라 앞을 받지 않는다
           !["wh", "that"].includes(tokens[noun.at + 1]?.tag ?? "") &&
           tokens[noun.at + 1]?.low !== "of" &&

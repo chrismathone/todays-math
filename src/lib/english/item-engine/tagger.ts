@@ -416,6 +416,15 @@ export function tag(sentence: string): Token[] {
       if (asVerb("pp") || asAdjective() || asNoun()) return;
     }
     if (before === "have" && asVerb("pp")) return;
+    // «A reader who explains why it is coherent hopes to …» — is 의 보어 뒤에 관사 없이 온 -s 꼴은 문장의 동사다
+    if (
+      prev === "adj" &&
+      noun?.number === "pl" &&
+      /^(?:is|was)$/.test(word(i - 2) ?? "") &&
+      ["to", "not", "that", "det", "poss"].includes(next ?? "") &&
+      asVerb("s")
+    )
+      return;
     // «This means that …» — means 는 명사로도 쓰지만 여기서는 동사다
     if (
       low === "means" &&
@@ -522,6 +531,17 @@ export function tag(sentence: string): Token[] {
           return void asAdjective();
         }
       }
+      // «two metal rings» · «many bus stops» — 여럿을 세는 말 뒤의 단수 명사는 뒷말을 꾸민다
+      if (
+        noun?.number === "pl" &&
+        prev === "noun" &&
+        !plural &&
+        /^(?:two|three|four|five|six|seven|eight|nine|ten|many|several|few|both|these|those)$/.test(
+          word(tokens[i - 2]?.tag === "adj" ? i - 3 : i - 2) ?? "",
+        ) &&
+        asNoun()
+      )
+        return;
       // «this need remains» · «the word means» — 명사로도 쓰는 -s 꼴은 단수 뒤에서 동사다
       if (
         noun?.number === "sg" &&

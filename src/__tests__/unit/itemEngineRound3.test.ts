@@ -5,6 +5,7 @@ import { makeItem } from "@/lib/english/item-engine/generate";
 import { grammarHits, hitsBy } from "@/lib/english/item-engine/grammar";
 import { MIDDLE_RULES } from "@/lib/english/item-engine/grammarMiddle";
 import { preparePassage } from "@/lib/english/item-engine/passage";
+import { tag } from "@/lib/english/item-engine/tagger";
 
 const hit = (sentence: string, right: string) =>
   grammarHits(sentence).find((one) => one.right === right);
@@ -439,5 +440,62 @@ describe("단어 배열 — 9 · 10묶음", () => {
         "A board invites them to mark the routes on which they wait longest.",
       ) ?? "",
     ).not.toContain("longest");
+  });
+
+  it("find out 뒤에는 if 도 맞으므로 whether 를 묻지 않는다", () => {
+    const asked = (s: string) =>
+      grammarHits(s).filter(({ rule }) => rule === "whether").length;
+    expect(
+      asked(
+        "The company tests the product to find out whether the fault lies in its design.",
+      ),
+    ).toBe(0);
+    expect(
+      asked("They argued about whether the fault lies in its design."),
+    ).toBe(1);
+  });
+
+  it("there 뒤의 주어가 이은 명사면 끝말까지 적는다", () => {
+    const why = (s: string) =>
+      grammarHits(s).find(({ rule }) => rule === "agree-there")?.why ?? "";
+    expect(why("There was a tea stain on the first page.")).toContain(
+      "단수 명사(tea stain)",
+    );
+    expect(why("There were many bus stops on the road.")).toContain(
+      "복수 명사(bus stops)",
+    );
+  });
+
+  it("who 절의 보어 뒤에 오는 -s 꼴은 문장의 동사다", () => {
+    const tokens = tag(
+      "A reader who explains why an irregular chapter is coherent hopes not to defeat those readers.",
+    );
+    expect(tokens.find(({ low }) => low === "hopes")?.tag).toBe("verb");
+    // 관사가 있거나 are 뒤면 그대로 명사다
+    expect(
+      tag("They are great hopes for us.").find(({ low }) => low === "hopes")
+        ?.tag,
+    ).toBe("noun");
+  });
+
+  it("the two men 이 앞의 a young man 하나를 다시 부른다고 적지 않는다", () => {
+    const links = linksOf(
+      preparePassage({
+        id: "l",
+        text: "Across from him sat a young man named Caleb. Samir closed his folder and moved to the next chair. Afterward, the two men walked to the bus stop together.",
+      }),
+    );
+    expect(links.filter(({ kind }) => kind === "definite")).toEqual([]);
+  });
+
+  it("여럿을 세는 말 뒤의 이은 명사를 동사로 읽지 않는다", () => {
+    const tagOf = (sentence: string, low: string) =>
+      tag(sentence).find((one) => one.low === low)?.tag;
+    expect(tagOf("The balls sit between two metal rings.", "rings")).toBe(
+      "noun",
+    );
+    expect(tagOf("The bell on the door rings every hour.", "rings")).toBe(
+      "verb",
+    );
   });
 });
