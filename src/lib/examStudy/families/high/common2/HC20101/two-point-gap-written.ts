@@ -15,12 +15,23 @@ import { spec } from "../../spec";
 import { P, gcd, pick, rootParts, rt } from "./kit";
 
 const KEY = "two-point-gap-written";
-type Args = [a1: number, a2: number, dx: number, dy: number, R1: number, R2: number];
+type Args = [
+  a1: number,
+  a2: number,
+  dx: number,
+  dy: number,
+  R1: number,
+  R2: number,
+];
 // 두 점의 좌표가 정수가 아닌데 PQ² 이 정수인 배치는 없다(PQ² 의 분모가 AB² 의 제곱 없는 부분을 남긴다)
-const BRANCH = ["두 점의 좌표가 정수", "두 점의 좌표가 정수가 아님 · 거리에 분모"];
+const BRANCH = [
+  "두 점의 좌표가 정수",
+  "두 점의 좌표가 정수가 아님 · 거리에 분모",
+];
 
 /** h 를 빼는 제곱 (v−h)² — h=0 이면 v² */
-const vsq = (v: string, h: number) => (h === 0 ? `${v}^2` : `(${v}${sgn(-h)})^2`);
+const vsq = (v: string, h: number) =>
+  h === 0 ? `${v}^2` : `(${v}${sgn(-h)})^2`;
 /** 계수 c 의 항 c·v (첫 항이면 + 를 안 쓴다) */
 const term = (c: number, v: string, first: boolean) => {
   if (c === 0) return "";
@@ -46,7 +57,14 @@ function fracRoot(k: number, r: number, d: number) {
 }
 
 /** 일차식 px+qy=K 와 중심 A, R1 에서 두 점 사이 거리의 제곱(정리) — 풀이의 셈 */
-function solve(a1: number, a2: number, p: number, q: number, K: number, R1: number) {
+function solve(
+  a1: number,
+  a2: number,
+  p: number,
+  q: number,
+  K: number,
+  R1: number,
+) {
   // |q|=1 이면 y 를, 아니면 x 를 나타낸다
   const byY = Math.abs(q) === 1;
   const [u, v] = byY ? ["x", "y"] : ["y", "x"];
@@ -63,7 +81,21 @@ function solve(a1: number, a2: number, p: number, q: number, K: number, R1: numb
   // 쓰는 이차방정식은 세 계수의 공약수로 나눈 것
   const k = gcd(gcd(alpha, Math.abs(2 * half)), Math.abs(gamma)) || 1;
   const show = { a: alpha / k, h: half / k, c: gamma / k, D4: D4 / (k * k) };
-  return { u, v, cu, cv, c1, m, c0, alpha, half, gamma, D4, N: (4 * D4) / alpha, show };
+  return {
+    u,
+    v,
+    cu,
+    cv,
+    c1,
+    m,
+    c0,
+    alpha,
+    half,
+    gamma,
+    D4,
+    N: (4 * D4) / alpha,
+    show,
+  };
 }
 function partsOf(...x: Args) {
   const [a1, a2, dx, dy, R1, R2] = x;
@@ -80,7 +112,10 @@ function partsOf(...x: Args) {
   const w1 = solve(a1, a2, p, q, K1, R1).D4;
   const half2 = -(s.cu - s.c0 * s.m);
   const w2 = half2 * half2 - s.alpha * s.gamma;
-  const roots = [(-s.half + Math.sqrt(s.D4)) / s.alpha, (-s.half - Math.sqrt(s.D4)) / s.alpha];
+  const roots = [
+    (-s.half + Math.sqrt(s.D4)) / s.alpha,
+    (-s.half - Math.sqrt(s.D4)) / s.alpha,
+  ];
   return { a1, a2, b1, b2, R1, R2, K0, g, p, q, K, K1, ...s, w1, w2, roots };
 }
 const branchOf = (...x: Args) => {
@@ -115,7 +150,8 @@ export const twoPointGapWritten = spec<Args>({
   prompt: `좌표평면 위의 두 점 $${P("A")}(@, @)$, $${P("B")}(@, @)$에 대하여 $\\overline{${P("XA")}}=@$, $\\overline{${P("XB")}}=@$인 점 $${P("X")}$는 두 개이다. 이 두 점을 $${P("P")}$, $${P("Q")}$라 할 때, 두 점 $${P("P")}$, $${P("Q")}$ 사이의 거리를 구하고, 그 과정을 서술하시오.`,
   args: [],
   more: {
-    domain: "A 의 좌표는 -4 ~ 4 의 정수, B−A 의 두 성분은 0 이 아닌 -4 ~ 4 의 정수(한 성분은 다른 성분의 약수), r₁², r₂² 는 2 ~ 50",
+    domain:
+      "A 의 좌표는 -4 ~ 4 의 정수, B−A 의 두 성분은 0 이 아닌 -4 ~ 4 의 정수(한 성분은 다른 성분의 약수), r₁², r₂² 는 2 ~ 50",
     when: "빼서 얻은 일차식의 계수 하나가 ±1 이 되도록 나누어진다. 판별식이 양수. 세 오류 칸의 답이 모두 양수이고 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "PQ² 는 정수 80 이하 · 판별식의 4분의 1 은 500 이하",
@@ -144,18 +180,22 @@ export const twoPointGapWritten = spec<Args>({
       const [a1, a2, dx, dy, R1, R2] = x;
       if (Math.abs(a1 + dx) > 5 || Math.abs(a2 + dy) > 5) return "B 가 멀다";
       const g = gcd(Math.abs(dx), Math.abs(dy));
-      if (Math.abs(dx / g) !== 1 && Math.abs(dy / g) !== 1) return "일차식의 계수가 ±1 이 아니다";
+      if (Math.abs(dx / g) !== 1 && Math.abs(dy / g) !== 1)
+        return "일차식의 계수가 ±1 이 아니다";
       if (Math.abs(dx) === Math.abs(dy)) return "B−A 가 대각선 방향이다";
       const s = partsOf(...x);
       return (
-        (!Number.isInteger(s.K0) || !Number.isInteger(s.K)) && "일차식의 상수가 정수가 아니다" ||
+        ((!Number.isInteger(s.K0) || !Number.isInteger(s.K)) &&
+          "일차식의 상수가 정수가 아니다") ||
         (s.D4 <= 0 && "점이 두 개가 아니다") ||
         (s.D4 > 500 && "수가 크다") ||
         (s.N > 80 && "PQ² 가 크다") ||
-        ((a1 === 0 || a2 === 0 || s.b1 === 0 || s.b2 === 0) && "식에 0 이 든 제곱이 나온다") ||
+        ((a1 === 0 || a2 === 0 || s.b1 === 0 || s.b2 === 0) &&
+          "식에 0 이 든 제곱이 나온다") ||
         (s.c0 === 0 && "대입한 식의 상수가 0 이다") ||
         (R1 === R2 && "두 거리가 같다") ||
-        ((!Number.isInteger(s.K1) || s.w1 <= 0 || s.w1 === s.D4) && "오류 칸 1 의 답이 맞지 않다") ||
+        ((!Number.isInteger(s.K1) || s.w1 <= 0 || s.w1 === s.D4) &&
+          "오류 칸 1 의 답이 맞지 않다") ||
         ((s.w2 <= 0 || s.w2 === s.D4) && "오류 칸 2 의 답이 맞지 않다") ||
         (s.alpha === 1 && "오류 칸 3 의 답이 정답과 같다")
       );
@@ -176,10 +216,13 @@ export const twoPointGapWritten = spec<Args>({
         return s.u === "x" ? [r, other] : [other, r];
       });
       for (const [px, py] of pts) {
-        if (Math.abs((px! - s.a1) ** 2 + (py! - s.a2) ** 2 - s.R1) > 1e-6) return "PA 가 맞지 않다";
-        if (Math.abs((px! - s.b1) ** 2 + (py! - s.b2) ** 2 - s.R2) > 1e-6) return "PB 가 맞지 않다";
+        if (Math.abs((px! - s.a1) ** 2 + (py! - s.a2) ** 2 - s.R1) > 1e-6)
+          return "PA 가 맞지 않다";
+        if (Math.abs((px! - s.b1) ** 2 + (py! - s.b2) ** 2 - s.R2) > 1e-6)
+          return "PB 가 맞지 않다";
       }
-      const gap = (pts[0]![0]! - pts[1]![0]!) ** 2 + (pts[0]![1]! - pts[1]![1]!) ** 2;
+      const gap =
+        (pts[0]![0]! - pts[1]![0]!) ** 2 + (pts[0]![1]! - pts[1]![1]!) ** 2;
       return Math.abs(gap - s.N) > 1e-6 ? "두 점 사이의 거리가 다르다" : false;
     },
   },
@@ -225,7 +268,7 @@ export const twoPointGapWritten = spec<Args>({
         [
           `두 식을 빼서 이차항을 지우고 정리하면 $${lin}$이므로 $${other}$이다.`,
           "두 식을 빼서 이차항을 지웠으나 일차식을 바르게 정리하지 못했다.",
-          `두 식을 전개한 뒤 빼어도 같은 일차식 $${lin}$을 얻는다. 직선 $${P("AB")}$가 선분 $${P("PQ")}$를 수직이등분함을 쓰고 수선의 발 $${P("H")}$로 식을 세워도 된다.`,
+          `두 식을 전개한 뒤 빼어도 같은 일차식 $${lin}$을 얻는다. 직선 $${P("AB")}$가 선분 $${P("PQ")}$를 수직이등분함을 쓰고, 점 $${P("P")}$에서 직선 $${P("AB")}$에 내린 수선의 발을 $${P("H")}$라 하여 $\\overline{${P("PA")}}^2-\\overline{${P("AH")}}^2=\\overline{${P("PB")}}^2-\\overline{${P("BH")}}^2$, 곧 $${s.R1}-\\overline{${P("AH")}}^2=${s.R2}-\\overline{${P("BH")}}^2$으로 식을 세워도 된다.`,
           e1,
           [],
           { evidence: "두 식을 빼서 얻은 일차식" },
@@ -233,7 +276,7 @@ export const twoPointGapWritten = spec<Args>({
         [
           `이것을 첫 식에 넣어 정리하면 $${quad}$이고, 판별식에서 $\\dfrac{D}{4}=${s.show.D4}>0$이므로 서로 다른 두 실근을 가져 점 $${P("X")}$가 두 개이다.`,
           "대입한 이차방정식을 세웠으나 두 근이나 판별식을 바르게 구하지 못했다.",
-          `둘째 식에 넣어도 같은 두 근을 얻는다. 판별식 없이 두 근을 근의 공식이나 인수분해로 구해도 되고, 수선의 발로 풀면 $\\overline{${P("AH")}}$를 구하면 된다.`,
+          `둘째 식에 넣어도 같은 두 근을 얻는다. 두 근을 근의 공식이나 인수분해로 구해도 되고, 앞의 $${P("H")}$로 풀면 이 식과 $\\overline{${P("AB")}}$의 길이로 $\\overline{${P("AH")}}$를 구하면 된다.`,
           e2,
           [0],
           { evidence: "대입한 이차방정식과 그 두 근 또는 판별식" },
@@ -241,7 +284,7 @@ export const twoPointGapWritten = spec<Args>({
         [
           `두 근을 $${u}_1$, $${u}_2$라 하면 근의 공식에서 $|${u}_1-${u}_2|=${diff}$이고, $${v}$좌표의 차는 그 $${Math.abs(m)}$배이므로 $\\overline{${P("PQ")}}^2=${alpha}\\times (${u}_1-${u}_2)^2=${N2}$이다.`,
           "두 근의 차를 구했으나 두 점 사이의 거리로 잇지 못했다.",
-          `두 근을 근의 공식으로 직접 구해 두 점의 좌표를 쓰고 거리를 재어도 된다. 수선의 발로 풀면 $\\overline{${P("PQ")}}=2\\overline{${P("PH")}}$로 구한다.`,
+          `두 근을 근의 공식으로 직접 구해 두 점의 좌표를 쓰고 거리를 재어도 된다. 앞의 $${P("H")}$로 풀면 $\\overline{${P("PH")}}^2=${s.R1}-\\overline{${P("AH")}}^2$, $\\overline{${P("PQ")}}=2\\overline{${P("PH")}}$로 구한다.`,
           e3,
           [1],
           { evidence: "두 근의 차와 두 점 사이의 거리의 제곱" },
@@ -255,7 +298,9 @@ export const twoPointGapWritten = spec<Args>({
     const read = (t: unknown) => {
       const rr = String(t).replace(/\$/g, "");
       const mm = /^(\d*)\\sqrt\{(\d+)\}$/.exec(rr);
-      return mm ? (mm[1] ? Number(mm[1]) : 1) ** 2 * Number(mm[2]) : int(rr) ** 2;
+      return mm
+        ? (mm[1] ? Number(mm[1]) : 1) ** 2 * Number(mm[2])
+        : int(rr) ** 2;
     };
     const R1 = read(slots[4]);
     const R2 = read(slots[5]);

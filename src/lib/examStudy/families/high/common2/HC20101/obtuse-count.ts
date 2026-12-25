@@ -13,12 +13,18 @@
 import { E, int, need, res } from "../../check";
 import { sgn } from "../../mp";
 import { spec, type Fact } from "../../spec";
-import { P, gcd, isSquare, pick, rt, wr } from "./kit";
+import { P, gcd, isSquare, rt, wr } from "./kit";
 
 const KEY = "obtuse-count";
 /** side 0: A(a, k) — B(b, p), C(c, q) · side 1: A(k, a) — B(p, b), C(q, c) */
-type Args = [side: number, k: number, b: number, p: number, c: number, q: number];
-const R = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+type Args = [
+  side: number,
+  k: number,
+  b: number,
+  p: number,
+  c: number,
+  q: number,
+];
 /**
  * 재검토 11: 일직선 확인이 답을 가르는 문항이 절반을 넘게 — 그 갈래를 경계로 둘로 나누고 «없음»은 하나로 둔다
  * (갈래를 고르게 뽑으므로 열 문항 가운데 여섯 이상이 일직선인 정수를 뺀다).
@@ -32,13 +38,18 @@ const BRANCH = [
 /** (a−b)(a−c) + (k−p)(k−q) < 0 ⇔ a² − (b+c)a + (bc + P) < 0 — 두 배 한 것이 AB²+AC²−BC² */
 const coef = (...x: Args) => {
   const [, k, b, p, c, q] = x;
-  return { S: b + c, Q: b * c + (k - p) * (k - q), D: (b + c) ** 2 - 4 * (b * c + (k - p) * (k - q)) };
+  return {
+    S: b + c,
+    Q: b * c + (k - p) * (k - q),
+    D: (b + c) ** 2 - 4 * (b * c + (k - p) * (k - q)),
+  };
 };
 /** 부등식을 만족하는 정수 a(등호 없음) */
 const inside = (...x: Args) => {
   const [, k, b, p, c, q] = x;
   const out: number[] = [];
-  for (let a = -40; a <= 40; a++) if ((a - b) * (a - c) + (k - p) * (k - q) < 0) out.push(a);
+  for (let a = -40; a <= 40; a++)
+    if ((a - b) * (a - c) + (k - p) * (k - q) < 0) out.push(a);
   return out;
 };
 /** 세 점이 한 직선 위에 놓이는 정수 a(없으면 undefined) — A 가 움직이는 직선과 직선 BC 가 만나는 점 */
@@ -54,7 +65,8 @@ const countOf = (...x: Args) => {
 };
 const branchOf = (...x: Args) => {
   const a0 = lineA(...x);
-  if (a0 !== undefined && inside(...x).includes(a0)) return isSquare(coef(...x).D) ? 0 : 1;
+  if (a0 !== undefined && inside(...x).includes(a0))
+    return isSquare(coef(...x).D) ? 0 : 1;
   return 2;
 };
 const keyOf = (...x: Args) => {
@@ -88,30 +100,36 @@ export const obtuseCount = spec<Args>({
     when: "부등식의 해가 있고 정수가 3 ~ 12 개. B, C 가 A 의 직선의 같은 쪽에 있지 않으면 일직선인 점이 범위 안에 있다 — 그 점이 정수인 것과 아닌 것을 함께 낸다. 흔한 실수의 개수가 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "이차부등식의 상수항의 절댓값 30 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const side of [0, 1])
-        for (const k of R)
-          for (const b of R)
-            for (const p of R)
-              for (const c of R)
-                for (const q of R) if (b < c) out.push([side, k, b, p, c, q]);
-      return pick(out, KEY, 8000);
-    },
+    // 재검토 HC20101c-1: 136 은 132 를 180도 돌리고 B, C 를 맞바꾼 것과 같아 뺐다. 검토가 준 A(-1, a), B(-5, -4), C(1, -1)
+    // 은 «경계가 무리수» 갈래라, 이미 다섯인 그 갈래의 상한(열의 절반)을 넘는다. 나머지 아홉은 앞 판 그대로다.
+    each: () => [
+      [1, -2, -4, -5, 5, -3],
+      [0, -3, -3, 3, 1, -5],
+      [0, 4, -3, 3, 3, 5],
+      [1, -1, -5, -2, 5, -5],
+      [1, 1, -5, -5, -2, 4],
+      [1, -3, -3, 3, 4, -4],
+      [0, 4, -4, 5, 4, 1],
+      [1, 5, -5, 4, 4, -1],
+      [1, 2, 2, 4, 5, 1],
+    ],
     test: (...x) => {
       const [, k, b, p, c, q] = x;
       const { Q, D } = coef(...x);
       const n = countOf(...x);
       const all = inside(...x);
       const a0 = lineA(...x);
-      const integerRoots = isSquare(D) && (x[2] + x[4] + Math.sqrt(D)) % 2 === 0;
+      const integerRoots =
+        isSquare(D) && (x[2] + x[4] + Math.sqrt(D)) % 2 === 0;
       return (
         ((p === k || q === k) && "B 나 C 가 A 의 직선 위에 있다") ||
         (p === q && "직선 BC 가 A 의 직선과 나란하다") ||
         (D <= 0 && "부등식의 해가 없다") ||
         ((n < 3 || n > 12) && "개수가 맞지 않다") ||
         (Math.abs(Q) > 30 && "상수항이 크다") ||
-        (all.length === n && (p - k) * (q - k) < 0 && "일직선인 점이 정수가 아니다(빼는 판단이 사라진다)") ||
+        (all.length === n &&
+          (p - k) * (q - k) < 0 &&
+          "일직선인 점이 정수가 아니다(빼는 판단이 사라진다)") ||
         (isSquare(D) && !integerRoots && "경계가 정수가 아닌 유리수") ||
         (b === c && "B, C 가 A 의 직선에 수직인 한 직선 위에 있다") ||
         (a0 !== undefined && Math.abs(a0) > 9 && "일직선인 점이 멀다")
@@ -141,13 +159,17 @@ export const obtuseCount = spec<Args>({
     const a0 = lineA(...x);
     const n = countOf(...x);
     const [lo, hi] = [all[0]!, all.at(-1)!];
-    const pt = (u: number, v: number) => (side === 0 ? `(${u}, ${v})` : `(${v}, ${u})`);
+    const pt = (u: number, v: number) =>
+      side === 0 ? `(${u}, ${v})` : `(${v}, ${u})`;
     // 움직이는 좌표 · 고정된 좌표로 쓴 변의 제곱
     const sq = (u: number, v: number) =>
-      side === 0 ? `(a${sgn(-u)})^2+(${k}-${wr(v)})^2` : `(${k}-${wr(v)})^2+(a${sgn(-u)})^2`;
+      side === 0
+        ? `(a${sgn(-u)})^2+(${k}-${wr(v)})^2`
+        : `(${k}-${wr(v)})^2+(a${sgn(-u)})^2`;
     const bc = (b - c) ** 2 + (p - q) ** 2;
     /** c·a 꼴의 항(c 가 0 이면 비움, ±1 이면 숫자 없이) */
-    const lin = (c: number) => (c === 0 ? "" : c === 1 ? "+a" : c === -1 ? "-a" : `${sgn(c)}a`);
+    const lin = (c: number) =>
+      c === 0 ? "" : c === 1 ? "+a" : c === -1 ? "-a" : `${sgn(c)}a`;
     const quad = (A: number, B: number, C: number) =>
       `${A === 1 ? "" : A}a^2${lin(B)}${C === 0 ? "" : sgn(C)}`;
     const quadA = quad(1, -S, Q);
@@ -164,7 +186,10 @@ export const obtuseCount = spec<Args>({
       root = `$${quadA}=0$의 두 근은 $a=${at}$이므로 $${h === 0 ? "-" : `${h}-`}\\sqrt{${d4}}<a<${h === 0 ? "" : `${h}+`}\\sqrt{${d4}}$이다. $${g}<\\sqrt{${d4}}<${g + 1}$이므로 ${tail}`;
     } else {
       // 홀수 S: 두 근 (S ± √D)/2 를 √D 의 정수 부분으로 반 칸 안에 가둔다
-      const half = (v: number) => (v % 2 === 0 ? `${v / 2}` : `${v < 0 ? "-" : ""}\\dfrac{${Math.abs(v)}}{2}`);
+      const half = (v: number) =>
+        v % 2 === 0
+          ? `${v / 2}`
+          : `${v < 0 ? "-" : ""}\\dfrac{${Math.abs(v)}}{2}`;
       root = `$${quadA}=0$의 두 근은 $a=\\dfrac{${S}\\pm\\sqrt{${D}}}{2}$이므로 $a$는 두 근 사이에 있다. $${f}<\\sqrt{${D}}<${f + 1}$이므로 $${half(S - f - 1)}<\\dfrac{${S}-\\sqrt{${D}}}{2}<${half(S - f)}$, $${half(S + f)}<\\dfrac{${S}+\\sqrt{${D}}}{2}<${half(S + f + 1)}$이고, ${tail}`;
     }
     const steps = [
@@ -174,8 +199,18 @@ export const obtuseCount = spec<Args>({
     ];
     if (a0 !== undefined && all.includes(a0)) {
       const A0 = side === 0 ? [a0, k] : [k, a0];
-      const [B0, C0] = side === 0 ? [[b, p], [c, q]] : [[p, b], [q, c]];
-      const d = (X: number[], Y: number[]) => (X[0]! - Y[0]!) ** 2 + (X[1]! - Y[1]!) ** 2;
+      const [B0, C0] =
+        side === 0
+          ? [
+              [b, p],
+              [c, q],
+            ]
+          : [
+              [p, b],
+              [q, c],
+            ];
+      const d = (X: number[], Y: number[]) =>
+        (X[0]! - Y[0]!) ** 2 + (X[1]! - Y[1]!) ** 2;
       // 재검토 13(해설 16): 일직선인 값을 까닭과 함께 — 선분 BC 위에서 고정된 좌표가 k 인 점은 하나뿐이고 닮음으로 a 가 정해진다
       const [axis, other] = side === 0 ? ["y", "x"] : ["x", "y"];
       const [u, v] = [Math.abs(k - p), Math.abs(q - k)];
@@ -190,7 +225,10 @@ export const obtuseCount = spec<Args>({
     } else {
       // 세 점이 한 직선 위에 있으면서 부등식을 만족하려면 A 가 선분 BC 위에 있어야 한다(밖이면 BC 는 AB, AC 의 차)
       const axis = side === 0 ? "y" : "x";
-      if ((p - k) * (q - k) <= 0) throw new Error("일직선인 점을 빼지 않는 갈래는 B, C 가 같은 쪽일 때뿐이다.");
+      if ((p - k) * (q - k) <= 0)
+        throw new Error(
+          "일직선인 점을 빼지 않는 갈래는 B, C 가 같은 쪽일 때뿐이다.",
+        );
       const where = p > k ? "크" : "작으";
       steps.push(
         `세 점이 한 직선 위에 있으면서 이 부등식을 만족하는 것은 점 $${P("A")}$가 선분 $${P("BC")}$ 위에 있을 때뿐이다. 그런데 두 점 $${P("B")}$, $${P("C")}$의 $${axis}$좌표가 모두 $${k}$보다 ${where}므로 그런 $a$는 없고, 정수 $a$의 개수는 $${n}$이다.`,

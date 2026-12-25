@@ -85,7 +85,11 @@ const SYM: readonly ((p: Pt) => Pt)[] = [
 export function orders(k: number): number[][] {
   if (k === 1) return [[0]];
   return orders(k - 1).flatMap((o) =>
-    Array.from({ length: k }, (_, i) => [...o.slice(0, i), k - 1, ...o.slice(i)]),
+    Array.from({ length: k }, (_, i) => [
+      ...o.slice(0, i),
+      k - 1,
+      ...o.slice(i),
+    ]),
   );
 }
 /**
@@ -138,11 +142,7 @@ type Fig = {
   polygons?: readonly (readonly Pt[])[];
 };
 const axisNums = (dots: Dots, i: 0 | 1) =>
-  [
-    ...new Set(
-      dots.filter((d) => d.guide !== false).map((d) => d.at[i]),
-    ),
-  ]
+  [...new Set(dots.filter((d) => d.guide !== false).map((d) => d.at[i]))]
     .filter((v) => v !== 0)
     .sort((a, b) => a - b);
 /**
@@ -154,7 +154,11 @@ export function guidesOk(dots: Dots, solid: readonly (readonly [Pt, Pt])[]) {
   type G = { at: Pt; dir: 0 | 1 };
   // dir 0: 세로 점선(x 를 읽음, (x, y) → (x, 0)) · dir 1: 가로 점선(y 를 읽음, (x, y) → (0, y))
   const all: G[] = dots.flatMap((d) =>
-    d.guide === false ? [] : ([0, 1] as const).filter((k) => d.at[1 - k] !== 0).map((dir) => ({ at: d.at, dir })),
+    d.guide === false
+      ? []
+      : ([0, 1] as const)
+          .filter((k) => d.at[1 - k] !== 0)
+          .map((dir) => ({ at: d.at, dir })),
   );
   const line = (g: G) => g.at[g.dir]; // 점선이 놓인 직선(x = c 또는 y = c)
   const span = (g: G): [number, number] => {
@@ -167,7 +171,9 @@ export function guidesOk(dots: Dots, solid: readonly (readonly [Pt, Pt])[]) {
     const [lo, hi] = span(g);
     // 규칙 1: 같은 직선 위에 다른 점선이 있으면 버린다 — 같은 쪽이면 겹치고, 축의 양쪽이면 축에서 이어져 두 점을 잇는
     // 한 선분처럼 읽힌다(B(−3, −6) · A(5, −6) 의 가로 점선 둘).
-    const twin = all.some((h) => h !== g && h.dir === g.dir && line(h) === line(g));
+    const twin = all.some(
+      (h) => h !== g && h.dir === g.dir && line(h) === line(g),
+    );
     if (twin) return false;
     // 규칙 2: 같은 직선 위의 실선과 길이가 있게 겹친다
     for (const [p, q] of solid) {
@@ -184,7 +190,12 @@ export function guidesOk(dots: Dots, solid: readonly (readonly [Pt, Pt])[]) {
  * (제 점선을 피해 그 끝 옆으로 비킨 것은 받는다).
  */
 export function labelsOk(spec: unknown): boolean {
-  const labels = (spec as { labels?: { at: Pt; text: string; dy: number; anchor: string }[] }).labels ?? [];
+  const labels =
+    (
+      spec as {
+        labels?: { at: Pt; text: string; dy: number; anchor: string }[];
+      }
+    ).labels ?? [];
   for (const { at, text, dy, anchor } of labels) {
     const m = /^\$(-?\d+)\$$/.exec(text);
     if (!m) continue;
@@ -207,22 +218,44 @@ export function labelsOk(spec: unknown): boolean {
  * 3. 축의 수가 다른 축에 붙으면(제 점선과 그 축 사이에 끼면) 그 축의 수로 읽힌다.
  * 글자 상자는 크기 17 의 글자 폭을 0.6 em 으로 어림한다. 걸린 글자의 번호를 돌려준다(빈 목록이면 읽힌다).
  */
-type Label = { at: Pt; text: string; dx: number; dy: number; size: number; anchor: string };
-type Spec = { width: number; height: number; xRange: [number, number]; yRange: [number, number]; labels?: Label[] };
+type Label = {
+  at: Pt;
+  text: string;
+  dx: number;
+  dy: number;
+  size: number;
+  anchor: string;
+};
+type Spec = {
+  width: number;
+  height: number;
+  xRange: [number, number];
+  yRange: [number, number];
+  labels?: Label[];
+};
 const PAD = 48;
 const toPx = (s: Spec) => ({
-  px: (x: number) => PAD + ((x - s.xRange[0]) / (s.xRange[1] - s.xRange[0])) * (s.width - 2 * PAD),
-  py: (y: number) => s.height - PAD - ((y - s.yRange[0]) / (s.yRange[1] - s.yRange[0])) * (s.height - 2 * PAD),
+  px: (x: number) =>
+    PAD +
+    ((x - s.xRange[0]) / (s.xRange[1] - s.xRange[0])) * (s.width - 2 * PAD),
+  py: (y: number) =>
+    s.height -
+    PAD -
+    ((y - s.yRange[0]) / (s.yRange[1] - s.yRange[0])) * (s.height - 2 * PAD),
 });
 export const readable = (spec: unknown) => faults(spec as Spec).length === 0;
+/** 그린 그림이 새 규칙(`strict`)으로 읽히는가 — 시험과 점검에서 쓴다 */
+export const readableStrict = (spec: unknown) =>
+  faults(spec as Spec, 12, true).length === 0;
 /**
  * 그림의 축의 수가 제 점의 좌표로 읽히는가(규칙 2 · 3) — 고르는 쪽이 `test` 에서 쓴다. 이름이 음수에 붙은 것(규칙 1)은
  * `figure` 가 이름을 옮겨 고치므로 여기서는 보지 않는다.
  */
 export function numbersOk(opt: Fig, nameGap?: number) {
   try {
-    const s = figure(opt) as unknown as Spec;
-    if (!faults(s).every((i) => boxOf(s, s.labels![i]!).kind === "name")) return false;
+    const s = figure(opt, false) as unknown as Spec;
+    if (!faults(s).every((i) => boxOf(s, s.labels![i]!).kind === "name"))
+      return false;
     // `nameGap` 을 주면 이름과 음수의 틈을 더 넓게 본다 — 새 수를 고르는 유형에서만(고치지 않는 그림은 그대로 둔다).
     // 96 을 대신한 A(−3, −2) 의 «A −2» 는 틈이 20 남짓이었다.
     return nameGap === undefined || faults(s, nameGap).length === 0;
@@ -230,7 +263,13 @@ export function numbersOk(opt: Fig, nameGap?: number) {
     return false;
   }
 }
-function faults(s: Spec, nameGap = 12): number[] {
+/**
+ * 재검토 HC20101c-5: 양수도 이름에 붙으면 «C 2» 처럼 한 덩어리로 읽힌다(34 · 37 · 49 · 52 는 틈 7 남짓). 음수도 틈 14 남짓의
+ * «C −2»(92) · «A −2»(32)가 붙어 읽혔다. 그래서 그릴 때(`strict`)는 수의 부호를 가리지 않고 틈의 문턱을 18 로 올린다.
+ * 고르는 쪽(`numbersOk`)은 옛 규칙 그대로 — 고친 것은 그림의 글자 자리뿐이고 고른 조건은 하나도 바뀌지 않는다.
+ */
+const STRICT_GAP = 18;
+function faults(s: Spec, nameGap = 12, strict = false): number[] {
   const bad = new Set<number>();
   const { px, py } = toPx(s);
   const boxes = (s.labels ?? []).map((L) => boxOf(s, L));
@@ -243,7 +282,13 @@ function faults(s: Spec, nameGap = 12): number[] {
     // 좁은 음수는 13 · 양수는 같은 틈이어도 받았다)
     if (a.kind === "name")
       for (const b of boxes)
-        if ((b.kind === "x" || b.kind === "y") && b.v < 0 && vOver(a, b) > 0.5 * 17 && hGap(a, b) < nameGap) bad.add(i);
+        if (
+          (b.kind === "x" || b.kind === "y") &&
+          (strict || b.v < 0) &&
+          vOver(a, b) > 0.5 * 17 &&
+          hGap(a, b) < (strict ? Math.max(nameGap, STRICT_GAP) : nameGap)
+        )
+          bad.add(i);
     // 규칙 2: 수가 제 점선보다 다른 점선에 가깝다
     if (a.kind === "x") {
       const c = (a.l + a.r) / 2;
@@ -263,22 +308,51 @@ function faults(s: Spec, nameGap = 12): number[] {
   });
   return [...bad];
 }
-type Box = { l: number; r: number; t: number; b: number; kind: "x" | "y" | "name" | "o"; v: number };
+type Box = {
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+  kind: "x" | "y" | "name" | "o";
+  v: number;
+};
 function boxOf(s: Spec, L: Label): Box {
   const { px, py } = toPx(s);
   const raw = L.text.replace(/\$/g, "");
   const w = raw.length * L.size * 0.6;
   const x = px(L.at[0]) + L.dx;
   const y = py(L.at[1]) + L.dy;
-  const [l, r] = L.anchor === "end" ? [x - w, x] : L.anchor === "start" ? [x, x + w] : [x - w / 2, x + w / 2];
+  const [l, r] =
+    L.anchor === "end"
+      ? [x - w, x]
+      : L.anchor === "start"
+        ? [x, x + w]
+        : [x - w / 2, x + w / 2];
   const num = /^-?\d+$/.test(raw);
-  const kind: Box["kind"] = raw === "O" ? "o" : !num ? "name" : L.at[1] === 0 && L.at[0] !== 0 ? "x" : "y";
-  return { l, r, t: y - 0.75 * L.size, b: y + 0.25 * L.size, kind, v: Number(raw) };
+  const kind: Box["kind"] =
+    raw === "O"
+      ? "o"
+      : !num
+        ? "name"
+        : L.at[1] === 0 && L.at[0] !== 0
+          ? "x"
+          : "y";
+  return {
+    l,
+    r,
+    t: y - 0.75 * L.size,
+    b: y + 0.25 * L.size,
+    kind,
+    v: Number(raw),
+  };
 }
 /** 상자가 선분(화면 좌표)과 만나는가 — 선분 위의 점을 촘촘히 찍어 본다 */
 const hits = (b: Box, p: [number, number], q: [number, number], m = 2) => {
   for (let k = 0; k <= 40; k++) {
-    const [x, y] = [p[0] + ((q[0] - p[0]) * k) / 40, p[1] + ((q[1] - p[1]) * k) / 40];
+    const [x, y] = [
+      p[0] + ((q[0] - p[0]) * k) / 40,
+      p[1] + ((q[1] - p[1]) * k) / 40,
+    ];
     if (x > b.l - m && x < b.r + m && y > b.t - m && y < b.b + m) return true;
   }
   return false;
@@ -288,14 +362,18 @@ const hits = (b: Box, p: [number, number], q: [number, number], m = 2) => {
  * 이름은 점 둘레의 여덟 자리, 축의 수는 제 점선의 끝 옆(규칙 3 을 지키는 자리)에서 고른다. 새 자리는 변 · 점선 · 다른 글자와
  * 만나지 않아야 한다. 못 고치면 그대로 돌려주고, 고르는 쪽이 `readable` 로 버린다.
  */
-function repair(spec: Spec, opt: Fig): Spec {
+function repair(spec: Spec, opt: Fig, strict = false): Spec {
   // 옮기는 것은 이름이 음수에 붙은 것(규칙 1)뿐 — 축의 수가 다른 점선 · 축에 붙은 것은 조건을 바꾼다(`numbersOk`)
-  const first = faults(spec).filter((i) => boxOf(spec, spec.labels![i]!).kind === "name");
+  const first = faults(spec, 12, strict).filter(
+    (i) => boxOf(spec, spec.labels![i]!).kind === "name",
+  );
   if (first.length === 0 || !spec.labels) return spec;
   const { px, py } = toPx(spec);
   const P2 = (p: Pt): [number, number] => [px(p[0]), py(p[1])];
   const segs: [[number, number], [number, number]][] = [
-    ...solidOf(opt).map(([p, q]) => [P2(p), P2(q)] as [[number, number], [number, number]]),
+    ...solidOf(opt).map(
+      ([p, q]) => [P2(p), P2(q)] as [[number, number], [number, number]],
+    ),
     ...opt.dots
       .filter((d) => d.guide !== false)
       .flatMap((d) => [
@@ -319,24 +397,63 @@ function repair(spec: Spec, opt: Fig): Spec {
     [-14, -12, "end"],
     [14, -12, "start"],
   ];
-  const XNUM: [number, number, string][] = [11, -11, 17, -17, 23, -23].map((dx) => [dx, 20, "middle"]);
-  const YNUM: [number, number, string][] = [-6, 18, -12, 24].map((dy) => [-7, dy, "end"]);
+  const XNUM: [number, number, string][] = [11, -11, 17, -17, 23, -23].map(
+    (dx) => [dx, 20, "middle"],
+  );
+  const YNUM: [number, number, string][] = [-6, 18, -12, 24].map((dy) => [
+    -7,
+    dy,
+    "end",
+  ]);
+  const FAR_NAME: [number, number, string][] = [
+    [-18, 6, "end"],
+    [18, 6, "start"],
+    [0, -18, "middle"],
+    [0, 32, "middle"],
+    [-16, 28, "end"],
+    [16, 28, "start"],
+    [-16, -18, "end"],
+    [16, -18, "start"],
+  ];
+  const FAR_Y: [number, number, string][] = [-18, 30].map((dy) => [
+    -7,
+    dy,
+    "end",
+  ]);
   /** 글자 k 를 옮겨 글자 i 의 흠이 풀리면 옮긴다 */
   const move = (k: number, i: number) => {
     const L = labels[k]!;
     const kind = boxOf(spec, L).kind;
-    const cands = kind === "name" ? NAME : kind === "x" ? XNUM : YNUM;
+    // 새 규칙(`strict`)에서만 한 칸 더 먼 자리도 본다 — 옛 규칙의 그림은 옛 자리만 보아 글자 하나 다르지 않다
+    const cands =
+      kind === "name"
+        ? strict
+          ? [...NAME, ...FAR_NAME]
+          : NAME
+        : kind === "x"
+          ? XNUM
+          : strict
+            ? [...YNUM, ...FAR_Y]
+            : YNUM;
     for (const [dx, dy, anchor] of cands) {
       if (dx === L.dx && dy === L.dy && anchor === L.anchor) continue;
       const T = { ...L, dx, dy, anchor };
       const b = boxOf(spec, T);
-      const others = labels.filter((_, j) => j !== k).map((M) => boxOf(spec, M));
+      const others = labels
+        .filter((_, j) => j !== k)
+        .map((M) => boxOf(spec, M));
       const clash = others.some(
-        (o) => Math.min(o.r, b.r) - Math.max(o.l, b.l) > -2 && Math.min(o.b, b.b) - Math.max(o.t, b.t) > -2,
+        (o) =>
+          Math.min(o.r, b.r) - Math.max(o.l, b.l) > -2 &&
+          Math.min(o.b, b.b) - Math.max(o.t, b.t) > -2,
       );
       // 축의 수도 본다 — y축 왼쪽의 점이면 제 점선이 수의 자리를 지난다(90 의 «−2»)
       if (clash || segs.some(([p, q]) => hits(b, p, q, 3))) continue;
-      const f = faults({ ...spec, labels: labels.map((M, j) => (j === k ? T : M)) });
+      const f = faults(
+        { ...spec, labels: labels.map((M, j) => (j === k ? T : M)) },
+        12,
+        strict,
+      );
       if (f.includes(i) || f.includes(k)) continue;
       labels[k] = T;
       return true;
@@ -345,22 +462,27 @@ function repair(spec: Spec, opt: Fig): Spec {
   };
   for (const i of first) {
     if (move(i, i)) continue;
-    // 이름을 못 옮기면 곁의 음수를 옮겨 본다
+    // 이름을 못 옮기면 곁의 수(옛 규칙은 음수만)를 옮겨 본다
     if (boxOf(spec, labels[i]!).kind !== "name") continue;
     labels.some((M, k) => {
       const b = boxOf(spec, M);
-      return (b.kind === "x" || b.kind === "y") && b.v < 0 && move(k, i);
+      return (
+        (b.kind === "x" || b.kind === "y") && (strict || b.v < 0) && move(k, i)
+      );
     });
   }
   return { ...spec, labels };
 }
 const solidOf = (opt: Fig) => [
   ...(opt.lines ?? []),
-  ...(opt.polygons ?? []).flatMap((ps) => ps.map((p, i) => [p, ps[(i + 1) % ps.length]!] as const)),
+  ...(opt.polygons ?? []).flatMap((ps) =>
+    ps.map((p, i) => [p, ps[(i + 1) % ps.length]!] as const),
+  ),
 ];
 /** 좌표평면 그림: 이름 붙은 점(점선으로 좌표를 읽게) · 선분 · 다각형. 같은 축척. */
-export function figure(opt: Fig) {
-  if (!guidesOk(opt.dots, solidOf(opt))) throw Error("점선이 다른 점선이나 실선과 겹칩니다.");
+export function figure(opt: Fig, strict = true) {
+  if (!guidesOk(opt.dots, solidOf(opt)))
+    throw Error("점선이 다른 점선이나 실선과 겹칩니다.");
   const spec = plot({
     equal: true,
     x: axisNums(opt.dots, 0),
@@ -375,8 +497,16 @@ export function figure(opt: Fig) {
   });
   if (!labelsOk(spec)) throw Error("축의 수가 제 점선의 끝에 놓이지 않습니다.");
   const fixed = repair(spec as unknown as Spec, opt) as unknown as typeof spec;
-  if (!labelsOk(fixed)) throw Error("축의 수가 제 점선의 끝에 놓이지 않습니다.");
-  return fixed;
+  if (!labelsOk(fixed))
+    throw Error("축의 수가 제 점선의 끝에 놓이지 않습니다.");
+  if (!strict) return fixed;
+  // 옛 규칙으로 고친 그림에서 새 규칙으로 한 번 더 고친다 — 옛 규칙으로 읽히던 그림은 붙은 이름만 옮겨진다
+  const tight = repair(
+    fixed as unknown as Spec,
+    opt,
+    true,
+  ) as unknown as typeof spec;
+  return labelsOk(tight) ? tight : fixed;
 }
 /** `figure` 와 같은 것을 검산 쪽에서 다시 적는다(`withGraph` 의 `Drawn`) */
 export function drawnOf(opt: Fig) {

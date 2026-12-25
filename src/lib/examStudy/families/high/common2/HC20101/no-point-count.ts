@@ -19,7 +19,19 @@ const KEY = "no-point-count";
 /** A(a, k) · B(b, p) · C(c, q) · at: 정답 번호(1 ~ 5) */
 type Args = [a: number, b: number, p: number, c: number, q: number, at: number];
 const R = [-4, -3, -2, -1, 1, 2, 3, 4];
-const BRANCH = ["M 이 제곱수", "M 이 제곱수가 아님 · √M 의 정수 부분이 짝수", "M 이 제곱수가 아님 · √M 의 정수 부분이 홀수"];
+const BRANCH = [
+  "M 이 제곱수",
+  "M 이 제곱수가 아님 · √M 의 정수 부분이 짝수",
+  "M 이 제곱수가 아님 · √M 의 정수 부분이 홀수",
+];
+/**
+ * 재검토 HC20101c-3 으로 바꾼 둘 — 앞 판의 인자 → 새 인자. 173 의 B 를 (-4, -2)로 바꾼 것은 갈래(M 이 제곱수 → 아님)가
+ * 바뀌어 그 갈래의 뒤로 밀리고, 그 자리는 고르는 쪽이 다른 조건 A(4, k), B(2, 2), C(3, -4)(M=16, 답 7)로 채운다.
+ */
+const SWAP = new Map<string, Args>([
+  ["-3,-4,3,3,2,3", [-3, -4, -2, 3, 2, 3]],
+  ["-4,-3,4,2,-2,2", [-4, -3, 4, 2, -1, 2]],
+]);
 
 /** k² < M 인 정수 k 의 개수 */
 const below = (M: number) => {
@@ -40,7 +52,10 @@ function slips(...x: Args) {
   const f = Math.floor(Math.sqrt(M - 1e-9));
   const out: { v: number; why: string }[] = [];
   if (isSquare(M))
-    out.push({ v: below(M) + 2, why: `$k^2\\le ${M}$로 보아 경계 $k=\\pm${Math.sqrt(M)}$까지 셌다.` });
+    out.push({
+      v: below(M) + 2,
+      why: `$k^2\\le ${M}$로 보아 경계 $k=\\pm${Math.sqrt(M)}$까지 셌다.`,
+    });
   // 재검토 14 — 정답이 ① · ⑤ 에도 서도록 큰 쪽의 실수(제곱근의 어림 · 제곱근을 구하지 않음)를 더한다
   if (!isSquare(M))
     out.push({
@@ -48,7 +63,10 @@ function slips(...x: Args) {
       why: `$\\sqrt{${M}}$을 $${f + 1}$로 올려 어림하여 $k=\\pm${f + 1}$까지 셌다.`,
     });
   if (2 * M - 1 <= 15)
-    out.push({ v: 2 * M - 1, why: `$k^2<${M}$에서 제곱근을 구하지 않고 $|k|<${M}$인 정수를 셌다.` });
+    out.push({
+      v: 2 * M - 1,
+      why: `$k^2<${M}$에서 제곱근을 구하지 않고 $|k|<${M}$인 정수를 셌다.`,
+    });
   {
     // 좌변의 PA² 를 우변으로 옮길 때 상수항 a² 의 부호를 바꾸지 않음 — 상수항이 Q + 2a²
     const M4 = M + 2 * a * a;
@@ -62,7 +80,10 @@ function slips(...x: Args) {
   out.push({ v: f, why: `양의 정수 $k$만 셌다.` });
   const M2 = Q - 4 * S * S;
   if (M2 > 0)
-    out.push({ v: below(M2), why: `판별식을 $${wr(-2 * S)}^2-(${Q}-k^2)$으로 계산하여 $k^2<${M2}$를 얻었다.` });
+    out.push({
+      v: below(M2),
+      why: `판별식을 $${wr(-2 * S)}^2-(${Q}-k^2)$으로 계산하여 $k^2<${M2}$를 얻었다.`,
+    });
   const S3 = b + c + a;
   const M3 = Q - S3 * S3;
   if (M3 > 0)
@@ -75,7 +96,9 @@ function slips(...x: Args) {
 const distinct = (...x: Args) => {
   const { n } = partsOf(...x);
   const seen = new Set<number>([n]);
-  return slips(...x).filter((w) => w.v > 0 && !seen.has(w.v) && !!seen.add(w.v));
+  return slips(...x).filter(
+    (w) => w.v > 0 && !seen.has(w.v) && !!seen.add(w.v),
+  );
 };
 /** `aim` 이 세울 정답 번호의 자리(0 ~ 4) */
 const place = (...x: Args) => {
@@ -132,8 +155,13 @@ export const noPointCount = spec<Args>({
                   for (let at = 1; at <= 5; at++) out.push([a, b, p, c, q, at]);
       const list = pick(out, KEY, 30000);
       // 정답이 ① · ⑤ 에 서는 후보는 드물다 — 앞으로 세운다
-      const ends = (x: Args) => (x[5] === 1 || x[5] === 5) && place(...x) === x[5] - 1;
-      return [...list.filter(ends), ...list.filter((x) => !ends(x))];
+      const ends = (x: Args) =>
+        (x[5] === 1 || x[5] === 5) && place(...x) === x[5] - 1;
+      // 재검토 HC20101c-3: 173 은 170 과, 176 은 169 와 축에 뒤집으면 B 와 C 의 높이만 바뀌어 PB²+PC² 이 같았다.
+      // 173 은 B 의 y좌표를 3 → -2(위 SWAP 의 글), 176 은 C 의 y좌표를 -2 → -1 로 바꾼다(정답 번호의 자리는 그대로).
+      return [...list.filter(ends), ...list.filter((x) => !ends(x))].map(
+        (x) => SWAP.get(x.join()) ?? x,
+      );
     },
     test: (...x) => {
       const [a, b, , c] = x;

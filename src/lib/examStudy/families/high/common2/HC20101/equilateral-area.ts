@@ -13,7 +13,7 @@
 import { int, need, res } from "../../check";
 import { aim, seat } from "../../more";
 import { spec, type Wrong } from "../../spec";
-import { P, gcd, pick, rootParts, rt, wr } from "./kit";
+import { P, gcd, rootParts, rt, wr } from "./kit";
 
 const KEY = "equilateral-area";
 /** A(x1, y1), B(x2, y2) */
@@ -24,7 +24,8 @@ const BRANCH = [
   "밑변이 비스듬함 — 두 점의 좌표의 부호가 같음",
   "밑변이 비스듬함 — 부호가 다른 좌표가 있음",
 ];
-const R = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
+/** 바꾼 62 (AB²=53) · 63 (AB²=65) 만 변의 길이 상한 52 를 넘긴다 */
+const WIDE = new Set(["1,-1,8,-3", "-2,-3,-1,5"]);
 
 /** p/q·√r 의 글 — r 은 제곱 인수가 없게, 분수는 약분 */
 function frac(p: number, q: number, r: number) {
@@ -48,9 +49,24 @@ function slips(...x: Args) {
   const N = (x2 - x1) ** 2 + (y2 - y1) ** 2;
   const S = (Math.abs(x2 - x1) + Math.abs(y2 - y1)) ** 2;
   const out: { p: number; q: number; r: number; why: string }[] = [
-    { p: N, q: 2, r: 3, why: `넓이를 $\\dfrac{\\sqrt{3}}{2}a^2$으로 보아 $\\dfrac{\\sqrt{3}}{2}\\times ${N}$을 구했다.` },
-    { p: N, q: 2, r: 1, why: `높이를 한 변의 길이와 같게 보아 $\\dfrac{1}{2}\\times ${N}$을 구했다.` },
-    { p: 1, q: 4, r: 3 * N, why: `$a^2$ 대신 $a=${rt(N)}$을 넣어 $\\dfrac{\\sqrt{3}}{4}\\times ${rt(N)}$을 구했다.` },
+    {
+      p: N,
+      q: 2,
+      r: 3,
+      why: `넓이를 $\\dfrac{\\sqrt{3}}{2}a^2$으로 보아 $\\dfrac{\\sqrt{3}}{2}\\times ${N}$을 구했다.`,
+    },
+    {
+      p: N,
+      q: 2,
+      r: 1,
+      why: `높이를 한 변의 길이와 같게 보아 $\\dfrac{1}{2}\\times ${N}$을 구했다.`,
+    },
+    {
+      p: 1,
+      q: 4,
+      r: 3 * N,
+      why: `$a^2$ 대신 $a=${rt(N)}$을 넣어 $\\dfrac{\\sqrt{3}}{4}\\times ${rt(N)}$을 구했다.`,
+    },
   ];
   if (x1 !== x2 && y1 !== y2)
     out.push({
@@ -97,26 +113,44 @@ export const equilateralArea = spec<Args>({
     when: "AB² 가 제곱수가 아니거나(근호가 남는 변) 비스듬한 밑변이다. 보기 다섯의 값이 서로 다르다.",
     branch: BRANCH.join(" / "),
     load: "AB² 는 8 이상 52 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const x1 of R) for (const y1 of R) for (const x2 of R) for (const y2 of R) out.push([x1, y1, x2, y2]);
-      return pick(out, KEY, 9000);
-    },
+    // 재검토 HC20101c-2: 59 · 62 · 63 은 다른 문항을 45도 돌린 것과 같아 두 좌표의 차를 (1, 6) · (7, -2) · (1, 8)로 바꾸었다
+    // (62 는 앞 판처럼 두 점의 좌표의 부호가 같게 (2, 7) 을 맞바꾼 비로). 정답 번호는 고른 차례로 정해지므로 앞 판이 고른
+    // 차례를 그대로 적는다 — 축에 나란한 것 하나, 부호가 다른 것 다섯, 부호가 같은 것 넷의 차례로 갈래를 돌아 고른다.
+    each: () => [
+      [-6, 3, -6, 6],
+      [-1, 4, 3, 1],
+      [3, -5, 6, -4],
+      [1, 4, 2, -1],
+      [1, 1, 2, 5],
+      [-2, -1, -1, 5],
+      [-4, 6, -2, 1],
+      [-1, -1, 4, -5],
+      [1, -1, 8, -3],
+      [-2, -3, -1, 5],
+    ],
     test: (...x) => {
       const [x1, y1, x2, y2] = x;
       const N = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-      const vals = [fv(N, 4, 3), ...slips(...x).map((s) => fv(s.p, s.q, s.r))].map((v) => v.toFixed(9));
+      const vals = [
+        fv(N, 4, 3),
+        ...slips(...x).map((s) => fv(s.p, s.q, s.r)),
+      ].map((v) => v.toFixed(9));
       return (
-        ((N < 8 || N > 52) && "변의 길이가 맞지 않다") ||
+        ((N < 8 || N > (WIDE.has(x.join()) ? 65 : 52)) &&
+          "변의 길이가 맞지 않다") ||
         (x1 === x2 && y1 === y2 && "두 점이 같다") ||
         (new Set(vals).size !== vals.length && "보기의 값이 겹친다") ||
         // 밑변이 축 위인데 다른 끝이 원점이면 «0에서 뺌»이 나온다
-        ((x1 === 0 && y1 === 0) || (x2 === 0 && y2 === 0) ? "끝점이 원점" : false) ||
+        ((x1 === 0 && y1 === 0) || (x2 === 0 && y2 === 0)
+          ? "끝점이 원점"
+          : false) ||
         (branchOf(...x) === 0 &&
           !((y1 === y2 && y1 === 0) || (x1 === x2 && x1 === 0)) &&
           [x1, y1, x2, y2].includes(0) &&
           "축에 나란한데 끝점이 축 위") ||
-        (branchOf(...x) !== 0 && [x1, y1, x2, y2].includes(0) && "비스듬한데 끝점이 축 위") ||
+        (branchOf(...x) !== 0 &&
+          [x1, y1, x2, y2].includes(0) &&
+          "비스듬한데 끝점이 축 위") ||
         (x2 < x1 && "두 점의 차례")
       );
     },
@@ -131,15 +165,21 @@ export const equilateralArea = spec<Args>({
       const cy = y1 + e / 2 + (Math.sqrt(3) / 2) * d;
       const area = Math.abs(d * (cy - y1) - e * (cx - x1)) / 2;
       const N = d * d + e * e;
-      return Math.abs(area - fv(N, 4, 3)) < 1e-9 ? false : "넓이가 다른 길로 잰 값과 다르다";
+      return Math.abs(area - fv(N, 4, 3)) < 1e-9
+        ? false
+        : "넓이가 다른 길로 잰 값과 다르다";
     },
   },
   make(...x) {
     const [x1, y1, x2, y2] = x;
     const N = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-    const nsq = (a: number, b: number) => (a === b ? "" : b === 0 ? `${wr(a)}^2` : `(${a}-${wr(b)})^2`);
+    const nsq = (a: number, b: number) =>
+      a === b ? "" : b === 0 ? `${wr(a)}^2` : `(${a}-${wr(b)})^2`;
     const ab2 = [nsq(x2, x1), nsq(y2, y1)].filter(Boolean).join("+");
-    const wrong: Wrong[] = slips(...x).map((s) => [`$${frac(s.p, s.q, s.r)}$`, s.why]);
+    const wrong: Wrong[] = slips(...x).map((s) => [
+      `$${frac(s.p, s.q, s.r)}$`,
+      s.why,
+    ]);
     return aim(
       {
         branch: BRANCH[branchOf(...x)]!,

@@ -12,20 +12,33 @@ import { int, need, res } from "../../check";
 import { sgn } from "../../mp";
 import type { Pt } from "../../plot";
 import { spec } from "../../spec";
-import { P, d2, gcd, pick, wr, xy } from "./kit";
+import { P, d2, gcd, wr, xy } from "./kit";
 
 const KEY = "right-isosceles-vertex";
 /** A(x1, y1), B(x2, y2) · kind 0: ∠A=90° · 1: ∠C=90° · axis: 조건을 거는 좌표(0 x · 1 y) */
-type Args = [x1: number, y1: number, x2: number, y2: number, kind: number, axis: number];
-const BRANCH = ["∠A=90°", "∠C=90° · 빗변이 비스듬함", "∠C=90° · 빗변이 축에 나란함"];
-const R = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+type Args = [
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  kind: number,
+  axis: number,
+];
+const BRANCH = [
+  "∠A=90°",
+  "∠C=90° · 빗변이 비스듬함",
+  "∠C=90° · 빗변이 축에 나란함",
+];
 
-const vsq = (v: string, c: number) => (c === 0 ? `${v}^2` : `(${v}${sgn(-c)})^2`);
+const vsq = (v: string, c: number) =>
+  c === 0 ? `${v}^2` : `(${v}${sgn(-c)})^2`;
 const nsq = (a: number, b: number) =>
   b === 0 ? `${wr(a)}^2` : a === 0 ? `${wr(-b)}^2` : `(${a}-${wr(b)})^2`;
 const lineText = (p: number, q: number, c: number) => {
   const t = (k: number, v: string, first: boolean) =>
-    k === 0 ? "" : `${first ? (k < 0 ? "-" : "") : k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${v}`;
+    k === 0
+      ? ""
+      : `${first ? (k < 0 ? "-" : "") : k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${v}`;
   return `${t(p, "x", true)}${t(q, "y", p === 0)}=${c}`;
 };
 
@@ -43,12 +56,22 @@ function partsOf(...x: Args) {
       ? [1, -1].map((s) => [x1 - s * e, y1 + s * d] as Pt)
       : [1, -1].map((s) => [x1 + (d - s * e) / 2, y1 + (e + s * d) / 2] as Pt);
   // CA² − CB² = r2 − s2 를 전개: 2d·x + 2e·y = r2 − s2 + x2² + y2² − x1² − y1²
-  let [p, q, c] = [2 * d, 2 * e, r2 - s2 + x2 * x2 + y2 * y2 - x1 * x1 - y1 * y1];
+  let [p, q, c] = [
+    2 * d,
+    2 * e,
+    r2 - s2 + x2 * x2 + y2 * y2 - x1 * x1 - y1 * y1,
+  ];
   const g = gcd(gcd(Math.abs(p), Math.abs(q)), Math.abs(c)) || 1;
   [p, q, c] = [p / g, q / g, c / g];
   if (p < 0 || (p === 0 && q < 0)) [p, q, c] = [-p, -q, -c];
   const axisLine = p === 0 || q === 0;
-  const free: "x" | "y" = axisLine ? (q === 0 ? "y" : "x") : Math.abs(q) === 1 ? "x" : "y";
+  const free: "x" | "y" = axisLine
+    ? q === 0
+      ? "y"
+      : "x"
+    : Math.abs(q) === 1
+      ? "x"
+      : "y";
   const fi = free === "x" ? 0 : 1;
   return { A, B, d, e, N, r2, s2, C, p, q, c, axisLine, free, fi };
 }
@@ -63,7 +86,8 @@ const sameXY = (...x: Args) => {
   const c0 = chosen(...x);
   return !!c0 && c0[0] === c0[1];
 };
-const branchOf = (...x: Args) => (x[4] === 0 ? 0 : x[0] === x[2] || x[1] === x[3] ? 2 : 1);
+const branchOf = (...x: Args) =>
+  x[4] === 0 ? 0 : x[0] === x[2] || x[1] === x[3] ? 2 : 1;
 const keyOf = (...x: Args) => {
   const s = partsOf(...x);
   // 재검토 5: 배수 · 부호까지 지운다(두 좌표의 차의 비)
@@ -71,7 +95,8 @@ const keyOf = (...x: Args) => {
   const [u, v] = [Math.abs(s.d) / g, Math.abs(s.e) / g].sort((a, b) => a - b);
   return `riso:${x[4]}:${u}:${v}`;
 };
-const angle = (k: number) => (k === 0 ? `\\angle ${P("A")}=90^{\\circ}` : `\\angle ${P("C")}=90^{\\circ}`);
+const angle = (k: number) =>
+  k === 0 ? `\\angle ${P("A")}=90^{\\circ}` : `\\angle ${P("C")}=90^{\\circ}`;
 
 export const rightIsoscelesVertex = spec<Args>({
   key: KEY,
@@ -95,14 +120,20 @@ export const rightIsoscelesVertex = spec<Args>({
     when: "두 점 C 의 조건을 거는 좌표의 부호가 서로 다르다. 비스듬한 일차식은 한 문자의 계수가 ±1 이다. C 가 좌표축 위에 있지 않다. ∠C=90° 이면 두 좌표의 차의 짝이 같다(C 가 격자점).",
     branch: BRANCH.join(" / "),
     load: "C 의 좌표의 절댓값 9 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const x1 of R)
-        for (const y1 of R)
-          for (const x2 of R)
-            for (const y2 of R) for (const kind of [0, 1]) for (const axis of [0, 1]) out.push([x1, y1, x2, y2, kind, axis]);
-      return pick(out, KEY, 9000);
-    },
+    // 재검토 HC20101c-2: 154 는 150 을 45도 돌린 것과 같아 A(-2, -2), B(-1, 5) 로 바꾸었다(빗변의 차 1:7 — 다른 ∠C=90°
+    // 문항과 45도 회전으로도 겹치지 않는다). 검토가 준 A(2, -3), B(-1, 2) 는 대입한 식에 분수가 나온다. 나머지 아홉은 앞 판 그대로다.
+    each: () => [
+      [-2, -5, -2, 1, 1, 0],
+      [-5, 1, -3, 2, 0, 1],
+      [-5, -1, 1, 1, 1, 1],
+      [-1, 2, -2, -2, 0, 0],
+      [4, 1, -1, 2, 1, 1],
+      [1, 4, 2, -3, 0, 0],
+      [-2, -2, -1, 5, 1, 0],
+      [2, 2, -4, 3, 0, 1],
+      [2, -2, -1, 1, 0, 0],
+      [-1, -3, 3, 1, 1, 1],
+    ],
     test: (...x) => {
       const [x1, y1, x2, y2, kind] = x;
       if (x1 === x2 && y1 === y2) return "두 점이 같다";
@@ -110,13 +141,20 @@ export const rightIsoscelesVertex = spec<Args>({
       if (kind === 1 && (s.d - s.e) % 2 !== 0) return "C 가 격자점이 아니다";
       return (
         (!chosen(...x) && "조건으로 두 점이 갈리지 않는다") ||
-        (!s.axisLine && Math.abs(s.p) !== 1 && Math.abs(s.q) !== 1 && "대입한 식에 분수가 나온다") ||
-        (s.C.some((t) => t[0] === 0 || t[1] === 0) && "C 가 좌표축 위에 있다") ||
-        (s.C.some((t) => Math.abs(t[0]) > 9 || Math.abs(t[1]) > 9) && "C 가 멀다") ||
+        (!s.axisLine &&
+          Math.abs(s.p) !== 1 &&
+          Math.abs(s.q) !== 1 &&
+          "대입한 식에 분수가 나온다") ||
+        (s.C.some((t) => t[0] === 0 || t[1] === 0) &&
+          "C 가 좌표축 위에 있다") ||
+        (s.C.some((t) => Math.abs(t[0]) > 9 || Math.abs(t[1]) > 9) &&
+          "C 가 멀다") ||
         (s.N > 50 && "변이 길다") ||
         (kind === 0 && s.N < 5 && "변이 짧다") ||
         // 축에 나란한 일차식의 고정된 값이 A 의 좌표와 같으면 «0의 제곱»이 나온다
-        (s.axisLine && s.C[0]![1 - s.fi] === s.A[1 - s.fi] && "고정된 좌표가 A 의 좌표와 같다") ||
+        (s.axisLine &&
+          s.C[0]![1 - s.fi] === s.A[1 - s.fi] &&
+          "고정된 좌표가 A 의 좌표와 같다") ||
         // 재검토 5: 답의 두 좌표가 같으면 구한 x, y 를 뒤바꿔 적어도 정답이다
         (sameXY(...x) && "답의 두 좌표가 같다") ||
         false
@@ -131,7 +169,8 @@ export const rightIsoscelesVertex = spec<Args>({
       const C = chosen(...x)!;
       const [V, U, W] = x[4] === 0 ? [s.A, s.B, C] : [C, s.A, s.B];
       const dot = (U[0] - V[0]) * (W[0] - V[0]) + (U[1] - V[1]) * (W[1] - V[1]);
-      if (dot !== 0 || d2(V, U) !== d2(V, W)) return "고른 점이 직각이등변삼각형을 만들지 않는다";
+      if (dot !== 0 || d2(V, U) !== d2(V, W))
+        return "고른 점이 직각이등변삼각형을 만들지 않는다";
       return false;
     },
   },
@@ -141,7 +180,9 @@ export const rightIsoscelesVertex = spec<Args>({
     const C = chosen(...x)!;
     const { p, q, c, free, fi, r2, s2, N } = s;
     const other = free === "x" ? "y" : "x";
-    const ab2 = [x1 === x2 ? "" : nsq(x2, x1), y1 === y2 ? "" : nsq(y2, y1)].filter(Boolean).join("+");
+    const ab2 = [x1 === x2 ? "" : nsq(x2, x1), y1 === y2 ? "" : nsq(y2, y1)]
+      .filter(Boolean)
+      .join("+");
     const eqA = `${vsq("x", x1)}+${vsq("y", y1)}=${r2}`;
     const eqB = `${vsq("x", x2)}+${vsq("y", y2)}=${s2}`;
     const steps = [
@@ -176,7 +217,11 @@ export const rightIsoscelesVertex = spec<Args>({
       const aff = `${other}=${beta === 1 ? free : beta === -1 ? `-${free}` : `${beta}${free}`}${alpha === 0 ? "" : sgn(alpha)}`;
       const quad = `${qa === 1 ? "" : qa}${free}^2${qb === 0 ? "" : `${qb < 0 ? "-" : "+"}${Math.abs(qb) === 1 ? "" : Math.abs(qb)}${free}`}${qc === 0 ? "" : sgn(qc)}=0`;
       const [r1, r2b] = [pts[0]![fi]!, pts[1]![fi]!];
-      need(qa * r1 * r1 + qb * r1 + qc === 0 && qa * r2b * r2b + qb * r2b + qc === 0, "이차방정식의 근이 다릅니다.");
+      need(
+        qa * r1 * r1 + qb * r1 + qc === 0 &&
+          qa * r2b * r2b + qb * r2b + qc === 0,
+        "이차방정식의 근이 다릅니다.",
+      );
       const fac = (r: number) => (r === 0 ? free : `(${free}${sgn(-r)})`);
       steps.push(
         `$${aff}$를 $${eqA}$에 대입하여 정리하면 $${quad}$이고, ${qa === 1 ? `$${fac(r1)}${fac(r2b)}=0$` : "이 이차방정식을 풀면"}에서 $${free}=${r1}$ 또는 $${free}=${r2b}$이다.`,
@@ -207,7 +252,8 @@ export const rightIsoscelesVertex = spec<Args>({
       for (let y = -15; y <= 15; y++) {
         const C: Pt = [x, y];
         const [V, U, W] = kind === 0 ? [A, B, C] : [C, A, B];
-        const dot = (U[0] - V[0]) * (W[0] - V[0]) + (U[1] - V[1]) * (W[1] - V[1]);
+        const dot =
+          (U[0] - V[0]) * (W[0] - V[0]) + (U[1] - V[1]) * (W[1] - V[1]);
         if (dot === 0 && d2(V, U) === d2(V, W) && d2(V, U) > 0) hits.push(C);
       }
     need(hits.length === 2, "꼭짓점이 둘이 아닙니다.");

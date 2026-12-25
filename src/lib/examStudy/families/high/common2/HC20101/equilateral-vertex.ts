@@ -14,7 +14,7 @@ import { int, need, res } from "../../check";
 import { aim, seat } from "../../more";
 import { sgn } from "../../mp";
 import { spec, type Wrong } from "../../spec";
-import { P, gcd, pick, wr } from "./kit";
+import { P, gcd, wr } from "./kit";
 
 const KEY = "equilateral-vertex";
 /** A(x1, y1), B(x1+d, y1+e) · axis: 조건을 거는 좌표(0 x · 1 y) */
@@ -36,15 +36,22 @@ function sv([u, v, r]: Surd) {
 }
 const pt = (x: Surd, y: Surd) => `(${sv(x)}, ${sv(y)})`;
 /** (문자 − c)² — c 가 0 이면 문자² */
-const vsq = (v: string, c: number) => (c === 0 ? `${v}^2` : `(${v}${sgn(-c)})^2`);
+const vsq = (v: string, c: number) =>
+  c === 0 ? `${v}^2` : `(${v}${sgn(-c)})^2`;
 /** (a − b)² — b 가 0 이면 a² */
 const nsq = (a: number, b: number) =>
   b === 0 ? `${wr(a)}^2` : a === 0 ? `${wr(-b)}^2` : `(${a}-${wr(b)})^2`;
 /** AB² 의 두 항 — 차가 0 인 항은 쓰지 않는다 */
 const ab2 = (x2: number, x1: number, y2: number, y1: number) =>
-  [x2 === x1 ? "" : nsq(x2, x1), y2 === y1 ? "" : nsq(y2, y1)].filter(Boolean).join("+");
-const same = (a: Surd, b: Surd) => a[0] === b[0] && (a[1] === b[1] || (a[1] === 0 && b[1] === 0)) && (a[1] === 0 || a[2] === b[2]);
-const samePt = (a: readonly [Surd, Surd], b: readonly [Surd, Surd]) => same(a[0], b[0]) && same(a[1], b[1]);
+  [x2 === x1 ? "" : nsq(x2, x1), y2 === y1 ? "" : nsq(y2, y1)]
+    .filter(Boolean)
+    .join("+");
+const same = (a: Surd, b: Surd) =>
+  a[0] === b[0] &&
+  (a[1] === b[1] || (a[1] === 0 && b[1] === 0)) &&
+  (a[1] === 0 || a[2] === b[2]);
+const samePt = (a: readonly [Surd, Surd], b: readonly [Surd, Surd]) =>
+  same(a[0], b[0]) && same(a[1], b[1]);
 
 const branchOf = (...x: Args) => {
   const [, , d, e] = x;
@@ -61,7 +68,10 @@ function solve(...x: Args) {
   const mx = x1 + d / 2;
   const my = y1 + e / 2;
   // 두 점: M ± (√3/2)(−e, d)
-  const C = [1, -1].map((s) => [[mx, (-s * e) / 2, 3] as Surd, [my, (s * d) / 2, 3] as Surd] as const);
+  const C = [1, -1].map(
+    (s) =>
+      [[mx, (-s * e) / 2, 3] as Surd, [my, (s * d) / 2, 3] as Surd] as const,
+  );
   // 일차방정식 d·x + e·y = K (CA²=CB² 를 전개)
   const K = (x2 * x2 + y2 * y2 - x1 * x1 - y1 * y1) / 2;
   const g = gcd(gcd(Math.abs(d), Math.abs(e)), Math.abs(K)) || 1;
@@ -71,7 +81,9 @@ function solve(...x: Args) {
 }
 const linText = (a: number, b: number, c: number) => {
   const term = (k: number, v: string, first: boolean) =>
-    k === 0 ? "" : `${first ? (k < 0 ? "-" : "") : k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${v}`;
+    k === 0
+      ? ""
+      : `${first ? (k < 0 ? "-" : "") : k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${v}`;
   return `${term(a, "x", true)}${term(b, "y", a === 0)}=${c}`;
 };
 
@@ -82,7 +94,9 @@ function chosen(...x: Args) {
   const [p, q] = [val(s.C[0]![k]!), val(s.C[1]![k]!)];
   if (p * q >= 0) return undefined;
   // 양수 쪽을 고른다
-  return p > 0 ? { right: s.C[0]!, other: s.C[1]! } : { right: s.C[1]!, other: s.C[0]! };
+  return p > 0
+    ? { right: s.C[0]!, other: s.C[1]! }
+    : { right: s.C[1]!, other: s.C[0]! };
 }
 
 function slips(...x: Args): { at: readonly [Surd, Surd]; why: string }[] {
@@ -94,19 +108,31 @@ function slips(...x: Args): { at: readonly [Surd, Surd]; why: string }[] {
   const out: { at: readonly [Surd, Surd]; why: string }[] = [
     { at: O, why: `두 점 가운데 조건에 맞지 않는 점 $${pt(...O)}$을 골랐다.` },
   ];
-  const swap = { at: [R[1], R[0]] as const, why: `구한 $x$, $y$의 값을 바꾸어 적었다.` };
+  const swap = {
+    at: [R[1], R[0]] as const,
+    why: `구한 $x$, $y$의 값을 바꾸어 적었다.`,
+  };
   if (d !== 0 && e !== 0) {
     const [a, b, c] = s.lin;
     // 엇갈린 짝: 두 점의 x좌표 · y좌표를 엇갈려 짝지은 점 가운데 조건을 거는 좌표가 양수인 것(재검토 13 — 조건만으로 지워지는 보기는 하나)
-    const cross = ([[R[0], O[1]], [O[0], R[1]]] as const).find((p) => val(p[k]!) > 0);
+    const cross = (
+      [
+        [R[0], O[1]],
+        [O[0], R[1]],
+      ] as const
+    ).find((p) => val(p[k]!) > 0);
     if (cross)
-      out.push({ at: cross, why: `두 근에서 얻은 $x$, $y$의 값을 엇갈려 짝지었다.` });
+      out.push({
+        at: cross,
+        why: `두 근에서 얻은 $x$, $y$의 값을 엇갈려 짝지었다.`,
+      });
     out.push(swap);
     // 한 좌표를 바르게 구한 뒤 일차방정식에 대입하고 이항할 때 부호를 바꾸지 않음(재검토 2)
     const solvedX = Math.abs(a) === 1; // x 를 일차식으로 나타냈다
     const times = (k0: number, v: Surd) =>
       `${k0 < 0 ? "-" : "+"}${Math.abs(k0) === 1 ? "" : Math.abs(k0)}(${sv(v)})`;
-    const lead = (c0: number, rest: string) => (c0 === 0 ? rest.replace(/^\+/, "") : `${c0}${rest}`);
+    const lead = (c0: number, rest: string) =>
+      c0 === 0 ? rest.replace(/^\+/, "") : `${c0}${rest}`;
     if (solvedX) {
       const y = R[1];
       const xx: Surd = [(c + b * y[0]) / a, (b * y[1]) / a, 3];
@@ -131,13 +157,19 @@ function slips(...x: Args): { at: readonly [Surd, Surd]; why: string }[] {
     const fix = R[1 - tIdx]!;
     const noSub: Surd = [t1 + sign * Math.abs(2 * half), 0, 3];
     const add: Surd = [t1, sign * Math.abs(half), 5];
-    const mk = (t: Surd): readonly [Surd, Surd] => (tIdx === 1 ? [fix, t] : [t, fix]);
+    const mk = (t: Surd): readonly [Surd, Surd] =>
+      tIdx === 1 ? [fix, t] : [t, fix];
     const tv = tIdx === 1 ? "y" : "x";
     const fv = tIdx === 1 ? "x" : "y";
     const h = Math.abs(half);
     // 점 A 의 좌표의 부호를 잘못 넣음: (t + t1)² 로 써서 t = −t1 ± h√3 — 그 가운데 조건을 거는 좌표가 양수인 것
     if (t1 !== 0) {
-      const flip = ([[-t1, h, 3], [-t1, -h, 3]] as Surd[]).find((t) => val(t) > 0);
+      const flip = (
+        [
+          [-t1, h, 3],
+          [-t1, -h, 3],
+        ] as Surd[]
+      ).find((t) => val(t) > 0);
       if (flip)
         out.push({
           at: mk(flip),
@@ -161,7 +193,11 @@ const signTwin = (a: readonly [Surd, Surd], R: readonly [Surd, Surd]) =>
   !samePt(a, R) &&
   a.every((q, i) => {
     const r = R[i]!;
-    return Math.abs(q[0]) === Math.abs(r[0]) && Math.abs(q[1]) === Math.abs(r[1]) && (q[1] === 0 || q[2] === r[2]);
+    return (
+      Math.abs(q[0]) === Math.abs(r[0]) &&
+      Math.abs(q[1]) === Math.abs(r[1]) &&
+      (q[1] === 0 || q[2] === r[2])
+    );
   });
 /** 보기 넷의 꼴: 조건만으로 지워지는 것의 수 · 정답과 부호만 다른 것의 수 */
 const shape = (...x: Args) => {
@@ -208,20 +244,21 @@ export const equilateralVertex = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "A 의 좌표는 -4 ~ 4 의 정수, 밑변의 두 좌표의 차는 0 · ±2 · ±4 · ±6 · ±8 · ±10",
+    domain:
+      "A 의 좌표는 -4 ~ 4 의 정수, 밑변의 두 좌표의 차는 0 · ±2 · ±4 · ±6 · ±8 · ±10",
     when: "두 점 C 의 조건을 거는 좌표의 부호가 서로 다르다. 비스듬한 밑변은 일차방정식의 한 계수가 ±1 이다(대입이 분수 없이 된다). 서로 다른 오답 넷.",
     branch: BRANCH.join(" / "),
     load: "꼭짓점의 좌표의 절댓값 9 이하",
-    each: () => {
-      const out: Args[] = [];
-      // 비가 서로 다른 밑변을 넉넉히(재검토 3 — 1:4 · 1:5 를 들인다)
-      const D = [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10];
-      for (let x1 = -4; x1 <= 4; x1++)
-        for (let y1 = -4; y1 <= 4; y1++)
-          for (const d of D)
-            for (const e of D) for (const axis of [0, 1]) if (d > 0 || (d === 0 && e > 0)) out.push([x1, y1, d, e, axis]);
-      return pick(out, KEY, 8000);
-    },
+    // 재검토 HC20101c-2: 69 는 67 을 45도 돌리고 배수한 것과 같아 뺐다. 검토가 준 A(-2, -4), B(2, 6) 은 수직이등분선
+    // 2x+5y=5 에 계수 1 이 없어 대입이 분수가 된다. 계수 1 이 있는 비 1:k 는 k=1 ~ 5 가 다른 문항과 45도 회전으로 겹치고,
+    // 1:6 은 점이 멀다. 나머지 다섯은 앞 판 그대로다.
+    each: () => [
+      [1, 0, 2, 8, 0],
+      [-3, 1, 4, -2, 1],
+      [4, 2, 4, 0, 1],
+      [-2, -1, 10, 2, 1],
+      [-3, 1, 6, -6, 1],
+    ],
     test: (...x) => {
       const [x1, y1, d, e] = x;
       const s = solve(...x);
@@ -230,9 +267,14 @@ export const equilateralVertex = spec<Args>({
       return (
         (far && "점이 멀다") ||
         (x1 === 0 && y1 === 0 && "A 가 원점") ||
-        (d !== 0 && e !== 0 && Math.abs(a) !== 1 && Math.abs(b) !== 1 && "일차방정식에 계수 1 이 없다") ||
+        (d !== 0 &&
+          e !== 0 &&
+          Math.abs(a) !== 1 &&
+          Math.abs(b) !== 1 &&
+          "일차방정식에 계수 1 이 없다") ||
         (!chosen(...x) && "조건으로 두 점이 갈리지 않는다") ||
-        (s.C.some((p) => p.some((q) => Math.abs(val(q)) > 9)) && "꼭짓점이 멀다") ||
+        (s.C.some((p) => p.some((q) => Math.abs(val(q)) > 9)) &&
+          "꼭짓점이 멀다") ||
         (distinct(...x).length < 4 && "서로 다른 오답이 넷이 안 된다") ||
         (shape(...x).gone > 1 && "조건만으로 지워지는 보기가 둘 이상이다") ||
         (shape(...x).twins === 1 && "정답과 부호만 다른 보기가 하나뿐이다") ||
@@ -251,7 +293,8 @@ export const equilateralVertex = spec<Args>({
       const [cx, cy] = [val(R[0]), val(R[1])];
       const da = (cx - s.x1) ** 2 + (cy - s.y1) ** 2;
       const db = (cx - s.x2) ** 2 + (cy - s.y2) ** 2;
-      if (Math.abs(da - s.N) > 1e-9 || Math.abs(db - s.N) > 1e-9) return "고른 점이 정삼각형의 꼭짓점이 아니다";
+      if (Math.abs(da - s.N) > 1e-9 || Math.abs(db - s.N) > 1e-9)
+        return "고른 점이 정삼각형의 꼭짓점이 아니다";
       for (const w of distinct(...x)) {
         const [wx, wy] = [val(w.at[0]), val(w.at[1])];
         const ok =
@@ -299,14 +342,20 @@ export const equilateralVertex = spec<Args>({
       const [qa, qb, qc] = [A / g, B / g, Cq / g];
       const mt = -B / (2 * A);
       const k = Math.sqrt((B * B - 4 * A * Cq) / (4 * A * A) / 3);
-      need(Number.isInteger(mt) && Number.isInteger(k), "근이 정리되지 않습니다.");
-      const lin = (t: string) => `${alpha === 0 ? "" : alpha}${beta === 0 ? "" : `${beta < 0 ? "-" : alpha === 0 ? "" : "+"}${Math.abs(beta) === 1 ? "" : Math.abs(beta)}${t}`}`;
+      need(
+        Number.isInteger(mt) && Number.isInteger(k),
+        "근이 정리되지 않습니다.",
+      );
+      const lin = (t: string) =>
+        `${alpha === 0 ? "" : alpha}${beta === 0 ? "" : `${beta < 0 ? "-" : alpha === 0 ? "" : "+"}${Math.abs(beta) === 1 ? "" : Math.abs(beta)}${t}`}`;
       const quad = `${qa === 1 ? "" : qa}${tv}^2${qb === 0 ? "" : `${qb < 0 ? "-" : "+"}${Math.abs(qb) === 1 ? "" : Math.abs(qb)}${tv}`}${qc === 0 ? "" : sgn(qc)}=0`;
       steps.push(
         `$${sv1}=${lin(tv)}$를 $\\overline{${P("CA")}}^2=${s.N}$, 곧 $${vsq("x", x1)}+${vsq("y", y1)}=${s.N}$에 대입하여 정리하면 $${quad}$이고, 근의 공식에서 $${tv}=${sv([mt, k, 3])}$ 또는 $${tv}=${sv([mt, -k, 3])}$이다.`,
       );
       const tIdx = solvedX ? 1 : 0;
-      const [P1, P2] = [s.C[0]!, s.C[1]!].sort((p, q) => val(q[tIdx]!) - val(p[tIdx]!));
+      const [P1, P2] = [s.C[0]!, s.C[1]!].sort(
+        (p, q) => val(q[tIdx]!) - val(p[tIdx]!),
+      );
       steps.push(
         `$${sv1}=${lin(tv)}$에서 $${tv}=${sv(P1![tIdx]!)}$일 때 $${sv1}=${sv(P1![1 - tIdx]!)}$, $${tv}=${sv(P2![tIdx]!)}$일 때 $${sv1}=${sv(P2![1 - tIdx]!)}$이다.`,
       );
@@ -317,7 +366,10 @@ export const equilateralVertex = spec<Args>({
       `점 $${P("C")}$는 $${pt(...c1)}$ 또는 $${pt(...c2)}$이고, 이 가운데 $${coord}$좌표가 양수인 것은 $${pt(...R)}$이다.`,
       `따라서 점 $${P("C")}$의 좌표는 $${pt(...R)}$이다.`,
     );
-    const wrong: Wrong[] = distinct(...x).map((w) => [`$${pt(...w.at)}$`, w.why]);
+    const wrong: Wrong[] = distinct(...x).map((w) => [
+      `$${pt(...w.at)}$`,
+      w.why,
+    ]);
     return aim(
       {
         branch: BRANCH[branchOf(...x)]!,
@@ -333,10 +385,17 @@ export const equilateralVertex = spec<Args>({
   check(slots, form) {
     const [x1, y1, x2, y2] = slots.map(int);
     const [d, e] = [x2! - x1!, y2! - y1!];
-    need(d % 2 === 0 && e % 2 === 0 && (d !== 0 || e !== 0), "밑변의 좌표의 차가 짝수가 아닙니다.");
+    need(
+      d % 2 === 0 && e % 2 === 0 && (d !== 0 || e !== 0),
+      "밑변의 좌표의 차가 짝수가 아닙니다.",
+    );
     // 다른 길: C = A + (B−A) 를 ±60° 돌린 것 — cos 60° = 1/2, sin 60° = √3/2
     const cand = [1, -1].map(
-      (s) => [[x1! + d / 2, (-s * e) / 2, 3] as Surd, [y1! + e / 2, (s * d) / 2, 3] as Surd] as const,
+      (s) =>
+        [
+          [x1! + d / 2, (-s * e) / 2, 3] as Surd,
+          [y1! + e / 2, (s * d) / 2, 3] as Surd,
+        ] as const,
     );
     const ok = cand.filter((p) => val(p[form]!) > 0);
     need(ok.length === 1, "조건에 맞는 점이 하나가 아닙니다.");
