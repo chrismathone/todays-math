@@ -10,6 +10,7 @@ import { capSubsetCount } from "./cap-subset-count";
 import { divisorCapGcd } from "./divisor-cap-gcd";
 import { divisorMultipleMix } from "./divisor-multiple-mix";
 import { finiteThreeMultiples } from "./finite-three-multiples";
+import { gcdLcmMixed } from "./gcd-lcm-mixed";
 import { gcdPartnerCount } from "./gcd-partner-count";
 import { lcmPartnerCount } from "./lcm-partner-count";
 import { multipleCapLcm } from "./multiple-cap-lcm";
@@ -20,6 +21,7 @@ import { newOperationProperties } from "./new-operation-properties";
 import { symdiffRoster } from "./symdiff-roster";
 import { sandwichMultiple } from "./sandwich-multiple";
 import { symdiffLetter } from "./symdiff-letter";
+import { symdiffIntervalExplain } from "./symdiff-interval-explain";
 import { symdiffLettersCases } from "./symdiff-letters-cases";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffSizeCount } from "./symdiff-size-count";
@@ -56,5 +58,7 @@ export const lesson: HighLessonSpecs = {
     multipleSymdiffFinite,
     newOperationProperties,
     symdiffSizeCount,
+    gcdLcmMixed,
+    symdiffIntervalExplain,
   ],
 };
