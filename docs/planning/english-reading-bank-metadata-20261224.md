@@ -808,4 +808,13 @@
 - 되살필 때 쓰는 자(저장소 밖 작업 폴더): 정답 자리와 길이의 쏠림 `bias.ts`, 덮은 낱말 `cover-lang.ts`, 낸 문항의 해설을 지금 엔진에 다시 대는
   `recheck-items.ts`. 엔진을 고치면 마지막 것으로 이미 낸 문항도 본다.
 - 엔진 문항의 정본은 `~/todays-math-data/reading-bank/엔진문항-둘째바퀴/<학년>-<묶음>/items.json` 이다.
-- 남은 것: «틀린 낱말» 문항의 답이 낱말 뜻(glossary)에 섞일 수 있다 — 낱말 뜻을 학생에게 보일 때는 빼야 한다.
+- **낱말 뜻에 섞인 답**: 그 지문의 문항 답이 되는 말은 낱말 뜻에서 빼고 싣는다(`pack.ts` — «three times as many ~ as ...» 처럼 자리를 비워 둔
+  숙어도 토막 내어 찾는다).
+- **둘째로 고친 것**(열여섯 묶음의 엔진 문항을 읽고 · 답을 가리고 풀려서):
+  - 답이 둘인 것: «had hid» 는 사전이 인정한다(hide · beat · bite · drink · wake · tread 는 완료형으로 묻지 않는다) · the hazard showing · recognizable by ·
+    honour · what 절과 주어를 맞바꾼 배열 · 앞 동사의 목적어를 주어처럼 뗀 배열 토막(a child building | a block tower may not know …).
+  - 해설이 틀린 것: «try making a chart» 의 try 를 명사로 · «did you last sit» 의 last 를 동사로 · «threads that water treatment does not remove» 의
+    water 를 동사로 · «both sides and ask» 의 and 를 both 의 짝으로 · 끼어든 말을 닫는 쉼표 뒤의 which · «would으로» 의 조사.
+  - 첫 바퀴에서 이미 실린 것은 해설 말만 25문항을 고쳤다. 정답이 틀린 것은 없었다.
+- 규칙 하나를 넓히면 다른 자리에서 새로 틀린다 — «복수 명사를 받는 that 뒤의 원형은 동사» 가 위의 water 를 만들었다. 고친 뒤에는 `recheck-items.ts` 로 이미 낸
+  밑줄 전부를, 다시 뽑아 바뀐 문항은 눈으로 읽고 풀려서 본다.

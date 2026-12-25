@@ -24,7 +24,13 @@ import {
   type PassageType,
 } from "../passage-engine/types";
 import { broken, linksOf, strain, type Link } from "./cohesion";
-import { grammarHits, hitsBy, RULES, type GrammarHit } from "./grammar";
+import {
+  grammarHits,
+  hitsBy,
+  RULES,
+  TAKES_THAT,
+  type GrammarHit,
+} from "./grammar";
 import { EVERY_RULE } from "./grammarMiddle";
 import { middlePoint } from "./middlePoints";
 import {
@@ -769,6 +775,33 @@ const leadOf = ({ tokens }: Sentence) => {
     : first.low;
 };
 
+/**
+ * 두 토막이 모두 앞의 것을 가리키며 시작하는데(Such pictures … / these images …) 뒤 토막의 이름이 앞에 그대로 나온 적이 없으면, 둘이 같은 것을
+ * 가리켜 서로 바꾸어도 이어질 수 있다.
+ */
+function sameThing(links: Link[], firsts: number[]): boolean {
+  const pointing = firsts.map((first) =>
+    links
+      .filter(
+        ({ to, kind }) => to === first && (kind === "sums" || kind === "again"),
+      )
+      .map(({ kind, says }) => ({
+        vague: kind === "sums",
+        many: /^(?:these|those)\b|^such\b.*s$/i.test(says),
+      })),
+  );
+  return pointing.some((later, i) =>
+    later.some(
+      ({ vague, many }) =>
+        vague &&
+        pointing
+          .slice(0, i)
+          .flat()
+          .some((earlier) => earlier.many === many),
+    ),
+  );
+}
+
 const order: Generator = (passage, ask, random) => {
   const { sentences, text } = passage;
   const n = sentences.length;
@@ -847,6 +880,7 @@ const order: Generator = (passage, ask, random) => {
           .map((first) => leadOf(sentences[first]))
           .filter(Boolean);
         if (new Set(leads).size < leads.length) continue;
+        if (sameThing(links, [a, b, c])) continue;
         const score = weakest - Math.max(0, spread - 2);
         found.add(`${a}-${b}-${c}`, { cuts: [a, b, c], score });
       }
@@ -1005,8 +1039,24 @@ const insertion: Generator = (passage, ask, random) => {
       );
       // 주어진 문장이 지닌 This 는 어느 자리에 넣어도 바로 앞 문장을 받는다 — 그것만으로는 막지 못한다.
       // 뒤 문장의 This 도 «This is a pulley.»처럼 이름만 붙이면 앞 문장이 바뀌어도 받는다
+      // «This machine … It shows …» — 주어진 문장이 이미 앞의 것을 가리키며 시작하면 뒤의 It 도 그 앞의 것을 바로 받을 수 있다
+      const passed = (pronoun: string) =>
+        links.some(
+          ({ to, kind, says }) =>
+            to === out &&
+            ["sums", "again", "pronoun"].includes(kind) &&
+            sentences[out].text.toLowerCase().startsWith(says.toLowerCase()) &&
+            // This is the work that vague words do. They … — They 는 This 가 아니라 새로 나온 vague words 를 받는다
+            /^the/i.test(says) === /^the/i.test(pronoun),
+        );
       const held = (link: Link) =>
         sure(link) &&
+        !(
+          link.kind === "pronoun" &&
+          link.from === out &&
+          /^(?:it|its|they|their|he|she|his|her)$/i.test(link.says) &&
+          passed(link.says)
+        ) &&
         !(
           /^(?:this|that)$/i.test(link.says) &&
           (link.to === out || NAMING.test(sentences[link.to].text))
@@ -1577,6 +1627,30 @@ function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
         .map(({ text }) => text)
         .join(" "),
     ];
+  // complete involvement is what you want ↔ what you want is complete involvement
+  const what = span.findIndex(
+    ({ low }, i) => low === "what" && i > 1 && span[i - 1].tag === "be",
+  );
+  if (hit.rule === "what" && what > 0) {
+    const from = ["sub", "that"].includes(span[0].tag) ? 1 : 0;
+    const subject = span.slice(from, what - 1);
+    if (
+      subject.length &&
+      subject.every(({ tag }) =>
+        ["det", "poss", "num", "adj", "noun", "name"].includes(tag),
+      )
+    )
+      return [
+        [
+          ...span.slice(0, from),
+          ...span.slice(what),
+          span[what - 1],
+          ...subject,
+        ]
+          .map(({ text }) => text)
+          .join(" "),
+      ];
+  }
   if (hit.rule !== "prep-which") return [];
   const [prep, which] = hit.right.split(" ");
   const at = phrase.indexOf(hit.right);
@@ -1668,6 +1742,16 @@ const wordOrder: Generator = (passage, ask, random) => {
           (tokens[start - 1]?.tag === "prep" ||
             (tokens[start - 1]?.tag === "conj" &&
               tokens[start - 2]?.tag === "noun"))
+        )
+          continue;
+        // a child building | a block tower may not know … — 앞 동사의 목적어를 주어처럼 떼면 딴말이 된다
+        const lead = tokens[start - 1];
+        if (
+          verbAt > 0 &&
+          lead?.tag === "verb" &&
+          !TAKES_THAT.test(lead.base ?? "") &&
+          (["modal", "be", "have", "do"].includes(span[verbAt].tag) ||
+            ["s", "past"].includes(span[verbAt].form ?? ""))
         )
           continue;
         // an animal or | plant that can expect a long life — 관사를 앞말과 나눠 써 a 가 plant 앞에도 온다
@@ -1922,6 +2006,9 @@ function besidePassive(
   if (rule !== "passive") return [];
   const { text, start } = passage.sentences[sentence];
   const [next = ""] = /^ \w+/.exec(text.slice(to - start)) ?? [];
+  // familiar enough to be (recognize) by the second — recognizable 도 맞다
+  if (right === "recognized" && next === " by")
+    return ["recognizable", "recognisable"];
   const other = PASSIVE_TOO[`${right}${next}`];
   return other ? [other] : [];
 }

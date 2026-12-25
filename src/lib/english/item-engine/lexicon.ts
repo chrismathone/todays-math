@@ -155,7 +155,7 @@ export const SAME_NUMBER = new Set(
 /** 사람의 무리 — 무리가 하는 일을 말할 때 영국 영어는 복수 동사를 쓴다(The town were choosing …) */
 export const GROUPS = new Set(
   split(
-    "town village city school army navy choir orchestra jury panel board squad herd flock gang party household neighborhood",
+    "corporation town village city school army navy choir orchestra jury panel board squad herd flock gang party household neighborhood",
   ),
 );
 /** 앞의 -ing 와 한 이름이 되는 말 — voting day · washing machine */
@@ -279,6 +279,11 @@ export function otherSpellings(words: string): string[] {
       new RegExp(`\\b(${ONE_L})(l?)(ed|ing)\\b`, "gi"),
       (_, stem: string, l: string, end: string) =>
         `${stem}${l ? "" : "l"}${end}`,
+    )
+    // honor ↔ honour
+    .replace(
+      /\b(hon|col|fav|lab|behavi|neighb|harb|rum|flav)or(s|ed|ing|ful|able)?\b/gi,
+      "$1our$2",
     );
   return other === words ? [] : [other];
 }

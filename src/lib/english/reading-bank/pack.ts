@@ -31,10 +31,16 @@ export function withoutAnswerWords(
   const original = originalsOf(draft).join("\n");
   const seen = plainSheet(showUnit(slot, draft));
   const [originals, shown] = [lemmasOf(original), lemmasOf(seen)];
+  // «three times as many ~ as ...» · «spend 시간 -ing» · «help A (to)» — 자리를 비워 둔 숙어는 영어 토막마다 찾는다
   const has = (text: string, lemmas: Set<string>, word: string) =>
-    word.includes(" ")
-      ? hasPhrase(text, word)
-      : lemmaCandidates(word.toLowerCase()).some((one) => lemmas.has(one));
+    word
+      .split(/\s*(?:~|…|\.{3}|[+/(),]|-ing\b|[가-힣]+)\s*/)
+      .filter(Boolean)
+      .every((piece) =>
+        piece.includes(" ")
+          ? hasPhrase(text, piece)
+          : lemmaCandidates(piece.toLowerCase()).some((one) => lemmas.has(one)),
+      );
   return {
     ...draft,
     glossary: draft.glossary.filter(

@@ -48,6 +48,16 @@ describe("낱말 뜻에 섞인 답", () => {
       "race",
     ]);
   });
+  it("자리를 비워 둔 숙어는 토막마다 찾는다", () => {
+    const whole = draft(
+      "The bar is [[1.1|twice as high|three times as high]] as the first one.",
+      ["three times as high ~ as ...", "three 배수 -ing", "the first ~ one"],
+      null,
+    );
+    expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([
+      "the first ~ one",
+    ]);
+  });
   it("글에 없는 낱말은 건드리지 않는다 — 원형을 못 맞춘 것일 수 있다", () => {
     const whole = draft(ANGER, ["wisdom"], null);
     expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([

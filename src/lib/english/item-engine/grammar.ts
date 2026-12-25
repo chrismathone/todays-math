@@ -90,7 +90,9 @@ function phraseStart(t: Token[], noun: number): number {
   let at = noun;
   while (
     at > 0 &&
-    (["det", "poss", "adj", "num", "noun", "name"].includes(t[at - 1].tag) ||
+    // «rubbing releases tiny threads» — 형용사 앞의 명사는 같은 명사구가 아니다
+    (["det", "poss", "adj", "num"].includes(t[at - 1].tag) ||
+      (nominal(t[at - 1]) && nominal(t[at])) ||
       (t[at - 1].tag === "adv" && t[at].tag === "adj") ||
       (t[at - 1].tag === "verb" &&
         (t[at - 1].form === "pp" || t[at - 1].form === "ing") &&
@@ -125,7 +127,7 @@ function antecedent(s: string, t: Token[], noun: number): string {
 }
 const inBrackets = (said: string) => said && `(${said})`;
 /** that 을 빼고 절을 바로 받기도 하는 동사 — know (that) that was wrong */
-const TAKES_THAT =
+export const TAKES_THAT =
   /^(?:know|think|say|see|hear|guess|understand|realize|notice|remember|forget|learn|find|figure|believe|feel|hope|assume|suppose|discover|show|prove|mean|tell|decide|imagine|admit|claim|suggest|recall|recognize|explain)$/;
 
 /** 동사의 수 — 단수 · 복수가 꼴로 드러나는 것만 */
@@ -270,6 +272,64 @@ function endsOpen(t: Token[], from: number): boolean {
   if (!next || next.tag === "p" || finite(next))
     return !bases.some((base) => NEVER_OBJECT.has(base));
   return next.tag === "prep" && bases.some((base) => PASSES.has(base));
+}
+/**
+ * 끼어든 말을 닫는 쉼표인가 — «a low hum, he said, which rose» · «small clues, like a broken rope, which are …». 끼어든 말을 걷어 내면
+ * which 가 앞의 명사에 바로 붙어 that 도 맞는다.
+ */
+function closesAside(t: Token[], comma: number): boolean {
+  const open = t
+    .slice(0, comma)
+    .findLastIndex(({ text: said }) => said === ",");
+  const aside = t.slice(open + 1, comma);
+  // at Corley Dock, which is far — 고유한 이름은 that 이 받지 않는다
+  if (open < 1 || !aside.length || t[comma - 1].tag === "name") return false;
+  if (
+    ["prep", "adv"].includes(aside[0].tag) ||
+    /^(?:such|including|especially|like|however|though|for)$/.test(aside[0].low)
+  )
+    return !aside.some(finite);
+  return (
+    aside.length <= 4 &&
+    aside.some(({ base }) =>
+      /^(?:say|think|add|explain|write|recall|claim|note|believe|suppose|know|tell|guess|insist)$/.test(
+        base ?? "",
+      ),
+    )
+  );
+}
+/** «Colleagues who see the signal hesitate …» — 복수 명사를 받는 관계절의 동사다. 목적어 뒤의 원형은 바깥 문장의 동사일 수 있다 */
+const ownClause = (t: Token[], verb: number): boolean =>
+  /^(?:who|that|which)$/.test(t[verb - 1]?.low ?? "") &&
+  t[verb - 2]?.number === "pl";
+/** «…, each tower serving the traveler» — 쉼표 뒤에 따로 선 명사구 + -ing. 뒤에 문장의 동사가 오면(a child building a tower may …) 꾸미는 말이다 */
+function stands(t: Token[], from: number, ing: number): boolean {
+  if (t[from - 1]?.text !== ",") return false;
+  const rest = t.slice(ing + 1);
+  const stop = rest.findIndex(({ tag: kind }) =>
+    ["p", "sub", "that", "wh"].includes(kind),
+  );
+  return !(stop < 0 ? rest : rest.slice(0, stop)).some(finite);
+}
+/** 뒤의 절에 초점을 두는 부사 — precisely because · exactly when */
+const FOCUS = set(
+  "precisely exactly mainly largely partly simply merely chiefly primarily especially particularly solely entirely probably possibly",
+);
+/** 부사가 꾸미는 말을 부르는 말 — «perfectly well» 의 well 은 부사고 «slightly faster» 의 faster 는 비교급이다 */
+function modified(before: Token | undefined, next: Token): string {
+  if (next.tag !== "adj") return `과거분사(${next.text})를`;
+  if (
+    gradedOf(next.low)?.degree === "er" ||
+    /^(?:better|worse|further|less|more)$/.test(next.low)
+  )
+    return `비교급(${next.text})을`;
+  if (
+    next.low === "well" &&
+    before?.tag !== "be" &&
+    !LINKING.has(before?.base ?? "")
+  )
+    return `부사(${next.text})를`;
+  return `형용사(${next.text})를`;
 }
 /** 물음을 품는 명사 — «a decision about which stroke suits the ball» 의 which 는 관계대명사가 아니라 의문사다 */
 const ASKS = new Set(
@@ -423,6 +483,9 @@ export const RULES: readonly Rule[] = [
     find: (t, s) =>
       t.flatMap((one, i): Found[] => {
         if (one.low !== "one" || t[i + 1]?.low !== "of") return [];
+        // «Whoever loses a job at one of those restaurants spends less» — 전치사나 동사의 목적어면 주어가 아니다
+        if (i && !["p", "sub", "that", "conj"].includes(t[i - 1].tag))
+          return [];
         let at = i + 2;
         while (
           t[at] &&
@@ -616,12 +679,17 @@ export const RULES: readonly Rule[] = [
               before?.tag === "prep" ? "that" : "that",
             ),
             // asked what had … · wonder what went … 의 what 은 묻는 말이다
-            point: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
-              ? "의문사 what"
-              : undefined,
-            why: /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
-              ? `동사 ${before.base} 뒤에서 무엇인지를 묻는 절을 이끌고 그 절에 ${missing} 빠져 있으므로 의문사 what을 써야 한다.`
-              : `앞에 선행사가 없고 뒤에 ${missing} 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다.`,
+            point:
+              next.tag === "to" ||
+              /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
+                ? "의문사 what"
+                : undefined,
+            why:
+              next.tag === "to"
+                ? `뒤에 to부정사(${text(s, t, i + 1, i + (t[i + 2]?.tag === "verb" ? 2 : 1))})가 와 「무엇을 ~할지」라는 뜻이 되므로 의문사 what을 써야 한다.`
+                : /^(?:ask|wonder|inquire)$/.test(before?.base ?? "")
+                  ? `동사 ${before.base} 뒤에서 무엇인지를 묻는 절을 이끌고 그 절에 ${missing} 빠져 있으므로 의문사 what을 써야 한다.`
+                  : `앞에 선행사가 없고 뒤에 ${missing} 빠진 절이 오므로 선행사를 품은 관계대명사 what을 써야 한다.`,
           },
         ];
       }),
@@ -742,6 +810,7 @@ export const RULES: readonly Rule[] = [
     find: (t) =>
       t.flatMap((which, i): Found[] => {
         if (which.low !== "which" || t[i - 1]?.text !== ",") return [];
+        if (closesAside(t, i - 1)) return [];
         let at = i + 1;
         while (t[at]?.tag === "adv") at++;
         if (!finite(t[at])) return [];
@@ -936,8 +1005,10 @@ export const RULES: readonly Rule[] = [
         )
           return [];
         // Try covering a mirror … — 문장 첫머리에서 동사로도 읽히면 시키는 말일 수 있다
+        // 쉼표나 접속사 뒤의 «…, try making a chart» 도 그렇다
         if (
-          t.findIndex(({ tag }) => tag !== "p") === i - 1 &&
+          (t.findIndex(({ tag }) => tag !== "p") === i - 1 ||
+            ["p", "conj"].includes(t[i - 2]?.tag ?? "")) &&
           verbIn(t[i - 1].low, "base")
         )
           return [];
@@ -965,7 +1036,7 @@ export const RULES: readonly Rule[] = [
             {
               at: i,
               wrong: formsOf(v.base!).pp,
-              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어${inParens(phraseText(s, t, i + 1))}가 있으므로 현재분사로 꾸며야 한다.`,
+              why: `앞의 명사(${noun})가 스스로 하는 동작이고 뒤에 목적어${inParens(phraseText(s, t, i + 1))}가 있으므로 ${stands(t, phraseStart(t, i - 1), i) ? "과거분사가 아니라 현재분사를 써야 한다" : "현재분사로 꾸며야 한다"}.`,
             },
           ];
         }
@@ -1077,11 +1148,13 @@ export const RULES: readonly Rule[] = [
     level: 2,
     find: (t) =>
       t.flatMap((v, i): Found[] => {
-        // showed · proved 는 과거분사로도 쓴다
+        // showed · proved 는 과거분사로도 쓴다. had hid · have beat 도 사전이 인정한다
         if (
           v.tag !== "verb" ||
           !isPurePp(v.low) ||
-          /^(?:shown|proven|sewn|sown|swollen|forgotten)$/.test(v.low)
+          /^(?:shown|proven|sewn|sown|swollen|forgotten|hidden|beaten|bitten|drunk|woken|trodden)$/.test(
+            v.low,
+          )
         )
           return [];
         let at = i - 1;
@@ -1284,7 +1357,8 @@ export const RULES: readonly Rule[] = [
         if (
           at === i - 1 ||
           lead?.tag !== "verb" ||
-          !/^(?:make|let)$/.test(lead.base ?? "")
+          !/^(?:make|let)$/.test(lead.base ?? "") ||
+          ownClause(t, at)
         )
           return [];
         return [
@@ -1352,7 +1426,8 @@ export const RULES: readonly Rule[] = [
           at === i - 1 ||
           lead?.tag !== "verb" ||
           !PERCEIVE.has(lead.base ?? "") ||
-          !finite(lead)
+          !finite(lead) ||
+          (v.form === "base" && ownClause(t, at))
         )
           return [];
         return [
@@ -1451,8 +1526,12 @@ export const RULES: readonly Rule[] = [
       t.flatMap((adj, i): Found[] => {
         if (adj.tag !== "adj") return [];
         const adverb = adverbOf(adj.low);
-        // I am well · It looks well — well 은 형용사로도 쓴다
-        if (!adverb || adverb === "well") return [];
+        // I am well · It looks well · They want to be kindly — 형용사로도 쓰는 부사 꼴이다
+        if (
+          !adverb ||
+          /^(?:well|kindly|poorly|sickly|deadly|lively)$/.test(adverb)
+        )
+          return [];
         let at = i - 1;
         while (t[at]?.tag === "adv" || t[at]?.tag === "not") at--;
         const link = t[at];
@@ -1513,6 +1592,19 @@ export const RULES: readonly Rule[] = [
                 ? before
                 : null;
         if (!verb) return [];
+        if (
+          verb === before &&
+          next?.tag === "sub" &&
+          FOCUS.has(adv.low) &&
+          clauseAfter(t, i + 1)
+        )
+          return [
+            {
+              at: i,
+              wrong: adjective,
+              why: `뒤에 이어지는 ${next.low}절을 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+            },
+          ];
         return [
           {
             at: i,
@@ -1548,7 +1640,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: adjective,
-            why: `뒤의 ${next.tag === "adj" ? "형용사" : "과거분사"}(${next.text})를 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
+            why: `뒤의 ${modified(t[i - 1], next)} 꾸미는 말이므로 형용사가 아니라 부사를 써야 한다.`,
           },
         ];
       }),
@@ -1774,7 +1866,10 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: caseLike(word.text, map[word.low]),
-            why: `뒤에 주어와 동사를 갖춘 절(${text(s, t, i + 1, clause)} …)이 오므로 전치사가 아니라 접속사 ${josa(word.low, "을/를")} 써야 한다.`,
+            why:
+              word.low === "though" && t[i - 1]?.low === "as"
+                ? `as와 함께 「마치 ~인 것처럼」이라는 뜻으로 절(${text(s, t, i + 1, clause)} …)을 이끌므로 전치사가 아니라 접속사 though를 써야 한다.`
+                : `뒤에 주어와 동사를 갖춘 절(${text(s, t, i + 1, clause)} …)이 오므로 전치사가 아니라 접속사 ${josa(word.low, "을/를")} 써야 한다.`,
           },
         ];
       }),
@@ -1888,6 +1983,13 @@ export const RULES: readonly Rule[] = [
         );
         if (word.low === "both" && t[i + 1]?.number === "pl" && at !== i + 2)
           return [];
+        // concentrate on both sides and ask why … — and 는 두 동사를 잇는다
+        if (
+          word.low === "both" &&
+          t[i + 1]?.number === "pl" &&
+          t[at + 1]?.tag === "verb"
+        )
+          return [];
         if (
           at < 0 ||
           t
@@ -1972,7 +2074,7 @@ export const RULES: readonly Rule[] = [
     level: 3,
     find: (t, s) => {
       const time =
-        /\b(?:(?:(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|several|many|\d+) )?\w+ (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
+        /\b(?:(?:(?:hundreds|thousands|dozens|tens|millions) of|(?:(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|several|many|\d+) )?\w+) (?:years?|months?|weeks?|days?|hours?) ago|yesterday|last (?:night|week|month|year|spring|summer|fall|winter))\b/i.exec(
           s,
         );
       if (!time) return [];
@@ -2005,7 +2107,7 @@ export const RULES: readonly Rule[] = [
 
 /** 스스로 하는 뜻과 당하는 뜻이 다 있는 동사 */
 const BOTH_WAYS = new Set(
-  "hide grow move change open close break gather spread stop start begin turn run drive fly ring play dress rest burn melt freeze increase decrease improve develop end finish shake roll slow shrink expand divide separate connect form sell read travel wash follow pass lead".split(
+  "show hide grow move change open close break gather spread stop start begin turn run drive fly ring play dress rest burn melt freeze increase decrease improve develop end finish shake roll slow shrink expand divide separate connect form sell read travel wash follow pass lead".split(
     " ",
   ),
 );
@@ -2030,6 +2132,13 @@ function nounEnd(t: Token[], from: number): number {
   let at = from;
   while (
     t[at + 1] &&
+    // «acting angry rather than …» — 뒤에 꾸밀 말이 없는 부사는 명사구의 것이 아니다
+    !(
+      t[at + 1].tag === "adv" &&
+      !["det", "poss", "adj", "adv", "num", "noun", "name"].includes(
+        t[at + 2]?.tag ?? "",
+      )
+    ) &&
     ["det", "poss", "adj", "adv", "num"].includes(t[at].tag) &&
     (["det", "poss", "adj", "adv", "num", "noun", "name"].includes(
       t[at + 1].tag,
@@ -2083,6 +2192,13 @@ function phraseText(s: string, t: Token[], from: number): string {
     return rest && `to ${rest}`;
   }
   let at = nounEnd(t, from);
+  // «a boom shoppers never created» — 단수 관사가 복수 명사를 거느리지 않는다. 뒤는 that 이 빠진 관계절이다
+  if (
+    /^an?$/.test(first.low) &&
+    t[at].number === "pl" &&
+    t[at - 1]?.tag === "noun"
+  )
+    return text(s, t, from, at - 1);
   for (;;) {
     const here = t[at];
     const next = t[at + 1];

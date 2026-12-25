@@ -101,6 +101,9 @@ describe("글을 문장으로", () => {
     ["am", "과/와", "am과"],
     ["to type", "과/와", "to type과"],
     ["are", "과/와", "are와"],
+    ["would", "으로/로", "would로"],
+    ["could", "으로/로", "could로"],
+    ["should", "을/를", "should를"],
   ] as const)("조사 %s", (word, pair, want) => {
     expect(josa(word, pair)).toBe(want);
   });
@@ -1704,6 +1707,20 @@ describe("단어 배열", () => {
     expect(asked("He misses the faces that used to reveal some doubt.")).toBe(
       "the faces that used to reveal some doubt",
     );
+  });
+  it("앞 동사의 목적어를 주어처럼 떼지 않는다", () => {
+    expect(
+      order(
+        "Today, a child building a block tower may not know what she is learning.",
+      )?.question.open!.answers[0] ?? "",
+    ).not.toMatch(/^a block tower/);
+  });
+  it("what 절과 주어를 맞바꾼 차례도 맞는 답으로 받는다", () => {
+    expect(
+      order(
+        "If complete involvement is what you want, choose only one of them.",
+      )?.question.open!.accepted[0],
+    ).toEqual(["If what you want is complete involvement"]);
   });
   it("better 는 동사 앞에도 뒤에도 오므로 묻지 않는다", () => {
     // turns that better serves you
