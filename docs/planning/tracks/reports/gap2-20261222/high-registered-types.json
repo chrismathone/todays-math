@@ -1397,6 +1397,33 @@
       "rpmMinor": "삼차방정식의 근과 계수의 관계",
       "rpmType": "H1-120",
       "rpmTitle": "세 근이 직각삼각형의 세 변일 때 빗변을 정하고 모르는 계수와 넓이 구하기"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식과 이차함수의 관계|H1-121",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식과 이차함수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식과 이차함수의 관계",
+      "rpmType": "H1-121",
+      "rpmTitle": "그래프 밖의 점에서 그은 두 접선의 접점과 중점으로 구하는 길이와 넓이"
+    },
+    {
+      "key": "high-gap-20261222|순열|H1-122",
+      "grade": "공통수학1",
+      "unitSection": "순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "순열",
+      "rpmType": "H1-122",
+      "rpmTitle": "이웃한 두 자리의 홀짝이 번갈아 놓이는 0이 든 숫자 카드의 수"
+    },
+    {
+      "key": "high-gap-20261222|순열|H1-123",
+      "grade": "공통수학1",
+      "unitSection": "순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "순열",
+      "rpmType": "H1-123",
+      "rpmTitle": "0이 든 숫자 카드로 만든 수 가운데 4의 배수"
     }
   ]
 }

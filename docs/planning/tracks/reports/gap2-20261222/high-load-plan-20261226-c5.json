@@ -1,0 +1,13 @@
+{
+  "label": "six-c5-high-20261226",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "high-gap",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식과 이차함수의 관계",
+      "typeKeys": ["high-gap-20261222|이차방정식과 이차함수의 관계|H1-121"],
+      "variants": 12
+    }
+  ]
+}
