@@ -1,5 +1,4 @@
 /** 지문 엔진의 중학교 — 배정표 · 단원 · 익힐 말 · 학년에 맞는가의 기계 검사(2026-12-25). 바깥 부름은 없다. */
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 import { hardGrammarIn } from "@/lib/english/passage-engine/beyondGrammar";
@@ -50,10 +49,9 @@ import { vocabularyOf } from "@/lib/english/text/measure";
 const batches = (grade: (typeof MIDDLE_GRADES)[number], n: number) =>
   Array.from({ length: n }, (_, i) => planBatch(grade, i + 1)).flat();
 
-describe("고등학교 배정표는 그대로다", () => {
-  // 고1 묶음은 이미 지어 놓았다 — 배정이 바뀌면 지은 글과 표가 어긋난다. 고1 은 중학교를 더하기 전(933cedf2a)에 뜬 값이고,
-  // 고2 · 고3 은 첫 묶음을 짓기 직전(12-25, `NOT_IN_HIGH` 를 넣고 한 문항짜리의 길이를 평가원 글에 맞춘 뒤)에 뜬 값이다.
-  // 묶음에 하나뿐인 여섯 유형은 셋째 묶음부터 난이도만 돌린다 — 그 난이도를 원래 값으로 되돌리면 나머지는 한 글자도 안 바뀌어야 한다.
+// 이미 지은 여섯 묶음의 배정이 한 글자도 안 바뀌는지는 passageEngineSecondRound.test.ts 가 지문값으로 본다(중학교 · 고등학교 모두).
+describe("고등학교 배정표", () => {
+  // 묶음에 하나뿐인 여섯 유형은 셋째 묶음부터 난이도를 돌린다 — 이미 지은 첫 두 묶음은 원래 난이도다
   const FIRST: Partial<Record<PassageType, PassageLevel>> = {
     dialogue_blank: "mid",
     dialogue_odd: "high",
@@ -62,37 +60,16 @@ describe("고등학교 배정표는 그대로다", () => {
     summary_writing: "high",
     word_order: "mid",
   };
-  it.each([
-    ["고1", "db0badbf04f6f81d"],
-    ["고2", "a515e7ef2914debf"],
-    ["고3", "2bbadb5ce6b0009c"],
-  ] as const)("%s", (grade, digest) => {
-    const turned = Array.from({ length: 12 }, (_, i) =>
-      planBatch(grade, i + 1),
-    );
-    const plans = turned.map((units) =>
-      units.map((unit) => ({
-        ...unit,
-        questions: unit.questions.map((one) => ({
-          ...one,
-          level: FIRST[one.type] ?? one.level,
-        })),
-      })),
-    );
-    // 이미 지은 첫 두 묶음은 난이도까지 그대로다
-    expect(turned.slice(0, 2)).toEqual(plans.slice(0, 2));
-    const topics = plans
-      .flat()
-      .flatMap((u) =>
-        u.questions.map(({ type }) => topicOf(grade, type, u.grammarTopic)),
-      );
-    expect(
-      createHash("sha256")
-        .update(JSON.stringify([plans, topics]))
-        .digest("hex")
-        .slice(0, 16),
-    ).toBe(digest);
-  });
+  it.each(["고1", "고2", "고3"] as const)(
+    "%s 의 첫 두 묶음은 하나뿐인 유형의 난이도가 원래 값이다",
+    (grade) => {
+      for (const batch of [1, 2])
+        for (const { type, level } of planBatch(grade, batch).flatMap(
+          (u) => u.questions,
+        ))
+          expect(level, type).toBe(FIRST[type] ?? level);
+    },
+  );
 });
 
 describe("중학교 배정표", () => {
@@ -195,7 +172,7 @@ describe("중학교 배정표", () => {
       expect(six[0]).not.toEqual(six[3]);
     }
     expect(
-      planBatch("고1", 11).some(({ manner }) =>
+      planBatch("고1", 6).some(({ manner }) =>
         manner.some((line) => line.startsWith("마음: ")),
       ),
     ).toBe(false);

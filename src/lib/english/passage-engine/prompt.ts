@@ -54,6 +54,7 @@ import {
   type UnitDraft,
 } from "./item";
 import { HARD_GRAMMAR_MAX } from "./middle";
+import { freshIn } from "./rounds";
 import {
   grammarExamples,
   highWordsFor,
@@ -74,7 +75,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p23";
+export const PASSAGE_PROMPT_VERSION = "p24";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -158,6 +159,15 @@ const MIDDLE_SCENARIO_SYSTEM = forMiddle(SCENARIO_SYSTEM, [
 ]);
 export const scenarioSystem = (grade: PassageGrade) =>
   isMiddle(grade) ? MIDDLE_SCENARIO_SYSTEM : SCENARIO_SYSTEM;
+/** 아직 어느 글에도 안 나온 말 — 글감이 먼저 정해지면 낱말이 안 어울려 또 빠진다(첫 바퀴에서 고2 의 셋에 하나가 빠졌다) */
+const alive = (slot: UnitSlot) => {
+  const { words } = freshIn(slot);
+  return words.length ? ` · 되도록 살릴 말: ${words.join(", ")}` : "";
+};
+const seenBefore = (grade: PassageGrade, { id, situation, point }: Scenario) =>
+  isMiddle(id.slice(0, 2) as PassageGrade) === isMiddle(grade)
+    ? `- ${situation} / ${point}`
+    : `- ${situation}`;
 export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
   [
     `학년: ${GRADE_NOTE[slots[0].grade]}`,
@@ -165,12 +175,18 @@ export const scenarioPrompt = (slots: UnitSlot[], used: Scenario[]) =>
     `[칸 ${slots.length}개]`,
     ...slots.map(
       (slot) =>
-        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}${slot.manner?.length ? ` · ${slot.manner.join(" / ")}` : ""}`,
+        `- ${slot.id} · ${asks(slot)} · ${TEXT_NOTE[slot.textType].split(".")[0]} · ${where(slot)}${slot.textCount === 2 ? " · 글 두 편" : ""}${slot.manner?.length ? ` · ${slot.manner.join(" / ")}` : ""}${alive(slot)}`,
     ),
+    ...(slots.some((slot) => alive(slot))
+      ? [
+          "",
+          "«되도록 살릴 말» 가운데 둘에서 넷이 억지 없이 들어갈 일을 글감으로 고릅니다. 다 담으려고 하지 않고, 서로 먼 말을 한 글에 끌어 붙이지 않습니다. 글감 자체가 좋은 것이 먼저입니다.",
+        ]
+      : []),
     "",
     "[이미 쓴 글감]",
     ...(used.length
-      ? used.map(({ situation, point }) => `- ${situation} / ${point}`)
+      ? used.map((one) => seenBefore(slots[0].grade, one))
       : ["(없음)"]),
   ].join("\n");
 
@@ -307,6 +323,15 @@ function heightLine(slot: UnitSlot): string[] {
     `높이를 올리는 낱말의 후보: ${highWordsFor(slot).join(", ")} (모두 목록 밖의 말입니다. 이 글감에 꼭 맞는 것으로 다섯 개쯤 골라 씁니다 — 어형은 바꿔도 됩니다. 맞지 않는 말을 끌어다 쓰지 않습니다. 모자라면 후보에 없는 목록 밖의 정확한 말로 채웁니다)`,
   ];
 }
+/** 후보 가운데 아직 안 나온 말을 먼저 고르게 한다(둘째 바퀴) */
+function freshLines(slot: UnitSlot): string[] {
+  const { words, phrases } = freshIn(slot);
+  return words.length + phrases.length
+    ? [
+        `이 가운데 아직 어느 글에도 안 나온 말: ${words.join(", ")}${phrases.length ? ` / 숙어 ${phrases.join(" · ")}` : ""} — 글감에 어울리면 이쪽을 먼저 고릅니다. 이 글에서 뜻이 또렷이 서는 자리에 쓰고, 어울리지 않으면 버립니다`,
+      ]
+    : [];
+}
 /** 쓰는 쪽은 목표보다 길게 쓴다 — 중1 부터 고3 까지 669편이 대개 목표의 1.1 ~ 1.2배였다(12-25). 그만큼 낮춰 알린다 */
 const OVERSHOOT = 1.15;
 
@@ -333,6 +358,7 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
     ...heightLines(slot),
     `길이: ${slot.textCount === 2 ? "두 글(label A · B) 저마다 " : ""}원문 ${min} ~ ${max}낱말(목표 ${Math.round((min + max) / 2 / OVERSHOOT)})`,
     `익힐 낱말의 후보: ${slot.targetWords.join(", ")}`,
+    ...freshLines(slot),
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic, slot.grade).join(" / ")}`,
     slot.named === false
