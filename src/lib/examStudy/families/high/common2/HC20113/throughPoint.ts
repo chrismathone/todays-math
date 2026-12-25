@@ -122,6 +122,20 @@ function bad(...g: Args): string | false {
   if (s.answer === 0 || Math.abs(s.answer) > 99) return "답이 0 이거나 큼";
   if (s.slips.some((v) => v === s.answer)) return "실수의 값이 정답과 같다";
   if (s.core.some((v) => v === s.answer)) return "핵심 실수의 값이 정답과 같다";
+  // 검토 HC20113b 가 — 구하는 값이 k 와 관계없이 정해지면 k 를 틀려도 정답이 나온다
+  const at = (kk: number) =>
+    askOf(
+      g[1],
+      (s.A1 + kk * s.A2) / (1 + kk),
+      (s.B1 + kk * s.B2) / (1 + kk),
+      (s.C1 + kk * s.C2) / (1 + kk),
+    );
+  if (
+    [s.k + 1, s.k + 2, s.k - 2]
+      .filter((kk) => kk !== -1)
+      .every((kk) => Math.abs(at(kk) - s.answer) < 1e-9)
+  )
+    return "구하는 값이 k 와 관계없이 정해짐";
   if (
     [s.A1, s.B1, s.C1, s.A2, s.B2, s.C2, p, q]
       .map(Math.abs)

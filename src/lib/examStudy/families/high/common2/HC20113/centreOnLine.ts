@@ -147,6 +147,23 @@ function bad(...g: Args): string | false {
   if (s.slips.some((v) => v === s.answer)) return "실수의 값이 정답과 같다";
   if (s.core.some((v) => Math.abs(v - s.answer) < 1e-9))
     return "핵심 실수의 값이 정답과 같다";
+  // 검토 HC20113b 가 — 구하는 값이 k 와 관계없이 정해지면 k 를 틀려도 정답이 나온다. 축에 평행한 직선은 중심의 한 좌표를
+  // 직선에서 바로 읽으므로, 다른 좌표가 k 와 관계없으면(두 중심의 그 좌표가 같으면) 중심의 좌표의 합이 k 없이 나온다.
+  const wrong = [s.k + 1, s.k + 2, s.k - 2].filter((kk) => kk !== -1);
+  if (
+    wrong.every(
+      (kk) => Math.abs(valueAt(g[1], s.f, s.gg, kk) - s.answer) < 1e-9,
+    )
+  )
+    return "구하는 값이 k 와 관계없이 정해짐";
+  if (g[1] === 1 && (l === 0 || m === 0)) {
+    const read = (kk: number) =>
+      m === 0
+        ? -c / l - (s.f[1]! + kk * s.gg[1]!) / (2 * (1 + kk))
+        : -c / m - (s.f[0]! + kk * s.gg[0]!) / (2 * (1 + kk));
+    if (wrong.every((kk) => Math.abs(read(kk) - s.answer) < 1e-9))
+      return "직선에서 읽은 좌표로 k 없이 답이 나옴";
+  }
   if ([...s.f, ...s.gg, l, m, c].map(Math.abs).includes(Math.abs(s.answer)))
     return "답이 발문의 수와 같다";
   return false;
@@ -186,7 +203,7 @@ const REVIEWED: Args[] = [
   [1, 0, 0, -2, 8, 2, 3, 11, 1, -1, 4],
   [0, 0, 0, 2, 8, -3, -4, 26, 1, 0, 2],
   [1, 0, -4, 4, 25, 2, 4, 26, 1, -3, 4],
-  [0, 1, -4, -4, 27, -1, -4, 6, 1, 0, 2],
+  [0, 1, -1, 0, 7, 2, 3, 7, 1, 0, -1],
   [1, 0, 4, -2, 23, 4, 1, 18, 1, -2, 4],
   [0, 1, -1, -4, 17, 0, 4, 24, 1, 0, -1],
   [1, 1, -4, 0, 5, -2, 2, 15, 3, -1, 6],
@@ -237,6 +254,8 @@ const frac = (p0: number, q0: number, r0: number) => {
   if (p0 === 0 && q0 === 0) return "0";
   const g = gcd3(gcd3(p0, q0), r0) || 1;
   const [p, q, r] = [p0 / g, q0 / g, r0 / g];
+  // 분자가 분모의 배수(p + pk)이면 k 와 관계없는 수다(검토 HC20113b 마)
+  if (p === q) return ft(p / r);
   return `\\dfrac{${poly([
     [p, ""],
     [q, "k"],
@@ -324,9 +343,10 @@ export const centreOnLine = spec<Args>({
                 return `${sign}${mag === 1 ? "" : `${mag}\\times`}${t}`;
               })
               .join("")}${c === 0 ? "" : c > 0 ? `+${c}` : c}=0$`;
+    // 중심의 좌표는 늘 분모가 1 + k 로 약분된다(A = −2h) — 양변에 1 + k 를 곱한 식(검토 HC20113b 마)
     const lin = `${poly([
-      [-s.top, ""],
-      [-s.bottom, "k"],
+      [-s.top / 2, ""],
+      [-s.bottom / 2, "k"],
     ])}=0`;
     const last = ask
       ? `따라서 중심의 좌표는 $${pt(X, Y)}$이므로 $a+b=${ft(s.answer)}$이다.`
@@ -339,7 +359,7 @@ export const centreOnLine = spec<Args>({
       steps: [
         `두 원의 교점을 지나는 원의 방정식은 $(${ft1.replace("=0", "")})+k(${ft2.replace("=0", "")})=0$ ($k\\neq-1$)으로 놓을 수 있다. $k=-1$이면 이차항이 지워져 직선이 되기 때문이다. 이 식은 둘째 원을 나타내지 못하지만, 둘째 원의 중심은 주어진 직선 위에 있지 않으므로 구하는 원은 둘째 원이 아니다.`,
         `$x^{2}$, $y^{2}$의 계수가 $1+k$이므로 양변을 $1+k$로 나누어 중심을 읽으면 중심의 좌표는 $${centre}$이다.`,
-        `중심이 직선 $${line}$ 위에 있으므로 ${into}이고, 양변에 $2(1+k)$를 곱하여 정리하면 $${lin}$, 곧 $k=${ft(s.k)}$이다.`,
+        `중심이 직선 $${line}$ 위에 있으므로 ${into}이고, 양변에 $1+k$를 곱하여 정리하면 $${lin}$, 곧 $k=${ft(s.k)}$이다.`,
         `$k=${ft(s.k)}$를 넣고 양변을 $${ft(d)}$로 나누면 $x^{2}+y^{2}${tail(A, B, C)}=0$이고, 완전제곱식으로 고치면 $${standard(X, Y, r2)}$이다.`,
         last,
       ],
