@@ -10,6 +10,7 @@ import { capSubsetCount } from "./cap-subset-count";
 import { divisorCapGcd } from "./divisor-cap-gcd";
 import { divisorMultipleMix } from "./divisor-multiple-mix";
 import { finiteThreeMultiples } from "./finite-three-multiples";
+import { gcdPartnerCount } from "./gcd-partner-count";
 import { lcmPartnerCount } from "./lcm-partner-count";
 import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
@@ -38,5 +39,6 @@ export const lesson: HighLessonSpecs = {
     finiteThreeMultiples,
     newOperationExplain,
     lcmPartnerCount,
+    gcdPartnerCount,
   ],
 };
