@@ -49,12 +49,25 @@ type BallRow = {
   p1: number;
   r2: number;
   p2: number;
+  /** 길이의 단위 — 없으면 cm */
+  unit?: "cm" | "mm";
 };
-function ballFrom({ tag, thing, r1, p1, r2, p2 }: BallRow): Built {
+/** 기약분수의 TeX — 분모가 1 이면 정수 */
+const fracTex = (a: number, b: number) => {
+  const g = gcd(a, b);
+  return b / g === 1 ? `${a / g}` : `\\dfrac{${a / g}}{${b / g}}`;
+};
+function ballFrom({ tag, thing, r1, p1, r2, p2, unit = "cm" }: BallRow): Built {
   const k3 = (r2 / r1) ** 3;
   const k2 = (r2 / r1) ** 2;
   const k1 = r2 / r1;
-  const head = `반지름의 길이가 $${r1}\\,\\mathrm{cm}$인 공 모양의 ${thing} A는 한 개에 $${p1}$원이고, 반지름의 길이가 $${r2}\\,\\mathrm{cm}$인 공 모양의 ${thing} B는`;
+  const g = gcd(r2, r1);
+  const [ra, rb] = [r2 / g, r1 / g];
+  /** 반지름의 비 · 그 세제곱 — 기약분수로 */
+  const k1Tex = fracTex(ra, rb);
+  const k3Tex = fracTex(ra ** 3, rb ** 3);
+  const len = (r: number) => `$${r}\\,\\mathrm{${unit}}$`;
+  const head = `반지름의 길이가 ${len(r1)}인 공 모양의 ${thing} A는 한 개에 $${p1}$원이고, 반지름의 길이가 ${len(r2)}인 공 모양의 ${thing} B는`;
   if (tag === "ratio") {
     const ans = (k3 * p1) / p2;
     const named: Named[] = [
@@ -66,6 +79,8 @@ function ballFrom({ tag, thing, r1, p1, r2, p2 }: BallRow): Built {
     ];
     return {
       key: `ball|ratio|${r2 / r1}|${p2 / p1}|${r1}`,
+      // 배수를 없앤 열쇠 — 반지름의 비와 값의 비가 같으면 같은 문항이다
+      distinct: [`ball|ratio-norm|${ra}/${rb}|${p2 / p1}`],
       tag,
       answer: ans,
       named,
@@ -84,27 +99,30 @@ function ballFrom({ tag, thing, r1, p1, r2, p2 }: BallRow): Built {
       },
     };
   }
-  const ans = p1 * k3;
+  const ans = Math.round(p1 * k3 * 1e6) / 1e6;
   const named: Named[] = [
     { name: "부피 대신 겉넓이", v: p1 * k2 },
     { name: "반지름의 비만", v: p1 * k1 },
     { name: "세제곱 대신 세 배", v: p1 * 3 * k1 },
     { name: "부피 공식의 4/3 을 한쪽만", v: (p1 * k3 * 4) / 3 },
+    { name: "A 의 값 그대로", v: p1 },
   ];
   return {
-    key: `ball|price|${r2 / r1}|${p1}`,
+    key: `ball|price|${ra}/${rb}|${p1}`,
+    // 배수를 없앤 열쇠 — 반지름의 비가 같으면 값만 늘린 같은 문항이다
+    distinct: [`ball|price-norm|${ra}/${rb}`],
     tag,
     answer: ans,
     named,
     core: ["부피 대신 겉넓이"],
     body: {
-      content: `${head} 같은 돈으로 A만 살 때와 B만 살 때 부피의 합이 같도록 값을 정하려고 한다. B 한 개의 값을 몇 원으로 해야 하는지 구하시오.`,
+      content: `반지름의 길이가 ${len(r1)}인 공 모양의 ${thing} A는 한 개에 $${p1}$원이다. 반지름의 길이가 ${len(r2)}인 공 모양의 ${thing} B의 값을 정하는데, 같은 돈으로 A만 살 때와 B만 살 때 부피의 합이 같게 하려고 한다. B 한 개의 값은 몇 원으로 해야 하는지 구하시오.`,
       answer: M(ans),
       distractors: wrongs4(ans, named),
       solution: [
-        `구의 부피는 $\\dfrac{4}{3}\\pi r^{3}$이므로 B 한 개의 부피는 A 한 개의 부피의 $\\left(\\dfrac{${r2}}{${r1}}\\right)^{3}=${k3}$(배)이다.`,
-        `같은 돈으로 산 부피의 합이 같으려면 같은 부피의 값이 같아야 하므로 B 한 개의 값은 A 한 개의 값의 $${k3}$배이다.`,
-        `따라서 B 한 개의 값은 $${p1}\\times ${k3}=${ans}$(원)이다.`,
+        `구의 부피는 $\\dfrac{4}{3}\\pi r^{3}$이므로 B 한 개의 부피는 A 한 개의 부피의 $\\left(${k1Tex}\\right)^{3}=${k3Tex}$(배)이다.`,
+        `같은 돈으로 산 부피의 합이 같으려면 같은 부피의 값이 같아야 하므로 B 한 개의 값은 A 한 개의 값의 $${k3Tex}$배이다.`,
+        `따라서 B 한 개의 값은 $${p1}\\times ${k3Tex}=${ans}$(원)이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { r1, p1, r2, p2: ans, ans },
@@ -116,12 +134,12 @@ const BALL_ROWS: readonly BallRow[] = [
   { tag: "ratio", thing: "사탕", r1: 1, p1: 200, r2: 2, p2: 400 },
   { tag: "ratio", thing: "초콜릿", r1: 2, p1: 500, r2: 4, p2: 2000 },
   { tag: "ratio", thing: "젤리", r1: 1, p1: 300, r2: 3, p2: 900 },
-  { tag: "ratio", thing: "사탕", r1: 2, p1: 400, r2: 6, p2: 3600 },
+  { tag: "ratio", thing: "구슬", r1: 2, p1: 400, r2: 6, p2: 3600, unit: "mm" },
   { tag: "ratio", thing: "초콜릿", r1: 1, p1: 100, r2: 4, p2: 800 },
-  { tag: "ratio", thing: "젤리", r1: 2, p1: 250, r2: 8, p2: 4000 },
-  { tag: "price", thing: "사탕", r1: 1, p1: 150, r2: 2, p2: 0 },
-  { tag: "price", thing: "초콜릿", r1: 2, p1: 300, r2: 6, p2: 0 },
-  { tag: "price", thing: "젤리", r1: 3, p1: 450, r2: 6, p2: 0 },
+  { tag: "ratio", thing: "구슬", r1: 2, p1: 250, r2: 8, p2: 4000, unit: "mm" },
+  { tag: "price", thing: "사탕", r1: 8, p1: 320, r2: 10, p2: 0, unit: "mm" },
+  { tag: "price", thing: "초콜릿", r1: 2, p1: 800, r2: 3, p2: 0 },
+  { tag: "price", thing: "젤리", r1: 3, p1: 540, r2: 4, p2: 0 },
   { tag: "price", thing: "사탕", r1: 1, p1: 60, r2: 3, p2: 0 },
   { tag: "price", thing: "초콜릿", r1: 2, p1: 120, r2: 4, p2: 0 },
   { tag: "price", thing: "젤리", r1: 1, p1: 30, r2: 4, p2: 0 },
@@ -183,12 +201,20 @@ function holeFrom({ tag, p, q, h, b, num, den }: HoleRow): Built {
   lines.push(`따라서 구멍은 적어도 $${ans}$개 뚫어야 한다.`);
   return {
     key: `hole|${p}|${q}|${h}|${b}|${num}/${den}`,
+    // 배수를 없앤 열쇠 — 모든 길이를 같은 배로 늘린 것은 같은 문항이다
+    distinct: [
+      (() => {
+        const g = gcd(gcd(gcd(p, q), h), b);
+        return `hole-norm|${p / g}|${q / g}|${h / g}|${b / g}|${num}/${den}`;
+      })(),
+    ],
     tag,
     answer: ans,
     named,
-    core: ["몫만 셈"],
+    // 윗면과 아랫면에서 없어지는 넓이를 빼지 않아도 맞으면 유형의 핵심이 빠진다
+    core: ["몫만 셈", "입구 둘을 빼지 않음"],
     body: {
-      content: `${solid}의 윗면에서 아랫면까지 한 변의 길이가 $${b}\\,\\mathrm{cm}$인 정사각형 모양의 구멍을 옆면과 평행하게 뚫으려고 한다. 구멍끼리는 겹치지 않고 옆면에도 닿지 않게 뚫을 때, 겉넓이가 처음 겉넓이의 $${ratio}$배 이상이 되게 하려면 구멍을 적어도 몇 개 뚫어야 하는지 구하시오.`,
+      content: `${solid}의 윗면에서 아랫면까지 한 변의 길이가 $${b}\\,\\mathrm{cm}$인 정사각형 모양의 구멍을 옆면과 평행하게 뚫으려고 한다. 구멍끼리 서로 닿지 않고 옆면에도 닿지 않게 뚫을 때, 겉넓이가 처음 겉넓이의 $${ratio}$배 이상이 되게 하려면 구멍을 적어도 몇 개 뚫어야 하는지 구하시오.`,
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: lines.join("\n"),
@@ -198,16 +224,17 @@ function holeFrom({ tag, p, q, h, b, num, den }: HoleRow): Built {
   };
 }
 const HOLE_ROWS: readonly HoleRow[] = [
-  { tag: "cube", p: 10, q: 10, h: 10, b: 1, num: 3, den: 2 },
-  { tag: "cube", p: 12, q: 12, h: 12, b: 2, num: 3, den: 2 },
-  { tag: "cube", p: 15, q: 15, h: 15, b: 1, num: 6, den: 5 },
-  { tag: "cube", p: 20, q: 20, h: 20, b: 2, num: 3, den: 2 },
+  // fix-mid8a — 입구 둘을 빼지 않으면 하나 적게 나오는 수(49 · 50 · 51 · 55 · 56 · 60)
+  { tag: "cube", p: 9, q: 9, h: 9, b: 1, num: 2, den: 1 },
+  { tag: "cube", p: 18, q: 18, h: 18, b: 2, num: 3, den: 2 },
+  { tag: "cube", p: 25, q: 25, h: 25, b: 3, num: 2, den: 1 },
+  { tag: "cube", p: 15, q: 15, h: 15, b: 2, num: 3, den: 2 },
   { tag: "cube", p: 8, q: 8, h: 8, b: 1, num: 5, den: 4 },
   { tag: "cube", p: 24, q: 24, h: 24, b: 3, num: 2, den: 1 },
   { tag: "box", p: 12, q: 10, h: 6, b: 1, num: 3, den: 2 },
   { tag: "box", p: 20, q: 15, h: 10, b: 2, num: 3, den: 2 },
-  { tag: "box", p: 16, q: 12, h: 8, b: 2, num: 5, den: 4 },
-  { tag: "box", p: 30, q: 20, h: 12, b: 3, num: 6, den: 5 },
+  { tag: "box", p: 18, q: 12, h: 8, b: 2, num: 5, den: 4 },
+  { tag: "box", p: 30, q: 20, h: 12, b: 3, num: 3, den: 2 },
   { tag: "box", p: 24, q: 18, h: 15, b: 2, num: 2, den: 1 },
   { tag: "box", p: 14, q: 10, h: 9, b: 1, num: 3, den: 2 },
 ];
@@ -242,15 +269,16 @@ function wheelFrom({ tag, t }: WheelRow): Built {
             ? [{ name: "주어진 각을 O 의 각으로", v: diag(180 / other) }]
             : []),
           { name: "한 꼭짓점에서만", v: m - 3 },
+          { name: "꼭짓점의 개수를 답함", v: m },
         ];
   const angleText =
     tag === "other"
-      ? `한 예각의 크기가 $${other}^{\\circ}$인 합동인 직각삼각형 여러 개를, 다른 예각의 꼭짓점이 한 점 $O$에 모이도록 놓고`
-      : `합동인 직각삼각형 여러 개를, 크기가 $${t}^{\\circ}$인 예각의 꼭짓점이 한 점 $O$에 모이도록 놓고`;
+      ? `한 예각의 크기가 $${other}^{\\circ}$인 합동인 직각삼각형이 여러 개 있다. 다른 예각의 꼭짓점을 모두 한 점 $O$에 모으고`
+      : `크기가 $${t}^{\\circ}$인 예각을 가진 합동인 직각삼각형이 여러 개 있다. $${t}^{\\circ}$인 각의 꼭짓점을 모두 한 점 $O$에 모으고`;
   const ask =
     tag === "sum"
-      ? "이 다각형의 내각의 크기의 합은 몇 도인지 구하시오."
-      : "이 다각형의 대각선의 개수를 구하시오.";
+      ? "이때 바깥 둘레로 만들어지는 다각형의 내각의 크기의 합은 몇 도인지 구하시오."
+      : "이때 바깥 둘레로 만들어지는 다각형의 대각선의 개수를 구하시오.";
   const lines: string[] = [];
   if (tag === "other")
     lines.push(
@@ -259,6 +287,7 @@ function wheelFrom({ tag, t }: WheelRow): Built {
   lines.push(
     `한 점 $O$의 둘레는 $360^{\\circ}$이므로 직각삼각형은 $360\\div ${t}=${n}$(개)이다.`,
     `$O$에서 나가는 변은 빗변과 직각을 낀 한 변이고 길이가 서로 다르므로, 이웃한 두 삼각형은 빗변끼리, $O$에서 나가는 직각을 낀 변끼리 번갈아 붙는다. 직각을 낀 변끼리 붙은 곳의 바깥 끝에서는 두 직각이 모여 평각($90^{\\circ}+90^{\\circ}=180^{\\circ}$)을 이루므로 꼭짓점이 아니다.`,
+    `빗변끼리 붙은 곳의 바깥 끝에서는 두 예각이 모여 크기가 $${other}^{\\circ}+${other}^{\\circ}=${2 * other}^{\\circ}$인 각을 이루고, 평각이 아니므로 꼭짓점이다.`,
     `그러므로 다각형의 꼭짓점은 빗변끼리 붙은 곳의 바깥 끝뿐이고, 그 개수는 $${n}\\div 2=${m}$이다.`,
     tag === "sum"
       ? `따라서 내각의 크기의 합은 $180^{\\circ}\\times(${m}-2)=${ans}^{\\circ}$이다.`
@@ -266,12 +295,17 @@ function wheelFrom({ tag, t }: WheelRow): Built {
   );
   return {
     key: `wheel|${tag}|${t}`,
+    // 예각을 어느 쪽으로 주든 O 의 각이 같고 묻는 것이 같으면 같은 문항이다
+    distinct: [`wheel-ask|${tag === "sum" ? "sum" : "diag"}|${t}`],
     tag,
     answer: ans,
     named,
-    core: ["직각이 모인 곳도 꼭짓점으로"],
+    core:
+      tag === "sum"
+        ? ["직각이 모인 곳도 꼭짓점으로"]
+        : ["직각이 모인 곳도 꼭짓점으로", "꼭짓점의 개수를 답함"],
     body: {
-      content: `${angleText}, 이웃한 두 삼각형은 길이가 같은 변끼리 꼭 맞게 붙여 $O$의 둘레를 빈틈없이 채웠다. 이때 바깥 둘레는 한 다각형이 된다. ${ask}`,
+      content: `${angleText}, 이웃한 두 삼각형은 길이가 같은 변끼리 꼭 맞게 붙여 $O$의 둘레를 빈틈없이 채웠다. ${ask}`,
       answer: M(ans),
       distractors: wrongs4(ans, named),
       solution: lines.join("\n"),
@@ -283,11 +317,11 @@ function wheelFrom({ tag, t }: WheelRow): Built {
 const WHEEL_ROWS: readonly WheelRow[] = [
   { tag: "diag", t: 20 },
   { tag: "diag", t: 15 },
-  { tag: "diag", t: 36 },
+  { tag: "diag", t: 6 },
   { tag: "diag", t: 12 },
   { tag: "other", t: 30 },
   { tag: "other", t: 18 },
-  { tag: "other", t: 20 },
+  { tag: "other", t: 9 },
   { tag: "other", t: 10 },
   { tag: "sum", t: 30 },
   { tag: "sum", t: 20 },
@@ -367,7 +401,7 @@ function swapFrom({ tag, what, unit, now, at, m1 }: SwapRow): Built {
     named,
     core: ["지금 자료의 중앙값"],
     body: {
-      content: `학생 $${N}$명의 ${what}의 평균은 ${u(m1)}${UNIT_WAS[unit]}. 이 가운데 한 학생이 빠지고 ${jo(what, "이", "가")} ${u(y)}인 학생이 새로 들어왔더니 평균이 ${u(m2)}${UNIT_IGA[unit]} 되었다. 지금 $${N}$명의 ${jo(what, "이", "가")} 다음과 같을 때, 처음 $${N}$명의 ${what}의 중앙값을 구하시오.\n${listTex(now)}`,
+      content: `학생 $${N}$명의 ${what}의 평균은 ${u(m1)}${UNIT_WAS[unit]}. 이 가운데 한 학생이 빠지고 ${jo(what, "이", "가")} ${u(y)}인 학생이 새로 들어왔더니 평균이 ${u(m2)}${UNIT_IGA[unit]} 되었다. 지금 $${N}$명의 ${jo(what, "이", "가")} 다음과 같을 때, 처음 $${N}$명의 ${what}의 중앙값은 몇 ${unit === "cm" ? "$\\mathrm{cm}$" : unit}인지 구하시오.\n${listTex(now)}`,
       answer: M(ans),
       distractors: wrongs4(ans, named),
       solution: [
@@ -484,33 +518,47 @@ export const SWAP_CATALOG = fixedCatalog(SWAP_ROWS, swapFrom);
 
 // ───────────────────────────── M1-136 구 — 줄에 묶인 공이 움직이는 공간 ─────────────────────────────
 
-/** 묶은 자리 — 움직일 수 있는 공간은 구의 몇 분의 몇인가(분자 / 8) */
+/**
+ * 묶은 자리 — 움직일 수 있는 공간은 구의 몇 분의 몇인가(분자 / 8) · 상자가 차지하는 몫(occ / 8).
+ * 🔴 fix-mid8a — 상자가 차지하는 몫과 남는 몫이 같은 자리(아래 모서리 1/4 · 1/4, 윗면 1/2 · 1/2)를 «그 자리 하나의 부피»로
+ *    묻지 않는다. 몫을 바꾸어 생각해도 맞기 때문이다. 아래 모서리는 «몇 배»의 한쪽으로만 쓴다.
+ */
 const SPOT = {
   bottomCorner: {
     eighths: 3,
-    where: "바닥에 놓인 상자의 아래쪽 한 꼭짓점",
+    occ: 1,
+    where: "아래쪽 한 꼭짓점",
     why: "바닥 위의 공간은 구의 $\\dfrac{1}{2}$이고, 그 가운데 상자가 차지하는 부분은 꼭짓점에 모인 세 면이 자른 구의 $\\dfrac{1}{8}$이다. 그러므로 움직일 수 있는 공간은 구의 $\\dfrac{1}{2}-\\dfrac{1}{8}=\\dfrac{3}{8}$이다.",
   },
   topCorner: {
     eighths: 7,
-    where: "바닥에 놓인 상자의 위쪽 한 꼭짓점",
-    why: "줄의 길이가 상자의 높이보다 길지 않아 바닥에 닿지 않는다. 구 가운데 상자가 차지하는 부분은 꼭짓점에 모인 세 면이 자른 구의 $\\dfrac{1}{8}$뿐이므로 움직일 수 있는 공간은 구의 $1-\\dfrac{1}{8}=\\dfrac{7}{8}$이다.",
+    occ: 1,
+    where: "위쪽 한 꼭짓점",
+    why: "줄의 길이가 상자의 높이보다 길지 않으므로 구가 바닥 아래로 내려가지 않는다. 구 가운데 상자가 차지하는 부분은 꼭짓점에 모인 세 면이 자른 구의 $\\dfrac{1}{8}$뿐이므로 움직일 수 있는 공간은 구의 $1-\\dfrac{1}{8}=\\dfrac{7}{8}$이다.",
   },
   bottomEdge: {
     eighths: 2,
-    where: "바닥에 놓인 상자의 아래쪽 한 모서리의 한가운데",
+    occ: 2,
+    where: "아래쪽 한 모서리의 한가운데",
     why: "바닥 위의 공간은 구의 $\\dfrac{1}{2}$이고, 그 가운데 상자가 차지하는 부분은 모서리에서 만나는 두 면이 자른 구의 $\\dfrac{1}{4}$이다. 그러므로 움직일 수 있는 공간은 구의 $\\dfrac{1}{2}-\\dfrac{1}{4}=\\dfrac{1}{4}$이다.",
   },
   topEdge: {
     eighths: 6,
-    where: "바닥에 놓인 상자의 위쪽 한 모서리의 한가운데",
-    why: "줄의 길이가 상자의 높이보다 길지 않아 바닥에 닿지 않는다. 구 가운데 상자가 차지하는 부분은 모서리에서 만나는 두 면이 자른 구의 $\\dfrac{1}{4}$뿐이므로 움직일 수 있는 공간은 구의 $1-\\dfrac{1}{4}=\\dfrac{3}{4}$이다.",
+    occ: 2,
+    where: "위쪽 한 모서리의 한가운데",
+    why: "줄의 길이가 상자의 높이보다 길지 않으므로 구가 바닥 아래로 내려가지 않는다. 구 가운데 상자가 차지하는 부분은 모서리에서 만나는 두 면이 자른 구의 $\\dfrac{1}{4}$뿐이므로 움직일 수 있는 공간은 구의 $1-\\dfrac{1}{4}=\\dfrac{3}{4}$이다.",
   },
 } as const;
 type Spot = keyof typeof SPOT;
+/**
+ * vol — 한 자리의 부피 · diff — 두 자리의 부피의 차 · ratio — 두 자리의 부피의 비 · back — 부피에서 줄의 길이
+ */
 type RopeRow = {
-  tag: "corner" | "edge";
+  tag: "vol" | "two" | "back";
+  form: "vol" | "diff" | "ratio" | "back";
   spot: Spot;
+  /** diff · ratio 의 둘째 자리(첫째에서 뺄 · 첫째를 나눌 자리) */
+  spot2?: Spot;
   L: number;
   box: readonly [number, number, number];
 };
@@ -531,11 +579,155 @@ function piWrongs(
   }
   return [];
 }
-function ropeFrom({ tag, spot, L, box }: RopeRow): Built {
+/** e/8 을 기약분수로 */
+const eighth = (e: number) => `\\dfrac{${e / gcd(e, 8)}}{${8 / gcd(e, 8)}}`;
+const cmT = (v: number | string) => `${v}\\,\\mathrm{cm}`;
+const ROPE_TAIL =
+  "공과 줄의 굵기는 생각하지 않고, 공은 상자와 바닥을 뚫고 지나가지 않는다.";
+/** 구 안에 드는 상자의 면 — 자리마다 */
+const fitOf = (sp: Spot) =>
+  sp.endsWith("Corner")
+    ? "꼭짓점에 묶으면 구 안에 드는 상자의 면은 그 꼭짓점에 모인 세 면뿐"
+    : "모서리의 한가운데에 묶으면 구 안에 드는 상자의 면은 그 모서리에서 만나는 두 면뿐";
+function ropeFrom(row: RopeRow): Built {
+  const { tag, form, spot, L, box } = row;
   const s = SPOT[spot];
+  const s2 = row.spot2 ? SPOT[row.spot2] : null;
   const whole = (4 * L ** 3) / 3;
-  const ansK = (whole * s.eighths) / 8;
   const frac = (e: number) => (whole * e) / 8;
+  // 줄이 상자의 면을 넘어가지 않아야 «몇 분의 몇»이 맞다 — 높이는 늘, 모서리 자리는 가로 · 세로의 절반도
+  const spots = [spot, ...(row.spot2 ? [row.spot2] : [])];
+  const edge = spots.some((x) => x.endsWith("Edge"));
+  if (box[2] < L || box[0] < L || box[1] < L)
+    throw new Error(`줄이 상자보다 길다: ${box} ${L}`);
+  if (edge && (box[0] / 2 < L || box[1] / 2 < L))
+    throw new Error(`줄이 모서리 절반보다 길다: ${box} ${L}`);
+  const boxText = `가로, 세로의 길이가 각각 $${cmT(box[0])}$, $${cmT(box[1])}$이고 높이가 $${cmT(box[2])}$인 직육면체 모양의 상자가 평평한 바닥에 놓여 있다.`;
+  const fitLine = (r: string) =>
+    `공이 움직일 수 있는 곳은 묶은 점을 중심으로 하고 반지름의 길이가 ${r}인 구 가운데 상자와 바닥 아래를 뺀 부분이다.`;
+  const dims = edge
+    ? `상자의 가로, 세로, 높이는 모두 $${cmT(L)}$ 이상이고 가로, 세로의 절반도 $${cmT(L)}$ 이상이므로`
+    : `상자의 가로, 세로, 높이는 모두 $${cmT(L)}$ 이상이므로`;
+  const wholeLine = `반지름의 길이가 $${cmT(L)}$인 구의 부피는 $\\dfrac{4}{3}\\pi\\times ${L}^{3}=${whole}\\pi\\,(\\mathrm{cm}^{3})$이다.`;
+  const swapName = "상자가 차지하는 몫과 남는 몫을 바꿈";
+  if (form === "diff" || form === "ratio") {
+    const t2 = s2!;
+    const tie = `줄의 한 끝을 이 상자의 한 곳에 묶고 다른 끝에 작은 공을 매달아, 줄이 팽팽하거나 느슨할 때 공이 상자 밖에서 움직일 수 있는 공간 전체의 부피를 재려고 한다. 줄의 길이는 $${cmT(L)}$이다.`;
+    const lines = [
+      `${fitLine(`$${cmT(L)}$`)} ${dims} ${spots
+        .map((x) => fitOf(x))
+        .filter((v, i, a) => a.indexOf(v) === i)
+        .join("이고, ")}이다.`,
+      `${s.where}에 묶으면 ${s.why}`,
+      `${t2.where}에 묶으면 ${t2.why}`,
+    ];
+    if (form === "diff") {
+      const ansK = frac(s.eighths - t2.eighths);
+      const ks = [
+        { name: swapName, k: frac(s.occ - t2.occ) },
+        { name: "앞 자리의 부피만", k: frac(s.eighths) },
+        { name: "뒤 자리의 부피만", k: frac(t2.eighths) },
+        { name: "두 부피를 더함", k: frac(s.eighths + t2.eighths) },
+        { name: "차를 상자가 차지하는 몫으로 봄", k: frac(s.occ) },
+        { name: "4/3 을 빠뜨림", k: (L ** 3 * (s.eighths - t2.eighths)) / 8 },
+      ];
+      return {
+        key: `rope|diff|${spot}|${row.spot2}|${L}`,
+        distinct: [`rope-norm|diff|${spot}|${row.spot2}`],
+        tag,
+        answer: ansK * Math.PI,
+        named: ks.map((x) => ({ name: x.name, v: x.k * Math.PI })),
+        core: [swapName, "앞 자리의 부피만"],
+        body: {
+          content: `${boxText} ${tie} ${s.where}에 묶을 때의 부피와 ${t2.where}에 묶을 때의 부피의 차는 몇 $\\mathrm{cm}^{3}$인지 구하시오. (단, ${ROPE_TAIL})`,
+          answer: M(`${ansK}\\pi`),
+          distractors: piWrongs(ansK, ks),
+          solution: [
+            ...lines,
+            wholeLine,
+            `따라서 두 부피의 차는 $${whole}\\pi\\times ${eighth(s.eighths)}-${whole}\\pi\\times ${eighth(t2.eighths)}=${frac(s.eighths)}\\pi-${frac(t2.eighths)}\\pi=${ansK}\\pi\\,(\\mathrm{cm}^{3})$이다.`,
+          ].join("\n"),
+          difficulty: "응용",
+          facts: { L, e1: s.eighths, e2: t2.eighths, ans: ansK },
+        },
+      };
+    }
+    const ans = s.eighths / t2.eighths;
+    const named: Named[] = [
+      { name: swapName, v: s.occ / t2.occ },
+      { name: "비를 거꾸로", v: t2.eighths / s.eighths },
+      {
+        name: "아래쪽 자리에서 바닥 아래를 빼지 않음",
+        v: s.eighths / (t2.eighths + 4),
+      },
+    ];
+    return {
+      key: `rope|ratio|${spot}|${row.spot2}|${L}`,
+      distinct: [`rope-norm|ratio|${spot}|${row.spot2}`],
+      tag,
+      answer: ans,
+      named,
+      core: [swapName],
+      body: {
+        content: `${boxText} ${tie} ${s.where}에 묶을 때의 부피는 ${t2.where}에 묶을 때의 부피의 몇 배인지 구하시오. (단, ${ROPE_TAIL})`,
+        answer: M(ans),
+        distractors: wrongs4(ans, named),
+        solution: [
+          ...lines,
+          `두 경우 모두 반지름의 길이가 $${cmT(L)}$인 같은 구의 일부이므로 몫만 견주면 된다.`,
+          `따라서 ${s.where}에 묶을 때의 부피는 ${t2.where}에 묶을 때의 $${eighth(s.eighths)}\\div ${eighth(t2.eighths)}=${ans}$(배)이다.`,
+        ].join("\n"),
+        difficulty: "응용",
+        facts: { L, e1: s.eighths, e2: t2.eighths, ans },
+      },
+    };
+  }
+  if (form === "back") {
+    const V = frac(s.eighths);
+    // r×r×r 의 계수 — 4/3 × e/8 = e/6
+    const cg = gcd(s.eighths, 6);
+    const coef =
+      6 / cg === 1
+        ? s.eighths / cg === 1
+          ? ""
+          : `${s.eighths / cg}\\times `
+        : `\\dfrac{${s.eighths / cg}}{${6 / cg}}\\times `;
+    const cube = L ** 3;
+    const rOf = (c: number) => Math.cbrt(c);
+    const named: Named[] = [
+      { name: swapName, v: rOf((6 * V) / s.occ) },
+      { name: "4/3 을 빠뜨림", v: rOf((8 * V) / s.eighths) },
+      { name: "바닥 위 반쪽만 셈", v: rOf((6 * V) / 4) },
+      { name: "부피를 그대로 길이로", v: V },
+    ];
+    const cond = edge
+      ? "줄은 상자의 높이보다 길지 않고, 가로와 세로의 절반보다도 길지 않다."
+      : "줄은 상자의 어느 모서리보다 길지 않다.";
+    return {
+      key: `rope|back|${spot}|${L}`,
+      distinct: [`rope-norm|back|${spot}`],
+      tag,
+      answer: L,
+      named,
+      core: [swapName],
+      body: {
+        content: `${boxText} 줄의 한 끝을 이 상자의 ${s.where}에 묶고 다른 끝에 작은 공을 매달았더니, 줄이 팽팽하거나 느슨할 때 공이 상자 밖에서 움직일 수 있는 공간 전체의 부피가 $${V}\\pi\\,\\mathrm{cm}^{3}$이었다. 줄의 길이는 몇 $\\mathrm{cm}$인지 구하시오. (단, ${cond} ${ROPE_TAIL})`,
+        answer: M(L),
+        distractors: wrongs4(L, named),
+        solution: [
+          `줄의 길이를 $r\\,\\mathrm{cm}$라 하자. ${fitLine(`$r\\,\\mathrm{cm}$`)} ${cond.replace("다.", "으므로")} 구 안에 드는 상자의 면은 ${spot.endsWith("Corner") ? "그 꼭짓점에 모인 세 면뿐이다" : "그 모서리에서 만나는 두 면뿐이다"}.`,
+          s.why,
+          coef
+            ? `그러므로 $\\dfrac{4}{3}\\pi\\times r^{3}\\times ${eighth(s.eighths)}=${V}\\pi$, 즉 $${coef}r\\times r\\times r=${V}$이고 $r\\times r\\times r=${cube}=${L}\\times ${L}\\times ${L}$이다.`
+            : `그러므로 $\\dfrac{4}{3}\\pi\\times r^{3}\\times ${eighth(s.eighths)}=${V}\\pi$, 즉 $r\\times r\\times r=${cube}=${L}\\times ${L}\\times ${L}$이다.`,
+          `따라서 줄의 길이는 $${cmT(L)}$이다.`,
+        ].join("\n"),
+        difficulty: "응용",
+        facts: { V, e: s.eighths, ans: L },
+      },
+    };
+  }
+  const ansK = (whole * s.eighths) / 8;
   const core = "바닥 위 반쪽만 셈";
   const ks: { name: string; k: number }[] = [
     { name: core, k: frac(4) },
@@ -557,7 +749,11 @@ function ropeFrom({ tag, spot, L, box }: RopeRow): Built {
     },
     { name: "4/3 을 빠뜨림", k: (L ** 3 * s.eighths) / 8 },
     { name: "겉넓이 공식으로", k: (4 * L ** 2 * s.eighths) / 8 },
+    { name: swapName, k: frac(s.occ) },
   ];
+  // 몫이 같아 바꾸어도 맞는 자리는 한 자리의 부피로 묻지 않는다
+  if (s.occ === s.eighths)
+    throw new Error(`상자의 몫과 남는 몫이 같은 자리: ${spot}`);
   const named: Named[] = ks
     .filter((x) => x.k > 0)
     .map((x) => ({ name: x.name, v: x.k * Math.PI }));
@@ -565,19 +761,20 @@ function ropeFrom({ tag, spot, L, box }: RopeRow): Built {
   const coreName = near(frac(4), ansK) ? "4/3 을 빠뜨림" : core;
   return {
     key: `rope|${spot}|${L}`,
+    distinct: [`rope-norm|vol|${spot}`],
     tag,
     answer: ansK * Math.PI,
     named,
-    core: [coreName],
+    core: [coreName, swapName],
     body: {
-      content: `가로, 세로의 길이가 각각 $${box[0]}\\,\\mathrm{m}$, $${box[1]}\\,\\mathrm{m}$이고 높이가 $${box[2]}\\,\\mathrm{m}$인 직육면체 모양의 상자가 평평한 바닥에 놓여 있다. 길이가 $${L}\\,\\mathrm{m}$인 줄의 한 끝을 ${s.where}에 묶고 다른 끝에 작은 공을 매달았다. 줄이 팽팽하거나 느슨할 때 공이 상자 밖에서 움직일 수 있는 공간 전체의 부피를 구하시오. (단, 공과 줄의 굵기는 생각하지 않고, 공은 상자와 바닥을 뚫고 지나가지 않는다.)`,
+      content: `${boxText} 길이가 $${cmT(L)}$인 줄의 한 끝을 이 상자의 ${s.where}에 묶고 다른 끝에 작은 공을 매달았다. 줄이 팽팽하거나 느슨할 때 공이 상자 밖에서 움직일 수 있는 공간 전체의 부피는 몇 $\\mathrm{cm}^{3}$인지 구하시오. (단, ${ROPE_TAIL})`,
       answer: M(`${ansK}\\pi`),
       distractors: piWrongs(ansK, ks),
       solution: [
-        `공이 움직일 수 있는 곳은 묶은 점을 중심으로 하고 반지름의 길이가 $${L}\\,\\mathrm{m}$인 구 가운데 상자와 바닥 아래를 뺀 부분이다. ${tag === "corner" ? `상자의 가로, 세로, 높이는 모두 $${L}\\,\\mathrm{m}$ 이상이므로 구 안에 드는 상자의 면은 그 꼭짓점에 모인 세 면뿐이다.` : `상자의 높이는 $${L}\\,\\mathrm{m}$ 이상이고 가로, 세로의 절반도 $${L}\\,\\mathrm{m}$ 이상이므로 구 안에 드는 상자의 면은 그 모서리에서 만나는 두 면뿐이다.`}`,
+        `${fitLine(`$${cmT(L)}$`)} ${dims} ${fitOf(spot)}이다.`,
         s.why,
-        `반지름의 길이가 $${L}\\,\\mathrm{m}$인 구의 부피는 $\\dfrac{4}{3}\\pi\\times ${L}^{3}=${whole}\\pi\\,(\\mathrm{m}^{3})$이다.`,
-        `따라서 구하는 부피는 $${whole}\\pi\\times\\dfrac{${s.eighths / gcd(s.eighths, 8)}}{${8 / gcd(s.eighths, 8)}}=${ansK}\\pi\\,(\\mathrm{m}^{3})$이다.`,
+        wholeLine,
+        `따라서 구하는 부피는 $${whole}\\pi\\times ${eighth(s.eighths)}=${ansK}\\pi\\,(\\mathrm{cm}^{3})$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { L, eighths: s.eighths, ans: ansK },
@@ -587,15 +784,37 @@ function ropeFrom({ tag, spot, L, box }: RopeRow): Built {
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
 }
+// fix-mid8a — 88 · 89 · 90 · 91 · 92 를 새 물음으로(같은 몫을 줄의 길이만 바꾼 것 넷을 걷음)
 const ROPE_ROWS: readonly RopeRow[] = [
-  { tag: "corner", spot: "bottomCorner", L: 6, box: [8, 7, 6] },
-  { tag: "corner", spot: "topCorner", L: 6, box: [9, 8, 6] },
-  { tag: "corner", spot: "bottomCorner", L: 12, box: [15, 14, 12] },
-  { tag: "corner", spot: "topCorner", L: 12, box: [14, 13, 12] },
-  { tag: "edge", spot: "bottomEdge", L: 3, box: [7, 6, 3] },
-  { tag: "edge", spot: "topEdge", L: 6, box: [13, 12, 7] },
-  { tag: "edge", spot: "bottomEdge", L: 6, box: [14, 12, 6] },
-  { tag: "edge", spot: "topEdge", L: 3, box: [8, 6, 4] },
+  { tag: "back", form: "back", spot: "bottomCorner", L: 6, box: [8, 7, 6] },
+  {
+    tag: "two",
+    form: "diff",
+    spot: "topCorner",
+    spot2: "bottomCorner",
+    L: 6,
+    box: [9, 8, 6],
+  },
+  { tag: "vol", form: "vol", spot: "bottomCorner", L: 12, box: [15, 14, 12] },
+  { tag: "vol", form: "vol", spot: "topCorner", L: 12, box: [14, 13, 12] },
+  { tag: "back", form: "back", spot: "topEdge", L: 4, box: [10, 9, 5] },
+  {
+    tag: "two",
+    form: "diff",
+    spot: "topCorner",
+    spot2: "bottomEdge",
+    L: 6,
+    box: [13, 12, 7],
+  },
+  {
+    tag: "two",
+    form: "ratio",
+    spot: "topEdge",
+    spot2: "bottomEdge",
+    L: 6,
+    box: [14, 12, 6],
+  },
+  { tag: "vol", form: "vol", spot: "topEdge", L: 3, box: [8, 6, 4] },
 ];
 export const ROPE_CATALOG = fixedCatalog(ROPE_ROWS, ropeFrom);
 
@@ -692,6 +911,13 @@ function faceFrom({ tag, list }: FaceRow): Built {
             v: ans - count((s) => s.kind === "reg" && ok(s)),
           },
           { name: "많지 않은 것을 셈", v: ss.length - ans },
+          {
+            name: "정십이면체와 정이십면체를 바꿈",
+            v:
+              ans -
+              count((s) => s.name === "정십이면체") +
+              count((s) => s.name === "정이십면체"),
+          },
         ];
   const ask =
     tag === "same"
@@ -702,7 +928,10 @@ function faceFrom({ tag, list }: FaceRow): Built {
     tag,
     answer: ans,
     named,
-    core: [tag === "same" ? "각뿔대를 각뿔처럼" : "각뿔대를 빠뜨림"],
+    core:
+      tag === "same"
+        ? ["각뿔대를 각뿔처럼"]
+        : ["각뿔대를 빠뜨림", "정십이면체와 정이십면체를 바꿈"],
     body: {
       content: `다음 입체도형 가운데 ${ask}의 개수를 구하시오.\n${ss.map((s) => s.name).join(", ")}`,
       answer: M(ans),
@@ -819,7 +1048,14 @@ const FACE_ROWS: readonly FaceRow[] = [
   },
   {
     tag: "more",
-    list: ["오각뿔", "정사면체", "삼각기둥", "정팔면체", "사각뿔대", "육각뿔"],
+    list: [
+      "오각뿔",
+      "정이십면체",
+      "삼각기둥",
+      "정팔면체",
+      "사각뿔대",
+      "육각뿔",
+    ],
   },
   {
     tag: "more",
@@ -827,7 +1063,7 @@ const FACE_ROWS: readonly FaceRow[] = [
       "정십이면체",
       "육각뿔",
       "오각뿔대",
-      "정이십면체",
+      "정육면체",
       "삼각기둥",
       "칠각뿔",
     ],
@@ -871,7 +1107,7 @@ const CUT: Record<string, { can: boolean; why: string; turn: boolean }> = {
   원기둥: {
     can: false,
     turn: true,
-    why: "회전축을 지나는 평면으로 자르면 직사각형이고, 그 밖의 평면으로 자르면 원이거나 곡선이 있는 모양이라 삼각형이 나오지 않는다.",
+    why: "밑면에 수직인 평면으로 자르면 직사각형이고, 그 밖의 평면으로 자르면 원이거나 곡선이 있는 모양이라 삼각형이 나오지 않는다.",
   },
   구: { can: false, turn: true, why: "어느 평면으로 잘라도 원이다." },
   반구: {
@@ -882,7 +1118,7 @@ const CUT: Record<string, { can: boolean; why: string; turn: boolean }> = {
   원뿔대: {
     can: false,
     turn: true,
-    why: "회전축을 지나는 평면으로 자르면 사다리꼴이고, 곧은 변 두 개가 한 점에서 만나는 꼭짓점이 없어 삼각형이 나오지 않는다.",
+    why: "두 모선을 지나는 평면으로 자르면 사다리꼴이고, 그 밖의 평면으로 자르면 원이거나 곡선이 있는 모양이라 삼각형이 나오지 않는다.",
   },
 };
 type CutRow = { tag: "cannot" | "can"; list: readonly (keyof typeof CUT)[] };
@@ -901,6 +1137,10 @@ function cutFrom({ tag, list }: CutRow): Built {
     },
     { name: "반구를 반원에서 삼각형이 나온다고", v: ans - sgn * has("반구") },
     { name: "되는 것과 안 되는 것을 바꿈", v: list.length - ans },
+    {
+      name: "한 꼭짓점 둘레를 비스듬히 자르는 것을 못 봄",
+      v: ans + sgn * (has("오각기둥") + has("정육면체")),
+    },
   ];
   const coreName = has("원뿔대")
     ? "원뿔대를 원뿔처럼"
@@ -910,7 +1150,8 @@ function cutFrom({ tag, list }: CutRow): Built {
     tag,
     answer: ans,
     named,
-    core: [coreName],
+    // fix-mid8a — 정육면체 · 오각기둥이 없으면 «비스듬히 자른다»는 판단 없이 맞는다
+    core: [coreName, "한 꼭짓점 둘레를 비스듬히 자르는 것을 못 봄"],
     body: {
       content: `다음 입체도형 가운데 한 평면으로 잘랐을 때 단면이 삼각형이 ${tag === "cannot" ? "될 수 없는" : "될 수 있는"} 것의 개수를 구하시오.\n${list.join(", ")}`,
       answer: M(ans),
@@ -935,7 +1176,7 @@ const CUT_ROWS: readonly CutRow[] = [
   },
   {
     tag: "cannot",
-    list: ["원기둥", "정사면체", "반구", "삼각기둥", "구", "원뿔"],
+    list: ["원기둥", "정사면체", "반구", "오각기둥", "구", "원뿔"],
   },
   {
     tag: "cannot",
@@ -947,7 +1188,7 @@ const CUT_ROWS: readonly CutRow[] = [
   },
   {
     tag: "cannot",
-    list: ["삼각기둥", "원뿔대", "원기둥", "정사면체", "원뿔", "구"],
+    list: ["오각기둥", "원뿔대", "원기둥", "정사면체", "원뿔", "구"],
   },
   { tag: "can", list: ["원뿔", "원뿔대", "정육면체", "구", "반구", "사각뿔"] },
   {
@@ -956,7 +1197,7 @@ const CUT_ROWS: readonly CutRow[] = [
   },
   {
     tag: "can",
-    list: ["반구", "정사면체", "원뿔대", "구", "원뿔", "삼각기둥"],
+    list: ["반구", "정사면체", "원뿔대", "구", "원뿔", "정육면체"],
   },
   {
     tag: "can",
@@ -975,7 +1216,11 @@ export const CUT_CATALOG = fixedCatalog(CUT_ROWS, cutFrom);
 
 // ───────────────────────────── M1-142 시계 — 처음으로 둔각 · 예각이 되는 자연수 분 ─────────────────────────────
 
-type ClockRow = { tag: "obtuse" | "acute"; h: number };
+/**
+ * obtuse — 처음으로 둔각이 되는 때 · deg — 처음으로 `th`° 보다 커지거나(`up`) 작아지는 때.
+ * 🔴 fix-mid8a — 시침이 멈춰 있다고 보아도 맞는 수(직각이 꼭 정수 분에 오는 때)는 쓰지 않는다.
+ */
+type ClockRow = { tag: "obtuse" | "deg"; h: number; th?: number };
 /** h 시 정각의 두 바늘이 이루는 작은 쪽 각 */
 const start = (h: number) => {
   const a = (30 * h) % 360;
@@ -985,25 +1230,25 @@ const start = (h: number) => {
  * 시침이 분침보다 앞서 있으면(h ≤ 6) 분침이 따라잡으며 각이 줄고, 앞선 쪽이 분침이면(h ≥ 10 · 12) 각이 는다.
  * 분침이 따라잡은 뒤에는 각이 다시 는다 — 0 ~ 3시는 «따라잡은 뒤»의 각으로 푼다.
  */
-function clockFrom({ tag, h }: ClockRow): Built {
+function clockFrom({ tag, h, th = 90 }: ClockRow): Built {
   const a0 = start(h);
   // 각 = base + dir · (11/2) t
   const grow = h >= 10 || h <= 3;
   const base = h >= 10 ? a0 : h === 12 ? 0 : grow ? -a0 : a0;
   const dir = grow ? 1 : -1;
   const solveT = (speed: number, b: number) =>
-    dir > 0 ? (90 - b) / speed : (b - 90) / speed;
+    dir > 0 ? (th - b) / speed : (b - th) / speed;
   const after = (t: number) => Math.floor(t + 1e-9) + 1;
   const tStar = solveT(11 / 2, base);
   const ans = after(tStar);
   const named: Named[] = [
     {
-      name: "90° 가 되는 때를 내림",
+      name: "기준 각이 되는 때를 내림",
       v: isInt(tStar) ? tStar : Math.floor(tStar),
     },
     { name: "시침이 움직이지 않음", v: after(solveT(6, base)) },
     { name: "두 바늘의 빠르기를 더함", v: after(solveT(13 / 2, base)) },
-    { name: "처음 각을 빠뜨림", v: after(90 / (11 / 2)) },
+    { name: "처음 각을 빠뜨림", v: after(th / (11 / 2)) },
   ];
   const hourName = h === 12 ? "12" : String(h);
   const late = h === 10 || h === 11;
@@ -1021,30 +1266,38 @@ function clockFrom({ tag, h }: ClockRow): Built {
       : grow
         ? `$${hourName}$시 정각에 분침은 시침보다 $${a0}^{\\circ}$ 뒤에 있고, 분침이 시침을 따라잡은 뒤에는 두 바늘이 이루는 각이 매분 $\\dfrac{11}{2}^{\\circ}$씩 커진다.`
         : `$${hourName}$시 정각에 두 바늘이 이루는 각은 $${a0}^{\\circ}$이고, 분침이 시침을 따라가며 매분 $\\dfrac{11}{2}^{\\circ}$씩 작아진다.`;
-  const eq = `${angleExpr}=90`;
+  const eq = `${angleExpr}=${th}`;
   const tFrac = (() => {
-    const num = dir > 0 ? 2 * (90 - base) : 2 * (base - 90);
+    const num = dir > 0 ? 2 * (th - base) : 2 * (base - th);
     const g = gcd(num, 11);
     return isInt(tStar) ? `${tStar}` : `\\dfrac{${num / g}}{${11 / g}}`;
   })();
-  const word = tag === "obtuse" ? "둔각" : "예각";
-  const cmp = tag === "obtuse" ? "커져" : "작아져";
   const angleAt = (t: number) => base + dir * (11 / 2) * t;
+  /** 묻는 때 — 발문의 말 */
+  const when =
+    tag === "obtuse"
+      ? "둔각이 되는 때"
+      : `$${th}^{\\circ}$보다 ${dir > 0 ? "커지는" : "작아지는"} 때`;
+  const atTh = tag === "obtuse" ? "직각" : `꼭 $${th}^{\\circ}$`;
+  const fl = Math.floor(tStar + 1e-9);
   return {
-    key: `clock|${h}`,
+    key: `clock|${h}|${th}`,
     tag,
     answer: ans,
     named,
-    core: ["90° 가 되는 때를 내림"],
+    // 시침이 멈춰 있다고 보아도 맞으면 유형의 핵심이 빠진다
+    core: ["기준 각이 되는 때를 내림", "시침이 움직이지 않음"],
     body: {
-      content: `시계가 $${hourName}$시 정각을 가리킨 뒤, 시침과 분침이 이루는 각이 처음으로 ${word}이 되는 자연수 분을 구하려고 한다. $${hourName}$시 $a$분 $0$초에 두 바늘이 이루는 각이 처음으로 ${word}일 때, 자연수 $a$의 값을 구하시오. (단, 두 바늘이 이루는 각은 $180^{\\circ}$ 이하인 쪽으로 잰다.)`,
+      content: `$${hourName}$시 정각부터 $1$분마다 시계를 볼 때, 시침과 분침이 이루는 각이 처음으로 ${when}는 $${hourName}$시 $a$분이다. 자연수 $a$의 값을 구하시오. (단, 두 바늘이 이루는 각은 $180^{\\circ}$ 이하인 쪽으로 잰다.)`,
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: [
         "분침은 $1$분에 $6^{\\circ}$, 시침은 $1$분에 $\\dfrac{1}{2}^{\\circ}$씩 움직이므로 두 바늘 사이의 각은 $1$분에 $6-\\dfrac{1}{2}=\\dfrac{11}{2}$(도)씩 달라진다.",
         why,
-        `두 바늘이 이루는 각이 직각이 되는 때를 $${hourName}$시 $t$분이라 하면 $${eq}$, $t=${tFrac}$이다.`,
-        `그 뒤로 각은 $90^{\\circ}$보다 ${cmp} ${word}이 되므로, $${hourName}$시 $${Math.floor(tStar + 1e-9)}$분에는 ${isInt(tStar) ? "꼭 직각" : `$${angleAt(Math.floor(tStar + 1e-9))}^{\\circ}$`}이고 $${hourName}$시 $${ans}$분에는 $${angleAt(ans)}^{\\circ}$이다.`,
+        `두 바늘이 이루는 각이 ${atTh}인 때를 $${hourName}$시 $t$분이라 하면 $${eq}$, $t=${tFrac}$이다.`,
+        tag === "obtuse"
+          ? `그 뒤로 각은 $90^{\\circ}$보다 커져 둔각이 되므로, $${hourName}$시 $${fl}$분에는 ${isInt(tStar) ? "꼭 직각" : `$${angleAt(fl)}^{\\circ}$`}이고 $${hourName}$시 $${ans}$분에는 $${angleAt(ans)}^{\\circ}$이다.`
+          : `그 뒤로 각은 $${th}^{\\circ}$보다 ${dir > 0 ? "커지므로" : "작아지므로"}, $${hourName}$시 $${fl}$분에는 ${isInt(tStar) ? `꼭 $${th}^{\\circ}$` : `$${angleAt(fl)}^{\\circ}$`}이고 $${hourName}$시 $${ans}$분에는 $${angleAt(ans)}^{\\circ}$이다.`,
         `따라서 $a=${ans}$이다.`,
       ].join("\n"),
       difficulty: "응용",
@@ -1053,14 +1306,15 @@ function clockFrom({ tag, h }: ClockRow): Built {
   };
 }
 const CLOCK_ROWS: readonly ClockRow[] = [
+  // fix-mid8a — 118 · 120 · 121 · 123 · 124 는 움직일 각이 모두 다르게
   { tag: "obtuse", h: 12 },
   { tag: "obtuse", h: 1 },
   { tag: "obtuse", h: 2 },
-  { tag: "obtuse", h: 10 },
-  { tag: "obtuse", h: 11 },
-  { tag: "acute", h: 4 },
-  { tag: "acute", h: 5 },
-  { tag: "acute", h: 6 },
+  { tag: "deg", h: 10, th: 105 },
+  { tag: "deg", h: 11, th: 135 },
+  { tag: "obtuse", h: 3 },
+  { tag: "deg", h: 5, th: 75 },
+  { tag: "deg", h: 6, th: 45 },
 ];
 export const CLOCK_CATALOG = fixedCatalog(CLOCK_ROWS, clockFrom);
 
@@ -1072,16 +1326,25 @@ type CrossRow =
 const crossings = (n: number, g: readonly number[]) =>
   pair(n) - g.reduce((s, a) => s + pair(a), 0);
 /** «4개는 서로 평행하고 나머지 3개는 …» · «3개끼리, 3개끼리 각각 서로 평행하다(묶음끼리는 평행하지 않다)» */
-const arrange = (n: number, g: readonly number[]) => {
+const arrange = (n: number, g: readonly number[], subj: "는" | "가" = "는") => {
   const rest = n - g.reduce((s, a) => s + a, 0);
-  const many = g.length > 1;
-  const head = many
-    ? `직선 ${g.map((a) => `$${a}$개`).join(", ")}가 묶음마다 서로 평행`
-    : `직선 $${g[0]}$개가 서로 평행`;
-  const note = many ? "(평행한 묶음끼리는 서로 평행하지 않다)" : "";
+  const parts: string[] = [];
+  let before = 0;
+  g.forEach((a, i) => {
+    if (i === 0) parts.push(`$${a}$개${subj} 서로 평행하고`);
+    else
+      parts.push(
+        `${i === 1 ? ", 다른" : ". 또 다른"} $${a}$개도 서로 평행하지만 앞의 $${before}$개와는 평행하지 않다`,
+      );
+    before += a;
+  });
+  if (g.length === 1)
+    return rest > 0
+      ? `${parts[0]} 나머지 $${rest}$개는 어느 직선과도 평행하지 않다`
+      : `$${g[0]}$개${subj} 모두 서로 평행하다`;
   return rest > 0
-    ? `${head}하고 나머지 $${rest}$개는 어느 직선과도 평행하지 않다${note}`
-    : `${head}하다${note}`;
+    ? `${parts.join("")}. 나머지 $${rest}$개는 어느 직선과도 평행하지 않다`
+    : parts.join("");
 };
 function crossFrom(row: CrossRow): Built {
   const { n } = row;
@@ -1110,7 +1373,8 @@ function crossFrom(row: CrossRow): Built {
       tag: row.tag,
       answer: ans,
       named,
-      core: ["평행한 것을 빼지 않음"],
+      // fix-mid8a — 평행한 직선의 수만큼 빼도 맞으면(3개씩) 유형의 핵심이 빠진다
+      core: ["평행한 것을 빼지 않음", "묶음마다 직선 수만큼 뺌"],
       body: {
         content: `한 평면 위에 서로 다른 직선 $${n}$개가 있다. 이 가운데 ${arrange(n, g)}. 어느 세 직선도 한 점에서 만나지 않을 때, 교점의 개수를 구하시오.`,
         answer: M(ans),
@@ -1151,7 +1415,7 @@ function crossFrom(row: CrossRow): Built {
     named,
     core: ["평행한 직선의 개수를 그대로 견줌"],
     body: {
-      content: `한 평면 위에 서로 다른 직선 $${n}$개를 두 가지로 그었다. 첫째는 ${arrange(n, g)}. 둘째는 ${arrange(n, g2)}. 두 경우 모두 어느 세 직선도 한 점에서 만나지 않을 때, 두 경우의 교점의 개수의 차를 구하시오.`,
+      content: `한 평면 위에 서로 다른 직선 $${n}$개를 두 가지로 그었다. 첫째 경우에는 ${arrange(n, g, "가")}. 둘째 경우에는 ${arrange(n, g2, "가")}. 두 경우 모두 어느 세 직선도 한 점에서 만나지 않을 때, 두 경우의 교점의 개수의 차를 구하시오.`,
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: [
@@ -1166,12 +1430,13 @@ function crossFrom(row: CrossRow): Built {
   };
 }
 const CROSS_ROWS: readonly CrossRow[] = [
-  { tag: "groups", n: 8, g: [3] },
+  // fix-mid8a — 126 · 130 · 136 은 평행한 직선의 수만큼 빼면 틀리는 수로
+  { tag: "groups", n: 8, g: [5] },
   { tag: "groups", n: 9, g: [4, 2] },
-  { tag: "groups", n: 10, g: [3, 3] },
+  { tag: "groups", n: 10, g: [4, 3] },
   { tag: "groups", n: 7, g: [4] },
   { tag: "groups", n: 10, g: [5, 2] },
-  { tag: "groups", n: 9, g: [3, 3, 3] },
+  { tag: "groups", n: 9, g: [4, 3, 2] },
   { tag: "diff", n: 8, g: [4], g2: [2, 2] },
   { tag: "diff", n: 9, g: [5], g2: [3, 2] },
   { tag: "diff", n: 10, g: [4, 4], g2: [6] },

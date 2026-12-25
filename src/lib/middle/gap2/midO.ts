@@ -938,12 +938,13 @@ function fpFrom(row: FpRow): Built {
   const side = (f: readonly number[], i: number) =>
     tag === "upper" ? part(f, i, f.length - 1) : part(f, 0, i);
   const cnt = side(B, ci);
-  const ans = (cnt / NB) * 100;
+  // 100 을 먼저 곱한다 — 14/50×100 이 28.000…004 가 되지 않게
+  const ans = (cnt * 100) / NB;
   const shift = tag === "upper" ? 1 : -1;
   const named: Named[] = [
-    { name: "A반의 비율을 구함", v: (side(A, ci) / NA) * 100 },
-    { name: "그 계급을 빼고 셈", v: (side(B, ci + shift) / NB) * 100 },
-    { name: "한 계급 넓혀 셈", v: (side(B, ci - shift) / NB) * 100 },
+    { name: "A반의 비율을 구함", v: (side(A, ci) * 100) / NA },
+    { name: "그 계급을 빼고 셈", v: (side(B, ci + shift) * 100) / NB },
+    { name: "한 계급 넓혀 셈", v: (side(B, ci - shift) * 100) / NB },
     { name: "학생 수를 그대로", v: cnt },
   ];
   const band = `${t.tex(t.lo + ci * t.w)} 이상 ${t.tex(t.lo + (ci + 1) * t.w)} 미만`;
@@ -960,6 +961,11 @@ function fpFrom(row: FpRow): Built {
     accLine.push(`$${acc}$`);
     if (i === ci) break;
   }
+  // fix-mid8a 재검 — p% 가 계급의 끝에서 꼭 잘리면 «가장 … 학생»의 계급이 읽는 이에 따라 갈린다
+  if (!Number.isInteger(k) || acc === k)
+    throw new Error(`fp: ${k}번째가 계급의 끝에 걸리거나 정수가 아니다 ${A}`);
+  if (accLine.length < 2)
+    throw new Error(`fp: 첫 계급에서 끝나 누적이 하나뿐이다 ${A}`);
   const used =
     tag === "upper"
       ? Array.from({ length: B.length - ci }, (_, j) => ci + j)
@@ -977,7 +983,9 @@ function fpFrom(row: FpRow): Built {
       solution: [
         `A반에서 ${word} 쪽에서 $${p}\\%$ 안에 드는 학생은 $${NA}\\times\\dfrac{${p}}{100}=${k}$(명)이다.`,
         `A반의 도수를 ${word} 계급부터 차례로 더하면 ${accLine.join(", ")}이므로 ${word} 쪽에서 $${k}$번째 학생은 ${band}인 계급에 속한다.`,
-        `B반에서 이 계급 ${sideWord}에 속하는 학생은 $${used.map((i) => B[i]).join("+")}=${cnt}$(명)이다.`,
+        used.length > 1
+          ? `B반에서 이 계급 ${sideWord}에 속하는 학생은 $${used.map((i) => B[i]).join("+")}=${cnt}$(명)이다.`
+          : `B반에서 이 계급 ${sideWord}에 속하는 학생은 $${cnt}$명이다.`,
         `따라서 B반 전체의 $\\dfrac{${cnt}}{${NB}}\\times 100=${ans}(\\%)$이다.`,
       ].join("\n"),
       difficulty: "응용",
@@ -1028,7 +1036,7 @@ const FP_ROWS: readonly FpRow[] = [
   {
     tag: "lower",
     topic: "몸무게",
-    A: [1, 4, 6, 5, 3, 1],
+    A: [2, 4, 6, 4, 3, 1],
     B: [3, 4, 7, 4, 1, 1],
     p: 25,
   },
@@ -1044,7 +1052,7 @@ const FP_ROWS: readonly FpRow[] = [
     topic: "통학",
     A: [5, 9, 11, 8, 5, 2],
     B: [4, 10, 15, 12, 6, 3],
-    p: 10,
+    p: 15,
   },
   {
     tag: "lower",

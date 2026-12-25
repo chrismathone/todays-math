@@ -480,7 +480,9 @@ function solveFp(b: Item, dp = 0): number {
 describe("M1-125 · 두 반의 도수분포다각형", () => {
   it("학생을 한 명씩 펼쳐 줄 세워 구한 비율이 정답 · 발문의 학생 수가 그림과 같다", () => {
     for (const b of items("M1-125")) {
-      expect(solveFp(b), b.body.content).toBe(b.answer);
+      expect(Math.abs(solveFp(b) - b.answer), b.body.content).toBeLessThan(
+        1e-9,
+      );
       const f = fig(b);
       const sum = (xs: number[]) => xs.reduce((s, v) => s + v, 0);
       expect(num(/A반 학생 \$(\d+)\$명/, b.body.content)).toBe(
@@ -489,6 +491,20 @@ describe("M1-125 · 두 반의 도수분포다각형", () => {
       expect(num(/B반 학생 \$(\d+)\$명/, b.body.content)).toBe(
         sum((f.series2 as { values: number[] }).values),
       );
+    }
+  });
+  it("p% 는 정수 명이고 계급의 끝에서 잘리지 않는다 — k 번째와 k+1 번째가 같은 계급(fix-mid8a 재검)", () => {
+    for (const b of items("M1-125")) {
+      const f = fig(b);
+      const A = f.values as number[];
+      const p = num(/쪽에서 \$(\d+)\\%\$/, b.body.content);
+      const upper = b.body.content.includes("이상에 속하는");
+      const a = A.flatMap((n, i) => Array.from({ length: n }, () => i)).sort(
+        (x, y) => (upper ? y - x : x - y),
+      );
+      const k = (a.length * p) / 100;
+      expect(Number.isInteger(k), b.key).toBe(true);
+      expect(a[k - 1], b.key).toBe(a[k]);
     }
   });
   it("비율을 바꾸면 답이 바뀐다(계급 경계를 넘는 바꿈이 하나는 있다)", () => {

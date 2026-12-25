@@ -254,6 +254,23 @@ describe("M1-121 · 세 번의 점수의 합", () => {
       expect(moved.includes(b.answer), b.key).toBe(false);
     }
   });
+  it("세 번 모두 2점인 학생을 빼지 않거나, 그 수 대신 «모두 다른» 수를 빼면 답이 틀린다(fix-mid8a)", () => {
+    for (const b of SCORE_CATALOG.built()) {
+      const f = b.body.facts;
+      const r = b.tag === "three" ? f.q! : f.p!;
+      const d = f.p! + f.q!;
+      expect((f.S! * r) / d, b.key).not.toBe(b.answer);
+      expect(((f.S! - f.k!) * r) / d, b.key).not.toBe(b.answer);
+    }
+  });
+  it("배수 · 맞바꿈을 없애도 열두 줄이 모두 다르다", () => {
+    const keys = SCORE_CATALOG.built().map((b) => {
+      const f = b.body.facts;
+      const [ra, ro] = b.tag === "three" ? [f.q!, f.p!] : [f.p!, f.q!];
+      return `${ra}:${ro}|${f.f6! / f.k!}|${f.S! / f.k!}`;
+    });
+    expect(new Set(keys).size).toBe(keys.length);
+  });
   it("세 번 모두 1점 · 3점을 묻는 꼴이 다 있고, 표에 정답이 없다", () => {
     const tags = new Set(SCORE_CATALOG.built().map((b) => b.tag));
     expect([...tags].sort()).toEqual(["one", "three"]);
@@ -270,7 +287,7 @@ describe("M1-121 · 세 번의 점수의 합", () => {
 type Pt = [number, number];
 type StarSpec = {
   points: Record<string, Pt>;
-  regions: { shade: { boundary: { seg: [string, string] }[] } };
+  regions?: { shade: { boundary: { seg: [string, string] }[] } };
 };
 /** 그림 좌표는 소수 넷째 자리에서 끊겨 있다 — 넓이는 상대 오차로 견준다 */
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-4 * Math.abs(b);
@@ -306,40 +323,75 @@ function starAreas(spec: StarSpec) {
   const tri = area([A!, C!, E!]);
   const star = tri + area([B!, D!, F!]) - hex;
   const tip = area([A!, cross(A!, C!, B!, F!), cross(A!, E!, B!, F!)]);
-  const shadeRing = spec.regions.shade.boundary.map((s) => P(s.seg[0]));
-  return { hex, tri, star, tip, shade: area(shadeRing) };
+  const outer = area([A!, B!, C!, D!, E!, F!]);
+  const shade = spec.regions
+    ? area(spec.regions.shade.boundary.map((s) => P(s.seg[0])))
+    : NaN;
+  return {
+    hex,
+    tri,
+    star,
+    tip,
+    outer,
+    rest: star - tri,
+    diff: star - tri,
+    shade,
+  };
 }
+type Areas = ReturnType<typeof starAreas>;
+/** 발문에서 주는 도형 — 색칠한 곳의 이름, 또는 «별이 ACE 보다 넓은 만큼» */
+function givenOf(c: string): keyof Areas {
+  if (c.includes("색칠한 삼각형")) return "tip";
+  if (c.includes("색칠한 정육각형")) return "hex";
+  if (c.includes("색칠한 정삼각형 $ACE$")) return "tri";
+  if (c.includes("색칠한 별 모양")) return "star";
+  if (c.includes("넓이보다")) return "diff";
+  throw new Error(`주는 도형을 못 읽음: ${c}`);
+}
+function askedOf(c: string): keyof Areas {
+  if (c.includes("가운데 정육각형의 넓이는")) return "hex";
+  if (c.includes("정삼각형 $ACE$의 넓이는")) return "tri";
+  if (c.includes("별 모양 전체의 넓이는")) return "star";
+  if (c.includes("정육각형 $ABCDEF$의 넓이는")) return "outer";
+  if (c.includes("뺀 부분의 넓이는")) return "rest";
+  throw new Error(`묻는 도형을 못 읽음: ${c}`);
+}
+const gOf = (c: string) =>
+  Number(grab(/\$(\d+)\\,\\mathrm\{cm\}\^\{2\}\$(?:일 때| 넓을 때)/, c)[1]);
 
 describe("M1-122 · 정육각형 안의 별", () => {
-  it("그림의 꼭짓점 좌표로 넓이를 재어 색칠한 곳에 대한 비로 구한 값이 정답", () => {
+  it("그림의 꼭짓점 좌표로 넓이를 재어 주는 도형에 대한 비로 구한 값이 정답 · 색칠한 곳은 주는 도형 그대로", () => {
     for (const p of problems("M1-122")) {
       const s = starAreas(p.figureSpec as unknown as StarSpec);
-      const g = Number(
-        grab(/넓이가 \$(\d+)\\,\\mathrm\{cm\}\^\{2\}\$일 때/, p.content)[1],
-      );
-      const shaded = p.content.includes("색칠한 삼각형") ? s.tip : s.hex;
-      expect(close(s.shade, shaded), p.content).toBe(true);
-      const ask = p.content.includes("가운데 정육각형의 넓이")
-        ? s.hex
-        : p.content.includes("정삼각형 $ACE$의 넓이")
-          ? s.tri
-          : p.content.includes("별 모양 전체의 넓이")
-            ? s.star
-            : NaN;
-      const want = (g * ask) / shaded;
+      const given = givenOf(p.content);
+      if (given === "diff") expect(Number.isNaN(s.shade), p.content).toBe(true);
+      else expect(close(s.shade, s[given]), p.content).toBe(true);
+      const want = (gOf(p.content) * s[askedOf(p.content)]) / s[given];
       expect(
         close(want, latexValue(p.answer.replace(/\$/g, ""))),
         p.content,
       ).toBe(true);
     }
   });
-  it("색칠한 곳을 바꾸면(삼각형 ↔ 정육각형) 답이 바뀐다", () => {
+  it("주는 도형을 다른 것으로 읽으면(조각 ↔ 가운데) 답이 바뀐다", () => {
     for (const b of STAR_CATALOG.built()) {
       const s = starAreas(b.body.figureSpec as unknown as StarSpec);
-      const other = b.tag === "tip" ? s.hex : s.tip;
-      const g = b.body.facts.g!;
-      const count = b.body.facts.count!;
-      expect(close((g * count * s.tip) / other, b.answer), b.key).toBe(false);
+      const given = givenOf(b.body.content);
+      const other = given === "tip" ? s.hex : s.tip;
+      const want = (gOf(b.body.content) * s[askedOf(b.body.content)]) / other;
+      expect(close(want, b.answer), b.key).toBe(false);
+    }
+  });
+  it("«주는 도형 → 묻는 도형»이 모두 다르다 — 넓이만 배로 바꾼 같은 문항이 없다(fix-mid8a)", () => {
+    const pairs = STAR_CATALOG.built().map(
+      (b) => `${givenOf(b.body.content)}→${askedOf(b.body.content)}`,
+    );
+    expect(new Set(pairs).size).toBe(pairs.length);
+  });
+  it("해설의 첫 줄은 평행선 없이 이등변삼각형과 외각으로 작은 삼각형이 정삼각형임을 보인다(동위각 · 엇각을 쓰지 않는다)", () => {
+    for (const b of STAR_CATALOG.built()) {
+      expect(b.body.solution).not.toMatch(/동위각|엇각|parallel/);
+      expect(b.body.solution.split("\n")[0]).toMatch(/외각/);
     }
   });
   it("그림은 정육각형 · 두 정삼각형만 — 넓이를 적은 라벨이 없다", () => {
@@ -396,6 +448,24 @@ describe("M1-123 · 겉면을 칠한 정육면체", () => {
       const got = solveCube(b.body.content, b.tag === "n" ? 1 : 12);
       expect(got).toHaveLength(1);
       expect(got[0], b.key).not.toBe(b.answer);
+    }
+  });
+  it("답이 세 면 · 두 면만 · 한 면만 칠해진 개수 그대로가 아니다(fix-mid8a 28 · 30)", () => {
+    for (const b of CUBE_CATALOG.built()) {
+      const n =
+        b.tag === "n"
+          ? Number(/\$(\d+)\$개씩/.exec(b.body.content)![1])
+          : [...Array(20).keys()].find(
+              (k) =>
+                paint(k)[2] ===
+                Number(
+                  /칠해진 작은 정육면체가 \$(\d+)\$개였다/.exec(
+                    b.body.content,
+                  )![1],
+                ),
+            )!;
+      const c = paint(n);
+      for (const kind of [1, 2, 3]) expect(c[kind], b.key).not.toBe(b.answer);
     }
   });
   it("두 면만 칠해진 수로 주는 꼴은 해설이 모서리의 개수로 나눠 한 모서리의 개수를 구한다", () => {

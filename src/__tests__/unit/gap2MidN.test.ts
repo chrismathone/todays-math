@@ -229,12 +229,13 @@ describe("midN — 글 · 단원의 도구", () => {
 
 function solveBall(c: string, dr = 0): number {
   const r1 = num(
-    /반지름의 길이가 \$(\d+)\\,\\mathrm\{cm\}\$인 공 모양의 \S+ A/,
+    /반지름의 길이가 \$(\d+)\\,\\mathrm\{[cm]m\}\$인 공 모양의 \S+ A/,
     c,
   );
   const p1 = num(/A는 한 개에 \$(\d+)\$원/, c);
   const r2 =
-    num(/반지름의 길이가 \$(\d+)\\,\\mathrm\{cm\}\$인 공 모양의 \S+ B/, c) + dr;
+    num(/반지름의 길이가 \$(\d+)\\,\\mathrm\{[cm]m\}\$인 공 모양의 \S+ B/, c) +
+    dr;
   const vol = (r: number) => (4 / 3) * Math.PI * r ** 3;
   if (c.includes("몇 배")) {
     const p2 = num(/B는 한 개에 \$(\d+)\$원/, c);
@@ -255,6 +256,14 @@ describe("M1-127 · 두 공 모양의 값과 부피", () => {
   it("큰 공의 반지름을 바꾸면 답이 바뀐다", () => {
     for (const b of BALL_CATALOG.built())
       expect(near(solveBall(b.body.content, 1), b.answer), b.key).toBe(false);
+  });
+  it("배수를 없애면(반지름의 비 · 값의 비) 같은 줄이 없다 — 값 꼴은 반지름의 비가 모두 다르다(fix-mid8a)", () => {
+    const keys = BALL_CATALOG.built().map((b) => {
+      const f = b.body.facts;
+      const k = f.r2! / f.r1!;
+      return b.tag === "ratio" ? `r|${k}|${f.p2! / f.p1!}` : `p|${k}`;
+    });
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 
@@ -327,6 +336,27 @@ describe("M1-132 · 구멍을 뚫어 늘어나는 겉넓이", () => {
     for (const b of HOLE_CATALOG.built())
       expect(solveHole(b.body.content, 0.1), b.key).not.toBe(b.answer);
   });
+  it("윗면과 아랫면에서 없어지는 넓이를 빼지 않으면 답이 틀리고, 모든 길이를 같은 배로 늘린 줄이 없다(fix-mid8a)", () => {
+    const norm = new Set<string>();
+    for (const b of HOLE_CATALOG.built()) {
+      const f = b.body.facts;
+      const wallsOnly = Math.ceil(f.need! / (4 * f.b! * f.h!) - 1e-9);
+      expect(wallsOnly, b.key).not.toBe(b.answer);
+      const g = [f.p!, f.q!, f.h!, f.b!].reduce(function gcd(x, y): number {
+        return y ? gcd(y, x % y) : x;
+      });
+      norm.add(
+        `${f.p! / g}|${f.q! / g}|${f.h! / g}|${f.b! / g}|${f.need! / f.S0!}`,
+      );
+    }
+    expect(norm.size).toBe(HOLE_CATALOG.built().length);
+  });
+  it("구멍끼리 서로 닿지 않고 옆면에도 닿지 않게", () => {
+    for (const b of HOLE_CATALOG.built())
+      expect(b.body.content).toContain(
+        "구멍끼리 서로 닿지 않고 옆면에도 닿지 않게",
+      );
+  });
   it("해설은 부등식을 풀지 않고 나눗셈의 몫과 앞뒤의 수를 견준다", () => {
     for (const b of HOLE_CATALOG.built()) {
       expect(b.body.solution).toMatch(/\\div/);
@@ -358,12 +388,14 @@ function wheelCorners(t: number): number {
   }
   return corners;
 }
-function solveWheel(c: string, dt = 0): number {
+function oAngle(c: string): number {
   const other = /한 예각의 크기가 \$(\d+)\^\{\\circ\}\$인/.exec(c);
-  const t =
-    (other
-      ? 90 - Number(other[1])
-      : num(/크기가 \$(\d+)\^\{\\circ\}\$인 예각/, c)) + dt;
+  return other
+    ? 90 - Number(other[1])
+    : num(/크기가 \$(\d+)\^\{\\circ\}\$인 예각/, c);
+}
+function solveWheel(c: string, dt = 0): number {
+  const t = oAngle(c) + dt;
   const m = wheelCorners(t);
   return c.includes("내각의 크기의 합") ? 180 * (m - 2) : (m * (m - 3)) / 2;
 }
@@ -371,6 +403,16 @@ describe("M1-134 · 한 점 둘레의 직각삼각형", () => {
   it("삼각형을 이어 붙여 꺾이는 점을 세어 구한 값이 정답", () => {
     for (const p of problems("M1-134"))
       expect(solveWheel(p.content), p.content).toBe(ansOf(p));
+  });
+  it("O 에 모이는 각과 묻는 것이 같은 줄이 없고(예각을 어느 쪽으로 주든), 대각선의 답이 꼭짓점의 개수와 다르다(fix-mid8a)", () => {
+    const seen = new Set<string>();
+    for (const b of WHEEL_CATALOG.built()) {
+      const sum = b.body.content.includes("내각의 크기의 합");
+      seen.add(`${oAngle(b.body.content)}|${sum}`);
+      if (!sum)
+        expect(wheelCorners(oAngle(b.body.content)), b.key).not.toBe(b.answer);
+    }
+    expect(seen.size).toBe(WHEEL_CATALOG.built().length);
   });
   it("O 에 모이는 각을 바꾸면(360 을 나누어떨어지게) 답이 바뀐다", () => {
     for (const b of WHEEL_CATALOG.built()) {
@@ -416,25 +458,39 @@ describe("M1-135 · 한 명이 바뀐 뒤의 평균과 처음 중앙값", () => 
 
 // ── M1-136 ──
 
-/** 공간에 점을 촘촘히 찍어 상자 밖 · 바닥 위 · 줄 길이 안의 점이 구에서 차지하는 몫을 잰다 */
-function ropeShare(c: string): { L: number; share: number } {
+const WHERES = [
+  "아래쪽 한 꼭짓점",
+  "위쪽 한 꼭짓점",
+  "아래쪽 한 모서리의 한가운데",
+  "위쪽 한 모서리의 한가운데",
+] as const;
+/**
+ * 공간에 점을 촘촘히 찍어 묶은 점을 중심으로 한 반지름 L 의 구에서
+ * 상자 밖 · 바닥 위의 몫(ok)과 상자 안의 몫(box)을 잰다.
+ */
+function ropeMeasure(
+  c: string,
+  where: string,
+  L: number,
+): { ok: number; box: number } {
   const [w, d, h] = [
     num(/가로, 세로의 길이가 각각 \$(\d+)\\,/, c),
-    num(/각각 \$\d+\\,\\mathrm\{m\}\$, \$(\d+)\\,/, c),
+    num(/각각 \$\d+\\,\\mathrm\{cm\}\$, \$(\d+)\\,/, c),
     num(/높이가 \$(\d+)\\,/, c),
   ];
-  const L = num(/길이가 \$(\d+)\\,\\mathrm\{m\}\$인 줄/, c);
   // 상자는 [0,w]×[0,d]×[0,h] · 바닥은 z=0
-  const tie: [number, number, number] = c.includes("아래쪽 한 꼭짓점")
-    ? [0, 0, 0]
-    : c.includes("위쪽 한 꼭짓점")
-      ? [0, 0, h]
-      : c.includes("아래쪽 한 모서리의 한가운데")
-        ? [w / 2, 0, 0]
-        : [w / 2, 0, h];
+  const tie: [number, number, number] =
+    where === "아래쪽 한 꼭짓점"
+      ? [0, 0, 0]
+      : where === "위쪽 한 꼭짓점"
+        ? [0, 0, h]
+        : where === "아래쪽 한 모서리의 한가운데"
+          ? [w / 2, 0, 0]
+          : [w / 2, 0, h];
   const G = 36;
   let inBall = 0;
   let ok = 0;
+  let box = 0;
   for (let i = 0; i < G; i += 1)
     for (let j = 0; j < G; j += 1)
       for (let k = 0; k < G; k += 1) {
@@ -443,32 +499,84 @@ function ropeShare(c: string): { L: number; share: number } {
         inBall += 1;
         const [x, y, z] = v.map((s, a) => tie[a]! + s * L);
         const inBox = x! > 0 && x! < w && y! > 0 && y! < d && z! > 0 && z! < h;
-        if (!inBox && z! >= 0) ok += 1;
+        if (inBox) box += 1;
+        else if (z! >= 0) ok += 1;
       }
-  return { L, share: ok / inBall };
+  return { ok: ok / inBall, box: box / inBall };
+}
+/** 발문에 적힌 자리를 나온 차례대로 */
+const wheresOf = (c: string) =>
+  [...c.matchAll(/((?:아래쪽|위쪽) 한 (?:꼭짓점|모서리의 한가운데))에 묶/g)]
+    .map((m) => m[1]!)
+    .filter((w) => (WHERES as readonly string[]).includes(w));
+const ballVol = (L: number) => (4 / 3) * Math.PI * L ** 3;
+/** 발문만 읽어 답을 낸다 — swap 이면 «남는 몫» 대신 «상자의 몫»을 쓴다(핵심 실수) */
+function solveRope(c: string, swap = false): number {
+  const pick = (m: { ok: number; box: number }) => (swap ? m.box : m.ok);
+  if (c.includes("줄의 길이는 몇")) {
+    const V = num(/부피가 \$(\d+)\\pi\\,/, c) * Math.PI;
+    const [w] = wheresOf(c);
+    const hit: number[] = [];
+    for (let L = 1; L <= 20; L += 1) {
+      const m = ropeMeasure(c, w!, L);
+      if (Math.abs(ballVol(L) * pick(m) - V) / V < 0.015) hit.push(L);
+    }
+    return hit.length === 1 ? hit[0]! : NaN;
+  }
+  const L = num(/(?:길이가|줄의 길이는) \$(\d+)\\,\\mathrm\{cm\}\$/, c);
+  const ws = wheresOf(c);
+  if (c.includes("부피의 차")) {
+    const [a, b] = ws.map((w) => pick(ropeMeasure(c, w, L)));
+    return ballVol(L) * Math.abs(a! - b!);
+  }
+  if (c.includes("몇 배")) {
+    const [a, b] = ws.map((w) => pick(ropeMeasure(c, w, L)));
+    return a! / b!;
+  }
+  return ballVol(L) * pick(ropeMeasure(c, ws[0]!, L));
 }
 describe("M1-136 · 줄에 묶인 공이 움직이는 공간", () => {
-  it("점을 찍어 잰 구의 몫으로 구한 부피가 정답과 1% 안에서 같고, 그 몫은 8분의 몇이다", () => {
+  it("점을 찍어 잰 구의 몫으로 구한 값이 정답과 1.5% 안에서 같다(부피 · 차 · 몇 배 · 줄의 길이)", () => {
     for (const p of problems("M1-136")) {
-      const { L, share } = ropeShare(p.content);
-      const want = (4 / 3) * Math.PI * L ** 3 * share;
-      expect(Math.abs(want - ansOf(p)) / ansOf(p), p.content).toBeLessThan(
-        0.01,
+      const got = solveRope(p.content);
+      expect(Math.abs(got - ansOf(p)) / ansOf(p), p.content).toBeLessThan(
+        0.015,
       );
     }
   });
-  it("묶은 자리가 넷 다 있고, 자리마다 답의 몫이 다르다", () => {
-    const shares = new Map<string, number>();
+  it("상자가 차지하는 몫과 남는 몫을 바꾸어 생각하면 답이 틀린다(fix-mid8a)", () => {
     for (const b of ROPE_CATALOG.built()) {
-      const L = b.body.facts.L!;
-      shares.set(
-        /아래쪽|위쪽/.exec(b.body.content)![0] +
-          (b.tag === "corner" ? "꼭짓점" : "모서리"),
-        b.answer / ((4 / 3) * Math.PI * L ** 3),
-      );
+      const got = solveRope(b.body.content, true);
+      expect(
+        Number.isNaN(got) || Math.abs(got - b.answer) / b.answer > 0.05,
+        b.key,
+      ).toBe(true);
     }
-    expect(shares.size).toBe(4);
-    expect(new Set([...shares.values()].map((v) => v.toFixed(4))).size).toBe(4);
+  });
+  it("자리 넷이 다 쓰이고, 줄의 길이만 바꾼 같은 물음이 없다", () => {
+    const all = new Set<string>();
+    const forms = new Set<string>();
+    for (const b of ROPE_CATALOG.built()) {
+      const ws = wheresOf(b.body.content);
+      expect(ws.length, b.key).toBeGreaterThan(0);
+      ws.forEach((w) => all.add(w));
+      const form = b.body.content.includes("부피의 차")
+        ? "차"
+        : b.body.content.includes("몇 배")
+          ? "배"
+          : b.body.content.includes("줄의 길이는 몇")
+            ? "길이"
+            : "부피";
+      forms.add(`${form}|${ws.join("|")}`);
+    }
+    expect(all.size).toBe(4);
+    expect(forms.size).toBe(ROPE_CATALOG.built().length);
+  });
+  it("단위는 cm — 줄의 길이가 상자의 높이보다 길지 않아 «바닥 아래로 내려가지 않는다»", () => {
+    for (const b of ROPE_CATALOG.built()) {
+      expect(b.body.content).not.toMatch(/\\mathrm\{m\}/);
+      expect(b.body.solution).not.toMatch(/바닥에 닿지 않는다/);
+    }
   });
 });
 
@@ -502,6 +610,21 @@ describe("M1-138 · 면과 꼭짓점의 개수", () => {
   it("입체도형마다 면 · 꼭짓점을 세어 견준 개수가 정답", () => {
     for (const p of problems("M1-138"))
       expect(solveFace(p.content), p.content).toBe(ansOf(p));
+  });
+  it("«많은 것»을 묻는 줄은 정십이면체와 정이십면체를 바꾸어 외우면 답이 틀린다(fix-mid8a)", () => {
+    for (const b of FACE_CATALOG.built().filter((x) => x.tag === "more")) {
+      const list = b.body.content.split("\n").at(-1)!.split(", ");
+      const swapped = list.filter((s) => {
+        const [F, V] =
+          s === "정십이면체"
+            ? [20, 12]
+            : s === "정이십면체"
+              ? [12, 20]
+              : faceOf(s);
+        return V > F;
+      }).length;
+      expect(swapped, b.key).not.toBe(b.answer);
+    }
   });
   it("묻는 것을 바꾸면(같다 ↔ 많다) 답이 바뀌는 문항이 절반 넘게 있다", () => {
     let moved = 0;
@@ -563,28 +686,52 @@ describe("M1-140 · 삼각형 단면", () => {
     }
     expect(seen.has("반구") && seen.has("원뿔대")).toBe(true);
   });
+  it("줄마다 정육면체나 오각기둥이 있어 «한 꼭짓점 둘레를 비스듬히 자른다»를 판단해야 한다(fix-mid8a)", () => {
+    for (const b of CUT_CATALOG.built()) {
+      const list = b.body.content.split("\n").at(-1)!.split(", ");
+      expect(
+        list.includes("정육면체") || list.includes("오각기둥"),
+        b.key,
+      ).toBe(true);
+    }
+  });
+  it("원기둥은 «밑면에 수직인 평면», 원뿔대는 «두 모선을 지나는 평면»으로 까닭을 쓴다(fix-mid8a)", () => {
+    for (const b of CUT_CATALOG.built()) {
+      if (b.body.content.includes("원기둥"))
+        expect(b.body.solution).toMatch(/원기둥: 밑면에 수직인 평면/);
+      if (b.body.content.includes("원뿔대"))
+        expect(b.body.solution).toMatch(/원뿔대: 두 모선을 지나는 평면/);
+      expect(b.body.solution).not.toMatch(
+        /회전축을 지나는 평면으로 자르면 (직사각형|사다리꼴)/,
+      );
+    }
+  });
 });
 
 // ── M1-142 ──
 
 /** h 시 a 분 0 초 — 두 바늘이 이루는 작은 쪽 각 */
-function handAngle(h: number, a: number): number {
-  const hour = ((h % 12) * 30 + a * 0.5) % 360;
+/** h 시 a 분 0 초 — 두 바늘이 이루는 작은 쪽 각(stop 이면 시침이 정각 자리에 멈춰 있다고 본다) */
+function handAngle(h: number, a: number, stop = false): number {
+  const hour = ((h % 12) * 30 + (stop ? 0 : a * 0.5)) % 360;
   const minute = (a * 6) % 360;
   const d = Math.abs(hour - minute);
   return d > 180 ? 360 - d : d;
 }
-function solveClock(c: string, dh = 0): number {
-  const h = num(/시계가 \$(\d+)\$시 정각/, c) + dh;
-  const obtuse = c.includes("둔각");
-  for (let a = 1; a < 60; a += 1) {
-    const g = handAngle(h, a);
-    if (obtuse ? g > 90 : g < 90) return a;
-  }
+/** 발문의 기준 — 둔각이면 90° 보다 큼, «θ° 보다 커지는 · 작아지는» */
+function clockRule(c: string): (g: number) => boolean {
+  if (c.includes("둔각이 되는 때")) return (g) => g > 90;
+  const th = num(/처음으로 \$(\d+)\^\{\\circ\}\$보다/, c);
+  return c.includes("보다 커지는") ? (g) => g > th : (g) => g < th;
+}
+function solveClock(c: string, dh = 0, stop = false): number {
+  const h = num(/^\$(\d+)\$시 정각부터/, c) + dh;
+  const ok = clockRule(c);
+  for (let a = 1; a < 60; a += 1) if (ok(handAngle(h, a, stop))) return a;
   return NaN;
 }
 describe("M1-142 · 시침과 분침", () => {
-  it("분마다 두 바늘의 자리를 재어 처음으로 둔각 · 예각이 되는 분이 정답", () => {
+  it("분마다 두 바늘의 자리를 재어 처음으로 기준을 넘는 분이 정답", () => {
     for (const p of problems("M1-142"))
       expect(solveClock(p.content), p.content).toBe(ansOf(p));
   });
@@ -592,9 +739,27 @@ describe("M1-142 · 시침과 분침", () => {
     for (const b of CLOCK_CATALOG.built())
       expect(solveClock(b.body.content, 1), b.key).not.toBe(b.answer);
   });
-  it("해설은 90° 가 되는 때를 방정식으로 구하고 그다음 자연수 분을 견준다", () => {
+  it("시침이 멈춰 있다고 보면 답이 틀린다(fix-mid8a)", () => {
+    for (const b of CLOCK_CATALOG.built())
+      expect(solveClock(b.body.content, 0, true), b.key).not.toBe(b.answer);
+  });
+  it("움직일 각(정각의 각에서 기준까지)이 여덟 문항 모두 다르다(fix-mid8a)", () => {
+    const moves = CLOCK_CATALOG.built().map((b) => {
+      const h = num(/^\$(\d+)\$시 정각부터/, b.body.content);
+      const ok = clockRule(b.body.content);
+      // 처음으로 기준을 넘는 때(0.01분 눈금)까지 분침이 시침에 대해 움직인 각 = 11/2 × t
+      let t = 0.01;
+      while (!ok(handAngle(h, t))) t += 0.01;
+      return Math.round((11 / 2) * t);
+    });
+    expect(new Set(moves).size).toBe(moves.length);
+  });
+  it("해설은 기준 각이 되는 때를 방정식으로 구하고 그다음 자연수 분을 견준다", () => {
     for (const b of CLOCK_CATALOG.built()) {
-      expect(b.body.solution).toMatch(/=90\$/);
+      const th = b.body.content.includes("둔각")
+        ? 90
+        : num(/처음으로 \$(\d+)\^\{\\circ\}\$보다/, b.body.content);
+      expect(b.body.solution).toMatch(new RegExp(`=${th}\\$`));
       expect(b.body.solution).toMatch(/\$t=/);
       expect(b.body.solution).toMatch(new RegExp(`\\$${b.answer}\\$분에는`));
     }
@@ -628,19 +793,19 @@ function countCross(groups: readonly number[], n: number): number {
     }
   return pts.size;
 }
+/** «$a$개는 서로 평행하고, 다른 $b$개도 서로 평행하지만 …» — 평행한 묶음의 크기를 나온 차례대로 */
 function groupsOf(sentence: string): number[] {
-  const one = /직선 \$(\d+)\$개가 서로 평행/.exec(sentence);
-  if (one) return [Number(one[1])];
-  const many = /직선 ((?:\$\d+\$개(?:, )?)+)가 묶음마다/.exec(sentence)!;
-  return [...many[1]!.matchAll(/\$(\d+)\$/g)].map((m) => Number(m[1]));
+  return [
+    ...sentence.matchAll(/\$(\d+)\$개(?:는|가|도) (?:모두 )?서로 평행/g),
+  ].map((m) => Number(m[1]));
 }
 function solveCross(c: string, dn = 0): number {
   const n = num(/서로 다른 직선 \$(\d+)\$개/, c) + dn;
   if (c.includes("두 가지")) {
-    const first = /첫째는 ([^.]*)\./.exec(c)![1]!;
-    const second = /둘째는 ([^.]*)\./.exec(c)![1]!;
+    const [, rest] = c.split("첫째 경우에는");
+    const [first, second] = rest!.split("둘째 경우에는");
     return Math.abs(
-      countCross(groupsOf(first), n) - countCross(groupsOf(second), n),
+      countCross(groupsOf(first!), n) - countCross(groupsOf(second!), n),
     );
   }
   return countCross(groupsOf(c), n);
@@ -649,6 +814,15 @@ describe("M1-146 · 평행한 직선의 묶음과 교점", () => {
   it("직선을 실제로 그어 센 교점의 개수가 정답", () => {
     for (const p of problems("M1-146"))
       expect(solveCross(p.content), p.content).toBe(ansOf(p));
+  });
+  it("묶음마다 평행한 직선의 수만큼 빼면 답이 틀린다(fix-mid8a)", () => {
+    for (const b of CROSS_CATALOG.built().filter((x) => x.tag === "groups")) {
+      const n = num(/서로 다른 직선 \$(\d+)\$개/, b.body.content);
+      const g = groupsOf(b.body.content);
+      expect((n * (n - 1)) / 2 - g.reduce((s, a) => s + a, 0), b.key).not.toBe(
+        b.answer,
+      );
+    }
   });
   it("평행하지 않은 직선을 하나 더하면 답이 바뀐다(차를 묻는 꼴은 두 배치 모두에 더해 같을 수 있어 뺀다)", () => {
     for (const b of CROSS_CATALOG.built().filter((x) => x.tag === "groups"))
