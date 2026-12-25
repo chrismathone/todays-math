@@ -6,6 +6,7 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { capSubsetCount } from "./cap-subset-count";
 import { divisorCapGcd } from "./divisor-cap-gcd";
 import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     symdiffVennSum,
     multipleOpsExplain,
     symdiffShadeExpression,
+    capSubsetCount,
   ],
 };
