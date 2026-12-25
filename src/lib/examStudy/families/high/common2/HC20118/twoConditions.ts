@@ -406,8 +406,8 @@ export const twoConditions = spec<Args>({
         if (A !== 0)
           firstAlt0 =
             A > 0 && B >= 0
-              ? ` 첫 식에서 $n$을 $m$으로 나타내어 거리의 식에 넣으면 $|${inner}|=${s.T}$이고, $m>0$이면 $${inner}>0$이므로 $${inner}=${A * keep0[0] + B}$만 풀어도 만점이다.`
-              : ` 첫 식에서 $n$을 $m$으로 나타내어 거리의 식에 넣으면 $|${inner}|=${s.T}$이고, $${inner}=${A * drop0[0] + B}$이면 $m=${drop0[0]}$이 양수가 아니므로 $${inner}=${A * keep0[0] + B}$만 풀어도 만점이다.`;
+              ? ` 첫 식에서 $n$을 $m$으로 나타내어 거리의 식에 넣으면 $|${inner}|=${s.T}$이고, $m>0$이면 $${inner}>0$이므로 $${inner}=${A * keep0[0] + B}$만 풀어 $m=${keep0[0]}$을 구해도 만점이다.`
+              : ` 첫 식에서 $n$을 $m$으로 나타내어 거리의 식에 넣으면 $|${inner}|=${s.T}$이고, $${inner}=${A * drop0[0] + B}$이면 $m=${drop0[0]}$이 양수가 아니므로 $${inner}=${A * keep0[0] + B}$만 풀어 $m=${keep0[0]}$을 구해도 만점이다.`;
       }
       c2 = [
         `중심과 직선 $${lineOf(p!, qq!, c2n!)}$ 사이의 거리가 반지름의 길이와 같으므로 $\\dfrac{|${dist}|}{${rootText(n2)}}=${rootText(R)}$, 곧 $|${dist}|=${s.T}$이다. $${dist}=${s.T}$와 $${lhs}=${s.e1}$을 연립하면 ${pairText(P1)}, $${dist}=${-s.T!}$와 연립하면 ${pairText(P2)}이다.`,
@@ -465,8 +465,8 @@ export const twoConditions = spec<Args>({
           c === 0
             ? ` $${free}>0$이므로 $${free}^{2}=${s.d2}$에서 양수인 값만 구해도 만점이다.`
             : c > 0
-              ? ` $${free}>0$이면 $${freeIn}>0$이므로 $${freeIn}=${vk + c}$만 풀어도 만점이다.`
-              : ` $${freeIn}=${vd + c}$이면 $${free}=${vd}$이 양수가 아니므로 $${freeIn}=${vk + c}$만 풀어도 만점이다.`;
+              ? ` $${free}>0$이면 $${freeIn}>0$이므로 $${freeIn}=${vk + c}$만 풀어 $${free}=${vk}$을 구해도 만점이다.`
+              : ` $${freeIn}=${vd + c}$이면 $${free}=${vd}$이 양수가 아니므로 $${freeIn}=${vk + c}$만 풀어 $${free}=${vk}$을 구해도 만점이다.`;
       }
       c2 = [
         `점 $${pt(px!, py!)}$를 지나므로 중심과 이 점 사이의 거리가 $${r}$이다. $${fixed}=${s.dropped!.u}$이면 $${sq(s.dropped!.u)}$에서 $${fsq}=${s.dropped!.neg}$이 되어 실수 $${free}$가 없으므로 버린다. $${fixed}=${keepU}$이면 ${kept} $${free}=${P1[axis === 0 ? 0 : 1]}$ 또는 $${free}=${P2[axis === 0 ? 0 : 1]}$이다.`,
