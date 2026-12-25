@@ -69,8 +69,11 @@ function signSlip(...x: Args) {
   const n = intsIn(L, U).length;
   const onX = intsIn(-L, U);
   const onY = intsIn(L, -U);
-  const xText = `$${aff(al, X)}>0$에서 $${X}$를 옮길 때 부호를 바꾸지 않아 $${al === 1 ? "a" : `${al}a`}>${X}$, $a>${ft(-L)}$로 놓았다.`;
-  const yText = `$${aff(be, Y)}>0$에서 $${Y}$를 옮길 때 부호를 바꾸지 않아 $${be === -1 ? "-a" : `${be}a`}>${Y}$, $a<${ft(-U)}$로 놓았다.`;
+  // 옮긴 식과 푼 식이 같은 글이면(계수가 1) 한 번만 쓴다(재검토 HC20104b-1)
+  const both = (moved: string, solved: string) =>
+    moved === solved ? `$${solved}$` : `$${moved}$, $${solved}$`;
+  const xText = `$${aff(al, X)}>0$에서 $${X}$를 옮길 때 부호를 바꾸지 않아 ${both(`${al === 1 ? "a" : `${al}a`}>${X}`, `a>${ft(-L)}`)}로 놓았다.`;
+  const yText = `$${aff(be, Y)}>0$에서 $${Y}$를 옮길 때 부호를 바꾸지 않아 ${both(`${be === -1 ? "-a" : `${be}a`}>${Y}`, `a<${ft(-U)}`)}로 놓았다.`;
   const tail = (lo: number, hi: number, c: number) =>
     lo < hi
       ? ` 그러면 공통부분이 $${ft(lo)}<a<${ft(hi)}$가 되어 정수 $a$의 개수를 $${c}$로 답했다.`

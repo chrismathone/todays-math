@@ -3,14 +3,14 @@
 가지 `BIGSHOL/bank-high-common2-hc20104-20261224`(바탕 `chrismathone/bank-high-common2-base-20261224`). 코드는
 `src/lib/examStudy/families/high/common2/HC20104/` 한 폴더. 문항은 모두 만들기 함수가 짓고 DB 적재는 하지 않았다.
 
-## 1. 지금 문항 — 29유형 250문항 (재검토 HC20104a 반영 뒤 · 목표 약 300)
+## 1. 지금 문항 — 29유형 246문항 (재검토 HC20104b 반영 뒤 · 목표 약 300)
 
 | 난이도 | 유형(키 · 수) |
 |---|---|
-| 기본 | 4-1 centroid 10 · 4-2 vertex-from-centroid 6 · 4-3 origin-centroid 10 · 4-4 centroid-on-axis 10 · 4-5 median-point 10 · 4-9 midpoints-centroid 4 |
+| 기본 | 4-1 centroid 10 · 4-2 vertex-from-centroid 6 · 4-3 origin-centroid 8 · 4-4 centroid-on-axis 10 · 4-5 median-point 10 · 4-9 midpoints-centroid 4 |
 | 응용 | 4-6 midpoint-vertices(서술) 10 · 4-7 centroid-distance(서술) 8 · 4-8 parallelogram-centroid 10 · 4-10 median-length 10 · 4-11 letters-in-centroid 10 · 4-12★ origin-distance 7 · 4-13 midpoints-distance(서술) 6 · 4-14★ quadrant-count(서술) 10 · 4-15 centroid-area(서술) 9 |
 | 심화하 | 4-16★ sum-squares-min(객) 8 · 4-17 equidistant-centroid 10 · 4-18 median-theorem 10 · 4-19★ sum-squares-essay(서술) 8 · 4-20 division-triangle(서술) 9 · 4-21★ axis-min(객) 10 · 4-24 parallelogram-area 10 |
-| 심화중 | 4-22 centroid-squares 9 · 4-23 angle-bisector 8 · 4-25★ min-constant(서술) 4 · 4-26★ axis-range(객) 4 · 4-27 two-centroids 10 · 4-28 area-max 10 |
+| 심화중 | 4-22 centroid-squares 9 · 4-23 angle-bisector 8 · 4-25★ min-constant(서술) 4 · 4-26★ axis-range(객) 4 · 4-27 two-centroids 10 · 4-28 area-max 8 |
 | 심화상 | 4-29★ quadrant-distance 10 |
 
 같은 판단 묶음(`bundle`, 40 상한): «PA²+PB²+PC²» 4-16 · 4-19 · 4-21 · 4-25 · 4-26 = 34, «중선의 2:1» 4-5 · 4-10 ·
@@ -52,6 +52,20 @@
   ① ~ ⑤ 두 개씩이다(앞 판은 ② 3 · ③ 4 · ④ 3).
 - 고친 유형은 each 를 열로 적은 것이 많다(4-3 · 4-4 · 4-12 · 4-14 · 4-15 · 4-16 · 4-19 · 4-20 · 4-23 · 4-25 · 4-26 · 4-28 · 4-29).
   다른 유형의 문항은 글자까지 그대로다. 서술형 64문항 높이는 모두 228.6mm 이하(가장 긴 것 4-19 의 222.4mm).
+
+### 재검토 HC20104b 의 고침 (총괄 msg_02fa01ee104d 1 ~ 5)
+
+- 1 · 4-14 quadrant-count 기준 2 흔한 오류: 계수가 1 이라 옮긴 식과 푼 식이 같은 글이면 한 번만 쓴다(`signSlip` 의 `both`).
+  122 · 126 · 129 가 바뀌었다. 차시 전체에서 «$식$, $같은 식$» 이 0 이다(앞 판 6곳 — 세 문항의 글과 자료).
+- 2 · 4-25 min-constant 기준 1 · 2 의 만점 문장 «이 식은» → «$x$에 대한 식은» · «$y$에 대한 식은»(237 ~ 240).
+- 3 · 4-28 area-max: 208 을 빼고 209 · 211 · 213 · 215 의 범위를 검토의 표대로 좁혔다(답을 다시 세어 16 · 35/3 · 55/6 · 5).
+  215 의 «-2 이상 0 이하»는 «주어진 수에 0 이 있다» 거름에 걸려 «-2 이상 1 이하»로 했다(답 5 같음). 아홉이면 갈래 둘(안 다섯 ·
+  밖 넷)에서 한 갈래가 절반을 넘어 고르는 틀이 하나를 버리므로 217 도 뺐다. 여덟 가운데 두 끝만 견줌 · 꼭짓점을 늘 넣음 ·
+  최저점만 봄이 넷씩 맞는다. 해설의 «범위 밖» · 견주는 문장은 만들기 함수가 새 범위로 다시 쓴다.
+- 4 · 4-13 midpoints-distance 기준 2 의 허용 풀이에 «두 점 G, E 사이의 거리를 구해 AG=2GE 로 구해도 된다»를 더했다(115 ~ 120).
+- 5 · 4-3 origin-centroid: 20 을 뺐다(15 와 x · y 를 맞바꾸고 부호를 바꾸면 같다). 같은 갈래 상한으로 마지막 «수를 더한 좌표»
+  A(a−2, 4) · B(6, b−1) · C(−3, 5) 도 빠져 8 이다.
+- 바뀐 서술형의 높이(가장 긴 것): 4-13 162.5mm · 4-25 218mm · 4-14 206.7mm.
 
 ## 3. 설계(붙임 1 §4)에서 아직 안 지은 유형
 
