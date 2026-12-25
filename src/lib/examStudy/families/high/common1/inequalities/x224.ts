@@ -155,6 +155,89 @@ function mark(
   const line = item.steps[at] as Mark;
   return remark(item, at, part, set ? text : `${line[part] as string} ${text}`);
 }
+/* ── 2026-12-25 별책 높이(풀이 한 항목 228.6mm) ──
+ * 채점 줄의 만점 문장은 별책에 풀이 줄 · «기준» · «만점»으로 세 번 찍힌다. 그래서 원문을 둘로 가른다 — 셈은 배점 없는
+ * 풀이 줄로 앞에 두고, 만점 문장에는 까닭 한 줄과 결론만 둔다. 같은 식이 두 줄에 겹쳐 나오지 않게 한다.
+ * 꼴이 맞지 않으면 손대지 않는다(고르는 단계도 patch 를 지나므로 던지지 않는다). */
+type Cut = (full: string) => readonly [pre: string | null, full: string] | null;
+/** 만점 문장이 re 에 맞는 채점 줄을 cut 으로 가른다(풀이 줄은 그 채점 줄 바로 앞에). */
+function split(item: HighCase, re: RegExp, cut: Cut): HighCase {
+  const at = item.steps.findIndex(
+    (l) => typeof l !== "string" && re.test(l[0] as string),
+  );
+  if (at < 0) return item;
+  const got = cut((item.steps[at] as Mark)[0] as string);
+  if (!got) return item;
+  const [pre, full] = got;
+  const next = remark(item, at, 0, fitJosa(full));
+  return pre
+    ? {
+        ...next,
+        steps: [
+          ...next.steps.slice(0, at),
+          fitJosa(pre),
+          ...next.steps.slice(at),
+        ],
+      }
+    : next;
+}
+/**
+ * 두 부등식을 푸는 줄: 이항하여 정리한 식은 풀이 줄로, x의 계수로 나누어 얻은 해는 만점 문장으로. 나눌 것이 없는
+ * 부등식은 정리한 식이 해이므로 풀이 줄에만 적는다.
+ */
+const solveCut: Cut = (full) => {
+  const segs = full
+    .split(/(?=(?:첫째|둘째|셋째) 부등식)/)
+    .filter((s) => /^(첫째|둘째|셋째) 부등식/.test(s));
+  if (segs.length < 2) return null;
+  const pre: string[] = [];
+  const sols: string[] = [];
+  let neg = false;
+  for (const s of segs) {
+    const name = s.slice(0, 2);
+    const sol = s.match(/\$[^$]+\$/g)?.at(-1);
+    const rearr =
+      /정리하면 (\$[^$]+\$)/.exec(s)?.[1] ??
+      /부등식은 (\$[^$]+\$)(?:으로|로) 정리되고/.exec(s)?.[1];
+    if (!sol || !rearr || !/^\$x/.test(sol)) return null;
+    // 해는 모두 만점 문장에 둔다(검산이 채점 줄의 중간값으로 두 해를 본다).
+    sols.push(`${name} 부등식의 해는 ${sol}`);
+    if (rearr !== sol) {
+      pre.push(`${name} 부등식은 ${rearr}`);
+      neg ||= /음수/.test(s);
+    }
+  }
+  if (!pre.length) return null;
+  return [
+    `이항하여 정리하면 ${pre.join(", ")}이다.`,
+    `양변을 $x$의 계수로 나누어 정리하면${neg ? "(음수로 나누면 부등호의 방향이 바뀐다)" : ""} ${sols.join(", ")}이다.`,
+  ];
+};
+/** «$조건$에서 양변에 …이고, …이고, …$a$의 범위이다.»: 앞의 셈은 풀이 줄로, 마지막 걸음과 결론은 만점 문장으로 */
+const letterCut: Cut = (full) => {
+  const steps = full.split("이고, ");
+  const end = full.match(/\$[^$]+\$/g)?.at(-1);
+  if (
+    !/^\$[^$]+\$에서 양변/.test(full) ||
+    steps.length < 2 ||
+    !end ||
+    !/^\$a/.test(end)
+  )
+    return null;
+  return [`${steps.slice(0, -1).join("이고, ")}이다.`, steps.at(-1)!];
+};
+/** 갈라 쓰며 풀이 줄이 하나 늘어난 유형: 맨 앞의 안내 줄(re)을 뺀다(풀이 줄 수는 그대로). */
+function noLead(item: HighCase, re: RegExp): HighCase {
+  const first = item.steps[0];
+  return typeof first === "string" && re.test(first) && item.steps.length > 5
+    ? { ...item, steps: item.steps.slice(1) }
+    : item;
+}
+/** «…이다. 이를 $a$에 대하여 풀면 …»: 앞 문장을 가리키는 문장을 한 문장으로 잇는다 */
+const joinCut: Cut = (full) =>
+  full.includes("이다. 이를 ")
+    ? [null, full.replace("이다. 이를 ", "이고, ")]
+    : null;
 function farCount(A: Lin, B: Lin, k: number) {
   for (let v = -90; v <= 90; v++) {
     if (Math.abs(v) <= 30) continue;
@@ -260,7 +343,8 @@ const unrepeat = (t: string) =>
   t.replace(
     /^(\$[^$]+\$)일 때 (.*)에서 (\$[^$]+\$)이므로 \3이다\.$/,
     (_, w: string, mid: string, r: string) =>
-      `${w}일 때 ${mid}에서 ${r}이고, 이 범위는 모두 ${w}를 만족시킨다.`,
+      // 별책 높이: 경우의 조건 식을 다시 쓰지 않는다(같은 식이 겹친다).
+      `${w}일 때 ${mid}에서 ${r}이고, 이 범위는 모두 이 경우의 조건 안에 든다.`,
   );
 /** 글이 길어지지 않게: x의 계수가 같지 않고, 좌변의 상수항과 우변의 상수항 중 하나는 0이다 */
 function plain(...Ls: Lin[]): string | false {
@@ -282,6 +366,175 @@ function small(...Ls: Lin[]): string | false {
   return false;
 }
 
+/** no-integer-solution-range 의 기준 2 손질(2026-12-24 재검토 55 ~ 57). 고를 때도 이 글로 판정한다. */
+function noIntegerText(item: HighCase, L1: Lin): HighCase {
+  const i = item.steps.findIndex(
+    (l) =>
+      typeof l === "string" && /^첫째 부등식의 해는 .*열려 있으므로/.test(l),
+  );
+  const line = item.steps[i];
+  const next = item.steps[i + 1];
+  if (i < 0 || typeof line !== "string" || typeof next === "string")
+    return item;
+  const m =
+    /^\$([^$]+)\$에 속하는 가장 큰 정수 \$(-?\d+)\$이 첫째 부등식의 해에 속하지 않아야 하므로 \$([^$]+)\$이다\.$/.exec(
+      next[0] as string,
+    );
+  if (!m) throw Error(`기준 2 의 글을 읽지 못했습니다: ${next[0]}`);
+  const [, sol, top, cond] = m;
+  const M = Number(top);
+  const moved = remark(
+    reline(
+      item,
+      i,
+      `둘째 부등식의 해 $${sol}$에 속하는 정수는 큰 것부터 $${M}, ${M - 1}, ${M - 2}, \\cdots$이다.`,
+    ),
+    i + 1,
+    0,
+    `첫째 부등식의 해는 오른쪽으로 열려 있으므로 둘째 부등식의 해 $${sol}$에 속하는 가장 큰 정수 $${M}$이 첫째 부등식의 해에 속하지 않으면 된다. 끝점이 $${M}$과 같으면 $${M}$이 해에 ${closed(L1) ? "속하므로" : "속하지 않으므로"} $${cond}$이다.`,
+  );
+  const marked = mark(
+    moved,
+    /가장 큰 정수 .*속하지 않으면 된다/,
+    1,
+    `식은 세웠으나 끝점이 $${M}$과 같은 경우를 따지지 않은 것도 이 부분 점수로 본다.`,
+  );
+  return marked;
+}
+/** integer-set-two-letters: 검토 85 ~ 89 — 정수를 바로 넣는 맞는 풀이가 기준 1 의 점수를 잃지 않게 한다. */
+const integerSetText = (item: HighCase) =>
+  mark(
+    item,
+    /./,
+    2,
+    "부등식을 풀지 않고 각 부등식의 해가 어느 쪽으로 열려 있는지 밝힌 뒤, 양 끝의 정수와 그 바로 바깥의 정수를 넣어 참 · 거짓의 조건을 세워도 이 기준의 점수를 준다.",
+  );
+/** two-moving-lower-ends: 검토 134 ~ 138 의 글(고를 때도 이 글로 판정한다). */
+function twoMovingText(item: HighCase): HighCase {
+  const plainer = {
+    ...item,
+    steps: item.steps.map((s) =>
+      typeof s === "string"
+        ? unrepeat(s)
+        : ([unrepeat(s[0]), ...s.slice(1)] as unknown as Marked),
+    ),
+  };
+  const cased = fold(fold(plainer, /일 때 \$/), /일 때 \$/);
+  return mark(
+    mark(
+      mark(
+        mark(
+          cased,
+          /두 경우를 합치면/,
+          1,
+          "한 경우의 범위만 바르게 구했거나, 두 경우의 범위는 각각 구했으나 합치지 못했다.",
+          true,
+        ),
+        /를 풀면 .*왼쪽 끝은/,
+        2,
+        "끝점을 견주지 않고 «가장 작은 정수인 해는 첫째 · 둘째 부등식을 모두 만족시키고, 바로 앞의 정수는 적어도 하나를 만족시키지 않는다»는 조건으로 $a$의 범위를 바로 구해도 된다. 두 부등식을 빠짐없이 다루면 이 기준과 다음 기준의 점수를 함께 준다.",
+      ),
+      /^공통부분의 정수는/,
+      2,
+      "앞 기준에 적은 대로 정수를 바로 넣어 조건을 세웠으면 이 기준의 점수도 준다.",
+    ),
+    /두 경우를 합치면/,
+    2,
+    "정수를 바로 넣어 푼 경우에는 «또는»으로 이어진 조건을 풀어 구한 범위를 본다.",
+  );
+}
+/**
+ * two-moving-lower-ends 의 별책 높이 손질(2026-12-25, 228.6mm). 고르는 것은 이 손질 전의 글(`twoMovingText`)로 한다.
+ * - 세 부등식을 푸는 풀이 줄은 발문의 식을 다시 쓰지 않고, 나누는 부등식만 정리한 식을 적는다.
+ * - 기준 3 은 경우마다 푸는 셈(조건과의 공통부분까지)을 풀이 줄로 앞에 두고, 만점 문장에는 경우마다 구한 범위와
+ *   합친 범위만 둔다. 기준의 만점 문장은 지면에 세 번(풀이 · 기준 · 만점) 찍히고 풀이 줄은 한 번 찍힌다.
+ */
+const caseCut: Cut = (full) => {
+  const at = full.lastIndexOf(" 두 경우를 합치면 ");
+  if (at < 0) return null;
+  const last = full.slice(at + 1);
+  const cases = full.slice(0, at).split(/(?<=\.) (?=\$[^$]+\$일 때 )/);
+  if (cases.length !== 2) return null;
+  // [가운데에 올 때, 끝에 올 때]
+  const pre: [string, string][] = [];
+  const got: { R: string }[] = [];
+  for (const c of cases) {
+    const m = /^(\$[^$]+\$)일 때 (\$[^$]+\$)에서 (.*)$/.exec(c);
+    if (!m) return null;
+    const [, C, E, rest] = m;
+    const a =
+      /^(\$[^$]+\$)이고, 이 범위는 모두 이 경우의 조건 안에 든다\.$/.exec(rest);
+    const b = /^(\$[^$]+\$)이므로 (\$[^$]+\$)이다\.$/.exec(rest);
+    if (a) {
+      const s = `${C}일 때 ${E}을 풀면 ${a[1]}이고 이 범위는 조건 안에 `;
+      pre.push([`${s}들며,`, `${s}든다.`]);
+      got.push({ R: a[1] });
+    } else if (b) {
+      const s = `${C}일 때 ${E}을 풀면 ${b[1]}이고 조건과의 공통부분은 ${b[2]}`;
+      pre.push([`${s}이며,`, `${s}이다.`]);
+      got.push({ R: b[2] });
+    } else return null;
+  }
+  const tail = last.replace(/^두 경우를 합치면 /, "");
+  return [
+    `${pre[0][0]} ${pre[1][1]}`,
+    // «조건 안에 든다»는 바로 앞 풀이 줄에 있어 되풀이하지 않는다.
+    `경우의 조건 안에서 구한 범위 ${got.map((g) => g.R).join(", ")}를 합치면 ${tail}`,
+  ];
+};
+function twoMovingHeight(item: HighCase): HighCase {
+  const steps = item.steps.map((l) => {
+    if (
+      typeof l !== "string" ||
+      !/^첫째 부등식 \$/.test(l) ||
+      !/셋째 부등식/.test(l)
+    )
+      return l;
+    const out: string[] = [];
+    for (const s of l.split(/(?=(?:첫째|둘째|셋째) 부등식 \$)/)) {
+      const name = s.slice(0, 2);
+      const sol = s.match(/\$[^$]+\$/g)?.at(-1);
+      const rearr = /정리하면 (\$[^$]+\$)/.exec(s)?.[1];
+      if (!sol || !rearr) return l;
+      if (rearr === sol) {
+        out.push(`${name} 부등식의 해는 ${sol}`);
+        continue;
+      }
+      const d = /양변을 (음수 )?(\$[^$]+\$)(으로|로) 나누면/.exec(s);
+      if (!d) return l;
+      out.push(
+        `${name} 부등식은 ${rearr}에서 양변을 ${d[1] ?? ""}${d[2]}${d[3]} 나누어${d[1] ? " 부등호의 방향을 바꾸면" : ""} ${sol}`,
+      );
+    }
+    return fitJosa(`이항하여 정리하면 ${out.join(", ")}이다.`);
+  });
+  // 기준의 만점 문장은 지면에 세 번(풀이 · 기준 · 만점) 찍히고 풀이 줄은 한 번 찍힌다. 그래서 셈은 풀이 줄로 옮기고
+  // 기준에는 까닭과 결론만 둔다.
+  // 기준 1 의 허용 풀이가 그 줄에서 가장 긴 칸이라 줄 높이를 정한다. 뜻은 그대로 짧게 쓴다(«두 부등식을 빠짐없이»는
+  // 따옴표 안의 조건이 이미 두 부등식을 모두 다룬다).
+  const allowed = retext(
+    { ...item, steps },
+    "두 끝점의 차의 부호로 경우를 나누어도 된다. 끝점을 견주지 않고 «가장 작은 정수인 해는 첫째 · 둘째 부등식을 모두 만족시키고, 바로 앞의 정수는 적어도 하나를 만족시키지 않는다»는 조건으로 $a$의 범위를 바로 구해도 된다. 두 부등식을 빠짐없이 다루면 이 기준과 다음 기준의 점수를 함께 준다.",
+    "끝점의 차의 부호로 나누어도 된다. 끝점을 견주지 않고 «가장 작은 정수인 해는 두 부등식을 모두 만족시키고 바로 앞의 정수는 하나라도 만족시키지 않는다»는 조건으로 $a$의 범위를 바로 구하면 이 기준과 다음 기준의 점수를 함께 준다.",
+  );
+  return split(
+    split(allowed, /^공통부분의 정수는/, countCut),
+    /두 경우를 합치면/,
+    caseCut,
+  );
+}
+/** 기준 2: «공통부분의 정수는 … 연속한 정수» 는 풀이 줄로, 만점 문장은 «정수인 해가 N개이면 …이므로 범위». */
+const countCut: Cut = (full) => {
+  const m =
+    /^(공통부분의 정수는 (\$[^$]+\$)에 속하는 .+ 연속한 정수)이므로,? (\$\d+\$개)이면 (.+)이다\. 이렇게 되려면 (\$[^$]+\$)이다\.$/.exec(
+      full,
+    );
+  if (!m) return null;
+  return [
+    `${m[1]}이다.`,
+    `정수인 해가 ${m[3]}이면 ${m[2]} 안의 ${m[4]}이므로 ${m[5]}이다.`,
+  ];
+};
 export const x224: HighExpansion = {
   lesson: "HC10224",
   same: {},
@@ -341,8 +594,23 @@ export const x224: HighExpansion = {
         plain(L1, L2) ||
         small(L1, L2) ||
         critBad(L1, L2, 3) ||
-        (isUp(L1) !== isUp(L2) && "마주 봄"),
+        (isUp(L1) !== isUp(L2) && "마주 봄") ||
+        // 별책 높이(2026-12-25): 두 끝점이 분수이면 풀이가 228.6mm 를 넘는다(넘은 넷이 모두 이것). 끝점이
+        // 정수(문자의 식이면 분모 1)인 조건만 쓴다. 등호가 답을 가르는 성질 · 갈래는 그대로다.
+        ((endForm(L1).d !== 1 || endAt(L2).d !== 1) && "끝점이 분수"),
       twin: (L1, L2) => keyReal(L1, L2),
+      // 별책 높이(2026-12-25): 두 부등식을 푸는 줄과 a에 대하여 푸는 줄을 가르고, 늘어난 줄만큼 안내 줄을 뺀다.
+      // 고르는 것은 고치기 전의 글로 한다(낸 조건을 그대로 둔다).
+      patch: (item) =>
+        noLead(
+          split(
+            split(item, /정리하면/, solveCut),
+            /^\$[^$]+\$에서 양변/,
+            letterCut,
+          ),
+          /^두 부등식을 각각/,
+        ),
+      pickAs: { patch: (item) => item },
       count: 5,
     }),
     "integer-count-lower-letter": more<[Lin, Lin, number]>({
@@ -385,8 +653,20 @@ export const x224: HighExpansion = {
       branch: "끝점을 포함 / 포함하지 않음",
       load: "끝점의 분모 4 이하",
       each: () => pairs(3000, 15),
-      test: (L1, L2) =>
-        plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향"),
+      test: (L1, L2) => {
+        const bad =
+          plain(L1, L2) || small(L1, L2) || ((!isUp(L1) || isUp(L2)) && "방향");
+        if (bad) return bad;
+        // 별책 높이(2026-12-25): 답의 경계(가장 큰 정수에서 끝점이 되는 a)가 분수이면 a에 대하여 푸는 셈이 길어
+        // 228.6mm 를 넘는다(넘은 하나가 이것). 경계가 정수인 조건만 쓴다.
+        const t = endAt(L2);
+        const top = closed(L2) || t.d !== 1 ? fl(t) : fl(t) - 1;
+        // 첫째 부등식의 끝점이 $\dfrac{-a+8}{2}$ 처럼 분수이면 그 식을 푸는 줄이 하나 더 들어 넘는다(a<10 인
+        // 문항, 230.8mm). 끝점에 분모가 없는 조건만 쓴다.
+        return (
+          (letterFor(L1, top).d !== 1 || endForm(L1).d !== 1) && "경계가 분수"
+        );
+      },
       // 2026-12-24 재검토 57 ↔ 55: 따지는 것은 «가장 큰 정수 하나가 첫째 부등식의 해에 속하지 않는가»뿐이라, 가장 큰
       // 정수와 첫째 부등식의 등호가 같으면 끝점의 식만 다른 같은 문항이다(공개한 문항과도 견준다).
       twin: (L1, L2) => {
@@ -398,40 +678,14 @@ export const x224: HighExpansion = {
       // 2026-12-24 재검토 55 ~ 57: «오른쪽으로 열려 있어 가장 큰 정수만 보면 된다»도 기준 2 에 들고, 기준 2 는
       // 그것만 읽어도 무엇을 가리키는지 알 수 있게 쓴다. 까닭은 한 번씩만(«…므로 …므로»를 쓰지 않는다).
       // 풀이 줄은 다섯 줄 이상이어야 하므로, 앞 줄에는 둘째 부등식의 해에 속하는 정수를 큰 것부터 적는다.
-      patch: (item, L1) => {
-        const i = item.steps.findIndex(
-          (l) =>
-            typeof l === "string" &&
-            /^첫째 부등식의 해는 .*열려 있으므로/.test(l),
-        );
-        const line = item.steps[i];
-        const next = item.steps[i + 1];
-        if (i < 0 || typeof line !== "string" || typeof next === "string")
-          return item;
-        const m =
-          /^\$([^$]+)\$에 속하는 가장 큰 정수 \$(-?\d+)\$이 첫째 부등식의 해에 속하지 않아야 하므로 \$([^$]+)\$이다\.$/.exec(
-            next[0] as string,
-          );
-        if (!m) throw Error(`기준 2 의 글을 읽지 못했습니다: ${next[0]}`);
-        const [, sol, top, cond] = m;
-        const M = Number(top);
-        const moved = remark(
-          reline(
-            item,
-            i,
-            `둘째 부등식의 해 $${sol}$에 속하는 정수는 큰 것부터 $${M}, ${M - 1}, ${M - 2}, \\cdots$이다.`,
-          ),
-          i + 1,
-          0,
-          `첫째 부등식의 해는 오른쪽으로 열려 있으므로 둘째 부등식의 해 $${sol}$에 속하는 가장 큰 정수 $${M}$이 첫째 부등식의 해에 속하지 않으면 된다. 끝점이 $${M}$과 같으면 $${M}$이 해에 ${closed(L1) ? "속하므로" : "속하지 않으므로"} $${cond}$이다.`,
-        );
-        return mark(
-          moved,
-          /가장 큰 정수 .*속하지 않으면 된다/,
-          1,
-          `식은 세웠으나 끝점이 $${M}$과 같은 경우를 따지지 않은 것도 이 부분 점수로 본다.`,
-        );
-      },
+      // 별책 높이(2026-12-25): 두 부등식을 푸는 줄과 a에 대하여 푸는 줄을 가른다. 고르는 것은 높이 손질 전의 글로.
+      patch: (item, L1) =>
+        split(
+          split(noIntegerText(item, L1), /정리되고/, solveCut),
+          /^\$[^$]+\$에서 양변/,
+          letterCut,
+        ),
+      pickAs: { patch: (item, L1) => noIntegerText(item, L1) },
       // 2026-12-24 검토의 열쇠(방향 · 고정된 끝의 소수 부분 — 문자의 일차 치환 · 정수만큼 옮김 · 등호를 지움)를
       // 지나는 조건이 셋이다.
       count: 3,
@@ -801,13 +1055,30 @@ export const x224: HighExpansion = {
         return `${md(letterFor(a, F(lo)))}|${md(letterFor(b, F(hi)))}|${slope(a)}|${slope(b)}|${flags(a, b)}|${hi - lo}`;
       },
       // 검토 85 ~ 89: 정수를 바로 넣는 맞는 풀이가 기준 1 의 점수를 잃지 않게 한다.
+      // 별책 높이(2026-12-25): 두 부등식을 푸는 줄을 가르고, «이를 …에 대하여 풀면»은 앞 문장에 잇는다. 고르는
+      // 것은 높이 손질 전의 글로.
       patch: (item) =>
-        mark(
-          item,
-          /./,
-          2,
-          "부등식을 풀지 않고 각 부등식의 해가 어느 쪽으로 열려 있는지 밝힌 뒤, 양 끝의 정수와 그 바로 바깥의 정수를 넣어 참 · 거짓의 조건을 세워도 이 기준의 점수를 준다.",
+        noLead(
+          split(
+            split(
+              split(
+                retext(
+                  integerSetText(item),
+                  "각 부등식의 해가 어느 쪽으로 열려 있는지 밝힌 뒤, 양 끝의 정수와",
+                  "각 해가 열린 쪽을 밝힌 뒤 양 끝의 정수와",
+                ),
+                /정리(하면|되고)/,
+                solveCut,
+              ),
+              /이다\. 이를 /,
+              joinCut,
+            ),
+            /이다\. 이를 /,
+            joinCut,
+          ),
+          /^두 부등식을 각각/,
         ),
+      pickAs: { patch: (item) => integerSetText(item) },
       count: 5,
     }),
     "moving-window-integer-letters": more<
@@ -895,9 +1166,52 @@ export const x224: HighExpansion = {
         const bad = plain(L2) || small(L2);
         if (bad) return bad;
         const e = endAt(L2);
-        return e.d === 1 && e.n === 2 * k && "경계가 a=k";
+        // 별책 높이(2026-12-25): 수만 있는 부등식의 끝점이 분수이면 228.6mm 를 넘는다(넘은 둘이 모두 이것).
+        if (e.d !== 1) return "끝점이 분수";
+        return e.n === 2 * k && "경계가 a=k";
       },
-      twin: (k, rel, L2) => `${k}|${rel}|${qt(endAt(L2))}|${flags(L2)}`,
+      // 2026-12-25: 두 부등식의 등호만 맞바꾼 것도 같은 문항이다(끝점이 분수인 조건을 걸러 바꿀 때 k=3, 끝점 2 가
+      // 등호만 다르게 둘 들어왔다).
+      twin: (k, rel, L2) => [
+        `${k}|${rel}|${qt(endAt(L2))}|${flags(L2)}`,
+        `등호|${k}|${qt(endAt(L2))}|${isUp(L2)}`,
+      ],
+      // 별책 높이(2026-12-25): «따라서 …»로 앞 문장을 가리키는 문장을 한 문장으로 잇고, a>k 의 까닭을 짧게 쓴다.
+      patch: (item) =>
+        split(
+          split(item, /^\$a=/, (full) => {
+            const m =
+              /^(\$a=[^$]+\$)이면 첫째 부등식의 양변이 모두 \$0\$이 되어, 부등호에 등호가 (있|없)으므로 (.*?)\. 따라서 \$a=[^$]+\$일 때 (.*)$/.exec(
+                full,
+              );
+            if (!m) return null;
+            const [, a, eq, mid, tail] = m;
+            const why =
+              eq === "있"
+                ? mid.replace(/만족시킨다$/, "만족시키므로")
+                : mid.replace(/없다$/, "없으므로");
+            return why === mid
+              ? null
+              : [
+                  null,
+                  `${a}이면 첫째 부등식의 양변이 모두 $0$이 되고 부등호에 등호가 ${eq}어 ${why}, ${tail}`,
+                ];
+          }),
+          /^\$a>/,
+          (full) => {
+            const m =
+              /^(\$a>[^$]+\$)이면 \$[^$]+>0\$이므로 양변을 (\$[^$]+\$)(으로|로) 나누면 (\$[^$]+\$)이다\. 이 해는 (.*)있으므로 공통부분이 항상 있다\.$/.exec(
+                full,
+              );
+            return m
+              ? [
+                  null,
+                  `${m[1]}이면 양변을 양수 ${m[2]}${m[3]} 나누어 ${m[4]}이고, 이 해는 ${m[5]}있어 공통부분이 항상 있다.`,
+                ]
+              : null;
+          },
+        ),
+      pickAs: { patch: (item) => item },
       count: 5,
     }),
     "letter-sign-reciprocal-end": more<[number, Rel, Lin, number]>({
@@ -937,8 +1251,10 @@ export const x224: HighExpansion = {
       branch: "공개한 풀이의 갈래",
       load: "끝점의 분모 4 이하",
       each: () =>
+        // 별책 높이(2026-12-25): 아래 거름(끝점 · 경계가 정수)으로 한 갈래가 모자라 표본을 늘렸다(다섯이 모두
+        // 넘어 모두 바뀐다).
         sample(
-          4000,
+          40000,
           30,
           range(2, 5),
           nz(-3, 3),
@@ -963,48 +1279,36 @@ export const x224: HighExpansion = {
               k,
             ] as [Lin, Lin, Lin, number],
         ),
-      test: (A, B, C) =>
-        plain(A, B, C) ||
-        small(A, B, C) ||
-        ((!isUp(A) || !isUp(B) || isUp(C)) && "방향"),
+      test: (A, B, C) => {
+        const bad =
+          plain(A, B, C) ||
+          small(A, B, C) ||
+          ((!isUp(A) || !isUp(B) || isUp(C)) && "방향");
+        if (bad) return bad;
+        // 별책 높이(2026-12-25): 끝점 · 경계가 분수이면 풀이가 228.6mm 를 넘는다(다섯 모두). 두 아래 끝은
+        // x의 계수로 나누지 않아도 되고(분모 1), 셋째 끝점은 정수이며, a의 계수는 하나가 ±1 이고 다른 하나가
+        // ±3 이하인 조건만 쓴다(±2 이하로는 다섯이 안 나온다). 두 경우로 갈리는 성질은 그대로다.
+        const [a, b] = [endForm(A), endForm(B)];
+        const bs = [Math.abs(a.b), Math.abs(b.b)].sort();
+        if (
+          a.d !== 1 ||
+          b.d !== 1 ||
+          endAt(C).d !== 1 ||
+          bs[0] !== 1 ||
+          bs[1] > 3
+        )
+          return "끝점이 분수";
+        // 답의 끝값(왼쪽 끝이 정수 lo, lo + 1 이 되는 a)이 분수이면 그래도 넘는다(0<a<1/2 · −3<a≤−5/2 —
+        // 231.3 · 232.3mm). 두 끝값이 모두 정수이려면 a의 계수가 ±1 이어야 한다.
+        return bs[1] !== 1 && "답의 끝값이 분수";
+      },
       twin: (A, B, C, k) =>
         `${keyBoth(A, B, true)}|${md(endAt(C))}|${flags(C)}|${qt(fsub(endAt(C), F(fl(endAt(C)))))}|${k}`,
       // 경우의 범위가 그 경우의 조건 안에 다 들면 «X이므로 X이다»로 되풀이된다. 확장 판에서만 «조건을 만족시킨다»로 쓴다.
       // 검토 134 ~ 138: 정수를 바로 넣는 맞는 풀이가 기준 1 · 2 의 점수를 잃지 않게 하고, 경우마다 a의 범위를
       // 구하는 계산을 기준 3 이 본다(한 경우만 바르게 구한 답에 부분 점수).
-      patch: (item) => {
-        const plainer = {
-          ...item,
-          steps: item.steps.map((s) =>
-            typeof s === "string"
-              ? unrepeat(s)
-              : ([unrepeat(s[0]), ...s.slice(1)] as unknown as Marked),
-          ),
-        };
-        const cased = fold(fold(plainer, /일 때 \$/), /일 때 \$/);
-        return mark(
-          mark(
-            mark(
-              mark(
-                cased,
-                /두 경우를 합치면/,
-                1,
-                "한 경우의 범위만 바르게 구했거나, 두 경우의 범위는 각각 구했으나 합치지 못했다.",
-                true,
-              ),
-              /를 풀면 .*왼쪽 끝은/,
-              2,
-              "두 끝점을 견주지 않고, 가장 작은 정수인 해는 첫째 · 둘째 부등식을 모두 만족시키고 그 바로 앞의 정수는 적어도 하나를 만족시키지 않는다는 조건을 세워 $a$의 범위를 바로 구해도 된다. 이 풀이가 두 부등식을 빠짐없이 다루면 이 기준과 다음 기준의 점수를 함께 준다.",
-            ),
-            /^공통부분의 정수는/,
-            2,
-            "앞 기준에 적은 대로 정수를 바로 넣어 조건을 세웠으면 이 기준의 점수도 준다.",
-          ),
-          /두 경우를 합치면/,
-          2,
-          "정수를 바로 넣어 푼 경우에는 «또는»으로 이어진 조건을 풀어 구한 범위를 본다.",
-        );
-      },
+      patch: (item) => twoMovingHeight(twoMovingText(item)),
+      pickAs: { patch: (item) => twoMovingText(item) },
       count: 5,
     }),
 
