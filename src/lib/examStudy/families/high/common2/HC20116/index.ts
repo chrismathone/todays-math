@@ -9,6 +9,7 @@ import { pointTangent } from "./pointTangent";
 import { relTangent } from "./relTangent";
 import { slopeTangentMoved } from "./slopeTangentMoved";
 import { pointTangentMoved } from "./pointTangentMoved";
+import { axisArea } from "./axisArea";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20116",
@@ -18,5 +19,6 @@ export const lesson: HighLessonSpecs = {
     relTangent,
     slopeTangentMoved,
     pointTangentMoved,
+    axisArea,
   ],
 };

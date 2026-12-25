@@ -181,7 +181,10 @@ export const pointTangentMoved = spec<Args>({
     const minus = (x: string, w: number) =>
       w === 0 ? x : w > 0 ? `${x}-${w}` : `${x}-(${w})`;
     // y − y₁ = m(x − x₁): x − x₁ 이 그대로 x 이면 괄호를 두지 않는다
-    const xPart = s.x1 === 0 ? "x" : `(${minus("x", s.x1)})`;
+    // 점-기울기 꼴은 음수를 빼면 더하기로
+    const signed = (x: string, w: number) =>
+      w === 0 ? x : w > 0 ? `${x}-${w}` : `${x}+${-w}`;
+    const xPart = s.x1 === 0 ? "x" : `(${signed("x", s.x1)})`;
     return scrub({
       branch: ask ? "x절편" : "y절편",
       form: ask,
@@ -190,7 +193,7 @@ export const pointTangentMoved = spec<Args>({
       steps: [
         `원의 중심을 $\\mathrm{C}${pt(a, b)}$, 접점을 $\\mathrm{P}${P}$라 하면 반지름 $\\mathrm{CP}$의 기울기는 $\\dfrac{${minus(String(s.y1), b)}}{${minus(String(s.x1), a)}}=${radius}$이다.`,
         `접선은 반지름 $\\mathrm{CP}$에 수직이므로 접선의 기울기를 $m$이라 하면 $${radius}\\times m=-1$에서 $m=${slope}$이다.`,
-        `접선은 점 $\\mathrm{P}${P}$를 지나므로 $${minus("y", s.y1)}=${slope}${xPart}$, 곧 $${lhs}=${rC}$이다.`,
+        `접선은 점 $\\mathrm{P}${P}$를 지나므로 $${signed("y", s.y1)}=${slope === "1" ? signed("x", s.x1) : slope === "-1" ? `-${xPart}` : `${slope}${xPart}`}$, 곧 $${lhs}=${rC}$이다.`,
         ask
           ? `$y=0$을 넣으면 $${lineLhs(ru, 0)}=${rC}$이므로 $x$절편은 $${ans}$이다.`
           : `$x=0$을 넣으면 $${lineLhs(0, rv)}=${rC}$이므로 $y$절편은 $${ans}$이다.`,
