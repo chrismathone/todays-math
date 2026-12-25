@@ -1460,6 +1460,33 @@
       "rpmMinor": "유리수의 나눗셈",
       "rpmType": "M1-170",
       "rpmTitle": "다섯 혼합 계산식의 크기순"
+    },
+    {
+      "key": "gap-20261222|정비례 관계 y=ax의 그래프|M1-172",
+      "grade": "중1",
+      "unitSection": "정비례 관계 y=ax의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "정비례 관계 y=ax의 그래프",
+      "rpmType": "M1-172",
+      "rpmTitle": "두 정비례 그래프의 사분면으로 두 상수 판단"
+    },
+    {
+      "key": "gap-20261222|유리수의 나눗셈|M1-166",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-166",
+      "rpmTitle": "조건으로 두 수의 부호를 정한 뒤 크기 판단"
+    },
+    {
+      "key": "gap-20261222|최대공약수와 최소공배수의 활용|M1-171",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "최대공약수와 최소공배수의 활용",
+      "rpmType": "M1-171",
+      "rpmTitle": "최대공약수 · 최소공배수 기호로 쓴 문장 판단"
     }
   ]
 }

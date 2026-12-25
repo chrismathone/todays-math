@@ -1,0 +1,27 @@
+{
+  "label": "gap4-middle-20261226-r13",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "정비례 관계 y=ax의 그래프",
+      "typeKeys": ["gap-20261222|정비례 관계 y=ax의 그래프|M1-172"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "typeKeys": ["gap-20261222|유리수의 나눗셈|M1-166"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "typeKeys": ["gap-20261222|최대공약수와 최소공배수의 활용|M1-171"],
+      "variants": 6
+    }
+  ]
+}
