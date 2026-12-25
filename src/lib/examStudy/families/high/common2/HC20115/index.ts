@@ -14,6 +14,7 @@ import { meetCircle } from "./meetCircle";
 import { rangeWritten } from "./rangeWritten";
 import { pointCount } from "./pointCount";
 import { areaWritten } from "./areaWritten";
+import { areaMax } from "./areaMax";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
@@ -30,5 +31,6 @@ export const lesson: HighLessonSpecs = {
     rangeWritten,
     pointCount,
     areaWritten,
+    areaMax,
   ],
 };
