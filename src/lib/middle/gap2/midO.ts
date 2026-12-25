@@ -14,7 +14,7 @@
  */
 import { M } from "../chooseShared";
 import type { TypeEntry } from "../types";
-import { type Built, fixedCatalog, type Named, wrongs4 } from "./midKit";
+import { type Built, fixedCatalog, type Named, near, wrongs4 } from "./midKit";
 import { midGapEntry } from "./shared";
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -43,12 +43,42 @@ const deg = (v: number | string) => `${v}^{\\circ}`;
 /** 문자 앞 계수 — 1 은 적지 않는다 */
 const co = (n: number) => (n === 1 ? "" : n === -1 ? "-" : `${n}`);
 const seg = (a: string) => `\\overline{${a}}`;
+
+/**
+ * fix-mid9a — 줄마다 붙이는 표지. `short` 는 단답형만(그림을 눈대중해 보기를 지우면 하나만 남는 문항),
+ * `basic` 은 난도 «기본».
+ */
+type Flags = { short?: boolean; basic?: boolean };
+function flagged<R>(from: (row: R) => Built) {
+  return (row: R & Flags): Built => {
+    const b = from(row);
+    return {
+      ...b,
+      body: {
+        ...b.body,
+        ...(row.short ? { distractors: [] } : {}),
+        ...(row.basic ? { difficulty: "기본" as const } : {}),
+      },
+    };
+  };
+}
+/** 한자어 수 — 다각형의 이름(십각형 · 십이각형 …) */
+const KOR_NUM = (n: number): string => {
+  const one = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+  if (n < 10) return one[n]!;
+  const t = Math.floor(n / 10);
+  return `${t === 1 ? "" : one[t]}십${one[n % 10]}`;
+};
 const cm = (v: number | string) => `$${v}\\,\\mathrm{cm}$`;
 
 // ───────────────────────── M1-145 점, 선, 면 ─────────────────────────
 
 type SegRow =
-  | { tag: "mn"; L: number; a: number }
+  /**
+   * ask MN — AC · AB 를 주고 MN(= AC 의 절반 — AB 는 쓰이지 않는다, 한 줄만 둔다)
+   * ask AN · MC — AC · AB 를 주고 BC 를 거쳐 / ask BC — MN · AB 를 주고(AC 는 주지 않는다)
+   */
+  | { tag: "mn"; L: number; a: number; ask: "MN" | "AN" | "MC" | "BC" }
   | { tag: "ratio"; p: number; q: number; m: number }
   | { tag: "four"; k: number; L: number; ask: "AC" | "AB" | "BD" };
 
@@ -77,31 +107,93 @@ export function lineFigure(
 
 function segFrom(row: SegRow): Built {
   if (row.tag === "mn") {
-    const { L, a } = row;
-    const ans = L / 2;
-    const named: Named[] = [
-      { name: "AB 의 절반만", v: a / 2 },
-      { name: "BC 의 절반만", v: (L - a) / 2 },
-      { name: "AC 를 그대로", v: L },
-      { name: "MB 에 BC 전체를 더함", v: a / 2 + (L - a) },
-      { name: "두 선분의 차의 절반", v: Math.abs(2 * a - L) / 2 },
-    ];
+    const { L, a, ask } = row;
+    const BC = L - a;
+    const MB = a / 2;
+    const BN = BC / 2;
+    const MN = L / 2;
+    const vals = { MN, AN: a + BN, MC: MB + BC, BC, MB, BN, AC: L };
+    const ans = vals[ask];
+    const named: Named[] =
+      ask === "MN"
+        ? [
+            { name: "AB 의 절반만", v: a / 2 },
+            { name: "BC 의 절반만", v: BC / 2 },
+            { name: "AC 를 그대로", v: L },
+            { name: "MB 에 BC 전체를 더함", v: a / 2 + BC },
+            { name: "두 선분의 차의 절반", v: Math.abs(2 * a - L) / 2 },
+          ]
+        : ask === "AN"
+          ? [
+              { name: "MB 를 구함", v: MB },
+              { name: "BN 을 구함", v: BN },
+              { name: "MN 을 구함", v: MN },
+              { name: "MC 를 구함", v: vals.MC },
+            ]
+          : ask === "MC"
+            ? [
+                { name: "MB 를 구함", v: MB },
+                { name: "BN 을 구함", v: BN },
+                { name: "MN 을 구함", v: MN },
+                { name: "AN 을 구함", v: vals.AN },
+              ]
+            : [
+                { name: "BN 을 구함", v: BN },
+                { name: "MB 를 구함", v: MB },
+                { name: "MC 를 구함", v: vals.MC },
+                { name: "MN 을 AC 의 절반으로 보고 AC 를 답함", v: 2 * MN },
+              ];
+    const core =
+      ask === "MN"
+        ? "AB 의 절반만"
+        : ask === "AN"
+          ? "MN 을 구함"
+          : ask === "MC"
+            ? "MN 을 구함"
+            : "BN 을 구함";
+    const head = `그림과 같이 세 점 $A$, $B$, $C$가 이 순서로 한 직선 위에 있고, 두 점 $M$, $N$은 각각 $${seg("AB")}$, $${seg("BC")}$의 중점이다.`;
+    const given =
+      ask === "BC"
+        ? `$${seg("MN")}=${MN}\\,\\mathrm{cm}$, $${seg("AB")}=${a}\\,\\mathrm{cm}$일 때`
+        : `$${seg("AC")}=${L}\\,\\mathrm{cm}$, $${seg("AB")}=${a}\\,\\mathrm{cm}$일 때`;
+    const solution =
+      ask === "MN"
+        ? [
+            `$${seg("MB")}=\\dfrac{1}{2}${seg("AB")}$, $${seg("BN")}=\\dfrac{1}{2}${seg("BC")}$이므로 $${seg("MN")}=${seg("MB")}+${seg("BN")}=\\dfrac{1}{2}(${seg("AB")}+${seg("BC")})=\\dfrac{1}{2}${seg("AC")}$이다.`,
+            `따라서 $${seg("MN")}=\\dfrac{1}{2}\\times ${L}=${ans}\\,(\\mathrm{cm})$이다.`,
+            `$${seg("AB")}$의 길이를 몰라도 $${seg("MN")}$은 $${seg("AC")}$의 절반으로 정해진다.`,
+          ]
+        : ask === "AN"
+          ? [
+              `$${seg("BC")}=${seg("AC")}-${seg("AB")}=${L}-${a}=${BC}\\,(\\mathrm{cm})$이다.`,
+              `점 $N$은 $${seg("BC")}$의 중점이므로 $${seg("BN")}=\\dfrac{1}{2}\\times ${BC}=${BN}\\,(\\mathrm{cm})$이다.`,
+              `따라서 $${seg("AN")}=${seg("AB")}+${seg("BN")}=${a}+${BN}=${ans}\\,(\\mathrm{cm})$이다.`,
+            ]
+          : ask === "MC"
+            ? [
+                `$${seg("BC")}=${seg("AC")}-${seg("AB")}=${L}-${a}=${BC}\\,(\\mathrm{cm})$이다.`,
+                `점 $M$은 $${seg("AB")}$의 중점이므로 $${seg("MB")}=\\dfrac{1}{2}\\times ${a}=${MB}\\,(\\mathrm{cm})$이다.`,
+                `따라서 $${seg("MC")}=${seg("MB")}+${seg("BC")}=${MB}+${BC}=${ans}\\,(\\mathrm{cm})$이다.`,
+              ]
+            : [
+                `점 $M$은 $${seg("AB")}$의 중점이므로 $${seg("MB")}=\\dfrac{1}{2}\\times ${a}=${MB}\\,(\\mathrm{cm})$이다.`,
+                `$${seg("BN")}=${seg("MN")}-${seg("MB")}=${MN}-${MB}=${BN}\\,(\\mathrm{cm})$이다.`,
+                `점 $N$은 $${seg("BC")}$의 중점이므로 $${seg("BC")}=2\\times ${BN}=${ans}\\,(\\mathrm{cm})$이다.`,
+              ];
     return {
-      key: `seg|mn|${L}|${a}`,
+      key: `seg|mn|${L}|${a}|${ask}`,
+      // fix-mid9a 가-3 — «AC 의 절반» 은 AB 가 답에 안 쓰여, 그 꼴은 한 줄만
+      distinct: ask === "MN" ? ["seg-mn-half"] : [],
       tag: "mn",
       answer: ans,
       named,
-      core: ["AB 의 절반만"],
+      core: [core],
       body: {
-        content: `그림과 같이 세 점 $A$, $B$, $C$가 이 순서로 한 직선 위에 있고, 두 점 $M$, $N$은 각각 $${seg("AB")}$, $${seg("BC")}$의 중점이다. $${seg("AC")}=${L}\\,\\mathrm{cm}$, $${seg("AB")}=${a}\\,\\mathrm{cm}$일 때, $${seg("MN")}$의 길이는 몇 $\\mathrm{cm}$인지 구하시오.`,
+        content: `${head} ${given}, $${seg(ask)}$의 길이는 몇 $\\mathrm{cm}$인지 구하시오.`,
         answer: M(ans),
         distractors: wrongs4(ans, named),
-        solution: [
-          `$${seg("MB")}=\\dfrac{1}{2}${seg("AB")}$, $${seg("BN")}=\\dfrac{1}{2}${seg("BC")}$이므로 $${seg("MN")}=${seg("MB")}+${seg("BN")}=\\dfrac{1}{2}(${seg("AB")}+${seg("BC")})=\\dfrac{1}{2}${seg("AC")}$이다.`,
-          `따라서 $${seg("MN")}=\\dfrac{1}{2}\\times ${L}=${ans}\\,(\\mathrm{cm})$이다.`,
-          `$${seg("AB")}$의 길이를 몰라도 $${seg("MN")}$은 $${seg("AC")}$의 절반으로 정해진다.`,
-        ].join("\n"),
-        difficulty: "응용",
+        solution: solution.join("\n"),
+        difficulty: ask === "MN" ? "기본" : "응용",
         facts: { L, a, ans },
         figureSpec: lineFigure({
           A: 0,
@@ -178,7 +270,11 @@ function segFrom(row: SegRow): Built {
       solution: [
         `$${seg("BC")}=x\\,\\mathrm{cm}$라 하면 $${seg("AB")}=${k}x\\,\\mathrm{cm}$이고, 점 $C$가 $${seg("BD")}$의 중점이므로 $${seg("CD")}=${seg("BC")}=x\\,\\mathrm{cm}$이다.`,
         `$${seg("AD")}=${seg("AB")}+${seg("BC")}+${seg("CD")}=${k}x+x+x=${k + 2}x$이므로 $${k + 2}x=${L}$, $x=${x}$이다.`,
-        `따라서 $${seg(ask)}=${ask === "AB" ? `${k}\\times ${x}` : ask === "AC" ? `${k + 1}\\times ${x}` : `2\\times ${x}`}=${ans}\\,(\\mathrm{cm})$이다.`,
+        ask === "AC"
+          ? `$${seg("AC")}=${seg("AB")}+${seg("BC")}=${k}x+x=${k + 1}x$이므로 $${seg("AC")}=${k + 1}\\times ${x}=${ans}\\,(\\mathrm{cm})$이다.`
+          : ask === "BD"
+            ? `$${seg("BD")}=${seg("BC")}+${seg("CD")}=x+x=2x$이므로 $${seg("BD")}=2\\times ${x}=${ans}\\,(\\mathrm{cm})$이다.`
+            : `따라서 $${seg("AB")}=${k}\\times ${x}=${ans}\\,(\\mathrm{cm})$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { k, L, x, ans },
@@ -192,21 +288,22 @@ function segFrom(row: SegRow): Built {
   };
 }
 
-const SEG_ROWS: readonly SegRow[] = [
-  { tag: "mn", L: 30, a: 18 },
-  { tag: "mn", L: 24, a: 10 },
-  { tag: "mn", L: 40, a: 26 },
-  { tag: "mn", L: 36, a: 14 },
+// 검토 번호(MID9a): 46 · 54 · 56 · 49 · 52 · 48 · 50 · 53 · 45 · 51 · 47 · 55 차례
+const SEG_ROWS: readonly (SegRow & Flags)[] = [
+  { tag: "mn", L: 30, a: 18, ask: "MN", short: true },
+  { tag: "mn", L: 24, a: 10, ask: "MC" },
+  { tag: "mn", L: 40, a: 26, ask: "BC" },
+  { tag: "mn", L: 36, a: 14, ask: "AN" },
   { tag: "ratio", p: 3, q: 2, m: 10 },
   { tag: "ratio", p: 4, q: 1, m: 10 },
-  { tag: "ratio", p: 1, q: 3, m: 12 },
+  { tag: "ratio", p: 1, q: 3, m: 12, short: true },
   { tag: "ratio", p: 5, q: 3, m: 8 },
   { tag: "four", k: 2, L: 20, ask: "AC" },
   { tag: "four", k: 3, L: 30, ask: "AB" },
   { tag: "four", k: 4, L: 42, ask: "BD" },
   { tag: "four", k: 2, L: 32, ask: "AB" },
 ];
-export const SEG_CATALOG = fixedCatalog(SEG_ROWS, segFrom);
+export const SEG_CATALOG = fixedCatalog(SEG_ROWS, flagged(segFrom));
 
 // ───────────────────────── M1-141 각 ─────────────────────────
 
@@ -270,7 +367,11 @@ function angFrom(row: AngRow): Built {
         name: "각의 개수를 하나 많게",
         v: toAsk((180 - (d * n * (n + 1)) / 2) / (n + 1)),
       },
-      { name: "늘어난 양을 각마다 d 로 셈", v: toAsk((180 - d * n) / n) },
+      // fix-mid9a 나-2 — 모든 각을 x+d 로 둔 실수: 그 생각대로라면 묻는 각도 x+d 다
+      {
+        name: "늘어난 양을 각마다 d 로 셈",
+        v: ask === "x" ? (180 - d * n) / n : (180 - d * n) / n + d,
+      },
       ask === "x"
         ? { name: "가장 큰 각을 답함", v: max }
         : { name: "가장 작은 각을 답함", v: x },
@@ -285,7 +386,7 @@ function angFrom(row: AngRow): Built {
       tag: "ap",
       answer: ans,
       named,
-      core: ["늘어난 양을 한 번만 셈"],
+      core: ["늘어난 양을 한 번만 셈", "늘어난 양을 각마다 d 로 셈"],
       body: {
         content: `그림에서 세 점 $A$, $O$, $${last}$는 한 직선 위에 있고, ${list}의 크기는 이 차례로 $${deg(d)}$씩 커진다. ${ask === "x" ? `$${angName(0)}=${deg("x")}$일 때, $x$의 값을 구하시오.` : `$${angName(n - 1)}$의 크기는 몇 도인지 구하시오.`}`,
         answer: M(ans),
@@ -293,7 +394,9 @@ function angFrom(row: AngRow): Built {
         solution: [
           `$${angName(0)}=${deg("x")}$라 하면 각의 크기는 차례로 ${angles.map((_, i) => `$${i === 0 ? deg("x") : `${deg("x")}+${deg(i * d)}`}$`).join(", ")}이다.`,
           `세 점 $A$, $O$, $${last}$가 한 직선 위에 있으므로 각의 크기의 합은 평각 $${deg(180)}$이다.`,
-          `$${n}x+${T}=180$이므로 $${n}x=${180 - T}$, $x=${x}$이다.`,
+          ask === "x"
+            ? `$${n}x+${T}=180$이므로 $${n}x=${180 - T}$이다.`
+            : `$${n}x+${T}=180$이므로 $${n}x=${180 - T}$, $x=${x}$이다.`,
           ask === "x"
             ? `따라서 $x=${x}$이다.`
             : `따라서 $${angName(n - 1)}=${deg(x)}+${deg((n - 1) * d)}=${deg(max)}$이다.`,
@@ -343,21 +446,24 @@ function angFrom(row: AngRow): Built {
   };
 }
 
-const ANG_ROWS: readonly AngRow[] = [
-  { tag: "ap", n: 3, d: 10, ask: "x" },
+// 검토 번호(MID9a): 41 · 34 · 40 · 33 · 37 · 35 · 44 · 38 · 39 · 43 · 36 · 42 차례
+const ANG_ROWS: readonly (AngRow & Flags)[] = [
+  // 41 — x 를 물으면 «세 각을 모두 x+10» 으로도 x=50 이 나온다 → ∠COD 를 묻는다
+  { tag: "ap", n: 3, d: 10, ask: "max", short: true },
   { tag: "ap", n: 4, d: 10, ask: "max" },
   { tag: "ap", n: 5, d: 6, ask: "x" },
-  { tag: "ap", n: 3, d: 15, ask: "max" },
+  { tag: "ap", n: 3, d: 15, ask: "max", short: true },
   { tag: "ap", n: 4, d: 12, ask: "x" },
   { tag: "ap", n: 5, d: 8, ask: "max" },
-  { tag: "ratio", p: 1, q: 2, r: 4, s: 3, ask: "AOC" },
-  { tag: "ratio", p: 2, q: 1, r: 2, s: 3, ask: "BOD" },
-  { tag: "ratio", p: 2, q: 1, r: 5, s: 3, ask: "AOC" },
-  { tag: "ratio", p: 1, q: 1, r: 3, s: 4, ask: "BOD" },
-  { tag: "ratio", p: 2, q: 1, r: 4, s: 3, ask: "AOC" },
+  { tag: "ratio", p: 1, q: 2, r: 4, s: 3, ask: "AOC", short: true },
+  { tag: "ratio", p: 2, q: 1, r: 2, s: 3, ask: "BOD", short: true },
+  { tag: "ratio", p: 2, q: 1, r: 5, s: 3, ask: "AOC", short: true },
+  // 43 — 앞의 비가 1:1 이면 거꾸로 보아도 같다 → 3:2, 4:5
+  { tag: "ratio", p: 3, q: 2, r: 4, s: 5, ask: "BOD", short: true },
+  { tag: "ratio", p: 2, q: 1, r: 4, s: 3, ask: "AOC", short: true },
   { tag: "ratio", p: 1, q: 2, r: 1, s: 3, ask: "BOD" },
 ];
-export const ANG_CATALOG = fixedCatalog(ANG_ROWS, angFrom);
+export const ANG_CATALOG = fixedCatalog(ANG_ROWS, flagged(angFrom));
 
 // ───────────────────────── M1-147 줄기와 잎 그림 ─────────────────────────
 
@@ -459,6 +565,20 @@ function stemFrom(row: StemRow): Built {
       ? { name: "전체의 최댓값과 최솟값의 차", v: d[0]! - d[N_STEM - 1]! }
       : { name: "낮은 쪽에서 센", v: d[N_STEM - k]! },
   ];
+  // fix-mid9a — 되돌리지 않은 그림에서 고른 뒤 답만 뒤집은 값 · 명수를 그대로 답한 값
+  const picked = desc(vals.map(swapDigits)).slice(0, k).map(swapDigits);
+  const late: Named = {
+    name: "고른 뒤에 답만 뒤집음",
+    v:
+      row.tag === "top"
+        ? Math.max(...picked) - Math.min(...picked)
+        : picked[k - 1]!,
+  };
+  const heads: Named = { name: "명수를 그대로 답함", v: k };
+  for (const g of [late, heads])
+    if (g.v === ans)
+      throw new Error(`stem: «${g.name}» 으로도 맞는다 ${row.topic} ${row.v}`);
+  named.push(late, heads);
   // 잘못 그린 그림 — 줄기는 일의 자리, 잎은 십의 자리
   const stems = [...new Set(vals.map((v) => v % 10))].sort((a, b) => a - b);
   const rows = stems.map((st) => [
@@ -467,15 +587,17 @@ function stemFrom(row: StemRow): Built {
       .filter((v) => v % 10 === st)
       .map((v) => Math.floor(v / 10))
       .sort((a, b) => a - b)
-      .join(" "),
+      // fix-mid9a 나-4 — 잎 사이를 숫자 하나 폭(숫자 폭 빈칸 U+2007)만큼 띄운다. «2 7» 이 27 로 읽히지 않게
+      .join("\u2007"),
   ]);
-  const ex = vals[0]!;
+  // 예로 드는 자료 — 정답이나 실수의 값과 같은 수는 피한다(예가 답을 알려 주지 않게)
+  const ex = vals.find((v) => v !== ans && !named.some((x) => x.v === v))!;
   const exStem = ex % 10;
   const exLeaf = Math.floor(ex / 10);
   const askLine =
     row.tag === "top"
-      ? `${jo(topic.what, "이", "가")} ${topic.high} 쪽에서 $${row.v}\\%$ 안에 드는 학생들의 ${topic.what} 가운데 가장 ${topic.high} 값과 가장 ${topic.low} 값의 차를 구하시오.`
-      : `${jo(topic.what, "이", "가")} ${topic.high} 쪽에서 $${row.v}$번째인 학생의 ${jo(topic.what, "을", "를")} 구하시오.`;
+      ? `${jo(topic.what, "이", "가")} ${topic.high} 쪽에서 $${row.v}\\%$ 안에 드는 학생들의 ${topic.what} 가운데 가장 ${topic.high} 값과 가장 ${topic.low} 값의 차는 몇 ${topic.unit}인지 구하시오.`
+      : `${jo(topic.what, "이", "가")} ${topic.high} 쪽에서 $${row.v}$번째인 학생의 ${jo(topic.what, "은", "는")} 몇 ${topic.unit}인지 구하시오.`;
   const sorted = desc(vals);
   return {
     key: `stem|${row.tag}|${row.topic}|${row.v}|${seed}`,
@@ -498,7 +620,9 @@ function stemFrom(row: StemRow): Built {
                 ", ",
               )}이고, 그 차는 $${sorted[0]}-${sorted[k - 1]}=${ans}$이다.`
           : `위에서 $${k}$번째 값은 $${ans}$이다.`,
-        `따라서 구하는 값은 $${ans}$이다.`,
+        row.tag === "top"
+          ? `따라서 구하는 차는 $${ans}$${topic.unit}이다.`
+          : `따라서 구하는 ${jo(topic.what, "은", "는")} $${ans}$${topic.unit}이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { k, ans, seed },
@@ -508,26 +632,29 @@ function stemFrom(row: StemRow): Built {
         headers: ["줄기", "잎"],
         rows,
         align: ["center", "left"],
+        // fix-mid9a — 머리 칸을 칠하지 않아야 줄기와 잎 사이 세로줄이 끝까지 보인다(공용 기본은 그대로)
+        headerFill: false,
       },
     },
   };
 }
 
-const STEM_ROWS: readonly StemRow[] = [
+const STEM_ROWS: readonly (StemRow & Flags)[] = [
   { tag: "top", topic: "수학", seed: 11, v: 25 },
   { tag: "top", topic: "줄넘기", seed: 23, v: 20 },
-  { tag: "top", topic: "독서", seed: 37, v: 30 },
-  { tag: "top", topic: "수학", seed: 41, v: 15 },
+  { tag: "top", topic: "독서", seed: 37, v: 30, short: true },
+  { tag: "top", topic: "수학", seed: 41, v: 20 },
   { tag: "top", topic: "줄넘기", seed: 53, v: 35 },
-  { tag: "top", topic: "독서", seed: 67, v: 25 },
-  { tag: "kth", topic: "수학", seed: 71, v: 3 },
+  // 59 — 25% 는 «되돌리지 않고 고른 뒤 답만 뒤집음» 으로도 5 가 나와 30% 로(답 8). 전처럼 단답형만
+  { tag: "top", topic: "독서", seed: 67, v: 30, short: true },
+  { tag: "kth", topic: "수학", seed: 71, v: 4 },
   { tag: "kth", topic: "줄넘기", seed: 83, v: 5 },
   { tag: "kth", topic: "독서", seed: 97, v: 4 },
   { tag: "kth", topic: "수학", seed: 101, v: 6 },
   { tag: "kth", topic: "줄넘기", seed: 113, v: 4 },
   { tag: "kth", topic: "독서", seed: 127, v: 7 },
 ];
-export const STEM_CATALOG = fixedCatalog(STEM_ROWS, stemFrom);
+export const STEM_CATALOG = fixedCatalog(STEM_ROWS, flagged(stemFrom));
 
 // ───────────────────────── M1-133 다각형의 내각과 외각 ─────────────────────────
 
@@ -596,19 +723,14 @@ export function starPolyFigure(
 type PolyRow =
   { tag: "diff"; n: number } | { tag: "tip"; n: number; r: number };
 
-const KOR_N: Record<number, string> = {
-  5: "오",
-  6: "육",
-  7: "칠",
-  8: "팔",
-  9: "구",
-  10: "십",
-};
-
 function polyFrom(row: PolyRow): Built {
   const { n } = row;
   const star = 180 * (2 * n - 2);
   const hullSum = 180 * (n - 2);
+  // fix-mid9a 나-5 — 왜 2n각형으로 셀 수 있는지를 첫 줄 앞에, 이 문항의 수로
+  const why = `안쪽으로 들어간 꼭짓점 $${n}$개를 차례로 이으면 별 모양의 다각형은 가운데의 ${KOR_NUM(n)}각형 $1$개와 삼각형 $${n}$개로 나누어진다. 그러므로 내각의 크기의 합은 $${deg(hullSum)}+${deg(180)}\\times ${n}=${deg(star)}$이고, 이는 $${deg(180)}\\times(${2 * n}-2)$와 같다.`;
+  const clue = `(단, 안쪽으로 들어간 꼭짓점의 내각은 다각형의 안쪽에서 잰, $${deg(180)}$보다 큰 각이다.)`;
+  const big = `${KOR_NUM(2 * n)}각형`;
   if (row.tag === "diff") {
     const ans = star - hullSum;
     const named: Named[] = [
@@ -624,12 +746,13 @@ function polyFrom(row: PolyRow): Built {
       named,
       core: ["별의 내각의 합을 180×2n 으로"],
       body: {
-        content: `그림은 뾰족한 꼭짓점이 $${n}$개이고 안쪽으로 들어간 꼭짓점이 $${n}$개인 별 모양의 다각형과, 뾰족한 꼭짓점 $${n}$개를 차례로 이어 만든 ${KOR_N[n]}각형(점선)이다. 별 모양의 다각형의 내각의 크기의 합과 ${KOR_N[n]}각형의 내각의 크기의 합의 차는 몇 도인지 구하시오. (단, 안쪽으로 들어간 꼭짓점의 내각은 다각형의 안쪽에 있는 쪽의 각이다.)`,
+        content: `그림은 뾰족한 꼭짓점이 $${n}$개이고 안쪽으로 들어간 꼭짓점이 $${n}$개인 별 모양의 다각형과, 뾰족한 꼭짓점 $${n}$개를 차례로 이어 만든 ${KOR_NUM(n)}각형(점선)이다. 별 모양의 다각형의 내각의 크기의 합과 ${KOR_NUM(n)}각형의 내각의 크기의 합의 차는 몇 도인지 구하시오. ${clue}`,
         answer: M(ans),
         distractors: wrongs4(ans, nonNeg(named)),
         solution: [
-          `별 모양의 다각형은 꼭짓점이 $${n}+${n}=${2 * n}$개이므로 ${2 * n}각형이고, 내각의 크기의 합은 $${deg(180)}\\times(${2 * n}-2)=${deg(star)}$이다.`,
-          `${KOR_N[n]}각형의 내각의 크기의 합은 $${deg(180)}\\times(${n}-2)=${deg(hullSum)}$이다.`,
+          why,
+          `별 모양의 다각형은 꼭짓점이 $${n}+${n}=${2 * n}$개이므로 ${big}이고, 내각의 크기의 합은 $${deg(180)}\\times(${2 * n}-2)=${deg(star)}$이다.`,
+          `${KOR_NUM(n)}각형의 내각의 크기의 합은 $${deg(180)}\\times(${n}-2)=${deg(hullSum)}$이다.`,
           `따라서 그 차는 $${deg(star)}-${deg(hullSum)}=${deg(ans)}$이다.`,
         ].join("\n"),
         difficulty: "응용",
@@ -656,11 +779,12 @@ function polyFrom(row: PolyRow): Built {
     named,
     core: ["안쪽 꼭짓점의 각을 360 에서 뺀 쪽으로"],
     body: {
-      content: `그림은 뾰족한 꼭짓점이 $${n}$개이고 안쪽으로 들어간 꼭짓점이 $${n}$개인 별 모양의 다각형이다. 안쪽으로 들어간 꼭짓점의 내각의 크기는 모두 $${deg(r)}$이고, 뾰족한 꼭짓점의 각의 크기는 모두 같다. 뾰족한 꼭짓점 한 개의 각의 크기는 몇 도인지 구하시오. (단, 안쪽으로 들어간 꼭짓점의 내각은 다각형의 안쪽에 있는 쪽의 각이다.)`,
+      content: `그림은 뾰족한 꼭짓점이 $${n}$개이고 안쪽으로 들어간 꼭짓점이 $${n}$개인 별 모양의 다각형이다. 안쪽으로 들어간 꼭짓점의 내각의 크기는 모두 $${deg(r)}$이고, 뾰족한 꼭짓점의 각의 크기는 모두 같다. 뾰족한 꼭짓점 한 개의 각의 크기는 몇 도인지 구하시오. ${clue}`,
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: [
-        `별 모양의 다각형은 꼭짓점이 $${2 * n}$개인 ${2 * n}각형이므로 내각의 크기의 합은 $${deg(180)}\\times(${2 * n}-2)=${deg(star)}$이다.`,
+        why,
+        `별 모양의 다각형은 꼭짓점이 $${2 * n}$개인 ${big}이므로 내각의 크기의 합은 $${deg(180)}\\times(${2 * n}-2)=${deg(star)}$이다.`,
         `안쪽으로 들어간 꼭짓점 $${n}$개의 내각의 합은 $${deg(r)}\\times ${n}=${deg(n * r)}$이므로, 뾰족한 꼭짓점 $${n}$개의 각의 합은 $${deg(star)}-${deg(n * r)}=${deg(star - n * r)}$이다.`,
         `따라서 뾰족한 꼭짓점 한 개의 각의 크기는 $${deg(star - n * r)}\\div ${n}=${deg(ans)}$이다.`,
       ].join("\n"),
@@ -671,7 +795,8 @@ function polyFrom(row: PolyRow): Built {
   };
 }
 
-const POLY_ROWS: readonly PolyRow[] = [
+// 검토 번호(MID9a): 21 · 32 · 28 · 27 · 29 · 26 · 23 · 24 · 31 · 25 · 22 · 30 차례
+const POLY_ROWS: readonly (PolyRow & Flags)[] = [
   { tag: "diff", n: 5 },
   { tag: "diff", n: 6 },
   { tag: "diff", n: 7 },
@@ -681,11 +806,11 @@ const POLY_ROWS: readonly PolyRow[] = [
   { tag: "tip", n: 5, r: 252 },
   { tag: "tip", n: 6, r: 240 },
   { tag: "tip", n: 8, r: 270 },
-  { tag: "tip", n: 5, r: 228 },
-  { tag: "tip", n: 6, r: 250 },
-  { tag: "tip", n: 8, r: 255 },
+  { tag: "tip", n: 5, r: 228, short: true },
+  { tag: "tip", n: 6, r: 250, short: true },
+  { tag: "tip", n: 8, r: 255, short: true },
 ];
-export const POLY_CATALOG = fixedCatalog(POLY_ROWS, polyFrom);
+export const POLY_CATALOG = fixedCatalog(POLY_ROWS, flagged(polyFrom));
 
 // ───────────────────────── M1-130 원과 부채꼴 ─────────────────────────
 
@@ -724,17 +849,22 @@ export function extFigure(x: number): Record<string, unknown> {
     circles: { c: { center: "O", radius: R } },
     labels: {
       O: { text: "O", position: "S" },
-      A: { text: "A", position: "SW" },
+      // fix-mid9a 나-6 — A 는 점 바로 옆에, 각이 작으면 C 를 · 크면 D 를 점 쪽으로 당긴다
+      A: { text: "A", dx: -11, dy: 16 },
       B: { text: "B", position: "E" },
       P: { text: "P", position: "W" },
-      C: { text: "C", position: "NW" },
-      D: { text: "D", position: "NE" },
+      C:
+        x <= 15
+          ? { text: "C", dx: -7, dy: -11 }
+          : { text: "C", position: "NW" },
+      D: x >= 24 ? { text: "D", dx: 8, dy: -9 } : { text: "D", position: "NE" },
     },
   };
 }
 
 type ArcRow =
-  | { tag: "ext"; x: number; given: "AC" | "BD"; len: number }
+  /** ask CD 가 아니면 호 AC ↔ 호 BD 를 오간다(각이 답에 안 쓰여, 나누기 · 곱하기 한 줄씩만) */
+  | { tag: "ext"; x: number; given: "AC" | "BD"; len: number; ask?: "CD" }
   | {
       tag: "lin";
       a: number;
@@ -746,7 +876,56 @@ type ArcRow =
       m: number;
     };
 
+/**
+ * fix-mid9a 가-2 — 호 CD 를 묻는다(짧은 쪽). ∠COD = 180° − 4x 라 각의 크기가 답을 정한다.
+ * 오답: 호 AC · 호 BD 그대로, ∠COD 를 180°−3x · 180°−2x(이등변을 한 번만)로, ∠OCD 를 중심각으로.
+ */
+function arcCdFrom(row: Extract<ArcRow, { tag: "ext" }>): Built {
+  const { x, given, len } = row;
+  const ac = given === "AC" ? len : len / 3;
+  const bd = 3 * ac;
+  const cod = 180 - 4 * x;
+  const base = given === "AC" ? x : 3 * x;
+  const ans = (len * cod) / base;
+  const named: Named[] = [
+    { name: "호 AC 를 답함", v: ac },
+    { name: "호 BD 를 답함", v: bd },
+    { name: "∠COD 를 180°−3x 로", v: (ac * (180 - 3 * x)) / x },
+    { name: "이등변을 한 번만 씀", v: (ac * (180 - 2 * x)) / x },
+    { name: "∠OCD 를 중심각으로 봄", v: (ac * 2 * x) / x },
+  ];
+  for (const n of named)
+    if (near(n.v, ans))
+      throw new Error(`arc cd: «${n.name}» 으로도 맞는다 ${x}`);
+  if (!Number.isInteger(ans))
+    throw new Error(`arc cd: 답이 정수가 아니다 ${x}`);
+  const known = given;
+  return {
+    key: `arc|cd|${x}|${given}|${len}`,
+    tag: "ext",
+    answer: ans,
+    named,
+    core: ["∠COD 를 180°−3x 로", "∠OCD 를 중심각으로 봄"],
+    body: {
+      content: `그림에서 $${seg("AB")}$는 원 $O$의 지름이고, $${seg("BA")}$의 연장선 위의 점 $P$에서 그은 직선이 원과 두 점 $C$, $D$에서 만난다. $${seg("PC")}=${seg("OC")}$이고 $\\angle APC=${deg(x)}$일 때, 호 $${known}$의 길이가 ${cm(len)}이면 호 $CD$의 길이는 몇 $\\mathrm{cm}$인지 구하시오. (단, 호 $CD$는 짧은 쪽의 호이다.)`,
+      answer: M(ans),
+      distractors: wrongs4(ans, named),
+      solution: [
+        `삼각형 $PCO$에서 $${seg("PC")}=${seg("OC")}$이므로 $\\angle COP=\\angle CPO=${deg(x)}$이다. 곧 $\\angle AOC=${deg(x)}$이다.`,
+        `$\\angle OCD$는 삼각형 $PCO$의 한 외각이므로 $\\angle OCD=${deg(x)}+${deg(x)}=${deg(2 * x)}$이고, $${seg("OC")}=${seg("OD")}$이므로 $\\angle ODC=\\angle OCD=${deg(2 * x)}$이다.`,
+        `$\\angle BOD$는 삼각형 $POD$의 한 외각이므로 $\\angle BOD=\\angle OPD+\\angle ODP=${deg(x)}+${deg(2 * x)}=${deg(3 * x)}$이다.`,
+        `삼각형 $OCD$에서 $\\angle COD=${deg(180)}-(${deg(2 * x)}+${deg(2 * x)})=${deg(cod)}$이다.`,
+        `호의 길이는 중심각의 크기에 정비례하고 $\\angle ${given === "AC" ? "AOC" : "BOD"}=${deg(base)}$이므로 호 $CD$의 길이는 $${len}\\times\\dfrac{${cod}}{${base}}=${ans}\\,(\\mathrm{cm})$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { x, len, ans },
+      figureSpec: extFigure(x),
+    },
+  };
+}
+
 function arcFrom(row: ArcRow): Built {
+  if (row.tag === "ext" && row.ask === "CD") return arcCdFrom(row);
   if (row.tag === "ext") {
     const { x, given, len } = row;
     const ac = given === "AC" ? len : len / 3;
@@ -770,6 +949,8 @@ function arcFrom(row: ArcRow): Built {
     const want = given === "AC" ? "BD" : "AC";
     return {
       key: `arc|ext|${x}|${given}|${len}`,
+      // fix-mid9a 가-2 — 호 AC ↔ 호 BD 는 각이 몇 도이든 3배라, 방향마다 한 줄만
+      distinct: [`arc-ext-dir|${given}`],
       tag: "ext",
       answer: ans,
       named,
@@ -804,8 +985,13 @@ function arcFrom(row: ArcRow): Built {
   ];
   const ex = (u: number, v: number) =>
     `${u === 1 ? "" : u}x${v ? `+${v}` : ""}`;
+  // fix-mid9a 나-9 — 상수항이 없으면 괄호를 치지 않는다(«(3x)=2(x+10)» → «3x=2(x+10)»)
+  const wrap = (u: number, v: number) => (v ? `(${ex(u, v)})` : ex(u, v));
+  const side = (k: number, u: number, v: number) =>
+    v ? `${co(k)}(${ex(u, v)})` : ex(k * u, 0);
   const A = a * x + b;
   const C = c * x + d;
+  const lead = q * a - p * c;
   return {
     key: `arc|lin|${a}|${b}|${c}|${d}|${p}|${q}|${m}`,
     tag: "lin",
@@ -817,9 +1003,10 @@ function arcFrom(row: ArcRow): Built {
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: [
-        `한 원에서 호의 길이는 중심각의 크기에 정비례하므로 $(${ex(a, b)}):(${ex(c, d)})=${p * m}:${q * m}=${p}:${q}$이다.`,
-        `$${co(q)}(${ex(a, b)})=${co(p)}(${ex(c, d)})$이므로 $${co(q * a)}x${q * b ? `+${q * b}` : ""}=${co(p * c)}x${p * d ? `+${p * d}` : ""}$, $${co(q * a - p * c)}x=${p * d - q * b}$이다.`,
-        `따라서 $x=${x}$이다. (이때 $\\angle AOB=${deg(A)}$, $\\angle COD=${deg(C)}$이다.)`,
+        `한 원에서 호의 길이는 중심각의 크기에 정비례하므로 $${wrap(a, b)}:${wrap(c, d)}=${p * m}:${q * m}=${p}:${q}$이다.`,
+        // x 의 계수가 1 이면 «x=…» 를 이 줄에 적지 않는다 — 다음 줄의 «따라서» 와 겹친다
+        `$${side(q, a, b)}=${side(p, c, d)}$이므로 $${co(q * a)}x${q * b ? `+${q * b}` : ""}=${co(p * c)}x${p * d ? `+${p * d}` : ""}$${Math.abs(lead) === 1 ? "" : `, $${co(Math.abs(lead))}x=${Math.sign(lead) * (p * d - q * b)}$`}이다.`,
+        `따라서 $x=${x}$이고, 이때 $\\angle AOB=${deg(A)}$, $\\angle COD=${deg(C)}$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { a, b, c, d, p, q, x },
@@ -827,16 +1014,18 @@ function arcFrom(row: ArcRow): Built {
   };
 }
 
+// 검토 번호(MID9a): 17 · 10 · 15 · 13 · 9 · 18 · 11 · 19 · 20 · 12 · 14 · 16 차례
 const ARC_ROWS: readonly ArcRow[] = [
-  { tag: "ext", x: 20, given: "AC", len: 4 },
+  { tag: "ext", x: 20, given: "AC", len: 4, ask: "CD" },
   { tag: "ext", x: 15, given: "AC", len: 3 },
-  { tag: "ext", x: 25, given: "AC", len: 5 },
-  { tag: "ext", x: 30, given: "BD", len: 18 },
+  { tag: "ext", x: 25, given: "AC", len: 5, ask: "CD" },
+  { tag: "ext", x: 24, given: "BD", len: 18, ask: "CD" },
   { tag: "ext", x: 20, given: "BD", len: 15 },
-  { tag: "ext", x: 12, given: "BD", len: 12 },
+  { tag: "ext", x: 12, given: "BD", len: 12, ask: "CD" },
   { tag: "lin", a: 2, b: 0, c: 1, d: 10, p: 3, q: 2, m: 3 },
   { tag: "lin", a: 3, b: 0, c: 1, d: 10, p: 2, q: 1, m: 4 },
-  { tag: "lin", a: 1, b: 30, c: 2, d: 10, p: 4, q: 3, m: 2 },
+  // 20 — 두 각 (2x+20)° · (x+40)°, 호 10 · 8 → x=40
+  { tag: "lin", a: 2, b: 20, c: 1, d: 40, p: 5, q: 4, m: 2 },
   { tag: "lin", a: 2, b: 10, c: 1, d: 20, p: 4, q: 3, m: 3 },
   { tag: "lin", a: 1, b: 25, c: 2, d: 0, p: 4, q: 3, m: 2 },
   { tag: "lin", a: 2, b: 20, c: 4, d: 0, p: 4, q: 3, m: 3 },
@@ -854,6 +1043,8 @@ type FpTopic = {
   tex: (v: number) => string;
   hi: string;
   low: string;
+  /** «이보다 ○○ 긴 계급» 의 주어 — 없으면 what + 조사 */
+  subj?: string;
 };
 const FP_TOPICS: Record<string, FpTopic> = {
   // 값이 세 자리(100)까지 가면 가로축 숫자가 겹쳐 엔진이 거절한다 — 두 자리로 둔다
@@ -886,6 +1077,7 @@ const FP_TOPICS: Record<string, FpTopic> = {
   },
   윗몸: {
     what: "윗몸일으키기 횟수",
+    subj: "횟수가",
     lo: 10,
     w: 10,
     axis: "(회)",
@@ -947,9 +1139,35 @@ function fpFrom(row: FpRow): Built {
     { name: "한 계급 넓혀 셈", v: (side(B, ci - shift) * 100) / NB },
     { name: "학생 수를 그대로", v: cnt },
   ];
+  // fix-mid9a 나-1 — 막아야 할 지름길 둘: B반만 보고 B반의 p% 계급으로 셈 · A반을 반대쪽에서 셈
+  const other = tag === "upper" ? "lower" : "upper";
+  const ciB = classOfRank(B, Math.ceil((NB * p) / 100), tag);
+  const ciOpp = classOfRank(A, k, other);
+  const sideOther = (f: readonly number[], i: number) =>
+    other === "upper" ? part(f, i, f.length - 1) : part(f, 0, i);
+  const guards: Named[] = [
+    { name: "B반만 봄", v: (side(B, ciB) * 100) / NB },
+    { name: "A반을 반대쪽에서 셈", v: (side(B, ciOpp) * 100) / NB },
+    {
+      name: "A반을 반대쪽에서 세고 B반도 반대로 더함",
+      v: (sideOther(B, ciOpp) * 100) / NB,
+    },
+  ];
+  for (const g of guards)
+    if (near(g.v, ans))
+      throw new Error(`fp: «${g.name}» 으로도 맞는다 ${A} | ${B}`);
+  named.push(...guards);
+  if (Math.max(...A, ...B) > 12)
+    throw new Error(`fp: 도수가 12 를 넘는다 ${A} | ${B}`);
+  // 눈금 — 엔진은 세로축 칸을 1명마다 긋는다(숫자는 2명마다). 도수가 정수이면 모두 눈금 위다
+  if ([...A, ...B].some((v) => !Number.isInteger(v) || v < 0))
+    throw new Error(`fp: 눈금 위에 있지 않은 도수 ${A} | ${B}`);
+  if (A.some((v, i) => v === B[i]))
+    throw new Error(`fp: 같은 계급에서 두 반의 도수가 같다 ${A} | ${B}`);
   const band = `${t.tex(t.lo + ci * t.w)} 이상 ${t.tex(t.lo + (ci + 1) * t.w)} 미만`;
   const word = tag === "upper" ? t.hi : t.low;
-  const sideWord = tag === "upper" ? "이상" : "이하";
+  // fix-mid9a 나-3 — «이 계급 이상» 대신 무엇이 더 긴지(짧은지)를 낱말로
+  const sideClause = `이 계급에 속하거나 이보다 ${t.subj ?? jo(t.what, "이", "가")} ${word} 계급`;
   const order =
     tag === "upper"
       ? Array.from({ length: A.length }, (_, j) => A.length - 1 - j)
@@ -977,15 +1195,15 @@ function fpFrom(row: FpRow): Built {
     named,
     core: ["A반의 비율을 구함"],
     body: {
-      content: `다음은 A반 학생 $${NA}$명과 B반 학생 $${NB}$명의 ${jo(t.what, "을", "를")} 조사하여 나타낸 도수분포다각형이다. A반에서 ${jo(t.what, "이", "가")} ${word} 쪽에서 $${p}\\%$ 안에 드는 학생들 가운데 ${jo(t.what, "이", "가")} 가장 ${tag === "upper" ? t.low : t.hi} 학생이 속하는 계급을 찾을 때, B반에서 이 계급 ${sideWord}에 속하는 학생은 B반 전체의 몇 $\\%$인지 구하시오.`,
+      content: `다음은 A반 학생 $${NA}$명과 B반 학생 $${NB}$명의 ${jo(t.what, "을", "를")} 조사하여 나타낸 도수분포다각형이다. A반에서 ${jo(t.what, "이", "가")} ${word} 쪽에서 $${p}\\%$ 안에 드는 학생 중 ${jo(t.what, "이", "가")} 가장 ${tag === "upper" ? t.low : t.hi} 학생이 속하는 계급을 찾았다. B반에서 ${sideClause}에 속하는 학생은 B반 전체의 몇 $\\%$인지 구하시오.`,
       answer: M(ans),
       distractors: wrongs4(ans, nonNeg(named)),
       solution: [
         `A반에서 ${word} 쪽에서 $${p}\\%$ 안에 드는 학생은 $${NA}\\times\\dfrac{${p}}{100}=${k}$(명)이다.`,
         `A반의 도수를 ${word} 계급부터 차례로 더하면 ${accLine.join(", ")}이므로 ${word} 쪽에서 $${k}$번째 학생은 ${band}인 계급에 속한다.`,
         used.length > 1
-          ? `B반에서 이 계급 ${sideWord}에 속하는 학생은 $${used.map((i) => B[i]).join("+")}=${cnt}$(명)이다.`
-          : `B반에서 이 계급 ${sideWord}에 속하는 학생은 $${cnt}$명이다.`,
+          ? `B반에서 ${sideClause}에 속하는 학생은 $${used.map((i) => B[i]).join("+")}=${cnt}$(명)이다.`
+          : `B반에서 ${sideClause}에 속하는 학생은 $${cnt}$명이다.`,
         `따라서 B반 전체의 $\\dfrac{${cnt}}{${NB}}\\times 100=${ans}(\\%)$이다.`,
       ].join("\n"),
       difficulty: "응용",
@@ -1004,12 +1222,13 @@ function fpFrom(row: FpRow): Built {
   };
 }
 
-const FP_ROWS: readonly FpRow[] = [
+// 검토 번호(MID9a): 5 · 6 · 4 · 7 · 2 · 3 · 1 · 8 차례 — 도수는 나-1 표(6 만 그대로)
+const FP_ROWS: readonly (FpRow & Flags)[] = [
   {
     tag: "upper",
     topic: "몸무게",
     A: [2, 3, 5, 6, 3, 1],
-    B: [1, 4, 6, 5, 3, 1],
+    B: [1, 2, 3, 7, 5, 2],
     p: 25,
   },
   {
@@ -1023,46 +1242,51 @@ const FP_ROWS: readonly FpRow[] = [
     tag: "upper",
     topic: "통학",
     A: [4, 8, 12, 9, 5, 2],
-    B: [3, 9, 14, 13, 8, 3],
+    B: [2, 6, 9, 11, 12, 10],
     p: 15,
+    short: true,
   },
   {
     tag: "upper",
     topic: "윗몸",
-    A: [1, 3, 6, 7, 2, 1],
-    B: [2, 4, 6, 5, 2, 1],
+    A: [1, 2, 3, 4, 6, 4],
+    B: [2, 3, 4, 6, 3, 2],
     p: 30,
   },
   {
     tag: "lower",
     topic: "몸무게",
     A: [2, 4, 6, 4, 3, 1],
-    B: [3, 4, 7, 4, 1, 1],
+    B: [1, 2, 5, 6, 4, 2],
     p: 25,
   },
   {
     tag: "lower",
     topic: "던지기",
-    A: [2, 6, 9, 13, 8, 2],
-    B: [1, 4, 8, 7, 4, 1],
+    A: [3, 6, 9, 12, 8, 2],
+    B: [2, 8, 7, 4, 3, 1],
     p: 30,
+    short: true,
   },
   {
     tag: "lower",
     topic: "통학",
     A: [5, 9, 11, 8, 5, 2],
-    B: [4, 10, 15, 12, 6, 3],
+    B: [8, 12, 10, 9, 7, 4],
     p: 15,
   },
   {
     tag: "lower",
     topic: "윗몸",
-    A: [2, 4, 7, 4, 2, 1],
-    B: [2, 5, 6, 4, 2, 1],
+    A: [1, 2, 4, 6, 4, 3],
+    B: [2, 3, 5, 7, 2, 1],
     p: 20,
   },
 ];
-export const FP_CATALOG = fixedCatalog(FP_ROWS, fpFrom);
+export const FP_CATALOG = fixedCatalog(FP_ROWS, flagged(fpFrom));
+
+/** 시험 전용 — 가드가 던지는지를 목록 밖의 줄로 대어 본다(변이 시험) */
+export const MID_O_TEST = { fpFrom, stemFrom, arcFrom };
 
 // ───────────────────────── 등록 ─────────────────────────
 

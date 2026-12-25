@@ -13,6 +13,7 @@ import {
   ARC_CATALOG,
   FP_CATALOG,
   GAP2_MID_O,
+  MID_O_TEST,
   POLY_CATALOG,
   SEG_CATALOG,
   STEM_CATALOG,
@@ -232,12 +233,21 @@ function solveSeg(c: string, bump = 0): number {
     }
     return NaN;
   }
-  if (c.includes("\\overline{AC}=")) {
-    const AC = cmv("AC") + bump;
+  if (!c.includes("\\overline{AB}:\\overline{BC}")) {
+    // 점의 자리를 세워 묻는 선분을 잰다 — AC 를 주거나(MN · AN · MC) MN 을 준다(BC)
     const AB = cmv("AB");
-    const B = AB;
-    const C = AC;
-    return (B + C) / 2 - B / 2;
+    const C = c.includes("\\overline{AC}=")
+      ? cmv("AC") + bump
+      : AB + 2 * (cmv("MN") + bump - AB / 2);
+    const P: Record<string, number> = {
+      A: 0,
+      M: AB / 2,
+      B: AB,
+      N: (AB + C) / 2,
+      C,
+    };
+    const ask = grab(/\$\\overline\{(\w+)\}\$의 길이는 몇/, c)[1]!;
+    return Math.abs(P[ask[1]!]! - P[ask[0]!]!);
   }
   const [p, q] = grab(/\\overline\{AB\}:\\overline\{BC\}=(\d+):(\d+)/, c)
     .slice(1)
@@ -348,9 +358,11 @@ describe("M1-141 · 평각 위의 각", () => {
 function solveStem(b: Item, dk = 0): number {
   const c = b.body.content;
   const rows = (fig(b).rows as string[][]).flatMap(([st, lv]) =>
-    lv!.split(" ").map((leaf) => Number(leaf) * 10 + Number(st)),
+    // 잎 사이는 숫자 폭 빈칸(U+2007, fix-mid9a) — 보통 빈칸으로 이으면 «2 7» 이 27 로 읽힌다
+    lv!.split("\u2007").map((leaf) => Number(leaf) * 10 + Number(st)),
   );
   expect(rows).toHaveLength(20);
+  expect(rows.every((v) => Number.isInteger(v))).toBe(true);
   // 발문이 든 보기 하나로 «줄기가 일의 자리»를 다시 확인
   const [st, lf, v] = grab(/줄기 \$(\d)\$, 잎 \$(\d)\$[은는] \$(\d+)\$/, c)
     .slice(1)
@@ -421,14 +433,26 @@ describe("M1-130 · 원과 부채꼴", () => {
       expect(dist("P", "C"), b.key).toBeCloseTo(dist("O", "C"), 1);
       const x = num(/\\angle APC=(\d+)\^/, b.body.content);
       expect(angleAt(P, "P", "B", "D"), b.key).toBeCloseTo(x, 1);
-      const aoc = angleAt(P, "O", "A", "C");
-      const bod = angleAt(P, "O", "B", "D");
+      const ang: Record<string, number> = {
+        AC: angleAt(P, "O", "A", "C"),
+        BD: angleAt(P, "O", "B", "D"),
+        CD: angleAt(P, "O", "C", "D"),
+      };
       const len = num(/길이가 \$(\d+)\\,\\mathrm\{cm\}\$이면/, b.body.content);
-      const fromAC = b.body.content.includes("호 $AC$의 길이가");
-      const got = fromAC ? (len * bod) / aoc : (len * aoc) / bod;
+      const known = grab(/호 \$(\w+)\$의 길이가/, b.body.content)[1]!;
+      const want = grab(/호 \$(\w+)\$의 길이는 몇/, b.body.content)[1]!;
+      const got = (len * ang[want]!) / ang[known]!;
       expect(got, b.key).toBeCloseTo(b.answer, 1);
-      // 변이: PC 가 OC 와 다르면(∠P 를 그대로 두고 D 만 옮기면) 비가 3 이 아니다
-      expect(near((len * (bod + 5)) / aoc, b.answer, 0.01), b.key).toBe(false);
+      // 호 CD 를 물으면 «짧은 쪽» 이 발문에 있다
+      expect(
+        want !== "CD" || b.body.content.includes("짧은 쪽의 호"),
+        b.key,
+      ).toBe(true);
+      // 변이: 묻는 중심각이 5° 다르면 답이 바뀐다
+      expect(
+        near((len * (ang[want]! + 5)) / ang[known]!, b.answer, 0.01),
+        b.key,
+      ).toBe(false);
     }
   });
   it("lin — x 를 하나씩 대어 두 중심각의 비가 호의 비와 같아지는 값이 정답 · 호 하나를 바꾸면 답이 바뀐다", () => {
@@ -458,6 +482,13 @@ describe("M1-130 · 원과 부채꼴", () => {
 
 // ── M1-125 ── 도수를 학생 한 명씩 펼친다
 
+/** «이 계급에 속하거나 이보다 ○○ 긴 계급» — 큰 쪽 낱말이면 위쪽 */
+function isUpper(c: string): boolean {
+  const w = grab(/속하거나 이보다 .+? (\S+) 계급에 속하는/, c)[1]!;
+  expect(["긴", "무거운", "많은", "짧은", "가벼운", "적은"]).toContain(w);
+  return ["긴", "무거운", "많은"].includes(w);
+}
+
 function solveFp(b: Item, dp = 0): number {
   const f = fig(b);
   const cls = f.classes as number[];
@@ -465,7 +496,7 @@ function solveFp(b: Item, dp = 0): number {
   const B = (f.series2 as { values: number[] }).values;
   const c = b.body.content;
   const p = num(/쪽에서 \$(\d+)\\%\$/, c) + dp;
-  const upper = c.includes("이상에 속하는");
+  const upper = isUpper(c);
   // 학생마다 계급 번호를 늘어놓는다
   const spread = (fs: number[]) =>
     fs.flatMap((n, i) => Array.from({ length: n }, () => i));
@@ -498,7 +529,7 @@ describe("M1-125 · 두 반의 도수분포다각형", () => {
       const f = fig(b);
       const A = f.values as number[];
       const p = num(/쪽에서 \$(\d+)\\%\$/, b.body.content);
-      const upper = b.body.content.includes("이상에 속하는");
+      const upper = isUpper(b.body.content);
       const a = A.flatMap((n, i) => Array.from({ length: n }, () => i)).sort(
         (x, y) => (upper ? y - x : x - y),
       );
@@ -514,6 +545,138 @@ describe("M1-125 · 두 반의 도수분포다각형", () => {
         .filter((dp) => p + dp > 0 && p + dp < 100)
         .some((dp) => solveFp(b, dp) !== b.answer);
       expect(moved, b.key).toBe(true);
+    }
+  });
+});
+
+// ── fix-mid9a(MID9a 첫 검토) ── 막은 지름길 · 단답형만 · 한 줄만 둔 꼴
+
+const T = MID_O_TEST as unknown as {
+  fpFrom: (r: unknown) => Item & { named: { name: string; v: number }[] };
+  stemFrom: (r: unknown) => Item & { named: { name: string; v: number }[] };
+};
+const throwsOf = (f: () => unknown) => {
+  try {
+    f();
+    return "";
+  } catch (e) {
+    return (e as Error).message;
+  }
+};
+
+describe("fix-mid9a — 막은 지름길", () => {
+  it("M1-125 — 도수는 12 이하 · 같은 계급에서 두 반이 다르다 · B반만 본 값과 반대쪽에서 센 값이 정답이 아니다", () => {
+    for (const b of items("M1-125")) {
+      const f = fig(b);
+      const A = f.values as number[];
+      const B = (f.series2 as { values: number[] }).values;
+      expect(Math.max(...A, ...B), b.key).toBeLessThanOrEqual(12);
+      expect(
+        A.some((v, i) => v === B[i]),
+        b.key,
+      ).toBe(false);
+      const named = (b as unknown as { named: { name: string; v: number }[] })
+        .named;
+      for (const n of ["B반만 봄", "A반을 반대쪽에서 셈"]) {
+        const hit = named.find((x) => x.name === n);
+        expect(hit, `${b.key} ${n}`).toBeDefined();
+        expect(near(hit!.v, b.answer), `${b.key} ${n}`).toBe(false);
+      }
+    }
+  });
+  it("M1-125 변이 — 지름길이 맞는 줄 · 도수가 넘치는 줄 · 같은 도수의 줄은 던진다", () => {
+    const row = (tag: string, A: number[], B: number[], p: number) => () =>
+      T.fpFrom({ tag, topic: "몸무게", A, B, p });
+    // B반 20명의 위 25%(5번째) 도 A반과 같은 계급 — B반만 보아도 맞는다
+    expect(
+      throwsOf(row("upper", [2, 3, 5, 6, 3, 1], [3, 3, 4, 6, 2, 2], 25)),
+    ).toMatch(/B반만 봄/);
+    // A반을 무거운 쪽에서 세고 B반도 그쪽으로 더하면 7 명 — 정답 7 명과 같다
+    expect(
+      throwsOf(row("lower", [2, 4, 6, 4, 3, 1], [5, 2, 6, 1, 4, 2], 25)),
+    ).toMatch(/반대쪽/);
+    expect(
+      throwsOf(row("upper", [2, 3, 5, 6, 3, 1], [1, 2, 3, 1, 13, 0], 25)),
+    ).toMatch(/12 를 넘는다/);
+    expect(
+      throwsOf(row("upper", [2, 3, 5, 6, 3, 1], [1, 3, 3, 7, 5, 1], 25)),
+    ).toMatch(/두 반의 도수가 같다/);
+  });
+  it("M1-147 — 되돌리지 않고 고른 뒤 답만 뒤집은 값 · 명수를 그대로 답한 값이 정답이 아니다 · 예로 든 자료는 정답이 아니다", () => {
+    for (const b of items("M1-147")) {
+      const named = (b as unknown as { named: { name: string; v: number }[] })
+        .named;
+      for (const n of ["고른 뒤에 답만 뒤집음", "명수를 그대로 답함"]) {
+        const hit = named.find((x) => x.name === n);
+        expect(hit, `${b.key} ${n}`).toBeDefined();
+        expect(hit!.v, `${b.key} ${n}`).not.toBe(b.answer);
+      }
+      const ex = num(/잎 \$\d\$[은는] \$(\d+)\$/, b.body.content);
+      expect(ex, b.key).not.toBe(b.answer);
+      expect(b.body.content, b.key).toMatch(/몇 (점|회|분)인지 구하시오/);
+      expect(fig(b).headerFill, b.key).toBe(false);
+    }
+  });
+  it("M1-147 변이 — 지름길이 맞는 씨앗은 던진다", () => {
+    const at = (tag: string, v: number, seed: number) => () =>
+      T.stemFrom({ tag, topic: "수학", seed, v });
+    expect(throwsOf(at("top", 15, 12))).toMatch(/명수를 그대로/);
+    expect(throwsOf(at("kth", 3, 40))).toMatch(/고른 뒤에 답만 뒤집음/);
+  });
+});
+
+describe("fix-mid9a — 단답형만 · 한 줄만 둔 꼴", () => {
+  it("검토가 단답형만으로 정한 문항(3·4 · 22·25·30 · 36·38·39·41·43·44 · 46·50)과 전부터 단답형만이던 33 · 59 · 67 은 보기가 없다", () => {
+    const keys = [
+      "fp|lower|던지기|",
+      "fp|upper|통학|",
+      "poly|tip|5|228",
+      "poly|tip|6|250",
+      "poly|tip|8|255",
+      "ang|ap|3|15|max",
+      "ang|ratio|2|1|4|3|AOC",
+      "ang|ratio|2|1|2|3|BOD",
+      "ang|ratio|2|1|5|3|AOC",
+      "ang|ap|3|10|max",
+      "ang|ratio|3|2|4|5|BOD",
+      "ang|ratio|1|2|4|3|AOC",
+      "seg|mn|30|18|MN",
+      "seg|ratio|1|3|12",
+      "stem|top|독서|30|67",
+      "stem|top|독서|30|37",
+    ];
+    const all = IDS.flatMap((id) => CATALOGS[id].built());
+    for (const k of keys) {
+      const hit = all.filter((b) => b.key.startsWith(k));
+      expect(hit, k).toHaveLength(1);
+      expect(hit[0]!.body.distractors ?? [], k).toEqual([]);
+    }
+  });
+  it("M1-130 — 호 AC ↔ 호 BD 를 오가는 꼴은 나누기 · 곱하기 한 줄씩 · 호 CD 를 물으면 «짧은 쪽»", () => {
+    const ext = items("M1-130").filter(
+      (b) => b.tag === "ext" && !b.body.content.includes("호 $CD$의 길이는"),
+    );
+    expect(
+      ext.map((b) => b.body.content.match(/호 \$(\w+)\$의 길이가/)![1]).sort(),
+    ).toEqual(["AC", "BD"]);
+  });
+  it("M1-145 — AC 의 절반으로 정해지는 MN 꼴은 한 줄 · 기본", () => {
+    const mn = CATALOGS["M1-145"]
+      .built()
+      .filter((b) => /\$\\overline\{MN\}\$의 길이는 몇/.test(b.body.content));
+    expect(mn).toHaveLength(1);
+    expect(mn[0]!.body.difficulty).toBe("기본");
+  });
+  it("M1-133 — 2n각형으로 세는 까닭이 첫 줄 앞에 · 꼭짓점 단서 · 십각형 이름", () => {
+    for (const b of CATALOGS["M1-133"].built()) {
+      expect(b.body.solution.split("\n")[0], b.key).toMatch(
+        /^안쪽으로 들어간 꼭짓점 \$\d+\$개를 차례로 이으면/,
+      );
+      expect(b.body.content, b.key).toContain("다각형의 안쪽에서 잰");
+      expect(b.body.solution, b.key).toMatch(
+        /(십|십이|십사|십육|십팔|이십)각형/,
+      );
+      expect(b.body.solution, b.key).not.toMatch(/\d+각형/);
     }
   });
 });

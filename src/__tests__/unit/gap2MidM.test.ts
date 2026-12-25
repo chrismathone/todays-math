@@ -271,6 +271,13 @@ describe("M1-121 · 세 번의 점수의 합", () => {
     });
     expect(new Set(keys).size).toBe(keys.length);
   });
+  it("표의 머리 칸을 칠하지 않는다 — 두 칸 사이 세로줄이 끝까지 보인다(fix-mid9a · r8)", () => {
+    for (const b of SCORE_CATALOG.built())
+      expect(
+        (b.body.figureSpec as { headerFill?: boolean }).headerFill,
+        b.key,
+      ).toBe(false);
+  });
   it("세 번 모두 1점 · 3점을 묻는 꼴이 다 있고, 표에 정답이 없다", () => {
     const tags = new Set(SCORE_CATALOG.built().map((b) => b.tag));
     expect([...tags].sort()).toEqual(["one", "three"]);

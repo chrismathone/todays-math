@@ -100,6 +100,8 @@ function scoreFrom(row: ScoreRow): Built {
         kind: "table",
         headers: ["점수의 합(점)", "학생 수(명)"],
         rows,
+        // fix-mid9a(r8) — 머리 칸을 칠하지 않아야 두 칸 사이 세로줄이 끝까지 보인다
+        headerFill: false,
       },
       solution: [
         "한 번의 점수는 $1$점, $2$점, $3$점 가운데 하나이므로 점수의 합이 $3$점인 학생은 세 번 모두 $1$점, $9$점인 학생은 세 번 모두 $3$점을 받았다.",
