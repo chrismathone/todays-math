@@ -46,6 +46,42 @@ describe("사전", () => {
   });
 });
 
+describe("해설이 짚는 선행사", () => {
+  const whys = (sentence: string) =>
+    grammarHits(sentence)
+      .map(({ why }) => why)
+      .filter((why) => why.includes("선행사("))
+      .join(" ");
+  const said = (sentence: string) =>
+    grammarHits(sentence).some(({ why }) => why.includes("선행사"));
+  it("명사가 하나면 그 말을 짚는다", () => {
+    expect(whys("He lost the key that opened the door.")).toContain(
+      "선행사(the key)",
+    );
+    // 양 · 종류 · 부분을 재는 말은 뒤의 of 까지가 한 이름이다
+    expect(whys("He chose a sheet of paper that was blue.")).toContain(
+      "a sheet of paper",
+    );
+  });
+  it.each([
+    // 살아남은 것은 계좌가 아니라 회사다
+    "It may drain the account of a firm that would have stayed safe.",
+    "Output rises with the number of hours that are filled.",
+    "GPS is a system of satellites that send out radio signals.",
+    // 관심을 끄는 것은 호랑이만이 아니다
+    "Money favors hunters such as lions and tigers, whose images attract attention.",
+    "They lose the noises and vibrations that used to warn us.",
+  ])("어느 명사인지 가를 수 없으면 짚지 않는다 — %s", (sentence) => {
+    expect(said(sentence)).toBe(true);
+    expect(whys(sentence)).toBe("");
+    expect(
+      grammarHits(sentence)
+        .map(({ why }) => why)
+        .join(" "),
+    ).not.toMatch(/선행사가 (?:단수|복수) 명사\(/);
+  });
+});
+
 describe("수동태 — to 가 이어질 때", () => {
   it("was choosing to play 도 맞으므로 was chosen to play 는 묻지 않는다", () => {
     const passive = (text: string) =>

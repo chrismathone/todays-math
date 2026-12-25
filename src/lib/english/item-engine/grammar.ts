@@ -104,13 +104,25 @@ function phraseStart(t: Token[], noun: number): number {
 const nounPhrase = (s: string, t: Token[], noun: number) =>
   text(s, t, phraseStart(t, noun), noun);
 
-/** 선행사 — «a sheet of paper» 처럼 of 로 이어진 말까지 */
+/** 양 · 종류 · 부분을 재는 말 — of 뒤의 말까지가 한 이름이다 */
+const MEASURE = set(
+  "sheet sheets piece pieces slice slices cup cups glass bottle bottles kind kinds sort sorts type types form forms part parts pair pairs dozens hundreds thousands millions",
+);
+/**
+ * 해설에서 선행사를 짚는 말 — «a sheet of paper» 는 of 로 이어진 말까지. 두 명사 가운데 어느 쪽인지 글자로는 가를 수 없는 자리
+ * («the account of a firm that would have stayed safe» · «lions and tigers, whose …»)에서는 짚지 않는다(빈 글).
+ */
 function antecedent(s: string, t: Token[], noun: number): string {
   let from = phraseStart(t, noun);
-  while (t[from - 1]?.low === "of" && t[from - 2]?.tag === "noun")
+  while (t[from - 1]?.low === "of" && t[from - 2]?.tag === "noun") {
+    if (!MEASURE.has(t[from - 2].low)) return "";
     from = phraseStart(t, from - 2);
+  }
+  if (/^(?:and|or|nor)$/.test(t[from - 1]?.low ?? "") && nominal(t[from - 2]))
+    return "";
   return text(s, t, from, noun);
 }
+const inBrackets = (said: string) => said && `(${said})`;
 
 /** 동사의 수 — 단수 · 복수가 꼴로 드러나는 것만 */
 function verbNumber(t: Token): "sg" | "pl" | null {
@@ -135,7 +147,7 @@ const flipNumber = (t: Token) =>
   FLIP[t.low] ?? (t.form === "s" ? t.base! : withS(t.base!));
 const KO_NUMBER = { sg: "단수", pl: "복수" } as const;
 const numberWhy = (kind: string, subject: string, number: "sg" | "pl") =>
-  `${kind}(${subject})이므로 ${KO_NUMBER[number]} 동사를 써야 한다.`;
+  `${kind}${inBrackets(subject)}이므로 ${KO_NUMBER[number]} 동사를 써야 한다.`;
 
 /** 동사 바로 앞에서 끝나는 주어 — 머리 명사와, 사이에 낀 마지막 명사 */
 function subjectBefore(
@@ -487,7 +499,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: "what",
-            why: `앞에 선행사(${antecedent(s, t, i - 1)})가 있고 뒤에 주어가 빠진 절이 오므로 관계대명사 ${relativeKo[link.low]} 써야 한다. 선행사를 품은 what은 올 수 없다.`,
+            why: `앞에 선행사${inBrackets(antecedent(s, t, i - 1))}가 있고 뒤에 주어가 빠진 절이 오므로 관계대명사 ${relativeKo[link.low]} 써야 한다. 선행사를 품은 what은 올 수 없다.`,
           },
         ];
       }),
@@ -526,7 +538,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: "what",
-            why: `앞에 선행사(${antecedent(s, t, i - 1)})가 있고 뒤에 목적어가 빠진 절이 오므로 관계대명사 ${relativeKo[link.low]} 써야 한다. 선행사를 품은 what은 올 수 없다.`,
+            why: `앞에 선행사${inBrackets(antecedent(s, t, i - 1))}가 있고 뒤에 목적어가 빠진 절이 오므로 관계대명사 ${relativeKo[link.low]} 써야 한다. 선행사를 품은 what은 올 수 없다.`,
           },
         ];
       }),
@@ -592,7 +604,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: "which",
-            why: `앞에 장소를 나타내는 선행사(${nounPhrase(s, t, comma ? i - 2 : i - 1)})가 있고 뒤에 빠진 것이 없는 완전한 절이 오므로 관계부사 where를 써야 한다.`,
+            why: `앞에 장소를 나타내는 선행사${inBrackets(antecedent(s, t, comma ? i - 2 : i - 1))}가 있고 뒤에 빠진 것이 없는 완전한 절이 오므로 관계부사 where를 써야 한다.`,
           },
         ];
       }),
@@ -675,7 +687,7 @@ export const RULES: readonly Rule[] = [
           {
             at: i,
             wrong: comma ? "which" : "that",
-            why: `뒤의 명사(${text(s, t, head, at)})가 선행사(${nounPhrase(s, t, noun)})의 것이라는 뜻이므로 소유격 관계대명사 whose를 써야 한다.`,
+            why: `뒤의 명사(${text(s, t, head, at)})가 선행사${inBrackets(antecedent(s, t, noun))}의 것이라는 뜻이므로 소유격 관계대명사 whose를 써야 한다.`,
           },
         ];
       }),
