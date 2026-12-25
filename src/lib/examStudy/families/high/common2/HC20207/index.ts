@@ -14,13 +14,17 @@ import { gcdPartnerCount } from "./gcd-partner-count";
 import { lcmPartnerCount } from "./lcm-partner-count";
 import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
+import { multipleSymdiffFinite } from "./multiple-symdiff-finite";
 import { newOperationExplain } from "./new-operation-explain";
+import { newOperationProperties } from "./new-operation-properties";
 import { symdiffRoster } from "./symdiff-roster";
 import { sandwichMultiple } from "./sandwich-multiple";
 import { symdiffLetter } from "./symdiff-letter";
 import { symdiffLettersCases } from "./symdiff-letters-cases";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
+import { symdiffSizeCount } from "./symdiff-size-count";
 import { symdiffSubsetCount } from "./symdiff-subset-count";
+import { symdiffTwoConditions } from "./symdiff-two-conditions";
 import { symdiffUnionInterval } from "./symdiff-union-interval";
 import { symdiffVennSum } from "./symdiff-venn-sum";
 import { threeSymdiff } from "./three-symdiff";
@@ -48,5 +52,9 @@ export const lesson: HighLessonSpecs = {
     symdiffLettersCases,
     symdiffSubsetCount,
     threeSymdiff,
+    symdiffTwoConditions,
+    multipleSymdiffFinite,
+    newOperationProperties,
+    symdiffSizeCount,
   ],
 };
