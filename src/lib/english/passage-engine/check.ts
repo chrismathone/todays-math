@@ -33,6 +33,7 @@ import {
   middleWordList,
 } from "./middle";
 import {
+  HIGH_WORDS,
   highWordsFor,
   READING_GRADES,
   WORD_HEIGHTS,
@@ -124,9 +125,12 @@ export function targetsIn(slot: UnitSlot, texts: readonly string[]) {
     texts.flatMap(englishTokens).flatMap((token) => lemmaCandidates(token)),
   );
   return {
-    words: [...new Set([...slot.targetWords, ...highWordsFor(slot)])].filter(
-      (word) => lemmas.has(word.toLowerCase()),
-    ),
+    words: [
+      ...new Set([
+        ...slot.targetWords,
+        ...(highWordsFor(slot).length ? HIGH_WORDS : []),
+      ]),
+    ].filter((word) => lemmas.has(word.toLowerCase())),
     phrases: slot.targetPhrases.filter((phrase) =>
       texts.some((text) => hasPhrase(text, phrase)),
     ),

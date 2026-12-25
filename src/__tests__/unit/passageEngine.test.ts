@@ -933,6 +933,21 @@ describe("익힐 숙어 찾기", () => {
     expect(targetsIn(essay, [`We saw ${first} and ${second}.`]).words).toEqual(
       expect.arrayContaining([first, second]),
     );
+    // 그 글에 건네지 않은 말이어도 목록에 있으면 센다 — 목록이 바뀌어도 이미 지난 글이 걸리지 않는다
+    const unoffered = HIGH_WORDS.find(
+      (word) =>
+        !highWordsFor(essay).includes(word) &&
+        !essay.targetWords.includes(word),
+    )!;
+    expect(targetsIn(essay, [`It was ${unoffered}.`]).words).toEqual([
+      unoffered,
+    ]);
+    expect(
+      targetsIn(
+        slots.find((s) => s.textType !== "expository")!,
+        [`It was ${unoffered}.`],
+      ).words,
+    ).not.toContain(unoffered);
     const others = [
       slots.find((s) => s.textType !== "expository")!,
       ...planBatch("고1", 2),
