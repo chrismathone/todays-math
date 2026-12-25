@@ -4,7 +4,7 @@
  * 🔴 검토(fix-mid2a)를 지난 수를 **고정 목록**으로 둔다 — 줄의 차례가 곧 목록의 차례라, 적재기가 모으는 차례
  *    (검토 번호)가 바뀌지 않는다. 줄 끝의 `// 13` 은 검토 번호, «새 식»은 검토가 준 수.
  * 🔴 오답은 **이름 붙은 실수**를 끝까지 계산한 값만 쓴다(`Named`). 1이나 2를 더하거나 빼서 채우지 않는다.
- *    이름 붙은 실수가 넷이 안 되면 그 문항은 단답형만 낸다(보기를 싣지 않는다).
+ *    이름 붙은 실수가 넷이 안 되면 오답을 빈 목록으로 둔다 — 적재기가 객관식을 거절해 단답형만 낸다.
  *    핵심 실수(`core`)는 정답과 달라야 한다 — 같으면 목록이 서지 않는다(시험이 문항마다 다시 본다).
  * 🔴 중3 의 도구로만 푼다 — 근과 계수의 관계 공식은 쓰지 않는다(두 근으로 식을 세울 때는 인수의 곱을 전개한다).
  *    «판별식» 대신 «근의 공식에서 근호 안의 값 $b^{2}-4ac$»(은행의 중3 문항이 `$b^2-4ac$` 를 쓴다).
@@ -55,9 +55,10 @@ export type Named = { readonly name: string; readonly v: number };
 /**
  * 값이 서로 다른 오답 넷 — 앞에 둔 실수부터 쓴다. 정수만 쓴다. 음수도 쓴다.
  * 정답보다 뚜렷이 큰 값(정답의 다섯 배와 60 가운데 큰 것을 넘는 값)은 쓰지 않는다.
- * 넷을 못 채우면 `undefined` — 그 문항은 단답형만 낸다.
+ * 넷을 못 채우면 **빈 목록** — 적재기의 객관식 파생(`asMultipleChoice`)이 넷이 아니라고 거절해 단답형만 남는다.
+ * 🔴 `undefined` 를 돌려주면 파생이 «생성기가 오답을 안 냈다»로 읽고 숫자로 보기를 채운다(fix-mid2a 둘째 지적).
  */
-function wrongs4(ans: number, list: readonly Named[]): string[] | undefined {
+function wrongs4(ans: number, list: readonly Named[]): string[] {
   const seen = [ans];
   const out: string[] = [];
   const cap = Math.max(60, 5 * Math.abs(ans));
@@ -68,7 +69,7 @@ function wrongs4(ans: number, list: readonly Named[]): string[] | undefined {
     out.push(M(x.v));
     if (out.length === 4) return out;
   }
-  return undefined;
+  return [];
 }
 
 /** 한 줄로 지은 문항 — 실수의 값과 핵심 실수의 이름을 함께 둔다(시험이 읽는다). */

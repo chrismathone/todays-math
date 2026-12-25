@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { collectDistinctVariants } from "@/lib/engine/variants";
+import { hasChoices } from "@/lib/problem/choiceCountRule";
 import {
   DISC_CATALOG,
   EXPAND_CATALOG,
@@ -22,6 +23,10 @@ import {
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import plan from "../../../docs/planning/tracks/reports/gap2-20261222/middle-load-plan-20261225-r2.json";
 import pass from "../fixtures/gapRound2aPass.json";
+import {
+  buildTargetRows,
+  type Target,
+} from "../../../scripts/import/load-engine-problems";
 import { describeGapPages, makeGap, type GapProblem } from "../helpers/gapPage";
 import { latexValue } from "../helpers/latexValue";
 import { strayTex } from "../helpers/strayTex";
@@ -175,6 +180,38 @@ describe("midG — 이름 붙은 실수(fix-mid2a)", () => {
       }
     },
   );
+  it("적재기가 내는 행 — 오답이 넷이 안 되는 문항은 객관식 행이 없고, 나머지 객관식 보기는 이름 붙은 실수의 값뿐", () => {
+    const rows = plan.targets.flatMap((t) =>
+      buildTargetRows(t as Target, plan.seedBase),
+    );
+    const mcq = rows.filter((r) => hasChoices(r.content));
+    let shortOnly = 0;
+    for (const id of IDS)
+      for (const b of CATALOGS[id].built()) {
+        if (hasChoices(b.body.content)) continue; // 생성기가 지은 객관식은 그대로 나간다
+        const stem = b.body.content;
+        const derived = mcq.filter((r) => r.content.startsWith(`${stem}\n`));
+        const ds = b.body.distractors ?? [];
+        if (ds.length < 4) {
+          shortOnly += 1;
+          expect(derived, `${b.key} 객관식이 나간다`).toEqual([]);
+          continue;
+        }
+        expect(derived, b.key).toHaveLength(1);
+        const vals = choices(derived[0]!.content).map((c) => latexValue(c));
+        expect(
+          vals.filter((v) => near(v, b.answer)),
+          b.key,
+        ).toHaveLength(1);
+        for (const v of vals.filter((x) => !near(x, b.answer)))
+          expect(
+            b.named.some((x) => near(x.v, v)),
+            `${b.key} 까닭 없는 보기 ${v}`,
+          ).toBe(true);
+      }
+    expect(shortOnly).toBe(4); // 44 · 52 · 53 · 56
+    expect(rows).toHaveLength(128);
+  });
   it("검토를 통과한 번호는 글자까지 그대로다", () => {
     const got: Record<string, string> = {};
     let no = 0;
@@ -441,7 +478,7 @@ describe("M3-125 · 한 근이 주어진 이차방정식", () => {
       );
       expect(wrongKs).toHaveLength(2);
       expect(wrongKs[0]! * wrongKs[1]!).not.toBe(answerOf(p));
-      if (p.distractors)
+      if (p.distractors?.length)
         expect(distractorValues(p)).toEqual(
           expect.arrayContaining([ks[0], ks[1]]),
         );
@@ -506,7 +543,7 @@ describe("M3-126 · 근호 안의 값의 부호", () => {
       // 두 값이 모두 살아남지 않는다
       expect(ks, p.content).toHaveLength(1);
       expect(answerOf(p)).toBe(ks[0]);
-      if (p.distractors) expect(distractorValues(p)).toContain(-ks[0]!);
+      if (p.distractors?.length) expect(distractorValues(p)).toContain(-ks[0]!);
     }
   });
   it("006 — 여섯 가운데 셋은 양수, 셋은 음수 — 한쪽 부호만 고르면 셋만 맞는다", () => {
