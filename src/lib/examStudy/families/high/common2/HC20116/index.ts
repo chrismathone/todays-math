@@ -7,8 +7,9 @@ import type { HighLessonSpecs } from "../../spec";
 import { slopeTangent } from "./slopeTangent";
 import { pointTangent } from "./pointTangent";
 import { relTangent } from "./relTangent";
+import { slopeTangentMoved } from "./slopeTangentMoved";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20116",
-  specs: [slopeTangent, pointTangent, relTangent],
+  specs: [slopeTangent, pointTangent, relTangent, slopeTangentMoved],
 };
