@@ -1,0 +1,677 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261226-r9",
+      "at": "2026-12-25T18:35:52.023Z",
+      "count": 111
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v0|단답형",
+      "problemId": "82961a75-85bc-4a07-9776-3fc186c428ec",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v0|객관식",
+      "problemId": "6c7dc024-62f9-4ed9-bb86-f8fb711b7a71",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v1|단답형",
+      "problemId": "b243af16-f488-4579-8abb-a15923553073",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v1|객관식",
+      "problemId": "811a8dd6-59be-4563-93d6-68c18044baf1",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v2|단답형",
+      "problemId": "c32fecfe-c75b-4c25-a559-d9080a646c76",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v4|단답형",
+      "problemId": "3e706ffb-1166-4b32-be54-e1817e5a67c7",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v5|단답형",
+      "problemId": "97dec760-af22-4cfe-9a17-b5d632f35187",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v5|객관식",
+      "problemId": "b43906a5-308a-4073-92fd-fab30fd4518e",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v7|단답형",
+      "problemId": "8f61e469-2c41-4c58-b58e-c058cc8b8b6f",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v9|단답형",
+      "problemId": "568be3be-13bf-483f-9ab0-09fd6975cdaa",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v9|객관식",
+      "problemId": "316e2d8f-ee73-4539-a73a-5aac48006467",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v25|단답형",
+      "problemId": "7a9a54b7-6d1d-4d37-a516-f8d65ff27d98",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포다각형|M1-125|s20261226|v25|객관식",
+      "problemId": "e6592626-6909-494f-b2c6-5b66fb32227d",
+      "origin": "중등 gap-20261222|도수분포다각형|M1-125 한 반의 위 · 아래 몇 %가 드는 계급과 다른 반의 비율",
+      "unitKey": "중1 / 도수분포다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v0|단답형",
+      "problemId": "fdc1e258-ee47-4398-94da-3c3fa595ba80",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v1|단답형",
+      "problemId": "95d547ec-57ab-4ad6-8aec-262c58bca011",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v1|객관식",
+      "problemId": "f0e3fe2f-ed88-4de6-95af-e22a75238007",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v2|단답형",
+      "problemId": "cddd056f-ecb3-45cc-86ed-1138d2261b11",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v2|객관식",
+      "problemId": "a5c550cb-6a43-49f1-a053-9e958a1542ab",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v4|단답형",
+      "problemId": "5c3768f0-ee7d-480d-8194-1d8077084c8e",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v4|객관식",
+      "problemId": "e1c58c99-68ee-4d56-81b6-22b3786c84da",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v5|단답형",
+      "problemId": "f0a8e0fc-0792-4fac-a983-ad246fce0f08",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v5|객관식",
+      "problemId": "572aa304-90b4-4076-839e-c23a90ce0899",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v9|단답형",
+      "problemId": "4dcd28eb-b162-416a-8463-d25230b2feae",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v9|객관식",
+      "problemId": "efd86a12-61af-42dc-8e35-d7269b233ec1",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v12|단답형",
+      "problemId": "ccd1bb70-fb49-4545-85eb-3cc31ac598f7",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v12|객관식",
+      "problemId": "d25a11b5-3023-41d3-a5ff-e138d039e2d3",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v13|단답형",
+      "problemId": "fadb74a7-7d62-4663-a26d-184b4f5846b3",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v13|객관식",
+      "problemId": "652402dc-614d-4437-be42-15fa968b9514",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v14|단답형",
+      "problemId": "c868c0e3-f644-4d58-9c00-386370638f52",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v14|객관식",
+      "problemId": "484c04cd-cf4b-4d59-853e-9bf9713e91ca",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v15|단답형",
+      "problemId": "d79e7ece-833a-4945-93fd-60dc1b52eed2",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v15|객관식",
+      "problemId": "f870b91e-6251-4ca9-b159-a4006e751d14",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v16|단답형",
+      "problemId": "19831fa2-a5db-4b8d-b436-445fb3f5260a",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v16|객관식",
+      "problemId": "61358f49-070e-4add-9084-575d0422521b",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v52|단답형",
+      "problemId": "f3e45548-c26c-403d-97dc-905172c20a72",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원과 부채꼴|M1-130|s20261226|v52|객관식",
+      "problemId": "d995780a-5fa0-4408-bf32-56ba18f03e41",
+      "origin": "중등 gap-20261222|원과 부채꼴|M1-130 반지름과 같은 선분이 만드는 중심각 · 일차식으로 준 중심각",
+      "unitKey": "중1 / 원과 부채꼴"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v0|단답형",
+      "problemId": "217ceb2a-135f-4d11-bf84-a268e01966a3",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v0|객관식",
+      "problemId": "33f0842e-c7f5-4bb1-b8f7-26519f7d0793",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v1|단답형",
+      "problemId": "9d23db9a-c527-4cbd-91b9-1d00a5624bca",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v2|단답형",
+      "problemId": "c8bda33d-4aa4-427e-a46c-4979d4d1dc59",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v5|단답형",
+      "problemId": "31da4766-7bff-4432-9536-5db35e9fdf15",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v6|단답형",
+      "problemId": "866a6ad5-ac83-4697-930f-d7b0ce279880",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v7|단답형",
+      "problemId": "38cac8fe-3b95-47e6-a0b8-8f18986e786b",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v7|객관식",
+      "problemId": "cc05ff79-a8b5-49a6-aa15-96b2a50e1ad4",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v8|단답형",
+      "problemId": "20e09791-2924-4c5c-9b99-0fe54a6d2d5b",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v8|객관식",
+      "problemId": "821ba0ae-cf4e-4aad-8123-3c26be80fedb",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v10|단답형",
+      "problemId": "13dca5a8-9063-46f4-9f08-dff1802e0229",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v10|객관식",
+      "problemId": "fcd67641-6579-4f93-93dd-0166075169dd",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v11|단답형",
+      "problemId": "3572fbeb-b86f-4739-8b3a-6d4828e88731",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v11|객관식",
+      "problemId": "bcdf6d83-b1f2-4dbe-81dd-12f55fd8b631",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v12|단답형",
+      "problemId": "7b0aeaaf-4c17-4eab-8162-a35d14d27925",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v23|단답형",
+      "problemId": "cf781ed0-c45d-46d6-a217-925e881523b3",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v26|단답형",
+      "problemId": "6cf3bcad-bd6c-4eaa-9cb7-fe175a1acdee",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형의 내각과 외각|M1-133|s20261226|v26|객관식",
+      "problemId": "dcca1046-bb17-48e0-871b-ecc7def8dcfd",
+      "origin": "중등 gap-20261222|다각형의 내각과 외각|M1-133 별 모양 다각형의 내각의 합",
+      "unitKey": "중1 / 다각형의 내각과 외각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v0|단답형",
+      "problemId": "b0f5d11d-5dac-4319-b13e-a51349b4f32c",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v1|단답형",
+      "problemId": "c76dc73a-d2f2-4ebb-874c-583bbb058f80",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v1|객관식",
+      "problemId": "28d4364c-fd13-4918-983d-bc7695ddbc11",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v2|단답형",
+      "problemId": "9b0d5376-c304-48d6-8775-6e4bf98ef234",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v2|객관식",
+      "problemId": "6dfa35be-f940-4779-a272-abbc9e3a600c",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v3|단답형",
+      "problemId": "b0b8136b-c437-4ce0-bb29-ace12dccf003",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v4|단답형",
+      "problemId": "2537ecff-70d0-4228-a121-7ae9e8318359",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v4|객관식",
+      "problemId": "6cd4c9c2-e754-48f3-9e58-b4102ec88f8e",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v5|단답형",
+      "problemId": "7022f436-3754-4bf2-a65b-042eae588df5",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v6|단답형",
+      "problemId": "ae871de0-96df-4a73-bcf3-f868065890ea",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v7|단답형",
+      "problemId": "478a29a9-ef4d-4148-baa7-41850d2fc51b",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v7|객관식",
+      "problemId": "8060432a-ccfc-437e-9a32-999f1323519a",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v10|단답형",
+      "problemId": "74efc359-7ffa-4ed6-b56e-a968c4c8d644",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v13|단답형",
+      "problemId": "cdf5c23e-a1a8-4f71-8e78-5cd28976aecc",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v13|객관식",
+      "problemId": "ede4fbbe-cbe8-431f-881b-20ee3ec1ce22",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v17|단답형",
+      "problemId": "c9531733-16f8-43f3-9b8d-fdff568a347c",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|각|M1-141|s20261226|v37|단답형",
+      "problemId": "03e1bcb6-abe3-4365-8686-5ea5a1febdd6",
+      "origin": "중등 gap-20261222|각|M1-141 평각 위에 놓인 각들의 규칙과 비",
+      "unitKey": "중1 / 각"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v0|단답형",
+      "problemId": "4ef34142-d5f8-434b-b297-4e806eef4407",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v1|단답형",
+      "problemId": "472bdd73-af4c-4755-94e6-4bea8d81eddb",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v2|단답형",
+      "problemId": "f262e114-3e2f-45e3-b16c-7f62f29efd8c",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v3|단답형",
+      "problemId": "df2e7591-1e04-4809-b8ee-49edab518c5c",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v3|객관식",
+      "problemId": "2848a4ad-d642-42ce-a5a8-b77abf037fc0",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v6|단답형",
+      "problemId": "fe68ce13-83d7-4a30-8214-f5ae22283eb8",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v6|객관식",
+      "problemId": "d3c50dd4-d7f6-4cfe-8b4e-8e2efe5cd98d",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v8|단답형",
+      "problemId": "1fee3277-4674-487a-b8d3-034e4cfd87d5",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v15|단답형",
+      "problemId": "21aea91e-41d6-4747-ae69-d3ebc625df90",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v16|단답형",
+      "problemId": "c6506ef1-0ebd-45d7-b3ef-12d85b8254ec",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v16|객관식",
+      "problemId": "1d9219ce-e75a-4481-9ed3-e4e3721bce7d",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v17|단답형",
+      "problemId": "26da5421-a54c-4c68-b414-57abcd10feba",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v17|객관식",
+      "problemId": "220c33b5-4c58-40af-bf8c-ecdaac93cdf7",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v18|단답형",
+      "problemId": "9ec24f4f-bae7-4c44-9b72-66d71d4045c9",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v18|객관식",
+      "problemId": "0a728e31-43e7-40f3-a4b7-ac24e046ca5b",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v19|단답형",
+      "problemId": "71111a81-0c7e-4f37-a160-d285e9406ffd",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v27|단답형",
+      "problemId": "e5d7bfd7-96ad-42f9-bd72-84fcc7463225",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|점, 선, 면|M1-145|s20261226|v27|객관식",
+      "problemId": "d0282193-bccb-4efa-9548-8c86b4badfb8",
+      "origin": "중등 gap-20261222|점, 선, 면|M1-145 한 직선 위의 점과 중점 사이의 거리",
+      "unitKey": "중1 / 점, 선, 면"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v0|단답형",
+      "problemId": "d4f2bd17-2d9e-4857-9e38-15cbf5381ed1",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v0|객관식",
+      "problemId": "ece611d5-f3b4-4c44-a977-17b784c8d141",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v1|단답형",
+      "problemId": "e2ea62ac-5012-4e6f-add7-96840341b63c",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v1|객관식",
+      "problemId": "429cefc5-62c6-4a87-844f-53d7ac50f882",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v2|단답형",
+      "problemId": "a32dd8ba-f00e-458d-8ef4-855905023f03",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v3|단답형",
+      "problemId": "e07b5d15-8c6b-45cd-ad81-f246d88998b1",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v3|객관식",
+      "problemId": "650d2cef-9983-4dba-87fe-d7dabd95b4fc",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v4|단답형",
+      "problemId": "6c7caf7c-063a-486a-9546-e0c740c9cda4",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v4|객관식",
+      "problemId": "540f3d45-5343-4373-85e3-a8290ee179c3",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v6|단답형",
+      "problemId": "e7be3335-8b7f-441c-b8fa-33a5bf2c1d6f",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v6|객관식",
+      "problemId": "d07cc2a7-8b8d-47cf-9a2b-ca64a7c03bcc",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v7|단답형",
+      "problemId": "d6173891-8658-4747-a13d-08eb28c71579",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v7|객관식",
+      "problemId": "da2299f8-221e-49b9-8702-6733f17abda0",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v11|단답형",
+      "problemId": "546709dc-393e-4ed7-a525-7d4fe69b047c",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v11|객관식",
+      "problemId": "c2498dec-0721-414d-ab95-227cdcd5968b",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v12|단답형",
+      "problemId": "60e1273d-5728-42f5-9a81-a8f2e227a03b",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v12|객관식",
+      "problemId": "9c5e0ce7-ce19-4fa4-9d30-33c094843055",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v13|단답형",
+      "problemId": "d98f3ebc-9e3c-46dd-b04c-c843c425636a",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v13|객관식",
+      "problemId": "617ec783-f0c5-4298-b1ea-e86f8ddcf4c6",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v17|단답형",
+      "problemId": "643f616b-bebc-4b4d-b428-18685b541d4a",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v20|단답형",
+      "problemId": "b356e5be-c50d-4984-84cd-9a9bf5539041",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|줄기와 잎 그림|M1-147|s20261226|v20|객관식",
+      "problemId": "f051633b-705f-462d-a506-800c414b370a",
+      "origin": "중등 gap-20261222|줄기와 잎 그림|M1-147 줄기와 잎이 뒤바뀐 그림을 되돌려 읽기",
+      "unitKey": "중1 / 줄기와 잎 그림"
+    }
+  ]
+}

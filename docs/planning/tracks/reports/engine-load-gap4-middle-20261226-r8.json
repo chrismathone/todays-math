@@ -1,0 +1,1373 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261226-r8",
+      "at": "2026-12-25T18:35:22.532Z",
+      "count": 227
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v0|단답형",
+      "problemId": "0881cfd2-09de-4801-912b-c015c03f3e07",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v0|객관식",
+      "problemId": "af187912-441b-4ba7-a03a-d5f6169c8e8d",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v2|단답형",
+      "problemId": "f1c1d294-52c8-4f00-8d90-1f7e4b578b55",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v2|객관식",
+      "problemId": "268d3741-c50b-4ca0-96d0-2ce6405fc965",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v3|단답형",
+      "problemId": "eac28d1d-d90b-4786-bc63-0a8b89718b91",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v3|객관식",
+      "problemId": "6b721db0-d307-434d-b3ff-8c540da6013f",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v4|단답형",
+      "problemId": "f0f5aa14-448d-4e8c-b88b-fed90d8f614e",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v4|객관식",
+      "problemId": "e1344f6c-797c-436e-a19e-b566e37ba4a1",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v6|단답형",
+      "problemId": "247b5af1-eb2d-4822-88ca-4f488fe96645",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v6|객관식",
+      "problemId": "4e6fefcd-1006-4561-842f-e16ee883cac1",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v9|단답형",
+      "problemId": "18ddc6fb-93fa-4d6d-8a7a-c288657c187d",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v9|객관식",
+      "problemId": "659acd4a-0f7a-46b4-a172-52099d7ce9aa",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v11|단답형",
+      "problemId": "000ef269-2e45-48f7-a3fb-5090aff48a2b",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v11|객관식",
+      "problemId": "1ed91712-952e-44f5-91a8-a703f6b81553",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v13|단답형",
+      "problemId": "c1525862-9f02-484a-a7f8-11f813fe3eef",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v13|객관식",
+      "problemId": "9382a186-cf7f-44f0-9ec8-f818e0076752",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v14|단답형",
+      "problemId": "dff60aa5-c71a-41ed-89f0-3a2d7e437fc3",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v14|객관식",
+      "problemId": "0741174b-e34d-414c-83d0-445eebf5ac30",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v19|단답형",
+      "problemId": "8f01e740-dc39-40f6-aa10-dcb0a5bbfa64",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v19|객관식",
+      "problemId": "c90c271a-748d-49f8-a671-8f2a6d2142d6",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v20|단답형",
+      "problemId": "f9b59c3e-5ef8-4db6-88c5-b0a6120cabb6",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v20|객관식",
+      "problemId": "29131600-9ad4-49b7-93db-57c1bbe205e4",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v41|단답형",
+      "problemId": "bcadd4d4-2921-40cc-b5ff-b8f0b251549a",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|도수분포표|M1-121|s20261226|v41|객관식",
+      "problemId": "87796c92-84d1-4537-b150-3044cd775f02",
+      "origin": "중등 gap-20261222|도수분포표|M1-121 세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수",
+      "unitKey": "중1 / 도수분포표"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v0|단답형",
+      "problemId": "57c9537e-d78a-4c4c-9bec-dfef7ba5e58b",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v0|객관식",
+      "problemId": "f1b21caf-2fc7-4ffe-a39c-832df0c0fb33",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v1|단답형",
+      "problemId": "7e5392cb-d918-4fb5-b43e-8ae0302ee499",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v1|객관식",
+      "problemId": "ad038f8a-a8e0-43bb-8b58-40ae1a998ff7",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v2|단답형",
+      "problemId": "762d7245-0516-4fbc-af4e-73b8c67e0fdc",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v2|객관식",
+      "problemId": "e8d8d20d-0173-462e-a2dd-f9c74e48791e",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v3|단답형",
+      "problemId": "2045f950-0799-43f0-8502-738ac96f1f73",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v3|객관식",
+      "problemId": "2aa37174-7700-4f0a-8d13-d81bd55a3f89",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v5|단답형",
+      "problemId": "2d054394-611d-40d7-a0ae-72ef890a9841",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v5|객관식",
+      "problemId": "8dff66fb-4041-41ce-9fde-83c5029d6a7d",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v6|단답형",
+      "problemId": "b9d5047d-3084-464e-a00f-cc7f4123cfdc",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v6|객관식",
+      "problemId": "cde93273-20cb-487a-b213-93a87d26e41f",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v9|단답형",
+      "problemId": "95cc1e43-ba5a-4f49-8455-ba53815b4d52",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v9|객관식",
+      "problemId": "daae2118-1533-4212-a805-e1d39fdcbdf2",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v14|단답형",
+      "problemId": "e695ea9c-f655-49e5-8eb4-ceed3dd98251",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v14|객관식",
+      "problemId": "45574e07-1395-4e4c-97b9-417ae10b52d4",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v16|단답형",
+      "problemId": "8383b7f8-99c1-4f0b-b211-7d03d9e9cc28",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v16|객관식",
+      "problemId": "9d487d8e-53c2-4845-88a3-1a340831b262",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v22|단답형",
+      "problemId": "e13fe222-dcd7-46e3-a32d-632787466bd4",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v22|객관식",
+      "problemId": "7cac0d56-cd2e-4d5e-b659-72586218c2e2",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v28|단답형",
+      "problemId": "8ce42673-770d-47ec-87e0-31712f973382",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v28|객관식",
+      "problemId": "300b1c69-34d5-4b21-9003-209a57154c4f",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v34|단답형",
+      "problemId": "31d77f36-ff64-4cec-b084-2cd4c2a2f57f",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-122|s20261226|v34|객관식",
+      "problemId": "59ef5354-2e5c-4a72-bcc2-13aac6ae9716",
+      "origin": "중등 gap-20261222|다각형|M1-122 정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v0|단답형",
+      "problemId": "39d69b2b-37e6-495a-8bc2-531981ea59a1",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v0|객관식",
+      "problemId": "27d9d684-15cc-4c93-8364-06e0eb83c417",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v1|단답형",
+      "problemId": "255a1119-07f9-4e1f-9dc5-7267f808fdd9",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v1|객관식",
+      "problemId": "d154a02a-b412-444b-a210-e3732b866052",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v2|단답형",
+      "problemId": "e6f9c65e-04db-4440-9479-03b4ba3aa4fe",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v2|객관식",
+      "problemId": "4d91ab66-c054-44cb-942e-ac25aa1afbab",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v3|단답형",
+      "problemId": "bb5d833e-8f4d-49fb-97ec-a76a84a16eb2",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v3|객관식",
+      "problemId": "3a50b855-f97a-4e25-be38-2271fb994e05",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v4|단답형",
+      "problemId": "c32f452c-19fd-4547-ba68-003bac7c066f",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v4|객관식",
+      "problemId": "251bad34-eaaf-4343-aad9-b92ab6f4be4c",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v5|단답형",
+      "problemId": "5a962d8f-6272-4d08-bafd-20a0e5d730bc",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v5|객관식",
+      "problemId": "61fb08d6-3a65-4ead-8b96-51ef835d4973",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v7|단답형",
+      "problemId": "6b1be410-8371-41da-8f4b-626a67e97b74",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v7|객관식",
+      "problemId": "261561fa-3320-4e4f-afb4-9defb05bc016",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v8|단답형",
+      "problemId": "ff8ecc3d-c018-4b81-8dcc-46e180b6ecb3",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v8|객관식",
+      "problemId": "9129799a-30aa-42d3-acd3-453dbf0ac292",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v23|단답형",
+      "problemId": "17cc8f2f-a39d-4caa-b8c9-a2bfce9d07b3",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v23|객관식",
+      "problemId": "17951914-81a8-40eb-8ed7-af8116338662",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v27|단답형",
+      "problemId": "cb262d38-de0a-4336-9d28-50c2f947235b",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v27|객관식",
+      "problemId": "38f8d4a1-7f2f-4b25-9100-69e81666d065",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v33|단답형",
+      "problemId": "2f280149-f296-4435-a0bd-77f9fa304d60",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v33|객관식",
+      "problemId": "524c74ce-379f-4f6b-af0f-bd6b09b96de5",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v36|단답형",
+      "problemId": "51e9d71c-1a81-45ec-9e8e-deb50eb9bcf5",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|정다면체|M1-123|s20261226|v36|객관식",
+      "problemId": "870e157d-a1f8-48c2-add1-3d1b362085b8",
+      "origin": "중등 gap-20261222|정다면체|M1-123 겉면을 칠한 정육면체를 나눈 조각의 개수",
+      "unitKey": "중1 / 정다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v0|단답형",
+      "problemId": "e1a5b8be-a1c1-4946-8a5d-43055f886551",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v0|객관식",
+      "problemId": "db60f752-40c7-4870-af91-64b98535dc79",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v1|단답형",
+      "problemId": "384d96c1-a432-4339-802c-d7374e840c40",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v2|단답형",
+      "problemId": "571e54e7-6e97-477f-a7e3-177b5a95687e",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v6|단답형",
+      "problemId": "e5344f7c-deb4-4021-b391-da540a5a45f4",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v6|객관식",
+      "problemId": "e67b853f-4f05-469f-868f-92db7f829018",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v7|단답형",
+      "problemId": "e9aa3a14-cc83-4b4e-8075-bf89629de1f1",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v7|객관식",
+      "problemId": "1033b68f-47aa-4b64-aec3-1bf0347f0398",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v8|단답형",
+      "problemId": "f532fe59-6041-44c5-9814-826bf49d777c",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v8|객관식",
+      "problemId": "a4de408d-2ce9-4c38-af57-37285f424d00",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v13|단답형",
+      "problemId": "72e61141-796f-469e-b023-1a4578fc486f",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v22|단답형",
+      "problemId": "649f497a-0ed8-4dc1-95b7-645eeafb0d71",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v22|객관식",
+      "problemId": "26cb6818-bf4e-4ebc-94c7-acd0cb6e2f90",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v25|단답형",
+      "problemId": "6651ee3a-c675-44e7-af00-781dc138bb4c",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v30|단답형",
+      "problemId": "de7ae0ac-c9e1-4932-a2ed-cd96e120806a",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v30|객관식",
+      "problemId": "9ac578d6-f285-4d7e-ba48-973ac7f3802b",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v40|단답형",
+      "problemId": "16ea1e60-752c-4e46-9c16-b7aae6a3266a",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v40|객관식",
+      "problemId": "21643cf4-1606-4424-ac81-b11f152ae3c1",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v42|단답형",
+      "problemId": "43df2333-3f4d-4fc5-84f1-e01d151ca941",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-127|s20261226|v42|객관식",
+      "problemId": "e4472d3a-8cec-40e3-bb1b-d11b39fbe87c",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-127 반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v0|단답형",
+      "problemId": "afe6fd47-20be-4197-8502-c2a08cd2f0f9",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v0|객관식",
+      "problemId": "bbc8bf02-4137-4782-b573-6b95918eff59",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v1|단답형",
+      "problemId": "9efb6ac3-b57a-4961-aece-3671e13c2351",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v1|객관식",
+      "problemId": "456c3488-1540-439d-8462-767d4b1323d9",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v2|단답형",
+      "problemId": "64e43e6c-ca80-47e0-85f7-f71f0235a88d",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v5|단답형",
+      "problemId": "8de9b0e6-3186-416f-9472-eae8be19f2e9",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v6|단답형",
+      "problemId": "661a1046-d959-4255-9912-ac83de40dfde",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v9|단답형",
+      "problemId": "fc4315eb-9c10-430d-9649-2b5ba7e78734",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v9|객관식",
+      "problemId": "aef49d32-b1cb-4175-9345-2955f0c2ab4b",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v10|단답형",
+      "problemId": "01d67b16-4876-4719-81d4-01b0ad76bd63",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v11|단답형",
+      "problemId": "13f62895-e812-464a-94ae-1a780cf3bc7e",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v21|단답형",
+      "problemId": "34246dbd-7e24-4e62-914f-e95a3c7b6f79",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v21|객관식",
+      "problemId": "8fede3ab-025b-4726-82da-1608cbf234b4",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v27|단답형",
+      "problemId": "64c39551-004a-411a-8d18-fd3b63e2bc82",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v27|객관식",
+      "problemId": "4f79e8ae-a5bb-4010-be0e-cd027c48a9fb",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v35|단답형",
+      "problemId": "d7424a7c-8f6c-4f6c-b559-130ec221a8b1",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v35|객관식",
+      "problemId": "67dbbc6e-9491-4e4a-8957-563be4b4214f",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v46|단답형",
+      "problemId": "6e0c2bb6-324e-46d1-9163-64dd77ac2b33",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|기둥의 겉넓이와 부피|M1-132|s20261226|v46|객관식",
+      "problemId": "e4be0f2e-22a8-463b-8e4e-cfc76a86edc0",
+      "origin": "중등 gap-20261222|기둥의 겉넓이와 부피|M1-132 구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수",
+      "unitKey": "중1 / 기둥의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v0|단답형",
+      "problemId": "eba4260b-8ca3-40d7-871c-1e2e8438e2af",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v0|객관식",
+      "problemId": "0508e6e8-2aa6-4841-b7a0-47bd37f7778b",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v1|단답형",
+      "problemId": "85a94e30-12e7-4056-9a40-7b738b2df476",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v1|객관식",
+      "problemId": "90b2cd89-b19e-4654-b7cb-287924f32a70",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v2|단답형",
+      "problemId": "08e6a621-6b89-4278-82a1-c80515063c80",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v2|객관식",
+      "problemId": "db8b684a-e6d6-48bf-b8e0-1b97fbc706dd",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v3|단답형",
+      "problemId": "c31542f8-4ce0-467e-9a98-96ad4a7f9047",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v3|객관식",
+      "problemId": "e6865dd7-0b0b-4f02-a22d-bfa7d46d4c9a",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v5|단답형",
+      "problemId": "6de27eaf-f685-46b8-a118-27632bcea0c2",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v5|객관식",
+      "problemId": "580a5489-ef33-4a0c-b5f7-5321887fd96f",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v7|단답형",
+      "problemId": "52a24251-ca44-41ff-9962-b6c68bde02de",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v7|객관식",
+      "problemId": "a0f50b0f-a704-4faa-9673-14e7fddc4cb9",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v10|단답형",
+      "problemId": "a2d481f1-5aba-4c95-833b-f91c08f61123",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v10|객관식",
+      "problemId": "9d13cb01-102e-4c66-8ca3-534f0add258c",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v11|단답형",
+      "problemId": "ec61a4f4-691e-42d2-a1c7-eb3a7c95be43",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v11|객관식",
+      "problemId": "2fd29f06-28ef-4b1e-bbce-8779ee99a868",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v13|단답형",
+      "problemId": "3474875b-cb68-4906-8ad1-a41c692ab65e",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v13|객관식",
+      "problemId": "1e38dfcb-4b80-478b-8610-ecf0c8d7a8bf",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v14|단답형",
+      "problemId": "bea25390-b36d-471e-8efd-2611e77e4df4",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v14|객관식",
+      "problemId": "f87e8824-f0df-4689-b0d0-d1c8f528fb73",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v36|단답형",
+      "problemId": "0f2996c0-fc5d-4744-a2aa-d5692ecfc475",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v36|객관식",
+      "problemId": "83bee24c-6618-4b3d-a0e3-276b7584f5fe",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v52|단답형",
+      "problemId": "4c609cef-8a02-4123-a5b4-ce648c8f95b4",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다각형|M1-134|s20261226|v52|객관식",
+      "problemId": "300fa8fe-3489-462e-845c-9c7bfa48fcdb",
+      "origin": "중등 gap-20261222|다각형|M1-134 한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형",
+      "unitKey": "중1 / 다각형"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v0|단답형",
+      "problemId": "ce6e3355-0bc5-4560-ab87-ba5fccbe7e4b",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v1|단답형",
+      "problemId": "d44e6a6b-808e-49af-b271-8059193e9a89",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v2|단답형",
+      "problemId": "d29dc43d-8d6b-41b7-a126-0e91fbcabc0b",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v3|단답형",
+      "problemId": "672bf8ab-63de-4efc-b0f1-339b3656c874",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v3|객관식",
+      "problemId": "547587fe-bf7b-477e-a484-a1b273cac799",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v4|단답형",
+      "problemId": "8aa9e572-870c-456c-a44a-15f3a421903d",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v4|객관식",
+      "problemId": "ca2cad97-bcd9-44a8-b52f-7bb0f64ec206",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v5|단답형",
+      "problemId": "177fd5aa-2d0c-41dd-8f28-2715998cb3a5",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v5|객관식",
+      "problemId": "c0def83c-b711-4c85-8f96-28699e0003d9",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v9|단답형",
+      "problemId": "20d4f307-7d05-4050-a7ed-8cc0e558b4b8",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v10|단답형",
+      "problemId": "92518f22-f490-4cba-a3a7-31772115f9e3",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v13|단답형",
+      "problemId": "bce695b6-41df-4c5c-993a-8ab4dec6a365",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v13|객관식",
+      "problemId": "b71b7ac0-2e8f-4166-a44f-3cc5f92ae8cc",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v15|단답형",
+      "problemId": "241f7548-28ad-432b-b8c8-2871c2fe2299",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v15|객관식",
+      "problemId": "81ca954e-0933-4432-9013-021be5fc3d8d",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v24|단답형",
+      "problemId": "f6932aa1-b67a-4a30-8ba8-0af125e8e0a9",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v24|객관식",
+      "problemId": "e22694d1-bf5a-4769-b742-84b5892072f3",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|대푯값|M1-135|s20261226|v31|단답형",
+      "problemId": "84839772-7c72-4bce-84c7-9485247e18df",
+      "origin": "중등 gap-20261222|대푯값|M1-135 한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값",
+      "unitKey": "중1 / 대푯값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v0|단답형",
+      "problemId": "bf369331-23d4-4ca0-b3de-fcae1f164712",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v0|객관식",
+      "problemId": "e133a140-adf6-4e51-ace5-e49e2a3c26e2",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v1|단답형",
+      "problemId": "04b69c22-f147-4983-af48-487611bb7618",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v1|객관식",
+      "problemId": "4c6f5464-3965-48e6-992a-009686e33bc2",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v4|단답형",
+      "problemId": "3d7ae350-79a7-49cd-97ca-9b941405f2c4",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v5|단답형",
+      "problemId": "974ed110-0a3a-4b39-854b-53106aab0b50",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v5|객관식",
+      "problemId": "1b8b85e6-70b1-4557-b85a-dae028578602",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v6|단답형",
+      "problemId": "b0c22714-c32e-4eaf-844e-4abf30f032c4",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v6|객관식",
+      "problemId": "2648daf0-6e40-4808-850d-39ae53a6faee",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v9|단답형",
+      "problemId": "5e56913f-89f6-4c00-918e-b76fdc445a74",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v10|단답형",
+      "problemId": "715419fb-8471-4a05-9996-3ceb9e5ed33c",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|구의 겉넓이와 부피|M1-136|s20261226|v23|단답형",
+      "problemId": "d8c505d8-8cb7-49b6-80d7-51d74a682854",
+      "origin": "중등 gap-20261222|구의 겉넓이와 부피|M1-136 상자에 묶인 줄 끝의 공이 움직이는 공간의 부피",
+      "unitKey": "중1 / 구의 겉넓이와 부피"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v0|단답형",
+      "problemId": "2d346cbb-fc43-49f0-af52-10fd39b572f3",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v1|단답형",
+      "problemId": "1dd2747e-3151-431d-8b19-cfda98dc92d7",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v2|단답형",
+      "problemId": "7ed8f084-0bf4-4891-8c93-530e2e9f1d91",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v3|단답형",
+      "problemId": "c27c060a-4ced-4f15-88bb-e001e697ae69",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v3|객관식",
+      "problemId": "ccdad2bf-38e0-40cd-bcf2-f334069e2c9b",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v7|단답형",
+      "problemId": "8f7ea62b-a544-4c0b-8468-607be5b19720",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v8|단답형",
+      "problemId": "9ddf765f-4ca1-473f-b5e6-45101a7a774b",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v10|단답형",
+      "problemId": "9cc174db-c414-4328-b14f-3ed8a15a3d00",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v11|단답형",
+      "problemId": "9266fefb-3c34-49c7-a943-1d99531a7e06",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v13|단답형",
+      "problemId": "e631b97b-1272-4ab5-be50-ea543c40382a",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v14|단답형",
+      "problemId": "bce59753-10e4-43d8-a7b6-867834889bac",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v15|단답형",
+      "problemId": "2dd92faa-3109-4b67-9ffe-499908b505f9",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v15|객관식",
+      "problemId": "2b18c5d6-56c6-44a4-97d5-68805658367a",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|다면체|M1-138|s20261226|v39|단답형",
+      "problemId": "6a87f3ab-9525-40e6-b11d-8190eeb9d4c1",
+      "origin": "중등 gap-20261222|다면체|M1-138 면의 개수와 꼭짓점의 개수를 견주는 다면체",
+      "unitKey": "중1 / 다면체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v0|단답형",
+      "problemId": "13012270-f918-4100-85da-aa15216412c2",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v1|단답형",
+      "problemId": "41da8ac0-ce6f-4730-aa83-a580d91442d4",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v2|단답형",
+      "problemId": "cdae5447-2968-4995-b449-1a8c9d19d885",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v3|단답형",
+      "problemId": "b4dea478-c7b3-421d-a8a0-41f6e7369452",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v5|단답형",
+      "problemId": "a7d9b22b-991f-464e-96e6-4f6ca94d5a05",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v6|단답형",
+      "problemId": "05678334-73b2-4b17-b5fa-d77ab3391b78",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v7|단답형",
+      "problemId": "5eeec656-b847-4a81-97a3-b737673958da",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v9|단답형",
+      "problemId": "d1f2fbf4-083f-4c57-bf10-c72d1b1981db",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v10|단답형",
+      "problemId": "15f1d08e-f483-4b66-ba1d-4a38c071a71d",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v15|단답형",
+      "problemId": "61c201c8-f1dc-44a3-97ba-04ca8867966f",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v22|단답형",
+      "problemId": "c787e94d-3188-48d3-9bc3-d6aee18de8e1",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|회전체|M1-140|s20261226|v33|단답형",
+      "problemId": "00c51afc-a7d5-46f8-b037-eb91adffcd19",
+      "origin": "중등 gap-20261222|회전체|M1-140 한 평면으로 잘라 삼각형 단면이 나오는 입체도형",
+      "unitKey": "중1 / 회전체"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v0|단답형",
+      "problemId": "8b5631a3-157e-4317-9eb2-d883850978e8",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v0|객관식",
+      "problemId": "a49f4502-76a7-4c9a-9a9b-d01c48ddfab8",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v1|단답형",
+      "problemId": "4f5c4e3d-6586-4de0-a9d8-11dbc4fceadf",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v2|단답형",
+      "problemId": "70ca4d10-fcef-46cf-a176-3a8c4d19d29d",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v3|단답형",
+      "problemId": "1269e5a5-f3ad-4734-84e4-77beb5bd9a02",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v4|단답형",
+      "problemId": "9b5b676a-393a-4cf6-949f-df4815a00b73",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v4|객관식",
+      "problemId": "3d1cecbe-fd54-4570-8116-2f972438a839",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v5|단답형",
+      "problemId": "b6696646-eb6a-487b-853c-3303985b216b",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v6|단답형",
+      "problemId": "c84b87c2-84a4-4b3e-a6b1-2f9d98230d2e",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v6|객관식",
+      "problemId": "9f972e78-c660-4125-a171-a522aa48673a",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v9|단답형",
+      "problemId": "1abbc27e-1515-49ff-a1aa-3885bd5b612f",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142|s20261226|v9|객관식",
+      "problemId": "12bc918a-1ef2-4549-b719-7c1e5a7defe2",
+      "origin": "중등 gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142 시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분",
+      "unitKey": "중1 / 일차방정식의 활용(비율, 시계, 규칙)"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v0|단답형",
+      "problemId": "079e1e8c-0105-4f09-98e9-b1f9b796e597",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v0|객관식",
+      "problemId": "244b6d6b-a01c-4cd3-917b-d6d3c31e460c",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v1|단답형",
+      "problemId": "44978ccb-6848-4bd8-892e-9047e2c51042",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v1|객관식",
+      "problemId": "a9b2c8d8-7972-436c-82c9-6c5d4399913c",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v2|단답형",
+      "problemId": "f0919188-c44f-4f1f-815c-8f87f3887d0d",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v2|객관식",
+      "problemId": "2f483bb2-eaf2-40c5-8e97-635574ccecfe",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v3|단답형",
+      "problemId": "64675c2e-0ae4-450a-b4b7-d90bbbba27c5",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v3|객관식",
+      "problemId": "cffa651f-b6ef-489b-bbc7-6dced7ba6e2b",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v4|단답형",
+      "problemId": "38b073fb-bea3-4d2a-b56b-3df84af8c603",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v4|객관식",
+      "problemId": "3543f6dd-ca86-491d-ae82-19a2122c62ab",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v5|단답형",
+      "problemId": "f75c7cba-a238-4d89-91cd-220c640a279e",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v5|객관식",
+      "problemId": "f85e4f7e-2bf4-4a80-a694-a393c61cfdfb",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v6|단답형",
+      "problemId": "9901182f-aace-4ff6-9d5a-a072eeda63ae",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v6|객관식",
+      "problemId": "dcf43ef7-40bc-42bd-b987-e9eec2fe0a58",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v11|단답형",
+      "problemId": "ff91ab4f-8dd9-44eb-aedd-00b310663c80",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v11|객관식",
+      "problemId": "aa884959-c286-42d0-9aa6-215f883a4b09",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v14|단답형",
+      "problemId": "62888f7c-b058-4cd0-aa01-18bdc981ed2d",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v14|객관식",
+      "problemId": "311b21a4-b156-4b11-8c2b-463a93c2f7c8",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v18|단답형",
+      "problemId": "36f0f5b5-44dd-4c38-b0f1-518cefdd7b33",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v18|객관식",
+      "problemId": "f0ae19df-5e52-4d4a-8f91-701bc17a5317",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v29|단답형",
+      "problemId": "2d31c083-73a8-4ef8-94ae-2336d2270882",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v29|객관식",
+      "problemId": "0e9d8093-632f-46d8-8dec-40b79cd16598",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v39|단답형",
+      "problemId": "d17ae07b-aa13-4833-9c91-cb005604cd64",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|두 직선의 위치 관계|M1-146|s20261226|v39|객관식",
+      "problemId": "29c1282e-238e-475f-895b-c7b4fb744e97",
+      "origin": "중등 gap-20261222|두 직선의 위치 관계|M1-146 평행한 직선의 묶음과 교점의 개수",
+      "unitKey": "중1 / 두 직선의 위치 관계"
+    }
+  ]
+}
