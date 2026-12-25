@@ -23,6 +23,7 @@ import { outerSquare } from "./outerSquare";
 import { mirrorEquation } from "./mirrorEquation";
 import { iterPiece } from "./iterPiece";
 import { iterCoef } from "./iterCoef";
+import { iterFixed } from "./iterFixed";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -41,5 +42,6 @@ export const lesson: HighLessonSpecs = {
     mirrorEquation,
     iterPiece,
     iterCoef,
+    iterFixed,
   ],
 };
