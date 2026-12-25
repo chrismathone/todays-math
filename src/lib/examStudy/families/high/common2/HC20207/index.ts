@@ -8,10 +8,19 @@
 import type { HighLessonSpecs } from "../../spec";
 import { divisorCapGcd } from "./divisor-cap-gcd";
 import { multipleCapLcm } from "./multiple-cap-lcm";
+import { multipleOpsExplain } from "./multiple-ops-explain";
 import { symdiffRoster } from "./symdiff-roster";
+import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffVennSum } from "./symdiff-venn-sum";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20207",
-  specs: [multipleCapLcm, divisorCapGcd, symdiffRoster, symdiffVennSum],
+  specs: [
+    multipleCapLcm,
+    divisorCapGcd,
+    symdiffRoster,
+    symdiffVennSum,
+    multipleOpsExplain,
+    symdiffShadeExpression,
+  ],
 };
