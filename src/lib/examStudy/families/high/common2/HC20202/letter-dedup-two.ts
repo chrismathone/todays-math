@@ -6,18 +6,24 @@
  * n(A) = 1 이므로 버린다 — 묶음 L 의 다른 유형(H1 · 원소 넷, n = 3)과 달리 «셋이 다 같아지는 값»을 걸러야 한다.
  * 남는 값은 이차방정식 둘의 다른 근 1 − t · w − t. 오답 후보(t 를 한 번 · 세 번 넣음 · 쌍 하나를 빠뜨림 · 일차식의 부호)
  * 가운데 넷을 정답의 자리가 돌도록 고른다.
+ *
+ * 재검토 HC20202a(결정 17 · 붙임 2 의 15 · 객관식 보기): 첫 쌍의 방정식이 늘 a² − a + ⋯ = 0 이라 보기 1(두 근의 합)이 열 문항
+ * 모두에 있었다 — 다섯은 첫 원소를 2a + ⋯ 로 바꾼다(첫 쌍의 두 근의 합이 2). 정답 자리는 문항마다 적어 ① ~ ⑤ 가 둘씩이다.
+ * «부호를 잘못 옮겼다»는 잘못 얻은 a 를 되넣으면 n(A) = 3 이라 버려지므로 «되넣어 확인하지 않고 더하였다»로 쓴다.
+ * 한 쌍을 빠뜨려 남은 근 하나만 더한 오답을 더했다(정답 자리를 가운데에 둘 수 있게).
  */
-import { int, need, res } from "../../check";
-import { spec } from "../../spec";
+import { need, res } from "../../check";
+import { lastSound, spec } from "../../spec";
 import { rankedWrongs } from "./pick";
 import { QUAD_FORMULA } from "./pre";
 
-/** [t, w] */
-type A = [number, number];
-export function partsT5(t: number, w: number) {
-  const u = (w - 1) * t;
+/** [t, w, 첫 원소의 a 의 계수 c(1 · 2), 정답 자리(보기에서 정답보다 작은 오답의 수)] */
+type A = [number, number, number, number];
+const eul = (v: number) => (lastSound(String(v)) ? "을" : "를");
+export function partsT5(t: number, w: number, c = 1) {
+  const u = (w - c) * t;
   const v = w * t - t * t;
-  const r1 = 1 - t;
+  const r1 = c - t;
   const r2 = w - t;
   const answer = r1 + r2;
   const wrongs: [number, string][] = [
@@ -28,15 +34,22 @@ export function partsT5(t: number, w: number) {
     ],
     [r1 + t, "첫째 원소와 둘째 원소가 같은 경우만 풀고 그 두 근을 더하였다."],
     [r2 + t, "둘째 원소와 셋째 원소가 같은 경우만 풀고 그 두 근을 더하였다."],
-    [answer - t, "일차식끼리 같다는 식을 풀 때 부호를 잘못 옮겼다."],
-    [1 + w, "두 이차방정식의 근의 합만 더하고 버릴 값을 빼지 않았다."],
+    [
+      answer - t,
+      `부호를 잘못 옮겨 $a=${-t}$${eul(-t)} 얻고, 되넣어 확인하지 않고 더하였다.`,
+    ],
+    [c + w, "두 이차방정식의 근의 합만 더하고 버릴 값을 빼지 않았다."],
+    [r1, `둘째 원소와 셋째 원소가 같은 경우를 빠뜨려 $a=${r1}$만 남겼다.`],
+    [r2, `첫째 원소와 둘째 원소가 같은 경우를 빠뜨려 $a=${r2}$만 남겼다.`],
   ];
   return { u, v, r1, r2, answer, wrongs };
 }
-const lin = (u: number) => (u === 0 ? "a" : u > 0 ? `a+${u}` : `a${u}`);
+const lin = (u: number, c = 1) => {
+  const a = c === 1 ? "a" : `${c}a`;
+  return u === 0 ? a : u > 0 ? `${a}+${u}` : `${a}${u}`;
+};
 const sq = (v: number) => (v === 0 ? "a^2" : v > 0 ? `a^2+${v}` : `a^2${v}`);
 const mul = (w: number) => (w === -1 ? "-a" : `${w}a`);
-const targetOf = (t: number, w: number) => (t * 3 + w + 9) % 5;
 
 export const letterDedupTwo = spec<A>({
   key: "letter-dedup-two",
@@ -54,19 +67,28 @@ export const letterDedupTwo = spec<A>({
     "집합 $A=\\{@, @, @\\}$에 대하여 $n(A)=2$가 되도록 하는 모든 실수 $a$의 값의 합은?",
   args: [],
   more: {
-    domain: "t −4 ~ 4(0 은 뺌), w −3 ~ 4(0 · 1 은 뺌)",
+    domain:
+      "t −4 ~ 4(0 은 뺌), w −3 ~ 5(0 · ±1 · c 는 뺌), 첫 원소 a + u 또는 2a + u",
     when: "남는 값이 둘이고, 서로 다른 오답이 넷 이상이다.",
-    branch: "t 가 양수 / 음수",
+    // 첫 원소의 꼴로 가른다(재검토 HC20202a — a + u 다섯 · 2a + u 다섯). 정답이 ① ~ ③ 인 문항은 t 가 양수여야 서서
+    // t 의 부호로 가르면 한 갈래가 절반을 넘는다.
+    branch: "첫 원소가 a + u / 2a + u",
     load: "쌍 셋",
-    each: () => {
-      const out: A[] = [];
-      for (let t = -4; t <= 4; t += 1)
-        for (let w = -3; w <= 4; w += 1)
-          if (t !== 0 && w !== 0 && w !== 1) out.push([t, w]);
-      return out;
-    },
-    test: (t, w) => {
-      const p = partsT5(t, w);
+    // 열 문항을 적어 둔다 — 256 · 259 · 261 · 263 · 264 는 첫 원소를 2a + ⋯ 로 바꾼 식(재검토 HC20202a 결정 17)
+    each: () => [
+      [-4, -3, 1, 4],
+      [3, -3, 2, 0],
+      [-4, -2, 1, 3],
+      [2, -3, 1, 0],
+      [-2, 4, 2, 4],
+      [2, -2, 1, 1],
+      [-3, 3, 2, 3],
+      [2, 3, 1, 2],
+      [2, 6, 2, 2],
+      [4, -2, 2, 1],
+    ],
+    test: (t, w, c) => {
+      const p = partsT5(t, w, c);
       const vals = new Set(
         p.wrongs.map(([x]) => x).filter((x) => x !== p.answer),
       );
@@ -74,7 +96,8 @@ export const letterDedupTwo = spec<A>({
         ((p.r1 === t || p.r2 === t || p.r1 === p.r2) &&
           "남는 값이 둘이 아님") ||
         (vals.size < 4 && "오답이 넷보다 적음") ||
-        ([Math.abs(p.u), Math.abs(p.v), Math.abs(w), 2].includes(
+        (w === c && "셋째 쌍이 늘 같음") ||
+        ([Math.abs(p.u), Math.abs(p.v), Math.abs(w), 2, c].includes(
           Math.abs(p.answer),
         ) &&
           "답이 발문에 있음") ||
@@ -82,21 +105,21 @@ export const letterDedupTwo = spec<A>({
       );
     },
     count: 10,
-    twin: (t, w) => `${t},${w}`,
-    drop: (t, w) => `$${partsT5(t, w).answer + t}$`,
-    audit: (t, w) => {
-      const p = partsT5(t, w);
+    twin: (t, w, c) => `${t},${w},${c}`,
+    drop: (t, w, c) => `$${partsT5(t, w, c).answer + t}$`,
+    audit: (t, w, c) => {
+      const p = partsT5(t, w, c);
       // 이 감사는 a 를 −30 ~ 30 의 정수로 하나씩 대어 n(A)=2 인 것을 더한다(남는 값은 정수다)
       let s = 0;
       for (let a = -30; a <= 30; a += 1)
-        if (new Set([a + p.u, a * a + p.v, w * a]).size === 2) s += a;
+        if (new Set([c * a + p.u, a * a + p.v, w * a]).size === 2) s += a;
       return s !== p.answer && "하나씩 대어 더한 합과 다르다";
     },
   },
-  make(t, w) {
-    const p = partsT5(t, w);
-    const [x, y, z] = [lin(p.u), sq(p.v), mul(w)];
-    const eq1 = `a^2-a${p.v - p.u === 0 ? "" : p.v - p.u > 0 ? `+${p.v - p.u}` : `${p.v - p.u}`}=0`;
+  make(t, w, c, target) {
+    const p = partsT5(t, w, c);
+    const [x, y, z] = [lin(p.u, c), sq(p.v), mul(w)];
+    const eq1 = `a^2-${c === 1 ? "" : c}a${p.v - p.u === 0 ? "" : p.v - p.u > 0 ? `+${p.v - p.u}` : `${p.v - p.u}`}=0`;
     const eq2 =
       `a^2${-w > 0 ? `+${-w}` : `${-w}`}a${p.v === 0 ? "" : p.v > 0 ? `+${p.v}` : `${p.v}`}=0`.replace(
         /([+-])1a/,
@@ -105,7 +128,7 @@ export const letterDedupTwo = spec<A>({
     const fac = (r: number) =>
       r === 0 ? "a" : r > 0 ? `(a-${r})` : `(a+${-r})`;
     return {
-      branch: t > 0 ? "t 가 양수" : "t 가 음수",
+      branch: c === 1 ? "첫 원소가 a + u" : "첫 원소가 2a + u",
       slots: [x, y, z],
       answer: `$${p.answer}$`,
       steps: [
@@ -115,15 +138,16 @@ export const letterDedupTwo = spec<A>({
         `$a=${t}$이면 세 원소가 모두 $${t + p.u}$로 같아 $n(A)=1$이므로 버린다. $a=${p.r1}$, $a=${p.r2}$이면 같아지는 쌍이 하나뿐이어서 $n(A)=2$이다.`,
         `따라서 구하는 합은 $${p.r1}${p.r2 < 0 ? "" : "+"}${p.r2}=${p.answer}$이다.`,
       ],
-      wrong: rankedWrongs(p.answer, p.wrongs, targetOf(t, w)),
+      wrong: rankedWrongs(p.answer, p.wrongs, target),
     };
   },
   check(slots) {
-    const one = /^a([+-]\d+)?$/.exec(String(slots[0]));
+    const one = /^(\d*)a([+-]\d+)?$/.exec(String(slots[0]));
     const two = /^a\^2([+-]\d+)?$/.exec(String(slots[1]));
     const three = /^(-?\d*)a$/.exec(String(slots[2]));
     need(one !== null && two !== null && three !== null, "식을 읽을 수 없다");
-    const u = one![1] ? Number(one![1]) : 0;
+    const c = one![1] ? Number(one![1]) : 1;
+    const u = one![2] ? Number(one![2]) : 0;
     const v = two![1] ? Number(two![1]) : 0;
     const w = three![1] === "-" ? -1 : three![1] === "" ? 1 : Number(three![1]);
     // 이 검사는 세 쌍의 방정식의 실근을 따로 구하고, 그 a 마다 세 원소를 계산해 서로 다른 값이 둘인 것만 더한다
@@ -133,13 +157,13 @@ export const letterDedupTwo = spec<A>({
       if (D < 0) return;
       cands.push((-b + Math.sqrt(D)) / 2, (-b - Math.sqrt(D)) / 2);
     };
-    quad(-1, v - u);
+    quad(-c, v - u);
     quad(-w, v);
-    if (w !== 1) cands.push(u / (w - 1));
+    if (w !== c) cands.push(u / (w - c));
     const kept: number[] = [];
     for (const a of cands) {
       if (kept.some((k) => Math.abs(k - a) < 1e-9)) continue;
-      const els = [a + u, a * a + v, w * a];
+      const els = [c * a + u, a * a + v, w * a];
       const distinct = els.filter(
         (e, i) => els.findIndex((f) => Math.abs(f - e) < 1e-9) === i,
       );

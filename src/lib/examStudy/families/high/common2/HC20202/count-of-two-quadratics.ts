@@ -6,6 +6,10 @@
  * 중근도 공통근도 없으면 실근의 개수는 0 · 2 · 4 뿐이므로 n(A) 가 홀수이려면 중근이 있거나 공통근이 있어야 한다 —
  * 후보는 D₁ = 0 · D₂ = 0 · a = c · a = −1 − c 로 유한하다.
  * 채점 줄 셋의 흔한 오류: 공통근 x = 1 을 따로 셈 · 중근을 두 개로 셈 · a = c 에서 두 식을 따로 셈 — 끝까지 이으면 모두 다른 합이다.
+ *
+ * 재검토 HC20202a(붙임 2 의 8 · 9): D₁ = 0 이 정수 a 로 안 되는 경우(c > 0 이고 4c 가 제곱수가 아님)와 D₁ > 0 이 늘 성립하는
+ * 경우(c < 0)를 해설에 적는다. «두 실근, 중근이고» 처럼 이어 붙인 말을 «첫째 방정식은 …, 둘째 방정식은 …을 가지므로»로 쓰고,
+ * 생기지 않는 «0» 은 «2 또는 4» 에서 뺀다.
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
@@ -57,9 +61,7 @@ export function partsT1(c: number, k: number) {
 const facts = (a: number, c: number) => {
   const D1 = a * a - 4 * c;
   const D2 = c * c - 4 * a;
-  const say = (D: number) =>
-    D > 0 ? "두 실근" : D === 0 ? "중근" : "실근 없음";
-  return { D1, D2, t1: say(D1), t2: say(D2), n: nOf(a, c, "right") };
+  return { D1, D2, n: nOf(a, c, "right") };
 };
 
 export const countOfTwoQuadratics = spec<A>({
@@ -126,9 +128,21 @@ export const countOfTwoQuadratics = spec<A>({
   },
   make(c, k) {
     const t = partsT1(c, k);
-    const line = (a: number) => {
+    const noun = (D: number) => (D > 0 ? "서로 다른 두 실근" : "중근");
+    // 두 방정식의 근의 모양 — «…을 가지므로» 까지
+    const desc = (D1: number, D2: number) => {
+      if (D1 > 0 && D2 > 0)
+        return "두 방정식이 모두 서로 다른 두 실근을 가지므로";
+      if (D1 < 0 && D2 < 0) return "두 방정식 모두 실근을 갖지 않으므로";
+      if (D1 < 0)
+        return `첫째 방정식은 실근을 갖지 않고 둘째 방정식은 ${noun(D2)}을 가지므로`;
+      if (D2 < 0)
+        return `첫째 방정식은 ${noun(D1)}을 갖고 둘째 방정식은 실근을 갖지 않으므로`;
+      return `첫째 방정식은 ${noun(D1)}, 둘째 방정식은 ${noun(D2)}을 가지므로`;
+    };
+    const body = (a: number) => {
       const f = facts(a, c);
-      return `$a=${a}$이면 $D_1=${f.D1}$, $D_2=${f.D2}$이므로 ${f.t1}, ${f.t2}이고 $n(A)=${f.n}$`;
+      return `$D_1=${f.D1}$, $D_2=${f.D2}$이어서 ${desc(f.D1, f.D2)} $n(A)=${f.n}$`;
     };
     const dCands = [...new Set([...t.d1, ...t.d2])]
       .filter((a) => a !== c && a !== t.commonA)
@@ -137,6 +151,35 @@ export const countOfTwoQuadratics = spec<A>({
     const fCom = facts(t.commonA, c);
     // 부호를 붙인 수: +4 · −4
     const sg = (n: number) => (n < 0 ? `-${-n}` : `+${n}`);
+    // 중근도 공통근도 없을 때 n(A) 가 0 이 되는 정수 a 가 있는가(두 판별식이 함께 음수)
+    let zero = false;
+    for (let a = -SPAN; a <= SPAN; a += 1)
+      if (a * a - 4 * c < 0 && c * c - 4 * a < 0) zero = true;
+    const d1Text =
+      c < 0
+        ? "$D_1>0$이므로 첫째 방정식은 늘 서로 다른 두 실근을 갖는다."
+        : t.d1.length
+          ? ""
+          : `$a^2=${4 * c}$인 정수 $a$는 없으므로 $D_1=0$인 경우는 없다.`;
+    const d2Text = t.d2.length
+      ? ""
+      : `$${c * c}=4a$인 정수 $a$는 없으므로 $D_2=0$인 경우는 없다.`;
+    const candText = dCands
+      .map(
+        (a) =>
+          `${t.d2.includes(a) ? "$D_2=0$" : "$D_1=0$"}이면 $a=${a}$이고, ${body(a)}이다.`,
+      )
+      .join(" ");
+    const same =
+      fSame.D1 > 0
+        ? "서로 다른 두 실근을 가지므로"
+        : fSame.D1 === 0
+          ? "중근을 가지므로"
+          : "실근이 없으므로";
+    const comText =
+      fCom.D1 > 0 && fCom.D2 > 0
+        ? `$a=${t.commonA}$이면 $D_1=${fCom.D1}$, $D_2=${fCom.D2}$이어서 두 방정식이 모두 서로 다른 두 실근을 갖고, 공통근 $x=1$은 한 번만 세므로 $n(A)=${fCom.n}$이고`
+        : `$a=${t.commonA}$이면 ${body(t.commonA)}(공통근 $x=1$은 한 번만 센다)이고`;
     return {
       branch: c > 0 ? "c 가 양수" : "c 가 음수",
       form: c > 0 ? 0 : 1,
@@ -151,20 +194,21 @@ export const countOfTwoQuadratics = spec<A>({
           `$1+a${sg(c)}=0$을 $a=${1 + c}$로 잘못 풀었다(답 $${t.errors.commonSign}$).`,
         ],
         [
-          `중근도 공통근도 없으면 $n(A)$는 $0, 2, 4$ 가운데 하나이다. ${
-            dCands.length
-              ? `중근이 생기는 $a$를 보면 ${dCands.map(line).join(", ")}이다.`
-              : `중근이 생기는 정수 $a$는 ${t.d1.length + t.d2.length ? "공통근이 생기는 $a$ 가운데에만 있다" : "없다"}.`
-          }`,
+          [
+            `중근도 공통근도 없으면 $n(A)$는 ${zero ? "$0, 2, 4$ 가운데 하나" : "$2$ 또는 $4$"}이다.`,
+            d1Text,
+            d2Text,
+            candText ||
+              `중근이 생기는 정수 $a$는 ${t.d1.length + t.d2.length ? "공통근이 생기는 $a$ 가운데에만 있다" : "없다"}.`,
+          ]
+            .filter(Boolean)
+            .join(" "),
           `중근이 생기는 $a$는 찾았으나 그때의 $n(A)$를 잘못 셌다.`,
           `$D_1=0$, $D_2=0$인 $a$를 먼저 모두 적고 하나씩 되넣어도 된다.`,
           `중근을 두 개의 원소로 세었다(답 $${t.errors.doubleTwo}$).`,
         ],
         [
-          `${line(t.commonA)}이고, $a=${c}$이면 두 식이 $x^2${sg(c)}x${sg(c)}=0$으로 같아 ${fSame.t1}이므로 $n(A)=${fSame.n}$이다.`.replace(
-            `$n(A)=${fCom.n}$이고,`,
-            `공통근 $x=1$을 한 번만 세어 $n(A)=${fCom.n}$이고,`,
-          ),
+          `${comText}, $a=${c}$이면 두 식이 $x^2${sg(c)}x${sg(c)}=0$으로 같아 ${same} $n(A)=${fSame.n}$이다.`,
           `공통근이 있는 경우의 $n(A)$를 하나 잘못 셌다.`,
           `$a=${t.commonA}$일 때 두 식을 인수분해하여 근을 직접 적어도 된다.`,
           `공통근 $x=1$을 두 식에서 따로 세었다(답 $${t.errors.commonTwice}$).`,

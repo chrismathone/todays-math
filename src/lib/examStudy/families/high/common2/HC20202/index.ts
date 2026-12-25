@@ -6,7 +6,7 @@
  */
 import type { HighLessonSpecs, HighSpec } from "../../spec";
 import { absQuadraticCount } from "./abs-quadratic-count";
-import { absEquationCounts } from "./abs-equation-counts";
+import { absEquationCounts, absEquationCountsLow } from "./abs-equation-counts";
 import { absSumClassify } from "./abs-sum-classify";
 import { equalCountsTwoQuadratics } from "./equal-counts-two-quadratics";
 import { latticeDiamondCount } from "./lattice-diamond-count";
@@ -67,6 +67,7 @@ export const lesson: HighLessonSpecs = {
     systemIntegerCount,
     countOfTwoQuadratics,
     absEquationCounts,
+    absEquationCountsLow,
     orderedPairsRecover,
     letterDedupTwo,
     equalCountsTwoQuadratics,

@@ -743,18 +743,28 @@ describe("HC20202", () => {
 
   it("letter-dedup-two: a 를 하나씩 대어 n(A)=2 인 것의 합이 답이고, 셋이 같아지는 값을 넣은 합(drop)은 다르다", () => {
     const s = spec("letter-dedup-two");
-    for (const a of usable(s) as [number, number][]) {
+    const places = new Map<string, number>();
+    for (const a of usable(s) as [number, number, number, number][]) {
       const item = s.make(...a);
       const [x, y, z] = item.slots.map(String);
-      const u = Number(/^a([+-]\d+)?$/.exec(x!)![1] ?? 0);
+      // 첫 원소는 a + u 또는 2a + u(재검토 HC20202a — 보기 1 이 늘 들던 것을 없앰)
+      const one = /^(\d*)a([+-]\d+)?$/.exec(x!)!;
+      const c = one[1] ? Number(one[1]) : 1;
+      const u = Number(one[2] ?? 0);
       const v = Number(/^a\^2([+-]\d+)?$/.exec(y!)![1] ?? 0);
       const w = z === "-a" ? -1 : Number(z!.replace("a", ""));
       let sum = 0;
       for (let t = -60; t <= 60; t += 1)
-        if (new Set([t + u, t * t + v, w * t]).size === 2) sum += t;
+        if (new Set([c * t + u, t * t + v, w * t]).size === 2) sum += t;
+      const below = item.wrong!.filter(
+        ([val]) => Number(String(val).replace(/\$/g, "")) < sum,
+      ).length;
+      places.set(String(below), (places.get(String(below)) ?? 0) + 1);
       expect(item.answer).toBe(`$${sum}$`);
       expect(s.more!.drop!(...a)).not.toBe(`$${sum}$`);
     }
+    // 정답 자리 다섯이 모두 쓰인다
+    expect(places.size).toBe(5);
   });
 
   it("equal-counts-two-quadratics: a 마다 두 방정식의 실근을 따로 세어 개수가 같은 a 의 수가 답이고, 흔한 오류 셋은 다른 답이다", () => {
