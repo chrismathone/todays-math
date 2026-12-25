@@ -10,7 +10,7 @@
  * 왜 관문 하나인가: 라우트마다 검사를 넣으면 **새 라우트에서 넣는 걸 잊는다.**
  * 그리고 잊었을 때 열려 버린다. 관문이 하나면 잊을 자리가 없다.
  */
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/lib/auth";
 import { PRODUCTION_MAX_BYTES } from "@/contracts/conceptProduction.contract";
@@ -64,6 +64,18 @@ const STUDENT_MATH_HOMES: ReadonlySet<string> = new Set([
   "/learn/arcade",
   "/learn/fading",
 ]);
+
+/**
+ * 요청 기록은 응답을 붙잡지 않는다 — 화면 하나가 API 를 여러 번 부르므로 기다리면 그만큼 다 늦는다
+ * (2026-12-26). 요청 밖(시험 · 스크립트)에서는 `after()` 가 없어 바로 쓴다.
+ */
+function recordRequest(input: Parameters<typeof recordAudit>[0]): void {
+  try {
+    after(() => recordAudit(input));
+  } catch {
+    void recordAudit(input);
+  }
+}
 
 /** 학생 관문의 판정 → 응답. 막힌 API 는 403 **JSON**(화면용 되돌림을 fetch 가 파싱하다 죽는다). */
 function learnGateResponse(gate: LearnGate, url: URL): Response {
@@ -373,7 +385,7 @@ export const proxy = auth(async (req) => {
       !pathname.startsWith("/api/logs/") &&
       (pathname.startsWith("/api/") || !pathname.includes("."))
     )
-      await recordAudit({
+      recordRequest({
         userId: user.id,
         actorId: user.id,
         action: "request",
