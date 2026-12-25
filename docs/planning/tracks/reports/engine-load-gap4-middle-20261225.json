@@ -1,0 +1,695 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261225",
+      "at": "2026-12-25T12:49:59.229Z",
+      "count": 114
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v0|단답형",
+      "problemId": "2b6d2f25-5084-459a-831b-7464d08d83d5",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v0|객관식",
+      "problemId": "bc5be299-c63e-4205-8c7f-ac594cad8ce0",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v1|객관식",
+      "problemId": "f3b92a51-349c-4c13-89f5-f22ab4d8146a",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v2|단답형",
+      "problemId": "23a5fe3c-342a-4f68-bda2-e9a831b610c5",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v2|객관식",
+      "problemId": "b1597f46-3581-4248-a64f-c73e465b3a56",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v3|단답형",
+      "problemId": "ad0b1bc4-0ef7-497d-bb85-a526cfda58ac",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v3|객관식",
+      "problemId": "a5a61895-f6a9-4772-af65-52ef84febebc",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v4|단답형",
+      "problemId": "ab924219-1978-4073-ad8c-8234956f145f",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v4|객관식",
+      "problemId": "58d8546d-ce07-47fa-bd70-c4d3dc53e8e0",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v5|단답형",
+      "problemId": "ba6b99a6-244f-42e3-8950-afa53a0a4ee2",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v5|객관식",
+      "problemId": "dc814c2a-3dd8-4d7a-a15c-fd7176cbe245",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v6|단답형",
+      "problemId": "6ae78cfd-6db6-42ae-b550-786498abd187",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v6|객관식",
+      "problemId": "89df0e6f-7a00-49e0-8dd2-0abda1a90aa2",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v10|단답형",
+      "problemId": "f4d40ef4-3c18-4608-a945-04ea7fba2268",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v10|객관식",
+      "problemId": "3c1dbd91-3c5f-4e76-a654-80589968be4d",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v11|단답형",
+      "problemId": "017c15b8-61e7-4bb6-ad28-e1b5847c6ebb",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v11|객관식",
+      "problemId": "eb5269d7-9567-4a56-b3b9-694c41dbd3c3",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v12|단답형",
+      "problemId": "b2250be2-da80-4f1c-ab25-5f5667b8b97e",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v12|객관식",
+      "problemId": "141cb856-f61e-4862-a060-1d3171a1eef3",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v17|객관식",
+      "problemId": "2bf046d0-83a2-40ee-ab39-d79541fa4c0f",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v29|단답형",
+      "problemId": "142e9d2a-47db-4760-8173-29cce4e9fac0",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|유리수와 소수|M2-111|s20261225|v29|객관식",
+      "problemId": "e41f9160-23fb-4a55-a8fa-45257f4a7af0",
+      "origin": "중등 gap-20261222|유리수와 소수|M2-111 일차방정식의 해를 유한소수로 나타낼 수 없을 조건",
+      "unitKey": "중2 / 유리수와 소수"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v0|단답형",
+      "problemId": "7c33e4ac-14cc-4205-8831-a8a3d6a8b33b",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v0|객관식",
+      "problemId": "8c329f01-5e87-4156-9caa-5caaeb8b5d3f",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v1|단답형",
+      "problemId": "1daa5373-f099-48e3-bcb6-82deae78b538",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v1|객관식",
+      "problemId": "6bb32c3c-a2aa-48fb-84e8-6594013fed46",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v2|단답형",
+      "problemId": "4d4e8997-1486-440c-a33e-5e9b8879c837",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v2|객관식",
+      "problemId": "d512d249-7246-44df-8385-f1a87fac023a",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v3|단답형",
+      "problemId": "a5bbe7b8-d786-447c-a2fc-df278d636ba4",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v3|객관식",
+      "problemId": "29da2d23-6f3b-4ac9-87ca-f0ab596d5b64",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v4|단답형",
+      "problemId": "45bfbba0-a808-45f4-8a66-da74987a36e2",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v4|객관식",
+      "problemId": "bee10340-56c4-44ba-bf62-163e17965f92",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v5|단답형",
+      "problemId": "079b6b2d-2968-4cca-84a6-f799056be77b",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v5|객관식",
+      "problemId": "7d1ae567-1342-4291-ba5a-2932eaf48c1c",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v8|단답형",
+      "problemId": "e519b3f7-389c-4d95-8c7e-3aba27229577",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v8|객관식",
+      "problemId": "bac8d341-1342-42a9-bd22-b81486665a50",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v10|단답형",
+      "problemId": "7b13d6fd-b3d0-4101-8ddc-220695fed9d2",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v10|객관식",
+      "problemId": "4a302797-8f57-40c0-8125-c1fb7c85ceeb",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v13|단답형",
+      "problemId": "40531326-841e-4c9b-899e-97a861146910",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v13|객관식",
+      "problemId": "258f0fc7-ccc7-4b2f-bd96-21866331088e",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v23|단답형",
+      "problemId": "e05f1bce-95fa-4f30-b335-ce6907b89572",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원주각의 활용|M3-111|s20261225|v23|객관식",
+      "problemId": "e9acfd84-6024-447e-8b5c-715c9b8d50ec",
+      "origin": "중등 gap-20261222|원주각의 활용|M3-111 내심과 두 각의 이등분선이 외접원에서 자르는 호",
+      "unitKey": "중3 / 원주각의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v0|단답형",
+      "problemId": "81be0b9f-5ccc-4634-9635-e1005b3b2f4b",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v0|객관식",
+      "problemId": "ab33b11c-9a79-431d-a04f-962144684765",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v1|단답형",
+      "problemId": "d1507fc5-2d9d-4209-88c0-8326020b0d19",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v1|객관식",
+      "problemId": "12079a50-ac0a-4d21-99e5-380f65abb36c",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v2|단답형",
+      "problemId": "684927c1-27de-4394-b0ac-959588d9ab36",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v2|객관식",
+      "problemId": "eb3e82fd-3295-42b0-87e2-515c06f8ede5",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v3|단답형",
+      "problemId": "8e5e1dd9-7182-40fe-98e4-b53bb5180c1e",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v3|객관식",
+      "problemId": "4423cbec-b63e-4565-a7cb-fb4b90d25cf2",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v5|단답형",
+      "problemId": "f3818252-6e99-44b1-b61c-3dbee2730c38",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v5|객관식",
+      "problemId": "1afbe546-332c-4664-abe6-6b36ce6166ec",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v6|단답형",
+      "problemId": "d6d9d3f9-b0fd-4274-9155-add7c1070ddc",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v6|객관식",
+      "problemId": "e419d278-6436-44c8-84e2-0d3a4b511eb1",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v7|단답형",
+      "problemId": "a626db4b-2566-4427-97ca-7e8fb5571b72",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v7|객관식",
+      "problemId": "150ff972-eea5-44a7-bffc-ea8738f44788",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v8|단답형",
+      "problemId": "233f3716-8fb9-40ac-87ea-e55b78977b5b",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v8|객관식",
+      "problemId": "096bb146-3761-4b40-a375-6ecf2210637a",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v10|단답형",
+      "problemId": "cf9518a5-a50f-4117-ac6e-5bc8265fb4c0",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v10|객관식",
+      "problemId": "967fb15a-2d2f-49b5-881a-2acfa8b18e5d",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v17|단답형",
+      "problemId": "6555aa5f-77c6-4b23-9aa8-f69a91cb8bed",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v17|객관식",
+      "problemId": "aa117be7-326d-453e-b48d-6a03cc21788a",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v18|단답형",
+      "problemId": "f223fd7f-0fcf-4762-9243-79f61180ad8a",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v18|객관식",
+      "problemId": "03069c41-b3b8-4e9c-b3e7-9891fd4c2c31",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v32|단답형",
+      "problemId": "b0f62abe-19b0-4694-b0fa-1c6675ae1971",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|원의 접선|M3-112|s20261225|v32|객관식",
+      "problemId": "63ca2f7d-0d44-435d-a916-70c936da4deb",
+      "origin": "중등 gap-20261222|원의 접선|M3-112 한 꼭짓점을 공유하며 이어진 삼각형들의 내접원",
+      "unitKey": "중3 / 원의 접선"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v0|단답형",
+      "problemId": "e346209c-fd3f-4073-b952-cf9dd22a9fb1",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v0|객관식",
+      "problemId": "950d2af8-8543-42aa-aa3b-0c14b1c96527",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v1|단답형",
+      "problemId": "bbfa1c51-f011-4d05-966d-ac5c6a817058",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v1|객관식",
+      "problemId": "80c5dfab-eed6-4d8c-b102-4df1640b2f56",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v2|단답형",
+      "problemId": "52fbfec6-ddc4-4fc7-86b3-a77f0aedca45",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v2|객관식",
+      "problemId": "b53adc28-a29d-4701-a0d7-e0cdb771d8cf",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v3|단답형",
+      "problemId": "6c8463be-f117-48b8-afc0-cdcecae54959",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v3|객관식",
+      "problemId": "82147ff1-ec8e-4d3d-a6ad-a805e3c8eb91",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v4|단답형",
+      "problemId": "d4fdd9e1-dc80-4f7e-ae78-e0f17948f12c",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v4|객관식",
+      "problemId": "c486a604-4701-4aa1-8138-189373a34db8",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v5|단답형",
+      "problemId": "dddae9df-50ea-4aa7-85e1-24be52cec8e8",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v5|객관식",
+      "problemId": "09e32342-a4a0-4f16-b2f4-72387d418e7e",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v9|단답형",
+      "problemId": "d038b43d-e056-4e21-aec7-432772bd55a4",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v9|객관식",
+      "problemId": "377ede0d-6259-4c6a-9bbb-4ec4931fa58d",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v10|단답형",
+      "problemId": "1299cb37-bd61-4ba1-90eb-9e0598a3075e",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v10|객관식",
+      "problemId": "8bc4db36-3c74-4f6b-ab90-d958c30cbf81",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v11|단답형",
+      "problemId": "0d721d7e-7629-46cc-996b-99d71e27602d",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v11|객관식",
+      "problemId": "815e30de-459d-4d6e-beda-24b85abe3052",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v22|단답형",
+      "problemId": "c9ea8ae4-bde7-4d25-8796-2a85b01e2de2",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v22|객관식",
+      "problemId": "0fdab045-85a6-4052-ba16-32d88e38b9c0",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v25|단답형",
+      "problemId": "3b93906d-45f2-4949-ac72-6e2b143dcab1",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v25|객관식",
+      "problemId": "ef7e9e1f-602c-4b45-bc48-c912018a9424",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v26|단답형",
+      "problemId": "15871701-b4d3-4da1-b9e8-eea34eb82dbb",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-113|s20261225|v26|객관식",
+      "problemId": "e0a08d09-f16e-47bd-b7f5-de4b89e458fd",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-113 두 예각의 사인의 비와 삼각비의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v0|단답형",
+      "problemId": "e1484fad-5a63-4664-9e10-753b7ec258b2",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v0|객관식",
+      "problemId": "bcdf33de-90ce-49f8-9fe5-151c5fd5bebf",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v1|단답형",
+      "problemId": "d751ffa1-d0ac-4c51-9629-3a18c45eb562",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v1|객관식",
+      "problemId": "e52aaefe-3e96-49ce-9023-bfc432d4e1aa",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v2|단답형",
+      "problemId": "c0b1463c-e80d-4426-bf7b-8f254f8940f4",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v2|객관식",
+      "problemId": "18df5fe4-7488-4e29-a364-51bda6dce9ea",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v5|단답형",
+      "problemId": "28f37601-e5f0-4e7b-be0c-1c4e0c5c08b4",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v5|객관식",
+      "problemId": "6afe3f90-7d06-4738-9692-f800793a8403",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v6|단답형",
+      "problemId": "1ed047d0-227e-495d-959c-038d4d298f19",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v6|객관식",
+      "problemId": "a2d2a5d7-28e3-4fce-94c3-b1b0d91fe100",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v9|단답형",
+      "problemId": "6ecc489d-beaf-4f77-9342-5d613c3c0d5b",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v9|객관식",
+      "problemId": "465d2ab8-c0f9-4223-8fe4-2cbaf73aca07",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v11|단답형",
+      "problemId": "97ad832c-c336-42f9-9bb7-9b6d00987e26",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v11|객관식",
+      "problemId": "741d41fe-91b2-452c-b7ae-458dd603d9c1",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v13|단답형",
+      "problemId": "dae919d7-bcf5-4f76-a275-5fec290d0ae1",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v13|객관식",
+      "problemId": "81d0fe5f-5d6f-4df2-a853-030207b3239b",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v15|단답형",
+      "problemId": "962318a8-51a7-4f7a-8f36-2bf26fb308e4",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v15|객관식",
+      "problemId": "3203ec31-2670-4fa7-89cf-08dba67c3337",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v16|단답형",
+      "problemId": "da7acfdb-8dcc-46ef-9e18-989e2f46a068",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v16|객관식",
+      "problemId": "e99ddbe2-810d-4a8f-9d6a-600bb848942c",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v24|단답형",
+      "problemId": "801b26a7-d5e9-4504-91d5-e60fbe70e8e9",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v24|객관식",
+      "problemId": "9b69f455-7e95-400b-b6b6-94841cdfe2d1",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v29|단답형",
+      "problemId": "e04064d6-a464-4269-a46e-64fdd62c2d2e",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 활용|M3-114|s20261225|v29|객관식",
+      "problemId": "bcbd0fae-8566-4378-84d7-96ec99332778",
+      "origin": "중등 gap-20261222|삼각비의 활용|M3-114 평행사변형의 대각선이 이루는 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 활용"
+    }
+  ]
+}
