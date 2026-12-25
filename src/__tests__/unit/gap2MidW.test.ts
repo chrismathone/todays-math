@@ -131,11 +131,11 @@ function solveSwing(c: string): number {
   if (c.includes("추를 매달아")) {
     const d = (s: string) =>
       Number(grab(new RegExp(`${s}(\\d+)\\^\\\\circ`), c)[1]);
-    if (c.includes("왼쪽에 있을 때")) {
+    if (c.includes("왼쪽 끝에 왔을 때 $")) {
       const L = numAt(/실의 길이는 \$([^$]+)\$/, c);
       // 두 끝을 좌표에 찍어 높이(y)의 차를 잰다
-      const P = at(L, -90 - d("가장 크게 \\$"));
-      const Q = at(L, -90 + d("오른쪽에 있을 때 가장 크게 \\$"));
+      const P = at(L, -90 - d("왼쪽 끝에 왔을 때 \\$"));
+      const Q = at(L, -90 + d("오른쪽 끝에 왔을 때 \\$"));
       return Math.abs(P[1]! - Q[1]!);
     }
     const th = d("가장 클 때 \\$");
@@ -231,6 +231,19 @@ function solveObtuse(c: string): number {
 function solveCross(c: string): number {
   const al = angOf("ACB", c);
   const be = angOf("DBC", c);
+  const tri = (bc: number) => {
+    const B: V = [0, 0];
+    const C: V = [bc, 0];
+    const A: V = [0, bc * Math.tan(al * D)];
+    const Dp: V = [bc, bc * Math.tan(be * D)];
+    const E = meet(A, C, Dp, B);
+    return { EBC: shoelace([E, B, C]), ABE: shoelace([A, B, E]) };
+  };
+  if (c.includes("선분 $BC$의 길이")) {
+    // 넓이는 밑변의 제곱에 비례한다 — 밑변 1 의 넓이로 견준다
+    const S = numAt(/삼각형 \$EBC\$의 넓이가 \$([^$]+)\$/, c);
+    return Math.sqrt(S / tri(1).EBC);
+  }
   const g = grab(/\\overline\{(AB|BC|DC)\}=([^$]+)\$이고/, c);
   const v = latexValue(g[2]!);
   const bc =
@@ -239,20 +252,19 @@ function solveCross(c: string): number {
       : g[1] === "AB"
         ? v / Math.tan(al * D)
         : v / Math.tan(be * D);
-  const B: V = [0, 0];
-  const C: V = [bc, 0];
-  const A: V = [0, bc * Math.tan(al * D)];
-  const Dp: V = [bc, bc * Math.tan(be * D)];
-  const E = meet(A, C, Dp, B);
-  return shoelace([E, B, C]);
+  return c.includes("삼각형 $ABE$의 넓이") ? tri(bc).ABE : tri(bc).EBC;
 }
 
 function solveCube(c: string): number {
-  const a = numAt(/모서리의 길이가 \$([^$]+)\$/, c);
+  const box = c.includes("직육면체");
+  const a = box
+    ? numAt(/\\overline\{AD\}=([^$]+)\$/, c)
+    : numAt(/모서리의 길이가 \$([^$]+)\$/, c);
+  const h = box ? numAt(/\\overline\{AE\}=([^$]+)\$/, c) : a;
   const A = [0, 0, 0];
   const B = [a, 0, 0];
   const Dp = [0, a, 0];
-  const E = [0, 0, a];
+  const E = [0, 0, h];
   // 평면 BDE 의 법선 n 과 A 에서 내린 수선의 발 I
   const u = sub(Dp, B);
   const w = sub(E, B);
@@ -265,7 +277,7 @@ function solveCube(c: string): number {
   const I = scale(n, k);
   const x = angleAt(I, A, B);
   if (c.includes("상수 $k$")) {
-    const vol = (a * a * a) / 6;
+    const vol = (a * a * h) / 6;
     return vol / Math.cos(x);
   }
   const f = grab(/\$\\(sin|cos|tan) x\$의 값/, c)[1];
@@ -341,6 +353,8 @@ describe("midW — 검토(2026-12-26)의 규칙", () => {
         expect(s, b.key).not.toMatch(
           /\(\d*\\sqrt\{\d+\}[+-]\d*\\sqrt\{\d+\}\)\^\{2\}/,
         );
+        // 분수의 제곱은 괄호가 분수만큼 커지게 \left( \right)(2회 검토)
+        expect(s, b.key).not.toMatch(/(^|[^t])\(\\dfrac/);
         // 분수 안의 분수 — 나눗셈으로 적는다
         expect(s, b.key).not.toMatch(/\\dfrac\{\\dfrac/);
         expect(s, b.key).not.toMatch(/\\dfrac\{[^{}]*\}\{\\dfrac/);
@@ -416,10 +430,10 @@ describe("midW — 보기", () => {
 });
 
 describe("midW — 그림 · 중3 도구", () => {
-  it("그림 — 추 · 정육면체는 글로, 나머지는 그림이 있다", () => {
+  it("그림 — 추는 글로, 나머지는 그림이 있다(정육면체 · 직육면체도 — 2회 검토)", () => {
     for (const id of IDS)
       for (const b of items(id)) {
-        const textOnly = b.tag === "pend" || b.tag === "cube";
+        const textOnly = b.tag === "pend";
         expect(Boolean(b.body.figureSpec), b.key).toBe(!textOnly);
       }
   });

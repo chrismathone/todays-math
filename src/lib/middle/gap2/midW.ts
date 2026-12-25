@@ -30,7 +30,7 @@ import {
   multiplier,
   num,
   ol,
-  pw,
+  pw as pwV,
   R,
   root,
   sinD,
@@ -59,6 +59,9 @@ const sx = (d: number) =>
 /** 둔각의 사인을 (그 각 − 90°) 의 사인으로 본 실수의 사인 */
 const sinWrong = (d: number): Rad => (d > 90 ? sinA(d - 90) : sinA(d));
 const half = R(1, 2);
+/** 제곱 — 분수는 괄호가 분수만큼 커지게 \left( \right) 로(2회 검토) */
+const pw = (t: string) =>
+  t.includes("\\dfrac") ? `\\left(${t}\\right)^{2}` : pwV(t);
 const sq = (x: Rad) => mul(x, x);
 /** 중괄호 안을 걷어 낸 뒤에도 부호가 남으면 «여러 항» — 곱할 때 괄호를 친다 */
 const multiTerm = (t: string) => {
@@ -210,7 +213,8 @@ const PEND_ROWS: readonly PendRow[] = [
   { kind: "sym", L: 40, d: 45 },
   { kind: "rev", h: 6, d: 30 },
   { kind: "rev", h: 2, d: 45 },
-  { kind: "asym", L: 20, d1: 60, d2: 30 },
+  // 60° · 30° 는 여각이라 사인과 코사인을 바꿔도 맞는다 — 45° 로(2회 검토)
+  { kind: "asym", L: 20, d1: 60, d2: 45 },
 ];
 const PEND_HEAD = `한 끝을 점 $O$에 고정한 실의 다른 끝에 추를 매달아 흔들었다. 실은 늘 팽팽하고,`;
 const PEND_TAIL = `(단, 추의 크기는 생각하지 않는다.)`;
@@ -308,11 +312,11 @@ function pendItem(row: PendRow): Built {
       },
       {
         name: "코사인 대신 사인으로 연직 거리를 구함",
-        x: sub(mul(R(L), sinD(d2)), mul(R(L), sinD(d1))),
+        x: sub(mul(R(L), sinD(d1)), mul(R(L), sinD(d2))),
       },
     ],
     "왼쪽 끝과 가장 낮은 때의 높이의 차를 답함",
-    `${PEND_HEAD} 실의 길이는 $${L}$이다. 실이 점 $O$를 지나는 연직선과 이루는 각의 크기는 실이 연직선의 왼쪽에 있을 때 가장 크게 $${deg(d1)}$, 오른쪽에 있을 때 가장 크게 $${deg(d2)}$이다. 추가 왼쪽 끝에 왔을 때와 오른쪽 끝에 왔을 때의 높이의 차를 구하시오. ${PEND_TAIL}`,
+    `${PEND_HEAD} 실의 길이는 $${L}$이다. 실이 점 $O$를 지나는 연직선과 이루는 각의 크기는 추가 왼쪽 끝에 왔을 때 $${deg(d1)}$, 오른쪽 끝에 왔을 때 $${deg(d2)}$이다. 추가 왼쪽 끝에 왔을 때와 오른쪽 끝에 왔을 때의 높이의 차를 구하시오. ${PEND_TAIL}`,
     [
       `추가 왼쪽 끝, 오른쪽 끝에 왔을 때의 자리를 각각 $P$, $Q$라 하고, $P$, $Q$에서 연직선에 내린 수선의 발을 각각 $M$, $N$이라 하자.`,
       `직각삼각형 $OPM$에서 $${ol("OM")}=${L}\\cos ${deg(d1)}=${T(m1)}$, 직각삼각형 $OQN$에서 $${ol("ON")}=${L}\\cos ${deg(d2)}=${T(m2)}$이다.`,
@@ -324,12 +328,13 @@ function pendItem(row: PendRow): Built {
 type InscRow =
   | { kind: "in"; r: Rad; angs: readonly [number, number, number] }
   | { kind: "rev"; r: Rad; angs: readonly [number, number, number] }
-  | { kind: "out"; r: Rad; a1: number; a2: number };
+  | { kind: "out"; r: Rad; a1: number; a2: number; rev?: true };
 const INSC_ROWS: readonly InscRow[] = [
   // (90°, 120°, 150°) 는 «둔각 − 90°» 실수가 정답과 같은 합을 내 쓰지 않는다
   { kind: "in", r: R(4), angs: [120, 120, 120] },
   { kind: "in", r: R(2, 1, 2), angs: [60, 150, 150] },
-  { kind: "rev", r: R(2, 1, 2), angs: [135, 90, 135] },
+  // (135°, 90°, 135°) 는 둔각에서 90° 를 빼도 맞아 중심이 밖인 꼴로 바꿨다(2회 검토)
+  { kind: "out", r: R(2, 1, 3), a1: 30, a2: 90, rev: true },
   { kind: "out", r: R(2), a1: 60, a2: 90 },
 ];
 const PAIRS = [
@@ -385,6 +390,35 @@ function inscItem(row: InscRow): Built {
     const a3 = a1 + a2; // ∠AOC
     const ans = mul(half2, sub(add(sinA(a1), sinA(a2)), sinA(a3)));
     const tri = (d: number) => mul(half2, sinA(d));
+    const why = `$\\angle AOB+\\angle BOC=\\angle AOC$이므로 점 $B$는 $\\angle AOC$의 내부에 있는 호 $AC$ 위에 있고, 두 점 $O$, $B$는 직선 $AC$에 대하여 서로 반대쪽에 있다. 따라서 사각형 $OABC$의 넓이에서 $\\triangle OAC$의 넓이를 빼면 $\\triangle ABC=\\triangle OAB+\\triangle OBC-\\triangle OAC$이다.`;
+    if (row.rev) {
+      // 넓이 → 반지름
+      const coefSum = sub(add(sinA(a1), sinA(a2)), sinA(a3));
+      const coef = mul(half, coefSum); // S = coef · r²
+      const t = (d: number) => T(mul(half, sinA(d)));
+      return bw(
+        `insc|outrev|${a1}|${a2}`,
+        "insc",
+        r,
+        [
+          { name: "½을 곱하지 않음", x: root(div(ans, coefSum)) },
+          { name: "지름을 답함", x: mul(r, R(2)) },
+          { name: "반지름 대신 지름으로 넓이를 셈", x: mul(r, R(1, 2)) },
+          // «세 넓이를 모두 더함» · «둔각에서 90° 를 뺌» 은 r² 이 무리수라 이중근호가 된다 — 보기에 안 쓴다
+          { name: "제곱근을 구하지 않고 r²을 답함", x: rr },
+        ],
+        "제곱근을 구하지 않고 r²을 답함",
+        `원 $O$에 내접하는 삼각형 $ABC$에서 $\\angle AOB=${deg(a1)}$, $\\angle BOC=${deg(a2)}$, $\\angle AOC=${deg(a3)}$이다. 삼각형 $ABC$의 넓이가 $${T(ans)}$일 때, 원 $O$의 반지름의 길이를 구하시오.`,
+        [
+          `원 $O$의 반지름의 길이를 $r$이라 하면 $${ol("OA")}=${ol("OB")}=${ol("OC")}=r$이다.`,
+          why,
+          `$\\triangle OAB=\\dfrac{1}{2}\\times r^{2}\\times ${sx(a1)}=${t(a1)}r^{2}$, $\\triangle OBC=\\dfrac{1}{2}\\times r^{2}\\times ${sx(a2)}=${t(a2)}r^{2}$, $\\triangle OAC=\\dfrac{1}{2}\\times r^{2}\\times ${sx(a3)}=${t(a3)}r^{2}$이다.`,
+          `$\\triangle ABC=${co(coef, "r^{2}")}$이고 이것이 $${T(ans)}$이므로 $r^{2}=${T(rr)}$이다.`,
+          `$r>0$이므로 $r=${T(r)}$이다.`,
+        ],
+        { fig: inscFig([a1, a2], true) },
+      );
+    }
     return bw(
       `insc|out|${T(r)}|${a1}|${a2}`,
       "insc",
@@ -407,7 +441,7 @@ function inscItem(row: InscRow): Built {
       "세 삼각형의 넓이를 모두 더함",
       `반지름의 길이가 $${T(r)}$인 원 $O$에 내접하는 삼각형 $ABC$에서 $\\angle AOB=${deg(a1)}$, $\\angle BOC=${deg(a2)}$, $\\angle AOC=${deg(a3)}$일 때, 삼각형 $ABC$의 넓이를 구하시오.`,
       [
-        `$\\angle AOB+\\angle BOC=\\angle AOC$이므로 점 $B$는 $\\angle AOC$의 내부에 있고, 점 $O$는 삼각형 $ABC$의 외부에 있다. 따라서 $\\triangle ABC=\\triangle OAB+\\triangle OBC-\\triangle OAC$이다.`,
+        why,
         `$${ol("OA")}=${ol("OB")}=${ol("OC")}=${T(r)}$이므로 $\\triangle OAB=\\dfrac{1}{2}\\times ${pw(T(r))}\\times ${sx(a1)}=${T(tri(a1))}$이다.`,
         `$\\triangle OBC=\\dfrac{1}{2}\\times ${pw(T(r))}\\times ${sx(a2)}=${T(tri(a2))}$, $\\triangle OAC=\\dfrac{1}{2}\\times ${pw(T(r))}\\times ${sx(a3)}=${T(tri(a3))}$이다.`,
         `따라서 $\\triangle ABC=${T(tri(a1))}+${T(tri(a2))}-${T(tri(a3))}=${T(ans)}$이다.`,
@@ -506,10 +540,26 @@ type EqaRow = {
   given: Seg3;
   v: Rad;
   ask: Seg3;
+  /** 보기로 먼저 쓸 실수(검토가 정한 넷) — 없으면 목록의 차례대로 */
+  pick?: readonly string[];
 };
 const EQA_ROWS: readonly EqaRow[] = [
   { kind: "round", ab: 90, bc: 150, given: "OA", v: R(6), ask: "OC" },
-  { kind: "round", ab: 120, bc: 90, given: "OB", v: R(4), ask: "OA" },
+  // OB → OA 는 첫 줄과 이름만 다른 같은 문항이었다 — OA 를 주고 OC 를 묻는다(2회 검토)
+  {
+    kind: "round",
+    ab: 120,
+    bc: 90,
+    given: "OA",
+    v: R(4),
+    ask: "OC",
+    pick: [
+      "비를 거꾸로 씀",
+      "넓이가 같으므로 세 선분의 길이도 같다고 봄",
+      "둔각의 사인을 (그 각−90°)의 사인으로 씀",
+      "구하는 선분 쪽 각을 주어진 선분과의 끼인각으로 짝지음",
+    ],
+  },
   { kind: "fan", ab: 30, bc: 60, given: "OA", v: R(4), ask: "OC" },
   { kind: "fan", ab: 30, bc: 90, given: "OC", v: R(4), ask: "OA" },
   { kind: "fan", ab: 60, bc: 90, given: "OB", v: R(2), ask: "OC" },
@@ -581,7 +631,22 @@ function eqaItem(row: EqaRow): Built {
           },
         ]
       : []),
+    // 맨 뒤 — pick 으로 고른 문항에서만 보기가 된다
+    {
+      name: "구하는 선분 쪽 각을 주어진 선분과의 끼인각으로 짝지음",
+      x: mul(
+        v,
+        div(sinA(between(row, given, k)), sinA(between(row, ask, given))),
+      ),
+    },
   ];
+  // 검토가 정한 넷을 앞으로 — 나머지는 이름 붙은 실수로 남는다
+  if (row.pick)
+    mis.sort((p, q) => {
+      const ip = row.pick!.indexOf(p.name);
+      const iq = row.pick!.indexOf(q.name);
+      return (ip < 0 ? 99 : ip) - (iq < 0 ? 99 : iq);
+    });
   const tri = (p: Seg3, q: Seg3) => {
     const pair = [p, q].sort();
     const n = `${pair[0]![1]}${pair[1]![1]}`;
@@ -610,7 +675,7 @@ function eqaItem(row: EqaRow): Built {
     "eqa",
     ans,
     mis,
-    "끼인각을 다른 쪽 각과 짝지음",
+    row.pick?.[0] ?? "끼인각을 다른 쪽 각과 짝지음",
     `한 점 $O$에서 그은 세 선분 $OA$, $OB$, $OC$에 대하여 ${angTx}이다. 세 삼각형 ${tris}의 넓이가 모두 같고 $${ol(given)}=${T(v)}$일 때, $${ol(ask)}$의 길이를 구하시오.`,
     [
       `$${tri(given, k)}$와 $${tri(ask, k)}$는 $${ol(k)}$를 함께 변으로 가지고, 넓이는 두 변과 그 끼인각의 사인으로 나타낸다.`,
@@ -661,7 +726,8 @@ type BisRow = {
 };
 const BIS_ROWS: readonly BisRow[] = [
   { A: 120, b: 3, c: 6, ask: "AD" },
-  { A: 90, b: 3, c: 6, ask: "ABD" },
+  // 직각이면 넓이의 비로 바로 나온다 — 같은 조건으로 AD 를 묻는다(2회 검토)
+  { A: 90, b: 3, c: 6, ask: "AD" },
   { A: 60, b: 4, c: 12, ask: "AD" },
   { A: 120, b: 4, c: 12, ask: "ADC" },
   { A: 60, b: 3, c: 6, ask: "AD" },
@@ -713,6 +779,8 @@ function bisItem(row: BisRow): Built {
               },
             ]
           : []),
+        // 맨 뒤 — 앞의 실수가 정답과 같아 빠지는 문항(직각)에서만 보기가 된다
+        { name: "넓이를 같다고 놓을 때 ½을 △ABC에만 곱함", x: mul(ad, half) },
       ],
       "넓이를 같다고 놓을 때 ½을 한쪽에만 곱함",
       content(`선분 $AD$의 길이를 구하시오.`),
@@ -1022,14 +1090,87 @@ export const OBTUSE_CATALOG = fixedCatalog(
 
 // ═════════════════ M3-172 밑변을 공유하는 두 직각삼각형 ═════════════════
 
-type CrossRow = { al: Sp; be: Sp; given: "AB" | "BC" | "DC"; v: number };
+type CrossRow =
+  | {
+      al: Sp;
+      be: Sp;
+      given: "AB" | "BC" | "DC";
+      v: number;
+      /** 묻는 삼각형 — 없으면 EBC */
+      ask?: "ABE";
+    }
+  | { al: Sp; be: Sp; ask: "BC"; S: Rad };
 const CROSS_ROWS: readonly CrossRow[] = [
-  { al: 30, be: 60, given: "AB", v: 6 },
+  // 30° · 60° 는 탄젠트로 나누지 않고 곱해도 맞아 넓이 → 밑변으로 바꿨다(2회 검토)
+  { al: 45, be: 60, ask: "BC", S: sub(R(9), R(3, 1, 3)) },
   { al: 45, be: 60, given: "BC", v: 6 },
   { al: 30, be: 45, given: "DC", v: 4 },
-  { al: 60, be: 60, given: "DC", v: 6 },
+  // 60° · 60° 는 정삼각형이라 판단 없이 맞아 삼각형 ABE 로 바꿨다(2회 검토)
+  { al: 30, be: 45, given: "BC", v: 6, ask: "ABE" },
 ];
-function crossItem({ al, be, given, v }: CrossRow): Built {
+/** 넓이 EBC → 밑변 BC */
+function crossBc(al: Sp, be: Sp, S: Rad): Built {
+  const ta = tanD(al);
+  const tb = tanD(be);
+  const cot = add(div(R(1), ta), div(R(1), tb));
+  const k = mul(half, div(R(1), cot)); // △EBC = k · BC²
+  const bc2 = div(S, k);
+  const bc = root(bc2);
+  const h = div(bc, cot);
+  const content = `두 직각삼각형 $ABC$, $DCB$에서 $\\angle ABC=\\angle DCB=${deg(90)}$이고 두 점 $A$, $D$는 직선 $BC$에 대하여 같은 쪽에 있다. $\\angle ACB=${deg(al)}$, $\\angle DBC=${deg(be)}$이고 두 선분 $AC$, $DB$의 교점을 $E$라 하자. 삼각형 $EBC$의 넓이가 $${T(S)}$일 때, 선분 $BC$의 길이를 구하시오.`;
+  const solution = [
+    `$${ol("BC")}=x$라 하고, $E$에서 $${ol("BC")}$에 내린 수선의 발을 $F$, $${ol("EF")}=h$라 하자.`,
+    `직각삼각형 $EBF$에서 $${ol("BF")}=\\dfrac{h}{\\tan ${deg(be)}}=${co(div(R(1), tb), "h")}$, 직각삼각형 $EFC$에서 $${ol("FC")}=\\dfrac{h}{\\tan ${deg(al)}}=${co(div(R(1), ta), "h")}$이다.`,
+    `$${ol("BF")}+${ol("FC")}=x$에서 $${co(cot, "h")}=x$이므로 $h=${co(div(R(1), cot), "x")}$이다.`,
+    `$\\triangle EBC=\\dfrac{1}{2}\\times x\\times h=${co(k, "x^{2}")}$이고 이것이 $${T(S)}$이므로 $x^{2}=${T(bc2)}$이다.`,
+    `$x>0$이므로 $${ol("BC")}=${T(bc)}$이다.`,
+  ];
+  const bcN = num(bc);
+  const hN = num(h);
+  const figure = withAngles(
+    fig({
+      pts: {
+        B: [0, 0],
+        C: [bcN, 0],
+        A: [0, bcN * num(ta)],
+        D: [bcN, bcN * num(tb)],
+        E: [hN / num(tb), hN],
+      },
+      segs: ["AB", "BC", "CD", "AC", "BD"],
+      names: "ABCDE",
+      sides: { A: 135, B: 225, C: -45, D: 45, E: 90 },
+      rights: [
+        ["A", "B", "C"],
+        ["B", "C", "D"],
+      ],
+      size: 200,
+      minW: 240,
+    }),
+    [
+      { v: "C", a: "A", b: "B", label: deg(al) },
+      { v: "B", a: "C", b: "D", label: deg(be) },
+    ],
+  );
+  return bw(
+    `cross|${al}|${be}|BC|${T(S)}`,
+    "cross",
+    bc,
+    [
+      { name: "½을 빠뜨림", x: root(mul(bc2, half)) },
+      { name: "BC의 제곱을 답함", x: bc2 },
+      { name: "높이 EF를 답함", x: h },
+      { name: "½을 두 번 곱함", x: root(mul(bc2, R(2))) },
+    ],
+    "½을 빠뜨림",
+    content,
+    solution,
+    { fig: fit(figure) },
+  );
+}
+function crossItem(row: CrossRow): Built {
+  if (row.ask === "BC") return crossBc(row.al, row.be, row.S);
+  const { al, be, given, v } = row;
+  const askAbe = row.ask === "ABE";
   const ta = tanD(al);
   const tb = tanD(be);
   const bcOf = (x: Rad) =>
@@ -1112,6 +1253,37 @@ function crossItem({ al, be, given, v }: CrossRow): Built {
       { v: "B", a: "C", b: "D", label: deg(be) },
     ],
   );
+  if (askAbe) {
+    // △ABE = △ABC − △EBC
+    const abc = mul(half, bc, ab);
+    const abe = sub(abc, ans);
+    return bw(
+      `cross|${al}|${be}|${given}|${v}|ABE`,
+      "cross",
+      abe,
+      [
+        { name: "△EBC의 넓이를 답함", x: ans },
+        {
+          name: "E의 높이를 AB의 절반으로 봄",
+          x: sub(abc, mul(half, bc, mul(ab, half))),
+        },
+        { name: "△ABC의 넓이를 답함", x: abc },
+        { name: "½을 빠뜨림", x: mul(abe, R(2)) },
+      ],
+      "△EBC의 넓이를 답함",
+      content.replace(
+        "삼각형 $EBC$의 넓이를 구하시오.",
+        "삼각형 $ABE$의 넓이를 구하시오.",
+      ),
+      [
+        ...solution.slice(0, -1),
+        `$\\triangle EBC=\\dfrac{1}{2}\\times${T(bc)}\\times${par(T(h))}=${T(ans)}$이다.`,
+        `직각삼각형 $ABC$에서 $${ol("AB")}=${T(bc)}\\tan ${deg(al)}=${T(ab)}$이므로 $\\triangle ABC=\\dfrac{1}{2}\\times${T(bc)}\\times${T(ab)}=${T(abc)}$이다.`,
+        `따라서 $\\triangle ABE=\\triangle ABC-\\triangle EBC=${T(abc)}-${par(T(ans))}=${T(abe)}$이다.`,
+      ],
+      { fig: fit(figure) },
+    );
+  }
   return bw(
     `cross|${al}|${be}|${given}|${v}`,
     "cross",
@@ -1129,14 +1301,143 @@ export const CROSS_CATALOG = fixedCatalog(CROSS_ROWS, crossItem);
 
 // ═════════════════ M3-173 정육면체의 꼭짓점과 이웃한 세 꼭짓점의 삼각뿔 ═════════════════
 
-type CubeRow = { a: number; ask: "k" | "cos" | "sin" | "tan" };
+type CubeRow =
+  | { a: number; ask: "k" | "cos" }
+  /** 직육면체 — AB = AD = a, AE = c (모서리의 길이가 답을 정한다) */
+  | { a: number; c: Rad; ask: "sin" | "tan" };
 const CUBE_ROWS: readonly CubeRow[] = [
   { a: 6, ask: "k" },
   { a: 4, ask: "cos" },
-  { a: 3, ask: "sin" },
-  { a: 2, ask: "tan" },
+  // 정육면체의 sin · tan 은 모서리의 길이가 하는 일이 없어 cos 와 같은 문항이었다 — 직육면체로(2회 검토)
+  { a: 4, c: R(2, 1, 2), ask: "sin" },
+  { a: 6, c: R(3), ask: "tan" },
 ];
-function cubeItem({ a, ask }: CubeRow): Built {
+/** 직육면체 ABCD-EFGH(AB = AD = a, AE = c) · 삼각형 BDE · 수선의 발 I · 선분 AI — 비스듬히 본 그림 */
+function boxFig(a: number, c: number) {
+  // 왼쪽 앞 위에서 본다 — 오른쪽 앞에서 보면 D 와 I 가 지면에서 거의 겹친다
+  const P = (x: number, y: number, z: number): XY => [
+    x - 0.45 * y,
+    z + 0.3 * y,
+  ];
+  // 평면 x/a + y/a + z/c = 1 에 A(원점)에서 내린 수선의 발
+  const t = 1 / (2 / (a * a) + 1 / (c * c));
+  const dash = { dash: "4 3" };
+  return fit(
+    fig({
+      pts: {
+        A: P(0, 0, 0),
+        B: P(a, 0, 0),
+        C: P(a, a, 0),
+        D: P(0, a, 0),
+        E: P(0, 0, c),
+        F: P(a, 0, c),
+        G: P(a, a, c),
+        H: P(0, a, c),
+        I: P(t / a, t / a, t / c),
+      },
+      // 보이지 않는 면(뒤 · 오른쪽 · 아래)에만 있는 모서리와 안쪽의 선은 점선
+      segs: [
+        "AB",
+        "BF",
+        "FE",
+        "EA",
+        "AD",
+        "DH",
+        "HE",
+        "FG",
+        "GH",
+        ["B", "C", dash],
+        ["C", "D", dash],
+        ["C", "G", dash],
+        "BE",
+        "DE",
+        ["B", "D", dash],
+        ["A", "I", dash],
+      ],
+      names: "ABCDEFGHI",
+      sides: {
+        A: -100,
+        B: -30,
+        C: -20,
+        D: 180,
+        F: 30,
+        G: 45,
+        H: 135,
+        // I 는 선분 EB 아래 · 선분 DC 위의 틈으로
+        I: -30,
+      },
+      size: 220,
+    }),
+  );
+}
+function boxItem(a: number, c: Rad, ask: "sin" | "tan"): Built {
+  const aa = R(a);
+  const bd = R(a, 1, 2);
+  const bk = R(a, 2, 2);
+  const be = root(add(R(a * a), sq(c)));
+  const ek = leg(be, bk);
+  const area = mul(half, bd, ek);
+  const vol = mul(R(a * a, 6), c);
+  const ai = div(mul(R(3), vol), area);
+  const bi = leg(aa, ai);
+  const sinx = div(bi, aa);
+  const tanx = div(bi, ai);
+  // △BDE 를 한 변이 BD 인 정삼각형으로 본 실수
+  const aiEq = div(mul(R(3), vol), mul(R(1, 4, 3), sq(bd)));
+  const head = `직육면체 $ABCD-EFGH$에서 $${ol("AB")}=${ol("AD")}=${a}$, $${ol("AE")}=${T(c)}$이다. 꼭짓점 $A$에서 세 꼭짓점 $B$, $D$, $E$를 지나는 평면에 내린 수선의 발을 $I$라 하고 $\\angle IAB=x$라 할 때,`;
+  const lines = [
+    `$${ol("BD")}=\\sqrt{${a}^{2}+${a}^{2}}=${T(bd)}$, $${ol("BE")}=${ol("DE")}=\\sqrt{${a}^{2}+${pw(T(c))}}=${T(be)}$이므로 $\\triangle BDE$는 이등변삼각형이다.`,
+    `$${ol("BD")}$의 중점을 $K$라 하면 $${ol("EK")}\\perp${ol("BD")}$이고 $${ol("EK")}=\\sqrt{${pw(T(be))}-${pw(T(bk))}}=${T(ek)}$이므로 $\\triangle BDE=\\dfrac{1}{2}\\times${T(bd)}\\times${T(ek)}=${T(area)}$이다.`,
+    `삼각뿔 $A-BDE$의 부피는 밑면을 $\\triangle ABD$, 높이를 $${ol("AE")}$로 보면 $\\dfrac{1}{3}\\times\\dfrac{1}{2}\\times${a}\\times${a}\\times${T(c)}=${T(vol)}$이다.`,
+    `밑면을 $\\triangle BDE$로 보면 높이는 $${ol("AI")}$이므로 $\\dfrac{1}{3}\\times${T(area)}\\times${ol("AI")}=${T(vol)}$, 곧 $${ol("AI")}=${T(ai)}$이다.`,
+    `선분 $AI$는 평면 $BDE$에 수직이므로 $\\angle AIB=${deg(90)}$이고, 직각삼각형 $AIB$에서 $${ol("BI")}=\\sqrt{${a}^{2}-${pw(T(ai))}}=${T(bi)}$이다.`,
+  ];
+  const figure = boxFig(a, num(c));
+  if (ask === "sin")
+    return bw(
+      `box|sin|${a}|${T(c)}`,
+      "cube",
+      sinx,
+      [
+        { name: "사인 대신 코사인을 구함", x: div(ai, aa) },
+        { name: "I를 BD의 중점으로 봄", x: div(bk, aa) },
+        {
+          name: "△BDE를 한 변이 BD인 정삼각형으로 봄",
+          x: div(leg(aa, aiEq), aa),
+        },
+        { name: "사인 대신 탄젠트를 구함", x: tanx },
+      ],
+      "△BDE를 한 변이 BD인 정삼각형으로 봄",
+      `${head} $\\sin x$의 값을 구하시오.`,
+      [
+        ...lines,
+        `따라서 $\\sin x=\\dfrac{${ol("BI")}}{${ol("AB")}}=${T(bi)}\\div ${a}=${T(sinx)}$이다.`,
+      ],
+      { opt: { bound: 1 }, fig: figure },
+    );
+  return bw(
+    `box|tan|${a}|${T(c)}`,
+    "cube",
+    tanx,
+    [
+      { name: "탄젠트 대신 사인을 구함", x: sinx },
+      { name: "탄젠트 대신 코사인을 구함", x: div(ai, aa) },
+      { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(ai, bi) },
+      { name: "I를 BD의 중점으로 봄", x: R(1) },
+    ],
+    "마주 보는 변과 이웃한 변을 바꿈",
+    `${head} $\\tan x$의 값을 구하시오.`,
+    [
+      ...lines,
+      `따라서 $\\tan x=\\dfrac{${ol("BI")}}{${ol("AI")}}=${T(bi)}\\div ${T(ai)}=${T(tanx)}$이다.`,
+    ],
+    { fig: figure },
+  );
+}
+function cubeItem(row: CubeRow): Built {
+  if (row.ask === "sin" || row.ask === "tan")
+    return boxItem(row.a, row.c, row.ask);
+  const { a, ask } = row;
   const a3 = R(a * a * a);
   const side = R(a, 1, 2); // a√2
   const base = mul(R(1, 4, 3), sq(side)); // √3/4 · 2a²
@@ -1170,90 +1471,43 @@ function cubeItem({ a, ask }: CubeRow): Built {
         },
       ],
       "정삼각형 BDE의 한 변을 모서리의 길이로 봄",
-      `${head} 선분 $AI$의 길이를 $${a}\\cos x$로 나타내어 삼각뿔 $A-BDE$의 부피를 $k\\cos x$ 꼴로 쓸 때, 상수 $k$의 값을 구하시오.`,
+      // 발문이 «AI 를 6cos x 로» 풀이의 판단을 대신하지 않는다(2회 검토)
+      `${head} 삼각뿔 $A-BDE$의 부피를 $k\\cos x$ 꼴로 나타낼 때, 상수 $k$의 값을 구하시오.`,
       [
         L1,
         `$\\triangle AIB$는 $\\angle AIB=${deg(90)}$인 직각삼각형이므로 $${ol("AI")}=${ol("AB")}\\cos x=${a}\\cos x$이다.`,
         `따라서 부피는 $\\dfrac{1}{3}\\times${T(base)}\\times${a}\\cos x=${T(k)}\\cos x$이고 $k=${T(k)}$이다.`,
       ],
+      { fig: boxFig(a, a) },
     );
   }
   // 수선의 발 I 를 잘못 본 실수 — 정육면체의 중심 · BD 의 중점
   const aiCenter = R(a, 2, 3);
   const aiMid = R(a, 2, 2);
   const aiSideA = div(mul(R(3), vol), mul(R(1, 4, 3), R(a * a))); // 한 변을 a 로
-  const sinOf = (x: Rad) => div(leg(R(a), x), R(a));
-  if (ask === "sin") {
-    const sinx = div(bi, R(a));
-    return bw(
-      `cube|sin|${a}`,
-      "cube",
-      sinx,
-      [
-        { name: "사인 대신 코사인을 구함", x: cosx },
-        { name: "I를 정육면체의 중심으로 봄", x: sinOf(aiCenter) },
-        { name: "I를 BD의 중점으로 봄", x: sinOf(aiMid) },
-        { name: "사인 대신 탄젠트를 구함", x: div(bi, ai) },
-      ],
-      "I를 정육면체의 중심으로 봄",
-      `${head} $\\sin x$의 값을 구하시오.`,
-      [
-        L1,
-        L2,
-        L3,
-        `직각삼각형 $AIB$에서 $${ol("BI")}=\\sqrt{${a}^{2}-${pw(T(ai))}}=${T(bi)}$이다.`,
-        `따라서 $\\sin x=\\dfrac{${ol("BI")}}{${ol("AB")}}=${T(bi)}\\div ${a}=${T(sinx)}$이다.`,
-      ],
-      { opt: { bound: 1 } },
-    );
-  }
   const cosOf = (x: Rad) => div(x, R(a));
-  if (ask === "cos")
-    return bw(
-      `cube|cos|${a}`,
-      "cube",
-      cosx,
-      [
-        { name: "코사인 대신 사인을 구함", x: div(bi, R(a)) },
-        { name: "I를 정육면체의 중심으로 봄", x: cosOf(aiCenter) },
-        { name: "I를 BD의 중점으로 봄", x: cosOf(aiMid) },
-        {
-          name: "정삼각형 BDE의 한 변을 모서리의 길이로 봄",
-          x: cosOf(aiSideA),
-        },
-      ],
-      "I를 정육면체의 중심으로 봄",
-      `${head} $\\cos x$의 값을 구하시오.`,
-      [
-        L1,
-        L2,
-        L3,
-        `직각삼각형 $AIB$에서 $\\cos x=\\dfrac{${ol("AI")}}{${ol("AB")}}=${T(ai)}\\div ${a}=${T(cosx)}$이다.`,
-      ],
-      { opt: { bound: 1 } },
-    );
-  const tanx = div(bi, ai);
-  const tanOf = (x: Rad) => div(leg(R(a), x), x);
   return bw(
-    `cube|tan|${a}`,
+    `cube|cos|${a}`,
     "cube",
-    tanx,
+    cosx,
     [
-      { name: "탄젠트 대신 사인을 구함", x: div(bi, R(a)) },
-      { name: "탄젠트 대신 코사인을 구함", x: cosx },
-      { name: "I를 BD의 중점으로 봄", x: tanOf(aiMid) },
-      { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(ai, bi) },
-      { name: "I를 정육면체의 중심으로 봄", x: tanOf(aiCenter) },
+      { name: "코사인 대신 사인을 구함", x: div(bi, R(a)) },
+      { name: "I를 정육면체의 중심으로 봄", x: cosOf(aiCenter) },
+      { name: "I를 BD의 중점으로 봄", x: cosOf(aiMid) },
+      {
+        name: "정삼각형 BDE의 한 변을 모서리의 길이로 봄",
+        x: cosOf(aiSideA),
+      },
     ],
-    "마주 보는 변과 이웃한 변을 바꿈",
-    `${head} $\\tan x$의 값을 구하시오.`,
+    "I를 정육면체의 중심으로 봄",
+    `${head} $\\cos x$의 값을 구하시오.`,
     [
       L1,
       L2,
       L3,
-      `직각삼각형 $AIB$에서 $${ol("BI")}=\\sqrt{${a}^{2}-${pw(T(ai))}}=${T(bi)}$이다.`,
-      `따라서 $\\tan x=\\dfrac{${ol("BI")}}{${ol("AI")}}=${T(bi)}\\div ${T(ai)}=${T(tanx)}$이다.`,
+      `직각삼각형 $AIB$에서 $\\cos x=\\dfrac{${ol("AI")}}{${ol("AB")}}=${T(ai)}\\div ${a}=${T(cosx)}$이다.`,
     ],
+    { opt: { bound: 1 }, fig: boxFig(a, a) },
   );
 }
 
@@ -1301,3 +1555,18 @@ export const GAP2_MID_W: TypeEntry[] = [
 
 /** 시험이 쓰는 묶음 */
 export const MID_W_TEST = { num, fr };
+
+/** 3회(midX)가 같은 보기 · 그림 규칙을 쓰도록 내보낸다 — 이 파일의 출력은 바뀌지 않는다 */
+export {
+  bw,
+  co,
+  fit,
+  multiTerm,
+  par,
+  polar,
+  sinA,
+  sv,
+  sx,
+  withAngles,
+  withCircle,
+};
