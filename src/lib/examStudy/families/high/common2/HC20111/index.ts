@@ -10,6 +10,7 @@ import { generalTangent } from "./generalTangent";
 import { kBothAxes } from "./kBothAxes";
 import { pointBoth } from "./pointBoth";
 import { pointCenters } from "./pointCenters";
+import { axisTwoPoints } from "./axisTwoPoints";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20111",
@@ -20,5 +21,6 @@ export const lesson: HighLessonSpecs = {
     kBothAxes,
     pointBoth,
     pointCenters,
+    axisTwoPoints,
   ],
 };
