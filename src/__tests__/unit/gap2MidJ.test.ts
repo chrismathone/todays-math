@@ -259,26 +259,59 @@ const inQuad = (Q: number, x: number, y: number) =>
   (Q === 4 && x > 0 && y < 0);
 
 describe("M3-144 · 사분면 · 꼭짓점이 놓인 직선", () => {
+  const quads = () =>
+    planned("M3-144")
+      .filter((x) => x.content.includes("지나지 않도록"))
+      .map((p) => {
+        const [, aS, b] = grab(/\$y=(-?\d*)x\^\{2\}([+-]\d+)x\+k\$/, p.content);
+        return {
+          p,
+          A: coef(aS!),
+          B: num(b!),
+          Q: num(grab(/제(\d)사분면/, p.content)[1]!),
+          k: value(p.answer),
+        };
+      });
   it("quad — 점을 촘촘히 대어 k 가 답이면 그 사분면을 안 지나고, 한 칸 넘으면 지난다", () => {
-    for (const p of problems("M3-144").filter((x) =>
-      x.content.includes("지나지 않도록"),
-    )) {
-      const [, lead, b] = grab(/\$y=(-?)x\^\{2\}([+-]\d*)x\+k\$/, p.content);
-      const Q = num(grab(/제(\d)사분면/, p.content)[1]!);
-      const A = lead === "-" ? -1 : 1;
-      const B = coef(b!);
-      const k = value(p.answer);
+    for (const { p, A, B, Q, k } of quads()) {
       const passes = (kk: number) => {
         for (let x = -30; x <= 30; x += 0.01)
           if (inQuad(Q, x, A * x * x + B * x + kk)) return true;
         return false;
       };
       expect(passes(k), p.content).toBe(false);
-      // 최솟값(위로 열림)이면 k−1, 최댓값이면 k+1 에서 지난다
-      expect(passes(k - A), p.content).toBe(true);
-      // y절편만 본 값 0 은 답이 아니다
-      expect(passes(0)).toBe(true);
+      // 최솟값(아래로 볼록)이면 k−1, 최댓값이면 k+1 에서 지난다
+      expect(passes(k - Math.sign(A)), p.content).toBe(true);
     }
+  });
+  it("quad — 여섯 가운데 둘 이상은 y절편으로 정해져 꼭짓점만 본 답이 틀리고, 나머지는 y절편만 본 0 이 틀린다(fix-mid4a 라)", () => {
+    const list = quads();
+    const byIntercept = list.filter(
+      ({ A, B, k }) => !near(k, (B * B) / (4 * A)),
+    );
+    expect(byIntercept.length).toBeGreaterThanOrEqual(2);
+    for (const { p, A, B, k } of list)
+      if (near(k, (B * B) / (4 * A))) expect(k, p.content).not.toBe(0);
+  });
+  it("quad — 원점 · x축 · y축 대칭으로 옮기면 같은 문항이 없고, x 의 계수가 답과 크기가 같지 않다", () => {
+    const list = quads();
+    const canon = ({ A, B, Q }: { A: number; B: number; Q: number }) => {
+      const sx = Q === 1 || Q === 4 ? 1 : -1;
+      const sy = Q === 1 || Q === 2 ? 1 : -1;
+      const q = (x: number, y: number) =>
+        x > 0 ? (y > 0 ? 1 : 4) : y > 0 ? 2 : 3;
+      return [
+        [A, B, q(sx, sy)],
+        [A, -B, q(-sx, sy)],
+        [-A, -B, q(sx, -sy)],
+        [-A, B, q(-sx, -sy)],
+      ]
+        .map((v) => v.join(","))
+        .sort()[0];
+    };
+    expect(new Set(list.map(canon)).size).toBe(list.length);
+    for (const { p, B, k } of list)
+      if (k !== 0) expect(Math.abs(B), p.content).not.toBe(Math.abs(k));
   });
   it("vertex — 정수 p 를 넓게 대어 세 조건을 만족시키는 꼭짓점은 하나이고 좌표의 합이 정답", () => {
     for (const p of problems("M3-144").filter((x) =>
@@ -298,6 +331,62 @@ describe("M3-144 · 사분면 · 꼭짓점이 놓인 직선", () => {
       expect(sols, p.content).toHaveLength(1);
       expect(value(p.answer)).toBe(sols[0]);
     }
+  });
+  it("vertex — 꼭짓점도 답도 문항마다 다르고, 해설은 고른 점을 좌표로 적는다(fix-mid4a 마 · 자)", () => {
+    const list = planned("M3-144").filter((x) => x.content.includes("(가)"));
+    const ans = list.map((p) => value(p.answer));
+    expect(new Set(ans).size).toBe(list.length);
+    const vs = list.map(
+      (p) => grab(/따라서 꼭짓점은 \$\((-?\d+), (-?\d+)\)\$/, p.solution)[0],
+    );
+    expect(new Set(vs).size).toBe(list.length);
+    for (const p of list) expect(p.solution).not.toMatch(/앞의 것|뒤의 것/);
+  });
+});
+
+// ── 한 유형 안에서 답을 알려 주지 않는다(fix-mid4a 가 · 다) ──
+
+describe("M3-143 — 보기의 차례 · 문항끼리", () => {
+  it("div — 보기는 작은 수부터 놓인다(정답만 차례를 깨지 않는다)", () => {
+    for (const p of planned("M3-143").filter((x) =>
+      x.content.includes("약수가 아닌"),
+    )) {
+      const vs = choices(p.content).map(num);
+      for (let i = 1; i < vs.length; i += 1)
+        expect(vs[i]!, p.content).toBeGreaterThan(vs[i - 1]!);
+    }
+  });
+  it("문항마다 거듭제곱의 차가 다르고, 한 문항의 보기가 다른 문항의 두 약수를 함께 담지 않는다", () => {
+    const list = planned("M3-143");
+    const Ns = list.map((p) => {
+      const [, a, e] = grab(/\$(\d+)\^\{(\d+)\}-1\$/, p.content);
+      return num(a!) ** num(e!) - 1;
+    });
+    expect(new Set(Ns).size).toBe(list.length);
+    const pairs = list
+      .filter((x) => x.content.includes("나누어떨어진다"))
+      .map((p) => {
+        const [, a, e, L, H] = grab(
+          /\$(\d+)\^\{(\d+)\}-1\$은 \$(\d+)\$(?:와|과) \$(\d+)\$ 사이/,
+          p.content,
+        );
+        const N = num(a!) ** num(e!) - 1;
+        const ds: number[] = [];
+        for (let d = num(L!) + 1; d < num(H!); d += 1)
+          if (N % d === 0) ds.push(d);
+        return { p, ds, e: num(e!) };
+      });
+    for (const q of list) {
+      const opts = hasChoices(q.content) ? choices(q.content).map(num) : [];
+      for (const { p, ds } of pairs)
+        if (p !== q)
+          expect(
+            ds.every((d) => opts.includes(d)),
+            `${q.content}\n→ ${p.content}`,
+          ).toBe(false);
+    }
+    // 지수가 4 이면 «반»을 4−2 · √4 로 잘못 봐도 2 가 나와 맞는다 — 그런 줄은 하나까지
+    expect(pairs.filter((x) => x.e === 4).length).toBeLessThanOrEqual(1);
   });
 });
 
@@ -352,6 +441,35 @@ describe("midJ — 보기는 값이 될 수 있는 범위 안의 실수만", () 
         expect(latexValue(c)).toBeGreaterThanOrEqual(0);
         expect(latexValue(c)).toBeLessThanOrEqual(1);
       }
+  });
+  it("확률의 보기에 1 · 0 이 없다 — 경우 하나만 대어 보면 지워진다(fix-mid4a 사)", () => {
+    for (const p of problems("M3-145"))
+      for (const c of choices(p.content)) {
+        expect(latexValue(c), p.content).toBeLessThan(1);
+        expect(latexValue(c), p.content).toBeGreaterThan(0);
+      }
+  });
+});
+
+describe("midJ — 해설의 빠진 단계(fix-mid4a 아)", () => {
+  it("allq — 늘 지나는 세 사분면을 적는다", () => {
+    for (const p of planned("M3-145").filter((x) =>
+      x.content.includes("모두 지날"),
+    ))
+      expect(p.solution, p.content).toMatch(/사분면은 늘 지난다/);
+  });
+  it("quad — 꼭짓점으로 정해지는 문항은 등호가 들어가는 까닭을 적는다", () => {
+    const list = planned("M3-144").filter((q) =>
+      q.content.includes("지나지 않도록"),
+    );
+    for (const p of list)
+      if (/k\\(ge|le) -?\d/.test(p.solution))
+        expect(p.solution, p.content).toMatch(/닿기만/);
+    expect(list.filter((p) => p.solution.includes("닿기만")).length).toBe(4);
+  });
+  it("coef — 축의 식 앞에 완전제곱식이 있다", () => {
+    for (const p of planned("M3-146").filter((q) => q.content.includes("+kx")))
+      expect(p.solution, p.content).toMatch(/\\left\(x[+-]\\dfrac\{k\}/);
   });
 });
 
@@ -458,6 +576,15 @@ describe("M3-146 · 증가와 감소 · 축 · x축과 만나는 점", () => {
       expect(ks, p.content).toHaveLength(1);
       const f = polyOf(E!, { k: ks[0]! });
       expect(value(p.answer), p.content).toBeCloseTo(s + f(s), 9);
+    }
+  });
+  it("roots — x=1 이 축이거나 근이 아니다(조건 (가) 없이 맞지 않게 — fix-mid4a 바)", () => {
+    for (const p of problems("M3-146").filter((x) =>
+      x.content.includes("두 점 사이의 거리"),
+    )) {
+      const h = num(grab(/축은 직선 \$x=(-?\d+)\$/, p.content)[1]!);
+      const D = num(grab(/거리는 \$(\d+)\$/, p.content)[1]!);
+      expect([h, h - D / 2, h + D / 2], p.content).not.toContain(1);
     }
   });
   it("roots — 정수 b, c 를 넓게 대어 세 조건을 만족시키는 식은 하나 · a+b+c 가 정답", () => {

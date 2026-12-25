@@ -27,7 +27,6 @@ import {
   type Built,
   choose5,
   fixedCatalog,
-  hashOf,
   lin,
   type Named,
   type Opt,
@@ -54,46 +53,44 @@ function chain(a: number, r: number): { tex: string; v: number }[] {
  * 약수인 보기는 인수 몇 개의 곱이고, 아닌 보기는 «같은 인수가 두 번 들어 있다고 본» 수다.
  * 값의 약속: 정답과 실수의 값은 **고른 번호**(1 ~ 5). 보기마다 까닭을 해설에 쓴다.
  */
-type DivRow = { tag: "div"; a: number; r: number; salt?: number };
-function divFrom({ a, r, salt = 0 }: DivRow): Built {
+type DivRow = { tag: "div"; a: number; r: number; opts: readonly number[] };
+function divFrom({ a, r, opts }: DivRow): Built {
   const fs = chain(a, r).filter((f) => f.v > 1);
   const N = a ** (2 ** r) - 1;
-  // 인수의 곱(부분집합) — 2 이상 300 이하
-  const subs: { idx: number[]; v: number }[] = [];
-  for (let mask = 1; mask < 1 << fs.length; mask += 1) {
-    const idx = fs.flatMap((_, i) => ((mask >> i) & 1 ? [i] : []));
-    const v = idx.reduce((s, i) => s * fs[i]!.v, 1);
-    if (v <= 300 && !subs.some((x) => x.v === v)) subs.push({ idx, v });
-  }
-  subs.sort((x, y) => x.v - y.v);
-  if (subs.length < 4) throw new Error(`약수 보기가 모자란다: ${a} ${r}`);
-  const pick = [0, 1, 2, 3].map(
-    (i) => subs[Math.round((i * (subs.length - 1)) / 3)]!,
-  );
-  if (new Set(pick.map((p) => p.v)).size !== 4)
-    throw new Error(`약수 보기가 겹친다: ${a} ${r}`);
-  const fake = [
-    { v: (a + 1) ** 2, why: `$${a + 1}$이 두 번 곱해져 있다고 봄` },
-    { v: (a * a - 1) ** 2, why: `$${a * a - 1}$이 두 번 곱해져 있다고 봄` },
-    { v: (a - 1) ** 2 * (a + 1), why: `$${a - 1}$이 두 번 곱해져 있다고 봄` },
-  ].find(
-    (x) =>
-      x.v > 1 && x.v <= 300 && N % x.v !== 0 && !pick.some((p) => p.v === x.v),
-  );
-  if (!fake) throw new Error(`약수가 아닌 보기가 없다: ${a} ${r}`);
-  const at = hashOf([a, r, salt], 5);
+  // 보기는 작은 수부터(fix-mid4a 1 — 정답만 차례를 깨면 풀지 않고 드러난다)
+  if (opts.length !== 5 || opts.some((v, i) => i > 0 && v <= opts[i - 1]!))
+    throw new Error(`보기는 서로 다른 다섯 수를 작은 수부터: ${a} ${r}`);
+  /** 그 수가 되는 인수의 곱(인수가 가장 적은 것) — 없으면 null */
+  const factorsOf = (v: number): number[] | null => {
+    let best: number[] | null = null;
+    for (let mask = 1; mask < 1 << fs.length; mask += 1) {
+      const idx = fs.flatMap((_, i) => ((mask >> i) & 1 ? [i] : []));
+      if (idx.reduce((s, i) => s * fs[i]!.v, 1) !== v) continue;
+      if (!best || idx.length < best.length) best = idx;
+    }
+    return best;
+  };
+  const bad = opts.flatMap((v, i) => (N % v === 0 ? [] : [i]));
+  if (bad.length !== 1)
+    throw new Error(`약수가 아닌 보기가 하나가 아니다: ${a} ${r} ${bad}`);
+  const at = bad[0]!;
   type Opt5 = { v: number; reason: string; idx?: number[] };
-  const five: Opt5[] = pick.map((p) => ({
-    v: p.v,
-    idx: p.idx,
-    reason:
-      p.idx.length === 1
-        ? `$${p.v}=${fs[p.idx[0]!]!.tex}$은 인수이므로 약수이다.`
-        : `$${p.v}=${p.idx.map((i) => `(${fs[i]!.tex})`).join("\\times")}$이고 모두 인수이므로 약수이다.`,
-  }));
-  five.splice(at, 0, {
-    v: fake.v,
-    reason: `$${N}\\div ${fake.v}$의 나머지가 $${N % fake.v}$이므로 약수가 아니다.`,
+  const five: Opt5[] = opts.map((v, i) => {
+    if (i === at)
+      return {
+        v,
+        reason: `$${N}\\div ${v}$의 나머지가 $${N % v}$이므로 약수가 아니다.`,
+      };
+    const idx = factorsOf(v);
+    if (!idx) throw new Error(`인수의 곱이 아닌 약수 보기: ${a} ${r} ${v}`);
+    return {
+      v,
+      idx,
+      reason:
+        idx.length === 1
+          ? `$${v}=${fs[idx[0]!]!.tex}$은 인수이므로 약수이다.`
+          : `$${v}=${idx.map((j) => `(${fs[j]!.tex})`).join("\\times")}$이고 모두 인수이므로 약수이다.`,
+    };
   });
   // 가장 많은 인수의 곱인 보기를 약수가 아니라고 보는 것이 핵심 실수(끝까지 인수분해하지 않음)
   const named: Named[] = five.flatMap((o, i) =>
@@ -132,7 +129,7 @@ function divFrom({ a, r, salt = 0 }: DivRow): Built {
         `따라서 약수가 아닌 것은 ${CHOICE_MARKS[at]}이다.`,
       ].join("\n"),
       difficulty: "응용",
-      facts: { a, r, N, at, fake: fake.v },
+      facts: { a, r, N, at, fake: opts[at]! },
     },
   };
 }
@@ -200,48 +197,97 @@ const quadOf = (x: number, y: number) =>
           : 0;
 
 /**
- * 023 `quad` — $y=\pm x^{2}+2sx+k$ ($\pm$ 는 `dir`) 의 그래프가 한 사분면을 지나지 않게 하는 $k$ 의 최솟값(최댓값).
- * 축이 그 사분면 쪽에 있어 꼭짓점의 $y$좌표가 조건을 정한다 — $y$절편만 보는 실수가 핵심.
+ * 023 `quad` — $y=ax^{2}+bx+k$ 의 그래프가 사분면 하나(`Q`)를 지나지 않게 하는 $k$ 의 최솟값($a>0$) · 최댓값($a<0$).
+ * 축이 그 사분면 쪽에 있으면 꼭짓점의 $y$좌표가, 반대쪽에 있으면 $y$절편이 조건을 정한다(fix-mid4a 라 —
+ * 여섯 가운데 둘은 $y$절편 쪽). 앞쪽은 $y$절편만 보는 실수, 뒤쪽은 꼭짓점만 보는 실수가 핵심.
  */
-type QuadRow = { tag: "quad"; dir: 1 | -1; s: number };
-function quadFrom({ dir, s }: QuadRow): Built {
-  if (Math.abs(s) < 2) throw new Error(`|s| 는 2 이상`);
-  // 축 x=s 쪽의 사분면 — 아래로 열리면 위쪽, 위로 열리면 아래쪽
-  const Q = dir === 1 ? (s > 0 ? 4 : 3) : s > 0 ? 1 : 2;
-  // 위로 열리면 k−s² ≥ 0 (최솟값 s²), 아래로 열리면 k+s² ≤ 0 (최댓값 −s²)
-  const ans = dir * s * s;
+type QuadRow = { tag: "quad"; a: number; b: number; Q: 1 | 2 | 3 | 4 };
+/** 그 사분면의 x 쪽(+1 · −1)과 y 쪽 */
+const quadSide = (Q: number) => ({
+  sx: Q === 1 || Q === 4 ? 1 : -1,
+  sy: Q === 1 || Q === 2 ? 1 : -1,
+});
+/**
+ * 원점 · x축 · y축 대칭을 지운 열쇠 — 대칭으로 옮긴 문항은 같은 문항이다(fix-mid4a 라).
+ * y축 대칭 (a, −b, x 쪽 반대) · x축 대칭 (−a, −b, y 쪽 반대) · 원점 대칭 (−a, b, 둘 다 반대).
+ */
+export function quadSymKey(a: number, b: number, Q: number): string {
+  const { sx, sy } = quadSide(Q);
+  const q = (x: number, y: number) => (x > 0 ? (y > 0 ? 1 : 4) : y > 0 ? 2 : 3);
+  return [
+    [a, b, q(sx, sy)],
+    [a, -b, q(-sx, sy)],
+    [-a, -b, q(sx, -sy)],
+    [-a, b, q(-sx, -sy)],
+  ]
+    .map((v) => v.join(","))
+    .sort()[0]!;
+}
+function quadFrom({ a, b, Q }: QuadRow): Built {
+  const { sx, sy } = quadSide(Q);
+  // 아래로 볼록이면 아래쪽 사분면, 위로 볼록이면 위쪽 사분면을 묻는다
+  if (Math.sign(a) !== -sy) throw new Error(`볼록한 쪽과 사분면이 맞지 않는다`);
+  if (b % (2 * a) !== 0 || (b * b) % (4 * a) !== 0)
+    throw new Error(`축과 꼭짓점이 정수가 아니다: ${a} ${b}`);
+  const h = -b / (2 * a);
+  const top = (b * b) / (4 * a); // 꼭짓점의 y좌표 = k − top
+  if (h === 0) throw new Error(`축이 y축이다`);
+  const near = Math.sign(h) === sx; // 축이 그 사분면 쪽
+  const ans = near ? top : 0;
+  const sg = Math.sign(a);
+  // 차례는 검토의 보기(fix-mid4a 라)가 나오는 차례 — 앞의 것부터 넷
   const named: Named[] = [
+    { name: "축의 위치를 안 보고 꼭짓점의 y좌표만 봄", v: top },
     { name: "y절편만 보고 k 의 부호로 정함", v: 0 },
-    { name: "(b/2)² 대신 b²/2 를 씀", v: dir * 2 * s * s },
-    { name: "b² 를 그대로 씀", v: dir * 4 * s * s },
-    { name: "꼭짓점의 y좌표를 k∓|s| 로", v: dir * Math.abs(s) },
+    { name: "a 로 나누지 않고 (b/2)² 을 씀", v: (sg * b * b) / 4 },
+    { name: "(b/2)² 을 a² 으로 나눔", v: (sg * b * b) / (4 * a * a) },
+    { name: "b/2 를 제곱하지 않음", v: (sg * Math.abs(b)) / 2 },
+    { name: "꼭짓점의 x좌표를 답함", v: sg * Math.abs(h) },
+    { name: "4a 대신 2a 로 나눔", v: 2 * top },
+    { name: "b² 을 그대로 씀", v: sg * b * b },
   ];
-  const lead = dir === 1 ? "" : "-";
-  // y=x²−2sx+k=(x−s)²+k−s² · y=−x²+2sx+k=−(x−s)²+k+s² — 축은 x=s
-  const raw = lin([[-dir * 2 * s, "x"]]);
-  const bx = raw.startsWith("-") ? raw : `+${raw}`;
-  const vy = dir === 1 ? `k-${s * s}` : `k+${s * s}`;
-  const word = dir === 1 ? "최솟값" : "최댓값";
-  const xSide = s > 0 ? "x>0" : "x<0";
+  const ax2 = `${a === 1 ? "" : a === -1 ? "-" : a}x^{2}`;
+  const bx = `${b > 0 ? "+" : "-"}${Math.abs(b)}x`;
+  const vy = `k${top > 0 ? "-" : "+"}${Math.abs(top)}`;
+  const up = a > 0;
+  const word = up ? "최솟값" : "최댓값";
+  const xSide = sx > 0 ? "x>0" : "x<0";
+  const hSide = h > 0 ? "x>0" : "x<0";
+  const sq = `${a === 1 ? "" : a === -1 ? "-" : a}(x${h > 0 ? "-" : "+"}${Math.abs(h)})^{2}`;
+  const first = `$y=${ax2}${bx}+k=${sq}+${vy}$이므로 꼭짓점은 $(${h}, ${vy})$이고 축은 직선 $x=${h}$이다.`;
+  // x 쪽에서 축에서 멀어질수록 y 가 커지는지(아래로 볼록) 작아지는지
+  const grow = sx > 0 ? "커질수록" : "작아질수록";
+  const solution = near
+    ? [
+        first,
+        `그래프가 ${up ? "아래로 볼록" : "위로 볼록"}하고 축이 $${xSide}$인 쪽에 있으므로, $${xSide}$에서 $y$의 ${up ? "가장 작은" : "가장 큰"} 값은 꼭짓점의 $y$좌표이다.`,
+        `${QUAD_NAME[Q]}을 지나지 않으려면 $${vy}${up ? "\\ge" : "\\le"} 0$, 곧 $k${up ? "\\ge" : "\\le"} ${ans}$이어야 한다. 꼭짓점의 $y$좌표가 $0$일 때는 그래프가 $x$축에 닿기만 하므로 그 사분면을 지나지 않는다.`,
+        `따라서 $k$의 ${word}은 $${ans}$이다.`,
+      ]
+    : [
+        first,
+        `축이 $${hSide}$인 쪽에 있고 ${up ? "아래로" : "위로"} 볼록하므로 $${xSide}$에서 $x$의 값이 ${grow} $y$의 값이 ${up ? "커진다" : "작아진다"}.`,
+        `$y$축과 만나는 점의 $y$좌표 $k$가 $0$ ${up ? "이상" : "이하"}이면 $${xSide}$에서 늘 $y${up ? ">" : "<"}0$이고, $0$보다 ${up ? "작으면" : "크면"} ${QUAD_NAME[Q]}을 지난다.`,
+        `따라서 $k$의 ${word}은 $0$이다.`,
+      ];
   // «사분면» · «값» 은 받침이 있어 조사는 늘 «을» · «은»
   return {
-    key: `quad|${dir}|${s}`,
+    key: `quad|${quadSymKey(a, b, Q)}`,
     tag: "quad",
     answer: ans,
     named,
-    core: ["y절편만 보고 k 의 부호로 정함"],
+    core: [
+      near
+        ? "y절편만 보고 k 의 부호로 정함"
+        : "축의 위치를 안 보고 꼭짓점의 y좌표만 봄",
+    ],
     body: {
-      content: `이차함수 $y=${lead}x^{2}${bx}+k$의 그래프가 ${QUAD_NAME[Q]}을 지나지 않도록 하는 상수 $k$의 ${word}을 구하시오.`,
+      content: `이차함수 $y=${ax2}${bx}+k$의 그래프가 ${QUAD_NAME[Q]}을 지나지 않도록 하는 상수 $k$의 ${word}을 구하시오.`,
       answer: M(ans),
       distractors: wrongs4(ans, named),
-      solution: [
-        `$y=${lead}x^{2}${bx}+k=${lead}(x${s > 0 ? "-" : "+"}${Math.abs(s)})^{2}+${vy}$이므로 꼭짓점은 $(${s}, ${vy})$이고 축은 직선 $x=${s}$이다.`,
-        `그래프가 ${dir === 1 ? "아래로 볼록" : "위로 볼록"}하고 축이 $${xSide}$인 쪽에 있으므로, $${xSide}$에서 $y$의 ${dir === 1 ? "가장 작은" : "가장 큰"} 값은 꼭짓점의 $y$좌표이다.`,
-        `${QUAD_NAME[Q]}을 지나지 않으려면 $${vy}${dir === 1 ? "\\ge" : "\\le"} 0$, 곧 $k${dir === 1 ? "\\ge" : "\\le"} ${ans}$이어야 한다.`,
-        `따라서 $k$의 ${word}은 $${ans}$이다.`,
-      ].join("\n"),
+      solution: solution.join("\n"),
       difficulty: "응용",
-      facts: { dir, s, Q },
+      facts: { a, b, Q, h, top },
     },
   };
 }
@@ -316,7 +362,7 @@ function vertexFrom({ a, p1, p2, n }: VertexRow): Built {
           [n, ""],
         ])}$이고, (다)에서 $x=0$일 때 $y=${a === 1 ? "" : a === -1 ? "-" : a}p^{2}+q=${c0}$이다.`,
         `두 식에서 $${eq}=0$이고, 이를 풀면 $p=${p1}$ 또는 $p=${p2}$이다.`,
-        `꼭짓점은 $p=${p1}$일 때 $(${p1}, ${q1})$, $p=${p2}$일 때 $(${p2}, ${q2})$이고, ${QUAD_NAME[Q]} 위에 있는 것은 앞의 것이다(뒤의 것은 ${QUAD_NAME[quadOf(p2, q2)]} 위에 있다).`,
+        `꼭짓점은 $p=${p1}$일 때 $(${p1}, ${q1})$, $p=${p2}$일 때 $(${p2}, ${q2})$이고, 이 가운데 ${QUAD_NAME[Q]} 위에 있는 점은 $(${p1}, ${q1})$이다.`,
         `따라서 꼭짓점은 $(${p1}, ${q1})$이고, 구하는 합은 $${p1}+${pn(q1)}=${ans}$이다.`,
       ].join("\n"),
       difficulty: "응용",
@@ -380,7 +426,8 @@ function allqFrom({ dir, c, salt = 0 }: AllqRow): Built {
   const o = (k: number): Opt => ({ tex: probTex(k), v: k / 36 });
   const right = o(K);
   const wrong: WrongOpt[] = [
-    { name: "꼭짓점만 보고 늘 네 사분면을 지난다고 봄", ...o(36) },
+    // 보기 1 은 (6, 1) 하나만 대어 보면 지워진다 — 여사건을 답한 값으로(fix-mid4a 사)
+    { name: "여사건의 확률을 답함", ...o(36 - K) },
     {
       name: "y절편이 0 인 경우도 셈",
       ...o(cnt((m, n) => cv * m * m <= n + 1e-9)),
@@ -408,7 +455,7 @@ function allqFrom({ dir, c, salt = 0 }: AllqRow): Built {
     tag: "allq",
     answer: K / 36,
     named: wrong.map((w) => ({ name: w.name, v: w.v })),
-    core: ["꼭짓점만 보고 늘 네 사분면을 지난다고 봄"],
+    core: ["y절편의 부호 조건을 반대로"],
     body: {
       content: [
         `주사위 한 개를 두 번 던져 처음에 나온 눈의 수를 $m$, 두 번째에 나온 눈의 수를 $n$이라 하자. 이차함수 $y=${base}$의 그래프를 $x$축의 방향으로 $m$만큼, $y$축의 방향으로 $${up ? "-n" : "n"}$만큼 평행이동한 그래프가 제1사분면, 제2사분면, 제3사분면, 제4사분면을 모두 지날 확률은?`,
@@ -418,6 +465,10 @@ function allqFrom({ dir, c, salt = 0 }: AllqRow): Built {
       solution: [
         `평행이동한 그래프의 식은 $y=${moved}${up ? "-n" : "+n"}$이고, 꼭짓점 $(m, ${up ? "-n" : "n"})$은 ${up ? "제4사분면" : "제1사분면"} 위에 있다.`,
         `그래프가 ${up ? "아래로" : "위로"} 볼록하고 축 $x=m$이 $y$축의 오른쪽에 있으므로, $x<0$에서는 $x$의 값이 작아질수록 $y$의 값이 ${up ? "커진다" : "작아진다"}.`,
+        // 늘 지나는 세 사분면(fix-mid4a 아)
+        up
+          ? `꼭짓점이 제4사분면 위에 있고 그래프가 아래로 볼록하므로 제1사분면, 제2사분면, 제4사분면은 늘 지난다. 따라서 제3사분면을 지나는지만 보면 된다.`
+          : `꼭짓점이 제1사분면 위에 있고 그래프가 위로 볼록하므로 제1사분면, 제3사분면, 제4사분면은 늘 지난다. 따라서 제2사분면을 지나는지만 보면 된다.`,
         `$y$축과 만나는 점의 $y$좌표는 $${up ? `${cm2}-n` : `-${cm2}+n`}$이다. 이 값이 ${up ? "$0$ 이상이면 $x<0$에서 늘 $y>0$이라 제3사분면" : "$0$ 이하이면 $x<0$에서 늘 $y<0$이라 제2사분면"}을 지나지 않고, ${up ? "$0$보다 작으면" : "$0$보다 크면"} 네 사분면을 모두 지난다.`,
         `따라서 $${cm2}<n$이어야 하고, 이를 만족시키는 $(m, n)$은 ${listByM(good)}${listByM(good).includes("가지, ") ? `로 모두 $${K}$가지` : "뿐"}이다.`,
         `구하는 확률은 $\\dfrac{${K}}{36}${gcdJ(K, 36) === 1 ? "" : `=${probTex(K)}`}$이고, 답은 ${CHOICE_MARKS[ch.at]}이다.`,
@@ -573,7 +624,9 @@ function coefFrom({ a, c, s }: CoefRow): Built {
       distractors: wrongs4(ans, named),
       solution: [
         `증가와 감소가 바뀌는 곳이 축이므로 축은 직선 $x=${s}$이다.`,
-        `$y=${sqTerm([a, 1])}+kx${pmJ(c)}$의 축은 직선 $x=${a > 0 ? "-" : ""}\\dfrac{k}{${2 * Math.abs(a)}}$이므로 $${a > 0 ? "-" : ""}\\dfrac{k}{${2 * Math.abs(a)}}=${s}$, $k=${k}$이다.`,
+        // 축의 식은 완전제곱식에서(fix-mid4a 아)
+        `$y=${sqTerm([a, 1])}+kx${pmJ(c)}=${a === 1 ? "" : a === -1 ? "-" : a}\\left(x${a > 0 ? "+" : "-"}\\dfrac{k}{${2 * Math.abs(a)}}\\right)^{2}${a > 0 ? "-" : "+"}\\dfrac{k^{2}}{${4 * Math.abs(a)}}${pmJ(c)}$이므로 축은 직선 $x=${a > 0 ? "-" : ""}\\dfrac{k}{${2 * Math.abs(a)}}$이다.`,
+        `두 축이 같으므로 $${a > 0 ? "-" : ""}\\dfrac{k}{${2 * Math.abs(a)}}=${s}$, $k=${k}$이다.`,
         `$y=${polyTex(a, k, c)}=${sqTerm([a, 1], `(x${pmJ(-s)})^{2}`)}${q === 0 ? "" : pmJ(q)}$이므로 꼭짓점은 $(${s}, ${q})$이다.`,
         `따라서 $p+q=${s}+${q < 0 ? `(${q})` : q}=${ans}$이다.`,
       ].join("\n"),
@@ -591,6 +644,9 @@ type RootsRow = { tag: "roots"; a: number; h: number; D: number };
 function rootsFrom({ a, h, D }: RootsRow): Built {
   if (D % 2 !== 0) throw new Error(`D 는 짝수`);
   const d = D / 2;
+  // x=1 이 축이면 a+b+c 가 꼭짓점의 y좌표 그대로, 근이면 a 와 상관없이 0 — 핵심 판단 없이 맞는다(fix-mid4a 바)
+  if (h === 1 || h - d === 1 || h + d === 1)
+    throw new Error(`x=1 이 축이거나 근이다: ${a} ${h} ${D}`);
   const at1 = (hh: number, dd: number, aa = a) =>
     aa * (1 - hh) ** 2 - aa * dd * dd;
   const b = -2 * a * h;
@@ -693,17 +749,22 @@ export const MID_J_FROM = {
 };
 
 const FACTOR_ROWS: readonly (DivRow | PairRow)[] = [
-  { tag: "div", a: 2, r: 3 },
-  { tag: "div", a: 2, r: 4 },
-  { tag: "div", a: 3, r: 2 },
-  { tag: "div", a: 3, r: 3 },
-  { tag: "div", a: 5, r: 2 },
-  { tag: "div", a: 6, r: 2 },
+  // 보기는 작은 수부터 — 수는 검토(fix-mid4a 가)의 것
+  { tag: "div", a: 2, r: 3, opts: [9, 15, 17, 51, 255] },
+  // 9 는 위 줄과 정답 · 까닭이 같아 25 로(fix-mid4a 가)
+  { tag: "div", a: 2, r: 4, opts: [3, 15, 25, 85, 257] },
+  // 3⁴−1=80 은 바로 나누면 끝난다 — 11⁴−1 로(fix-mid4a 나)
+  { tag: "div", a: 11, r: 2, opts: [10, 36, 120, 122, 1220] },
+  { tag: "div", a: 3, r: 3, opts: [2, 10, 20, 40, 64] },
+  { tag: "div", a: 5, r: 2, opts: [4, 24, 26, 36, 156] },
+  { tag: "div", a: 6, r: 2, opts: [5, 35, 37, 49, 259] },
   { tag: "pair", a: 2, k: 5, L: 30, H: 35 },
   { tag: "pair", a: 3, k: 3, L: 25, H: 30 },
   { tag: "pair", a: 2, k: 7, L: 120, H: 130 },
-  { tag: "pair", a: 5, k: 2, L: 20, H: 30 },
-  { tag: "pair", a: 6, k: 2, L: 30, H: 40 },
+  // 5⁴−1 · 6⁴−1 은 div 의 보기가 두 답을 알려 주고, 지수 4 는 «반»을 잘못 봐도 맞는다 —
+  // 2¹² − 1 · 2¹⁸ − 1 로(fix-mid4a 다)
+  { tag: "pair", a: 2, k: 6, L: 60, H: 70 },
+  { tag: "pair", a: 2, k: 9, L: 505, H: 515 },
   { tag: "pair", a: 7, k: 2, L: 45, H: 55 },
 ];
 export const FACTOR_CATALOG = fixedCatalog(FACTOR_ROWS, (row) =>
@@ -711,17 +772,19 @@ export const FACTOR_CATALOG = fixedCatalog(FACTOR_ROWS, (row) =>
 );
 
 const GRAPH_ROWS: readonly (QuadRow | VertexRow)[] = [
-  { tag: "quad", dir: 1, s: 3 },
-  { tag: "quad", dir: 1, s: -2 },
-  { tag: "quad", dir: 1, s: -4 },
-  { tag: "quad", dir: -1, s: 2 },
-  { tag: "quad", dir: -1, s: -3 },
-  { tag: "quad", dir: -1, s: 4 },
+  // 원점 · 축 대칭으로 겹치던 넷을 검토(fix-mid4a 라)의 수로 — y절편으로 정해지는 줄이 둘
+  { tag: "quad", a: 3, b: -18, Q: 4 },
+  { tag: "quad", a: 1, b: 10, Q: 3 },
+  { tag: "quad", a: 2, b: 8, Q: 4 },
+  { tag: "quad", a: -2, b: 12, Q: 1 },
+  { tag: "quad", a: -1, b: -6, Q: 2 },
+  { tag: "quad", a: -2, b: 4, Q: 2 },
   { tag: "vertex", a: 1, p1: 2, p2: -3, n: 1 },
-  { tag: "vertex", a: 2, p1: -1, p2: 3, n: 2 },
+  // 꼭짓점 · 답이 다른 줄과 같던 둘(fix-mid4a 마)
+  { tag: "vertex", a: 2, p1: -2, p2: 3, n: 1 },
   { tag: "vertex", a: -1, p1: 3, p2: 1, n: -5 },
   { tag: "vertex", a: 1, p1: -2, p2: 4, n: -1 },
-  { tag: "vertex", a: -2, p1: 2, p2: -1, n: -1 },
+  { tag: "vertex", a: -2, p1: 3, p2: -2, n: -2 },
   { tag: "vertex", a: 3, p1: -1, p2: 2, n: 4 },
 ];
 export const GRAPH_CATALOG = fixedCatalog(GRAPH_ROWS, (row) =>
@@ -755,9 +818,10 @@ const AXIS_ROWS: readonly (ShiftRow | CoefRow | RootsRow | BothRow)[] = [
   { tag: "coef", a: 1, c: 5, s: 2 },
   { tag: "coef", a: 2, c: 3, s: -2 },
   { tag: "coef", a: -1, c: 2, s: 3 },
-  { tag: "roots", a: 2, h: 1, D: 4 },
+  // x=1 이 축 · 근이던 둘을 검토(fix-mid4a 바)의 수로
+  { tag: "roots", a: 2, h: 2, D: 6 },
   { tag: "roots", a: -1, h: 3, D: 2 },
-  { tag: "roots", a: 3, h: -1, D: 4 },
+  { tag: "roots", a: 3, h: -2, D: 2 },
   { tag: "both", a: 1, m: 3, n: -2, x2: 2 },
   { tag: "both", a: 2, m: -1, n: 3, x2: 1 },
   { tag: "both", a: 1, m: 4, n: -6, x2: 2 },
