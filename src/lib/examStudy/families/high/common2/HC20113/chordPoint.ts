@@ -13,8 +13,8 @@ import {
   ft,
   general,
   meetTwice,
+  samplePairs,
   pairKey,
-  pick,
   pt,
   scrub,
   span,
@@ -82,6 +82,8 @@ function solve(...g: Args) {
 function bad(...g: Args): string | false {
   const [br, at, h1, k1, R1, h2, k2, R2, p, q] = g;
   if (br === 1 && at !== 0) return "상수항 갈래는 자리 0 만";
+  // 공통현이 좌표축에 평행하면 점의 한 좌표가 답에 쓰이지 않는다(변조)
+  if (h1 === h2 || k1 === k2) return "공통현이 좌표축에 평행";
   if (!meetTwice(h1, k1, R1, h2, k2, R2)) return "두 점에서 만나지 않음";
   if (usedBefore(h1, k1, R1) || usedBefore(h2, k2, R2))
     return "앞 차시가 쓴 원";
@@ -121,25 +123,7 @@ function interleave(list: Args[]): Args[] {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
-    pick(
-      span(-4, 4).flatMap((h1) =>
-        span(-4, 4).flatMap((k1) =>
-          span(5, 30).flatMap((R1) =>
-            span(-4, 4).flatMap((h2) =>
-              span(-4, 4).flatMap((k2) =>
-                span(5, 30).flatMap((R2) =>
-                  (h1 !== h2 || k1 !== k2) && meetTwice(h1, k1, R1, h2, k2, R2)
-                    ? [[h1, k1, R1, h2, k2, R2] as const]
-                    : [],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pairs`,
-      3000,
-    )
+    samplePairs(KEY, 200, 15, 5)
       .flatMap((c) =>
         span(-6, 6).flatMap((p) =>
           span(-6, 6).flatMap((q) =>

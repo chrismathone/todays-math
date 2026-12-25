@@ -13,9 +13,9 @@ import { spec } from "../../spec";
 import {
   ft,
   general,
+  samplePairs,
   meetTwice,
   pairKey,
-  pick,
   poly,
   pt,
   readEq,
@@ -133,38 +133,27 @@ function interleave(list: Args[]): Args[] {
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
-    pick(
-      span(-4, 4).flatMap((h1) =>
-        span(-4, 4).flatMap((k1) =>
-          span(2, 30).flatMap((R1) =>
-            span(-4, 4).flatMap((h2) =>
-              span(-4, 4).flatMap((k2) =>
-                span(2, 30).flatMap((R2) =>
-                  (h1 !== h2 || k1 !== k2) && meetTwice(h1, k1, R1, h2, k2, R2)
-                    ? [[h1, k1, R1, h2, k2, R2] as const]
-                    : [],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      `${KEY}:pairs`,
-      3000,
-    )
-      .flatMap((c) =>
-        span(-5, 5).flatMap((p) =>
-          span(-5, 5).flatMap((q) =>
-            [0, 1].map((ask): Args => [
-              p === 0 && q === 0 ? 0 : 1,
-              ask,
-              ...c,
-              p,
-              q,
-            ]),
-          ),
-        ),
-      )
+    samplePairs(KEY, 200, 15)
+      .flatMap((c) => {
+        // k = −F/G 가 정수인 점만 `bad` 에 넘긴다(같은 결과 · 범위 시험의 시간)
+        const [A1, B1, C1] = general(c[0], c[1], c[2]);
+        const [A2, B2, C2] = general(c[3], c[4], c[5]);
+        return span(-5, 5).flatMap((p) =>
+          span(-5, 5).flatMap((q) => {
+            const F = p * p + q * q + A1 * p + B1 * q + C1;
+            const G = p * p + q * q + A2 * p + B2 * q + C2;
+            return G !== 0 && F !== G && F % G === 0
+              ? [0, 1].map((ask): Args => [
+                  p === 0 && q === 0 ? 0 : 1,
+                  ask,
+                  ...c,
+                  p,
+                  q,
+                ])
+              : [];
+          }),
+        );
+      })
       .filter((a) => !bad(...a)),
   ));
 

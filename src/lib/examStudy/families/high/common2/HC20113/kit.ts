@@ -5,6 +5,7 @@
 import { E, coef, int, minus, need, put } from "../../check";
 import type { HighCase } from "../../spec";
 import { usedBefore as usedTo111 } from "../HC20112/kit";
+import { pick, span } from "../HC20110/kit";
 
 export {
   ft,
@@ -75,6 +76,42 @@ export const meetTwice = (
   const d = Math.hypot(h1 - h2, k1 - k2);
   const [r1, r2] = [Math.sqrt(R1), Math.sqrt(R2)];
   return d > Math.abs(r1 - r2) + 1e-9 && d < r1 + r2 - 1e-9;
+};
+
+type Pair = readonly [number, number, number, number, number, number];
+const CIRCLES: (readonly [number, number, number])[] = span(-4, 4).flatMap(
+  (h) => span(-4, 4).flatMap((k) => span(2, 30).map((R) => [h, k, R] as const)),
+);
+/**
+ * 중심 −4 ~ 4 의 정수 좌표 · 반지름의 제곱 `minR` ~ 30 인 두 원의 짝을 고른다: 앞 원 `first` 개를 섞어 고르고, 원마다 그 원과 중심이
+ * 다르고 두 점에서 만나는 원 `second` 개를 섞어 고른다. 앞 차시가 쓴 원은 뺀다. (짝 전부 424만을 섞으면 유형마다 5초가 든다 —
+ * 범위 시험의 시간.)
+ */
+export const samplePairs = (
+  salt: string,
+  first: number,
+  second: number,
+  minR = 2,
+): Pair[] => {
+  const list = pick(
+    CIRCLES.filter(([h, k, R]) => R >= minR && !usedBefore(h, k, R)),
+    `${salt}:a`,
+    first,
+  ).flatMap(([h1, k1, R1]) =>
+    pick(
+      CIRCLES.filter(
+        ([h2, k2, R2]) =>
+          (h1 !== h2 || k1 !== k2) &&
+          R2 >= minR &&
+          !usedBefore(h2, k2, R2) &&
+          meetTwice(h1, k1, R1, h2, k2, R2),
+      ),
+      `${salt}:${h1}|${k1}|${R1}`,
+      second,
+    ).map(([h2, k2, R2]) => [h1, k1, R1, h2, k2, R2] as const),
+  );
+  // 한 원의 짝이 줄지어 나오지 않게 한 번 더 섞는다
+  return pick(list, `${salt}:mix`, list.length);
 };
 
 /**

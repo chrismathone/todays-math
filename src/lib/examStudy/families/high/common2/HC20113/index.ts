@@ -9,8 +9,9 @@ import type { HighLessonSpecs } from "../../spec";
 import { commonChord } from "./commonChord";
 import { chordPoint } from "./chordPoint";
 import { throughPoint } from "./throughPoint";
+import { centreOnLine } from "./centreOnLine";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
-  specs: [commonChord, chordPoint, throughPoint],
+  specs: [commonChord, chordPoint, throughPoint, centreOnLine],
 };
