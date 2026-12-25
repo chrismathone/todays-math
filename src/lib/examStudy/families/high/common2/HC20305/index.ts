@@ -29,6 +29,7 @@ import { fofIdentity } from "./fofIdentity";
 import { fofGraph } from "./fofGraph";
 import { fofCount } from "./fofCount";
 import { pieceSelf } from "./pieceSelf";
+import { pieceArea } from "./pieceArea";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -53,5 +54,6 @@ export const lesson: HighLessonSpecs = {
     fofGraph,
     fofCount,
     pieceSelf,
+    pieceArea,
   ],
 };
