@@ -45,13 +45,22 @@ const regionOf = (e: Expr) => CELLS.filter((k) => holds(e, k.split(",")));
 const order = (e: Expr): Expr => {
   if ("v" in e) return e;
   const parts = e.parts.map(order);
-  const names = parts.filter((p) => "v" in p).sort((a, b) => (tex(a) < tex(b) ? -1 : 1));
-  const groups = parts.filter((p) => !("v" in p)).sort((a, b) => (tex(a) < tex(b) ? -1 : 1));
-  return { op: e.op, parts: parts.map((p) => ("v" in p ? names.shift()! : groups.shift()!)) };
+  const names = parts
+    .filter((p) => "v" in p)
+    .sort((a, b) => (tex(a) < tex(b) ? -1 : 1));
+  const groups = parts
+    .filter((p) => !("v" in p))
+    .sort((a, b) => (tex(a) < tex(b) ? -1 : 1));
+  return {
+    op: e.op,
+    parts: parts.map((p) => ("v" in p ? names.shift()! : groups.shift()!)),
+  };
 };
 function tex(e: Expr, inner = false): string {
   if ("v" in e) return e.v;
-  const body = e.parts.map((p) => tex(p, true)).join(e.op === "cup" ? "\\cup " : "\\cap ");
+  const body = e.parts
+    .map((p) => tex(p, true))
+    .join(e.op === "cup" ? "\\cup " : "\\cap ");
   return inner ? `(${body})` : body;
 }
 const show = (e: Expr) => `$${tex(order(e))}$`;
@@ -68,8 +77,14 @@ function shapes(X: Name, Y: Name, Z: Name) {
       wrong: [
         [cup(x, y, z), swap],
         [cap(x, y), `두 원 $${X}$, $${Y}$만 보고 $${Z}$를 빠뜨렸다.`],
-        [cap(x, cup(y, z)), `$${Y}$와 $${Z}$에 모두 속하는 것을 둘 가운데 하나에 속하는 것으로 읽었다.`],
-        [cup(cap(x, y), z), `$${X}$, $${Y}$가 겹친 칸에 원 $${Z}$ 전체를 더했다.`],
+        [
+          cap(x, cup(y, z)),
+          `$${Y}$와 $${Z}$에 모두 속하는 것을 둘 가운데 하나에 속하는 것으로 읽었다.`,
+        ],
+        [
+          cup(cap(x, y), z),
+          `$${X}$, $${Y}$가 겹친 칸에 원 $${Z}$ 전체를 더했다.`,
+        ],
       ] as [Expr, string][],
     },
     {
@@ -77,10 +92,16 @@ function shapes(X: Name, Y: Name, Z: Name) {
       ans: cap(x, y),
       read: `빗금 친 부분은 두 원 $${X}$, $${Y}$가 겹친 칸 전체이고, 그 가운데 원 $${Z}$와도 겹친 칸이 함께 들어 있다. 이 칸의 원소는 두 집합 $${X}$, $${Y}$에 모두 속한다.`,
       wrong: [
-        [cap(x, y, z), "세 원이 모두 겹친 칸만 보고 빗금 친 나머지 칸을 빠뜨렸다."],
+        [
+          cap(x, y, z),
+          "세 원이 모두 겹친 칸만 보고 빗금 친 나머지 칸을 빠뜨렸다.",
+        ],
         [cup(x, y), swap],
         [cup(cap(x, y), z), `빗금 치지 않은 원 $${Z}$의 칸까지 더했다.`],
-        [cap(x, cup(y, z)), `$${Y}$를 $${Y}\\cup ${Z}$로 읽어 $${X}$, $${Z}$가 겹친 칸까지 넣었다.`],
+        [
+          cap(x, cup(y, z)),
+          `$${Y}$를 $${Y}\\cup ${Z}$로 읽어 $${X}$, $${Z}$가 겹친 칸까지 넣었다.`,
+        ],
       ] as [Expr, string][],
     },
     {
@@ -88,10 +109,16 @@ function shapes(X: Name, Y: Name, Z: Name) {
       ans: cap(x, cup(y, z)),
       read: `빗금 친 부분은 원 $${X}$ 안의 칸 가운데 원 $${Y}$ 또는 원 $${Z}$와 겹친 칸이다. 이 칸의 원소는 $${X}$에 속하고, $${Y}\\cup ${Z}$에도 속한다.`,
       wrong: [
-        [cup(cap(x, y), z), `괄호를 다른 자리에 묶어 $${X}\\cap ${Y}$에 $${Z}$ 전체를 더했다.`],
+        [
+          cup(cap(x, y), z),
+          `괄호를 다른 자리에 묶어 $${X}\\cap ${Y}$에 $${Z}$ 전체를 더했다.`,
+        ],
         [cup(x, cap(y, z)), swap],
         [cap(x, y, z), "세 원이 모두 겹친 칸만 보았다."],
-        [cap(cup(x, y), z), `어느 원과 겹친 칸인지 잘못 읽어 $${Z}$ 안의 칸을 골랐다.`],
+        [
+          cap(cup(x, y), z),
+          `어느 원과 겹친 칸인지 잘못 읽어 $${Z}$ 안의 칸을 골랐다.`,
+        ],
       ] as [Expr, string][],
     },
     {
@@ -100,9 +127,19 @@ function shapes(X: Name, Y: Name, Z: Name) {
       read: "빗금 친 부분은 두 원 이상이 겹친 칸이다. 이 칸의 원소는 세 집합 가운데 적어도 두 집합에 속하므로, 두 집합씩의 교집합 셋을 모은 것이다.",
       wrong: [
         [cap(x, y, z), "세 원이 모두 겹친 칸만 보았다."],
-        [cup(x, y, z), swap],
-        [cup(cap(x, y), z), `두 원 $${X}$, $${Y}$가 겹친 칸만 교집합으로 보고 원 $${Z}$ 전체를 더했다.`],
-        [cap(x, cup(y, z)), `원 $${X}$와 겹친 칸만 보고 $${Y}$, $${Z}$가 겹친 칸을 빠뜨렸다.`],
+        // 재검토 HC20204a(붙임 1 의 2): ∪ · ∩ 를 바꾸면 (X∪Y)∩(Y∪Z)∩(Z∪X) 로 정답과 같은 집합이다 — 이 보기의 잘못은 읽기다.
+        [
+          cup(x, y, z),
+          "두 집합 이상에 속하는 원소를 적어도 한 집합에 속하는 원소로 읽었다.",
+        ],
+        [
+          cup(cap(x, y), z),
+          `두 원 $${X}$, $${Y}$가 겹친 칸만 교집합으로 보고 원 $${Z}$ 전체를 더했다.`,
+        ],
+        [
+          cap(x, cup(y, z)),
+          `원 $${X}$와 겹친 칸만 보고 $${Y}$, $${Z}$가 겹친 칸을 빠뜨렸다.`,
+        ],
       ] as [Expr, string][],
     },
     {
@@ -110,10 +147,16 @@ function shapes(X: Name, Y: Name, Z: Name) {
       ans: cup(x, cap(y, z)),
       read: `빗금 친 부분은 원 $${X}$ 전체와 두 원 $${Y}$, $${Z}$가 겹친 칸이다. 이 칸의 원소는 $${X}$에 속하거나 $${Y}\\cap ${Z}$에 속한다.`,
       wrong: [
-        [cap(cup(x, y), z), `괄호를 다른 자리에 묶어 $${X}\\cup ${Y}$와 $${Z}$가 겹친 칸으로 읽었다.`],
+        [
+          cap(cup(x, y), z),
+          `괄호를 다른 자리에 묶어 $${X}\\cup ${Y}$와 $${Z}$가 겹친 칸으로 읽었다.`,
+        ],
         [cap(x, cup(y, z)), swap],
         [cup(x, y, z), `$${Y}\\cap ${Z}$를 $${Y}\\cup ${Z}$로 읽었다.`],
-        [cup(x, y), `두 원 $${Y}$, $${Z}$가 겹친 칸 대신 원 $${Y}$ 전체를 넣었다.`],
+        [
+          cup(x, y),
+          `두 원 $${Y}$, $${Z}$가 겹친 칸 대신 원 $${Y}$ 전체를 넣었다.`,
+        ],
       ] as [Expr, string][],
     },
     {
@@ -123,7 +166,10 @@ function shapes(X: Name, Y: Name, Z: Name) {
       wrong: [
         [cup(x, y, z), `빗금 치지 않은 원 $${Z}$의 칸까지 더했다.`],
         [cap(x, y), swap],
-        [cup(x, cap(y, z)), `원 $${Y}$ 전체 대신 $${Y}$, $${Z}$가 겹친 칸만 넣었다.`],
+        [
+          cup(x, cap(y, z)),
+          `원 $${Y}$ 전체 대신 $${Y}$, $${Z}$가 겹친 칸만 넣었다.`,
+        ],
         [cap(cup(x, y), z), `원 $${Z}$와 겹친 칸만 보았다.`],
       ] as [Expr, string][],
     },
@@ -136,7 +182,11 @@ const caseOf = (shape: number, perm: number) => {
 
 /** 보기의 식을 읽는다 — 같은 연산만 괄호 없이 잇는다(∪ 와 ∩ 가 섞이면 괄호가 있어야 한다) */
 function parse(text: string): Expr {
-  const src = text.replace(/^\$|\$$/g, "").replace(/\\cup\s*/g, "∪").replace(/\\cap\s*/g, "∩").replace(/\s+/g, "");
+  const src = text
+    .replace(/^\$|\$$/g, "")
+    .replace(/\\cup\s*/g, "∪")
+    .replace(/\\cap\s*/g, "∩")
+    .replace(/\s+/g, "");
   let at = 0;
   const term = (): Expr => {
     const ch = src[at];
@@ -184,20 +234,25 @@ export const vennShadeThree = spec<Args>({
     "그림과 같이 세 집합 $A$, $B$, $C$를 벤다이어그램으로 나타내었다. 빗금 친 부분을 나타내는 집합은?",
   args: [],
   more: {
-    domain: "∪ · ∩ 와 괄호만으로 나타나는 빗금의 꼴 여섯, 세 원의 이름을 놓는 차례 셋",
+    domain:
+      "∪ · ∩ 와 괄호만으로 나타나는 빗금의 꼴 여섯, 세 원의 이름을 놓는 차례 셋",
     when: "보기 다섯의 칸이 모두 서로 다르다(분배법칙으로 같아지는 식이 함께 들지 않는다).",
     branch: "바깥 연산이 교집합 / 합집합",
     load: "칸 일곱, 보기의 식은 집합 셋 이하",
     each: () => {
       const out: Args[] = [];
-      for (const perm of [0, 1, 2]) for (const shape of [0, 1, 2, 3, 4, 5]) out.push([shape, perm]);
+      for (const perm of [0, 1, 2])
+        for (const shape of [0, 1, 2, 3, 4, 5]) out.push([shape, perm]);
       return out;
     },
     test: (shape, perm) => {
       const c = caseOf(shape, perm);
-      const all = [c.ans, ...c.wrong.map(([e]) => e)].map((e) => regionOf(e).join("|"));
+      const all = [c.ans, ...c.wrong.map(([e]) => e)].map((e) =>
+        regionOf(e).join("|"),
+      );
       if (new Set(all).size !== 5) return "칸이 같은 보기가 있다";
-      if (new Set(c.wrong.map(([, why]) => why)).size !== 4) return "오답 설명이 겹친다";
+      if (new Set(c.wrong.map(([, why]) => why)).size !== 4)
+        return "오답 설명이 겹친다";
       return false;
     },
     count: 6,
@@ -211,8 +266,10 @@ export const vennShadeThree = spec<Args>({
       const c = caseOf(shape, perm);
       const want = regionOf(c.ans).join("|");
       for (const [e, why] of c.wrong)
-        if (regionOf(parse(show(e))).join("|") === want) return `오답이 정답과 같은 칸이다: ${why}`;
-      if (regionOf(parse(show(c.ans))).join("|") !== want) return "정답의 식을 다시 읽은 칸이 다르다";
+        if (regionOf(parse(show(e))).join("|") === want)
+          return `오답이 정답과 같은 칸이다: ${why}`;
+      if (regionOf(parse(show(c.ans))).join("|") !== want)
+        return "정답의 식을 다시 읽은 칸이 다르다";
       return false;
     },
   },
@@ -225,7 +282,10 @@ export const vennShadeThree = spec<Args>({
       branch: outer === "cap" ? "바깥 연산이 교집합" : "바깥 연산이 합집합",
       slots: [],
       answer: show(c.ans),
-      steps: [c.read, `따라서 빗금 친 부분을 나타내는 집합은 ${show(c.ans)}이다.`],
+      steps: [
+        c.read,
+        `따라서 빗금 친 부분을 나타내는 집합은 ${show(c.ans)}이다.`,
+      ],
       wrong,
       figure: venn({
         sets: ["A", "B", "C"],
@@ -240,7 +300,9 @@ export const vennShadeThree = spec<Args>({
     need(shaded.length > 0, "빗금 친 칸이 없다");
     // 다른 길: 보기의 식을 하나씩 풀어 칸을 만들고, 빗금 친 칸과 같은 보기를 찾는다.
     const want = shaded.join("|");
-    const hit = choices.filter((t) => [...regionOf(parse(t))].sort().join("|") === want);
+    const hit = choices.filter(
+      (t) => [...regionOf(parse(t))].sort().join("|") === want,
+    );
     need(hit.length === 1, "빗금 친 칸과 같은 보기가 하나가 아니다");
     return withGraph(res(hit[0]!), {
       venn: { sets: read!.sets, shade: shaded.map((k) => k.split(",")) },

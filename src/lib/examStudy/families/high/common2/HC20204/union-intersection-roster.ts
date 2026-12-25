@@ -49,8 +49,7 @@ function slips(form: number, a: number, b: number, d: number) {
   // 다른 길: 1 ~ 60 의 정수마다 조건을 따진다.
   const all = span(1, 60);
   const inA = (x: number) => a % x === 0;
-  const inB = (x: number) =>
-    form < 2 ? b % x === 0 : x % d === 0 && x < b;
+  const inB = (x: number) => (form < 2 ? b % x === 0 : x % d === 0 && x < b);
   const out: { v: number[]; why: string; again: number[] }[] = [];
   if (isCap(form)) {
     out.push({
@@ -119,9 +118,7 @@ function slips(form: number, a: number, b: number, d: number) {
           v: U.filter((x) => x !== a && x !== b),
           why: `$${a}$, $${b}$ 자신을 양의 약수로 보지 않아 두 수를 뺐다.`,
           // 한 수가 다른 수의 약수가 아니므로(`test`) a 는 B 에, b 는 A 에 없다.
-          again: all.filter(
-            (x) => (inA(x) && x !== a) || (inB(x) && x !== b),
-          ),
+          again: all.filter((x) => (inA(x) && x !== a) || (inB(x) && x !== b)),
         },
       );
     else
@@ -174,7 +171,8 @@ export const unionIntersectionRoster = spec<Args>({
     each: () => {
       const out: Args[] = [];
       for (const a of NUMS) {
-        for (const b of NUMS) if (a < b) for (const f of [0, 1]) out.push([f, a, b, 0]);
+        for (const b of NUMS)
+          if (a < b) for (const f of [0, 1]) out.push([f, a, b, 0]);
         for (const d of [2, 3, 4, 5, 6])
           for (let b = 2 * d; b <= 40; b += d)
             for (const f of [2, 3]) out.push([f, a, b, d]);
@@ -210,7 +208,8 @@ export const unionIntersectionRoster = spec<Args>({
       ];
       if (moved.some((m) => resultOf(...m).join() === right))
         return "발문의 수 하나를 바꾸어도 답이 같다";
-      if (distinct(form, a, b, d).length < 4) return "서로 다른 오답이 넷이 안 된다";
+      if (distinct(form, a, b, d).length < 4)
+        return "서로 다른 오답이 넷이 안 된다";
       return false;
     },
     count: 10,
@@ -218,9 +217,13 @@ export const unionIntersectionRoster = spec<Args>({
       const { A, B } = setsOf(form, a, b, d);
       return pairKey(isCap(form) ? "cap" : "cup", A, B);
     },
+    // 재검토 HC20204a(결정 3): 두 집합이 같고 ∪ · ∩ 만 다른 두 문항은 서로의 답이 상대의 보기에 있다 — 연산을 뺀 열쇠도 둔다.
     same: (form, a, b, d) => {
       const { A, B } = setsOf(form, a, b, d);
-      return [pairKey(isCap(form) ? "cap" : "cup", A, B)];
+      return [
+        pairKey(isCap(form) ? "cap" : "cup", A, B),
+        pairKey("sets", A, B),
+      ];
     },
     audit(form, a, b, d) {
       for (const s of slips(form, a, b, d))
@@ -271,7 +274,9 @@ export const unionIntersectionRoster = spec<Args>({
     // 다른 길: 원소마다 «두 집합에 모두» · «적어도 하나»를 따진다.
     const pool = uniq([...A, ...B]);
     const out = pool.filter((x) =>
-      form % 2 === 0 ? A.includes(x) && B.includes(x) : A.includes(x) || B.includes(x),
+      form % 2 === 0
+        ? A.includes(x) && B.includes(x)
+        : A.includes(x) || B.includes(x),
     );
     need(out.length > 0);
     return res(`$${roster(out)}$`);

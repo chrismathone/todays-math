@@ -9,21 +9,34 @@
  *
  * 채점 줄 넷: 두 식을 빼서 경우 나누기 → a=p 와 판별식 → a=−k−p → 그때의 두 집합. 줄마다 흔한 오류와 그 오류대로
  * 끝까지 푼 답을 적는다 — 모두 정답과 다르다.
+ *
+ * 재검토 HC20204a(결정 12 · 13 · 붙임 2 의 4 · 5 · 11): x 와 a 를 함께 λ 배하면 (k, p) 가 (λk, λp) 가 되어 같은 문항이다 —
+ * 219 · 223 은 1.5 배, 220 · 226 은 2 배였다. 차시의 겹침 열쇠는 발문 전체의 계수를 한 수로 나누어 보는데, 여기서는 a 의
+ * 계수 k 와 상수항 kp 가 x 의 거듭제곱마다 다른 배수로 바뀌어 그 열쇠로는 같아지지 않는다. «같은 수» 열쇠를 비 p/k 로
+ * 바꾸어 막고, 223 은 붙임의 수로, 226 은 붙임의 수(x²−4x+a)가 223 의
+ * 다른 짝(x²−8x+a)과 차시의 배수 열쇠(계수 4 와 8)에 걸려 x²−5x+a 로 바꾼다. 한 식에서 a 를 α 로 나타내 삼차식을 인수분해하는 풀이 · «두 식의 차가 0»
+ * 으로 확인하는 풀이도 점수를 받는다.
  */
 import { eq, int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
-import { spread } from "../../common1/grid";
-import { loose, roster, signed, span } from "./sets";
+import { loose, roster, signed } from "./sets";
 
+const gcdAbs = (m: number, n: number): number =>
+  n === 0 ? Math.abs(m) : gcdAbs(n, m % n);
 const KEY = "disjoint-by-common-root";
 /** [k, p] — A={x | x²+px+ka=0}, B={x | x²+ax+kp=0} */
 type Args = [k: number, p: number];
 /** 일차항 — 계수 ±1 · 0 을 바르게 */
-const xTerm = (c: number) => (c === 0 ? "" : c === 1 ? "+x" : c === -1 ? "-x" : `${signed(c)}x`);
+const xTerm = (c: number) =>
+  c === 0 ? "" : c === 1 ? "+x" : c === -1 ? "-x" : `${signed(c)}x`;
 const said = (vs: readonly number[]) =>
-  [...vs].sort((m, n) => m - n).map((v) => `$a=${v}$`).join(" 또는 ");
+  [...vs]
+    .sort((m, n) => m - n)
+    .map((v) => `$a=${v}$`)
+    .join(" 또는 ");
 const disc = (k: number, p: number) => p * p - 4 * k * p;
-const answerOf = (k: number, p: number) => (disc(k, p) >= 0 ? [p, -k - p] : [-k - p]);
+const answerOf = (k: number, p: number) =>
+  disc(k, p) >= 0 ? [p, -k - p] : [-k - p];
 export function errorsM6(k: number, p: number) {
   return {
     // 기준 1: (p−a)(α−k)=0 에서 a=p 만 보고 α=k 를 빠뜨림
@@ -77,20 +90,24 @@ export const disjointByCommonRoot = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "k 는 1 ~ 3, p 는 −9 ~ 12 의 정수로 |p|≥2, p≠−k(이때 a=0), p≠k · p≠−2k(한 집합이 중근이라 원소가 하나)",
+    domain:
+      "k 는 1 ~ 3, p 는 −9 ~ 12 의 정수로 |p|≥2, p≠−k(이때 a=0), p≠k · p≠−2k(한 집합이 중근이라 원소가 하나)",
     when: "a=p 일 때 판별식 p²−4kp 가 0 이상이다(A=B=∅ 이면 a=p 의 경우를 빠뜨려도 답이 같다). 줄마다의 오류를 끝까지 이어 간 답이 모두 정답과 다르다.",
     // 중근이 되는 p 는 k 마다 하나(p=4k)뿐이라 갈래로 두면 모자란다 — 두 값의 크기로 가른다.
     branch: "a=p 가 더 큰 값 / 더 작은 값",
     load: "경우 둘, 판별식 하나",
-    each: () => {
-      const out: Args[] = [];
-      for (const k of [1, 2, 3])
-        for (const p of span(-9, 12).filter(
-          (y) => Math.abs(y) >= 2 && y !== -k && 2 * y !== -k && y !== k && y !== -2 * k,
-        ))
-          out.push([k, p]);
-      return spread(out, KEY);
-    },
+    each: (): Args[] => [
+      [2, 12],
+      [3, -5],
+      [2, 8],
+      [2, -6],
+      [1, 11],
+      [1, -8],
+      [1, 7],
+      [2, -3],
+      [2, 9],
+      [1, -5],
+    ],
     test: (k, p) => {
       if (disc(k, p) < 0) return "a=p 일 때 A=B=∅ 이다";
       const right = said(answerOf(k, p));
@@ -100,12 +117,16 @@ export const disjointByCommonRoot = spec<Args>({
     },
     count: 10,
     twin: (k, p) => `${k}|${p}`,
-    same: (k, p) => [`Qcommon:${k}|${p}`],
+    same: (k, p) => {
+      const g = gcdAbs(k, p);
+      return [`Qcommon:${k / g}|${p / g}`];
+    },
     // 묶음 Q 에 더하는 판단 «a=p 이면 두 집합이 같아진다» — 빼면 공통인 원소가 k 인 경우만 남는다
     drop: (k, p) => said(errorsM6(k, p).noSame),
     audit: (k, p) => {
       const c = build(k, p);
-      if (check(c.slots!.map(String), c.form!).answer !== said(answerOf(k, p))) return "정수 a 마다 따져 본 답이 다르다";
+      if (check(c.slots!.map(String), c.form!).answer !== said(answerOf(k, p)))
+        return "정수 a 마다 따져 본 답이 다르다";
       return false;
     },
   },
@@ -122,7 +143,10 @@ function build(k: number, p: number): HighCase {
   // a=−k−p 이면 A 는 (x−k)(x+k+p)=0, B 는 (x−k)(x−p)=0
   const Aroots = [k, -k - p].sort((m, n) => m - n);
   const Broots = [k, p].sort((m, n) => m - n);
-  const same = D === 0 ? `중근 $x=${-p / 2}$를 가지므로 $A=B=\\{${-p / 2}\\}$이다` : `$${D}>0$이므로 $A=B$는 원소를 둘 가진다`;
+  const same =
+    D === 0
+      ? `중근 $x=${-p / 2}$를 가지므로 $A=B=\\{${-p / 2}\\}$이다`
+      : `$${D}>0$이므로 $A=B$는 원소를 둘 가진다`;
   return {
     branch: p > a2 ? "a=p 가 더 큰 값" : "a=p 가 더 작은 값",
     form: k === 1 ? 0 : 1,
@@ -132,7 +156,7 @@ function build(k: number, p: number): HighCase {
       [
         `공통인 원소를 $\\alpha$라 하면 $\\alpha^2${xTerm(p).replace("x", "\\alpha")}+${ka}=0$, $\\alpha^2+a\\alpha${signed(kp)}=0$이다. 두 식을 빼면 $(${p}-a)(\\alpha-${k})=0$이므로 $a=${p}$ 또는 $\\alpha=${k}$이다.`,
         "두 식을 빼서 정리했으나 곱의 꼴로 나누어 두 경우를 밝히지 않았다.",
-        `두 식에서 $\\alpha^2$을 없애고 $\\alpha$에 대해 정리해 경우를 나누어도 된다.`,
+        `두 식에서 $\\alpha^2$을 없애고 $\\alpha$에 대해 정리해 경우를 나누어도 된다. 한 식에서 $a$를 $\\alpha$로 나타내 다른 식에 넣고 삼차식을 인수분해해 $\\alpha=${k}$인 경우와 나머지 인수의 경우로 나누어도 이 기준의 점수를 주고, 뒤의 기준도 그 풀이로 채점한다.`,
         `$a=${p}$인 경우만 보고 $\\alpha=${k}$인 경우를 빠뜨렸다(이어 풀면 ${said(e.onlySame)}).`,
         undefined,
         { evidence: `$(${p}-a)(\\alpha-${k})=0$과 두 경우` },
@@ -156,7 +180,7 @@ function build(k: number, p: number): HighCase {
       [
         `$a=${a2}$이면 $A=${roster(Aroots)}$, $B=${roster(Broots)}$이므로 $${k}$를 함께 가진다.`,
         `$a=${a2}$일 때 두 집합의 원소를 구했으나 공통인 원소를 밝히지 않았다.`,
-        `$x=${k}$가 두 방정식을 모두 만족시킴을 보여도 된다.`,
+        `$x=${k}$가 두 방정식을 모두 만족시킴을 보이거나, 두 식의 차가 $0$이므로 한 식을 만족시키면 다른 식도 만족시킴을 밝혀도 된다.`,
         `$a=${a2}$일 때 $B$의 두 해를 $${-k}$, $${-p}$로 부호를 틀려 구해 공통인 원소가 없다고 보았다(이어 풀면 ${said([p])}).`,
         undefined,
         { points: 1, evidence: `$A=${roster(Aroots)}$, $B=${roster(Broots)}$` },

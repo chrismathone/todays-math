@@ -10,7 +10,6 @@
  */
 import { int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
-import { spread } from "../../common1/grid";
 import { divisors, loose, span, within } from "./sets";
 
 const KEY = "union-count-x";
@@ -28,7 +27,10 @@ function check(slots: readonly string[], form: number) {
   // 다른 길: B 의 원소를 하나씩 보며 X 에 «꼭 듦» · «들어도 안 들어도 됨»으로 나누고, X 를 모두 만들어 센다.
   const A = span(1, n).filter((x) => n % x === 0);
   const B = form === 0 ? span(1, m).filter((x) => m % x === 0) : span(1, m);
-  need(A.every((x) => B.includes(x)), "A 가 B 의 부분집합이 아닙니다.");
+  need(
+    A.every((x) => B.includes(x)),
+    "A 가 B 의 부분집합이 아닙니다.",
+  );
   const must = B.filter((x) => !A.includes(x));
   need(must.length > 0);
   let count = 0;
@@ -61,19 +63,25 @@ export const unionCountX = spec<Args>({
     when: "A 가 B 의 진부분집합이고, A 의 원소는 2 ~ 6 개, B 의 원소는 15 개 이하이며 B 의 원소의 개수가 A 의 두 배가 아니라 흔한 잘못의 개수가 정답과 다르다.",
     branch: "B 가 약수의 집합 / 자연수의 집합",
     load: "B 의 원소 열두 개 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const n of span(2, 30))
-        for (const m of span(n + 1, 60)) {
-          if (m % n === 0) out.push([0, n, m]);
-          if (m <= 15) out.push([1, n, m]);
-        }
-      return spread(out, KEY);
-    },
+    // 재검토 HC20204a(결정 3): 102(A 는 10 의 약수, B 는 13 이하)는 100(14 이하)과 A 가 같고 답이 A 의 원소의 개수로만
+    // 정해져 같은 문항이라 뺐다. 남은 아홉을 적는다(뺀 자리는 채우지 않는다).
+    each: (): Args[] => [
+      [0, 3, 9],
+      [1, 9, 12],
+      [0, 2, 56],
+      [1, 10, 14],
+      [0, 4, 24],
+      [0, 3, 24],
+      [1, 12, 13],
+      [0, 14, 28],
+      [1, 4, 10],
+    ],
     test: (form, n, m) => {
       const { A, B } = setsOf(form, n, m);
-      if (!within(A, B) || A.length === B.length) return "A 가 B 의 진부분집합이 아니다";
-      if (A.length < 2 || A.length > 6 || B.length > 15) return "원소의 개수가 알맞지 않다";
+      if (!within(A, B) || A.length === B.length)
+        return "A 가 B 의 진부분집합이 아니다";
+      if (A.length < 2 || A.length > 6 || B.length > 15)
+        return "원소의 개수가 알맞지 않다";
       const right = 2 ** A.length;
       if (slipsX(A.length, B.length).includes(right)) return "잘못해도 같은 답";
       return loose(build(form, n, m), (sl, f) => check(sl, f));

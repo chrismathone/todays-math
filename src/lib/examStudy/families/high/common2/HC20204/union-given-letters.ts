@@ -7,12 +7,24 @@
  *
  * 오답은 실제 잘못의 값만: 되넣지 않음(두 식이 원소이기만 한 다른 후보) · a²+c 만 보고 고른 다른 근 · 이항할 때
  * 부호를 틀림 · 제곱을 빠뜨림. 되넣지 않은 답이 정답과 다르다(`drop` · `test`).
+ *
+ * 재검토 HC20204a(결정 8): 오답이 넷뿐이라 정답 자리는 조건이 정한다 — ① 셋 · ② 둘 · ③ 넷 · ④ 하나. ④ 에 서는 조건은
+ * 모두 답 3 · 오답 {2, −3, 1, 9} 로 61 과 보기가 같아(차시의 «정답과 보기가 같으면 한 문항») 더 넣을 수 없고, ⑤ 에 설 조건
+ * (정답보다 작은 잘못 넷)은 이 범위에 없어 그대로 둔다. 열 문항을 적어 둔다.
  */
 import { eq, int, need, res } from "../../check";
 import { aim, seat } from "../../more";
 import { spec, type HighCase, type Wrong } from "../../spec";
-import { spread } from "../../common1/grid";
-import { loose, readList, roster, sameSet, signed, span, union, uniq } from "./sets";
+import {
+  loose,
+  readList,
+  roster,
+  sameSet,
+  signed,
+  span,
+  union,
+  uniq,
+} from "./sets";
 
 const KEY = "union-given-letters";
 /** [u, v, c, d, w, a] — A={u, v, a²+c}, B={a+d, w}, A∪B 는 a 로 만든 집합 */
@@ -26,8 +38,10 @@ const target = (args: Args) => unionAt(args, args[5]);
 /** a+d∈U 인 후보 */
 const fromB = (args: Args) => uniq(target(args).map((y) => y - args[3]));
 /** 그 가운데 a²+c∈U 인 후보 */
-const both = (args: Args) => fromB(args).filter((a) => target(args).includes(a * a + args[2]));
-const valid = (args: Args) => WIDE.filter((a) => sameSet(unionAt(args, a), target(args)));
+const both = (args: Args) =>
+  fromB(args).filter((a) => target(args).includes(a * a + args[2]));
+const valid = (args: Args) =>
+  WIDE.filter((a) => sameSet(unionAt(args, a), target(args)));
 /** 흔한 잘못마다 [a 의 값, 까닭, 다시 센 값] */
 function slips(args: Args) {
   const [, , c, d] = args;
@@ -40,7 +54,9 @@ function slips(args: Args) {
     out.push({
       v: stray,
       why: `$a^2${signed(c)}$와 $a${signed(d)}$가 모두 $A\\cup B$의 원소인 $a=${stray}$를 되넣지 않고 골랐다.`,
-      again: WIDE.find((a) => a !== a0 && U.includes(a * a + c) && U.includes(a + d)),
+      again: WIDE.find(
+        (a) => a !== a0 && U.includes(a * a + c) && U.includes(a + d),
+      ),
     });
   const root = WIDE.find((a) => a !== a0 && a * a === a0 * a0);
   if (root !== undefined)
@@ -73,7 +89,13 @@ const repeats = (args: Args, a: number) => {
 };
 
 function check(slots: readonly string[]) {
-  const [u, v, c, d, w] = slots.slice(0, 5).map(int) as [number, number, number, number, number];
+  const [u, v, c, d, w] = slots.slice(0, 5).map(int) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
   const U = readList(slots[5]!);
   need(U.length >= 4);
   // 다른 길: a+d 가 U 의 원소이므로 a 는 U 의 원소에서 d 를 뺀 값이다. 그 값을 넣어 A∪B 를 다시 만든다.
@@ -84,7 +106,10 @@ function check(slots: readonly string[]) {
     return got.size === U.length && U.every((y) => got.has(y));
   });
   need(ok.length === 1, "답이 되는 a 가 하나가 아닙니다.");
-  return res(ok[0]!, kept.map((a) => eq("a", a)));
+  return res(
+    ok[0]!,
+    kept.map((a) => eq("a", a)),
+  );
 }
 
 export const unionGivenLetters = spec<Args>({
@@ -103,31 +128,28 @@ export const unionGivenLetters = spec<Args>({
     "두 집합 $A=\\{@, @, a^2+@\\}$, $B=\\{a+@, @\\}$에 대하여 $A\\cup B=\\{@\\}$일 때, 상수 $a$의 값은?",
   args: [],
   more: {
-    domain: "u < v 는 1 ~ 9, w 는 1 ~ 9, c 는 −6 ~ 6(0 이 아님), d 는 −4 ~ 4(0 이 아님), a 는 −6 ~ 6(0 이 아님)",
+    domain:
+      "u < v 는 1 ~ 9, w 는 1 ~ 9, c 는 −6 ~ 6(0 이 아님), d 는 −4 ~ 4(0 이 아님), a 는 −6 ~ 6(0 이 아님)",
     when: "답이 되는 a 가 하나이고, 두 식이 모두 A∪B 의 원소인데 되넣으면 합집합이 작아지는 다른 후보가 꼭 하나 있다. A∪B 의 원소는 넷 · 다섯이다.",
     branch: "답이 양수 / 음수",
     load: "a 의 후보 다섯 이하, 서로 다른 오답 넷",
-    each: () => {
-      const out: Args[] = [];
-      for (const u of span(1, 8))
-        for (const v of span(u + 1, 9))
-          for (const w of span(1, 9))
-            for (const c of span(-6, 6).filter((x) => x !== 0))
-              for (const d of span(-4, 4).filter((x) => x !== 0))
-                for (const a of span(-6, 6).filter((x) => x !== 0)) {
-                  // `test`의 앞 세 거름을 여기서 먼저 — 남는 것의 차례는 그대로다(`spread`는 값마다의 해시로 줄 세운다).
-                  const args: Args = [u, v, c, d, w, a];
-                  const U = target(args);
-                  if (U.length < 4 || U.length > 5 || U.some((y) => y < -9 || y > 30)) continue;
-                  if (!repeats(args, a)) out.push(args);
-                }
-      // 앞의 2만 개에서도 통과하는 조건이 사백 개 남짓이다 — 차시를 만드는 시간을 줄이려 자른다.
-      return spread(out, KEY).slice(0, 20000);
-    },
+    each: (): Args[] => [
+      [1, 9, -2, -1, 6, 3],
+      [2, 9, -2, 2, 4, -3],
+      [2, 6, 4, 2, 1, 3],
+      [1, 6, -5, -4, 4, -2],
+      [3, 8, 3, 3, 8, 2],
+      [1, 2, 5, 1, 5, -3],
+      [3, 9, 4, 4, 4, 2],
+      [5, 9, -4, -3, 9, -2],
+      [4, 9, 6, 3, 7, 2],
+      [2, 6, 5, 1, 7, -3],
+    ],
     test: (...args) => {
       const U = target(args);
       const a0 = args[5];
-      if (U.length < 4 || U.length > 5) return "합집합의 원소가 넷 · 다섯이 아니다";
+      if (U.length < 4 || U.length > 5)
+        return "합집합의 원소가 넷 · 다섯이 아니다";
       if (U.some((y) => y < -9 || y > 30)) return "원소가 크다";
       if (repeats(args, a0)) return "같은 원소를 두 번 쓴다";
       const right = valid(args);
@@ -142,16 +164,22 @@ export const unionGivenLetters = spec<Args>({
     twin: (...args) => `${target(args).join(",")}|${args[5]}`,
     same: (...args) => {
       const [u, v, c, d, w, a] = args;
-      return [`L:${u},${v},${w}|${target(args).join(",")}|${a * a + c}/${a + d}`];
+      return [
+        `L:${u},${v},${w}|${target(args).join(",")}|${a * a + c}/${a + d}`,
+      ];
     },
     // 묶음 L 에 더하는 판단 «되넣어 합집합이 같은지 본다» — 빼면 두 식이 원소이기만 한 다른 후보
     drop: (...args) => `$${slips(args)[0]!.v}$`,
     audit: (...args) => {
       for (const s of slips(args))
-        if (s.v !== s.again) return `오답 설명대로 다시 센 값이 보기와 다르다: ${s.why}`;
+        if (s.v !== s.again)
+          return `오답 설명대로 다시 센 값이 보기와 다르다: ${s.why}`;
       try {
         const [u, v, c, d, w] = args;
-        if (check([u, v, c, d, w, target(args).join(", ")].map(String)).answer !== args[5])
+        if (
+          check([u, v, c, d, w, target(args).join(", ")].map(String)).answer !==
+          args[5]
+        )
           return "정답을 다른 길로 센 값과 다르다";
       } catch {
         return "다른 길로 셀 수 없다";

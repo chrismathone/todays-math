@@ -8,16 +8,20 @@
  *
  * 오답은 실제 잘못의 개수만: 끝점의 판단을 거꾸로 함 · a<0 에서 부등호를 바꾸지 않음 · a=0 을 빠뜨림 · a>0 만 셈 ·
  * 범위의 양 끝의 차를 개수로 봄.
+ *
+ * 재검토 HC20204a(결정 12 · 붙임 2 의 6 · 12): 184 는 182 와 부호만 다른 수였다 — 붙임의 수(x²−x−6≤0, ax>6)는 ax>7 로 바꾸어도 답과
+ * 중간값이 같아(쓸모없는 조건) x²−x−2≤0, ax>6 으로 바꾼다.
+ * 끝이 맞닿아도 되는 문항은 오답이 모두 정답보다 작아 정답이 늘 ⑤ 였다 — 양수 쪽을 0≤a 로 잡고 a=0 을 한 번 더 센
+ * 잘못(정답 + 1)을 더해 두 문항은 ④ 에 둔다. 열 문항과 정답 자리(정답보다 작은 오답의 수)를 적는다.
  */
 import { int, need, res } from "../../check";
 import { aim, seat } from "../../more";
 import { spec, type HighCase, type Wrong } from "../../spec";
-import { spread } from "../../common1/grid";
 import { loose, signed, span } from "./sets";
 
 const KEY = "nonempty-integer";
 /** [꼴, s, t, c] — 꼴의 1 자리는 A 가 열림(<0), 2 자리는 B 가 등호 없음(>). s<0<t 는 A 의 두 근, c>0 */
-type Args = [form: number, s: number, t: number, c: number];
+type Args = [form: number, s: number, t: number, c: number, at?: number];
 const openA = (form: number) => (form & 1) === 1;
 const strictB = (form: number) => (form & 2) === 2;
 /** 끝점이 맞닿으면 겹치는가 — A 가 닫혀 있고 B 가 등호를 가질 때만 */
@@ -38,12 +42,35 @@ function slips(...x: Args) {
   const meets = touchMeets(form);
   return [
     meets
-      ? { v: total + 2, why: `$a=${L}$, $a=${R}$일 때 $A$와 $B$의 끝이 맞닿아 함께 드는 원소가 있는데 서로소로 보아 넣었다.` }
-      : { v: total - 2, why: `$a=${L}$, $a=${R}$일 때 끝이 맞닿아도 함께 드는 원소가 없는데 겹친다고 보아 뺐다.` },
-    { v: P + 1, why: "$a<0$일 때 양변을 $a$로 나누면서 부등호의 방향을 바꾸지 않아, 음수인 $a$를 하나도 세지 않았다." },
-    { v: P + N, why: "$a=0$이면 $B$가 공집합이므로 서로소인데 이 경우를 빠뜨렸다." },
+      ? {
+          v: total + 2,
+          why: `$a=${L}$, $a=${R}$일 때 $A$와 $B$의 끝이 맞닿아 함께 드는 원소가 있는데 서로소로 보아 넣었다.`,
+        }
+      : {
+          v: total - 2,
+          why: `$a=${L}$, $a=${R}$일 때 끝이 맞닿아도 함께 드는 원소가 없는데 겹친다고 보아 뺐다.`,
+        },
+    {
+      v: P + 1,
+      why: "$a<0$일 때 양변을 $a$로 나누면서 부등호의 방향을 바꾸지 않아, 음수인 $a$를 하나도 세지 않았다.",
+    },
+    {
+      v: P + N,
+      why: "$a=0$이면 $B$가 공집합이므로 서로소인데 이 경우를 빠뜨렸다.",
+    },
     { v: P, why: "$a>0$인 경우만 세었다." },
-    { v: R - L, why: `$a$의 범위의 양 끝 $${L}$, $${R}$의 차를 정수의 개수로 보았다.` },
+    {
+      v: R - L,
+      why: `$a$의 범위의 양 끝 $${L}$, $${R}$의 차를 정수의 개수로 보았다.`,
+    },
+    ...(meets
+      ? []
+      : [
+          {
+            v: total + 1,
+            why: `양수 쪽 범위를 $0\\le a\\le ${R}$로 잡고 $a=0$을 따로 한 번 더 세었다.`,
+          },
+        ]),
   ];
 }
 const distinct = (...x: Args) => {
@@ -52,7 +79,14 @@ const distinct = (...x: Args) => {
 };
 
 /** 두 구간이 만나는가 — 끝이 ±∞ 이면 열린 끝으로 본다 */
-function meet(lo1: number, hi1: number, c1: [boolean, boolean], lo2: number, hi2: number, c2: [boolean, boolean]) {
+function meet(
+  lo1: number,
+  hi1: number,
+  c1: [boolean, boolean],
+  lo2: number,
+  hi2: number,
+  c2: [boolean, boolean],
+) {
   const lo = Math.max(lo1, lo2);
   const hi = Math.min(hi1, hi2);
   if (lo < hi) return true;
@@ -76,7 +110,8 @@ function check(slots: readonly string[], form: number) {
   for (let a = -60; a <= 60; a++) {
     let hit: boolean;
     if (a === 0) hit = strictB(form) ? 0 > c : 0 >= c;
-    else if (a > 0) hit = meet(s, t, cA, c / a, Infinity, [!strictB(form), false]);
+    else if (a > 0)
+      hit = meet(s, t, cA, c / a, Infinity, [!strictB(form), false]);
     else hit = meet(s, t, cA, -Infinity, c / a, [false, !strictB(form)]);
     if (!hit) ok.push(a);
   }
@@ -104,18 +139,23 @@ export const nonemptyInteger = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "A 의 두 근 s<0<t 는 −6 ~ 6(|s+t|≥2), c 는 1 ~ 24 로 c/s, c/t 가 정수, 등호 꼴 넷",
+    domain:
+      "A 의 두 근 s<0<t 는 −6 ~ 6(|s+t|≥2), c 는 1 ~ 24 로 c/s, c/t 가 정수, 등호 꼴 넷",
     when: "음수인 a 와 양수인 a 가 모두 둘 이상 있다. 흔한 잘못 넷이 낸 개수가 모두 양수이고 서로 다르며 정답과 다르다.",
     branch: "끝점이 맞닿으면 겹친다 / 맞닿아도 된다",
     load: "경우 셋(a 의 부호), 등호 둘",
-    each: () => {
-      const out: Args[] = [];
-      for (const form of [0, 1, 2, 3])
-        for (const s of span(-6, -1))
-          for (const t of span(1, 6).filter((y) => Math.abs(s + y) >= 2))
-            for (const c of span(1, 24).filter((y) => y % s === 0 && y % t === 0)) out.push([form, s, t, c]);
-      return spread(out, KEY);
-    },
+    each: (): Args[] => [
+      [0, -4, 2, 16, 2],
+      [1, -1, 4, 8, 3],
+      [0, -1, 3, 9, 3],
+      [2, -1, 5, 10, 3],
+      [0, -6, 2, 24, 2],
+      [1, -3, 1, 9, 4],
+      [0, -6, 3, 18, 3],
+      [2, -1, 2, 6, 4],
+      [0, -6, 4, 24, 2],
+      [2, -1, 6, 12, 4],
+    ],
     test: (...x) => {
       const { P, N, total } = parts(...x);
       if (P < 2 || N < 2) return "음수 · 양수인 a 가 둘씩 안 된다";
@@ -124,7 +164,7 @@ export const nonemptyInteger = spec<Args>({
       return loose(build(...x), (s, f) => check(s, f));
     },
     count: 10,
-    twin: (...x) => x.join("|"),
+    twin: (...x) => x.slice(0, 4).join("|"),
     // x 를 −x 로 바꾸면 A 의 두 근이 −t, −s 로, a 가 −a 로 바뀐다 — 같은 문항이다.
     same: (form, s, t, c) => {
       const key = (u: number, v: number) => `${u},${v}`;
@@ -134,7 +174,10 @@ export const nonemptyInteger = spec<Args>({
     drop: (...x) => `$${parts(...x).P}$`,
     audit: (...x) => {
       const [form, s, t, c] = x;
-      if (check([-(s + t), s * t, c].map(String), form).answer !== parts(...x).total)
+      if (
+        check([-(s + t), s * t, c].map(String), form).answer !==
+        parts(...x).total
+      )
         return "정수 a 마다 따져 센 개수가 다르다";
       return false;
     },
@@ -178,6 +221,6 @@ function build(...x: Args): HighCase {
       ],
       wrong,
     },
-    seat(x),
+    x[4] ?? seat(x.slice(0, 4)),
   );
 }

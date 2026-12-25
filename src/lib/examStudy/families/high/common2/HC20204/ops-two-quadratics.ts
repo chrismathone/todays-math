@@ -11,11 +11,25 @@
  * 잘못은 a+b 를 바꾸지 않아 답을 가르지 못한다.
  * 채점 줄 넷: 짝 다섯 → 집합마다 계수의 합 → 경우마다의 값 → 서로 다른 값의 합. 줄마다 흔한 오류와 그 오류대로 끝까지
  * 푼 값을 적는다 — 모두 정답과 다르다(`test`).
+ *
+ * 재검토 HC20204a(결정 2): 두 집합의 조건에 «x 는 실수»를 넣었다(허수인 근을 원소로 보지 않게).
+ *
+ * 재검토 HC20204a(붙임 2 의 10): «두 식이 같은 경우를 빠뜨림»은 짝 다섯을 고르는 기준 1 의 실수라 기준 1 로 옮기고, 기준 3 에는
+ * 값을 구하는 단계의 실수(두 식이 같을 때 2 배 하지 않음)를 둔다.
  */
 import { int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
 import { spread } from "../../common1/grid";
-import { loose, roster, signed, span, sum, sumTex, uniq, wrapNeg } from "./sets";
+import {
+  loose,
+  roster,
+  signed,
+  span,
+  sum,
+  sumTex,
+  uniq,
+  wrapNeg,
+} from "./sets";
 
 const KEY = "ops-two-quadratics";
 /** [p, q] — p<q, A∪B={p, q} */
@@ -41,8 +55,10 @@ export function errorsT6(p: number, q: number) {
     single: v.same,
     // 기준 2: 두 근의 합을 x 의 계수로 놓아 부호를 바꿈
     sign: sum(uniq([w.same, w.withP, w.withQ])),
-    // 기준 3: 같은 식인 경우(A=B)를 빠뜨림
+    // 기준 1: 같은 식인 경우(A=B)를 빠뜨림 — 짝을 고르는 실수(재검토 HC20204a 붙임 2 의 10)
     same: sum(uniq([v.withP, v.withQ])),
+    // 기준 3: 두 식이 같을 때 한 식의 계수의 합만 써서 2 배 하지 않음
+    noDouble: sum(uniq([v.two, v.withP, v.withQ])),
     // 기준 4: 순서만 다른 두 짝의 같은 값을 두 번 더함
     twice: v.same + 2 * v.withP + 2 * v.withQ,
   };
@@ -52,7 +68,8 @@ const said = (v: number) => `$${v}$`;
 const quad = (b: number, c: number) =>
   `x^2${b === 0 ? "" : b === 1 ? "+x" : b === -1 ? "-x" : `${signed(b)}x`}${c === 0 ? "" : signed(c)}`;
 /** 두 값의 합 — 0 인 값은 더하지 않는다 */
-const plus = (x: number, y: number) => (x === 0 || y === 0 ? `${x + y}` : `${sumTex([x, y])}=${x + y}`);
+const plus = (x: number, y: number) =>
+  x === 0 || y === 0 ? `${x + y}` : `${sumTex([x, y])}=${x + y}`;
 
 function check(slots: readonly string[]) {
   const [p, q] = slots.map(int) as [number, number];
@@ -75,7 +92,13 @@ function check(slots: readonly string[]) {
   need(pairs === 5 && got.size === 3, "짝이나 값의 수가 다릅니다.");
   const v = values(p, q);
   const total = sum([...got]);
-  return res(said(total), [pairs], [v.two, v.P, v.Q], [v.same, v.withP, v.withQ], [total]);
+  return res(
+    said(total),
+    [pairs],
+    [v.two, v.P, v.Q],
+    [v.same, v.withP, v.withQ],
+    [total],
+  );
 }
 
 export const opsTwoQuadratics = spec<Args>({
@@ -92,7 +115,7 @@ export const opsTwoQuadratics = spec<Args>({
   bundle: "Q중근",
   signed: true,
   prompt:
-    "두 집합 $A=\\{x\\mid x^2+ax+b=0\\}$, $B=\\{x\\mid x^2+cx+d=0\\}$에 대하여 $A\\cup B=\\{@, @\\}$, $A\\cap B\\ne\\varnothing$일 때, $a+b+c+d$의 값이 될 수 있는 모든 값의 합을 구하는 과정을 서술하시오. (단, $a$, $b$, $c$, $d$는 실수이다.)",
+    "두 집합 $A=\\{x\\mid x^2+ax+b=0,\\ x\\text{는 실수}\\}$, $B=\\{x\\mid x^2+cx+d=0,\\ x\\text{는 실수}\\}$에 대하여 $A\\cup B=\\{@, @\\}$, $A\\cap B\\ne\\varnothing$일 때, $a+b+c+d$의 값이 될 수 있는 모든 값의 합을 구하는 과정을 서술하시오. (단, $a$, $b$, $c$, $d$는 실수이다.)",
   args: [],
   more: {
     domain: "p < q 는 −6 ~ 8 의 0 이 아닌 정수",
@@ -102,17 +125,21 @@ export const opsTwoQuadratics = spec<Args>({
     each: () => {
       const out: Args[] = [];
       const R = span(-6, 8).filter((z) => z !== 0);
-      for (const p of R) for (const q of R.filter((z) => z > p)) out.push([p, q]);
+      for (const p of R)
+        for (const q of R.filter((z) => z > p)) out.push([p, q]);
       return spread(out, KEY);
     },
     test: (p, q) => {
       const v = values(p, q);
-      if (new Set([v.same, v.withP, v.withQ]).size < 3) return "경우마다의 값이 겹친다";
+      if (new Set([v.same, v.withP, v.withQ]).size < 3)
+        return "경우마다의 값이 겹친다";
       const right = answerOf(p, q);
       for (const [name, x] of Object.entries(errorsT6(p, q)))
         if (x === right) return `오류 «${name}»대로 풀어도 같은 값`;
-      if (new Set(Object.values(errorsT6(p, q))).size < 4) return "오류끼리 값이 같다";
-      if ([v.same, v.withP, v.withQ, right].some((x) => Math.abs(x) > 80)) return "값이 크다";
+      if (new Set(Object.values(errorsT6(p, q))).size < 4)
+        return "오류끼리 값이 같다";
+      if ([v.same, v.withP, v.withQ, right].some((x) => Math.abs(x) > 80))
+        return "값이 크다";
       return loose(build(p, q), (s) => check(s));
     },
     count: 10,
@@ -123,7 +150,10 @@ export const opsTwoQuadratics = spec<Args>({
     drop: (p, q) => said(errorsT6(p, q).same),
     audit: (p, q) => {
       try {
-        if (check(build(p, q).slots!.map(String)).answer !== said(answerOf(p, q))) return "짝을 모두 본 값이 다르다";
+        if (
+          check(build(p, q).slots!.map(String)).answer !== said(answerOf(p, q))
+        )
+          return "짝을 모두 본 값이 다르다";
       } catch {
         return "짝을 모두 볼 수 없다";
       }
@@ -159,7 +189,7 @@ function build(p: number, q: number): HighCase {
         `따라서 $(A, B)$는 $A=B=${pq}$인 것 하나와, 한 집합이 $${sp}$ 또는 $${sq}$이고 다른 집합이 $${pq}$인 것 넷으로 모두 $5$가지이다.`,
         "중근인 경우를 들었으나 짝을 모두 고르지 못했거나, $A\\cap B\\ne\\varnothing$으로 빼는 짝의 까닭을 밝히지 않았다.",
         "벤다이어그램에 두 원소를 넣어 $A$, $B$가 가질 수 있는 원소를 나누어 보여도 된다.",
-        `해가 하나인 집합(중근)을 생각하지 않아 $A=B=${pq}$만 남겼다(이어 풀면 ${said(e.single)}).`,
+        `해가 하나인 집합(중근)을 생각하지 않아 $A=B=${pq}$만 남겼거나(이어 풀면 ${said(e.single)}), 두 식이 같은 경우($A=B$)를 빠뜨렸다(이어 풀면 ${said(e.same)}).`,
         undefined,
         { evidence: "중근인 경우를 포함한 $(A, B)$의 짝 $5$가지" },
       ],
@@ -176,7 +206,7 @@ function build(p: number, q: number): HighCase {
         `$a+b+c+d$의 값은 두 식이 같으면 $${wrapNeg(v.two)}\\times 2=${v.same}$, $${p}$가 중근인 두 짝이면 $${plus(v.P, v.two)}$, $${q}$가 중근인 두 짝이면 $${plus(v.Q, v.two)}$이다.`,
         "경우를 나누었으나 경우마다의 값을 구하는 계산이 틀렸다.",
         "짝 다섯마다 두 방정식의 계수를 모두 적어 더해도 된다.",
-        `두 식이 같은 경우($A=B$)를 빠뜨렸다(이어 풀면 ${said(e.same)}).`,
+        `두 식이 같을 때 한 식의 계수의 합 $${v.two}$만 쓰고 $2$배 하지 않았다(이어 풀면 ${said(e.noDouble)}).`,
         undefined,
         { evidence: `$${v.same}$, $${v.withP}$, $${v.withQ}$` },
       ],
@@ -190,6 +220,7 @@ function build(p: number, q: number): HighCase {
       ],
       `따라서 구하는 합은 $${answer}$이다.`,
     ],
-    answerError: "중근인 경우나 두 식이 같은 경우를 빠뜨렸거나, 순서만 다른 짝의 값을 두 번 더했다.",
+    answerError:
+      "중근인 경우나 두 식이 같은 경우를 빠뜨렸거나, 순서만 다른 짝의 값을 두 번 더했다.",
   };
 }

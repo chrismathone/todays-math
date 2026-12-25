@@ -7,6 +7,8 @@
  *
  * 흔한 잘못마다 답이 바뀐다(`test`): 근과 계수의 관계로 두 합을 더해 r 을 두 번 셈 · r∈A 만 쓰고 B 의 근의 합을 x 의
  * 계수의 부호 그대로 읽음 · 나머지 근 하나를 빠뜨림.
+ *
+ * 재검토 HC20204a(결정 2): 두 집합의 조건에 «x 는 실수»를 넣었다(허수인 근을 원소로 보지 않게).
  */
 import { eq, int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
@@ -57,7 +59,7 @@ function check(slots: readonly string[], form: number) {
 export const quadraticSetsIntersection = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "두 이차방정식의 해의 집합의 교집합이 주어질 때 합집합",
   ability: "problem_solving",
   plan: "공통인 근 r 을 두 방정식에 각각 넣어 미정계수를 구하고, 나머지 근을 구해 합집합을 만든 뒤 r 은 한 번만 더한다.",
@@ -67,14 +69,15 @@ export const quadraticSetsIntersection = spec<Args>({
   bundle: "Q",
   signed: true,
   prompt: [
-    "두 집합 $A=\\{x\\mid x^2+ax+@=0\\}$, $B=\\{x\\mid x^2+@x+b=0\\}$에 대하여 $A\\cap B=\\{@\\}$일 때, 집합 $A\\cup B$의 모든 원소의 합을 구하시오. (단, $a$, $b$는 상수이다.)",
-    "두 집합 $A=\\{x\\mid x^2+@x+a=0\\}$, $B=\\{x\\mid x^2+bx+@=0\\}$에 대하여 $A\\cap B=\\{@\\}$일 때, 집합 $A\\cup B$의 모든 원소의 합을 구하시오. (단, $a$, $b$는 상수이다.)",
+    "두 집합 $A=\\{x\\mid x^2+ax+@=0,\\ x\\text{는 실수}\\}$, $B=\\{x\\mid x^2+@x+b=0,\\ x\\text{는 실수}\\}$에 대하여 $A\\cap B=\\{@\\}$일 때, 집합 $A\\cup B$의 모든 원소의 합을 구하시오. (단, $a$, $b$는 상수이다.)",
+    "두 집합 $A=\\{x\\mid x^2+@x+a=0,\\ x\\text{는 실수}\\}$, $B=\\{x\\mid x^2+bx+@=0,\\ x\\text{는 실수}\\}$에 대하여 $A\\cap B=\\{@\\}$일 때, 집합 $A\\cup B$의 모든 원소의 합을 구하시오. (단, $a$, $b$는 상수이다.)",
   ],
   args: [],
   more: {
     domain: "r, s, t 는 −6 ~ 8 의 0 이 아닌 정수, s ≠ t 이고 둘 다 r 이 아니다",
     when: "발문에 적는 계수가 0 · ±1 이 아니다. 근과 계수의 관계로 두 합을 더한 값(r 을 두 번 셈)과 나머지 근 하나를 빠뜨린 값이 정답과 다르다.",
-    branch: "모르는 것이 A 의 x 의 계수와 B 의 상수항 / A 의 상수항과 B 의 x 의 계수",
+    branch:
+      "모르는 것이 A 의 x 의 계수와 B 의 상수항 / A 의 상수항과 B 의 x 의 계수",
     load: "이차방정식 둘, 미정계수 둘",
     each: () => {
       const out: Args[] = [];
@@ -82,19 +85,22 @@ export const quadraticSetsIntersection = spec<Args>({
       for (const form of [0, 1])
         for (const r of pool)
           for (const s of pool)
-            for (const t of pool) if (s !== t && s !== r && t !== r) out.push([form, r, s, t]);
+            for (const t of pool)
+              if (s !== t && s !== r && t !== r) out.push([form, r, s, t]);
       return spread(out, KEY);
     },
     test: (form, r, s, t) => {
       // 발문에 적는 계수: 꼴 0 은 rs 와 −(r+t), 꼴 1 은 −(r+s) 와 rt
       const shown = form === 0 ? [r * s, -(r + t)] : [-(r + s), r * t];
       const hidden = form === 0 ? [-(r + s), r * t] : [r * s, -(r + t)];
-      if (shown.some((c) => c === 0 || Math.abs(c) === 1)) return "발문의 계수가 0 · ±1";
+      if (shown.some((c) => c === 0 || Math.abs(c) === 1))
+        return "발문의 계수가 0 · ±1";
       if (hidden.some((c) => c === 0)) return "미정계수가 0";
       if (Math.abs(r * s) > 40 || Math.abs(r * t) > 40) return "계수가 크다";
       const total = r + s + t;
       if (2 * r + s + t === total) return "r 을 두 번 세어도 같다";
-      if (r + s === total || r + t === total) return "나머지 근 하나를 빠뜨려도 같다";
+      if (r + s === total || r + t === total)
+        return "나머지 근 하나를 빠뜨려도 같다";
       return loose(build(form, r, s, t), (sl, f) => check(sl, f));
     },
     count: 10,
@@ -118,7 +124,10 @@ function build(form: number, r: number, s: number, t: number): HighCase {
     form === 0
       ? [quadTex("a", r * s), quadTex(-(r + t), "b")]
       : [quadTex(-(r + s), "a"), quadTex("b", r * t)];
-  const [fa, fb] = form === 0 ? [quadTex(a, r * s), quadTex(-(r + t), b)] : [quadTex(-(r + s), a), quadTex(b, r * t)];
+  const [fa, fb] =
+    form === 0
+      ? [quadTex(a, r * s), quadTex(-(r + t), b)]
+      : [quadTex(-(r + s), a), quadTex(b, r * t)];
   const U = uniq([r, s, t]);
   const total = r + s + t;
   const sq = r * r;

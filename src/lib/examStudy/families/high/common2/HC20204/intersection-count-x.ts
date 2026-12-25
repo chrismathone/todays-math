@@ -7,27 +7,51 @@
  *
  * 오답은 실제 잘못의 개수만: ② 를 빠뜨림(B 만 넣고 나머지 자유) · B 의 원소도 자유로 봄 · B⊂X⊂A 로 읽음 ·
  * 공집합을 한 번 뺌 · S 의 부분집합을 모두 셈. 묶음 X 에 더하는 판단은 ② 이고, 빼면 2^{n(S)−n(B)} 가 나온다(`drop`).
+ *
+ * 재검토 HC20204a(결정 7 · 8 · 붙임 1 의 15 · 16): 정답 2^k 옆의 2^k − 1(«공집합을 뺌»)은 정답을 드러내 뺐다. 대신 실제로
+ * 나오는 잘못 둘 — A∩X=B 를 X=B 로 읽음(1) · 곱하지 않고 자유로운 원소의 개수만 답함 — 을 더했다. 오답은 2 의 거듭제곱인
+ * 값을 앞에 두어, 풀지 않고 지워지는 보기(2 의 거듭제곱이 아닌 수)가 하나를 넘지 않게 고른다. 정답 자리는 문항마다 적는다.
  */
 import { int, need, res } from "../../check";
 import { aim, seat } from "../../more";
 import { spec, type HighCase, type Wrong } from "../../spec";
-import { spread } from "../../common1/grid";
 import { divisors, loose, span, within } from "./sets";
 
 const KEY = "intersection-count-x";
 /** [n, g, m] — A 는 n 의 양의 약수, B 는 g 의 양의 약수, S 는 m 이하의 자연수 */
-type Args = [n: number, g: number, m: number];
-const setsOf = (n: number, g: number, m: number) => ({ A: divisors(n), B: divisors(g), S: span(1, m) });
+type Args = [n: number, g: number, m: number, at?: number];
+const setsOf = (n: number, g: number, m: number) => ({
+  A: divisors(n),
+  B: divisors(g),
+  S: span(1, m),
+});
 function slips(n: number, g: number, m: number) {
   const { A, B, S } = setsOf(n, g, m);
   const [s, a, b] = [S.length, A.length, B.length];
+  // 차례: 2 의 거듭제곱인 값이 먼저(`aim` 은 정답보다 작은 것 · 큰 것을 이 차례대로 고른다)
   return [
-    { v: 2 ** (s - b), why: "$A$의 원소 가운데 $B$에 없는 것도 $X$에 넣어도 된다고 보았다." },
-    { v: 2 ** (s - a + b), why: "$B$의 원소도 $X$에 넣어도 되고 넣지 않아도 된다고 보았다." },
+    {
+      v: 2 ** (s - b),
+      why: "$A$의 원소 가운데 $B$에 없는 것도 $X$에 넣어도 된다고 보았다.",
+    },
+    {
+      v: 2 ** (s - a + b),
+      why: "$B$의 원소도 $X$에 넣어도 되고 넣지 않아도 된다고 보았다.",
+    },
     { v: 2 ** (a - b), why: "$B\\subset X\\subset A$인 $X$만 세었다." },
-    { v: 2 ** (s - a) - 1, why: "$X$는 $B$의 원소를 가져 공집합이 될 수 없는데 공집합을 빼듯 $1$을 뺐다." },
-    { v: 2 * (s - a), why: "원소마다 두 가지인 경우의 수를 곱하지 않고 더했다." },
-    { v: 2 ** s, why: "$A\\cap X=B$를 따지지 않고 $S$의 부분집합을 모두 세었다." },
+    {
+      v: 2 ** s,
+      why: "$A\\cap X=B$를 따지지 않고 $S$의 부분집합을 모두 세었다.",
+    },
+    { v: 1, why: "$A\\cap X=B$를 $X=B$로 읽어 $X$가 하나뿐이라고 보았다." },
+    {
+      v: 2 * (s - a),
+      why: "원소마다 두 가지인 경우의 수를 곱하지 않고 더했다.",
+    },
+    {
+      v: s - a,
+      why: `원소마다 두 가지인 경우를 곱하지 않고 자유로운 원소의 개수 $${s - a}$를 답했다.`,
+    },
   ];
 }
 const distinct = (n: number, g: number, m: number) => {
@@ -68,17 +92,25 @@ export const intersectionCountX = spec<Args>({
     "세 집합 $S=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$, $A=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 양의 약수}\\}$에 대하여 집합 $S$의 부분집합 $X$ 가운데 $A\\cap X=B$를 만족시키는 것의 개수는?",
   args: [],
   more: {
-    domain: "m 은 7 ~ 12, n 은 m 이하이고 양의 약수가 셋 이상, g 는 n 의 약수로 1 < g < n",
+    domain:
+      "m 은 7 ~ 12, n 은 m 이하이고 양의 약수가 셋 이상, g 는 n 의 약수로 1 < g < n",
     when: "A 에 없는 S 의 원소가 둘 이상이고, A 의 원소 가운데 B 에 없는 것이 있다. 흔한 잘못의 개수 다섯 가운데 서로 다르고 정답과 다른 것이 넷 이상이다.",
     branch: "B 의 원소가 둘 / 셋 이상",
     load: "S 의 원소 열두 개 이하",
-    each: () => {
-      const out: Args[] = [];
-      for (const m of span(7, 12))
-        for (const n of span(4, m).filter((x) => divisors(x).length >= 3))
-          for (const g of divisors(n).filter((x) => x > 1 && x < n)) out.push([n, g, m]);
-      return spread(out, KEY);
-    },
+    // 열 문항과 정답 자리(정답보다 작은 오답의 수). 정답보다 큰 잘못이 문항마다 셋 이하라 ① 에는 설 수 없다 —
+    // ② 셋 · ③ 셋 · ④ 둘 · ⑤ 둘. ⑤ 에 두는 둘은 정답보다 작은 잘못 넷이 모두 2 의 거듭제곱이다.
+    each: (): Args[] => [
+      [8, 4, 12, 4],
+      [10, 5, 11, 3],
+      [12, 6, 12, 2],
+      [4, 2, 7, 1],
+      [8, 4, 8, 4],
+      [8, 2, 12, 3],
+      [12, 4, 12, 2],
+      [9, 3, 9, 2],
+      [8, 4, 9, 1],
+      [4, 2, 10, 1],
+    ],
     test: (n, g, m) => {
       const { A, B, S } = setsOf(n, g, m);
       if (!within(B, A) || !within(A, S)) return "포함 관계가 아니다";
@@ -105,7 +137,7 @@ export const intersectionCountX = spec<Args>({
   check: (slots) => check(slots),
 });
 
-function build(n: number, g: number, m: number): HighCase {
+function build(n: number, g: number, m: number, at?: number): HighCase {
   const { A, B, S } = setsOf(n, g, m);
   const out = A.filter((x) => !B.includes(x));
   const free = S.filter((x) => !A.includes(x));
@@ -125,6 +157,6 @@ function build(n: number, g: number, m: number): HighCase {
       ],
       wrong,
     },
-    seat([n, g, m]),
+    at ?? seat([n, g, m]),
   );
 }

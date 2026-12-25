@@ -7,6 +7,8 @@
  *
  * 공집합의 경우를 빠뜨림 · 왼쪽 끝을 견주지 않음 · a=ma+q 일 때도 공집합으로 봄 — 셋 다 정답과 다른 개수를 낸다(`test`).
  * (A 의 왼쪽 끝을 «a+p» 로 두면 지면 검사가 `p≤x≤m…` 를 거꾸로 된 겹부등식으로 읽는다 — 왼쪽 끝은 a 그대로 둔다.)
+ *
+ * 재검토 HC20204a(붙임 2 의 16): 값이 하나뿐인 경우는 «a 는 1 의 1 개» 대신 «a 는 1 뿐이므로 1 개»로 쓴다.
  */
 import { int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
@@ -61,7 +63,14 @@ function check(slots: readonly string[]) {
   const emp = ok.filter((a) => a < e);
   const rest = ok.filter((a) => a >= e);
   need(rest.length > 0);
-  return res(ok.length, emp.length, rest[0]!, rest[rest.length - 1]!, rest.length, ok.length);
+  return res(
+    ok.length,
+    emp.length,
+    rest[0]!,
+    rest[rest.length - 1]!,
+    rest.length,
+    ok.length,
+  );
 }
 
 export const unionEqualsBInterval = spec<Args>({
@@ -88,9 +97,12 @@ export const unionEqualsBInterval = spec<Args>({
     each: () => {
       const out: Args[] = [];
       for (const m of [2, 3])
-        for (const q of span(-12, -2).filter((y) => -y % (m - 1) === 0 && -y / (m - 1) >= 2))
+        for (const q of span(-12, -2).filter(
+          (y) => -y % (m - 1) === 0 && -y / (m - 1) >= 2,
+        ))
           for (const s of span(3, 16).filter((y) => y > -q / (m - 1)))
-            for (const t of span(s + 2, 18).filter((y) => (y - q) % m === 0)) out.push([m, q, s, t]);
+            for (const t of span(s + 2, 18).filter((y) => (y - q) % m === 0))
+              out.push([m, q, s, t]);
       return spread(out, KEY);
     },
     test: (...x) => {
@@ -98,7 +110,8 @@ export const unionEqualsBInterval = spec<Args>({
       if (hi < lo) return "공집합이 아닌 경우에 자연수가 없다";
       const { total } = parts(...x);
       if (total > 12) return "개수가 많다";
-      if (Object.values(errorsH6(...x)).includes(total)) return "오류대로 풀어도 같은 개수";
+      if (Object.values(errorsH6(...x)).includes(total))
+        return "오류대로 풀어도 같은 개수";
       return loose(build(...x), (s) => check(s));
     },
     count: 10,
@@ -108,7 +121,9 @@ export const unionEqualsBInterval = spec<Args>({
     drop: (...x) => `$${errorsH6(...x).noEmpty}$`,
     audit: (...x) => {
       const [m, q, s, t] = x;
-      if (check([m, q, -(s + t), s * t].map(String)).answer !== parts(...x).total)
+      if (
+        check([m, q, -(s + t), s * t].map(String)).answer !== parts(...x).total
+      )
         return "자연수 a 마다 따져 센 개수가 다르다";
       return false;
     },
@@ -117,6 +132,11 @@ export const unionEqualsBInterval = spec<Args>({
   check: (slots) => check(slots),
 });
 
+/** 자연수 a 의 목록과 개수 — 하나뿐이면 «… 뿐이므로 1 개» */
+const say = (xs: readonly number[], n: number) =>
+  xs.length === 1
+    ? `$${xs[0]}$뿐이므로 $${n}$개`
+    : `$${xs.join(", ")}$의 $${n}$개`;
 function build(...x: Args): HighCase {
   const [m, q, s, t] = x;
   const { e, lo, hi } = bounds(...x);
@@ -131,8 +151,8 @@ function build(...x: Args): HighCase {
     steps: [
       `$x^2${signed(-(s + t))}x${signed(s * t)}=${fac(s)}${fac(t)}\\le 0$이므로 $B$의 원소는 $${s}\\le x\\le ${t}$인 실수이다.`,
       "$A\\cup B=B$이므로 $A\\subset B$이다.",
-      `$a>${m}a${signed(q)}$, 곧 $a<${e}$이면 $A=\\varnothing$이고, 공집합은 모든 집합의 부분집합이므로 조건을 만족시킨다. 이때 자연수 $a$는 $${first.join(", ")}$의 $${empty}$개이다.`,
-      `$a\\ge ${e}$이면 $A$는 공집합이 아니므로 $${s}\\le a$, $${m}a${signed(q)}\\le ${t}$이어야 한다. 곧 $a\\ge ${lo}$, $a\\le ${hi}$이다. $${e}\\le a<${lo}$인 $a$는 $A$의 왼쪽 끝이 $${s}$보다 작아 버린다. 이때 자연수 $a$는 $${second.join(", ")}$의 $${full}$개이다.`,
+      `$a>${m}a${signed(q)}$, 곧 $a<${e}$이면 $A=\\varnothing$이고, 공집합은 모든 집합의 부분집합이므로 조건을 만족시킨다. 이때 자연수 $a$는 ${say(first, empty)}이다.`,
+      `$a\\ge ${e}$이면 $A$는 공집합이 아니므로 $${s}\\le a$, $${m}a${signed(q)}\\le ${t}$이어야 한다. 곧 $a\\ge ${lo}$, $a\\le ${hi}$이다. $${e}\\le a<${lo}$인 $a$는 $A$의 왼쪽 끝이 $${s}$보다 작아 버린다. 이때 자연수 $a$는 ${say(second, full)}이다.`,
       `따라서 자연수 $a$의 개수는 $${empty}+${full}=${total}$이다.`,
     ],
   };

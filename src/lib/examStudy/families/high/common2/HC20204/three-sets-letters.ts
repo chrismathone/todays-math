@@ -28,9 +28,15 @@ const candidates = (x: Args): Cand[] => {
   const [s, t] = x;
   const rs = Math.sqrt(s);
   const rt = Math.sqrt(t);
-  return [setsAt(x, -rs, t), setsAt(x, rs, t), setsAt(x, -rt, s), setsAt(x, rt, s)];
+  return [
+    setsAt(x, -rs, t),
+    setsAt(x, rs, t),
+    setsAt(x, -rt, s),
+    setsAt(x, rt, s),
+  ];
 };
-const distinctEls = (c: Cand) => [c.A, c.B, c.C].every((S) => new Set(S).size === S.length);
+const distinctEls = (c: Cand) =>
+  [c.A, c.B, c.C].every((S) => new Set(S).size === S.length);
 /** 후보가 어긋나면 [더 들어간 원소, 깨지는 교집합] */
 const fault = (x: Args, c: Cand): [number, "AB" | "BC"] | null => {
   const [s, t] = x;
@@ -45,9 +51,14 @@ const valid = (x: Args) => candidates(x).filter((c) => fault(x, c) === null);
 const extras = (x: Args, right: Cand): Wrong[] => {
   const [s, t] = x;
   const k = right.a * right.a === s ? s : t;
-  const out: Wrong[] = [[k + right.b, `$a^2=${k}$을 제곱근을 구하지 않고 $a=${k}$로 풀었다.`]];
+  const out: Wrong[] = [
+    [k + right.b, `$a^2=${k}$에서 제곱근을 구하지 않고 $a=${k}$로 놓았다.`],
+  ];
   if (k % 2 === 0)
-    out.push([k / 2 + right.b, `$a^2$을 $2a$로 보아 $2a=${k}$, 곧 $a=${k / 2}$로 풀었다.`]);
+    out.push([
+      k / 2 + right.b,
+      `$a^2$을 $2a$로 보아 $2a=${k}$, 곧 $a=${k / 2}$로 풀었다.`,
+    ]);
   return out;
 };
 const pairOk = (x: Args) => {
@@ -72,7 +83,8 @@ function check(slots: readonly string[]) {
       if (![A, B, C].every((S) => new Set(S).size === S.length)) continue;
       const ab = A.filter((y) => B.includes(y));
       const bc = B.filter((y) => C.includes(y));
-      if (ab.length === 1 && ab[0] === s && bc.length === 1 && bc[0] === t) found.push([a, b]);
+      if (ab.length === 1 && ab[0] === s && bc.length === 1 && bc[0] === t)
+        found.push([a, b]);
     }
   need(found.length === 1, "a, b 가 하나로 정해지지 않습니다.");
   const [a, b] = found[0]!;
@@ -95,7 +107,8 @@ export const threeSetsLetters = spec<Args>({
     "세 집합 $A=\\{@, a+@\\}$, $B=\\{@, a^2, b\\}$, $C=\\{@, b+@\\}$에 대하여 $A\\cap B=\\{@\\}$, $B\\cap C=\\{@\\}$일 때, $a+b$의 값은? (단, $a$, $b$는 실수이다.)",
   args: [],
   more: {
-    domain: "s, t 는 1, 4, 9, 16, 25 가운데 서로 다른 두 수, w 는 −10 ~ 20 의 0 이 아닌 정수로 s, t 가 아님, p, q 는 −12 ~ 12(0 이 아님)",
+    domain:
+      "s, t 는 1, 4, 9, 16, 25 가운데 서로 다른 두 수, w 는 −10 ~ 20 의 0 이 아닌 정수로 s, t 가 아님, p, q 는 −12 ~ 12(0 이 아님)",
     when: "후보 넷의 세 집합이 모두 서로 다른 원소를 가지고, 두 교집합을 모두 만족시키는 후보가 꼭 하나이다. 버리는 후보 가운데 A∩B 를 깨는 것과 B∩C 를 깨는 것이 모두 있다. 후보 넷의 a+b 가 서로 다르고, 흔한 잘못 둘 가운데 후보와 다른 값이 있다.",
     branch: "a²=s, b=t / a²=t, b=s",
     load: "후보 넷, 교집합 둘",
@@ -103,7 +116,9 @@ export const threeSetsLetters = spec<Args>({
       const out: Args[] = [];
       for (const s of SQUARES)
         for (const t of SQUARES.filter((y) => y !== s))
-          for (const w of span(-10, 20).filter((y) => y !== 0 && y !== s && y !== t))
+          for (const w of span(-10, 20).filter(
+            (y) => y !== 0 && y !== s && y !== t,
+          ))
             for (const p of span(-12, 12).filter((y) => y !== 0))
               for (const q of span(-12, 12).filter((y) => y !== 0)) {
                 const x: Args = [s, t, w, p, q];
@@ -114,7 +129,11 @@ export const threeSetsLetters = spec<Args>({
     test: (...x) => {
       if (!pairOk(x)) return "후보가 하나로 남지 않는다";
       // 버리는 후보 셋 가운데 두 교집합을 각각 깨는 것이 모두 있어야 «두 조건을 함께 본다»가 산다.
-      const kinds = new Set(candidates(x).map((c) => fault(x, c)?.[1]).filter(Boolean));
+      const kinds = new Set(
+        candidates(x)
+          .map((c) => fault(x, c)?.[1])
+          .filter(Boolean),
+      );
       if (kinds.size < 2) return "한 교집합만 보아도 후보가 하나로 남는다";
       return loose(build(...x), (s) => check(s));
     },
@@ -128,7 +147,8 @@ export const threeSetsLetters = spec<Args>({
     },
     audit: (...x) => {
       const right = valid(x)[0]!;
-      if (check(build(...x).slots!.map(String)).answer !== right.a + right.b) return "짝을 모두 넣어 본 값이 다르다";
+      if (check(build(...x).slots!.map(String)).answer !== right.a + right.b)
+        return "짝을 모두 넣어 본 값이 다르다";
       return false;
     },
   },
@@ -141,7 +161,8 @@ function build(...x: Args): HighCase {
   const cs = candidates(x);
   const right = cs.find((c) => fault(x, c) === null)!;
   const sq = (c: Cand) => c.a * c.a === s;
-  const where = (f: [number, "AB" | "BC"]) => (f[1] === "AB" ? "$A$, $B$" : "$B$, $C$");
+  const where = (f: [number, "AB" | "BC"]) =>
+    f[1] === "AB" ? "$A$, $B$" : "$B$, $C$";
   const say = (c: Cand) => {
     const f = fault(x, c);
     const st = (xs: number[]) => roster([...xs].sort((m, n) => m - n));
@@ -153,10 +174,14 @@ function build(...x: Args): HighCase {
     .filter((c) => c !== right)
     .map((c) => {
       const f = fault(x, c)!;
-      return [c.a + c.b, `$a=${c.a}$, $b=${c.b}$일 때 $${f[0]}$도 ${where(f)}에 함께 속하는 것을 확인하지 않았다.`] as Wrong;
+      return [
+        c.a + c.b,
+        `$a=${c.a}$, $b=${c.b}$일 때 $${f[0]}$도 ${where(f)}에 함께 속하는 것을 확인하지 않았다.`,
+      ] as Wrong;
     });
   const sums = cs.map((c) => c.a + c.b);
-  for (const e of extras(x, right)) if (!sums.includes(e[0] as number)) wrong.push(e);
+  for (const e of extras(x, right))
+    if (!sums.includes(e[0] as number)) wrong.push(e);
   return aim(
     {
       branch: sq(right) ? "a²=s, b=t" : "a²=t, b=s",

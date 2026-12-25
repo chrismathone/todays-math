@@ -22,10 +22,18 @@ type Args = [form: number, n: number, m: number, d: number, L: number];
 const isPrime = (x: number) => x > 1 && span(2, x - 1).every((y) => x % y);
 const XS = span(1, 60);
 /** C 의 조건 — 꼴 0 은 홀수, 꼴 1 은 d 의 배수. `upTo` 면 «L 이하»로 읽은 잘못 */
-const inCOf = (form: number, d: number, L: number, upTo = false) => (x: number) =>
-  (form === 0 ? x % 2 === 1 : x % d === 0) && (upTo ? x <= L : x < L);
+const inCOf =
+  (form: number, d: number, L: number, upTo = false) =>
+  (x: number) =>
+    (form === 0 ? x % 2 === 1 : x % d === 0) && (upTo ? x <= L : x < L);
 type Sets = { A: number[]; B: number[]; C: number[] };
-const setsOf = (form: number, n: number, m: number, d: number, L: number): Sets => ({
+const setsOf = (
+  form: number,
+  n: number,
+  m: number,
+  d: number,
+  L: number,
+): Sets => ({
   A: divisors(n),
   B: span(2, m - 1).filter(isPrime),
   C: XS.filter(inCOf(form, d, L)),
@@ -63,7 +71,13 @@ function slips(form: number, n: number, m: number, d: number, L: number) {
       again: XS.filter((x) => (inA(x) || inB(x)) && x % 2 === 1 && x <= L),
     });
     out.push({
-      v: inter(union(S.A.filter((x) => x !== n), S.B), S.C),
+      v: inter(
+        union(
+          S.A.filter((x) => x !== n),
+          S.B,
+        ),
+        S.C,
+      ),
       why: `$${n}$ 자신을 $${n}$의 양의 약수에서 빠뜨렸다.`,
       again: XS.filter((x) => ((inA(x) && x !== n) || inB(x)) && inC(x)),
     });
@@ -84,7 +98,10 @@ function slips(form: number, n: number, m: number, d: number, L: number) {
       again: XS.filter((x) => inA(x) && inB(x)),
     });
     out.push({
-      v: inter(S.A.filter((x) => x !== n), union(S.B, S.C)),
+      v: inter(
+        S.A.filter((x) => x !== n),
+        union(S.B, S.C),
+      ),
       why: `$${n}$ 자신을 $${n}$의 양의 약수에서 빠뜨렸다.`,
       again: XS.filter((x) => inA(x) && x !== n && (inB(x) || inC(x))),
     });
@@ -112,20 +129,27 @@ function check(slots: readonly string[], form: number) {
   const d = form === 0 ? 2 : v[3]!;
   need(n > 1 && m > 2 && d > 1 && L > d);
   // 다른 길: 1 ~ 60 의 정수마다 세 조건을 따져 원소를 고른다.
-  const prime = (x: number) => x > 1 && Array.from({ length: x - 2 }, (_, i) => i + 2).every((y) => x % y);
+  const prime = (x: number) =>
+    x > 1 && Array.from({ length: x - 2 }, (_, i) => i + 2).every((y) => x % y);
   const xs = Array.from({ length: 60 }, (_, i) => i + 1);
   const inA = (x: number) => n % x === 0;
   const inB = (x: number) => prime(x) && x < m;
   const inC = (x: number) => (form === 0 ? x % 2 === 1 : x % d === 0) && x < L;
-  const out = xs.filter((x) => (form === 0 ? (inA(x) || inB(x)) && inC(x) : inA(x) && (inB(x) || inC(x))));
+  const out = xs.filter((x) =>
+    form === 0 ? (inA(x) || inB(x)) && inC(x) : inA(x) && (inB(x) || inC(x)),
+  );
   need(out.length > 0);
-  return res(st(out), [...xs.filter(inA), ...xs.filter(inB), ...xs.filter(inC)]);
+  return res(st(out), [
+    ...xs.filter(inA),
+    ...xs.filter(inB),
+    ...xs.filter(inC),
+  ]);
 }
 
 export const threeSetRoster = spec<Args>({
   key: KEY,
   format: "객관식",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "세 집합의 합집합과 교집합을 원소나열법으로",
   ability: "calculation",
   plan: "세 집합을 조건대로 나열하고, 괄호 안의 연산을 먼저 한 뒤 바깥의 연산을 한다.",
@@ -138,7 +162,8 @@ export const threeSetRoster = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "n 은 12 ~ 40 의 양의 약수가 다섯 이상인 수, m 은 7 ~ 19 의 소수, 꼴 0 의 L 은 9 ~ 25 의 홀수, 꼴 1 의 d 는 2 ~ 5 · L 은 d 의 배수로 10 ~ 30",
+    domain:
+      "n 은 12 ~ 40 의 양의 약수가 다섯 이상인 수, m 은 7 ~ 19 의 소수, 꼴 0 의 L 은 9 ~ 25 의 홀수, 꼴 1 의 d 는 2 ~ 5 · L 은 d 의 배수로 10 ~ 30",
     when: "답의 원소가 둘 이상이다. 세 집합 가운데 어느 것을 지워도 답이 바뀐다(세 집합이 모두 답에 닿는다). 서로 다른 오답 넷이 있다.",
     branch: "(A∪B)∩C / A∩(B∪C)",
     load: "세 집합의 원소 모두 스물 개 이하",
@@ -146,9 +171,11 @@ export const threeSetRoster = spec<Args>({
       const out: Args[] = [];
       for (const n of span(12, 40).filter((x) => divisors(x).length >= 5))
         for (const m of span(7, 19).filter(isPrime)) {
-          for (const L of span(9, 25).filter((x) => x % 2 === 1)) out.push([0, n, m, 2, L]);
+          for (const L of span(9, 25).filter((x) => x % 2 === 1))
+            out.push([0, n, m, 2, L]);
           for (const d of [2, 3, 4, 5])
-            for (const L of span(10, 30).filter((x) => x % d === 0)) out.push([1, n, m, d, L]);
+            for (const L of span(10, 30).filter((x) => x % d === 0))
+              out.push([1, n, m, d, L]);
         }
       return spread(out, KEY);
     },
@@ -169,11 +196,14 @@ export const threeSetRoster = spec<Args>({
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const S = setsOf(...a);
-      return [`three:${a[0]}|${S.A.join(",")}|${S.B.join(",")}|${S.C.join(",")}`];
+      return [
+        `three:${a[0]}|${S.A.join(",")}|${S.B.join(",")}|${S.C.join(",")}`,
+      ];
     },
     audit: (...a) => {
       for (const s of slips(...a))
-        if (!sameSet(s.v, s.again)) return `오답 설명대로 다시 만든 집합이 보기와 다르다: ${s.why}`;
+        if (!sameSet(s.v, s.again))
+          return `오답 설명대로 다시 만든 집합이 보기와 다르다: ${s.why}`;
       return false;
     },
   },

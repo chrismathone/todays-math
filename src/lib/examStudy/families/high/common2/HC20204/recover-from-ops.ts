@@ -13,7 +13,16 @@
 import { int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
 import { spread } from "../../common1/grid";
-import { divisors, inter, loose, multiplesBelow, roster, span, sum, union } from "./sets";
+import {
+  divisors,
+  inter,
+  loose,
+  multiplesBelow,
+  roster,
+  span,
+  sum,
+  union,
+} from "./sets";
 
 const KEY = "recover-from-ops";
 /** [꼴, m, n, g] — 꼴 0 은 n, g 가 약수의 기준, 꼴 1 은 n=d, g=e 가 배수의 기준 */
@@ -22,7 +31,10 @@ const setsOf = (form: number, m: number, n: number, g: number) => {
   const U = span(1, m);
   const A = form === 0 ? divisors(n) : multiplesBelow(n, m + 1);
   const I = form === 0 ? divisors(g) : multiplesBelow(g, m + 1);
-  const B = union(U.filter((x) => !A.includes(x)), I);
+  const B = union(
+    U.filter((x) => !A.includes(x)),
+    I,
+  );
   return { U, A, I, B };
 };
 export function errorsM1(...x: Args) {
@@ -34,7 +46,12 @@ export function errorsM1(...x: Args) {
     allU: sum(U),
     onlyI: sum(I),
     // 꼴 0: n 자신을 약수에서 빠뜨려 n 이 «A 에 없는 원소»로 B 에 들어감 · 꼴 1: m 이 A 에서 빠져 B 에 들어감
-    edge: form === 0 ? sum(B) + n : A.includes(m) && !I.includes(m) ? sum(B) + m : sum(B),
+    edge:
+      form === 0
+        ? sum(B) + n
+        : A.includes(m) && !I.includes(m)
+          ? sum(B) + m
+          : sum(B),
   };
 }
 
@@ -63,7 +80,7 @@ function check(slots: readonly string[], form: number) {
 export const recoverFromOps = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "심화중",
+  difficulty: "응용",
   title: "합집합과 교집합으로 집합 정하기",
   ability: "reasoning",
   plan: "A∪B 의 원소 가운데 A 에 없는 것은 B 에 넣고, A 의 원소는 A∩B 에 있는 것만 B 에 넣어 B 를 정한 뒤 원소를 더한다.",
@@ -77,7 +94,8 @@ export const recoverFromOps = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "m 은 8 ~ 12. 꼴 0 의 n 은 m 이하이고 양의 약수가 넷 이상, g 는 n 의 약수로 1<g<n. 꼴 1 의 d 는 2 또는 3, e 는 d 의 배수로 d<e≤m",
+    domain:
+      "m 은 8 ~ 12. 꼴 0 의 n 은 m 이하이고 양의 약수가 넷 이상, g 는 n 의 약수로 1<g<n. 꼴 1 의 d 는 2 또는 3, e 는 d 의 배수로 d<e≤m",
     when: "A∩B 가 A 의 원소를 둘 이상 남긴다(B 에 들지 않는 A 의 원소가 있다). A 에 없는 A∪B 의 원소가 셋 이상이다. 흔한 오류의 합이 모두 정답과 다르다.",
     branch: "약수 / 배수",
     load: "원소 열두 개 이하",
@@ -85,18 +103,23 @@ export const recoverFromOps = spec<Args>({
       const out: Args[] = [];
       for (const m of span(8, 12)) {
         for (const n of span(6, m).filter((y) => divisors(y).length >= 4))
-          for (const g of divisors(n).filter((y) => y > 1 && y < n)) out.push([0, m, n, g]);
+          for (const g of divisors(n).filter((y) => y > 1 && y < n))
+            out.push([0, m, n, g]);
         for (const d of [2, 3])
-          for (const e of span(2 * d, m).filter((y) => y % d === 0)) out.push([1, m, d, e]);
+          for (const e of span(2 * d, m).filter((y) => y % d === 0))
+            out.push([1, m, d, e]);
       }
       return spread(out, KEY);
     },
     test: (...x) => {
       const { U, A, I, B } = setsOf(...x);
-      if (A.filter((y) => !I.includes(y)).length < 2) return "B 에 들지 않는 A 의 원소가 둘보다 적다";
-      if (U.filter((y) => !A.includes(y)).length < 3) return "A 에 없는 원소가 셋보다 적다";
+      if (A.filter((y) => !I.includes(y)).length < 2)
+        return "B 에 들지 않는 A 의 원소가 둘보다 적다";
+      if (U.filter((y) => !A.includes(y)).length < 3)
+        return "A 에 없는 원소가 셋보다 적다";
       if (inter(A, B).length !== I.length) return "교집합이 맞지 않는다";
-      if (Object.values(errorsM1(...x)).includes(sum(B))) return "오류대로 풀어도 같은 합";
+      if (Object.values(errorsM1(...x)).includes(sum(B)))
+        return "오류대로 풀어도 같은 합";
       return loose(build(...x), (s, f) => check(s, f));
     },
     count: 10,

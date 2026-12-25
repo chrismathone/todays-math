@@ -10,18 +10,24 @@
  * 심화상의 얽힘으로 m∈X 를 더했다.
  * 흔한 오류(m∈X 를 빠뜨림 · m 의 갈래를 C 와 상관없이 하나로 · 원소마다 두 갈래로 2ⁿ · 교집합의 조건을 빠뜨린 3ⁿ)가
  * 모두 정답과 다르다.
+ *
+ * 재검토 HC20204a(붙임 2 의 17): 지수 1 은 쓰지 않는다(3^{1} → 3).
  */
 import { int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
 import { spread } from "../../common1/grid";
 import { divisors, loose, roster, span } from "./sets";
 
+/** 거듭제곱 — 지수가 1 이면 밑만 */
+const pw = (b: number, e: number) => (e === 1 ? `${b}` : `${b}^{${e}}`);
 const KEY = "pairs-union-intersection";
 /** [꼴, n, k, m] — 꼴 0 의 k 는 d(배수), 꼴 1 의 k 는 N(약수). m∈X */
 type Args = [form: number, n: number, k: number, m: number];
 
 const cOf = (form: number, n: number, k: number) =>
-  form === 0 ? span(1, n).filter((x) => x % k === 0) : divisors(k).filter((x) => x <= n);
+  form === 0
+    ? span(1, n).filter((x) => x % k === 0)
+    : divisors(k).filter((x) => x <= n);
 const countOf = (n: number, c: number, inC: boolean) =>
   inC ? 3 ** (c - 1) * 2 ** (n - c + 1) : 3 ** c * 2 ** (n - c - 1);
 export function errorsT3(n: number, c: number, inC: boolean) {
@@ -38,12 +44,15 @@ function check(slots: readonly string[], form: number) {
   need(n >= 2 && n <= 10 && k >= 1 && m >= 1 && m <= n);
   // 다른 길: A 의 부분집합을 비트로 두고 순서쌍 (X, Y) 를 모두 세어 본다.
   let C = 0;
-  for (let x = 1; x <= n; x++) if (form === 0 ? x % k === 0 : k % x === 0) C |= 1 << (x - 1);
+  for (let x = 1; x <= n; x++)
+    if (form === 0 ? x % k === 0 : k % x === 0) C |= 1 << (x - 1);
   const full = (1 << n) - 1;
   const M = 1 << (m - 1);
   let count = 0;
   for (let X = 0; X <= full; X++)
-    if (X & M) for (let Y = 0; Y <= full; Y++) if ((X | Y) === full && (X & Y & ~C) === 0) count++;
+    if (X & M)
+      for (let Y = 0; Y <= full; Y++)
+        if ((X | Y) === full && (X & Y & ~C) === 0) count++;
   let c = 0;
   for (let b = C; b; b &= b - 1) c++;
   return res(count, c, n - c);
@@ -66,7 +75,8 @@ export const pairsUnionIntersection = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "n 은 4 ~ 8, m 은 1 ~ n. 꼴 0 의 d 는 2 ~ 4, 꼴 1 의 N 은 4 ~ n. C 와 A 가 겹치는 원소는 둘 이상, C 밖의 A 의 원소도 둘 이상",
+    domain:
+      "n 은 4 ~ 8, m 은 1 ~ n. 꼴 0 의 d 는 2 ~ 4, 꼴 1 의 N 은 4 ~ n. C 와 A 가 겹치는 원소는 둘 이상, C 밖의 A 의 원소도 둘 이상",
     when: "흔한 오류 다섯의 개수가 모두 정답과 다르다. 답은 1000 이하.",
     branch: "m 이 C 에 속한다 / 속하지 않는다",
     load: "원소 여덟 개 이하",
@@ -85,7 +95,8 @@ export const pairsUnionIntersection = spec<Args>({
       if (c < 2 || n - c < 2) return "C 의 원소나 C 밖의 원소가 둘보다 적다";
       const right = countOf(n, c, C.includes(m));
       if (right > 1000) return "답이 크다";
-      if (Object.values(errorsT3(n, c, C.includes(m))).includes(right)) return "오류대로 세어도 같은 개수";
+      if (Object.values(errorsT3(n, c, C.includes(m))).includes(right))
+        return "오류대로 세어도 같은 개수";
       return loose(build(form, n, k, m), (s, f) => check(s, f));
     },
     count: 10,
@@ -97,7 +108,10 @@ export const pairsUnionIntersection = spec<Args>({
     audit: (form, n, k, m) => {
       const C = cOf(form, n, k);
       const b = build(form, n, k, m);
-      if (check(b.slots!.map(String), form).answer !== countOf(n, C.length, C.includes(m)))
+      if (
+        check(b.slots!.map(String), form).answer !==
+        countOf(n, C.length, C.includes(m))
+      )
         return "순서쌍을 모두 센 개수가 다르다";
       return false;
     },
@@ -120,8 +134,8 @@ function build(form: number, n: number, k: number, m: number): HighCase {
   const list = (xs: number[]) => xs.map((x) => `$${x}$`).join(", ");
   const [c3, c2] = inC ? [c - 1, n - c] : [c, n - c - 1];
   const prod = inC
-    ? `$3^{${c3}}\\times 2^{${c2}}\\times 2=${3 ** c3}\\times ${2 ** c2}\\times 2=${answer}$`
-    : `$3^{${c3}}\\times 2^{${c2}}=${3 ** c3}\\times ${2 ** c2}=${answer}$`;
+    ? `$${pw(3, c3)}\\times ${pw(2, c2)}\\times 2=${3 ** c3}\\times ${2 ** c2}\\times 2=${answer}$`
+    : `$${pw(3, c3)}\\times ${pw(2, c2)}=${3 ** c3}\\times ${2 ** c2}=${answer}$`;
   return {
     branch: inC ? "m 이 C 에 속한다" : "m 이 C 에 속하지 않는다",
     form,

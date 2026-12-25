@@ -11,7 +11,6 @@
  */
 import { int, need, res } from "../../check";
 import { spec, type HighCase } from "../../spec";
-import { spread } from "../../common1/grid";
 import { divisors, loose, multiplesBelow, span } from "./sets";
 
 const KEY = "count-x-size";
@@ -52,7 +51,7 @@ function check(slots: readonly string[], form: number) {
   // 꼴 0: [m, n, k] · 꼴 1: [m, m, n, k]
   const [m, n, k] = form === 0 ? [v[0]!, v[1]!, v[2]!] : [v[0]!, v[2]!, v[3]!];
   if (form === 1) need(v[1] === m, "두 자리의 m 이 다릅니다.");
-  need(m >= 4 && m <= 12 && n > 1 && k > 0);
+  need(m >= 4 && m <= 13 && n > 1 && k > 0);
   // 다른 길: U 의 부분집합을 모두 만들어 원소가 k 개이고 A 와의 합집합이 U 인 것을 센다.
   const U = Array.from({ length: m }, (_, i) => i + 1);
   const inA = (x: number) => (form === 0 ? n % x === 0 : x % n === 0);
@@ -82,24 +81,33 @@ export const countXSize = spec<Args>({
   ],
   args: [],
   more: {
-    domain: "m 은 7 ~ 12. 꼴 0 의 n 은 m 이하이고 양의 약수가 넷 이상, 꼴 1 의 n 은 2 또는 3. k 는 A 에 없는 원소의 개수보다 크고 m 보다 작다",
+    domain:
+      "m 은 7 ~ 12. 꼴 0 의 n 은 m 이하이고 양의 약수가 넷 이상, 꼴 1 의 n 은 2 또는 3. k 는 A 에 없는 원소의 개수보다 크고 m 보다 작다",
     when: "A 에서 고르는 개수 k−f 가 1 이상 n(A)−1 이하이다. 답이 3 이상 100 이하이다. 흔한 오류 셋의 개수가 모두 정답과 다르다.",
     branch: "약수 / 배수",
     load: "원소 열두 개 이하, 조합 한 번",
-    each: () => {
-      const out: Args[] = [];
-      for (const m of span(7, 12)) {
-        for (const n of span(6, m).filter((y) => divisors(y).length >= 4))
-          for (const k of span(1, m - 1)) out.push([0, m, n, k]);
-        for (const n of [2, 3]) for (const k of span(1, m - 1)) out.push([1, m, n, k]);
-      }
-      return spread(out, KEY);
-    },
+    // 재검토 HC20204a(결정 12 · 붙임 2 의 2): A 의 원소의 개수와 A 에 없는 U 의 원소의 개수가 같으면 A∪X=U 를 «X 가 A 를
+    // 품는다»로 거꾸로 읽어도 답이 같다 — 200 · 202 는 U 를 13 이하의 자연수로(A 여섯 · 그 밖 일곱), X 의 원소의 개수를
+    // 10 · 12 로 바꾼다(답 20 · 6 그대로, 거꾸로 읽으면 35 · 7). 열 문항을 적는다.
+    each: (): Args[] => [
+      [0, 12, 12, 10],
+      [1, 11, 2, 9],
+      [0, 7, 6, 6],
+      [1, 13, 2, 10],
+      [0, 12, 10, 9],
+      [1, 13, 2, 12],
+      [0, 12, 12, 8],
+      [1, 8, 2, 5],
+      [0, 10, 10, 8],
+      [1, 12, 2, 7],
+    ],
     test: (...x) => {
       const { a, j, total } = parts(...x);
-      if (j < 1 || j > a - 1) return "A 에서 고르는 개수가 1 이상 n(A)−1 이하가 아니다";
+      if (j < 1 || j > a - 1)
+        return "A 에서 고르는 개수가 1 이상 n(A)−1 이하가 아니다";
       if (total < 3 || total > 100) return "답이 3 ~ 100 이 아니다";
-      if (Object.values(errorsM4(...x)).includes(total)) return "오류대로 풀어도 같은 개수";
+      if (Object.values(errorsM4(...x)).includes(total))
+        return "오류대로 풀어도 같은 개수";
       return loose(build(...x), (s, f) => check(s, f));
     },
     count: 10,
@@ -111,7 +119,9 @@ export const countXSize = spec<Args>({
     // 묶음 X 에 더하는 판단 «원소의 개수 조건» — 빼면 곱의 법칙으로 센 개수
     drop: (...x) => `$${errorsM4(...x).noSize}$`,
     audit: (...x) => {
-      if (check(build(...x).slots!.map(String), x[0]).answer !== parts(...x).total)
+      if (
+        check(build(...x).slots!.map(String), x[0]).answer !== parts(...x).total
+      )
         return "부분집합을 모두 센 개수가 다르다";
       return false;
     },
