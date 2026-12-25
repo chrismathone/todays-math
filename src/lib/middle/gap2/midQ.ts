@@ -2024,6 +2024,1069 @@ const CYCLE_ROWS: readonly CycleRow[] = [
 ];
 export const CYCLE_CATALOG = fixedCatalog(CYCLE_ROWS, cycleFrom);
 
+// ───────────────────────── M1-169 물과 소금을 함께 넣어 농도가 몇 배 ─────────────────────────
+
+/** add — 물 w g 과 소금 s g 을 넣음 · evap — 물 w g 을 증발시킨 뒤 소금 s g 을 넣음 */
+type SaltRow = {
+  form: "add" | "evap";
+  B: number;
+  w: number;
+  s: number;
+  k: number;
+};
+
+const gTex = (n: number) => `$${n}\\,\\mathrm{g}$`;
+
+function saltFrom(row: SaltRow): Built {
+  const { form, B, w, s, k } = row;
+  const T = form === "add" ? B + w + s : B - w + s;
+  const den = k * T - B;
+  if (den <= 0) throw new Error("나중 농도가 서지 않는다");
+  const ans = (100 * s) / den;
+  if (!isInt(ans) || ans < 1) throw new Error("처음 농도가 자연수가 아니다");
+  if (k * ans >= 100) throw new Error("나중 농도가 100% 이상");
+  if ((ans * B) % 100 !== 0)
+    throw new Error("처음 소금의 양이 자연수가 아니다");
+  const core = "넣은 소금을 소금물 전체의 양에 더하지 않음";
+  const named: Named[] = [
+    { name: core, v: (100 * s) / (k * (T - s) - B) },
+    {
+      name:
+        form === "add"
+          ? "넣은 물을 소금물 전체의 양에 더하지 않음"
+          : "증발시킨 물을 소금물 전체의 양에서 빼지 않음",
+      v: (100 * s) / (k * (B + s) - B),
+    },
+    { name: "처음 소금물에 든 소금의 양을 답함", v: (ans * B) / 100 },
+  ];
+  const kTex = `$${k}$배`;
+  const did =
+    form === "add"
+      ? `${gTex(B)}에 물 ${gTex(w)}과 소금 ${gTex(s)}을 넣었더니`
+      : `${gTex(B)}에서 물 ${gTex(w)}을 증발시킨 뒤 소금 ${gTex(s)}을 넣었더니`;
+  const totalTex =
+    form === "add" ? `${B}+${w}+${s}=${T}` : `${B}-${w}+${s}=${T}`;
+  return finish(
+    `salt|${form}|${B}|${w}|${s}|${k}`,
+    `salt|${form}|${k}|${ans}`,
+    form,
+    ans,
+    named,
+    core,
+    `농도를 모르는 소금물 ${did} 처음 소금물 농도의 ${kTex}인 소금물이 되었다. 처음 소금물의 농도는 몇 $\\%$인지 구하시오.`,
+    [
+      `처음 소금물의 농도를 $x\\%$라 하면 처음 소금물에 든 소금은 $\\dfrac{x}{100}\\times${B}=${fracTex(B, 100)}x$ $(\\mathrm{g})$이다.`,
+      `${form === "add" ? "물과 소금을 넣은" : "물을 증발시키고 소금을 넣은"} 뒤 소금은 $\\left(${fracTex(B, 100)}x+${s}\\right)\\,\\mathrm{g}$이고, 소금물은 $${totalTex}$ $(\\mathrm{g})$이다. 넣은 소금도 소금물의 양에 들어간다.`,
+      `나중 농도는 $${k}x\\%$이므로 $${fracTex(B, 100)}x+${s}=\\dfrac{${k}x}{100}\\times${T}$이다.`,
+      `양변에 $100$을 곱하면 $${B}x+${100 * s}=${k * T}x$이므로 $${den}x=${100 * s}$, $x=${ans}$이다.`,
+      `따라서 처음 소금물의 농도는 $${ans}\\%$이다.`,
+    ],
+  );
+}
+
+const SALT_ROWS: readonly SaltRow[] = [
+  { form: "add", B: 300, w: 60, s: 40, k: 2 },
+  { form: "add", B: 200, w: 150, s: 50, k: 3 },
+  { form: "add", B: 200, w: 100, s: 50, k: 2 },
+  { form: "evap", B: 600, w: 100, s: 50, k: 2 },
+  { form: "evap", B: 500, w: 50, s: 50, k: 3 },
+  { form: "evap", B: 400, w: 50, s: 100, k: 2 },
+];
+export const SALT_CATALOG = fixedCatalog(SALT_ROWS, saltFrom);
+
+// ───────────────────────── M1-173 평행하게 여러 번 자른 직육면체의 겉넓이 ─────────────────────────
+
+/**
+ * 가로 a · 세로 b · 높이 c. 밑면(a×b)에 평행하게 자르면 한 번에 2ab 가 는다.
+ * times — 겉넓이 합이 처음의 k 배가 되는 횟수 · expr — 밑면에 n 번, 세로 · 높이 면에 m 번 → (An+B) 의 A+B
+ */
+type CutRow =
+  | { form: "times"; a: number; b: number; c: number; k: number }
+  | { form: "expr"; a: number; b: number; c: number; m: number };
+
+const cmTex = (n: number) => `$${n}\\,\\mathrm{cm}$`;
+
+function cutFrom(row: CutRow): Built {
+  const { a, b, c } = row;
+  if (a === b && b === c) throw new Error("정육면체면 치수가 하는 일이 없다");
+  const ab = a * b;
+  const bc = b * c;
+  const S0 = 2 * (ab + bc + c * a);
+  const box = `가로 ${cmTex(a)}, 세로 ${cmTex(b)}, 높이 ${cmTex(c)}인 직육면체`;
+  const S0Line = `처음 직육면체의 겉넓이는 $2\\times(${a}\\times${b}+${b}\\times${c}+${c}\\times${a})=${S0}$ $(\\mathrm{cm}^{2})$이다.`;
+  const oneCut = `밑면에 평행하게 한 번 자를 때마다 가로 ${cmTex(a)}, 세로 ${cmTex(b)}인 단면이 두 조각에 하나씩 생기므로 겉넓이의 합은 $2\\times${a}\\times${b}=${2 * ab}$ $(\\mathrm{cm}^{2})$씩 늘어난다.`;
+  if (row.form === "times") {
+    const { k } = row;
+    const grow = (k - 1) * S0;
+    if (grow % (2 * ab) !== 0) throw new Error("자른 횟수가 자연수가 아니다");
+    const ans = grow / (2 * ab);
+    const core = "한 번 자를 때 단면이 하나만 생긴다고 봄";
+    const named: Named[] = [
+      { name: core, v: grow / ab },
+      { name: "세로와 높이로 된 면의 넓이만큼 는다고 봄", v: grow / (2 * bc) },
+      { name: "늘어난 겉넓이를 답함", v: grow },
+    ];
+    return finish(
+      `cut|times|${a},${b},${c}|${k}`,
+      `cut-times|${a},${b},${c}|${k}`,
+      "times",
+      ans,
+      named,
+      core,
+      `${box}를 밑면에 평행하게 여러 번 잘라 여러 개의 직육면체로 나누었다. 나누어진 직육면체들의 겉넓이의 합이 처음 직육면체의 겉넓이의 $${k}$배가 되었을 때, 자른 횟수를 구하시오.`,
+      [
+        S0Line,
+        oneCut,
+        `겉넓이의 합이 $${k}$배가 되려면 $${S0}\\times${k - 1}=${grow}$ $(\\mathrm{cm}^{2})$만큼 늘어야 한다.`,
+        `자른 횟수를 $x$번이라 하면 $${2 * ab}x=${grow}$이므로 $x=${ans}$이다.`,
+        `따라서 자른 횟수는 $${ans}$번이다.`,
+      ],
+    );
+  }
+  const { m } = row;
+  const A = 2 * ab;
+  const Bc = S0 + 2 * bc * m;
+  const ans = A + Bc;
+  const core = "한 번 자를 때 단면이 하나만 생긴다고 봄";
+  const named: Named[] = [
+    { name: core, v: ab + S0 + bc * m },
+    {
+      name: "나중 자름을 조각마다 따로 셈",
+      v: A + 2 * bc * m + Bc,
+    },
+    { name: "처음 직육면체의 겉넓이를 빠뜨림", v: A + 2 * bc * m },
+  ];
+  return finish(
+    `cut|expr|${a},${b},${c}|${m}`,
+    `cut-expr|${a},${b},${c}|${m}`,
+    "expr",
+    ans,
+    named,
+    core,
+    `${box}를 밑면에 평행하게 $n$번 자른 뒤, 조각들을 그대로 붙여 둔 채 세로와 높이로 된 면에 평행하게 $${m}$번 더 잘랐다. 나누어진 직육면체들의 겉넓이의 합을 $n$을 사용한 식으로 나타내면 $(An+B)\\,\\mathrm{cm}^{2}$이다. 상수 $A$, $B$에 대하여 $A+B$의 값을 구하시오.`,
+    [
+      S0Line,
+      oneCut,
+      `세로와 높이로 된 면에 평행하게 한 번 자를 때 여러 조각에 생기는 단면을 모두 합하면 세로 ${cmTex(b)}, 높이 ${cmTex(c)}인 면과 같고, 잘린 양쪽에 하나씩 생기므로 겉넓이의 합은 $2\\times${b}\\times${c}=${2 * bc}$ $(\\mathrm{cm}^{2})$씩 늘어난다. 조각의 수와는 상관없다.`,
+      `따라서 겉넓이의 합은 $${S0}+${A}n+${2 * bc}\\times${m}=${A}n+${Bc}$ $(\\mathrm{cm}^{2})$이다.`,
+      `$A=${A}$, $B=${Bc}$이므로 $A+B=${ans}$이다.`,
+    ],
+  );
+}
+
+const CUT_ROWS: readonly CutRow[] = [
+  { form: "times", a: 4, b: 3, c: 6, k: 3 },
+  { form: "times", a: 5, b: 4, c: 10, k: 3 },
+  { form: "times", a: 6, b: 3, c: 2, k: 2 },
+  { form: "expr", a: 6, b: 4, c: 3, m: 2 },
+  { form: "expr", a: 5, b: 4, c: 2, m: 3 },
+  { form: "expr", a: 8, b: 5, c: 3, m: 1 },
+];
+export const CUT_CATALOG = fixedCatalog(CUT_ROWS, cutFrom);
+
+// ───────────────────────── M1-175 두 종류 물건의 과부족을 잇기 ─────────────────────────
+
+/**
+ * total — 사과는 a 개씩 담으면 r 개 남고, 귤은 b 개씩 담으면 s 개 모자라며 모두 T 개 → 사과의 수
+ * link — 사과의 과부족으로 상자 수를 정하고, 귤(사과보다 d 개 많음)을 b 개씩 담으면 남는 수
+ */
+type BoxRow =
+  | { form: "total"; a: number; b: number; r: number; s: number; n: number }
+  | {
+      form: "link";
+      a1: number;
+      r1: number;
+      a2: number;
+      m1: number;
+      d: number;
+      b: number;
+    };
+
+function boxFrom(row: BoxRow): Built {
+  if (row.form === "total") {
+    const { a, b, r, s, n } = row;
+    if (r >= a || s >= n * b) throw new Error("남거나 모자라는 수가 어색하다");
+    const T = a * n + r + (b * n - s);
+    const ans = a * n + r;
+    const nCore = (T - r - s) / (a + b);
+    const core = "모자라는 귤의 수를 더해서 식을 세움";
+    const named: Named[] = [
+      { name: core, v: a * nCore + r },
+      { name: "상자의 수를 답함", v: n },
+      { name: "귤의 수를 답함", v: b * n - s },
+    ];
+    return finish(
+      `box|total|${a},${r}|${b},${s}|${n}`,
+      `box-total|${a},${r}|${b},${s}|${n}`,
+      "total",
+      ans,
+      named,
+      core,
+      `사과와 귤을 같은 상자들에 나누어 담으려고 한다. 사과를 한 상자에 $${a}$개씩 담으면 사과가 $${r}$개 남고, 귤을 한 상자에 $${b}$개씩 담으면 귤이 $${s}$개 모자란다. 사과와 귤이 모두 $${T}$개일 때, 사과는 몇 개인지 구하시오.`,
+      [
+        `상자를 $x$개라 하면 사과는 $(${a}x+${r})$개, 귤은 $(${b}x-${s})$개이다. 귤은 $${s}$개가 모자라므로 $${b}x$개보다 $${s}$개 적다.`,
+        `사과와 귤이 모두 $${T}$개이므로 $(${a}x+${r})+(${b}x-${s})=${T}$, $${a + b}x=${T - r + s}$, $x=${n}$이다.`,
+        `따라서 사과는 $${a}\\times${n}+${r}=${ans}$(개)이다.`,
+      ],
+    );
+  }
+  const { a1, r1, a2, m1, d, b } = row;
+  if ((r1 + m1) % (a2 - a1) !== 0) throw new Error("상자 수가 자연수가 아니다");
+  const n = (r1 + m1) / (a2 - a1);
+  const A = a1 * n + r1;
+  const P = A + d;
+  const ans = P - b * n;
+  if (ans <= 0) throw new Error("귤이 남아야 한다");
+  const nCore = Math.abs(m1 - r1) / (a2 - a1);
+  const core = "남는 수와 모자라는 수의 차로 상자 수를 구함";
+  const named: Named[] = [
+    { name: core, v: a1 * nCore + r1 + d - b * nCore },
+    { name: "귤의 수를 답함", v: P },
+    { name: "사과를 귤처럼 담고 남는 수를 답함", v: A - b * n },
+  ].filter((x) => x.name === core || x.v > 0);
+  return finish(
+    `box|link|${a1},${r1}|${a2},${m1}|${d}|${b}`,
+    `box-link|${a1},${r1}|${a2},${m1}|${d}|${b}`,
+    "link",
+    ans,
+    named,
+    core,
+    `사과를 상자들에 나누어 담는데, 한 상자에 $${a1}$개씩 담으면 사과가 $${r1}$개 남고, $${a2}$개씩 담으면 사과가 $${m1}$개 모자란다. 귤은 사과보다 $${d}$개 많다. 같은 상자들에 귤을 한 상자에 $${b}$개씩 담으면 귤은 몇 개가 남는지 구하시오.`,
+    [
+      `상자를 $x$개라 하면 사과의 수는 $${a1}x+${r1}$${jo(r1, "과", "와")} $${a2}x-${m1}$${ro(m1)} 같다.`,
+      `$${a1}x+${r1}=${a2}x-${m1}$에서 $${a2 - a1}x=${r1 + m1}$, $x=${n}$이다. 남는 $${r1}$개와 모자라는 $${m1}$개를 합한 $${r1 + m1}$개가 상자마다 $${a2 - a1}$개씩 더 담는 데 드는 수이다.`,
+      `사과는 $${a1}\\times${n}+${r1}=${A}$(개), 귤은 $${A}+${d}=${P}$(개)이다.`,
+      `귤을 $${n}$개의 상자에 $${b}$개씩 담으면 $${b * n}$개가 들어가므로 $${P}-${b * n}=${ans}$(개)가 남는다.`,
+    ],
+  );
+}
+
+const BOX_ROWS: readonly BoxRow[] = [
+  { form: "total", a: 4, b: 3, r: 3, s: 7, n: 10 },
+  { form: "total", a: 5, b: 2, r: 4, s: 7, n: 9 },
+  { form: "total", a: 3, b: 5, r: 2, s: 4, n: 12 },
+  { form: "link", a1: 3, r1: 4, a2: 5, m1: 6, d: 7, b: 4 },
+  { form: "link", a1: 4, r1: 3, a2: 7, m1: 9, d: 6, b: 5 },
+  { form: "link", a1: 2, r1: 3, a2: 5, m1: 9, d: 12, b: 4 },
+];
+export const BOX_CATALOG = fixedCatalog(BOX_ROWS, boxFrom);
+
+// ───────────────────────── M1-164 시간 단위를 맞춘 반비례 · 정비례와 반비례를 함께 ─────────────────────────
+
+/**
+ * rate — 1분에 p L 씩 h 시간 m 분 걸려 채우는 물통을 t 분에 채우려면 1분에 몇 L 더
+ * mix — 인쇄기 a 대로 b 쪽에 c 분 → 인쇄기 d 대로 e 쪽에 몇 분
+ */
+type InvRow =
+  | { form: "rate"; p: number; h: number; m: number; t: number }
+  | { form: "mix"; a: number; b: number; c: number; d: number; e: number };
+
+const hmTex = (min: number) => {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h ? `$${h}$시간` : "", m ? `$${m}$분` : ""].filter(Boolean).join(" ");
+};
+
+function invFrom(row: InvRow): Built {
+  if (row.form === "rate") {
+    const { p, h, m, t } = row;
+    const total = 60 * h + m;
+    const V = p * total;
+    if (V % t !== 0) throw new Error("새 빠르기가 자연수가 아니다");
+    const q = V / t;
+    const ans = q - p;
+    if (ans <= 0) throw new Error("더 빨리 넣어야 한다");
+    if (t % 60 === 0 && t / 60 === h && m === 0) throw new Error("시간이 같다");
+    const core = "$1$시간을 $100$분으로 봄";
+    const named: Named[] = [
+      {
+        name: core,
+        v: (p * (100 * h + m)) / (100 * Math.floor(t / 60) + (t % 60)) - p,
+      },
+      { name: "새로 넣는 양을 답함", v: q },
+      { name: "물통의 들이를 답함", v: V },
+    ];
+    return finish(
+      `inv|rate|${p}|${h}:${m}|${t}`,
+      `inv-rate|${p}|${h}:${m}|${t}`,
+      "rate",
+      ans,
+      named,
+      core,
+      `빈 물통에 $1$분에 $${p}\\,\\mathrm{L}$씩 물을 넣으면 가득 채우는 데 ${hmTex(total)}이 걸린다. 이 물통을 ${hmTex(t)} 만에 가득 채우려면 $1$분에 넣는 물의 양을 처음보다 몇 $\\mathrm{L}$ 늘려야 하는지 구하시오.`,
+      [
+        `${hmTex(total)}은 $${total}$분이므로 물통의 들이는 $${p}\\times${total}=${V}$ $(\\mathrm{L})$이다.`,
+        `$1$분에 넣는 물의 양을 $y\\,\\mathrm{L}$, 가득 채우는 데 걸리는 시간을 $x$분이라 하면 $x\\times y=${V}$이므로 $y=\\dfrac{${V}}{x}$이고, $y$는 $x$에 반비례한다.`,
+        `${hmTex(t)}은 $${t}$분이므로 $x=${t}$일 때 $y=\\dfrac{${V}}{${t}}=${q}$이다.`,
+        `따라서 $1$분에 넣는 물의 양을 $${q}-${p}=${ans}$ $(\\mathrm{L})$ 늘려야 한다.`,
+      ],
+    );
+  }
+  const { a, b, c, d, e } = row;
+  if ((c * e) % b !== 0) throw new Error("쪽수만 바꾼 시간이 자연수가 아니다");
+  const T1 = (c * e) / b;
+  if ((T1 * a) % d !== 0) throw new Error("걸리는 시간이 자연수가 아니다");
+  const ans = (T1 * a) / d;
+  const core = "인쇄기 수에도 정비례한다고 봄";
+  const named: Named[] = [
+    { name: core, v: (T1 * d) / a },
+    { name: "쪽수만 바꾸고 인쇄기 수를 반영하지 않음", v: T1 },
+    { name: "인쇄기 수만 바꾸고 쪽수를 반영하지 않음", v: (c * a) / d },
+  ];
+  return finish(
+    `inv|mix|${a},${b},${c}|${d},${e}`,
+    `inv-mix|${a},${b},${c}|${d},${e}`,
+    "mix",
+    ans,
+    named,
+    core,
+    `빠르기가 모두 같은 인쇄기 $${a}$대로 $${b}$쪽을 인쇄하는 데 $${c}$분이 걸린다. 같은 인쇄기 $${d}$대로 $${e}$쪽을 인쇄하는 데 몇 분이 걸리는지 구하시오.`,
+    [
+      `인쇄기 수가 같으면 걸리는 시간은 쪽수에 정비례하므로, 인쇄기 $${a}$대로 $${e}$쪽을 인쇄하는 데 $${c}\\times\\dfrac{${e}}{${b}}=${T1}$(분)이 걸린다.`,
+      `쪽수가 같으면 걸리는 시간은 인쇄기 수에 반비례한다. 인쇄기 수를 $x$대, 걸리는 시간을 $y$분이라 하면 $x\\times y=${a}\\times${T1}=${a * T1}$이다.`,
+      `$x=${d}$일 때 $y=\\dfrac{${a * T1}}{${d}}=${ans}$이다.`,
+      `따라서 $${ans}$분이 걸린다.`,
+    ],
+  );
+}
+
+const INV_ROWS: readonly InvRow[] = [
+  { form: "rate", p: 12, h: 1, m: 40, t: 80 },
+  { form: "rate", p: 8, h: 2, m: 15, t: 90 },
+  { form: "rate", p: 15, h: 1, m: 20, t: 60 },
+  { form: "mix", a: 3, b: 60, c: 20, d: 5, e: 150 },
+  { form: "mix", a: 4, b: 200, c: 30, d: 6, e: 360 },
+  { form: "mix", a: 2, b: 90, c: 45, d: 3, e: 120 },
+];
+export const INV_CATALOG = fixedCatalog(INV_ROWS, invFrom);
+
+// ───────────────────────── M1-174 문자 좌표의 사분면 → 다른 점의 사분면 ─────────────────────────
+
+type F2 = (a: number, b: number) => number;
+/**
+ * 점 P 의 한 좌표(pw 번째)는 거듭제곱이 든 곱이라 한 문자의 부호만 정한다. 다른 좌표는 두 문자의 차라
+ * 크기 관계만 정하고, 나머지 한 문자의 부호는 정해지지 않는다. Q 의 좌표는 정해진 것만으로 부호가 선다.
+ */
+type QuadRow = {
+  form: "even" | "odd";
+  P: readonly [F2, F2];
+  Ptex: string;
+  qP: 1 | 2 | 3 | 4;
+  pw: 0 | 1;
+  Q: readonly [F2, F2];
+  Qtex: string;
+  /** 해설 — P 에서 읽는 줄 둘, Q 의 두 좌표 */
+  lines: readonly string[];
+};
+
+const QSIGN: Record<number, readonly [number, number]> = {
+  1: [1, 1],
+  2: [-1, 1],
+  3: [-1, -1],
+  4: [1, -1],
+};
+const quadOf = (x: number, y: number) =>
+  x > 0 ? (y > 0 ? 1 : 4) : y > 0 ? 2 : 3;
+
+function quadFrom(row: QuadRow): Built {
+  const [sx, sy] = QSIGN[row.qP]!;
+  const pairs: [number, number][] = [];
+  for (let a = -9; a <= 9; a++)
+    for (let b = -9; b <= 9; b++) if (a && b && a !== b) pairs.push([a, b]);
+  const sgn = (v: number) => Math.sign(v);
+  const inP = ([a, b]: [number, number]) =>
+    sgn(row.P[0](a, b)) === sx && sgn(row.P[1](a, b)) === sy;
+  const truth = pairs.filter(inP);
+  if (!truth.length) throw new Error("점 P 가 설 수 없다");
+  const qs = new Set(
+    truth.map(([a, b]) => quadOf(row.Q[0](a, b), row.Q[1](a, b))),
+  );
+  if (
+    qs.size !== 1 ||
+    [...truth].some(([a, b]) => !row.Q[0](a, b) || !row.Q[1](a, b))
+  )
+    throw new Error("점 Q 의 사분면이 하나로 정해지지 않는다");
+  const ans = [...qs][0]!;
+  // 거듭제곱이 정하는 문자 · 정해지지 않는 문자
+  const aS = new Set(truth.map(([a]) => sgn(a)));
+  const bS = new Set(truth.map(([, b]) => sgn(b)));
+  if (aS.size + bS.size !== 3)
+    throw new Error("한 문자의 부호만 정해져야 한다");
+  // 핵심 실수 — 제2사분면과 제4사분면에서 두 좌표의 부호를 바꿔 읽음
+  // (거듭제곱 · 차의 조건을 둘 다 거꾸로 세운다 — 한쪽만 거꾸로면 Q 가 하나로 서지 않는다)
+  if (row.qP !== 2 && row.qP !== 4)
+    throw new Error("핵심 실수는 제2 · 제4사분면에서만 선다");
+  const slip = pairs.filter(
+    ([a, b]) => sgn(row.P[0](a, b)) === -sx && sgn(row.P[1](a, b)) === -sy,
+  );
+  const sq = new Set(
+    slip.map(([a, b]) => quadOf(row.Q[0](a, b), row.Q[1](a, b))),
+  );
+  if (sq.size !== 1) throw new Error("핵심 실수의 사분면이 하나로 서지 않는다");
+  const core = "제$2$사분면과 제$4$사분면에서 두 좌표의 부호를 바꿔 읽음";
+  const named: Named[] = [
+    { name: core, v: [...sq][0]! },
+    { name: "점 $P$의 사분면을 그대로 답함", v: row.qP },
+  ];
+  return finish(
+    `quad|${row.Ptex}|${row.qP}|${row.Qtex}`,
+    `quad|${row.Ptex}|${row.qP}|${row.Qtex}`,
+    row.form,
+    ans,
+    named,
+    core,
+    `$0$이 아닌 두 수 $a$, $b$에 대하여 좌표가 $(${row.Ptex})$인 점 $P$가 제$${row.qP}$사분면 위에 있을 때, 좌표가 $(${row.Qtex})$인 점 $Q$는 제 몇 사분면 위에 있는지 구하시오.`,
+    [
+      `점 $P$가 제$${row.qP}$사분면 위에 있으므로 $x$좌표는 ${sx > 0 ? "양수" : "음수"}, $y$좌표는 ${sy > 0 ? "양수" : "음수"}이다.`,
+      ...row.lines,
+      `따라서 점 $Q$는 제$${ans}$사분면 위에 있다.`,
+    ],
+    `제$${ans}$사분면`,
+  );
+}
+
+const QUAD_ROWS: readonly QuadRow[] = [
+  {
+    form: "even",
+    P: [(a, b) => a * a * b, (a, b) => a - b],
+    Ptex: "a^{2}b,\\,a-b",
+    qP: 4,
+    pw: 0,
+    Q: [(a, b) => a - 2 * b, (a, b) => b * (b - a)],
+    Qtex: "a-2b,\\,b(b-a)",
+    lines: [
+      "$a^{2}$은 양수이므로 $a^{2}b$가 양수이려면 $b$는 양수이다. $a-b$는 음수이므로 $a$는 $b$보다 작고, $a$의 부호는 정해지지 않는다.",
+      "$a-2b=(a-b)+(-b)$이고 $a-b$와 $-b$가 모두 음수이므로 $a-2b$는 음수이다.",
+      "$b$와 $b-a$가 모두 양수이므로 $b(b-a)$는 양수이다.",
+    ],
+  },
+  {
+    form: "even",
+    P: [(a, b) => a * b * b, (a, b) => b - a],
+    Ptex: "ab^{2},\\,b-a",
+    qP: 2,
+    pw: 0,
+    Q: [(a, b) => b - 2 * a, (a) => a * a * a],
+    Qtex: "b-2a,\\,a^{3}",
+    lines: [
+      "$b^{2}$은 양수이므로 $ab^{2}$이 음수이려면 $a$는 음수이다. $b-a$는 양수이므로 $b$는 $a$보다 크고, $b$의 부호는 정해지지 않는다.",
+      "$b-2a=(b-a)+(-a)$이고 $b-a$와 $-a$가 모두 양수이므로 $b-2a$는 양수이다.",
+      "$a$가 음수이므로 $a^{3}$은 음수이다.",
+    ],
+  },
+  {
+    form: "even",
+    P: [(a, b) => a - b, (a, b) => a * a * b],
+    Ptex: "a-b,\\,a^{2}b",
+    qP: 4,
+    pw: 1,
+    Q: [(a, b) => a - 2 * b, (a, b) => (a - b) * b * b],
+    Qtex: "a-2b,\\,(a-b)b^{2}",
+    lines: [
+      "$a^{2}$은 양수이므로 $a^{2}b$가 음수이려면 $b$는 음수이다. $a-b$는 양수이므로 $a$는 $b$보다 크고, $a$의 부호는 정해지지 않는다.",
+      "$a-2b=(a-b)+(-b)$이고 $a-b$와 $-b$가 모두 양수이므로 $a-2b$는 양수이다.",
+      "$a-b$와 $b^{2}$이 모두 양수이므로 $(a-b)b^{2}$은 양수이다.",
+    ],
+  },
+  {
+    form: "odd",
+    P: [(a) => a * a * a, (a, b) => b - a],
+    Ptex: "a^{3},\\,b-a",
+    qP: 4,
+    pw: 0,
+    Q: [(a, b) => b - 2 * a, (a, b) => a * a * (b - a)],
+    Qtex: "b-2a,\\,a^{2}(b-a)",
+    lines: [
+      "$a^{3}$이 양수이려면 $a$는 양수이다. $b-a$는 음수이므로 $b$는 $a$보다 작고, $b$의 부호는 정해지지 않는다.",
+      "$b-2a=(b-a)+(-a)$이고 $b-a$와 $-a$가 모두 음수이므로 $b-2a$는 음수이다.",
+      "$a^{2}$은 양수, $b-a$는 음수이므로 $a^{2}(b-a)$는 음수이다.",
+    ],
+  },
+  {
+    form: "odd",
+    P: [(a, b) => a - b, (_a, b) => b * b * b],
+    Ptex: "a-b,\\,b^{3}",
+    qP: 4,
+    pw: 1,
+    Q: [(a, b) => b * (a - b), (a, b) => a - 3 * b],
+    Qtex: "b(a-b),\\,a-3b",
+    lines: [
+      "$b^{3}$이 음수이려면 $b$는 음수이다. $a-b$는 양수이므로 $a$는 $b$보다 크고, $a$의 부호는 정해지지 않는다.",
+      "$b$는 음수, $a-b$는 양수이므로 $b(a-b)$는 음수이다.",
+      "$a-3b=(a-b)+(-2b)$이고 $a-b$와 $-2b$가 모두 양수이므로 $a-3b$는 양수이다.",
+    ],
+  },
+  {
+    form: "odd",
+    P: [(a) => -a * a * a, (a, b) => a - b],
+    Ptex: "-a^{3},\\,a-b",
+    qP: 2,
+    pw: 0,
+    Q: [(a, b) => 2 * a - b, (a, b) => a * (b - a)],
+    Qtex: "2a-b,\\,a(b-a)",
+    lines: [
+      "$-a^{3}$이 음수이려면 $a^{3}$이 양수이므로 $a$는 양수이다. $a-b$는 양수이므로 $b$는 $a$보다 작고, $b$의 부호는 정해지지 않는다.",
+      "$2a-b=a+(a-b)$이고 $a$와 $a-b$가 모두 양수이므로 $2a-b$는 양수이다.",
+      "$a$는 양수, $b-a$는 음수이므로 $a(b-a)$는 음수이다.",
+    ],
+  },
+];
+export const QUAD_CATALOG = fixedCatalog(QUAD_ROWS, quadFrom);
+
+// ───────────────────────── M1-167 해가 자연수(정수)가 되는 미정계수 ─────────────────────────
+
+/**
+ * pairs — 방정식 ax+p=q 와 비례식 b:c=(y+e):y 의 해가 모두 자연수 → 순서쌍 (a, b) 의 개수
+ * neg — ax-m=kx+p 의 해가 정수인 자연수 a 의 합(a-k 는 음수일 수 있다)
+ */
+type RootRow =
+  | { form: "pairs"; p: number; q: number; c: number; e: number }
+  | { form: "neg"; k: number; m: number; p: number };
+
+const divisorsOf = (n: number) => {
+  const out: number[] = [];
+  for (let d = 1; d <= n; d++) if (n % d === 0) out.push(d);
+  return out;
+};
+const listM = (xs: readonly number[]) => xs.map((x) => `$${x}$`).join(", ");
+
+function rootFrom(row: RootRow): Built {
+  if (row.form === "pairs") {
+    const { p, q, c, e } = row;
+    const N1 = q - p;
+    const ce = c * e;
+    const as = divisorsOf(N1);
+    const ds = divisorsOf(ce);
+    const bs = ds.map((d) => c + d);
+    const ans = as.length * bs.length;
+    const core = "$a$의 개수와 $b$의 개수를 더함";
+    const named: Named[] = [
+      { name: core, v: as.length + bs.length },
+      { name: "$a$의 개수만 셈", v: as.length },
+      { name: "$b$의 개수만 셈", v: bs.length },
+    ];
+    return finish(
+      `root|pairs|${p},${q}|${c},${e}`,
+      `root-pairs|${as.length},${bs.length}`,
+      "pairs",
+      ans,
+      named,
+      core,
+      `자연수 $a$, $b$에 대하여 $x$에 대한 일차방정식 $ax+${p}=${q}$의 해와 $y$에 대한 비례식 $b:${c}=(y+${e}):y$를 만족하는 $y$의 값이 모두 자연수일 때, 순서쌍 $(a,\\,b)$의 개수를 구하시오.`,
+      [
+        `$ax+${p}=${q}$에서 $ax=${N1}$, $x=\\dfrac{${N1}}{a}$이다. $x$가 자연수이려면 $a$는 $${N1}$의 약수이므로 $a$는 ${listM(as)}의 $${as.length}$개이다.`,
+        `비례식에서 외항의 곱과 내항의 곱은 같으므로 $by=${c}(y+${e})$, $(b-${c})y=${ce}$이다. $y$가 자연수이려면 $b-${c}$${jo(c, "은", "는")} $${ce}$의 약수이어야 하고, 양수이어야 한다.`,
+        `$b-${c}$${jo(c, "은", "는")} ${listM(ds)}이므로 $b$는 ${listM(bs)}의 $${bs.length}$개이다.`,
+        `$a$의 값 하나마다 $b$의 값이 $${bs.length}$개씩 짝지어지므로 순서쌍은 $${as.length}\\times${bs.length}=${ans}$(개)이다.`,
+      ],
+    );
+  }
+  const { k, m, p } = row;
+  const n = m + p;
+  const ds = divisorsOf(n);
+  const pos = ds.map((d) => k + d);
+  const neg = ds.map((d) => k - d).filter((a) => a >= 1);
+  if (!neg.length) throw new Error("음수 쪽 약수가 하는 일이 없다");
+  const all = [...neg].sort((x, y) => x - y).concat(pos);
+  const ans = all.reduce((s, v) => s + v, 0);
+  const posSum = pos.reduce((s, v) => s + v, 0);
+  const core = "$a-" + k + "$이 음수인 경우를 빠뜨림";
+  const named: Named[] = [
+    { name: core, v: posSum },
+    { name: "$a$의 개수를 답함", v: all.length },
+    { name: `$a=${k}$도 넣음`, v: ans + k },
+  ];
+  return finish(
+    `root|neg|${k}|${m}|${p}`,
+    `root-neg|${k}|${n}`,
+    "neg",
+    ans,
+    named,
+    core,
+    `자연수 $a$에 대하여 $x$에 대한 일차방정식 $ax-${m}=${k}x+${p}$의 해가 정수가 되도록 하는 $a$의 값을 모두 더한 값을 구하시오.`,
+    [
+      `$ax-${k}x=${m}+${p}$이므로 $(a-${k})x=${n}$이다. $a=${k}$이면 좌변이 $0$이 되어 해가 없으므로 $a$는 $${k}$${jo(k, "이", "가")} 아니고, $x=\\dfrac{${n}}{a-${k}}$이다.`,
+      `$x$가 정수이려면 $a-${k}$${jo(k, "은", "는")} $${n}$의 약수이거나 그 약수에 $-$를 붙인 수이다. $a-${k}$${jo(k, "은", "는")} 음수일 수도 있다.`,
+      `$a-${k}$${jo(k, "이", "가")} ${listM(ds)}이면 $a$는 ${listM(pos)}이다.`,
+      `$a-${k}$${jo(k, "이", "가")} ${listM(ds.map((d) => -d))}이면 $a$는 $${k}$보다 작은데, 자연수인 것은 ${listM(neg)}이다.`,
+      `따라서 구하는 합은 $${all.join("+")}=${ans}$이다.`,
+    ],
+  );
+}
+
+const ROOT_ROWS: readonly RootRow[] = [
+  { form: "pairs", p: 3, q: 15, c: 3, e: 2 },
+  { form: "pairs", p: 5, q: 13, c: 2, e: 5 },
+  { form: "pairs", p: 4, q: 13, c: 2, e: 6 },
+  { form: "neg", k: 4, m: 2, p: 4 },
+  { form: "neg", k: 5, m: 3, p: 5 },
+  { form: "neg", k: 3, m: 4, p: 6 },
+];
+export const ROOT_CATALOG = fixedCatalog(ROOT_ROWS, rootFrom);
+
+// ───────────────────────── M1-168 직각으로 꺾으며 늘이는 선분 ─────────────────────────
+
+/**
+ * k 단계에서 길이 a+(k-1)d 인 선분을 두 번 그린다.
+ * len — N 단계까지 그린 선의 길이의 합 · first — 길이의 합이 처음으로 L 을 넘는 단계
+ */
+type TurnRow =
+  | { form: "len"; a: number; d: number; N: number }
+  | { form: "first"; a: number; d: number; L: number };
+
+function turnFrom(row: TurnRow): Built {
+  const { a, d } = row;
+  const seg = (k: number) => a + (k - 1) * d;
+  const upTo = (k: number) => {
+    let s = 0;
+    for (let i = 1; i <= k; i++) s += 2 * seg(i);
+    return s;
+  };
+  const rule = `점 $\\mathrm{O}$에서 시작하여 길이가 $${a}\\,\\mathrm{cm}$인 선분을 그리고, 그 끝에서 왼쪽으로 직각으로 꺾어 같은 길이의 선분을 하나 더 그린다. 이렇게 같은 길이의 선분 두 개를 그리는 것을 $1$단계로 하고, 단계마다 선분의 길이를 $${d}\\,\\mathrm{cm}$씩 늘리며 계속 왼쪽으로 직각으로 꺾어 이어 그린다.`;
+  const stepLine = `$k$단계에서는 길이가 $${a}+(k-1)\\times${d}$ $(\\mathrm{cm})$인 선분을 두 번 그리므로, 그 단계에서 그리는 선의 길이는 이 길이의 $2$배이다.`;
+  if (row.form === "len") {
+    const { N } = row;
+    const lens = Array.from({ length: N }, (_, i) => seg(i + 1));
+    const half = lens.reduce((s, v) => s + v, 0);
+    const ans = 2 * half;
+    const core = "단계마다 선분을 한 번만 그린다고 봄";
+    const named: Named[] = [
+      { name: core, v: half },
+      { name: `$${N}$단계에서 그린 선의 길이만 답함`, v: 2 * seg(N) },
+      { name: "마지막 단계의 선분을 하나만 셈", v: ans - seg(N) },
+    ];
+    return finish(
+      `turn|len|${a},${d}|${N}`,
+      `turn-len|${a},${d}|${N}`,
+      "len",
+      ans,
+      named,
+      core,
+      `${rule} $${N}$단계까지 그린 선의 길이의 합은 몇 $\\mathrm{cm}$인지 구하시오.`,
+      [
+        stepLine,
+        `$1$단계부터 $${N}$단계까지 선분의 길이는 차례로 ${listM(lens)}이고, 그 합은 $${lens.join("+")}=${half}$ $(\\mathrm{cm})$이다.`,
+        `선분을 단계마다 두 번씩 그리므로 길이의 합은 $${half}\\times2=${ans}$ $(\\mathrm{cm})$이다.`,
+      ],
+    );
+  }
+  const { L } = row;
+  let ans = 1;
+  while (upTo(ans) <= L) ans += 1;
+  for (let k = 1; k <= ans; k++)
+    if (upTo(k) === L) throw new Error("«넘는» 과 «이상» 이 갈린다");
+  let one = 1;
+  while (upTo(one) / 2 <= L) one += 1;
+  const core = "합이 넘지 않는 마지막 단계를 답함";
+  const named: Named[] = [
+    { name: core, v: ans - 1 },
+    { name: "단계마다 선분을 한 번만 그린다고 봄", v: one },
+  ];
+  const sums = Array.from({ length: ans }, (_, i) => upTo(i + 1));
+  return finish(
+    `turn|first|${a},${d}|${L}`,
+    `turn-first|${a},${d}|${L}`,
+    "first",
+    ans,
+    named,
+    core,
+    `${rule} 그린 선의 길이의 합이 처음으로 $${L}\\,\\mathrm{cm}$를 넘는 것은 몇 단계까지 그렸을 때인지 구하시오.`,
+    [
+      stepLine,
+      `단계마다 그리는 선의 길이는 차례로 ${listM(sums.map((_, i) => 2 * seg(i + 1)))} $(\\mathrm{cm})$이다.`,
+      `이것을 차례로 더하면 $1$단계까지 ${sums.map((s, i) => `${i ? `$${i + 1}$단계까지 ` : ""}$${s}$`).join(", ")} $(\\mathrm{cm})$이다.`,
+      `$${ans - 1}$단계까지는 $${sums[ans - 2]}\\,\\mathrm{cm}$로 $${L}\\,\\mathrm{cm}$를 넘지 않고, $${ans}$단계까지는 $${sums[ans - 1]}\\,\\mathrm{cm}$로 처음 넘는다.`,
+      `따라서 $${ans}$단계까지 그렸을 때이다.`,
+    ],
+  );
+}
+
+const TURN_ROWS: readonly TurnRow[] = [
+  { form: "len", a: 2, d: 2, N: 6 },
+  { form: "len", a: 3, d: 1, N: 8 },
+  { form: "len", a: 1, d: 2, N: 7 },
+  { form: "first", a: 2, d: 2, L: 100 },
+  { form: "first", a: 3, d: 2, L: 150 },
+  { form: "first", a: 1, d: 3, L: 200 },
+];
+export const TURN_CATALOG = fixedCatalog(TURN_ROWS, turnFrom);
+
+// ───────────────────────── M1-161 서로 다른 수를 골라 만드는 식의 극값 ─────────────────────────
+
+type Rat = readonly [number, number];
+/**
+ * frame — 네 수 가운데 서로 다른 셋을 a × b² ÷ c 에 넣은 값의 최댓값
+ * pair — 다섯 수에서 세 수의 곱의 최댓값 M, 두 수의 몫의 최솟값 m → M − m
+ */
+type ExtRow = { form: "frame" | "pair"; S: readonly Rat[] };
+
+const rv = (r: Rat) => r[0] / r[1];
+const rTex = (r: Rat) => fracTex(r[0], r[1]);
+const rPar = (r: Rat) => (r[0] < 0 ? `\\left(${rTex(r)}\\right)` : rTex(r));
+/** 값 → TeX(분모 12 이하의 분수까지) */
+const vTex = (x: number) => {
+  for (let q = 1; q <= 144; q++)
+    if (isInt(x * q)) return fracTex(Math.round(x * q), q);
+  throw new Error(`분수로 못 적는 값 ${x}`);
+};
+
+function extFrom(row: ExtRow): Built {
+  const S = row.S;
+  const n = S.length;
+  const xs = S.map(rv);
+  const sTex = S.map((r) => `$${rTex(r)}$`).join(", ");
+  const perms: number[][] = [];
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k < n; k++)
+        if (i !== j && j !== k && i !== k) perms.push([i, j, k]);
+  if (row.form === "frame") {
+    if (n !== 4) throw new Error("네 수");
+    const f = ([a, b, c]: number[]) => (xs[a!]! * xs[b!]! * xs[b!]!) / xs[c!]!;
+    let arg = perms[0]!;
+    for (const p of perms) if (f(p) > f(arg) + 1e-9) arg = p;
+    const ans = f(arg);
+    if (!isInt(ans) || ans <= 0) throw new Error("최댓값이 자연수가 아니다");
+    // 풀이의 차례대로 고른 것과 같은가 — b 는 절댓값이 가장 큰 수, c 는 절댓값이 가장 작은 양수, a 는 남은 가장 큰 수
+    const byAbs = [...xs.keys()].sort(
+      (p, q) => Math.abs(xs[q]!) - Math.abs(xs[p]!),
+    );
+    const b = byAbs[0]!;
+    if (xs[b]! > 0) throw new Error("제곱 자리에 음수가 와야 판단이 선다");
+    if (near(Math.abs(xs[byAbs[1]!]!), Math.abs(xs[b]!)))
+      throw new Error("절댓값이 가장 큰 수가 둘이다");
+    const posRest = [...xs.keys()].filter((i) => i !== b && xs[i]! > 0);
+    const c = posRest.reduce((p, q) => (xs[q]! < xs[p]! ? q : p));
+    const aCands = posRest.filter((i) => i !== c);
+    if (!aCands.length) throw new Error("남은 양수가 없다");
+    const a = aCands.reduce((p, q) => (xs[q]! > xs[p]! ? q : p));
+    if (!near(f([a, b, c]), ans))
+      throw new Error("풀이의 고름과 최댓값이 다르다");
+    if (isInt(xs[c]!)) throw new Error("나누는 수가 분수여야 한다");
+    let slip = -Infinity;
+    for (const [p, q, r] of perms)
+      slip = Math.max(slip, (xs[p!]! * xs[q!]! * Math.abs(xs[q!]!)) / xs[r!]!);
+    let noFrac = -Infinity;
+    for (const p of perms)
+      if (isInt(xs[p[2]!]!)) noFrac = Math.max(noFrac, f(p));
+    const core = "음수를 제곱해도 음수라고 봄";
+    const named: Named[] = [
+      { name: core, v: slip },
+      { name: "나누는 자리에 분수를 넣지 않음", v: noFrac },
+    ];
+    return finish(
+      `ext|frame|${S.map((r) => r.join("/")).join(",")}`,
+      `ext-frame|${S.map((r) => r.join("/")).join(",")}`,
+      "frame",
+      ans,
+      named,
+      core,
+      `네 수 ${sTex} 가운데 서로 다른 세 수를 골라 $\\square\\times\\square^{2}\\div\\square$의 세 $\\square$에 하나씩 넣을 때, 계산 결과 중 가장 큰 값을 구하시오.`,
+      [
+        `세 $\\square$에 넣는 수를 차례로 $a$, $b$, $c$라 하면 계산 결과는 $a\\times b^{2}\\div c=a\\times b^{2}\\times\\dfrac{1}{c}$이다.`,
+        `$b^{2}$은 $b$가 음수이어도 양수이므로, $b$에는 절댓값이 가장 큰 $${rTex(S[b]!)}$${josa(numFinal(Math.abs(S[b]![0])), "을", "를")} 넣는다. 이때 $b^{2}=${vTex(xs[b]! * xs[b]!)}$이다.`,
+        `결과가 양수이려면 $a$와 $c$의 부호가 같아야 하고, $\\dfrac{1}{c}$이 클수록 결과가 커지므로 $c$에는 절댓값이 가장 작은 양수 $${rTex(S[c]!)}$, $a$에는 남은 양수 $${rTex(S[a]!)}$${josa(numFinal(Math.abs(S[a]![0])), "을", "를")} 넣는다.`,
+        `따라서 가장 큰 값은 $${rTex(S[a]!)}\\times${rPar(S[b]!)}^{2}\\div ${rTex(S[c]!)}=${vTex(ans)}$이다.`,
+      ],
+    );
+  }
+  if (n !== 5) throw new Error("다섯 수");
+  let M = -Infinity;
+  for (const [i, j, k] of perms) M = Math.max(M, xs[i!]! * xs[j!]! * xs[k!]!);
+  let m = Infinity;
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) if (i !== j) m = Math.min(m, xs[i]! / xs[j]!);
+  const ans = M - m;
+  if (!isInt(ans) || !isInt(M) || !isInt(m))
+    throw new Error("값이 정수가 아니다");
+  const neg = [...xs.keys()]
+    .filter((i) => xs[i]! < 0)
+    .sort((p, q) => xs[p]! - xs[q]!);
+  const pos = [...xs.keys()]
+    .filter((i) => xs[i]! > 0)
+    .sort((p, q) => xs[q]! - xs[p]!);
+  if (neg.length < 2 || pos.length < 3) throw new Error("음수 둘 · 양수 셋");
+  const M2 = xs[neg[0]!]! * xs[neg[1]!]! * xs[pos[0]!]!;
+  const M3 = xs[pos[0]!]! * xs[pos[1]!]! * xs[pos[2]!]!;
+  if (!near(Math.max(M2, M3), M) || !(M2 > M3))
+    throw new Error("음수 둘의 곱이 이겨야 한다");
+  const m1 = xs[neg[0]!]! / xs[pos[pos.length - 1]!]!;
+  const m2 = xs[pos[0]!]! / xs[neg[neg.length - 1]!]!;
+  if (!near(Math.min(m1, m2), m))
+    throw new Error("몫의 최솟값이 두 후보 밖에 있다");
+  const core = "음수 두 개의 곱이 양수임을 놓쳐 양수 셋만 곱함";
+  const named: Named[] = [
+    { name: core, v: M3 - m },
+    { name: "$M+m$을 계산함", v: M + m },
+    {
+      name: "몫의 최솟값으로 가장 작은 양수의 몫을 씀",
+      v: M - xs[pos[pos.length - 1]!]! / xs[pos[0]!]!,
+    },
+  ];
+  const t = (i: number) => rTex(S[i]!);
+  const p = (i: number) => rPar(S[i]!);
+  return finish(
+    `ext|pair|${S.map((r) => r.join("/")).join(",")}`,
+    `ext-pair|${S.map((r) => r.join("/")).join(",")}`,
+    "pair",
+    ans,
+    named,
+    core,
+    `다섯 수 ${sTex} 가운데 서로 다른 세 수를 골라 곱한 값 중 가장 큰 값을 $M$, 서로 다른 두 수를 골라 앞의 수를 뒤의 수로 나눈 값 중 가장 작은 값을 $m$이라 할 때, $M-m$의 값을 구하시오.`,
+    [
+      `세 수의 곱이 양수이려면 음수를 $0$개 또는 $2$개 골라야 한다. 양수 셋의 곱은 $${t(pos[0]!)}\\times${t(pos[1]!)}\\times${t(pos[2]!)}=${vTex(M3)}$이고, 절댓값이 큰 음수 둘과 가장 큰 양수의 곱은 $${p(neg[0]!)}\\times${p(neg[1]!)}\\times${t(pos[0]!)}=${vTex(M2)}$이다. 따라서 $M=${vTex(M)}$이다.`,
+      `몫이 가장 작으려면 음수이면서 절댓값이 커야 하므로 부호가 다른 두 수를 고른다. $${p(neg[0]!)}\\div ${t(pos[pos.length - 1]!)}=${vTex(m1)}$, $${t(pos[0]!)}\\div ${p(neg[neg.length - 1]!)}=${vTex(m2)}$이므로 $m=${vTex(m)}$이다.`,
+      `따라서 $M-m=${vTex(M)}-${m < 0 ? `(${vTex(m)})` : vTex(m)}=${vTex(ans)}$이다.`,
+    ],
+  );
+}
+
+const EXT_ROWS: readonly ExtRow[] = [
+  {
+    form: "frame",
+    S: [
+      [-4, 1],
+      [-3, 1],
+      [1, 2],
+      [2, 1],
+    ],
+  },
+  {
+    form: "frame",
+    S: [
+      [-4, 1],
+      [-2, 1],
+      [1, 2],
+      [3, 1],
+    ],
+  },
+  {
+    form: "frame",
+    S: [
+      [-4, 1],
+      [-3, 1],
+      [1, 3],
+      [3, 2],
+    ],
+  },
+  {
+    form: "pair",
+    S: [
+      [-4, 1],
+      [-3, 1],
+      [1, 2],
+      [2, 1],
+      [3, 1],
+    ],
+  },
+  {
+    form: "pair",
+    S: [
+      [-4, 1],
+      [-3, 1],
+      [1, 2],
+      [1, 3],
+      [2, 1],
+    ],
+  },
+  {
+    form: "pair",
+    S: [
+      [-4, 1],
+      [-3, 1],
+      [1, 2],
+      [4, 1],
+      [1, 4],
+    ],
+  },
+];
+export const EXT_CATALOG = fixedCatalog(EXT_ROWS, extFrom);
+
+// ───────────────────────── M1-170 다섯 혼합 계산식의 크기순 ─────────────────────────
+
+/** 식 하나 — 지면 글 · 값 · 풀이 줄 · 실수했을 때의 값 */
+type Ex = { tex: string; v: number; work: string; sq?: number; cube?: number };
+const EX = {
+  /** -a²×k — 실수: (-a)² 으로 봄 */
+  negSq: (a: number, k: number): Ex => {
+    const t = `-${a}^{2}${k === 1 ? "" : `\\times${k}`}`;
+    const v = -a * a * k;
+    return {
+      tex: t,
+      v,
+      work: `${t}=-${a * a}${k === 1 ? "" : `\\times${k}`}=${v}`,
+      sq: a * a * k,
+    };
+  },
+  /** (-p/q)³ ÷ (1/r) */
+  fracCubeDiv: (p: number, q: number, r: number): Ex => {
+    const t = `\\left(-\\dfrac{${p}}{${q}}\\right)^{3}\\div\\dfrac{1}{${r}}`;
+    const v = (-(p ** 3) / q ** 3) * r;
+    return {
+      tex: t,
+      v,
+      work: `${t}=${fracTex(-(p ** 3), q ** 3)}\\times${r}=${vTex(v)}`,
+    };
+  },
+  /** d×m + c (d 는 소수) */
+  decMulAdd: (d: string, m: number, c: number): Ex => {
+    const t = `${d}\\times${m < 0 ? `(${m})` : m}${c < 0 ? c : `+${c}`}`;
+    const v = Number(d) * m + c;
+    return {
+      tex: t,
+      v,
+      work: `${t}=${vTex(Number(d) * m)}${c < 0 ? c : `+${c}`}=${vTex(v)}`,
+    };
+  },
+  /** c − (−b)³ ÷ k — 실수: (−b)³ 을 양수로 봄 */
+  subCubeDiv: (c: number, b: number, k: number): Ex => {
+    const t = `${c}-(-${b})^{3}\\div${k}`;
+    const v = c + b ** 3 / k;
+    return {
+      tex: t,
+      v,
+      work: `${t}=${c}-(-${b ** 3})\\div${k}=${c}+${vTex(b ** 3 / k)}=${vTex(v)}`,
+      cube: c - b ** 3 / k,
+    };
+  },
+  /** p/q ÷ (−r/s) */
+  fracDivNeg: (p: number, q: number, r: number, s: number): Ex => {
+    const t = `\\dfrac{${p}}{${q}}\\div\\left(-\\dfrac{${r}}{${s}}\\right)`;
+    const v = (p / q) * (-s / r);
+    return {
+      tex: t,
+      v,
+      work: `${t}=\\dfrac{${p}}{${q}}\\times\\left(${fracTex(-s, r)}\\right)=${vTex(v)}`,
+    };
+  },
+  /** k × (1/a − 1/b) — 분배법칙 */
+  distrib: (k: number, a: number, b: number): Ex => {
+    const t = `${k}\\times\\left(\\dfrac{1}{${a}}-\\dfrac{1}{${b}}\\right)`;
+    const v = k / a - k / b;
+    return {
+      tex: t,
+      v,
+      work: `${t}=${vTex(k / a)}-${vTex(k / b)}=${vTex(v)}`,
+    };
+  },
+};
+
+type MixRow = { form: "mid" | "gap"; xs: readonly Ex[] };
+const KO5 = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ"] as const;
+
+function mixFrom(row: MixRow): Built {
+  const xs = row.xs;
+  if (xs.length !== 5) throw new Error("다섯 식");
+  const vals = xs.map((x) => x.v);
+  if (new Set(vals.map((v) => v.toFixed(6))).size !== 5)
+    throw new Error("값이 겹친다");
+  const ask = (vs: readonly number[]) => {
+    const s = [...vs].sort((p, q) => p - q);
+    return row.form === "mid" ? s[2]! : s[4]! - s[0]!;
+  };
+  const ans = ask(vals);
+  if (!isInt(ans)) throw new Error("답이 정수가 아니다");
+  const sqI = xs.findIndex((x) => x.sq !== undefined);
+  const cuI = xs.findIndex((x) => x.cube !== undefined);
+  if (sqI < 0 || cuI < 0) throw new Error("실수가 걸릴 식이 없다");
+  const swap = (i: number, v: number) => vals.map((x, j) => (j === i ? v : x));
+  const core = "$-a^{2}$을 $(-a)^{2}$으로 계산함";
+  const named: Named[] = [
+    { name: core, v: ask(swap(sqI, xs[sqI]!.sq!)) },
+    { name: "$(-b)^{3}$을 양수로 계산함", v: ask(swap(cuI, xs[cuI]!.cube!)) },
+  ];
+  const order = [...xs.keys()].sort((p, q) => vals[p]! - vals[q]!);
+  const lo = order[0]!;
+  const hi = order[4]!;
+  return finish(
+    `mix|${row.form}|${xs.map((x) => x.tex).join("|")}`,
+    `mix|${row.form}|${xs.map((x) => x.tex).join("|")}`,
+    row.form,
+    ans,
+    named,
+    core,
+    [
+      row.form === "mid"
+        ? "다음 다섯 식을 계산한 값을 작은 것부터 차례로 늘어놓을 때, 세 번째에 오는 값을 구하시오."
+        : "다음 다섯 식을 계산한 값 가운데 가장 큰 값에서 가장 작은 값을 뺀 값을 구하시오.",
+      ...xs.map((x, i) => `${KO5[i]}. $${x.tex}$`),
+    ].join("\n"),
+    [
+      ...xs.map((x, i) => `${KO5[i]}. $${x.work}$`),
+      `$${xs[sqI]!.tex.split("\\times")[0]}$은 $${xs[sqI]!.tex.split("^")[0]!.slice(1)}^{2}$에 $-$를 붙인 수이고, $(-${xs[cuI]!.tex.split("(-")[1]!.split(")")[0]})^{3}$은 음수이다.`,
+      `작은 것부터 늘어놓으면 ${order.map((i) => `$${vTex(vals[i]!)}$`).join(", ")}이다.`,
+      row.form === "mid"
+        ? `따라서 세 번째에 오는 값은 $${vTex(ans)}$이다.`
+        : `따라서 가장 큰 값 $${vTex(vals[hi]!)}$에서 가장 작은 값 $${vTex(vals[lo]!)}$${josa(numFinal(Math.abs(Math.round(vals[lo]!))), "을", "를")} 빼면 $${vTex(vals[hi]!)}-(${vTex(vals[lo]!)})=${vTex(ans)}$이다.`,
+    ],
+    `$${vTex(ans)}$`,
+  );
+}
+
+const MIX_ROWS: readonly MixRow[] = [
+  {
+    form: "mid",
+    xs: [
+      EX.negSq(2, 3),
+      EX.fracCubeDiv(1, 2, 16),
+      EX.decMulAdd("0.5", -6, 4),
+      EX.subCubeDiv(3, 2, 4),
+      EX.fracDivNeg(2, 3, 1, 6),
+    ],
+  },
+  {
+    form: "mid",
+    xs: [
+      EX.distrib(12, 3, 4),
+      EX.negSq(3, 2),
+      EX.decMulAdd("1.5", -4, 2),
+      EX.fracCubeDiv(2, 3, 27),
+      EX.subCubeDiv(1, 3, 9),
+    ],
+  },
+  {
+    form: "mid",
+    xs: [
+      EX.decMulAdd("0.2", -5, 3),
+      EX.fracDivNeg(3, 4, 3, 8),
+      EX.subCubeDiv(2, 2, 8),
+      EX.negSq(2, 2),
+      EX.distrib(6, 2, 3),
+    ],
+  },
+  {
+    form: "gap",
+    xs: [
+      EX.negSq(3, 2),
+      EX.distrib(12, 2, 3),
+      EX.decMulAdd("0.5", 8, -1),
+      EX.subCubeDiv(4, 2, 2),
+      EX.fracDivNeg(1, 2, 1, 4),
+    ],
+  },
+  {
+    form: "gap",
+    xs: [
+      EX.fracCubeDiv(1, 2, 8),
+      EX.subCubeDiv(1, 3, 3),
+      EX.negSq(2, 5),
+      EX.decMulAdd("2.5", -2, 1),
+      EX.distrib(20, 4, 5),
+    ],
+  },
+  {
+    form: "gap",
+    xs: [
+      EX.fracDivNeg(5, 6, 5, 12),
+      EX.decMulAdd("0.4", -5, 6),
+      EX.distrib(30, 5, 6),
+      EX.subCubeDiv(6, 2, 4),
+      EX.negSq(4, 1),
+    ],
+  },
+];
+export const MIX_CATALOG = fixedCatalog(MIX_ROWS, mixFrom);
+
 /** 시험용 */
 export const MID_Q_TEST = {
   factFrom,
@@ -2043,6 +3106,16 @@ export const MID_Q_TEST = {
   relHFrom,
   tripFrom,
   cycleFrom,
+  saltFrom,
+  cutFrom,
+  boxFrom,
+  invFrom,
+  quadFrom,
+  rootFrom,
+  turnFrom,
+  extFrom,
+  mixFrom,
+  EX,
 };
 
 export const GAP2_MID_Q: TypeEntry[] = [
@@ -2157,5 +3230,68 @@ export const GAP2_MID_Q: TypeEntry[] = [
     "M1-165",
     "일하고 쉬는 주기가 다른 두 사람",
     CYCLE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "일차방정식의 활용(도형, 농도, 일)",
+    "M1-169",
+    "물과 소금을 함께 넣어 농도가 몇 배",
+    SALT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "문자의 사용과 식의 값",
+    "M1-173",
+    "평행하게 여러 번 자른 직육면체의 겉넓이",
+    CUT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "일차방정식의 활용(나이, 과부족, 예금)",
+    "M1-175",
+    "두 종류 물건의 과부족을 잇기",
+    BOX_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "반비례 관계 y=a/x의 그래프",
+    "M1-164",
+    "시간 단위를 맞춘 반비례 · 정비례와 반비례를 함께",
+    INV_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "순서쌍과 좌표평면(응용)",
+    "M1-174",
+    "문자 좌표의 사분면으로 다른 점의 사분면",
+    QUAD_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "일차방정식의 활용(해의 응용)",
+    "M1-167",
+    "해가 자연수(정수)가 되는 미정계수",
+    ROOT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "일차방정식의 활용(비율, 시계, 규칙)",
+    "M1-168",
+    "직각으로 꺾으며 늘이는 선분",
+    TURN_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "유리수의 나눗셈",
+    "M1-161",
+    "서로 다른 수를 골라 만드는 식의 극값",
+    EXT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "유리수의 나눗셈",
+    "M1-170",
+    "다섯 혼합 계산식의 크기순",
+    MIX_CATALOG.pick,
   ),
 ];

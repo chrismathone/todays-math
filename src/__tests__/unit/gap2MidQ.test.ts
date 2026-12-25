@@ -27,6 +27,15 @@ import {
   RELH_CATALOG,
   TRIP_CATALOG,
   CYCLE_CATALOG,
+  SALT_CATALOG,
+  CUT_CATALOG,
+  BOX_CATALOG,
+  INV_CATALOG,
+  QUAD_CATALOG,
+  ROOT_CATALOG,
+  TURN_CATALOG,
+  EXT_CATALOG,
+  MIX_CATALOG,
 } from "@/lib/middle/gap2/midQ";
 import { generateMiddleProblem } from "@/lib/middle/generate";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
@@ -57,6 +66,15 @@ const CATALOGS = {
   "M1-162": RELH_CATALOG,
   "M1-163": TRIP_CATALOG,
   "M1-165": CYCLE_CATALOG,
+  "M1-169": SALT_CATALOG,
+  "M1-173": CUT_CATALOG,
+  "M1-175": BOX_CATALOG,
+  "M1-164": INV_CATALOG,
+  "M1-174": QUAD_CATALOG,
+  "M1-167": ROOT_CATALOG,
+  "M1-168": TURN_CATALOG,
+  "M1-161": EXT_CATALOG,
+  "M1-170": MIX_CATALOG,
 } as const;
 // r11 · r12 는 같은 씨앗 바탕 — 한 계획처럼 본다
 const plan = {
@@ -250,6 +268,15 @@ describe("midQ — 글 · 단원의 도구", () => {
       "M1-162": "유리수의 덧셈과 뺄셈",
       "M1-163": "일차방정식의 활용(거리, 속력, 시간)",
       "M1-165": "최대공약수와 최소공배수의 활용",
+      "M1-169": "일차방정식의 활용(도형, 농도, 일)",
+      "M1-173": "문자의 사용과 식의 값",
+      "M1-175": "일차방정식의 활용(나이, 과부족, 예금)",
+      "M1-164": "반비례 관계 y=a/x의 그래프",
+      "M1-174": "순서쌍과 좌표평면(응용)",
+      "M1-167": "일차방정식의 활용(해의 응용)",
+      "M1-168": "일차방정식의 활용(비율, 시계, 규칙)",
+      "M1-161": "유리수의 나눗셈",
+      "M1-170": "유리수의 나눗셈",
     };
     for (const id of IDS) {
       expect(entryOf(id).unitSection).toBe(want[id]);
@@ -666,7 +693,212 @@ function solve165(c: string): number {
   return n;
 }
 
+/** 농도 — 처음 농도를 0.01% 걸음으로 넣어 보아 나중 농도가 k 배인 것을 찾는다 */
+function solve169(c: string): number {
+  const B = num(/소금물 \$(\d+)\\,\\mathrm\{g\}\$에/, c);
+  const w = num(/(?:에|에서) 물 \$(\d+)\\,\\mathrm\{g\}\$/, c);
+  const s = num(/소금 \$(\d+)\\,\\mathrm\{g\}\$/, c);
+  const k = num(/농도의 \$(\d+)\$배/, c);
+  const evap = c.includes("증발");
+  const hits: number[] = [];
+  for (let i = 1; i <= 9999; i++) {
+    const x = i / 100;
+    const salt = (B * x) / 100 + s;
+    const total = B + (evap ? -w : w) + s;
+    if (Math.abs((salt / total) * 100 - k * x) < 1e-9) hits.push(x);
+  }
+  expect(hits, c).toHaveLength(1);
+  return hits[0]!;
+}
+
+/** 직육면체 — 조각을 실제로 나누어 겉넓이를 모두 더한다 */
+function solve173(c: string): number {
+  const m = grab(
+    /가로 \$(\d+)\\,\\mathrm\{cm\}\$, 세로 \$(\d+)\\,\\mathrm\{cm\}\$, 높이 \$(\d+)\\,\\mathrm\{cm\}\$/,
+    c,
+  );
+  const [a, b, h] = m.slice(1, 4).map(Number) as [number, number, number];
+  const area = (nH: number, nV: number) => {
+    // 밑면에 평행하게 nH 번 → 높이가 nH+1 조각, 세로 · 높이 면에 평행하게 nV 번 → 가로가 nV+1 조각
+    const x = a / (nV + 1);
+    const z = h / (nH + 1);
+    return (nH + 1) * (nV + 1) * 2 * (x * b + b * z + z * x);
+  };
+  if (c.includes("자른 횟수")) {
+    const k = num(/겉넓이의 \$(\d+)\$배/, c);
+    for (let n = 1; n <= 500; n++)
+      if (near(area(n, 0), k * area(0, 0))) return n;
+    throw new Error("없음");
+  }
+  const mv = num(/평행하게 \$(\d+)\$번 더/, c);
+  const A = area(2, mv) - area(1, mv);
+  const Bc = area(1, mv) - A;
+  return A + Bc;
+}
+
+/** 과부족 — 상자 수를 1 부터 넣어 본다 */
+function solve175(c: string): number {
+  if (c.includes("모두")) {
+    const m = grab(
+      /사과를 한 상자에 \$(\d+)\$개씩 담으면 사과가 \$(\d+)\$개 남고, 귤을 한 상자에 \$(\d+)\$개씩 담으면 귤이 \$(\d+)\$개 모자란다\. 사과와 귤이 모두 \$(\d+)\$개/,
+      c,
+    );
+    const [a, r, b, s, T] = m.slice(1, 6).map(Number) as number[];
+    for (let x = 1; x <= 500; x++)
+      if (a! * x + r! + b! * x - s! === T) return a! * x + r!;
+    throw new Error("없음");
+  }
+  const m = grab(
+    /한 상자에 \$(\d+)\$개씩 담으면 사과가 \$(\d+)\$개 남고, \$(\d+)\$개씩 담으면 사과가 \$(\d+)\$개 모자란다\. 귤은 사과보다 \$(\d+)\$개 많다\. 같은 상자들에 귤을 한 상자에 \$(\d+)\$개씩/,
+    c,
+  );
+  const [a1, r1, a2, m1, d, b] = m.slice(1, 7).map(Number) as number[];
+  for (let x = 1; x <= 500; x++)
+    if (a1! * x + r1! === a2! * x - m1!) return a1! * x + r1! + d! - b! * x;
+  throw new Error("없음");
+}
+
+/** «$1$시간 $40$분» → 분 */
+const minutesOf = (t: string) => {
+  const h = /\$(\d+)\$시간/.exec(t);
+  const m = /\$(\d+)\$분/.exec(t);
+  return (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0);
+};
+
+function solve164(c: string): number {
+  if (c.includes("물통")) {
+    const p = num(/\$1\$분에 \$(\d+)\\,\\mathrm\{L\}\$씩/, c);
+    const before = grab(/가득 채우는 데 (.+?)이 걸린다/, c)[1]!;
+    const after = grab(/이 물통을 (.+?) 만에/, c)[1]!;
+    const V = p * minutesOf(before);
+    return V / minutesOf(after) - p;
+  }
+  const m = grab(
+    /인쇄기 \$(\d+)\$대로 \$(\d+)\$쪽을 인쇄하는 데 \$(\d+)\$분이 걸린다\. 같은 인쇄기 \$(\d+)\$대로 \$(\d+)\$쪽/,
+    c,
+  );
+  const [a, b, t, d, e] = m.slice(1, 6).map(Number) as number[];
+  const perMachinePerMin = b! / (a! * t!);
+  return e! / (d! * perMachinePerMin);
+}
+
+function solve174(c: string): number {
+  const P = grab(/좌표가 \$\(([^$]+)\)\$인 점 \$P\$가 제\$(\d)\$사분면/, c);
+  const Q = grab(/좌표가 \$\(([^$]+)\)\$인 점 \$Q\$는/, c)[1]!;
+  const qP = Number(P[2]);
+  const [p1, p2] = P[1]!.split(",\\,");
+  const [q1, q2] = Q.split(",\\,");
+  const quad = (x: number, y: number) =>
+    x > 0 ? (y > 0 ? 1 : 4) : y > 0 ? 2 : 3;
+  const got = new Set<number>();
+  for (let a = -7; a <= 7; a += 0.5)
+    for (let b = -7; b <= 7; b += 0.5) {
+      if (!a || !b) continue;
+      const env = { a, b };
+      const px = latexValue(p1!, env);
+      const py = latexValue(p2!, env);
+      if (!px || !py || quad(px, py) !== qP) continue;
+      got.add(quad(latexValue(q1!, env), latexValue(q2!, env)));
+    }
+  expect(got.size, c).toBe(1);
+  return [...got][0]!;
+}
+
+function solve167(c: string): number {
+  if (c.includes("순서쌍")) {
+    const m = grab(/\$ax\+(\d+)=(\d+)\$/, c);
+    const [p, q] = [Number(m[1]), Number(m[2])];
+    const r = grab(/\$b:(\d+)=\(y\+(\d+)\):y\$/, c);
+    const [cc, e] = [Number(r[1]), Number(r[2])];
+    let n = 0;
+    for (let a = 1; a <= 200; a++)
+      for (let b = 1; b <= 200; b++) {
+        const x = (q - p) / a;
+        if (!Number.isInteger(x) || x < 1) continue;
+        // y 를 1 부터 넣어 비례식을 만족하는지 본다
+        let ok = false;
+        for (let y = 1; y <= 500 && !ok; y++)
+          if (b * y === cc * (y + e)) ok = true;
+        if (ok) n += 1;
+      }
+    return n;
+  }
+  const m = grab(/\$ax-(\d+)=(\d+)x\+(\d+)\$/, c);
+  const [mm, k, p] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  let sum = 0;
+  for (let a = 1; a <= 300; a++) {
+    if (a === k) continue;
+    const x = (mm + p) / (a - k);
+    if (Number.isInteger(x)) sum += a;
+  }
+  return sum;
+}
+
+/** 선분을 하나씩 그려 본다 — i 번째 선분의 길이는 a + ⌊(i−1)/2⌋d */
+function solve168(c: string): number {
+  const a = num(/길이가 \$(\d+)\\,\\mathrm\{cm\}\$인 선분을 그리고/, c);
+  const d = num(/\$(\d+)\\,\\mathrm\{cm\}\$씩 늘리며/, c);
+  const seg = (i: number) => a + Math.floor((i - 1) / 2) * d;
+  if (c.includes("단계까지 그린 선의 길이의 합은")) {
+    const N = num(/\$(\d+)\$단계까지 그린/, c);
+    let s = 0;
+    for (let i = 1; i <= 2 * N; i++) s += seg(i);
+    return s;
+  }
+  const L = num(/처음으로 \$(\d+)\\,\\mathrm\{cm\}\$를 넘는/, c);
+  let s = 0;
+  for (let i = 1; ; i++) {
+    s += seg(i);
+    if (i % 2 === 0 && s > L) return i / 2;
+    if (i > 1000) throw new Error("없음");
+  }
+}
+
+function solve161(c: string): number {
+  const head = c.split("가운데")[0]!;
+  const xs = mathOf(head).map((t) => latexValue(t));
+  const n = xs.length;
+  if (n === 4) {
+    let best = -Infinity;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        for (let k = 0; k < n; k++)
+          if (i !== j && j !== k && i !== k)
+            best = Math.max(best, (xs[i]! * xs[j]! ** 2) / xs[k]!);
+    return best;
+  }
+  let M = -Infinity;
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k < n; k++)
+        if (i !== j && j !== k && i !== k)
+          M = Math.max(M, xs[i]! * xs[j]! * xs[k]!);
+  let m = Infinity;
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) if (i !== j) m = Math.min(m, xs[i]! / xs[j]!);
+  return M - m;
+}
+
+function solve170(c: string): number {
+  const vs = c
+    .split("\n")
+    .filter((l) => /^[ㄱㄴㄷㄹㅁ]\. /.test(l))
+    .map((l) => latexValue(mathOf(l)[0]!))
+    .sort((p, q) => p - q);
+  expect(vs).toHaveLength(5);
+  return c.includes("세 번째") ? vs[2]! : vs[4]! - vs[0]!;
+}
+
 const SOLVE: Record<Id, (c: string) => number> = {
+  "M1-169": solve169,
+  "M1-173": solve173,
+  "M1-175": solve175,
+  "M1-164": solve164,
+  "M1-174": solve174,
+  "M1-167": solve167,
+  "M1-168": solve168,
+  "M1-161": solve161,
+  "M1-170": solve170,
   "M1-156": solve156,
   "M1-160": solve160,
   "M1-162": solve162,
@@ -690,7 +922,9 @@ describe("midQ — 발문만 읽고 따로 푼다", () => {
     for (const b of items(id)) {
       const got = SOLVE[id](b.body.content);
       expect(near(got, b.answer), `${b.key} ${got}`).toBe(true);
-      expect(near(valueOf(b.body.answer), got), b.key).toBe(true);
+      // «제$2$사분면» 처럼 글이 붙은 답은 수식 조각만 읽는다
+      const ansTex = /\$([^$]+)\$/.exec(b.body.answer)?.[1] ?? b.body.answer;
+      expect(near(latexValue(ansTex), got), b.key).toBe(true);
     }
   });
   it("M1-148 — 끝자리 0 은 소인수 2 가 5 보다 많아 5 의 개수다(2 의 개수를 따로 센다)", () => {
@@ -881,5 +1115,108 @@ describe("midQ — 변이", () => {
     expect(T.expFrom({ form: "mult", N: 98, ps: [2, 3, 7] }).distinct).toEqual(
       T.expFrom({ form: "mult", N: 45, ps: [2, 3, 5] }).distinct,
     );
+  });
+  it("M1-169 — 처음 농도가 자연수가 아니면 막는다", () => {
+    expect(() =>
+      T.saltFrom({ form: "add", B: 300, w: 60, s: 45, k: 2 }),
+    ).toThrow(/자연수/);
+  });
+  it("M1-173 — 정육면체이거나 자른 횟수가 자연수가 아니면 막는다", () => {
+    expect(() => T.cutFrom({ form: "expr", a: 4, b: 4, c: 4, m: 1 })).toThrow(
+      /정육면체/,
+    );
+    expect(() => T.cutFrom({ form: "times", a: 4, b: 3, c: 6, k: 2 })).toThrow(
+      /자연수/,
+    );
+  });
+  it("M1-175 — 남는 수가 한 상자 몫 이상이거나 귤이 남지 않으면 막는다", () => {
+    expect(() =>
+      T.boxFrom({ form: "total", a: 4, b: 3, r: 5, s: 7, n: 10 }),
+    ).toThrow(/어색/);
+    expect(() =>
+      T.boxFrom({ form: "link", a1: 3, r1: 4, a2: 5, m1: 6, d: 1, b: 5 }),
+    ).toThrow(/남아야/);
+  });
+  it("M1-164 — 새 빠르기나 걸리는 시간이 자연수가 아니면 막는다", () => {
+    expect(() =>
+      T.invFrom({ form: "rate", p: 12, h: 1, m: 40, t: 70 }),
+    ).toThrow(/자연수/);
+    expect(() =>
+      T.invFrom({ form: "mix", a: 3, b: 60, c: 20, d: 7, e: 150 }),
+    ).toThrow(/자연수/);
+  });
+  it("M1-174 — 제1사분면 · 제3사분면이거나 Q 가 하나로 서지 않으면 막는다", () => {
+    expect(() =>
+      T.quadFrom({
+        form: "odd",
+        P: [(a, b) => a - b, (_a, b) => -b * b * b],
+        Ptex: "a-b,\\,-b^{3}",
+        qP: 1,
+        pw: 1,
+        Q: [(a, b) => b * (a - b), (a, b) => a - 3 * b],
+        Qtex: "b(a-b),\\,a-3b",
+        lines: [],
+      }),
+    ).toThrow(/제2/);
+    expect(() =>
+      T.quadFrom({
+        form: "even",
+        P: [(a, b) => a * a * b, (a, b) => a - b],
+        Ptex: "a^{2}b,\\,a-b",
+        qP: 4,
+        pw: 0,
+        Q: [(a) => a, (a, b) => b * (b - a)],
+        Qtex: "a,\\,b(b-a)",
+        lines: [],
+      }),
+    ).toThrow(/하나로/);
+  });
+  it("M1-167 — a-k 가 음수일 자리가 없으면 막는다", () => {
+    expect(() => T.rootFrom({ form: "neg", k: 1, m: 2, p: 4 })).toThrow(/음수/);
+  });
+  it("M1-168 — 길이의 합이 기준과 꼭 같은 단계가 있으면 막는다(«넘는» 과 «이상» 이 갈린다)", () => {
+    expect(() => T.turnFrom({ form: "first", a: 2, d: 2, L: 84 })).toThrow(
+      /넘는/,
+    );
+  });
+  it("M1-161 — 절댓값이 가장 큰 수가 둘이면 막는다", () => {
+    expect(() =>
+      T.extFrom({
+        form: "frame",
+        S: [
+          [-4, 1],
+          [-3, 1],
+          [1, 2],
+          [4, 1],
+        ],
+      }),
+    ).toThrow(/둘이다/);
+  });
+  it("M1-170 — 값이 겹치거나 -a² 실수가 걸릴 식이 없으면 막는다", () => {
+    const E = T.EX;
+    expect(() =>
+      T.mixFrom({
+        form: "mid",
+        xs: [
+          E.negSq(2, 3),
+          E.fracCubeDiv(1, 2, 16),
+          E.decMulAdd("0.5", -6, 4),
+          E.subCubeDiv(3, 2, 4),
+          E.decMulAdd("0.5", -6, 4),
+        ],
+      }),
+    ).toThrow(/겹친다/);
+    expect(() =>
+      T.mixFrom({
+        form: "mid",
+        xs: [
+          E.distrib(12, 2, 3),
+          E.fracCubeDiv(1, 2, 16),
+          E.decMulAdd("0.5", -6, 4),
+          E.subCubeDiv(3, 2, 4),
+          E.fracDivNeg(2, 3, 1, 6),
+        ],
+      }),
+    ).toThrow(/실수가 걸릴/);
   });
 });
