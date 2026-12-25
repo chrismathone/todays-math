@@ -1796,6 +1796,9 @@ describe("중1 5차g 확대 갈래 — ㉢ 형제와의 겹침", () => {
       const mine = build(e.key, OVERLAP_SEED);
       const sibs = all.filter((t) => {
         if (t.key === e.key) return false;
+        // 이 회차 뒤에 들어온 기출 보강 2차 — 긴 발문이 중앙값을 끌어내려 문턱을 흔든다.
+        // 보강 유형의 겹침은 제 시험(gap2Mid*)과 적재 전 은행 대조가 본다.
+        if (t.rpmBook === "gap-20261222") return false;
         try {
           return (
             generateMiddleProblem(t.key, OVERLAP_SEED, 0).unitSection ===

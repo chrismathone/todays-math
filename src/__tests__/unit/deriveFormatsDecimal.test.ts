@@ -286,6 +286,13 @@ describe("Q-P01 소수 보기", () => {
         const source = family.generate(seed);
         if (!hasDecimalFirst(source.answer) || hasChoices(source.content))
           continue;
+        // 오답을 빈 목록으로 낸 문항은 «단답형만»이라 객관식을 만들지 않는다.
+        // 하나라도 냈으면 그대로 지나가 넷인지 본다.
+        if (
+          (source as { distractors?: readonly string[] }).distractors
+            ?.length === 0
+        )
+          continue;
         const mcq = asMultipleChoice(
           { ...source, familyKey: family.key, problemType: "활용" },
           createRng(seed),
