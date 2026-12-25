@@ -171,8 +171,10 @@ describe("midK — 싣는 수와 목록", () => {
       expect(
         new Set(problems(id).map((p) => p.content)).size,
       ).toBeLessThanOrEqual(CAP);
-      // 답이 같은 문항이 없다
-      const answers = CATALOGS[id].built().map((b) => b.body.answer);
+      // 답이 같은 문항이 없다 — 묻는 것이 다르면(정육면체의 대각선 6 · 직육면체의 대각선 6) 같아도 된다
+      const answers = CATALOGS[id]
+        .built()
+        .map((b) => `${b.body.answer}|${b.key.split("|")[0]}`);
       expect(new Set(answers).size).toBe(CAP);
     },
   );
@@ -187,6 +189,25 @@ describe("midK — 싣는 수와 목록", () => {
           mc.filter((r) => r.answer.trim() === m).length,
           m,
         ).toBeLessThanOrEqual(Math.max(5, Math.ceil((mc.length * 5) / 12)));
+    },
+  );
+  it.each(IDS)(
+    "%s — 꼴의 여섯 가운데 정답이 보기 다섯 중 같은 크기 자리에 놓인 것은 넷 이하(fix-mid5a 고칠 흠 11)",
+    (id) => {
+      const byTag = new Map<string, number[]>();
+      for (const b of CATALOGS[id].built()) {
+        const ds = b.body.distractors ?? [];
+        if (ds.length < 4) continue;
+        const env = xOf(b.body.facts as Record<string, unknown>);
+        const rank = ds.filter((d) => value(d, env) < b.answer).length;
+        byTag.set(b.tag, [...(byTag.get(b.tag) ?? []), rank]);
+      }
+      for (const [tag, ranks] of byTag)
+        for (let r = 0; r < 5; r += 1)
+          expect(
+            ranks.filter((x) => x === r).length,
+            `${tag} ${r + 1}번째 [${ranks.join(",")}]`,
+          ).toBeLessThanOrEqual(4);
     },
   );
 });
@@ -252,7 +273,9 @@ describe("midK — 이름 붙은 실수", () => {
     expect(rows).toHaveLength(short + derivedN * 2);
     expect(short + derivedN).toBe(IDS.length * CAP);
     // 그림 유형의 그림은 단답 행 · 객관식 행에 모두 실린다
-    for (const r of rows.filter((x) => !/정육면체|속이 빈/.test(x.content)))
+    for (const r of rows.filter(
+      (x) => !/정육면체|직육면체|고리 모양/.test(x.content),
+    ))
       expect(
         (r as { figureSpec?: unknown }).figureSpec,
         r.content.slice(0, 40),
@@ -278,22 +301,41 @@ describe("midK — 보기는 값이 될 수 있는 범위 안의 실수만", () 
       }
     }
   });
-  it("overlap — C 의 한 변은 B 의 반보다 길어야 겹친다 · 넓이는 kq²/4 보다 크다", () => {
+  it("overlap — C 는 B 보다 작지 않다(그림의 C 가 B 와 같거나 크다) · 정답과 보기는 모두 B 의 넓이보다 크다", () => {
     for (const b of SQUARE_CATALOG.built().filter((x) => x.tag === "overlap")) {
-      const f = b.body.facts as Record<string, number>;
-      for (const d of b.body.distractors ?? [])
-        expect(value(d), `${b.key} ${d}`).toBeGreaterThan(
-          (f.k! * f.q! ** 2) / 4,
-        );
+      const Aq = Number(
+        [
+          ...b.body.content.matchAll(/\$(\d+)\\,\\mathrm\{cm\}\^\{2\}\$/g),
+        ][1]![1],
+      );
+      for (const d of [b.body.answer, ...(b.body.distractors ?? [])])
+        expect(value(d), `${b.key} ${d}`).toBeGreaterThan(Aq);
     }
   });
-  it("cube — 대각선은 한 모서리보다 길고 모서리 셋의 합보다 짧다", () => {
-    for (const b of SOLID_CATALOG.built().filter((x) => x.tag === "cube")) {
+  it("cube — 대각선의 보기는 한 모서리 이상이고 모서리 셋의 합보다 짧다", () => {
+    for (const b of SOLID_CATALOG.built().filter(
+      (x) => x.tag === "cube" && "S" in x.body.facts,
+    )) {
       const a = Math.sqrt((b.body.facts as { a2: number }).a2);
       for (const d of b.body.distractors ?? []) {
-        expect(value(d), `${b.key} ${d}`).toBeGreaterThan(a);
+        expect(value(d), `${b.key} ${d}`).toBeGreaterThan(a - 1e-9);
         expect(value(d), `${b.key} ${d}`).toBeLessThan(3 * a);
       }
+    }
+  });
+  it("정사각형 — 꼴마다 여섯 그림의 변의 비가 모두 다르다(닮음 · 근호 안만 바꾼 것은 같은 문항)", () => {
+    for (const tag of ["stair", "overlap"]) {
+      const ratios = SQUARE_CATALOG.built()
+        .filter((x) => x.tag === tag)
+        .map((b) => {
+          const sides = [
+            ...b.body.content.matchAll(/\$(\d+)\\,\\mathrm\{cm\}\^\{2\}\$/g),
+          ].map((m) => Math.sqrt(Number(m[1])));
+          // 겹친 정사각형은 C(정답의 넓이)의 변까지
+          if (tag === "overlap") sides.push(Math.sqrt(b.answer));
+          return sides.map((s) => (s / sides[0]!).toFixed(6)).join(":");
+        });
+      expect(new Set(ratios).size, tag).toBe(6);
     }
   });
   it("road — 그림의 x 에서 0 보다 크고 꽃밭 전체의 넓이보다 작다", () => {
@@ -307,14 +349,14 @@ describe("midK — 보기는 값이 될 수 있는 범위 안의 실수만", () 
       }
     }
   });
-  it("trap — 그림의 x 에서 0 보다 크고 사다리꼴의 넓이보다 작다", () => {
+  it("trap — 그림의 x 에서 0 보다 크고 사다리꼴의 넓이를 넘지 않는다", () => {
     for (const b of TRAP_CATALOG.built().filter((y) => y.tag === "trap")) {
       const p = makeTrap(b.body.content);
       const x = (b.body.facts as { x0: number }).x0;
       for (const d of b.body.distractors ?? []) {
         const v = value(d, { x });
         expect(v, `${b.key} ${d}`).toBeGreaterThan(0);
-        expect(v, `${b.key} ${d}`).toBeLessThan(p.trapArea(x));
+        expect(v, `${b.key} ${d}`).toBeLessThanOrEqual(p.trapArea(x) + 1e-9);
       }
     }
   });
@@ -360,6 +402,14 @@ describe("midK — 글 · 단원의 도구", () => {
   it("넓이가 p²k 인 정사각형의 한 변을 «√k=√k» 처럼 같은 글로 되풀이하지 않는다", () => {
     for (const p of [...problems("M3-138")])
       expect(p.solution).not.toMatch(/\\sqrt\{(\d+)\}=\\sqrt\{\1\}(?!\d)/);
+  });
+  it("해설에서 홑항(«(4x)» · «(6)»)을 괄호에 넣지 않는다 · 반원 넓이는 곱셈 기호로(fix-mid5a 고칠 흠 5 · 9)", () => {
+    for (const id of ["M3-141", "M3-142"] as const)
+      for (const p of problems(id)) {
+        expect(p.solution, p.content).not.toMatch(/\((-?\d*x|\d+)\)(?!\^)/);
+        if (p.content.includes("반원"))
+          expect(p.solution).toMatch(/\\dfrac\{\\pi\}\{2\}\\times /);
+      }
   });
   it("인수분해한 꼴의 답에 «(x)» 처럼 홑 문자를 괄호에 넣지 않는다", () => {
     for (const p of problems("M3-142"))
@@ -496,27 +546,67 @@ describe("M3-139 · 원기둥의 전개도와 정육면체", () => {
       // 치수는 꼭짓점에서 꼭짓점까지
       expect(spec.dimensions.dW!.points).toEqual(["B", "C"]);
       expect(spec.dimensions.dH!.points).toEqual(["C", "D"]);
-      // 글자를 다시 값으로 읽으면 발문의 수
-      const read = (l: string) =>
-        latexValue(
-          l
-            .replace(/ cm$/, "")
-            .replace(/π/g, "\\pi ")
-            .replace(/√(\d+)/g, "\\sqrt{$1}"),
-        );
-      expect(near(read(spec.dimensions.dW!.label), W, 1e-6)).toBe(true);
-      expect(near(read(spec.dimensions.dH!.label), H, 1e-6)).toBe(true);
+      // 글자는 엔진의 수식 조판(근호 윗줄)으로 — 다시 값으로 읽으면 발문의 수(fix-mid5a 고칠 흠 3)
+      for (const d of [spec.dimensions.dW!, spec.dimensions.dH!])
+        expect(d.label).toMatch(/^\$.*\\,\\mathrm\{cm\}\$$/);
+      expect(near(value(spec.dimensions.dW!.label), W, 1e-6)).toBe(true);
+      expect(near(value(spec.dimensions.dH!.label), H, 1e-6)).toBe(true);
+      // 근호 · π 의 차례가 발문과 같다(2√5π)
+      const tex = (re: RegExp) => grab(re, p.content)[1]!.replace(/\\,.*$/, "");
+      expect(spec.dimensions.dW!.label).toContain(
+        tex(/가로의 길이가 \$([^$]+)\$/),
+      );
+      expect(spec.dimensions.dH!.label).toContain(
+        tex(/세로의 길이가 \$([^$]+)\$/),
+      );
     }
   });
-  it("cube — 겉넓이로 모서리를 구해 세 모서리 방향의 피타고라스 정리로 잰 대각선이 정답", () => {
+  it("cube — 발문의 수로 모서리를 세워 세 모서리 방향의 피타고라스 정리로 잰 값이 정답(대각선 · 겉넓이 · 부피 · 직육면체)", () => {
+    const kinds = new Set<string>();
     for (const p of problems("M3-139").filter((x) =>
-      x.content.includes("정육면체"),
+      /정육면체|직육면체/.test(x.content),
     )) {
-      const S = Number(grab(/겉넓이가 \$(\d+)/, p.content)[1]);
-      const a = Math.sqrt(S / 6);
-      expect(near(value(p.answer), Math.hypot(a, a, a)), p.content).toBe(true);
       expect(p.figureSpec).toBeFalsy();
+      const got = value(p.answer);
+      if (p.content.includes("직육면체")) {
+        kinds.add("cuboid");
+        const s = value(grab(/한 변의 길이가 \$([^$]+)\$/, p.content)[1]!);
+        const V = value(grab(/부피가 \$([^$]+)\$/, p.content)[1]!);
+        const h = V / (s * s);
+        expect(near(got, Math.hypot(s, s, h)), p.content).toBe(true);
+        continue;
+      }
+      if (p.content.includes("겉넓이가")) {
+        kinds.add("diag");
+        const S = Number(grab(/겉넓이가 \$(\d+)/, p.content)[1]);
+        const a = Math.sqrt(S / 6);
+        expect(near(got, Math.hypot(a, a, a)), p.content).toBe(true);
+        continue;
+      }
+      // 대각선이 주어진다 — 모서리 a 를 이분법으로 찾는다
+      const D = value(grab(/대각선의 길이가 \$([^$]+)\$/, p.content)[1]!);
+      let [lo, hi] = [0, D];
+      for (let i = 0; i < 80; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (Math.hypot(mid, mid, mid) < D) lo = mid;
+        else hi = mid;
+      }
+      if (p.content.includes("겉넓이를")) {
+        kinds.add("area");
+        expect(near(got, 6 * lo * lo, 1e-6), p.content).toBe(true);
+      } else {
+        kinds.add("vol");
+        expect(p.content).toContain("부피를");
+        expect(near(got, lo ** 3, 1e-6), p.content).toBe(true);
+      }
     }
+    expect([...kinds].sort()).toEqual(["area", "cuboid", "diag", "vol"]);
+  });
+  it("cube — 공식 두 번으로 끝나는 대각선 문항은 «기본», 거꾸로 묻는 셋은 «응용»", () => {
+    for (const b of SOLID_CATALOG.built().filter((x) => x.tag === "cube"))
+      expect(b.body.difficulty, b.key).toBe(
+        "S" in b.body.facts ? "기본" : "응용",
+      );
   });
 });
 
@@ -762,20 +852,44 @@ describe("M3-142 · 반원 · 속이 빈 원기둥", () => {
       expect(figureTexts(spec).join(" ")).toMatch(/^A B C$/);
     }
   });
-  it("hollow — 두 밑면 · 바깥 옆면 · 안쪽 옆면을 따로 더하면 정답", () => {
+  const hollowArea = (R: number, r: number, h: number) =>
+    2 * (Math.PI * R ** 2 - Math.PI * r ** 2) +
+    2 * Math.PI * R * h +
+    2 * Math.PI * r * h;
+  it("hollow — 두 밑면 · 바깥 옆면 · 안쪽 옆면을 따로 더하면 정답 · 뚫렸다고 발문에 적는다", () => {
+    let n = 0;
     for (const p of problems("M3-142").filter((x) =>
-      x.content.includes("속이 빈"),
+      x.content.includes("고리 모양이고,"),
     )) {
+      n += 1;
+      expect(p.content).toContain("위아래로 뚫려 있다");
+      expect(p.content).not.toMatch(/\(단,|속이 빈/);
       const [R, r, h] = [
         ...p.content.matchAll(/\$(\d+)\\,\\mathrm\{cm\}\$/g),
       ].map((m) => Number(m[1]));
-      const want =
-        2 * (Math.PI * R! ** 2 - Math.PI * r! ** 2) +
-        2 * Math.PI * R! * h! +
-        2 * Math.PI * r! * h!;
-      expect(near(value(p.answer), want), p.content).toBe(true);
+      expect(near(value(p.answer), hollowArea(R!, r!, h!)), p.content).toBe(
+        true,
+      );
       // 해설은 공통인수 2π(R+r) 로 묶는다
       expect(p.solution).toMatch(/2\\pi\(\d+\+\d+\)\\\{/);
     }
+    expect(n).toBeGreaterThan(0);
+  });
+  it("hollow — 반지름의 합 · 높이 · 겉넓이로 R, r 을 모두 찾아 보면(정수 쌍을 훑어) 차가 정답", () => {
+    const seen = new Set<string>();
+    for (const p of problems("M3-142").filter((x) =>
+      x.content.includes("뚫린 기둥"),
+    )) {
+      seen.add(p.content);
+      const S = Number(grab(/합이 \$(\d+)/, p.content)[1]);
+      const h = Number(grab(/높이가 \$(\d+)/, p.content)[1]);
+      const A = Number(grab(/겉넓이가 \$(\d+)\\pi/, p.content)[1]);
+      const hits: number[] = [];
+      for (let r = 0.5; r < S / 2; r += 0.5)
+        if (near(hollowArea(S - r, r, h), A * Math.PI)) hits.push(S - 2 * r);
+      expect(hits, p.content).toHaveLength(1);
+      expect(near(value(p.answer), hits[0]!), p.content).toBe(true);
+    }
+    expect(seen.size).toBe(3);
   });
 });

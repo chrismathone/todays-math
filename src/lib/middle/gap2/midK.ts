@@ -117,20 +117,13 @@ function stairFrom({ k, p }: StairRow): Built {
     tex: rt(n, k),
     v: n * Math.sqrt(k),
   });
+  // 보기는 모두 √k 의 배수 — 근호 안의 수가 다른 보기는 풀지 않고 지워진다(fix-mid5a 고칠 흠 4)
   const wrong: WrongOpt[] = [
     o("계단의 세로(높이의 차)를 빼먹음", 2 * S + a + c),
     o("맞닿은 변을 한 번만 뺌", 4 * S - Math.min(a, b) - Math.min(b, c)),
-    o("윗변을 빼먹음", S + a + c + steps),
-    o("가장 큰 정사각형의 둘레로 봄", 4 * Math.max(a, b, c)),
     o("높이의 차를 두 번씩 셈", P + steps),
-    (() => {
-      const [so, si] = simp(k * (a * a + b * b + c * c));
-      return {
-        name: "넓이를 모두 더한 정사각형 하나의 둘레로 봄",
-        tex: rt(4 * so, si),
-        v: 4 * so * Math.sqrt(si),
-      };
-    })(),
+    o("높이의 차를 앞의 것 하나만 셈", 2 * S + a + c + Math.abs(a - b)),
+    o("높이의 차를 뒤의 것 하나만 셈", 2 * S + a + c + Math.abs(b - c)),
   ];
   const areas = p.map((x) => k * x * x);
   return {
@@ -178,16 +171,14 @@ function stairFigure(k: number, p: readonly number[]) {
   p.forEach((h, i) => {
     points[`L${i}`] = at([xs[i]!, h]);
     points[`R${i}`] = at([xs[i + 1]!, h]);
-    points[`M${i}`] = at([(xs[i]! + xs[i + 1]!) / 2, h / 2]);
     segments[`t${i}`] = [`L${i}`, `R${i}`];
     segments[`b${i}`] = [`B${i}`, `B${i + 1}`];
-    // 작은 정사각형은 글자가 변에 닿는다 — 글자를 줄인다
-    labels[`M${i}`] = {
-      text: AREA(k * h * h),
-      dx: 0,
-      dy: 0,
-      ...(h * u < 70 ? { font_size: 11 } : {}),
-    };
+    // 작은 정사각형은 글자가 변에 닿는다 — 줄이지 않고 정사각형 밖 아래에 같은 크기로(fix-mid5a 고칠 흠 4)
+    const inside = h * u >= 70;
+    points[`M${i}`] = at([(xs[i]! + xs[i + 1]!) / 2, inside ? h / 2 : 0]);
+    labels[`M${i}`] = inside
+      ? { text: AREA(k * h * h), dx: 0, dy: 0 }
+      : { text: AREA(k * h * h), position: "S" };
   });
   segments.v0 = ["B0", "L0"];
   segments.v3 = ["B3", "R2"];
@@ -213,9 +204,12 @@ type OverlapRow = {
   p: number;
   q: number;
   r: number;
+  /** 넷째 보기 — 근호 안의 수를 안 곱함(기본) 또는 A 의 둘레를 빠뜨림 */
+  fourth?: "aPerim";
 };
-function overlapFrom({ k, p, q, r }: OverlapRow): Built {
-  if (!(q >= 2 * p && r >= q)) throw new Error(`겹친 꼴이 아니다`);
+function overlapFrom({ k, p, q, r, fourth }: OverlapRow): Built {
+  // C 가 A 와 겹치지 않고(q ≥ p) B 보다 크다(r ≥ q) — 그림에서 C 는 B 보다 크다
+  if (!(q >= p && r >= q)) throw new Error(`겹친 꼴이 아니다`);
   const P = 2 * p + 2 * q + 4 * r;
   const [Ap, Aq, Ar] = [k * p * p, k * q * q, k * r * r];
   const right: Opt = { tex: `${Ar}`, v: Ar };
@@ -230,24 +224,18 @@ function overlapFrom({ k, p, q, r }: OverlapRow): Built {
           },
         ]
       : [];
+  // 보기는 모두 넓이 — 한 변 · 둘레처럼 넓이가 아닌 값은 쓰지 않는다. 그림에서 C 는 B 보다 크다(fix-mid5a)
+  const rootless: WrongOpt = {
+    name: "한 변을 제곱할 때 근호 안의 수를 곱하지 않음",
+    tex: `${r * r}`,
+    v: r * r,
+  };
+  const aPerim = back((P - 2 * q + 2 * p) / 4, "A 의 둘레를 빠뜨림");
   const wrong: WrongOpt[] = [
     ...back((P - 4 * p - 4 * q) / 4, "겹친 부분을 빼지 않음"),
     ...back((P - 3 * p - 3 * q) / 4, "겹친 부분을 한 변씩만 뺌"),
-    {
-      name: "넓이 대신 한 변의 길이를 답함",
-      tex: rt(r, k),
-      v: r * Math.sqrt(k),
-    },
-    {
-      name: "한 변을 제곱할 때 근호 안의 수를 곱하지 않음",
-      tex: `${r * r}`,
-      v: r * r,
-    },
-    {
-      name: "C 의 둘레를 넓이로 답함",
-      tex: rt(4 * r, k),
-      v: 4 * r * Math.sqrt(k),
-    },
+    ...back(P / 4, "겹친 정사각형의 한 변을 반으로 보지 않음"),
+    ...(fourth === "aPerim" ? [...aPerim, rootless] : [rootless, ...aPerim]),
   ];
   return {
     key: `overlap|${k}|${p}|${q}|${r}`,
@@ -256,9 +244,9 @@ function overlapFrom({ k, p, q, r }: OverlapRow): Built {
     named: namedOf(wrong),
     core: ["겹친 부분을 빼지 않음"],
     body: {
-      content: `그림과 같이 세 정사각형 A, B, C를 B의 한 꼭짓점이 A의 두 대각선의 교점에, C의 한 꼭짓점이 B의 두 대각선의 교점에 오도록 변끼리 평행하게 겹쳐 놓았다. A, B의 넓이가 각각 $${Ap}${CM}^{2}$, $${Aq}${CM}^{2}$이고 이 도형의 둘레의 길이가 $${rt(P, k)}${CM}$일 때, C의 넓이를 구하시오.`,
+      content: `그림과 같이 세 정사각형 A, B, C를 B의 한 꼭짓점이 A의 두 대각선의 교점에, C의 한 꼭짓점이 B의 두 대각선의 교점에 오도록 변끼리 평행하게 겹쳐 놓았다. A, B의 넓이가 각각 $${Ap}${CM}^{2}$, $${Aq}${CM}^{2}$이고 겹쳐서 만든 도형의 바깥 둘레의 길이가 $${rt(P, k)}${CM}$일 때, C의 넓이를 구하시오.`,
       answer: M(`${Ar}${CM}^{2}`),
-      distractors: wrongsIn(right, wrong, (k * q * q) / 4, Infinity).map((d) =>
+      distractors: wrongsIn(right, wrong, Aq, Infinity).map((d) =>
         d.replace(/\$$/, `${CM}^{2}$`),
       ),
       solution: [
@@ -320,8 +308,16 @@ function overlapFigure(p: number, q: number, r: number) {
  * 069 `cyl` — 원기둥의 전개도에서 옆면인 직사각형의 가로 2πr = 2a√b π, 세로 h = c√d → 부피 πr²h.
  * 가로를 지름 × π 로 보아 반지름을 두 배로 하는 실수가 핵심. 값의 범위는 양수뿐이라 거르지 않는다.
  */
-type CylRow = { tag: "cyl"; a: number; b: number; c: number; d: number };
-function cylFrom({ a, b, c, d }: CylRow): Built {
+type CylRow = {
+  tag: "cyl";
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  /** «원뿔처럼 1/3» 대신 «두 밑면이라 2 를 곱함»(정답보다 큰 보기) — 정답의 크기 자리를 옮긴다(fix-mid5a 고칠 흠 11) */
+  twice?: true;
+};
+function cylFrom({ a, b, c, d, twice }: CylRow): Built {
   const R2 = a * a * b; // r² 의 값
   const V = R2 * c; // 부피 = V √d π
   const pi = (coef: string) => `${coef === "1" ? "" : coef}\\pi`;
@@ -338,11 +334,17 @@ function cylFrom({ a, b, c, d }: CylRow): Built {
       tex: pi(rt(a * c * rdO, rdI)),
       v: a * c * Math.sqrt(b * d) * Math.PI,
     },
-    {
-      name: "원뿔처럼 1/3 을 곱함",
-      tex: V % 3 === 0 ? pi(rt(V / 3, d)) : `\\dfrac{${rt(V, d)}}{3}\\pi`,
-      v: (V * Math.sqrt(d) * Math.PI) / 3,
-    },
+    twice
+      ? {
+          name: "밑면이 둘이라 밑넓이에 2 를 곱함",
+          tex: pi(rt(2 * V, d)),
+          v: 2 * V * Math.sqrt(d) * Math.PI,
+        }
+      : {
+          name: "원뿔처럼 1/3 을 곱함",
+          tex: V % 3 === 0 ? pi(rt(V / 3, d)) : `\\dfrac{${rt(V, d)}}{3}\\pi`,
+          v: (V * Math.sqrt(d) * Math.PI) / 3,
+        },
     {
       name: "옆넓이를 구함",
       tex: pi(rt(2 * a * c * rdO, rdI)),
@@ -375,12 +377,12 @@ function cylFrom({ a, b, c, d }: CylRow): Built {
       ].join("\n"),
       difficulty: "응용",
       facts: { a, b, c, d, V },
-      // 그림의 글자는 근호를 긋지 않아 «4√3π» 가 √(3π) 로 읽힌다 — π 를 앞에 둔다
+      // 근호는 윗줄이 있는 조판으로, 발문과 같은 차례(2√5π)로 쓴다(fix-mid5a 고칠 흠 5)
       figureSpec: cylFigure(
         a * Math.sqrt(b),
         c * Math.sqrt(d),
-        `${2 * a}π\\sqrt{${b}}`,
-        H,
+        `$${W}${CM}$`,
+        `$${H}${CM}$`,
       ),
     },
   };
@@ -418,14 +420,14 @@ function cylFigure(r: number, h: number, W: string, H: string) {
     dimensions: {
       dW: {
         points: ["B", "C"],
-        label: dimText(W),
+        label: W,
         stroke: "dot",
         bow: 0.05,
         side: "in",
       },
       dH: {
         points: ["C", "D"],
-        label: dimText(H),
+        label: H,
         stroke: "dot",
         bow: 0.15,
         side: "out",
@@ -436,33 +438,192 @@ function cylFigure(r: number, h: number, W: string, H: string) {
 
 /**
  * 072 `cube` — 겉넓이가 S 인 정육면체의 대각선 → √3 a (a = √(S/6)). 그림 없음.
- * 면의 대각선 √2 a 와 헷갈리는 실수가 핵심. 범위: 한 모서리보다 길고 모서리 셋의 합보다 짧다.
+ * 면의 대각선 √2 a 와 헷갈리는 실수가 핵심. 범위: 한 모서리 이상(«한 모서리» 보기를 넣는다)이고 모서리 셋의 합보다 짧다.
+ *
+ * 정육면체는 모두 닮음이라 «겉넓이 → 대각선»만으로는 여섯이 한 문항이다(fix-mid5a 고칠 흠 4) — 셋은 묻는 것을 바꾼다:
+ * 대각선 → 겉넓이(`area`) · 대각선 → 부피(`vol`) · 밑면이 정사각형인 직육면체의 대각선(`cuboid`).
  */
-type CubeRow = { tag: "cube"; S: number };
-function cubeFrom({ S }: CubeRow): Built {
+type CubeRow =
+  | { tag: "cube"; ask: "diag"; S: number; edge?: true }
+  | { tag: "cube"; ask: "area"; c: number; d: number }
+  | { tag: "cube"; ask: "vol"; c: number; d: number }
+  | { tag: "cube"; ask: "cuboid"; s: number; vc: number };
+
+function cubeFrom(row: CubeRow): Built {
+  if (row.ask === "diag") return diagFrom(row);
+  if (row.ask === "area") return areaFrom(row);
+  if (row.ask === "vol") return volFrom(row);
+  return cuboidFrom(row);
+}
+
+/** (N/D)^{3/2} = (N/D)√(N/D) 의 글과 값 */
+function pow32(N: number, D: number): Opt {
+  const [o, i] = simp(N * D);
+  const num = N * o;
+  const den = D * D;
+  const g = gcd(num, den);
+  const [p, q] = [num / g, den / g];
+  const body = rt(p, i);
+  return {
+    tex: q === 1 ? body : `\\dfrac{${body}}{${q}}`,
+    v: (N / D) ** 1.5,
+  };
+}
+
+/** 대각선이 c√d 인 정육면체의 겉넓이 — a² = c²d/3 */
+function areaFrom({ c, d }: { c: number; d: number }): Built {
+  const D2 = c * c * d;
+  if (D2 % 3) throw new Error(`a² 가 정수가 아니다`);
+  const a2 = D2 / 3;
+  const ans = 6 * a2;
+  const named: Named[] = [
+    { name: "정육면체의 대각선을 면의 대각선으로 봄", v: 3 * D2 },
+    { name: "대각선을 한 모서리로 봄", v: 6 * D2 },
+    { name: "옆면 네 개의 넓이만 더함", v: 4 * a2 },
+    { name: "한 면의 넓이를 구함", v: a2 },
+  ];
+  const wrong: WrongOpt[] = named.map((x) => ({ ...x, tex: `${x.v}` }));
+  const right: Opt = { tex: `${ans}`, v: ans };
+  const diag = rt(c, d);
+  return {
+    key: `cube-area|${c}|${d}`,
+    tag: "cube",
+    answer: ans,
+    named,
+    core: ["정육면체의 대각선을 면의 대각선으로 봄"],
+    body: {
+      content: `대각선의 길이가 $${diag}${CM}$인 정육면체의 겉넓이를 구하시오.`,
+      answer: M(`${ans}${CM}^{2}`),
+      distractors: wrongsIn(right, wrong, 0, Infinity).map((x) =>
+        x.replace(/\$$/, `${CM}^{2}$`),
+      ),
+      solution: [
+        `한 모서리의 길이를 $a${CM}$라 하면 정육면체의 대각선의 길이는 $\\sqrt{a^{2}+a^{2}+a^{2}}=\\sqrt{3}a$이다.`,
+        `$\\sqrt{3}a=${diag}$의 양변을 제곱하면 $3a^{2}=${D2}$, $a^{2}=${a2}$이다.`,
+        `따라서 겉넓이는 $6a^{2}=6\\times ${a2}=${ans}${CM}^{2}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { c, d, a2 },
+    },
+  };
+}
+
+/** 대각선이 c√d 인 정육면체의 부피 — a² = c²d/3, a³ = a²·a */
+function volFrom({ c, d }: { c: number; d: number }): Built {
+  const D2 = c * c * d;
+  if (D2 % 3) throw new Error(`a² 가 정수가 아니다`);
+  const a2 = D2 / 3;
+  const right = pow32(a2, 1);
+  const [o, i] = simp(a2);
+  const wrong: WrongOpt[] = [
+    { name: "정육면체의 대각선을 면의 대각선으로 봄", ...pow32(D2, 2) },
+    { name: "대각선을 한 모서리로 봄", ...pow32(D2, 1) },
+    { name: "√3 대신 3 으로 나눔", ...pow32(D2, 9) },
+    {
+      name: "세제곱 대신 3 을 곱함",
+      tex: rt(3 * o, i),
+      v: 3 * Math.sqrt(a2),
+    },
+  ];
+  return {
+    key: `cube-vol|${c}|${d}`,
+    tag: "cube",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["정육면체의 대각선을 면의 대각선으로 봄"],
+    body: {
+      content: `대각선의 길이가 $${rt(c, d)}${CM}$인 정육면체의 부피를 구하시오.`,
+      answer: M(`${right.tex}${CM}^{3}`),
+      distractors: wrongsIn(right, wrong, 0, Infinity).map((x) =>
+        x.replace(/\$$/, `${CM}^{3}$`),
+      ),
+      solution: [
+        `한 모서리의 길이를 $a${CM}$라 하면 정육면체의 대각선의 길이는 $\\sqrt{a^{2}+a^{2}+a^{2}}=\\sqrt{3}a$이다.`,
+        `$\\sqrt{3}a=${rt(c, d)}$의 양변을 제곱하면 $3a^{2}=${D2}$, $a^{2}=${a2}$이므로 $a=${sq(a2)}$이다.`,
+        `따라서 부피는 $a^{3}=a^{2}\\times a=${a2}\\times ${sq(a2)}=${right.tex}${CM}^{3}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { c, d, a2 },
+    },
+  };
+}
+
+/** 밑면이 한 변 √s 인 정사각형, 부피 vc√s 인 직육면체의 대각선 — 높이 h = (vc/s)√s */
+function cuboidFrom({ s, vc }: { s: number; vc: number }): Built {
+  if (vc % s) throw new Error(`높이의 계수가 정수가 아니다`);
+  const hc = vc / s;
+  const h2 = hc * hc * s;
+  const D2 = 2 * s + h2;
+  const right: Opt = { tex: sq(D2), v: Math.sqrt(D2) };
+  const o = (name: string, N: number): WrongOpt => ({
+    name,
+    tex: sq(N),
+    v: Math.sqrt(N),
+  });
+  const wrong: WrongOpt[] = [
+    o("밑면의 대각선을 구함", 2 * s),
+    o("옆면의 대각선을 구함", s + h2),
+    // «세 모서리의 합» 대신 — 여섯에서 정답의 크기 자리가 한 곳에 몰리지 않게(fix-mid5a 고칠 흠 11)
+    o("높이를 밑면의 한 변과 같다고 보아 정육면체로 셈", 3 * s),
+    o("높이를 부피의 계수로 봄", 2 * s + vc * vc),
+  ];
+  return {
+    key: `cube-cuboid|${s}|${vc}`,
+    tag: "cube",
+    answer: right.v,
+    named: namedOf(wrong),
+    core: ["옆면의 대각선을 구함"],
+    body: {
+      content: `밑면은 한 변의 길이가 $\\sqrt{${s}}${CM}$인 정사각형이고 부피가 $${rt(vc, s)}${CM}^{3}$인 직육면체의 대각선의 길이를 구하시오.`,
+      answer: M(`${right.tex}${CM}`),
+      distractors: wrongsIn(right, wrong, 0, Infinity).map((x) =>
+        x.replace(/\$$/, `${CM}$`),
+      ),
+      solution: [
+        `밑면의 넓이는 $(\\sqrt{${s}})^{2}=${s}$이므로 높이는 $${rt(vc, s)}\\div ${s}=${rt(hc, s)}$이다.`,
+        `직육면체의 대각선의 길이는 $\\sqrt{(\\sqrt{${s}})^{2}+(\\sqrt{${s}})^{2}+(${rt(hc, s)})^{2}}=\\sqrt{${s}+${s}+${h2}}=${sq(D2) === `${Math.sqrt(D2)}` ? `\\sqrt{${D2}}=` : ""}${right.tex}${CM}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { s, vc, D2 },
+    },
+  };
+}
+
+function diagFrom({ S, edge }: { S: number; edge?: true }): Built {
   if (S % 6 !== 0) throw new Error(`S 는 6 의 배수`);
   const a2 = S / 6;
   const a = Math.sqrt(a2);
   const right: Opt = { tex: sq(3 * a2), v: Math.sqrt(3) * a };
+  const edgeOpt: WrongOpt = {
+    name: "한 모서리의 길이를 답함",
+    tex: sq(a2),
+    v: a,
+  };
   const wrong: WrongOpt[] = [
     { name: "면의 대각선을 구함", tex: sq(2 * a2), v: Math.SQRT2 * a },
+    // fix-mid5a — 16 · 19 는 «S/4» 대신 «한 모서리»를 보기에 넣어 정답의 크기 자리를 옮긴다
+    ...(edge ? [edgeOpt] : []),
     {
       name: "모서리와 면의 대각선을 더함",
       // 단위가 합 전체에 붙게 괄호로
       tex: `(${sq(a2)}+${sq(2 * a2)})`,
       v: a + Math.SQRT2 * a,
     },
-    (() => {
-      // √(3S/4) = √(3S)/2 를 가장 간단히
-      const [o, i] = simp(3 * S);
-      return {
-        name: "한 면의 넓이를 S/4 로 봄",
-        tex: o % 2 === 0 ? rt(o / 2, i) : `\\dfrac{${rt(o, i)}}{2}`,
-        v: Math.sqrt((3 * S) / 4),
-      };
-    })(),
+    ...(edge
+      ? []
+      : [
+          (() => {
+            // √(3S/4) = √(3S)/2 를 가장 간단히
+            const [o, i] = simp(3 * S);
+            return {
+              name: "한 면의 넓이를 S/4 로 봄",
+              tex: o % 2 === 0 ? rt(o / 2, i) : `\\dfrac{${rt(o, i)}}{2}`,
+              v: Math.sqrt((3 * S) / 4),
+            };
+          })(),
+        ]),
     { name: "면이 셋인 줄 알고 a²=S/3 으로 봄", tex: sq(S), v: Math.sqrt(S) },
-    { name: "한 모서리의 길이를 답함", tex: sq(a2), v: a },
+    ...(edge ? [] : [edgeOpt]),
   ];
   return {
     key: `cube|${S}`,
@@ -473,7 +634,7 @@ function cubeFrom({ S }: CubeRow): Built {
     body: {
       content: `겉넓이가 $${S}${CM}^{2}$인 정육면체의 대각선의 길이를 구하시오.`,
       answer: M(`${right.tex}${CM}`),
-      distractors: wrongsIn(right, wrong, a, 3 * a + 1e-6).map((x) =>
+      distractors: wrongsIn(right, wrong, a - 1e-6, 3 * a + 1e-6).map((x) =>
         x.replace(/\$$/, `${CM}$`),
       ),
       solution: [
@@ -481,7 +642,8 @@ function cubeFrom({ S }: CubeRow): Built {
         `한 면의 대각선의 길이는 $\\sqrt{a^{2}+a^{2}}=\\sqrt{2}a$이고, 정육면체의 대각선은 이 대각선과 모서리 하나를 두 변으로 하는 직각삼각형의 빗변이므로 $\\sqrt{(\\sqrt{2}a)^{2}+a^{2}}=\\sqrt{3}a$이다.`,
         `따라서 대각선의 길이는 $\\sqrt{3}\\times ${sq(a2)}=${right.tex}${CM}$이다.`,
       ].join("\n"),
-      difficulty: "응용",
+      // 공식 두 번으로 끝나는 표준 문항(fix-mid5a 난도)
+      difficulty: "기본",
       facts: { S, a2 },
     },
   };
@@ -506,6 +668,18 @@ const quadTex = ([p, q, r]: readonly number[]) =>
     [q!, "x"],
     [r!, ""],
   ]);
+/** 항이 둘 이상인 식인가 — 첫 글자 뒤에 + 나 − 가 있으면 */
+const many = (t: string) => /[+-]/.test(t.slice(1));
+/** 홑항은 괄호 없이(fix-mid5a 고칠 흠 5) */
+const par = (t: string) => (many(t) ? `(${t})` : t);
+/** 두 식의 곱 — 홑항을 앞에 괄호 없이, 홑항끼리는 × 로 */
+function prod(a: string, b: string): string {
+  if (!many(a) && !many(b)) return `${a}\\times ${b}`;
+  if (!many(a)) return `${a}(${b})`;
+  if (!many(b)) return `${b}(${a})`;
+  return `(${a})(${b})`;
+}
+
 /** [x², x, 1] 을 x=t 에서 */
 const at2 = ([p, q, r]: readonly number[], t: number) =>
   p! * t * t + q! * t + r!;
@@ -523,8 +697,10 @@ type TrapRow = {
   AB: readonly [number, number];
   /** 그림의 x */
   x0: number;
+  /** «△ABM» 대신 «△AMD 에 1/2 을 두 번 곱함»(정답보다 큰 보기) — 정답의 크기 자리를 옮긴다(fix-mid5a 고칠 흠 11) */
+  halfTwice?: true;
 };
-function trapFrom({ AD, BC, AB, x0 }: TrapRow): Built {
+function trapFrom({ AD, BC, AB, x0, halfTwice }: TrapRow): Built {
   // 오답의 계수까지 정수가 되게 — AD 는 짝수, AB 는 4 의 배수(△AMD = AD·AB/8)
   if (AD[0] % 2 || AD[1] % 2 || AB[0] % 4 || AB[1] % 4)
     throw new Error(`AD 는 짝수, AB 는 4 의 배수 계수`);
@@ -535,7 +711,8 @@ function trapFrom({ AD, BC, AB, x0 }: TrapRow): Built {
   const inner: [number, number] = [AD[0] / 2 + BC[0], AD[1] / 2 + BC[1]];
   const ans = mulL(hAB, inner);
   const trap = mulL(hAB, [AD[0] + BC[0], AD[1] + BC[1]]);
-  const tri = mulL(hAB, half(AD)).map((v) => v / 2) as number[]; // AD·AB/4
+  // △AMD = ½ × AD × (AB/2) = (AD/2)(AB/2) — 한 번 더 반으로 나누지 않는다(fix-mid5a 막는 흠 가)
+  const tri = mulL(hAB, half(AD));
   const val = (t: readonly number[]) => at2(t, x0);
   const W = (name: string, t: readonly number[]): WrongOpt => ({
     name,
@@ -545,10 +722,19 @@ function trapFrom({ AD, BC, AB, x0 }: TrapRow): Built {
   const wrong: WrongOpt[] = [
     // △AMD 를 AD × AB ÷ 2 로 — 사다리꼴에서 빼면 BC × AB ÷ 2
     W("△AMD 의 높이를 AB 로 봄", mulL(hAB, BC)),
-    W("△ABM 의 넓이를 구함", mulL(hAB, half([AD[0] + BC[0], AD[1] + BC[1]]))),
+    halfTwice
+      ? W(
+          "△AMD 의 넓이에 1/2 을 두 번 곱함",
+          trap.map((v, i) => v - tri[i]! / 2),
+        )
+      : W(
+          "△ABM 의 넓이를 구함",
+          mulL(hAB, half([AD[0] + BC[0], AD[1] + BC[1]])),
+        ),
     W("△AMD 의 넓이를 구함", tri),
-    W("곱셈 공식에서 x 의 계수(가운데 항)를 빠뜨림", [ans[0], 0, ans[2]]),
+    // 정답이 늘 가장 큰 보기가 되지 않게 «사다리꼴 전체»를 넣는다(fix-mid5a 고칠 흠 5)
     W("사다리꼴의 넓이를 구함", trap),
+    W("곱셈 공식에서 x 의 계수(가운데 항)를 빠뜨림", [ans[0], 0, ans[2]]),
   ];
   const right: Opt = { tex: quadTex(ans), v: val(ans) };
   // 계수가 같은지까지 — 값만 같고 식이 다른 보기는 없다(x0 은 하나의 확인일 뿐)
@@ -564,13 +750,13 @@ function trapFrom({ AD, BC, AB, x0 }: TrapRow): Built {
     body: {
       content: `그림과 같이 $\\angle A=\\angle B=90^{\\circ}$인 사다리꼴 $\\mathrm{ABCD}$에서 $\\overline{\\mathrm{AD}}=${lx(AD)}$, $\\overline{\\mathrm{BC}}=${lx(BC)}$, $\\overline{\\mathrm{AB}}=${lx(AB)}$이고, 점 $\\mathrm{M}$은 $\\overline{\\mathrm{CD}}$의 중점이다. 사각형 $\\mathrm{ABCM}$의 넓이를 $x$에 대한 식으로 나타내시오. (단, $x>0$)`,
       answer: M(right.tex),
-      distractors: wrongsIn(right, wrong, 0, val(trap)),
+      distractors: wrongsIn(right, wrong, 0, val(trap) + 1e-6),
       solution: [
         `사각형 $\\mathrm{ABCM}$의 넓이는 사다리꼴 $\\mathrm{ABCD}$의 넓이에서 $\\triangle \\mathrm{AMD}$의 넓이를 뺀 것이다.`,
         `점 $\\mathrm{M}$은 $\\overline{\\mathrm{CD}}$의 중점이므로 $\\overline{\\mathrm{AD}}$에서 점 $\\mathrm{M}$까지의 거리는 $\\overline{\\mathrm{AB}}$의 반인 $${lx(hAB)}$이다.`,
-        `사다리꼴의 넓이는 $\\dfrac{1}{2}\\{(${lx(AD)})+(${lx(BC)})\\}(${lx(AB)})=(${lx([AD[0] + BC[0], AD[1] + BC[1]])})(${lx(hAB)})=${quadTex(trap)}$이다.`,
-        `$\\triangle \\mathrm{AMD}$의 넓이는 $\\dfrac{1}{2}(${lx(AD)})(${lx(hAB)})=(${lx(half(AD))})(${lx(hAB)})=${quadTex(tri)}$이다.`,
-        `따라서 사각형 $\\mathrm{ABCM}$의 넓이는 $${quadTex(trap)}-(${quadTex(tri)})=${right.tex}$이다.`,
+        `사다리꼴의 넓이는 $\\dfrac{1}{2}\\{${lx(AD)}+${lx(BC)}\\}${par(lx(AB))}=${prod(lx([AD[0] + BC[0], AD[1] + BC[1]]), lx(hAB))}=${quadTex(trap)}$이다.`,
+        `$\\triangle \\mathrm{AMD}$의 넓이는 $\\dfrac{1}{2}\\times ${prod(lx(AD), lx(hAB))}=${prod(lx(half(AD)), lx(hAB))}=${quadTex(tri)}$이다.`,
+        `따라서 사각형 $\\mathrm{ABCM}$의 넓이는 $${quadTex(trap)}-${par(quadTex(tri))}=${right.tex}$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: {
@@ -598,7 +784,7 @@ function trapFigure(
   // 그림의 x 에서 직사각형처럼 보이거나(두 밑변이 거의 같음) 너무 길쭉하면 다른 x 를 고른다
   if (Math.abs(ad - bc) < 0.2 * Math.max(ad, bc))
     throw new Error(`그림이 직사각형처럼 보인다: ${AD} ${BC} x=${x0}`);
-  if (h > 1.3 * Math.max(ad, bc) || h < 0.4 * Math.max(ad, bc))
+  if (h > 1.8 * Math.max(ad, bc) || h < 0.4 * Math.max(ad, bc))
     throw new Error(`그림이 너무 길쭉하다: ${AD} ${BC} ${AB} x=${x0}`);
   const u = 300 / Math.max(ad, bc, h);
   const at = ([x, y]: XY) => [r4(20 + x * u), r4(20 + (h - y) * u)];
@@ -663,7 +849,9 @@ function trapFigure(
       B: { text: "B", position: "SW" },
       C: { text: "C", position: "SE" },
       D: { text: "D", position: "NE" },
-      M: { text: "M", position: "E" },
+      // 변 CD 에 닿지 않게 엔진의 첫 자리(7.7 + 0.18 × 16.8 ≈ 10.7px)보다 오른쪽으로 1mm(지면 폭 80mm ≈ 4px/mm).
+      // dx 를 주면 엔진은 자리를 고르지 않고 점에서 그만큼 떨어진 곳에 둔다
+      M: { text: "M", position: "E", dx: 15, dy: 0 },
     },
   };
 }
@@ -678,8 +866,10 @@ type RoadRow = {
   W: readonly [number, number];
   k: number;
   x0: number;
+  /** «두 번 더함» 대신 «폭을 두 번씩 뺌»(정답보다 작은 보기) — 정답의 크기 자리를 옮긴다(fix-mid5a 고칠 흠 11) */
+  edgeTwice?: true;
 };
-function roadFrom({ L, W, k, x0 }: RoadRow): Built {
+function roadFrom({ L, W, k, x0, edgeTwice }: RoadRow): Built {
   const Lk: [number, number] = [L[0], L[1] - k];
   const Wk: [number, number] = [W[0], W[1] - k];
   const ans = mulL(Lk, Wk);
@@ -690,15 +880,17 @@ function roadFrom({ L, W, k, x0 }: RoadRow): Built {
     tex: quadTex(t),
     v: val(t),
   });
+  // 보기는 모두 이차식 — 일차식인 «길의 넓이»와 가운데 항이 없는 식은 풀지 않고 지워진다(fix-mid5a 고칠 흠 6)
   const wrong: WrongOpt[] = [
     T("길이 겹친 곳을 두 번 뺌", [ans[0], ans[1], ans[2] - k * k]),
     T("세로로 난 길만 뺌", mulL(Lk, W)),
-    T("곱셈 공식에서 x 의 계수(가운데 항)를 빠뜨림", [ans[0], 0, ans[2]]),
-    T(
-      "길의 넓이를 구함",
-      full.map((v, i) => v - ans[i]!),
-    ),
     T("가로로 난 길만 뺌", mulL(L, Wk)),
+    edgeTwice
+      ? T(
+          "가로와 세로에서 길의 폭을 두 번씩 뺌",
+          mulL([L[0], L[1] - 2 * k], [W[0], W[1] - 2 * k]),
+        )
+      : T("길이 겹친 곳을 두 번 더함", [ans[0], ans[1], ans[2] + k * k]),
   ];
   const right: Opt = { tex: quadTex(ans), v: val(ans) };
   for (const w of wrong)
@@ -717,7 +909,7 @@ function roadFrom({ L, W, k, x0 }: RoadRow): Built {
       solution: [
         `두 길을 꽃밭의 가장자리로 옮겨도 길을 뺀 꽃밭의 넓이는 그대로이다.`,
         `옮기면 길을 뺀 꽃밭은 가로의 길이가 $${lx(L)}-${k}=${lx(Lk)}$, 세로의 길이가 $${lx(W)}-${k}=${lx(Wk)}$인 직사각형이 된다.`,
-        `따라서 넓이는 $(${lx(Lk)})(${lx(Wk)})=${right.tex}$이다.`,
+        `따라서 넓이는 $${prod(lx(Lk), lx(Wk))}=${right.tex}$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: { l1: L[0], l0: L[1], w1: W[0], w0: W[1], k, x0 },
@@ -906,13 +1098,24 @@ function semiFrom({ form, AC, CB, x0 }: SemiRow): Built {
     form === "snake"
       ? `$\\overline{\\mathrm{AB}}$, $\\overline{\\mathrm{AC}}$를 지름으로 하는 반원을 위쪽에, $\\overline{\\mathrm{CB}}$를 지름으로 하는 반원을 아래쪽에 그렸다`
       : `$\\overline{\\mathrm{AB}}$, $\\overline{\\mathrm{AC}}$, $\\overline{\\mathrm{CB}}$를 지름으로 하는 반원을 모두 위쪽에 그렸다`;
-  const sign = form === "snake" ? ["-", "+"] : ["-", "-"];
-  const r = (t: readonly [number, number]) => lx(h(t));
-  /** 곱에 들어갈 때 — 상수면 괄호 없이 */
-  const par = (t: readonly [number, number]) =>
-    t[0] === 0 ? lx(t) : `(${lx(t)})`;
-  const rp = (t: readonly [number, number]) => par(h(t));
-  const ABAC = sumH(AB, AC);
+  // 해설 — 합차로 묶는 풀이(fix-mid5a 고칠 흠 9). 홑항은 괄호 없이, 곱셈 기호를 빠뜨리지 않는다.
+  const add = (
+    p: readonly [number, number],
+    q: readonly [number, number],
+    s: 1 | -1,
+  ): [number, number] => [p[0] + s * q[0], p[1] + s * q[1]];
+  const [Rt, At, Ct] = [h(AB), h(AC), h(CB)];
+  // 뱀꼴은 R²−AC² 를 묶어 CB 의 반지름이, 아르벨로스는 R²−CB² 를 묶어 AC 의 반지름이 공통인수로 남는다(검토 38 · 43 · 47 의 꼴)
+  const s = form === "snake" ? 1 : -1;
+  const [Qt, Ft] = form === "snake" ? [At, Ct] : [Ct, At];
+  const Pt = add(Rt, Qt, 1);
+  const inner = add(Pt, Ft, s);
+  const sq2 = (t: readonly [number, number]) => {
+    const x = lx(t);
+    return /^(\d+|x)$/.test(x) ? `${x}^{2}` : `(${x})^{2}`;
+  };
+  const sg = s > 0 ? "+" : "-";
+  const half = `\\dfrac{\\pi}{2}`;
   return {
     key: `semi|${form}|${AC}|${CB}`,
     tag: "semi",
@@ -926,12 +1129,11 @@ function semiFrom({ form, AC, CB, x0 }: SemiRow): Built {
       answer: M(right.tex),
       distractors: wrongsIn(right, wrong, 0, big),
       solution: [
-        `세 반원의 반지름의 길이는 $${r(AB)}$, $${r(AC)}$, $${r(CB)}$이다.`,
-        `색칠한 부분의 넓이는 $\\dfrac{\\pi}{2}${rp(AB)}^{2}${sign[0]}\\dfrac{\\pi}{2}${rp(AC)}^{2}${sign[1]}\\dfrac{\\pi}{2}${rp(CB)}^{2}$이다.`,
-        form === "snake"
-          ? `합차 공식으로 $${rp(AB)}^{2}-${rp(AC)}^{2}=\\{${rp(AB)}+${rp(AC)}\\}\\{${rp(AB)}-${rp(AC)}\\}=${par(ABAC)}${rp(CB)}$이므로, 넓이는 $\\dfrac{\\pi}{2}${rp(CB)}\\{${par(ABAC)}+${rp(CB)}\\}=\\dfrac{\\pi}{2}${rp(CB)}${par(AB)}$이다.`
-          : `$${rp(AB)}^{2}=\\{${rp(AC)}+${rp(CB)}\\}^{2}=${rp(AC)}^{2}+2${rp(AC)}${rp(CB)}+${rp(CB)}^{2}$이므로, 넓이는 $\\dfrac{\\pi}{2}\\times 2${rp(AC)}${rp(CB)}$이다.`,
-        `따라서 색칠한 부분의 넓이는 $${right.tex}$이다.`,
+        `세 반원의 반지름의 길이는 $${lx(Rt)}$, $${lx(At)}$, $${lx(Ct)}$이다.`,
+        `색칠한 부분의 넓이는 $${half}\\times ${sq2(Rt)}-${half}\\times ${sq2(At)}${sg}${half}\\times ${sq2(Ct)}=${half}\\{${sq2(Rt)}-${sq2(At)}${sg}${sq2(Ct)}\\}$이다.`,
+        // 큰 반지름 − AC 반지름은 곧 CB 의 반지름이다 — «x+1=x+1» 같은 같은 글의 등식은 적지 않는다
+        `합차 공식으로 $${sq2(Rt)}-${sq2(Qt)}=\\{${par(lx(Rt))}+${par(lx(Qt))}\\}\\{${par(lx(Rt))}-${par(lx(Qt))}\\}=${prod(lx(Pt), lx(Ft))}$이다.`,
+        `따라서 색칠한 부분의 넓이는 $${half}\\times ${par(lx(Ft))}\\{${par(lx(Pt))}${sg}${par(lx(Ft))}\\}=${half}\\times ${prod(lx(Ft), lx(inner))}=${right.tex}$이다.`,
       ].join("\n"),
       difficulty: "응용",
       facts: {
@@ -996,7 +1198,9 @@ function semiFigure(form: "snake" | "arbelos", ac: number, cb: number) {
       // 뱀꼴에서는 C 위로 작은 반원 · 오른쪽 아래로 아래 반원이 지나간다 — 왼쪽 아래만 비어 있다
       C:
         form === "snake"
-          ? { text: "C", position: "SW" }
+          ? // 선분 AB 의 아랫면에 붙지 않게 왼쪽 아래로 1mm 남짓(fix-mid5a 고칠 흠 9)
+            // 엔진의 첫 자리(대각 7.6px)에서 1mm 더 — dx 를 주면 점에서 그만큼 떨어진 곳에 둔다
+            { text: "C", position: "SW", dx: -12, dy: 11 }
           : { text: "C", position: "S" },
     },
   };
@@ -1007,16 +1211,67 @@ function semiFigure(form: "snake" | "arbelos", ac: number, cb: number) {
  * = 2π(R² − r²) + 2πRh + 2πrh = 2π(R + r)(R − r + h). 그림 없음.
  * 안쪽 옆넓이를 빼먹는 실수가 핵심. 값의 범위: 양수.
  */
-type HollowRow = { tag: "hollow"; R: number; r: number; h: number };
-function hollowFrom({ R, r, h }: HollowRow): Built {
+type HollowRow = {
+  tag: "hollow";
+  R: number;
+  r: number;
+  h: number;
+  /** 두 반지름의 합 · 높이 · 겉넓이로 반지름의 차를 묻는다(인수분해한 식을 써야 한다 — fix-mid5a 고칠 흠 10) */
+  ask?: "diff";
+};
+function hollowFrom(row: HollowRow): Built {
+  return row.ask === "diff" ? hollowDiffFrom(row) : hollowAreaFrom(row);
+}
+
+function hollowDiffFrom({ R, r, h }: HollowRow): Built {
+  const S = R + r;
+  const d = R - r;
+  const A = 2 * S * (d + h); // 겉넓이 = Aπ
+  const named: Named[] = [
+    { name: "고리 모양 밑면을 하나만 셈", v: A / S - 2 * h },
+    { name: "옆넓이를 빼먹음", v: A / (2 * S) },
+    { name: "옆넓이에 2 를 곱하지 않음", v: (A / S - h) / 2 },
+    { name: "높이를 더할 것을 뺌", v: A / (2 * S) + h },
+  ];
+  const wrong: WrongOpt[] = named.map((x) => ({
+    ...x,
+    tex: Number.isInteger(x.v) ? `${x.v}` : fr(Math.round(x.v * 2), 2),
+  }));
+  const right: Opt = { tex: `${d}`, v: d };
+  return {
+    key: `hollow-diff|${S}|${h}|${A}`,
+    tag: "hollow",
+    answer: d,
+    named,
+    core: ["고리 모양 밑면을 하나만 셈"],
+    body: {
+      content: `밑면이 고리 모양이고 위아래로 뚫린 기둥이 있다. 바깥쪽 원과 안쪽 원의 반지름의 길이의 합이 $${S}${CM}$, 높이가 $${h}${CM}$이고 겉넓이가 $${A}\\pi${CM}^{2}$일 때, 두 반지름의 길이의 차를 구하시오.`,
+      answer: M(`${d}${CM}`),
+      distractors: wrongsIn(right, wrong, 0, S).map((x) =>
+        x.replace(/\$$/, `${CM}$`),
+      ),
+      solution: [
+        `바깥쪽 원의 반지름의 길이를 $R${CM}$, 안쪽 원의 반지름의 길이를 $r${CM}$라 하자.`,
+        `두 밑면의 넓이의 합은 $2(\\pi R^{2}-\\pi r^{2})=2\\pi(R+r)(R-r)$이고, 바깥쪽과 안쪽 옆넓이의 합은 $2\\pi Rh+2\\pi rh=2\\pi(R+r)\\times ${h}$이다.`,
+        `그래서 겉넓이는 $2\\pi(R+r)\\{(R-r)+${h}\\}$이고, $R+r=${S}$이므로 $2\\pi\\times ${S}\\times \\{(R-r)+${h}\\}=${A}\\pi$이다.`,
+        `$(R-r)+${h}=${A / (2 * S)}$이므로 두 반지름의 길이의 차는 $R-r=${A / (2 * S)}-${h}=${d}${CM}$이다.`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { R, r, h, S, A },
+    },
+  };
+}
+
+function hollowAreaFrom({ R, r, h }: HollowRow): Built {
   const ans = 2 * (R + r) * (R - r + h);
   const piT = (n: number) => `${n}\\pi`;
+  // 정답이 늘 가장 큰 보기가 되지 않게 «속이 찬 원기둥»을 앞으로(fix-mid5a 고칠 흠 10)
   const named: Named[] = [
     { name: "안쪽 옆넓이를 빼먹음", v: 2 * (R * R - r * r) + 2 * R * h },
     { name: "고리 모양 밑면을 하나만 셈", v: R * R - r * r + 2 * (R + r) * h },
-    { name: "R²−r² 를 (R−r)² 으로 셈", v: 2 * (R - r) ** 2 + 2 * (R + r) * h },
-    { name: "옆넓이에 2 를 곱하지 않음", v: 2 * (R * R - r * r) + (R + r) * h },
     { name: "속이 찬 원기둥의 겉넓이를 구함", v: 2 * R * R + 2 * R * h },
+    { name: "옆넓이에 2 를 곱하지 않음", v: 2 * (R * R - r * r) + (R + r) * h },
+    { name: "R²−r² 를 (R−r)² 으로 셈", v: 2 * (R - r) ** 2 + 2 * (R + r) * h },
   ];
   const wrong: WrongOpt[] = named.map((x) => ({
     ...x,
@@ -1031,7 +1286,7 @@ function hollowFrom({ R, r, h }: HollowRow): Built {
     named: namedOf(wrong),
     core: ["안쪽 옆넓이를 빼먹음"],
     body: {
-      content: `밑면이 바깥쪽 원의 반지름의 길이가 $${R}${CM}$, 안쪽 원의 반지름의 길이가 $${r}${CM}$인 고리 모양이고 높이가 $${h}${CM}$인 속이 빈 원기둥이 있다. 이 입체도형의 겉넓이를 구하시오. (단, 안쪽의 옆면도 겉넓이에 넣는다.)`,
+      content: `밑면은 바깥쪽 원의 반지름의 길이가 $${R}${CM}$, 안쪽 원의 반지름의 길이가 $${r}${CM}$인 고리 모양이고, 높이가 $${h}${CM}$인 기둥이 있다. 안쪽은 위아래로 뚫려 있다. 이 입체도형의 겉넓이를 구하시오.`,
       answer: M(`${piT(ans)}${CM}^{2}`),
       distractors: wrongsIn(right, wrong, 0, Infinity).map((x) =>
         x.replace(/\$$/, `${CM}^{2}$`),
@@ -1053,15 +1308,16 @@ const SQUARE_ROWS: readonly (StairRow | OverlapRow)[] = [
   { tag: "stair", k: 2, p: [1, 2, 3] },
   { tag: "stair", k: 2, p: [2, 4, 3] },
   { tag: "stair", k: 3, p: [1, 3, 4] },
-  { tag: "stair", k: 3, p: [2, 1, 3] },
+  { tag: "stair", k: 3, p: [4, 1, 3] },
   { tag: "stair", k: 5, p: [1, 2, 4] },
   { tag: "stair", k: 2, p: [3, 1, 2] },
-  { tag: "overlap", k: 2, p: 1, q: 2, r: 3 },
-  { tag: "overlap", k: 2, p: 1, q: 3, r: 4 },
-  { tag: "overlap", k: 3, p: 1, q: 2, r: 3 },
+  // fix-mid5a 고칠 흠 1 — 여섯의 변의 비가 모두 다르고 보기가 모두 B 의 넓이보다 크다
+  { tag: "overlap", k: 2, p: 1, q: 3, r: 6 },
+  { tag: "overlap", k: 2, p: 3, q: 5, r: 12, fourth: "aPerim" },
+  { tag: "overlap", k: 3, p: 3, q: 5, r: 10 },
   { tag: "overlap", k: 3, p: 1, q: 2, r: 4 },
-  { tag: "overlap", k: 5, p: 1, q: 2, r: 3 },
-  { tag: "overlap", k: 2, p: 1, q: 4, r: 5 },
+  { tag: "overlap", k: 5, p: 2, q: 2, r: 5 },
+  { tag: "overlap", k: 2, p: 1, q: 3, r: 7, fourth: "aPerim" },
 ];
 export const SQUARE_CATALOG = fixedCatalog(SQUARE_ROWS, (row) =>
   row.tag === "stair" ? stairFrom(row) : overlapFrom(row),
@@ -1069,17 +1325,18 @@ export const SQUARE_CATALOG = fixedCatalog(SQUARE_ROWS, (row) =>
 
 const SOLID_ROWS: readonly (CylRow | CubeRow)[] = [
   { tag: "cyl", a: 1, b: 2, c: 2, d: 3 },
-  { tag: "cyl", a: 1, b: 3, c: 2, d: 5 },
-  { tag: "cyl", a: 2, b: 2, c: 3, d: 5 },
+  // fix-mid5a 고칠 흠 3 — 검토의 «5√2» 는 아래 (3, 2, 5, 3) 과 옆면의 비가 같아(√3/√2 가 맞바뀐다) 5√6 으로
+  { tag: "cyl", a: 2, b: 3, c: 5, d: 6, twice: true },
+  { tag: "cyl", a: 2, b: 2, c: 3, d: 5, twice: true },
   { tag: "cyl", a: 1, b: 5, c: 3, d: 3 },
-  { tag: "cyl", a: 2, b: 3, c: 4, d: 5 },
+  { tag: "cyl", a: 3, b: 2, c: 5, d: 3 },
   { tag: "cyl", a: 3, b: 2, c: 4, d: 6 },
-  { tag: "cube", S: 72 },
-  { tag: "cube", S: 36 },
-  { tag: "cube", S: 48 },
-  { tag: "cube", S: 30 },
-  { tag: "cube", S: 108 },
-  { tag: "cube", S: 90 },
+  { tag: "cube", ask: "diag", S: 72, edge: true },
+  { tag: "cube", ask: "area", c: 6, d: 2 },
+  { tag: "cube", ask: "cuboid", s: 6, vc: 12 },
+  { tag: "cube", ask: "diag", S: 30 },
+  { tag: "cube", ask: "diag", S: 108, edge: true },
+  { tag: "cube", ask: "vol", c: 3, d: 5 },
 ];
 export const SOLID_CATALOG = fixedCatalog(SOLID_ROWS, (row) =>
   row.tag === "cyl" ? cylFrom(row) : cubeFrom(row),
@@ -1087,17 +1344,19 @@ export const SOLID_CATALOG = fixedCatalog(SOLID_ROWS, (row) =>
 
 const TRAP_ROWS: readonly (TrapRow | RoadRow)[] = [
   { tag: "trap", AD: [2, 0], BC: [1, 3], AB: [4, 0], x0: 1 },
-  { tag: "trap", AD: [2, 2], BC: [1, 7], AB: [8, 0], x0: 1 },
+  // x=1 로 그리면 31 과 그림의 비(1:2:2)가 같다 — x=2 로(6, 9, 16)
+  { tag: "trap", AD: [2, 2], BC: [1, 7], AB: [8, 0], x0: 2 },
   { tag: "trap", AD: [4, 0], BC: [2, 5], AB: [4, 4], x0: 1 },
   { tag: "trap", AD: [6, 2], BC: [4, 1], AB: [4, 0], x0: 1 },
-  { tag: "trap", AD: [4, 6], BC: [3, 1], AB: [4, 0], x0: 2 },
-  { tag: "trap", AD: [4, 6], BC: [4, 1], AB: [8, 4], x0: 1 },
-  { tag: "road", L: [3, 4], W: [2, 5], k: 2, x0: 2 },
+  { tag: "trap", AD: [4, 6], BC: [3, 1], AB: [4, 0], x0: 2, halfTwice: true },
+  { tag: "trap", AD: [4, 6], BC: [4, 1], AB: [8, 4], x0: 1, halfTwice: true },
+  { tag: "road", L: [3, 4], W: [2, 5], k: 2, x0: 2, edgeTwice: true },
   { tag: "road", L: [4, 3], W: [1, 6], k: 1, x0: 2 },
   { tag: "road", L: [2, 7], W: [3, 4], k: 2, x0: 2 },
   { tag: "road", L: [5, 2], W: [2, 3], k: 1, x0: 1 },
-  { tag: "road", L: [3, 5], W: [3, 2], k: 2, x0: 2 },
-  { tag: "road", L: [4, 6], W: [2, 4], k: 2, x0: 2 },
+  // fix-mid5a — 세로 3x+2 는 보기가 작은 x 에서 음수가 됐다
+  { tag: "road", L: [3, 5], W: [3, 4], k: 2, x0: 2 },
+  { tag: "road", L: [4, 6], W: [2, 4], k: 2, x0: 2, edgeTwice: true },
 ];
 export const TRAP_CATALOG = fixedCatalog(TRAP_ROWS, (row) =>
   row.tag === "trap" ? trapFrom(row) : roadFrom(row),
@@ -1110,12 +1369,12 @@ const FACTOR_FIG_ROWS: readonly (SemiRow | HollowRow)[] = [
   { tag: "semi", form: "arbelos", AC: [2, 2], CB: [2, 4], x0: 2 },
   { tag: "semi", form: "arbelos", AC: [4, 2], CB: [0, 4], x0: 1 },
   { tag: "semi", form: "arbelos", AC: [2, 0], CB: [2, 6], x0: 2 },
-  { tag: "hollow", R: 13, r: 7, h: 4 },
+  { tag: "hollow", R: 13, r: 7, h: 4, ask: "diff" },
   { tag: "hollow", R: 9, r: 6, h: 2 },
   { tag: "hollow", R: 15, r: 9, h: 4 },
-  { tag: "hollow", R: 16, r: 14, h: 3 },
+  { tag: "hollow", R: 16, r: 14, h: 3, ask: "diff" },
   { tag: "hollow", R: 8, r: 5, h: 4 },
-  { tag: "hollow", R: 17, r: 13, h: 6 },
+  { tag: "hollow", R: 17, r: 13, h: 6, ask: "diff" },
 ];
 export const FACTOR_FIG_CATALOG = fixedCatalog(FACTOR_FIG_ROWS, (row) =>
   row.tag === "semi" ? semiFrom(row) : hollowFrom(row),
