@@ -7,6 +7,11 @@
  * 나머지 원소를 아무 값에나 보냄(일대일함수) · 나머지 원소를 더함 · 두 수를 더함.
  */
 import { n as num, need, res } from "../../check";
+
+/** 수 뒤의 조사 — 끝자리를 읽은 소리에 받침이 있으면 «이» · «을» */
+const hard = (v: number) => [0, 1, 3, 6, 7, 8].includes(Math.abs(v) % 10);
+const ga = (v: number) => (hard(v) ? "이" : "가");
+const eul = (v: number) => (hard(v) ? "을" : "를");
 import { spec, type Marked } from "../../spec";
 import { grid, span, spread } from "../../common1/grid";
 import {
@@ -212,9 +217,12 @@ export const sumPair = spec<A>({
       `합이 $${s}$인 $(f(1), f(2))$의 짝을 찾았으나, 값을 맞바꾼 짝을 하나로 세는 등 짝을 일부만 찾았거나 $Y$ 밖의 값이 든 짝 또는 조건에 맞지 않는 짝${form === 1 && half ? `(같은 두 값의 짝 $(${s / 2}, ${s / 2})$ 등)` : ""}을 넣었다.`,
       `$f(1)$의 값을 정하면 $f(2)=${s}-f(1)$이 하나로 정해지므로, $1\\le ${s}-f(1)\\le ${m}$인 $f(1)$의 값 ${firsts
         .map((u) => `$${u}$`)
-        .join(
-          ", ",
-        )}${form === 1 && half ? `에서 $${s / 2}$를 뺀 것` : ""}의 개수를 세어도 된다.`,
+        .join(", ")}${
+        // 재검토 HC20303b-4: «3을 뺀 것의 개수» 는 까닭이 없다 — 빼는 값이 왜 빠지는지를 적는다
+        form === 1 && half
+          ? ` 가운데, $f(2)$도 $${s / 2}$${ga(s / 2)} 되어 일대일함수가 아닌 $${s / 2}$${eul(s / 2)} 제외하고 개수를 세어도 된다.`
+          : "의 개수를 세어도 된다."
+      }`,
       `${e.first.text} 끝까지 풀어 $${e.first.end}$를 얻었다.`,
       undefined,
       {

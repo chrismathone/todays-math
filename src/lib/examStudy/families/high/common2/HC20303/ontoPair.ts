@@ -10,6 +10,9 @@
  * 필요 없다 — (4, 3) · (5, 4) 를 그 꼴에서 뺐다.
  */
 import { eq, n as num, need, res } from "../../check";
+
+/** m! */
+const fact = (m: number): number => (m <= 1 ? 1 : m * fact(m - 1));
 import { spec, type Wrong } from "../../spec";
 import {
   countFunctions,
@@ -179,15 +182,26 @@ export const ontoPair = spec<A>({
   make(n, m, form, o) {
     const ans = answerOf(n, m, form);
     const k = n - 1;
+    /**
+     * 원소 5개가 Y 의 원소 4개 위로 가는 셈은 포함배제 식을 설명 없이 쓰지 않고, 함숫값이 같은 두 원소를 골라 묶는 길로
+     * 쓴다(재검토 HC20303b-5). 그 밖의 크기는 포함배제 그대로다.
+     */
+    const pairOnto = (d: number) =>
+      `원소 $${d}$개의 함숫값에 $Y$의 원소 $${m}$개가 모두 나오려면 어느 두 원소만 함숫값이 같고 나머지는 서로 달라야 한다. 함숫값이 같은 두 원소를 고르는 방법은 ${"$"}{}_{${d}}\\mathrm{C}_{2}=${(d * (d - 1)) / 2}$가지이고, 이 둘을 하나로 보아 $${m}$개에 $Y$의 원소 $${m}$개를 하나씩 대응시키는 방법은 $${m}!=${fact(m)}$가지이다. 따라서 $${(d * (d - 1)) / 2}\\times ${fact(m)}=${onto(d, m)}$이다.`;
+    const byPair = (d: number) => d === 5 && m === 4;
     const steps =
       form === 0
         ? [
             `$f(1)=f(2)$이므로 $1$, $2$를 한 원소로 묶으면, $f$를 정하는 것은 원소 $${k}$개(묶은 것과 ${mathList(upTo(n).slice(2))})의 함숫값을 $Y$에서 정하는 것과 같다.`,
-            `치역과 공역이 같으려면 $Y$의 원소 $${m}$개가 모두 함숫값으로 나와야 한다. 값을 정하는 $${m}^{${k}}$가지에서 $Y$의 원소 가운데 함숫값에 없는 것이 있는 경우를 포함배제로 빼면 $${ieText(k, m, false)}=${ans}$이다.`,
+            byPair(k)
+              ? `치역과 공역이 같으려면 $Y$의 원소 $${m}$개가 모두 함숫값으로 나와야 한다. ${pairOnto(k)}`
+              : `치역과 공역이 같으려면 $Y$의 원소 $${m}$개가 모두 함숫값으로 나와야 한다. 값을 정하는 $${m}^{${k}}$가지에서 $Y$의 원소 가운데 함숫값에 없는 것이 있는 경우를 포함배제로 빼면 $${ieText(k, m, false)}=${ans}$이다.`,
             `따라서 구하는 함수의 개수는 $${ans}$이다.`,
           ]
         : [
-            `치역과 공역이 같은 함수는 $Y$의 원소 $${m}$개가 모두 함숫값으로 나오는 것이므로, $${m}^{${n}}$가지에서 함숫값에 없는 원소가 있는 경우를 포함배제로 빼면 $${ieText(n, m, false)}=${onto(n, m)}$개이다.`,
+            byPair(n)
+              ? `치역과 공역이 같은 함수의 개수를 먼저 센다. ${pairOnto(n)}`
+              : `치역과 공역이 같은 함수는 $Y$의 원소 $${m}$개가 모두 함숫값으로 나오는 것이므로, $${m}^{${n}}$가지에서 함숫값에 없는 원소가 있는 경우를 포함배제로 빼면 $${ieText(n, m, false)}=${onto(n, m)}$개이다.`,
             `이 가운데 $f(1)=f(2)$인 것은 $1$, $2$를 한 원소로 묶어 원소 $${k}$개로 보면 $${ieText(k, m, false)}=${onto(k, m)}$개이다.`,
             `따라서 $f(1)\\ne f(2)$인 것의 개수는 $${onto(n, m)}-${onto(k, m)}=${ans}$이다.`,
           ];
@@ -212,7 +226,14 @@ export const ontoPair = spec<A>({
         new Set(f).size === m && (form === 0 ? f[0] === f[1] : f[0] !== f[1]),
     );
     need(count > 0, "함수가 없다");
-    const facts = form === 0 ? [] : [eq(ieText(n, m, false), num(onto(n, m)))];
+    // 원소 5개가 4개 위로 가는 셈은 «두 원소를 묶는 수 × 4!» 로 쓴다(만들기의 `pairOnto`). 묶는 수는 따로 센다.
+    const pairs = (n * (n - 1)) / 2;
+    const facts =
+      form === 0
+        ? []
+        : n === 5 && m === 4
+          ? [eq(`${pairs}\\times ${fact(m)}`, num(onto(n, m)))]
+          : [eq(ieText(n, m, false), num(onto(n, m)))];
     return res(num(count), facts);
   },
 });

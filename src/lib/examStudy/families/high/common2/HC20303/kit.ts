@@ -141,16 +141,33 @@ export function substText(text: string, v: number): string {
  * 식에 원소 x 를 넣은 줄 «넣은 식=값»과 그 사실(넣은 식의 이름으로 원소와 값을 묶는다 — 식이나 원소를 바꾸면 해설과
  * 어긋난다). 0 을 넣을 때는 «0^2» · «-2×0» 을 쓰지 않고 x 가 든 항을 지운 식을 쓴다. 그 식이 값 그대로이면 값만.
  */
+/**
+ * 식에서 x 가 든 항을 지운 글(0 을 넣은 값). 여는 절댓값 기호 바로 뒤에 남은 «+»만 지운다 — 닫는 기호 뒤의 «+»는
+ * 그 뒤 항의 부호다(HC20303 재검토: «|x+1|+1» 이 «|1|1» 로 깨졌다). 빈 절댓값 «||» 은 지운다.
+ */
+export function dropX(text: string): string {
+  let open = true;
+  let out = "";
+  const flat = text.replace(/[+-]?\d*x(\^\d)?/g, "");
+  for (let i = 0; i < flat.length; i++) {
+    const c = flat[i];
+    if (c === "|") {
+      if (open && flat[i + 1] === "|") {
+        i++;
+        continue;
+      }
+      out += c;
+      if (open && flat[i + 1] === "+") i++;
+      open = !open;
+      continue;
+    }
+    out += c;
+  }
+  return out.replace(/^\+/, "") || "0";
+}
 export function putIn(text: string, x: number): { line: string; fact: Fact } {
   const v = valueAt(text, x);
-  const shown =
-    x === 0
-      ? String(text)
-          .replace(/[+-]?\d*x(\^\d)?/g, "")
-          .replace(/\|\+/g, "|")
-          .replace(/\|\|/g, "")
-          .replace(/^\+/, "") || "0"
-      : substText(text, x);
+  const shown = x === 0 ? dropX(String(text)) : substText(text, x);
   return shown === String(v)
     ? { line: `$${v}$`, fact: n(v) }
     : { line: `$${shown}=${v}$`, fact: eq(shown, n(v)) };
