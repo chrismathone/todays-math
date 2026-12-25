@@ -1,0 +1,27 @@
+{
+  "label": "gap4-middle-20261226-r8",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "도수분포표",
+      "typeKeys": ["gap-20261222|도수분포표|M1-121"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "typeKeys": ["gap-20261222|다각형|M1-122"],
+      "variants": 12
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "typeKeys": ["gap-20261222|정다면체|M1-123"],
+      "variants": 12
+    }
+  ]
+}

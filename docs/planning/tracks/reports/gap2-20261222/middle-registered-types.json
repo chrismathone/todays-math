@@ -992,6 +992,33 @@
       "rpmMinor": "이차함수의 최댓값과 최솟값",
       "rpmType": "M3-147",
       "rpmTitle": "공이 그리는 포물선의 최고 높이 · 직각삼각형에 내접하는 직사각형의 최대 넓이"
+    },
+    {
+      "key": "gap-20261222|도수분포표|M1-121",
+      "grade": "중1",
+      "unitSection": "도수분포표",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "도수분포표",
+      "rpmType": "M1-121",
+      "rpmTitle": "세 번 본 시험의 점수의 합과 모두 같은 점수 · 모두 다른 점수"
+    },
+    {
+      "key": "gap-20261222|다각형|M1-122",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형",
+      "rpmType": "M1-122",
+      "rpmTitle": "정육각형 안의 별과 합동인 정삼각형으로 구하는 넓이"
+    },
+    {
+      "key": "gap-20261222|정다면체|M1-123",
+      "grade": "중1",
+      "unitSection": "정다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "정다면체",
+      "rpmType": "M1-123",
+      "rpmTitle": "겉면을 칠한 정육면체를 나눈 조각의 개수"
     }
   ]
 }
