@@ -19,11 +19,13 @@ import { multipleOpsExplain } from "./multiple-ops-explain";
 import { multipleSymdiffFinite } from "./multiple-symdiff-finite";
 import { newOperationExplain } from "./new-operation-explain";
 import { newOperationProperties } from "./new-operation-properties";
+import { newOperationThree } from "./new-operation-three";
 import { symdiffRoster } from "./symdiff-roster";
 import { sandwichMultiple } from "./sandwich-multiple";
 import { symdiffLetter } from "./symdiff-letter";
 import { symdiffIntervalExplain } from "./symdiff-interval-explain";
 import { symdiffLettersCases } from "./symdiff-letters-cases";
+import { symdiffPairCount } from "./symdiff-pair-count";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffSizeCount } from "./symdiff-size-count";
 import { symdiffSubsetCount } from "./symdiff-subset-count";
@@ -64,5 +66,7 @@ export const lesson: HighLessonSpecs = {
     symdiffIntervalExplain,
     gcdLcmPairs,
     threeSymdiffLetters,
+    newOperationThree,
+    symdiffPairCount,
   ],
 };
