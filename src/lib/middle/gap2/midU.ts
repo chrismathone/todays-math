@@ -13,7 +13,7 @@
 import type { TypeEntry } from "../types";
 import { type Built, fixedCatalog, lin, type Named } from "./midKit";
 import { judgeFrom, type Pair, type Stmt } from "./midR";
-import { finish, fracTex, isInt } from "./midS";
+import { elimLine, finish, fracTex, isInt } from "./midS";
 import { midGapEntry } from "./shared";
 
 // ───────────────────────── M2-124 부호로 정한 뒤 다른 직선 ─────────────────────────
@@ -73,6 +73,14 @@ const LINES = {
   },
 } satisfies Record<string, Line>;
 type LineKey = keyof typeof LINES;
+/** x 절편을 약분한 식 — y=0 을 넣어 푼 값 */
+const XINT: Record<LineKey, string> = {
+  ba: "-\\dfrac{a}{b}",
+  abNb: "\\dfrac{1}{a}",
+  NaAb: "b",
+  aNab: "b",
+  NbNa: "-\\dfrac{a}{b}",
+};
 type Claim =
   | { q: number; pass: boolean; slip: "swap" | "quad" | "neg" | "prod" }
   | { dir: true }
@@ -108,10 +116,7 @@ function lineStmt(key: LineKey, cl: Claim): Stmt {
       slip: (a, b) => L.c(a, b) > 0,
       slipName: SLIP_NAME.xint,
       why: (a, b) =>
-        `${why0(a, b)} $y=0$일 때 $x=-\\dfrac{${L.cTex}}{${L.mTex}}$는 ${sgnWord(-L.c(a, b) / L.m(a, b))}이다.`.replace(
-          "-\\dfrac{-",
-          "\\dfrac{",
-        ),
+        `$y=0$을 대입하면 $x=${XINT[key]}$이고, 이 값은 ${sgnWord(-L.c(a, b) / L.m(a, b))}이다.`,
     };
   const { q, pass, slip } = cl;
   const has = (m: number, c: number, k: number) =>
@@ -198,7 +203,7 @@ function quadFrom(row: QuadRow): Built {
     key: `quad|${row.form}|${row.sign}|${row.stmts.map(([k, c]) => `${k}:${JSON.stringify(c)}`).join(";")}`,
     tag: row.form,
     head,
-    tail: " (단, $a$, $b$는 상수이다.)",
+    tail: row.form === "pass" ? " (단, $a$, $b$는 상수이다.)" : "",
     facts,
     pairs: pairsOf(s),
     stmts,
@@ -312,6 +317,7 @@ const sysTex = ([[p1, q1, r1], [p2, q2, r2]]: Sys) =>
     [p2, "x"],
     [q2, "y"],
   ])}=${r2}\\end{cases}`;
+/** 비는 지면의 계수를 그대로 — 약분하지도 부호를 옮기지도 않는다(학생이 계수를 그대로 찾아 읽게) */
 const dfr = (n: number, d: number) => `\\dfrac{${n}}{${d}}`;
 const SYS_SLIP = {
   /** 상수항의 비를 따지지 않음 — 계수의 비가 같으면 «무수히 많다» */
@@ -639,8 +645,8 @@ function slopeRangeFrom(row: TriRow | RectRow): Built {
   const core = named[0]!.name;
   const content =
     row.form === "tri"
-      ? `세 점 ${ptTex("A", row.A)}, ${ptTex("B", row.B)}, ${ptTex("C", row.C)}를 꼭짓점으로 하는 삼각형 $\\mathrm{ABC}$와 일차함수 $y=ax$의 그래프가 만나도록 하는 정수 $a$의 개수를 구하시오.`
-      : `두 점 ${ptTex("A", row.lo)}, ${ptTex("C", row.hi)}를 두 대각선의 끝점으로 하고 네 변이 좌표축에 평행한 직사각형 $\\mathrm{ABCD}$와 일차함수 $y=ax$의 그래프가 만나도록 하는 정수 $a$의 개수를 구하시오.`;
+      ? `좌표평면 위의 세 점 ${ptTex("A", row.A)}, ${ptTex("B", row.B)}, ${ptTex("C", row.C)}에 대하여 삼각형 $\\mathrm{ABC}$와 일차함수 $y=ax$의 그래프가 만나도록 하는 정수 $a$의 개수를 구하시오.`
+      : `좌표평면 위의 직사각형 $\\mathrm{ABCD}$의 네 변은 좌표축에 평행하고, 대각선의 양 끝점은 ${ptTex("A", row.lo)}, ${ptTex("C", row.hi)}이다. 직사각형 $\\mathrm{ABCD}$와 일차함수 $y=ax$의 그래프가 만나도록 하는 정수 $a$의 개수를 구하시오.`;
   const names = row.form === "tri" ? ["A", "B", "C"] : ["A", "B", "C", "D"];
   const slopeTex = (v: number) => fracTex(v);
   const ordered = pts.map((p, i) => ({ n: names[i]!, p, v: s[i]! }));
@@ -654,7 +660,7 @@ function slopeRangeFrom(row: TriRow | RectRow): Built {
       : []),
     `$y=ax$의 그래프는 원점을 지나고, 점 $(p,\\,q)$를 지나면 $a=\\dfrac{q}{p}$이다.`,
     `각 꼭짓점을 지날 때의 $a$의 값은 ${ordered.map((o) => `$\\mathrm{${o.n}}$: $${slopeTex(o.v)}$`).join(", ")}이다.`,
-    `그래프가 도형과 만나려면 점 $\\mathrm{${hiP.n}}$을 지날 때와 점 $\\mathrm{${loP.n}}$을 지날 때 사이에 있어야 하므로 $${slopeTex(lo)}\\le a\\le ${slopeTex(hi)}$이다.`,
+    `그래프가 도형과 만나려면 점 $\\mathrm{${hiP.n}}$를 지날 때와 점 $\\mathrm{${loP.n}}$를 지날 때 사이에 있어야 하므로 $${slopeTex(lo)}\\le a\\le ${slopeTex(hi)}$이다.`,
     `따라서 정수 $a$는 $${ans}$개이다.`,
   ];
   return finish(
@@ -671,7 +677,7 @@ function slopeRangeFrom(row: TriRow | RectRow): Built {
 
 const SRANGE_ROWS: readonly (TriRow | RectRow)[] = [
   { form: "tri", A: [1, 4], B: [4, 2], C: [5, 9] },
-  { form: "tri", A: [2, 8], B: [6, 3], C: [3, 2] },
+  { form: "tri", A: [2, 10], B: [6, 3], C: [3, 2] },
   { form: "tri", A: [1, 6], B: [2, 1], C: [6, 5] },
   { form: "rect", lo: [1, 2], hi: [4, 6] },
   { form: "rect", lo: [2, 1], hi: [5, 8] },
@@ -708,7 +714,9 @@ function tileFrom(row: TileRow): Built {
   const sol = [
     `가로로 이어 붙이면 가로의 길이가 $${n}x$ cm, 세로의 길이가 $y$ cm인 직사각형이 되므로 $2(${n}x+y)=${P1}$, 곧 $${n}x+y=${P1 / 2}$이다.`,
     `세로로 이어 붙이면 가로의 길이가 $x$ cm, 세로의 길이가 $${n}y$ cm인 직사각형이 되므로 $2(x+${n}y)=${P2}$, 곧 $x+${n}y=${P2 / 2}$이다.`,
-    `두 일차방정식의 그래프의 교점의 좌표는 연립방정식의 해와 같다. 두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이므로 $p=${x}$, $q=${y}$이다.`,
+    `두 일차방정식의 그래프의 교점의 좌표는 연립방정식의 해와 같다.`,
+    elimLine([n, 1, P1 / 2], [1, n, P2 / 2]),
+    `교점의 좌표는 $(${x},\\,${y})$이므로 $p=${x}$, $q=${y}$이다.`,
     ask === "pq"
       ? `따라서 $pq=${x}\\times ${y}=${ans}$이다.`
       : `따라서 $p-q=${x}-${y}=${ans}$이다.`,
