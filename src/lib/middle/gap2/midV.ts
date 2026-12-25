@@ -37,7 +37,7 @@ function div(x: Rad, y: Rad): Rad {
   const t = [...y];
   if (t.length === 1) return mul(x, inv(y));
   if (t.length !== 2) throw new Error("항이 셋 이상인 수로는 나누지 않는다");
-  const [[n1, k1], [n2, k2]] = t as [[number, typeof k1], [number, typeof k1]];
+  const [[n1, k1], [n2, k2]] = t as [[number, Q], [number, Q]];
   const conj = add(rad(k1, n1), rad(qMul(k2, q(-1)), n2));
   return mul(x, conj, inv(mul(y, conj)));
 }
@@ -81,7 +81,9 @@ function pack(ans: Rad, mis: readonly Mis[], o: Opt = {}, ansTex = T(ans)) {
   // 분수 하나로 묶일 때만 — -1-\sqrt{5} 같은 합은 그대로 둔다
   const signed = (x: Rad) => {
     const p = T(neg(x));
-    return [...x].every(([, k]) => num(rad(k, 1)) < 0) && p.startsWith("\\dfrac") ? `-${p}` : T(x);
+    return [...x].every(([, k]) => qValue(k) < 0) && p.startsWith("\\dfrac")
+      ? `-${p}`
+      : T(x);
   };
   const a = num(ans);
   const seen = [a];
@@ -112,7 +114,12 @@ function built(
   core: string,
   content: string,
   solution: readonly string[],
-  extra: { opt?: Opt; ansTex?: string; fig?: unknown; difficulty?: MidGapBody["difficulty"] } = {},
+  extra: {
+    opt?: Opt;
+    ansTex?: string;
+    fig?: unknown;
+    difficulty?: MidGapBody["difficulty"];
+  } = {},
 ): Built {
   if (solution.length > 9) throw new Error(`해설이 길다 ${key}`);
   const p = pack(ans, mis, extra.opt, extra.ansTex);
@@ -137,7 +144,8 @@ function built(
 const ol = (s: string) => `\\overline{${s}}`;
 const deg = (d: number | string) => `${d}^\\circ`;
 /** 중간 식이 결과와 글자째 같으면 «a=a» 를 쓰지 않는다 */
-const skipSame = (mid: string, res: string) => (mid === res ? res : `${mid}=${res}`);
+const skipSame = (mid: string, res: string) =>
+  mid === res ? res : `${mid}=${res}`;
 const fr = (a: number, b: number) => T(R(a, b));
 
 // ───────────────────────────── 그림 ─────────────────────────────
@@ -156,8 +164,20 @@ type FigIn = {
   /** 이름 자리를 못 박는 점 — 수학 각도 */
   sides?: Record<string, number>;
   rights?: readonly (readonly [string, string, string])[];
-  angles?: readonly { v: string; a: string; b: string; label: string; far?: number }[];
-  dims?: readonly { a: string; b: string; label: string; bow?: number; at?: number }[];
+  angles?: readonly {
+    v: string;
+    a: string;
+    b: string;
+    label: string;
+    far?: number;
+  }[];
+  dims?: readonly {
+    a: string;
+    b: string;
+    label: string;
+    bow?: number;
+    at?: number;
+  }[];
   /** 중심이 O 인 원의 호 — 반지름, 시작점, 끝점(수학의 시계 반대 방향) */
   arc?: { r: number; from: string; to: string };
   size?: number;
@@ -171,8 +191,12 @@ function fig(d: FigIn): Record<string, unknown> {
   const xs = all.map((p) => p[0]);
   const ys = all.map((p) => p[1]);
   const [minX, maxY] = [Math.min(...xs), Math.max(...ys)];
-  const s = (d.size ?? 200) / Math.max(Math.max(...xs) - minX, maxY - Math.min(...ys));
-  const at = ([x, y]: XY) => ({ x: r6(20 + (x - minX) * s), y: r6(20 + (maxY - y) * s) });
+  const s =
+    (d.size ?? 200) / Math.max(Math.max(...xs) - minX, maxY - Math.min(...ys));
+  const at = ([x, y]: XY) => ({
+    x: r6(20 + (x - minX) * s),
+    y: r6(20 + (maxY - y) * s),
+  });
   const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
   const cy = ys.reduce((a, b) => a + b, 0) / ys.length;
   const side = (n: string): string => {
@@ -243,7 +267,8 @@ function mirror(p: XY, a: XY, b: XY): XY {
   const f: XY = [a[0] + ux * t, a[1] + uy * t];
   return [2 * f[0] - p[0], 2 * f[1] - p[1]];
 }
-const dl = (v: Rad | number) => dimText(typeof v === "number" ? String(v) : T(v), "");
+const dl = (v: Rad | number) =>
+  dimText(typeof v === "number" ? String(v) : T(v), "");
 
 // ═════════════════ M3-160 뿔의 옆모서리 · 이등변삼각형 단면 ═════════════════
 
@@ -251,15 +276,26 @@ type Fn = "sin" | "cos" | "tan";
 /** 직각삼각형의 세 변(마주 보는 변 · 이웃한 변 · 빗변)으로 삼각비 */
 const ratio = (f: Fn, o: Rad, a: Rad, h: Rad): Rad =>
   f === "sin" ? div(o, h) : f === "cos" ? div(a, h) : div(o, a);
-const FN_WORD: Record<Fn, string> = { sin: "사인", cos: "코사인", tan: "탄젠트" };
+const FN_WORD: Record<Fn, string> = {
+  sin: "사인",
+  cos: "코사인",
+  tan: "탄젠트",
+};
 /** 목적격 조사까지 — 사인을 · 코사인을 · 탄젠트를 */
-const FN_EUL: Record<Fn, string> = { sin: "사인을", cos: "코사인을", tan: "탄젠트를" };
+const FN_EUL: Record<Fn, string> = {
+  sin: "사인을",
+  cos: "코사인을",
+  tan: "탄젠트를",
+};
 /** 묻는 비가 아닌 두 비와 (탄젠트면) 역수 — 비를 바꿔 쓴 실수 */
 function otherRatios(f: Fn, o: Rad, a: Rad, h: Rad): Mis[] {
   const out: Mis[] = [];
   for (const g of ["sin", "cos", "tan"] as const)
     if (g !== f)
-      out.push({ name: `${FN_WORD[f]} 대신 ${FN_EUL[g]} 구함`, x: ratio(g, o, a, h) });
+      out.push({
+        name: `${FN_WORD[f]} 대신 ${FN_EUL[g]} 구함`,
+        x: ratio(g, o, a, h),
+      });
   out.push({ name: "마주 보는 변과 이웃한 변을 바꿈", x: ratio(f, a, o, h) });
   return out;
 }
@@ -288,7 +324,12 @@ function edgeItem(row: EdgeRow): Built {
     { name: "밑면의 중심 대신 변의 중점까지 잼", x: ratio(ask, h2, rho, E) },
     ...otherRatios(ask, h, r, E),
     ...(e * e > sq(rFull) + 1e-9
-      ? [{ name: tri ? "AH를 중선 전체로 봄" : "AH를 대각선 전체로 봄", x: ratio(ask, leg(E, rFull), rFull, E) }]
+      ? [
+          {
+            name: tri ? "AH를 중선 전체로 봄" : "AH를 대각선 전체로 봄",
+            x: ratio(ask, leg(E, rFull), rFull, E),
+          },
+        ]
       : []),
     ...(ask === "cos" ? [{ name: "OA 대신 OH로 나눔", x: div(r, h) }] : []),
   ];
@@ -296,9 +337,7 @@ function edgeItem(row: EdgeRow): Built {
     ? `밑면이 한 변의 길이가 $${s}$인 정삼각형 $ABC$이고 옆모서리의 길이가 모두 $${e}$인 삼각뿔 $O-ABC$`
     : `밑면이 한 변의 길이가 $${s}$인 정사각형 $ABCD$이고 옆모서리의 길이가 모두 $${e}$인 사각뿔 $O-ABCD$`;
   const isReg = tri && s === e;
-  const head = isReg
-    ? `모든 모서리의 길이가 $${s}$인 정사면체 $O-ABC$`
-    : solid;
+  const head = isReg ? `모든 모서리의 길이가 $${s}$인 정사면체 $O-ABC$` : solid;
   const content = `${head}가 있다. 꼭짓점 $O$에서 밑면에 내린 수선의 발을 $H$라 하고, 옆모서리 $OA$와 밑면이 이루는 각의 크기를 $x$라 할 때, $\\${ask} x$의 값을 구하시오.`;
   const where = tri
     ? `$H$는 정삼각형 $ABC$의 외심이고 정삼각형에서는 외심과 무게중심이 같으므로 $${ol("AH")}$는 중선의 길이 $\\dfrac{\\sqrt{3}}{2}\\times ${s}=${T(R(s, 2, 3))}$의 $\\dfrac{2}{3}$, 곧 $${T(r)}$이다.`
@@ -384,7 +423,10 @@ function cutItem(row: CutRow): Built {
     { name: "탄젠트 대신 코사인을 구함", x: div(half, L) },
     {
       name: `${solid === "tet" ? "중선" : "밑변"}의 길이를 한 모서리로 봄`,
-      x: solid === "tet" ? div(leg(R(s), halfW), halfW) : div(leg(L, halfW), halfW),
+      x:
+        solid === "tet"
+          ? div(leg(R(s), halfW), halfW)
+          : div(leg(L, halfW), halfW),
     },
     { name: "마주 보는 변과 이웃한 변을 바꿈", x: div(half, ht) },
   ];
@@ -457,12 +499,24 @@ function diagItem(row: DiagRow): Built {
   const dash = { dash: "4 3", stroke_width: 0.8 };
   const figure = fig({
     pts: { A, B, C, D, P, Q, E },
-    segs: ["AD", "DQ", "QP", "AP", "PE", "EA", "AQ", ["P", "B", dash], ["B", "C", dash], ["C", "Q", dash]],
+    segs: [
+      "AD",
+      "DQ",
+      "QP",
+      "AP",
+      "PE",
+      "EA",
+      "AQ",
+      ["P", "B", dash],
+      ["B", "C", dash],
+      ["C", "Q", dash],
+    ],
     names: "ABCDPQE",
     sides: { A: 200, B: -45, C: 45, D: 135, P: -90, Q: 90 },
     rights: [["A", "E", "P"]],
+    // 접힌 E 가 변 AB 아래로 나가므로 가로의 치수는 위쪽 변 CD 에 둔다(길이는 같다)
     dims: [
-      { a: "A", b: "B", label: dl(a), bow: 0.06 },
+      { a: "C", b: "D", label: dl(a), bow: 0.2, at: 0.75 },
       { a: "D", b: "A", label: dl(b), bow: 0.12 },
     ],
     size: 210,
@@ -513,19 +567,35 @@ function cornerItem(row: CornerRow): Built {
     ansTex = rt(R(fc), ec);
     const dfR = R(df);
     mis = [
-      { name: "여각의 코사인과 사인으로 비를 씀", x: div(ec, R(fc)), tex: rt(ec, R(fc)) },
-      { name: "E를 변 BC의 중점으로 봄", x: div(R(fc), ecW), tex: rt(R(fc), ecW) },
+      {
+        name: "여각의 코사인과 사인으로 비를 씀",
+        x: div(ec, R(fc)),
+        tex: rt(ec, R(fc)),
+      },
+      {
+        name: "E를 변 BC의 중점으로 봄",
+        x: div(R(fc), ecW),
+        tex: rt(R(fc), ecW),
+      },
       { name: "FC 대신 DF를 씀", x: div(dfR, ec), tex: rt(dfR, ec) },
-      { name: "빗변과 이웃한 변의 비를 씀", x: div(hyp, R(fc)), tex: rt(hyp, R(fc)) },
+      {
+        name: "빗변과 이웃한 변의 비를 씀",
+        x: div(hyp, R(fc)),
+        tex: rt(hyp, R(fc)),
+      },
     ];
     askTex = `\\cos x:\\sin x`;
   } else {
     ans = ratio(ask, o, ad, hyp);
     mis = [
       { name: "x를 그 여각으로 봄", x: ratio(ask, ad, o, hyp) },
-      ...otherRatios(ask, o, ad, hyp).filter((m) => m.name !== "마주 보는 변과 이웃한 변을 바꿈"),
+      ...otherRatios(ask, o, ad, hyp).filter(
+        (m) => m.name !== "마주 보는 변과 이웃한 변을 바꿈",
+      ),
       { name: "E를 변 BC의 중점으로 봄", x: ratio(ask, oW, aW, efW) },
-      ...(ask === "tan" ? [] : [{ name: "빗변을 EF 대신 AF로 봄", x: ratio(ask, o, ad, R(w)) }]),
+      ...(ask === "tan"
+        ? []
+        : [{ name: "빗변을 EF 대신 AF로 봄", x: ratio(ask, o, ad, R(w)) }]),
     ];
     askTex = `\\${ask} x`;
   }
@@ -550,7 +620,17 @@ function cornerItem(row: CornerRow): Built {
   const dash = { dash: "4 3", stroke_width: 0.8 };
   const figure = fig({
     pts: { A, B, C, D, E, F },
-    segs: ["AD", "DF", "FC", "CE", "AE", "AF", "FE", ["A", "B", dash], ["B", "E", dash]],
+    segs: [
+      "AD",
+      "DF",
+      "FC",
+      "CE",
+      "AE",
+      "AF",
+      "FE",
+      ["A", "B", dash],
+      ["B", "E", dash],
+    ],
     names: "ABCDEF",
     sides: { A: 225, B: -45, C: 45, D: 135, E: 0, F: 90 },
     rights: [["A", "F", "E"]],
@@ -568,7 +648,11 @@ function cornerItem(row: CornerRow): Built {
     ask === "ratio" ? "여각의 코사인과 사인으로 비를 씀" : "x를 그 여각으로 봄",
     content,
     solution,
-    { opt: ask === "tan" || ask === "ratio" ? {} : { bound: 1 }, fig: figure, ansTex },
+    {
+      opt: ask === "tan" || ask === "ratio" ? {} : { bound: 1 },
+      fig: figure,
+      ansTex,
+    },
   );
 }
 
@@ -577,7 +661,8 @@ export const FOLD_CATALOG = fixedCatalog(
     ...DIAG_ROWS.map((r) => ({ k: "diag" as const, r })),
     ...CORNER_ROWS.map((r) => ({ k: "corner" as const, r })),
   ],
-  (x) => (x.k === "diag" ? diagItem(x.r as DiagRow) : cornerItem(x.r as CornerRow)),
+  (x) =>
+    x.k === "diag" ? diagItem(x.r as DiagRow) : cornerItem(x.r as CornerRow),
 );
 
 // ═════════════════ M3-162 꼭지각이 36° · 108° 인 이등변삼각형 ═════════════════
@@ -659,13 +744,19 @@ function goldItem({ kind, L }: { kind: GoldKind; L: number }): Built {
       [
         { name: "cos 36°를 구함", x: mul(add(S5, R(1)), R(1, 4)) },
         { name: "밑변의 절반 대신 밑변 전체를 씀", x: div(R(L), y) },
-        { name: "근의 공식에서 2로 나누지 않음", x: div(R(L, 2), mul(y, R(2))) },
+        {
+          name: "근의 공식에서 2로 나누지 않음",
+          x: div(R(L, 2), mul(y, R(2))),
+        },
         { name: "음수인 근을 고름", x: div(R(L, 2), negRoot(-L, L * L)) },
       ],
       "cos 36°를 구함",
       content,
       [
-        angles36.replace(`$${ol("AD")}=${ol("BD")}=${ol("BC")}$`, `$${ol("AD")}=${ol("BD")}=${ol("BC")}=${L}$`),
+        angles36.replace(
+          `$${ol("AD")}=${ol("BD")}=${ol("BC")}$`,
+          `$${ol("AD")}=${ol("BD")}=${ol("BC")}=${L}$`,
+        ),
         `$${ol("AB")}=y$라 하면 $${ol("CD")}=y-${L}$이고 $\\triangle ABC\\sim\\triangle BCD$이므로 $y:${L}=${L}:(y-${L})$, 곧 $y^{2}-${L}y-${L * L}=0$이다.`,
         `$y>0$이므로 $y=${T(y)}$이다.`,
         `$A$에서 $${ol("BC")}$에 내린 수선의 발 $N$은 $${ol("BC")}$의 중점이므로 $${ol("BN")}=${L / 2}$이다.`,
@@ -755,7 +846,9 @@ function eqItem({ kind }: EqRow): Built {
       names: "ABCD",
       sides: { D: -90, C: -45, B: 225, A: 90 },
       rights: [["A", "C", "D"]],
-      ...(is45 ? {} : { angles: [{ v: "D", a: "C", b: "A", label: deg(30), far: 34 }] }),
+      ...(is45
+        ? {}
+        : { angles: [{ v: "D", a: "C", b: "A", label: deg(30), far: 34 }] }),
       dims: [{ a: "C", b: "A", label: dl(ac), bow: 0.1 }],
       size: 210,
     });
@@ -795,7 +888,9 @@ function eqItem({ kind }: EqRow): Built {
     names: "ABCD",
     sides: { D: 225, C: -45, B: -90, A: 90 },
     rights: [["A", "C", "B"]],
-    ...(is45 ? {} : { angles: [{ v: "B", a: "C", b: "A", label: deg(30), far: 30 }] }),
+    ...(is45
+      ? {}
+      : { angles: [{ v: "B", a: "C", b: "A", label: deg(30), far: 30 }] }),
     dims: [{ a: "C", b: "A", label: dl(1), bow: 0.1 }],
     size: 220,
   });
@@ -891,7 +986,9 @@ function perpItem(row: PerpRow): Built {
     ...(given === "sin"
       ? [`$\\sin B=${fr(p, hypB)}$이므로 $\\tan B=${fr(p, qq)}$이다.`]
       : given === "tanA"
-        ? [`$\\angle A+\\angle B=${deg(90)}$이므로 $\\tan B=\\dfrac{${ol("AC")}}{${ol("BC")}}=${fr(p, qq)}$이다.`]
+        ? [
+            `$\\angle A+\\angle B=${deg(90)}$이므로 $\\tan B=\\dfrac{${ol("AC")}}{${ol("BC")}}=${fr(p, qq)}$이다.`,
+          ]
         : []),
     `$\\angle EDB=${deg(90)}-\\angle B=\\angle A$이고 $\\angle DCE=${deg(90)}-\\angle CDE=\\angle EDB$이므로 $\\angle DCE=\\angle A$이다.`,
     `$\\triangle DEB$에서 $\\tan B=\\dfrac{${ol("DE")}}{${ol("EB")}}$이므로 $${ol("EB")}=\\dfrac{${ol("DE")}}{\\tan B}$이다.`,
@@ -905,9 +1002,21 @@ function perpItem(row: PerpRow): Built {
       t2,
       [
         { name: "tan B를 그대로 비로 씀", x: t, tex: `${p}:${qq}` },
-        { name: "비를 거꾸로 씀", x: div(R(1), t2), tex: `${qq * qq}:${p * p}` },
-        { name: "CE:CB를 답함", x: div(t2, one), tex: `${p * p}:${p * p + qq * qq}` },
-        { name: "tan B의 역수를 그대로 비로 씀", x: div(R(1), t), tex: `${qq}:${p}` },
+        {
+          name: "비를 거꾸로 씀",
+          x: div(R(1), t2),
+          tex: `${qq * qq}:${p * p}`,
+        },
+        {
+          name: "CE:CB를 답함",
+          x: div(t2, one),
+          tex: `${p * p}:${p * p + qq * qq}`,
+        },
+        {
+          name: "tan B의 역수를 그대로 비로 씀",
+          x: div(R(1), t),
+          tex: `${qq}:${p}`,
+        },
       ],
       "tan B를 그대로 비로 씀",
       content,
@@ -978,7 +1087,10 @@ function perpFig(p: number, qq: number, bc: number): Record<string, unknown> {
       ["C", "D", "B"],
       ["D", "E", "B"],
     ],
-    ...(bc ? { dims: [{ a: "C", b: "B", label: dl(bc), bow: 0.06 }] } : {}),
+    // 곡선이 E 와 그 이름 사이로 지나지 않게 깊게 휘고, 값은 B 쪽에 둔다
+    ...(bc
+      ? { dims: [{ a: "C", b: "B", label: dl(bc), bow: 0.22, at: 0.7 }] }
+      : {}),
     size: 220,
   });
 }
@@ -1018,7 +1130,8 @@ function htItem(row: HtRow): Built {
   const ah = mul(AB, sinB);
   const bh = mul(AB, cosB);
   const hc = leg(AC, ah);
-  if (!(num(hc) > 0) || num(ah) >= num(AC)) throw new Error(`삼각형이 서지 않는다 ${ab}`);
+  if (!(num(hc) > 0) || num(ah) >= num(AC))
+    throw new Error(`삼각형이 서지 않는다 ${ab}`);
   const bcN = num(bh) + num(hc);
   if (bcN * bcN >= ab * ab + ac2) throw new Error(`예각삼각형이 아니다 ${ab}`);
   const askCos = !!sinGiven;
@@ -1048,7 +1161,9 @@ function htItem(row: HtRow): Built {
           `$\\triangle AHC$에서 $${ol("HC")}=\\sqrt{(${T(AC)})^{2}-${T(ah)}^{2}}=${T(hc)}$이다.`,
           `따라서 $\\cos C=\\dfrac{${ol("HC")}}{${ol("AC")}}=${T(ans)}$이다.`,
         ]
-      : [`$\\triangle AHC$에서 $\\sin C=\\dfrac{${ol("AH")}}{${ol("AC")}}=${skipSame(`\\dfrac{${T(ah)}}{${T(AC)}}`, T(ans))}$이다.`]),
+      : [
+          `$\\triangle AHC$에서 $\\sin C=\\dfrac{${ol("AH")}}{${ol("AC")}}=${skipSame(`\\dfrac{${T(ah)}}{${T(AC)}}`, T(ans))}$이다.`,
+        ]),
   ];
   return built(
     `ht|${ab}|${ac2}|${c1}|${c2}|${sinGiven ? "s" : "c"}`,
@@ -1066,9 +1181,14 @@ export const HEIGHT_CATALOG = fixedCatalog(HT_ROWS, htItem);
 
 // ═════════════════ M3-165 사분원 ═════════════════
 
-const SIN_OF: Record<number, Rad> = { 30: R(1, 2), 45: R(1, 2, 2), 60: R(1, 2, 3) };
+const SIN_OF: Record<number, Rad> = {
+  30: R(1, 2),
+  45: R(1, 2, 2),
+  60: R(1, 2, 3),
+};
 const sinD = (d: 30 | 45 | 60) => SIN_OF[d]!;
-const cosD = (d: 30 | 45 | 60) => SIN_OF[90 - d === 30 ? 30 : 90 - d === 45 ? 45 : 60]!;
+const cosD = (d: 30 | 45 | 60) =>
+  SIN_OF[90 - d === 30 ? 30 : 90 - d === 45 ? 45 : 60]!;
 const tanD = (d: 30 | 45 | 60) => div(sinD(d), cosD(d));
 
 const QUAD_HEAD = `반지름의 길이가 $1$인 사분원 $OAB$의 호 $AB$ 위의 점 $P$에서 반지름 $OA$에 내린 수선의 발을 $H$라 하고, 반직선 $OP$가 점 $A$에서 $${ol("OA")}$에 수직인 직선과 만나는 점을 $T$라 하자.`;
@@ -1080,12 +1200,14 @@ function quarterFig(d: number, withPA: boolean, label: boolean) {
     pts: { O: [0, 0], A: [1, 0], B: [0, 1], P, H: [P[0], 0], T: [1, tanv] },
     segs: ["OA", "OB", "OT", "PH", "AT", ...(withPA ? ["PA"] : [])],
     names: "OABPHT",
-    sides: { O: 225, A: -45, B: 135, H: -90, T: 30, P: 120 },
+    sides: { O: 225, A: -45, B: 135, H: -90, T: 30, P: d + 45 },
     rights: [
       ["P", "H", "A"],
       ["O", "A", "T"],
     ],
-    ...(label ? { angles: [{ v: "O", a: "A", b: "P", label: deg(d), far: 30 }] } : {}),
+    ...(label
+      ? { angles: [{ v: "O", a: "A", b: "P", label: deg(d), far: 30 }] }
+      : {}),
     arc: { r: 1, from: "A", to: "B" },
     size: 190,
   });
@@ -1113,7 +1235,10 @@ function trapItem({ d, ask }: TrapRow): Built {
         { name: "AT를 PH와 같다고 봄", x: mul(s, ha) },
         { name: "2로 나누지 않음", x: mul(add(s, t), ha) },
         { name: "HA를 cos로 봄", x: mul(add(s, t), c, R(1, 2)) },
-        { name: "AT를 탄젠트의 역수로 봄", x: mul(add(s, div(R(1), t)), ha, R(1, 2)) },
+        {
+          name: "AT를 탄젠트의 역수로 봄",
+          x: mul(add(s, div(R(1), t)), ha, R(1, 2)),
+        },
         { name: "PH를 코사인으로 봄", x: mul(add(c, t), ha, R(1, 2)) },
         { name: "HA를 1로 봄", x: mul(add(s, t), R(1, 2)) },
       ],
@@ -1202,11 +1327,21 @@ function tabItem(row: TabRow): Built {
     "table",
     ans,
     [
-      { name: "다른 열에서 같은 값을 찾음", x: dec(tab("tan", trap)), tex: tab("tan", trap) },
+      {
+        name: "다른 열에서 같은 값을 찾음",
+        x: dec(tab("tan", trap)),
+        tex: tab("tan", trap),
+      },
       { name: "AT 대신 OT를 구함", x: dec(otV), tex: otV },
-      ...(given === "PH" ? [] : [{ name: "AT 대신 PH를 구함", x: dec(sinv), tex: sinv }]),
-      ...(given === "OH" ? [] : [{ name: "AT 대신 OH를 구함", x: dec(cosv), tex: cosv }]),
-      ...(given === "HA" ? [] : [{ name: "AT 대신 HA를 구함", x: dec(haV), tex: haV }]),
+      ...(given === "PH"
+        ? []
+        : [{ name: "AT 대신 PH를 구함", x: dec(sinv), tex: sinv }]),
+      ...(given === "OH"
+        ? []
+        : [{ name: "AT 대신 OH를 구함", x: dec(cosv), tex: cosv }]),
+      ...(given === "HA"
+        ? []
+        : [{ name: "AT 대신 HA를 구함", x: dec(haV), tex: haV }]),
     ],
     "다른 열에서 같은 값을 찾음",
     content,
@@ -1216,8 +1351,13 @@ function tabItem(row: TabRow): Built {
       fig: {
         version: "elem-1",
         kind: "table",
-        headers: ["각", "사인(sin)", "코사인(cos)", "탄젠트(tan)"],
-        rows: angles.map((a) => [`${a}°`, tab("sin", a), tab("cos", a), tab("tan", a)]),
+        headers: ["각", "sin", "cos", "tan"],
+        rows: angles.map((a) => [
+          `${a}°`,
+          tab("sin", a),
+          tab("cos", a),
+          tab("tan", a),
+        ]),
         align: ["center", "center", "center", "center"],
         headerFill: false,
       },
@@ -1235,7 +1375,11 @@ export const QUARTER_CATALOG = fixedCatalog(
 
 // ═════════════════ M3-166 특수각이 아닌 각 ═════════════════
 
-type IsoRow = { A: 30 | 45 | 150 | 135; ask: "tanB" | "tanBCH" | "cosB"; L: number };
+type IsoRow = {
+  A: 30 | 45 | 150 | 135;
+  ask: "tanB" | "tanBCH" | "cosB";
+  L: number;
+};
 const ISO_ROWS: readonly IsoRow[] = [
   { A: 30, ask: "tanB", L: 2 },
   { A: 45, ask: "tanBCH", L: 2 },
@@ -1267,10 +1411,17 @@ function isoItem(row: IsoRow): Built {
       { name: "BH 대신 AB를 씀", x: div(ch, R(L)) },
       // 15° = 30°÷2 일 때만 · 75° = 45°+30° 일 때만 일어나는 실수
       ...(obtuse
-        ? [{ name: "각을 반으로 나누면 탄젠트도 반이 된다고 봄", x: mul(tanD(e), R(1, 2)) }]
+        ? [
+            {
+              name: "각을 반으로 나누면 탄젠트도 반이 된다고 봄",
+              x: mul(tanD(e), R(1, 2)),
+            },
+          ]
         : [{ name: "두 특수각의 탄젠트를 더함", x: add(R(1), tanD(30)) }]),
     ];
-    last = [`따라서 $\\tan B=\\dfrac{${ol("CH")}}{${ol("BH")}}=\\dfrac{${T(ch)}}{${T(bh)}}=${T(ans)}$이다.`];
+    last = [
+      `따라서 $\\tan B=\\dfrac{${ol("CH")}}{${ol("BH")}}=\\dfrac{${T(ch)}}{${T(bh)}}=${T(ans)}$이다.`,
+    ];
   } else if (ask === "tanBCH") {
     ans = div(bh, ch);
     askTex = "\\tan(\\angle BCH)";
@@ -1282,10 +1433,17 @@ function isoItem(row: IsoRow): Built {
       // ∠BCH = ∠A ÷ 2 (예각일 때)
       ...(obtuse
         ? []
-        : [{ name: "각을 반으로 나누면 탄젠트도 반이 된다고 봄", x: mul(tanD(e), R(1, 2)) }]),
+        : [
+            {
+              name: "각을 반으로 나누면 탄젠트도 반이 된다고 봄",
+              x: mul(tanD(e), R(1, 2)),
+            },
+          ]),
       { name: "CH 대신 AC로 나눔", x: div(bh, R(L)) },
     ];
-    last = [`따라서 $\\tan(\\angle BCH)=\\dfrac{${ol("BH")}}{${ol("CH")}}=\\dfrac{${T(bh)}}{${T(ch)}}=${T(ans)}$이다.`];
+    last = [
+      `따라서 $\\tan(\\angle BCH)=\\dfrac{${ol("BH")}}{${ol("CH")}}=\\dfrac{${T(bh)}}{${T(ch)}}=${T(ans)}$이다.`,
+    ];
   } else {
     // cos B — BC² 를 이중근호 없이: (2√6 − 2√2)² = 32 − 16√3
     const bcR = sub(R(2, 1, 6), R(2, 1, 2));
@@ -1331,7 +1489,11 @@ export const ISO_CATALOG = fixedCatalog(ISO_ROWS, isoItem);
 // ═════════════════ M3-167 직선의 기울기 · 분수 꼴 식 ═════════════════
 
 type Trio = { s: Rad; c: Rad; t: Rad };
-const trio = (d: 30 | 45 | 60): Trio => ({ s: sinD(d), c: cosD(d), t: tanD(d) });
+const trio = (d: 30 | 45 | 60): Trio => ({
+  s: sinD(d),
+  c: cosD(d),
+  t: tanD(d),
+});
 type LineRow = {
   eq: string;
   /** 기울기를 구하는 줄 */
@@ -1381,10 +1543,18 @@ function lineItem(row: LineRow): Built {
   const mis: Mis[] = [
     { name: "기울기를 거꾸로 읽어 여각을 씀", x: row.f(comp) },
     { name: "사인과 코사인의 값을 바꿈", x: row.f({ s: v.c, c: v.s, t: v.t }) },
-    { name: "탄젠트를 역수로 씀", x: row.f({ s: v.s, c: v.c, t: div(R(1), v.t) }) },
-    { name: "탄젠트의 값을 사인의 값으로 씀", x: row.f({ s: v.s, c: v.c, t: v.s }) },
+    {
+      name: "탄젠트를 역수로 씀",
+      x: row.f({ s: v.s, c: v.c, t: div(R(1), v.t) }),
+    },
+    {
+      name: "탄젠트의 값을 사인의 값으로 씀",
+      x: row.f({ s: v.s, c: v.c, t: v.s }),
+    },
     ...(row.slip ? [{ name: row.slip.name, x: row.f(trio(row.slip.d)) }] : []),
-    ...(row.expr.includes("-") ? [{ name: "빼기를 더하기로 씀", x: add(v.t, v.s) }] : []),
+    ...(row.expr.includes("-")
+      ? [{ name: "빼기를 더하기로 씀", x: add(v.t, v.s) }]
+      : []),
   ];
   const content = `직선 $${row.eq}$${row.eq.endsWith("=0") ? "이" : "가"} $x$축의 양의 방향과 이루는 예각의 크기를 $a$라 할 때, $${row.expr}$의 값을 구하시오.`;
   const tv = T(v.t);
@@ -1455,8 +1625,14 @@ const FRAC_ROWS: readonly FracRow[] = [
     sub: "\\dfrac{\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}}{\\sqrt{3}+1}=\\dfrac{\\sqrt{2}}{\\sqrt{3}+1}",
     slips: [
       { name: "tan 60°를 √3/3으로 봄", set: { t60: R(1, 3, 3) } },
-      { name: "sin 45°와 cos 45°를 1/2로 봄", set: { s45: R(1, 2), c45: R(1, 2) } },
-      { name: "sin 45°와 cos 45°를 √2로 봄", set: { s45: R(1, 1, 2), c45: R(1, 1, 2) } },
+      {
+        name: "sin 45°와 cos 45°를 1/2로 봄",
+        set: { s45: R(1, 2), c45: R(1, 2) },
+      },
+      {
+        name: "sin 45°와 cos 45°를 √2로 봄",
+        set: { s45: R(1, 1, 2), c45: R(1, 1, 2) },
+      },
     ],
   },
   {
@@ -1476,7 +1652,10 @@ const FRAC_ROWS: readonly FracRow[] = [
     sub: "\\dfrac{\\frac{\\sqrt{3}}{3}+\\sqrt{3}}{\\sqrt{3}-\\frac{\\sqrt{3}}{3}}=\\dfrac{\\frac{4\\sqrt{3}}{3}}{\\frac{2\\sqrt{3}}{3}}",
     slips: [
       { name: "tan 30°를 √3/2로 봄", set: { t30: R(1, 2, 3) } },
-      { name: "tan 30°와 tan 60°를 바꿈", set: { t30: R(1, 1, 3), t60: R(1, 3, 3) } },
+      {
+        name: "tan 30°와 tan 60°를 바꿈",
+        set: { t30: R(1, 1, 3), t60: R(1, 3, 3) },
+      },
       { name: "tan 30°를 1/3로 봄", set: { t30: R(1, 3) } },
     ],
   },
@@ -1487,7 +1666,10 @@ const FRAC_ROWS: readonly FracRow[] = [
 function wrongConj(nn: Rad, dd: Rad): Rad | null {
   const t = [...dd].map(([n, k]) => rad(k, n));
   if (t.length !== 2) return null;
-  const [L, S] = Math.abs(num(t[0]!)) >= Math.abs(num(t[1]!)) ? [t[0]!, t[1]!] : [t[1]!, t[0]!];
+  const [L, S] =
+    Math.abs(num(t[0]!)) >= Math.abs(num(t[1]!))
+      ? [t[0]!, t[1]!]
+      : [t[1]!, t[0]!];
   if (num(L) <= 0) return null;
   const conj = sub(L, S);
   return div(mul(nn, conj), add(mul(L, L), mul(S, S)));
@@ -1505,7 +1687,8 @@ function fracItem(row: FracRow): Built {
     { name: "분자와 분모를 바꿈", x: div(dd, nn) },
   ];
   const wc = wrongConj(nn, dd);
-  if (wc) mis.push({ name: "유리화할 때 분모를 두 수의 제곱의 합으로 셈", x: wc });
+  if (wc)
+    mis.push({ name: "유리화할 때 분모를 두 수의 제곱의 합으로 셈", x: wc });
   return built(
     `frac|${row.expr}`,
     "frac",
@@ -1616,11 +1799,21 @@ function rootItem(row: RootRow): Built {
     // 부호를 안 바꾼 풀이 — row 5 는 사인으로 풀린다(sin x = 4/5)
     const sw = row.range.startsWith("0^\\circ<x<45") ? "sin" : row.solveFor;
     const [o2, a2, h2] = sides(sw, row.slip);
-    mis.push({ name: "제곱근을 풀 때 부호를 바꾸지 않음", x: ratio(row.ask, o2, a2, h2) });
+    mis.push({
+      name: "제곱근을 풀 때 부호를 바꾸지 않음",
+      x: ratio(row.ask, o2, a2, h2),
+    });
   }
   for (const g of ["sin", "cos", "tan"] as const)
-    if (g !== row.ask) mis.push({ name: `${FN_WORD[row.ask]} 대신 ${FN_EUL[g]} 답함`, x: ratio(g, o, a, h) });
-  mis.push({ name: "마주 보는 변과 이웃한 변을 바꿈", x: ratio(row.ask, a, o, h) });
+    if (g !== row.ask)
+      mis.push({
+        name: `${FN_WORD[row.ask]} 대신 ${FN_EUL[g]} 답함`,
+        x: ratio(g, o, a, h),
+      });
+  mis.push({
+    name: "마주 보는 변과 이웃한 변을 바꿈",
+    x: ratio(row.ask, a, o, h),
+  });
   if (row.solveFor === "tan" && row.ask === "cos")
     mis.push({ name: "코사인을 탄젠트의 역수로 봄", x: div(R(1), row.sol) });
   if (row.solveFor !== "tan")
@@ -1648,7 +1841,9 @@ function rootItem(row: RootRow): Built {
     "root",
     ans,
     mis,
-    row.slip ? "제곱근을 풀 때 부호를 바꾸지 않음" : `${FN_WORD[row.ask]} 대신 ${FN_EUL[row.ask === "tan" ? "sin" : "tan"]} 답함`,
+    row.slip
+      ? "제곱근을 풀 때 부호를 바꾸지 않음"
+      : `${FN_WORD[row.ask]} 대신 ${FN_EUL[row.ask === "tan" ? "sin" : "tan"]} 답함`,
     `$${row.range}$이고 $${row.expr}=${T(row.value)}$일 때, $\\${row.ask} x$의 값을 구하시오.`,
     solution,
     { opt: row.ask === "tan" ? {} : { bound: 1 } },
@@ -1660,15 +1855,69 @@ export const ROOT_CATALOG = fixedCatalog(ROOT_ROWS, rootItem);
 // ───────────────────────────── 등록 ─────────────────────────────
 
 export const GAP2_MID_V: TypeEntry[] = [
-  midGapEntry("중3", "삼각비의 뜻", "M3-160", "뿔과 입체의 단면에서 각의 삼각비", SOLID_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 뜻", "M3-161", "접은 직사각형에서 생긴 각의 삼각비", FOLD_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 뜻", "M3-162", "꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비", GOLD_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 뜻", "M3-163", "같은 선분과 연달아 내린 수선으로 구하는 삼각비", RIGHT_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 뜻", "M3-164", "공통인 높이로 다른 각의 삼각비 구하기", HEIGHT_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 값", "M3-165", "사분원과 삼각비의 표로 구하는 길이와 넓이", QUARTER_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 값", "M3-166", "꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비", ISO_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 값", "M3-167", "특수각의 삼각비가 든 직선과 식의 값", VALUE_CATALOG.pick),
-  midGapEntry("중3", "삼각비의 값", "M3-168", "예각의 범위로 제곱근을 풀어 삼각비 구하기", ROOT_CATALOG.pick),
+  midGapEntry(
+    "중3",
+    "삼각비의 뜻",
+    "M3-160",
+    "뿔과 입체의 단면에서 각의 삼각비",
+    SOLID_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 뜻",
+    "M3-161",
+    "접은 직사각형에서 생긴 각의 삼각비",
+    FOLD_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 뜻",
+    "M3-162",
+    "꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+    GOLD_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 뜻",
+    "M3-163",
+    "같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+    RIGHT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 뜻",
+    "M3-164",
+    "공통인 높이로 다른 각의 삼각비 구하기",
+    HEIGHT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 값",
+    "M3-165",
+    "사분원과 삼각비의 표로 구하는 길이와 넓이",
+    QUARTER_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 값",
+    "M3-166",
+    "꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+    ISO_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 값",
+    "M3-167",
+    "특수각의 삼각비가 든 직선과 식의 값",
+    VALUE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중3",
+    "삼각비의 값",
+    "M3-168",
+    "예각의 범위로 제곱근을 풀어 삼각비 구하기",
+    ROOT_CATALOG.pick,
+  ),
 ];
 
 /** 시험이 쓰는 묶음 */
