@@ -335,7 +335,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 233: middle-gap4-sixth-20261226(중1 1학기 스물다섯 유형 179문항).
     // 234: middle-gap4-seventh-20261226(중1 1학기 보기 고르기 셋 · 중2 1학기 열네 유형 102문항).
     // 235: middle-gap4-eighth-20261226(중2 1학기 다섯 유형 30문항 · 서술형 24문항).
-    expect(ITEMS.length).toBe(235);
+    // 236: middle-gap4-ninth-20261226(중3 2학기 삼각비 아홉 유형 63문항).
+    expect(ITEMS.length).toBe(236);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
