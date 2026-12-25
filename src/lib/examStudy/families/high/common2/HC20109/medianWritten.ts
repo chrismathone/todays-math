@@ -1,5 +1,5 @@
 /**
- * 기본 · 서술형 — 중선의 등식을 좌표로 보이고 중선의 길이 구하기(설계 9-3 · 묶음 Q).
+ * 응용 · 서술형 — 중선의 등식을 좌표로 보이고 중선의 길이 구하기(설계 9-3 · 묶음 Q).
  * 결정적인 판단: 일반성을 잃지 않게 직선 BC 를 x축, 중점 M 을 원점에 두고 A 는 문자 그대로 — 양변을 따로 계산해 같음을 보이고,
  * 보인 등식에 길이를 넣는다. 한 삼각형의 수를 넣어 맞춰 본 것은 증명이 아니다(총괄 2026-12-25 ⑻).
  * 흔한 오해(test 가 모든 문항에서 다른 답임을 본다): 계수 2 를 빠뜨림(AM² = AB² + AC² − BM²) · BM 대신 BC 를 넣음.
@@ -11,7 +11,16 @@ import { E, int, n, need, res } from "../../check";
 import { echoes } from "../../more";
 import { spec } from "../../spec";
 import { grid, spread } from "../../common1/grid";
-import { gcd, isSquare, P, rootText, seg, steady, triangle } from "./kit";
+import {
+  gcd,
+  isSquare,
+  P,
+  right,
+  rootText,
+  seg,
+  steady,
+  triangle,
+} from "./kit";
 
 /** AB = p, AC = q, BC = d */
 type A = [p: number, q: number, d: number];
@@ -36,7 +45,7 @@ function solve(slots: readonly string[]): number {
 export const medianWritten = spec<A>({
   key: "median-identity-written",
   format: "서술형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "중선의 등식을 좌표로 보이고 중선의 길이 구하기",
   ability: "reasoning",
   plan: "직선 BC 를 $x$축, 변 BC 의 중점을 원점으로 잡고 점 A 는 문자로 두어 양변을 따로 계산해 등식을 보인 뒤, 세 변의 길이를 넣어 중선의 길이를 구한다.",
@@ -63,6 +72,8 @@ export const medianWritten = spec<A>({
       ),
     test: (p, q, d) => {
       if (!triangle(p, q, d)) return "삼각형이 아님";
+      // 직각삼각형이면 중선이 빗변의 절반으로 바로 나온다(총괄 fix-109a ⑥)
+      if (right(p, q, d)) return "직각삼각형";
       const f = four(p, q, d);
       if (f % 4 !== 0) return "AM² 이 자연수가 아님";
       const am2 = f / 4;
@@ -94,7 +105,11 @@ export const medianWritten = spec<A>({
       const ds = [d * d, four(p, q, d)]
         .map((v) => v / (g * g))
         .sort((x, y) => x - y);
-      return [`h2f9:pgd:${p / g}|${q / g}|${ds.join("|")}`];
+      // 두 변의 차례를 바꾼 이름(평행사변형의 B ↔ D)도 같은 도형
+      return [
+        `h2f9:pgd:${p / g}|${q / g}|${ds.join("|")}`,
+        `h2f9:pgd:${q / g}|${p / g}|${ds.join("|")}`,
+      ];
     },
     count: 6,
     // 묶음의 바탕(중선의 등식)에서 계수 2 를 빠뜨린 값
@@ -117,15 +132,15 @@ export const medianWritten = spec<A>({
         `직선 $\\overleftrightarrow{${P("BC")}}$를 $x$축, 점 $${P("M")}$을 원점으로 잡고 남은 꼭짓점은 문자 그대로 두어 양변을 따로 계산한 뒤, 세 변의 길이를 넣는다.`,
         [
           `$${P("A")}(a, b)$, $${P("B")}(-c, 0)$, $${P("C")}(c, 0)$으로 놓으면 $${P("M")}(0, 0)$이고 $${seg("AM")}^{2}=a^{2}+b^{2}$, $${seg("BM")}^{2}=c^{2}$이다.`,
-          `좌표를 잡았으나 변의 길이를 넣은 한 삼각형의 좌표로 등식을 맞춰 보았다 — 한 삼각형에서 맞는다고 모든 삼각형에서 맞는 것이 아니므로 증명이 아니다.`,
+          `좌표를 잡았으나 변의 길이를 넣은 한 삼각형의 좌표로 등식을 맞춰 보았다 — 한 삼각형에서 맞는다고 모든 삼각형에서 맞는 것이 아니므로 증명이 아니다. 또는 문자로 두었으나 이등변삼각형만 나타내는 좌표를 잡았다.`,
           `점 $${P("B")}$를 원점, 직선 $\\overleftrightarrow{${P("BC")}}$를 $x$축으로 잡아 $${P("C")}(2c, 0)$, $${P("A")}(a, b)$로 놓는 등 남은 꼭짓점을 문자로 둔 어떤 자리여도 된다.`,
           `변 $${P("BC")}$의 중점을 원점에 두면서 점 $${P("A")}$도 $y$축 위에 잡아 $${seg("AB")}=${seg("AC")}$인 이등변삼각형만 보였다.`,
           undefined,
-          { evidence: "점 A 를 문자로 둔 좌표" },
+          { evidence: "점 $\\mathrm{A}$를 문자로 둔 좌표" },
         ],
         [
           `$${seg("AB")}^{2}+${seg("AC")}^{2}=(a+c)^{2}+b^{2}+(a-c)^{2}+b^{2}=2a^{2}+2b^{2}+2c^{2}$이고, 이것은 $2(${seg("AM")}^{2}+${seg("BM")}^{2})$와 같다.`,
-          "한쪽 변만 계산하고 다른 쪽과 같음을 밝히지 않았다.",
+          "등식의 한쪽 식만 계산하고 다른 쪽과 같음을 밝히지 않았다. 수를 넣은 한 도형에서 두 값이 같음만 확인한 답안에는 점수를 주지 않는다.",
           "오른쪽을 먼저 계산해 왼쪽과 견주어도 된다.",
           `계수 $2$를 빠뜨려 $${seg("AB")}^{2}+${seg("AC")}^{2}=${seg("AM")}^{2}+${seg("BM")}^{2}$로 놓았다.`,
           undefined,
@@ -134,7 +149,7 @@ export const medianWritten = spec<A>({
         [
           `$${seg("BM")}=${half}$이므로 $${p * p}+${q * q}=2(${seg("AM")}^{2}+${bm2})$에서 $${seg("AM")}^{2}=${am2}$이다.`,
           "등식에 길이를 넣었으나 계산을 끝내지 못했다.",
-          "좌표로 점 A 를 실제로 구해 거리를 재어도 된다.",
+          "좌표로 점 $\\mathrm{A}$를 실제로 구해 거리를 재어도 된다.",
           Number.isInteger(noTwo) && noTwo > 0
             ? `계수 $2$를 빠뜨려 $${seg("AM")}^{2}=${noTwo}$, 곧 $${seg("AM")}=${rootText(noTwo)}$를 얻었다.`
             : `$${seg("BM")}$ 대신 $${seg("BC")}$를 넣어 계산했다.`,

@@ -1,5 +1,5 @@
 /**
- * 심화중 · 객관식 — 두 대각선이 서로 수직인 사각형에서 두 변과 남은 두 변의 관계로 한 변(설계 9-10 · 묶음 S).
+ * 응용 · 객관식 — 두 대각선이 서로 수직인 사각형에서 두 변과 남은 두 변의 관계로 한 변(설계 9-10 · 묶음 S).
  * 결정적인 판단: 두 대각선을 두 좌표축에 두면 $AB^2+CD^2=AD^2+BC^2$ — 마주 보는 변끼리 짝짓는다. 넣어 끝나는 문항이 되지 않게
  * 두 변은 «BC=AD+d» 로만 주어 이차방정식을 풀게 한다(총괄: 공식에 넣기만 하는 문항은 두지 않는다).
  * 흔한 오해(오답마다 그 까닭대로 끝까지 셈한다): 이웃한 두 변끼리 짝지음 · 다른 변을 답함 · 완전제곱식을 x²+d² 로 전개 ·
@@ -66,6 +66,14 @@ function parts(...a: readonly number[]) {
         ? `$(x+${d})^{2}$을 $x^{2}+${d * d}$으로 전개했다.`
         : `$(y-${d})^{2}$을 $y^{2}+${d * d}$으로 전개했다.`,
     ],
+    ...(ask === 0 && adjAD !== undefined && ratText(adjAD + d)
+      ? ([
+          [
+            ratText(adjAD + d),
+            `이웃한 두 변끼리 짝지어 구한 뒤 $${seg("BC")}$의 길이를 답했다.`,
+          ],
+        ] as [string, string][])
+      : []),
     ...(ask === 1 && t - d > 0
       ? ([
           [
@@ -107,7 +115,7 @@ for (let i = 1; i <= 15; i++)
 export const perpQuad = spec<A>({
   key: "perpendicular-diagonals-quadrilateral-side",
   format: "객관식",
-  difficulty: "심화중",
+  difficulty: "응용",
   title: "두 대각선이 수직인 사각형의 변",
   ability: "reasoning",
   plan: "두 대각선을 두 좌표축에 두어 $\\overline{\\mathrm{AB}}^{2}+\\overline{\\mathrm{CD}}^{2}=\\overline{\\mathrm{AD}}^{2}+\\overline{\\mathrm{BC}}^{2}$을 얻고, 두 변의 관계를 넣어 이차방정식을 푼다.",
@@ -138,6 +146,18 @@ export const perpQuad = spec<A>({
       if (ws.length < 4) return "오답이 넷이 아님";
       const all = [`${t.value}`, ...ws.map(([w]) => w!)];
       if (new Set(all).size !== 5) return "보기가 겹침";
+      const vals = all.map((w) => {
+        const m = /^\\dfrac\{(-?\d+)\}\{(\d+)\}$/.exec(w);
+        return m
+          ? Number(m[1]) / Number(m[2])
+          : /sqrt/.test(w)
+            ? NaN
+            : Number(w);
+      });
+      const pairs = vals.filter((x) =>
+        vals.some((y) => Math.abs(y - x - t.d) < 1e-9),
+      ).length;
+      if (pairs < 2) return "보기에 차가 d 인 짝이 하나뿐";
       const slots = [rootText(t.a2), rootText(t.c2), `${t.d}`];
       if (echoes(`$${t.value}$`, slots.join(" "))) return "답이 발문에 보임";
       let v: number;
@@ -166,6 +186,7 @@ export const perpQuad = spec<A>({
       const t = parts(...a);
       const g = gcd(t.t, t.d);
       return [
+        `h2f9:pqeq:${t.S}|${t.d}`,
         `h2f9:pq:${t.ask}|${t.t / g}|${t.d / g}|${[t.a2, t.c2]
           .map((v) => v / (g * g))
           .sort((x, y) => x - y)

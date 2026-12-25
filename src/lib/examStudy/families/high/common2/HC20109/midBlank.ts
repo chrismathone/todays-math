@@ -8,33 +8,25 @@
  * 오답: 중점을 합으로 · 차의 부호를 바꿈 · 두 칸을 맞바꿈 · 좌표의 차 대신 좌표를 씀 · 길이의 제곱에서 2배를 한 번만 제곱.
  * 검산은 발문에 찍힌 꼭짓점의 좌표를 다시 읽어 중점을 구하고, 빈칸이 뜻하는 값을 계산해 보기의 세 식과 하나하나 견준다.
  */
-import {
-  E,
-  minus,
-  n,
-  need,
-  plus,
-  res,
-  same,
-  times,
-  type Sum,
-} from "../../check";
+import { E, minus, need, plus, res, same, type Sum } from "../../check";
 import { spec } from "../../spec";
+import {
+  apply,
+  d2,
+  editFault,
+  half,
+  majorityWins,
+  sq,
+  type Edit,
+  type Pt,
+  type Pts,
+} from "./blanks";
 
 const LABEL = ["(가)", "(나)", "(다)"];
-type Pt = readonly [Sum, Sum];
-type Pts = Record<string, Pt>;
-const half = (a: Sum) => times(a, n(1, 2));
 const mid = (p: Pts, u: string, v: string): Pt => [
   half(plus(p[u]![0], p[v]![0])),
   half(plus(p[u]![1], p[v]![1])),
 ];
-const d2 = (a: Pt, b: Pt): Sum => {
-  const dx = minus(a[0], b[0]);
-  const dy = minus(a[1], b[1]);
-  return plus(times(dx, dx), times(dy, dy));
-};
-
 const at = (q: Pt, x: string, y: string) =>
   same(q[0], E(x)) && same(q[1], E(y));
 
@@ -49,8 +41,9 @@ type Thm = {
   /** 과정에 찍힌 사실(원점 · 축 위의 점 · 적어 둔 중점의 좌표)이 좌표와 맞는가 */
   fixed: (p: Pts) => boolean;
   answer: readonly [string, string, string];
-  /** 오답 넷 — 첫째는 중점을 합으로 잡은 것(`drop`) */
-  wrong: readonly (readonly [readonly [string, string, string], string])[];
+  /** 오류(찍힌 좌표로 다시 셈하는 함수)와 오답 넷 — 둘째 오류(edits[1])가 중점을 합으로 잡은 것(`drop`) */
+  edits: readonly Edit[];
+  combos: readonly (readonly number[])[];
   steps: readonly string[];
 };
 const M = (s: string) => `\\mathrm{${s}}`;
@@ -73,24 +66,46 @@ const THMS: readonly Thm[] = [
       at(mid(p, "A", "B"), "a", "b") &&
       same(mid(p, "A", "C")[1], E("b+d")),
     answer: ["a+c", "c^{2}+d^{2}", "4c^{2}+4d^{2}"],
-    wrong: [
-      [
-        ["2a+2c", "4c^{2}+4d^{2}", "4c^{2}+4d^{2}"],
-        "중점의 좌표를 두 끝점의 좌표의 합으로 잡았다.",
-      ],
-      [
-        ["a+c", "(a+c)^{2}+(b+d)^{2}", "4c^{2}+4d^{2}"],
-        `$${seg("MN")}^{2}$ 대신 원점과 점 $${M("N")}$ 사이의 거리의 제곱을 구했다.`,
-      ],
-      [
-        ["a+c", "c^{2}+d^{2}", "2c^{2}+2d^{2}"],
-        `$${seg("BC")}^{2}$에서 $(2c)^{2}$을 $2c^{2}$으로 계산했다.`,
-      ],
-      [
-        ["a-c", "c^{2}+d^{2}", "4c^{2}+4d^{2}"],
-        `점 $${M("N")}$의 $x$좌표를 $\\dfrac{2a-2c}{2}$로 구했다.`,
-      ],
+    edits: [
+      {
+        set: [[2, "2c^{2}+2d^{2}", (p) => half(d2(p.B!, p.C!))]],
+        why: `$${seg("BC")}^{2}$에서 $(2c)^{2}$, $(2d)^{2}$을 $2c^{2}$, $2d^{2}$으로 계산했다.`,
+      },
+      {
+        set: [
+          [0, "2a+2c", (p) => plus(p.A![0], p.C![0])],
+          [
+            1,
+            "(a+2c)^{2}+d^{2}",
+            (p) =>
+              d2(mid(p, "A", "B"), [
+                plus(p.A![0], p.C![0]),
+                mid(p, "A", "C")[1],
+              ]),
+          ],
+        ],
+        why: `점 $${M("N")}$의 $x$좌표를 두 끝점의 $x$좌표의 합으로 잡았다.`,
+      },
+      {
+        set: [[1, "(a+c)^{2}+(b+d)^{2}", (p) => d2(p.B!, mid(p, "A", "C"))]],
+        why: `$${seg("MN")}^{2}$ 대신 원점과 점 $${M("N")}$ 사이의 거리의 제곱을 구했다.`,
+      },
+      {
+        set: [[0, "a-c", (p) => half(minus(p.A![0], p.C![0]))]],
+        why: `점 $${M("N")}$의 $x$좌표를 $\\dfrac{2a-2c}{2}$로 구했다.`,
+      },
+      {
+        set: [
+          [
+            1,
+            "c^{2}",
+            (p) => sq(minus(mid(p, "A", "C")[0], mid(p, "A", "B")[0])),
+          ],
+        ],
+        why: `$${seg("MN")}^{2}$에서 $x$좌표의 차만 제곱했다.`,
+      },
     ],
+    combos: [[1], [0, 2], [0, 3], [0, 4]],
     steps: [
       `점 $${M("N")}$은 변 $${seg("AC")}$의 중점이므로 $x$좌표는 $\\dfrac{2a+2c}{2}=a+c$이다.`,
       `$${seg("MN")}^{2}=c^{2}+d^{2}$, $${seg("BC")}^{2}=(2c)^{2}+(2d)^{2}=4c^{2}+4d^{2}$이다.`,
@@ -115,24 +130,38 @@ const THMS: readonly Thm[] = [
       at(mid(p, "A", "B"), "a", "h") &&
       same(mid(p, "D", "C")[1], E("h")),
     answer: ["c+d", "c+d-a", "2d-2a"],
-    wrong: [
-      [
-        ["2c+2d", "2c+2d-2a", "2d-2a"],
-        "중점의 좌표를 두 끝점의 좌표의 합으로 잡았다.",
-      ],
-      [
-        ["c+d", "c+d", "2d-2a"],
-        `$${seg("MN")}$의 길이를 점 $${M("N")}$의 $x$좌표로 보았다.`,
-      ],
-      [
-        ["c+d", "c+d-a", "d-a"],
-        `$${seg("AD")}$의 길이를 두 점의 $x$좌표의 차의 절반으로 보았다.`,
-      ],
-      [
-        ["c+d", "c+d-a", "2a-2d"],
-        `$${seg("AD")}$의 길이를 구할 때 $x$좌표를 거꾸로 뺐다.`,
-      ],
+    edits: [
+      {
+        set: [[2, "d-a", (p) => half(minus(p.D![0], p.A![0]))]],
+        why: `$${seg("AD")}$의 길이를 두 점의 $x$좌표의 차의 절반으로 보았다.`,
+      },
+      {
+        set: [
+          [0, "2c+2d", (p) => plus(p.D![0], p.C![0])],
+          [
+            1,
+            "2c+2d-a",
+            (p) => minus(plus(p.D![0], p.C![0]), mid(p, "A", "B")[0]),
+          ],
+        ],
+        why: `점 $${M("N")}$의 $x$좌표를 두 끝점의 $x$좌표의 합으로 잡았다.`,
+      },
+      {
+        set: [[1, "c+d", (p) => mid(p, "D", "C")[0]]],
+        why: `$${seg("MN")}$의 길이를 점 $${M("N")}$의 $x$좌표로 보았다.`,
+      },
+      {
+        set: [
+          [1, "c+d+a", (p) => plus(mid(p, "D", "C")[0], mid(p, "A", "B")[0])],
+        ],
+        why: `$${seg("MN")}$의 길이를 구할 때 점 $${M("M")}$의 $x$좌표를 빼지 않고 더했다.`,
+      },
+      {
+        set: [[2, "2a-2d", (p) => minus(p.A![0], p.D![0])]],
+        why: `$${seg("AD")}$의 길이를 구할 때 $x$좌표를 거꾸로 뺐다.`,
+      },
     ],
+    combos: [[1], [0, 2], [0, 3], [0, 4]],
     steps: [
       `점 $${M("N")}$은 변 $${seg("DC")}$의 중점이므로 $x$좌표는 $\\dfrac{2d+2c}{2}=c+d$이다.`,
       `$${seg("MN")}=(c+d)-a=c+d-a$, $${seg("AD")}=2d-2a$이다.`,
@@ -157,15 +186,40 @@ const THMS: readonly Thm[] = [
       at(mid(p, "D", "A"), "a", "b") &&
       same(mid(p, "B", "C")[1], E("d+f")),
     answer: ["c+e", "e-a", "f-b"],
-    wrong: [
-      [
-        ["2c+2e", "2e-2a", "2f-2b"],
-        "중점의 좌표를 두 끝점의 좌표의 합으로 잡았다.",
-      ],
-      [["c+e", "a-e", "b-f"], "두 점의 좌표를 거꾸로 뺐다."],
-      [["c+e", "f-b", "e-a"], "$x$좌표의 차와 $y$좌표의 차를 맞바꾸었다."],
-      [["c+e", "c+e", "d+f"], `차 대신 점 $${M("Q")}$의 좌표를 그대로 썼다.`],
+    edits: [
+      {
+        set: [
+          [2, "b-f", (p) => minus(mid(p, "A", "B")[1], mid(p, "B", "C")[1])],
+        ],
+        why: `$y$좌표의 차를 점 $${M("P")}$에서 점 $${M("Q")}$를 빼어 구했다.`,
+      },
+      {
+        set: [
+          [0, "2c+2e", (p) => plus(p.B![0], p.C![0])],
+          [
+            1,
+            "c+2e-a",
+            (p) => minus(plus(p.B![0], p.C![0]), mid(p, "A", "B")[0]),
+          ],
+        ],
+        why: `점 $${M("Q")}$의 $x$좌표를 두 끝점의 $x$좌표의 합으로 잡았다.`,
+      },
+      {
+        set: [
+          [1, "a-e", (p) => minus(mid(p, "A", "B")[0], mid(p, "B", "C")[0])],
+        ],
+        why: `$x$좌표의 차를 점 $${M("P")}$에서 점 $${M("Q")}$를 빼어 구했다.`,
+      },
+      {
+        set: [[1, "c+e", (p) => mid(p, "B", "C")[0]]],
+        why: `$x$좌표의 차 대신 점 $${M("Q")}$의 $x$좌표를 그대로 썼다.`,
+      },
+      {
+        set: [[2, "d+f", (p) => mid(p, "B", "C")[1]]],
+        why: `$y$좌표의 차 대신 점 $${M("Q")}$의 $y$좌표를 그대로 썼다.`,
+      },
     ],
+    combos: [[1], [0, 2], [0, 3], [0, 4]],
     steps: [
       `점 $${M("Q")}$는 변 $${seg("BC")}$의 중점이므로 $x$좌표는 $\\dfrac{2c+2e}{2}=c+e$이다.`,
       `$x$좌표의 차는 $(c+e)-(a+c)=e-a$, $y$좌표의 차는 $(d+f)-(b+d)=f-b$이다.`,
@@ -173,6 +227,8 @@ const THMS: readonly Thm[] = [
     ],
   },
 ];
+/** 오류 묶음으로 지은 오답 넷 */
+const wrongs = (t: Thm) => t.combos.map((c) => apply(t.answer, t.edits, c));
 const triple = (t: readonly string[]) =>
   t.map((e, i) => `${LABEL[i]} $${e}$`).join(", ");
 const PROMPT = THMS.map(
@@ -221,7 +277,17 @@ export const midBlank = spec<A>({
       const truth = t.truth(readPoints(t.coords));
       if (!t.fixed(readPoints(t.coords))) return "과정의 좌표가 꼭짓점과 다름";
       if (!fits(triple(t.answer), truth)) return "정답이 계산과 다름";
-      const ws = t.wrong.map(([w]) => triple(w));
+      const fault = editFault(readPoints(t.coords), truth, t.edits);
+      if (fault) return fault;
+      const raw = wrongs(t);
+      if (
+        majorityWins(
+          t.answer,
+          raw.map(([w]) => w),
+        )
+      )
+        return "칸마다 가장 많은 식을 고르면 정답";
+      const ws = raw.map(([w]) => triple(w));
       if (new Set([triple(t.answer), ...ws]).size !== 5) return "보기가 겹침";
       if (ws.some((w) => fits(w, truth))) return "오답이 맞는 식";
       return false;
@@ -230,29 +296,19 @@ export const midBlank = spec<A>({
     same: (at) => [`h2f9:mb:${THMS[at]!.key}`],
     count: 3,
     audit: (at) => {
-      // 오답마다: 틀린 칸이 하나 이상이다. 첫 오답(중점을 합으로)은 꼭짓점을 그대로 더한 중점으로 다시 셈한 값과 같다.
+      // 오류마다 찍힌 좌표로 다시 셈한 값이 적은 식과 같고, 오답마다 틀린 칸이 하나 이상이다.
       const t = THMS[at]!;
       const p = readPoints(t.coords);
       const truth = t.truth(p);
-      for (const [w, why] of t.wrong)
+      const fault = editFault(p, truth, t.edits);
+      if (fault) return fault;
+      for (const [w, why] of wrongs(t))
         if (w.every((e, i) => same(E(e), truth[i]!)))
           return `오답이 맞는 식: ${why}`;
-      const doubled: Pts = Object.fromEntries(
-        Object.entries(p).map(([k, v]) => [
-          k,
-          [times(v[0], n(2)), times(v[1], n(2))] as const,
-        ]),
-      );
-      const sum = t.truth(doubled).map((v, i) =>
-        // 꼭짓점은 그대로이고 중점만 두 배 — 꼭짓점끼리의 칸은 원래 값을 둔다
-        i === 2 && t.key !== "quadrilateral" ? truth[i]! : v,
-      );
-      if (!t.wrong[0]![0].every((e, i) => same(E(e), sum[i]!)))
-        return "중점을 합으로 잡은 오답이 다시 셈한 값과 다름";
       return false;
     },
     // 중점의 «합의 절반»을 빼면(합으로 잡으면) 세 칸이 첫 오답이 된다
-    drop: (at) => triple(THMS[at]!.wrong[0]![0]),
+    drop: (at) => triple(apply(THMS[at]!.answer, THMS[at]!.edits, [1])[0]),
   },
   make(at) {
     const t = THMS[at]!;
@@ -266,7 +322,7 @@ export const midBlank = spec<A>({
         ...t.steps,
         `따라서 차례대로 ${triple(t.answer)}이다.`,
       ],
-      wrong: t.wrong.map(([w, why]) => [triple(w), why] as const),
+      wrong: wrongs(t).map(([w, why]) => [triple(w), why] as const),
     };
   },
   check(slots, form, choices) {

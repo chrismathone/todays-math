@@ -114,7 +114,7 @@ export const rectPoint = spec<A>({
       );
     },
     twin: (...a) => a.join("|"),
-    // 좌우 · 위아래 거울(점 P 의 자리를 맞바꿈)과 닮음(배수)을 지운다
+    // 좌우 · 위아래 거울(점 P 의 자리를 맞바꿈) · 가로세로 맞바꿈과 닮음(배수)을 지운다
     same: (w, h, x, y) => {
       const g = gcd(gcd(w, h), gcd(x, y));
       const forms = [
@@ -122,7 +122,11 @@ export const rectPoint = spec<A>({
         [w - x, y],
         [x, h - y],
         [w - x, h - y],
-      ].map(([u, v]) => [w / g, h / g, u! / g, v! / g].join("|"));
+      ].flatMap(([u, v]) => [
+        [w / g, h / g, u! / g, v! / g].join("|"),
+        // 이름 바꿈(B ↔ D) — 주는 변과 묻는 변이 맞바뀐 같은 도형
+        [h / g, w / g, v! / g, u! / g].join("|"),
+      ]);
       return [`h2f9:rpt:${forms.sort()[0]}`];
     },
     count: 10,

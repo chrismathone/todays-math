@@ -1,5 +1,5 @@
 /**
- * 심화하 · 단답형 — 삼각형의 한 변을 m : n 으로 내분하는 점까지의 거리(설계 9-4 · 묶음 Q).
+ * 응용 · 단답형 — 삼각형의 한 변을 m : n 으로 내분하는 점까지의 거리(설계 9-4 · 묶음 Q).
  * 결정적인 판단(총괄 2026-12-25 ⑵ «좌표 계산만»): 점 B 를 원점, 직선 BC 를 x축에 두고 AB · AC 의 두 식에서 점 A 의 x좌표와
  * y² 을 구한 뒤, 내분점 D 의 좌표로 AD² 을 잰다. 새 공식의 이름을 쓰지 않는다.
  * 흔한 오해(test 가 모든 문항에서 다른 답임을 본다): D 를 중점으로 봄 · 비를 거꾸로(D 가 C 쪽으로) 잡음.
@@ -10,7 +10,7 @@ import { int, n, need, res } from "../../check";
 import { echoes } from "../../more";
 import { spec } from "../../spec";
 import { grid, spread } from "../../common1/grid";
-import { gcd, P, rootText, seg, steady, triangle } from "./kit";
+import { gcd, P, right, rootText, seg, steady, triangle } from "./kit";
 
 /** AB = p, AC = q, BC = d, BD : DC = m : k */
 type A = [p: number, q: number, d: number, m: number, k: number];
@@ -52,7 +52,7 @@ const RATIOS = [
 export const innerPointLength = spec<A>({
   key: "triangle-inner-division-length",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "삼각형의 한 변의 내분점까지의 거리",
   ability: "reasoning",
   plan: "한 꼭짓점을 원점, 한 변을 $x$축에 두어 나머지 꼭짓점의 좌표를 두 거리의 식으로 구하고, 내분점의 좌표로 거리를 잰다.",
@@ -80,6 +80,8 @@ export const innerPointLength = spec<A>({
     },
     test: (p, q, d, m, k) => {
       if (!triangle(p, q, d)) return "삼각형이 아님";
+      // 직각삼각형은 피타고라스 정리로 바로 끝난다(총괄 fix-109a ⑾)
+      if (right(p, q, d)) return "직각삼각형";
       const t = parts(p, q, d, m, k);
       if (!Number.isInteger(t.x) || !Number.isInteger(t.dx))
         return "좌표가 정수가 아님";

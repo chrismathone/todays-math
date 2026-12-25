@@ -8,3 +8,8 @@ export { steady } from "../HC20305/kit";
 /** 세 길이로 삼각형이 되는가(넓이가 0 인 것은 뺀다) */
 export const triangle = (a: number, b: number, c: number) =>
   a < b + c && b < c + a && c < a + b;
+/** 세 변이 직각삼각형을 이룬다(가장 긴 변의 제곱이 나머지 둘의 제곱의 합) */
+export const right = (a: number, b: number, c: number) => {
+  const [x, y, z] = [a, b, c].sort((u, v) => u - v);
+  return x! * x! + y! * y! === z! * z!;
+};

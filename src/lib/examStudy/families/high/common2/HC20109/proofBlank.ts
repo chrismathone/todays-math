@@ -10,6 +10,7 @@
 import {
   E,
   minus,
+  n,
   need,
   plus,
   put,
@@ -19,6 +20,15 @@ import {
   type Sum,
 } from "../../check";
 import { spec } from "../../spec";
+import {
+  apply,
+  d2 as dd,
+  editFault,
+  majorityWins,
+  sq,
+  type Edit,
+  type Pt,
+} from "./blanks";
 
 const LABEL = ["(가)", "(나)", "(다)"];
 type Pts = Record<string, readonly [Sum, Sum]>;
@@ -41,10 +51,25 @@ type Thm = {
   /** 빈칸이 뜻하는 값(찍힌 좌표로) */
   truth: (p: Pts) => [Sum, Sum, Sum];
   answer: readonly [string, string, string];
-  /** 오답 넷: 세 칸의 식과 까닭 */
-  wrong: readonly (readonly [readonly [string, string, string], string])[];
+  /** 오류(함수로 다시 셈한다)와 오답 넷 — 오답마다 오류의 묶음 */
+  edits: readonly Edit[];
+  combos: readonly (readonly number[])[];
   steps: readonly string[];
 };
+/** 세 수선: 점 B · C 에서 내린 수선의 «ay=» 오른쪽과 x=0 일 때의 값 */
+function alts(p: Pts): [Sum, Sum, Sum] {
+  const [A, B, C] = [p.A!, p.B!, p.C!];
+  const X = E("x");
+  // 점 P 를 지나고 직선 QR 에 수직인 직선: (x − Px)(Rx − Qx) + (y − Py)(Ry − Qy) = 0 을 y(Ay − ·) 에 대하여 푼다
+  const alt = (P: Pt, Q: Pt, R: Pt) =>
+    plus(
+      times(minus(X, P[0]), minus(R[0], Q[0])),
+      times(P[1], minus(Q[1], R[1])),
+    );
+  const fromB = alt(B, A, C);
+  return [fromB, put(fromB, "x", 0), alt(C, A, B)];
+}
+const neg = (v: Sum) => times(v, n(-1));
 const THMS: readonly Thm[] = [
   {
     key: "median",
@@ -60,24 +85,35 @@ const THMS: readonly Thm[] = [
       plus(d2(p, "A", "M"), d2(p, "B", "M")),
     ],
     answer: ["(a+c)^{2}+b^{2}", "(a-c)^{2}+b^{2}", "a^{2}+b^{2}+c^{2}"],
-    wrong: [
-      [
-        ["(a-c)^{2}+b^{2}", "(a+c)^{2}+b^{2}", "a^{2}+b^{2}+c^{2}"],
-        "$\\mathrm{B}(-c, 0)$에서 뺄 때 부호를 바꾸어 (가)와 (나)를 맞바꾸었다.",
-      ],
-      [
-        ["(a+c)^{2}+b^{2}", "(a-c)^{2}+b^{2}", "a^{2}+b^{2}"],
-        "$\\overline{\\mathrm{BM}}^{2}=c^{2}$을 빠뜨렸다.",
-      ],
-      [
-        ["(a+c)^{2}+b^{2}", "(a-c)^{2}", "a^{2}+b^{2}+c^{2}"],
-        "$\\overline{\\mathrm{AC}}^{2}$에서 $x$좌표의 차만 제곱했다.",
-      ],
-      [
-        ["(a+c)^{2}+b^{2}", "(a-c)^{2}+b^{2}", "a^{2}+b^{2}+4c^{2}"],
-        "$\\overline{\\mathrm{BM}}$을 $\\overline{\\mathrm{BC}}=2c$로 보았다.",
-      ],
+    edits: [
+      {
+        set: [
+          [
+            2,
+            "a^{2}+b^{2}+4c^{2}",
+            (p) => plus(dd(p.A!, p.M!), dd(p.B!, p.C!)),
+          ],
+        ],
+        why: "$\\overline{\\mathrm{BM}}^{2}$ 대신 $\\overline{\\mathrm{BC}}^{2}$$=4c^{2}$을 더했다.",
+      },
+      {
+        set: [[0, "(a-c)^{2}+b^{2}", (p) => dd(p.A!, [neg(p.B![0]), p.B![1]])]],
+        why: "$\\overline{\\mathrm{AB}}^{2}$을 구할 때 점 $\\mathrm{B}$의 $x$좌표 $-c$의 부호를 놓쳤다.",
+      },
+      {
+        set: [[1, "(a-c)^{2}", (p) => sq(minus(p.A![0], p.C![0]))]],
+        why: "$\\overline{\\mathrm{AC}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
+      {
+        set: [[1, "(a+c)^{2}+b^{2}", (p) => dd(p.A!, [neg(p.C![0]), p.C![1]])]],
+        why: "$\\overline{\\mathrm{AC}}^{2}$을 구할 때 점 $\\mathrm{C}$의 $x$좌표의 부호를 바꾸었다.",
+      },
+      {
+        set: [[2, "a^{2}+b^{2}", (p) => dd(p.A!, p.M!)]],
+        why: "$\\overline{\\mathrm{BM}}^{2}$을 빠뜨렸다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
       "$\\overline{\\mathrm{AB}}^{2}=(a+c)^{2}+b^{2}$, $\\overline{\\mathrm{AC}}^{2}=(a-c)^{2}+b^{2}$이다.",
       "$\\overline{\\mathrm{AM}}^{2}=a^{2}+b^{2}$, $\\overline{\\mathrm{BM}}^{2}=c^{2}$이므로 $\\overline{\\mathrm{AM}}^{2}+\\overline{\\mathrm{BM}}^{2}=a^{2}+b^{2}+c^{2}$이다.",
@@ -98,24 +134,41 @@ const THMS: readonly Thm[] = [
       plus(d2(p, "A", "B"), d2(p, "A", "D")),
     ],
     answer: ["(a+b)^{2}+c^{2}", "(a-b)^{2}+c^{2}", "a^{2}+b^{2}+c^{2}"],
-    wrong: [
-      [
-        ["(a-b)^{2}+c^{2}", "(a+b)^{2}+c^{2}", "a^{2}+b^{2}+c^{2}"],
-        "두 대각선을 맞바꾸어 (가)와 (나)를 바꾸어 적었다.",
-      ],
-      [
-        ["(a+b)^{2}+c^{2}", "(a-b)^{2}+c^{2}", "a^{2}+c^{2}"],
-        "$\\overline{\\mathrm{AD}}^{2}$을 $c^{2}$으로 보았다.",
-      ],
-      [
-        ["(a+b)^{2}+c^{2}", "(a-b)^{2}", "a^{2}+b^{2}+c^{2}"],
-        "$\\overline{\\mathrm{BD}}^{2}$에서 $x$좌표의 차만 제곱했다.",
-      ],
-      [
-        ["a^{2}+c^{2}", "(a-b)^{2}+c^{2}", "a^{2}+b^{2}+c^{2}"],
-        "점 $\\mathrm{C}$를 $(a, c)$로 보았다.",
-      ],
+    edits: [
+      {
+        set: [[1, "(a-b)^{2}", (p) => sq(minus(p.B![0], p.D![0]))]],
+        why: "$\\overline{\\mathrm{BD}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
+      {
+        set: [[0, "a^{2}+c^{2}", (p) => dd(p.A!, [p.B![0], p.C![1]])]],
+        why: "점 $\\mathrm{C}$를 $(a, c)$로 보았다.",
+      },
+      {
+        set: [
+          [
+            2,
+            "a^{2}+c^{2}",
+            (p) => plus(dd(p.A!, p.B!), sq(minus(p.D![1], p.A![1]))),
+          ],
+        ],
+        why: "$\\overline{\\mathrm{AD}}^{2}$을 $c^{2}$으로 보았다.",
+      },
+      {
+        set: [[0, "(a+b)^{2}", (p) => sq(minus(p.C![0], p.A![0]))]],
+        why: "$\\overline{\\mathrm{AC}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
+      {
+        set: [
+          [
+            2,
+            "2a^{2}+2b^{2}+2c^{2}",
+            (p) => times(n(2), plus(dd(p.A!, p.B!), dd(p.A!, p.D!))),
+          ],
+        ],
+        why: "(다)에 $2(\\overline{\\mathrm{AB}}^{2}+\\overline{\\mathrm{AD}}^{2})$을 적었다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
       "$\\overline{\\mathrm{AC}}^{2}=(a+b)^{2}+c^{2}$, $\\overline{\\mathrm{BD}}^{2}=(b-a)^{2}+c^{2}=(a-b)^{2}+c^{2}$이다.",
       "$\\overline{\\mathrm{AB}}^{2}=a^{2}$, $\\overline{\\mathrm{AD}}^{2}=b^{2}+c^{2}$이므로 $\\overline{\\mathrm{AB}}^{2}+\\overline{\\mathrm{AD}}^{2}=a^{2}+b^{2}+c^{2}$이다.",
@@ -140,36 +193,41 @@ const THMS: readonly Thm[] = [
       "(x-a)^{2}+y^{2}",
       "x^{2}+(y-b)^{2}",
     ],
-    wrong: [
-      [
-        [
-          "x^{2}+y^{2}+(x-a)^{2}+(y-b)^{2}",
-          "x^{2}+(y-b)^{2}",
-          "(x-a)^{2}+y^{2}",
+    edits: [
+      {
+        set: [[1, "(x-a)^{2}", (p) => sq(minus(p.P![0], p.B![0]))]],
+        why: "$\\overline{\\mathrm{PB}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
+      {
+        set: [
+          [
+            0,
+            "x^{2}+y^{2}+(x+a)^{2}+(y+b)^{2}",
+            (p) => plus(dd(p.P!, p.A!), dd(p.P!, [neg(p.C![0]), neg(p.C![1])])),
+          ],
         ],
-        "점 $\\mathrm{B}$와 $\\mathrm{D}$를 맞바꾸어 (나)와 (다)를 바꾸어 적었다.",
-      ],
-      [
-        [
-          "x^{2}+y^{2}+(x+a)^{2}+(y+b)^{2}",
-          "(x-a)^{2}+y^{2}",
-          "x^{2}+(y-b)^{2}",
+        why: "$\\overline{\\mathrm{PC}}^{2}$에서 좌표를 빼지 않고 더했다.",
+      },
+      {
+        set: [[2, "(x-a)^{2}+(y-b)^{2}", (p) => dd(p.P!, p.C!)]],
+        why: "$\\overline{\\mathrm{PD}}^{2}$을 구할 때 점 $\\mathrm{D}$ 대신 점 $\\mathrm{C}$를 썼다.",
+      },
+      {
+        set: [[2, "(y-b)^{2}", (p) => sq(minus(p.P![1], p.D![1]))]],
+        why: "$\\overline{\\mathrm{PD}}^{2}$에서 $y$좌표의 차만 제곱했다.",
+      },
+      {
+        set: [
+          [
+            0,
+            "x^{2}+y^{2}+(x-a)^{2}",
+            (p) => plus(dd(p.P!, p.A!), sq(minus(p.P![0], p.C![0]))),
+          ],
         ],
-        "$\\overline{\\mathrm{PC}}^{2}$에서 좌표를 더했다.",
-      ],
-      [
-        ["x^{2}+y^{2}+(x-a)^{2}+(y-b)^{2}", "(x-a)^{2}", "x^{2}+(y-b)^{2}"],
-        "$\\overline{\\mathrm{PB}}^{2}$에서 $x$좌표의 차만 제곱했다.",
-      ],
-      [
-        [
-          "x^{2}+y^{2}+(x-a)^{2}+(y-b)^{2}",
-          "(x-a)^{2}+y^{2}",
-          "(x-a)^{2}+(y-b)^{2}",
-        ],
-        "$\\overline{\\mathrm{PD}}^{2}$을 구할 때 점 $\\mathrm{D}$ 대신 점 $\\mathrm{C}$를 썼다.",
-      ],
+        why: "$\\overline{\\mathrm{PC}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
       "$\\overline{\\mathrm{PA}}^{2}=x^{2}+y^{2}$, $\\overline{\\mathrm{PC}}^{2}=(x-a)^{2}+(y-b)^{2}$이다.",
       "$\\overline{\\mathrm{PB}}^{2}=(x-a)^{2}+y^{2}$, $\\overline{\\mathrm{PD}}^{2}=x^{2}+(y-b)^{2}$이다.",
@@ -190,24 +248,36 @@ const THMS: readonly Thm[] = [
       d2(p, "B", "C"),
     ],
     answer: ["a^{2}+b^{2}+c^{2}+d^{2}", "a^{2}+d^{2}", "b^{2}+c^{2}"],
-    wrong: [
-      [
-        ["a^{2}+b^{2}+c^{2}+d^{2}", "b^{2}+c^{2}", "a^{2}+d^{2}"],
-        "변 $\\overline{\\mathrm{AD}}$와 $\\mathrm{BC}$를 맞바꾸어 (나)와 (다)를 바꾸어 적었다.",
-      ],
-      [
-        ["a^{2}+b^{2}+c^{2}+d^{2}", "a^{2}+b^{2}", "c^{2}+d^{2}"],
-        "(나)에 $\\overline{\\mathrm{AB}}^{2}$을, (다)에 $\\overline{\\mathrm{CD}}^{2}$을 적었다.",
-      ],
-      [
-        ["(a-b)^{2}+(c-d)^{2}", "a^{2}+d^{2}", "b^{2}+c^{2}"],
-        "$\\mathrm{A}(a, 0)$, $\\mathrm{B}(0, b)$의 거리의 제곱을 $a$와 $b$의 차의 제곱으로 보았다.",
-      ],
-      [
-        ["a^{2}+b^{2}+c^{2}+d^{2}", "(a-d)^{2}", "b^{2}+c^{2}"],
-        "$\\overline{\\mathrm{AD}}^{2}$을 $a$와 $d$의 차의 제곱으로 보았다.",
-      ],
+    edits: [
+      {
+        set: [[1, "(a-d)^{2}", (p) => sq(minus(p.A![0], p.D![1]))]],
+        why: "$\\overline{\\mathrm{AD}}^{2}$을 $a$와 $d$의 차의 제곱으로 보았다.",
+      },
+      {
+        set: [
+          [
+            0,
+            "(a-b)^{2}+(c-d)^{2}",
+            (p) =>
+              plus(sq(minus(p.A![0], p.B![1])), sq(minus(p.C![0], p.D![1]))),
+          ],
+        ],
+        why: "$\\overline{\\mathrm{AB}}^{2}$, $\\overline{\\mathrm{CD}}^{2}$을 두 수의 차의 제곱으로 보았다.",
+      },
+      {
+        set: [[2, "(b-c)^{2}", (p) => sq(minus(p.B![1], p.C![0]))]],
+        why: "$\\overline{\\mathrm{BC}}^{2}$을 $b$와 $c$의 차의 제곱으로 보았다.",
+      },
+      {
+        set: [[2, "c^{2}+d^{2}", (p) => dd(p.C!, p.D!)]],
+        why: "(다)에 $\\overline{\\mathrm{CD}}^{2}$을 적었다.",
+      },
+      {
+        set: [[1, "a^{2}+b^{2}", (p) => dd(p.A!, p.B!)]],
+        why: "(나)에 $\\overline{\\mathrm{AB}}^{2}$을 적었다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
       "$\\overline{\\mathrm{AB}}^{2}=a^{2}+b^{2}$, $\\overline{\\mathrm{CD}}^{2}=c^{2}+d^{2}$이므로 (가)는 $a^{2}+b^{2}+c^{2}+d^{2}$이다.",
       "$\\overline{\\mathrm{AD}}^{2}=a^{2}+d^{2}$, $\\overline{\\mathrm{BC}}^{2}=b^{2}+c^{2}$이다.",
@@ -224,24 +294,35 @@ const THMS: readonly Thm[] = [
     body: "$\\overline{\\mathrm{AB}}^{2}=$ (가), $\\overline{\\mathrm{AC}}^{2}=$ (나), $\\overline{\\mathrm{AD}}^{2}=$ (다)\n$\\overline{\\mathrm{BD}}^{2}=c^{2}$이므로 $2\\times$(가)$+$(나)$-3\\times$(다)$=6c^{2}=6\\overline{\\mathrm{BD}}^{2}$",
     truth: (p) => [d2(p, "A", "B"), d2(p, "A", "C"), d2(p, "A", "D")],
     answer: ["a^{2}+b^{2}", "(a-3c)^{2}+b^{2}", "(a-c)^{2}+b^{2}"],
-    wrong: [
-      [
-        ["a^{2}+b^{2}", "(a-c)^{2}+b^{2}", "(a-3c)^{2}+b^{2}"],
-        "점 $\\mathrm{C}$와 $\\mathrm{D}$를 맞바꾸어 (나)와 (다)를 바꾸어 적었다.",
-      ],
-      [
-        ["a^{2}+b^{2}", "(a-2c)^{2}+b^{2}", "(a-c)^{2}+b^{2}"],
-        "점 $\\mathrm{C}$를 $\\overline{\\mathrm{DC}}=2c$로 보아 $(2c, 0)$에 두었다.",
-      ],
-      [
-        ["a^{2}+b^{2}", "(a-3c)^{2}+b^{2}", "(a+c)^{2}+b^{2}"],
-        "$\\overline{\\mathrm{AD}}^{2}$에서 좌표를 더했다.",
-      ],
-      [
-        ["a^{2}+b^{2}", "(a-3c)^{2}", "(a-c)^{2}+b^{2}"],
-        "$\\overline{\\mathrm{AC}}^{2}$에서 $x$좌표의 차만 제곱했다.",
-      ],
+    edits: [
+      {
+        set: [
+          [
+            1,
+            "(a-2c)^{2}+b^{2}",
+            (p) => dd(p.A!, [times(n(2), p.D![0]), p.D![1]]),
+          ],
+        ],
+        why: "$\\overline{\\mathrm{DC}}$$=2c$로 보아 점 $\\mathrm{C}$를 $(2c, 0)$에 두었다.",
+      },
+      {
+        set: [[2, "(a+c)^{2}+b^{2}", (p) => dd(p.A!, [neg(p.D![0]), p.D![1]])]],
+        why: "$\\overline{\\mathrm{AD}}^{2}$에서 좌표를 빼지 않고 더했다.",
+      },
+      {
+        set: [[2, "(a-c)^{2}", (p) => sq(minus(p.A![0], p.D![0]))]],
+        why: "$\\overline{\\mathrm{AD}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
+      {
+        set: [[0, "a^{2}", (p) => sq(minus(p.A![0], p.B![0]))]],
+        why: "$\\overline{\\mathrm{AB}}^{2}$에서 $x$좌표만 제곱했다.",
+      },
+      {
+        set: [[1, "(a-3c)^{2}", (p) => sq(minus(p.A![0], p.C![0]))]],
+        why: "$\\overline{\\mathrm{AC}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
       "$\\overline{\\mathrm{AB}}^{2}=a^{2}+b^{2}$, $\\overline{\\mathrm{AC}}^{2}=(a-3c)^{2}+b^{2}$, $\\overline{\\mathrm{AD}}^{2}=(a-c)^{2}+b^{2}$이다.",
       "$2\\overline{\\mathrm{AB}}^{2}+\\overline{\\mathrm{AC}}^{2}=3a^{2}+3b^{2}-6ac+9c^{2}$, $3\\overline{\\mathrm{AD}}^{2}=3a^{2}+3b^{2}-6ac+3c^{2}$이다.",
@@ -266,24 +347,41 @@ const THMS: readonly Thm[] = [
       ];
     },
     answer: ["b^{2}+c^{2}", "b^{2}-a^{2}", "c^{2}"],
-    wrong: [
-      [
-        ["b^{2}+c^{2}", "a^{2}-b^{2}", "c^{2}"],
-        "$(a+b)(b-a)$를 $a^{2}-b^{2}$으로 전개했다.",
-      ],
-      [
-        ["(a-b)^{2}+c^{2}", "b^{2}-a^{2}", "c^{2}"],
-        "$\\overline{\\mathrm{AD}}^{2}$ 대신 $\\overline{\\mathrm{BD}}^{2}$을 구했다.",
-      ],
-      [
-        ["a^{2}+c^{2}", "b^{2}-a^{2}", "c^{2}"],
-        "점 $\\mathrm{D}$를 $(a, c)$로 보았다.",
-      ],
-      [
-        ["b^{2}+c^{2}", "b^{2}-a^{2}", "-c^{2}"],
-        "직선 $\\overleftrightarrow{\\mathrm{BD}}$의 세로 차를 $0-c$로 보아 분자의 부호가 바뀌었다.",
-      ],
+    edits: [
+      {
+        set: [
+          [
+            1,
+            "a^{2}-b^{2}",
+            (p) => times(minus(p.C![0], p.A![0]), minus(p.B![0], p.D![0])),
+          ],
+        ],
+        why: "$(a+b)(b-a)$를 $a^{2}-b^{2}$으로 전개했다.",
+      },
+      {
+        set: [[0, "(a-b)^{2}+c^{2}", (p) => dd(p.B!, p.D!)]],
+        why: "$\\overline{\\mathrm{AD}}^{2}$ 대신 $\\overline{\\mathrm{BD}}^{2}$을 구했다.",
+      },
+      {
+        set: [
+          [
+            2,
+            "-c^{2}",
+            (p) => times(minus(p.C![1], p.A![1]), minus(p.B![1], p.D![1])),
+          ],
+        ],
+        why: "직선 $\\overleftrightarrow{\\mathrm{BD}}$의 세로 차를 $0-c$로 보아 분자의 부호가 바뀌었다.",
+      },
+      {
+        set: [[0, "a^{2}+c^{2}", (p) => dd(p.A!, [p.B![0], p.D![1]])]],
+        why: "점 $\\mathrm{D}$를 $(a, c)$로 보았다.",
+      },
+      {
+        set: [[0, "b^{2}", (p) => sq(minus(p.D![0], p.A![0]))]],
+        why: "$\\overline{\\mathrm{AD}}^{2}$에서 $x$좌표의 차만 제곱했다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
       "$\\overline{\\mathrm{AD}}^{2}=b^{2}+c^{2}$이고 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AD}}$이므로 $a^{2}=b^{2}+c^{2}$이다. 이때 $c\\neq0$이므로 $b\\neq\\pm a$이고, 두 대각선은 $y$축과 평행하지 않다.",
       "두 대각선의 기울기는 $\\dfrac{c}{a+b}$, $\\dfrac{c}{b-a}$이므로 곱의 분모는 $(a+b)(b-a)=b^{2}-a^{2}$, 분자는 $c^{2}$이다.",
@@ -297,45 +395,41 @@ const THMS: readonly Thm[] = [
       "직선 $\\overleftrightarrow{\\mathrm{BC}}$를 $x$축, 점 $\\mathrm{A}$에서 내린 수선을 $y$축으로 잡아",
     coords: "\\mathrm{A}(0, a), \\mathrm{B}(b, 0), \\mathrm{C}(c, 0)",
     body: "(단, $b\\neq0$, $c\\neq0$)\n점 $\\mathrm{B}$에서 내린 수선은 직선 $\\overleftrightarrow{\\mathrm{AC}}$에 수직이므로 그 방정식은 $ay=$ (가)\n이 수선과 $y$축의 교점의 $y$좌표를 $k$라 하면 $ak=$ (나)\n점 $\\mathrm{C}$에서 내린 수선의 방정식은 $ay=$ (다)이고, $x=0$을 넣으면 $ay=$ (나)이므로 세 수선은 한 점에서 만난다.",
-    truth: (p) => {
-      const [A, B, C] = [p.A!, p.B!, p.C!];
-      const X = E("x");
-      // 점 P 를 지나고 직선 QR 에 수직인 직선: (x − Px)(Rx − Qx) + (y − Py)(Ry − Qy) = 0 을 y(Ay − ·) 에 대하여 푼다
-      const alt = (
-        P: readonly [Sum, Sum],
-        Q: readonly [Sum, Sum],
-        R: readonly [Sum, Sum],
-      ) =>
-        plus(
-          times(minus(X, P[0]), minus(R[0], Q[0])),
-          times(P[1], minus(Q[1], R[1])),
-        );
-      const fromB = alt(B, A, C);
-      return [fromB, put(fromB, "x", 0), alt(C, A, B)];
-    },
+    truth: (p) => alts(p),
     answer: ["c(x-b)", "-bc", "b(x-c)"],
-    wrong: [
-      [
-        ["b(x-c)", "-bc", "c(x-b)"],
-        "점 $\\mathrm{B}$와 $\\mathrm{C}$에서 내린 수선을 맞바꾸어 적었다.",
-      ],
-      [
-        ["-c(x-b)", "bc", "-b(x-c)"],
-        "수직인 두 직선의 기울기의 곱을 $1$로 보았다.",
-      ],
-      [["c(x-b)", "bc", "b(x-c)"], "$x=0$을 넣을 때 $-b$의 부호를 놓쳤다."],
-      [
-        ["c(x-b)", "-bc", "b(x+c)"],
-        "점 $\\mathrm{C}$에서 내린 수선의 방정식에서 $x$좌표 $c$를 빼지 않고 더했다.",
-      ],
+    edits: [
+      {
+        set: [[1, "bc", (p) => neg(alts(p)[1])]],
+        why: "$x=0$을 넣을 때 $-b$의 부호를 놓쳤다.",
+      },
+      {
+        set: [[0, "-c(x-b)", (p) => neg(alts(p)[0])]],
+        why: "점 $\\mathrm{B}$에서 내린 수선의 기울기를 직선 $\\overleftrightarrow{\\mathrm{AC}}$의 기울기의 역수로 보았다(곱이 $1$).",
+      },
+      {
+        set: [[2, "b(x+c)", (p) => times(p.B![0], plus(E("x"), p.C![0]))]],
+        why: "점 $\\mathrm{C}$에서 내린 수선의 방정식에서 $x$좌표 $c$를 빼지 않고 더했다.",
+      },
+      {
+        set: [[2, "c(x-b)", (p) => alts(p)[0]]],
+        why: "(다)에 점 $\\mathrm{B}$에서 내린 수선을 다시 적었다.",
+      },
+      {
+        set: [[0, "b(x-c)", (p) => alts(p)[2]]],
+        why: "점 $\\mathrm{B}$와 $\\mathrm{C}$에서 내린 수선을 맞바꾸어 (가)에 적었다.",
+      },
     ],
+    combos: [[0, 1], [0, 2], [0, 3], [4]],
     steps: [
+      "$b=0$ 또는 $c=0$이면 직각삼각형이고, 세 수선은 직각인 꼭짓점에서 만난다. 아래는 $b\\neq0$, $c\\neq0$일 때이다.",
       "직선 $\\overleftrightarrow{\\mathrm{AC}}$의 기울기는 $-\\dfrac{a}{c}$이므로 점 $\\mathrm{B}$에서 내린 수선은 $y=\\dfrac{c}{a}(x-b)$, 곧 $ay=c(x-b)$이다.",
       "$x=0$을 넣으면 $ak=-bc$이다.",
       "직선 $\\overleftrightarrow{\\mathrm{AB}}$의 기울기는 $-\\dfrac{a}{b}$이므로 점 $\\mathrm{C}$에서 내린 수선은 $ay=b(x-c)$이고, $x=0$을 넣으면 $ay=-bc$로 같은 점을 지난다.",
     ],
   },
 ];
+/** 오류 묶음으로 지은 오답 넷 */
+const wrongs = (t: Thm) => t.combos.map((c) => apply(t.answer, t.edits, c));
 const triple = (t: readonly string[]) =>
   t.map((e, i) => `${LABEL[i]} $${e}$`).join(", ");
 const PROMPT = THMS.map(
@@ -385,7 +479,17 @@ export const proofBlank = spec<A>({
       const p = readPoints(t.coords);
       const truth = t.truth(p);
       if (!fits(triple(t.answer), truth)) return "정답이 계산과 다름";
-      const ws = t.wrong.map(([w]) => triple(w));
+      const fault = editFault(p, truth, t.edits);
+      if (fault) return fault;
+      const raw = wrongs(t);
+      if (
+        majorityWins(
+          t.answer,
+          raw.map(([w]) => w),
+        )
+      )
+        return "칸마다 가장 많은 식을 고르면 정답";
+      const ws = raw.map(([w]) => triple(w));
       if (new Set([triple(t.answer), ...ws]).size !== 5) return "보기가 겹침";
       if (ws.some((w) => fits(w, truth))) return "오답이 맞는 식";
       return false;
@@ -397,7 +501,7 @@ export const proofBlank = spec<A>({
       // 오답마다 그 까닭대로 다시 셈한다: 틀린 칸이 하나 이상 있고, 맞는 칸은 계산과 같다.
       const t = THMS[at]!;
       const truth = t.truth(readPoints(t.coords));
-      for (const [w, why] of t.wrong) {
+      for (const [w, why] of wrongs(t)) {
         const bad = w.map((e, i) => !same(E(e), truth[i]!));
         if (!bad.some(Boolean)) return `오답이 맞는 식: ${why}`;
       }
@@ -421,7 +525,7 @@ export const proofBlank = spec<A>({
         ...t.steps,
         `따라서 차례대로 ${triple(t.answer)}이다.`,
       ],
-      wrong: t.wrong.map(([w, why]) => [triple(w), why] as const),
+      wrong: wrongs(t).map(([w, why]) => [triple(w), why] as const),
     };
   },
   check(slots, form, choices) {
