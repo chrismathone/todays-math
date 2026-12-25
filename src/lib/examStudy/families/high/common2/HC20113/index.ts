@@ -13,6 +13,7 @@ import { centreOnLine } from "./centreOnLine";
 import { chordLength } from "./chordLength";
 import { smallestCircle } from "./smallestCircle";
 import { bisectCircle } from "./bisectCircle";
+import { chordWritten } from "./chordWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     chordLength,
     smallestCircle,
     bisectCircle,
+    chordWritten,
   ],
 };
