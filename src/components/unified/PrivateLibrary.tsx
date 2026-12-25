@@ -421,6 +421,12 @@ function PrivateLibraryContent({
       window.removeEventListener("focus", focused);
     };
   }, [refresh, refreshPublications, storageScope, invalidateReads]);
+  /** 줄을 지우거나 고쳤다 — 그 전에 떠난 읽기는 버린다. 읽는 중이었으면 다시 읽어 «불러오는 중»을 끝맺는다. */
+  const rowsChanged = () => {
+    const pending = reading.current === requestId.current;
+    invalidateReads();
+    if (pending) void refresh(true);
+  };
   const owned = useCallback(
     (item: LibrarySummary) =>
       item.ownerId ? item.ownerId === storageScope : item.isOwner !== false,
@@ -875,7 +881,7 @@ function PrivateLibraryContent({
                     client={client}
                     onResume={resumeOpener(item)}
                     onDeleted={() => {
-                      invalidateReads();
+                      rowsChanged();
                       setItems((previous) =>
                         previous.filter(
                           (value) => documentKey(value) !== documentKey(item),
@@ -884,7 +890,7 @@ function PrivateLibraryContent({
                       void cleanupAfterDelete(item);
                     }}
                     onChanged={(next) => {
-                      invalidateReads();
+                      rowsChanged();
                       setItems((previous) =>
                         previous.map((value) =>
                           documentKey(value) === documentKey(next)

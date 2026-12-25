@@ -39,8 +39,12 @@ const WORD_NOTE = /^\*+\s?[A-Za-z].*[가-힣]/;
 
 const nameIn = (text: string) => {
   const found = NAMED.exec(text);
-  // 이름은 한 토막이다 — 문장이 끝난 뒤의 쌍점은 이름이 아니다
-  return found && !/[.?!]\s/.test(found[1]!) ? found : null;
+  // 이름은 한 토막이다 — 문장이 끝난 뒤의 쌍점은 이름이 아니다. 밑줄이 이름과 내용에 걸쳐도 가르지 않는다.
+  return found &&
+    !/[.?!]\s/.test(found[1]!) &&
+    splitEnglishUnderline(found[1]!) !== null
+    ? found
+    : null;
 };
 
 function lineOf(
@@ -61,7 +65,10 @@ function lineOf(
         text: named[2] ?? "",
       };
     // «• Notes» — 뒤에 딸린 줄이 오는 이름뿐인 항목
-    return body!.length <= HEADING_MAX && !SENTENCE_END.test(body!) && leads
+    return body!.length <= HEADING_MAX &&
+      !SENTENCE_END.test(body!) &&
+      !NAMED.test(body!) &&
+      leads
       ? { kind: "item", mark: mark!, name: body!, text: "" }
       : { kind: "item", mark: mark!, name: "", text: body! };
   }

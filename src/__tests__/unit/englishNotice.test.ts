@@ -95,6 +95,20 @@ describe("안내문의 꼴", () => {
     expect(isEnglishNotice(text)).toBe(false);
   });
 
+  it("밑줄이 이름과 내용에 걸치면 이름을 가르지 않는다 — 태그가 글자로 찍히지 않게", () => {
+    const row = CAMERA.split("\n").find((line) => line.startsWith("• When"))!;
+    const notice = englishNotice(
+      CAMERA.replace(row, "• <u>When: Saturday</u>"),
+    )!;
+    expect(notice.lines.find(({ text }) => text.includes("Saturday"))).toEqual(
+      expect.objectContaining({
+        kind: "item",
+        name: "",
+        text: "<u>When: Saturday</u>",
+      }),
+    );
+  });
+
   it("시연 지문 — 글의 종류와 같은 답", () => {
     for (const { unit } of READING_DEV_UNITS) {
       const picked = unit.slot.questions.map(({ q }) => q);
