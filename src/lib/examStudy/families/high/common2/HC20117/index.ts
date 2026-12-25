@@ -4,10 +4,11 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { contactOut } from "./contactOut";
 import { slopeSum } from "./slopeSum";
 import { tangentLength } from "./tangentLength";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20117",
-  specs: [slopeSum, tangentLength],
+  specs: [slopeSum, tangentLength, contactOut],
 };

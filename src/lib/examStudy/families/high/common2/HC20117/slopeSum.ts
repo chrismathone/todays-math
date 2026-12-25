@@ -85,8 +85,8 @@ function bad(...g: Args): string | false {
   return false;
 }
 
-/** 배수 · 부호 · 맞바꿈을 지운 꼴 */
-function canon(u: number, v: number, R: number) {
+/** 배수 · 부호 · 맞바꿈을 지운 꼴(17-2 도 같은 열쇠를 쓴다 — 같은 원 · 같은 점은 유형을 바꾸어도 같은 문항) */
+export function canon(u: number, v: number, R: number) {
   let g = gcd2(Math.abs(u), Math.abs(v)) || 1;
   while (g > 1 && R % (g * g) !== 0) g--;
   while (g > 1 && (u % g !== 0 || v % g !== 0 || R % (g * g) !== 0)) g--;
