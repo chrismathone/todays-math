@@ -5,10 +5,11 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { contactOut } from "./contactOut";
+import { lengthConst } from "./lengthConst";
 import { slopeSum } from "./slopeSum";
 import { tangentLength } from "./tangentLength";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20117",
-  specs: [slopeSum, tangentLength, contactOut],
+  specs: [slopeSum, tangentLength, contactOut, lengthConst],
 };
