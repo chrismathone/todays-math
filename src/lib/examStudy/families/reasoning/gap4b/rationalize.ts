@@ -25,7 +25,7 @@ const BRANCH: Record<Kind, string> = {
   plus: "분모가 근호와 양수의 합",
   minus: "분모가 근호에서 양수를 뺀 꼴",
   flip: "분모가 양수에서 근호를 뺀 꼴",
-  ratio: "분자에도 근호가 있어 유리화한 값의 정수 부분이 크다",
+  ratio: "분자에도 근호가 있어 근호의 계수가 2가 된다",
 };
 
 const sq = (n: number) => m`\sqrt{${n}}`;
@@ -167,7 +167,7 @@ export const rationalizeReasoning: ReasoningFamily = {
   section: "다항식의 곱셈",
   directSelectionOnly: true,
   title: "분모를 유리화하고 근호만 남겨 제곱하여 식의 값 구하기",
-  difficulty: "심화하",
+  difficulty: "응용",
   insight:
     "분모를 유리화해 $x$를 정수와 근호의 합으로 고친 뒤, 근호가 있는 항만 한쪽에 남겨 제곱하면 근호 없는 관계식이 나와 식의 값을 바로 구할 수 있다.",
   cases: SPECS.map(make),

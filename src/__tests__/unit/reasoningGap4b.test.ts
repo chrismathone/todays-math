@@ -23,6 +23,33 @@ function texNum(t: string): number {
   return f ? (f[1] ? -1 : 1) * (Number(f[2]) / Number(f[3])) : Number(t);
 }
 
+/** 097 발문의 두 식 */
+const twoEquations = (content: string) =>
+  [...content.matchAll(/\$(x\^\{2\}[^$]+)=0\$/g)].map((x) => x[1]) as [
+    string,
+    string,
+  ];
+/** 식에 k 를 넣은 뒤 x², x, 상수의 계수 */
+function read(e: string, k: number) {
+  const t = e.replace(/k/g, `(${k})`);
+  const f = new Function(
+    "x",
+    `return ${t
+      .replace(/x\^\{2\}/g, "x*x")
+      .replace(/(\d)\(/g, "$1*(")
+      .replace(/(\d|\))x/g, "$1*x")
+      .replace(/(\d)\(/g, "$1*(")};`,
+  ) as (x: number) => number;
+  const c = f(0);
+  const a2 = (f(1) + f(-1) - 2 * c) / 2;
+  const b1 = (f(1) - f(-1)) / 2;
+  return [a2, b1, c];
+}
+const at = (e: string, k: number, x: number) => {
+  const [A, B, C] = read(e, k);
+  return A * x * x + B * x + C;
+};
+
 /** 발문만 읽고 따로 푼다 — 생성기 코드를 쓰지 않는다. 답은 견주기 쉬운 수의 줄로. */
 const independent: Record<string, (content: string) => number[]> = {
   "zero-leading-coefficient"(content) {
@@ -52,25 +79,7 @@ const independent: Record<string, (content: string) => number[]> = {
     return out;
   },
   "common-root-all-values"(content) {
-    const [e1, e2] = [...content.matchAll(/\$(x\^\{2\}[^$]+)=0\$/g)].map(
-      (x) => x[1],
-    );
-    const read = (e: string, k: number) => {
-      // x², x, 상수 — k 를 넣은 뒤 계수
-      const t = e.replace(/k/g, `(${k})`);
-      const f = new Function(
-        "x",
-        `return ${t
-          .replace(/x\^\{2\}/g, "x*x")
-          .replace(/(\d)\(/g, "$1*(")
-          .replace(/(\d|\))x/g, "$1*x")
-          .replace(/(\d)\(/g, "$1*(")};`,
-      ) as (x: number) => number;
-      const c = f(0);
-      const a2 = (f(1) + f(-1) - 2 * c) / 2;
-      const b1 = (f(1) - f(-1)) / 2;
-      return [a2, b1, c];
-    };
+    const [e1, e2] = twoEquations(content);
     const out: number[] = [];
     for (let k = -30; k <= 30; k++) {
       const [A, B, C] = read(e1, k);
@@ -273,7 +282,7 @@ describe("중등 보강 2차 중3-1 서술형", () => {
     }
     // 023 — 다른 쪽 조건(꼭짓점 · y절편)으로 낸 범위가 정답과 다르다
     for (const c of byId("quadrant-avoid-range").cases) {
-      const wrong = /\$(k\\[gl]e -?\d+)\$이라 했다/.exec(
+      const wrong = /\$(k\\[gl]e -?\d+)\$(?:이)?라 했다/.exec(
         c.methods[1].error,
       )![1];
       expect(`$${wrong}$`).not.toBe(c.answer);
@@ -281,6 +290,106 @@ describe("중등 보강 2차 중3-1 서술형", () => {
     // 067 — 버릴 해를 고르면 올린 금액이 0 · 음수 · 다른 값
     for (const c of byId("fare-raise-amount").cases)
       expect(ints(c.answer)[0]).toBeGreaterThan(0);
+  });
+
+  it("채점 기준의 다른 풀이로 실제로 풀면 같은 답이 나온다", () => {
+    // 097 — 둘째 식을 k 에 대하여 풀어(k = −(x²+Bx+d)/c) 첫째 식에 넣으면 x 의 삼차식
+    for (const c of byId("common-root-all-values").cases) {
+      expect(c.methods[0].alternative).toContain("$k$에 대하여 풀어");
+      const [e1, e2] = twoEquations(c.content);
+      const [, B, d] = read(e2, 0);
+      const cK = read(e2, 1)[2] - d;
+      const kOf = (x: number) => -(x * x + B * x + d) / cK;
+      const g = (x: number) => cK * at(e1, kOf(x), x); // 삼차식
+      // 계수(정수): 넉 점의 값에서 되찾는다
+      const [g0, g1, gm, g2] = [0, 1, -1, 2].map(g);
+      const a2 = (g1 + gm) / 2 - g0;
+      const s = (g1 - gm) / 2; // a1 + a3
+      const t = (g2 - g0 - 4 * a2) / 2; // a1 + 4a3
+      const a3 = (t - s) / 3;
+      const raw = [a3, a2, s - a3, g0];
+      for (const v of raw)
+        expect(Math.abs(v - Math.round(v))).toBeLessThan(1e-9);
+      let poly3 = raw.map(Math.round);
+      expect(poly3[0]).not.toBe(0); // 정말 삼차
+      // 정수근으로 조립제법을 되풀이해 상수만 남으면 모두 인수분해된 것
+      const roots: number[] = [];
+      for (let x = -40; x <= 40; x++) {
+        for (;;) {
+          if (poly3.length < 2) break;
+          const q = [poly3[0]!];
+          for (let i = 1; i < poly3.length; i++)
+            q.push(poly3[i]! + q[i - 1]! * x);
+          if (q.at(-1) !== 0) break;
+          roots.push(x);
+          poly3 = q.slice(0, -1);
+        }
+      }
+      expect(poly3, c.content).toHaveLength(1);
+      const ks = [...new Set(roots.map(kOf))].sort((x, y) => x - y);
+      expect(ks, c.content).toEqual(ints(c.answer.replace(/^\$k=/, "")));
+    }
+    // 023 — y=k 인 두 점의 한가운데가 해설의 축과 같다
+    for (const c of byId("quadrant-avoid-range").cases) {
+      expect(c.methods[0].alternative).toContain("한가운데를 지나는 직선");
+      const [a, b] = ((s) => [Number(s[1] || 1), Number(s[2])])(
+        /\$y=(-?\d*)x\^\{2\}([+-]\d+)x\+k\$/.exec(
+          c.content.replace("y=-x", "y=-1x"),
+        )!,
+      );
+      const mid = (0 + -b / a) / 2;
+      const axis = Number(/축은 직선 \$x=(-?\d+)\$/.exec(c.steps[0])![1]);
+      expect(mid, c.content).toBe(axis);
+      // 축을 쓰지 않는 풀이: 그 쪽의 x 에서 ax²+bx 의 부호가 글과 같다
+      const noAxis = /\$x([<>])0\$이면 \$[^$]+([<>])0\$이므로/.exec(
+        c.methods[0].alternative,
+      );
+      if (noAxis) {
+        const x = noAxis[1] === ">" ? 0.3 : -0.3;
+        for (const t of [x, x * 7, x * 40])
+          expect(Math.sign(a * t * t + b * t)).toBe(noAxis[2] === ">" ? 1 : -1);
+      }
+    }
+  });
+
+  it("채점 기준의 말이 그 문항의 조건과 맞는다", () => {
+    // 097 — «같은 값» 말은 두 경우의 값이 실제로 겹칠 때만
+    for (const c of byId("common-root-all-values").cases) {
+      const [, e2] = twoEquations(c.content);
+      const p = -Number(/\(k([+-]\d+)\)x/.exec(c.content)![1]);
+      const fromP: number[] = [];
+      const fromNeg: number[] = [];
+      for (let k = -30; k <= 30; k++) {
+        if (Math.abs(at(e2, k, p)) < 1e-9) fromP.push(k);
+        if (Math.abs(at(e2, k, -k)) < 1e-9) fromNeg.push(k);
+      }
+      const overlap = fromP.some((k) => fromNeg.includes(k));
+      const words = Object.values(c.methods[1]).join(" ");
+      expect(/한 번만|두 번/.test(words), c.content).toBe(overlap);
+    }
+    // 008 — «k=0 을 빠뜨리고»는 버리는 값이 0 일 때만
+    for (const c of byId("zero-leading-coefficient").cases) {
+      const words = Object.values(c.methods[0]).join(" ");
+      expect(words.includes("$k=0$을 빠뜨리고"), c.content).toBe(
+        /이차방정식 \$kx/.test(c.content),
+      );
+    }
+    // 067 — «y=0 을 빠뜨렸다»는 y=0 이 해일 때만(총액이 같을 때)
+    for (const c of byId("fare-raise-amount").cases) {
+      const words = Object.values(c.methods[1]).join(" ");
+      expect(words.includes("$y=0$을 빠뜨렸다"), c.content).toBe(
+        c.content.includes("과 같았다"),
+      );
+      // 정하려는 일이면 «올릴», 이미 한 일이면 «올린»
+      const will = c.content.includes("정하려고 한다");
+      expect(c.content.includes(will ? "올릴 금액" : "올린 금액")).toBe(true);
+      expect(c.steps.at(-1)!.includes(will ? "올릴 금액" : "올린 금액")).toBe(
+        true,
+      );
+    }
+    // 040 — 만점은 두 조건에서 부호를 얻는 까닭까지
+    for (const c of byId("perfect-square-radicals").cases)
+      expect(c.methods[1].full).toMatch(/^\$ab<0\$, \$a-b[<>]0\$에서 /);
   });
 
   it("객관식 · 단답과 수가 겹치지 않는다", () => {

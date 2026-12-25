@@ -58,10 +58,14 @@ function story(kind: Kind, fee: string, who: string, R: number) {
 }
 const prompt = ({ kind, place, P, N, s, d, R = 0 }: Spec) => {
   const [where, fee, who] = PLACES[place]!;
-  return m`${where}의 ${fee}는 $${P}$원이고, 하루 ${who}은 $${N}$명이다. ${fee}를 $${s}$원씩 올릴 때마다 하루 ${who}이 $${d}$명씩 줄어든다고 한다. ${story(kind, fee, who, R)} 올린 금액을 구하고, 방정식의 해 가운데 답이 아닌 것을 버린 까닭을 설명하시오.`;
+  return m`${where}의 ${fee}는 $${P}$원이고, 하루 ${who}은 $${N}$명이다. ${fee}를 $${s}$원씩 올릴 때마다 하루 ${who}이 $${d}$명씩 줄어든다고 한다. ${story(kind, fee, who, R)} ${raisedOf(kind)} 금액을 구하고, 방정식의 해 가운데 답이 아닌 것을 버린 까닭을 설명하시오.`;
 };
+/** «정하려고 한다»(앞으로 할 일)이면 «올릴», 이미 올린 일이면 «올린» */
+function raisedOf(kind: Kind) {
+  return kind === "more" ? "올릴" : "올린";
+}
 const PATTERN =
-  /^어느 (\S+)의 (\S+)는 \$(\d+)\$원이고, 하루 \S+은 \$(\d+)\$명이다\. \S+를 \$(\d+)\$원씩 올릴 때마다 하루 \S+이 \$(\d+)\$명씩 줄어든다고 한다\. \S+를 올(렸더니|려서) 하루 \S+ 총액이 올리기 전(과 같았다|보다 \$(\d+)\$원 줄었다|보다 \$(\d+)\$원 늘어나게 하되, 하루 \S+이 더 많은 쪽으로 정하려고 한다)\. 올린 금액을 구하고, 방정식의 해 가운데 답이 아닌 것을 버린 까닭을 설명하시오\.$/;
+  /^어느 (\S+)의 (\S+)는 \$(\d+)\$원이고, 하루 \S+은 \$(\d+)\$명이다\. \S+를 \$(\d+)\$원씩 올릴 때마다 하루 \S+이 \$(\d+)\$명씩 줄어든다고 한다\. \S+를 올(렸더니|려서) 하루 \S+ 총액이 올리기 전(과 같았다|보다 \$(\d+)\$원 줄었다|보다 \$(\d+)\$원 늘어나게 하되, 하루 \S+이 더 많은 쪽으로 정하려고 한다)\. 올[린릴] 금액을 구하고, 방정식의 해 가운데 답이 아닌 것을 버린 까닭을 설명하시오\.$/;
 
 function read(content: string): Spec {
   const g = readAll(content, PATTERN);
@@ -102,6 +106,7 @@ function make(spec: Spec, i: number): Case {
   if (kind === "more" && !(y1 > 0 && N - d * y2 > 0)) fail();
   if (N - d * Y <= 0) fail();
   const amount = s * Y;
+  const raised = raisedOf(kind);
   const rhs =
     kind === "same"
       ? m`${P}\times ${N}`
@@ -143,26 +148,28 @@ function make(spec: Spec, i: number): Case {
       m`하루 ${fee} 총액에 대한 식을 세우면 $${equation}$이다.`,
       m`전개하여 정리하면 $${expanded}=0$, $${monic}=0$, $${factored}=0$이므로 $y=${y1}$ 또는 $y=${y2}$이다.`,
       discard,
-      m`따라서 올린 금액은 $${s}\times ${Y}=${amount}$(원)이다.`,
+      m`따라서 ${raised} 금액은 $${s}\times ${Y}=${amount}$(원)이다.`,
     ],
     methods: [
       mark(
         m`${fee}와 ${who} 수를 $y$로 나타내어 방정식 $${equation}$${eulReul(kind === "same" ? N : R)} 세운다.`,
         m`방정식은 세웠으나 ${fee}나 ${who} 수의 식 하나를 잘못 썼다.`,
-        m`올린 금액을 $x$원으로 두고 ${who} 수를 $\left(${N}-${fracTex(d, s)}x\right)$명으로 나타내어 방정식을 세워도 된다.`,
+        m`${raised} 금액을 $x$원으로 두고 ${who} 수를 $\left(${N}-${fracTex(d, s)}x\right)$명으로 나타내어 방정식을 세워도 된다.`,
         m`${who} 수가 늘어난다고 보아 $(${N}+${d}y)$로 썼다.`,
       ),
       mark(
-        m`방정식을 $${factored}=0$으로 풀고, ${reasonShort}를 버린 까닭을 밝혀 $y=${Y}$만 택한 뒤 올린 금액 $${amount}$원을 구한다.`,
+        m`방정식을 $${factored}=0$으로 풀고, ${reasonShort}를 버린 까닭을 밝혀 $y=${Y}$만 택한 뒤 ${raised} 금액 $${amount}$원을 구한다.`,
         carry(
-          m`방정식의 해는 구했으나 답이 아닌 해를 버린 까닭을 쓰지 않았다.`,
+          kind === "same"
+            ? m`방정식의 해는 구했으나 답이 아닌 해를 버린 까닭을 쓰지 않았거나, 양변을 $y$로 나누어 $y=0$을 빠뜨렸다.`
+            : m`방정식의 해는 구했으나 답이 아닌 해를 버린 까닭을 쓰지 않았다.`,
         ),
         m`두 해를 모두 문제의 상황에 넣어 ${fee} 총액과 조건을 확인한 뒤 맞는 해를 골라도 된다.`,
         kind === "same"
-          ? m`$y=0$을 답으로 두어 올린 금액이 $0$원이라 했다.`
+          ? m`$y=0$을 답으로 두어 올린 금액이 $0$원이라 했거나, 양변을 $y$로 나누어 $y=0$을 빠뜨렸다.`
           : kind === "less"
             ? m`${fee}를 내린 경우의 해도 답으로 남겼다.`
-            : m`${who}이 더 적은 쪽인 $y=${y2}$${eulReul(y2)} 골라 올린 금액을 $${s * y2}$원이라 했다.`,
+            : m`${who}이 더 적은 쪽인 $y=${y2}$${eulReul(y2)} 골라 ${raised} 금액을 $${s * y2}$원이라 했다.`,
       ),
     ],
   };
