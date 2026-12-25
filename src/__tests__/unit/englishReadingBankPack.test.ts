@@ -1,0 +1,57 @@
+// @vitest-environment node
+/** 지문 문항 은행에 싣기 전 — 낱말 뜻에서 «틀린 낱말» 문항의 답을 뺀다 */
+import { describe, expect, it } from "vitest";
+
+import type { UnitDraft } from "@/lib/english/passage-engine/item";
+import type { UnitSlot } from "@/lib/english/passage-engine/plan";
+import { withoutAnswerWords } from "@/lib/english/reading-bank/pack";
+
+const slot = (type: string) =>
+  ({
+    id: "중3-9-26",
+    grade: "중3",
+    grouping: "single",
+    textCount: 1,
+    questions: [{ q: 1, type, level: "mid", answer: 2 }],
+  }) as unknown as UnitSlot;
+const draft = (marked: string, glossary: string[], correct: string | null) =>
+  ({
+    texts: [{ label: null, marked }],
+    chart: null,
+    notes: [],
+    translation: [],
+    glossary: glossary.map((word) => ({ word, ko: "뜻" })),
+    questions: [
+      { q: 1, correct, given: null, box: null, distractors: [], open: null },
+    ],
+  }) as unknown as UnitDraft;
+const words = (one: UnitDraft) => one.glossary.map(({ word }) => word);
+
+describe("낱말 뜻에 섞인 답", () => {
+  const ANGER =
+    "Anger usually [[1.1|grows|fades]] with time, and a [[1.2|quiet|quiet]] walk gives up nothing.";
+  it("고치기 전 글에만 있는 낱말은 뺀다 — 학생이 보는 글의 낱말과 숙어는 남긴다", () => {
+    const whole = draft(ANGER, ["fade", "anger", "quiet", "give up"], null);
+    expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([
+      "anger",
+      "quiet",
+      "give up",
+    ]);
+  });
+  it("가려진 숙어도 뺀다", () => {
+    const whole = draft(
+      "They [[1.1|give up|take part in]] the race every year.",
+      ["take part in", "race"],
+      null,
+    );
+    expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([
+      "race",
+    ]);
+  });
+  it("글에 없는 낱말은 건드리지 않는다 — 원형을 못 맞춘 것일 수 있다", () => {
+    const whole = draft(ANGER, ["wisdom"], null);
+    expect(words(withoutAnswerWords(slot("vocabulary"), whole))).toEqual([
+      "wisdom",
+    ]);
+  });
+});
