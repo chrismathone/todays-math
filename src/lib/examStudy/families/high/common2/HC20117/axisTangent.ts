@@ -47,7 +47,7 @@ function slopeOf(
   return [p / g, q / g];
 }
 /** 점 (a, b) 를 지나고 기울기가 p/q 인 직선의 글 */
-function lineThrough(a: number, b: number, p: number, q: number) {
+export function lineThrough(a: number, b: number, p: number, q: number) {
   const n = surd(b * q - p * a, q, 1);
   const m = slopeText(p, q, true);
   const nt = n.text;
@@ -235,7 +235,7 @@ export const axisTangent = spec<Args>({
 });
 
 /** −u·m + v 의 글(m 의 계수 ±1 은 부호만) */
-function polyLin(cm: number, c0: number) {
+export function polyLin(cm: number, c0: number) {
   const mPart = cm === 1 ? "m" : cm === -1 ? "-m" : `${cm}m`;
   return c0 === 0 ? mPart : `${mPart}${c0 > 0 ? "+" : ""}${c0}`;
 }

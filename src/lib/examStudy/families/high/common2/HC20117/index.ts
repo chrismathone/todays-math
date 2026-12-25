@@ -12,6 +12,7 @@ import { lengthConst } from "./lengthConst";
 import { slopeSum } from "./slopeSum";
 import { tangentAngle } from "./tangentAngle";
 import { tangentLength } from "./tangentLength";
+import { tangentWritten } from "./tangentWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20117",
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     chordLine,
     areaChord,
     tangentAngle,
+    tangentWritten,
   ],
 };
