@@ -4,6 +4,7 @@
  * 설계: docs/planning/tracks/reports/high-common2-hc20110-design-20261225.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axisCenter } from "./axisCenter";
 import { circleRange } from "./circleRange";
 import { centerPoint } from "./centerPoint";
 import { diameterEnds } from "./diameterEnds";
@@ -22,5 +23,6 @@ export const lesson: HighLessonSpecs = {
     circleRange,
     radiusExtreme,
     threePoints,
+    axisCenter,
   ],
 };
