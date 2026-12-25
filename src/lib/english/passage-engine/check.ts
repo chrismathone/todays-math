@@ -55,8 +55,11 @@ export const BEYOND_BASIC_MAX = 0.1;
 const LENGTH_SLACK = 0.05;
 /** 익힐 낱말의 바닥 [고등학교, 중학교] — 중학교 글은 짧다 */
 const MIN_TARGET_WORDS = [4, 3] as const;
-/** 도표 글의 바닥 — 다섯 문장이 다 수치라 넷을 채우려면 첫 문장에 꾸미는 말이 붙는다(고2 묶음 7: whose products would melt should a package …) */
-export const MIN_CHART_WORDS = 2;
+/**
+ * 도표 글에는 바닥을 두지 않는다 — 다섯 문장이 다 수치라 넷을 채우려면 첫 문장에 꾸미는 말이 붙고(고2 묶음 7: whose products would melt
+ * should a package …), 둘로 낮춰도 빼 달라고 연 글에 새 꾸밈말이 들어왔다(중3-8-31: which 30 percent of teenagers click on).
+ */
+export const MIN_CHART_WORDS = 0;
 /** 이보다 짧은 글은 읽기 학년이 크게 흔들려 재지 않는다 [고등학교, 중학교] */
 const SHAPE_WORDS = [100, 50] as const;
 const HANGUL = /[가-힣]/;

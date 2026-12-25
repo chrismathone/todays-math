@@ -41,6 +41,7 @@
  * p23 (2026-12-25) — 고등 제목 30문항 가운데 12가 정답이 가장 짧은 보기였다(가장 긴 것은 2). 고등 지시문에만 한 줄.
  * p24 (2026-12-25) — 둘째 바퀴(7묶음부터): 아직 어느 글에도 안 나온 낱말 · 숙어를 글감을 짤 때와 쓸 때 알려 준다.
  * p25 (2026-12-25) — 도표 글은 익힐 낱말 둘이면 된다. 넷을 채우느라 첫 문장에 꾸미는 말이 붙었다(고2 묶음 7 의 도표 셋 가운데 둘).
+ * p26 (2026-12-25) — 도표 글은 익힐 낱말이 없어도 된다. 둘로 낮춰도 중3 묶음 8 에서 되풀이됐다.
  * 해 보고 버린 것 — 주제의 오답을 «정답과 같은 넓이의 형제»로만 쓰기. 글을 가린 시험이 그대로고(13문항 98% → 100%), 대충 읽은 학생을
  *   끄는 힘은 좁은 세부를 섞은 앞 판이 나았다(32 대 20). 주제가 잘 맞혀지는 까닭은 오답이 아니라 정답이 또렷한 주장인 데 있다.
  */
@@ -77,7 +78,7 @@ import {
 } from "./types";
 import { ENGLISH_ITEM_THEMES } from "@/contracts/englishItem.contract";
 
-export const PASSAGE_PROMPT_VERSION = "p25";
+export const PASSAGE_PROMPT_VERSION = "p26";
 
 const GRADE_NOTE: Record<PassageGrade, string> = {
   중1: "중학교 1학년 — 한 문장 평균 6 ~ 9낱말. 현재 · 과거 · 진행 시제와 can · will 로 쓰고 and · but · so · when · because 로 잇는다. 생각을 논하기보다 눈에 보이는 일 · 물건 · 사람 · 동물을 말한다. 뜻을 짐작해야 하는 빗댐과 추상 명사를 쓰지 않는다",
@@ -364,7 +365,7 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
     ...(slot.textType === "chart"
       ? [
-          "도표 글은 수치를 읽는 담백한 글입니다. 익힐 낱말은 둘에서 넷이면 됩니다(위의 «다섯에서 여덟»보다 이것이 먼저다). 낱말을 넣으려고 첫 문장이나 수치 문장에 꾸미는 말(whose … · to the shock of … · 괄호)을 덧붙이지 않고, 도표의 소재 · 항목 · 견주는 말로 자연스럽게 드는 것만 씁니다. 숙어는 넣을 자리가 없으면 넣지 않습니다.",
+          "도표 글은 수치를 읽는 담백한 글입니다. 익힐 낱말 · 숙어는 하나도 안 써도 됩니다(위의 «다섯에서 여덟»보다 이것이 먼저다). 도표의 소재 · 항목 · 견주는 말로 저절로 드는 것만 쓰고, 낱말을 넣으려고 첫 문장이나 수치 문장에 꾸미는 말(whose … · which … · to the shock of … · 괄호)을 덧붙이지 않습니다.",
         ]
       : []),
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic, slot.grade).join(" / ")}`,

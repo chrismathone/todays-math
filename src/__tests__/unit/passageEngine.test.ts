@@ -805,7 +805,7 @@ describe("기계 검사", () => {
     expect(
       issues({ ...grammarSlot, targetWords: ["zone"] }, grammarDraft),
     ).toContain("익힐 낱말이 0개");
-    // 도표 글은 둘이면 된다 — 넷을 채우려고 첫 문장에 꾸미는 말을 붙였다
+    // 도표 글은 하나도 없어도 된다 — 몇을 채우려고 수치 문장에 꾸미는 말을 붙였다
     const two = { ...grammarSlot, targetWords: ["habit", "quiet"] };
     expect(issues(two, grammarDraft)).toContain("익힐 낱말이 2개");
     expect(issues({ ...two, textType: "chart" }, grammarDraft)).not.toContain(
@@ -813,10 +813,10 @@ describe("기계 검사", () => {
     );
     expect(
       issues(
-        { ...two, textType: "chart", targetWords: ["habit"] },
+        { ...two, textType: "chart", targetWords: ["zone"] },
         grammarDraft,
       ),
-    ).toContain("익힐 낱말이 1개");
+    ).not.toContain("익힐 낱말이");
     expect(
       issues({ ...grammarSlot, targetPhrases: ["by hand"] }, grammarDraft),
     ).toContain("익힐 숙어가 하나도");
