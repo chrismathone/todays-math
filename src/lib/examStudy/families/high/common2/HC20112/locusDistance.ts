@@ -81,7 +81,8 @@ function solve(...[a1, a2, b1, b2, r2, q1, q2, pos]: Args) {
       why: `$Mm$을 셈할 때 곱셈 공식을 잘못 써 $${seg("CQ")}^{2}$과 반지름의 길이의 제곱을 더했다.`,
     },
   ];
-  if (Number.isInteger(qab))
+  // QA = QB 이면 두 값을 최댓값과 최솟값으로 볼 수 없다(첫 검토 fix-112a 5)
+  if (Number.isInteger(qab) && QA2 !== QB2)
     cands.push({
       v: qab,
       why: `자취를 구하지 않고 $${seg("QA")}$, $${seg("QB")}$를 최댓값과 최솟값으로 보았다. 곧 $${rootText(QA2)}\\times ${rootText(QB2)}=${qab}$이다.`,
@@ -161,6 +162,19 @@ const base = () =>
       ),
     ),
   );
+/**
+ * 첫 검토(fix-112a)를 지난 조건. 검토의 67(QA = QB = √10 — «QA, QB 를 최댓값과 최솟값으로» 가 말이 되지 않는다)은 그 오답을 걷고
+ * 중심의 부호를 바꾼 값 2 를 넣었다(보기 2 · 6 · 11 · 16 · 22, 정답 ②).
+ */
+const REVIEWED: Args[] = [
+  [-3, -1, 1, -1, 3, 5, -1, 4],
+  [-2, -1, -6, -3, 17, -3, 0, 0],
+  [-1, 1, -3, 1, 7, 4, -2, 3],
+  [1, -2, 3, -4, 17, 0, -1, 2],
+  [-4, -1, -6, 1, 18, -4, -5, 1],
+  [3, -2, -1, 0, 11, 2, 1, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -203,7 +217,7 @@ export const locusDistance = spec<Args>({
     when: "오답 넷(설명대로 끝까지 셈한 값)이 서로 다른 양의 정수이고 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "제곱의 합의 자취 · 중심까지의 거리 · 안팎 가리기 · 최대 · 최소",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.slice(0, 7).join("|"),
     same: (...a) => {

@@ -92,6 +92,16 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-112a)를 지난 조건(통과) */
+const REVIEWED: Args[] = [
+  [-4, -5, -2, -1, 0, 0],
+  [-5, -5, 5, -3, 1, 0],
+  [5, 0, -5, 4, 0, 1],
+  [2, -1, 2, 5, 1, 1],
+  [2, 3, -4, -1, 0, 1],
+  [0, -4, 2, 4, 1, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -140,7 +150,7 @@ export const rightAngle = spec<Args>({
     when: "반지름을 AB 로 본 값 · 중심의 부호를 바꾼 값 · 반지름의 제곱을 AB²/2 로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "피타고라스 정리를 좌표로 · 정리해 2 로 나눔 · 완전제곱식 · 뺄 두 점",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {

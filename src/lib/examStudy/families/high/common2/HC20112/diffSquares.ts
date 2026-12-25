@@ -89,6 +89,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-112a)를 지난 조건(통과) */
+const REVIEWED: Args[] = [
+  [-2, 0, -4, -1, 7, 0],
+  [4, 1, 2, -1, -12, 1],
+  [-3, -2, 0, -3, 18, 0],
+  [0, 0, -4, 1, -25, 1],
+  [-3, 0, 0, 2, 27, 0],
+  [4, 3, -2, 4, -19, 1],
+  [-4, -1, 3, -2, -8, 0],
+  [-4, -3, -1, 1, -25, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -138,7 +150,7 @@ export const diffSquares = spec<Args>({
     when: "상수 k 를 옮길 때 부호를 그대로 둔 값 · 일차항의 2 를 빠뜨린 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "거리의 제곱 둘을 빼서 정리 · 직선의 기울기와 절편",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     // 닮음 꼴 · 직선의 방향(같은 방향이 몰리지 않게) · 두 점의 짝(맞바꿈 포함)

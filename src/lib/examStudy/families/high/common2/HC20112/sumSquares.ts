@@ -3,9 +3,11 @@
  *
  * 판단: P(x, y) 로 놓고 PA² + PB² (+ PC²) = k 를 전개 → x², y² 의 계수가 점의 개수 n → n 으로 나눠 완전제곱식 →
  * 중심은 두 점의 중점(세 점이면 무게중심) · r² = (k − Σ(중심까지의 거리의 제곱))/n.
- * 묻는 것(총괄 답 6 — «중심은 중점»만 외워도 맞는 물음은 두지 않는다): 원의 넓이 kπ 의 k / 일반형 x²+y²+ax+by+c=0 의 a+b+c.
+ * 묻는 것(총괄 답 6 — «중심은 중점»만 외워도 맞는 물음은 두지 않는다): 원의 넓이 kπ 의 k / 일반형 x²+y²+ax+by+c=0 의 a+b+c
+ * / a−b+c(첫 검토 fix-112a 3 — 중심의 두 좌표의 합이 0 이면 a+b+c 는 중심의 부호를 반대로 보아도 같다. 발문은 끝에 붙여 옛 판 번호를 지킨다).
  * 반지름의 제곱이 양수인 것만 싣는다(r² 를 먼저 정하고 k 를 거꾸로 셈한다).
- * 핵심 실수(`test` — 실수대로 끝까지 셈한 값이 정답과 다름): ③ 상수항을 n 으로 나누지 않음 · 반지름의 제곱을 k/n 으로.
+ * 핵심 실수(`test` — 실수대로 끝까지 셈한 값이 정답과 다름): ③ 상수항을 n 으로 나누지 않음 · 반지름의 제곱을 k/n 으로 ·
+ * (계수 물음) 중심의 부호를 반대로 봄.
  * 같은 문항: 옮기기 · 돌리기 · 뒤집기 · 늘이기 — 열쇠는 점들 사이의 거리의 제곱과 r² 를 공약수로 나눈 것.
  */
 import { E, n as num, need, res } from "../../check";
@@ -28,7 +30,7 @@ import {
 } from "./kit";
 
 const KEY = "sum-squares-locus";
-/** 점의 개수 n(2 · 3) · 세 점의 좌표(두 점이면 셋째는 0, 0) · 반지름의 제곱 · 묻는 것(0 넓이 · 1 a+b+c) */
+/** 점의 개수 n(2 · 3) · 세 점의 좌표(두 점이면 셋째는 0, 0) · 반지름의 제곱 · 묻는 것(0 넓이 · 1 a+b+c · 2 a−b+c) */
 type Args = [
   cnt: number,
   x1: number,
@@ -45,7 +47,15 @@ const NAMES = ["A", "B", "C"] as const;
 const ASK = [
   "이 원의 넓이를 $k\\pi$라 할 때, 상수 $k$의 값을 구하시오.",
   "이 원의 방정식을 $x^{2}+y^{2}+ax+by+c=0$이라 할 때, $a+b+c$의 값을 구하시오. (단, $a$, $b$, $c$는 상수이다.)",
+  "이 원의 방정식을 $x^{2}+y^{2}+ax+by+c=0$이라 할 때, $a-b+c$의 값을 구하시오. (단, $a$, $b$, $c$는 상수이다.)",
 ] as const;
+/** 일반형의 계수로 묻는 값 */
+const coefAsk = (ask: number, A: number, B: number, C: number) =>
+  ask === 2 ? A - B + C : A + B + C;
+/** 발문의 차례: 두 점 넓이 · 두 점 a+b+c · 세 점 넓이 · 세 점 a+b+c(옛 판) · 두 점 a−b+c · 세 점 a−b+c(첫 검토 뒤) */
+const formOf = (cnt: number, ask: number) =>
+  ask === 2 ? 4 + (cnt - 2) : (cnt - 2) * 2 + ask;
+const askOf = (form: number) => (form >= 4 ? 2 : form % 2);
 
 const ptsOf = (a: Args) =>
   [
@@ -66,12 +76,14 @@ function solve(...a: Args) {
   const total = ps.reduce((t, p) => t + p[0] ** 2 + p[1] ** 2, 0);
   const k = cnt * r2 + spread;
   const C = gx * gx + gy * gy - r2;
-  const value = (rr: number, cc: number) => (ask ? -2 * gx - 2 * gy + cc : rr);
+  const value = (rr: number, cc: number, sx = 1) =>
+    ask ? coefAsk(ask, -2 * gx * sx, -2 * gy * sx, cc) : rr;
   const answer = value(r2, C);
-  // ③ 상수항을 n 으로 나누지 않음 · 반지름의 제곱을 k/n 으로
+  // ③ 상수항을 n 으로 나누지 않음 · 반지름의 제곱을 k/n 으로 · (계수 물음) 중심의 부호를 반대로 봄(첫 검토 fix-112a 3)
   const slips = [
     value(gx * gx + gy * gy - (total - k), total - k),
     value(k / cnt, gx * gx + gy * gy - k / cnt),
+    ...(ask ? [value(r2, C, -1)] : []),
   ];
   return { ps, gx, gy, spread, total, k, C, answer, slips };
 }
@@ -93,6 +105,12 @@ function bad(...a: Args): string | false {
     return "두 점이 같음";
   if (r2 <= 0) return "원이 아님";
   if (s.k > 120) return "상수가 큼";
+  // 첫 검토(fix-112a 4): 상수가 두 점 사이의 거리의 제곱과 같으면 자취가 선분 AB 를 지름으로 하는 원이다(12-7 과 같은 원 · 지름으로 보아도 맞음)
+  if (cnt === 2) {
+    const [[x1, y1], [x2, y2]] = s.ps as [[number, number], [number, number]];
+    if ((x1 - x2) ** 2 + (y1 - y2) ** 2 === s.k)
+      return "자취가 선분 AB 를 지름으로 하는 원";
+  }
   if (usedBefore(s.gx, s.gy, r2)) return "앞 차시가 쓴 원";
   if (s.slips.includes(s.answer)) return "실수의 값이 정답과 같다";
   const printed = [...s.ps.flat(), s.k].map(Math.abs);
@@ -113,7 +131,7 @@ function shape(...a: Args): string {
 
 function interleave(list: Args[]): Args[] {
   const lanes = [2, 3].flatMap((c) =>
-    [0, 1].map((ask) => list.filter((a) => a[0] === c && a[8] === ask)),
+    [0, 1, 2].map((ask) => list.filter((a) => a[0] === c && a[8] === ask)),
   );
   const out: Args[] = [];
   for (let i = 0; lanes.some((l) => i < l.length); i++)
@@ -121,8 +139,25 @@ function interleave(list: Args[]): Args[] {
   return out;
 }
 const R2 = [2, 3, 5, 8, 10, 13, 17, 20];
+/**
+ * 첫 검토(fix-112a)를 지난 조건. 검토의 25 · 29(중심 (−1, 1) · (2, −2) — a+b+c 는 중심의 부호를 반대로 보아도 같다)는 물음을 a − b + c 로,
+ * 28(A(1, 5) · B(3, 3) · 합 8 = AB² — 선분 AB 를 지름으로 하는 원)은 합을 24 로 바꿨다(답 −2) — 검토가 준 12 의 원
+ * (x − 2)² + (y − 4)² = 4 는 검토를 지난 12-11 의 78 의 자취 (x + 4)² + (y − 2)² = 4 와 같은 원이다. 25 의 답은 −14. 29 는 물음만 바꾸면
+ * 답 −2 가 발문의 C(1, 2) 의 2 와 같아(풀지 않고 고를 수 있음) 반지름의 제곱을 2 → 3 으로 바꿨다(상수 44 → 47 · 답 −3).
+ */
+const REVIEWED: Args[] = [
+  [2, -3, -2, 1, -4, 0, 0, 8, 0],
+  [3, 0, -3, 0, -2, 3, -1, 8, 0],
+  [2, 1, 5, 3, 3, 0, 0, 10, 1],
+  [3, 5, -4, 0, -4, 1, 2, 3, 2],
+  [2, -5, 2, 3, 0, 0, 0, 10, 0],
+  [3, 2, 2, -3, 5, -2, -1, 17, 0],
+  [2, -4, 3, -4, -5, 0, 0, 13, 1],
+  [3, -2, 2, 1, 4, -2, -3, 20, 2],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= interleave(
     pick(
       [
@@ -183,14 +218,16 @@ export const sumSquares = spec<Args>({
   pre: [],
   bundle: "제곱의 합 · 차",
   prompt: [
-    ...ASK.map(
+    ...ASK.slice(0, 2).map(
       (q) =>
         `두 점 $${P("A")}@$, $${P("B")}@$에 대하여 $${seg("PA")}^{2}+${seg("PB")}^{2}=@$를 만족시키는 점 $${P("P")}$의 자취는 원이다. ${q}`,
     ),
-    ...ASK.map(
+    ...ASK.slice(0, 2).map(
       (q) =>
         `세 점 $${P("A")}@$, $${P("B")}@$, $${P("C")}@$에 대하여 $${seg("PA")}^{2}+${seg("PB")}^{2}+${seg("PC")}^{2}=@$를 만족시키는 점 $${P("P")}$의 자취는 원이다. ${q}`,
     ),
+    `두 점 $${P("A")}@$, $${P("B")}@$에 대하여 $${seg("PA")}^{2}+${seg("PB")}^{2}=@$를 만족시키는 점 $${P("P")}$의 자취는 원이다. ${ASK[2]}`,
+    `세 점 $${P("A")}@$, $${P("B")}@$, $${P("C")}@$에 대하여 $${seg("PA")}^{2}+${seg("PB")}^{2}+${seg("PC")}^{2}=@$를 만족시키는 점 $${P("P")}$의 자취는 원이다. ${ASK[2]}`,
   ],
   args: [],
   more: {
@@ -199,7 +236,7 @@ export const sumSquares = spec<Args>({
     when: "상수항을 점의 개수로 나누지 않은 값 · 반지름의 제곱을 상수 ÷ 점의 개수로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "거리의 제곱 둘 · 셋을 더해 정리 · 계수로 나눔 · 완전제곱식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
@@ -243,11 +280,11 @@ export const sumSquares = spec<Args>({
         ? `선분 $${P("AB")}$의 중점`
         : `삼각형 $${P("ABC")}$의 무게중심`;
     const last = ask
-      ? `따라서 $a=${ft(A)}$, $b=${ft(B)}$, $c=${ft(s.C)}$이므로 $a+b+c=${ft(s.answer)}$이다.`
+      ? `따라서 $a=${ft(A)}$, $b=${ft(B)}$, $c=${ft(s.C)}$이므로 $${ask === 2 ? "a-b+c" : "a+b+c"}=${ft(s.answer)}$이다.`
       : `따라서 반지름의 길이의 제곱이 $${r2}$이므로 원의 넓이는 $${r2}\\pi$이고 $k=${r2}$이다.`;
     return scrub({
       branch: BRANCH[cnt - 2]!,
-      form: (cnt - 2) * 2 + ask,
+      form: formOf(cnt, ask),
       slots: [...s.ps.map((p) => pt(p[0], p[1])), s.k],
       answer: `$${ft(s.answer)}$`,
       steps: [
@@ -261,7 +298,7 @@ export const sumSquares = spec<Args>({
   check(slots, form) {
     const pts = slots.slice(0, -1).map(String);
     const k = Number(slots[slots.length - 1]);
-    const got = byText(pts, k, form % 2);
+    const got = byText(pts, k, askOf(form));
     return res(num(got.value), [
       E(`x^{2}+y^{2}+(${-2 * got.gx})x+(${-2 * got.gy})y+(${got.C})`),
     ]);
@@ -283,5 +320,5 @@ function byText(pts: readonly string[], k: number, ask: number) {
     (k - ps.reduce((t, p) => t + (p[0] - gx) ** 2 + (p[1] - gy) ** 2, 0)) / c;
   need(r2 > 0, "원이 아닙니다.");
   const C = gx * gx + gy * gy - r2;
-  return { gx, gy, C, value: ask ? -2 * gx - 2 * gy + C : r2 };
+  return { gx, gy, C, value: ask ? coefAsk(ask, -2 * gx, -2 * gy, C) : r2 };
 }

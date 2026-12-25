@@ -120,6 +120,18 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-112a)를 지난 조건(통과) */
+const REVIEWED: Args[] = [
+  [3, -1, 60, 1, -5, 1, 1, 0],
+  [-2, -3, 18, -2, 0, 2, 1, 0],
+  [1, 3, 12, -3, 5, 1, 1, 1],
+  [-1, 0, 27, -4, 3, 1, 2, 1],
+  [1, -2, 56, 1, 0, 1, 1, 0],
+  [-3, -1, 64, 1, -5, 3, 1, 0],
+  [-3, 3, 76, 1, -3, 1, 1, 1],
+  [-3, 3, 75, -3, -2, 3, 2, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -179,7 +191,7 @@ export const innerLocus = spec<Args>({
     when: "반지름을 처음 원의 것으로 둔 값 · (내분점이면) 비를 거꾸로 본 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식으로 처음 원 · 내분점의 좌표 · 거꾸로 풀어 원에 넣음",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {

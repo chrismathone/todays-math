@@ -15,6 +15,7 @@ import {
   P,
   circleKey,
   dihedral,
+  dirRatioKey,
   ft,
   gcd,
   pick,
@@ -200,8 +201,20 @@ function byPlace(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-112a)를 지난 조건 */
+const REVIEWED: Args[] = [
+  [6, -6, 9, 3, 2, 1, 1, 4],
+  [6, -6, 6, 4, 3, 2, 0, 3],
+  [-1, 1, -7, 7, 2, 1, 0, 2],
+  [1, 6, -4, 1, 3, 2, 0, 1],
+  [1, -4, -2, 8, 2, 1, 1, 3],
+  [1, 5, 9, -3, 3, 1, 0, 0],
+  [1, -2, -8, -2, 2, 1, 1, 2],
+  [-6, 0, 4, 5, 3, 2, 0, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
-const all = () =>
+export const all = () =>
   (pool ??= byPlace(
     pick(
       RATIOS.flatMap(([m, k]) =>
@@ -258,7 +271,7 @@ export const ratioCircle = spec<Args>({
     when: "거리의 비를 제곱의 비로 본 값이 정답과 다르고 보기에 들며, 핵심 실수 넷의 값이 서로 다른 정수이고 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "거리의 등식 · 제곱 · 정리 · 계수로 나눔 · 완전제곱식",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${solve(...a).answer}|${a[6]}`,
     same: (...a) => {
@@ -269,6 +282,7 @@ export const ratioCircle = spec<Args>({
         // 총괄 답 5 — «두 점 사이의 거리와 비»는 12-1 · 12-8 · 12-10 에서 한 번씩
         `h2f12:ratiodist:${m}:${k}|${s.L}`,
         circleKey(s.cx, s.cy, s.r2),
+        dirRatioKey(b1 - a1, b2 - a2, m, k, a[6] ? "centre" : "area"),
       ];
     },
     count: 8,

@@ -49,6 +49,22 @@ export const dihedral = (u: number, v: number) => {
   return `${a}|${b}`;
 };
 
+/**
+ * 두 점의 방향과 비, 묻는 것의 열쇠(첫 검토 fix-112a 1 — 12-1 · 12-8 · 12-10 이 함께 쓴다). 방향 B − A 는 공약수로 나눠
+ * 돌리기 · 뒤집기 · 맞바꿈을 지우고, 비는 큰 것 먼저(비를 거꾸로 하면 두 점을 맞바꾼 것과 같다). 묻는 것이 같으면 같은 문항이다.
+ */
+export const dirRatioKey = (
+  dx: number,
+  dy: number,
+  m: number,
+  k: number,
+  ask: "area" | "centre" | "tri",
+) => {
+  const gcdOf = (a: number, b: number): number => (b ? gcdOf(b, a % b) : a);
+  const g = gcdOf(Math.abs(dx), Math.abs(dy)) || 1;
+  return `h2f12:dirratio:${dihedral(dx / g, dy / g)}|${Math.max(m, k)}:${Math.min(m, k)}|${ask}`;
+};
+
 /** 뒤 차시 · 교육과정 밖의 낱말. «자취»는 이 차시의 낱말이다. */
 const LATER =
   /접선|직선에 접|직선과 접|공통현|판별식|평행이동|대칭이동|아폴로니오스|포물선|외분|외접원|외심|수심/;

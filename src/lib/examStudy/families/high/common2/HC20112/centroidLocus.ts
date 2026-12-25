@@ -160,6 +160,18 @@ function byPlace(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-112a)를 지난 조건(통과) */
+const REVIEWED: Args[] = [
+  [2, 1, 81, -4, -4, -4, 0, 1, 4],
+  [0, 3, 72, -3, 0, 3, -3, 0, 0],
+  [3, 3, 45, 0, 0, 3, 3, 1, 3],
+  [-3, -2, 144, -4, -2, -2, 1, 0, 1],
+  [0, 3, 72, 0, -3, 3, 3, 1, 2],
+  [1, 3, 36, 1, -1, 1, -2, 0, 0],
+  [3, 3, 45, 0, 2, -3, -2, 1, 2],
+  [-2, -3, 81, 4, -4, -2, -2, 0, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= byPlace(
@@ -227,7 +239,7 @@ export const centroidLocus = spec<Args>({
     when: "핵심 실수(넓이는 반지름을 그대로 · 중심은 3 으로 나누지 않음)의 값이 보기에 들고, 오답 넷이 서로 다른 정수이며 정답보다 작은 것이 pos 개다.",
     branch: BRANCH.join(" / "),
     load: "무게중심의 좌표 · 거꾸로 풀어 원에 넣음 · 9 로 나눔",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => `${solve(...a).answer}|${a[7]}`,
     same: (...a) => {

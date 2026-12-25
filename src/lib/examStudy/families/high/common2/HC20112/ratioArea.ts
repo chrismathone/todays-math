@@ -13,6 +13,7 @@ import { rootText } from "../HC20110/kit";
 import {
   P,
   circleKey,
+  dirRatioKey,
   ft,
   gcd,
   pick,
@@ -85,6 +86,16 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/** 첫 검토(fix-112a)를 지난 조건 */
+const REVIEWED: Args[] = [
+  [6, -1, -6, -7, 2, 1],
+  [-4, 6, 5, -6, 2, 1],
+  [-3, -6, -3, 1, 4, 3],
+  [-6, -6, 1, 1, 4, 3],
+  [6, -6, -6, 6, 2, 1],
+  [-1, 6, -1, -6, 2, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -153,13 +164,17 @@ export const ratioArea = spec<Args>({
     when: "높이의 최댓값을 지름으로 본 값이 정답과 다르다(언제나 두 배).",
     branch: BRANCH.join(" / "),
     load: "거리의 비의 자취 · 중심이 직선 AB 위에 있음 · 높이의 최댓값 = 반지름 · 넓이",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
       const [, , , , m, k] = a;
       const s = solve(...a);
-      return [`h2f12:ratiodist:${m}:${k}|${s.L}`, circleKey(s.cx, s.cy, s.r2)];
+      return [
+        `h2f12:ratiodist:${m}:${k}|${s.L}`,
+        circleKey(s.cx, s.cy, s.r2),
+        dirRatioKey(a[2] - a[0], a[3] - a[1], m, k, "tri"),
+      ];
     },
     count: 6,
     audit(...a) {

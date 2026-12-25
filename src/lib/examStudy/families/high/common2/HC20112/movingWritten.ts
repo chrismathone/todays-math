@@ -1,5 +1,5 @@
 /**
- * 12-11 원 위의 점으로 정해지는 점의 자취(과정) (심화중 · 서술형 · 그림 없음). 설계 §3 · 묶음 «움직이는 점».
+ * 12-11 원 위의 점으로 정해지는 점의 자취(과정) (응용 — 첫 검토 fix-112a 11: 12-5 · 12-6 과 같은 일에 전개만 더함 · 서술형 · 그림 없음). 설계 §3 · 묶음 «움직이는 점».
  *
  * 판단: 원(일반형)을 완전제곱식으로 → P(s, t) · 구하는 점 (x, y) → 관계식(내분점 · 무게중심) → s, t 를 x, y 로 →
  * 원의 방정식에 넣어 정리 → 표준형 → 전개해 일반형의 계수.
@@ -113,6 +113,8 @@ function bad(...a: Args): string | false {
   if (br && ((b1 - h) ** 2 + (b2 - k) ** 2 === R2 || (a1 === b1 && a2 === b2)))
     return "B 가 원 위 · A 와 같음";
   if (Math.abs(s.C) > 60) return "상수항이 큼";
+  // 첫 검토(fix-112a 6): 두 점의 좌표의 합이 (0, 0) 이면 두 점을 빠뜨리고 원의 좌표만 3 으로 나눠도 답이 맞는다
+  if (br && a1 + b1 === 0 && a2 + b2 === 0) return "두 점의 좌표의 합이 (0, 0)";
   if (usedBefore(h, k, R2) || usedBefore(s.X, s.Y, s.r2))
     return "앞 차시가 쓴 원";
   if (s.slips.includes(s.answer)) return "실수의 값이 정답과 같다";
@@ -131,6 +133,19 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/**
+ * 첫 검토(fix-112a)를 지난 조건. 검토의 73(A(2, −2) · B(−2, 2) — 두 점의 좌표의 합이 (0, 0) 이라 두 점을 빠뜨려도 답이 맞음)은
+ * A(−5, −4) · B(−4, 1) 로 바꿨다(원은 그대로 · 답 13). 검토가 준 A(−2, 2) · B(−4, −8) 은 답 9 가 원의 상수항 −9 와 같아(풀지 않고 고를 수 있음) 쓰지 못했다.
+ */
+const REVIEWED: Args[] = [
+  [0, 2, 3, 18, -4, 3, 0, 0, 1, 2],
+  [1, 0, -3, 18, 2, -4, -2, -5, 1, 1],
+  [0, 1, 1, 27, -2, 1, 0, 0, 2, 1],
+  [1, 0, 3, 18, -5, -4, -4, 1, 1, 1],
+  [0, 2, -1, 54, -1, -4, 0, 0, 1, 2],
+  [1, -3, -1, 36, -5, 4, -4, 3, 1, 1],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave([
@@ -188,6 +203,12 @@ export const all = () =>
     ),
   ]));
 
+/** 더하는 식의 글(0 인 항은 쓰지 않는다 — 첫 검토 fix-112a 10). 남는 항이 하나 이하이면 빈 글 */
+const sumOf = (vs: readonly number[]) => {
+  const ts = vs.filter((v) => v !== 0);
+  if (ts.length < 2) return "";
+  return `${ts.map((v, i) => (i && v > 0 ? `+${ft(v)}` : ft(v))).join("")}=`;
+};
 /** 일반형 원의 좌변 글 */
 const circleText = (h: number, k: number, R2: number) =>
   `x^{2}+y^{2}${tail(...general(h, k, R2))}`;
@@ -207,7 +228,7 @@ const back = (v: string, d: number, w: number, m: number) =>
 export const movingWritten = spec<Args>({
   key: KEY,
   format: "서술형",
-  difficulty: "심화중",
+  difficulty: "응용",
   title: "원 위의 점으로 정해지는 점의 자취(과정)",
   ability: "reasoning",
   plan: "처음 원을 완전제곱식으로 고친다. 원 위의 점을 P(s, t), 구하는 점을 (x, y) 로 놓고 내분점(무게중심)의 공식으로 x, y 를 s, t 로 쓴 뒤 거꾸로 s, t 를 x, y 로 나타내 원의 방정식에 넣는다. 정리한 표준형을 전개해 계수를 읽는다.",
@@ -227,7 +248,7 @@ export const movingWritten = spec<Args>({
     when: "반지름을 그대로 둔 값 · 비를 거꾸로(3 으로 나누지 않은) 본 값 · 반지름의 제곱을 상수항에 더한 값이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식 · 내분점(무게중심)의 좌표 · 거꾸로 풀어 원에 넣음 · 전개",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
@@ -289,7 +310,13 @@ export const movingWritten = spec<Args>({
     const how = br
       ? `점 $${P("G")}$는 삼각형 $\\mathrm{ABP}$의 무게중심이므로`
       : `점 $${P("Q")}$는 선분 $${seg("AP")}$를 $${m}:${n}$${n === 3 ? "으로" : "로"} 내분하므로`;
-    const put = `${standard(h, k, R2).replace("=", "@").replace(/x/g, `(${sx})`).replace(/y/g, `(${sy})`).replace("@", "=")}`;
+    // 넣은 식은 바깥 괄호 하나만 둔다(첫 검토 fix-112a 10 — 분수이면 크게)
+    const sq = (sv: string, c: number) => {
+      const big = sv.includes("\\dfrac");
+      const body = `${sv}${c === 0 ? "" : c > 0 ? `-${c}` : `+${-c}`}`;
+      return big ? `\\left(${body}\\right)^{2}` : `(${body})^{2}`;
+    };
+    const put = `${sq(sx, h)}+${sq(sy, k)}=${R2}`;
     const [A, B, C] = general(s.X, s.Y, s.r2);
     const note = br && meets(h, k, R2, a1, a2, b1, b2);
     return scrub({
@@ -305,8 +332,8 @@ export const movingWritten = spec<Args>({
           `${how} $x=${fwd("s", wx)}$, $y=${fwd("t", wy)}$이다. 곧 $s=${sx}$, $t=${sy}$이다.`,
           `점 $${P(Q)}$의 좌표를 $s$, $t$로 바르게 썼으나 $s$, $t$를 $x$, $y$로 거꾸로 나타내는 계산이 틀렸다.`,
           br
-            ? `$s$, $t$를 따로 구하지 않고 무게중심의 좌표의 식을 그대로 원의 방정식에 넣을 꼴로 써도 된다.`
-            : `$s$, $t$를 따로 구하지 않고 내분점의 좌표의 식을 그대로 원의 방정식에 넣을 꼴로 써도 된다.`,
+            ? `$s$, $t$를 따로 구하지 않고 무게중심의 좌표의 식을 그대로 원의 방정식에 넣을 꼴로 써도 된다. 자취의 중심이 처음 원의 중심과 두 점 $${P("A")}$, $${P("B")}$의 무게중심임을 써서 구했으면 이 기준의 점수를 준다.`
+            : `$s$, $t$를 따로 구하지 않고 내분점의 좌표의 식을 그대로 원의 방정식에 넣을 꼴로 써도 된다. 자취의 중심이 점 $${P("A")}$와 처음 원의 중심을 잇는 선분의 내분점임을 써서 구했으면 이 기준의 점수를 준다.`,
           br
             ? `무게중심의 좌표를 세 꼭짓점의 좌표의 합으로 보고 $3$으로 나누지 않았다.`
             : `내분의 비를 거꾸로 써 $x=${over(
@@ -317,13 +344,13 @@ export const movingWritten = spec<Args>({
                 d,
               )}$로 세웠다.`,
           undefined,
-          { evidence: "원 위의 점의 좌표를 x, y 로 나타낸 식" },
+          { evidence: "원 위의 점의 좌표를 $x$, $y$로 나타낸 식" },
         ],
         [
-          `점 $${P("P")}$는 원 위의 점이므로 $${standard(h, k, R2).replace(/x/g, "s").replace(/y/g, "t")}$에 넣으면 $${put}$이고, ${mm === 1 ? `양변을 $${d * d}$로 나누어` : `양변에 $\\left(\\dfrac{${mm}}{${d}}\\right)^{2}$을 곱하여`} 정리하면 $${standard(s.X, s.Y, s.r2)}$이다.`,
+          `점 $${P("P")}$는 원 위의 점이므로 $${standard(h, k, R2).replace(/x/g, "s").replace(/y/g, "t")}$에 넣으면 $${put}$이고, ${mm === 1 ? `양변을 $${d * d}$로 나누어` : `양변에 $\\left(\\dfrac{${mm}}{${d}}\\right)^{2}$을 곱하여`} 정리하면 $${standard(s.X, s.Y, s.r2)}$이다.${note ? ` 점 $${P("P")}$가 직선 $\\overleftrightarrow{\\mathrm{AB}}$ 위에 있을 때의 점은 자취에서 빠진다.` : ""}`,
           `넣어 정리했으나 중심의 좌표나 반지름의 길이의 제곱 가운데 하나를 잘못 구했다. 앞 기준의 식이 틀렸어도 그 식을 바르게 넣어 정리했으면 여기서 다시 깎지 않는다.`,
           br
-            ? `자취의 중심은 처음 원의 중심과 두 점 $${P("A")}$, $${P("B")}$를 꼭짓점으로 하는 삼각형의 무게중심이고 반지름의 길이는 처음 원의 $\\dfrac{1}{3}$배라는 것으로 바로 구해도 된다.`
+            ? `자취의 중심은 처음 원의 중심과 두 점 $${P("A")}$, $${P("B")}$를 꼭짓점으로 하는 삼각형의 무게중심이고 반지름의 길이는 처음 원의 $\\dfrac{1}{3}$배라는 것으로 바로 구해도 된다.${note ? " 자취에서 빠지는 점을 적지 않아도 깎지 않는다." : ""}`
             : `자취의 중심은 점 $${P("A")}$와 처음 원의 중심을 잇는 선분을 $${m}:${n}$${n === 3 ? "으로" : "로"} 내분하는 점이고 반지름의 길이는 처음 원의 $\\dfrac{${m}}{${d}}$배라는 것으로 바로 구해도 된다.`,
           `중심만 옮기고 반지름의 길이를 처음 원의 것 그대로 두었다.`,
           undefined,
@@ -337,7 +364,7 @@ export const movingWritten = spec<Args>({
           undefined,
           { evidence: "자취의 일반형" },
         ],
-        `따라서 $a+b+c=${ft(A)}${B < 0 ? "" : "+"}${ft(B)}${C < 0 ? "" : "+"}${ft(C)}=${ft(s.answer)}$이다.`,
+        `따라서 $a+b+c=${sumOf([A, B, C])}${ft(s.answer)}$이다.`,
       ],
     });
   },

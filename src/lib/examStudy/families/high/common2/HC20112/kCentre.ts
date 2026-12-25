@@ -1,5 +1,5 @@
 /**
- * 12-4 문자가 든 원의 중심이 그리는 도형 (기본 · 단답형 · 그림 없음). 설계 §3 · 묶음 «중심 · 매개변수».
+ * 12-4 문자가 든 원의 중심이 그리는 도형 (응용 — 첫 검토 fix-112a 11: 완전제곱식 · k 지우기 · 교점의 세 단계 · 단답형 · 그림 없음). 설계 §3 · 묶음 «중심 · 매개변수».
  *
  * 판단: x² + y² − 2(pk+q)x − 2(rk+s)y + (c₂k² + c₁k + c₀) = 0 을 완전제곱식으로 고치면 중심 (pk+q, rk+s) ·
  * 반지름의 길이의 제곱 α(k−u)² + v (v > 0) → 모든 실수 k 에서 원이다(총괄 답 4 — 해설에 한 줄로 까닭을 쓴다. 판별식은 다음 단원이라 쓰지 않는다).
@@ -108,6 +108,9 @@ function bad(...g: Args): string | false {
   )
     return "절편이 정수가 아님";
   if (s.answer === 0) return "답이 0";
+  // 첫 검토(fix-112a 2): 자취가 x + y = c 꼴이면 그 위의 모든 점에서 a + b = −c 라 교점을 구하지 않아도 답이 나온다
+  if (ask === 0 && s.line[0] === s.line[1])
+    return "자취가 x + y = c 꼴이라 교점 없이 a + b 가 정해진다";
   // 발문의 수(계수 · y=2x 의 2)와 답이 같으면 고르지 않는다(more.ts 의 echoes)
   const printed = [2 * p, 2 * g[1], 2 * r, 2 * g[3], s.c2, s.c1, s.c0, 2].map(
     Math.abs,
@@ -128,6 +131,21 @@ function interleave(list: Args[]): Args[] {
     for (const l of lanes) if (i < l.length) out.push(l[i]!);
   return out;
 }
+/**
+ * 첫 검토(fix-112a)를 지난 조건. 검토의 18(x² + y² − 2kx − 4x + 2ky + 6y + 6k + 7 = 0 — 자취가 x + y + 1 = 0 이라 교점을 구하지 않아도
+ * a + b 가 정해지고, 20 의 원을 옮긴 꼴)은 검토의 새 방정식 x² + y² − 4kx − 2x + 2ky + 6y + 4k² + 6k + 5 = 0 으로 바꿨다(답 −3).
+ */
+const REVIEWED: Args[] = [
+  [-1, -1, -1, 4, 2, 0, 1, 0],
+  [0, -4, 1, -2, 2, -1, 4, 0],
+  [1, -4, -2, -2, 1, 1, 2, 1],
+  [0, 1, -1, 0, 1, 2, 5, 0],
+  [2, 1, -1, -3, 1, -2, 1, 0],
+  [0, 2, -2, -1, 2, 0, 6, 0],
+  [1, -4, -1, -3, 2, -1, 4, 1],
+  [0, 3, 1, -3, 2, 1, 2, 0],
+];
+/** 검토 전에 쓰던 고르기(닫은 뒤에는 쓰지 않는다 — 조건을 다시 볼 때만) */
 let pool: Args[] | undefined;
 export const all = () =>
   (pool ??= interleave(
@@ -182,7 +200,7 @@ const sq = (v: string, c: number, d: number) =>
 export const kCentre = spec<Args>({
   key: KEY,
   format: "단답형",
-  difficulty: "기본",
+  difficulty: "응용",
   title: "문자가 든 원의 중심이 그리는 도형",
   ability: "calculation",
   plan: "방정식을 완전제곱식으로 고쳐 중심의 좌표를 k 의 식으로 쓰고, 반지름의 길이의 제곱이 모든 k 에서 양수임을 본다. 중심의 두 좌표에서 k 를 지워 x, y 의 관계식을 얻는다.",
@@ -203,7 +221,7 @@ export const kCentre = spec<Args>({
     when: "중심의 부호를 바꾼 값(답의 부호가 바뀜) · 2 로 나누지 않은 값(답이 두 배)이 정답과 다르다.",
     branch: BRANCH.join(" / "),
     load: "완전제곱식으로 중심과 반지름 · 모든 k 에서 원임을 확인 · k 를 지움",
-    each: all,
+    each: () => REVIEWED.filter((a) => !bad(...a)),
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
