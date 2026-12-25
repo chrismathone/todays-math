@@ -4,6 +4,7 @@
  *
  * 두 수는 서로소가 아니고(곱과 최소공배수가 달라야 한다) 어느 하나가 다른 하나의 배수도 아니다(큰 수가 답이 되지 않게).
  * 같은 문항: 두 수를 최대공약수로 나눈 쌍이 같은 것(상수배) · 두 수를 맞바꾼 것.
+ * 정답 번호에 ⑤ 가 없다: 정답이 가장 큰 보기이면 곱 · 다음 공배수(최소를 따지게 하는 보기)를 넣을 수 없다.
  */
 import { int, need, res } from "../../check";
 import { spec } from "../../spec";
@@ -21,6 +22,11 @@ export function wrongsB1(m: number, n: number): [number, string][] {
     [lcm(m, n) * 2, "가장 작은 공배수 대신 그 다음 공배수를 골랐다."],
     [m, `작은 수 $${m}$의 배수의 집합이 교집합이라고 보았다.`],
     [m + n, "공배수 대신 두 수의 합을 썼다."],
+    [lcm(m, n) * 3, "가장 작은 공배수 대신 세 번째 공배수를 골랐다."],
+    [
+      m * n * g,
+      `최소공배수를 두 수의 곱에 최대공약수 $${g}$를 곱한 값으로 보았다.`,
+    ],
   ];
 }
 
@@ -39,13 +45,15 @@ export const multipleCapLcm = spec<A>({
     "자연수 $k$의 배수 전체의 집합을 $A_{k}$라 하자. $A_{@}\\cap A_{@}=A_{n}$을 만족시키는 자연수 $n$의 값은?",
   args: [],
   more: {
-    domain: "m < n ≤ 60, 최소공배수 180 이하, 최대공약수 2 이상, 어느 하나가 다른 하나의 배수가 아님",
+    domain:
+      "m < n ≤ 60, 최소공배수 180 이하, 최대공약수 2 이상, 어느 하나가 다른 하나의 배수가 아님",
     when: "곱 · 최대공약수 · 큰 수가 모두 최소공배수와 다르다.",
     branch: "최소공배수의 소인수 둘 / 셋",
     load: "두 수",
     each: () => {
       const out: A[] = [];
-      for (let m = 4; m <= 40; m += 1) for (let n = m + 1; n <= 60; n += 1) out.push([m, n]);
+      for (let m = 4; m <= 40; m += 1)
+        for (let n = m + 1; n <= 60; n += 1) out.push([m, n]);
       const key = ([m, n]: A) => (m * 7 + n * 3) % 11;
       return out.sort((x, y) => key(x) - key(y));
     },
@@ -54,14 +62,23 @@ export const multipleCapLcm = spec<A>({
       if (g < 2) return "서로소";
       if (n % m === 0) return "한쪽이 다른 쪽의 배수";
       if (lcm(m, n) > 180) return "최소공배수가 큼";
-      if (wrongsB1(m, n).slice(0, 3).some(([w]) => w === lcm(m, n))) return "잘못해도 같음";
+      if (
+        wrongsB1(m, n)
+          .slice(0, 3)
+          .some(([w]) => w === lcm(m, n))
+      )
+        return "잘못해도 같음";
       return false;
     },
     count: 10,
     twin: (m, n) => `${m / gcd(m, n)}:${n / gcd(m, n)}`,
     same: (m, n) => [`B1:${m / gcd(m, n)}:${n / gcd(m, n)}`],
     drop: (m, n) => m * n,
-    audit: (m, n) => wrongsB1(m, n).slice(0, 3).some(([w]) => w === lcm(m, n)) && "곱 · 최대공약수 · 큰 수가 정답과 같다",
+    audit: (m, n) =>
+      wrongsB1(m, n)
+        .slice(0, 3)
+        .some(([w]) => w === lcm(m, n)) &&
+      "곱 · 최대공약수 · 큰 수가 정답과 같다",
   },
   make(m, n) {
     const L = lcm(m, n);
@@ -69,7 +86,8 @@ export const multipleCapLcm = spec<A>({
       branch: factor(L).length >= 3 ? "소인수 셋" : "소인수 둘",
       slots: [m, n],
       answer: `$${L}$`,
-      wrong: pickAt(wrongsB1(m, n), L, m + n * 2),
+      // 정답은 ① ~ ④ 에만 둔다 — 가장 큰 보기이면 곱과 다음 공배수를 보기에 넣을 수 없다(검토 HC20207a 가-5).
+      wrong: pickAt(wrongsB1(m, n), L, (m + n * 2) % 4),
       steps: [
         `$A_{${m}}\\cap A_{${n}}$은 $${m}$의 배수이면서 $${n}$의 배수인 수, 곧 $${m}$과 $${n}$의 공배수의 집합이다.`,
         `$${m}=${factorTex(m)}$, $${n}=${factorTex(n)}$이므로 $${m}$과 $${n}$의 최소공배수는 $${factorTex(L)}=${L}$이다.`,

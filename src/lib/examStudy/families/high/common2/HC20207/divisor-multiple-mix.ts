@@ -45,15 +45,18 @@ export function wrongsA3(
       `$A_{${k}}$을 $B_{${k}}$로 보아 $${m}$과 $${k}$의 공약수를 구했다.`,
     ],
     [of(r.slice(1), form), `$${k}$의 배수에서 $${k}$ 자신을 빠뜨렸다.`],
-    [of(divisors(m), form), `$${m}$의 약수를 모두 넣었다.`],
+    [of(divisors(m), form), `$${m}$의 양의 약수를 모두 넣었다.`],
     [of(r.slice(0, -1), form), `$${m}$ 자신을 빠뜨렸다.`],
-    [of(divisors(m / k), form), `$${m / k}$의 약수에 $${k}$를 곱하지 않았다.`],
+    [
+      of(divisors(m / k), form),
+      `$${m / k}$의 양의 약수에 $${k}$를 곱하지 않았다.`,
+    ],
     [
       of(
         divisors(m).filter((d) => d % k),
         form,
       ),
-      `$${k}$의 배수가 아닌 약수를 골랐다.`,
+      `$${k}$의 배수가 아닌 양의 약수를 골랐다.`,
     ],
     [of(r.slice(1, -1), form), `$${k}$와 $${m}$을 모두 빠뜨렸다.`],
     [
@@ -70,7 +73,7 @@ export function wrongsA3(
         divisors(m).map((d) => d * k),
         form,
       ),
-      `$${m}$의 약수에 모두 $${k}$를 곱했다.`,
+      `$${m}$의 양의 약수에 모두 $${k}$를 곱했다.`,
     ],
     [
       of(
@@ -97,7 +100,7 @@ export const divisorMultipleMix = spec<A>({
   bundle: "D",
   prompt: ASK.map(
     (a) =>
-      `자연수 $n$의 배수 전체의 집합을 $A_{n}$, 약수 전체의 집합을 $B_{n}$이라 하자. 집합 $B_{@}\\cap A_{@}$의 ${a}`,
+      `자연수 $n$의 배수 전체의 집합을 $A_{n}$, 양의 약수 전체의 집합을 $B_{n}$이라 하자. 집합 $B_{@}\\cap A_{@}$의 ${a}`,
   ),
   args: [],
   more: {
@@ -160,9 +163,9 @@ export const divisorMultipleMix = spec<A>({
       answer: `$${v}$`,
       wrong: pickAt(wrongsA3(m, k, form), v, seat([m, k, form])),
       steps: [
-        `$B_{${m}}\\cap A_{${k}}$은 $${m}$의 약수이면서 $${k}$의 배수인 수의 집합이다.`,
-        `$${m}=${k}\\times ${q}$이므로 $${m}$의 약수 가운데 $${k}$의 배수는 $${k}\\times$($${q}$의 약수) 꼴이다.`,
-        `$${q}=${factorTex(q)}$의 약수는 ${listMath(divisors(q))}이므로 $B_{${m}}\\cap A_{${k}}=${rosterTex(r)}$이다.`,
+        `$B_{${m}}\\cap A_{${k}}$은 $${m}$의 양의 약수이면서 $${k}$의 배수인 수의 집합이다.`,
+        `$${m}=${k}\\times ${q}$이므로 $${m}$의 양의 약수 가운데 $${k}$의 배수는 $${q}$의 양의 약수에 $${k}$를 곱한 수이다.`,
+        `$${q}=${factorTex(q)}$의 양의 약수는 ${listMath(divisors(q))}이므로 $B_{${m}}\\cap A_{${k}}=${rosterTex(r)}$이다.`,
         form
           ? `따라서 원소의 개수는 $${r.length}$이다.`
           : `따라서 모든 원소의 합은 $${sumTex(r)}=${sum(r)}$이다.`,

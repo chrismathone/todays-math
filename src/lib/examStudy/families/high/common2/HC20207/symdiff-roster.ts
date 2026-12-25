@@ -8,7 +8,19 @@
 import { int, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import { DIVISORS } from "./pre";
-import { cap, cup, divisors, isPrime, listMath, minus, parseRoster, rosterTex, sameSet, span, sym } from "./sets";
+import {
+  cap,
+  cup,
+  divisors,
+  isPrime,
+  listMath,
+  minus,
+  parseRoster,
+  rosterTex,
+  sameSet,
+  span,
+  sym,
+} from "./sets";
 
 /** [n, p, q, 꼴] — 꼴은 FORMS 의 번호, 쓰지 않는 수는 0 */
 type A = [number, number, number, number];
@@ -25,14 +37,19 @@ const FORMS: readonly [number, number][] = [
 ];
 const takes = (kind: number) => kind <= 1;
 const COND = [
-  "x\\text{는 }@\\text{의 약수}",
+  "x\\text{는 }@\\text{의 양의 약수}",
   "x\\in U,\\ x\\text{는 }@\\text{의 배수}",
   "x\\in U,\\ x\\text{는 홀수}",
   "x\\in U,\\ x\\text{는 소수}",
 ];
 function setOf(kind: number, n: number, p: number): number[] {
   const U = span(1, n);
-  return [divisors(p), U.filter((x) => x % p === 0), U.filter((x) => x % 2 === 1), U.filter(isPrime)][kind];
+  return [
+    divisors(p),
+    U.filter((x) => x % p === 0),
+    U.filter((x) => x % 2 === 1),
+    U.filter(isPrime),
+  ][kind];
 }
 function partsB3(n: number, p: number, q: number, form: number) {
   const [ka, kb] = FORMS[form];
@@ -44,7 +61,10 @@ function wrongB3(n: number, p: number, q: number, form: number): Wrong[] {
   const { a, b } = partsB3(n, p, q, form);
   return [
     [`$${rosterTex(cap(a, b))}$`, "두 집합에 모두 속하는 원소만 모았다."],
-    [`$${rosterTex(cup(a, b))}$`, "두 집합에 모두 속하는 원소까지 넣어 합집합을 구했다."],
+    [
+      `$${rosterTex(cup(a, b))}$`,
+      "두 집합에 모두 속하는 원소까지 넣어 합집합을 구했다.",
+    ],
     [`$${rosterTex(minus(a, b))}$`, "$B-A$를 빠뜨리고 $A-B$만 구했다."],
     [`$${rosterTex(minus(b, a))}$`, "$A-B$를 빠뜨리고 $B-A$만 구했다."],
   ];
@@ -81,24 +101,37 @@ export const symdiffRoster = spec<A>({
       for (let n = 8; n <= 12; n += 1)
         FORMS.forEach(([ka, kb], f) => {
           const ps = ka === 0 ? span(6, n) : ka === 1 ? [2, 3, 4] : [0];
-          const qs = !takes(ka) ? [0] : kb === 0 ? span(6, n) : kb === 1 ? [2, 3, 4] : [0];
-          for (const p of ps) for (const q of qs) if (!(ka === kb && p >= q)) out.push([n, p, takes(kb) && takes(ka) ? q : 0, f]);
+          const qs = !takes(ka)
+            ? [0]
+            : kb === 0
+              ? span(6, n)
+              : kb === 1
+                ? [2, 3, 4]
+                : [0];
+          for (const p of ps)
+            for (const q of qs)
+              if (!(ka === kb && p >= q))
+                out.push([n, p, takes(kb) && takes(ka) ? q : 0, f]);
         });
       const key = ([n, p, q, f]: A) => (n * 7 + p * 5 + q * 3 + f * 11) % 17;
       return out.sort((x, y) => key(x) - key(y));
     },
     test: (n, p, q, form) => {
       const { a, b } = partsB3(n, p, q, form);
-      if (!minus(a, b).length || !minus(b, a).length || !cap(a, b).length) return "칸이 빔";
-      if (a.length < 2 || b.length < 2 || sameSet(cup(a, b), span(1, n))) return "원소 수";
+      if (!minus(a, b).length || !minus(b, a).length || !cap(a, b).length)
+        return "칸이 빔";
+      if (a.length < 2 || b.length < 2 || sameSet(cup(a, b), span(1, n)))
+        return "원소 수";
       const ws = wrongB3(n, p, q, form).map(([w]) => String(w));
-      if (new Set([...ws, `$${rosterTex(sym(a, b))}$`]).size !== 5) return "오답이 겹침";
+      if (new Set([...ws, `$${rosterTex(sym(a, b))}$`]).size !== 5)
+        return "오답이 겹침";
       const [ka, kb] = FORMS[form];
       const s = sym(a, b).join();
       const near: [number, number, number][] = [[n + 1, p, q]];
       if (takes(ka) || takes(kb)) near.push([n, p + 1, q]);
       if (takes(ka) && takes(kb)) near.push([n, p, q + 1]);
-      if (near.some(([x, y, z]) => partsB3(x, y, z, form).s.join() === s)) return "수 하나를 바꾸어도 같음";
+      if (near.some(([x, y, z]) => partsB3(x, y, z, form).s.join() === s))
+        return "수 하나를 바꾸어도 같음";
       return false;
     },
     count: 10,
@@ -110,15 +143,27 @@ export const symdiffRoster = spec<A>({
     same: (n, p, q, form) => {
       const { a, b } = partsB3(n, p, q, form);
       const U = span(1, n);
-      return [`B3:${[canon(U, a), canon(U, b)].sort().join("|")}`];
+      // 조건이 같고 U 의 끝만 다른 것도 같은 문항이다(검토 HC20207a 가-1 · 11 과 14)
+      const [ka, kb] = FORMS[form];
+      const cond =
+        ka === kb ? [p, q].sort((x, y) => x - y).join(",") : `${p},${q}`;
+      return [
+        `B3:${[canon(U, a), canon(U, b)].sort().join("|")}`,
+        `B3c:${form}:${cond}`,
+      ];
     },
     audit: (n, p, q, form) =>
-      wrongB3(n, p, q, form).some(([w]) => sameSet(parseRoster(String(w))!, partsB3(n, p, q, form).s)) && "오답이 정답과 같다",
+      wrongB3(n, p, q, form).some(([w]) =>
+        sameSet(parseRoster(String(w))!, partsB3(n, p, q, form).s),
+      ) && "오답이 정답과 같다",
   },
   make(n, p, q, form) {
     const [ka, kb] = FORMS[form];
     const { a, b, s } = partsB3(n, p, q, form);
-    const params = [p, q].filter((v, i) => (i === 0 ? takes(ka) || takes(kb) : takes(ka) && takes(kb)) && v > 0);
+    const params = [p, q].filter(
+      (v, i) =>
+        (i === 0 ? takes(ka) || takes(kb) : takes(ka) && takes(kb)) && v > 0,
+    );
     return {
       branch: `${ka}·${kb}`,
       form,

@@ -60,12 +60,12 @@ const plain = (a: number, b: number) => a % b === 0 || b % a === 0;
 const keyOf = (m: number, n: number, p: number, form: number) => {
   const g = gcd(gcd(m, n), p);
   const [a, b, c] = [m / g, n / g, p / g];
+  // (Aₘ−Aₙ)∩Aₚ 는 (Aₘ∩Aₚ)−Aₙ 과 같은 집합이다 — 꼴 1 을 꼴 0 의 열쇠로 읽는다(검토 HC20207a 가-1 · 82 와 84)
+  if (form === 1) return `0:${[...[a, c].sort((x, y) => x - y), b].join(":")}`;
   const t =
     form === 0
       ? [...[a, b].sort((x, y) => x - y), c]
-      : form === 2
-        ? [a, ...[b, c].sort((x, y) => x - y)]
-        : [a, b, c];
+      : [a, ...[b, c].sort((x, y) => x - y)];
   return `${form}:${t.join(":")}`;
 };
 const PROMPT = EXPR.map(

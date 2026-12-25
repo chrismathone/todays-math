@@ -1,5 +1,5 @@
 /**
- * HC20207 M5 — Bₘ∩Aₖ≠∅ 이고 Aₖ∩Aₙ=A_L 인 모든 자연수 k 의 값의 합(심화중 객관식 · 묶음 X).
+ * HC20207 M5 — Bₘ∩Aₖ≠∅ 이고 Aₖ∩Aₙ=A_L 인 모든 자연수 k 의 값의 합(심화하 객관식 · 묶음 G — 검토 HC20207a 나-6 · 나-7 로 묶음 X · 심화중에서 옮김).
  * 첫 조건: m 의 약수 가운데 k 의 배수가 있다 — m 자신이 가장 큰 약수라 «k 가 m 의 약수»와 같다(약수 · 배수가 섞인 판단).
  * 둘째 조건: k 와 n 의 최소공배수가 L(앞 유형의 판단). 두 조건을 따로 바꾸어 함께 만족시키는 k 를 고른다.
  *
@@ -38,7 +38,7 @@ export function wrongsM5(m: number, n: number, L: number): [number, string][] {
   return [
     [
       sum(t.c1),
-      `$A_{k}\\cap A_{${n}}=A_{${L}}$의 조건을 빠뜨리고 $${m}$의 약수를 모두 더했다.`,
+      `$A_{k}\\cap A_{${n}}=A_{${L}}$의 조건을 빠뜨리고 $${m}$의 양의 약수를 모두 더했다.`,
     ],
     [sum(t.c2), `$B_{${m}}\\cap A_{k}\\neq\\varnothing$의 조건을 빠뜨렸다.`],
     [
@@ -51,7 +51,7 @@ export function wrongsM5(m: number, n: number, L: number): [number, string][] {
     [Math.max(...t.ks), "조건을 만족시키는 $k$를 가장 큰 것 하나만 구했다."],
     [
       sum(t.c1.filter((k) => L % k === 0)),
-      `$A_{k}\\cap A_{${n}}=A_{${L}}$을 $k$가 $${L}$의 약수인 것으로만 보았다.`,
+      `$A_{k}\\cap A_{${n}}=A_{${L}}$을 $k$가 $${L}$의 양의 약수인 것으로만 보았다.`,
     ],
     [
       t.value - Math.max(...t.ks),
@@ -67,7 +67,7 @@ export function wrongsM5(m: number, n: number, L: number): [number, string][] {
     ],
     [
       sum(divisors(L)),
-      `$B_{${m}}\\cap A_{k}\\neq\\varnothing$의 조건을 빠뜨리고 $A_{k}\\cap A_{${n}}=A_{${L}}$을 $k$가 $${L}$의 약수인 것으로 보았다.`,
+      `$B_{${m}}\\cap A_{k}\\neq\\varnothing$의 조건을 빠뜨리고 $A_{k}\\cap A_{${n}}=A_{${L}}$을 $k$가 $${L}$의 양의 약수인 것으로 보았다.`,
     ],
   ];
 }
@@ -94,16 +94,16 @@ function pickM5(m: number, n: number, L: number): [number, string][] {
 export const gcdLcmMixed = spec<A>({
   key: "gcd-lcm-mixed",
   format: "객관식",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "약수의 집합과 배수의 집합이 만나는 조건과 최소공배수의 조건",
   ability: "reasoning",
   plan: "Bₘ∩Aₖ≠∅ 를 «k 가 m 의 약수»로, Aₖ∩Aₙ=A_L 을 «k 와 n 의 최소공배수가 L» 로 따로 바꾼 뒤 두 조건을 함께 만족시키는 k 만 남긴다.",
   why: "m 의 약수 가운데 가장 큰 것은 m 이라 k 의 배수인 약수가 있으면 m 도 k 의 배수다 — 약수 · 배수의 조건을 수의 조건으로 바꾸어야 한다.",
   concepts: [2, 4, 5],
   pre: [DIVISORS, LCM],
-  bundle: "X",
+  bundle: "G",
   prompt:
-    "자연수 $n$의 배수 전체의 집합을 $A_{n}$, 약수 전체의 집합을 $B_{n}$이라 하자. $B_{@}\\cap A_{k}\\neq\\varnothing$이고 $A_{k}\\cap A_{@}=A_{@}$인 모든 자연수 $k$의 값의 합은?",
+    "자연수 $n$의 배수 전체의 집합을 $A_{n}$, 양의 약수 전체의 집합을 $B_{n}$이라 하자. $B_{@}\\cap A_{k}\\neq\\varnothing$이고 $A_{k}\\cap A_{@}=A_{@}$인 모든 자연수 $k$의 값의 합은?",
   args: [],
   more: {
     domain:
@@ -145,8 +145,12 @@ export const gcdLcmMixed = spec<A>({
     },
     count: 10,
     twin: (m, n, L) => `${m}:${n}:${L}`,
-    same: (m, n, L) => [`M5:${m}:${n}:${L}`],
-    // 묶음 X 의 바탕(약수 · 배수의 조건을 수의 조건으로)만 한 답 — m 의 약수를 모두 더한 값
+    // 남는 k 의 집합이 같으면 sandwich-multiple 과도 같은 문항이다(검토 HC20207a 나-4 · 116 과 165, 122 와 167, 123 과 172)
+    same: (m, n, L) => [
+      `M5:${m}:${n}:${L}`,
+      `KS:${partsM5(m, n, L).ks.join(",")}`,
+    ],
+    // 묶음 G 의 바탕(약수 · 배수의 조건을 수의 조건으로)만 한 답 — m 의 약수를 모두 더한 값
     drop: (m, n, L) => `$${sum(partsM5(m, n, L).c1)}$`,
     audit: (m, n, L) => {
       const v = partsM5(m, n, L).value;
@@ -161,8 +165,8 @@ export const gcdLcmMixed = spec<A>({
       answer: `$${t.value}$`,
       wrong: pickM5(m, n, L),
       steps: [
-        `$B_{${m}}\\cap A_{k}\\neq\\varnothing$이면 $${m}$의 약수 가운데 $k$의 배수가 있다. 그 약수는 $${m}$을 나누므로 $${m}$도 $k$의 배수이다. 거꾸로 $k$가 $${m}$의 약수이면 $${m}$이 두 집합에 모두 든다.`,
-        `따라서 첫 조건은 $k$가 $${m}=${factorTex(m)}$의 약수인 것이다.`,
+        `$B_{${m}}\\cap A_{k}\\neq\\varnothing$이면 $${m}$의 양의 약수 가운데 $k$의 배수가 있다. 그 양의 약수는 $${m}$을 나누므로 $${m}$도 $k$의 배수이다. 거꾸로 $k$가 $${m}$의 양의 약수이면 $${m}$이 두 집합에 모두 든다.`,
+        `따라서 첫 조건은 $k$가 $${m}=${factorTex(m)}$의 양의 약수인 것이다.`,
         `$A_{k}\\cap A_{${n}}$은 $k$와 $${n}$의 최소공배수의 배수의 집합이므로, 둘째 조건은 $k$와 $${n}$의 최소공배수가 $${L}=${factorTex(L)}$인 것이다. 그런 $k$는 ${listMath(t.c2)}이다.`,
         `두 조건을 함께 만족시키는 $k$는 ${listMath(t.ks)}이다.`,
         `따라서 모든 $k$의 값의 합은 $${sumTex(t.ks)}=${t.value}$이다.`,

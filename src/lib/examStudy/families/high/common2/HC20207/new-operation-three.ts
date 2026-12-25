@@ -1,5 +1,5 @@
 /**
- * HC20207 T3 — 새 연산 X★Y 를 세 집합에 두 번 쓴 (A★B)★C 또는 A★(B★C) 를 원소나열로 고르기(심화상 객관식 · 묶음 N).
+ * HC20207 T3 — 새 연산 X★Y 를 세 집합에 두 번 쓴 (A★B)★C 또는 A★(B★C) 를 원소나열로 고르기(심화하 객관식 · 묶음 N — 검토 HC20207a 나-7 로 심화상에서 내림).
  * U={1, …, N} 의 세 부분집합 A(m 의 배수) · B(n 의 배수) · C(p 의 약수) 를 조건으로 준다.
  * 얽힘 하나: 안쪽 연산의 결과를 다시 한 집합으로 보고 바깥 연산에 넣는다(여집합은 U 에서 잡는다). 얽힘 둘: 이 연산은 결합법칙이
  * 성립하지 않아 괄호의 자리를 바꾸면 다른 집합이 된다 — 원소마다 정의대로 따진다.
@@ -109,7 +109,7 @@ const distinctT3 = (
 export const newOperationThree = spec<A>({
   key: "new-operation-three",
   format: "객관식",
-  difficulty: "심화상",
+  difficulty: "심화하",
   title: "새 연산을 세 집합에 두 번 쓴 결과",
   ability: "reasoning",
   plan: "세 집합을 원소나열로 바꾸고, 안쪽 연산의 결과를 정의대로 구해 한 집합으로 놓은 뒤 그 집합과 남은 집합으로 바깥 연산을 다시 정의대로 구한다.",
@@ -119,7 +119,7 @@ export const newOperationThree = spec<A>({
   bundle: "N",
   prompt: ASK.map(
     (q) =>
-      `전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $X$, $Y$에 대하여 $X\\star Y=@$라 하자. $U$의 세 부분집합 $A=\\{x\\mid x\\text{는 }@\\text{의 배수}\\}$, $B=\\{x\\mid x\\text{는 }@\\text{의 배수}\\}$, $C=\\{x\\mid x\\text{는 }@\\text{의 약수}\\}$에 대하여 집합 $${q}$를 원소나열법으로 나타낸 것은?`,
+      `전체집합 $U=\\{x\\mid x\\text{는 }@\\text{ 이하의 자연수}\\}$의 두 부분집합 $X$, $Y$에 대하여 $X\\star Y=@$라 하자. $U$의 세 부분집합 $A=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$, $B=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 배수}\\}$, $C=\\{x\\mid x\\in U,\\ x\\text{는 }@\\text{의 양의 약수}\\}$에 대하여 집합 $${q}$를 원소나열법으로 나타낸 것은?`,
   ),
   args: [],
   more: {

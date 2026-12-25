@@ -32,7 +32,7 @@ const PLAN: readonly [
       ["A-B", "한쪽 차집합만 보아 $B$에만 있는 부분을 빠뜨렸다."],
       [
         "(A\\cup B)\\triangle A",
-        "$A\\cup B$와 $A$ 가운데 한쪽에만 든 부분은 $B$에만 있는 부분뿐이다.",
+        "$A\\cap B$ 대신 $A$와의 대칭차집합을 구해 $B$에만 있는 부분만 남겼다.",
       ],
       ["(A\\cap B)^{C}", "두 원의 바깥 부분까지 넣었다."],
     ],
@@ -150,7 +150,7 @@ export const symdiffShadeExpression = spec<A>({
   bundle: "E",
   figure: { only: "네모 안 두 원과 빗금 친 칸" },
   prompt:
-    "두 집합 $X$, $Y$에 대하여 $X\\triangle Y=(X-Y)\\cup(Y-X)$라 하자. 그림과 같이 전체집합 $U$의 두 부분집합 $A$, $B$에 대하여 벤다이어그램의 빗금 친 부분을 나타내는 집합은?",
+    "두 집합 $X$, $Y$에 대하여 $X\\triangle Y=(X-Y)\\cup(Y-X)$라 하자. 다음 그림은 전체집합 $U$의 두 부분집합 $A$, $B$를 나타낸 벤다이어그램이다. 빗금 친 부분을 나타내는 집합은?",
   args: [],
   more: {
     domain: "빗금 갈래 다섯",

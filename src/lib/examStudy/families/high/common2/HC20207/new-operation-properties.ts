@@ -64,7 +64,17 @@ const words = (cells: string, w = WORD) =>
     ? "네 칸 모두($U$)"
     : cells
       ? [...cells].map((c) => w[c]).join(", ")
-      : "빈 집합";
+      : "공집합";
+// 어긋나는 칸에 원소가 있을 때 — 네 칸이면 «U가 공집합이 아니면», 여러 칸이면 «… 가운데 하나라도»(검토 HC20207a 나-2 · 흠 6)
+const whenBad = (cells: string) =>
+  cells.length === 4
+    ? "$U$가 공집합이 아니면"
+    : cells.length === 1
+      ? `${WORD[cells]}에 원소가 있으면`
+      : `${[...cells]
+          .slice(0, -1)
+          .map((c) => WORD[c])
+          .join(", ")}과 ${WORD[cells.at(-1)!]} 가운데 하나라도 원소가 있으면`;
 const cellsOf = (g: (a: boolean, b: boolean) => boolean) =>
   CELLS.filter(([, a, b]) => g(a, b))
     .map(([c]) => c)
@@ -166,9 +176,16 @@ export const newOperationProperties = spec<A>({
     },
     count: 10,
     twin: (op, i, j, k) => `${op}:${[i, j, k].sort((x, y) => x - y).join()}`,
-    same: (op, i, j, k) => [
-      `M3:${op}:${[i, j, k].sort((x, y) => x - y).join()}`,
-    ],
+    // 연산이 같으면 보기 둘 이상이 겹치지 않게 한다(검토 HC20207a 나-5 · 174 와 180, 176 과 178)
+    same: (op, i, j, k) => {
+      const s = [i, j, k].sort((x, y) => x - y);
+      return [
+        `M3:${op}:${s.join()}`,
+        `M3p:${op}:${s[0]},${s[1]}`,
+        `M3p:${op}:${s[0]},${s[2]}`,
+        `M3p:${op}:${s[1]},${s[2]}`,
+      ];
+    },
     // 묶음 N 의 바탕(새 연산을 정의대로 쓰기)만 하고 칸으로 견주지 않아 익숙한 법칙이 다 성립한다고 본 답(셋 다 옳은 것은 거른다)
     drop: () => "ㄱ, ㄴ, ㄷ",
     audit: (op, i, j, k) => {
@@ -189,7 +206,7 @@ export const newOperationProperties = spec<A>({
     const why = st.map((s, n) =>
       ok[n]
         ? `${L[n]}에서 두 식이 같은 칸임을 놓쳤다.`
-        : `${L[n]}에서 ${words(badCells(op, s))}에 원소가 있으면 두 식이 다름을 놓쳤다.`,
+        : `${L[n]}에서 ${whenBad(badCells(op, s))} 두 식이 다름을 놓쳤다.`,
     );
     const { answer, wrong } = boxes(ok, why, casesOf(op, st));
     const line = (s: number, n: number) => {
@@ -198,7 +215,7 @@ export const newOperationProperties = spec<A>({
       const right = cellsOf((a, b) => r(f, a, b));
       return ok[n]
         ? `${L[n]}. $${t}$에서 두 식은 모두 ${words(left)}이므로 항상 옳다.`
-        : `${L[n]}. $${t}$에서 왼쪽은 ${words(left)}, 오른쪽은 ${words(right)}이므로 ${words(badCells(op, s))}에 원소가 있으면 다르다. 항상 옳지는 않다.`;
+        : `${L[n]}. $${t}$에서 왼쪽은 ${words(left)}, 오른쪽은 ${words(right)}이므로 ${whenBad(badCells(op, s))} 다르다. 항상 옳지는 않다.`;
     };
     return {
       branch: commutes(op)

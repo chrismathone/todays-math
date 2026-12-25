@@ -86,8 +86,8 @@ export const unionInMultiple = spec<A>({
       answer: `$${value(m, n, form)}$`,
       steps: [
         `$A_{${m}}\\cup A_{${n}}\\subset A_{k}$이려면 $A_{${m}}\\subset A_{k}$이고 $A_{${n}}\\subset A_{k}$이어야 한다.`,
-        `$A_{${m}}\\subset A_{k}$이려면 $${m}$의 배수가 모두 $k$의 배수여야 하므로 $${m}$이 $k$의 배수, 곧 $k$는 $${m}$의 약수이다. 마찬가지로 $k$는 $${n}$의 약수이다.`,
-        `$${m}=${factorTex(m)}$, $${n}=${factorTex(n)}$이므로 두 수의 최대공약수는 $${factorTex(g)}=${g}$이고, $k$는 두 수의 공약수, 곧 $${g}$의 약수 ${listMath(d)}이다.`,
+        `$A_{${m}}\\subset A_{k}$이려면 $${m}$의 배수가 모두 $k$의 배수여야 하므로 $${m}$이 $k$의 배수, 곧 $k$는 $${m}$의 양의 약수이다. 마찬가지로 $k$는 $${n}$의 양의 약수이다.`,
+        `$${m}=${factorTex(m)}$, $${n}=${factorTex(n)}$이므로 두 수의 최대공약수는 $${factorTex(g)}=${g}$이고, $k$는 두 수의 공약수, 곧 $${g}$의 양의 약수 ${listMath(d)}이다.`,
         form
           ? `따라서 $k$의 개수는 $${d.length}$이다.`
           : `따라서 모든 $k$의 합은 $${sumTex(d)}=${sum(d)}$이다.`,

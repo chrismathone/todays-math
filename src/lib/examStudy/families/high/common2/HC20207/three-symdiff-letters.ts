@@ -1,6 +1,6 @@
 /**
  * HC20207 T2 — A={p, q, a+d}, B={q, a²}, C={p, r} 에서 (A△B)△C={e, r} 일 때 모든 정수 a 의 값의 합을 구하는 과정
- * (심화상 서술형 · 묶음 S).
+ * (심화중 서술형 · 묶음 S — 검토 HC20207a 나-7 로 심화상에서 내림).
  * 얽힘 하나: (A△B)△C 는 홀수 개의 집합에 든 원소의 집합이다 — p 는 A, C 에, q 는 A, B 에 들어 빠지고 r 은 C 에만 들어 남는다.
  * 그래서 e 는 A 의 a+d 이거나 B 의 a² 이다(경우 둘). 얽힘 둘: 구한 a 를 되넣으면 a+d · a² 이 p, q 와 겹쳐 집합이 바뀌므로
  * 세 집합을 다시 세어 확인해야 한다. e=s², d 는 s 나 −s 에 더해 p 나 q 가 되도록 고른다.
@@ -48,17 +48,18 @@ export function partsT2(s: number, d: number, p: number, q: number, r: number) {
   };
 }
 /** 발문의 여덟 수 [A 의 p, q, d · B 의 q · C 의 p, r · 결과 둘] 에서 정수 a 를 하나씩 넣어 본 합 */
-function solveT2([p, q, d, q2, p2, r, w1, w2]: readonly number[]) {
+function hitsT2([p, q, d, q2, p2, r, w1, w2]: readonly number[]) {
   const want = norm([w1!, w2!]).join();
-  let total = 0;
+  const hits: number[] = [];
   for (let a = -40; a <= 40; a += 1) {
     const A = norm([p!, q!, a + d!]);
     const B = norm([q2!, a * a]);
     const C = norm([p2!, r!]);
-    if (sym(sym(A, B), C).join() === want) total += a;
+    if (sym(sym(A, B), C).join() === want) hits.push(a);
   }
-  return total;
+  return hits;
 }
+const solveT2 = (v: readonly number[]) => hitsT2(v).reduce((s, a) => s + a, 0);
 const slotsOf = (s: number, d: number, p: number, q: number, r: number) => [
   p,
   q,
@@ -72,7 +73,7 @@ const slotsOf = (s: number, d: number, p: number, q: number, r: number) => [
 export const threeSymdiffLetters = spec<A>({
   key: "three-symdiff-letters",
   format: "서술형",
-  difficulty: "심화상",
+  difficulty: "심화중",
   title: "세 집합의 대칭차집합에서 문자 원소 정하기",
   ability: "reasoning",
   plan: "(A△B)△C 를 홀수 개의 집합에 든 원소로 읽어 상수 가운데 빠지는 것과 남는 것을 가르고, e 가 a+d 인지 a² 인지로 경우를 나누어 a 의 후보를 구한 뒤 되넣어 확인한다.",
@@ -130,7 +131,11 @@ export const threeSymdiffLetters = spec<A>({
     twin: (s, d, p, q, r) => `${s}:${d}:${partsT2(s, d, p, q, r).keep.join()}`,
     same: (s, d, p, q, r) => {
       const t = partsT2(s, d, p, q, r);
-      return [`T2:${s}:${d}:${t.keep.includes(t.c1) ? 1 : 0}`];
+      // symdiff-letters-cases 와 나누어 쓰는 열쇠(검토 HC20207a 나-4 · 162 와 242)
+      return [
+        `T2:${s}:${d}:${t.keep.includes(t.c1) ? 1 : 0}`,
+        `HL:${s}:${d}:${t.keep.join()}`,
+      ];
     },
     // 묶음 S 의 바탕(홀짝으로 읽기)만 하고 되넣지 않은 답
     drop: (s, d, p, q, r) => `$${partsT2(s, d, p, q, r).errors.noCheck}$`,
@@ -147,7 +152,7 @@ export const threeSymdiffLetters = spec<A>({
     const show = (a: number) => {
       const x = setsT2(a, d, p, q, r);
       const got = resultOf(a, d, p, q, r);
-      return `$a=${a}$이면 $A=${rosterTex(x.A)}$, $B=${rosterTex(x.B)}$이므로 $(A\\triangle B)\\triangle C=${rosterTex(got)}$${t.keep.includes(a) ? "이다." : "이므로 버린다."}`;
+      return `$a=${a}$이면 $A=${rosterTex(x.A)}$, $B=${rosterTex(x.B)}$이므로 $(A\\triangle B)\\triangle C=${rosterTex(got)}$${t.keep.includes(a) ? "이다." : "이고, 이는 주어진 집합과 다르다. 따라서 이 값은 버린다."}`;
     };
     return {
       branch: t.keep.includes(t.c1)
@@ -160,7 +165,7 @@ export const threeSymdiffLetters = spec<A>({
           `$(A\\triangle B)\\triangle C$는 홀수 개의 집합에 든 원소의 집합이다. $${p}$는 $A$, $C$에, $${q}$는 $A$, $B$에 들어 빠지고, $${r}$은 $C$에만 들어 남는다. 따라서 $${t.e}$는 $A$의 원소 $a+${d}$이거나 $B$의 원소 $a^2$이다.`,
           "상수 가운데 빠지는 것은 맞게 골랐으나 까닭을 쓰지 않았다.",
           "$A\\triangle B$를 먼저 구한 뒤 $C$와의 대칭차집합을 구해도 된다.",
-          "$A\\triangle B$만 구하고 $C$와의 연산을 빠뜨렸다.",
+          "$A\\triangle B$만 구하고 $C$와의 연산을 빠뜨려 조건을 만족시키는 $a$가 없다고 했다.",
           undefined,
           { points: 2, evidence: "든 집합의 수의 홀짝과 빠지는 상수" },
         ],
@@ -181,14 +186,14 @@ export const threeSymdiffLetters = spec<A>({
           { points: 1, evidence: `$a=${s}$, $a=${-s}$` },
         ],
         [
-          `${t.cands.map(show).join(" ")} 따라서 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이고, 그 합은 $${sumTex(t.keep)}=${t.value}$이다.`,
+          `${t.cands.map(show).join(" ")} 따라서 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이다.`,
           "되넣어 보았으나 한 값의 $(A\\triangle B)\\triangle C$를 잘못 구했다.",
           "후보마다 원소가 든 집합의 수만 세어도 된다.",
           `구한 값을 되넣어 확인하지 않고 모두 더했다(답 $${E.noCheck}$).`,
           undefined,
           { points: 2, evidence: "후보마다 되넣은 세 집합과 버린 값" },
         ],
-        `구하는 값은 $${t.value}$이다.`,
+        `따라서 구하는 값은 $${sumTex(t.keep)}=${t.value}$이다.`,
       ],
     };
   },
@@ -200,6 +205,7 @@ export const threeSymdiffLetters = spec<A>({
     const e = [w1, w2].find((x) => x !== r && x !== p && x !== q);
     need(e !== undefined);
     const s = Math.round(Math.sqrt(e!));
-    return res(solveT2(v), [r!], [e! - d!], [s], [solveT2(v)]);
+    // 되넣어 남는 값 가운데 가장 작은 것 — 기준 4 의 «따라서 a 의 값은 …»에 있다
+    return res(solveT2(v), [r!], [e! - d!], [s], [Math.min(...hitsT2(v))]);
   },
 });

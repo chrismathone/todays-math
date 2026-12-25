@@ -81,11 +81,18 @@ export const symdiffSubsetCount = spec<A>({
         choose(c + g + o, k - f),
       ];
       if (slip.includes(v)) return "잘못해도 같음";
+      // X 의 원소의 수를 1 바꾸어도 조합의 수가 같으면(₅C₂=₅C₃) 변조 시험이 못 가른다
+      if (k > 0 && (value(f, c, g, k + 1) === v || value(f, c, g, k - 1) === v))
+        return "원소의 수를 바꾸어도 같음";
       return false;
     },
     count: 10,
     twin: (f, c, g, o, k) => `${f}:${c}:${g}:${o}:${k}`,
-    same: (f, c, g, o, k) => [`H5:${f}:${c}:${g}:${o}:${k}`],
+    // 답을 정하는 값은 꼭 드는 원소의 수 · B 의 원소의 수 · X 의 원소의 수다 — 쓰이지 않는 칸은 열쇠에서 뺀다(검토 HC20207a 나-4)
+    same: (f, c, g, o, k) => [
+      `H5:${f}:${c}:${g}:${o}:${k}`,
+      `H5u:${f}:${c + g}:${k}`,
+    ],
     // 묶음 X 의 바탕(원소마다 A 와 같은지 다른지)에서 B 밖도 자유로 본 답
     drop: (f, c, g, o, k) => `$${choose(f + c + g + o, k)}$`,
   },

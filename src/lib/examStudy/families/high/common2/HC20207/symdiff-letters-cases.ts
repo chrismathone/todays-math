@@ -63,8 +63,8 @@ export function partsH4(
   };
 }
 /** 발문의 여덟 수 [A 의 p, q, d · B 의 q, r · A△B 의 셋]에서 정수 a 를 하나씩 넣어 본 합 */
-function solveH4([p, q, d, q2, r, ...w]: readonly number[]) {
-  let total = 0;
+function hitsH4([p, q, d, q2, r, ...w]: readonly number[]) {
+  const hits: number[] = [];
   for (let a = -40; a <= 40; a += 1) {
     const A = norm([p, q, a + d]);
     const B = norm([q2, a * a, r]);
@@ -72,10 +72,11 @@ function solveH4([p, q, d, q2, r, ...w]: readonly number[]) {
       ...A.filter((x) => !B.includes(x)),
       ...B.filter((x) => !A.includes(x)),
     ].sort((x, y) => x - y);
-    if (s.join() === norm(w).join()) total += a;
+    if (s.join() === norm(w).join()) hits.push(a);
   }
-  return total;
+  return hits;
 }
+const solveH4 = (v: readonly number[]) => hitsH4(v).reduce((s, a) => s + a, 0);
 const slotsOf = (s: number, sg: number, q: number, p: number, r: number) => {
   const t = partsH4(s, sg, q, p, r);
   return [p, q, t.d, q, r, ...t.want];
@@ -145,7 +146,11 @@ export const symdiffLettersCases = spec<A>({
     },
     same: (s, sg, q, p, r) => {
       const t = partsH4(s, sg, q, p, r);
-      return [`H4:${s}:${sg}:${t.d}:${t.keep.includes(t.c1) ? 1 : 0}`];
+      // 답을 정하는 값(e 의 제곱근 · 더한 수 · 남는 값)이 같으면 T2 와도 같은 문항이다(검토 HC20207a 나-4 · 162 와 242)
+      return [
+        `H4:${s}:${sg}:${t.d}:${t.keep.includes(t.c1) ? 1 : 0}`,
+        `HL:${s}:${t.d}:${t.keep.join()}`,
+      ];
     },
     // 묶음 L 의 바탕(후보 구하기)만 하고 되넣지 않은 답
     drop: (s, sg, q, p, r) => `$${partsH4(s, sg, q, p, r).errors.noCheck}$`,
@@ -163,7 +168,7 @@ export const symdiffLettersCases = spec<A>({
     const B = (a: number) => norm([q, a * a, r]);
     const show = (a: number) => {
       const x = sym(A(a), B(a));
-      return `$a=${a}$이면 $A=${rosterTex(A(a))}$, $B=${rosterTex(B(a))}$이므로 $A\\triangle B=${rosterTex(x)}$${t.keep.includes(a) ? "이다." : "이므로 버린다."}`;
+      return `$a=${a}$이면 $A=${rosterTex(A(a))}$, $B=${rosterTex(B(a))}$이므로 $A\\triangle B=${rosterTex(x)}$${t.keep.includes(a) ? "이다." : "이고, 이는 주어진 집합과 다르다. 따라서 이 값은 버린다."}`;
     };
     return {
       branch: "경우 1 의 값과 음의 근이 남음",
@@ -189,14 +194,14 @@ export const symdiffLettersCases = spec<A>({
           { points: 1, evidence: `$a=${s}$, $a=${-s}$` },
         ],
         [
-          `${t.cands.map(show).join(" ")} 따라서 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이고, 그 합은 $${sumTex(t.keep)}=${t.value}$이다.`,
+          `${t.cands.map(show).join(" ")} 따라서 $a$의 값은 ${t.keep.map((a) => `$${a}$`).join(", ")}이다.`,
           "되넣어 보았으나 한 값의 $A\\triangle B$를 잘못 구했다.",
           "$A\\triangle B$에 들지 않아야 하는 원소가 두 집합에 모두 드는지만 따져도 된다.",
           `구한 값을 되넣어 확인하지 않고 모두 더했다(답 $${e.noCheck}$).`,
           undefined,
           { points: 3, evidence: "후보마다 되넣은 $A$, $B$와 버린 값" },
         ],
-        `구하는 값은 $${t.value}$이다.`,
+        `따라서 구하는 값은 $${sumTex(t.keep)}=${t.value}$이다.`,
       ],
     };
   },
@@ -208,6 +213,7 @@ export const symdiffLettersCases = spec<A>({
     const e = w.find((x) => x !== p && x !== r && x !== q && x !== q2);
     need(e !== undefined);
     const s = Math.round(Math.sqrt(e!));
-    return res(solveH4(v), [e! - d], [s], [solveH4(v)]);
+    // 되넣어 남는 값 가운데 가장 작은 것 — 기준 3 의 «따라서 a 의 값은 …»에 있다
+    return res(solveH4(v), [e! - d], [s], [Math.min(...hitsH4(v))]);
   },
 });

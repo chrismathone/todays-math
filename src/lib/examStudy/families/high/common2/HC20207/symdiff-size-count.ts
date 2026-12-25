@@ -97,7 +97,11 @@ export const symdiffSizeCount = spec<A>({
     },
     count: 10,
     twin: (f, c, g, _o, m, k) => `${f}:${c}:${g}:${m}:${k}`,
-    same: (f, c, g, _o, m, k) => [`M4:${f}:${c}:${g}:${m}:${k}`],
+    // 답을 정하는 값은 A∩B · B−A 의 개수와 고르는 두 수 i, j 다(검토 HC20207a 나-4 · 191 과 194)
+    same: (f, c, g, _o, m, k) => [
+      `M4:${f}:${c}:${g}:${m}:${k}`,
+      `M4u:${c}:${g}:${ijOf(f, c, g, m, k)?.join(",")}`,
+    ],
     // 묶음 X 의 바탕(원소마다 A 와 같은지 다른지)만 하고 n(X) 조건을 쓰지 않은 값
     drop: (f, c, g, _o, m, k) => `$${partsM4(f, c, g, m, k).errors.diffOnly}$`,
   },

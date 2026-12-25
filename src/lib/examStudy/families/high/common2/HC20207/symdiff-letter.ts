@@ -48,7 +48,14 @@ export function wrongsA4(
   const p = partsA4(k1, k2, t, side);
   return [
     [p.r, `구한 값을 되넣어 확인하지 않고 $a=${p.r}$을 골랐다.`],
-    [1, "두 근을 모두 답으로 보아 더했다."],
+    // «두 근의 합 1» 은 늘 같은 보기라 절반에만 둔다(검토 HC20207a 가-7) — 나머지 절반은 k₂ 를 a+d 로 본 값
+    ...((k1 + k2 + t) % 2 === 0
+      ? ([[1, "두 근을 모두 답으로 보아 더했다."]] as [number, string][])
+      : []),
+    [
+      k2 - p.d,
+      `$A\\triangle B$에 없는 $${k2}$를 $a+${p.d}$로 보아 $a=${k2 - p.d}$를 얻었다.`,
+    ],
     [
       -p.keep,
       `$a^2-a-${p.d}=0$의 인수분해에서 부호를 틀려 $a=${-p.keep}$을 얻었다.`,
@@ -133,7 +140,7 @@ export const symdiffLetter = spec<A>({
       const s = sym(p.A(a), p.B(a));
       return a === p.keep
         ? `$a=${a}$이면 $A=${rosterTex(p.A(a))}$, $B=${rosterTex(p.B(a))}$이므로 $A\\triangle B=${rosterTex(s)}$이다.`
-        : `$a=${a}$이면 $a^2=${p.m}$이므로 $A=${rosterTex(p.A(a))}$, $B=${rosterTex(p.B(a))}$이고 $A\\triangle B=${rosterTex(s)}$이므로 조건에 맞지 않는다.`;
+        : `$a=${a}$이면 $a^2=${p.m}$이므로 $A=${rosterTex(p.A(a))}$, $B=${rosterTex(p.B(a))}$이고 $A\\triangle B=${rosterTex(s)}$이므로 $A\\triangle B\\neq ${rosterTex(norm([k1, p.m]))}$이다.`;
     };
     return {
       branch: p.r > 0 ? "버리는 근이 양수" : "버리는 근이 음수",

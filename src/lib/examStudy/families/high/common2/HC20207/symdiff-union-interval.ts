@@ -111,6 +111,10 @@ export const symdiffUnionInterval = spec<A>({
     same: (al, be, c, form) => [
       `A5:${form}:${be - al}:${c}`,
       `A5p:${al}:${be}`,
+      // a 가 자연수라 왼쪽 끝이 쓰이지 않으면 남는 식(a−c 와 β)만으로 정해진다 — 그것이 같으면 같은 문항(검토 HC20207a 가-1 · 88 과 96)
+      ...(form >= 2 && ends(al, be, c, form === 2)[0]! < 1
+        ? [`A5u:${form}:${be}:${c}`]
+        : []),
     ],
     // 묶음 I 의 바탕(A∩B=∅ 로 바꾸기)은 하고 끝의 등호를 거꾸로 본 답
     drop: (al, be, c, form) => `$${value(al, be, c, [1, 0, 3, 2][form])}$`,
@@ -154,8 +158,8 @@ export const symdiffUnionInterval = spec<A>({
         (() => {
           const [lo, hi] = ends(al, be, c, closed);
           return lo >= 1
-            ? `이 범위의 자연수는 $${lo}$부터 $${hi}$까지이므로 자연수 $a$의 개수는 $${v}$이다.`
-            : `$a$는 자연수이므로 $1$부터 $${hi}$까지이고, 자연수 $a$의 개수는 $${v}$이다.`;
+            ? `이 범위의 자연수는 ${hi - lo === 1 ? `$${lo}$, $${hi}$이므로` : `$${lo}$부터 $${hi}$까지이므로`} 자연수 $a$의 개수는 $${v}$이다.`
+            : `$a$는 자연수이므로 ${hi === 2 ? "$1$, $2$이고" : `$1$부터 $${hi}$까지이고`}, 자연수 $a$의 개수는 $${v}$이다.`;
         })(),
       ],
     };

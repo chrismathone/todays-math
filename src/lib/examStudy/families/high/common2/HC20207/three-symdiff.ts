@@ -98,7 +98,7 @@ export const threeSymdiff = spec<A>({
   bundle: "S",
   figure: { only: "세 원의 각 칸에 적힌 원소" },
   prompt:
-    "두 집합 $X$, $Y$에 대하여 $X\\triangle Y=(X-Y)\\cup(Y-X)$라 하자. 그림과 같이 전체집합 $U$의 세 부분집합 $A$, $B$, $C$를 벤다이어그램으로 나타냈을 때, 집합 $(A\\triangle B)\\triangle C$를 원소나열법으로 나타낸 것은?",
+    "두 집합 $X$, $Y$에 대하여 $X\\triangle Y=(X-Y)\\cup(Y-X)$라 하자. 다음 그림은 전체집합 $U$의 세 부분집합 $A$, $B$, $C$의 각 칸에 속하는 원소를 모두 나타낸 것이다. 집합 $(A\\triangle B)\\triangle C$를 원소나열법으로 나타낸 것은?",
   args: [],
   more: {
     domain:

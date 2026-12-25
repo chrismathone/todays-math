@@ -1,5 +1,5 @@
 /**
- * HC20207 H1 — Aₖ 를 k 의 배수의 집합이라 할 때 Aₐ∩Aₙ=A_L 을 만족시키는 자연수 n 의 개수 · 합(심화하 단답형 · 묶음 M).
+ * HC20207 H1 — Aₖ 를 k 의 배수의 집합이라 할 때 Aₐ∩Aₙ=A_L 을 만족시키는 자연수 n 의 개수 · 합(심화하 단답형 · 묶음 G — 검토 HC20207a 나-6 으로 M 에서 옮김).
  * Aₐ∩Aₙ 은 a 와 n 의 최소공배수의 배수의 집합이므로 조건은 «a 와 n 의 최소공배수가 L». 소인수마다 지수로 나눈다:
  * a 의 지수가 L 보다 작은 소인수는 n 이 L 의 지수를 꼭 가지고(고정), 같은 소인수는 n 의 지수가 0 ~ 그 지수(자유)이다.
  *
@@ -46,7 +46,7 @@ export const lcmPartnerCount = spec<A>({
   why: "a 의 지수가 L 보다 작은 소인수는 n 이 채워야 하고, 이미 같은 소인수는 n 의 지수가 그 이하면 된다 — 곱이 L 인 것만 보면 경우를 빠뜨린다.",
   concepts: [2, 4],
   pre: [LCM, LCM_MULTIPLES],
-  bundle: "M",
+  bundle: "G",
   prompt: ASK.map(
     (w) =>
       `자연수 $k$의 배수 전체의 집합을 $A_{k}$라 하자. $A_{@}\\cap A_{n}=A_{@}$인 모든 자연수 $n$의 ${w} 구하시오.`,
@@ -112,7 +112,7 @@ export const lcmPartnerCount = spec<A>({
             .sort()
             .join("|")}`,
     ],
-    // 묶음 M 의 바탕(교집합 → 최소공배수)만 하고 소인수마다 나누지 않은 풀이: 곱이 L 이라 보아 n=L/a 하나
+    // 묶음 G 의 바탕(교집합 → 최소공배수)만 하고 소인수마다 나누지 않은 풀이: 곱이 L 이라 보아 n=L/a 하나
     drop: (a, L, form) => `$${of([L / a], form)}$`,
   },
   make(a, L, form) {
@@ -129,12 +129,12 @@ export const lcmPartnerCount = spec<A>({
       answer: `$${of(ns, form)}$`,
       steps: [
         `$A_{${a}}\\cap A_{n}$은 $${a}$와 $n$의 공배수의 집합이고, 공배수는 최소공배수의 배수이므로 조건은 $${a}$와 $n$의 최소공배수가 $${L}$인 것이다.`,
-        `$${a}=${factorTex(a)}$, $${L}=${factorTex(L)}$이므로 $n$은 $${L}$의 약수이다.`,
+        `$${a}=${factorTex(a)}$, $${L}=${factorTex(L)}$이므로 $n$은 $${L}$의 양의 약수이다.`,
         `$${fixed.map(([p]) => p).join("$, $")}$의 지수는 $${a}$가 $${L}$보다 작으므로 $n$이 ${fixed.map(([p, e]) => `$${pow(p, e)}$`).join(", ")}을 꼭 가져야 한다. $${free.map(([p]) => p).join("$, $")}$의 지수는 $${a}$가 이미 $${L}$과 같으므로 $n$의 지수는 그 이하이면 된다.`,
-        `따라서 $n$은 $${base}\\times$(${free.map(([p, e]) => `$${pow(p, e)}$`).join(" × ")}의 약수) 꼴이고, ${listMath(ns)}이다.`,
+        `따라서 $n$은 $${free.reduce((s, [p, e]) => s * p ** e, 1)}$의 양의 약수에 $${base}$를 곱한 수이고, ${listMath(ns)}이다.`,
         form
           ? `모든 $n$의 합은 $${sumTex(ns)}=${sum(ns)}$이다.`
-          : `따라서 $n$의 개수는 $${ns.length}$이다.`,
+          : `$n$의 개수는 $${ns.length}$이다.`,
       ],
     };
   },

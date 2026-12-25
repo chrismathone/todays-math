@@ -1,6 +1,6 @@
 /**
  * HC20207 M1 — A={p, q, a²}, B={q, b+e, a+d} 에서 A∩B={q, t} 와 A△B={p, u} 가 함께 주어질 때 정수 a, b 와 a+b 를
- * 구하는 과정(심화중 서술형 · 묶음 L). t=s², d=u+s.
+ * 구하는 과정(심화하 서술형 · 묶음 L — 검토 HC20207a 나-7 로 심화중에서 내림). t=s², d=u+s.
  * A∩B 에서 t 는 A 의 원소이므로 a²=t, a=±s. a=s 이면 a+d=u+2s 라 B 에 u 가 들 자리가 없다 — A∩B 만 맞추고
  * A△B 에 되넣으면 버려진다. a=−s 이면 a+d=u 이고, A∩B 의 t 가 B 에 들려면 b+e=t 다.
  *
@@ -70,7 +70,7 @@ const slotsOf = (s: number, u: number, e: number, p: number, q: number) => {
 export const symdiffTwoConditions = spec<A>({
   key: "symdiff-two-conditions",
   format: "서술형",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "교집합과 대칭차집합이 함께 주어질 때 문자 둘",
   ability: "reasoning",
   plan: "A∩B 로 a² 의 값을 정해 a 의 후보를 구하고, 후보마다 B 의 원소를 맞추어 b 를 구한 뒤 A△B 에 되넣어 맞지 않는 후보를 버린다.",
@@ -130,13 +130,17 @@ export const symdiffTwoConditions = spec<A>({
     // 갈래가 하나라 고르는 쪽이 절반(다섯)에서 멈춘다
     count: 10,
     twin: (s, _u, e) => `${s}:${e}`,
-    same: (s, _u, e) => [`M1:${s}:${e}`],
+    // 답을 정하는 값(a² · a 에 더한 수 · 버릴 값 · 남는 값)이 같으면 같은 문항이다(검토 HC20207a 나-4 · 209 · 211 · 212)
+    same: (s, u, e) => [`M1:${s}:${e}`, `M1u:${s}:${partsM1(s, u, e).d}`],
     // 묶음 L 의 바탕(후보 구하기)만 하고 A△B 에 되넣지 않은 답
     drop: (s, u, e) => `$${partsM1(s, u, e).errors.oneCond}$`,
     audit: (s, u, e) => {
       const m = partsM1(s, u, e);
       for (const [name, v] of Object.entries(m.errors))
         if (v === m.value) return `오류 «${name}»의 수가 정답과 같다`;
+      // B 를 먼저 정한 풀이가 버리는 a(a+d=t 의 근)의 제곱이 t 이면 그 풀이의 까닭이 서지 않는다
+      if ((m.t - m.d) ** 2 === m.t)
+        return "B 를 먼저 정한 풀이에서 버릴 값이 서지 않는다";
       return false;
     },
   },
@@ -155,7 +159,7 @@ export const symdiffTwoConditions = spec<A>({
         [
           `$a^2=${m.t}$이므로 $a=${s}$ 또는 $a=${-s}$이다.`,
           "",
-          "$A\\cup B=(A\\triangle B)\\cup(A\\cap B)$로 $B$를 먼저 정해도 된다.",
+          `$B=${rosterTex(Bn)}$임을 먼저 보이고 $a+${m.d}$가 $${m.t}$ 또는 $${u}$임을 보여도 된다.`,
           `$a=${s}$만 구했다(답 $${E.root}$).`,
           undefined,
           { points: 1, evidence: `$a=${s}$, $a=${-s}$` },
@@ -163,7 +167,7 @@ export const symdiffTwoConditions = spec<A>({
         [
           `$a=${s}$이면 $a+${m.d}=${m.w}$이다. $${m.t}$이 $B$에 들려면 $b+${e}=${m.t}$이다. 이때 $B=${rosterTex(Bs)}$, $A\\triangle B=${rosterTex(sym(A, Bs))}$이므로 $a=${s}$는 버린다.`,
           `$a=${s}$일 때 $B$는 구했으나 $A\\triangle B$와 견주지 않았다.`,
-          `$B=${rosterTex(Bn)}$에 $${m.w}$이 없음을 보여도 된다.`,
+          `$B$를 먼저 정했으면 $a+${m.d}=${m.t}$에서 $a=${m.t - m.d}$를 얻고 $a^2=${(m.t - m.d) ** 2}$이 $A\\cap B$에 맞지 않아 버려도 된다.`,
           `$A\\cap B$만 확인하고 $a=${s}$도 남겼다(답 $${E.oneCond}$).`,
           undefined,
           { points: 2, evidence: `$a+${m.d}=${m.w}$와 버린 까닭` },

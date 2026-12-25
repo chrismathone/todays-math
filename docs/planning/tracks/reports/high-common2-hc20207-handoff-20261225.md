@@ -3,45 +3,46 @@
 가지 `chrismathone/bank-high-common2-base-20261224`(공통수학2 한 세션)이다. 폴더는 `src/lib/examStudy/families/high/common2/HC20207/`, 설계는
 [`high-common2-hc20207-design-20261225.md`](high-common2-hc20207-design-20261225.md)(29유형)다. 공용 파일은 고치지 않았다(M3 가 `../HC20205/boxes` 를 가져다 쓴다).
 
-## 1. 지금 문항 — 29유형 245문항(차시 검사 흠 없음 · 2026-12-25 닫음 · 독립 검토 전)
+## 1. 지금 문항 — 29유형 239문항(차시 검사 흠 없음 · 2026-12-25 첫 검토 HC20207a 고침 반영)
 
-- 앞 52문항(B1 ~ B6 · 처음 기준선)은 글자까지 그대로다(행 덤프 맞대기 «같음 52 · 바뀜 0 · 빠짐 0»).
+- 첫 검토(245문항 전부 — 앞 52문항도 독립 검토를 받은 적이 없어 함께 보았다)의 결정대로 고쳤다. 앞 52문항도 글자를 지키지 않는다.
+  고치기 전(afad2ad83)과 행 덤프 맞대기: «같음 55 · 바뀜 63 · 빠짐 127 · 새것 121». 재검토는 바뀐 문항만 본다.
 - `highCourseItems` 의 HC20207 시험 14개를 통과한다. 첫 시험(«범위»)이 차시 전체를 지으므로 유형마다 `each` · `test` 를 빠르게 둔다(M1 이 54초 걸려 고친 적 있다).
-- 서술형 여섯의 풀이 높이: B5 165.1 · A7 138.4 · H4 159.9 · M1 150.2 · M6 170.7 · T2 195.8mm(모두 228.6mm 안).
+- 서술형 여섯의 풀이 높이: B5 165.1 · A7 169.4 · H4 159.9 · M1 150.4 · M6 186.3 · T2 196.0mm(모두 228.6mm 안).
 
 | 유형 | 파일 | 문항 | 설계와 다른 것 · 비고 |
 |---|---|---|---|
-| B1 기객 | `multiple-cap-lcm.ts` | 10 | |
-| B2 기단 | `divisor-cap-gcd.ts` | 10 | |
-| B3 기객 | `symdiff-roster.ts` | 10 | |
-| B4 기단 · 벤 | `symdiff-venn-sum.ts` | 10 | |
-| B5 기서 | `multiple-ops-explain.ts` | 7 | |
-| B6 기객 · 벤 | `symdiff-shade-expression.ts` | 5 | 빗금 꼴이 적어 다섯 |
+| B1 기객 | `multiple-cap-lcm.ts` | 10 | 두 수의 곱 · 세 번째 공배수를 오답에 더함 · ⑤ 정답 면제(오답이 모두 정답보다 작게 서지 못한다) |
+| B2 기단 | `divisor-cap-gcd.ts` | 10 | 같은 두 수를 합과 개수로 한 번씩 묻지 않는다(열쇠 = 두 수의 쌍) |
+| B3 기객 | `symdiff-roster.ts` | 10 | 조건의 열쇠에서 n 을 뺌(11 · 14) |
+| B4 기단 · 벤 | `symdiff-venn-sum.ts` | 10 | 원 밖의 원소는 둘까지(공용 `venn.ts` 의 자리 — 총괄 허락) · 두 합이 같은 것 거름 |
+| B5 응서 | `multiple-ops-explain.ts` | 7 | 난도를 기본에서 응용으로 |
+| B6 기객 · 벤 | `symdiff-shade-expression.ts` | 5 | 빗금 꼴이 적어 다섯 · 발문 «다음 그림은 … 벤다이어그램이다» |
 | A1 응단 | `cap-subset-count.ts` | 7 | |
 | A2 응단 | `union-in-multiple.ts` | 6 | |
 | A3 응객 | `divisor-multiple-mix.ts` | 10 | 묶음을 X 가 아니라 D 로 |
-| A4 응객 | `symdiff-letter.ts` | 8 | |
-| A5 응단 | `symdiff-union-interval.ts` | 10 | 답은 자연수의 개수 |
-| A6 응단 | `finite-three-multiples.ts` | 10 | |
-| A7 응서 | `new-operation-explain.ts` | 10 | 연산 하나를 두 번 쓴다 |
-| H1 심하단 | `lcm-partner-count.ts` | 10 | |
-| H2 심하단 | `gcd-partner-count.ts` | 10 | |
-| H3 심하객 | `sandwich-multiple.ts` | 10 | 묶음 U 하나 · ⑤ 정답 면제(총괄) |
-| H4 심하서 | `symdiff-letters-cases.ts` | 5 | 갈래 하나라 절반에서 멈춤 |
-| H5 심하단 | `symdiff-subset-count.ts` | 9 | `idle`(원소를 같은 칸의 다른 수로 바꾸어도 개수가 같다) |
-| H6 심하객 · 벤 | `three-symdiff.ts` | 5 | 칸마다 한 자리 수 하나 · 밖의 칸은 열쇠에서 뺌 |
-| M1 심중서 | `symdiff-two-conditions.ts` | 5 | 갈래 하나라 절반 |
+| A4 응객 | `symdiff-letter.ts` | 9 | 보기 «1»(두 근의 합)은 절반에만 · 정답 ③ 하나 |
+| A5 응단 | `symdiff-union-interval.ts` | 10 | 답은 자연수의 개수 · 왼쪽 끝이 안 쓰이면 열쇠에 쓰이는 끝만 |
+| A6 응단 | `finite-three-multiples.ts` | 10 | (Aₘ−Aₙ)∩Aₚ 를 (Aₘ∩Aₚ)−Aₙ 의 열쇠로 읽음 |
+| A7 응서 | `new-operation-explain.ts` | 10 | 묻는 꼴 둘: (A⊙B)⊙B 다섯 · (A⊙B)⊙Aᶜ 다섯(A∩B≠∅) |
+| H1 심하단 | `lcm-partner-count.ts` | 10 | 묶음 G |
+| H2 심하단 | `gcd-partner-count.ts` | 10 | 묶음 G |
+| H3 심하객 | `sandwich-multiple.ts` | 10 | 묶음 G · 정답 ① 하나를 맨 앞에 둠 |
+| H4 심하서 | `symdiff-letters-cases.ts` | 5 | 갈래 하나라 절반에서 멈춤 · T2 와 열쇠를 나눔 |
+| H5 심하단 | `symdiff-subset-count.ts` | 5 | 열쇠 = 꼭 드는 원소의 수 · B 의 원소의 수 · X 의 원소의 수 · ₙC_r=ₙC_{r±1} 거름 |
+| H6 심하객 · 벤 | `three-symdiff.ts` | 5 | 칸마다 한 자리 수 하나 · 밖의 칸은 열쇠에서 뺌 · 발문 «각 칸에 속하는 원소를 모두» |
+| M1 심하서 | `symdiff-two-conditions.ts` | 5 | 갈래 하나라 절반 · 난도를 심화중에서 심화하로 |
 | M2 심중단 | `multiple-symdiff-finite.ts` | 10 | |
-| M3 심중객 | `new-operation-properties.ts` | 8 | 참인 것이 하나뿐인 셋이 둘뿐이라 ③ 정답 0 · «ㄴ, ㄷ» 꼴 뺌 |
-| M4 심중단 | `symdiff-size-count.ts` | 7 | `idle` |
-| M5 심중객 | `gcd-lcm-mixed.ts` | 10 | 큰 쪽 오답 둘을 더함(«이고 → 또는» · 첫 조건을 빠뜨림) |
+| M3 심중객 | `new-operation-properties.ts` | 7 | 연산이 같으면 보기 둘 이상 겹치지 않음 · «ㄴ, ㄷ» 꼴 뺌 |
+| M4 심중단 | `symdiff-size-count.ts` | 6 | `idle` · 열쇠 = A∩B · B−A 의 개수와 i, j |
+| M5 심하객 | `gcd-lcm-mixed.ts` | 9 | 묶음 G · 난도 심화하 · 남는 k 의 집합을 H3 와 나눈 열쇠 |
 | M6 심중서 | `symdiff-interval-explain.ts` | 10 | 발문에 A∩B≠∅ 를 더함(서로소인 두 구간도 맞아 답이 둘이었다) |
 | T1 심상단 | `gcd-lcm-pairs.ts` | 10 | 묶음 M 하나 |
-| T2 심상서 | `three-symdiff-letters.ts` | 5 | 갈래 하나(경우 1 의 값을 버리는 쪽은 오류가 정답과 같아 걸러진다)라 절반 |
-| T3 심상객 | `new-operation-three.ts` | 8 | 연산 넷 × 괄호 둘에서 멈춤 — (X∪Y)ᶜ 는 서로 다른 오답이 넷이 안 된다 |
+| T2 심중서 | `three-symdiff-letters.ts` | 5 | 갈래 하나라 절반 · 난도를 심화상에서 심화중으로 |
+| T3 심하객 | `new-operation-three.ts` | 8 | 연산 넷 × 괄호 둘에서 멈춤 · 난도를 심화상에서 심화하로 |
 | T4 심상단 | `symdiff-pair-count.ts` | 10 | `idle`(A, B 의 원소) |
 
-묶음의 문항 수(40 이하): X 36(H5 · M4 · M5 · T4) · M · D · S · L · I · N · E · F · U 모두 40 아래.
+묶음의 문항 수(40 이하): G 39(H1 · H2 · H3 · M5) · X 21(H5 · M4 · T4) · M · D · S · L · I · N · E · F · U 모두 40 아래.
 
 ## 2. 커밋(이 가지)
 
@@ -50,7 +51,10 @@ M1 ~ M4 2e710e179 · M1 속도 8f12f4771 · M5 · M6 4e3b0178f · T1 c2474ae43 �
 
 ## 3. 다음
 
-- 독립 검토: 닫을 때 새 193문항(B1 ~ B6 뒤)을 모아 한 번에 받는다(총괄 지시).
+- 첫 독립 검토(HC20207a)의 결정은 모두 반영했다 — 재검토는 바뀐 문항만 받는다.
+- 결정과 다르게 한 것: B1 은 ⑤ 정답이 서지 않아 면제로 두었다 · B4 원 밖 원소는 둘까지(공용 그림 파일을 고치지 않으려고) ·
+  H3 의 정답 ① 은 처음 고른 조건(48, 72, 27, 108)이 «오답이 정답과 같다»로 걸려 (60, 90, 16, 48)로 바꿨다 ·
+  서술형의 마지막 기준은 «따라서 a 의 값은 …»에서 끝나므로, 그 기준의 볼 값은 남는 a 가운데 가장 작은 것이다.
 - 판단이 같은 문항으로 열을 채우지 않았다 — 다섯 · 일곱 · 여덟에서 멈춘 유형은 위 표의 까닭 그대로 둔다.
 
 ## 4. 총괄 지시에서 지킬 것(이 차시에 받은 기준)

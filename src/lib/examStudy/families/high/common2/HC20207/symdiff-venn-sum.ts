@@ -17,30 +17,53 @@ type A = [number, string, string, string, string];
 const nums = (s: string) => (s ? s.split(",").map(Number) : []);
 const ASK = ["A\\triangle B", "(A\\triangle B)^{C}", "(A\\cup B)\\triangle B"];
 const NAME = ["A△B", "(A△B)ᶜ", "(A∪B)△B"];
-function regionB4(form: number, oa: string, ab: string, ob: string, out: string) {
+function regionB4(
+  form: number,
+  oa: string,
+  ab: string,
+  ob: string,
+  out: string,
+) {
   const [a, c, b, o] = [oa, ab, ob, out].map(nums);
   return [[...a, ...b], [...c, ...o], a][form].sort((x, y) => x - y);
 }
 /** 칸을 잘못 고른 합 — 교집합까지 넣음 · 원 밖을 빠뜨림 · (A∪B)△B 를 A△B 로 봄 */
-function slipB4(form: number, oa: string, ab: string, ob: string, _out: string) {
+function slipB4(
+  form: number,
+  oa: string,
+  ab: string,
+  ob: string,
+  _out: string,
+) {
   const [a, c, b] = [oa, ab, ob].map(nums);
   return [sum([...a, ...c, ...b]), sum(c), sum([...a, ...b])][form];
 }
-const keyB4 = (form: number, oa: string, ab: string, ob: string, out: string) => {
+const keyB4 = (
+  form: number,
+  oa: string,
+  ab: string,
+  ob: string,
+  out: string,
+) => {
   const n = [oa, ab, ob, out].map((s) => nums(s).length);
-  return form === 0 ? `0:${[n[0], n[2]].sort().join()}` : form === 1 ? `1:${n[1]}:${n[3]}` : `2:${n[0]}`;
+  return form === 0
+    ? `0:${[n[0], n[2]].sort().join()}`
+    : form === 1
+      ? `1:${n[1]}:${n[3]}`
+      : `2:${n[0]}`;
 };
 const PLAN: readonly A[] = [
   [0, "2,5", "3", "4,7", "1,6"],
-  [0, "1,6,8", "2,4", "3", "5,7"],
+  [0, "1,6,8", "2,4", "3", "5,9"],
   [0, "4,9", "1,6", "2,8,10", "3"],
   [0, "3", "5,8", "1,2,6", "4,7"],
   [1, "3,8", "2,4", "5,6", "1"],
-  [1, "2,7", "5,9", "1", "3,6,8"],
-  [1, "1,5", "4", "3,7", "2,8,9"],
+  // 원 밖의 원소는 둘까지 — 셋이면 이름표 A 밑에 붙어 A 의 원소처럼 읽힌다(검토 HC20207a 가-4 · 38 과 45)
+  [1, "2,7", "5,9", "1", "3,6"],
+  [1, "1,5", "4", "3,7", "2,8"],
   [1, "6", "1,3,7", "2,5", "4,8"],
   [2, "1,7", "3", "2,5", "4"],
-  [2, "4,6,9", "1,8", "3", "2,5"],
+  [2, "4,6,9", "1,8", "3", "2,7"],
   [2, "2,6", "5", "1,7", "3,9"],
   [2, "3,5,8,10", "6", "4", "1,7"],
 ];
@@ -72,7 +95,14 @@ export const symdiffVennSum = spec<A>({
       const all = [oa, ab, ob, out].flatMap(nums);
       if (new Set(all).size !== all.length) return "원소가 겹침";
       if (![oa, ab, ob, out].every((s) => nums(s).length)) return "빈 칸";
-      return slipB4(form, oa, ab, ob, out) === sum(regionB4(form, oa, ab, ob, out)) && "칸을 잘못 골라도 같음";
+      if (nums(out).length > 2) return "원 밖의 원소가 셋 이상";
+      // 칸을 거꾸로 골라(구하는 집합의 여집합) 더해도 같으면 칸을 읽지 않아도 맞는다(검토 HC20207a 가-4 · 44)
+      if (2 * sum(regionB4(form, oa, ab, ob, out)) === sum(all))
+        return "여집합의 합과 같음";
+      return (
+        slipB4(form, oa, ab, ob, out) ===
+          sum(regionB4(form, oa, ab, ob, out)) && "칸을 잘못 골라도 같음"
+      );
     },
     count: 10,
     twin: (form, oa, ab, ob, out) => keyB4(form, oa, ab, ob, out),
@@ -123,27 +153,50 @@ export const symdiffVennSum = spec<A>({
   },
   check(_slots, form, _choices, graph) {
     const read = graph.venn;
-    need(!!read && read.universe === "U" && read.sets.join() === "A,B" && read.layout === "meet", "네모 안 두 원이 아니다");
+    need(
+      !!read &&
+        read.universe === "U" &&
+        read.sets.join() === "A,B" &&
+        read.layout === "meet",
+      "네모 안 두 원이 아니다",
+    );
     const cell = (k: string) => (read!.cells[k] ?? []).map(Number);
     const U = ["A", "A,B", "B", ""].flatMap(cell);
     need(U.every(Number.isInteger) && new Set(U).size === U.length);
     const inA = new Set([...cell("A"), ...cell("A,B")]);
     const inB = new Set([...cell("A,B"), ...cell("B")]);
     // 원소마다 정의대로 판정한다(칸의 이름을 쓰지 않는다)
-    const symOf = (p: (x: number) => boolean, q: (x: number) => boolean, x: number) => p(x) !== q(x);
+    const symOf = (
+      p: (x: number) => boolean,
+      q: (x: number) => boolean,
+      x: number,
+    ) => p(x) !== q(x);
     const a = (x: number) => inA.has(x);
     const b = (x: number) => inB.has(x);
     const keep = U.filter((x) =>
-      form === 0 ? symOf(a, b, x) : form === 1 ? !symOf(a, b, x) : symOf((y) => a(y) || b(y), b, x),
+      form === 0
+        ? symOf(a, b, x)
+        : form === 1
+          ? !symOf(a, b, x)
+          : symOf((y) => a(y) || b(y), b, x),
     ).sort((x, y) => x - y);
     need(keep.length > 0);
-    return withGraph(res(keep.reduce((s, x) => s + x, 0), [E(keep.join("+"))]), {
-      venn: {
-        universe: "U",
-        sets: read!.sets,
-        layout: "meet",
-        cells: Object.entries(read!.cells).map(([k, items]) => ({ in: k ? k.split(",") : [], items })),
+    return withGraph(
+      res(
+        keep.reduce((s, x) => s + x, 0),
+        [E(keep.join("+"))],
+      ),
+      {
+        venn: {
+          universe: "U",
+          sets: read!.sets,
+          layout: "meet",
+          cells: Object.entries(read!.cells).map(([k, items]) => ({
+            in: k ? k.split(",") : [],
+            items,
+          })),
+        },
       },
-    });
+    );
   },
 });
