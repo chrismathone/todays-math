@@ -104,6 +104,16 @@ const branchOf = (p: ReturnType<typeof parts>) =>
 /** 오답 2: 위 끝이면 m 의 계수로 나누며 부등호를 안 뒤집음, 아래 끝이면 n 의 항을 넘기며 부호를 안 바꿈 */
 const slipOf = (x: Cond): Cond =>
   x.low ? { ...x, c: -x.c } : { ...x, low: true };
+/**
+ * 재검토 HC20103i-1: 기준 2 의 흔한 오류는 풀이에 실제로 있는 계산이어야 한다. m 의 계수가 양수면 m 에 대해 풀 때 음수로
+ * 나누는 일이 없으므로, 그때는 n 의 항을 이항하며 부호를 바꾸지 않은 실수로 쓴다. m 의 계수가 음수인 위 끝만 «음수로 나눌 때
+ * 부등호를 안 뒤집음»이다. 고르는 쪽은 옛 `slipOf` 로도 거르고(고른 조건이 그대로다), 이것으로도 정답과 다른지 본다.
+ */
+const divides = (x: Cond) => !x.low && x.b < 0;
+const realSlip = (x: Cond): Cond =>
+  divides(x) ? { ...x, low: true } : { ...x, c: -x.c };
+/** n 의 항(a·n)의 글 */
+const termN = (a: number) => `${a === 1 ? "" : a === -1 ? "-" : a}n`;
 
 function bad(...a: Args): string | false {
   const [ax, ay, bx, by, q, M, N] = a;
@@ -137,6 +147,16 @@ function bad(...a: Args): string | false {
     sum(
       rows(
         p.conds.map((x) => (x === p.at ? slipOf(x) : x)),
+        M,
+        N,
+      ),
+    ) === p.count
+  )
+    return "부등식을 잘못 푼 개수가 같다";
+  if (
+    sum(
+      rows(
+        p.conds.map((x) => (x === p.at ? realSlip(x) : x)),
         M,
         N,
       ),
@@ -282,32 +302,31 @@ export const quadrantPairs = spec<Args>({
     const onAxis = p.conds.find(
       (x) => Math.abs(edge[0] - x.c * edge[1]) < 1e-9,
     )!;
-    const slip = at.low
-      ? `${ineq(at)}에서 $${wr(at.a)}n$을 넘기며 부호를 바꾸지 않았다.`
-      : `${ineq(at)}을 풀며 양변을 $${at.s * at.b}$로 나눌 때 부등호의 방향을 바꾸지 않았다.`;
+    const slip = divides(at)
+      ? `${ineq(at)}을 풀며 양변을 $${at.b}$로 나눌 때 부등호의 방향을 바꾸지 않았다.`
+      : `${ineq(at)}에서 $${termN(at.a)}$을 이항하며 부호를 바꾸지 않았다.`;
     // 별책 한 쪽(약 228.6mm): 점 P 의 좌표(분수)와 분모가 양수라는 까닭은 배점 없는 줄에 두고, 채점 줄에는 세운 식 ·
     // 푼 범위 · 센 개수만 둔다.
     const steps: (string | Marked)[] = [
       `점 $${P("P")}$의 $x$좌표는 $${frac(bx, ax)}$, $y$좌표는 $${frac(by, ay)}$이다.`,
-      `$m+n>0$이므로 두 분자의 부호가 두 좌표의 부호와 같다.`,
       [
-        `점 $${P("P")}$가 제$${q}$사분면 위에 있으므로 ${ineq(cx)}, ${ineq(cy)}이다.`,
+        `$m+n>0$이므로 두 분자의 부호가 두 좌표의 부호와 같고, 점 $${P("P")}$가 제$${q}$사분면 위에 있으므로 ${ineq(cx)}, ${ineq(cy)}이다.`,
         "분모가 양수임을 보고 부호의 조건을 세웠으나 두 부등식 가운데 하나만 세웠다.",
-        "두 좌표의 부등식의 양변에 $m+n$을 곱해 세워도 된다.",
+        `두 좌표의 부등식의 양변에 $m+n$을 곱해 세워도 된다. 점 $${P("P")}$가 축 위에 올 때의 $m:n$을 구하고 그 비의 앞뒤에서 좌표의 부호를 따지거나, 순서쌍마다 점 $${P("P")}$의 좌표의 부호를 보아도 된다.`,
         `$m:n$을 거꾸로 놓아 $x$좌표의 분자를 $${lin2(ax, bx)}$로 썼다.`,
       ],
       [
         `${ineq(cx)}에서 $${bound(cx)}$이고, ${ineq(cy)}에서 $${bound(cy)}$이다.`,
         "두 부등식을 세웠으나 하나만 $m$에 대해 풀었다.",
-        "$n$에 대해 풀어 $n$의 범위로 나타내어도 된다.",
+        "$n$에 대해 풀어 $n$의 범위로 나타내어도 된다. 축 위에 올 때의 비와 $\\dfrac{m}{n}$을 견주거나, 두 부등식에 순서쌍을 하나씩 넣어 맞는지 확인해도 된다.",
         slip,
         undefined,
         { points: 3 },
       ],
       [
-        `$n=1, 2, \\cdots, ${N}$일 때 $${M}$ 이하의 자연수 $m$의 개수는 차례로 $${p.per.join(", ")}$이므로 모두 $${p.count}$개이다.`,
+        `$n=${Array.from({ length: N }, (_, i) => i + 1).join(", ")}$일 때 $${M}$ 이하의 자연수 $m$의 개수는 차례로 $${p.per.join(", ")}$이므로 모두 $${p.count}$개이다.`,
         "$n$의 값마다 $m$의 범위를 구했으나 개수를 끝까지 세지 못했다.",
-        "$m$의 값마다 $n$을 세거나, 순서쌍을 좌표평면의 격자점으로 나타내어 세어도 된다.",
+        "$m$의 값마다 $n$을 세거나, 순서쌍을 좌표평면의 격자점으로 나타내거나 하나씩 넣어 보아 세어도 된다.",
         `$${lin2(onAxis.b, onAxis.a)}=0$인 $(${edge[0]}, ${edge[1]})$처럼 점 $${P("P")}$가 축 위에 오는 순서쌍도 셌다.`,
         undefined,
         { points: 3 },
