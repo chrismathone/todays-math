@@ -11,6 +11,7 @@
 import { E, eq, n as num, need, res } from "../../check";
 import { spec, type Wrong } from "../../spec";
 import {
+  chordOnAxis,
   ft,
   gcd,
   general,
@@ -139,6 +140,7 @@ function solve(...g: Args) {
 
 function bad(...g: Args): string | false {
   const [br, h1, k1, R1, h2, k2, R2] = g;
+  if (chordOnAxis(h1, k1, R1, h2, k2, R2)) return "공통현이 좌표축";
   const s = solve(...g);
   if (s.b === 0 && s.a === 0) return "중심이 같음";
   if (!(s.half2 > 0)) return "공통현이 없음";
@@ -284,10 +286,10 @@ export const chordLength = spec<Args>({
     const got = core(p, q, form);
     need(got.half2 > 0, "공통현이 없습니다.");
     need(isInt(got.answer), "정수가 아닙니다.");
-    // 사실: 공통현의 방정식(좌변) · 첫 원의 중심과 공통현 사이의 거리의 제곱
+    // 사실: 공통현의 방정식(좌변) · r² − d²(공통현의 길이의 절반의 제곱)
     return res(num(got.answer), [
       E(`(${got.a})x+(${got.b})y+(${got.c})`),
-      eq("d^{2}", num(got.n1 * got.n1, got.s)),
+      eq("r^{2}-d^{2}", num(Math.round(got.L2), 4)),
     ]);
   },
 });

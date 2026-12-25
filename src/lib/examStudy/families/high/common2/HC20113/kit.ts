@@ -79,6 +79,20 @@ export const meetTwice = (
 };
 
 type Pair = readonly [number, number, number, number, number, number];
+/**
+ * 공통현이 좌표축 자체인 짝(상수항이 같고 x 또는 y 의 계수도 같다): 두 교점이 x² + Ax + C = 0 (또는 y 의) 근이라 다른 쪽 계수가
+ * 공통현의 길이 · 중점에 쓰이지 않는다(변조) — 길이를 다루는 유형은 뺀다.
+ */
+export const chordOnAxis = (
+  h1: number,
+  k1: number,
+  R1: number,
+  h2: number,
+  k2: number,
+  R2: number,
+) =>
+  h1 * h1 + k1 * k1 - R1 === h2 * h2 + k2 * k2 - R2 && (h1 === h2 || k1 === k2);
+
 const CIRCLES: (readonly [number, number, number])[] = span(-4, 4).flatMap(
   (h) => span(-4, 4).flatMap((k) => span(2, 30).map((R) => [h, k, R] as const)),
 );
