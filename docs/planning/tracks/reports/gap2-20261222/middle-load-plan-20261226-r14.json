@@ -1,0 +1,104 @@
+{
+  "label": "gap4-middle-20261226-r14",
+  "seedBase": 20261226,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "typeKeys": ["gap-20261222|연립방정식의 활용(가격, 개수, 증감, 도형)|M2-112"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "지수법칙",
+      "typeKeys": ["gap-20261222|지수법칙|M2-113"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "연립방정식의 활용(일, 속력)",
+      "typeKeys": ["gap-20261222|연립방정식의 활용(일, 속력)|M2-115"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "여러 가지 연립방정식의 풀이",
+      "typeKeys": ["gap-20261222|여러 가지 연립방정식의 풀이|M2-117"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "다항식의 곱셈과 나눗셈",
+      "typeKeys": ["gap-20261222|다항식의 곱셈과 나눗셈|M2-120"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 활용(속력, 도형, 기타)",
+      "typeKeys": ["gap-20261222|일차함수의 활용(속력, 도형, 기타)|M2-121"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "다항식의 곱셈과 나눗셈",
+      "typeKeys": ["gap-20261222|다항식의 곱셈과 나눗셈|M2-114"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차부등식의 풀이",
+      "typeKeys": ["gap-20261222|일차부등식의 풀이|M2-116"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "연립방정식의 활용(농도, 비율, 합금)",
+      "typeKeys": ["gap-20261222|연립방정식의 활용(농도, 비율, 합금)|M2-119"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "단항식의 곱셈과 나눗셈",
+      "typeKeys": ["gap-20261222|단항식의 곱셈과 나눗셈|M2-123"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차부등식의 활용(농도)",
+      "typeKeys": ["gap-20261222|일차부등식의 활용(농도)|M2-125"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 그래프와 연립방정식의 해",
+      "typeKeys": ["gap-20261222|일차함수의 그래프와 연립방정식의 해|M2-127"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 식 구하기",
+      "typeKeys": ["gap-20261222|일차함수의 식 구하기|M2-129"],
+      "variants": 6
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차부등식의 활용(수, 평균, 정가)",
+      "typeKeys": ["gap-20261222|일차부등식의 활용(수, 평균, 정가)|M2-130"],
+      "variants": 6
+    }
+  ]
+}
