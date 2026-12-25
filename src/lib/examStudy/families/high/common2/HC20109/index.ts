@@ -11,8 +11,18 @@ import { pgDiagonal } from "./pgDiagonal";
 import { rectPoint } from "./rectPoint";
 import { midQuad } from "./midQuad";
 import { medianWritten } from "./medianWritten";
+import { innerPointLength } from "./innerPointLength";
+import { squarePoint } from "./squarePoint";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20109",
-  specs: [proofBlank, pgDiagonal, rectPoint, midQuad, medianWritten],
+  specs: [
+    proofBlank,
+    pgDiagonal,
+    rectPoint,
+    midQuad,
+    medianWritten,
+    innerPointLength,
+    squarePoint,
+  ],
 };
