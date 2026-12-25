@@ -1,0 +1,767 @@
+{
+  "runs": [
+    {
+      "label": "gap4-middle-20261226-r17",
+      "at": "2026-12-25T23:24:42.805Z",
+      "count": 126
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v0|단답형",
+      "problemId": "ee48e0e2-a61b-4b42-bd3d-d9e20c793f89",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v0|객관식",
+      "problemId": "2c7b0e65-e9e2-4239-aa84-558028b6ba6f",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v1|단답형",
+      "problemId": "37e0112e-615a-4d44-97e6-6d777ac18136",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v1|객관식",
+      "problemId": "2b3007fb-0e35-49b3-8f72-99ec34dfb58f",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v3|단답형",
+      "problemId": "e23a57d3-899f-49ba-b48c-c1ad77800a8d",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v3|객관식",
+      "problemId": "9706218d-2d45-4718-8f3c-be4fb0f24a4b",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v4|단답형",
+      "problemId": "d5fa8824-1612-4baa-bb0b-4c0ea5283f42",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v4|객관식",
+      "problemId": "4f23cac0-34fd-49f6-9ddd-2d040a0eb4be",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v5|단답형",
+      "problemId": "04d12b39-5d8d-4ab6-83ae-444caaaf797a",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v5|객관식",
+      "problemId": "fd7d59d0-dace-4329-8365-f767cdd4b27c",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v6|단답형",
+      "problemId": "f39e3706-1c41-4d94-9209-5367f29f31c2",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v6|객관식",
+      "problemId": "aa7d80d2-d17a-4254-8bfc-b82cfc8052b8",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v11|단답형",
+      "problemId": "1ead41a8-1be1-40ec-bb0e-74417003aadf",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v11|객관식",
+      "problemId": "596290a5-0194-4512-870c-b111f140ab6a",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v13|단답형",
+      "problemId": "3140c771-116b-4096-8711-24e2df6069a6",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v13|객관식",
+      "problemId": "0add2f1e-58c8-4e94-96c7-892dd6fdd26d",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v16|단답형",
+      "problemId": "ec0ee1ec-b364-4e64-8372-0e4c62ef1e20",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v16|객관식",
+      "problemId": "6ba38993-21fd-495a-8380-b8bab9447e60",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v39|단답형",
+      "problemId": "5b3c138a-bbc4-4a72-bb22-f885011d60e3",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-160|s20261226|v39|객관식",
+      "problemId": "63179d64-c4cc-43bc-ba6e-e59ec6f07d43",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-160 뿔과 입체의 단면에서 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v0|단답형",
+      "problemId": "6c5b8536-0dd5-4e26-859e-68471659727b",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v0|객관식",
+      "problemId": "f9b7bb8d-70ec-4789-a135-c23bf79a3672",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v1|단답형",
+      "problemId": "05c16247-90b1-4757-9723-f94730108507",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v1|객관식",
+      "problemId": "d9303c53-21ed-47f8-a480-352205f24521",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v2|단답형",
+      "problemId": "2772a430-50e0-48af-8785-0eba140a0575",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v2|객관식",
+      "problemId": "eb63b96a-1d38-4f63-aca0-c8fb33755022",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v3|단답형",
+      "problemId": "da1acaf0-6c27-460b-8ad2-fcc22d9b8c84",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v3|객관식",
+      "problemId": "e9db7a54-0cc6-4fb4-ac08-2312318881a9",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v4|단답형",
+      "problemId": "e5683112-b9a5-47a4-8d5f-def2af49b219",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v4|객관식",
+      "problemId": "6e011c23-cdaa-4ae2-bf46-873fef95b997",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v5|단답형",
+      "problemId": "4163a302-c492-432f-b902-df9368c9bc62",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v5|객관식",
+      "problemId": "d733eeca-e23d-4d82-ad3c-a95b4b06b722",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v7|단답형",
+      "problemId": "17b98a7d-7086-4e13-b2ca-42546d37bae4",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v7|객관식",
+      "problemId": "20357cb3-365d-4b27-8f36-4c783ff2fa9d",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v8|단답형",
+      "problemId": "5d9c1335-78d7-4172-9b29-dc6cc5e0973c",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v8|객관식",
+      "problemId": "301bfe68-cdbc-4e06-acfa-5f9805ffeb96",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v16|단답형",
+      "problemId": "c846f9c3-e0b5-43eb-b170-6b3229c6eef3",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v16|객관식",
+      "problemId": "41c10ba8-797c-48b8-b1ad-548afbc4dbad",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v20|단답형",
+      "problemId": "62c5545f-0e29-417a-afc3-4241bc647aa3",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v20|객관식",
+      "problemId": "67cda2c0-4f75-45b0-bc09-fced1d7c76f4",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v35|단답형",
+      "problemId": "cc425d5a-87fc-41f2-af4a-8c29ca81b6db",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-161|s20261226|v35|객관식",
+      "problemId": "4949f743-de02-476f-a3dd-2315dfbc7050",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-161 접은 직사각형에서 생긴 각의 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-162|s20261226|v0|단답형",
+      "problemId": "0d694955-9c9a-4f3d-ae03-33ba0ea11ede",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-162 꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-162|s20261226|v0|객관식",
+      "problemId": "6da355f9-e4db-4eb4-be95-ac41cb6966a7",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-162 꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-162|s20261226|v1|단답형",
+      "problemId": "26577843-8ed8-4a5d-9133-2975fef3b498",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-162 꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-162|s20261226|v1|객관식",
+      "problemId": "4e69963d-42d5-48fc-9a54-1ac01adf3582",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-162 꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-162|s20261226|v5|단답형",
+      "problemId": "29660ecb-8829-4796-8154-be5a81a705c0",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-162 꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-162|s20261226|v5|객관식",
+      "problemId": "ad21bc04-983d-4fc8-9a8e-71722054e95c",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-162 꼭지각이 36°·108°인 이등변삼각형의 길이와 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v0|단답형",
+      "problemId": "d1043489-9325-4269-a917-5d7a065500c0",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v0|객관식",
+      "problemId": "5a1bd206-3887-47b8-bf45-130f74daa1b3",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v1|단답형",
+      "problemId": "86a0e0a9-1c43-4850-a037-ade574c67a89",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v1|객관식",
+      "problemId": "ba857e14-994a-4b62-8515-97b3fab270e8",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v2|단답형",
+      "problemId": "fadf5905-0012-4dca-82be-8c433ef14ab8",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v2|객관식",
+      "problemId": "94f16b5e-bb3f-438d-bbe5-fbccbce2440b",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v3|단답형",
+      "problemId": "aca725bb-b21a-4252-86cf-5e2a9b2f10eb",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v3|객관식",
+      "problemId": "551a051e-3d0f-43dd-99fe-e0b425ef1f37",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v6|단답형",
+      "problemId": "e4293eda-5da8-45ae-9189-5444e09ee3a8",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v6|객관식",
+      "problemId": "623f8368-337d-4754-a33f-50cf81c84bac",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v9|단답형",
+      "problemId": "8eb95814-f5bb-4109-973f-7820032813f3",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v9|객관식",
+      "problemId": "fab7badb-ded4-41b5-9546-d65a3979a8af",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v15|단답형",
+      "problemId": "92050339-e4ab-4035-956f-6b6941915382",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v15|객관식",
+      "problemId": "a10f3a3c-517f-4468-965b-204cdc01f64e",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v16|단답형",
+      "problemId": "0ccd31e0-56c5-4469-9fd0-89a91fcc9669",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-163|s20261226|v16|객관식",
+      "problemId": "1c51b8de-add7-4705-bbfc-e5cdc2d6a193",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-163 같은 선분과 연달아 내린 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v0|단답형",
+      "problemId": "a0a7ea08-77ba-42d8-aeac-f8c6f10defec",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v0|객관식",
+      "problemId": "ebac7391-2a94-46f5-a3c3-17255558b0f9",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v1|단답형",
+      "problemId": "566adb67-1ef7-4fde-9cb9-ecf670e9b070",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v1|객관식",
+      "problemId": "653d7e5f-782a-4b96-8c00-d0775173e526",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v5|단답형",
+      "problemId": "12850f86-977f-4851-a36a-4e4ed4cd056b",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v5|객관식",
+      "problemId": "e5d867f7-ea34-47b2-8109-5b68ec8d26ca",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v10|단답형",
+      "problemId": "e573c37b-48ad-4f69-9929-5efc971e0f9e",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v10|객관식",
+      "problemId": "f2694dad-d329-42af-98c5-9adfd5c4528b",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v22|단답형",
+      "problemId": "570efa24-06cd-4737-80f4-913cb841f533",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 뜻|M3-164|s20261226|v22|객관식",
+      "problemId": "2b16691b-3756-4b6b-a58a-f40b6af8ebed",
+      "origin": "중등 gap-20261222|삼각비의 뜻|M3-164 공통인 높이로 다른 각의 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 뜻"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v0|단답형",
+      "problemId": "0b6ab02b-34dd-453f-8b56-64d3baf6d1b4",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v0|객관식",
+      "problemId": "c1463fcd-1c8a-4fa6-8e56-9151d0bdc334",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v1|단답형",
+      "problemId": "4da5402e-0541-407b-aec5-aad75df902ac",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v1|객관식",
+      "problemId": "db1efb8d-9723-4851-9706-585d76608089",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v2|단답형",
+      "problemId": "c401c45a-5669-472a-a7d5-c2076ffae78b",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v2|객관식",
+      "problemId": "62b8c8c8-5e69-4234-8f89-bec71111de93",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v5|단답형",
+      "problemId": "45bc8a70-ea92-430b-8c11-139ea0f7d737",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v5|객관식",
+      "problemId": "ee8148b6-b9c3-45e8-8109-a51c08e41a67",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v9|단답형",
+      "problemId": "b03d2224-f85c-4bdb-9b08-1b5dd0a79ee7",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v9|객관식",
+      "problemId": "6e804193-4b9e-4d50-a9a7-60c5b6a3d1ca",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v11|단답형",
+      "problemId": "e5d3e2d3-5caf-43e6-b9f8-4ab949e345aa",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v11|객관식",
+      "problemId": "91308cea-5083-468f-ab2d-be6073508e3d",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v14|단답형",
+      "problemId": "7d561d20-1594-4092-8b5f-3c99dd7fec12",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v14|객관식",
+      "problemId": "231bb211-27b9-4bc1-ae1f-07e054faa223",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v33|단답형",
+      "problemId": "80adf5a8-50bd-4b36-99b8-a0107a622ccc",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-165|s20261226|v33|객관식",
+      "problemId": "1e1b5f4d-637a-44ba-a2c4-bab3dd00710c",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-165 사분원과 삼각비의 표로 구하는 길이와 넓이",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v0|단답형",
+      "problemId": "35ada2c7-987c-462a-9891-1e2ed6b0aede",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v0|객관식",
+      "problemId": "0da868e1-40f3-41cf-8c54-ef7be928814a",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v1|단답형",
+      "problemId": "65f49a30-58d4-4a55-9b75-21a75ce17ad3",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v1|객관식",
+      "problemId": "5279c04e-c86f-4b20-84c2-54a8b56d4ebe",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v3|단답형",
+      "problemId": "1c0ab06c-59b7-407c-a62f-449ac10813c8",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v3|객관식",
+      "problemId": "45ae38c4-e85a-4f2c-bfc9-232a3c0ec548",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v4|단답형",
+      "problemId": "878bb20e-f3dd-4bf9-a7dc-4f97ba983c30",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-166|s20261226|v4|객관식",
+      "problemId": "3a36bf91-0df2-42e1-b15c-ef45f717373a",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-166 꼭지각이 특수각인 이등변삼각형에서 수선으로 구하는 삼각비",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v0|단답형",
+      "problemId": "9d957b35-844b-4889-8ee5-57fe3b193823",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v0|객관식",
+      "problemId": "e8f859d4-493d-4457-989a-9469232371e5",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v1|단답형",
+      "problemId": "7bc036be-c4bb-424b-b386-2a1bc2b77060",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v1|객관식",
+      "problemId": "417234a0-0c66-47ee-afe6-33a620e4bb27",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v2|단답형",
+      "problemId": "5b1f4158-233f-444d-be66-5be2f9487282",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v2|객관식",
+      "problemId": "dd90d7fd-b645-4429-b5d3-35585b5f6b24",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v3|단답형",
+      "problemId": "105a368c-e618-4721-afb3-297d6185774f",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v3|객관식",
+      "problemId": "3143dbbe-5805-4573-b425-858d0b11a457",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v4|단답형",
+      "problemId": "194799f7-514e-4d2b-b81e-a29023fd03d5",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v4|객관식",
+      "problemId": "dd04d38e-3672-412a-8405-0506622f4bba",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v5|단답형",
+      "problemId": "4d95fb8a-4904-4129-a097-228e6effe7d6",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v5|객관식",
+      "problemId": "dbfa92f0-c92c-40e1-ac48-5f525a885a0c",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v6|단답형",
+      "problemId": "2b1eef5b-f606-411b-b76e-bfc463432c4a",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v6|객관식",
+      "problemId": "b9ff887f-5e02-444d-a8fb-4aaf2eef6ca2",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v13|단답형",
+      "problemId": "0fa82dcc-f07a-4adc-9cd2-a1d66fe8ce7a",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v13|객관식",
+      "problemId": "e70308cb-0624-4092-933a-cfb33a2ceb26",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v17|단답형",
+      "problemId": "fb8abc51-8015-4878-beb2-d82b64d738e5",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-167|s20261226|v17|객관식",
+      "problemId": "d018d930-d127-4181-ba5d-ebf69b12689b",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-167 특수각의 삼각비가 든 직선과 식의 값",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v0|단답형",
+      "problemId": "e42fafa4-dace-4e3e-ad2d-c17427d9cddd",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v0|객관식",
+      "problemId": "9f39754d-5329-4d20-93a4-196b552cc2e0",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v1|단답형",
+      "problemId": "6277fe26-17b1-4442-ab46-b64eef0a5cc7",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v1|객관식",
+      "problemId": "5c7c756c-1b70-46ba-96fb-39906db697c2",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v2|단답형",
+      "problemId": "b32436dc-cbce-4905-a813-72a617e19aba",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v2|객관식",
+      "problemId": "9442b0e4-9492-493d-ae1f-b7f913a2042e",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v10|단답형",
+      "problemId": "b140c1d4-e331-4656-8c19-f38e5d5c0a80",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v10|객관식",
+      "problemId": "c4f06425-b473-4a2e-97d0-34ddf4d6a061",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v12|단답형",
+      "problemId": "e7eddca5-93a6-42b8-8bf5-ef25deed9dcd",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:gap-20261222|삼각비의 값|M3-168|s20261226|v12|객관식",
+      "problemId": "bbae2496-0189-4d91-afd4-a56f518d7202",
+      "origin": "중등 gap-20261222|삼각비의 값|M3-168 예각의 범위로 제곱근을 풀어 삼각비 구하기",
+      "unitKey": "중3 / 삼각비의 값"
+    }
+  ]
+}
