@@ -5,8 +5,9 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { generalCenter } from "./generalCenter";
+import { standardCenter } from "./standardCenter";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20110",
-  specs: [generalCenter],
+  specs: [generalCenter, standardCenter],
 };
