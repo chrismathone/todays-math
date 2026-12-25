@@ -13,6 +13,7 @@ import { pointCenters } from "./pointCenters";
 import { axisTwoPoints } from "./axisTwoPoints";
 import { lineBothAxes } from "./lineBothAxes";
 import { pointWritten } from "./pointWritten";
+import { axisCut } from "./axisCut";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20111",
@@ -26,5 +27,6 @@ export const lesson: HighLessonSpecs = {
     axisTwoPoints,
     lineBothAxes,
     pointWritten,
+    axisCut,
   ],
 };
