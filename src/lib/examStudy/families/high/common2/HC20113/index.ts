@@ -7,8 +7,9 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { commonChord } from "./commonChord";
+import { chordPoint } from "./chordPoint";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20113",
-  specs: [commonChord],
+  specs: [commonChord, chordPoint],
 };
