@@ -581,6 +581,27 @@ describe("어형 바꾸기 — 영국식 철자", () => {
     expect(accepted![0]).toEqual(["proof"]);
   });
   it.each([
+    ["The two cards are used for different things.", "used", ["useful"]],
+    ["Some learning apps are built on this idea.", "built", ["building"]],
+    ["The two cards are used by many students.", "used", []],
+    ["The old tower was built by the king.", "built", []],
+  ])(
+    "수동태 자리에 다른 꼴도 말이 되면 그 꼴도 인정한다 — %s",
+    (text, right, more) => {
+      const item = makeItem(
+        "word_form",
+        {
+          id: "used",
+          text: `${text} He left without saying a word. The rain fell all night, making the road wet.`,
+        },
+        { seed: 1 },
+      )!;
+      const { answers, accepted } = item.question.open!;
+      expect(answers[0]).toBe(right);
+      expect(accepted![0]).toEqual(more);
+    },
+  );
+  it.each([
     ["to realize", ["to realise"]],
     ["traveling", ["travelling"]],
     ["labelled", ["labeled"]],

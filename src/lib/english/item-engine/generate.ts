@@ -1910,6 +1910,21 @@ const nounForm = ({ why, right }: Placed): string[] =>
   /^전치사 .*\(that …\)/.test(why) && THAT_NOUN[right]
     ? [THAT_NOUN[right]]
     : [];
+/** «are (use) for different things» 에 useful 을, «are (build) on this idea» 에 building 을 쓴 답도 한 낱말로 맞다 */
+const PASSIVE_TOO: Record<string, string> = {
+  "used for": "useful",
+  "built on": "building",
+};
+function besidePassive(
+  passage: Passage,
+  { rule, sentence, to, right }: Placed,
+): string[] {
+  if (rule !== "passive") return [];
+  const { text, start } = passage.sentences[sentence];
+  const [next = ""] = /^ \w+/.exec(text.slice(to - start)) ?? [];
+  const other = PASSIVE_TOO[`${right}${next}`];
+  return other ? [other] : [];
+}
 const wordForm: Generator = (passage, ask, random) => {
   const pool = placedHits(passage, ask.grade).flatMap((hit) => {
     const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
@@ -1986,6 +2001,7 @@ const wordForm: Generator = (passage, ask, random) => {
           ...otherSpellings(hit.right),
           ...onForm(hit),
           ...nounForm(hit),
+          ...besidePassive(passage, hit),
         ]),
         criteria: three.map(({ right, point }, i) => ({
           what: `${right} — ${point}`,
