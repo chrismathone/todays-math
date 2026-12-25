@@ -31,6 +31,7 @@ import { symdiffTwoConditions } from "./symdiff-two-conditions";
 import { symdiffUnionInterval } from "./symdiff-union-interval";
 import { symdiffVennSum } from "./symdiff-venn-sum";
 import { threeSymdiff } from "./three-symdiff";
+import { threeSymdiffLetters } from "./three-symdiff-letters";
 import { unionInMultiple } from "./union-in-multiple";
 
 export const lesson: HighLessonSpecs = {
@@ -62,5 +63,6 @@ export const lesson: HighLessonSpecs = {
     gcdLcmMixed,
     symdiffIntervalExplain,
     gcdLcmPairs,
+    threeSymdiffLetters,
   ],
 };
