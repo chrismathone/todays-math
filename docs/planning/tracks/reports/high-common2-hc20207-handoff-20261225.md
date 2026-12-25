@@ -1,51 +1,71 @@
 # HC20207 배수의 집합과 대칭차집합 — 인계 (2026-12-25)
 
-가지 `chrismathone/bank-high-common2-hc20207-20261225`(바탕 `origin/chrismathone/bank-high-common2-base-20261224`, 2eb8d4d29)이고, 끝 커밋은 이 문서의 커밋이다. 폴더는 `src/lib/examStudy/families/high/common2/HC20207/`, 설계는 `high-common2-hc20207-design-20261225.md`(5f3b51a8d, 29유형)다.
+가지 `chrismathone/bank-high-common2-base-20261224`(공통수학2 한 세션)이다. 폴더는 `src/lib/examStudy/families/high/common2/HC20207/`, 설계는
+[`high-common2-hc20207-design-20261225.md`](high-common2-hc20207-design-20261225.md)(29유형)다. 공용 파일은 고치지 않았다(M3 가 `../HC20205/boxes` 를 가져다 쓴다).
 
-## 지금 상태 — 4유형 40문항(설계 29유형 가운데 기본 넷)
-- 차시 검사에서 흠이 없고, `highCourseItems` 의 HC20207 시험을 통과한다. 린트도 깨끗하다.
-- 바탕 파일:
-  - `terms.ts` 는 핵심 개념 아홉이다. 공개 뒤에는 뒤에만 더한다.
-  - `pre.ts` 는 중1 약수 m1-01-02-c5, 최대공약수 m1-01-03-c2·c3, 최소공배수 m1-01-04-c2·c3 과 HC10225·HC10226·HC10303·HC20203 의 개념 ID 다.
-  - `sets.ts` 는 최대공약수, 최소공배수, 소인수분해와 그 TeX, 대칭차 `sym`, `pickAt` 이다.
-- 지은 유형:
-  - B1 multiple-cap-lcm(객관식): A_m∩A_n=A_k 인 k 를 고른다. 서로소인 쌍과 한쪽이 다른 쪽의 배수인 쌍은 뺐다. 상수배는 같은 문항으로 본다. 갈래는 최소공배수의 소인수 둘·셋이다.
-  - B2 divisor-cap-gcd(단답형): B_m∩B_n 의 원소의 합이나 개수를 구한다. 열쇠는 최대공약수다.
-  - B3 symdiff-roster(객관식): 발문에서 X△Y 를 정의하고 A△B 를 고른다. 오답은 A∩B, A∪B, A−B, B−A 다. 수 하나를 바꾸면 답이 바뀌어야 한다.
-  - B4 symdiff-venn-sum(단답형·그림): A△B, (A△B)ᶜ, (A∪B)△B 의 칸에 든 원소의 합을 구한다.
-- 짓다 만 파일은 없다.
+## 1. 지금 문항 — 29유형 245문항(차시 검사 흠 없음 · 2026-12-25 닫음 · 독립 검토 전)
 
-## 아직 짓지 않은 유형(설계 3절 표 그대로)
-- 기본: B5 multiple-ops-explain(서술형), B6 symdiff-shade-expression(객관식·그림 — HC20205 의 `region.ts` 를 이 폴더에 옮기고 △ 를 더해 쓴다)
-- 응용: A1 cap-subset-count, A2 union-in-multiple, A3 divisor-multiple-mix, A4 symdiff-letter, A5 symdiff-union-interval, A6 finite-three-multiples, A7 new-operation-explain
-- 심화하: H1 lcm-partner-count, H2 gcd-partner-count, H3 sandwich-multiple, H4 symdiff-letters-cases, H5 symdiff-subset-count, H6 three-symdiff
-- 심화중: M1 symdiff-two-conditions, M2 multiple-symdiff-finite, M3 new-operation-properties, M4 symdiff-size-count, M5 gcd-lcm-mixed, M6 symdiff-interval-explain
-- 심화상: T1 gcd-lcm-pairs, T2 three-symdiff-letters, T3 new-operation-three, T4 symdiff-pair-count
-- 총괄은 설계 요지만 받았고(passive note), 아직 답이 없다.
+- 앞 52문항(B1 ~ B6 · 처음 기준선)은 글자까지 그대로다(행 덤프 맞대기 «같음 52 · 바뀜 0 · 빠짐 0»).
+- `highCourseItems` 의 HC20207 시험 14개를 통과한다. 첫 시험(«범위»)이 차시 전체를 지으므로 유형마다 `each` · `test` 를 빠르게 둔다(M1 이 54초 걸려 고친 적 있다).
+- 서술형 여섯의 풀이 높이: B5 165.1 · A7 138.4 · H4 159.9 · M1 150.2 · M6 170.7 · T2 195.8mm(모두 228.6mm 안).
 
-## 총괄 지시에서 지킬 것(이 차시에 받은 기준)
+| 유형 | 파일 | 문항 | 설계와 다른 것 · 비고 |
+|---|---|---|---|
+| B1 기객 | `multiple-cap-lcm.ts` | 10 | |
+| B2 기단 | `divisor-cap-gcd.ts` | 10 | |
+| B3 기객 | `symdiff-roster.ts` | 10 | |
+| B4 기단 · 벤 | `symdiff-venn-sum.ts` | 10 | |
+| B5 기서 | `multiple-ops-explain.ts` | 7 | |
+| B6 기객 · 벤 | `symdiff-shade-expression.ts` | 5 | 빗금 꼴이 적어 다섯 |
+| A1 응단 | `cap-subset-count.ts` | 7 | |
+| A2 응단 | `union-in-multiple.ts` | 6 | |
+| A3 응객 | `divisor-multiple-mix.ts` | 10 | 묶음을 X 가 아니라 D 로 |
+| A4 응객 | `symdiff-letter.ts` | 8 | |
+| A5 응단 | `symdiff-union-interval.ts` | 10 | 답은 자연수의 개수 |
+| A6 응단 | `finite-three-multiples.ts` | 10 | |
+| A7 응서 | `new-operation-explain.ts` | 10 | 연산 하나를 두 번 쓴다 |
+| H1 심하단 | `lcm-partner-count.ts` | 10 | |
+| H2 심하단 | `gcd-partner-count.ts` | 10 | |
+| H3 심하객 | `sandwich-multiple.ts` | 10 | 묶음 U 하나 · ⑤ 정답 면제(총괄) |
+| H4 심하서 | `symdiff-letters-cases.ts` | 5 | 갈래 하나라 절반에서 멈춤 |
+| H5 심하단 | `symdiff-subset-count.ts` | 9 | `idle`(원소를 같은 칸의 다른 수로 바꾸어도 개수가 같다) |
+| H6 심하객 · 벤 | `three-symdiff.ts` | 5 | 칸마다 한 자리 수 하나 · 밖의 칸은 열쇠에서 뺌 |
+| M1 심중서 | `symdiff-two-conditions.ts` | 5 | 갈래 하나라 절반 |
+| M2 심중단 | `multiple-symdiff-finite.ts` | 10 | |
+| M3 심중객 | `new-operation-properties.ts` | 8 | 참인 것이 하나뿐인 셋이 둘뿐이라 ③ 정답 0 · «ㄴ, ㄷ» 꼴 뺌 |
+| M4 심중단 | `symdiff-size-count.ts` | 7 | `idle` |
+| M5 심중객 | `gcd-lcm-mixed.ts` | 10 | 큰 쪽 오답 둘을 더함(«이고 → 또는» · 첫 조건을 빠뜨림) |
+| M6 심중서 | `symdiff-interval-explain.ts` | 10 | 발문에 A∩B≠∅ 를 더함(서로소인 두 구간도 맞아 답이 둘이었다) |
+| T1 심상단 | `gcd-lcm-pairs.ts` | 10 | 묶음 M 하나 |
+| T2 심상서 | `three-symdiff-letters.ts` | 5 | 갈래 하나(경우 1 의 값을 버리는 쪽은 오류가 정답과 같아 걸러진다)라 절반 |
+| T3 심상객 | `new-operation-three.ts` | 8 | 연산 넷 × 괄호 둘에서 멈춤 — (X∪Y)ᶜ 는 서로 다른 오답이 넷이 안 된다 |
+| T4 심상단 | `symdiff-pair-count.ts` | 10 | `idle`(A, B 의 원소) |
+
+묶음의 문항 수(40 이하): X 36(H5 · M4 · M5 · T4) · M · D · S · L · I · N · E · F · U 모두 40 아래.
+
+## 2. 커밋(이 가지)
+
+기본 · 응용 B1 ~ A7(…ea8daf789) · H1 90d58a6a7 · H2 e4c3cb8d1 · H3 268cd8dd3 · H4 a51847345 · H5 887cc7f95 · H6 10d324b6a ·
+M1 ~ M4 2e710e179 · M1 속도 8f12f4771 · M5 · M6 4e3b0178f · T1 c2474ae43 · T2 eb74e0e81 · T3 · T4 d86730f0b.
+
+## 3. 다음
+
+- 독립 검토: 닫을 때 새 193문항(B1 ~ B6 뒤)을 모아 한 번에 받는다(총괄 지시).
+- 판단이 같은 문항으로 열을 채우지 않았다 — 다섯 · 일곱 · 여덟에서 멈춘 유형은 위 표의 까닭 그대로 둔다.
+
+## 4. 총괄 지시에서 지킬 것(이 차시에 받은 기준)
 - 개수는 원소를 늘어놓아 세는 것만 쓴다. n(A∪B)=n(A)+n(B)−n(A∩B) 와 겹친 경우를 빼고 더하는 셈은 HC20208 의 몫이다. 명제와 조건도 쓰지 않는다.
 - «최대공약수», «최소공배수»로 쓰고 약자는 쓰지 않는다. Aₖ, Bₖ, △ 는 발문에서 정의한 뒤에 쓴다.
-- 흔한 실수 다섯을 함수로 두어 거르고, 문항마다 정답과 다른 답이 나오게 한다.
-  - 최소공배수 대신 곱을 쓴다.
-  - 최대공약수와 최소공배수를 바꾼다.
-  - 포함관계를 거꾸로 본다.
-  - 대칭차에 교집합을 넣는다.
-  - 한쪽 차집합만 본다.
-  - 서로소인 쌍은 쓰지 않는다.
-- 다음은 같은 문항으로 본다: 여집합을 씌운 것, 두 집합을 맞바꾼 것, 합집합과 교집합을 맞바꾼 것, 이름만 바꾼 것, 상수배한 것.
+- 흔한 실수는 함수로 끝까지 적용해 거르고, 문항마다 정답과 다른 답이 나오게 한다. 서로소인 쌍은 쓰지 않는다.
+- 여집합을 씌운 것, 두 집합을 맞바꾼 것, 합집합과 교집합을 맞바꾼 것, 이름만 바꾼 것, 상수배한 것은 같은 문항으로 본다.
 - 모르는 집합을 공집합으로 놓아 끝나는 지름길은 단답형의 절반까지만 둔다. 객관식은 그렇게 해도 보기가 둘 이상 남아야 한다.
-- 심화하 이상은 판단 둘을 파일 머리에 한 줄로 적는다. 서술형은 228.6mm 안으로 짓는다.
-- HC20202, HC20203 의 약수·배수 포함관계 문항과 판단이 같으면 두지 않는다.
-- HC20205·HC20206 검토의 공통 흠도 처음부터 막는다.
-  - 흔한 오류의 답은 실수를 끝까지 적용한 함수로 구한다.
-  - <보기> 오답 설명에는 그 번호가 되는 잘못을 모두 적는다.
-  - 기준 4 와 답에서 두 번 깎지 않는다.
-  - 만점 문장에 까닭을 넣는다.
+- 심화하 이상은 판단 둘을 파일 머리에 적는다. 서술형은 228.6mm 안으로 짓는다.
+- <보기> 오답 설명에는 그 번호가 되는 잘못을 모두 적는다. 기준 4 와 답에서 두 번 깎지 않는다. 만점 문장에 까닭을 넣는다.
 
-## 주의할 점
-- 갈래가 하나인 유형은 다섯 문항에서 멈춘다. 고르는 쪽이 갈래 하나에서 절반까지만 뽑기 때문이라, 갈래를 둘 이상 둔다.
-- «$A_{k}=\{x\mid …\}$라» 꼴은 조사를 정하지 못해 던진다. «k 의 배수 전체의 집합을 $A_{k}$라 하자»로 쓴다. 발문의 «합를» 같은 조사는 ASK 글에 붙여 둔다.
+## 5. 주의할 점
+- 갈래가 하나인 유형은 다섯 문항에서 멈춘다(고르는 쪽이 갈래 하나에서 절반까지만 뽑는다).
+- 원소나열 바로 뒤의 조사(«…\}$가»)는 정하지 못해 던진다 — 글을 바꾼다. «$A_{k}=\{x\mid …\}$라» 꼴도 같다.
 - 객관식 수 보기의 정답 번호는 `pickAt(목록, 정답, 씨앗)`으로 흩는다.
-- 변조 시험은 수마다 1 을 키운다. 유한한 U 의 끝 n 을 키워도 답이 같은 조건은 `test` 에서 거른다.
+- `audit` 은 고르기 전에 후보를 버린다 — 보기에서 빼는 오답(정답과 같은 것)까지 «흠»으로 보면 후보가 거의 다 빠진다(T3 에서 68 → 2).
+- 세 원의 칸에는 한 자리 수 하나만 들어간다(HC20201 선례).
 - 이 맥의 node_modules 는 함께 쓰므로 prisma generate, npm install, npm ci 를 돌리지 않는다. 무거운 검사는 하나씩 돌린다.
