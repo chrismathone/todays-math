@@ -8,8 +8,11 @@
 import type { HighLessonSpecs } from "../../spec";
 import { proofBlank } from "./proofBlank";
 import { pgDiagonal } from "./pgDiagonal";
+import { rectPoint } from "./rectPoint";
+import { midQuad } from "./midQuad";
+import { medianWritten } from "./medianWritten";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20109",
-  specs: [proofBlank, pgDiagonal],
+  specs: [proofBlank, pgDiagonal, rectPoint, midQuad, medianWritten],
 };
