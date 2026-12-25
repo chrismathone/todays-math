@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { checkUnit } from "@/lib/english/passage-engine/check";
-import type { UnitDraft } from "@/lib/english/passage-engine/item";
+import { chartToDraw, type UnitDraft } from "@/lib/english/passage-engine/item";
 import type { UnitSlot } from "@/lib/english/passage-engine/plan";
 import { packReadingUnit } from "@/lib/english/reading-bank/pack";
 import type { ReadingBankUnit } from "@/lib/english/reading-bank/unit";
@@ -84,7 +84,7 @@ async function pack(
   }
   let figure: string | null = null;
   if (draft.chart) {
-    const drawn = await renderFigureSpec(draft.chart);
+    const drawn = await renderFigureSpec(chartToDraw(draft.chart));
     if (!drawn.ok) {
       into.refused.push({
         name: slot.id,

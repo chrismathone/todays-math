@@ -17,6 +17,7 @@ import {
 import { ENGLISH_ITEM_THEMES } from "../../src/contracts/englishItem.contract";
 import { measureUnit } from "../../src/lib/english/passage-engine/check";
 import {
+  chartToDraw,
   DISTRACTOR_KINDS,
   markName,
   marksOf,
@@ -76,7 +77,7 @@ async function unitHtml(record: UnitRecord): Promise<string> {
   const measured = measureUnit(slot, draft);
   let chart = "";
   if (draft.chart) {
-    const drawn = await renderFigureSpec(draft.chart);
+    const drawn = await renderFigureSpec(chartToDraw(draft.chart));
     chart = drawn.ok
       ? `<figure>${drawn.svg}</figure>`
       : `<p class="warn">도표를 그리지 못했습니다: ${esc(drawn.error)}</p>`;

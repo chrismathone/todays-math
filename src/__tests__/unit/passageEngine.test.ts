@@ -11,6 +11,7 @@ import {
   targetsIn,
 } from "@/lib/english/passage-engine/check";
 import {
+  chartToDraw,
   answerOf,
   markName,
   mergeDraft,
@@ -59,6 +60,26 @@ import {
 import { vocabularyOf } from "@/lib/english/text/measure";
 
 const questionsOf = (units: UnitSlot[]) => units.flatMap((u) => u.questions);
+
+describe("도표를 그리기 직전", () => {
+  it("나이대(20s)는 기울어 찍히므로 20–29 로 적는다", () => {
+    const chart = {
+      kind: "multiLineChart",
+      title: "Sports by Age",
+      categories: ["Teens", "20s", "30s", "1990s", "3D Printers"],
+      series: [{ name: "20s", values: [1, 2] }],
+      yMax: 80,
+      valueLabels: true,
+    };
+    expect(chartToDraw(chart)).toEqual({
+      ...chart,
+      categories: ["Teens", "20–29", "30–39", "1990–1999", "3D Printers"],
+      series: [{ name: "20–29", values: [1, 2] }],
+    });
+    // 받은 스펙은 그대로 둔다
+    expect(chart.categories[1]).toBe("20s");
+  });
+});
 
 describe("배정표", () => {
   it("한 묶음은 54문항이고 열여섯 유형이 하 · 중 · 상으로 하나씩 찬다", () => {

@@ -15,6 +15,7 @@ import {
 import { englishTokens } from "../text/words";
 import {
   answerOf,
+  chartToDraw,
   choicesOf,
   marksOf,
   marksWanted,
@@ -236,7 +237,7 @@ export async function drawIssues(
   ) => Promise<{ ok: true } | { ok: false; error: string }>,
 ): Promise<string[]> {
   if (!draft.chart) return [];
-  const drawn = await draw(draft.chart);
+  const drawn = await draw(chartToDraw(draft.chart));
   return drawn.ok
     ? []
     : [

@@ -115,6 +115,24 @@ export const unitDraftSchema = z.strictObject({
 export type QuestionDraft = z.infer<typeof questionDraftSchema>;
 export type UnitDraft = z.infer<typeof unitDraftSchema>;
 
+/**
+ * 그리기 직전의 도표 — 나이대 라벨 «20s» 를 «20–29» 로 적는다. 그림 엔진의 조판은 홀로 선 소문자를 변수로 보고 s 만 기울인다
+ * (수학 라벨에는 그것이 맞아 엔진은 두고 영어 쪽에서 적어 보낸다). `\mathrm` 으로 적어 보내면 엔진이 그 글자 수로 폭을 재어 그리지 못한다.
+ */
+export function chartToDraw<T>(chart: T): T {
+  const say = (value: unknown): unknown =>
+    typeof value === "string"
+      ? value.replace(/^(\d+)0s$/, "$10–$19")
+      : Array.isArray(value)
+        ? value.map(say)
+        : value && typeof value === "object"
+          ? Object.fromEntries(
+              Object.entries(value).map(([key, one]) => [key, say(one)]),
+            )
+          : value;
+  return say(chart) as T;
+}
+
 /** 고쳐 쓴 답 — 바뀐 칸만 온다. 문항은 바뀐 것만 통째로 온다. */
 export const unitPatchSchema = unitDraftSchema.partial().extend({
   questions: z.array(questionDraftSchema).max(8).optional(),

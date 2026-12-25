@@ -42,6 +42,8 @@ import {
   MIDDLE_GRADES,
   PASSAGE_TYPES,
   topicOf,
+  type PassageLevel,
+  type PassageType,
 } from "@/lib/english/passage-engine/types";
 import { vocabularyOf } from "@/lib/english/text/measure";
 
@@ -51,12 +53,34 @@ const batches = (grade: (typeof MIDDLE_GRADES)[number], n: number) =>
 describe("고등학교 배정표는 그대로다", () => {
   // 고1 묶음은 이미 지어 놓았다 — 배정이 바뀌면 지은 글과 표가 어긋난다. 고1 은 중학교를 더하기 전(933cedf2a)에 뜬 값이고,
   // 고2 · 고3 은 첫 묶음을 짓기 직전(12-25, `NOT_IN_HIGH` 를 넣고 한 문항짜리의 길이를 평가원 글에 맞춘 뒤)에 뜬 값이다.
+  // 묶음에 하나뿐인 여섯 유형은 셋째 묶음부터 난이도만 돌린다 — 그 난이도를 원래 값으로 되돌리면 나머지는 한 글자도 안 바뀌어야 한다.
+  const FIRST: Partial<Record<PassageType, PassageLevel>> = {
+    dialogue_blank: "mid",
+    dialogue_odd: "high",
+    write_condition: "high",
+    word_form: "mid",
+    summary_writing: "high",
+    word_order: "mid",
+  };
   it.each([
     ["고1", "db0badbf04f6f81d"],
     ["고2", "a515e7ef2914debf"],
     ["고3", "2bbadb5ce6b0009c"],
   ] as const)("%s", (grade, digest) => {
-    const plans = Array.from({ length: 12 }, (_, i) => planBatch(grade, i + 1));
+    const turned = Array.from({ length: 12 }, (_, i) =>
+      planBatch(grade, i + 1),
+    );
+    const plans = turned.map((units) =>
+      units.map((unit) => ({
+        ...unit,
+        questions: unit.questions.map((one) => ({
+          ...one,
+          level: FIRST[one.type] ?? one.level,
+        })),
+      })),
+    );
+    // 이미 지은 첫 두 묶음은 난이도까지 그대로다
+    expect(turned.slice(0, 2)).toEqual(plans.slice(0, 2));
     const topics = plans
       .flat()
       .flatMap((u) =>
