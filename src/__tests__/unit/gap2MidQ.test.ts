@@ -191,6 +191,8 @@ describe("midQ — 이름 붙은 실수", () => {
         derivedN += 1;
         expect(derived, b.key).toHaveLength(1);
         const vals = choices(derived[0]!.content).map((c) => valueOf(c));
+        // 보기 다섯은 모두 다른 값(검토 MID11a 라)
+        expect(new Set(vals).size, b.key).toBe(5);
         expect(
           vals.filter((v) => near(v, b.answer)),
           b.key,
@@ -314,6 +316,22 @@ function solve150(c: string): number {
     }
     return n;
   }
+  if (c.includes("짝은 모두")) {
+    // a ≤ b, ab ≤ N, ab 의 약수가 3 개 — 하나씩 넣어 센다
+    const N = num(/a\\times b\$는 \$(\d+)\$ 이하/, c);
+    let n = 0;
+    for (let a = 1; a <= N; a++)
+      for (let b = a; a * b <= N; b++) if (divCountT(a * b) === 3) n += 1;
+    return n;
+  }
+  if (c.includes("모두 더한 값")) {
+    const S = num(/a\+b\$는 \$(\d+)\$ 이하/, c);
+    const vals = new Set<number>();
+    for (let a = 1; a <= S; a++)
+      for (let b = a + 1; a + b <= S; b++)
+        if (divCountT(a * b) === 3) vals.add(a + b);
+    return [...vals].reduce((s, v) => s + v, 0);
+  }
   const cnt = num(/약수는 \$(\d+)\$개/, c);
   const d = num(/b-a=(\d+)/, c);
   const sums: number[] = [];
@@ -364,7 +382,7 @@ function solve153(c: string): number {
     return sum;
   }
   // 소수에 곱하기 — 분자 · 분모를 정수로 다룬다
-  const dec = grab(/^\$([\d.]+)\$에 가장 작은/, c)[1]!;
+  const dec = grab(/^\$([\d.]+)\$에 자연수 \$n\$을 곱하여/, c)[1]!;
   const [i, f = ""] = dec.split(".");
   const top = Number(i + f);
   const den = 10 ** f.length;
@@ -376,11 +394,12 @@ function solve153(c: string): number {
 
 function solve154(c: string): number {
   if (c.includes("공약수가")) {
-    const k = num(/소인수가 \$(\d+)\$개/, c);
+    const km = /소인수가 \$(\d+)\$개/.exec(c);
+    const k = km ? Number(km[1]) : undefined;
     const N = num(/\$x\$와 \$(\d+)\$의 공약수/, c);
     const cnt = num(/공약수가 \$(\d+)\$개/, c);
     for (let x = 2; ; x++) {
-      if (primeSetT(x).size !== k) continue;
+      if (k !== undefined && primeSetT(x).size !== k) continue;
       let common = 0;
       for (let d = 1; d <= Math.min(x, N); d++)
         if (x % d === 0 && N % d === 0) common += 1;
@@ -425,13 +444,20 @@ function solve149(c: string): number {
   if (c.includes("같은 일차식을 차례로")) {
     const e1 = lin(ex[0]!);
     const e4 = lin(ex[3]!);
-    const d = [(e4[0]! - e1[0]!) / 3, (e4[1]! - e1[1]!) / 3];
-    const a = e1[0]! + d[0]!;
-    const b = e1[1]! + 2 * d[1]!;
-    // 보이는 항이 규칙과 맞는지 — 둘째 식의 상수항 · 셋째 식의 x 계수
-    expect(lin(ex[1]!.replace("ax", "0x"))[1]).toBe(e1[1]! + d[1]!);
-    expect(lin(ex[2]!.replace("+b", ""))[0]).toBe(e1[0]! + 2 * d[0]!);
-    return a + b;
+    // 가운데 두 식 가운데 ax+b 인 자리(1 또는 2 칸 뒤) — 다른 하나는 □
+    const pos = ex.indexOf("ax+b");
+    expect([1, 2]).toContain(pos);
+    expect(ex[3 - pos]).toBe("\\square");
+    // 첫째에서 넷째까지 더한 횟수 3 — 직접 한 번씩 더해 본다
+    let cur = e1;
+    const step = [(e4[0]! - e1[0]!) / 3, (e4[1]! - e1[1]!) / 3];
+    for (let i = 0; i < pos; i++)
+      cur = [cur[0]! + step[0]!, cur[1]! + step[1]!];
+    let end = cur;
+    for (let i = pos; i < 3; i++)
+      end = [end[0]! + step[0]!, end[1]! + step[1]!];
+    expect(end).toEqual(e4);
+    return cur[0]! + cur[1]!;
   }
   const p1 = lin(ex[0]!.replace("+a", ""))[0]!;
   const q2 = lin(ex[1]!.replace("bx", ""))[1]!;
@@ -709,7 +735,10 @@ describe("midQ — 변이", () => {
   it("M1-150 — 몫과 나머지가 같은 경우가 없거나 · 큰 수가 소수가 아니거나 · p 가 소수가 아니면 막는다", () => {
     expect(() => T.primeFrom({ form: "quot", k: 7, U: 10 })).toThrow();
     expect(() => T.primeFrom({ form: "div2", d: 8 })).toThrow();
-    expect(() => T.primeFrom({ form: "div3", p: 4 })).toThrow();
+    expect(() => T.primeFrom({ form: "div3pairs", N: 8 })).toThrow();
+    expect(() => T.primeFrom({ form: "div3sums", S: 49 })).toThrow(/이하/);
+    // 상한이 몫의 줄 끝과 같으면 «이하»가 하는 일이 없다(검토 MID11a 가)
+    expect(() => T.primeFrom({ form: "quot", k: 6, U: 50 })).toThrow(/상한/);
   });
   it("M1-152 — 짝이 하나가 아니거나 · 짝이 둘 미만이면 막는다", () => {
     expect(() => T.unitFrom({ form: "one", m: 2, n: 9 })).toThrow();
@@ -722,11 +751,18 @@ describe("midQ — 변이", () => {
   });
   it("M1-149 — 계수가 0 인 식이 생기면 막는다", () => {
     expect(() =>
-      T.seqFrom({ form: "add", p1: 3, q1: 1, dp: -1, dq: 2 }),
+      T.seqFrom({ form: "add", p1: 3, q1: 1, dp: -1, dq: 4, pos: 2 }),
     ).toThrow();
     expect(() =>
       T.seqFrom({ form: "fib", p1: 1, a: 2, b: -1, q2: 3 }),
     ).toThrow();
+    // 간격을 4 로 세면 정수가 안 나와 스스로 알아챌 수 있는 줄 · 넷째 식을 거꾸로 세어도 a+b 가 같은 줄(검토 MID11a 가)
+    expect(() =>
+      T.seqFrom({ form: "add", p1: 2, q1: -7, dp: 3, dq: 4, pos: 2 }),
+    ).toThrow(/4 로/);
+    expect(() => T.seqFrom({ form: "fib", p1: 2, a: 3, b: 4, q2: -1 })).toThrow(
+      /바꿔 세어도/,
+    );
   });
   it("M1-151 — 묶인 수의 합이 0 이거나 · 우변이 0 이면 막는다", () => {
     expect(() =>
@@ -833,8 +869,17 @@ describe("midQ — 변이", () => {
   });
   it("M1-154 — 식 밖의 소인수 · 핵심 실수가 정답과 같은 줄은 막는다", () => {
     expect(() => T.expFrom({ form: "mult", N: 72, ps: [3, 5] })).toThrow();
+    // 90 · 소인수 2개 · 공약수 4개 — 핵심 실수가 정답과 같고, 소인수 개수 조건도 하는 일이 없다
     expect(() => T.expFrom({ form: "common", N: 90, k: 2, c: 4 })).toThrow(
-      /으로도 맞는다/,
+      /으로도 맞는다|지워도/,
+    );
+    // 소인수 개수 조건을 지워도 답이 같으면 조건이 하는 일이 없다(검토 MID11a 가 — 150)
+    expect(() => T.expFrom({ form: "common", N: 150, k: 2, c: 6 })).toThrow(
+      /지워도/,
+    );
+    // 소인수의 이름만 다르고 지수의 짜임이 같으면 같은 문항(막는 흠 — 98 과 45)
+    expect(T.expFrom({ form: "mult", N: 98, ps: [2, 3, 7] }).distinct).toEqual(
+      T.expFrom({ form: "mult", N: 45, ps: [2, 3, 5] }).distinct,
     );
   });
 });

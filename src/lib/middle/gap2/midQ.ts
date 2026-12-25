@@ -86,6 +86,12 @@ function finish(
   };
 }
 
+/** 난도를 한 단계 낮춘다(«응용» → «기본») */
+const basic = (b: Built): Built => ({
+  ...b,
+  body: { ...b.body, difficulty: "기본" },
+});
+
 // ───────────────────────── M1-148 곱 속의 소인수 · 서로소 세기 ─────────────────────────
 
 type FactRow =
@@ -109,11 +115,25 @@ function factFrom(row: FactRow): Built {
       0,
     );
     const core = "겹치는 배수를 다시 더하지 않음";
+    const triple =
+      ps.length === 3 ? Math.floor(N / (ps[0]! * ps[1]! * ps[2]!)) : 0;
+    // 보기는 크기로 지워지지 않게 — 소인수가 둘이면 «작은 소인수의 배수만 뺌»(답보다 크다),
+    // 셋이면 «세 수 모두의 배수를 빼지 않음»(답 바로 위) (검토 MID11a 라)
     const named: Named[] = [
       { name: core, v: N - single },
       { name: "서로소가 아닌 수의 개수를 답함", v: N - ans },
-      { name: "겹치는 배수를 한 번 더 뺌", v: N - single - pairSum },
-      { name: `$${b}$의 약수의 개수를 뺌`, v: N - divisorCount(b) },
+      ...(ps.length === 3
+        ? [
+            { name: "겹치는 배수를 한 번 더 뺌", v: N - single - pairSum },
+            {
+              name: "세 수 모두의 배수를 마지막에 빼지 않음",
+              v: N - single + pairSum,
+            },
+          ]
+        : [
+            { name: `$${ps[0]}$의 배수만 뺌`, v: N - Math.floor(N / ps[0]!) },
+            { name: `$${b}$의 약수의 개수를 뺌`, v: N - divisorCount(b) },
+          ]),
     ].filter((x) => x.v > 0);
     const multLines = ps
       .map((p) => `$${p}$의 배수는 $${Math.floor(N / p)}$개`)
@@ -121,8 +141,10 @@ function factFrom(row: FactRow): Built {
     const pairLines = pairs
       .map(([p, q]) => `$${p * q}$의 배수는 $${Math.floor(N / (p * q))}$개`)
       .join(", ");
-    const triple =
-      ps.length === 3 ? Math.floor(N / (ps[0]! * ps[1]! * ps[2]!)) : 0;
+    const singles = ps.map((p) => Math.floor(N / p));
+    const pairCounts = pairs.map(([p, q]) => Math.floor(N / (p! * q!)));
+    const sumTex = (xs: number[]) =>
+      xs.length === 1 ? `${xs[0]}` : `(${xs.join("+")})`;
     return finish(
       `fact|coprime|${N}|${b}`,
       `coprime|${N}|${ps.join(",")}`,
@@ -135,7 +157,7 @@ function factFrom(row: FactRow): Built {
         `$${b}=${factorTex(b)}$이므로 $${b}$${jo(b, "과", "와")} 서로소인 수는 ${ps.map((p) => `$${p}$`).join(", ")}의 배수가 아닌 수이다.`,
         `${multLines}이다.`,
         `두 수의 배수인 수는 두 번 빠졌으므로 다시 센다. ${pairLines}이다.${ps.length === 3 ? ` 세 수 모두의 배수인 $${ps[0]! * ps[1]! * ps[2]!}$의 배수 $${triple}$개는 세 번 빠지고 세 번 다시 세어졌으므로 한 번 더 뺀다.` : ""}`,
-        `따라서 서로소인 수의 개수는 $${N}-${single}+${pairSum}${ps.length === 3 ? `-${triple}` : ""}=${ans}$이다.`,
+        `따라서 서로소인 수의 개수는 $${N}-${sumTex(singles)}+${sumTex(pairCounts)}${ps.length === 3 ? `-${triple}` : ""}=${ans}$이다.`,
       ],
     );
   }
@@ -157,13 +179,21 @@ function factFrom(row: FactRow): Built {
       ? [{ name: `$${p}^{3}$의 배수를 빠뜨림`, v: parts[0]!.c + parts[1]!.c }]
       : []),
     { name: `$${p}^{2}$의 배수를 한 번 더 셈`, v: ans + parts[1]!.c },
-    ...(row.form === "zero"
-      ? [{ name: "$10$의 배수의 개수만 셈", v: Math.floor(n / 10) }]
-      : [{ name: `$${n}\\div${p}$의 몫에 $1$을 더함`, v: parts[0]!.c + 1 }]),
+    // p³ 까지 있으면 «p² · p³ 의 배수를 두 번씩 더 셈»이 답 바로 위에 선다(크기로 안 지워짐, 검토 MID11a 라)
+    ...(parts.length >= 3
+      ? [
+          {
+            name: `$${p}^{2}$ 이상의 거듭제곱의 배수를 두 번씩 더 셈`,
+            v: ans + parts.slice(1).reduce((s, x) => s + x.c, 0),
+          },
+        ]
+      : row.form === "zero"
+        ? [{ name: "$10$의 배수의 개수만 셈", v: Math.floor(n / 10) }]
+        : [{ name: `$${n}\\div${p}$의 몫에 $1$을 더함`, v: parts[0]!.c + 1 }]),
   ];
   const lines = parts.map(
     ({ k, c }) =>
-      `$${k === 1 ? p : `${p}^{${k}}`}$의 배수는 $${c}$개이다.${k >= 2 ? ` 이 수들은 $${p}$${jo(p, "을", "를")} $${k}$번 이상 가지고 있으므로, 앞에서 센 것에 더하여 한 번씩 더 센다.` : ""}`,
+      `$${k === 1 ? p : `${p}^{${k}}`}$의 배수는 $${c}$개이다.${k >= 2 ? ` ${c === 1 ? "이 수는" : "이 수들은"} $${p}$${jo(p, "을", "를")} $${k}$번 이상 가지고 있으므로, 앞에서 센 것에 더하여 ${c === 1 ? "한 번" : "한 번씩"} 더 센다.` : ""}`,
   );
   const content =
     row.form === "zero"
@@ -213,7 +243,8 @@ export const FACT_CATALOG = fixedCatalog(FACT_ROWS, factFrom);
 type PrimeRow =
   | { form: "quot"; k: number; U: number }
   | { form: "div2"; d: number }
-  | { form: "div3"; p: number };
+  | { form: "div3pairs"; N: number }
+  | { form: "div3sums"; S: number };
 
 function primeFrom(row: PrimeRow): Built {
   if (row.form === "quot") {
@@ -226,10 +257,22 @@ function primeFrom(row: PrimeRow): Built {
       if (isPrime(q) && isPrime(r)) (q === r ? same : ok).push([q, r]);
     }
     const ans = ok.length;
-    const rs = [...new Set(ok.map(([, r]) => r))];
+    const rs = [...new Set(ok.map(([, r]) => r))].sort((x, y) => x - y);
     const core = "몫과 나머지가 같은 경우도 셈";
     if (same.length === 0)
       throw new Error("몫과 나머지가 같은 경우가 있어야 핵심 실수가 선다");
+    // 상한이 하는 일 — 몫이 같은 줄의 끝까지 세면 답이 달라져야 한다(검토 MID11a 가)
+    const upTo = (u: number) => {
+      let c = 0;
+      for (let n = 1; n <= u; n++) {
+        const q = Math.floor(n / k);
+        const r = n % k;
+        if (isPrime(q) && isPrime(r) && q !== r) c += 1;
+      }
+      return c;
+    };
+    const blockEnd = k * Math.floor(U / k) + k - 1;
+    if (upTo(blockEnd) === ans) throw new Error("상한이 하는 일이 없다");
     const withOne = (() => {
       let c = 0;
       for (let n = 1; n <= U; n++) {
@@ -298,32 +341,81 @@ function primeFrom(row: PrimeRow): Built {
       ],
     );
   }
-  const { p } = row;
-  if (!isPrime(p)) throw new Error("p 는 소수");
-  const ans = 1 + p * p;
-  const core = "두 수를 모두 $p$로 봄";
+  // 약수가 3개인 수는 (소수)² — 차 하나만 주면 a = 1 로 끝나 소수로 잘못 알아도 맞는다.
+  // 그래서 «짝을 모두 센다(같은 두 수 포함)» · «합이 될 수 있는 값을 모두 더한다»로 묻는다(검토 MID11a 가).
+  const primesTo = (m: number) =>
+    Array.from({ length: m }, (_, i) => i + 1).filter(isPrime);
+  if (row.form === "div3pairs") {
+    const { N } = row;
+    const sq = primesTo(N).filter((p) => p * p <= N);
+    if (sq.length < 2) throw new Error("소수의 제곱이 둘 이상이어야 한다");
+    const ans = 2 * sq.length;
+    const core = "같은 두 수의 곱 $p\\times p$를 빠뜨림";
+    const pr = primesTo(N).length;
+    const named: Named[] = [
+      { name: core, v: sq.length },
+      { name: "약수가 $3$개인 수를 소수로 봄", v: pr },
+      { name: "$a$, $b$의 자리를 바꾼 짝도 따로 셈", v: 3 * sq.length },
+    ];
+    const sqT = sq.map((p) => `$${p * p}$`).join(", ");
+    return finish(
+      `prime|div3pairs|${N}`,
+      `prime-div3pairs|${N}`,
+      "div3pairs",
+      ans,
+      named,
+      core,
+      `두 자연수 $a$, $b$에 대하여 $a$는 $b$보다 작거나 같고, $a\\times b$는 $${N}$ 이하이며 약수가 $3$개이다. $a$, $b$의 짝은 모두 몇 개인지 구하시오.`,
+      [
+        DIV3_LINE,
+        `$${N}$ 이하인 소수의 제곱은 ${sqT}의 $${sq.length}$개이다.`,
+        `$p^{2}$을 두 자연수의 곱 $a\\times b$($a$는 $b$보다 작거나 같다)로 나타내는 방법은 $1\\times p^{2}$과 $p\\times p$의 두 가지이다. $a$와 $b$가 같아도 되므로 $a=b=p$도 센다.`,
+        `따라서 짝의 개수는 $${sq.length}\\times2=${ans}$이다.`,
+      ],
+    );
+  }
+  const { S } = row;
+  const ps = primesTo(S).filter((p) => 1 + p * p <= S);
+  if (!ps.some((p) => 1 + p * p === S))
+    throw new Error("상한 S 가 값 하나와 같아야 «이하»가 하는 일이 있다");
+  const sums = ps.map((p) => 1 + p * p);
+  const ans = sums.reduce((s, x) => s + x, 0);
+  const core = "약수가 $3$개인 수를 소수로 봄";
+  // 소수로 보면 a = 1, b = (소수) — 1 + q ≤ S 인 소수 q 의 합
+  const primeSums = primesTo(S)
+    .filter((q) => 1 + q <= S)
+    .map((q) => 1 + q);
   const named: Named[] = [
-    { name: core, v: 2 * p },
-    { name: "두 수의 곱을 답함", v: p * p },
-    { name: "$a=p$, $b=p^{2}$으로 봄", v: p + p * p },
+    { name: core, v: primeSums.reduce((s, x) => s + x, 0) },
+    {
+      name: "$a=b=p$인 경우도 넣음",
+      v:
+        ans +
+        primesTo(S)
+          .filter((p) => 2 * p <= S)
+          .reduce((s, p) => s + 2 * p, 0),
+    },
+    { name: "합이 상한과 같은 경우를 뺌", v: ans - S },
   ];
-  const d = p * p - 1;
   return finish(
-    `prime|div3|${p}`,
-    `prime-div3|${p}`,
-    "div3",
+    `prime|div3sums|${S}`,
+    `prime-div3sums|${S}`,
+    "div3sums",
     ans,
     named,
     core,
-    `두 자연수 $a$, $b$에 대하여 $a<b$이고, $a\\times b$의 약수는 $3$개이며, $b-a=${d}$이다. $a+b$의 값을 구하시오.`,
+    `두 자연수 $a$, $b$에 대하여 $a<b$이고, $a\\times b$의 약수는 $3$개이며, $a+b$는 $${S}$ 이하이다. $a+b$의 값이 될 수 있는 수를 모두 더한 값을 구하시오.`,
     [
-      `약수가 $3$개인 수는 $(\\text{소수})^{2}$ 꼴이다. 이 수를 두 자연수의 곱으로 나타내는 방법은 $1\\times p^{2}$과 $p\\times p$뿐이다.`,
-      `$a<b$이므로 두 수는 같을 수 없다. 따라서 $a=1$, $b=p^{2}$이다.`,
-      `$b-a=p^{2}-1=${d}$에서 $p^{2}=${p * p}$이므로 $b=${p * p}$이다.`,
-      `따라서 $a+b=1+${p * p}=${ans}$이다.`,
+      DIV3_LINE,
+      `$p^{2}$을 두 자연수의 곱으로 나타내는 방법은 $1\\times p^{2}$과 $p\\times p$뿐이고, $a<b$이므로 $a=1$, $b=p^{2}$이다.`,
+      `$a+b=1+p^{2}$이 $${S}$ 이하이므로 $p^{2}$은 $${S - 1}$ 이하이고, $p$는 ${ps.map((p) => `$${p}$`).join(", ")}이다. 이때 $a+b$는 ${sums.map((x) => `$${x}$`).join(", ")}이다.`,
+      `따라서 구하는 값은 $${sums.join("+")}=${ans}$이다.`,
     ],
   );
 }
+
+const DIV3_LINE =
+  "약수가 $3$개인 수는 소수 $p$의 제곱인 $p^{2}$뿐이고, 그 약수는 $1$, $p$, $p^{2}$이다. 소수는 약수가 $2$개이므로 해당하지 않는다.";
 
 /** 나머지만 소수이고 몫은 아무 수 */
 function countR(k: number, U: number): number {
@@ -334,15 +426,15 @@ function countR(k: number, U: number): number {
 }
 
 const PRIME_ROWS: readonly PrimeRow[] = [
-  // 소수인 나머지의 개수(2 · 3 · 4)와 몫의 범위가 갈리는 줄만 — div2 · div3 은 수만 바뀌므로 둘씩
-  { form: "quot", k: 7, U: 40 },
-  { form: "quot", k: 4, U: 50 },
-  { form: "quot", k: 6, U: 50 },
+  // 소수인 나머지의 개수(2 · 3 · 4)와 몫의 범위가 갈리는 줄만 — 상한은 마지막 몫의 줄 가운데를 자른다
+  { form: "quot", k: 7, U: 37 },
+  { form: "quot", k: 4, U: 46 },
+  { form: "quot", k: 6, U: 45 },
   { form: "quot", k: 8, U: 60 },
   { form: "div2", d: 6 },
   { form: "div2", d: 12 },
-  { form: "div3", p: 3 },
-  { form: "div3", p: 5 },
+  { form: "div3pairs", N: 100 },
+  { form: "div3sums", S: 50 },
 ];
 export const PRIME_CATALOG = fixedCatalog(PRIME_ROWS, primeFrom);
 
@@ -380,7 +472,11 @@ function unitFrom(row: UnitRow): Built {
       { name: core, v: ans + 1 },
       { name: "$a$와 $b$를 바꾼 짝도 따로 셈", v: 2 * ans },
       { name: "순서를 바꾼 짝과 같은 경우를 모두 셈", v: 2 * ans + 1 },
-      { name: `$${n}$의 약수의 개수를 답함`, v: divisorCount(n) },
+      // 약수의 개수(6)는 나올 실수가 아니다 — 후보를 확인하지 않고 모두 셈(검토 MID11a 라)
+      {
+        name: `$a$의 후보 $${n + 1}$부터 $${2 * n - 1}$까지를 확인하지 않고 모두 셈`,
+        v: n - 1,
+      },
     ];
     const tries = Array.from({ length: n - 1 }, (_, i) => n + 1 + i);
     return finish(
@@ -393,8 +489,8 @@ function unitFrom(row: UnitRow): Built {
       `두 자연수 $a$, $b$에 대하여 $a<b$이고 $\\dfrac{1}{a}+\\dfrac{1}{b}=\\dfrac{1}{${n}}$일 때, $a$, $b$의 짝은 모두 몇 개인지 구하시오.`,
       [
         `$\\dfrac{1}{a}$, $\\dfrac{1}{b}$은 모두 $\\dfrac{1}{${n}}$보다 작으므로 $a$, $b$는 $${n}$보다 크다. 또, $a<b$이므로 $\\dfrac{1}{a}$은 합의 절반인 $\\dfrac{1}{${2 * n}}$보다 크고, $a$는 $${2 * n}$보다 작다.`,
-        `$a$에 $${tries[0]}$부터 $${tries[tries.length - 1]}$까지 넣어 $\\dfrac{1}{${n}}-\\dfrac{1}{a}$의 분자가 $1$이 되는지 본다.`,
-        `분자가 $1$이 되는 경우는 ${pairs.map(([a, b]) => `$a=${a}$, $b=${b}$`).join(", ")}이다. 두 분모가 모두 $${2 * n}$인 경우는 두 수가 같아 $a<b$를 만족하지 않으므로 세지 않는다.`,
+        `$a$에 $${tries[0]}$부터 $${tries[tries.length - 1]}$까지 넣어 $\\dfrac{1}{${n}}-\\dfrac{1}{a}$을 약분하였을 때 분자가 $1$이 되는지 본다.`,
+        `분자가 $1$이 되는 경우는 ${pairs.map(([a, b]) => `$a=${a}$이면 $b=${b}$`).join(", ")}이다. 두 분모가 모두 $${2 * n}$인 경우는 두 수가 같아 $a<b$를 만족하지 않으므로 세지 않는다.`,
         `따라서 구하는 짝은 $${ans}$개이다.`,
       ],
     );
@@ -412,9 +508,14 @@ function unitFrom(row: UnitRow): Built {
   const core = "두 분모가 같은 경우를 답함";
   const named: Named[] = [
     { name: core, v: (4 * n) / m },
-    { name: "두 분모의 곱을 답함", v: a * b },
     { name: "두 분모의 차를 답함", v: b - a },
     { name: "$b$만 답함", v: b },
+    // 두 분모의 곱은 크기로 지워진다 — 분자끼리 · 분모끼리 더한 실수로 바꾼다(검토 MID11a 라)
+    {
+      name: `$\\dfrac{1}{a}+\\dfrac{1}{b}$을 $\\dfrac{2}{a+b}$로 봄`,
+      v: (2 * n) / m,
+    },
+    { name: "두 분모의 곱을 답함", v: a * b },
   ];
   return finish(
     `unit|${m}|${n}`,
@@ -423,7 +524,7 @@ function unitFrom(row: UnitRow): Built {
     ans,
     named,
     core,
-    `서로 다른 두 자연수 $a$, $b$에 대하여 $a<b$이고 $\\dfrac{1}{a}+\\dfrac{1}{b}=\\dfrac{${m}}{${n}}$일 때, $a+b$의 값을 구하시오.`,
+    `두 자연수 $a$, $b$에 대하여 $a<b$이고 $\\dfrac{1}{a}+\\dfrac{1}{b}=\\dfrac{${m}}{${n}}$일 때, $a+b$의 값을 구하시오.`,
     (() => {
       // 1/a 는 합의 절반보다 크고 합보다 작다 — n/m < a < 2n/m
       const frac = (p: number, q: number) => {
@@ -481,6 +582,11 @@ function sqFrom(row: SqRow): Built {
     const ans = n + m;
     const nNum = sqFree(num);
     const core = "분모를 빼고 분자만 제곱수로 맞춤";
+    // 약분하지 않고 n 을 den 의 배수로 두면 답이 달라야 «약분»이 하는 일이 있다(검토 MID11a 가)
+    let nRaw = 0;
+    for (let x = den; x <= 1000000 && !nRaw; x += den)
+      if (isSquare((num * x) / den)) nRaw = x;
+    if (nRaw === n) throw new Error("약분하지 않아도 같은 n 이 나온다");
     const named: Named[] = [
       { name: core, v: nNum + Math.sqrt(num * nNum) },
       { name: "곱하는 수만 답함", v: n },
@@ -493,7 +599,7 @@ function sqFrom(row: SqRow): Built {
       ans,
       named,
       core,
-      `$${row.dec}$에 가장 작은 자연수 $n$을 곱하였더니 어떤 자연수 $m$의 제곱이 되었다. $n+m$의 값을 구하시오.`,
+      `$${row.dec}$에 자연수 $n$을 곱하여 어떤 자연수 $m$의 제곱이 되게 하려고 한다. $n$이 가장 작을 때, $n+m$의 값을 구하시오.`,
       [
         `$${row.dec}=\\dfrac{${num}}{${den}}=\\dfrac{${p}}{${q}}$이다.`,
         `$\\dfrac{${p}}{${q}}\\times n$이 자연수가 되려면 $n$은 $${q}$의 배수이어야 한다. $n=${q}\\times k$라 하면 $\\dfrac{${p}}{${q}}\\times n=${p}\\times k$이다.`,
@@ -516,6 +622,34 @@ function sqFrom(row: SqRow): Built {
     const list = [...prods].sort((u, v) => u - v);
     const ans = list.length;
     const core = "세 눈의 순서쌍의 개수를 셈";
+    const sf = sqFree(c);
+    const cands: number[] = [];
+    for (let k = 1; sf * k * k <= 216; k++) cands.push(sf * k * k);
+    const miss = cands.filter((v) => !list.includes(v));
+    // 후보를 확인하지 않아도 맞으면 «나올 수 있는가»가 하는 일이 없다(검토 MID11a 가)
+    if (miss.length === 0)
+      throw new Error("후보가 모두 나와 확인이 하는 일이 없다");
+    const dice = (r: number) => {
+      for (let u = 1; u <= 6; u++)
+        if (r % u === 0 && r / u >= u && r / u <= 6) return true;
+      return false;
+    };
+    const why = (v: number) => {
+      const big = [...factor(v).keys()].filter((q) => q > 5);
+      if (big.length)
+        return `$${v}=${factorTex(v)}$${jo(v, "은", "는")} 눈에 없는 소인수 $${big[0]}$${jo(big[0]!, "이", "가")} 있어 나올 수 없다`;
+      const ds = [6, 5, 4, 3, 2, 1].filter((d) => v % d === 0);
+      if (ds.some((d) => dice(v / d)))
+        throw new Error(`해설이 거짓이 된다 ${v}`);
+      return `$${v}$${jo(v, "은", "는")} 한 눈을 ${ds.map((d) => `$${d}$`).join(", ")}${ro(ds[ds.length - 1]!)} 두면 나머지 두 눈의 곱이 ${ds.map((d) => `$${v / d}$`).join(", ")}이어야 하는데, 이 가운데 두 눈의 곱으로 나오는 수가 없다`;
+    };
+    const rep = (v: number) => {
+      for (let x = 1; x <= 6; x++)
+        for (let y = x; y <= 6; y++)
+          for (let z = y; z <= 6; z++)
+            if (x * y * z === v) return `$${v}=${x}\\times${y}\\times${z}$`;
+      return "";
+    };
     const named: Named[] = [
       { name: core, v: triples },
       { name: `$${c}$에 곱하는 가장 작은 수 하나만 셈`, v: 1 },
@@ -540,14 +674,10 @@ function sqFrom(row: SqRow): Built {
       core,
       `주사위 한 개를 세 번 던져 나온 눈의 수를 차례로 $x$, $y$, $z$라 하자. $${c}\\times x\\times y\\times z$가 어떤 자연수의 제곱이 될 때, $x\\times y\\times z$의 값이 될 수 있는 수는 모두 몇 개인지 구하시오.`,
       [
-        `$${c}=${factorTex(c)}$이므로 $x\\times y\\times z$는 $${sqFree(c)}\\times(\\text{제곱수})$ 꼴이어야 한다.`,
-        (() => {
-          const s = sqFree(c);
-          const cands: number[] = [];
-          for (let k = 1; s * k * k <= 216; k++) cands.push(s * k * k);
-          const miss = cands.filter((v) => !list.includes(v));
-          return `세 눈의 곱은 $216$ 이하이므로 후보는 ${cands.map((v) => `$${v}$`).join(", ")}이다. ${miss.length ? `이 가운데 ${miss.map((v) => `$${v}$`).join(", ")}${jo(miss[miss.length - 1]!, "은", "는")} $6$ 이하인 세 수의 곱으로 나타낼 수 없고, ${list.map((v) => `$${v}$`).join(", ")}${jo(list[list.length - 1]!, "은", "는")} 세 눈의 곱으로 나올 수 있다.` : "이 후보는 모두 $6$ 이하인 세 수의 곱으로 나타낼 수 있다."}`;
-        })(),
+        `${factorTex(c) === `${c}` ? `$${c}$${jo(c, "은", "는")} 소수이므로` : `$${c}=${factorTex(c)}$이므로`} $x\\times y\\times z$는 $${sf}\\times(\\text{제곱수})$ 꼴이어야 한다.`,
+        `세 눈의 곱은 $216$ 이하이므로 후보는 ${cands.map((v) => `$${v}$`).join(", ")}이다.`,
+        `${miss.map(why).join(". ")}.`,
+        `나머지는 ${list.map(rep).join(", ")}처럼 세 눈의 곱으로 나온다.`,
         `같은 곱이 여러 순서로 나와도 값은 하나로 센다. 따라서 구하는 수는 $${ans}$개이다.`,
       ],
     );
@@ -564,6 +694,10 @@ function sqFrom(row: SqRow): Built {
     const ax = sqFree(a);
     const by = sqFree(b);
     const core = "두 수를 따로 가장 작은 제곱수로 맞춤";
+    // 최소공배수 대신 두 수의 곱에서 시작해도 같은 z 가 나오면 최소공배수가 하는 일이 없다(검토 MID11a 가)
+    let t2 = 0;
+    for (let t = a * b; !t2; t += a * b) if (isSquare(t)) t2 = t;
+    if (t2 === z2) throw new Error("두 수의 곱에서 시작해도 같은 답이 나온다");
     const named: Named[] = [
       { name: core, v: ax + by + Math.sqrt(a * ax) + Math.sqrt(b * by) },
       { name: "최소공배수를 제곱수로 봄", v: l / a + l / b + l },
@@ -592,6 +726,12 @@ function sqFrom(row: SqRow): Built {
   const ms: number[] = [];
   for (let m = 1; m <= N; m++) if (N % m === 0 && (m * m) % N === 0) ms.push(m);
   const ratios = ms.map((m) => m / ((m * m) / N));
+  // m² 이 N 의 배수 ⇔ m 이 (소인수마다 지수를 반 올림한) mBase 의 배수
+  const mBase = [...factor(N)].reduce(
+    (s, [p, e]) => s * p ** Math.ceil(e / 2),
+    1,
+  );
+  if (ms[0] !== mBase) throw new Error("가장 작은 m 이 mBase 가 아니다");
   const ans = ratios.reduce((s, v) => s + v, 0);
   const core = "$\\dfrac{n}{m}$을 셈";
   const named: Named[] = [
@@ -614,7 +754,7 @@ function sqFrom(row: SqRow): Built {
     `두 자연수 $n$, $m$에 대하여 $${N}\\times n=m^{2}$이고 $\\dfrac{m}{n}$이 자연수이다. $\\dfrac{m}{n}$의 값이 될 수 있는 수를 모두 더한 값을 구하시오.`,
     [
       `$n=\\dfrac{m^{2}}{${N}}$이므로 $\\dfrac{m}{n}=\\dfrac{${N}}{m}$이다. 이것이 자연수이려면 $m$은 $${N}$의 약수이어야 한다.`,
-      `또, $n$이 자연수이려면 $m^{2}$이 $${N}=${factorTex(N)}$의 배수이어야 한다.`,
+      `또, $n$이 자연수이려면 $m^{2}$이 $${N}=${factorTex(N)}$의 배수이어야 하므로, $m$은 $${factorTex(mBase)}=${mBase}$의 배수이어야 한다.`,
       `두 조건을 모두 만족하는 $m$은 ${ms.map((m) => `$${m}$`).join(", ")}이고, 이때 $\\dfrac{m}{n}$은 차례로 ${ratios.map((v) => `$${v}$`).join(", ")}이다.`,
       `따라서 구하는 합은 $${ratios.join("+")}=${ans}$이다.`,
     ],
@@ -624,13 +764,14 @@ function sqFrom(row: SqRow): Built {
 const SQ_ROWS: readonly SqRow[] = [
   { form: "dec", dec: "0.48" },
   { form: "dec", dec: "0.72" },
-  { form: "dec", dec: "1.2" },
-  { form: "dice", c: 6 },
+  { form: "dec", dec: "0.96" },
+  { form: "dice", c: 3 },
   { form: "dice", c: 10 },
   { form: "dice", c: 15 },
   { form: "two", a: 12, b: 20 },
-  { form: "two", a: 20, b: 45 },
-  { form: "two", a: 24, b: 27 },
+  // 두 수를 곱해서 시작해도 · 따로 맞춰도 답이 갈리는 짝만(검토 MID11a 의 18 · 24 는 따로 맞춘 값이 답과 같다)
+  { form: "two", a: 8, b: 12 },
+  { form: "two", a: 18, b: 45 },
   { form: "ratio", N: 72 },
   { form: "ratio", N: 96 },
   { form: "ratio", N: 200 },
@@ -644,18 +785,28 @@ export const SQ_CATALOG = fixedCatalog(SQ_ROWS, sqFrom);
 // 판단하는 일이라 핵심 판단이 다르다.
 // 058 은 핵심 실수(공약수의 개수를 x 의 약수의 개수로 봄)가 서고 정답과 갈리는 조건이 드물다 — 서로 다른 소인수
 // 둘 · 공약수 여섯 개뿐이라 두 줄만 둔다(수만 바꾼 줄을 늘리지 않는다).
+// k 가 있으면 «서로 다른 소인수가 k 개» — 그 조건이 답을 바꿀 때만 둔다(검토 MID11a 가: 지워도 답이 같던 150 은 조건을 뺌).
 type ExpRow =
   | { form: "mult"; N: number; ps: readonly number[] }
-  | { form: "common"; N: number; k: number; c: number };
+  | { form: "common"; N: number; k?: number; c: number };
 
-/** 058 — 최대공약수 후보 g 마다, g 의 배수이고 gcd(x, N) = g 이며 서로 다른 소인수가 k 개인 가장 작은 x */
-export function expCommonCands(N: number, k: number, c: number) {
+/** 058 — 최대공약수 후보 g 마다, g 의 배수이고 (gcd 를 지키면) gcd(x, N) = g 이며 서로 다른 소인수가 k 개인 가장 작은 x */
+export function expCommonCands(
+  N: number,
+  k: number | undefined,
+  c: number,
+  keepGcd = true,
+) {
   const out: { g: number; x: number }[] = [];
   for (let g = 1; g <= N; g++) {
     if (N % g !== 0 || divisorCount(g) !== c) continue;
     let x = 0;
     for (let y = g; y < 100000 && !x; y += g)
-      if (gcd(y, N) === g && factor(y).size === k) x = y;
+      if (
+        (!keepGcd || gcd(y, N) === g) &&
+        (k === undefined || factor(y).size === k)
+      )
+        x = y;
     if (x) out.push({ g, x });
   }
   return out;
@@ -667,29 +818,51 @@ function expFrom(row: ExpRow): Built {
     const cands = expCommonCands(N, k, c);
     if (!cands.length) throw new Error("최대공약수 후보가 없다");
     const ans = Math.min(...cands.map((x) => x.x));
+    if (k !== undefined) {
+      // 조건이 하는 일 — 소인수 개수 조건을 지우면 답이 달라져야 한다
+      const free = Math.min(...expCommonCands(N, undefined, c).map((x) => x.x));
+      if (free === ans) throw new Error("소인수 개수 조건을 지워도 답이 같다");
+    }
     let mis = 0;
     for (let x = 2; x < 100000 && !mis; x++)
-      if (factor(x).size === k && divisorCount(x) === c) mis = x;
-    const core = "공약수의 개수를 $x$의 약수의 개수로 봄";
+      if ((k === undefined || factor(x).size === k) && divisorCount(x) === c)
+        mis = x;
+    const loose = Math.min(...expCommonCands(N, k, c, false).map((x) => x.x));
+    // 소인수 개수를 정해 두면 x 자신의 약수가 c 개일 수 없을 때가 있다 — 그때 핵심은 «최대공약수가 커지는 것을 놓침»
+    const core =
+      k !== undefined && !mis
+        ? "곱한 소인수가 최대공약수를 키우는 것을 놓침"
+        : "공약수의 개수를 $x$의 약수의 개수로 봄";
     const named: Named[] = [
-      { name: core, v: mis },
+      ...(mis
+        ? [{ name: "공약수의 개수를 $x$의 약수의 개수로 봄", v: mis }]
+        : []),
+      { name: "곱한 소인수가 최대공약수를 키우는 것을 놓침", v: loose },
       {
         name: "$" + N + "$의 약수 중 약수가 " + c + "개인 가장 큰 수를 답함",
         v: Math.max(...cands.map((x) => x.g)),
       },
     ];
+    const kHead = k === undefined ? "" : `서로 다른 소인수가 $${k}$개인 `;
+    const kTail = k === undefined ? "" : `서로 다른 소인수가 $${k}$개인 `;
     return finish(
-      `exp|common|${N}|${k}|${c}`,
-      `exp-common|${N}|${k}|${c}`,
+      `exp|common|${N}|${k ?? "-"}|${c}`,
+      `exp-common|${N}|${k ?? "-"}|${c}`,
       "common",
       ans,
       named,
       core,
-      `서로 다른 소인수가 $${k}$개인 자연수 $x$와 $${N}$의 공약수가 $${c}$개일 때, $x$가 될 수 있는 수 중 가장 작은 수를 구하시오.`,
+      `${kHead}자연수 $x$와 $${N}$의 공약수가 $${c}$개일 때, $x$가 될 수 있는 수 중 가장 작은 수를 구하시오.`,
       [
         `두 수의 공약수는 두 수의 최대공약수의 약수이므로, $x$와 $${N}$의 최대공약수는 약수가 $${c}$개인 수이다. $x$ 자신의 약수가 $${c}$개인 것이 아니다.`,
         `$${N}=${factorTex(N)}$의 약수 가운데 약수가 $${c}$개인 수는 ${cands.map((x) => `$${x.g}$`).join(", ")}이다.`,
-        `${cands.map((x) => `최대공약수가 $${x.g}$이면 $x$는 $${x.g}$의 배수이고 $${N}$과의 최대공약수가 $${x.g}$보다 커지지 않아야 하므로, 서로 다른 소인수가 $${k}$개인 가장 작은 $x$는 $${x.x}$이다`).join(". ")}.`,
+        `${cands
+          .map((x) =>
+            x.x === x.g && k === undefined
+              ? `최대공약수가 $${x.g}$이면 $x$는 $${x.g}$의 배수이므로 가장 작은 $x$는 $${x.g}$ 자신이다`
+              : `최대공약수가 $${x.g}$이면 $x$는 $${x.g}$의 배수이고 $${N}$${jo(N, "과", "와")}의 최대공약수가 $${x.g}$보다 커지지 않아야 하므로, ${kTail}가장 작은 $x$는 $${x.x}$이다`,
+          )
+          .join(". ")}.`,
         `따라서 구하는 수는 $${ans}$이다.`,
       ],
     );
@@ -712,7 +885,11 @@ function expFrom(row: ExpRow): Built {
     const expr = ps.map((p, i) => `${p}^{${vars[i]}}`).join("\\times ");
     return finish(
       `exp|mult|${N}|${ps.join(",")}`,
-      `exp-mult|${ps.map((p) => f.get(p) ?? 0).join(",")}`,
+      // 소인수의 이름만 다르고 지수의 짜임이 같으면 같은 문항이다(검토 MID11a 막는 흠 — 98 과 45)
+      `exp-mult|${ps.length}|${ps
+        .map((p) => f.get(p) ?? 0)
+        .sort((u, v) => u - v)
+        .join(",")}`,
       "mult",
       ans,
       named,
@@ -736,9 +913,9 @@ const EXP_ROWS: readonly ExpRow[] = [
   { form: "mult", N: 72, ps: [2, 3, 5] },
   { form: "mult", N: 360, ps: [2, 3, 5, 7] },
   { form: "mult", N: 98, ps: [2, 3, 7] },
-  { form: "mult", N: 45, ps: [2, 3, 5] },
-  { form: "common", N: 90, k: 2, c: 6 },
-  { form: "common", N: 150, k: 2, c: 6 },
+  { form: "mult", N: 288, ps: [2, 3, 5] },
+  { form: "common", N: 90, k: 3, c: 6 },
+  { form: "common", N: 150, c: 6 },
 ];
 export const EXP_CATALOG = fixedCatalog(EXP_ROWS, expFrom);
 
@@ -777,35 +954,40 @@ const isInt = (v: number) => Number.isInteger(Math.round(v * 1e9) / 1e9);
  * add — 같은 일차식을 차례로 더한 네 식, 처음과 끝을 알고 가운데 둘에 미정계수(간격은 셋).
  * fib — 셋째 식부터 앞의 두 식의 합, 넷째 식을 알고 첫째 · 둘째에 미정계수.
  */
+// add — 첫째와 넷째 식만 주고, 둘째나 셋째 한 식을 통째로 ax+b 로 둔다(나머지 하나는 □).
+// 가운데 식의 계수를 주면 넷째 식을 안 보고 풀려 «더한 횟수 3»의 판단이 사라진다(검토 MID11a 가).
+// 처음과 끝의 차를 3 으로도 4 로도 나누어떨어지게 잡아, 간격을 4 로 세어도 정수가 나와 스스로 알아챌 수 없게 한다.
 type SeqRow =
-  | { form: "add"; p1: number; q1: number; dp: number; dq: number }
+  | { form: "add"; p1: number; q1: number; dp: number; dq: number; pos: 2 | 3 }
   | { form: "fib"; p1: number; a: number; b: number; q2: number };
 
 function seqFrom(row: SeqRow): Built {
   if (row.form === "add") {
-    const { p1, q1, dp, dq } = row;
+    const { p1, q1, dp, dq, pos } = row;
     const A = [0, 1, 2, 3].map((i) => [p1 + i * dp, q1 + i * dq]);
     if (A.some(([p, q]) => p === 0 || q === 0))
       throw new Error("넷 모두 x 항과 상수항이 있어야 한다");
-    const a = A[1]![0]!;
-    const b = A[2]![1]!;
+    const [a, b] = A[pos - 1]! as [number, number];
     const ans = a + b;
-    const [P4, Q4] = A[3]!;
+    const [P4, Q4] = A[3]! as [number, number];
+    const DP = P4 - p1;
+    const DQ = Q4 - q1;
+    if (DP % 4 !== 0 || DQ % 4 !== 0)
+      throw new Error("간격을 4 로 세어도 정수가 나와야 한다");
+    const at = (gaps: number) =>
+      p1 + ((pos - 1) * DP) / gaps + q1 + ((pos - 1) * DQ) / gaps;
     const core = "처음과 끝의 차를 식의 개수 $4$로 나눔";
     const named: Named[] = [
-      { name: core, v: p1 + (P4! - p1) / 4 + q1 + (2 * (Q4! - q1)) / 4 },
-      { name: "$b$를 한 번만 더해 구함", v: a + q1 + dq },
-      { name: "$a$를 두 번 더해 구함", v: p1 + 2 * dp + b },
+      { name: core, v: at(4) },
+      { name: "처음과 끝의 차를 $2$로 나눔", v: at(2) },
+      { name: "$a$만 답함", v: a },
     ];
-    const q2 = A[1]![1]!;
-    const show = [
-      linTex(A[0]!),
-      `ax${q2 < 0 ? "" : "+"}${q2}`,
-      `${linTex([A[2]![0]!, 0])}+b`,
-      linTex(A[3]!),
-    ];
+    const show = [0, 1, 2, 3].map((i) =>
+      i === 0 || i === 3 ? linTex(A[i]!) : i === pos - 1 ? "ax+b" : "\\square",
+    );
+    const ord = pos === 2 ? "둘째" : "셋째";
     return finish(
-      `seq|add|${p1}|${q1}|${dp}|${dq}`,
+      `seq|add|${p1}|${q1}|${dp}|${dq}|${pos}`,
       `seq-add|${dp}|${dq}|${a}|${b}`,
       "add",
       ans,
@@ -814,8 +996,8 @@ function seqFrom(row: SeqRow): Built {
       `다음은 일차식 하나에 같은 일차식을 차례로 더하여 만든 네 일차식을 차례로 늘어놓은 것이다.\n$${show[0]}$, $${show[1]}$, $${show[2]}$, $${show[3]}$\n상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
       [
         `첫째 식에서 넷째 식까지는 같은 식을 $3$번 더하였다. 식은 넷이지만 더한 횟수는 그 사이의 $3$번이다.`,
-        `$(${linTex(A[3]!)})-(${linTex(A[0]!)})=${linTex([3 * dp, 3 * dq])}$이므로 한 번 더한 식은 $${linTex([dp, dq])}$이다.`,
-        `둘째 식은 $${linTex(A[1]!)}$이므로 $a=${a}$, 셋째 식은 $${linTex(A[2]!)}$이므로 $b=${b}$이다.`,
+        `$(${linTex(A[3]!)})-(${linTex(A[0]!)})=${linTex([DP, DQ])}$이므로 한 번 더한 식은 $${linTex([dp, dq])}$이다.`,
+        `${ord} 식은 첫째 식에 이 식을 $${pos - 1}$번 더한 $${linTex(A[pos - 1]!)}$이므로 $a=${a}$, $b=${b}$이다.`,
         `따라서 $a+b=${ans}$이다.`,
       ],
     );
@@ -837,6 +1019,15 @@ function seqFrom(row: SeqRow): Built {
     },
     { name: "$a$와 $b$ 가운데 하나만 답함", v: b },
   ];
+  // 넷째 식을 «첫째 두 번 + 둘째 한 번»으로 거꾸로 세어도 a+b 가 같으면 a+b 가 실수를 가린다(검토 MID11a 가)
+  const swapB = A4[0]! - 2 * p1;
+  const swapA = (A4[1]! - q2) / 2;
+  if (near(swapA + swapB, ans))
+    throw new Error("첫째 · 둘째를 바꿔 세어도 a+b 가 같다");
+  named.push({
+    name: "넷째 식을 첫째 식 두 번과 둘째 식 한 번의 합으로 봄",
+    v: swapA + swapB,
+  });
   return finish(
     `seq|fib|${p1}|${a}|${b}|${q2}`,
     `seq-fib|${p1}|${a}|${b}|${q2}`,
@@ -855,11 +1046,11 @@ function seqFrom(row: SeqRow): Built {
 }
 
 const SEQ_ROWS: readonly SeqRow[] = [
-  { form: "add", p1: 2, q1: -7, dp: 3, dq: 4 },
-  { form: "add", p1: 1, q1: 9, dp: 4, dq: -5 },
-  { form: "add", p1: -4, q1: 3, dp: 3, dq: 5 },
-  { form: "add", p1: 5, q1: -12, dp: -1, dq: 7 },
-  { form: "fib", p1: 2, a: 3, b: 4, q2: -1 },
+  { form: "add", p1: 1, q1: 9, dp: 4, dq: -8, pos: 2 },
+  { form: "add", p1: 2, q1: -7, dp: 8, dq: 4, pos: 3 },
+  { form: "add", p1: -5, q1: 3, dp: 4, dq: 4, pos: 2 },
+  { form: "add", p1: 6, q1: -11, dp: -4, dq: 8, pos: 3 },
+  { form: "fib", p1: 2, a: 5, b: 4, q2: -1 },
   { form: "fib", p1: 1, a: 5, b: 3, q2: -2 },
   { form: "fib", p1: 3, a: 4, b: 2, q2: -3 },
   { form: "fib", p1: -1, a: 6, b: 4, q2: -5 },
@@ -937,7 +1128,7 @@ function oneFrom(row: OneRow): Built {
     core,
     `일차방정식 $${lhs}=${rhs}$의 해를 구하시오.`,
     [
-      `우변의 $${rhs}$${josa(numFinal(Math.abs(rhs)), "은", "는")} 좌변의 분수 $${k}$개마다 ${posAll ? "" : "앞에 붙은 부호대로 "}하나씩 대응시킨 $${ss.map((v) => (v * unit > 0 ? "1" : "(-1)")).join("+")}$이다. 그래서 ${form === "minus" ? `양변에서 $${rhs}$${josa(numFinal(Math.abs(rhs)), "을", "를")} 빼면` : `양변에 $${-rhs}$${josa(numFinal(Math.abs(rhs)), "을", "를")} 더하면`} 분수마다 $1$을 ${verb} 것과 같고, 우변은 $0$이 된다.`,
+      `우변의 $${rhs}$${josa(numFinal(Math.abs(rhs)), "은", "는")} 좌변의 분수 $${k}$개에 $${unit > 0 ? "1" : "-1"}$을 하나씩 나누어 준 $${ss.map((v) => (v * unit > 0 ? "1" : "(-1)")).join("+")}$이다.${posAll ? "" : " 앞의 부호가 $-$인 분수에는 $-1$을 준다."} 그래서 ${form === "minus" ? `양변에서 $${rhs}$${josa(numFinal(Math.abs(rhs)), "을", "를")} 빼면` : `양변에 $${-rhs}$${josa(numFinal(Math.abs(rhs)), "을", "를")} 더하면`} 분수마다 $1$을 ${verb} 것과 같고, 우변은 $0$이 된다.`,
       `${bs
         .map(
           (b, i) =>
@@ -1046,20 +1237,23 @@ function discFrom(row: DiscRow): Built {
       { name: "할인한 뒤의 가격이 정가의 몇 %인지를 답함", v: pct2 },
       { name: "두 할인율의 곱을 더함", v: b + c + (b * c) / 100 },
     ];
-    return finish(
-      `disc|eq|${b}|${c}`,
-      `disc-eq|${b}|${c}`,
-      "eq",
-      ans,
-      named,
-      core,
-      `정가가 $a$원인 물건을 $${b}\\%$ 할인한 뒤, 그 가격에서 다시 $${c}\\%$ 할인하여 팔았다. 이 가격은 정가 $a$원에서 몇 $\\%$를 한 번 할인한 가격과 같은지 구하시오.`,
-      [
-        `$${b}\\%$ 할인한 가격은 $${r2}a$원이다.`,
-        `그 가격에서 다시 $${c}\\%$ 할인하면 $${r2}a\\times${r3}=${pct2 / 100}a$원이다. 둘째 할인은 정가가 아니라 첫 할인 뒤의 가격에 한다.`,
-        `$${pct2 / 100}a$원은 정가의 $${pct2}\\%$이므로 한 번에 $${100 - pct2}\\%$ 할인한 가격과 같다.`,
-        `따라서 구하는 값은 $${ans}$이다.`,
-      ],
+    // 한 가게의 연속 할인만 — 두 가게를 견주는 cmp 보다 한 단계 짧아 «기본»(검토 MID11a 마)
+    return basic(
+      finish(
+        `disc|eq|${b}|${c}`,
+        `disc-eq|${b}|${c}`,
+        "eq",
+        ans,
+        named,
+        core,
+        `정가가 $a$원인 물건을 $${b}\\%$ 할인한 뒤, 그 가격에서 다시 $${c}\\%$ 할인하여 팔았다. 이 가격은 정가 $a$원에서 몇 $\\%$를 한 번 할인한 가격과 같은지 구하시오.`,
+        [
+          `$${b}\\%$ 할인한 가격은 $${r2}a$원이다.`,
+          `그 가격에서 다시 $${c}\\%$ 할인하면 $${r2}a\\times${r3}=${pct2 / 100}a$원이다. 둘째 할인은 정가가 아니라 첫 할인 뒤의 가격에 한다.`,
+          `$${pct2 / 100}a$원은 정가의 $${pct2}\\%$이므로 한 번에 $${100 - pct2}\\%$ 할인한 가격과 같다.`,
+          `따라서 구하는 값은 $${ans}$이다.`,
+        ],
+      ),
     );
   }
   const { a } = row;
@@ -1081,7 +1275,7 @@ function discFrom(row: DiscRow): Built {
     ans,
     named,
     core,
-    `정가가 $a$원인 같은 물건을 가 가게는 $${a}\\%$ 할인하여 팔고, 나 가게는 $${b}\\%$ 할인한 가격에서 다시 $${c}\\%$ 할인하여 판다. 두 가게의 판매 가격을 $a$를 사용한 식으로 나타낼 때, 두 판매 가격의 차는 정가의 몇 $\\%$인지 구하시오.`,
+    `정가가 $a$원인 같은 물건을 가 가게는 $${a}\\%$ 할인하여 팔고, 나 가게는 $${b}\\%$ 할인한 가격에서 다시 $${c}\\%$ 할인하여 판다. 두 가게의 판매 가격의 차는 정가의 몇 $\\%$인지 구하시오.`,
     [
       `가 가게의 판매 가격은 $${pct1 / 100}a$원이다.`,
       `나 가게의 판매 가격은 $${r2}a\\times${r3}=${pct2 / 100}a$원이다. 둘째 할인은 첫 할인 뒤의 가격에 하므로 $${b + c}\\%$ 할인과 다르다.`,
@@ -1157,11 +1351,30 @@ function opsFrom(row: OpsRow): Built {
   const expr = form === "left" ? "(P\\ast Q)\\star R" : "P\\ast (Q\\star R)";
   const inner = form === "left" ? star(P, Q) : tri(Q, R);
   const innerTex = form === "left" ? "P\\ast Q" : "Q\\star R";
-  /** s(A)+t(B) — 1 · −1 은 숫자를 안 쓴다 */
+  /** s(A)+t(B) — 1 · −1 은 숫자를 안 쓴다. 항이 하나뿐인 양의 식에 ±1 을 곱할 때는 괄호를 안 쓴다(검토 MID11a 다 77) */
+  const terms = (A: V2) => A.filter((v) => v !== 0).length;
+  const part = (s: number, A: V2, first: boolean) => {
+    const bare =
+      Math.abs(s) === 1 && terms(A) === 1 && A.find((v) => v !== 0)! > 0;
+    const sign = s < 0 ? "-" : first ? "" : "+";
+    const k = Math.abs(s) === 1 ? "" : Math.abs(s);
+    return bare
+      ? `${sign}${linTex(A, vars)}`
+      : `${sign}${k}(${linTex(A, vars)})`;
+  };
   const two = (s: number, A: V2, t: number, B: V2) =>
-    `${s === 1 ? "" : s === -1 ? "-" : s}(${linTex(A, vars)})${t < 0 ? "-" : "+"}${Math.abs(t) === 1 ? "" : Math.abs(t)}(${linTex(B, vars)})`;
-  const innerDef = form === "left" ? two(m, P, n, Q) : two(p, Q, q, R);
-  const outerDef = form === "left" ? two(p, inner, q, R) : two(m, P, n, inner);
+    `${part(s, A, true)}${part(t, B, false)}`;
+  /** 음수를 두 항짜리 식에 곱하는 줄에만 붙인다 */
+  const negNote = (s: number, A: V2, t: number, B: V2) =>
+    (s < 0 && terms(A) === 2) || (t < 0 && terms(B) === 2)
+      ? " 음수를 곱할 때는 괄호 안의 두 항의 부호를 모두 바꾼다."
+      : "";
+  const innerArgs: [number, V2, number, V2] =
+    form === "left" ? [m, P, n, Q] : [p, Q, q, R];
+  const outerArgs: [number, V2, number, V2] =
+    form === "left" ? [p, inner, q, R] : [m, P, n, inner];
+  const innerDef = two(...innerArgs);
+  const outerDef = two(...outerArgs);
   return finish(
     `ops|${form}|${m},${n},${p},${q}|${P}|${Q}|${R}`,
     `ops|${form}|${m},${n},${p},${q}|${P}|${Q}|${R}`,
@@ -1171,8 +1384,8 @@ function opsFrom(row: OpsRow): Built {
     core,
     `두 다항식 $A$, $B$에 대하여 $A\\ast B=${opTex(m, n)}$, $A\\star B=${opTex(p, q)}$라 하자. $P=${linTex(P, vars)}$, $Q=${linTex(Q, vars)}$, $R=${linTex(R, vars)}$일 때, $${expr}$을 계산하면 $ax+by$이다. 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
     [
-      `괄호 안을 먼저 계산한다. $${innerTex}=${innerDef}=${linTex(inner, vars)}$이다.`,
-      `${form === "left" ? `$(P\\ast Q)\\star R` : `$P\\ast (Q\\star R)`}=${outerDef}=${linTex(res, vars)}$이다. 음수를 곱할 때는 괄호 안의 두 항의 부호를 모두 바꾼다.`,
+      `괄호 안을 먼저 계산한다. $${innerTex}=${innerDef}=${linTex(inner, vars)}$이다.${negNote(...innerArgs)}`,
+      `${form === "left" ? `$(P\\ast Q)\\star R` : `$P\\ast (Q\\star R)`}=${outerDef}=${linTex(res, vars)}$이다.${negNote(...outerArgs)}`,
       `따라서 $a=${res[0]}$, $b=${res[1]}$이고 $a+b=${ans}$이다.`,
     ],
   );
@@ -1251,7 +1464,11 @@ function lineFrom(row: LineRow): Built {
     [
       `점 $A$가 점 $B$의 왼쪽에 있으므로 $\\overline{AB}=(${linTex(B)})-(${linTex(A)})=${linTex(D)}$이다.`,
       step,
-      `따라서 $P$가 나타내는 수는 $${linTex(P)}$이고 $a+b=${ans}$이다.`,
+      (() => {
+        const base = form === "in" ? A : B;
+        const add: V2 = [P[0] - base[0], P[1] - base[1]];
+        return `따라서 $P$가 나타내는 수는 $(${linTex(base)})+(${linTex(add)})=${linTex(P)}$이고 $a+b=${ans}$이다.`;
+      })(),
     ],
   );
 }
