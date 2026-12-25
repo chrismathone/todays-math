@@ -17,13 +17,23 @@ export const UNMET: Record<
 
 /** 둘째 바퀴 한 번에 짓는 글의 수를 어림한 값 — 여섯 묶음 */
 const UNITS = 200;
-/** 한 말이 적어도 이만큼은 후보로 간다 — 후보의 절반이 안 쓰인다 */
+/** 한 말이 한 바퀴에 후보로 가는 수 — 후보의 절반이 안 쓰인다 */
 const TIMES = 5;
 /**
  * 글 하나에 건넬 안 나온 말의 수. 많은 학년은 후보의 셋에 둘까지만 — 나머지는 한 번 나온 말을 다시 만나게 한다.
  */
 export const freshCount = (list: readonly string[], most: number) =>
   Math.min(most, Math.max(2, Math.ceil((list.length * TIMES) / UNITS)));
+
+/**
+ * `nth` 번째 글 앞까지 건넨 안 나온 말의 수. 모두 다섯 번씩 가면 그만 건넨다 — 안 나온 말이 열 개뿐인 중3 은 같은 열 개를 묶음마다 일곱
+ * 번씩 받아 골프 글이 한 묶음에 일곱 편이었다(12-25).
+ */
+export const freshBefore = (
+  list: readonly string[],
+  most: number,
+  nth: number,
+) => Math.min(nth * freshCount(list, most), list.length * TIMES);
 
 /** 그 글의 후보 가운데 아직 안 나온 말 — 배정표에 칸을 더하지 않고 목록에서 바로 낸다 */
 export function freshIn({

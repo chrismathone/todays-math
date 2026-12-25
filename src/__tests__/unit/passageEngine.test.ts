@@ -820,6 +820,13 @@ describe("기계 검사", () => {
     expect(
       issues({ ...grammarSlot, targetPhrases: ["by hand"] }, grammarDraft),
     ).toContain("익힐 숙어가 하나도");
+    // 도표 글은 숙어가 없어도 된다
+    expect(
+      issues(
+        { ...grammarSlot, textType: "chart", targetPhrases: ["by hand"] },
+        grammarDraft,
+      ),
+    ).not.toContain("익힐 숙어가 하나도");
     expect(
       issues(
         grammarSlot,

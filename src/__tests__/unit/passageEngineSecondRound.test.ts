@@ -137,6 +137,31 @@ describe("둘째 바퀴", () => {
         );
     }
   });
+  it("안 나온 말이 몇 개뿐이어도 한 말을 되풀이해 건네지 않는다 — 중3 은 열 개라 한 묶음에 골프 글이 일곱 편이었다", () => {
+    for (const grade of PASSAGE_GRADES) {
+      const units = round(grade).flat();
+      for (const kind of ["words", "phrases"] as const) {
+        const times = new Map<string, number>();
+        for (const unit of units)
+          for (const one of freshIn(unit)[kind])
+            times.set(one, (times.get(one) ?? 0) + 1);
+        expect(
+          Math.max(...times.values()),
+          `${grade} ${kind}`,
+        ).toBeLessThanOrEqual(6);
+      }
+      // 다 건넨 뒤에도 후보의 수는 줄지 않는다
+      for (const { targetWords, targetPhrases } of units) {
+        expect(targetWords.length).toBeGreaterThanOrEqual(13);
+        expect(targetPhrases.length).toBeGreaterThanOrEqual(5);
+      }
+    }
+    expect(
+      round("중3", 9, 12)
+        .flat()
+        .flatMap((u) => freshIn(u).words),
+    ).toEqual([]);
+  });
   it("영국식 철자와 잘못 잘린 꼴 · 교실에 심을 까닭이 없는 말은 건네지 않는다", () => {
     const given = new Set(
       PASSAGE_GRADES.flatMap((grade) =>

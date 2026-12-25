@@ -521,7 +521,7 @@ export function checkUnit(
     issues.push(
       `익힐 낱말이 ${targets.words.length}개뿐입니다(${targets.words.join(", ") || "없음"}). 후보에서 글에 어울리는 것을 ${least}개 이상 쓰세요.`,
     );
-  if (!targets.phrases.length)
+  if (!targets.phrases.length && slot.textType !== "chart")
     issues.push("익힐 숙어가 하나도 없습니다. 후보에서 하나 이상 쓰세요.");
   const untold = targets.words.filter(
     (word) => !lemmaCandidates(word).some((one) => explained.has(one)),

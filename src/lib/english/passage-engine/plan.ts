@@ -25,7 +25,7 @@ import {
 } from "./middle";
 import { NOT_IN_CLASS, NOT_IN_HIGH, NOT_IN_SECOND } from "./notInClass";
 import { seeded, shuffled } from "./random";
-import { FIRST_ROUND, freshCount, UNMET } from "./rounds";
+import { FIRST_ROUND, freshBefore, UNMET } from "./rounds";
 import {
   grammarTopics,
   isMiddle,
@@ -562,16 +562,19 @@ function secondTargets(
   size: number,
   salt: number,
 ): string[] {
-  const own = freshCount(fresh, Math.round(size * 0.65));
+  const most = Math.round(size * 0.65);
+  const from = freshBefore(fresh, most, nth);
+  const own = freshBefore(fresh, most, nth + 1) - from;
   const old = all.filter(
     (one) => !fresh.includes(one) && !NOT_IN_SECOND.has(one),
   );
   return [
     ...new Set([
-      ...stretch(fresh, seedOf(grade, salt), nth * own, own),
-      ...stretch(old, seedOf(grade, salt + 1), nth * (size - own), size - own),
+      ...stretch(fresh, seedOf(grade, salt), from, own),
+      // 목록의 끝과 처음이 만나는 자리에서 같은 말이 둘 나올 수 있어 넉넉히 뽑아 자른다
+      ...stretch(old, seedOf(grade, salt + 1), nth * size - from, size * 2),
     ]),
-  ];
+  ].slice(0, size);
 }
 
 /** 배정표 한 묶음. `batch` 는 1부터. */

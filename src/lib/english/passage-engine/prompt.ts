@@ -364,7 +364,7 @@ export function writerPrompt(slot: UnitSlot, scenario: Scenario): string {
     `익힐 숙어의 후보: ${slot.targetPhrases.join(" / ")}`,
     ...(slot.textType === "chart"
       ? [
-          "도표 글은 수치를 읽는 담백한 글입니다. 익힐 낱말은 둘에서 넷이면 됩니다(위의 «다섯에서 여덟»보다 이것이 먼저다). 낱말을 넣으려고 첫 문장이나 수치 문장에 꾸미는 말(whose … · to the shock of … · 괄호)을 덧붙이지 않고, 도표의 소재 · 항목 · 견주는 말로 자연스럽게 드는 것만 씁니다.",
+          "도표 글은 수치를 읽는 담백한 글입니다. 익힐 낱말은 둘에서 넷이면 됩니다(위의 «다섯에서 여덟»보다 이것이 먼저다). 낱말을 넣으려고 첫 문장이나 수치 문장에 꾸미는 말(whose … · to the shock of … · 괄호)을 덧붙이지 않고, 도표의 소재 · 항목 · 견주는 말로 자연스럽게 드는 것만 씁니다. 숙어는 넣을 자리가 없으면 넣지 않습니다.",
         ]
       : []),
     `익힐 문법: ${slot.grammarTopic} — 보기: ${grammarExamples(slot.grammarTopic, slot.grade).join(" / ")}`,
