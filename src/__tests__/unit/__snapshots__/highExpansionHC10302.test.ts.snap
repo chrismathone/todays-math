@@ -23,15 +23,11 @@ exports[`HC10302 확장 판 x1 > 고른 조건은 고정표와 같다(검토를 
     "{"form":0,"slots":["6","2"]} → ④",
   ],
   "h1-mcq-0302-height-ordered-side-lineup": [
-    "{"form":0,"slots":["8","5"]} → ①",
     "{"form":1,"slots":["8","4"]} → ②",
-    "{"form":2,"slots":["5"]} → ④",
     "{"form":0,"slots":["7","4"]} → ⑤",
     "{"form":1,"slots":["5","3"]} → ③",
-    "{"form":2,"slots":["6"]} → ①",
     "{"form":0,"slots":["5","3"]} → ④",
     "{"form":1,"slots":["7","4"]} → ②",
-    "{"form":2,"slots":["7"]} → ⑤",
     "{"form":0,"slots":["7","5"]} → ③",
   ],
   "h1-mcq-0302-largest-or-smallest-digit-place": [

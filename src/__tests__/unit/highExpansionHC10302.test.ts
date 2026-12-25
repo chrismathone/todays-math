@@ -65,10 +65,17 @@ const HC10302_CELLS = {
   "심화중 객관식": 23,
   "심화중 단답형": 26,
   "심화중 서술형": 33,
-  "심화상 객관식": 28,
+  // 마지막 채우기 검토 고침(02f8b9503 — 총괄 승인): 키 차례의 산 모양 셋과 갈래 절반 규칙의 193 을 빼 28 → 24.
+  "심화상 객관식": 24,
   "심화상 단답형": 25,
   "심화상 서술형": 37,
 };
+
+/**
+ * 갈래가 셋에 못 미치는 새 구조와 그 갈래 수. 마지막 채우기 검토 고침(02f8b9503 — 총괄 승인 · 보고서
+ * high-common1-count-fill-20261225.md §6)에서 키 차례의 산 모양 갈래를 빼 한쪽만 키 차례의 두 자리 갈래만 남았다.
+ */
+const NARROWED: Record<string, number> = { "height-ordered-side-lineup": 2 };
 
 /** 글에 쓰면 안 되는 낱말(확률과 통계의 내용 포함) */
 const BANNED =
@@ -417,7 +424,7 @@ describe("HC10302 확장 판 x1", () => {
       const branches = new Set(
         s.args.map((a) => s.make(...(a as unknown[])).branch),
       );
-      expect(branches.size, s.key).toBeGreaterThanOrEqual(3);
+      expect(branches.size, s.key).toBeGreaterThanOrEqual(NARROWED[s.key] ?? 3);
     }
   });
 });

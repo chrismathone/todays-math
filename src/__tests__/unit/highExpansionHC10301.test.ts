@@ -51,6 +51,8 @@ const NARROWED: Record<string, readonly [number, number]> = {
   "quadratic-coefficients-from-range": [6, 2],
   "distinct-terms-of-expansion": [6, 2],
   "coefficient-pairs-by-root-signs": [8, 2],
+  // 마지막 채우기 검토 고침(02f8b9503 — 총괄 승인): x + 2y = n 꼴 셋을 미지수 셋인 꼴로 바꿔 갈래가 둘이 됐다.
+  "solution-count-to-n": [10, 2],
 };
 
 /**
