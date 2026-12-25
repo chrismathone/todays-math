@@ -1315,14 +1315,17 @@ const CUBE_ROWS: readonly CubeRow[] = [
 /** 직육면체 ABCD-EFGH(AB = AD = a, AE = c) · 삼각형 BDE · 수선의 발 I · 선분 AI — 비스듬히 본 그림 */
 function boxFig(a: number, c: number) {
   // 왼쪽 앞 위에서 본다 — 오른쪽 앞에서 보면 D 와 I 가 지면에서 거의 겹친다
-  const P = (x: number, y: number, z: number): XY => [
-    x - 0.45 * y,
-    z + 0.3 * y,
-  ];
+  // 비스듬한 방향 (−0.45, 0.3) 에서는 높이가 밑변의 2/3 쯤인 상자(4 : 4 : 2√2)의 선분 BE 가
+  // 점 C 를 거의 지난다 — 그 상자만 (−0.4, 0.4) 로 그려 BE 와 BC 를 가른다(검토 2026-12-26)
+  // 납작한 상자(6 : 6 : 3)는 점 I 가 선분 EB 바로 아래에 붙는다 — 깊이를 옆으로 눕혀(−0.6, 0.2)
+  // I 와 EB · 점선 DC 사이를 넓힌다
+  const [kx, ky] =
+    c / a <= 0.6 ? [0.6, 0.2] : c / a < 0.8 ? [0.4, 0.4] : [0.45, 0.3];
+  const P = (x: number, y: number, z: number): XY => [x - kx * y, z + ky * y];
   // 평면 x/a + y/a + z/c = 1 에 A(원점)에서 내린 수선의 발
   const t = 1 / (2 / (a * a) + 1 / (c * c));
   const dash = { dash: "4 3" };
-  return fit(
+  const spec = fit(
     fig({
       pts: {
         A: P(0, 0, 0),
@@ -1358,17 +1361,32 @@ function boxFig(a: number, c: number) {
       sides: {
         A: -100,
         B: -30,
-        C: -20,
+        // C 는 왼쪽 위 — 점선 CD 와 CG 사이의 빈 곳(선분 BE 건너편으로 넘어가지 않게)
+        C: 135,
         D: 180,
+        // E 는 오른쪽 위 — 모서리 HE 에서 떼어
+        E: 60,
         F: 30,
         G: 45,
         H: 135,
-        // I 는 선분 EB 아래 · 선분 DC 위의 틈으로
         I: -30,
       },
       size: 220,
     }),
-  );
+  ) as Spec & { labels: Record<string, Record<string, unknown>> };
+  // 수선의 발 I 는 작은 점을 찍고 이름표를 바로 옆에(검토 2026-12-26)
+  return {
+    ...spec,
+    points: { ...spec.points, I: { ...spec.points.I!, dot: true } },
+    labels: {
+      ...spec.labels,
+      // 납작한 상자는 오른쪽이 선분 EB 에 막혀 — 점 바로 오른쪽 아래(점선 DC 위)에 못 박는다
+      I:
+        c / a <= 0.6
+          ? { text: "I", dx: 10, dy: 12 }
+          : { text: "I", position: "E" },
+    },
+  };
 }
 function boxItem(a: number, c: Rad, ask: "sin" | "tan"): Built {
   const aa = R(a);
