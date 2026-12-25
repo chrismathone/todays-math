@@ -1019,6 +1019,87 @@
       "rpmMinor": "정다면체",
       "rpmType": "M1-123",
       "rpmTitle": "겉면을 칠한 정육면체를 나눈 조각의 개수"
+    },
+    {
+      "key": "gap-20261222|구의 겉넓이와 부피|M1-127",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "구의 겉넓이와 부피",
+      "rpmType": "M1-127",
+      "rpmTitle": "반지름과 값이 다른 두 공 모양 — 같은 돈으로 얻는 부피"
+    },
+    {
+      "key": "gap-20261222|기둥의 겉넓이와 부피|M1-132",
+      "grade": "중1",
+      "unitSection": "기둥의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "기둥의 겉넓이와 부피",
+      "rpmType": "M1-132",
+      "rpmTitle": "구멍을 뚫어 늘어나는 겉넓이와 구멍의 개수"
+    },
+    {
+      "key": "gap-20261222|다각형|M1-134",
+      "grade": "중1",
+      "unitSection": "다각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다각형",
+      "rpmType": "M1-134",
+      "rpmTitle": "한 점 둘레에 붙인 합동인 직각삼각형이 만드는 다각형"
+    },
+    {
+      "key": "gap-20261222|대푯값|M1-135",
+      "grade": "중1",
+      "unitSection": "대푯값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "대푯값",
+      "rpmType": "M1-135",
+      "rpmTitle": "한 명이 바뀐 뒤의 평균으로 찾는 처음 자료의 중앙값"
+    },
+    {
+      "key": "gap-20261222|구의 겉넓이와 부피|M1-136",
+      "grade": "중1",
+      "unitSection": "구의 겉넓이와 부피",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "구의 겉넓이와 부피",
+      "rpmType": "M1-136",
+      "rpmTitle": "상자에 묶인 줄 끝의 공이 움직이는 공간의 부피"
+    },
+    {
+      "key": "gap-20261222|다면체|M1-138",
+      "grade": "중1",
+      "unitSection": "다면체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다면체",
+      "rpmType": "M1-138",
+      "rpmTitle": "면의 개수와 꼭짓점의 개수를 견주는 다면체"
+    },
+    {
+      "key": "gap-20261222|회전체|M1-140",
+      "grade": "중1",
+      "unitSection": "회전체",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "회전체",
+      "rpmType": "M1-140",
+      "rpmTitle": "한 평면으로 잘라 삼각형 단면이 나오는 입체도형"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(비율, 시계, 규칙)|M1-142",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(비율, 시계, 규칙)",
+      "rpmType": "M1-142",
+      "rpmTitle": "시침과 분침이 처음으로 둔각 · 예각이 되는 자연수 분"
+    },
+    {
+      "key": "gap-20261222|두 직선의 위치 관계|M1-146",
+      "grade": "중1",
+      "unitSection": "두 직선의 위치 관계",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "두 직선의 위치 관계",
+      "rpmType": "M1-146",
+      "rpmTitle": "평행한 직선의 묶음과 교점의 개수"
     }
   ]
 }

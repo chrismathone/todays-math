@@ -141,9 +141,11 @@ describe("midM — 이름 붙은 실수", () => {
           expect(value(d), b.key).toBeGreaterThanOrEqual(0);
   });
   it("적재기가 내는 행 — 오답이 넷이 안 되는 문항은 객관식 행이 없고, 파생 객관식의 보기는 이름 붙은 실수의 값뿐", () => {
-    const rows = plan.targets.flatMap((t) =>
-      buildTargetRows(t as Target, plan.seedBase),
-    );
+    // 같은 적재 계획에 midN 도 실려 있다 — 이 파일의 유형만 센다
+    const mine = new Set(GAP2_MID_M.map((e) => e.key));
+    const rows = plan.targets
+      .filter((t) => t.typeKeys.some((k) => mine.has(k)))
+      .flatMap((t) => buildTargetRows(t as Target, plan.seedBase));
     const mcq = rows.filter((r) => hasChoices(r.content));
     let short = 0;
     let derivedN = 0;
