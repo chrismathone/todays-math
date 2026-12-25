@@ -5,7 +5,6 @@ import { GAP2_SIX_2 } from "./six2";
 import { GAP2_SIX_3 } from "./six3";
 import { GAP2_SIX_4 } from "./six4";
 import { GAP2_SIX_5 } from "./six5";
-import { GAP2_SIX_6 } from "./six6";
 
 export const GAP2_SIX: HighTypeEntry[] = [
   ...GAP2_SIX_1,
@@ -13,5 +12,4 @@ export const GAP2_SIX: HighTypeEntry[] = [
   ...GAP2_SIX_3,
   ...GAP2_SIX_4,
   ...GAP2_SIX_5,
-  ...GAP2_SIX_6,
 ];
