@@ -222,8 +222,8 @@ function checkVol(b: Item) {
         /각각 \$([^$]+)\$, \$([^$]+)\$, \$([^$]+)\$인 직육면체/,
         c,
       ).slice(1) as [string, string, string];
-      const bl = m(/밑면의 가로의 길이가 \$([^$]+)\$/);
-      const bw = m(/세로의 길이가 \$([^$]+)\$인 직사각형/);
+      const bl = m(/직육면체와 가로의 길이가 \$([^$]+)\$/);
+      const bw = m(/세로의 길이가 \$([^$]+)\$인 직사각형을 밑면으로/);
       h = (v(l) * v(w) * v(t)) / ((v(bl) * v(bw)) / 3);
     }
     expect(val(ansTex(b), p), b.key).toBeCloseTo(h, 6);
@@ -237,10 +237,18 @@ function solveSalt(c: string): number {
     const W = num(/소금물 \$(\d+)\$ g/, c);
     const r = num(/\$1\$분에 \$(\d+)\$ g씩/, c);
     const q = num(/농도가 \$(\d+)\\,\\%\$ 이하/, c);
-    const ts = range(0, 500).filter(
-      (t) => (((p / 100) * W) / (W + r * t)) * 100 <= q + 1e-12,
-    );
-    return Math.min(...ts);
+    // 물은 이어서 들어간다 — 농도가 처음 q % 이하가 되는 때(실수)를 반씩 나눠 찾는다
+    const conc = (t: number) => (((p / 100) * W) / (W + r * t)) * 100;
+    let [lo, hi] = [0, 10000];
+    expect(conc(lo)).toBeGreaterThan(q);
+    for (let i = 0; i < 200; i++) {
+      const mid = (lo + hi) / 2;
+      if (conc(mid) <= q) hi = mid;
+      else lo = mid;
+    }
+    // 그때가 자연수 분이어야 «적어도 몇 분 후»의 답이 하나로 정해진다(MID14a)
+    expect(Math.abs(hi - Math.round(hi))).toBeLessThan(1e-6);
+    return Math.round(hi);
   }
   const [a, b] = grab(/각각 \$(\d+)\$ g, \$(\d+)\$ g/, c)
     .slice(1)
@@ -544,10 +552,11 @@ describe("midT — 가드", () => {
       T.volFrom({ form: "cone", R: [1, 1, 1], H: [4, 1, 0], r: [2, 0, 1] }),
     ).toThrow("맞는다");
   });
-  it("M2-125 — 경계가 정수인 소금물 · A 의 양이 범위 밖인 식품은 막는다", () => {
+  it("M2-125 — 경계가 자연수 분이 아닌 소금물 · A 의 양이 범위 밖인 식품은 막는다", () => {
+    // 옛 62번(1분에 40 g) — 경계 15/4 분
     expect(() =>
-      T.saltFrom({ form: "salt", p: 12, W: 300, r: 50, q: 8 }),
-    ).toThrow("정수");
+      T.saltFrom({ form: "salt", p: 12, W: 300, r: 40, q: 8 }),
+    ).toThrow("자연수");
     expect(() =>
       T.saltFrom({ form: "food", a: 20, b: 8, T: 500, P: 120 }),
     ).toThrow("사이");
@@ -569,5 +578,67 @@ describe("midT — 가드", () => {
     expect(() =>
       T.sellFrom({ form: "count", N: 120, c: 1000, lost: 12, r: 8 }),
     ).toThrow("10 원 단위");
+  });
+  // ── MID14a 검토로 더한 가드 — 옛 수를 넣으면 막혀야 한다 ──
+  it("M2-130 — 반올림해도 · 이익의 비율을 판매 금액에 붙여도 맞으면 막는다", () => {
+    // 옛 79번: 경계 1166.6… — 반올림도 1170
+    expect(() =>
+      T.sellFrom({ form: "count", N: 120, c: 1000, lost: 12, r: 5 }),
+    ).toThrow("반올림");
+    // 옛 80번: 경계 666.6…
+    expect(() =>
+      T.sellFrom({ form: "count", N: 200, c: 500, lost: 20, r: 20 }),
+    ).toThrow("반올림");
+    for (const b of items("M2-130")) {
+      const v = b.answer;
+      const named = b.named.map((x) => x.v);
+      expect(new Set([v, ...named]).size, b.key).toBe(named.length + 1);
+    }
+  });
+  it("M2-129 — 묻는 자리가 아는 자리에서 차만큼 떨어져 있으면 막는다", () => {
+    // 옛 77번: f(2)=1, 차 3 → f(5)
+    expect(() =>
+      T.slopeFrom({ form: "diff", d: 3, dy: 6, x0: 2, y0: 1, xq: 5 }),
+    ).toThrow("차만큼");
+  });
+  it("M2-114 — b 의 항이 사람 수 없이도 맞으면 막는다", () => {
+    // 옛 41번: b 의 계수가 모두 4
+    expect(() =>
+      T.avgFrom({
+        form: "three",
+        price: [
+          [12, 4],
+          [8, 4],
+          [4, 4],
+        ],
+        count: [2, 1, 1],
+      }),
+    ).toThrow("사람 수 없이도");
+  });
+  it("M2-123 — 두 입체에 같은 길이가 있으면 막는다", () => {
+    // 옛 57번: 세로 3b 가 두 입체에 다 있다
+    expect(() =>
+      T.volFrom({
+        form: "pyr",
+        box: [
+          [2, 2, 0],
+          [3, 0, 1],
+          [4, 1, 0],
+        ],
+        base: [
+          [4, 1, 0],
+          [3, 0, 1],
+        ],
+      }),
+    ).toThrow("지워진다");
+    expect(() =>
+      T.volFrom({ form: "cone", R: [2, 1, 0], H: [3, 0, 1], r: [2, 1, 0] }),
+    ).toThrow("지워진다");
+  });
+  it("난도 — 소수 계수 부등식은 «기본»(계산), 나머지는 «응용»", () => {
+    for (const b of items("M2-116"))
+      expect((b.body as { difficulty?: string }).difficulty, b.key).toBe(
+        b.key.startsWith("ineq|dec") ? "기본" : "응용",
+      );
   });
 });

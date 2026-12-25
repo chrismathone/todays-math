@@ -15,7 +15,7 @@
  */
 import type { TypeEntry } from "../types";
 import { type Built, fixedCatalog, lin, type Named, near } from "./midKit";
-import { finish, fracTex, isInt, jo, texJo } from "./midS";
+import { easy, elimLine, finish, fracTex, isInt, jo, texJo } from "./midS";
 import { midGapEntry } from "./shared";
 
 /** 식 안에 쓰는 유리수 — 음수면 괄호 */
@@ -61,12 +61,21 @@ function avgFrom(row: AvgRow): Built {
     row.price.reduce((s, p) => s + p[0], 0) / n,
     row.price.reduce((s, p) => s + p[1], 0) / n,
   ];
+  // a 의 항도 b 의 항도 사람 수를 써야 맞게 — 한 문자라도 요금끼리의 평균과 같으면 막는다
+  if (near(mean[0], ans[0]) || near(mean[1], ans[1]))
+    throw new Error("한 문자의 항은 사람 수 없이도 맞는다");
   const core = "사람 수를 생각하지 않고 요금끼리 평균을 냄";
   const named: Named[] = [
     { name: core, v: val(mean) },
     { name: "전체 요금을 $x$로만 나눔", v: val([A, B]) },
   ];
-  const list = who.map((w, i) => `${w} $${abTex(row.price[i]!)}$원`).join(", ");
+  // 항이 둘인 요금은 괄호를 씌워 «원»이 식 전체에 붙게 한다
+  const list = who
+    .map((w, i) => {
+      const t = abTex(row.price[i]!);
+      return `${w} $${row.price[i]![1] === 0 ? t : `(${t})`}$원`;
+    })
+    .join(", ");
   const people = who.map((w, i) => `${w} $${lin([[row.count[i]!, "x"]])}$명`);
   const content = `어느 전시관의 한 사람당 입장료는 ${list}이다. ${people.slice(0, -1).join(", ")}과 ${people.at(-1)}이 함께 입장할 때, 한 사람당 평균 입장료를 $a$, $b$에 대한 식으로 나타내시오. (단, $a$, $b$, $x$는 자연수이다.)`;
   const parts = who.map((_, i) =>
@@ -115,8 +124,8 @@ const AVG_ROWS: readonly AvgRow[] = [
   {
     form: "two",
     price: [
-      [6, 2],
-      [2, 2],
+      [6, 5],
+      [2, 1],
     ],
     count: [1, 3],
   },
@@ -140,9 +149,9 @@ const AVG_ROWS: readonly AvgRow[] = [
   {
     form: "three",
     price: [
-      [12, 4],
-      [8, 4],
-      [4, 4],
+      [12, 6],
+      [8, 2],
+      [4, 2],
     ],
     count: [2, 1, 1],
   },
@@ -151,7 +160,7 @@ const AVG_ROWS: readonly AvgRow[] = [
     price: [
       [11, 1],
       [7, 3],
-      [3, 2],
+      [3, 4],
     ],
     count: [1, 1, 2],
   },
@@ -239,15 +248,17 @@ function ineqFrom(row: DecRow | LetRow): Built {
       `양변을 음수 $${D}$로 나누면 부등호의 방향이 바뀌어 $x${opWord[fop]}${fracTex(L)}$이다.`,
       `따라서 ${word}는 $${ans}$이다.`,
     ];
-    return finish(
-      `ineq|dec|${A1}|${B1}|${A2}|${B2}|${op}`,
-      `dec|${A1}|${B1}|${A2}|${B2}`,
-      "dec",
-      ans,
-      named,
-      core,
-      content,
-      sol,
+    return easy(
+      finish(
+        `ineq|dec|${A1}|${B1}|${A2}|${B2}|${op}`,
+        `dec|${A1}|${B1}|${A2}|${B2}`,
+        "dec",
+        ans,
+        named,
+        core,
+        content,
+        sol,
+      ),
     );
   }
   const { p, q, r, op, a } = row;
@@ -295,9 +306,9 @@ const INEQ_ROWS: readonly (DecRow | LetRow)[] = [
   { form: "dec", A1: 3, B1: -12, A2: 8, B2: 5, op: "\\ge" },
   { form: "dec", A1: 2, B1: 7, A2: 6, B2: -3, op: ">" },
   { form: "dec", A1: -5, B1: 4, A2: 3, B2: 21, op: "<" },
-  { form: "letter", p: -3, q: 2, r: -7, op: ">", a: 0 },
+  { form: "letter", p: -3, q: 2, r: -9, op: ">", a: -1 },
   { form: "letter", p: 1, q: 4, r: 7, op: "<", a: 2 },
-  { form: "letter", p: -2, q: 1, r: 6, op: "\\ge", a: -1 },
+  { form: "letter", p: -2, q: 1, r: 10, op: "\\ge", a: -2 },
 ];
 export const INEQ_CATALOG = fixedCatalog(INEQ_ROWS, ineqFrom);
 
@@ -331,21 +342,30 @@ function rateFrom(row: RatioRow | MeanRow): Built {
     const t = (a * pf - b * pm) / (b * e - a * f);
     if (!isInt(t) || t <= 0) throw new Error("불합격자의 한 몫은 자연수");
     const ans = P + (e + f) * t;
+    // 지원자의 남녀의 비를 b:a 로 거꾸로 맞춘 불합격자의 한 몫
     const tw = (b * pf - a * pm) / (a * e - b * f);
-    const core =
-      "비례식에서 바깥쪽 항끼리 곱한 것과 안쪽 항끼리 곱한 것을 바꿔 놓음";
+    const core = "지원자의 남녀의 비를 거꾸로 맞춤";
     const named: Named[] = [
       { name: core, v: P + (e + f) * tw },
       { name: "불합격자 수를 답함", v: (e + f) * t },
       { name: "남자 지원자 수를 답함", v: pm + e * t },
     ];
     const content = `어느 시험의 지원자의 남녀의 비는 $${a}:${b}$, 합격자의 남녀의 비는 $${c}:${d}$, 불합격자의 남녀의 비는 $${e}:${f}$이다. 합격자가 $${P}$명일 때, 지원자는 모두 몇 명인지 구하시오.`;
-    const fm = (k: number) => (k === 1 ? "k" : `${k}k`);
+    const fm = (k: number, v: string) => (k === 1 ? v : `${k}${v}`);
+    const x = ans / (a + b);
+    if (!isInt(x)) throw new Error("지원자의 한 몫은 자연수");
     const sol = [
       `합격자 $${P}$명 중 남자는 $${P}\\times \\dfrac{${c}}{${c + d}}=${pm}$(명), 여자는 $${P}-${pm}=${pf}$(명)이다.`,
-      `불합격자 중 남자를 $${fm(e)}$명, 여자를 $${fm(f)}$명이라 하면 지원자 중 남자는 $(${pm}+${fm(e)})$명, 여자는 $(${pf}+${fm(f)})$명이다.`,
-      `$(${pm}+${fm(e)}):(${pf}+${fm(f)})=${a}:${b}$에서 $${b}(${pm}+${fm(e)})=${a}(${pf}+${fm(f)})$이므로 $${lin([[b * e - a * f, "k"]])}=${a * pf - b * pm}$, $k=${t}$이다.`,
-      `따라서 지원자는 $${P}+${e + f}\\times ${t}=${ans}$(명)이다.`,
+      `지원자 중 남자를 $${fm(a, "x")}$명, 여자를 $${fm(b, "x")}$명, 불합격자 중 남자를 $${fm(e, "y")}$명, 여자를 $${fm(f, "y")}$명이라 하면 $${fm(a, "x")}=${pm}+${fm(e, "y")}$, $${fm(b, "x")}=${pf}+${fm(f, "y")}$이다.`,
+      `두 식을 정리하면 $${lin([
+        [a, "x"],
+        [-e, "y"],
+      ])}=${pm}$, $${lin([
+        [b, "x"],
+        [-f, "y"],
+      ])}=${pf}$이다.`,
+      elimLine([a, -e, pm], [b, -f, pf]),
+      `따라서 지원자는 $${a + b}\\times ${x}=${ans}$(명)이다.`,
     ];
     return finish(
       `rate|ratio|${row.app}|${row.pass}|${row.fail}|${P}`,
@@ -429,6 +449,12 @@ const sq = (m: Mo) =>
 const third = (m: Mo) =>
   m[0] % 3 === 0 ? moTex([m[0] / 3, m[1], m[2]]) : `\\dfrac{${moTex(m)}}{3}`;
 
+/** π 를 수 바로 뒤에 — 계수(정수 또는 3분의 몇) · π · 문자 */
+const piMo = (c: number, i: number, j: number) =>
+  `${c === 1 ? "" : fracTex(c)}\\pi ${i === 0 && j === 0 ? "" : moTex([1, i, j])}`.trimEnd();
+const piOf = (m: Mo, k = 1) => piMo(m[0] * k, m[1], m[2]);
+const same = (m: Mo, n: Mo) => m[0] === n[0] && m[1] === n[1] && m[2] === n[2];
+
 type ConeRow = { form: "cone"; R: Mo; H: Mo; r: Mo };
 type PyrRow = {
   form: "pyr";
@@ -439,6 +465,7 @@ type PyrRow = {
 function volFrom(row: ConeRow | PyrRow): Built {
   if (row.form === "cone") {
     const { R, H, r } = row;
+    if (same(R, r)) throw new Error("두 입체에 같은 길이가 있어 지워진다");
     const V = moMul(R, R, H);
     const h = moDiv(moMul([3, 0, 0], V), moMul(r, r));
     const core = "뿔의 부피에서 $\\dfrac{1}{3}$을 빠뜨림";
@@ -450,16 +477,14 @@ function volFrom(row: ConeRow | PyrRow): Built {
       },
     ];
     const content = `밑면의 반지름의 길이가 $${moTex(R)}$, 높이가 $${moTex(H)}$인 원기둥과 밑면의 반지름의 길이가 $${moTex(r)}$인 원뿔의 부피가 같을 때, 원뿔의 높이를 구하시오.`;
+    const r2 = moMul(r, r);
     const sol = [
-      `원기둥의 부피는 $\\pi\\times ${sq(R)}\\times ${moTex(H)}=${moTex(V)}\\pi$이다.`.replace(
-        "=1\\pi",
-        "=\\pi",
-      ),
-      `원뿔의 높이를 $h$라 하면 원뿔의 부피는 $\\dfrac{1}{3}\\times \\pi\\times ${sq(r)}\\times h=${third(moMul(r, r))}\\pi h$이다.`,
-      `두 부피가 같으므로 $${third(moMul(r, r))}\\pi h=${moTex(V)}\\pi$에서 ${
-        moMul(r, r)[0] % 3 === 0
-          ? `$h=${moTex(V)}\\div ${moP([moMul(r, r)[0] / 3, 2 * r[1], 2 * r[2]])}=${moTex(h)}$이다.`
-          : `양변에 $3$을 곱하면 $${moTex(moMul(r, r))}\\pi h=${moTex(moMul([3, 0, 0], V))}\\pi$이므로 $h=${moTex(moMul([3, 0, 0], V))}\\div ${moP(moMul(r, r))}=${moTex(h)}$이다.`
+      `원기둥의 부피는 $\\pi\\times ${sq(R)}\\times ${moTex(H)}=${piOf(V)}$이다.`,
+      `원뿔의 높이를 $h$라 하면 원뿔의 부피는 $\\dfrac{1}{3}\\times \\pi\\times ${sq(r)}\\times h=${piOf(r2, 1 / 3)}h$이다.`,
+      `두 부피가 같으므로 $${piOf(r2, 1 / 3)}h=${piOf(V)}$에서 ${
+        r2[0] % 3 === 0
+          ? `$h=${moTex(V)}\\div ${moP([r2[0] / 3, r2[1], r2[2]])}=${moTex(h)}$이다.`
+          : `양변에 $3$을 곱하면 $${piOf(r2)}h=${piOf(V, 3)}$이므로 $h=${moTex(moMul([3, 0, 0], V))}\\div ${moP(r2)}=${moTex(h)}$이다.`
       }`,
     ];
     return finish(
@@ -476,6 +501,8 @@ function volFrom(row: ConeRow | PyrRow): Built {
   }
   const [l, w, ht] = row.box;
   const [bl, bw] = row.base;
+  if ([l, w, ht].some((m) => same(m, bl) || same(m, bw)))
+    throw new Error("두 입체에 같은 길이가 있어 지워진다");
   const V = moMul(l, w, ht);
   const S = moMul(bl, bw);
   const h = moDiv(moMul([3, 0, 0], V), S);
@@ -487,7 +514,7 @@ function volFrom(row: ConeRow | PyrRow): Built {
       v: (2 * moVal(V)) / moVal(S),
     },
   ];
-  const content = `가로의 길이, 세로의 길이, 높이가 각각 $${moTex(l)}$, $${moTex(w)}$, $${moTex(ht)}$인 직육면체와 밑면의 가로의 길이가 $${moTex(bl)}$, 세로의 길이가 $${moTex(bw)}$인 직사각형인 사각뿔의 부피가 같을 때, 사각뿔의 높이를 구하시오.`;
+  const content = `가로의 길이, 세로의 길이, 높이가 각각 $${moTex(l)}$, $${moTex(w)}$, $${moTex(ht)}$인 직육면체와 가로의 길이가 $${moTex(bl)}$, 세로의 길이가 $${moTex(bw)}$인 직사각형을 밑면으로 하는 사각뿔의 부피가 같을 때, 사각뿔의 높이를 구하시오.`;
   const sol = [
     `직육면체의 부피는 $${moTex(l)}\\times ${moTex(w)}\\times ${moTex(ht)}=${moTex(V)}$이다.`,
     `사각뿔의 높이를 $h$라 하면 밑넓이가 $${moTex(bl)}\\times ${moTex(bw)}=${moTex(S)}$이므로 부피는 $\\dfrac{1}{3}\\times ${moTex(S)}\\times h$이다.`,
@@ -530,8 +557,8 @@ const VOL_ROWS: readonly (ConeRow | PyrRow)[] = [
       [4, 1, 0],
     ],
     base: [
-      [4, 1, 0],
-      [3, 0, 1],
+      [3, 1, 0],
+      [2, 0, 1],
     ],
   },
   {
@@ -542,7 +569,7 @@ const VOL_ROWS: readonly (ConeRow | PyrRow)[] = [
       [1, 0, 2],
     ],
     base: [
-      [2, 1, 0],
+      [1, 1, 0],
       [3, 0, 1],
     ],
   },
@@ -560,20 +587,24 @@ function saltFrom(row: SaltRow | FoodRow): Built {
     const S = (p * W) / 100;
     if (!isInt(S) || q >= p)
       throw new Error("소금의 양은 자연수 · 농도는 낮아진다");
-    const L = ((100 * S) / q - W) / r;
-    if (isInt(L)) throw new Error("경계가 정수면 버림 실수가 갈리지 않는다");
-    const ans = Math.ceil(L);
-    const core = "소금의 양을 구할 때 $100$으로 나누지 않음";
+    // 물은 이어서 들어가므로 경계 그 자체가 답이다 — 자연수로 떨어지지 않으면 막는다(MID14a)
+    const L = (100 * S - q * W) / (q * r);
+    if (!isInt(L) || L <= 0) throw new Error("경계는 자연수 분");
+    const ans = L;
+    const core = "처음 소금물을 더하지 않고 넣은 물만 소금물로 봄";
     const named: Named[] = [
-      { name: core, v: Math.ceil(((100 * p * W) / q - W) / r) },
-      { name: "부등식의 해에서 경계보다 작은 정수를 답함", v: Math.floor(L) },
+      { name: core, v: (100 * S) / (q * r) },
+      {
+        name: "소금의 양을 구할 때 $100$으로 나누지 않음",
+        v: (100 * p * W - q * W) / (q * r),
+      },
       { name: "넣은 물의 양을 답함", v: ans * r },
     ];
     const content = `농도가 $${p}\\,\\%$인 소금물 $${W}$ g이 있다. 여기에 물을 $1$분에 $${r}$ g씩 넣을 때, 소금물의 농도가 $${q}\\,\\%$ 이하가 되는 것은 물을 넣기 시작한 지 적어도 몇 분 후부터인지 구하시오.`;
     const sol = [
       `소금의 양은 $\\dfrac{${p}}{100}\\times ${W}=${S}$(g)이다.`,
-      `$x$분 후 소금물의 양은 $(${W}+${r}x)$ g이므로 $\\dfrac{${S}}{${W}+${r}x}\\times 100\\le ${q}$이다.`,
-      `양변에 $${W}+${r}x$를 곱해 정리하면 $${100 * S}\\le ${q}(${W}+${r}x)$, $${q * r}x\\ge ${100 * S - q * W}$이므로 $x\\ge ${fracTex(L)}$이다.`,
+      `$x$분 후 소금물의 양은 $(${W}+${r}x)$ g이고 농도가 $${q}\\,\\%$ 이하이려면 소금 $${S}$ g이 소금물의 $\\dfrac{${q}}{100}$ 이하이어야 하므로 $${S}\\le \\dfrac{${q}}{100}\\times (${W}+${r}x)$이다.`,
+      `양변에 $100$을 곱하면 $${100 * S}\\le ${q * W}+${q * r}x$, $${q * r}x\\ge ${100 * S - q * W}$이므로 $x\\ge ${L}$이다.`,
       `따라서 적어도 $${ans}$분 후부터이다.`,
     ];
     return finish(
@@ -621,12 +652,12 @@ function saltFrom(row: SaltRow | FoodRow): Built {
 }
 
 const SALT_ROWS: readonly (SaltRow | FoodRow)[] = [
-  { form: "salt", p: 12, W: 300, r: 40, q: 8 },
-  { form: "salt", p: 15, W: 200, r: 35, q: 6 },
-  { form: "salt", p: 10, W: 400, r: 80, q: 4 },
+  { form: "salt", p: 12, W: 300, r: 30, q: 8 },
+  { form: "salt", p: 15, W: 200, r: 50, q: 6 },
+  { form: "salt", p: 10, W: 400, r: 40, q: 5 },
   { form: "food", a: 20, b: 8, T: 500, P: 64 },
-  { form: "food", a: 25, b: 10, T: 400, P: 76 },
-  { form: "food", a: 30, b: 12, T: 300, P: 54 },
+  { form: "food", a: 24, b: 9, T: 400, P: 69 },
+  { form: "food", a: 30, b: 10, T: 300, P: 54 },
 ];
 export const SALT_CATALOG = fixedCatalog(SALT_ROWS, saltFrom);
 
@@ -696,7 +727,7 @@ function lineFrom(row: SameRow | NoneRow): Built {
   const core = "계수의 비를 맞출 때 부호를 무시함";
   const named: Named[] = [
     { name: core, v: -ans },
-    { name: "$a$의 값만 답함", v: a },
+    { name: "$p$의 값만 답함", v: a },
   ];
   const e1 = lin([
     [1, "ax"],
@@ -706,12 +737,12 @@ function lineFrom(row: SameRow | NoneRow): Built {
     [q, "x"],
     [r, "y"],
   ]);
-  const content = `연립방정식 $${e1}=${s}$, $${e2}=b$의 해가 없을 때, 상수 $a$의 값과 상수 $b$의 값이 될 수 없는 수의 합을 구하시오.`;
+  const content = `연립방정식 $${e1}=${s}$, $${e2}=b$의 해가 없을 때, 상수 $a$의 값을 $p$, 상수 $b$가 될 수 없는 수를 $q$라 하자. $p+q$의 값을 구하시오.`;
   const sol = [
     `해가 없으려면 두 그래프가 평행해야 하므로 $\\dfrac{a}{${q}}=\\dfrac{${p}}{${r}}\\ne\\dfrac{${s}}{b}$이다.`,
     `$\\dfrac{a}{${q}}=\\dfrac{${p}}{${r}}$에서 $a=${a}$이다.`,
     `$\\dfrac{${p}}{${r}}=\\dfrac{${s}}{b}$이면 $b=${bx}$이고 이때 두 그래프가 일치해 해가 무수히 많으므로 $b$는 $${bx}$${jo(bx, "이", "가")} 될 수 없다.`,
-    `따라서 구하는 합은 $${a}${bx < 0 ? "" : "+"}${bx}=${ans}$이다.`,
+    `따라서 $p=${a}$, $q=${bx}$이므로 $p+q=${a}${bx < 0 ? "" : "+"}${bx}=${ans}$이다.`,
   ];
   return finish(
     `line|none|${p}|${s}|${q}|${r}`,
@@ -731,7 +762,7 @@ const LINE_ROWS: readonly (SameRow | NoneRow)[] = [
   { form: "same", p: 3, s: -12, q: -2, u: 4, ask: "diff" },
   { form: "none", p: -2, s: 3, q: 6, r: 4 },
   { form: "none", p: 3, s: -2, q: -4, r: 6 },
-  { form: "none", p: -4, s: 6, q: 2, r: 8 },
+  { form: "none", p: -6, s: 9, q: 4, r: 2 },
 ];
 export const LINE_CATALOG = fixedCatalog(LINE_ROWS, lineFrom);
 
@@ -756,6 +787,9 @@ function slopeFrom(row: DiffRow | AbRow): Built {
   const s1 = `$f(${kPlus(d)})-f(k)=a(${kPlus(d)})+b-(ak+b)=${d}a$이므로 $${d}a=${dy}$, $a=${s}$이다.`;
   if (row.form === "diff") {
     const { xq } = row;
+    // 묻는 자리가 «아는 자리 + 차»면 차를 그대로 더해도 맞는다 — 막는다(MID14a)
+    if (xq === x0 + d || xq === x0 - d)
+      throw new Error("묻는 자리가 아는 자리에서 차만큼 떨어져 있다");
     const ans = y0 + s * (xq - x0);
     const core = "함숫값의 차를 그대로 기울기로 봄";
     const named: Named[] = [
@@ -809,7 +843,7 @@ function slopeFrom(row: DiffRow | AbRow): Built {
 }
 
 const SLOPE_ROWS: readonly (DiffRow | AbRow)[] = [
-  { form: "diff", d: 3, dy: 6, x0: 2, y0: 1, xq: 5 },
+  { form: "diff", d: 3, dy: 6, x0: 2, y0: 1, xq: 6 },
   { form: "diff", d: 2, dy: -8, x0: 1, y0: 3, xq: 4 },
   { form: "diff", d: 4, dy: 12, x0: -2, y0: 5, xq: 3 },
   { form: "ab", d: 2, dy: 6, x0: 2, y0: 4 },
@@ -838,6 +872,11 @@ function sellFrom(row: SellRow): Built {
   if (isInt(L / 10))
     throw new Error("경계가 10 원 단위면 버림 실수가 갈리지 않는다");
   const ans = ceil10(L);
+  // 반올림해도 · 이익의 비율을 판매 금액에 붙여도 맞으면 막는다(MID14a)
+  if (Math.round(L / 10) * 10 === ans)
+    throw new Error("10원 단위로 반올림해도 맞는다");
+  if (ceil10((N * c) / ((N - k) * (1 - r / 100))) === ans)
+    throw new Error("이익의 비율을 판매 금액에 붙여도 맞는다");
   const core = "팔 수 없는 것을 빼지 않음";
   const named: Named[] = [
     { name: core, v: ceil10(need / N) },
@@ -848,7 +887,7 @@ function sellFrom(row: SellRow): Built {
     row.form === "count"
       ? ["컵", "은", "개", `그중 $${lost}$개가 깨져서`]
       : ["사과", "는", "개", `그중 $${lost}\\,\\%$가 상해서`];
-  const content = `어느 가게에서 ${thing} $${N}$${unit}를 한 ${unit}에 $${c}$원씩 사 왔는데, ${broke} 팔 수 없게 되었다. 나머지를 모두 같은 가격에 팔아 전체 구입 금액의 $${r}\\,\\%$ 이상의 이익을 얻으려고 할 때, 한 ${unit}의 판매 가격은 적어도 얼마로 정해야 하는지 구하시오. (단, 판매 가격은 $10$원 단위로 정한다.)`;
+  const content = `어느 가게에서 ${thing} $${N}$${unit}를 한 ${unit}에 $${c}$원씩 사 왔는데, ${broke} 팔 수 없게 되었다. 나머지를 모두 같은 가격에 팔아 전체 구입 금액의 $${r}\\,\\%$ 이상의 이익을 얻으려고 할 때, 한 ${unit}의 판매 가격은 적어도 몇 원으로 정해야 하는지 구하시오. (단, 판매 가격은 $10$원 단위로 정한다.)`;
   const sol = [
     ...(row.form === "rate"
       ? [
@@ -857,7 +896,7 @@ function sellFrom(row: SellRow): Built {
       : []),
     `팔 수 있는 ${thing}${eun} $${N}-${k}=${N - k}$(${unit})이다.`,
     `전체 구입 금액은 $${N}\\times ${c}=${N * c}$(원)이므로 판매 금액이 $${N * c}\\times \\dfrac{${100 + r}}{100}=${need}$(원) 이상이어야 한다.`,
-    `한 ${unit}의 판매 가격을 $x$원이라 하면 $${N - k}x\\ge ${need}$이므로 $x\\ge ${fracTex(L)}$이다.`,
+    `한 ${unit}의 판매 가격을 $x$원이라 하면 $${N - k}x\\ge ${need}$이므로 $x\\ge ${isInt(L) ? L : `${fracTex(L)}=${(Math.floor(L * 10) / 10).toFixed(1)}\\cdots`}$이다.`,
     `따라서 $10$원 단위로 정하면 적어도 $${ans}$원으로 정해야 한다.`,
   ];
   return finish(
@@ -873,12 +912,12 @@ function sellFrom(row: SellRow): Built {
 }
 
 const SELL_ROWS: readonly SellRow[] = [
-  { form: "count", N: 200, c: 500, lost: 20, r: 20 },
-  { form: "count", N: 150, c: 800, lost: 25, r: 10 },
-  { form: "count", N: 120, c: 1000, lost: 12, r: 5 },
+  { form: "count", N: 200, c: 500, lost: 25, r: 25 },
+  { form: "count", N: 150, c: 800, lost: 25, r: 15 },
+  { form: "count", N: 120, c: 1000, lost: 18, r: 10 },
   { form: "rate", N: 400, c: 300, lost: 5, r: 30 },
   { form: "rate", N: 250, c: 600, lost: 8, r: 20 },
-  { form: "rate", N: 300, c: 400, lost: 10, r: 25 },
+  { form: "rate", N: 300, c: 400, lost: 10, r: 20 },
 ];
 export const SELL_CATALOG = fixedCatalog(SELL_ROWS, sellFrom);
 

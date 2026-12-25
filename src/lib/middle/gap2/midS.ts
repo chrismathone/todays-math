@@ -47,6 +47,88 @@ const times = (k: number, how: string) =>
     ? `두 식을 ${how === "빼면" ? "빼면" : "더하면"}`
     : `첫째 식의 양변에 $${k}$${jo(k, "을", "를")} 곱해 둘째 식${how === "빼면" ? "에서 빼면" : "에 더하면"}`;
 
+/** 난도를 «기본»으로 — 적재기는 «기본» 이하를 계산 문항으로 싣는다 */
+export const easy = (b: Built): Built => ({
+  ...b,
+  body: { ...b.body, difficulty: "기본" },
+});
+
+type Eq = readonly [number, number, number];
+const lcmN = (a: number, b: number) => (a / gcdN(a, b)) * b;
+/**
+ * 연립방정식을 가감법으로 푸는 한 줄 — 식은 지면에 쓴 그대로(p·u + q·v = r) 받는다.
+ * 공약수가 있으면 먼저 나누고, 계수의 최소공배수가 작은 문자를 없앤 뒤, 남은 값을 대입한다.
+ */
+export function elimLine(
+  e1: Eq,
+  e2: Eq,
+  vars: readonly [string, string] = ["x", "y"],
+): string {
+  const parts: string[] = [];
+  const red = (e: Eq, nth: string): Eq => {
+    const g = gcdN(gcdN(Math.abs(e[0]), Math.abs(e[1])), Math.abs(e[2]));
+    if (g <= 1) return e;
+    const r: Eq = [e[0] / g, e[1] / g, e[2] / g];
+    parts.push(
+      `${nth} 식의 양변을 $${g}$${ro2(g)} 나누면 $${lin([
+        [r[0], vars[0]],
+        [r[1], vars[1]],
+      ])}=${r[2]}$이고,`,
+    );
+    return r;
+  };
+  const a = red(e1, "첫째");
+  const b = red(e2, "둘째");
+  if (a[0] * b[1] - a[1] * b[0] === 0) throw new Error("해가 하나가 아니다");
+  const L = (j: 0 | 1) => lcmN(Math.abs(a[j]), Math.abs(b[j]));
+  const j: 0 | 1 = L(1) <= L(0) ? 1 : 0;
+  const i: 0 | 1 = j === 1 ? 0 : 1;
+  const m1 = L(j) / Math.abs(a[j]);
+  const m2 = L(j) / Math.abs(b[j]);
+  const same = Math.sign(a[j]) === Math.sign(b[j]);
+  const s = same ? -1 : 1;
+  let c = m1 * a[i] + s * m2 * b[i];
+  let r = m1 * a[2] + s * m2 * b[2];
+  let second = false;
+  if (same && c < 0) {
+    c = -c;
+    r = -r;
+    second = true;
+  }
+  const nm = (nth: string, m: number) =>
+    m === 1
+      ? `${nth} 식`
+      : `${nth} 식의 양변에 $${m}$${jo(m, "을", "를")} 곱한 식`;
+  const how =
+    m1 === 1 && m2 === 1
+      ? same
+        ? second
+          ? "둘째 식에서 첫째 식을 빼면"
+          : "첫째 식에서 둘째 식을 빼면"
+        : "두 식을 더하면"
+      : same
+        ? second
+          ? `${nm("둘째", m2)}에서 ${nm("첫째", m1)}을 빼면`
+          : `${nm("첫째", m1)}에서 ${nm("둘째", m2)}을 빼면`
+        : `${nm("첫째", m1)}${m1 === 1 ? "에" : "과"} ${nm("둘째", m2)}을 더하면`;
+  const vi = r / c;
+  // 남은 문자는 그 문자의 계수가 작은 식에 넣는다
+  const back = Math.abs(a[j]) <= Math.abs(b[j]) ? a : b;
+  const vj = (back[2] - back[i] * vi) / back[j];
+  if (!isInt(vi) || !isInt(vj)) throw new Error("해가 정수가 아니다");
+  const toks = [
+    ...parts,
+    c === 1
+      ? `${how} $${vars[i]}=${vi}$이다.`
+      : `${how} $${lin([[c, vars[i]]])}=${r}$이므로 $${vars[i]}=${vi}$이다.`,
+    `$${vars[i]}=${vi}$${jo(vi, "을", "를")} ${back === a ? "첫째" : "둘째"} 식에 대입하면 $${vars[j]}=${vj}$이다.`,
+  ];
+  return toks.join(" ");
+}
+/** 수 뒤 «으로/로» — 받침이 ㄹ 이 아닌 읽기(0 · 3 · 6)만 «으로» */
+const ro2 = (n: number) =>
+  [0, 3, 6].includes(Math.abs(n) % 10) ? "으로" : "로";
+
 export function finish(
   key: string,
   distinct: string,
@@ -199,7 +281,7 @@ function fareFrom(row: FareRow | StairRow): Built {
   const content = `A와 B 두 사람이 계단의 같은 칸에서 가위바위보를 하여 이긴 사람은 $${a}$칸 올라가고 진 사람은 $${b}$칸 내려가며, 비기면 두 사람 모두 그 자리에 있기로 하였다. 가위바위보를 $${n}$번 하는 동안 $${d}$번 비겼고, A는 처음 위치보다 $${PA}$칸 위에 있었다. ${
     ask === "w"
       ? "A가 이긴 횟수를 구하시오."
-      : "B는 처음 위치보다 몇 칸 위에 있는지 구하시오."
+      : "이때 B는 처음 위치보다 몇 칸 위에 있었는지 구하시오."
   } (단, 계단은 충분히 길다.)`;
   const sol = [
     `A가 이긴 횟수를 $x$, 진 횟수를 $y$라 하자. 비긴 $${d}$번을 빼면 $x+y=${n}-${d}=${n - d}$이다.`,
@@ -207,7 +289,7 @@ function fareFrom(row: FareRow | StairRow): Built {
     `${times(b, "더하면")} $${a + b}x=${(a + b) * w}$이므로 $x=${w}$, $y=${n - d}-${w}=${l}$이다.`,
     ask === "w"
       ? `따라서 A가 이긴 횟수는 $${w}$이다.`
-      : `B는 $${l}$번 이기고 $${w}$번 졌으므로 $${a}\\times ${l}-${b}\\times ${w}=${PB}$, 곧 처음 위치보다 $${PB}$칸 위에 있다.`,
+      : `B는 $${l}$번 이기고 $${w}$번 졌으므로 $${a}\\times ${l}-${b}\\times ${w}=${PB}$, 곧 처음 위치보다 $${PB}$칸 위에 있었다.`,
   ];
   return finish(
     `fare|stair|${a}|${b}|${n}|${d}|${w}|${ask}`,
@@ -271,7 +353,11 @@ function expFrom(row: ChainRow | PairRow): Built {
       { name: `${ORD_KO[k - 1]} 수의 지수를 답함`, v: e[k - 1]! },
       { name: "셋째 수부터 지수에 1씩 더함", v: q + (k - 2) },
     ];
-    const content = `다음과 같이 수를 차례로 늘어놓았다. 첫째 수는 $${base}^{${p}}$, 둘째 수는 $${base}^{${q}}$이고, 셋째 수부터는 바로 앞의 두 수를 곱한 것이다. ${ORD_KO[k]} 수를 $${base}^{m}$으로 나타낼 때, 자연수 $m$의 값을 구하시오.`;
+    const firstTwo =
+      p === q
+        ? `첫째 수와 둘째 수는 모두 $${base}^{${p}}$이고`
+        : `첫째 수는 $${base}^{${p}}$, 둘째 수는 $${base}^{${q}}$이고`;
+    const content = `다음과 같이 수를 차례로 늘어놓았다. ${firstTwo}, 셋째 수부터는 바로 앞의 두 수를 곱한 것이다. ${ORD_KO[k]} 수를 $${base}^{m}$으로 나타낼 때, 자연수 $m$의 값을 구하시오.`;
     const sol = [
       `$${base}^{a}\\times ${base}^{b}=${base}^{a+b}$이므로 앞의 두 수를 곱하면 지수는 두 지수의 합이 된다.`,
       `지수만 차례로 적으면 ${e
@@ -280,15 +366,17 @@ function expFrom(row: ChainRow | PairRow): Built {
         .join(", ")}이다.`,
       `따라서 ${ORD_KO[k]} 수는 $${base}^{${ans}}$이고 $m=${ans}$이다.`,
     ];
-    return finish(
-      `exp|chain|${base}|${p}|${q}|${k}`,
-      `chain|${p}|${q}|${k}`,
-      "chain",
-      ans,
-      named,
-      core,
-      content,
-      sol,
+    return easy(
+      finish(
+        `exp|chain|${base}|${p}|${q}|${k}`,
+        `chain|${p}|${q}|${k}`,
+        "chain",
+        ans,
+        named,
+        core,
+        content,
+        sol,
+      ),
     );
   }
   const { base, j, n } = row;
@@ -419,7 +507,10 @@ function gapFrom(row: GapRow): Built {
       [c2[0], "x"],
       [c2[1], "y"],
     ])}=${T2}-${g * gaps(c2)}=${T2 - g * gaps(c2)}$이다.`,
-    `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다.`,
+    elimLine(
+      [c1[0], c1[1], T1 - g * gaps(c1)],
+      [c2[0], c2[1], T2 - g * gaps(c2)],
+    ),
     `따라서 ${asked.w}${asked.eun} $${ans}$분이다.`,
   ];
   return finish(
@@ -500,7 +591,7 @@ function abcFrom(row: PlugRow | CoefRow): Built {
         [B[0], "x"],
         [B[1], "y"],
       ])}=${C - c2}$이다.`,
-      `두 식을 연립하여 풀면 $x=${x0}$, $y=${y0}$이다.`,
+      elimLine([A[0], A[1], C], [B[0], B[1], C - c2]),
       `$kx${Ktex.startsWith("-") ? "" : "+"}${Ktex}=${f}$에 대입하면 $${lin([
         [x0, "k"],
         [e * y0, ""],
@@ -552,7 +643,7 @@ function abcFrom(row: PlugRow | CoefRow): Built {
       [-y0, "a"],
       [x0, "b"],
     ])}=${d - c}$이다.`,
-    `두 식을 연립하여 풀면 $a=${a}$, $b=${b}$이다.`.replace(/\$a=-/, "$a=-"),
+    elimLine([x0, y0, d], [-y0, x0, d - c], ["a", "b"]),
     ask === "sum"
       ? `따라서 $a+b=${a}${b < 0 ? "" : "+"}${b}=${ans}$이다.`
       : `따라서 $ab=${a < 0 ? `(${a})` : a}\\times ${b < 0 ? `(${b})` : b}=${ans}$이다.`,
@@ -571,10 +662,10 @@ function abcFrom(row: PlugRow | CoefRow): Built {
 
 const ABC_ROWS: readonly (PlugRow | CoefRow)[] = [
   { form: "plug", x0: 3, y0: 1, A: [2, 1], B: [1, -1], e: -2, k: 3 },
-  { form: "plug", x0: 2, y0: -1, A: [3, 2], B: [-1, 4], e: 3, k: 5 },
+  { form: "plug", x0: 2, y0: -1, A: [3, 2], B: [-1, 4], e: 3, k: 2 },
   { form: "plug", x0: -1, y0: 4, A: [1, 2], B: [3, -1], e: 2, k: -2 },
-  { form: "coef", x0: 2, y0: 1, a: 3, b: 2, c: 7, ask: "sum" },
-  { form: "coef", x0: 1, y0: 3, a: 2, b: -1, c: 6, ask: "prod" },
+  { form: "coef", x0: 2, y0: 1, a: 3, b: 2, c: 7, ask: "prod" },
+  { form: "coef", x0: 1, y0: 3, a: 2, b: -1, c: 6, ask: "sum" },
   { form: "coef", x0: 3, y0: -2, a: 1, b: 4, c: -19, ask: "sum" },
 ];
 export const ABC_CATALOG = fixedCatalog(ABC_ROWS, abcFrom);
@@ -697,16 +788,18 @@ function polyFrom(row: PolyRow | CombRow): Built {
             `$A\\times ${monoP(row.M)}=${pTex(P)}$이므로 $A=${paren(pTex(P))}\\div ${monoP(row.M)}$이다.`,
             `각 항을 $${monoP(row.M)}$로 나누면 $A=${pTex(A)}$이다.`,
           ];
-    return finish(
-      `poly|unknown|${row.op}|${row.M}|${row.P.join(";")}`,
-      `unknown|${row.op}|${row.M}|${row.P.join(";")}`,
-      "unknown",
-      ans,
-      named,
-      core,
-      content,
-      sol,
-      `$${pTex(A)}$`,
+    return easy(
+      finish(
+        `poly|unknown|${row.op}|${row.M}|${row.P.join(";")}`,
+        `unknown|${row.op}|${row.M}|${row.P.join(";")}`,
+        "unknown",
+        ans,
+        named,
+        core,
+        content,
+        sol,
+        `$${pTex(A)}$`,
+      ),
     );
   }
   const { M1, M2, M3, alpha, beta } = row;
@@ -866,9 +959,9 @@ function lateFrom(row: LateRow | RestRow): Built {
     const tTex = isInt(tH)
       ? `${tH}`
       : `\\dfrac{${t / gcdN(t, 60)}}{${60 / gcdN(t, 60)}}`;
-    const content = `A는 집에서 시속 $${v1}$ km로 걸어서 공원으로 출발하였고, B는 A보다 $${t}$분 늦게 같은 집에서 출발하여 같은 길을 시속 $${v2}$ km로 자전거를 타고 갔다. 두 사람이 공원에 동시에 도착하였을 때, A가 출발한 지 $x$시간 후 두 사람이 간 거리를 각각 $y$ km라 하여 집에서 공원까지의 거리를 구하시오.`;
+    const content = `A는 집에서 시속 $${v1}$ km로 걸어서 공원으로 출발하였고, B는 A보다 $${t}$분 늦게 같은 집에서 출발하여 같은 길을 시속 $${v2}$ km로 자전거를 타고 갔더니 두 사람이 공원에 동시에 도착하였다. A가 출발한 지 $x$시간 후 두 사람이 집에서 떨어진 거리를 각각 $y$ km라 할 때, 집에서 공원까지의 거리는 몇 km인지 구하시오.`;
     const sol = [
-      `$${t}$분은 $${tTex}$시간이므로 A가 간 거리는 $y=${v1}x$, B가 간 거리는 $y=${v2}\\left(x-${tTex}\\right)$이다.`,
+      `$${t}$분은 $${tTex}$시간이므로 A가 집에서 떨어진 거리는 $y=${v1}x$, B가 집에서 떨어진 거리는 $y=${v2}\\left(x-${tTex}\\right)$이다.`,
       `두 사람이 동시에 도착하므로 $${v1}x=${v2}\\left(x-${tTex}\\right)$에서 $${v2 - v1}x=${fracTex(v2 * tH)}$, $x=${fracTex(hours)}$이다.`,
       `따라서 집에서 공원까지의 거리는 $${v1}\\times ${fracTex(hours)}=${D}$(km)이다.`,
     ];
@@ -892,11 +985,11 @@ function lateFrom(row: LateRow | RestRow): Built {
     { name: "늦게 출발한 시간을 빠뜨림", v: (s * v1 * v2) / (v2 - v1) },
     { name: "A가 걸린 시간을 답함", v: D / v1 },
   ];
-  const content = `A는 학교에서 분속 $${v1}$ m로 걸어서 도서관으로 출발하였다. B는 A보다 $${t}$분 늦게 학교에서 출발하여 같은 길을 분속 $${v2}$ m로 자전거를 타고 가다가 도중에 $${s}$분 동안 쉬었는데, 두 사람이 도서관에 동시에 도착하였다. A가 출발한 지 $x$분 후 A가 간 거리를 $y$ m라 할 때, 학교에서 도서관까지의 거리를 구하시오.`;
+  const content = `A는 학교에서 분속 $${v1}$ m로 걸어서 도서관으로 출발하였다. B는 A보다 $${t}$분 늦게 학교에서 출발하여 같은 길을 분속 $${v2}$ m로 자전거를 타고 가다가 도중에 $${s}$분 동안 쉬었는데, 두 사람이 도서관에 동시에 도착하였다. A가 출발한 지 $x$분 후 두 사람이 학교에서 떨어진 거리를 각각 $y$ m라 할 때, 학교에서 도서관까지의 거리는 몇 m인지 구하시오.`;
   const sol = [
-    `A가 도서관까지 걸린 시간을 $x$분이라 하면 A가 간 거리는 $y=${v1}x$이다.`,
-    `B는 A보다 $${t}$분 늦게 출발하고 $${s}$분 쉬었으므로 자전거로 움직인 시간은 $x-${t}-${s}=x-${t + s}$(분)이다.`,
-    `두 사람이 간 거리가 같으므로 $${v1}x=${v2}(x-${t + s})$에서 $${v2 - v1}x=${v2 * (t + s)}$, $x=${D / v1}$이다.`,
+    `A가 출발한 지 $x$분 후 A가 간 거리는 $y=${v1}x$이다.`,
+    `B는 $${t}$분 늦게 출발하고 $${s}$분 쉬었으므로 쉬고 난 뒤 자전거로 움직인 시간은 $x-${t}-${s}=x-${t + s}$(분)이고, B가 간 거리는 $y=${v2}(x-${t + s})$이다.`,
+    `두 사람이 동시에 도착하므로 $${v1}x=${v2}(x-${t + s})$, $${v2 - v1}x=${v2 * (t + s)}$, $x=${D / v1}$이다.`,
     `따라서 학교에서 도서관까지의 거리는 $${v1}\\times ${D / v1}=${D}$(m)이다.`,
   ];
   return finish(
@@ -928,11 +1021,11 @@ export function fracTex(v: number): string {
 
 const LATE_ROWS: readonly (LateRow | RestRow)[] = [
   { form: "late", v1: 4, v2: 12, t: 40 },
-  { form: "late", v1: 5, v2: 15, t: 48 },
+  { form: "late", v1: 5, v2: 20, t: 54 },
   { form: "late", v1: 4, v2: 10, t: 45 },
   { form: "rest", v1: 60, v2: 180, t: 5, s: 3 },
   { form: "rest", v1: 50, v2: 200, t: 6, s: 3 },
-  { form: "rest", v1: 70, v2: 210, t: 4, s: 2 },
+  { form: "rest", v1: 70, v2: 175, t: 4, s: 2 },
 ];
 export const LATE_CATALOG = fixedCatalog(LATE_ROWS, lateFrom);
 

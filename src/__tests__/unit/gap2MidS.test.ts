@@ -10,6 +10,7 @@ import { collectDistinctVariants } from "@/lib/engine/variants";
 import {
   ABC_CATALOG,
   EXP2_CATALOG,
+  elimLine,
   FARE_CATALOG,
   GAP2_MID_S,
   GAP_CATALOG,
@@ -141,12 +142,13 @@ const ORD = [
 ];
 function solveExp(c: string): number {
   if (c.startsWith("다음과 같이")) {
-    const p = num(/첫째 수는 \$\d+\^\{(\d+)\}\$/, c);
-    const q = num(/둘째 수는 \$\d+\^\{(\d+)\}\$/, c);
+    const both = /첫째 수와 둘째 수는 모두 \$\d+\^\{(\d+)\}\$/.exec(c);
+    const p = both ? Number(both[1]) : num(/첫째 수는 \$\d+\^\{(\d+)\}\$/, c);
+    const q = both ? p : num(/둘째 수는 \$\d+\^\{(\d+)\}\$/, c);
     const k = ORD.indexOf(grab(/(\S+) 수를 \$\d+\^\{m\}\$/, c)[1]!) + 1;
     expect(k).toBeGreaterThanOrEqual(5);
     // 값 그대로 곱해 가며 밑으로 몇 번 나뉘는지 센다(지수를 더하지 않는다) — 밑이 커지면 BigInt
-    const base = BigInt(num(/첫째 수는 \$(\d+)\^/, c));
+    const base = BigInt(num(/첫째 수(?:는|와 둘째 수는 모두) \$(\d+)\^/, c));
     const seq = [BigInt(0), base ** BigInt(p), base ** BigInt(q)];
     for (let i = 3; i <= k; i++) seq.push(seq[i - 2]! * seq[i - 1]!);
     let v = seq[k]!;
@@ -556,5 +558,63 @@ describe("midS — 가드", () => {
     expect(() =>
       T.fareFrom({ form: "stair", a: 3, b: 1, n: 20, d: 0, w: 9, ask: "w" }),
     ).toThrow("자연수");
+  });
+  // ── MID14a 검토로 더한 것 ──
+  it("M2-117 — 정답이 두 번 넘게 되풀이되지 않는다", () => {
+    const count = new Map<number, number>();
+    for (const b of items("M2-117"))
+      count.set(b.answer, (count.get(b.answer) ?? 0) + 1);
+    for (const [v, n] of count) expect(n, `정답 ${v}`).toBeLessThanOrEqual(2);
+  });
+  it("M2-121 — 자전거와 걷기의 빠르기의 비가 한 값에 셋 넘게 몰리지 않는다", () => {
+    const count = new Map<string, number>();
+    for (const b of items("M2-121")) {
+      const c = b.body.content;
+      const walk = num(/[시분]속 \$(\d+)\$ k?m로 걸어서/, c);
+      const bike = num(/[시분]속 \$(\d+)\$ k?m로 자전거/, c);
+      const k = (bike / walk).toFixed(6);
+      count.set(k, (count.get(k) ?? 0) + 1);
+    }
+    for (const [k, n] of count) expect(n, `비 ${k}`).toBeLessThanOrEqual(3);
+  });
+  it("난도 — 지수의 덧셈 되풀이 · 미지 다항식 한 번의 역연산은 «기본»(계산)", () => {
+    for (const b of items("M2-113"))
+      expect((b.body as { difficulty?: string }).difficulty, b.key).toBe(
+        b.key.startsWith("exp|chain") ? "기본" : "응용",
+      );
+    for (const b of items("M2-120"))
+      expect((b.body as { difficulty?: string }).difficulty, b.key).toBe(
+        b.key.startsWith("poly|unknown") ? "기본" : "응용",
+      );
+  });
+  it("elimLine — 적은 두 값이 두 식을 다 만족시키고, 해가 하나가 아니면 막는다", () => {
+    const systems: [
+      readonly [number, number, number],
+      readonly [number, number, number],
+    ][] = [
+      [
+        [6, 2, 46],
+        [4, 5, 60],
+      ],
+      [
+        [4, -1, 60],
+        [3, -2, 40],
+      ],
+      [
+        [2, 3, 38],
+        [4, 2, 52],
+      ],
+      [
+        [-1, 3, 7],
+        [2, 1, 7],
+      ],
+    ];
+    for (const [e1, e2] of systems) {
+      const line = elimLine(e1, e2);
+      const x = num(/\$x=(-?\d+)\$/, line);
+      const y = num(/\$y=(-?\d+)\$/, line);
+      for (const e of [e1, e2]) expect(e[0] * x + e[1] * y, line).toBe(e[2]);
+    }
+    expect(() => elimLine([1, 2, 3], [2, 4, 7])).toThrow("하나가 아니다");
   });
 });
