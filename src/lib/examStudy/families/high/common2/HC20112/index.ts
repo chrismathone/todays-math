@@ -7,9 +7,10 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { ratioCircle } from "./ratioCircle";
+import { diffSquares } from "./diffSquares";
 import { sumSquares } from "./sumSquares";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20112",
-  specs: [ratioCircle, sumSquares],
+  specs: [ratioCircle, sumSquares, diffSquares],
 };
