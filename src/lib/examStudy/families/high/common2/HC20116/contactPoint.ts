@@ -7,7 +7,7 @@
  * 두 접점 가운데 고른 쪽과 묻는 쪽(큰 · 작은)을 고르게(지시 4 — 한쪽만 구해도 늘 맞는 물음을 막는다).
  * 핵심 실수(`test` — 끝까지 셈한 값이 정답과 다름): 다른 접점 · 접점을 y절편의 점 (0, n) 으로 · 반지름의 기울기를 m 으로(접선과
  * 나란한 방향의 두 점).
- * 같은 문항 열쇠: `h2f16:tp:r²|u|v`(u, v 는 중심에서 접점까지, 작은 것 먼저) — 원점 갈래. 중심 이동 갈래는 원과 접점.
+ * 같은 문항 열쇠: `h2f16:tp:r²|u|v`(u, v 는 중심에서 접점까지, 작은 것 먼저) — 두 갈래 함께(옮긴 것은 같은 문항) · 16-10 평행 갈래도.
  */
 import { E, n as num, need, res } from "../../check";
 import { spec } from "../../spec";
@@ -154,9 +154,9 @@ export const contactPoint = spec<Args>({
     test: (...a) => bad(...a),
     twin: (...a) => a.join("|"),
     same: (...a) => {
-      const [br, , h, k, u, v] = a;
+      // 옮긴 것 · 부호 · 맞바꿈은 같은 문항 — 두 갈래가 함께 쓴다(16-10 의 평행 갈래도)
+      const [, , , , u, v] = a;
       const R = u * u + v * v;
-      if (br) return [`h2f16:tp1:${h}|${k}|${R}|${Math.abs(u)}|${Math.abs(v)}`];
       const [p, q] = [Math.abs(u), Math.abs(v)].sort((x, y) => x - y);
       return [`h2f16:tp:${R}|${p}|${q}`];
     },
