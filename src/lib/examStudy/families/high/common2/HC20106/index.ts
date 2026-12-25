@@ -7,6 +7,7 @@ import type { HighLessonSpecs } from "../../spec";
 import { axesQuadArea } from "./axes-quad-area";
 import { concurrentLetter } from "./concurrent-letter";
 import { concurrentProof } from "./concurrent-proof";
+import { firstQuadrantMeet } from "./first-quadrant-meet";
 import { fixedPoint } from "./fixed-point";
 import { fixedPointBisect } from "./fixed-point-bisect";
 import { fixedPointLetter } from "./fixed-point-letter";
@@ -40,5 +41,6 @@ export const lesson: HighLessonSpecs = {
     threeLineCentroid,
     axesQuadArea,
     segmentSlopeSplit,
+    firstQuadrantMeet,
   ],
 };
