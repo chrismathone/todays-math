@@ -16,6 +16,7 @@ import { multipleCapLcm } from "./multiple-cap-lcm";
 import { multipleOpsExplain } from "./multiple-ops-explain";
 import { newOperationExplain } from "./new-operation-explain";
 import { symdiffRoster } from "./symdiff-roster";
+import { sandwichMultiple } from "./sandwich-multiple";
 import { symdiffLetter } from "./symdiff-letter";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffUnionInterval } from "./symdiff-union-interval";
@@ -40,5 +41,6 @@ export const lesson: HighLessonSpecs = {
     newOperationExplain,
     lcmPartnerCount,
     gcdPartnerCount,
+    sandwichMultiple,
   ],
 };
