@@ -154,6 +154,16 @@ describe("전치사 뒤의 -ing", () => {
     );
     expect(subject("Making paper prints is a classic art.")).toHaveLength(1);
   });
+  it("동사를 꾸미는 부사는 주어에 넣어 옮기지 않는다", () => {
+    const why = (text: string) =>
+      grammarHits(text).find(({ rule }) => rule === "agree-gerund")?.why;
+    expect(
+      why("Waiting also prevents sibling plants from crowding one another."),
+    ).toContain("동명사구(Waiting)");
+    expect(why("Reading aloud every day helps new speakers.")).toContain(
+      "동명사구(Reading aloud every day)",
+    );
+  });
   it("끝을 못 찾으면 토막 난 말을 보이지 않는다", () => {
     expect(
       gerunds("I shared the photos without checking the “To” box.")[0].why,
@@ -174,6 +184,35 @@ describe("분사구문의 해설", () => {
     expect(
       why("It sat there all day, treating burnt toast as food."),
     ).toContain("분사구문(treating burnt toast …)으로");
+  });
+});
+
+describe("끼어든 말 뒤의 -ing", () => {
+  const rules = (text: string) => grammarHits(text).map(({ rule }) => rule);
+  it("and 가 앞의 -ing 와 나란히 잇는 자리는 분사구문이 아니다", () => {
+    expect(
+      rules(
+        "Waiting prevents plants from crowding one another and, while the ground stays wet, competing for the same water.",
+      ),
+    ).not.toContain("participle-end");
+    expect(
+      rules("The rain, which fell all night, stopped, leaving the road wet."),
+    ).toContain("participle-end");
+  });
+});
+
+describe("가주어의 해설", () => {
+  const why = (text: string) =>
+    grammarHits(text).find(({ rule }) => rule === "dummy-it")?.why;
+  it("it 이 문장 가운데 있으면 «문장 앞»이라 하지 않는다", () => {
+    expect(why("It is common to blame the weather.")).toContain(
+      "문장 앞의 It은",
+    );
+    const inside = why(
+      "From this long history, it is common to blame the weather.",
+    );
+    expect(inside).toContain("앞의 it은 뜻이 없는 가주어");
+    expect(inside).not.toContain("문장 앞의");
   });
 });
 

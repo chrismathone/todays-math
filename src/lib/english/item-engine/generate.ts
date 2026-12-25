@@ -1433,6 +1433,30 @@ function chunksOf(span: Word1[]): string[] {
   });
   return out.map((group) => group.map(({ text }) => text).join(" "));
 }
+/** 우리말 뜻을 보고도 어느 쪽을 쓸지 정하지 못하는 명사들 */
+const SAME_THING = [
+  "dish course food meal",
+  "job work task",
+  "place spot site location",
+  "way method",
+  "picture photo photograph image",
+  "road street path",
+  "town city village",
+  "child kid",
+  "house home",
+  "sound noise",
+  "trip journey tour travel",
+  "goal aim purpose",
+  "shop store",
+  "film movie",
+  "mistake error",
+  "price cost",
+  "gift present",
+  "rock stone",
+  "part piece",
+  "reason cause",
+  "person human",
+].map((names) => names.split(" "));
 function otherOrders(phrase: string, hit: GrammarHit, span: Word1[]): string[] {
   const placed = complementOf(span);
   if (placed) {
@@ -1484,6 +1508,8 @@ function relativeEnd(span: Word1[], after: number): number | null {
   // 수동태 뒤에는 목적어가 없다 — remains 처럼 명사로도 읽히는 말은 바깥 문장의 동사다
   if (span[at].form === "pp" && span[at - 1]?.tag === "be" && span[at + 1])
     return verbReadings(span[at + 1].low).length ? span[at].end : null;
+  // planned to deliver
+  while (span[at + 1]?.tag === "to" && span[at + 2]?.form === "base") at += 2;
   while (NAMES.includes(span[at + 1]?.tag)) at++;
   return at === span.length - 1 ? span[at].end : null;
 }
@@ -1564,6 +1590,18 @@ const wordOrder: Generator = (passage, ask, random) => {
           span[0].low === "what" &&
           (start === 0 || tokens[start - 1].tag === "p") &&
           span.some(({ tag }) => tag === "be")
+        )
+          continue;
+        // the dish that comes prior to the main course — 두 명사를 맞바꿔도 같은 뜻이 된다
+        if (
+          SAME_THING.some(
+            (names) =>
+              new Set(
+                span
+                  .map(({ low }) => low.replace(/s$/, ""))
+                  .filter((low) => names.includes(low)),
+              ).size > 1,
+          )
         )
           continue;
         const adjectives = span.filter(({ tag }) => tag === "adj").length;
@@ -1725,6 +1763,11 @@ function clauseFits(passage: Passage, { rule, sentence, from }: Placed) {
     before.findLast(({ tag }) => tag === "verb")?.base === "expect"
   );
 }
+/** planned to deliver 자리에 planned on delivering 을 쓴 답도 두 낱말로 맞다 */
+const onForm = ({ rule, why, wrong }: Placed): string[] =>
+  rule === "to-object" && /^동사 (?:plan|decide) /.test(why)
+    ? [`on ${wrong}`]
+    : [];
 const wordForm: Generator = (passage, ask, random) => {
   const pool = placedHits(passage, ask.grade).flatMap((hit) => {
     const base = formLevel(hit.rule, ask.grade) ? plainForm(hit) : null;
@@ -1797,7 +1840,10 @@ const wordForm: Generator = (passage, ask, random) => {
           },
         ],
         answers: three.map(({ right }) => right),
-        accepted: three.map(({ right }) => otherSpellings(right)),
+        accepted: three.map((hit) => [
+          ...otherSpellings(hit.right),
+          ...onForm(hit),
+        ]),
         criteria: three.map(({ right, point }, i) => ({
           what: `${right} — ${point}`,
           share: i === 2 ? 34 : 33,
@@ -1925,6 +1971,8 @@ function changedSpots(marked: string): string[] {
     const [, shown = "", right = ""] = found[1].split("|");
     before += marked.slice(from, found.index);
     from = found.index + found[0].length;
+    // 순서 — 끊은 자리가 묻는 자리다
+    if (found[1].endsWith(".cut")) out.push(`${wordCount(before)}|`);
     if (shown !== right)
       out.push(`${wordCount(before)}|${right.trim().toLowerCase()}`);
     before += right;

@@ -288,6 +288,28 @@ describe("한 글에서 여러 문항", () => {
         own,
       ),
     ).toBe(false);
+    // 순서 — 끊은 자리 셋 가운데 둘이 같으면 같은 문항이다
+    const cut = [
+      "A bell rang. [[1.cut]] She ran. [[1.cut]] He sat. It fell. [[1.cut]] We left.",
+    ];
+    expect(
+      alreadyAsked(
+        made(
+          "order",
+          "A bell rang. She ran. [[1.cut]]He sat. [[1.cut]]It fell. [[1.cut]]We left.",
+        ),
+        cut,
+      ),
+    ).toBe(true);
+    expect(
+      alreadyAsked(
+        made(
+          "order",
+          "A bell rang. She ran. [[1.cut]]He sat. [[1.cut]]It fell. We [[1.cut]]left.",
+        ),
+        cut,
+      ),
+    ).toBe(false);
     // 어형 바꾸기 — 셋 가운데 하나만 같으면 다른 문항이다
     const forms = ["[[1.a|(go)|went]] [[1.b|(see)|saw]] [[1.c|(be)|was]]"];
     expect(
@@ -469,6 +491,19 @@ describe("어형 바꾸기 — 영국식 철자", () => {
       ["cancelled"],
       [],
     ]);
+  });
+  it("plan · decide 뒤에는 on -ing 도 두 낱말로 맞는 답이다", () => {
+    const item = makeItem(
+      "word_form",
+      {
+        id: "on",
+        text: "He planned to deliver the box himself. The trip was ruined by the storm. The rain fell all night, making the road wet.",
+      },
+      { seed: 1 },
+    )!;
+    const { answers, accepted } = item.question.open!;
+    expect(answers).toEqual(["to deliver", "ruined", "making"]);
+    expect(accepted).toEqual([["on delivering"], [], []]);
   });
   it.each([
     ["to realize", ["to realise"]],
@@ -1361,6 +1396,27 @@ describe("단어 배열", () => {
     expect(
       others("He had no matching half with which to persuade a judge."),
     ).toEqual(["half with which to persuade a judge", []]);
+    // 동사 뒤에 to부정사가 이어져도 관계절의 끝은 그 목적어 뒤다
+    expect(
+      others("He wrote down the order in which he planned to deliver them."),
+    ).toEqual([
+      "the order in which he planned to deliver them",
+      ["the order which he planned to deliver them in"],
+    ]);
+  });
+  it("같은 것을 가리키는 명사가 둘이면 자리를 바꿔도 말이 되므로 묻지 않는다", () => {
+    expect(
+      order(
+        "In France it is the dish that comes prior to the main course.",
+        "프랑스에서 그것은 주요리에 앞서 나오는 요리이다.",
+      )?.question.open!.answers[0] ?? "",
+    ).not.toMatch(/dish.*course/);
+    expect(
+      order(
+        "In France it is the story that comes prior to the main course.",
+        "프랑스에서 그것은 주요리에 앞서 나오는 이야기이다.",
+      )!.question.open!.answers[0],
+    ).toMatch(/story.*course/);
   });
   it("동사의 목적어가 쉼표 너머에 있으면 그 앞에서 자르지 않는다", () => {
     expect(

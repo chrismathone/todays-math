@@ -79,6 +79,12 @@ export const caseLike = (like: string, word: string) =>
   /^[A-Z]/.test(like) ? word[0].toUpperCase() + word.slice(1) : word;
 const text = (s: string, t: Token[], from: number, to: number) =>
   s.slice(t[from].start, t[to].end);
+/** 동사 바로 앞에서 그 동사를 꾸미는 말 */
+const BEFORE_VERB = new Set(
+  "also often usually always sometimes never rarely seldom still then thus therefore only just even generally typically actually really probably certainly".split(
+    " ",
+  ),
+);
 /** 명사구의 앞 끝 — 관사 · 소유격 · 형용사를 따라 왼쪽으로 */
 function phraseStart(t: Token[], noun: number): number {
   let at = noun;
@@ -346,12 +352,14 @@ export const RULES: readonly Rule[] = [
         if (["subj", "it"].includes(t[i - 1].tag)) return [];
         const number = verbNumber(t[i]);
         if (number !== "sg" || i - start < 2) return [];
+        // «Waiting also prevents» — also 는 동사를 꾸민다
+        const end = BEFORE_VERB.has(t[i - 1].low) ? i - 2 : i - 1;
         return [
           {
             at: i,
             wrong: flipNumber(t[i]),
             level: t[i - 1].number === "pl" ? 4 : 3,
-            why: `주어가 동명사구(${text(s, t, start, i - 1)})이므로 단수 동사를 써야 한다.`,
+            why: `주어가 동명사구(${text(s, t, start, end)})이므로 단수 동사를 써야 한다.`,
           },
         ];
       }
@@ -780,6 +788,9 @@ export const RULES: readonly Rule[] = [
         if (v.tag !== "verb" || v.form !== "ing" || t[i - 1]?.text !== ",")
           return [];
         if (t[i - 2]?.tag === "adj" && nominal(t[i + 1])) return [];
+        // «from crowding … and, while it stays wet, competing» — and 가 앞의 -ing 와 나란히 잇는다
+        const open = t.slice(0, i - 1).findLastIndex((k) => k.text === ",");
+        if (t[open - 1]?.tag === "conj") return [];
         const main = t.slice(0, i - 1).filter(finite);
         if (!main.length || t[0].tag === "sub") return [];
         // “…,” she says, pushing — 말을 옮기는 글에서는 동사를 쉼표로 늘어놓기도 한다
@@ -1279,7 +1290,7 @@ export const RULES: readonly Rule[] = [
             at: i,
             to: i + 1,
             wrong: verb.base!,
-            why: "문장 앞의 It은 뜻이 없는 가주어이고 진짜 주어가 뒤로 간 것이므로 to부정사를 써야 한다.",
+            why: `${at === 1 ? "문장 앞의 It" : "앞의 it"}은 뜻이 없는 가주어이고 진짜 주어가 뒤로 간 것이므로 to부정사를 써야 한다.`,
           },
         ];
       }),
