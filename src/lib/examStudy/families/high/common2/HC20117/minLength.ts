@@ -203,17 +203,19 @@ export const minLength = spec<Args>({
     const Ctext = circleText(h, k, R);
     const answer = answerOf(...g);
     const l = rootText(s.L2);
+    // 발문이 정한 접점의 이름(최솟값은 T · 점과 넓이는 A, B)
+    const PT = `\\overline{\\mathrm{P${br === 0 ? "T" : "A"}}}`;
     const c1 = [
-      `원의 중심은 $\\mathrm{C}${pt(h, k)}$, 반지름의 길이의 제곱은 $${R}$이고, 반지름과 접선이 수직이므로 $\\overline{\\mathrm{PT}}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}$이다. 곧 $\\overline{\\mathrm{PT}}$는 $\\overline{\\mathrm{CP}}$가 최소일 때 최소이다.`,
+      `원의 중심은 $\\mathrm{C}${pt(h, k)}$, 반지름의 길이의 제곱은 $${R}$이고, 반지름과 접선이 수직이므로 $${PT}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}$이다. 곧 $${PT}$는 $\\overline{\\mathrm{CP}}$가 최소일 때 최소이다.`,
       `피타고라스 정리의 식은 세웠으나 $\\overline{\\mathrm{CP}}$의 최소로 바꾸지 못하였다.`,
-      `점 $\\mathrm{P}$를 문자 하나로 두고 $\\overline{\\mathrm{PT}}^{2}$을 완전제곱식으로 고쳐 최솟값을 구해도 이 기준과 다음 기준의 점수를 준다.`,
+      `점 $\\mathrm{P}$를 문자 하나로 두고 $${PT}^{2}$을 완전제곱식으로 고쳐 최솟값을 구해도 이 기준과 다음 기준의 점수를 준다.`,
       `거리에서 반지름의 길이를 빼어 접선의 길이로 보았다.`,
       undefined,
       { evidence: "접선의 길이와 중심까지의 거리" },
     ];
     const c2 = [
-      `$\\overline{\\mathrm{CP}}$의 최솟값은 중심 $\\mathrm{C}$와 직선 $${L}$ 사이의 거리이므로 $${distText(h, k, p, q, s.c)}$이다.`,
-      `거리의 값을 잘못 셈하였다. 앞이 틀려도 그 식으로 바르게 셈하였으면 다시 깎지 않는다.`,
+      `$\\overline{\\mathrm{CP}}$는 $\\mathrm{P}$가 수선의 발일 때 최소이고, 그 값은 $\\mathrm{C}$와 직선 $${L}$ 사이의 거리 $${distText(h, k, p, q, s.c)}$이다. 그 제곱 $${s.d2}$이 $${R}$보다 커서 직선은 원과 만나지 않는다.`,
+      `거리의 셈이 틀렸다.`,
       `수선의 발을 먼저 구해 두 점 사이의 거리로 구해도 된다.`,
       h || k
         ? `원점과 직선 사이의 거리를 구하였다.`
@@ -224,7 +226,7 @@ export const minLength = spec<Args>({
     if (br === 0) {
       const c3 = [
         `그때 $\\overline{\\mathrm{PT}}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}=${s.d2}-${R}=${s.L2}$이므로 $\\overline{\\mathrm{PT}}$의 최솟값은 $${l}$이다.`,
-        `거리는 바르게 구하였으나 최솟값의 셈이 틀렸다. 앞의 거리가 틀려도 그 값으로 바르게 셈하였으면 다시 깎지 않는다.`,
+        `최솟값의 셈이 틀렸다. 앞의 거리가 틀려도 그 값으로 바르게 셈하였으면 다시 깎지 않는다.`,
         `최솟값을 이차식의 완전제곱으로 구한 풀이는 그 값이 맞으면 이 기준의 점수를 준다.`,
         `근호를 씌우지 않고 $${s.L2}$를 답으로 썼다.`,
         undefined,
@@ -245,24 +247,26 @@ export const minLength = spec<Args>({
       });
     }
     const [hx, hy] = s.H;
-    const perp =
-      `${q}(x${h < 0 ? `+${-h}` : h > 0 ? `-${h}` : ""})=${p}(y${k < 0 ? `+${-k}` : k > 0 ? `-${k}` : ""})`
-        .replace(/^1\(/, "(")
-        .replace(/^-1\(/, "-(")
-        .replace(/=1\(/, "=(")
-        .replace(/\(x\)/, "x")
-        .replace(/\(y\)/, "y");
+    /** 계수 × (문자 − 중심 좌표)의 글 — 계수 1 · −1 과 괄호 하나짜리를 적지 않는다 */
+    const term = (c: number, v: string, m: number) => {
+      const inner = m === 0 ? v : m > 0 ? `${v}-${m}` : `${v}+${-m}`;
+      const wrap = inner === v ? v : `(${inner})`;
+      if (c === 1) return inner;
+      if (c === -1) return `-${wrap}`;
+      return `${c}${wrap}`;
+    };
+    const perp = `${term(q, "x", h)}=${term(p, "y", k)}`;
     const c3 = [
-      `그때 $\\mathrm{P}$는 수선의 발이므로 $\\mathrm{C}$를 지나고 직선에 수직인 직선 $${perp}$과 연립하면 $x=${hx}$, $y=${hy}$이다.`,
-      `연립의 셈이 틀렸다. 앞의 거리가 틀려도 다시 깎지 않는다.`,
+      `$\\mathrm{C}$를 지나고 직선에 수직인 직선 $${perp}$과 연립하면 수선의 발은 $x=${hx}$, $y=${hy}$이다.`,
+      `연립의 셈이 틀렸다.`,
       `점 $\\mathrm{P}$를 문자로 둔 풀이는 최소일 때의 값에서 좌표를 구해도 된다.`,
       `반대쪽의 점 $${pt(h + t * p, k + t * q)}$을 구하였다.`,
       undefined,
       { evidence: "최소일 때의 점" },
     ];
     const c4 = [
-      `그때 $\\overline{\\mathrm{PA}}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}=${s.d2}-${R}=${s.L2}$이므로 $\\overline{\\mathrm{PA}}=${l}$이고, 합동인 두 직각삼각형 $\\mathrm{CAP}$, $\\mathrm{CBP}$로 넓이는 $2\\times \\dfrac{1}{2}\\times ${rootText(R)}\\times ${l}=${s.area.text}$이다.`,
-      `넓이의 셈이 틀렸다. 앞의 값이 틀려도 그 값으로 바르게 셈하였으면 다시 깎지 않는다.`,
+      `그때 $\\overline{\\mathrm{PA}}^{2}=\\overline{\\mathrm{CP}}^{2}-${R}=${s.d2}-${R}=${s.L2}$에서 $\\overline{\\mathrm{PA}}=${l}$이고, 넓이는 합동인 두 직각삼각형의 합 $2\\times \\dfrac{1}{2}\\times ${rootText(R)}\\times ${l}=${s.area.text}$이다.`,
+      `넓이의 셈이 틀렸다.`,
       `넓이를 $\\dfrac{1}{2}\\times \\overline{\\mathrm{CP}}\\times \\overline{\\mathrm{AB}}$로 구해도 된다.`,
       `삼각형 $\\mathrm{CAP}$ 하나의 넓이만 구하였다.`,
       undefined,
