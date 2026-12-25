@@ -14,6 +14,7 @@ import { multipleOpsExplain } from "./multiple-ops-explain";
 import { symdiffRoster } from "./symdiff-roster";
 import { symdiffLetter } from "./symdiff-letter";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
+import { symdiffUnionInterval } from "./symdiff-union-interval";
 import { symdiffVennSum } from "./symdiff-venn-sum";
 import { unionInMultiple } from "./union-in-multiple";
 
@@ -30,5 +31,6 @@ export const lesson: HighLessonSpecs = {
     unionInMultiple,
     divisorMultipleMix,
     symdiffLetter,
+    symdiffUnionInterval,
   ],
 };
