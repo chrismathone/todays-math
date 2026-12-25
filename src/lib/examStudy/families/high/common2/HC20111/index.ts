@@ -5,8 +5,9 @@
  */
 import type { HighLessonSpecs } from "../../spec";
 import { axisTangent } from "./axisTangent";
+import { bothAxes } from "./bothAxes";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20111",
-  specs: [axisTangent],
+  specs: [axisTangent, bothAxes],
 };
