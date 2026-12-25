@@ -13,6 +13,7 @@ import { multipleOpsExplain } from "./multiple-ops-explain";
 import { symdiffRoster } from "./symdiff-roster";
 import { symdiffShadeExpression } from "./symdiff-shade-expression";
 import { symdiffVennSum } from "./symdiff-venn-sum";
+import { unionInMultiple } from "./union-in-multiple";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20207",
@@ -24,5 +25,6 @@ export const lesson: HighLessonSpecs = {
     multipleOpsExplain,
     symdiffShadeExpression,
     capSubsetCount,
+    unionInMultiple,
   ],
 };
