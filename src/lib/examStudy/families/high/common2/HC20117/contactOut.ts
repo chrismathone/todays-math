@@ -130,8 +130,30 @@ export const all = () =>
     const out: Args[] = [];
     for (let i = 0; lanes.some((l) => i < l.length); i++)
       for (const l of lanes) if (i < l.length) out.push(l[i]!);
-    return out;
+    // 첫 검토(총괄 msg_14fe587ccf6c 2): 곱을 묻는 문항이 점의 부호를 바꿔도 답이 같아 여덟 가운데 다섯 — 54번 하나를 합으로.
+    // 물음을 바꾸면 갈래가 바뀌어 고르는 차례가 흔들리므로, 검토를 지난 일곱 문항과 바꾼 한 문항으로 모음을 묶는다.
+    return out
+      .map((g) => REPLACED.get(g.join(",")) ?? g)
+      .filter((g) => KEEP.has(g.join(",")));
   })());
+/**
+ * 54번(점 (−4, 6) · 원 x² + y² = 39): x좌표의 곱 9/4 → y좌표의 합 9. 검토가 권한 x좌표의 합(−6)은 답이 발문의 수(6)와
+ * 같아 뺐다. 점의 부호를 함께 바꾸면 −9, 한 접점의 y좌표는 (9 ± 2√3)/2 라 둘 다 정답과 다르다.
+ */
+const REPLACED = new Map<string, Args>([["1,2,-4,6,39", [1, 1, -4, 6, 39]]]);
+/** 첫 검토를 지난 일곱 문항과 바꾼 54번 */
+const KEEP = new Set(
+  [
+    [1, 3, -6, -2, 24],
+    [0, 3, 7, 0, 28],
+    [1, 1, -6, 6, 7],
+    [1, 1, -4, 6, 39],
+    [1, 0, -7, -1, 35],
+    [1, 3, 3, -4, 14],
+    [1, 2, 8, 2, 34],
+    [1, 0, 8, 4, 19],
+  ].map((g) => g.join(",")),
+);
 
 /** 이차방정식(약분한 것)의 좌변 */
 function quadText(ask: number, a: number, b: number, R: number) {
