@@ -780,7 +780,7 @@ function coneFrom(row: ConeRow): Built {
   const cm = (v: number) => `$${v}\\,\\mathrm{cm}$`;
   const desc = (r: number, L: number, l: number) =>
     `밑면의 반지름의 길이가 ${cm(R)}이고 모선의 길이가 ${cm(L)}인 원뿔에서, 밑면의 반지름의 길이가 ${cm(r)}이고 모선의 길이가 ${cm(l)}인 원뿔을 잘라 낸 것`;
-  const pi = (v: number) => `${v}\\pi`;
+  const pi = (v: number) => (v === 1 ? "\\pi" : `${v}\\pi`);
   return {
     key: `cone|${R}|${row.up.join(",")}|${row.down.join(",")}`,
     distinct: [`cone-base|${R}|${[r1, r2].sort().join(",")}`],
@@ -797,7 +797,7 @@ function coneFrom(row: ConeRow): Built {
       answer: M(pi(ans)),
       distractors: piChoices(ans, named),
       solution: [
-        `원뿔의 옆넓이는 $\\pi\\times$(밑면의 반지름의 길이)$\\times$(모선의 길이)이다.`,
+        `원뿔의 옆넓이는 밑면의 반지름의 길이와 모선의 길이를 곱한 값에 $\\pi$를 곱한 것이다.`,
         `위쪽 원뿔대의 옆넓이는 $\\pi\\times${R}\\times${L1}-\\pi\\times${r1}\\times${l1}=${pi(side1)}\\,(\\mathrm{cm}^2)$이다.`,
         `아래쪽 원뿔대의 옆넓이는 $\\pi\\times${R}\\times${L2}-\\pi\\times${r2}\\times${l2}=${pi(side2)}\\,(\\mathrm{cm}^2)$이다.`,
         `맞붙인 큰 밑면은 겉에 드러나지 않으므로, 겉에 드러난 밑면은 반지름의 길이가 ${cm(r1)}, ${cm(r2)}인 두 원이고 넓이의 합은 $${pi(r1 * r1)}+${pi(r2 * r2)}=${pi(bases)}\\,(\\mathrm{cm}^2)$이다.`,
@@ -888,7 +888,7 @@ function revFrom(row: RevRow): Built {
   const where = far
     ? `직선 $l$은 변 $AB$와 평행하고, 점 $C$에서 직선 $l$까지의 거리는 ${cm(d)}이며, 점 $B$는 점 $C$보다 직선 $l$에서 멀리 있다. 직선 $AC$와 직선 $l$이 만나는 점을 $O$라 하면 ${seg("OC", l)}, ${seg("OA", L)}이다.`
     : `직선 $l$은 점 $C$를 지나고 변 $AB$와 평행하다.`;
-  const pi = (v: number) => `${v}\\pi`;
+  const pi = (v: number) => (v === 1 ? "\\pi" : `${v}\\pi`);
   const sol = [
     `직각삼각형을 직선 $l$을 축으로 1회전 시키면 변 $AB$는 반지름의 길이가 ${cm(R)}, 높이가 ${cm(h)}인 원기둥의 옆면을, 변 $BC$는 아래 밑면을, 빗변 $CA$는 안쪽으로 들어간 ${far ? "원뿔대" : "원뿔"}의 옆면을 만든다.`,
     `원기둥의 옆넓이는 $2\\pi\\times${R}\\times${h}=${pi(outer)}\\,(\\mathrm{cm}^2)$이다.`,
@@ -1028,7 +1028,7 @@ function rollFrom(row: RollRow): Built {
     solution = [
       `한 번 굴릴 때마다 꼭짓점 $${VNAME[v]}$는 그때 직선에 닿은 오른쪽 꼭짓점을 중심으로 중심각이 $90^{\\circ}$인 호를 그린다. 반지름은 꼭짓점 $${VNAME[v]}$와 중심 사이의 거리이다.`,
       `중심은 차례로 ${radii.map((_, j) => `$${VNAME[(1 + j) % 4]}$`).join(", ")}이고, 반지름은 차례로 ${radii.map((x) => `$${x}\\,\\mathrm{cm}$`).join(", ")}이다.${radii.includes(0) ? ` 자기 자신이 중심일 때는 움직이지 않는다.` : ""}`,
-      `따라서 움직인 거리는 $2\\pi\\times\\dfrac{90}{360}\\times(${radii.join("+")})=\\dfrac{\\pi}{2}\\times ${sum}=${pi(ans)}\\,(\\mathrm{cm})$이다.`,
+      `따라서 움직인 거리는 $2\\pi\\times\\dfrac{90}{360}\\times(${radii.filter((x) => x > 0).join("+")})=\\dfrac{\\pi}{2}\\times ${sum}=${pi(ans)}\\,(\\mathrm{cm})$이다.`,
     ];
     key = `roll|rect|${w}|${h}|${VNAME[v]}|${n}`;
     distinct = `roll-rect|${w / d}|${h / d}|${v}|${n}`;
@@ -1334,7 +1334,6 @@ const PICK_ROWS: readonly PickRow[] = [
   { form: "pyr", ext: 45, ask: "VEF" },
   { form: "frus", ext: 60, ask: "VE" },
 ];
-export const PICK_CATALOG = fixedCatalog(PICK_ROWS, pickFrom);
 
 /** 066 — 한 정다면체에 대한 네 문장. 값이 참과 다르면 그 문장은 거짓이다. */
 type RegClaimRow = {
@@ -1426,7 +1425,14 @@ const REG_ROWS: readonly RegClaimRow[] = [
   { solid: "정이십면체", face: 3, meet: 3, edge: 30, dual: "정이십면체" },
   { solid: "정사면체", face: 3, meet: 3, edge: 12, dual: "정사면체" },
 ];
-export const REG_CATALOG = fixedCatalog(REG_ROWS, regFrom);
+/** M1-139 — 034(조건으로 정하기)와 066(성질 판별)을 한 목록으로 */
+export const POLYH_CATALOG = fixedCatalog(
+  [
+    ...PICK_ROWS.map((row) => ({ pick: row }) as const),
+    ...REG_ROWS.map((row) => ({ reg: row }) as const),
+  ],
+  (x) => ("pick" in x ? pickFrom(x.pick) : regFrom(x.reg)),
+);
 
 // ───────────────────────── M1-143 공간에서의 위치 관계 ─────────────────────────
 //
@@ -1580,7 +1586,7 @@ function spaceFrom(row: SpaceRow): Built {
       `따라서 나누어지는 공간은 $${k + 1}\\times${across}=${ans}$(개)이다.`,
     ];
     key = `space|plane|${k}|${m}|${cross}`;
-    distinct = key;
+    distinct = `space-plane-ans|${ans}`;
   }
   for (const x of named)
     if (near(x.v, ans)) throw new Error(`«${x.name}» 으로도 맞는다 ${key}`);
@@ -1614,8 +1620,141 @@ const SPACE_ROWS: readonly SpaceRow[] = [
 ];
 export const SPACE_CATALOG = fixedCatalog(SPACE_ROWS, spaceFrom);
 
+// ───────────────────────── M1-144 정육면체를 평면으로 자른 두 입체의 모서리 ─────────────────────────
+//
+// 한 꼭짓점과 두 모서리 위의 분점을 지나는 평면으로 자른다. 정수 좌표(한 모서리 6)에서 꼭짓점마다 평면의 어느 쪽인지
+// 부호로 가려, 자른 면의 꼭짓점 수(k) · 잘린 모서리 수(c) · 평면 위에 놓인 모서리 수를 센다.
+// 두 입체의 모서리 수의 합 = (평면 위에 놓이지 않은 원래 모서리) + c + 2k — 오일러 공식은 쓰지 않는다(중1 밖).
+// 엔진의 정육면체 그림에는 자르는 면을 그리는 칸이 없어 글로 짓는다.
+
+const CUBE: Record<string, P3> = {
+  A: [0, 0, 0],
+  B: [6, 0, 0],
+  C: [6, 6, 0],
+  D: [0, 6, 0],
+  E: [0, 0, 6],
+  F: [6, 0, 6],
+  G: [6, 6, 6],
+  H: [0, 6, 6],
+};
+const CUBE_EDGES = [
+  "AB",
+  "BC",
+  "CD",
+  "DA",
+  "EF",
+  "FG",
+  "GH",
+  "HE",
+  "AE",
+  "BF",
+  "CG",
+  "DH",
+];
+
+/** 모서리 XY 위에서 X 쪽으로부터 p : q 로 나누는 점 */
+type DivPt = { edge: string; p: number; q: number };
+type SliceRow = { at: string; P: DivPt; Q: DivPt };
+
+function divPoint(d: DivPt): P3 {
+  const a = CUBE[d.edge[0]!]!;
+  const b = CUBE[d.edge[1]!]!;
+  const t = d.p / (d.p + d.q);
+  const x: P3 = [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ];
+  if (!x.every(Number.isInteger))
+    throw new Error(`분점이 격자점이 아니다 ${d.edge}`);
+  return x;
+}
+
+function sliceCount(row: SliceRow) {
+  const V = CUBE[row.at]!;
+  const n = x3(v3(V, divPoint(row.P)), v3(V, divPoint(row.Q)));
+  if (zero3(n)) throw new Error("세 점이 한 직선 위");
+  const s = (k: string) => Math.sign(d3(n, v3(V, CUBE[k]!)));
+  const signs = Object.keys(CUBE).map(s);
+  if (!signs.includes(1) || !signs.includes(-1))
+    throw new Error("평면이 정육면체를 가르지 않는다");
+  const onV = Object.keys(CUBE).filter((k) => s(k) === 0);
+  const crossed = CUBE_EDGES.filter((e) => s(e[0]!) * s(e[1]!) < 0);
+  const inPlane = CUBE_EDGES.filter((e) => s(e[0]!) === 0 && s(e[1]!) === 0);
+  const k = onV.length + crossed.length; // 자른 면의 꼭짓점 수
+  const side = (sg: number) => ({
+    verts: Object.keys(CUBE).filter((x) => s(x) === sg).length + k,
+    edges:
+      CUBE_EDGES.filter(
+        (e) => !inPlane.includes(e) && (s(e[0]!) === sg || s(e[1]!) === sg),
+      ).length + k,
+  });
+  return { k, crossed, inPlane, onV, plus: side(1), minus: side(-1) };
+}
+
+const NGON = ["", "", "", "삼각형", "사각형", "오각형", "육각형"] as const;
+
+function sliceFrom(row: SliceRow): Built {
+  const r = sliceCount(row);
+  const ans = r.plus.edges + r.minus.edges;
+  const kept = 12 - r.inPlane.length;
+  if (ans !== kept + r.crossed.length + 2 * r.k)
+    throw new Error("모서리 합의 식이 맞지 않는다");
+  if (r.k < 3) throw new Error("자른 면이 다각형이 아니다");
+  const core = "자른 면의 변을 한 입체에만 셈";
+  const named: Named[] = [
+    { name: core, v: ans - r.k },
+    { name: "잘린 모서리를 한 번만 셈", v: ans - r.crossed.length },
+    { name: "원래 모서리에 자른 면의 변만 더함", v: 12 + r.k },
+    { name: "두 입체의 꼭짓점 수의 합을 셈", v: r.plus.verts + r.minus.verts },
+  ];
+  for (const x of named)
+    if (near(x.v, ans)) throw new Error(`«${x.name}» 으로도 맞는다 ${row.at}`);
+  const pt = (name: string, d: DivPt) =>
+    `점 $${name}$는 모서리 $${d.edge}$ 위에 있고 $\\overline{${d.edge[0]}${name}}:\\overline{${name}${d.edge[1]}}=${d.p}:${d.q}$이다`;
+  const segs = (es: readonly string[]) =>
+    es.map((e) => `$\\overline{${e}}$`).join(", ");
+  const single = kept - r.crossed.length;
+  return {
+    key: `slice|${row.at}|${row.P.edge}${row.P.p}${row.P.q}|${row.Q.edge}${row.Q.p}${row.Q.q}`,
+    // 자른 면의 꼴이 같으면 모서리의 셈도 같다 — 같은 문항으로 본다
+    distinct: [`slice-shape|${r.k}|${r.crossed.length}|${r.inPlane.length}`],
+    tag: `k${r.k}`,
+    answer: ans,
+    named,
+    core: [core],
+    body: {
+      content: `정육면체 $ABCD$-$EFGH$에서 ${pt("P", row.P)}. 또, ${pt("Q", row.Q)}. 세 점 $${row.at}$, $P$, $Q$를 지나는 평면으로 이 정육면체를 잘라 두 입체로 나누었을 때, 두 입체의 모서리의 개수의 합을 구하시오. (단, 정육면체의 아랫면은 $ABCD$, 윗면은 $EFGH$이고 $\\overline{AE}$, $\\overline{BF}$, $\\overline{CG}$, $\\overline{DH}$는 옆모서리이다.)`,
+      answer: M(ans),
+      distractors: wrongs4(ans, named),
+      solution: [
+        `세 점을 지나는 평면으로 자른 면의 꼭짓점은 ${[...r.onV.map((v) => `점 $${v}$`), ...r.crossed.map((e) => `모서리 $${e}$ 위의 점`)].join(", ")}이므로 자른 면은 ${NGON[r.k]}이다.`,
+        `자른 면의 변 $${r.k}$개는 두 입체 모두의 모서리가 된다.`,
+        r.crossed.length
+          ? `평면이 가로지르는 원래 모서리 ${segs(r.crossed)}는 둘로 나뉘어 두 입체에 하나씩 들어간다.`
+          : `평면이 가로지르는 원래 모서리는 없다.`,
+        r.inPlane.length
+          ? `원래 모서리 ${segs(r.inPlane)}는 자른 면의 변이 되었으므로 따로 세지 않는다. 나머지 원래 모서리 $${single}$개는 한 입체에만 들어간다.`
+          : `나머지 원래 모서리 $${single}$개는 한 입체에만 들어간다.`,
+        `따라서 두 입체의 모서리의 개수의 합은 $${single}+2\\times${r.crossed.length}+2\\times${r.k}=${ans}$이다. (두 입체의 모서리는 각각 $${r.plus.edges}$개, $${r.minus.edges}$개이다.)`,
+      ].join("\n"),
+      difficulty: "응용",
+      facts: { k: r.k, c: r.crossed.length, ans },
+    },
+  };
+}
+
+const SLICE_ROWS: readonly SliceRow[] = [
+  { at: "E", P: { edge: "AB", p: 1, q: 2 }, Q: { edge: "AD", p: 1, q: 2 } },
+  { at: "G", P: { edge: "AB", p: 1, q: 2 }, Q: { edge: "AD", p: 1, q: 2 } },
+  { at: "E", P: { edge: "AB", p: 1, q: 2 }, Q: { edge: "DC", p: 1, q: 2 } },
+  { at: "E", P: { edge: "BF", p: 2, q: 1 }, Q: { edge: "CG", p: 1, q: 2 } },
+];
+export const SLICE_CATALOG = fixedCatalog(SLICE_ROWS, sliceFrom);
+
 /** 시험용 — 한 줄을 지어 본다(변이 시험이 가드를 부른다) */
 export const MID_P_TEST = {
+  relFrom,
   hidFrom,
   cutFrom,
   coneFrom,
@@ -1624,6 +1763,8 @@ export const MID_P_TEST = {
   pickFrom,
   regFrom,
   spaceFrom,
+  sliceFrom,
+  sliceCount,
 };
 
 // ───────────────────────── 등록 ─────────────────────────
@@ -1635,5 +1776,61 @@ export const GAP2_MID_P: TypeEntry[] = [
     "M1-124",
     "두 반의 상대도수 분포 그래프를 견주어 판별하기",
     REL_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "도수분포다각형",
+    "M1-126",
+    "학생 수가 같은 두 반에서 모르는 도수 구하기",
+    HID_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "뿔의 겉넓이와 부피",
+    "M1-128",
+    "큰 뿔에서 잘라 낸 뿔 · 기둥을 자른 뿔의 부피",
+    CUT_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "뿔의 겉넓이와 부피",
+    "M1-129",
+    "큰 밑면을 맞붙인 두 원뿔대의 겉넓이",
+    CONE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "회전체",
+    "M1-131",
+    "회전축에 꼭짓점이 있거나 떨어진 직각삼각형을 돌린 입체의 겉넓이",
+    REV_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "부채꼴의 호의 길이와 넓이",
+    "M1-137",
+    "도형을 굴릴 때 움직인 거리 · 트랙의 출발선",
+    ROLL_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "정다면체",
+    "M1-139",
+    "조건으로 다면체를 정해 요소의 개수 세기 · 정다면체의 성질 판별",
+    POLYH_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "공간에서 평면의 위치 관계",
+    "M1-143",
+    "연장하면 만나는 모서리를 뺀 꼬인 위치 · 평면이 나누는 공간",
+    SPACE_CATALOG.pick,
+  ),
+  midGapEntry(
+    "중1",
+    "다면체",
+    "M1-144",
+    "정육면체를 평면으로 자른 두 입체의 모서리의 개수",
+    SLICE_CATALOG.pick,
   ),
 ];
