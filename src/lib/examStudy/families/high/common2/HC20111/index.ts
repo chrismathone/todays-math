@@ -4,5 +4,9 @@
  * 안내: docs/planning/tracks/high-item-authoring.md
  */
 import type { HighLessonSpecs } from "../../spec";
+import { axisTangent } from "./axisTangent";
 
-export const lesson: HighLessonSpecs = { lesson: "HC20111", specs: [] };
+export const lesson: HighLessonSpecs = {
+  lesson: "HC20111",
+  specs: [axisTangent],
+};
