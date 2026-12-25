@@ -19,6 +19,7 @@ import { fofRoots } from "./fofRoots";
 import { pieceCompose } from "./pieceCompose";
 import { innerLinearRange } from "./innerLinearRange";
 import { innerQuadRange } from "./innerQuadRange";
+import { outerSquare } from "./outerSquare";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20305",
@@ -33,5 +34,6 @@ export const lesson: HighLessonSpecs = {
     pieceCompose,
     innerLinearRange,
     innerQuadRange,
+    outerSquare,
   ],
 };
