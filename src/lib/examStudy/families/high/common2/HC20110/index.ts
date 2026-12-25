@@ -15,6 +15,7 @@ import { lineCenter } from "./lineCenter";
 import { pointDistance } from "./pointDistance";
 import { radiusExtreme } from "./radiusExtreme";
 import { rangeMaxWritten } from "./rangeMaxWritten";
+import { sumSquares } from "./sumSquares";
 import { threePoints } from "./threePoints";
 import { standardCenter } from "./standardCenter";
 
@@ -34,5 +35,6 @@ export const lesson: HighLessonSpecs = {
     pointDistance,
     rangeMaxWritten,
     areaPoint,
+    sumSquares,
   ],
 };
