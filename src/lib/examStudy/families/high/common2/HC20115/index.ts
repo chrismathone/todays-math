@@ -8,9 +8,17 @@ import { rangeCount } from "./rangeCount";
 import { rangeSlope } from "./rangeSlope";
 import { tangentValue } from "./tangentValue";
 import { chordCut } from "./chordCut";
+import { chordGiven } from "./chordGiven";
 import { whichLine } from "./whichLine";
 
 export const lesson: HighLessonSpecs = {
   lesson: "HC20115",
-  specs: [whichLine, rangeCount, rangeSlope, tangentValue, chordCut],
+  specs: [
+    whichLine,
+    rangeCount,
+    rangeSlope,
+    tangentValue,
+    chordCut,
+    chordGiven,
+  ],
 };
