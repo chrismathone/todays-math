@@ -52,7 +52,7 @@ export function liftDividers(svg: string): string | null {
   return body + dividers.map((line) => line[0]).join("") + END;
 }
 
-interface Row {
+export interface Row {
   id: string;
   externalId: string | null;
   before: string;
@@ -60,12 +60,13 @@ interface Row {
 }
 
 const CHUNK = 100;
-const db = new PrismaClient({ log: [] });
+export const db = new PrismaClient({ log: [] });
 
 /** 그림과 고친 때를 뺀 행 통째 */
 const REST = `(to_jsonb(p) - 'figure_svg' - 'updated_at')::text`;
 
-async function write(rows: readonly Row[]): Promise<void> {
+/** 그림만 바꾼다. 묶음 열쇠 · 형식 칸 · 부가 정보는 되넣고, 그림 말고 달라지면 되돌린다. */
+export async function writeFigures(rows: readonly Row[]): Promise<void> {
   for (let i = 0; i < rows.length; i += CHUNK) {
     const part = rows.slice(i, i + CHUNK);
     const ids = part.map((row) => row.id);
@@ -131,7 +132,7 @@ async function write(rows: readonly Row[]): Promise<void> {
   }
 }
 
-function allowWrite(): void {
+export function allowWrite(): void {
   if (process.env.ALLOW_SHARED_IMPORT !== "1")
     throw new Error("ALLOW_SHARED_IMPORT=1 이 필요하다");
 }
@@ -148,7 +149,7 @@ async function main(): Promise<void> {
     const rows = JSON.parse(
       gunzipSync(readFileSync(revert)).toString("utf8"),
     ) as Row[];
-    await write(
+    await writeFigures(
       rows.map((row) => ({ ...row, before: row.after, after: row.before })),
     );
     return;
@@ -191,7 +192,7 @@ async function main(): Promise<void> {
   if (!ledger || existsSync(ledger))
     throw new Error("--ledger <새 파일> 이 필요하다");
   writeFileSync(ledger, gzipSync(JSON.stringify(chosen)), { flag: "wx" });
-  await write(chosen);
+  await writeFigures(chosen);
 }
 
 if (process.argv[1]?.endsWith("redraw-table-dividers.ts"))
